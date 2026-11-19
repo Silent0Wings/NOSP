@@ -1,0 +1,160 @@
+{
+ "_comment": "Fixed before any run: .ignore/implementation/plan_shadow_caster_gpu_network.md sections 2 to 4. Idea 109's recorded outputs (its state.json, each mesh's group map, group boxes, held-out light poses and held-out labels) are READ and pinned by sha256, never re-run; idea 109's core module is loaded by path (frustum_keep_mask, split_light_poses, the baseline guard). The training light poses, their labels and the networks are made by this idea's own stages. The tool pin is the build of 2026-11-18 (cpp/build_tool.bat); a rebuild needs a new pin.",
+ "idea96_flow": "playground/96_occlusion_size_tiers_all_meshes/scripts/run_flow.py",
+ "idea109_core": "playground/109_shadow_caster_culling/scripts/shadow_caster_culling_core.py",
+ "idea109_config": "playground/109_shadow_caster_culling/configs/shadow_caster_culling.json",
+ "tool": "build-variants/x150/bin/nosp_x150_shadow_gpu_net.exe",
+ "tool_sha256": "de2992a7e98c6c85c67f990243ba2b6d283dadb51ce99b69bbf8733e1654a84d",
+ "renderer_required": "RTX 3080",
+ "allow_battery": false,
+ "min_free_gb": 5,
+ "aa_half_width_max": 0.005,
+ "aa_ratio_max": 0.0025,
+ "room_min": 0.02,
+ "_seeds_comment": "Idea 109's three seeds of its re-run (4242, 9001, 31337). Here a seed sets the network's initial weights and its fit / calibration split of the training poses; the training poses themselves are one pool per mesh (light_poses.train_seed), labelled once. The gate takes each mesh's worst seed. The quick run keeps idea 109's quick seed.",
+ "seeds": [
+  4242,
+  9001,
+  31337
+ ],
+ "quick_mesh": "T100k_1",
+ "_quick_comment": "Quick mode times ONE real tier mesh (quick_mesh, 92,507 triangles, 1464 groups; the same idea 109 files as the full run). quick_planning: the seconds per work unit the quick run PRINTS before it starts (planned, not measured): frame_triangle_s = 13 us per frame at 92,507 triangles (idea 145's recorded view cost); query_s = one occlusion query of the labels stage; model_step_s = 7.6 ms per model step (idea 150's old quick run: 6.1 s for 400 steps of two models); row_s = one network row of the masks stage. The quick run's recorded stage seconds replace them in a full run's estimate. min_steps: a trained network needs at least this many optimiser steps and an improving step (else it is still at its initial weights and the run stops).",
+ "quick_minutes_max": 5,
+ "quick_planning": {
+  "frame_triangle_s": 1.4e-10,
+  "query_s": 2e-5,
+  "model_step_s": 0.0076,
+  "row_s": 1e-7
+ },
+ "min_steps": 300,
+ "quick_seeds": [
+  1337
+ ],
+ "_guard_keep_max_by_shell_comment": "Idea 109's baseline guard, unchanged (owner decision item 40e): the light-frustum culling must keep at most 90 % of the groups per shell, 95 % on shell 1.75. Checked in the room stage on the tool's own frustum mask.",
+ "guard_keep_max_by_shell": {
+  "1.75": 0.95
+ },
+ "label_agreement_min": 0.999,
+ "frustum_agreement_min": 0.999,
+ "_gpu_checks_comment": "prob_tolerance: the largest |GPU keep_prob - reference| allowed (float rounding only); above it the run is INCOMPLETE. keep_mismatch_max: the largest share of keep-list entries that may differ from the expected list for a reason other than a threshold tie (a box on a frustum plane); above it the run stops. cpu_check_poses: the sample of poses on which the batched GPU inference is compared with the CPU path (rule 14).",
+ "prob_tolerance": 0.0001,
+ "keep_mismatch_max": 0.001,
+ "cpu_check_poses": 64,
+ "stage_seconds_max": 1800,
+ "source_runs": {
+  "full": {
+   "root": "playground/_output/109_shadow_caster_culling/full",
+   "state_sha256": "464de4fbb11e59da0bcbe13bbe5ac306a32bd2e8dd6e1e145963bda6f347d64f",
+   "file_pins": {
+    "playground/_output/109_shadow_caster_culling/full/03_tree/T100k_3/groups_group_of.bin": "92f159f029b02178bf510c2972563678d71553cf0bed4fcba7768dbf0458b9ab",
+    "playground/_output/109_shadow_caster_culling/full/03_tree/T100k_3/groups_boxes.bin": "f35c33858639c2ebe45448bae881500a47e51615b308a41900769d47396dd8e6",
+    "playground/_output/109_shadow_caster_culling/full/04_poses/T100k_3/heldout_lights.csv": "89e0fc9b52e779e47bd7d723350378a6b8942fca53058e1353b043ac9f6ef2cf",
+    "playground/_output/109_shadow_caster_culling/full/05_labels/T100k_3/labels_heldout_visible.bin": "12a1741589908799a95af4dfc66cd9b2c86917cadf6af685414d6a39a21c16c7",
+    "playground/_output/109_shadow_caster_culling/full/03_tree/T100k_1/groups_group_of.bin": "a43ffd5b1738aa5b7b5a4089a73fec9fbfe86c3285705d484112d24592c875ab",
+    "playground/_output/109_shadow_caster_culling/full/03_tree/T100k_1/groups_boxes.bin": "59cf3fc15b57ce20dc3d4cce5aa639432d2e318b0be2cc8b6cfa0014b2efa27b",
+    "playground/_output/109_shadow_caster_culling/full/04_poses/T100k_1/heldout_lights.csv": "9e866f8a007f43a6b4a459db47f47f6b86e59b76057af08a207c3d05003c783b",
+    "playground/_output/109_shadow_caster_culling/full/05_labels/T100k_1/labels_heldout_visible.bin": "7c719af3dd2b8ed9bf6f6c2675ae4a0fe98d60535f813f5b80e41bf43832e52b",
+    "playground/_output/109_shadow_caster_culling/full/03_tree/T100k_2/groups_group_of.bin": "00a621ee72b4b2379d0b6b74dd095479b730c2d284217ad2075c5e620204a00c",
+    "playground/_output/109_shadow_caster_culling/full/03_tree/T100k_2/groups_boxes.bin": "d6fa59aa17080fd732222fd49bdb73f03d5b34776044bd25b55ae37a3a8d575a",
+    "playground/_output/109_shadow_caster_culling/full/04_poses/T100k_2/heldout_lights.csv": "8d659724984b4d3c4e18f06040cc9209472ef91503cacef8e6fbdf41cd5bb493",
+    "playground/_output/109_shadow_caster_culling/full/05_labels/T100k_2/labels_heldout_visible.bin": "6a8d26fe4b0f8bd1f4d582bb9b3f2d15ab45c931abdb0011580555e0d99aaa3c",
+    "playground/_output/109_shadow_caster_culling/full/03_tree/T250k_3/groups_group_of.bin": "d2ae5d235e5233042ffc55483348bfc9e781a491355b53fde0de2b540eb884c2",
+    "playground/_output/109_shadow_caster_culling/full/03_tree/T250k_3/groups_boxes.bin": "521adf3bb5768bb95b8c585dbb4d8c33b890470968fb0e79211091aa7f46f102",
+    "playground/_output/109_shadow_caster_culling/full/04_poses/T250k_3/heldout_lights.csv": "3d6b822aa85a46964e9bb183623857e7413e2c8ced145482e1f34d8e225e6217",
+    "playground/_output/109_shadow_caster_culling/full/05_labels/T250k_3/labels_heldout_visible.bin": "b4a913fe1e41f92a901cc1f829b80d3f17e241630c8765b80942b55a032b5fcd",
+    "playground/_output/109_shadow_caster_culling/full/03_tree/T250k_2/groups_group_of.bin": "cd89e2f979d7af24dc0e985237e67a027616d5f55907ad7e3d96995eb3ada646",
+    "playground/_output/109_shadow_caster_culling/full/03_tree/T250k_2/groups_boxes.bin": "3f49748e73a2a5d8a04d07ee8cde48cefbc05f7cbf16936af17f302a806677df",
+    "playground/_output/109_shadow_caster_culling/full/04_poses/T250k_2/heldout_lights.csv": "ee31bedeb4f1381b45b5bc832ed991f6419541686dd20e8e652a02ee7d3b9de1",
+    "playground/_output/109_shadow_caster_culling/full/05_labels/T250k_2/labels_heldout_visible.bin": "a0a3752d9216e39774973d05af40561e579c59fcbf79d9c3e486840361c02a15",
+    "playground/_output/109_shadow_caster_culling/full/03_tree/T250k_1/groups_group_of.bin": "1e3ddba698128b07778cd2dcf8feda57be2bf627f7e65b30cb526473e7cc2e24",
+    "playground/_output/109_shadow_caster_culling/full/03_tree/T250k_1/groups_boxes.bin": "8122f64ce7c7351d8dd92302020536e5df87b9e66f8fd089a12b000b09494be3",
+    "playground/_output/109_shadow_caster_culling/full/04_poses/T250k_1/heldout_lights.csv": "69f75ade58c6a8608d3829170058e42480e56836fd0626b2f9ec0def3ea6f24f",
+    "playground/_output/109_shadow_caster_culling/full/05_labels/T250k_1/labels_heldout_visible.bin": "4ee800058572a595bca7fd0d55f0a4c2046136e48802f270cce46bd1d8434e44",
+    "playground/_output/109_shadow_caster_culling/full/03_tree/T500k_3/groups_group_of.bin": "a195183441c61d9c7617ee58e1ed760dc38f87d04e83ffd083a5016ad6797710",
+    "playground/_output/109_shadow_caster_culling/full/03_tree/T500k_3/groups_boxes.bin": "35d29f2630dd4b329c13f5396c829ba24b27bc8c2364dd2644df2d8a20e3b0dd",
+    "playground/_output/109_shadow_caster_culling/full/04_poses/T500k_3/heldout_lights.csv": "7501663c0f80df90c07bec5f42f1ed9212fd2573dc4a6faa316245da2ef79915",
+    "playground/_output/109_shadow_caster_culling/full/05_labels/T500k_3/labels_heldout_visible.bin": "44b27d5f02914a1b40b13f82cbdd0c8a6c5d370116369786cb5b0ba8b21c3e8f",
+    "playground/_output/109_shadow_caster_culling/full/03_tree/T500k_1/groups_group_of.bin": "c5b7c4bba3481f4ada30f464efd64ab51c985e6ad9c89584c7ea7668e8507089",
+    "playground/_output/109_shadow_caster_culling/full/03_tree/T500k_1/groups_boxes.bin": "8c2d1adde34b386c2358a37b987963ce14bfad63cabf079b6a687c821bbf23db",
+    "playground/_output/109_shadow_caster_culling/full/04_poses/T500k_1/heldout_lights.csv": "5d60986c3676eb8e7ba2c644bfb067ecb54882ac034dc6fc6748b863dc9096d1",
+    "playground/_output/109_shadow_caster_culling/full/05_labels/T500k_1/labels_heldout_visible.bin": "5aa642fec479f3d31ffcff7886a5c055e245a237e22196ca9cfe5b9d8be2a121",
+    "playground/_output/109_shadow_caster_culling/full/03_tree/T500k_2/groups_group_of.bin": "ab67fbf2eadc7c76ff624a5604b9403e643eecb76cf36052d3cc3c4debdd3166",
+    "playground/_output/109_shadow_caster_culling/full/03_tree/T500k_2/groups_boxes.bin": "4486586f35b6478ac32c15597ec25c51a8f93b20bf0578a3bef632e8105f5dbe",
+    "playground/_output/109_shadow_caster_culling/full/04_poses/T500k_2/heldout_lights.csv": "6aa6faa31b22ddb6bd74f9d8fa0504cfe12f5b46ab98a316a4e398cf71cc3401",
+    "playground/_output/109_shadow_caster_culling/full/05_labels/T500k_2/labels_heldout_visible.bin": "afb3fbef599dfc7fad0d492ef15e6fe71da53fcbf7466d18e448d24d8a4907c7"
+   }
+  }
+ },
+ "pins": {
+  "playground/109_shadow_caster_culling/scripts/shadow_caster_culling_core.py": "d0910e999096f86f7b363a9f36c38e3e90f5853dcfba960c71f38ed7a92319dc",
+  "playground/109_shadow_caster_culling/configs/shadow_caster_culling.json": "40e3acddf9b4f1d0f6d2dfd6503916d8c319330fdfd8fc788f2573f24d61b3fe"
+ },
+ "light_poses": {
+  "_comment": "shells, heldout_seed, directions_heldout, fovy, map_size, near_factor and far_factor are idea 109's values (checked against its pinned config by the source stage). directions_train and train_seed are this idea's: 2048 directions per shell, 4096 training poses per mesh in ONE pool shared by the seeds (idea 109 had 512, of which 461 were fit rows); labelled once, about 19 min for the 9 meshes (plan section 4).",
+  "shells": [
+   1.25,
+   1.75
+  ],
+  "directions_train": 2048,
+  "quick_directions_train": 256,
+  "train_seed": 20261118,
+  "directions_heldout": 64,
+  "heldout_seed": 20261114,
+  "fovy": 30.0,
+  "map_size": 1024,
+  "near_factor": 0.05,
+  "far_factor": 20.0
+ },
+ "network": {
+  "_comment": "Right-sized (plan section 3.2): 5 light features -> 128 -> 128 -> one keep logit per GROUP (no tree walk: on the GPU every group is tested in parallel, so idea 109's per-node outputs and CPU walk are not needed). Idea 109 used 5 -> 256 -> 256 -> 256 -> nodes. hole_budget is idea 109's: tau is the largest threshold that drops at most 0.1 % of the visible groups on the calibration poses (the held tenth of the training poses). ladder: other sizes trained on the first seed only and REPORTED (kept share and holes on the held-out poses), so the owner sees whether a larger network is needed; the gated network is `hidden`, fixed here.",
+  "hidden": [
+   128,
+   128
+  ],
+  "ladder": [
+   [
+    32,
+    32
+   ],
+   [
+    64,
+    64
+   ],
+   [
+    256,
+    256,
+    256
+   ]
+  ],
+  "quick_ladder": [
+   [
+    16,
+    16
+   ]
+  ],
+  "hole_budget": 0.001,
+  "held_fraction": 0.1,
+  "learning_rate": 0.001,
+  "max_steps": 4000,
+  "quick_max_steps": 1000,
+  "patience": 300,
+  "infer_batch": 65536
+ },
+ "draw": {
+  "_comment": "Idea 109's recipe: 64 frames per timed slot, 5 warm-up rounds, 20 timed rounds, order seed 20261309. The room pre-check uses fewer rounds (it only has to find 2 %).",
+  "draws": 64,
+  "warmup": 5,
+  "repeats": 20,
+  "quick_repeats": 3,
+  "room_repeats": 5,
+  "quick_room_repeats": 2,
+  "room_warmup": 2,
+  "order_seed": 20261309
+ },
+    "cpu_network_work": [
+      {
+        "where": "scripts/run_flow.py",
+        "why": "untimed equality check of the GPU keep_prob (masks stage) against the numpy CPU forward (gpu_net_core.forward_numpy) on a sample of up to 64 held-out poses (cpu_check_poses); the network itself runs on the GPU"
+      }
+    ]
+}

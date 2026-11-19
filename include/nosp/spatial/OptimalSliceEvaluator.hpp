@@ -110,6 +110,11 @@ struct EvaluationResult {
 
     /// Full evaluation results per registered split family
     std::vector<FamilyResult> familyResults;
+
+    /// Axis candidates submitted to the scorer (knn-warm-start-split-search):
+    /// 3 * (stepCount + 1) for the full sweep, the mask's set-entry count for
+    /// EvaluateMasked. Degenerate rejections still count as evaluated.
+    std::uint32_t evaluatedCount = 0;
 };
 
 /// Configuration for optimal slice evaluation sweeps.
@@ -179,13 +184,22 @@ public:
     /// \p cachedRays to lie within one pixel step of it (origin and direction),
     /// so any sub-pixel jitter seed passes and a moved or pivoted camera fails.
     /// Non-square grids and grids outside [16, 128] cannot be regenerated and
-    /// are accepted. Uses a per-thread probe buffer that grows once.
+    /// are accepted. This overload allocates its own probe buffer per call.
     /// Release policy: Coherence is asserted in debug builds (#ifndef NDEBUG). In release builds,
     /// verification is omitted for zero-allocation performance.
     [[nodiscard]] static bool IsCameraRayGridCoherent(
         const Camera3D& camera,
         std::span<const Ray> cachedRays,
         float aspectRatio = 1.0f);
+
+    /// Same check with a caller-owned probe buffer, grown once and then reused.
+    /// The evaluator's own debug asserts pass BuildArena::coherenceProbe, so a
+    /// warm arena stays allocation-free and no thread_local state is needed.
+    [[nodiscard]] static bool IsCameraRayGridCoherent(
+        const Camera3D& camera,
+        std::span<const Ray> cachedRays,
+        float aspectRatio,
+        std::vector<Ray>& probe);
 
     [[nodiscard]] static EvaluationResult EvaluateViewpointWithCachedRays(
         std::span<const Triangle> tris,
@@ -195,6 +209,27 @@ public:
         std::span<RayHit> scratchHits,
         std::span<std::uint32_t> scratchIndices,
         BuildArena& arena,
+        const EvaluatorConfig& config = {});
+
+    /// Masked axis sweep (knn-warm-start-split-search, plan section 4.3): scores
+    /// only the axis candidates c with mask[c] != 0 through the same scorer and
+    /// the same winner / tie / topK rules as EvaluateViewpointWithCachedRays.
+    /// Unscored entries of costVector stay +inf; evaluatedCount is the number of
+    /// set entries. Entries beyond mask.size() are unscored, so an empty mask
+    /// scores nothing (evaluatedCount 0, all +inf, bestSplit invalid).
+    /// With every entry set, sahCost, costVector, bestSplit, headroomPct,
+    /// nearTie, topK and evaluatedCount are bit-identical to
+    /// EvaluateViewpointWithCachedRays. The view-depth family is NOT swept:
+    /// its fields keep their defaults and familyResults holds the axis family only.
+    [[nodiscard]] static EvaluationResult EvaluateMasked(
+        std::span<const Triangle> tris,
+        const Camera3D& camera,
+        const BoundingBox& sceneBounds,
+        std::span<const Ray> cachedRays,
+        std::span<RayHit> scratchHits,
+        std::span<std::uint32_t> scratchIndices,
+        BuildArena& arena,
+        std::span<const std::uint8_t> mask,
         const EvaluatorConfig& config = {});
 
     /// Evaluate candidate split families using the single shared scorer.

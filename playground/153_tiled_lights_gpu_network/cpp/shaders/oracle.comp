@@ -1,0 +1,16 @@
+// Idea 153, arm `oracle`: the lower bound. The finished lists of the view sit in a GPU buffer (uploaded before the timing,
+// untimed); the pass only copies each tile's count and indices into the hand-off buffers. Nothing that writes the lists can
+// be faster; the pre-check reads the room from it.
+layout(local_size_x = 64) in;
+
+layout(std430, binding = 5) readonly buffer ReadyB { uint ready[]; }; // per tile: count, then X_LIGHTS index slots
+
+void main() {
+    uint t = gl_GlobalInvocationID.x;
+    if (t >= uint(X_TILES)) return;
+    uint src = t * uint(X_LIGHTS + 1), slot = t * uint(X_LIGHTS);
+    uint n = ready[src];
+    for (uint k = 0u; k < n; ++k) idx[slot + k] = ready[src + 1u + k];
+    grid[2u * t] = slot;
+    grid[2u * t + 1u] = n;
+}

@@ -1,0 +1,18 @@
+{
+  "mode": "audit",
+  "verdict": "FAIL",
+  "seed": 1337,
+  "views": 2048,
+  "fovy_deg": 45,
+  "smoke": false,
+  "gate": {"sff_floor": 0.15, "p95_cap": 0.02, "p99_cap": 0.05, "primary_resolution": 512, "primary_budget": 0.0025},
+  "tilted_audit": "not implemented (no ExactTiltedCut in the Phase I library)",
+  "meshes": [
+    {"name": "bunny", "path": "external/3d/bunny.obj.txt", "triangles": 4968, "winding_consistent": true, "flipped": 0, "boundary_edges": 42, "non_manifold_edges": 0, "outward": true},
+    {"name": "dragon_res4", "path": "external/3d/dragon_res4.obj.txt", "triangles": 11102, "winding_consistent": true, "flipped": 332, "boundary_edges": 0, "non_manifold_edges": 803, "outward": true}
+  ],
+  "combos": [
+    {"mesh": "bunny", "resolution": 512, "budget": 0.0025, "evaluated": 2048, "degenerate": 0, "feasible": 2042, "median_S_ff": 0.039633, "median_S_all": 0.193237, "median_P": 0.0023888, "p95_P": 0.00248948, "p99_P": 0.00249696, "max_P": 0.00249987, "median_S_ceil": 0.19585, "median_S_lossless": 0.162401, "median_t_star": 0.76513, "pass": false},
+    {"mesh": "dragon_res4", "resolution": 512, "budget": 0.0025, "evaluated": 2048, "degenerate": 0, "feasible": 2048, "median_S_ff": 0.0339825, "median_S_all": 0.0905693, "median_P": 0.00242838, "p95_P": 0.00249413, "p99_P": 0.00249883, "max_P": 0.00249993, "median_S_ceil": 0.366862, "median_S_lossless": 0.351491, "median_t_star": 0.832154, "pass": false}
+  ]
+}

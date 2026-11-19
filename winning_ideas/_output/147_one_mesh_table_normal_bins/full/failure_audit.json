@@ -1,0 +1,63 @@
+{
+ "idea": "147_one_mesh_table_normal_bins",
+ "mode": "full",
+ "verdict": "PASS",
+ "passed": 3,
+ "total": 3,
+ "detail": "every tier must satisfy median_ratio_vs_full < 1 and ci_upper_vs_full < 1: 3/3 pass; Gate declared 2026-11-17 by the main session from the owner's order for a fixed variant of idea 121 (the fair baseline is the whole mesh with the GPU's hardware back-face culling; every cost counted; holes reported, never gated), before any run (plan_one_mesh_table_normal_bins.md section 2)",
+ "stage_seconds": [
+  {
+   "stage": "source",
+   "seconds": 0.0,
+   "category": "data / inputs"
+  },
+  {
+   "stage": "tool",
+   "seconds": 0.1,
+   "category": "build / structure / search"
+  },
+  {
+   "stage": "masks",
+   "seconds": 0.2,
+   "category": "inference (untimed)"
+  },
+  {
+   "stage": "timing",
+   "seconds": 3059.4,
+   "category": "timed work (draw / traversal / decision)"
+  },
+  {
+   "stage": "score",
+   "seconds": 0.2,
+   "category": "scoring / report"
+  },
+  {
+   "stage": "summary",
+   "seconds": 0.0,
+   "category": "scoring / report"
+  }
+ ],
+ "seconds_by_category": {
+  "data / inputs": 0.0,
+  "build / structure / search": 0.1,
+  "inference (untimed)": 0.2,
+  "timed work (draw / traversal / decision)": 3059.4,
+  "scoring / report": 0.2
+ },
+ "seconds_total": 3059.9,
+ "flags": [],
+ "cause_first_guess": [],
+ "needs_agent_audit": false,
+ "causes_vocabulary": [
+  "inference",
+  "search",
+  "traversal",
+  "complexity",
+  "training_data",
+  "gate_baseline",
+  "harness_bug",
+  "no_headroom",
+  "external",
+  "other"
+ ]
+}

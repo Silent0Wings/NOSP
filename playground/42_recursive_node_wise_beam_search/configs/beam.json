@@ -1,0 +1,8 @@
+{
+  "_comment": "Beam widths, split and gate of idea 42, recorded before the first full run (plan Stage 1, Item 3). The threshold is the plan's proposal and awaits owner confirmation; it does not move after the first full run. The split is the one idea 09's trainer fixes, restated so the flow can refuse a trainer that changed it.",
+  "levels": 2,
+  "beam_widths": [2, 3],
+  "gate_width": 3,
+  "split": {"seed": 1337},
+  "gate_max_ratio": 0.98
+}

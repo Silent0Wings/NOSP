@@ -18,24 +18,51 @@
     "bucketMemoryBytes": 518112
   },
   "mode": "full",
-  "dataset": "C:\\Users\\silent\\Github\\NOSP-\\playground\\_output\\10_partitioner_gradient_whole_view\\full\\01_collect\\whole-view_both",
+  "dataset": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\10_partitioner_gradient_whole_view\\full\\01_collect\\whole-view_both",
   "report": "04_gate1_decision/gate1_summary.md",
   "detail": "at least 1 workload must satisfy pooledNetGainPct >= 1 and rowsComplete >= 1: 0/2 pass; variant whole-view: net oracle gain 0.0000 % (best level, W_ray) / 5.0172 % (best level, W_cull); pooled 0.0000 % / 0.8362 %; ; rules from tournament.json",
-  "finished_utc": "2026-10-18T19:35:42+00:00",
+  "finished_utc": "2026-11-05T15:17:53+00:00",
   "provenance": {
-    "flow_sha256": "1f2e4d785e237ec34e371a22843edd08a1f23b7328529a4cdbe908c26522d7be",
-    "shared_sha256": "8ae9282881b17f0570bc6b2b0687145d612eb08ea652e6ae3c79f95b3509b23c",
-    "git_commit": "da3bc7422835fb4ebf5748ca81494a4eee0037c6",
+    "flow_sha256": "7ed890ee5b78a2b488cdeac9544e2fc11f463d4175a774763c0a27e2d6fc0385",
+    "shared_sha256": "072c8a5de9c36a2acc64791e5e793683daaab082d753e8ad2f4403344ee955a2",
+    "imported_sha256": {
+      "tools/training/onnx_provenance.py": "11f699af2323b1e19f5441bb0b12eea45961380bf69e7267ae930e050cb8b56a"
+    },
+    "git_commit": "aab4e68f4380cab62d1bd04af99d059881fb5553",
     "git_dirty": true,
+    "hardware": {
+      "machine_id": "amd-5900hs-laptop",
+      "cpu": "AMD Ryzen 9 5900HS with Radeon Graphics",
+      "cores": 8,
+      "threads": 16,
+      "ram_gb": 31.4,
+      "os": "Microsoft Windows 11 Pro 10.0.26200",
+      "gpus": [
+        {
+          "name": "Meta Virtual Monitor",
+          "driver": "11.1.45.729"
+        },
+        {
+          "name": "NVIDIA GeForce RTX 3080 Laptop GPU",
+          "driver": "32.0.16.1088"
+        },
+        {
+          "name": "AMD Radeon(TM) Graphics",
+          "driver": "31.0.21924.61"
+        }
+      ],
+      "power_plan": "Performance",
+      "battery_status": 2
+    },
     "binaries": [
       {
         "path": "build/bin/nosp_partitioner_gradient.exe",
-        "sha256": "f6a24b9fb376ed5591d6de5fbe5b711f3f95d619315b302180381b1e659551a2",
+        "sha256": "c305a0ee7391dd24cc3ad87475a9ce4884e5522c4953cd27094639fe31f477a3",
         "stage": "collect"
       },
       {
         "path": "build/bin/nosp_partitioner_gradient.exe",
-        "sha256": "f6a24b9fb376ed5591d6de5fbe5b711f3f95d619315b302180381b1e659551a2",
+        "sha256": "c305a0ee7391dd24cc3ad87475a9ce4884e5522c4953cd27094639fe31f477a3",
         "stage": "tournament"
       }
     ],
@@ -43,26 +70,26 @@
       {
         "name": "collect",
         "status": "ran",
-        "code_sha256": "b4a2f71cb3502ff1d257bb163d6a0ba9192fe1e5fb319766a6e15d3a212756c2",
-        "finished_utc": "2026-10-18T19:35:32+00:00"
+        "code_sha256": "5744499b9dcdbc6fda17098845fdba868717b577969b038cb8761d86dcdabc83",
+        "finished_utc": "2026-11-05T15:17:38+00:00"
       },
       {
         "name": "tournament",
         "status": "ran",
-        "code_sha256": "b4a2f71cb3502ff1d257bb163d6a0ba9192fe1e5fb319766a6e15d3a212756c2",
-        "finished_utc": "2026-10-18T19:35:32+00:00"
+        "code_sha256": "5744499b9dcdbc6fda17098845fdba868717b577969b038cb8761d86dcdabc83",
+        "finished_utc": "2026-11-05T15:17:38+00:00"
       },
       {
         "name": "plots",
         "status": "ran",
-        "code_sha256": "b4a2f71cb3502ff1d257bb163d6a0ba9192fe1e5fb319766a6e15d3a212756c2",
-        "finished_utc": "2026-10-18T19:35:41+00:00"
+        "code_sha256": "5744499b9dcdbc6fda17098845fdba868717b577969b038cb8761d86dcdabc83",
+        "finished_utc": "2026-11-05T15:17:43+00:00"
       },
       {
         "name": "gate1_decision",
         "status": "ran",
-        "code_sha256": "b4a2f71cb3502ff1d257bb163d6a0ba9192fe1e5fb319766a6e15d3a212756c2",
-        "finished_utc": "2026-10-18T19:35:42+00:00"
+        "code_sha256": "5744499b9dcdbc6fda17098845fdba868717b577969b038cb8761d86dcdabc83",
+        "finished_utc": "2026-11-05T15:17:44+00:00"
       }
     ],
     "gate_spec": {

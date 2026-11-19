@@ -1,0 +1,153 @@
+{
+ "_comment": "Fixed before any run: .ignore/implementation/plan_learned_node_batching.md sections 2 to 4 (REDESIGNED 2026-11-13, third redesign after the coordinator's second re-audit; [ambigious] [need revision]). Idea 96's finished run (state.json, merged meshes, poses), idea 95's prepare stage (groups.csv, unit radius) and idea 100's finished run (state.json; its label files labels_{train,cap}_visible.bin and train_rows.txt, cap_rows.txt) are read, never re-run. Every pin is empty until the main session fills it (sha256, or empty = INCOMPLETE). A draw is one tree node (or leaf) and one synthetic material, and draws every group under it, hidden ones too. The draw cost is fitted per mesh from calibration timings (stage calibrate); the best fixed depth and the labels use the fitted cost; the gate times d-1, d, d+1 (stage near) and keeps the measured best. Network: idea 100's MLP per mesh and seed, output keep_prob, threshold tau 0.5. Timing: 64 passes per GL query, 5 warm-up and 20 timed rounds, order seed 20261310.",
+ "idea96_flow": "playground/96_occlusion_size_tiers_all_meshes/scripts/run_flow.py",
+ "idea100_nodes": "playground/100_occlusion_node_pruning/scripts/node_core.py",
+ "idea100_train": "playground/100_occlusion_node_pruning/scripts/train_nodes.py",
+ "tool": "build-variants/x110/bin/nosp_x110_learned_node_batching.exe",
+ "tool_sha256": "",
+ "tau": 0.5,
+ "materials": 4,
+ "materials_seed": 20261110,
+ "train_seeds": [
+  1337,
+  2024,
+  7
+ ],
+ "quick_seeds": [
+  1337
+ ],
+ "hidden": [
+  256,
+  256,
+  256
+ ],
+ "learning_rate": 0.001,
+ "max_steps": 3000,
+ "quick_max_steps": 300,
+ "patience": 300,
+ "val_fraction": 0.1,
+ "threads": 8,
+ "draws": 64,
+ "warmup": 5,
+ "repeats": 20,
+ "quick_repeats": 3,
+ "order_seed": 20261310,
+ "aa_half_width_max": 0.005,
+ "aa_ratio_max": 0.0025,
+ "renderer_required": "RTX 3080",
+ "allow_battery": false,
+ "min_free_gb": 5,
+ "bytes_per_triangle": 84,
+ "vram_limit_gb": 6.0,
+ "source_runs": {
+  "full": {
+   "root": "playground/_output/96_occlusion_size_tiers_all_meshes/full",
+   "state_sha256": "",
+   "idea95_root": "playground/_output/95_occlusion_mesh_size_tiers/full",
+   "idea95_state_sha256": "",
+   "idea100_root": "playground/_output/100_occlusion_node_pruning/full",
+   "idea100_state_sha256": "",
+   "input_pins": {
+    "playground/_output/95_occlusion_mesh_size_tiers/full/04_merge/T100k_1.obj": "",
+    "playground/_output/95_occlusion_mesh_size_tiers/full/04_merge/T100k_2.obj": "",
+    "playground/_output/95_occlusion_mesh_size_tiers/full/04_merge/T100k_3.obj": "",
+    "playground/_output/95_occlusion_mesh_size_tiers/full/04_merge/T250k_1.obj": "",
+    "playground/_output/95_occlusion_mesh_size_tiers/full/04_merge/T250k_2.obj": "",
+    "playground/_output/95_occlusion_mesh_size_tiers/full/04_merge/T250k_3.obj": "",
+    "playground/_output/95_occlusion_mesh_size_tiers/full/04_merge/T500k_1.obj": "",
+    "playground/_output/95_occlusion_mesh_size_tiers/full/04_merge/T500k_2.obj": "",
+    "playground/_output/95_occlusion_mesh_size_tiers/full/04_merge/T500k_3.obj": "",
+    "playground/_output/95_occlusion_mesh_size_tiers/full/05_costs/T100k_1/poses.csv": "",
+    "playground/_output/95_occlusion_mesh_size_tiers/full/05_costs/T100k_2/poses.csv": "",
+    "playground/_output/95_occlusion_mesh_size_tiers/full/05_costs/T100k_3/poses.csv": "",
+    "playground/_output/95_occlusion_mesh_size_tiers/full/05_costs/T250k_1/poses.csv": "",
+    "playground/_output/95_occlusion_mesh_size_tiers/full/05_costs/T250k_2/poses.csv": "",
+    "playground/_output/95_occlusion_mesh_size_tiers/full/05_costs/T250k_3/poses.csv": "",
+    "playground/_output/95_occlusion_mesh_size_tiers/full/05_costs/T500k_1/poses.csv": "",
+    "playground/_output/95_occlusion_mesh_size_tiers/full/05_costs/T500k_2/poses.csv": "",
+    "playground/_output/95_occlusion_mesh_size_tiers/full/05_costs/T500k_3/poses.csv": ""
+   },
+   "group_pins": {
+    "playground/_output/95_occlusion_mesh_size_tiers/full/07_prepare/T100k_1/groups.csv": "",
+    "playground/_output/95_occlusion_mesh_size_tiers/full/07_prepare/T100k_2/groups.csv": "",
+    "playground/_output/95_occlusion_mesh_size_tiers/full/07_prepare/T100k_3/groups.csv": "",
+    "playground/_output/95_occlusion_mesh_size_tiers/full/07_prepare/T250k_1/groups.csv": "",
+    "playground/_output/95_occlusion_mesh_size_tiers/full/07_prepare/T250k_2/groups.csv": "",
+    "playground/_output/95_occlusion_mesh_size_tiers/full/07_prepare/T250k_3/groups.csv": "",
+    "playground/_output/95_occlusion_mesh_size_tiers/full/07_prepare/T500k_1/groups.csv": "",
+    "playground/_output/95_occlusion_mesh_size_tiers/full/07_prepare/T500k_2/groups.csv": "",
+    "playground/_output/95_occlusion_mesh_size_tiers/full/07_prepare/T500k_3/groups.csv": ""
+   },
+   "label_pins": {
+    "playground/_output/100_occlusion_node_pruning/full/04_labels/T100k_1/labels_train_visible.bin": "",
+    "playground/_output/100_occlusion_node_pruning/full/04_labels/T100k_1/train_rows.txt": "",
+    "playground/_output/100_occlusion_node_pruning/full/04_labels/T100k_1/labels_cap_visible.bin": "",
+    "playground/_output/100_occlusion_node_pruning/full/04_labels/T100k_1/cap_rows.txt": "",
+    "playground/_output/100_occlusion_node_pruning/full/04_labels/T100k_2/labels_train_visible.bin": "",
+    "playground/_output/100_occlusion_node_pruning/full/04_labels/T100k_2/train_rows.txt": "",
+    "playground/_output/100_occlusion_node_pruning/full/04_labels/T100k_2/labels_cap_visible.bin": "",
+    "playground/_output/100_occlusion_node_pruning/full/04_labels/T100k_2/cap_rows.txt": "",
+    "playground/_output/100_occlusion_node_pruning/full/04_labels/T100k_3/labels_train_visible.bin": "",
+    "playground/_output/100_occlusion_node_pruning/full/04_labels/T100k_3/train_rows.txt": "",
+    "playground/_output/100_occlusion_node_pruning/full/04_labels/T100k_3/labels_cap_visible.bin": "",
+    "playground/_output/100_occlusion_node_pruning/full/04_labels/T100k_3/cap_rows.txt": "",
+    "playground/_output/100_occlusion_node_pruning/full/04_labels/T250k_1/labels_train_visible.bin": "",
+    "playground/_output/100_occlusion_node_pruning/full/04_labels/T250k_1/train_rows.txt": "",
+    "playground/_output/100_occlusion_node_pruning/full/04_labels/T250k_1/labels_cap_visible.bin": "",
+    "playground/_output/100_occlusion_node_pruning/full/04_labels/T250k_1/cap_rows.txt": "",
+    "playground/_output/100_occlusion_node_pruning/full/04_labels/T250k_2/labels_train_visible.bin": "",
+    "playground/_output/100_occlusion_node_pruning/full/04_labels/T250k_2/train_rows.txt": "",
+    "playground/_output/100_occlusion_node_pruning/full/04_labels/T250k_2/labels_cap_visible.bin": "",
+    "playground/_output/100_occlusion_node_pruning/full/04_labels/T250k_2/cap_rows.txt": "",
+    "playground/_output/100_occlusion_node_pruning/full/04_labels/T250k_3/labels_train_visible.bin": "",
+    "playground/_output/100_occlusion_node_pruning/full/04_labels/T250k_3/train_rows.txt": "",
+    "playground/_output/100_occlusion_node_pruning/full/04_labels/T250k_3/labels_cap_visible.bin": "",
+    "playground/_output/100_occlusion_node_pruning/full/04_labels/T250k_3/cap_rows.txt": "",
+    "playground/_output/100_occlusion_node_pruning/full/04_labels/T500k_1/labels_train_visible.bin": "",
+    "playground/_output/100_occlusion_node_pruning/full/04_labels/T500k_1/train_rows.txt": "",
+    "playground/_output/100_occlusion_node_pruning/full/04_labels/T500k_1/labels_cap_visible.bin": "",
+    "playground/_output/100_occlusion_node_pruning/full/04_labels/T500k_1/cap_rows.txt": "",
+    "playground/_output/100_occlusion_node_pruning/full/04_labels/T500k_2/labels_train_visible.bin": "",
+    "playground/_output/100_occlusion_node_pruning/full/04_labels/T500k_2/train_rows.txt": "",
+    "playground/_output/100_occlusion_node_pruning/full/04_labels/T500k_2/labels_cap_visible.bin": "",
+    "playground/_output/100_occlusion_node_pruning/full/04_labels/T500k_2/cap_rows.txt": "",
+    "playground/_output/100_occlusion_node_pruning/full/04_labels/T500k_3/labels_train_visible.bin": "",
+    "playground/_output/100_occlusion_node_pruning/full/04_labels/T500k_3/train_rows.txt": "",
+    "playground/_output/100_occlusion_node_pruning/full/04_labels/T500k_3/labels_cap_visible.bin": "",
+    "playground/_output/100_occlusion_node_pruning/full/04_labels/T500k_3/cap_rows.txt": ""
+   }
+  },
+  "quick": {
+   "root": "playground/_output/96_occlusion_size_tiers_all_meshes/quick",
+   "state_sha256": "",
+   "idea95_root": "playground/_output/95_occlusion_mesh_size_tiers/quick",
+   "idea95_state_sha256": "",
+   "idea100_root": "playground/_output/100_occlusion_node_pruning/quick",
+   "idea100_state_sha256": "",
+   "input_pins": {
+    "playground/_output/95_occlusion_mesh_size_tiers/quick/04_merge/quick_pair.obj": "",
+    "playground/_output/95_occlusion_mesh_size_tiers/quick/05_costs/quick_pair/poses.csv": ""
+   },
+   "group_pins": {
+    "playground/_output/95_occlusion_mesh_size_tiers/quick/07_prepare/quick_pair/groups.csv": ""
+   },
+   "label_pins": {
+    "playground/_output/100_occlusion_node_pruning/quick/04_labels/quick_pair/labels_train_visible.bin": "",
+    "playground/_output/100_occlusion_node_pruning/quick/04_labels/quick_pair/train_rows.txt": "",
+    "playground/_output/100_occlusion_node_pruning/quick/04_labels/quick_pair/labels_cap_visible.bin": "",
+    "playground/_output/100_occlusion_node_pruning/quick/04_labels/quick_pair/cap_rows.txt": ""
+   }
+  }
+ },
+ "pins": {
+  "playground/96_occlusion_size_tiers_all_meshes/scripts/run_flow.py": "",
+  "playground/96_occlusion_size_tiers_all_meshes/scripts/tiers_core.py": "",
+  "playground/96_occlusion_size_tiers_all_meshes/configs/all_meshes.json": "",
+  "playground/100_occlusion_node_pruning/scripts/node_core.py": "",
+  "playground/100_occlusion_node_pruning/scripts/train_nodes.py": ""
+ },
+ "calib_views": 8,
+ "calib_grid": 8,
+ "calib_warmup": 2,
+ "calib_repeats": 5
+}

@@ -1,0 +1,29 @@
+{
+ "_comment": "Idea 134 (idea 100b): idea 100 unchanged, plus the usable-network rule (owner decision 40d, 2026-11-15). Everything else (source runs, tool, tree, labels, masks, draw, score, draw settings, gate, training settings, seeds) is read from idea 100's own config and flow by path. Pins are empty until the main session records them after the files are final: an empty pin ends the run INCOMPLETE at the source stage. A seed whose network decides nothing on its own validation views is retrained with the next seed of its fixed retry list; after max_retries retries a still-degenerate network makes the run BLOCKED.",
+ "idea100_flow": "playground/100_occlusion_node_pruning/scripts/run_flow.py",
+ "idea100_config": "playground/100_occlusion_node_pruning/configs/node_pruning.json",
+ "tool": "build-variants/x100/bin/nosp_x100_node_pruning.exe",
+ "tool_sha256": "c8b1081a62bce1f35b2a428be7c0327dc83445048fa189dbdcb0531f8363cf32",
+ "max_retries": 3,
+ "retry_seeds": {
+  "1337": [
+   1338,
+   1339,
+   1340
+  ],
+  "2024": [
+   2025,
+   2026,
+   2027
+  ],
+  "7": [
+   8,
+   9,
+   10
+  ]
+ },
+ "pins": {
+  "playground/134_occlusion_node_pruning_usable/scripts/usable_core.py": "1ef43a7468416fb931c1064457243c4429ddc413dbde0d4de2dd13808a4edd22",
+  "playground/134_occlusion_node_pruning_usable/scripts/run_flow.py": "b8e644c83069802d07e37dc8025b300078136cc8cd3b1a7a806fcb0fc2b3912e"
+ }
+}

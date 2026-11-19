@@ -1,0 +1,436 @@
+{
+  "command": [
+    "C:/Users/Gica/Github_Clones/NOSP-/build/bin/nosp_swap_scheduler.exe",
+    "label",
+    "--bucket",
+    ".ignore/benchmark_results/path_segment_swap_scheduler_runs/N64/helix/build/bucket.nospswb",
+    "--poses",
+    ".ignore/benchmark_results/path_segment_swap_scheduler_runs/poses_helix.csv",
+    "--mesh",
+    "bunny",
+    "--out",
+    ".ignore/benchmark_results/path_segment_swap_scheduler_runs/N64/helix/label",
+    "--runs",
+    "64",
+    "--val",
+    "8",
+    "--heldout",
+    "32",
+    "--lambda-sweep",
+    "--store",
+    "disk"
+  ],
+  "started_utc": "2026-11-04T23:02:09+00:00",
+  "record_only": false,
+  "load_limit_pct": 15.0,
+  "load_sampler": "ctypes",
+  "facts_before": {
+    "cpu": "AMD Ryzen 9 5900HS with Radeon Graphics",
+    "cores": 8,
+    "threads": 16,
+    "ram_gb": 31.4,
+    "os": "Microsoft Windows 11 Pro 10.0.26200",
+    "gpus": [
+      {
+        "name": "Meta Virtual Monitor",
+        "driver": "11.1.45.729"
+      },
+      {
+        "name": "NVIDIA GeForce RTX 3080 Laptop GPU",
+        "driver": "32.0.16.1088"
+      },
+      {
+        "name": "AMD Radeon(TM) Graphics",
+        "driver": "31.0.21924.61"
+      }
+    ],
+    "battery_status": 2,
+    "power_plan": "Performance",
+    "cpu_perf_pct": 126.5,
+    "cpu_temp_c": null,
+    "nvidia": {
+      "name": "NVIDIA GeForce RTX 3080 Laptop GPU",
+      "pstate": "P0",
+      "temp_c": "57",
+      "clock_mhz": "1245 MHz",
+      "clock_max_mhz": "2100 MHz",
+      "event_reasons": "0x0000000000000001",
+      "slowdown": []
+    },
+    "load": {
+      "utc": "2026-11-04T23:02:09Z",
+      "foreign_pct": 3.6,
+      "top": [
+        {
+          "name": "Antigravity IDE",
+          "pid": 24612,
+          "core_pct": 14.7,
+          "cmd": "\"C:\\Users\\Gica\\AppData\\Local\\Programs\\Antigravity IDE\\Antigravity IDE.exe\" --type=gpu-process --user-data-dir=\"C:\\Users\\Gica\\AppData\\Roaming\\Antigravity IDE\" --"
+        },
+        {
+          "name": "Antigravity IDE",
+          "pid": 24780,
+          "core_pct": 5.4,
+          "cmd": "\"C:\\Users\\Gica\\AppData\\Local\\Programs\\Antigravity IDE\\Antigravity IDE.exe\" --type=renderer --user-data-dir=\"C:\\Users\\Gica\\AppData\\Roaming\\Antigravity IDE\" --sta"
+        },
+        {
+          "name": "claude",
+          "pid": 8152,
+          "core_pct": 0.8,
+          "cmd": "c:\\Users\\Gica\\.antigravity-ide\\extensions\\anthropic.claude-code-2.1.311\\resources\\native-binary\\claude.exe --output-format stream-json --verbose --input-format "
+        }
+      ]
+    },
+    "collected_utc": "2026-11-04T23:02:09+00:00"
+  },
+  "checks_before": [
+    [
+      "P1 machine",
+      "PASS",
+      "amd-5900hs-laptop (AMD Ryzen 9 5900HS with Radeon Graphics) = baseline"
+    ],
+    [
+      "P2 gpu",
+      "PASS",
+      "GPUs: NVIDIA GeForce RTX 3080 Laptop GPU, AMD Radeon(TM) Graphics; expecting 'RTX 3080'"
+    ],
+    [
+      "P3 power",
+      "PASS",
+      "AC (BatteryStatus 2); plan Performance = registry"
+    ],
+    [
+      "P4 load",
+      "PASS",
+      "foreign CPU load 3.6 % (limit 15 %, provisional); top: Antigravity IDE 14.7 % of a core, Antigravity IDE 5.4 % of a core, claude 0.8 % of a core"
+    ],
+    [
+      "P6 thermal",
+      "PASS",
+      "NVIDIA P0 57 C 1245 MHz of 2100 MHz, reasons 0x0000000000000001; CPU performance 126.5 % of base, CPU temperature unreadable (needs admin)"
+    ]
+  ],
+  "status": "VALID",
+  "exit": 0,
+  "ended_utc": "2026-11-04T23:06:17+00:00",
+  "duration_s": 248.20299999999406,
+  "command_exit": 0,
+  "samples": [
+    {
+      "utc": "2026-11-04T23:02:41Z",
+      "foreign_pct": 3.3,
+      "top": [
+        {
+          "name": "Antigravity IDE",
+          "pid": 24612,
+          "core_pct": 12.5,
+          "cmd": "\"C:\\Users\\Gica\\AppData\\Local\\Programs\\Antigravity IDE\\Antigravity IDE.exe\" --type=gpu-process --user-data-dir=\"C:\\Users\\Gica\\AppData\\Roaming\\Antigravity IDE\" --"
+        },
+        {
+          "name": "Antigravity IDE",
+          "pid": 24780,
+          "core_pct": 6.2,
+          "cmd": "\"C:\\Users\\Gica\\AppData\\Local\\Programs\\Antigravity IDE\\Antigravity IDE.exe\" --type=renderer --user-data-dir=\"C:\\Users\\Gica\\AppData\\Roaming\\Antigravity IDE\" --sta"
+        },
+        {
+          "name": "Antigravity IDE",
+          "pid": 29152,
+          "core_pct": 1.6,
+          "cmd": "\"C:\\Users\\Gica\\AppData\\Local\\Programs\\Antigravity IDE\\Antigravity IDE.exe\" --type=renderer --user-data-dir=\"C:\\Users\\Gica\\AppData\\Roaming\\Antigravity IDE\" --sta"
+        },
+        {
+          "name": "ArmouryCrate.UserSessionHelper",
+          "pid": 16552,
+          "core_pct": 1.6,
+          "cmd": "\"C:\\Program Files\\ASUS\\Armoury Crate Service\\ArmouryCrate.UserSessionHelper.exe\" 0000000000001324 000000000000133C 00000000000011E8 0000000000001320 00000000000"
+        },
+        {
+          "name": "claude",
+          "pid": 8152,
+          "core_pct": 1.6,
+          "cmd": "c:\\Users\\Gica\\.antigravity-ide\\extensions\\anthropic.claude-code-2.1.311\\resources\\native-binary\\claude.exe --output-format stream-json --verbose --input-format "
+        }
+      ],
+      "label": "during #1"
+    },
+    {
+      "utc": "2026-11-04T23:03:13Z",
+      "foreign_pct": 3.1,
+      "top": [
+        {
+          "name": "Antigravity IDE",
+          "pid": 24612,
+          "core_pct": 12.4,
+          "cmd": "\"C:\\Users\\Gica\\AppData\\Local\\Programs\\Antigravity IDE\\Antigravity IDE.exe\" --type=gpu-process --user-data-dir=\"C:\\Users\\Gica\\AppData\\Roaming\\Antigravity IDE\" --"
+        },
+        {
+          "name": "Antigravity IDE",
+          "pid": 24780,
+          "core_pct": 5.4,
+          "cmd": "\"C:\\Users\\Gica\\AppData\\Local\\Programs\\Antigravity IDE\\Antigravity IDE.exe\" --type=renderer --user-data-dir=\"C:\\Users\\Gica\\AppData\\Roaming\\Antigravity IDE\" --sta"
+        },
+        {
+          "name": "claude",
+          "pid": 8152,
+          "core_pct": 3.1,
+          "cmd": "c:\\Users\\Gica\\.antigravity-ide\\extensions\\anthropic.claude-code-2.1.311\\resources\\native-binary\\claude.exe --output-format stream-json --verbose --input-format "
+        },
+        {
+          "name": "Antigravity IDE",
+          "pid": 29152,
+          "core_pct": 1.6,
+          "cmd": "\"C:\\Users\\Gica\\AppData\\Local\\Programs\\Antigravity IDE\\Antigravity IDE.exe\" --type=renderer --user-data-dir=\"C:\\Users\\Gica\\AppData\\Roaming\\Antigravity IDE\" --sta"
+        },
+        {
+          "name": "ArmouryCrate.UserSessionHelper",
+          "pid": 16552,
+          "core_pct": 0.8,
+          "cmd": "\"C:\\Program Files\\ASUS\\Armoury Crate Service\\ArmouryCrate.UserSessionHelper.exe\" 0000000000001324 000000000000133C 00000000000011E8 0000000000001320 00000000000"
+        }
+      ],
+      "label": "during #2"
+    },
+    {
+      "utc": "2026-11-04T23:03:45Z",
+      "foreign_pct": 4.1,
+      "top": [
+        {
+          "name": "Antigravity IDE",
+          "pid": 24612,
+          "core_pct": 12.4,
+          "cmd": "\"C:\\Users\\Gica\\AppData\\Local\\Programs\\Antigravity IDE\\Antigravity IDE.exe\" --type=gpu-process --user-data-dir=\"C:\\Users\\Gica\\AppData\\Roaming\\Antigravity IDE\" --"
+        },
+        {
+          "name": "Antigravity IDE",
+          "pid": 24780,
+          "core_pct": 4.7,
+          "cmd": "\"C:\\Users\\Gica\\AppData\\Local\\Programs\\Antigravity IDE\\Antigravity IDE.exe\" --type=renderer --user-data-dir=\"C:\\Users\\Gica\\AppData\\Roaming\\Antigravity IDE\" --sta"
+        },
+        {
+          "name": "bash",
+          "pid": 14220,
+          "core_pct": 3.9,
+          "cmd": "\"C:\\Program Files\\Git\\bin\\..\\usr\\bin\\bash.exe\" -c \"source /c/Users/Gica/.claude/shell-snapshots/snapshot-bash-1793786612219-7ppegb.sh 2>/dev/null || true && exp"
+        },
+        {
+          "name": "ArmouryCrate.UserSessionHelper",
+          "pid": 16552,
+          "core_pct": 1.6,
+          "cmd": "\"C:\\Program Files\\ASUS\\Armoury Crate Service\\ArmouryCrate.UserSessionHelper.exe\" 0000000000001324 000000000000133C 00000000000011E8 0000000000001320 00000000000"
+        },
+        {
+          "name": "claude",
+          "pid": 8152,
+          "core_pct": 1.6,
+          "cmd": "c:\\Users\\Gica\\.antigravity-ide\\extensions\\anthropic.claude-code-2.1.311\\resources\\native-binary\\claude.exe --output-format stream-json --verbose --input-format "
+        }
+      ],
+      "label": "during #3"
+    },
+    {
+      "utc": "2026-11-04T23:04:17Z",
+      "foreign_pct": 2.6,
+      "top": [
+        {
+          "name": "Antigravity IDE",
+          "pid": 24612,
+          "core_pct": 17.8,
+          "cmd": "\"C:\\Users\\Gica\\AppData\\Local\\Programs\\Antigravity IDE\\Antigravity IDE.exe\" --type=gpu-process --user-data-dir=\"C:\\Users\\Gica\\AppData\\Roaming\\Antigravity IDE\" --"
+        },
+        {
+          "name": "Antigravity IDE",
+          "pid": 24780,
+          "core_pct": 4.7,
+          "cmd": "\"C:\\Users\\Gica\\AppData\\Local\\Programs\\Antigravity IDE\\Antigravity IDE.exe\" --type=renderer --user-data-dir=\"C:\\Users\\Gica\\AppData\\Roaming\\Antigravity IDE\" --sta"
+        },
+        {
+          "name": "claude",
+          "pid": 8152,
+          "core_pct": 1.6,
+          "cmd": "c:\\Users\\Gica\\.antigravity-ide\\extensions\\anthropic.claude-code-2.1.311\\resources\\native-binary\\claude.exe --output-format stream-json --verbose --input-format "
+        },
+        {
+          "name": "Antigravity IDE",
+          "pid": 25036,
+          "core_pct": 0.8,
+          "cmd": "\"C:\\Users\\Gica\\AppData\\Local\\Programs\\Antigravity IDE\\Antigravity IDE.exe\" --type=utility --utility-sub-type=node.mojom.NodeService --lang=en-US --service-sandb"
+        },
+        {
+          "name": "OVRServer_x64",
+          "pid": 16712,
+          "core_pct": 0.8,
+          "cmd": "1d4 218"
+        }
+      ],
+      "label": "during #4"
+    },
+    {
+      "utc": "2026-11-04T23:04:49Z",
+      "foreign_pct": 2.9,
+      "top": [
+        {
+          "name": "Antigravity IDE",
+          "pid": 24612,
+          "core_pct": 12.4,
+          "cmd": "\"C:\\Users\\Gica\\AppData\\Local\\Programs\\Antigravity IDE\\Antigravity IDE.exe\" --type=gpu-process --user-data-dir=\"C:\\Users\\Gica\\AppData\\Roaming\\Antigravity IDE\" --"
+        },
+        {
+          "name": "Antigravity IDE",
+          "pid": 24780,
+          "core_pct": 6.2,
+          "cmd": "\"C:\\Users\\Gica\\AppData\\Local\\Programs\\Antigravity IDE\\Antigravity IDE.exe\" --type=renderer --user-data-dir=\"C:\\Users\\Gica\\AppData\\Roaming\\Antigravity IDE\" --sta"
+        },
+        {
+          "name": "claude",
+          "pid": 8152,
+          "core_pct": 2.3,
+          "cmd": "c:\\Users\\Gica\\.antigravity-ide\\extensions\\anthropic.claude-code-2.1.311\\resources\\native-binary\\claude.exe --output-format stream-json --verbose --input-format "
+        },
+        {
+          "name": "ArmouryCrate.UserSessionHelper",
+          "pid": 16552,
+          "core_pct": 1.6,
+          "cmd": "\"C:\\Program Files\\ASUS\\Armoury Crate Service\\ArmouryCrate.UserSessionHelper.exe\" 0000000000001324 000000000000133C 00000000000011E8 0000000000001320 00000000000"
+        },
+        {
+          "name": "Antigravity IDE",
+          "pid": 29152,
+          "core_pct": 0.8,
+          "cmd": "\"C:\\Users\\Gica\\AppData\\Local\\Programs\\Antigravity IDE\\Antigravity IDE.exe\" --type=renderer --user-data-dir=\"C:\\Users\\Gica\\AppData\\Roaming\\Antigravity IDE\" --sta"
+        }
+      ],
+      "label": "during #5"
+    },
+    {
+      "utc": "2026-11-04T23:05:21Z",
+      "foreign_pct": 4.2,
+      "top": [
+        {
+          "name": "Antigravity IDE",
+          "pid": 24612,
+          "core_pct": 10.1,
+          "cmd": "\"C:\\Users\\Gica\\AppData\\Local\\Programs\\Antigravity IDE\\Antigravity IDE.exe\" --type=gpu-process --user-data-dir=\"C:\\Users\\Gica\\AppData\\Roaming\\Antigravity IDE\" --"
+        },
+        {
+          "name": "claude",
+          "pid": 8152,
+          "core_pct": 10.1,
+          "cmd": "c:\\Users\\Gica\\.antigravity-ide\\extensions\\anthropic.claude-code-2.1.311\\resources\\native-binary\\claude.exe --output-format stream-json --verbose --input-format "
+        },
+        {
+          "name": "Antigravity IDE",
+          "pid": 24780,
+          "core_pct": 4.7,
+          "cmd": "\"C:\\Users\\Gica\\AppData\\Local\\Programs\\Antigravity IDE\\Antigravity IDE.exe\" --type=renderer --user-data-dir=\"C:\\Users\\Gica\\AppData\\Roaming\\Antigravity IDE\" --sta"
+        },
+        {
+          "name": "SpotifyLauncher",
+          "pid": 20876,
+          "core_pct": 0.8,
+          "cmd": "\"C:\\Program Files\\WindowsApps\\SpotifyAB.SpotifyMusic_1.306.1921.0_x64__zpdnekdrzrea0\\SpotifyLauncher.exe\" /InvokerPRAID: Spotify --session-connected-task"
+        },
+        {
+          "name": "ArmouryCrate.DenoiseAI",
+          "pid": 20420,
+          "core_pct": 0.8,
+          "cmd": "\"C:\\Program Files\\ASUS\\Armoury Crate Service\\DenoiseAIPlugin\\ArmouryCrate.DenoiseAI.exe\""
+        }
+      ],
+      "label": "during #6"
+    },
+    {
+      "utc": "2026-11-04T23:05:53Z",
+      "foreign_pct": 2.1,
+      "top": [
+        {
+          "name": "Antigravity IDE",
+          "pid": 24612,
+          "core_pct": 10.2,
+          "cmd": "\"C:\\Users\\Gica\\AppData\\Local\\Programs\\Antigravity IDE\\Antigravity IDE.exe\" --type=gpu-process --user-data-dir=\"C:\\Users\\Gica\\AppData\\Roaming\\Antigravity IDE\" --"
+        },
+        {
+          "name": "Antigravity IDE",
+          "pid": 24780,
+          "core_pct": 5.5,
+          "cmd": "\"C:\\Users\\Gica\\AppData\\Local\\Programs\\Antigravity IDE\\Antigravity IDE.exe\" --type=renderer --user-data-dir=\"C:\\Users\\Gica\\AppData\\Roaming\\Antigravity IDE\" --sta"
+        },
+        {
+          "name": "OneDrive.Sync.Service",
+          "pid": 24232,
+          "core_pct": 1.6,
+          "cmd": "\"C:\\Program Files\\Microsoft OneDrive\\26.198.1011.0006\\OneDrive.Sync.Service.exe\""
+        },
+        {
+          "name": "RadeonSoftware",
+          "pid": 25372,
+          "core_pct": 0.8,
+          "cmd": "\"C:\\Program Files\\AMD\\CNext\\CNext\\Radeonsoftware.exe\" atlogon"
+        },
+        {
+          "name": "claude",
+          "pid": 8152,
+          "core_pct": 0.8,
+          "cmd": "c:\\Users\\Gica\\.antigravity-ide\\extensions\\anthropic.claude-code-2.1.311\\resources\\native-binary\\claude.exe --output-format stream-json --verbose --input-format "
+        }
+      ],
+      "label": "during #7"
+    },
+    {
+      "utc": "2026-11-04T23:06:17Z",
+      "foreign_pct": 13.3,
+      "top": [
+        {
+          "name": "Antigravity IDE",
+          "pid": 24780,
+          "core_pct": 41.1,
+          "cmd": "\"C:\\Users\\Gica\\AppData\\Local\\Programs\\Antigravity IDE\\Antigravity IDE.exe\" --type=renderer --user-data-dir=\"C:\\Users\\Gica\\AppData\\Roaming\\Antigravity IDE\" --sta"
+        },
+        {
+          "name": "Antigravity IDE",
+          "pid": 15620,
+          "core_pct": 28.7,
+          "cmd": "\"C:\\Users\\Gica\\AppData\\Local\\Programs\\Antigravity IDE\\Antigravity IDE.exe\" --type=utility --utility-sub-type=node.mojom.NodeService --lang=en-US --service-sandb"
+        },
+        {
+          "name": "Antigravity IDE",
+          "pid": 24612,
+          "core_pct": 14.7,
+          "cmd": "\"C:\\Users\\Gica\\AppData\\Local\\Programs\\Antigravity IDE\\Antigravity IDE.exe\" --type=gpu-process --user-data-dir=\"C:\\Users\\Gica\\AppData\\Roaming\\Antigravity IDE\" --"
+        },
+        {
+          "name": "Antigravity IDE",
+          "pid": 24052,
+          "core_pct": 7.8,
+          "cmd": "\"C:\\Users\\Gica\\AppData\\Local\\Programs\\Antigravity IDE\\Antigravity IDE.exe\" "
+        },
+        {
+          "name": "CrossDeviceService",
+          "pid": 13792,
+          "core_pct": 5.4,
+          "cmd": "\"C:\\Program Files\\WindowsApps\\MicrosoftWindows.CrossDevice_1.26092.74.0_x64__cw5n1h2txyewy\\CrossDeviceService.exe\" -RegisterProcessAsComServer -Embedding"
+        }
+      ],
+      "label": "end"
+    }
+  ],
+  "sample_errors": [],
+  "check_during": [
+    "P4 load (during)",
+    "PASS",
+    "foreign load during #1 3.3 % / during #2 3.1 % / during #3 4.1 % / during #4 2.6 % / during #5 2.9 % / during #6 4.2 % / during #7 2.1 % / end 13.3 % (limit 15 %)"
+  ],
+  "nvidia_after": {
+    "name": "NVIDIA GeForce RTX 3080 Laptop GPU",
+    "pstate": "P0",
+    "temp_c": "53",
+    "clock_mhz": "1245 MHz",
+    "clock_max_mhz": "2100 MHz",
+    "event_reasons": "0x0000000000000001",
+    "slowdown": []
+  },
+  "check_after": [
+    "P6 thermal (after run)",
+    "PASS",
+    "NVIDIA P0 53 C 1245 MHz of 2100 MHz, reasons 0x0000000000000001"
+  ]
+}

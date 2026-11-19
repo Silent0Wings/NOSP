@@ -589,7 +589,7 @@ def export_to_onnx(model: nn.Module, out_path: Path) -> Path:
         dummy_input,
         str(out_path),
         export_params=True,
-        opset_version=14,
+        opset_version=17,
         do_constant_folding=True,
         input_names=["input_features"],
         output_names=["normal", "offset", "split_prob"],
@@ -600,6 +600,8 @@ def export_to_onnx(model: nn.Module, out_path: Path) -> Path:
             "split_prob": {0: "batch_size"},
         },
     )
+    import onnx  # local import: only needed when exporting
+    onnx.checker.check_model(onnx.load(str(out_path)))
     return out_path
 
 

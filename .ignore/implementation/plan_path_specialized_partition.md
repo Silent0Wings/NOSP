@@ -1,7 +1,7 @@
 # Implementation Plan: Path-Specialized Partition (one tree built for a guaranteed camera path)
 
 **Feature Name:** `path-specialized-partition`
-**Plan Status:** 🟡 Planned (2026-10-17)
+**Plan Status:** 🟡 Partial (2026-10-16) — Stage 1 Items 1-2 and Stage 2 Items 1-3 (`PathRaySet`, `PathWeightedBuilder`) built and tested for idea 26; `nosp_path_tree` (report, `--visual`), plots and measurement still open.
 **Backlog entry:** `.ignore/todo/todo.md` → section M (entry `path-specialized-partition`); mirrored in `.ignore/todo/todo_spatial_splitting.md`
 **Depends on:** nothing unbuilt. Reuses `ReadPosesCsv` (`include/nosp/spatial/DatasetProvenance.hpp:159`), `SplitConstrainedBuilder::BuildDefaultSAH` (`include/nosp/spatial/SplitConstrainedBuilder.hpp:90`), `TraceRaySet` + `CompositeTraversalCost` (`include/nosp/spatial/TraversalKernel.hpp:197`, `:71`), `OrbitTrajectory::GreatCircle` / `Helix` (`include/nosp/camera/OrbitTrajectory.hpp`), `BuildFlythroughPath` / `BuildNarrowPanPath` (`src/spatial/NeuralIndexDemoScene.hpp`), the camera ray grid used by `ViewpointMetricProfiler`.
 **Compared against:** static SAH (`BuildDefaultSAH`); the best single root plane for the whole path (153 axis candidates, summed path cost); the per-frame oracle root split (upper bound for a root-only method, not reachable by one static tree).

@@ -1,0 +1,96 @@
+{
+  "idea": "14_per_view_structure_selection",
+  "verdict": "PASS",
+  "exit_code": 0,
+  "gate": "G1: at least 7 of the 10 applicable entrants (every entrant except quadtree) have status Ok in the sidecar entrant table; G2: the report is written with a view-dependence index. PASS when both hold; the index value itself is a finding, not a pass/fail.",
+  "passed": 9,
+  "total": 11,
+  "key_metrics": {
+    "poses": 6000,
+    "view_dependence_index": 0.4962,
+    "oracle_gain_pct": 4.369,
+    "applicable_entrants_ok": 8
+  },
+  "mode": "full",
+  "dataset": null,
+  "report": "03_report/structure_selection_bunny.md",
+  "detail": "at least 7 applicable entrant must satisfy ok >= 1 (required: report): 9/11 pass; view-dependence index 0.4962 (finding, not gated)",
+  "finished_utc": "2026-11-05T01:53:21+00:00",
+  "provenance": {
+    "flow_sha256": "e872db9a54940079218e818c124b71ccf8d3337446b50f02c9ec35e26384c36d",
+    "shared_sha256": "de2942cc3a582c67aa5a0933aba9b80d81a1bcd5da52775e54450cccc0f622fa",
+    "imported_sha256": {
+      "tools/training/nosp_struct_schema.py": "fada2af9c297b5420de155f9e8ad2db35fb0566dc9130e73fb8f52aadc38caf0",
+      "tools/training/onnx_provenance.py": "11f699af2323b1e19f5441bb0b12eea45961380bf69e7267ae930e050cb8b56a"
+    },
+    "git_commit": "7cfe868e48dbdd9c699d821c29d65597c84d8bd2",
+    "git_dirty": true,
+    "binaries": [
+      {
+        "path": "build/bin/nosp_datagen.exe",
+        "sha256": "425c141c75cae0891210c0655d7541c44fc77960fe026352b7f8d1ae41872875",
+        "stage": "poses"
+      },
+      {
+        "path": "build/bin/nosp_structsel.exe",
+        "sha256": "2f06052154d89dfe6c4b14482a70a9eaae8bbd95082f973457737bc456afa9f6",
+        "stage": "select"
+      }
+    ],
+    "stages": [
+      {
+        "name": "poses",
+        "status": "resumed",
+        "code_sha256": "fa0504c7173bd614eb7c40e2c8823b5304ac60dc4e17ae1135bd296e390f0e26",
+        "finished_utc": "2026-11-02T20:36:02+00:00"
+      },
+      {
+        "name": "select",
+        "status": "ran",
+        "code_sha256": "fa0504c7173bd614eb7c40e2c8823b5304ac60dc4e17ae1135bd296e390f0e26",
+        "finished_utc": "2026-11-05T01:53:21+00:00"
+      },
+      {
+        "name": "report",
+        "status": "ran",
+        "code_sha256": "fa0504c7173bd614eb7c40e2c8823b5304ac60dc4e17ae1135bd296e390f0e26",
+        "finished_utc": "2026-11-05T01:53:21+00:00"
+      },
+      {
+        "name": "gate",
+        "status": "ran",
+        "code_sha256": "fa0504c7173bd614eb7c40e2c8823b5304ac60dc4e17ae1135bd296e390f0e26",
+        "finished_utc": "2026-11-05T01:53:21+00:00"
+      }
+    ],
+    "gate_spec": {
+      "quantifier": "at_least",
+      "unit": "applicable entrant",
+      "criteria": [
+        {
+          "metric": "ok",
+          "op": ">=",
+          "threshold": 1
+        }
+      ],
+      "quantifier_phrase": "at least 7 of the 10 applicable entrants",
+      "at_least": 7,
+      "required_units": [
+        "report"
+      ],
+      "min_units": 11,
+      "baseline": "the single globally best entrant (lowest mean composite among entrants Ok on every view); the per-view oracle gain is measured against it",
+      "baseline_nested": false,
+      "model_scored": false,
+      "min_views_full": 256,
+      "min_seeds_full": 3,
+      "notes": "G1 counts Ok rows of the sidecar entrant table over the 10 non-quadtree entrants. G2 ('report') is required: the report must exist and carry the view-dependence index.",
+      "describe": "at least 7 applicable entrant, including report: ok >= 1"
+    },
+    "units": {
+      "views": 1000,
+      "seeds": null
+    },
+    "predictions": []
+  }
+}

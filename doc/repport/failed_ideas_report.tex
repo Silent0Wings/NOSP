@@ -1,0 +1,92 @@
+\documentclass[11pt]{article}
+
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{array}
+\usepackage{float}
+\usepackage[a4paper,margin=2.2cm]{geometry}
+\usepackage[hidelinks]{hyperref}
+\usepackage{xcolor}
+
+\graphicspath{{./}}
+
+\title{Failed Ideas Report}
+\date{}
+
+\begin{document}
+
+\maketitle
+
+\section{Summary}
+
+This report covers the ideas that did not win. Each idea was checked against a gate, and the charts show how each one did.
+
+\input{figures/idea_reports/failed/tables/summary.tex}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\linewidth]{figures/idea_reports/failed/verdict_counts.pdf}
+  \caption{Ideas per kind of result in this group.}
+\end{figure}
+
+\clearpage
+\tableofcontents
+\clearpage
+
+\section{Baselines}
+
+A baseline is the reference result that an idea has to beat.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\linewidth]{diagrams/baselines_overview.png}
+  \caption{How the baselines relate to each other.}
+\end{figure}
+
+\input{figures/idea_reports/failed/tables/baselines.tex}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\linewidth]{figures/idea_reports/failed/baseline_matrix.pdf}
+  \caption{Which baselines apply to which ideas.}
+\end{figure}
+
+\section{Overview}
+
+Margin is how far a result is from its gate; above zero means the gate was met. A result is marked \texttt{not comparable} when the recorded numbers cannot be lined up with the gate.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\linewidth]{figures/idea_reports/failed/ideas_per_family.pdf}
+  \caption{Ideas per family in this group.}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\linewidth]{figures/idea_reports/failed/margins.pdf}
+  \caption{Worst margin per comparable idea. The zero line marks the gate.}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\linewidth]{figures/idea_reports/failed/gain_vs_baseline.pdf}
+  \caption{Gain against the first baseline class, or pass fractions where no ratio rows exist.}
+\end{figure}
+
+\section{Ideas}
+
+Each family starts with its overview chart. Each idea shows its diagram, its results and the reason it was written up.
+
+\input{figures/idea_reports/failed/tables/ideas_body.tex}
+
+\section{Conclusions}
+
+\begin{itemize}
+  \item Every idea in this report has a recorded verdict and a gate, so each outcome can be checked.
+  \item Some results are marked \texttt{not comparable}; their numbers do not line up with the gate, so no margin is shown for them.
+  \item The family charts show where failures cluster, which helps choose what to try next.
+  \item The idea without a result is kept in the list so that the record is complete.
+\end{itemize}
+
+\end{document}

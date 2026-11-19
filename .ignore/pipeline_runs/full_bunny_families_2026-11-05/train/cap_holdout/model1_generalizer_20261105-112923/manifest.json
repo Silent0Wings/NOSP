@@ -1,0 +1,29 @@
+{
+  "dataset": {
+    "path": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\.ignore\\pipeline_runs\\full_bunny_families_2026-11-05\\dataset.nospds",
+    "resolved_path": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\.ignore\\pipeline_runs\\full_bunny_families_2026-11-05\\dataset.nospds",
+    "exists": true,
+    "sha256": "fbe884a277be4c1741f69482ddd7090918d90b1e807a111edc86acb80e2d995e",
+    "bytes": 684064,
+    "version": 2,
+    "record_count": 1000,
+    "crc32": "0xC25D7671",
+    "provenance": {
+      "present": true,
+      "sha256": "2125a823060cf940d3c2566f178e271aeed7128347ca6be9e50fa8a5a5c47ec9",
+      "mesh_sha256": "e4bfe098950c61c42190fefe8f23ad7b469da8d5d488c8f8e28a0e0b00c4c88c",
+      "scene_geometry_sha256": "856d20b21999d576f71f8aaee2d926df22fb10c800d7b8f7cbda13f65c030a9f",
+      "scene_source": "file",
+      "triangle_count": 4968,
+      "parse_ok": true
+    }
+  },
+  "seed": {
+    "seed": 1337,
+    "python": true,
+    "numpy": true,
+    "torch": true,
+    "cudnn_deterministic": true
+  },
+  "created_utc": "2026-11-05T11:29:23.976244+00:00"
+}

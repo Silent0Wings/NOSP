@@ -1,0 +1,17 @@
+{
+  "_comment": "Budgets, residencies, splits, model and gate of idea 55, recorded before the first full run (plan Stage 1, Item 3). The plan fixes the gate, the pre-check, the seeds and the weights, and names no budget, no residency and no model, so those are this flow's choices, made before any ratio was computed. A budget limits the amortized build per frame, build_ms / residency_frames, because the plan's problem is a runtime with a build budget and its test says a tighter budget never picks a slower build. budget_multipliers: budget_ms = multiplier x the split's mean frame trace of the best structure on its training views, because a fixed millisecond figure would mean something else on another mesh, ray count or machine; 0.1, 1 and 10 run from a build well below the trace to one well above it. residency_frames: 1 is a rebuild on every frame, 200 is idea 45's measured raw selector switch rate of 0.5 % of path frames, 3600 is one minute at 60 Hz. Splits and the model's size and optimizer are idea 46's. A frame is one view's ray grid: the plan names no other resolution, and the flow does not scale the counters to a display. The thresholds are the plan's proposal and await owner confirmation; they do not move after the first full run.",
+  "budget_multipliers": [0.1, 1.0, 10.0],
+  "residency_frames": [1, 200, 3600],
+  "splits": {
+    "interleaved": {"modulus": 5},
+    "cap_holdout": {"min_direction_y": 0.7}
+  },
+  "model": {"hidden": 64},
+  "train": {"learning_rate": 0.001, "batch": 32},
+  "sah_entrant": "flatbvh-sah",
+  "brute_force_entrant": "bruteforce",
+  "reference_entrant": "nosp-oracle",
+  "gate_max_ratio_vs_best_single": 0.985,
+  "precheck_max_one_point_share": 0.95,
+  "composite_parity_max_rel_error": 1e-9
+}

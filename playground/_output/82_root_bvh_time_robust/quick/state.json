@@ -1,0 +1,118 @@
+{
+  "fingerprint": "31d779ea0004474f",
+  "stages": {
+    "build": {
+      "outputs": {
+        "tool": "build-variants/x80/bin/nosp_x80_timer.exe",
+        "pin_digests": {
+          "build-variants/x80/bin/nosp_x80_timer.exe": "c96c7bfa4484f4a66305f53b761a8ea686dc1e7ed3a298276a36b50f2b45f8f5",
+          "playground/80_root_bvh_retime/scripts/run_flow.py": "77caf43f41ccd1ab1b8e03ce52f8ebe0f639b619d2cb3dc38a741bec64fcdaf2",
+          "playground/80_root_bvh_retime/scripts/retime_core.py": "6a8ff7201627cfc21f63270c8bea84fb51c0df8b7e974b50b12b5d5579f1c073",
+          "playground/78_root_bvh_wider_meshes/scripts/run_flow.py": "b44fce655940353d80aed6d013407345d0797bd0fa879a72c1505f31e69e2c66",
+          "playground/78_root_bvh_wider_meshes/scripts/wider_core.py": "130122cf6446a5d3cf92a49e6012fde2ce07d86adfd8dd5cb339294b327af650",
+          "playground/77_root_bvh_timing/scripts/timing_core.py": "be3e85319705e7e979c602addaca219f28d04614c6efeeeb07afccffd9a2b0cf",
+          "playground/73_direction_distance_table/scripts/bar_core.py": "8bae8f06c89f9cb11f320501508cdf234009aac7bb68478759017126d75eabbc",
+          "playground/76_fair_knn_lookup/scripts/knn_core.py": "d8989d4122f6d4b0f5a79bed99271c49658723133e94e586c9593acf0a13a8b6",
+          "playground/56_classifier_vs_sah/scripts/classifier_core.py": "1a6034337ab47667a3757a9244d29889dcb44f7242671c8426b5e8f48e40edd9",
+          "playground/75_root_split_bvh_index/scripts/root_core.py": "ceda20b76b82a454f92b6c2b5e6707575aa2846a2cab2717eab27be6f1d76e47",
+          "playground/81_root_bvh_time_wider/scripts/sweep_core.py": "ef2de847fb4d9ee9c3d894edd36f79a0135feaae23f9be080835d86d7be01fb6"
+        }
+      },
+      "seconds": 0.0,
+      "metrics": {},
+      "code_sha256": "ab5762fee1f805cbe910aa58677cd2a2800778854d83cda8d89c2f6f073f457f",
+      "finished_utc": "2026-11-10T03:57:50+00:00",
+      "binaries": [
+        {
+          "path": "build-variants/x80/bin/nosp_x80_timer.exe",
+          "sha256": "c96c7bfa4484f4a66305f53b761a8ea686dc1e7ed3a298276a36b50f2b45f8f5",
+          "stage": "build"
+        }
+      ]
+    },
+    "picks": {
+      "outputs": {
+        "picked": {
+          "bunny": {
+            "dir": "02_picks/bunny",
+            "poses": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\72_baseline_panel\\full\\02_measure\\bunny\\poses.csv",
+            "knn": {
+              "k": 1,
+              "beta": 0.5,
+              "lam": 0.5
+            },
+            "fit_predict_ms_per_view": 0.09334907407407485,
+            "rejected_picks": 12,
+            "recorded_ratio": 0.9743181239310671
+          }
+        }
+      },
+      "seconds": 1.1,
+      "metrics": {},
+      "code_sha256": "ab5762fee1f805cbe910aa58677cd2a2800778854d83cda8d89c2f6f073f457f",
+      "finished_utc": "2026-11-10T03:57:51+00:00",
+      "binaries": []
+    },
+    "time": {
+      "outputs": {
+        "measured": {
+          "bunny__rays32": {
+            "dir": "03_time/bunny__rays32",
+            "seconds": 4.3,
+            "repeats": 5,
+            "parity": {},
+            "views": 216,
+            "rays": 32,
+            "seed": 20261110
+          }
+        }
+      },
+      "seconds": 4.3,
+      "metrics": {
+        "seconds_bunny__rays32": 4.3
+      },
+      "code_sha256": "ab5762fee1f805cbe910aa58677cd2a2800778854d83cda8d89c2f6f073f457f",
+      "finished_utc": "2026-11-10T03:57:56+00:00",
+      "binaries": [
+        {
+          "path": "build-variants/x80/bin/nosp_x80_timer.exe",
+          "sha256": "c96c7bfa4484f4a66305f53b761a8ea686dc1e7ed3a298276a36b50f2b45f8f5",
+          "stage": "time"
+        }
+      ]
+    },
+    "score": {
+      "outputs": {
+        "scores": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\82_root_bvh_time_robust\\quick\\04_score\\scores.json"
+      },
+      "seconds": 0.0,
+      "metrics": {
+        "ratio_vs_sah_bunny__rays32": 0.997424243,
+        "ci_upper_vs_sah_bunny__rays32": 1.005431787,
+        "ratio_vs_plain_bunny__rays32": 0.985303472,
+        "ci_upper_vs_plain_bunny__rays32": 0.993542897,
+        "aa_ratio_bunny__rays32": 0.999112408,
+        "aa_half_width_bunny__rays32": 0.003370199
+      },
+      "code_sha256": "ab5762fee1f805cbe910aa58677cd2a2800778854d83cda8d89c2f6f073f457f",
+      "finished_utc": "2026-11-10T03:57:56+00:00",
+      "binaries": []
+    },
+    "summary": {
+      "outputs": {
+        "_decision": {
+          "verdict": "FAIL",
+          "passed": 0,
+          "total": 1,
+          "report": "05_summary/gate_summary.md",
+          "detail": "every configuration must satisfy ratio_vs_sah < 1 and ci_upper_vs_sah < 1 and ratio_vs_plain < 1 and ci_upper_vs_plain < 1: 0/1 pass; Gate declared before any code or run (plan_root_bvh_timing_sweep.md section 2)"
+        }
+      },
+      "seconds": 0.0,
+      "metrics": {},
+      "code_sha256": "ab5762fee1f805cbe910aa58677cd2a2800778854d83cda8d89c2f6f073f457f",
+      "finished_utc": "2026-11-10T03:57:56+00:00",
+      "binaries": []
+    }
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "dataset": {
+    "path": ".ignore/benchmark_results/m1_dataset_16000.nospds",
+    "resolved_path": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\.ignore\\benchmark_results\\m1_dataset_16000.nospds",
+    "exists": true,
+    "sha256": "480dbf2d88da0ea1348ed6489a9efa4f9109596f97c7233738b5b76fedcbd53d",
+    "bytes": 10944064,
+    "version": 2,
+    "record_count": 16000,
+    "crc32": "0xA053948A",
+    "provenance": {
+      "present": true,
+      "sha256": "ffd6fb57fec30f1722b28247eda154f4e3219f60e587f4ed7e82e906041f0437",
+      "mesh_sha256": "e4bfe098950c61c42190fefe8f23ad7b469da8d5d488c8f8e28a0e0b00c4c88c",
+      "scene_geometry_sha256": "856d20b21999d576f71f8aaee2d926df22fb10c800d7b8f7cbda13f65c030a9f",
+      "scene_source": "file",
+      "triangle_count": 4968,
+      "parse_ok": true
+    }
+  },
+  "seed": {
+    "seed": 1337,
+    "python": true,
+    "numpy": true,
+    "torch": true,
+    "cudnn_deterministic": true
+  },
+  "created_utc": "2026-11-04T03:53:10.531877+00:00"
+}

@@ -1,0 +1,115 @@
+@startuml
+
+!theme plain
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Segoe UI", Arial, sans-serif
+skinparam defaultFontSize 11
+skinparam roundCorner 8
+skinparam shadowing false
+
+skinparam package {
+    BorderColor #334155
+    BackgroundColor #F8FAFC
+    FontSize 12
+    FontStyle bold
+}
+
+skinparam card {
+    BorderColor #64748B
+    BackgroundColor #FFFFFF
+}
+
+skinparam rectangle {
+    BorderColor #0284C7
+    BackgroundColor #F0F9FF
+    FontSize 11
+}
+
+skinparam arrow {
+    Color #0284C7
+    FontColor #334155
+    FontSize 10
+}
+
+skinparam note {
+    BorderColor #D97706
+    BackgroundColor #FEF3C7
+    FontSize 10
+}
+
+
+header NOSP Architectural Breakdown // Idea Blueprint
+title Idea 28: kNN Warm-Start Split Search
+footer Neural Optimal Spatial Partitioning Engine • Raylib & C++20 • doc/repport/repport_1.tex
+
+top to bottom direction
+
+' ====================================================================
+' ROW 1: FLOW (inputs -> stages -> verdict) and baselines
+' ====================================================================
+package "1. Flow: inputs -> stages -> verdict" as Row1 #F8FAFC {
+
+    rectangle "Bunny multi-shell datasets\nshells 0.4, 1, 4; 1000 views; 64 rays\nseeds 1337, 7331, 9101" as In #BAE6FD
+
+    rectangle "01_dataset\nnosp_datagen\n3 seeds" as S1 #E0F2FE
+    rectangle "02_offline_window\noffline_window.py\nW x k sweep, LOO at k = 3" as S2 #E0F2FE
+    rectangle "03_freeze_w\nfreeze_w.json\nfrozen W = 10" as S3 #E0F2FE
+    rectangle "04_masked_cpp\nnosp_knn_warm_start\nwindow arm, reps 3" as S4 #E0F2FE
+    rectangle "05_baselines\nglobal-top-M, stride-M\nM = mean evaluated" as S5 #E0F2FE
+    rectangle "06_gate\nGATE_SPEC over 6 units\n(seed x split)" as S6 #E0F2FE
+    rectangle "<b>Verdict: FAIL</b>\n0 / 6 units pass" as V #FEF08A
+
+    package "Baseline (pale red)" as Base #FEE2E2 {
+        rectangle "Global-top-m at equal budget" as B1 #FCA5A5
+        rectangle "Uniform stride at equal budget" as B2 #FCA5A5
+    }
+
+    In -right-> S1
+    S1 -right-> S2
+    S2 -right-> S3
+    S3 -right-> S4
+    S4 -right-> S5
+    S5 -right-> S6
+    S6 -right-> V
+    S5 -[hidden]down-> Base
+    B1 -up-> S5 : same budget
+    B2 -up-> S5 : same budget
+}
+
+' ====================================================================
+' ROW 2: METHOD
+' ====================================================================
+package "2. Method: 3-NN window of labelled winners" as Row2 #F8FAFC {
+
+    rectangle "Pose key (MakePoseKey)\nunit direction from mesh centre,\nlog(r/R)" as Key #E0F2FE
+    rectangle "Window: winners of 3 nearest labelled poses\n+/- W offsets on the same axis\nexact evaluator scores only the window" as Window #BAE6FD
+    rectangle "Result is a measured winner, never a copied label\nrho via ComputeRetentionVerdict\neps_flat 0.005, retention 0.97" as Measured #7DD3FC
+    rectangle "Units\ninterleaved: id % 10 == 0 held out\ncap: 30 deg direction cap held out" as Units #38BDF8
+
+    Key -right-> Window
+    Window -right-> Measured
+    Measured -right-> Units
+}
+
+' ====================================================================
+' ROW 3: GATE AND RESULT
+' ====================================================================
+package "3. Gate and result" as Row3 #F0FDF4 {
+
+    card "Gate: for every seed x split" as GateCard #DCFCE7 {
+        rectangle "mean evaluated <= 15 % of 153 candidates\npass on non-flat poses >= 95 %\nbeats global-top-m by >= 10 pp\np50 speedup >= 4x vs full sweep" as Gate #86EFAC
+    }
+
+    rectangle "<b>Verdict: FAIL</b>, 0 / 6 units pass (frozen W = 10)\ndetail: every seed x split must satisfy the four criteria: 0/6 pass\nStatus in README: PROPOSED gate, owner confirmation pending" as Res #FEF08A
+
+    rectangle "Outputs: playground/_output/\n28_knn_warm_start_split_search/full/\n06_gate/reports/warm_start_summary.md; verdict.json" as Out #F1F5F9
+
+    Gate -right-> Res : decides
+    Res -right-> Out
+}
+
+' Layout anchors
+In -[hidden]down-> Key
+Key -[hidden]down-> GateCard
+
+@enduml

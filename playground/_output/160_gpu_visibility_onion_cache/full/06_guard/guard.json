@@ -1,0 +1,1532 @@
+{
+ "T100k_1": {
+  "prior": {
+   "all": {
+    "hidden_share": 0.12978142076502733,
+    "wrong_hidden_share": 0.0003054274457102715,
+    "never_visible_part_share": 0.12978142076502733
+   },
+   "occ": {
+    "hidden_share": 0.13225925801352123,
+    "wrong_hidden_share": 0.0003054274457102715,
+    "never_visible_part_share": 0.12978142076502733
+   }
+  },
+  "1337": {
+   "all": {
+    "hidden_share": 0.579095830803481,
+    "roundtrip_max_abs": 2.86102294921875e-06,
+    "infer_seconds": 0.009,
+    "device": "gpu (compute shader)",
+    "threshold": 0.8609782457351685,
+    "cut": -1.823438811443776,
+    "held_hole_share": 0.007696771631898842,
+    "held_truly_hidden_share": 0.7929252681643392,
+    "calibration": {
+     "threshold": 0.8609782457351685,
+     "cut": -1.823438811443776,
+     "cut_logit_target": -1.8234388828277588,
+     "hidden_share": 0.7130076074145505,
+     "wrong_hidden_share": 0.009984547723760846,
+     "visible_asked": 25239,
+     "asked": 149328,
+     "max_wrong_share": 0.01,
+     "poses": 102
+    },
+    "trained": true,
+    "prior_hidden_share": 0.12978142076502733,
+    "prior_wrong_hidden_share": 0.0003054274457102715,
+    "beats_prior": false
+   },
+   "occ": {
+    "hidden_share": 0.5508190104604621,
+    "roundtrip_max_abs": 3.814697265625e-06,
+    "infer_seconds": 0.009,
+    "device": "gpu (compute shader)",
+    "threshold": 0.8705506920814514,
+    "cut": -1.905836630944905,
+    "held_hole_share": 0.008032741822180141,
+    "held_truly_hidden_share": 0.7797517742423733,
+    "calibration": {
+     "threshold": 0.8705506920814514,
+     "cut": -1.905836630944905,
+     "cut_logit_target": -1.9058367609977722,
+     "hidden_share": 0.6918339661644691,
+     "wrong_hidden_share": 0.009984547723760846,
+     "visible_asked": 25239,
+     "asked": 139321,
+     "max_wrong_share": 0.01,
+     "poses": 102
+    },
+    "trained": true,
+    "prior_hidden_share": 0.13225925801352123,
+    "prior_wrong_hidden_share": 0.0003054274457102715,
+    "beats_prior": false
+   }
+  },
+  "2024": {
+   "all": {
+    "hidden_share": 0.5877985225662822,
+    "roundtrip_max_abs": 3.814697265625e-06,
+    "infer_seconds": 0.009,
+    "device": "gpu (compute shader)",
+    "threshold": 0.8912047743797302,
+    "cut": -2.1031067751146666,
+    "held_hole_share": 0.008674139458171711,
+    "held_truly_hidden_share": 0.7929252681643392,
+    "calibration": {
+     "threshold": 0.8912047743797302,
+     "cut": -2.1031067751146666,
+     "cut_logit_target": -2.103106737136841,
+     "hidden_share": 0.7087217400621451,
+     "wrong_hidden_share": 0.009977287475665153,
+     "visible_asked": 24656,
+     "asked": 149328,
+     "max_wrong_share": 0.01,
+     "poses": 102
+    },
+    "trained": true,
+    "prior_hidden_share": 0.12978142076502733,
+    "prior_wrong_hidden_share": 0.0003054274457102715,
+    "beats_prior": false
+   },
+   "occ": {
+    "hidden_share": 0.573986747838956,
+    "roundtrip_max_abs": 3.814697265625e-06,
+    "infer_seconds": 0.009,
+    "device": "gpu (compute shader)",
+    "threshold": 0.8899587988853455,
+    "cut": -2.09032031701561,
+    "held_hole_share": 0.010231819431294096,
+    "held_truly_hidden_share": 0.7797517742423733,
+    "calibration": {
+     "threshold": 0.8899587988853455,
+     "cut": -2.09032031701561,
+     "cut_logit_target": -2.090320348739624,
+     "hidden_share": 0.6887031807691756,
+     "wrong_hidden_share": 0.009977287475665153,
+     "visible_asked": 24656,
+     "asked": 139526,
+     "max_wrong_share": 0.01,
+     "poses": 102
+    },
+    "trained": true,
+    "prior_hidden_share": 0.13225925801352123,
+    "prior_wrong_hidden_share": 0.0003054274457102715,
+    "beats_prior": false
+   }
+  },
+  "7": {
+   "all": {
+    "hidden_share": 0.5550116373203805,
+    "roundtrip_max_abs": 3.814697265625e-06,
+    "infer_seconds": 0.009,
+    "device": "gpu (compute shader)",
+    "threshold": 0.8743669390678406,
+    "cut": -1.9401346829193917,
+    "held_hole_share": 0.0059863779359213215,
+    "held_truly_hidden_share": 0.7929252681643392,
+    "calibration": {
+     "threshold": 0.8743669390678406,
+     "cut": -1.9401346829193917,
+     "cut_logit_target": -1.9401345252990723,
+     "hidden_share": 0.7022259723561556,
+     "wrong_hidden_share": 0.009986075193952657,
+     "visible_asked": 25135,
+     "asked": 149328,
+     "max_wrong_share": 0.01,
+     "poses": 102
+    },
+    "trained": true,
+    "prior_hidden_share": 0.12978142076502733,
+    "prior_wrong_hidden_share": 0.0003054274457102715,
+    "beats_prior": false
+   },
+   "occ": {
+    "hidden_share": 0.5266287713161347,
+    "roundtrip_max_abs": 4.76837158203125e-06,
+    "infer_seconds": 0.009,
+    "device": "gpu (compute shader)",
+    "threshold": 0.8715136051177979,
+    "cut": -1.9144084536620039,
+    "held_hole_share": 0.005925292446779268,
+    "held_truly_hidden_share": 0.7797517742423733,
+    "calibration": {
+     "threshold": 0.8715136051177979,
+     "cut": -1.9144084536620039,
+     "cut_logit_target": -1.9144082069396973,
+     "hidden_share": 0.6813954322182783,
+     "wrong_hidden_share": 0.009986075193952657,
+     "visible_asked": 25135,
+     "asked": 139455,
+     "max_wrong_share": 0.01,
+     "poses": 102
+    },
+    "trained": true,
+    "prior_hidden_share": 0.13225925801352123,
+    "prior_wrong_hidden_share": 0.0003054274457102715,
+    "beats_prior": false
+   }
+  }
+ },
+ "T100k_2": {
+  "prior": {
+   "all": {
+    "hidden_share": 0.04889589905362776,
+    "wrong_hidden_share": 0.0,
+    "never_visible_part_share": 0.04889589905362776
+   },
+   "occ": {
+    "hidden_share": 0.008217558019739208,
+    "wrong_hidden_share": 0.0,
+    "never_visible_part_share": 0.04889589905362776
+   }
+  },
+  "1337": {
+   "all": {
+    "hidden_share": 0.4487625111967909,
+    "roundtrip_max_abs": 3.337860107421875e-06,
+    "infer_seconds": 0.01,
+    "device": "gpu (compute shader)",
+    "threshold": 0.7905218601226807,
+    "cut": -1.3280739201493568,
+    "held_hole_share": 0.008281034348063852,
+    "held_truly_hidden_share": 0.6261148109202789,
+    "calibration": {
+     "threshold": 0.7905218601226807,
+     "cut": -1.3280739201493568,
+     "cut_logit_target": -1.3280739784240723,
+     "hidden_share": 0.5073452093771262,
+     "wrong_hidden_share": 0.009993579084278635,
+     "visible_asked": 60739,
+     "asked": 194004,
+     "max_wrong_share": 0.01,
+     "poses": 102
+    },
+    "trained": true,
+    "prior_hidden_share": 0.04889589905362776,
+    "prior_wrong_hidden_share": 0.0,
+    "beats_prior": false
+   },
+   "occ": {
+    "hidden_share": 0.30853638464023797,
+    "roundtrip_max_abs": 3.814697265625e-06,
+    "infer_seconds": 0.01,
+    "device": "gpu (compute shader)",
+    "threshold": 0.7754195332527161,
+    "cut": -1.2391701466605602,
+    "held_hole_share": 0.00800760396864665,
+    "held_truly_hidden_share": 0.5318064606587458,
+    "calibration": {
+     "threshold": 0.7754195332527161,
+     "cut": -1.2391701466605602,
+     "cut_logit_target": -1.2391701936721802,
+     "hidden_share": 0.40157440421529944,
+     "wrong_hidden_share": 0.009993579084278635,
+     "visible_asked": 60739,
+     "asked": 157901,
+     "max_wrong_share": 0.01,
+     "poses": 102
+    },
+    "trained": true,
+    "prior_hidden_share": 0.008217558019739208,
+    "prior_wrong_hidden_share": 0.0,
+    "beats_prior": false
+   }
+  },
+  "2024": {
+   "all": {
+    "hidden_share": 0.45533940880944035,
+    "roundtrip_max_abs": 3.814697265625e-06,
+    "infer_seconds": 0.01,
+    "device": "gpu (compute shader)",
+    "threshold": 0.7596135139465332,
+    "cut": -1.1505617829909809,
+    "held_hole_share": 0.010364313429337777,
+    "held_truly_hidden_share": 0.6261148109202789,
+    "calibration": {
+     "threshold": 0.7596135139465332,
+     "cut": -1.1505617829909809,
+     "cut_logit_target": -1.1505617499351501,
+     "hidden_share": 0.523169625368549,
+     "wrong_hidden_share": 0.00999191211161286,
+     "visible_asked": 59348,
+     "asked": 194004,
+     "max_wrong_share": 0.01,
+     "poses": 102
+    },
+    "trained": true,
+    "prior_hidden_share": 0.04889589905362776,
+    "prior_wrong_hidden_share": 0.0,
+    "beats_prior": false
+   },
+   "occ": {
+    "hidden_share": 0.3004895177366358,
+    "roundtrip_max_abs": 3.337860107421875e-06,
+    "infer_seconds": 0.009,
+    "device": "gpu (compute shader)",
+    "threshold": 0.7904741168022156,
+    "cut": -1.327785634080984,
+    "held_hole_share": 0.008697690164318638,
+    "held_truly_hidden_share": 0.5318064606587458,
+    "calibration": {
+     "threshold": 0.7904741168022156,
+     "cut": -1.327785634080984,
+     "cut_logit_target": -1.3277857303619385,
+     "hidden_share": 0.4120292051593266,
+     "wrong_hidden_share": 0.00999191211161286,
+     "visible_asked": 59348,
+     "asked": 159013,
+     "max_wrong_share": 0.01,
+     "poses": 102
+    },
+    "trained": true,
+    "prior_hidden_share": 0.008217558019739208,
+    "prior_wrong_hidden_share": 0.0,
+    "beats_prior": false
+   }
+  },
+  "7": {
+   "all": {
+    "hidden_share": 0.440915021225221,
+    "roundtrip_max_abs": 2.86102294921875e-06,
+    "infer_seconds": 0.01,
+    "device": "gpu (compute shader)",
+    "threshold": 0.7756832242012024,
+    "cut": -1.2406849900839891,
+    "held_hole_share": 0.0072133538189109656,
+    "held_truly_hidden_share": 0.6261148109202789,
+    "calibration": {
+     "threshold": 0.7756832242012024,
+     "cut": -1.2406849900839891,
+     "cut_logit_target": -1.2406850457191467,
+     "hidden_share": 0.5091905321539762,
+     "wrong_hidden_share": 0.009985207100591717,
+     "visible_asked": 62192,
+     "asked": 194004,
+     "max_wrong_share": 0.01,
+     "poses": 102
+    },
+    "trained": true,
+    "prior_hidden_share": 0.04889589905362776,
+    "prior_wrong_hidden_share": 0.0,
+    "beats_prior": false
+   },
+   "occ": {
+    "hidden_share": 0.2981851876687861,
+    "roundtrip_max_abs": 2.86102294921875e-06,
+    "infer_seconds": 0.01,
+    "device": "gpu (compute shader)",
+    "threshold": 0.7674791812896729,
+    "cut": -1.1941315898791711,
+    "held_hole_share": 0.008567485221739017,
+    "held_truly_hidden_share": 0.5318064606587458,
+    "calibration": {
+     "threshold": 0.7674791812896729,
+     "cut": -1.1941315898791711,
+     "cut_logit_target": -1.1941314935684204,
+     "hidden_share": 0.3990310322989234,
+     "wrong_hidden_share": 0.009985207100591717,
+     "visible_asked": 62192,
+     "asked": 157900,
+     "max_wrong_share": 0.01,
+     "poses": 102
+    },
+    "trained": true,
+    "prior_hidden_share": 0.008217558019739208,
+    "prior_wrong_hidden_share": 0.0,
+    "beats_prior": false
+   }
+  }
+ },
+ "T100k_3": {
+  "prior": {
+   "all": {
+    "hidden_share": 0.5568513119533528,
+    "wrong_hidden_share": 0.0007457677679170706,
+    "never_visible_part_share": 0.5568513119533528
+   },
+   "occ": {
+    "hidden_share": 0.5654345380203617,
+    "wrong_hidden_share": 0.0007457677679170706,
+    "never_visible_part_share": 0.5568513119533528
+   }
+  },
+  "1337": {
+   "all": {
+    "hidden_share": 0.8036659108087679,
+    "roundtrip_max_abs": 1.9073486328125e-06,
+    "infer_seconds": 0.009,
+    "device": "gpu (compute shader)",
+    "threshold": 0.9034916758537292,
+    "cut": -2.2366376315598,
+    "held_hole_share": 0.009023789991796555,
+    "held_truly_hidden_share": 0.9095062628225894,
+    "calibration": {
+     "threshold": 0.9034916758537292,
+     "cut": -2.2366376315598,
+     "cut_logit_target": -2.236637830734253,
+     "hidden_share": 0.8006559766763849,
+     "wrong_hidden_share": 0.009930092151255164,
+     "visible_asked": 12588,
+     "asked": 139944,
+     "max_wrong_share": 0.01,
+     "poses": 102
+    },
+    "trained": true,
+    "prior_hidden_share": 0.5568513119533528,
+    "prior_wrong_hidden_share": 0.0007457677679170706,
+    "beats_prior": false
+   },
+   "occ": {
+    "hidden_share": 0.8072020526330232,
+    "roundtrip_max_abs": 2.86102294921875e-06,
+    "infer_seconds": 0.009,
+    "device": "gpu (compute shader)",
+    "threshold": 0.8926226496696472,
+    "cut": -2.117814657755879,
+    "held_hole_share": 0.010589902304422402,
+    "held_truly_hidden_share": 0.9080088362009824,
+    "calibration": {
+     "threshold": 0.8926226496696472,
+     "cut": -2.117814657755879,
+     "cut_logit_target": -2.117814540863037,
+     "hidden_share": 0.8067941326716778,
+     "wrong_hidden_share": 0.009930092151255164,
+     "visible_asked": 12588,
+     "asked": 137030,
+     "max_wrong_share": 0.01,
+     "poses": 102
+    },
+    "trained": true,
+    "prior_hidden_share": 0.5654345380203617,
+    "prior_wrong_hidden_share": 0.0007457677679170706,
+    "beats_prior": false
+   }
+  },
+  "2024": {
+   "all": {
+    "hidden_share": 0.8000418421336789,
+    "roundtrip_max_abs": 2.86102294921875e-06,
+    "infer_seconds": 0.009,
+    "device": "gpu (compute shader)",
+    "threshold": 0.9208104610443115,
+    "cut": -2.4534100119607904,
+    "held_hole_share": 0.00760683123275412,
+    "held_truly_hidden_share": 0.9095062628225894,
+    "calibration": {
+     "threshold": 0.9208104610443115,
+     "cut": -2.4534100119607904,
+     "cut_logit_target": -2.4534101486206055,
+     "hidden_share": 0.7926599211113017,
+     "wrong_hidden_share": 0.009954242594525167,
+     "visible_asked": 12457,
+     "asked": 139944,
+     "max_wrong_share": 0.01,
+     "poses": 102
+    },
+    "trained": true,
+    "prior_hidden_share": 0.5568513119533528,
+    "prior_wrong_hidden_share": 0.0007457677679170706,
+    "beats_prior": false
+   },
+   "occ": {
+    "hidden_share": 0.7951140199226147,
+    "roundtrip_max_abs": 3.814697265625e-06,
+    "infer_seconds": 0.009,
+    "device": "gpu (compute shader)",
+    "threshold": 0.9205152988433838,
+    "cut": -2.449369055819816,
+    "held_hole_share": 0.007383100902378999,
+    "held_truly_hidden_share": 0.9080088362009824,
+    "calibration": {
+     "threshold": 0.9205152988433838,
+     "cut": -2.449369055819816,
+     "cut_logit_target": -2.449369430541992,
+     "hidden_share": 0.7881679667565794,
+     "wrong_hidden_share": 0.009954242594525167,
+     "visible_asked": 12457,
+     "asked": 137170,
+     "max_wrong_share": 0.01,
+     "poses": 102
+    },
+    "trained": true,
+    "prior_hidden_share": 0.5654345380203617,
+    "prior_wrong_hidden_share": 0.0007457677679170706,
+    "beats_prior": false
+   }
+  },
+  "7": {
+   "all": {
+    "hidden_share": 0.8025591188856495,
+    "roundtrip_max_abs": 2.86102294921875e-06,
+    "infer_seconds": 0.009,
+    "device": "gpu (compute shader)",
+    "threshold": 0.9125122427940369,
+    "cut": -2.3447026361991847,
+    "held_hole_share": 0.008427175777462898,
+    "held_truly_hidden_share": 0.9095062628225894,
+    "calibration": {
+     "threshold": 0.9125122427940369,
+     "cut": -2.3447026361991847,
+     "cut_logit_target": -2.3447028398513794,
+     "hidden_share": 0.7972331789858801,
+     "wrong_hidden_share": 0.009966512517939723,
+     "visible_asked": 12542,
+     "asked": 139944,
+     "max_wrong_share": 0.01,
+     "poses": 102
+    },
+    "trained": true,
+    "prior_hidden_share": 0.5568513119533528,
+    "prior_wrong_hidden_share": 0.0007457677679170706,
+    "beats_prior": false
+   },
+   "occ": {
+    "hidden_share": 0.7995389808183091,
+    "roundtrip_max_abs": 2.86102294921875e-06,
+    "infer_seconds": 0.009,
+    "device": "gpu (compute shader)",
+    "threshold": 0.9126269221305847,
+    "cut": -2.3461399668512946,
+    "held_hole_share": 0.008427175777462898,
+    "held_truly_hidden_share": 0.9080088362009824,
+    "calibration": {
+     "threshold": 0.9126269221305847,
+     "cut": -2.3461399668512946,
+     "cut_logit_target": -2.346139669418335,
+     "hidden_share": 0.7930722605962028,
+     "wrong_hidden_share": 0.009966512517939723,
+     "visible_asked": 12542,
+     "asked": 137101,
+     "max_wrong_share": 0.01,
+     "poses": 102
+    },
+    "trained": true,
+    "prior_hidden_share": 0.5654345380203617,
+    "prior_wrong_hidden_share": 0.0007457677679170706,
+    "beats_prior": false
+   }
+  }
+ },
+ "T250k_1": {
+  "prior": {
+   "all": {
+    "hidden_share": 0.06304675716440422,
+    "wrong_hidden_share": 0.00014440731113586665,
+    "never_visible_part_share": 0.06304675716440422
+   },
+   "occ": {
+    "hidden_share": 0.0682599638590503,
+    "wrong_hidden_share": 0.00014440731113586665,
+    "never_visible_part_share": 0.06304675716440422
+   }
+  },
+  "1337": {
+   "all": {
+    "hidden_share": 0.5198229149209541,
+    "roundtrip_max_abs": 3.814697265625e-06,
+    "infer_seconds": 0.01,
+    "device": "gpu (compute shader)",
+    "threshold": 0.8353186845779419,
+    "cut": -1.6238011255989886,
+    "held_hole_share": 0.008984197714238562,
+    "held_truly_hidden_share": 0.7292106586224234,
+    "calibration": {
+     "threshold": 0.8353186845779419,
+     "cut": -1.6238011255989886,
+     "cut_logit_target": -1.6238012313842773,
+     "hidden_share": 0.5760033123354923,
+     "wrong_hidden_share": 0.009996373197932723,
+     "visible_asked": 88232,
+     "asked": 338130,
+     "max_wrong_share": 0.01,
+     "poses": 102
+    },
+    "trained": true,
+    "prior_hidden_share": 0.06304675716440422,
+    "prior_wrong_hidden_share": 0.00014440731113586665,
+    "beats_prior": false
+   },
+   "occ": {
+    "hidden_share": 0.46087240236924004,
+    "roundtrip_max_abs": 2.86102294921875e-06,
+    "infer_seconds": 0.01,
+    "device": "gpu (compute shader)",
+    "threshold": 0.8331384062767029,
+    "cut": -1.6080350936698014,
+    "held_hole_share": 0.008788216363411313,
+    "held_truly_hidden_share": 0.6958513201485794,
+    "calibration": {
+     "threshold": 0.8331384062767029,
+     "cut": -1.6080350936698014,
+     "cut_logit_target": -1.608035147190094,
+     "hidden_share": 0.5138387566681042,
+     "wrong_hidden_share": 0.009996373197932723,
+     "visible_asked": 88232,
+     "asked": 294499,
+     "max_wrong_share": 0.01,
+     "poses": 102
+    },
+    "trained": true,
+    "prior_hidden_share": 0.0682599638590503,
+    "prior_wrong_hidden_share": 0.00014440731113586665,
+    "beats_prior": false
+   }
+  },
+  "2024": {
+   "all": {
+    "hidden_share": 0.5269146975029328,
+    "roundtrip_max_abs": 3.337860107421875e-06,
+    "infer_seconds": 0.01,
+    "device": "gpu (compute shader)",
+    "threshold": 0.8412451148033142,
+    "cut": -1.6675216636813737,
+    "held_hole_share": 0.010840863143128276,
+    "held_truly_hidden_share": 0.7292106586224234,
+    "calibration": {
+     "threshold": 0.8412451148033142,
+     "cut": -1.6675216636813737,
+     "cut_logit_target": -1.6675216555595398,
+     "hidden_share": 0.5700233637949901,
+     "wrong_hidden_share": 0.009994387858669565,
+     "visible_asked": 83747,
+     "asked": 338130,
+     "max_wrong_share": 0.01,
+     "poses": 102
+    },
+    "trained": true,
+    "prior_hidden_share": 0.06304675716440422,
+    "prior_wrong_hidden_share": 0.00014440731113586665,
+    "beats_prior": false
+   },
+   "occ": {
+    "hidden_share": 0.4473007228189941,
+    "roundtrip_max_abs": 3.814697265625e-06,
+    "infer_seconds": 0.01,
+    "device": "gpu (compute shader)",
+    "threshold": 0.8467473387718201,
+    "cut": -1.7093144088802397,
+    "held_hole_share": 0.007168791517101951,
+    "held_truly_hidden_share": 0.6958513201485794,
+    "calibration": {
+     "threshold": 0.8467473387718201,
+     "cut": -1.7093144088802397,
+     "cut_logit_target": -1.7093142867088318,
+     "hidden_share": 0.5174595098787417,
+     "wrong_hidden_share": 0.009994387858669565,
+     "visible_asked": 83747,
+     "asked": 294825,
+     "max_wrong_share": 0.01,
+     "poses": 102
+    },
+    "trained": true,
+    "prior_hidden_share": 0.0682599638590503,
+    "prior_wrong_hidden_share": 0.00014440731113586665,
+    "beats_prior": false
+   }
+  },
+  "7": {
+   "all": {
+    "hidden_share": 0.5174347801798782,
+    "roundtrip_max_abs": 3.337860107421875e-06,
+    "infer_seconds": 0.011,
+    "device": "gpu (compute shader)",
+    "threshold": 0.8314407467842102,
+    "cut": -1.5958726963515524,
+    "held_hole_share": 0.008561290588769237,
+    "held_truly_hidden_share": 0.7292106586224234,
+    "calibration": {
+     "threshold": 0.8314407467842102,
+     "cut": -1.5958726963515524,
+     "cut_logit_target": -1.5958725810050964,
+     "hidden_share": 0.5660101144530211,
+     "wrong_hidden_share": 0.009994101098103276,
+     "visible_asked": 88152,
+     "asked": 338130,
+     "max_wrong_share": 0.01,
+     "poses": 102
+    },
+    "trained": true,
+    "prior_hidden_share": 0.06304675716440422,
+    "prior_wrong_hidden_share": 0.00014440731113586665,
+    "beats_prior": false
+   },
+   "occ": {
+    "hidden_share": 0.4616598484087943,
+    "roundtrip_max_abs": 2.86102294921875e-06,
+    "infer_seconds": 0.011,
+    "device": "gpu (compute shader)",
+    "threshold": 0.8038638234138489,
+    "cut": -1.4106206844857805,
+    "held_hole_share": 0.009262697528572018,
+    "held_truly_hidden_share": 0.6958513201485794,
+    "calibration": {
+     "threshold": 0.8038638234138489,
+     "cut": -1.4106206844857805,
+     "cut_logit_target": -1.4106205701828003,
+     "hidden_share": 0.5069908360843175,
+     "wrong_hidden_share": 0.009994101098103276,
+     "visible_asked": 88152,
+     "asked": 294743,
+     "max_wrong_share": 0.01,
+     "poses": 102
+    },
+    "trained": true,
+    "prior_hidden_share": 0.0682599638590503,
+    "prior_wrong_hidden_share": 0.00014440731113586665,
+    "beats_prior": false
+   }
+  }
+ },
+ "T250k_2": {
+  "prior": {
+   "all": {
+    "hidden_share": 0.1087088915956151,
+    "wrong_hidden_share": 0.0004379149597400763,
+    "never_visible_part_share": 0.1087088915956151
+   },
+   "occ": {
+    "hidden_share": 0.11581203536235979,
+    "wrong_hidden_share": 0.0004379149597400763,
+    "never_visible_part_share": 0.1087088915956151
+   }
+  },
+  "1337": {
+   "all": {
+    "hidden_share": 0.5797610186312988,
+    "roundtrip_max_abs": 2.86102294921875e-06,
+    "infer_seconds": 0.01,
+    "device": "gpu (compute shader)",
+    "threshold": 0.8663696646690369,
+    "cut": -1.8692343858069642,
+    "held_hole_share": 0.010806611103263173,
+    "held_truly_hidden_share": 0.8004071367347859,
+    "calibration": {
+     "threshold": 0.8663696646690369,
+     "cut": -1.8692343858069642,
+     "cut_logit_target": -1.8692344427108765,
+     "hidden_share": 0.618250101502233,
+     "wrong_hidden_share": 0.009987132245423174,
+     "visible_asked": 68388,
+     "asked": 334968,
+     "max_wrong_share": 0.01,
+     "poses": 102
+    },
+    "trained": true,
+    "prior_hidden_share": 0.1087088915956151,
+    "prior_wrong_hidden_share": 0.0004379149597400763,
+    "beats_prior": false
+   },
+   "occ": {
+    "hidden_share": 0.5319369766349257,
+    "roundtrip_max_abs": 2.86102294921875e-06,
+    "infer_seconds": 0.01,
+    "device": "gpu (compute shader)",
+    "threshold": 0.8708791136741638,
+    "cut": -1.9087541080939308,
+    "held_hole_share": 0.00935160333380421,
+    "held_truly_hidden_share": 0.782624049229711,
+    "calibration": {
+     "threshold": 0.8708791136741638,
+     "cut": -1.9087541080939308,
+     "cut_logit_target": -1.9087539911270142,
+     "hidden_share": 0.5628581448479917,
+     "wrong_hidden_share": 0.009987132245423174,
+     "visible_asked": 68388,
+     "asked": 293701,
+     "max_wrong_share": 0.01,
+     "poses": 102
+    },
+    "trained": true,
+    "prior_hidden_share": 0.11581203536235979,
+    "prior_wrong_hidden_share": 0.0004379149597400763,
+    "beats_prior": false
+   }
+  },
+  "2024": {
+   "all": {
+    "hidden_share": 0.5631541255018722,
+    "roundtrip_max_abs": 3.814697265625e-06,
+    "infer_seconds": 0.01,
+    "device": "gpu (compute shader)",
+    "threshold": 0.8850138783454895,
+    "cut": -2.0407918868157338,
+    "held_hole_share": 0.010114422941093375,
+    "held_truly_hidden_share": 0.8004071367347859,
+    "calibration": {
+     "threshold": 0.8850138783454895,
+     "cut": -2.0407918868157338,
+     "cut_logit_target": -2.0407921075820923,
+     "hidden_share": 0.6113091399775501,
+     "wrong_hidden_share": 0.009994040251226332,
+     "visible_asked": 65439,
+     "asked": 334968,
+     "max_wrong_share": 0.01,
+     "poses": 102
+    },
+    "trained": true,
+    "prior_hidden_share": 0.1087088915956151,
+    "prior_wrong_hidden_share": 0.0004379149597400763,
+    "beats_prior": false
+   },
+   "occ": {
+    "hidden_share": 0.5230011945083324,
+    "roundtrip_max_abs": 2.86102294921875e-06,
+    "infer_seconds": 0.01,
+    "device": "gpu (compute shader)",
+    "threshold": 0.8808416724205017,
+    "cut": -2.000424803638176,
+    "held_hole_share": 0.009860149738663653,
+    "held_truly_hidden_share": 0.782624049229711,
+    "calibration": {
+     "threshold": 0.8808416724205017,
+     "cut": -2.000424803638176,
+     "cut_logit_target": -2.0004249811172485,
+     "hidden_share": 0.5559128797328841,
+     "wrong_hidden_share": 0.009994040251226332,
+     "visible_asked": 65439,
+     "asked": 292607,
+     "max_wrong_share": 0.01,
+     "poses": 102
+    },
+    "trained": true,
+    "prior_hidden_share": 0.11581203536235979,
+    "prior_wrong_hidden_share": 0.0004379149597400763,
+    "beats_prior": false
+   }
+  },
+  "7": {
+   "all": {
+    "hidden_share": 0.5661146072991383,
+    "roundtrip_max_abs": 3.337860107421875e-06,
+    "infer_seconds": 0.01,
+    "device": "gpu (compute shader)",
+    "threshold": 0.8705880045890808,
+    "cut": -1.9061677726875852,
+    "held_hole_share": 0.009761265715496539,
+    "held_truly_hidden_share": 0.8004071367347859,
+    "calibration": {
+     "threshold": 0.8705880045890808,
+     "cut": -1.9061677726875852,
+     "cut_logit_target": -1.906167984008789,
+     "hidden_share": 0.6112464474218433,
+     "wrong_hidden_share": 0.009996741802671722,
+     "visible_asked": 67522,
+     "asked": 334968,
+     "max_wrong_share": 0.01,
+     "poses": 102
+    },
+    "trained": true,
+    "prior_hidden_share": 0.1087088915956151,
+    "prior_wrong_hidden_share": 0.0004379149597400763,
+    "beats_prior": false
+   },
+   "occ": {
+    "hidden_share": 0.5277239549587449,
+    "roundtrip_max_abs": 3.337860107421875e-06,
+    "infer_seconds": 0.01,
+    "device": "gpu (compute shader)",
+    "threshold": 0.8669463992118835,
+    "cut": -1.8742250911062464,
+    "held_hole_share": 0.00997316005085464,
+    "held_truly_hidden_share": 0.782624049229711,
+    "calibration": {
+     "threshold": 0.8669463992118835,
+     "cut": -1.8742250911062464,
+     "cut_logit_target": -1.8742251992225647,
+     "hidden_share": 0.5572071689458932,
+     "wrong_hidden_share": 0.009996741802671722,
+     "visible_asked": 67522,
+     "asked": 294325,
+     "max_wrong_share": 0.01,
+     "poses": 102
+    },
+    "trained": true,
+    "prior_hidden_share": 0.11581203536235979,
+    "prior_wrong_hidden_share": 0.0004379149597400763,
+    "beats_prior": false
+   }
+  }
+ },
+ "T250k_3": {
+  "prior": {
+   "all": {
+    "hidden_share": 0.06704438149197356,
+    "wrong_hidden_share": 4.115903852486006e-05,
+    "never_visible_part_share": 0.06704438149197356
+   },
+   "occ": {
+    "hidden_share": 0.06825078803620725,
+    "wrong_hidden_share": 4.115903852486006e-05,
+    "never_visible_part_share": 0.06704438149197356
+   }
+  },
+  "1337": {
+   "all": {
+    "hidden_share": 0.5263322025204304,
+    "roundtrip_max_abs": 2.86102294921875e-06,
+    "infer_seconds": 0.01,
+    "device": "gpu (compute shader)",
+    "threshold": 0.8588284254074097,
+    "cut": -1.805593172731504,
+    "held_hole_share": 0.008574799692679179,
+    "held_truly_hidden_share": 0.7875703843598083,
+    "calibration": {
+     "threshold": 0.8588284254074097,
+     "cut": -1.805593172731504,
+     "cut_logit_target": -1.8055933117866516,
+     "hidden_share": 0.5733211131478086,
+     "wrong_hidden_share": 0.00999626307922272,
+     "visible_asked": 64224,
+     "asked": 324054,
+     "max_wrong_share": 0.01,
+     "poses": 102
+    },
+    "trained": true,
+    "prior_hidden_share": 0.06704438149197356,
+    "prior_wrong_hidden_share": 4.115903852486006e-05,
+    "beats_prior": false
+   },
+   "occ": {
+    "hidden_share": 0.462637620815903,
+    "roundtrip_max_abs": 3.5762786865234375e-06,
+    "infer_seconds": 0.011,
+    "device": "gpu (compute shader)",
+    "threshold": 0.8612420558929443,
+    "cut": -1.8256445925452371,
+    "held_hole_share": 0.0073811875754582375,
+    "held_truly_hidden_share": 0.7621599044567282,
+    "calibration": {
+     "threshold": 0.8612420558929443,
+     "cut": -1.8256445925452371,
+     "cut_logit_target": -1.8256444931030273,
+     "hidden_share": 0.492852275501689,
+     "wrong_hidden_share": 0.00999626307922272,
+     "visible_asked": 64224,
+     "asked": 274423,
+     "max_wrong_share": 0.01,
+     "poses": 102
+    },
+    "trained": true,
+    "prior_hidden_share": 0.06825078803620725,
+    "prior_wrong_hidden_share": 4.115903852486006e-05,
+    "beats_prior": false
+   }
+  },
+  "2024": {
+   "all": {
+    "hidden_share": 0.5113518460229194,
+    "roundtrip_max_abs": 3.337860107421875e-06,
+    "infer_seconds": 0.01,
+    "device": "gpu (compute shader)",
+    "threshold": 0.8891867399215698,
+    "cut": -2.0824608266592333,
+    "held_hole_share": 0.008149489627922292,
+    "held_truly_hidden_share": 0.7875703843598083,
+    "calibration": {
+     "threshold": 0.8891867399215698,
+     "cut": -2.0824608266592333,
+     "cut_logit_target": -2.082460641860962,
+     "hidden_share": 0.5661432971048035,
+     "wrong_hidden_share": 0.00999281666533642,
+     "visible_asked": 62645,
+     "asked": 324054,
+     "max_wrong_share": 0.01,
+     "poses": 102
+    },
+    "trained": true,
+    "prior_hidden_share": 0.06704438149197356,
+    "prior_wrong_hidden_share": 4.115903852486006e-05,
+    "beats_prior": false
+   },
+   "occ": {
+    "hidden_share": 0.45432979396850465,
+    "roundtrip_max_abs": 2.86102294921875e-06,
+    "infer_seconds": 0.01,
+    "device": "gpu (compute shader)",
+    "threshold": 0.8842369318008423,
+    "cut": -2.033179462322899,
+    "held_hole_share": 0.007957414114806279,
+    "held_truly_hidden_share": 0.7621599044567282,
+    "calibration": {
+     "threshold": 0.8842369318008423,
+     "cut": -2.033179462322899,
+     "cut_logit_target": -2.03317928314209,
+     "hidden_share": 0.4871395710015824,
+     "wrong_hidden_share": 0.00999281666533642,
+     "visible_asked": 62645,
+     "asked": 273008,
+     "max_wrong_share": 0.01,
+     "poses": 102
+    },
+    "trained": true,
+    "prior_hidden_share": 0.06825078803620725,
+    "prior_wrong_hidden_share": 4.115903852486006e-05,
+    "beats_prior": false
+   }
+  },
+  "7": {
+   "all": {
+    "hidden_share": 0.4935532006668299,
+    "roundtrip_max_abs": 2.86102294921875e-06,
+    "infer_seconds": 0.01,
+    "device": "gpu (compute shader)",
+    "threshold": 0.8850909471511841,
+    "cut": -2.041549434182905,
+    "held_hole_share": 0.005556470200856108,
+    "held_truly_hidden_share": 0.7875703843598083,
+    "calibration": {
+     "threshold": 0.8850909471511841,
+     "cut": -2.041549434182905,
+     "cut_logit_target": -2.0415492057800293,
+     "hidden_share": 0.5602337881957945,
+     "wrong_hidden_share": 0.009996637216838373,
+     "visible_asked": 65422,
+     "asked": 324054,
+     "max_wrong_share": 0.01,
+     "poses": 102
+    },
+    "trained": true,
+    "prior_hidden_share": 0.06704438149197356,
+    "prior_wrong_hidden_share": 4.115903852486006e-05,
+    "beats_prior": false
+   },
+   "occ": {
+    "hidden_share": 0.441731003922234,
+    "roundtrip_max_abs": 2.86102294921875e-06,
+    "infer_seconds": 0.01,
+    "device": "gpu (compute shader)",
+    "threshold": 0.8819810748100281,
+    "cut": -2.0113256040735408,
+    "held_hole_share": 0.006022939304137855,
+    "held_truly_hidden_share": 0.7621599044567282,
+    "calibration": {
+     "threshold": 0.8819810748100281,
+     "cut": -2.0113256040735408,
+     "cut_logit_target": -2.011325716972351,
+     "hidden_share": 0.4825219682694726,
+     "wrong_hidden_share": 0.009996637216838373,
+     "visible_asked": 65422,
+     "asked": 274373,
+     "max_wrong_share": 0.01,
+     "poses": 102
+    },
+    "trained": true,
+    "prior_hidden_share": 0.06825078803620725,
+    "prior_wrong_hidden_share": 4.115903852486006e-05,
+    "beats_prior": false
+   }
+  }
+ },
+ "T500k_1": {
+  "prior": {
+   "all": {
+    "hidden_share": 0.20164609053497942,
+    "wrong_hidden_share": 0.0007391161135346621,
+    "never_visible_part_share": 0.20164609053497942
+   },
+   "occ": {
+    "hidden_share": 0.18144348840882935,
+    "wrong_hidden_share": 0.0007391161135346621,
+    "never_visible_part_share": 0.20164609053497942
+   }
+  },
+  "1337": {
+   "all": {
+    "hidden_share": 0.5837026485174633,
+    "roundtrip_max_abs": 3.337860107421875e-06,
+    "infer_seconds": 0.013,
+    "device": "gpu (compute shader)",
+    "threshold": 0.9214386343955994,
+    "cut": -2.4620561348811565,
+    "held_hole_share": 0.0053666256939255905,
+    "held_truly_hidden_share": 0.817580282086455,
+    "calibration": {
+     "threshold": 0.9214386343955994,
+     "cut": -2.4620561348811565,
+     "cut_logit_target": -2.462056517601013,
+     "hidden_share": 0.6843891402714932,
+     "wrong_hidden_share": 0.009990917347865577,
+     "visible_asked": 89181,
+     "asked": 644436,
+     "max_wrong_share": 0.01,
+     "poses": 102
+    },
+    "trained": true,
+    "prior_hidden_share": 0.20164609053497942,
+    "prior_wrong_hidden_share": 0.0007391161135346621,
+    "beats_prior": false
+   },
+   "occ": {
+    "hidden_share": 0.5415451025651772,
+    "roundtrip_max_abs": 2.86102294921875e-06,
+    "infer_seconds": 0.013,
+    "device": "gpu (compute shader)",
+    "threshold": 0.9222170114517212,
+    "cut": -2.4728578151156273,
+    "held_hole_share": 0.005213982148739084,
+    "held_truly_hidden_share": 0.7993620101033873,
+    "calibration": {
+     "threshold": 0.9222170114517212,
+     "cut": -2.4728578151156273,
+     "cut_logit_target": -2.47285795211792,
+     "hidden_share": 0.6605063721668735,
+     "wrong_hidden_share": 0.009990917347865577,
+     "visible_asked": 89181,
+     "asked": 593911,
+     "max_wrong_share": 0.01,
+     "poses": 102
+    },
+    "trained": true,
+    "prior_hidden_share": 0.18144348840882935,
+    "prior_wrong_hidden_share": 0.0007391161135346621,
+    "beats_prior": false
+   }
+  },
+  "2024": {
+   "all": {
+    "hidden_share": 0.5922437949186921,
+    "roundtrip_max_abs": 4.76837158203125e-06,
+    "infer_seconds": 0.012,
+    "device": "gpu (compute shader)",
+    "threshold": 0.9271550178527832,
+    "cut": -2.5437871258580396,
+    "held_hole_share": 0.006017369228668064,
+    "held_truly_hidden_share": 0.817580282086455,
+    "calibration": {
+     "threshold": 0.9271550178527832,
+     "cut": -2.5437871258580396,
+     "cut_logit_target": -2.543786883354187,
+     "hidden_share": 0.6905402553550701,
+     "wrong_hidden_share": 0.009989322576818128,
+     "visible_asked": 84290,
+     "asked": 644436,
+     "max_wrong_share": 0.01,
+     "poses": 102
+    },
+    "trained": true,
+    "prior_hidden_share": 0.20164609053497942,
+    "prior_wrong_hidden_share": 0.0007391161135346621,
+    "beats_prior": false
+   },
+   "occ": {
+    "hidden_share": 0.5843136369937426,
+    "roundtrip_max_abs": 3.814697265625e-06,
+    "infer_seconds": 0.013,
+    "device": "gpu (compute shader)",
+    "threshold": 0.9141786694526672,
+    "cut": -2.365758449777978,
+    "held_hole_share": 0.009391594964369783,
+    "held_truly_hidden_share": 0.7993620101033873,
+    "calibration": {
+     "threshold": 0.9141786694526672,
+     "cut": -2.365758449777978,
+     "cut_logit_target": -2.3657584190368652,
+     "hidden_share": 0.6611317412875243,
+     "wrong_hidden_share": 0.009989322576818128,
+     "visible_asked": 84290,
+     "asked": 596214,
+     "max_wrong_share": 0.01,
+     "poses": 102
+    },
+    "trained": true,
+    "prior_hidden_share": 0.18144348840882935,
+    "prior_wrong_hidden_share": 0.0007391161135346621,
+    "beats_prior": false
+   }
+  },
+  "7": {
+   "all": {
+    "hidden_share": 0.6153450459006015,
+    "roundtrip_max_abs": 2.86102294921875e-06,
+    "infer_seconds": 0.013,
+    "device": "gpu (compute shader)",
+    "threshold": 0.9162107110023499,
+    "cut": -2.391941189004077,
+    "held_hole_share": 0.009005969166003873,
+    "held_truly_hidden_share": 0.817580282086455,
+    "calibration": {
+     "threshold": 0.9162107110023499,
+     "cut": -2.391941189004077,
+     "cut_logit_target": -2.3919408321380615,
+     "hidden_share": 0.6826061858741598,
+     "wrong_hidden_share": 0.00999817800856336,
+     "visible_asked": 87816,
+     "asked": 644436,
+     "max_wrong_share": 0.01,
+     "poses": 102
+    },
+    "trained": true,
+    "prior_hidden_share": 0.20164609053497942,
+    "prior_wrong_hidden_share": 0.0007391161135346621,
+    "beats_prior": false
+   },
+   "occ": {
+    "hidden_share": 0.5562907609133668,
+    "roundtrip_max_abs": 3.814697265625e-06,
+    "infer_seconds": 0.012,
+    "device": "gpu (compute shader)",
+    "threshold": 0.9104060530662537,
+    "cut": -2.318602950992743,
+    "held_hole_share": 0.006579740184618351,
+    "held_truly_hidden_share": 0.7993620101033873,
+    "calibration": {
+     "threshold": 0.9104060530662537,
+     "cut": -2.318602950992743,
+     "cut_logit_target": -2.318603277206421,
+     "hidden_share": 0.6601744362320696,
+     "wrong_hidden_share": 0.00999817800856336,
+     "visible_asked": 87816,
+     "asked": 593684,
+     "max_wrong_share": 0.01,
+     "poses": 102
+    },
+    "trained": true,
+    "prior_hidden_share": 0.18144348840882935,
+    "prior_wrong_hidden_share": 0.0007391161135346621,
+    "beats_prior": false
+   }
+  }
+ },
+ "T500k_2": {
+  "prior": {
+   "all": {
+    "hidden_share": 0.12440121933517201,
+    "wrong_hidden_share": 0.00027175943854499995,
+    "never_visible_part_share": 0.12440121933517201
+   },
+   "occ": {
+    "hidden_share": 0.11307541575007084,
+    "wrong_hidden_share": 0.00027175943854499995,
+    "never_visible_part_share": 0.12440121933517201
+   }
+  },
+  "1337": {
+   "all": {
+    "hidden_share": 0.512790116288447,
+    "roundtrip_max_abs": 2.86102294921875e-06,
+    "infer_seconds": 0.012,
+    "device": "gpu (compute shader)",
+    "threshold": 0.9035472869873047,
+    "cut": -2.23727557857298,
+    "held_hole_share": 0.0048916698938099995,
+    "held_truly_hidden_share": 0.802168513411074,
+    "calibration": {
+     "threshold": 0.9035472869873047,
+     "cut": -2.23727557857298,
+     "cut_logit_target": -2.237275242805481,
+     "hidden_share": 0.6006321529918398,
+     "wrong_hidden_share": 0.009998570431477416,
+     "visible_asked": 118917,
+     "asked": 702678,
+     "max_wrong_share": 0.01,
+     "poses": 102
+    },
+    "trained": true,
+    "prior_hidden_share": 0.12440121933517201,
+    "prior_wrong_hidden_share": 0.00027175943854499995,
+    "beats_prior": false
+   },
+   "occ": {
+    "hidden_share": 0.4732586409708326,
+    "roundtrip_max_abs": 2.86102294921875e-06,
+    "infer_seconds": 0.012,
+    "device": "gpu (compute shader)",
+    "threshold": 0.9051861763000488,
+    "cut": -2.256225423961032,
+    "held_hole_share": 0.0054351887709,
+    "held_truly_hidden_share": 0.781665017659458,
+    "calibration": {
+     "threshold": 0.9051861763000488,
+     "cut": -2.256225423961032,
+     "cut_logit_target": -2.256225347518921,
+     "hidden_share": 0.5628967036425143,
+     "wrong_hidden_share": 0.009998570431477416,
+     "visible_asked": 118917,
+     "asked": 635550,
+     "max_wrong_share": 0.01,
+     "poses": 102
+    },
+    "trained": true,
+    "prior_hidden_share": 0.11307541575007084,
+    "prior_wrong_hidden_share": 0.00027175943854499995,
+    "beats_prior": false
+   }
+  },
+  "2024": {
+   "all": {
+    "hidden_share": 0.5178182609957904,
+    "roundtrip_max_abs": 3.814697265625e-06,
+    "infer_seconds": 0.012,
+    "device": "gpu (compute shader)",
+    "threshold": 0.9137216806411743,
+    "cut": -2.359947675713612,
+    "held_hole_share": 0.005244957163918499,
+    "held_truly_hidden_share": 0.802168513411074,
+    "calibration": {
+     "threshold": 0.9137216806411743,
+     "cut": -2.359947675713612,
+     "cut_logit_target": -2.359947681427002,
+     "hidden_share": 0.603135433299463,
+     "wrong_hidden_share": 0.00999728088461887,
+     "visible_asked": 110330,
+     "asked": 702678,
+     "max_wrong_share": 0.01,
+     "poses": 102
+    },
+    "trained": true,
+    "prior_hidden_share": 0.12440121933517201,
+    "prior_wrong_hidden_share": 0.00027175943854499995,
+    "beats_prior": false
+   },
+   "occ": {
+    "hidden_share": 0.470536666552942,
+    "roundtrip_max_abs": 3.814697265625e-06,
+    "infer_seconds": 0.012,
+    "device": "gpu (compute shader)",
+    "threshold": 0.9140331745147705,
+    "cut": -2.3639053951024667,
+    "held_hole_share": 0.005448776742827249,
+    "held_truly_hidden_share": 0.781665017659458,
+    "calibration": {
+     "threshold": 0.9140331745147705,
+     "cut": -2.3639053951024667,
+     "cut_logit_target": -2.363905668258667,
+     "hidden_share": 0.5639905924529662,
+     "wrong_hidden_share": 0.00999728088461887,
+     "visible_asked": 110330,
+     "asked": 638211,
+     "max_wrong_share": 0.01,
+     "poses": 102
+    },
+    "trained": true,
+    "prior_hidden_share": 0.11307541575007084,
+    "prior_wrong_hidden_share": 0.00027175943854499995,
+    "beats_prior": false
+   }
+  },
+  "7": {
+   "all": {
+    "hidden_share": 0.5317669607479449,
+    "roundtrip_max_abs": 3.814697265625e-06,
+    "infer_seconds": 0.012,
+    "device": "gpu (compute shader)",
+    "threshold": 0.9009745121002197,
+    "cut": -2.208099698218936,
+    "held_hole_share": 0.006929865682897499,
+    "held_truly_hidden_share": 0.802168513411074,
+    "calibration": {
+     "threshold": 0.9009745121002197,
+     "cut": -2.208099698218936,
+     "cut_logit_target": -2.2080997228622437,
+     "hidden_share": 0.6048332237525581,
+     "wrong_hidden_share": 0.009995788532776387,
+     "visible_asked": 116349,
+     "asked": 702678,
+     "max_wrong_share": 0.01,
+     "poses": 102
+    },
+    "trained": true,
+    "prior_hidden_share": 0.12440121933517201,
+    "prior_wrong_hidden_share": 0.00027175943854499995,
+    "beats_prior": false
+   },
+   "occ": {
+    "hidden_share": 0.48315861768200513,
+    "roundtrip_max_abs": 2.86102294921875e-06,
+    "infer_seconds": 0.012,
+    "device": "gpu (compute shader)",
+    "threshold": 0.9009711146354675,
+    "cut": -2.2080616189297952,
+    "held_hole_share": 0.006855131837297624,
+    "held_truly_hidden_share": 0.781665017659458,
+    "calibration": {
+     "threshold": 0.9009711146354675,
+     "cut": -2.2080616189297952,
+     "cut_logit_target": -2.2080615758895874,
+     "hidden_share": 0.5618012936162167,
+     "wrong_hidden_share": 0.009995788532776387,
+     "visible_asked": 116349,
+     "asked": 634655,
+     "max_wrong_share": 0.01,
+     "poses": 102
+    },
+    "trained": true,
+    "prior_hidden_share": 0.11307541575007084,
+    "prior_wrong_hidden_share": 0.00027175943854499995,
+    "beats_prior": false
+   }
+  }
+ },
+ "T500k_3": {
+  "prior": {
+   "all": {
+    "hidden_share": 0.30596068484464173,
+    "wrong_hidden_share": 0.00020027838695787145,
+    "never_visible_part_share": 0.30596068484464173
+   },
+   "occ": {
+    "hidden_share": 0.3185069271808268,
+    "wrong_hidden_share": 0.00020027838695787145,
+    "never_visible_part_share": 0.30596068484464173
+   }
+  },
+  "1337": {
+   "all": {
+    "hidden_share": 0.6363304093567251,
+    "roundtrip_max_abs": 2.86102294921875e-06,
+    "infer_seconds": 0.012,
+    "device": "gpu (compute shader)",
+    "threshold": 0.8993886113166809,
+    "cut": -2.190449752876362,
+    "held_hole_share": 0.007069827059612862,
+    "held_truly_hidden_share": 0.8534180581977031,
+    "calibration": {
+     "threshold": 0.8993886113166809,
+     "cut": -2.190449752876362,
+     "cut_logit_target": -2.190449833869934,
+     "hidden_share": 0.6698387979161227,
+     "wrong_hidden_share": 0.009997409387437884,
+     "visible_asked": 84922,
+     "asked": 643416,
+     "max_wrong_share": 0.01,
+     "poses": 102
+    },
+    "trained": true,
+    "prior_hidden_share": 0.30596068484464173,
+    "prior_wrong_hidden_share": 0.00020027838695787145,
+    "beats_prior": false
+   },
+   "occ": {
+    "hidden_share": 0.6141679512097045,
+    "roundtrip_max_abs": 3.337860107421875e-06,
+    "infer_seconds": 0.013,
+    "device": "gpu (compute shader)",
+    "threshold": 0.8975289463996887,
+    "cut": -2.1700650173026914,
+    "held_hole_share": 0.0070097435435255,
+    "held_truly_hidden_share": 0.8443570245151597,
+    "calibration": {
+     "threshold": 0.8975289463996887,
+     "cut": -2.1700650173026914,
+     "cut_logit_target": -2.170064926147461,
+     "hidden_share": 0.6493853181120057,
+     "wrong_hidden_share": 0.009997409387437884,
+     "visible_asked": 84922,
+     "asked": 601612,
+     "max_wrong_share": 0.01,
+     "poses": 102
+    },
+    "trained": true,
+    "prior_hidden_share": 0.3185069271808268,
+    "prior_wrong_hidden_share": 0.00020027838695787145,
+    "beats_prior": false
+   }
+  },
+  "2024": {
+   "all": {
+    "hidden_share": 0.6402950985227459,
+    "roundtrip_max_abs": 4.76837158203125e-06,
+    "infer_seconds": 0.012,
+    "device": "gpu (compute shader)",
+    "threshold": 0.9125173091888428,
+    "cut": -2.3447660997571225,
+    "held_hole_share": 0.007129910575700223,
+    "held_truly_hidden_share": 0.8534180581977031,
+    "calibration": {
+     "threshold": 0.9125173091888428,
+     "cut": -2.3447660997571225,
+     "cut_logit_target": -2.344765782356262,
+     "hidden_share": 0.6799271388961419,
+     "wrong_hidden_share": 0.009987874545295448,
+     "visible_asked": 79997,
+     "asked": 643416,
+     "max_wrong_share": 0.01,
+     "poses": 102
+    },
+    "trained": true,
+    "prior_hidden_share": 0.30596068484464173,
+    "prior_wrong_hidden_share": 0.00020027838695787145,
+    "beats_prior": false
+   },
+   "occ": {
+    "hidden_share": 0.6247757569712111,
+    "roundtrip_max_abs": 3.814697265625e-06,
+    "infer_seconds": 0.012,
+    "device": "gpu (compute shader)",
+    "threshold": 0.9106073975563049,
+    "cut": -2.3210739146531174,
+    "held_hole_share": 0.008301539139403772,
+    "held_truly_hidden_share": 0.8443570245151597,
+    "calibration": {
+     "threshold": 0.9106073975563049,
+     "cut": -2.3210739146531174,
+     "cut_logit_target": -2.3210742473602295,
+     "hidden_share": 0.6576399434987035,
+     "wrong_hidden_share": 0.009987874545295448,
+     "visible_asked": 79997,
+     "asked": 603172,
+     "max_wrong_share": 0.01,
+     "poses": 102
+    },
+    "trained": true,
+    "prior_hidden_share": 0.3185069271808268,
+    "prior_wrong_hidden_share": 0.00020027838695787145,
+    "beats_prior": false
+   }
+  },
+  "7": {
+   "all": {
+    "hidden_share": 0.6394613541886845,
+    "roundtrip_max_abs": 2.86102294921875e-06,
+    "infer_seconds": 0.013,
+    "device": "gpu (compute shader)",
+    "threshold": 0.9115629196166992,
+    "cut": -2.3328692773449546,
+    "held_hole_share": 0.007380258559397563,
+    "held_truly_hidden_share": 0.8534180581977031,
+    "calibration": {
+     "threshold": 0.9115629196166992,
+     "cut": -2.3328692773449546,
+     "cut_logit_target": -2.3328689336776733,
+     "hidden_share": 0.6733248784612132,
+     "wrong_hidden_share": 0.009994635318265575,
+     "visible_asked": 85746,
+     "asked": 643416,
+     "max_wrong_share": 0.01,
+     "poses": 102
+    },
+    "trained": true,
+    "prior_hidden_share": 0.30596068484464173,
+    "prior_wrong_hidden_share": 0.00020027838695787145,
+    "beats_prior": false
+   },
+   "occ": {
+    "hidden_share": 0.6138141498714937,
+    "roundtrip_max_abs": 3.337860107421875e-06,
+    "infer_seconds": 0.012,
+    "device": "gpu (compute shader)",
+    "threshold": 0.9099476933479309,
+    "cut": -2.31299643149078,
+    "held_hole_share": 0.006769409479176054,
+    "held_truly_hidden_share": 0.8443570245151597,
+    "calibration": {
+     "threshold": 0.9099476933479309,
+     "cut": -2.31299643149078,
+     "cut_logit_target": -2.3129962682724,
+     "hidden_share": 0.6506429929487851,
+     "wrong_hidden_share": 0.009994635318265575,
+     "visible_asked": 85746,
+     "asked": 601173,
+     "max_wrong_share": 0.01,
+     "poses": 102
+    },
+    "trained": true,
+    "prior_hidden_share": 0.3185069271808268,
+    "prior_wrong_hidden_share": 0.00020027838695787145,
+    "beats_prior": false
+   }
+  }
+ }
+}

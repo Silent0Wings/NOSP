@@ -25,6 +25,8 @@ PlantUML is distributed as an executable Java archive: **`plantuml.jar`**. There
      choco install plantuml
      ```
 
+In this repository the jar is `.agents/skills/plantuml/plantuml-mit-1.2026.5.jar`, and `render_diagrams.bat` in the same folder uses it. Wherever this guide says `plantuml.jar`, use that file.
+
 ### Testing Installation
 Verify Java and Graphviz integration:
 ```bash
@@ -177,7 +179,7 @@ Ideal for CI/CD pipelines, automated documentation builders, and scripting hooks
 java -jar plantuml.jar --svg --threads auto --output-dir ./docs/diagrams/ "src/**/*.puml"
 
 # 2. Fast CI/CD syntax validation gate
-java -jar plantuml.jar --check-syntax "Ignore/architecture/**/*.puml"
+java -jar plantuml.jar --check-syntax "doc/repport/diagrams/**/*.puml"
 
 # 3. Dark-mode batch generation
 java -jar plantuml.jar --dark-mode --threads auto --output-dir ./out "**/*.puml"

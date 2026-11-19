@@ -18,6 +18,8 @@
 ### 1.1 Problem
 Placeholders are spread through the code paths the user runs, and several fail silently:
 
+> **Historical table (owner ruling 2026-11-06, owner_decisions.md round 5).** This is the 2026-10-06 inventory and lists items removed since. The current inventory is the 6-entry `tests/lint/placeholder_allowlist.txt`, which `placeholder_guard_lint` enforces in CI; the table is not refreshed.
+
 | Placeholder | Where (verified 2026-10-06) | Effect |
 |---|---|---|
 | Synthetic two-cluster scene in the dataset CLI | `DatagenMain.cpp:223-224` | The M1 dataset is not the bunny |

@@ -145,7 +145,7 @@ public:
 
         // 2. Split-plane quad clipped to the mesh box (pure).
         const Box3 box{ Vec3{ -1.0f, -1.0f, -1.0f }, Vec3{ 1.0f, 1.0f, 1.0f } };
-        const float split = -0.9f + 1.8f * player.Progress();
+        const float split = -0.9f + 1.8f * static_cast<float>(player.Progress());
         quadCount_ = ClipPlaneQuadToAabb(MakeAxisPlane(0, split), box,
                                          std::span<Vec3>(quad_.data(), quad_.size()));
         checksum_ += static_cast<float>(quadCount_);

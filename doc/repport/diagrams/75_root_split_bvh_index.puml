@@ -1,0 +1,56 @@
+@startuml
+
+!theme plain
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Segoe UI", Arial, sans-serif
+skinparam defaultFontSize 11
+skinparam roundCorner 8
+skinparam shadowing false
+
+skinparam rectangle {
+    BorderColor #0284C7
+    BackgroundColor #F0F9FF
+}
+
+skinparam package {
+    BorderColor #334155
+    BackgroundColor #F8FAFC
+    FontStyle bold
+}
+
+skinparam arrow {
+    Color #0284C7
+    FontColor #334155
+}
+
+title Idea 75: A Root Split over bvh-index Subtrees
+
+package "Stage 1: build" {
+    rectangle "<b>nosp_x75_root_bvh</b>\nstandalone CMake project in cpp/\nbuild-variants/x75/bin\n(never in build/bin)" as tool
+    rectangle "<b>--self-check</b>\neach primitive once, boxes contain children,\nclosest hit equals the default SAH tree,\nnear-first at the root for a +/- ray pair" as selfcheck
+}
+
+package "Stage 2: per mesh, cheapest first" {
+    rectangle "<b>Guards</b>\nfree disk >= 5 GB, else INCOMPLETE\ntime projected by triangles\n> 7200 s: mesh skipped, with evidence" as guards
+    rectangle "<b>153 joined trees, one per axis plane</b>\nClassifyTriangles + ValidateSplit (rejected: no cost)\nbvh-index on each side, ids remapped\nroot on the plane axis, low side first\nValidateCountedTree" as join
+    rectangle "<b>Count on idea 72's views</b>\n64 x 64 rays, jitter 0, Ct 1.0, Ci 1.2\njoined costs (views x 153) and plain bvh-index" as count
+    rectangle "<b>Parity gate</b>\nplain bvh-index pooled equals idea 72's\nwithin 1e-6, else StepFailed" as parity #FEF3C7
+}
+
+package "Stages 3 and 4" {
+    rectangle "<b>Gated arm</b>\nidea 76 kNN (tune, fit_predict) on the joined costs\nrejected pick costs plain bvh-index" as arm
+    rectangle "<b>Gate</b>\nevery mesh measured, at least 8, cap_holdout:\npooled / default SAH < 1, CI upper < 1,\nbeats more than half of the panel members" as gate #DCFCE7
+}
+
+rectangle "<b>Reported, not gated</b>\nplain bvh-index, best static root,\noracle over joined trees, ratio to plain per mesh\nnot charged: inference, rebuild, memory" as report #FEF3C7
+
+tool --> selfcheck
+selfcheck --> join
+guards --> join
+join --> count
+count --> parity
+parity --> arm
+arm --> gate
+arm ..> report
+
+@enduml

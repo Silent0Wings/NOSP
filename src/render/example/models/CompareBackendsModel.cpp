@@ -5,10 +5,12 @@
 // This translation unit makes no Raylib call and opens no window: it uses Raylib
 // DATA TYPES (Camera3D, BoundingBox, Vector3) plus the pure math in
 // `SceneDrawMath.hpp`, and drives only real headless modules (OrbitRig and the
-// four `SpatialIndex` backends).
+// five `SpatialIndex` backends).
 
 #include "nosp/render/example/models/CompareBackendsModel.hpp"
 
+#include "nosp/benchmark/ComparisonHarness.hpp"
+#include "nosp/render/FrustumExtractor.hpp"
 #include "nosp/render/example/SceneDrawMath.hpp"
 
 #include <algorithm>
@@ -33,47 +35,6 @@ std::string FormatFloat(double value) {
 
 Vec3 ToVec3(const Vector3& v) noexcept { return Vec3{ v.x, v.y, v.z }; }
 Vector3 ToVector3(const Vec3& v) noexcept { return Vector3{ v.x, v.y, v.z }; }
-
-/// Gribb-Hartmann frustum extraction, INWARD normals (inside => signed distance
-/// >= 0), matching `nosp::spatial::Frustum::Intersects`.
-///
-/// Local copy on purpose: the entry that promotes one shared implementation,
-/// `shared-frustum-extractor` (`.ignore/todo/todo.md` line 244,
-/// `include/nosp/render/FrustumExtractor.hpp`), has not landed, and this example
-/// may not create new shared headers outside its own file set. It is not taken
-/// on trust: the "frustum planes contain the framework corners" invariant below
-/// cross-checks every plane against the independent, unit-tested
-/// `SceneDrawMath::FrustumCorners`, and the same six planes are what every
-/// backend is fed (asserted per view by `FrustumUseCount`).
-nosp::spatial::Frustum MakeFrustumFromCamera(const Camera3D& camera, float aspect, float nearDist,
-                                            float farDist) noexcept {
-    const Vec3 forward = Normalize(ToVec3(camera.target) - ToVec3(camera.position));
-    const Vec3 up = ToVec3(camera.up);
-    const Vec3 right = Normalize(Cross(forward, up));
-    const Vec3 cameraUp = Cross(right, forward);
-    const float tanHalfV = std::tan(camera.fovy * kDegToRad * 0.5f);
-    const float tanHalfH = tanHalfV * aspect;
-
-    nosp::spatial::Frustum frustum{};
-    const Vec3 position = ToVec3(camera.position);
-    const Vec3 left = Normalize(right + forward * tanHalfH);
-    const Vec3 rightPlane = Normalize(-right + forward * tanHalfH);
-    const Vec3 bottom = Normalize(cameraUp + forward * tanHalfV);
-    const Vec3 top = Normalize(-cameraUp + forward * tanHalfV);
-
-    frustum.planes[0] = nosp::spatial::FrustumPlane{ ToVector3(left), -Dot(left, position) };
-    frustum.planes[1] =
-        nosp::spatial::FrustumPlane{ ToVector3(rightPlane), -Dot(rightPlane, position) };
-    frustum.planes[2] = nosp::spatial::FrustumPlane{ ToVector3(bottom), -Dot(bottom, position) };
-    frustum.planes[3] = nosp::spatial::FrustumPlane{ ToVector3(top), -Dot(top, position) };
-    frustum.planes[4] = nosp::spatial::FrustumPlane{
-        ToVector3(forward), -(Dot(forward, position) + nearDist)
-    };
-    frustum.planes[5] = nosp::spatial::FrustumPlane{
-        ToVector3(-forward), Dot(forward, position) + farDist
-    };
-    return frustum;
-}
 
 /// How many of the framework's 8 independent frustum corners fall outside any
 /// plane of `frustum`.
@@ -159,6 +120,7 @@ CompareBackendsModel::CompareBackendsModel() {
     backends_[1] = &uniformGrid_;
     backends_[2] = &octree_;
     backends_[3] = &bvh_;
+    backends_[4] = &neural_;
     memoryUsage_.fill(0);
     totalMismatches_.fill(0);
     viewMismatches_.fill(0);
@@ -171,7 +133,7 @@ CompareBackendsModel::~CompareBackendsModel() = default;
 
 const char* CompareBackendsModel::ShortBackendName(std::size_t index) noexcept {
     static const char* const kNames[kBackendCount] = { "BruteForce", "UniformGrid", "Octree",
-                                                       "BVH" };
+                                                       "BVH", "DominantAxis" };
     return (index < kBackendCount) ? kNames[index] : "unknown";
 }
 
@@ -210,7 +172,8 @@ bool CompareBackendsModel::SetMesh(nosp::render::MeshData&& mesh, std::string_vi
     viewFrusta_.reserve(poses_.size());
     for (const nosp::camera::OrbitPose& pose : poses_) {
         viewCameras_.push_back(pose.camera);
-        viewFrusta_.push_back(MakeFrustumFromCamera(pose.camera, kAspect, kNearDist, kFarDist));
+        viewFrusta_.push_back(
+            nosp::render::MakeFrustumFromCamera(pose.camera, kAspect, kNearDist, kFarDist));
     }
 
     indicesBuilt_ = false;
@@ -338,6 +301,9 @@ void CompareBackendsModel::QueryAll(std::size_t throughView) {
         const nosp::spatial::Frustum& frustum = viewFrusta_[view];
         for (std::size_t b = 0; b < kBackendCount; ++b) {
             ++frustumUseCount_[view];
+            // View-dependent backends (NOSPNeuralIndex) repartition here, outside
+            // the timed window, so their SetView cost is not folded into Query time.
+            nosp::benchmark::PrepareBackendForView(*backends_[b], viewCameras_[view]);
             const auto start = std::chrono::steady_clock::now();
             backends_[b]->Query(frustum, visibleBuffers_[b]);
             const auto finish = std::chrono::steady_clock::now();
@@ -368,9 +334,11 @@ void CompareBackendsModel::Narrate(NarrationSink& out) const {
     out.Field("stage", info.stage);
     out.Field("function", info.function);
     out.FieldF("view", "%zu / %zu (level %u)", viewIndex_, kViewCount - 1, level_);
+    char allLabel[32];
+    std::snprintf(allLabel, sizeof(allLabel), "all %zu", kBackendCount);
     out.FieldF("focused backend", "%s",
                (focusedBackend_ < kBackendCount) ? ShortBackendName(focusedBackend_)
-                                                 : "all four");
+                                                 : allLabel);
     // audit_20261006-182259, M1: per-triangle stand-in, not placed instances.
     out.FieldF("object set", "STAND-IN: %zu per-triangle AABBs (placed instances unavailable: "
                "test-scene-generator), hash %016llx", boxes_.size(),
@@ -384,17 +352,18 @@ void CompareBackendsModel::Narrate(NarrationSink& out) const {
                    visibleBuffers_[b].size(), viewMismatches_[b], totalMismatches_[b],
                    memoryUsage_[b]);
     }
-    out.FieldF("oracle parity", "view %s, cumulative %s",
-               (viewMismatches_[1] == 0 && viewMismatches_[2] == 0 && viewMismatches_[3] == 0)
-                   ? "EXACT"
-                   : "BROKEN",
-               (totalMismatches_[1] == 0 && totalMismatches_[2] == 0 && totalMismatches_[3] == 0)
-                   ? "EXACT"
-                   : "BROKEN");
+    bool viewExact = true;
+    bool cumulativeExact = true;
+    for (std::size_t b = 1; b < kBackendCount; ++b) {
+        viewExact = viewExact && (viewMismatches_[b] == 0);
+        cumulativeExact = cumulativeExact && (totalMismatches_[b] == 0);
+    }
+    out.FieldF("oracle parity", "view %s, cumulative %s", viewExact ? "EXACT" : "BROKEN",
+               cumulativeExact ? "EXACT" : "BROKEN");
 
     // ---- the unavailable half: named, never substituted ---------------------
     out.Line("unavailable: comparison-harness");
-    out.Line("  reason: no src/benchmark/ComparisonHarness.cpp (dead declarations)");
+    out.Line("  reason: this view does not drive the headless RunComparison yet");
     out.Line("  not produced: scenario catalogue, viewpoint/update phases");
     out.Line("  not produced: aggregated harness report");
     out.Line("  produced instead: nothing -- the parity table above is real");
@@ -415,8 +384,8 @@ void CompareBackendsModel::RegisterInvariants(InvariantRegistry& reg) {
             }
         }
         char detail[192];
-        std::snprintf(detail, sizeof(detail), "view %zu: %s, %s, %s all set-equal to BruteForce",
-                      viewIndex_, ShortBackendName(1), ShortBackendName(2), ShortBackendName(3));
+        std::snprintf(detail, sizeof(detail), "view %zu: all %zu backends set-equal to BruteForce",
+                      viewIndex_, kBackendCount - 1);
         return CheckResult::Pass(detail);
     });
 
@@ -430,8 +399,8 @@ void CompareBackendsModel::RegisterInvariants(InvariantRegistry& reg) {
             }
         }
         char detail[192];
-        std::snprintf(detail, sizeof(detail), "views 0..%zu: 0 mismatches for all 3 backends",
-                      viewIndex_);
+        std::snprintf(detail, sizeof(detail), "views 0..%zu: 0 mismatches for all %zu backends",
+                      viewIndex_, kBackendCount - 1);
         return CheckResult::Pass(detail);
     });
 
@@ -475,8 +444,9 @@ void CompareBackendsModel::RegisterInvariants(InvariantRegistry& reg) {
             }
         }
         char detail[192];
-        std::snprintf(detail, sizeof(detail), "%zu boxes, hash %016llx, all 4 backends sized",
-                      boxes_.size(), static_cast<unsigned long long>(objectSetHash_));
+        std::snprintf(detail, sizeof(detail), "%zu boxes, hash %016llx, all %zu backends sized",
+                      boxes_.size(), static_cast<unsigned long long>(objectSetHash_),
+                      kBackendCount);
         return CheckResult::Pass(detail);
     });
 

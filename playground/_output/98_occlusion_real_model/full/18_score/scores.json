@@ -1,0 +1,86 @@
+{
+ "real_model": {
+  "mesh": "real_model",
+  "gate": {
+   "ratio_vs_backface": 0.959503681917975,
+   "ci_upper_vs_backface": 0.9620805504360491
+  },
+  "per_seed": [
+   {
+    "seed": 1337,
+    "ratio_vs_backface": 0.9526859201289867,
+    "ci_lower_vs_backface": 0.9489941894594532,
+    "ci_upper_vs_backface": 0.9561482999671029,
+    "ratio_vs_full": 0.9355536832948451,
+    "ci_upper_vs_full": 0.9404649234131033
+   },
+   {
+    "seed": 2024,
+    "ratio_vs_backface": 0.959503681917975,
+    "ci_lower_vs_backface": 0.9568776654979974,
+    "ci_upper_vs_backface": 0.9620805504360491,
+    "ratio_vs_full": 0.9422488406586186,
+    "ci_upper_vs_full": 0.9462940679926345
+   },
+   {
+    "seed": 7,
+    "ratio_vs_backface": 0.9529395067196463,
+    "ci_lower_vs_backface": 0.9497376158715258,
+    "ci_upper_vs_backface": 0.9561558243382192,
+    "ratio_vs_full": 0.9358027096149714,
+    "ci_upper_vs_full": 0.939803590530362
+   }
+  ],
+  "backface_vs_full": {
+   "ratio": 0.9820169097997985,
+   "ci_lower": 0.9787832867378847,
+   "ci_upper": 0.9850851894711478,
+   "half_width": 0.003150951366631516
+  },
+  "control": {
+   "ratio": 1.0001676690302002,
+   "ci_lower": 0.9994830413294594,
+   "ci_upper": 1.00084627403789,
+   "half_width": 0.0006816163542153197
+  },
+  "control_problems": [],
+  "kept_triangles": {
+   "full": 290476.0,
+   "full_b": 290476.0,
+   "backface": 284157.00925925927,
+   "net_seed1337": 269231.5925925926,
+   "net_seed2024": 271315.00925925927,
+   "net_seed7": 269289.8703703704
+  },
+  "upload": {
+   "full": {
+    "entries": 1,
+    "mean_upload_ns": 12459700.0
+   },
+   "full_b": {
+    "entries": 1,
+    "mean_upload_ns": 13364800.0
+   },
+   "backface": {
+    "entries": 24,
+    "mean_upload_ns": 15889712.5
+   },
+   "net_seed1337": {
+    "entries": 24,
+    "mean_upload_ns": 14030195.833333334
+   },
+   "net_seed2024": {
+    "entries": 24,
+    "mean_upload_ns": 13441120.833333334
+   },
+   "net_seed7": {
+    "entries": 24,
+    "mean_upload_ns": 13253000.0
+   }
+  },
+  "views": 108,
+  "full_served_views": 0,
+  "resident_gb": 2.24306628,
+  "hole_share": 0.017023613399231193
+ }
+}

@@ -1,5 +1,14 @@
 # 09 recursive-node-wise-predictor — FROZEN INTERFACE CONTRACT
 
+> **Note, 2026-11-09 (the text below is the contract as written):** the gate this
+> flow now declares and decides is "for every seed: pooled depth-2 model cost /
+> pooled depth-2 heuristic cost (longest axis, t = 0.5) on the held-out views
+> < 1.0", not the depth-2 versus depth-1 gate in section 0 and section 5. The full
+> run uses 240 views with 60 held out, not the 48 views in section 5. Current
+> status is `_output/09_recursive_node_wise_predictor/full/verdict.json`
+> and `doc/ideas/README.md`. `playground/59_recursive_node_wise_confirm/` repeats
+> this flow on 1024 views with 256 held out.
+
 Backlog entry: `recursive-node-wise-predictor` (`.ignore/todo/todo.md`).
 Spec: `.ignore/Spatial partitioning/view_conditioned_parameter_predictor.md` §4.2.
 Rules: `playground/PLAYGROUND_RULES.md`, `.agents/AGENTS.md`.

@@ -1,0 +1,552 @@
+{
+  "fingerprint": "2e75fcce58a30640",
+  "config_fingerprint": "4b4bc6fb63697801",
+  "stages": {
+    "source": {
+      "outputs": {
+        "meshes": {
+          "T100k_1": {
+            "tier": "T100k",
+            "rig": [
+              1.04999995,
+              0.5,
+              0.490914166
+            ],
+            "unit": 3.79344463,
+            "held": [
+              924,
+              925,
+              926,
+              927,
+              928,
+              929,
+              930,
+              931,
+              932,
+              933,
+              934,
+              935,
+              936,
+              937,
+              938,
+              939,
+              940,
+              941,
+              942,
+              943,
+              944,
+              945,
+              946,
+              947,
+              948,
+              949,
+              950,
+              951,
+              952,
+              953,
+              954,
+              955,
+              956,
+              957,
+              958,
+              959,
+              1164,
+              1165,
+              1166,
+              1167,
+              1168,
+              1169,
+              1170,
+              1171,
+              1172,
+              1173,
+              1174,
+              1175,
+              1176,
+              1177,
+              1178,
+              1179,
+              1180,
+              1181,
+              1182,
+              1183,
+              1184,
+              1185,
+              1186,
+              1187,
+              1188,
+              1189,
+              1190,
+              1191,
+              1192,
+              1193,
+              1194,
+              1195,
+              1196,
+              1197,
+              1198,
+              1199,
+              1404,
+              1405,
+              1406,
+              1407,
+              1408,
+              1409,
+              1410,
+              1411,
+              1412,
+              1413,
+              1414,
+              1415,
+              1416,
+              1417,
+              1418,
+              1419,
+              1420,
+              1421,
+              1422,
+              1423,
+              1424,
+              1425,
+              1426,
+              1427,
+              1428,
+              1429,
+              1430,
+              1431,
+              1432,
+              1433,
+              1434,
+              1435,
+              1436,
+              1437,
+              1438,
+              1439
+            ]
+          }
+        },
+        "order": [
+          "T100k_1"
+        ]
+      },
+      "seconds": 0.1,
+      "metrics": {},
+      "code_sha256": "3b97cfa3d077606032486777e8deeb52c5dc29bd868de806b4226f4b349b323f",
+      "resume_sha256": "ac77bf5584bee8ba535cee8cba6d7224ac566a35d5580afa41411c25d1e8cb4a",
+      "finished_utc": "2026-11-19T06:29:41+00:00",
+      "binaries": [],
+      "paused_s": 0.0
+    },
+    "tool": {
+      "outputs": {
+        "self_check": "ok",
+        "same_as_149": {
+          "v2": {
+            "net_runs_cold": [
+              "7",
+              "7"
+            ],
+            "net_runs_warm": [
+              "6",
+              "6"
+            ]
+          },
+          "onion": {
+            "net_runs_cold": [
+              "7",
+              "7"
+            ],
+            "net_runs_warm": [
+              "6",
+              "6"
+            ]
+          }
+        }
+      },
+      "seconds": 2.7,
+      "metrics": {},
+      "code_sha256": "3b97cfa3d077606032486777e8deeb52c5dc29bd868de806b4226f4b349b323f",
+      "resume_sha256": "ac77bf5584bee8ba535cee8cba6d7224ac566a35d5580afa41411c25d1e8cb4a",
+      "finished_utc": "2026-11-19T06:29:44+00:00",
+      "binaries": [
+        {
+          "path": "build-variants/x165/bin/nosp_x165_configurable_onion.exe",
+          "sha256": "3d99545d21adc4656fa91f62b13cf4a2d44a297b5f81a209d25baafee5bd4ca5",
+          "stage": "tool"
+        },
+        {
+          "path": "build-variants/x149/bin/nosp_x149_gpu_visibility.exe",
+          "sha256": "97aff2287767b6e3cdeaeebb37418b5d21a40a45abb4bc8af21a62dae67c3c6c",
+          "stage": "tool"
+        }
+      ],
+      "paused_s": 0.0
+    },
+    "split": {
+      "outputs": {
+        "split": {
+          "T100k_1": {
+            "tuning_poses": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\165_configurable_onion_cache\\quick\\03_split\\T100k_1_tuning_poses.csv",
+            "tuning_rows": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              12,
+              13,
+              14,
+              15,
+              16,
+              17,
+              18,
+              19,
+              20,
+              21,
+              22,
+              23
+            ],
+            "held_rows": [
+              924,
+              925,
+              926,
+              927,
+              928,
+              929,
+              930,
+              931,
+              932,
+              933,
+              934,
+              935,
+              936,
+              937,
+              938,
+              939,
+              940,
+              941,
+              942,
+              943,
+              944,
+              945,
+              946,
+              947,
+              948,
+              949,
+              950,
+              951,
+              952,
+              953,
+              954,
+              955,
+              956,
+              957,
+              958,
+              959,
+              1164,
+              1165,
+              1166,
+              1167,
+              1168,
+              1169,
+              1170,
+              1171,
+              1172,
+              1173,
+              1174,
+              1175,
+              1176,
+              1177,
+              1178,
+              1179,
+              1180,
+              1181,
+              1182,
+              1183,
+              1184,
+              1185,
+              1186,
+              1187,
+              1188,
+              1189,
+              1190,
+              1191,
+              1192,
+              1193,
+              1194,
+              1195,
+              1196,
+              1197,
+              1198,
+              1199,
+              1404,
+              1405,
+              1406,
+              1407,
+              1408,
+              1409,
+              1410,
+              1411,
+              1412,
+              1413,
+              1414,
+              1415,
+              1416,
+              1417,
+              1418,
+              1419,
+              1420,
+              1421,
+              1422,
+              1423,
+              1424,
+              1425,
+              1426,
+              1427,
+              1428,
+              1429,
+              1430,
+              1431,
+              1432,
+              1433,
+              1434,
+              1435,
+              1436,
+              1437,
+              1438,
+              1439
+            ],
+            "min_separation_deg": 5.0
+          }
+        },
+        "tune_meshes": [
+          "T100k_1"
+        ]
+      },
+      "seconds": 0.0,
+      "metrics": {},
+      "code_sha256": "3b97cfa3d077606032486777e8deeb52c5dc29bd868de806b4226f4b349b323f",
+      "resume_sha256": "ac77bf5584bee8ba535cee8cba6d7224ac566a35d5580afa41411c25d1e8cb4a",
+      "finished_utc": "2026-11-19T06:29:44+00:00",
+      "binaries": [],
+      "paused_s": 0.0
+    },
+    "tune": {
+      "outputs": {
+        "chosen": {
+          "per_view": {
+            "K": 16,
+            "zone_deg": 2.0,
+            "shells_per_octave": 2.0,
+            "search": "bucketed",
+            "protocol": "per_view",
+            "store": "ring",
+            "outer_zone_deg": null,
+            "outer_refresh": null
+          },
+          "tour": {
+            "K": 16,
+            "zone_deg": 2.0,
+            "shells_per_octave": 2.0,
+            "search": "bucketed",
+            "protocol": "tour",
+            "store": "ring",
+            "outer_zone_deg": null,
+            "outer_refresh": null
+          }
+        },
+        "frozen_sha256": "babb4837f2f917a0f273c5c6fb4870eda947bce5db93f3d6793c5ad37ef4d18e",
+        "frozen_file": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\165_configurable_onion_cache\\quick\\04_tune\\frozen_settings.json",
+        "scores": {
+          "per_view": [
+            {
+              "setting": {
+                "K": 16,
+                "zone_deg": 2.0,
+                "shells_per_octave": 2.0,
+                "search": "bucketed",
+                "protocol": "per_view",
+                "store": "ring",
+                "outer_zone_deg": null,
+                "outer_refresh": null
+              },
+              "mean_frame_ns": 5625.696916666667,
+              "views": 24
+            }
+          ],
+          "tour": [
+            {
+              "setting": {
+                "K": 16,
+                "zone_deg": 2.0,
+                "shells_per_octave": 2.0,
+                "search": "bucketed",
+                "protocol": "tour",
+                "store": "ring",
+                "outer_zone_deg": null,
+                "outer_refresh": null
+              },
+              "mean_frame_ns": 4333.5098333333335,
+              "views": 24
+            }
+          ]
+        },
+        "sec_per_view_round": 0.0045600405833333335,
+        "tune_seconds": 5.4720487
+      },
+      "seconds": 5.5,
+      "metrics": {},
+      "code_sha256": "3b97cfa3d077606032486777e8deeb52c5dc29bd868de806b4226f4b349b323f",
+      "resume_sha256": "ac77bf5584bee8ba535cee8cba6d7224ac566a35d5580afa41411c25d1e8cb4a",
+      "finished_utc": "2026-11-19T06:29:49+00:00",
+      "binaries": [
+        {
+          "path": "build-variants/x165/bin/nosp_x165_configurable_onion.exe",
+          "sha256": "3d99545d21adc4656fa91f62b13cf4a2d44a297b5f81a209d25baafee5bd4ca5",
+          "stage": "tune"
+        }
+      ],
+      "paused_s": 0.0
+    },
+    "estimate": {
+      "outputs": {
+        "estimate": {
+          "mode": "quick",
+          "per_view_round_seconds": 0.0045600405833333335,
+          "full_minutes_estimate": 33.242695852500006,
+          "limit_minutes": 180.0,
+          "from": "the completed quick run"
+        }
+      },
+      "seconds": 0.0,
+      "metrics": {},
+      "code_sha256": "3b97cfa3d077606032486777e8deeb52c5dc29bd868de806b4226f4b349b323f",
+      "resume_sha256": "ac77bf5584bee8ba535cee8cba6d7224ac566a35d5580afa41411c25d1e8cb4a",
+      "finished_utc": "2026-11-19T06:29:49+00:00",
+      "binaries": [],
+      "paused_s": 0.0
+    },
+    "timing": {
+      "outputs": {
+        "timing": {
+          "T100k_1|1337|per_view": {
+            "rows": [
+              924,
+              925,
+              926,
+              927,
+              928,
+              929,
+              930,
+              931,
+              932,
+              933,
+              934,
+              935
+            ],
+            "base": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\165_configurable_onion_cache\\quick\\06_timing\\T100k_1\\s1337\\per_view\\base\\base_time.csv",
+            "tuned": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\165_configurable_onion_cache\\quick\\06_timing\\T100k_1\\s1337\\per_view\\tuned\\tuned_time.csv",
+            "reported": {}
+          },
+          "T100k_1|1337|tour": {
+            "rows": [
+              931,
+              927,
+              928,
+              935,
+              926,
+              924,
+              925,
+              934,
+              933,
+              930,
+              932,
+              929
+            ],
+            "base": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\165_configurable_onion_cache\\quick\\06_timing\\T100k_1\\s1337\\tour\\base\\base_time.csv",
+            "tuned": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\165_configurable_onion_cache\\quick\\06_timing\\T100k_1\\s1337\\tour\\tuned\\tuned_time.csv",
+            "reported": {}
+          }
+        }
+      },
+      "seconds": 17.7,
+      "metrics": {},
+      "code_sha256": "3b97cfa3d077606032486777e8deeb52c5dc29bd868de806b4226f4b349b323f",
+      "resume_sha256": "ac77bf5584bee8ba535cee8cba6d7224ac566a35d5580afa41411c25d1e8cb4a",
+      "finished_utc": "2026-11-19T06:30:07+00:00",
+      "binaries": [
+        {
+          "path": "build-variants/x165/bin/nosp_x165_configurable_onion.exe",
+          "sha256": "3d99545d21adc4656fa91f62b13cf4a2d44a297b5f81a209d25baafee5bd4ca5",
+          "stage": "timing"
+        }
+      ],
+      "paused_s": 0.0
+    },
+    "score": {
+      "outputs": {
+        "units": {
+          "T100k": {
+            "meshes": [
+              "T100k_1"
+            ],
+            "per_view": {
+              "vs_base": {
+                "median": 0.7651785230749871,
+                "ci_upper": 0.7742418665744439
+              },
+              "vs_whole": {
+                "median": 0.6858853639523792,
+                "ci_upper": 0.7033799591154282
+              },
+              "aa": {
+                "ratio": 1.0008443633389101,
+                "half_width": 0.0014609233624561235,
+                "ok": true
+              },
+              "holes_share_mean": 0.004743688143371076,
+              "per_mesh_vs_base": [
+                0.7651785230749871
+              ],
+              "views": 12
+            },
+            "tour": {
+              "vs_base": {
+                "median": 0.6690249883920167,
+                "ci_upper": 0.6817945834382831
+              },
+              "vs_whole": {
+                "median": 0.5902340363131073,
+                "ci_upper": 0.6070978274083695
+              },
+              "aa": {
+                "ratio": 1.0004313898076664,
+                "half_width": 0.0015996592881954985,
+                "ok": true
+              },
+              "holes_share_mean": 0.004743688143371076,
+              "per_mesh_vs_base": [
+                0.6690249883920167
+              ],
+              "views": 12
+            }
+          }
+        }
+      },
+      "seconds": 1.2,
+      "metrics": {},
+      "code_sha256": "3b97cfa3d077606032486777e8deeb52c5dc29bd868de806b4226f4b349b323f",
+      "resume_sha256": "ac77bf5584bee8ba535cee8cba6d7224ac566a35d5580afa41411c25d1e8cb4a",
+      "finished_utc": "2026-11-19T06:30:08+00:00",
+      "binaries": [],
+      "paused_s": 0.0
+    }
+  }
+}

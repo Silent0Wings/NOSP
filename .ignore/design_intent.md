@@ -6,21 +6,21 @@
 
 ## 1. Source of Intent: The Model / View Figure
 
-The author's intentions are captured in the four-panel figure `Untitled.png` and its panel-by-panel descriptions in [.ignore/Model view/](file:///c:/Users/silent/Github/NOSP-/.ignore/Model%20view/README.md). The image itself stays in the COMP490 repository (`COMP490/model view/Untitled.png`).
+The author's intentions are captured in the four-panel figure `Untitled.png` and its panel-by-panel descriptions in [.ignore/Model view/](Model%20view/README.md). The image itself stays in the COMP490 repository (`COMP490/model view/Untitled.png`).
 
 | Panel | What it fixes as intent | Description document | Status |
 |---|---|---|---|
-| Combined figure | How the four ideas fit together | [00_combined_overview.md](file:///c:/Users/silent/Github/NOSP-/.ignore/Model%20view/00_combined_overview.md) | ✅ Authoritative |
-| ① Pipeline | Baseline (one static slice → test) vs. ours (n slices, one per viewpoint → train → inference → test), both feeding one **compare** | [01_pipeline_baseline_vs_solution.md](file:///c:/Users/silent/Github/NOSP-/.ignore/Model%20view/01_pipeline_baseline_vs_solution.md) | ✅ Authoritative |
-| ② Orbit camera rig | Cameras on a sphere around the object; **every viewpoint is measured** and gets its own optimal partition | [02_orbit_camera_viewpoint_sampling.md](file:///c:/Users/silent/Github/NOSP-/.ignore/Model%20view/02_orbit_camera_viewpoint_sampling.md) | ⚠ **Concept authoritative; sampling layout superseded** (see §2) |
-| ③ Bunny splits | The same mesh with the same algorithm admits different valid splits; which one is best depends on the view | [03_bunny_view_dependent_splits.md](file:///c:/Users/silent/Github/NOSP-/.ignore/Model%20view/03_bunny_view_dependent_splits.md) | ✅ Authoritative |
-| ④ Model 2 vs. Model 1 | One pose → split interface, two training goals: memorize (LUT, hopefully filling missing views) vs. generalize | [04_model1_vs_model2.md](file:///c:/Users/silent/Github/NOSP-/.ignore/Model%20view/04_model1_vs_model2.md) | ✅ Authoritative |
+| Combined figure | How the four ideas fit together | [00_combined_overview.md](Model%20view/00_combined_overview.md) | ✅ Authoritative |
+| ① Pipeline | Baseline (one static slice → test) vs. ours (n slices, one per viewpoint → train → inference → test), both feeding one **compare** | [01_pipeline_baseline_vs_solution.md](Model%20view/01_pipeline_baseline_vs_solution.md) | ✅ Authoritative |
+| ② Orbit camera rig | Cameras on a sphere around the object; **every viewpoint is measured** and gets its own optimal partition | [02_orbit_camera_viewpoint_sampling.md](Model%20view/02_orbit_camera_viewpoint_sampling.md) | ⚠ **Concept authoritative; sampling layout superseded** (see §2) |
+| ③ Bunny splits | The same mesh with the same algorithm admits different valid splits; which one is best depends on the view | [03_bunny_view_dependent_splits.md](Model%20view/03_bunny_view_dependent_splits.md) | ✅ Authoritative |
+| ④ Model 2 vs. Model 1 | One pose → split interface, two training goals: memorize (LUT, hopefully filling missing views) vs. generalize | [04_model1_vs_model2.md](Model%20view/04_model1_vs_model2.md) | ✅ Authoritative |
 
 ### 1.1 Precedence rules
 1. **Intent beats specification.** If a spec, plan, or todo entry contradicts the *concept or flow* of a figure panel, the figure wins and the document must be corrected.
 2. **Description corrections beat figure labels.** The description documents flag drawing slips (for example, "Three" splits when two are drawn, and axis labels that contradict the plane names). Those corrections are the intent; the slip is not.
 3. **Exception: viewpoint sampling (§2).** Panel ②'s latitude-ring layout is **not** the intended sampling method.
-4. **Specs own the details the figure leaves open**: cost metric, feature vector, tensor names, offset ranges. These are frozen through `spec-contract-reconciliation` in [todo.md](file:///c:/Users/silent/Github/NOSP-/.ignore/todo/todo.md).
+4. **Specs own the details the figure leaves open**: cost metric, feature vector, tensor names, offset ranges. These are frozen through `spec-contract-reconciliation` in [todo.md](todo/todo.md).
 
 ### 1.2 Intent obligations derived from the figure
 - **Fair comparison (①):** both pipelines end in the *same* `test` and feed one `compare`, which means one shared harness, identical views, and identical metrics.
@@ -40,6 +40,8 @@ Panel ③'s third cut — a front/back plane orthogonal to the view axis — was
 | Elongated diagonal beam (16 poses) — the mesh built for oriented splits | **−10.13%** | −12.50% |
 | Stacked plates, high depth complexity (16 poses) | **−7.28%** | −0.94% (median +8.22%) |
 
+> **Correction (2026-11-05, added with the owner's permission):** the table above quotes numbers from before the `forced-root-child-order-bias` builder fix, so don't cite them. Under the fixed builder, the best view plane costs more composite cost than the best world axis on every mesh: bunny +3.9 %, elongated beam +9.0 %, stacked plates +12.6 %. The conclusion stands: view-aligned roots do not beat world-axis roots. Current figures, with box-test counts: `.ignore/benchmark_results/view_depth_root_plane_report.md`, section 3 (c). Other statements in this section may also quote pre-fix figures; that report takes precedence.
+
 - **The plane itself is the dominant cause.** On the elongated beam the view family's own 19 candidates span only 13.7% yet its best trails the axis family by 11.8% composite cost, while the axis family matches the *unconstrained* SAH root within 0.3%. The deficit survives a log-spaced in-band sweep fix (76→0 degenerate candidates), so it is not the sweep's empty-AABB waste.
 - **The one positive cell is guard-tainted:** stacked-plates top quartile, +8.65% mean composite cost (4/4 poses) — but all four winners are sliver planes that the production `ValidateSplit` 5% guard would refuse (worst-side 2.1–3.1%); under the guard-respecting log sweep the cell disappears (−8.93%).
 - **What stays authoritative:** panel ③'s core claim — *which split is best depends on the view, and optima are non-unique* — is untouched by this measurement; the bunny's own candidate spread (41%) versus the ≤6% family gap confirms root identity is largely washed out by SAH recursion. What is retired is the stronger reading that the view-aligned **root** plane should beat world-axis roots on traversal cost. If a view-aligned cut is ever to win, it must be justified on grounds other than root-level traversal reduction (e.g. front-to-back ordering, early-Z), which this harness does not measure.
@@ -54,7 +56,7 @@ Panel ③'s third cut — a front/back plane orthogonal to the view axis — was
 | Coverage | Over-samples the poles, under-samples between rings | Near-uniform area per sample, maximized minimum spacing |
 | Collinearity | Points lie on circular paths, so the network can overfit rings | Non-collinear, so the network must interpolate in every direction |
 | Determinism | — | Deterministic from N (+ seed for relaxation) |
-| Spec | — | [camera_viewpoint_sampling.md](file:///c:/Users/silent/Github/NOSP-/.ignore/Camera%20sampling/camera_viewpoint_sampling.md) §2.1–§3 |
+| Spec | — | [camera_viewpoint_sampling.md](Camera%20sampling/camera_viewpoint_sampling.md) §2.1–§3 |
 
 **What panel ② still defines (kept as intent):** a single bounding sphere around the object; every camera looks at the object's center; viewpoints cover **both hemispheres and the poles**; **metrics are collected at every viewpoint** to pick that view's optimal partition. Separately from the sampled set, continuous **orbit paths** (rings, helices) are still generated for trajectory replay, Model 2 training, and the smoothness loss (`camera-orbit-generator` → `trajectory-mode`).
 

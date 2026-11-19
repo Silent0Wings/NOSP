@@ -1,0 +1,164 @@
+{
+  "1337": {
+    "best": 3,
+    "margin": 1.0,
+    "grid": [
+      {
+        "margin": 0.0,
+        "switches": 7,
+        "worst_cost_ratio": 1.0,
+        "eligible": true
+      },
+      {
+        "margin": 0.25,
+        "switches": 7,
+        "worst_cost_ratio": 1.0000820062978135,
+        "eligible": true
+      },
+      {
+        "margin": 0.5,
+        "switches": 7,
+        "worst_cost_ratio": 1.000146056566682,
+        "eligible": true
+      },
+      {
+        "margin": 1.0,
+        "switches": 5,
+        "worst_cost_ratio": 1.0003590536000408,
+        "eligible": true
+      },
+      {
+        "margin": 2.0,
+        "switches": 5,
+        "worst_cost_ratio": 1.0009414274288861,
+        "eligible": true
+      },
+      {
+        "margin": 4.0,
+        "switches": 5,
+        "worst_cost_ratio": 1.0025794344836325,
+        "eligible": true
+      },
+      {
+        "margin": 8.0,
+        "switches": 5,
+        "worst_cost_ratio": 1.0116776773476794,
+        "eligible": false
+      },
+      {
+        "margin": 16.0,
+        "switches": 0,
+        "worst_cost_ratio": 1.0349900370047267,
+        "eligible": false
+      }
+    ]
+  },
+  "7": {
+    "best": 1,
+    "margin": 0.25,
+    "grid": [
+      {
+        "margin": 0.0,
+        "switches": 7,
+        "worst_cost_ratio": 1.0,
+        "eligible": true
+      },
+      {
+        "margin": 0.25,
+        "switches": 5,
+        "worst_cost_ratio": 1.0000384803582762,
+        "eligible": true
+      },
+      {
+        "margin": 0.5,
+        "switches": 5,
+        "worst_cost_ratio": 1.0001097575854239,
+        "eligible": true
+      },
+      {
+        "margin": 1.0,
+        "switches": 5,
+        "worst_cost_ratio": 1.0002770245844665,
+        "eligible": true
+      },
+      {
+        "margin": 2.0,
+        "switches": 5,
+        "worst_cost_ratio": 1.0008099478629522,
+        "eligible": true
+      },
+      {
+        "margin": 4.0,
+        "switches": 5,
+        "worst_cost_ratio": 1.0022370713760664,
+        "eligible": true
+      },
+      {
+        "margin": 8.0,
+        "switches": 5,
+        "worst_cost_ratio": 1.012382986597327,
+        "eligible": false
+      },
+      {
+        "margin": 16.0,
+        "switches": 0,
+        "worst_cost_ratio": 1.0349051682632893,
+        "eligible": false
+      }
+    ]
+  },
+  "42": {
+    "best": 1,
+    "margin": 0.25,
+    "grid": [
+      {
+        "margin": 0.0,
+        "switches": 7,
+        "worst_cost_ratio": 1.0,
+        "eligible": true
+      },
+      {
+        "margin": 0.25,
+        "switches": 5,
+        "worst_cost_ratio": 1.0000442222720014,
+        "eligible": true
+      },
+      {
+        "margin": 0.5,
+        "switches": 5,
+        "worst_cost_ratio": 1.000089933934561,
+        "eligible": true
+      },
+      {
+        "margin": 1.0,
+        "switches": 5,
+        "worst_cost_ratio": 1.0002571976181251,
+        "eligible": true
+      },
+      {
+        "margin": 2.0,
+        "switches": 5,
+        "worst_cost_ratio": 1.0006608075516135,
+        "eligible": true
+      },
+      {
+        "margin": 4.0,
+        "switches": 5,
+        "worst_cost_ratio": 1.0016559054786989,
+        "eligible": true
+      },
+      {
+        "margin": 8.0,
+        "switches": 0,
+        "worst_cost_ratio": 1.0348846549160529,
+        "eligible": false
+      },
+      {
+        "margin": 16.0,
+        "switches": 0,
+        "worst_cost_ratio": 1.0348846549160529,
+        "eligible": false
+      }
+    ]
+  }
+}

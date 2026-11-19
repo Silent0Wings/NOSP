@@ -1,0 +1,30 @@
+{
+  "_comment": "Fixed by .ignore/implementation/plan_merge_ideas_66_70.md (sections 0 and 68) before any run. Meshes, sha256 and the 96 cells are copied from playground/65_structure_bucket_table/configs/table.json; the seeds, views, rays, epochs and held-out views are the plan's; the bootstrap seed is idea 65's. Same key layout as playground/67_model_tree_bucket_table/configs/tree.json. Do not change after the first full run.",
+  "meshes": {
+    "bunny": null,
+    "dragon_res4": {
+      "path": "external/3d/dragon_res4.obj.txt",
+      "sha256": "11a9ab798e58bed0fca93b9f64968fde9fc98961293a8c33762cc8f026456313"
+    },
+    "dragon_res3": {
+      "path": "external/3d/dragon_res3.obj.txt",
+      "sha256": "125311bc4a43e5c7c0ff1693e692727283674d8d06af5a72c11d54507baf9eed"
+    }
+  },
+  "views": 1024,
+  "rays": 64,
+  "datagen_seed": 1337,
+  "seeds": [1337, 7, 42],
+  "epochs": 120,
+  "views_holdout": 256,
+  "split_seed": 1337,
+  "levels": 2,
+  "labels_max_depth": 3,
+  "cells_per_side": 4,
+  "ct": 1.0,
+  "ci": 1.2,
+  "gate_max_ratio": 1.0,
+  "bootstrap_resamples": 10000,
+  "bootstrap_seed": 20261108,
+  "ci_level": 0.95
+}

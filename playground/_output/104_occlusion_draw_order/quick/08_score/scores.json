@@ -1,0 +1,67 @@
+{
+ "units": {
+  "quick": {
+   "meshes": [
+    "quick_pair"
+   ],
+   "control": {
+    "meshes": 1,
+    "median": 0.9933901263264678,
+    "ci_lower": 0.9665573748963174,
+    "ci_upper": 1.0208446424405928,
+    "half_width": 0.027143633772137687,
+    "per_mesh": {
+     "quick_pair": 0.9933901263264678
+    },
+    "fails": true
+   },
+   "gate": {
+    "meshes": 1,
+    "median": 0.9939452758374171,
+    "ci_lower": 0.958893967219805,
+    "ci_upper": 1.03093484732053,
+    "half_width": 0.03602044005036248,
+    "per_mesh": {
+     "quick_pair": 0.9939452758374171
+    }
+   },
+   "constant": {
+    "meshes": 1,
+    "median": 1.0017413322789486,
+    "ci_lower": 0.9727891858076378,
+    "ci_upper": 1.0306026404139432,
+    "half_width": 0.02890672730315269,
+    "per_mesh": {
+     "quick_pair": 1.0017413322789486
+    }
+   },
+   "unearned": false
+  }
+ },
+ "per_mesh": {
+  "quick_pair": {
+   "tier": "quick",
+   "triangles": 1160,
+   "ns_mean": {
+    "front_to_back": 4636.722222222223,
+    "front_to_back_b": 4606.074074074074,
+    "learned_seed1337": 4608.648148148148,
+    "constant": 4644.7962962962965
+   },
+   "overdraw_mean": {
+    "front_to_back": 1.0579722222222223,
+    "front_to_back_b": 1.0579722222222223,
+    "learned_seed1337": 1.094629712962963,
+    "constant": 1.0591708425925925
+   },
+   "clear_ns_per_clear": 616.0,
+   "clear_share_of_front": 68.02046464815902,
+   "rank_distance": {
+    "1337": 6.725415070242656
+   }
+  }
+ },
+ "hole_shares": {
+  "quick_pair": 0.031791907514450865
+ }
+}

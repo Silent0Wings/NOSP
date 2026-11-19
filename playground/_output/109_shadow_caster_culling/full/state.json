@@ -1,0 +1,1577 @@
+{
+  "fingerprint": "5dcb12a253f37f47",
+  "config_fingerprint": "0167fddd58f5389d",
+  "stages": {
+    "source": {
+      "outputs": {
+        "meshes": {
+          "T100k_3": {
+            "triangles": 86431,
+            "fovy": 45.0,
+            "tier": "T100k",
+            "rig_centre": [
+              0.831250012,
+              0.5,
+              0.897623479
+            ],
+            "mesh_args": [
+              "--mesh",
+              "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\95_occlusion_mesh_size_tiers\\full\\04_merge\\T100k_3.obj"
+            ],
+            "groups": "playground/_output/95_occlusion_mesh_size_tiers/full/07_prepare/T100k_3/groups.csv"
+          },
+          "T100k_1": {
+            "triangles": 92507,
+            "fovy": 45.0,
+            "tier": "T100k",
+            "rig_centre": [
+              1.04999995,
+              0.5,
+              0.490914166
+            ],
+            "mesh_args": [
+              "--mesh",
+              "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\95_occlusion_mesh_size_tiers\\full\\04_merge\\T100k_1.obj"
+            ],
+            "groups": "playground/_output/95_occlusion_mesh_size_tiers/full/07_prepare/T100k_1/groups.csv"
+          },
+          "T100k_2": {
+            "triangles": 120414,
+            "fovy": 45.0,
+            "tier": "T100k",
+            "rig_centre": [
+              0.925714493,
+              0.5,
+              0.799370766
+            ],
+            "mesh_args": [
+              "--mesh",
+              "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\95_occlusion_mesh_size_tiers\\full\\04_merge\\T100k_2.obj"
+            ],
+            "groups": "playground/_output/95_occlusion_mesh_size_tiers/full/07_prepare/T100k_2/groups.csv"
+          },
+          "T250k_3": {
+            "triangles": 202027,
+            "fovy": 45.0,
+            "tier": "T250k",
+            "rig_centre": [
+              2.01646638,
+              0.5,
+              1.60000002
+            ],
+            "mesh_args": [
+              "--mesh",
+              "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\95_occlusion_mesh_size_tiers\\full\\04_merge\\T250k_3.obj"
+            ],
+            "groups": "playground/_output/95_occlusion_mesh_size_tiers/full/07_prepare/T250k_3/groups.csv"
+          },
+          "T250k_2": {
+            "triangles": 208739,
+            "fovy": 45.0,
+            "tier": "T250k",
+            "rig_centre": [
+              1.51589644,
+              0.5,
+              1.36745358
+            ],
+            "mesh_args": [
+              "--mesh",
+              "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\95_occlusion_mesh_size_tiers\\full\\04_merge\\T250k_2.obj"
+            ],
+            "groups": "playground/_output/95_occlusion_mesh_size_tiers/full/07_prepare/T250k_2/groups.csv"
+          },
+          "T250k_1": {
+            "triangles": 210815,
+            "fovy": 45.0,
+            "tier": "T250k",
+            "rig_centre": [
+              1.04999995,
+              0.5,
+              0.832540572
+            ],
+            "mesh_args": [
+              "--mesh",
+              "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\95_occlusion_mesh_size_tiers\\full\\04_merge\\T250k_1.obj"
+            ],
+            "groups": "playground/_output/95_occlusion_mesh_size_tiers/full/07_prepare/T250k_1/groups.csv"
+          },
+          "T500k_3": {
+            "triangles": 402375,
+            "fovy": 45.0,
+            "tier": "T500k",
+            "rig_centre": [
+              2.1500001,
+              0.5,
+              2.02765393
+            ],
+            "mesh_args": [
+              "--mesh",
+              "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\95_occlusion_mesh_size_tiers\\full\\04_merge\\T500k_3.obj"
+            ],
+            "groups": "playground/_output/95_occlusion_mesh_size_tiers/full/07_prepare/T500k_3/groups.csv"
+          },
+          "T500k_1": {
+            "triangles": 403068,
+            "fovy": 45.0,
+            "tier": "T500k",
+            "rig_centre": [
+              2.1500001,
+              0.5,
+              1.60000002
+            ],
+            "mesh_args": [
+              "--mesh",
+              "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\95_occlusion_mesh_size_tiers\\full\\04_merge\\T500k_1.obj"
+            ],
+            "groups": "playground/_output/95_occlusion_mesh_size_tiers/full/07_prepare/T500k_1/groups.csv"
+          },
+          "T500k_2": {
+            "triangles": 439678,
+            "fovy": 45.0,
+            "tier": "T500k",
+            "rig_centre": [
+              2.1500001,
+              0.5,
+              2.1500001
+            ],
+            "mesh_args": [
+              "--mesh",
+              "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\95_occlusion_mesh_size_tiers\\full\\04_merge\\T500k_2.obj"
+            ],
+            "groups": "playground/_output/95_occlusion_mesh_size_tiers/full/07_prepare/T500k_2/groups.csv"
+          }
+        },
+        "order": [
+          "T100k_3",
+          "T100k_1",
+          "T100k_2",
+          "T250k_3",
+          "T250k_2",
+          "T250k_1",
+          "T500k_3",
+          "T500k_1",
+          "T500k_2"
+        ]
+      },
+      "seconds": 0.0,
+      "metrics": {},
+      "code_sha256": "2389cb507bba485fec7d46b1ff0f62771ee5bd6ca48c3b37f51c92e37201d3e0",
+      "resume_sha256": "1696e2332ee0b624c381fca6b07e1c3c1092186eab6c32618153f808b4f52556",
+      "finished_utc": "2026-11-17T23:23:40+00:00",
+      "binaries": []
+    },
+    "tool": {
+      "outputs": {
+        "tool": "build-variants/x109/bin/nosp_x109_shadow_caster_culling.exe",
+        "self_check_log": "02_tool/self_check.log"
+      },
+      "seconds": 0.1,
+      "metrics": {},
+      "code_sha256": "2389cb507bba485fec7d46b1ff0f62771ee5bd6ca48c3b37f51c92e37201d3e0",
+      "resume_sha256": "1696e2332ee0b624c381fca6b07e1c3c1092186eab6c32618153f808b4f52556",
+      "finished_utc": "2026-11-17T23:23:40+00:00",
+      "binaries": [
+        {
+          "path": "build-variants/x109/bin/nosp_x109_shadow_caster_culling.exe",
+          "sha256": "8df99ccb5bed2108ed5aa8b5dd47ad881d8054373d095d49822908cc2ae77a99",
+          "stage": "tool"
+        }
+      ]
+    },
+    "tree": {
+      "outputs": {
+        "groups": {
+          "T100k_3": {
+            "group_of": "03_tree/T100k_3/groups_group_of.bin",
+            "groups": 1372,
+            "nodes": 2743,
+            "radius": 1.32162948,
+            "boxes": "03_tree/T100k_3/groups_boxes.bin"
+          },
+          "T100k_1": {
+            "group_of": "03_tree/T100k_1/groups_group_of.bin",
+            "groups": 1464,
+            "nodes": 2927,
+            "radius": 1.22009757,
+            "boxes": "03_tree/T100k_1/groups_boxes.bin"
+          },
+          "T100k_2": {
+            "group_of": "03_tree/T100k_2/groups_group_of.bin",
+            "groups": 1902,
+            "nodes": 3803,
+            "radius": 1.16499432,
+            "boxes": "03_tree/T100k_2/groups_boxes.bin"
+          },
+          "T250k_3": {
+            "group_of": "03_tree/T250k_3/groups_group_of.bin",
+            "groups": 3177,
+            "nodes": 6353,
+            "radius": 2.53746207,
+            "boxes": "03_tree/T250k_3/groups_boxes.bin"
+          },
+          "T250k_2": {
+            "group_of": "03_tree/T250k_2/groups_group_of.bin",
+            "groups": 3284,
+            "nodes": 6567,
+            "radius": 1.98996107,
+            "boxes": "03_tree/T250k_2/groups_boxes.bin"
+          },
+          "T250k_1": {
+            "group_of": "03_tree/T250k_1/groups_group_of.bin",
+            "groups": 3315,
+            "nodes": 6629,
+            "radius": 1.37875505,
+            "boxes": "03_tree/T250k_1/groups_boxes.bin"
+          },
+          "T500k_3": {
+            "group_of": "03_tree/T500k_3/groups_group_of.bin",
+            "groups": 6308,
+            "nodes": 12615,
+            "radius": 2.99729615,
+            "boxes": "03_tree/T500k_3/groups_boxes.bin"
+          },
+          "T500k_1": {
+            "group_of": "03_tree/T500k_1/groups_group_of.bin",
+            "groups": 6318,
+            "nodes": 12635,
+            "radius": 2.71548371,
+            "boxes": "03_tree/T500k_1/groups_boxes.bin"
+          },
+          "T500k_2": {
+            "group_of": "03_tree/T500k_2/groups_group_of.bin",
+            "groups": 6889,
+            "nodes": 13777,
+            "radius": 3.05877931,
+            "boxes": "03_tree/T500k_2/groups_boxes.bin"
+          }
+        }
+      },
+      "seconds": 5.0,
+      "metrics": {},
+      "code_sha256": "2389cb507bba485fec7d46b1ff0f62771ee5bd6ca48c3b37f51c92e37201d3e0",
+      "resume_sha256": "1696e2332ee0b624c381fca6b07e1c3c1092186eab6c32618153f808b4f52556",
+      "finished_utc": "2026-11-17T23:23:45+00:00",
+      "binaries": [
+        {
+          "path": "build-variants/x109/bin/nosp_x109_shadow_caster_culling.exe",
+          "sha256": "8df99ccb5bed2108ed5aa8b5dd47ad881d8054373d095d49822908cc2ae77a99",
+          "stage": "tree"
+        }
+      ]
+    },
+    "poses": {
+      "outputs": {
+        "poses": {
+          "T100k_3": {
+            "lights": {
+              "train": "04_poses/T100k_3/train_lights.csv",
+              "heldout": "04_poses/T100k_3/heldout_lights.csv"
+            },
+            "counts": {
+              "train": 512,
+              "heldout": 128
+            }
+          },
+          "T100k_1": {
+            "lights": {
+              "train": "04_poses/T100k_1/train_lights.csv",
+              "heldout": "04_poses/T100k_1/heldout_lights.csv"
+            },
+            "counts": {
+              "train": 512,
+              "heldout": 128
+            }
+          },
+          "T100k_2": {
+            "lights": {
+              "train": "04_poses/T100k_2/train_lights.csv",
+              "heldout": "04_poses/T100k_2/heldout_lights.csv"
+            },
+            "counts": {
+              "train": 512,
+              "heldout": 128
+            }
+          },
+          "T250k_3": {
+            "lights": {
+              "train": "04_poses/T250k_3/train_lights.csv",
+              "heldout": "04_poses/T250k_3/heldout_lights.csv"
+            },
+            "counts": {
+              "train": 512,
+              "heldout": 128
+            }
+          },
+          "T250k_2": {
+            "lights": {
+              "train": "04_poses/T250k_2/train_lights.csv",
+              "heldout": "04_poses/T250k_2/heldout_lights.csv"
+            },
+            "counts": {
+              "train": 512,
+              "heldout": 128
+            }
+          },
+          "T250k_1": {
+            "lights": {
+              "train": "04_poses/T250k_1/train_lights.csv",
+              "heldout": "04_poses/T250k_1/heldout_lights.csv"
+            },
+            "counts": {
+              "train": 512,
+              "heldout": 128
+            }
+          },
+          "T500k_3": {
+            "lights": {
+              "train": "04_poses/T500k_3/train_lights.csv",
+              "heldout": "04_poses/T500k_3/heldout_lights.csv"
+            },
+            "counts": {
+              "train": 512,
+              "heldout": 128
+            }
+          },
+          "T500k_1": {
+            "lights": {
+              "train": "04_poses/T500k_1/train_lights.csv",
+              "heldout": "04_poses/T500k_1/heldout_lights.csv"
+            },
+            "counts": {
+              "train": 512,
+              "heldout": 128
+            }
+          },
+          "T500k_2": {
+            "lights": {
+              "train": "04_poses/T500k_2/train_lights.csv",
+              "heldout": "04_poses/T500k_2/heldout_lights.csv"
+            },
+            "counts": {
+              "train": 512,
+              "heldout": 128
+            }
+          }
+        }
+      },
+      "seconds": 0.1,
+      "metrics": {},
+      "code_sha256": "2389cb507bba485fec7d46b1ff0f62771ee5bd6ca48c3b37f51c92e37201d3e0",
+      "resume_sha256": "1696e2332ee0b624c381fca6b07e1c3c1092186eab6c32618153f808b4f52556",
+      "finished_utc": "2026-11-17T23:23:45+00:00",
+      "binaries": []
+    },
+    "labels": {
+      "outputs": {
+        "labels": {
+          "T100k_3": {
+            "train": "05_labels/T100k_3/labels_train_visible.bin",
+            "poses_train": 512,
+            "heldout": "05_labels/T100k_3/labels_heldout_visible.bin",
+            "poses_heldout": 128
+          },
+          "T100k_1": {
+            "train": "05_labels/T100k_1/labels_train_visible.bin",
+            "poses_train": 512,
+            "heldout": "05_labels/T100k_1/labels_heldout_visible.bin",
+            "poses_heldout": 128
+          },
+          "T100k_2": {
+            "train": "05_labels/T100k_2/labels_train_visible.bin",
+            "poses_train": 512,
+            "heldout": "05_labels/T100k_2/labels_heldout_visible.bin",
+            "poses_heldout": 128
+          },
+          "T250k_3": {
+            "train": "05_labels/T250k_3/labels_train_visible.bin",
+            "poses_train": 512,
+            "heldout": "05_labels/T250k_3/labels_heldout_visible.bin",
+            "poses_heldout": 128
+          },
+          "T250k_2": {
+            "train": "05_labels/T250k_2/labels_train_visible.bin",
+            "poses_train": 512,
+            "heldout": "05_labels/T250k_2/labels_heldout_visible.bin",
+            "poses_heldout": 128
+          },
+          "T250k_1": {
+            "train": "05_labels/T250k_1/labels_train_visible.bin",
+            "poses_train": 512,
+            "heldout": "05_labels/T250k_1/labels_heldout_visible.bin",
+            "poses_heldout": 128
+          },
+          "T500k_3": {
+            "train": "05_labels/T500k_3/labels_train_visible.bin",
+            "poses_train": 512,
+            "heldout": "05_labels/T500k_3/labels_heldout_visible.bin",
+            "poses_heldout": 128
+          },
+          "T500k_1": {
+            "train": "05_labels/T500k_1/labels_train_visible.bin",
+            "poses_train": 512,
+            "heldout": "05_labels/T500k_1/labels_heldout_visible.bin",
+            "poses_heldout": 128
+          },
+          "T500k_2": {
+            "train": "05_labels/T500k_2/labels_train_visible.bin",
+            "poses_train": 512,
+            "heldout": "05_labels/T500k_2/labels_heldout_visible.bin",
+            "poses_heldout": 128
+          }
+        }
+      },
+      "seconds": 172.6,
+      "metrics": {},
+      "code_sha256": "2389cb507bba485fec7d46b1ff0f62771ee5bd6ca48c3b37f51c92e37201d3e0",
+      "resume_sha256": "1696e2332ee0b624c381fca6b07e1c3c1092186eab6c32618153f808b4f52556",
+      "finished_utc": "2026-11-17T23:26:38+00:00",
+      "binaries": [
+        {
+          "path": "build-variants/x109/bin/nosp_x109_shadow_caster_culling.exe",
+          "sha256": "8df99ccb5bed2108ed5aa8b5dd47ad881d8054373d095d49822908cc2ae77a99",
+          "stage": "labels"
+        }
+      ]
+    },
+    "train": {
+      "outputs": {
+        "networks": {
+          "T100k_3": {
+            "4242": {
+              "onnx": "06_train/T100k_3/seed4242/node_net_seed4242.onnx",
+              "sha256": "dabcf7f61bb1f3be780cba2a267f27b1c8f1f6f7568bb37d8582682bee206f97",
+              "nodes": 2743,
+              "val_loss": 0.24748657643795013,
+              "best_step": 150,
+              "steps_run": 450,
+              "parameters": 838071,
+              "fit_rows": 461,
+              "held_rows": 51,
+              "torch_version": "2.8.0+cu126"
+            },
+            "9001": {
+              "onnx": "06_train/T100k_3/seed9001/node_net_seed9001.onnx",
+              "sha256": "a8a1c3a5306bbedcf5a2f405ee648b176f1ecf3113637283b521a3c40eaed1c0",
+              "nodes": 2743,
+              "val_loss": 0.42349112033843994,
+              "best_step": 58,
+              "steps_run": 358,
+              "parameters": 838071,
+              "fit_rows": 461,
+              "held_rows": 51,
+              "torch_version": "2.8.0+cu126"
+            },
+            "31337": {
+              "onnx": "06_train/T100k_3/seed31337/node_net_seed31337.onnx",
+              "sha256": "28d223ee1716dddabf275f5c38d395798d3f29334f097fb83da3551fe4c3df2e",
+              "nodes": 2743,
+              "val_loss": 0.39019322395324707,
+              "best_step": 115,
+              "steps_run": 415,
+              "parameters": 838071,
+              "fit_rows": 461,
+              "held_rows": 51,
+              "torch_version": "2.8.0+cu126"
+            }
+          },
+          "T100k_1": {
+            "4242": {
+              "onnx": "06_train/T100k_1/seed4242/node_net_seed4242.onnx",
+              "sha256": "308609f56bcccb02adffb4b9d45cba8f42bf5af201f74217c36e4edd0f364dd7",
+              "nodes": 2927,
+              "val_loss": 0.5978574156761169,
+              "best_step": 84,
+              "steps_run": 384,
+              "parameters": 885359,
+              "fit_rows": 461,
+              "held_rows": 51,
+              "torch_version": "2.8.0+cu126"
+            },
+            "9001": {
+              "onnx": "06_train/T100k_1/seed9001/node_net_seed9001.onnx",
+              "sha256": "a5aae16afe80bea2f5ab5a0fbfd3e4757da04c2f3f636002d8607477e1fc666d",
+              "nodes": 2927,
+              "val_loss": 0.7806789875030518,
+              "best_step": 61,
+              "steps_run": 361,
+              "parameters": 885359,
+              "fit_rows": 461,
+              "held_rows": 51,
+              "torch_version": "2.8.0+cu126"
+            },
+            "31337": {
+              "onnx": "06_train/T100k_1/seed31337/node_net_seed31337.onnx",
+              "sha256": "7312c6157a7bb97d73c1483674e389ea31afc979923d6dd5e845e455b2107818",
+              "nodes": 2927,
+              "val_loss": 0.367710679769516,
+              "best_step": 125,
+              "steps_run": 425,
+              "parameters": 885359,
+              "fit_rows": 461,
+              "held_rows": 51,
+              "torch_version": "2.8.0+cu126"
+            }
+          },
+          "T100k_2": {
+            "4242": {
+              "onnx": "06_train/T100k_2/seed4242/node_net_seed4242.onnx",
+              "sha256": "a814721be2a2b8acb99ae98488522a8065b5b5ff30ae9fa0123f0bff7ba7ccf0",
+              "nodes": 3803,
+              "val_loss": 0.5965930819511414,
+              "best_step": 95,
+              "steps_run": 395,
+              "parameters": 1110491,
+              "fit_rows": 461,
+              "held_rows": 51,
+              "torch_version": "2.8.0+cu126"
+            },
+            "9001": {
+              "onnx": "06_train/T100k_2/seed9001/node_net_seed9001.onnx",
+              "sha256": "a364aa366c5536222c48e9cf87e7fd21d808a576451fb9ddc6e35c4be082f2a0",
+              "nodes": 3803,
+              "val_loss": 0.49416542053222656,
+              "best_step": 93,
+              "steps_run": 393,
+              "parameters": 1110491,
+              "fit_rows": 461,
+              "held_rows": 51,
+              "torch_version": "2.8.0+cu126"
+            },
+            "31337": {
+              "onnx": "06_train/T100k_2/seed31337/node_net_seed31337.onnx",
+              "sha256": "591885310b976da5d5d678746b0409437247037d91feda5650f3b5e4d6424cb0",
+              "nodes": 3803,
+              "val_loss": 0.47476762533187866,
+              "best_step": 93,
+              "steps_run": 393,
+              "parameters": 1110491,
+              "fit_rows": 461,
+              "held_rows": 51,
+              "torch_version": "2.8.0+cu126"
+            }
+          },
+          "T250k_3": {
+            "4242": {
+              "onnx": "06_train/T250k_3/seed4242/node_net_seed4242.onnx",
+              "sha256": "0104a0d7afa3584e3eb40ae92bae9eaf88d71ee57ec42b1e6c653c711416a622",
+              "nodes": 6353,
+              "val_loss": 0.38189300894737244,
+              "best_step": 146,
+              "steps_run": 446,
+              "parameters": 1765841,
+              "fit_rows": 461,
+              "held_rows": 51,
+              "torch_version": "2.8.0+cu126"
+            },
+            "9001": {
+              "onnx": "06_train/T250k_3/seed9001/node_net_seed9001.onnx",
+              "sha256": "959c8f1a86f20626aa9eefc73ed3f59c9d4bdb84399f6ca4fc6ac7d5568be3b4",
+              "nodes": 6353,
+              "val_loss": 0.38844406604766846,
+              "best_step": 98,
+              "steps_run": 398,
+              "parameters": 1765841,
+              "fit_rows": 461,
+              "held_rows": 51,
+              "torch_version": "2.8.0+cu126"
+            },
+            "31337": {
+              "onnx": "06_train/T250k_3/seed31337/node_net_seed31337.onnx",
+              "sha256": "6970655ef60382a326ce1f218f2a571ef178198ba244b6f41502ffd103aa0519",
+              "nodes": 6353,
+              "val_loss": 0.536980152130127,
+              "best_step": 98,
+              "steps_run": 398,
+              "parameters": 1765841,
+              "fit_rows": 461,
+              "held_rows": 51,
+              "torch_version": "2.8.0+cu126"
+            }
+          },
+          "T250k_2": {
+            "4242": {
+              "onnx": "06_train/T250k_2/seed4242/node_net_seed4242.onnx",
+              "sha256": "5b2beb317b15bf98fc97d2d162ea6c0f6dd1b89c7af194893806fe601439c56c",
+              "nodes": 6567,
+              "val_loss": 0.5170633792877197,
+              "best_step": 115,
+              "steps_run": 415,
+              "parameters": 1820839,
+              "fit_rows": 461,
+              "held_rows": 51,
+              "torch_version": "2.8.0+cu126"
+            },
+            "9001": {
+              "onnx": "06_train/T250k_2/seed9001/node_net_seed9001.onnx",
+              "sha256": "86f2213b3f8dc30e39cf4661051dd219d597d86dbe3232fb8f6afa643e0174c5",
+              "nodes": 6567,
+              "val_loss": 0.40652376413345337,
+              "best_step": 115,
+              "steps_run": 415,
+              "parameters": 1820839,
+              "fit_rows": 461,
+              "held_rows": 51,
+              "torch_version": "2.8.0+cu126"
+            },
+            "31337": {
+              "onnx": "06_train/T250k_2/seed31337/node_net_seed31337.onnx",
+              "sha256": "d420025410bf5b7613cf4b036f794680eb27b3f3fd983f9d7d83cfae1382a02e",
+              "nodes": 6567,
+              "val_loss": 0.4773375391960144,
+              "best_step": 108,
+              "steps_run": 408,
+              "parameters": 1820839,
+              "fit_rows": 461,
+              "held_rows": 51,
+              "torch_version": "2.8.0+cu126"
+            }
+          },
+          "T250k_1": {
+            "4242": {
+              "onnx": "06_train/T250k_1/seed4242/node_net_seed4242.onnx",
+              "sha256": "1c659b64f0361a27d9f6a7792e29fca2b5a611f69557a8748f84e4f291a28021",
+              "nodes": 6629,
+              "val_loss": 0.5031880140304565,
+              "best_step": 101,
+              "steps_run": 401,
+              "parameters": 1836773,
+              "fit_rows": 461,
+              "held_rows": 51,
+              "torch_version": "2.8.0+cu126"
+            },
+            "9001": {
+              "onnx": "06_train/T250k_1/seed9001/node_net_seed9001.onnx",
+              "sha256": "33407a5975ee53a590142647aa268e940d07a0f1d30e2fcf47cf7a085058fc57",
+              "nodes": 6629,
+              "val_loss": 0.41051924228668213,
+              "best_step": 106,
+              "steps_run": 406,
+              "parameters": 1836773,
+              "fit_rows": 461,
+              "held_rows": 51,
+              "torch_version": "2.8.0+cu126"
+            },
+            "31337": {
+              "onnx": "06_train/T250k_1/seed31337/node_net_seed31337.onnx",
+              "sha256": "94a38b35f63d4c3c525fe53b3256e1abd0e1befa6bef4f807aa867ad7f25fbed",
+              "nodes": 6629,
+              "val_loss": 0.45294123888015747,
+              "best_step": 97,
+              "steps_run": 397,
+              "parameters": 1836773,
+              "fit_rows": 461,
+              "held_rows": 51,
+              "torch_version": "2.8.0+cu126"
+            }
+          },
+          "T500k_3": {
+            "4242": {
+              "onnx": "06_train/T500k_3/seed4242/node_net_seed4242.onnx",
+              "sha256": "e003e14ac2955f1e0f4fcf2a0b6a7da0b0f06ab83deb31c5754b92c8a1589f5a",
+              "nodes": 12615,
+              "val_loss": 0.4867026209831238,
+              "best_step": 97,
+              "steps_run": 397,
+              "parameters": 3375175,
+              "fit_rows": 461,
+              "held_rows": 51,
+              "torch_version": "2.8.0+cu126"
+            },
+            "9001": {
+              "onnx": "06_train/T500k_3/seed9001/node_net_seed9001.onnx",
+              "sha256": "770bb2ec6721cfa004c08cddcd693cac8af75b8b212e7234b5c82040184a9c18",
+              "nodes": 12615,
+              "val_loss": 0.3495866358280182,
+              "best_step": 98,
+              "steps_run": 398,
+              "parameters": 3375175,
+              "fit_rows": 461,
+              "held_rows": 51,
+              "torch_version": "2.8.0+cu126"
+            },
+            "31337": {
+              "onnx": "06_train/T500k_3/seed31337/node_net_seed31337.onnx",
+              "sha256": "fbf6f2e40b5dc981d8860d51130c6f05c766fe6b4d8e99b3f954a6c523881965",
+              "nodes": 12615,
+              "val_loss": 0.38894593715667725,
+              "best_step": 119,
+              "steps_run": 419,
+              "parameters": 3375175,
+              "fit_rows": 461,
+              "held_rows": 51,
+              "torch_version": "2.8.0+cu126"
+            }
+          },
+          "T500k_1": {
+            "4242": {
+              "onnx": "06_train/T500k_1/seed4242/node_net_seed4242.onnx",
+              "sha256": "7092cdaeec85c7187b257ecf0d8e4a783e2cc76940110a761900c4cdb3f32d8e",
+              "nodes": 12635,
+              "val_loss": 0.5403262376785278,
+              "best_step": 90,
+              "steps_run": 390,
+              "parameters": 3380315,
+              "fit_rows": 461,
+              "held_rows": 51,
+              "torch_version": "2.8.0+cu126"
+            },
+            "9001": {
+              "onnx": "06_train/T500k_1/seed9001/node_net_seed9001.onnx",
+              "sha256": "8b1cb5a9414abccb2081be43f6e280eac4f14f5c4e0343c238bbb8c55f2800b2",
+              "nodes": 12635,
+              "val_loss": 0.4286961555480957,
+              "best_step": 106,
+              "steps_run": 406,
+              "parameters": 3380315,
+              "fit_rows": 461,
+              "held_rows": 51,
+              "torch_version": "2.8.0+cu126"
+            },
+            "31337": {
+              "onnx": "06_train/T500k_1/seed31337/node_net_seed31337.onnx",
+              "sha256": "5025390a10911f6e50a58dd533c2eec32d12c1883e7a2d79a70004710e41b2bf",
+              "nodes": 12635,
+              "val_loss": 0.5494729280471802,
+              "best_step": 82,
+              "steps_run": 382,
+              "parameters": 3380315,
+              "fit_rows": 461,
+              "held_rows": 51,
+              "torch_version": "2.8.0+cu126"
+            }
+          },
+          "T500k_2": {
+            "4242": {
+              "onnx": "06_train/T500k_2/seed4242/node_net_seed4242.onnx",
+              "sha256": "abbcf08f6dd24eadd026d310d7842747c8e2721762988133ddfe5840f416ddc1",
+              "nodes": 13777,
+              "val_loss": 0.49595269560813904,
+              "best_step": 93,
+              "steps_run": 393,
+              "parameters": 3673809,
+              "fit_rows": 461,
+              "held_rows": 51,
+              "torch_version": "2.8.0+cu126"
+            },
+            "9001": {
+              "onnx": "06_train/T500k_2/seed9001/node_net_seed9001.onnx",
+              "sha256": "bb865c1094e222c49e14de18b2f6574e1c1eea398fd70a01b0742ac05988f1e3",
+              "nodes": 13777,
+              "val_loss": 0.5653754472732544,
+              "best_step": 85,
+              "steps_run": 385,
+              "parameters": 3673809,
+              "fit_rows": 461,
+              "held_rows": 51,
+              "torch_version": "2.8.0+cu126"
+            },
+            "31337": {
+              "onnx": "06_train/T500k_2/seed31337/node_net_seed31337.onnx",
+              "sha256": "c7d88f5fba4bb9331bc4803e0ec7aaca3a747a73d56d46abd946ccfb77baa821",
+              "nodes": 13777,
+              "val_loss": 0.5471270084381104,
+              "best_step": 96,
+              "steps_run": 396,
+              "parameters": 3673809,
+              "fit_rows": 461,
+              "held_rows": 51,
+              "torch_version": "2.8.0+cu126"
+            }
+          }
+        }
+      },
+      "seconds": 59.7,
+      "metrics": {},
+      "code_sha256": "2389cb507bba485fec7d46b1ff0f62771ee5bd6ca48c3b37f51c92e37201d3e0",
+      "resume_sha256": "1696e2332ee0b624c381fca6b07e1c3c1092186eab6c32618153f808b4f52556",
+      "finished_utc": "2026-11-17T23:27:38+00:00",
+      "binaries": []
+    },
+    "masks": {
+      "outputs": {
+        "masks": {
+          "T100k_3": {
+            "4242": {
+              "mask": "07_masks/T100k_3/heldout_seed4242_mask.bin",
+              "tau": 0.0005681812763214111,
+              "nodes_tested_mean": 1178.265625,
+              "infer_ms_per_pose": 0.005220312500053836,
+              "kept_share_heldout": 0.31114477040816324,
+              "hole_share_heldout": 0.003956014483036074,
+              "hole_share_calibration": 0.0009279307145066501,
+              "ablation": {
+                "constant": "07_masks/T100k_3/heldout_seed4242_constant.bin",
+                "distance": "07_masks/T100k_3/heldout_seed4242_distance.bin",
+                "k_constant": 544,
+                "k_distance": 1318,
+                "frustum_kept_share_heldout": 0.7761365706997084,
+                "kept_share_heldout_constant": 0.3779154518950437,
+                "kept_share_heldout_distance": 0.7743258017492711,
+                "drop_share_calibration_constant": 0.0009279307145066501,
+                "drop_share_calibration_distance": 0.0009279307145066501,
+                "hole_share_heldout_constant": 0.007979080059004962,
+                "hole_share_heldout_distance": 0.0008046131151937776
+              }
+            },
+            "9001": {
+              "mask": "07_masks/T100k_3/heldout_seed9001_mask.bin",
+              "tau": 0.00016182661056518555,
+              "nodes_tested_mean": 1634.59375,
+              "infer_ms_per_pose": 0.006753906249823416,
+              "kept_share_heldout": 0.47644861516034986,
+              "hole_share_heldout": 0.002413839345581333,
+              "hole_share_calibration": 0.0008344459279038719
+            },
+            "31337": {
+              "mask": "07_masks/T100k_3/heldout_seed31337_mask.bin",
+              "tau": 1.7881393432617188e-07,
+              "nodes_tested_mean": 1424.34375,
+              "infer_ms_per_pose": 0.007296093750053245,
+              "kept_share_heldout": 0.4268688502186589,
+              "hole_share_heldout": 0.002413839345581333,
+              "hole_share_calibration": 0.0009174311926605505
+            }
+          },
+          "T100k_1": {
+            "4242": {
+              "mask": "07_masks/T100k_1/heldout_seed4242_mask.bin",
+              "tau": 0.00017189979553222656,
+              "nodes_tested_mean": 2160.59375,
+              "infer_ms_per_pose": 0.007499999999938112,
+              "kept_share_heldout": 0.588194800204918,
+              "hole_share_heldout": 0.0007840794533846096,
+              "hole_share_calibration": 0.0009669479606188467,
+              "ablation": {
+                "constant": "07_masks/T100k_1/heldout_seed4242_constant.bin",
+                "distance": "07_masks/T100k_1/heldout_seed4242_distance.bin",
+                "k_constant": 1275,
+                "k_distance": 1411,
+                "frustum_kept_share_heldout": 0.48398010587431695,
+                "kept_share_heldout_constant": 0.47236808401639346,
+                "kept_share_heldout_distance": 0.48253927595628415,
+                "drop_share_calibration_constant": 0.0009669479606188467,
+                "drop_share_calibration_distance": 0.0009669479606188467,
+                "hole_share_heldout_constant": 0.0004853825187619012,
+                "hole_share_heldout_distance": 0.0008960908038681253
+              }
+            },
+            "9001": {
+              "mask": "07_masks/T100k_1/heldout_seed9001_mask.bin",
+              "tau": 8.684396743774414e-05,
+              "nodes_tested_mean": 2495.140625,
+              "infer_ms_per_pose": 0.006015625000133085,
+              "kept_share_heldout": 0.7206497609289617,
+              "hole_share_heldout": 0.000336034051450547,
+              "hole_share_calibration": 0.0009882310663911597
+            },
+            "31337": {
+              "mask": "07_masks/T100k_1/heldout_seed31337_mask.bin",
+              "tau": 0.00665619969367981,
+              "nodes_tested_mean": 1496.21875,
+              "infer_ms_per_pose": 0.007792187499910952,
+              "kept_share_heldout": 0.3545882428278688,
+              "hole_share_heldout": 0.0014934846731135421,
+              "hole_share_calibration": 0.0009761811792268645
+            }
+          },
+          "T100k_2": {
+            "4242": {
+              "mask": "07_masks/T100k_2/heldout_seed4242_mask.bin",
+              "tau": 8.037686347961426e-05,
+              "nodes_tested_mean": 3400.953125,
+              "infer_ms_per_pose": 0.006968749999947121,
+              "kept_share_heldout": 0.762741522082019,
+              "hole_share_heldout": 0.00039877429374973766,
+              "hole_share_calibration": 0.000998056416452172,
+              "ablation": {
+                "constant": "07_masks/T100k_2/heldout_seed4242_constant.bin",
+                "distance": "07_masks/T100k_2/heldout_seed4242_distance.bin",
+                "k_constant": 1674,
+                "k_distance": 1771,
+                "frustum_kept_share_heldout": 0.5594193611987381,
+                "kept_share_heldout_constant": 0.5530568151945321,
+                "kept_share_heldout_distance": 0.5578667192429022,
+                "drop_share_calibration_constant": 0.000998056416452172,
+                "drop_share_calibration_distance": 0.000998056416452172,
+                "hole_share_heldout_constant": 0.00033580993157872644,
+                "hole_share_heldout_distance": 0.0006086555009864417
+              }
+            },
+            "9001": {
+              "mask": "07_masks/T100k_2/heldout_seed9001_mask.bin",
+              "tau": 0.00021335482597351074,
+              "nodes_tested_mean": 3251.046875,
+              "infer_ms_per_pose": 0.010331249999939729,
+              "kept_share_heldout": 0.7069901748159831,
+              "hole_share_heldout": 0.000419762414473408,
+              "hole_share_calibration": 0.0009625729007417473
+            },
+            "31337": {
+              "mask": "07_masks/T100k_2/heldout_seed31337_mask.bin",
+              "tau": 0.004090040922164917,
+              "nodes_tested_mean": 2895.84375,
+              "infer_ms_per_pose": 0.009173437500065162,
+              "kept_share_heldout": 0.5920453798633017,
+              "hole_share_heldout": 0.0007135961046047937,
+              "hole_share_calibration": 0.000978980708321336
+            }
+          },
+          "T250k_3": {
+            "4242": {
+              "mask": "07_masks/T250k_3/heldout_seed4242_mask.bin",
+              "tau": 0.00242692232131958,
+              "nodes_tested_mean": 4707.984375,
+              "infer_ms_per_pose": 0.01325078125002932,
+              "kept_share_heldout": 0.5529218799181618,
+              "hole_share_heldout": 0.00046168478009953924,
+              "hole_share_calibration": 0.0009777735381093198,
+              "ablation": {
+                "constant": "07_masks/T250k_3/heldout_seed4242_constant.bin",
+                "distance": "07_masks/T250k_3/heldout_seed4242_distance.bin",
+                "k_constant": 2957,
+                "k_distance": 3023,
+                "frustum_kept_share_heldout": 0.7803278446647781,
+                "kept_share_heldout_constant": 0.7759211717028643,
+                "kept_share_heldout_distance": 0.7783163164935474,
+                "drop_share_calibration_constant": 0.0009539254030334828,
+                "drop_share_calibration_distance": 0.0009539254030334828,
+                "hole_share_heldout_constant": 0.00018467391203981568,
+                "hole_share_heldout_distance": 0.0004801521713035208
+              }
+            },
+            "9001": {
+              "mask": "07_masks/T250k_3/heldout_seed9001_mask.bin",
+              "tau": 0.008324205875396729,
+              "nodes_tested_mean": 4827.65625,
+              "infer_ms_per_pose": 0.012802343750006884,
+              "kept_share_heldout": 0.5812972143531634,
+              "hole_share_heldout": 0.0006371249965373641,
+              "hole_share_calibration": 0.000982994200334218
+            },
+            "31337": {
+              "mask": "07_masks/T250k_3/heldout_seed31337_mask.bin",
+              "tau": 0.005496770143508911,
+              "nodes_tested_mean": 4951.6875,
+              "infer_ms_per_pose": 0.011522656250040342,
+              "kept_share_heldout": 0.6019510347812401,
+              "hole_share_heldout": 0.00039704891088560376,
+              "hole_share_calibration": 0.0009914397639889732
+            }
+          },
+          "T250k_2": {
+            "4242": {
+              "mask": "07_masks/T250k_2/heldout_seed4242_mask.bin",
+              "tau": 0.00010180473327636719,
+              "nodes_tested_mean": 5202.296875,
+              "infer_ms_per_pose": 0.020607031250063912,
+              "kept_share_heldout": 0.6336427565468941,
+              "hole_share_heldout": 0.00062625250501002,
+              "hole_share_calibration": 0.0009987515605493133,
+              "ablation": {
+                "constant": "07_masks/T250k_2/heldout_seed4242_constant.bin",
+                "distance": "07_masks/T250k_2/heldout_seed4242_distance.bin",
+                "k_constant": 2949,
+                "k_distance": 3192,
+                "frustum_kept_share_heldout": 0.6652472213763703,
+                "kept_share_heldout_constant": 0.6602966085566383,
+                "kept_share_heldout_distance": 0.6650450098964678,
+                "drop_share_calibration_constant": 0.0009987515605493133,
+                "drop_share_calibration_distance": 0.0009987515605493133,
+                "hole_share_heldout_constant": 0.000153083945669116,
+                "hole_share_heldout_distance": 0.000514918726341572
+              }
+            },
+            "9001": {
+              "mask": "07_masks/T250k_2/heldout_seed9001_mask.bin",
+              "tau": 0.0001404881477355957,
+              "nodes_tested_mean": 5107.171875,
+              "infer_ms_per_pose": 0.013721875000038963,
+              "kept_share_heldout": 0.6163286959500609,
+              "hole_share_heldout": 0.0006680026720106881,
+              "hole_share_calibration": 0.0009873292743129835
+            },
+            "31337": {
+              "mask": "07_masks/T250k_2/heldout_seed31337_mask.bin",
+              "tau": 0.0013179779052734375,
+              "nodes_tested_mean": 4823.96875,
+              "infer_ms_per_pose": 0.01811875000012897,
+              "kept_share_heldout": 0.562902044001218,
+              "hole_share_heldout": 0.0008767535070140281,
+              "hole_share_calibration": 0.0009793212550378546
+            }
+          },
+          "T250k_1": {
+            "4242": {
+              "mask": "07_masks/T250k_1/heldout_seed4242_mask.bin",
+              "tau": 2.4527311325073242e-05,
+              "nodes_tested_mean": 5601.40625,
+              "infer_ms_per_pose": 0.01565312499995919,
+              "kept_share_heldout": 0.6868236236802413,
+              "hole_share_heldout": 0.0006637101396808157,
+              "hole_share_calibration": 0.0009842865680036558,
+              "ablation": {
+                "constant": "07_masks/T250k_1/heldout_seed4242_constant.bin",
+                "distance": "07_masks/T250k_1/heldout_seed4242_distance.bin",
+                "k_constant": 2934,
+                "k_distance": 3088,
+                "frustum_kept_share_heldout": 0.4461679864253394,
+                "kept_share_heldout_constant": 0.44538791478129713,
+                "kept_share_heldout_distance": 0.44608078808446455,
+                "drop_share_calibration_constant": 0.0009842865680036558,
+                "drop_share_calibration_distance": 0.0009491334762892396,
+                "hole_share_heldout_constant": 0.00015084321356382177,
+                "hole_share_heldout_distance": 0.0
+              }
+            },
+            "9001": {
+              "mask": "07_masks/T250k_1/heldout_seed9001_mask.bin",
+              "tau": 9.450316429138184e-05,
+              "nodes_tested_mean": 5295.390625,
+              "infer_ms_per_pose": 0.01483203125007826,
+              "kept_share_heldout": 0.6197610294117647,
+              "hole_share_heldout": 0.0006637101396808157,
+              "hole_share_calibration": 0.0009979641531276196
+            },
+            "31337": {
+              "mask": "07_masks/T250k_1/heldout_seed31337_mask.bin",
+              "tau": 0.00020399689674377441,
+              "nodes_tested_mean": 5209.421875,
+              "infer_ms_per_pose": 0.01590703124998427,
+              "kept_share_heldout": 0.609440987933635,
+              "hole_share_heldout": 0.0007542160678191088,
+              "hole_share_calibration": 0.0009729140722291407
+            }
+          },
+          "T500k_3": {
+            "4242": {
+              "mask": "07_masks/T500k_3/heldout_seed4242_mask.bin",
+              "tau": 0.013668596744537354,
+              "nodes_tested_mean": 8451.703125,
+              "infer_ms_per_pose": 0.027410156250073925,
+              "kept_share_heldout": 0.5082546468769816,
+              "hole_share_heldout": 0.000811780365659303,
+              "hole_share_calibration": 0.0009978229317851959,
+              "ablation": {
+                "constant": "07_masks/T500k_3/heldout_seed4242_constant.bin",
+                "distance": "07_masks/T500k_3/heldout_seed4242_distance.bin",
+                "k_constant": 3977,
+                "k_distance": 5896,
+                "frustum_kept_share_heldout": 0.7175721801680406,
+                "kept_share_heldout_constant": 0.607410728440076,
+                "kept_share_heldout_distance": 0.7174991082752061,
+                "drop_share_calibration_constant": 0.0009978229317851959,
+                "drop_share_calibration_distance": 0.0009978229317851959,
+                "hole_share_heldout_constant": 0.00021488303796863902,
+                "hole_share_heldout_distance": 0.0
+              }
+            },
+            "9001": {
+              "mask": "07_masks/T500k_3/heldout_seed9001_mask.bin",
+              "tau": 0.008865535259246826,
+              "nodes_tested_mean": 8283.484375,
+              "infer_ms_per_pose": 0.025901562499930364,
+              "kept_share_heldout": 0.48874940551680407,
+              "hole_share_heldout": 0.0007699975527209565,
+              "hole_share_calibration": 0.000995595245278465
+            },
+            "31337": {
+              "mask": "07_masks/T500k_3/heldout_seed31337_mask.bin",
+              "tau": 0.011274009943008423,
+              "nodes_tested_mean": 7818.875,
+              "infer_ms_per_pose": 0.0269687499998561,
+              "kept_share_heldout": 0.43754582474635384,
+              "hole_share_heldout": 0.0010863531363970082,
+              "hole_share_calibration": 0.0009853469374781476
+            }
+          },
+          "T500k_1": {
+            "4242": {
+              "mask": "07_masks/T500k_1/heldout_seed4242_mask.bin",
+              "tau": 3.0994415283203125e-06,
+              "nodes_tested_mean": 10888.15625,
+              "infer_ms_per_pose": 0.026878906250082935,
+              "kept_share_heldout": 0.7210499762583096,
+              "hole_share_heldout": 0.00045827799704457455,
+              "hole_share_calibration": 0.0009845603043186395,
+              "ablation": {
+                "constant": "07_masks/T500k_1/heldout_seed4242_constant.bin",
+                "distance": "07_masks/T500k_1/heldout_seed4242_distance.bin",
+                "k_constant": 4661,
+                "k_distance": 5467,
+                "frustum_kept_share_heldout": 0.6058582621082621,
+                "kept_share_heldout_constant": 0.5828090376701488,
+                "kept_share_heldout_distance": 0.6022623852484964,
+                "drop_share_calibration_constant": 0.0009845603043186395,
+                "drop_share_calibration_distance": 0.0009845603043186395,
+                "hole_share_heldout_constant": 0.001449654888610389,
+                "hole_share_heldout_distance": 0.0037036344250949292
+              }
+            },
+            "9001": {
+              "mask": "07_masks/T500k_1/heldout_seed9001_mask.bin",
+              "tau": 0.0005898475646972656,
+              "nodes_tested_mean": 9163.25,
+              "infer_ms_per_pose": 0.02900703124986137,
+              "kept_share_heldout": 0.5181920702754036,
+              "hole_share_heldout": 0.0009259086062737323,
+              "hole_share_calibration": 0.0009782772287161992
+            },
+            "31337": {
+              "mask": "07_masks/T500k_1/heldout_seed31337_mask.bin",
+              "tau": 5.1021575927734375e-05,
+              "nodes_tested_mean": 10477.703125,
+              "infer_ms_per_pose": 0.02757578124978899,
+              "kept_share_heldout": 0.6738015392529282,
+              "hole_share_heldout": 0.0005611567310749892,
+              "hole_share_calibration": 0.0009961313040053744
+            }
+          },
+          "T500k_2": {
+            "4242": {
+              "mask": "07_masks/T500k_2/heldout_seed4242_mask.bin",
+              "tau": 0.0015293359756469727,
+              "nodes_tested_mean": 10985.765625,
+              "infer_ms_per_pose": 0.02793984374971359,
+              "kept_share_heldout": 0.5958514025983452,
+              "hole_share_heldout": 0.0009292464843508009,
+              "hole_share_calibration": 0.000987885405292986,
+              "ablation": {
+                "constant": "07_masks/T500k_2/heldout_seed4242_constant.bin",
+                "distance": "07_masks/T500k_2/heldout_seed4242_distance.bin",
+                "k_constant": 4438,
+                "k_distance": 4942,
+                "frustum_kept_share_heldout": 0.5168418402525766,
+                "kept_share_heldout_constant": 0.4995463782842212,
+                "kept_share_heldout_distance": 0.5136710244592829,
+                "drop_share_calibration_constant": 0.000970554082393109,
+                "drop_share_calibration_distance": 0.000987885405292986,
+                "hole_share_heldout_constant": 0.0007571638020636155,
+                "hole_share_heldout_distance": 0.0011563956249698855
+              }
+            },
+            "9001": {
+              "mask": "07_masks/T500k_2/heldout_seed9001_mask.bin",
+              "tau": 0.003709465265274048,
+              "nodes_tested_mean": 10786.328125,
+              "infer_ms_per_pose": 0.029313281250331613,
+              "kept_share_heldout": 0.5771111554652344,
+              "hole_share_heldout": 0.0011701622395528604,
+              "hole_share_calibration": 0.0009829310247055933
+            },
+            "31337": {
+              "mask": "07_masks/T500k_2/heldout_seed31337_mask.bin",
+              "tau": 0.00011330842971801758,
+              "nodes_tested_mean": 11756.0625,
+              "infer_ms_per_pose": 0.024637499999702328,
+              "kept_share_heldout": 0.6759020267818261,
+              "hole_share_heldout": 0.0007915803385210526,
+              "hole_share_calibration": 0.0009842167424215312
+            }
+          }
+        },
+        "ablation_seed": 4242
+      },
+      "seconds": 23.0,
+      "metrics": {},
+      "code_sha256": "2389cb507bba485fec7d46b1ff0f62771ee5bd6ca48c3b37f51c92e37201d3e0",
+      "resume_sha256": "1696e2332ee0b624c381fca6b07e1c3c1092186eab6c32618153f808b4f52556",
+      "finished_utc": "2026-11-17T23:28:01+00:00",
+      "binaries": []
+    },
+    "draw": {
+      "outputs": {
+        "drawn": {
+          "T100k_3": {
+            "shadow": "08_draw/T100k_3/run_shadow.csv",
+            "lightfrustum_keep": "08_draw/T100k_3/run_lightfrustum_keep.bin",
+            "header": {
+              "tool": "nosp_x109_shadow_caster_culling",
+              "renderer": "NVIDIA GeForce RTX 3080 Laptop GPU/PCIe/SSE2",
+              "vendor": "NVIDIA Corporation",
+              "power_start": "1",
+              "power_end": "1",
+              "allow_battery": "0",
+              "adjacent_same_mesh": "0",
+              "order_seed": "20261309",
+              "warmup": "5",
+              "repeats": "20",
+              "draws": "64",
+              "map": "1024",
+              "near": "0.0660815",
+              "far": "26.4326",
+              "poses": "128",
+              "groups": "1372",
+              "discrete_exports": "1"
+            }
+          },
+          "T100k_1": {
+            "shadow": "08_draw/T100k_1/run_shadow.csv",
+            "lightfrustum_keep": "08_draw/T100k_1/run_lightfrustum_keep.bin",
+            "header": {
+              "tool": "nosp_x109_shadow_caster_culling",
+              "renderer": "NVIDIA GeForce RTX 3080 Laptop GPU/PCIe/SSE2",
+              "vendor": "NVIDIA Corporation",
+              "power_start": "1",
+              "power_end": "1",
+              "allow_battery": "0",
+              "adjacent_same_mesh": "0",
+              "order_seed": "20261309",
+              "warmup": "5",
+              "repeats": "20",
+              "draws": "64",
+              "map": "1024",
+              "near": "0.0610049",
+              "far": "24.402",
+              "poses": "128",
+              "groups": "1464",
+              "discrete_exports": "1"
+            }
+          },
+          "T100k_2": {
+            "shadow": "08_draw/T100k_2/run_shadow.csv",
+            "lightfrustum_keep": "08_draw/T100k_2/run_lightfrustum_keep.bin",
+            "header": {
+              "tool": "nosp_x109_shadow_caster_culling",
+              "renderer": "NVIDIA GeForce RTX 3080 Laptop GPU/PCIe/SSE2",
+              "vendor": "NVIDIA Corporation",
+              "power_start": "1",
+              "power_end": "1",
+              "allow_battery": "0",
+              "adjacent_same_mesh": "0",
+              "order_seed": "20261309",
+              "warmup": "5",
+              "repeats": "20",
+              "draws": "64",
+              "map": "1024",
+              "near": "0.0582497",
+              "far": "23.2999",
+              "poses": "128",
+              "groups": "1902",
+              "discrete_exports": "1"
+            }
+          },
+          "T250k_3": {
+            "shadow": "08_draw/T250k_3/run_shadow.csv",
+            "lightfrustum_keep": "08_draw/T250k_3/run_lightfrustum_keep.bin",
+            "header": {
+              "tool": "nosp_x109_shadow_caster_culling",
+              "renderer": "NVIDIA GeForce RTX 3080 Laptop GPU/PCIe/SSE2",
+              "vendor": "NVIDIA Corporation",
+              "power_start": "1",
+              "power_end": "1",
+              "allow_battery": "0",
+              "adjacent_same_mesh": "0",
+              "order_seed": "20261309",
+              "warmup": "5",
+              "repeats": "20",
+              "draws": "64",
+              "map": "1024",
+              "near": "0.126873",
+              "far": "50.7492",
+              "poses": "128",
+              "groups": "3177",
+              "discrete_exports": "1"
+            }
+          },
+          "T250k_2": {
+            "shadow": "08_draw/T250k_2/run_shadow.csv",
+            "lightfrustum_keep": "08_draw/T250k_2/run_lightfrustum_keep.bin",
+            "header": {
+              "tool": "nosp_x109_shadow_caster_culling",
+              "renderer": "NVIDIA GeForce RTX 3080 Laptop GPU/PCIe/SSE2",
+              "vendor": "NVIDIA Corporation",
+              "power_start": "1",
+              "power_end": "1",
+              "allow_battery": "0",
+              "adjacent_same_mesh": "0",
+              "order_seed": "20261309",
+              "warmup": "5",
+              "repeats": "20",
+              "draws": "64",
+              "map": "1024",
+              "near": "0.0994981",
+              "far": "39.7992",
+              "poses": "128",
+              "groups": "3284",
+              "discrete_exports": "1"
+            }
+          },
+          "T250k_1": {
+            "shadow": "08_draw/T250k_1/run_shadow.csv",
+            "lightfrustum_keep": "08_draw/T250k_1/run_lightfrustum_keep.bin",
+            "header": {
+              "tool": "nosp_x109_shadow_caster_culling",
+              "renderer": "NVIDIA GeForce RTX 3080 Laptop GPU/PCIe/SSE2",
+              "vendor": "NVIDIA Corporation",
+              "power_start": "1",
+              "power_end": "1",
+              "allow_battery": "0",
+              "adjacent_same_mesh": "0",
+              "order_seed": "20261309",
+              "warmup": "5",
+              "repeats": "20",
+              "draws": "64",
+              "map": "1024",
+              "near": "0.0689378",
+              "far": "27.5751",
+              "poses": "128",
+              "groups": "3315",
+              "discrete_exports": "1"
+            }
+          },
+          "T500k_3": {
+            "shadow": "08_draw/T500k_3/run_shadow.csv",
+            "lightfrustum_keep": "08_draw/T500k_3/run_lightfrustum_keep.bin",
+            "header": {
+              "tool": "nosp_x109_shadow_caster_culling",
+              "renderer": "NVIDIA GeForce RTX 3080 Laptop GPU/PCIe/SSE2",
+              "vendor": "NVIDIA Corporation",
+              "power_start": "1",
+              "power_end": "1",
+              "allow_battery": "0",
+              "adjacent_same_mesh": "0",
+              "order_seed": "20261309",
+              "warmup": "5",
+              "repeats": "20",
+              "draws": "64",
+              "map": "1024",
+              "near": "0.149865",
+              "far": "59.9459",
+              "poses": "128",
+              "groups": "6308",
+              "discrete_exports": "1"
+            }
+          },
+          "T500k_1": {
+            "shadow": "08_draw/T500k_1/run_shadow.csv",
+            "lightfrustum_keep": "08_draw/T500k_1/run_lightfrustum_keep.bin",
+            "header": {
+              "tool": "nosp_x109_shadow_caster_culling",
+              "renderer": "NVIDIA GeForce RTX 3080 Laptop GPU/PCIe/SSE2",
+              "vendor": "NVIDIA Corporation",
+              "power_start": "1",
+              "power_end": "1",
+              "allow_battery": "0",
+              "adjacent_same_mesh": "0",
+              "order_seed": "20261309",
+              "warmup": "5",
+              "repeats": "20",
+              "draws": "64",
+              "map": "1024",
+              "near": "0.135774",
+              "far": "54.3097",
+              "poses": "128",
+              "groups": "6318",
+              "discrete_exports": "1"
+            }
+          },
+          "T500k_2": {
+            "shadow": "08_draw/T500k_2/run_shadow.csv",
+            "lightfrustum_keep": "08_draw/T500k_2/run_lightfrustum_keep.bin",
+            "header": {
+              "tool": "nosp_x109_shadow_caster_culling",
+              "renderer": "NVIDIA GeForce RTX 3080 Laptop GPU/PCIe/SSE2",
+              "vendor": "NVIDIA Corporation",
+              "power_start": "1",
+              "power_end": "1",
+              "allow_battery": "0",
+              "adjacent_same_mesh": "0",
+              "order_seed": "20261309",
+              "warmup": "5",
+              "repeats": "20",
+              "draws": "64",
+              "map": "1024",
+              "near": "0.152939",
+              "far": "61.1756",
+              "poses": "128",
+              "groups": "6889",
+              "discrete_exports": "1"
+            }
+          }
+        }
+      },
+      "seconds": 570.0,
+      "metrics": {},
+      "code_sha256": "2389cb507bba485fec7d46b1ff0f62771ee5bd6ca48c3b37f51c92e37201d3e0",
+      "resume_sha256": "1696e2332ee0b624c381fca6b07e1c3c1092186eab6c32618153f808b4f52556",
+      "finished_utc": "2026-11-17T23:37:31+00:00",
+      "binaries": [
+        {
+          "path": "build-variants/x109/bin/nosp_x109_shadow_caster_culling.exe",
+          "sha256": "8df99ccb5bed2108ed5aa8b5dd47ad881d8054373d095d49822908cc2ae77a99",
+          "stage": "draw"
+        }
+      ]
+    },
+    "guard": {
+      "outputs": {
+        "guard": {
+          "T100k_3": {
+            "baseline_kept_share": 0.7761365706997084,
+            "baseline_kept_share_by_shell": {
+              "1.25": 0.6068353680758017,
+              "1.75": 0.9454377733236151
+            },
+            "net_kept_share": {
+              "4242": 0.31114477040816324,
+              "9001": 0.47644861516034986,
+              "31337": 0.4268688502186589
+            },
+            "frustum_mismatch_entries": 0
+          },
+          "T100k_1": {
+            "baseline_kept_share": 0.48398010587431695,
+            "baseline_kept_share_by_shell": {
+              "1.25": 0.4116611168032787,
+              "1.75": 0.5562990949453552
+            },
+            "net_kept_share": {
+              "4242": 0.588194800204918,
+              "9001": 0.7206497609289617,
+              "31337": 0.3545882428278688
+            },
+            "frustum_mismatch_entries": 0
+          },
+          "T100k_2": {
+            "baseline_kept_share": 0.5594193611987381,
+            "baseline_kept_share_by_shell": {
+              "1.25": 0.4269518927444795,
+              "1.75": 0.6918868296529969
+            },
+            "net_kept_share": {
+              "4242": 0.762741522082019,
+              "9001": 0.7069901748159831,
+              "31337": 0.5920453798633017
+            },
+            "frustum_mismatch_entries": 0
+          },
+          "T250k_3": {
+            "baseline_kept_share": 0.7803278446647781,
+            "baseline_kept_share_by_shell": {
+              "1.25": 0.7351766603714196,
+              "1.75": 0.8254790289581366
+            },
+            "net_kept_share": {
+              "4242": 0.5529218799181618,
+              "9001": 0.5812972143531634,
+              "31337": 0.6019510347812401
+            },
+            "frustum_mismatch_entries": 0
+          },
+          "T250k_2": {
+            "baseline_kept_share": 0.6652472213763703,
+            "baseline_kept_share_by_shell": {
+              "1.25": 0.6124724040803897,
+              "1.75": 0.7180220386723508
+            },
+            "net_kept_share": {
+              "4242": 0.6336427565468941,
+              "9001": 0.6163286959500609,
+              "31337": 0.562902044001218
+            },
+            "frustum_mismatch_entries": 0
+          },
+          "T250k_1": {
+            "baseline_kept_share": 0.4461679864253394,
+            "baseline_kept_share_by_shell": {
+              "1.25": 0.33971059577677226,
+              "1.75": 0.5526253770739065
+            },
+            "net_kept_share": {
+              "4242": 0.6868236236802413,
+              "9001": 0.6197610294117647,
+              "31337": 0.609440987933635
+            },
+            "frustum_mismatch_entries": 0
+          },
+          "T500k_3": {
+            "baseline_kept_share": 0.7175721801680406,
+            "baseline_kept_share_by_shell": {
+              "1.25": 0.6270460129993659,
+              "1.75": 0.8080983473367153
+            },
+            "net_kept_share": {
+              "4242": 0.5082546468769816,
+              "9001": 0.48874940551680407,
+              "31337": 0.43754582474635384
+            },
+            "frustum_mismatch_entries": 0
+          },
+          "T500k_1": {
+            "baseline_kept_share": 0.6058582621082621,
+            "baseline_kept_share_by_shell": {
+              "1.25": 0.49115127413738524,
+              "1.75": 0.720565250079139
+            },
+            "net_kept_share": {
+              "4242": 0.7210499762583096,
+              "9001": 0.5181920702754036,
+              "31337": 0.6738015392529282
+            },
+            "frustum_mismatch_entries": 0
+          },
+          "T500k_2": {
+            "baseline_kept_share": 0.5168418402525766,
+            "baseline_kept_share_by_shell": {
+              "1.25": 0.39290218101320945,
+              "1.75": 0.6407814994919436
+            },
+            "net_kept_share": {
+              "4242": 0.5958514025983452,
+              "9001": 0.5771111554652344,
+              "31337": 0.6759020267818261
+            },
+            "frustum_mismatch_entries": 0
+          }
+        }
+      },
+      "seconds": 0.6,
+      "metrics": {},
+      "code_sha256": "2389cb507bba485fec7d46b1ff0f62771ee5bd6ca48c3b37f51c92e37201d3e0",
+      "resume_sha256": "1696e2332ee0b624c381fca6b07e1c3c1092186eab6c32618153f808b4f52556",
+      "finished_utc": "2026-11-17T23:37:31+00:00",
+      "binaries": []
+    },
+    "score": {
+      "outputs": {
+        "tier_scores": "10_score/scores.json"
+      },
+      "seconds": 0.1,
+      "metrics": {
+        "median_ratio_vs_lightfrustum_T100k": 1.334576807,
+        "ci_upper_vs_lightfrustum_T100k": 1.389831123,
+        "aa_pooled_ratio_T100k": 0.999983748,
+        "aa_pooled_half_width_T100k": 0.00022383,
+        "median_ratio_vs_lightfrustum_T250k": 0.988372993,
+        "ci_upper_vs_lightfrustum_T250k": 1.02236153,
+        "aa_pooled_ratio_T250k": 1.000052649,
+        "aa_pooled_half_width_T250k": 0.000114902,
+        "median_ratio_vs_lightfrustum_T500k": 1.185212459,
+        "ci_upper_vs_lightfrustum_T500k": 1.242404152,
+        "aa_pooled_ratio_T500k": 1.000079451,
+        "aa_pooled_half_width_T500k": 0.000126455
+      },
+      "code_sha256": "2389cb507bba485fec7d46b1ff0f62771ee5bd6ca48c3b37f51c92e37201d3e0",
+      "resume_sha256": "1696e2332ee0b624c381fca6b07e1c3c1092186eab6c32618153f808b4f52556",
+      "finished_utc": "2026-11-17T23:37:31+00:00",
+      "binaries": []
+    },
+    "summary": {
+      "outputs": {
+        "_decision": {
+          "verdict": "FAIL",
+          "passed": 0,
+          "total": 3,
+          "report": "11_summary/gate_summary.md",
+          "detail": "every tier must satisfy median_ratio_vs_lightfrustum < 1 and ci_upper_vs_lightfrustum < 1: 0/3 pass; Gate REDESIGNED 2026-11-13 by the main session per owner round 51 item 5, tagged [ambigious] [need revision] for the owner (plan_shadow_caster_culling.md section 2). UNEARNED PASS, recorded with the verdict kept: T100k: the constant ablation (0.9776) is at least as fast as the network (1.3346); T100k: the distance ablation (0.9976) is at least as fast as the network (1.3346); T500k: the constant ablation (0.9626) is at least as fast as the network (1.1852); T500k: the distance ablation (0.9941) is at least as fast as the network (1.1852)"
+        }
+      },
+      "seconds": 0.0,
+      "metrics": {},
+      "code_sha256": "2389cb507bba485fec7d46b1ff0f62771ee5bd6ca48c3b37f51c92e37201d3e0",
+      "resume_sha256": "1696e2332ee0b624c381fca6b07e1c3c1092186eab6c32618153f808b4f52556",
+      "finished_utc": "2026-11-17T23:37:31+00:00",
+      "binaries": []
+    }
+  }
+}

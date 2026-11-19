@@ -88,6 +88,18 @@ public:
     [[nodiscard]] virtual bool Ready() const noexcept { return true; }
 };
 
+/// Optional consumer of the splits the controller accepted (oriented-bsp-builder
+/// Stage 2; OrientedBSPController in OrientedBSPWiring.hpp is the implementation).
+/// Called once per neural refit that produced a tree, after that tree is live. It
+/// builds beside the FlatBVH and cannot change it. noexcept: Refit's failure policy
+/// must not see this consumer's errors.
+class AcceptedSplitSink {
+public:
+    virtual ~AcceptedSplitSink() = default;
+    virtual void OnAcceptedSplit(std::span<const nosp::spatial::Triangle> triangles, int axis,
+                                 float offset) noexcept = 0;
+};
+
 /// Which split-decision backend the controller consults on the next Refit.
 ///
 /// Namespace-scope on purpose: DynamicPartitionController::ModelSource() is
@@ -98,6 +110,14 @@ enum class ModelSource : std::uint8_t {
     BaselineSAH, ///< Never call a predictor; plain BuildDefaultSAH every refit
     Model1,      ///< Slot set by SetPredictor while Model1 is selected
     Model2,      ///< Second live slot, so two exported models can be toggled
+    Oracle,      ///< Debug only: an injected ground-truth predictor (e.g. a dataset oracle split) in its own slot; never selected by default
+};
+
+/// What a Refit does when the margin gate rejects a proposal
+/// (Config::minSoftmaxMargin). Namespace-scope for the same reason as ModelSource.
+enum class LowConfidenceAction : std::uint8_t {
+    Sah,          ///< Build the universal SAH tree (counted in sahFallbackCount)
+    KeepPrevious, ///< Keep the live tree and advance the refit camera (counted in keptPreviousCount); SAH when no tree exists yet
 };
 
 /// Runtime orchestrator: camera -> PoseTensorEncoder -> SplitPredictor ->
@@ -121,6 +141,7 @@ enum class ModelSource : std::uint8_t {
 /// allocation failure inside it terminates (pre-existing builder policy this
 /// class cannot intercept).
 class PredictionCache;  // PredictionCache.hpp
+class InferenceCache;   // InferenceCache.hpp (full type needed only in the .cpp)
 class SplitStabilizer;  // SplitStabilizer.hpp
 
 /// One Refit()'s decisions (runtime-inference-replay-runner `controller-hooks`),
@@ -128,6 +149,11 @@ class SplitStabilizer;  // SplitStabilizer.hpp
 /// inference -> stabilizer -> rebuild. Reset at the start of every Refit().
 struct FrameTelemetry {
     bool cacheHit = false;           ///< the split came from the PredictionCache
+    bool inferenceCacheHit = false;  ///< the split came from the InferenceCache (populated offline); no predictor ran for it
+    bool inferenceCacheOutOfBand = false; ///< the InferenceCache reported OutOfBand for this pose (live inference followed)
+    bool cameraDirtySkip = false;    ///< the last accepted proposal was reused: the camera did not move (no lookup, no inference)
+    bool lowConfidence = false;      ///< a proposal failed the margin gate this Refit (Config::minSoftmaxMargin); a Model 2 rejection may still be followed by an accepted Model 1 proposal, so check `neural` too
+    float confidenceMargin = -1.0f;  ///< softmax margin of the proposal in [0, 1]; -1 when not computed (InferenceCache hit, no axis logits)
     bool inferenceRan = false;       ///< a predictor was called
     bool neural = false;             ///< an accepted neural split exists (cached or predicted)
     bool stabilizerAccepted = true;  ///< false: the stabilizer suppressed the rebuild
@@ -206,6 +232,34 @@ public:
         /// Model2LUT for a Model 2 learned-lookup-table export.
         OnnxModelType onnxModelType = OnnxModelType::Model1;
 
+        /// Low-confidence gate (backlog dynamic-partition-controller
+        /// `low-confidence-fallback`). The confidence of a proposal is the
+        /// softmax margin of the predictor's three axis logits: top-1 probability
+        /// minus top-2 probability, in [0, 1]. A live prediction or a
+        /// PredictionCache hit whose margin is below minSoftmaxMargin is rejected
+        /// and handled per lowConfidenceAction. 0 (the default) disables the gate.
+        /// A proposal with no axis logits, or an InferenceCache hit (which stores
+        /// none), has no margin and is never gated. Each rejection counts in
+        /// ControllerStats::lowConfidenceCount. A probability vector (Model 2's
+        /// softmax output) is used as is, not softmaxed again. A PredictionCache
+        /// cell rejected by the gate is not re-inferred: raising the threshold at
+        /// run time keeps such cells on the fallback until the cache is cleared.
+        float minSoftmaxMargin = 0.0f;
+        LowConfidenceAction lowConfidenceAction = LowConfidenceAction::Sah;
+
+        /// Camera-dirty check on the controller path (backlog prediction-cache
+        /// `camera-dirty-check`). Needs a PredictionCache. When on, a Refit whose
+        /// camera has not moved beyond the thresholds since the camera that
+        /// produced the last accepted proposal reuses that proposal: no cache
+        /// lookup and no inference. The anchor camera advances only on a fresh
+        /// proposal, so slow drift accumulates against the anchor and triggers
+        /// re-inference once the total moved exceeds the threshold. Off by default.
+        /// Thresholds follow PredictionCache::IsCameraDirty: position in units of
+        /// the cache's QuantizationConfig::sceneRadius, angle in degrees.
+        bool cameraDirtySkip = false;
+        float dirtyPositionThreshold = 0.05f;
+        float dirtyAngleThresholdDeg = 2.5f;
+
         /// Optional ONNX wiring. modelPath is honored ONLY when compiled with
         /// NOSP_ENABLE_ONNXRUNTIME: the constructor then installs an
         /// OnnxSplitPredictor (Model 1) or Model2LUTPredictor (per
@@ -221,10 +275,14 @@ public:
     struct ControllerStats {
         std::uint64_t refitCount = 0;              ///< Trees produced (neural or SAH)
         std::uint64_t neuralRefitCount = 0;        ///< Forced-root BuildWithSplit trees
-        std::uint64_t sahFallbackCount = 0;        ///< BuildDefaultSAH trees: baseline selection, no predictor, rejected prediction, or failed neural build
+        std::uint64_t sahFallbackCount = 0;        ///< BuildDefaultSAH trees: baseline selection, no predictor, rejected prediction, degenerate forced root, or failed neural build
         std::uint64_t clampCount = 0;              ///< Finite offsets moved into [kMinOffset, kMaxOffset]
         std::uint64_t rejectedPredictionCount = 0; ///< valid==false / non-finite offset / axis outside [0,2] / throwing predictor (NOT counted for baseline or missing-predictor refits)
         std::uint64_t model1FallbackCount = 0;     ///< Neural refits where Model 2 was rejected and Model 1 produced the split (counted inside neuralRefitCount)
+        std::uint64_t degenerateRootCount = 0;     ///< Predicted planes whose forced-root build came back as a single leaf (one side empty, no split to publish). Each one is rejected to the SAH fallback (counted inside sahFallbackCount, never inside neuralRefitCount); empty input is not counted
+        std::uint64_t lowConfidenceCount = 0;      ///< Proposals (live prediction or PredictionCache hit) whose softmax margin fell below Config::minSoftmaxMargin; each one is handled per Config::lowConfidenceAction
+        std::uint64_t keptPreviousCount = 0;       ///< Refits that kept the live tree on a low-confidence proposal (LowConfidenceAction::KeepPrevious). Not counted in refitCount: no tree was produced
+        std::uint64_t dirtySkipCount = 0;          ///< Refits that reused the last proposal because the camera had not moved (Config::cameraDirtySkip): no cache lookup, no inference
         float lastInferenceLatencyMs = 0.0f;       ///< Wall time of the most recent Predict() attempt; unchanged when no predictor ran
         float lastBuildLatencyMs = 0.0f;           ///< Wall time of the most recent successful build + copy into the live tree (T_build)
     };
@@ -302,8 +360,10 @@ public:
     /// tree still stands — LastError() then explains).
     ///
     /// Never rethrows. Failure policy, in order: rejected prediction -> SAH;
-    /// neural build threw -> SAH (previous tree intact until SAH lands);
-    /// SAH threw too -> previous tree intact, no counter moves, return false.
+    /// degenerate forced root (single-leaf build from a non-empty input) ->
+    /// SAH, counted in degenerateRootCount; neural build threw -> SAH (previous
+    /// tree intact until SAH lands); SAH threw too -> previous tree intact, no
+    /// counter moves, return false.
     ///
     /// Allocation policy (what the zero-allocation test measures): the
     /// feature buffer is a member std::array, the prediction scratch is a
@@ -327,8 +387,22 @@ public:
     /// True when a READY Model 1 predictor is installed (injected or auto-wired
     /// ONNX); an inert one (failed contract) does not count.
     [[nodiscard]] bool HasModel1Predictor() const noexcept { return model1_ != nullptr && model1_->Ready(); }
-    void SetPredictionCache(PredictionCache* cache) noexcept { cache_ = cache; }
+    void SetPredictionCache(PredictionCache* cache) noexcept {
+        cache_ = cache;
+        anchor_.valid = false; // the camera-dirty anchor belonged to the old cache
+    }
+    /// Hit rate of the attached PredictionCache (its own lookups; 0 when none
+    /// is attached or it has no lookups yet). Skipped refits (cameraDirtySkip)
+    /// make no lookup and do not count.
+    [[nodiscard]] double PredictionCacheHitRate() const noexcept;
+    /// BORROWED, may be null (null = no InferenceCache; Refit behaves as before).
+    /// Consulted before the PredictionCache block: a Hit supplies the split and
+    /// skips the predictor; Miss / OutOfBand / NotApplicable fall through.
+    void SetInferenceCache(InferenceCache* cache) noexcept { inferenceCache_ = cache; }
     void SetStabilizer(SplitStabilizer* stabilizer) noexcept { stabilizer_ = stabilizer; }
+    /// BORROWED, may be null (null, the default, = off: nothing is called and Refit
+    /// behaves exactly as without it). See AcceptedSplitSink.
+    void SetAcceptedSplitSink(AcceptedSplitSink* sink) noexcept { acceptedSplitSink_ = sink; }
     void SetFrameTimeSec(double t) noexcept { frameTimeSec_ = t; }
     /// The decisions of the most recent Refit().
     [[nodiscard]] const FrameTelemetry& LastFrameTelemetry() const noexcept { return frameTelemetry_; }
@@ -427,6 +501,20 @@ private:
     /// Predictor for the selected source (nullptr for baseline or an empty slot).
     [[nodiscard]] SplitPredictor* ActivePredictor() noexcept;
 
+    /// Low-confidence gate for one proposal whose softmax margin is \p margin
+    /// (-1 = unknown, passes). Records frameTelemetry_.lowConfidence and
+    /// counts lowConfidenceCount on rejection. Returns true when the proposal
+    /// may proceed.
+    [[nodiscard]] bool PassesConfidenceGate(float margin) noexcept;
+
+    /// The last accepted fresh proposal (cameraDirtySkip). Valid only while the
+    /// PredictionCache it was produced for stays attached and the source is unchanged.
+    struct Anchor {
+        SpatialSplit split{};
+        float margin = -1.0f;
+        bool valid = false;
+    };
+
     /// Encode the camera, run `predictor`, and sanitize its output into
     /// prediction_. Returns true when the prediction is usable (neural path).
     /// Counts rejections and throws in stats_; sets the last error on rejection.
@@ -450,7 +538,9 @@ private:
     std::array<BoundingBox, 2> childBounds_{};
     SplitPredictor* model1_ = nullptr;               ///< BORROWED
     SplitPredictor* model2_ = nullptr;               ///< BORROWED
+    SplitPredictor* oracle_ = nullptr;               ///< BORROWED; ModelSource::Oracle slot
     std::unique_ptr<SplitPredictor> ownedPredictor_; ///< The only OWNED predictor (ONNX auto-wiring)
+    Anchor anchor_{};                                ///< cameraDirtySkip reuse source
     ControllerStats stats_{};
     Camera3D lastRefitCamera_{}; ///< Value member (no alloc) behind ShouldRefit
     bool hasRefitCamera_ = false;
@@ -460,7 +550,9 @@ private:
     std::array<char, 192> lastError_{}; ///< Fixed error buffer — never a std::string
     ModelSource modelSource_ = ModelSource::Model1; ///< Default: use an injected predictor when present
     PredictionCache* cache_ = nullptr;     ///< BORROWED, optional
+    InferenceCache* inferenceCache_ = nullptr; ///< BORROWED, optional (SetInferenceCache)
     SplitStabilizer* stabilizer_ = nullptr; ///< BORROWED, optional
+    AcceptedSplitSink* acceptedSplitSink_ = nullptr; ///< BORROWED, optional (SetAcceptedSplitSink)
     double frameTimeSec_ = 0.0;
     FrameTelemetry frameTelemetry_{};
 

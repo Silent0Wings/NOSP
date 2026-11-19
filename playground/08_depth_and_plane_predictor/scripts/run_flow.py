@@ -299,9 +299,9 @@ def summary(name: str = "summary") -> Stage:
     """Decide G2 through GATE_SPEC from the pooled G2 metrics the eval stage measures.
 
     G2 is declared over POOLED held-out views (README), with four conditions. The
-    eval stage does not measure them yet (it calls a `nosp_eval --depthplane` mode
-    that does not exist; the measured evaluator is `nosp_pred_eval --mode tree`,
-    plan_playground_fake_data_purge.md), so this stage ends INCOMPLETE rather than
+    eval stage does not pool them yet (eval scores per-run trees with `nosp_pred_eval
+    --hier`; the pooled G2 metrics incl. replayed frame cost are not produced), so
+    this stage ends INCOMPLETE rather than
     deciding from per-run pass flags the gate never mentions."""
 
     def fn(ctx):

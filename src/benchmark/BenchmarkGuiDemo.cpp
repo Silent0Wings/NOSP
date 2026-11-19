@@ -25,6 +25,7 @@
 // that PartitionGizmoVisualizer.cpp documents.
 
 #include "nosp/benchmark/ProfilingHooks.hpp"
+#include "nosp/render/FrustumExtractor.hpp"
 #include "nosp/render/TelemetryOverlayHUD.hpp"
 #include "nosp/render/example/SceneDraw.hpp"
 #include "nosp/spatial/PCAOrientedIndex.hpp"
@@ -220,38 +221,6 @@ MakeBackends(const nosp::spatial::PartitionConfig& cfg) {
         aabb.max.z = std::max(aabb.max.z, b.max.z);
     }
     return aabb;
-}
-
-// ---------------------------------------------------------------------------
-// Camera <-> Frustum (own copy of the PartitionGizmoDemo helper).
-// Planes use INWARD normals (inside => SignedDistance >= 0), matching
-// nosp::spatial::Frustum::Intersects.
-// ---------------------------------------------------------------------------
-[[nodiscard]] Frustum FrustumFromCamera(const Camera3D& cam, float aspect, float nearD, float farD) {
-    const Vector3 f = Vector3Normalize(Vector3Subtract(cam.target, cam.position));
-    const Vector3 r = Vector3Normalize(Vector3CrossProduct(f, cam.up));
-    const Vector3 u = Vector3CrossProduct(r, f);
-    const float tanHalfV = tanf(cam.fovy * DEG2RAD * 0.5f);
-    const float tanHalfH = tanHalfV * aspect;
-
-    Frustum fr{};
-    fr.planes[0].normal = f;
-    fr.planes[0].distance = -Vector3DotProduct(f, cam.position) - nearD;
-    fr.planes[1].normal = Vector3Negate(f);
-    fr.planes[1].distance = Vector3DotProduct(f, cam.position) + farD;
-    const Vector3 nL = Vector3Normalize(Vector3Add(r, Vector3Scale(f, tanHalfH)));
-    const Vector3 nR = Vector3Normalize(Vector3Add(Vector3Negate(r), Vector3Scale(f, tanHalfH)));
-    fr.planes[2].normal = nL;
-    fr.planes[2].distance = -Vector3DotProduct(nL, cam.position);
-    fr.planes[3].normal = nR;
-    fr.planes[3].distance = -Vector3DotProduct(nR, cam.position);
-    const Vector3 nB = Vector3Normalize(Vector3Add(u, Vector3Scale(f, tanHalfV)));
-    const Vector3 nT = Vector3Normalize(Vector3Add(Vector3Negate(u), Vector3Scale(f, tanHalfV)));
-    fr.planes[4].normal = nB;
-    fr.planes[4].distance = -Vector3DotProduct(nB, cam.position);
-    fr.planes[5].normal = nT;
-    fr.planes[5].distance = -Vector3DotProduct(nT, cam.position);
-    return fr;
 }
 
 using Clock = std::chrono::steady_clock;
@@ -558,7 +527,7 @@ int RunSelfTest() {
             center.y + radius * 0.3f * std::sin(2.0f * t),
             center.z + radius * std::sin(t)
         };
-        frusta.push_back(FrustumFromCamera(cam, kAspect, kNearD, kFarD));
+        frusta.push_back(nosp::render::MakeFrustumFromCamera(cam, kAspect, kNearD, kFarD));
     }
 
     auto backends = MakeBackends(cfg);
@@ -800,7 +769,7 @@ int RunGui(int smokeFrames, const char* smokeShotPath) {
             cam.target = center;
         }
 
-        const Frustum frustum = FrustumFromCamera(cam, kAspect, kNearD, kFarD);
+        const Frustum frustum = nosp::render::MakeFrustumFromCamera(cam, kAspect, kNearD, kFarD);
 
         if (!paused) {
             // The oracle must be built and queried every frame parity is

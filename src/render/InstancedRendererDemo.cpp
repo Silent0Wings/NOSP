@@ -19,15 +19,12 @@
 // CLI:
 //   --instances N   instance count (1..200000, default 10000)
 //   --smoke FRAMES  render FRAMES frames, then take the clean-exit path and
-//                   print "SMOKE OK" to stdout
+//                   print "SMOKE OK" to stdout. Each smoke frame also checks the
+//                   culled list against BruteForceIndex; a mismatch fails the run.
 
-// Vendored raylib headers use `= { 0 }` aggregate inits that trip
-// -Wmissing-field-initializers under -Wextra. Silence that diagnostic for the
-// include region only; this translation unit's own code stays fully checked.
-#pragma GCC diagnostic push
-#pragma GCC diagnostic ignored "-Wmissing-field-initializers"
 
 #include "nosp/Core.hpp"
+#include "nosp/render/FrustumExtractor.hpp"
 #include "nosp/render/InstancedRenderer.hpp"
 #include "nosp/render/example/SceneDraw.hpp"
 #include "nosp/spatial/SpatialIndex.hpp"
@@ -35,7 +32,6 @@
 #include "raylib.h"
 #include "raymath.h"
 
-#pragma GCC diagnostic pop
 
 #include <algorithm>
 #include <cmath>
@@ -113,41 +109,6 @@ constexpr Color kCulledTint{ 230, 80, 80, 255 };
 const char* const kModeNames[3] = {
     "Solid instanced", "Wireframe-ish tint", "Culling debug colors"
 };
-
-/// Normalize a plane given as (a, b, c, d) and wrap it as FrustumPlane.
-FrustumPlane MakePlane(float a, float b, float c, float d) {
-    const float len = std::sqrt(a * a + b * b + c * c);
-    const float inv = (len > 1e-8f) ? (1.0f / len) : 1.0f;
-    return FrustumPlane{ { a * inv, b * inv, c * inv }, d * inv };
-}
-
-/// Gribb-Hartmann frustum plane extraction from the composed camera
-/// view-projection matrix (same inward-normal convention as
-/// PartitionGizmoDemo.cpp's FrustumFromCamera: inside => SignedDistance >= 0,
-/// matching nosp::spatial::Frustum::Intersects). GetCameraMatrix() returns the
-/// view matrix; raylib's MatrixMultiply(a, b) applies a first, then b.
-Frustum FrustumFromCamera(const Camera3D& cam) {
-    const Matrix view = GetCameraMatrix(cam);  // world -> view
-    const Matrix proj = MatrixPerspective(static_cast<double>(cam.fovy) * DEG2RAD,
-                                          static_cast<double>(kAspect),
-                                          kNearPlane, kFarPlane);
-    const Matrix m = MatrixMultiply(view, proj); // view applied first, then projection
-
-    // Clip-space rows: clip = (dot(r0, p4), dot(r1, p4), dot(r2, p4), dot(r3, p4)).
-    const float r0[4] = { m.m0,  m.m4,  m.m8,  m.m12 };
-    const float r1[4] = { m.m1,  m.m5,  m.m9,  m.m13 };
-    const float r2[4] = { m.m2,  m.m6,  m.m10, m.m14 };
-    const float r3[4] = { m.m3,  m.m7,  m.m11, m.m15 };
-
-    Frustum fr{};
-    fr.planes[0] = MakePlane(r3[0] + r0[0], r3[1] + r0[1], r3[2] + r0[2], r3[3] + r0[3]); // Left
-    fr.planes[1] = MakePlane(r3[0] - r0[0], r3[1] - r0[1], r3[2] - r0[2], r3[3] - r0[3]); // Right
-    fr.planes[2] = MakePlane(r3[0] + r1[0], r3[1] + r1[1], r3[2] + r1[2], r3[3] + r1[3]); // Bottom
-    fr.planes[3] = MakePlane(r3[0] - r1[0], r3[1] - r1[1], r3[2] - r1[2], r3[3] - r1[3]); // Top
-    fr.planes[4] = MakePlane(r3[0] + r2[0], r3[1] + r2[1], r3[2] + r2[2], r3[3] + r2[3]); // Near
-    fr.planes[5] = MakePlane(r3[0] - r2[0], r3[1] - r2[1], r3[2] - r2[2], r3[3] - r2[3]); // Far
-    return fr;
-}
 
 /// Build the full instance population once: randomized transforms (position in
 /// the 100^3 volume, uniform scale, random rotation) plus exact world AABBs of
@@ -364,6 +325,17 @@ int main(int argc, char** argv) {
     float sweepPhase = 0.0f;
     long frameCount = 0;
 
+    // Smoke runs only: the backend query the culled list must equal. Interactive
+    // runs skip this, so their frame loop keeps its zero-allocation guarantee.
+    nosp::spatial::BruteForceIndex backend;
+    std::vector<std::size_t> backendIds;
+    std::size_t backendMismatches = 0;
+    std::size_t lastVisible = 0;
+    if (opts.smokeFrames >= 0) {
+        backend.Build(instanceBoxes);
+        backendIds.reserve(opts.instanceCount);
+    }
+
     // --- Frame loop: zero heap allocations ---------------------------------
     while (!WindowShouldClose()) {
         if (opts.smokeFrames >= 0 && frameCount >= opts.smokeFrames) break;
@@ -385,7 +357,7 @@ int main(int argc, char** argv) {
         const Camera3D cam = ResolveCamera(rig, sweepPhase);
 
         // 1) Extract the six frustum planes of the active camera.
-        const Frustum frustum = FrustumFromCamera(cam);
+        const Frustum frustum = nosp::render::MakeFrustumFromCamera(cam, kAspect, kNearPlane, kFarPlane);
 
         // 2) Cull instance AABBs; visibleIds never exceeds its reserved capacity.
         visibleIds.clear();
@@ -393,6 +365,12 @@ int main(int argc, char** argv) {
             if (frustum.Intersects(instanceBoxes[i])) {
                 visibleIds.push_back(i);
             }
+        }
+
+        if (opts.smokeFrames >= 0) {
+            backend.QuerySorted(frustum, backendIds);
+            if (backendIds != visibleIds) ++backendMismatches;
+            lastVisible = visibleIds.size();
         }
 
         // 3) Gather visible transforms and submit chunked instanced batches.
@@ -444,12 +422,21 @@ int main(int argc, char** argv) {
     }
 
     // --- Deterministic shutdown (same path for ESC and --smoke) ------------
+    const InstancedSubmissionStats finalStats = renderer.GetLastStats();
     if (opts.smokeFrames >= 0 && opts.smokeShot != nullptr) TakeScreenshot(opts.smokeShot);
     renderer.UnloadGpuResources();
     UnloadMesh(cubeMesh);
     CloseWindow();
 
     if (opts.smokeFrames >= 0) {
+        std::printf("smoke: %zu instances, %ld frames, last frame visible %zu, gathered %zu, batches %zu, backend mismatches %zu\n",
+                    opts.instanceCount, frameCount, lastVisible, finalStats.gatheredInstances, finalStats.batchCount,
+                    backendMismatches);
+        if (backendMismatches != 0 || finalStats.gatheredInstances != lastVisible) {
+            std::printf("SMOKE FAILED: the culled list and the backend disagree\n");
+            std::fflush(stdout);
+            return 1;
+        }
         std::printf("SMOKE OK\n");
         std::fflush(stdout);
     }

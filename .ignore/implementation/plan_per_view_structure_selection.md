@@ -2,7 +2,7 @@
 
 **Feature Name:** `per-view-structure-selection`
 **Playground folder:** `playground/14_per_view_structure_selection/`
-**Plan Status:** 🟡 Planned
+**Plan Status:** 🟢 Implemented 2026-10-16 (built + unit-tested; NOT run — full run pending the `run-playground-14` todo). Decisions taken while implementing: the NOSP-oracle row is a measured REFERENCE, never a winner (not cacheable); the uniform grid is a multi-cell ray-tracing grid at the backend's cell size traced by a counted DDA (not the sparse-hash layout); vendored exports are traced by the common kernel (axis 0), never reported as native traversal cost; octree and kdtree stay Uncounted.
 **Backlog entry:** `.ignore/todo/todo.md` → *Real-Data Pipeline Runners & Architectural Remediation*, section C (entry `per-view-structure-selection`); mirrored in `.ignore/todo/todo_spatial_splitting.md`
 **Category name in `nosp_collect`:** `structures` (alias `algorithms`); see `plan_collection_campaign_runner.md`
 **Depends on:** `split-family-registry` (the NOSP-oracle entrant reuses the best family plane); `bunny-ground-truth-dataset` (provenance)
@@ -188,3 +188,12 @@ ctest --test-dir build -C Release -R "counted_tree|structure_selector" --output-
 build\bin\Release\nosp_collect.exe --out .ignore\benchmark_results\struct_bunny --meshes bunny --categories axis,structures --views 32 --rays 32
 tools\training\.venv\Scripts\python -m pytest tools/training/tests/test_struct_schema.py -q
 ```
+
+## Re-run 2026-11-07 (passing-ideas review)
+
+Re-run in full (`run_all.bat --force`) after the shared fixes S1-S3 of `.ignore/review/passing_ideas_2026-11-07.md` (exporter near-first hints, the nosp-oracle row status, and global best never nosp-oracle). Gate, thresholds and view counts unchanged. Log: `.ignore/review/reruns_2026-11-07/14_per_view_structure_selection.log`; old verdict: `.ignore/review/old_verdicts_2026-11-07/14_per_view_structure_selection.verdict.json`.
+
+| | verdict | detail |
+|---|---|---|
+| old | PASS 9/11 | VDI 0.4962, oracle gain 4.369 % (ungated) |
+| new | PASS 9/11 | VDI 0.3955, oracle gain 5.693 % (ungated); tinybvh wins 60.45 % of views, uniform-grid 35.48 % |

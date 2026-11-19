@@ -1,0 +1,427 @@
+{
+ "_comment": "Idea 163 (owner decision 2026-11-18): how the gain of idea 149's cached variants against the whole-mesh draw shrinks as the camera moves faster and jumps. MEASUREMENT ONLY, no pass or fail (owner, multiple choice, 2026-11-18, owner_decisions items 138 and 139). Pre-check: .ignore/audit/precheck_149_jumpy_camera_2026-11-18.md (its idea number 162 is 163 here). Plan: .ignore/implementation/plan_gpu_visibility_jumpy_camera.md.",
+ "gate_status": "MEASUREMENT ONLY, no pass or fail (owner, multiple choice, 2026-11-18, owner_decisions items 138 and 139). The gate below is a usability check of the timing only, as idea 156 does; it never says that a cache wins or loses.",
+ "gate": "for every size tier (T100k, T250k, T500k): the pooled A/A control (the live baseline timed twice, in shuffled rounds) is within 0.25 % of 1 with a 95 % half-width of at most 0.5 %, and every view of every setting and seed has a row for every arm",
+ "aa_ratio_max": 0.0025,
+ "aa_half_width_max": 0.005,
+ "tool": "build-variants/x163/bin/nosp_x163_gpu_visibility.exe",
+ "tool_sha256": "cf67bd2f507a1dc7be0f9383559ead1f879af694c97c7adf4b0ffd82709f3f31",
+ "frozen_tool": "build-variants/x149/bin/nosp_x149_gpu_visibility.exe",
+ "frozen_tool_sha256": "97aff2287767b6e3cdeaeebb37418b5d21a40a45abb4bc8af21a62dae67c3c6c",
+ "source": {
+  "idea101_root": "playground/_output/101_occlusion_query_skip/full",
+  "idea95_root": "playground/_output/95_occlusion_mesh_size_tiers/full"
+ },
+ "pins": {
+  "playground/_output/101_occlusion_query_skip/full/state.json": "ca363b69540045804be3affd7cf604a3ff5219650c450bb6e1a988ca085161ae",
+  "playground/_output/95_occlusion_mesh_size_tiers/full/04_merge/T100k_1.obj": "c16e05c943273d3f8de5d28b0d64d9d2a63f46c10e48511075fa9a96090244e2",
+  "playground/_output/95_occlusion_mesh_size_tiers/full/05_costs/T100k_1/poses.csv": "af83089b1fb2acc64313b200f9408788f58f3275f4e89243a5847fc28a587563",
+  "playground/_output/95_occlusion_mesh_size_tiers/full/04_merge/T100k_2.obj": "6a0afc01441766657620b5b19478d91ba2657e8e2609989eec44edb94834d98b",
+  "playground/_output/95_occlusion_mesh_size_tiers/full/05_costs/T100k_2/poses.csv": "a82dfec78755b81c41ea6e40c48ec10a791e70ae4c24734c28104f0a5d6d5a95",
+  "playground/_output/95_occlusion_mesh_size_tiers/full/04_merge/T100k_3.obj": "7130aabcd8263ff44908e5a949e7bb0e9ff8876a3b19abd3c571cf88caae38de",
+  "playground/_output/95_occlusion_mesh_size_tiers/full/05_costs/T100k_3/poses.csv": "db05a0e20e981df08f4a504945c36782700cf7c515a2c575475ba020a76b937d",
+  "playground/_output/95_occlusion_mesh_size_tiers/full/04_merge/T250k_1.obj": "c43d3e3048b551566364b1e5f04e8966056acfc37a1deee28bc671bc8ef1411a",
+  "playground/_output/95_occlusion_mesh_size_tiers/full/05_costs/T250k_1/poses.csv": "3e3a9d9533e9220664da5368634f3d7b7ef2e64753a23fac8eb7d47689d09bd5",
+  "playground/_output/95_occlusion_mesh_size_tiers/full/04_merge/T250k_2.obj": "c2650b17d68e95cca9fc4e9194d4e2e463105e8ca47c3da855de3c26311f2d29",
+  "playground/_output/95_occlusion_mesh_size_tiers/full/05_costs/T250k_2/poses.csv": "4a2b49101bcb968d8be6571c9afbc3e321366a7117212928d7d7910ea26ab0c9",
+  "playground/_output/95_occlusion_mesh_size_tiers/full/04_merge/T250k_3.obj": "9b7b4d168aff1479d7b9fbb45a5556c90a6eb470259f1ce1ed0fc7443ad0b79f",
+  "playground/_output/95_occlusion_mesh_size_tiers/full/05_costs/T250k_3/poses.csv": "f00422a43901b559389d329a2bea7a7f2a8dcd3bb7361fae946daaf9bdf2938f",
+  "playground/_output/95_occlusion_mesh_size_tiers/full/04_merge/T500k_1.obj": "9d90a52001b679fe7cae6d01f74e0f2290eafa222af1a49fd19c05d0b74a2a53",
+  "playground/_output/95_occlusion_mesh_size_tiers/full/05_costs/T500k_1/poses.csv": "a30436d716cf3c9b17329f62fd97784f2eaa2cc70e603553edc8adacf3df8305",
+  "playground/_output/95_occlusion_mesh_size_tiers/full/04_merge/T500k_2.obj": "bd11e5eba3cab0bf29b443f4929b76660a01e9f5fb3ba87b9dafaebed92bed29",
+  "playground/_output/95_occlusion_mesh_size_tiers/full/05_costs/T500k_2/poses.csv": "adc085583fd2300b0e2635467be64bfbdb5f4a24ad2a554d759884c43a7e0ea1",
+  "playground/_output/95_occlusion_mesh_size_tiers/full/04_merge/T500k_3.obj": "7e615a266170c6bb5b6f55fe058a8298cc5b7f31a37c68d26a293ab07cea290d",
+  "playground/_output/95_occlusion_mesh_size_tiers/full/05_costs/T500k_3/poses.csv": "832056ee9d702ad15ac04e719b1324b58bb86592cc8ffa722b2cd5566e8387aa"
+ },
+ "weights_149": {
+  "T100k_1": {
+   "path": "playground/_output/149_gpu_resident_visibility/full/05_export/T100k_1/seed1337_all.x149net",
+   "sha256": "bff7b456987e3089dbb6f3f61e0fc7a9aca9a414a14c7074b4d3cf6ad7ba8c35"
+  },
+  "T100k_2": {
+   "path": "playground/_output/149_gpu_resident_visibility/full/05_export/T100k_2/seed1337_all.x149net",
+   "sha256": "2f14b41553c7104e6a9dbdb235cbf7ebbc38bed9557888dd9dbc68ef6380b07f"
+  },
+  "T100k_3": {
+   "path": "playground/_output/149_gpu_resident_visibility/full/05_export/T100k_3/seed1337_all.x149net",
+   "sha256": "ea6e5ee71e44997465fd40b83ccd36905b0358510e0ce4139640a2b3eb713d4c"
+  },
+  "T250k_1": {
+   "path": "playground/_output/149_gpu_resident_visibility/full/05_export/T250k_1/seed1337_all.x149net",
+   "sha256": "08b09b5c035ed3068f2ce07652f1ecc76ac2986f2b7766f5ee6286f47362f44e"
+  },
+  "T250k_2": {
+   "path": "playground/_output/149_gpu_resident_visibility/full/05_export/T250k_2/seed1337_all.x149net",
+   "sha256": "9c11e7a41bb13ba6d9042de20c368767b98caff3640a0ecd3594a175332f482c"
+  },
+  "T250k_3": {
+   "path": "playground/_output/149_gpu_resident_visibility/full/05_export/T250k_3/seed1337_all.x149net",
+   "sha256": "09ddf5cab9074ef4c1ebe28278d6e16fce052d04ea33d93d699f975e4b37f14d"
+  },
+  "T500k_1": {
+   "path": "playground/_output/149_gpu_resident_visibility/full/05_export/T500k_1/seed1337_all.x149net",
+   "sha256": "e382d02f6968095580505fcb2908b603d1ae62ceea45473de694d9fe68c7d31f"
+  },
+  "T500k_2": {
+   "path": "playground/_output/149_gpu_resident_visibility/full/05_export/T500k_2/seed1337_all.x149net",
+   "sha256": "df20cbc1ad1108cb785c093f610feca827c5aadc5f5150c9c881cb0b82df65f1"
+  },
+  "T500k_3": {
+   "path": "playground/_output/149_gpu_resident_visibility/full/05_export/T500k_3/seed1337_all.x149net",
+   "sha256": "3f9c41a380cddbef2bef6774f0c5a6d1e7dd248d50b6f2872d3d92caed928862"
+  }
+ },
+ "weights_note": "149's trained networks, read only, FP32 X149NET1 files; seed 1337 'all' network of each mesh (the V2 and V3 network). Never retrained here.",
+ "meshes": [
+  "T100k_1",
+  "T100k_2",
+  "T100k_3",
+  "T250k_1",
+  "T250k_2",
+  "T250k_3",
+  "T500k_1",
+  "T500k_2",
+  "T500k_3"
+ ],
+ "tiers": {
+  "T100k": [
+   "T100k_1",
+   "T100k_2",
+   "T100k_3"
+  ],
+  "T250k": [
+   "T250k_1",
+   "T250k_2",
+   "T250k_3"
+  ],
+  "T500k": [
+   "T500k_1",
+   "T500k_2",
+   "T500k_3"
+  ]
+ },
+ "settings": [
+  {
+   "speed_deg": 0.125,
+   "teleport_every": null
+  },
+  {
+   "speed_deg": 0.5,
+   "teleport_every": null
+  },
+  {
+   "speed_deg": 2,
+   "teleport_every": null
+  },
+  {
+   "speed_deg": 0.125,
+   "teleport_every": 16
+  },
+  {
+   "speed_deg": 0.5,
+   "teleport_every": 16
+  },
+  {
+   "speed_deg": 0.125,
+   "teleport_every": 4
+  }
+ ],
+ "_settings_note": "speed in degrees per frame about the view's own up axis through the rig; teleport_every: a jump to a random direction from the rig at the view's distance every N frames, null = no jump. Frames per pass: 64; the warm pass repeats the same 64 frames.",
+ "seeds": [
+  1337,
+  2024,
+  7
+ ],
+ "base_seed": 1337,
+ "seed_note": "path seed: the teleport draws (sweeps without a teleport are the same path for every seed and run once). The three seeds run only when the full-run estimate of the three is 3 hours or less; else seed 1337 alone.",
+ "estimate_limit_minutes": 180,
+ "frames": 64,
+ "path_amp_deg": 4.0,
+ "max_group": 64,
+ "width": 1024,
+ "height": 1024,
+ "zone_deg": 2.0,
+ "shells_per_octave": 2.0,
+ "slots": 64,
+ "verify_every": 16,
+ "verify_mod": 8,
+ "fallback_limit": 64,
+ "hiz_base": 512,
+ "hiz_levels": 4,
+ "audit_stride": 4,
+ "warmup": 5,
+ "repeats": 20,
+ "frames_per_sample": "middle",
+ "order_seed": 20261490,
+ "renderer_required": "RTX 3080",
+ "allow_battery": false,
+ "min_free_gb": 5,
+ "bootstrap": {
+  "resamples": 2000,
+  "seed": 20261118,
+  "level": 0.95
+ },
+ "quick": {
+  "mesh": "T100k_1",
+  "views": 6,
+  "settings": [
+   "s0.125_nNone",
+   "s0.5_n16"
+  ],
+  "seeds": [
+   1337
+  ],
+  "warmup": 5,
+  "repeats": 20,
+  "_note": "quick: fewer settings (2) and views (6), the same warm-up (5), timed rounds (20) and frames per sample as the full run (idea 149's steadiness settings)"
+ },
+ "cpu_network_work": [],
+ "precheck_predicted": {
+  "s0.125_nNone": {
+   "gain_pct": {
+    "T100k": {
+     "v2": 30.8,
+     "v3": 41.6
+    },
+    "T250k": {
+     "v2": 34.0,
+     "v3": 41.7
+    },
+    "T500k": {
+     "v2": 44.8,
+     "v3": 50.3
+    }
+   },
+   "network_runs_per_frame": {
+    "T100k": {
+     "v2": 0.07,
+     "v3": 0.03
+    },
+    "T250k": {
+     "v2": 0.07,
+     "v3": 0.03
+    },
+    "T500k": {
+     "v2": 0.07,
+     "v3": 0.03
+    }
+   }
+  },
+  "s0.5_nNone": {
+   "gain_pct": {
+    "T100k": {
+     "v2": -9.4,
+     "v3": 24.1
+    },
+    "T250k": {
+     "v2": 12.7,
+     "v3": 33.7
+    },
+    "T500k": {
+     "v2": 31.4,
+     "v3": 45.2
+    }
+   },
+   "network_runs_per_frame": {
+    "T100k": {
+     "v2": 0.22,
+     "v3": 0.1
+    },
+    "T250k": {
+     "v2": 0.22,
+     "v3": 0.08
+    },
+    "T500k": {
+     "v2": 0.22,
+     "v3": 0.08
+    }
+   }
+  },
+  "s2_nNone": {
+   "gain_pct": {
+    "T100k": {
+     "v2": -145.6,
+     "v3": -51.8
+    },
+    "T250k": {
+     "v2": -59.4,
+     "v3": -5.2
+    },
+    "T500k": {
+     "v2": -14.1,
+     "v3": 20.6
+    }
+   },
+   "network_runs_per_frame": {
+    "T100k": {
+     "v2": 0.74,
+     "v3": 0.39
+    },
+    "T250k": {
+     "v2": 0.74,
+     "v3": 0.37
+    },
+    "T500k": {
+     "v2": 0.74,
+     "v3": 0.37
+    }
+   }
+  },
+  "s0.125_n16": {
+   "gain_pct": {
+    "T100k": {
+     "v2": 19.5,
+     "v3": 28.6
+    },
+    "T250k": {
+     "v2": 28.0,
+     "v3": 35.6
+    },
+    "T500k": {
+     "v2": 41.1,
+     "v3": 46.5
+    }
+   },
+   "network_runs_per_frame": {
+    "T100k": {
+     "v2": 0.11,
+     "v3": 0.08
+    },
+    "T250k": {
+     "v2": 0.11,
+     "v3": 0.07
+    },
+    "T500k": {
+     "v2": 0.11,
+     "v3": 0.07
+    }
+   }
+  },
+  "s0.5_n16": {
+   "gain_pct": {
+    "T100k": {
+     "v2": -32.7,
+     "v3": 2.5
+    },
+    "T250k": {
+     "v2": 0.4,
+     "v3": 23.6
+    },
+    "T500k": {
+     "v2": 23.6,
+     "v3": 38.9
+    }
+   },
+   "network_runs_per_frame": {
+    "T100k": {
+     "v2": 0.31,
+     "v3": 0.18
+    },
+    "T250k": {
+     "v2": 0.31,
+     "v3": 0.16
+    },
+    "T500k": {
+     "v2": 0.31,
+     "v3": 0.16
+    }
+   }
+  },
+  "s0.125_n4": {
+   "gain_pct": {
+    "T100k": {
+     "v2": -17.2,
+     "v3": -11.5
+    },
+    "T250k": {
+     "v2": 8.6,
+     "v3": 16.7
+    },
+    "T500k": {
+     "v2": 28.8,
+     "v3": 34.5
+    }
+   },
+   "network_runs_per_frame": {
+    "T100k": {
+     "v2": 0.25,
+     "v3": 0.24
+    },
+    "T250k": {
+     "v2": 0.25,
+     "v3": 0.21
+    },
+    "T500k": {
+     "v2": 0.25,
+     "v3": 0.21
+    }
+   }
+  }
+ },
+ "precheck_breakeven_runs_per_frame": {
+  "T100k_1": {
+   "v2": 0.162,
+   "v3": 0.17
+  },
+  "T100k_2": {
+   "v2": 0.145,
+   "v3": 0.154
+  },
+  "T100k_3": {
+   "v2": 0.231,
+   "v3": 0.234
+  },
+  "T250k_1": {
+   "v2": 0.313,
+   "v3": 0.324
+  },
+  "T250k_2": {
+   "v2": 0.338,
+   "v3": 0.358
+  },
+  "T250k_3": {
+   "v2": 0.287,
+   "v3": 0.307
+  },
+  "T500k_1": {
+   "v2": 0.621,
+   "v3": 0.648
+  },
+  "T500k_2": {
+   "v2": 0.525,
+   "v3": 0.55
+  },
+  "T500k_3": {
+   "v2": 0.597,
+   "v3": 0.615
+  }
+ },
+ "precheck_breakeven_speed_deg_per_frame": {
+  "no_teleport": {
+   "v2": [
+    0.36,
+    0.71,
+    1.44
+   ],
+   "v3": [
+    0.99,
+    1.75,
+    3.38
+   ]
+  },
+  "every_16": {
+   "v2": [
+    0.21,
+    0.51,
+    1.23
+   ],
+   "v3": [
+    0.53,
+    1.13,
+    2.26
+   ]
+  }
+ },
+ "precheck_note": "Numbers of the pre-check (simulated hit rates and the fitted cost model, not timings). Printed beside the measured numbers. Tier = mean of the tier's 3 meshes.",
+ "_frames_per_sample_note": "idea 149's setting (its config: middle): 256 frames per warm timer query, 4 path cycles; quick and full the same"
+}

@@ -1,0 +1,437 @@
+{
+  "fingerprint": "95a1e2d8a75ef08b",
+  "config_fingerprint": "5ae0425ef5125ebd",
+  "stages": {
+    "source": {
+      "outputs": {
+        "meshes": {
+          "T100k_1": {
+            "triangles": 92507,
+            "tier": "T100k",
+            "rig_centre": [
+              1.04999995,
+              0.5,
+              0.490914166
+            ],
+            "mesh_args": [
+              "--mesh",
+              "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\95_occlusion_mesh_size_tiers\\full\\04_merge\\T100k_1.obj"
+            ],
+            "groups": 1464,
+            "radius": 1.22009757,
+            "heldout_poses": 128,
+            "group_of": "playground/_output/109_shadow_caster_culling/full/03_tree/T100k_1/groups_group_of.bin",
+            "boxes": "playground/_output/109_shadow_caster_culling/full/03_tree/T100k_1/groups_boxes.bin",
+            "heldout_lights": "playground/_output/109_shadow_caster_culling/full/04_poses/T100k_1/heldout_lights.csv",
+            "heldout_visible": "playground/_output/109_shadow_caster_culling/full/05_labels/T100k_1/labels_heldout_visible.bin"
+          }
+        },
+        "order": [
+          "T100k_1"
+        ]
+      },
+      "seconds": 0.0,
+      "metrics": {},
+      "code_sha256": "13737def8f8e365fee057794795cda93a592bdd90f318e53d5c15a8a0336f134",
+      "resume_sha256": "3776f975b36fff3b95d0ea1d6bbc8b7340b85adf76f14d988bea61e653dd8153",
+      "finished_utc": "2026-11-18T18:49:20+00:00",
+      "binaries": [],
+      "paused_s": 0.0
+    },
+    "tool": {
+      "outputs": {
+        "tool": "build-variants/x150/bin/nosp_x150_shadow_gpu_net.exe",
+        "self_check_log": "02_tool/self_check.log",
+        "gpu_self_check_log": "02_tool/gpu_self_check.log"
+      },
+      "seconds": 1.7,
+      "metrics": {},
+      "code_sha256": "13737def8f8e365fee057794795cda93a592bdd90f318e53d5c15a8a0336f134",
+      "resume_sha256": "3776f975b36fff3b95d0ea1d6bbc8b7340b85adf76f14d988bea61e653dd8153",
+      "finished_utc": "2026-11-18T18:49:22+00:00",
+      "binaries": [
+        {
+          "path": "build-variants/x150/bin/nosp_x150_shadow_gpu_net.exe",
+          "sha256": "de2992a7e98c6c85c67f990243ba2b6d283dadb51ce99b69bbf8733e1654a84d",
+          "stage": "tool"
+        }
+      ],
+      "paused_s": 0.0
+    },
+    "estimate": {
+      "outputs": {
+        "estimate": "03_estimate/estimate.json",
+        "estimate_work": {
+          "room": {
+            "network_rows": 0.0,
+            "work": 15156346880.0
+          },
+          "labels": {
+            "network_rows": 0.0,
+            "work": 936960.0
+          },
+          "train": {
+            "network_rows": 1349808000.0,
+            "work": 1349808000.0
+          },
+          "masks": {
+            "network_rows": 524112.0,
+            "work": 524112.0
+          },
+          "draw": {
+            "network_rows": 191889408.0,
+            "work": 42437771264.0
+          }
+        }
+      },
+      "seconds": 0.0,
+      "metrics": {},
+      "code_sha256": "13737def8f8e365fee057794795cda93a592bdd90f318e53d5c15a8a0336f134",
+      "resume_sha256": "3776f975b36fff3b95d0ea1d6bbc8b7340b85adf76f14d988bea61e653dd8153",
+      "finished_utc": "2026-11-18T18:49:22+00:00",
+      "binaries": [],
+      "paused_s": 0.0
+    },
+    "room": {
+      "outputs": {
+        "room": "04_room/room.json",
+        "room_meshes": {
+          "T100k_1": {
+            "tier": "T100k",
+            "oracle_keep": "04_room/T100k_1/oracle_keep.bin",
+            "frustum_keep": "04_room/T100k_1/run_keep_frustum.bin",
+            "frustum_gpu_keep": "04_room/T100k_1/run_keep_frustum_gpu.bin",
+            "frustum_numpy_agreement": 1.0,
+            "frustum_gpu_agreement": 1.0,
+            "frustum_kept_share": 0.48398010587431695,
+            "frustum_kept_share_by_shell": {
+              "1.25": 0.4116611168032787,
+              "1.75": 0.5562990949453552
+            },
+            "oracle_kept_share": 0.14292499146174864,
+            "visible_outside_frustum_share": 0.0,
+            "mean_ns": {
+              "full": {
+                "gpu": 17101.75,
+                "pick": 0.0,
+                "submit": 146.087646484375,
+                "frame": 17247.837646484375
+              },
+              "full_b": {
+                "gpu": 17100.8125,
+                "pick": 0.0,
+                "submit": 157.60498046875,
+                "frame": 17258.41748046875
+              },
+              "frustum": {
+                "gpu": 8591.6875,
+                "pick": 7285.858154296875,
+                "submit": 672.760009375,
+                "frame": 16550.305663671876
+              },
+              "frustum_gpu": {
+                "gpu": 26376.9375,
+                "pick": 0.0,
+                "submit": 4784.619140625,
+                "frame": 31161.556640625
+              },
+              "oracle": {
+                "gpu": 4850.0,
+                "pick": 899.090576171875,
+                "submit": 405.2734375,
+                "frame": 6154.364013671875
+              }
+            },
+            "oracle_over_frustum": 0.3718580272013211,
+            "frustum_gpu_over_frustum": 1.882838738684144
+          }
+        }
+      },
+      "seconds": 4.4,
+      "metrics": {
+        "room_T100k": 0.628141973
+      },
+      "code_sha256": "13737def8f8e365fee057794795cda93a592bdd90f318e53d5c15a8a0336f134",
+      "resume_sha256": "3776f975b36fff3b95d0ea1d6bbc8b7340b85adf76f14d988bea61e653dd8153",
+      "finished_utc": "2026-11-18T18:49:26+00:00",
+      "binaries": [
+        {
+          "path": "build-variants/x150/bin/nosp_x150_shadow_gpu_net.exe",
+          "sha256": "de2992a7e98c6c85c67f990243ba2b6d283dadb51ce99b69bbf8733e1654a84d",
+          "stage": "room"
+        }
+      ],
+      "paused_s": 0.0
+    },
+    "poses": {
+      "outputs": {
+        "train_poses": {
+          "T100k_1": {
+            "lights": "05_poses/T100k_1/train_lights.csv",
+            "count": 512
+          }
+        }
+      },
+      "seconds": 0.0,
+      "metrics": {},
+      "code_sha256": "13737def8f8e365fee057794795cda93a592bdd90f318e53d5c15a8a0336f134",
+      "resume_sha256": "3776f975b36fff3b95d0ea1d6bbc8b7340b85adf76f14d988bea61e653dd8153",
+      "finished_utc": "2026-11-18T18:49:26+00:00",
+      "binaries": [],
+      "paused_s": 0.0
+    },
+    "labels": {
+      "outputs": {
+        "labels": {
+          "T100k_1": {
+            "heldout_agreement_with_109": 1.0,
+            "train": "06_labels/T100k_1/train_visible.bin"
+          }
+        }
+      },
+      "seconds": 4.6,
+      "metrics": {},
+      "code_sha256": "13737def8f8e365fee057794795cda93a592bdd90f318e53d5c15a8a0336f134",
+      "resume_sha256": "3776f975b36fff3b95d0ea1d6bbc8b7340b85adf76f14d988bea61e653dd8153",
+      "finished_utc": "2026-11-18T18:49:31+00:00",
+      "binaries": [
+        {
+          "path": "build-variants/x150/bin/nosp_x150_shadow_gpu_net.exe",
+          "sha256": "de2992a7e98c6c85c67f990243ba2b6d283dadb51ce99b69bbf8733e1654a84d",
+          "stage": "labels"
+        }
+      ],
+      "paused_s": 0.0
+    },
+    "train": {
+      "outputs": {
+        "networks": {
+          "T100k_1": {
+            "hidden": [
+              128,
+              128
+            ],
+            "device": "cuda",
+            "device_name": "NVIDIA GeForce RTX 3080 Laptop GPU",
+            "cpu_fallback": false,
+            "seconds": 4.287364300000002,
+            "network_rows": 674904000,
+            "seeds": {
+              "1337": {
+                "weights": "07_train/T100k_1/net_seed1337.bin",
+                "sha256": "6a6e4addbc1cbf73ba0a90bf8ce6995fa51fc23dd7d177203ae2d3a1a6069762",
+                "held_rows": "07_train/T100k_1/net_seed1337_held_rows.bin",
+                "parameters": 206136,
+                "val_loss": 0.10104309022426605,
+                "best_step": 935,
+                "steps_run": 1000,
+                "fit_rows": 461,
+                "held_count": 51
+              }
+            },
+            "ladder": {
+              "16x16": {
+                "weights": "07_train/T100k_1/ladder_16x16.bin",
+                "sha256": "a8d21f381018dc4d05cb3749b48fa7b20c160d87124425b8bec4fc8a0e9ccdf8",
+                "held_rows": "07_train/T100k_1/ladder_16x16_held_rows.bin",
+                "parameters": 25256,
+                "val_loss": 0.16963446140289307,
+                "best_step": 1000,
+                "steps_run": 1000,
+                "fit_rows": 461,
+                "held_count": 51,
+                "hidden": [
+                  16,
+                  16
+                ],
+                "seconds": 2.802717399999999,
+                "network_rows": 674904000
+              }
+            }
+          }
+        },
+        "train_network_rows": 1349808000
+      },
+      "seconds": 9.7,
+      "metrics": {},
+      "code_sha256": "13737def8f8e365fee057794795cda93a592bdd90f318e53d5c15a8a0336f134",
+      "resume_sha256": "3776f975b36fff3b95d0ea1d6bbc8b7340b85adf76f14d988bea61e653dd8153",
+      "finished_utc": "2026-11-18T18:49:41+00:00",
+      "binaries": [],
+      "paused_s": 0.0
+    },
+    "masks": {
+      "outputs": {
+        "masks": {
+          "T100k_1": {
+            "seeds": {
+              "1337": {
+                "tau": 4.632757788503028e-10,
+                "expected_prob": "08_masks/T100k_1/expected_prob_seed1337.bin",
+                "expected_keep": "08_masks/T100k_1/expected_keep_seed1337.bin",
+                "cpu_check_poses": 64,
+                "cpu_check_max_difference": 3.039836883544922e-06,
+                "infer_device": "cuda",
+                "infer_device_name": "NVIDIA GeForce RTX 3080 Laptop GPU",
+                "infer_seconds": 0.002013699999999119,
+                "network_rows": 262056,
+                "kept_share_heldout": 0.36595478995901637,
+                "frustum_kept_share_heldout": 0.48398010587431695,
+                "oracle_kept_share_heldout": 0.14292499146174864,
+                "hole_share_heldout": 0.0007840794533846096,
+                "hole_groups_per_pose": 0.1640625,
+                "reasons": []
+              }
+            },
+            "ladder": {
+              "16x16": {
+                "tau": 0.0009466453338973224,
+                "expected_prob": "08_masks/T100k_1/expected_prob_ladder_16x16.bin",
+                "expected_keep": "08_masks/T100k_1/expected_keep_ladder_16x16.bin",
+                "cpu_check_poses": 64,
+                "cpu_check_max_difference": 3.5762786865234375e-07,
+                "infer_device": "cuda",
+                "infer_device_name": "NVIDIA GeForce RTX 3080 Laptop GPU",
+                "infer_seconds": 0.0013082999999980416,
+                "network_rows": 262056,
+                "kept_share_heldout": 0.41163443476775957,
+                "frustum_kept_share_heldout": 0.48398010587431695,
+                "oracle_kept_share_heldout": 0.14292499146174864,
+                "hole_share_heldout": 0.002165552776014636,
+                "hole_groups_per_pose": 0.453125,
+                "reasons": [],
+                "parameters": 25256,
+                "hidden": [
+                  16,
+                  16
+                ]
+              }
+            },
+            "const": {
+              "probs": "08_masks/T100k_1/const_probs.bin",
+              "kept_share_heldout": 0.4694917605874317,
+              "hole_share_heldout": 0.000336034051450547
+            }
+          }
+        },
+        "prediction_provenance": [
+          {
+            "unit": "T100k_1/seed1337",
+            "kind": "keep network evaluated on the GPU (compute shader)",
+            "predictions": "08_masks/T100k_1/expected_keep_seed1337.bin",
+            "model": "07_train/T100k_1/net_seed1337.bin",
+            "model_sha256": "6a6e4addbc1cbf73ba0a90bf8ce6995fa51fc23dd7d177203ae2d3a1a6069762"
+          }
+        ],
+        "masks_network_rows": 524112
+      },
+      "seconds": 0.1,
+      "metrics": {},
+      "code_sha256": "13737def8f8e365fee057794795cda93a592bdd90f318e53d5c15a8a0336f134",
+      "resume_sha256": "3776f975b36fff3b95d0ea1d6bbc8b7340b85adf76f14d988bea61e653dd8153",
+      "finished_utc": "2026-11-18T18:49:41+00:00",
+      "binaries": [],
+      "paused_s": 0.0
+    },
+    "draw": {
+      "outputs": {
+        "drawn": {
+          "T100k_1": {
+            "shadow": "09_draw/T100k_1/run_shadow.csv",
+            "decisions": "09_draw/T100k_1/run_decisions.csv",
+            "header": {
+              "tool": "nosp_x150_shadow_gpu_net",
+              "renderer": "NVIDIA GeForce RTX 3080 Laptop GPU/PCIe/SSE2",
+              "vendor": "NVIDIA Corporation",
+              "gl": "4.3",
+              "indirect_count": "1",
+              "power_start": "1",
+              "power_end": "1",
+              "allow_battery": "0",
+              "adjacent_same_mesh": "0",
+              "order_seed": "20261309",
+              "warmup": "5",
+              "repeats": "3",
+              "draws": "64",
+              "ns_per": "frame",
+              "map": "1024",
+              "fovy": "30",
+              "near": "0.0610049",
+              "far": "24.402",
+              "radius": "1.2201",
+              "poses": "128",
+              "groups": "1464",
+              "triangles": "92507",
+              "pick_checksum": "9577984",
+              "discrete_exports": "1"
+            },
+            "seeds": {
+              "1337": {
+                "keep": "09_draw/T100k_1/run_keep_net_seed1337.bin",
+                "prob_max_difference": 2.5033950805664062e-06,
+                "mismatch_clear": 0,
+                "mismatch_tied": 0,
+                "kept_share": 0.36595478995901637,
+                "hole_share": 0.0007840794533846096,
+                "hole_groups_per_pose": 0.1640625
+              }
+            },
+            "const_kept_share": 0.4694917605874317,
+            "const_hole_share": 0.000336034051450547,
+            "frustum_gpu_kept_share": 0.48398010587431695
+          }
+        }
+      },
+      "seconds": 20.9,
+      "metrics": {},
+      "code_sha256": "13737def8f8e365fee057794795cda93a592bdd90f318e53d5c15a8a0336f134",
+      "resume_sha256": "3776f975b36fff3b95d0ea1d6bbc8b7340b85adf76f14d988bea61e653dd8153",
+      "finished_utc": "2026-11-18T18:50:02+00:00",
+      "binaries": [
+        {
+          "path": "build-variants/x150/bin/nosp_x150_shadow_gpu_net.exe",
+          "sha256": "de2992a7e98c6c85c67f990243ba2b6d283dadb51ce99b69bbf8733e1654a84d",
+          "stage": "draw"
+        }
+      ],
+      "paused_s": 0.0
+    },
+    "score": {
+      "outputs": {
+        "tier_scores": "10_score/scores.json"
+      },
+      "seconds": 0.0,
+      "metrics": {
+        "median_ratio_vs_frustum_T100k": 7.124753642,
+        "ci_upper_vs_frustum_T100k": 7.623886095,
+        "median_ratio_vs_frustum_gpu_T100k": 3.738929677,
+        "ci_upper_vs_frustum_gpu_T100k": 3.881438609,
+        "aa_pooled_ratio_T100k": 1.000112187,
+        "aa_pooled_half_width_T100k": 0.000272582
+      },
+      "code_sha256": "13737def8f8e365fee057794795cda93a592bdd90f318e53d5c15a8a0336f134",
+      "resume_sha256": "3776f975b36fff3b95d0ea1d6bbc8b7340b85adf76f14d988bea61e653dd8153",
+      "finished_utc": "2026-11-18T18:50:02+00:00",
+      "binaries": [],
+      "paused_s": 0.0
+    },
+    "summary": {
+      "outputs": {
+        "_decision": {
+          "verdict": "FAIL",
+          "passed": 0,
+          "total": 1,
+          "report": "11_summary/gate_summary.md",
+          "detail": "every tier must satisfy median_ratio_vs_frustum < 1 and ci_upper_vs_frustum < 1 and median_ratio_vs_frustum_gpu < 1 and ci_upper_vs_frustum_gpu < 1: 0/1 pass; Gate PROPOSED 2026-11-18 by the builder from the owner's brief for todo gpu-infer-rerun-109 (the live network kept, evaluated on the GPU, its answer staying on the GPU, inference inside the gated time, a strong baseline, holes reported and not gated); NOT declared: the owner confirms it before the full run (plan_shadow_caster_gpu_network.md section 2). UNEARNED PASS, recorded with the verdict kept: T100k: the constant keep list (1.8793) is at least as fast as the network (7.1248)"
+        }
+      },
+      "seconds": 0.0,
+      "metrics": {},
+      "code_sha256": "13737def8f8e365fee057794795cda93a592bdd90f318e53d5c15a8a0336f134",
+      "resume_sha256": "3776f975b36fff3b95d0ea1d6bbc8b7340b85adf76f14d988bea61e653dd8153",
+      "finished_utc": "2026-11-18T18:50:02+00:00",
+      "binaries": [],
+      "paused_s": 0.0
+    }
+  }
+}

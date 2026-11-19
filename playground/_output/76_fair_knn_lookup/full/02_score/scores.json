@@ -1,0 +1,902 @@
+{
+ "high_depth_complexity": {
+  "mesh": "high_depth_complexity",
+  "k": 15,
+  "beta": 1,
+  "lam": 0.0,
+  "ratio_vs_sah": 0.9694471818243667,
+  "ci_upper": 0.9750179847605405,
+  "panel_beaten": 8,
+  "panel_members": 8,
+  "panel_beaten_fraction": 1.0,
+  "best_member": "default-sah",
+  "ratio_vs_best_member": 0.96944717478487,
+  "ci_lower": 0.9635456613554962,
+  "cap_views": 216,
+  "cap_directions": 36,
+  "interleaved": {
+   "k": 3,
+   "beta": 0.5,
+   "lam": 0.0,
+   "train_views": 1296,
+   "held_views": 144,
+   "ratio_vs_sah": 0.9522960068146837,
+   "best_constant_plane": 0,
+   "best_constant_ratio": 1.0
+  },
+  "best_constant_plane": 72,
+  "best_constant_ratio": 1.0630286349385563,
+  "oracle_ratio": 0.8464213903884565,
+  "vote_ratio": 0.9546899278562024,
+  "classifier_worst_seed": 42,
+  "classifier_ratio_worst": 0.9774305116826502,
+  "classifier_ci": [
+   0.9774305116826502,
+   0.9751725533497407,
+   0.9798641861299856
+  ],
+  "classifier_seed_ratios": {
+   "1337": 0.9765353897226505,
+   "7": 0.9765640795290608,
+   "42": 0.9774305116826502
+  },
+  "lookup_vs_classifier": [
+   0.991832330009281,
+   0.9842689476256536,
+   0.9985896344500755
+  ],
+  "member_ratios": {
+   "default-sah": 1.0000000072613515,
+   "flatbvh-sah": 1.0318742857885403,
+   "tinybvh": 1.0000000072613515,
+   "bvh-index": 1.0172228631964169,
+   "uniform-grid": 4.430830945890582,
+   "rtree": 3.8516244155722705,
+   "pca-oriented": 2.2199132379532753,
+   "lbvh": 1.0888735175582076
+  },
+  "rank_among_panel_plus_lookup": "1 of 9",
+  "per_shell": {
+   "lookup": {
+    "0": 0.9939260347237698,
+    "1": 0.9543057325259267,
+    "2": 0.9400388298075997,
+    "3": 0.9395740022757608,
+    "4": 0.9745068640393052,
+    "5": 0.9916940630109357
+   },
+   "vote": {
+    "0": 0.9909978955416862,
+    "1": 0.941032962711224,
+    "2": 0.880423015047503,
+    "3": 0.9284526873142166,
+    "4": 0.9727334284942134,
+    "5": 0.9916940630109357
+   },
+   "classifier_worst": {
+    "0": 0.9909978955416862,
+    "1": 0.9985851134842755,
+    "2": 0.8993186241598154,
+    "3": 0.9284526873142166,
+    "4": 0.9726729704642672,
+    "5": 0.9910972292153142
+   },
+   "constant": {
+    "0": 1.0719198774154486,
+    "1": 1.0667921955186743,
+    "2": 1.0552605972717293,
+    "3": 1.0328975492497003,
+    "4": 1.0134317589864055,
+    "5": 1.0040037600456269
+   }
+  },
+  "not_charged": {
+   "fit_views": 1224,
+   "stored_cost_bytes": 1498176,
+   "tree_rebuilds": 0,
+   "inference": "not timed; the lookup reads stored counted costs",
+   "classifier_training": "not charged here; trained by idea 51's trainer, not timed"
+  },
+  "seconds": 9.9
+ },
+ "elongated_diagonal": {
+  "mesh": "elongated_diagonal",
+  "k": 5,
+  "beta": 0.5,
+  "lam": 0.5,
+  "ratio_vs_sah": 0.9949741521000683,
+  "ci_upper": 0.9970344533279767,
+  "panel_beaten": 6,
+  "panel_members": 8,
+  "panel_beaten_fraction": 0.75,
+  "best_member": "tinybvh",
+  "ratio_vs_best_member": 1.027501483238625,
+  "ci_lower": 0.9927267717625189,
+  "cap_views": 216,
+  "cap_directions": 36,
+  "interleaved": {
+   "k": 1,
+   "beta": 0.5,
+   "lam": 2.0,
+   "train_views": 1296,
+   "held_views": 144,
+   "ratio_vs_sah": 0.9925324571123797,
+   "best_constant_plane": 0,
+   "best_constant_ratio": 1.0
+  },
+  "best_constant_plane": 0,
+  "best_constant_ratio": 1.0,
+  "oracle_ratio": 0.9927961624020581,
+  "vote_ratio": 0.9941260942450671,
+  "classifier_worst_seed": 7,
+  "classifier_ratio_worst": 0.9945462257388831,
+  "classifier_ci": [
+   0.9945462257388831,
+   0.992245711620284,
+   0.9967376127345516
+  ],
+  "classifier_seed_ratios": {
+   "1337": 0.9945336664317304,
+   "7": 0.9945462257388831,
+   "42": 0.9944324409292419
+  },
+  "lookup_vs_classifier": [
+   1.0004302729728498,
+   0.9995446345697296,
+   1.0015588723801643
+  ],
+  "member_ratios": {
+   "default-sah": 1.000000007469785,
+   "flatbvh-sah": 1.0693668068405646,
+   "tinybvh": 0.9683432757332551,
+   "bvh-index": 0.9879269233202346,
+   "uniform-grid": 1.3744713453410298,
+   "rtree": 4.035495115534807,
+   "pca-oriented": 1.0925638806117874,
+   "lbvh": 1.315129480606528
+  },
+  "rank_among_panel_plus_lookup": "3 of 9",
+  "per_shell": {
+   "lookup": {
+    "0": 0.9937897735682446,
+    "1": 0.9949706052300461,
+    "2": 0.9952860077330643,
+    "3": 0.9957947938713152,
+    "4": 1.0005288844286515,
+    "5": 0.9999036766997417
+   },
+   "vote": {
+    "0": 0.9921631682189587,
+    "1": 0.9940730857874943,
+    "2": 0.9952087720367799,
+    "3": 0.996087632702493,
+    "4": 1.0008265272545438,
+    "5": 1.0023792296853482
+   },
+   "classifier_worst": {
+    "0": 0.9930607173160589,
+    "1": 0.9947190629971684,
+    "2": 0.9949223945698997,
+    "3": 0.995768031863045,
+    "4": 1.0000663844537359,
+    "5": 1.0006689882468478
+   },
+   "constant": {
+    "0": 1.0,
+    "1": 1.0,
+    "2": 1.0,
+    "3": 1.0,
+    "4": 1.0,
+    "5": 1.0
+   }
+  },
+  "not_charged": {
+   "fit_views": 1224,
+   "stored_cost_bytes": 1498176,
+   "tree_rebuilds": 0,
+   "inference": "not timed; the lookup reads stored counted costs",
+   "classifier_training": "not charged here; trained by idea 51's trainer, not timed"
+  },
+  "seconds": 9.6
+ },
+ "ellipsoid_cluster": {
+  "mesh": "ellipsoid_cluster",
+  "k": 5,
+  "beta": 1,
+  "lam": 2.0,
+  "ratio_vs_sah": 0.9547143506245264,
+  "ci_upper": 0.957606558013158,
+  "panel_beaten": 8,
+  "panel_members": 8,
+  "panel_beaten_fraction": 1.0,
+  "best_member": "tinybvh",
+  "ratio_vs_best_member": 0.9605625901509931,
+  "ci_lower": 0.9521061273909462,
+  "cap_views": 216,
+  "cap_directions": 36,
+  "interleaved": {
+   "k": 3,
+   "beta": 0.5,
+   "lam": 0.0,
+   "train_views": 1296,
+   "held_views": 144,
+   "ratio_vs_sah": 0.9567721044954687,
+   "best_constant_plane": 70,
+   "best_constant_ratio": 0.9840838504726296
+  },
+  "best_constant_plane": 70,
+  "best_constant_ratio": 0.9931150632349124,
+  "oracle_ratio": 0.9510506638961224,
+  "vote_ratio": 0.9551956517320238,
+  "classifier_worst_seed": 1337,
+  "classifier_ratio_worst": 0.9516714418148747,
+  "classifier_ci": [
+   0.9516714418148747,
+   0.9497693241056114,
+   0.9535565054900578
+  ],
+  "classifier_seed_ratios": {
+   "1337": 0.9516714418148747,
+   "7": 0.9516264525078857,
+   "42": 0.9516481081492159
+  },
+  "lookup_vs_classifier": [
+   1.0031974362957121,
+   1.0012957535874476,
+   1.0054489188484643
+  ],
+  "member_ratios": {
+   "default-sah": 0.9999999944142082,
+   "flatbvh-sah": 1.0865467421564143,
+   "tinybvh": 0.9939116517898668,
+   "bvh-index": 0.9966530647028288,
+   "uniform-grid": 1.1573498774641693,
+   "rtree": 5.322087043048979,
+   "pca-oriented": 1.2259279877847218,
+   "lbvh": 1.0547179720608042
+  },
+  "rank_among_panel_plus_lookup": "1 of 9",
+  "per_shell": {
+   "lookup": {
+    "0": 0.9380825942555941,
+    "1": 0.9634876235980465,
+    "2": 0.9674714312945996,
+    "3": 0.9804552616445209,
+    "4": 0.990576834647484,
+    "5": 0.9980642526358441
+   },
+   "vote": {
+    "0": 0.9394072305181611,
+    "1": 0.963836758523972,
+    "2": 0.9654150147790925,
+    "3": 0.9805091387622157,
+    "4": 0.9916376919010919,
+    "5": 0.9986928624586209
+   },
+   "classifier_worst": {
+    "0": 0.9335799635741385,
+    "1": 0.9624515720961999,
+    "2": 0.9640354338289387,
+    "3": 0.9772595510961842,
+    "4": 0.9897611064307259,
+    "5": 0.9961883653336745
+   },
+   "constant": {
+    "0": 0.9873975223699751,
+    "1": 0.9991730586164479,
+    "2": 0.995161640266169,
+    "3": 0.9966561081948987,
+    "4": 0.9965984149058076,
+    "5": 0.9995360160054442
+   }
+  },
+  "not_charged": {
+   "fit_views": 1224,
+   "stored_cost_bytes": 1498176,
+   "tree_rebuilds": 0,
+   "inference": "not timed; the lookup reads stored counted costs",
+   "classifier_training": "not charged here; trained by idea 51's trainer, not timed"
+  },
+  "seconds": 8.9
+ },
+ "curved_torus": {
+  "mesh": "curved_torus",
+  "k": 1,
+  "beta": 0.5,
+  "lam": 2.0,
+  "ratio_vs_sah": 1.0020163880903892,
+  "ci_upper": 1.0052397246140607,
+  "panel_beaten": 5,
+  "panel_members": 8,
+  "panel_beaten_fraction": 0.625,
+  "best_member": "uniform-grid",
+  "ratio_vs_best_member": 1.1285263557024192,
+  "ci_lower": 0.9990391731870985,
+  "cap_views": 216,
+  "cap_directions": 36,
+  "interleaved": {
+   "k": 3,
+   "beta": 0.5,
+   "lam": 8.0,
+   "train_views": 1296,
+   "held_views": 144,
+   "ratio_vs_sah": 0.9741101012136989,
+   "best_constant_plane": 0,
+   "best_constant_ratio": 1.0
+  },
+  "best_constant_plane": 126,
+  "best_constant_ratio": 1.0000591299132673,
+  "oracle_ratio": 0.9959005744648611,
+  "vote_ratio": 1.0053583726366617,
+  "classifier_worst_seed": 42,
+  "classifier_ratio_worst": 1.0131318214234422,
+  "classifier_ci": [
+   1.0131318214234422,
+   1.008443402181277,
+   1.0180036175919263
+  ],
+  "classifier_seed_ratios": {
+   "1337": 1.0092055124666617,
+   "7": 1.0111876233815376,
+   "42": 1.0131318214234422
+  },
+  "lookup_vs_classifier": [
+   0.9890286405993686,
+   0.9852821332275111,
+   0.9924315208314964
+  ],
+  "member_ratios": {
+   "default-sah": 0.9999999977695507,
+   "flatbvh-sah": 1.1147744458682134,
+   "tinybvh": 1.0405677204201833,
+   "bvh-index": 0.9547480613701709,
+   "uniform-grid": 0.8878980832190777,
+   "rtree": 3.776891720971275,
+   "pca-oriented": 1.1007216035695853,
+   "lbvh": 1.1735777875333595
+  },
+  "rank_among_panel_plus_lookup": "4 of 9",
+  "per_shell": {
+   "lookup": {
+    "0": 1.0059088548397639,
+    "1": 0.9990525219284817,
+    "2": 0.9980560078870949,
+    "3": 0.9989220074149084,
+    "4": 1.0008840576758062,
+    "5": 1.0037097342685664
+   },
+   "vote": {
+    "0": 1.006042550193113,
+    "1": 1.0071737180571987,
+    "2": 1.0014322474747102,
+    "3": 1.001087410626752,
+    "4": 1.003946947816145,
+    "5": 0.9950496402098684
+   },
+   "classifier_worst": {
+    "0": 1.016330912648366,
+    "1": 1.0136152339463493,
+    "2": 1.0077018921711325,
+    "3": 1.0040119089150303,
+    "4": 1.0064554583236602,
+    "5": 0.9970930291861869
+   },
+   "constant": {
+    "0": 1.0000786717151062,
+    "1": 1.0000497474920274,
+    "2": 1.0000814478908964,
+    "3": 0.9999059344095566,
+    "4": 1.000036835736492,
+    "5": 1.0
+   }
+  },
+  "not_charged": {
+   "fit_views": 1224,
+   "stored_cost_bytes": 1498176,
+   "tree_rebuilds": 0,
+   "inference": "not timed; the lookup reads stored counted costs",
+   "classifier_training": "not charged here; trained by idea 51's trainer, not timed"
+  },
+  "seconds": 9.0
+ },
+ "suzane_lvl_1": {
+  "mesh": "suzane_lvl_1",
+  "k": 3,
+  "beta": 0.5,
+  "lam": 0.0,
+  "ratio_vs_sah": 0.9476742228416218,
+  "ci_upper": 0.9543046203644188,
+  "panel_beaten": 7,
+  "panel_members": 8,
+  "panel_beaten_fraction": 0.875,
+  "best_member": "uniform-grid",
+  "ratio_vs_best_member": 1.2388598161811082,
+  "ci_lower": 0.9411602536616211,
+  "cap_views": 216,
+  "cap_directions": 36,
+  "interleaved": {
+   "k": 3,
+   "beta": 0.5,
+   "lam": 0.0,
+   "train_views": 1296,
+   "held_views": 144,
+   "ratio_vs_sah": 0.968592821748859,
+   "best_constant_plane": 130,
+   "best_constant_ratio": 0.9843757386270106
+  },
+  "best_constant_plane": 130,
+  "best_constant_ratio": 0.9893554416636132,
+  "oracle_ratio": 0.9405733615838531,
+  "vote_ratio": 0.9531867455398954,
+  "classifier_worst_seed": 42,
+  "classifier_ratio_worst": 0.9576530768244012,
+  "classifier_ci": [
+   0.9576530768244012,
+   0.948113165665312,
+   0.9676458249201053
+  ],
+  "classifier_seed_ratios": {
+   "1337": 0.953098358615834,
+   "7": 0.9557407568666589,
+   "42": 0.9576530768244012
+  },
+  "lookup_vs_classifier": [
+   0.9895798862612447,
+   0.9825567631795715,
+   0.9956282439978256
+  ],
+  "member_ratios": {
+   "default-sah": 1.0000000040862984,
+   "flatbvh-sah": 1.0635486350636991,
+   "tinybvh": 0.9714788061709357,
+   "bvh-index": 0.961568841048557,
+   "uniform-grid": 0.7649567856377076,
+   "rtree": 6.590181943784578,
+   "pca-oriented": 1.3712897663327823,
+   "lbvh": 1.062438763273953
+  },
+  "rank_among_panel_plus_lookup": "2 of 9",
+  "per_shell": {
+   "lookup": {
+    "0": 0.9237484546062169,
+    "1": 0.962453588050148,
+    "2": 0.979369899547542,
+    "3": 0.9871285658374089,
+    "4": 0.9974444030143332,
+    "5": 0.9986805723727443
+   },
+   "vote": {
+    "0": 0.9332619786000353,
+    "1": 0.9650639117488359,
+    "2": 0.9790787786587289,
+    "3": 0.987765234535803,
+    "4": 0.9972277372193961,
+    "5": 1.000540099195958
+   },
+   "classifier_worst": {
+    "0": 0.9408309911062099,
+    "1": 0.9676969507241469,
+    "2": 0.9784827444100761,
+    "3": 0.9880156091377591,
+    "4": 0.9955291682598125,
+    "5": 1.0011541943570754
+   },
+   "constant": {
+    "0": 0.9894018714550835,
+    "1": 0.9890503300712452,
+    "2": 0.9881223291969795,
+    "3": 0.9892603439851275,
+    "4": 0.9932734394548528,
+    "5": 0.9983204821578173
+   }
+  },
+  "not_charged": {
+   "fit_views": 1224,
+   "stored_cost_bytes": 1498176,
+   "tree_rebuilds": 0,
+   "inference": "not timed; the lookup reads stored counted costs",
+   "classifier_training": "not charged here; trained by idea 51's trainer, not timed"
+  },
+  "seconds": 8.8
+ },
+ "bunny": {
+  "mesh": "bunny",
+  "k": 5,
+  "beta": 1,
+  "lam": 2.0,
+  "ratio_vs_sah": 0.9949031626507504,
+  "ci_upper": 0.9963893045956947,
+  "panel_beaten": 6,
+  "panel_members": 8,
+  "panel_beaten_fraction": 0.75,
+  "best_member": "tinybvh",
+  "ratio_vs_best_member": 1.0057456644262481,
+  "ci_lower": 0.9932361185217976,
+  "cap_views": 216,
+  "cap_directions": 36,
+  "interleaved": {
+   "k": 1,
+   "beta": 0.5,
+   "lam": 0.5,
+   "train_views": 1296,
+   "held_views": 144,
+   "ratio_vs_sah": 0.9902978956141996,
+   "best_constant_plane": 0,
+   "best_constant_ratio": 1.0
+  },
+  "best_constant_plane": 0,
+  "best_constant_ratio": 1.0,
+  "oracle_ratio": 0.9865673792726919,
+  "vote_ratio": 0.9949513139035775,
+  "classifier_worst_seed": 7,
+  "classifier_ratio_worst": 1.0017385923995736,
+  "classifier_ci": [
+   1.0017385923995736,
+   0.999094991176035,
+   1.004658438289925
+  ],
+  "classifier_seed_ratios": {
+   "1337": 0.9959723622234911,
+   "7": 1.0017385923995736,
+   "42": 0.9970840266014993
+  },
+  "lookup_vs_classifier": [
+   0.9931764336517679,
+   0.989287977099191,
+   0.9965806768248313
+  ],
+  "member_ratios": {
+   "default-sah": 1.0000000102546749,
+   "flatbvh-sah": 1.0586196975846982,
+   "tinybvh": 0.9892194397062769,
+   "bvh-index": 0.9935869005102987,
+   "uniform-grid": 1.1543393999271117,
+   "rtree": 5.824294271690277,
+   "pca-oriented": 1.4718799190456764,
+   "lbvh": 1.1256719610509565
+  },
+  "rank_among_panel_plus_lookup": "3 of 9",
+  "per_shell": {
+   "lookup": {
+    "0": 0.9938249393409418,
+    "1": 0.9946100094602628,
+    "2": 0.997949192028276,
+    "3": 0.9980364566313293,
+    "4": 0.9980984082696089,
+    "5": 1.0000698717072443
+   },
+   "vote": {
+    "0": 0.9941941596048968,
+    "1": 0.9936471605523569,
+    "2": 0.9983441310547246,
+    "3": 1.0006713791060402,
+    "4": 0.9982758888380003,
+    "5": 1.0008602753558293
+   },
+   "classifier_worst": {
+    "0": 1.0040124010319924,
+    "1": 0.9999487198086733,
+    "2": 0.9993331213335139,
+    "3": 0.9963900883951348,
+    "4": 0.9991542431134667,
+    "5": 1.0004482049547174
+   },
+   "constant": {
+    "0": 1.0,
+    "1": 1.0,
+    "2": 1.0,
+    "3": 1.0,
+    "4": 1.0,
+    "5": 1.0
+   }
+  },
+  "not_charged": {
+   "fit_views": 1224,
+   "stored_cost_bytes": 1498176,
+   "tree_rebuilds": 0,
+   "inference": "not timed; the lookup reads stored counted costs",
+   "classifier_training": "not charged here; trained by idea 51's trainer, not timed"
+  },
+  "seconds": 8.8
+ },
+ "dragon_res4": {
+  "mesh": "dragon_res4",
+  "k": 3,
+  "beta": 1,
+  "lam": 2.0,
+  "ratio_vs_sah": 0.9722328340229248,
+  "ci_upper": 0.977902908503722,
+  "panel_beaten": 8,
+  "panel_members": 8,
+  "panel_beaten_fraction": 1.0,
+  "best_member": "bvh-index",
+  "ratio_vs_best_member": 0.9848561301540217,
+  "ci_lower": 0.9664368257117284,
+  "cap_views": 216,
+  "cap_directions": 36,
+  "interleaved": {
+   "k": 15,
+   "beta": 0.5,
+   "lam": 2.0,
+   "train_views": 1296,
+   "held_views": 144,
+   "ratio_vs_sah": 0.967038229815321,
+   "best_constant_plane": 18,
+   "best_constant_ratio": 0.9791635594607548
+  },
+  "best_constant_plane": 18,
+  "best_constant_ratio": 0.97592458858573,
+  "oracle_ratio": 0.9686220179359527,
+  "vote_ratio": 0.9723283812930376,
+  "classifier_worst_seed": 1337,
+  "classifier_ratio_worst": 0.9732399945453905,
+  "classifier_ci": [
+   0.9732399945453905,
+   0.9677244376211871,
+   0.978750506112081
+  ],
+  "classifier_seed_ratios": {
+   "1337": 0.9732399945453905,
+   "7": 0.9715657663719526,
+   "42": 0.9729711999885456
+  },
+  "lookup_vs_classifier": [
+   0.9989651468002647,
+   0.9976606081885931,
+   1.000289789223721
+  ],
+  "member_ratios": {
+   "default-sah": 1.000000002080191,
+   "flatbvh-sah": 1.048201356662505,
+   "tinybvh": 1.0245046090997416,
+   "bvh-index": 0.9871825988135721,
+   "uniform-grid": 1.331909199156375,
+   "rtree": 6.563668013290858,
+   "pca-oriented": 1.5294583640914345,
+   "lbvh": 1.1691988872894474
+  },
+  "rank_among_panel_plus_lookup": "1 of 9",
+  "per_shell": {
+   "lookup": {
+    "0": 0.9652526117316539,
+    "1": 0.9755225313188111,
+    "2": 0.9813345383680955,
+    "3": 0.9862685631567596,
+    "4": 0.9892804842927496,
+    "5": 0.9981334324899236
+   },
+   "vote": {
+    "0": 0.9652931721247799,
+    "1": 0.9753342809339092,
+    "2": 0.9814424971034893,
+    "3": 0.9873030553162132,
+    "4": 0.9920480806498841,
+    "5": 0.9992465736428449
+   },
+   "classifier_worst": {
+    "0": 0.9650663385120769,
+    "1": 0.9793213332053956,
+    "2": 0.9806930745463924,
+    "3": 0.987437725740223,
+    "4": 0.9876630795054485,
+    "5": 0.998522311105052
+   },
+   "constant": {
+    "0": 0.9697609528172761,
+    "1": 0.9796774679155534,
+    "2": 0.9829934919412571,
+    "3": 0.9872249731084457,
+    "4": 0.9874698249302603,
+    "5": 0.9974553603390736
+   }
+  },
+  "not_charged": {
+   "fit_views": 1224,
+   "stored_cost_bytes": 1498176,
+   "tree_rebuilds": 0,
+   "inference": "not timed; the lookup reads stored counted costs",
+   "classifier_training": "not charged here; trained by idea 51's trainer, not timed"
+  },
+  "seconds": 8.8
+ },
+ "dragon_res3": {
+  "mesh": "dragon_res3",
+  "k": 3,
+  "beta": 1,
+  "lam": 0.0,
+  "ratio_vs_sah": 0.9868314298133156,
+  "ci_upper": 0.9900220255004892,
+  "panel_beaten": 8,
+  "panel_members": 8,
+  "panel_beaten_fraction": 1.0,
+  "best_member": "bvh-index",
+  "ratio_vs_best_member": 0.9989760626642941,
+  "ci_lower": 0.9835705292478211,
+  "cap_views": 216,
+  "cap_directions": 36,
+  "interleaved": {
+   "k": 3,
+   "beta": 1,
+   "lam": 8.0,
+   "train_views": 1296,
+   "held_views": 144,
+   "ratio_vs_sah": 0.9816790151041268,
+   "best_constant_plane": 19,
+   "best_constant_ratio": 0.9917002687325904
+  },
+  "best_constant_plane": 19,
+  "best_constant_ratio": 0.9846431182683751,
+  "oracle_ratio": 0.9800633206908814,
+  "vote_ratio": 0.9867069700138384,
+  "classifier_worst_seed": 7,
+  "classifier_ratio_worst": 0.988046777984446,
+  "classifier_ci": [
+   0.988046777984446,
+   0.9847111084102287,
+   0.9915176042953502
+  ],
+  "classifier_seed_ratios": {
+   "1337": 0.9866749868862886,
+   "7": 0.988046777984446,
+   "42": 0.9855606819362432
+  },
+  "lookup_vs_classifier": [
+   0.9987699487532266,
+   0.9964428624626493,
+   1.0010959397444057
+  ],
+  "member_ratios": {
+   "default-sah": 1.0000000041317485,
+   "flatbvh-sah": 1.2608922196193542,
+   "tinybvh": 1.0289861938634286,
+   "bvh-index": 0.9878429190599539,
+   "uniform-grid": 1.7933366689274302,
+   "rtree": 7.072775397514911,
+   "pca-oriented": 1.541911104921509,
+   "lbvh": 1.1887601794811893
+  },
+  "rank_among_panel_plus_lookup": "1 of 9",
+  "per_shell": {
+   "lookup": {
+    "0": 0.9827861298898978,
+    "1": 0.988627355001036,
+    "2": 0.9930324150822264,
+    "3": 0.9959505598609755,
+    "4": 0.9958193916104667,
+    "5": 1.0002063847589047
+   },
+   "vote": {
+    "0": 0.9825435952210066,
+    "1": 0.9873669826286287,
+    "2": 0.9951730199127939,
+    "3": 0.9979629770607606,
+    "4": 0.9975221328226339,
+    "5": 1.0010462864208176
+   },
+   "classifier_worst": {
+    "0": 0.9821762118740882,
+    "1": 0.993141327305578,
+    "2": 0.9937065093658832,
+    "3": 0.9981624875046303,
+    "4": 0.9943598931282254,
+    "5": 1.000609531346391
+   },
+   "constant": {
+    "0": 0.9800906521963118,
+    "1": 0.9872831743650153,
+    "2": 0.9902871765812686,
+    "3": 0.9951916786436247,
+    "4": 0.9931509078450442,
+    "5": 0.9990905027281564
+   }
+  },
+  "not_charged": {
+   "fit_views": 1224,
+   "stored_cost_bytes": 1498176,
+   "tree_rebuilds": 0,
+   "inference": "not timed; the lookup reads stored counted costs",
+   "classifier_training": "not charged here; trained by idea 51's trainer, not timed"
+  },
+  "seconds": 8.7
+ },
+ "crytek_sponza": {
+  "mesh": "crytek_sponza",
+  "k": 1,
+  "beta": 0.5,
+  "lam": 0.0,
+  "ratio_vs_sah": 0.9178587935075297,
+  "ci_upper": 0.921320454305415,
+  "panel_beaten": 6,
+  "panel_members": 8,
+  "panel_beaten_fraction": 0.75,
+  "best_member": "uniform-grid",
+  "ratio_vs_best_member": 1.8081030832275606,
+  "ci_lower": 0.9143706206442991,
+  "cap_views": 216,
+  "cap_directions": 36,
+  "interleaved": {
+   "k": 1,
+   "beta": 0.5,
+   "lam": 0.0,
+   "train_views": 1296,
+   "held_views": 144,
+   "ratio_vs_sah": 0.9329160481366329,
+   "best_constant_plane": 83,
+   "best_constant_ratio": 0.9393119852920627
+  },
+  "best_constant_plane": 83,
+  "best_constant_ratio": 0.9192102671830984,
+  "oracle_ratio": 0.9174238605892004,
+  "vote_ratio": 0.9192102671830984,
+  "classifier_worst_seed": 1337,
+  "classifier_ratio_worst": 0.9192102671830984,
+  "classifier_ci": [
+   0.9192102671830984,
+   0.9155789545747415,
+   0.9228795773125692
+  ],
+  "classifier_seed_ratios": {
+   "1337": 0.9192102671830984,
+   "7": 0.9192102671830984,
+   "42": 0.9192102671830984
+  },
+  "lookup_vs_classifier": [
+   0.99852974479962,
+   0.9969084553586087,
+   0.9998297483918047
+  ],
+  "member_ratios": {
+   "default-sah": 1.0000000062354821,
+   "flatbvh-sah": 2.96591035427032,
+   "tinybvh": 0.9198014025562531,
+   "bvh-index": 0.8832557792046781,
+   "uniform-grid": 0.5076363189808308,
+   "rtree": 8.134400968299458,
+   "pca-oriented": 2.2264234678022103,
+   "lbvh": 1.443912886357123
+  },
+  "rank_among_panel_plus_lookup": "3 of 9",
+  "per_shell": {
+   "lookup": {
+    "0": 0.9042181668510653,
+    "1": 0.9276825983034207,
+    "2": 0.9335942097646959,
+    "3": 0.9451691980755227,
+    "4": 0.9679550947741026,
+    "5": 0.9869029017444543
+   },
+   "vote": {
+    "0": 0.9068779893588315,
+    "1": 0.9276825983034207,
+    "2": 0.9335942097646959,
+    "3": 0.9451691980755227,
+    "4": 0.9679550947741026,
+    "5": 0.984743564642133
+   },
+   "classifier_worst": {
+    "0": 0.9068779893588315,
+    "1": 0.9276825983034207,
+    "2": 0.9335942097646959,
+    "3": 0.9451691980755227,
+    "4": 0.9679550947741026,
+    "5": 0.984743564642133
+   },
+   "constant": {
+    "0": 0.9068779893588315,
+    "1": 0.9276825983034207,
+    "2": 0.9335942097646959,
+    "3": 0.9451691980755227,
+    "4": 0.9679550947741026,
+    "5": 0.984743564642133
+   }
+  },
+  "not_charged": {
+   "fit_views": 1224,
+   "stored_cost_bytes": 1498176,
+   "tree_rebuilds": 0,
+   "inference": "not timed; the lookup reads stored counted costs",
+   "classifier_training": "not charged here; trained by idea 51's trainer, not timed"
+  },
+  "seconds": 8.9
+ }
+}

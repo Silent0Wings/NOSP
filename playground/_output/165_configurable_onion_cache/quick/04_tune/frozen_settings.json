@@ -1,0 +1,80 @@
+{
+ "settings": {
+  "chosen": {
+   "per_view": {
+    "K": 16,
+    "outer_refresh": null,
+    "outer_zone_deg": null,
+    "protocol": "per_view",
+    "search": "bucketed",
+    "shells_per_octave": 2.0,
+    "store": "ring",
+    "zone_deg": 2.0
+   },
+   "tour": {
+    "K": 16,
+    "outer_refresh": null,
+    "outer_zone_deg": null,
+    "protocol": "tour",
+    "search": "bucketed",
+    "shells_per_octave": 2.0,
+    "store": "ring",
+    "zone_deg": 2.0
+   }
+  },
+  "grid": {
+   "points": [
+    {
+     "K": 16,
+     "protocol": "per_view",
+     "search": "bucketed",
+     "zone_deg": 2.0
+    },
+    {
+     "K": 16,
+     "protocol": "tour",
+     "search": "bucketed",
+     "zone_deg": 2.0
+    }
+   ],
+   "scores": {
+    "per_view": [
+     {
+      "mean_frame_ns": 5625.696916666667,
+      "setting": {
+       "K": 16,
+       "outer_refresh": null,
+       "outer_zone_deg": null,
+       "protocol": "per_view",
+       "search": "bucketed",
+       "shells_per_octave": 2.0,
+       "store": "ring",
+       "zone_deg": 2.0
+      },
+      "views": 24
+     }
+    ],
+    "tour": [
+     {
+      "mean_frame_ns": 4333.5098333333335,
+      "setting": {
+       "K": 16,
+       "outer_refresh": null,
+       "outer_zone_deg": null,
+       "protocol": "tour",
+       "search": "bucketed",
+       "shells_per_octave": 2.0,
+       "store": "ring",
+       "zone_deg": 2.0
+      },
+      "views": 24
+     }
+    ]
+   },
+   "tune_meshes": [
+    "T100k_1"
+   ]
+  }
+ },
+ "sha256": "babb4837f2f917a0f273c5c6fb4870eda947bce5db93f3d6793c5ad37ef4d18e"
+}

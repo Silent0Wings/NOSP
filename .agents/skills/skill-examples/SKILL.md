@@ -33,7 +33,7 @@ Exit codes: `0` hit, `1` no match (the message lists the available labels), `2` 
 
 ## Skills that ship examples
 
-`math`, `plantuml`, `aqs-parser`, `cpp`, `libfind`, `dimension`, `shapes-to-obj`, `fsm`, `babylon-3d`, `jsxgraph`, `dsh-ambiguity-solver`. Add a skill by creating `examples/<label>/example.json` folders and running the validator with `--write`; see [schema.md](schema.md).
+In this checkout only `plantuml` ships examples (`.agents/skills/plantuml/examples/`). The full list across the owner's skill sets: `math`, `plantuml`, `aqs-parser`, `cpp`, `libfind`, `dimension`, `shapes-to-obj`, `fsm`, `babylon-3d`, `jsxgraph`, `dsh-ambiguity-solver`. Add a skill by creating `examples/<label>/example.json` folders and running the validator with `--write`; see [schema.md](schema.md).
 
 A catalog can also be `"generated": true` — a wider, machine-built index over files that already exist elsewhere (e.g. a third-party example tree), addressed by `path` rather than a per-label folder. `jsxgraph` uses this for its full 197-example index; `babylon-3d` additionally keeps one as `generated.json`, a secondary overflow catalog beside its curated `catalog.json`. See the header comment in `scripts/validate-examples.cjs` for the exact validation rules.
 

@@ -1,4 +1,5 @@
 #include "nosp/spatial/HeadroomAudit.hpp"
+#include "nosp/spatial/HeadroomAuditStats.hpp"
 
 #include <algorithm>
 #include <cmath>
@@ -104,6 +105,13 @@ RatioStats OracleRatioStats(std::span<const DatasetRecord> records) {
     return Summarize(ratios, nonFinite);
 }
 
+std::vector<CellRow> FixedCellProfile(std::span<const DatasetRecord> records) {
+    std::vector<CellRow> profile;
+    profile.reserve(kCandidateCount);
+    for (std::uint32_t k = 0; k < kCandidateCount; ++k) profile.push_back(MakeCellRow(records, k));
+    return profile;
+}
+
 AuditReport AuditHeadroom(std::span<const DatasetRecord> records, const AuditConfig& config,
                           const BoundingBox* sceneBounds) {
     AuditReport rep;
@@ -139,6 +147,14 @@ AuditReport AuditHeadroom(std::span<const DatasetRecord> records, const AuditCon
     }
     rep.cellsFiniteEverywhere = finiteEverywhere;
     if (finiteEverywhere > 0) rep.bestConstant = MakeCellRow(records, bestIdx);
+
+    // "How many fixed cells beat SAH on average" (mean over each cell's finite views).
+    for (std::uint32_t k = 0; k < kCandidateCount; ++k) {
+        const RatioStats s = CellRatioStats(records, k);
+        if (s.n == 0) continue;
+        ++rep.cellsScoredOnMean;
+        if (s.mean < 1.0) ++rep.cellsBelowSahOnMean;
+    }
 
     // Spatial median: largest-extent axis at t = 0.50.
     if (sceneBounds != nullptr) {
@@ -247,6 +263,8 @@ std::string FormatAuditMarkdown(const AuditReport& rep) {
     md << "## Label diagnostics\n\n";
     md << "| | Value |\n|---|---:|\n";
     md << "| cells finite on every view | " << rep.cellsFiniteEverywhere << " / " << kCandidateCount << " |\n";
+    md << "| fixed cells with mean C/C_SAH < 1.000 | " << rep.cellsBelowSahOnMean << " of "
+       << rep.cellsScoredOnMean << " scored |\n";
     md << "| near-tie views (2nd best within 1 %) | " << F(rep.nearTiePct, 2) << " % |\n";
     md << "| rejected (+inf) cells, X / Y / Z | " << F(rep.infPctPerAxis[0], 2) << " % / "
        << F(rep.infPctPerAxis[1], 2) << " % / " << F(rep.infPctPerAxis[2], 2) << " % |\n";
@@ -306,6 +324,271 @@ std::string FormatRadiusGroupsMarkdown(const std::vector<RadiusGroup>& groups, c
        << F(pooled.oracleGainVsSahPct, 3) << " % | " << F(pooled.oracleGainVsConstPct, 3) << " % | "
        << (pooled.learnable ? "LEARNABLE" : "nothing to learn") << " |\n\n";
     return md.str();
+}
+
+} // namespace nosp::spatial
+
+// =============================================================================
+// HeadroomAuditStats.hpp definitions (opt-in statistics). Kept in this TU so no
+// build target needs a new source file; the declarations live in their own
+// header so DepthPlaneAudit.hpp's include graph (nosp_depthplane_datagen) is
+// untouched. Nothing above this line was changed by that work.
+// =============================================================================
+namespace nosp::spatial {
+namespace {
+
+double RadiusOf(const DatasetRecord& r, Vector3 c) {
+    const double dx = double(r.pose.posX) - double(c.x);
+    const double dy = double(r.pose.posY) - double(c.y);
+    const double dz = double(r.pose.posZ) - double(c.z);
+    return std::sqrt(dx * dx + dy * dy + dz * dz);
+}
+
+/// Index of the lowest-cost finite cell (lowest index on ties); kCandidateCount if none.
+std::uint32_t ArgminCell(const DatasetRecord& r) {
+    std::uint32_t best = kCandidateCount;
+    float bc = std::numeric_limits<float>::infinity();
+    for (std::uint32_t k = 0; k < kCandidateCount; ++k) {
+        if (std::isfinite(r.costVector[k]) && r.costVector[k] < bc) { bc = r.costVector[k]; best = k; }
+    }
+    return best;
+}
+
+} // namespace
+
+std::vector<RecordGroup> PartitionByRadius(std::span<const DatasetRecord> records, Vector3 center,
+                                           double relTol) {
+    std::vector<std::pair<double, std::size_t>> byRadius;
+    byRadius.reserve(records.size());
+    for (std::size_t i = 0; i < records.size(); ++i) byRadius.push_back({ RadiusOf(records[i], center), i });
+    std::sort(byRadius.begin(), byRadius.end(),
+              [](const auto& a, const auto& b) { return a.first < b.first; });
+    std::vector<RecordGroup> groups;
+    std::size_t start = 0;
+    while (start < byRadius.size()) {
+        std::size_t end = start + 1;
+        double sum = byRadius[start].first;
+        while (end < byRadius.size() && byRadius[end].first <= byRadius[end - 1].first * (1.0 + relTol)) {
+            sum += byRadius[end].first;
+            ++end;
+        }
+        RecordGroup g;
+        g.records.reserve(end - start);
+        for (std::size_t k = start; k < end; ++k) g.records.push_back(records[byRadius[k].second]);
+        g.key = sum / double(end - start);
+        g.label = F(g.key, 5);
+        groups.push_back(std::move(g));
+        start = end;
+    }
+    return groups;
+}
+
+std::vector<RecordGroup> PartitionByRadiusDecade(std::span<const DatasetRecord> records, Vector3 center,
+                                                 double rRef, double base) {
+    std::vector<RecordGroup> groups;
+    if (!(rRef > 0.0) || !(base > 1.0)) return groups;
+    std::vector<std::pair<long long, std::size_t>> keyed;
+    std::vector<double> radius(records.size());
+    keyed.reserve(records.size());
+    const double invLogBase = 1.0 / std::log(base);
+    for (std::size_t i = 0; i < records.size(); ++i) {
+        radius[i] = RadiusOf(records[i], center);
+        if (!(radius[i] > 0.0)) continue; // camera at the centre: no defined bin
+        // +1e-9 keeps an exact power of the base (e.g. r = 2*rRef) in its own bin
+        // despite log() rounding.
+        keyed.push_back({ static_cast<long long>(std::floor(std::log(radius[i] / rRef) * invLogBase + 1e-9)), i });
+    }
+    std::stable_sort(keyed.begin(), keyed.end(),
+                     [](const auto& a, const auto& b) { return a.first < b.first; });
+    std::size_t start = 0;
+    while (start < keyed.size()) {
+        std::size_t end = start;
+        double sum = 0.0;
+        RecordGroup g;
+        while (end < keyed.size() && keyed[end].first == keyed[start].first) {
+            g.records.push_back(records[keyed[end].second]);
+            sum += radius[keyed[end].second];
+            ++end;
+        }
+        g.key = sum / double(end - start);
+        g.label = "bin " + std::to_string(keyed[start].first) + " (r~" + F(g.key, 5) + ")";
+        groups.push_back(std::move(g));
+        start = end;
+    }
+    return groups;
+}
+
+std::vector<RadiusGroup> AuditGroups(const std::vector<RecordGroup>& groups, const AuditConfig& config,
+                                     const BoundingBox* sceneBounds) {
+    std::vector<RadiusGroup> out;
+    out.reserve(groups.size());
+    for (const auto& g : groups) {
+        RadiusGroup rg;
+        rg.radius = g.key;
+        rg.report = AuditHeadroom(g.records, config, sceneBounds);
+        out.push_back(std::move(rg));
+    }
+    return out;
+}
+
+GainCI BootstrapGainCI(std::span<const DatasetRecord> records, const AuditConfig& config,
+                       const BootstrapConfig& boot) {
+    GainCI ci;
+    ci.samples = boot.samples;
+    ci.seed = boot.seed;
+    if (records.empty() || boot.samples == 0) return ci;
+    const AuditReport rep = AuditHeadroom(records, config);
+    if (!rep.bestConstant.valid) return ci;
+    ci.gainPct = rep.oracleGainVsConstPct;
+
+    // Cells finite on every (usable) view: the only admissible constants, exactly
+    // as in AuditHeadroom. Their ratios and each view's oracle ratio, once.
+    const std::size_t n = records.size();
+    std::vector<std::uint32_t> cells;
+    for (std::uint32_t k = 0; k < kCandidateCount; ++k) {
+        bool ok = true;
+        for (const auto& r : records) {
+            if (!UsableSah(r) || !std::isfinite(r.costVector[k])) { ok = false; break; }
+        }
+        if (ok) cells.push_back(k);
+    }
+    const std::size_t m = cells.size();
+    std::vector<double> ratio(n * m), oracle(n);
+    for (std::size_t v = 0; v < n; ++v) {
+        const auto& r = records[v];
+        for (std::size_t j = 0; j < m; ++j) ratio[v * m + j] = double(r.costVector[cells[j]]) / double(r.sahCost);
+        float best = std::numeric_limits<float>::infinity();
+        for (std::size_t k = 0; k < kCandidateCount; ++k) {
+            if (std::isfinite(r.costVector[k]) && r.costVector[k] < best) best = r.costVector[k];
+        }
+        oracle[v] = double(best) / double(r.sahCost);
+    }
+
+    std::uint64_t state = boot.seed;
+    std::vector<double> gains;
+    gains.reserve(boot.samples);
+    std::vector<std::uint32_t> w(n);
+    std::vector<double> sums(m);
+    for (std::size_t b = 0; b < boot.samples; ++b) {
+        std::fill(w.begin(), w.end(), 0u);
+        for (std::size_t i = 0; i < n; ++i) ++w[NextIndex(state, static_cast<std::uint32_t>(n))];
+        std::fill(sums.begin(), sums.end(), 0.0);
+        double oSum = 0.0;
+        for (std::size_t v = 0; v < n; ++v) {
+            if (w[v] == 0) continue;
+            const double wv = double(w[v]);
+            oSum += wv * oracle[v];
+            const double* row = &ratio[v * m];
+            for (std::size_t j = 0; j < m; ++j) sums[j] += wv * row[j];
+        }
+        double bestSum = sums[0];
+        for (std::size_t j = 1; j < m; ++j) bestSum = std::min(bestSum, sums[j]);
+        gains.push_back((bestSum - oSum) / double(n) * 100.0);
+    }
+    ci.valid = true;
+    ci.ciLowPct = Percentile(gains, 2.5);
+    ci.ciHighPct = Percentile(gains, 97.5);
+    ci.learnableByCi = ci.ciLowPct >= double(config.minHeadroomPct) &&
+                       rep.oracleGainVsSahPct >= double(config.minHeadroomPct);
+    return ci;
+}
+
+TransferRegret ComputeTransferRegret(const std::vector<RecordGroup>& groups) {
+    TransferRegret tr;
+    const std::size_t g = groups.size();
+    tr.groups = g;
+    tr.matrix.assign(g * g, std::numeric_limits<double>::quiet_NaN());
+    tr.n.assign(g * g, 0);
+    tr.dropped.assign(g * g, 0);
+    std::vector<std::vector<const DatasetRecord*>> ordered(g);
+    for (std::size_t a = 0; a < g; ++a) {
+        for (const auto& r : groups[a].records) ordered[a].push_back(&r);
+        std::stable_sort(ordered[a].begin(), ordered[a].end(),
+                         [](const DatasetRecord* x, const DatasetRecord* y) {
+                             return x->pose.viewpointId < y->pose.viewpointId;
+                         });
+    }
+    for (std::size_t a = 0; a < g; ++a) {
+        for (std::size_t b = 0; b < g; ++b) {
+            if (ordered[a].size() != ordered[b].size() || ordered[a].empty()) continue;
+            double sum = 0.0;
+            std::size_t cnt = 0, drop = 0;
+            for (std::size_t v = 0; v < ordered[a].size(); ++v) {
+                const DatasetRecord& ra = *ordered[a][v];
+                const DatasetRecord& rb = *ordered[b][v];
+                const std::uint32_t ca = ArgminCell(ra);
+                const std::uint32_t cb = ArgminCell(rb);
+                if (ca == kCandidateCount || cb == kCandidateCount) { ++drop; continue; }
+                const float costAinB = rb.costVector[ca];
+                const float costBinB = rb.costVector[cb];
+                if (!std::isfinite(costAinB) || !(costBinB > 0.0f)) { ++drop; continue; }
+                sum += double(costAinB) / double(costBinB);
+                ++cnt;
+            }
+            tr.n[a * g + b] = cnt;
+            tr.dropped[a * g + b] = drop;
+            if (cnt > 0) tr.matrix[a * g + b] = sum / double(cnt) - 1.0;
+        }
+    }
+    return tr;
+}
+
+double FramingFraction(std::span<const Vector3> points, Vector3 eye, Vector3 target, Vector3 up,
+                       double fovyDeg, double aspect) {
+    if (points.empty() || !(fovyDeg > 0.0 && fovyDeg < 180.0)) return 0.0;
+    if (!(aspect > 0.0)) aspect = 1.0;
+    double f[3] = { double(target.x) - double(eye.x), double(target.y) - double(eye.y),
+                    double(target.z) - double(eye.z) };
+    const double fl = std::sqrt(f[0] * f[0] + f[1] * f[1] + f[2] * f[2]);
+    if (!(fl > 0.0)) return 0.0;
+    for (double& c : f) c /= fl;
+    double r[3] = { f[1] * double(up.z) - f[2] * double(up.y), f[2] * double(up.x) - f[0] * double(up.z),
+                    f[0] * double(up.y) - f[1] * double(up.x) };
+    const double rl = std::sqrt(r[0] * r[0] + r[1] * r[1] + r[2] * r[2]);
+    if (!(rl > 1e-12)) return 0.0;
+    for (double& c : r) c /= rl;
+    const double u[3] = { r[1] * f[2] - r[2] * f[1], r[2] * f[0] - r[0] * f[2], r[0] * f[1] - r[1] * f[0] };
+    const double ty = std::tan(fovyDeg * 0.5 * (3.14159265358979323846 / 180.0));
+    const double tx = ty * aspect;
+    std::size_t inside = 0;
+    for (const Vector3& p : points) {
+        const double d[3] = { double(p.x) - double(eye.x), double(p.y) - double(eye.y), double(p.z) - double(eye.z) };
+        const double depth = d[0] * f[0] + d[1] * f[1] + d[2] * f[2];
+        if (!(depth > 0.0)) continue;
+        const double x = d[0] * r[0] + d[1] * r[1] + d[2] * r[2];
+        const double y = d[0] * u[0] + d[1] * u[1] + d[2] * u[2];
+        if (std::fabs(x) <= depth * tx && std::fabs(y) <= depth * ty) ++inside;
+    }
+    return double(inside) / double(points.size());
+}
+
+std::vector<double> FramingPerView(std::span<const DatasetRecord> records, std::span<const Vector3> centroids,
+                                   Vector3 target, double fovyFallbackDeg, double aspect) {
+    std::vector<double> phi;
+    phi.reserve(records.size());
+    for (const auto& r : records) {
+        const Vector3 eye = { r.pose.posX, r.pose.posY, r.pose.posZ };
+        const double dx = double(target.x) - double(eye.x), dy = double(target.y) - double(eye.y),
+                     dz = double(target.z) - double(eye.z);
+        const double len = std::sqrt(dx * dx + dy * dy + dz * dz);
+        const bool nearPole = len > 0.0 && std::fabs(dy / len) > 0.999;
+        const Vector3 up = nearPole ? Vector3{ 0.0f, 0.0f, 1.0f } : Vector3{ 0.0f, 1.0f, 0.0f };
+        const double fovy = (r.pose.fov > 0.0f) ? double(r.pose.fov) : fovyFallbackDeg;
+        phi.push_back(FramingFraction(centroids, eye, target, up, fovy, aspect));
+    }
+    return phi;
+}
+
+FramingStats SummarizeFraming(const std::vector<double>& phi) {
+    FramingStats s;
+    s.n = phi.size();
+    if (phi.empty()) return s;
+    double sum = 0.0;
+    s.min = phi[0];
+    for (double v : phi) { sum += v; s.min = std::min(s.min, v); }
+    s.mean = sum / double(phi.size());
+    s.p10 = Percentile(phi, 10.0);
+    return s;
 }
 
 } // namespace nosp::spatial

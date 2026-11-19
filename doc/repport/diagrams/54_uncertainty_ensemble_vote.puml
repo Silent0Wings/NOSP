@@ -1,0 +1,137 @@
+@startuml
+
+!theme plain
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Segoe UI", Arial, sans-serif
+skinparam defaultFontSize 11
+skinparam roundCorner 8
+skinparam shadowing false
+
+skinparam package {
+    BorderColor #334155
+    BackgroundColor #F8FAFC
+    FontSize 12
+    FontStyle bold
+}
+
+skinparam card {
+    BorderColor #64748B
+    BackgroundColor #FFFFFF
+}
+
+skinparam rectangle {
+    BorderColor #0284C7
+    BackgroundColor #F0F9FF
+    FontSize 11
+}
+
+skinparam arrow {
+    Color #0284C7
+    FontColor #334155
+    FontSize 10
+}
+
+skinparam note {
+    BorderColor #D97706
+    BackgroundColor #FEF3C7
+    FontSize 10
+}
+
+
+header NOSP Architectural Breakdown // Idea Blueprint
+title Idea 54: Uncertainty Ensemble Vote (node-level vote, exact sweep on disagreement)
+footer Neural Optimal Spatial Partitioning Engine • Raylib & C++20 • doc/repport/repport_1.tex
+
+top to bottom direction
+
+' ====================================================================
+' ROW 1: FLOW, STAGES AND VERDICT
+' ====================================================================
+package "1. Flow: inputs → stages → verdict" as Row1 #F8FAFC {
+
+    rectangle "Input: bunny dataset\nbunny_v240_r64_seed1337_fixed.nospds\n240 views x 64 rays, Ct 1.0, Ci 1.2" as In #E0F2FE
+
+    rectangle "1. datagen\nnosp_datagen dataset (cached),\n240 views, 64 rays" as S1 #FFFFFF
+    rectangle "2. labels\nnosp_hier_datagen: idea 09 label trees,\nlabel depth 3" as S2 #FFFFFF
+    rectangle "3. train\ntrain_recursive_predictor.py: idea 09 recipe,\n9 models = 3 ensembles x 3 seeds, 60 epochs" as S3 #FFFFFF
+    rectangle "4. calibrate\nthreshold grid 0.1 / 0.2 / 0.3 / 0.5 / 1.0\non every 3rd held-out view (20 views)" as S4 #FFFFFF
+    rectangle "5. rollouts\nmember, vote, vote_sweep, heuristic trees\non the 40 scored held-out views" as S5 #FFFFFF
+    rectangle "6. score_arms\nnosp_pred_eval tree mode, depth 2,\nSAH below, same views and rays" as S6 #FFFFFF
+    rectangle "7. parity\nall-triangles loop (x38_family_tree)\n131072 rays, 0 mismatches" as S7 #FFFFFF
+    rectangle "8. summary\nGateSpec: every ensemble, min 3\ngate_summary.md + verdict.json" as S8 #FFFFFF
+
+    rectangle "<b>Verdict: FAIL</b>\n0 of 3 ensembles pass (exit 4)" as Verdict #FEF08A
+
+    package "Baselines (scored the same way)" as Base #FEE2E2 {
+        rectangle "member\neach of the 3 members alone,\nmean over the ensemble" as B_Member #FECACA
+        rectangle "heuristic\nlongest axis, t = 0.5" as B_Heur #FECACA
+        rectangle "SAH\ntraced on every view,\nreported, not gated" as B_SAH #FECACA
+    }
+
+    In -down-> S1
+    S1 -down-> S2
+    S2 -down-> S3
+    S3 -down-> S4
+    S4 -down-> S5
+    S5 -down-> S6
+    S6 -down-> S7
+    S7 -down-> S8
+    S8 -down-> Verdict
+    S5 -right-> B_Member : baseline
+    S5 -right-> B_Heur : baseline
+    S6 -right-> B_SAH : reported
+}
+
+' ====================================================================
+' ROW 2: METHOD
+' ====================================================================
+package "2. Method: ensemble vote at node level, exact sweep where members disagree" as Row2 #F8FAFC {
+
+    rectangle "Member model\nidea 09 recursive predictor (ONNX)\nfeatures from the shared tree walk\n(x38_family_tree), outputs: axis logits, offset t" as M1 #E0F2FE
+    rectangle "vote_node\nmajority axis, mean t of the agreeing members\nstop needs a strict majority" as M2 #BAE6FD
+    rectangle "Disagreement score in [0, 1]\nlarger of dissent and range of t\nat or above threshold: exact sweep" as M3 #7DD3FC
+    rectangle "uev_node_sweep (C++, nosp_core)\nHierarchicalLabeler at one level\non the node's own triangles" as M4 #38BDF8
+
+    M1 -right-> M2 : 3 members per ensemble
+    M2 -right-> M3 : per node
+    M3 -right-> M4 : disagreement >= threshold
+}
+
+' ====================================================================
+' ROW 3: GATE AND RESULT
+' ====================================================================
+package "3. Gate and result" as Row3 #F0FDF4 {
+
+    card "Gate (PROVISIONAL, thresholds await owner confirmation)" as Gate #DCFCE7 {
+        rectangle "for every ensemble:\nratio_vs_members <= 0.99\nratio_vs_heuristic < 1\nsweep_rate <= 0.2" as GateRules #86EFAC
+    }
+
+    note right of Gate
+        <b>Per ensemble (verdict.json)</b>
+        E1 (1337, 7, 42), threshold 0.2:
+          ratio_vs_members 0.9929 FAIL
+          ratio_vs_heuristic 0.98728, sweep_rate 0.15833
+        E2 (2024, 11, 23), threshold 0.5:
+          ratio_vs_members 0.99082 FAIL
+          ratio_vs_heuristic 0.98833, sweep_rate 0.16667
+        E3 (99, 314, 1001), threshold 0.5:
+          ratio_vs_members 0.99691 FAIL
+          ratio_vs_heuristic 0.99353, sweep_rate 0.06667
+        Reported, not gated: vote_sweep / SAH
+          E1 1.0139, E2 1.0150, E3 1.0203
+        Member spread (training noise): 0.0037, 0.0071, 0.0023
+    end note
+
+    rectangle "<b>FAIL: 0/3 ensembles pass</b>\nall three miss ratio_vs_members <= 0.99;\nheuristic and sweep-rate criteria pass" as Result #FEF08A
+
+    rectangle "Main outputs: playground/_output/54_uncertainty_ensemble_vote/full/\nverdict.json, 08_summary/gate_summary.md" as Outputs #FFFFFF
+
+    GateRules -down-> Result
+    Result -down-> Outputs
+}
+
+Verdict -[hidden]down-> M1
+M4 -[hidden]down-> Gate
+Row2 -[hidden]down-> Row3
+
+@enduml

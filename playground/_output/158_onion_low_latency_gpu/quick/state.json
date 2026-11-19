@@ -1,0 +1,280 @@
+{
+  "fingerprint": "a53d74f690e48a0d",
+  "config_fingerprint": "ed7c39ba9825103f",
+  "stages": {
+    "source": {
+      "outputs": {
+        "jobs": [
+          {
+            "key": "T100k_1_s1337",
+            "mesh": "T100k_1",
+            "tier": "T100k",
+            "seed": 1337,
+            "onnx": "playground/_output/136_occlusion_node_pruning_cap_usable/full/05_train/T100k_1/seed1337/node_net_seed1337.onnx",
+            "tau": 1.564621925354004e-05,
+            "train_seed": 1340,
+            "info": {
+              "rig_centre": [
+                1.04999995,
+                0.5,
+                0.490914166
+              ],
+              "unit_radius": 3.79344463,
+              "tree": "playground/_output/136_occlusion_node_pruning_cap_usable/full/03_tree/T100k_1/tree.npz",
+              "tau": 1.564621925354004e-05
+            },
+            "mesh_info": {
+              "tier": "T100k",
+              "fovy": 45.0,
+              "rig": [
+                1.04999995,
+                0.5,
+                0.490914166
+              ],
+              "r0": 3.79344463,
+              "covering": 0.48621442567157147,
+              "obj": "C:/Users/Gica/Github_Clones/NOSP-/playground/_output/95_occlusion_mesh_size_tiers/full/04_merge/T100k_1.obj",
+              "removable_source": "playground/_output/136_occlusion_node_pruning_cap_usable/full/03_tree/T100k_1/tree.npz",
+              "visible_train": "playground/_output/136_occlusion_node_pruning_cap_usable/full/04_labels/T100k_1/labels_train_visible.bin",
+              "rows_train": "playground/_output/136_occlusion_node_pruning_cap_usable/full/04_labels/T100k_1/train_rows.txt",
+              "train_poses": "playground/_output/95_occlusion_mesh_size_tiers/full/05_costs/T100k_1/poses.csv",
+              "groups_csv": "playground/_output/95_occlusion_mesh_size_tiers/full/07_prepare/T100k_1/groups.csv",
+              "tri_group_map": "playground/_output/109_shadow_caster_culling/full/03_tree/T100k_1/groups_group_of.bin",
+              "triangles": 92507
+            }
+          }
+        ],
+        "meshes": {
+          "T100k_1": {
+            "tier": "T100k",
+            "fovy": 45.0,
+            "rig": [
+              1.04999995,
+              0.5,
+              0.490914166
+            ],
+            "r0": 3.79344463,
+            "covering": 0.48621442567157147,
+            "obj": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\95_occlusion_mesh_size_tiers\\full\\04_merge\\T100k_1.obj",
+            "removable_source": "playground/_output/136_occlusion_node_pruning_cap_usable/full/03_tree/T100k_1/tree.npz",
+            "visible_train": "playground/_output/136_occlusion_node_pruning_cap_usable/full/04_labels/T100k_1/labels_train_visible.bin",
+            "rows_train": "playground/_output/136_occlusion_node_pruning_cap_usable/full/04_labels/T100k_1/train_rows.txt",
+            "train_poses": "playground/_output/95_occlusion_mesh_size_tiers/full/05_costs/T100k_1/poses.csv",
+            "groups_csv": "playground/_output/95_occlusion_mesh_size_tiers/full/07_prepare/T100k_1/groups.csv",
+            "tri_group_map": "playground/_output/109_shadow_caster_culling/full/03_tree/T100k_1/groups_group_of.bin",
+            "triangles": 92507
+          }
+        },
+        "order": [
+          "T100k_1"
+        ],
+        "seeds": [
+          1337
+        ]
+      },
+      "seconds": 0.0,
+      "metrics": {},
+      "code_sha256": "b78df28009097e64aad928b851612b91093917fdcfd2ac44f586280b9a493cf4",
+      "resume_sha256": "05eb03fd20c0da7419798749dd447af055afbb923dc6e585230e76947e2f84db",
+      "finished_utc": "2026-11-18T21:45:26+00:00",
+      "binaries": [],
+      "paused_s": 0.0
+    },
+    "estimate": {
+      "outputs": {
+        "estimate_seconds_upper": 325.367616,
+        "estimate_rows_upper": 38400.0,
+        "quick_mode": true,
+        "source": "idea 125 record (preliminary)"
+      },
+      "seconds": 0.0,
+      "metrics": {},
+      "code_sha256": "b78df28009097e64aad928b851612b91093917fdcfd2ac44f586280b9a493cf4",
+      "resume_sha256": "05eb03fd20c0da7419798749dd447af055afbb923dc6e585230e76947e2f84db",
+      "finished_utc": "2026-11-18T21:45:26+00:00",
+      "binaries": [],
+      "paused_s": 0.0
+    },
+    "tool": {
+      "outputs": {
+        "tool_sha256": "b4166128d8ea39c7c8108d0e4d1dc41ae9dcebb6840ee441418a78d9b2733296",
+        "self_check": "OK"
+      },
+      "seconds": 0.3,
+      "metrics": {},
+      "code_sha256": "b78df28009097e64aad928b851612b91093917fdcfd2ac44f586280b9a493cf4",
+      "resume_sha256": "05eb03fd20c0da7419798749dd447af055afbb923dc6e585230e76947e2f84db",
+      "finished_utc": "2026-11-18T21:45:26+00:00",
+      "binaries": [],
+      "paused_s": 0.0
+    },
+    "paths": {
+      "outputs": {
+        "paths": {
+          "T100k_1_s1337": {
+            "npz": "04_paths/T100k_1/s1337/path.npz",
+            "frames": 240,
+            "path_id": 0,
+            "source": "playground/_output/125_occlusion_live_cache_rebuilt/full/07_paths/speed_0/T100k_1/camera_paths.csv"
+          }
+        }
+      },
+      "seconds": 0.0,
+      "metrics": {},
+      "code_sha256": "b78df28009097e64aad928b851612b91093917fdcfd2ac44f586280b9a493cf4",
+      "resume_sha256": "05eb03fd20c0da7419798749dd447af055afbb923dc6e585230e76947e2f84db",
+      "finished_utc": "2026-11-18T21:45:26+00:00",
+      "binaries": [],
+      "paused_s": 0.0
+    },
+    "reference": {
+      "outputs": {
+        "reference": {
+          "T100k_1_s1337": {
+            "poses": "05_reference/T100k_1/s1337/poses.bin",
+            "ref": "05_reference/T100k_1/s1337/ref.bin",
+            "ref_npz": "05_reference/T100k_1/s1337/ref.npz",
+            "groups": 1464,
+            "frames": 240,
+            "build": {
+              "seconds": 0.51,
+              "poses": 240,
+              "feature_rows": 240,
+              "cut": -11.065265655517578,
+              "network_s": 0.088,
+              "decode_s": 0.068
+            },
+            "cpu_sample": {
+              "poses": 64,
+              "poses_differ": 0,
+              "cells": 93696,
+              "cells_differ": 0
+            }
+          }
+        },
+        "build_device": {
+          "device": "cuda",
+          "device_name": "NVIDIA GeForce RTX 3080 Laptop GPU",
+          "torch_build": "torch 2.8.0+cu126 (cuda 12.6)",
+          "cuda_available": true,
+          "cpu_fallback": false,
+          "allow_cpu_env": false,
+          "device_reason": "cuda"
+        },
+        "cpu_sample_poses": 64
+      },
+      "seconds": 2.9,
+      "metrics": {},
+      "code_sha256": "b78df28009097e64aad928b851612b91093917fdcfd2ac44f586280b9a493cf4",
+      "resume_sha256": "05eb03fd20c0da7419798749dd447af055afbb923dc6e585230e76947e2f84db",
+      "finished_utc": "2026-11-18T21:45:29+00:00",
+      "binaries": [],
+      "paused_s": 0.0
+    },
+    "anchors": {
+      "outputs": {
+        "anchors": {
+          "T100k_1_s1337": {
+            "npz": "06_anchors/T100k_1/s1337/anchors.npz",
+            "store": "06_anchors/T100k_1/s1337/store.bin",
+            "anchors": 192,
+            "premeasured": 96,
+            "training_poses": 1224,
+            "build": {
+              "seconds": 0.097,
+              "poses": 192,
+              "feature_rows": 192,
+              "cut": -11.065265655517578,
+              "network_s": 0.009,
+              "decode_s": 0.002
+            }
+          }
+        },
+        "build_device": {
+          "device": "cuda",
+          "device_name": "NVIDIA GeForce RTX 3080 Laptop GPU",
+          "torch_build": "torch 2.8.0+cu126 (cuda 12.6)",
+          "cuda_available": true,
+          "cpu_fallback": false,
+          "allow_cpu_env": false,
+          "device_reason": "cuda"
+        }
+      },
+      "seconds": 0.1,
+      "metrics": {},
+      "code_sha256": "b78df28009097e64aad928b851612b91093917fdcfd2ac44f586280b9a493cf4",
+      "resume_sha256": "05eb03fd20c0da7419798749dd447af055afbb923dc6e585230e76947e2f84db",
+      "finished_utc": "2026-11-18T21:45:30+00:00",
+      "binaries": [],
+      "paused_s": 0.0
+    },
+    "envelopes": {
+      "outputs": {
+        "envelopes": {
+          "T100k_1_s1337": {
+            "npz": "07_envelopes/T100k_1/s1337/envelopes.npz",
+            "env": "07_envelopes/T100k_1/s1337/env.bin",
+            "calibrated_share": 1.0
+          }
+        },
+        "build_device": {
+          "device": "cuda",
+          "device_name": "NVIDIA GeForce RTX 3080 Laptop GPU",
+          "torch_build": "torch 2.8.0+cu126 (cuda 12.6)",
+          "cuda_available": true,
+          "cpu_fallback": false,
+          "allow_cpu_env": false,
+          "device_reason": "cuda"
+        }
+      },
+      "seconds": 1.9,
+      "metrics": {},
+      "code_sha256": "b78df28009097e64aad928b851612b91093917fdcfd2ac44f586280b9a493cf4",
+      "resume_sha256": "05eb03fd20c0da7419798749dd447af055afbb923dc6e585230e76947e2f84db",
+      "finished_utc": "2026-11-18T21:45:32+00:00",
+      "binaries": [],
+      "paused_s": 0.0
+    },
+    "timing": {
+      "outputs": {
+        "timing": {
+          "T100k_1_s1337": {
+            "frames": "08_timing/T100k_1/s1337/timing_frames.csv",
+            "decisions": "08_timing/T100k_1/s1337/timing_decisions.csv",
+            "summary": "08_timing/T100k_1/s1337/timing_summary.txt",
+            "seconds": 7.3,
+            "groups": 1464
+          }
+        },
+        "device": {
+          "device": "cuda",
+          "device_name": "NVIDIA GeForce RTX 3080 Laptop GPU",
+          "torch_build": "torch 2.8.0+cu126 (cuda 12.6)",
+          "cuda_available": true,
+          "cpu_fallback": false,
+          "allow_cpu_env": false,
+          "device_reason": "cuda"
+        }
+      },
+      "seconds": 7.6,
+      "metrics": {},
+      "code_sha256": "b78df28009097e64aad928b851612b91093917fdcfd2ac44f586280b9a493cf4",
+      "resume_sha256": "05eb03fd20c0da7419798749dd447af055afbb923dc6e585230e76947e2f84db",
+      "finished_utc": "2026-11-18T21:45:39+00:00",
+      "binaries": [],
+      "paused_s": 0.0
+    },
+    "score": {
+      "outputs": {
+        "tier_scores": "09_score/tier_scores.json"
+      },
+      "seconds": 0.1,
+      "metrics": {},
+      "code_sha256": "b78df28009097e64aad928b851612b91093917fdcfd2ac44f586280b9a493cf4",
+      "resume_sha256": "05eb03fd20c0da7419798749dd447af055afbb923dc6e585230e76947e2f84db",
+      "finished_utc": "2026-11-18T21:45:39+00:00",
+      "binaries": [],
+      "paused_s": 0.0
+    }
+  }
+}

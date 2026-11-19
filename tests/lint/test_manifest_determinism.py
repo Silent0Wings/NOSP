@@ -29,11 +29,14 @@ def main() -> int:
     build = Path(sys.argv[1]).resolve()
     source = Path(sys.argv[2]).resolve()
     cache = (build / "CMakeCache.txt").read_text(encoding="utf-8", errors="replace")
-    args = ["cmake", "-S", str(source)]
+    # The cmake that configured <build_dir>: plain "cmake" may not be on PATH where
+    # CTest runs (e.g. a VS-bundled cmake outside a developer prompt).
+    args = [cache_value(cache, "CMAKE_COMMAND") or "cmake", "-S", str(source)]
     gen = cache_value(cache, "CMAKE_GENERATOR")
     if gen:
         args += ["-G", gen]
-    for key in ("CMAKE_C_COMPILER", "CMAKE_CXX_COMPILER", "CMAKE_BUILD_TYPE", "NOSP_BUILD_BENCHMARKS"):
+    for key in ("CMAKE_MAKE_PROGRAM", "CMAKE_C_COMPILER", "CMAKE_CXX_COMPILER", "CMAKE_BUILD_TYPE",
+                "NOSP_BUILD_BENCHMARKS"):
         val = cache_value(cache, key)
         if val:
             args.append(f"-D{key}={val}")

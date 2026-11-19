@@ -1,0 +1,258 @@
+{
+  "gated_backend_requested": "avx2",
+  "gated_backend_used": "avx2",
+  "fallback_used": false,
+  "fallback_reason": "avx2",
+  "backend": "hand-written AVX2 + FMA MLP",
+  "threads": 1,
+  "batch": 1,
+  "precision": "fp32",
+  "provider": "none (native C++)",
+  "timer": "invariant TSC (rdtsc), rate measured against steady_clock",
+  "timed_region": "feature_ns: the 30 view features from the camera pose; network_ns: forward + argmax normal + that normal's bin logits + argmax bin + grid offset",
+  "pin_core": -1,
+  "cpu_avx2_fma": true,
+  "weights_sha256": "1db0038872cdbd99d040568765fd067445a7fd0b96abd920c8c27437fd2910fe",
+  "declared_p99_limit_us": 20.0,
+  "feature_max_abs_diff": 9.313225746154785e-10,
+  "select": {
+    "avx2#0": {
+      "label": "avx2#0",
+      "requested": "avx2",
+      "used": "avx2",
+      "fallback": false,
+      "reason": "avx2",
+      "stats": {
+        "total": {
+          "mean_us": 1.5062358999999996,
+          "p50_us": 1.4928,
+          "p95_us": 1.5529,
+          "p99_us": 1.583,
+          "max_us": 5.1798,
+          "calls": 2000
+        },
+        "feature": {
+          "mean_us": 0.06259875000000002,
+          "p50_us": 0.0701,
+          "p95_us": 0.0701,
+          "p99_us": 0.08020000000000001,
+          "max_us": 0.1603,
+          "calls": 2000
+        },
+        "network": {
+          "mean_us": 1.44363715,
+          "p50_us": 1.4327,
+          "p95_us": 1.4928,
+          "p99_us": 1.5029000000000001,
+          "max_us": 5.1097,
+          "calls": 2000
+        },
+        "feature_share_of_mean": 0.04155972513999968
+      },
+      "check_network": {
+        "rows": 24,
+        "max_abs_logit": 1.4901161193847656e-07,
+        "max_abs_bin": 6.705522537231445e-08,
+        "class_disagree": 0,
+        "class_disagree_clear": 0,
+        "bin_disagree": 0,
+        "bin_disagree_clear": 0
+      },
+      "check_end_to_end": {
+        "rows": 24,
+        "max_abs_logit": 1.4901161193847656e-07,
+        "max_abs_bin": 6.705522537231445e-08,
+        "class_disagree": 0,
+        "class_disagree_clear": 0,
+        "bin_disagree": 0,
+        "bin_disagree_clear": 0
+      },
+      "eligible": true,
+      "eligible_reason": "ok"
+    },
+    "scalar#1": {
+      "label": "scalar#1",
+      "requested": "scalar",
+      "used": "scalar",
+      "fallback": false,
+      "reason": "scalar asked for",
+      "stats": {
+        "total": {
+          "mean_us": 14.349025750000001,
+          "p50_us": 14.317250000000001,
+          "p95_us": 14.3573,
+          "p99_us": 17.183402,
+          "max_us": 23.835399999999996,
+          "calls": 2000
+        },
+        "feature": {
+          "mean_us": 0.06348865000000001,
+          "p50_us": 0.0701,
+          "p95_us": 0.08020000000000001,
+          "p99_us": 0.0902,
+          "max_us": 0.2304,
+          "calls": 2000
+        },
+        "network": {
+          "mean_us": 14.2855371,
+          "p50_us": 14.257100000000001,
+          "p95_us": 14.2872,
+          "p99_us": 17.023602,
+          "max_us": 23.675099999999997,
+          "calls": 2000
+        },
+        "feature_share_of_mean": 0.0044245965618955
+      },
+      "check_network": {
+        "rows": 24,
+        "max_abs_logit": 1.4901161193847656e-07,
+        "max_abs_bin": 5.960464477539063e-08,
+        "class_disagree": 0,
+        "class_disagree_clear": 0,
+        "bin_disagree": 0,
+        "bin_disagree_clear": 0
+      },
+      "check_end_to_end": {
+        "rows": 24,
+        "max_abs_logit": 1.4901161193847656e-07,
+        "max_abs_bin": 5.960464477539063e-08,
+        "class_disagree": 0,
+        "class_disagree_clear": 0,
+        "bin_disagree": 0,
+        "bin_disagree_clear": 0
+      },
+      "eligible": true,
+      "eligible_reason": "ok"
+    }
+  },
+  "confirm": {
+    "a": {
+      "total": {
+        "mean_us": 1.476215,
+        "p50_us": 1.4627999999999999,
+        "p95_us": 1.4828,
+        "p99_us": 2.4246,
+        "max_us": 4.3583,
+        "calls": 2000
+      },
+      "feature": {
+        "mean_us": 0.06628080000000001,
+        "p50_us": 0.0701,
+        "p95_us": 0.08020000000000001,
+        "p99_us": 0.08020000000000001,
+        "max_us": 1.0920999999999998,
+        "calls": 2000
+      },
+      "network": {
+        "mean_us": 1.4099342000000001,
+        "p50_us": 1.3927,
+        "p95_us": 1.4127,
+        "p99_us": 2.3545,
+        "max_us": 4.2982,
+        "calls": 2000
+      },
+      "feature_share_of_mean": 0.04489915086894525
+    },
+    "b": {
+      "total": {
+        "mean_us": 1.2676471999999999,
+        "p50_us": 1.2624,
+        "p95_us": 1.3025,
+        "p99_us": 1.3226000000000002,
+        "max_us": 5.7109,
+        "calls": 2000
+      },
+      "feature": {
+        "mean_us": 0.06752475000000001,
+        "p50_us": 0.0701,
+        "p95_us": 0.08020000000000001,
+        "p99_us": 0.08020000000000001,
+        "max_us": 4.3483,
+        "calls": 2000
+      },
+      "network": {
+        "mean_us": 1.2001224499999998,
+        "p50_us": 1.1923,
+        "p95_us": 1.2323,
+        "p99_us": 1.2524000000000002,
+        "max_us": 5.6307,
+        "calls": 2000
+      },
+      "feature_share_of_mean": 0.05326777829036345
+    },
+    "aa_p50_ratio": 0.8630024610336342,
+    "checks": {
+      "avx2#0": {
+        "check_network": {
+          "rows": 24,
+          "max_abs_logit": 1.4901161193847656e-07,
+          "max_abs_bin": 6.705522537231445e-08,
+          "class_disagree": 0,
+          "class_disagree_clear": 0,
+          "bin_disagree": 0,
+          "bin_disagree_clear": 0
+        },
+        "check_end_to_end": {
+          "rows": 24,
+          "max_abs_logit": 1.4901161193847656e-07,
+          "max_abs_bin": 6.705522537231445e-08,
+          "class_disagree": 0,
+          "class_disagree_clear": 0,
+          "bin_disagree": 0,
+          "bin_disagree_clear": 0
+        }
+      },
+      "avx2#1": {
+        "check_network": {
+          "rows": 24,
+          "max_abs_logit": 1.4901161193847656e-07,
+          "max_abs_bin": 6.705522537231445e-08,
+          "class_disagree": 0,
+          "class_disagree_clear": 0,
+          "bin_disagree": 0,
+          "bin_disagree_clear": 0
+        },
+        "check_end_to_end": {
+          "rows": 24,
+          "max_abs_logit": 1.4901161193847656e-07,
+          "max_abs_bin": 6.705522537231445e-08,
+          "class_disagree": 0,
+          "class_disagree_clear": 0,
+          "bin_disagree": 0,
+          "bin_disagree_clear": 0
+        }
+      }
+    }
+  },
+  "scalar_fallback_measured": {
+    "total": {
+      "mean_us": 14.349025750000001,
+      "p50_us": 14.317250000000001,
+      "p95_us": 14.3573,
+      "p99_us": 17.183402,
+      "max_us": 23.835399999999996,
+      "calls": 2000
+    },
+    "feature": {
+      "mean_us": 0.06348865000000001,
+      "p50_us": 0.0701,
+      "p95_us": 0.08020000000000001,
+      "p99_us": 0.0902,
+      "max_us": 0.2304,
+      "calls": 2000
+    },
+    "network": {
+      "mean_us": 14.2855371,
+      "p50_us": 14.257100000000001,
+      "p95_us": 14.2872,
+      "p99_us": 17.023602,
+      "max_us": 23.675099999999997,
+      "calls": 2000
+    },
+    "feature_share_of_mean": 0.0044245965618955
+  },
+  "calls_csv": {
+    "select": "10_latency/select_calls.csv",
+    "confirm": "10_latency/confirm_calls.csv"
+  }
+}

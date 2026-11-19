@@ -6,40 +6,68 @@
   "passed": null,
   "total": null,
   "key_metrics": {
-    "audit_pooled_gain_pct": 0.317828,
+    "audit_pooled_gain_pct": 0.317875,
     "audit_passing_shells": 0.0,
     "audit_best_lambda": 0.002,
     "audit_best_fixed_depth": 3.0
   },
   "mode": "full",
-  "dataset": "C:\\Users\\silent\\Github\\NOSP-\\playground\\_cache\\datasets\\depthplane_lv2_v1000_r64_seed1337_maxD3_shells0.4-0.6-1-2-4-8.nospdp",
+  "dataset": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_cache\\datasets\\depthplane_lv2_v1000_r64_seed1337_maxD3_shells0.4-0.6-1-2-4-8.nospdp",
   "report": null,
   "detail": "stopped early: G1 failed: per-view depth choice gains 0.318 % over the best fixed depth (D=3) on only 0 shell(s) (need 2) for any lambda; verdict: NOTHING_TO_LEARN",
-  "finished_utc": "2026-10-18T00:45:25+00:00",
+  "finished_utc": "2026-11-05T14:59:48+00:00",
   "provenance": {
-    "flow_sha256": "7f6fa56056ce57a732577970621f33a804a9e33fe819fb57b840ef6179364a56",
-    "shared_sha256": "8ae9282881b17f0570bc6b2b0687145d612eb08ea652e6ae3c79f95b3509b23c",
-    "git_commit": "18e344b67d0c8f1fefaddc6a784d5f40225c99a9",
+    "flow_sha256": "9d3fbcc6fb1fb133a8e92c3e5920eafb87c231cd3ae87c4de04538615bded48a",
+    "shared_sha256": "072c8a5de9c36a2acc64791e5e793683daaab082d753e8ad2f4403344ee955a2",
+    "imported_sha256": {
+      "tools/training/nosp_depthplane_schema.py": "ebe1b3a9f3fdf1ecadb3c32835508358f3b0fb0c294d5d7b0398a1d5fc4c416b",
+      "tools/training/nosp_schema.py": "09f63659c182a0c251c3ed7678c19d37e667b479657c21e0a621e58009eced6d"
+    },
+    "git_commit": "aab4e68f4380cab62d1bd04af99d059881fb5553",
     "git_dirty": true,
+    "hardware": {
+      "machine_id": "amd-5900hs-laptop",
+      "cpu": "AMD Ryzen 9 5900HS with Radeon Graphics",
+      "cores": 8,
+      "threads": 16,
+      "ram_gb": 31.4,
+      "os": "Microsoft Windows 11 Pro 10.0.26200",
+      "gpus": [
+        {
+          "name": "Meta Virtual Monitor",
+          "driver": "11.1.45.729"
+        },
+        {
+          "name": "NVIDIA GeForce RTX 3080 Laptop GPU",
+          "driver": "32.0.16.1088"
+        },
+        {
+          "name": "AMD Radeon(TM) Graphics",
+          "driver": "31.0.21924.61"
+        }
+      ],
+      "power_plan": "Performance",
+      "battery_status": 2
+    },
     "binaries": [
       {
         "path": "build/bin/nosp_headroom_audit.exe",
-        "sha256": "92c9153d014f40894cfe7ef8a7c4ea278356bbd397a83fff830c663db26e7302",
+        "sha256": "de2722ad011f48e49fa76fc06164d79aa76704a16cd49ed3dcc93bbb31e49e52",
         "stage": "audit"
       }
     ],
     "stages": [
       {
         "name": "datagen",
-        "status": "resumed",
-        "code_sha256": "45e5a32df5c86387bc5f4266e5e37d49c860a7902acc099b4f746599bd96730e",
-        "finished_utc": "2026-10-17T06:05:18+00:00"
+        "status": "ran",
+        "code_sha256": "6de231728d271653f329d3981b13237e9a73357f308218d1513bdad288320872",
+        "finished_utc": "2026-11-05T14:59:39+00:00"
       },
       {
         "name": "audit",
         "status": "ran",
-        "code_sha256": "45e5a32df5c86387bc5f4266e5e37d49c860a7902acc099b4f746599bd96730e",
-        "finished_utc": "2026-10-18T00:45:25+00:00"
+        "code_sha256": "6de231728d271653f329d3981b13237e9a73357f308218d1513bdad288320872",
+        "finished_utc": "2026-11-05T14:59:39+00:00"
       }
     ],
     "gate_spec": {

@@ -13,7 +13,10 @@ by compare_all.py (full set).
 
 Checks (each OK / BROKEN / REVIEW / N/A, with file:line evidence):
   C1 no-fake-data           rule-9 patterns (shared with the playground_rule9_lint CTest)
-  C2 launcher               run_all.bat: no %errorlevel% inside a ( ) block; calls this
+                            over the flow's scripts AND the tools/ modules they import
+                            (import_scan): a new hit in an imported module is BROKEN, a
+                            hit listed in tests/lint/rule9_imported_baseline.txt is REVIEW
+  C2 launcher              run_all.bat: no %errorlevel% inside a ( ) block; calls this
                             checker before the flow; returns the flow's exit code
   C3 exit-code-propagates   the launcher, run against stub flows, returns 0/1/3/4 as given
                             and 3 for a missing flow
@@ -21,9 +24,23 @@ Checks (each OK / BROKEN / REVIEW / N/A, with file:line evidence):
                             spec quotes the declared gate's quantifier over its own unit
   C5 verdict-is-legitimate  the full verdict carries provenance that matches today's code
                             and binaries, ran no stage from older code, and (when the
-                            gate is model-scored) names the predictions it scored
+                            gate is model-scored) names the predictions it scored.
+                            imported_sha256 (the tools/ modules the flow imports): a
+                            record that differs from today's is BROKEN; a verdict with
+                            NO such record (written before it existed) is REVIEW, not
+                            BROKEN. Resumed stages are not re-hashed against imports
+                            (only flow/shared code is in the stage code_sha256).
+                            Resumed stages (pipeline.py, owner item 70): OK when the
+                            stage's code_sha256 is today's flow + all-shared hash; OK
+                            ("scoped resume" note) when it is a resume_basis "scoped"
+                            stage whose resume_sha256 equals today's flow + imported-
+                            shared hash (pipeline.code_hashes); REVIEW naming the reason
+                            for a resume_basis "cosmetic" stage (NOSP_COSMETIC_CHANGE,
+                            the owner decides); anything else BROKEN.
   C6 verdict-is-not-trivial REVIEW (never BROKEN) when the baseline is undeclared or
                             nested in the model's choices, or the sample is small
+  C7 stage-dirs-match-flow  REVIEW (never BROKEN) when _output/<idea>/<mode>/ holds a
+                            folder that matches no stage of the current flow (stale output)
 
 Static set (pre-run): C1, C2, C4. Exit 0 when nothing is BROKEN, else 1.
 --write-verdict (pre-run use): a BROKEN idea gets verdict.json = ERROR naming the
@@ -43,21 +60,25 @@ import sys
 from dataclasses import asdict, dataclass
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, List, Optional, Sequence
 
 SHARED = Path(__file__).resolve().parent
 sys.path.insert(0, str(SHARED))
 
 import flow_common as fc  # noqa: E402
 import gate_spec as gs  # noqa: E402
+import import_scan as scan  # noqa: E402
 import rule9_patterns as r9  # noqa: E402
 from pipeline import code_hashes  # noqa: E402
+
+# Grandfathered rule-9 hits in imported tools/ modules (shared with the rule-9 lint test).
+IMPORTED_BASELINE = Path("tests") / "lint" / "rule9_imported_baseline.txt"
 
 PLAYGROUND = SHARED.parent
 # Where verdicts are read from; the self-test points this at a scratch tree.
 OUTPUT = fc.OUTPUT
 CHECKS = ("no-fake-data", "launcher", "exit-code-propagates", "verdict-matches-gate",
-          "verdict-is-legitimate", "verdict-is-not-trivial")
+          "verdict-is-legitimate", "verdict-is-not-trivial", "stage-dirs-match-flow")
 STATIC = ("no-fake-data", "launcher", "verdict-matches-gate")
 DECIDED = ("PASS", "FAIL")
 
@@ -89,6 +110,23 @@ def _scripts(idea: Path) -> List[Path]:
 
 
 # -- C1 ---------------------------------------------------------------------------
+def _imported_rule9(files: List[Path]):
+    """(new, grandfathered) rule-9 hits in the tools/ modules `files` import. Same
+    grandfathering as the rule-9 lint: each baseline row absorbs one matching hit."""
+    hits = [v for v in r9.check_files(scan.imported_modules(files, fc.REPO))
+            if v.rule not in r9.WARNING_RULES]
+    budget = scan.read_baseline(fc.REPO / IMPORTED_BASELINE)
+    new, old = [], []
+    for v in sorted(hits, key=lambda x: (str(x.path), x.line)):
+        key = scan.baseline_key(v, fc.REPO)
+        if budget[key] > 0:
+            budget[key] -= 1
+            old.append(v)
+        else:
+            new.append(v)
+    return new, old
+
+
 def check_no_fake_data(idea: Path) -> CheckResult:
     files = _scripts(idea)
     if not files:
@@ -97,6 +135,7 @@ def check_no_fake_data(idea: Path) -> CheckResult:
         found = r9.check_files(files)
         shared = sorted(SHARED.glob("*.py"))
         found += [v for v in r9.decorative_check(files + shared) if v.path in files]
+        new, old = _imported_rule9(files)
     except SyntaxError as exc:
         return CheckResult("no-fake-data", "BROKEN", f"cannot verify: {exc.msg}",
                            f"{_rel(Path(exc.filename or ''))}:{exc.lineno}")
@@ -105,6 +144,16 @@ def check_no_fake_data(idea: Path) -> CheckResult:
         rules = ", ".join(sorted({x.rule for x in found}))
         return CheckResult("no-fake-data", "BROKEN", f"{rules} ({len(found)} hit(s)): {v.snippet}",
                            f"{_rel(v.path)}:{v.line}")
+    if new:
+        v = new[0]
+        return CheckResult("no-fake-data", "BROKEN",
+                           f"{v.rule} in an imported tools module, not in the rule-9 baseline "
+                           f"({len(new)} hit(s)): {v.snippet}", f"{_rel(v.path)}:{v.line}")
+    if old:
+        v = old[0]
+        return CheckResult("no-fake-data", "REVIEW",
+                           f"{len(old)} grandfathered rule-9 hit(s) in imported tools module(s): "
+                           f"{v.snippet}", f"{_rel(v.path)}:{v.line}")
     return CheckResult("no-fake-data", "OK")
 
 
@@ -294,12 +343,40 @@ def check_verdict_is_legitimate(idea: Path) -> CheckResult:
         if prov.get(key) != now[key]:
             return CheckResult("verdict-is-legitimate", "BROKEN",
                                f"{key} differs from today's code: the verdict came from older code", ev)
-    combined = hashlib.sha256((now["flow_sha256"] + now["shared_sha256"]).encode()).hexdigest()
-    stale = [s["name"] for s in prov.get("stages", []) if s.get("code_sha256") != combined]
+    # imported_sha256 (backlog rule9-lint-scan-imported-modules): the tools/ modules the
+    # flow imports. A recorded set that differs from today's means the verdict came from
+    # other code; a verdict written before the record existed is REVIEW, never BROKEN.
+    import_notes: List[str] = []
+    rec_imp = prov.get("imported_sha256")
+    if rec_imp is None:
+        import_notes.append("no imported_sha256 record (verdict predates it): the tools/ "
+                            "modules it imported cannot be checked")
+    else:
+        now_imp = now.get("imported_sha256", {})
+        changed = sorted(k for k in set(rec_imp) | set(now_imp) if rec_imp.get(k) != now_imp.get(k))
+        if changed:
+            return CheckResult("verdict-is-legitimate", "BROKEN",
+                               f"imported tools module(s) differ from the verdict's record "
+                               f"(changed after the run, or a different import set): {changed}", ev)
+    stale, scoped, cosmetic = classify_stages(prov.get("stages", []), now, prov)
     if stale:
         return CheckResult("verdict-is-legitimate", "BROKEN",
                            f"stage(s) {stale} resumed from older code", ev)
+    if cosmetic:
+        import_notes.append("stage(s) resumed across a code change under NOSP_COSMETIC_CHANGE "
+                            "(owner decides whether it may pass): "
+                            + "; ".join(f"{n}: {r!r}" for n, r in cosmetic))
+    ok_notes = [f"scoped resume: stage(s) {scoped} (only shared modules this flow does not import "
+                f"changed since they ran)"] if scoped else []
+    unverified: List[str] = []  # datasets whose generator stamp is missing (REVIEW)
     for b in prov.get("binaries", []):
+        if b.get("kind") == "dataset":
+            problem = _dataset_problem(b)
+            if problem:
+                return CheckResult("verdict-is-legitimate", "BROKEN", problem, ev)
+            if b.get("generator_sha256", "unknown") == "unknown":
+                unverified.append(b["path"])
+            continue
         path = fc.REPO / b["path"]
         if not path.is_file():
             return CheckResult("verdict-is-legitimate", "BROKEN", f"binary {b['path']} is gone", ev)
@@ -314,7 +391,8 @@ def check_verdict_is_legitimate(idea: Path) -> CheckResult:
     # FAIL. That verdict has no gate rows and no model by construction, so the
     # rows / model checks below do not apply to it; everything above still does.
     if v.get("verdict") == "FAIL" and not v.get("total") and str(v.get("detail", "")).startswith("stopped early"):
-        return CheckResult("verdict-is-legitimate", "OK", "early FAIL from a pre-check (rule 4)")
+        return _legit_ok(unverified, ev, "; ".join(["early FAIL from a pre-check (rule 4)"] + ok_notes),
+                         import_notes)
     total = v.get("total") or 0
     for one in specs:
         if total < int(one.get("min_units", 1)):
@@ -326,7 +404,70 @@ def check_verdict_is_legitimate(idea: Path) -> CheckResult:
                 return CheckResult("verdict-is-legitimate", "BROKEN",
                                    "model-scored gate, but no predictions with a model_sha256 "
                                    "were recorded (was the trained model actually evaluated?)", ev)
-    return CheckResult("verdict-is-legitimate", "OK")
+    return _legit_ok(unverified, ev, "; ".join(ok_notes), import_notes)
+
+
+def classify_stages(stages: Sequence[Dict[str, Any]], now: Dict[str, Any],
+                    prov: Optional[Dict[str, Any]] = None):
+    """(stale, scoped, cosmetic) for a verdict's provenance stages against today's code_hashes `now`.
+
+    A stage is accepted when its code_sha256 is today's flow + every-shared hash (ran with today's code, or
+    resumed from identical code). A resume_basis "scoped" stage is accepted ("scoped") when its resume_sha256
+    equals today's flow + imported-shared hash (pipeline.code_hashes: the same resolver the resume used).
+    A resume_basis "cosmetic" stage (NOSP_COSMETIC_CHANGE) is listed with its reason for REVIEW, never OK.
+    Everything else is stale (BROKEN). State written before scoping has neither field: unchanged behaviour."""
+    combined = hashlib.sha256((now["flow_sha256"] + now["shared_sha256"]).encode()).hexdigest()
+    scoped_now = (hashlib.sha256((now["flow_sha256"] + now["shared_scoped_sha256"]).encode()).hexdigest()
+                  if now.get("shared_scoped_sha256") else None)
+    override = (prov or {}).get("cosmetic_override") or {}
+    stale: List[str] = []
+    scoped: List[str] = []
+    cosmetic: List[tuple] = []
+    for st in stages:
+        name = st.get("name")
+        basis = st.get("resume_basis")
+        if st.get("code_sha256") == combined:
+            continue
+        if (basis == "scoped" and scoped_now is not None
+                and st.get("resume_sha256") is not None and st.get("resume_sha256") == scoped_now):
+            scoped.append(name)
+        elif basis == "cosmetic":
+            cosmetic.append((name, st.get("cosmetic_reason") or override.get("reason") or "no reason recorded"))
+        else:
+            stale.append(name)
+    return stale, scoped, cosmetic
+
+
+def _dataset_problem(b: Dict[str, Any]) -> Optional[str]:
+    """A dataset the verdict used (ledger kind "dataset", written by flow_common) must
+    still be the same bytes, and the nosp_datagen it recorded must still be the one in
+    build/bin: a dataset generated by an older build no longer matches today's tool."""
+    ds = fc.REPO / b["path"]
+    if not ds.is_file():
+        return f"dataset {b['path']} is gone"
+    if fc.sha256_file(ds) != b["sha256"]:
+        return f"dataset {b['path']} changed after the run"
+    recorded = b.get("generator_sha256", "unknown")
+    if recorded == "unknown":
+        return None  # no stamp: REVIEW, see _legit_ok
+    if not fc.GENERATOR.is_file():
+        return f"generator {fc.GENERATOR_REL} is gone (made dataset {b['path']})"
+    if fc.sha256_file(fc.GENERATOR) != recorded:
+        return (f"dataset {b['path']} was generated by a nosp_datagen that was rebuilt "
+                f"after the run ({fc.GENERATOR_REL} changed)")
+    return None
+
+
+def _legit_ok(unverified: List[str], ev: str, reason: str = "",
+              notes: Sequence[str] = ()) -> CheckResult:
+    msgs: List[str] = []
+    if unverified:
+        msgs.append(f"dataset(s) {unverified} have no .datagen_sha256 stamp: the "
+                    "nosp_datagen that made them cannot be checked")
+    msgs += list(notes)
+    if msgs:
+        return CheckResult("verdict-is-legitimate", "REVIEW", "; ".join(msgs), ev)
+    return CheckResult("verdict-is-legitimate", "OK", reason)
 
 
 def check_verdict_is_not_trivial(idea: Path) -> CheckResult:
@@ -355,6 +496,27 @@ def check_verdict_is_not_trivial(idea: Path) -> CheckResult:
     return CheckResult("verdict-is-not-trivial", "OK")
 
 
+# -- C7 ---------------------------------------------------------------------------
+def check_stage_dirs_match_flow(idea: Path) -> CheckResult:
+    """REVIEW (never BROKEN): a folder under _output/<idea>/<mode>/ that no stage of the current
+    flow would write is stale output of an older flow (e.g. 01_01_labels from when stage names
+    carried their own number). Nothing reads it; the owner deletes it."""
+    if not (idea / "scripts" / "run_flow.py").is_file():
+        return CheckResult("stage-dirs-match-flow", "N/A", "no flow yet")
+    stages = describe_gate(idea).get("stages", [])
+    expected = {f"{i:02d}_{name}" for i, name in enumerate(stages, start=1)}
+    roots = [_out(idea, mode) for mode in ("full", "quick") if _out(idea, mode).is_dir()]
+    if not roots:
+        return CheckResult("stage-dirs-match-flow", "N/A", "no output yet")
+    stale = [d for root in roots for d in sorted(root.iterdir()) if d.is_dir() and d.name not in expected]
+    if not stale:
+        return CheckResult("stage-dirs-match-flow", "OK")
+    names = ", ".join(f"{d.parent.name}/{d.name}" for d in stale)
+    return CheckResult("stage-dirs-match-flow", "REVIEW",
+                       f"{len(stale)} stage folder(s) match no stage of the current flow ({names}); "
+                       "stale output of an older flow, delete by hand", _rel(stale[0]))
+
+
 # -- driver -----------------------------------------------------------------------
 RUNNERS = {
     "no-fake-data": check_no_fake_data,
@@ -363,6 +525,7 @@ RUNNERS = {
     "verdict-matches-gate": check_verdict_matches_gate,
     "verdict-is-legitimate": check_verdict_is_legitimate,
     "verdict-is-not-trivial": check_verdict_is_not_trivial,
+    "stage-dirs-match-flow": check_stage_dirs_match_flow,
 }
 
 

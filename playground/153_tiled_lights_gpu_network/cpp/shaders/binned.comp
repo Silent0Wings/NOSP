@@ -1,0 +1,44 @@
+// Idea 153, arms `binned` and `binned_b`: idea 148's binned light assignment on the GPU, in ONE dispatch of ONE work group
+// (one invocation per tile). Phase 1: invocation p < across + down + 2 tests every light against boundary plane p and
+// writes two bit sets (n . d >= -r, n . d <= r) into shared memory. Phase 2, after a barrier: every tile ANDs its column's
+// and its row's sets (4 planes) and writes its list by scanning the bits. No (tile, light) pair is tested.
+layout(local_size_x = X_ACROSS, local_size_y = X_DOWN) in;
+
+shared uint geSet[(X_ACROSS + X_DOWN + 2) * X_WORDS];
+shared uint leSet[(X_ACROSS + X_DOWN + 2) * X_WORDS];
+
+void main() {
+    uint p = gl_LocalInvocationIndex;
+    if (p < uint(X_ACROSS + X_DOWN + 2)) {
+        vec3 n = frame[kPlaneX + p].xyz; // the x planes, then the y planes
+        for (uint w = 0u; w < uint(X_WORDS); ++w) {
+            uint ge = 0u, le = 0u;
+            uint end = min(uint(X_LIGHTS), (w + 1u) * 32u);
+            for (uint l = w * 32u; l < end; ++l) {
+                float s = planeDot(n, lightDelta(l));
+                float r = light[l].w;
+                if (s >= -r) ge |= 1u << (l & 31u);
+                if (s <= r) le |= 1u << (l & 31u);
+            }
+            geSet[p * uint(X_WORDS) + w] = ge;
+            leSet[p * uint(X_WORDS) + w] = le;
+        }
+    }
+    memoryBarrierShared();
+    barrier();
+
+    uint i = gl_LocalInvocationID.x, j = gl_LocalInvocationID.y;
+    uint t = j * uint(X_ACROSS) + i;
+    uint px = i, py = uint(X_ACROSS) + 1u + j;
+    uint slot = t * uint(X_LIGHTS), count = 0u;
+    for (uint w = 0u; w < uint(X_WORDS); ++w) {
+        uint bits = geSet[px * uint(X_WORDS) + w] & leSet[(px + 1u) * uint(X_WORDS) + w] &
+                    geSet[py * uint(X_WORDS) + w] & leSet[(py + 1u) * uint(X_WORDS) + w];
+        while (bits != 0u) {
+            idx[slot + count++] = w * 32u + uint(findLSB(bits));
+            bits &= bits - 1u;
+        }
+    }
+    grid[2u * t] = slot;
+    grid[2u * t + 1u] = count;
+}

@@ -157,7 +157,8 @@ def test_hybrid_curriculum_blend_matches_direct_term_math():
     logits = torch.randn(6, 3)
     offset = torch.rand(6, 1)
 
-    crit = HybridMultiTaskLoss(lambda_offset=0.5, warmup_epochs=1, total_epochs=10)
+    crit = HybridMultiTaskLoss(lambda_offset=0.5, warmup_epochs=1, total_epochs=10,
+                               cost_scale="raw")
     total, metrics = crit(logits, offset, b["axis"], b["offset"][:, 0],
                           b["costs"], current_epoch=6)
     alpha = crit.get_alpha(6)
@@ -338,3 +339,114 @@ def test_degenerate_candidates_contribute_zero_value_and_zero_gradient():
     # NumPy twin enforces the same rule.
     assert losses.expected_cost_at_offset_numpy(
         probs1.numpy(), costs.numpy(), np.array([0.3])) == 0.0
+
+
+# ---------------------------------------------------------------------------
+# hybrid-curriculum-raw-cost-objective: the cost scale and its normalized metric
+# ---------------------------------------------------------------------------
+
+_BUNNY = (Path(__file__).resolve().parents[3] / ".ignore" / "benchmark_results"
+          / "bunny_dataset_5000.nospds")
+
+
+def test_cost_scale_c_best_trains_on_the_normalized_term():
+    b = _batch()
+    torch.manual_seed(7)
+    logits = torch.randn(6, 3)
+    offset = torch.rand(6, 1)
+    crit = HybridMultiTaskLoss(lambda_offset=0.5, warmup_epochs=1, total_epochs=10,
+                               cost_scale="c_best")
+    total, metrics = crit(logits, offset, b["axis"], b["offset"][:, 0], b["costs"], current_epoch=6)
+    alpha = crit.get_alpha(6)
+    probs = torch.softmax(logits, dim=-1)
+    c_best = b["costs"].min(dim=-1).values  # every candidate is finite in _batch
+    ce = F.cross_entropy(logits, b["axis"])
+    l1 = F.smooth_l1_loss(offset.reshape(-1), b["offset"][:, 0])
+    norm = losses.expected_cost_at_offset(probs, b["costs"], offset, c_best=c_best)
+    raw = losses.expected_cost_at_offset(probs, b["costs"], offset, c_best=None)
+    assert float(total) == pytest.approx(float((1.0 - alpha) * (ce + 0.5 * l1) + alpha * norm), rel=1e-5)
+    # Both scales are reported whichever one trains.
+    assert metrics["loss_cost"] == pytest.approx(float(raw), rel=1e-5)
+    assert metrics["loss_cost_norm"] == pytest.approx(float(norm), rel=1e-5)
+
+
+def test_default_cost_scale_is_c_best():
+    # backlog `hybrid-loss-default-scale-ambiguity`: a direct construction gets
+    # the scale train_model1.py trains with, not the rejected raw expectation.
+    assert HybridMultiTaskLoss().cost_scale == "c_best"
+
+
+def test_normalized_metric_only_when_cost_active_and_scale_validated():
+    b = _batch()
+    crit = HybridMultiTaskLoss(warmup_epochs=5, total_epochs=10)
+    _, warm = crit(torch.randn(6, 3), torch.rand(6, 1), b["axis"], b["offset"][:, 0],
+                   b["costs"], current_epoch=3)
+    assert "loss_cost_norm" not in warm  # alpha == 0: the cost stage is off
+    with pytest.raises(ValueError):
+        HybridMultiTaskLoss(cost_scale="mean")
+
+
+def test_normalized_metric_equals_raw_over_c_best_for_a_constant_optimum():
+    # Every row shares the same optimum, so mean(E[C]/C_best) == mean(E[C]) / C_best.
+    b = _batch()
+    costs = b["costs"].clone()
+    costs[:, 0] = 0.5  # one common minimum below every other candidate (>= 1.0)
+    crit = HybridMultiTaskLoss(warmup_epochs=1, total_epochs=10)
+    _, m = crit(torch.randn(6, 3), torch.rand(6, 1), b["axis"], b["offset"][:, 0], costs,
+                current_epoch=6)
+    assert m["loss_cost_norm"] == pytest.approx(m["loss_cost"] / 0.5, rel=1e-5)
+
+
+@pytest.mark.skipif(not _BUNNY.is_file(), reason="canonical bunny dataset not present")
+def test_loss_cost_norm_oracle_bound_on_real_cost_vectors():
+    from nosp_schema import load_nosp_dataset
+
+    _, records = load_nosp_dataset(_BUNNY)
+    recs = records[:64]
+    costs = torch.tensor(np.asarray(recs["costVector"], dtype=np.float32))
+    best_axis = torch.tensor(np.asarray(recs["bestAxis"], dtype=np.int64))
+    best_t = torch.tensor(np.asarray(recs["bestT"], dtype=np.float32))
+    assert torch.isinf(costs).any(), "control: real rows carry degenerate candidates"
+    crit = HybridMultiTaskLoss(warmup_epochs=0, total_epochs=1, cost_scale="c_best")
+
+    # (i) any prediction inside the offset head's (0.1, 0.9) band scores >= the optimum.
+    g = torch.Generator().manual_seed(1337)
+    for _ in range(50):
+        logits = torch.randn(len(recs), 3, generator=g) * 3.0
+        t_hat = 0.1 + 0.8 * torch.rand(len(recs), 1, generator=g)
+        _, m = crit(logits, t_hat, best_axis, best_t, costs, current_epoch=1)
+        assert m["loss_cost_norm"] >= 1.0 - 1e-6
+
+    # (ii) the labels fed back as predictions reach the optimum exactly.
+    one_hot = F.one_hot(best_axis, 3).float() * 1e4
+    _, m = crit(one_hot, best_t.reshape(-1, 1), best_axis, best_t, costs, current_epoch=1)
+    assert m["loss_cost_norm"] == pytest.approx(1.0, abs=1e-6)
+
+
+# ---------------------------------------------------------------------------
+# near_tie_ce: soft axis target over the near-tied axes
+# ---------------------------------------------------------------------------
+
+def test_near_tie_axis_target_spreads_over_tied_axes_only():
+    costs = torch.full((3, 153), 100.0)
+    costs[0, 10] = 50.0                 # row 0: only X reaches the optimum
+    costs[1, 10] = 50.0
+    costs[1, 51 + 7] = 50.4             # row 1: Y within 1 % of X -> tied
+    costs[2, :51] = float("inf")        # row 2: X unscoreable, Y and Z tied at 100
+    t = model1.near_tie_axis_target(costs)
+    assert torch.allclose(t[0], torch.tensor([1.0, 0.0, 0.0]))
+    assert torch.allclose(t[1], torch.tensor([0.5, 0.5, 0.0]))
+    assert torch.allclose(t[2], torch.tensor([0.0, 0.5, 0.5]))
+
+
+def test_near_tie_ce_routes_through_the_composite_with_a_soft_target():
+    b = _batch()
+    logits = torch.randn(6, 3, requires_grad=True)
+    offset = torch.rand(6, 1, requires_grad=True)
+    total, _ = model1.compute_loss("near_tie_ce", logits, offset, b, _T_GRID)
+    soft = model1.near_tie_axis_target(b["costs"])
+    expected_ce = -(soft * torch.log_softmax(logits, dim=-1)).sum(dim=-1).mean()
+    l1 = F.smooth_l1_loss(offset, b["offset"])
+    assert float(total) == pytest.approx(float(expected_ce + l1), rel=1e-5)
+    total.backward()
+    assert logits.grad is not None

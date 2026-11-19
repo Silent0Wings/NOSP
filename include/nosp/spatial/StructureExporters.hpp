@@ -18,10 +18,12 @@
 #include "nosp/spatial/PCAOrientedIndex.hpp"
 #include "nosp/spatial/TraversalKernel.hpp" // Triangle, FlatBVH
 
+#include <cmath>
 #include <cstdint>
 #include <span>
 #include <string>
 #include <string_view>
+#include <utility>
 #include <vector>
 
 namespace nosp::spatial {
@@ -94,6 +96,34 @@ struct ExportInputs {
 /// oracle-correct, because it ties the gradient work to the existing labels.
 [[nodiscard]] ExportResult ExportFlatBvh(const FlatBVH& bvh, CountedTree& out);
 
+/// Give every binary node of an exported tree that stores no split axis the hint
+/// the kernel's sign-based near-child rule needs: `axis` becomes the axis along
+/// which the two children's box centres separate most, and the pair is swapped so
+/// the first child is the low side on it (the rule `BuildTinyFlatBVH` applies).
+/// Without it a vendored binary node keeps `axis` 0 and the library's own child
+/// order, so which child is visited first depends on the sign of the ray's x and
+/// the counted cost of the same structure swings with the view's octant
+/// (passing-ideas-review, 2026-11-07). Boxes and leaf sets are untouched.
+/// Defined here, not in StructureExporters.cpp: targets that compile BVHIndex.cpp or
+/// TinyBVHIndex.cpp on their own source lists do not link the exporters.
+inline void AssignNearFirstHints(CountedTree& tree) noexcept {
+    const auto centre = [](const BoundingBox& b, std::uint8_t axis) {
+        return axis == 0 ? b.min.x + b.max.x : axis == 1 ? b.min.y + b.max.y : b.min.z + b.max.z;
+    };
+    for (CountedNode& node : tree.nodes) {
+        if (node.childCount != 2) continue;
+        CountedNode& a = tree.nodes[node.firstChild];
+        CountedNode& b = tree.nodes[node.firstChild + 1];
+        const float d[3] = { std::fabs(centre(a.box, 0) - centre(b.box, 0)),
+                             std::fabs(centre(a.box, 1) - centre(b.box, 1)),
+                             std::fabs(centre(a.box, 2) - centre(b.box, 2)) };
+        node.axis = (d[0] >= d[1] && d[0] >= d[2]) ? 0 : (d[1] >= d[2] ? 1 : 2);
+        // Siblings are allocated together, so both sit before any of their own
+        // children and swapping the two records keeps every index valid.
+        if (centre(a.box, node.axis) > centre(b.box, node.axis)) std::swap(a, b);
+    }
+}
+
 /// Build a binned-SAH `FlatBVH` over `in.objectBoxes` (via
 /// `SplitConstrainedBuilder::BuildDefaultSAH`) and export it.
 [[nodiscard]] ExportResult BuildCountedSahTree(const ExportInputs& in, CountedTree& out);
@@ -161,9 +191,10 @@ struct ExportInputs {
 ///    header stays free of vendored includes.
 ///
 /// **The caveat that must travel with any vendored export.** None of the
-/// vendored BVH / kd / R-tree stores the split axis in the built node. For those,
-/// `CountedNode::axis` can only default to 0, so the kernel's sign-based
-/// near-child rule CANNOT reproduce that library's own traversal order. The
+/// vendored BVH / kd / R-tree stores the split axis in the built node. For the
+/// binary ones, `AssignNearFirstHints` derives the hint from the child boxes, so
+/// the kernel's sign-based near-child rule is near-first, but it still CANNOT
+/// reproduce that library's own traversal order. The
 /// structure and its boxes are the library's; the resulting box-test count is
 /// legitimately "that structure, traversed by the one common kernel" — which is
 /// exactly the fairness property this design exists to guarantee — but a report

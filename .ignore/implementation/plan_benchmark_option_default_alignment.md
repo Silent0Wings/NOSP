@@ -10,7 +10,7 @@
 - `scripts/setup_dependencies.*`, `README.md`, `scripts/README.md`
 - `tests/lint/test_build_entry_points_agree.py` (new, CTest label `lint`)
 
-**Architectural References:** `.agents/AGENTS.md` §6 (`build/` is the ONE canonical build via `cmake --preset release`); `.ignore/architectural_solution.md` §3.4.
+**Architectural References:** `.agents/AGENTS.md` §7 (`build/` is the ONE canonical build via `cmake --preset release`); `.ignore/architectural_solution.md` §3.4.
 
 ---
 

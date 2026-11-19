@@ -11,56 +11,77 @@
     "max": 1.0
   },
   "offset_mae": {
-    "mean": 0.051283923387527464,
-    "std": 0.00466786704958441,
-    "min": 0.047898120284080505,
-    "max": 0.05788454612096151
+    "mean": 0.05002129359377755,
+    "std": 0.0047476359820337365,
+    "min": 0.04627239545186361,
+    "max": 0.056719578603903455
   },
   "expected_cost_ratio": {
-    "mean": 1.0116998386383058,
-    "std": 0.011574284461668216,
-    "min": 1.003166618347168,
-    "max": 1.0280633163452149
+    "mean": 1.0035690424177381,
+    "std": 0.0007527507757711368,
+    "min": 1.0028885110219319,
+    "max": 1.0046182568868
+  },
+  "cost_ratio_sah": {
+    "mean": 0.9697602091895209,
+    "std": 0.0007181027874938122,
+    "min": 0.9691180674235026,
+    "max": 0.9707626374562581
+  },
+  "regret_vs_best_constant": {
+    "mean": -0.03023979081047908,
+    "std": 0.0007181027874938122,
+    "min": -0.030881932576497406,
+    "max": -0.029237362543741874
   },
   "passing_seeds": 2,
   "runs": [
     {
       "seed": 1337,
-      "run_dir": "C:\\Users\\silent\\Github\\NOSP-\\playground\\_output\\18_axis_split_model1_hdc\\full\\03_train\\interleaved\\model1_generalizer_20261018-025815",
-      "epochs": 95,
-      "best_epoch": 75,
+      "run_dir": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\18_axis_split_model1_hdc\\full\\03_train\\interleaved\\model1_generalizer_20261105-142224",
+      "epochs": 96,
+      "best_epoch": 76,
       "passed": true,
       "failures": [],
       "axis_accuracy": 1.0,
-      "offset_mae": 0.047898120284080505,
-      "expected_cost_ratio": 1.0038695812225342,
-      "oracle_cost_ratio": 1.0038675276438396
+      "offset_mae": 0.04627239545186361,
+      "expected_cost_ratio": 1.0032003593444825,
+      "oracle_cost_ratio": 1.0031987571716308,
+      "cost_ratio_sah": 0.969399922688802,
+      "best_constant_cost_ratio_sah": 1.0,
+      "regret_vs_best_constant": -0.03060007731119796
     },
     {
       "seed": 2024,
-      "run_dir": "C:\\Users\\silent\\Github\\NOSP-\\playground\\_output\\18_axis_split_model1_hdc\\full\\03_train\\interleaved\\model1_generalizer_20261018-030015",
-      "epochs": 51,
-      "best_epoch": 31,
+      "run_dir": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\18_axis_split_model1_hdc\\full\\03_train\\interleaved\\model1_generalizer_20261105-142326",
+      "epochs": 63,
+      "best_epoch": 43,
       "passed": false,
       "failures": [
-        "offset MAE 0.0579 is not < 0.05"
+        "offset MAE 0.0567 is not < 0.05"
       ],
       "axis_accuracy": 1.0,
-      "offset_mae": 0.05788454612096151,
-      "expected_cost_ratio": 1.0280633163452149,
-      "oracle_cost_ratio": 1.0280590375264487
+      "offset_mae": 0.056719578603903455,
+      "expected_cost_ratio": 1.0046182568868,
+      "oracle_cost_ratio": 1.0046164512634277,
+      "cost_ratio_sah": 0.9707626374562581,
+      "best_constant_cost_ratio_sah": 1.0,
+      "regret_vs_best_constant": -0.029237362543741874
     },
     {
       "seed": 7,
-      "run_dir": "C:\\Users\\silent\\Github\\NOSP-\\playground\\_output\\18_axis_split_model1_hdc\\full\\03_train\\interleaved\\model1_generalizer_20261018-030140",
-      "epochs": 100,
-      "best_epoch": 81,
+      "run_dir": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\18_axis_split_model1_hdc\\full\\03_train\\interleaved\\model1_generalizer_20261105-142406",
+      "epochs": 96,
+      "best_epoch": 76,
       "passed": true,
       "failures": [],
       "axis_accuracy": 1.0,
-      "offset_mae": 0.048069103757540387,
-      "expected_cost_ratio": 1.003166618347168,
-      "oracle_cost_ratio": 1.0031658999125164
+      "offset_mae": 0.04707190672556559,
+      "expected_cost_ratio": 1.0028885110219319,
+      "oracle_cost_ratio": 1.0028872299194336,
+      "cost_ratio_sah": 0.9691180674235026,
+      "best_constant_cost_ratio_sah": 1.0,
+      "regret_vs_best_constant": -0.030881932576497406
     }
   ]
 }

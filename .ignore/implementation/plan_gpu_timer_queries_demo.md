@@ -1,7 +1,7 @@
 # Implementation Plan: GPU timer queries per render pass in NOSPNeuralIndexDemo
 
 **Feature Name:** `gpu-timer-queries-demo`
-**Plan Status:** 🟡 Planned
+**Plan Status:** 🟢 Completed (2026-10-11; see §8-§9)
 > [!NOTE]
 > Source: solutions supplied by the user on 2026-10-07 and recorded in `.ignore/open_questions.md` (P2, A1, A6). Facts marked *verified* were checked in this repository; everything else is the received method, not yet measured.
 
@@ -73,3 +73,28 @@ Call `rlDrawRenderBatchActive()` before each marker, so batched work lands in it
 ## 7. Plan Review (2026-10-10, planning pass; no code changed)
 - Method valid (one in-order context queue; `GL_TIMESTAMP` markers; readback ≥ 2 frames late). Four corrections, now sub-tasks in `todo_benchmarking.md`: report the GPU frame **period** `t0(n+1) − t0(n)` as well as the in-frame pass sum (the sum omits present and idle gaps and cannot be compared to the 18 ms CPU plateau); the "within 10 % of off-mode" G gate is trivially satisfied on the plateau, so add stalled reads = 0 and a CPU timer on the poll (< 0.05 ms median); declare the A6 linearity criterion before measuring (recommended: per-draw ms at cap 2,000 within 1.25× of cap 500, slope and R² printed); renaming `--bench-gpu on` changes the config echo matched literally by `cmake/scripts/neural_index_demo_check.cmake:33`, so update the driver in the same change.
 - Verified today: nearest-rank p50/p95 (`NOSPNeuralIndexDemo.cpp:146-162`), `glFinish` bracketing (`:619-623`), `SetTargetFPS(0)` in bench mode (`:503`).
+
+## 8. Build State (2026-10-11, BUILT, NOT RUN)
+Owner directive for this pass: build everything, run nothing, collect no data. Compiled with 0 warnings (MSVC `/W4 /WX` in `build/`, GCC `-Wall -Wextra -Werror` in `build-variants/gcc`), demo target only. Not executed: the demo, the four CTests, the A6 runner.
+- [x] Stage 1, Item 1 (`--bench-gpu off|timer|finish`, `on` alias, exit 3): BUILT; row renamed `Forced Sync`; CTest driver updated. Unverified.
+- [x] Stage 1, Item 2 (`GpuTimer`): BUILT; also prints `GL_VENDOR` / `GL_RENDERER` / `GL_VERSION`. Unverified.
+- [x] Stage 2, Item 1 (markers): BUILT with **8** markers, not 7: a separate `NoCull` interval for the bench-only no-cull draw loop, so `GPU Bunnies` holds only the culled draws (owner to confirm).
+- [x] Stage 2, Items 2-3 (readback, drain, report): BUILT, plus GPU frame period and `Poll CPU` (review points 1-2). Unverified.
+- [x] Stage 3, Item 1 (CTest): BUILT (`MODE=gpu`, timer shot capture, `neural_index_demo_bench_gpu_timer`, `neural_index_demo_bench_gpu_bad_value`). Never run.
+- [x] Stage 3, Item 2 (measurement): runner `tools/bench/gpu_timer_a6.py` BUILT (refuses without `--approved`); the A6 rule in it is PROPOSED (per-draw cap 2,000 <= 1.25 x cap 500). Waiting for the owner's go.
+Open questions and risks: `needs-confirmation-ambiguous-incomplete` under the entry in `todo_benchmarking.md` / `todo.md`.
+
+## 9. Result (2026-10-11, run on the owner's go)
+Machine: AMD Ryzen 9 5900HS, integrated AMD Radeon (GL 3.3 core, driver 26.1.1.251211), AC power. Not the Intel 155U of the 2026-10-07 evidence.
+- CTest `-R neural_index_demo`: 6/6 passed, including the timer-mode frame 40 byte-identical to the smoke frame (HTP D) and `bench_gpu_timer` (HTP U).
+- HTP G: Total Frame p50 median off 32.14 ms vs timer 32.17 ms (+0.1 %), 0 stalled reads in every timer run, Poll CPU 0.008 ms p50.
+- HTP E / A1: 7.8 us pipelined GPU per bunny draw, linear from 500 to 10,000 draws (R^2 1.0000).
+- A6: the rule declared in `tools/bench/gpu_timer_a6.py` gives a ratio of 1.002, so LINEAR. Forced sync is also linear on this machine, so the Intel superlinearity is not reproduced; it moves to `cross-gpu-transfer-benchmark`.
+- HTP N: code-reviewed only (cannot be triggered on a GPU that supports timer queries).
+Evidence: `.ignore/benchmark_results/neural_index_demo_bunny_instances.md` section 4.
+
+## 10. RTX 3080 rerun and hardware lesson (2026-10-11)
+- The first pass ran on the integrated Radeon (the driver default). A variant build with `-DNOSP_DEMO_PREFER_DISCRETE_GPU=ON` (`build-variants/dgpu`) renders on the RTX 3080.
+- On the 3080 every configuration is GPU-STARVED (CPU submission > GPU interval), so the timestamp method cannot measure GPU cost there. The A6 runner now checks GPU Bunnies > CPU Draw Submit before giving a verdict (INVALID otherwise).
+- Every bench report now prints `renderer:`. The refusal path (HTP N) has a test through `NOSP_GPU_TIMER_FORCE_UNAVAILABLE=1`.
+- Preflight before any timing run: `.ignore/HARDWARE_ENVIRONMENT_WARNING.md`.

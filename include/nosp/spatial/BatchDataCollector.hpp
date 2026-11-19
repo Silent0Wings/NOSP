@@ -14,6 +14,13 @@
 
 namespace nosp::spatial {
 
+/// How fovy interacts with the orbit radius (orbit-target-fov-roll-sweeps §1.4.4).
+/// Refit (default, today's behaviour): the auto-fit radius is recomputed from
+/// the configured fovy (constant framing, protocol "refit_radius"). FixedRadius:
+/// the radius stays the one AutoRadius(45 deg) gives, whatever fovy is, so the
+/// object's apparent size changes with fovy (protocol "fixed_radius").
+enum class FitMode : int { Refit = 0, FixedRadius = 1 };
+
 /// Everything one collection run needs (plan_batch_data_collector.md §3).
 /// CLI flags map 1:1 onto these fields; no JSON config in this milestone
 /// (run-config-and-determinism is a later task).
@@ -27,6 +34,12 @@ struct DatasetGenConfig {
     std::uint32_t gridSteps       = 50;    ///< candidates = 3*(gridSteps+1) = 153 (schema v2: MUST be 50)
     float         orbitRadius     = 0.0f;  ///< Fixed mode only: 0 = OrbitRig auto-fit
     float         fovyDeg         = 45.0f;
+    // Camera-dimension sweeps (orbit-target-fov-roll-sweeps); defaults leave
+    // every existing dataset byte-identical. Scatter orbit only. See OrbitParams.
+    float         rollDeg           = 0.0f;  ///< roll about the view axis; != 0 records "basis" quaternions
+    float         targetOffsetFrac  = 0.0f;  ///< pan offset of the target, bounding-sphere radii
+    float         targetBearingDeg  = 0.0f;  ///< pan direction in the image plane
+    FitMode       fitMode           = FitMode::Refit;
     /// Camera-distance sampling mode; see nosp::camera::RadiusMode. Default
     /// Fixed keeps every existing single-radius dataset bit-identical.
     camera::RadiusMode radiusMode = camera::RadiusMode::Fixed;
@@ -79,6 +92,16 @@ struct DatasetGenConfig {
     std::string   meshSha256;             ///< SHA-256 of that file ("" = in-memory scene)
     std::string   tool            = "BatchDataCollector"; ///< producing tool name
     std::string   buildGitCommit  = "unknown";            ///< configure-time commit of the producing build
+    // Hierarchical sidecar (hierarchical-collector-integration, --hier). When
+    // true, every view is also labelled by HierarchicalLabeler on the SAME
+    // cached ray grid and PATH.hier (NOSPHIE v1) is written in pose order,
+    // with its own journal (PATH.hier.journal) and checkpoint (PATH.hier.ckpt)
+    // honouring resume. Off (default): nothing hierarchical is computed or
+    // written, and every .nospds / .ckpt / provenance byte is unchanged.
+    bool          hierarchical    = false;
+    /// Deepest label tree per view, in [1, 3] (--hier-max-depth). The labeler's
+    /// footprint bands pick the applied depth per view up to this clamp.
+    std::uint32_t hierMaxDepth    = 3;
 };
 
 /// Aggregate result of one Collect() run.
@@ -90,6 +113,10 @@ struct CollectStats {
     std::uint64_t recordsWritten = 0;    ///< total records in the output file
     double        elapsedMs      = 0.0;
     std::uint32_t crc32          = 0;    ///< CRC32 (IEEE 802.3) of the full record stream
+    // Hierarchical sidecar (hierarchical runs only; all zero otherwise).
+    std::uint64_t hierNodesWritten = 0;  ///< node records in PATH.hier
+    std::uint32_t hierCrc32      = 0;    ///< payloadCrc32 of PATH.hier, as read back after the write
+    std::uint32_t hierRootDemoted = 0;   ///< views (labelled THIS run) whose tree root the labeler demoted to a leaf
 };
 
 /// Checkpoint sidecar (PATH.ckpt), fixed 24-byte packed layout.
@@ -173,12 +200,6 @@ public:
         const DatasetGenConfig& config,
         std::span<const Triangle> scene,
         void (*progress)(std::uint32_t done, std::uint32_t total) = nullptr);
-
-    /// Deterministic seed-driven synthetic scene (two triangle clusters on
-    /// the ±X side so axis-0 splits are non-trivial). Same (seed, count)
-    /// -> bit-identical triangles on every platform/thread.
-    [[nodiscard]] static std::vector<Triangle> GenerateSyntheticScene(
-        std::uint64_t seed, std::uint32_t triangleCount = 64);
 };
 
 } // namespace nosp::spatial

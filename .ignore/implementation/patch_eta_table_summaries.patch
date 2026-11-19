@@ -1,0 +1,54 @@
+diff --git a/playground/_shared/family_root.py b/playground/_shared/family_root.py
+--- a/playground/_shared/family_root.py
++++ b/playground/_shared/family_root.py
+@@ -18,6 +18,7 @@
+ """
+ from __future__ import annotations
+ 
++import csv
+ import json
+ import sys
+ from dataclasses import dataclass
+@@ -403,6 +404,34 @@
+     return f"{mean(vals):.4f} ± {pstdev(vals):.4f}" if vals else "n/a"
+ 
+ 
++def _conditioning_lines(rs, base) -> List[str]:
++    """eta conditioning beside the gate (backlog eta-gate-conditioning). Report-only: it
++    decides nothing. Headroom comes from each run's nosp_pred_eval per-view CSV."""
++    lines = ["## eta conditioning (report-only, decides nothing)", "",
++             "Mean eta is per view and divides by each view's oracle headroom, so views with "
++             "near-zero headroom dominate it. The headroom columns describe the scored views; "
++             "the cost columns are pooled.", "",
++             "| split | seed | views | headroom median (%) | headroom P10 (%) | views with headroom < 1 % | "
++             "meanEta (per view) | etaPooled | C/C_SAH model (pooled) | C/C_SAH best const (pooled) |",
++             "|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|"]
++    for r in rs:
++        with open(r["views_csv"], newline="", encoding="utf-8") as f:
++            views = list(csv.DictReader(f))
++        sah = np.asarray([float(v["sah_cost_dataset"]) for v in views], np.float64)
++        opt = np.asarray([float(v["opt_cost"]) for v in views], np.float64)
++        scored = sah > 0.0
++        head = (sah[scored] - opt[scored]) / sah[scored] * 100.0
++        if head.size == 0:
++            lines.append(f"| {r['split']} | {r['seed']} | 0 | nan | nan | 0 | nan | nan | nan | nan |")
++            continue
++        const = base[r["split"]]["costRatio"] if r["split"] in base else float("nan")
++        lines.append(f"| {r['split']} | {r['seed']} | {head.size} | {np.median(head):.4f} | "
++                     f"{np.percentile(head, 10):.4f} | {int(np.sum(head < 1.0))} ({100.0 * np.mean(head < 1.0):.1f} %) | "
++                     f"{r['meanEta']:.4f} | {r['etaPooled']:.4f} | {r['costRatio']:.5f} | {const:.5f} |")
++    lines.append("")
++    return lines
++
++
+ def summary(fam: Family, spec: GateSpec) -> Stage:
+     def fn(ctx: Context):
+         rs = ctx.out["eval_results"]
+@@ -430,6 +459,7 @@
+             lines += ["**Warning:** on some held-out sets the family oracle is not cheaper than SAH "
+                       "(oracleCostRatio >= 1). eta's denominator C_SAH - C_opt is then <= 0, so eta "
+                       "rises when the prediction gets WORSE; read costRatio there, not eta.", ""]
++        lines += _conditioning_lines(rs, base)
+         learns = True
+         for split in SPLITS:
+             sr = [r for r in rs if r["split"] == split]

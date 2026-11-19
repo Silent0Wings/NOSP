@@ -7,7 +7,7 @@ name = "nosp-train"
 version = "0.1.0"
 description = "NOSP Machine Learning Training Pipeline & Neural Partitioning Utilities"
 readme = "README.md"
-requires-python = ">=3.10"
+requires-python = ">=3.9"
 dependencies = [
     "torch>=2.0.0",
     "onnx>=1.14.0",
@@ -16,6 +16,11 @@ dependencies = [
     "pytest>=7.3.0",
     "pyyaml>=6.0",
 ]
+
+# Explicit: this folder also holds runs/, configs/, scratch/ and tests/, and without a
+# list setuptools refuses the flat layout, so a fresh venv could never be created.
+[tool.setuptools]
+packages = ["nosp_train"]
 
 [project.optional-dependencies]
 dev = [

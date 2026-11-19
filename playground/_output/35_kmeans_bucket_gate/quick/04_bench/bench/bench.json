@@ -1,0 +1,255 @@
+{
+  "parity_total": {
+    "cull_n": 720,
+    "cull_ok": 720,
+    "full": true,
+    "ray_n": 2880,
+    "ray_ok": 2880
+  },
+  "scenes": [
+    {
+      "entrants": [
+        {
+          "all": {
+            "c_cull": 2636.9791666666665,
+            "c_ray": 2656.5125000000003,
+            "poses": 192
+          },
+          "id": "E0",
+          "memory_bytes": 124352,
+          "onnx_calls": 0,
+          "onnx_calls_after_start": 0,
+          "t0": 0,
+          "t1": 0,
+          "t2": 0,
+          "trees_built": 0
+        },
+        {
+          "all": {
+            "c_cull": 2551.4427083333335,
+            "c_ray": 2545.3229166666665,
+            "poses": 192
+          },
+          "id": "E2_s0",
+          "memory_bytes": 784192,
+          "onnx_calls": 1,
+          "onnx_calls_after_start": 0,
+          "t0": 0,
+          "t1": 0,
+          "t2": 6,
+          "trees_built": 6
+        },
+        {
+          "all": {
+            "c_cull": 2551.4427083333335,
+            "c_ray": 2545.3229166666665,
+            "poses": 192
+          },
+          "id": "G_s0",
+          "memory_bytes": 784192,
+          "onnx_calls": 1,
+          "onnx_calls_after_start": 0,
+          "t0": 0,
+          "t1": 0,
+          "t2": 6,
+          "trees_built": 6
+        },
+        {
+          "all": {
+            "c_cull": 2551.4427083333335,
+            "c_ray": 2545.3229166666665,
+            "poses": 192
+          },
+          "id": "C1_s0",
+          "memory_bytes": 784192,
+          "onnx_calls": 1,
+          "onnx_calls_after_start": 0,
+          "t0": 0,
+          "t1": 0,
+          "t2": 6,
+          "trees_built": 6
+        },
+        {
+          "all": {
+            "c_cull": 2551.4427083333335,
+            "c_ray": 2545.3229166666665,
+            "poses": 192
+          },
+          "id": "C2_s0",
+          "memory_bytes": 784192,
+          "onnx_calls": 1,
+          "onnx_calls_after_start": 0,
+          "t0": 0,
+          "t1": 0,
+          "t2": 6,
+          "trees_built": 6
+        }
+      ],
+      "id": "S01",
+      "split": "train"
+    },
+    {
+      "entrants": [
+        {
+          "all": {
+            "c_cull": 99924.25520833333,
+            "c_ray": 4295.466666666666,
+            "poses": 192
+          },
+          "id": "E0",
+          "memory_bytes": 4834656,
+          "onnx_calls": 0,
+          "onnx_calls_after_start": 0,
+          "t0": 0,
+          "t1": 0,
+          "t2": 0,
+          "trees_built": 0
+        },
+        {
+          "all": {
+            "c_cull": 74779.71354166667,
+            "c_ray": 3944.1854166666667,
+            "poses": 192
+          },
+          "id": "E2_s0",
+          "memory_bytes": 17605664,
+          "onnx_calls": 1,
+          "onnx_calls_after_start": 0,
+          "t0": 0,
+          "t1": 0,
+          "t2": 6,
+          "trees_built": 6
+        },
+        {
+          "all": {
+            "c_cull": 74779.71354166667,
+            "c_ray": 3944.1854166666667,
+            "poses": 192
+          },
+          "id": "G_s0",
+          "memory_bytes": 17605664,
+          "onnx_calls": 1,
+          "onnx_calls_after_start": 0,
+          "t0": 0,
+          "t1": 0,
+          "t2": 6,
+          "trees_built": 6
+        },
+        {
+          "all": {
+            "c_cull": 74779.71354166667,
+            "c_ray": 3944.1854166666667,
+            "poses": 192
+          },
+          "id": "C1_s0",
+          "memory_bytes": 17605664,
+          "onnx_calls": 1,
+          "onnx_calls_after_start": 0,
+          "t0": 0,
+          "t1": 0,
+          "t2": 6,
+          "trees_built": 6
+        },
+        {
+          "all": {
+            "c_cull": 74779.71354166667,
+            "c_ray": 3944.1854166666667,
+            "poses": 192
+          },
+          "id": "C2_s0",
+          "memory_bytes": 17605664,
+          "onnx_calls": 1,
+          "onnx_calls_after_start": 0,
+          "t0": 0,
+          "t1": 0,
+          "t2": 6,
+          "trees_built": 6
+        }
+      ],
+      "id": "S03",
+      "split": "train"
+    },
+    {
+      "entrants": [
+        {
+          "all": {
+            "c_cull": 105769.421875,
+            "c_ray": 3006.902083333334,
+            "poses": 192
+          },
+          "id": "E0",
+          "memory_bytes": 5105408,
+          "onnx_calls": 0,
+          "onnx_calls_after_start": 0,
+          "t0": 0,
+          "t1": 0,
+          "t2": 0,
+          "trees_built": 0
+        },
+        {
+          "all": {
+            "c_cull": 78208.765625,
+            "c_ray": 2680.58125,
+            "poses": 192
+          },
+          "id": "E2_s0",
+          "memory_bytes": 18028992,
+          "onnx_calls": 1,
+          "onnx_calls_after_start": 0,
+          "t0": 0,
+          "t1": 0,
+          "t2": 6,
+          "trees_built": 6
+        },
+        {
+          "all": {
+            "c_cull": 78208.765625,
+            "c_ray": 2680.58125,
+            "poses": 192
+          },
+          "id": "G_s0",
+          "memory_bytes": 18028992,
+          "onnx_calls": 1,
+          "onnx_calls_after_start": 0,
+          "t0": 0,
+          "t1": 0,
+          "t2": 6,
+          "trees_built": 6
+        },
+        {
+          "all": {
+            "c_cull": 78208.765625,
+            "c_ray": 2680.58125,
+            "poses": 192
+          },
+          "id": "C1_s0",
+          "memory_bytes": 18028992,
+          "onnx_calls": 1,
+          "onnx_calls_after_start": 0,
+          "t0": 0,
+          "t1": 0,
+          "t2": 6,
+          "trees_built": 6
+        },
+        {
+          "all": {
+            "c_cull": 78208.765625,
+            "c_ray": 2680.58125,
+            "poses": 192
+          },
+          "id": "C2_s0",
+          "memory_bytes": 18028992,
+          "onnx_calls": 1,
+          "onnx_calls_after_start": 0,
+          "t0": 0,
+          "t1": 0,
+          "t2": 6,
+          "trees_built": 6
+        }
+      ],
+      "id": "S08",
+      "split": "held_out"
+    }
+  ],
+  "schema": "kbg-bench-v1"
+}

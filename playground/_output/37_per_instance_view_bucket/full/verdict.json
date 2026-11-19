@@ -1,0 +1,126 @@
+{
+  "idea": "37_per_instance_view_bucket",
+  "verdict": "FAIL",
+  "exit_code": 4,
+  "gate": "PASS when, on the held-out scenes H01 to H06, per-instance camera-selected variants with hysteresis (E1) reduce the mean composite ray cost versus one static SAH tree shared by all instances (E0) by at least 5 % pooled over the six scenes and versus the best single variant shared by all instances (C1) by at least 1 % pooled over the six scenes, and on every held-out scene E1's mean composite ray cost and mean culling cost are each no more than 1 % worse than E0.",
+  "passed": 0,
+  "total": 6,
+  "key_metrics": {
+    "ceiling_gain_mean": -0.006676795724646338,
+    "pooled_ray_reduction_e1_vs_e0": -0.025993074210271194,
+    "pooled_ray_reduction_e1_vs_c1": 0.019508961382938894,
+    "pooled_ray_e1_vs_c2": -0.042963100945828
+  },
+  "mode": "full",
+  "dataset": null,
+  "report": "03_gate/reports/summary.md",
+  "detail": "every held-out scene must satisfy pooled_ray_reduction >= 0.05 and pooled_ray_reduction_vs_c1 >= 0.01 and ray_worse_frac <= 0.01 and cull_worse_frac <= 0.01: 0/6 pass; Provisional: the owner has not confirmed this gate.; REVIEW: the view-table ceiling is below 1 % on ['bunny', 'curved_torus']: these meshes have no view dependence to exploit, whatever the selection rule.",
+  "finished_utc": "2026-11-05T13:05:30+00:00",
+  "provenance": {
+    "flow_sha256": "a96f521fc5631953fd2c17be1ae069e1b65732cf959d743dc608deab4ac20091",
+    "shared_sha256": "072c8a5de9c36a2acc64791e5e793683daaab082d753e8ad2f4403344ee955a2",
+    "imported_sha256": {
+      "tools/training/onnx_provenance.py": "11f699af2323b1e19f5441bb0b12eea45961380bf69e7267ae930e050cb8b56a"
+    },
+    "git_commit": "aab4e68f4380cab62d1bd04af99d059881fb5553",
+    "git_dirty": true,
+    "hardware": {
+      "machine_id": "amd-5900hs-laptop",
+      "cpu": "AMD Ryzen 9 5900HS with Radeon Graphics",
+      "cores": 8,
+      "threads": 16,
+      "ram_gb": 31.4,
+      "os": "Microsoft Windows 11 Pro 10.0.26200",
+      "gpus": [
+        {
+          "name": "Meta Virtual Monitor",
+          "driver": "11.1.45.729"
+        },
+        {
+          "name": "NVIDIA GeForce RTX 3080 Laptop GPU",
+          "driver": "32.0.16.1088"
+        },
+        {
+          "name": "AMD Radeon(TM) Graphics",
+          "driver": "31.0.21924.61"
+        }
+      ],
+      "power_plan": "Performance",
+      "battery_status": 2
+    },
+    "binaries": [
+      {
+        "path": "build/bin/pivb_build.exe",
+        "sha256": "0712002cd48eb219f0fb5fca0424fa4b9d260bd4aeb176609e0086028695da7e",
+        "stage": "bucket"
+      },
+      {
+        "path": "build/bin/pivb_bench.exe",
+        "sha256": "5afc1f83c291f33ac666245c70ffefb8ff764770386ea8753702dc7510d9c734",
+        "stage": "bench"
+      }
+    ],
+    "stages": [
+      {
+        "name": "bucket",
+        "status": "ran",
+        "code_sha256": "52793d21db12883062a18b460b05847da4c1ca1fb3eb5d0d62a798239456fc8c",
+        "finished_utc": "2026-11-05T13:03:35+00:00"
+      },
+      {
+        "name": "bench",
+        "status": "ran",
+        "code_sha256": "52793d21db12883062a18b460b05847da4c1ca1fb3eb5d0d62a798239456fc8c",
+        "finished_utc": "2026-11-05T13:05:21+00:00"
+      },
+      {
+        "name": "gate",
+        "status": "ran",
+        "code_sha256": "52793d21db12883062a18b460b05847da4c1ca1fb3eb5d0d62a798239456fc8c",
+        "finished_utc": "2026-11-05T13:05:21+00:00"
+      }
+    ],
+    "gate_spec": {
+      "quantifier": "every",
+      "unit": "held-out scene",
+      "criteria": [
+        {
+          "metric": "pooled_ray_reduction",
+          "op": ">=",
+          "threshold": 0.05
+        },
+        {
+          "metric": "pooled_ray_reduction_vs_c1",
+          "op": ">=",
+          "threshold": 0.01
+        },
+        {
+          "metric": "ray_worse_frac",
+          "op": "<=",
+          "threshold": 0.01
+        },
+        {
+          "metric": "cull_worse_frac",
+          "op": "<=",
+          "threshold": 0.01
+        }
+      ],
+      "quantifier_phrase": "on every held-out scene",
+      "at_least": null,
+      "required_units": [],
+      "min_units": 6,
+      "baseline": "E0 static SAH (BuildDefaultSAH, one tree shared by all instances)",
+      "baseline_nested": true,
+      "model_scored": false,
+      "min_views_full": 256,
+      "min_seeds_full": 3,
+      "notes": "pooled_ray_reduction = 1 - sum(E1 C_ray) / sum(E0 C_ray), repeated on every row; pooled_ray_reduction_vs_c1 = 1 - sum(E1 C_ray) / sum(C1 C_ray), repeated on every row; ray_worse_frac / cull_worse_frac = E1 / E0 - 1 per scene.",
+      "describe": "every held-out scene: pooled_ray_reduction >= 0.05 and pooled_ray_reduction_vs_c1 >= 0.01 and ray_worse_frac <= 0.01 and cull_worse_frac <= 0.01"
+    },
+    "units": {
+      "views": null,
+      "seeds": null
+    },
+    "predictions": []
+  }
+}

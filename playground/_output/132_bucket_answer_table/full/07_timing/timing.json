@@ -1,0 +1,3062 @@
+{
+  "idea100/T100k_1/seed1337": {
+    "pick": {
+      "arm": "netq_t1",
+      "spec": "every_q@1",
+      "threads": 1,
+      "quant": "int8",
+      "median_ns": 115857.422,
+      "all": {
+        "net_t1": 873812.109,
+        "net_t4": 745244.922,
+        "net_t8": 1551314.062,
+        "netq_t1": 115857.422,
+        "netq_t4": 1277203.125,
+        "netq_t8": 1150590.625
+      }
+    },
+    "net_ns": 89392.969,
+    "bucket_ns": 88.281,
+    "phases": {
+      "net": {
+        "features": 28.835,
+        "infer": 72689.915,
+        "walk": 14335.085,
+        "pack": 1514.134
+      },
+      "net_b": {
+        "features": 29.616,
+        "infer": 72412.216,
+        "walk": 13767.685,
+        "pack": 1447.656
+      },
+      "bucket": {
+        "key": 61.577,
+        "lookup": 40.838,
+        "features": 0.0,
+        "infer": 0.0,
+        "walk": 0.0,
+        "pack": 0.0
+      },
+      "table": {
+        "key": 29.972,
+        "lookup": 4.616
+      }
+    },
+    "served": true,
+    "miss_cost_ns": 2470162.429,
+    "facts": {
+      "ns_per_triangle": 0.22567481379787477,
+      "upload_ns_per_entry": 2359000.0,
+      "triangles": 92507.0
+    },
+    "unsure_buckets": 0,
+    "slack_threshold_triangles": 10945671.72751673,
+    "buckets_without_samples": 0,
+    "miss_net_phases": {
+      "features": 50.071,
+      "infer": 92201.562,
+      "walk": 16943.111,
+      "pack": 1967.685
+    },
+    "served_masks": "07_timing/idea100__T100k_1__seed1337/timing/served.npz",
+    "shares": {
+      "table": 1.0,
+      "cache": 0.0,
+      "miss": 0.0,
+      "fallback": 0.0
+    },
+    "hit_ns": 42.969
+  },
+  "idea100/T100k_1/seed2024": {
+    "pick": {
+      "arm": "netq_t1",
+      "spec": "every_q@1",
+      "threads": 1,
+      "quant": "int8",
+      "median_ns": 281069.141,
+      "all": {
+        "net_t1": 807590.234,
+        "net_t4": 1384582.422,
+        "net_t8": 1735239.453,
+        "netq_t1": 281069.141,
+        "netq_t4": 1215340.625,
+        "netq_t8": 374353.516
+      }
+    },
+    "net_ns": 89134.375,
+    "bucket_ns": 91.016,
+    "phases": {
+      "net": {
+        "features": 43.821,
+        "infer": 96860.44,
+        "walk": 16833.239,
+        "pack": 1944.105
+      },
+      "net_b": {
+        "features": 44.957,
+        "infer": 98923.509,
+        "walk": 16286.151,
+        "pack": 2057.244
+      },
+      "bucket": {
+        "key": 103.977,
+        "lookup": 83.31,
+        "features": 0.0,
+        "infer": 0.0,
+        "walk": 0.0,
+        "pack": 0.0
+      },
+      "table": {
+        "key": 45.384,
+        "lookup": 7.741
+      }
+    },
+    "served": true,
+    "miss_cost_ns": 2853377.841,
+    "facts": {
+      "ns_per_triangle": 0.22567481379787477,
+      "upload_ns_per_entry": 2359000.0,
+      "triangles": 92507.0
+    },
+    "unsure_buckets": 0,
+    "slack_threshold_triangles": 12643758.48142107,
+    "buckets_without_samples": 0,
+    "miss_net_phases": {
+      "features": 59.943,
+      "infer": 94939.56,
+      "walk": 16750.071,
+      "pack": 382628.267
+    },
+    "served_masks": "07_timing/idea100__T100k_1__seed2024/timing/served.npz",
+    "shares": {
+      "table": 1.0,
+      "cache": 0.0,
+      "miss": 0.0,
+      "fallback": 0.0
+    },
+    "hit_ns": 42.969
+  },
+  "idea100/T100k_1/seed7": {
+    "pick": {
+      "arm": "netq_t1",
+      "spec": "every_q@1",
+      "threads": 1,
+      "quant": "int8",
+      "median_ns": 115746.484,
+      "all": {
+        "net_t1": 707445.312,
+        "net_t4": 1310435.156,
+        "net_t8": 2177033.984,
+        "netq_t1": 115746.484,
+        "netq_t4": 891680.078,
+        "netq_t8": 1154875.781
+      }
+    },
+    "net_ns": 89572.266,
+    "bucket_ns": 91.406,
+    "phases": {
+      "net": {
+        "features": 39.347,
+        "infer": 90011.435,
+        "walk": 14436.009,
+        "pack": 1435.795
+      },
+      "net_b": {
+        "features": 29.616,
+        "infer": 76272.159,
+        "walk": 13902.699,
+        "pack": 1455.682
+      },
+      "bucket": {
+        "key": 79.972,
+        "lookup": 57.812,
+        "features": 0.0,
+        "infer": 0.0,
+        "walk": 0.0,
+        "pack": 0.0
+      },
+      "table": {
+        "key": 28.835,
+        "lookup": 6.96
+      }
+    },
+    "served": true,
+    "miss_cost_ns": 2474018.679,
+    "facts": {
+      "ns_per_triangle": 0.22567481379787477,
+      "upload_ns_per_entry": 2359000.0,
+      "triangles": 92507.0
+    },
+    "unsure_buckets": 0,
+    "slack_threshold_triangles": 10962759.367626421,
+    "buckets_without_samples": 0,
+    "miss_net_phases": {
+      "features": 59.659,
+      "infer": 95799.716,
+      "walk": 17100.142,
+      "pack": 2059.162
+    },
+    "served_masks": "07_timing/idea100__T100k_1__seed7/timing/served.npz",
+    "shares": {
+      "table": 1.0,
+      "cache": 0.0,
+      "miss": 0.0,
+      "fallback": 0.0
+    },
+    "hit_ns": 43.359
+  },
+  "idea100/T100k_2/seed1337": {
+    "pick": {
+      "arm": "netq_t1",
+      "spec": "every_q@1",
+      "threads": 1,
+      "quant": "int8",
+      "median_ns": 717576.562,
+      "all": {
+        "net_t1": 730885.938,
+        "net_t4": 1411834.766,
+        "net_t8": 1712970.312,
+        "netq_t1": 717576.562,
+        "netq_t4": 769312.891,
+        "netq_t8": 1198627.344
+      }
+    },
+    "net_ns": 104308.984,
+    "bucket_ns": 87.109,
+    "phases": {
+      "net": {
+        "features": 28.835,
+        "infer": 81840.27,
+        "walk": 19756.676,
+        "pack": 1835.014
+      },
+      "net_b": {
+        "features": 28.835,
+        "infer": 81867.969,
+        "walk": 21656.463,
+        "pack": 1839.56
+      },
+      "bucket": {
+        "key": 64.702,
+        "lookup": 55.185,
+        "features": 0.0,
+        "infer": 0.0,
+        "walk": 0.0,
+        "pack": 0.0
+      },
+      "table": {
+        "key": 29.972,
+        "lookup": 2.699
+      }
+    },
+    "served": true,
+    "miss_cost_ns": 2893255.114,
+    "facts": {
+      "ns_per_triangle": 0.220115601175943,
+      "upload_ns_per_entry": 2759900.0,
+      "triangles": 120414.0
+    },
+    "unsure_buckets": 0,
+    "slack_threshold_triangles": 13144252.831435427,
+    "buckets_without_samples": 0,
+    "miss_net_phases": {
+      "features": 51.918,
+      "infer": 104723.651,
+      "walk": 26031.889,
+      "pack": 2547.656
+    },
+    "served_masks": "07_timing/idea100__T100k_2__seed1337/timing/served.npz",
+    "shares": {
+      "table": 1.0,
+      "cache": 0.0,
+      "miss": 0.0,
+      "fallback": 0.0
+    },
+    "hit_ns": 43.359
+  },
+  "idea100/T100k_2/seed2024": {
+    "pick": {
+      "arm": "netq_t1",
+      "spec": "every_q@1",
+      "threads": 1,
+      "quant": "int8",
+      "median_ns": 497142.188,
+      "all": {
+        "net_t1": 989958.594,
+        "net_t4": 1268288.672,
+        "net_t8": 1887276.953,
+        "netq_t1": 497142.188,
+        "netq_t4": 892884.375,
+        "netq_t8": 1065044.531
+      }
+    },
+    "net_ns": 104753.906,
+    "bucket_ns": 91.797,
+    "phases": {
+      "net": {
+        "features": 29.616,
+        "infer": 84281.392,
+        "walk": 20091.832,
+        "pack": 1853.906
+      },
+      "net_b": {
+        "features": 28.835,
+        "infer": 82428.054,
+        "walk": 21195.668,
+        "pack": 1857.67
+      },
+      "bucket": {
+        "key": 62.784,
+        "lookup": 46.591,
+        "features": 0.0,
+        "infer": 0.0,
+        "walk": 0.0,
+        "pack": 0.0
+      },
+      "table": {
+        "key": 28.835,
+        "lookup": 5.043
+      }
+    },
+    "served": true,
+    "miss_cost_ns": 2894276.563,
+    "facts": {
+      "ns_per_triangle": 0.220115601175943,
+      "upload_ns_per_entry": 2759900.0,
+      "triangles": 120414.0
+    },
+    "unsure_buckets": 0,
+    "slack_threshold_triangles": 13148893.34303271,
+    "buckets_without_samples": 0,
+    "miss_net_phases": {
+      "features": 74.006,
+      "infer": 105378.125,
+      "walk": 26367.472,
+      "pack": 2556.96
+    },
+    "served_masks": "07_timing/idea100__T100k_2__seed2024/timing/served.npz",
+    "shares": {
+      "table": 1.0,
+      "cache": 0.0,
+      "miss": 0.0,
+      "fallback": 0.0
+    },
+    "hit_ns": 47.266
+  },
+  "idea100/T100k_2/seed7": {
+    "pick": {
+      "arm": "netq_t1",
+      "spec": "every_q@1",
+      "threads": 1,
+      "quant": "int8",
+      "median_ns": 144483.203,
+      "all": {
+        "net_t1": 1066183.203,
+        "net_t4": 1323871.484,
+        "net_t8": 1729489.844,
+        "netq_t1": 144483.203,
+        "netq_t4": 848589.062,
+        "netq_t8": 2065827.344
+      }
+    },
+    "net_ns": 103626.172,
+    "bucket_ns": 88.672,
+    "phases": {
+      "net": {
+        "features": 28.835,
+        "infer": 78779.332,
+        "walk": 19526.918,
+        "pack": 1880.611
+      },
+      "net_b": {
+        "features": 29.616,
+        "infer": 79385.582,
+        "walk": 20173.082,
+        "pack": 1845.028
+      },
+      "bucket": {
+        "key": 62.784,
+        "lookup": 57.386,
+        "features": 0.0,
+        "infer": 0.0,
+        "walk": 0.0,
+        "pack": 0.0
+      },
+      "table": {
+        "key": 28.835,
+        "lookup": 3.48
+      }
+    },
+    "served": true,
+    "miss_cost_ns": 5629116.264,
+    "facts": {
+      "ns_per_triangle": 0.220115601175943,
+      "upload_ns_per_entry": 2759900.0,
+      "triangles": 120414.0
+    },
+    "unsure_buckets": 0,
+    "slack_threshold_triangles": 25573454.284598984,
+    "buckets_without_samples": 0,
+    "miss_net_phases": {
+      "features": 45.81,
+      "infer": 104821.52,
+      "walk": 2761791.974,
+      "pack": 2556.96
+    },
+    "served_masks": "07_timing/idea100__T100k_2__seed7/timing/served.npz",
+    "shares": {
+      "table": 1.0,
+      "cache": 0.0,
+      "miss": 0.0,
+      "fallback": 0.0
+    },
+    "hit_ns": 43.75
+  },
+  "idea100/T100k_3/seed1337": {
+    "pick": {
+      "arm": "netq_t1",
+      "spec": "every_q@1",
+      "threads": 1,
+      "quant": "int8",
+      "median_ns": 108273.047,
+      "all": {
+        "net_t1": 788321.484,
+        "net_t4": 1213007.422,
+        "net_t8": 1790994.922,
+        "netq_t1": 108273.047,
+        "netq_t4": 508619.922,
+        "netq_t8": 1553619.922
+      }
+    },
+    "net_ns": 81322.656,
+    "bucket_ns": 87.5,
+    "phases": {
+      "net": {
+        "features": 28.835,
+        "infer": 69993.537,
+        "walk": 8394.034,
+        "pack": 1618.182
+      },
+      "net_b": {
+        "features": 28.835,
+        "infer": 69358.736,
+        "walk": 8342.685,
+        "pack": 1335.369
+      },
+      "bucket": {
+        "key": 59.659,
+        "lookup": 43.537,
+        "features": 0.0,
+        "infer": 0.0,
+        "walk": 0.0,
+        "pack": 0.0
+      },
+      "table": {
+        "key": 28.835,
+        "lookup": 3.835
+      }
+    },
+    "served": true,
+    "miss_cost_ns": 2231341.692,
+    "facts": {
+      "ns_per_triangle": 0.20746607120130509,
+      "upload_ns_per_entry": 1169800.0,
+      "triangles": 86431.0
+    },
+    "unsure_buckets": 0,
+    "slack_threshold_triangles": 10755212.54670563,
+    "buckets_without_samples": 0,
+    "miss_net_phases": {
+      "features": 58.026,
+      "infer": 1046436.222,
+      "walk": 13202.06,
+      "pack": 1845.384
+    },
+    "served_masks": "07_timing/idea100__T100k_3__seed1337/timing/served.npz",
+    "shares": {
+      "table": 1.0,
+      "cache": 0.0,
+      "miss": 0.0,
+      "fallback": 0.0
+    },
+    "hit_ns": 43.75
+  },
+  "idea100/T100k_3/seed2024": {
+    "pick": {
+      "arm": "netq_t1",
+      "spec": "every_q@1",
+      "threads": 1,
+      "quant": "int8",
+      "median_ns": 268320.703,
+      "all": {
+        "net_t1": 571375.781,
+        "net_t4": 1318141.406,
+        "net_t8": 1078411.719,
+        "netq_t1": 268320.703,
+        "netq_t4": 375312.5,
+        "netq_t8": 1120985.938
+      }
+    },
+    "net_ns": 132912.5,
+    "bucket_ns": 132.812,
+    "phases": {
+      "net": {
+        "features": 46.094,
+        "infer": 113571.236,
+        "walk": 13901.207,
+        "pack": 1975.426
+      },
+      "net_b": {
+        "features": 45.384,
+        "infer": 114347.443,
+        "walk": 15105.682,
+        "pack": 2098.651
+      },
+      "bucket": {
+        "key": 103.125,
+        "lookup": 57.031,
+        "features": 0.0,
+        "infer": 0.0,
+        "walk": 0.0,
+        "pack": 0.0
+      },
+      "table": {
+        "key": 47.301,
+        "lookup": 6.534
+      }
+    },
+    "served": true,
+    "miss_cost_ns": 1276176.704,
+    "facts": {
+      "ns_per_triangle": 0.20746607120130509,
+      "upload_ns_per_entry": 1169800.0,
+      "triangles": 86431.0
+    },
+    "unsure_buckets": 0,
+    "slack_threshold_triangles": 6151254.981648161,
+    "buckets_without_samples": 0,
+    "miss_net_phases": {
+      "features": 55.043,
+      "infer": 91095.17,
+      "walk": 13382.67,
+      "pack": 1843.821
+    },
+    "served_masks": "07_timing/idea100__T100k_3__seed2024/timing/served.npz",
+    "shares": {
+      "table": 1.0,
+      "cache": 0.0,
+      "miss": 0.0,
+      "fallback": 0.0
+    },
+    "hit_ns": 87.109
+  },
+  "idea100/T100k_3/seed7": {
+    "pick": {
+      "arm": "netq_t1",
+      "spec": "every_q@1",
+      "threads": 1,
+      "quant": "int8",
+      "median_ns": 156068.75,
+      "all": {
+        "net_t1": 940244.141,
+        "net_t4": 1113000.781,
+        "net_t8": 1198604.688,
+        "netq_t1": 156068.75,
+        "netq_t4": 1125138.672,
+        "netq_t8": 1064523.438
+      }
+    },
+    "net_ns": 83280.859,
+    "bucket_ns": 94.531,
+    "phases": {
+      "net": {
+        "features": 47.23,
+        "infer": 98219.034,
+        "walk": 12938.139,
+        "pack": 1967.685
+      },
+      "net_b": {
+        "features": 49.219,
+        "infer": 114856.179,
+        "walk": 13315.412,
+        "pack": 2011.506
+      },
+      "bucket": {
+        "key": 105.114,
+        "lookup": 79.759,
+        "features": 0.0,
+        "infer": 0.0,
+        "walk": 0.0,
+        "pack": 0.0
+      },
+      "table": {
+        "key": 48.082,
+        "lookup": 11.648
+      }
+    },
+    "served": true,
+    "miss_cost_ns": 1271636.222,
+    "facts": {
+      "ns_per_triangle": 0.20746607120130509,
+      "upload_ns_per_entry": 1169800.0,
+      "triangles": 86431.0
+    },
+    "unsure_buckets": 0,
+    "slack_threshold_triangles": 6129369.562149403,
+    "buckets_without_samples": 0,
+    "miss_net_phases": {
+      "features": 49.29,
+      "infer": 88053.835,
+      "walk": 11803.338,
+      "pack": 1929.759
+    },
+    "served_masks": "07_timing/idea100__T100k_3__seed7/timing/served.npz",
+    "shares": {
+      "table": 1.0,
+      "cache": 0.0,
+      "miss": 0.0,
+      "fallback": 0.0
+    },
+    "hit_ns": 47.656
+  },
+  "idea100/T250k_1/seed1337": {
+    "pick": {
+      "arm": "netq_t1",
+      "spec": "every_q@1",
+      "threads": 1,
+      "quant": "int8",
+      "median_ns": 657870.703,
+      "all": {
+        "net_t1": 1371056.641,
+        "net_t4": 2347830.859,
+        "net_t8": 3476161.719,
+        "netq_t1": 657870.703,
+        "netq_t4": 1208204.688,
+        "netq_t8": 2215371.484
+      }
+    },
+    "net_ns": 148937.109,
+    "bucket_ns": 95.312,
+    "phases": {
+      "net": {
+        "features": 29.616,
+        "infer": 108881.534,
+        "walk": 34885.724,
+        "pack": 3258.026
+      },
+      "net_b": {
+        "features": 31.534,
+        "infer": 110023.438,
+        "walk": 34221.023,
+        "pack": 3222.798
+      },
+      "bucket": {
+        "key": 60.44,
+        "lookup": 55.54,
+        "features": 0.0,
+        "infer": 0.0,
+        "walk": 0.0,
+        "pack": 0.0
+      },
+      "table": {
+        "key": 28.835,
+        "lookup": 4.616
+      }
+    },
+    "served": true,
+    "miss_cost_ns": 5767556.605,
+    "facts": {
+      "ns_per_triangle": 0.22528520266584445,
+      "upload_ns_per_entry": 4120600.0,
+      "triangles": 210815.0
+    },
+    "unsure_buckets": 0,
+    "slack_threshold_triangles": 25601133.748472426,
+    "buckets_without_samples": 0,
+    "miss_net_phases": {
+      "features": 70.81,
+      "infer": 1598572.798,
+      "walk": 43760.582,
+      "pack": 4552.415
+    },
+    "served_masks": "07_timing/idea100__T250k_1__seed1337/timing/served.npz",
+    "shares": {
+      "table": 1.0,
+      "cache": 0.0,
+      "miss": 0.0,
+      "fallback": 0.0
+    },
+    "hit_ns": 58.203
+  },
+  "idea100/T250k_1/seed2024": {
+    "pick": {
+      "arm": "netq_t1",
+      "spec": "every_q@1",
+      "threads": 1,
+      "quant": "int8",
+      "median_ns": 677439.062,
+      "all": {
+        "net_t1": 1382803.125,
+        "net_t4": 1557565.625,
+        "net_t8": 3655953.516,
+        "netq_t1": 677439.062,
+        "netq_t4": 1401301.172,
+        "netq_t8": 1206628.516
+      }
+    },
+    "net_ns": 148608.203,
+    "bucket_ns": 91.406,
+    "phases": {
+      "net": {
+        "features": 28.835,
+        "infer": 106619.744,
+        "walk": 34255.682,
+        "pack": 3209.943
+      },
+      "net_b": {
+        "features": 31.605,
+        "infer": 109698.438,
+        "walk": 34127.202,
+        "pack": 3224.219
+      },
+      "bucket": {
+        "key": 67.827,
+        "lookup": 111.08,
+        "features": 0.0,
+        "infer": 0.0,
+        "walk": 0.0,
+        "pack": 0.0
+      },
+      "table": {
+        "key": 29.972,
+        "lookup": 5.043
+      }
+    },
+    "served": true,
+    "miss_cost_ns": 4308335.369,
+    "facts": {
+      "ns_per_triangle": 0.22528520266584445,
+      "upload_ns_per_entry": 4120600.0,
+      "triangles": 210815.0
+    },
+    "unsure_buckets": 0,
+    "slack_threshold_triangles": 19123916.342567615,
+    "buckets_without_samples": 0,
+    "miss_net_phases": {
+      "features": 103.409,
+      "infer": 139242.614,
+      "walk": 43950.497,
+      "pack": 4438.849
+    },
+    "served_masks": "07_timing/idea100__T250k_1__seed2024/timing/served.npz",
+    "shares": {
+      "table": 1.0,
+      "cache": 0.0,
+      "miss": 0.0,
+      "fallback": 0.0
+    },
+    "hit_ns": 49.219
+  },
+  "idea100/T250k_1/seed7": {
+    "pick": {
+      "arm": "netq_t1",
+      "spec": "every_q@1",
+      "threads": 1,
+      "quant": "int8",
+      "median_ns": 472711.328,
+      "all": {
+        "net_t1": 1485096.094,
+        "net_t4": 2194645.312,
+        "net_t8": 3271593.359,
+        "netq_t1": 472711.328,
+        "netq_t4": 1295673.438,
+        "netq_t8": 2283421.484
+      }
+    },
+    "net_ns": 146829.688,
+    "bucket_ns": 89.844,
+    "phases": {
+      "net": {
+        "features": 30.398,
+        "infer": 107674.432,
+        "walk": 34629.616,
+        "pack": 3209.943
+      },
+      "net_b": {
+        "features": 29.616,
+        "infer": 107974.858,
+        "walk": 34272.585,
+        "pack": 3214.702
+      },
+      "bucket": {
+        "key": 66.619,
+        "lookup": 69.318,
+        "features": 0.0,
+        "infer": 0.0,
+        "walk": 0.0,
+        "pack": 0.0
+      },
+      "table": {
+        "key": 30.753,
+        "lookup": 4.616
+      }
+    },
+    "served": true,
+    "miss_cost_ns": 5212151.492,
+    "facts": {
+      "ns_per_triangle": 0.22528520266584445,
+      "upload_ns_per_entry": 4120600.0,
+      "triangles": 210815.0
+    },
+    "unsure_buckets": 0,
+    "slack_threshold_triangles": 23135791.5669719,
+    "buckets_without_samples": 0,
+    "miss_net_phases": {
+      "features": 59.588,
+      "infer": 1042111.222,
+      "walk": 44942.969,
+      "pack": 4437.713
+    },
+    "served_masks": "07_timing/idea100__T250k_1__seed7/timing/served.npz",
+    "shares": {
+      "table": 1.0,
+      "cache": 0.0,
+      "miss": 0.0,
+      "fallback": 0.0
+    },
+    "hit_ns": 54.688
+  },
+  "idea100/T250k_2/seed1337": {
+    "pick": {
+      "arm": "netq_t1",
+      "spec": "every_q@1",
+      "threads": 1,
+      "quant": "int8",
+      "median_ns": 267989.844,
+      "all": {
+        "net_t1": 1395755.859,
+        "net_t4": 2201608.984,
+        "net_t8": 3684681.641,
+        "netq_t1": 267989.844,
+        "netq_t4": 1075028.125,
+        "netq_t8": 1653121.875
+      }
+    },
+    "net_ns": 155916.797,
+    "bucket_ns": 130.859,
+    "phases": {
+      "net": {
+        "features": 29.616,
+        "infer": 107763.92,
+        "walk": 32359.091,
+        "pack": 3212.997
+      },
+      "net_b": {
+        "features": 38.423,
+        "infer": 133480.54,
+        "walk": 39328.622,
+        "pack": 4076.136
+      },
+      "bucket": {
+        "key": 110.156,
+        "lookup": 127.983,
+        "features": 0.0,
+        "infer": 0.0,
+        "walk": 0.0,
+        "pack": 0.0
+      },
+      "table": {
+        "key": 46.52,
+        "lookup": 10.085
+      }
+    },
+    "served": true,
+    "miss_cost_ns": 4708309.801,
+    "facts": {
+      "ns_per_triangle": 0.22502024058752795,
+      "upload_ns_per_entry": 4509900.0,
+      "triangles": 208739.0
+    },
+    "unsure_buckets": 0,
+    "slack_threshold_triangles": 20923939.05857802,
+    "buckets_without_samples": 0,
+    "miss_net_phases": {
+      "features": 51.136,
+      "infer": 152231.392,
+      "walk": 41734.588,
+      "pack": 4392.685
+    },
+    "served_masks": "07_timing/idea100__T250k_2__seed1337/timing/served.npz",
+    "shares": {
+      "table": 1.0,
+      "cache": 0.0,
+      "miss": 0.0,
+      "fallback": 0.0
+    },
+    "hit_ns": 78.516
+  },
+  "idea100/T250k_2/seed2024": {
+    "pick": {
+      "arm": "netq_t1",
+      "spec": "every_q@1",
+      "threads": 1,
+      "quant": "int8",
+      "median_ns": 888857.422,
+      "all": {
+        "net_t1": 1470390.625,
+        "net_t4": 2097749.219,
+        "net_t8": 2550789.844,
+        "netq_t1": 888857.422,
+        "netq_t4": 1294010.547,
+        "netq_t8": 1743442.969
+      }
+    },
+    "net_ns": 145280.469,
+    "bucket_ns": 91.797,
+    "phases": {
+      "net": {
+        "features": 28.835,
+        "infer": 112280.966,
+        "walk": 31388.423,
+        "pack": 3188.21
+      },
+      "net_b": {
+        "features": 30.753,
+        "infer": 111329.261,
+        "walk": 32404.545,
+        "pack": 3535.298
+      },
+      "bucket": {
+        "key": 65.483,
+        "lookup": 101.491,
+        "features": 0.0,
+        "infer": 0.0,
+        "walk": 0.0,
+        "pack": 0.0
+      },
+      "table": {
+        "key": 29.972,
+        "lookup": 5.043
+      }
+    },
+    "served": true,
+    "miss_cost_ns": 4692230.539,
+    "facts": {
+      "ns_per_triangle": 0.22502024058752795,
+      "upload_ns_per_entry": 4509900.0,
+      "triangles": 208739.0
+    },
+    "unsure_buckets": 0,
+    "slack_threshold_triangles": 20852482.10004835,
+    "buckets_without_samples": 0,
+    "miss_net_phases": {
+      "features": 77.983,
+      "infer": 137663.281,
+      "walk": 40001.491,
+      "pack": 4587.784
+    },
+    "served_masks": "07_timing/idea100__T250k_2__seed2024/timing/served.npz",
+    "shares": {
+      "table": 1.0,
+      "cache": 0.0,
+      "miss": 0.0,
+      "fallback": 0.0
+    },
+    "hit_ns": 66.797
+  },
+  "idea100/T250k_2/seed7": {
+    "pick": {
+      "arm": "netq_t1",
+      "spec": "every_q@1",
+      "threads": 1,
+      "quant": "int8",
+      "median_ns": 409520.703,
+      "all": {
+        "net_t1": 1493136.719,
+        "net_t4": 1663302.344,
+        "net_t8": 2758308.984,
+        "netq_t1": 409520.703,
+        "netq_t4": 1227503.906,
+        "netq_t8": 2084080.859
+      }
+    },
+    "net_ns": 158126.953,
+    "bucket_ns": 125.391,
+    "phases": {
+      "net": {
+        "features": 29.616,
+        "infer": 107651.349,
+        "walk": 32384.872,
+        "pack": 3480.469
+      },
+      "net_b": {
+        "features": 32.67,
+        "infer": 109083.168,
+        "walk": 31822.301,
+        "pack": 3470.099
+      },
+      "bucket": {
+        "key": 62.358,
+        "lookup": 49.361,
+        "features": 0.0,
+        "infer": 0.0,
+        "walk": 0.0,
+        "pack": 0.0
+      },
+      "table": {
+        "key": 29.972,
+        "lookup": 3.48
+      }
+    },
+    "served": true,
+    "miss_cost_ns": 6814566.4059999995,
+    "facts": {
+      "ns_per_triangle": 0.22502024058752795,
+      "upload_ns_per_entry": 4509900.0,
+      "triangles": 208739.0
+    },
+    "unsure_buckets": 0,
+    "slack_threshold_triangles": 30284237.489957184,
+    "buckets_without_samples": 0,
+    "miss_net_phases": {
+      "features": 80.611,
+      "infer": 2258747.372,
+      "walk": 41433.807,
+      "pack": 4404.616
+    },
+    "served_masks": "07_timing/idea100__T250k_2__seed7/timing/served.npz",
+    "shares": {
+      "table": 1.0,
+      "cache": 0.0,
+      "miss": 0.0,
+      "fallback": 0.0
+    },
+    "hit_ns": 85.156
+  },
+  "idea100/T250k_3/seed1337": {
+    "pick": {
+      "arm": "netq_t1",
+      "spec": "every_q@1",
+      "threads": 1,
+      "quant": "int8",
+      "median_ns": 823814.062,
+      "all": {
+        "net_t1": 1525848.828,
+        "net_t4": 1649371.484,
+        "net_t8": 2372192.578,
+        "netq_t1": 823814.062,
+        "netq_t4": 1138096.094,
+        "netq_t8": 1856145.312
+      }
+    },
+    "net_ns": 143651.953,
+    "bucket_ns": 95.703,
+    "phases": {
+      "net": {
+        "features": 42.116,
+        "infer": 106056.179,
+        "walk": 32563.991,
+        "pack": 3076.349
+      },
+      "net_b": {
+        "features": 37.642,
+        "infer": 107606.392,
+        "walk": 31734.304,
+        "pack": 3127.841
+      },
+      "bucket": {
+        "key": 67.045,
+        "lookup": 118.821,
+        "features": 0.0,
+        "infer": 0.0,
+        "walk": 0.0,
+        "pack": 0.0
+      },
+      "table": {
+        "key": 28.835,
+        "lookup": 5.043
+      }
+    },
+    "served": true,
+    "miss_cost_ns": 4502561.718,
+    "facts": {
+      "ns_per_triangle": 0.22617026437060392,
+      "upload_ns_per_entry": 4323250.0,
+      "triangles": 202027.0
+    },
+    "unsure_buckets": 0,
+    "slack_threshold_triangles": 19907841.247521717,
+    "buckets_without_samples": 0,
+    "miss_net_phases": {
+      "features": 63.139,
+      "infer": 133828.977,
+      "walk": 41166.548,
+      "pack": 4253.054
+    },
+    "served_masks": "07_timing/idea100__T250k_3__seed1337/timing/served.npz",
+    "shares": {
+      "table": 1.0,
+      "cache": 0.0,
+      "miss": 0.0,
+      "fallback": 0.0
+    },
+    "hit_ns": 48.438
+  },
+  "idea100/T250k_3/seed2024": {
+    "pick": {
+      "arm": "netq_t1",
+      "spec": "every_q@1",
+      "threads": 1,
+      "quant": "int8",
+      "median_ns": 491214.844,
+      "all": {
+        "net_t1": 1110387.891,
+        "net_t4": 1967111.719,
+        "net_t8": 2993492.578,
+        "netq_t1": 491214.844,
+        "netq_t4": 971376.562,
+        "netq_t8": 1704950.781
+      }
+    },
+    "net_ns": 143513.672,
+    "bucket_ns": 89.062,
+    "phases": {
+      "net": {
+        "features": 29.616,
+        "infer": 106296.946,
+        "walk": 33640.341,
+        "pack": 3099.432
+      },
+      "net_b": {
+        "features": 32.741,
+        "infer": 106791.903,
+        "walk": 32109.517,
+        "pack": 3096.875
+      },
+      "bucket": {
+        "key": 65.909,
+        "lookup": 75.568,
+        "features": 0.0,
+        "infer": 0.0,
+        "walk": 0.0,
+        "pack": 0.0
+      },
+      "table": {
+        "key": 28.835,
+        "lookup": 4.616
+      }
+    },
+    "served": true,
+    "miss_cost_ns": 5381997.231000001,
+    "facts": {
+      "ns_per_triangle": 0.22617026437060392,
+      "upload_ns_per_entry": 4323250.0,
+      "triangles": 202027.0
+    },
+    "unsure_buckets": 0,
+    "slack_threshold_triangles": 23796219.392400004,
+    "buckets_without_samples": 0,
+    "miss_net_phases": {
+      "features": 64.702,
+      "infer": 134526.989,
+      "walk": 41312.784,
+      "pack": 882842.756
+    },
+    "served_masks": "07_timing/idea100__T250k_3__seed2024/timing/served.npz",
+    "shares": {
+      "table": 1.0,
+      "cache": 0.0,
+      "miss": 0.0,
+      "fallback": 0.0
+    },
+    "hit_ns": 47.656
+  },
+  "idea100/T250k_3/seed7": {
+    "pick": {
+      "arm": "netq_t1",
+      "spec": "every_q@1",
+      "threads": 1,
+      "quant": "int8",
+      "median_ns": 712665.625,
+      "all": {
+        "net_t1": 1463210.938,
+        "net_t4": 1876936.719,
+        "net_t8": 2909626.172,
+        "netq_t1": 712665.625,
+        "netq_t4": 1267932.031,
+        "netq_t8": 1467867.188
+      }
+    },
+    "net_ns": 141367.578,
+    "bucket_ns": 90.234,
+    "phases": {
+      "net": {
+        "features": 43.608,
+        "infer": 114526.136,
+        "walk": 32899.148,
+        "pack": 3214.56
+      },
+      "net_b": {
+        "features": 33.097,
+        "infer": 108595.881,
+        "walk": 31595.526,
+        "pack": 3165.27
+      },
+      "bucket": {
+        "key": 82.315,
+        "lookup": 110.014,
+        "features": 0.0,
+        "infer": 0.0,
+        "walk": 0.0,
+        "pack": 0.0
+      },
+      "table": {
+        "key": 47.301,
+        "lookup": 9.659
+      }
+    },
+    "served": true,
+    "miss_cost_ns": 4502797.371,
+    "facts": {
+      "ns_per_triangle": 0.22617026437060392,
+      "upload_ns_per_entry": 4323250.0,
+      "triangles": 202027.0
+    },
+    "unsure_buckets": 0,
+    "slack_threshold_triangles": 19908883.17494156,
+    "buckets_without_samples": 0,
+    "miss_net_phases": {
+      "features": 79.545,
+      "infer": 135006.179,
+      "walk": 40210.866,
+      "pack": 4250.781
+    },
+    "served_masks": "07_timing/idea100__T250k_3__seed7/timing/served.npz",
+    "shares": {
+      "table": 1.0,
+      "cache": 0.0,
+      "miss": 0.0,
+      "fallback": 0.0
+    },
+    "hit_ns": 45.703
+  },
+  "idea100/T500k_1/seed1337": {
+    "pick": {
+      "arm": "net_t1",
+      "spec": "every@1",
+      "threads": 1,
+      "quant": "fp32",
+      "median_ns": 1985390.625,
+      "all": {
+        "net_t1": 1985390.625,
+        "net_t4": 2426645.312,
+        "net_t8": 4619694.922
+      }
+    },
+    "net_ns": 608248.047,
+    "bucket_ns": 130.469,
+    "phases": {
+      "net": {
+        "features": 44.034,
+        "infer": 540419.034,
+        "walk": 58218.04,
+        "pack": 6167.116
+      },
+      "net_b": {
+        "features": 51.776,
+        "infer": 530611.79,
+        "walk": 59196.52,
+        "pack": 6879.261
+      },
+      "bucket": {
+        "key": 64.702,
+        "lookup": 95.668,
+        "features": 0.0,
+        "infer": 0.0,
+        "walk": 0.0,
+        "pack": 0.0
+      },
+      "table": {
+        "key": 29.616,
+        "lookup": 3.48
+      }
+    },
+    "served": true,
+    "miss_cost_ns": 8354216.051,
+    "facts": {
+      "ns_per_triangle": 0.20378819454781824,
+      "upload_ns_per_entry": 6685100.0,
+      "triangles": 403068.0
+    },
+    "unsure_buckets": 0,
+    "slack_threshold_triangles": 40994602.60461609,
+    "buckets_without_samples": 0,
+    "miss_net_phases": {
+      "features": 61.435,
+      "infer": 1583981.463,
+      "walk": 76621.804,
+      "pack": 8451.349
+    },
+    "served_masks": "07_timing/idea100__T500k_1__seed1337/timing/served.npz",
+    "shares": {
+      "table": 1.0,
+      "cache": 0.0,
+      "miss": 0.0,
+      "fallback": 0.0
+    },
+    "hit_ns": 75.781
+  },
+  "idea100/T500k_1/seed2024": {
+    "pick": {
+      "arm": "netq_t1",
+      "spec": "every_q@1",
+      "threads": 1,
+      "quant": "int8",
+      "median_ns": 743993.75,
+      "all": {
+        "net_t1": 1472555.469,
+        "net_t4": 3056272.266,
+        "net_t8": 5907849.609,
+        "netq_t1": 743993.75,
+        "netq_t4": 1264997.656,
+        "netq_t8": 2872619.922
+      }
+    },
+    "net_ns": 233244.141,
+    "bucket_ns": 126.562,
+    "phases": {
+      "net": {
+        "features": 66.69,
+        "infer": 231064.56,
+        "walk": 80737.145,
+        "pack": 9198.011
+      },
+      "net_b": {
+        "features": 64.347,
+        "infer": 239409.091,
+        "walk": 76073.58,
+        "pack": 8325.639
+      },
+      "bucket": {
+        "key": 113.707,
+        "lookup": 125.994,
+        "features": 0.0,
+        "infer": 0.0,
+        "walk": 0.0,
+        "pack": 0.0
+      },
+      "table": {
+        "key": 48.082,
+        "lookup": 7.741
+      }
+    },
+    "served": true,
+    "miss_cost_ns": 7757472.370999999,
+    "facts": {
+      "ns_per_triangle": 0.20378819454781824,
+      "upload_ns_per_entry": 6685100.0,
+      "triangles": 403068.0
+    },
+    "unsure_buckets": 0,
+    "slack_threshold_triangles": 38066348.19162566,
+    "buckets_without_samples": 0,
+    "miss_net_phases": {
+      "features": 82.599,
+      "infer": 217216.619,
+      "walk": 846510.014,
+      "pack": 8563.139
+    },
+    "served_masks": "07_timing/idea100__T500k_1__seed2024/timing/served.npz",
+    "shares": {
+      "table": 1.0,
+      "cache": 0.0,
+      "miss": 0.0,
+      "fallback": 0.0
+    },
+    "hit_ns": 80.078
+  },
+  "idea100/T500k_1/seed7": {
+    "pick": {
+      "arm": "netq_t1",
+      "spec": "every_q@1",
+      "threads": 1,
+      "quant": "int8",
+      "median_ns": 804717.188,
+      "all": {
+        "net_t1": 1956234.375,
+        "net_t4": 3027185.156,
+        "net_t8": 5089893.75,
+        "netq_t1": 804717.188,
+        "netq_t4": 1343891.797,
+        "netq_t8": 3060174.609
+      }
+    },
+    "net_ns": 237325.391,
+    "bucket_ns": 98.047,
+    "phases": {
+      "net": {
+        "features": 29.616,
+        "infer": 161325.568,
+        "walk": 63261.79,
+        "pack": 6224.077
+      },
+      "net_b": {
+        "features": 44.034,
+        "infer": 162290.057,
+        "walk": 64477.841,
+        "pack": 6142.543
+      },
+      "bucket": {
+        "key": 62.784,
+        "lookup": 88.352,
+        "features": 0.0,
+        "infer": 0.0,
+        "walk": 0.0,
+        "pack": 0.0
+      },
+      "table": {
+        "key": 29.972,
+        "lookup": 3.835
+      }
+    },
+    "served": true,
+    "miss_cost_ns": 7622498.153,
+    "facts": {
+      "ns_per_triangle": 0.20378819454781824,
+      "upload_ns_per_entry": 6685100.0,
+      "triangles": 403068.0
+    },
+    "unsure_buckets": 0,
+    "slack_threshold_triangles": 37404022.20017414,
+    "buckets_without_samples": 0,
+    "miss_net_phases": {
+      "features": 79.119,
+      "infer": 206469.389,
+      "walk": 722400.923,
+      "pack": 8448.722
+    },
+    "served_masks": "07_timing/idea100__T500k_1__seed7/timing/served.npz",
+    "shares": {
+      "table": 1.0,
+      "cache": 0.0,
+      "miss": 0.0,
+      "fallback": 0.0
+    },
+    "hit_ns": 55.469
+  },
+  "idea100/T500k_2/seed1337": {
+    "pick": {
+      "arm": "netq_t1",
+      "spec": "every_q@1",
+      "threads": 1,
+      "quant": "int8",
+      "median_ns": 1020323.828,
+      "all": {
+        "net_t1": 1710202.344,
+        "net_t4": 3955154.688,
+        "net_t8": 6075395.703,
+        "netq_t1": 1020323.828,
+        "netq_t4": 1846530.078,
+        "netq_t8": 2528297.656
+      }
+    },
+    "net_ns": 252142.969,
+    "bucket_ns": 104.297,
+    "phases": {
+      "net": {
+        "features": 31.889,
+        "infer": 178161.932,
+        "walk": 66862.5,
+        "pack": 7014.062
+      },
+      "net_b": {
+        "features": 44.389,
+        "infer": 194100.852,
+        "walk": 75746.449,
+        "pack": 7212.429
+      },
+      "bucket": {
+        "key": 80.327,
+        "lookup": 227.344,
+        "features": 0.0,
+        "infer": 0.0,
+        "walk": 0.0,
+        "pack": 0.0
+      },
+      "table": {
+        "key": 28.835,
+        "lookup": 15.98
+      }
+    },
+    "served": true,
+    "miss_cost_ns": 10439634.943,
+    "facts": {
+      "ns_per_triangle": 0.20460882736912012,
+      "upload_ns_per_entry": 9289850.0,
+      "triangles": 439678.0
+    },
+    "unsure_buckets": 0,
+    "slack_threshold_triangles": 51022407.377207644,
+    "buckets_without_samples": 0,
+    "miss_net_phases": {
+      "features": 69.247,
+      "infer": 223772.656,
+      "walk": 916748.722,
+      "pack": 9194.318
+    },
+    "served_masks": "07_timing/idea100__T500k_2__seed1337/timing/served.npz",
+    "shares": {
+      "table": 1.0,
+      "cache": 0.0,
+      "miss": 0.0,
+      "fallback": 0.0
+    },
+    "hit_ns": 58.594
+  },
+  "idea100/T500k_2/seed2024": {
+    "pick": {
+      "arm": "netq_t1",
+      "spec": "every_q@1",
+      "threads": 1,
+      "quant": "int8",
+      "median_ns": 786658.594,
+      "all": {
+        "net_t1": 2199515.234,
+        "net_t4": 3720823.438,
+        "net_t8": 5304569.141,
+        "netq_t1": 786658.594,
+        "netq_t4": 1469984.766,
+        "netq_t8": 2903047.656
+      }
+    },
+    "net_ns": 254255.859,
+    "bucket_ns": 137.109,
+    "phases": {
+      "net": {
+        "features": 30.753,
+        "infer": 177044.034,
+        "walk": 70992.045,
+        "pack": 6690.767
+      },
+      "net_b": {
+        "features": 39.134,
+        "infer": 178039.347,
+        "walk": 70129.83,
+        "pack": 7147.301
+      },
+      "bucket": {
+        "key": 63.92,
+        "lookup": 101.136,
+        "features": 0.0,
+        "infer": 0.0,
+        "walk": 0.0,
+        "pack": 0.0
+      },
+      "table": {
+        "key": 28.835,
+        "lookup": 3.48
+      }
+    },
+    "served": true,
+    "miss_cost_ns": 10542135.724,
+    "facts": {
+      "ns_per_triangle": 0.20460882736912012,
+      "upload_ns_per_entry": 9289850.0,
+      "triangles": 439678.0
+    },
+    "unsure_buckets": 0,
+    "slack_threshold_triangles": 51523367.097851,
+    "buckets_without_samples": 0,
+    "miss_net_phases": {
+      "features": 79.19,
+      "infer": 1151649.077,
+      "walk": 91356.321,
+      "pack": 9201.136
+    },
+    "served_masks": "07_timing/idea100__T500k_2__seed2024/timing/served.npz",
+    "shares": {
+      "table": 1.0,
+      "cache": 0.0,
+      "miss": 0.0,
+      "fallback": 0.0
+    },
+    "hit_ns": 88.672
+  },
+  "idea100/T500k_2/seed7": {
+    "pick": {
+      "arm": "netq_t1",
+      "spec": "every_q@1",
+      "threads": 1,
+      "quant": "int8",
+      "median_ns": 581709.766,
+      "all": {
+        "net_t1": 2787151.172,
+        "net_t4": 3511175.781,
+        "net_t8": 6605481.25,
+        "netq_t1": 581709.766,
+        "netq_t4": 1600962.891,
+        "netq_t8": 2809612.5
+      }
+    },
+    "net_ns": 256352.344,
+    "bucket_ns": 103.125,
+    "phases": {
+      "net": {
+        "features": 32.741,
+        "infer": 176186.861,
+        "walk": 70606.108,
+        "pack": 6982.102
+      },
+      "net_b": {
+        "features": 41.051,
+        "infer": 182587.571,
+        "walk": 70304.83,
+        "pack": 7012.926
+      },
+      "bucket": {
+        "key": 75.639,
+        "lookup": 233.168,
+        "features": 0.0,
+        "infer": 0.0,
+        "walk": 0.0,
+        "pack": 0.0
+      },
+      "table": {
+        "key": 29.616,
+        "lookup": 8.949
+      }
+    },
+    "served": true,
+    "miss_cost_ns": 10833866.548,
+    "facts": {
+      "ns_per_triangle": 0.20460882736912012,
+      "upload_ns_per_entry": 9289850.0,
+      "triangles": 439678.0
+    },
+    "unsure_buckets": 0,
+    "slack_threshold_triangles": 52949164.93732403,
+    "buckets_without_samples": 0,
+    "miss_net_phases": {
+      "features": 80.398,
+      "infer": 1442310.866,
+      "walk": 91866.619,
+      "pack": 9758.665
+    },
+    "served_masks": "07_timing/idea100__T500k_2__seed7/timing/served.npz",
+    "shares": {
+      "table": 1.0,
+      "cache": 0.0,
+      "miss": 0.0,
+      "fallback": 0.0
+    },
+    "hit_ns": 80.469
+  },
+  "idea100/T500k_3/seed1337": {
+    "pick": {
+      "arm": "netq_t1",
+      "spec": "every_q@1",
+      "threads": 1,
+      "quant": "int8",
+      "median_ns": 797905.859,
+      "all": {
+        "net_t1": 1717705.469,
+        "net_t4": 3129840.625,
+        "net_t8": 5334671.484,
+        "netq_t1": 797905.859,
+        "netq_t4": 1326614.453,
+        "netq_t8": 2736669.531
+      }
+    },
+    "net_ns": 236791.406,
+    "bucket_ns": 134.375,
+    "phases": {
+      "net": {
+        "features": 36.08,
+        "infer": 169911.648,
+        "walk": 60613.849,
+        "pack": 6058.381
+      },
+      "net_b": {
+        "features": 46.449,
+        "infer": 172133.665,
+        "walk": 59817.614,
+        "pack": 6138.068
+      },
+      "bucket": {
+        "key": 71.733,
+        "lookup": 213.352,
+        "features": 0.0,
+        "infer": 0.0,
+        "walk": 0.0,
+        "pack": 0.0
+      },
+      "table": {
+        "key": 29.972,
+        "lookup": 18.679
+      }
+    },
+    "served": true,
+    "miss_cost_ns": 7673669.176,
+    "facts": {
+      "ns_per_triangle": 0.22263560111835973,
+      "upload_ns_per_entry": 7127650.0,
+      "triangles": 402375.0
+    },
+    "unsure_buckets": 0,
+    "slack_threshold_triangles": 34467394.87060045,
+    "buckets_without_samples": 0,
+    "miss_net_phases": {
+      "features": 61.932,
+      "infer": 208273.011,
+      "walk": 329185.156,
+      "pack": 8499.077
+    },
+    "served_masks": "07_timing/idea100__T500k_3__seed1337/timing/served.npz",
+    "shares": {
+      "table": 1.0,
+      "cache": 0.0,
+      "miss": 0.0,
+      "fallback": 0.0
+    },
+    "hit_ns": 76.953
+  },
+  "idea100/T500k_3/seed2024": {
+    "pick": {
+      "arm": "netq_t1",
+      "spec": "every_q@1",
+      "threads": 1,
+      "quant": "int8",
+      "median_ns": 627279.688,
+      "all": {
+        "net_t1": 2041976.172,
+        "net_t4": 3225405.078,
+        "net_t8": 5292816.016,
+        "netq_t1": 627279.688,
+        "netq_t4": 1479207.031,
+        "netq_t8": 2573769.922
+      }
+    },
+    "net_ns": 237764.844,
+    "bucket_ns": 126.953,
+    "phases": {
+      "net": {
+        "features": 44.247,
+        "infer": 188124.716,
+        "walk": 61783.168,
+        "pack": 6914.205
+      },
+      "net_b": {
+        "features": 65.625,
+        "infer": 195698.153,
+        "walk": 70515.27,
+        "pack": 7812.003
+      },
+      "bucket": {
+        "key": 69.815,
+        "lookup": 129.759,
+        "features": 0.0,
+        "infer": 0.0,
+        "walk": 0.0,
+        "pack": 0.0
+      },
+      "table": {
+        "key": 29.972,
+        "lookup": 3.48
+      }
+    },
+    "served": true,
+    "miss_cost_ns": 8543002.983,
+    "facts": {
+      "ns_per_triangle": 0.22263560111835973,
+      "upload_ns_per_entry": 7127650.0,
+      "triangles": 402375.0
+    },
+    "unsure_buckets": 0,
+    "slack_threshold_triangles": 38372133.38785958,
+    "buckets_without_samples": 0,
+    "miss_net_phases": {
+      "features": 62.429,
+      "infer": 1329991.406,
+      "walk": 76736.364,
+      "pack": 8562.784
+    },
+    "served_masks": "07_timing/idea100__T500k_3__seed2024/timing/served.npz",
+    "shares": {
+      "table": 1.0,
+      "cache": 0.0,
+      "miss": 0.0,
+      "fallback": 0.0
+    },
+    "hit_ns": 94.531
+  },
+  "idea100/T500k_3/seed7": {
+    "pick": {
+      "arm": "netq_t1",
+      "spec": "every_q@1",
+      "threads": 1,
+      "quant": "int8",
+      "median_ns": 622742.969,
+      "all": {
+        "net_t1": 1559186.719,
+        "net_t4": 3258433.203,
+        "net_t8": 5390216.016,
+        "netq_t1": 622742.969,
+        "netq_t4": 1370114.453,
+        "netq_t8": 2753852.344
+      }
+    },
+    "net_ns": 234375.391,
+    "bucket_ns": 91.797,
+    "phases": {
+      "net": {
+        "features": 30.398,
+        "infer": 166896.733,
+        "walk": 59319.531,
+        "pack": 6265.27
+      },
+      "net_b": {
+        "features": 49.361,
+        "infer": 170418.963,
+        "walk": 59322.443,
+        "pack": 6062.287
+      },
+      "bucket": {
+        "key": 63.92,
+        "lookup": 125.71,
+        "features": 0.0,
+        "infer": 0.0,
+        "walk": 0.0,
+        "pack": 0.0
+      },
+      "table": {
+        "key": 29.972,
+        "lookup": 7.386
+      }
+    },
+    "served": true,
+    "miss_cost_ns": 7923478.409,
+    "facts": {
+      "ns_per_triangle": 0.22263560111835973,
+      "upload_ns_per_entry": 7127650.0,
+      "triangles": 402375.0
+    },
+    "unsure_buckets": 0,
+    "slack_threshold_triangles": 35589449.16804946,
+    "buckets_without_samples": 0,
+    "miss_net_phases": {
+      "features": 73.509,
+      "infer": 207222.727,
+      "walk": 580093.182,
+      "pack": 8438.991
+    },
+    "served_masks": "07_timing/idea100__T500k_3__seed7/timing/served.npz",
+    "shares": {
+      "table": 1.0,
+      "cache": 0.0,
+      "miss": 0.0,
+      "fallback": 0.0
+    },
+    "hit_ns": 64.062
+  },
+  "idea106/T100k_1/seed1337": {
+    "pick": {
+      "arm": "net_t1",
+      "spec": "every@1",
+      "threads": 1,
+      "quant": "fp32",
+      "median_ns": 1484775.781,
+      "all": {
+        "net_t1": 1484775.781,
+        "net_t4": 2397195.312,
+        "net_t8": 3373831.641
+      }
+    },
+    "net_ns": 518919.141,
+    "bucket_ns": 101.953,
+    "phases": {
+      "net": {
+        "features": 641.548,
+        "infer": 489609.162,
+        "decode": 37414.773
+      },
+      "net_b": {
+        "features": 579.759,
+        "infer": 489591.619,
+        "decode": 37752.344
+      },
+      "bucket": {
+        "key": 36.222,
+        "lookup": 25.497
+      }
+    },
+    "served": false,
+    "shares": {
+      "table": 1.0,
+      "cache": 0.0,
+      "miss": 0.0,
+      "fallback": 0.0
+    },
+    "hit_ns": 101.953
+  },
+  "idea106/T100k_1/seed2024": {
+    "pick": {
+      "arm": "net_t1",
+      "spec": "every@1",
+      "threads": 1,
+      "quant": "fp32",
+      "median_ns": 1594226.172,
+      "all": {
+        "net_t1": 1594226.172,
+        "net_t4": 2550660.156,
+        "net_t8": 4202475.391
+      }
+    },
+    "net_ns": 516276.562,
+    "bucket_ns": 76.172,
+    "phases": {
+      "net": {
+        "features": 536.151,
+        "infer": 487621.591,
+        "decode": 37686.719
+      },
+      "net_b": {
+        "features": 753.338,
+        "infer": 622745.597,
+        "decode": 39328.906
+      },
+      "bucket": {
+        "key": 38.565,
+        "lookup": 29.616
+      }
+    },
+    "served": false,
+    "shares": {
+      "table": 1.0,
+      "cache": 0.0,
+      "miss": 0.0,
+      "fallback": 0.0
+    },
+    "hit_ns": 76.172
+  },
+  "idea106/T100k_1/seed7": {
+    "pick": {
+      "arm": "net_t1",
+      "spec": "every@1",
+      "threads": 1,
+      "quant": "fp32",
+      "median_ns": 1640039.062,
+      "all": {
+        "net_t1": 1640039.062,
+        "net_t4": 2373908.984,
+        "net_t8": 3341840.625
+      }
+    },
+    "net_ns": 514880.078,
+    "bucket_ns": 78.906,
+    "phases": {
+      "net": {
+        "features": 621.804,
+        "infer": 486862.287,
+        "decode": 38039.276
+      },
+      "net_b": {
+        "features": 477.415,
+        "infer": 486719.886,
+        "decode": 37818.324
+      },
+      "bucket": {
+        "key": 36.222,
+        "lookup": 31.25
+      }
+    },
+    "served": false,
+    "shares": {
+      "table": 1.0,
+      "cache": 0.0,
+      "miss": 0.0,
+      "fallback": 0.0
+    },
+    "hit_ns": 78.906
+  },
+  "idea106/T100k_2/seed1337": {
+    "pick": {
+      "arm": "net_t1",
+      "spec": "every@1",
+      "threads": 1,
+      "quant": "fp32",
+      "median_ns": 1389167.188,
+      "all": {
+        "net_t1": 1389167.188,
+        "net_t4": 2438484.375,
+        "net_t8": 4036682.422
+      }
+    },
+    "net_ns": 515908.984,
+    "bucket_ns": 78.125,
+    "phases": {
+      "net": {
+        "features": 548.438,
+        "infer": 488362.003,
+        "decode": 37850.497
+      },
+      "net_b": {
+        "features": 458.665,
+        "infer": 488120.881,
+        "decode": 37842.827
+      },
+      "bucket": {
+        "key": 34.659,
+        "lookup": 20.455
+      }
+    },
+    "served": false,
+    "shares": {
+      "table": 1.0,
+      "cache": 0.0,
+      "miss": 0.0,
+      "fallback": 0.0
+    },
+    "hit_ns": 78.125
+  },
+  "idea106/T100k_2/seed2024": {
+    "pick": {
+      "arm": "net_t1",
+      "spec": "every@1",
+      "threads": 1,
+      "quant": "fp32",
+      "median_ns": 1443146.875,
+      "all": {
+        "net_t1": 1443146.875,
+        "net_t4": 2753519.531,
+        "net_t8": 3130268.359
+      }
+    },
+    "net_ns": 518916.406,
+    "bucket_ns": 88.281,
+    "phases": {
+      "net": {
+        "features": 539.347,
+        "infer": 487950.355,
+        "decode": 37761.79
+      },
+      "net_b": {
+        "features": 546.094,
+        "infer": 486540.483,
+        "decode": 37957.599
+      },
+      "bucket": {
+        "key": 38.565,
+        "lookup": 36.648
+      }
+    },
+    "served": false,
+    "shares": {
+      "table": 1.0,
+      "cache": 0.0,
+      "miss": 0.0,
+      "fallback": 0.0
+    },
+    "hit_ns": 88.281
+  },
+  "idea106/T100k_2/seed7": {
+    "pick": {
+      "arm": "net_t1",
+      "spec": "every@1",
+      "threads": 1,
+      "quant": "fp32",
+      "median_ns": 1678524.609,
+      "all": {
+        "net_t1": 1678524.609,
+        "net_t4": 2568126.172,
+        "net_t8": 3520988.281
+      }
+    },
+    "net_ns": 515957.031,
+    "bucket_ns": 98.047,
+    "phases": {
+      "net": {
+        "features": 644.318,
+        "infer": 489842.116,
+        "decode": 38488.068
+      },
+      "net_b": {
+        "features": 520.384,
+        "infer": 506324.929,
+        "decode": 37718.253
+      },
+      "bucket": {
+        "key": 36.222,
+        "lookup": 37.784
+      }
+    },
+    "served": false,
+    "shares": {
+      "table": 1.0,
+      "cache": 0.0,
+      "miss": 0.0,
+      "fallback": 0.0
+    },
+    "hit_ns": 98.047
+  },
+  "idea106/T100k_3/seed1337": {
+    "pick": {
+      "arm": "net_t1",
+      "spec": "every@1",
+      "threads": 1,
+      "quant": "fp32",
+      "median_ns": 1608787.109,
+      "all": {
+        "net_t1": 1608787.109,
+        "net_t4": 2886229.297,
+        "net_t8": 3984504.297
+      }
+    },
+    "net_ns": 515924.609,
+    "bucket_ns": 111.328,
+    "phases": {
+      "net": {
+        "features": 1207.67,
+        "infer": 680812.855,
+        "decode": 41641.761
+      },
+      "net_b": {
+        "features": 964.986,
+        "infer": 674753.622,
+        "decode": 41237.074
+      },
+      "bucket": {
+        "key": 52.77,
+        "lookup": 35.156
+      }
+    },
+    "served": false,
+    "shares": {
+      "table": 1.0,
+      "cache": 0.0,
+      "miss": 0.0,
+      "fallback": 0.0
+    },
+    "hit_ns": 111.328
+  },
+  "idea106/T100k_3/seed2024": {
+    "pick": {
+      "arm": "net_t1",
+      "spec": "every@1",
+      "threads": 1,
+      "quant": "fp32",
+      "median_ns": 1469121.484,
+      "all": {
+        "net_t1": 1469121.484,
+        "net_t4": 2777208.203,
+        "net_t8": 3741010.547
+      }
+    },
+    "net_ns": 521353.906,
+    "bucket_ns": 96.875,
+    "phases": {
+      "net": {
+        "features": 546.378,
+        "infer": 488862.713,
+        "decode": 38726.989
+      },
+      "net_b": {
+        "features": 466.903,
+        "infer": 487861.79,
+        "decode": 37822.443
+      },
+      "bucket": {
+        "key": 37.358,
+        "lookup": 29.332
+      }
+    },
+    "served": false,
+    "shares": {
+      "table": 1.0,
+      "cache": 0.0,
+      "miss": 0.0,
+      "fallback": 0.0
+    },
+    "hit_ns": 96.875
+  },
+  "idea106/T100k_3/seed7": {
+    "pick": {
+      "arm": "net_t1",
+      "spec": "every@1",
+      "threads": 1,
+      "quant": "fp32",
+      "median_ns": 1590778.516,
+      "all": {
+        "net_t1": 1590778.516,
+        "net_t4": 2797916.406,
+        "net_t8": 4004601.172
+      }
+    },
+    "net_ns": 516253.125,
+    "bucket_ns": 78.906,
+    "phases": {
+      "net": {
+        "features": 671.023,
+        "infer": 642860.724,
+        "decode": 42095.312
+      },
+      "net_b": {
+        "features": 788.849,
+        "infer": 588329.048,
+        "decode": 40020.739
+      },
+      "bucket": {
+        "key": 38.565,
+        "lookup": 26.278
+      }
+    },
+    "served": false,
+    "shares": {
+      "table": 1.0,
+      "cache": 0.0,
+      "miss": 0.0,
+      "fallback": 0.0
+    },
+    "hit_ns": 78.906
+  },
+  "idea106/T250k_1/seed1337": {
+    "pick": {
+      "arm": "net_t1",
+      "spec": "every@1",
+      "threads": 1,
+      "quant": "fp32",
+      "median_ns": 1630247.656,
+      "all": {
+        "net_t1": 1630247.656,
+        "net_t4": 2517211.328,
+        "net_t8": 3787337.891
+      }
+    },
+    "net_ns": 515279.297,
+    "bucket_ns": 71.094,
+    "phases": {
+      "net": {
+        "features": 532.102,
+        "infer": 486148.224,
+        "decode": 37509.872
+      },
+      "net_b": {
+        "features": 840.199,
+        "infer": 488726.562,
+        "decode": 37911.364
+      },
+      "bucket": {
+        "key": 35.866,
+        "lookup": 23.58
+      }
+    },
+    "served": false,
+    "shares": {
+      "table": 1.0,
+      "cache": 0.0,
+      "miss": 0.0,
+      "fallback": 0.0
+    },
+    "hit_ns": 71.094
+  },
+  "idea106/T250k_1/seed2024": {
+    "pick": {
+      "arm": "net_t1",
+      "spec": "every@1",
+      "threads": 1,
+      "quant": "fp32",
+      "median_ns": 1773141.016,
+      "all": {
+        "net_t1": 1773141.016,
+        "net_t4": 2373257.031,
+        "net_t8": 3816930.078
+      }
+    },
+    "net_ns": 516417.578,
+    "bucket_ns": 84.766,
+    "phases": {
+      "net": {
+        "features": 742.685,
+        "infer": 657580.682,
+        "decode": 39832.884
+      },
+      "net_b": {
+        "features": 902.699,
+        "infer": 517773.295,
+        "decode": 37928.906
+      },
+      "bucket": {
+        "key": 36.222,
+        "lookup": 23.935
+      }
+    },
+    "served": false,
+    "shares": {
+      "table": 1.0,
+      "cache": 0.0,
+      "miss": 0.0,
+      "fallback": 0.0
+    },
+    "hit_ns": 84.766
+  },
+  "idea106/T250k_1/seed7": {
+    "pick": {
+      "arm": "net_t1",
+      "spec": "every@1",
+      "threads": 1,
+      "quant": "fp32",
+      "median_ns": 1486142.969,
+      "all": {
+        "net_t1": 1486142.969,
+        "net_t4": 3039591.797,
+        "net_t8": 4323315.234
+      }
+    },
+    "net_ns": 516965.625,
+    "bucket_ns": 72.266,
+    "phases": {
+      "net": {
+        "features": 518.182,
+        "infer": 487607.244,
+        "decode": 38209.446
+      },
+      "net_b": {
+        "features": 485.938,
+        "infer": 489512.216,
+        "decode": 38418.182
+      },
+      "bucket": {
+        "key": 34.304,
+        "lookup": 24.361
+      }
+    },
+    "served": false,
+    "shares": {
+      "table": 1.0,
+      "cache": 0.0,
+      "miss": 0.0,
+      "fallback": 0.0
+    },
+    "hit_ns": 72.266
+  },
+  "idea106/T250k_2/seed1337": {
+    "pick": {
+      "arm": "net_t1",
+      "spec": "every@1",
+      "threads": 1,
+      "quant": "fp32",
+      "median_ns": 1271663.672,
+      "all": {
+        "net_t1": 1271663.672,
+        "net_t4": 3241723.438,
+        "net_t8": 3232259.375
+      }
+    },
+    "net_ns": 520428.125,
+    "bucket_ns": 86.719,
+    "phases": {
+      "net": {
+        "features": 497.514,
+        "infer": 489947.727,
+        "decode": 37590.98
+      },
+      "net_b": {
+        "features": 429.616,
+        "infer": 489574.29,
+        "decode": 37794.673
+      },
+      "bucket": {
+        "key": 37.003,
+        "lookup": 35.014
+      }
+    },
+    "served": false,
+    "shares": {
+      "table": 1.0,
+      "cache": 0.0,
+      "miss": 0.0,
+      "fallback": 0.0
+    },
+    "hit_ns": 86.719
+  },
+  "idea106/T250k_2/seed2024": {
+    "pick": {
+      "arm": "net_t1",
+      "spec": "every@1",
+      "threads": 1,
+      "quant": "fp32",
+      "median_ns": 2061837.891,
+      "all": {
+        "net_t1": 2061837.891,
+        "net_t4": 2233646.875,
+        "net_t8": 3637270.312
+      }
+    },
+    "net_ns": 525790.234,
+    "bucket_ns": 139.062,
+    "phases": {
+      "net": {
+        "features": 810.44,
+        "infer": 492335.298,
+        "decode": 38002.628
+      },
+      "net_b": {
+        "features": 836.364,
+        "infer": 505195.881,
+        "decode": 37561.009
+      },
+      "bucket": {
+        "key": 63.636,
+        "lookup": 56.605
+      }
+    },
+    "served": false,
+    "shares": {
+      "table": 1.0,
+      "cache": 0.0,
+      "miss": 0.0,
+      "fallback": 0.0
+    },
+    "hit_ns": 139.062
+  },
+  "idea106/T250k_2/seed7": {
+    "pick": {
+      "arm": "net_t1",
+      "spec": "every@1",
+      "threads": 1,
+      "quant": "fp32",
+      "median_ns": 1537433.203,
+      "all": {
+        "net_t1": 1537433.203,
+        "net_t4": 2540854.688,
+        "net_t8": 3808310.547
+      }
+    },
+    "net_ns": 521553.906,
+    "bucket_ns": 97.656,
+    "phases": {
+      "net": {
+        "features": 770.384,
+        "infer": 492494.176,
+        "decode": 37423.438
+      },
+      "net_b": {
+        "features": 660.653,
+        "infer": 490478.551,
+        "decode": 37492.259
+      },
+      "bucket": {
+        "key": 38.21,
+        "lookup": 33.168
+      }
+    },
+    "served": false,
+    "shares": {
+      "table": 1.0,
+      "cache": 0.0,
+      "miss": 0.0,
+      "fallback": 0.0
+    },
+    "hit_ns": 97.656
+  },
+  "idea106/T250k_3/seed1337": {
+    "pick": {
+      "arm": "net_t1",
+      "spec": "every@1",
+      "threads": 1,
+      "quant": "fp32",
+      "median_ns": 1342108.594,
+      "all": {
+        "net_t1": 1342108.594,
+        "net_t4": 2318198.828,
+        "net_t8": 3699404.297
+      }
+    },
+    "net_ns": 519317.188,
+    "bucket_ns": 79.688,
+    "phases": {
+      "net": {
+        "features": 604.19,
+        "infer": 526991.761,
+        "decode": 37443.253
+      },
+      "net_b": {
+        "features": 603.196,
+        "infer": 514507.457,
+        "decode": 37693.253
+      },
+      "bucket": {
+        "key": 33.878,
+        "lookup": 25.142
+      }
+    },
+    "served": false,
+    "shares": {
+      "table": 1.0,
+      "cache": 0.0,
+      "miss": 0.0,
+      "fallback": 0.0
+    },
+    "hit_ns": 79.688
+  },
+  "idea106/T250k_3/seed2024": {
+    "pick": {
+      "arm": "net_t1",
+      "spec": "every@1",
+      "threads": 1,
+      "quant": "fp32",
+      "median_ns": 1480387.891,
+      "all": {
+        "net_t1": 1480387.891,
+        "net_t4": 2540069.141,
+        "net_t8": 3679985.547
+      }
+    },
+    "net_ns": 520317.969,
+    "bucket_ns": 98.047,
+    "phases": {
+      "net": {
+        "features": 578.835,
+        "infer": 490946.875,
+        "decode": 38010.938
+      },
+      "net_b": {
+        "features": 522.727,
+        "infer": 490952.77,
+        "decode": 37470.81
+      },
+      "bucket": {
+        "key": 36.222,
+        "lookup": 25.923
+      }
+    },
+    "served": false,
+    "shares": {
+      "table": 1.0,
+      "cache": 0.0,
+      "miss": 0.0,
+      "fallback": 0.0
+    },
+    "hit_ns": 98.047
+  },
+  "idea106/T250k_3/seed7": {
+    "pick": {
+      "arm": "net_t1",
+      "spec": "every@1",
+      "threads": 1,
+      "quant": "fp32",
+      "median_ns": 1765697.266,
+      "all": {
+        "net_t1": 1765697.266,
+        "net_t4": 2627901.172,
+        "net_t8": 3773814.062
+      }
+    },
+    "net_ns": 522217.578,
+    "bucket_ns": 91.406,
+    "phases": {
+      "net": {
+        "features": 790.554,
+        "infer": 492532.599,
+        "decode": 38081.392
+      },
+      "net_b": {
+        "features": 500.213,
+        "infer": 490209.73,
+        "decode": 37585.511
+      },
+      "bucket": {
+        "key": 37.003,
+        "lookup": 18.537
+      }
+    },
+    "served": false,
+    "shares": {
+      "table": 1.0,
+      "cache": 0.0,
+      "miss": 0.0,
+      "fallback": 0.0
+    },
+    "hit_ns": 91.406
+  },
+  "idea106/T500k_1/seed1337": {
+    "pick": {
+      "arm": "net_t1",
+      "spec": "every@1",
+      "threads": 1,
+      "quant": "fp32",
+      "median_ns": 1669261.719,
+      "all": {
+        "net_t1": 1669261.719,
+        "net_t4": 2796796.484,
+        "net_t8": 3489172.656
+      }
+    },
+    "net_ns": 526257.422,
+    "bucket_ns": 99.219,
+    "phases": {
+      "net": {
+        "features": 527.77,
+        "infer": 487225.213,
+        "decode": 37886.861
+      },
+      "net_b": {
+        "features": 418.466,
+        "infer": 487384.517,
+        "decode": 37972.514
+      },
+      "bucket": {
+        "key": 34.304,
+        "lookup": 30.824
+      }
+    },
+    "served": false,
+    "shares": {
+      "table": 1.0,
+      "cache": 0.0,
+      "miss": 0.0,
+      "fallback": 0.0
+    },
+    "hit_ns": 99.219
+  },
+  "idea106/T500k_1/seed2024": {
+    "pick": {
+      "arm": "net_t1",
+      "spec": "every@1",
+      "threads": 1,
+      "quant": "fp32",
+      "median_ns": 1141928.516,
+      "all": {
+        "net_t1": 1141928.516,
+        "net_t4": 2999181.25,
+        "net_t8": 2993341.797
+      }
+    },
+    "net_ns": 522435.547,
+    "bucket_ns": 116.016,
+    "phases": {
+      "net": {
+        "features": 806.605,
+        "infer": 529934.091,
+        "decode": 41421.449
+      },
+      "net_b": {
+        "features": 755.611,
+        "infer": 660623.295,
+        "decode": 41070.526
+      },
+      "bucket": {
+        "key": 38.565,
+        "lookup": 40.057
+      }
+    },
+    "served": false,
+    "shares": {
+      "table": 1.0,
+      "cache": 0.0,
+      "miss": 0.0,
+      "fallback": 0.0
+    },
+    "hit_ns": 116.016
+  },
+  "idea106/T500k_1/seed7": {
+    "pick": {
+      "arm": "net_t1",
+      "spec": "every@1",
+      "threads": 1,
+      "quant": "fp32",
+      "median_ns": 1762694.922,
+      "all": {
+        "net_t1": 1762694.922,
+        "net_t4": 2411640.625,
+        "net_t8": 4349171.484
+      }
+    },
+    "net_ns": 521139.062,
+    "bucket_ns": 118.359,
+    "phases": {
+      "net": {
+        "features": 1109.659,
+        "infer": 504800.639,
+        "decode": 37602.557
+      },
+      "net_b": {
+        "features": 726.634,
+        "infer": 497749.148,
+        "decode": 38049.574
+      },
+      "bucket": {
+        "key": 66.548,
+        "lookup": 89.844
+      }
+    },
+    "served": false,
+    "shares": {
+      "table": 1.0,
+      "cache": 0.0,
+      "miss": 0.0,
+      "fallback": 0.0
+    },
+    "hit_ns": 118.359
+  },
+  "idea106/T500k_2/seed1337": {
+    "pick": {
+      "arm": "net_t1",
+      "spec": "every@1",
+      "threads": 1,
+      "quant": "fp32",
+      "median_ns": 1183734.375,
+      "all": {
+        "net_t1": 1183734.375,
+        "net_t4": 2883021.875,
+        "net_t8": 3141898.047
+      }
+    },
+    "net_ns": 520879.297,
+    "bucket_ns": 83.594,
+    "phases": {
+      "net": {
+        "features": 816.406,
+        "infer": 497124.929,
+        "decode": 38285.795
+      },
+      "net_b": {
+        "features": 622.94,
+        "infer": 498557.812,
+        "decode": 37242.969
+      },
+      "bucket": {
+        "key": 54.403,
+        "lookup": 79.545
+      }
+    },
+    "served": false,
+    "shares": {
+      "table": 1.0,
+      "cache": 0.0,
+      "miss": 0.0,
+      "fallback": 0.0
+    },
+    "hit_ns": 83.594
+  },
+  "idea106/T500k_2/seed2024": {
+    "pick": {
+      "arm": "net_t1",
+      "spec": "every@1",
+      "threads": 1,
+      "quant": "fp32",
+      "median_ns": 1585879.297,
+      "all": {
+        "net_t1": 1585879.297,
+        "net_t4": 2578728.906,
+        "net_t8": 3400619.531
+      }
+    },
+    "net_ns": 517600.0,
+    "bucket_ns": 85.156,
+    "phases": {
+      "net": {
+        "features": 618.821,
+        "infer": 485783.239,
+        "decode": 38308.31
+      },
+      "net_b": {
+        "features": 568.892,
+        "infer": 486561.222,
+        "decode": 37996.449
+      },
+      "bucket": {
+        "key": 37.003,
+        "lookup": 37.074
+      }
+    },
+    "served": false,
+    "shares": {
+      "table": 1.0,
+      "cache": 0.0,
+      "miss": 0.0,
+      "fallback": 0.0
+    },
+    "hit_ns": 85.156
+  },
+  "idea106/T500k_2/seed7": {
+    "pick": {
+      "arm": "net_t1",
+      "spec": "every@1",
+      "threads": 1,
+      "quant": "fp32",
+      "median_ns": 1518000.781,
+      "all": {
+        "net_t1": 1518000.781,
+        "net_t4": 2784336.328,
+        "net_t8": 4003241.797
+      }
+    },
+    "net_ns": 514517.188,
+    "bucket_ns": 72.656,
+    "phases": {
+      "net": {
+        "features": 657.955,
+        "infer": 486589.702,
+        "decode": 37950.142
+      },
+      "net_b": {
+        "features": 555.895,
+        "infer": 486248.295,
+        "decode": 37873.438
+      },
+      "bucket": {
+        "key": 37.784,
+        "lookup": 24.645
+      }
+    },
+    "served": false,
+    "shares": {
+      "table": 1.0,
+      "cache": 0.0,
+      "miss": 0.0,
+      "fallback": 0.0
+    },
+    "hit_ns": 72.656
+  },
+  "idea106/T500k_3/seed1337": {
+    "pick": {
+      "arm": "net_t1",
+      "spec": "every@1",
+      "threads": 1,
+      "quant": "fp32",
+      "median_ns": 1696331.25,
+      "all": {
+        "net_t1": 1696331.25,
+        "net_t4": 2687774.609,
+        "net_t8": 3667904.688
+      }
+    },
+    "net_ns": 516042.188,
+    "bucket_ns": 124.609,
+    "phases": {
+      "net": {
+        "features": 1035.938,
+        "infer": 496327.131,
+        "decode": 38446.236
+      },
+      "net_b": {
+        "features": 1179.83,
+        "infer": 494286.79,
+        "decode": 37696.591
+      },
+      "bucket": {
+        "key": 38.565,
+        "lookup": 30.824
+      }
+    },
+    "served": false,
+    "shares": {
+      "table": 1.0,
+      "cache": 0.0,
+      "miss": 0.0,
+      "fallback": 0.0
+    },
+    "hit_ns": 124.609
+  },
+  "idea106/T500k_3/seed2024": {
+    "pick": {
+      "arm": "net_t1",
+      "spec": "every@1",
+      "threads": 1,
+      "quant": "fp32",
+      "median_ns": 1444680.078,
+      "all": {
+        "net_t1": 1444680.078,
+        "net_t4": 2158726.953,
+        "net_t8": 3207247.656
+      }
+    },
+    "net_ns": 516482.812,
+    "bucket_ns": 105.469,
+    "phases": {
+      "net": {
+        "features": 743.111,
+        "infer": 494479.83,
+        "decode": 38078.906
+      },
+      "net_b": {
+        "features": 726.278,
+        "infer": 491675.781,
+        "decode": 37758.665
+      },
+      "bucket": {
+        "key": 55.753,
+        "lookup": 81.676
+      }
+    },
+    "served": false,
+    "shares": {
+      "table": 1.0,
+      "cache": 0.0,
+      "miss": 0.0,
+      "fallback": 0.0
+    },
+    "hit_ns": 105.469
+  },
+  "idea106/T500k_3/seed7": {
+    "pick": {
+      "arm": "net_t1",
+      "spec": "every@1",
+      "threads": 1,
+      "quant": "fp32",
+      "median_ns": 1457262.109,
+      "all": {
+        "net_t1": 1457262.109,
+        "net_t4": 3000182.812,
+        "net_t8": 3999376.172
+      }
+    },
+    "net_ns": 516173.438,
+    "bucket_ns": 83.594,
+    "phases": {
+      "net": {
+        "features": 515.483,
+        "infer": 486854.759,
+        "decode": 38395.455
+      },
+      "net_b": {
+        "features": 496.094,
+        "infer": 486191.193,
+        "decode": 38322.798
+      },
+      "bucket": {
+        "key": 35.44,
+        "lookup": 35.44
+      }
+    },
+    "served": false,
+    "shares": {
+      "table": 1.0,
+      "cache": 0.0,
+      "miss": 0.0,
+      "fallback": 0.0
+    },
+    "hit_ns": 83.594
+  },
+  "idea56/bunny/seed1337": {
+    "pick": {
+      "arm": "net_t1",
+      "spec": "every@1",
+      "threads": 1,
+      "quant": "fp32",
+      "median_ns": 15934.375,
+      "all": {
+        "net_t1": 15934.375,
+        "net_t4": 16132.08,
+        "net_t8": 16022.266
+      }
+    },
+    "net_ns": 15783.398,
+    "bucket_ns": 38.916,
+    "phases": {
+      "net": {
+        "features": 9.375,
+        "infer": 15313.281,
+        "decode": 213.281
+      },
+      "net_b": {
+        "features": 9.375,
+        "infer": 15308.594,
+        "decode": 212.5
+      },
+      "bucket": {
+        "key": 28.125,
+        "lookup": 1.562
+      }
+    },
+    "served": false,
+    "shares": {
+      "table": 1.0,
+      "cache": 0.0,
+      "miss": 0.0,
+      "fallback": 0.0
+    },
+    "hit_ns": 38.916
+  },
+  "idea56/bunny/seed42": {
+    "pick": {
+      "arm": "net_t8",
+      "spec": "every@8",
+      "threads": 8,
+      "quant": "fp32",
+      "median_ns": 16075.781,
+      "all": {
+        "net_t1": 16243.701,
+        "net_t4": 16655.811,
+        "net_t8": 16075.781
+      }
+    },
+    "net_ns": 16123.877,
+    "bucket_ns": 36.035,
+    "phases": {
+      "net": {
+        "features": 10.938,
+        "infer": 15915.625,
+        "decode": 213.281
+      },
+      "net_b": {
+        "features": 9.375,
+        "infer": 16057.031,
+        "decode": 210.156
+      },
+      "bucket": {
+        "key": 28.125,
+        "lookup": 1.562
+      }
+    },
+    "served": false,
+    "shares": {
+      "table": 1.0,
+      "cache": 0.0,
+      "miss": 0.0,
+      "fallback": 0.0
+    },
+    "hit_ns": 36.035
+  },
+  "idea56/bunny/seed7": {
+    "pick": {
+      "arm": "net_t1",
+      "spec": "every@1",
+      "threads": 1,
+      "quant": "fp32",
+      "median_ns": 15521.436,
+      "all": {
+        "net_t1": 15521.436,
+        "net_t4": 15741.943,
+        "net_t8": 15687.256
+      }
+    },
+    "net_ns": 16048.535,
+    "bucket_ns": 36.621,
+    "phases": {
+      "net": {
+        "features": 15.625,
+        "infer": 20946.094,
+        "decode": 355.469
+      },
+      "net_b": {
+        "features": 15.625,
+        "infer": 20984.375,
+        "decode": 351.562
+      },
+      "bucket": {
+        "key": 42.188,
+        "lookup": 3.125
+      }
+    },
+    "served": false,
+    "shares": {
+      "table": 1.0,
+      "cache": 0.0,
+      "miss": 0.0,
+      "fallback": 0.0
+    },
+    "hit_ns": 36.621
+  }
+}

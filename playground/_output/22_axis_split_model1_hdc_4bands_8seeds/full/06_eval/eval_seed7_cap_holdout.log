@@ -1,7 +1,7 @@
 nosp_eval - M2 offline hypothesis check
-  dataset       : C:\Users\silent\Github\NOSP-\playground\_cache\datasets\hdc_v1000_r64_seed1337_shells0.4-0.6-1-2-4-8.nospds
-  predictions   : C:\Users\silent\Github\NOSP-\playground\_output\22_axis_split_model1_hdc_4bands_8seeds\full\04_export\seed7\m2_predictions_cap_holdout.csv  (headerless CSV: viewId,axis,offset)
-  report        : C:\Users\silent\Github\NOSP-\playground\_output\22_axis_split_model1_hdc_4bands_8seeds\full\06_eval\seed7_cap_holdout.md
+  dataset       : C:\Users\Gica\Github_Clones\NOSP-\playground\_cache\datasets\hdc_v1000_r64_seed1337_shells0.4-0.6-1-2-4-8.nospds
+  predictions   : C:\Users\Gica\Github_Clones\NOSP-\playground\_output\22_axis_split_model1_hdc_4bands_8seeds\full\04_export\seed7\m2_predictions_cap_holdout.csv  (headerless CSV: viewId,axis,offset)
+  report        : C:\Users\Gica\Github_Clones\NOSP-\playground\_output\22_axis_split_model1_hdc_4bands_8seeds\full\06_eval\seed7_cap_holdout.md
   split label   : cap_holdout seed=7
   required eta  : 0.8500
   min headroom  : 1.000 %
@@ -41,7 +41,7 @@ Headroom distribution over the evaluated views (population (a), n = 900)
   headroom > 0  : 900 / 900
   headroom >= 1%: 804 / 900
 
-report written: C:\Users\silent\Github\NOSP-\playground\_output\22_axis_split_model1_hdc_4bands_8seeds\full\06_eval\seed7_cap_holdout.md
+report written: C:\Users\Gica\Github_Clones\NOSP-\playground\_output\22_axis_split_model1_hdc_4bands_8seeds\full\06_eval\seed7_cap_holdout.md
 M2 GATE (population a, required eta 0.8500): FAIL  (exit code 1)
   etaPooled = -0.0277 (required >= 0.8500)
   costRatio = 1.00422 (required < 1.00000)

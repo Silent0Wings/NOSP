@@ -1,0 +1,27 @@
+{
+ "_comment": "Fixed before any run: .ignore/implementation/plan_occlusion_real_model.md sections 2 to 4 (owner round 49). The model is chosen by scripts/select_model.py before any run (configs/model_selection.json) and copied here with its sha256; an empty sha256 ends the run INCOMPLETE. Idea 95's flow and configs/size_tiers.json are used unchanged (its pins included), with this idea's order seed 20261249 for the draw and this run's own sources folder.",
+ "idea95_flow": "playground/95_occlusion_mesh_size_tiers/scripts/run_flow.py",
+ "sources_dir": "playground/_output/98_occlusion_real_model/sources",
+ "tier": "T250k",
+ "order_seed": 20261249,
+ "model": {
+  "name": "real_model",
+  "uid": "1ff792eefa5a4658ade10af2a0ec07a5",
+  "path": "external/downloads/objaverse_98/meshes/single_1ff792eefa5a4658ade10af2a0ec07a5.obj",
+  "sha256": "057ff25d505a6b7c8c61fa2134c9054ed1cb107252124548394d84e2b59f247f",
+  "triangles": 290476,
+  "closed_triangles": 290476,
+  "license": "by",
+  "author": "Dicci",
+  "url": "https://sketchfab.com/3d-models/1ff792eefa5a4658ade10af2a0ec07a5",
+  "title": "Scan 2022-06-06T14:05:59.237Z"
+ },
+ "pins": {
+  "playground/95_occlusion_mesh_size_tiers/scripts/run_flow.py": "6093a02e0c7bca6e734e6ea7f8f38c16d887380752236ab5af9c41b84ebe2e56",
+  "playground/95_occlusion_mesh_size_tiers/scripts/size_core.py": "9ed41bd6aaaf636412a1eaa64a9c7b71babe9f3b2a34a0a446fd28ba558df1be",
+  "playground/95_occlusion_mesh_size_tiers/scripts/mesh_merge.py": "f6f416a282ec1a72bffbe32a605b2032713b7c5491806fdaafd911f706da2e93",
+  "playground/95_occlusion_mesh_size_tiers/scripts/mesh_source.py": "41614aa848319743b6a7e2cc751e12892a66e2a37272f24a21cb379a74fe371e",
+  "playground/95_occlusion_mesh_size_tiers/configs/size_tiers.json": "d3cd2e0e08c90b662ad5f4114e05fed4e1b69695cae3059a8e5ffd4719aaf830",
+  "tools/meshes/fetch_objaverse.py": "7344ee0746c582398ca615bb68189bc7ac1d793b4b157a1ee1d02872e1e9c47b"
+ }
+}

@@ -12,18 +12,23 @@
 //  N  degenerate camera / planar mesh -> degenerate candidates (+inf), no NaN.
 //  D  two evaluations are bit-identical.
 //  I  all three families evaluate on the bunny with finite best costs.
+//  B  icosphere grids (hemisphere + full sphere, levels 0-3) are bit-identical
+//     to the pre-consolidation generators, copied below as the reference.
 
 #include "nosp/camera/OrbitRig.hpp"
 #include "nosp/camera/ViewpointMetricProfiler.hpp"
+#include "nosp/math/Icosphere.hpp"
 #include "nosp/render/MeshAsset.hpp"
 #include "nosp/spatial/OptimalSliceEvaluator.hpp"
 #include "nosp/spatial/SplitConstrainedBuilder.hpp"
 #include "nosp/spatial/SplitFamily.hpp"
 
 #include <algorithm>
+#include <array>
 #include <cmath>
 #include <cstdio>
 #include <cstring>
+#include <map>
 #include <memory>
 #include <random>
 #include <vector>
@@ -440,10 +445,151 @@ void TestCameraFramePoseDependent(const std::vector<Triangle>& tris) {
                 compared);
 }
 
+// Pre-consolidation icosphere generators, verbatim in arithmetic (the reference
+// for the bit-identity check). Hemisphere: former SplitFamily.cpp IcosphereNormals.
+std::vector<Vector3> LegacyHemisphereNormals(std::uint32_t level) {
+    const double phi = (1.0 + std::sqrt(5.0)) / 2.0;
+    std::vector<std::array<double, 3>> v = {
+        { -1, phi, 0 }, { 1, phi, 0 }, { -1, -phi, 0 }, { 1, -phi, 0 },
+        { 0, -1, phi }, { 0, 1, phi }, { 0, -1, -phi }, { 0, 1, -phi },
+        { phi, 0, -1 }, { phi, 0, 1 }, { -phi, 0, -1 }, { -phi, 0, 1 },
+    };
+    std::vector<std::array<int, 3>> f = {
+        { 0, 11, 5 }, { 0, 5, 1 }, { 0, 1, 7 }, { 0, 7, 10 }, { 0, 10, 11 },
+        { 1, 5, 9 }, { 5, 11, 4 }, { 11, 10, 2 }, { 10, 7, 6 }, { 7, 1, 8 },
+        { 3, 9, 4 }, { 3, 4, 2 }, { 3, 2, 6 }, { 3, 6, 8 }, { 3, 8, 9 },
+        { 4, 9, 5 }, { 2, 4, 11 }, { 6, 2, 10 }, { 8, 6, 7 }, { 9, 8, 1 },
+    };
+    auto norm = [](std::array<double, 3> p) {
+        const double l = std::sqrt(p[0] * p[0] + p[1] * p[1] + p[2] * p[2]);
+        return std::array<double, 3>{ p[0] / l, p[1] / l, p[2] / l };
+    };
+    for (auto& p : v) p = norm(p);
+    for (std::uint32_t s = 0; s < level; ++s) {
+        std::vector<std::array<int, 3>> nf;
+        std::vector<std::pair<std::pair<int, int>, int>> mids;
+        auto mid = [&](int a, int b) {
+            const auto key = std::make_pair(std::min(a, b), std::max(a, b));
+            for (const auto& m : mids) if (m.first == key) return m.second;
+            const auto& pa = v[std::size_t(a)];
+            const auto& pb = v[std::size_t(b)];
+            v.push_back(norm({ (pa[0] + pb[0]) / 2, (pa[1] + pb[1]) / 2, (pa[2] + pb[2]) / 2 }));
+            mids.push_back({ key, int(v.size()) - 1 });
+            return int(v.size()) - 1;
+        };
+        for (const auto& t : f) {
+            const int a = mid(t[0], t[1]), b = mid(t[1], t[2]), c = mid(t[2], t[0]);
+            nf.push_back({ t[0], a, c });
+            nf.push_back({ t[1], b, a });
+            nf.push_back({ t[2], c, b });
+            nf.push_back({ a, b, c });
+        }
+        f = std::move(nf);
+    }
+    std::vector<std::array<double, 3>> out;
+    auto canon = [](std::array<double, 3> p) {
+        for (int k = 0; k < 3; ++k) {
+            if (std::fabs(p[std::size_t(k)]) > 1e-9) {
+                if (p[std::size_t(k)] < 0) { p[0] = -p[0]; p[1] = -p[1]; p[2] = -p[2]; }
+                break;
+            }
+        }
+        return p;
+    };
+    auto addUnique = [&](std::array<double, 3> p) {
+        p = canon(p);
+        for (const auto& q : out) {
+            if (std::fabs(q[0] - p[0]) < 1e-9 && std::fabs(q[1] - p[1]) < 1e-9 && std::fabs(q[2] - p[2]) < 1e-9) return;
+        }
+        out.push_back(p);
+    };
+    for (const auto& p : v) addUnique(p);
+    addUnique({ 1, 0, 0 });
+    addUnique({ 0, 1, 0 });
+    addUnique({ 0, 0, 1 });
+    std::sort(out.begin(), out.end());
+    std::vector<Vector3> result;
+    result.reserve(out.size());
+    for (const auto& p : out) result.push_back(Vector3{ float(p[0]), float(p[1]), float(p[2]) });
+    return result;
+}
+
+// Full sphere: former DirectionalVisibilityEnvelope.cpp IcosphereDirections
+// (the 162 U2b bins were the same algorithm at level 2).
+std::vector<Vector3> LegacyFullSphereDirections(std::uint32_t level) {
+    const double t = (1.0 + std::sqrt(5.0)) / 2.0;
+    std::vector<std::array<double, 3>> v = {
+        { -1, t, 0 }, { 1, t, 0 }, { -1, -t, 0 }, { 1, -t, 0 },
+        { 0, -1, t }, { 0, 1, t }, { 0, -1, -t }, { 0, 1, -t },
+        { t, 0, -1 }, { t, 0, 1 }, { -t, 0, -1 }, { -t, 0, 1 },
+    };
+    for (auto& p : v) {
+        const double l = std::sqrt(p[0] * p[0] + p[1] * p[1] + p[2] * p[2]);
+        for (double& c : p) c /= l;
+    }
+    std::vector<std::array<std::uint32_t, 3>> f = {
+        { 0, 11, 5 }, { 0, 5, 1 }, { 0, 1, 7 }, { 0, 7, 10 }, { 0, 10, 11 },
+        { 1, 5, 9 }, { 5, 11, 4 }, { 11, 10, 2 }, { 10, 7, 6 }, { 7, 1, 8 },
+        { 3, 9, 4 }, { 3, 4, 2 }, { 3, 2, 6 }, { 3, 6, 8 }, { 3, 8, 9 },
+        { 4, 9, 5 }, { 2, 4, 11 }, { 6, 2, 10 }, { 8, 6, 7 }, { 9, 8, 1 },
+    };
+    for (std::uint32_t l = 0; l < level; ++l) {
+        std::map<std::pair<std::uint32_t, std::uint32_t>, std::uint32_t> mid;
+        const auto midpoint = [&](std::uint32_t a, std::uint32_t b) {
+            const auto key = std::minmax(a, b);
+            const auto it = mid.find(key);
+            if (it != mid.end()) return it->second;
+            std::array<double, 3> m{ v[a][0] + v[b][0], v[a][1] + v[b][1], v[a][2] + v[b][2] };
+            const double len = std::sqrt(m[0] * m[0] + m[1] * m[1] + m[2] * m[2]);
+            for (double& c : m) c /= len;
+            v.push_back(m);
+            const auto idx = static_cast<std::uint32_t>(v.size() - 1);
+            mid.emplace(key, idx);
+            return idx;
+        };
+        std::vector<std::array<std::uint32_t, 3>> next;
+        next.reserve(f.size() * 4);
+        for (const auto& tri : f) {
+            const std::uint32_t a = midpoint(tri[0], tri[1]);
+            const std::uint32_t b = midpoint(tri[1], tri[2]);
+            const std::uint32_t c = midpoint(tri[2], tri[0]);
+            next.push_back({ tri[0], a, c });
+            next.push_back({ tri[1], b, a });
+            next.push_back({ tri[2], c, b });
+            next.push_back({ a, b, c });
+        }
+        f = std::move(next);
+    }
+    std::vector<Vector3> out;
+    out.reserve(v.size());
+    for (const auto& p : v) {
+        out.push_back({ static_cast<float>(p[0]), static_cast<float>(p[1]), static_cast<float>(p[2]) });
+    }
+    return out;
+}
+
+bool SameBits(const std::vector<Vector3>& a, const std::vector<Vector3>& b) {
+    return a.size() == b.size() &&
+           (a.empty() || std::memcmp(a.data(), b.data(), a.size() * sizeof(Vector3)) == 0);
+}
+
+void TestIcosphereBitIdenticalToLegacy() {
+    for (std::uint32_t level = 0; level <= 3; ++level) {
+        const std::vector<Vector3> hemiOld = LegacyHemisphereNormals(level);
+        CHECK(SameBits(hemiOld, IcosphereNormals(level)));
+        CHECK(SameBits(hemiOld, nosp::math::IcosphereHemisphere(level)));
+        const std::vector<Vector3> fullOld = LegacyFullSphereDirections(level);
+        CHECK(SameBits(fullOld, nosp::math::IcosphereFullSphere(level)));
+        CHECK(fullOld.size() == 10 * (std::size_t(1) << (2 * level)) + 2);
+    }
+    CHECK(nosp::math::IcosphereFullSphere(2).size() == 162);
+}
+
 } // namespace
 
 int main() {
     TestBasisAndCounts();
+    TestIcosphereBitIdenticalToLegacy();
     const std::vector<Triangle> bunny = Bunny();
     if (!bunny.empty()) {
         TestAxisOrientedParity(bunny);

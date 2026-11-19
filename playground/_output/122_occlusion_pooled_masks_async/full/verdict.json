@@ -1,0 +1,179 @@
+{
+  "idea": "122_occlusion_pooled_masks_async",
+  "verdict": "FAIL",
+  "exit_code": 4,
+  "gate": "for every size tier of idea 95, on idea 96's 9 merged meshes, on 8 camera paths per mesh of 240 frames (idea 99's split_camera_paths, seed 20261299), taking each mesh's worst of 3 seeds: the median over the tier's meshes of the pooled sum over frames of the frame time (the larger of the frame's CPU time on the render thread and its GPU draw time, each for one draw of the frame, the inference running on a second thread and never waited for) of the pooled-then-async arm (the pooled mask until its exact mask is ready, then the exact mask alone) / that of exact back-face culling at the camera point, per frame (idea 121's rule, drawn on the same paths and timed in the same rounds) < 1, and the upper end of its 95 % bootstrap CI over whole paths (10000 resamples, seed 20261109), resampled jointly across the tier's meshes, < 1; per tier, a pooled A/A control (the back-face arm drawn twice) must have a CI half-width of at most 0.5 % and a ratio within 0.25 % of 1, else INCOMPLETE, recorded BLOCKED; also INCOMPLETE if a tier has fewer than 3 meshes, the renderer is not the RTX 3080, or the network decides nothing on any mesh and seed (its exact masks are the same on every frame of that mesh, or keep or drop every cell on every frame, or equal the pooled masks on every frame). Holes are not computed in this design.",
+  "passed": 0,
+  "total": 3,
+  "key_metrics": {
+    "median_ratio_vs_backface_T100k": 1.629177699,
+    "ci_upper_vs_backface_T100k": 1.743652706,
+    "aa_pooled_ratio_T100k": 1.000210568,
+    "aa_pooled_half_width_T100k": 6.1609e-05,
+    "median_ratio_vs_backface_T250k": 1.2885462,
+    "ci_upper_vs_backface_T250k": 1.385125587,
+    "aa_pooled_ratio_T250k": 0.999873471,
+    "aa_pooled_half_width_T250k": 6.9844e-05,
+    "median_ratio_vs_backface_T500k": 1.168164102,
+    "ci_upper_vs_backface_T500k": 1.200621223,
+    "aa_pooled_ratio_T500k": 0.999991571,
+    "aa_pooled_half_width_T500k": 2.8598e-05
+  },
+  "mode": "full",
+  "dataset": null,
+  "report": "08_summary/gate_summary.md",
+  "detail": "every tier must satisfy median_ratio_vs_backface < 1 and ci_upper_vs_backface < 1: 0/3 pass; REDESIGNED 2026-11-13, owner round 51 items 5 and 6 (main-session reading); [ambigious] [need revision] (plan_occlusion_pooled_masks_async.md section 2)",
+  "finished_utc": "2026-11-18T02:52:13+00:00",
+  "provenance": {
+    "thermal": {
+      "limit_c": 78.0,
+      "resume_c": 47.0,
+      "poll_s": 60.0,
+      "max_wait_s": 14400.0,
+      "checks": 8,
+      "paused_s": 0.0,
+      "pauses": []
+    },
+    "flow_sha256": "dbdc2e94b787931945dc68879948876363ee18962c755472241af0f6961caa88",
+    "shared_sha256": "cc4dd83c21917a37c7971fbb2a0235e0b747b4ed21be475b9bc2ca023f39b4fb",
+    "imported_sha256": {},
+    "shared_scoped_sha256": "63ee9d6f20ff153f33d54e8c2e82dcf12a704ed5d10f1b959a384f4f73f0eedb",
+    "shared_modules": [
+      "flow_common.py",
+      "gate_spec.py",
+      "import_scan.py",
+      "pipeline.py",
+      "predict_onnx.py",
+      "stages.py",
+      "thermal.py"
+    ],
+    "git_commit": "0c9d99004d97fe5474e0041b4f56af19c1d64031",
+    "git_dirty": true,
+    "hardware": {
+      "machine_id": "amd-5900hs-laptop",
+      "cpu": "AMD Ryzen 9 5900HS with Radeon Graphics",
+      "cores": 8,
+      "threads": 16,
+      "ram_gb": 31.4,
+      "os": "Microsoft Windows 11 Pro 10.0.26200",
+      "gpus": [
+        {
+          "name": "Meta Virtual Monitor",
+          "driver": "11.1.45.729"
+        },
+        {
+          "name": "NVIDIA GeForce RTX 3080 Laptop GPU",
+          "driver": "32.0.16.1088"
+        },
+        {
+          "name": "AMD Radeon(TM) Graphics",
+          "driver": "31.0.21924.61"
+        }
+      ],
+      "power_plan": "Turbo",
+      "battery_status": 2
+    },
+    "binaries": [
+      {
+        "path": "build-variants/x122/bin/nosp_x122_pooled_async.exe",
+        "sha256": "adb737ed12b1b5e5e8d06769f2194a04d027bcf50500f8ee05d748df963e2897",
+        "stage": "tool"
+      },
+      {
+        "path": "build-variants/x122/bin/nosp_x122_pooled_async.exe",
+        "sha256": "adb737ed12b1b5e5e8d06769f2194a04d027bcf50500f8ee05d748df963e2897",
+        "stage": "timing"
+      }
+    ],
+    "stages": [
+      {
+        "name": "source",
+        "status": "ran",
+        "code_sha256": "4e6c4cbccb814878129b8b0b109593467b265a119f26c278b0608986bcf541ca",
+        "resume_sha256": "4464bc8209408c845c070af214e645d454373c7186ce3de9cee69a1aa54acc2e",
+        "finished_utc": "2026-11-17T23:49:09+00:00"
+      },
+      {
+        "name": "tool",
+        "status": "ran",
+        "code_sha256": "4e6c4cbccb814878129b8b0b109593467b265a119f26c278b0608986bcf541ca",
+        "resume_sha256": "4464bc8209408c845c070af214e645d454373c7186ce3de9cee69a1aa54acc2e",
+        "finished_utc": "2026-11-17T23:49:09+00:00"
+      },
+      {
+        "name": "tree",
+        "status": "ran",
+        "code_sha256": "4e6c4cbccb814878129b8b0b109593467b265a119f26c278b0608986bcf541ca",
+        "resume_sha256": "4464bc8209408c845c070af214e645d454373c7186ce3de9cee69a1aa54acc2e",
+        "finished_utc": "2026-11-17T23:49:10+00:00"
+      },
+      {
+        "name": "pool",
+        "status": "ran",
+        "code_sha256": "4e6c4cbccb814878129b8b0b109593467b265a119f26c278b0608986bcf541ca",
+        "resume_sha256": "4464bc8209408c845c070af214e645d454373c7186ce3de9cee69a1aa54acc2e",
+        "finished_utc": "2026-11-17T23:49:14+00:00"
+      },
+      {
+        "name": "paths",
+        "status": "ran",
+        "code_sha256": "4e6c4cbccb814878129b8b0b109593467b265a119f26c278b0608986bcf541ca",
+        "resume_sha256": "4464bc8209408c845c070af214e645d454373c7186ce3de9cee69a1aa54acc2e",
+        "finished_utc": "2026-11-17T23:49:14+00:00"
+      },
+      {
+        "name": "timing",
+        "status": "ran",
+        "code_sha256": "4e6c4cbccb814878129b8b0b109593467b265a119f26c278b0608986bcf541ca",
+        "resume_sha256": "4464bc8209408c845c070af214e645d454373c7186ce3de9cee69a1aa54acc2e",
+        "finished_utc": "2026-11-18T02:52:00+00:00"
+      },
+      {
+        "name": "score",
+        "status": "ran",
+        "code_sha256": "4e6c4cbccb814878129b8b0b109593467b265a119f26c278b0608986bcf541ca",
+        "resume_sha256": "4464bc8209408c845c070af214e645d454373c7186ce3de9cee69a1aa54acc2e",
+        "finished_utc": "2026-11-18T02:52:03+00:00"
+      },
+      {
+        "name": "summary",
+        "status": "ran",
+        "code_sha256": "4e6c4cbccb814878129b8b0b109593467b265a119f26c278b0608986bcf541ca",
+        "resume_sha256": "4464bc8209408c845c070af214e645d454373c7186ce3de9cee69a1aa54acc2e",
+        "finished_utc": "2026-11-18T02:52:03+00:00"
+      }
+    ],
+    "gate_spec": {
+      "quantifier": "every",
+      "unit": "tier",
+      "criteria": [
+        {
+          "metric": "median_ratio_vs_backface",
+          "op": "<",
+          "threshold": 1.0
+        },
+        {
+          "metric": "ci_upper_vs_backface",
+          "op": "<",
+          "threshold": 1.0
+        }
+      ],
+      "quantifier_phrase": "for every size tier",
+      "at_least": null,
+      "required_units": [],
+      "min_units": 3,
+      "baseline": "exact back-face culling at the camera point, per frame (idea 121's rule), drawn on the same camera paths and timed in the same rounds",
+      "baseline_nested": false,
+      "model_scored": true,
+      "min_views_full": 256,
+      "min_seeds_full": 3,
+      "notes": "one row per size tier (T100k, T250k, T500k): the median over the tier's 3 merged meshes of each mesh's worst-seed pooled ratio (pooled-then-async frame time) / (back-face frame time), with a percentile CI from resampling the 8 camera path ids jointly across the tier's meshes (idea 56's draws, 10000, seed 20261109); the tier's pooled A/A control (backface_b / backface, the same statistic) is read before the gate. The memory figure (the arm's resident bytes over the baseline's), the pooled-only, exact-now and distance-rule arms, the share of frames by source, the age of the exact mask, the inference time and the mask counts are reported, never gated; the distance rule's PASS mark (unearned) is a mark, not a criterion",
+      "describe": "every tier: median_ratio_vs_backface < 1 and ci_upper_vs_backface < 1"
+    },
+    "units": {
+      "views": null,
+      "seeds": 3
+    },
+    "predictions": []
+  }
+}

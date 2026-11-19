@@ -1,0 +1,39 @@
+{
+  "schema": "nosp.example.snapshot",
+  "version": 1,
+  "example": "e01_mesh_asset",
+  "step": 2,
+  "step_count": 5,
+  "level": 0,
+  "level_name": "per-stage",
+  "stage": "mesh",
+  "function": "MeshData::triangles",
+  "delay_ms": 0,
+  "paused": false,
+  "failed_step": null,
+  "model": {"stage": "triangles", "mesh_file": "bunny.obj.txt", "file_bytes": 205917, "sha256": "e4bfe098950c61c42190fefe8f23ad7b469da8d5d488c8f8e28a0e0b00c4c88c", "sha256_computed": true, "sha256_matches_pin": true, "canonical_bunny": true, "vertex_records": 2503, "face_records": 4968, "rejected_faces": 0, "fan_triangulated_faces": 0, "triangles": 4968, "vertices": 2503, "staged_triangles": 4968, "staged_vertices": 2503, "staged_matches_shell": true, "aabb_min": [-0.0943804234, 0.0333098993, -0.0616791695], "aabb_max": [0.0607788004, 0.186996013, 0.0587146394], "sphere_center": [-0.0168008115, 0.11015296, -0.00148226507], "sphere_radius": 0.124688089},
+  "narration": [
+    "stage = mesh",
+    "step stage = triangles",
+    "mesh file = C:\\Users\\Gica\\Github_Clones\\NOSP-\\external/3d/bunny.obj.txt",
+    "seed = 0",
+    "file bytes = 205917",
+    "sha256 = e4bfe098950c61c42190fefe8f23ad7b469da8d5d488c8f8e28a0e0b00c4c88c",
+    "sha256 expected = e4bfe098950c61c42190fefe8f23ad7b469da8d5d488c8f8e28a0e0b00c4c88c",
+    "sha256 match = yes (pinned bunny)",
+    "obj v records = 2503",
+    "obj f records = 4968",
+    "rejected faces = 0",
+    "fan-triangulated = 0",
+    "malformed v records = 0",
+    "triangles = 4968",
+    "vertices = 2503"
+  ],
+  "invariants": [
+    { "name": "sha256 == kBunnyAssetSha256", "ok": true, "status": "pass", "detail": "e4bfe098950c61c42190fefe8f23ad7b469da8d5d488c8f8e28a0e0b00c4c88c == pinned digest", "step": 2 },
+    { "name": "counts == the loader's bunny pin", "ok": true, "status": "pass", "detail": "2503 vertices / 4968 triangles == the loader pin", "step": 2 },
+    { "name": "aabb == recomputed from triangles", "ok": true, "status": "pass", "detail": "[-0.094380 0.033310 -0.061679]-[0.060779 0.186996 0.058715]", "step": 2 },
+    { "name": "staged load == shell-loaded mesh", "ok": true, "status": "pass", "detail": "re-parsed 4968 triangles byte-identically", "step": 2 },
+    { "name": "bounding sphere contains every vertex", "ok": true, "status": "pass", "detail": "max excess 0.000e+00 over radius 0.124688", "step": 2 }
+  ]
+}

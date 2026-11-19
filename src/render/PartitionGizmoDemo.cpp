@@ -9,15 +9,24 @@
 //   MOUSE         : orbit (drag) / zoom (wheel) - free camera
 //   ESC           : quit
 //
-// Usage: nosp_partition_gizmo_demo [--smoke <frames>]
+// Usage: nosp_partition_gizmo_demo [--smoke <frames>] [--smoke-shot PNG] [--samples CSV]
 //   --smoke N  run N frames, then take the clean-exit path and print
 //              "SMOKE OK" to stdout.
+//   --samples CSV  sampled viewpoints from tools/training/export_gizmo_samples.py: they
+//              are drawn coloured by best axis (X red, Y green, Z blue), and the dataset's
+//              optimal plane (green) is drawn with the predicted plane (orange) at the
+//              nearest sampled viewpoint that has a prediction. A bad file exits 2.
+//
+// The blue wireframe is the frustum of the probe camera (the nearest sampled viewpoint,
+// else a point moving along the trajectory), built from its inverse view-projection.
 //
 // Contract notes:
 //   * Boxes are added once at startup; per-frame only UpdateBoundingBox is
 //     called (no vector growth in the loop).
 //   * The Frustum is rebuilt each frame from the camera (stack-only math).
 
+#include "nosp/render/FrustumExtractor.hpp"
+#include "nosp/render/GizmoOverlays.hpp"
 #include "nosp/render/MeshAsset.hpp"
 #include "nosp/render/PartitionGizmoVisualizer.hpp"
 #include "nosp/render/example/SceneDraw.hpp"
@@ -34,6 +43,7 @@
 #include <cstdlib>
 #include <cstring>
 #include <random>
+#include <string>
 #include <vector>
 
 using nosp::render::GizmoConfig;
@@ -51,33 +61,13 @@ constexpr int kScreenH = 720;
 constexpr std::uint32_t kSeed = 20261004u;
 constexpr float kNearD = 0.1f;
 constexpr float kFarD = 100.0f;
-
-/// View frustum from a raylib perspective camera. Planes use INWARD normals
-/// (inside => SignedDistance >= 0), matching nosp::spatial::Frustum::Intersects.
-Frustum FrustumFromCamera(const Camera3D& cam, float aspect, float nearD, float farD) {
-    const Vector3 f = Vector3Normalize(Vector3Subtract(cam.target, cam.position));
-    const Vector3 r = Vector3Normalize(Vector3CrossProduct(f, cam.up));
-    const Vector3 u = Vector3CrossProduct(r, f);
-    const float tanHalfV = tanf(cam.fovy * DEG2RAD * 0.5f);
-    const float tanHalfH = tanHalfV * aspect;
-
-    Frustum fr{};
-    auto setPlane = [&](int i, Vector3 n, float d) {
-        fr.planes[i].normal = n;
-        fr.planes[i].distance = d;
-    };
-    setPlane(0, f,                 -Vector3DotProduct(f, cam.position) - nearD);
-    setPlane(1, Vector3Negate(f),   Vector3DotProduct(f, cam.position) + farD);
-    const Vector3 nL = Vector3Normalize(Vector3Add(r, Vector3Scale(f, tanHalfH)));
-    const Vector3 nR = Vector3Normalize(Vector3Add(Vector3Negate(r), Vector3Scale(f, tanHalfH)));
-    setPlane(2, nL, -Vector3DotProduct(nL, cam.position));
-    setPlane(3, nR, -Vector3DotProduct(nR, cam.position));
-    const Vector3 nB = Vector3Normalize(Vector3Add(u, Vector3Scale(f, tanHalfV)));
-    const Vector3 nT = Vector3Normalize(Vector3Add(Vector3Negate(u), Vector3Scale(f, tanHalfV)));
-    setPlane(4, nB, -Vector3DotProduct(nB, cam.position));
-    setPlane(5, nT, -Vector3DotProduct(nT, cam.position));
-    return fr;
-}
+// LoadDemoBunnyNormalized's default largest extent: samples are in units of it.
+constexpr float kSampleScale = 3.0f;
+constexpr float kSamplePointSize = 0.06f;
+constexpr float kPlaneHalfSize = 2.2f;
+constexpr float kProbeNear = 0.25f;
+constexpr Color kGroundTruthPlaneColor = { 60, 220, 110, 255 };
+constexpr Color kPredictedPlaneColor = { 255, 150, 40, 255 };
 
 using nosp::spatial::Triangle;
 
@@ -120,6 +110,24 @@ void DrawHud(std::size_t visible, std::size_t total,
     DrawText(line, 10, 34, 16, GOLD);
 }
 
+const char* AxisName(int axis) {
+    return axis == 0 ? "X" : (axis == 1 ? "Y" : "Z");
+}
+
+/// One line about the plane pair at the chosen viewpoint; every number comes from the file.
+void DrawPlaneComparison(const nosp::render::GizmoSample& s) {
+    char line[160];
+    DrawRectangle(0, 66, kScreenW, 26, Color{ 0, 0, 0, 170 });
+    if (s.predAxis >= 0) {
+        std::snprintf(line, sizeof(line), "view %u   ground truth (green) %s %.3f   predicted (orange) %s %.3f",
+                      s.viewId, AxisName(s.bestAxis), s.bestOffset, AxisName(s.predAxis), s.predOffset);
+    } else {
+        std::snprintf(line, sizeof(line), "view %u   ground truth (green) %s %.3f   no prediction for this view",
+                      s.viewId, AxisName(s.bestAxis), s.bestOffset);
+    }
+    DrawText(line, 10, 71, 16, RAYWHITE);
+}
+
 void DrawControlsHelp() {
     DrawRectangle(0, kScreenH - 46, 640, 46, Color{ 0, 0, 0, 150 });
     DrawText("B: boxes   P: planes   F: frustum   T: trajectory      mouse: orbit/zoom",
@@ -132,14 +140,28 @@ void DrawControlsHelp() {
 int main(int argc, char** argv) {
     int smokeFrames = -1;
     const char* smokeShotPath = nullptr;
+    const char* samplesPath = nullptr;
     for (int i = 1; i < argc; ++i) {
         if (std::strcmp(argv[i], "--smoke") == 0 && i + 1 < argc) {
             const long v = std::strtol(argv[++i], nullptr, 10);
             smokeFrames = (v > 0) ? static_cast<int>(v) : 1;
         } else if (std::strcmp(argv[i], "--smoke-shot") == 0 && i + 1 < argc) {
             smokeShotPath = argv[++i];
+        } else if (std::strcmp(argv[i], "--samples") == 0 && i + 1 < argc) {
+            samplesPath = argv[++i];
         }
     }
+
+    std::vector<nosp::render::GizmoSample> samples;
+    if (samplesPath != nullptr) {
+        std::string err;
+        if (!nosp::render::LoadGizmoSamplesCsv(samplesPath, samples, err)) {
+            std::fprintf(stderr, "PartitionGizmoDemo: bad --samples file: %s\n", err.c_str());
+            return 2;
+        }
+    }
+    const bool anyPrediction = std::any_of(samples.begin(), samples.end(),
+                                           [](const nosp::render::GizmoSample& s) { return s.predAxis >= 0; });
 
     const std::vector<Triangle> tris = nosp::render::LoadDemoBunnyNormalized();
     if (tris.empty()) {
@@ -157,9 +179,12 @@ int main(int argc, char** argv) {
         vis.AddBoundingBox(b, true);
     }
 
-    // Two semi-transparent split-plane quads spanning the scene.
-    vis.AddSplitPlane({ 0.0f, 0.0f, 0.0f }, { 1.0f, 0.0f, 0.0f }, 8.0f, 6.0f);
-    vis.AddSplitPlane({ 0.0f, 0.0f, 0.0f }, { 0.0f, 1.0f, 0.0f }, 8.0f, 6.0f);
+    // Two semi-transparent split-plane quads spanning the scene, unless real planes
+    // come from --samples.
+    if (samples.empty()) {
+        vis.AddSplitPlane({ 0.0f, 0.0f, 0.0f }, { 1.0f, 0.0f, 0.0f }, 8.0f, 6.0f);
+        vis.AddSplitPlane({ 0.0f, 0.0f, 0.0f }, { 0.0f, 1.0f, 0.0f }, 8.0f, 6.0f);
+    }
 
     // Orbital trajectory ring (loops around the scene).
     std::vector<Vector3> traj;
@@ -179,6 +204,10 @@ int main(int argc, char** argv) {
 
     bool showBoxes = false, showPlanes = true, showFrustum = true, showTraj = true;
     vis.ToggleBoundingBoxes(showBoxes);
+    // The frustum is drawn below from the inverse view-projection, not with the
+    // visualizer's fixed near and far.
+    vis.ToggleFrustum(false);
+    int nearestIndex = -1;
 
     SetConfigFlags(FLAG_MSAA_4X_HINT | FLAG_VSYNC_HINT);
     InitWindow(kScreenW, kScreenH, "NOSP PartitionGizmo Demo");
@@ -193,12 +222,12 @@ int main(int argc, char** argv) {
 
         if (IsKeyPressed(KEY_B)) { showBoxes = !showBoxes; vis.ToggleBoundingBoxes(showBoxes); }
         if (IsKeyPressed(KEY_P)) { showPlanes = !showPlanes; vis.ToggleSplitPlanes(showPlanes); }
-        if (IsKeyPressed(KEY_F)) { showFrustum = !showFrustum; vis.ToggleFrustum(showFrustum); }
+        if (IsKeyPressed(KEY_F)) { showFrustum = !showFrustum; }
         if (IsKeyPressed(KEY_T)) { showTraj = !showTraj; vis.ToggleTrajectory(showTraj); }
         if (IsKeyPressed(KEY_ESCAPE)) break;
 
         const float aspect = static_cast<float>(kScreenW) / static_cast<float>(kScreenH);
-        const Frustum fr = FrustumFromCamera(cam, aspect, kNearD, kFarD);
+        const Frustum fr = nosp::render::MakeFrustumFromCamera(cam, aspect, kNearD, kFarD);
 
         std::size_t visible = 0;
         for (std::size_t i = 0; i < boxes.size(); ++i) {
@@ -206,7 +235,22 @@ int main(int argc, char** argv) {
             visible += v ? 1u : 0u;
             vis.UpdateBoundingBox(static_cast<std::uint32_t>(i), boxes[i], v);
         }
-        vis.SetFrustum(cam);
+
+        // The probe camera: a viewpoint other than the one we look from, so its frustum
+        // is visible from outside.
+        nearestIndex = nosp::render::NearestSampleIndex(samples, cam.position, kSampleScale, anyPrediction);
+        const Vector3 probePos = (nearestIndex >= 0)
+            ? Vector3Scale(samples[static_cast<std::size_t>(nearestIndex)].position, kSampleScale)
+            : traj[static_cast<std::size_t>(frameIdx) % traj.size()];
+        Camera3D probe = cam;
+        probe.position = probePos;
+        probe.target = Vector3{ 0.0f, 0.0f, 0.0f };
+        // The far plane reaches just past the mesh; degenerate up (camera on the pole) moves off Y.
+        const float probeFar = std::max(kProbeNear * 2.0f, Vector3Length(probePos) + 2.0f);
+        const Vector3 probeDir = Vector3Normalize(Vector3Negate(probePos));
+        if (std::fabs(probeDir.y) > 0.99f) probe.up = Vector3{ 1.0f, 0.0f, 0.0f };
+        const auto probeCorners = nosp::render::FrustumCornersFromInverseViewProjection(
+            MatrixInvert(nosp::render::CameraViewProjection(probe, aspect, kProbeNear, probeFar)));
 
         BeginDrawing();
         ClearBackground(Color{ 24, 26, 30, 255 });
@@ -216,10 +260,24 @@ int main(int argc, char** argv) {
         DrawModel(bunnyModel.Get(), Vector3{ 0, 0, 0 }, 1.0f, Color{ 140, 180, 240, 255 });
         DrawModelWires(bunnyModel.Get(), Vector3{ 0, 0, 0 }, 1.0f, Color{ 40, 60, 100, 180 });
         vis.Render(cam);
+        if (showFrustum) nosp::render::DrawFrustumWireframeFromCorners(probeCorners, cfg.frustumColor);
+        if (!samples.empty()) {
+            nosp::render::DrawOrbitSamplePoints(samples, kSampleScale, kSamplePointSize);
+            if (showPlanes && nearestIndex >= 0) {
+                const auto& s = samples[static_cast<std::size_t>(nearestIndex)];
+                nosp::render::DrawAxisPlaneQuad(s.bestAxis, s.bestOffset * kSampleScale, kPlaneHalfSize,
+                                                kGroundTruthPlaneColor, cfg.planeAlpha);
+                if (s.predAxis >= 0) {
+                    nosp::render::DrawAxisPlaneQuad(s.predAxis, s.predOffset * kSampleScale, kPlaneHalfSize,
+                                                    kPredictedPlaneColor, cfg.planeAlpha);
+                }
+            }
+        }
         EndMode3D();
 
         DrawHud(visible, boxes.size(), showBoxes, showPlanes, showFrustum, showTraj);
         DrawControlsHelp();
+        if (nearestIndex >= 0) DrawPlaneComparison(samples[static_cast<std::size_t>(nearestIndex)]);
         if (smokeShotPath != nullptr) {
             DrawText("60 FPS", kScreenW - 90, 10, 20, LIME);
         } else {
@@ -235,6 +293,11 @@ int main(int argc, char** argv) {
     CloseWindow();
 
     if (smokeFrames > 0) {
+        if (nearestIndex >= 0) {
+            const auto& s = samples[static_cast<std::size_t>(nearestIndex)];
+            std::printf("GIZMO samples=%zu view=%u best_axis=%d pred_axis=%d\n", samples.size(), s.viewId,
+                        s.bestAxis, s.predAxis);
+        }
         std::printf("SMOKE OK\n");
         std::fflush(stdout);
     }

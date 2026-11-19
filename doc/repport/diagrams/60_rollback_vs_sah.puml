@@ -1,0 +1,61 @@
+@startuml
+
+!theme plain
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Segoe UI", Arial, sans-serif
+skinparam defaultFontSize 11
+skinparam roundCorner 8
+skinparam shadowing false
+skinparam package {
+    BorderColor #334155
+    BackgroundColor #F8FAFC
+    FontSize 12
+    FontStyle bold
+}
+skinparam rectangle {
+    BorderColor #0284C7
+    BackgroundColor #F0F9FF
+    FontSize 11
+}
+skinparam arrow {
+    Color #0284C7
+    FontColor #334155
+    FontSize 10
+}
+skinparam note {
+    BorderColor #D97706
+    BackgroundColor #FEF3C7
+    FontSize 10
+}
+
+header NOSP Architectural Breakdown // Idea Blueprint
+title Idea 60: Learned Rollback vs SAH (confirms 43)
+footer Neural Optimal Spatial Partitioning Engine • Raylib & C++20 • doc/repport/repport_1.tex
+
+top to bottom direction
+
+package "1. Flow: inputs → stages → verdict" as Row1 #F8FAFC {
+    rectangle "idea 43's flow, copied\nbaseline: SAH rebuilt on the same rays\n1024 / 256 views, 120 epochs" as In #E0F2FE
+    rectangle "1. dataset + labels + base model" as S1 #FFFFFF
+    rectangle "2. pre-check, rollout, head training" as S2 #FFFFFF
+    rectangle "3. score arms: no rollback / oracle / learned" as S3 #FFFFFF
+    rectangle "4. summary: learned / SAH (GateSpec)" as S4 #FFFFFF
+    rectangle "<b>Verdict: FAIL</b>\n0 of 3 seeds pass (exit 4)" as Verdict #FEF08A
+    In -down-> S1
+    S1 -down-> S2
+    S2 -down-> S3
+    S3 -down-> S4
+    S4 -down-> Verdict
+}
+
+package "2. Gate (declared 2026-11-07, before any code or run)" as Row2 #F0FDF4 {
+    rectangle "for every seed:\npooled learned-rollback cost /\npooled SAH cost at depth 3\non the held-out views <= 0.99" as Gate #86EFAC
+    note right of Gate
+        owner_decisions.md, round 7 gates;
+        threshold and quantifier unchanged
+    end note
+}
+
+Verdict -[hidden]down-> Gate
+
+@enduml

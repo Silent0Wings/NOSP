@@ -1,0 +1,54 @@
+@startuml
+
+!theme plain
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Segoe UI", Arial, sans-serif
+skinparam defaultFontSize 11
+skinparam roundCorner 8
+skinparam shadowing false
+
+skinparam rectangle {
+    BorderColor #0284C7
+    BackgroundColor #F0F9FF
+}
+
+skinparam package {
+    BorderColor #334155
+    BackgroundColor #F8FAFC
+    FontStyle bold
+}
+
+skinparam arrow {
+    Color #0284C7
+    FontColor #334155
+}
+
+title Idea 78: Idea 75's Root Split on a Wider Mesh Set
+
+package "Stage 1: pins and prepare" {
+    rectangle "<b>Pins</b>\nfour imported files (72, 75, 73, 76)\nempty pin: INCOMPLETE" as pins
+    rectangle "<b>Prepare</b>\nmesh sha256 checked (24 meshes)\nuneven-detail scene: bunny in a floor with walls\n808 + bunny faces triangles, sha256 recorded" as prep
+}
+
+package "Stage 2: per mesh, cheapest first (25 meshes)" {
+    rectangle "<b>Guards</b>\nfree disk >= 5 GB, else INCOMPLETE\nprojected > 7200 s: mesh skipped, with evidence" as guards
+    rectangle "<b>Views</b>\nshared dataset cache and poses\n240 directions x 6 shells, 64 rays" as views
+    rectangle "<b>Panel and joined trees, same views and rays</b>\nidea 72 panel_run at configs A and B\nidea 75 tool: 153 joined trees\nparity: plain 1e-6, SAH 0.001" as counts
+}
+
+package "Stages 3 and 4" {
+    rectangle "<b>Score</b>\ngated kNN arm, tuned on the inner cap\nfixed-plane arms on training views only\nrejected pick costs plain bvh-index" as score
+    rectangle "<b>Gate</b>\nevery mesh measured, at least 20:\nratio vs SAH < 1, CI upper < 1,\npanel beaten > 0.5,\nratio vs bvh-index < 1,\nratio vs best fixed < 1" as gate #DCFCE7
+}
+
+rectangle "<b>Reported, not gated</b>\nper mesh and per category: fixed arms,\noracles, rank, per-shell and interleaved ratios,\nskipped list" as report #FEF3C7
+
+pins --> prep
+prep --> guards
+guards --> views
+views --> counts
+counts --> score
+score --> gate
+score ..> report
+
+@enduml

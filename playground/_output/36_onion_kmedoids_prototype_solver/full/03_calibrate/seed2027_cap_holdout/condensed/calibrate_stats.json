@@ -1,0 +1,88 @@
+{
+  "target": 0.97,
+  "confidence": 0.95,
+  "k": 5,
+  "calib_rows": 450,
+  "fit": {
+    "target": 0.97,
+    "confidence": 0.95,
+    "k": 5,
+    "enabled": [
+      "agree",
+      "margin",
+      "dist"
+    ],
+    "n_nonflat": 308,
+    "feasible": false,
+    "agree": null,
+    "margin": null,
+    "dist": null,
+    "accepted": null,
+    "passed": null,
+    "precision": null,
+    "hit_rate": null,
+    "lower": null
+  },
+  "curve": [
+    {
+      "target": 0.9,
+      "feasible": 0,
+      "agree_min": null,
+      "margin_min": null,
+      "dist_max": null,
+      "calib_accepted_nonflat": null,
+      "calib_passed_nonflat": null,
+      "calib_precision_nonflat": null,
+      "calib_cp_lower": null,
+      "calib_hit_rate_nonflat": null
+    },
+    {
+      "target": 0.95,
+      "feasible": 0,
+      "agree_min": null,
+      "margin_min": null,
+      "dist_max": null,
+      "calib_accepted_nonflat": null,
+      "calib_passed_nonflat": null,
+      "calib_precision_nonflat": null,
+      "calib_cp_lower": null,
+      "calib_hit_rate_nonflat": null
+    },
+    {
+      "target": 0.97,
+      "feasible": 0,
+      "agree_min": null,
+      "margin_min": null,
+      "dist_max": null,
+      "calib_accepted_nonflat": null,
+      "calib_passed_nonflat": null,
+      "calib_precision_nonflat": null,
+      "calib_cp_lower": null,
+      "calib_hit_rate_nonflat": null
+    },
+    {
+      "target": 0.98,
+      "feasible": 0,
+      "agree_min": null,
+      "margin_min": null,
+      "dist_max": null,
+      "calib_accepted_nonflat": null,
+      "calib_passed_nonflat": null,
+      "calib_precision_nonflat": null,
+      "calib_cp_lower": null,
+      "calib_hit_rate_nonflat": null
+    },
+    {
+      "target": 0.99,
+      "feasible": 0,
+      "agree_min": null,
+      "margin_min": null,
+      "dist_max": null,
+      "calib_accepted_nonflat": null,
+      "calib_passed_nonflat": null,
+      "calib_precision_nonflat": null,
+      "calib_cp_lower": null,
+      "calib_hit_rate_nonflat": null
+    }
+  ]
+}

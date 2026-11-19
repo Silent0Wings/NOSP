@@ -1,0 +1,15 @@
+{
+  "seed": 1337,
+  "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\38_recursive_node_wise_with_view_selection\\quick\\04_train\\seed1337\\selector\\selector.onnx",
+  "stats": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\38_recursive_node_wise_with_view_selection\\quick\\04_train\\seed1337\\selector\\norm_stats.json",
+  "train_views": 18,
+  "epochs": 2,
+  "final_train_loss": 1.3406376838684082,
+  "train_accuracy": 0.5555555820465088,
+  "families": [
+    "axis",
+    "camera_frame",
+    "pca",
+    "view_depth"
+  ]
+}

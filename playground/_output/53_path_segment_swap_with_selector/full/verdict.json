@@ -1,0 +1,110 @@
+{
+  "idea": "53_path_segment_swap_with_selector",
+  "verdict": "FAIL",
+  "exit_code": 4,
+  "gate": "for every regime x seed: pooled trace + swap cost of the selector schedule / pooled trace + swap cost of Model 5 on the held-out runs <= 0.99",
+  "passed": null,
+  "total": null,
+  "key_metrics": {
+    "idea26_gate1_r1_lam0_gain_vs_best_single_pct": 16.2889,
+    "idea26_gate1_r1_lam0_gain_vs_whole_path_pct": 1.7229,
+    "idea26_gate1_r2_lam0_gain_vs_best_single_pct": 15.0267,
+    "idea26_gate1_r2_lam0_gain_vs_whole_path_pct": 0.9038,
+    "idea26_gate1_r1_lam0.25_gain_vs_best_single_pct": 14.3895,
+    "idea26_gate1_r1_lam0.25_gain_vs_whole_path_pct": -0.5071,
+    "idea26_gate1_r2_lam0.25_gain_vs_best_single_pct": 12.9973,
+    "idea26_gate1_r2_lam0.25_gain_vs_whole_path_pct": -1.4629,
+    "idea26_gate1_r1_lam1_gain_vs_best_single_pct": 10.9044,
+    "idea26_gate1_r1_lam1_gain_vs_whole_path_pct": -4.5986,
+    "idea26_gate1_r2_lam1_gain_vs_best_single_pct": 9.9589,
+    "idea26_gate1_r2_lam1_gain_vs_whole_path_pct": -5.0064,
+    "idea26_gate1_r1_lam4_gain_vs_best_single_pct": 5.6077,
+    "idea26_gate1_r1_lam4_gain_vs_whole_path_pct": -10.8169,
+    "idea26_gate1_r2_lam4_gain_vs_best_single_pct": 4.7312,
+    "idea26_gate1_r2_lam4_gain_vs_whole_path_pct": -11.1029,
+    "idea26_gate1_r1_lam16_gain_vs_best_single_pct": -0.0,
+    "idea26_gate1_r1_lam16_gain_vs_whole_path_pct": -17.4004,
+    "idea26_gate1_r2_lam16_gain_vs_best_single_pct": 0.0,
+    "idea26_gate1_r2_lam16_gain_vs_whole_path_pct": -16.6204,
+    "idea26_gate1_threshold": 0.01,
+    "idea26_gate1_headline_lambda": 1.0
+  },
+  "mode": "full",
+  "dataset": null,
+  "report": null,
+  "detail": "stopped early: nothing to learn: idea 26's recorded Gate 1 does not pass at the headline lambda x1 on great_circle (passing lambdas [0.0]; needs >= 1 % over both). At x1: r1 oracle vs best single tree 10.904 %, vs whole-path tree -4.599 %; r2 oracle vs best single tree 9.959 %, vs whole-path tree -5.006 %. Read from playground/_output/26_path_segment_swap_scheduler/full/04_gate1_great_circle/great_circle/gate1.json, recorded 2026-11-05T13:41:10+00:00; no selector is trained; PROVISIONAL: the gate's thresholds await owner confirmation",
+  "finished_utc": "2026-11-06T11:17:15+00:00",
+  "provenance": {
+    "flow_sha256": "8ff8285f027dcd7f8cc95a737adbd1b38fdddda7dd886d446f5b0b4bd0f50d4b",
+    "shared_sha256": "072c8a5de9c36a2acc64791e5e793683daaab082d753e8ad2f4403344ee955a2",
+    "imported_sha256": {
+      "tools/training/onnx_provenance.py": "11f699af2323b1e19f5441bb0b12eea45961380bf69e7267ae930e050cb8b56a"
+    },
+    "git_commit": "a12b1dad8237fef130ff684bfcd9ddc058c29175",
+    "git_dirty": true,
+    "hardware": {
+      "error": "RuntimeError: cannot run PowerShell: Command '['powershell.exe', '-NoProfile', '-NonInteractive', '-Command', \"\\n$ErrorActionPreference = 'Stop'\\n$p = Get-CimInstance Win32_Processor | Select-Object -First 1\\n$bat = Get-CimInstance Win32_Battery | Select-Object -First 1\\n$plan = (powercfg /getactivescheme) -join ' '\\n$perf = $null\\ntry { $perf = [math]::Round((Get-Counter '\\\\Processor Information(_Total)\\\\% Processor Performance' -ErrorAction Stop).CounterSamples[0].CookedValue, 1) } catch { }\\n$temp = $null\\ntry { $temp = [math]::Round(((Get-CimInstance -Namespace root/wmi MSAcpi_ThermalZoneTemperature -ErrorAction Stop | Select-Object -First 1).CurrentTemperature / 10.0) - 273.15, 1) } catch { }\\n[pscustomobject]@{\\n  cpu = $p.Name.Trim()\\n  cores = $p.NumberOfCores\\n  threads = $p.NumberOfLogicalProcessors\\n  ram_gb = [math]::Round((Get-CimInstance Win32_ComputerSystem).TotalPhysicalMemory / 1GB, 1)\\n  os = ((Get-CimInstance Win32_OperatingSystem).Caption + ' ' + (Get-CimInstance Win32_OperatingSystem).Version)\\n  gpus = @(Get-CimInstance Win32_VideoController | ForEach-Object { [pscustomobject]@{ name = $_.Name; driver = $_.DriverVersion } })\\n  battery_status = if ($bat) { [int]$bat.BatteryStatus } else { $null }\\n  power_plan = $plan\\n  cpu_perf_pct = $perf\\n  cpu_temp_c = $temp\\n} | ConvertTo-Json -Depth 4\\n\"]' timed out after 60 seconds"
+    },
+    "binaries": [
+      {
+        "path": "playground/_output/26_path_segment_swap_scheduler/full/verdict.json",
+        "sha256": "cadd2acdb2b97b0b0710afe935dcc31b39ac90dc628863170e34c94ade57402e",
+        "kind": "source_record",
+        "stage": "precheck_idea26_gate1"
+      },
+      {
+        "path": "playground/_output/26_path_segment_swap_scheduler/full/04_gate1_great_circle/great_circle/gate1.json",
+        "sha256": "0efd490e69bd51f24ce25d9c177f894b71a2c5927ae3709dc01ef753157940c0",
+        "kind": "source_record",
+        "stage": "precheck_idea26_gate1"
+      },
+      {
+        "path": "playground/26_path_segment_swap_scheduler/scripts/run_flow.py",
+        "sha256": "8b6af65155a5b0c868a1d3e5d3265896449701615b08c665f4195f5cac15b8fc",
+        "kind": "source_record",
+        "stage": "precheck_idea26_gate1"
+      },
+      {
+        "path": "build/bin/nosp_swap_scheduler.exe",
+        "sha256": "86cccf853df0d9ae1df13d60b64d6a2f4b81ebb5d729e7b91f57a25f78a40993",
+        "kind": "source_record",
+        "stage": "precheck_idea26_gate1"
+      }
+    ],
+    "stages": [
+      {
+        "name": "precheck_idea26_gate1",
+        "status": "ran",
+        "code_sha256": "fc838e37aae026cea59a8d9dd539ccdaed810de91eb542b6351188c6610d86a7",
+        "finished_utc": "2026-11-06T11:16:15+00:00"
+      }
+    ],
+    "gate_spec": {
+      "quantifier": "every",
+      "unit": "regime x seed",
+      "criteria": [
+        {
+          "metric": "ratio_vs_model5",
+          "op": "<=",
+          "threshold": 0.99
+        }
+      ],
+      "quantifier_phrase": "for every regime x seed:",
+      "at_least": null,
+      "required_units": [],
+      "min_units": 6,
+      "baseline": "idea 26's Model 5 on the same held-out runs, with its oracle schedule and best fixed tree reported",
+      "baseline_nested": false,
+      "model_scored": true,
+      "min_views_full": 256,
+      "min_seeds_full": 3,
+      "notes": "Thresholds proposed by the plan, awaiting owner confirmation",
+      "describe": "every regime x seed: ratio_vs_model5 <= 0.99"
+    },
+    "units": {
+      "views": null,
+      "seeds": 3
+    },
+    "predictions": []
+  }
+}

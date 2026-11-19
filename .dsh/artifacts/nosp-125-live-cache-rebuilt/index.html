@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NOSP · idea 125 · live cache</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div id="app">
+  <div class="b3d-panel-wrap">
+    <div class="b3d-panel">
+      <!-- Written in the page itself, so it is readable even if the 3D scene does not start. -->
+      <header class="b3d-head">
+        <a id="nosp-back" class="b3d-back" href="../index.html" title="Back to the list of example pages.">&larr; All examples</a>
+        <h1 class="b3d-title">Idea 125 · live cache</h1>
+        <p class="b3d-lead">We remember which parts of a mesh are hidden from where the camera is, and skip drawing them.</p>
+        <p class="b3d-net"><strong>Network at run time:</strong> only on a cache miss, about 0.6 % of frames. The cache is filled while running.</p>
+      </header>
+      <div id="panelHost"></div>
+    </div>
+  </div>
+  <div class="b3d-stage" id="stage">
+    <canvas id="renderCanvas" touch-action="none"></canvas>
+  </div>
+  <div id="statusHost"></div>
+</div>
+<script type="module" src="js/main.js"></script>
+<script src="../common/nav.js" defer></script>
+</body>
+</html>

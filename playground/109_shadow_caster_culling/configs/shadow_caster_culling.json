@@ -1,0 +1,111 @@
+{
+ "_comment": "Fixed before any run: .ignore/implementation/plan_shadow_caster_culling.md sections 2 to 4 (REDESIGNED 2026-11-13, owner round 51 item 5, [ambigious] [need revision]; shells on the mesh's bounding radius R, audit S0-1). Idea 96's finished inputs are read (state.json), never re-run. The tool's pin is filled after its build; an empty pin ends the run INCOMPLETE. The networks are trained by the train stage (idea 100's train_node_net, plan 3.4) into the run folder; their sha256 is recorded in the run, not pinned here. The tool pin is set after the build (main session).",
+ "idea96_flow": "playground/96_occlusion_size_tiers_all_meshes/scripts/run_flow.py",
+ "idea100_node_core": "playground/100_occlusion_node_pruning/scripts/node_core.py",
+ "idea100_train_nodes": "playground/100_occlusion_node_pruning/scripts/train_nodes.py",
+ "idea100_config": "playground/100_occlusion_node_pruning/configs/node_pruning.json",
+ "tool": "build-variants/x109/bin/nosp_x109_shadow_caster_culling.exe",
+ "tool_sha256": "8df99ccb5bed2108ed5aa8b5dd47ad881d8054373d095d49822908cc2ae77a99",
+ "renderer_required": "RTX 3080",
+ "allow_battery": false,
+ "min_free_gb": 5,
+ "aa_half_width_max": 0.005,
+ "aa_ratio_max": 0.0025,
+ "_seeds_comment": "Re-run 2026-11-15 on FRESH seeds (owner decision item 40e, round 51 item 9: confirm a loosened guard on fresh seeds). The earlier BLOCKED run used seeds_history; its results stay as reported history and are not re-used.",
+ "seeds": [
+  4242,
+  9001,
+  31337
+ ],
+ "seeds_history": [
+  1337,
+  2024,
+  7
+ ],
+ "quick_seeds": [
+  1337
+ ],
+ "ablation_seed": 4242,
+ "_guard_keep_max_by_shell_comment": "Owner decision item 40e (2026-11-15) under round 51 item 9: the baseline guard (light-frustum culling must remove groups, per shell) is loosened from the default 0.90 to 0.95 for light shell 1.75 only, because on T100k_3 the baseline keeps 94.5 % there (verdict.json of the BLOCKED run). Loosening only: values in [0.90, 1). The gate itself (ratio criterion and A/A) is unchanged.",
+ "guard_keep_max_by_shell": {
+  "1.75": 0.95
+ },
+ "source_runs": {
+  "full": {
+   "root": "playground/_output/96_occlusion_size_tiers_all_meshes/full",
+   "state_sha256": "19f3ba9ae158d5a632ddb81f32134ba943b872f60951bcc7b29c858cc39ee86b",
+   "idea95_root": "playground/_output/95_occlusion_mesh_size_tiers/full",
+   "idea95_state_sha256": "b90947f5181574a2b63600598a7a12ea9f46c7f31a4a37e0cf6b44a1e22a65d9",
+   "group_pins": {
+    "playground/_output/95_occlusion_mesh_size_tiers/full/07_prepare/T100k_3/groups.csv": "109956ae1fad7ba3b5a29310333c40b3853e72f5d4f76522c141eec74f80e5b7",
+    "playground/_output/95_occlusion_mesh_size_tiers/full/07_prepare/T100k_1/groups.csv": "be60ed4351bd157bc70b180115f81b6adb453f5ae419876b8d04d1dbf760aa9f",
+    "playground/_output/95_occlusion_mesh_size_tiers/full/07_prepare/T100k_2/groups.csv": "990c160ce8dd15d30c720669e2a11638d23d5dbf73bde16acc353cd04503b498",
+    "playground/_output/95_occlusion_mesh_size_tiers/full/07_prepare/T250k_3/groups.csv": "dc92c380f06f7649f87420e13fda12bc46d8d20b66a24e4a418f9ef477146b69",
+    "playground/_output/95_occlusion_mesh_size_tiers/full/07_prepare/T250k_2/groups.csv": "5d8bad20d54f34d45877bcbbc362eaaf20bd805707e3c3e03f04c76323348465",
+    "playground/_output/95_occlusion_mesh_size_tiers/full/07_prepare/T250k_1/groups.csv": "9e9adfeddacf83b574c3de3e97bbdf50056d687ea0c0a6f97b600db0fdbe69f8",
+    "playground/_output/95_occlusion_mesh_size_tiers/full/07_prepare/T500k_3/groups.csv": "6bbfa2b981d1764f3689653cb8a84e1a5f17706d0085e7103ac97540010a370c",
+    "playground/_output/95_occlusion_mesh_size_tiers/full/07_prepare/T500k_1/groups.csv": "55238d460ab237991c50c17980fe8d57b80c35f38608b9f101c51a5dd4126992",
+    "playground/_output/95_occlusion_mesh_size_tiers/full/07_prepare/T500k_2/groups.csv": "8a8655af3e54d422220736ddbb484c898957f28107429f31df29fddbaeef34ae"
+   }
+  },
+  "quick": {
+   "root": "playground/_output/96_occlusion_size_tiers_all_meshes/quick",
+   "state_sha256": "600e3c1d470dd521273cfcc97a5641eacea729a02d8e172c07cd9763756df1c1",
+   "idea95_root": "playground/_output/95_occlusion_mesh_size_tiers/quick",
+   "idea95_state_sha256": "bdfe4c78e7baa62c43aa3917b3d7fb5456f80aa7c5009d05b98a4c9e9c34711d",
+   "group_pins": {
+    "playground/_output/95_occlusion_mesh_size_tiers/quick/07_prepare/quick_pair/groups.csv": "be0097399eeb5cbab4aae071fb0dba298f2dc958ccb95ece01a850b37486b161"
+   }
+  }
+ },
+ "pins": {
+  "playground/100_occlusion_node_pruning/scripts/node_core.py": "3d4302f454f872363e9b6228b53ac12cf174216667e7b59b40b6e6099a417e34",
+  "playground/100_occlusion_node_pruning/scripts/train_nodes.py": "281fbd23296d26a91c4e09df0fb32c8477d5899ddadf49a74422f5e84ac865cb"
+ },
+ "light_poses": {
+  "shells": [
+   1.25,
+   1.75
+  ],
+  "directions_train": 256,
+  "directions_heldout": 64,
+  "train_seed": 20261113,
+  "heldout_seed": 20261114,
+  "fovy": 30.0,
+  "map_size": 1024,
+  "near_factor": 0.05,
+  "far_factor": 20.0
+ },
+ "labels": {
+  "_comment": "visible = owns at least one shadow texel: a depth prepass of the whole mesh, then one SAMPLES_PASSED query per group (plan 3.3)"
+ },
+ "network": {
+  "hidden": [
+   256,
+   256,
+   256
+  ],
+  "hole_budget": 0.001,
+  "_comment": "tau is fitted on the held-out tenth of the training poses (idea 100's split_holdout); the ONNX input and output names are read from the session"
+ },
+ "draw": {
+  "draws": 64,
+  "warmup": 5,
+  "repeats": 20,
+  "quick_repeats": 3,
+  "order_seed": 20261309
+ },
+ "max_steps": 20000,
+ "quick_max_steps": 2000,
+ "re_audit_keep_ranges": {
+  "1.25": [
+   0.29,
+   0.69
+  ],
+  "1.75": [
+   0.5,
+   0.89
+  ],
+  "_comment": "baseline kept share over the 9 real merged meshes, measured in the re-audit (min, max)"
+ }
+}

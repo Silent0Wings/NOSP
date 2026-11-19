@@ -1,0 +1,31 @@
+# Repository-root allowlist for tests/lint/test_root_hygiene.py
+# (root-directory-hygiene-cleanup: verify-root-sanctioned-files).
+# One top-level name per line; a new root entry must be added here on purpose.
+
+# Canonical root files
+.gitignore
+.gitattributes
+CMakeLists.txt
+CMakePresets.json
+README.md
+REFERENCES.md
+DEPENDENCIES.md
+
+# Sanctioned directories (.agents/AGENTS.md "Directory Roles & Boundaries")
+.agents
+.github
+.ignore
+assets
+audits
+build-variants      # only build-variants/README.md is tracked; trees under it are ignored
+cmake
+doc
+external
+include
+notebooks
+playground
+scripts
+src
+tests
+tools
+winning_ideas       # frozen copies of graduated playground ideas (tools/docs/graduate_idea.py)

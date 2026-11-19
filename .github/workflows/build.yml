@@ -1,0 +1,139 @@
+# Job A: headless build + correctness suite, benchmarks OFF, on every push and PR.
+# Toolchain: MSYS2 UCRT64 GCC (the verified path; see .agents/AGENTS.md section 6).
+# Plan: .ignore/implementation/plan_ci_workflow_minimal.md (Stage 2, Item 1).
+# Local reproduction (same commands, same filter):
+#   scripts\setup\setup_dependencies.ps1 -TrainingVenv
+#   cmake --preset release -DNOSP_BUILD_BENCHMARKS=OFF
+#   cmake --build build
+#   ctest --test-dir build -C Release -LE "gui|perf|pipeline" -E "^playground_integrity_selftest$" --output-on-failure
+
+name: build
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: build-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  headless:
+    name: Headless build and ctest (GCC UCRT64, benchmarks OFF)
+    runs-on: windows-latest
+    timeout-minutes: 120
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      # external/ is git-ignored, so dependencies are fetched by the repo's own
+      # script, ONNX Runtime included: the local MinGW build links it too, and
+      # OnnxRuntimeBridge.cpp does not compile with it absent (a recorded bug).
+      # The script's raylib branch expects raylib-master.zip, which CI does not
+      # have; CMake then FetchContent-s raylib (CMakeLists.txt, Raylib block),
+      # so that branch's failure is non-fatal here.
+      # -TrainingVenv: the E09 bound-run fixture needs tools/training/.venv, and
+      # CMake refuses to configure tests without it (no green-by-skip,
+      # cmake/examples/22_e07_e09.cmake). The script skips an existing venv.
+      # 3.9 is what requirements.lock was frozen on; the runner's default Python can be
+      # too new for onnxruntime, which stops the setup step below.
+      - name: Set up Python 3.9
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.9'
+
+      - name: Cache training venv
+        uses: actions/cache@v4
+        with:
+          path: tools/training/.venv
+          key: training-venv-${{ runner.os }}-${{ hashFiles('tools/training/pyproject.toml', 'tools/training/requirements.lock') }}
+
+      - name: Fetch dependencies (scripts/setup/setup_dependencies.ps1)
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Continue'
+          & ./scripts/setup/setup_dependencies.ps1 -TrainingVenv
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      # nodejs: CMake registers todo_critical_path_drift_lint only when it finds node,
+      # and the runner's own node is not on the msys2 shell's PATH.
+      - name: Set up MSYS2 UCRT64 toolchain
+        uses: msys2/setup-msys2@v2
+        with:
+          msystem: UCRT64
+          update: false
+          install: >-
+            git
+            mingw-w64-ucrt-x86_64-gcc
+            mingw-w64-ucrt-x86_64-cmake
+            mingw-w64-ucrt-x86_64-ninja
+            mingw-w64-ucrt-x86_64-python
+            mingw-w64-ucrt-x86_64-nodejs
+
+      - name: Cache FetchContent sources
+        uses: actions/cache@v4
+        with:
+          path: build/_deps
+          key: fetchcontent-${{ runner.os }}-${{ hashFiles('CMakeLists.txt', 'CMakePresets.json', 'cmake/**') }}
+
+      - name: Configure, build and run headless ctest
+        shell: msys2 {0}
+        run: |
+          {
+            echo "### Headless CTest (GCC UCRT64, benchmarks OFF)"
+            echo
+            echo "- Toolchain: \`$(gcc --version | head -n 1)\`"
+            echo "- CMake: \`$(cmake --version | head -n 1)\`"
+            echo "- Ninja: \`$(ninja --version)\`"
+            echo "- Filter: \`-LE \"gui|perf|pipeline\"\`"
+            echo
+          } >> "$(cygpath -u "$GITHUB_STEP_SUMMARY")"
+
+          cmake --preset release -DNOSP_BUILD_BENCHMARKS=OFF
+          # -k 0: keep going, so one run reports every compile error (a full build takes about an hour).
+          cmake --build build --parallel -- -k 0
+          # playground_integrity_selftest compares recorded verdicts with the local
+          # build's binaries, so it can only hold on the machine that ran them.
+          ctest --test-dir build -C Release \
+            -LE "gui|perf|pipeline" \
+            -E "^playground_integrity_selftest$" \
+            -j 4 \
+            --timeout 900 \
+            --no-tests=error \
+            --output-on-failure \
+            --output-junit ctest-headless.xml
+
+      - name: Summarize results
+        if: always()
+        shell: pwsh
+        run: |
+          $lines = @()
+          # ctest writes a relative --output-junit path inside --test-dir.
+          $junit = Join-Path $env:GITHUB_WORKSPACE 'build/ctest-headless.xml'
+          if (Test-Path $junit) {
+            [xml]$report = Get-Content $junit -Raw
+            $cases = @($report.SelectNodes('//testcase'))
+            $failed = @($cases | Where-Object { $null -ne $_.SelectSingleNode('failure|error') } | ForEach-Object { $_.name })
+            $lines += "- Tests run: $($cases.Count)"
+            $lines += "- Failed: $($failed.Count)"
+            foreach ($name in $failed) { $lines += "  - ``$name``" }
+          } else {
+            $lines += "- No CTest JUnit report: configure, build or ctest did not reach the test run."
+          }
+          $lines | Add-Content -Path $env:GITHUB_STEP_SUMMARY
+
+      - name: Upload test reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ctest-headless-${{ github.run_id }}
+          path: |
+            build/ctest-headless.xml
+            build/Testing/Temporary/LastTest.log
+          if-no-files-found: warn
+          retention-days: 14

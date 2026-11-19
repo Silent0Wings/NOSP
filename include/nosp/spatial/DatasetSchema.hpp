@@ -1,6 +1,7 @@
 #pragma once
 
 #include "nosp/Core.hpp"
+#include "nosp/math/Crc32.hpp"
 
 #include <cstdint>
 #include <cstring>
@@ -17,18 +18,14 @@ namespace nosp::spatial {
 /// so it is REJECTED rather than reinterpreted (see DatasetFile::Read).
 constexpr std::uint16_t kDatasetSchemaVersion = 2;
 constexpr std::size_t kCandidateCount = 153;
+static_assert(kCandidateCount == 3u * nosp::kSplitOffsetCount,
+              "the axis candidate vector is 3 axes x the frozen offset grid (Core.hpp)");
 
-/// IEEE 802.3 CRC32 calculation matching Python zlib.crc32.
+/// IEEE 802.3 CRC32 calculation matching Python zlib.crc32. `initialCrc` is the
+/// previous FINAL CRC (zlib running-value form), so chunked calls chain:
+/// ComputeCRC32(b, nb, ComputeCRC32(a, na)) == ComputeCRC32(a||b, na+nb).
 inline std::uint32_t ComputeCRC32(const void* data, std::size_t size, std::uint32_t initialCrc = 0) {
-    std::uint32_t crc = ~initialCrc;
-    const auto* p = static_cast<const std::uint8_t*>(data);
-    for (std::size_t i = 0; i < size; ++i) {
-        crc ^= p[i];
-        for (int k = 0; k < 8; ++k) {
-            crc = (crc >> 1) ^ (0xEDB88320u * (crc & 1));
-        }
-    }
-    return ~crc;
+    return ::nosp::math::Crc32Update(~initialCrc, data, size) ^ 0xFFFFFFFFu;
 }
 
 #pragma pack(push, 1)

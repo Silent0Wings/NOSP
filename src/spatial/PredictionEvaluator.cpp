@@ -8,10 +8,12 @@
 #include "nosp/spatial/HierarchicalDatasetExporter.hpp"
 #include "nosp/spatial/HierarchicalLabeler.hpp"
 #include "nosp/spatial/OptimalSliceEvaluator.hpp"
+#include "nosp/spatial/PredictionEvaluatorDetail.hpp"
 #include "nosp/spatial/SplitConstrainedBuilder.hpp"
 #include "nosp/spatial/SplitFamily.hpp"
 
 #include <algorithm>
+#include <cctype>
 #include <cmath>
 #include <cstdio>
 #include <cstdlib>
@@ -46,7 +48,11 @@ std::shared_ptr<ISplitFamily> FamilyById(std::uint16_t id, const std::string& sp
     return MakeSplitFamilyAsCollected(id, splitFamilies);
 }
 
-double Percentile(std::vector<double> v, double q) {
+} // namespace
+
+namespace detail {
+
+static double Percentile(std::vector<double> v, double q) {
     if (v.empty()) return 0.0;
     std::sort(v.begin(), v.end());
     const double pos = q * double(v.size() - 1);
@@ -55,57 +61,40 @@ double Percentile(std::vector<double> v, double q) {
     return v[lo] + (pos - double(lo)) * (v[hi] - v[lo]);
 }
 
-/// Report aggregation shared by root and tree mode (one definition of every
-/// pooled / per-view statistic).
-struct ReportAcc {
-    std::vector<double> etas;
-    std::vector<double> etasB;
-    double sumSahMinusPred = 0.0, sumSahMinusOpt = 0.0, sumPred = 0.0, sumSah = 0.0, sumOpt = 0.0;
+void ReportAcc::Add(ViewScore& s, const PredEvalOptions& opts, PredEvalReport& report) {
+    s.eta = HeadroomEvaluator::ComputeEta(s.sahCostDataset, s.optCost, s.predCost);
+    etas.push_back(double(s.eta));
+    if (s.predCost > s.sahCostDataset) ++report.regressionCount;
+    sumSahMinusPred += double(s.sahCostDataset) - s.predCost;
+    sumSahMinusOpt += double(s.sahCostDataset) - s.optCost;
+    sumPred += s.predCost;
+    sumSah += s.sahCostDataset;
+    sumOpt += s.optCost;
+    const double headroom = s.sahCostDataset > 0.0f
+                                ? (double(s.sahCostDataset) - s.optCost) / s.sahCostDataset * 100.0 : 0.0;
+    if (headroom >= double(opts.minHeadroomPct)) etasB.push_back(double(s.eta));
+}
 
-    void Add(ViewScore& s, const PredEvalOptions& opts, PredEvalReport& report) {
-        s.eta = HeadroomEvaluator::ComputeEta(s.sahCostDataset, s.optCost, s.predCost);
-        etas.push_back(double(s.eta));
-        if (s.predCost > s.sahCostDataset) ++report.regressionCount;
-        sumSahMinusPred += double(s.sahCostDataset) - s.predCost;
-        sumSahMinusOpt += double(s.sahCostDataset) - s.optCost;
-        sumPred += s.predCost;
-        sumSah += s.sahCostDataset;
-        sumOpt += s.optCost;
-        const double headroom = s.sahCostDataset > 0.0f
-                                    ? (double(s.sahCostDataset) - s.optCost) / s.sahCostDataset * 100.0 : 0.0;
-        if (headroom >= double(opts.minHeadroomPct)) etasB.push_back(double(s.eta));
+void ReportAcc::Finish(PredEvalReport& report, std::size_t views, const PredEvalOptions& opts) const {
+    report.views = std::uint32_t(views);
+    if (!etas.empty()) {
+        double sum = 0.0;
+        for (const double e : etas) sum += e;
+        report.meanEta = sum / double(etas.size());
+        report.medianEta = Percentile(etas, 0.5);
+        report.p10Eta = Percentile(etas, 0.1);
     }
-
-    void Finish(PredEvalReport& report, std::size_t views, const PredEvalOptions& opts) const {
-        report.views = std::uint32_t(views);
-        if (!etas.empty()) {
-            double sum = 0.0;
-            for (const double e : etas) sum += e;
-            report.meanEta = sum / double(etas.size());
-            report.medianEta = Percentile(etas, 0.5);
-            report.p10Eta = Percentile(etas, 0.1);
-        }
-        report.etaPooled = (sumSahMinusOpt != 0.0) ? sumSahMinusPred / sumSahMinusOpt : 0.0;
-        report.costRatio = (sumSah > 0.0) ? sumPred / sumSah : 0.0;
-        report.oracleCostRatio = (sumSah > 0.0) ? sumOpt / sumSah : 0.0;
-        report.populationBViews = std::uint32_t(etasB.size());
-        if (!etasB.empty()) {
-            double sum = 0.0;
-            for (const double e : etasB) sum += e;
-            report.populationBMeanEta = sum / double(etasB.size());
-        }
-        report.gatePassed = report.views > 0 && report.etaPooled >= double(opts.requiredEta) && report.costRatio < 1.0;
+    report.etaPooled = (sumSahMinusOpt != 0.0) ? sumSahMinusPred / sumSahMinusOpt : 0.0;
+    report.costRatio = (sumSah > 0.0) ? sumPred / sumSah : 0.0;
+    report.oracleCostRatio = (sumSah > 0.0) ? sumOpt / sumSah : 0.0;
+    report.populationBViews = std::uint32_t(etasB.size());
+    if (!etasB.empty()) {
+        double sum = 0.0;
+        for (const double e : etasB) sum += e;
+        report.populationBMeanEta = sum / double(etasB.size());
     }
-};
-
-/// Labels + provenance + poses + config shared by both modes.
-struct LabelContext {
-    DatasetHeader hdr{};
-    std::vector<DatasetRecord> recs;
-    DatasetProvenance prov;
-    std::vector<camera::OrbitPose> poses;
-    EvaluatorConfig cfg{};
-};
+    report.gatePassed = report.views > 0 && report.etaPooled >= double(opts.requiredEta) && report.costRatio < 1.0;
+}
 
 PredEvalStatus LoadLabelContext(const std::filesystem::path& labels, std::span<const Triangle> tris,
                                 LabelContext& lc, std::string& err) {
@@ -148,6 +137,15 @@ bool CheckSahParity(ViewScore& s, const PredEvalOptions& opts, PredEvalReport& r
     return true;
 }
 
+} // namespace detail
+
+using detail::ReportAcc;
+using detail::LabelContext;
+using detail::LoadLabelContext;
+using detail::CheckSahParity;
+
+namespace {
+
 void ResolveNode(std::span<const Triangle> tris, const BoundingBox& box, const Camera3D& camera,
                  std::span<const FamilyTreeNode, kFamilyTreeInternalNodes> nodes, float minTriangleRatio,
                  std::uint32_t labelIdx, std::uint32_t slot, ResolvedFamilyTree& out) {
@@ -189,6 +187,16 @@ void ResolveNode(std::span<const Triangle> tris, const BoundingBox& box, const C
     ResolveNode(far, stats.rightBox, camera, nodes, minTriangleRatio, 2u * labelIdx + 2u, farSlot, out);
 }
 
+
+/// A predictions row is fully consumed: only whitespace may follow the parsed
+/// fields, so a row with an extra column is refused instead of silently truncated.
+bool RowEndsAt(const std::string& line, int used) {
+    if (used <= 0 || static_cast<std::size_t>(used) > line.size()) return false;
+    for (std::size_t i = static_cast<std::size_t>(used); i < line.size(); ++i) {
+        if (!std::isspace(static_cast<unsigned char>(line[i]))) return false;
+    }
+    return true;
+}
 } // namespace
 
 ResolvedFamilyTree ResolveFamilyTree(std::span<const Triangle> tris, const Camera3D& camera,
@@ -277,6 +285,9 @@ bool RegenerateCollectorPoses(const DatasetProvenance& prov, std::vector<camera:
         p.elevMinDeg = prov.orbitElevMinDeg;
         p.elevMaxDeg = prov.orbitElevMaxDeg;
         p.radiusAbsolute = prov.radiusAbsolute;
+        p.rollDeg = prov.orbitRollDeg; // v1/v2 sidecars read as 0 (orbit-target-fov-roll-sweeps)
+        p.targetOffsetFrac = prov.orbitTargetOffsetFrac;
+        p.targetBearingDeg = prov.orbitTargetBearingDeg;
         if (prov.radiusMode == "fixed") {
             p.radiusMode = camera::RadiusMode::Fixed;
         } else if (prov.radiusMode == "shells") {
@@ -341,8 +352,10 @@ bool ReadPredictionsCsvV1(const std::filesystem::path& path, PredictionsCsv& out
             TreePrediction t;
             unsigned long id = 0, node = 0;
             unsigned fam = 0;
-            if (std::sscanf(line.c_str(), "%lu,%lu,%u,%f,%f,%f,%f", &id, &node, &fam, &t.params[0], &t.params[1],
-                            &t.params[2], &t.params[3]) != 7 || fam > 0xFFFFu) {
+            int used = 0;
+            if (std::sscanf(line.c_str(), "%lu,%lu,%u,%f,%f,%f,%f%n", &id, &node, &fam, &t.params[0], &t.params[1],
+                            &t.params[2], &t.params[3], &used) != 7 || fam > 0xFFFFu || !RowEndsAt(line, used) ||
+                id > 0xFFFFFFFFul || node > 0xFFFFFFFFul) {
                 err = "predictions line " + std::to_string(lineNo) +
                       " is not viewId,node,familyId,p0,p1,p2,p3";
                 return false;
@@ -353,12 +366,30 @@ bool ReadPredictionsCsvV1(const std::filesystem::path& path, PredictionsCsv& out
             out.treeRows.push_back(t);
             continue;
         }
-        if (out.mode != PredictionMode::Root) continue; // other modes are refused later, by mode
+        if (out.mode == PredictionMode::SideBudget) {
+            SideBudgetPrediction sp;
+            unsigned long id = 0;
+            unsigned dn = 0, df = 0;
+            int used = 0;
+            if (std::sscanf(line.c_str(), "%lu,%u,%u%n", &id, &dn, &df, &used) != 3 || dn > kSideBudgetMax ||
+                df > kSideBudgetMax || !RowEndsAt(line, used) || id > 0xFFFFFFFFul) {
+                err = "predictions line " + std::to_string(lineNo) + " is not viewId,dNear,dFar (integers 0..3)";
+                return false;
+            }
+            sp.viewId = std::uint32_t(id);
+            sp.dNear = dn;
+            sp.dFar = df;
+            out.sideRows.push_back(sp);
+            continue;
+        }
+        if (out.mode != PredictionMode::Root) continue;
         RootPrediction p;
         unsigned long id = 0;
         unsigned fam = 0;
-        if (std::sscanf(line.c_str(), "%lu,%u,%f,%f,%f,%f", &id, &fam, &p.params[0], &p.params[1],
-                        &p.params[2], &p.params[3]) != 6 || fam > 0xFFFFu) {
+        int used = 0;
+        if (std::sscanf(line.c_str(), "%lu,%u,%f,%f,%f,%f%n", &id, &fam, &p.params[0], &p.params[1],
+                        &p.params[2], &p.params[3], &used) != 6 || fam > 0xFFFFu || !RowEndsAt(line, used) ||
+            id > 0xFFFFFFFFul) {
             err = "predictions line " + std::to_string(lineNo) + " is not viewId,familyId,p0,p1,p2,p3";
             return false;
         }
@@ -388,7 +419,7 @@ PredEvalStatus EvaluateRootPredictions(const std::filesystem::path& labels, std:
         return PredEvalStatus::ModeUnavailable;
     }
     if (csv.mode == PredictionMode::SideBudget) {
-        err = "mode unavailable: needs asymmetric-split-depth-experiment (SideBudgetBuilder)";
+        err = "side_budget predictions are scored by EvaluateSideBudgetPredictions (nosp_pred_eval dispatches by mode)";
         report.mode = "side_budget";
         return PredEvalStatus::ModeUnavailable;
     }

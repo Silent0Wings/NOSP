@@ -115,10 +115,16 @@ class ServerContract(unittest.TestCase):
         while [x for x in self.get("/api/jobs") if x["id"] == r["job_id"]][0]["state"] != "running":
             self.assertLess(time.time(), deadline)
             time.sleep(0.1)
-        time.sleep(0.5)
-        pings = subprocess.run(["tasklist", "/FI", "IMAGENAME eq PING.EXE", "/NH"], capture_output=True, text=True).stdout
-        self.assertIn("PING.EXE", pings.upper())
+        # A slow CI runner can take seconds to reach ping inside the batch file. Cancel either way:
+        # a job left running blocks the queue for the other tests and locks the temp repo.
+        pings = ""
+        deadline = time.time() + 15
+        while "PING.EXE" not in pings.upper() and time.time() < deadline:
+            pings = subprocess.run(["tasklist", "/FI", "IMAGENAME eq PING.EXE", "/NH"], capture_output=True, text=True).stdout
+            time.sleep(0.2)
+        state = [x for x in self.get("/api/jobs") if x["id"] == r["job_id"]][0]
         self.post(f"/api/jobs/{r['job_id']}/cancel", {})
+        self.assertIn("PING.EXE", pings.upper(), f"job state: {state}")
         j = self.wait_job(r["job_id"])
         self.assertEqual(j["state"], "cancelled")
         time.sleep(0.5)

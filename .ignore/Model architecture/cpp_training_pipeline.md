@@ -225,6 +225,8 @@ If minimizing runtime binary size is desired:
   ```
 - Hot-swaps the new `.onnx` model inside `OnnxRuntimeBridge` once the file timestamp changes.
 
+> **Implementation note (2026-11-09):** the engine does not call `std::system`. It spawns the trainer with `nosp::neural::ProcessLauncher` (`include/nosp/neural/ProcessLauncher.hpp`: non-blocking, `CreateProcessW` on Windows, `posix_spawn` elsewhere). `RetrainCoordinator` and `DriftMonitor` (`RetrainCoordinator.hpp`, `RetrainTrigger.hpp`) decide when to retrain, and `ModelHotReload.hpp` swaps the new model in. The `std::system` line above is an illustration only. The paths in it (`assets/data/orbit_samples.csv`, `nosp_model1.onnx`) are examples, not files in the repo.
+
 ---
 
 ## 5. References & Documentation

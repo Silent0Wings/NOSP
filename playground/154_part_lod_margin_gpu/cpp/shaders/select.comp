@@ -1,0 +1,84 @@
+#version 430
+// Idea 154: the level of every group and its draw command, one invocation per group (idea 79's group).
+//   mode 0 (network): the last, linear layer of the level network for this group (4 logits from the hidden activations in
+//     Acts), then the level rule of x154_net.hpp: with p = softmax(logits), level 3 when p3 >= tauDrop, else 2 when
+//     p2 + p3 >= tau, else 1 when p1 + p2 + p3 >= tau, else 0 (the finer level when unsure).
+//   mode 1 (distance rule): d = |camera - centre of the group|; level 2 when d > t2, else 1 when d > t1, else 0.
+//   mode 2 (given levels): the level byte of the group in LevelWords (uploaded by the tool before the view's timing).
+// The group writes one DrawArraysIndirectCommand {count, 1, first, 0}: the vertex range of its chosen level in the shared
+// vertex buffer, count 0 for level 3 (not drawn). It also writes its level into LevelOut, which the tool reads back untimed
+// after the view's timing (the report and the image check); the draw reads only Commands, on the GPU.
+
+layout(local_size_x = 64) in;
+
+layout(std430, binding = 0) readonly buffer Weights { float w[]; };
+layout(std430, binding = 1) readonly buffer Acts { float a[]; };
+layout(std430, binding = 3) readonly buffer Ranges { uint ranges[]; };         // per group: (first, count) at levels 0, 1, 2
+layout(std430, binding = 4) readonly buffer Centres { float centre[]; };       // per group: x, y, z, 0
+layout(std430, binding = 5) readonly buffer LevelWords { uint levelWords[]; }; // four level bytes per word
+layout(std430, binding = 6) writeonly buffer Commands { uint cmds[]; };        // 4 uint per command
+layout(std430, binding = 7) writeonly buffer LevelOut { uint levelOut[]; };    // per group: 0..3
+
+uniform uint groupCount;
+uniform uint mode;
+uniform uint inDim;    // mode 0: the last layer's input width
+uniform uint wOff;     // mode 0: float index of the last layer's W
+uniform uint bOff;     // mode 0: float index of the last layer's b
+uniform uint srcOff;   // mode 0: float index of the last hidden activations in Acts
+uniform float tau;
+uniform float tauDrop;
+uniform vec3 camera;   // mode 1
+uniform float t1;
+uniform float t2;
+
+void main() {
+    uint g = gl_GlobalInvocationID.x;
+    if (g >= groupCount) {
+        return;
+    }
+    uint level = 0u;
+    if (mode == 0u) {
+        float l[4];
+        for (uint k = 0u; k < 4u; ++k) {
+            uint j = 4u * g + k;
+            float acc = w[bOff + j];
+            uint row = wOff + j * inDim;
+            for (uint i = 0u; i < inDim; ++i) {
+                acc += w[row + i] * a[srcOff + i];
+            }
+            l[k] = acc;
+        }
+        float m = max(max(l[0], l[1]), max(l[2], l[3]));
+        float e0 = exp(l[0] - m);
+        float e1 = exp(l[1] - m);
+        float e2 = exp(l[2] - m);
+        float e3 = exp(l[3] - m);
+        float s = e0 + e1 + e2 + e3;
+        if (e3 >= tauDrop * s) {
+            level = 3u;
+        } else if (e2 + e3 >= tau * s) {
+            level = 2u;
+        } else if (e1 + e2 + e3 >= tau * s) {
+            level = 1u;
+        }
+    } else if (mode == 1u) {
+        vec3 c = vec3(centre[4u * g], centre[4u * g + 1u], centre[4u * g + 2u]);
+        float d = distance(camera, c);
+        level = d > t2 ? 2u : (d > t1 ? 1u : 0u);
+    } else {
+        level = min((levelWords[g >> 2u] >> ((g & 3u) * 8u)) & 0xFFu, 3u);
+    }
+    levelOut[g] = level;
+    uint o = 4u * g;
+    if (level >= 3u) {
+        cmds[o] = 0u;
+        cmds[o + 1u] = 1u;
+        cmds[o + 2u] = 0u;
+        cmds[o + 3u] = 0u;
+    } else {
+        cmds[o] = ranges[6u * g + 2u * level + 1u];
+        cmds[o + 1u] = 1u;
+        cmds[o + 2u] = ranges[6u * g + 2u * level];
+        cmds[o + 3u] = 0u;
+    }
+}

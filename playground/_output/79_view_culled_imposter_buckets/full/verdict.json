@@ -1,0 +1,136 @@
+{
+  "idea": "79_view_culled_imposter_buckets",
+  "verdict": "INCOMPLETE",
+  "exit_code": 3,
+  "gate": "for every gated mesh, at least 5 gated meshes, taking the worst of 3 seeds: on the held-out unseen directions (cap_holdout) at distance shells 2, 4 and 8: pooled cost of the network arm (the exact back-face triangles plus the groups the network calls hidden) / pooled default SAH cost < 1, the upper end of its 95 % bootstrap CI over whole directions < 1, pooled cost below more than half of the measured panel members, pooled cost below bvh-index, below the better of the two fixed-plane arms (the best constant over SAH trees and the best static root over bvh-index, each chosen on training views only) and below the exact back-face arm, and on every one of those views at most 10 % of the rays that hit the full mesh, on a 64 x 64 grid aimed at the mesh's bounding disc, land on a removed triangle. A mesh is gated when at least 50 % of its triangles are in closed components, read before any label run; a gated mesh whose exact back-face arm has holes above the larger of 0.1 % and one ray on a view is treated as open; every other mesh is reported beside the gate, and fewer than 5 gated meshes ends the run INCOMPLETE.",
+  "passed": null,
+  "total": null,
+  "key_metrics": {},
+  "mode": "full",
+  "dataset": null,
+  "report": null,
+  "detail": "3 gated meshes of 9 prepared, fewer than min_meshes 5 (closed share at least 0.5); the run is INCOMPLETE",
+  "finished_utc": "2026-11-11T00:41:35+00:00",
+  "provenance": {
+    "flow_sha256": "3407fdebabf1617690f74e064a14b2d37c7b05c1713ded0454c38c9f4e74a34a",
+    "shared_sha256": "072c8a5de9c36a2acc64791e5e793683daaab082d753e8ad2f4403344ee955a2",
+    "imported_sha256": {
+      "tools/training/onnx_provenance.py": "11f699af2323b1e19f5441bb0b12eea45961380bf69e7267ae930e050cb8b56a"
+    },
+    "git_commit": "c178c8141960bef30190a82a04033adfd0a5cf6e",
+    "git_dirty": true,
+    "hardware": {
+      "machine_id": "amd-5900hs-laptop",
+      "cpu": "AMD Ryzen 9 5900HS with Radeon Graphics",
+      "cores": 8,
+      "threads": 16,
+      "ram_gb": 31.4,
+      "os": "Microsoft Windows 11 Pro 10.0.26200",
+      "gpus": [
+        {
+          "name": "Meta Virtual Monitor",
+          "driver": "11.1.45.729"
+        },
+        {
+          "name": "NVIDIA GeForce RTX 3080 Laptop GPU",
+          "driver": "32.0.16.1088"
+        },
+        {
+          "name": "AMD Radeon(TM) Graphics",
+          "driver": "31.0.21924.61"
+        }
+      ],
+      "power_plan": "Performance",
+      "battery_status": 2
+    },
+    "binaries": [
+      {
+        "path": "build-variants/x79/bin/nosp_x79_buckets.exe",
+        "sha256": "4c0fc59e0df3af4a202e76f1d6e24bcd0012a236908985a1c1b2b6014723768c",
+        "stage": "tool"
+      },
+      {
+        "path": "build-variants/x79/bin/nosp_x79_buckets.exe",
+        "sha256": "4c0fc59e0df3af4a202e76f1d6e24bcd0012a236908985a1c1b2b6014723768c",
+        "stage": "prepare"
+      }
+    ],
+    "stages": [
+      {
+        "name": "pins",
+        "status": "ran",
+        "code_sha256": "3ef4359461e49ac9c2888c109a34e0fdabdb925fd7e6ed7da761b605a8774e2e",
+        "finished_utc": "2026-11-11T00:41:25+00:00"
+      },
+      {
+        "name": "tool",
+        "status": "ran",
+        "code_sha256": "3ef4359461e49ac9c2888c109a34e0fdabdb925fd7e6ed7da761b605a8774e2e",
+        "finished_utc": "2026-11-11T00:41:26+00:00"
+      },
+      {
+        "name": "prepare",
+        "status": "ran",
+        "code_sha256": "3ef4359461e49ac9c2888c109a34e0fdabdb925fd7e6ed7da761b605a8774e2e",
+        "finished_utc": "2026-11-11T00:41:27+00:00"
+      }
+    ],
+    "gate_spec": {
+      "quantifier": "every",
+      "unit": "mesh",
+      "criteria": [
+        {
+          "metric": "ratio_vs_sah",
+          "op": "<",
+          "threshold": 1.0
+        },
+        {
+          "metric": "ci_upper",
+          "op": "<",
+          "threshold": 1.0
+        },
+        {
+          "metric": "panel_beaten_fraction",
+          "op": ">",
+          "threshold": 0.5
+        },
+        {
+          "metric": "ratio_vs_bvh_index",
+          "op": "<",
+          "threshold": 1.0
+        },
+        {
+          "metric": "ratio_vs_best_fixed",
+          "op": "<",
+          "threshold": 1.0
+        },
+        {
+          "metric": "ratio_vs_backface",
+          "op": "<",
+          "threshold": 1.0
+        },
+        {
+          "metric": "worst_view_hole_share",
+          "op": "<=",
+          "threshold": 0.1
+        }
+      ],
+      "quantifier_phrase": "for every gated mesh",
+      "at_least": null,
+      "required_units": [],
+      "min_units": 5,
+      "baseline": "the default SAH tree (ratio_vs_sah); plain bvh-index on the same cap views and rays (ratio_vs_bvh_index); the better of the two fixed-plane arms, each chosen on training views (ratio_vs_best_fixed: the best constant over SAH trees and the best static root over bvh-index); the exact back-face arm (ratio_vs_backface)",
+      "baseline_nested": false,
+      "model_scored": true,
+      "min_views_full": 240,
+      "min_seeds_full": 3,
+      "notes": "counted composite (node tests x 1.0 + triangle tests x 1.2); CI upper over whole directions; each criterion is the worst of 3 seeds; gated views are the cap directions at shells 2, 4 and 8 (108 per mesh); a hole is a ray that hits the full mesh on a removed triangle; a mesh is gated at a closed share of at least min_closed_share and is demoted (not gated) when its back-face arm has holes above the tolerance; the beside-gate meshes, the closed share, the arm bytes, the interleaved split and the measured arm are reported, never gated",
+      "describe": "every mesh: ratio_vs_sah < 1 and ci_upper < 1 and panel_beaten_fraction > 0.5 and ratio_vs_bvh_index < 1 and ratio_vs_best_fixed < 1 and ratio_vs_backface < 1 and worst_view_hole_share <= 0.1"
+    },
+    "units": {
+      "views": null,
+      "seeds": 3
+    },
+    "predictions": []
+  }
+}

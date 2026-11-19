@@ -1,0 +1,31 @@
+{
+ "_comment": "Idea 135 (idea 134b): idea 100's node network plus the usable-network rule of idea 134 (owner decision 40d) and the far-training-view rule (owner decision 52, 2026-11-15). Everything else (source runs, tool, tree, labels, masks, draw, score, draw settings, gate, training settings, seeds) is read from idea 100's own config and flow by path. Pins and tool_sha256 are empty until the main session records them after the files are final: an empty pin ends the run INCOMPLETE at the source stage. A seed whose network decides nothing on its own validation views, or on the training split's far views, is retrained with the next seed of its fixed retry list; after max_retries retries a still-degenerate network makes the run BLOCKED.",
+ "idea100_flow": "playground/100_occlusion_node_pruning/scripts/run_flow.py",
+ "idea100_config": "playground/100_occlusion_node_pruning/configs/node_pruning.json",
+ "idea134_usable_core": "playground/134_occlusion_node_pruning_usable/scripts/usable_core.py",
+ "tool": "build-variants/x100/bin/nosp_x100_node_pruning.exe",
+ "tool_sha256": "c8b1081a62bce1f35b2a428be7c0327dc83445048fa189dbdcb0531f8363cf32",
+ "max_retries": 3,
+ "retry_seeds": {
+  "1337": [
+   1338,
+   1339,
+   1340
+  ],
+  "2024": [
+   2025,
+   2026,
+   2027
+  ],
+  "7": [
+   8,
+   9,
+   10
+  ]
+ },
+ "pins": {
+  "playground/134_occlusion_node_pruning_usable/scripts/usable_core.py": "1ef43a7468416fb931c1064457243c4429ddc413dbde0d4de2dd13808a4edd22",
+  "playground/135_occlusion_node_pruning_far_usable/scripts/far_usable_core.py": "efd7bc17705169aef135271d8a63352c575c90a8e3a68b8b0b315f9330d91eab",
+  "playground/135_occlusion_node_pruning_far_usable/scripts/run_flow.py": "f419ef1cad7c19c75879f1c9d16143c20984988d7234ae3fd81cd1566bf0f112"
+ }
+}

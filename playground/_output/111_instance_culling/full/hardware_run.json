@@ -1,0 +1,317 @@
+{
+  "command": [
+    "cmd",
+    "/c",
+    "call",
+    "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\111_instance_culling\\run_all.bat"
+  ],
+  "started_utc": "2026-11-15T08:00:10+00:00",
+  "record_only": true,
+  "load_limit_pct": 8.0,
+  "load_sampler": "powershell",
+  "facts_before": {
+    "cpu": "AMD Ryzen 9 5900HS with Radeon Graphics",
+    "cores": 8,
+    "threads": 16,
+    "ram_gb": 31.4,
+    "os": "Microsoft Windows 11 Pro 10.0.26200",
+    "gpus": [
+      {
+        "name": "Meta Virtual Monitor",
+        "driver": "11.1.45.729"
+      },
+      {
+        "name": "NVIDIA GeForce RTX 3080 Laptop GPU",
+        "driver": "32.0.16.1088"
+      },
+      {
+        "name": "AMD Radeon(TM) Graphics",
+        "driver": "31.0.21924.61"
+      }
+    ],
+    "battery_status": 2,
+    "power_plan": "Performance",
+    "cpu_perf_pct": 112.9,
+    "cpu_temp_c": null,
+    "nvidia": {
+      "name": "NVIDIA GeForce RTX 3080 Laptop GPU",
+      "pstate": "P0",
+      "temp_c": "56",
+      "clock_mhz": "1245 MHz",
+      "clock_max_mhz": "2100 MHz",
+      "event_reasons": "0x0000000000000001",
+      "slowdown": []
+    },
+    "load": {
+      "utc": "2026-11-15T08:00:10Z",
+      "foreign_pct": 1.6,
+      "top": [
+        {
+          "name": "claude",
+          "pid": 5988,
+          "core_pct": 10.8,
+          "cmd": "\"C:\\Program Files\\WindowsApps\\Claude_5.11492.5.0_x64__pzs8sxrjxfjjc\\app\\claude.exe\" --type=gpu-process --gpu-recent-crash-count=0 --user-data-dir=\"C:\\Users\\Gica"
+        },
+        {
+          "name": "claude",
+          "pid": 23240,
+          "core_pct": 5.4,
+          "cmd": "\"C:\\Program Files\\WindowsApps\\Claude_5.11492.5.0_x64__pzs8sxrjxfjjc\\app\\claude.exe\" --type=renderer --user-data-dir=\"C:\\Users\\Gica\\AppData\\Local\\Claude-Data\\cla"
+        },
+        {
+          "name": "ArmouryCrate.UserSessionHelper",
+          "pid": 5300,
+          "core_pct": 3.9,
+          "cmd": null
+        },
+        {
+          "name": "syncthing",
+          "pid": 5164,
+          "core_pct": 3.1,
+          "cmd": "C:\\Users\\Gica\\AppData\\Local\\Programs\\Syncthing\\syncthing.exe --no-browser"
+        },
+        {
+          "name": "AcPowerNotification",
+          "pid": 3512,
+          "core_pct": 0.8,
+          "cmd": null
+        }
+      ]
+    },
+    "collected_utc": "2026-11-15T08:00:10+00:00"
+  },
+  "checks_before": [
+    [
+      "P1 machine",
+      "PASS",
+      "amd-5900hs-laptop (AMD Ryzen 9 5900HS with Radeon Graphics)"
+    ],
+    [
+      "P2 gpu",
+      "WARN",
+      "hybrid machine (NVIDIA GeForce RTX 3080 Laptop GPU, AMD Radeon(TM) Graphics): pass --expect-gpu and check the report's renderer line"
+    ],
+    [
+      "P3 power",
+      "PASS",
+      "AC (BatteryStatus 2); plan Performance = registry"
+    ],
+    [
+      "P4 load",
+      "PASS",
+      "foreign CPU load 1.6 % (limit 8 %, provisional); top: claude 10.8 % of a core, claude 5.4 % of a core, ArmouryCrate.UserSessionHelper 3.9 % of a core"
+    ],
+    [
+      "P6 thermal",
+      "PASS",
+      "NVIDIA P0 56 C 1245 MHz of 2100 MHz, reasons 0x0000000000000001; CPU performance 112.9 % of base, CPU temperature unreadable (needs admin)"
+    ]
+  ],
+  "status": "VALID",
+  "exit": 0,
+  "ended_utc": "2026-11-15T08:09:12+00:00",
+  "duration_s": 541.4539999999979,
+  "command_exit": 0,
+  "launch_error": null,
+  "samples": [
+    {
+      "utc": "2026-11-15T08:02:14Z",
+      "foreign_pct": 2.8,
+      "top": [
+        {
+          "name": "claude",
+          "pid": 5988,
+          "core_pct": 30.1,
+          "cmd": "\"C:\\Program Files\\WindowsApps\\Claude_5.11492.5.0_x64__pzs8sxrjxfjjc\\app\\claude.exe\" --type=gpu-process --gpu-recent-crash-count=0 --user-data-dir=\"C:\\Users\\Gica"
+        },
+        {
+          "name": "claude",
+          "pid": 23240,
+          "core_pct": 10,
+          "cmd": "\"C:\\Program Files\\WindowsApps\\Claude_5.11492.5.0_x64__pzs8sxrjxfjjc\\app\\claude.exe\" --type=renderer --user-data-dir=\"C:\\Users\\Gica\\AppData\\Local\\Claude-Data\\cla"
+        },
+        {
+          "name": "claude",
+          "pid": 10076,
+          "core_pct": 2.3,
+          "cmd": "C:\\Users\\Gica\\AppData\\Local\\Claude-Data\\claude_pzs8sxrjxfjjc\\claude-code\\2.1.325\\806e0a45e6f5\\claude.exe --output-format stream-json --verbose --input-format st"
+        },
+        {
+          "name": "RemoteDesktopCompanion",
+          "pid": 21336,
+          "core_pct": 0.8,
+          "cmd": "\"C:\\Program Files\\Meta Horizon\\Support\\oculus-remote-desktop\\RemoteDesktopCompanion.exe\" "
+        },
+        {
+          "name": "ArmouryCrate.DenoiseAI",
+          "pid": 18612,
+          "core_pct": 0.8,
+          "cmd": null
+        }
+      ],
+      "label": "during #1"
+    },
+    {
+      "utc": "2026-11-15T08:04:17Z",
+      "foreign_pct": 2.9,
+      "top": [
+        {
+          "name": "claude",
+          "pid": 5988,
+          "core_pct": 31,
+          "cmd": "\"C:\\Program Files\\WindowsApps\\Claude_5.11492.5.0_x64__pzs8sxrjxfjjc\\app\\claude.exe\" --type=gpu-process --gpu-recent-crash-count=0 --user-data-dir=\"C:\\Users\\Gica"
+        },
+        {
+          "name": "claude",
+          "pid": 23240,
+          "core_pct": 9.3,
+          "cmd": "\"C:\\Program Files\\WindowsApps\\Claude_5.11492.5.0_x64__pzs8sxrjxfjjc\\app\\claude.exe\" --type=renderer --user-data-dir=\"C:\\Users\\Gica\\AppData\\Local\\Claude-Data\\cla"
+        },
+        {
+          "name": "claude",
+          "pid": 10076,
+          "core_pct": 2.3,
+          "cmd": "C:\\Users\\Gica\\AppData\\Local\\Claude-Data\\claude_pzs8sxrjxfjjc\\claude-code\\2.1.325\\806e0a45e6f5\\claude.exe --output-format stream-json --verbose --input-format st"
+        },
+        {
+          "name": "ArmouryCrate.UserSessionHelper",
+          "pid": 5300,
+          "core_pct": 1.5,
+          "cmd": null
+        },
+        {
+          "name": "OneDrive.Sync.Service",
+          "pid": 25212,
+          "core_pct": 0.8,
+          "cmd": "\"C:\\Program Files\\Microsoft OneDrive\\26.198.1011.0006\\OneDrive.Sync.Service.exe\" "
+        }
+      ],
+      "label": "during #2"
+    },
+    {
+      "utc": "2026-11-15T08:06:21Z",
+      "foreign_pct": 3.3,
+      "top": [
+        {
+          "name": "claude",
+          "pid": 5988,
+          "core_pct": 29.5,
+          "cmd": "\"C:\\Program Files\\WindowsApps\\Claude_5.11492.5.0_x64__pzs8sxrjxfjjc\\app\\claude.exe\" --type=gpu-process --gpu-recent-crash-count=0 --user-data-dir=\"C:\\Users\\Gica"
+        },
+        {
+          "name": "claude",
+          "pid": 23240,
+          "core_pct": 10.9,
+          "cmd": "\"C:\\Program Files\\WindowsApps\\Claude_5.11492.5.0_x64__pzs8sxrjxfjjc\\app\\claude.exe\" --type=renderer --user-data-dir=\"C:\\Users\\Gica\\AppData\\Local\\Claude-Data\\cla"
+        },
+        {
+          "name": "claude",
+          "pid": 10076,
+          "core_pct": 1.6,
+          "cmd": "C:\\Users\\Gica\\AppData\\Local\\Claude-Data\\claude_pzs8sxrjxfjjc\\claude-code\\2.1.325\\806e0a45e6f5\\claude.exe --output-format stream-json --verbose --input-format st"
+        },
+        {
+          "name": "grep",
+          "pid": 18104,
+          "core_pct": 1.6,
+          "cmd": "\"C:\\Program Files\\Git\\usr\\bin\\grep.exe\" -E --line-buffered \"watcher try|QUIET|NOQUIET|LIMIT|EXIT|Traceback|Error|ERROR|INCOMPLETE|PASS|FAIL|Decision|StepFailed\""
+        },
+        {
+          "name": "ArmouryCrate.DenoiseAI",
+          "pid": 18612,
+          "core_pct": 1.6,
+          "cmd": null
+        }
+      ],
+      "label": "during #3"
+    },
+    {
+      "utc": "2026-11-15T08:08:23Z",
+      "foreign_pct": 0.9,
+      "top": [
+        {
+          "name": "claude",
+          "pid": 5988,
+          "core_pct": 7,
+          "cmd": "\"C:\\Program Files\\WindowsApps\\Claude_5.11492.5.0_x64__pzs8sxrjxfjjc\\app\\claude.exe\" --type=gpu-process --gpu-recent-crash-count=0 --user-data-dir=\"C:\\Users\\Gica"
+        },
+        {
+          "name": "claude",
+          "pid": 23240,
+          "core_pct": 3.1,
+          "cmd": "\"C:\\Program Files\\WindowsApps\\Claude_5.11492.5.0_x64__pzs8sxrjxfjjc\\app\\claude.exe\" --type=renderer --user-data-dir=\"C:\\Users\\Gica\\AppData\\Local\\Claude-Data\\cla"
+        },
+        {
+          "name": "claude",
+          "pid": 10076,
+          "core_pct": 1.6,
+          "cmd": "C:\\Users\\Gica\\AppData\\Local\\Claude-Data\\claude_pzs8sxrjxfjjc\\claude-code\\2.1.325\\806e0a45e6f5\\claude.exe --output-format stream-json --verbose --input-format st"
+        },
+        {
+          "name": "ArmouryCrate.UserSessionHelper",
+          "pid": 5300,
+          "core_pct": 1.6,
+          "cmd": null
+        },
+        {
+          "name": "tail",
+          "pid": 23784,
+          "core_pct": 0.8,
+          "cmd": "\"C:\\Program Files\\Git\\usr\\bin\\tail.exe\" -n +1 -F /c/Users/Gica/AppData/Local/Temp/claude/c--Users-Gica-Github-Clones-NOSP-/9d72fddd-e00a-482c-9afd-6d35bc6e946a/"
+        }
+      ],
+      "label": "during #4"
+    },
+    {
+      "utc": "2026-11-15T08:09:12Z",
+      "foreign_pct": 7.9,
+      "top": [
+        {
+          "name": "git",
+          "pid": 27040,
+          "core_pct": 108,
+          "cmd": "git.exe -c core.quotepath=false -c safe.directory=* -c core.fsmonitor= -c branch.autoSetupMerge=false -c core.useReplaceRefs=false -c core.hooksPath=\\\\.\\NUL -c "
+        },
+        {
+          "name": "claude",
+          "pid": 5988,
+          "core_pct": 13.2,
+          "cmd": "\"C:\\Program Files\\WindowsApps\\Claude_5.11492.5.0_x64__pzs8sxrjxfjjc\\app\\claude.exe\" --type=gpu-process --gpu-recent-crash-count=0 --user-data-dir=\"C:\\Users\\Gica"
+        },
+        {
+          "name": "claude",
+          "pid": 23240,
+          "core_pct": 4.7,
+          "cmd": "\"C:\\Program Files\\WindowsApps\\Claude_5.11492.5.0_x64__pzs8sxrjxfjjc\\app\\claude.exe\" --type=renderer --user-data-dir=\"C:\\Users\\Gica\\AppData\\Local\\Claude-Data\\cla"
+        },
+        {
+          "name": "OVRServer_x64",
+          "pid": 9872,
+          "core_pct": 0.8,
+          "cmd": "1bc 1fc"
+        }
+      ],
+      "label": "end"
+    }
+  ],
+  "sample_errors": [],
+  "check_during": [
+    "P4 load (during)",
+    "PASS",
+    "foreign load during #1 2.8 % / during #2 2.9 % / during #3 3.3 % / during #4 0.9 % / end 7.9 % (limit 8 %)"
+  ],
+  "nvidia_after": {
+    "name": "NVIDIA GeForce RTX 3080 Laptop GPU",
+    "pstate": "P0",
+    "temp_c": "57",
+    "clock_mhz": "1245 MHz",
+    "clock_max_mhz": "2100 MHz",
+    "event_reasons": "0x0000000000000001",
+    "slowdown": []
+  },
+  "check_after": [
+    "P6 thermal (after run)",
+    "PASS",
+    "NVIDIA P0 57 C 1245 MHz of 2100 MHz, reasons 0x0000000000000001"
+  ]
+}

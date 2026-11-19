@@ -178,7 +178,11 @@ int main(int argc, char** argv) {
     // =======================================================================
     // A bound run with a real per-epoch series and matching predictions
     // =======================================================================
-    {
+    // .ignore/training_runs/ is git-ignored, so a fresh clone has no such run: a
+    // missing directory is reported as SKIP, not as a failure of the replay code.
+    if (!std::filesystem::is_directory(kRunWithSeries)) {
+        std::printf("SKIP real-run block: %s not present (git-ignored local data)\n", kRunWithSeries);
+    } else {
         TrainingReplayModel model;
         CHECK(model.SetRunDirectory(kRunWithSeries));
         CHECK(model.SetMesh(std::move(mesh.mesh), mesh.path));
@@ -237,25 +241,26 @@ int main(int argc, char** argv) {
                     model.HeldOutAxisMatches(), model.HeldOut().size(),
                     model.PredictionsBinding().c_str());
 
-        // The window path, as the shell drives it: start, auto-pause on the red
-        // fingerprint at step 0, ONE Space (TogglePaused), then frames. The
-        // fingerprint stays red on every epoch (unbound run); the player must
-        // still play to the last epoch (it used to re-pause on every step).
+        // The window path, as the shell drives it: start, the fingerprint is
+        // already red at step 0 (unbound run) and that red is NOT auto-paused
+        // on (it was not reached by the replay); the banner still shows it. The
+        // player must play to the last epoch with no Space at all (it used to
+        // re-pause on every step, then once at step 0).
         {
             StepPlayer live(model);
             live.BindInvariants(invariants);
             live.SetDelayMs(150.0);
             live.SetPaused(false);
             live.Restart();
-            CHECK(live.Paused());          // the one auto-pause
+            CHECK(!live.Paused());         // red from step 0: no auto-pause
             CHECK(live.StepIndex() == 0);
-            live.TogglePaused();           // Space
+            CHECK(live.FailedStep() == 0); // the banner still says red since step 0
             for (int frame = 0; frame < 2000 && live.StepIndex() + 1 < live.StepCount(); ++frame) {
                 live.Tick(16.7);
             }
             CHECK(live.StepIndex() + 1 == live.StepCount());
             CHECK(!live.Paused());
-            std::printf("  live replay of the unbound run: reached epoch %zu / %zu after one Space\n",
+            std::printf("  live replay of the unbound run: reached epoch %zu / %zu with no Space\n",
                         live.StepIndex() + 1, live.StepCount());
         }
 

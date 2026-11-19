@@ -11,6 +11,8 @@ Implements the two-stage curriculum loss:
 
   Hybrid Curriculum:
     L_total = (1 - alpha) * L_warmup + alpha * L_cost
+    where L_cost is E[C]/C_best under the chosen cost_scale="c_best" (see
+    HybridMultiTaskLoss for the measured choice) or the raw E[C].
     where alpha advances smoothly from 0.0 to 1.0 across the training schedule.
 
 CONSOLIDATION (backlog `consolidate-loss-and-architecture-duplication`, sub-task
@@ -32,6 +34,22 @@ import torch.nn as nn
 import torch.nn.functional as F  # used by Model2LUTLoss below
 
 CANDIDATE_COUNT = 153  # 3 axes x 51 offsets
+# Scale of the stage-2 expected-cost term (see HybridMultiTaskLoss.cost_scale).
+COST_SCALES = ("raw", "c_best")
+
+
+def row_best_cost(candidate_costs: torch.Tensor) -> torch.Tensor:
+    """Per-row C_best: the minimum finite candidate cost.
+
+    Equals the record's `bestCost` field on every row of the canonical bunny
+    datasets (checked exactly on all 5,000 rows of bunny_dataset_5000), so the
+    normalization needs no extra column. A row with no finite candidate gets 1.0;
+    the expected-cost term already scores such a row 0 (`fully_masked_rows`).
+    """
+    finite = torch.isfinite(candidate_costs)
+    best = torch.where(finite, candidate_costs,
+                       torch.full_like(candidate_costs, float("inf"))).min(dim=-1).values
+    return torch.where(torch.isfinite(best), best, torch.ones_like(best))
 STEPS_PER_AXIS = 51
 
 
@@ -43,6 +61,33 @@ class HybridMultiTaskLoss(nn.Module):
     Thin adapter over `nosp_train.losses.composite_model1_loss` (see this
     module's docstring): the shared terms live there, the curriculum lives
     here.
+
+    STAGE-2 COST SCALE (`cost_scale`, backlog `hybrid-curriculum-raw-cost-objective`):
+      * "c_best": E[C] / C_best per row (>= 1; C_best = the row's minimum finite
+        candidate cost, identical to the record's `bestCost`). This is the CHOSEN
+        training scale: `train_model1.py` uses it by default, and it is the same
+        objective `model1.compute_loss` deploys.
+      * "raw": the raw expectation, ~4e4 on the bunny. Kept for reproduction
+        only; the parity tests that pin it pass cost_scale="raw" explicitly
+        (test_composite_loss.py). This constructor's default is "c_best", the
+        same scale train_model1.py uses (backlog
+        `hybrid-loss-default-scale-ambiguity`; the default is a decision
+        recorded for owner revision).
+    Evidence (bunny_dataset_5000, 8 epochs, warmup 5, so alpha = 1/3, 2/3, 1 on
+    epochs 6-8; seeds 42 / 1337 / 2024; values at alpha = 1):
+      raw:    val loss 39744 / 39839 / 39761 (= alpha * E[C]: the order-1
+              supervised terms are numerically switched off); E[C]/C_best
+              1.0096 / 1.0098 / 1.0090; offset MAE 0.087 / 0.149 / 0.098;
+              axis accuracy 82.9 / 75.5 / 82.0 %.
+      c_best: val loss 1.413 / 1.364 / 1.375; E[C]/C_best 1.0133 / 1.0141 /
+              1.0138; offset MAE 0.084 / 0.082 / 0.084; axis accuracy
+              82.4 / 84.6 / 84.4 %.
+    Raw buys ~0.4 pp lower cost regret by giving up label fidelity (MAE +34 %
+    on average, up to -9 pp axis accuracy), which is the silent trade the
+    decision criteria rule out. c_best keeps the loss readable and the
+    supervised terms active. Neither scale put a prediction on a degenerate
+    span (0.00 % on every run). Both scales are reported as `loss_cost` /
+    `loss_cost_norm` whenever the cost stage is active.
     """
 
     def __init__(
@@ -53,8 +98,12 @@ class HybridMultiTaskLoss(nn.Module):
         temperature: float = 1.0,
         lambda_depth: float = 1.0,
         lambda_mode: float = 1.0,
+        cost_scale: str = "c_best",
     ) -> None:
         super().__init__()
+        if cost_scale not in COST_SCALES:
+            raise ValueError(f"cost_scale must be one of {COST_SCALES}, got {cost_scale!r}")
+        self.cost_scale = cost_scale
         self.lambda_offset = float(lambda_offset)
         self.warmup_epochs = int(warmup_epochs)
         self.total_epochs = int(total_epochs)
@@ -149,10 +198,11 @@ class HybridMultiTaskLoss(nn.Module):
         3=VIEW_DEPTH_MODE). `lambda_mode` weights it (the plan's formula uses
         weight 1); both mode arguments are optional like the depth pair.
         """
-        from nosp_train.losses import composite_model1_loss
+        from nosp_train.losses import composite_model1_loss, expected_cost_at_offset
 
         alpha = self.get_alpha(current_epoch)
         cost_active = candidate_costs is not None and alpha > 0.0
+        c_best = row_best_cost(candidate_costs) if cost_active else None
 
         total_loss, terms = composite_model1_loss(
             axis_logits, offset_pred,
@@ -163,10 +213,10 @@ class HybridMultiTaskLoss(nn.Module):
             mode_logits=mode_logits,
             mode_target=target_mode,
             costs=candidate_costs if cost_active else None,
-            # Stage 2 minimizes the RAW expectation; the C_best-normalized
-            # deployment objective is model1.compute_loss's configuration of
-            # the same shared term.
-            c_best=None,
+            # cost_scale="raw": the raw expectation (~3e4 on the bunny), which
+            # swamps the order-1 supervised terms; "c_best": E[C]/C_best (>= 1),
+            # model1.compute_loss's deployment objective. See the class docstring.
+            c_best=c_best if self.cost_scale == "c_best" else None,
             lambda_axis=1.0 - alpha,
             lambda_offset=(1.0 - alpha) * self.lambda_offset,
             lambda_cost=alpha if cost_active else 0.0,
@@ -183,6 +233,16 @@ class HybridMultiTaskLoss(nn.Module):
             "loss_mode": float(terms["mode"].detach()),
             "alpha": alpha,
         }
+        if cost_active:
+            # Report BOTH scales whichever one trains, so training health stays
+            # readable at alpha > 0: loss_cost is the raw E[C], loss_cost_norm the
+            # mean E[C]/C_best (>= 1; 1.0 = the record's own optimum).
+            with torch.no_grad():
+                probs = torch.softmax(axis_logits.detach(), dim=-1)
+                metrics["loss_cost"] = float(expected_cost_at_offset(
+                    probs, candidate_costs, offset_pred.detach(), c_best=None))
+                metrics["loss_cost_norm"] = float(expected_cost_at_offset(
+                    probs, candidate_costs, offset_pred.detach(), c_best=c_best))
         return total_loss, metrics
 
 

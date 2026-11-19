@@ -1,94 +1,104 @@
-[model1] dataset=C:\Users\silent\Github\NOSP-\playground\_cache\datasets\hdc_v1000_r64_seed1337_shells0.4-0.6-1-2-4-8.nospds strategy=cap_holdout seed=1337 split train/val/test=4080/1020/900 loss=expected_cost device=cpu
+[model1] dataset=C:\Users\Gica\Github_Clones\NOSP-\playground\_cache\datasets\hdc_v1000_r64_seed1337_shells0.4-0.6-1-2-4-8.nospds strategy=cap_holdout seed=1337 split train/val/test=4080/1020/900 loss=expected_cost device=cpu
 [model1] train: bestT mean=0.408 std=0.252 near-tie=100.0% | MAE(constant)=0.1926 MAE(soft expectation)=0.0260 | gate 0.05 beats the trivial predictor
 [model1] val: bestT mean=0.404 std=0.250 near-tie=100.0% | MAE(constant)=0.1928 MAE(soft expectation)=0.0263 | gate 0.05 beats the trivial predictor
 [model1] test: bestT mean=0.932 std=0.037 near-tie=100.0% | MAE(constant)=0.0154 MAE(soft expectation)=0.0200 | gate 0.05 is ABOVE the trivial predictor
-[model1] run dir: C:\Users\silent\Github\NOSP-\playground\_output\21_axis_split_model1_hdc_3bands_8seeds\full\03_train\cap_holdout\model1_cost_aware_20261018-085056
-[model1] epochs=65 best_epoch=35 best_val_expected_cost_ratio=1.0042251138126148
+[model1] run dir: C:\Users\Gica\Github_Clones\NOSP-\playground\_output\21_axis_split_model1_hdc_3bands_8seeds\full\03_train\cap_holdout\model1_cost_aware_20261105-175205
+[model1] epochs=140 best_epoch=110 best_val_expected_cost_ratio=1.003292453990263
 [model1] test split:
     axis accuracy : 1.0000  (gate > 0.90)
-    offset MAE    : 0.0322  (gate < 0.05)
-    expected cost : 1.0263 x C_best (oracle 1.0260)
-[model1] gates: PASS
-[model1] dataset=C:\Users\silent\Github\NOSP-\playground\_cache\datasets\hdc_v1000_r64_seed1337_shells0.4-0.6-1-2-4-8.nospds strategy=cap_holdout seed=2024 split train/val/test=4080/1020/900 loss=expected_cost device=cpu
-[model1] train: bestT mean=0.408 std=0.252 near-tie=100.0% | MAE(constant)=0.1926 MAE(soft expectation)=0.0260 | gate 0.05 beats the trivial predictor
-[model1] val: bestT mean=0.404 std=0.250 near-tie=100.0% | MAE(constant)=0.1928 MAE(soft expectation)=0.0263 | gate 0.05 beats the trivial predictor
-[model1] test: bestT mean=0.932 std=0.037 near-tie=100.0% | MAE(constant)=0.0154 MAE(soft expectation)=0.0200 | gate 0.05 is ABOVE the trivial predictor
-[model1] run dir: C:\Users\silent\Github\NOSP-\playground\_output\21_axis_split_model1_hdc_3bands_8seeds\full\03_train\cap_holdout\model1_cost_aware_20261018-085149
-[model1] epochs=200 best_epoch=184 best_val_expected_cost_ratio=1.0028413922178978
-[model1] test split:
-    axis accuracy : 1.0000  (gate > 0.90)
-    offset MAE    : 0.0392  (gate < 0.05)
-    expected cost : 1.0172 x C_best (oracle 1.0172)
-[model1] gates: PASS
-[model1] dataset=C:\Users\silent\Github\NOSP-\playground\_cache\datasets\hdc_v1000_r64_seed1337_shells0.4-0.6-1-2-4-8.nospds strategy=cap_holdout seed=7 split train/val/test=4080/1020/900 loss=expected_cost device=cpu
-[model1] train: bestT mean=0.408 std=0.252 near-tie=100.0% | MAE(constant)=0.1926 MAE(soft expectation)=0.0260 | gate 0.05 beats the trivial predictor
-[model1] val: bestT mean=0.404 std=0.250 near-tie=100.0% | MAE(constant)=0.1928 MAE(soft expectation)=0.0263 | gate 0.05 beats the trivial predictor
-[model1] test: bestT mean=0.932 std=0.037 near-tie=100.0% | MAE(constant)=0.0154 MAE(soft expectation)=0.0200 | gate 0.05 is ABOVE the trivial predictor
-[model1] run dir: C:\Users\silent\Github\NOSP-\playground\_output\21_axis_split_model1_hdc_3bands_8seeds\full\03_train\cap_holdout\model1_cost_aware_20261018-085429
-[model1] epochs=80 best_epoch=50 best_val_expected_cost_ratio=1.0038781521367093
-[model1] test split:
-    axis accuracy : 1.0000  (gate > 0.90)
-    offset MAE    : 0.0424  (gate < 0.05)
-    expected cost : 1.0192 x C_best (oracle 1.0191)
-[model1] gates: PASS
-[model1] dataset=C:\Users\silent\Github\NOSP-\playground\_cache\datasets\hdc_v1000_r64_seed1337_shells0.4-0.6-1-2-4-8.nospds strategy=cap_holdout seed=11 split train/val/test=4080/1020/900 loss=expected_cost device=cpu
-[model1] train: bestT mean=0.408 std=0.252 near-tie=100.0% | MAE(constant)=0.1926 MAE(soft expectation)=0.0260 | gate 0.05 beats the trivial predictor
-[model1] val: bestT mean=0.404 std=0.250 near-tie=100.0% | MAE(constant)=0.1928 MAE(soft expectation)=0.0263 | gate 0.05 beats the trivial predictor
-[model1] test: bestT mean=0.932 std=0.037 near-tie=100.0% | MAE(constant)=0.0154 MAE(soft expectation)=0.0200 | gate 0.05 is ABOVE the trivial predictor
-[model1] run dir: C:\Users\silent\Github\NOSP-\playground\_output\21_axis_split_model1_hdc_3bands_8seeds\full\03_train\cap_holdout\model1_cost_aware_20261018-085536
-[model1] epochs=123 best_epoch=93 best_val_expected_cost_ratio=1.003381534651214
-[model1] test split:
-    axis accuracy : 1.0000  (gate > 0.90)
-    offset MAE    : 0.0454  (gate < 0.05)
-    expected cost : 1.0182 x C_best (oracle 1.0181)
-[model1] gates: PASS
-[model1] dataset=C:\Users\silent\Github\NOSP-\playground\_cache\datasets\hdc_v1000_r64_seed1337_shells0.4-0.6-1-2-4-8.nospds strategy=cap_holdout seed=23 split train/val/test=4080/1020/900 loss=expected_cost device=cpu
-[model1] train: bestT mean=0.408 std=0.252 near-tie=100.0% | MAE(constant)=0.1926 MAE(soft expectation)=0.0260 | gate 0.05 beats the trivial predictor
-[model1] val: bestT mean=0.404 std=0.250 near-tie=100.0% | MAE(constant)=0.1928 MAE(soft expectation)=0.0263 | gate 0.05 beats the trivial predictor
-[model1] test: bestT mean=0.932 std=0.037 near-tie=100.0% | MAE(constant)=0.0154 MAE(soft expectation)=0.0200 | gate 0.05 is ABOVE the trivial predictor
-[model1] run dir: C:\Users\silent\Github\NOSP-\playground\_output\21_axis_split_model1_hdc_3bands_8seeds\full\03_train\cap_holdout\model1_cost_aware_20261018-085716
-[model1] epochs=200 best_epoch=188 best_val_expected_cost_ratio=1.0030471352969899
-[model1] test split:
-    axis accuracy : 1.0000  (gate > 0.90)
-    offset MAE    : 0.0345  (gate < 0.05)
-    expected cost : 1.0210 x C_best (oracle 1.0210)
-[model1] gates: PASS
-[model1] dataset=C:\Users\silent\Github\NOSP-\playground\_cache\datasets\hdc_v1000_r64_seed1337_shells0.4-0.6-1-2-4-8.nospds strategy=cap_holdout seed=42 split train/val/test=4080/1020/900 loss=expected_cost device=cpu
-[model1] train: bestT mean=0.408 std=0.252 near-tie=100.0% | MAE(constant)=0.1926 MAE(soft expectation)=0.0260 | gate 0.05 beats the trivial predictor
-[model1] val: bestT mean=0.404 std=0.250 near-tie=100.0% | MAE(constant)=0.1928 MAE(soft expectation)=0.0263 | gate 0.05 beats the trivial predictor
-[model1] test: bestT mean=0.932 std=0.037 near-tie=100.0% | MAE(constant)=0.0154 MAE(soft expectation)=0.0200 | gate 0.05 is ABOVE the trivial predictor
-[model1] run dir: C:\Users\silent\Github\NOSP-\playground\_output\21_axis_split_model1_hdc_3bands_8seeds\full\03_train\cap_holdout\model1_cost_aware_20261018-085958
-[model1] epochs=144 best_epoch=114 best_val_expected_cost_ratio=1.0030752107208851
-[model1] test split:
-    axis accuracy : 1.0000  (gate > 0.90)
-    offset MAE    : 0.0302  (gate < 0.05)
-    expected cost : 1.0121 x C_best (oracle 1.0121)
-[model1] gates: PASS
-[model1] dataset=C:\Users\silent\Github\NOSP-\playground\_cache\datasets\hdc_v1000_r64_seed1337_shells0.4-0.6-1-2-4-8.nospds strategy=cap_holdout seed=99 split train/val/test=4080/1020/900 loss=expected_cost device=cpu
-[model1] train: bestT mean=0.408 std=0.252 near-tie=100.0% | MAE(constant)=0.1926 MAE(soft expectation)=0.0260 | gate 0.05 beats the trivial predictor
-[model1] val: bestT mean=0.404 std=0.250 near-tie=100.0% | MAE(constant)=0.1928 MAE(soft expectation)=0.0263 | gate 0.05 beats the trivial predictor
-[model1] test: bestT mean=0.932 std=0.037 near-tie=100.0% | MAE(constant)=0.0154 MAE(soft expectation)=0.0200 | gate 0.05 is ABOVE the trivial predictor
-[model1] run dir: C:\Users\silent\Github\NOSP-\playground\_output\21_axis_split_model1_hdc_3bands_8seeds\full\03_train\cap_holdout\model1_cost_aware_20261018-090200
-[model1] epochs=176 best_epoch=146 best_val_expected_cost_ratio=1.00264274372774
-[model1] test split:
-    axis accuracy : 1.0000  (gate > 0.90)
-    offset MAE    : 0.0298  (gate < 0.05)
-    expected cost : 1.0217 x C_best (oracle 1.0217)
-[model1] gates: PASS
-[model1] dataset=C:\Users\silent\Github\NOSP-\playground\_cache\datasets\hdc_v1000_r64_seed1337_shells0.4-0.6-1-2-4-8.nospds strategy=cap_holdout seed=314 split train/val/test=4080/1020/900 loss=expected_cost device=cpu
-[model1] train: bestT mean=0.408 std=0.252 near-tie=100.0% | MAE(constant)=0.1926 MAE(soft expectation)=0.0260 | gate 0.05 beats the trivial predictor
-[model1] val: bestT mean=0.404 std=0.250 near-tie=100.0% | MAE(constant)=0.1928 MAE(soft expectation)=0.0263 | gate 0.05 beats the trivial predictor
-[model1] test: bestT mean=0.932 std=0.037 near-tie=100.0% | MAE(constant)=0.0154 MAE(soft expectation)=0.0200 | gate 0.05 is ABOVE the trivial predictor
-[model1] run dir: C:\Users\silent\Github\NOSP-\playground\_output\21_axis_split_model1_hdc_3bands_8seeds\full\03_train\cap_holdout\model1_cost_aware_20261018-090424
-[model1] epochs=120 best_epoch=90 best_val_expected_cost_ratio=1.003476651509603
-[model1] test split:
-    axis accuracy : 1.0000  (gate > 0.90)
-    offset MAE    : 0.0605  (gate < 0.05)
-    expected cost : 1.0342 x C_best (oracle 1.0334)
+    offset MAE    : 0.2175  (gate < 0.05)
+    expected cost : 1.1030 x C_best (oracle 1.1030)
+    cost / C_SAH  : model 0.9861, best constant cell 0.9066 (regret +0.0795)
 [model1] gates: FAIL
+[model1] dataset=C:\Users\Gica\Github_Clones\NOSP-\playground\_cache\datasets\hdc_v1000_r64_seed1337_shells0.4-0.6-1-2-4-8.nospds strategy=cap_holdout seed=2024 split train/val/test=4080/1020/900 loss=expected_cost device=cpu
+[model1] train: bestT mean=0.408 std=0.252 near-tie=100.0% | MAE(constant)=0.1926 MAE(soft expectation)=0.0260 | gate 0.05 beats the trivial predictor
+[model1] val: bestT mean=0.404 std=0.250 near-tie=100.0% | MAE(constant)=0.1928 MAE(soft expectation)=0.0263 | gate 0.05 beats the trivial predictor
+[model1] test: bestT mean=0.932 std=0.037 near-tie=100.0% | MAE(constant)=0.0154 MAE(soft expectation)=0.0200 | gate 0.05 is ABOVE the trivial predictor
+[model1] run dir: C:\Users\Gica\Github_Clones\NOSP-\playground\_output\21_axis_split_model1_hdc_3bands_8seeds\full\03_train\cap_holdout\model1_cost_aware_20261105-175327
+[model1] epochs=200 best_epoch=172 best_val_expected_cost_ratio=1.0029840544158337
+[model1] test split:
+    axis accuracy : 1.0000  (gate > 0.90)
+    offset MAE    : 0.0426  (gate < 0.05)
+    expected cost : 1.0190 x C_best (oracle 1.0190)
+    cost / C_SAH  : model 0.9182, best constant cell 0.9066 (regret +0.0116)
+[model1] gates: PASS
+[model1] dataset=C:\Users\Gica\Github_Clones\NOSP-\playground\_cache\datasets\hdc_v1000_r64_seed1337_shells0.4-0.6-1-2-4-8.nospds strategy=cap_holdout seed=7 split train/val/test=4080/1020/900 loss=expected_cost device=cpu
+[model1] train: bestT mean=0.408 std=0.252 near-tie=100.0% | MAE(constant)=0.1926 MAE(soft expectation)=0.0260 | gate 0.05 beats the trivial predictor
+[model1] val: bestT mean=0.404 std=0.250 near-tie=100.0% | MAE(constant)=0.1928 MAE(soft expectation)=0.0263 | gate 0.05 beats the trivial predictor
+[model1] test: bestT mean=0.932 std=0.037 near-tie=100.0% | MAE(constant)=0.0154 MAE(soft expectation)=0.0200 | gate 0.05 is ABOVE the trivial predictor
+[model1] run dir: C:\Users\Gica\Github_Clones\NOSP-\playground\_output\21_axis_split_model1_hdc_3bands_8seeds\full\03_train\cap_holdout\model1_cost_aware_20261105-175523
+[model1] epochs=66 best_epoch=36 best_val_expected_cost_ratio=1.0041802724202473
+[model1] test split:
+    axis accuracy : 1.0000  (gate > 0.90)
+    offset MAE    : 0.0425  (gate < 0.05)
+    expected cost : 1.0164 x C_best (oracle 1.0162)
+    cost / C_SAH  : model 0.9160, best constant cell 0.9066 (regret +0.0094)
+[model1] gates: PASS
+[model1] dataset=C:\Users\Gica\Github_Clones\NOSP-\playground\_cache\datasets\hdc_v1000_r64_seed1337_shells0.4-0.6-1-2-4-8.nospds strategy=cap_holdout seed=11 split train/val/test=4080/1020/900 loss=expected_cost device=cpu
+[model1] train: bestT mean=0.408 std=0.252 near-tie=100.0% | MAE(constant)=0.1926 MAE(soft expectation)=0.0260 | gate 0.05 beats the trivial predictor
+[model1] val: bestT mean=0.404 std=0.250 near-tie=100.0% | MAE(constant)=0.1928 MAE(soft expectation)=0.0263 | gate 0.05 beats the trivial predictor
+[model1] test: bestT mean=0.932 std=0.037 near-tie=100.0% | MAE(constant)=0.0154 MAE(soft expectation)=0.0200 | gate 0.05 is ABOVE the trivial predictor
+[model1] run dir: C:\Users\Gica\Github_Clones\NOSP-\playground\_output\21_axis_split_model1_hdc_3bands_8seeds\full\03_train\cap_holdout\model1_cost_aware_20261105-175601
+[model1] epochs=95 best_epoch=65 best_val_expected_cost_ratio=1.0036412108178232
+[model1] test split:
+    axis accuracy : 1.0000  (gate > 0.90)
+    offset MAE    : 0.0702  (gate < 0.05)
+    expected cost : 1.0242 x C_best (oracle 1.0224)
+    cost / C_SAH  : model 0.9224, best constant cell 0.9066 (regret +0.0158)
+[model1] gates: FAIL
+[model1] dataset=C:\Users\Gica\Github_Clones\NOSP-\playground\_cache\datasets\hdc_v1000_r64_seed1337_shells0.4-0.6-1-2-4-8.nospds strategy=cap_holdout seed=23 split train/val/test=4080/1020/900 loss=expected_cost device=cpu
+[model1] train: bestT mean=0.408 std=0.252 near-tie=100.0% | MAE(constant)=0.1926 MAE(soft expectation)=0.0260 | gate 0.05 beats the trivial predictor
+[model1] val: bestT mean=0.404 std=0.250 near-tie=100.0% | MAE(constant)=0.1928 MAE(soft expectation)=0.0263 | gate 0.05 beats the trivial predictor
+[model1] test: bestT mean=0.932 std=0.037 near-tie=100.0% | MAE(constant)=0.0154 MAE(soft expectation)=0.0200 | gate 0.05 is ABOVE the trivial predictor
+[model1] run dir: C:\Users\Gica\Github_Clones\NOSP-\playground\_output\21_axis_split_model1_hdc_3bands_8seeds\full\03_train\cap_holdout\model1_cost_aware_20261105-175656
+[model1] epochs=158 best_epoch=128 best_val_expected_cost_ratio=1.0028477762259689
+[model1] test split:
+    axis accuracy : 1.0000  (gate > 0.90)
+    offset MAE    : 0.0342  (gate < 0.05)
+    expected cost : 1.0214 x C_best (oracle 1.0214)
+    cost / C_SAH  : model 0.9200, best constant cell 0.9066 (regret +0.0135)
+[model1] gates: PASS
+[model1] dataset=C:\Users\Gica\Github_Clones\NOSP-\playground\_cache\datasets\hdc_v1000_r64_seed1337_shells0.4-0.6-1-2-4-8.nospds strategy=cap_holdout seed=42 split train/val/test=4080/1020/900 loss=expected_cost device=cpu
+[model1] train: bestT mean=0.408 std=0.252 near-tie=100.0% | MAE(constant)=0.1926 MAE(soft expectation)=0.0260 | gate 0.05 beats the trivial predictor
+[model1] val: bestT mean=0.404 std=0.250 near-tie=100.0% | MAE(constant)=0.1928 MAE(soft expectation)=0.0263 | gate 0.05 beats the trivial predictor
+[model1] test: bestT mean=0.932 std=0.037 near-tie=100.0% | MAE(constant)=0.0154 MAE(soft expectation)=0.0200 | gate 0.05 is ABOVE the trivial predictor
+[model1] run dir: C:\Users\Gica\Github_Clones\NOSP-\playground\_output\21_axis_split_model1_hdc_3bands_8seeds\full\03_train\cap_holdout\model1_cost_aware_20261105-175828
+[model1] epochs=175 best_epoch=145 best_val_expected_cost_ratio=1.0031233619241153
+[model1] test split:
+    axis accuracy : 1.0000  (gate > 0.90)
+    offset MAE    : 0.0472  (gate < 0.05)
+    expected cost : 1.0244 x C_best (oracle 1.0233)
+    cost / C_SAH  : model 0.9224, best constant cell 0.9066 (regret +0.0158)
+[model1] gates: PASS
+[model1] dataset=C:\Users\Gica\Github_Clones\NOSP-\playground\_cache\datasets\hdc_v1000_r64_seed1337_shells0.4-0.6-1-2-4-8.nospds strategy=cap_holdout seed=99 split train/val/test=4080/1020/900 loss=expected_cost device=cpu
+[model1] train: bestT mean=0.408 std=0.252 near-tie=100.0% | MAE(constant)=0.1926 MAE(soft expectation)=0.0260 | gate 0.05 beats the trivial predictor
+[model1] val: bestT mean=0.404 std=0.250 near-tie=100.0% | MAE(constant)=0.1928 MAE(soft expectation)=0.0263 | gate 0.05 beats the trivial predictor
+[model1] test: bestT mean=0.932 std=0.037 near-tie=100.0% | MAE(constant)=0.0154 MAE(soft expectation)=0.0200 | gate 0.05 is ABOVE the trivial predictor
+[model1] run dir: C:\Users\Gica\Github_Clones\NOSP-\playground\_output\21_axis_split_model1_hdc_3bands_8seeds\full\03_train\cap_holdout\model1_cost_aware_20261105-180008
+[model1] epochs=183 best_epoch=153 best_val_expected_cost_ratio=1.002389414170209
+[model1] test split:
+    axis accuracy : 1.0000  (gate > 0.90)
+    offset MAE    : 0.0336  (gate < 0.05)
+    expected cost : 1.0278 x C_best (oracle 1.0276)
+    cost / C_SAH  : model 0.9249, best constant cell 0.9066 (regret +0.0183)
+[model1] gates: PASS
+[model1] dataset=C:\Users\Gica\Github_Clones\NOSP-\playground\_cache\datasets\hdc_v1000_r64_seed1337_shells0.4-0.6-1-2-4-8.nospds strategy=cap_holdout seed=314 split train/val/test=4080/1020/900 loss=expected_cost device=cpu
+[model1] train: bestT mean=0.408 std=0.252 near-tie=100.0% | MAE(constant)=0.1926 MAE(soft expectation)=0.0260 | gate 0.05 beats the trivial predictor
+[model1] val: bestT mean=0.404 std=0.250 near-tie=100.0% | MAE(constant)=0.1928 MAE(soft expectation)=0.0263 | gate 0.05 beats the trivial predictor
+[model1] test: bestT mean=0.932 std=0.037 near-tie=100.0% | MAE(constant)=0.0154 MAE(soft expectation)=0.0200 | gate 0.05 is ABOVE the trivial predictor
+[model1] run dir: C:\Users\Gica\Github_Clones\NOSP-\playground\_output\21_axis_split_model1_hdc_3bands_8seeds\full\03_train\cap_holdout\model1_cost_aware_20261105-180153
+[model1] epochs=132 best_epoch=102 best_val_expected_cost_ratio=1.0035723555321787
+[model1] test split:
+    axis accuracy : 1.0000  (gate > 0.90)
+    offset MAE    : 0.0383  (gate < 0.05)
+    expected cost : 1.0169 x C_best (oracle 1.0168)
+    cost / C_SAH  : model 0.9162, best constant cell 0.9066 (regret +0.0096)
+[model1] gates: PASS
 [model1] seed sweep (test split):
     axis accuracy  1.0000 +- 0.0000 (min 1.0000, max 1.0000)
-    offset MAE     0.0393 +- 0.0096 (min 0.0298, max 0.0605)
-    E[C]/C_best    1.0212 +- 0.0062 (min 1.0121, max 1.0342)
-[model1] gates: 7/8 seeds pass
-[model1] wrote C:\Users\silent\Github\NOSP-\playground\_output\21_axis_split_model1_hdc_3bands_8seeds\full\03_train\cap_holdout\model1_seed_sweep_1337-8seeds.json
+    offset MAE     0.0658 +- 0.0584 (min 0.0336, max 0.2175)
+    E[C]/C_best    1.0316 +- 0.0272 (min 1.0164, max 1.1030)
+    cost / C_SAH   0.9283 +- 0.0221 (min 0.9160, max 0.9861)
+    regret vs const 0.0217 +- 0.0221 (min 0.0094, max 0.0795)
+[model1] gates: 6/8 seeds pass
+[model1] wrote C:\Users\Gica\Github_Clones\NOSP-\playground\_output\21_axis_split_model1_hdc_3bands_8seeds\full\03_train\cap_holdout\model1_seed_sweep_1337-8seeds.json

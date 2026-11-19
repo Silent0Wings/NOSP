@@ -1,0 +1,15 @@
+{
+  "arm": "ce",
+  "seed": 1337,
+  "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\141_selection_calibrated_fallback\\quick\\04_train\\interleaved\\seed1337\\selector.onnx",
+  "train_views": 108,
+  "epochs": 2,
+  "first_train_loss": 1.3575573011680886,
+  "final_train_loss": 1.3180301984151204,
+  "entrants": [
+    "flatbvh-sah",
+    "uniform-grid",
+    "tinybvh",
+    "bvh-index"
+  ]
+}

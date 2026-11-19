@@ -1,0 +1,64 @@
+{
+  "run_dir": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\64_hdc_ensemble_fresh_seeds\\full\\03_train\\interleaved\\model1_generalizer_20261108-025118",
+  "summary": {
+    "status": "complete",
+    "run_dir": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\64_hdc_ensemble_fresh_seeds\\full\\03_train\\interleaved\\model1_generalizer_20261108-025118",
+    "config_sha256": "4d5784f1b836f6a667499b0d33e9796c510387a8c3832b2a8d63773e2360b0a6",
+    "dataset_manifest": {
+      "path": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_cache\\datasets\\hdc_v1000_r64_seed1337_shells0.4-0.6-1-2-4-8.nospds",
+      "resolved_path": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_cache\\datasets\\hdc_v1000_r64_seed1337_shells0.4-0.6-1-2-4-8.nospds",
+      "exists": true,
+      "sha256": "656ca362145a5e1bfef417d978562d8cf785deeb54349b1e1145811dcf8cab68",
+      "bytes": 4104064,
+      "version": 2,
+      "record_count": 6000,
+      "crc32": "0xACE83DCC",
+      "provenance": {
+        "present": true,
+        "sha256": "272274258da6b178d2769b5e95aee49fbad52c072332207aad0ded0560b9db41",
+        "mesh_sha256": "8c44b1312f28ba8cc5e298357888559a45ed50a995ab4ee473097ca28d2cf2d8",
+        "scene_geometry_sha256": "38a6848d10bef32b393f841e02e38b58b5fc8d609d72d36d70cfbbe5f6448e76",
+        "scene_source": "file",
+        "triangle_count": 192,
+        "parse_ok": true
+      }
+    },
+    "seed": {
+      "seed": 2017,
+      "python": true,
+      "numpy": true,
+      "torch": true,
+      "cudnn_deterministic": true
+    },
+    "monitor": "val_loss",
+    "early_stopped": true,
+    "epochs_run": 85,
+    "best_epoch": 65,
+    "best_monitor_value": 1.0079948059717814
+  },
+  "test": {
+    "loss": 1.0078177245457967,
+    "axis_accuracy": 1.0,
+    "tie_aware_axis_accuracy": 1.0,
+    "mode_accuracy": 1.0,
+    "offset_mae": 0.04363887965679169,
+    "depth_mae": 0.031753128369649254,
+    "depth_labeled": 600,
+    "expected_cost_ratio": 1.0040479183197022,
+    "oracle_cost_ratio": 1.00404603322347,
+    "samples": 600,
+    "cost_ratio_sah": 0.970132605234782,
+    "best_constant_cost_ratio_sah": 1.0,
+    "regret_vs_best_constant": -0.029867394765218047
+  },
+  "gates": {
+    "axis_accuracy": 1.0,
+    "offset_mae": 0.04363887965679169,
+    "depth_mae": 0.031753128369649254,
+    "axis_accuracy_gate": 0.9,
+    "offset_mae_gate": 0.05,
+    "depth_mae_report_gate": 0.35,
+    "passed": true,
+    "failures": []
+  }
+}

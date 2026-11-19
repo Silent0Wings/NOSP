@@ -1,0 +1,186 @@
+{
+  "idea": "58_classifier_wall_clock",
+  "verdict": "FAIL",
+  "exit_code": 4,
+  "gate": "idea 56's classifier, on every seed of idea 56's unseen-direction test split: pooled wall-clock classifier / pooled wall-clock SAH < 1, the upper bound of its 95 % CI < 1, and the upper bound of the same CI on pooled classifier / pooled best-constant-tree wall clock < 1.",
+  "passed": 0,
+  "total": 3,
+  "key_metrics": {
+    "gate_views": 972.0,
+    "directions": 1080.0,
+    "constant_cell": 73.0,
+    "idea56_integrity_ok": 1.0,
+    "classifier_picks_constant_cell_seed1337": 314.0,
+    "classifier_picks_constant_cell_seed7": 285.0,
+    "classifier_picks_constant_cell_seed42": 393.0,
+    "timing_valid": 1.0,
+    "wall_vs_sah_seed1337": 0.99928,
+    "wall_vs_sah_ci_upper_seed1337": 1.008,
+    "wall_vs_constant_seed1337": 0.99254,
+    "wall_vs_constant_ci_upper_seed1337": 1.00165,
+    "wall_constant_vs_sah_seed1337": 1.00679,
+    "proxy_vs_sah_seed1337": 0.99459,
+    "inference_median_us_seed1337": 15.875,
+    "wall_vs_sah_seed7": 0.99427,
+    "wall_vs_sah_ci_upper_seed7": 1.00586,
+    "wall_vs_constant_seed7": 1.00414,
+    "wall_vs_constant_ci_upper_seed7": 1.01382,
+    "wall_constant_vs_sah_seed7": 0.99018,
+    "proxy_vs_sah_seed7": 0.99641,
+    "inference_median_us_seed7": 16.9,
+    "wall_vs_sah_seed42": 1.00458,
+    "wall_vs_sah_ci_upper_seed42": 1.01129,
+    "wall_vs_constant_seed42": 1.00791,
+    "wall_vs_constant_ci_upper_seed42": 1.0151,
+    "wall_constant_vs_sah_seed42": 0.9967,
+    "proxy_vs_sah_seed42": 0.99773,
+    "inference_median_us_seed42": 16.3
+  },
+  "mode": "full",
+  "dataset": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_cache\\datasets\\bunny_v1080_r64_seed1337_shells0.4-0.6-1-2-4-8.nospds",
+  "report": "04_summary/gate_summary.md",
+  "detail": "every seed must satisfy ratio_vs_sah < 1 and ratio_vs_sah_ci_upper < 1 and ratio_vs_constant_ci_upper < 1: 0/3 pass; wall-clock classifier / SAH: 1337 0.9993; 7 0.9943; 42 1.0046. Owner's outcome for FAIL: the classifier line closes; idea 56 stays a proxy-only PASS. Gate, timing and outcomes declared by the owner on 2026-11-06 (owner_decisions.md, 'Owner decisions, round 2' items 1-2 and 'round 4' item 3), before any code or run",
+  "finished_utc": "2026-11-07T07:33:06+00:00",
+  "provenance": {
+    "flow_sha256": "170104844eeaca572c60080890e71a70c1511fc8022bce8d27622eb1ef173c51",
+    "shared_sha256": "072c8a5de9c36a2acc64791e5e793683daaab082d753e8ad2f4403344ee955a2",
+    "imported_sha256": {
+      "tools/training/dataset_preprocessor.py": "fe55f231b7f8a926474c8538d699dd5cb0fbb9666230116afecabc2f589ab6f0",
+      "tools/training/nosp_schema.py": "09f63659c182a0c251c3ed7678c19d37e667b479657c21e0a621e58009eced6d",
+      "tools/training/onnx_provenance.py": "11f699af2323b1e19f5441bb0b12eea45961380bf69e7267ae930e050cb8b56a"
+    },
+    "git_commit": "428af3cf917c0620ad0abc621a1a9810955e696a",
+    "git_dirty": true,
+    "hardware": {
+      "machine_id": "amd-5900hs-laptop",
+      "cpu": "AMD Ryzen 9 5900HS with Radeon Graphics",
+      "cores": 8,
+      "threads": 16,
+      "ram_gb": 31.4,
+      "os": "Microsoft Windows 11 Pro 10.0.26200",
+      "gpus": [
+        {
+          "name": "Meta Virtual Monitor",
+          "driver": "11.1.45.729"
+        },
+        {
+          "name": "NVIDIA GeForce RTX 3080 Laptop GPU",
+          "driver": "32.0.16.1088"
+        },
+        {
+          "name": "AMD Radeon(TM) Graphics",
+          "driver": "31.0.21924.61"
+        }
+      ],
+      "power_plan": "Performance",
+      "battery_status": 2
+    },
+    "binaries": [
+      {
+        "kind": "dataset",
+        "path": "playground/_cache/datasets/bunny_v1080_r64_seed1337_shells0.4-0.6-1-2-4-8.nospds",
+        "sha256": "5f7f74194380e35affbd363987baced1ff400023364def0c1b55713b7abf3e8c",
+        "generator": "build/bin/nosp_datagen.exe",
+        "generator_sha256": "425c141c75cae0891210c0655d7541c44fc77960fe026352b7f8d1ae41872875",
+        "source": "given",
+        "stage": "inputs"
+      },
+      {
+        "path": "build/bin/cwc_arm_timer.exe",
+        "sha256": "74b9ccc38f513de2f135efdd99e7f69d0f1dacb73d4034054a6185a5cdf98636",
+        "stage": "timing"
+      }
+    ],
+    "stages": [
+      {
+        "name": "inputs",
+        "status": "ran",
+        "code_sha256": "25d96416911da319fc7d23bc2066ce40b20328f45d3b78d3c2489dbea7b7e432",
+        "finished_utc": "2026-11-07T07:25:01+00:00"
+      },
+      {
+        "name": "inference",
+        "status": "ran",
+        "code_sha256": "25d96416911da319fc7d23bc2066ce40b20328f45d3b78d3c2489dbea7b7e432",
+        "finished_utc": "2026-11-07T07:25:01+00:00"
+      },
+      {
+        "name": "timing",
+        "status": "ran",
+        "code_sha256": "25d96416911da319fc7d23bc2066ce40b20328f45d3b78d3c2489dbea7b7e432",
+        "finished_utc": "2026-11-07T07:32:56+00:00"
+      },
+      {
+        "name": "summary",
+        "status": "ran",
+        "code_sha256": "25d96416911da319fc7d23bc2066ce40b20328f45d3b78d3c2489dbea7b7e432",
+        "finished_utc": "2026-11-07T07:32:56+00:00"
+      }
+    ],
+    "gate_spec": {
+      "quantifier": "every",
+      "unit": "seed",
+      "criteria": [
+        {
+          "metric": "ratio_vs_sah",
+          "op": "<",
+          "threshold": 1.0
+        },
+        {
+          "metric": "ratio_vs_sah_ci_upper",
+          "op": "<",
+          "threshold": 1.0
+        },
+        {
+          "metric": "ratio_vs_constant_ci_upper",
+          "op": "<",
+          "threshold": 1.0
+        }
+      ],
+      "quantifier_phrase": "on every seed of idea 56's unseen-direction test split",
+      "at_least": null,
+      "required_units": [],
+      "min_units": 3,
+      "baseline": "the SAH tree and idea 56's best constant cell, timed by cwc_arm_timer on the same views and rays, alternating with the classifier's tree per view",
+      "baseline_nested": true,
+      "model_scored": true,
+      "min_views_full": 256,
+      "min_seeds_full": 3,
+      "notes": "pooled median wall-clock traversal (cost-basis audit kernel, uncounted, single thread, 20 warm-up + 50 timed passes per view and arm) over idea 56's cap_holdout views; CI: idea 56's percentile bootstrap over whole directions, paired across arms; inference time reported, not gated; declared by the owner 2026-11-06 before any code or run",
+      "describe": "every seed: ratio_vs_sah < 1 and ratio_vs_sah_ci_upper < 1 and ratio_vs_constant_ci_upper < 1"
+    },
+    "units": {
+      "views": 972,
+      "seeds": 3
+    },
+    "predictions": [
+      {
+        "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\58_classifier_wall_clock\\full\\02_inference\\cap_holdout_seed1337_classifier.csv",
+        "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\56_classifier_vs_sah\\full\\03_train\\cap_holdout\\seed1337\\model.onnx",
+        "mode": "root",
+        "rows": 972,
+        "model_sha256": "a97607062a1ecc1a80ab6690aac209fc15e776a931b081b051b33119fac65e64",
+        "train_dataset_sha256": "5f7f74194380e35affbd363987baced1ff400023364def0c1b55713b7abf3e8c",
+        "eval_dataset_sha256": "5f7f74194380e35affbd363987baced1ff400023364def0c1b55713b7abf3e8c"
+      },
+      {
+        "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\58_classifier_wall_clock\\full\\02_inference\\cap_holdout_seed7_classifier.csv",
+        "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\56_classifier_vs_sah\\full\\03_train\\cap_holdout\\seed7\\model.onnx",
+        "mode": "root",
+        "rows": 972,
+        "model_sha256": "5e9a6fde9056d8e1bd8f41b6e4d9f23e0227d3038f8b4da758df85f91f7ed0e8",
+        "train_dataset_sha256": "5f7f74194380e35affbd363987baced1ff400023364def0c1b55713b7abf3e8c",
+        "eval_dataset_sha256": "5f7f74194380e35affbd363987baced1ff400023364def0c1b55713b7abf3e8c"
+      },
+      {
+        "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\58_classifier_wall_clock\\full\\02_inference\\cap_holdout_seed42_classifier.csv",
+        "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\56_classifier_vs_sah\\full\\03_train\\cap_holdout\\seed42\\model.onnx",
+        "mode": "root",
+        "rows": 972,
+        "model_sha256": "174c2cf402d5e8205841a65c7eecee94f7e73a5155d0c58c183e372fa71a185a",
+        "train_dataset_sha256": "5f7f74194380e35affbd363987baced1ff400023364def0c1b55713b7abf3e8c",
+        "eval_dataset_sha256": "5f7f74194380e35affbd363987baced1ff400023364def0c1b55713b7abf3e8c"
+      }
+    ]
+  }
+}

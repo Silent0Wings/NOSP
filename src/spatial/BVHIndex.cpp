@@ -53,17 +53,36 @@
 #include <cstddef>
 #include <cstdint>
 #include <span>
+#include <string>
+#include <utility>
 #include <vector>
 
 // Vendored header last and under a diagnostic shield so its -Wall/-Wextra
 // noise cannot leak into this TU (CMake also marks the include dir SYSTEM).
 // The shield covers only the include; our code and the instantiations it
 // triggers compile under the normal warning set.
+#if defined(__GNUC__)
 #pragma GCC diagnostic push
 #pragma GCC diagnostic ignored "-Wall"
 #pragma GCC diagnostic ignored "-Wextra"
+#endif
+// MSVC raises C4702 (unreachable code) inside bvh/v2 from the optimizer,
+// which /external:W0 does not cover; silence it for the vendored code only.
+#if defined(_MSC_VER)
+#pragma warning(push)
+#pragma warning(disable : 4702)
+#endif
 #include <bvh/v2/binned_sah_builder.h>
+#if defined(_MSC_VER)
+#pragma warning(pop)
+#endif
+#if defined(__GNUC__)
 #pragma GCC diagnostic pop
+#endif
+
+// Counted export (VendoredExporters.hpp). Included after the vendored shield so
+// the vendored bvh headers are still the first thing parsed in this TU.
+#include "nosp/spatial/VendoredExporters.hpp"
 
 namespace nosp::spatial {
 namespace {
@@ -139,6 +158,9 @@ struct BvhState {
     std::vector<std::uint32_t> tested;  // per-id query generation stamp (dedupe)
     std::vector<NodeT::Index> stack;    // explicit traversal stack, reserved in Build
     std::vector<std::size_t> unplaced;  // ids with NaN/inf coordinates, exact-tested every query
+    bool hasInverted = false;           // some box has min > max on an axis: the fully-inside
+                                        // shortcut needs per-axis containment, so it is off
+                                        // (recomputed on every build; FrustumClassify.hpp)
     std::uint32_t gen = 0;              // current query generation (0 = no query yet)
     std::uint64_t serial = 0;           // process-unique build serial (QueryScratch::build);
                                         // a heap address can be reused, a serial cannot
@@ -178,6 +200,10 @@ void BuildBvhTree(detail::BvhState& st, std::size_t bucketSize, std::size_t binC
     // the exact test (PlacementBoxes.hpp).
     std::vector<::BoundingBox> placed;
     detail::SanitizeForPlacement(st.boxes, placed, st.unplaced);
+    st.hasInverted = false;
+    for (const ::BoundingBox& b : placed) {
+        if (b.min.x > b.max.x || b.min.y > b.max.y || b.min.z > b.max.z) st.hasInverted = true;
+    }
     std::vector<BBoxT> bboxes;
     std::vector<VecT> centers;
     bboxes.reserve(placed.size());
@@ -273,7 +299,9 @@ template <class Stack>
 void TraverseBvh(const BvhT& bvh, const std::vector<::BoundingBox>& boxes,
                  const std::vector<std::size_t>& unplaced,
                  std::vector<std::uint32_t>& tested, std::uint32_t& genCounter, Stack& stack,
-                 const Frustum& frustum, std::vector<std::size_t>& visibleOutput) {
+                 const Frustum& frustum, std::vector<std::size_t>& visibleOutput,
+                 bool hasInverted, bool legacy = false,
+                 nosp::math::FrustumQueryStats* stats = nullptr) {
     using Elem = typename Stack::value_type;
     // Fresh generation: stamps from older queries stop matching; wrapping
     // re-clears the stamp array with std::fill -- never an allocation.
@@ -283,27 +311,71 @@ void TraverseBvh(const BvhT& bvh, const std::vector<::BoundingBox>& boxes,
         gen = ++genCounter;
     }
 
-    // Iterative (explicit-stack) frustum-vs-node visitor, plan L418: an inner
-    // node is accepted only when the shared p-vertex test accepts its child's
-    // box -- child boxes are unions of the real primitive boxes, so a rejected
-    // child cannot contain a visible id. Leaves exact-test their primitives.
+    nosp::math::FrustumProbe probe;
+    probe.frustum = &frustum;
+    probe.stats = stats;
+    probe.legacy = legacy;
+    probe.allowInside = !hasInverted;
+
+    // Unplaceable boxes (NaN / infinite coordinates) are not in the structure
+    // in any useful place: exact-test them first, on every query
+    // (PlacementBoxes.hpp). The stamp is what lets a fully-inside subtree
+    // emit its ids untested: their tree proxy box is a finite point, their
+    // real box is not, and the stamp skips them there.
+    for (const std::size_t id : unplaced) {
+        if (tested[id] == gen) continue;
+        tested[id] = gen;
+        if (probe.Visible(boxes[id])) visibleOutput.push_back(id);
+    }
+
+    // Iterative (explicit-stack) frustum-vs-node visitor, plan L418: a node is
+    // entered only when the shared p-vertex test accepts its box -- boxes are
+    // unions of the real primitive boxes, so a rejected node cannot contain a
+    // visible id. A node wholly inside the frustum (Inside) emits its whole
+    // subtree with no per-box test; leaves otherwise exact-test their
+    // primitives. Both the plane-coherent order and the Inside shortcut leave
+    // the visible SET unchanged (FrustumClassify.hpp).
     stack.clear();
+    const auto enter = [&](const NodeT& n) {
+        const nosp::math::FrustumClass cls = probe.Classify(FromBvhBox(n.get_bbox()));
+        if (cls == nosp::math::FrustumClass::Outside) return;
+        if (cls == nosp::math::FrustumClass::Intersecting) {
+            stack.push_back(FromIndex<Elem>(n.index));
+            return;
+        }
+        if (stats != nullptr) ++stats->insideSubtrees;
+        // Drain the subtree on the same stack above `base`: each node is
+        // pushed once, so the node-count reserve still bounds it.
+        const std::size_t base = stack.size();
+        stack.push_back(FromIndex<Elem>(n.index));
+        while (stack.size() > base) {
+            const NodeT::Index sub = ToIndex(stack.back());
+            stack.pop_back();
+            if (sub.prim_count() == 0) {
+                stack.push_back(FromIndex<Elem>(bvh.nodes[sub.first_id()].index));
+                stack.push_back(FromIndex<Elem>(bvh.nodes[sub.first_id() + 1].index));
+                continue;
+            }
+            const std::size_t f = sub.first_id();
+            for (std::size_t k = f; k < f + sub.prim_count(); ++k) {
+                const std::size_t id = bvh.prim_ids[k];
+                if (tested[id] == gen) continue;
+                tested[id] = gen;
+                visibleOutput.push_back(id);
+                if (stats != nullptr) ++stats->idsWithoutTest;
+            }
+        }
+    };
     if (!bvh.nodes.empty()) {
-        stack.push_back(FromIndex<Elem>(bvh.nodes[0].index));
+        enter(bvh.nodes[0]);
     }
     while (!stack.empty()) {
         const NodeT::Index index = ToIndex(stack.back());
         stack.pop_back();
 
         if (index.prim_count() == 0) { // inner node: two children at first_id
-            const NodeT& left = bvh.nodes[index.first_id()];
-            const NodeT& right = bvh.nodes[index.first_id() + 1];
-            if (frustum.Intersects(FromBvhBox(left.get_bbox()))) {
-                stack.push_back(FromIndex<Elem>(left.index));
-            }
-            if (frustum.Intersects(FromBvhBox(right.get_bbox()))) {
-                stack.push_back(FromIndex<Elem>(right.index));
-            }
+            enter(bvh.nodes[index.first_id()]);
+            enter(bvh.nodes[index.first_id() + 1]);
             continue;
         }
 
@@ -316,16 +388,8 @@ void TraverseBvh(const BvhT& bvh, const std::vector<::BoundingBox>& boxes,
             }
             tested[id] = gen;
             // Emit on the first exact test (unordered-query-production).
-            if (frustum.Intersects(boxes[id])) visibleOutput.push_back(id);
+            if (probe.Visible(boxes[id])) visibleOutput.push_back(id);
         }
-    }
-
-    // Unplaceable boxes (NaN / infinite coordinates) are not in the structure
-    // in any useful place: exact-test them on every query (PlacementBoxes.hpp).
-    for (const std::size_t id : unplaced) {
-        if (tested[id] == gen) continue;
-        tested[id] = gen;
-        if (frustum.Intersects(boxes[id])) visibleOutput.push_back(id);
     }
 }
 
@@ -340,7 +404,7 @@ void BVHIndex::Query(const Frustum& frustum,
     }
     detail::BvhState& st = *state_;
     TraverseBvh(st.bvh, st.boxes, st.unplaced, st.tested, st.gen, st.stack, frustum,
-                visibleOutput);
+                visibleOutput, st.hasInverted);
 }
 
 void BVHIndex::PrepareScratch(QueryScratch& scratch) const {
@@ -364,7 +428,8 @@ void BVHIndex::Query(const Frustum& frustum, std::vector<std::size_t>& visibleOu
     }
     const detail::BvhState& st = *state_;
     TraverseBvh(st.bvh, st.boxes, st.unplaced, scratch.tested, scratch.gen, scratch.stack, frustum,
-                visibleOutput);
+                visibleOutput, st.hasInverted, scratch.legacyFrustumTest,
+                scratch.countTests ? &scratch.stats : nullptr);
 }
 
 std::size_t BVHIndex::MemoryUsage() const {
@@ -377,6 +442,143 @@ const char* BVHIndex::Name() const noexcept {
 
 void BVHIndex::SetQueryGenerationForTest(std::uint32_t generation) noexcept {
     if (state_) state_->gen = generation;
+}
+
+} // namespace nosp::spatial
+
+// ---------------------------------------------------------------------------
+// Counted export: madmann91/bvh node set -> CountedTree
+// (plan_per_view_structure_selection.md Stage 2 Item 2)
+//
+// Translation only. Node boxes are the library's own float bounds copied
+// exactly; leaf primitive sets are the library's prim_ids mapped to caller-space
+// object ids (BVHIndex::Build keeps the caller's order, so prim_ids are indices
+// into the boxes passed to Build). bvh v2 stores no split axis, so axis stays 0.
+// Children of each inner node are allocated as an adjacent pair when the parent
+// is emitted, which is the layout ValidateCountedTree requires (child index is
+// always greater than its parent's index).
+// ---------------------------------------------------------------------------
+
+namespace nosp::spatial {
+namespace {
+
+[[nodiscard]] ExportResult ExportOk() {
+    return ExportResult{ ExportStatus::Ok, {} };
+}
+
+[[nodiscard]] ExportResult ExportUncounted(std::string reason) {
+    return ExportResult{ ExportStatus::Uncounted, std::move(reason) };
+}
+
+} // namespace
+
+ExportResult ExportBvhIndex(const BVHIndex& index, CountedTree& out) {
+    out.nodes.clear();
+    out.primIndices.clear();
+    out.maxChildren = 0;
+    out.maxDepth = 0;
+
+    const detail::BvhState* st = index.state_.get();
+    if (st == nullptr) {
+        return ExportUncounted("BVHIndex has no build; call Build() before exporting");
+    }
+    const std::vector<NodeT>& src = st->bvh.nodes;
+    const std::vector<std::size_t>& primIds = st->bvh.prim_ids;
+    if (src.empty()) {
+        return ExportUncounted("BVHIndex build produced no nodes; nothing to traverse");
+    }
+    if (!st->unplaced.empty()) {
+        return ExportUncounted(
+            std::to_string(st->unplaced.size()) +
+            " object(s) have NaN or infinite boxes and are not placed in the bvh structure; "
+            "a counted tree must reach every object");
+    }
+    const std::size_t objectCount = st->boxes.size();
+    if (primIds.size() != objectCount) {
+        return ExportUncounted("bvh primitive list does not match the object count");
+    }
+
+    // Explicit-stack walk from the root. Each entry names a library node and the
+    // already-allocated slot it is written to, plus its depth (root = 1, matching
+    // the counting convention of ValidateCountedTree / MeasureDepth).
+    struct Work {
+        std::size_t src;
+        std::size_t dst;
+        std::uint32_t depth;
+    };
+    std::vector<Work> stack;
+    out.nodes.resize(1);
+    stack.push_back(Work{ 0, 0, 1u });
+
+    std::uint32_t deepest = 0;
+    while (!stack.empty()) {
+        const Work work = stack.back();
+        stack.pop_back();
+        deepest = std::max(deepest, work.depth);
+
+        const NodeT& node = src[work.src];
+        out.nodes[work.dst].box = FromBvhBox(node.get_bbox());
+        out.nodes[work.dst].axis = 0;  // set by AssignNearFirstHints once the pair exists
+        out.nodes[work.dst].pad = 0;
+
+        const NodeT::Index idx = node.index;
+        const std::size_t first = static_cast<std::size_t>(idx.first_id());
+        if (node.is_leaf()) {
+            const std::size_t count = static_cast<std::size_t>(idx.prim_count());
+            if (first + count > primIds.size()) {
+                out = CountedTree{};
+                return ExportUncounted("malformed bvh: leaf primitive range past prim_ids");
+            }
+            const std::size_t primBegin = out.primIndices.size();
+            for (std::size_t k = 0; k < count; ++k) {
+                const std::size_t id = primIds[first + k];
+                if (id >= objectCount) {
+                    out = CountedTree{};
+                    return ExportUncounted("malformed bvh: leaf references an object id out of range");
+                }
+                out.primIndices.push_back(static_cast<std::uint32_t>(id));
+            }
+            CountedNode& dst = out.nodes[work.dst];
+            dst.childCount = 0;
+            dst.firstChild = 0;
+            dst.firstPrim = static_cast<std::uint32_t>(primBegin);
+            dst.primCount = static_cast<std::uint32_t>(count);
+        } else {
+            if (first + 1 >= src.size()) {
+                out = CountedTree{};
+                return ExportUncounted("malformed bvh: inner node child range past nodes");
+            }
+            const std::size_t firstChild = out.nodes.size();
+            out.nodes.resize(firstChild + 2);
+            CountedNode& dst = out.nodes[work.dst];
+            dst.childCount = 2;
+            dst.firstChild = static_cast<std::uint32_t>(firstChild);
+            dst.firstPrim = 0;
+            dst.primCount = 0;
+            stack.push_back(Work{ first, firstChild, work.depth + 1u });
+            stack.push_back(Work{ first + 1, firstChild + 1, work.depth + 1u });
+        }
+    }
+
+    out.maxChildren = 2;
+    out.maxDepth = deepest;
+    AssignNearFirstHints(out);
+    return ExportOk();
+}
+
+ExportResult BuildCountedBvhIndex(const ExportInputs& in, CountedTree& out) {
+    if (in.objectBoxes.empty()) {
+        return ExportUncounted("no objects; nothing for the bvh builder to partition");
+    }
+    PartitionConfig cfg{};
+    cfg.bucketSize = in.bucketSize;
+    cfg.maxDepth = in.maxDepth;
+    cfg.binCount = in.binCount;
+    cfg.traversalCost = in.traversalCost;
+    cfg.intersectionCost = in.intersectionCost;
+    BVHIndex index(cfg);
+    index.Build(in.objectBoxes);
+    return ExportBvhIndex(index, out);
 }
 
 } // namespace nosp::spatial

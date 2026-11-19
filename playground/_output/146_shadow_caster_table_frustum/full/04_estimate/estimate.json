@@ -1,0 +1,35 @@
+{
+ "mode": "full",
+ "estimated": true,
+ "labels_seconds": 1244.1772580285083,
+ "draw_seconds": 184.62391260504202,
+ "total_seconds": 1428.8011706335503,
+ "units_full": 840874752,
+ "slots_full": 259200,
+ "poses_per_mesh": {
+  "T100k_3": 24704,
+  "T100k_1": 24704,
+  "T100k_2": 24704,
+  "T250k_3": 24704,
+  "T250k_2": 24704,
+  "T250k_1": 24704,
+  "T500k_3": 24704,
+  "T500k_1": 24704,
+  "T500k_2": 24704
+ },
+ "quick_labels": {
+  "loop_seconds": 1.1792,
+  "poses": 544.0,
+  "pairs": 796416.0,
+  "runs": 2
+ },
+ "quick_draw": {
+  "loop_seconds": 2.712376,
+  "slots": 3808.0
+ },
+ "lines": [
+  "labels: 222,336 light poses and 840,874,752 pose x (group + 1) units, estimated 20.7 min on the GPU (rate from the quick run: 1480 ns per unit)",
+  "draw: 259,200 timed slots of 64 frames, estimated 3.1 min (a lower bound: the scale ignores the mesh's triangle count)",
+  "total of the two stages: 23.8 min; room, tables and scores add a few minutes"
+ ]
+}

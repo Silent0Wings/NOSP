@@ -72,7 +72,8 @@ prove the wiring; only `"mode": "full"` results go into READMEs and `todo.md`.
 
 ## 6. Compare
 
-`playground/compare_all.bat` reads every idea's `reports/verdict.json` and
+`playground/compare_all.bat` reads every idea's
+`_output/<idea>/full/verdict.json` and `quick/verdict.json` and
 prints one table (idea, verdict, passed/total, key metrics, mode, age).
 `compare_all.bat --run [args]` runs every `run_all.bat` first (args such as
 `--quick` are forwarded). Its exit code is 1 if any idea reports `ERROR`,
@@ -119,7 +120,7 @@ if __name__ == "__main__":
   parameter or any flow code re-runs everything. (Resuming outputs made by
   older code is how replaced fake stages republished their numbers.) Flags every flow gets:
   `--quick`, `--dataset P`, `--from STAGE`, `--only STAGE` (developer mode,
-  leaves verdict.json untouched), `--force`, `--list`.
+  leaves verdict.json untouched), `--force`, `--list`, `--describe-gate`.
 - **Datasets are shared:** `S.datagen()` caches by parameters in
   `playground/_cache/datasets/`, so ideas with the same datagen settings
   generate once.
@@ -180,3 +181,208 @@ reports per idea, each check OK / BROKEN / REVIEW / N/A with file:line evidence:
   embed), so the verdict becomes BROKEN until the idea is re-run. Put unrelated
   tests in another test file. To see which verdicts record a binary, grep
   `playground/_output/*/full/verdict.json` for its name.
+
+## 11. Winners graduate to `winning_ideas/`
+
+An idea graduates when its full run is a clean PASS: every cost counted, a
+VALID hardware record, integrity not BROKEN, and no reported arm faster than
+the gated one. A clean PASS is graduated at once, as it is, and the owner is
+told afterwards (owner, 2026-11-18, owner_decisions item 122; this replaces
+the wait for a confirmation idea of round 7). A PASS that is not clean is
+reported to the owner first. A graduated idea is frozen: anything further is
+a new variant in its own folder (section 13).
+
+- Graduate with `tools/docs/graduate_idea.py <idea> --evidence "..."`. It
+  copies `playground/<idea>/` to `winning_ideas/<idea>/` and the full run to
+  `winning_ideas/_output/<idea>/full/`, with every CSV and log. It writes
+  `GRADUATION.md` and `MANIFEST.sha256` there, and leaves
+  `playground/<idea>/GRADUATED.md` in the source.
+- Add `"graduated": "winning_ideas/<idea>/"` to the idea's entry in
+  `doc/ideas/catalog.json`, then regenerate the docs.
+- The copy is frozen. Never edit it, build its `cpp/` or run it. The idea stays
+  runnable in `playground/`, and a later re-run there does not change the copy.
+- `tests/lint/test_winning_ideas.py` (CTest `winning_ideas_lint`) fails when a
+  copy no longer matches its manifest, or when the catalog and the folder
+  disagree.
+
+## 12. Every idea is wired into the idea graph
+
+Every new idea, and every variant of an existing idea, is a node in the idea
+lineage graph (`doc/ideas/LINEAGE.md`, `doc/ideas/lineage.json`,
+`doc/ideas/lineage.puml`) before its folder is committed (owner 2026-11-15).
+
+- A **variant** names its parent in the first words of its catalog one-line
+  description, for example `Idea 99 rebuilt so ...` or `Idea 96's ... with ...`.
+  An idea may have **more than one parent** (owner 2026-11-15): every earlier
+  idea named in the one-line description is a parent, the first being the main
+  line (`Ideas 71 and 131 combined: ...`). Ideas it only reuses go in the
+  abstract, not the one-line description (they become builds-on links).
+- A **root** (a new question) names no earlier idea in its one-line
+  description, and its plan says it is a root.
+- After adding the catalog entry, run
+  `tools/training/.venv/Scripts/python.exe -B tools/docs/build_idea_lineage.py`
+  and commit the three graph files with the idea. Check the new node's
+  `parent` in `lineage.json`; if the text rule picked the wrong parent, fix the
+  catalog wording, never the generated files.
+- `tests/lint/test_idea_lineage.py` fails when the graph is stale, when a
+  catalog idea is missing from it, or when a parent link points to a later
+  idea.
+
+## 13. Winning ideas are frozen
+
+WINNING IDEAS ARE FROZEN (owner rule, 2026-11-17): never change a winning idea (anything under `winning_ideas/`, a graduated idea's playground folder, or an idea recorded as a win, e.g. 125, 145): no edit, rebuild, re-pin or re-run of its code, config, tool or recorded output, unless the owner confirms through a multiple-choice question: "Are you sure you want to change winning idea <id>?" with the options [yes] [no] [create a variant winning idea instead] [other]. No answer is NOT a yes. Improvements go in a new variant folder. Reading and copying from a winner are allowed. Subagents get this rule in their brief.
+
+## 14. Network work runs on the GPU
+
+Owner, 2026-11-18 (owner_decisions item 123): no CPU training; train on the
+GPU. The rule covers every stage of a flow that trains or evaluates a
+network, timed or not: labels, anchors, envelopes, tables, guards, training.
+
+- Training uses `playground/_shared/gpu_train.py` (`resolve_device()`): CUDA,
+  or a loud error. The CPU is allowed only with `NOSP_ALLOW_CPU_TRAIN=1`
+  (unit tests) and is recorded.
+- Build-time inference over many poses runs on the GPU in large batches. Its
+  answers are checked equal to the CPU path's on a sample.
+- Before a full run is queued, the pre-check lists every stage that runs a
+  network: network rows (poses x rows per pose x meshes x seeds), device, and
+  a time estimate scaled from the quick run. A stage over about 30 min is
+  fixed before the run, not after.
+- The device, GPU name and seconds per network are written to the stage's
+  output.
+- Winners are not changed for this (section 13). An idea that already has a
+  full-run verdict keeps it; the rule applies to runs from 2026-11-18 on.
+
+Run-time inference (owner, 2026-11-18, owner_decisions item 124). A network
+runs on the GPU when:
+
+- its answer is used by work done on the GPU: the model then lives on the GPU
+  (a compute pass, weights in a GPU buffer) and the two interact there
+  directly; nothing is read back to the CPU in the timed path;
+- the inference is live (during the run): always;
+- the inference is expensive.
+
+Global rule (owner, 2026-11-18, his words: "if work is done by cpu then
+inference is at cpu , unless the network is too large then we infere form
+gpu"): inference runs where its answer is used. Work done on the CPU (tree
+building, ray walks, structure choice): the network runs on the CPU, in
+native code, counted in the gate. It moves to the GPU only when the GPU
+wins drastically with everything counted: GPU inference + the wait for the
+answer + the hand-off overhead must be clearly below the CPU inference time
+(owner: "if [ gpu inference + wait + overhead ] is faster than cpu
+inference then we go with gpu for a cpu intended work"; "gpu inference is
+for when it drastically wins or when the work is already being done in
+gpu"). When in doubt, measure both paths and record the two numbers. Work
+done on the GPU: the network runs on the GPU as above. Training is on the
+GPU in every case.
+
+A CPU inference path is declared in the idea's config as
+`"cpu_network_work": [{"where": ..., "why": ...}]` and in its README, and the
+owner confirms it. Both sides of a gate use the same device path, and every
+cost of the method is inside the gated time.
+
+No CPU training, ever (owner, 2026-11-18). Three guards enforce it:
+
+- `tests/lint/test_no_cpu_network_work.py` fails when an idea adds CPU network
+  work without a declared reason;
+- the run queue (`tools/runq/lanes.py`) refuses to start an idea with
+  undeclared CPU network work, baseline or not, and refuses to start at all
+  when `NOSP_ALLOW_CPU_TRAIN` is set;
+- a new idea's flow ends BLOCKED, never PASS or FAIL, when a network stage is
+  not on CUDA (`scripts/cpu_network_rule.py` in ideas 149 and later).
+
+An idea with no room to win is put to rest, not run (owner, 2026-11-18): the
+pre-check states the room in %; under about 2 % it is not queued.
+
+Quick runs first (owner, 2026-11-18). No full run starts before the quick run
+of that idea has been run and audited: wiring, time per stage, the estimate
+for the full run, CPU network work, cache hit rates, the room to win. When
+several ideas wait, all their quick runs are done and audited first, and the
+owner gets one table before any long run is spent.
+
+## 15. Working rules that were only spoken until 2026-11-18
+
+The workflow handbook (`doc/workflow/`) found these rules in use but written
+in no file of the repository. They are rules.
+
+- Stop means stop. When the owner says stop, all work stops and his question
+  is answered before anything else. Work cut off by a stop is listed and
+  re-queued afterwards, not silently dropped.
+- Record in the same turn. What the owner says is written into
+  `.ignore/todo/todo.md` and `.ignore/todo/queue.md` in the turn he says it.
+  Every task is a todo entry and a queue line with the same id.
+- Strong baseline. A gate compares against the strongest reasonable baseline,
+  timed the same way and on the same device path as the method (same warm-up,
+  views and timer). A weak or untimed baseline makes a PASS unearned.
+- Every cost inside the gate: inference, lookup, cache upkeep, hand-off, draw.
+- Holes (wrongly hidden parts) are counted and reported, never a pass or fail
+  criterion.
+- Commit rules. Title only: no body, no co-author line. Never during a timed
+  run. Commit and push after each recorded verdict and after each merged
+  build wave. No file over 100 MB in a commit. Only the main session commits;
+  workers run no git command that changes anything.
+- Timed-run quiet. While a run is timing: no session turns, commits, workers
+  or file changes, except small edits to the todo and queue files with no git
+  command. The preview server is stopped first. A silent watcher reports the
+  end, an audit pause or a stall.
+- An INVALID hardware record never yields a clean PASS; such a PASS is
+  reported to the owner first (section 11).
+- The owner's own: the power plan, GPU clocks and driver settings (recorded,
+  never changed); logins, deploys and publishing; changing a winner;
+  declaring a gate; accepting a CPU inference path; resting or reviving an
+  idea.
+- Questions go to the owner by multiple choice, the recommended option first.
+  No answer means the recommended option, except for anything that touches a
+  winner, where no answer is not a yes.
+- Workers: one worker per folder, never shared code, the engine, winners,
+  the catalog, the todo or the queue. A worker's report is a claim: the main
+  session re-runs the tests and checks the numbers before merging.
+
+Enforcement today: the commit, quiet and stop rules are manual; the handbook's
+open points list which rules still have no guard.
+
+## 16. Unattended work (owner, 2026-11-18, owner_decisions item 129)
+
+- `.ignore/todo/queue.md` is the lifeline: it is updated at the end of every
+  step, before the next one starts.
+- A decision that is the owner's is never taken and never blocks: it goes to
+  `.ignore/todo/owner_inbox.md` with the facts, the options and a
+  recommendation; the item is marked "waits for owner" in the queue file and
+  work continues with the next item that does not depend on it.
+- `.ignore/todo/status_log.md` gets an entry after every verdict and at
+  least every 6 hours: what ran, results in %, what runs, what waits.
+- Standard gate. For an idea built while the owner is away the main session
+  may declare this gate and no other: the idea's whole frame time is below
+  its strongest baseline and below the plain whole-mesh draw, on every mesh
+  size, worst of 3 seeds, the confidence range's upper end below 1, every
+  cost inside the timed number, the baseline on the same device path, holes
+  reported only. A gate that does not fit waits for the owner.
+- A full run is started only when its estimate is 3 hours or less. A run
+  that passes 150 % of its estimate is stopped, recorded and parked.
+- A PASS graduates by itself only when it is clean (section 11) AND its gate
+  was declared by the owner or is the standard gate. Otherwise it is parked.
+- Each new winner gets its interactive page (not published).
+- If the usage budget runs low: runs, records and commits first; workers one
+  at a time; new builds wait.
+
+## 17. Rules added by the owner on 2026-11-18, evening (owner_decisions items 138-140)
+
+- **Sibling winner.** A full-run PASS whose only faster reported arm is another variant of the same idea family that is itself a
+  winner graduates at once; the owner is told afterwards. A faster arm that is not a winner still goes to him first (extends section 11).
+- **Frozen, not graduated.** Ideas 23, 24, 98, 100 and 108 (recorded PASS, never graduated) are treated as winners: no edit, no
+  rebuild, no re-pin, no re-run. They are not copied to `winning_ideas/` until the owner reviews each (extends section 13).
+- **Standard gate for new ideas.** Every new idea born from the owner's answers of 2026-11-18 carries the standard gate of section 16
+  without asking again, once its pre-check shows room and its quick run is audited. A measurement (for example the jumpy-camera test of
+  idea 149) has no pass or fail. Anything that does not fit the standard gate goes to the owner.
+- **Order of unattended work.** Records and docs; read-only audits and pre-checks; builds only where a pre-check shows room; quick runs,
+  each audited; full runs in one quiet block; a page for each new winner. When workers are short: the configurable onion and the 149 line
+  first, the older topics after.
+- **Tuning.** A tuned method (the configurable onion) is tuned on views that are not the gate's held-out views, the settings are frozen
+  before the verdict, and the tuning target is the whole frame time with every cost counted.
+- **Limits.** A full run is estimated at 3 hours at most and stopped at 150 % of its estimate; longer ones wait for the owner.
+- **Small gains.** Work that costs a few microseconds on the CPU is not moved to the GPU: one compute pass costs about 6 microseconds on
+  these meshes whatever it computes (the finding of idea 161's pre-check).
+- **Stopping.** Unattended work stops only when every queue item is run, at rest, or waiting for the owner.
+- **Worker budget (owner, 2026-11-18 22:53).** The daily budget of 50 small-model workers is a guide, not a hard limit; it may be exceeded when
+  the work needs it. Unchanged: no workers while a run is timing, at most 20 at once.
+- **Foreign tools during a run.** A git client left open (GitHub Desktop) starts `git` by itself and makes a run's hardware record INVALID;
+  the main session cannot close the owner's applications, so it says so in the inbox.

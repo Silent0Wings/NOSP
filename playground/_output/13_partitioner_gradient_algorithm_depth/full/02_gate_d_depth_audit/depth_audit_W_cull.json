@@ -1,0 +1,19 @@
+{
+  "name": "whole-view_both",
+  "workload": "W_cull",
+  "valid": true,
+  "verdict": "fixed rungs suffice",
+  "depth_worth_learning": false,
+  "levels_reaching_threshold": 1,
+  "best_fixed_pair_slot": 0,
+  "entrants": [{"id": 0, "name": "bruteforce", "best_fixed_rung": 0}, {"id": 3, "name": "flatbvh-sah", "best_fixed_rung": 0}, {"id": 8, "name": "pca-oriented", "best_fixed_rung": 0}],
+  "rows": [
+    {"level": 0, "cells": 1024, "cost_a": 4765400.000000, "cost_b": 5088256.000000, "cost_c": 5032707.000000, "cost_d": 5088256.000000, "gain_depth_pct": 6.345121, "gain_phase1_pct": 5.311396, "spread": [0.000000, 0.891602, 0.845703]},
+    {"level": 1, "cells": 1024, "cost_a": 5088256.000000, "cost_b": 5088256.000000, "cost_c": 5088256.000000, "cost_d": 5088256.000000, "gain_depth_pct": 0.000000, "gain_phase1_pct": 0.000000, "spread": [0.000000, 0.000000, 0.000000]},
+    {"level": 2, "cells": 1024, "cost_a": 5088256.000000, "cost_b": 5088256.000000, "cost_c": 5088256.000000, "cost_d": 5088256.000000, "gain_depth_pct": 0.000000, "gain_phase1_pct": 0.000000, "spread": [0.000000, 0.000000, 0.000000]},
+    {"level": 3, "cells": 1024, "cost_a": 5088256.000000, "cost_b": 5088256.000000, "cost_c": 5088256.000000, "cost_d": 5088256.000000, "gain_depth_pct": 0.000000, "gain_phase1_pct": 0.000000, "spread": [0.000000, 0.000000, 0.000000]},
+    {"level": 4, "cells": 1024, "cost_a": 5088256.000000, "cost_b": 5088256.000000, "cost_c": 5088256.000000, "cost_d": 5088256.000000, "gain_depth_pct": 0.000000, "gain_phase1_pct": 0.000000, "spread": [0.000000, 0.000000, 0.000000]},
+    {"level": 5, "cells": 1024, "cost_a": 5088256.000000, "cost_b": 5088256.000000, "cost_c": 5088256.000000, "cost_d": 5088256.000000, "gain_depth_pct": 0.000000, "gain_phase1_pct": 0.000000, "spread": [0.000000, 0.000000, 0.000000]},
+    {"level": -1, "cells": 6144, "cost_a": 30206680.000000, "cost_b": 30529536.000000, "cost_c": 30473987.000000, "cost_d": 30529536.000000, "gain_depth_pct": 1.057520, "gain_phase1_pct": 0.877165, "spread": [0.000000, 0.148600, 0.140951]}
+  ]
+}

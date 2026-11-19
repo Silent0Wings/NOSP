@@ -1,0 +1,117 @@
+@startuml
+
+!theme plain
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Segoe UI", Arial, sans-serif
+skinparam defaultFontSize 11
+skinparam roundCorner 8
+skinparam shadowing false
+
+skinparam package {
+    BorderColor #334155
+    BackgroundColor #F8FAFC
+    FontSize 12
+    FontStyle bold
+}
+
+skinparam card {
+    BorderColor #64748B
+    BackgroundColor #FFFFFF
+}
+
+skinparam rectangle {
+    BorderColor #0284C7
+    BackgroundColor #F0F9FF
+    FontSize 11
+}
+
+skinparam arrow {
+    Color #0284C7
+    FontColor #334155
+    FontSize 10
+}
+
+skinparam note {
+    BorderColor #D97706
+    BackgroundColor #FEF3C7
+    FontSize 10
+}
+
+
+header NOSP Architectural Breakdown // Idea Blueprint
+title Idea 35: K-Means Bucket Gate
+footer Neural Optimal Spatial Partitioning Engine • Raylib & C++20 • doc/repport/repport_1.tex
+
+top to bottom direction
+
+' ROW 1: FLOW
+package "1. Flow: inputs → stages → verdict" as Row1 #F8FAFC {
+
+    package "Inputs (read by the flow)" as In #F1F5F9 {
+        rectangle "Idea 34 outputs (full mode, read only):\ntrain.nospdsb, benchmark.nospdsb,\nheldout.nospdsb, model_d_seed{s}.onnx,\nbench.csv" as InIdea34 #E0F2FE
+        rectangle "configs/gate.json\n(k sweep, regret limits)" as InCfg #E0F2FE
+        rectangle "kbg_fit.exe, kbg_bench.exe\n(cpp build, bin/)" as InBins #E0F2FE
+    }
+
+    rectangle "build_check\nkbg_fit / kbg_bench exist,\nscenes.json and gate.json exist" as S1 #BAE6FD
+    rectangle "inputs_check\nidea 34 outputs present?\nGate 0 ended idea 34 -> no ONNX" as S2 #FDE68A
+    rectangle "fit (not reached)\nkbg_fit on train.nospdsb only" as S3 #E2E8F0
+    rectangle "bench (not reached)\nkbg_bench E0, E2, G, C1, C2" as S4 #E2E8F0
+    rectangle "summary (not reached)\ndeciding gate, reports/summary.md" as S5 #E2E8F0
+
+    rectangle "<b>Verdict: INCOMPLETE</b> (exit 3)\nno model to gate: idea 34 ended at\nGate 0 (NOTHING TO LEARN)\nnot a FAIL of idea 35" as Verdict #FDE68A
+
+    InIdea34 -down-> S2
+    InCfg -down-> S1
+    InBins -down-> S1
+    S1 -down-> S2
+    S2 -down-> Verdict : stop
+    S2 -[dashed]right-> S3 : not run
+    S3 -[dashed]down-> S4 : not run
+    S4 -[dashed]down-> S5 : not run
+}
+
+package "Baseline (pale red, declared)" as Base #FEE2E2 {
+    rectangle "E0: static SAH\n(one tree for every face)" as BaseE0 #FECACA
+    rectangle "E2: always run Model D\n(idea 34's model, same seed)" as BaseE2 #FECACA
+    rectangle "C1: single global decision (k = 1)\nC2: shuffled tiers (control)" as BaseC #FECACA
+}
+
+' ROW 2: METHOD
+package "2. Method: k-means gate decides per bucket whether Model D runs" as Row2 #F8FAFC {
+    package "Clustering (C++ nosp::kbg KMeans, kbg_fit)" as Km #F0F9FF {
+        rectangle "24 gate features per bucket\n(global 0..6 + active face 7..23)" as Feat #E0F2FE
+        rectangle "Lloyd k-means++ on train rows only\nk in {4, 8, 12, 16, 24, 32}, 8 restarts,\nseed 35; held-out scenes refused" as Fit #BAE6FD
+        rectangle "Stage A candidate per cluster,\ncalibrated on leave-one-base-out\n(pooled regret <= 0.0075)" as Calib #7DD3FC
+        Feat -right-> Fit
+        Fit -down-> Calib
+    }
+
+    package "Runtime tiers per bucket (nosp::kbg RunGatedSceneStart)" as Tiers #F0F9FF {
+        rectangle "T0: reuse static SAH tree\n(no inference, no build)" as T0 #7DD3FC
+        rectangle "T1: build from the cluster's\nstored candidate (no inference)" as T1 #7DD3FC
+        rectangle "T2: run Model D\n(one batched ONNX call per scene)" as T2 #38BDF8
+    }
+    Km -[hidden]right-> Tiers
+}
+
+' ROW 3: GATE AND RESULT
+package "3. Gate and result" as Row3 #F0FDF4 {
+    card "Gate (declared before any run; scripts/run_flow.py)" as GateCard #DCFCE7 {
+        rectangle "On held-out S08, S09, S10: G avoids Model D on >= 30 % of the\n18 held-out buckets; G's pooled ray cost is <= 1 % worse than E2;\non every scene G's ray and cull cost are each <= 1 % worse than E0" as GateText #86EFAC
+    }
+
+    card "Result (playground/_output/35_kmeans_bucket_gate/full/verdict.json)" as ResCard #DCFCE7 {
+        rectangle "<b>INCOMPLETE</b>, exit 3\nno metrics: idea 34 ended at Gate 0\nno ONNX model exists, so nothing was gated" as ResText #86EFAC
+    }
+
+    rectangle "Main outputs under full/\n01_build_check, 02_inputs_check (stage folders)\nverdict.json, state.json\n(no fit, bench or summary outputs yet)" as Outputs #BBF7D0
+
+    GateText -right-> ResText : not decided
+    ResText -down-> Outputs
+}
+
+Row1 -[hidden]down-> Row2
+Row2 -[hidden]down-> Row3
+
+@enduml

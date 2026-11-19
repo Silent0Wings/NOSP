@@ -97,7 +97,8 @@ void TestShapeAndHonestyFlags() {
     CHECK_EQ(model.LevelCount(), 2u);
     CHECK(model.LevelName(0) == std::string_view("per-backend"));
     CHECK(model.LevelName(1) == std::string_view("per-view"));
-    CHECK_EQ(model.StepCount(0), 48u);
+    CHECK_EQ(CompareBackendsModel::kBackendCount, 5u);
+    CHECK_EQ(model.StepCount(0), 60u);
     CHECK_EQ(model.StepCount(1), 12u);
     CHECK(model.Rewindable());
 
@@ -111,6 +112,10 @@ void TestShapeAndHonestyFlags() {
     // The oracle is the brute-force backend, and every backend was built over the
     // one shared object span.
     CHECK(std::strstr(model.BackendName(0), "brute-force") != nullptr);
+    // Backend 4 is the view-dependent DominantAxisIndex (the NOSPNeuralIndex baseline).
+    CHECK(std::strstr(model.BackendName(4), "DominantAxisIndex") != nullptr);
+    CHECK(std::string_view(CompareBackendsModel::ShortBackendName(4)) ==
+          std::string_view("DominantAxis"));
     for (std::size_t b = 0; b < CompareBackendsModel::kBackendCount; ++b) {
         CHECK(model.MemoryUsage(b) > 0u);
         CHECK(model.BackendName(b) != nullptr);
@@ -148,7 +153,7 @@ void TestIdenticalViewsAndOracleParity() {
         CHECK_EQ(model.TotalMismatches(b), 0u);
     }
 
-    // Identical view set: each view's ONE stored frustum was fed to all four
+    // Identical view set: each view's ONE stored frustum was fed to all five
     // backends, for every view seen so far.
     for (std::size_t view = 0; view < CompareBackendsModel::kViewCount; ++view) {
         CHECK_EQ(model.FrustumUseCount(view), CompareBackendsModel::kBackendCount);
@@ -162,6 +167,14 @@ void TestIdenticalViewsAndOracleParity() {
         std::vector<std::size_t> sorted = model.BackendVisible(b);
         std::sort(sorted.begin(), sorted.end());
         CHECK(sorted == oracleSorted);
+    }
+    // Parity for the view-dependent NOSPNeuralIndex, named explicitly.
+    CHECK_EQ(model.ViewMismatches(4), 0u);
+    CHECK_EQ(model.TotalMismatches(4), 0u);
+    {
+        std::vector<std::size_t> neuralSorted = model.BackendVisible(4);
+        std::sort(neuralSorted.begin(), neuralSorted.end());
+        CHECK(neuralSorted == oracleSorted);
     }
 
     // The parity check is not vacuous: the shared view set really culls part of
@@ -197,9 +210,9 @@ void TestLevelMapping() {
     player.SetPaused(true);
     player.Restart();
 
-    // Step 6 is (view 1, backend 2 = Octree); switching to per-view must land on
-    // view 1.
-    player.SeekTo(6);
+    // Step 7 is (view 1, backend 2 = Octree) with five backends per view; switching
+    // to per-view must land on view 1.
+    player.SeekTo(7);
     CHECK_EQ(model.ViewIndex(), 1u);
     CHECK_EQ(model.FocusedBackend(), 2u);
     CHECK(std::string_view(CompareBackendsModel::ShortBackendName(2)) ==
@@ -210,7 +223,7 @@ void TestLevelMapping() {
     CHECK_EQ(model.ViewIndex(), 1u);
 
     player.SetLevel(0);
-    CHECK_EQ(player.StepIndex(), 4u);
+    CHECK_EQ(player.StepIndex(), 5u);
     CHECK_EQ(model.ViewIndex(), 1u);
     CHECK_EQ(model.FocusedBackend(), 0u);
 }
@@ -237,7 +250,8 @@ int main() {
         std::ostringstream err;
         CompareBackendsModel Model; const int rc = ExampleShell::RunWithStreams(2, argv, Model, view, config, &Model, out, err);
         CHECK(rc == ExampleShell::kExitOk);
-        CHECK(out.str().find("VERIFY OK (60 steps, 600 checks: 600 pass, 0 red, 0 n/a, 2 level(s))") != std::string::npos);
+        // 5 backends: level 0 = 12 views x 5 = 60 steps, level 1 = 12 views; 10 invariants each.
+        CHECK(out.str().find("VERIFY OK (72 steps, 720 checks: 720 pass, 0 red, 0 n/a, 2 level(s))") != std::string::npos);
     }
     return (g_failures == 0) ? 0 : 1;
 }

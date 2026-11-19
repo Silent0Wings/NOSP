@@ -9,7 +9,7 @@
 - `CMakeLists.txt`: a `gui` CTest label on every test that opens a window (demo smoke/shot tests), so CI can exclude them with `-LE gui` instead of a hand-maintained list
 - `scripts/README.md` (how to reproduce the CI invocation locally)
 
-**Architectural References:** `.agents/AGENTS.md` §6 (canonical build via `cmake --preset release`; GCC MSYS2 UCRT64 is the verified toolchain); `.ignore/todo/todo.md` `warnings-as-errors-gate` (MSVC `/W4` branch unverified; GCC is the proven path).
+**Architectural References:** `.agents/AGENTS.md` §7 (canonical build via `cmake --preset release`; GCC MSYS2 UCRT64 is the verified toolchain); `.ignore/todo/todo.md` `warnings-as-errors-gate` (MSVC `/W4` branch unverified; GCC is the proven path).
 
 ---
 

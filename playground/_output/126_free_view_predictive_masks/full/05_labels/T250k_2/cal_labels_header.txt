@@ -1,0 +1,11 @@
+# tool=nosp_x126_free_view
+# mode=labels
+# renderer=NVIDIA GeForce RTX 3080 Laptop GPU/PCIe/SSE2
+# cpu=AMD Ryzen 9 5900HS with Radeon Graphics
+poses=300
+cells=3284
+width=1024
+height=1024
+renderer=NVIDIA GeForce RTX 3080 Laptop GPU/PCIe/SSE2
+cpu=AMD Ryzen 9 5900HS with Radeon Graphics
+mesh=T250k_2.obj

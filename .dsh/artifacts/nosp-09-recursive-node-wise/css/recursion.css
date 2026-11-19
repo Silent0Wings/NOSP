@@ -1,0 +1,161 @@
+/* Additions for idea 09 on top of style.css. Dark tokens are the :root defaults in style.css. */
+
+/* Light theme tokens. Text pairs stay at 4.5:1 or better against their surfaces. */
+:root[data-theme="light"] {
+  --bg: #f4f6fa;
+  --surface: #ffffff;
+  --surface-2: #eef1f6;
+  --border: #d3d9e3;
+  --text: #141821;
+  --muted: #4a5366;
+  --accent: #1d5fd1;
+  --pass: #17764a;
+  --gate: #8a4b00;
+}
+
+:root[data-theme="light"] .b3d-stage {
+  background: radial-gradient(120% 120% at 60% 20%, #ffffff 0%, #f4f6fa 70%);
+}
+:root[data-theme="light"] .b3d-track { background: #e3e7ee; }
+:root[data-theme="light"] .b3d-btn:hover { background: #e4e9f2; border-color: #b8c1d1; }
+:root[data-theme="light"] .b3d-readout { background: rgba(255, 255, 255, 0.92); }
+:root[data-theme="light"] .b3d-error { color: #b42318; }
+:root[data-theme="light"] .b3d-verdict-fail { color: #b42318; }
+:root[data-theme="light"] .b3d-tag-measured { border-color: #17764a; }
+:root[data-theme="light"] .b3d-tag-illus { border-color: #8a4b00; }
+:root[data-theme="light"] .b3d-badge { color: #ffffff; }
+:root[data-theme="light"] .b3d-badge-fail { background: #b42318; color: #ffffff; }
+
+/* Muted notes use the muted token in both themes (the old fixed grey was below 4.5:1 on dark). */
+.b3d-note, .b3d-legend, .b3d-row-timed .b3d-row-name::after { color: var(--muted); }
+
+#statusHost { grid-area: status; }
+
+/* Pressed state for toggles and choices. */
+.b3d-btn[aria-pressed="true"] {
+  background: rgba(127, 178, 255, 0.16);
+  border-color: var(--accent);
+  color: var(--text);
+}
+.b3d-btn:focus-visible,
+.b3d-row:focus-visible,
+.b3d-section > summary:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.b3d-btn:active { transform: translateY(1px); }
+
+.b3d-title-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.b3d-title-row .b3d-title { flex: 1 1 auto; }
+.b3d-theme-btn { flex: 0 0 auto; width: auto; }
+.b3d-icon { display: inline-block; width: 1em; text-align: center; }
+
+.b3d-block { display: flex; flex-direction: column; gap: 8px; }
+.b3d-verdict { margin: 0; font-size: 13px; font-weight: 650; color: var(--pass); }
+.b3d-verdict-fail { color: #ff9c9c; }
+.b3d-note-block { margin: 0; font-size: 11px; line-height: 1.45; color: var(--muted); }
+.b3d-over { color: var(--gate); }
+
+/* Collapsible sections. */
+.b3d-section { display: flex; flex-direction: column; gap: 8px; }
+.b3d-section > summary {
+  cursor: pointer;
+  list-style: none;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 4px 8px;
+  padding: 2px 0;
+}
+.b3d-section > summary::-webkit-details-marker { display: none; }
+.b3d-section > summary::before {
+  content: '▸';
+  color: var(--muted);
+  margin-right: 6px;
+  transition: transform 0.15s ease;
+  display: inline-block;
+}
+.b3d-section[open] > summary::before { transform: rotate(90deg); }
+.b3d-summary-text { font-size: 10.5px; color: var(--muted); }
+.b3d-summary { min-width: 0; }
+
+.b3d-tag {
+  display: inline-block;
+  align-self: flex-start;
+  font-size: 10px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  padding: 2px 7px;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+  color: var(--muted);
+}
+.b3d-tag-measured { color: var(--pass); border-color: #2f6b4f; }
+.b3d-tag-illus { color: var(--gate); border-color: #6b4f2f; }
+
+.b3d-legend-row { display: flex; flex-wrap: wrap; gap: 6px 12px; margin-top: 0; }
+.b3d-legend-item { display: inline-flex; align-items: center; font-size: 10.5px; color: var(--muted); }
+.b3d-swatch { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 6px; }
+
+.b3d-chart { width: 100%; }
+.b3d-chart svg { display: block; width: 100%; height: auto; }
+
+.b3d-trace { width: 250px; }
+.b3d-trace-head { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+.b3d-trace-head .b3d-readout-title { margin: 0; }
+.b3d-trace-levels { display: flex; flex-direction: column; gap: 4px; margin-top: 8px; font-size: 10.5px; color: var(--muted); }
+.b3d-level { font-variant-numeric: tabular-nums; }
+
+/* Conclusion box (fixed at the top of the panel). */
+.b3d-conclusion {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--pass);
+  background: rgba(88, 214, 141, 0.08);
+}
+.b3d-conclusion-label {
+  font-size: 10.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--muted);
+}
+.b3d-conclusion-line { margin: 0; display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; font-size: 12.5px; font-weight: 600; line-height: 1.4; }
+.b3d-badge {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  padding: 2px 8px;
+  border-radius: 6px;
+  background: var(--pass);
+  color: #0b0c10;
+}
+.b3d-badge-fail { background: #ff9c9c; }
+.b3d-whatis { display: flex; flex-direction: column; gap: 4px; }
+.b3d-whatis-text { margin: 0; }
+
+/* Stage stepper. */
+.b3d-stepper { display: flex; flex-direction: column; gap: 8px; }
+.b3d-stage-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.b3d-btn.b3d-btn-small { flex: 0 0 auto; padding: 6px 9px; }
+.b3d-stage-nums { display: flex; gap: 4px; flex: 1 1 auto; min-width: 140px; }
+.b3d-btn.b3d-stage-num { flex: 1 1 0; padding: 6px 0; min-width: 0; }
+.b3d-stage-caption { display: flex; flex-direction: column; gap: 4px; font-size: 11.5px; line-height: 1.45; }
+.b3d-stage-name { font-weight: 650; }
+.b3d-stage-focus { outline: 2px solid var(--pass); outline-offset: 4px; border-radius: 8px; }
+
+/* Picked-cell inspector (on the stage). */
+.b3d-pick { margin-top: 10px; padding-top: 8px; border-top: 1px solid var(--border); }
+.b3d-pick[hidden] { display: none; }
+.b3d-pick-title { font-weight: 650; font-size: 11.5px; margin-bottom: 4px; }
+
+/* Limits of this page (collapsed). */
+.b3d-limits { margin: 0; padding-left: 16px; display: flex; flex-direction: column; gap: 4px; font-size: 11px; line-height: 1.45; color: var(--muted); }
+
+@media (max-width: 860px) {
+  .b3d-trace { width: 176px; }
+  .b3d-panel { overflow-x: hidden; }
+}

@@ -26,6 +26,7 @@
 #include <cstdlib>
 #include <cstring>
 #include <filesystem>
+#include <system_error>
 #include <limits>
 #include <ostream>
 #include <string_view>
@@ -232,6 +233,12 @@ bool CollectionLoopModel::SetMesh(nosp::render::MeshData&& mesh, std::string_vie
 
     collectorOk_ = RunCollector(resolvedPath);
     LoadReplayDataset();
+    if (!datasetOverride_.empty() && !replayDatasetLoaded_) {
+        // An explicit --dataset is never replaced by the default (exit 2 via the shell).
+        std::fprintf(stderr, "collection_loop: --dataset '%s': %s (no fallback to the default dataset)\n",
+                     datasetOverride_.c_str(), replayDatasetStatus_.c_str());
+        return false;
+    }
     Reset();
     return true;
 }
@@ -431,8 +438,17 @@ void CollectionLoopModel::LoadReplayDataset() {
     replayDatasetLoaded_ = false;
     replayDatasetRecords_ = 0;
     replayDatasetCrc_ = 0;
-    replayDatasetPath_ = nosp::render::ResolveAssetPath(
-        ".ignore/benchmark_results/bunny_dataset_5000.nospds");
+    if (!datasetOverride_.empty()) {
+        replayDatasetPath_ = datasetOverride_;
+        std::error_code ec;
+        if (!std::filesystem::is_regular_file(replayDatasetPath_, ec)) {
+            replayDatasetStatus_ = "file not found";
+            return;
+        }
+    } else {
+        replayDatasetPath_ = nosp::render::ResolveAssetPath(
+            ".ignore/benchmark_results/bunny_dataset_5000.nospds");
+    }
     if (replayDatasetPath_.empty()) {
         replayDatasetStatus_ = "not present";
         return;
@@ -486,6 +502,7 @@ void CollectionLoopModel::Narrate(NarrationSink& out) const {
         out.FieldF("record depth valid", "%s",
                    (live->viewDepthBestDistance != 0.0f || live->viewDepthBestT != 0.5f) ? "yes"
                                                                                          : "no");
+        out.Field("record depth vs axis", DepthVerdict(*live));
     } else {
         out.Field("record fields", "not written yet");
     }

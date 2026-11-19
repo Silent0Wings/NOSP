@@ -1,7 +1,7 @@
 # Implementation Plan: Path Segment Swap Scheduler (K = 5 cached path-weighted trees, a network predicts when to swap)
 
 **Feature Name:** `path-segment-swap-scheduler`
-**Plan Status:** 🟡 Planned (2026-10-18)
+**Plan Status:** 🟢 Completed — implementation (2026-10-16, build + audit + unit tests; NOT RUN: Gate 1 / training / Gate 2 are tracked by the todo entry `path-segment-swap-scheduler-run`). Deviations: replay = `nosp_swap_scheduler eval`; `write-path` in `nosp_swap_scheduler`; swaps realized at segment granularity (audit finding 1, see `SwapScheduleOracle.hpp`).
 **Backlog entry:** `.ignore/todo/todo.md` → section N (entry `path-segment-swap-scheduler`); mirrored in `.ignore/todo/todo_spatial_splitting.md`, `.ignore/todo/todo_models_ml.md`, `.ignore/todo/todo_raylib_integration.md`
 **Playground:** `playground/26_path_segment_swap_scheduler/` (governed by `playground/PLAYGROUND_RULES.md`; a `Pipeline` declaration on `playground/_shared/pipeline.py`)
 **Depends on:** `path-specialized-partition` (section M: `PathRaySet`, `PathWeightedBuilder`, `.nosppt`; **not built yet**, so it is a hard dependency); `runtime-inference-replay-runner` (replay harness, `RuntimeReplay.hpp`); `dataset-fingerprint-chain` (implemented); `onnxruntime-runtime-bridge` (implemented).

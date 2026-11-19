@@ -1,0 +1,80 @@
+{
+  "nosp_contract": "splat_cutoff_v1",
+  "dataset": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\33_gaussian_splat_view_culling\\quick\\01_dataset\\splat_dataset.csv",
+  "dataset_sha256": "b0993d8dc0c1de91219b826f73c27f204d70617a97524c86ae752412ba30b41a",
+  "smoke": true,
+  "seed": 1337,
+  "epochs_requested": 3,
+  "epochs_run": 3,
+  "best_epoch": 3,
+  "best_val_loss": 0.14580225944519043,
+  "history": [
+    {
+      "epoch": 1,
+      "train_loss": 0.14203855395317078,
+      "val_loss": 0.17955926060676575
+    },
+    {
+      "epoch": 2,
+      "train_loss": 0.11291080713272095,
+      "val_loss": 0.15849587321281433
+    },
+    {
+      "epoch": 3,
+      "train_loss": 0.1024768128991127,
+      "val_loss": 0.14580225944519043
+    }
+  ],
+  "architecture": {
+    "feature_dim": 14,
+    "fourier_bands": 4,
+    "hidden": 128,
+    "depth": 4,
+    "grid_cells": 64
+  },
+  "loss": {
+    "smooth_l1": true,
+    "under_cut_weight": 4.0
+  },
+  "optim": {
+    "adam_lr": 0.001,
+    "weight_decay": 0.0001,
+    "batch": 64
+  },
+  "feature_contract": "pose14_v1",
+  "median_distance": 0.3942963175038517,
+  "split_counts": {
+    "train": 9,
+    "val": 3,
+    "test": 4
+  },
+  "split_rule": {
+    "interleave_modulus": 5,
+    "validation_residue": 1,
+    "polar_cap_half_angle_deg": 25.0,
+    "interleaved_views": 4,
+    "polar_cap_views": 1
+  },
+  "margin": {
+    "quantile": 0.99,
+    "sign": "added to the prediction (safe side = farther cutoff)",
+    "delta_scalar": 0.14955391883772093,
+    "delta_grid": 0.6067207682132721,
+    "calibration": {
+      "scalar_covered_views": 0.6666666666666666,
+      "grid_covered_cells": 0.9895833333333334,
+      "grid_covered_views_all_cells": 0.6666666666666666,
+      "scalar_covered_views_before_margin": 0.6666666666666666
+    }
+  },
+  "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\33_gaussian_splat_view_culling\\quick\\03_train\\splat_cutoff.onnx",
+  "onnx_sha256": "d927cbe78545e4ce3f2dc24ff0fdef88916234d1cab912fa1e9d0913a2b45e8e",
+  "checkpoint": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\33_gaussian_splat_view_culling\\quick\\03_train\\splat_cutoff.pt",
+  "parity": {
+    "rows": 3,
+    "max_abs_err": 1.1920928955078125e-07,
+    "tol": 1e-05
+  },
+  "torch_version": "2.8.0+cpu",
+  "onnx_version": "1.19.1"
+}

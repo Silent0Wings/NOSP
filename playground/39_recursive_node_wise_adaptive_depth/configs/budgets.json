@@ -1,0 +1,9 @@
+{
+  "_comment": "Node caps, split and gate of idea 39, recorded before the first full run (plan Stage 1, Item 3). A cap counts nodes of the predicted tree: s splits make 2s + 1 nodes, so 7 is 3 splits and 15 is 7 splits. gate_node_cap is the cap the gate and the pre-check read; the other cap is reported. The thresholds are the plan's proposal and await owner confirmation; they do not move after the first full run.",
+  "node_caps": [7, 15],
+  "gate_node_cap": 15,
+  "max_levels": 4,
+  "split": {"seed": 1337},
+  "gate_max_ratio": 0.98,
+  "precheck_min_gain_pct": 2.0
+}

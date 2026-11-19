@@ -66,11 +66,10 @@ Each finding gets an ID, a severity (Critical / High / Medium / Low), and a loca
 
 Write one Markdown file per audit.
 
-- **Filename:** `audit_[YYYYMMDD-HHMMSS]_[Title_Subject].md`
-  - Use the current local time. Get it from the system clock (e.g. `date +%Y%m%d-%H%M%S`). Never invent it.
-  - Make `Title_Subject` ASCII, with words joined by underscores and no spaces or special characters.
-  - Example: `audit_20261001-204900_Camera_Ray_Generation.md`
-- **Location:** `./audits/` (create it if missing), unless the user specifies otherwise.
+- **Filename:** `audit_[YYYY-MM-DD_HHMMSS].md`
+  - Use the current local time. Get it from the system clock (e.g. `Get-Date -Format yyyy-MM-dd_HHmmss`). Never invent it.
+  - Example: `audit_2026-11-10_204900.md`
+- **Location:** `.ignore/audit/` (create it if missing), unless the user specifies otherwise.
 
 ### Report Template
 

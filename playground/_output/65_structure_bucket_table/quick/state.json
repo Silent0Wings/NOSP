@@ -1,0 +1,100 @@
+{
+  "fingerprint": "6c8dbfd822cd4cbd",
+  "stages": {
+    "poses": {
+      "outputs": {
+        "poses": {
+          "bunny": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\65_structure_bucket_table\\quick\\01_poses\\bunny_poses.csv",
+          "dragon_res4": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\65_structure_bucket_table\\quick\\01_poses\\dragon_res4_poses.csv",
+          "dragon_res3": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\65_structure_bucket_table\\quick\\01_poses\\dragon_res3_poses.csv"
+        }
+      },
+      "seconds": 0.3,
+      "metrics": {
+        "poses_per_mesh": 180
+      },
+      "code_sha256": "401508b0c89091f44696c7be3da06e7218c3ad00836a4209d880c7979113e3ce",
+      "finished_utc": "2026-11-08T18:11:03+00:00",
+      "binaries": [
+        {
+          "path": "build/bin/nosp_datagen.exe",
+          "sha256": "425c141c75cae0891210c0655d7541c44fc77960fe026352b7f8d1ae41872875",
+          "stage": "poses"
+        }
+      ]
+    },
+    "select": {
+      "outputs": {
+        "sidecars": {
+          "bunny": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\65_structure_bucket_table\\quick\\02_select\\bunny\\structures.nospstruct",
+          "dragon_res4": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\65_structure_bucket_table\\quick\\02_select\\dragon_res4\\structures.nospstruct",
+          "dragon_res3": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\65_structure_bucket_table\\quick\\02_select\\dragon_res3\\structures.nospstruct"
+        }
+      },
+      "seconds": 58.1,
+      "metrics": {},
+      "code_sha256": "401508b0c89091f44696c7be3da06e7218c3ad00836a4209d880c7979113e3ce",
+      "finished_utc": "2026-11-08T18:12:02+00:00",
+      "binaries": [
+        {
+          "path": "build/bin/nosp_structsel.exe",
+          "sha256": "bbe89e9d701482a2df6dacf2fc2f985325047d174460b1bc3b00c6fe04f523b1",
+          "stage": "select"
+        }
+      ]
+    },
+    "score": {
+      "outputs": {
+        "scores": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\65_structure_bucket_table\\quick\\03_score\\scores.json"
+      },
+      "seconds": 0.1,
+      "metrics": {
+        "ratio_vs_best_single_bunny_interleaved": 0.959361,
+        "ci_high_bunny_interleaved": 1.0,
+        "table_vs_sah_bunny_interleaved": 0.90169,
+        "oracle_vs_best_single_bunny_interleaved": 0.947919,
+        "time_priced_vs_best_single_bunny_interleaved": 1.034024,
+        "ratio_vs_best_single_bunny_cap_holdout": 1.039707,
+        "ci_high_bunny_cap_holdout": 1.078981,
+        "table_vs_sah_bunny_cap_holdout": 0.969191,
+        "oracle_vs_best_single_bunny_cap_holdout": 0.998893,
+        "time_priced_vs_best_single_bunny_cap_holdout": 1.255075,
+        "ratio_vs_best_single_dragon_res4_interleaved": 0.977344,
+        "ci_high_dragon_res4_interleaved": 1.001703,
+        "table_vs_sah_dragon_res4_interleaved": 0.947633,
+        "oracle_vs_best_single_dragon_res4_interleaved": 0.914331,
+        "ratio_vs_best_single_dragon_res4_cap_holdout": 1.0,
+        "ci_high_dragon_res4_cap_holdout": 1.0,
+        "table_vs_sah_dragon_res4_cap_holdout": 0.981238,
+        "oracle_vs_best_single_dragon_res4_cap_holdout": 0.991701,
+        "ratio_vs_best_single_dragon_res3_interleaved": 0.999696,
+        "ci_high_dragon_res3_interleaved": 1.0,
+        "table_vs_sah_dragon_res3_interleaved": 0.777344,
+        "oracle_vs_best_single_dragon_res3_interleaved": 0.975057,
+        "ratio_vs_best_single_dragon_res3_cap_holdout": 1.004769,
+        "ci_high_dragon_res3_cap_holdout": 1.009246,
+        "table_vs_sah_dragon_res3_cap_holdout": 0.824694,
+        "oracle_vs_best_single_dragon_res3_cap_holdout": 0.994905
+      },
+      "code_sha256": "401508b0c89091f44696c7be3da06e7218c3ad00836a4209d880c7979113e3ce",
+      "finished_utc": "2026-11-08T18:12:02+00:00",
+      "binaries": []
+    },
+    "summary": {
+      "outputs": {
+        "_decision": {
+          "verdict": "FAIL",
+          "passed": 1,
+          "total": 6,
+          "report": "04_summary/gate_summary.md",
+          "detail": "every mesh x split must satisfy ratio_vs_best_single <= 0.97: 1/6 pass; Gate declared by the owner on 2026-11-08 (owner_decisions.md, round 10), before any code or run"
+        }
+      },
+      "seconds": 0.0,
+      "metrics": {},
+      "code_sha256": "401508b0c89091f44696c7be3da06e7218c3ad00836a4209d880c7979113e3ce",
+      "finished_utc": "2026-11-08T18:12:02+00:00",
+      "binaries": []
+    }
+  }
+}

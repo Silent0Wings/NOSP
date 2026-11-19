@@ -1,0 +1,166 @@
+{
+  "fingerprint": "0c94fcb524e4db7b",
+  "stages": {
+    "build_check": {
+      "outputs": {
+        "collect_exe": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\build\\bin\\dsb_collect.exe",
+        "bench_exe": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\build\\bin\\dsb_bench.exe"
+      },
+      "seconds": 1.7,
+      "metrics": {},
+      "code_sha256": "f8aa1e25c6869cd632d67693af6e625c6a402edadde7b30de6c692749244240a",
+      "finished_utc": "2026-11-03T23:33:38+00:00",
+      "binaries": []
+    },
+    "collect_train_variants": {
+      "outputs": {
+        "train_dsb": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\34_directional_scene_buckets\\quick\\02_collect_train_variants\\train.nospdsb",
+        "variants_json": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\34_directional_scene_buckets\\quick\\02_collect_train_variants\\variants.json",
+        "dataset": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\34_directional_scene_buckets\\quick\\02_collect_train_variants\\train.nospdsb"
+      },
+      "seconds": 170.0,
+      "metrics": {},
+      "code_sha256": "f8aa1e25c6869cd632d67693af6e625c6a402edadde7b30de6c692749244240a",
+      "finished_utc": "2026-11-03T23:36:28+00:00",
+      "binaries": [
+        {
+          "path": "build/bin/dsb_collect.exe",
+          "sha256": "a3603148a8ec5be25c4b045b3f72b727f0b548bd85dec351de4ed216a2933aaf",
+          "stage": "collect_train_variants"
+        }
+      ]
+    },
+    "collect_benchmark": {
+      "outputs": {
+        "benchmark_dsb": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\34_directional_scene_buckets\\quick\\03_collect_benchmark\\benchmark.nospdsb",
+        "heldout_dsb": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\34_directional_scene_buckets\\quick\\03_collect_benchmark\\heldout.nospdsb"
+      },
+      "seconds": 288.5,
+      "metrics": {},
+      "code_sha256": "f8aa1e25c6869cd632d67693af6e625c6a402edadde7b30de6c692749244240a",
+      "finished_utc": "2026-11-03T23:41:16+00:00",
+      "binaries": [
+        {
+          "path": "build/bin/dsb_collect.exe",
+          "sha256": "a3603148a8ec5be25c4b045b3f72b727f0b548bd85dec351de4ed216a2933aaf",
+          "stage": "collect_benchmark"
+        }
+      ]
+    },
+    "gate0": {
+      "outputs": {
+        "gate0_json": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\34_directional_scene_buckets\\quick\\04_gate0\\gate0.json",
+        "gate0_pooled_improvement": 0.07524957454930103
+      },
+      "seconds": 0.0,
+      "metrics": {
+        "gate0_pooled_improvement": 0.07524957454930103,
+        "gate0_improvement_S01": 0.052867176525516646,
+        "gate0_improvement_S03": 0.08913712095340098
+      },
+      "code_sha256": "f8aa1e25c6869cd632d67693af6e625c6a402edadde7b30de6c692749244240a",
+      "finished_utc": "2026-11-03T23:41:16+00:00",
+      "binaries": [
+        {
+          "path": "build/bin/dsb_collect.exe",
+          "sha256": "a3603148a8ec5be25c4b045b3f72b727f0b548bd85dec351de4ed216a2933aaf",
+          "stage": "gate0"
+        }
+      ]
+    },
+    "train": {
+      "outputs": {
+        "train_dir": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\34_directional_scene_buckets\\quick\\05_train",
+        "train_seeds": [
+          0
+        ],
+        "train_metrics": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\34_directional_scene_buckets\\quick\\05_train\\metrics.json",
+        "train_rows": 36
+      },
+      "seconds": 3.5,
+      "metrics": {
+        "train_tie_acc_seed0": 0.3333333333333333
+      },
+      "code_sha256": "f8aa1e25c6869cd632d67693af6e625c6a402edadde7b30de6c692749244240a",
+      "finished_utc": "2026-11-03T23:41:20+00:00",
+      "binaries": []
+    },
+    "export": {
+      "outputs": {
+        "onnx_models": [
+          "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\34_directional_scene_buckets\\quick\\06_export\\model_d_seed0.onnx"
+        ],
+        "onnx_sha256": [
+          "c713f47fa4ce70987127171f1ebc11149cbd9b079bad76620a601c8ba694b22e"
+        ]
+      },
+      "seconds": 2.7,
+      "metrics": {},
+      "code_sha256": "f8aa1e25c6869cd632d67693af6e625c6a402edadde7b30de6c692749244240a",
+      "finished_utc": "2026-11-03T23:41:23+00:00",
+      "binaries": []
+    },
+    "bench": {
+      "outputs": {
+        "bench_dir": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\34_directional_scene_buckets\\quick\\07_bench\\bench",
+        "bench_csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\34_directional_scene_buckets\\quick\\07_bench\\bench\\bench.csv",
+        "bench_json": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\34_directional_scene_buckets\\quick\\07_bench\\bench\\bench.json",
+        "prediction_provenance": [
+          {
+            "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\34_directional_scene_buckets\\quick\\07_bench\\bench\\bench.csv",
+            "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\34_directional_scene_buckets\\quick\\06_export\\model_d_seed0.onnx",
+            "mode": "dsb_scene_start_v1",
+            "rows": 84,
+            "model_sha256": "c713f47fa4ce70987127171f1ebc11149cbd9b079bad76620a601c8ba694b22e",
+            "train_dataset_sha256": "ce72120ef249877e5a9fb921f8ee3d42bcf5d9b03eaabff90c7b63199662b36c",
+            "eval_dataset_sha256": "27df4b5618c2c42adcb0d1cb52cfd96fca1f196e61038ee11cdca308139212b1"
+          }
+        ]
+      },
+      "seconds": 22.5,
+      "metrics": {},
+      "code_sha256": "f8aa1e25c6869cd632d67693af6e625c6a402edadde7b30de6c692749244240a",
+      "finished_utc": "2026-11-03T23:41:45+00:00",
+      "binaries": [
+        {
+          "path": "build/bin/dsb_bench.exe",
+          "sha256": "f27d9f3800545086db0463171fb9f1eee6b7804a2917fc53da626467f4bdbe81",
+          "stage": "bench"
+        }
+      ]
+    },
+    "summary": {
+      "outputs": {
+        "_decision": {
+          "verdict": "PASS",
+          "passed": 1,
+          "total": 1,
+          "report": "reports/summary.md",
+          "detail": "every held-out scene must satisfy pooled_ray_reduction >= 0.05 and ray_worse_frac <= 0.01 and cull_worse_frac <= 0.01: 1/1 pass; Gate 0 passed; REVIEW: E2 is within 1 % of E3 (pooled held-out ray cost): the model adds nothing over the fixed heuristic"
+        },
+        "summary_report": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\34_directional_scene_buckets\\quick\\reports\\summary.md",
+        "heldout_rows": [
+          {
+            "unit": "S08",
+            "pooled_ray_reduction": 0.1085239307056568,
+            "ray_worse_frac": -0.1085239307056568,
+            "cull_worse_frac": -0.2605730064646815
+          }
+        ]
+      },
+      "seconds": 0.0,
+      "metrics": {
+        "e2_vs_e0_ray_pooled_heldout": -0.1085239307056568,
+        "e1_vs_e0_ray_pooled_heldout": -0.11289235252518393,
+        "e3_vs_e0_ray_pooled_heldout": -0.10925211648268585,
+        "e2_vs_e3_ray_pooled_heldout": 0.0008174993064857805,
+        "pooled_ray_reduction_e2_vs_e0": 0.1085239307056568,
+        "ray_worse_frac_S08": -0.1085239307056568,
+        "cull_worse_frac_S08": -0.2605730064646815
+      },
+      "code_sha256": "f8aa1e25c6869cd632d67693af6e625c6a402edadde7b30de6c692749244240a",
+      "finished_utc": "2026-11-03T23:41:45+00:00",
+      "binaries": []
+    }
+  }
+}

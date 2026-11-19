@@ -1,0 +1,13 @@
+{
+  "definition": "1 - sum(direct-optimized P_E ray composite) / sum(static SAH P_E ray composite) over S01..S07 x 6 faces",
+  "mean_row_improvement": 0.07140607281914686,
+  "per_scene": {
+    "S01@E": 0.052867176525516646,
+    "S03@E": 0.08913712095340098
+  },
+  "pooled_improvement": 0.07524957454930103,
+  "rows": 12,
+  "schema": "dsb-gate0-v1",
+  "threshold": 0.05,
+  "verdict": "PASS"
+}

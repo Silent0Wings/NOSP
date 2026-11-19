@@ -1,0 +1,1170 @@
+{
+  "fingerprint": "a020310e5529b212",
+  "stages": {
+    "dataset": {
+      "outputs": {
+        "dataset": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_cache\\datasets\\bunny_v1000_r64_seed1337_shells0.4-1-4.nospds",
+        "units": [
+          {
+            "unit": "seed1337_interleaved",
+            "seed": 1337,
+            "split": "interleaved",
+            "dataset": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_cache\\datasets\\bunny_v1000_r64_seed1337_shells0.4-1-4.nospds",
+            "split_csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\36_onion_kmedoids_prototype_solver\\full\\01_dataset\\seed1337_interleaved\\split.csv",
+            "n": 3000
+          },
+          {
+            "unit": "seed1337_cap_holdout",
+            "seed": 1337,
+            "split": "cap_holdout",
+            "dataset": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_cache\\datasets\\bunny_v1000_r64_seed1337_shells0.4-1-4.nospds",
+            "split_csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\36_onion_kmedoids_prototype_solver\\full\\01_dataset\\seed1337_cap_holdout\\split.csv",
+            "n": 3000
+          },
+          {
+            "unit": "seed2027_interleaved",
+            "seed": 2027,
+            "split": "interleaved",
+            "dataset": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_cache\\datasets\\bunny_v1000_r64_seed2027_shells0.4-1-4.nospds",
+            "split_csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\36_onion_kmedoids_prototype_solver\\full\\01_dataset\\seed2027_interleaved\\split.csv",
+            "n": 3000
+          },
+          {
+            "unit": "seed2027_cap_holdout",
+            "seed": 2027,
+            "split": "cap_holdout",
+            "dataset": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_cache\\datasets\\bunny_v1000_r64_seed2027_shells0.4-1-4.nospds",
+            "split_csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\36_onion_kmedoids_prototype_solver\\full\\01_dataset\\seed2027_cap_holdout\\split.csv",
+            "n": 3000
+          },
+          {
+            "unit": "seed4242_interleaved",
+            "seed": 4242,
+            "split": "interleaved",
+            "dataset": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_cache\\datasets\\bunny_v1000_r64_seed4242_shells0.4-1-4.nospds",
+            "split_csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\36_onion_kmedoids_prototype_solver\\full\\01_dataset\\seed4242_interleaved\\split.csv",
+            "n": 3000
+          },
+          {
+            "unit": "seed4242_cap_holdout",
+            "seed": 4242,
+            "split": "cap_holdout",
+            "dataset": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_cache\\datasets\\bunny_v1000_r64_seed4242_shells0.4-1-4.nospds",
+            "split_csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\36_onion_kmedoids_prototype_solver\\full\\01_dataset\\seed4242_cap_holdout\\split.csv",
+            "n": 3000
+          }
+        ]
+      },
+      "seconds": 0.0,
+      "metrics": {},
+      "code_sha256": "40aeade75cbb003977348900e004608bd13de214ed57358f80ea4068ab1d5822",
+      "finished_utc": "2026-11-05T16:34:33+00:00",
+      "binaries": [
+        {
+          "kind": "dataset",
+          "path": "playground/_cache/datasets/bunny_v1000_r64_seed1337_shells0.4-1-4.nospds",
+          "sha256": "2ebb355f2305f69f39e09ecdd3a4a60c876beadca93e9ba1bc285b7a684d54c3",
+          "generator": "build/bin/nosp_datagen.exe",
+          "generator_sha256": "425c141c75cae0891210c0655d7541c44fc77960fe026352b7f8d1ae41872875",
+          "source": "cached",
+          "stage": "dataset"
+        },
+        {
+          "kind": "dataset",
+          "path": "playground/_cache/datasets/bunny_v1000_r64_seed2027_shells0.4-1-4.nospds",
+          "sha256": "2ebb355f2305f69f39e09ecdd3a4a60c876beadca93e9ba1bc285b7a684d54c3",
+          "generator": "build/bin/nosp_datagen.exe",
+          "generator_sha256": "425c141c75cae0891210c0655d7541c44fc77960fe026352b7f8d1ae41872875",
+          "source": "cached",
+          "stage": "dataset"
+        },
+        {
+          "kind": "dataset",
+          "path": "playground/_cache/datasets/bunny_v1000_r64_seed4242_shells0.4-1-4.nospds",
+          "sha256": "2ebb355f2305f69f39e09ecdd3a4a60c876beadca93e9ba1bc285b7a684d54c3",
+          "generator": "build/bin/nosp_datagen.exe",
+          "generator_sha256": "425c141c75cae0891210c0655d7541c44fc77960fe026352b7f8d1ae41872875",
+          "source": "cached",
+          "stage": "dataset"
+        }
+      ]
+    },
+    "cluster": {
+      "outputs": {
+        "fit_rows": [
+          {
+            "unit": "seed1337_interleaved",
+            "clusters": 8,
+            "clusters_used": 8,
+            "distinct_bins_kept": 67,
+            "distinct_winners_train": 92,
+            "epsilon_flat": 0.004999999888241291,
+            "graph_neighbours": 8,
+            "k": 5,
+            "n_excluded_no_plane": 0,
+            "n_prototypes": 350,
+            "n_train": 2100,
+            "pam_cost": 470.10605273226975,
+            "reduction_ratio": 0.16666666666666666,
+            "retention": 0.9700000286102295,
+            "seconds": 1.4482702,
+            "train_served": 795,
+            "train_served_fraction": 0.37857142857142856
+          },
+          {
+            "unit": "seed1337_interleaved",
+            "clusters": 16,
+            "clusters_used": 16,
+            "distinct_bins_kept": 72,
+            "distinct_winners_train": 92,
+            "epsilon_flat": 0.004999999888241291,
+            "graph_neighbours": 8,
+            "k": 5,
+            "n_excluded_no_plane": 0,
+            "n_prototypes": 543,
+            "n_train": 2100,
+            "pam_cost": 228.23025716887787,
+            "reduction_ratio": 0.25857142857142856,
+            "retention": 0.9700000286102295,
+            "seconds": 1.5051405,
+            "train_served": 930,
+            "train_served_fraction": 0.44285714285714284
+          },
+          {
+            "unit": "seed1337_interleaved",
+            "clusters": 32,
+            "clusters_used": 32,
+            "distinct_bins_kept": 80,
+            "distinct_winners_train": 92,
+            "epsilon_flat": 0.004999999888241291,
+            "graph_neighbours": 8,
+            "k": 5,
+            "n_excluded_no_plane": 0,
+            "n_prototypes": 677,
+            "n_train": 2100,
+            "pam_cost": 70.76161125302315,
+            "reduction_ratio": 0.3223809523809524,
+            "retention": 0.9700000286102295,
+            "seconds": 1.5949852,
+            "train_served": 1078,
+            "train_served_fraction": 0.5133333333333333
+          },
+          {
+            "unit": "seed1337_interleaved",
+            "clusters": 64,
+            "clusters_used": 64,
+            "distinct_bins_kept": 84,
+            "distinct_winners_train": 92,
+            "epsilon_flat": 0.004999999888241291,
+            "graph_neighbours": 8,
+            "k": 5,
+            "n_excluded_no_plane": 0,
+            "n_prototypes": 792,
+            "n_train": 2100,
+            "pam_cost": 7.70038115978241,
+            "reduction_ratio": 0.37714285714285717,
+            "retention": 0.9700000286102295,
+            "seconds": 1.8191024,
+            "train_served": 1169,
+            "train_served_fraction": 0.5566666666666666
+          },
+          {
+            "unit": "seed1337_cap_holdout",
+            "clusters": 8,
+            "clusters_used": 8,
+            "distinct_bins_kept": 67,
+            "distinct_winners_train": 87,
+            "epsilon_flat": 0.004999999888241291,
+            "graph_neighbours": 8,
+            "k": 5,
+            "n_excluded_no_plane": 0,
+            "n_prototypes": 389,
+            "n_train": 2100,
+            "pam_cost": 459.88777339970693,
+            "reduction_ratio": 0.18523809523809523,
+            "retention": 0.9700000286102295,
+            "seconds": 1.4539989,
+            "train_served": 920,
+            "train_served_fraction": 0.4380952380952381
+          },
+          {
+            "unit": "seed1337_cap_holdout",
+            "clusters": 16,
+            "clusters_used": 16,
+            "distinct_bins_kept": 73,
+            "distinct_winners_train": 87,
+            "epsilon_flat": 0.004999999888241291,
+            "graph_neighbours": 8,
+            "k": 5,
+            "n_excluded_no_plane": 0,
+            "n_prototypes": 570,
+            "n_train": 2100,
+            "pam_cost": 209.50804134830832,
+            "reduction_ratio": 0.2714285714285714,
+            "retention": 0.9700000286102295,
+            "seconds": 1.5054465,
+            "train_served": 981,
+            "train_served_fraction": 0.46714285714285714
+          },
+          {
+            "unit": "seed1337_cap_holdout",
+            "clusters": 32,
+            "clusters_used": 32,
+            "distinct_bins_kept": 77,
+            "distinct_winners_train": 87,
+            "epsilon_flat": 0.004999999888241291,
+            "graph_neighbours": 8,
+            "k": 5,
+            "n_excluded_no_plane": 0,
+            "n_prototypes": 717,
+            "n_train": 2100,
+            "pam_cost": 57.222414653748274,
+            "reduction_ratio": 0.3414285714285714,
+            "retention": 0.9700000286102295,
+            "seconds": 1.5884812,
+            "train_served": 1073,
+            "train_served_fraction": 0.5109523809523809
+          },
+          {
+            "unit": "seed1337_cap_holdout",
+            "clusters": 64,
+            "clusters_used": 64,
+            "distinct_bins_kept": 80,
+            "distinct_winners_train": 87,
+            "epsilon_flat": 0.004999999888241291,
+            "graph_neighbours": 8,
+            "k": 5,
+            "n_excluded_no_plane": 0,
+            "n_prototypes": 832,
+            "n_train": 2100,
+            "pam_cost": 5.563763499259949,
+            "reduction_ratio": 0.3961904761904762,
+            "retention": 0.9700000286102295,
+            "seconds": 1.8210136,
+            "train_served": 1192,
+            "train_served_fraction": 0.5676190476190476
+          },
+          {
+            "unit": "seed2027_interleaved",
+            "clusters": 8,
+            "clusters_used": 8,
+            "distinct_bins_kept": 70,
+            "distinct_winners_train": 90,
+            "epsilon_flat": 0.004999999888241291,
+            "graph_neighbours": 8,
+            "k": 5,
+            "n_excluded_no_plane": 0,
+            "n_prototypes": 381,
+            "n_train": 2100,
+            "pam_cost": 469.1980644328287,
+            "reduction_ratio": 0.18142857142857144,
+            "retention": 0.9700000286102295,
+            "seconds": 1.4200517,
+            "train_served": 765,
+            "train_served_fraction": 0.36428571428571427
+          },
+          {
+            "unit": "seed2027_interleaved",
+            "clusters": 16,
+            "clusters_used": 16,
+            "distinct_bins_kept": 77,
+            "distinct_winners_train": 90,
+            "epsilon_flat": 0.004999999888241291,
+            "graph_neighbours": 8,
+            "k": 5,
+            "n_excluded_no_plane": 0,
+            "n_prototypes": 556,
+            "n_train": 2100,
+            "pam_cost": 230.37447217898443,
+            "reduction_ratio": 0.26476190476190475,
+            "retention": 0.9700000286102295,
+            "seconds": 1.5091699,
+            "train_served": 945,
+            "train_served_fraction": 0.45
+          },
+          {
+            "unit": "seed2027_interleaved",
+            "clusters": 32,
+            "clusters_used": 32,
+            "distinct_bins_kept": 79,
+            "distinct_winners_train": 90,
+            "epsilon_flat": 0.004999999888241291,
+            "graph_neighbours": 8,
+            "k": 5,
+            "n_excluded_no_plane": 0,
+            "n_prototypes": 722,
+            "n_train": 2100,
+            "pam_cost": 73.30089823901653,
+            "reduction_ratio": 0.3438095238095238,
+            "retention": 0.9700000286102295,
+            "seconds": 1.824824,
+            "train_served": 1076,
+            "train_served_fraction": 0.5123809523809524
+          },
+          {
+            "unit": "seed2027_interleaved",
+            "clusters": 64,
+            "clusters_used": 64,
+            "distinct_bins_kept": 85,
+            "distinct_winners_train": 90,
+            "epsilon_flat": 0.004999999888241291,
+            "graph_neighbours": 8,
+            "k": 5,
+            "n_excluded_no_plane": 0,
+            "n_prototypes": 842,
+            "n_train": 2100,
+            "pam_cost": 7.1130911111831665,
+            "reduction_ratio": 0.40095238095238095,
+            "retention": 0.9700000286102295,
+            "seconds": 2.0258783,
+            "train_served": 1161,
+            "train_served_fraction": 0.5528571428571428
+          },
+          {
+            "unit": "seed2027_cap_holdout",
+            "clusters": 8,
+            "clusters_used": 8,
+            "distinct_bins_kept": 71,
+            "distinct_winners_train": 93,
+            "epsilon_flat": 0.004999999888241291,
+            "graph_neighbours": 8,
+            "k": 5,
+            "n_excluded_no_plane": 0,
+            "n_prototypes": 352,
+            "n_train": 2100,
+            "pam_cost": 461.17015187907964,
+            "reduction_ratio": 0.1676190476190476,
+            "retention": 0.9700000286102295,
+            "seconds": 1.4535284,
+            "train_served": 765,
+            "train_served_fraction": 0.36428571428571427
+          },
+          {
+            "unit": "seed2027_cap_holdout",
+            "clusters": 16,
+            "clusters_used": 16,
+            "distinct_bins_kept": 77,
+            "distinct_winners_train": 93,
+            "epsilon_flat": 0.004999999888241291,
+            "graph_neighbours": 8,
+            "k": 5,
+            "n_excluded_no_plane": 0,
+            "n_prototypes": 522,
+            "n_train": 2100,
+            "pam_cost": 227.94162722863257,
+            "reduction_ratio": 0.24857142857142858,
+            "retention": 0.9700000286102295,
+            "seconds": 1.5405677,
+            "train_served": 879,
+            "train_served_fraction": 0.4185714285714286
+          },
+          {
+            "unit": "seed2027_cap_holdout",
+            "clusters": 32,
+            "clusters_used": 32,
+            "distinct_bins_kept": 83,
+            "distinct_winners_train": 93,
+            "epsilon_flat": 0.004999999888241291,
+            "graph_neighbours": 8,
+            "k": 5,
+            "n_excluded_no_plane": 0,
+            "n_prototypes": 685,
+            "n_train": 2100,
+            "pam_cost": 81.76437786966562,
+            "reduction_ratio": 0.3261904761904762,
+            "retention": 0.9700000286102295,
+            "seconds": 1.7419431,
+            "train_served": 991,
+            "train_served_fraction": 0.4719047619047619
+          },
+          {
+            "unit": "seed2027_cap_holdout",
+            "clusters": 64,
+            "clusters_used": 64,
+            "distinct_bins_kept": 86,
+            "distinct_winners_train": 93,
+            "epsilon_flat": 0.004999999888241291,
+            "graph_neighbours": 8,
+            "k": 5,
+            "n_excluded_no_plane": 0,
+            "n_prototypes": 838,
+            "n_train": 2100,
+            "pam_cost": 10.98099148273468,
+            "reduction_ratio": 0.39904761904761904,
+            "retention": 0.9700000286102295,
+            "seconds": 1.7360592,
+            "train_served": 1148,
+            "train_served_fraction": 0.5466666666666666
+          },
+          {
+            "unit": "seed4242_interleaved",
+            "clusters": 8,
+            "clusters_used": 8,
+            "distinct_bins_kept": 66,
+            "distinct_winners_train": 92,
+            "epsilon_flat": 0.004999999888241291,
+            "graph_neighbours": 8,
+            "k": 5,
+            "n_excluded_no_plane": 0,
+            "n_prototypes": 385,
+            "n_train": 2100,
+            "pam_cost": 469.85883751511574,
+            "reduction_ratio": 0.18333333333333332,
+            "retention": 0.9700000286102295,
+            "seconds": 1.4515097,
+            "train_served": 827,
+            "train_served_fraction": 0.39380952380952383
+          },
+          {
+            "unit": "seed4242_interleaved",
+            "clusters": 16,
+            "clusters_used": 16,
+            "distinct_bins_kept": 77,
+            "distinct_winners_train": 92,
+            "epsilon_flat": 0.004999999888241291,
+            "graph_neighbours": 8,
+            "k": 5,
+            "n_excluded_no_plane": 0,
+            "n_prototypes": 580,
+            "n_train": 2100,
+            "pam_cost": 227.99877568380907,
+            "reduction_ratio": 0.2761904761904762,
+            "retention": 0.9700000286102295,
+            "seconds": 1.6410209,
+            "train_served": 972,
+            "train_served_fraction": 0.46285714285714286
+          },
+          {
+            "unit": "seed4242_interleaved",
+            "clusters": 32,
+            "clusters_used": 32,
+            "distinct_bins_kept": 81,
+            "distinct_winners_train": 92,
+            "epsilon_flat": 0.004999999888241291,
+            "graph_neighbours": 8,
+            "k": 5,
+            "n_excluded_no_plane": 0,
+            "n_prototypes": 722,
+            "n_train": 2100,
+            "pam_cost": 71.54302230477333,
+            "reduction_ratio": 0.3438095238095238,
+            "retention": 0.9700000286102295,
+            "seconds": 1.8617358,
+            "train_served": 1078,
+            "train_served_fraction": 0.5133333333333333
+          },
+          {
+            "unit": "seed4242_interleaved",
+            "clusters": 64,
+            "clusters_used": 64,
+            "distinct_bins_kept": 84,
+            "distinct_winners_train": 92,
+            "epsilon_flat": 0.004999999888241291,
+            "graph_neighbours": 8,
+            "k": 5,
+            "n_excluded_no_plane": 0,
+            "n_prototypes": 866,
+            "n_train": 2100,
+            "pam_cost": 7.118919134140015,
+            "reduction_ratio": 0.4123809523809524,
+            "retention": 0.9700000286102295,
+            "seconds": 1.820557,
+            "train_served": 1202,
+            "train_served_fraction": 0.5723809523809524
+          },
+          {
+            "unit": "seed4242_cap_holdout",
+            "clusters": 8,
+            "clusters_used": 8,
+            "distinct_bins_kept": 74,
+            "distinct_winners_train": 94,
+            "epsilon_flat": 0.004999999888241291,
+            "graph_neighbours": 8,
+            "k": 5,
+            "n_excluded_no_plane": 0,
+            "n_prototypes": 354,
+            "n_train": 2100,
+            "pam_cost": 461.9598773540929,
+            "reduction_ratio": 0.16857142857142857,
+            "retention": 0.9700000286102295,
+            "seconds": 1.4367381,
+            "train_served": 831,
+            "train_served_fraction": 0.39571428571428574
+          },
+          {
+            "unit": "seed4242_cap_holdout",
+            "clusters": 16,
+            "clusters_used": 16,
+            "distinct_bins_kept": 79,
+            "distinct_winners_train": 94,
+            "epsilon_flat": 0.004999999888241291,
+            "graph_neighbours": 8,
+            "k": 5,
+            "n_excluded_no_plane": 0,
+            "n_prototypes": 524,
+            "n_train": 2100,
+            "pam_cost": 229.31863755406812,
+            "reduction_ratio": 0.24952380952380954,
+            "retention": 0.9700000286102295,
+            "seconds": 1.4214825,
+            "train_served": 913,
+            "train_served_fraction": 0.43476190476190474
+          },
+          {
+            "unit": "seed4242_cap_holdout",
+            "clusters": 32,
+            "clusters_used": 32,
+            "distinct_bins_kept": 84,
+            "distinct_winners_train": 94,
+            "epsilon_flat": 0.004999999888241291,
+            "graph_neighbours": 8,
+            "k": 5,
+            "n_excluded_no_plane": 0,
+            "n_prototypes": 682,
+            "n_train": 2100,
+            "pam_cost": 79.75205025821924,
+            "reduction_ratio": 0.32476190476190475,
+            "retention": 0.9700000286102295,
+            "seconds": 1.8883583,
+            "train_served": 1032,
+            "train_served_fraction": 0.49142857142857144
+          },
+          {
+            "unit": "seed4242_cap_holdout",
+            "clusters": 64,
+            "clusters_used": 64,
+            "distinct_bins_kept": 87,
+            "distinct_winners_train": 94,
+            "epsilon_flat": 0.004999999888241291,
+            "graph_neighbours": 8,
+            "k": 5,
+            "n_excluded_no_plane": 0,
+            "n_prototypes": 839,
+            "n_train": 2100,
+            "pam_cost": 11.0801220536232,
+            "reduction_ratio": 0.3995238095238095,
+            "retention": 0.9700000286102295,
+            "seconds": 1.9675615,
+            "train_served": 1159,
+            "train_served_fraction": 0.5519047619047619
+          }
+        ],
+        "models": {
+          "seed1337_interleaved": {
+            "8": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\36_onion_kmedoids_prototype_solver\\full\\02_cluster\\seed1337_interleaved\\K8\\model.nospknn",
+            "16": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\36_onion_kmedoids_prototype_solver\\full\\02_cluster\\seed1337_interleaved\\K16\\model.nospknn",
+            "32": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\36_onion_kmedoids_prototype_solver\\full\\02_cluster\\seed1337_interleaved\\K32\\model.nospknn",
+            "64": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\36_onion_kmedoids_prototype_solver\\full\\02_cluster\\seed1337_interleaved\\K64\\model.nospknn",
+            "condensed": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\36_onion_kmedoids_prototype_solver\\full\\02_cluster\\seed1337_interleaved\\condensed\\model.nospknn"
+          },
+          "seed1337_cap_holdout": {
+            "8": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\36_onion_kmedoids_prototype_solver\\full\\02_cluster\\seed1337_cap_holdout\\K8\\model.nospknn",
+            "16": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\36_onion_kmedoids_prototype_solver\\full\\02_cluster\\seed1337_cap_holdout\\K16\\model.nospknn",
+            "32": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\36_onion_kmedoids_prototype_solver\\full\\02_cluster\\seed1337_cap_holdout\\K32\\model.nospknn",
+            "64": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\36_onion_kmedoids_prototype_solver\\full\\02_cluster\\seed1337_cap_holdout\\K64\\model.nospknn",
+            "condensed": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\36_onion_kmedoids_prototype_solver\\full\\02_cluster\\seed1337_cap_holdout\\condensed\\model.nospknn"
+          },
+          "seed2027_interleaved": {
+            "8": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\36_onion_kmedoids_prototype_solver\\full\\02_cluster\\seed2027_interleaved\\K8\\model.nospknn",
+            "16": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\36_onion_kmedoids_prototype_solver\\full\\02_cluster\\seed2027_interleaved\\K16\\model.nospknn",
+            "32": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\36_onion_kmedoids_prototype_solver\\full\\02_cluster\\seed2027_interleaved\\K32\\model.nospknn",
+            "64": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\36_onion_kmedoids_prototype_solver\\full\\02_cluster\\seed2027_interleaved\\K64\\model.nospknn",
+            "condensed": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\36_onion_kmedoids_prototype_solver\\full\\02_cluster\\seed2027_interleaved\\condensed\\model.nospknn"
+          },
+          "seed2027_cap_holdout": {
+            "8": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\36_onion_kmedoids_prototype_solver\\full\\02_cluster\\seed2027_cap_holdout\\K8\\model.nospknn",
+            "16": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\36_onion_kmedoids_prototype_solver\\full\\02_cluster\\seed2027_cap_holdout\\K16\\model.nospknn",
+            "32": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\36_onion_kmedoids_prototype_solver\\full\\02_cluster\\seed2027_cap_holdout\\K32\\model.nospknn",
+            "64": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\36_onion_kmedoids_prototype_solver\\full\\02_cluster\\seed2027_cap_holdout\\K64\\model.nospknn",
+            "condensed": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\36_onion_kmedoids_prototype_solver\\full\\02_cluster\\seed2027_cap_holdout\\condensed\\model.nospknn"
+          },
+          "seed4242_interleaved": {
+            "8": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\36_onion_kmedoids_prototype_solver\\full\\02_cluster\\seed4242_interleaved\\K8\\model.nospknn",
+            "16": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\36_onion_kmedoids_prototype_solver\\full\\02_cluster\\seed4242_interleaved\\K16\\model.nospknn",
+            "32": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\36_onion_kmedoids_prototype_solver\\full\\02_cluster\\seed4242_interleaved\\K32\\model.nospknn",
+            "64": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\36_onion_kmedoids_prototype_solver\\full\\02_cluster\\seed4242_interleaved\\K64\\model.nospknn",
+            "condensed": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\36_onion_kmedoids_prototype_solver\\full\\02_cluster\\seed4242_interleaved\\condensed\\model.nospknn"
+          },
+          "seed4242_cap_holdout": {
+            "8": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\36_onion_kmedoids_prototype_solver\\full\\02_cluster\\seed4242_cap_holdout\\K8\\model.nospknn",
+            "16": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\36_onion_kmedoids_prototype_solver\\full\\02_cluster\\seed4242_cap_holdout\\K16\\model.nospknn",
+            "32": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\36_onion_kmedoids_prototype_solver\\full\\02_cluster\\seed4242_cap_holdout\\K32\\model.nospknn",
+            "64": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\36_onion_kmedoids_prototype_solver\\full\\02_cluster\\seed4242_cap_holdout\\K64\\model.nospknn",
+            "condensed": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\36_onion_kmedoids_prototype_solver\\full\\02_cluster\\seed4242_cap_holdout\\condensed\\model.nospknn"
+          }
+        },
+        "reference_rows": [
+          {
+            "unit": "seed1337_interleaved",
+            "distinct_bins_kept": 85,
+            "distinct_winners_train": 92,
+            "epsilon_flat": 0.004999999888241291,
+            "invariant_ok": true,
+            "k": 5,
+            "n_kept": 1152,
+            "n_train": 2100,
+            "n_unremovable": 11,
+            "n_unserved": 328,
+            "order_seed": 0,
+            "passes": 1017,
+            "reduction_ratio": 0.5485714285714286,
+            "retention": 0.9700000286102295,
+            "seconds": 0.5717927
+          },
+          {
+            "unit": "seed1337_cap_holdout",
+            "distinct_bins_kept": 84,
+            "distinct_winners_train": 87,
+            "epsilon_flat": 0.004999999888241291,
+            "invariant_ok": true,
+            "k": 5,
+            "n_kept": 1120,
+            "n_train": 2100,
+            "n_unremovable": 9,
+            "n_unserved": 309,
+            "order_seed": 0,
+            "passes": 1043,
+            "reduction_ratio": 0.5333333333333333,
+            "retention": 0.9700000286102295,
+            "seconds": 0.4905676
+          },
+          {
+            "unit": "seed2027_interleaved",
+            "distinct_bins_kept": 87,
+            "distinct_winners_train": 90,
+            "epsilon_flat": 0.004999999888241291,
+            "invariant_ok": true,
+            "k": 5,
+            "n_kept": 1148,
+            "n_train": 2100,
+            "n_unremovable": 9,
+            "n_unserved": 322,
+            "order_seed": 0,
+            "passes": 1025,
+            "reduction_ratio": 0.5466666666666666,
+            "retention": 0.9700000286102295,
+            "seconds": 0.4893019
+          },
+          {
+            "unit": "seed2027_cap_holdout",
+            "distinct_bins_kept": 91,
+            "distinct_winners_train": 93,
+            "epsilon_flat": 0.004999999888241291,
+            "invariant_ok": true,
+            "k": 5,
+            "n_kept": 1136,
+            "n_train": 2100,
+            "n_unremovable": 7,
+            "n_unserved": 343,
+            "order_seed": 0,
+            "passes": 1024,
+            "reduction_ratio": 0.540952380952381,
+            "retention": 0.9700000286102295,
+            "seconds": 0.5194608
+          },
+          {
+            "unit": "seed4242_interleaved",
+            "distinct_bins_kept": 92,
+            "distinct_winners_train": 92,
+            "epsilon_flat": 0.004999999888241291,
+            "invariant_ok": true,
+            "k": 5,
+            "n_kept": 1167,
+            "n_train": 2100,
+            "n_unremovable": 7,
+            "n_unserved": 335,
+            "order_seed": 0,
+            "passes": 1008,
+            "reduction_ratio": 0.5557142857142857,
+            "retention": 0.9700000286102295,
+            "seconds": 0.5761802
+          },
+          {
+            "unit": "seed4242_cap_holdout",
+            "distinct_bins_kept": 93,
+            "distinct_winners_train": 94,
+            "epsilon_flat": 0.004999999888241291,
+            "invariant_ok": true,
+            "k": 5,
+            "n_kept": 1150,
+            "n_train": 2100,
+            "n_unremovable": 8,
+            "n_unserved": 341,
+            "order_seed": 0,
+            "passes": 1014,
+            "reduction_ratio": 0.5476190476190477,
+            "retention": 0.9700000286102295,
+            "seconds": 0.5027775
+          }
+        ]
+      },
+      "seconds": 43.7,
+      "metrics": {},
+      "code_sha256": "40aeade75cbb003977348900e004608bd13de214ed57358f80ea4068ab1d5822",
+      "finished_utc": "2026-11-05T16:35:17+00:00",
+      "binaries": [
+        {
+          "path": "build/bin/nosp_onion_kmedoids.exe",
+          "sha256": "dadef5b2a09a817a28efdc3509b86e04792c2b0ce939346c509da4f9be756fc9",
+          "stage": "cluster"
+        },
+        {
+          "path": "build/bin/nosp_knn_prototype.exe",
+          "sha256": "4fb02461507270e016b8f58fd72d49ec31d76a3ad1b0fe3f45fa46583ec675e7",
+          "stage": "cluster"
+        }
+      ]
+    },
+    "calibrate": {
+      "outputs": {
+        "thresholds": {
+          "seed1337_interleaved": {
+            "8": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\36_onion_kmedoids_prototype_solver\\full\\03_calibrate\\seed1337_interleaved\\8\\thresholds.json",
+            "16": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\36_onion_kmedoids_prototype_solver\\full\\03_calibrate\\seed1337_interleaved\\16\\thresholds.json",
+            "32": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\36_onion_kmedoids_prototype_solver\\full\\03_calibrate\\seed1337_interleaved\\32\\thresholds.json",
+            "64": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\36_onion_kmedoids_prototype_solver\\full\\03_calibrate\\seed1337_interleaved\\64\\thresholds.json",
+            "condensed": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\36_onion_kmedoids_prototype_solver\\full\\03_calibrate\\seed1337_interleaved\\condensed\\thresholds.json"
+          },
+          "seed1337_cap_holdout": {
+            "8": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\36_onion_kmedoids_prototype_solver\\full\\03_calibrate\\seed1337_cap_holdout\\8\\thresholds.json",
+            "16": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\36_onion_kmedoids_prototype_solver\\full\\03_calibrate\\seed1337_cap_holdout\\16\\thresholds.json",
+            "32": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\36_onion_kmedoids_prototype_solver\\full\\03_calibrate\\seed1337_cap_holdout\\32\\thresholds.json",
+            "64": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\36_onion_kmedoids_prototype_solver\\full\\03_calibrate\\seed1337_cap_holdout\\64\\thresholds.json",
+            "condensed": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\36_onion_kmedoids_prototype_solver\\full\\03_calibrate\\seed1337_cap_holdout\\condensed\\thresholds.json"
+          },
+          "seed2027_interleaved": {
+            "8": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\36_onion_kmedoids_prototype_solver\\full\\03_calibrate\\seed2027_interleaved\\8\\thresholds.json",
+            "16": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\36_onion_kmedoids_prototype_solver\\full\\03_calibrate\\seed2027_interleaved\\16\\thresholds.json",
+            "32": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\36_onion_kmedoids_prototype_solver\\full\\03_calibrate\\seed2027_interleaved\\32\\thresholds.json",
+            "64": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\36_onion_kmedoids_prototype_solver\\full\\03_calibrate\\seed2027_interleaved\\64\\thresholds.json",
+            "condensed": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\36_onion_kmedoids_prototype_solver\\full\\03_calibrate\\seed2027_interleaved\\condensed\\thresholds.json"
+          },
+          "seed2027_cap_holdout": {
+            "8": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\36_onion_kmedoids_prototype_solver\\full\\03_calibrate\\seed2027_cap_holdout\\8\\thresholds.json",
+            "16": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\36_onion_kmedoids_prototype_solver\\full\\03_calibrate\\seed2027_cap_holdout\\16\\thresholds.json",
+            "32": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\36_onion_kmedoids_prototype_solver\\full\\03_calibrate\\seed2027_cap_holdout\\32\\thresholds.json",
+            "64": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\36_onion_kmedoids_prototype_solver\\full\\03_calibrate\\seed2027_cap_holdout\\64\\thresholds.json",
+            "condensed": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\36_onion_kmedoids_prototype_solver\\full\\03_calibrate\\seed2027_cap_holdout\\condensed\\thresholds.json"
+          },
+          "seed4242_interleaved": {
+            "8": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\36_onion_kmedoids_prototype_solver\\full\\03_calibrate\\seed4242_interleaved\\8\\thresholds.json",
+            "16": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\36_onion_kmedoids_prototype_solver\\full\\03_calibrate\\seed4242_interleaved\\16\\thresholds.json",
+            "32": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\36_onion_kmedoids_prototype_solver\\full\\03_calibrate\\seed4242_interleaved\\32\\thresholds.json",
+            "64": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\36_onion_kmedoids_prototype_solver\\full\\03_calibrate\\seed4242_interleaved\\64\\thresholds.json",
+            "condensed": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\36_onion_kmedoids_prototype_solver\\full\\03_calibrate\\seed4242_interleaved\\condensed\\thresholds.json"
+          },
+          "seed4242_cap_holdout": {
+            "8": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\36_onion_kmedoids_prototype_solver\\full\\03_calibrate\\seed4242_cap_holdout\\8\\thresholds.json",
+            "16": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\36_onion_kmedoids_prototype_solver\\full\\03_calibrate\\seed4242_cap_holdout\\16\\thresholds.json",
+            "32": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\36_onion_kmedoids_prototype_solver\\full\\03_calibrate\\seed4242_cap_holdout\\32\\thresholds.json",
+            "64": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\36_onion_kmedoids_prototype_solver\\full\\03_calibrate\\seed4242_cap_holdout\\64\\thresholds.json",
+            "condensed": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\36_onion_kmedoids_prototype_solver\\full\\03_calibrate\\seed4242_cap_holdout\\condensed\\thresholds.json"
+          }
+        },
+        "sweep_rows": [
+          {
+            "unit": "seed1337_interleaved",
+            "clusters": 8,
+            "n_prototypes": 350,
+            "feasible": false,
+            "calib_hit_rate": 0.0,
+            "calib_precision": null
+          },
+          {
+            "unit": "seed1337_interleaved",
+            "clusters": 16,
+            "n_prototypes": 543,
+            "feasible": false,
+            "calib_hit_rate": 0.0,
+            "calib_precision": null
+          },
+          {
+            "unit": "seed1337_interleaved",
+            "clusters": 32,
+            "n_prototypes": 677,
+            "feasible": false,
+            "calib_hit_rate": 0.0,
+            "calib_precision": null
+          },
+          {
+            "unit": "seed1337_interleaved",
+            "clusters": 64,
+            "n_prototypes": 792,
+            "feasible": false,
+            "calib_hit_rate": 0.0,
+            "calib_precision": null
+          },
+          {
+            "unit": "seed1337_cap_holdout",
+            "clusters": 8,
+            "n_prototypes": 389,
+            "feasible": false,
+            "calib_hit_rate": 0.0,
+            "calib_precision": null
+          },
+          {
+            "unit": "seed1337_cap_holdout",
+            "clusters": 16,
+            "n_prototypes": 570,
+            "feasible": false,
+            "calib_hit_rate": 0.0,
+            "calib_precision": null
+          },
+          {
+            "unit": "seed1337_cap_holdout",
+            "clusters": 32,
+            "n_prototypes": 717,
+            "feasible": false,
+            "calib_hit_rate": 0.0,
+            "calib_precision": null
+          },
+          {
+            "unit": "seed1337_cap_holdout",
+            "clusters": 64,
+            "n_prototypes": 832,
+            "feasible": false,
+            "calib_hit_rate": 0.0,
+            "calib_precision": null
+          },
+          {
+            "unit": "seed2027_interleaved",
+            "clusters": 8,
+            "n_prototypes": 381,
+            "feasible": false,
+            "calib_hit_rate": 0.0,
+            "calib_precision": null
+          },
+          {
+            "unit": "seed2027_interleaved",
+            "clusters": 16,
+            "n_prototypes": 556,
+            "feasible": false,
+            "calib_hit_rate": 0.0,
+            "calib_precision": null
+          },
+          {
+            "unit": "seed2027_interleaved",
+            "clusters": 32,
+            "n_prototypes": 722,
+            "feasible": false,
+            "calib_hit_rate": 0.0,
+            "calib_precision": null
+          },
+          {
+            "unit": "seed2027_interleaved",
+            "clusters": 64,
+            "n_prototypes": 842,
+            "feasible": false,
+            "calib_hit_rate": 0.0,
+            "calib_precision": null
+          },
+          {
+            "unit": "seed2027_cap_holdout",
+            "clusters": 8,
+            "n_prototypes": 352,
+            "feasible": false,
+            "calib_hit_rate": 0.0,
+            "calib_precision": null
+          },
+          {
+            "unit": "seed2027_cap_holdout",
+            "clusters": 16,
+            "n_prototypes": 522,
+            "feasible": false,
+            "calib_hit_rate": 0.0,
+            "calib_precision": null
+          },
+          {
+            "unit": "seed2027_cap_holdout",
+            "clusters": 32,
+            "n_prototypes": 685,
+            "feasible": false,
+            "calib_hit_rate": 0.0,
+            "calib_precision": null
+          },
+          {
+            "unit": "seed2027_cap_holdout",
+            "clusters": 64,
+            "n_prototypes": 838,
+            "feasible": false,
+            "calib_hit_rate": 0.0,
+            "calib_precision": null
+          },
+          {
+            "unit": "seed4242_interleaved",
+            "clusters": 8,
+            "n_prototypes": 385,
+            "feasible": false,
+            "calib_hit_rate": 0.0,
+            "calib_precision": null
+          },
+          {
+            "unit": "seed4242_interleaved",
+            "clusters": 16,
+            "n_prototypes": 580,
+            "feasible": false,
+            "calib_hit_rate": 0.0,
+            "calib_precision": null
+          },
+          {
+            "unit": "seed4242_interleaved",
+            "clusters": 32,
+            "n_prototypes": 722,
+            "feasible": false,
+            "calib_hit_rate": 0.0,
+            "calib_precision": null
+          },
+          {
+            "unit": "seed4242_interleaved",
+            "clusters": 64,
+            "n_prototypes": 866,
+            "feasible": false,
+            "calib_hit_rate": 0.0,
+            "calib_precision": null
+          },
+          {
+            "unit": "seed4242_cap_holdout",
+            "clusters": 8,
+            "n_prototypes": 354,
+            "feasible": false,
+            "calib_hit_rate": 0.0,
+            "calib_precision": null
+          },
+          {
+            "unit": "seed4242_cap_holdout",
+            "clusters": 16,
+            "n_prototypes": 524,
+            "feasible": false,
+            "calib_hit_rate": 0.0,
+            "calib_precision": null
+          },
+          {
+            "unit": "seed4242_cap_holdout",
+            "clusters": 32,
+            "n_prototypes": 682,
+            "feasible": false,
+            "calib_hit_rate": 0.0,
+            "calib_precision": null
+          },
+          {
+            "unit": "seed4242_cap_holdout",
+            "clusters": 64,
+            "n_prototypes": 839,
+            "feasible": false,
+            "calib_hit_rate": 0.0,
+            "calib_precision": null
+          }
+        ],
+        "chosen": {
+          "seed1337_interleaved": {
+            "unit": "seed1337_interleaved",
+            "clusters": 8,
+            "n_prototypes": 350,
+            "feasible": false,
+            "calib_hit_rate": 0.0,
+            "calib_precision": null
+          },
+          "seed1337_cap_holdout": {
+            "unit": "seed1337_cap_holdout",
+            "clusters": 8,
+            "n_prototypes": 389,
+            "feasible": false,
+            "calib_hit_rate": 0.0,
+            "calib_precision": null
+          },
+          "seed2027_interleaved": {
+            "unit": "seed2027_interleaved",
+            "clusters": 8,
+            "n_prototypes": 381,
+            "feasible": false,
+            "calib_hit_rate": 0.0,
+            "calib_precision": null
+          },
+          "seed2027_cap_holdout": {
+            "unit": "seed2027_cap_holdout",
+            "clusters": 8,
+            "n_prototypes": 352,
+            "feasible": false,
+            "calib_hit_rate": 0.0,
+            "calib_precision": null
+          },
+          "seed4242_interleaved": {
+            "unit": "seed4242_interleaved",
+            "clusters": 8,
+            "n_prototypes": 385,
+            "feasible": false,
+            "calib_hit_rate": 0.0,
+            "calib_precision": null
+          },
+          "seed4242_cap_holdout": {
+            "unit": "seed4242_cap_holdout",
+            "clusters": 8,
+            "n_prototypes": 354,
+            "feasible": false,
+            "calib_hit_rate": 0.0,
+            "calib_precision": null
+          }
+        }
+      },
+      "seconds": 21.0,
+      "metrics": {},
+      "code_sha256": "40aeade75cbb003977348900e004608bd13de214ed57358f80ea4068ab1d5822",
+      "finished_utc": "2026-11-05T16:35:38+00:00",
+      "binaries": [
+        {
+          "path": "build/bin/nosp_knn_prototype.exe",
+          "sha256": "4fb02461507270e016b8f58fd72d49ec31d76a3ad1b0fe3f45fa46583ec675e7",
+          "stage": "calibrate"
+        }
+      ]
+    },
+    "heldout_cpp": {
+      "outputs": {
+        "heldout": {
+          "seed1337_interleaved": {
+            "8": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\36_onion_kmedoids_prototype_solver\\full\\04_heldout_cpp\\seed1337_interleaved\\8\\heldout_summary.csv",
+            "condensed": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\36_onion_kmedoids_prototype_solver\\full\\04_heldout_cpp\\seed1337_interleaved\\condensed\\heldout_summary.csv"
+          },
+          "seed1337_cap_holdout": {
+            "8": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\36_onion_kmedoids_prototype_solver\\full\\04_heldout_cpp\\seed1337_cap_holdout\\8\\heldout_summary.csv",
+            "condensed": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\36_onion_kmedoids_prototype_solver\\full\\04_heldout_cpp\\seed1337_cap_holdout\\condensed\\heldout_summary.csv"
+          },
+          "seed2027_interleaved": {
+            "8": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\36_onion_kmedoids_prototype_solver\\full\\04_heldout_cpp\\seed2027_interleaved\\8\\heldout_summary.csv",
+            "condensed": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\36_onion_kmedoids_prototype_solver\\full\\04_heldout_cpp\\seed2027_interleaved\\condensed\\heldout_summary.csv"
+          },
+          "seed2027_cap_holdout": {
+            "8": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\36_onion_kmedoids_prototype_solver\\full\\04_heldout_cpp\\seed2027_cap_holdout\\8\\heldout_summary.csv",
+            "condensed": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\36_onion_kmedoids_prototype_solver\\full\\04_heldout_cpp\\seed2027_cap_holdout\\condensed\\heldout_summary.csv"
+          },
+          "seed4242_interleaved": {
+            "8": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\36_onion_kmedoids_prototype_solver\\full\\04_heldout_cpp\\seed4242_interleaved\\8\\heldout_summary.csv",
+            "condensed": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\36_onion_kmedoids_prototype_solver\\full\\04_heldout_cpp\\seed4242_interleaved\\condensed\\heldout_summary.csv"
+          },
+          "seed4242_cap_holdout": {
+            "8": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\36_onion_kmedoids_prototype_solver\\full\\04_heldout_cpp\\seed4242_cap_holdout\\8\\heldout_summary.csv",
+            "condensed": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\36_onion_kmedoids_prototype_solver\\full\\04_heldout_cpp\\seed4242_cap_holdout\\condensed\\heldout_summary.csv"
+          }
+        }
+      },
+      "seconds": 186.7,
+      "metrics": {},
+      "code_sha256": "40aeade75cbb003977348900e004608bd13de214ed57358f80ea4068ab1d5822",
+      "finished_utc": "2026-11-05T16:38:45+00:00",
+      "binaries": [
+        {
+          "path": "build/bin/nosp_knn_prototype.exe",
+          "sha256": "4fb02461507270e016b8f58fd72d49ec31d76a3ad1b0fe3f45fa46583ec675e7",
+          "stage": "heldout_cpp"
+        }
+      ]
+    },
+    "paths": {
+      "outputs": {
+        "paths": {
+          "seed1337_interleaved": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\36_onion_kmedoids_prototype_solver\\full\\05_paths\\seed1337_interleaved\\paths\\summary.csv",
+          "seed1337_cap_holdout": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\36_onion_kmedoids_prototype_solver\\full\\05_paths\\seed1337_cap_holdout\\paths\\summary.csv",
+          "seed2027_interleaved": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\36_onion_kmedoids_prototype_solver\\full\\05_paths\\seed2027_interleaved\\paths\\summary.csv",
+          "seed2027_cap_holdout": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\36_onion_kmedoids_prototype_solver\\full\\05_paths\\seed2027_cap_holdout\\paths\\summary.csv",
+          "seed4242_interleaved": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\36_onion_kmedoids_prototype_solver\\full\\05_paths\\seed4242_interleaved\\paths\\summary.csv",
+          "seed4242_cap_holdout": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\36_onion_kmedoids_prototype_solver\\full\\05_paths\\seed4242_cap_holdout\\paths\\summary.csv"
+        },
+        "radius_map": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\36_onion_kmedoids_prototype_solver\\full\\05_paths\\radius_map\\map.nospvrm",
+        "radius_map_missing": false
+      },
+      "seconds": 1199.1,
+      "metrics": {},
+      "code_sha256": "40aeade75cbb003977348900e004608bd13de214ed57358f80ea4068ab1d5822",
+      "finished_utc": "2026-11-05T16:58:44+00:00",
+      "binaries": [
+        {
+          "path": "build/bin/nosp_validity_heatmap.exe",
+          "sha256": "b7efc82e2fb0480e25f39002ce00af3bfa2f1cf3973b5ddad0766e49189e3dc3",
+          "stage": "paths"
+        },
+        {
+          "path": "build/bin/nosp_knn_prototype.exe",
+          "sha256": "4fb02461507270e016b8f58fd72d49ec31d76a3ad1b0fe3f45fa46583ec675e7",
+          "stage": "paths"
+        }
+      ]
+    },
+    "gate": {
+      "outputs": {
+        "gate_rows": [
+          {
+            "unit": "seed1337_interleaved",
+            "clusters": 8,
+            "n_prototypes": 350,
+            "precision_nonflat": null,
+            "hit_rate_nonflat": 0.0,
+            "path_skip_gain_pp": -80.33333329999999,
+            "path_pct_pass_ok": true
+          },
+          {
+            "unit": "seed1337_cap_holdout",
+            "clusters": 8,
+            "n_prototypes": 389,
+            "precision_nonflat": null,
+            "hit_rate_nonflat": 0.0,
+            "path_skip_gain_pp": -80.33333329999999,
+            "path_pct_pass_ok": true
+          },
+          {
+            "unit": "seed2027_interleaved",
+            "clusters": 8,
+            "n_prototypes": 381,
+            "precision_nonflat": null,
+            "hit_rate_nonflat": 0.0,
+            "path_skip_gain_pp": -80.33333329999999,
+            "path_pct_pass_ok": true
+          },
+          {
+            "unit": "seed2027_cap_holdout",
+            "clusters": 8,
+            "n_prototypes": 352,
+            "precision_nonflat": null,
+            "hit_rate_nonflat": 0.0,
+            "path_skip_gain_pp": -80.33333329999999,
+            "path_pct_pass_ok": true
+          },
+          {
+            "unit": "seed4242_interleaved",
+            "clusters": 8,
+            "n_prototypes": 385,
+            "precision_nonflat": null,
+            "hit_rate_nonflat": 0.0,
+            "path_skip_gain_pp": -80.33333329999999,
+            "path_pct_pass_ok": true
+          },
+          {
+            "unit": "seed4242_cap_holdout",
+            "clusters": 8,
+            "n_prototypes": 354,
+            "precision_nonflat": null,
+            "hit_rate_nonflat": 0.0,
+            "path_skip_gain_pp": -80.33333329999999,
+            "path_pct_pass_ok": true
+          }
+        ],
+        "_decision": {
+          "verdict": "FAIL",
+          "passed": 0,
+          "total": 6,
+          "report": "06_gate/reports/kmedoids_prototype_summary.md",
+          "detail": "every seed x split must satisfy precision_nonflat >= 0.97 and hit_rate_nonflat >= 0.35 and path_skip_gain_pp >= 10 and path_pct_pass_ok >= 1: 0/6 pass; gate rows: 6"
+        }
+      },
+      "seconds": 0.0,
+      "metrics": {
+        "min_hit_rate_nonflat": 0.0,
+        "min_path_skip_gain_pp": -80.33333329999999,
+        "mean_prototypes_chosen": 368.5,
+        "units_measured": 6.0
+      },
+      "code_sha256": "40aeade75cbb003977348900e004608bd13de214ed57358f80ea4068ab1d5822",
+      "finished_utc": "2026-11-05T16:58:44+00:00",
+      "binaries": []
+    }
+  }
+}

@@ -1,0 +1,3065 @@
+{
+ "high_depth_complexity": {
+  "mesh": "high_depth_complexity",
+  "gate": {
+   "ratio_vs_backface": 0.9774872912127814,
+   "ci_upper_vs_backface": 0.9992576370189251
+  },
+  "per_seed": [
+   {
+    "seed": 1337,
+    "ratio_vs_backface": 0.9774872912127814,
+    "ci_lower_vs_backface": 0.9557139485423799,
+    "ci_upper_vs_backface": 0.9992576370189251,
+    "ratio_vs_full": 0.9948263118994827,
+    "ci_upper_vs_full": 1.0302125936637923
+   },
+   {
+    "seed": 2024,
+    "ratio_vs_backface": 0.9760348583877996,
+    "ci_lower_vs_backface": 0.9549678341672623,
+    "ci_upper_vs_backface": 0.9970993473531544,
+    "ratio_vs_full": 0.9933481152993349,
+    "ci_upper_vs_full": 1.0266249600348452
+   },
+   {
+    "seed": 7,
+    "ratio_vs_backface": 0.9774872912127814,
+    "ci_lower_vs_backface": 0.9557139485423799,
+    "ci_upper_vs_backface": 0.9992576370189251,
+    "ratio_vs_full": 0.9948263118994827,
+    "ci_upper_vs_full": 1.0302125936637923
+   }
+  ],
+  "backface_vs_full": {
+   "ratio": 1.017738359201774,
+   "ci_lower": 0.9901189214494243,
+   "ci_upper": 1.0502250613487691,
+   "half_width": 0.03005306994967244
+  },
+  "control": {
+   "ratio": 1.0169992609017,
+   "ci_lower": 0.9819879979775128,
+   "ci_upper": 1.0544779691381092,
+   "half_width": 0.036244985580298206
+  },
+  "control_problems": [
+   "high_depth_complexity (full copies): the A/A control's CI half-width is 3.624 %, above 0.500 %; the machine was too noisy, BLOCKED",
+   "high_depth_complexity (full copies): the A/A control's ratio is 1.016999, more than 0.250 % from 1; the timing favours one copy of the tree, BLOCKED"
+  ],
+  "kept_triangles": {
+   "full": 192.0,
+   "full_b": 192.0,
+   "backface": 141.61111111111111,
+   "net_seed1337": 60.44444444444444,
+   "net_seed2024": 56.888888888888886,
+   "net_seed7": 60.44444444444444
+  },
+  "upload": {
+   "full": {
+    "entries": 1,
+    "mean_upload_ns": 505500.0
+   },
+   "full_b": {
+    "entries": 1,
+    "mean_upload_ns": 84800.0
+   },
+   "backface": {
+    "entries": 24,
+    "mean_upload_ns": 128541.66666666667
+   },
+   "net_seed1337": {
+    "entries": 24,
+    "mean_upload_ns": 111345.83333333333
+   },
+   "net_seed2024": {
+    "entries": 2,
+    "mean_upload_ns": 62800.0
+   },
+   "net_seed7": {
+    "entries": 0,
+    "mean_upload_ns": null
+   }
+  },
+  "views": 108,
+  "full_served_views": 0,
+  "igpu": {
+   "error": "high_depth_complexity: --no-discrete run drew on NVIDIA GeForce RTX 3080 Laptop GPU/PCIe/SSE2, not the iGPU: the discrete-GPU exports are compiled into the tool"
+  }
+ },
+ "elongated_diagonal": {
+  "mesh": "elongated_diagonal",
+  "gate": {
+   "ratio_vs_backface": 0.9854227405247813,
+   "ci_upper_vs_backface": 1.0467859100877193
+  },
+  "per_seed": [
+   {
+    "seed": 1337,
+    "ratio_vs_backface": 0.9854227405247813,
+    "ci_lower_vs_backface": 0.9287747336377473,
+    "ci_upper_vs_backface": 1.0467859100877193,
+    "ratio_vs_full": 1.0,
+    "ci_upper_vs_full": 1.046159420289855
+   },
+   {
+    "seed": 2024,
+    "ratio_vs_backface": 0.9795918367346939,
+    "ci_lower_vs_backface": 0.9215646421170094,
+    "ci_upper_vs_backface": 1.0426829268292683,
+    "ratio_vs_full": 0.9940828402366864,
+    "ci_upper_vs_full": 1.04
+   },
+   {
+    "seed": 7,
+    "ratio_vs_backface": 0.9737609329446064,
+    "ci_lower_vs_backface": 0.9148336038961039,
+    "ci_upper_vs_backface": 1.0383480825958702,
+    "ratio_vs_full": 0.9881656804733728,
+    "ci_upper_vs_full": 1.033434650455927
+   }
+  ],
+  "backface_vs_full": {
+   "ratio": 1.014792899408284,
+   "ci_lower": 0.967741935483871,
+   "ci_upper": 1.0638297872340425,
+   "half_width": 0.04804392587508577
+  },
+  "control": {
+   "ratio": 1.0236686390532543,
+   "ci_lower": 0.9688385269121813,
+   "ci_upper": 1.0816326530612246,
+   "half_width": 0.056397063074521636
+  },
+  "control_problems": [
+   "elongated_diagonal (full copies): the A/A control's CI half-width is 5.640 %, above 0.500 %; the machine was too noisy, BLOCKED",
+   "elongated_diagonal (full copies): the A/A control's ratio is 1.023669, more than 0.250 % from 1; the timing favours one copy of the tree, BLOCKED"
+  ],
+  "kept_triangles": {
+   "full": 260.0,
+   "full_b": 260.0,
+   "backface": 188.14814814814815,
+   "net_seed1337": 145.7962962962963,
+   "net_seed2024": 141.64814814814815,
+   "net_seed7": 145.7962962962963
+  },
+  "upload": {
+   "full": {
+    "entries": 1,
+    "mean_upload_ns": 143500.0
+   },
+   "full_b": {
+    "entries": 1,
+    "mean_upload_ns": 76400.0
+   },
+   "backface": {
+    "entries": 24,
+    "mean_upload_ns": 154662.5
+   },
+   "net_seed1337": {
+    "entries": 19,
+    "mean_upload_ns": 70463.15789473684
+   },
+   "net_seed2024": {
+    "entries": 1,
+    "mean_upload_ns": 79700.0
+   },
+   "net_seed7": {
+    "entries": 1,
+    "mean_upload_ns": 58000.0
+   }
+  },
+  "views": 108,
+  "full_served_views": 0,
+  "igpu": {
+   "error": "not drawn: high_depth_complexity: --no-discrete run drew on NVIDIA GeForce RTX 3080 Laptop GPU/PCIe/SSE2, not the iGPU: the discrete-GPU exports are compiled into the tool"
+  }
+ },
+ "lowpoly_9750bf6006a340988972e718f2c262f7": {
+  "mesh": "lowpoly_9750bf6006a340988972e718f2c262f7",
+  "gate": {
+   "ratio_vs_backface": 0.9640287769784173,
+   "ci_upper_vs_backface": 0.9951100244498777
+  },
+  "per_seed": [
+   {
+    "seed": 1337,
+    "ratio_vs_backface": 0.9640287769784173,
+    "ci_lower_vs_backface": 0.9341456241032999,
+    "ci_upper_vs_backface": 0.9951100244498777,
+    "ratio_vs_full": 0.9458823529411765,
+    "ci_upper_vs_full": 0.9739952718676123
+   },
+   {
+    "seed": 2024,
+    "ratio_vs_backface": 0.9592326139088729,
+    "ci_lower_vs_backface": 0.9265402843601895,
+    "ci_upper_vs_backface": 0.9950372208436724,
+    "ratio_vs_full": 0.9411764705882353,
+    "ci_upper_vs_full": 0.9694117647058823
+   },
+   {
+    "seed": 7,
+    "ratio_vs_backface": 0.9400479616306955,
+    "ci_lower_vs_backface": 0.9004739336492891,
+    "ci_upper_vs_backface": 0.9800995024875622,
+    "ratio_vs_full": 0.9223529411764706,
+    "ci_upper_vs_full": 0.9569377990430622
+   }
+  ],
+  "backface_vs_full": {
+   "ratio": 0.9811764705882353,
+   "ci_lower": 0.9509345794392523,
+   "ci_upper": 1.0119047619047619,
+   "half_width": 0.03048509123275478
+  },
+  "control": {
+   "ratio": 0.9952941176470588,
+   "ci_lower": 0.9764705882352941,
+   "ci_upper": 1.0143198090692125,
+   "half_width": 0.018924610416959198
+  },
+  "control_problems": [
+   "lowpoly_9750bf6006a340988972e718f2c262f7 (full copies): the A/A control's CI half-width is 1.892 %, above 0.500 %; the machine was too noisy, BLOCKED",
+   "lowpoly_9750bf6006a340988972e718f2c262f7 (full copies): the A/A control's ratio is 0.995294, more than 0.250 % from 1; the timing favours one copy of the tree, BLOCKED"
+  ],
+  "kept_triangles": {
+   "full": 576.0,
+   "full_b": 576.0,
+   "backface": 415.6111111111111,
+   "net_seed1337": 290.76851851851853,
+   "net_seed2024": 294.35185185185185,
+   "net_seed7": 300.4166666666667
+  },
+  "upload": {
+   "full": {
+    "entries": 1,
+    "mean_upload_ns": 207100.0
+   },
+   "full_b": {
+    "entries": 1,
+    "mean_upload_ns": 566500.0
+   },
+   "backface": {
+    "entries": 24,
+    "mean_upload_ns": 185225.0
+   },
+   "net_seed1337": {
+    "entries": 24,
+    "mean_upload_ns": 100537.5
+   },
+   "net_seed2024": {
+    "entries": 9,
+    "mean_upload_ns": 81444.44444444444
+   },
+   "net_seed7": {
+    "entries": 4,
+    "mean_upload_ns": 84500.0
+   }
+  },
+  "views": 108,
+  "full_served_views": 0,
+  "igpu": {
+   "error": "not drawn: high_depth_complexity: --no-discrete run drew on NVIDIA GeForce RTX 3080 Laptop GPU/PCIe/SSE2, not the iGPU: the discrete-GPU exports are compiled into the tool"
+  }
+ },
+ "lowpoly_da4100e56b114cc6bacb5d4c4b85f188": {
+  "mesh": "lowpoly_da4100e56b114cc6bacb5d4c4b85f188",
+  "gate": {
+   "ratio_vs_backface": 0.977924944812362,
+   "ci_upper_vs_backface": 1.0066964285714286
+  },
+  "per_seed": [
+   {
+    "seed": 1337,
+    "ratio_vs_backface": 0.9690949227373068,
+    "ci_lower_vs_backface": 0.9433520278562663,
+    "ci_upper_vs_backface": 0.9955558019216556,
+    "ratio_vs_full": 0.9564270152505446,
+    "ci_upper_vs_full": 0.9777777777777777
+   },
+   {
+    "seed": 2024,
+    "ratio_vs_backface": 0.977924944812362,
+    "ci_lower_vs_backface": 0.9514333618022206,
+    "ci_upper_vs_backface": 1.0066964285714286,
+    "ratio_vs_full": 0.9651416122004357,
+    "ci_upper_vs_full": 0.9868421052631579
+   },
+   {
+    "seed": 7,
+    "ratio_vs_backface": 0.9713024282560706,
+    "ci_lower_vs_backface": 0.9439655172413793,
+    "ci_upper_vs_backface": 1.0,
+    "ratio_vs_full": 0.9586056644880174,
+    "ci_upper_vs_full": 0.982532751091703
+   }
+  ],
+  "backface_vs_full": {
+   "ratio": 0.9869281045751634,
+   "ci_lower": 0.9607843137254902,
+   "ci_upper": 1.0130441886899686,
+   "half_width": 0.026129937482239185
+  },
+  "control": {
+   "ratio": 1.0130718954248366,
+   "ci_lower": 0.9935064935064936,
+   "ci_upper": 1.0344846205407017,
+   "half_width": 0.020489063517104056
+  },
+  "control_problems": [
+   "lowpoly_da4100e56b114cc6bacb5d4c4b85f188 (full copies): the A/A control's CI half-width is 2.049 %, above 0.500 %; the machine was too noisy, BLOCKED",
+   "lowpoly_da4100e56b114cc6bacb5d4c4b85f188 (full copies): the A/A control's ratio is 1.013072, more than 0.250 % from 1; the timing favours one copy of the tree, BLOCKED"
+  ],
+  "kept_triangles": {
+   "full": 584.0,
+   "full_b": 584.0,
+   "backface": 467.3703703703704,
+   "net_seed1337": 374.8888888888889,
+   "net_seed2024": 380.35185185185185,
+   "net_seed7": 367.19444444444446
+  },
+  "upload": {
+   "full": {
+    "entries": 1,
+    "mean_upload_ns": 152400.0
+   },
+   "full_b": {
+    "entries": 1,
+    "mean_upload_ns": 488100.0
+   },
+   "backface": {
+    "entries": 24,
+    "mean_upload_ns": 133033.33333333334
+   },
+   "net_seed1337": {
+    "entries": 24,
+    "mean_upload_ns": 113837.5
+   },
+   "net_seed2024": {
+    "entries": 15,
+    "mean_upload_ns": 155380.0
+   },
+   "net_seed7": {
+    "entries": 11,
+    "mean_upload_ns": 135354.54545454544
+   }
+  },
+  "views": 108,
+  "full_served_views": 0,
+  "igpu": {
+   "error": "not drawn: high_depth_complexity: --no-discrete run drew on NVIDIA GeForce RTX 3080 Laptop GPU/PCIe/SSE2, not the iGPU: the discrete-GPU exports are compiled into the tool"
+  }
+ },
+ "lowpoly_1cdc1bd371d44f2ea1659bfdaf4a9593": {
+  "mesh": "lowpoly_1cdc1bd371d44f2ea1659bfdaf4a9593",
+  "gate": {
+   "ratio_vs_backface": 0.9812206572769953,
+   "ci_upper_vs_backface": 1.0023696682464456
+  },
+  "per_seed": [
+   {
+    "seed": 1337,
+    "ratio_vs_backface": 0.9765258215962441,
+    "ci_lower_vs_backface": 0.9532710280373832,
+    "ci_upper_vs_backface": 1.0,
+    "ratio_vs_full": 0.9563218390804598,
+    "ci_upper_vs_full": 0.9814395892412133
+   },
+   {
+    "seed": 2024,
+    "ratio_vs_backface": 0.9812206572769953,
+    "ci_lower_vs_backface": 0.9582366589327146,
+    "ci_upper_vs_backface": 1.0023696682464456,
+    "ratio_vs_full": 0.960919540229885,
+    "ci_upper_vs_full": 0.986013986013986
+   },
+   {
+    "seed": 7,
+    "ratio_vs_backface": 0.9812206572769953,
+    "ci_lower_vs_backface": 0.9582366589327146,
+    "ci_upper_vs_backface": 1.0023696682464456,
+    "ratio_vs_full": 0.960919540229885,
+    "ci_upper_vs_full": 0.986013986013986
+   }
+  ],
+  "backface_vs_full": {
+   "ratio": 0.9793103448275862,
+   "ci_lower": 0.9615384615384616,
+   "ci_upper": 0.9930715935334873,
+   "half_width": 0.01576656599751286
+  },
+  "control": {
+   "ratio": 0.9839080459770115,
+   "ci_lower": 0.9634703196347032,
+   "ci_upper": 1.0023419203747073,
+   "half_width": 0.019435800370002032
+  },
+  "control_problems": [
+   "lowpoly_1cdc1bd371d44f2ea1659bfdaf4a9593 (full copies): the A/A control's CI half-width is 1.944 %, above 0.500 %; the machine was too noisy, BLOCKED",
+   "lowpoly_1cdc1bd371d44f2ea1659bfdaf4a9593 (full copies): the A/A control's ratio is 0.983908, more than 0.250 % from 1; the timing favours one copy of the tree, BLOCKED"
+  ],
+  "kept_triangles": {
+   "full": 648.0,
+   "full_b": 648.0,
+   "backface": 465.74074074074076,
+   "net_seed1337": 370.01851851851853,
+   "net_seed2024": 364.2962962962963,
+   "net_seed7": 345.48148148148147
+  },
+  "upload": {
+   "full": {
+    "entries": 1,
+    "mean_upload_ns": 124200.0
+   },
+   "full_b": {
+    "entries": 1,
+    "mean_upload_ns": 472400.0
+   },
+   "backface": {
+    "entries": 24,
+    "mean_upload_ns": 161033.33333333334
+   },
+   "net_seed1337": {
+    "entries": 24,
+    "mean_upload_ns": 102254.16666666667
+   },
+   "net_seed2024": {
+    "entries": 9,
+    "mean_upload_ns": 103588.88888888889
+   },
+   "net_seed7": {
+    "entries": 11,
+    "mean_upload_ns": 73254.54545454546
+   }
+  },
+  "views": 108,
+  "full_served_views": 0,
+  "igpu": {
+   "error": "not drawn: high_depth_complexity: --no-discrete run drew on NVIDIA GeForce RTX 3080 Laptop GPU/PCIe/SSE2, not the iGPU: the discrete-GPU exports are compiled into the tool"
+  }
+ },
+ "curved_torus": {
+  "mesh": "curved_torus",
+  "gate": {
+   "ratio_vs_backface": 0.9979508196721312,
+   "ci_upper_vs_backface": 1.0212180041508123
+  },
+  "per_seed": [
+   {
+    "seed": 1337,
+    "ratio_vs_backface": 0.9979508196721312,
+    "ci_lower_vs_backface": 0.9756592292089249,
+    "ci_upper_vs_backface": 1.0207900207900207,
+    "ratio_vs_full": 0.974,
+    "ci_upper_vs_full": 0.992
+   },
+   {
+    "seed": 2024,
+    "ratio_vs_backface": 0.9795081967213115,
+    "ci_lower_vs_backface": 0.9493927125506073,
+    "ci_upper_vs_backface": 1.0103734439834025,
+    "ratio_vs_full": 0.956,
+    "ci_upper_vs_full": 0.9798387096774194
+   },
+   {
+    "seed": 7,
+    "ratio_vs_backface": 0.9959016393442623,
+    "ci_lower_vs_backface": 0.9716024340770791,
+    "ci_upper_vs_backface": 1.0212180041508123,
+    "ratio_vs_full": 0.972,
+    "ci_upper_vs_full": 0.9900398406374502
+   }
+  ],
+  "backface_vs_full": {
+   "ratio": 0.976,
+   "ci_lower": 0.956,
+   "ci_upper": 0.9959514170040485,
+   "half_width": 0.019975708502024292
+  },
+  "control": {
+   "ratio": 0.986,
+   "ci_lower": 0.9658634538152611,
+   "ci_upper": 1.0060483870967742,
+   "half_width": 0.02009246664075659
+  },
+  "control_problems": [
+   "curved_torus (full copies): the A/A control's CI half-width is 2.009 %, above 0.500 %; the machine was too noisy, BLOCKED",
+   "curved_torus (full copies): the A/A control's ratio is 0.986000, more than 0.250 % from 1; the timing favours one copy of the tree, BLOCKED"
+  ],
+  "kept_triangles": {
+   "full": 768.0,
+   "full_b": 768.0,
+   "backface": 519.5925925925926,
+   "net_seed1337": 458.6759259259259,
+   "net_seed2024": 446.26851851851853,
+   "net_seed7": 456.1203703703704
+  },
+  "upload": {
+   "full": {
+    "entries": 1,
+    "mean_upload_ns": 161200.0
+   },
+   "full_b": {
+    "entries": 1,
+    "mean_upload_ns": 487000.0
+   },
+   "backface": {
+    "entries": 24,
+    "mean_upload_ns": 186412.5
+   },
+   "net_seed1337": {
+    "entries": 24,
+    "mean_upload_ns": 104845.83333333333
+   },
+   "net_seed2024": {
+    "entries": 8,
+    "mean_upload_ns": 74800.0
+   },
+   "net_seed7": {
+    "entries": 1,
+    "mean_upload_ns": 359900.0
+   }
+  },
+  "views": 108,
+  "full_served_views": 0,
+  "igpu": {
+   "error": "not drawn: high_depth_complexity: --no-discrete run drew on NVIDIA GeForce RTX 3080 Laptop GPU/PCIe/SSE2, not the iGPU: the discrete-GPU exports are compiled into the tool"
+  }
+ },
+ "lowpoly_9668b2004b8847b28232eab6d1f22068": {
+  "mesh": "lowpoly_9668b2004b8847b28232eab6d1f22068",
+  "gate": {
+   "ratio_vs_backface": 0.9670781893004116,
+   "ci_upper_vs_backface": 0.9896265560165975
+  },
+  "per_seed": [
+   {
+    "seed": 1337,
+    "ratio_vs_backface": 0.9670781893004116,
+    "ci_lower_vs_backface": 0.9437449596774193,
+    "ci_upper_vs_backface": 0.9896265560165975,
+    "ratio_vs_full": 0.9631147540983607,
+    "ci_upper_vs_full": 0.9832635983263598
+   },
+   {
+    "seed": 2024,
+    "ratio_vs_backface": 0.9526748971193416,
+    "ci_lower_vs_backface": 0.9308943089430894,
+    "ci_upper_vs_backface": 0.9730290456431535,
+    "ratio_vs_full": 0.9487704918032787,
+    "ci_upper_vs_full": 0.9710743801652892
+   },
+   {
+    "seed": 7,
+    "ratio_vs_backface": 0.9588477366255144,
+    "ci_lower_vs_backface": 0.9352226720647774,
+    "ci_upper_vs_backface": 0.9814833788706739,
+    "ratio_vs_full": 0.9549180327868853,
+    "ci_upper_vs_full": 0.9789915966386554
+   }
+  ],
+  "backface_vs_full": {
+   "ratio": 0.9959016393442623,
+   "ci_lower": 0.9799196787148594,
+   "ci_upper": 1.0083333333333333,
+   "half_width": 0.014206827309236947
+  },
+  "control": {
+   "ratio": 0.9938524590163934,
+   "ci_lower": 0.9795918367346939,
+   "ci_upper": 1.008230452674897,
+   "half_width": 0.014319307970101613
+  },
+  "control_problems": [
+   "lowpoly_9668b2004b8847b28232eab6d1f22068 (full copies): the A/A control's CI half-width is 1.432 %, above 0.500 %; the machine was too noisy, BLOCKED",
+   "lowpoly_9668b2004b8847b28232eab6d1f22068 (full copies): the A/A control's ratio is 0.993852, more than 0.250 % from 1; the timing favours one copy of the tree, BLOCKED"
+  ],
+  "kept_triangles": {
+   "full": 892.0,
+   "full_b": 892.0,
+   "backface": 663.8888888888889,
+   "net_seed1337": 537.9814814814815,
+   "net_seed2024": 529.1666666666666,
+   "net_seed7": 534.425925925926
+  },
+  "upload": {
+   "full": {
+    "entries": 1,
+    "mean_upload_ns": 420000.0
+   },
+   "full_b": {
+    "entries": 1,
+    "mean_upload_ns": 108500.0
+   },
+   "backface": {
+    "entries": 24,
+    "mean_upload_ns": 208329.16666666666
+   },
+   "net_seed1337": {
+    "entries": 24,
+    "mean_upload_ns": 127691.66666666667
+   },
+   "net_seed2024": {
+    "entries": 11,
+    "mean_upload_ns": 127827.27272727272
+   },
+   "net_seed7": {
+    "entries": 3,
+    "mean_upload_ns": 92666.66666666667
+   }
+  },
+  "views": 108,
+  "full_served_views": 0,
+  "igpu": {
+   "error": "not drawn: high_depth_complexity: --no-discrete run drew on NVIDIA GeForce RTX 3080 Laptop GPU/PCIe/SSE2, not the iGPU: the discrete-GPU exports are compiled into the tool"
+  }
+ },
+ "lowpoly_100ca2e9ec8143f5aebaa95f4feee42b": {
+  "mesh": "lowpoly_100ca2e9ec8143f5aebaa95f4feee42b",
+  "gate": {
+   "ratio_vs_backface": 0.8815165876777251,
+   "ci_upper_vs_backface": 0.9156626506024096
+  },
+  "per_seed": [
+   {
+    "seed": 1337,
+    "ratio_vs_backface": 0.8767772511848341,
+    "ci_lower_vs_backface": 0.8463356973995272,
+    "ci_upper_vs_backface": 0.9099756690997567,
+    "ratio_vs_full": 0.8705882352941177,
+    "ci_upper_vs_full": 0.9007263922518159
+   },
+   {
+    "seed": 2024,
+    "ratio_vs_backface": 0.8815165876777251,
+    "ci_lower_vs_backface": 0.8497652582159625,
+    "ci_upper_vs_backface": 0.9156626506024096,
+    "ratio_vs_full": 0.8752941176470588,
+    "ci_upper_vs_full": 0.9056603773584906
+   },
+   {
+    "seed": 7,
+    "ratio_vs_backface": 0.8815165876777251,
+    "ci_lower_vs_backface": 0.8497652582159625,
+    "ci_upper_vs_backface": 0.9156626506024096,
+    "ratio_vs_full": 0.8752941176470588,
+    "ci_upper_vs_full": 0.9056603773584906
+   }
+  ],
+  "backface_vs_full": {
+   "ratio": 0.9929411764705882,
+   "ci_lower": 0.960919540229885,
+   "ci_upper": 1.0241545893719808,
+   "half_width": 0.031617524571047884
+  },
+  "control": {
+   "ratio": 1.011764705882353,
+   "ci_lower": 0.9906759906759907,
+   "ci_upper": 1.0341463414634147,
+   "half_width": 0.021735175393712003
+  },
+  "control_problems": [
+   "lowpoly_100ca2e9ec8143f5aebaa95f4feee42b (full copies): the A/A control's CI half-width is 2.174 %, above 0.500 %; the machine was too noisy, BLOCKED",
+   "lowpoly_100ca2e9ec8143f5aebaa95f4feee42b (full copies): the A/A control's ratio is 1.011765, more than 0.250 % from 1; the timing favours one copy of the tree, BLOCKED"
+  ],
+  "kept_triangles": {
+   "full": 1296.0,
+   "full_b": 1296.0,
+   "backface": 1051.1666666666667,
+   "net_seed1337": 312.6111111111111,
+   "net_seed2024": 297.5,
+   "net_seed7": 302.5925925925926
+  },
+  "upload": {
+   "full": {
+    "entries": 1,
+    "mean_upload_ns": 526800.0
+   },
+   "full_b": {
+    "entries": 1,
+    "mean_upload_ns": 393500.0
+   },
+   "backface": {
+    "entries": 24,
+    "mean_upload_ns": 237245.83333333334
+   },
+   "net_seed1337": {
+    "entries": 24,
+    "mean_upload_ns": 103162.5
+   },
+   "net_seed2024": {
+    "entries": 10,
+    "mean_upload_ns": 78090.0
+   },
+   "net_seed7": {
+    "entries": 2,
+    "mean_upload_ns": 274850.0
+   }
+  },
+  "views": 108,
+  "full_served_views": 0,
+  "igpu": {
+   "error": "not drawn: high_depth_complexity: --no-discrete run drew on NVIDIA GeForce RTX 3080 Laptop GPU/PCIe/SSE2, not the iGPU: the discrete-GPU exports are compiled into the tool"
+  }
+ },
+ "lowpoly_08f98aacb6dd4fe2944db7d93624d12b": {
+  "mesh": "lowpoly_08f98aacb6dd4fe2944db7d93624d12b",
+  "gate": {
+   "ratio_vs_backface": 0.9824561403508771,
+   "ci_upper_vs_backface": 1.0019723865877712
+  },
+  "per_seed": [
+   {
+    "seed": 1337,
+    "ratio_vs_backface": 0.9824561403508771,
+    "ci_lower_vs_backface": 0.9617572507563936,
+    "ci_upper_vs_backface": 1.0019723865877712,
+    "ratio_vs_full": 0.9545454545454546,
+    "ci_upper_vs_full": 0.9748062015503876
+   },
+   {
+    "seed": 2024,
+    "ratio_vs_backface": 0.9707602339181286,
+    "ci_lower_vs_backface": 0.9513618677042801,
+    "ci_upper_vs_backface": 0.9901768172888016,
+    "ratio_vs_full": 0.9431818181818182,
+    "ci_upper_vs_full": 0.9636711281070746
+   },
+   {
+    "seed": 7,
+    "ratio_vs_backface": 0.9707602339181286,
+    "ci_lower_vs_backface": 0.9513618677042801,
+    "ci_upper_vs_backface": 0.9901768172888016,
+    "ratio_vs_full": 0.9431818181818182,
+    "ci_upper_vs_full": 0.9636711281070746
+   }
+  ],
+  "backface_vs_full": {
+   "ratio": 0.9715909090909091,
+   "ci_lower": 0.9530956848030019,
+   "ci_upper": 0.9903474903474904,
+   "half_width": 0.01862590277224424
+  },
+  "control": {
+   "ratio": 1.0113636363636365,
+   "ci_lower": 0.9867172675521821,
+   "ci_upper": 1.0380952380952382,
+   "half_width": 0.02568898527152802
+  },
+  "control_problems": [
+   "lowpoly_08f98aacb6dd4fe2944db7d93624d12b (full copies): the A/A control's CI half-width is 2.569 %, above 0.500 %; the machine was too noisy, BLOCKED",
+   "lowpoly_08f98aacb6dd4fe2944db7d93624d12b (full copies): the A/A control's ratio is 1.011364, more than 0.250 % from 1; the timing favours one copy of the tree, BLOCKED"
+  ],
+  "kept_triangles": {
+   "full": 1864.0,
+   "full_b": 1864.0,
+   "backface": 1390.7037037037037,
+   "net_seed1337": 1165.8148148148148,
+   "net_seed2024": 1151.2685185185185,
+   "net_seed7": 1157.5277777777778
+  },
+  "upload": {
+   "full": {
+    "entries": 1,
+    "mean_upload_ns": 1015200.0
+   },
+   "full_b": {
+    "entries": 1,
+    "mean_upload_ns": 232800.0
+   },
+   "backface": {
+    "entries": 24,
+    "mean_upload_ns": 239941.66666666666
+   },
+   "net_seed1337": {
+    "entries": 24,
+    "mean_upload_ns": 193287.5
+   },
+   "net_seed2024": {
+    "entries": 9,
+    "mean_upload_ns": 158455.55555555556
+   },
+   "net_seed7": {
+    "entries": 3,
+    "mean_upload_ns": 203066.66666666666
+   }
+  },
+  "views": 108,
+  "full_served_views": 0,
+  "igpu": {
+   "error": "not drawn: high_depth_complexity: --no-discrete run drew on NVIDIA GeForce RTX 3080 Laptop GPU/PCIe/SSE2, not the iGPU: the discrete-GPU exports are compiled into the tool"
+  }
+ },
+ "thin_de99909c8ede482dbd0e081936c97247": {
+  "mesh": "thin_de99909c8ede482dbd0e081936c97247",
+  "gate": {
+   "ratio_vs_backface": 0.9616858237547893,
+   "ci_upper_vs_backface": 0.9787644787644788
+  },
+  "per_seed": [
+   {
+    "seed": 1337,
+    "ratio_vs_backface": 0.9616858237547893,
+    "ci_lower_vs_backface": 0.9431818181818182,
+    "ci_upper_vs_backface": 0.9787644787644788,
+    "ratio_vs_full": 0.916058394160584,
+    "ci_upper_vs_full": 0.9375
+   },
+   {
+    "seed": 2024,
+    "ratio_vs_backface": 0.9559386973180076,
+    "ci_lower_vs_backface": 0.9366852886405959,
+    "ci_upper_vs_backface": 0.974757281553398,
+    "ratio_vs_full": 0.9105839416058394,
+    "ci_upper_vs_full": 0.9344569288389513
+   },
+   {
+    "seed": 7,
+    "ratio_vs_backface": 0.9540229885057471,
+    "ci_lower_vs_backface": 0.9338374291115312,
+    "ci_upper_vs_backface": 0.972972972972973,
+    "ratio_vs_full": 0.9087591240875912,
+    "ci_upper_vs_full": 0.9333333333333333
+   }
+  ],
+  "backface_vs_full": {
+   "ratio": 0.9525547445255474,
+   "ci_lower": 0.933572710951526,
+   "ci_upper": 0.9705882352941176,
+   "half_width": 0.018507762171295794
+  },
+  "control": {
+   "ratio": 0.9908759124087592,
+   "ci_lower": 0.9713774597495528,
+   "ci_upper": 1.0093283582089552,
+   "half_width": 0.01897544922970118
+  },
+  "control_problems": [
+   "thin_de99909c8ede482dbd0e081936c97247 (full copies): the A/A control's CI half-width is 1.898 %, above 0.500 %; the machine was too noisy, BLOCKED",
+   "thin_de99909c8ede482dbd0e081936c97247 (full copies): the A/A control's ratio is 0.990876, more than 0.250 % from 1; the timing favours one copy of the tree, BLOCKED"
+  ],
+  "kept_triangles": {
+   "full": 2000.0,
+   "full_b": 2000.0,
+   "backface": 1439.148148148148,
+   "net_seed1337": 1181.3055555555557,
+   "net_seed2024": 1140.5462962962963,
+   "net_seed7": 1161.25
+  },
+  "upload": {
+   "full": {
+    "entries": 1,
+    "mean_upload_ns": 759200.0
+   },
+   "full_b": {
+    "entries": 1,
+    "mean_upload_ns": 228300.0
+   },
+   "backface": {
+    "entries": 24,
+    "mean_upload_ns": 274945.8333333333
+   },
+   "net_seed1337": {
+    "entries": 24,
+    "mean_upload_ns": 239304.16666666666
+   },
+   "net_seed2024": {
+    "entries": 18,
+    "mean_upload_ns": 140150.0
+   },
+   "net_seed7": {
+    "entries": 10,
+    "mean_upload_ns": 187180.0
+   }
+  },
+  "views": 108,
+  "full_served_views": 0,
+  "igpu": {
+   "error": "not drawn: high_depth_complexity: --no-discrete run drew on NVIDIA GeForce RTX 3080 Laptop GPU/PCIe/SSE2, not the iGPU: the discrete-GPU exports are compiled into the tool"
+  }
+ },
+ "architecture_31ef4e67a388429398846816a0556d7e": {
+  "mesh": "architecture_31ef4e67a388429398846816a0556d7e",
+  "gate": {
+   "ratio_vs_backface": 0.9664570230607966,
+   "ci_upper_vs_backface": 0.9896281601574197
+  },
+  "per_seed": [
+   {
+    "seed": 1337,
+    "ratio_vs_backface": 0.9580712788259959,
+    "ci_lower_vs_backface": 0.9333333333333333,
+    "ci_upper_vs_backface": 0.9829787234042553,
+    "ratio_vs_full": 0.9383983572895277,
+    "ci_upper_vs_full": 0.9606645577742415
+   },
+   {
+    "seed": 2024,
+    "ratio_vs_backface": 0.9664570230607966,
+    "ci_lower_vs_backface": 0.9400826446280992,
+    "ci_upper_vs_backface": 0.9896281601574197,
+    "ratio_vs_full": 0.946611909650924,
+    "ci_upper_vs_full": 0.9693251533742331
+   },
+   {
+    "seed": 7,
+    "ratio_vs_backface": 0.960167714884696,
+    "ci_lower_vs_backface": 0.9333333333333333,
+    "ci_upper_vs_backface": 0.9852328447701532,
+    "ratio_vs_full": 0.9404517453798767,
+    "ci_upper_vs_full": 0.9653061224489796
+   }
+  ],
+  "backface_vs_full": {
+   "ratio": 0.9794661190965093,
+   "ci_lower": 0.9567901234567902,
+   "ci_upper": 0.9979381443298969,
+   "half_width": 0.02057401043655338
+  },
+  "control": {
+   "ratio": 1.0082135523613962,
+   "ci_lower": 1.0,
+   "ci_upper": 1.0188284518828452,
+   "half_width": 0.009414225941422605
+  },
+  "control_problems": [
+   "architecture_31ef4e67a388429398846816a0556d7e (full copies): the A/A control's CI half-width is 0.941 %, above 0.500 %; the machine was too noisy, BLOCKED",
+   "architecture_31ef4e67a388429398846816a0556d7e (full copies): the A/A control's ratio is 1.008214, more than 0.250 % from 1; the timing favours one copy of the tree, BLOCKED"
+  ],
+  "kept_triangles": {
+   "full": 2064.0,
+   "full_b": 2064.0,
+   "backface": 1434.4814814814815,
+   "net_seed1337": 1225.8796296296296,
+   "net_seed2024": 1248.7037037037037,
+   "net_seed7": 1253.1296296296296
+  },
+  "upload": {
+   "full": {
+    "entries": 1,
+    "mean_upload_ns": 778700.0
+   },
+   "full_b": {
+    "entries": 1,
+    "mean_upload_ns": 188100.0
+   },
+   "backface": {
+    "entries": 24,
+    "mean_upload_ns": 265687.5
+   },
+   "net_seed1337": {
+    "entries": 24,
+    "mean_upload_ns": 179358.33333333334
+   },
+   "net_seed2024": {
+    "entries": 10,
+    "mean_upload_ns": 161750.0
+   },
+   "net_seed7": {
+    "entries": 10,
+    "mean_upload_ns": 167590.0
+   }
+  },
+  "views": 108,
+  "full_served_views": 0,
+  "igpu": {
+   "error": "not drawn: high_depth_complexity: --no-discrete run drew on NVIDIA GeForce RTX 3080 Laptop GPU/PCIe/SSE2, not the iGPU: the discrete-GPU exports are compiled into the tool"
+  }
+ },
+ "lowpoly_c789ae2785584256873929f3fd2621a2": {
+  "mesh": "lowpoly_c789ae2785584256873929f3fd2621a2",
+  "gate": {
+   "ratio_vs_backface": 1.0,
+   "ci_upper_vs_backface": 1.0
+  },
+  "per_seed": [
+   {
+    "seed": 1337,
+    "ratio_vs_backface": 1.0,
+    "ci_lower_vs_backface": 1.0,
+    "ci_upper_vs_backface": 1.0,
+    "ratio_vs_full": 0.9957567185289957,
+    "ci_upper_vs_full": 1.0014306151645207
+   },
+   {
+    "seed": 2024,
+    "ratio_vs_backface": 1.0,
+    "ci_lower_vs_backface": 1.0,
+    "ci_upper_vs_backface": 1.0,
+    "ratio_vs_full": 0.9957567185289957,
+    "ci_upper_vs_full": 1.0014306151645207
+   },
+   {
+    "seed": 7,
+    "ratio_vs_backface": 1.0,
+    "ci_lower_vs_backface": 1.0,
+    "ci_upper_vs_backface": 1.0,
+    "ratio_vs_full": 0.9957567185289957,
+    "ci_upper_vs_full": 1.0014306151645207
+   }
+  ],
+  "backface_vs_full": {
+   "ratio": 0.9957567185289957,
+   "ci_lower": 0.988446999385046,
+   "ci_upper": 1.0014306151645207,
+   "half_width": 0.0064918078897373555
+  },
+  "control": {
+   "ratio": 1.0,
+   "ci_lower": 0.9929078014184397,
+   "ci_upper": 1.0085348506401137,
+   "half_width": 0.007813524610837008
+  },
+  "control_problems": [
+   "lowpoly_c789ae2785584256873929f3fd2621a2 (full copies): the A/A control's CI half-width is 0.781 %, above 0.500 %; the machine was too noisy, BLOCKED"
+  ],
+  "kept_triangles": {
+   "full": 2276.0,
+   "full_b": 2276.0,
+   "backface": 1970.138888888889,
+   "net_seed1337": 1970.138888888889,
+   "net_seed2024": 1970.138888888889,
+   "net_seed7": 1970.138888888889
+  },
+  "upload": {
+   "full": {
+    "entries": 1,
+    "mean_upload_ns": 888500.0
+   },
+   "full_b": {
+    "entries": 1,
+    "mean_upload_ns": 234500.0
+   },
+   "backface": {
+    "entries": 24,
+    "mean_upload_ns": 358562.5
+   },
+   "net_seed1337": {
+    "entries": 0,
+    "mean_upload_ns": null
+   },
+   "net_seed2024": {
+    "entries": 0,
+    "mean_upload_ns": null
+   },
+   "net_seed7": {
+    "entries": 0,
+    "mean_upload_ns": null
+   }
+  },
+  "views": 108,
+  "full_served_views": 0,
+  "igpu": {
+   "error": "not drawn: high_depth_complexity: --no-discrete run drew on NVIDIA GeForce RTX 3080 Laptop GPU/PCIe/SSE2, not the iGPU: the discrete-GPU exports are compiled into the tool"
+  }
+ },
+ "clutter_1060361948a049489e30ecfd98d0fcb0": {
+  "mesh": "clutter_1060361948a049489e30ecfd98d0fcb0",
+  "gate": {
+   "ratio_vs_backface": 0.9416785206258891,
+   "ci_upper_vs_backface": 0.9636871508379888
+  },
+  "per_seed": [
+   {
+    "seed": 1337,
+    "ratio_vs_backface": 0.9359886201991465,
+    "ci_lower_vs_backface": 0.9111103012633625,
+    "ci_upper_vs_backface": 0.959881235710606,
+    "ratio_vs_full": 0.9177126917712691,
+    "ci_upper_vs_full": 0.9428182904961148
+   },
+   {
+    "seed": 2024,
+    "ratio_vs_backface": 0.8890469416785206,
+    "ci_lower_vs_backface": 0.865750863279323,
+    "ci_upper_vs_backface": 0.9130434782608695,
+    "ratio_vs_full": 0.8716875871687587,
+    "ci_upper_vs_full": 0.8978723404255319
+   },
+   {
+    "seed": 7,
+    "ratio_vs_backface": 0.9416785206258891,
+    "ci_lower_vs_backface": 0.9190340909090909,
+    "ci_upper_vs_backface": 0.9636871508379888,
+    "ratio_vs_full": 0.9232914923291492,
+    "ci_upper_vs_full": 0.9487917323307147
+   }
+  ],
+  "backface_vs_full": {
+   "ratio": 0.9804741980474198,
+   "ci_lower": 0.9605978260869565,
+   "ci_upper": 1.0,
+   "half_width": 0.01970108695652173
+  },
+  "control": {
+   "ratio": 1.00278940027894,
+   "ci_lower": 0.9887632536793797,
+   "ci_upper": 1.0177370547443334,
+   "half_width": 0.014486900532476865
+  },
+  "control_problems": [
+   "clutter_1060361948a049489e30ecfd98d0fcb0 (full copies): the A/A control's CI half-width is 1.449 %, above 0.500 %; the machine was too noisy, BLOCKED",
+   "clutter_1060361948a049489e30ecfd98d0fcb0 (full copies): the A/A control's ratio is 1.002789, more than 0.250 % from 1; the timing favours one copy of the tree, BLOCKED"
+  ],
+  "kept_triangles": {
+   "full": 3008.0,
+   "full_b": 3008.0,
+   "backface": 2603.972222222222,
+   "net_seed1337": 2125.296296296296,
+   "net_seed2024": 2078.0185185185187,
+   "net_seed7": 2137.3611111111113
+  },
+  "upload": {
+   "full": {
+    "entries": 1,
+    "mean_upload_ns": 748900.0
+   },
+   "full_b": {
+    "entries": 1,
+    "mean_upload_ns": 223500.0
+   },
+   "backface": {
+    "entries": 24,
+    "mean_upload_ns": 369445.8333333333
+   },
+   "net_seed1337": {
+    "entries": 24,
+    "mean_upload_ns": 256079.16666666666
+   },
+   "net_seed2024": {
+    "entries": 15,
+    "mean_upload_ns": 261086.66666666666
+   },
+   "net_seed7": {
+    "entries": 11,
+    "mean_upload_ns": 264090.9090909091
+   }
+  },
+  "views": 108,
+  "full_served_views": 0,
+  "igpu": {
+   "error": "not drawn: high_depth_complexity: --no-discrete run drew on NVIDIA GeForce RTX 3080 Laptop GPU/PCIe/SSE2, not the iGPU: the discrete-GPU exports are compiled into the tool"
+  }
+ },
+ "lowpoly_722cec53a18f40c89c574f92a7864cf2": {
+  "mesh": "lowpoly_722cec53a18f40c89c574f92a7864cf2",
+  "gate": {
+   "ratio_vs_backface": 0.955026455026455,
+   "ci_upper_vs_backface": 0.974496644295302
+  },
+  "per_seed": [
+   {
+    "seed": 1337,
+    "ratio_vs_backface": 0.9537037037037037,
+    "ci_lower_vs_backface": 0.935064935064935,
+    "ci_upper_vs_backface": 0.971545678075184,
+    "ratio_vs_full": 0.8923267326732673,
+    "ci_upper_vs_full": 0.9118387909319899
+   },
+   {
+    "seed": 2024,
+    "ratio_vs_backface": 0.955026455026455,
+    "ci_lower_vs_backface": 0.9352331606217616,
+    "ci_upper_vs_backface": 0.974496644295302,
+    "ratio_vs_full": 0.8935643564356436,
+    "ci_upper_vs_full": 0.9141414141414141
+   },
+   {
+    "seed": 7,
+    "ratio_vs_backface": 0.9523809523809523,
+    "ci_lower_vs_backface": 0.933852140077821,
+    "ci_upper_vs_backface": 0.9703504043126685,
+    "ratio_vs_full": 0.8910891089108911,
+    "ci_upper_vs_full": 0.9113924050632911
+   }
+  ],
+  "backface_vs_full": {
+   "ratio": 0.9356435643564357,
+   "ci_lower": 0.914043583535109,
+   "ci_upper": 0.9575026496259351,
+   "half_width": 0.021729533045413085
+  },
+  "control": {
+   "ratio": 1.0,
+   "ci_lower": 0.9803427699979423,
+   "ci_upper": 1.020100502512563,
+   "half_width": 0.01987886625731028
+  },
+  "control_problems": [
+   "lowpoly_722cec53a18f40c89c574f92a7864cf2 (full copies): the A/A control's CI half-width is 1.988 %, above 0.500 %; the machine was too noisy, BLOCKED"
+  ],
+  "kept_triangles": {
+   "full": 3184.0,
+   "full_b": 3184.0,
+   "backface": 2533.8518518518517,
+   "net_seed1337": 2187.1481481481483,
+   "net_seed2024": 2129.5555555555557,
+   "net_seed7": 2144.787037037037
+  },
+  "upload": {
+   "full": {
+    "entries": 1,
+    "mean_upload_ns": 817700.0
+   },
+   "full_b": {
+    "entries": 1,
+    "mean_upload_ns": 289700.0
+   },
+   "backface": {
+    "entries": 24,
+    "mean_upload_ns": 311987.5
+   },
+   "net_seed1337": {
+    "entries": 24,
+    "mean_upload_ns": 332833.3333333333
+   },
+   "net_seed2024": {
+    "entries": 15,
+    "mean_upload_ns": 214553.33333333334
+   },
+   "net_seed7": {
+    "entries": 5,
+    "mean_upload_ns": 323320.0
+   }
+  },
+  "views": 108,
+  "full_served_views": 0,
+  "igpu": {
+   "error": "not drawn: high_depth_complexity: --no-discrete run drew on NVIDIA GeForce RTX 3080 Laptop GPU/PCIe/SSE2, not the iGPU: the discrete-GPU exports are compiled into the tool"
+  }
+ },
+ "architecture_62609419e7fc4ac78882bc1d1b5b78e9": {
+  "mesh": "architecture_62609419e7fc4ac78882bc1d1b5b78e9",
+  "gate": {
+   "ratio_vs_backface": 0.9558189655172413,
+   "ci_upper_vs_backface": 0.970620239390642
+  },
+  "per_seed": [
+   {
+    "seed": 1337,
+    "ratio_vs_backface": 0.9482758620689655,
+    "ci_lower_vs_backface": 0.9338313767342583,
+    "ci_upper_vs_backface": 0.9630434782608696,
+    "ratio_vs_full": 0.8255159474671669,
+    "ci_upper_vs_full": 0.8382492863939106
+   },
+   {
+    "seed": 2024,
+    "ratio_vs_backface": 0.9493534482758621,
+    "ci_lower_vs_backface": 0.9363715881689418,
+    "ci_upper_vs_backface": 0.9630444814237832,
+    "ratio_vs_full": 0.8264540337711069,
+    "ci_upper_vs_full": 0.8418560606060606
+   },
+   {
+    "seed": 7,
+    "ratio_vs_backface": 0.9558189655172413,
+    "ci_lower_vs_backface": 0.9417989417989417,
+    "ci_upper_vs_backface": 0.970620239390642,
+    "ratio_vs_full": 0.8320825515947468,
+    "ci_upper_vs_full": 0.8466666666666667
+   }
+  ],
+  "backface_vs_full": {
+   "ratio": 0.8705440900562852,
+   "ci_lower": 0.8551374901838956,
+   "ci_upper": 0.8868821292775665,
+   "half_width": 0.015872319546835434
+  },
+  "control": {
+   "ratio": 1.0131332082551594,
+   "ci_lower": 0.9906452440763358,
+   "ci_upper": 1.0465549348230911,
+   "half_width": 0.027954845373377668
+  },
+  "control_problems": [
+   "architecture_62609419e7fc4ac78882bc1d1b5b78e9 (full copies): the A/A control's CI half-width is 2.795 %, above 0.500 %; the machine was too noisy, BLOCKED",
+   "architecture_62609419e7fc4ac78882bc1d1b5b78e9 (full copies): the A/A control's ratio is 1.013133, more than 0.250 % from 1; the timing favours one copy of the tree, BLOCKED"
+  ],
+  "kept_triangles": {
+   "full": 4950.0,
+   "full_b": 4950.0,
+   "backface": 3563.1481481481483,
+   "net_seed1337": 2737.324074074074,
+   "net_seed2024": 2721.6481481481483,
+   "net_seed7": 2689.8425925925926
+  },
+  "upload": {
+   "full": {
+    "entries": 1,
+    "mean_upload_ns": 1061700.0
+   },
+   "full_b": {
+    "entries": 1,
+    "mean_upload_ns": 328800.0
+   },
+   "backface": {
+    "entries": 24,
+    "mean_upload_ns": 467170.8333333333
+   },
+   "net_seed1337": {
+    "entries": 24,
+    "mean_upload_ns": 332941.6666666667
+   },
+   "net_seed2024": {
+    "entries": 21,
+    "mean_upload_ns": 300033.3333333333
+   },
+   "net_seed7": {
+    "entries": 19,
+    "mean_upload_ns": 306947.36842105264
+   }
+  },
+  "views": 108,
+  "full_served_views": 0,
+  "igpu": {
+   "error": "not drawn: high_depth_complexity: --no-discrete run drew on NVIDIA GeForce RTX 3080 Laptop GPU/PCIe/SSE2, not the iGPU: the discrete-GPU exports are compiled into the tool"
+  }
+ },
+ "thin_718f759b61924936997ef0dc0ba0d7a2": {
+  "mesh": "thin_718f759b61924936997ef0dc0ba0d7a2",
+  "gate": {
+   "ratio_vs_backface": 0.9368983957219251,
+   "ci_upper_vs_backface": 0.9543039319872476
+  },
+  "per_seed": [
+   {
+    "seed": 1337,
+    "ratio_vs_backface": 0.9272727272727272,
+    "ci_lower_vs_backface": 0.909774236546781,
+    "ci_upper_vs_backface": 0.9439655172413793,
+    "ratio_vs_full": 0.8491674828599413,
+    "ci_upper_vs_full": 0.8702064896755162
+   },
+   {
+    "seed": 2024,
+    "ratio_vs_backface": 0.9283422459893048,
+    "ci_lower_vs_backface": 0.9102564102564102,
+    "ci_upper_vs_backface": 0.9457446808510638,
+    "ratio_vs_full": 0.8501469147894222,
+    "ci_upper_vs_full": 0.8714151448880761
+   },
+   {
+    "seed": 7,
+    "ratio_vs_backface": 0.9368983957219251,
+    "ci_lower_vs_backface": 0.9189743840638248,
+    "ci_upper_vs_backface": 0.9543039319872476,
+    "ratio_vs_full": 0.8579823702252694,
+    "ci_upper_vs_full": 0.8793782902265964
+   }
+  ],
+  "backface_vs_full": {
+   "ratio": 0.9157688540646425,
+   "ci_lower": 0.9013671875,
+   "ci_upper": 0.930323846908734,
+   "half_width": 0.014478329704367021
+  },
+  "control": {
+   "ratio": 1.0039177277179236,
+   "ci_lower": 0.9931572128710883,
+   "ci_upper": 1.014720314033366,
+   "half_width": 0.010781550581138888
+  },
+  "control_problems": [
+   "thin_718f759b61924936997ef0dc0ba0d7a2 (full copies): the A/A control's CI half-width is 1.078 %, above 0.500 %; the machine was too noisy, BLOCKED",
+   "thin_718f759b61924936997ef0dc0ba0d7a2 (full copies): the A/A control's ratio is 1.003918, more than 0.250 % from 1; the timing favours one copy of the tree, BLOCKED"
+  ],
+  "kept_triangles": {
+   "full": 6208.0,
+   "full_b": 6208.0,
+   "backface": 4941.740740740741,
+   "net_seed1337": 4068.3518518518517,
+   "net_seed2024": 4131.675925925926,
+   "net_seed7": 4157.527777777777
+  },
+  "upload": {
+   "full": {
+    "entries": 1,
+    "mean_upload_ns": 981300.0
+   },
+   "full_b": {
+    "entries": 1,
+    "mean_upload_ns": 834400.0
+   },
+   "backface": {
+    "entries": 24,
+    "mean_upload_ns": 507279.1666666667
+   },
+   "net_seed1337": {
+    "entries": 24,
+    "mean_upload_ns": 395454.1666666667
+   },
+   "net_seed2024": {
+    "entries": 18,
+    "mean_upload_ns": 435688.8888888889
+   },
+   "net_seed7": {
+    "entries": 17,
+    "mean_upload_ns": 409835.29411764705
+   }
+  },
+  "views": 108,
+  "full_served_views": 0,
+  "igpu": {
+   "error": "not drawn: high_depth_complexity: --no-discrete run drew on NVIDIA GeForce RTX 3080 Laptop GPU/PCIe/SSE2, not the iGPU: the discrete-GPU exports are compiled into the tool"
+  }
+ },
+ "architecture_e5b1cdbc006f45928ed3b3d4b4043304": {
+  "mesh": "architecture_e5b1cdbc006f45928ed3b3d4b4043304",
+  "gate": {
+   "ratio_vs_backface": 0.7361904761904762,
+   "ci_upper_vs_backface": 0.7526265520534862
+  },
+  "per_seed": [
+   {
+    "seed": 1337,
+    "ratio_vs_backface": 0.7361904761904762,
+    "ci_lower_vs_backface": 0.7204502814258912,
+    "ci_upper_vs_backface": 0.7526265520534862,
+    "ratio_vs_full": 0.6938958707360862,
+    "ci_upper_vs_full": 0.7072310405643739
+   },
+   {
+    "seed": 2024,
+    "ratio_vs_backface": 0.7276190476190476,
+    "ci_lower_vs_backface": 0.7106735616177234,
+    "ci_upper_vs_backface": 0.7450989929045548,
+    "ratio_vs_full": 0.6858168761220825,
+    "ci_upper_vs_full": 0.6990029438621614
+   },
+   {
+    "seed": 7,
+    "ratio_vs_backface": 0.7314285714285714,
+    "ci_lower_vs_backface": 0.713026444662096,
+    "ci_upper_vs_backface": 0.7502374395367721,
+    "ratio_vs_full": 0.6894075403949731,
+    "ci_upper_vs_full": 0.7033666969972703
+   }
+  ],
+  "backface_vs_full": {
+   "ratio": 0.9425493716337523,
+   "ci_lower": 0.9242420905086103,
+   "ci_upper": 0.9598939004315089,
+   "half_width": 0.017825904961449313
+  },
+  "control": {
+   "ratio": 0.9991023339317774,
+   "ci_lower": 0.9886460400952759,
+   "ci_upper": 1.0100090991810737,
+   "half_width": 0.010681529542898915
+  },
+  "control_problems": [
+   "architecture_e5b1cdbc006f45928ed3b3d4b4043304 (full copies): the A/A control's CI half-width is 1.068 %, above 0.500 %; the machine was too noisy, BLOCKED"
+  ],
+  "kept_triangles": {
+   "full": 7998.0,
+   "full_b": 7998.0,
+   "backface": 6975.083333333333,
+   "net_seed1337": 3208.435185185185,
+   "net_seed2024": 3122.175925925926,
+   "net_seed7": 3149.3888888888887
+  },
+  "upload": {
+   "full": {
+    "entries": 1,
+    "mean_upload_ns": 1088400.0
+   },
+   "full_b": {
+    "entries": 1,
+    "mean_upload_ns": 982500.0
+   },
+   "backface": {
+    "entries": 24,
+    "mean_upload_ns": 512858.3333333333
+   },
+   "net_seed1337": {
+    "entries": 24,
+    "mean_upload_ns": 400145.8333333333
+   },
+   "net_seed2024": {
+    "entries": 19,
+    "mean_upload_ns": 277847.36842105264
+   },
+   "net_seed7": {
+    "entries": 12,
+    "mean_upload_ns": 371925.0
+   }
+  },
+  "views": 108,
+  "full_served_views": 0,
+  "igpu": {
+   "error": "not drawn: high_depth_complexity: --no-discrete run drew on NVIDIA GeForce RTX 3080 Laptop GPU/PCIe/SSE2, not the iGPU: the discrete-GPU exports are compiled into the tool"
+  }
+ },
+ "thin_c4809405c7f54c85aa3ed910a8f8b33d": {
+  "mesh": "thin_c4809405c7f54c85aa3ed910a8f8b33d",
+  "gate": {
+   "ratio_vs_backface": 0.9103375527426161,
+   "ci_upper_vs_backface": 0.9324773712514302
+  },
+  "per_seed": [
+   {
+    "seed": 1337,
+    "ratio_vs_backface": 0.9103375527426161,
+    "ci_lower_vs_backface": 0.8888888888888888,
+    "ci_upper_vs_backface": 0.9324773712514302,
+    "ratio_vs_full": 0.7845454545454545,
+    "ci_upper_vs_full": 0.7963302752293578
+   },
+   {
+    "seed": 2024,
+    "ratio_vs_backface": 0.8839662447257384,
+    "ci_lower_vs_backface": 0.8588953941017098,
+    "ci_upper_vs_backface": 0.9092849519743863,
+    "ratio_vs_full": 0.7618181818181818,
+    "ci_upper_vs_full": 0.7757352941176471
+   },
+   {
+    "seed": 7,
+    "ratio_vs_backface": 0.9061181434599156,
+    "ci_lower_vs_backface": 0.8844169246646026,
+    "ci_upper_vs_backface": 0.9286475261203696,
+    "ratio_vs_full": 0.7809090909090909,
+    "ci_upper_vs_full": 0.7946593001841621
+   }
+  ],
+  "backface_vs_full": {
+   "ratio": 0.8618181818181818,
+   "ci_lower": 0.8407627183258848,
+   "ci_upper": 0.8827917749192067,
+   "half_width": 0.02101452829666095
+  },
+  "control": {
+   "ratio": 0.9927272727272727,
+   "ci_lower": 0.9852527754020025,
+   "ci_upper": 0.9990966780155166,
+   "half_width": 0.006921951306757046
+  },
+  "control_problems": [
+   "thin_c4809405c7f54c85aa3ed910a8f8b33d (full copies): the A/A control's CI half-width is 0.692 %, above 0.500 %; the machine was too noisy, BLOCKED",
+   "thin_c4809405c7f54c85aa3ed910a8f8b33d (full copies): the A/A control's ratio is 0.992727, more than 0.250 % from 1; the timing favours one copy of the tree, BLOCKED"
+  ],
+  "kept_triangles": {
+   "full": 8970.0,
+   "full_b": 8970.0,
+   "backface": 6716.018518518518,
+   "net_seed1337": 5026.018518518518,
+   "net_seed2024": 4741.222222222223,
+   "net_seed7": 5104.101851851852
+  },
+  "upload": {
+   "full": {
+    "entries": 1,
+    "mean_upload_ns": 1071700.0
+   },
+   "full_b": {
+    "entries": 1,
+    "mean_upload_ns": 1270900.0
+   },
+   "backface": {
+    "entries": 24,
+    "mean_upload_ns": 612633.3333333334
+   },
+   "net_seed1337": {
+    "entries": 24,
+    "mean_upload_ns": 572391.6666666666
+   },
+   "net_seed2024": {
+    "entries": 23,
+    "mean_upload_ns": 519413.04347826086
+   },
+   "net_seed7": {
+    "entries": 23,
+    "mean_upload_ns": 422086.95652173914
+   }
+  },
+  "views": 108,
+  "full_served_views": 0,
+  "igpu": {
+   "error": "not drawn: high_depth_complexity: --no-discrete run drew on NVIDIA GeForce RTX 3080 Laptop GPU/PCIe/SSE2, not the iGPU: the discrete-GPU exports are compiled into the tool"
+  }
+ },
+ "organic_6fb9ded6d2694346abd221051987707f": {
+  "mesh": "organic_6fb9ded6d2694346abd221051987707f",
+  "gate": {
+   "ratio_vs_backface": 1.0,
+   "ci_upper_vs_backface": 1.0
+  },
+  "per_seed": [
+   {
+    "seed": 1337,
+    "ratio_vs_backface": 1.0,
+    "ci_lower_vs_backface": 1.0,
+    "ci_upper_vs_backface": 1.0,
+    "ratio_vs_full": 0.9608819345661451,
+    "ci_upper_vs_full": 0.9700652135865443
+   },
+   {
+    "seed": 2024,
+    "ratio_vs_backface": 1.0,
+    "ci_lower_vs_backface": 1.0,
+    "ci_upper_vs_backface": 1.0,
+    "ratio_vs_full": 0.9608819345661451,
+    "ci_upper_vs_full": 0.9700652135865443
+   },
+   {
+    "seed": 7,
+    "ratio_vs_backface": 1.0,
+    "ci_lower_vs_backface": 1.0,
+    "ci_upper_vs_backface": 1.0,
+    "ratio_vs_full": 0.9608819345661451,
+    "ci_upper_vs_full": 0.9700652135865443
+   }
+  ],
+  "backface_vs_full": {
+   "ratio": 0.9608819345661451,
+   "ci_lower": 0.9520780839523254,
+   "ci_upper": 0.9700652135865443,
+   "half_width": 0.008993564817109445
+  },
+  "control": {
+   "ratio": 0.9935988620199147,
+   "ci_lower": 0.984352773826458,
+   "ci_upper": 1.002152080344333,
+   "half_width": 0.008899653258937434
+  },
+  "control_problems": [
+   "organic_6fb9ded6d2694346abd221051987707f (full copies): the A/A control's CI half-width is 0.890 %, above 0.500 %; the machine was too noisy, BLOCKED",
+   "organic_6fb9ded6d2694346abd221051987707f (full copies): the A/A control's ratio is 0.993599, more than 0.250 % from 1; the timing favours one copy of the tree, BLOCKED"
+  ],
+  "kept_triangles": {
+   "full": 11440.0,
+   "full_b": 11440.0,
+   "backface": 10146.435185185184,
+   "net_seed1337": 10146.435185185184,
+   "net_seed2024": 10146.435185185184,
+   "net_seed7": 10146.435185185184
+  },
+  "upload": {
+   "full": {
+    "entries": 1,
+    "mean_upload_ns": 1921300.0
+   },
+   "full_b": {
+    "entries": 1,
+    "mean_upload_ns": 711900.0
+   },
+   "backface": {
+    "entries": 24,
+    "mean_upload_ns": 668987.5
+   },
+   "net_seed1337": {
+    "entries": 0,
+    "mean_upload_ns": null
+   },
+   "net_seed2024": {
+    "entries": 0,
+    "mean_upload_ns": null
+   },
+   "net_seed7": {
+    "entries": 0,
+    "mean_upload_ns": null
+   }
+  },
+  "views": 108,
+  "full_served_views": 0,
+  "igpu": {
+   "error": "not drawn: high_depth_complexity: --no-discrete run drew on NVIDIA GeForce RTX 3080 Laptop GPU/PCIe/SSE2, not the iGPU: the discrete-GPU exports are compiled into the tool"
+  }
+ },
+ "interior_64566aa3646e4b5e87ec45e7e2775def": {
+  "mesh": "interior_64566aa3646e4b5e87ec45e7e2775def",
+  "gate": {
+   "ratio_vs_backface": 0.7409860191317145,
+   "ci_upper_vs_backface": 0.7545192548866025
+  },
+  "per_seed": [
+   {
+    "seed": 1337,
+    "ratio_vs_backface": 0.7409860191317145,
+    "ci_lower_vs_backface": 0.7286027798098025,
+    "ci_upper_vs_backface": 0.7545192548866025,
+    "ratio_vs_full": 0.662936142198815,
+    "ci_upper_vs_full": 0.6812080536912751
+   },
+   {
+    "seed": 2024,
+    "ratio_vs_backface": 0.7270051508462104,
+    "ci_lower_vs_backface": 0.7149122807017544,
+    "ci_upper_vs_backface": 0.7405204460966542,
+    "ratio_vs_full": 0.6504279131007241,
+    "ci_upper_vs_full": 0.6684457196062972
+   },
+   {
+    "seed": 7,
+    "ratio_vs_backface": 0.7306843267108167,
+    "ci_lower_vs_backface": 0.7170909090909091,
+    "ci_upper_vs_backface": 0.7451127819548872,
+    "ratio_vs_full": 0.6537195523370638,
+    "ci_upper_vs_full": 0.6732206728997789
+   }
+  ],
+  "backface_vs_full": {
+   "ratio": 0.8946675444371297,
+   "ci_lower": 0.8654214403447172,
+   "ci_upper": 0.9202128558686865,
+   "half_width": 0.027395707761984633
+  },
+  "control": {
+   "ratio": 0.9953917050691244,
+   "ci_lower": 0.9640150297966814,
+   "ci_upper": 1.0274995704253065,
+   "half_width": 0.03174227031431254
+  },
+  "control_problems": [
+   "interior_64566aa3646e4b5e87ec45e7e2775def (full copies): the A/A control's CI half-width is 3.174 %, above 0.500 %; the machine was too noisy, BLOCKED",
+   "interior_64566aa3646e4b5e87ec45e7e2775def (full copies): the A/A control's ratio is 0.995392, more than 0.250 % from 1; the timing favours one copy of the tree, BLOCKED"
+  ],
+  "kept_triangles": {
+   "full": 11757.0,
+   "full_b": 11757.0,
+   "backface": 10048.666666666666,
+   "net_seed1337": 6140.7037037037035,
+   "net_seed2024": 6089.2037037037035,
+   "net_seed7": 6157.888888888889
+  },
+  "upload": {
+   "full": {
+    "entries": 1,
+    "mean_upload_ns": 1949600.0
+   },
+   "full_b": {
+    "entries": 1,
+    "mean_upload_ns": 673700.0
+   },
+   "backface": {
+    "entries": 24,
+    "mean_upload_ns": 816687.5
+   },
+   "net_seed1337": {
+    "entries": 24,
+    "mean_upload_ns": 610554.1666666666
+   },
+   "net_seed2024": {
+    "entries": 23,
+    "mean_upload_ns": 667000.0
+   },
+   "net_seed7": {
+    "entries": 12,
+    "mean_upload_ns": 654208.3333333334
+   }
+  },
+  "views": 108,
+  "full_served_views": 0,
+  "igpu": {
+   "error": "not drawn: high_depth_complexity: --no-discrete run drew on NVIDIA GeForce RTX 3080 Laptop GPU/PCIe/SSE2, not the iGPU: the discrete-GPU exports are compiled into the tool"
+  }
+ },
+ "architecture_845816d6493147fab7a884d74c22c69b": {
+  "mesh": "architecture_845816d6493147fab7a884d74c22c69b",
+  "gate": {
+   "ratio_vs_backface": 0.7228232869654817,
+   "ci_upper_vs_backface": 0.7367609643408561
+  },
+  "per_seed": [
+   {
+    "seed": 1337,
+    "ratio_vs_backface": 0.6857290056671819,
+    "ci_lower_vs_backface": 0.673551422933476,
+    "ci_upper_vs_backface": 0.6994368356844324,
+    "ratio_vs_full": 0.6028079710144928,
+    "ci_upper_vs_full": 0.6173253853301018
+   },
+   {
+    "seed": 2024,
+    "ratio_vs_backface": 0.7104585265327151,
+    "ci_lower_vs_backface": 0.6957408769659726,
+    "ci_upper_vs_backface": 0.7266667516573178,
+    "ratio_vs_full": 0.6245471014492754,
+    "ci_upper_vs_full": 0.6454631445168363
+   },
+   {
+    "seed": 7,
+    "ratio_vs_backface": 0.7228232869654817,
+    "ci_lower_vs_backface": 0.7104433310565534,
+    "ci_upper_vs_backface": 0.7367609643408561,
+    "ratio_vs_full": 0.6354166666666666,
+    "ci_upper_vs_full": 0.6551414139283755
+   }
+  ],
+  "backface_vs_full": {
+   "ratio": 0.8790760869565217,
+   "ci_lower": 0.8560276688043031,
+   "ci_upper": 0.9015861942055261,
+   "half_width": 0.02277926270061148
+  },
+  "control": {
+   "ratio": 0.9936594202898551,
+   "ci_lower": 0.9840619307832422,
+   "ci_upper": 1.001823195643061,
+   "half_width": 0.008880632429909385
+  },
+  "control_problems": [
+   "architecture_845816d6493147fab7a884d74c22c69b (full copies): the A/A control's CI half-width is 0.888 %, above 0.500 %; the machine was too noisy, BLOCKED",
+   "architecture_845816d6493147fab7a884d74c22c69b (full copies): the A/A control's ratio is 0.993659, more than 0.250 % from 1; the timing favours one copy of the tree, BLOCKED"
+  ],
+  "kept_triangles": {
+   "full": 12920.0,
+   "full_b": 12920.0,
+   "backface": 10204.268518518518,
+   "net_seed1337": 4381.685185185185,
+   "net_seed2024": 4392.944444444444,
+   "net_seed7": 4530.0462962962965
+  },
+  "upload": {
+   "full": {
+    "entries": 1,
+    "mean_upload_ns": 1941500.0
+   },
+   "full_b": {
+    "entries": 1,
+    "mean_upload_ns": 1062300.0
+   },
+   "backface": {
+    "entries": 24,
+    "mean_upload_ns": 830279.1666666666
+   },
+   "net_seed1337": {
+    "entries": 24,
+    "mean_upload_ns": 342791.6666666667
+   },
+   "net_seed2024": {
+    "entries": 24,
+    "mean_upload_ns": 342833.3333333333
+   },
+   "net_seed7": {
+    "entries": 23,
+    "mean_upload_ns": 423217.39130434784
+   }
+  },
+  "views": 108,
+  "full_served_views": 0,
+  "igpu": {
+   "error": "not drawn: high_depth_complexity: --no-discrete run drew on NVIDIA GeForce RTX 3080 Laptop GPU/PCIe/SSE2, not the iGPU: the discrete-GPU exports are compiled into the tool"
+  }
+ },
+ "interior_e6113364a9ce4495876a15af3e021606": {
+  "mesh": "interior_e6113364a9ce4495876a15af3e021606",
+  "gate": {
+   "ratio_vs_backface": 0.8754693366708386,
+   "ci_upper_vs_backface": 0.8924057559708996
+  },
+  "per_seed": [
+   {
+    "seed": 1337,
+    "ratio_vs_backface": 0.8642052565707133,
+    "ci_lower_vs_backface": 0.8435162094763092,
+    "ci_upper_vs_backface": 0.88510101010101,
+    "ratio_vs_full": 0.7846590909090909,
+    "ci_upper_vs_full": 0.7977272727272727
+   },
+   {
+    "seed": 2024,
+    "ratio_vs_backface": 0.8754693366708386,
+    "ci_lower_vs_backface": 0.8579383976003393,
+    "ci_upper_vs_backface": 0.8924057559708996,
+    "ratio_vs_full": 0.7948863636363637,
+    "ci_upper_vs_full": 0.8083048919226393
+   },
+   {
+    "seed": 7,
+    "ratio_vs_backface": 0.8685857321652065,
+    "ci_lower_vs_backface": 0.8499686126804771,
+    "ci_upper_vs_backface": 0.8872180451127819,
+    "ratio_vs_full": 0.7886363636363637,
+    "ci_upper_vs_full": 0.8026166097838453
+   }
+  ],
+  "backface_vs_full": {
+   "ratio": 0.9079545454545455,
+   "ci_lower": 0.8970170231522131,
+   "ci_upper": 0.9189497716894978,
+   "half_width": 0.010966374268642332
+  },
+  "control": {
+   "ratio": 1.0011363636363637,
+   "ci_lower": 0.9926840933049054,
+   "ci_upper": 1.0091640657019452,
+   "half_width": 0.0082399861985199
+  },
+  "control_problems": [
+   "interior_e6113364a9ce4495876a15af3e021606 (full copies): the A/A control's CI half-width is 0.824 %, above 0.500 %; the machine was too noisy, BLOCKED"
+  ],
+  "kept_triangles": {
+   "full": 13518.0,
+   "full_b": 13518.0,
+   "backface": 10470.416666666666,
+   "net_seed1337": 6939.888888888889,
+   "net_seed2024": 7138.898148148148,
+   "net_seed7": 7034.712962962963
+  },
+  "upload": {
+   "full": {
+    "entries": 1,
+    "mean_upload_ns": 1799700.0
+   },
+   "full_b": {
+    "entries": 1,
+    "mean_upload_ns": 992300.0
+   },
+   "backface": {
+    "entries": 24,
+    "mean_upload_ns": 736175.0
+   },
+   "net_seed1337": {
+    "entries": 24,
+    "mean_upload_ns": 544754.1666666666
+   },
+   "net_seed2024": {
+    "entries": 24,
+    "mean_upload_ns": 515720.8333333333
+   },
+   "net_seed7": {
+    "entries": 24,
+    "mean_upload_ns": 625241.6666666666
+   }
+  },
+  "views": 108,
+  "full_served_views": 0,
+  "igpu": {
+   "error": "not drawn: high_depth_complexity: --no-discrete run drew on NVIDIA GeForce RTX 3080 Laptop GPU/PCIe/SSE2, not the iGPU: the discrete-GPU exports are compiled into the tool"
+  }
+ },
+ "interior_c58a848ec15f4179a6258bac5a922ed1": {
+  "mesh": "interior_c58a848ec15f4179a6258bac5a922ed1",
+  "gate": {
+   "ratio_vs_backface": 0.9266480965645311,
+   "ci_upper_vs_backface": 0.9446501326937955
+  },
+  "per_seed": [
+   {
+    "seed": 1337,
+    "ratio_vs_backface": 0.9192200557103064,
+    "ci_lower_vs_backface": 0.8953424305349775,
+    "ci_upper_vs_backface": 0.9395913887132131,
+    "ratio_vs_full": 0.8811748998664887,
+    "ci_upper_vs_full": 0.8999125238198281
+   },
+   {
+    "seed": 2024,
+    "ratio_vs_backface": 0.9266480965645311,
+    "ci_lower_vs_backface": 0.9066031983433042,
+    "ci_upper_vs_backface": 0.9446501326937955,
+    "ratio_vs_full": 0.888295505117935,
+    "ci_upper_vs_full": 0.904232218168033
+   },
+   {
+    "seed": 7,
+    "ratio_vs_backface": 0.925255338904364,
+    "ci_lower_vs_backface": 0.9065852647379193,
+    "ci_upper_vs_backface": 0.9409577369832276,
+    "ratio_vs_full": 0.8869603916332889,
+    "ci_upper_vs_full": 0.9019957876335192
+   }
+  ],
+  "backface_vs_full": {
+   "ratio": 0.9586114819759679,
+   "ci_lower": 0.9499994466578131,
+   "ci_upper": 0.966979879149071,
+   "half_width": 0.008490216245628956
+  },
+  "control": {
+   "ratio": 0.9857587894971073,
+   "ci_lower": 0.9728882858837485,
+   "ci_upper": 0.9964820473821128,
+   "half_width": 0.011796880749182115
+  },
+  "control_problems": [
+   "interior_c58a848ec15f4179a6258bac5a922ed1 (full copies): the A/A control's CI half-width is 1.180 %, above 0.500 %; the machine was too noisy, BLOCKED",
+   "interior_c58a848ec15f4179a6258bac5a922ed1 (full copies): the A/A control's ratio is 0.985759, more than 0.250 % from 1; the timing favours one copy of the tree, BLOCKED"
+  ],
+  "kept_triangles": {
+   "full": 18616.0,
+   "full_b": 18616.0,
+   "backface": 15957.111111111111,
+   "net_seed1337": 12978.805555555555,
+   "net_seed2024": 13004.435185185184,
+   "net_seed7": 12734.222222222223
+  },
+  "upload": {
+   "full": {
+    "entries": 1,
+    "mean_upload_ns": 2305800.0
+   },
+   "full_b": {
+    "entries": 1,
+    "mean_upload_ns": 1025000.0
+   },
+   "backface": {
+    "entries": 24,
+    "mean_upload_ns": 1010879.1666666666
+   },
+   "net_seed1337": {
+    "entries": 24,
+    "mean_upload_ns": 811304.1666666666
+   },
+   "net_seed2024": {
+    "entries": 23,
+    "mean_upload_ns": 955373.9130434783
+   },
+   "net_seed7": {
+    "entries": 24,
+    "mean_upload_ns": 772308.3333333334
+   }
+  },
+  "views": 108,
+  "full_served_views": 0,
+  "igpu": {
+   "error": "not drawn: high_depth_complexity: --no-discrete run drew on NVIDIA GeForce RTX 3080 Laptop GPU/PCIe/SSE2, not the iGPU: the discrete-GPU exports are compiled into the tool"
+  }
+ },
+ "interior_8160094ef724462d80ad46660461f5d1": {
+  "mesh": "interior_8160094ef724462d80ad46660461f5d1",
+  "gate": {
+   "ratio_vs_backface": 0.6238993710691824,
+   "ci_upper_vs_backface": 0.6456243904377678
+  },
+  "per_seed": [
+   {
+    "seed": 1337,
+    "ratio_vs_backface": 0.6129979035639413,
+    "ci_lower_vs_backface": 0.5931289908252528,
+    "ci_upper_vs_backface": 0.6362865710458018,
+    "ratio_vs_full": 0.5546282245827011,
+    "ci_upper_vs_full": 0.5741740252795701
+   },
+   {
+    "seed": 2024,
+    "ratio_vs_backface": 0.6238993710691824,
+    "ci_lower_vs_backface": 0.6047753825742289,
+    "ci_upper_vs_backface": 0.6456243904377678,
+    "ratio_vs_full": 0.5644916540212443,
+    "ci_upper_vs_full": 0.5828897338403042
+   },
+   {
+    "seed": 7,
+    "ratio_vs_backface": 0.6146750524109015,
+    "ci_lower_vs_backface": 0.5947952697629189,
+    "ci_upper_vs_backface": 0.6372507424692405,
+    "ratio_vs_full": 0.5561456752655539,
+    "ci_upper_vs_full": 0.574756706925046
+   }
+  ],
+  "backface_vs_full": {
+   "ratio": 0.9047799696509864,
+   "ci_lower": 0.8886777752131962,
+   "ci_upper": 0.9182297340537093,
+   "half_width": 0.014775979420256546
+  },
+  "control": {
+   "ratio": 0.9977238239757208,
+   "ci_lower": 0.9920694864048338,
+   "ci_upper": 1.0030888627642878,
+   "half_width": 0.005509688179726968
+  },
+  "control_problems": [
+   "interior_8160094ef724462d80ad46660461f5d1 (full copies): the A/A control's CI half-width is 0.551 %, above 0.500 %; the machine was too noisy, BLOCKED"
+  ],
+  "kept_triangles": {
+   "full": 25292.0,
+   "full_b": 25292.0,
+   "backface": 19491.574074074073,
+   "net_seed1337": 10639.611111111111,
+   "net_seed2024": 11175.592592592593,
+   "net_seed7": 10878.768518518518
+  },
+  "upload": {
+   "full": {
+    "entries": 1,
+    "mean_upload_ns": 2948500.0
+   },
+   "full_b": {
+    "entries": 1,
+    "mean_upload_ns": 1663300.0
+   },
+   "backface": {
+    "entries": 24,
+    "mean_upload_ns": 1307754.1666666667
+   },
+   "net_seed1337": {
+    "entries": 24,
+    "mean_upload_ns": 809825.0
+   },
+   "net_seed2024": {
+    "entries": 24,
+    "mean_upload_ns": 786120.8333333334
+   },
+   "net_seed7": {
+    "entries": 24,
+    "mean_upload_ns": 888720.8333333334
+   }
+  },
+  "views": 108,
+  "full_served_views": 0,
+  "igpu": {
+   "error": "not drawn: high_depth_complexity: --no-discrete run drew on NVIDIA GeForce RTX 3080 Laptop GPU/PCIe/SSE2, not the iGPU: the discrete-GPU exports are compiled into the tool"
+  }
+ },
+ "interior_c2651a434cff49e0a2e41a3828d38a89": {
+  "mesh": "interior_c2651a434cff49e0a2e41a3828d38a89",
+  "gate": {
+   "ratio_vs_backface": 0.9718716191849982,
+   "ci_upper_vs_backface": 0.9871435379136991
+  },
+  "per_seed": [
+   {
+    "seed": 1337,
+    "ratio_vs_backface": 0.9632167327803822,
+    "ci_lower_vs_backface": 0.9468632485131794,
+    "ci_upper_vs_backface": 0.9779226078765523,
+    "ratio_vs_full": 0.8644012944983819,
+    "ci_upper_vs_full": 0.8926410162421828
+   },
+   {
+    "seed": 2024,
+    "ratio_vs_backface": 0.9718716191849982,
+    "ci_lower_vs_backface": 0.9551052986355354,
+    "ci_upper_vs_backface": 0.9871435379136991,
+    "ratio_vs_full": 0.872168284789644,
+    "ci_upper_vs_full": 0.9007546355298173
+   },
+   {
+    "seed": 7,
+    "ratio_vs_backface": 0.9686260367832672,
+    "ci_lower_vs_backface": 0.9520870006147721,
+    "ci_upper_vs_backface": 0.9825459743882338,
+    "ratio_vs_full": 0.8692556634304207,
+    "ci_upper_vs_full": 0.90034708948833
+   }
+  ],
+  "backface_vs_full": {
+   "ratio": 0.897411003236246,
+   "ci_lower": 0.8669406080628504,
+   "ci_upper": 0.9253399586785069,
+   "half_width": 0.029199675307828243
+  },
+  "control": {
+   "ratio": 0.9944983818770227,
+   "ci_lower": 0.9811142433603951,
+   "ci_upper": 1.007007266529111,
+   "half_width": 0.012946511584357945
+  },
+  "control_problems": [
+   "interior_c2651a434cff49e0a2e41a3828d38a89 (full copies): the A/A control's CI half-width is 1.295 %, above 0.500 %; the machine was too noisy, BLOCKED",
+   "interior_c2651a434cff49e0a2e41a3828d38a89 (full copies): the A/A control's ratio is 0.994498, more than 0.250 % from 1; the timing favours one copy of the tree, BLOCKED"
+  ],
+  "kept_triangles": {
+   "full": 30902.0,
+   "full_b": 30902.0,
+   "backface": 23264.333333333332,
+   "net_seed1337": 20923.09259259259,
+   "net_seed2024": 21023.953703703704,
+   "net_seed7": 20815.037037037036
+  },
+  "upload": {
+   "full": {
+    "entries": 1,
+    "mean_upload_ns": 2067400.0
+   },
+   "full_b": {
+    "entries": 1,
+    "mean_upload_ns": 2058400.0
+   },
+   "backface": {
+    "entries": 24,
+    "mean_upload_ns": 1341975.0
+   },
+   "net_seed1337": {
+    "entries": 24,
+    "mean_upload_ns": 1022004.1666666666
+   },
+   "net_seed2024": {
+    "entries": 23,
+    "mean_upload_ns": 1373830.4347826086
+   },
+   "net_seed7": {
+    "entries": 24,
+    "mean_upload_ns": 1429783.3333333333
+   }
+  },
+  "views": 108,
+  "full_served_views": 0,
+  "igpu": {
+   "error": "not drawn: high_depth_complexity: --no-discrete run drew on NVIDIA GeForce RTX 3080 Laptop GPU/PCIe/SSE2, not the iGPU: the discrete-GPU exports are compiled into the tool"
+  }
+ },
+ "architecture_870f1367c3bd4f5fb2256513cd40402f": {
+  "mesh": "architecture_870f1367c3bd4f5fb2256513cd40402f",
+  "gate": {
+   "ratio_vs_backface": 0.5627906976744186,
+   "ci_upper_vs_backface": 0.5778273374374759
+  },
+  "per_seed": [
+   {
+    "seed": 1337,
+    "ratio_vs_backface": 0.5551797040169133,
+    "ci_lower_vs_backface": 0.5406856124653787,
+    "ci_upper_vs_backface": 0.570354710875089,
+    "ratio_vs_full": 0.4504288164665523,
+    "ci_upper_vs_full": 0.4665723506142513
+   },
+   {
+    "seed": 2024,
+    "ratio_vs_backface": 0.5627906976744186,
+    "ci_lower_vs_backface": 0.5482807470568721,
+    "ci_upper_vs_backface": 0.5778273374374759,
+    "ratio_vs_full": 0.45660377358490567,
+    "ci_upper_vs_full": 0.4740282077743378
+   },
+   {
+    "seed": 7,
+    "ratio_vs_backface": 0.5615221987315011,
+    "ci_lower_vs_backface": 0.5467156262749898,
+    "ci_upper_vs_backface": 0.57675673558459,
+    "ratio_vs_full": 0.45557461406518013,
+    "ci_upper_vs_full": 0.47284122562674097
+   }
+  ],
+  "backface_vs_full": {
+   "ratio": 0.8113207547169812,
+   "ci_lower": 0.7684495599187542,
+   "ci_upper": 0.853838201120684,
+   "half_width": 0.0426943206009649
+  },
+  "control": {
+   "ratio": 0.9965694682675815,
+   "ci_lower": 0.9896439224871159,
+   "ci_upper": 1.0028092362084393,
+   "half_width": 0.006582656860661729
+  },
+  "control_problems": [
+   "architecture_870f1367c3bd4f5fb2256513cd40402f (full copies): the A/A control's CI half-width is 0.658 %, above 0.500 %; the machine was too noisy, BLOCKED",
+   "architecture_870f1367c3bd4f5fb2256513cd40402f (full copies): the A/A control's ratio is 0.996569, more than 0.250 % from 1; the timing favours one copy of the tree, BLOCKED"
+  ],
+  "kept_triangles": {
+   "full": 32462.0,
+   "full_b": 32462.0,
+   "backface": 25237.76851851852,
+   "net_seed1337": 10098.87962962963,
+   "net_seed2024": 10106.574074074075,
+   "net_seed7": 10468.101851851852
+  },
+  "upload": {
+   "full": {
+    "entries": 1,
+    "mean_upload_ns": 2132500.0
+   },
+   "full_b": {
+    "entries": 1,
+    "mean_upload_ns": 2276800.0
+   },
+   "backface": {
+    "entries": 24,
+    "mean_upload_ns": 1609712.5
+   },
+   "net_seed1337": {
+    "entries": 24,
+    "mean_upload_ns": 692529.1666666666
+   },
+   "net_seed2024": {
+    "entries": 24,
+    "mean_upload_ns": 734908.3333333334
+   },
+   "net_seed7": {
+    "entries": 23,
+    "mean_upload_ns": 735586.9565217391
+   }
+  },
+  "views": 108,
+  "full_served_views": 0,
+  "igpu": {
+   "error": "not drawn: high_depth_complexity: --no-discrete run drew on NVIDIA GeForce RTX 3080 Laptop GPU/PCIe/SSE2, not the iGPU: the discrete-GPU exports are compiled into the tool"
+  }
+ },
+ "thin_5c833c5c09034a46b928f6fbef3f9999": {
+  "mesh": "thin_5c833c5c09034a46b928f6fbef3f9999",
+  "gate": {
+   "ratio_vs_backface": 0.9114228456913828,
+   "ci_upper_vs_backface": 0.9329397824426572
+  },
+  "per_seed": [
+   {
+    "seed": 1337,
+    "ratio_vs_backface": 0.9062124248496994,
+    "ci_lower_vs_backface": 0.8820446343534488,
+    "ci_upper_vs_backface": 0.9266506391840001,
+    "ratio_vs_full": 0.7232885476647473,
+    "ci_upper_vs_full": 0.7548926820279576
+   },
+   {
+    "seed": 2024,
+    "ratio_vs_backface": 0.9006012024048096,
+    "ci_lower_vs_backface": 0.8764866065596645,
+    "ci_upper_vs_backface": 0.9211064247412705,
+    "ratio_vs_full": 0.718809980806142,
+    "ci_upper_vs_full": 0.7501603695171074
+   },
+   {
+    "seed": 7,
+    "ratio_vs_backface": 0.9114228456913828,
+    "ci_lower_vs_backface": 0.8873525622581885,
+    "ci_upper_vs_backface": 0.9329397824426572,
+    "ratio_vs_full": 0.727447216890595,
+    "ci_upper_vs_full": 0.7593014751209491
+   }
+  ],
+  "backface_vs_full": {
+   "ratio": 0.7981445937300063,
+   "ci_lower": 0.7695724316444635,
+   "ci_upper": 0.8267360540702493,
+   "half_width": 0.028581811212892883
+  },
+  "control": {
+   "ratio": 0.9996801023672425,
+   "ci_lower": 0.9942729420232649,
+   "ci_upper": 1.0054947278361004,
+   "half_width": 0.005610892906417753
+  },
+  "control_problems": [
+   "thin_5c833c5c09034a46b928f6fbef3f9999 (full copies): the A/A control's CI half-width is 0.561 %, above 0.500 %; the machine was too noisy, BLOCKED"
+  ],
+  "kept_triangles": {
+   "full": 43420.0,
+   "full_b": 43420.0,
+   "backface": 33498.5,
+   "net_seed1337": 27528.564814814814,
+   "net_seed2024": 27824.203703703704,
+   "net_seed7": 28119.88888888889
+  },
+  "upload": {
+   "full": {
+    "entries": 1,
+    "mean_upload_ns": 4125400.0
+   },
+   "full_b": {
+    "entries": 1,
+    "mean_upload_ns": 2275200.0
+   },
+   "backface": {
+    "entries": 24,
+    "mean_upload_ns": 1865400.0
+   },
+   "net_seed1337": {
+    "entries": 24,
+    "mean_upload_ns": 1609133.3333333333
+   },
+   "net_seed2024": {
+    "entries": 23,
+    "mean_upload_ns": 1470943.4782608696
+   },
+   "net_seed7": {
+    "entries": 24,
+    "mean_upload_ns": 1717075.0
+   }
+  },
+  "views": 108,
+  "full_served_views": 0,
+  "igpu": {
+   "error": "not drawn: high_depth_complexity: --no-discrete run drew on NVIDIA GeForce RTX 3080 Laptop GPU/PCIe/SSE2, not the iGPU: the discrete-GPU exports are compiled into the tool"
+  }
+ },
+ "organic_ca3ca69b0fdf496dac1f9a9cfb830c90": {
+  "mesh": "organic_ca3ca69b0fdf496dac1f9a9cfb830c90",
+  "gate": {
+   "ratio_vs_backface": 0.6510924369747899,
+   "ci_upper_vs_backface": 0.6888307678063487
+  },
+  "per_seed": [
+   {
+    "seed": 1337,
+    "ratio_vs_backface": 0.6436974789915967,
+    "ci_lower_vs_backface": 0.6107735628466116,
+    "ci_upper_vs_backface": 0.6775963616566121,
+    "ratio_vs_full": 0.44114259387237964,
+    "ci_upper_vs_full": 0.46719607870998064
+   },
+   {
+    "seed": 2024,
+    "ratio_vs_backface": 0.6356302521008403,
+    "ci_lower_vs_backface": 0.6063042297979373,
+    "ci_upper_vs_backface": 0.6670054546208727,
+    "ratio_vs_full": 0.43561391384473624,
+    "ci_upper_vs_full": 0.45871872210670667
+   },
+   {
+    "seed": 7,
+    "ratio_vs_backface": 0.6510924369747899,
+    "ci_lower_vs_backface": 0.6149749971082065,
+    "ci_upper_vs_backface": 0.6888307678063487,
+    "ratio_vs_full": 0.4462105505643861,
+    "ci_upper_vs_full": 0.4733443383688436
+   }
+  ],
+  "backface_vs_full": {
+   "ratio": 0.6853259617599632,
+   "ci_lower": 0.6655297862664847,
+   "ci_upper": 0.7046469415053209,
+   "half_width": 0.019558577619418094
+  },
+  "control": {
+   "ratio": 0.9958534899792675,
+   "ci_lower": 0.9864864864864865,
+   "ci_upper": 1.005319210471905,
+   "half_width": 0.009416361992709288
+  },
+  "control_problems": [
+   "organic_ca3ca69b0fdf496dac1f9a9cfb830c90 (full copies): the A/A control's CI half-width is 0.942 %, above 0.500 %; the machine was too noisy, BLOCKED",
+   "organic_ca3ca69b0fdf496dac1f9a9cfb830c90 (full copies): the A/A control's ratio is 0.995853, more than 0.250 % from 1; the timing favours one copy of the tree, BLOCKED"
+  ],
+  "kept_triangles": {
+   "full": 48716.0,
+   "full_b": 48716.0,
+   "backface": 36345.805555555555,
+   "net_seed1337": 17347.675925925927,
+   "net_seed2024": 17397.25925925926,
+   "net_seed7": 17324.23148148148
+  },
+  "upload": {
+   "full": {
+    "entries": 1,
+    "mean_upload_ns": 3904600.0
+   },
+   "full_b": {
+    "entries": 1,
+    "mean_upload_ns": 2529900.0
+   },
+   "backface": {
+    "entries": 24,
+    "mean_upload_ns": 1910900.0
+   },
+   "net_seed1337": {
+    "entries": 24,
+    "mean_upload_ns": 1038116.6666666666
+   },
+   "net_seed2024": {
+    "entries": 24,
+    "mean_upload_ns": 1100566.6666666667
+   },
+   "net_seed7": {
+    "entries": 24,
+    "mean_upload_ns": 1096829.1666666667
+   }
+  },
+  "views": 108,
+  "full_served_views": 0,
+  "igpu": {
+   "error": "not drawn: high_depth_complexity: --no-discrete run drew on NVIDIA GeForce RTX 3080 Laptop GPU/PCIe/SSE2, not the iGPU: the discrete-GPU exports are compiled into the tool"
+  }
+ },
+ "organic_1cbaa543782c4a23ba09c5535653065d": {
+  "mesh": "organic_1cbaa543782c4a23ba09c5535653065d",
+  "gate": {
+   "ratio_vs_backface": 0.8674048835888699,
+   "ci_upper_vs_backface": 0.8847390851728475
+  },
+  "per_seed": [
+   {
+    "seed": 1337,
+    "ratio_vs_backface": 0.8674048835888699,
+    "ci_lower_vs_backface": 0.8508326053799223,
+    "ci_upper_vs_backface": 0.8847390851728475,
+    "ratio_vs_full": 0.7821300563236047,
+    "ci_upper_vs_full": 0.7910253065483955
+   },
+   {
+    "seed": 2024,
+    "ratio_vs_backface": 0.8588869960249857,
+    "ci_lower_vs_backface": 0.8410104198879841,
+    "ci_upper_vs_backface": 0.8772032480915766,
+    "ratio_vs_full": 0.7744495647721454,
+    "ci_upper_vs_full": 0.7832385836261575
+   },
+   {
+    "seed": 7,
+    "ratio_vs_backface": 0.8591709256104486,
+    "ci_lower_vs_backface": 0.8425845386792282,
+    "ci_upper_vs_backface": 0.8764639146803626,
+    "ratio_vs_full": 0.774705581157194,
+    "ci_upper_vs_full": 0.7818185347261435
+   }
+  ],
+  "backface_vs_full": {
+   "ratio": 0.901689708141321,
+   "ci_lower": 0.8840211727695335,
+   "ci_upper": 0.9190105534821886,
+   "half_width": 0.017494690356327558
+  },
+  "control": {
+   "ratio": 0.9984639016897081,
+   "ci_lower": 0.9924792677268455,
+   "ci_upper": 1.0056907099532046,
+   "half_width": 0.006605721113179586
+  },
+  "control_problems": [
+   "organic_1cbaa543782c4a23ba09c5535653065d (full copies): the A/A control's CI half-width is 0.661 %, above 0.500 %; the machine was too noisy, BLOCKED"
+  ],
+  "kept_triangles": {
+   "full": 57174.0,
+   "full_b": 57174.0,
+   "backface": 48652.333333333336,
+   "net_seed1337": 44249.36111111111,
+   "net_seed2024": 43637.32407407407,
+   "net_seed7": 43604.61111111111
+  },
+  "upload": {
+   "full": {
+    "entries": 1,
+    "mean_upload_ns": 6795000.0
+   },
+   "full_b": {
+    "entries": 1,
+    "mean_upload_ns": 3436800.0
+   },
+   "backface": {
+    "entries": 24,
+    "mean_upload_ns": 2606025.0
+   },
+   "net_seed1337": {
+    "entries": 24,
+    "mean_upload_ns": 2382383.3333333335
+   },
+   "net_seed2024": {
+    "entries": 24,
+    "mean_upload_ns": 2291450.0
+   },
+   "net_seed7": {
+    "entries": 24,
+    "mean_upload_ns": 2251479.1666666665
+   }
+  },
+  "views": 108,
+  "full_served_views": 0,
+  "igpu": {
+   "error": "not drawn: high_depth_complexity: --no-discrete run drew on NVIDIA GeForce RTX 3080 Laptop GPU/PCIe/SSE2, not the iGPU: the discrete-GPU exports are compiled into the tool"
+  }
+ },
+ "clutter_6a7665623afa428a9cbed7e9187cb86d": {
+  "mesh": "clutter_6a7665623afa428a9cbed7e9187cb86d",
+  "gate": {
+   "ratio_vs_backface": 0.38561227188574454,
+   "ci_upper_vs_backface": 0.40691636250630026
+  },
+  "per_seed": [
+   {
+    "seed": 1337,
+    "ratio_vs_backface": 0.38508331129330864,
+    "ci_lower_vs_backface": 0.36420995725072175,
+    "ci_upper_vs_backface": 0.4065416187435136,
+    "ratio_vs_full": 0.3100511073253833,
+    "ci_upper_vs_full": 0.32497919760102584
+   },
+   {
+    "seed": 2024,
+    "ratio_vs_backface": 0.38561227188574454,
+    "ci_lower_vs_backface": 0.3648113104197197,
+    "ci_upper_vs_backface": 0.40691636250630026,
+    "ratio_vs_full": 0.3104770017035775,
+    "ci_upper_vs_full": 0.32533677179262915
+   },
+   {
+    "seed": 7,
+    "ratio_vs_backface": 0.38508331129330864,
+    "ci_lower_vs_backface": 0.36420995725072175,
+    "ci_upper_vs_backface": 0.4065416187435136,
+    "ratio_vs_full": 0.3100511073253833,
+    "ci_upper_vs_full": 0.32497919760102584
+   }
+  ],
+  "backface_vs_full": {
+   "ratio": 0.8051533219761499,
+   "ci_lower": 0.7946390882228789,
+   "ci_upper": 0.816498497102682,
+   "half_width": 0.010929704439901544
+  },
+  "control": {
+   "ratio": 0.9976575809199318,
+   "ci_lower": 0.991751269035533,
+   "ci_upper": 1.003429079671005,
+   "half_width": 0.0058389053177360095
+  },
+  "control_problems": [
+   "clutter_6a7665623afa428a9cbed7e9187cb86d (full copies): the A/A control's CI half-width is 0.584 %, above 0.500 %; the machine was too noisy, BLOCKED"
+  ],
+  "kept_triangles": {
+   "full": 60591.0,
+   "full_b": 60591.0,
+   "backface": 48920.88888888889,
+   "net_seed1337": 15891.962962962964,
+   "net_seed2024": 15901.444444444445,
+   "net_seed7": 15880.555555555555
+  },
+  "upload": {
+   "full": {
+    "entries": 1,
+    "mean_upload_ns": 5077000.0
+   },
+   "full_b": {
+    "entries": 1,
+    "mean_upload_ns": 3344600.0
+   },
+   "backface": {
+    "entries": 24,
+    "mean_upload_ns": 2611979.1666666665
+   },
+   "net_seed1337": {
+    "entries": 24,
+    "mean_upload_ns": 1010345.8333333334
+   },
+   "net_seed2024": {
+    "entries": 2,
+    "mean_upload_ns": 822900.0
+   },
+   "net_seed7": {
+    "entries": 3,
+    "mean_upload_ns": 1324966.6666666667
+   }
+  },
+  "views": 108,
+  "full_served_views": 0,
+  "igpu": {
+   "error": "not drawn: high_depth_complexity: --no-discrete run drew on NVIDIA GeForce RTX 3080 Laptop GPU/PCIe/SSE2, not the iGPU: the discrete-GPU exports are compiled into the tool"
+  }
+ },
+ "interior_f910a53a1f674b089d01d3b382efc6dc": {
+  "mesh": "interior_f910a53a1f674b089d01d3b382efc6dc",
+  "gate": {
+   "ratio_vs_backface": 0.663457022076092,
+   "ci_upper_vs_backface": 0.6863171809608231
+  },
+  "per_seed": [
+   {
+    "seed": 1337,
+    "ratio_vs_backface": 0.663457022076092,
+    "ci_lower_vs_backface": 0.6420158754832875,
+    "ci_upper_vs_backface": 0.6863171809608231,
+    "ratio_vs_full": 0.6174863387978142,
+    "ci_upper_vs_full": 0.6358148593234454
+   },
+   {
+    "seed": 2024,
+    "ratio_vs_backface": 0.6552372005636449,
+    "ci_lower_vs_backface": 0.6317383255187673,
+    "ci_upper_vs_backface": 0.679214849586521,
+    "ratio_vs_full": 0.6098360655737705,
+    "ci_upper_vs_full": 0.6293350846663575
+   },
+   {
+    "seed": 7,
+    "ratio_vs_backface": 0.6460779708783466,
+    "ci_lower_vs_backface": 0.6230128207767907,
+    "ci_upper_vs_backface": 0.6700912982030585,
+    "ratio_vs_full": 0.6013114754098361,
+    "ci_upper_vs_full": 0.6208541079557771
+   }
+  ],
+  "backface_vs_full": {
+   "ratio": 0.9307103825136612,
+   "ci_lower": 0.9120227221722348,
+   "ci_upper": 0.9488908590677294,
+   "half_width": 0.01843406844774731
+  },
+  "control": {
+   "ratio": 1.0006557377049181,
+   "ci_lower": 0.9936721288836889,
+   "ci_upper": 1.0076587271553228,
+   "half_width": 0.006993299135816922
+  },
+  "control_problems": [
+   "interior_f910a53a1f674b089d01d3b382efc6dc (full copies): the A/A control's CI half-width is 0.699 %, above 0.500 %; the machine was too noisy, BLOCKED"
+  ],
+  "kept_triangles": {
+   "full": 60861.0,
+   "full_b": 60861.0,
+   "backface": 51247.59259259259,
+   "net_seed1337": 34965.50925925926,
+   "net_seed2024": 34505.40740740741,
+   "net_seed7": 33789.75
+  },
+  "upload": {
+   "full": {
+    "entries": 1,
+    "mean_upload_ns": 4131100.0
+   },
+   "full_b": {
+    "entries": 1,
+    "mean_upload_ns": 3073300.0
+   },
+   "backface": {
+    "entries": 24,
+    "mean_upload_ns": 2861283.3333333335
+   },
+   "net_seed1337": {
+    "entries": 24,
+    "mean_upload_ns": 2154695.8333333335
+   },
+   "net_seed2024": {
+    "entries": 24,
+    "mean_upload_ns": 1963866.6666666667
+   },
+   "net_seed7": {
+    "entries": 24,
+    "mean_upload_ns": 1958012.5
+   }
+  },
+  "views": 108,
+  "full_served_views": 0,
+  "igpu": {
+   "error": "not drawn: high_depth_complexity: --no-discrete run drew on NVIDIA GeForce RTX 3080 Laptop GPU/PCIe/SSE2, not the iGPU: the discrete-GPU exports are compiled into the tool"
+  }
+ },
+ "thin_84d49dc0a9214b17ad48eda985f80dea": {
+  "mesh": "thin_84d49dc0a9214b17ad48eda985f80dea",
+  "gate": {
+   "ratio_vs_backface": 0.756494294731731,
+   "ci_upper_vs_backface": 0.7869955156950673
+  },
+  "per_seed": [
+   {
+    "seed": 1337,
+    "ratio_vs_backface": 0.756494294731731,
+    "ci_lower_vs_backface": 0.7276489150592325,
+    "ci_upper_vs_backface": 0.7869955156950673,
+    "ratio_vs_full": 0.6522922336194265,
+    "ci_upper_vs_full": 0.6642286353672263
+   },
+   {
+    "seed": 2024,
+    "ratio_vs_backface": 0.7448409808205875,
+    "ci_lower_vs_backface": 0.713531589688488,
+    "ci_upper_vs_backface": 0.7780215930744464,
+    "ratio_vs_full": 0.6422440862465982,
+    "ci_upper_vs_full": 0.6551083591331269
+   },
+   {
+    "seed": 7,
+    "ratio_vs_backface": 0.745569312940034,
+    "ci_lower_vs_backface": 0.7140087767967789,
+    "ci_upper_vs_backface": 0.7788566271799687,
+    "ratio_vs_full": 0.6428720954574001,
+    "ci_upper_vs_full": 0.6552078887926477
+   }
+  ],
+  "backface_vs_full": {
+   "ratio": 0.8622566464308143,
+   "ci_lower": 0.8299430598933435,
+   "ci_upper": 0.8956140367321054,
+   "half_width": 0.03283548841938094
+  },
+  "control": {
+   "ratio": 0.9987439815783965,
+   "ci_lower": 0.9952052616583738,
+   "ci_upper": 1.0021065936380873,
+   "half_width": 0.0034506659898567715
+  },
+  "control_problems": [],
+  "kept_triangles": {
+   "full": 73598.0,
+   "full_b": 73598.0,
+   "backface": 59586.7962962963,
+   "net_seed1337": 45081.5,
+   "net_seed2024": 44182.916666666664,
+   "net_seed7": 44319.61111111111
+  },
+  "upload": {
+   "full": {
+    "entries": 1,
+    "mean_upload_ns": 4888800.0
+   },
+   "full_b": {
+    "entries": 1,
+    "mean_upload_ns": 3909800.0
+   },
+   "backface": {
+    "entries": 24,
+    "mean_upload_ns": 3085425.0
+   },
+   "net_seed1337": {
+    "entries": 24,
+    "mean_upload_ns": 2538016.6666666665
+   },
+   "net_seed2024": {
+    "entries": 24,
+    "mean_upload_ns": 2234887.5
+   },
+   "net_seed7": {
+    "entries": 24,
+    "mean_upload_ns": 2326329.1666666665
+   }
+  },
+  "views": 108,
+  "full_served_views": 0,
+  "igpu": {
+   "error": "not drawn: high_depth_complexity: --no-discrete run drew on NVIDIA GeForce RTX 3080 Laptop GPU/PCIe/SSE2, not the iGPU: the discrete-GPU exports are compiled into the tool"
+  }
+ },
+ "clutter_8019ed6efcaf4425a7d8db0c3b2be78e": {
+  "mesh": "clutter_8019ed6efcaf4425a7d8db0c3b2be78e",
+  "gate": {
+   "ratio_vs_backface": 0.5234815278647464,
+   "ci_upper_vs_backface": 0.5422362076774343
+  },
+  "per_seed": [
+   {
+    "seed": 1337,
+    "ratio_vs_backface": 0.5234815278647464,
+    "ci_lower_vs_backface": 0.5056742370109794,
+    "ci_upper_vs_backface": 0.5422362076774343,
+    "ratio_vs_full": 0.47780529624690415,
+    "ci_upper_vs_full": 0.49369980927351886
+   },
+   {
+    "seed": 2024,
+    "ratio_vs_backface": 0.5176372364850762,
+    "ci_lower_vs_backface": 0.5003163856121542,
+    "ci_upper_vs_backface": 0.5355440660069248,
+    "ratio_vs_full": 0.47247094684701846,
+    "ci_upper_vs_full": 0.48751955007241266
+   },
+   {
+    "seed": 7,
+    "ratio_vs_backface": 0.5163848883322897,
+    "ci_lower_vs_backface": 0.4973788228854145,
+    "ci_upper_vs_backface": 0.5358319775226609,
+    "ratio_vs_full": 0.4713278719756144,
+    "ci_upper_vs_full": 0.48772775080211883
+   }
+  ],
+  "backface_vs_full": {
+   "ratio": 0.9127452848161555,
+   "ci_lower": 0.9079317457341084,
+   "ci_upper": 0.9173395237047556,
+   "half_width": 0.00470388898532359
+  },
+  "control": {
+   "ratio": 1.0007620499142693,
+   "ci_lower": 0.9979487941996722,
+   "ci_upper": 1.003426629674785,
+   "half_width": 0.0027389177375563567
+  },
+  "control_problems": [],
+  "kept_triangles": {
+   "full": 81067.0,
+   "full_b": 81067.0,
+   "backface": 66090.91666666667,
+   "net_seed1337": 26827.88888888889,
+   "net_seed2024": 26326.12037037037,
+   "net_seed7": 26092.15740740741
+  },
+  "upload": {
+   "full": {
+    "entries": 1,
+    "mean_upload_ns": 5356200.0
+   },
+   "full_b": {
+    "entries": 1,
+    "mean_upload_ns": 3740100.0
+   },
+   "backface": {
+    "entries": 24,
+    "mean_upload_ns": 3658862.5
+   },
+   "net_seed1337": {
+    "entries": 24,
+    "mean_upload_ns": 1561737.5
+   },
+   "net_seed2024": {
+    "entries": 24,
+    "mean_upload_ns": 1561262.5
+   },
+   "net_seed7": {
+    "entries": 24,
+    "mean_upload_ns": 1483658.3333333333
+   }
+  },
+  "views": 108,
+  "full_served_views": 0,
+  "igpu": {
+   "error": "not drawn: high_depth_complexity: --no-discrete run drew on NVIDIA GeForce RTX 3080 Laptop GPU/PCIe/SSE2, not the iGPU: the discrete-GPU exports are compiled into the tool"
+  }
+ },
+ "interior_660b7c0022424891b548547bdd530ac9": {
+  "mesh": "interior_660b7c0022424891b548547bdd530ac9",
+  "gate": {
+   "ratio_vs_backface": 0.19286463798530956,
+   "ci_upper_vs_backface": 0.20042329949571774
+  },
+  "per_seed": [
+   {
+    "seed": 1337,
+    "ratio_vs_backface": 0.1888772298006296,
+    "ci_lower_vs_backface": 0.18199071123185934,
+    "ci_upper_vs_backface": 0.1960743964111605,
+    "ratio_vs_full": 0.16605166051660517,
+    "ci_upper_vs_full": 0.17106232939035487
+   },
+   {
+    "seed": 2024,
+    "ratio_vs_backface": 0.19160545645330535,
+    "ci_lower_vs_backface": 0.18496020108923333,
+    "ci_upper_vs_backface": 0.19835759214370396,
+    "ratio_vs_full": 0.168450184501845,
+    "ci_upper_vs_full": 0.17335047076366977
+   },
+   {
+    "seed": 7,
+    "ratio_vs_backface": 0.19286463798530956,
+    "ci_lower_vs_backface": 0.1854332356634575,
+    "ci_upper_vs_backface": 0.20042329949571774,
+    "ratio_vs_full": 0.16955719557195573,
+    "ci_upper_vs_full": 0.17513318748249093
+   }
+  ],
+  "backface_vs_full": {
+   "ratio": 0.8791512915129152,
+   "ci_lower": 0.8646820814775551,
+   "ci_upper": 0.8917479350055417,
+   "half_width": 0.013532926763993314
+  },
+  "control": {
+   "ratio": 1.004059040590406,
+   "ci_lower": 1.0009283284062367,
+   "ci_upper": 1.0072359240700892,
+   "half_width": 0.003153797831926264
+  },
+  "control_problems": [
+   "interior_660b7c0022424891b548547bdd530ac9 (full copies): the A/A control's ratio is 1.004059, more than 0.250 % from 1; the timing favours one copy of the tree, BLOCKED"
+  ],
+  "kept_triangles": {
+   "full": 83212.0,
+   "full_b": 83212.0,
+   "backface": 66806.93518518518,
+   "net_seed1337": 9210.407407407407,
+   "net_seed2024": 9327.805555555555,
+   "net_seed7": 9191.87962962963
+  },
+  "upload": {
+   "full": {
+    "entries": 1,
+    "mean_upload_ns": 7275400.0
+   },
+   "full_b": {
+    "entries": 1,
+    "mean_upload_ns": 4475900.0
+   },
+   "backface": {
+    "entries": 24,
+    "mean_upload_ns": 3531712.5
+   },
+   "net_seed1337": {
+    "entries": 24,
+    "mean_upload_ns": 819470.8333333334
+   },
+   "net_seed2024": {
+    "entries": 24,
+    "mean_upload_ns": 500583.3333333333
+   },
+   "net_seed7": {
+    "entries": 24,
+    "mean_upload_ns": 596200.0
+   }
+  },
+  "views": 108,
+  "full_served_views": 0,
+  "igpu": {
+   "error": "not drawn: high_depth_complexity: --no-discrete run drew on NVIDIA GeForce RTX 3080 Laptop GPU/PCIe/SSE2, not the iGPU: the discrete-GPU exports are compiled into the tool"
+  }
+ },
+ "organic_cefd12d475764ecd9b21c6abdb77d7eb": {
+  "mesh": "organic_cefd12d475764ecd9b21c6abdb77d7eb",
+  "gate": {
+   "ratio_vs_backface": 0.8145737085258294,
+   "ci_upper_vs_backface": 0.8238388814815544
+  },
+  "per_seed": [
+   {
+    "seed": 1337,
+    "ratio_vs_backface": 0.8145737085258294,
+    "ci_lower_vs_backface": 0.8048370136698212,
+    "ci_upper_vs_backface": 0.8238388814815544,
+    "ratio_vs_full": 0.7276308384918402,
+    "ci_upper_vs_full": 0.7353166803811896
+   },
+   {
+    "seed": 2024,
+    "ratio_vs_backface": 0.8120537589248215,
+    "ci_lower_vs_backface": 0.8003790072525416,
+    "ci_upper_vs_backface": 0.8237127068775189,
+    "ratio_vs_full": 0.7253798536859877,
+    "ci_upper_vs_full": 0.7345554802935522
+   },
+   {
+    "seed": 7,
+    "ratio_vs_backface": 0.8105837883242335,
+    "ci_lower_vs_backface": 0.800372706773171,
+    "ci_upper_vs_backface": 0.8200915141430949,
+    "ratio_vs_full": 0.724066779215907,
+    "ci_upper_vs_full": 0.7320711793062532
+   }
+  ],
+  "backface_vs_full": {
+   "ratio": 0.8932658037891578,
+   "ci_lower": 0.8868277109965435,
+   "ci_upper": 0.8995042423646998,
+   "half_width": 0.006338265684078193
+  },
+  "control": {
+   "ratio": 1.0043143875445508,
+   "ci_lower": 1.001490861486253,
+   "ci_upper": 1.007183398793587,
+   "half_width": 0.0028462686536669946
+  },
+  "control_problems": [
+   "organic_cefd12d475764ecd9b21c6abdb77d7eb (full copies): the A/A control's ratio is 1.004314, more than 0.250 % from 1; the timing favours one copy of the tree, BLOCKED"
+  ],
+  "kept_triangles": {
+   "full": 86328.0,
+   "full_b": 86328.0,
+   "backface": 65285.82407407407,
+   "net_seed1337": 50082.833333333336,
+   "net_seed2024": 50242.25925925926,
+   "net_seed7": 50144.22222222222
+  },
+  "upload": {
+   "full": {
+    "entries": 1,
+    "mean_upload_ns": 5765700.0
+   },
+   "full_b": {
+    "entries": 1,
+    "mean_upload_ns": 4073800.0
+   },
+   "backface": {
+    "entries": 24,
+    "mean_upload_ns": 3394045.8333333335
+   },
+   "net_seed1337": {
+    "entries": 24,
+    "mean_upload_ns": 3009275.0
+   },
+   "net_seed2024": {
+    "entries": 24,
+    "mean_upload_ns": 2767508.3333333335
+   },
+   "net_seed7": {
+    "entries": 24,
+    "mean_upload_ns": 2725200.0
+   }
+  },
+  "views": 108,
+  "full_served_views": 0,
+  "igpu": {
+   "error": "not drawn: high_depth_complexity: --no-discrete run drew on NVIDIA GeForce RTX 3080 Laptop GPU/PCIe/SSE2, not the iGPU: the discrete-GPU exports are compiled into the tool"
+  }
+ }
+}

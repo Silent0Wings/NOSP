@@ -1,0 +1,1820 @@
+{
+  "fingerprint": "f7098be12cb26f98",
+  "stages": {
+    "dataset": {
+      "outputs": {
+        "dataset": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_cache\\datasets\\bunny_v240_r64_seed1337_fixed.nospds"
+      },
+      "seconds": 0.0,
+      "metrics": {},
+      "code_sha256": "2e04c8a7f7a74811357a3b33b3625d5f9c03ea06dba9d4fde2c283a9c3d21ee1",
+      "finished_utc": "2026-11-05T13:15:51+00:00",
+      "binaries": [
+        {
+          "kind": "dataset",
+          "path": "playground/_cache/datasets/bunny_v240_r64_seed1337_fixed.nospds",
+          "sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0",
+          "generator": "build/bin/nosp_datagen.exe",
+          "generator_sha256": "425c141c75cae0891210c0655d7541c44fc77960fe026352b7f8d1ae41872875",
+          "source": "cached",
+          "stage": "dataset"
+        }
+      ]
+    },
+    "labels": {
+      "outputs": {
+        "hier": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\42_recursive_node_wise_beam_search\\full\\02_labels\\trees.hier",
+        "mesh": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\external/3d/bunny.obj.txt"
+      },
+      "seconds": 22.1,
+      "metrics": {},
+      "code_sha256": "2e04c8a7f7a74811357a3b33b3625d5f9c03ea06dba9d4fde2c283a9c3d21ee1",
+      "finished_utc": "2026-11-05T13:16:13+00:00",
+      "binaries": [
+        {
+          "path": "build/bin/nosp_hier_datagen.exe",
+          "sha256": "379690dfd495be7bba104d8bb207cb6d1f8806b95047ddd9eaec50eb539affb6",
+          "stage": "labels"
+        }
+      ]
+    },
+    "train": {
+      "outputs": {
+        "models": {
+          "1337": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\42_recursive_node_wise_beam_search\\full\\03_train\\seed1337\\model.onnx",
+          "7": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\42_recursive_node_wise_beam_search\\full\\03_train\\seed7\\model.onnx",
+          "42": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\42_recursive_node_wise_beam_search\\full\\03_train\\seed42\\model.onnx"
+        },
+        "heldout": [
+          0,
+          5,
+          12,
+          13,
+          15,
+          17,
+          19,
+          22,
+          27,
+          31,
+          33,
+          37,
+          40,
+          46,
+          52,
+          54,
+          58,
+          63,
+          67,
+          68,
+          69,
+          70,
+          73,
+          74,
+          76,
+          78,
+          91,
+          93,
+          96,
+          104,
+          106,
+          113,
+          115,
+          126,
+          127,
+          133,
+          134,
+          135,
+          136,
+          141,
+          148,
+          149,
+          165,
+          168,
+          172,
+          178,
+          180,
+          182,
+          186,
+          188,
+          193,
+          205,
+          206,
+          207,
+          215,
+          219,
+          225,
+          230,
+          234,
+          238
+        ]
+      },
+      "seconds": 70.8,
+      "metrics": {
+        "holdout_axis_accuracy_seed1337": 0.62143,
+        "holdout_axis_accuracy_seed7": 0.60238,
+        "holdout_axis_accuracy_seed42": 0.59286
+      },
+      "code_sha256": "2e04c8a7f7a74811357a3b33b3625d5f9c03ea06dba9d4fde2c283a9c3d21ee1",
+      "finished_utc": "2026-11-05T13:17:24+00:00",
+      "binaries": []
+    },
+    "expand": {
+      "outputs": {
+        "trees": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\42_recursive_node_wise_beam_search\\full\\04_expand\\trees.pkl"
+      },
+      "seconds": 5.2,
+      "metrics": {},
+      "code_sha256": "2e04c8a7f7a74811357a3b33b3625d5f9c03ea06dba9d4fde2c283a9c3d21ee1",
+      "finished_utc": "2026-11-05T13:17:29+00:00",
+      "binaries": [
+        {
+          "path": "build/bin/x38_family_tree.exe",
+          "sha256": "8a33bea7c4400e9a203a76224ddef8e43975af87b9abb5b4e004e3bc13d4893a",
+          "stage": "expand"
+        }
+      ]
+    },
+    "trace": {
+      "outputs": {
+        "candidate_costs": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\42_recursive_node_wise_beam_search\\full\\05_trace\\candidate_costs.json",
+        "prediction_provenance": [
+          {
+            "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\42_recursive_node_wise_beam_search\\full\\05_trace\\seed1337_tree0.csv",
+            "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\42_recursive_node_wise_beam_search\\full\\03_train\\seed1337\\model.onnx",
+            "mode": "tree",
+            "rows": 180,
+            "model_sha256": "f21dd5060d928df8d2317bfb438b2c5b5bb9ffad7048f222357cd74adabeeb2b",
+            "train_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0",
+            "eval_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0"
+          },
+          {
+            "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\42_recursive_node_wise_beam_search\\full\\05_trace\\seed1337_tree1.csv",
+            "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\42_recursive_node_wise_beam_search\\full\\03_train\\seed1337\\model.onnx",
+            "mode": "tree",
+            "rows": 180,
+            "model_sha256": "f21dd5060d928df8d2317bfb438b2c5b5bb9ffad7048f222357cd74adabeeb2b",
+            "train_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0",
+            "eval_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0"
+          },
+          {
+            "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\42_recursive_node_wise_beam_search\\full\\05_trace\\seed1337_tree2.csv",
+            "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\42_recursive_node_wise_beam_search\\full\\03_train\\seed1337\\model.onnx",
+            "mode": "tree",
+            "rows": 180,
+            "model_sha256": "f21dd5060d928df8d2317bfb438b2c5b5bb9ffad7048f222357cd74adabeeb2b",
+            "train_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0",
+            "eval_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0"
+          },
+          {
+            "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\42_recursive_node_wise_beam_search\\full\\05_trace\\seed1337_tree3.csv",
+            "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\42_recursive_node_wise_beam_search\\full\\03_train\\seed1337\\model.onnx",
+            "mode": "tree",
+            "rows": 180,
+            "model_sha256": "f21dd5060d928df8d2317bfb438b2c5b5bb9ffad7048f222357cd74adabeeb2b",
+            "train_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0",
+            "eval_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0"
+          },
+          {
+            "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\42_recursive_node_wise_beam_search\\full\\05_trace\\seed1337_tree4.csv",
+            "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\42_recursive_node_wise_beam_search\\full\\03_train\\seed1337\\model.onnx",
+            "mode": "tree",
+            "rows": 180,
+            "model_sha256": "f21dd5060d928df8d2317bfb438b2c5b5bb9ffad7048f222357cd74adabeeb2b",
+            "train_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0",
+            "eval_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0"
+          },
+          {
+            "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\42_recursive_node_wise_beam_search\\full\\05_trace\\seed1337_tree5.csv",
+            "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\42_recursive_node_wise_beam_search\\full\\03_train\\seed1337\\model.onnx",
+            "mode": "tree",
+            "rows": 180,
+            "model_sha256": "f21dd5060d928df8d2317bfb438b2c5b5bb9ffad7048f222357cd74adabeeb2b",
+            "train_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0",
+            "eval_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0"
+          },
+          {
+            "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\42_recursive_node_wise_beam_search\\full\\05_trace\\seed1337_tree6.csv",
+            "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\42_recursive_node_wise_beam_search\\full\\03_train\\seed1337\\model.onnx",
+            "mode": "tree",
+            "rows": 180,
+            "model_sha256": "f21dd5060d928df8d2317bfb438b2c5b5bb9ffad7048f222357cd74adabeeb2b",
+            "train_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0",
+            "eval_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0"
+          },
+          {
+            "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\42_recursive_node_wise_beam_search\\full\\05_trace\\seed1337_tree7.csv",
+            "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\42_recursive_node_wise_beam_search\\full\\03_train\\seed1337\\model.onnx",
+            "mode": "tree",
+            "rows": 180,
+            "model_sha256": "f21dd5060d928df8d2317bfb438b2c5b5bb9ffad7048f222357cd74adabeeb2b",
+            "train_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0",
+            "eval_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0"
+          },
+          {
+            "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\42_recursive_node_wise_beam_search\\full\\05_trace\\seed1337_tree8.csv",
+            "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\42_recursive_node_wise_beam_search\\full\\03_train\\seed1337\\model.onnx",
+            "mode": "tree",
+            "rows": 180,
+            "model_sha256": "f21dd5060d928df8d2317bfb438b2c5b5bb9ffad7048f222357cd74adabeeb2b",
+            "train_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0",
+            "eval_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0"
+          },
+          {
+            "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\42_recursive_node_wise_beam_search\\full\\05_trace\\seed1337_tree9.csv",
+            "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\42_recursive_node_wise_beam_search\\full\\03_train\\seed1337\\model.onnx",
+            "mode": "tree",
+            "rows": 180,
+            "model_sha256": "f21dd5060d928df8d2317bfb438b2c5b5bb9ffad7048f222357cd74adabeeb2b",
+            "train_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0",
+            "eval_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0"
+          },
+          {
+            "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\42_recursive_node_wise_beam_search\\full\\05_trace\\seed1337_tree10.csv",
+            "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\42_recursive_node_wise_beam_search\\full\\03_train\\seed1337\\model.onnx",
+            "mode": "tree",
+            "rows": 180,
+            "model_sha256": "f21dd5060d928df8d2317bfb438b2c5b5bb9ffad7048f222357cd74adabeeb2b",
+            "train_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0",
+            "eval_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0"
+          },
+          {
+            "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\42_recursive_node_wise_beam_search\\full\\05_trace\\seed1337_tree11.csv",
+            "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\42_recursive_node_wise_beam_search\\full\\03_train\\seed1337\\model.onnx",
+            "mode": "tree",
+            "rows": 180,
+            "model_sha256": "f21dd5060d928df8d2317bfb438b2c5b5bb9ffad7048f222357cd74adabeeb2b",
+            "train_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0",
+            "eval_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0"
+          },
+          {
+            "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\42_recursive_node_wise_beam_search\\full\\05_trace\\seed1337_tree12.csv",
+            "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\42_recursive_node_wise_beam_search\\full\\03_train\\seed1337\\model.onnx",
+            "mode": "tree",
+            "rows": 180,
+            "model_sha256": "f21dd5060d928df8d2317bfb438b2c5b5bb9ffad7048f222357cd74adabeeb2b",
+            "train_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0",
+            "eval_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0"
+          },
+          {
+            "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\42_recursive_node_wise_beam_search\\full\\05_trace\\seed1337_tree13.csv",
+            "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\42_recursive_node_wise_beam_search\\full\\03_train\\seed1337\\model.onnx",
+            "mode": "tree",
+            "rows": 180,
+            "model_sha256": "f21dd5060d928df8d2317bfb438b2c5b5bb9ffad7048f222357cd74adabeeb2b",
+            "train_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0",
+            "eval_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0"
+          },
+          {
+            "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\42_recursive_node_wise_beam_search\\full\\05_trace\\seed1337_tree14.csv",
+            "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\42_recursive_node_wise_beam_search\\full\\03_train\\seed1337\\model.onnx",
+            "mode": "tree",
+            "rows": 180,
+            "model_sha256": "f21dd5060d928df8d2317bfb438b2c5b5bb9ffad7048f222357cd74adabeeb2b",
+            "train_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0",
+            "eval_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0"
+          },
+          {
+            "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\42_recursive_node_wise_beam_search\\full\\05_trace\\seed1337_tree15.csv",
+            "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\42_recursive_node_wise_beam_search\\full\\03_train\\seed1337\\model.onnx",
+            "mode": "tree",
+            "rows": 180,
+            "model_sha256": "f21dd5060d928df8d2317bfb438b2c5b5bb9ffad7048f222357cd74adabeeb2b",
+            "train_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0",
+            "eval_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0"
+          },
+          {
+            "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\42_recursive_node_wise_beam_search\\full\\05_trace\\seed1337_tree16.csv",
+            "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\42_recursive_node_wise_beam_search\\full\\03_train\\seed1337\\model.onnx",
+            "mode": "tree",
+            "rows": 180,
+            "model_sha256": "f21dd5060d928df8d2317bfb438b2c5b5bb9ffad7048f222357cd74adabeeb2b",
+            "train_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0",
+            "eval_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0"
+          },
+          {
+            "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\42_recursive_node_wise_beam_search\\full\\05_trace\\seed1337_tree17.csv",
+            "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\42_recursive_node_wise_beam_search\\full\\03_train\\seed1337\\model.onnx",
+            "mode": "tree",
+            "rows": 180,
+            "model_sha256": "f21dd5060d928df8d2317bfb438b2c5b5bb9ffad7048f222357cd74adabeeb2b",
+            "train_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0",
+            "eval_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0"
+          },
+          {
+            "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\42_recursive_node_wise_beam_search\\full\\05_trace\\seed1337_tree18.csv",
+            "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\42_recursive_node_wise_beam_search\\full\\03_train\\seed1337\\model.onnx",
+            "mode": "tree",
+            "rows": 180,
+            "model_sha256": "f21dd5060d928df8d2317bfb438b2c5b5bb9ffad7048f222357cd74adabeeb2b",
+            "train_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0",
+            "eval_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0"
+          },
+          {
+            "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\42_recursive_node_wise_beam_search\\full\\05_trace\\seed1337_tree19.csv",
+            "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\42_recursive_node_wise_beam_search\\full\\03_train\\seed1337\\model.onnx",
+            "mode": "tree",
+            "rows": 180,
+            "model_sha256": "f21dd5060d928df8d2317bfb438b2c5b5bb9ffad7048f222357cd74adabeeb2b",
+            "train_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0",
+            "eval_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0"
+          },
+          {
+            "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\42_recursive_node_wise_beam_search\\full\\05_trace\\seed1337_tree20.csv",
+            "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\42_recursive_node_wise_beam_search\\full\\03_train\\seed1337\\model.onnx",
+            "mode": "tree",
+            "rows": 180,
+            "model_sha256": "f21dd5060d928df8d2317bfb438b2c5b5bb9ffad7048f222357cd74adabeeb2b",
+            "train_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0",
+            "eval_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0"
+          },
+          {
+            "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\42_recursive_node_wise_beam_search\\full\\05_trace\\seed1337_tree21.csv",
+            "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\42_recursive_node_wise_beam_search\\full\\03_train\\seed1337\\model.onnx",
+            "mode": "tree",
+            "rows": 180,
+            "model_sha256": "f21dd5060d928df8d2317bfb438b2c5b5bb9ffad7048f222357cd74adabeeb2b",
+            "train_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0",
+            "eval_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0"
+          },
+          {
+            "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\42_recursive_node_wise_beam_search\\full\\05_trace\\seed1337_tree22.csv",
+            "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\42_recursive_node_wise_beam_search\\full\\03_train\\seed1337\\model.onnx",
+            "mode": "tree",
+            "rows": 180,
+            "model_sha256": "f21dd5060d928df8d2317bfb438b2c5b5bb9ffad7048f222357cd74adabeeb2b",
+            "train_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0",
+            "eval_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0"
+          },
+          {
+            "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\42_recursive_node_wise_beam_search\\full\\05_trace\\seed1337_tree23.csv",
+            "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\42_recursive_node_wise_beam_search\\full\\03_train\\seed1337\\model.onnx",
+            "mode": "tree",
+            "rows": 180,
+            "model_sha256": "f21dd5060d928df8d2317bfb438b2c5b5bb9ffad7048f222357cd74adabeeb2b",
+            "train_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0",
+            "eval_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0"
+          },
+          {
+            "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\42_recursive_node_wise_beam_search\\full\\05_trace\\seed1337_tree24.csv",
+            "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\42_recursive_node_wise_beam_search\\full\\03_train\\seed1337\\model.onnx",
+            "mode": "tree",
+            "rows": 180,
+            "model_sha256": "f21dd5060d928df8d2317bfb438b2c5b5bb9ffad7048f222357cd74adabeeb2b",
+            "train_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0",
+            "eval_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0"
+          },
+          {
+            "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\42_recursive_node_wise_beam_search\\full\\05_trace\\seed1337_tree25.csv",
+            "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\42_recursive_node_wise_beam_search\\full\\03_train\\seed1337\\model.onnx",
+            "mode": "tree",
+            "rows": 180,
+            "model_sha256": "f21dd5060d928df8d2317bfb438b2c5b5bb9ffad7048f222357cd74adabeeb2b",
+            "train_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0",
+            "eval_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0"
+          },
+          {
+            "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\42_recursive_node_wise_beam_search\\full\\05_trace\\seed1337_tree26.csv",
+            "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\42_recursive_node_wise_beam_search\\full\\03_train\\seed1337\\model.onnx",
+            "mode": "tree",
+            "rows": 180,
+            "model_sha256": "f21dd5060d928df8d2317bfb438b2c5b5bb9ffad7048f222357cd74adabeeb2b",
+            "train_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0",
+            "eval_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0"
+          },
+          {
+            "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\42_recursive_node_wise_beam_search\\full\\05_trace\\seed7_tree0.csv",
+            "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\42_recursive_node_wise_beam_search\\full\\03_train\\seed7\\model.onnx",
+            "mode": "tree",
+            "rows": 180,
+            "model_sha256": "0b2d875400e5fa5120da11581f7e099111189d8ac3db7d971d3ebbcb86e7ba71",
+            "train_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0",
+            "eval_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0"
+          },
+          {
+            "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\42_recursive_node_wise_beam_search\\full\\05_trace\\seed7_tree1.csv",
+            "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\42_recursive_node_wise_beam_search\\full\\03_train\\seed7\\model.onnx",
+            "mode": "tree",
+            "rows": 180,
+            "model_sha256": "0b2d875400e5fa5120da11581f7e099111189d8ac3db7d971d3ebbcb86e7ba71",
+            "train_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0",
+            "eval_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0"
+          },
+          {
+            "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\42_recursive_node_wise_beam_search\\full\\05_trace\\seed7_tree2.csv",
+            "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\42_recursive_node_wise_beam_search\\full\\03_train\\seed7\\model.onnx",
+            "mode": "tree",
+            "rows": 180,
+            "model_sha256": "0b2d875400e5fa5120da11581f7e099111189d8ac3db7d971d3ebbcb86e7ba71",
+            "train_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0",
+            "eval_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0"
+          },
+          {
+            "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\42_recursive_node_wise_beam_search\\full\\05_trace\\seed7_tree3.csv",
+            "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\42_recursive_node_wise_beam_search\\full\\03_train\\seed7\\model.onnx",
+            "mode": "tree",
+            "rows": 180,
+            "model_sha256": "0b2d875400e5fa5120da11581f7e099111189d8ac3db7d971d3ebbcb86e7ba71",
+            "train_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0",
+            "eval_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0"
+          },
+          {
+            "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\42_recursive_node_wise_beam_search\\full\\05_trace\\seed7_tree4.csv",
+            "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\42_recursive_node_wise_beam_search\\full\\03_train\\seed7\\model.onnx",
+            "mode": "tree",
+            "rows": 180,
+            "model_sha256": "0b2d875400e5fa5120da11581f7e099111189d8ac3db7d971d3ebbcb86e7ba71",
+            "train_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0",
+            "eval_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0"
+          },
+          {
+            "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\42_recursive_node_wise_beam_search\\full\\05_trace\\seed7_tree5.csv",
+            "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\42_recursive_node_wise_beam_search\\full\\03_train\\seed7\\model.onnx",
+            "mode": "tree",
+            "rows": 180,
+            "model_sha256": "0b2d875400e5fa5120da11581f7e099111189d8ac3db7d971d3ebbcb86e7ba71",
+            "train_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0",
+            "eval_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0"
+          },
+          {
+            "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\42_recursive_node_wise_beam_search\\full\\05_trace\\seed7_tree6.csv",
+            "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\42_recursive_node_wise_beam_search\\full\\03_train\\seed7\\model.onnx",
+            "mode": "tree",
+            "rows": 180,
+            "model_sha256": "0b2d875400e5fa5120da11581f7e099111189d8ac3db7d971d3ebbcb86e7ba71",
+            "train_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0",
+            "eval_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0"
+          },
+          {
+            "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\42_recursive_node_wise_beam_search\\full\\05_trace\\seed7_tree7.csv",
+            "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\42_recursive_node_wise_beam_search\\full\\03_train\\seed7\\model.onnx",
+            "mode": "tree",
+            "rows": 180,
+            "model_sha256": "0b2d875400e5fa5120da11581f7e099111189d8ac3db7d971d3ebbcb86e7ba71",
+            "train_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0",
+            "eval_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0"
+          },
+          {
+            "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\42_recursive_node_wise_beam_search\\full\\05_trace\\seed7_tree8.csv",
+            "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\42_recursive_node_wise_beam_search\\full\\03_train\\seed7\\model.onnx",
+            "mode": "tree",
+            "rows": 180,
+            "model_sha256": "0b2d875400e5fa5120da11581f7e099111189d8ac3db7d971d3ebbcb86e7ba71",
+            "train_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0",
+            "eval_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0"
+          },
+          {
+            "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\42_recursive_node_wise_beam_search\\full\\05_trace\\seed7_tree9.csv",
+            "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\42_recursive_node_wise_beam_search\\full\\03_train\\seed7\\model.onnx",
+            "mode": "tree",
+            "rows": 180,
+            "model_sha256": "0b2d875400e5fa5120da11581f7e099111189d8ac3db7d971d3ebbcb86e7ba71",
+            "train_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0",
+            "eval_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0"
+          },
+          {
+            "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\42_recursive_node_wise_beam_search\\full\\05_trace\\seed7_tree10.csv",
+            "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\42_recursive_node_wise_beam_search\\full\\03_train\\seed7\\model.onnx",
+            "mode": "tree",
+            "rows": 180,
+            "model_sha256": "0b2d875400e5fa5120da11581f7e099111189d8ac3db7d971d3ebbcb86e7ba71",
+            "train_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0",
+            "eval_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0"
+          },
+          {
+            "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\42_recursive_node_wise_beam_search\\full\\05_trace\\seed7_tree11.csv",
+            "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\42_recursive_node_wise_beam_search\\full\\03_train\\seed7\\model.onnx",
+            "mode": "tree",
+            "rows": 180,
+            "model_sha256": "0b2d875400e5fa5120da11581f7e099111189d8ac3db7d971d3ebbcb86e7ba71",
+            "train_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0",
+            "eval_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0"
+          },
+          {
+            "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\42_recursive_node_wise_beam_search\\full\\05_trace\\seed7_tree12.csv",
+            "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\42_recursive_node_wise_beam_search\\full\\03_train\\seed7\\model.onnx",
+            "mode": "tree",
+            "rows": 180,
+            "model_sha256": "0b2d875400e5fa5120da11581f7e099111189d8ac3db7d971d3ebbcb86e7ba71",
+            "train_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0",
+            "eval_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0"
+          },
+          {
+            "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\42_recursive_node_wise_beam_search\\full\\05_trace\\seed7_tree13.csv",
+            "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\42_recursive_node_wise_beam_search\\full\\03_train\\seed7\\model.onnx",
+            "mode": "tree",
+            "rows": 180,
+            "model_sha256": "0b2d875400e5fa5120da11581f7e099111189d8ac3db7d971d3ebbcb86e7ba71",
+            "train_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0",
+            "eval_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0"
+          },
+          {
+            "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\42_recursive_node_wise_beam_search\\full\\05_trace\\seed7_tree14.csv",
+            "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\42_recursive_node_wise_beam_search\\full\\03_train\\seed7\\model.onnx",
+            "mode": "tree",
+            "rows": 180,
+            "model_sha256": "0b2d875400e5fa5120da11581f7e099111189d8ac3db7d971d3ebbcb86e7ba71",
+            "train_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0",
+            "eval_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0"
+          },
+          {
+            "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\42_recursive_node_wise_beam_search\\full\\05_trace\\seed7_tree15.csv",
+            "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\42_recursive_node_wise_beam_search\\full\\03_train\\seed7\\model.onnx",
+            "mode": "tree",
+            "rows": 180,
+            "model_sha256": "0b2d875400e5fa5120da11581f7e099111189d8ac3db7d971d3ebbcb86e7ba71",
+            "train_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0",
+            "eval_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0"
+          },
+          {
+            "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\42_recursive_node_wise_beam_search\\full\\05_trace\\seed7_tree16.csv",
+            "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\42_recursive_node_wise_beam_search\\full\\03_train\\seed7\\model.onnx",
+            "mode": "tree",
+            "rows": 180,
+            "model_sha256": "0b2d875400e5fa5120da11581f7e099111189d8ac3db7d971d3ebbcb86e7ba71",
+            "train_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0",
+            "eval_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0"
+          },
+          {
+            "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\42_recursive_node_wise_beam_search\\full\\05_trace\\seed7_tree17.csv",
+            "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\42_recursive_node_wise_beam_search\\full\\03_train\\seed7\\model.onnx",
+            "mode": "tree",
+            "rows": 180,
+            "model_sha256": "0b2d875400e5fa5120da11581f7e099111189d8ac3db7d971d3ebbcb86e7ba71",
+            "train_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0",
+            "eval_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0"
+          },
+          {
+            "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\42_recursive_node_wise_beam_search\\full\\05_trace\\seed7_tree18.csv",
+            "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\42_recursive_node_wise_beam_search\\full\\03_train\\seed7\\model.onnx",
+            "mode": "tree",
+            "rows": 180,
+            "model_sha256": "0b2d875400e5fa5120da11581f7e099111189d8ac3db7d971d3ebbcb86e7ba71",
+            "train_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0",
+            "eval_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0"
+          },
+          {
+            "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\42_recursive_node_wise_beam_search\\full\\05_trace\\seed7_tree19.csv",
+            "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\42_recursive_node_wise_beam_search\\full\\03_train\\seed7\\model.onnx",
+            "mode": "tree",
+            "rows": 180,
+            "model_sha256": "0b2d875400e5fa5120da11581f7e099111189d8ac3db7d971d3ebbcb86e7ba71",
+            "train_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0",
+            "eval_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0"
+          },
+          {
+            "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\42_recursive_node_wise_beam_search\\full\\05_trace\\seed7_tree20.csv",
+            "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\42_recursive_node_wise_beam_search\\full\\03_train\\seed7\\model.onnx",
+            "mode": "tree",
+            "rows": 180,
+            "model_sha256": "0b2d875400e5fa5120da11581f7e099111189d8ac3db7d971d3ebbcb86e7ba71",
+            "train_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0",
+            "eval_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0"
+          },
+          {
+            "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\42_recursive_node_wise_beam_search\\full\\05_trace\\seed7_tree21.csv",
+            "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\42_recursive_node_wise_beam_search\\full\\03_train\\seed7\\model.onnx",
+            "mode": "tree",
+            "rows": 180,
+            "model_sha256": "0b2d875400e5fa5120da11581f7e099111189d8ac3db7d971d3ebbcb86e7ba71",
+            "train_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0",
+            "eval_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0"
+          },
+          {
+            "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\42_recursive_node_wise_beam_search\\full\\05_trace\\seed7_tree22.csv",
+            "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\42_recursive_node_wise_beam_search\\full\\03_train\\seed7\\model.onnx",
+            "mode": "tree",
+            "rows": 180,
+            "model_sha256": "0b2d875400e5fa5120da11581f7e099111189d8ac3db7d971d3ebbcb86e7ba71",
+            "train_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0",
+            "eval_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0"
+          },
+          {
+            "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\42_recursive_node_wise_beam_search\\full\\05_trace\\seed7_tree23.csv",
+            "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\42_recursive_node_wise_beam_search\\full\\03_train\\seed7\\model.onnx",
+            "mode": "tree",
+            "rows": 180,
+            "model_sha256": "0b2d875400e5fa5120da11581f7e099111189d8ac3db7d971d3ebbcb86e7ba71",
+            "train_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0",
+            "eval_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0"
+          },
+          {
+            "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\42_recursive_node_wise_beam_search\\full\\05_trace\\seed7_tree24.csv",
+            "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\42_recursive_node_wise_beam_search\\full\\03_train\\seed7\\model.onnx",
+            "mode": "tree",
+            "rows": 180,
+            "model_sha256": "0b2d875400e5fa5120da11581f7e099111189d8ac3db7d971d3ebbcb86e7ba71",
+            "train_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0",
+            "eval_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0"
+          },
+          {
+            "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\42_recursive_node_wise_beam_search\\full\\05_trace\\seed7_tree25.csv",
+            "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\42_recursive_node_wise_beam_search\\full\\03_train\\seed7\\model.onnx",
+            "mode": "tree",
+            "rows": 180,
+            "model_sha256": "0b2d875400e5fa5120da11581f7e099111189d8ac3db7d971d3ebbcb86e7ba71",
+            "train_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0",
+            "eval_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0"
+          },
+          {
+            "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\42_recursive_node_wise_beam_search\\full\\05_trace\\seed7_tree26.csv",
+            "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\42_recursive_node_wise_beam_search\\full\\03_train\\seed7\\model.onnx",
+            "mode": "tree",
+            "rows": 180,
+            "model_sha256": "0b2d875400e5fa5120da11581f7e099111189d8ac3db7d971d3ebbcb86e7ba71",
+            "train_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0",
+            "eval_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0"
+          },
+          {
+            "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\42_recursive_node_wise_beam_search\\full\\05_trace\\seed42_tree0.csv",
+            "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\42_recursive_node_wise_beam_search\\full\\03_train\\seed42\\model.onnx",
+            "mode": "tree",
+            "rows": 180,
+            "model_sha256": "e67cb16d320ac72471ff2bb9b22b84cb6e5f9318dd0c9cc88c1539e4277f5c0a",
+            "train_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0",
+            "eval_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0"
+          },
+          {
+            "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\42_recursive_node_wise_beam_search\\full\\05_trace\\seed42_tree1.csv",
+            "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\42_recursive_node_wise_beam_search\\full\\03_train\\seed42\\model.onnx",
+            "mode": "tree",
+            "rows": 180,
+            "model_sha256": "e67cb16d320ac72471ff2bb9b22b84cb6e5f9318dd0c9cc88c1539e4277f5c0a",
+            "train_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0",
+            "eval_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0"
+          },
+          {
+            "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\42_recursive_node_wise_beam_search\\full\\05_trace\\seed42_tree2.csv",
+            "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\42_recursive_node_wise_beam_search\\full\\03_train\\seed42\\model.onnx",
+            "mode": "tree",
+            "rows": 180,
+            "model_sha256": "e67cb16d320ac72471ff2bb9b22b84cb6e5f9318dd0c9cc88c1539e4277f5c0a",
+            "train_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0",
+            "eval_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0"
+          },
+          {
+            "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\42_recursive_node_wise_beam_search\\full\\05_trace\\seed42_tree3.csv",
+            "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\42_recursive_node_wise_beam_search\\full\\03_train\\seed42\\model.onnx",
+            "mode": "tree",
+            "rows": 180,
+            "model_sha256": "e67cb16d320ac72471ff2bb9b22b84cb6e5f9318dd0c9cc88c1539e4277f5c0a",
+            "train_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0",
+            "eval_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0"
+          },
+          {
+            "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\42_recursive_node_wise_beam_search\\full\\05_trace\\seed42_tree4.csv",
+            "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\42_recursive_node_wise_beam_search\\full\\03_train\\seed42\\model.onnx",
+            "mode": "tree",
+            "rows": 180,
+            "model_sha256": "e67cb16d320ac72471ff2bb9b22b84cb6e5f9318dd0c9cc88c1539e4277f5c0a",
+            "train_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0",
+            "eval_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0"
+          },
+          {
+            "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\42_recursive_node_wise_beam_search\\full\\05_trace\\seed42_tree5.csv",
+            "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\42_recursive_node_wise_beam_search\\full\\03_train\\seed42\\model.onnx",
+            "mode": "tree",
+            "rows": 180,
+            "model_sha256": "e67cb16d320ac72471ff2bb9b22b84cb6e5f9318dd0c9cc88c1539e4277f5c0a",
+            "train_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0",
+            "eval_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0"
+          },
+          {
+            "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\42_recursive_node_wise_beam_search\\full\\05_trace\\seed42_tree6.csv",
+            "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\42_recursive_node_wise_beam_search\\full\\03_train\\seed42\\model.onnx",
+            "mode": "tree",
+            "rows": 180,
+            "model_sha256": "e67cb16d320ac72471ff2bb9b22b84cb6e5f9318dd0c9cc88c1539e4277f5c0a",
+            "train_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0",
+            "eval_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0"
+          },
+          {
+            "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\42_recursive_node_wise_beam_search\\full\\05_trace\\seed42_tree7.csv",
+            "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\42_recursive_node_wise_beam_search\\full\\03_train\\seed42\\model.onnx",
+            "mode": "tree",
+            "rows": 180,
+            "model_sha256": "e67cb16d320ac72471ff2bb9b22b84cb6e5f9318dd0c9cc88c1539e4277f5c0a",
+            "train_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0",
+            "eval_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0"
+          },
+          {
+            "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\42_recursive_node_wise_beam_search\\full\\05_trace\\seed42_tree8.csv",
+            "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\42_recursive_node_wise_beam_search\\full\\03_train\\seed42\\model.onnx",
+            "mode": "tree",
+            "rows": 180,
+            "model_sha256": "e67cb16d320ac72471ff2bb9b22b84cb6e5f9318dd0c9cc88c1539e4277f5c0a",
+            "train_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0",
+            "eval_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0"
+          },
+          {
+            "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\42_recursive_node_wise_beam_search\\full\\05_trace\\seed42_tree9.csv",
+            "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\42_recursive_node_wise_beam_search\\full\\03_train\\seed42\\model.onnx",
+            "mode": "tree",
+            "rows": 180,
+            "model_sha256": "e67cb16d320ac72471ff2bb9b22b84cb6e5f9318dd0c9cc88c1539e4277f5c0a",
+            "train_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0",
+            "eval_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0"
+          },
+          {
+            "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\42_recursive_node_wise_beam_search\\full\\05_trace\\seed42_tree10.csv",
+            "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\42_recursive_node_wise_beam_search\\full\\03_train\\seed42\\model.onnx",
+            "mode": "tree",
+            "rows": 180,
+            "model_sha256": "e67cb16d320ac72471ff2bb9b22b84cb6e5f9318dd0c9cc88c1539e4277f5c0a",
+            "train_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0",
+            "eval_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0"
+          },
+          {
+            "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\42_recursive_node_wise_beam_search\\full\\05_trace\\seed42_tree11.csv",
+            "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\42_recursive_node_wise_beam_search\\full\\03_train\\seed42\\model.onnx",
+            "mode": "tree",
+            "rows": 180,
+            "model_sha256": "e67cb16d320ac72471ff2bb9b22b84cb6e5f9318dd0c9cc88c1539e4277f5c0a",
+            "train_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0",
+            "eval_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0"
+          },
+          {
+            "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\42_recursive_node_wise_beam_search\\full\\05_trace\\seed42_tree12.csv",
+            "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\42_recursive_node_wise_beam_search\\full\\03_train\\seed42\\model.onnx",
+            "mode": "tree",
+            "rows": 180,
+            "model_sha256": "e67cb16d320ac72471ff2bb9b22b84cb6e5f9318dd0c9cc88c1539e4277f5c0a",
+            "train_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0",
+            "eval_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0"
+          },
+          {
+            "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\42_recursive_node_wise_beam_search\\full\\05_trace\\seed42_tree13.csv",
+            "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\42_recursive_node_wise_beam_search\\full\\03_train\\seed42\\model.onnx",
+            "mode": "tree",
+            "rows": 180,
+            "model_sha256": "e67cb16d320ac72471ff2bb9b22b84cb6e5f9318dd0c9cc88c1539e4277f5c0a",
+            "train_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0",
+            "eval_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0"
+          },
+          {
+            "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\42_recursive_node_wise_beam_search\\full\\05_trace\\seed42_tree14.csv",
+            "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\42_recursive_node_wise_beam_search\\full\\03_train\\seed42\\model.onnx",
+            "mode": "tree",
+            "rows": 180,
+            "model_sha256": "e67cb16d320ac72471ff2bb9b22b84cb6e5f9318dd0c9cc88c1539e4277f5c0a",
+            "train_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0",
+            "eval_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0"
+          },
+          {
+            "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\42_recursive_node_wise_beam_search\\full\\05_trace\\seed42_tree15.csv",
+            "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\42_recursive_node_wise_beam_search\\full\\03_train\\seed42\\model.onnx",
+            "mode": "tree",
+            "rows": 180,
+            "model_sha256": "e67cb16d320ac72471ff2bb9b22b84cb6e5f9318dd0c9cc88c1539e4277f5c0a",
+            "train_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0",
+            "eval_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0"
+          },
+          {
+            "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\42_recursive_node_wise_beam_search\\full\\05_trace\\seed42_tree16.csv",
+            "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\42_recursive_node_wise_beam_search\\full\\03_train\\seed42\\model.onnx",
+            "mode": "tree",
+            "rows": 180,
+            "model_sha256": "e67cb16d320ac72471ff2bb9b22b84cb6e5f9318dd0c9cc88c1539e4277f5c0a",
+            "train_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0",
+            "eval_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0"
+          },
+          {
+            "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\42_recursive_node_wise_beam_search\\full\\05_trace\\seed42_tree17.csv",
+            "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\42_recursive_node_wise_beam_search\\full\\03_train\\seed42\\model.onnx",
+            "mode": "tree",
+            "rows": 180,
+            "model_sha256": "e67cb16d320ac72471ff2bb9b22b84cb6e5f9318dd0c9cc88c1539e4277f5c0a",
+            "train_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0",
+            "eval_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0"
+          },
+          {
+            "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\42_recursive_node_wise_beam_search\\full\\05_trace\\seed42_tree18.csv",
+            "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\42_recursive_node_wise_beam_search\\full\\03_train\\seed42\\model.onnx",
+            "mode": "tree",
+            "rows": 180,
+            "model_sha256": "e67cb16d320ac72471ff2bb9b22b84cb6e5f9318dd0c9cc88c1539e4277f5c0a",
+            "train_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0",
+            "eval_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0"
+          },
+          {
+            "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\42_recursive_node_wise_beam_search\\full\\05_trace\\seed42_tree19.csv",
+            "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\42_recursive_node_wise_beam_search\\full\\03_train\\seed42\\model.onnx",
+            "mode": "tree",
+            "rows": 180,
+            "model_sha256": "e67cb16d320ac72471ff2bb9b22b84cb6e5f9318dd0c9cc88c1539e4277f5c0a",
+            "train_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0",
+            "eval_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0"
+          },
+          {
+            "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\42_recursive_node_wise_beam_search\\full\\05_trace\\seed42_tree20.csv",
+            "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\42_recursive_node_wise_beam_search\\full\\03_train\\seed42\\model.onnx",
+            "mode": "tree",
+            "rows": 180,
+            "model_sha256": "e67cb16d320ac72471ff2bb9b22b84cb6e5f9318dd0c9cc88c1539e4277f5c0a",
+            "train_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0",
+            "eval_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0"
+          },
+          {
+            "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\42_recursive_node_wise_beam_search\\full\\05_trace\\seed42_tree21.csv",
+            "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\42_recursive_node_wise_beam_search\\full\\03_train\\seed42\\model.onnx",
+            "mode": "tree",
+            "rows": 180,
+            "model_sha256": "e67cb16d320ac72471ff2bb9b22b84cb6e5f9318dd0c9cc88c1539e4277f5c0a",
+            "train_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0",
+            "eval_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0"
+          },
+          {
+            "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\42_recursive_node_wise_beam_search\\full\\05_trace\\seed42_tree22.csv",
+            "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\42_recursive_node_wise_beam_search\\full\\03_train\\seed42\\model.onnx",
+            "mode": "tree",
+            "rows": 180,
+            "model_sha256": "e67cb16d320ac72471ff2bb9b22b84cb6e5f9318dd0c9cc88c1539e4277f5c0a",
+            "train_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0",
+            "eval_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0"
+          },
+          {
+            "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\42_recursive_node_wise_beam_search\\full\\05_trace\\seed42_tree23.csv",
+            "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\42_recursive_node_wise_beam_search\\full\\03_train\\seed42\\model.onnx",
+            "mode": "tree",
+            "rows": 180,
+            "model_sha256": "e67cb16d320ac72471ff2bb9b22b84cb6e5f9318dd0c9cc88c1539e4277f5c0a",
+            "train_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0",
+            "eval_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0"
+          },
+          {
+            "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\42_recursive_node_wise_beam_search\\full\\05_trace\\seed42_tree24.csv",
+            "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\42_recursive_node_wise_beam_search\\full\\03_train\\seed42\\model.onnx",
+            "mode": "tree",
+            "rows": 180,
+            "model_sha256": "e67cb16d320ac72471ff2bb9b22b84cb6e5f9318dd0c9cc88c1539e4277f5c0a",
+            "train_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0",
+            "eval_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0"
+          },
+          {
+            "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\42_recursive_node_wise_beam_search\\full\\05_trace\\seed42_tree25.csv",
+            "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\42_recursive_node_wise_beam_search\\full\\03_train\\seed42\\model.onnx",
+            "mode": "tree",
+            "rows": 180,
+            "model_sha256": "e67cb16d320ac72471ff2bb9b22b84cb6e5f9318dd0c9cc88c1539e4277f5c0a",
+            "train_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0",
+            "eval_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0"
+          },
+          {
+            "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\42_recursive_node_wise_beam_search\\full\\05_trace\\seed42_tree26.csv",
+            "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\42_recursive_node_wise_beam_search\\full\\03_train\\seed42\\model.onnx",
+            "mode": "tree",
+            "rows": 180,
+            "model_sha256": "e67cb16d320ac72471ff2bb9b22b84cb6e5f9318dd0c9cc88c1539e4277f5c0a",
+            "train_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0",
+            "eval_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0"
+          }
+        ]
+      },
+      "seconds": 42.7,
+      "metrics": {},
+      "code_sha256": "2e04c8a7f7a74811357a3b33b3625d5f9c03ea06dba9d4fde2c283a9c3d21ee1",
+      "finished_utc": "2026-11-05T13:18:12+00:00",
+      "binaries": [
+        {
+          "path": "build/bin/nosp_pred_eval.exe",
+          "sha256": "9c8dc9dcc25dd1bd4c4a44c03647e940f4d278d92d2acab60ca82f85ac1bca35",
+          "stage": "trace"
+        }
+      ]
+    },
+    "score_arms": {
+      "outputs": {
+        "arms": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\42_recursive_node_wise_beam_search\\full\\06_score_arms\\arms.json",
+        "prediction_provenance": [
+          {
+            "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\42_recursive_node_wise_beam_search\\full\\05_trace\\seed1337_tree0.csv",
+            "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\42_recursive_node_wise_beam_search\\full\\03_train\\seed1337\\model.onnx",
+            "mode": "tree",
+            "rows": 180,
+            "model_sha256": "f21dd5060d928df8d2317bfb438b2c5b5bb9ffad7048f222357cd74adabeeb2b",
+            "train_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0",
+            "eval_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0"
+          },
+          {
+            "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\42_recursive_node_wise_beam_search\\full\\05_trace\\seed1337_tree1.csv",
+            "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\42_recursive_node_wise_beam_search\\full\\03_train\\seed1337\\model.onnx",
+            "mode": "tree",
+            "rows": 180,
+            "model_sha256": "f21dd5060d928df8d2317bfb438b2c5b5bb9ffad7048f222357cd74adabeeb2b",
+            "train_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0",
+            "eval_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0"
+          },
+          {
+            "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\42_recursive_node_wise_beam_search\\full\\05_trace\\seed1337_tree2.csv",
+            "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\42_recursive_node_wise_beam_search\\full\\03_train\\seed1337\\model.onnx",
+            "mode": "tree",
+            "rows": 180,
+            "model_sha256": "f21dd5060d928df8d2317bfb438b2c5b5bb9ffad7048f222357cd74adabeeb2b",
+            "train_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0",
+            "eval_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0"
+          },
+          {
+            "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\42_recursive_node_wise_beam_search\\full\\05_trace\\seed1337_tree3.csv",
+            "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\42_recursive_node_wise_beam_search\\full\\03_train\\seed1337\\model.onnx",
+            "mode": "tree",
+            "rows": 180,
+            "model_sha256": "f21dd5060d928df8d2317bfb438b2c5b5bb9ffad7048f222357cd74adabeeb2b",
+            "train_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0",
+            "eval_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0"
+          },
+          {
+            "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\42_recursive_node_wise_beam_search\\full\\05_trace\\seed1337_tree4.csv",
+            "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\42_recursive_node_wise_beam_search\\full\\03_train\\seed1337\\model.onnx",
+            "mode": "tree",
+            "rows": 180,
+            "model_sha256": "f21dd5060d928df8d2317bfb438b2c5b5bb9ffad7048f222357cd74adabeeb2b",
+            "train_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0",
+            "eval_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0"
+          },
+          {
+            "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\42_recursive_node_wise_beam_search\\full\\05_trace\\seed1337_tree5.csv",
+            "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\42_recursive_node_wise_beam_search\\full\\03_train\\seed1337\\model.onnx",
+            "mode": "tree",
+            "rows": 180,
+            "model_sha256": "f21dd5060d928df8d2317bfb438b2c5b5bb9ffad7048f222357cd74adabeeb2b",
+            "train_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0",
+            "eval_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0"
+          },
+          {
+            "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\42_recursive_node_wise_beam_search\\full\\05_trace\\seed1337_tree6.csv",
+            "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\42_recursive_node_wise_beam_search\\full\\03_train\\seed1337\\model.onnx",
+            "mode": "tree",
+            "rows": 180,
+            "model_sha256": "f21dd5060d928df8d2317bfb438b2c5b5bb9ffad7048f222357cd74adabeeb2b",
+            "train_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0",
+            "eval_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0"
+          },
+          {
+            "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\42_recursive_node_wise_beam_search\\full\\05_trace\\seed1337_tree7.csv",
+            "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\42_recursive_node_wise_beam_search\\full\\03_train\\seed1337\\model.onnx",
+            "mode": "tree",
+            "rows": 180,
+            "model_sha256": "f21dd5060d928df8d2317bfb438b2c5b5bb9ffad7048f222357cd74adabeeb2b",
+            "train_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0",
+            "eval_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0"
+          },
+          {
+            "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\42_recursive_node_wise_beam_search\\full\\05_trace\\seed1337_tree8.csv",
+            "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\42_recursive_node_wise_beam_search\\full\\03_train\\seed1337\\model.onnx",
+            "mode": "tree",
+            "rows": 180,
+            "model_sha256": "f21dd5060d928df8d2317bfb438b2c5b5bb9ffad7048f222357cd74adabeeb2b",
+            "train_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0",
+            "eval_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0"
+          },
+          {
+            "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\42_recursive_node_wise_beam_search\\full\\05_trace\\seed1337_tree9.csv",
+            "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\42_recursive_node_wise_beam_search\\full\\03_train\\seed1337\\model.onnx",
+            "mode": "tree",
+            "rows": 180,
+            "model_sha256": "f21dd5060d928df8d2317bfb438b2c5b5bb9ffad7048f222357cd74adabeeb2b",
+            "train_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0",
+            "eval_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0"
+          },
+          {
+            "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\42_recursive_node_wise_beam_search\\full\\05_trace\\seed1337_tree10.csv",
+            "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\42_recursive_node_wise_beam_search\\full\\03_train\\seed1337\\model.onnx",
+            "mode": "tree",
+            "rows": 180,
+            "model_sha256": "f21dd5060d928df8d2317bfb438b2c5b5bb9ffad7048f222357cd74adabeeb2b",
+            "train_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0",
+            "eval_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0"
+          },
+          {
+            "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\42_recursive_node_wise_beam_search\\full\\05_trace\\seed1337_tree11.csv",
+            "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\42_recursive_node_wise_beam_search\\full\\03_train\\seed1337\\model.onnx",
+            "mode": "tree",
+            "rows": 180,
+            "model_sha256": "f21dd5060d928df8d2317bfb438b2c5b5bb9ffad7048f222357cd74adabeeb2b",
+            "train_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0",
+            "eval_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0"
+          },
+          {
+            "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\42_recursive_node_wise_beam_search\\full\\05_trace\\seed1337_tree12.csv",
+            "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\42_recursive_node_wise_beam_search\\full\\03_train\\seed1337\\model.onnx",
+            "mode": "tree",
+            "rows": 180,
+            "model_sha256": "f21dd5060d928df8d2317bfb438b2c5b5bb9ffad7048f222357cd74adabeeb2b",
+            "train_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0",
+            "eval_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0"
+          },
+          {
+            "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\42_recursive_node_wise_beam_search\\full\\05_trace\\seed1337_tree13.csv",
+            "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\42_recursive_node_wise_beam_search\\full\\03_train\\seed1337\\model.onnx",
+            "mode": "tree",
+            "rows": 180,
+            "model_sha256": "f21dd5060d928df8d2317bfb438b2c5b5bb9ffad7048f222357cd74adabeeb2b",
+            "train_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0",
+            "eval_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0"
+          },
+          {
+            "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\42_recursive_node_wise_beam_search\\full\\05_trace\\seed1337_tree14.csv",
+            "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\42_recursive_node_wise_beam_search\\full\\03_train\\seed1337\\model.onnx",
+            "mode": "tree",
+            "rows": 180,
+            "model_sha256": "f21dd5060d928df8d2317bfb438b2c5b5bb9ffad7048f222357cd74adabeeb2b",
+            "train_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0",
+            "eval_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0"
+          },
+          {
+            "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\42_recursive_node_wise_beam_search\\full\\05_trace\\seed1337_tree15.csv",
+            "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\42_recursive_node_wise_beam_search\\full\\03_train\\seed1337\\model.onnx",
+            "mode": "tree",
+            "rows": 180,
+            "model_sha256": "f21dd5060d928df8d2317bfb438b2c5b5bb9ffad7048f222357cd74adabeeb2b",
+            "train_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0",
+            "eval_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0"
+          },
+          {
+            "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\42_recursive_node_wise_beam_search\\full\\05_trace\\seed1337_tree16.csv",
+            "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\42_recursive_node_wise_beam_search\\full\\03_train\\seed1337\\model.onnx",
+            "mode": "tree",
+            "rows": 180,
+            "model_sha256": "f21dd5060d928df8d2317bfb438b2c5b5bb9ffad7048f222357cd74adabeeb2b",
+            "train_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0",
+            "eval_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0"
+          },
+          {
+            "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\42_recursive_node_wise_beam_search\\full\\05_trace\\seed1337_tree17.csv",
+            "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\42_recursive_node_wise_beam_search\\full\\03_train\\seed1337\\model.onnx",
+            "mode": "tree",
+            "rows": 180,
+            "model_sha256": "f21dd5060d928df8d2317bfb438b2c5b5bb9ffad7048f222357cd74adabeeb2b",
+            "train_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0",
+            "eval_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0"
+          },
+          {
+            "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\42_recursive_node_wise_beam_search\\full\\05_trace\\seed1337_tree18.csv",
+            "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\42_recursive_node_wise_beam_search\\full\\03_train\\seed1337\\model.onnx",
+            "mode": "tree",
+            "rows": 180,
+            "model_sha256": "f21dd5060d928df8d2317bfb438b2c5b5bb9ffad7048f222357cd74adabeeb2b",
+            "train_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0",
+            "eval_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0"
+          },
+          {
+            "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\42_recursive_node_wise_beam_search\\full\\05_trace\\seed1337_tree19.csv",
+            "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\42_recursive_node_wise_beam_search\\full\\03_train\\seed1337\\model.onnx",
+            "mode": "tree",
+            "rows": 180,
+            "model_sha256": "f21dd5060d928df8d2317bfb438b2c5b5bb9ffad7048f222357cd74adabeeb2b",
+            "train_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0",
+            "eval_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0"
+          },
+          {
+            "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\42_recursive_node_wise_beam_search\\full\\05_trace\\seed1337_tree20.csv",
+            "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\42_recursive_node_wise_beam_search\\full\\03_train\\seed1337\\model.onnx",
+            "mode": "tree",
+            "rows": 180,
+            "model_sha256": "f21dd5060d928df8d2317bfb438b2c5b5bb9ffad7048f222357cd74adabeeb2b",
+            "train_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0",
+            "eval_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0"
+          },
+          {
+            "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\42_recursive_node_wise_beam_search\\full\\05_trace\\seed1337_tree21.csv",
+            "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\42_recursive_node_wise_beam_search\\full\\03_train\\seed1337\\model.onnx",
+            "mode": "tree",
+            "rows": 180,
+            "model_sha256": "f21dd5060d928df8d2317bfb438b2c5b5bb9ffad7048f222357cd74adabeeb2b",
+            "train_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0",
+            "eval_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0"
+          },
+          {
+            "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\42_recursive_node_wise_beam_search\\full\\05_trace\\seed1337_tree22.csv",
+            "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\42_recursive_node_wise_beam_search\\full\\03_train\\seed1337\\model.onnx",
+            "mode": "tree",
+            "rows": 180,
+            "model_sha256": "f21dd5060d928df8d2317bfb438b2c5b5bb9ffad7048f222357cd74adabeeb2b",
+            "train_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0",
+            "eval_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0"
+          },
+          {
+            "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\42_recursive_node_wise_beam_search\\full\\05_trace\\seed1337_tree23.csv",
+            "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\42_recursive_node_wise_beam_search\\full\\03_train\\seed1337\\model.onnx",
+            "mode": "tree",
+            "rows": 180,
+            "model_sha256": "f21dd5060d928df8d2317bfb438b2c5b5bb9ffad7048f222357cd74adabeeb2b",
+            "train_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0",
+            "eval_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0"
+          },
+          {
+            "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\42_recursive_node_wise_beam_search\\full\\05_trace\\seed1337_tree24.csv",
+            "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\42_recursive_node_wise_beam_search\\full\\03_train\\seed1337\\model.onnx",
+            "mode": "tree",
+            "rows": 180,
+            "model_sha256": "f21dd5060d928df8d2317bfb438b2c5b5bb9ffad7048f222357cd74adabeeb2b",
+            "train_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0",
+            "eval_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0"
+          },
+          {
+            "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\42_recursive_node_wise_beam_search\\full\\05_trace\\seed1337_tree25.csv",
+            "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\42_recursive_node_wise_beam_search\\full\\03_train\\seed1337\\model.onnx",
+            "mode": "tree",
+            "rows": 180,
+            "model_sha256": "f21dd5060d928df8d2317bfb438b2c5b5bb9ffad7048f222357cd74adabeeb2b",
+            "train_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0",
+            "eval_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0"
+          },
+          {
+            "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\42_recursive_node_wise_beam_search\\full\\05_trace\\seed1337_tree26.csv",
+            "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\42_recursive_node_wise_beam_search\\full\\03_train\\seed1337\\model.onnx",
+            "mode": "tree",
+            "rows": 180,
+            "model_sha256": "f21dd5060d928df8d2317bfb438b2c5b5bb9ffad7048f222357cd74adabeeb2b",
+            "train_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0",
+            "eval_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0"
+          },
+          {
+            "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\42_recursive_node_wise_beam_search\\full\\05_trace\\seed7_tree0.csv",
+            "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\42_recursive_node_wise_beam_search\\full\\03_train\\seed7\\model.onnx",
+            "mode": "tree",
+            "rows": 180,
+            "model_sha256": "0b2d875400e5fa5120da11581f7e099111189d8ac3db7d971d3ebbcb86e7ba71",
+            "train_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0",
+            "eval_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0"
+          },
+          {
+            "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\42_recursive_node_wise_beam_search\\full\\05_trace\\seed7_tree1.csv",
+            "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\42_recursive_node_wise_beam_search\\full\\03_train\\seed7\\model.onnx",
+            "mode": "tree",
+            "rows": 180,
+            "model_sha256": "0b2d875400e5fa5120da11581f7e099111189d8ac3db7d971d3ebbcb86e7ba71",
+            "train_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0",
+            "eval_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0"
+          },
+          {
+            "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\42_recursive_node_wise_beam_search\\full\\05_trace\\seed7_tree2.csv",
+            "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\42_recursive_node_wise_beam_search\\full\\03_train\\seed7\\model.onnx",
+            "mode": "tree",
+            "rows": 180,
+            "model_sha256": "0b2d875400e5fa5120da11581f7e099111189d8ac3db7d971d3ebbcb86e7ba71",
+            "train_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0",
+            "eval_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0"
+          },
+          {
+            "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\42_recursive_node_wise_beam_search\\full\\05_trace\\seed7_tree3.csv",
+            "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\42_recursive_node_wise_beam_search\\full\\03_train\\seed7\\model.onnx",
+            "mode": "tree",
+            "rows": 180,
+            "model_sha256": "0b2d875400e5fa5120da11581f7e099111189d8ac3db7d971d3ebbcb86e7ba71",
+            "train_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0",
+            "eval_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0"
+          },
+          {
+            "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\42_recursive_node_wise_beam_search\\full\\05_trace\\seed7_tree4.csv",
+            "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\42_recursive_node_wise_beam_search\\full\\03_train\\seed7\\model.onnx",
+            "mode": "tree",
+            "rows": 180,
+            "model_sha256": "0b2d875400e5fa5120da11581f7e099111189d8ac3db7d971d3ebbcb86e7ba71",
+            "train_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0",
+            "eval_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0"
+          },
+          {
+            "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\42_recursive_node_wise_beam_search\\full\\05_trace\\seed7_tree5.csv",
+            "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\42_recursive_node_wise_beam_search\\full\\03_train\\seed7\\model.onnx",
+            "mode": "tree",
+            "rows": 180,
+            "model_sha256": "0b2d875400e5fa5120da11581f7e099111189d8ac3db7d971d3ebbcb86e7ba71",
+            "train_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0",
+            "eval_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0"
+          },
+          {
+            "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\42_recursive_node_wise_beam_search\\full\\05_trace\\seed7_tree6.csv",
+            "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\42_recursive_node_wise_beam_search\\full\\03_train\\seed7\\model.onnx",
+            "mode": "tree",
+            "rows": 180,
+            "model_sha256": "0b2d875400e5fa5120da11581f7e099111189d8ac3db7d971d3ebbcb86e7ba71",
+            "train_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0",
+            "eval_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0"
+          },
+          {
+            "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\42_recursive_node_wise_beam_search\\full\\05_trace\\seed7_tree7.csv",
+            "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\42_recursive_node_wise_beam_search\\full\\03_train\\seed7\\model.onnx",
+            "mode": "tree",
+            "rows": 180,
+            "model_sha256": "0b2d875400e5fa5120da11581f7e099111189d8ac3db7d971d3ebbcb86e7ba71",
+            "train_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0",
+            "eval_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0"
+          },
+          {
+            "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\42_recursive_node_wise_beam_search\\full\\05_trace\\seed7_tree8.csv",
+            "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\42_recursive_node_wise_beam_search\\full\\03_train\\seed7\\model.onnx",
+            "mode": "tree",
+            "rows": 180,
+            "model_sha256": "0b2d875400e5fa5120da11581f7e099111189d8ac3db7d971d3ebbcb86e7ba71",
+            "train_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0",
+            "eval_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0"
+          },
+          {
+            "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\42_recursive_node_wise_beam_search\\full\\05_trace\\seed7_tree9.csv",
+            "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\42_recursive_node_wise_beam_search\\full\\03_train\\seed7\\model.onnx",
+            "mode": "tree",
+            "rows": 180,
+            "model_sha256": "0b2d875400e5fa5120da11581f7e099111189d8ac3db7d971d3ebbcb86e7ba71",
+            "train_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0",
+            "eval_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0"
+          },
+          {
+            "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\42_recursive_node_wise_beam_search\\full\\05_trace\\seed7_tree10.csv",
+            "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\42_recursive_node_wise_beam_search\\full\\03_train\\seed7\\model.onnx",
+            "mode": "tree",
+            "rows": 180,
+            "model_sha256": "0b2d875400e5fa5120da11581f7e099111189d8ac3db7d971d3ebbcb86e7ba71",
+            "train_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0",
+            "eval_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0"
+          },
+          {
+            "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\42_recursive_node_wise_beam_search\\full\\05_trace\\seed7_tree11.csv",
+            "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\42_recursive_node_wise_beam_search\\full\\03_train\\seed7\\model.onnx",
+            "mode": "tree",
+            "rows": 180,
+            "model_sha256": "0b2d875400e5fa5120da11581f7e099111189d8ac3db7d971d3ebbcb86e7ba71",
+            "train_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0",
+            "eval_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0"
+          },
+          {
+            "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\42_recursive_node_wise_beam_search\\full\\05_trace\\seed7_tree12.csv",
+            "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\42_recursive_node_wise_beam_search\\full\\03_train\\seed7\\model.onnx",
+            "mode": "tree",
+            "rows": 180,
+            "model_sha256": "0b2d875400e5fa5120da11581f7e099111189d8ac3db7d971d3ebbcb86e7ba71",
+            "train_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0",
+            "eval_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0"
+          },
+          {
+            "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\42_recursive_node_wise_beam_search\\full\\05_trace\\seed7_tree13.csv",
+            "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\42_recursive_node_wise_beam_search\\full\\03_train\\seed7\\model.onnx",
+            "mode": "tree",
+            "rows": 180,
+            "model_sha256": "0b2d875400e5fa5120da11581f7e099111189d8ac3db7d971d3ebbcb86e7ba71",
+            "train_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0",
+            "eval_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0"
+          },
+          {
+            "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\42_recursive_node_wise_beam_search\\full\\05_trace\\seed7_tree14.csv",
+            "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\42_recursive_node_wise_beam_search\\full\\03_train\\seed7\\model.onnx",
+            "mode": "tree",
+            "rows": 180,
+            "model_sha256": "0b2d875400e5fa5120da11581f7e099111189d8ac3db7d971d3ebbcb86e7ba71",
+            "train_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0",
+            "eval_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0"
+          },
+          {
+            "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\42_recursive_node_wise_beam_search\\full\\05_trace\\seed7_tree15.csv",
+            "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\42_recursive_node_wise_beam_search\\full\\03_train\\seed7\\model.onnx",
+            "mode": "tree",
+            "rows": 180,
+            "model_sha256": "0b2d875400e5fa5120da11581f7e099111189d8ac3db7d971d3ebbcb86e7ba71",
+            "train_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0",
+            "eval_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0"
+          },
+          {
+            "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\42_recursive_node_wise_beam_search\\full\\05_trace\\seed7_tree16.csv",
+            "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\42_recursive_node_wise_beam_search\\full\\03_train\\seed7\\model.onnx",
+            "mode": "tree",
+            "rows": 180,
+            "model_sha256": "0b2d875400e5fa5120da11581f7e099111189d8ac3db7d971d3ebbcb86e7ba71",
+            "train_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0",
+            "eval_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0"
+          },
+          {
+            "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\42_recursive_node_wise_beam_search\\full\\05_trace\\seed7_tree17.csv",
+            "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\42_recursive_node_wise_beam_search\\full\\03_train\\seed7\\model.onnx",
+            "mode": "tree",
+            "rows": 180,
+            "model_sha256": "0b2d875400e5fa5120da11581f7e099111189d8ac3db7d971d3ebbcb86e7ba71",
+            "train_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0",
+            "eval_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0"
+          },
+          {
+            "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\42_recursive_node_wise_beam_search\\full\\05_trace\\seed7_tree18.csv",
+            "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\42_recursive_node_wise_beam_search\\full\\03_train\\seed7\\model.onnx",
+            "mode": "tree",
+            "rows": 180,
+            "model_sha256": "0b2d875400e5fa5120da11581f7e099111189d8ac3db7d971d3ebbcb86e7ba71",
+            "train_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0",
+            "eval_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0"
+          },
+          {
+            "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\42_recursive_node_wise_beam_search\\full\\05_trace\\seed7_tree19.csv",
+            "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\42_recursive_node_wise_beam_search\\full\\03_train\\seed7\\model.onnx",
+            "mode": "tree",
+            "rows": 180,
+            "model_sha256": "0b2d875400e5fa5120da11581f7e099111189d8ac3db7d971d3ebbcb86e7ba71",
+            "train_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0",
+            "eval_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0"
+          },
+          {
+            "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\42_recursive_node_wise_beam_search\\full\\05_trace\\seed7_tree20.csv",
+            "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\42_recursive_node_wise_beam_search\\full\\03_train\\seed7\\model.onnx",
+            "mode": "tree",
+            "rows": 180,
+            "model_sha256": "0b2d875400e5fa5120da11581f7e099111189d8ac3db7d971d3ebbcb86e7ba71",
+            "train_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0",
+            "eval_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0"
+          },
+          {
+            "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\42_recursive_node_wise_beam_search\\full\\05_trace\\seed7_tree21.csv",
+            "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\42_recursive_node_wise_beam_search\\full\\03_train\\seed7\\model.onnx",
+            "mode": "tree",
+            "rows": 180,
+            "model_sha256": "0b2d875400e5fa5120da11581f7e099111189d8ac3db7d971d3ebbcb86e7ba71",
+            "train_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0",
+            "eval_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0"
+          },
+          {
+            "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\42_recursive_node_wise_beam_search\\full\\05_trace\\seed7_tree22.csv",
+            "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\42_recursive_node_wise_beam_search\\full\\03_train\\seed7\\model.onnx",
+            "mode": "tree",
+            "rows": 180,
+            "model_sha256": "0b2d875400e5fa5120da11581f7e099111189d8ac3db7d971d3ebbcb86e7ba71",
+            "train_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0",
+            "eval_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0"
+          },
+          {
+            "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\42_recursive_node_wise_beam_search\\full\\05_trace\\seed7_tree23.csv",
+            "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\42_recursive_node_wise_beam_search\\full\\03_train\\seed7\\model.onnx",
+            "mode": "tree",
+            "rows": 180,
+            "model_sha256": "0b2d875400e5fa5120da11581f7e099111189d8ac3db7d971d3ebbcb86e7ba71",
+            "train_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0",
+            "eval_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0"
+          },
+          {
+            "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\42_recursive_node_wise_beam_search\\full\\05_trace\\seed7_tree24.csv",
+            "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\42_recursive_node_wise_beam_search\\full\\03_train\\seed7\\model.onnx",
+            "mode": "tree",
+            "rows": 180,
+            "model_sha256": "0b2d875400e5fa5120da11581f7e099111189d8ac3db7d971d3ebbcb86e7ba71",
+            "train_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0",
+            "eval_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0"
+          },
+          {
+            "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\42_recursive_node_wise_beam_search\\full\\05_trace\\seed7_tree25.csv",
+            "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\42_recursive_node_wise_beam_search\\full\\03_train\\seed7\\model.onnx",
+            "mode": "tree",
+            "rows": 180,
+            "model_sha256": "0b2d875400e5fa5120da11581f7e099111189d8ac3db7d971d3ebbcb86e7ba71",
+            "train_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0",
+            "eval_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0"
+          },
+          {
+            "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\42_recursive_node_wise_beam_search\\full\\05_trace\\seed7_tree26.csv",
+            "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\42_recursive_node_wise_beam_search\\full\\03_train\\seed7\\model.onnx",
+            "mode": "tree",
+            "rows": 180,
+            "model_sha256": "0b2d875400e5fa5120da11581f7e099111189d8ac3db7d971d3ebbcb86e7ba71",
+            "train_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0",
+            "eval_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0"
+          },
+          {
+            "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\42_recursive_node_wise_beam_search\\full\\05_trace\\seed42_tree0.csv",
+            "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\42_recursive_node_wise_beam_search\\full\\03_train\\seed42\\model.onnx",
+            "mode": "tree",
+            "rows": 180,
+            "model_sha256": "e67cb16d320ac72471ff2bb9b22b84cb6e5f9318dd0c9cc88c1539e4277f5c0a",
+            "train_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0",
+            "eval_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0"
+          },
+          {
+            "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\42_recursive_node_wise_beam_search\\full\\05_trace\\seed42_tree1.csv",
+            "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\42_recursive_node_wise_beam_search\\full\\03_train\\seed42\\model.onnx",
+            "mode": "tree",
+            "rows": 180,
+            "model_sha256": "e67cb16d320ac72471ff2bb9b22b84cb6e5f9318dd0c9cc88c1539e4277f5c0a",
+            "train_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0",
+            "eval_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0"
+          },
+          {
+            "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\42_recursive_node_wise_beam_search\\full\\05_trace\\seed42_tree2.csv",
+            "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\42_recursive_node_wise_beam_search\\full\\03_train\\seed42\\model.onnx",
+            "mode": "tree",
+            "rows": 180,
+            "model_sha256": "e67cb16d320ac72471ff2bb9b22b84cb6e5f9318dd0c9cc88c1539e4277f5c0a",
+            "train_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0",
+            "eval_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0"
+          },
+          {
+            "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\42_recursive_node_wise_beam_search\\full\\05_trace\\seed42_tree3.csv",
+            "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\42_recursive_node_wise_beam_search\\full\\03_train\\seed42\\model.onnx",
+            "mode": "tree",
+            "rows": 180,
+            "model_sha256": "e67cb16d320ac72471ff2bb9b22b84cb6e5f9318dd0c9cc88c1539e4277f5c0a",
+            "train_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0",
+            "eval_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0"
+          },
+          {
+            "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\42_recursive_node_wise_beam_search\\full\\05_trace\\seed42_tree4.csv",
+            "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\42_recursive_node_wise_beam_search\\full\\03_train\\seed42\\model.onnx",
+            "mode": "tree",
+            "rows": 180,
+            "model_sha256": "e67cb16d320ac72471ff2bb9b22b84cb6e5f9318dd0c9cc88c1539e4277f5c0a",
+            "train_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0",
+            "eval_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0"
+          },
+          {
+            "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\42_recursive_node_wise_beam_search\\full\\05_trace\\seed42_tree5.csv",
+            "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\42_recursive_node_wise_beam_search\\full\\03_train\\seed42\\model.onnx",
+            "mode": "tree",
+            "rows": 180,
+            "model_sha256": "e67cb16d320ac72471ff2bb9b22b84cb6e5f9318dd0c9cc88c1539e4277f5c0a",
+            "train_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0",
+            "eval_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0"
+          },
+          {
+            "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\42_recursive_node_wise_beam_search\\full\\05_trace\\seed42_tree6.csv",
+            "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\42_recursive_node_wise_beam_search\\full\\03_train\\seed42\\model.onnx",
+            "mode": "tree",
+            "rows": 180,
+            "model_sha256": "e67cb16d320ac72471ff2bb9b22b84cb6e5f9318dd0c9cc88c1539e4277f5c0a",
+            "train_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0",
+            "eval_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0"
+          },
+          {
+            "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\42_recursive_node_wise_beam_search\\full\\05_trace\\seed42_tree7.csv",
+            "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\42_recursive_node_wise_beam_search\\full\\03_train\\seed42\\model.onnx",
+            "mode": "tree",
+            "rows": 180,
+            "model_sha256": "e67cb16d320ac72471ff2bb9b22b84cb6e5f9318dd0c9cc88c1539e4277f5c0a",
+            "train_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0",
+            "eval_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0"
+          },
+          {
+            "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\42_recursive_node_wise_beam_search\\full\\05_trace\\seed42_tree8.csv",
+            "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\42_recursive_node_wise_beam_search\\full\\03_train\\seed42\\model.onnx",
+            "mode": "tree",
+            "rows": 180,
+            "model_sha256": "e67cb16d320ac72471ff2bb9b22b84cb6e5f9318dd0c9cc88c1539e4277f5c0a",
+            "train_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0",
+            "eval_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0"
+          },
+          {
+            "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\42_recursive_node_wise_beam_search\\full\\05_trace\\seed42_tree9.csv",
+            "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\42_recursive_node_wise_beam_search\\full\\03_train\\seed42\\model.onnx",
+            "mode": "tree",
+            "rows": 180,
+            "model_sha256": "e67cb16d320ac72471ff2bb9b22b84cb6e5f9318dd0c9cc88c1539e4277f5c0a",
+            "train_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0",
+            "eval_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0"
+          },
+          {
+            "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\42_recursive_node_wise_beam_search\\full\\05_trace\\seed42_tree10.csv",
+            "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\42_recursive_node_wise_beam_search\\full\\03_train\\seed42\\model.onnx",
+            "mode": "tree",
+            "rows": 180,
+            "model_sha256": "e67cb16d320ac72471ff2bb9b22b84cb6e5f9318dd0c9cc88c1539e4277f5c0a",
+            "train_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0",
+            "eval_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0"
+          },
+          {
+            "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\42_recursive_node_wise_beam_search\\full\\05_trace\\seed42_tree11.csv",
+            "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\42_recursive_node_wise_beam_search\\full\\03_train\\seed42\\model.onnx",
+            "mode": "tree",
+            "rows": 180,
+            "model_sha256": "e67cb16d320ac72471ff2bb9b22b84cb6e5f9318dd0c9cc88c1539e4277f5c0a",
+            "train_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0",
+            "eval_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0"
+          },
+          {
+            "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\42_recursive_node_wise_beam_search\\full\\05_trace\\seed42_tree12.csv",
+            "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\42_recursive_node_wise_beam_search\\full\\03_train\\seed42\\model.onnx",
+            "mode": "tree",
+            "rows": 180,
+            "model_sha256": "e67cb16d320ac72471ff2bb9b22b84cb6e5f9318dd0c9cc88c1539e4277f5c0a",
+            "train_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0",
+            "eval_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0"
+          },
+          {
+            "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\42_recursive_node_wise_beam_search\\full\\05_trace\\seed42_tree13.csv",
+            "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\42_recursive_node_wise_beam_search\\full\\03_train\\seed42\\model.onnx",
+            "mode": "tree",
+            "rows": 180,
+            "model_sha256": "e67cb16d320ac72471ff2bb9b22b84cb6e5f9318dd0c9cc88c1539e4277f5c0a",
+            "train_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0",
+            "eval_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0"
+          },
+          {
+            "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\42_recursive_node_wise_beam_search\\full\\05_trace\\seed42_tree14.csv",
+            "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\42_recursive_node_wise_beam_search\\full\\03_train\\seed42\\model.onnx",
+            "mode": "tree",
+            "rows": 180,
+            "model_sha256": "e67cb16d320ac72471ff2bb9b22b84cb6e5f9318dd0c9cc88c1539e4277f5c0a",
+            "train_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0",
+            "eval_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0"
+          },
+          {
+            "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\42_recursive_node_wise_beam_search\\full\\05_trace\\seed42_tree15.csv",
+            "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\42_recursive_node_wise_beam_search\\full\\03_train\\seed42\\model.onnx",
+            "mode": "tree",
+            "rows": 180,
+            "model_sha256": "e67cb16d320ac72471ff2bb9b22b84cb6e5f9318dd0c9cc88c1539e4277f5c0a",
+            "train_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0",
+            "eval_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0"
+          },
+          {
+            "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\42_recursive_node_wise_beam_search\\full\\05_trace\\seed42_tree16.csv",
+            "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\42_recursive_node_wise_beam_search\\full\\03_train\\seed42\\model.onnx",
+            "mode": "tree",
+            "rows": 180,
+            "model_sha256": "e67cb16d320ac72471ff2bb9b22b84cb6e5f9318dd0c9cc88c1539e4277f5c0a",
+            "train_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0",
+            "eval_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0"
+          },
+          {
+            "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\42_recursive_node_wise_beam_search\\full\\05_trace\\seed42_tree17.csv",
+            "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\42_recursive_node_wise_beam_search\\full\\03_train\\seed42\\model.onnx",
+            "mode": "tree",
+            "rows": 180,
+            "model_sha256": "e67cb16d320ac72471ff2bb9b22b84cb6e5f9318dd0c9cc88c1539e4277f5c0a",
+            "train_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0",
+            "eval_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0"
+          },
+          {
+            "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\42_recursive_node_wise_beam_search\\full\\05_trace\\seed42_tree18.csv",
+            "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\42_recursive_node_wise_beam_search\\full\\03_train\\seed42\\model.onnx",
+            "mode": "tree",
+            "rows": 180,
+            "model_sha256": "e67cb16d320ac72471ff2bb9b22b84cb6e5f9318dd0c9cc88c1539e4277f5c0a",
+            "train_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0",
+            "eval_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0"
+          },
+          {
+            "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\42_recursive_node_wise_beam_search\\full\\05_trace\\seed42_tree19.csv",
+            "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\42_recursive_node_wise_beam_search\\full\\03_train\\seed42\\model.onnx",
+            "mode": "tree",
+            "rows": 180,
+            "model_sha256": "e67cb16d320ac72471ff2bb9b22b84cb6e5f9318dd0c9cc88c1539e4277f5c0a",
+            "train_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0",
+            "eval_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0"
+          },
+          {
+            "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\42_recursive_node_wise_beam_search\\full\\05_trace\\seed42_tree20.csv",
+            "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\42_recursive_node_wise_beam_search\\full\\03_train\\seed42\\model.onnx",
+            "mode": "tree",
+            "rows": 180,
+            "model_sha256": "e67cb16d320ac72471ff2bb9b22b84cb6e5f9318dd0c9cc88c1539e4277f5c0a",
+            "train_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0",
+            "eval_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0"
+          },
+          {
+            "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\42_recursive_node_wise_beam_search\\full\\05_trace\\seed42_tree21.csv",
+            "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\42_recursive_node_wise_beam_search\\full\\03_train\\seed42\\model.onnx",
+            "mode": "tree",
+            "rows": 180,
+            "model_sha256": "e67cb16d320ac72471ff2bb9b22b84cb6e5f9318dd0c9cc88c1539e4277f5c0a",
+            "train_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0",
+            "eval_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0"
+          },
+          {
+            "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\42_recursive_node_wise_beam_search\\full\\05_trace\\seed42_tree22.csv",
+            "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\42_recursive_node_wise_beam_search\\full\\03_train\\seed42\\model.onnx",
+            "mode": "tree",
+            "rows": 180,
+            "model_sha256": "e67cb16d320ac72471ff2bb9b22b84cb6e5f9318dd0c9cc88c1539e4277f5c0a",
+            "train_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0",
+            "eval_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0"
+          },
+          {
+            "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\42_recursive_node_wise_beam_search\\full\\05_trace\\seed42_tree23.csv",
+            "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\42_recursive_node_wise_beam_search\\full\\03_train\\seed42\\model.onnx",
+            "mode": "tree",
+            "rows": 180,
+            "model_sha256": "e67cb16d320ac72471ff2bb9b22b84cb6e5f9318dd0c9cc88c1539e4277f5c0a",
+            "train_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0",
+            "eval_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0"
+          },
+          {
+            "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\42_recursive_node_wise_beam_search\\full\\05_trace\\seed42_tree24.csv",
+            "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\42_recursive_node_wise_beam_search\\full\\03_train\\seed42\\model.onnx",
+            "mode": "tree",
+            "rows": 180,
+            "model_sha256": "e67cb16d320ac72471ff2bb9b22b84cb6e5f9318dd0c9cc88c1539e4277f5c0a",
+            "train_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0",
+            "eval_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0"
+          },
+          {
+            "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\42_recursive_node_wise_beam_search\\full\\05_trace\\seed42_tree25.csv",
+            "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\42_recursive_node_wise_beam_search\\full\\03_train\\seed42\\model.onnx",
+            "mode": "tree",
+            "rows": 180,
+            "model_sha256": "e67cb16d320ac72471ff2bb9b22b84cb6e5f9318dd0c9cc88c1539e4277f5c0a",
+            "train_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0",
+            "eval_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0"
+          },
+          {
+            "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\42_recursive_node_wise_beam_search\\full\\05_trace\\seed42_tree26.csv",
+            "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\42_recursive_node_wise_beam_search\\full\\03_train\\seed42\\model.onnx",
+            "mode": "tree",
+            "rows": 180,
+            "model_sha256": "e67cb16d320ac72471ff2bb9b22b84cb6e5f9318dd0c9cc88c1539e4277f5c0a",
+            "train_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0",
+            "eval_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0"
+          },
+          {
+            "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\42_recursive_node_wise_beam_search\\full\\06_score_arms\\seed1337_greedy.csv",
+            "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\42_recursive_node_wise_beam_search\\full\\03_train\\seed1337\\model.onnx",
+            "mode": "tree",
+            "rows": 180,
+            "model_sha256": "f21dd5060d928df8d2317bfb438b2c5b5bb9ffad7048f222357cd74adabeeb2b",
+            "train_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0",
+            "eval_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0"
+          },
+          {
+            "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\42_recursive_node_wise_beam_search\\full\\06_score_arms\\seed1337_b1_k2.csv",
+            "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\42_recursive_node_wise_beam_search\\full\\03_train\\seed1337\\model.onnx",
+            "mode": "tree",
+            "rows": 180,
+            "model_sha256": "f21dd5060d928df8d2317bfb438b2c5b5bb9ffad7048f222357cd74adabeeb2b",
+            "train_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0",
+            "eval_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0"
+          },
+          {
+            "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\42_recursive_node_wise_beam_search\\full\\06_score_arms\\seed1337_b2_k2.csv",
+            "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\42_recursive_node_wise_beam_search\\full\\03_train\\seed1337\\model.onnx",
+            "mode": "tree",
+            "rows": 180,
+            "model_sha256": "f21dd5060d928df8d2317bfb438b2c5b5bb9ffad7048f222357cd74adabeeb2b",
+            "train_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0",
+            "eval_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0"
+          },
+          {
+            "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\42_recursive_node_wise_beam_search\\full\\06_score_arms\\seed1337_b1_k3.csv",
+            "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\42_recursive_node_wise_beam_search\\full\\03_train\\seed1337\\model.onnx",
+            "mode": "tree",
+            "rows": 180,
+            "model_sha256": "f21dd5060d928df8d2317bfb438b2c5b5bb9ffad7048f222357cd74adabeeb2b",
+            "train_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0",
+            "eval_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0"
+          },
+          {
+            "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\42_recursive_node_wise_beam_search\\full\\06_score_arms\\seed1337_b2_k3.csv",
+            "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\42_recursive_node_wise_beam_search\\full\\03_train\\seed1337\\model.onnx",
+            "mode": "tree",
+            "rows": 180,
+            "model_sha256": "f21dd5060d928df8d2317bfb438b2c5b5bb9ffad7048f222357cd74adabeeb2b",
+            "train_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0",
+            "eval_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0"
+          },
+          {
+            "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\42_recursive_node_wise_beam_search\\full\\06_score_arms\\seed7_greedy.csv",
+            "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\42_recursive_node_wise_beam_search\\full\\03_train\\seed7\\model.onnx",
+            "mode": "tree",
+            "rows": 180,
+            "model_sha256": "0b2d875400e5fa5120da11581f7e099111189d8ac3db7d971d3ebbcb86e7ba71",
+            "train_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0",
+            "eval_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0"
+          },
+          {
+            "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\42_recursive_node_wise_beam_search\\full\\06_score_arms\\seed7_b1_k2.csv",
+            "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\42_recursive_node_wise_beam_search\\full\\03_train\\seed7\\model.onnx",
+            "mode": "tree",
+            "rows": 180,
+            "model_sha256": "0b2d875400e5fa5120da11581f7e099111189d8ac3db7d971d3ebbcb86e7ba71",
+            "train_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0",
+            "eval_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0"
+          },
+          {
+            "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\42_recursive_node_wise_beam_search\\full\\06_score_arms\\seed7_b2_k2.csv",
+            "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\42_recursive_node_wise_beam_search\\full\\03_train\\seed7\\model.onnx",
+            "mode": "tree",
+            "rows": 180,
+            "model_sha256": "0b2d875400e5fa5120da11581f7e099111189d8ac3db7d971d3ebbcb86e7ba71",
+            "train_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0",
+            "eval_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0"
+          },
+          {
+            "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\42_recursive_node_wise_beam_search\\full\\06_score_arms\\seed7_b1_k3.csv",
+            "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\42_recursive_node_wise_beam_search\\full\\03_train\\seed7\\model.onnx",
+            "mode": "tree",
+            "rows": 180,
+            "model_sha256": "0b2d875400e5fa5120da11581f7e099111189d8ac3db7d971d3ebbcb86e7ba71",
+            "train_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0",
+            "eval_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0"
+          },
+          {
+            "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\42_recursive_node_wise_beam_search\\full\\06_score_arms\\seed7_b2_k3.csv",
+            "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\42_recursive_node_wise_beam_search\\full\\03_train\\seed7\\model.onnx",
+            "mode": "tree",
+            "rows": 180,
+            "model_sha256": "0b2d875400e5fa5120da11581f7e099111189d8ac3db7d971d3ebbcb86e7ba71",
+            "train_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0",
+            "eval_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0"
+          },
+          {
+            "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\42_recursive_node_wise_beam_search\\full\\06_score_arms\\seed42_greedy.csv",
+            "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\42_recursive_node_wise_beam_search\\full\\03_train\\seed42\\model.onnx",
+            "mode": "tree",
+            "rows": 180,
+            "model_sha256": "e67cb16d320ac72471ff2bb9b22b84cb6e5f9318dd0c9cc88c1539e4277f5c0a",
+            "train_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0",
+            "eval_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0"
+          },
+          {
+            "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\42_recursive_node_wise_beam_search\\full\\06_score_arms\\seed42_b1_k2.csv",
+            "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\42_recursive_node_wise_beam_search\\full\\03_train\\seed42\\model.onnx",
+            "mode": "tree",
+            "rows": 180,
+            "model_sha256": "e67cb16d320ac72471ff2bb9b22b84cb6e5f9318dd0c9cc88c1539e4277f5c0a",
+            "train_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0",
+            "eval_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0"
+          },
+          {
+            "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\42_recursive_node_wise_beam_search\\full\\06_score_arms\\seed42_b2_k2.csv",
+            "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\42_recursive_node_wise_beam_search\\full\\03_train\\seed42\\model.onnx",
+            "mode": "tree",
+            "rows": 180,
+            "model_sha256": "e67cb16d320ac72471ff2bb9b22b84cb6e5f9318dd0c9cc88c1539e4277f5c0a",
+            "train_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0",
+            "eval_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0"
+          },
+          {
+            "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\42_recursive_node_wise_beam_search\\full\\06_score_arms\\seed42_b1_k3.csv",
+            "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\42_recursive_node_wise_beam_search\\full\\03_train\\seed42\\model.onnx",
+            "mode": "tree",
+            "rows": 180,
+            "model_sha256": "e67cb16d320ac72471ff2bb9b22b84cb6e5f9318dd0c9cc88c1539e4277f5c0a",
+            "train_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0",
+            "eval_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0"
+          },
+          {
+            "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\42_recursive_node_wise_beam_search\\full\\06_score_arms\\seed42_b2_k3.csv",
+            "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\42_recursive_node_wise_beam_search\\full\\03_train\\seed42\\model.onnx",
+            "mode": "tree",
+            "rows": 180,
+            "model_sha256": "e67cb16d320ac72471ff2bb9b22b84cb6e5f9318dd0c9cc88c1539e4277f5c0a",
+            "train_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0",
+            "eval_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0"
+          }
+        ]
+      },
+      "seconds": 8.0,
+      "metrics": {},
+      "code_sha256": "2e04c8a7f7a74811357a3b33b3625d5f9c03ea06dba9d4fde2c283a9c3d21ee1",
+      "finished_utc": "2026-11-05T13:18:20+00:00",
+      "binaries": [
+        {
+          "path": "build/bin/nosp_pred_eval.exe",
+          "sha256": "9c8dc9dcc25dd1bd4c4a44c03647e940f4d278d92d2acab60ca82f85ac1bca35",
+          "stage": "score_arms"
+        }
+      ]
+    },
+    "parity": {
+      "outputs": {},
+      "seconds": 10.7,
+      "metrics": {
+        "parity_rays": 122880.0,
+        "parity_hits": 18255.0,
+        "parity_mismatches": 0.0
+      },
+      "code_sha256": "2e04c8a7f7a74811357a3b33b3625d5f9c03ea06dba9d4fde2c283a9c3d21ee1",
+      "finished_utc": "2026-11-05T13:18:30+00:00",
+      "binaries": [
+        {
+          "path": "build/bin/x38_family_tree.exe",
+          "sha256": "8a33bea7c4400e9a203a76224ddef8e43975af87b9abb5b4e004e3bc13d4893a",
+          "stage": "parity"
+        }
+      ]
+    },
+    "summary": {
+      "outputs": {
+        "_decision": {
+          "verdict": "FAIL",
+          "passed": 0,
+          "total": 3,
+          "report": "08_summary/gate_summary.md",
+          "detail": "every seed must satisfy ratio_vs_greedy <= 0.98: 0/3 pass; PROVISIONAL: the gate's threshold awaits owner confirmation"
+        }
+      },
+      "seconds": 0.0,
+      "metrics": {
+        "ratio_vs_greedy_seed1337": 0.98476,
+        "b1_k2_vs_greedy_seed1337": 0.98661,
+        "b2_k2_vs_greedy_seed1337": 1.00153,
+        "b2_k3_vs_greedy_seed1337": 1.00153,
+        "trees_traced_per_view_k2_seed1337": 8.0,
+        "trees_traced_per_view_k3_seed1337": 27.0,
+        "ratio_vs_greedy_seed7": 0.99052,
+        "b1_k2_vs_greedy_seed7": 0.99193,
+        "b2_k2_vs_greedy_seed7": 1.00111,
+        "b2_k3_vs_greedy_seed7": 1.00111,
+        "trees_traced_per_view_k2_seed7": 8.0,
+        "trees_traced_per_view_k3_seed7": 27.0,
+        "ratio_vs_greedy_seed42": 0.98799,
+        "b1_k2_vs_greedy_seed42": 0.98958,
+        "b2_k2_vs_greedy_seed42": 1.00037,
+        "b2_k3_vs_greedy_seed42": 1.00037,
+        "trees_traced_per_view_k2_seed42": 8.0,
+        "trees_traced_per_view_k3_seed42": 27.0
+      },
+      "code_sha256": "2e04c8a7f7a74811357a3b33b3625d5f9c03ea06dba9d4fde2c283a9c3d21ee1",
+      "finished_utc": "2026-11-05T13:18:30+00:00",
+      "binaries": []
+    }
+  }
+}

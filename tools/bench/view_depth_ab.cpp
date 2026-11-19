@@ -36,6 +36,8 @@
 //
 // CSV: one row per (repeat, pose) with per-call milliseconds for SetView and
 // Query; machine info, power plan and check results live in '#' comment lines.
+// after_toggle=1 marks the first timed call after a mode toggle (pose 0 of every
+// repeat): the analysis script reports it separately, outside the statistics.
 
 #ifndef WIN32_LEAN_AND_MEAN
 #define WIN32_LEAN_AND_MEAN
@@ -93,14 +95,15 @@
 
 #include "../../src/spatial/NeuralIndexDemoScene.hpp"
 #include "nosp/camera/OrbitRig.hpp"
-#include "nosp/spatial/NOSPNeuralIndex.hpp"
+#include "nosp/render/FrustumExtractor.hpp"
+#include "nosp/spatial/DominantAxisIndex.hpp"
 
 namespace {
 
 using Clock = std::chrono::steady_clock;
 
-// Frustum construction identical to NOSPNeuralIndexDemo.cpp (private copy on
-// purpose: shared headers stay untouched). Inside-frustum = SignedDistance >= 0.
+// Frustum extraction is the shared nosp::render::MakeFrustumFromCamera.
+// Inside-frustum = SignedDistance >= 0.
 constexpr float kAspect = 1280.0f / 720.0f;
 constexpr float kNearD = 0.1f;
 constexpr float kFarD = 1000.0f;
@@ -112,31 +115,6 @@ constexpr std::size_t kCsvReserveBytes = 8u * 1024u * 1024u;
 
 [[nodiscard]] double ToMs(Clock::duration d) {
     return std::chrono::duration<double, std::milli>(d).count();
-}
-
-nosp::spatial::Frustum FrustumFromCamera(const Camera3D& cam, float aspect, float nearD, float farD) {
-    const Vector3 f = Vector3Normalize(Vector3Subtract(cam.target, cam.position));
-    const Vector3 r = Vector3Normalize(Vector3CrossProduct(f, cam.up));
-    const Vector3 u = Vector3CrossProduct(r, f);
-    const float tanHalfV = tanf(cam.fovy * DEG2RAD * 0.5f);
-    const float tanHalfH = tanHalfV * aspect;
-
-    nosp::spatial::Frustum fr{};
-    auto setPlane = [&](int i, Vector3 n, float d) {
-        fr.planes[i].normal = n;
-        fr.planes[i].distance = d;
-    };
-    setPlane(0, f,                 -Vector3DotProduct(f, cam.position) - nearD);
-    setPlane(1, Vector3Negate(f),   Vector3DotProduct(f, cam.position) + farD);
-    const Vector3 nL = Vector3Normalize(Vector3Add(r, Vector3Scale(f, tanHalfH)));
-    const Vector3 nR = Vector3Normalize(Vector3Add(Vector3Negate(r), Vector3Scale(f, tanHalfH)));
-    setPlane(2, nL, -Vector3DotProduct(nL, cam.position));
-    setPlane(3, nR, -Vector3DotProduct(nR, cam.position));
-    const Vector3 nB = Vector3Normalize(Vector3Add(u, Vector3Scale(f, tanHalfV)));
-    const Vector3 nT = Vector3Normalize(Vector3Add(Vector3Negate(u), Vector3Scale(f, tanHalfV)));
-    setPlane(4, nB, -Vector3DotProduct(nB, cam.position));
-    setPlane(5, nT, -Vector3DotProduct(nT, cam.position));
-    return fr;
 }
 
 // --- CLI --------------------------------------------------------------------
@@ -380,29 +358,115 @@ ParseResult ParseArgs(int argc, char** argv, Options& opt) {
 #endif
 }
 
+struct ThreadPin {
+    std::string affinity;
+    std::string processorNumber = "n/a"; // GetCurrentProcessorNumber() after pinning
+    std::string coreType = "n/a";
+};
+
+#ifdef _WIN32
+struct PinChoice {
+    DWORD_PTR mask = 0;
+    std::string coreType;
+};
+
+// Picks the first logical CPU of a physical core that does NOT hold logical CPU 0
+// (it services interrupts, and on an SMT machine logical CPU 1 is its sibling), among
+// the highest EfficiencyClass present. That class is the P-cores on a hybrid CPU; on a
+// non-hybrid CPU all cores share one class and the choice is simply the next core.
+[[nodiscard]] PinChoice ChoosePinCpu(DWORD_PTR processMask) {
+    PinChoice choice;
+    choice.mask = processMask & (~processMask + 1); // lowest set bit, the fallback
+    choice.coreType = "unknown (processor topology unavailable; lowest allowed CPU kept)";
+
+    DWORD bytes = 0;
+    (void)GetLogicalProcessorInformationEx(RelationProcessorCore, nullptr, &bytes);
+    if (bytes == 0) return choice;
+    std::vector<char> topology(bytes);
+    if (GetLogicalProcessorInformationEx(
+            RelationProcessorCore,
+            reinterpret_cast<PSYSTEM_LOGICAL_PROCESSOR_INFORMATION_EX>(topology.data()),
+            &bytes) == 0) {
+        return choice;
+    }
+    PROCESSOR_NUMBER here{};
+    GetCurrentProcessorNumberEx(&here);
+
+    int cores = 0;
+    int minClass = 256;
+    int maxClass = -1;
+    int chosenClass = -1;
+    bool chosenAvoidsCpu0 = false;
+    DWORD_PTR chosenCore = 0;
+    for (DWORD offset = 0; offset < bytes;) {
+        const auto* info = reinterpret_cast<const SYSTEM_LOGICAL_PROCESSOR_INFORMATION_EX*>(
+            topology.data() + offset);
+        offset += info->Size;
+        if (info->Processor.GroupMask[0].Group != here.Group) continue;
+        const DWORD_PTR coreMask = info->Processor.GroupMask[0].Mask;
+        const DWORD_PTR allowed = coreMask & processMask;
+        if (allowed == 0) continue;
+        const int cls = info->Processor.EfficiencyClass;
+        ++cores;
+        minClass = std::min(minClass, cls);
+        maxClass = std::max(maxClass, cls);
+        const bool avoidsCpu0 = (coreMask & 1u) == 0;
+        if (chosenClass < 0 || (avoidsCpu0 && !chosenAvoidsCpu0) ||
+            (avoidsCpu0 == chosenAvoidsCpu0 && cls > chosenClass)) {
+            choice.mask = allowed & (~allowed + 1);
+            chosenClass = cls;
+            chosenAvoidsCpu0 = avoidsCpu0;
+            chosenCore = coreMask;
+        }
+    }
+    if (cores == 0) return choice;
+
+    char text[160];
+    if (minClass == maxClass) {
+        std::snprintf(text, sizeof(text),
+                      "no P/E distinction (%d physical cores, all EfficiencyClass %d); "
+                      "core logical CPUs mask=0x%llX",
+                      cores, maxClass, static_cast<unsigned long long>(chosenCore));
+    } else {
+        std::snprintf(text, sizeof(text),
+                      "%s (EfficiencyClass %d, classes %d..%d); core logical CPUs mask=0x%llX",
+                      chosenClass == maxClass ? "P-core" : "E-core", chosenClass, minClass,
+                      maxClass, static_cast<unsigned long long>(chosenCore));
+    }
+    choice.coreType = text;
+    return choice;
+}
+#endif
+
 // Pin the calling thread to a single logical CPU so both A and B sides see the
 // same core; Windows-only per the plan (SetThreadAffinityMask). Recorded in
 // the CSV header either way.
-[[nodiscard]] std::string PinThreadAffinity() {
+[[nodiscard]] ThreadPin PinThreadAffinity() {
+    ThreadPin pin;
 #ifdef _WIN32
     DWORD_PTR processMask = 0;
     DWORD_PTR systemMask = 0;
     if (GetProcessAffinityMask(GetCurrentProcess(), &processMask, &systemMask) == 0 ||
         processMask == 0) {
-        return "FAILED (GetProcessAffinityMask)";
+        pin.affinity = "FAILED (GetProcessAffinityMask)";
+        return pin;
     }
-    const DWORD_PTR firstBit = processMask & (~processMask + 1); // lowest set bit
-    if (SetThreadAffinityMask(GetCurrentThread(), firstBit) == 0) {
-        return "FAILED (SetThreadAffinityMask, error " +
-               std::to_string(static_cast<unsigned long>(GetLastError())) + ")";
+    const PinChoice choice = ChoosePinCpu(processMask);
+    if (SetThreadAffinityMask(GetCurrentThread(), choice.mask) == 0) {
+        pin.affinity = "FAILED (SetThreadAffinityMask, error " +
+                       std::to_string(static_cast<unsigned long>(GetLastError())) + ")";
+        return pin;
     }
     char buf[96];
     std::snprintf(buf, sizeof(buf), "pinned to logical CPU mask=0x%llX",
-                  static_cast<unsigned long long>(firstBit));
-    return buf;
+                  static_cast<unsigned long long>(choice.mask));
+    pin.affinity = buf;
+    pin.processorNumber = std::to_string(GetCurrentProcessorNumber());
+    pin.coreType = choice.coreType;
 #else
-    return "not pinned (SetThreadAffinityMask is Windows-only; plan targets Windows)";
+    pin.affinity = "not pinned (SetThreadAffinityMask is Windows-only; plan targets Windows)";
 #endif
+    return pin;
 }
 
 [[nodiscard]] std::string QueryPowerPlan() {
@@ -479,11 +543,11 @@ struct CsvOutput {
     }
 
     void Row(int repeat, std::size_t pose, std::uint64_t instances, bool viewDepth,
-             double setviewMs, double queryMs, std::size_t visible) {
+             double setviewMs, double queryMs, std::size_t visible, bool afterToggle) {
         char buf[192];
-        std::snprintf(buf, sizeof(buf), "%d,%zu,%llu,%s,%.6f,%.6f,%zu\n", repeat, pose,
+        std::snprintf(buf, sizeof(buf), "%d,%zu,%llu,%s,%.6f,%.6f,%zu,%d\n", repeat, pose,
                       static_cast<unsigned long long>(instances), viewDepth ? "on" : "off",
-                      setviewMs, queryMs, visible);
+                      setviewMs, queryMs, visible, afterToggle ? 1 : 0);
         rows += buf;
         ++rowCount;
     }
@@ -515,7 +579,7 @@ struct CsvOutput {
             << " poses-regen+scene-rebuild+pass-rerun-per-mode+cross-mode-counts";
         if (!determinismDetail.empty()) out << "; first=" << determinismDetail;
         out << ")\n";
-        out << "repeat,pose,instances,view_depth,setview_ms,query_ms,visible_count\n";
+        out << "repeat,pose,instances,view_depth,setview_ms,query_ms,visible_count,after_toggle\n";
         out << rows;
         out.flush();
         return out.good();
@@ -598,7 +662,7 @@ int RunScene(const Options& opt, std::uint64_t instanceCount, const BoundingBox&
         return 2;
     }
 
-    nosp::spatial::NOSPNeuralIndex index;
+    nosp::spatial::DominantAxisIndex index;
     nosp::spatial::BruteForceIndex oracle;
     index.Build(scene.worldBounds);
     oracle.Build(scene.worldBounds);
@@ -622,7 +686,7 @@ int RunScene(const Options& opt, std::uint64_t instanceCount, const BoundingBox&
     std::vector<nosp::spatial::Frustum> frusta;
     frusta.reserve(poses.size());
     for (const nosp::camera::OrbitPose& pose : poses) {
-        frusta.push_back(FrustumFromCamera(pose.camera, kAspect, kNearD, kFarD));
+        frusta.push_back(nosp::render::MakeFrustumFromCamera(pose.camera, kAspect, kNearD, kFarD));
     }
 
     // Zero-alloc query loop: buffers reserved once, cleared per call.
@@ -820,7 +884,8 @@ int RunScene(const Options& opt, std::uint64_t instanceCount, const BoundingBox&
             const auto t2 = Clock::now();
             index.Query(frusta[i], visA);
             const auto t3 = Clock::now();
-            csv.Row(r, i, instanceCount, viewDepth, ToMs(t1 - t0), ToMs(t3 - t2), visA.size());
+            csv.Row(r, i, instanceCount, viewDepth, ToMs(t1 - t0), ToMs(t3 - t2), visA.size(),
+                    i == 0);
         }
         if ((r + 1) % 10 == 0 || (r + 1) == opt.repeats) {
             std::printf("  repeat %d/%d done (%s)\n", r + 1, opt.repeats,
@@ -848,7 +913,7 @@ int main(int argc, char** argv) {
     const std::string cpuBrand = QueryCpuBrand();
     const unsigned int logicalCpus = std::thread::hardware_concurrency();
     const std::string compilerId = CompilerId();
-    const std::string affinity = PinThreadAffinity();
+    const ThreadPin pin = PinThreadAffinity();
     const std::string powerPlan = QueryPowerPlan();
     const std::string timestamp = NowLocal();
 
@@ -862,7 +927,9 @@ int main(int argc, char** argv) {
     csv.Meta("machine.cpu_logical", std::to_string(logicalCpus));
     csv.Meta("machine.compiler", compilerId);
     csv.Meta("machine.cpp_standard", std::to_string(__cplusplus));
-    csv.Meta("thread.affinity", affinity);
+    csv.Meta("thread.affinity", pin.affinity);
+    csv.Meta("thread.processor_number", pin.processorNumber);
+    csv.Meta("thread.core_type", pin.coreType);
     csv.Meta("power.plan", powerPlan);
     csv.Meta("config.poses", std::to_string(opt.poses));
     csv.Meta("config.repeats", std::to_string(opt.repeats));
@@ -885,6 +952,10 @@ int main(int argc, char** argv) {
     csv.Meta("config.clock", "std::chrono::steady_clock");
     csv.Meta("config.timing", "per-call SetView and Query measured separately");
     csv.Meta("config.alternation", "repeat%2==0 -> view_depth off, repeat%2==1 -> on");
+    csv.Meta("config.toggle_isolation",
+             "SetViewDepthEnabled and its Repartition run outside the timers; pose 0 of each "
+             "repeat is the first timed call after the toggle, marked after_toggle=1, excluded "
+             "from the per-repeat medians and reported separately");
     csv.Meta("threshold.rule", "max(0.05 ms, 5% of view-depth-OFF median), decided before "
                                "results (plan golden rule 5)");
 
@@ -892,9 +963,9 @@ int main(int argc, char** argv) {
     std::printf("  out=%s poses=%zu repeats=%zu warmup=%d seed=%llu\n", opt.out.c_str(),
                 opt.poses, static_cast<std::size_t>(opt.repeats), opt.warmup,
                 static_cast<unsigned long long>(opt.seed));
-    std::printf("  os=%s\n  cpu=%s (logical=%u)\n  compiler=%s\n  thread=%s\n",
+    std::printf("  os=%s\n  cpu=%s (logical=%u)\n  compiler=%s\n  thread=%s, processor %s, %s\n",
                 osName.c_str(), cpuBrand.c_str(), logicalCpus, compilerId.c_str(),
-                affinity.c_str());
+                pin.affinity.c_str(), pin.processorNumber.c_str(), pin.coreType.c_str());
     std::printf("  power plan=%s\n", powerPlan.c_str());
     std::fflush(stdout);
 

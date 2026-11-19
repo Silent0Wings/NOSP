@@ -1,0 +1,50 @@
+{
+  "source_verdict": "playground/_output/26_path_segment_swap_scheduler/full/verdict.json",
+  "source_verdict_sha256": "cadd2acdb2b97b0b0710afe935dcc31b39ac90dc628863170e34c94ade57402e",
+  "source_verdict_finished_utc": "2026-11-05T13:41:10+00:00",
+  "source_integrity": "OK",
+  "gate1": "playground/_output/26_path_segment_swap_scheduler/full/04_gate1_great_circle/great_circle/gate1.json",
+  "gate1_sha256": "0efd490e69bd51f24ce25d9c177f894b71a2c5927ae3709dc01ef753157940c0",
+  "gate1_tool_verdict": "PASS",
+  "passing_lambdas": [
+    0.0
+  ],
+  "headline_lambda": 1.0,
+  "headline_passes": false,
+  "headline_cells": {
+    "r1": {
+      "dataset": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\26_path_segment_swap_scheduler\\full\\03_label_great_circle\\great_circle\\schedule_lambda1.nospsws",
+      "gain_greedy_vs_best_single": 0.08591604265349706,
+      "gain_lookup_vs_best_single": 0.10904402085898546,
+      "gain_vs_best_single": 0.10904402085898546,
+      "gain_vs_whole_path": -0.045986058635606675,
+      "lambda": 1279572.8422210005,
+      "lambda_multiplier": 1.0,
+      "pass": false,
+      "regime": "R1HalfFrameTest",
+      "runs": 1,
+      "sum_best_single_J": 31438852.799999993,
+      "sum_greedy_J": 28737750.98185818,
+      "sum_lookup_J": 28010633.87949422,
+      "sum_oracle_J": 28010633.87949422,
+      "sum_whole_path_J": 26779165.6
+    },
+    "r2": {
+      "dataset": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\26_path_segment_swap_scheduler\\full\\03_label_great_circle\\great_circle\\schedule_lambda1.nospsws",
+      "gain_greedy_vs_best_single": 0.06241854117309298,
+      "gain_lookup_vs_best_single": 0.09908113116941097,
+      "gain_vs_best_single": 0.09958860345156384,
+      "gain_vs_whole_path": -0.05006373649348883,
+      "lambda": 1279572.8422210005,
+      "lambda_multiplier": 1.0,
+      "pass": false,
+      "regime": "R2Test",
+      "runs": 32,
+      "sum_best_single_J": 941761386.4000001,
+      "sum_greedy_J": 882978014.5277625,
+      "sum_lookup_J": 848450602.9438154,
+      "sum_oracle_J": 847972685.1438155,
+      "sum_whole_path_J": 807544014.3999999
+    }
+  }
+}

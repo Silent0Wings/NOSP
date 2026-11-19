@@ -1,0 +1,102 @@
+{
+ "units": {
+  "quick": {
+   "meshes": [
+    "quick_pair"
+   ],
+   "control": {
+    "meshes": 1,
+    "median": 1.0001189458186945,
+    "ci_lower": 0.9993643056830577,
+    "ci_upper": 1.0008862449668494,
+    "half_width": 0.00076096964189587,
+    "per_mesh": {
+     "quick_pair": 1.0001189458186945
+    },
+    "fails": false
+   },
+   "vs_exact": {
+    "meshes": 1,
+    "median": 0.9756277474916031,
+    "ci_lower": 0.9620093108588407,
+    "ci_upper": 0.9897997088687321,
+    "half_width": 0.013895199004945735,
+    "per_mesh": {
+     "quick_pair": 0.9756277474916031
+    }
+   },
+   "vs_hier": {
+    "meshes": 1,
+    "median": 0.7001607596144983,
+    "ci_lower": 0.6515406233219337,
+    "ci_upper": 0.7528034144615334,
+    "half_width": 0.05063139556979984,
+    "per_mesh": {
+     "quick_pair": 0.7001607596144983
+    }
+   },
+   "reported": {
+    "exact_vs_hier": {
+     "meshes": 1,
+     "median": 0.71765154426435,
+     "ci_lower": 0.6667770816052088,
+     "ci_upper": 0.7717439219910683,
+     "half_width": 0.052483420192929786,
+     "per_mesh": {
+      "quick_pair": 0.71765154426435
+     }
+    },
+    "dist_vs_exact": {
+     "meshes": 1,
+     "median": 0.9840004817374166,
+     "ci_lower": 0.9528375225699425,
+     "ci_upper": 1.0010090018149589,
+     "half_width": 0.024085739622508207,
+     "per_mesh": {
+      "quick_pair": 0.9840004817374166
+     }
+    },
+    "plus_vs_exact": {
+     "meshes": 1,
+     "median": 54.76256531554891,
+     "ci_lower": 48.952314575214,
+     "ci_upper": 62.1117505360351,
+     "half_width": 6.579717980410553,
+     "per_mesh": {
+      "quick_pair": 54.76256531554891
+     }
+    }
+   }
+  }
+ },
+ "per_mesh": {
+  "quick_pair": {
+   "tier": "quick",
+   "triangles": 1160,
+   "cpu_ns_exact": 392.6758854166667,
+   "cpu_ns_hier": 547.1678958333333,
+   "box_tests_hier": 31.25,
+   "box_tests_exact": 22.208333333333332,
+   "box_tests_net": {
+    "net_seed1337": 21.375
+   },
+   "extra_groups_net": {
+    "net_seed1337": 0.0
+   },
+   "extra_groups_max_net": {
+    "net_seed1337": 0
+   },
+   "extra_groups_dist": 0.0,
+   "prob_accepts_dist": 0.041666666666666664,
+   "onnx_ms_per_view": {
+    "1337": 0.02112083333338788
+   },
+   "exact_share_eval": 0.6002252252252253,
+   "inside_share": {
+    "train": 0.25716216216216214,
+    "calib": 0.23144144144144144,
+    "eval": 0.3096846846846847
+   }
+  }
+ }
+}

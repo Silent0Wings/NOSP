@@ -1,0 +1,135 @@
+{
+  "preflight": [
+    [
+      "P1 machine",
+      "PASS",
+      "amd-5900hs-laptop (AMD Ryzen 9 5900HS with Radeon Graphics)"
+    ],
+    [
+      "P2 gpu",
+      "WARN",
+      "hybrid machine (NVIDIA GeForce RTX 3080 Laptop GPU, AMD Radeon(TM) Graphics): pass --expect-gpu and check the report's renderer line"
+    ],
+    [
+      "P3 power",
+      "PASS",
+      "AC (BatteryStatus 2); plan Performance = registry"
+    ],
+    [
+      "P4 load",
+      "PASS",
+      "foreign CPU load 1 % (limit 8 %, provisional); top: claude 3.1 % of a core, Antigravity IDE 3.1 % of a core, syncthing 3.1 % of a core"
+    ],
+    [
+      "P6 thermal",
+      "PASS",
+      "NVIDIA P0 53 C 1245 MHz of 2100 MHz, reasons 0x0000000000000001; CPU performance 119 % of base, CPU temperature unreadable (needs admin)"
+    ]
+  ],
+  "load_after_each_unit": [
+    {
+      "check_after": [
+        "P4 load (during)",
+        "PASS",
+        "foreign load after the timing 2.3 % (limit 8 %)"
+      ]
+    },
+    {
+      "check_after": [
+        "P4 load (during)",
+        "PASS",
+        "foreign load after the timing 1.9 % (limit 8 %)"
+      ]
+    },
+    {
+      "check_after": [
+        "P4 load (during)",
+        "PASS",
+        "foreign load after the timing 1.5 % (limit 8 %)"
+      ]
+    },
+    {
+      "check_after": [
+        "P4 load (during)",
+        "PASS",
+        "foreign load after the timing 1.4 % (limit 8 %)"
+      ]
+    },
+    {
+      "check_after": [
+        "P4 load (during)",
+        "PASS",
+        "foreign load after the timing 1 % (limit 8 %)"
+      ]
+    },
+    {
+      "check_after": [
+        "P4 load (during)",
+        "PASS",
+        "foreign load after the timing 0.3 % (limit 8 %)"
+      ]
+    }
+  ],
+  "units": {
+    "interleaved/1337": {
+      "views": 32.0,
+      "tool_s_planes": 0.23549109999999018,
+      "tool_s_no_planes": 0.15707850000001145,
+      "per_candidate_us": 2450.3937499993353,
+      "surrogate_view_us": 50.19999997557534,
+      "surrogate_candidate_us": 0.4148760328559945,
+      "classifier_view_us": 15.50000001770968,
+      "speedup": 5906.327567613141
+    },
+    "interleaved/7": {
+      "views": 32.0,
+      "tool_s_planes": 0.23713640000005398,
+      "tool_s_no_planes": 0.1592999000000077,
+      "per_candidate_us": 2432.390625001446,
+      "surrogate_view_us": 50.600000008671486,
+      "surrogate_candidate_us": 0.4181818182534834,
+      "classifier_view_us": 15.50000001770968,
+      "speedup": 5816.586276180564
+    },
+    "interleaved/42": {
+      "views": 32.0,
+      "tool_s_planes": 0.23842600000000402,
+      "tool_s_no_planes": 0.15525109999998676,
+      "per_candidate_us": 2599.215625000539,
+      "surrogate_view_us": 50.29999999806023,
+      "surrogate_candidate_us": 0.4157024793228118,
+      "classifier_view_us": 15.600000040194573,
+      "speedup": 6252.586294974032
+    },
+    "cap_holdout/1337": {
+      "views": 32.0,
+      "tool_s_planes": 0.23585789999998497,
+      "tool_s_no_planes": 0.16463110000000825,
+      "per_candidate_us": 2225.8374999992725,
+      "surrogate_view_us": 50.84999997961859,
+      "surrogate_candidate_us": 0.4202479337158561,
+      "classifier_view_us": 15.799999971477519,
+      "speedup": 5296.4864819638515
+    },
+    "cap_holdout/7": {
+      "views": 32.0,
+      "tool_s_planes": 0.23963419999995494,
+      "tool_s_no_planes": 0.1634406999999669,
+      "per_candidate_us": 2381.046874999626,
+      "surrogate_view_us": 51.05000002458837,
+      "surrogate_candidate_us": 0.4219008266494907,
+      "classifier_view_us": 15.599999983351154,
+      "speedup": 5643.617467897892
+    },
+    "cap_holdout/42": {
+      "views": 32.0,
+      "tool_s_planes": 0.23619029999997565,
+      "tool_s_no_planes": 0.1622021000000018,
+      "per_candidate_us": 2312.131249999183,
+      "surrogate_view_us": 50.40000002054512,
+      "surrogate_candidate_us": 0.4165289257896291,
+      "classifier_view_us": 15.399999995224789,
+      "speedup": 5550.95002253683
+    }
+  }
+}

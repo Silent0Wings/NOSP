@@ -1,0 +1,78 @@
+{
+ "units": {
+  "quick": {
+   "meshes": [
+    "quick_pair"
+   ],
+   "control": {
+    "meshes": 1,
+    "median": 0.9921931299543598,
+    "ci_lower": 0.9908279615623807,
+    "ci_upper": 0.9936052123552124,
+    "half_width": 0.0013886253964158213,
+    "per_mesh": {
+     "quick_pair": 0.9921931299543598
+    },
+    "fails": true
+   },
+   "gate": {
+    "meshes": 1,
+    "median": 0.9953158779726159,
+    "ci_lower": 0.9931084303821118,
+    "ci_upper": 0.9975719904264309,
+    "half_width": 0.002231780022159513,
+    "per_mesh": {
+     "quick_pair": 0.9953158779726159
+    }
+   },
+   "ablations": {
+    "distance_seed1337": {
+     "meshes": 1,
+     "median": 0.988830170550084,
+     "ci_lower": 0.9870383897706675,
+     "ci_upper": 0.9904901485739765,
+     "half_width": 0.0017258794016545287,
+     "per_mesh": {
+      "quick_pair": 0.988830170550084
+     }
+    },
+    "constant_seed1337": {
+     "meshes": 1,
+     "median": 0.9924333413403795,
+     "ci_lower": 0.9910207674259598,
+     "ci_upper": 0.9937537725089971,
+     "half_width": 0.001366502541518655,
+     "per_mesh": {
+      "quick_pair": 0.9924333413403795
+     }
+    }
+   }
+  }
+ },
+ "per_mesh": {
+  "quick_pair": {
+   "tier": "quick",
+   "triangles": 1160,
+   "nodes_full": 24.916666666666668,
+   "nodes_skip": {
+    "gameplay_seed1337": 24.916666666666668
+   },
+   "holes": {
+    "gameplay_seed1337": 0.0,
+    "distance_seed1337": 0.0011574074074074073,
+    "constant_seed1337": 0.0
+   },
+   "removed_share": {
+    "gameplay_seed1337": 0.08463441890166028,
+    "distance_seed1337": 0.07523946360153257,
+    "constant_seed1337": 0.04827586206896552
+   },
+   "hit_share_vs_full": {
+    "gameplay_seed1337": 1.0,
+    "distance_seed1337": 0.9775280898876404,
+    "constant_seed1337": 1.0
+   },
+   "worst_seed_ratio": 0.9953158779726159
+  }
+ }
+}

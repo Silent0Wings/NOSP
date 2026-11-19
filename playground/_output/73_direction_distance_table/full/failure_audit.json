@@ -1,0 +1,47 @@
+{
+ "idea": "73_direction_distance_table",
+ "mode": "full",
+ "verdict": "FAIL",
+ "passed": 8,
+ "total": 9,
+ "detail": "every mesh must satisfy ratio_vs_sah < 1 and ci_upper < 1 and panel_beaten_fraction > 0.5: 8/9 pass; Gate declared before any code or run (plan_enhance_top_ideas.md, section 2; owner rounds 14 and 15)",
+ "stage_seconds": [
+  {
+   "stage": "pins",
+   "seconds": 0.0,
+   "category": "data / inputs"
+  },
+  {
+   "stage": "score",
+   "seconds": 1.1,
+   "category": "scoring / report"
+  },
+  {
+   "stage": "summary",
+   "seconds": 0.0,
+   "category": "scoring / report"
+  }
+ ],
+ "seconds_by_category": {
+  "data / inputs": 0.0,
+  "scoring / report": 1.1
+ },
+ "seconds_total": 1.1,
+ "flags": [],
+ "cause_first_guess": [
+  "other"
+ ],
+ "needs_agent_audit": true,
+ "causes_vocabulary": [
+  "inference",
+  "search",
+  "traversal",
+  "complexity",
+  "training_data",
+  "gate_baseline",
+  "harness_bug",
+  "no_headroom",
+  "external",
+  "other"
+ ]
+}

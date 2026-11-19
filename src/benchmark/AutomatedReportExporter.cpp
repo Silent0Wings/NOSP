@@ -8,6 +8,7 @@
 #include <ctime>
 #include <iomanip>
 #include <limits>
+#include <random>
 #include <sstream>
 #include <system_error>
 #include <sys/stat.h>
@@ -369,6 +370,52 @@ bool AutomatedReportExporter::WriteMarkdown(
     return true;
 }
 
+// --- Long-format and provenance helpers ------------------------------------------
+
+namespace {
+
+/// Provenance field as rendered in the Markdown header: caller value, or "unknown".
+std::string OrUnknown(const std::string& value) {
+    return value.empty() ? std::string("unknown") : value;
+}
+
+/// RFC 4180 field quoting: wrap in quotes (doubling inner quotes) only when the
+/// field holds a separator, quote or line break. Backend and scenario names are
+/// caller-supplied, so a comma inside one must not split the row.
+void AppendCsvField(std::string& out, const std::string& field) {
+    if (field.find_first_of(",\"\n\r") == std::string::npos) {
+        out += field;
+        return;
+    }
+    out += '"';
+    for (char c : field) {
+        if (c == '"') out += '"';
+        out += c;
+    }
+    out += '"';
+}
+
+/// Shortest round-trip rendering (std::to_chars without a format). Unlike the
+/// 6-digit default ostream precision of the wide CSV, this keeps every bit a
+/// plotting script may need. 32 chars always fits a double's shortest form.
+void AppendShortestDouble(std::string& out, double value) {
+    char buf[32];
+    const std::to_chars_result res = std::to_chars(buf, buf + sizeof(buf), value);
+    out.append(buf, res.ptr);
+}
+
+/// Per-viewpoint query times of one backend: the bootstrap sample.
+std::vector<double> QueryTimesOf(const BackendDataset& dataset) {
+    std::vector<double> times;
+    times.reserve(dataset.viewpoints.size());
+    for (const auto& vp : dataset.viewpoints) {
+        times.push_back(vp.queryTimeUs);
+    }
+    return times;
+}
+
+} // namespace
+
 // --- Content Generation ---------------------------------------------------------
 
 std::string AutomatedReportExporter::GenerateCSVContent() const {
@@ -413,12 +460,64 @@ std::string AutomatedReportExporter::GenerateCSVContent() const {
     return oss.str();
 }
 
+std::string AutomatedReportExporter::GenerateLongCSVContent(const std::string& scenario) const {
+    // One row per (viewpoint, metric). rep is the viewpoint id, the repeated
+    // measurement the report compares across backends. Metric order is fixed so
+    // the file diffs cleanly between runs.
+    std::string content = "scenario,backend,metric,rep,value\n";
+
+    std::string scenarioField;
+    AppendCsvField(scenarioField, scenario);
+
+    for (const auto& [backendName, dataset] : datasets_) {
+        std::string backendField;
+        AppendCsvField(backendField, backendName);
+
+        for (const auto& vp : dataset.viewpoints) {
+            const double cullingRatio = vp.totalCount > 0
+                ? 1.0 - static_cast<double>(vp.visibleCount) / static_cast<double>(vp.totalCount)
+                : 0.0;
+            const struct { const char* name; double value; } metrics[] = {
+                { "query_time_us", vp.queryTimeUs },
+                { "build_time_us", vp.buildTimeUs },
+                { "update_time_us", vp.updateTimeUs },
+                { "neural_inference_latency_us", vp.neuralInferenceLatencyUs },
+                { "sah_headroom_percent", vp.sahHeadroomPercent },
+                { "culling_ratio", cullingRatio },
+                { "cost_metric", vp.costMetric },
+            };
+            const std::string rep = std::to_string(vp.viewpointId);
+            for (const auto& metric : metrics) {
+                content += scenarioField;
+                content += ',';
+                content += backendField;
+                content += ',';
+                content += metric.name;
+                content += ',';
+                content += rep;
+                content += ',';
+                AppendShortestDouble(content, metric.value);
+                content += '\n';
+            }
+        }
+    }
+
+    return content;
+}
+
 std::string AutomatedReportExporter::GenerateMarkdownContent() const {
     std::ostringstream oss;
-    
+
     // Header
     oss << "# NOSP Benchmark Report\n\n";
     oss << "**Generated:** " << GenerateTimestamp() << "\n\n";
+
+    // Provenance block. Caller-supplied only (see ProvenanceInfo). Always
+    // emitted, so a missing field shows as "unknown" instead of vanishing.
+    oss << "## Provenance\n\n";
+    oss << "- **Git SHA:** " << OrUnknown(config_.provenance.gitSha) << "\n";
+    oss << "- **Config hash:** " << OrUnknown(config_.provenance.configHash) << "\n";
+    oss << "- **Machine:** " << OrUnknown(config_.provenance.machineInfo) << "\n\n";
     
     // Summary section
     oss << "## Summary\n\n";
@@ -518,13 +617,21 @@ std::string AutomatedReportExporter::GenerateMarkdownContent() const {
     // Speedup factors
     if (!datasets_.empty()) {
         oss << "## Speedup Factors (Relative to Brute Force)\n\n";
-        oss << "| Backend | Speedup Factor |\n";
-        oss << "|---------|----------------|\n";
-        
-        auto speedupFactors = CalculateSpeedupFactors("Brute Force");
-        for (const auto& [backendName, speedup] : speedupFactors) {
+        oss << "| Backend | Speedup Factor | 95% CI (bootstrap) |\n";
+        oss << "|---------|----------------|--------------------|\n";
+
+        // Same point estimate as CalculateSpeedupFactors; the interval is
+        // BootstrapSpeedupCI95 over the per-viewpoint query times, with the
+        // default seed, so the column is deterministic for a fixed dataset.
+        const auto speedupFactors = CalculateSpeedupFactorsWithCI("Brute Force");
+        for (const auto& [backendName, entry] : speedupFactors) {
             if (backendName != "Brute Force") {
-                oss << "| " << backendName << " | " << FormatValue(speedup) << "x |\n";
+                oss << "| " << backendName << " | " << FormatValue(entry.speedup) << "x | ";
+                if (std::isfinite(entry.lo) && std::isfinite(entry.hi)) {
+                    oss << "[" << FormatValue(entry.lo) << ", " << FormatValue(entry.hi) << "] |\n";
+                } else {
+                    oss << "n/a |\n"; // too few viewpoint samples to resample
+                }
             }
         }
         oss << "\n";
@@ -803,6 +910,17 @@ bool AutomatedReportExporter::ExportTimingBreakdown(const std::string& filename)
     return WriteCSV(filepath, GenerateTimingBreakdownContent());
 }
 
+bool AutomatedReportExporter::ExportLongCSV(const std::string& scenario, const std::string& filename) {
+    const std::string filepath = ResolveOutputPath(
+        filename, config_.reportPrefix + GenerateTimestamp() + "_long.csv", ".csv");
+    if (filepath.empty()) {
+        std::fprintf(stderr, "[AutomatedReportExporter] Failed to resolve long CSV output path\n");
+        return false;
+    }
+
+    return WriteCSV(filepath, GenerateLongCSVContent(scenario));
+}
+
 // --- Calculation Methods -------------------------------------------------------
 
 std::map<std::string, double> AutomatedReportExporter::CalculateSpeedupFactors(
@@ -838,8 +956,57 @@ std::map<std::string, double> AutomatedReportExporter::CalculateSpeedupFactors(
     return speedupFactors;
 }
 
+std::map<std::string, SpeedupWithCI> AutomatedReportExporter::CalculateSpeedupFactorsWithCI(
+    const std::string& baselineBackend,
+    std::uint64_t seed,
+    std::size_t resamples) const {
+
+    std::map<std::string, SpeedupWithCI> results;
+
+    // Point estimates mirror CalculateSpeedupFactors exactly (aggregated mean
+    // query time, baseline/test, same skip rules); the interval bootstraps the
+    // per-viewpoint query-time samples.
+    auto baseIt = datasets_.find(baselineBackend);
+    if (baseIt == datasets_.end() || baseIt->second.aggregated.meanQueryTimeUs <= 0.0) {
+        return results;
+    }
+    const double baseMean = baseIt->second.aggregated.meanQueryTimeUs;
+    const std::vector<double> baseSamples = QueryTimesOf(baseIt->second);
+
+    for (const auto& [backendName, dataset] : datasets_) {
+        const double testMean = dataset.aggregated.meanQueryTimeUs;
+        if (testMean <= 0.0) {
+            continue;
+        }
+
+        const ConfidenceInterval ci = BootstrapSpeedupCI95(
+            baseSamples, QueryTimesOf(dataset), seed, resamples);
+
+        SpeedupWithCI entry;
+        entry.speedup = CalculateSpeedupFactor(baseMean, testMean);
+        entry.lo = ci.lo;
+        entry.hi = ci.hi;
+        results[backendName] = entry;
+    }
+
+    return results;
+}
+
+ConfidenceInterval AutomatedReportExporter::CalculateMeanCI95(
+    const std::string& backendName,
+    std::uint64_t seed,
+    std::size_t resamples) const {
+
+    const double nan = std::numeric_limits<double>::quiet_NaN();
+    auto it = datasets_.find(backendName);
+    if (it == datasets_.end()) {
+        return ConfidenceInterval{ nan, nan };
+    }
+    return BootstrapMeanCI95(QueryTimesOf(it->second), seed, resamples);
+}
+
 std::map<double, double> AutomatedReportExporter::CalculatePercentiles(
-    const std::string& backendName, 
+    const std::string& backendName,
     const std::vector<double>& percentiles) const {
     
     std::map<double, double> results;
@@ -940,6 +1107,103 @@ double CalculateSpeedupFactor(double baselineTime, double testTime) {
         return 1.0;
     }
     return baselineTime / testTime;
+}
+
+// --- Bootstrap confidence intervals ----------------------------------------------
+
+namespace {
+
+/// Linear-interpolated percentile of a sorted, non-empty vector. Same rule as
+/// AutomatedReportExporter::CalculatePercentile, which is a member and so not
+/// reachable from the free bootstrap functions.
+double PercentileOfSorted(const std::vector<double>& sorted, double percentile) {
+    const double rank = percentile / 100.0 * static_cast<double>(sorted.size() - 1);
+    const std::size_t lower = static_cast<std::size_t>(std::floor(rank));
+    const std::size_t upper = static_cast<std::size_t>(std::ceil(rank));
+    if (lower == upper) {
+        return sorted[lower];
+    }
+    const double fraction = rank - std::floor(rank);
+    return sorted[lower] + fraction * (sorted[upper] - sorted[lower]);
+}
+
+/// Uniform index in [0, n) taken from the raw mt19937_64 stream. The standard
+/// does not pin std::uniform_int_distribution bit-for-bit across libraries, so a
+/// modulo keeps the resample sequence identical on every platform (bias ~ n/2^64).
+std::size_t DrawIndex(std::mt19937_64& rng, std::size_t n) {
+    return static_cast<std::size_t>(rng() % n);
+}
+
+/// 2.5th / 97.5th percentiles of the resampled statistics (sorts in place).
+ConfidenceInterval PercentileInterval95(std::vector<double>& stats) {
+    std::sort(stats.begin(), stats.end());
+    return ConfidenceInterval{ PercentileOfSorted(stats, 2.5), PercentileOfSorted(stats, 97.5) };
+}
+
+} // namespace
+
+ConfidenceInterval BootstrapMeanCI95(const std::vector<double>& samples,
+                                     std::uint64_t seed,
+                                     std::size_t resamples) {
+    const double nan = std::numeric_limits<double>::quiet_NaN();
+    if (samples.empty() || resamples == 0) {
+        return ConfidenceInterval{ nan, nan };
+    }
+
+    // Percentile bootstrap: n draws with replacement per resample, record the
+    // resample mean. The statistics buffer is reserved once; the resample loop
+    // itself does not allocate.
+    const std::size_t n = samples.size();
+    std::mt19937_64 rng(seed);
+    std::vector<double> means;
+    means.reserve(resamples);
+    for (std::size_t r = 0; r < resamples; ++r) {
+        double sum = 0.0;
+        for (std::size_t i = 0; i < n; ++i) {
+            sum += samples[DrawIndex(rng, n)];
+        }
+        means.push_back(sum / static_cast<double>(n));
+    }
+    return PercentileInterval95(means);
+}
+
+ConfidenceInterval BootstrapSpeedupCI95(const std::vector<double>& baselineSamples,
+                                        const std::vector<double>& testSamples,
+                                        std::uint64_t seed,
+                                        std::size_t resamples) {
+    const double nan = std::numeric_limits<double>::quiet_NaN();
+    if (baselineSamples.empty() || testSamples.empty() || resamples == 0) {
+        return ConfidenceInterval{ nan, nan };
+    }
+
+    // Each set is resampled independently (the two sample sets are unpaired),
+    // statistic = mean(baseline resample) / mean(test resample). A non-positive
+    // mean has no defined ratio, so that resample is skipped rather than clamped.
+    const std::size_t nb = baselineSamples.size();
+    const std::size_t nt = testSamples.size();
+    std::mt19937_64 rng(seed);
+    std::vector<double> ratios;
+    ratios.reserve(resamples);
+    for (std::size_t r = 0; r < resamples; ++r) {
+        double baseSum = 0.0;
+        for (std::size_t i = 0; i < nb; ++i) {
+            baseSum += baselineSamples[DrawIndex(rng, nb)];
+        }
+        double testSum = 0.0;
+        for (std::size_t i = 0; i < nt; ++i) {
+            testSum += testSamples[DrawIndex(rng, nt)];
+        }
+        const double baseMean = baseSum / static_cast<double>(nb);
+        const double testMean = testSum / static_cast<double>(nt);
+        if (baseMean <= 0.0 || testMean <= 0.0) {
+            continue;
+        }
+        ratios.push_back(baseMean / testMean);
+    }
+    if (ratios.empty()) {
+        return ConfidenceInterval{ nan, nan };
+    }
+    return PercentileInterval95(ratios);
 }
 
 } // namespace nosp::benchmark

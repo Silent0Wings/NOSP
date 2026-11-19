@@ -1,0 +1,177 @@
+#pragma once
+
+// Idea 99 (copied from idea 97's x97_gl_timer.hpp, renamed): OpenGL helpers for the live onion-cache tool. GlString, GlFinish
+// and the GL_TIME_ELAPSED timer query are idea 97's, unchanged. The buffer owners below are new: the kept meshes are index
+// lists into ONE shared vertex buffer, so a cache miss uploads indices only.
+// Plan: .ignore/implementation/plan_occlusion_live_onion_cache.md, sections 3.2 and 3.3.
+//
+// The entry points beyond GL 1.1 are core in the OpenGL 3.3 context raylib creates, but opengl32 exports only GL 1.1, so they
+// are loaded at run time through glfwGetProcAddress (raylib links GLFW statically), as the engine's NeuralIndexDemo does.
+// Every function here needs a live window and its GL context. Owners are destroyed before CloseWindow: the caller declares
+// them after its RaylibWindow.
+
+#include <cstddef>
+#include <cstdint>
+#include <span>
+#include <string>
+#include <vector>
+
+#if defined(_WIN32)
+#define NOSP_X99_GLAPI __stdcall
+#else
+#define NOSP_X99_GLAPI
+#endif
+
+namespace nosp::x99 {
+
+// GL enums used by the timer, the renderer report and the buffers (values from the OpenGL 3.3 headers).
+inline constexpr unsigned int kGlVendor = 0x1F00;
+inline constexpr unsigned int kGlRenderer = 0x1F01;
+inline constexpr unsigned int kGlTimeElapsed = 0x88BF;
+inline constexpr unsigned int kGlQueryResult = 0x8866;
+inline constexpr unsigned int kGlArrayBuffer = 0x8892;
+inline constexpr unsigned int kGlElementArrayBuffer = 0x8893;
+inline constexpr unsigned int kGlStaticDraw = 0x88E4;
+inline constexpr unsigned int kGlDynamicDraw = 0x88E8;
+inline constexpr unsigned int kGlFloat = 0x1406;
+inline constexpr unsigned int kGlUnsignedInt = 0x1405;
+inline constexpr unsigned int kGlTriangles = 0x0004;
+
+/// The query entry points, loaded from the current context.
+struct GlQueryApi {
+    using GenQueries = void(NOSP_X99_GLAPI*)(int, unsigned int*);
+    using DeleteQueries = void(NOSP_X99_GLAPI*)(int, const unsigned int*);
+    using BeginQuery = void(NOSP_X99_GLAPI*)(unsigned int, unsigned int);
+    using EndQuery = void(NOSP_X99_GLAPI*)(unsigned int);
+    using GetQueryObjectui64v = void(NOSP_X99_GLAPI*)(unsigned int, unsigned int, std::uint64_t*);
+
+    GenQueries genQueries = nullptr;
+    DeleteQueries deleteQueries = nullptr;
+    BeginQuery beginQuery = nullptr;
+    EndQuery endQuery = nullptr;
+    GetQueryObjectui64v getQueryObjectui64v = nullptr;
+};
+
+/// The vertex array, buffer and attribute entry points, loaded from the current context.
+struct GlBufferApi {
+    using GenVertexArrays = void(NOSP_X99_GLAPI*)(int, unsigned int*);
+    using DeleteVertexArrays = void(NOSP_X99_GLAPI*)(int, const unsigned int*);
+    using BindVertexArray = void(NOSP_X99_GLAPI*)(unsigned int);
+    using GenBuffers = void(NOSP_X99_GLAPI*)(int, unsigned int*);
+    using DeleteBuffers = void(NOSP_X99_GLAPI*)(int, const unsigned int*);
+    using BindBuffer = void(NOSP_X99_GLAPI*)(unsigned int, unsigned int);
+    using BufferData = void(NOSP_X99_GLAPI*)(unsigned int, std::ptrdiff_t, const void*, unsigned int);
+    using BufferSubData = void(NOSP_X99_GLAPI*)(unsigned int, std::ptrdiff_t, std::ptrdiff_t, const void*);
+    using VertexAttribPointer = void(NOSP_X99_GLAPI*)(unsigned int, int, unsigned int, unsigned char, int, const void*);
+    using EnableVertexAttribArray = void(NOSP_X99_GLAPI*)(unsigned int);
+    using VertexAttrib4f = void(NOSP_X99_GLAPI*)(unsigned int, float, float, float, float);
+
+    GenVertexArrays genVertexArrays = nullptr;
+    DeleteVertexArrays deleteVertexArrays = nullptr;
+    BindVertexArray bindVertexArray = nullptr;
+    GenBuffers genBuffers = nullptr;
+    DeleteBuffers deleteBuffers = nullptr;
+    BindBuffer bindBuffer = nullptr;
+    BufferData bufferData = nullptr;
+    BufferSubData bufferSubData = nullptr;
+    VertexAttribPointer vertexAttribPointer = nullptr;
+    EnableVertexAttribArray enableVertexAttribArray = nullptr;
+    VertexAttrib4f vertexAttrib4f = nullptr;
+};
+
+/// Loads the query entry points through glfwGetProcAddress. False with \p error naming the first one that is missing.
+/// Needs a live window (a current context).
+[[nodiscard]] bool LoadGlQueryApi(GlQueryApi& api, std::string& error);
+
+/// Loads the buffer entry points the same way. False with \p error naming the first one that is missing.
+[[nodiscard]] bool LoadGlBufferApi(GlBufferApi& api, std::string& error);
+
+/// glFinish, from opengl32. Needs a current context.
+void GlFinish() noexcept;
+
+/// glDrawElements of \p count indices of type uint32 from byte offset \p byteOffset of the bound element buffer, from
+/// opengl32 (GL 1.1). Needs a current context and a bound vertex array.
+void GlDrawElements(unsigned int mode, int count, unsigned int type, std::size_t byteOffset) noexcept;
+
+/// glGetString as text ("unknown" when the driver returns null). Needs a current context.
+[[nodiscard]] std::string GlString(unsigned int name);
+
+/// RAII owner of \p slots GL_TIME_ELAPSED query objects. Create it after the window and destroy it before CloseWindow.
+class GpuDrawTimer {
+public:
+    GpuDrawTimer() = default;
+    ~GpuDrawTimer();
+    GpuDrawTimer(const GpuDrawTimer&) = delete;
+    GpuDrawTimer& operator=(const GpuDrawTimer&) = delete;
+
+    /// Loads the entry points and creates \p slots query objects. False with \p error when the loader or the GL
+    /// call fails; nothing is created then.
+    [[nodiscard]] bool Init(std::size_t slots, std::string& error);
+
+    /// Starts GL_TIME_ELAPSED into query slot \p slot. Put it after the render batch is flushed, and never nest it.
+    void Begin(std::size_t slot) noexcept;
+
+    /// Ends the query started by the last Begin().
+    void End() noexcept;
+
+    /// Elapsed nanoseconds of query slot \p slot, read with GL_QUERY_RESULT. Call only after GlFinish().
+    [[nodiscard]] std::uint64_t Elapsed(std::size_t slot) const noexcept;
+
+    [[nodiscard]] std::size_t Slots() const noexcept { return ids_.size(); }
+
+private:
+    GlQueryApi api_{};
+    std::vector<unsigned int> ids_;
+    bool created_ = false;
+};
+
+/// RAII owner of one vertex buffer of tightly packed float positions (3 floats per vertex, GL_ARRAY_BUFFER, static).
+class GpuVertexBuffer {
+public:
+    GpuVertexBuffer() = default;
+    ~GpuVertexBuffer();
+    GpuVertexBuffer(const GpuVertexBuffer&) = delete;
+    GpuVertexBuffer& operator=(const GpuVertexBuffer&) = delete;
+
+    /// Creates the buffer and uploads \p count floats from \p data. False with \p error on a GL failure.
+    [[nodiscard]] bool Create(const GlBufferApi& api, const float* data, std::size_t count, std::string& error);
+
+    [[nodiscard]] unsigned int Id() const noexcept { return id_; }
+
+private:
+    GlBufferApi api_{};
+    unsigned int id_ = 0;
+};
+
+/// RAII owner of one vertex array (attribute 0 reads the positions of a GpuVertexBuffer) and one element buffer of uint32
+/// indices into that vertex buffer. The element buffer is split into slots by the caller: Upload writes a range, Draw draws
+/// a range from a byte offset (glDrawElements), so many index lists share one vertex buffer and one VAO.
+class GpuIndexBuffer {
+public:
+    GpuIndexBuffer() = default;
+    ~GpuIndexBuffer();
+    GpuIndexBuffer(const GpuIndexBuffer&) = delete;
+    GpuIndexBuffer& operator=(const GpuIndexBuffer&) = delete;
+
+    /// Creates the VAO and an element buffer of \p indexCapacity indices. \p initial (indexCapacity entries) fills it when not
+    /// null; otherwise it is left uninitialised and must be uploaded before any Draw. \p dynamic selects GL_DYNAMIC_DRAW.
+    [[nodiscard]] bool Create(const GlBufferApi& api, const GpuVertexBuffer& vertices, std::size_t indexCapacity,
+                              const std::uint32_t* initial, bool dynamic, std::string& error);
+
+    /// Writes \p indices at element \p firstIndex (glBufferSubData). Needs indices to fit the capacity.
+    void Upload(std::size_t firstIndex, std::span<const std::uint32_t> indices) noexcept;
+
+    /// Draws \p count triangle indices starting at element \p firstIndex.
+    void Draw(std::size_t firstIndex, std::uint32_t count) const noexcept;
+
+    [[nodiscard]] std::size_t Capacity() const noexcept { return capacity_; }
+
+private:
+    GlBufferApi api_{};
+    unsigned int vao_ = 0;
+    unsigned int ebo_ = 0;
+    std::size_t capacity_ = 0;
+    bool created_ = false;
+};
+
+} // namespace nosp::x99

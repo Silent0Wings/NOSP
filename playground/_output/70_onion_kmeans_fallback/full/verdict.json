@@ -1,0 +1,122 @@
+{
+  "idea": "70_onion_kmeans_fallback",
+  "verdict": "FAIL",
+  "exit_code": 4,
+  "gate": "for every mesh (bunny, dragon_res4, dragon_res3), taking the worst of 3 k-means seeds: on the held-out unseen directions (cap_holdout), pooled combo cost / pooled SAH cost <= 0.99",
+  "passed": 2,
+  "total": 3,
+  "key_metrics": {
+    "records_per_mesh": 6000,
+    "combo_vs_sah_bunny_interleaved_seed1": 0.987614,
+    "combo_vs_sah_bunny_interleaved_seed2": 0.987454,
+    "combo_vs_sah_bunny_interleaved_seed3": 0.98768,
+    "combo_vs_sah_worst_bunny_interleaved": 0.98768,
+    "combo_vs_sah_bunny_cap_holdout_seed1": 0.997888,
+    "combo_vs_sah_bunny_cap_holdout_seed2": 1.000544,
+    "combo_vs_sah_bunny_cap_holdout_seed3": 0.998328,
+    "combo_vs_sah_worst_bunny_cap_holdout": 1.000544,
+    "combo_vs_sah_dragon_res4_interleaved_seed1": 0.966306,
+    "combo_vs_sah_dragon_res4_interleaved_seed2": 0.966082,
+    "combo_vs_sah_dragon_res4_interleaved_seed3": 0.966053,
+    "combo_vs_sah_worst_dragon_res4_interleaved": 0.966306,
+    "combo_vs_sah_dragon_res4_cap_holdout_seed1": 0.972945,
+    "combo_vs_sah_dragon_res4_cap_holdout_seed2": 0.973815,
+    "combo_vs_sah_dragon_res4_cap_holdout_seed3": 0.9728,
+    "combo_vs_sah_worst_dragon_res4_cap_holdout": 0.973815,
+    "combo_vs_sah_dragon_res3_interleaved_seed1": 0.980157,
+    "combo_vs_sah_dragon_res3_interleaved_seed2": 0.980279,
+    "combo_vs_sah_dragon_res3_interleaved_seed3": 0.980839,
+    "combo_vs_sah_worst_dragon_res3_interleaved": 0.980839,
+    "combo_vs_sah_dragon_res3_cap_holdout_seed1": 0.985671,
+    "combo_vs_sah_dragon_res3_cap_holdout_seed2": 0.987529,
+    "combo_vs_sah_dragon_res3_cap_holdout_seed3": 0.987139,
+    "combo_vs_sah_worst_dragon_res3_cap_holdout": 0.987529
+  },
+  "mode": "full",
+  "dataset": null,
+  "report": "03_summary/gate_summary.md",
+  "detail": "every mesh must satisfy ratio_vs_sah <= 0.99: 2/3 pass; Gate written in .ignore/implementation/plan_merge_ideas_66_70.md (idea 70), before any code or run; its threshold is CFG gate_max_ratio",
+  "finished_utc": "2026-11-08T19:32:46+00:00",
+  "provenance": {
+    "flow_sha256": "35ea62899eff8b9410b9f24e8e518a215e84d991c42fc9456f030c101763c540",
+    "shared_sha256": "072c8a5de9c36a2acc64791e5e793683daaab082d753e8ad2f4403344ee955a2",
+    "imported_sha256": {
+      "tools/training/dataset_preprocessor.py": "fe55f231b7f8a926474c8538d699dd5cb0fbb9666230116afecabc2f589ab6f0",
+      "tools/training/nosp_schema.py": "09f63659c182a0c251c3ed7678c19d37e667b479657c21e0a621e58009eced6d"
+    },
+    "git_commit": "1aa5cf569c6074c2c63448e02b937a235d3f3de9",
+    "git_dirty": true,
+    "hardware": {
+      "machine_id": "amd-5900hs-laptop",
+      "cpu": "AMD Ryzen 9 5900HS with Radeon Graphics",
+      "cores": 8,
+      "threads": 16,
+      "ram_gb": 31.4,
+      "os": "Microsoft Windows 11 Pro 10.0.26200",
+      "gpus": [
+        {
+          "name": "Meta Virtual Monitor",
+          "driver": "11.1.45.729"
+        },
+        {
+          "name": "NVIDIA GeForce RTX 3080 Laptop GPU",
+          "driver": "32.0.16.1088"
+        },
+        {
+          "name": "AMD Radeon(TM) Graphics",
+          "driver": "31.0.21924.61"
+        }
+      ],
+      "power_plan": "Performance",
+      "battery_status": 2
+    },
+    "binaries": [],
+    "stages": [
+      {
+        "name": "dataset",
+        "status": "ran",
+        "code_sha256": "e8e62fde6c0eb0a90c8246a6b32c304627d1ffbfbe4391162e4b1849c2bbad29",
+        "finished_utc": "2026-11-08T19:32:24+00:00"
+      },
+      {
+        "name": "score",
+        "status": "ran",
+        "code_sha256": "e8e62fde6c0eb0a90c8246a6b32c304627d1ffbfbe4391162e4b1849c2bbad29",
+        "finished_utc": "2026-11-08T19:32:38+00:00"
+      },
+      {
+        "name": "summary",
+        "status": "ran",
+        "code_sha256": "e8e62fde6c0eb0a90c8246a6b32c304627d1ffbfbe4391162e4b1849c2bbad29",
+        "finished_utc": "2026-11-08T19:32:38+00:00"
+      }
+    ],
+    "gate_spec": {
+      "quantifier": "every",
+      "unit": "mesh",
+      "criteria": [
+        {
+          "metric": "ratio_vs_sah",
+          "op": "<=",
+          "threshold": 0.99
+        }
+      ],
+      "quantifier_phrase": "for every mesh (bunny, dragon_res4, dragon_res3)",
+      "at_least": null,
+      "required_units": [],
+      "min_units": 3,
+      "baseline": "SAH: the sahCost recorded on each view; the worst of the 3 k-means seeds on the held-out cap_holdout directions is the mesh's row",
+      "baseline_nested": false,
+      "model_scored": false,
+      "min_views_full": 256,
+      "min_seeds_full": 3,
+      "notes": "combo = onion where its vote is confident and close, else the k-means plane; costs are counted composites from the cached datasets; declared in the plan before any code or run",
+      "describe": "every mesh: ratio_vs_sah <= 0.99"
+    },
+    "units": {
+      "views": 1000,
+      "seeds": null
+    },
+    "predictions": []
+  }
+}

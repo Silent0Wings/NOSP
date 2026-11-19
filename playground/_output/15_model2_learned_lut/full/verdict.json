@@ -10,7 +10,7 @@
     "lut_train_epochs": 98.0,
     "lut_train_loss": 0.8278794288635254,
     "lut_train_acc": 1.0,
-    "lut_train_mae": 0.00494325440376997,
+    "lut_train_mae": 0.004943239502608776,
     "axis_accuracy": 1.0,
     "offset_mae": 0.00494,
     "misclassifications": 0.0,
@@ -25,80 +25,114 @@
     "probe_outside_r0.40_lut_efficiency": 1.0339,
     "probe_outside_a25_lut_efficiency": 1.0183,
     "power_ac": 1.0,
-    "cpu_load_pct_at_budget": 15.0,
-    "latency_run0_ms": 0.015195,
-    "latency_run1_ms": 0.025558,
-    "latency_run2_ms": 0.017788,
-    "latency_run3_ms": 0.020742,
-    "latency_run4_ms": 0.023392,
-    "onnx_size_mb": 0.0048,
-    "cpu_latency_us": 15.19,
-    "cpu_latency_ms": 0.0152
+    "cpu_load_pct_at_budget": 6.0,
+    "latency_run0_ms": 0.014373,
+    "latency_run1_ms": 0.015196,
+    "latency_run2_ms": 0.014927,
+    "latency_run3_ms": 0.014802,
+    "latency_run4_ms": 0.014914,
+    "onnx_size_mb": 0.0446,
+    "cpu_latency_us": 14.37,
+    "cpu_latency_ms": 0.0144
   },
   "mode": "full",
-  "dataset": "C:\\Users\\silent\\Github\\NOSP-\\playground\\_cache\\datasets\\bunny_v40_r64_seed1337_shells0.4-0.6-1-2-4-8.nospds",
+  "dataset": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_cache\\datasets\\bunny_v40_r64_seed1337_shells0.4-0.6-1-2-4-8.nospds",
   "report": "07_summary/lut_gate_summary.md",
   "detail": "every run must satisfy axis_accuracy > 0.995 and offset_mae < 0.005 and file_size_mb < 2 and mean_latency_ms < 0.02 and probe_passed >= 1: 0/1 pass; 4/5 criteria cleared",
-  "finished_utc": "2026-10-17T23:51:50+00:00",
+  "finished_utc": "2026-11-05T12:59:16+00:00",
   "provenance": {
     "flow_sha256": "67e6c2fecdd8b4c272d4ea918656b3abc85c1ee7c1005b879522e3419b2a9a0e",
-    "shared_sha256": "8ae9282881b17f0570bc6b2b0687145d612eb08ea652e6ae3c79f95b3509b23c",
-    "git_commit": "18e344b67d0c8f1fefaddc6a784d5f40225c99a9",
+    "shared_sha256": "072c8a5de9c36a2acc64791e5e793683daaab082d753e8ad2f4403344ee955a2",
+    "imported_sha256": {
+      "tools/training/dataset_preprocessor.py": "fe55f231b7f8a926474c8538d699dd5cb0fbb9666230116afecabc2f589ab6f0",
+      "tools/training/feature_encoder.py": "fad250c4c8098b1d016808645a8828dbaf484234d1613b01eb41d65d744920d9",
+      "tools/training/model2_learned_lut.py": "9b3a7525e858ffbcc891f907842aa77a88e310684ff8dae2f386065257f3cbc2",
+      "tools/training/nosp_schema.py": "09f63659c182a0c251c3ed7678c19d37e667b479657c21e0a621e58009eced6d",
+      "tools/training/nosp_train/__init__.py": "9f4b9b8cb40cec55daa652a3e0ca08d32ed47ea183bdce393d4a7c3cb767cb8b",
+      "tools/training/nosp_train/loss.py": "5000fbce9dd023eaede26de09f4149c1fd0d1496ef0e7f5af1b7e47370c683d6",
+      "tools/training/nosp_train/losses.py": "448944fcdab2d2743645aed6e2fb87205b5e398a560457304c0e4705b074bd11",
+      "tools/training/onnx_provenance.py": "11f699af2323b1e19f5441bb0b12eea45961380bf69e7267ae930e050cb8b56a"
+    },
+    "git_commit": "aab4e68f4380cab62d1bd04af99d059881fb5553",
     "git_dirty": true,
+    "hardware": {
+      "machine_id": "amd-5900hs-laptop",
+      "cpu": "AMD Ryzen 9 5900HS with Radeon Graphics",
+      "cores": 8,
+      "threads": 16,
+      "ram_gb": 31.4,
+      "os": "Microsoft Windows 11 Pro 10.0.26200",
+      "gpus": [
+        {
+          "name": "Meta Virtual Monitor",
+          "driver": "11.1.45.729"
+        },
+        {
+          "name": "NVIDIA GeForce RTX 3080 Laptop GPU",
+          "driver": "32.0.16.1088"
+        },
+        {
+          "name": "AMD Radeon(TM) Graphics",
+          "driver": "31.0.21924.61"
+        }
+      ],
+      "power_plan": "Performance",
+      "battery_status": 2
+    },
     "binaries": [
       {
         "path": "build/bin/nosp_datagen.exe",
-        "sha256": "685f7a20c0b06d9146e480984c11557736174178b48e64f10a69ea828c29e942",
+        "sha256": "425c141c75cae0891210c0655d7541c44fc77960fe026352b7f8d1ae41872875",
         "stage": "probe"
       },
       {
         "path": "build/bin/nosp_pred_eval.exe",
-        "sha256": "2be3058e4eb39666f8c2a5fc9ed15d7ea64b928350fd069a8504c224c2866fc3",
+        "sha256": "9c8dc9dcc25dd1bd4c4a44c03647e940f4d278d92d2acab60ca82f85ac1bca35",
         "stage": "probe"
       }
     ],
     "stages": [
       {
         "name": "dataset",
-        "status": "resumed",
-        "code_sha256": "56fbb40663adcbb11e62dc655b45866e7bd9aa024b82ed4076dcc9f48330174a",
-        "finished_utc": "2026-10-17T20:59:09+00:00"
+        "status": "ran",
+        "code_sha256": "e5969ea2a0cfc850a344a45403a5799c3714c98974bfab7b6ca38fb2671b55ce",
+        "finished_utc": "2026-11-05T12:58:46+00:00"
       },
       {
         "name": "trajectory",
-        "status": "resumed",
-        "code_sha256": "56fbb40663adcbb11e62dc655b45866e7bd9aa024b82ed4076dcc9f48330174a",
-        "finished_utc": "2026-10-17T20:59:09+00:00"
+        "status": "ran",
+        "code_sha256": "e5969ea2a0cfc850a344a45403a5799c3714c98974bfab7b6ca38fb2671b55ce",
+        "finished_utc": "2026-11-05T12:58:46+00:00"
       },
       {
         "name": "train_lut",
-        "status": "resumed",
-        "code_sha256": "56fbb40663adcbb11e62dc655b45866e7bd9aa024b82ed4076dcc9f48330174a",
-        "finished_utc": "2026-10-17T20:59:11+00:00"
+        "status": "ran",
+        "code_sha256": "e5969ea2a0cfc850a344a45403a5799c3714c98974bfab7b6ca38fb2671b55ce",
+        "finished_utc": "2026-11-05T12:58:47+00:00"
       },
       {
         "name": "verify_lut",
-        "status": "resumed",
-        "code_sha256": "56fbb40663adcbb11e62dc655b45866e7bd9aa024b82ed4076dcc9f48330174a",
-        "finished_utc": "2026-10-17T20:59:11+00:00"
+        "status": "ran",
+        "code_sha256": "e5969ea2a0cfc850a344a45403a5799c3714c98974bfab7b6ca38fb2671b55ce",
+        "finished_utc": "2026-11-05T12:58:47+00:00"
       },
       {
         "name": "probe",
         "status": "ran",
-        "code_sha256": "56fbb40663adcbb11e62dc655b45866e7bd9aa024b82ed4076dcc9f48330174a",
-        "finished_utc": "2026-10-17T23:51:37+00:00"
+        "code_sha256": "e5969ea2a0cfc850a344a45403a5799c3714c98974bfab7b6ca38fb2671b55ce",
+        "finished_utc": "2026-11-05T12:59:04+00:00"
       },
       {
         "name": "budget",
         "status": "ran",
-        "code_sha256": "56fbb40663adcbb11e62dc655b45866e7bd9aa024b82ed4076dcc9f48330174a",
-        "finished_utc": "2026-10-17T23:51:50+00:00"
+        "code_sha256": "e5969ea2a0cfc850a344a45403a5799c3714c98974bfab7b6ca38fb2671b55ce",
+        "finished_utc": "2026-11-05T12:59:07+00:00"
       },
       {
         "name": "summary",
         "status": "ran",
-        "code_sha256": "56fbb40663adcbb11e62dc655b45866e7bd9aa024b82ed4076dcc9f48330174a",
-        "finished_utc": "2026-10-17T23:51:50+00:00"
+        "code_sha256": "e5969ea2a0cfc850a344a45403a5799c3714c98974bfab7b6ca38fb2671b55ce",
+        "finished_utc": "2026-11-05T12:59:07+00:00"
       }
     ],
     "gate_spec": {
@@ -149,12 +183,12 @@
     },
     "predictions": [
       {
-        "csv": "C:\\Users\\silent\\Github\\NOSP-\\playground\\_output\\15_model2_learned_lut\\full\\05_probe\\lut_root.csv",
+        "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\15_model2_learned_lut\\full\\05_probe\\lut_root.csv",
         "onnx": "",
-        "checkpoint": "C:\\Users\\silent\\Github\\NOSP-\\playground\\_output\\15_model2_learned_lut\\full\\03_train_lut\\model2_learned_lut.pt",
+        "checkpoint": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\15_model2_learned_lut\\full\\03_train_lut\\model2_learned_lut.pt",
         "mode": "root",
         "rows": 360,
-        "model_sha256": "6ac9d254a1a5e5946e6b7850e231ac7015778056399c298d28e2b79b4ed5037a",
+        "model_sha256": "fdb975c59ea077121f8c1e97d3698b601d598a37a357e5596e9f76d4fa29fffe",
         "train_dataset_sha256": "fe497ac5a9d701ef7e7e18a8565ec71101c98bed34b7db488a1fd6db4af6cea1",
         "eval_dataset_sha256": "71f4372f59d63fd36d056f0b2ab49dcd99ce06ffb9fce9b4bf6b1f8b7b5806a7"
       }

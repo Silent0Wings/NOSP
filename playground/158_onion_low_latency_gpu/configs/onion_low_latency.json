@@ -1,0 +1,141 @@
+{
+ "_comment": "Idea 158 (owner 2026-11-18: onion low-latency inference on the GPU; one build serves the todo entries onion-low-latency-inference and live-cache-anchored-onion-variant). Plan: .ignore/implementation/plan_onion_low_latency_gpu.md. Winner 125 (its live cache rule, its recorded camera paths, its network host = idea 136's run of idea 100's layout, its constant mask) and idea 131 (anchor lattice, probe rays, envelopes, the host loader, the tool's file layouts) are read and imported, never edited. The gate is PROPOSED: the owner confirms it (gate.declared) before any run. Status (2026-11-18, build wave, third worker): tri_group_maps wired (idea 109 groups_group_of.bin, verified against idea 95 groups.csv); timing, score and summary complete; quick mode = T100k_1 only, 20 rounds, 5 warm-up; the full-run estimate comes only from a completed quick run; gate declared (standard gate, onion_pf0 against whole, fixed, every, live). Not run.",
+ "tool": "build-variants/x158/bin/nosp_x158_onion_low_latency.exe",
+ "tool_sha256": "b4166128d8ea39c7c8108d0e4d1dc41ae9dcebb6840ee441418a78d9b2733296",
+ "tool_build": "playground/158_onion_low_latency_gpu/cpp/build_tool.bat",
+ "winner_125_root": "winning_ideas/125_occlusion_live_cache_rebuilt",
+ "winner_125_config": "winning_ideas/125_occlusion_live_cache_rebuilt/configs/live_cache_rebuilt.json",
+ "winner_125_verdict": "playground/_output/125_occlusion_live_cache_rebuilt/full/verdict.json",
+ "winner_125_summary": "playground/_output/125_occlusion_live_cache_rebuilt/full/11_summary/gate_summary.md",
+ "winner_125_paths": "playground/_output/125_occlusion_live_cache_rebuilt/full/07_paths/speed_0",
+ "idea_136_state": "playground/_output/136_occlusion_node_pruning_cap_usable/full/state.json",
+ "idea_136_state_sha256": "3013d083e1322434af7e1ff1787b1e7a359741d213173f1437d7e841026e3ef7",
+ "idea_136_run_root": "playground/_output/136_occlusion_node_pruning_cap_usable/full",
+ "idea_136_tree_pattern": "playground/_output/136_occlusion_node_pruning_cap_usable/full/03_tree/{mesh}/tree.npz",
+ "idea_95_state": "playground/_output/95_occlusion_mesh_size_tiers/full/state.json",
+ "idea_95_state_sha256": "b90947f5181574a2b63600598a7a12ea9f46c7f31a4a37e0cf6b44a1e22a65d9",
+ "idea_95_training_poses": "05_costs/{mesh}/poses.csv",
+ "idea_131_root": "playground/131_onion_anchor_gating",
+ "idea_96_flow": "playground/96_occlusion_size_tiers_all_meshes/scripts/run_flow.py",
+ "idea_131_quick_hit_note": "2026-11-18 quick-run hit shares on its three hosts: 0.41, 0.04, 0.00 (warning, plan section 3)",
+ "tiers": [
+  "T100k",
+  "T250k",
+  "T500k"
+ ],
+ "meshes_per_tier": 3,
+ "seeds": [
+  1337,
+  2024,
+  7
+ ],
+ "quick_seeds": [
+  1337
+ ],
+ "quick_tier": "T100k",
+ "arm_specs": {
+  "whole": "whole",
+  "whole_b": "whole",
+  "fixed": "fixed",
+  "every": "every",
+  "live": "live:512",
+  "onion_pf0": "onion:0",
+  "onion_pf1": "onion:1"
+ },
+ "baseline_arms": [
+  "whole",
+  "whole_b",
+  "fixed"
+ ],
+ "cache_slots": 512,
+ "live_margin": 0.01,
+ "live_radius_scale": 1.0,
+ "covering_source": "idea 95 prepare, topology.covering_radius_rad (as 125)",
+ "fovy_source": "idea 136 source, per mesh (45 deg); the same for every arm",
+ "width": 1024,
+ "height": 1024,
+ "near": 0.01,
+ "far": 1000.0,
+ "renderer_required": "RTX 3080",
+ "allow_battery": false,
+ "premeasured_share": 0.5,
+ "shells": [
+  0.4,
+  0.6,
+  1.0,
+  2.0,
+  4.0,
+  8.0
+ ],
+ "prefetch_ahead_frames": 3,
+ "camera_path_frames": 240,
+ "gate_path_id": 0,
+ "direction_step_rad": 0.03,
+ "warmup": 5,
+ "repeats": 20,
+ "quick_repeats": 20,
+ "order_seed": 20261158,
+ "bootstrap_resamples": 10000,
+ "bootstrap_seed": 20261109,
+ "aa_half_width_max": 0.005,
+ "aa_ratio_max": 0.0025,
+ "constant_keep_share": 0.5,
+ "envelope": {
+  "alpha": 0.03,
+  "rays_per_bin": 40,
+  "probe_steps": 8,
+  "probe_max_dist_r0": 0.5,
+  "probe_max_angle_deg": 20.0,
+  "mismatch_max": 0.001,
+  "probe_seed": 20261202,
+  "probe_batch_poses": 65536,
+  "source": "idea 131's configs/onion_anchor.json (same values)"
+ },
+ "build_threads": 8,
+ "cpu_sample_poses": 64,
+ "tri_group_maps": {
+  "T100k_1": "playground/_output/109_shadow_caster_culling/full/03_tree/T100k_1/groups_group_of.bin",
+  "T100k_2": "playground/_output/109_shadow_caster_culling/full/03_tree/T100k_2/groups_group_of.bin",
+  "T100k_3": "playground/_output/109_shadow_caster_culling/full/03_tree/T100k_3/groups_group_of.bin",
+  "T250k_1": "playground/_output/109_shadow_caster_culling/full/03_tree/T250k_1/groups_group_of.bin",
+  "T250k_2": "playground/_output/109_shadow_caster_culling/full/03_tree/T250k_2/groups_group_of.bin",
+  "T250k_3": "playground/_output/109_shadow_caster_culling/full/03_tree/T250k_3/groups_group_of.bin",
+  "T500k_1": "playground/_output/109_shadow_caster_culling/full/03_tree/T500k_1/groups_group_of.bin",
+  "T500k_2": "playground/_output/109_shadow_caster_culling/full/03_tree/T500k_2/groups_group_of.bin",
+  "T500k_3": "playground/_output/109_shadow_caster_culling/full/03_tree/T500k_3/groups_group_of.bin"
+ },
+ "tri_group_maps_note": "Per mesh: idea 109's full-run groups mode output groups_group_of.bin (int32 per triangle of the mesh's OBJ, the grouping of idea 79's BuildGroups on idea 95's merged OBJ). Verified 2026-11-18: per-group triangle counts equal idea 95's 07_prepare/<mesh>/groups.csv for all 9 meshes; area-weighted centroids and areas equal groups.csv (max error 3e-5); the tree of idea 136 has the same group count. The flow checks the sha256 pin in pins (source) and the counts (timing).",
+ "estimate_worst_frame_source": "idea 125's gate_summary per-mesh full GPU ns (mean): worst mesh per tier, times 2 for the arms' decision and compaction (plan section 4)",
+ "estimate_worst_frame_ns": {
+  "T100k": 7746848,
+  "T250k": 14283440,
+  "T500k": 31198734
+ },
+ "gate": {
+  "status": "DECLARED 2026-11-18 (owner: standard gate of the build wave; the onion arm and the four baselines below)",
+  "declared": true,
+  "gate_onion_arm": "onion_pf0",
+  "gate_onion_arm_note": "onion_pf0 (prefetch off) is the gated arm, fixed before any run; onion_pf1 is reported and not gated (no better-of pick). Baselines: whole, fixed (strongest), every, live.",
+  "text": "DECLARED 2026-11-18 (owner, standard gate of the brief). For every size tier (T100k, T250k, T500k) of idea 95, on idea 96's 9 merged meshes, on one held-out camera path per mesh (winner 125's recorded path, 0.03 rad per frame, 240 frames), taking each mesh's worst of 3 seeds: the whole frame time of the onion arm (onion_pf0; decision, draw and every other cost inside the timed window) is below EACH of four baselines: the plain whole-mesh draw, the fixed mask (winner 125's constant mask; the strongest baseline, a faster reported arm that hides holes, which the owner does not gate on), the network-every-frame arm and the live-cache arm. Each comparison: the median over the tier's meshes of the per-mesh ratio < 1, and the upper end of its 95 % path-bootstrap CI (10000 resamples, seed 20261109) < 1. The A/A control must hold. Holes and answer differences are reported only. A FAIL against the fixed mask is the expected result unless the served masks shrink."
+ },
+ "cpu_network_work": [
+  {
+   "where": "scripts/run_flow.py",
+   "why": "reference stage: an untimed sample of up to cpu_sample_poses poses per job is answered by the CPU path (ONNX Runtime, idea 131's Host.cpu_sample_check) and compared with the GPU answers. Reported only, never gated, never a verdict input; the timed tool and every other stage run on the GPU."
+  }
+ ],
+ "pins": {
+  "playground/_output/109_shadow_caster_culling/full/03_tree/T100k_1/groups_group_of.bin": "a43ffd5b1738aa5b7b5a4089a73fec9fbfe86c3285705d484112d24592c875ab",
+  "playground/_output/109_shadow_caster_culling/full/03_tree/T100k_2/groups_group_of.bin": "00a621ee72b4b2379d0b6b74dd095479b730c2d284217ad2075c5e620204a00c",
+  "playground/_output/109_shadow_caster_culling/full/03_tree/T100k_3/groups_group_of.bin": "92f159f029b02178bf510c2972563678d71553cf0bed4fcba7768dbf0458b9ab",
+  "playground/_output/109_shadow_caster_culling/full/03_tree/T250k_1/groups_group_of.bin": "1e3ddba698128b07778cd2dcf8feda57be2bf627f7e65b30cb526473e7cc2e24",
+  "playground/_output/109_shadow_caster_culling/full/03_tree/T250k_2/groups_group_of.bin": "cd89e2f979d7af24dc0e985237e67a027616d5f55907ad7e3d96995eb3ada646",
+  "playground/_output/109_shadow_caster_culling/full/03_tree/T250k_3/groups_group_of.bin": "d2ae5d235e5233042ffc55483348bfc9e781a491355b53fde0de2b540eb884c2",
+  "playground/_output/109_shadow_caster_culling/full/03_tree/T500k_1/groups_group_of.bin": "c5b7c4bba3481f4ada30f464efd64ab51c985e6ad9c89584c7ea7668e8507089",
+  "playground/_output/109_shadow_caster_culling/full/03_tree/T500k_2/groups_group_of.bin": "ab67fbf2eadc7c76ff624a5604b9403e643eecb76cf36052d3cc3c4debdd3166",
+  "playground/_output/109_shadow_caster_culling/full/03_tree/T500k_3/groups_group_of.bin": "a195183441c61d9c7617ee58e1ed760dc38f87d04e83ffd083a5016ad6797710"
+ },
+ "quick_meshes": [
+  "T100k_1"
+ ]
+}

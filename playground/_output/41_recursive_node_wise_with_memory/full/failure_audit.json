@@ -1,0 +1,53 @@
+{
+ "idea": "41_recursive_node_wise_with_memory",
+ "mode": "full",
+ "verdict": "FAIL",
+ "passed": null,
+ "total": null,
+ "detail": "stopped early: the measured-residual upper bound does not reach 0.99: seed 1337 0.99576, seed 7 0.99956, seed 42 0.99509; PROVISIONAL: the gate's thresholds await owner confirmation",
+ "stage_seconds": [
+  {
+   "stage": "dataset",
+   "seconds": 0.0,
+   "category": "data / inputs"
+  },
+  {
+   "stage": "labels",
+   "seconds": 69.5,
+   "category": "data / inputs"
+  },
+  {
+   "stage": "train_bound",
+   "seconds": 484.1,
+   "category": "training"
+  },
+  {
+   "stage": "score_bound",
+   "seconds": 16.8,
+   "category": "scoring / report"
+  }
+ ],
+ "seconds_by_category": {
+  "data / inputs": 69.5,
+  "training": 484.1,
+  "scoring / report": 16.8
+ },
+ "seconds_total": 570.4,
+ "flags": [],
+ "cause_first_guess": [
+  "other"
+ ],
+ "needs_agent_audit": true,
+ "causes_vocabulary": [
+  "inference",
+  "search",
+  "traversal",
+  "complexity",
+  "training_data",
+  "gate_baseline",
+  "harness_bug",
+  "no_headroom",
+  "external",
+  "other"
+ ]
+}

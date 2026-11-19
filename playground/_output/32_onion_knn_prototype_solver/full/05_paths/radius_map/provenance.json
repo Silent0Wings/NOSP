@@ -1,0 +1,19 @@
+{
+  "command": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\build\\bin\\nosp_validity_heatmap.exe --out C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\32_onion_knn_prototype_solver\\full\\05_paths\\radius_map --mesh C:\\Users\\Gica\\Github_Clones\\NOSP-\\external/3d/bunny.obj.txt --anchors 64 --rays 32",
+  "mesh": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\external/3d/bunny.obj.txt",
+  "mesh_hash": "226c53a14b534799",
+  "triangles": 4968,
+  "scene_radius_R": 0.124688089,
+  "anchors": 64,
+  "rays": 32,
+  "neighbors_per_anchor": 252,
+  "directions_per_shell": 26,
+  "look_bearings": 8,
+  "noise_jitters": 4,
+  "eps_flat": 0.00499999989,
+  "retention_threshold": 0.970000029,
+  "view_depth_steps": 19,
+  "smoke": false,
+  "seed": 1337,
+  "wall_seconds": 869.971959
+}

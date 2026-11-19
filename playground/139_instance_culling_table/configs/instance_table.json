@@ -1,0 +1,46 @@
+{
+ "_comment": "Idea 139 (2026-11-16, owner request: make idea 111 earn its saving). Idea 111's gate unchanged (copied; the owner confirms the reading, plan_instance_culling_table.md section 2). Reuses idea 111's recorded run (its scenes, timed cap views, trained networks and bands) read-only, and its flow and core by path. Every pin and the tool digest are empty on purpose: the run ends INCOMPLETE until the main session builds the tool and pins idea 111's code and state after review.",
+ "idea111_flow": "playground/111_instance_culling/scripts/run_flow.py",
+ "idea111_core": "playground/111_instance_culling/scripts/instance_culling_core.py",
+ "idea111_config": "playground/111_instance_culling/configs/instance_culling.json",
+ "tool": "build-variants/x139/bin/nosp_x139_instance_table.exe",
+ "tool_sha256": "13ecf503cc177bcfb25e69d8767d46a0ed61dcdfa29ef39e364aca4eabb3cd8b",
+ "source_runs": {
+  "full": {
+   "idea111_root": "playground/_output/111_instance_culling/full",
+   "idea111_state_sha256": "ab1e15185a54d13d7c4979905afaffe50f5d751e2e2d4e0eda00597e7fdc6306"
+  },
+  "quick": {
+   "idea111_root": "playground/_output/111_instance_culling/quick",
+   "idea111_state_sha256": "8d0b665f8db2bb4d6a6e69518ad719e8c2829e04880ca01888fef3a1d56d4141"
+  }
+ },
+ "pins": {
+  "playground/111_instance_culling/scripts/run_flow.py": "af62de07dfc35539c1c4b24702a68ee164becf2fbff0ff2cbc655605a5090cb1",
+  "playground/111_instance_culling/scripts/instance_culling_core.py": "ba091276d5e7406416a109058809d05e85b8333f8fdee9ff5951c6bd73963b33",
+  "playground/111_instance_culling/configs/instance_culling.json": "ae8f4696fbcbc1f49e6b896e982393350786ea33496710000de2935f6f42cea8"
+ },
+ "octa_n": 16,
+ "min_samples": 1,
+ "logistic_ridge": 0.01,
+ "logistic_iters": 40,
+ "near": 0.1,
+ "far": 500.0,
+ "aspect": 1.0,
+ "warmup": 5,
+ "repeats": 20,
+ "quick_repeats": 3,
+ "batch": 64,
+ "profile_batch": 256,
+ "profile_repeats": 9,
+ "order_seed": 20261113,
+ "key_mismatch_max_share": 0.01,
+ "phase_tolerance": 0.05,
+ "bootstrap_resamples": 10000,
+ "bootstrap_seed": 20261109,
+ "ci_level": 0.95,
+ "aa_half_width_max": 0.005,
+ "aa_ratio_max": 0.0025,
+ "renderer_required": "RTX 3080",
+ "allow_battery": false
+}

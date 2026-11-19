@@ -1,6 +1,6 @@
 # 04_free_oriented_split_family - free-oriented headroom audit (G1, full run)
 
-dataset: `C:\Users\silent\Github\NOSP-\playground\_cache\datasets\bunny_v1000_r64_seed1337_shells0.4-0.6-1-2-4-8_fam-free_oriented.nospds`  
+dataset: `C:\Users\Gica\Github_Clones\NOSP-\playground\_cache\datasets\bunny_v1000_r64_seed1337_shells0.4-0.6-1-2-4-8_fam-free_oriented.nospds`  
 views: 6000 (6000 with a valid family-3 oracle)  
 **Caveat:** ordering residual on the oracle planes: mean 1.00 % of rays visit the far child first, max 71.02 %; 225/6000 views over 5 %   (part of a measured gain may be an ordering artifact)  
 

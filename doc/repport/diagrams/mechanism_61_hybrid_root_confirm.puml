@@ -1,0 +1,62 @@
+@startuml
+
+!theme plain
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Segoe UI", Arial, sans-serif
+skinparam defaultFontSize 11
+skinparam roundCorner 8
+skinparam shadowing false
+
+skinparam rectangle {
+    BorderColor #0284C7
+    BackgroundColor #F0F9FF
+    FontSize 11
+}
+
+skinparam arrow {
+    Color #0284C7
+    FontColor #334155
+    FontSize 10
+}
+
+skinparam note {
+    BorderColor #D97706
+    BackgroundColor #FEF3C7
+    FontSize 10
+}
+
+header NOSP Architectural Breakdown // Idea Mechanism
+title Idea 61: Hybrid Root Confirmation (how it works)
+footer Neural Optimal Spatial Partitioning Engine • Raylib & C++20 • playground/61_hybrid_root_confirm/README.md
+
+top to bottom direction
+
+rectangle "In: a larger set of camera views\n1024 generated views, a split by view index" as In #E0F2FE
+
+rectangle "Held out\n256 views are kept aside for the cost check,\nthe rest are used for training" as Split #FFFFFF
+
+rectangle "Choose one fixed root plane\nthe candidate with the lowest total cost over the training views" as Root #FEF08A
+
+rectangle "Below the root: node-wise model\nthe idea 09 recipe decides the split at each lower node" as Below #BAE6FD
+
+rectangle "Out: a depth-2 tree per held-out view\nfixed root plus predicted lower level" as Tree #FFFFFF
+
+rectangle "Cost check on each held-out view\nagainst the fully node-wise control (H0)\nand against the longest-axis heuristic" as Check #FFFFFF
+
+rectangle "Declared gate on the held-out views\nevery seed must pass the same two criteria as idea 47" as Gate #DCFCE7
+
+In -down-> Split
+Split -down-> Root
+Root -down-> Below
+Below -down-> Tree
+Tree -down-> Check
+Check -down-> Gate
+
+note right of Root
+    What changed from idea 47: only the sizes and the control.
+    More views, more of them held out, and the control H0
+    is trained for the same epochs as idea 09.
+    The mechanism, the gate and the SAH note are idea 47's.
+end note
+
+@enduml

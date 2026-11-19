@@ -112,7 +112,27 @@ MODE_CLASS_COUNT = VIEW_DEPTH_MODE + 1
 # and offset gates that do gate.
 GATE_DEPTH_MAE_REPORT = 0.35
 
-LOSS_KINDS = ("hard_ce", "soft_ce", "expected_cost", "multi_task")
+LOSS_KINDS = ("hard_ce", "soft_ce", "expected_cost", "multi_task", "near_tie_ce")
+# near_tie_ce: an axis counts as tied when its best finite candidate is within this
+# fraction of the row's optimum (the labeler's own 1 % near-tie rule).
+NEAR_TIE_MARGIN = 0.01
+
+
+def near_tie_axis_target(costs: "torch.Tensor", margin: float = NEAR_TIE_MARGIN) -> "torch.Tensor":
+    """Soft axis target spread uniformly over every near-tied axis.
+
+    `bestAxis` is an arbitrary pick among axes whose costs differ by < 1 % on
+    ~98 % of bunny views, so this target puts equal mass on each such axis
+    instead of forcing one. Axes with no finite candidate get zero mass.
+    """
+    _torch_guard()
+    per_axis = costs.reshape(costs.shape[0], 3, -1)
+    finite = torch.isfinite(per_axis)
+    axis_best = torch.where(finite, per_axis, torch.full_like(per_axis, float("inf"))).min(dim=2).values
+    row_best = axis_best.min(dim=1, keepdim=True).values
+    tied = (axis_best <= row_best * (1.0 + margin)) & torch.isfinite(axis_best)
+    tied = tied.to(costs.dtype)
+    return tied / tied.sum(dim=1, keepdim=True).clamp_min(1.0)
 
 
 def _require_torch() -> None:
@@ -161,6 +181,10 @@ if TORCH_AVAILABLE:
             self.axes = np.asarray(sub["bestAxis"], dtype=np.int64)
             self.offsets = np.asarray(sub["bestT"], dtype=np.float32).reshape(-1, 1)
             self.best_cost = np.asarray(sub["bestCost"], dtype=np.float32).reshape(-1)
+            # SAH reference cost of the same view: the denominator of the
+            # cost-regret report (evaluate's cost_ratio_sah). Optional field.
+            self.sah_cost = (np.asarray(sub["sahCost"], dtype=np.float32).reshape(-1)
+                             if "sahCost" in (sub.dtype.names or ()) else None)
             # View-aligned depth target, carried RAW. A non-finite value is a
             # legitimately unlabelled viewpoint and must reach the loss intact so
             # masked_smooth_l1 can drop that row instead of regressing against 0.
@@ -196,6 +220,8 @@ if TORCH_AVAILABLE:
             }
             if self.soft is not None:
                 item["soft"] = torch.from_numpy(self.soft[i])
+            if self.sah_cost is not None:
+                item["sah_cost"] = torch.tensor(float(self.sah_cost[i]), dtype=torch.float32)
             return item
 
     class ModeLabelledDataset(Dataset):
@@ -436,6 +462,8 @@ def compute_loss(kind: str,
                       + lambda_offset * SmoothL1(t, E[t | best axis, tau])
         expected_cost SmoothL1(t, bestT) + mean E[C]/C_best
         multi_task    hard_ce's supervised pair + expected_cost's cost term
+        near_tie_ce   soft axis CE vs a uniform target over the near-tied axes
+                      (best cost within NEAR_TIE_MARGIN) + lambda_offset * SmoothL1(t, bestT)
 
     Returns (total, parts) where `parts` holds the detached scalars for the
     epoch log, so a run's metrics.csv records which term moved rather than only
@@ -463,6 +491,8 @@ def compute_loss(kind: str,
     elif kind == "soft_ce":
         axis_soft = losses_mod.axis_marginal(costs, tau=tau)
         offset_target = soft_offset_target(costs, axis, t_grid, tau)
+    elif kind == "near_tie_ce":
+        axis_soft = near_tie_axis_target(costs)
 
     use_cost = kind in ("expected_cost", "multi_task")
 
@@ -583,6 +613,7 @@ def evaluate(model: "nn.Module",
     model.eval()
     n = 0
     correct = 0
+    tie_correct = 0
     mode_correct = 0
     abs_err = 0.0
     ec_sum = 0.0
@@ -590,6 +621,11 @@ def evaluate(model: "nn.Module",
     oracle_sum = 0.0
     depth_abs_err = 0.0
     depth_n = 0
+    # Cost-regret report (backlog model1-generalizer, cost-regret-metric): the
+    # deployed (argmax axis, t_hat) cost and every constant cell, each over C_SAH.
+    sah_sum = 0.0
+    sah_n = 0
+    cell_sum: Optional["torch.Tensor"] = None
 
     with torch.no_grad():
         for batch in loader:
@@ -605,6 +641,10 @@ def evaluate(model: "nn.Module",
 
             pred_axis = logits.argmax(dim=1)
             correct += int((pred_axis == batch["axis"].reshape(-1)).sum())
+            # Tie-aware criterion (reported, never gated): the predicted axis is
+            # any axis within NEAR_TIE_MARGIN of the optimum, not only bestAxis.
+            tie_target = near_tie_axis_target(batch["costs"])
+            tie_correct += int((tie_target.gather(1, pred_axis.reshape(-1, 1)) > 0).sum())
             mode_correct += int((mode_logits.argmax(dim=1)
                                  == batch["mode"].reshape(-1)).sum())
             abs_err += float((offset - batch["offset"].reshape(-1, 1)).abs().sum())
@@ -623,13 +663,27 @@ def evaluate(model: "nn.Module",
             best = batch["best_cost"].reshape(-1).clamp_min(1e-6)
             ec_sum += float(((probs * per_axis_cost).sum(dim=1) / best).sum())
             oracle_sum += float((per_axis_cost.min(dim=1).values / best).sum())
+            if "sah_cost" in batch:
+                sah = batch["sah_cost"].reshape(-1).clamp_min(1e-6)
+                deployed = per_axis_cost.gather(1, pred_axis.reshape(-1, 1)).reshape(-1)
+                sah_sum += float((deployed / sah).sum())
+                # Constant cells: a degenerate candidate takes the metrics
+                # primitives' penalty (10x the row's max finite cost).
+                costs = batch["costs"]
+                finite = torch.isfinite(costs)
+                cap = torch.where(finite, costs, torch.zeros_like(costs)).max(dim=1).values * 10.0
+                filled = torch.where(finite, costs, cap.reshape(-1, 1).expand_as(costs))
+                cells = (filled / sah.reshape(-1, 1)).sum(dim=0)
+                cell_sum = cells if cell_sum is None else cell_sum + cells
+                sah_n += b
             n += b
 
     if n == 0:
         raise ValueError("evaluation loader is empty")
-    return {
+    out = {
         "loss": loss_sum / n,
         "axis_accuracy": correct / n,
+        "tie_aware_axis_accuracy": tie_correct / n,
         "mode_accuracy": mode_correct / n,
         "offset_mae": abs_err / n,
         # NaN when no row carried a depth label, which is the honest signal
@@ -640,6 +694,14 @@ def evaluate(model: "nn.Module",
         "oracle_cost_ratio": oracle_sum / n,
         "samples": n,
     }
+    if sah_n > 0 and cell_sum is not None:
+        # Reported, never gated (rule 4): C/C_SAH of the model's deployed split and
+        # of the best single (axis, t) cell over this split; regret > 0 means the
+        # model costs more than always answering that one constant cell.
+        out["cost_ratio_sah"] = sah_sum / sah_n
+        out["best_constant_cost_ratio_sah"] = float(cell_sum.min()) / sah_n
+        out["regret_vs_best_constant"] = out["cost_ratio_sah"] - out["best_constant_cost_ratio_sah"]
+    return out
 
 
 @dataclass

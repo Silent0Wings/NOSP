@@ -19,11 +19,14 @@
 // of math (orbit pivots, centroids, bounds folds) is local.
 
 #include "nosp/neural/DynamicPartitionController.hpp"
+#include "nosp/neural/PredictionCache.hpp"
+#include "nosp/neural/InferenceCache.hpp"
 #include "../NoAllocTestHarness.hpp"
 #include "nosp/spatial/MeshSplitter.hpp"
 #include "nosp/spatial/SplitConstrainedBuilder.hpp"
 #include "nosp/spatial/TraversalKernel.hpp"
 
+#include <array>
 #include <cmath>
 #include <cstddef>
 #include <cstdint>
@@ -152,6 +155,8 @@ struct StubPredictor : SplitPredictor {
     bool valid = true;
     bool throwOnPredict = false;
     int calls = 0;
+    // Default margin: softmax top-1 minus top-2 of these logits = 0.2079.
+    std::array<float, 3> logits{ 0.25f, 0.75f, -0.5f };
 
     bool Predict(std::span<const float> features, SplitPrediction& out) override {
         ++calls;
@@ -159,7 +164,7 @@ struct StubPredictor : SplitPredictor {
         out.axis = axis;
         out.offset = offset;
         out.valid = valid;
-        out.axisLogits = { 0.25f, 0.75f, -0.5f };
+        out.axisLogits = logits;
         out.axisLogitCount = 3;
         (void)features;
         return valid;
@@ -758,25 +763,27 @@ void TestDegenerate() {
     }
 
     // (c) single triangle: the forced root always leaves one side empty, so
-    // the builder's documented single-leaf fallback applies — still not a
-    // controller error, and every fresh instance produces the same tree.
+    // the builder returns a single leaf. That is a degenerate forced root:
+    // rejected to SAH (counted in degenerateRootCount), and every fresh
+    // instance produces the same SAH tree.
     {
         const std::vector<Triangle> one = MakeScene(777u, 1);
         StubPredictor stub;
         DynamicPartitionController ctrl(MakeConfig());
         ctrl.SetPredictor(&stub);
-        CHECK(ctrl.Refit(one, cam) == true);
+        CHECK(ctrl.Refit(one, cam) == false);
         const FlatBVH& tree = ctrl.CurrentTree();
         CHECK(tree.nodes.size() == 1u);
         CHECK(tree.nodes[0].count == 1);
         CHECK(tree.primIndices.size() == 1u && tree.primIndices[0] == 0u);
-        CHECK(ctrl.LastError()[0] == '\0');
-        CHECK(ctrl.Stats().neuralRefitCount == 1 && ctrl.Stats().sahFallbackCount == 0);
+        CHECK(ctrl.LastError()[0] != '\0');
+        CHECK(ctrl.Stats().degenerateRootCount == 1);
+        CHECK(ctrl.Stats().neuralRefitCount == 0 && ctrl.Stats().sahFallbackCount == 1);
 
         StubPredictor stub2;
         DynamicPartitionController ctrl2(MakeConfig());
         ctrl2.SetPredictor(&stub2);
-        CHECK(ctrl2.Refit(one, cam) == true);
+        CHECK(ctrl2.Refit(one, cam) == false);
         CHECK(SameTree(tree, ctrl2.CurrentTree()));
 
         DynamicPartitionController ctrl3(MakeConfig()); // no predictor -> SAH
@@ -1079,6 +1086,602 @@ void TestRefitCooldown() {
                 "invalidate bypasses; break-even 300 / 334 (PASS when no FAIL above)\n");
 }
 
+// ---------------------------------------------------------------------------
+// 14 — degenerate predicted plane (neural-degenerate-root-silent-noop).
+//      One outlier triangle with vertex y = -10, 10, 10 fixes the box's y
+//      extent to [-10, 10]; the other 64 triangles cluster in y in [-1, 1].
+//      At offset 0.95 the plane sits at y = 9, above every centroid (max
+//      ~3.33), so the h >= 0 side is empty and the forced build returns a
+//      single leaf. That must NOT count as a neural refit: it is rejected to
+//      SAH, counted in degenerateRootCount, and the published child boxes are
+//      the SAH root's real children (not the root box twice). A non-degenerate
+//      plane on the same controller then neural-refits and clears the error.
+// ---------------------------------------------------------------------------
+/// The degenerate-root scene: one outlier spanning y in [-10, 10] plus 64
+/// triangles whose centroids sit in y in [-0.5, 0.5]. A predicted plane at
+/// t = 0.95 on y leaves the h >= 0 side empty.
+std::vector<Triangle> MakeDegenerateScene() {
+    std::vector<Triangle> tris;
+    {
+        Triangle outlier{};
+        outlier.v0 = { 0.0f, -10.0f, 0.0f };
+        outlier.v1 = { 1.0f, 10.0f, 0.0f };
+        outlier.v2 = { -1.0f, 10.0f, 0.0f };
+        tris.push_back(outlier);
+    }
+    std::mt19937 rng(20261028u);
+    std::uniform_real_distribution<float> pos(-10.0f, 10.0f);
+    std::uniform_real_distribution<float> cyDist(-0.5f, 0.5f);
+    std::uniform_real_distribution<float> sz(0.3f, 1.0f);
+    for (int i = 0; i < 64; ++i) {
+        const float cx = pos(rng), cy = cyDist(rng), cz = pos(rng);
+        const float h = 0.5f * sz(rng);
+        Triangle t{};
+        t.v0 = { cx + h, cy, cz };
+        t.v1 = { cx, cy + h, cz };
+        t.v2 = { cx - h, cy - h, cz };
+        tris.push_back(t);
+    }
+    return tris;
+}
+
+void TestDegenerateForcedRoot() {
+    std::vector<Triangle> tris = MakeDegenerateScene();
+    const Camera3D cam = MakeCamera(0.0f, 4.0f, 12.0f, 0.0f, 0.0f, 0.0f);
+
+    // Control: the scene really produces a degenerate forced root at t = 0.95.
+    BoundingBox box{};
+    CHECK(TriangleBounds(tris, box));
+    CHECK(box.min.y == -10.0f && box.max.y == 10.0f);
+    const SplitPlane degenerate = SplitPlane::AxisAligned(1, box, 0.95f);
+    std::size_t nonNeg = 0;
+    for (const Triangle& t : tris) {
+        if (degenerate.SignedDistance(Centroid(t)) >= 0.0f) ++nonNeg;
+    }
+    CHECK(nonNeg == 0);
+    {
+        BuildArena arena;
+        const FlatBVH forced = SplitConstrainedBuilder::BuildWithSplit(
+            tris, degenerate, MakeConfig().build, arena);
+        CHECK(!nosp::spatial::HasUsableRoot(forced));
+    }
+
+    // Controller: the degenerate prediction is rejected to SAH and counted.
+    const DynamicPartitionController::Config cfg = MakeConfig();
+    BuildArena directArena;
+    const FlatBVH expectedSah = SplitConstrainedBuilder::BuildDefaultSAH(tris, cfg.build,
+                                                                         directArena);
+    CHECK(nosp::spatial::HasUsableRoot(expectedSah));
+
+    StubPredictor stub;
+    stub.axis = 1;
+    stub.offset = 0.95f; // exactly kMaxOffset: not clamped, so clampCount stays 0
+    DynamicPartitionController ctrl(cfg);
+    ctrl.SetPredictor(&stub);
+    CHECK(ctrl.Refit(tris, cam) == false);
+    CHECK(stub.calls == 1);
+
+    const DynamicPartitionController::ControllerStats& st = ctrl.Stats();
+    CHECK(st.degenerateRootCount == 1);
+    CHECK(st.neuralRefitCount == 0);
+    CHECK(st.sahFallbackCount == 1);
+    CHECK(st.refitCount == 1);
+    CHECK(st.rejectedPredictionCount == 0);
+    CHECK(st.clampCount == 0);
+    CHECK(st.refitCount == st.neuralRefitCount + st.sahFallbackCount);
+    CHECK(std::strstr(ctrl.LastError(), "degenerate") != nullptr);
+    CHECK(SameTree(ctrl.CurrentTree(), expectedSah));
+    CHECK(ctrl.LastFrameTelemetry().neural == false);
+    CHECK(ctrl.LastFrameTelemetry().rebuildRan == true);
+
+    // Published child boxes are the SAH root's real children, not the root twice.
+    const std::size_t leftIdx = static_cast<std::size_t>(expectedSah.nodes[0].leftOrFirst);
+    CHECK(ctrl.ChildBounds().size() == 2u);
+    CHECK(BoxEq(ctrl.ChildBounds()[0], expectedSah.nodes[leftIdx].box));
+    CHECK(BoxEq(ctrl.ChildBounds()[1], expectedSah.nodes[leftIdx + 1].box));
+    CHECK(!BoxEq(ctrl.ChildBounds()[0], ctrl.ChildBounds()[1]));
+
+    // Recovery: a non-degenerate plane neural-refits and clears the error; the
+    // degenerate counter keeps its history.
+    stub.offset = 0.5f;
+    CHECK(ctrl.Refit(tris, cam) == true);
+    CHECK(ctrl.LastError()[0] == '\0');
+    CHECK(ctrl.Stats().neuralRefitCount == 1);
+    CHECK(ctrl.Stats().degenerateRootCount == 1);
+    CHECK(nosp::spatial::HasUsableRoot(ctrl.CurrentTree()));
+
+    std::printf("degenerate-forced-root: plane at t=0.95 leaves h>=0 empty -> SAH "
+                "fallback, degenerateRootCount 1, SAH children published (PASS)\n");
+}
+
+// ---------------------------------------------------------------------------
+// 15 — prediction-cache through the controller (backlog prediction-cache,
+//      Done-when "static camera -> 0 inferences / frame", wired via
+//      SetPredictionCache). Refit runs EVERY frame here, so the cache lookup in
+//      the gating order (DynamicPartitionController.cpp:266-276) is exercised
+//      each time: frame 1 misses and infers once; N static frames hit and infer
+//      zero times; a move beyond the refit threshold (and the cache cell) misses
+//      and infers exactly once; the moved pose then hits again.
+// ---------------------------------------------------------------------------
+void TestPredictionCacheStaticCamera() {
+    const std::vector<Triangle> tris = MakeScene(20261029u, 256);
+    const Camera3D camStatic = MakeCamera(0.0f, 4.0f, 12.0f, 0.0f, 0.0f, 0.0f);
+
+    StubPredictor stub; // counts every Predict() call
+    stub.axis = 1;
+    stub.offset = 0.6f;
+
+    nosp::neural::PredictionCache cache; // default quantization (0.05 world-unit cells)
+    DynamicPartitionController ctrl(MakeConfig());
+    ctrl.SetPredictor(&stub);
+    ctrl.SetPredictionCache(&cache);
+
+    // Frame 1: cold cache -> one inference, one insertion.
+    CHECK(ctrl.Refit(tris, camStatic) == true);
+    CHECK(stub.calls == 1);
+    CHECK(ctrl.LastFrameTelemetry().cacheHit == false);
+    CHECK(ctrl.LastFrameTelemetry().inferenceRan == true);
+    CHECK(cache.GetTelemetry().insertions == 1);
+    CHECK(cache.GetTelemetry().misses == 1);
+
+    // N static frames: every one is a cache hit and the predictor never runs.
+    constexpr int kStaticFrames = 30;
+    for (int f = 0; f < kStaticFrames; ++f) {
+        ctrl.AdvanceFrame();
+        CHECK(ctrl.Refit(tris, camStatic) == true);
+        CHECK(ctrl.LastFrameTelemetry().cacheHit == true);
+        CHECK(ctrl.LastFrameTelemetry().inferenceRan == false);
+    }
+    CHECK(stub.calls == 1); // 0 inferences across the N static frames
+    CHECK(cache.GetTelemetry().hits == static_cast<std::uint64_t>(kStaticFrames));
+    CHECK(cache.GetTelemetry().misses == 1);
+    CHECK(cache.GetTelemetry().insertions == 1);
+
+    // Control: the static camera is inside the refit gate, the move below is not.
+    CHECK(ctrl.ShouldRefit(camStatic) == false);
+
+    // Move 2.0 world units along +X (threshold is 0.5 wu = maxPositionDeltaR * 12),
+    // shifting the target by the same amount so the view direction is unchanged.
+    Camera3D camMoved = camStatic;
+    camMoved.position.x += 2.0f;
+    camMoved.target.x += 2.0f;
+    CHECK(ctrl.ShouldRefit(camMoved) == true); // beyond the dirty threshold
+
+    ctrl.AdvanceFrame();
+    CHECK(ctrl.Refit(tris, camMoved) == true);
+    CHECK(ctrl.LastFrameTelemetry().cacheHit == false);
+    CHECK(ctrl.LastFrameTelemetry().inferenceRan == true);
+    CHECK(stub.calls == 2); // exactly one new inference for the move
+    CHECK(cache.GetTelemetry().insertions == 2);
+
+    // The moved pose is now cached: the next frame at that pose infers nothing.
+    ctrl.AdvanceFrame();
+    CHECK(ctrl.Refit(tris, camMoved) == true);
+    CHECK(ctrl.LastFrameTelemetry().cacheHit == true);
+    CHECK(stub.calls == 2);
+
+    std::printf("prediction-cache-controller: %d static frames -> 0 inferences, "
+                "one move -> exactly 1 inference (PASS when no FAIL above)\n",
+                kStaticFrames);
+}
+
+// ---------------------------------------------------------------------------
+// 16 — inference cache through the controller (backlog inference-cache-
+//      interface, controller integration). A PopulatedInferenceCache filled
+//      offline over a small pose set answers a populated pose with ZERO live
+//      predictor calls (inferenceCacheHit, same split as the live path). A pose
+//      outside the populated radius band falls back to live inference (the
+//      predictor runs once, inferenceCacheOutOfBand). With SetInferenceCache
+//      (nullptr) the controller is byte-for-byte the pre-integration path.
+//      refitCount == neuralRefitCount + sahFallbackCount holds throughout.
+// ---------------------------------------------------------------------------
+void TestInferenceCacheIntegration() {
+    const std::vector<Triangle> tris = MakeScene(20261028u, 256);
+    const DynamicPartitionController::Config cfg = MakeConfig();
+
+    StubPredictor stub; // counts every Predict() call, Populate's included
+    stub.axis = 1;
+    stub.offset = 0.6f;
+
+    // Small pose set around the static camera: radii from bounds.center stay in
+    // a narrow band, so the populated band is [min, max] of these poses.
+    const Camera3D camStatic = MakeCamera(0.0f, 4.0f, 12.0f, 0.0f, 0.0f, 0.0f);
+    std::vector<Camera3D> poses;
+    for (int i = 0; i < 5; ++i) {
+        Camera3D p = camStatic;
+        p.position.x += 0.4f * static_cast<float>(i);
+        p.target.x += 0.4f * static_cast<float>(i);
+        poses.push_back(p);
+    }
+
+    const nosp::neural::PoseFeatureEncoder encode =
+        [&cfg](const Camera3D& pose, std::span<float> out) {
+            nosp::neural::PoseTensorEncoder::Encode(pose, cfg.bounds, out, true);
+            return true;
+        };
+
+    nosp::neural::PopulatedInferenceCache cache(nosp::neural::QuantizationConfig{}, cfg.bounds);
+    const nosp::neural::PopulateReport rep =
+        cache.Populate(stub, 1u, std::span<const Camera3D>(poses),
+                       nosp::neural::PoseTensorEncoder::kFourierFeatureDim, encode);
+    CHECK(rep.accepted);
+    CHECK(rep.stored == poses.size());
+    CHECK(cache.Bound());
+    stub.calls = 0; // Populate predicted once per pose; count live calls from zero
+
+    // Reference: the same controller with no cache, same predictor settings.
+    StubPredictor plainStub;
+    plainStub.axis = 1;
+    plainStub.offset = 0.6f;
+    DynamicPartitionController plain(cfg);
+    plain.SetPredictor(&plainStub);
+    CHECK(plain.Refit(tris, poses[2]) == true);
+    const FlatBVH plainTree = plain.CurrentTree();
+
+    DynamicPartitionController ctrl(cfg);
+    ctrl.SetPredictor(&stub);
+    ctrl.SetInferenceCache(&cache);
+
+    // (a) Populated pose: Hit, zero live predictor calls, same tree as live.
+    CHECK(ctrl.Refit(tris, poses[2]) == true);
+    CHECK(stub.calls == 0);
+    CHECK(ctrl.LastFrameTelemetry().inferenceCacheHit == true);
+    CHECK(ctrl.LastFrameTelemetry().inferenceCacheOutOfBand == false);
+    CHECK(ctrl.LastFrameTelemetry().inferenceRan == false);
+    CHECK(ctrl.LastFrameTelemetry().cacheHit == false);
+    CHECK(ctrl.LastFrameTelemetry().neural == true);
+    CHECK(ctrl.LastFrameTelemetry().proposedAxis == 1);
+    CHECK(ctrl.LastFrameTelemetry().proposedOffset == 0.6f);
+    CHECK(SameTree(ctrl.CurrentTree(), plainTree));
+    CHECK(ctrl.Stats().neuralRefitCount == 1);
+    CHECK(cache.GetTelemetry().hits == 1);
+    CHECK(cache.GetTelemetry().outOfBand == 0);
+
+    // (b) Pose outside the populated radius band: OutOfBand, live inference once.
+    const Camera3D farPose = MakeCamera(0.0f, 4.0f, 60.0f, 0.0f, 0.0f, 0.0f);
+    CHECK(ctrl.Refit(tris, farPose) == true);
+    CHECK(stub.calls == 1);
+    CHECK(ctrl.LastFrameTelemetry().inferenceCacheOutOfBand == true);
+    CHECK(ctrl.LastFrameTelemetry().inferenceCacheHit == false);
+    CHECK(ctrl.LastFrameTelemetry().inferenceRan == true);
+    CHECK(ctrl.LastFrameTelemetry().neural == true);
+    CHECK(cache.GetTelemetry().outOfBand == 1);
+    CHECK(cache.GetTelemetry().lookups ==
+          cache.GetTelemetry().hits + cache.GetTelemetry().misses +
+              cache.GetTelemetry().outOfBand + cache.GetTelemetry().notApplicable);
+
+    // (c) SetInferenceCache(nullptr): the populated pose runs live again and the
+    //     telemetry flags stay clear; the detached cache sees no further lookups.
+    ctrl.SetInferenceCache(nullptr);
+    stub.calls = 0;
+    const std::uint64_t lookupsBefore = cache.GetTelemetry().lookups;
+    CHECK(ctrl.Refit(tris, poses[2]) == true);
+    CHECK(stub.calls == 1);
+    CHECK(ctrl.LastFrameTelemetry().inferenceCacheHit == false);
+    CHECK(ctrl.LastFrameTelemetry().inferenceCacheOutOfBand == false);
+    CHECK(ctrl.LastFrameTelemetry().inferenceRan == true);
+    CHECK(SameTree(ctrl.CurrentTree(), plainTree));
+    CHECK(cache.GetTelemetry().lookups == lookupsBefore);
+
+    // Invariant across the whole sequence (3 hit/out-of-band/live refits).
+    const DynamicPartitionController::ControllerStats& st = ctrl.Stats();
+    CHECK(st.refitCount == 3);
+    CHECK(st.neuralRefitCount == 3);
+    CHECK(st.sahFallbackCount == 0);
+    CHECK(st.refitCount == st.neuralRefitCount + st.sahFallbackCount);
+
+    std::printf("inference-cache-controller: populated pose -> 0 live inferences (hit), "
+                "out-of-band -> 1 live inference, nullptr -> unchanged (PASS when no FAIL above)\n");
+}
+
+// ---------------------------------------------------------------------------
+// 17 — low-confidence gate (backlog dynamic-partition-controller
+//      `low-confidence-fallback`, `split-parameter-decoder` confidence).
+//      The default logits {0.25, 0.75, -0.5} give a softmax margin of 0.2079.
+//      Gate off -> accepted and reported; SAH action -> SAH tree; KeepPrevious
+//      -> the live tree stands; KeepPrevious with no tree -> SAH.
+// ---------------------------------------------------------------------------
+void TestSoftmaxMarginGate() {
+    const std::vector<Triangle> tris = MakeScene(20261030u, 256);
+    const Camera3D cam = MakeCamera(0.0f, 4.0f, 12.0f, 0.0f, 0.0f, 0.0f);
+    constexpr float kDefaultMargin = 0.2079f;
+
+    // (a) Gate off (default): accepted, and the margin is reported.
+    {
+        StubPredictor stub;
+        stub.axis = 1;
+        stub.offset = 0.6f;
+        DynamicPartitionController ctrl(MakeConfig());
+        ctrl.SetPredictor(&stub);
+        CHECK(ctrl.Refit(tris, cam) == true);
+        CHECK(ctrl.LastFrameTelemetry().lowConfidence == false);
+        CHECK(std::fabs(ctrl.LastFrameTelemetry().confidenceMargin - kDefaultMargin) <= 1e-3f);
+        CHECK(ctrl.Stats().lowConfidenceCount == 0);
+    }
+
+    // (a2) A probability vector (Model 2 emits softmax output) is used as is:
+    // {0.1, 0.8, 0.1} has margin 0.7, which passes a 0.5 gate; softmaxing it
+    // again would give ~0.24 and wrongly reject it.
+    {
+        DynamicPartitionController::Config cfg = MakeConfig();
+        cfg.minSoftmaxMargin = 0.5f;
+        StubPredictor stub;
+        stub.axis = 1;
+        stub.offset = 0.6f;
+        stub.logits = { 0.1f, 0.8f, 0.1f };
+        DynamicPartitionController ctrl(cfg);
+        ctrl.SetPredictor(&stub);
+        CHECK(ctrl.Refit(tris, cam) == true);
+        CHECK(std::fabs(ctrl.LastFrameTelemetry().confidenceMargin - 0.7f) <= 1e-4f);
+        CHECK(ctrl.LastFrameTelemetry().lowConfidence == false);
+    }
+
+    // (b) Threshold 0.5, SAH action: rejected to the SAH tree.
+    BuildArena arena;
+    const FlatBVH expectedSah = SplitConstrainedBuilder::BuildDefaultSAH(tris, MakeConfig().build, arena);
+    {
+        DynamicPartitionController::Config cfg = MakeConfig();
+        cfg.minSoftmaxMargin = 0.5f;
+        StubPredictor stub;
+        stub.axis = 1;
+        stub.offset = 0.6f;
+        DynamicPartitionController ctrl(cfg);
+        ctrl.SetPredictor(&stub);
+        CHECK(ctrl.Refit(tris, cam) == false);
+        CHECK(stub.calls == 1);
+        CHECK(ctrl.LastFrameTelemetry().lowConfidence == true);
+        CHECK(ctrl.LastFrameTelemetry().neural == false);
+        CHECK(ctrl.Stats().lowConfidenceCount == 1);
+        CHECK(ctrl.Stats().sahFallbackCount == 1);
+        CHECK(ctrl.Stats().neuralRefitCount == 0);
+        CHECK(ctrl.Stats().refitCount == ctrl.Stats().neuralRefitCount + ctrl.Stats().sahFallbackCount);
+        CHECK(SameTree(ctrl.CurrentTree(), expectedSah));
+    }
+
+    // (c) Threshold below the margin: accepted.
+    {
+        DynamicPartitionController::Config cfg = MakeConfig();
+        cfg.minSoftmaxMargin = 0.1f;
+        StubPredictor stub;
+        stub.axis = 1;
+        stub.offset = 0.6f;
+        DynamicPartitionController ctrl(cfg);
+        ctrl.SetPredictor(&stub);
+        CHECK(ctrl.Refit(tris, cam) == true);
+        CHECK(ctrl.LastFrameTelemetry().lowConfidence == false);
+        CHECK(ctrl.Stats().lowConfidenceCount == 0);
+    }
+
+    // (d) KeepPrevious: a confident refit builds the tree; a low-margin proposal
+    //     from a moved camera keeps that tree and advances the refit camera.
+    {
+        DynamicPartitionController::Config cfg = MakeConfig();
+        cfg.minSoftmaxMargin = 0.5f;
+        cfg.lowConfidenceAction = nosp::neural::LowConfidenceAction::KeepPrevious;
+        StubPredictor stub;
+        stub.axis = 1;
+        stub.offset = 0.6f;
+        stub.logits = { 5.0f, 0.0f, 0.0f }; // margin ~0.98
+        DynamicPartitionController ctrl(cfg);
+        ctrl.SetPredictor(&stub);
+        CHECK(ctrl.Refit(tris, cam) == true);
+        const FlatBVH kept = ctrl.CurrentTree();
+        CHECK(ctrl.Stats().neuralRefitCount == 1);
+
+        stub.logits = { 0.25f, 0.75f, -0.5f }; // margin 0.2079 < 0.5
+        Camera3D moved = cam;
+        moved.position.x += 2.0f;
+        moved.target.x += 2.0f;
+        CHECK(ctrl.Refit(tris, moved) == true);
+        CHECK(SameTree(ctrl.CurrentTree(), kept));
+        CHECK(ctrl.Stats().keptPreviousCount == 1);
+        CHECK(ctrl.Stats().lowConfidenceCount == 1);
+        CHECK(ctrl.Stats().refitCount == 1);
+        CHECK(ctrl.Stats().neuralRefitCount == 1);
+        CHECK(ctrl.LastFrameTelemetry().neural == false);
+        CHECK(ctrl.LastFrameTelemetry().lowConfidence == true);
+        CHECK(ctrl.ShouldRefit(moved) == false); // the refit camera advanced
+    }
+
+    // (e) KeepPrevious with no tree yet: SAH, nothing kept.
+    {
+        DynamicPartitionController::Config cfg = MakeConfig();
+        cfg.minSoftmaxMargin = 0.5f;
+        cfg.lowConfidenceAction = nosp::neural::LowConfidenceAction::KeepPrevious;
+        StubPredictor stub;
+        stub.axis = 1;
+        stub.offset = 0.6f;
+        DynamicPartitionController ctrl(cfg);
+        ctrl.SetPredictor(&stub);
+        CHECK(ctrl.Refit(tris, cam) == false);
+        CHECK(ctrl.Stats().keptPreviousCount == 0);
+        CHECK(ctrl.Stats().sahFallbackCount == 1);
+        CHECK(SameTree(ctrl.CurrentTree(), expectedSah));
+    }
+
+    std::printf("low-confidence-gate: default margin 0.208 reported, SAH and KeepPrevious "
+                "actions pinned, counters consistent (PASS when no FAIL above)\n");
+}
+
+// ---------------------------------------------------------------------------
+// 18 — degenerate proposals never enter the PredictionCache (backlog
+//      count-or-reject-degenerate-roots, known gap closed). The degenerate plane
+//      is rejected to SAH; the cache must not store it, so the next frame at the
+//      same pose re-infers and the rejection is counted again. With
+//      cameraDirtySkip, a rejected anchor is dropped and never reused.
+// ---------------------------------------------------------------------------
+void TestDegenerateProposalNotCached() {
+    const std::vector<Triangle> tris = MakeDegenerateScene();
+    const Camera3D cam = MakeCamera(0.0f, 4.0f, 12.0f, 0.0f, 0.0f, 0.0f);
+
+    // (a) Cache attached: rejected, nothing stored, next frame re-infers.
+    {
+        StubPredictor stub;
+        stub.axis = 1;
+        stub.offset = 0.95f;
+        nosp::neural::PredictionCache cache;
+        DynamicPartitionController ctrl(MakeConfig());
+        ctrl.SetPredictor(&stub);
+        ctrl.SetPredictionCache(&cache);
+
+        CHECK(ctrl.Refit(tris, cam) == false);
+        CHECK(cache.GetTelemetry().insertions == 0);
+        CHECK(ctrl.Refit(tris, cam) == false);
+        CHECK(stub.calls == 2);                   // no cache hit repeated the degenerate split
+        CHECK(cache.GetTelemetry().hits == 0);
+        CHECK(ctrl.Stats().degenerateRootCount == 2);
+        CHECK(ctrl.Stats().refitCount == ctrl.Stats().neuralRefitCount + ctrl.Stats().sahFallbackCount);
+
+        // A non-degenerate plane is accepted and cached; the next frame hits.
+        stub.offset = 0.5f;
+        CHECK(ctrl.Refit(tris, cam) == true);
+        CHECK(cache.GetTelemetry().insertions == 1);
+        CHECK(ctrl.Refit(tris, cam) == true);
+        CHECK(ctrl.LastFrameTelemetry().cacheHit == true);
+        CHECK(stub.calls == 3);
+    }
+
+    // (b) cameraDirtySkip: the rejected anchor is dropped, so an unmoved camera
+    //     re-infers instead of reusing the degenerate plane.
+    {
+        DynamicPartitionController::Config cfg = MakeConfig();
+        cfg.cameraDirtySkip = true;
+        StubPredictor stub;
+        stub.axis = 1;
+        stub.offset = 0.95f;
+        nosp::neural::PredictionCache cache;
+        DynamicPartitionController ctrl(cfg);
+        ctrl.SetPredictor(&stub);
+        ctrl.SetPredictionCache(&cache);
+
+        CHECK(ctrl.Refit(tris, cam) == false);
+        CHECK(ctrl.Refit(tris, cam) == false);
+        CHECK(stub.calls == 2);
+        CHECK(ctrl.LastFrameTelemetry().cameraDirtySkip == false);
+        CHECK(ctrl.Stats().dirtySkipCount == 0);
+        CHECK(ctrl.Stats().degenerateRootCount == 2);
+    }
+
+    std::printf("degenerate-not-cached: rejected planes are never stored, re-inferred and "
+                "counted each time (PASS when no FAIL above)\n");
+}
+
+// ---------------------------------------------------------------------------
+// 19 — camera-dirty check on the controller path (backlog prediction-cache
+//      `camera-dirty-check`, Done-when "static camera -> 0 inferences/frame").
+//      A static camera reuses the anchor (no lookup, no inference). Slow drift
+//      accumulates against the anchor, not the last frame: 6 steps of 0.008 wu
+//      (0.048) stay reused, the 7th (0.056 > 0.05) re-infers. The hit rate is
+//      exposed through PredictionCacheHitRate().
+// ---------------------------------------------------------------------------
+void TestCameraDirtySkip() {
+    const std::vector<Triangle> tris = MakeScene(20261031u, 256);
+    const Camera3D camStatic = MakeCamera(0.0f, 4.0f, 12.0f, 0.0f, 0.0f, 0.0f);
+
+    StubPredictor stub; // default logits: margin 0.2079
+    stub.axis = 1;
+    stub.offset = 0.6f;
+
+    nosp::neural::PredictionCache cache;
+    DynamicPartitionController::Config cfg = MakeConfig();
+    cfg.cameraDirtySkip = true;
+    DynamicPartitionController ctrl(cfg);
+    ctrl.SetPredictor(&stub);
+    ctrl.SetPredictionCache(&cache);
+
+    // Frame 1: cold -> one lookup, one inference; the anchor is set.
+    CHECK(ctrl.Refit(tris, camStatic) == true);
+    CHECK(stub.calls == 1);
+    CHECK(cache.GetTelemetry().lookups == 1);
+
+    // 30 static frames: reused, no lookup, no inference.
+    for (int f = 0; f < 30; ++f) {
+        ctrl.AdvanceFrame();
+        CHECK(ctrl.Refit(tris, camStatic) == true);
+        CHECK(ctrl.LastFrameTelemetry().cameraDirtySkip == true);
+        CHECK(ctrl.LastFrameTelemetry().inferenceRan == false);
+        CHECK(ctrl.LastFrameTelemetry().neural == true);
+    }
+    CHECK(stub.calls == 1);
+    CHECK(cache.GetTelemetry().lookups == 1);
+    CHECK(ctrl.Stats().dirtySkipCount == 30);
+    CHECK(std::fabs(ctrl.LastFrameTelemetry().confidenceMargin - 0.2079f) <= 1e-3f);
+
+    // Slow drift measured against the anchor (the frame-1 camera).
+    for (int k = 1; k <= 6; ++k) {
+        Camera3D cam = camStatic;
+        cam.position.x += 0.008f * static_cast<float>(k);
+        cam.target.x += 0.008f * static_cast<float>(k);
+        CHECK(ctrl.Refit(tris, cam) == true);
+        CHECK(ctrl.LastFrameTelemetry().cameraDirtySkip == true);
+    }
+    CHECK(stub.calls == 1);
+
+    // Step 7: 0.056 > 0.05 from the anchor -> dirty -> one lookup (a miss) and one inference.
+    Camera3D cam7 = camStatic;
+    cam7.position.x += 0.056f;
+    cam7.target.x += 0.056f;
+    CHECK(ctrl.Refit(tris, cam7) == true);
+    CHECK(ctrl.LastFrameTelemetry().cameraDirtySkip == false);
+    CHECK(ctrl.LastFrameTelemetry().inferenceRan == true);
+    CHECK(stub.calls == 2);
+
+    // The new anchor is cam7: the same pose is reused again.
+    CHECK(ctrl.Refit(tris, cam7) == true);
+    CHECK(ctrl.LastFrameTelemetry().cameraDirtySkip == true);
+    CHECK(stub.calls == 2);
+
+    CHECK(std::fabs(ctrl.PredictionCacheHitRate() - cache.GetTelemetry().GetHitRate()) <= 1e-12);
+
+    std::printf("camera-dirty-skip: static camera -> 0 inferences over 30 frames, slow drift "
+                "re-infers exactly at the anchor threshold (PASS when no FAIL above)\n");
+}
+
+// ---------------------------------------------------------------------------
+// 20 — ModelSource::Oracle (backlog model-switch-handler, oracle source). The
+//      oracle slot is separate from Model 1: selecting Oracle consults only the
+//      injected oracle predictor, and with no oracle installed the refit is SAH.
+// ---------------------------------------------------------------------------
+void TestOracleSource() {
+    const std::vector<Triangle> tris = MakeScene(20261032u, 256);
+    const Camera3D cam = MakeCamera(0.0f, 4.0f, 12.0f, 0.0f, 0.0f, 0.0f);
+
+    StubPredictor model1;
+    model1.axis = 1;
+    model1.offset = 0.55f;
+    StubPredictor oracle;
+    oracle.axis = 0;
+    oracle.offset = 0.30f;
+
+    DynamicPartitionController ctrl(MakeConfig());
+    ctrl.SetPredictor(&model1);                 // Model 1 slot (default source)
+    ctrl.SetModelSource(ModelSource::Oracle);
+    ctrl.SetPredictor(&oracle);                 // oracle slot
+    CHECK(ctrl.ModelSource() == ModelSource::Oracle);
+    CHECK(ctrl.Refit(tris, cam) == true);
+    CHECK(oracle.calls == 1);
+    CHECK(model1.calls == 0);                   // Oracle never touches Model 1
+    CHECK(ctrl.LastFrameTelemetry().proposedAxis == 0);
+    CHECK(ctrl.LastFrameTelemetry().proposedOffset == 0.30f);
+
+    ctrl.SetModelSource(ModelSource::Model1);
+    CHECK(ctrl.Refit(tris, cam) == true);
+    CHECK(model1.calls == 1);
+    CHECK(oracle.calls == 1);
+
+    // Oracle selected with no oracle installed: SAH, Model 1 not consulted.
+    DynamicPartitionController empty(MakeConfig());
+    empty.SetPredictor(&model1);
+    empty.SetModelSource(ModelSource::Oracle);
+    const int model1Before = model1.calls;
+    CHECK(empty.Refit(tris, cam) == false);
+    CHECK(model1.calls == model1Before);
+    CHECK(empty.Stats().sahFallbackCount == 1);
+
+    std::printf("oracle-source: Oracle slot isolated from Model 1, SAH when empty "
+                "(PASS when no FAIL above)\n");
+}
+
 int main() {
     std::printf("Running dynamic-partition-controller tests...\n");
     std::fflush(nullptr); // warm stdio before any allocation-counting test
@@ -1097,6 +1700,13 @@ int main() {
     TestModel1FallbackAndPositionUnits(); // 11
     TestLogitsPayloadReset(); // 12
     TestRefitCooldown();      // 13
+    TestDegenerateForcedRoot(); // 14
+    TestPredictionCacheStaticCamera(); // 15
+    TestInferenceCacheIntegration();   // 16
+    TestSoftmaxMarginGate();           // 17
+    TestDegenerateProposalNotCached(); // 18
+    TestCameraDirtySkip();             // 19
+    TestOracleSource();                // 20
 
     std::printf("Checks: %d, Failures: %d\n", g_checks, g_failures);
     return g_failures == 0 ? 0 : 1;

@@ -1,0 +1,84 @@
+{
+ "units": {
+  "quick": {
+   "meshes": [
+    "quick_pair"
+   ],
+   "control": {
+    "meshes": 1,
+    "median": 1.0,
+    "ci_lower": 1.0,
+    "ci_upper": 1.0,
+    "half_width": 0.0,
+    "per_mesh": {
+     "quick_pair": 1.0
+    },
+    "fails": false
+   },
+   "gate": {
+    "meshes": 1,
+    "median": 0.822007834950033,
+    "ci_lower": 0.7540876658725678,
+    "ci_upper": 0.8866763604726521,
+    "half_width": 0.06629434730004213,
+    "per_mesh": {
+     "quick_pair": 0.822007834950033
+    }
+   },
+   "vs_distance": {
+    "meshes": 1,
+    "median": 0.734090179627982,
+    "ci_lower": 0.6797030907355148,
+    "ci_upper": 0.790045857127698,
+    "half_width": 0.055171383196091606,
+    "per_mesh": {
+     "quick_pair": 0.734090179627982
+    }
+   },
+   "vs_baseline": {
+    "meshes": 1,
+    "median": 0.6093486208877524,
+    "ci_lower": 0.5544935852851429,
+    "ci_upper": 0.6656629751824277,
+    "half_width": 0.05558469494864238,
+    "per_mesh": {
+     "quick_pair": 0.6093486208877524
+    }
+   },
+   "timed": {
+    "meshes": 1,
+    "median": 0.9799717148107687,
+    "ci_lower": 0.9573765813115126,
+    "ci_upper": 1.002565366122946,
+    "half_width": 0.022594392405716646,
+    "per_mesh": {
+     "quick_pair": 0.9799717148107687
+    }
+   },
+   "timed_distance": {
+    "meshes": 1,
+    "median": 1.0134481678141647,
+    "ci_lower": 0.9862135572693617,
+    "ci_upper": 1.041245094258138,
+    "half_width": 0.027515768494388138,
+    "per_mesh": {
+     "quick_pair": 1.0134481678141647
+    }
+   }
+  }
+ },
+ "per_mesh": {
+  "quick_pair": {
+   "tier": "quick",
+   "triangles": 1160,
+   "blend_share": 0.8981481481481481,
+   "worst_seed_quality_ratio": 0.822007834950033,
+   "quality_vs_baseline": 0.6093486208877524,
+   "time_ratio_vs_baseline": 0.9799717148107687,
+   "time_ratio_distance": 1.0134481678141647,
+   "agreement": {
+    "1337": 0.10185185185185185
+   }
+  }
+ }
+}

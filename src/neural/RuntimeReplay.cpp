@@ -57,6 +57,11 @@ Model1Setup ConfigureModel1(const std::string& path, DynamicPartitionController:
         out.error = "model '" + path + "' not found (no fallback predictor)";
         return out;
     }
+    if (!LooksLikeOnnxModelFile(path)) {
+        out.exitCode = 2;
+        out.error = "model '" + path + "' is not an ONNX model (not loadable)";
+        return out;
+    }
     if (ReadOnnxMetadataStampFromFile(path, "nosp.dataset_sha256").empty()) {
         out.exitCode = 4;
         out.error = "model '" + path + "' is UNBOUND (no nosp.dataset_sha256 stamp); refusing to run it";
@@ -207,10 +212,17 @@ std::vector<ReplayRow> RunReplay(std::span<const nosp::spatial::Triangle> tris, 
         rays.clear();
         camera::ViewpointMetricProfiler::GenerateRayGrid(cam, cfg.rayGrid, 1.0f, rays, 0);
         hits.assign(rays.size(), nosp::spatial::RayHit{});
-        row.costTree = float(camera::ViewpointMetricProfiler::ProfileViewpoint(controller.CurrentTree(), tris, rays,
-                                                                               hits, prof).primaryCost);
+        const camera::ViewpointMetrics treeMetrics =
+            camera::ViewpointMetricProfiler::ProfileViewpoint(controller.CurrentTree(), tris, rays, hits, prof);
+        row.costTree = float(treeMetrics.primaryCost);
+        row.boxTestsTree = treeMetrics.boxTests;
+        row.triTestsTree = treeMetrics.triTests;
         hits.assign(rays.size(), nosp::spatial::RayHit{});
-        row.costSah = float(camera::ViewpointMetricProfiler::ProfileViewpoint(sah, tris, rays, hits, prof).primaryCost);
+        const camera::ViewpointMetrics sahMetrics =
+            camera::ViewpointMetricProfiler::ProfileViewpoint(sah, tris, rays, hits, prof);
+        row.costSah = float(sahMetrics.primaryCost);
+        row.boxTestsSah = sahMetrics.boxTests;
+        row.triTestsSah = sahMetrics.triTests;
         rows.push_back(row);
     }
     controller.SetPredictionCache(nullptr);
@@ -271,6 +283,16 @@ std::string ReplayTimingCsv(std::span<const ReplayRow> rows) {
     for (const ReplayRow& r : rows) {
         std::snprintf(buf, sizeof(buf), "%u,%.6f,%.6f\n", r.frame, double(r.inferenceMs), double(r.rebuildMs));
         os << buf;
+    }
+    return os.str();
+}
+
+std::string ReplayCountsCsv(std::span<const ReplayRow> rows) {
+    std::ostringstream os;
+    os << "frame,box_tests_tree,tri_tests_tree,box_tests_sah,tri_tests_sah\n";
+    for (const ReplayRow& r : rows) {
+        os << r.frame << ',' << r.boxTestsTree << ',' << r.triTestsTree << ',' << r.boxTestsSah << ','
+           << r.triTestsSah << '\n';
     }
     return os.str();
 }

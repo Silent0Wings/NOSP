@@ -12,8 +12,13 @@ The subprocess legs run in parallel from one module fixture:
   wrap_utf8_hard    utf-8 mode, hardened                     -> ONNX hash H1
   wrap_utf8_plain   utf-8 mode, hardening disabled           -> ONNX hash H2 == H1
   wrap_cp1252_plain legacy encoding, hardening disabled      -> UnicodeEncodeError
-The last leg is the negative control: without it a green cli_cp1252 would not
-prove the hardening is what keeps the export alive.
+  wrap_cp1252_hard  legacy encoding, real guard, probe      -> exit 0, probe in log
+wrap_cp1252_plain is the negative control: without it a green cli_cp1252 would not
+prove the hardening is what keeps the export alive. wrap_cp1252_hard shows, in a
+subprocess, the real guard rescuing a non-cp1252 glyph on a legacy console, independent
+of the torch version. The wrapper legs print their own U+2705 probe right where main()
+calls the guard, so the controls hold whatever glyphs the installed torch exporter
+prints (torch 2.8 prints none, 2.14 prints U+2705).
 """
 from __future__ import annotations
 
@@ -40,9 +45,15 @@ SMOKE_ARGS = ("--synthetic", "--epochs", "1")
 # Imports the module (so `_harden_console` can be swapped) and runs main().
 # Every hashed leg goes through this wrapper so the exporter's node namespace
 # metadata (`train_model1._ExportWrapper` vs `__main__._ExportWrapper`) is equal.
+# `probe` runs in the guard's slot inside main(): it applies the real guard in
+# 'hard' mode, then prints a non-cp1252 glyph the test itself controls.
 _WRAPPER = (
     "import sys; sys.path.insert(0, sys.argv[1]); import train_model1 as t\n"
-    "if sys.argv[2] == 'plain': t._harden_console = lambda: None\n"
+    "hard = sys.argv[2] == 'hard'; guard = t._harden_console\n"
+    "def probe():\n"
+    "    if hard: guard()\n"
+    "    print('\\u2705 control')\n"
+    "t._harden_console = probe\n"
     "sys.argv = ['train_model1.py'] + sys.argv[3:]; t.main()\n"
 )
 
@@ -67,6 +78,7 @@ def legs(tmp_path_factory):
         "wrap_utf8_hard": (True, ["-c", _WRAPPER, str(TRAINING_DIR), "hard"]),
         "wrap_utf8_plain": (True, ["-c", _WRAPPER, str(TRAINING_DIR), "plain"]),
         "wrap_cp1252_plain": (False, ["-c", _WRAPPER, str(TRAINING_DIR), "plain"]),
+        "wrap_cp1252_hard": (False, ["-c", _WRAPPER, str(TRAINING_DIR), "hard"]),
     }
     procs = {}
     for name, (utf8, cmd) in specs.items():
@@ -118,7 +130,7 @@ def test_cli_exports_on_legacy_console(legs):
     rc, log, onnx = legs["cli_cp1252"]
     assert rc == 0, log[-2000:]
     assert "UnicodeEncodeError" not in log
-    assert "✅" in log, "control: the exporter glyph must actually have been printed"
+    assert "Exported ONNX model to:" in log, "control: the CLI must reach the export step"
     assert onnx.is_file()
 
 
@@ -126,6 +138,13 @@ def test_negative_control_unhardened_legacy_console_crashes(legs):
     rc, log, _ = legs["wrap_cp1252_plain"]
     assert rc != 0
     assert "UnicodeEncodeError" in log
+
+
+def test_hard_guard_rescues_glyph_on_legacy_console(legs):
+    rc, log, _ = legs["wrap_cp1252_hard"]
+    assert rc == 0, log[-2000:]
+    assert "UnicodeEncodeError" not in log
+    assert "✅ control" in log, "control: the probe glyph must reach the log"
 
 
 def test_export_bit_identical_with_and_without_hardening(legs):

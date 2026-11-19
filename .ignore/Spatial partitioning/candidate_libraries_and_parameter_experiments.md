@@ -122,7 +122,9 @@ struct OrientedTreeWrapper {
 
 ## 4. Indexicon Integration & Unified Adapter Interface
 
-`Indexicon-Spatial-Library-main.zip` is extracted into [`external/Indexicon-Spatial-Library-main/indexes/`](file:///c:/Users/silent/Github/NOSP-/external/Indexicon-Spatial-Library-main/indexes) and included in `CMakeLists.txt`.
+`Indexicon-Spatial-Library-main.zip` is extracted into [`external/Indexicon-Spatial-Library-main/indexes/`](../../external/Indexicon-Spatial-Library-main/indexes) and included in `CMakeLists.txt`.
+
+> **Implementation note (2026-11-09):** the code differs from the sketches in this document. There is no `ISpatialPartition` type; the adapters implement `SpatialIndex` directly. They are `IndexiconKDTreeIndex`, `IndexiconQuadtreeIndex` and `IndexiconRTreeMBRIndex` in `include/nosp/spatial/IndexiconAdapters.hpp`. `PartitionConfig` and `PartitionResult` are defined in `include/nosp/spatial/PartitionConfigSchema.hpp`, so check the fields there before relying on the structs below. The Indexicon pin (with a local patch) is recorded in `external/dependency.md`.
 
 ### Adapter Example for Indexicon KD-Tree:
 

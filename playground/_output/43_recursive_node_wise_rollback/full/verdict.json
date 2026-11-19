@@ -1,0 +1,314 @@
+{
+  "idea": "43_recursive_node_wise_rollback",
+  "verdict": "PASS",
+  "exit_code": 0,
+  "gate": "for every seed: pooled learned-rollback cost / pooled no-rollback cost at depth 3 on the held-out views <= 0.99",
+  "passed": 3,
+  "total": 3,
+  "key_metrics": {
+    "holdout_axis_accuracy_seed1337": 0.65,
+    "holdout_axis_accuracy_seed7": 0.64286,
+    "holdout_axis_accuracy_seed42": 0.64524,
+    "firing_rate_seed1337": 0.60286,
+    "oracle_gain_seed1337": 0.02669,
+    "firing_rate_seed7": 0.61704,
+    "oracle_gain_seed7": 0.02473,
+    "firing_rate_seed42": 0.63397,
+    "oracle_gain_seed42": 0.02649,
+    "head_final_loss_seed1337": 0.52034,
+    "head_final_loss_seed7": 0.49828,
+    "head_final_loss_seed42": 0.54453,
+    "parity_rays": 73728.0,
+    "parity_hits": 10953.0,
+    "parity_mismatches": 0.0,
+    "ratio_vs_no_rollback_seed1337": 0.97557,
+    "oracle_vs_no_rollback_seed1337": 0.97421,
+    "heldout_oracle_firing_seed1337": 0.57656,
+    "heldout_head_firing_seed1337": 0.69378,
+    "ratio_vs_no_rollback_seed7": 0.97659,
+    "oracle_vs_no_rollback_seed7": 0.97509,
+    "heldout_oracle_firing_seed7": 0.58095,
+    "heldout_head_firing_seed7": 0.62857,
+    "ratio_vs_no_rollback_seed42": 0.97911,
+    "oracle_vs_no_rollback_seed42": 0.97679,
+    "heldout_oracle_firing_seed42": 0.57074,
+    "heldout_head_firing_seed42": 0.69065
+  },
+  "mode": "full",
+  "dataset": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_cache\\datasets\\bunny_v240_r64_seed1337_fixed.nospds",
+  "report": "09_summary/gate_summary.md",
+  "detail": "every seed must satisfy ratio_vs_no_rollback <= 0.99: 3/3 pass; PROVISIONAL: the gate's thresholds await owner confirmation",
+  "finished_utc": "2026-11-07T22:10:24+00:00",
+  "provenance": {
+    "flow_sha256": "f0389af3465473c545520dc2ed0a791ec996fe680b1ad59909069d3d389fd8ff",
+    "shared_sha256": "072c8a5de9c36a2acc64791e5e793683daaab082d753e8ad2f4403344ee955a2",
+    "imported_sha256": {
+      "tools/training/nosp_train/models_recursive.py": "cd1f0c6c76c7d7d3464359411816e6249c1e2f663bee087ce7683dcb192cd6ea",
+      "tools/training/onnx_provenance.py": "11f699af2323b1e19f5441bb0b12eea45961380bf69e7267ae930e050cb8b56a"
+    },
+    "git_commit": "b75ee45035460fcc5a00460abcb0f8948e212059",
+    "git_dirty": true,
+    "hardware": {
+      "machine_id": "amd-5900hs-laptop",
+      "cpu": "AMD Ryzen 9 5900HS with Radeon Graphics",
+      "cores": 8,
+      "threads": 16,
+      "ram_gb": 31.4,
+      "os": "Microsoft Windows 11 Pro 10.0.26200",
+      "gpus": [
+        {
+          "name": "Meta Virtual Monitor",
+          "driver": "11.1.45.729"
+        },
+        {
+          "name": "NVIDIA GeForce RTX 3080 Laptop GPU",
+          "driver": "32.0.16.1088"
+        },
+        {
+          "name": "AMD Radeon(TM) Graphics",
+          "driver": "31.0.21924.61"
+        }
+      ],
+      "power_plan": "Performance",
+      "battery_status": 2
+    },
+    "binaries": [
+      {
+        "kind": "dataset",
+        "path": "playground/_cache/datasets/bunny_v240_r64_seed1337_fixed.nospds",
+        "sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0",
+        "generator": "build/bin/nosp_datagen.exe",
+        "generator_sha256": "425c141c75cae0891210c0655d7541c44fc77960fe026352b7f8d1ae41872875",
+        "source": "cached",
+        "stage": "dataset"
+      },
+      {
+        "path": "build/bin/nosp_hier_datagen.exe",
+        "sha256": "379690dfd495be7bba104d8bb207cb6d1f8806b95047ddd9eaec50eb539affb6",
+        "stage": "labels"
+      },
+      {
+        "path": "build/bin/x38_family_tree.exe",
+        "sha256": "8a33bea7c4400e9a203a76224ddef8e43975af87b9abb5b4e004e3bc13d4893a",
+        "stage": "rollouts"
+      },
+      {
+        "path": "build/bin/nosp_pred_eval.exe",
+        "sha256": "9c8dc9dcc25dd1bd4c4a44c03647e940f4d278d92d2acab60ca82f85ac1bca35",
+        "stage": "precheck"
+      },
+      {
+        "path": "build/bin/x39_adaptive_tree.exe",
+        "sha256": "a9c6dc5c5ca13a2d1401d49dc47591964fd8b9c48068bd949a2b5178b1c1c6eb",
+        "stage": "precheck"
+      },
+      {
+        "path": "build/bin/x39_adaptive_tree.exe",
+        "sha256": "a9c6dc5c5ca13a2d1401d49dc47591964fd8b9c48068bd949a2b5178b1c1c6eb",
+        "stage": "score_arms"
+      },
+      {
+        "path": "build/bin/nosp_pred_eval.exe",
+        "sha256": "9c8dc9dcc25dd1bd4c4a44c03647e940f4d278d92d2acab60ca82f85ac1bca35",
+        "stage": "score_arms"
+      },
+      {
+        "path": "build/bin/x38_family_tree.exe",
+        "sha256": "8a33bea7c4400e9a203a76224ddef8e43975af87b9abb5b4e004e3bc13d4893a",
+        "stage": "parity"
+      }
+    ],
+    "stages": [
+      {
+        "name": "dataset",
+        "status": "ran",
+        "code_sha256": "1abedecadb6bc6dafc754410a3d8a226e9c3ed0b6727d0a796176ba21871c2e5",
+        "finished_utc": "2026-11-07T22:06:24+00:00"
+      },
+      {
+        "name": "labels",
+        "status": "ran",
+        "code_sha256": "1abedecadb6bc6dafc754410a3d8a226e9c3ed0b6727d0a796176ba21871c2e5",
+        "finished_utc": "2026-11-07T22:06:50+00:00"
+      },
+      {
+        "name": "train",
+        "status": "ran",
+        "code_sha256": "1abedecadb6bc6dafc754410a3d8a226e9c3ed0b6727d0a796176ba21871c2e5",
+        "finished_utc": "2026-11-07T22:09:46+00:00"
+      },
+      {
+        "name": "rollouts",
+        "status": "ran",
+        "code_sha256": "1abedecadb6bc6dafc754410a3d8a226e9c3ed0b6727d0a796176ba21871c2e5",
+        "finished_utc": "2026-11-07T22:09:48+00:00"
+      },
+      {
+        "name": "precheck",
+        "status": "ran",
+        "code_sha256": "1abedecadb6bc6dafc754410a3d8a226e9c3ed0b6727d0a796176ba21871c2e5",
+        "finished_utc": "2026-11-07T22:09:57+00:00"
+      },
+      {
+        "name": "train_heads",
+        "status": "ran",
+        "code_sha256": "1abedecadb6bc6dafc754410a3d8a226e9c3ed0b6727d0a796176ba21871c2e5",
+        "finished_utc": "2026-11-07T22:09:59+00:00"
+      },
+      {
+        "name": "score_arms",
+        "status": "ran",
+        "code_sha256": "1abedecadb6bc6dafc754410a3d8a226e9c3ed0b6727d0a796176ba21871c2e5",
+        "finished_utc": "2026-11-07T22:10:06+00:00"
+      },
+      {
+        "name": "parity",
+        "status": "ran",
+        "code_sha256": "1abedecadb6bc6dafc754410a3d8a226e9c3ed0b6727d0a796176ba21871c2e5",
+        "finished_utc": "2026-11-07T22:10:13+00:00"
+      },
+      {
+        "name": "summary",
+        "status": "ran",
+        "code_sha256": "1abedecadb6bc6dafc754410a3d8a226e9c3ed0b6727d0a796176ba21871c2e5",
+        "finished_utc": "2026-11-07T22:10:13+00:00"
+      }
+    ],
+    "gate_spec": {
+      "quantifier": "every",
+      "unit": "seed",
+      "criteria": [
+        {
+          "metric": "ratio_vs_no_rollback",
+          "op": "<=",
+          "threshold": 0.99
+        }
+      ],
+      "quantifier_phrase": "for every seed:",
+      "at_least": null,
+      "required_units": [],
+      "min_units": 3,
+      "baseline": "the same model's tree with no rollback",
+      "baseline_nested": true,
+      "model_scored": true,
+      "min_views_full": 256,
+      "min_seeds_full": 3,
+      "notes": "pooled nosp_pred_eval pred_cost over the held-out views, learned arm / no-rollback arm; the head may fire nowhere, so the baseline is one of its choices; thresholds proposed by the plan, awaiting owner confirmation",
+      "describe": "every seed: ratio_vs_no_rollback <= 0.99"
+    },
+    "units": {
+      "views": 240,
+      "seeds": 3
+    },
+    "predictions": [
+      {
+        "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\43_recursive_node_wise_rollback\\full\\05_precheck\\seed1337_train_no_rollback.csv",
+        "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\43_recursive_node_wise_rollback\\full\\03_train\\seed1337\\model.onnx",
+        "mode": "tree",
+        "rows": 1260,
+        "model_sha256": "ea96018314e04e5832e497ff0ff5a6baa0438559ad6d4520ff69fd01860823a6",
+        "train_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0",
+        "eval_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0"
+      },
+      {
+        "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\43_recursive_node_wise_rollback\\full\\05_precheck\\seed7_train_no_rollback.csv",
+        "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\43_recursive_node_wise_rollback\\full\\03_train\\seed7\\model.onnx",
+        "mode": "tree",
+        "rows": 1260,
+        "model_sha256": "c5c70a81ae877d2606e27ae096ee094e822c2323e8206a09abfd4dff26be6726",
+        "train_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0",
+        "eval_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0"
+      },
+      {
+        "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\43_recursive_node_wise_rollback\\full\\05_precheck\\seed42_train_no_rollback.csv",
+        "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\43_recursive_node_wise_rollback\\full\\03_train\\seed42\\model.onnx",
+        "mode": "tree",
+        "rows": 1260,
+        "model_sha256": "c1c755dfde50dc24faf4874861ff928510bd0d1980f1fa2df27d652944da46af",
+        "train_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0",
+        "eval_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0"
+      },
+      {
+        "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\43_recursive_node_wise_rollback\\full\\07_score_arms\\seed1337_no_rollback.csv",
+        "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\43_recursive_node_wise_rollback\\full\\03_train\\seed1337\\model.onnx",
+        "mode": "tree",
+        "rows": 420,
+        "model_sha256": "ea96018314e04e5832e497ff0ff5a6baa0438559ad6d4520ff69fd01860823a6",
+        "train_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0",
+        "eval_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0"
+      },
+      {
+        "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\43_recursive_node_wise_rollback\\full\\07_score_arms\\seed1337_oracle.csv",
+        "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\43_recursive_node_wise_rollback\\full\\03_train\\seed1337\\model.onnx",
+        "mode": "tree",
+        "rows": 87,
+        "model_sha256": "ea96018314e04e5832e497ff0ff5a6baa0438559ad6d4520ff69fd01860823a6",
+        "train_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0",
+        "eval_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0"
+      },
+      {
+        "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\43_recursive_node_wise_rollback\\full\\07_score_arms\\seed1337_learned.csv",
+        "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\43_recursive_node_wise_rollback\\full\\06_train_heads\\seed1337\\head.onnx",
+        "mode": "tree",
+        "rows": 63,
+        "model_sha256": "609fbc0c6a78b65a04200d69430c8e51dc31d0e3a59998d2b16fafd6ca05eaad",
+        "train_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0",
+        "eval_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0"
+      },
+      {
+        "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\43_recursive_node_wise_rollback\\full\\07_score_arms\\seed7_no_rollback.csv",
+        "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\43_recursive_node_wise_rollback\\full\\03_train\\seed7\\model.onnx",
+        "mode": "tree",
+        "rows": 420,
+        "model_sha256": "c5c70a81ae877d2606e27ae096ee094e822c2323e8206a09abfd4dff26be6726",
+        "train_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0",
+        "eval_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0"
+      },
+      {
+        "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\43_recursive_node_wise_rollback\\full\\07_score_arms\\seed7_oracle.csv",
+        "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\43_recursive_node_wise_rollback\\full\\03_train\\seed7\\model.onnx",
+        "mode": "tree",
+        "rows": 97,
+        "model_sha256": "c5c70a81ae877d2606e27ae096ee094e822c2323e8206a09abfd4dff26be6726",
+        "train_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0",
+        "eval_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0"
+      },
+      {
+        "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\43_recursive_node_wise_rollback\\full\\07_score_arms\\seed7_learned.csv",
+        "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\43_recursive_node_wise_rollback\\full\\06_train_heads\\seed7\\head.onnx",
+        "mode": "tree",
+        "rows": 75,
+        "model_sha256": "6b7c116c283b57c26fd32c0aaa785a0f80236e6209b2234d89d2d6dd29e539f1",
+        "train_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0",
+        "eval_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0"
+      },
+      {
+        "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\43_recursive_node_wise_rollback\\full\\07_score_arms\\seed42_no_rollback.csv",
+        "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\43_recursive_node_wise_rollback\\full\\03_train\\seed42\\model.onnx",
+        "mode": "tree",
+        "rows": 420,
+        "model_sha256": "c1c755dfde50dc24faf4874861ff928510bd0d1980f1fa2df27d652944da46af",
+        "train_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0",
+        "eval_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0"
+      },
+      {
+        "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\43_recursive_node_wise_rollback\\full\\07_score_arms\\seed42_oracle.csv",
+        "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\43_recursive_node_wise_rollback\\full\\03_train\\seed42\\model.onnx",
+        "mode": "tree",
+        "rows": 88,
+        "model_sha256": "c1c755dfde50dc24faf4874861ff928510bd0d1980f1fa2df27d652944da46af",
+        "train_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0",
+        "eval_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0"
+      },
+      {
+        "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\43_recursive_node_wise_rollback\\full\\07_score_arms\\seed42_learned.csv",
+        "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\43_recursive_node_wise_rollback\\full\\06_train_heads\\seed42\\head.onnx",
+        "mode": "tree",
+        "rows": 73,
+        "model_sha256": "6a5d5efc2ee83f9b2bbd0ccfcd2083a5054bc24d3ed466df362e3c7d363ab04f",
+        "train_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0",
+        "eval_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0"
+      }
+    ]
+  }
+}

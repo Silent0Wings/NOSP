@@ -1,0 +1,174 @@
+{
+  "idea": "31_knn_cross_mesh_transfer",
+  "verdict": "FAIL",
+  "exit_code": 4,
+  "gate": "Zero-shot kNN transfer: pooled eta >= 0.20 and cost ratio <= 1.05 for every held-out mesh of the 5 LOMO folds",
+  "passed": 0,
+  "total": 5,
+  "key_metrics": {
+    "zero_shot_eta_pooled_mean": -36.1411487634,
+    "zero_shot_mean_eta_mean": -40.1271844844,
+    "zero_shot_cost_ratio_mean": 1.7355440659999999,
+    "zero_shot_regression_pct_mean": 84.0,
+    "few_shot_16_eta_pooled_mean": -26.0871820694
+  },
+  "mode": "full",
+  "dataset": null,
+  "report": "reports/knn_lomo_summary.md",
+  "detail": "every held-out mesh must satisfy eta_pooled >= 0.2 and cost_ratio <= 1.05: 0/5 pass; zero-shot eta_pooled mean over folds -36.1411, cost ratio mean 1.7355; dragon sanity (not gated) target dragon_res1",
+  "finished_utc": "2026-10-28T09:23:13+00:00",
+  "provenance": {
+    "flow_sha256": "0e3f3920eb7abe492db50cb4d992d734d866e665f4d46828e8417658fd811d2f",
+    "shared_sha256": "5e2993863898815358e5b245b5284e012c158b8a3515f837b38c512e5905bc7b",
+    "git_commit": "fc335e20d2245d1468ad1e8fa15b2019958a992b",
+    "git_dirty": true,
+    "binaries": [
+      {
+        "path": "build/bin/nosp_datagen.exe",
+        "sha256": "882fd91428ca88e25b095c1fdb22f49a08cd5cd760ff0242888cec38069e9c16",
+        "stage": "datasets"
+      },
+      {
+        "path": "build/bin/nosp_knn_cross_mesh.exe",
+        "sha256": "2d6051e99b2b256bc5d45a1bd94fbc75a26edfdf1455e31c347abfd955befa71",
+        "stage": "descriptors"
+      },
+      {
+        "path": "build/bin/nosp_knn_cross_mesh.exe",
+        "sha256": "2d6051e99b2b256bc5d45a1bd94fbc75a26edfdf1455e31c347abfd955befa71",
+        "stage": "lomo"
+      },
+      {
+        "path": "build/bin/nosp_knn_cross_mesh.exe",
+        "sha256": "2d6051e99b2b256bc5d45a1bd94fbc75a26edfdf1455e31c347abfd955befa71",
+        "stage": "dragon_sanity"
+      }
+    ],
+    "stages": [
+      {
+        "name": "assets",
+        "status": "ran",
+        "code_sha256": "1440ffb7d8e6a81e6ac83bc1bfc7add4bfd4b777e2658d542cdab1448ce68bd8",
+        "finished_utc": "2026-10-28T09:11:16+00:00"
+      },
+      {
+        "name": "datasets",
+        "status": "ran",
+        "code_sha256": "1440ffb7d8e6a81e6ac83bc1bfc7add4bfd4b777e2658d542cdab1448ce68bd8",
+        "finished_utc": "2026-10-28T09:23:09+00:00"
+      },
+      {
+        "name": "descriptors",
+        "status": "ran",
+        "code_sha256": "1440ffb7d8e6a81e6ac83bc1bfc7add4bfd4b777e2658d542cdab1448ce68bd8",
+        "finished_utc": "2026-10-28T09:23:09+00:00"
+      },
+      {
+        "name": "lomo",
+        "status": "ran",
+        "code_sha256": "1440ffb7d8e6a81e6ac83bc1bfc7add4bfd4b777e2658d542cdab1448ce68bd8",
+        "finished_utc": "2026-10-28T09:23:10+00:00"
+      },
+      {
+        "name": "dragon_sanity",
+        "status": "ran",
+        "code_sha256": "1440ffb7d8e6a81e6ac83bc1bfc7add4bfd4b777e2658d542cdab1448ce68bd8",
+        "finished_utc": "2026-10-28T09:23:13+00:00"
+      },
+      {
+        "name": "gate",
+        "status": "ran",
+        "code_sha256": "1440ffb7d8e6a81e6ac83bc1bfc7add4bfd4b777e2658d542cdab1448ce68bd8",
+        "finished_utc": "2026-10-28T09:23:13+00:00"
+      }
+    ],
+    "gate_spec": {
+      "quantifier": "every",
+      "unit": "held-out mesh",
+      "criteria": [
+        {
+          "metric": "eta_pooled",
+          "op": ">=",
+          "threshold": 0.2
+        },
+        {
+          "metric": "cost_ratio",
+          "op": "<=",
+          "threshold": 1.05
+        }
+      ],
+      "quantifier_phrase": "for every held-out mesh of the 5 LOMO folds",
+      "at_least": null,
+      "required_units": [],
+      "min_units": 5,
+      "baseline": "training-majority constant bin (and SAH: eta = 0)",
+      "baseline_nested": false,
+      "model_scored": true,
+      "min_views_full": 256,
+      "min_seeds_full": 1,
+      "notes": "",
+      "describe": "every held-out mesh: eta_pooled >= 0.2 and cost_ratio <= 1.05"
+    },
+    "units": {
+      "views": 80,
+      "seeds": null
+    },
+    "predictions": [
+      {
+        "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\31_knn_cross_mesh_transfer\\full\\04_lomo\\fold_bunny\\predictions.csv",
+        "onnx": "",
+        "checkpoint": "",
+        "mode": "knn-cross-mesh-lookup",
+        "rows": 80,
+        "model_sha256": "3a1333af5d084b836f7a9428b8213427368ac5dca657fcb98239605ba1550a7e",
+        "train_dataset_sha256": "0b769f7893cd64ecdf0217658a2277da5513f789888ad6ced83b9c896badc5b5,6fc96e7cfbf92b440729b89a6af7a6b8481f03594c42a8351a6b86fcad98184e,c12a7af6d07814ef20341b30bdb317f74df84dec45e5b60a8fa973b4ed7d1c64,ba5ead389e012ebab3fe2eb723a326bafa0ae82265e7c6d9e27bd9fcd3c44ec0",
+        "eval_dataset_sha256": "2507dff4308c359b3e70d36f2259be45bd3a8a9b975ad30bd4ee69a13b518ea3",
+        "note": "non-parametric kNN index; predicted bin cost looked up in the held-out dataset's measured costVector (same as idea 17)"
+      },
+      {
+        "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\31_knn_cross_mesh_transfer\\full\\04_lomo\\fold_elongated_diagonal\\predictions.csv",
+        "onnx": "",
+        "checkpoint": "",
+        "mode": "knn-cross-mesh-lookup",
+        "rows": 80,
+        "model_sha256": "43865ca4350f243e2624219beb2c25c355db4c525213582572d786235c88f66c",
+        "train_dataset_sha256": "2507dff4308c359b3e70d36f2259be45bd3a8a9b975ad30bd4ee69a13b518ea3,6fc96e7cfbf92b440729b89a6af7a6b8481f03594c42a8351a6b86fcad98184e,c12a7af6d07814ef20341b30bdb317f74df84dec45e5b60a8fa973b4ed7d1c64,ba5ead389e012ebab3fe2eb723a326bafa0ae82265e7c6d9e27bd9fcd3c44ec0",
+        "eval_dataset_sha256": "0b769f7893cd64ecdf0217658a2277da5513f789888ad6ced83b9c896badc5b5",
+        "note": "non-parametric kNN index; predicted bin cost looked up in the held-out dataset's measured costVector (same as idea 17)"
+      },
+      {
+        "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\31_knn_cross_mesh_transfer\\full\\04_lomo\\fold_high_depth_complexity\\predictions.csv",
+        "onnx": "",
+        "checkpoint": "",
+        "mode": "knn-cross-mesh-lookup",
+        "rows": 80,
+        "model_sha256": "90232a10e232db190fba9cf71480b4cae8637e201298589171124cbaf50fe7b2",
+        "train_dataset_sha256": "2507dff4308c359b3e70d36f2259be45bd3a8a9b975ad30bd4ee69a13b518ea3,0b769f7893cd64ecdf0217658a2277da5513f789888ad6ced83b9c896badc5b5,c12a7af6d07814ef20341b30bdb317f74df84dec45e5b60a8fa973b4ed7d1c64,ba5ead389e012ebab3fe2eb723a326bafa0ae82265e7c6d9e27bd9fcd3c44ec0",
+        "eval_dataset_sha256": "6fc96e7cfbf92b440729b89a6af7a6b8481f03594c42a8351a6b86fcad98184e",
+        "note": "non-parametric kNN index; predicted bin cost looked up in the held-out dataset's measured costVector (same as idea 17)"
+      },
+      {
+        "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\31_knn_cross_mesh_transfer\\full\\04_lomo\\fold_curved_torus\\predictions.csv",
+        "onnx": "",
+        "checkpoint": "",
+        "mode": "knn-cross-mesh-lookup",
+        "rows": 80,
+        "model_sha256": "8a981b853a7676f1fa1eecbc4668a2985fd0859ec26e312df86ab0a936f2eb4e",
+        "train_dataset_sha256": "2507dff4308c359b3e70d36f2259be45bd3a8a9b975ad30bd4ee69a13b518ea3,0b769f7893cd64ecdf0217658a2277da5513f789888ad6ced83b9c896badc5b5,6fc96e7cfbf92b440729b89a6af7a6b8481f03594c42a8351a6b86fcad98184e,ba5ead389e012ebab3fe2eb723a326bafa0ae82265e7c6d9e27bd9fcd3c44ec0",
+        "eval_dataset_sha256": "c12a7af6d07814ef20341b30bdb317f74df84dec45e5b60a8fa973b4ed7d1c64",
+        "note": "non-parametric kNN index; predicted bin cost looked up in the held-out dataset's measured costVector (same as idea 17)"
+      },
+      {
+        "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\31_knn_cross_mesh_transfer\\full\\04_lomo\\fold_ellipsoid_cluster\\predictions.csv",
+        "onnx": "",
+        "checkpoint": "",
+        "mode": "knn-cross-mesh-lookup",
+        "rows": 80,
+        "model_sha256": "8f5767516125294fc05f92aa39375e10d0913b84954520b87c27b9696f88d75a",
+        "train_dataset_sha256": "2507dff4308c359b3e70d36f2259be45bd3a8a9b975ad30bd4ee69a13b518ea3,0b769f7893cd64ecdf0217658a2277da5513f789888ad6ced83b9c896badc5b5,6fc96e7cfbf92b440729b89a6af7a6b8481f03594c42a8351a6b86fcad98184e,c12a7af6d07814ef20341b30bdb317f74df84dec45e5b60a8fa973b4ed7d1c64",
+        "eval_dataset_sha256": "ba5ead389e012ebab3fe2eb723a326bafa0ae82265e7c6d9e27bd9fcd3c44ec0",
+        "note": "non-parametric kNN index; predicted bin cost looked up in the held-out dataset's measured costVector (same as idea 17)"
+      }
+    ]
+  }
+}

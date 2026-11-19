@@ -1,0 +1,12 @@
+{
+ "mode": "quick",
+ "formula": {
+  "meshes": 9,
+  "arms": 15,
+  "frames": 64,
+  "passes": 2,
+  "rounds": 25,
+  "views": "every held-out view (108 per mesh)"
+ },
+ "note": "the quick run's summary stage writes quick_rates.json; the full run scales from it"
+}

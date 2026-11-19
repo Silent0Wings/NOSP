@@ -1,0 +1,130 @@
+@startuml
+
+!theme plain
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Segoe UI", Arial, sans-serif
+skinparam defaultFontSize 11
+skinparam roundCorner 8
+skinparam shadowing false
+
+skinparam package {
+    BorderColor #334155
+    BackgroundColor #F8FAFC
+    FontSize 12
+    FontStyle bold
+}
+
+skinparam card {
+    BorderColor #64748B
+    BackgroundColor #FFFFFF
+}
+
+skinparam rectangle {
+    BorderColor #0284C7
+    BackgroundColor #F0F9FF
+    FontSize 11
+}
+
+skinparam arrow {
+    Color #0284C7
+    FontColor #334155
+    FontSize 10
+}
+
+skinparam note {
+    BorderColor #D97706
+    BackgroundColor #FEF3C7
+    FontSize 10
+}
+
+
+header NOSP Architectural Breakdown // Idea Blueprint
+title Idea 46: Per-View Selection Trained on Regret
+footer Neural Optimal Spatial Partitioning Engine • Raylib & C++20 • doc/repport/repport_1.tex
+
+top to bottom direction
+
+' ====================================================================
+' ROW 1: FLOW
+' ====================================================================
+package "1. Flow: inputs → stages → verdict" as Row1 #F8FAFC {
+
+    rectangle "Inputs\nidea 14's orbit: 1000 directions\nx 6 shells = 6000 poses, bunny\nper-view costs of 4 entrants" as Inputs #E0F2FE
+
+    package "Baseline (global best and CE arm)" as Baseline #FEE2E2 {
+        rectangle "Global best entrant\n(uniform-grid, lowest mean\ncomposite over the sidecar)" as GBest #FECACA
+        rectangle "CE arm\n(cross-entropy on measured winner,\nsame model and minibatches)" as CEArm #FECACA
+    }
+
+    rectangle "poses\nnosp_datagen --dump-poses" as S1 #BAE6FD
+    rectangle "select\nnosp_structsel: every pose through\nevery entrant -> .nospstruct sidecar" as S2 #BAE6FD
+    rectangle "precheck\nview-dependence index >= 0.05\n(measured 0.4962)" as S3 #7DD3FC
+    rectangle "train\nboth arms x seed x split\n(interleaved, cap_holdout) -> ONNX" as S4 #38BDF8
+    rectangle "score\ndeployed graphs' choices on\nheld-out views, sidecar costs" as S5 #0284C7
+    rectangle "summary\ngate_summary.md, GateSpec" as S6 #0284C7
+    rectangle "Verdict (verdict.json)\n<b>FAIL (0/6)</b>" as Verdict #FEF08A
+
+    Inputs -right-> S1
+    S1 -right-> S2
+    S2 -right-> S3
+    S3 -right-> S4
+    S4 -right-> S5
+    S5 -right-> S6
+    S6 -right-> Verdict : decides
+    Baseline -[hidden]down-> S1
+}
+
+' ====================================================================
+' ROW 2: METHOD
+' ====================================================================
+package "2. Method" as Row2 #F8FAFC {
+
+    package "Selector network (selector_core.py)" as Sel #E0F2FE {
+        rectangle "StructureSelector MLP\npose (4) -> 64 -> 64 -> 4\nReLU; input 'pose', output 'entrant_logits'\nentrants: flatbvh-sah, uniform-grid,\ntinybvh, bvh-index" as SelNet #BAE6FD
+    }
+
+    package "Two losses (same model, same minibatches)" as Loss #E0F2FE {
+        rectangle "ce: cross-entropy on the\nmeasured winner (near-tie = full error)" as CE #7DD3FC
+        rectangle "regret: sum over entrants of\np(e) x (cost_e / min cost - 1)\n(near-tie costs little)" as Reg #38BDF8
+        CE -[hidden]right-> Reg
+    }
+
+    package "Tools" as Tools #E0F2FE {
+        rectangle "nosp_structsel (C++ engine)\nmeasures every cost; this flow traces\nnothing itself; ONNX bound to sidecar" as Struct #0284C7
+    }
+
+    SelNet -right-> CE : logits
+    SelNet -right-> Reg : logits
+    Loss -[hidden]right-> Tools
+}
+
+' ====================================================================
+' ROW 3: GATE AND RESULT
+' ====================================================================
+package "3. Gate and result" as Row3 #F0FDF4 {
+
+    card "Gate (declared, PROVISIONAL)" as GateCard #DCFCE7 {
+        rectangle "For every seed x split (min 6 units):\nregret / global best <= 0.985\nregret / CE <= 1.0\n(held-out views)" as Gate #86EFAC
+    }
+
+    rectangle "<b>Verdict: FAIL (0/6)</b>\nratio vs global best, interleaved seed 1337: 0.96606\nratio vs CE, interleaved seed 1337: 1.00892 > 1\nratio vs CE, cap_holdout seed 1337: 1.00541 > 1" as Result #FCA5A5
+
+    rectangle "Outputs under playground/_output/46_per_view_selection_regret_loss/full/\n06_summary/gate_summary.md, 04_train/, 05_score/, verdict.json" as Outs #BBF7D0
+
+    note right of GateCard
+        <b>Integrity card (2026-11-06):</b> REVIEW,
+        no-fake-data: 1 grandfathered rule-9 hit in
+        an imported tools module (a seeded permutation).
+
+        <b>Latency and size (measured):</b> median
+        15.35 us per pose, ONNX 20,187 bytes.
+    end note
+
+    Gate -right-> Result : compared
+    Result -right-> Outs
+}
+
+Row1 -[hidden]down-> Row2
+Row2 -[hidden]down-> Row3
+
+@enduml

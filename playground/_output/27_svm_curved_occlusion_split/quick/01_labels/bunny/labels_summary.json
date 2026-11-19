@@ -1,0 +1,27 @@
+{
+  "tool": "nosp_svm_surface labels",
+  "mesh": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\external\\3d\\bunny.obj.txt",
+  "meshSha256": "e4bfe098950c61c42190fefe8f23ad7b469da8d5d488c8f8e28a0e0b00c4c88c",
+  "triangles": 4968,
+  "clusters": 78,
+  "views": 48,
+  "resolution": 128,
+  "seed": 1337,
+  "frameRadius": 0.124688089,
+  "meanFrontFacingFraction": 0.450969538,
+  "meanZeroPixelFrontFacingFraction": 0.431551728,
+  "meanCoveredPixels": 2311.10417,
+  "threads": 16,
+  "seconds": 0.0433814,
+  "smoke": false,
+  "winding": {
+    "consistent": true,
+    "outward": true,
+    "flipped": 0,
+    "boundaryEdges": 42,
+    "nonManifoldEdges": 0,
+    "components": 1,
+    "degenerateFaces": 0,
+    "signedVolume": 0.000736621955
+}
+}

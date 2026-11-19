@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NOSP · ideas 134-136 · node pruning</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div id="app">
+  <!-- The title is in the markup so that ../common/nav.js finds it at once and puts its back link above it. -->
+  <header class="g-top">
+    <div class="g-top-text">
+      <h1 class="g-kicker">Ideas 134, 135, 136 · node pruning</h1>
+      <p class="g-lead">A small network looks at where the camera is and tells the GPU which parts of a mesh it can skip, because they cannot be seen from there.</p>
+      <p class="g-net" id="netLine"><strong>Network at run time: yes, once per camera view.</strong> It reads the camera position and marks the tree nodes of the mesh to skip; then the GPU draws the rest. It ran on the CPU, before the timed draw, and its time is not in the result. The rule (134 / 135 / 136) never runs at run time: after training, it only decides if a network is kept or trained again.</p>
+    </div>
+    <button type="button" class="g-btn g-theme" id="themeBtn" title="Switch between the dark and the light theme (remembered)."></button>
+  </header>
+
+  <div class="g-stage" id="stage">
+    <canvas id="renderCanvas" touch-action="none"></canvas>
+    <div class="g-counter" id="counter" aria-live="polite">
+      <div class="g-counter-label">Tree leaf nodes drawn</div>
+      <div class="g-counter-big"><span id="countDrawn">-</span><span class="g-counter-of"> of <span id="countAll">-</span></span></div>
+      <div class="g-counter-line g-skip" id="countSkipped"></div>
+      <div class="g-counter-line" id="countSeen"></div>
+    </div>
+    <ul class="g-legend" id="legend"></ul>
+    <div class="g-hint" id="hint">Drag to turn · scroll to move nearer or farther</div>
+  </div>
+
+  <div class="g-side" id="side">
+    <section class="g-card g-tour" aria-label="Tour">
+      <div class="g-tour-step" id="tourStep"></div>
+      <h2 class="g-tour-title" id="tourTitle"></h2>
+      <p class="g-tour-text" id="tourText"></p>
+      <p class="g-tour-try" id="tourTry"></p>
+      <div class="g-tour-nav">
+        <button type="button" class="g-btn g-big" id="tourBack" title="Go to the previous step of the tour.">‹ Back</button>
+        <button type="button" class="g-btn g-big g-primary" id="tourNext" title="Go to the next step of the tour.">Next ›</button>
+      </div>
+    </section>
+
+    <section class="g-card" aria-label="Controls">
+      <div class="g-field">
+        <span class="g-label">Idea (the rule on top)</span>
+        <div class="g-seg" id="ideaSeg"></div>
+        <p class="g-rule-head">After training, a network is trained again if it decides nothing on:</p>
+        <ol class="g-rule" id="ruleList"></ol>
+        <p class="g-rule-result" id="ruleResult"></p>
+      </div>
+      <div class="g-field">
+        <span class="g-label">What is drawn</span>
+        <div class="g-seg" id="armSeg"></div>
+      </div>
+      <div class="g-field">
+        <span class="g-label">Camera distance</span>
+        <div class="g-seg" id="shellSeg"></div>
+      </div>
+      <div class="g-field">
+        <span class="g-label">Network (trained 3 times per mesh)</span>
+        <div class="g-seg" id="seedSeg"></div>
+        <p class="g-note" id="seedNote"></p>
+      </div>
+      <label class="g-check" title="Show the recorded tree boxes of the mesh at one depth.">
+        <input type="checkbox" id="boxesBox"> Show the tree boxes
+      </label>
+    </section>
+
+    <section class="g-card g-result" aria-label="Result">
+      <div class="g-result-top">
+        <span class="g-pill" id="verdictPill"></span>
+        <span class="g-result-idea" id="resultIdea"></span>
+      </div>
+      <div class="g-headline"><span id="headNum">-</span></div>
+      <p class="g-headline-text" id="headText"></p>
+      <p class="g-warn" id="headWarn" hidden></p>
+      <p class="g-note" id="headNote"></p>
+    </section>
+
+    <details class="g-card g-details" id="details">
+      <summary title="Open or close the tables, per-size numbers, limits and sources.">Details</summary>
+      <div id="detailsBody"></div>
+    </details>
+  </div>
+</div>
+<script type="module" src="js/main.js"></script>
+<script src="../common/nav.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,274 @@
+{
+  "fingerprint": "75c4980d6d7afbfa",
+  "stages": {
+    "bucket": {
+      "outputs": {
+        "buckets_dir": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\37_per_instance_view_bucket\\full\\01_bucket",
+        "build_reports": {
+          "bunny": {
+            "antipodal_diff": 0.08263111374630065,
+            "antipodal_regret": 0.15602178386098853,
+            "best_single_gain": -0.17830174032564994,
+            "best_single_variant": 6,
+            "bucket_bytes": 1090384,
+            "ceiling_gain": -0.09007965529883946,
+            "mean_gain_at_cell_edge": -0.12023848733782477,
+            "mean_gain_at_normal": 0.13673913731791196,
+            "mean_ray": [
+              5990.832812499999,
+              5744.922395833338,
+              6293.013020833332,
+              6116.614583333333,
+              5905.735416666665,
+              5815.951562500002,
+              5729.843749999998,
+              5799.373958333333,
+              5821.836979166671,
+              5957.6052083333325,
+              5891.844791666668,
+              5840.002604166667
+            ],
+            "mesh_sha256": "e4bfe098950c61c42190fefe8f23ad7b469da8d5d488c8f8e28a0e0b00c4c88c",
+            "nearest_gain": -0.09802127238933292,
+            "nearest_regret": 0.007265930834869376,
+            "parity": {
+              "cull_n": 72,
+              "cull_ok": 72,
+              "full": true,
+              "ray_hits": 309,
+              "ray_n": 9216,
+              "ray_ok": 9216
+            },
+            "refused_candidates": 72,
+            "schema": "pivb-build-report-v1",
+            "static_tree_bytes": 150472,
+            "theta_deg": [
+              10.997318638333654,
+              31.4813371223961,
+              27.330621897877016,
+              26.989205659510954,
+              37.744007618902884,
+              43.881867340007354,
+              46.43419869328448,
+              44.73104333321513,
+              42.12152042026834,
+              28.97092269263293,
+              29.866821869967193,
+              34.87466998713913
+            ],
+            "timing": {
+              "build_seconds": 12.4140129
+            },
+            "triangles": 4968
+          },
+          "high_depth_complexity": {
+            "antipodal_diff": 0.08305139424668405,
+            "antipodal_regret": 0.13364464846418866,
+            "best_single_gain": 0.02133864453426038,
+            "best_single_variant": 10,
+            "bucket_bytes": 91616,
+            "ceiling_gain": 0.06266967951472556,
+            "mean_gain_at_cell_edge": 0.03840073914410867,
+            "mean_gain_at_normal": 0.07723037927265844,
+            "mean_ray": [
+              4197.304166666664,
+              4197.449999999997,
+              4177.972395833333,
+              4178.06875,
+              3858.425520833334,
+              3873.630729166666,
+              3858.402083333334,
+              3873.523958333334,
+              3816.089583333331,
+              3816.0947916666673,
+              3815.831770833331,
+              3815.8369791666673
+            ],
+            "mesh_sha256": "8c44b1312f28ba8cc5e298357888559a45ed50a995ab4ee473097ca28d2cf2d8",
+            "nearest_gain": 0.05201692407820368,
+            "nearest_regret": 0.011159119534899415,
+            "parity": {
+              "cull_n": 72,
+              "cull_ok": 72,
+              "full": true,
+              "ray_hits": 572,
+              "ray_n": 9216,
+              "ray_ok": 9216
+            },
+            "refused_candidates": 36,
+            "schema": "pivb-build-report-v1",
+            "static_tree_bytes": 7128,
+            "theta_deg": [
+              23.698701358834615,
+              20.613095185939812,
+              28.4318330963158,
+              22.725661132248835,
+              20.62894214767281,
+              24.298004588334802,
+              23.726836631643025,
+              23.441273395872386,
+              39.08274964056191,
+              36.607451184896824,
+              34.25161224703416,
+              35.69785505284724
+            ],
+            "timing": {
+              "build_seconds": 2.0662756
+            },
+            "triangles": 192
+          },
+          "curved_torus": {
+            "antipodal_diff": 0.08059651498240741,
+            "antipodal_regret": 0.1625643549396244,
+            "best_single_gain": -0.06761852824269199,
+            "best_single_variant": 4,
+            "bucket_bytes": 285024,
+            "ceiling_gain": 0.007379588610174889,
+            "mean_gain_at_cell_edge": -0.06940297486317373,
+            "mean_gain_at_normal": 0.08091468254392549,
+            "mean_ray": [
+              4041.271875,
+              4041.184375,
+              4038.9479166666665,
+              4037.2817708333355,
+              3966.2135416666665,
+              3968.4916666666672,
+              3967.7390625000007,
+              3969.134374999998,
+              4941.117187499999,
+              4941.7265625,
+              4854.781770833335,
+              4849.944791666666
+            ],
+            "mesh_sha256": "14ceb731fbf2b9db10bb3e23b727657b27b58c60dac7782d63cba7721534ab3c",
+            "nearest_gain": -0.023689461703443375,
+            "nearest_regret": 0.03103153640322894,
+            "parity": {
+              "cull_n": 72,
+              "cull_ok": 72,
+              "full": true,
+              "ray_hits": 292,
+              "ray_n": 9216,
+              "ray_ok": 9216
+            },
+            "refused_candidates": 36,
+            "schema": "pivb-build-report-v1",
+            "static_tree_bytes": 20632,
+            "theta_deg": [
+              45.29119529363539,
+              39.967691206854454,
+              38.78304349731901,
+              44.183126726729206,
+              46.30380345778531,
+              44.6787695646252,
+              43.89922971712182,
+              45.409150207639186,
+              7.682238582419707,
+              7.777220573442899,
+              9.81827451737475,
+              11.457967115118667
+            ],
+            "timing": {
+              "build_seconds": 4.0802202
+            },
+            "triangles": 768
+          }
+        }
+      },
+      "seconds": 19.3,
+      "metrics": {
+        "ceiling_gain_mean": -0.006676795724646338
+      },
+      "code_sha256": "52793d21db12883062a18b460b05847da4c1ca1fb3eb5d0d62a798239456fc8c",
+      "finished_utc": "2026-11-05T13:03:35+00:00",
+      "binaries": [
+        {
+          "path": "build/bin/pivb_build.exe",
+          "sha256": "0712002cd48eb219f0fb5fca0424fa4b9d260bd4aeb176609e0086028695da7e",
+          "stage": "bucket"
+        }
+      ]
+    },
+    "bench": {
+      "outputs": {
+        "bench_dir": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\37_per_instance_view_bucket\\full\\02_bench\\bench"
+      },
+      "seconds": 105.9,
+      "metrics": {},
+      "code_sha256": "52793d21db12883062a18b460b05847da4c1ca1fb3eb5d0d62a798239456fc8c",
+      "finished_utc": "2026-11-05T13:05:21+00:00",
+      "binaries": [
+        {
+          "path": "build/bin/pivb_bench.exe",
+          "sha256": "5afc1f83c291f33ac666245c70ffefb8ff764770386ea8753702dc7510d9c734",
+          "stage": "bench"
+        }
+      ]
+    },
+    "gate": {
+      "outputs": {
+        "_decision": {
+          "verdict": "FAIL",
+          "passed": 0,
+          "total": 6,
+          "report": "03_gate/reports/summary.md",
+          "detail": "every held-out scene must satisfy pooled_ray_reduction >= 0.05 and pooled_ray_reduction_vs_c1 >= 0.01 and ray_worse_frac <= 0.01 and cull_worse_frac <= 0.01: 0/6 pass; Provisional: the owner has not confirmed this gate.; REVIEW: the view-table ceiling is below 1 % on ['bunny', 'curved_torus']: these meshes have no view dependence to exploit, whatever the selection rule."
+        },
+        "summary_report": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\37_per_instance_view_bucket\\full\\03_gate\\reports\\summary.md",
+        "gate_rows": [
+          {
+            "unit": "H01",
+            "pooled_ray_reduction": -0.025993074210271194,
+            "pooled_ray_reduction_vs_c1": 0.019508961382938894,
+            "ray_worse_frac": 0.06120911867673051,
+            "cull_worse_frac": -0.17690046793331615
+          },
+          {
+            "unit": "H02",
+            "pooled_ray_reduction": -0.025993074210271194,
+            "pooled_ray_reduction_vs_c1": 0.019508961382938894,
+            "ray_worse_frac": 0.06123751902694052,
+            "cull_worse_frac": -0.17558697346081054
+          },
+          {
+            "unit": "H03",
+            "pooled_ray_reduction": -0.025993074210271194,
+            "pooled_ray_reduction_vs_c1": 0.019508961382938894,
+            "ray_worse_frac": -0.015450792302972749,
+            "cull_worse_frac": 0.037903372839801275
+          },
+          {
+            "unit": "H04",
+            "pooled_ray_reduction": -0.025993074210271194,
+            "pooled_ray_reduction_vs_c1": 0.019508961382938894,
+            "ray_worse_frac": -0.016057580878076405,
+            "cull_worse_frac": 0.03697016913573248
+          },
+          {
+            "unit": "H05",
+            "pooled_ray_reduction": -0.025993074210271194,
+            "pooled_ray_reduction_vs_c1": 0.019508961382938894,
+            "ray_worse_frac": 0.021155536178700585,
+            "cull_worse_frac": 0.05999081351745339
+          },
+          {
+            "unit": "H06",
+            "pooled_ray_reduction": -0.025993074210271194,
+            "pooled_ray_reduction_vs_c1": 0.019508961382938894,
+            "ray_worse_frac": 0.018957235869072164,
+            "cull_worse_frac": 0.06275484736551196
+          }
+        ]
+      },
+      "seconds": 0.0,
+      "metrics": {
+        "pooled_ray_reduction_e1_vs_e0": -0.025993074210271194,
+        "pooled_ray_reduction_e1_vs_c1": 0.019508961382938894,
+        "pooled_ray_e1_vs_c2": -0.042963100945828
+      },
+      "code_sha256": "52793d21db12883062a18b460b05847da4c1ca1fb3eb5d0d62a798239456fc8c",
+      "finished_utc": "2026-11-05T13:05:21+00:00",
+      "binaries": []
+    }
+  }
+}

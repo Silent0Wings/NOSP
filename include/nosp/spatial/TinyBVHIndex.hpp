@@ -49,6 +49,9 @@ private:
     std::shared_ptr<detail::TinyBVHState> state_;
     std::size_t bucketSize_ = 8;
     std::size_t binCount_ = 16;
+
+    /// Read-only node export (VendoredExporters.hpp, defined in TinyBVHIndex.cpp).
+    friend ExportResult ExportTinyBvh(const TinyBVHIndex& index, CountedTree& out);
 };
 
 } // namespace nosp::spatial

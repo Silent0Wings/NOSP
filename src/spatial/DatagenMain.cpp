@@ -14,6 +14,22 @@
 //                and prints its triangle count and bounds, then exits. Creates
 //                no window and collects no dataset (mesh-asset-pipeline).
 //
+//   nosp_datagen --config FILE.json [flags]   (run-config-and-determinism)
+//                FILE is a JSON object of flag names without "--" (string /
+//                number values; true for a switch). Its flags are applied
+//                BEFORE the command-line ones, so defaults < file < command
+//                line whatever the position of --config. Keys starting with
+//                "_" are metadata and ignored. Every successful collection
+//                writes PATH.config.json in this format (without "out"), so
+//                `--config PATH.config.json --out NEW` regenerates the run.
+//                `--key=value` is accepted for every valued flag.
+//                Limits: the radius-mode flags (--radius, --radius-scales,
+//                --radius-range) stay mutually exclusive ACROSS file and
+//                command line (a file with radius-scales plus --radius on the
+//                command line exits 3); --mesh / --poses paths are recorded as
+//                given, so replay from the same directory or pass absolute
+//                paths.
+//
 // Exit codes: 0 = success, 2 = collection/validation failure (including a
 // missing, unreadable or hash-mismatched mesh), 3 = usage error.
 
@@ -21,13 +37,18 @@
 #include "nosp/spatial/DatasetProvenance.hpp"
 #include "nosp/render/MeshAsset.hpp"
 
+#include "nlohmann/json.hpp"
+
 #include <cerrno>
 #include <cmath>
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
+#include <ctime>
 #include <exception>
 #include <filesystem>
+#include <fstream>
+#include <map>
 #include <string>
 #include <vector>
 
@@ -101,7 +122,16 @@ void PrintUsage() {
                  "                   order = path order; Fixed radius only. great_circle[:INCL\n"
                  "                   [:PHASE]] (deg, defaults 0:0) or helix[:TURNS[:BAND]]\n"
                  "                   (defaults 4:80 deg). --views is the pose count.\n"
-                 "  --seed S         scene/orbit determinism seed (default 1337)\n"
+                 "  --fovy D         vertical field of view, degrees, in (1,179) (default 45)\n"
+                 "  --aspect A       ray-grid / viewport aspect in [0.25,4] (default 1)\n"
+                 "  --roll-deg R     camera roll about the view axis, [-180,180] (default 0);\n"
+                 "                   non-zero records basis quaternions. Scatter orbit only\n"
+                 "  --target-offset F  pan the aim point F bounding-sphere radii across the image\n"
+                 "                   plane, [0,2] (default 0); refused if the object leaves the frame\n"
+                 "  --target-bearing-deg B  direction of that pan, [0,360) (default 0)\n"
+                 "  --fit-mode M     fixed_radius (radius = auto-fit at 45 deg whatever --fovy) |\n"
+                 "                   refit (auto-fit recomputed from --fovy; default)\n"
+                 "  --seed S         recorded in the provenance; the Fixed / Shells / LogUniform scatter is deterministic and does not use it\n"
                  "  --checkpoint K   records per checkpoint flush (default 16)\n"
                  "  --poses F        collect exactly the poses of F (the --dump-poses CSV format;\n"
                  "                   its sha256 is recorded in the provenance)\n"
@@ -112,7 +142,12 @@ void PrintUsage() {
                  "                   window and collects no dataset; ignores --out.\n"
                  "  --smoke          smoke test mode: runs collection and cleans up scratch\n"
                  "                   output on exit (no stray artefacts left in build tree)\n"
-                 "  --resume         continue from an existing checkpoint\n");
+                 "  --resume         continue from an existing checkpoint\n"
+                 "  --hier           also write PATH.hier: the NOSPHIE label tree of every view\n"
+                 "                   (HierarchicalLabeler on the same cached ray grid), in pose order.\n"
+                 "                   Resume and checkpoints cover it. Off by default: without it the\n"
+                 "                   .nospds, .ckpt and provenance bytes are unchanged\n"
+                 "  --hier-max-depth D  deepest label tree per view, [1,3] (default 3); needs --hier\n");
 }
 
 [[nodiscard]] bool ParseU32(const char* text, std::uint32_t& out) {
@@ -182,18 +217,154 @@ void PrintUsage() {
            ParseFloat(s.substr(colon + 1).c_str(), hi);
 }
 
-/// --smoke cleanup: the dataset, its checkpoint and its provenance sidecar.
-/// Only reached for paths the startup check proved did not exist beforehand.
+/// PATH.config.json: the replayable flag set of the run that wrote PATH.
+std::filesystem::path ConfigPathFor(const std::filesystem::path& out) {
+    return std::filesystem::path(out.string() + ".config.json");
+}
+
+/// Flags that select a mode or name a scratch output rather than describe the
+/// collection; never written to, nor accepted from, a config file.
+bool IsNonReplayFlag(const std::string& key) {
+    return key == "config" || key == "out" || key == "smoke" || key == "resume" ||
+           key == "check-mesh" || key == "dump-poses" || key == "help";
+}
+
+/// Expands --config FILE (its flags first) and --key=value (two tokens) into
+/// the token list the flag parser reads. Returns false with `err` set on a
+/// usage error.
+[[nodiscard]] bool ExpandArgs(int argc, char** argv, std::vector<std::string>& out, std::string& err) {
+    std::vector<std::string> fromFile;
+    std::vector<std::string> fromCli;
+    bool configSeen = false;
+    for (int i = 1; i < argc; ++i) {
+        std::string arg = argv[i];
+        if (arg == "--config" || arg.rfind("--config=", 0) == 0) {
+            std::string path;
+            if (arg == "--config") {
+                if (i + 1 >= argc) { err = "missing value for --config"; return false; }
+                path = argv[++i];
+            } else {
+                path = arg.substr(std::strlen("--config="));
+            }
+            if (configSeen) { err = "--config may be given once"; return false; }
+            configSeen = true;
+            std::ifstream in(path, std::ios::binary);
+            if (!in) { err = "cannot open --config file: " + path; return false; }
+            nlohmann::json j = nlohmann::json::parse(in, nullptr, /*allow_exceptions=*/false);
+            if (j.is_discarded() || !j.is_object()) {
+                err = "--config file is not a JSON object: " + path;
+                return false;
+            }
+            for (const auto& [key, value] : j.items()) {
+                if (!key.empty() && key[0] == '_') continue; // metadata
+                if (IsNonReplayFlag(key)) {
+                    err = "--config file may not set '" + key + "': " + path;
+                    return false;
+                }
+                if (value.is_boolean()) {
+                    if (value.get<bool>()) fromFile.push_back("--" + key);
+                } else if (value.is_string()) {
+                    fromFile.push_back("--" + key);
+                    fromFile.push_back(value.get<std::string>());
+                } else if (value.is_number()) {
+                    fromFile.push_back("--" + key);
+                    fromFile.push_back(value.dump());
+                } else {
+                    err = "--config key '" + key + "' must be a string, number or true: " + path;
+                    return false;
+                }
+            }
+            continue;
+        }
+        const std::size_t eq = arg.find('=');
+        if (arg.rfind("--", 0) == 0 && eq != std::string::npos) {
+            fromCli.push_back(arg.substr(0, eq));
+            fromCli.push_back(arg.substr(eq + 1));
+        } else {
+            fromCli.push_back(std::move(arg));
+        }
+    }
+    out = std::move(fromFile);
+    out.insert(out.end(), fromCli.begin(), fromCli.end());
+    return true;
+}
+
+/// Writes PATH.config.json: every replayable flag the run used (last value
+/// wins, as in the parser) plus "_"-prefixed metadata the replay ignores.
+[[nodiscard]] bool WriteRunConfig(const std::filesystem::path& out, const std::vector<std::string>& tokens,
+                                  const std::string& gitHead, std::string& err) {
+    std::map<std::string, nlohmann::json> flags;
+    for (std::size_t i = 0; i < tokens.size(); ++i) {
+        if (tokens[i].rfind("--", 0) != 0) continue;
+        const std::string key = tokens[i].substr(2);
+        const bool hasValue = i + 1 < tokens.size() && tokens[i + 1].rfind("--", 0) != 0;
+        if (!IsNonReplayFlag(key)) {
+            flags[key] = hasValue ? nlohmann::json(tokens[i + 1]) : nlohmann::json(true);
+        }
+        if (hasValue) ++i;
+    }
+    nlohmann::json j = nlohmann::json::object();
+    for (const auto& [key, value] : flags) j[key] = value;
+#if defined(_MSC_VER)
+    j["_compiler"] = "MSVC " + std::to_string(_MSC_FULL_VER);
+#elif defined(__clang__) || defined(__GNUC__)
+    j["_compiler"] = std::string(__VERSION__);
+#else
+    j["_compiler"] = "unknown";
+#endif
+    j["_build_git_commit"] = gitHead;
+    const std::time_t now = std::time(nullptr);
+    char stamp[32] = {};
+    std::tm utc{};
+#ifdef _WIN32
+    gmtime_s(&utc, &now);
+#else
+    gmtime_r(&now, &utc);
+#endif
+    std::strftime(stamp, sizeof(stamp), "%Y-%m-%dT%H:%M:%SZ", &utc);
+    j["_written_utc"] = stamp;
+    j["_tool"] = "nosp_datagen";
+    j["_replay"] = "nosp_datagen --config <this file> --out NEW.nospds";
+
+    std::ofstream f(ConfigPathFor(out), std::ios::binary | std::ios::trunc);
+    if (!f) { err = "cannot write " + ConfigPathFor(out).string(); return false; }
+    f << j.dump(2) << '\n';
+    return static_cast<bool>(f);
+}
+
+/// --smoke cleanup: the dataset, its checkpoint and its provenance and config
+/// sidecars. Only reached for paths the startup check proved did not exist.
 void RemoveSmokeScratch(const std::filesystem::path& out) {
     std::error_code ec;
     std::filesystem::remove(out, ec);
     std::filesystem::remove(out.string() + ".ckpt", ec);
     std::filesystem::remove(nosp::spatial::ProvenancePathFor(out), ec);
+    std::filesystem::remove(ConfigPathFor(out), ec);
+    std::filesystem::remove(out.string() + ".hier", ec);
+    std::filesystem::remove(out.string() + ".hier.ckpt", ec);
+    std::filesystem::remove(out.string() + ".hier.journal", ec);
 }
 
 } // namespace
 
-int main(int argc, char** argv) {
+int main(int rawArgc, char** rawArgv) {
+    std::vector<std::string> tokens;
+    {
+        std::string expandErr;
+        if (!ExpandArgs(rawArgc, rawArgv, tokens, expandErr)) {
+            std::fprintf(stderr, "[datagen] %s\n", expandErr.c_str());
+            return 3;
+        }
+    }
+    // The parser below reads argv[1..argc); point it at the expanded tokens.
+    std::vector<char*> argvStore;
+    argvStore.reserve(tokens.size() + 2);
+    argvStore.push_back(rawArgv[0]);
+    for (std::string& t : tokens) argvStore.push_back(t.data());
+    argvStore.push_back(nullptr);
+    const int argc = static_cast<int>(argvStore.size()) - 1;
+    char** argv = argvStore.data();
+
     nosp::spatial::DatasetGenConfig cfg;
     bool outGiven = false;
     bool checkMeshOnly = false;
@@ -203,6 +374,7 @@ int main(int argc, char** argv) {
     bool radiusRangeGiven = false;
     std::string radiusDistArg; // "" or "log-uniform"
     bool smokeMode = false;
+    bool hierDepthGiven = false;
 
     for (int i = 1; i < argc; ++i) {
         const std::string arg = argv[i];
@@ -223,6 +395,40 @@ int main(int argc, char** argv) {
             if (!v) return 3;
             cfg.outputPath = v;
             outGiven = true;
+        } else if (arg == "--fovy" || arg == "--aspect" || arg == "--roll-deg" ||
+                   arg == "--target-offset" || arg == "--target-bearing-deg") {
+            // orbit-target-fov-roll-sweeps: camera dimensions. Validated ranges; a bad
+            // value is a usage error (exit 3), never coerced. Defaults are the
+            // pre-existing constants, so omitting these flags changes no byte.
+            const char* v = needValue(arg.c_str());
+            if (!v) return 3;
+            float x = 0.0f;
+            float lo = 0.0f, hi = 0.0f;
+            bool loOpen = false, hiOpen = false;
+            float* dst = nullptr;
+            if (arg == "--fovy") { dst = &cfg.fovyDeg; lo = 1.0f; hi = 179.0f; loOpen = hiOpen = true; }
+            else if (arg == "--aspect") { dst = &cfg.aspectRatio; lo = 0.25f; hi = 4.0f; }
+            else if (arg == "--roll-deg") { dst = &cfg.rollDeg; lo = -180.0f; hi = 180.0f; }
+            else if (arg == "--target-offset") { dst = &cfg.targetOffsetFrac; lo = 0.0f; hi = 2.0f; }
+            else { dst = &cfg.targetBearingDeg; lo = 0.0f; hi = 360.0f; hiOpen = true; }
+            const bool ok = ParseFloat(v, x) && std::isfinite(x) &&
+                            (loOpen ? x > lo : x >= lo) && (hiOpen ? x < hi : x <= hi);
+            if (!ok) {
+                std::fprintf(stderr, "[datagen] invalid %s value: %s (must be in %c%g, %g%c)\n",
+                             arg.c_str(), v, loOpen ? '(' : '[', double(lo), double(hi), hiOpen ? ')' : ']');
+                return 3;
+            }
+            *dst = x;
+        } else if (arg == "--fit-mode") {
+            const char* v = needValue("--fit-mode");
+            if (!v) return 3;
+            const std::string m = v;
+            if (m == "fixed_radius") cfg.fitMode = nosp::spatial::FitMode::FixedRadius;
+            else if (m == "refit") cfg.fitMode = nosp::spatial::FitMode::Refit;
+            else {
+                std::fprintf(stderr, "[datagen] invalid --fit-mode value: %s (fixed_radius | refit)\n", v);
+                return 3;
+            }
         } else if (arg == "--views") {
             const char* v = needValue("--views");
             if (!v) return 3;
@@ -399,6 +605,16 @@ int main(int argc, char** argv) {
             smokeMode = true;
         } else if (arg == "--resume") {
             cfg.resume = true;
+        } else if (arg == "--hier") {
+            cfg.hierarchical = true;
+        } else if (arg == "--hier-max-depth") {
+            const char* v = needValue("--hier-max-depth");
+            if (!v) return 3;
+            if (!ParseU32(v, cfg.hierMaxDepth) || cfg.hierMaxDepth < 1 || cfg.hierMaxDepth > 3) {
+                std::fprintf(stderr, "[datagen] --hier-max-depth must be in [1, 3], got: %s\n", v);
+                return 3;
+            }
+            hierDepthGiven = true;
         } else if (arg == "--help" || arg == "-h") {
             PrintUsage();
             return 0;
@@ -466,6 +682,10 @@ int main(int argc, char** argv) {
             cfg.outputPath,
             std::filesystem::path(cfg.outputPath.string() + ".ckpt"),
             nosp::spatial::ProvenancePathFor(cfg.outputPath),
+            ConfigPathFor(cfg.outputPath),
+            std::filesystem::path(cfg.outputPath.string() + ".hier"),
+            std::filesystem::path(cfg.outputPath.string() + ".hier.ckpt"),
+            std::filesystem::path(cfg.outputPath.string() + ".hier.journal"),
         };
         for (const std::filesystem::path& p : sidecars) {
             if (std::filesystem::exists(p, ec)) {
@@ -476,6 +696,10 @@ int main(int argc, char** argv) {
                 return 3;
             }
         }
+    }
+    if (hierDepthGiven && !cfg.hierarchical) {
+        std::fprintf(stderr, "[datagen] --hier-max-depth needs --hier\n");
+        return 3;
     }
     // OrbitRig would silently auto-fit a negative radius; reject it here so
     // an impossible config is a usage error, never a silent coercion.
@@ -621,6 +845,22 @@ int main(int argc, char** argv) {
                      static_cast<unsigned long long>(stats.recordsWritten),
                      stats.crc32, stats.elapsedMs,
                      nosp::spatial::ProvenancePathFor(cfg.outputPath).string().c_str());
+
+        if (cfg.hierarchical) {
+            std::fprintf(stderr,
+                         "[datagen] hier: file=%s.hier nodes=%llu crc32=0x%08X root_demoted=%u (labelled this run)\n",
+                         cfg.outputPath.string().c_str(),
+                         static_cast<unsigned long long>(stats.hierNodesWritten), stats.hierCrc32,
+                         stats.hierRootDemoted);
+        }
+
+        std::string configErr;
+        if (!WriteRunConfig(cfg.outputPath, tokens, cfg.buildGitCommit, configErr)) {
+            if (smokeMode) RemoveSmokeScratch(cfg.outputPath);
+            std::fprintf(stderr, "[datagen] FAILED: %s\n", configErr.c_str());
+            return 2;
+        }
+        std::fprintf(stderr, "[datagen] config: %s\n", ConfigPathFor(cfg.outputPath).string().c_str());
 
         if (smokeMode) {
             RemoveSmokeScratch(cfg.outputPath);

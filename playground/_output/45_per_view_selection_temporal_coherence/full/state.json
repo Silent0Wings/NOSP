@@ -1,0 +1,264 @@
+{
+  "fingerprint": "973f8cdd742b5033",
+  "stages": {
+    "paths": {
+      "outputs": {
+        "nominal_poses": {
+          "great_circle": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\45_per_view_selection_temporal_coherence\\full\\01_paths\\nominal_great_circle.csv",
+          "front_arc": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\45_per_view_selection_temporal_coherence\\full\\01_paths\\nominal_front_arc.csv",
+          "revisit": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\45_per_view_selection_temporal_coherence\\full\\01_paths\\nominal_revisit.csv"
+        },
+        "heldout_poses": {
+          "great_circle": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\45_per_view_selection_temporal_coherence\\full\\01_paths\\heldout_great_circle.csv",
+          "front_arc": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\45_per_view_selection_temporal_coherence\\full\\01_paths\\heldout_front_arc.csv",
+          "revisit": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\45_per_view_selection_temporal_coherence\\full\\01_paths\\heldout_revisit.csv"
+        },
+        "heldout_offsets": {
+          "great_circle": [
+            0,
+            699,
+            1371,
+            2084,
+            2700,
+            3357,
+            3923,
+            4606,
+            5247,
+            5923,
+            6604,
+            7171,
+            7740,
+            8444,
+            9025,
+            9806,
+            10382,
+            10924,
+            11654,
+            12314,
+            12954,
+            13780,
+            14444,
+            15118,
+            15863,
+            16400,
+            17009,
+            17766,
+            18403,
+            19103,
+            19770,
+            20492,
+            21232
+          ],
+          "front_arc": [
+            0,
+            699,
+            1371,
+            2084,
+            2700,
+            3357,
+            3923,
+            4606,
+            5247,
+            5923,
+            6604,
+            7171,
+            7740,
+            8444,
+            9025,
+            9806,
+            10382,
+            10924,
+            11654,
+            12314,
+            12954,
+            13780,
+            14444,
+            15118,
+            15863,
+            16400,
+            17009,
+            17766,
+            18403,
+            19103,
+            19770,
+            20492,
+            21232
+          ],
+          "revisit": [
+            0,
+            1403,
+            2748,
+            4169,
+            5400,
+            6712,
+            7845,
+            9211,
+            10489,
+            11841,
+            13201,
+            14338,
+            15473,
+            16882,
+            18041,
+            19603,
+            20756,
+            21839,
+            23296,
+            24617,
+            25897,
+            27548,
+            28875,
+            30225,
+            31714,
+            32787,
+            34003,
+            35519,
+            36793,
+            38191,
+            39525,
+            40972,
+            42450
+          ]
+        },
+        "mesh_radius": 0.12468807998582954,
+        "heldout_seeds": [
+          20000,
+          20001,
+          20002,
+          20003,
+          20004,
+          20005,
+          20006,
+          20007,
+          20008,
+          20009,
+          20010,
+          20011,
+          20012,
+          20013,
+          20014,
+          20015,
+          20016,
+          20017,
+          20018,
+          20019,
+          20020,
+          20021,
+          20022,
+          20023,
+          20024,
+          20025,
+          20026,
+          20027,
+          20028,
+          20029,
+          20030,
+          20031
+        ]
+      },
+      "seconds": 0.9,
+      "metrics": {
+        "heldout_frames_great_circle": 21232,
+        "heldout_frames_front_arc": 21232,
+        "heldout_frames_revisit": 42450
+      },
+      "code_sha256": "a7686ac2a1e15e3e94b8cd444087843654042b89c29009ce627cac08787c0264",
+      "finished_utc": "2026-11-07T21:04:09+00:00",
+      "binaries": [
+        {
+          "path": "build/bin/nosp_swap_scheduler.exe",
+          "sha256": "86cccf853df0d9ae1df13d60b64d6a2f4b81ebb5d729e7b91f57a25f78a40993",
+          "stage": "paths"
+        }
+      ]
+    },
+    "orbit_poses": {
+      "outputs": {
+        "orbit_poses": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\45_per_view_selection_temporal_coherence\\full\\02_orbit_poses\\poses.csv"
+      },
+      "seconds": 0.2,
+      "metrics": {
+        "orbit_poses": 6000
+      },
+      "code_sha256": "a7686ac2a1e15e3e94b8cd444087843654042b89c29009ce627cac08787c0264",
+      "finished_utc": "2026-11-07T21:04:09+00:00",
+      "binaries": [
+        {
+          "path": "build/bin/nosp_datagen.exe",
+          "sha256": "425c141c75cae0891210c0655d7541c44fc77960fe026352b7f8d1ae41872875",
+          "stage": "orbit_poses"
+        }
+      ]
+    },
+    "orbit_select": {
+      "outputs": {
+        "orbit_sidecar": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\45_per_view_selection_temporal_coherence\\full\\03_orbit_select\\structures.nospstruct"
+      },
+      "seconds": 114.6,
+      "metrics": {
+        "orbit_view_dependence_index": 0.3955,
+        "orbit_oracle_gain_pct": 5.693
+      },
+      "code_sha256": "a7686ac2a1e15e3e94b8cd444087843654042b89c29009ce627cac08787c0264",
+      "finished_utc": "2026-11-07T21:06:04+00:00",
+      "binaries": [
+        {
+          "path": "build/bin/nosp_structsel.exe",
+          "sha256": "bbe89e9d701482a2df6dacf2fc2f985325047d174460b1bc3b00c6fe04f523b1",
+          "stage": "orbit_select"
+        }
+      ]
+    },
+    "train": {
+      "outputs": {
+        "models": {
+          "1337": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\45_per_view_selection_temporal_coherence\\full\\04_train\\seed1337\\selector.onnx",
+          "7": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\45_per_view_selection_temporal_coherence\\full\\04_train\\seed7\\selector.onnx",
+          "42": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\45_per_view_selection_temporal_coherence\\full\\04_train\\seed42\\selector.onnx"
+        }
+      },
+      "seconds": 52.9,
+      "metrics": {},
+      "code_sha256": "a7686ac2a1e15e3e94b8cd444087843654042b89c29009ce627cac08787c0264",
+      "finished_utc": "2026-11-07T21:06:57+00:00",
+      "binaries": []
+    },
+    "path_select": {
+      "outputs": {
+        "path_sidecars": {
+          "nominal": {
+            "great_circle": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\45_per_view_selection_temporal_coherence\\full\\05_path_select\\nominal\\great_circle\\structures.nospstruct",
+            "front_arc": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\45_per_view_selection_temporal_coherence\\full\\05_path_select\\nominal\\front_arc\\structures.nospstruct",
+            "revisit": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\45_per_view_selection_temporal_coherence\\full\\05_path_select\\nominal\\revisit\\structures.nospstruct"
+          },
+          "heldout": {
+            "great_circle": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\45_per_view_selection_temporal_coherence\\full\\05_path_select\\heldout\\great_circle\\structures.nospstruct",
+            "front_arc": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\45_per_view_selection_temporal_coherence\\full\\05_path_select\\heldout\\front_arc\\structures.nospstruct",
+            "revisit": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\45_per_view_selection_temporal_coherence\\full\\05_path_select\\heldout\\revisit\\structures.nospstruct"
+          }
+        }
+      },
+      "seconds": 1515.2,
+      "metrics": {},
+      "code_sha256": "a7686ac2a1e15e3e94b8cd444087843654042b89c29009ce627cac08787c0264",
+      "finished_utc": "2026-11-07T21:32:12+00:00",
+      "binaries": [
+        {
+          "path": "build/bin/nosp_structsel.exe",
+          "sha256": "bbe89e9d701482a2df6dacf2fc2f985325047d174460b1bc3b00c6fe04f523b1",
+          "stage": "path_select"
+        }
+      ]
+    },
+    "tune": {
+      "outputs": {
+        "thresholds": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\45_per_view_selection_temporal_coherence\\full\\06_tune\\thresholds.json"
+      },
+      "seconds": 0.2,
+      "metrics": {},
+      "code_sha256": "a7686ac2a1e15e3e94b8cd444087843654042b89c29009ce627cac08787c0264",
+      "finished_utc": "2026-11-07T21:32:12+00:00",
+      "binaries": []
+    }
+  }
+}

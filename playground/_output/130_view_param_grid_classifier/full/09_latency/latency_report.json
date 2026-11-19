@@ -1,0 +1,113 @@
+{
+  "picked": "avx2:1",
+  "backend": "hand-written AVX2 MLP",
+  "threads": 1,
+  "inter_op_threads": null,
+  "provider": "none (native C++)",
+  "precision": "fp32",
+  "batch": 1,
+  "ort_version": "1.30.0",
+  "graph_optimization": "ORT_ENABLE_ALL",
+  "spinning": "off",
+  "io": "IoBinding over pre-allocated buffers",
+  "ftz_daz": true,
+  "pin_core": -1,
+  "timed_region": "features copy + forward + argmax + clipped offset of the class",
+  "selection": {
+    "ort:1#0": {
+      "mean_us": 14.850000000000001,
+      "p50_us": 12.8,
+      "p95_us": 25.4,
+      "p99_us": 27.602,
+      "max_us": 69.0,
+      "calls": 2000,
+      "backend": "ort",
+      "threads": 1,
+      "rows": 600,
+      "max_abs_logit": 0.0,
+      "max_abs_offset": 0.0,
+      "argmax_disagree": 0,
+      "argmax_disagree_clear": 0,
+      "eligible": "ok"
+    },
+    "ort:2#1": {
+      "mean_us": 14.6903,
+      "p50_us": 12.8,
+      "p95_us": 24.0,
+      "p99_us": 29.201999999999998,
+      "max_us": 108.9,
+      "calls": 2000,
+      "backend": "ort",
+      "threads": 2,
+      "rows": 600,
+      "max_abs_logit": 0.0,
+      "max_abs_offset": 0.0,
+      "argmax_disagree": 0,
+      "argmax_disagree_clear": 0,
+      "eligible": "ok"
+    },
+    "ort:4#2": {
+      "mean_us": 14.309299999999999,
+      "p50_us": 12.7,
+      "p95_us": 23.8,
+      "p99_us": 27.1,
+      "max_us": 74.3,
+      "calls": 2000,
+      "backend": "ort",
+      "threads": 4,
+      "rows": 600,
+      "max_abs_logit": 0.0,
+      "max_abs_offset": 0.0,
+      "argmax_disagree": 0,
+      "argmax_disagree_clear": 0,
+      "eligible": "ok"
+    },
+    "avx2:1#3": {
+      "mean_us": 1.7359500000000003,
+      "p50_us": 1.6,
+      "p95_us": 2.2,
+      "p99_us": 2.6,
+      "max_us": 27.5,
+      "calls": 2000,
+      "backend": "avx2",
+      "threads": 1,
+      "rows": 600,
+      "max_abs_logit": 9.53674316e-06,
+      "max_abs_offset": 2.98023224e-07,
+      "argmax_disagree": 0,
+      "argmax_disagree_clear": 0,
+      "eligible": "ok"
+    }
+  },
+  "confirm": {
+    "a": {
+      "mean_us": 2.37,
+      "p50_us": 2.4,
+      "p95_us": 2.7,
+      "p99_us": 2.9,
+      "max_us": 16.0,
+      "calls": 2000
+    },
+    "b": {
+      "mean_us": 2.06175,
+      "p50_us": 2.0,
+      "p95_us": 2.4,
+      "p99_us": 2.5,
+      "max_us": 59.6,
+      "calls": 2000
+    },
+    "aa_p50_ratio": 0.8333333333333334
+  },
+  "python_onnxruntime_1_thread": {
+    "mean_us": 36.40795,
+    "p50_us": 29.5,
+    "p95_us": 57.30499999999999,
+    "p99_us": 66.103,
+    "max_us": 101.5,
+    "calls": 2000
+  },
+  "calls_csv": {
+    "select": "09_latency/select_calls.csv",
+    "confirm": "09_latency/confirm_calls.csv"
+  }
+}

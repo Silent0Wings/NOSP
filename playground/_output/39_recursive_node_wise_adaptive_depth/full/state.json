@@ -1,0 +1,50 @@
+{
+  "fingerprint": "c6d70f1571bf2cb7",
+  "stages": {
+    "dataset": {
+      "outputs": {
+        "dataset": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_cache\\datasets\\bunny_v240_r64_seed1337_fixed.nospds"
+      },
+      "seconds": 0.0,
+      "metrics": {},
+      "code_sha256": "66cbd5322334be71949c41bbd96959d90142a1aa04e365fba72d20474ae207a6",
+      "finished_utc": "2026-11-05T13:00:17+00:00",
+      "binaries": [
+        {
+          "kind": "dataset",
+          "path": "playground/_cache/datasets/bunny_v240_r64_seed1337_fixed.nospds",
+          "sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0",
+          "generator": "build/bin/nosp_datagen.exe",
+          "generator_sha256": "425c141c75cae0891210c0655d7541c44fc77960fe026352b7f8d1ae41872875",
+          "source": "cached",
+          "stage": "dataset"
+        }
+      ]
+    },
+    "labels": {
+      "outputs": {
+        "deep_labels": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\39_recursive_node_wise_adaptive_depth\\full\\02_labels\\deep_labels.csv",
+        "hier": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\39_recursive_node_wise_adaptive_depth\\full\\02_labels\\axis.hier",
+        "view_count": 240
+      },
+      "seconds": 53.5,
+      "metrics": {
+        "labels_checked_against_hier": 1680.0
+      },
+      "code_sha256": "66cbd5322334be71949c41bbd96959d90142a1aa04e365fba72d20474ae207a6",
+      "finished_utc": "2026-11-05T13:01:10+00:00",
+      "binaries": [
+        {
+          "path": "build/bin/x39_adaptive_tree.exe",
+          "sha256": "a9c6dc5c5ca13a2d1401d49dc47591964fd8b9c48068bd949a2b5178b1c1c6eb",
+          "stage": "labels"
+        },
+        {
+          "path": "build/bin/nosp_hier_datagen.exe",
+          "sha256": "379690dfd495be7bba104d8bb207cb6d1f8806b95047ddd9eaec50eb539affb6",
+          "stage": "labels"
+        }
+      ]
+    }
+  }
+}

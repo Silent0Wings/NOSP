@@ -1,0 +1,348 @@
+{
+  "fingerprint": "655fee562cf90a82",
+  "stages": {
+    "pins": {
+      "outputs": {
+        "pins": {
+          "playground/72_baseline_panel/scripts/baseline_panel.py": "bd82332af41efdb0f1b1589b57901b2658748c50f5d547a08ee112347e809a65",
+          "playground/75_root_split_bvh_index/scripts/root_core.py": "ceda20b76b82a454f92b6c2b5e6707575aa2846a2cab2717eab27be6f1d76e47",
+          "playground/73_direction_distance_table/scripts/bar_core.py": "8bae8f06c89f9cb11f320501508cdf234009aac7bb68478759017126d75eabbc",
+          "playground/76_fair_knn_lookup/scripts/knn_core.py": "d8989d4122f6d4b0f5a79bed99271c49658723133e94e586c9593acf0a13a8b6"
+        }
+      },
+      "seconds": 0.0,
+      "metrics": {},
+      "code_sha256": "7c2b310793711db5bc43c98b7b5f30f92bcd4fc7dd2395fd91be28c30a1df003",
+      "finished_utc": "2026-11-09T15:27:11+00:00",
+      "binaries": []
+    },
+    "prepare": {
+      "outputs": {
+        "table": {
+          "lowpoly_9750bf6006a340988972e718f2c262f7": {
+            "category": "lowpoly",
+            "path": "external/downloads/objaverse/meshes/lowpoly_9750bf6006a340988972e718f2c262f7.obj",
+            "sha256": "3ac083f9e134ea75ee0f15716d84805919c4188e1b4bf60bdb60e733565c385d",
+            "triangles": 576
+          },
+          "lowpoly_100ca2e9ec8143f5aebaa95f4feee42b": {
+            "category": "lowpoly",
+            "path": "external/downloads/objaverse/meshes/lowpoly_100ca2e9ec8143f5aebaa95f4feee42b.obj",
+            "sha256": "d0bdcde163e2464c3cdfcbd50a8cde4e18477d7ac39aecc65aade0d265a27e27",
+            "triangles": 1296
+          },
+          "lowpoly_08f98aacb6dd4fe2944db7d93624d12b": {
+            "category": "lowpoly",
+            "path": "external/downloads/objaverse/meshes/lowpoly_08f98aacb6dd4fe2944db7d93624d12b.obj",
+            "sha256": "08bf65b742552d59f3c4e2e72ad96e8ad15efe8acb28e9712884705c6743066e",
+            "triangles": 1864
+          },
+          "thin_de99909c8ede482dbd0e081936c97247": {
+            "category": "thin",
+            "path": "external/downloads/objaverse/meshes/thin_de99909c8ede482dbd0e081936c97247.obj",
+            "sha256": "d0312b6a44859bd71f3b677460df3a5bee2789d41d238e7b89e45f8f7ee5638d",
+            "triangles": 2000
+          },
+          "lowpoly_c789ae2785584256873929f3fd2621a2": {
+            "category": "lowpoly",
+            "path": "external/downloads/objaverse/meshes/lowpoly_c789ae2785584256873929f3fd2621a2.obj",
+            "sha256": "9a0aa33d27526d0bf9225f0503c0dbc3621675e0187fbe0934d040e368e3ca84",
+            "triangles": 2276
+          },
+          "clutter_1060361948a049489e30ecfd98d0fcb0": {
+            "category": "clutter",
+            "path": "external/downloads/objaverse/meshes/clutter_1060361948a049489e30ecfd98d0fcb0.obj",
+            "sha256": "6c1277cb4afbfb506050140cac0d03aa07ffe70bb7e6fb38e00442d0b0eba453",
+            "triangles": 3008
+          },
+          "thin_718f759b61924936997ef0dc0ba0d7a2": {
+            "category": "thin",
+            "path": "external/downloads/objaverse/meshes/thin_718f759b61924936997ef0dc0ba0d7a2.obj",
+            "sha256": "43d77575cf24caecd03dcae1e1f7c400f20c2b4dca7ff9b149c9165b1794aca2",
+            "triangles": 6208
+          },
+          "architecture_d541383370f147bfbbd4930152b15c14": {
+            "category": "architecture",
+            "path": "external/downloads/objaverse/meshes/architecture_d541383370f147bfbbd4930152b15c14.obj",
+            "sha256": "7ffff643d300f226787792e2addd3527ee1bce1d1261371cefdd43f389ef4869",
+            "triangles": 10816
+          },
+          "interior_64566aa3646e4b5e87ec45e7e2775def": {
+            "category": "interior",
+            "path": "external/downloads/objaverse/meshes/interior_64566aa3646e4b5e87ec45e7e2775def.obj",
+            "sha256": "53d3b168591bfe81d04433a6f2baed58dbffd502fa7fbde59189b518abf6cb65",
+            "triangles": 11757
+          },
+          "organic_ce566539ee7c4e2dabe5767154a1cbfc": {
+            "category": "organic",
+            "path": "external/downloads/objaverse/meshes/organic_ce566539ee7c4e2dabe5767154a1cbfc.obj",
+            "sha256": "98e27aeaa07ba68261d890439eb7352d991ca891953be6a334d4f1d1d4735f3d",
+            "triangles": 13332
+          },
+          "interior_e6113364a9ce4495876a15af3e021606": {
+            "category": "interior",
+            "path": "external/downloads/objaverse/meshes/interior_e6113364a9ce4495876a15af3e021606.obj",
+            "sha256": "bc35dc963003fdca5d610322b6aa8e68da365ac205816bc6fb9d856b372bc825",
+            "triangles": 13518
+          },
+          "clutter_cbc1a5745e7b4c2a959eae202d4e08a3": {
+            "category": "clutter",
+            "path": "external/downloads/objaverse/meshes/clutter_cbc1a5745e7b4c2a959eae202d4e08a3.obj",
+            "sha256": "5301264f5d214d4e4395c753646c5930bfd360c0c201569e9958282a338f2c6f",
+            "triangles": 16062
+          },
+          "clutter_ddc4513b011945ca996952bd1ff3204a": {
+            "category": "clutter",
+            "path": "external/downloads/objaverse/meshes/clutter_ddc4513b011945ca996952bd1ff3204a.obj",
+            "sha256": "ee0d9138e50505529907e44de3e1a5f449262253c2449ba4fff2ca6e6f146b6b",
+            "triangles": 20408
+          },
+          "organic_fa01dd548d3e4164bce483005d5c1f49": {
+            "category": "organic",
+            "path": "external/downloads/objaverse/meshes/organic_fa01dd548d3e4164bce483005d5c1f49.obj",
+            "sha256": "97f04573b22e5b67aaaba5821106958c528f36e25efde6903dccc71d5d13ce9d",
+            "triangles": 24148
+          },
+          "interior_8160094ef724462d80ad46660461f5d1": {
+            "category": "interior",
+            "path": "external/downloads/objaverse/meshes/interior_8160094ef724462d80ad46660461f5d1.obj",
+            "sha256": "e82a74bd4e8b5ccd7bea798998d40d53140729b61a91840a8011ddd9ecc2122d",
+            "triangles": 25292
+          },
+          "architecture_c0fb4f8dfd284602971dce611ebf04ec": {
+            "category": "architecture",
+            "path": "external/downloads/objaverse/meshes/architecture_c0fb4f8dfd284602971dce611ebf04ec.obj",
+            "sha256": "5c4ccf597a036b05abaccfa2e21488fe82e08f67e3463bb4ef266aad470e1a0f",
+            "triangles": 29561
+          },
+          "architecture_870f1367c3bd4f5fb2256513cd40402f": {
+            "category": "architecture",
+            "path": "external/downloads/objaverse/meshes/architecture_870f1367c3bd4f5fb2256513cd40402f.obj",
+            "sha256": "d2c18f7e5974c7e5d0046e286e3e213489aa00038c93870ba406ee6387f7a417",
+            "triangles": 32462
+          },
+          "thin_5c833c5c09034a46b928f6fbef3f9999": {
+            "category": "thin",
+            "path": "external/downloads/objaverse/meshes/thin_5c833c5c09034a46b928f6fbef3f9999.obj",
+            "sha256": "fa93e09a128a914864e7dc6395d285b55d109d22f7267b380702d3fb0d693742",
+            "triangles": 43420
+          },
+          "interior_3791a3b9092f42de8fd2cd197fa8d34c": {
+            "category": "interior",
+            "path": "external/downloads/objaverse/meshes/interior_3791a3b9092f42de8fd2cd197fa8d34c.obj",
+            "sha256": "aaae6aba2dc8affd31113af61e9d351be182f10ffc25c06ab7f92a9a45974c55",
+            "triangles": 45114
+          },
+          "clutter_17364d5099134979b6e54df14195d851": {
+            "category": "clutter",
+            "path": "external/downloads/objaverse/meshes/clutter_17364d5099134979b6e54df14195d851.obj",
+            "sha256": "8a0352dbe6ee862b3fbbee10f129c22ee6327c16023685c0af1ce56b5596f3e8",
+            "triangles": 51120
+          },
+          "thin_84d49dc0a9214b17ad48eda985f80dea": {
+            "category": "thin",
+            "path": "external/downloads/objaverse/meshes/thin_84d49dc0a9214b17ad48eda985f80dea.obj",
+            "sha256": "0792fd0d43db4ac42b56493ae1e84f91de4d29e79e11d68c4ee00d13ffc2489d",
+            "triangles": 73598
+          },
+          "architecture_db92d31d66a24188a6ce2edf806f36a8": {
+            "category": "architecture",
+            "path": "external/downloads/objaverse/meshes/architecture_db92d31d66a24188a6ce2edf806f36a8.obj",
+            "sha256": "f40c509e5d67e8adc9df929ab25bc70f31d72aee23ac6c8dfd690207d70739f8",
+            "triangles": 82574
+          },
+          "organic_cefd12d475764ecd9b21c6abdb77d7eb": {
+            "category": "organic",
+            "path": "external/downloads/objaverse/meshes/organic_cefd12d475764ecd9b21c6abdb77d7eb.obj",
+            "sha256": "89fc4a6eb01155758d5a7655975b6468bae47f15f809b611538f15ad69b9b699",
+            "triangles": 86328
+          },
+          "organic_8a41705977b44e3f9fe3393b9dccc226": {
+            "category": "organic",
+            "path": "external/downloads/objaverse/meshes/organic_8a41705977b44e3f9fe3393b9dccc226.obj",
+            "sha256": "d6ceed43a2e99d627cf9f251be69785557d00a85f9f7e67db624c6284cda9116",
+            "triangles": 100000
+          },
+          "uneven_detail_scene": {
+            "category": "generated",
+            "path": "playground/_output/78_root_bvh_wider_meshes/quick/02_prepare/uneven_detail_scene/uneven_detail_scene.obj",
+            "sha256": "0eda51c6af6ae097b8e03e5121b8031d73d5be9c3b250cda255fc0dab87269c3",
+            "triangles": 5776
+          }
+        },
+        "scene": {
+          "name": "uneven_detail_scene",
+          "triangles": 5776,
+          "sha256": "0eda51c6af6ae097b8e03e5121b8031d73d5be9c3b250cda255fc0dab87269c3",
+          "diagonal": 0.24937617471999787,
+          "diagonal_source": "external/3d/bunny.obj.txt",
+          "diagonal_source_sha256": "e4bfe098950c61c42190fefe8f23ad7b469da8d5d488c8f8e28a0e0b00c4c88c",
+          "path": "playground/_output/78_root_bvh_wider_meshes/quick/02_prepare/uneven_detail_scene/uneven_detail_scene.obj"
+        },
+        "missing": [],
+        "generator": "nosp_datagen.exe"
+      },
+      "seconds": 0.3,
+      "metrics": {
+        "meshes_in_table": 25,
+        "meshes_missing_files": 0
+      },
+      "code_sha256": "7c2b310793711db5bc43c98b7b5f30f92bcd4fc7dd2395fd91be28c30a1df003",
+      "finished_utc": "2026-11-09T15:27:12+00:00",
+      "binaries": []
+    },
+    "measure": {
+      "outputs": {
+        "measured": {
+          "lowpoly_9750bf6006a340988972e718f2c262f7": {
+            "dir": "03_measure/lowpoly_9750bf6006a340988972e718f2c262f7",
+            "triangles": 576,
+            "category": "lowpoly",
+            "views": 1440,
+            "datagen_seconds": 13.9,
+            "datagen_cached": false,
+            "poses_seconds": 0.2,
+            "panel_seconds": 7.1,
+            "tool_seconds": 8.1,
+            "seconds": 29.4,
+            "dataset": "C:/Users/Gica/Github_Clones/NOSP-/playground/_cache/datasets/lowpoly_9750bf6006a340988972e718f2c262f7_3ac083f9_v240_r64_seed1337_shells0.4-0.6-1-2-4-8.nospds",
+            "parity_error_plain": 0.0,
+            "parity_error_sah": 1.9384578386905105e-09,
+            "rejected_cells": 48960
+          },
+          "lowpoly_100ca2e9ec8143f5aebaa95f4feee42b": {
+            "dir": "03_measure/lowpoly_100ca2e9ec8143f5aebaa95f4feee42b",
+            "triangles": 1296,
+            "category": "lowpoly",
+            "views": 1440,
+            "datagen_seconds": 20.4,
+            "datagen_cached": false,
+            "poses_seconds": 0.1,
+            "panel_seconds": 14.1,
+            "tool_seconds": 9.7,
+            "seconds": 44.3,
+            "dataset": "C:/Users/Gica/Github_Clones/NOSP-/playground/_cache/datasets/lowpoly_100ca2e9ec8143f5aebaa95f4feee42b_d0bdcde1_v240_r64_seed1337_shells0.4-0.6-1-2-4-8.nospds",
+            "parity_error_plain": 0.0,
+            "parity_error_sah": 5.102096523046384e-10,
+            "rejected_cells": 66240
+          },
+          "lowpoly_08f98aacb6dd4fe2944db7d93624d12b": {
+            "dir": "03_measure/lowpoly_08f98aacb6dd4fe2944db7d93624d12b",
+            "triangles": 1864,
+            "category": "lowpoly",
+            "views": 1440,
+            "datagen_seconds": 24.0,
+            "datagen_cached": false,
+            "poses_seconds": 0.7,
+            "panel_seconds": 22.8,
+            "tool_seconds": 16.8,
+            "seconds": 64.3,
+            "dataset": "C:/Users/Gica/Github_Clones/NOSP-/playground/_cache/datasets/lowpoly_08f98aacb6dd4fe2944db7d93624d12b_08bf65b7_v240_r64_seed1337_shells0.4-0.6-1-2-4-8.nospds",
+            "parity_error_plain": 0.0,
+            "parity_error_sah": 5.048727880208048e-09,
+            "rejected_cells": 69120
+          }
+        },
+        "skipped": []
+      },
+      "seconds": 138.2,
+      "metrics": {
+        "meshes_measured": 3,
+        "meshes_skipped": 0
+      },
+      "code_sha256": "7c2b310793711db5bc43c98b7b5f30f92bcd4fc7dd2395fd91be28c30a1df003",
+      "finished_utc": "2026-11-09T15:29:30+00:00",
+      "binaries": [
+        {
+          "path": "build/bin/nosp_datagen.exe",
+          "sha256": "425c141c75cae0891210c0655d7541c44fc77960fe026352b7f8d1ae41872875",
+          "stage": "measure"
+        },
+        {
+          "kind": "dataset",
+          "path": "playground/_cache/datasets/lowpoly_9750bf6006a340988972e718f2c262f7_3ac083f9_v240_r64_seed1337_shells0.4-0.6-1-2-4-8.nospds",
+          "sha256": "7a9acc5b63590beb90bf2ba6eb54e31da581fb700dbe7d95c85c3e059afbcecd",
+          "generator": "build/bin/nosp_datagen.exe",
+          "generator_sha256": "425c141c75cae0891210c0655d7541c44fc77960fe026352b7f8d1ae41872875",
+          "source": "generated",
+          "stage": "measure"
+        },
+        {
+          "path": "build/bin/nosp_structsel.exe",
+          "sha256": "bbe89e9d701482a2df6dacf2fc2f985325047d174460b1bc3b00c6fe04f523b1",
+          "stage": "measure"
+        },
+        {
+          "path": "build-variants/x72/bin/nosp_x72_lbvh.exe",
+          "sha256": "267fe83933bd76aef44fbe95090e0d6315c174ca29779e00dc7739d000c968f2",
+          "stage": "measure"
+        },
+        {
+          "path": "build-variants/x75/bin/nosp_x75_root_bvh.exe",
+          "sha256": "57f5203c34a2d99ee46b42fbbf03ea5fd55cfb58357223a22939ab467f2bfb4c",
+          "stage": "measure"
+        },
+        {
+          "kind": "dataset",
+          "path": "playground/_cache/datasets/lowpoly_100ca2e9ec8143f5aebaa95f4feee42b_d0bdcde1_v240_r64_seed1337_shells0.4-0.6-1-2-4-8.nospds",
+          "sha256": "7799c339cd968cee236de3fa044757d8f18bdd05594fc82646d7530372ccb03d",
+          "generator": "build/bin/nosp_datagen.exe",
+          "generator_sha256": "425c141c75cae0891210c0655d7541c44fc77960fe026352b7f8d1ae41872875",
+          "source": "generated",
+          "stage": "measure"
+        },
+        {
+          "kind": "dataset",
+          "path": "playground/_cache/datasets/lowpoly_08f98aacb6dd4fe2944db7d93624d12b_08bf65b7_v240_r64_seed1337_shells0.4-0.6-1-2-4-8.nospds",
+          "sha256": "280809eb187e7f0ec6fbac4caf57fb5f33c94e4c89341df93ba0b1047a2cff44",
+          "generator": "build/bin/nosp_datagen.exe",
+          "generator_sha256": "425c141c75cae0891210c0655d7541c44fc77960fe026352b7f8d1ae41872875",
+          "source": "generated",
+          "stage": "measure"
+        }
+      ]
+    },
+    "score": {
+      "outputs": {
+        "scores": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\78_root_bvh_wider_meshes\\quick\\04_score\\scores.json"
+      },
+      "seconds": 16.5,
+      "metrics": {
+        "ratio_vs_sah_lowpoly_9750bf6006a340988972e718f2c262f7": 0.9372484,
+        "ci_upper_lowpoly_9750bf6006a340988972e718f2c262f7": 0.946281676,
+        "panel_beaten_fraction_lowpoly_9750bf6006a340988972e718f2c262f7": 1.0,
+        "ratio_vs_bvh_index_lowpoly_9750bf6006a340988972e718f2c262f7": 0.962077785,
+        "ratio_vs_best_fixed_lowpoly_9750bf6006a340988972e718f2c262f7": 0.960825848,
+        "ratio_vs_sah_lowpoly_100ca2e9ec8143f5aebaa95f4feee42b": 1.002302741,
+        "ci_upper_lowpoly_100ca2e9ec8143f5aebaa95f4feee42b": 1.010736561,
+        "panel_beaten_fraction_lowpoly_100ca2e9ec8143f5aebaa95f4feee42b": 0.625,
+        "ratio_vs_bvh_index_lowpoly_100ca2e9ec8143f5aebaa95f4feee42b": 0.813433588,
+        "ratio_vs_best_fixed_lowpoly_100ca2e9ec8143f5aebaa95f4feee42b": 1.002397836,
+        "ratio_vs_sah_lowpoly_08f98aacb6dd4fe2944db7d93624d12b": 0.973101875,
+        "ci_upper_lowpoly_08f98aacb6dd4fe2944db7d93624d12b": 0.979504165,
+        "panel_beaten_fraction_lowpoly_08f98aacb6dd4fe2944db7d93624d12b": 1.0,
+        "ratio_vs_bvh_index_lowpoly_08f98aacb6dd4fe2944db7d93624d12b": 0.997633036,
+        "ratio_vs_best_fixed_lowpoly_08f98aacb6dd4fe2944db7d93624d12b": 1.001073429
+      },
+      "code_sha256": "7c2b310793711db5bc43c98b7b5f30f92bcd4fc7dd2395fd91be28c30a1df003",
+      "finished_utc": "2026-11-09T15:29:46+00:00",
+      "binaries": []
+    },
+    "summary": {
+      "outputs": {
+        "_decision": {
+          "verdict": "FAIL",
+          "passed": 1,
+          "total": 3,
+          "report": "05_summary/gate_summary.md",
+          "detail": "every mesh must satisfy ratio_vs_sah < 1 and ci_upper < 1 and panel_beaten_fraction > 0.5 and ratio_vs_bvh_index < 1 and ratio_vs_best_fixed < 1: 1/3 pass; Gate declared before any code or run (plan_root_bvh_wider_meshes.md section 2)"
+        }
+      },
+      "seconds": 0.0,
+      "metrics": {},
+      "code_sha256": "7c2b310793711db5bc43c98b7b5f30f92bcd4fc7dd2395fd91be28c30a1df003",
+      "finished_utc": "2026-11-09T15:29:46+00:00",
+      "binaries": []
+    }
+  }
+}

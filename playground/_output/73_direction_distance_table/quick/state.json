@@ -1,0 +1,64 @@
+{
+  "fingerprint": "df8c9c484c91a097",
+  "stages": {
+    "pins": {
+      "outputs": {
+        "pins": "ok",
+        "reused": [
+          "56_classifier_vs_sah/scripts/classifier_core.py",
+          "69_classifier_onion_cache/scripts/cache_core.py",
+          "65_structure_bucket_table/scripts/table_core.py"
+        ]
+      },
+      "seconds": 0.0,
+      "metrics": {},
+      "code_sha256": "71abb1926d83290d66a2228b0ee9b3cc16d6be83eac63f4e5fbfd0d58466d381",
+      "finished_utc": "2026-11-09T07:18:52+00:00",
+      "binaries": []
+    },
+    "score": {
+      "outputs": {
+        "scores": "C:/Users/Gica/Github_Clones/NOSP-/playground/_output/73_direction_distance_table/quick/02_score/scores.json",
+        "scored": [
+          "high_depth_complexity",
+          "elongated_diagonal",
+          "ellipsoid_cluster"
+        ],
+        "skipped": []
+      },
+      "seconds": 0.4,
+      "metrics": {
+        "ratio_vs_sah_high_depth_complexity": 0.955029,
+        "ci_upper_high_depth_complexity": 0.96515,
+        "panel_beaten_fraction_high_depth_complexity": 1.0,
+        "ratio_vs_sah_elongated_diagonal": 0.994153,
+        "ci_upper_elongated_diagonal": 0.99622,
+        "panel_beaten_fraction_elongated_diagonal": 0.75,
+        "ratio_vs_sah_ellipsoid_cluster": 0.961448,
+        "ci_upper_ellipsoid_cluster": 0.966175,
+        "panel_beaten_fraction_ellipsoid_cluster": 1.0,
+        "meshes_scored": 3,
+        "meshes_skipped": 0
+      },
+      "code_sha256": "71abb1926d83290d66a2228b0ee9b3cc16d6be83eac63f4e5fbfd0d58466d381",
+      "finished_utc": "2026-11-09T07:18:53+00:00",
+      "binaries": []
+    },
+    "summary": {
+      "outputs": {
+        "_decision": {
+          "verdict": "PASS",
+          "passed": 3,
+          "total": 3,
+          "report": "03_summary/gate_summary.md",
+          "detail": "every mesh must satisfy ratio_vs_sah < 1 and ci_upper < 1 and panel_beaten_fraction > 0.5: 3/3 pass; Gate declared before any code or run (plan_enhance_top_ideas.md, section 2; owner rounds 14 and 15)"
+        }
+      },
+      "seconds": 0.0,
+      "metrics": {},
+      "code_sha256": "71abb1926d83290d66a2228b0ee9b3cc16d6be83eac63f4e5fbfd0d58466d381",
+      "finished_utc": "2026-11-09T07:18:53+00:00",
+      "binaries": []
+    }
+  }
+}

@@ -1,0 +1,32 @@
+data:
+  batch_size: 64
+  dataset: .ignore/benchmark_results/m1_dataset_16000.nospds
+  distance_multiplier: 1.0
+  soft_label_tau: 0.5
+encoding:
+  L: 6
+  ablation: false
+  enabled: true
+logging:
+  out_dir: .ignore/training_runs
+  tensorboard: false
+loss:
+  kind: expected_cost
+  lambda_offset: 1.0
+  tau: 0.5
+model:
+  depth: 4
+  fourier_L: 6
+  hidden_width: 128
+  kind: resmlp
+name: model1_generalizer
+optim:
+  epochs: 100
+  lr: 0.001
+  monitor: val_loss
+  patience: 20
+  weight_decay: 0.0001
+seed: 1337
+split:
+  cap_threshold: 0.7
+  strategy: interleaved

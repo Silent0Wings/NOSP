@@ -1,0 +1,272 @@
+{
+  "fingerprint": "98bbee5b1b972439",
+  "stages": {
+    "build": {
+      "outputs": {
+        "tool": "build-variants/x86/bin/nosp_x86_wide_timer.exe",
+        "pin_digests": {
+          "playground/80_root_bvh_retime/scripts/run_flow.py": "77caf43f41ccd1ab1b8e03ce52f8ebe0f639b619d2cb3dc38a741bec64fcdaf2",
+          "playground/80_root_bvh_retime/scripts/retime_core.py": "6a8ff7201627cfc21f63270c8bea84fb51c0df8b7e974b50b12b5d5579f1c073",
+          "playground/78_root_bvh_wider_meshes/scripts/run_flow.py": "b44fce655940353d80aed6d013407345d0797bd0fa879a72c1505f31e69e2c66",
+          "playground/78_root_bvh_wider_meshes/scripts/wider_core.py": "130122cf6446a5d3cf92a49e6012fde2ce07d86adfd8dd5cb339294b327af650",
+          "playground/77_root_bvh_timing/scripts/timing_core.py": "be3e85319705e7e979c602addaca219f28d04614c6efeeeb07afccffd9a2b0cf",
+          "playground/73_direction_distance_table/scripts/bar_core.py": "8bae8f06c89f9cb11f320501508cdf234009aac7bb68478759017126d75eabbc",
+          "playground/76_fair_knn_lookup/scripts/knn_core.py": "d8989d4122f6d4b0f5a79bed99271c49658723133e94e586c9593acf0a13a8b6",
+          "playground/56_classifier_vs_sah/scripts/classifier_core.py": "1a6034337ab47667a3757a9244d29889dcb44f7242671c8426b5e8f48e40edd9",
+          "playground/75_root_split_bvh_index/scripts/root_core.py": "ceda20b76b82a454f92b6c2b5e6707575aa2846a2cab2717eab27be6f1d76e47",
+          "playground/81_root_bvh_time_wider/scripts/sweep_core.py": "ef2de847fb4d9ee9c3d894edd36f79a0135feaae23f9be080835d86d7be01fb6",
+          "playground/72_baseline_panel/scripts/baseline_panel.py": "bd82332af41efdb0f1b1589b57901b2658748c50f5d547a08ee112347e809a65",
+          "playground/69_classifier_onion_cache/scripts/cache_core.py": "6ded01f3e06bb639ede56fd2a3cb36782e956a15d571c681a5495cdf1079e1ce",
+          "playground/80_root_bvh_retime/configs/timing.json": "62e6bf36737406dc684dac2326aa62ad76a6617553de522c92fb7c58030dc9cd",
+          "playground/78_root_bvh_wider_meshes/configs/meshes.json": "6f726a08c31d7de51129560892b85916c330ff5e7fa88cfb3203433d848b9412",
+          "playground/78_root_bvh_wider_meshes/configs/wider.json": "8859eb2a4cc220ddb7b6da1fe564bb12729c8ad2151f2545868cf62bc6ee9adb"
+        }
+      },
+      "seconds": 2.5,
+      "metrics": {},
+      "code_sha256": "9f447799928b8107160979b3d9979c4c2109d2855149f01cbd09e8a55d86b1cb",
+      "finished_utc": "2026-11-11T01:31:13+00:00",
+      "binaries": [
+        {
+          "path": "build-variants/x86/bin/nosp_x86_wide_timer.exe",
+          "sha256": "43a5d865be93d1687420fd223a1ccfdee1d9852a4976e24d0a4370790cfc852f",
+          "stage": "build"
+        }
+      ]
+    },
+    "time": {
+      "outputs": {
+        "measured": {
+          "high_depth_complexity": {
+            "dir": "02_time/high_depth_complexity",
+            "seconds": 17.3,
+            "repeats": 50,
+            "views": 216,
+            "rays": 64,
+            "seed": 20261117,
+            "mesh": "high_depth_complexity",
+            "mismatches": {
+              "sah": 0,
+              "sah_b": 0,
+              "plain": 0,
+              "tb_bvh": 0,
+              "tb_bvh8": 0
+            }
+          },
+          "elongated_diagonal": {
+            "dir": "02_time/elongated_diagonal",
+            "seconds": 11.8,
+            "repeats": 50,
+            "views": 216,
+            "rays": 64,
+            "seed": 20261117,
+            "mesh": "elongated_diagonal",
+            "mismatches": {
+              "sah": 0,
+              "sah_b": 0,
+              "plain": 0,
+              "tb_bvh": 0,
+              "tb_bvh8": 0
+            }
+          },
+          "ellipsoid_cluster": {
+            "dir": "02_time/ellipsoid_cluster",
+            "seconds": 20.2,
+            "repeats": 50,
+            "views": 216,
+            "rays": 64,
+            "seed": 20261117,
+            "mesh": "ellipsoid_cluster",
+            "mismatches": {
+              "sah": 0,
+              "sah_b": 0,
+              "plain": 0,
+              "tb_bvh": 0,
+              "tb_bvh8": 0
+            }
+          },
+          "curved_torus": {
+            "dir": "02_time/curved_torus",
+            "seconds": 25.6,
+            "repeats": 50,
+            "views": 216,
+            "rays": 64,
+            "seed": 20261117,
+            "mesh": "curved_torus",
+            "mismatches": {
+              "sah": 0,
+              "sah_b": 0,
+              "plain": 0,
+              "tb_bvh": 0,
+              "tb_bvh8": 0
+            }
+          },
+          "suzane_lvl_1": {
+            "dir": "02_time/suzane_lvl_1",
+            "seconds": 27.6,
+            "repeats": 50,
+            "views": 216,
+            "rays": 64,
+            "seed": 20261117,
+            "mesh": "suzane_lvl_1",
+            "mismatches": {
+              "sah": 0,
+              "sah_b": 0,
+              "plain": 0,
+              "tb_bvh": 0,
+              "tb_bvh8": 1
+            }
+          },
+          "bunny": {
+            "dir": "02_time/bunny",
+            "seconds": 37.0,
+            "repeats": 50,
+            "views": 216,
+            "rays": 64,
+            "seed": 20261117,
+            "mesh": "bunny",
+            "mismatches": {
+              "sah": 0,
+              "sah_b": 0,
+              "plain": 0,
+              "tb_bvh": 0,
+              "tb_bvh8": 0
+            }
+          },
+          "dragon_res4": {
+            "dir": "02_time/dragon_res4",
+            "seconds": 36.5,
+            "repeats": 50,
+            "views": 216,
+            "rays": 64,
+            "seed": 20261117,
+            "mesh": "dragon_res4",
+            "mismatches": {
+              "sah": 0,
+              "sah_b": 0,
+              "plain": 0,
+              "tb_bvh": 0,
+              "tb_bvh8": 0
+            }
+          },
+          "dragon_res3": {
+            "dir": "02_time/dragon_res3",
+            "seconds": 44.8,
+            "repeats": 50,
+            "views": 216,
+            "rays": 64,
+            "seed": 20261117,
+            "mesh": "dragon_res3",
+            "mismatches": {
+              "sah": 0,
+              "sah_b": 0,
+              "plain": 0,
+              "tb_bvh": 0,
+              "tb_bvh8": 0
+            }
+          },
+          "crytek_sponza": {
+            "dir": "02_time/crytek_sponza",
+            "seconds": 69.2,
+            "repeats": 50,
+            "views": 216,
+            "rays": 64,
+            "seed": 20261117,
+            "mesh": "crytek_sponza",
+            "mismatches": {
+              "sah": 0,
+              "sah_b": 0,
+              "plain": 0,
+              "tb_bvh": 0,
+              "tb_bvh8": 2
+            }
+          }
+        }
+      },
+      "seconds": 290.1,
+      "metrics": {
+        "seconds_high_depth_complexity": 17.3,
+        "seconds_elongated_diagonal": 11.8,
+        "seconds_ellipsoid_cluster": 20.2,
+        "seconds_curved_torus": 25.6,
+        "seconds_suzane_lvl_1": 27.6,
+        "seconds_bunny": 37.0,
+        "seconds_dragon_res4": 36.5,
+        "seconds_dragon_res3": 44.8,
+        "seconds_crytek_sponza": 69.2
+      },
+      "code_sha256": "9f447799928b8107160979b3d9979c4c2109d2855149f01cbd09e8a55d86b1cb",
+      "finished_utc": "2026-11-11T01:36:03+00:00",
+      "binaries": [
+        {
+          "path": "build-variants/x86/bin/nosp_x86_wide_timer.exe",
+          "sha256": "43a5d865be93d1687420fd223a1ccfdee1d9852a4976e24d0a4370790cfc852f",
+          "stage": "time"
+        }
+      ]
+    },
+    "score": {
+      "outputs": {
+        "scores": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\86_wide_bvh_cpu\\full\\03_score\\scores.json"
+      },
+      "seconds": 0.3,
+      "metrics": {
+        "ratio_vs_sah_high_depth_complexity": 0.371471997,
+        "ci_upper_vs_sah_high_depth_complexity": 0.373435505,
+        "aa_ratio_high_depth_complexity": 0.999826984,
+        "aa_half_width_high_depth_complexity": 0.000757131,
+        "ratio_vs_sah_elongated_diagonal": 0.398390944,
+        "ci_upper_vs_sah_elongated_diagonal": 0.402645114,
+        "aa_ratio_elongated_diagonal": 1.000082715,
+        "aa_half_width_elongated_diagonal": 0.000609711,
+        "ratio_vs_sah_ellipsoid_cluster": 0.347897923,
+        "ci_upper_vs_sah_ellipsoid_cluster": 0.3501746,
+        "aa_ratio_ellipsoid_cluster": 1.00006567,
+        "aa_half_width_ellipsoid_cluster": 0.000774033,
+        "ratio_vs_sah_curved_torus": 0.342097729,
+        "ci_upper_vs_sah_curved_torus": 0.343881937,
+        "aa_ratio_curved_torus": 1.000498507,
+        "aa_half_width_curved_torus": 0.000975197,
+        "ratio_vs_sah_suzane_lvl_1": 0.301424191,
+        "ci_upper_vs_sah_suzane_lvl_1": 0.303315758,
+        "aa_ratio_suzane_lvl_1": 1.000223719,
+        "aa_half_width_suzane_lvl_1": 0.001254881,
+        "ratio_vs_sah_bunny": 0.295908245,
+        "ci_upper_vs_sah_bunny": 0.297849943,
+        "aa_ratio_bunny": 0.999176535,
+        "aa_half_width_bunny": 0.001706311,
+        "ratio_vs_sah_dragon_res4": 0.307394375,
+        "ci_upper_vs_sah_dragon_res4": 0.309281299,
+        "aa_ratio_dragon_res4": 0.999198705,
+        "aa_half_width_dragon_res4": 0.001186329,
+        "ratio_vs_sah_dragon_res3": 0.315756685,
+        "ci_upper_vs_sah_dragon_res3": 0.318974963,
+        "aa_ratio_dragon_res3": 0.99883599,
+        "aa_half_width_dragon_res3": 0.002654096,
+        "ratio_vs_sah_crytek_sponza": 0.231871354,
+        "ci_upper_vs_sah_crytek_sponza": 0.233587924,
+        "aa_ratio_crytek_sponza": 1.000561117,
+        "aa_half_width_crytek_sponza": 0.00167425
+      },
+      "code_sha256": "9f447799928b8107160979b3d9979c4c2109d2855149f01cbd09e8a55d86b1cb",
+      "finished_utc": "2026-11-11T01:36:03+00:00",
+      "binaries": []
+    },
+    "summary": {
+      "outputs": {
+        "_decision": {
+          "verdict": "PASS",
+          "passed": 9,
+          "total": 9,
+          "report": "04_summary/gate_summary.md",
+          "detail": "every mesh must satisfy ratio_vs_sah < 1 and ci_upper_vs_sah < 1: 9/9 pass; Gate declared before any code or run (plan_wide_bvh_cpu.md section 2)"
+        }
+      },
+      "seconds": 0.0,
+      "metrics": {},
+      "code_sha256": "9f447799928b8107160979b3d9979c4c2109d2855149f01cbd09e8a55d86b1cb",
+      "finished_utc": "2026-11-11T01:36:03+00:00",
+      "binaries": []
+    }
+  }
+}

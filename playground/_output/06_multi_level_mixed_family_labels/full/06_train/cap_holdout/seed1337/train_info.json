@@ -1,11 +1,11 @@
 {
   "seed": 1337,
-  "onnx": "C:\\Users\\silent\\Github\\NOSP-\\playground\\_output\\06_multi_level_mixed_family_labels\\full\\06_train\\cap_holdout\\seed1337\\tree.onnx",
-  "stats": "C:\\Users\\silent\\Github\\NOSP-\\playground\\_output\\06_multi_level_mixed_family_labels\\full\\06_train\\cap_holdout\\seed1337\\norm_stats.json",
+  "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\06_multi_level_mixed_family_labels\\full\\06_train\\cap_holdout\\seed1337\\tree.onnx",
+  "stats": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\06_multi_level_mixed_family_labels\\full\\06_train\\cap_holdout\\seed1337\\norm_stats.json",
   "train_views": 680,
   "val_views": 170,
   "epochs": 200,
-  "final_train_loss": 2.131720655104693,
+  "final_train_loss": 2.1503720311557544,
   "features": "direction_logdist_rot6d",
   "loss": "bce(present) + ce(family) + ce(index) + T_WEIGHT * mse(t), on label-present slots",
   "t_weight": 10.0,
@@ -13,5 +13,5 @@
   "lr": 0.001,
   "batch": 64,
   "val_present_acc": 1.0,
-  "val_family_acc_on_present": 0.6722689075630253
+  "val_family_acc_on_present": 0.673109243697479
 }

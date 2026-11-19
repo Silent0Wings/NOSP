@@ -1,0 +1,606 @@
+{
+  "fingerprint": "8e247a25b69dbf6b",
+  "stages": {
+    "pins": {
+      "outputs": {
+        "pin_digests": {
+          "playground/86_wide_bvh_cpu/scripts/wide_core.py": "85234d208cb8db1f77ea3e8528c810c1a7aac4a76fd55e0cdd7d0280520f859b",
+          "playground/86_wide_bvh_cpu/cpp/src/x86_tinybvh.cpp": "f0addc0c3b43834790bfcc6d0de6cbe9ddef5c608b9881c2dd76ff796470aa37",
+          "playground/86_wide_bvh_cpu/cpp/src/x86_tinybvh.hpp": "6a42720988950b2b32bd52cdfb5e184dd43e48bb807124d85004ab5b21b155b6",
+          "playground/87_gpu_draw_culled_buckets/scripts/gpu_core.py": "f9c70e323beea49678a953c50f65bc1941d54240e035534762772cf25be64506",
+          "playground/87_gpu_draw_culled_buckets/scripts/run_flow.py": "a0df2e2c3794d708b6b4222352c79f032a9503a21fc228ed27d04f6a26889d3f",
+          "playground/89_view_culled_closed_meshes/scripts/closed_source.py": "a031fcea767c18fc5380ee60a6180d986dc9b5dd61c308505aa7c95b37191bbf",
+          "playground/89_view_culled_closed_meshes/configs/closed.json": "61153db68893696a6599bff586609c1964bd6653e05bc02fa614d33530898f07",
+          "playground/89_view_culled_closed_meshes/scripts/run_flow.py": "1e63b54e7a05049e6fba85becfd24b03056da122e96cc0d417037ce03251a943",
+          "build-variants/x80/bin/nosp_x80_timer.exe": "c96c7bfa4484f4a66305f53b761a8ea686dc1e7ed3a298276a36b50f2b45f8f5",
+          "playground/80_root_bvh_retime/scripts/run_flow.py": "77caf43f41ccd1ab1b8e03ce52f8ebe0f639b619d2cb3dc38a741bec64fcdaf2",
+          "playground/80_root_bvh_retime/scripts/retime_core.py": "6a8ff7201627cfc21f63270c8bea84fb51c0df8b7e974b50b12b5d5579f1c073",
+          "playground/78_root_bvh_wider_meshes/scripts/run_flow.py": "b44fce655940353d80aed6d013407345d0797bd0fa879a72c1505f31e69e2c66",
+          "playground/78_root_bvh_wider_meshes/scripts/wider_core.py": "130122cf6446a5d3cf92a49e6012fde2ce07d86adfd8dd5cb339294b327af650",
+          "playground/77_root_bvh_timing/scripts/timing_core.py": "be3e85319705e7e979c602addaca219f28d04614c6efeeeb07afccffd9a2b0cf",
+          "playground/73_direction_distance_table/scripts/bar_core.py": "8bae8f06c89f9cb11f320501508cdf234009aac7bb68478759017126d75eabbc",
+          "playground/76_fair_knn_lookup/scripts/knn_core.py": "d8989d4122f6d4b0f5a79bed99271c49658723133e94e586c9593acf0a13a8b6",
+          "playground/56_classifier_vs_sah/scripts/classifier_core.py": "1a6034337ab47667a3757a9244d29889dcb44f7242671c8426b5e8f48e40edd9",
+          "playground/75_root_split_bvh_index/scripts/root_core.py": "ceda20b76b82a454f92b6c2b5e6707575aa2846a2cab2717eab27be6f1d76e47",
+          "playground/81_root_bvh_time_wider/scripts/sweep_core.py": "ef2de847fb4d9ee9c3d894edd36f79a0135feaae23f9be080835d86d7be01fb6",
+          "playground/72_baseline_panel/scripts/baseline_panel.py": "bd82332af41efdb0f1b1589b57901b2658748c50f5d547a08ee112347e809a65",
+          "playground/69_classifier_onion_cache/scripts/cache_core.py": "6ded01f3e06bb639ede56fd2a3cb36782e956a15d571c681a5495cdf1079e1ce",
+          "playground/80_root_bvh_retime/configs/timing.json": "62e6bf36737406dc684dac2326aa62ad76a6617553de522c92fb7c58030dc9cd",
+          "playground/78_root_bvh_wider_meshes/configs/meshes.json": "6f726a08c31d7de51129560892b85916c330ff5e7fa88cfb3203433d848b9412",
+          "playground/78_root_bvh_wider_meshes/configs/wider.json": "8859eb2a4cc220ddb7b6da1fe564bb12729c8ad2151f2545868cf62bc6ee9adb",
+          "playground/79_view_culled_imposter_buckets/cpp/src/x79_contract.hpp": "fe341d1533b6df5ae5b940ea8a69a625e04ac552e02075e04f9e127d3de7e107",
+          "playground/79_view_culled_imposter_buckets/cpp/src/x79_topology.cpp": "d9c110e408a1ff898199a4f8150dd5010f4b706a6e684f37f16bf8a3091c2cee",
+          "playground/79_view_culled_imposter_buckets/cpp/src/x79_groups.cpp": "e2abd346eed4afe124f3134f8ab4ef2dbbdfaf2a61ba3706963b89a7d30426c5",
+          "playground/79_view_culled_imposter_buckets/cpp/src/x79_bucket.cpp": "ad5579448461013ab812e16546db79eb4d59044cbcbd5dc0c0d4342148c6e50c",
+          "playground/79_view_culled_imposter_buckets/cpp/src/x79_removal.cpp": "fb2b7675413a5649160e613a5577e501b9a7ffd7ab8fbaceabfac2517a95f557",
+          "playground/79_view_culled_imposter_buckets/scripts/bucket_core.py": "54bad8509105222d8879c411781737bc1f9b14fc06a529e0f4e1d0909873f564",
+          "playground/79_view_culled_imposter_buckets/configs/buckets.json": "0fc61b91b1b453c9991f0c74120b93c8315fbe85c080904d49a801ca83f2b802"
+        }
+      },
+      "seconds": 0.0,
+      "metrics": {},
+      "code_sha256": "3a90c2f6d1567d455ce704ef44a3611b1b02f65d8f3596763b57ba0ebd1a23c6",
+      "finished_utc": "2026-11-11T09:46:51+00:00",
+      "binaries": []
+    },
+    "build": {
+      "outputs": {
+        "tool": "build-variants/x91/bin/nosp_x91_culled_wide_timer.exe",
+        "tool_sha256": "fdfbb650e051e6705c449066eaf2aae8dbac2cdb8f2141cbc833c4f5135357e9",
+        "self_check_log": "02_build/self_check.log"
+      },
+      "seconds": 2.2,
+      "metrics": {},
+      "code_sha256": "3a90c2f6d1567d455ce704ef44a3611b1b02f65d8f3596763b57ba0ebd1a23c6",
+      "finished_utc": "2026-11-11T09:46:53+00:00",
+      "binaries": [
+        {
+          "path": "build-variants/x91/bin/nosp_x91_culled_wide_timer.exe",
+          "sha256": "fdfbb650e051e6705c449066eaf2aae8dbac2cdb8f2141cbc833c4f5135357e9",
+          "stage": "build"
+        }
+      ]
+    },
+    "inputs": {
+      "outputs": {
+        "meshes": {
+          "high_depth_complexity": {
+            "triangles": 192,
+            "fovy": 45.0,
+            "rig_centre": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "distances": [
+              3.11951423,
+              6.23902845,
+              12.4780569
+            ],
+            "mesh_args": [
+              "--mesh",
+              "C:\\Users\\Gica\\Github_Clones\\NOSP-\\assets\\models\\high_depth_complexity.obj.txt"
+            ],
+            "masks": {
+              "1337": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\89_view_culled_closed_meshes\\full\\07_train\\high_depth_complexity\\net_seed1337.mask"
+            },
+            "poses": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\72_baseline_panel\\full\\02_measure\\high_depth_complexity\\poses.csv",
+            "cap_far_rows": [
+              924,
+              925,
+              926,
+              927,
+              928,
+              929,
+              930,
+              931,
+              932,
+              933,
+              934,
+              935,
+              936,
+              937,
+              938,
+              939,
+              940,
+              941,
+              942,
+              943,
+              944,
+              945,
+              946,
+              947,
+              948,
+              949,
+              950,
+              951,
+              952,
+              953,
+              954,
+              955,
+              956,
+              957,
+              958,
+              959,
+              1164,
+              1165,
+              1166,
+              1167,
+              1168,
+              1169,
+              1170,
+              1171,
+              1172,
+              1173,
+              1174,
+              1175,
+              1176,
+              1177,
+              1178,
+              1179,
+              1180,
+              1181,
+              1182,
+              1183,
+              1184,
+              1185,
+              1186,
+              1187,
+              1188,
+              1189,
+              1190,
+              1191,
+              1192,
+              1193,
+              1194,
+              1195,
+              1196,
+              1197,
+              1198,
+              1199,
+              1404,
+              1405,
+              1406,
+              1407,
+              1408,
+              1409,
+              1410,
+              1411,
+              1412,
+              1413,
+              1414,
+              1415,
+              1416,
+              1417,
+              1418,
+              1419,
+              1420,
+              1421,
+              1422,
+              1423,
+              1424,
+              1425,
+              1426,
+              1427,
+              1428,
+              1429,
+              1430,
+              1431,
+              1432,
+              1433,
+              1434,
+              1435,
+              1436,
+              1437,
+              1438,
+              1439
+            ],
+            "direction_id": [
+              204,
+              205,
+              206,
+              207,
+              208,
+              209,
+              210,
+              211,
+              212,
+              213,
+              214,
+              215,
+              216,
+              217,
+              218,
+              219,
+              220,
+              221,
+              222,
+              223,
+              224,
+              225,
+              226,
+              227,
+              228,
+              229,
+              230,
+              231,
+              232,
+              233,
+              234,
+              235,
+              236,
+              237,
+              238,
+              239,
+              204,
+              205,
+              206,
+              207,
+              208,
+              209,
+              210,
+              211,
+              212,
+              213,
+              214,
+              215,
+              216,
+              217,
+              218,
+              219,
+              220,
+              221,
+              222,
+              223,
+              224,
+              225,
+              226,
+              227,
+              228,
+              229,
+              230,
+              231,
+              232,
+              233,
+              234,
+              235,
+              236,
+              237,
+              238,
+              239,
+              204,
+              205,
+              206,
+              207,
+              208,
+              209,
+              210,
+              211,
+              212,
+              213,
+              214,
+              215,
+              216,
+              217,
+              218,
+              219,
+              220,
+              221,
+              222,
+              223,
+              224,
+              225,
+              226,
+              227,
+              228,
+              229,
+              230,
+              231,
+              232,
+              233,
+              234,
+              235,
+              236,
+              237,
+              238,
+              239
+            ],
+            "holes": {
+              "1337": 0.14105925537493444,
+              "2024": 0.14105925537493444,
+              "7": 0.14105925537493444
+            },
+            "closed_share": 1.0
+          }
+        },
+        "order": [
+          "high_depth_complexity"
+        ],
+        "gated": [
+          "high_depth_complexity",
+          "elongated_diagonal",
+          "curved_torus",
+          "architecture_31ef4e67a388429398846816a0556d7e",
+          "architecture_62609419e7fc4ac78882bc1d1b5b78e9",
+          "architecture_845816d6493147fab7a884d74c22c69b",
+          "architecture_870f1367c3bd4f5fb2256513cd40402f",
+          "architecture_e5b1cdbc006f45928ed3b3d4b4043304",
+          "clutter_1060361948a049489e30ecfd98d0fcb0",
+          "clutter_6a7665623afa428a9cbed7e9187cb86d",
+          "clutter_8019ed6efcaf4425a7d8db0c3b2be78e",
+          "interior_64566aa3646e4b5e87ec45e7e2775def",
+          "interior_660b7c0022424891b548547bdd530ac9",
+          "interior_8160094ef724462d80ad46660461f5d1",
+          "interior_c2651a434cff49e0a2e41a3828d38a89",
+          "interior_c58a848ec15f4179a6258bac5a922ed1",
+          "interior_e6113364a9ce4495876a15af3e021606",
+          "interior_f910a53a1f674b089d01d3b382efc6dc",
+          "lowpoly_08f98aacb6dd4fe2944db7d93624d12b",
+          "lowpoly_100ca2e9ec8143f5aebaa95f4feee42b",
+          "lowpoly_1cdc1bd371d44f2ea1659bfdaf4a9593",
+          "lowpoly_722cec53a18f40c89c574f92a7864cf2",
+          "lowpoly_9668b2004b8847b28232eab6d1f22068",
+          "lowpoly_9750bf6006a340988972e718f2c262f7",
+          "lowpoly_c789ae2785584256873929f3fd2621a2",
+          "lowpoly_da4100e56b114cc6bacb5d4c4b85f188",
+          "organic_1cbaa543782c4a23ba09c5535653065d",
+          "organic_6fb9ded6d2694346abd221051987707f",
+          "organic_ca3ca69b0fdf496dac1f9a9cfb830c90",
+          "organic_cefd12d475764ecd9b21c6abdb77d7eb",
+          "thin_5c833c5c09034a46b928f6fbef3f9999",
+          "thin_718f759b61924936997ef0dc0ba0d7a2",
+          "thin_84d49dc0a9214b17ad48eda985f80dea",
+          "thin_c4809405c7f54c85aa3ed910a8f8b33d",
+          "thin_de99909c8ede482dbd0e081936c97247"
+        ],
+        "demoted": [
+          "clutter_cbc1a5745e7b4c2a959eae202d4e08a3",
+          "organic_296e93b26e944102abf8f547a6fd68e3",
+          "organic_5b4bf0763aee4e0485003526193bd5fb",
+          "organic_8a41705977b44e3f9fe3393b9dccc226"
+        ],
+        "holes": {
+          "high_depth_complexity": {
+            "1337": 0.14105925537493444,
+            "2024": 0.14105925537493444,
+            "7": 0.14105925537493444
+          },
+          "elongated_diagonal": {
+            "1337": 0.08529411764705883,
+            "2024": 0.08529411764705883,
+            "7": 0.08529411764705883
+          },
+          "curved_torus": {
+            "1337": 0.0099601593625498,
+            "2024": 0.040436165379373015,
+            "7": 0.0099601593625498
+          },
+          "architecture_31ef4e67a388429398846816a0556d7e": {
+            "1337": 0.125,
+            "2024": 0.125,
+            "7": 0.10294117647058823
+          },
+          "architecture_62609419e7fc4ac78882bc1d1b5b78e9": {
+            "1337": 0.03517915309446254,
+            "2024": 0.051646223369916075,
+            "7": 0.04777275661717237
+          },
+          "architecture_845816d6493147fab7a884d74c22c69b": {
+            "1337": 0.028236914600550965,
+            "2024": 0.030605871330418487,
+            "7": 0.02134986225895317
+          },
+          "architecture_870f1367c3bd4f5fb2256513cd40402f": {
+            "1337": 0.023070803500397773,
+            "2024": 0.015748031496062992,
+            "7": 0.021479713603818614
+          },
+          "architecture_e5b1cdbc006f45928ed3b3d4b4043304": {
+            "1337": 0.022988505747126436,
+            "2024": 0.025,
+            "7": 0.022988505747126436
+          },
+          "clutter_1060361948a049489e30ecfd98d0fcb0": {
+            "1337": 0.08771929824561403,
+            "2024": 0.098676293622142,
+            "7": 0.098676293622142
+          },
+          "clutter_6a7665623afa428a9cbed7e9187cb86d": {
+            "1337": 0.02501954652071931,
+            "2024": 0.021617293835068056,
+            "7": 0.027885360185902403
+          },
+          "clutter_8019ed6efcaf4425a7d8db0c3b2be78e": {
+            "1337": 0.005905511811023622,
+            "2024": 0.005905511811023622,
+            "7": 0.005905511811023622
+          },
+          "interior_64566aa3646e4b5e87ec45e7e2775def": {
+            "1337": 0.03220338983050847,
+            "2024": 0.03955288048151333,
+            "7": 0.02981029810298103
+          },
+          "interior_660b7c0022424891b548547bdd530ac9": {
+            "1337": 0.009528346831824679,
+            "2024": 0.009530791788856305,
+            "7": 0.011514104778353483
+          },
+          "interior_8160094ef724462d80ad46660461f5d1": {
+            "1337": 0.013371537726838587,
+            "2024": 0.01076158940397351,
+            "7": 0.014326647564469915
+          },
+          "interior_c2651a434cff49e0a2e41a3828d38a89": {
+            "1337": 0.03426791277258567,
+            "2024": 0.0272,
+            "7": 0.0397196261682243
+          },
+          "interior_c58a848ec15f4179a6258bac5a922ed1": {
+            "1337": 0.03337612323491656,
+            "2024": 0.040268456375838924,
+            "7": 0.049664429530201344
+          },
+          "interior_e6113364a9ce4495876a15af3e021606": {
+            "1337": 0.06063829787234042,
+            "2024": 0.04893617021276596,
+            "7": 0.05531914893617021
+          },
+          "interior_f910a53a1f674b089d01d3b382efc6dc": {
+            "1337": 0.007150153217568948,
+            "2024": 0.010438413361169102,
+            "7": 0.01137009664582149
+          },
+          "lowpoly_08f98aacb6dd4fe2944db7d93624d12b": {
+            "1337": 0.0273972602739726,
+            "2024": 0.02927927927927928,
+            "7": 0.02927927927927928
+          },
+          "lowpoly_100ca2e9ec8143f5aebaa95f4feee42b": {
+            "1337": 0.010309278350515464,
+            "2024": 0.010309278350515464,
+            "7": 0.010309278350515464
+          },
+          "lowpoly_1cdc1bd371d44f2ea1659bfdaf4a9593": {
+            "1337": 0.048223350253807105,
+            "2024": 0.04834605597964377,
+            "7": 0.07868020304568528
+          },
+          "lowpoly_722cec53a18f40c89c574f92a7864cf2": {
+            "1337": 0.03707742639040349,
+            "2024": 0.03781979977753059,
+            "7": 0.03781979977753059
+          },
+          "lowpoly_9668b2004b8847b28232eab6d1f22068": {
+            "1337": 0.0847457627118644,
+            "2024": 0.11506276150627615,
+            "7": 0.0847457627118644
+          },
+          "lowpoly_9750bf6006a340988972e718f2c262f7": {
+            "1337": 0.04739336492890995,
+            "2024": 0.045234248788368334,
+            "7": 0.04291845493562232
+          },
+          "lowpoly_c789ae2785584256873929f3fd2621a2": {
+            "1337": 0.0,
+            "2024": 0.0,
+            "7": 0.0
+          },
+          "lowpoly_da4100e56b114cc6bacb5d4c4b85f188": {
+            "1337": 0.10198019801980197,
+            "2024": 0.09932497589199614,
+            "7": 0.10330992978936811
+          },
+          "organic_1cbaa543782c4a23ba09c5535653065d": {
+            "1337": 0.04433497536945813,
+            "2024": 0.04433497536945813,
+            "7": 0.034482758620689655
+          },
+          "organic_6fb9ded6d2694346abd221051987707f": {
+            "1337": 0.0,
+            "2024": 0.0,
+            "7": 0.0
+          },
+          "organic_ca3ca69b0fdf496dac1f9a9cfb830c90": {
+            "1337": 0.031137724550898204,
+            "2024": 0.029940119760479042,
+            "7": 0.029904306220095694
+          },
+          "organic_cefd12d475764ecd9b21c6abdb77d7eb": {
+            "1337": 0.022817460317460316,
+            "2024": 0.0248015873015873,
+            "7": 0.026785714285714284
+          },
+          "thin_5c833c5c09034a46b928f6fbef3f9999": {
+            "1337": 0.025078369905956112,
+            "2024": 0.025078369905956112,
+            "7": 0.018461538461538463
+          },
+          "thin_718f759b61924936997ef0dc0ba0d7a2": {
+            "1337": 0.05815602836879433,
+            "2024": 0.04918032786885246,
+            "7": 0.04892086330935252
+          },
+          "thin_84d49dc0a9214b17ad48eda985f80dea": {
+            "1337": 0.0684931506849315,
+            "2024": 0.07608695652173914,
+            "7": 0.07756232686980609
+          },
+          "thin_c4809405c7f54c85aa3ed910a8f8b33d": {
+            "1337": 0.02040816326530612,
+            "2024": 0.02564102564102564,
+            "7": 0.020491803278688523
+          },
+          "thin_de99909c8ede482dbd0e081936c97247": {
+            "1337": 0.03459119496855346,
+            "2024": 0.048701298701298704,
+            "7": 0.034912718204488775
+          }
+        },
+        "prediction_provenance": [
+          {
+            "csv": "07_train/high_depth_complexity/net_seed1337.mask",
+            "onnx": "07_train/high_depth_complexity/visibility_seed1337.onnx",
+            "mode": "group-mask",
+            "rows": 576,
+            "model_sha256": "71c3ae476855f5f51014e4149f8116464b75ce86531c4620ee0f5ec6d29d0294",
+            "train_dataset_sha256": "ee1a07914d17c0c9d62913608db9c70bef2819b0ffe2c54bdb1da3d608fea8df",
+            "eval_dataset_sha256": "445ccd585e1f931162d643859f1564f383a379891ad346a0b012431c33fe336a"
+          }
+        ],
+        "source": {
+          "verdict": "FAIL",
+          "root": "playground/_output/89_view_culled_closed_meshes/full"
+        }
+      },
+      "seconds": 0.0,
+      "metrics": {
+        "meshes_selected": 1
+      },
+      "code_sha256": "3a90c2f6d1567d455ce704ef44a3611b1b02f65d8f3596763b57ba0ebd1a23c6",
+      "finished_utc": "2026-11-11T09:46:53+00:00",
+      "binaries": []
+    },
+    "time": {
+      "outputs": {
+        "measured": {
+          "high_depth_complexity": {
+            "dir": "04_time/high_depth_complexity",
+            "time": "04_time/high_depth_complexity/run_time.csv",
+            "trees": "04_time/high_depth_complexity/run_trees.csv",
+            "check": "04_time/high_depth_complexity/run_check.csv",
+            "views": 108,
+            "full_served_views": 0,
+            "mismatches": 0,
+            "rays": 64
+          }
+        }
+      },
+      "seconds": 0.8,
+      "metrics": {},
+      "code_sha256": "3a90c2f6d1567d455ce704ef44a3611b1b02f65d8f3596763b57ba0ebd1a23c6",
+      "finished_utc": "2026-11-11T09:46:54+00:00",
+      "binaries": [
+        {
+          "path": "build-variants/x91/bin/nosp_x91_culled_wide_timer.exe",
+          "sha256": "fdfbb650e051e6705c449066eaf2aae8dbac2cdb8f2141cbc833c4f5135357e9",
+          "stage": "time"
+        }
+      ]
+    },
+    "score": {
+      "outputs": {
+        "scores": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\91_culled_buckets_wide_tree\\quick\\05_score\\scores.json"
+      },
+      "seconds": 0.0,
+      "metrics": {
+        "ratio_vs_full8_high_depth_complexity": 0.975212608,
+        "ci_upper_vs_full8_high_depth_complexity": 0.978300921,
+        "aa_full_ratio_high_depth_complexity": 0.99875135,
+        "aa_full_half_width_high_depth_complexity": 0.001575564
+      },
+      "code_sha256": "3a90c2f6d1567d455ce704ef44a3611b1b02f65d8f3596763b57ba0ebd1a23c6",
+      "finished_utc": "2026-11-11T09:46:54+00:00",
+      "binaries": []
+    }
+  }
+}

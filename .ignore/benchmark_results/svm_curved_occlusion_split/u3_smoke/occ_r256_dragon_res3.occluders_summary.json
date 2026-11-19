@@ -1,0 +1,212 @@
+{
+  "tool": "nosp_svm_surface occluders",
+  "smoke": true,
+  "mesh": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\external/3d/dragon_res3.obj.txt",
+  "triangles": 47794,
+  "clusters": 747,
+  "resolution": 256,
+  "labels": "",
+  "field": "",
+  "power": "BatteryStatus=2",
+  "cold_views": 8,
+  "ring_frames": 24,
+  "jump_every": 6,
+  "jump_deg": 15,
+  "ring_elev_deg": 60,
+  "lossy_frames": 0,
+  "raster_failures": 0,
+  "tuning": {
+"tuned_on_val": true,
+"val_views": 8,
+"depth_fraction": 0.899999976,
+"planar_t": 0.699999988,
+"curved_tau": 0,
+"knn_threshold": 0,
+"knn_k": 8,
+"knn_pool_views": 0
+},
+  "arms": {"W_cold": {
+"none": {
+"status": "measured",
+"frames": 8,
+"lossless_frames": 8,
+"median_E": 0.561579652,
+"p05_E": 0.467402945,
+"mean_drawn": 747,
+"mean_W1": 0,
+"fell_back_frames": 0
+},
+"temporal": {
+"status": "measured",
+"frames": 8,
+"lossless_frames": 8,
+"median_E": 0.584525034,
+"p05_E": 0.486940543,
+"mean_drawn": 721.25,
+"mean_W1": 272.875,
+"fell_back_frames": 8
+},
+"depth_heuristic": {
+"status": "measured",
+"frames": 8,
+"lossless_frames": 8,
+"median_E": 0.584525034,
+"p05_E": 0.486940543,
+"mean_drawn": 721.25,
+"mean_W1": 272.875,
+"fell_back_frames": 0
+},
+"planar": {
+"status": "measured",
+"frames": 8,
+"lossless_frames": 8,
+"median_E": 0.586957023,
+"p05_E": 0.49805463,
+"mean_drawn": 715.875,
+"mean_W1": 214.375,
+"fell_back_frames": 0
+},
+"curved": {
+"status": "not_reached"
+},
+"knn_lookup": {
+"status": "not_reached"
+},
+"oracle": {
+"status": "measured",
+"frames": 8,
+"lossless_frames": 8,
+"median_E": 0.637911262,
+"p05_E": 0.544448819,
+"mean_drawn": 667.25,
+"mean_W1": 0,
+"fell_back_frames": 0
+},
+"hybrid_temporal_curved": {
+"status": "not_reached"
+}
+}, "W_jump": {
+"none": {
+"status": "measured",
+"frames": 24,
+"lossless_frames": 24,
+"median_E": 0.585006693,
+"p05_E": 0.558634538,
+"mean_drawn": 747,
+"mean_W1": 0,
+"fell_back_frames": 0
+},
+"temporal": {
+"status": "measured",
+"frames": 24,
+"lossless_frames": 24,
+"median_E": 0.632857738,
+"p05_E": 0.609639172,
+"mean_drawn": 688.666667,
+"mean_W1": 23.6666667,
+"fell_back_frames": 1
+},
+"depth_heuristic": {
+"status": "measured",
+"frames": 24,
+"lossless_frames": 24,
+"median_E": 0.603177252,
+"p05_E": 0.57724631,
+"mean_drawn": 723.166667,
+"mean_W1": 243.708333,
+"fell_back_frames": 0
+},
+"planar": {
+"status": "measured",
+"frames": 24,
+"lossless_frames": 24,
+"median_E": 0.601100413,
+"p05_E": 0.571067031,
+"mean_drawn": 723.833333,
+"mean_W1": 196.333333,
+"fell_back_frames": 0
+},
+"curved": {
+"status": "not_reached"
+},
+"knn_lookup": {
+"status": "not_reached"
+},
+"oracle": {
+"status": "measured",
+"frames": 24,
+"lossless_frames": 24,
+"median_E": 0.641878857,
+"p05_E": 0.616071651,
+"mean_drawn": 677.458333,
+"mean_W1": 0,
+"fell_back_frames": 0
+},
+"hybrid_temporal_curved": {
+"status": "not_reached"
+}
+}, "W_ring": {
+"none": {
+"status": "measured",
+"frames": 24,
+"lossless_frames": 24,
+"median_E": 0.573627845,
+"p05_E": 0.558634538,
+"mean_drawn": 747,
+"mean_W1": 0,
+"fell_back_frames": 0
+},
+"temporal": {
+"status": "measured",
+"frames": 24,
+"lossless_frames": 24,
+"median_E": 0.6213868,
+"p05_E": 0.610728108,
+"mean_drawn": 689.541667,
+"mean_W1": 24.4583333,
+"fell_back_frames": 1
+},
+"depth_heuristic": {
+"status": "measured",
+"frames": 24,
+"lossless_frames": 24,
+"median_E": 0.589410051,
+"p05_E": 0.57724631,
+"mean_drawn": 723.375,
+"mean_W1": 252.541667,
+"fell_back_frames": 0
+},
+"planar": {
+"status": "measured",
+"frames": 24,
+"lossless_frames": 24,
+"median_E": 0.586986301,
+"p05_E": 0.571067031,
+"mean_drawn": 731,
+"mean_W1": 215.166667,
+"fell_back_frames": 0
+},
+"curved": {
+"status": "not_reached"
+},
+"knn_lookup": {
+"status": "not_reached"
+},
+"oracle": {
+"status": "measured",
+"frames": 24,
+"lossless_frames": 24,
+"median_E": 0.632385551,
+"p05_E": 0.617112445,
+"mean_drawn": 677.375,
+"mean_W1": 0,
+"fell_back_frames": 0
+},
+"hybrid_temporal_curved": {
+"status": "not_reached"
+}
+}},
+  "gate_g_u3_counts": "not_reached_smoke",
+  "gate_detail": "curved arm not reached (no --field)",
+  "seconds": 5.4607586
+}

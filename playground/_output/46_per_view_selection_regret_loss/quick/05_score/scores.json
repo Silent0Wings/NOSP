@@ -1,0 +1,588 @@
+{
+  "folds": {
+    "interleaved": {
+      "train_views": 144,
+      "heldout_views": 36,
+      "train_best": "uniform-grid",
+      "heldout_constants": {
+        "flatbvh-sah": 3626.05559535159,
+        "uniform-grid": 3462.2833940453,
+        "tinybvh": 5120.322245458762,
+        "bvh-index": 4621.744500974814
+      },
+      "heldout_oracle": 3354.638940685325,
+      "heldout_global_best": 3462.2833940453
+    },
+    "cap_holdout": {
+      "train_views": 162,
+      "heldout_views": 18,
+      "train_best": "uniform-grid",
+      "heldout_constants": {
+        "flatbvh-sah": 3316.466701719496,
+        "uniform-grid": 3570.6889457702637,
+        "tinybvh": 4355.000019404623,
+        "bvh-index": 4701.733390344514
+      },
+      "heldout_oracle": 3252.677808629142,
+      "heldout_global_best": 3570.6889457702637
+    }
+  },
+  "results": {
+    "interleaved": {
+      "1337": {
+        "ce": {
+          "views": 36,
+          "pooled_cost": 3461.3500604960655,
+          "pooled_global_best": 3462.2833940453,
+          "pooled_oracle": 3354.638940685325,
+          "ratio_vs_global_best": 0.9997304283205587,
+          "unmeasured_choices": 0,
+          "winner_accuracy": 0.4722222222222222,
+          "mean_relative_regret": 0.03161293432216983,
+          "choice_share": {
+            "flatbvh-sah": 0.16666666666666666,
+            "uniform-grid": 0.8333333333333334,
+            "tinybvh": 0.0,
+            "bvh-index": 0.0
+          },
+          "per_shell": {
+            "0": {
+              "views": 6,
+              "radius": 0.14987979686930145,
+              "pooled_cost": 9606.833521604538,
+              "pooled_global_best": 9606.833521604538,
+              "pooled_oracle": 9356.733510891596,
+              "ratio_vs_global_best": 1.0
+            },
+            "1": {
+              "views": 6,
+              "radius": 0.2248197077921599,
+              "pooled_cost": 7154.033457716306,
+              "pooled_global_best": 7154.033457716306,
+              "pooled_oracle": 6880.066760182381,
+              "ratio_vs_global_best": 1.0
+            },
+            "2": {
+              "views": 6,
+              "radius": 0.3746995113519947,
+              "pooled_cost": 2490.833371758461,
+              "pooled_global_best": 2490.833371758461,
+              "pooled_oracle": 2423.2333644628525,
+              "ratio_vs_global_best": 1.0
+            },
+            "3": {
+              "views": 6,
+              "radius": 0.7493990143980472,
+              "pooled_cost": 847.9333433707556,
+              "pooled_global_best": 843.5666776498159,
+              "pooled_oracle": 819.733340660731,
+              "ratio_vs_global_best": 1.0051764322093721
+            },
+            "4": {
+              "views": 6,
+              "radius": 1.4987980362373021,
+              "pooled_cost": 404.13333519299823,
+              "pooled_global_best": 410.43333554267883,
+              "pooled_oracle": 386.06666791439056,
+              "ratio_vs_global_best": 0.9846503687587883
+            },
+            "5": {
+              "views": 6,
+              "radius": 2.997596089664045,
+              "pooled_cost": 264.3333333333333,
+              "pooled_global_best": 268.0,
+              "pooled_oracle": 262.0,
+              "ratio_vs_global_best": 0.986318407960199
+            }
+          },
+          "latency_us": 18.799999999430383,
+          "onnx_bytes": 20187
+        },
+        "regret": {
+          "views": 36,
+          "pooled_cost": 3459.7222828202775,
+          "pooled_global_best": 3462.2833940453,
+          "pooled_oracle": 3354.638940685325,
+          "ratio_vs_global_best": 0.9992602826130792,
+          "unmeasured_choices": 0,
+          "winner_accuracy": 0.4722222222222222,
+          "mean_relative_regret": 0.027420011227913266,
+          "choice_share": {
+            "flatbvh-sah": 0.19444444444444445,
+            "uniform-grid": 0.8055555555555556,
+            "tinybvh": 0.0,
+            "bvh-index": 0.0
+          },
+          "per_shell": {
+            "0": {
+              "views": 6,
+              "radius": 0.14987979686930145,
+              "pooled_cost": 9606.833521604538,
+              "pooled_global_best": 9606.833521604538,
+              "pooled_oracle": 9356.733510891596,
+              "ratio_vs_global_best": 1.0
+            },
+            "1": {
+              "views": 6,
+              "radius": 0.2248197077921599,
+              "pooled_cost": 7154.033457716306,
+              "pooled_global_best": 7154.033457716306,
+              "pooled_oracle": 6880.066760182381,
+              "ratio_vs_global_best": 1.0
+            },
+            "2": {
+              "views": 6,
+              "radius": 0.3746995113519947,
+              "pooled_cost": 2490.833371758461,
+              "pooled_global_best": 2490.833371758461,
+              "pooled_oracle": 2423.2333644628525,
+              "ratio_vs_global_best": 1.0
+            },
+            "3": {
+              "views": 6,
+              "radius": 0.7493990143980472,
+              "pooled_cost": 843.5666776498159,
+              "pooled_global_best": 843.5666776498159,
+              "pooled_oracle": 819.733340660731,
+              "ratio_vs_global_best": 1.0
+            },
+            "4": {
+              "views": 6,
+              "radius": 1.4987980362373021,
+              "pooled_cost": 399.4000015258789,
+              "pooled_global_best": 410.43333554267883,
+              "pooled_oracle": 386.06666791439056,
+              "ratio_vs_global_best": 0.9731178414097101
+            },
+            "5": {
+              "views": 6,
+              "radius": 2.997596089664045,
+              "pooled_cost": 263.6666666666667,
+              "pooled_global_best": 268.0,
+              "pooled_oracle": 262.0,
+              "ratio_vs_global_best": 0.9838308457711443
+            }
+          },
+          "latency_us": 19.999999999242846,
+          "onnx_bytes": 20187
+        }
+      },
+      "7": {
+        "ce": {
+          "views": 36,
+          "pooled_cost": 3421.4667125874093,
+          "pooled_global_best": 3462.2833940453,
+          "pooled_oracle": 3354.638940685325,
+          "ratio_vs_global_best": 0.9882110512593826,
+          "unmeasured_choices": 0,
+          "winner_accuracy": 0.5277777777777778,
+          "mean_relative_regret": 0.02868745112025506,
+          "choice_share": {
+            "flatbvh-sah": 0.7777777777777778,
+            "uniform-grid": 0.1111111111111111,
+            "tinybvh": 0.1111111111111111,
+            "bvh-index": 0.0
+          },
+          "per_shell": {
+            "0": {
+              "views": 6,
+              "radius": 0.14987979686930145,
+              "pooled_cost": 9618.266823649406,
+              "pooled_global_best": 9606.833521604538,
+              "pooled_oracle": 9356.733510891596,
+              "ratio_vs_global_best": 1.0011901218043548
+            },
+            "1": {
+              "views": 6,
+              "radius": 0.2248197077921599,
+              "pooled_cost": 6883.666752060254,
+              "pooled_global_best": 7154.033457716306,
+              "pooled_oracle": 6880.066760182381,
+              "ratio_vs_global_best": 0.9622077940711284
+            },
+            "2": {
+              "views": 6,
+              "radius": 0.3746995113519947,
+              "pooled_cost": 2507.466691493988,
+              "pooled_global_best": 2490.833371758461,
+              "pooled_oracle": 2423.2333644628525,
+              "ratio_vs_global_best": 1.0066778131062957
+            },
+            "3": {
+              "views": 6,
+              "radius": 0.7493990143980472,
+              "pooled_cost": 847.9333406289419,
+              "pooled_global_best": 843.5666776498159,
+              "pooled_oracle": 819.733340660731,
+              "ratio_vs_global_best": 1.0051764289591092
+            },
+            "4": {
+              "views": 6,
+              "radius": 1.4987980362373021,
+              "pooled_cost": 408.8000010251999,
+              "pooled_global_best": 410.43333554267883,
+              "pooled_oracle": 386.06666791439056,
+              "ratio_vs_global_best": 0.9960204633102734
+            },
+            "5": {
+              "views": 6,
+              "radius": 2.997596089664045,
+              "pooled_cost": 262.6666666666667,
+              "pooled_global_best": 268.0,
+              "pooled_oracle": 262.0,
+              "ratio_vs_global_best": 0.9800995024875623
+            }
+          },
+          "latency_us": 19.500000000505224,
+          "onnx_bytes": 20187
+        },
+        "regret": {
+          "views": 36,
+          "pooled_cost": 3626.05559535159,
+          "pooled_global_best": 3462.2833940453,
+          "pooled_oracle": 3354.638940685325,
+          "ratio_vs_global_best": 1.0473017897922388,
+          "unmeasured_choices": 0,
+          "winner_accuracy": 0.5,
+          "mean_relative_regret": 0.049365171509195616,
+          "choice_share": {
+            "flatbvh-sah": 1.0,
+            "uniform-grid": 0.0,
+            "tinybvh": 0.0,
+            "bvh-index": 0.0
+          },
+          "per_shell": {
+            "0": {
+              "views": 6,
+              "radius": 0.14987979686930145,
+              "pooled_cost": 10616.733459711075,
+              "pooled_global_best": 9606.833521604538,
+              "pooled_oracle": 9356.733510891596,
+              "ratio_vs_global_best": 1.105123080964753
+            },
+            "1": {
+              "views": 6,
+              "radius": 0.2248197077921599,
+              "pooled_cost": 7133.466745734215,
+              "pooled_global_best": 7154.033457716306,
+              "pooled_oracle": 6880.066760182381,
+              "ratio_vs_global_best": 0.9971251585411712
+            },
+            "2": {
+              "views": 6,
+              "radius": 0.3746995113519947,
+              "pooled_cost": 2507.466691493988,
+              "pooled_global_best": 2490.833371758461,
+              "pooled_oracle": 2423.2333644628525,
+              "ratio_vs_global_best": 1.0066778131062957
+            },
+            "3": {
+              "views": 6,
+              "radius": 0.7493990143980472,
+              "pooled_cost": 847.9333406289419,
+              "pooled_global_best": 843.5666776498159,
+              "pooled_oracle": 819.733340660731,
+              "ratio_vs_global_best": 1.0051764289591092
+            },
+            "4": {
+              "views": 6,
+              "radius": 1.4987980362373021,
+              "pooled_cost": 388.0666678746541,
+              "pooled_global_best": 410.43333554267883,
+              "pooled_oracle": 386.06666791439056,
+              "ratio_vs_global_best": 0.945504748929686
+            },
+            "5": {
+              "views": 6,
+              "radius": 2.997596089664045,
+              "pooled_cost": 262.6666666666667,
+              "pooled_global_best": 268.0,
+              "pooled_oracle": 262.0,
+              "ratio_vs_global_best": 0.9800995024875623
+            }
+          },
+          "latency_us": 19.29999999994436,
+          "onnx_bytes": 20187
+        }
+      }
+    },
+    "cap_holdout": {
+      "1337": {
+        "ce": {
+          "views": 18,
+          "pooled_cost": 3570.633390214708,
+          "pooled_global_best": 3570.6889457702637,
+          "pooled_oracle": 3252.677808629142,
+          "ratio_vs_global_best": 0.9999844412222965,
+          "unmeasured_choices": 0,
+          "winner_accuracy": 0.2222222222222222,
+          "mean_relative_regret": 0.08157308132308416,
+          "choice_share": {
+            "flatbvh-sah": 0.1111111111111111,
+            "uniform-grid": 0.8888888888888888,
+            "tinybvh": 0.0,
+            "bvh-index": 0.0
+          },
+          "per_shell": {
+            "0": {
+              "views": 3,
+              "radius": 0.1498798045607248,
+              "pooled_cost": 10329.46685051918,
+              "pooled_global_best": 10329.46685051918,
+              "pooled_oracle": 9820.133444706598,
+              "ratio_vs_global_best": 1.0
+            },
+            "1": {
+              "views": 3,
+              "radius": 0.22481970048300828,
+              "pooled_cost": 6965.466773430507,
+              "pooled_global_best": 6965.466773430507,
+              "pooled_oracle": 5971.4667155742645,
+              "ratio_vs_global_best": 1.0
+            },
+            "2": {
+              "views": 3,
+              "radius": 0.3746994922840227,
+              "pooled_cost": 2658.800039688746,
+              "pooled_global_best": 2658.800039688746,
+              "pooled_oracle": 2335.0666859944663,
+              "ratio_vs_global_best": 1.0
+            },
+            "3": {
+              "views": 3,
+              "radius": 0.7493989764455308,
+              "pooled_cost": 818.4000089963278,
+              "pooled_global_best": 818.4000089963278,
+              "pooled_oracle": 752.4000041484833,
+              "ratio_vs_global_best": 1.0
+            },
+            "4": {
+              "views": 3,
+              "radius": 1.4987979731757541,
+              "pooled_cost": 393.66666865348816,
+              "pooled_global_best": 393.66666865348816,
+              "pooled_oracle": 379.00000135103863,
+              "ratio_vs_global_best": 1.0
+            },
+            "5": {
+              "views": 3,
+              "radius": 2.9975959382289927,
+              "pooled_cost": 258.0,
+              "pooled_global_best": 258.3333333333333,
+              "pooled_oracle": 258.0,
+              "ratio_vs_global_best": 0.9987096774193549
+            }
+          },
+          "latency_us": 19.400000000224793,
+          "onnx_bytes": 20187
+        },
+        "regret": {
+          "views": 18,
+          "pooled_cost": 3570.6889457702637,
+          "pooled_global_best": 3570.6889457702637,
+          "pooled_oracle": 3252.677808629142,
+          "ratio_vs_global_best": 1.0,
+          "unmeasured_choices": 0,
+          "winner_accuracy": 0.16666666666666666,
+          "mean_relative_regret": 0.081785125428258,
+          "choice_share": {
+            "flatbvh-sah": 0.0,
+            "uniform-grid": 1.0,
+            "tinybvh": 0.0,
+            "bvh-index": 0.0
+          },
+          "per_shell": {
+            "0": {
+              "views": 3,
+              "radius": 0.1498798045607248,
+              "pooled_cost": 10329.46685051918,
+              "pooled_global_best": 10329.46685051918,
+              "pooled_oracle": 9820.133444706598,
+              "ratio_vs_global_best": 1.0
+            },
+            "1": {
+              "views": 3,
+              "radius": 0.22481970048300828,
+              "pooled_cost": 6965.466773430507,
+              "pooled_global_best": 6965.466773430507,
+              "pooled_oracle": 5971.4667155742645,
+              "ratio_vs_global_best": 1.0
+            },
+            "2": {
+              "views": 3,
+              "radius": 0.3746994922840227,
+              "pooled_cost": 2658.800039688746,
+              "pooled_global_best": 2658.800039688746,
+              "pooled_oracle": 2335.0666859944663,
+              "ratio_vs_global_best": 1.0
+            },
+            "3": {
+              "views": 3,
+              "radius": 0.7493989764455308,
+              "pooled_cost": 818.4000089963278,
+              "pooled_global_best": 818.4000089963278,
+              "pooled_oracle": 752.4000041484833,
+              "ratio_vs_global_best": 1.0
+            },
+            "4": {
+              "views": 3,
+              "radius": 1.4987979731757541,
+              "pooled_cost": 393.66666865348816,
+              "pooled_global_best": 393.66666865348816,
+              "pooled_oracle": 379.00000135103863,
+              "ratio_vs_global_best": 1.0
+            },
+            "5": {
+              "views": 3,
+              "radius": 2.9975959382289927,
+              "pooled_cost": 258.3333333333333,
+              "pooled_global_best": 258.3333333333333,
+              "pooled_oracle": 258.0,
+              "ratio_vs_global_best": 1.0
+            }
+          },
+          "latency_us": 19.29999999994436,
+          "onnx_bytes": 20187
+        }
+      },
+      "7": {
+        "ce": {
+          "views": 18,
+          "pooled_cost": 3538.844496117698,
+          "pooled_global_best": 3570.6889457702637,
+          "pooled_oracle": 3252.677808629142,
+          "ratio_vs_global_best": 0.9910817071617823,
+          "unmeasured_choices": 0,
+          "winner_accuracy": 0.2222222222222222,
+          "mean_relative_regret": 0.14315139070854555,
+          "choice_share": {
+            "flatbvh-sah": 0.16666666666666666,
+            "uniform-grid": 0.3333333333333333,
+            "tinybvh": 0.5,
+            "bvh-index": 0.0
+          },
+          "per_shell": {
+            "0": {
+              "views": 3,
+              "radius": 0.1498798045607248,
+              "pooled_cost": 10329.46685051918,
+              "pooled_global_best": 10329.46685051918,
+              "pooled_oracle": 9820.133444706598,
+              "ratio_vs_global_best": 1.0
+            },
+            "1": {
+              "views": 3,
+              "radius": 0.22481970048300828,
+              "pooled_cost": 6680.600092013677,
+              "pooled_global_best": 6965.466773430507,
+              "pooled_oracle": 5971.4667155742645,
+              "ratio_vs_global_best": 0.9591030018973828
+            },
+            "2": {
+              "views": 3,
+              "radius": 0.3746994922840227,
+              "pooled_cost": 2469.9333629608154,
+              "pooled_global_best": 2658.800039688746,
+              "pooled_oracle": 2335.0666859944663,
+              "ratio_vs_global_best": 0.9289654453480298
+            },
+            "3": {
+              "views": 3,
+              "radius": 0.7493989764455308,
+              "pooled_cost": 1009.2000033855438,
+              "pooled_global_best": 818.4000089963278,
+              "pooled_oracle": 752.4000041484833,
+              "ratio_vs_global_best": 1.2331378204934407
+            },
+            "4": {
+              "views": 3,
+              "radius": 1.4987979731757541,
+              "pooled_cost": 485.20000116030377,
+              "pooled_global_best": 393.66666865348816,
+              "pooled_oracle": 379.00000135103863,
+              "ratio_vs_global_best": 1.2325148146778582
+            },
+            "5": {
+              "views": 3,
+              "radius": 2.9975959382289927,
+              "pooled_cost": 258.6666666666667,
+              "pooled_global_best": 258.3333333333333,
+              "pooled_oracle": 258.0,
+              "ratio_vs_global_best": 1.0012903225806453
+            }
+          },
+          "latency_us": 18.80000000120674,
+          "onnx_bytes": 20187
+        },
+        "regret": {
+          "views": 18,
+          "pooled_cost": 3316.466701719496,
+          "pooled_global_best": 3570.6889457702637,
+          "pooled_oracle": 3252.677808629142,
+          "ratio_vs_global_best": 0.9288030271155621,
+          "unmeasured_choices": 0,
+          "winner_accuracy": 0.5555555555555556,
+          "mean_relative_regret": 0.014823898916129785,
+          "choice_share": {
+            "flatbvh-sah": 1.0,
+            "uniform-grid": 0.0,
+            "tinybvh": 0.0,
+            "bvh-index": 0.0
+          },
+          "per_shell": {
+            "0": {
+              "views": 3,
+              "radius": 0.1498798045607248,
+              "pooled_cost": 10048.93344950676,
+              "pooled_global_best": 10329.46685051918,
+              "pooled_oracle": 9820.133444706598,
+              "ratio_vs_global_best": 0.9728414442805129
+            },
+            "1": {
+              "views": 3,
+              "radius": 0.22481970048300828,
+              "pooled_cost": 6051.466729482015,
+              "pooled_global_best": 6965.466773430507,
+              "pooled_oracle": 5971.4667155742645,
+              "ratio_vs_global_best": 0.8687812211760296
+            },
+            "2": {
+              "views": 3,
+              "radius": 0.3746994922840227,
+              "pooled_cost": 2399.866691748301,
+              "pooled_global_best": 2658.800039688746,
+              "pooled_oracle": 2335.0666859944663,
+              "ratio_vs_global_best": 0.902612703446944
+            },
+            "3": {
+              "views": 3,
+              "radius": 0.7493989764455308,
+              "pooled_cost": 754.8000050385793,
+              "pooled_global_best": 818.4000089963278,
+              "pooled_oracle": 752.4000041484833,
+              "ratio_vs_global_best": 0.9222873860476292
+            },
+            "4": {
+              "views": 3,
+              "radius": 1.4987979731757541,
+              "pooled_cost": 385.7333345413208,
+              "pooled_global_best": 393.66666865348816,
+              "pooled_oracle": 379.00000135103863,
+              "ratio_vs_global_best": 0.9798475849141538
+            },
+            "5": {
+              "views": 3,
+              "radius": 2.9975959382289927,
+              "pooled_cost": 258.0,
+              "pooled_global_best": 258.3333333333333,
+              "pooled_oracle": 258.0,
+              "ratio_vs_global_best": 0.9987096774193549
+            }
+          },
+          "latency_us": 14.500000000694513,
+          "onnx_bytes": 20187
+        }
+      }
+    }
+  }
+}

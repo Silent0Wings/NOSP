@@ -32,6 +32,7 @@
 #include <span>
 #include <string>
 #include <string_view>
+#include <vector>
 
 using nosp::render::example::ComputeHudLayout;
 using nosp::render::example::ExampleShell;
@@ -284,8 +285,10 @@ private:
         } else {
             lines_.title = FitFirst({ "Before training: is there anything to learn?", "Anything to learn?" }, 15,
                                     g.textW, titleBuf_);
-            lines_.intro = FitFirst({ "a network can at best pick each view's cheapest split (oracle)",
-                                      "best possible network = oracle" },
+            // The long form is 72 chars (~720 px at font 12); the panel's text
+            // column is at most 660 px, so the short form shows at every size.
+            lines_.intro = FitFirst({ "best possible network = each view's cheapest of 153 axis planes (oracle)",
+                                      "best network = cheapest axis plane (oracle)" },
                                     12, g.textW, introBuf_);
         }
         std::snprintf(raw, sizeof(raw), "worth training only if it beats SAH AND one fixed split by >= %.0f%%",
@@ -397,9 +400,40 @@ int main(int argc, char** argv) {
     HeadroomAuditModel model;
     HeadroomAuditView view(model);
 
+    // `--dataset PATH` / `--audit-csv PATH` belong to this example (the framework
+    // CLI rejects unknown flags, so they are consumed here, as E09's --run-dir
+    // is): audit THIS dataset against THIS nosp_headroom_audit CSV instead of the
+    // checked-in bunny files. A missing / unreadable / corrupt file exits 2.
+    std::vector<char*> forwarded;
+    forwarded.reserve(static_cast<std::size_t>(argc));
+    for (int i = 0; i < argc; ++i) {
+        const std::string_view argument = argv[i];
+        const bool isDataset = argument == "--dataset";
+        const bool isCsv = argument == "--audit-csv";
+        if (isDataset || isCsv) {
+            if (i + 1 >= argc) {
+                std::fprintf(stderr, "headroom_audit: %s needs a PATH\n", isDataset ? "--dataset" : "--audit-csv");
+                return ExampleShell::kExitBadCli;
+            }
+            if (isDataset) model.SetDatasetOverride(argv[++i]);
+            else model.SetAuditCsvOverride(argv[++i]);
+            continue;
+        }
+        if (argument.rfind("--dataset=", 0) == 0) {
+            model.SetDatasetOverride(std::string(argument.substr(std::string_view("--dataset=").size())));
+            continue;
+        }
+        if (argument.rfind("--audit-csv=", 0) == 0) {
+            model.SetAuditCsvOverride(std::string(argument.substr(std::string_view("--audit-csv=").size())));
+            continue;
+        }
+        forwarded.push_back(argv[i]);
+    }
+
     ExampleShellConfig config{};
     config.title = "NOSP E08 -- Headroom Audit (before training)";
     config.exampleId = "headroom_audit";
 
-    return ExampleShell::Run(argc, argv, model, view, config, &model);
+    return ExampleShell::Run(static_cast<int>(forwarded.size()), forwarded.data(), model, view,
+                             config, &model);
 }

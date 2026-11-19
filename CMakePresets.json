@@ -40,16 +40,35 @@
       "displayName": "Release, warnings not fatal (to list every warning at once)",
       "binaryDir": "${sourceDir}/build-variants/warnings-noerror",
       "cacheVariables": { "CMAKE_BUILD_TYPE": "Release", "NOSP_WARNINGS_AS_ERRORS": "OFF" }
+    },
+    {
+      "name": "msvc",
+      "inherits": "base",
+      "displayName": "Release, MSVC cl (/W4 /permissive- /WX); run from a VS x64 developer prompt",
+      "binaryDir": "${sourceDir}/build-variants/msvc",
+      "cacheVariables": { "CMAKE_BUILD_TYPE": "Release", "CMAKE_C_COMPILER": "cl", "CMAKE_CXX_COMPILER": "cl" },
+      "condition": { "type": "equals", "lhs": "${hostSystemName}", "rhs": "Windows" }
+    },
+    {
+      "name": "gcc",
+      "inherits": "base",
+      "displayName": "Release, GCC (-Wall -Wextra -Werror; MinGW on Windows)",
+      "binaryDir": "${sourceDir}/build-variants/gcc",
+      "cacheVariables": { "CMAKE_BUILD_TYPE": "Release", "CMAKE_C_COMPILER": "gcc", "CMAKE_CXX_COMPILER": "g++" }
     }
   ],
   "buildPresets": [
     { "name": "release", "configurePreset": "release" },
     { "name": "debug", "configurePreset": "debug" },
     { "name": "tracy", "configurePreset": "tracy" },
-    { "name": "warnings-noerror", "configurePreset": "warnings-noerror" }
+    { "name": "warnings-noerror", "configurePreset": "warnings-noerror" },
+    { "name": "msvc", "configurePreset": "msvc" },
+    { "name": "gcc", "configurePreset": "gcc" }
   ],
   "testPresets": [
     { "name": "release", "configurePreset": "release", "output": { "outputOnFailure": true } },
-    { "name": "debug", "configurePreset": "debug", "output": { "outputOnFailure": true } }
+    { "name": "debug", "configurePreset": "debug", "output": { "outputOnFailure": true } },
+    { "name": "msvc", "configurePreset": "msvc", "output": { "outputOnFailure": true } },
+    { "name": "gcc", "configurePreset": "gcc", "output": { "outputOnFailure": true } }
   ]
 }

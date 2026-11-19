@@ -1,0 +1,1582 @@
+{
+ "bunny/A": {
+  "structures_not_timed": 0,
+  "missing_structures": [],
+  "views_missing": 0,
+  "hit_mismatch": 0,
+  "aa_abs_error": 0.000841330108095395,
+  "aa": {
+   "reference": "tinybvh",
+   "pooled_ratio": 0.9991586698919046,
+   "ci_low": 0.9982422053391543,
+   "ci_high": 1.0000847879152155,
+   "abs_error": 0.000841330108095395,
+   "per_view_abs_error_median": 0.004070703992337554,
+   "per_view_abs_error_p95": 0.025559556860839272
+  },
+  "rays_per_view": 4096,
+  "triangles": 4968,
+  "not_timed": [
+   {
+    "name": "bruteforce",
+    "reason": "not timed: the linear scan is the cost ceiling, never picked by a selection idea (--time-bruteforce times it)"
+   },
+   {
+    "name": "octree",
+    "reason": "attcs/OrthoTree parks stucked boxes on INTERNAL nodes; CountedTree has no way to carry primitives on an internal node, so an export would have to invent children the library does not have"
+   },
+   {
+    "name": "kdtree",
+    "reason": "indexicon kd builds node regions from the full-float-range default narrowed only by cuts at primitive CENTRES, so node regions are not primitive bounds and an exported tree could not answer rays correctly; unsound to export, not merely unreachable"
+   },
+   {
+    "name": "nosp-oracle",
+    "reason": "not timed: built per view, a reference, never a label"
+   },
+   {
+    "name": "quadtree",
+    "reason": "2-D structure; neither W_ray nor W_cull is 2-D"
+   }
+  ],
+  "measure_seconds": 103.77333,
+  "build_seconds": 0.0262692,
+  "pinned": true,
+  "high_priority": true,
+  "all": {
+   "views": 291,
+   "members": [
+    "bvh-index",
+    "tinybvh",
+    "flatbvh-sah",
+    "rtree",
+    "pca-oriented",
+    "uniform-grid",
+    "lbvh"
+   ],
+   "spearman_median": 0.8928571428571429,
+   "spearman_p05": 0.6071428571428572,
+   "spearman_share_above_0_9": 0.2920962199312715,
+   "pooled_log_pearson": 0.9958574808968883,
+   "counted_best_is_fastest_share": 0.7835051546391752,
+   "time_lost_by_counted_pick_pct": 9.210096296900394,
+   "time_lost_ci_pct": [
+    5.860717365635937,
+    12.544260152816067
+   ],
+   "views_lost_beyond_noise_share": 0.16151202749140894,
+   "best_single_counted": "tinybvh",
+   "best_single_time": "tinybvh",
+   "best_single_agrees": true,
+   "counted_oracle_ratio": 0.9710556762020796,
+   "time_oracle_ratio_split_half": 0.9999655702733884,
+   "time_oracle_ci": [
+    0.9994759850849154,
+    1.0003216046775034
+   ],
+   "time_oracle_ratio_naive": 0.9998006714450466,
+   "counted_pick_time_ratio": 1.0918832760621922,
+   "counted_pick_time_ci": [
+    1.0591756784976751,
+    1.126220433304339
+   ],
+   "price_spread": 1.299227947323818,
+   "op_prices": {
+    "ns_per_node_test": 10.821416674436026,
+    "ns_per_tri_test": 14.58919354451765,
+    "tri_over_node": 1.3481777833194828,
+    "r2": 0.986019438057805
+   },
+   "per_member": {
+    "bvh-index": {
+     "fastest_share": 0.03436426116838488,
+     "counted_best_share": 0.020618556701030927,
+     "ns_per_ray_pooled": 149.6113288541623,
+     "composite_per_ray_pooled": 13.512416921254756,
+     "ns_per_composite_unit_median": 12.212664669878139,
+     "ns_per_composite_unit_p05": 9.925943248138502,
+     "ns_per_composite_unit_p95": 14.520446662698856,
+     "across_views_pearson": 0.9943623674481448
+    },
+    "tinybvh": {
+     "fastest_share": 0.9484536082474226,
+     "counted_best_share": 0.7766323024054983,
+     "ns_per_ray_pooled": 132.8554468184786,
+     "composite_per_ray_pooled": 12.806688328184183,
+     "ns_per_composite_unit_median": 11.653819610862513,
+     "ns_per_composite_unit_p05": 9.482128350815957,
+     "ns_per_composite_unit_p95": 14.523330632959206,
+     "across_views_pearson": 0.9961931854002937
+    },
+    "flatbvh-sah": {
+     "fastest_share": 0.013745704467353952,
+     "counted_best_share": 0.024054982817869417,
+     "ns_per_ray_pooled": 151.38367256435276,
+     "composite_per_ray_pooled": 13.669622678520907,
+     "ns_per_composite_unit_median": 12.308374955589217,
+     "ns_per_composite_unit_p05": 9.965841664631919,
+     "ns_per_composite_unit_p95": 14.514154328997176,
+     "across_views_pearson": 0.9944687153220387
+    },
+    "rtree": {
+     "fastest_share": 0.0,
+     "counted_best_share": 0.0,
+     "ns_per_ray_pooled": 911.6925824305247,
+     "composite_per_ray_pooled": 75.30854374260475,
+     "ns_per_composite_unit_median": 12.576678051708482,
+     "ns_per_composite_unit_p05": 11.264851197002157,
+     "ns_per_composite_unit_p95": 14.732679830565244,
+     "across_views_pearson": 0.9969578486803952
+    },
+    "pca-oriented": {
+     "fastest_share": 0.0,
+     "counted_best_share": 0.0,
+     "ns_per_ray_pooled": 207.97158372039527,
+     "composite_per_ray_pooled": 19.57514549338353,
+     "ns_per_composite_unit_median": 12.301551864984178,
+     "ns_per_composite_unit_p05": 9.434573180695576,
+     "ns_per_composite_unit_p95": 14.181062664398919,
+     "across_views_pearson": 0.9942092000100088
+    },
+    "uniform-grid": {
+     "fastest_share": 0.003436426116838488,
+     "counted_best_share": 0.17869415807560138,
+     "ns_per_ray_pooled": 228.99797099573556,
+     "composite_per_ray_pooled": 13.84802210785783,
+     "ns_per_composite_unit_median": 15.140968131502959,
+     "ns_per_composite_unit_p05": 14.130851310590852,
+     "ns_per_composite_unit_p95": 17.953739721376074,
+     "across_views_pearson": 0.9972950220686269
+    },
+    "lbvh": {
+     "fastest_share": 0.0,
+     "counted_best_share": 0.0,
+     "ns_per_ray_pooled": 167.15683675098106,
+     "composite_per_ray_pooled": 15.468051812345085,
+     "ns_per_composite_unit_median": 12.134325397557172,
+     "ns_per_composite_unit_p05": 9.705815490487169,
+     "ns_per_composite_unit_p95": 14.412135851955053,
+     "across_views_pearson": 0.9942012133919831
+    }
+   }
+  },
+  "interleaved": {
+   "views": 150,
+   "members": [
+    "bvh-index",
+    "tinybvh",
+    "flatbvh-sah",
+    "rtree",
+    "pca-oriented",
+    "uniform-grid",
+    "lbvh"
+   ],
+   "spearman_median": 0.7857142857142859,
+   "spearman_p05": 0.5,
+   "spearman_share_above_0_9": 0.16,
+   "pooled_log_pearson": 0.9958128471622014,
+   "counted_best_is_fastest_share": 0.64,
+   "time_lost_by_counted_pick_pct": 17.268476822212484,
+   "time_lost_ci_pct": [
+    11.777693291689317,
+    23.07382103854163
+   ],
+   "views_lost_beyond_noise_share": 0.29333333333333333,
+   "best_single_counted": "tinybvh",
+   "best_single_time": "tinybvh",
+   "best_single_agrees": true,
+   "counted_oracle_ratio": 0.9461311047079443,
+   "time_oracle_ratio_split_half": 0.9997433447626348,
+   "time_oracle_ci": [
+    0.9988721390768733,
+    1.000358910699111
+   ],
+   "time_oracle_ratio_naive": 0.9996326590662579,
+   "counted_pick_time_ratio": 1.172253993104381,
+   "counted_pick_time_ci": [
+    1.1189183715486153,
+    1.2312229848246958
+   ],
+   "price_spread": 1.3042788830426495,
+   "op_prices": {
+    "ns_per_node_test": 10.648237829044142,
+    "ns_per_tri_test": 14.575799160245584,
+    "tri_over_node": 1.3688461315625975,
+    "r2": 0.9857714766892856
+   },
+   "per_member": {
+    "bvh-index": {
+     "fastest_share": 0.05333333333333334,
+     "counted_best_share": 0.03333333333333333,
+     "ns_per_ray_pooled": 153.6900257727891,
+     "composite_per_ray_pooled": 13.962156403257977,
+     "ns_per_composite_unit_median": 12.255183982666548,
+     "ns_per_composite_unit_p05": 9.81583836563708,
+     "ns_per_composite_unit_p95": 14.520513401081415,
+     "across_views_pearson": 0.99310666915533
+    },
+    "tinybvh": {
+     "fastest_share": 0.9266666666666666,
+     "counted_best_share": 0.62,
+     "ns_per_ray_pooled": 137.38022445535213,
+     "composite_per_ray_pooled": 13.34549028629864,
+     "ns_per_composite_unit_median": 11.595247267343108,
+     "ns_per_composite_unit_p05": 9.302995440668557,
+     "ns_per_composite_unit_p95": 14.481600141848139,
+     "across_views_pearson": 0.9952202606699824
+    },
+    "flatbvh-sah": {
+     "fastest_share": 0.013333333333333334,
+     "counted_best_share": 0.02,
+     "ns_per_ray_pooled": 156.17865420290167,
+     "composite_per_ray_pooled": 14.182808098629271,
+     "ns_per_composite_unit_median": 12.257271940345905,
+     "ns_per_composite_unit_p05": 9.886205867505586,
+     "ns_per_composite_unit_p95": 14.468366163230295,
+     "across_views_pearson": 0.9932293304386475
+    },
+    "rtree": {
+     "fastest_share": 0.0,
+     "counted_best_share": 0.0,
+     "ns_per_ray_pooled": 943.8026601930494,
+     "composite_per_ray_pooled": 78.38896434924604,
+     "ns_per_composite_unit_median": 12.513040888100132,
+     "ns_per_composite_unit_p05": 11.142193609151729,
+     "ns_per_composite_unit_p95": 14.711985441941282,
+     "across_views_pearson": 0.9963252884176517
+    },
+    "pca-oriented": {
+     "fastest_share": 0.0,
+     "counted_best_share": 0.0,
+     "ns_per_ray_pooled": 215.12152026113387,
+     "composite_per_ray_pooled": 20.263438994629542,
+     "ns_per_composite_unit_median": 12.245108996592961,
+     "ns_per_composite_unit_p05": 9.34277431512677,
+     "ns_per_composite_unit_p95": 14.118695981307878,
+     "across_views_pearson": 0.9933386777536175
+    },
+    "uniform-grid": {
+     "fastest_share": 0.006666666666666667,
+     "counted_best_share": 0.32666666666666666,
+     "ns_per_ray_pooled": 223.78905049800917,
+     "composite_per_ray_pooled": 13.552535074037344,
+     "ns_per_composite_unit_median": 15.123436154453604,
+     "ns_per_composite_unit_p05": 14.047895940752449,
+     "ns_per_composite_unit_p95": 18.00934272206871,
+     "across_views_pearson": 0.9967805038805592
+    },
+    "lbvh": {
+     "fastest_share": 0.0,
+     "counted_best_share": 0.0,
+     "ns_per_ray_pooled": 173.5521271402947,
+     "composite_per_ray_pooled": 16.13756854249708,
+     "ns_per_composite_unit_median": 12.127749082560054,
+     "ns_per_composite_unit_p05": 9.586012780724031,
+     "ns_per_composite_unit_p95": 14.333321361020175,
+     "across_views_pearson": 0.9931693964496222
+    }
+   }
+  },
+  "cap_holdout": {
+   "views": 150,
+   "members": [
+    "bvh-index",
+    "tinybvh",
+    "flatbvh-sah",
+    "rtree",
+    "pca-oriented",
+    "uniform-grid",
+    "lbvh"
+   ],
+   "spearman_median": 0.8928571428571429,
+   "spearman_p05": 0.6071428571428572,
+   "spearman_share_above_0_9": 0.44,
+   "pooled_log_pearson": 0.9959649569740646,
+   "counted_best_is_fastest_share": 0.9333333333333333,
+   "time_lost_by_counted_pick_pct": 0.014408258978471089,
+   "time_lost_ci_pct": [
+    0.0033159161915374824,
+    0.030051455391411075
+   ],
+   "views_lost_beyond_noise_share": 0.02,
+   "best_single_counted": "tinybvh",
+   "best_single_time": "tinybvh",
+   "best_single_agrees": true,
+   "counted_oracle_ratio": 0.9999804389718535,
+   "time_oracle_ratio_split_half": 1.000194062752638,
+   "time_oracle_ci": [
+    1.0000127754014747,
+    1.0004828725895565
+   ],
+   "time_oracle_ratio_naive": 0.9999859219416152,
+   "counted_pick_time_ratio": 1.0001300025029969,
+   "counted_pick_time_ci": [
+    1.0000212350765199,
+    1.0002803588681959
+   ],
+   "price_spread": 1.3044131975423363,
+   "op_prices": {
+    "ns_per_node_test": 11.003755351676448,
+    "ns_per_tri_test": 14.647988283950761,
+    "tri_over_node": 1.3311808392504025,
+    "r2": 0.9865507701225801
+   },
+   "per_member": {
+    "bvh-index": {
+     "fastest_share": 0.02666666666666667,
+     "counted_best_share": 0.013333333333333334,
+     "ns_per_ray_pooled": 149.20711664538828,
+     "composite_per_ray_pooled": 13.398634911025098,
+     "ns_per_composite_unit_median": 12.145602719716422,
+     "ns_per_composite_unit_p05": 10.18755285404497,
+     "ns_per_composite_unit_p95": 14.520581696157556,
+     "across_views_pearson": 0.995972145710968
+    },
+    "tinybvh": {
+     "fastest_share": 0.96,
+     "counted_best_share": 0.9333333333333333,
+     "ns_per_ray_pooled": 131.47804631277594,
+     "composite_per_ray_pooled": 12.5808138507721,
+     "ns_per_composite_unit_median": 11.71052030464724,
+     "ns_per_composite_unit_p05": 9.618238074046515,
+     "ns_per_composite_unit_p95": 14.529865959717535,
+     "across_views_pearson": 0.9974566265038718
+    },
+    "flatbvh-sah": {
+     "fastest_share": 0.013333333333333334,
+     "counted_best_share": 0.03333333333333333,
+     "ns_per_ray_pooled": 150.177458445677,
+     "composite_per_ray_pooled": 13.482620587625231,
+     "ns_per_composite_unit_median": 12.306177976283058,
+     "ns_per_composite_unit_p05": 10.175829202218916,
+     "ns_per_composite_unit_p95": 14.528403217970988,
+     "across_views_pearson": 0.9960566103104561
+    },
+    "rtree": {
+     "fastest_share": 0.0,
+     "counted_best_share": 0.0,
+     "ns_per_ray_pooled": 901.2625115368612,
+     "composite_per_ray_pooled": 74.04356706128029,
+     "ns_per_composite_unit_median": 12.600481160126137,
+     "ns_per_composite_unit_p05": 11.383940039016142,
+     "ns_per_composite_unit_p95": 14.758303367309264,
+     "across_views_pearson": 0.9977456758939158
+    },
+    "pca-oriented": {
+     "fastest_share": 0.0,
+     "counted_best_share": 0.0,
+     "ns_per_ray_pooled": 205.6904094653229,
+     "composite_per_ray_pooled": 19.356944189948262,
+     "ns_per_composite_unit_median": 12.312063513372363,
+     "ns_per_composite_unit_p05": 9.52690835173979,
+     "ns_per_composite_unit_p95": 14.224848028021793,
+     "across_views_pearson": 0.9952912448577282
+    },
+    "uniform-grid": {
+     "fastest_share": 0.0,
+     "counted_best_share": 0.02,
+     "ns_per_ray_pooled": 241.81421528425437,
+     "composite_per_ray_pooled": 14.595797106182824,
+     "ns_per_composite_unit_median": 15.275357235469361,
+     "ns_per_composite_unit_p05": 14.332150199794185,
+     "ns_per_composite_unit_p95": 17.883326121582936,
+     "across_views_pearson": 0.9978599621374474
+    },
+    "lbvh": {
+     "fastest_share": 0.0,
+     "counted_best_share": 0.0,
+     "ns_per_ray_pooled": 164.56886713489905,
+     "composite_per_ray_pooled": 15.16642073807423,
+     "ns_per_composite_unit_median": 12.076792713685798,
+     "ns_per_composite_unit_p05": 9.899031073447492,
+     "ns_per_composite_unit_p95": 14.468361678828499,
+     "across_views_pearson": 0.9955932595685835
+    }
+   }
+  }
+ },
+ "bunny/B": {
+  "structures_not_timed": 0,
+  "missing_structures": [],
+  "views_missing": 0,
+  "hit_mismatch": 0,
+  "aa_abs_error": 0.00045052834869718783,
+  "aa": {
+   "reference": "tinybvh",
+   "pooled_ratio": 0.9995494716513028,
+   "ci_low": 0.998607043454798,
+   "ci_high": 1.0004603661821307,
+   "abs_error": 0.00045052834869718783,
+   "per_view_abs_error_median": 0.003969204448246444,
+   "per_view_abs_error_p95": 0.023360661186648923
+  },
+  "rays_per_view": 4096,
+  "triangles": 4968,
+  "not_timed": [
+   {
+    "name": "bruteforce",
+    "reason": "not timed: the linear scan is the cost ceiling, never picked by a selection idea (--time-bruteforce times it)"
+   },
+   {
+    "name": "octree",
+    "reason": "attcs/OrthoTree parks stucked boxes on INTERNAL nodes; CountedTree has no way to carry primitives on an internal node, so an export would have to invent children the library does not have"
+   },
+   {
+    "name": "kdtree",
+    "reason": "indexicon kd builds node regions from the full-float-range default narrowed only by cuts at primitive CENTRES, so node regions are not primitive bounds and an exported tree could not answer rays correctly; unsound to export, not merely unreachable"
+   },
+   {
+    "name": "nosp-oracle",
+    "reason": "not timed: built per view, a reference, never a label"
+   },
+   {
+    "name": "quadtree",
+    "reason": "2-D structure; neither W_ray nor W_cull is 2-D"
+   }
+  ],
+  "measure_seconds": 102.938996,
+  "build_seconds": 0.0280984,
+  "pinned": true,
+  "high_priority": true,
+  "all": {
+   "views": 291,
+   "members": [
+    "bvh-index",
+    "tinybvh",
+    "flatbvh-sah",
+    "rtree",
+    "pca-oriented",
+    "uniform-grid",
+    "lbvh"
+   ],
+   "spearman_median": 0.8928571428571429,
+   "spearman_p05": 0.4642857142857144,
+   "spearman_share_above_0_9": 0.41237113402061853,
+   "pooled_log_pearson": 0.9953224011196534,
+   "counted_best_is_fastest_share": 0.5051546391752577,
+   "time_lost_by_counted_pick_pct": 9.612121256606176,
+   "time_lost_ci_pct": [
+    6.253723419578594,
+    13.029612572420213
+   ],
+   "views_lost_beyond_noise_share": 0.20962199312714777,
+   "best_single_counted": "bvh-index",
+   "best_single_time": "tinybvh",
+   "best_single_agrees": false,
+   "counted_oracle_ratio": 0.9687868793185552,
+   "time_oracle_ratio_split_half": 1.0027661435339903,
+   "time_oracle_ci": [
+    1.0017474118105103,
+    1.004033139747676
+   ],
+   "time_oracle_ratio_naive": 0.9989009682054879,
+   "counted_pick_time_ratio": 1.0949165405028125,
+   "counted_pick_time_ci": [
+    1.0628862783880468,
+    1.128336233031103
+   ],
+   "price_spread": 1.2968387121011766,
+   "op_prices": {
+    "ns_per_node_test": 10.533810907644284,
+    "ns_per_tri_test": 14.876595986372966,
+    "tri_over_node": 1.412271030570443,
+    "r2": 0.9857274011820133
+   },
+   "per_member": {
+    "bvh-index": {
+     "fastest_share": 0.25773195876288657,
+     "counted_best_share": 0.37800687285223367,
+     "ns_per_ray_pooled": 135.9117809006821,
+     "composite_per_ray_pooled": 12.775976642608423,
+     "ns_per_composite_unit_median": 11.774202400595852,
+     "ns_per_composite_unit_p05": 9.715436766239668,
+     "ns_per_composite_unit_p95": 14.370032188021685,
+     "across_views_pearson": 0.9954753347737971
+    },
+    "tinybvh": {
+     "fastest_share": 0.6460481099656358,
+     "counted_best_share": 0.35051546391752575,
+     "ns_per_ray_pooled": 133.14340312394486,
+     "composite_per_ray_pooled": 12.806688328184183,
+     "ns_per_composite_unit_median": 11.625411703290782,
+     "ns_per_composite_unit_p05": 9.49349865976674,
+     "ns_per_composite_unit_p95": 14.386812790660386,
+     "across_views_pearson": 0.9958713597652566
+    },
+    "flatbvh-sah": {
+     "fastest_share": 0.09278350515463918,
+     "counted_best_share": 0.12027491408934708,
+     "ns_per_ray_pooled": 137.55385142834575,
+     "composite_per_ray_pooled": 12.90969758105538,
+     "ns_per_composite_unit_median": 11.792987747239504,
+     "ns_per_composite_unit_p05": 9.717376188882987,
+     "ns_per_composite_unit_p95": 14.3767819720678,
+     "across_views_pearson": 0.9952743081292815
+    },
+    "rtree": {
+     "fastest_share": 0.0,
+     "counted_best_share": 0.0,
+     "ns_per_ray_pooled": 915.0466259321953,
+     "composite_per_ray_pooled": 75.30854374260475,
+     "ns_per_composite_unit_median": 12.523461169804047,
+     "ns_per_composite_unit_p05": 11.268060988677604,
+     "ns_per_composite_unit_p95": 14.658571121513486,
+     "across_views_pearson": 0.996854693964923
+    },
+    "pca-oriented": {
+     "fastest_share": 0.0,
+     "counted_best_share": 0.0,
+     "ns_per_ray_pooled": 195.48908100897668,
+     "composite_per_ray_pooled": 18.922836562838643,
+     "ns_per_composite_unit_median": 11.98425005240346,
+     "ns_per_composite_unit_p05": 9.316976172334464,
+     "ns_per_composite_unit_p95": 14.075570912697746,
+     "across_views_pearson": 0.994823668136176
+    },
+    "uniform-grid": {
+     "fastest_share": 0.0,
+     "counted_best_share": 0.15120274914089346,
+     "ns_per_ray_pooled": 230.2515740491395,
+     "composite_per_ray_pooled": 13.84802210785783,
+     "ns_per_composite_unit_median": 15.076283940941565,
+     "ns_per_composite_unit_p05": 14.01641271715426,
+     "ns_per_composite_unit_p95": 18.037496988200136,
+     "across_views_pearson": 0.9970485358244789
+    },
+    "lbvh": {
+     "fastest_share": 0.003436426116838488,
+     "counted_best_share": 0.0,
+     "ns_per_ray_pooled": 151.55574202571412,
+     "composite_per_ray_pooled": 14.55927139223666,
+     "ns_per_composite_unit_median": 11.679303855569634,
+     "ns_per_composite_unit_p05": 9.472828153323047,
+     "ns_per_composite_unit_p95": 14.294664030412312,
+     "across_views_pearson": 0.9954258322736262
+    }
+   }
+  },
+  "interleaved": {
+   "views": 150,
+   "members": [
+    "bvh-index",
+    "tinybvh",
+    "flatbvh-sah",
+    "rtree",
+    "pca-oriented",
+    "uniform-grid",
+    "lbvh"
+   ],
+   "spearman_median": 0.8571428571428573,
+   "spearman_p05": 0.42857142857142866,
+   "spearman_share_above_0_9": 0.26,
+   "pooled_log_pearson": 0.9952732863174643,
+   "counted_best_is_fastest_share": 0.35333333333333333,
+   "time_lost_by_counted_pick_pct": 17.65239405632051,
+   "time_lost_ci_pct": [
+    12.051847958016836,
+    23.472030667594712
+   ],
+   "views_lost_beyond_noise_share": 0.36,
+   "best_single_counted": "bvh-index",
+   "best_single_time": "tinybvh",
+   "best_single_agrees": false,
+   "counted_oracle_ratio": 0.950265283811143,
+   "time_oracle_ratio_split_half": 1.0031408412236023,
+   "time_oracle_ci": [
+    1.0014375452477542,
+    1.0051712214624757
+   ],
+   "time_oracle_ratio_naive": 0.9981833215412396,
+   "counted_pick_time_ratio": 1.174386574864168,
+   "counted_pick_time_ci": [
+    1.1210371200420155,
+    1.2328253753804543
+   ],
+   "price_spread": 1.3052555207531633,
+   "op_prices": {
+    "ns_per_node_test": 10.395216509828439,
+    "ns_per_tri_test": 14.848563506587563,
+    "tri_over_node": 1.4284034865987243,
+    "r2": 0.9856327647862048
+   },
+   "per_member": {
+    "bvh-index": {
+     "fastest_share": 0.30666666666666664,
+     "counted_best_share": 0.44666666666666666,
+     "ns_per_ray_pooled": 139.8556738918774,
+     "composite_per_ray_pooled": 13.201153078638017,
+     "ns_per_composite_unit_median": 11.76023454760113,
+     "ns_per_composite_unit_p05": 9.54782262238923,
+     "ns_per_composite_unit_p95": 14.381924771442238,
+     "across_views_pearson": 0.9944346856827684
+    },
+    "tinybvh": {
+     "fastest_share": 0.5666666666666667,
+     "counted_best_share": 0.14,
+     "ns_per_ray_pooled": 137.9291193828818,
+     "composite_per_ray_pooled": 13.34549028629864,
+     "ns_per_composite_unit_median": 11.553974210107645,
+     "ns_per_composite_unit_p05": 9.352672444239676,
+     "ns_per_composite_unit_p95": 14.379766461327229,
+     "across_views_pearson": 0.994780388447862
+    },
+    "flatbvh-sah": {
+     "fastest_share": 0.12,
+     "counted_best_share": 0.12666666666666668,
+     "ns_per_ray_pooled": 141.88199982004326,
+     "composite_per_ray_pooled": 13.386729902657681,
+     "ns_per_composite_unit_median": 11.798096454100808,
+     "ns_per_composite_unit_p05": 9.548778615481917,
+     "ns_per_composite_unit_p95": 14.388540415042979,
+     "across_views_pearson": 0.9941929161503592
+    },
+    "rtree": {
+     "fastest_share": 0.0,
+     "counted_best_share": 0.0,
+     "ns_per_ray_pooled": 947.3751230116662,
+     "composite_per_ray_pooled": 78.38896434924604,
+     "ns_per_composite_unit_median": 12.478132702409653,
+     "ns_per_composite_unit_p05": 11.201756606182496,
+     "ns_per_composite_unit_p95": 14.590609043724582,
+     "across_views_pearson": 0.9962858764448601
+    },
+    "pca-oriented": {
+     "fastest_share": 0.0,
+     "counted_best_share": 0.0,
+     "ns_per_ray_pooled": 202.44510193617904,
+     "composite_per_ray_pooled": 19.574956487658977,
+     "ns_per_composite_unit_median": 11.941068003669805,
+     "ns_per_composite_unit_p05": 9.225906144287492,
+     "ns_per_composite_unit_p95": 14.029699687630867,
+     "across_views_pearson": 0.994129584763222
+    },
+    "uniform-grid": {
+     "fastest_share": 0.0,
+     "counted_best_share": 0.2866666666666667,
+     "ns_per_ray_pooled": 225.62001850373096,
+     "composite_per_ray_pooled": 13.552535074037344,
+     "ns_per_composite_unit_median": 15.080888624382673,
+     "ns_per_composite_unit_p05": 13.961664791949785,
+     "ns_per_composite_unit_p95": 18.16226516249446,
+     "across_views_pearson": 0.9964317979031797
+    },
+    "lbvh": {
+     "fastest_share": 0.006666666666666667,
+     "counted_best_share": 0.0,
+     "ns_per_ray_pooled": 156.67354803890873,
+     "composite_per_ray_pooled": 15.135862071935554,
+     "ns_per_composite_unit_median": 11.616055914784308,
+     "ns_per_composite_unit_p05": 9.391519033502146,
+     "ns_per_composite_unit_p95": 14.23219872245121,
+     "across_views_pearson": 0.9944926720152283
+    }
+   }
+  },
+  "cap_holdout": {
+   "views": 150,
+   "members": [
+    "bvh-index",
+    "tinybvh",
+    "flatbvh-sah",
+    "rtree",
+    "pca-oriented",
+    "uniform-grid",
+    "lbvh"
+   ],
+   "spearman_median": 0.9285714285714288,
+   "spearman_p05": 0.7857142857142859,
+   "spearman_share_above_0_9": 0.5866666666666667,
+   "pooled_log_pearson": 0.9954392760537677,
+   "counted_best_is_fastest_share": 0.6733333333333333,
+   "time_lost_by_counted_pick_pct": 0.40837413392149635,
+   "time_lost_ci_pct": [
+    0.24072507938650567,
+    0.5982643959454803
+   ],
+   "views_lost_beyond_noise_share": 0.04666666666666667,
+   "best_single_counted": "tinybvh",
+   "best_single_time": "tinybvh",
+   "best_single_agrees": true,
+   "counted_oracle_ratio": 0.9968188742744484,
+   "time_oracle_ratio_split_half": 1.0025657263293737,
+   "time_oracle_ci": [
+    1.0013815014943417,
+    1.0042890144939285
+   ],
+   "time_oracle_ratio_naive": 0.9995732116594449,
+   "counted_pick_time_ratio": 1.0036552101054705,
+   "counted_pick_time_ci": [
+    1.0019402314217727,
+    1.0056578318973033
+   ],
+   "price_spread": 1.296493571639342,
+   "op_prices": {
+    "ns_per_node_test": 10.688963138034358,
+    "ns_per_tri_test": 14.946972297867106,
+    "tri_over_node": 1.3983556781743913,
+    "r2": 0.9861012453110092
+   },
+   "per_member": {
+    "bvh-index": {
+     "fastest_share": 0.20666666666666667,
+     "counted_best_share": 0.30666666666666664,
+     "ns_per_ray_pooled": 135.2819061561617,
+     "composite_per_ray_pooled": 12.665209714099765,
+     "ns_per_composite_unit_median": 11.75969545422251,
+     "ns_per_composite_unit_p05": 9.770167141242858,
+     "ns_per_composite_unit_p95": 14.363613208490131,
+     "across_views_pearson": 0.9967652969422522
+    },
+    "tinybvh": {
+     "fastest_share": 0.72,
+     "counted_best_share": 0.56,
+     "ns_per_ray_pooled": 131.58485986123344,
+     "composite_per_ray_pooled": 12.5808138507721,
+     "ns_per_composite_unit_median": 11.647423256604224,
+     "ns_per_composite_unit_p05": 9.621975756365032,
+     "ns_per_composite_unit_p95": 14.392869673773745,
+     "across_views_pearson": 0.997269907380394
+    },
+    "flatbvh-sah": {
+     "fastest_share": 0.07333333333333333,
+     "counted_best_share": 0.12666666666666668,
+     "ns_per_ray_pooled": 136.4579541540201,
+     "composite_per_ray_pooled": 12.738232500071172,
+     "ns_per_composite_unit_median": 11.779137091043623,
+     "ns_per_composite_unit_p05": 9.79326270763089,
+     "ns_per_composite_unit_p95": 14.359648676887469,
+     "across_views_pearson": 0.9966171414347432
+    },
+    "rtree": {
+     "fastest_share": 0.0,
+     "counted_best_share": 0.0,
+     "ns_per_ray_pooled": 904.5470678647749,
+     "composite_per_ray_pooled": 74.04356706128029,
+     "ns_per_composite_unit_median": 12.545481069838473,
+     "ns_per_composite_unit_p05": 11.370391528911455,
+     "ns_per_composite_unit_p95": 14.761214225809415,
+     "across_views_pearson": 0.9975853998484738
+    },
+    "pca-oriented": {
+     "fastest_share": 0.0,
+     "counted_best_share": 0.0,
+     "ns_per_ray_pooled": 193.15772251652885,
+     "composite_per_ray_pooled": 18.724447364493972,
+     "ns_per_composite_unit_median": 12.008047889751754,
+     "ns_per_composite_unit_p05": 9.339386960619308,
+     "ns_per_composite_unit_p95": 14.086232425924461,
+     "across_views_pearson": 0.9957219461786493
+    },
+    "uniform-grid": {
+     "fastest_share": 0.0,
+     "counted_best_share": 0.006666666666666667,
+     "ns_per_ray_pooled": 242.4856294056491,
+     "composite_per_ray_pooled": 14.595797106182824,
+     "ns_per_composite_unit_median": 15.100809378349947,
+     "ns_per_composite_unit_p05": 14.203158836535296,
+     "ns_per_composite_unit_p95": 17.867474571206067,
+     "across_views_pearson": 0.997705911276013
+    },
+    "lbvh": {
+     "fastest_share": 0.0,
+     "counted_best_share": 0.0,
+     "ns_per_ray_pooled": 149.9780183180091,
+     "composite_per_ray_pooled": 14.332979254540987,
+     "ns_per_composite_unit_median": 11.729864041133714,
+     "ns_per_composite_unit_p05": 9.58343811179229,
+     "ns_per_composite_unit_p95": 14.347348135969023,
+     "across_views_pearson": 0.9965968322838149
+    }
+   }
+  }
+ },
+ "dragon_res4/B": {
+  "structures_not_timed": 0,
+  "missing_structures": [],
+  "views_missing": 0,
+  "hit_mismatch": 0,
+  "aa_abs_error": 0.0003514832148009406,
+  "aa": {
+   "reference": "tinybvh",
+   "pooled_ratio": 0.9996485167851991,
+   "ci_low": 0.9986313341437081,
+   "ci_high": 1.0006545644180582,
+   "abs_error": 0.0003514832148009406,
+   "per_view_abs_error_median": 0.003953908721192834,
+   "per_view_abs_error_p95": 0.016725331373696806
+  },
+  "rays_per_view": 4096,
+  "triangles": 11102,
+  "not_timed": [
+   {
+    "name": "bruteforce",
+    "reason": "not timed: the linear scan is the cost ceiling, never picked by a selection idea (--time-bruteforce times it)"
+   },
+   {
+    "name": "octree",
+    "reason": "attcs/OrthoTree parks stucked boxes on INTERNAL nodes; CountedTree has no way to carry primitives on an internal node, so an export would have to invent children the library does not have"
+   },
+   {
+    "name": "kdtree",
+    "reason": "indexicon kd builds node regions from the full-float-range default narrowed only by cuts at primitive CENTRES, so node regions are not primitive bounds and an exported tree could not answer rays correctly; unsound to export, not merely unreachable"
+   },
+   {
+    "name": "nosp-oracle",
+    "reason": "not timed: built per view, a reference, never a label"
+   },
+   {
+    "name": "quadtree",
+    "reason": "2-D structure; neither W_ray nor W_cull is 2-D"
+   }
+  ],
+  "measure_seconds": 105.118842,
+  "build_seconds": 0.0821821,
+  "pinned": true,
+  "high_priority": true,
+  "all": {
+   "views": 291,
+   "members": [
+    "bvh-index",
+    "tinybvh",
+    "flatbvh-sah",
+    "rtree",
+    "pca-oriented",
+    "uniform-grid",
+    "lbvh"
+   ],
+   "spearman_median": 0.9285714285714288,
+   "spearman_p05": 0.6250000000000001,
+   "spearman_share_above_0_9": 0.6529209621993127,
+   "pooled_log_pearson": 0.9957988432174344,
+   "counted_best_is_fastest_share": 0.7044673539518901,
+   "time_lost_by_counted_pick_pct": 6.532033450667929,
+   "time_lost_ci_pct": [
+    3.641642433851233,
+    9.913452537785483
+   ],
+   "views_lost_beyond_noise_share": 0.07903780068728522,
+   "best_single_counted": "bvh-index",
+   "best_single_time": "bvh-index",
+   "best_single_agrees": true,
+   "counted_oracle_ratio": 0.9824683401329304,
+   "time_oracle_ratio_split_half": 0.9966224516506539,
+   "time_oracle_ci": [
+    0.9948455975895595,
+    0.9981547425042678
+   ],
+   "time_oracle_ratio_naive": 0.9962867780146066,
+   "counted_pick_time_ratio": 1.0613645636191025,
+   "counted_pick_time_ci": [
+    1.0319379601428738,
+    1.093766526312762
+   ],
+   "price_spread": 1.2918944217857422,
+   "op_prices": {
+    "ns_per_node_test": 11.281159336669031,
+    "ns_per_tri_test": 16.459692305581115,
+    "tri_over_node": 1.4590426226921054,
+    "r2": 0.9891882340887334
+   },
+   "per_member": {
+    "bvh-index": {
+     "fastest_share": 0.6323024054982818,
+     "counted_best_share": 0.7079037800687286,
+     "ns_per_ray_pooled": 131.40807401146367,
+     "composite_per_ray_pooled": 11.758754223320294,
+     "ns_per_composite_unit_median": 11.895126539620374,
+     "ns_per_composite_unit_p05": 10.403126553073767,
+     "ns_per_composite_unit_p95": 14.348587377746243,
+     "across_views_pearson": 0.996956865467921
+    },
+    "tinybvh": {
+     "fastest_share": 0.23711340206185566,
+     "counted_best_share": 0.12371134020618557,
+     "ns_per_ray_pooled": 132.62593742719525,
+     "composite_per_ray_pooled": 12.120434025358337,
+     "ns_per_composite_unit_median": 11.853730844886476,
+     "ns_per_composite_unit_p05": 10.128900931091783,
+     "ns_per_composite_unit_p95": 14.331552249175509,
+     "across_views_pearson": 0.9973579048012252
+    },
+    "flatbvh-sah": {
+     "fastest_share": 0.13058419243986255,
+     "counted_best_share": 0.10652920962199312,
+     "ns_per_ray_pooled": 133.76014624912656,
+     "composite_per_ray_pooled": 11.937404084624042,
+     "ns_per_composite_unit_median": 11.9857526080744,
+     "ns_per_composite_unit_p05": 10.436861383974737,
+     "ns_per_composite_unit_p95": 14.313560982899244,
+     "across_views_pearson": 0.9971115404738983
+    },
+    "rtree": {
+     "fastest_share": 0.0,
+     "counted_best_share": 0.0,
+     "ns_per_ray_pooled": 977.5893262612209,
+     "composite_per_ray_pooled": 75.26018487859203,
+     "ns_per_composite_unit_median": 13.081215304043067,
+     "ns_per_composite_unit_p05": 11.77394509238565,
+     "ns_per_composite_unit_p95": 15.079145926149298,
+     "across_views_pearson": 0.9980465007422873
+    },
+    "pca-oriented": {
+     "fastest_share": 0.0,
+     "counted_best_share": 0.0,
+     "ns_per_ray_pooled": 204.8402190724926,
+     "composite_per_ray_pooled": 18.023155358989438,
+     "ns_per_composite_unit_median": 12.387697892776737,
+     "ns_per_composite_unit_p05": 10.436598585498155,
+     "ns_per_composite_unit_p95": 13.918713253794406,
+     "across_views_pearson": 0.9962347436537696
+    },
+    "uniform-grid": {
+     "fastest_share": 0.0,
+     "counted_best_share": 0.061855670103092786,
+     "ns_per_ray_pooled": 252.49997757815407,
+     "composite_per_ray_pooled": 14.487014102109843,
+     "ns_per_composite_unit_median": 15.184950440254894,
+     "ns_per_composite_unit_p05": 14.257624643412772,
+     "ns_per_composite_unit_p95": 18.222451610199002,
+     "across_views_pearson": 0.9990101297835863
+    },
+    "lbvh": {
+     "fastest_share": 0.0,
+     "counted_best_share": 0.0,
+     "ns_per_ray_pooled": 153.36855740250581,
+     "composite_per_ray_pooled": 13.961957087411058,
+     "ns_per_composite_unit_median": 11.754018118032624,
+     "ns_per_composite_unit_p05": 10.189704728802692,
+     "ns_per_composite_unit_p95": 14.193638774283164,
+     "across_views_pearson": 0.9974718028422489
+    }
+   }
+  },
+  "interleaved": {
+   "views": 150,
+   "members": [
+    "bvh-index",
+    "tinybvh",
+    "flatbvh-sah",
+    "rtree",
+    "pca-oriented",
+    "uniform-grid",
+    "lbvh"
+   ],
+   "spearman_median": 0.8928571428571429,
+   "spearman_p05": 0.6071428571428572,
+   "spearman_share_above_0_9": 0.47333333333333333,
+   "pooled_log_pearson": 0.9956998320264976,
+   "counted_best_is_fastest_share": 0.6466666666666666,
+   "time_lost_by_counted_pick_pct": 11.849341938537972,
+   "time_lost_ci_pct": [
+    6.893400103859748,
+    17.44423320731274
+   ],
+   "views_lost_beyond_noise_share": 0.14,
+   "best_single_counted": "bvh-index",
+   "best_single_time": "bvh-index",
+   "best_single_agrees": true,
+   "counted_oracle_ratio": 0.9683221982260362,
+   "time_oracle_ratio_split_half": 0.9936923568691646,
+   "time_oracle_ci": [
+    0.9904682617719609,
+    0.9964257215624098
+   ],
+   "time_oracle_ratio_naive": 0.9943530644536417,
+   "counted_pick_time_ratio": 1.1121773591370845,
+   "counted_pick_time_ci": [
+    1.0620152959445956,
+    1.170400470206743
+   ],
+   "price_spread": 1.3352107228409502,
+   "op_prices": {
+    "ns_per_node_test": 11.030514687186415,
+    "ns_per_tri_test": 16.62320200447571,
+    "tri_over_node": 1.5070196156654445,
+    "r2": 0.9887866413537283
+   },
+   "per_member": {
+    "bvh-index": {
+     "fastest_share": 0.58,
+     "counted_best_share": 0.5866666666666667,
+     "ns_per_ray_pooled": 139.58887895738894,
+     "composite_per_ray_pooled": 12.577124417071852,
+     "ns_per_composite_unit_median": 11.879298349103646,
+     "ns_per_composite_unit_p05": 10.340227722790907,
+     "ns_per_composite_unit_p95": 14.311279360246745,
+     "across_views_pearson": 0.9963749363372983
+    },
+    "tinybvh": {
+     "fastest_share": 0.29333333333333333,
+     "counted_best_share": 0.16,
+     "ns_per_ray_pooled": 140.62550316799226,
+     "composite_per_ray_pooled": 12.937099655342754,
+     "ns_per_composite_unit_median": 11.866710929491605,
+     "ns_per_composite_unit_p05": 10.115961668255474,
+     "ns_per_composite_unit_p95": 14.319032000857915,
+     "across_views_pearson": 0.9968829802787516
+    },
+    "flatbvh-sah": {
+     "fastest_share": 0.12666666666666668,
+     "counted_best_share": 0.13333333333333333,
+     "ns_per_ray_pooled": 142.0377875085336,
+     "composite_per_ray_pooled": 12.773093167971043,
+     "ns_per_composite_unit_median": 11.982460312466873,
+     "ns_per_composite_unit_p05": 10.325166646908366,
+     "ns_per_composite_unit_p95": 14.338160436004683,
+     "across_views_pearson": 0.9966447831575062
+    },
+    "rtree": {
+     "fastest_share": 0.0,
+     "counted_best_share": 0.0,
+     "ns_per_ray_pooled": 1006.4313902996932,
+     "composite_per_ray_pooled": 77.50807834806115,
+     "ns_per_composite_unit_median": 13.072570854481805,
+     "ns_per_composite_unit_p05": 11.802444827525171,
+     "ns_per_composite_unit_p95": 15.081303860080988,
+     "across_views_pearson": 0.9976819538511644
+    },
+    "pca-oriented": {
+     "fastest_share": 0.0,
+     "counted_best_share": 0.0,
+     "ns_per_ray_pooled": 216.5162903005912,
+     "composite_per_ray_pooled": 19.225774184532153,
+     "ns_per_composite_unit_median": 12.304007506867741,
+     "ns_per_composite_unit_p05": 10.22970040649377,
+     "ns_per_composite_unit_p95": 13.894594703519628,
+     "across_views_pearson": 0.9956819895478332
+    },
+    "uniform-grid": {
+     "fastest_share": 0.0,
+     "counted_best_share": 0.12,
+     "ns_per_ray_pooled": 251.74983832236762,
+     "composite_per_ray_pooled": 14.406323460201966,
+     "ns_per_composite_unit_median": 15.685812964127072,
+     "ns_per_composite_unit_p05": 14.192181975251682,
+     "ns_per_composite_unit_p95": 18.37252132388622,
+     "across_views_pearson": 0.9984899640034347
+    },
+    "lbvh": {
+     "fastest_share": 0.0,
+     "counted_best_share": 0.0,
+     "ns_per_ray_pooled": 163.58162386696088,
+     "composite_per_ray_pooled": 15.00691348786039,
+     "ns_per_composite_unit_median": 11.747818299984967,
+     "ns_per_composite_unit_p05": 10.15327607125994,
+     "ns_per_composite_unit_p95": 14.193544225267015,
+     "across_views_pearson": 0.9970825569011443
+    }
+   }
+  },
+  "cap_holdout": {
+   "views": 150,
+   "members": [
+    "bvh-index",
+    "tinybvh",
+    "flatbvh-sah",
+    "rtree",
+    "pca-oriented",
+    "uniform-grid",
+    "lbvh"
+   ],
+   "spearman_median": 0.9642857142857145,
+   "spearman_p05": 0.8571428571428573,
+   "spearman_share_above_0_9": 0.8466666666666667,
+   "pooled_log_pearson": 0.995950442261396,
+   "counted_best_is_fastest_share": 0.7733333333333333,
+   "time_lost_by_counted_pick_pct": 0.11419452015117848,
+   "time_lost_ci_pct": [
+    0.048706470749704245,
+    0.19137173739653957
+   ],
+   "views_lost_beyond_noise_share": 0.013333333333333334,
+   "best_single_counted": "bvh-index",
+   "best_single_time": "bvh-index",
+   "best_single_agrees": true,
+   "counted_oracle_ratio": 0.9998572199683335,
+   "time_oracle_ratio_split_half": 1.0001225523162751,
+   "time_oracle_ci": [
+    0.9994470815552443,
+    1.000743785222881
+   ],
+   "time_oracle_ratio_naive": 0.9987289968352774,
+   "counted_pick_time_ratio": 0.999869490620824,
+   "counted_pick_time_ci": [
+    0.9997349891097634,
+    0.9999662158166287
+   ],
+   "price_spread": 1.3560033372188114,
+   "op_prices": {
+    "ns_per_node_test": 11.612664934214479,
+    "ns_per_tri_test": 16.233765639267137,
+    "tri_over_node": 1.397936281743347,
+    "r2": 0.9898099484187524
+   },
+   "per_member": {
+    "bvh-index": {
+     "fastest_share": 0.6866666666666666,
+     "counted_best_share": 0.8333333333333334,
+     "ns_per_ray_pooled": 125.88083750596209,
+     "composite_per_ray_pooled": 11.180514380150708,
+     "ns_per_composite_unit_median": 11.891478535143841,
+     "ns_per_composite_unit_p05": 10.53980619877019,
+     "ns_per_composite_unit_p95": 14.367656064879013,
+     "across_views_pearson": 0.99795641573398
+    },
+    "tinybvh": {
+     "fastest_share": 0.17333333333333334,
+     "counted_best_share": 0.08666666666666667,
+     "ns_per_ray_pooled": 127.43603820552349,
+     "composite_per_ray_pooled": 11.569107461513097,
+     "ns_per_composite_unit_median": 11.790407987395852,
+     "ns_per_composite_unit_p05": 10.232262222828828,
+     "ns_per_composite_unit_p95": 14.371678015197567,
+     "across_views_pearson": 0.9981469346468438
+    },
+    "flatbvh-sah": {
+     "fastest_share": 0.14,
+     "counted_best_share": 0.08,
+     "ns_per_ray_pooled": 128.1669602566967,
+     "composite_per_ray_pooled": 11.34049550087424,
+     "ns_per_composite_unit_median": 11.950383535139062,
+     "ns_per_composite_unit_p05": 10.60024902595581,
+     "ns_per_composite_unit_p95": 14.313825015498423,
+     "across_views_pearson": 0.9979743949626783
+    },
+    "rtree": {
+     "fastest_share": 0.0,
+     "counted_best_share": 0.0,
+     "ns_per_ray_pooled": 973.1001095219475,
+     "composite_per_ray_pooled": 74.94391094633222,
+     "ns_per_composite_unit_median": 13.090980584914165,
+     "ns_per_composite_unit_p05": 11.768815284988925,
+     "ns_per_composite_unit_p95": 14.974217701109922,
+     "across_views_pearson": 0.9985052269970696
+    },
+    "pca-oriented": {
+     "fastest_share": 0.0,
+     "counted_best_share": 0.0,
+     "ns_per_ray_pooled": 197.68896843726847,
+     "composite_per_ray_pooled": 17.23729240156206,
+     "ns_per_composite_unit_median": 12.401950625763316,
+     "ns_per_composite_unit_p05": 10.612784663174013,
+     "ns_per_composite_unit_p95": 13.985534464887635,
+     "across_views_pearson": 0.9973043356130249
+    },
+    "uniform-grid": {
+     "fastest_share": 0.0,
+     "counted_best_share": 0.0,
+     "ns_per_ray_pooled": 261.52706621883806,
+     "composite_per_ray_pooled": 15.039135933228147,
+     "ns_per_composite_unit_median": 15.976476914436091,
+     "ns_per_composite_unit_p05": 14.399702434003045,
+     "ns_per_composite_unit_p95": 18.044443129853015,
+     "across_views_pearson": 0.9995663921743964
+    },
+    "lbvh": {
+     "fastest_share": 0.0,
+     "counted_best_share": 0.0,
+     "ns_per_ray_pooled": 146.41809691453867,
+     "composite_per_ray_pooled": 13.221500715284686,
+     "ns_per_composite_unit_median": 11.782033624787495,
+     "ns_per_composite_unit_p05": 10.345838565640689,
+     "ns_per_composite_unit_p95": 14.250867036227675,
+     "across_views_pearson": 0.9982116094635085
+    }
+   }
+  }
+ },
+ "dragon_res3/B": {
+  "structures_not_timed": 0,
+  "missing_structures": [],
+  "views_missing": 0,
+  "hit_mismatch": 0,
+  "aa_abs_error": 0.019548854042442998,
+  "aa": {
+   "reference": "tinybvh",
+   "pooled_ratio": 0.980451145957557,
+   "ci_low": 0.9775165917322832,
+   "ci_high": 0.9832540041683735,
+   "abs_error": 0.019548854042442998,
+   "per_view_abs_error_median": 0.008633387888707045,
+   "per_view_abs_error_p95": 0.04396590444168075
+  },
+  "rays_per_view": 4096,
+  "triangles": 47794,
+  "not_timed": [
+   {
+    "name": "bruteforce",
+    "reason": "not timed: the linear scan is the cost ceiling, never picked by a selection idea (--time-bruteforce times it)"
+   },
+   {
+    "name": "octree",
+    "reason": "attcs/OrthoTree parks stucked boxes on INTERNAL nodes; CountedTree has no way to carry primitives on an internal node, so an export would have to invent children the library does not have"
+   },
+   {
+    "name": "kdtree",
+    "reason": "indexicon kd builds node regions from the full-float-range default narrowed only by cuts at primitive CENTRES, so node regions are not primitive bounds and an exported tree could not answer rays correctly; unsound to export, not merely unreachable"
+   },
+   {
+    "name": "nosp-oracle",
+    "reason": "not timed: built per view, a reference, never a label"
+   },
+   {
+    "name": "quadtree",
+    "reason": "2-D structure; neither W_ray nor W_cull is 2-D"
+   }
+  ],
+  "measure_seconds": 116.407093,
+  "build_seconds": 0.2793334,
+  "pinned": true,
+  "high_priority": true,
+  "all": {
+   "views": 291,
+   "members": [
+    "bvh-index",
+    "tinybvh",
+    "flatbvh-sah",
+    "rtree",
+    "pca-oriented",
+    "uniform-grid",
+    "lbvh"
+   ],
+   "spearman_median": 0.9642857142857145,
+   "spearman_p05": 0.8571428571428573,
+   "spearman_share_above_0_9": 0.8969072164948454,
+   "pooled_log_pearson": 0.9965567142215225,
+   "counted_best_is_fastest_share": 0.8384879725085911,
+   "time_lost_by_counted_pick_pct": 2.220729181616421,
+   "time_lost_ci_pct": [
+    0.337903513364024,
+    4.6968840537698675
+   ],
+   "views_lost_beyond_noise_share": 0.013745704467353952,
+   "best_single_counted": "bvh-index",
+   "best_single_time": "bvh-index",
+   "best_single_agrees": true,
+   "counted_oracle_ratio": 0.995898471990333,
+   "time_oracle_ratio_split_half": 1.000791902535968,
+   "time_oracle_ci": [
+    0.9994025955856012,
+    1.0026595952196118
+   ],
+   "time_oracle_ratio_naive": 0.9989727808255421,
+   "counted_pick_time_ratio": 1.0211572608857398,
+   "counted_pick_time_ci": [
+    0.9999065119133466,
+    1.0465428558018475
+   ],
+   "price_spread": 1.3980491527747594,
+   "op_prices": {
+    "ns_per_node_test": 13.23959343721542,
+    "ns_per_tri_test": 17.036979178058083,
+    "tri_over_node": 1.2868204192863295,
+    "r2": 0.9890439912395184
+   },
+   "per_member": {
+    "bvh-index": {
+     "fastest_share": 0.7560137457044673,
+     "counted_best_share": 0.8109965635738832,
+     "ns_per_ray_pooled": 155.5078942293792,
+     "composite_per_ray_pooled": 13.048791270388636,
+     "ns_per_composite_unit_median": 12.456033820055717,
+     "ns_per_composite_unit_p05": 11.331900349824707,
+     "ns_per_composite_unit_p95": 14.342848484312883,
+     "across_views_pearson": 0.9980073790086524
+    },
+    "tinybvh": {
+     "fastest_share": 0.12371134020618557,
+     "counted_best_share": 0.058419243986254296,
+     "ns_per_ray_pooled": 161.96049248916964,
+     "composite_per_ray_pooled": 13.515047156781236,
+     "ns_per_composite_unit_median": 12.497940946351331,
+     "ns_per_composite_unit_p05": 11.113892047095568,
+     "ns_per_composite_unit_p95": 14.313933729391014,
+     "across_views_pearson": 0.996104030225246
+    },
+    "flatbvh-sah": {
+     "fastest_share": 0.12027491408934708,
+     "counted_best_share": 0.11683848797250859,
+     "ns_per_ray_pooled": 161.56238106926466,
+     "composite_per_ray_pooled": 13.24777510932017,
+     "ns_per_composite_unit_median": 12.649356465782011,
+     "ns_per_composite_unit_p05": 11.389582798946922,
+     "ns_per_composite_unit_p95": 14.317809126086487,
+     "across_views_pearson": 0.9971184149749873
+    },
+    "rtree": {
+     "fastest_share": 0.0,
+     "counted_best_share": 0.0,
+     "ns_per_ray_pooled": 1251.2158926588459,
+     "composite_per_ray_pooled": 90.25992085102703,
+     "ns_per_composite_unit_median": 13.808712299795726,
+     "ns_per_composite_unit_p05": 12.2363606552134,
+     "ns_per_composite_unit_p95": 15.462186886731432,
+     "across_views_pearson": 0.9990584071004983
+    },
+    "pca-oriented": {
+     "fastest_share": 0.0,
+     "counted_best_share": 0.0,
+     "ns_per_ray_pooled": 257.490170093973,
+     "composite_per_ray_pooled": 20.657656541053978,
+     "ns_per_composite_unit_median": 13.101793233393703,
+     "ns_per_composite_unit_p05": 11.562908324409811,
+     "ns_per_composite_unit_p95": 14.028833347606469,
+     "across_views_pearson": 0.9968501968607624
+    },
+    "uniform-grid": {
+     "fastest_share": 0.0,
+     "counted_best_share": 0.013745704467353952,
+     "ns_per_ray_pooled": 392.7417856969257,
+     "composite_per_ray_pooled": 21.25889612622423,
+     "ns_per_composite_unit_median": 17.222273843287915,
+     "ns_per_composite_unit_p05": 14.59966774251299,
+     "ns_per_composite_unit_p95": 20.479281356771523,
+     "across_views_pearson": 0.9971715970840216
+    },
+    "lbvh": {
+     "fastest_share": 0.0,
+     "counted_best_share": 0.0,
+     "ns_per_ray_pooled": 186.46586783373616,
+     "composite_per_ray_pooled": 15.79753416259069,
+     "ns_per_composite_unit_median": 12.31878994319065,
+     "ns_per_composite_unit_p05": 11.1934799572039,
+     "ns_per_composite_unit_p95": 14.20974358353126,
+     "across_views_pearson": 0.9981748993485582
+    }
+   }
+  },
+  "interleaved": {
+   "views": 150,
+   "members": [
+    "bvh-index",
+    "tinybvh",
+    "flatbvh-sah",
+    "rtree",
+    "pca-oriented",
+    "uniform-grid",
+    "lbvh"
+   ],
+   "spearman_median": 0.9642857142857145,
+   "spearman_p05": 0.8375000000000001,
+   "spearman_share_above_0_9": 0.8333333333333334,
+   "pooled_log_pearson": 0.9964799956425301,
+   "counted_best_is_fastest_share": 0.82,
+   "time_lost_by_counted_pick_pct": 4.03431987809264,
+   "time_lost_ci_pct": [
+    0.59282353780723,
+    8.552979599546306
+   ],
+   "views_lost_beyond_noise_share": 0.02666666666666667,
+   "best_single_counted": "bvh-index",
+   "best_single_time": "bvh-index",
+   "best_single_agrees": true,
+   "counted_oracle_ratio": 0.9926414794468326,
+   "time_oracle_ratio_split_half": 1.0011778399581395,
+   "time_oracle_ci": [
+    0.9986137349349252,
+    1.0046183272761162
+   ],
+   "time_oracle_ratio_naive": 0.9982772512350243,
+   "counted_pick_time_ratio": 1.0385509488200757,
+   "counted_pick_time_ci": [
+    1.004719374327172,
+    1.08219694179033
+   ],
+   "price_spread": 1.4068074868930458,
+   "op_prices": {
+    "ns_per_node_test": 12.855745057344077,
+    "ns_per_tri_test": 17.388862791269037,
+    "tri_over_node": 1.3526141591719987,
+    "r2": 0.9891357646904303
+   },
+   "per_member": {
+    "bvh-index": {
+     "fastest_share": 0.74,
+     "counted_best_share": 0.7933333333333333,
+     "ns_per_ray_pooled": 165.84855382311517,
+     "composite_per_ray_pooled": 13.97154303497829,
+     "ns_per_composite_unit_median": 12.392132587692629,
+     "ns_per_composite_unit_p05": 11.283359900875077,
+     "ns_per_composite_unit_p95": 14.336930060083956,
+     "across_views_pearson": 0.9981287122827573
+    },
+    "tinybvh": {
+     "fastest_share": 0.17333333333333334,
+     "counted_best_share": 0.08,
+     "ns_per_ray_pooled": 172.63744156564817,
+     "composite_per_ray_pooled": 14.456680382749376,
+     "ns_per_composite_unit_median": 12.462981441412833,
+     "ns_per_composite_unit_p05": 10.998726685409606,
+     "ns_per_composite_unit_p95": 14.300450517108178,
+     "across_views_pearson": 0.9962227750379838
+    },
+    "flatbvh-sah": {
+     "fastest_share": 0.08666666666666667,
+     "counted_best_share": 0.1,
+     "ns_per_ray_pooled": 172.4375790586949,
+     "composite_per_ray_pooled": 14.219581447336434,
+     "ns_per_composite_unit_median": 12.55229475292722,
+     "ns_per_composite_unit_p05": 11.31572502831376,
+     "ns_per_composite_unit_p95": 14.293641350356493,
+     "across_views_pearson": 0.9972094023583561
+    },
+    "rtree": {
+     "fastest_share": 0.0,
+     "counted_best_share": 0.0,
+     "ns_per_ray_pooled": 1303.41072203015,
+     "composite_per_ray_pooled": 93.94617713300084,
+     "ns_per_composite_unit_median": 13.864629182970141,
+     "ns_per_composite_unit_p05": 12.406263849620133,
+     "ns_per_composite_unit_p95": 15.580761999835842,
+     "across_views_pearson": 0.9988196619799439
+    },
+    "pca-oriented": {
+     "fastest_share": 0.0,
+     "counted_best_share": 0.0,
+     "ns_per_ray_pooled": 275.7844434545533,
+     "composite_per_ray_pooled": 22.418121191653967,
+     "ns_per_composite_unit_median": 13.036672026181117,
+     "ns_per_composite_unit_p05": 11.442288145962706,
+     "ns_per_composite_unit_p95": 14.029248309584117,
+     "across_views_pearson": 0.9966491754576623
+    },
+    "uniform-grid": {
+     "fastest_share": 0.0,
+     "counted_best_share": 0.02666666666666667,
+     "ns_per_ray_pooled": 386.40194920939314,
+     "composite_per_ray_pooled": 20.875633332471285,
+     "ns_per_composite_unit_median": 17.24980378737287,
+     "ns_per_composite_unit_p05": 14.49837325413322,
+     "ns_per_composite_unit_p95": 20.484482496800375,
+     "across_views_pearson": 0.9970602546701769
+    },
+    "lbvh": {
+     "fastest_share": 0.0,
+     "counted_best_share": 0.0,
+     "ns_per_ray_pooled": 199.47923907445056,
+     "composite_per_ray_pooled": 17.038069084190067,
+     "ns_per_composite_unit_median": 12.261666182534544,
+     "ns_per_composite_unit_p05": 11.104240055905448,
+     "ns_per_composite_unit_p95": 14.186456562983885,
+     "across_views_pearson": 0.9982827288755338
+    }
+   }
+  },
+  "cap_holdout": {
+   "views": 150,
+   "members": [
+    "bvh-index",
+    "tinybvh",
+    "flatbvh-sah",
+    "rtree",
+    "pca-oriented",
+    "uniform-grid",
+    "lbvh"
+   ],
+   "spearman_median": 0.9642857142857145,
+   "spearman_p05": 0.9285714285714288,
+   "spearman_share_above_0_9": 0.96,
+   "pooled_log_pearson": 0.9967166950237456,
+   "counted_best_is_fastest_share": 0.8533333333333334,
+   "time_lost_by_counted_pick_pct": 0.012280076170290144,
+   "time_lost_ci_pct": [
+    0.005324745970503031,
+    0.02225912417583853
+   ],
+   "views_lost_beyond_noise_share": 0.0,
+   "best_single_counted": "bvh-index",
+   "best_single_time": "bvh-index",
+   "best_single_agrees": true,
+   "counted_oracle_ratio": 0.9999113104945897,
+   "time_oracle_ratio_split_half": 1.0003023696453759,
+   "time_oracle_ci": [
+    0.9999381503153955,
+    1.0007925035135834
+   ],
+   "time_oracle_ratio_naive": 0.9997973511708229,
+   "counted_pick_time_ratio": 0.9999201270470951,
+   "counted_pick_time_ci": [
+    0.9998243780750615,
+    0.9999911050925365
+   ],
+   "price_spread": 1.4026207907789117,
+   "op_prices": {
+    "ns_per_node_test": 13.720654085248373,
+    "ns_per_tri_test": 16.555577412180728,
+    "tri_over_node": 1.206617214406731,
+    "r2": 0.9893545739004704
+   },
+   "per_member": {
+    "bvh-index": {
+     "fastest_share": 0.7733333333333333,
+     "counted_best_share": 0.8266666666666667,
+     "ns_per_ray_pooled": 148.50348217133373,
+     "composite_per_ray_pooled": 12.398416070932678,
+     "ns_per_composite_unit_median": 12.494342329320151,
+     "ns_per_composite_unit_p05": 11.423334099617692,
+     "ns_per_composite_unit_p95": 14.381477221302529,
+     "across_views_pearson": 0.9979123341029897
+    },
+    "tinybvh": {
+     "fastest_share": 0.08,
+     "counted_best_share": 0.04,
+     "ns_per_ray_pooled": 154.97496008195415,
+     "composite_per_ray_pooled": 12.87708597448732,
+     "ns_per_composite_unit_median": 12.522262964800671,
+     "ns_per_composite_unit_p05": 11.153502246780244,
+     "ns_per_composite_unit_p95": 14.355368623993659,
+     "across_views_pearson": 0.9959405621547122
+    },
+    "flatbvh-sah": {
+     "fastest_share": 0.14666666666666667,
+     "counted_best_share": 0.13333333333333333,
+     "ns_per_ray_pooled": 154.16552862998006,
+     "composite_per_ray_pooled": 12.549321019717414,
+     "ns_per_composite_unit_median": 12.716923242400739,
+     "ns_per_composite_unit_p05": 11.519179802282755,
+     "ns_per_composite_unit_p95": 14.331086478440781,
+     "across_views_pearson": 0.997109513444199
+    },
+    "rtree": {
+     "fastest_share": 0.0,
+     "counted_best_share": 0.0,
+     "ns_per_ray_pooled": 1231.7126018638412,
+     "composite_per_ray_pooled": 88.9448761151638,
+     "ns_per_composite_unit_median": 13.752774636844133,
+     "ns_per_composite_unit_p05": 12.18638572831258,
+     "ns_per_composite_unit_p95": 15.099378762309952,
+     "across_views_pearson": 0.9993655054747091
+    },
+    "pca-oriented": {
+     "fastest_share": 0.0,
+     "counted_best_share": 0.0,
+     "ns_per_ray_pooled": 244.5006892518104,
+     "composite_per_ray_pooled": 19.329020265646978,
+     "ns_per_composite_unit_median": 13.159400346914271,
+     "ns_per_composite_unit_p05": 11.868422894362368,
+     "ns_per_composite_unit_p95": 14.029855442612998,
+     "across_views_pearson": 0.9977979924693575
+    },
+    "uniform-grid": {
+     "fastest_share": 0.0,
+     "counted_best_share": 0.0,
+     "ns_per_ray_pooled": 411.95062845577047,
+     "composite_per_ray_pooled": 22.401686365261753,
+     "ns_per_composite_unit_median": 17.327714285153906,
+     "ns_per_composite_unit_p05": 14.805717988344584,
+     "ns_per_composite_unit_p95": 20.026431537696826,
+     "across_views_pearson": 0.9974511793707499
+    },
+    "lbvh": {
+     "fastest_share": 0.0,
+     "counted_best_share": 0.0,
+     "ns_per_ray_pooled": 177.42122015923275,
+     "composite_per_ray_pooled": 14.894869201862408,
+     "ns_per_composite_unit_median": 12.35381251944182,
+     "ns_per_composite_unit_p05": 11.28120513570165,
+     "ns_per_composite_unit_p95": 14.221865313703873,
+     "across_views_pearson": 0.9982099727245327
+    }
+   }
+  }
+ }
+}

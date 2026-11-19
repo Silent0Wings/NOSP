@@ -1,4 +1,5 @@
 #include "nosp/spatial/TinyBVHIndex.hpp"
+#include "nosp/render/FrustumExtractor.hpp"
 #include "nosp/render/example/SceneDraw.hpp"
 #include "nosp/spatial/SpatialIndex.hpp"
 #include "nosp/spatial/PartitionConfigSchema.hpp"
@@ -44,31 +45,6 @@ Color GetDepthColor(std::size_t depth) {
         { 255, 220, 80, 255 }, { 200, 120, 255, 255 }, { 120, 255, 220, 255 }
     };
     return kColors[depth % 6];
-}
-
-Frustum FrustumFromCamera(const Camera3D& cam, float aspect, float nearD, float farD) {
-    const Vector3 f = Vector3Normalize(Vector3Subtract(cam.target, cam.position));
-    const Vector3 r = Vector3Normalize(Vector3CrossProduct(f, cam.up));
-    const Vector3 u = Vector3CrossProduct(r, f);
-    const float tanHalfV = tanf(cam.fovy * DEG2RAD * 0.5f);
-    const float tanHalfH = tanHalfV * aspect;
-
-    Frustum fr{};
-    auto setPlane = [&](int i, Vector3 n, float d) {
-        fr.planes[i].normal = n;
-        fr.planes[i].distance = d;
-    };
-    setPlane(0, f,                 -Vector3DotProduct(f, cam.position) - nearD);
-    setPlane(1, Vector3Negate(f),   Vector3DotProduct(f, cam.position) + farD);
-    const Vector3 nL = Vector3Normalize(Vector3Add(r, Vector3Scale(f, tanHalfH)));
-    const Vector3 nR = Vector3Normalize(Vector3Add(Vector3Negate(r), Vector3Scale(f, tanHalfH)));
-    setPlane(2, nL, -Vector3DotProduct(nL, cam.position));
-    setPlane(3, nR, -Vector3DotProduct(nR, cam.position));
-    const Vector3 nB = Vector3Normalize(Vector3Add(u, Vector3Scale(f, tanHalfV)));
-    const Vector3 nT = Vector3Normalize(Vector3Add(Vector3Negate(u), Vector3Scale(f, tanHalfV)));
-    setPlane(4, nB, -Vector3DotProduct(nB, cam.position));
-    setPlane(5, nT, -Vector3DotProduct(nT, cam.position));
-    return fr;
 }
 
 std::vector<BoundingBox> GenerateScene(int count, std::uint32_t seed) {
@@ -168,7 +144,7 @@ int main(int argc, char** argv) {
         }
 
         float aspect = (float)kScreenW / (float)kScreenH;
-        Frustum frustum = FrustumFromCamera(cam, aspect, 0.1f, 500.0f);
+        Frustum frustum = nosp::render::MakeFrustumFromCamera(cam, aspect, 0.1f, 500.0f);
 
         bvh.Query(frustum, bvhVisible);
         oracle.Query(frustum, oracleVisible);

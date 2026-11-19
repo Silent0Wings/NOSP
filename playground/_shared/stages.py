@@ -120,6 +120,13 @@ def _md_float(text: str, pattern: str) -> float:
     return float(m.group(1)) if m else float("nan")
 
 
+def _num(text: str) -> float:
+    try:
+        return float(text)
+    except ValueError:
+        return float("nan")
+
+
 def parse_eval_report(report: Path) -> Dict[str, float]:
     t = report.read_text(encoding="utf-8")
     a = t.split("## Population (b)")[0].split("## Population (a)")[-1] if "## Population (b)" in t and "## Population (a)" in t else t
@@ -136,6 +143,21 @@ def parse_eval_report(report: Path) -> Dict[str, float]:
     median_b = _md_float(b, median_eta_pat)
     p10_b = _md_float(b, p10_eta_pat)
 
+    # Pooled aggregates only (sum C / sum C_SAH), so the summary never sets a pooled model
+    # beside a per-view mean. oracleCostRatio is in population (a) (the gate population).
+    oracle_pooled = _md_float(a, r"\| oracleCostRatio \| (-?[\d.]+|nan|-?inf) \|")
+    # nosp_eval's eta-conditioning table ("all views" row, whole report): columns are
+    # views | mean eta | min eta | pooled eta (model) | pooled eta (best const) |
+    # C/C_SAH (model) | C/C_SAH (best const).
+    cond = re.search(r"\| all views \| (\d+) \| (\S+) \| (\S+) \| (\S+) \| (\S+) \| (\S+) \| (\S+) \|", t)
+    g = cond.groups() if cond else ("nan",) * 7
+    # Headroom distribution of the scored population (a): median / P10 in %, and how many
+    # views have headroom >= 1 % (the rest are the near-tie views the eta gate is blind to).
+    headroom_n = _md_float(t, r"\| views \| (\d+) \|")
+    below = re.search(r"\| count with headroom >= 1% \| (\d+) / (\d+) \|", t)
+    at_least = _num(below.group(1)) if below else float("nan")
+    below_count = (_num(below.group(2)) - at_least) if below else float("nan")
+
     return {
         "eta_pooled": pooled,
         "cost_ratio": cost,
@@ -145,7 +167,17 @@ def parse_eval_report(report: Path) -> Dict[str, float]:
         "p10_b": p10_b,
         "model": cost if not math.isnan(cost) else _md_float(t, r"\*\*model predictions\*\* \| \*\*([\d.]+)\*\*"),
         "const": _md_float(t, r"best constant cell \([^)]*\) \| ([\d.]+)"),
-        "oracle": _md_float(t, r"oracle \(per-view best cell\) \| ([\d.]+)")
+        "oracle": _md_float(t, r"oracle \(per-view best cell\) \| ([\d.]+)"),
+        # pooled aggregates (see above); "const"/"oracle" stay as the per-view means of the report
+        "oracle_pooled": oracle_pooled,
+        "const_pooled": _num(g[6]),
+        "eta_pooled_const": _num(g[4]),
+        "mean_eta": mean_a,
+        "headroom_n": headroom_n,
+        "headroom_median": _md_float(t, r"\| median \| (-?[\d.]+|nan|-?inf) \|"),
+        "headroom_p10": _md_float(t, r"\| P10 \| (-?[\d.]+|nan|-?inf) \|"),
+        "below_1pct_count": below_count,
+        "below_1pct_frac": (below_count / headroom_n) if headroom_n and not math.isnan(below_count) else float("nan"),
     }
 
 
@@ -181,6 +213,17 @@ def _fmt(values) -> str:
     return f"{mean(vals):.4f} ± {pstdev(vals):.4f}{note}"
 
 
+def _count(x: float) -> str:
+    return "n/a" if math.isnan(x) else f"{int(x)}"
+
+
+def _below_text(r: Dict[str, float]) -> str:
+    n, k = r["headroom_n"], r["below_1pct_count"]
+    if math.isnan(n) or math.isnan(k) or n <= 0:
+        return "n/a"
+    return f"{int(k)} / {int(n)} ({100.0 * k / n:.1f} %)"
+
+
 def m2_gate_spec(required_eta: float, splits: List[str], full_seeds: int) -> GateSpec:
     """The M2 gate as a GateSpec: every seed x split must pass nosp_eval's own gate
     (exit 0 = population (a) mean eta >= required_eta, computed in C++)."""
@@ -203,14 +246,43 @@ def m2_summary(required_eta: float, splits: List[str], spec: GateSpec,
             expected=len(ctx.p["seeds"]) * len(splits))
         lines = [f"# {ctx.idea.name} — M2 gate summary ({ctx.mode} run)", "",
                  f"dataset: `{ctx.out['dataset']}`  ", f"seeds: {ctx.p['seeds']}  ",
-                 f"gate: {spec.describe()} (nosp_eval exit 0 = population (a) mean eta "
-                 f">= {required_eta})", "",
+                 f"gate: {spec.describe()} (nosp_eval exit 0 = population (a) etaPooled "
+                 f">= {required_eta} and costRatio < 1.0)", "",
                  f"**Verdict: {result.verdict} — {result.passed}/{result.total} runs pass**", "",
-                 "| split | seed | etaPooled (GATE) | costRatio (GATE) | medianEta (b) | p10Eta (b) | best const | oracle | pass |",
+                 "Every cost column is a pooled aggregate (sum C / sum C_SAH) over the same views, "
+                 "so the model, the oracle and the best constant are comparable row by row. "
+                 "medianEta / p10Eta are per-view statistics of population (b).", "",
+                 "| split | seed | etaPooled (GATE) | costRatio (GATE, pooled model) | oracle costRatio (pooled) | "
+                 "best const costRatio (pooled) | medianEta (b) | p10Eta (b) | pass |",
                  "|---|---:|---:|---:|---:|---:|---:|---:|---|"]
         lines += [f"| {r['split']} | {r['seed']} | {r['eta_pooled']:.4f} | {r['cost_ratio']:.5f} | "
-                  f"{r['median_b']:.4f} | {r['p10_b']:.4f} | {r['const']:.5f} | {r['oracle']:.5f} | "
+                  f"{r['oracle_pooled']:.5f} | {r['const_pooled']:.5f} | "
+                  f"{r['median_b']:.4f} | {r['p10_b']:.4f} | "
                   f"{'yes' if r['passed'] else 'no'} |" for r in rs]
+        lines.append("")
+        # eta conditioning (backlog eta-gate-conditioning): report-only, decides nothing.
+        lines += ["## eta conditioning (report-only, decides nothing)", "",
+                  "Mean eta is per view and divides by each view's oracle headroom, so views with "
+                  "near-zero headroom dominate it; the gate reads pooled eta. The headroom columns "
+                  "describe population (a), the scored views; the cost columns are pooled.", "",
+                  "| split | seed | views | headroom median (%) | headroom P10 (%) | "
+                  "views with headroom < 1 % | meanEta (per view) | etaPooled (GATE) | "
+                  "C/C_SAH model (pooled) | C/C_SAH best const (pooled) |",
+                  "|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|"]
+        lines += [f"| {r['split']} | {r['seed']} | {_count(r['headroom_n'])} | "
+                  f"{r['headroom_median']:.4f} | {r['headroom_p10']:.4f} | {_below_text(r)} | "
+                  f"{r['mean_eta']:.4f} | {r['eta_pooled']:.4f} | {r['cost_ratio']:.5f} | "
+                  f"{r['const_pooled']:.5f} |" for r in rs]
+        lines.append("")
+        for split in splits:
+            sr = [r for r in rs if r["split"] == split]
+            lines.append(f"- **{split}** (conditioning): headroom median {_fmt([r['headroom_median'] for r in sr])} %, "
+                         f"P10 {_fmt([r['headroom_p10'] for r in sr])} %, "
+                         f"views < 1 % {_fmt([100.0 * r['below_1pct_frac'] for r in sr])} %, "
+                         f"meanEta {_fmt([r['mean_eta'] for r in sr])}, "
+                         f"etaPooled {_fmt([r['eta_pooled'] for r in sr])}, "
+                         f"C/C_SAH model {_fmt([r['cost_ratio'] for r in sr])} vs best const "
+                         f"{_fmt([r['const_pooled'] for r in sr])}")
         lines.append("")
         for split in splits:
             sr = [r for r in rs if r["split"] == split]

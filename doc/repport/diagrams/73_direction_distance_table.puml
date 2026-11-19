@@ -1,0 +1,54 @@
+@startuml
+
+!theme plain
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Segoe UI", Arial, sans-serif
+skinparam defaultFontSize 11
+skinparam roundCorner 8
+skinparam shadowing false
+
+skinparam rectangle {
+    BorderColor #0284C7
+    BackgroundColor #F0F9FF
+}
+
+skinparam package {
+    BorderColor #334155
+    BackgroundColor #F8FAFC
+    FontStyle bold
+}
+
+skinparam arrow {
+    Color #0284C7
+    FontColor #334155
+}
+
+title Idea 73: A Direction-Distance Table on Measured Costs
+
+package "Stage 1: pins" {
+    rectangle "<b>sha256 pins</b>\nclassifier_core (idea 56)\ncache_core (idea 69)\ncell_index (idea 65)\nconfig equals the shared bar" as pins
+}
+
+package "Stage 2: per mesh, cheapest first (9 meshes)" {
+    rectangle "<b>Inputs</b>\nidea 72 datasets and panel costs\nrig target from poses.csv\ncap split: cap_holdout" as inputs
+    rectangle "<b>Table, training rows only</b>\nkey = cube cell x band\n(shell 0 | shell 1 | shells 2-5)\nlowest pooled cost per key" as table
+    rectangle "<b>Fill, chosen on inner cap</b>\nnearest same-band cell\nor best constant\nthen refit on all training rows" as fill
+    rectangle "<b>Score on the cap</b>\ngated table, direction-only, six-band,\nbest constant, oracle, panel\nrejected pick = default SAH" as score
+}
+
+package "Stage 3: summary" {
+    rectangle "<b>Gate row per mesh</b>\nratio vs SAH, CI upper,\npanel beaten fraction" as row
+    rectangle "<b>Gate</b>\nevery mesh measured, at least 8:\nratio < 1, CI upper < 1,\nbeaten fraction > 0.5" as gate #DCFCE7
+}
+
+rectangle "<b>Reported, not gated</b>\nbest constant, oracle, rank,\nbest member, per-shell ratios,\nnot charged: 288 entries" as report #FEF3C7
+
+pins --> inputs
+inputs --> table
+table --> fill
+fill --> score
+score --> row
+row --> gate
+row ..> report
+
+@enduml

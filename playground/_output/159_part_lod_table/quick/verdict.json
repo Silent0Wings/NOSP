@@ -1,0 +1,205 @@
+{
+  "idea": "159_part_lod_table",
+  "verdict": "PASS",
+  "exit_code": 0,
+  "gate": "for every size tier of idea 95 (T100k, T250k, T500k), on idea 96's 9 merged meshes, on idea 89's held-out cap views at all of idea 95's distance shells, taking each mesh's worst of 3 seeds (the seed sets the phase of the label poses; there is no network): the median over the tier's meshes of the pooled sum over views of the frame time of the part-level table (per view the GPU time of the draw, or the CPU time of the draw without the lookup when that is longer, plus the CPU lookup of the camera's row; the row's levels drawn by one select pass and one indirect multi-draw) / that of the per-group distance rule drawn the same way on the GPU (level by the camera's distance to the group's centre, no lookup) < 1, and the upper end of its 95 % bootstrap CI over whole directions (10000 resamples, seed 20261109), resampled jointly across the tier's meshes, < 1, and the 40 dB picture-quality floor holds: at most 10 % of the tier's table views fall under 40 dB PSNR against the full-detail render (such a view counts at the whole mesh's time in the frame time above); the plain whole mesh is reported only, never gated. DECLARED by the owner 2026-11-18 (multiple choice, owner_decisions item 138): gate against the distance rule only, 40 dB floor, whole mesh reported only.",
+  "passed": 1,
+  "total": 1,
+  "key_metrics": {
+    "estimated_hours_known": 0.052,
+    "best_case_vs_distance_T100k": 0.718913283,
+    "best_case_floored_share_T100k": 0.092592593,
+    "median_ratio_vs_distance_T100k": 0.892715288,
+    "ci_upper_vs_distance_T100k": 0.906480743,
+    "floor_share_T100k": 0.083333333,
+    "floor_min_psnr_db_T100k": 35.021,
+    "median_ratio_vs_full_T100k": 1.113123532,
+    "aa_pooled_ratio_T100k": 1.002404438
+  },
+  "mode": "quick",
+  "dataset": null,
+  "report": "10_summary/gate_summary.md",
+  "detail": "every tier must satisfy median_ratio_vs_distance < 1 and ci_upper_vs_distance < 1 and floor_share <= 0.1: 1/1 pass; DECLARED by the owner 2026-11-18 (multiple choice, owner_decisions item 138): gate against the distance rule only, 40 dB floor, whole mesh reported only",
+  "finished_utc": "2026-11-19T05:48:48+00:00",
+  "provenance": {
+    "thermal": {
+      "limit_c": 78.0,
+      "resume_c": 47.0,
+      "poll_s": 60.0,
+      "max_wait_s": 14400.0,
+      "checks": 10,
+      "paused_s": 0.0,
+      "pauses": []
+    },
+    "flow_sha256": "d1a912f5224beb3570039274875f91cbfc0f869f33c9c219e8023b7dd9b80f3e",
+    "shared_sha256": "cc4dd83c21917a37c7971fbb2a0235e0b747b4ed21be475b9bc2ca023f39b4fb",
+    "imported_sha256": {},
+    "shared_scoped_sha256": "63ee9d6f20ff153f33d54e8c2e82dcf12a704ed5d10f1b959a384f4f73f0eedb",
+    "shared_modules": [
+      "flow_common.py",
+      "gate_spec.py",
+      "import_scan.py",
+      "pipeline.py",
+      "predict_onnx.py",
+      "stages.py",
+      "thermal.py"
+    ],
+    "git_commit": "54fd956a84e16b5d37718c9f5827581be75c28ce",
+    "git_dirty": true,
+    "hardware": {
+      "machine_id": "amd-5900hs-laptop",
+      "cpu": "AMD Ryzen 9 5900HS with Radeon Graphics",
+      "cores": 8,
+      "threads": 16,
+      "ram_gb": 31.4,
+      "os": "Microsoft Windows 11 Pro 10.0.26200",
+      "gpus": [
+        {
+          "name": "Meta Virtual Monitor",
+          "driver": "11.1.45.729"
+        },
+        {
+          "name": "NVIDIA GeForce RTX 3080 Laptop GPU",
+          "driver": "32.0.16.1088"
+        },
+        {
+          "name": "AMD Radeon(TM) Graphics",
+          "driver": "31.0.21924.61"
+        }
+      ],
+      "power_plan": "Turbo",
+      "battery_status": 2
+    },
+    "binaries": [
+      {
+        "path": "build-variants/x159/bin/nosp_x159_part_lod_table.exe",
+        "sha256": "ea4c7a900fcf6034b2e3a591f6c54bbd0f84fd406fade162d574ff23b4d33a64",
+        "stage": "tool"
+      },
+      {
+        "path": "build-variants/x159/bin/nosp_x159_part_lod_table.exe",
+        "sha256": "ea4c7a900fcf6034b2e3a591f6c54bbd0f84fd406fade162d574ff23b4d33a64",
+        "stage": "labels"
+      },
+      {
+        "path": "build-variants/x159/bin/nosp_x159_part_lod_table.exe",
+        "sha256": "ea4c7a900fcf6034b2e3a591f6c54bbd0f84fd406fade162d574ff23b4d33a64",
+        "stage": "best_case"
+      },
+      {
+        "path": "build-variants/x159/bin/nosp_x159_part_lod_table.exe",
+        "sha256": "ea4c7a900fcf6034b2e3a591f6c54bbd0f84fd406fade162d574ff23b4d33a64",
+        "stage": "draw"
+      }
+    ],
+    "stages": [
+      {
+        "name": "source",
+        "status": "ran",
+        "code_sha256": "b49e513bacb36d1391a7500ee37c352aea2a78bad12733ace0e5b894d6b9c57c",
+        "resume_sha256": "c8b5a0baf36b687f55b80aea7bfca57805832faf01ca21496ea7a6401f7619e1",
+        "finished_utc": "2026-11-19T05:44:38+00:00"
+      },
+      {
+        "name": "tool",
+        "status": "ran",
+        "code_sha256": "b49e513bacb36d1391a7500ee37c352aea2a78bad12733ace0e5b894d6b9c57c",
+        "resume_sha256": "c8b5a0baf36b687f55b80aea7bfca57805832faf01ca21496ea7a6401f7619e1",
+        "finished_utc": "2026-11-19T05:44:40+00:00"
+      },
+      {
+        "name": "poses",
+        "status": "ran",
+        "code_sha256": "b49e513bacb36d1391a7500ee37c352aea2a78bad12733ace0e5b894d6b9c57c",
+        "resume_sha256": "c8b5a0baf36b687f55b80aea7bfca57805832faf01ca21496ea7a6401f7619e1",
+        "finished_utc": "2026-11-19T05:44:40+00:00"
+      },
+      {
+        "name": "estimate",
+        "status": "ran",
+        "code_sha256": "b49e513bacb36d1391a7500ee37c352aea2a78bad12733ace0e5b894d6b9c57c",
+        "resume_sha256": "c8b5a0baf36b687f55b80aea7bfca57805832faf01ca21496ea7a6401f7619e1",
+        "finished_utc": "2026-11-19T05:44:40+00:00"
+      },
+      {
+        "name": "labels",
+        "status": "ran",
+        "code_sha256": "b49e513bacb36d1391a7500ee37c352aea2a78bad12733ace0e5b894d6b9c57c",
+        "resume_sha256": "c8b5a0baf36b687f55b80aea7bfca57805832faf01ca21496ea7a6401f7619e1",
+        "finished_utc": "2026-11-19T05:45:15+00:00"
+      },
+      {
+        "name": "table",
+        "status": "ran",
+        "code_sha256": "b49e513bacb36d1391a7500ee37c352aea2a78bad12733ace0e5b894d6b9c57c",
+        "resume_sha256": "c8b5a0baf36b687f55b80aea7bfca57805832faf01ca21496ea7a6401f7619e1",
+        "finished_utc": "2026-11-19T05:45:15+00:00"
+      },
+      {
+        "name": "best_case",
+        "status": "ran",
+        "code_sha256": "b49e513bacb36d1391a7500ee37c352aea2a78bad12733ace0e5b894d6b9c57c",
+        "resume_sha256": "c8b5a0baf36b687f55b80aea7bfca57805832faf01ca21496ea7a6401f7619e1",
+        "finished_utc": "2026-11-19T05:46:43+00:00"
+      },
+      {
+        "name": "draw",
+        "status": "ran",
+        "code_sha256": "b49e513bacb36d1391a7500ee37c352aea2a78bad12733ace0e5b894d6b9c57c",
+        "resume_sha256": "c8b5a0baf36b687f55b80aea7bfca57805832faf01ca21496ea7a6401f7619e1",
+        "finished_utc": "2026-11-19T05:48:36+00:00"
+      },
+      {
+        "name": "score",
+        "status": "ran",
+        "code_sha256": "b49e513bacb36d1391a7500ee37c352aea2a78bad12733ace0e5b894d6b9c57c",
+        "resume_sha256": "c8b5a0baf36b687f55b80aea7bfca57805832faf01ca21496ea7a6401f7619e1",
+        "finished_utc": "2026-11-19T05:48:36+00:00"
+      },
+      {
+        "name": "summary",
+        "status": "ran",
+        "code_sha256": "b49e513bacb36d1391a7500ee37c352aea2a78bad12733ace0e5b894d6b9c57c",
+        "resume_sha256": "c8b5a0baf36b687f55b80aea7bfca57805832faf01ca21496ea7a6401f7619e1",
+        "finished_utc": "2026-11-19T05:48:36+00:00"
+      }
+    ],
+    "gate_spec": {
+      "quantifier": "every",
+      "unit": "tier",
+      "criteria": [
+        {
+          "metric": "median_ratio_vs_distance",
+          "op": "<",
+          "threshold": 1.0
+        },
+        {
+          "metric": "ci_upper_vs_distance",
+          "op": "<",
+          "threshold": 1.0
+        },
+        {
+          "metric": "floor_share",
+          "op": "<=",
+          "threshold": 0.1
+        }
+      ],
+      "quantifier_phrase": "for every size tier of idea 95",
+      "at_least": null,
+      "required_units": [],
+      "min_units": 3,
+      "baseline": "the per-group distance rule drawn the same way on the GPU (no lookup); the whole mesh is reported only",
+      "baseline_nested": false,
+      "model_scored": false,
+      "min_views_full": 256,
+      "min_seeds_full": 3,
+      "notes": "a table lookup and a select pass, not a trained model's prediction: model_scored stays False; one row per size tier: the median over the tier's meshes of each mesh's worst-seed pooled ratio (table frame time) / (distance rule frame time), with a percentile CI from resampling the shared cap direction ids jointly across the tier's meshes (idea 56's draws, 10000, seed 20261109); the 40 dB floor is a hard condition: the share of the tier's table views under 40 dB (worst seed) at most FLOOR_SHARE_MAX; the tier's pooled A/A control (full_b / full) is read first; the whole mesh ratio, the lowest PSNR, holes and the table's coverage are reported only",
+      "describe": "every tier: median_ratio_vs_distance < 1 and ci_upper_vs_distance < 1 and floor_share <= 0.1"
+    },
+    "units": {
+      "views": null,
+      "seeds": 1
+    },
+    "predictions": []
+  }
+}

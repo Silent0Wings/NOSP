@@ -1,0 +1,118 @@
+{
+  "idea": "13_partitioner_gradient_algorithm_depth",
+  "verdict": "INCOMPLETE",
+  "exit_code": 3,
+  "gate": "for every seed x split: Model 5's pooled realized cost on the held-out poses, on the pruned pair subset at the knee with its memory stated, is at least 0.5 % below both Phase 1 Model 4 and Model 4 at the best fixed rungs, with <= 1 switch per cell on the jitter path and inference < 0.1 ms on CPU. Pre-check (Gate D): depth is worth learning only if 1 - C(a)/C(b) >= 1 % on >= 2 depth levels of a workload; if neither workload clears it, fixed per-algorithm best rungs suffice and the flow ends FAIL before training",
+  "passed": null,
+  "total": null,
+  "key_metrics": {
+    "pair_slots": 11.0,
+    "pair_bucket_memory_bytes": 511912.0,
+    "gate_d_levels_reaching_W_ray": 0.0,
+    "gate_d_best_level_gain_pct_W_ray": 0.0,
+    "gate_d_pooled_gain_pct_W_ray": 0.0,
+    "phase1_to_phase2_pooled_gain_pct_W_ray": 0.0,
+    "pair_oracle_vs_sah_pct_W_ray": 0.0059,
+    "best_fixed_rungs_vs_sah_pct_W_ray": 0.0059,
+    "default_rungs_vs_sah_pct_W_ray": 0.0059,
+    "best_fixed_pair_vs_sah_pct_W_ray": 0.0,
+    "best_fixed_rungs_vs_default_rungs_pct_W_ray": 0.0,
+    "boundary_rule_hits_W_ray": 2.0,
+    "gate_d_levels_reaching_W_cull": 1.0,
+    "gate_d_best_level_gain_pct_W_cull": 3.5157,
+    "gate_d_pooled_gain_pct_W_cull": 1.7339,
+    "phase1_to_phase2_pooled_gain_pct_W_cull": 2.6123,
+    "pair_oracle_vs_sah_pct_W_cull": 19.9722,
+    "best_fixed_rungs_vs_sah_pct_W_cull": 18.5601,
+    "default_rungs_vs_sah_pct_W_cull": 17.8255,
+    "best_fixed_pair_vs_sah_pct_W_cull": 17.4512,
+    "best_fixed_rungs_vs_default_rungs_pct_W_cull": 0.8939,
+    "boundary_rule_hits_W_cull": 2.0,
+    "gate_d_levels_able_to_reach_W_cull": 1.0,
+    "pair_oracle_vs_idea10_bucket_oracle_pct_W_ray": -6.1261,
+    "pair_oracle_vs_idea10_bucket_oracle_pct_W_cull": 0.5214
+  },
+  "mode": "quick",
+  "dataset": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\13_partitioner_gradient_algorithm_depth\\quick\\01_collect_pairs\\whole-view_both",
+  "report": null,
+  "detail": "Gate D undetermined: the boundary rule fires on ['W_ray'], the tool has no ladder override to extend it (plan section 1.2), and no bound rules out a change; W_ray: 0/2 levels reach 1 % (best level 0.000 %, pooled 0.000 %), against SAH pooled: pair oracle 0.006 %, best fixed rungs 0.006 %, default rungs 0.006 %, best fixed pair 0.000 %; best fixed rungs flatbvh-sah-d12, pca-oriented-d12; W_cull: 1/2 levels reach 1 % (best level 3.516 %, pooled 1.734 %), against SAH pooled: pair oracle 19.972 %, best fixed rungs 18.560 %, default rungs 17.825 %, best fixed pair 17.451 %; best fixed rungs flatbvh-sah-d6, pca-oriented-d4; boundary rule fires on entrants [3, 8] and the ladders were not extended, but at most 1 level(s) could reach the threshold with any added rung; context, not this measurement: idea 39 oracle stop gain 0.566 %, idea 52 oracle per-cell depth net gain -11.277 %; PROVISIONAL: the owner has not confirmed the gate; report 02_gate_d_depth_audit/gate_d_summary.md",
+  "finished_utc": "2026-11-05T01:29:34+00:00",
+  "provenance": {
+    "flow_sha256": "3efb08d508384ccff145d75722cf7cd45b48e88661d5fdf2d8292e3ad05e9f06",
+    "shared_sha256": "de2942cc3a582c67aa5a0933aba9b80d81a1bcd5da52775e54450cccc0f622fa",
+    "imported_sha256": {
+      "tools/training/nosp_gradient_schema.py": "ae1ea7c147c47e09d369bea5806ec7ea171fcede7b43aa45cb361e2b5ea5ec18",
+      "tools/training/onnx_provenance.py": "11f699af2323b1e19f5441bb0b12eea45961380bf69e7267ae930e050cb8b56a"
+    },
+    "git_commit": "7cfe868e48dbdd9c699d821c29d65597c84d8bd2",
+    "git_dirty": true,
+    "binaries": [
+      {
+        "path": "build/bin/nosp_partitioner_gradient.exe",
+        "sha256": "c305a0ee7391dd24cc3ad87475a9ce4884e5522c4953cd27094639fe31f477a3",
+        "stage": "collect_pairs"
+      },
+      {
+        "path": "build/bin/nosp_partitioner_gradient.exe",
+        "sha256": "c305a0ee7391dd24cc3ad87475a9ce4884e5522c4953cd27094639fe31f477a3",
+        "stage": "gate_d_depth_audit"
+      }
+    ],
+    "stages": [
+      {
+        "name": "collect_pairs",
+        "status": "resumed",
+        "code_sha256": "b18391394f2b1bf5f925c0009dfedc689083aa0cdd92e60952bf3e67246e3452",
+        "finished_utc": "2026-11-05T01:28:25+00:00"
+      },
+      {
+        "name": "gate_d_depth_audit",
+        "status": "ran",
+        "code_sha256": "b18391394f2b1bf5f925c0009dfedc689083aa0cdd92e60952bf3e67246e3452",
+        "finished_utc": "2026-11-05T01:29:34+00:00"
+      }
+    ],
+    "gate_spec": {
+      "quantifier": "every",
+      "unit": "seed x split",
+      "criteria": [
+        {
+          "metric": "gain_vs_model4_pct",
+          "op": ">=",
+          "threshold": 0.5
+        },
+        {
+          "metric": "gain_vs_model4_best_fixed_rungs_pct",
+          "op": ">=",
+          "threshold": 0.5
+        },
+        {
+          "metric": "jitter_switches_per_cell",
+          "op": "<=",
+          "threshold": 1.0
+        },
+        {
+          "metric": "inference_ms",
+          "op": "<",
+          "threshold": 0.1
+        }
+      ],
+      "quantifier_phrase": "for every seed x split:",
+      "at_least": null,
+      "required_units": [],
+      "min_units": 9,
+      "baseline": "Phase 1 Model 4 and Model 4 at Gate D's best fixed rungs, on the same held-out poses",
+      "baseline_nested": false,
+      "model_scored": true,
+      "min_views_full": 256,
+      "min_seeds_full": 3,
+      "notes": "Numbers from plan section 5; awaiting owner confirmation. 'Every seed x split' is the implementer's reading of the plan's '3 seeds' plus its three splits",
+      "describe": "every seed x split: gain_vs_model4_pct >= 0.5 and gain_vs_model4_best_fixed_rungs_pct >= 0.5 and jitter_switches_per_cell <= 1 and inference_ms < 0.1"
+    },
+    "units": {
+      "views": null,
+      "seeds": null
+    },
+    "predictions": []
+  }
+}

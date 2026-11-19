@@ -1,0 +1,23 @@
+{
+  "dataset": {
+    "path": ".ignore/benchmark_results/m1_dataset_5000.nospds",
+    "resolved_path": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\.ignore\\benchmark_results\\m1_dataset_5000.nospds",
+    "exists": true,
+    "sha256": "3ff8e0faded2e9af12354e4118f5e4dbc7a0396ec083295bf2295c1687266b90",
+    "bytes": 3420064,
+    "version": 2,
+    "record_count": 5000,
+    "crc32": "0xA184FB77",
+    "provenance": {
+      "present": false
+    }
+  },
+  "seed": {
+    "seed": 1337,
+    "python": true,
+    "numpy": true,
+    "torch": true,
+    "cudnn_deterministic": true
+  },
+  "created_utc": "2026-11-04T03:57:31.322315+00:00"
+}

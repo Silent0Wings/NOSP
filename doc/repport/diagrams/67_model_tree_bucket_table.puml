@@ -1,0 +1,57 @@
+@startuml
+
+!theme plain
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Segoe UI", Arial, sans-serif
+skinparam defaultFontSize 11
+skinparam roundCorner 8
+skinparam shadowing false
+
+skinparam rectangle {
+    BorderColor #0284C7
+    BackgroundColor #F0F9FF
+}
+
+skinparam package {
+    BorderColor #334155
+    BackgroundColor #F8FAFC
+    FontStyle bold
+}
+
+skinparam arrow {
+    Color #0284C7
+    FontColor #334155
+}
+
+title Idea 67: Direction Table of Depth-2 Model Trees (ideas 09 + 60, cells of 65)
+
+package "For each mesh: bunny, dragon_res4, dragon_res3" {
+    rectangle "<b>dataset and poses</b>\n1024 views x 64 rays\nview directions cut into 96 cells" as data
+    rectangle "<b>train</b>\nidea 09's model per seed (3 seeds)\n120 epochs, 256 held-out views" as train
+    rectangle "<b>rollouts</b>\ndepth-2 trees of the deployed graph\non training and held-out views" as roll
+}
+
+package "Per mesh and seed: training views only" {
+    rectangle "<b>candidates</b>\ndistinct non-empty trees\nin each cell" as cand
+    rectangle "<b>cross-score</b>\nevery candidate on its cell's\ntraining views (nosp_pred_eval)" as cross
+    rectangle "<b>cell choice</b>\nlowest pooled cost kept;\nempty cell takes nearest cell" as choice
+}
+
+package "Held-out views" {
+    rectangle "<b>copy the cell's tree</b>\nscored by nosp_pred_eval\nwith SAH rebuilt on the same rays" as score
+}
+
+rectangle "<b>Gate</b>\nmerged / SAH < 1 and CI upper < 1\nfor every mesh, seeds pooled" as gate #DCFCE7
+rectangle "<b>Reported, not gated</b>\nper-seed ratios, model's own\ntree per view, degenerate counts" as report #FEF3C7
+
+data --> train
+train --> roll
+roll --> cand
+roll --> cross
+cand --> cross
+cross --> choice
+choice --> score
+score --> gate
+score ..> report
+
+@enduml

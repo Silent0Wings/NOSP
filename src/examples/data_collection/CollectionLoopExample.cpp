@@ -27,7 +27,9 @@
 #include <cstddef>
 #include <cstdio>
 #include <span>
+#include <string>
 #include <string_view>
+#include <vector>
 
 using nosp::render::example::Box3;
 using nosp::render::example::BuildTriangleModel;
@@ -154,7 +156,7 @@ constexpr const char* kStepWords[M::kSubStepsPerPose] = {
 
     // The table header.
     constexpr const char* kHeads[kCollectionLoopColumns] = { "#",    "camera", "SAH",  "best plane",
-                                                             "cost", "saving", "file" };
+                                                             "cost", "saving", "dep", "file" };
     for (std::size_t c = 0; c < kCollectionLoopColumns; ++c) {
         lines.header[c] = FitCell(t.header[c], g.colW[c], "%s", kHeads[c]);
     }
@@ -165,7 +167,7 @@ constexpr const char* kStepWords[M::kSubStepsPerPose] = {
         auto& out = lines.cells[r];
         const nosp::camera::OrbitPose& p = model.Pose(r);
         out[0] = FitCell(cells[0], g.colW[0], "%zu", r + 1);
-        out[1] = FitCell(cells[1], g.colW[1], "az %.0f el %.0f", static_cast<double>(p.azimuthDeg),
+        out[1] = FitCell(cells[1], g.colW[1], "%.0f/%.0f", static_cast<double>(p.azimuthDeg),
                          static_cast<double>(p.elevationDeg));
         if (const nosp::spatial::DatasetRecord* rec = model.LiveRecord(r)) {
             const double saving = static_cast<double>(rec->headroomPct);
@@ -175,7 +177,10 @@ constexpr const char* kStepWords[M::kSubStepsPerPose] = {
                              static_cast<double>(rec->bestT));
             out[4] = FitCell(cells[4], g.colW[4], "%.0f", static_cast<double>(rec->bestCost));
             out[5] = FitCell(cells[5], g.colW[5], "%.1f%%", saving);
-            out[6] = FitCell(cells[6], g.colW[6], "%s", model.PoseByteIdentical(r) ? "same" : "DIFF");
+            // "dep" / "axi" / "tie" / "n/a": does the view-depth family beat the axis plane?
+            const std::string_view depth = M::DepthVerdict(*rec);
+            out[6] = FitCell(cells[6], g.colW[6], "%.*s", static_cast<int>(depth.size()), depth.data());
+            out[7] = FitCell(cells[7], g.colW[7], "%s", model.PoseByteIdentical(r) ? "same" : "DIFF");
             t.rowColor[r] = model.PoseByteIdentical(r) ? kText : kBad;
         } else if (r == pose) {
             // Being collected: whatever this step has produced so far.
@@ -194,6 +199,7 @@ constexpr const char* kStepWords[M::kSubStepsPerPose] = {
                           : FitCell(cells[4], g.colW[4], "...");
             out[5] = FitCell(cells[5], g.colW[5], "...");
             out[6] = FitCell(cells[6], g.colW[6], "...");
+            out[7] = FitCell(cells[7], g.colW[7], "...");
             t.rowColor[r] = kNow;
         } else {
             for (std::size_t c = 2; c < kCollectionLoopColumns; ++c) {
@@ -404,9 +410,32 @@ int main(int argc, char** argv) {
     CollectionLoopModel model;
     CollectionLoopView view(model);
 
+    // `--dataset PATH` belongs to this example (the framework CLI rejects unknown
+    // flags, so it is consumed here, as E09's --run-dir is): replay THIS .nospds
+    // instead of the default. A missing / unreadable / CRC-bad file exits 2.
+    std::vector<char*> forwarded;
+    forwarded.reserve(static_cast<std::size_t>(argc));
+    for (int i = 0; i < argc; ++i) {
+        const std::string_view argument = argv[i];
+        if (argument == "--dataset") {
+            if (i + 1 >= argc) {
+                std::fprintf(stderr, "collection_loop: --dataset needs a PATH\n");
+                return ExampleShell::kExitBadCli;
+            }
+            model.SetDatasetOverride(argv[++i]);
+            continue;
+        }
+        if (argument.rfind("--dataset=", 0) == 0) {
+            model.SetDatasetOverride(std::string(argument.substr(std::string_view("--dataset=").size())));
+            continue;
+        }
+        forwarded.push_back(argv[i]);
+    }
+
     ExampleShellConfig config{};
     config.title = "NOSP E06 -- Writing the Training Dataset, One Camera at a Time";
     config.exampleId = "collection_loop";
 
-    return ExampleShell::Run(argc, argv, model, view, config, &model);
+    return ExampleShell::Run(static_cast<int>(forwarded.size()), forwarded.data(), model, view,
+                             config, &model);
 }

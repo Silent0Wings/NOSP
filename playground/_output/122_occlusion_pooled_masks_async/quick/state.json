@@ -1,0 +1,247 @@
+{
+  "fingerprint": "072db0efaaac6201",
+  "config_fingerprint": "ea72a68ea3acc6ec",
+  "stages": {
+    "source": {
+      "outputs": {
+        "meshes": {
+          "quick_pair": {
+            "triangles": 1160,
+            "fovy": 45.0,
+            "tier": "quick",
+            "rig_centre": [
+              0.982081831,
+              0.255393684,
+              0.5
+            ],
+            "distances": [
+              6.79898453,
+              13.5979691,
+              27.1959381
+            ],
+            "mesh_args": [
+              "--mesh",
+              "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\95_occlusion_mesh_size_tiers\\quick\\04_merge\\quick_pair.obj"
+            ],
+            "groups": "playground/_output/95_occlusion_mesh_size_tiers/quick/07_prepare/quick_pair/groups.csv"
+          }
+        },
+        "order": [
+          "quick_pair"
+        ],
+        "prep": {
+          "quick_pair": {
+            "unit_radius": 3.39949226,
+            "cap_min_y": 0.7225454392213148,
+            "covering_radius_rad": 0.48621442567157147
+          }
+        },
+        "trained": {
+          "quick_pair": {
+            "1337": {
+              "onnx": "playground/_output/136_occlusion_node_pruning_cap_usable/quick/05_train/quick_pair/seed1337/node_net_seed1337.onnx",
+              "tau": 4.470348358154297e-07
+            }
+          }
+        }
+      },
+      "seconds": 0.0,
+      "metrics": {},
+      "code_sha256": "4e6c4cbccb814878129b8b0b109593467b265a119f26c278b0608986bcf541ca",
+      "resume_sha256": "4464bc8209408c845c070af214e645d454373c7186ce3de9cee69a1aa54acc2e",
+      "finished_utc": "2026-11-17T23:45:31+00:00",
+      "binaries": [],
+      "paused_s": 0.0
+    },
+    "tool": {
+      "outputs": {
+        "tool": "build-variants/x122/bin/nosp_x122_pooled_async.exe",
+        "self_check_log": "02_tool/self_check.log"
+      },
+      "seconds": 0.1,
+      "metrics": {},
+      "code_sha256": "4e6c4cbccb814878129b8b0b109593467b265a119f26c278b0608986bcf541ca",
+      "resume_sha256": "4464bc8209408c845c070af214e645d454373c7186ce3de9cee69a1aa54acc2e",
+      "finished_utc": "2026-11-17T23:45:31+00:00",
+      "binaries": [
+        {
+          "path": "build-variants/x122/bin/nosp_x122_pooled_async.exe",
+          "sha256": "adb737ed12b1b5e5e8d06769f2194a04d027bcf50500f8ee05d748df963e2897",
+          "stage": "tool"
+        }
+      ],
+      "paused_s": 0.0
+    },
+    "tree": {
+      "outputs": {
+        "trees": {
+          "quick_pair": {
+            "npz": "03_tree/quick_pair/tree.npz",
+            "bin": "03_tree/quick_pair/tree.bin",
+            "removable": "03_tree/quick_pair/removable.bin",
+            "centroids": "03_tree/quick_pair/centroids.bin",
+            "groups": 29,
+            "removable_groups": 29,
+            "nodes": 57
+          }
+        }
+      },
+      "seconds": 0.0,
+      "metrics": {},
+      "code_sha256": "4e6c4cbccb814878129b8b0b109593467b265a119f26c278b0608986bcf541ca",
+      "resume_sha256": "4464bc8209408c845c070af214e645d454373c7186ce3de9cee69a1aa54acc2e",
+      "finished_utc": "2026-11-17T23:45:31+00:00",
+      "binaries": [],
+      "paused_s": 0.0
+    },
+    "pool": {
+      "outputs": {
+        "pool": {
+          "quick_pair": {
+            "centres": "04_pool/quick_pair/pool_centres.bin",
+            "count": 100,
+            "seeds": {
+              "1337": {
+                "masks": "04_pool/quick_pair/pool_seed1337.bin",
+                "regions": 100,
+                "groups": 29,
+                "bytes": 2900,
+                "kept_share_mean": 0.9468965517241379
+              }
+            }
+          }
+        }
+      },
+      "seconds": 0.1,
+      "metrics": {},
+      "code_sha256": "4e6c4cbccb814878129b8b0b109593467b265a119f26c278b0608986bcf541ca",
+      "resume_sha256": "4464bc8209408c845c070af214e645d454373c7186ce3de9cee69a1aa54acc2e",
+      "finished_utc": "2026-11-17T23:45:31+00:00",
+      "binaries": [],
+      "paused_s": 0.0
+    },
+    "paths": {
+      "outputs": {
+        "camera_paths": {
+          "quick_pair": {
+            "paths": "05_paths/quick_pair/camera_paths.csv",
+            "rows": 1920
+          }
+        }
+      },
+      "seconds": 0.0,
+      "metrics": {},
+      "code_sha256": "4e6c4cbccb814878129b8b0b109593467b265a119f26c278b0608986bcf541ca",
+      "resume_sha256": "4464bc8209408c845c070af214e645d454373c7186ce3de9cee69a1aa54acc2e",
+      "finished_utc": "2026-11-17T23:45:31+00:00",
+      "binaries": [],
+      "paused_s": 0.0
+    },
+    "timing": {
+      "outputs": {
+        "timed": {
+          "quick_pair": {
+            "dir": "06_timing/quick_pair",
+            "frames": "06_timing/quick_pair/run_frames.csv",
+            "header": {
+              "renderer": "NVIDIA GeForce RTX 3080 Laptop GPU/PCIe/SSE2",
+              "vendor": "NVIDIA Corporation",
+              "discrete_requested": "1",
+              "discrete_exports_compiled": "1",
+              "power_start": "1",
+              "power_end": "1",
+              "allow_battery": "0",
+              "order_seed": "20261322",
+              "adjacent_same_mesh": "0",
+              "warmup": "5",
+              "repeats": "3",
+              "draws": "64",
+              "width": "1024",
+              "height": "1024",
+              "fovy": "45",
+              "target": "0.982081831,0.255393684,0.5",
+              "rig": "0.982081831,0.255393684,0.5",
+              "unit_radius": "3.39949226",
+              "triangles": "1160",
+              "groups": "29",
+              "frames": "1920",
+              "net_arms": "1",
+              "tree_nodes": "57",
+              "pool_centres": "100",
+              "async_threads": "1",
+              "seconds": "7.197",
+              "pool_bytes": "4500",
+              "tree_bytes": "2056",
+              "full_mesh_bytes": "21048",
+              "bytes_full": "21048",
+              "bytes_backface": "34968",
+              "bytes_backface_b": "34968",
+              "bytes_pooled_async_seed1337": "21048",
+              "bytes_pooled_only_seed1337": "21048",
+              "bytes_exact_now_seed1337": "21048",
+              "bytes_distance_rule_seed1337": "21048",
+              "": ""
+            },
+            "resident_bytes": {
+              "full": 21048,
+              "backface": 34968,
+              "backface_b": 34968,
+              "pooled_async_seed1337": 21048,
+              "pooled_only_seed1337": 21048,
+              "exact_now_seed1337": 21048,
+              "distance_rule_seed1337": 21048
+            }
+          }
+        }
+      },
+      "seconds": 8.1,
+      "metrics": {},
+      "code_sha256": "4e6c4cbccb814878129b8b0b109593467b265a119f26c278b0608986bcf541ca",
+      "resume_sha256": "4464bc8209408c845c070af214e645d454373c7186ce3de9cee69a1aa54acc2e",
+      "finished_utc": "2026-11-17T23:45:40+00:00",
+      "binaries": [
+        {
+          "path": "build-variants/x122/bin/nosp_x122_pooled_async.exe",
+          "sha256": "adb737ed12b1b5e5e8d06769f2194a04d027bcf50500f8ee05d748df963e2897",
+          "stage": "timing"
+        }
+      ],
+      "paused_s": 0.0
+    },
+    "score": {
+      "outputs": {
+        "tier_scores": "07_score/scores.json"
+      },
+      "seconds": 0.1,
+      "metrics": {
+        "median_ratio_vs_backface_quick": 11.668018473,
+        "ci_upper_vs_backface_quick": 12.786513538,
+        "aa_pooled_ratio_quick": 1.000677353,
+        "aa_pooled_half_width_quick": 0.003027445
+      },
+      "code_sha256": "4e6c4cbccb814878129b8b0b109593467b265a119f26c278b0608986bcf541ca",
+      "resume_sha256": "4464bc8209408c845c070af214e645d454373c7186ce3de9cee69a1aa54acc2e",
+      "finished_utc": "2026-11-17T23:45:40+00:00",
+      "binaries": [],
+      "paused_s": 0.0
+    },
+    "summary": {
+      "outputs": {
+        "_decision": {
+          "verdict": "FAIL",
+          "passed": 0,
+          "total": 1,
+          "report": "08_summary/gate_summary.md",
+          "detail": "every tier must satisfy median_ratio_vs_backface < 1 and ci_upper_vs_backface < 1: 0/1 pass; REDESIGNED 2026-11-13, owner round 51 items 5 and 6 (main-session reading); [ambigious] [need revision] (plan_occlusion_pooled_masks_async.md section 2)"
+        }
+      },
+      "seconds": 0.0,
+      "metrics": {},
+      "code_sha256": "4e6c4cbccb814878129b8b0b109593467b265a119f26c278b0608986bcf541ca",
+      "resume_sha256": "4464bc8209408c845c070af214e645d454373c7186ce3de9cee69a1aa54acc2e",
+      "finished_utc": "2026-11-17T23:45:40+00:00",
+      "binaries": [],
+      "paused_s": 0.0
+    }
+  }
+}

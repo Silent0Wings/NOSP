@@ -1,0 +1,92 @@
+{
+ "units": {
+  "quick": {
+   "meshes": [
+    "quick_pair"
+   ],
+   "control": {
+    "meshes": 1,
+    "median": 0.9852191041414698,
+    "ci_lower": 0.9655812266872777,
+    "ci_upper": 1.0477181149833223,
+    "half_width": 0.0410684441480223,
+    "per_mesh": {
+     "quick_pair": 0.9852191041414698
+    },
+    "fails": true
+   },
+   "gate": {
+    "meshes": 1,
+    "median": 0.8232297085379765,
+    "ci_lower": 0.7744357471601886,
+    "ci_upper": 0.9448400806987722,
+    "half_width": 0.08520216676929182,
+    "per_mesh": {
+     "quick_pair": 0.8232297085379765
+    }
+   },
+   "reported": {
+    "learned_seed1337": {
+     "meshes": 1,
+     "median": 0.8232297085379765,
+     "ci_lower": 0.7744357471601886,
+     "ci_upper": 0.9448400806987722,
+     "half_width": 0.08520216676929182,
+     "per_mesh": {
+      "quick_pair": 0.8232297085379765
+     }
+    }
+   },
+   "random": {
+    "meshes": 1,
+    "median": 0.8653311116322371,
+    "ci_lower": 0.7977431713201752,
+    "ci_upper": 0.9542085882775689,
+    "half_width": 0.07823270847869684,
+    "per_mesh": {
+     "quick_pair": 0.8653311116322371
+    }
+   },
+   "ablations": {
+    "constant": {
+     "meshes": 1,
+     "median": 0.7663473515460069,
+     "ci_lower": 0.7050722755994905,
+     "ci_upper": 0.9446481760409638,
+     "half_width": 0.11978795022073668,
+     "per_mesh": {
+      "quick_pair": 0.7663473515460069
+     }
+    },
+    "distance": {
+     "meshes": 1,
+     "median": 0.7729899501388305,
+     "ci_lower": 0.7091964788650171,
+     "ci_upper": 0.9527270532410027,
+     "half_width": 0.12176528718799279,
+     "per_mesh": {
+      "quick_pair": 0.7729899501388305
+     }
+    }
+   }
+  }
+ },
+ "per_mesh": {
+  "quick_pair": {
+   "tier": "quick",
+   "triangles": 1160,
+   "frame_need_max_bytes": 73500,
+   "budget_bytes": 97440,
+   "critical_bytes_lru_mean": 50.575,
+   "critical_bytes_learned_mean": 39.9875,
+   "prefetch_bytes_learned_mean": 10.7625,
+   "critical_ns_lru_mean": 8614.870250000002,
+   "hit": {
+    "1337": {
+     "prefetch_uploads": 8,
+     "hit_rate": 0.375
+    }
+   }
+  }
+ }
+}

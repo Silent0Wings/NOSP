@@ -1,0 +1,144 @@
+{
+  "idea": "157_grid_classifier_offset_bins",
+  "mode": "quick",
+  "gated_arm": "offset_bins",
+  "seeds": [
+    1337
+  ],
+  "views": 24,
+  "worst_seed_cost": 1337,
+  "cost": {
+    "views": 24,
+    "model_vs_aa": 1.004177389621798,
+    "oracle_vs_aa": 0.9712290624945608,
+    "gap_to_oracle": 0.032948327127237075,
+    "lost_to_direction": 0.007112606758022999,
+    "lost_to_offset": 0.025835720369214075,
+    "direction_hit_rate": 0.4583333333333333,
+    "offset_hit_rate": 0.25,
+    "cell_hit_rate": 0.20833333333333334,
+    "note": "shares of the pooled AA-SAH cost of the worst seed; lost_to_direction + lost_to_offset = gap_to_oracle"
+  },
+  "cost_by_seed": {
+    "1337": {
+      "views": 24,
+      "model_vs_aa": 1.004177389621798,
+      "oracle_vs_aa": 0.9712290624945608,
+      "gap_to_oracle": 0.032948327127237075,
+      "lost_to_direction": 0.007112606758022999,
+      "lost_to_offset": 0.025835720369214075,
+      "direction_hit_rate": 0.4583333333333333,
+      "offset_hit_rate": 0.25,
+      "cell_hit_rate": 0.20833333333333334
+    }
+  },
+  "cost_parent_130": {
+    "available": false,
+    "reason": "quick run, or idea 130's full run is not on disk"
+  },
+  "arms_vs_aa_worst_seed": {
+    "offset_bins": 1.004177389621798,
+    "grid_21x25": 1.0071376257842553,
+    "constant_most_common": 1.0030453912618233,
+    "exhaustive_oracle": 0.9712290624945608,
+    "pca": 1.0134437711497277
+  },
+  "confidence": {
+    "_comment": "Delta-method two-sided range of each pooled cost ratio (ratio of sums over the gated held-out views, linearised per view; deterministic, no resampling). The gate takes the upper end: it must be below 1 on every seed.",
+    "level": 0.95,
+    "method": "delta",
+    "per_seed": {
+      "1337": {
+        "aa": [
+          0.9916797814750257,
+          1.0166749977685703
+        ],
+        "pca": [
+          0.9793908051907544,
+          1.0023222768928874
+        ]
+      }
+    }
+  },
+  "time_per_decision_us": {
+    "total": {
+      "mean_us": 1.2285390999999999,
+      "p50_us": 1.2123,
+      "p95_us": 1.2428799999999998,
+      "p99_us": 1.3429999999999997,
+      "max_us": 19.627299999999998,
+      "calls": 2000
+    },
+    "feature": {
+      "mean_us": 0.06397905000000001,
+      "p50_us": 0.0698,
+      "p95_us": 0.0798,
+      "p99_us": 0.08020000000000001,
+      "max_us": 0.6512,
+      "calls": 2000
+    },
+    "network": {
+      "mean_us": 1.16456005,
+      "p50_us": 1.1522000000000001,
+      "p95_us": 1.1822000000000001,
+      "p99_us": 1.2123,
+      "max_us": 19.5672,
+      "calls": 2000
+    },
+    "feature_share_of_mean": 0.0520773412909691,
+    "backend": "hand-written AVX2 + FMA MLP",
+    "fallback_used": false,
+    "scalar_fallback": {
+      "total": {
+        "mean_us": 13.70937925,
+        "p50_us": 13.5354,
+        "p95_us": 13.9164,
+        "p99_us": 16.361101,
+        "max_us": 55.1649,
+        "calls": 2000
+      },
+      "feature": {
+        "mean_us": 0.06346520000000001,
+        "p50_us": 0.0601,
+        "p95_us": 0.0701,
+        "p99_us": 0.1603999999999999,
+        "max_us": 0.6312000000000001,
+        "calls": 2000
+      },
+      "network": {
+        "mean_us": 13.645914050000002,
+        "p50_us": 13.4656,
+        "p95_us": 13.8463,
+        "p99_us": 16.171,
+        "max_us": 55.094800000000006,
+        "calls": 2000
+      },
+      "feature_share_of_mean": 0.004629327035357929
+    },
+    "declared_p99_limit_us": 20.0,
+    "worst_seed_latency": 1337
+  },
+  "training": {
+    "device": "cuda",
+    "device_name": "NVIDIA GeForce RTX 3080 Laptop GPU",
+    "seconds": {
+      "offset_bins_s1337": 0.486,
+      "grid_21x25_s1337": 0.041
+    },
+    "network_rows": {
+      "offset_bins_s1337": 1296,
+      "grid_21x25_s1337": 1296
+    },
+    "estimated_seconds_stage": 10.081066070588236
+  },
+  "cpu_network_work": [
+    {
+      "where": "stage latency and the run-time decision: nosp_x157_infer, one native call per view (AVX2 + FMA, scalar fallback), CPU, batch 1",
+      "why": "The answer (root split normal and offset) is read by the CPU BVH builder, once per view rebuild, not by a draw and not per frame. One decision reads about 26 k weights; idea 130 measured 2.4 us for the same body. A GPU dispatch plus the read-back the CPU builder would need costs more than the decision itself, and a read-back in the timed path is not allowed. So: cheap, used on the CPU, not live. The owner's todo entry asks to keep the native AVX2 path. Accepted by the owner, multiple choice, 2026-11-18 (owner_decisions item 125): by his rule the GPU is for answers used on the GPU, live inference, or expensive inference; this is none of the three. Training stays GPU-only."
+    },
+    {
+      "where": "stages export_onnx, guard and predict: ONNX Runtime on the CPU, one batched call each (100 validation rows, 600 held-out rows, per arm; 1500 network rows in all)",
+      "why": "Under 0.3 s in idea 130's full run (export 0.3 s, guard 0.1 s, predict 0.1 s). The shared predict_onnx records the prediction provenance the integrity check reads. Not timed, not gated. Accepted by the owner, multiple choice, 2026-11-18 (owner_decisions item 125): by his rule the GPU is for answers used on the GPU, live inference, or expensive inference; this is none of the three. Training stays GPU-only."
+    }
+  ]
+}

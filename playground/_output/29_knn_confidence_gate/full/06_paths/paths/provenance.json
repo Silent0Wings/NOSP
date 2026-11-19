@@ -1,0 +1,15 @@
+{
+  "command": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\build\\bin\\nosp_knn_confidence.exe paths --dataset C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_cache\\datasets\\bunny_v1000_r64_seed1337_shells0.4-1-4.nospds --split C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\29_knn_confidence_gate\\full\\02_split\\seed1337_interleaved\\split.csv --thresholds C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\29_knn_confidence_gate\\full\\04_calibrate\\seed1337_interleaved\\thresholds.json --paths slow_orbit,fly_through,subpixel_jitter,fast_flick --hz 60 --duration 10 --rays 32 --seed 1337 --radius-map C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\29_knn_confidence_gate\\full\\06_paths\\radius_map\\map.nospvrm --out C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\29_knn_confidence_gate\\full\\06_paths\\paths",
+  "dataset": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_cache\\datasets\\bunny_v1000_r64_seed1337_shells0.4-1-4.nospds",
+  "duration_sec": 10.0,
+  "g2_thresholds": "g1 (borrowed, uncalibrated for held planes)",
+  "hz": 60.0,
+  "mesh_path": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\external/3d/bunny.obj.txt",
+  "mesh_sha256": "e4bfe098950c61c42190fefe8f23ad7b469da8d5d488c8f8e28a0e0b00c4c88c",
+  "radius_map": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\29_knn_confidence_gate\\full\\06_paths\\radius_map\\map.nospvrm",
+  "rays": 32,
+  "seed": 1337,
+  "subcommand": "paths",
+  "thresholds": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\29_knn_confidence_gate\\full\\04_calibrate\\seed1337_interleaved\\thresholds.json",
+  "tool": "nosp_knn_confidence"
+}

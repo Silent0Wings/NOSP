@@ -1,18 +1,22 @@
 {
-  "fingerprint": "4220674d55aea8c3",
+  "fingerprint": "81dcbbf16c849b7a",
   "stages": {
     "dataset": {
       "outputs": {
-        "dataset": "C:\\Users\\silent\\Github\\NOSP-\\playground\\_cache\\datasets\\bunny_v1000_r64_seed1337_shells0.4-0.6-1-2-4-8_fam-free_oriented.nospds"
+        "dataset": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_cache\\datasets\\bunny_v1000_r64_seed1337_shells0.4-0.6-1-2-4-8_fam-free_oriented.nospds"
       },
-      "seconds": 1440.9,
+      "seconds": 0.0,
       "metrics": {},
-      "code_sha256": "8b0a523023bb3c01d24f2d348544d76cd83c73530b0cbdb41e9fbaa982031df4",
-      "finished_utc": "2026-10-18T00:15:53+00:00",
+      "code_sha256": "3585dcdcccd36fa61397cfb067f6516c076e3b543562093d8daee824f5f5a52e",
+      "finished_utc": "2026-11-05T15:17:59+00:00",
       "binaries": [
         {
-          "path": "build/bin/nosp_datagen.exe",
-          "sha256": "685f7a20c0b06d9146e480984c11557736174178b48e64f10a69ea828c29e942",
+          "kind": "dataset",
+          "path": "playground/_cache/datasets/bunny_v1000_r64_seed1337_shells0.4-0.6-1-2-4-8_fam-free_oriented.nospds",
+          "sha256": "6fd9d1512030a266fe5d1e2eefd7af24894250dce8f94d49803122d4729e702c",
+          "generator": "build/bin/nosp_datagen.exe",
+          "generator_sha256": "425c141c75cae0891210c0655d7541c44fc77960fe026352b7f8d1ae41872875",
+          "source": "cached",
           "stage": "dataset"
         }
       ]
@@ -28,16 +32,16 @@
           "caveat_frac": 0.05
         }
       },
-      "seconds": 93.3,
+      "seconds": 29.2,
       "metrics": {
         "ordering_mismatch_mean_frac": 0.00998
       },
-      "code_sha256": "8b0a523023bb3c01d24f2d348544d76cd83c73530b0cbdb41e9fbaa982031df4",
-      "finished_utc": "2026-10-18T00:17:27+00:00",
+      "code_sha256": "3585dcdcccd36fa61397cfb067f6516c076e3b543562093d8daee824f5f5a52e",
+      "finished_utc": "2026-11-05T15:18:28+00:00",
       "binaries": [
         {
           "path": "build/bin/nosp_pred_eval.exe",
-          "sha256": "2be3058e4eb39666f8c2a5fc9ed15d7ea64b928350fd069a8504c224c2866fc3",
+          "sha256": "9c8dc9dcc25dd1bd4c4a44c03647e940f4d278d92d2acab60ca82f85ac1bca35",
           "stage": "ordering_residual"
         }
       ]
@@ -51,8 +55,8 @@
         "g1_mean_headroom_pct": 0.9691,
         "g1_pooled_headroom_pct": 1.2154
       },
-      "code_sha256": "8b0a523023bb3c01d24f2d348544d76cd83c73530b0cbdb41e9fbaa982031df4",
-      "finished_utc": "2026-10-18T00:17:27+00:00",
+      "code_sha256": "3585dcdcccd36fa61397cfb067f6516c076e3b543562093d8daee824f5f5a52e",
+      "finished_utc": "2026-11-05T15:18:28+00:00",
       "binaries": []
     }
   }

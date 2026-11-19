@@ -1,0 +1,144 @@
+{
+  "idea": "26_path_segment_swap_scheduler",
+  "verdict": "FAIL",
+  "exit_code": 4,
+  "gate": "Gate 2 (headline path bunny great_circle, lambda 1): the R2 network's pooled realized J over 3 seeds x the held-out perturbed runs beats the nominal-path lookup replay by >= 0.5 %, with stall frames <= 1 % of frames and inference p99 <= 0.1 ms; R1 (same path) is reported either way. Gate 1 (oracle vs best single tree and whole-path tree, >= 1 % pooled J, per regime and lambda; training requires a pass at the headline lambda 1, a lambda 0 pass cannot authorize it) is decided by nosp_swap_scheduler gate1 before any training.",
+  "passed": null,
+  "total": null,
+  "key_metrics": {
+    "gate1_great_circle_H": 8.0,
+    "gate1_great_circle_K": 5.0,
+    "gate1_great_circle_N": 16.0,
+    "gate1_great_circle_frame_ms": 16.666666666666668,
+    "gate1_great_circle_threshold": 0.01,
+    "gate1_great_circle_r1_lam0_gain_vs_best_single_pct": 30.9568,
+    "gate1_great_circle_r1_lam0_gain_vs_whole_path_pct": -0.0827,
+    "gate1_great_circle_r2_lam0_gain_vs_best_single_pct": 14.8617,
+    "gate1_great_circle_r2_lam0_gain_vs_whole_path_pct": -10.9418,
+    "gate1_great_circle_r1_lam0.25_gain_vs_best_single_pct": 22.9395,
+    "gate1_great_circle_r1_lam0.25_gain_vs_whole_path_pct": -11.7043,
+    "gate1_great_circle_r2_lam0.25_gain_vs_best_single_pct": 9.3019,
+    "gate1_great_circle_r2_lam0.25_gain_vs_whole_path_pct": -18.1867,
+    "gate1_great_circle_r1_lam1_gain_vs_best_single_pct": 10.1255,
+    "gate1_great_circle_r1_lam1_gain_vs_whole_path_pct": -30.279,
+    "gate1_great_circle_r2_lam1_gain_vs_best_single_pct": 4.3158,
+    "gate1_great_circle_r2_lam1_gain_vs_whole_path_pct": -24.684,
+    "gate1_great_circle_r1_lam4_gain_vs_best_single_pct": -0.0,
+    "gate1_great_circle_r1_lam4_gain_vs_whole_path_pct": -44.9566,
+    "gate1_great_circle_r2_lam4_gain_vs_best_single_pct": -0.0521,
+    "gate1_great_circle_r2_lam4_gain_vs_whole_path_pct": -30.3757,
+    "gate1_great_circle_r1_lam16_gain_vs_best_single_pct": -0.0,
+    "gate1_great_circle_r1_lam16_gain_vs_whole_path_pct": -44.9566,
+    "gate1_great_circle_r2_lam16_gain_vs_best_single_pct": -0.0521,
+    "gate1_great_circle_r2_lam16_gain_vs_whole_path_pct": -30.3757,
+    "gate1_great_circle_skipped_runs_r1": 0.0,
+    "gate1_great_circle_skipped_runs_R1NominalTrain": 0.0,
+    "gate1_great_circle_skipped_runs_r2": 0.0,
+    "gate1_great_circle_skipped_runs_R2Train": 0.0,
+    "gate1_great_circle_skipped_runs_R2Val": 0.0
+  },
+  "mode": "quick",
+  "dataset": null,
+  "report": null,
+  "detail": "stopped early: Gate 1 (great_circle): NOTHING TO LEARN -- the oracle schedule does not beat the best single bucket tree and the whole-path tree by 1 % pooled J (exit 4); no model is trained",
+  "finished_utc": "2026-11-04T03:27:05+00:00",
+  "provenance": {
+    "flow_sha256": "331ccd77c77fba0edd495f6d69c97b39b51176ba1b7b0e584a947f732af2366f",
+    "shared_sha256": "de2942cc3a582c67aa5a0933aba9b80d81a1bcd5da52775e54450cccc0f622fa",
+    "imported_sha256": {
+      "tools/training/onnx_provenance.py": "11f699af2323b1e19f5441bb0b12eea45961380bf69e7267ae930e050cb8b56a"
+    },
+    "git_commit": "8b1213a70845f67e9b499359120862771e817f0b",
+    "git_dirty": true,
+    "binaries": [
+      {
+        "path": "build/bin/nosp_swap_scheduler.exe",
+        "sha256": "2a8d57388c8f3aff178d2d1ca6b7560e4b92707145ff5902cd6028b505653203",
+        "stage": "write_paths"
+      },
+      {
+        "path": "build/bin/nosp_swap_scheduler.exe",
+        "sha256": "2a8d57388c8f3aff178d2d1ca6b7560e4b92707145ff5902cd6028b505653203",
+        "stage": "build_great_circle"
+      },
+      {
+        "path": "build/bin/nosp_swap_scheduler.exe",
+        "sha256": "2a8d57388c8f3aff178d2d1ca6b7560e4b92707145ff5902cd6028b505653203",
+        "stage": "label_great_circle"
+      },
+      {
+        "path": "build/bin/nosp_swap_scheduler.exe",
+        "sha256": "2a8d57388c8f3aff178d2d1ca6b7560e4b92707145ff5902cd6028b505653203",
+        "stage": "gate1_great_circle"
+      }
+    ],
+    "stages": [
+      {
+        "name": "write_paths",
+        "status": "ran",
+        "code_sha256": "6ac7768980c15c0cdf26603e4a2b43e7cab9ed1c12a369af1ab1027b796de144",
+        "finished_utc": "2026-11-04T03:26:59+00:00"
+      },
+      {
+        "name": "build_great_circle",
+        "status": "ran",
+        "code_sha256": "6ac7768980c15c0cdf26603e4a2b43e7cab9ed1c12a369af1ab1027b796de144",
+        "finished_utc": "2026-11-04T03:27:01+00:00"
+      },
+      {
+        "name": "label_great_circle",
+        "status": "ran",
+        "code_sha256": "6ac7768980c15c0cdf26603e4a2b43e7cab9ed1c12a369af1ab1027b796de144",
+        "finished_utc": "2026-11-04T03:27:05+00:00"
+      },
+      {
+        "name": "gate1_great_circle",
+        "status": "ran",
+        "code_sha256": "6ac7768980c15c0cdf26603e4a2b43e7cab9ed1c12a369af1ab1027b796de144",
+        "finished_utc": "2026-11-04T03:27:05+00:00"
+      }
+    ],
+    "gate_spec": {
+      "quantifier": "every",
+      "unit": "run",
+      "criteria": [
+        {
+          "metric": "r2_pooled_gain_pct",
+          "op": ">=",
+          "threshold": 0.5
+        },
+        {
+          "metric": "r2_stall_pct",
+          "op": "<=",
+          "threshold": 1.0
+        },
+        {
+          "metric": "r2_seeds",
+          "op": ">=",
+          "threshold": 3
+        },
+        {
+          "metric": "r2_infer_p99_ms",
+          "op": "<=",
+          "threshold": 0.1
+        }
+      ],
+      "quantifier_phrase": "the R2 network's pooled realized J",
+      "at_least": null,
+      "required_units": [],
+      "min_units": 1,
+      "baseline": "nominal-path DP schedule replayed by arc position (lookup), same held-out runs",
+      "baseline_nested": false,
+      "model_scored": true,
+      "min_views_full": 256,
+      "min_seeds_full": 3,
+      "notes": "",
+      "describe": "every run: r2_pooled_gain_pct >= 0.5 and r2_stall_pct <= 1 and r2_seeds >= 3 and r2_infer_p99_ms <= 0.1"
+    },
+    "units": {
+      "views": null,
+      "seeds": 3
+    },
+    "predictions": []
+  }
+}

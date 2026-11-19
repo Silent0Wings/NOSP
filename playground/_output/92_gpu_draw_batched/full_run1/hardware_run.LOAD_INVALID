@@ -1,0 +1,1 @@
+foreign load during #1 8.4 % / during #2 8.3 % / during #3 8.3 % / during #4 8.9 % / during #5 10.5 % / during #6 8 % / during #7 9.2 % / during #8 8.1 % / during #9 8.1 % / during #10 13.3 % / during #11 8.3 % / during #12 8.4 % / end 9.2 % (limit 8 %); worst at during #10: Antigravity IDE 110.6 % of a core, Antigravity IDE 56.5 % of a core, Antigravity IDE 13.2 % of a core

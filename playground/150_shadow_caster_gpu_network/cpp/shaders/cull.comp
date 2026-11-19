@@ -1,0 +1,65 @@
+#version 430
+// Idea 150: the keep list and the draw list, one invocation per group. Group g is kept when its box meets the light frustum
+// (six planes, the positive-vertex test of x150_decide.hpp BoxInside) AND, with useNet 1, its keep_prob >= tau.
+// A kept group writes one DrawArraysIndirectCommand {count, 1, first, 0}. With compactDraw 1 it takes the next slot through
+// the atomic counter, so the list is dense and the counter is the draw count (read by the draw from the parameter buffer,
+// never by the CPU). With compactDraw 0 it writes its own slot g, with count 0 for a dropped group. Both modes count the
+// kept groups in Counter and write the decision (1 kept, 0 dropped) into Flags[g], which the tool reads back UNTIMED once
+// per light pose for the record of what was drawn.
+
+layout(local_size_x = 64) in;
+
+layout(std430, binding = 1) readonly buffer Acts { float a[]; };
+layout(std430, binding = 3) readonly buffer Boxes { float box[]; };       // per group: lo x y z, hi x y z
+layout(std430, binding = 4) readonly buffer Ranges { uint ranges[]; };    // per group: first vertex, vertex count
+layout(std430, binding = 5) writeonly buffer Commands { uint cmds[]; };   // 4 uint per command
+layout(std430, binding = 6) buffer Counter { uint kept; };
+layout(std430, binding = 7) writeonly buffer Flags { uint flags[]; };
+
+uniform uint groupCount;
+uniform uint keepOff;     // float index of keep_prob in Acts
+uniform float tau;
+uniform uint useNet;      // 1: keep_prob >= tau AND the frustum, 0: the frustum alone
+uniform uint compactDraw; // 1: compact through the counter, 0: one slot per group with count 0 for dropped groups
+uniform vec4 planes[6];   // xyz = the plane normal, w = its offset; inside when dot(n, p) + w >= 0
+
+void writeCommand(uint slot, uint count, uint first) {
+    uint o = 4u * slot;
+    cmds[o] = count;
+    cmds[o + 1u] = 1u;
+    cmds[o + 2u] = first;
+    cmds[o + 3u] = 0u;
+}
+
+void main() {
+    uint g = gl_GlobalInvocationID.x;
+    if (g >= groupCount) {
+        return;
+    }
+    uint b = 6u * g;
+    vec3 lo = vec3(box[b], box[b + 1u], box[b + 2u]);
+    vec3 hi = vec3(box[b + 3u], box[b + 4u], box[b + 5u]);
+    bool keep = true;
+    if (useNet != 0u) {
+        keep = a[keepOff + g] >= tau; // a NaN drops the group
+    }
+    for (int k = 0; k < 6 && keep; ++k) {
+        vec3 n = planes[k].xyz;
+        vec3 pv = vec3(n.x >= 0.0 ? hi.x : lo.x, n.y >= 0.0 ? hi.y : lo.y, n.z >= 0.0 ? hi.z : lo.z);
+        keep = dot(n, pv) + planes[k].w >= 0.0;
+    }
+    flags[g] = keep ? 1u : 0u;
+    uint first = ranges[2u * g];
+    uint count = ranges[2u * g + 1u];
+    if (compactDraw != 0u) {
+        if (keep) {
+            uint slot = atomicAdd(kept, 1u);
+            writeCommand(slot, count, first);
+        }
+    } else {
+        if (keep) {
+            atomicAdd(kept, 1u);
+        }
+        writeCommand(g, keep ? count : 0u, first);
+    }
+}

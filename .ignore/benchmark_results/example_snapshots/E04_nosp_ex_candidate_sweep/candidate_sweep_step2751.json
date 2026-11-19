@@ -11,7 +11,7 @@
   "delay_ms": 0,
   "paused": false,
   "failed_step": null,
-  "model": {"mesh_file": "bunny.obj.txt", "mesh_triangles": 4968, "seed": 0, "level": 0, "step": 2751, "pose": 15, "pose_count": 16, "applied_candidates": 172, "candidate_index": 171, "candidate_axis": -1, "candidate_offset": 0.706213832, "candidate_is_depth": true, "guard_rejected": false, "cost": 38230, "sah_cost": 36488.3984, "headroom_pct": 0.840806603, "valid_candidates": 140, "rejected_candidates": 32, "best_seen_index": 58, "best_seen_cost": 36181.6016, "dataset_loaded": true, "dataset_active": true, "dataset_poses_compared": 2, "dataset_poses_matched": 16, "dataset_cost_matched_poses": 2, "dataset_costs_compared": 306, "dataset_cost_mismatches": 0, "unavailable": "unavailable: split-family-registry"},
+  "model": {"mesh_file": "bunny.obj.txt", "mesh_triangles": 4968, "seed": 0, "level": 0, "step": 2751, "pose": 15, "pose_count": 16, "applied_candidates": 172, "candidate_index": 171, "candidate_axis": -1, "candidate_offset": 0.706213832, "candidate_is_depth": true, "guard_rejected": false, "cost": 38230, "sah_cost": 36488.3984, "headroom_pct": 0.840806603, "valid_candidates": 140, "rejected_candidates": 32, "best_seen_index": 58, "best_seen_cost": 36181.6016, "dataset_loaded": true, "dataset_active": true, "dataset_poses_compared": 2, "dataset_poses_matched": 16, "dataset_cost_matched_poses": 2, "dataset_costs_compared": 306, "dataset_cost_mismatches": 0, "split_families": "axis + view_depth (registry default)", "registry_planes_compared": 344, "registry_plane_mismatches": 0},
   "narration": [
     "stage = candidate scoring",
     "function = EvaluateViewpointWithCachedRays (one candidate)",
@@ -24,10 +24,11 @@
     "cost = 38230",
     "sah cost = 36488.40",
     "valid / rejected = 140 / 32",
-    "best so far = #58 cost 36181.6",
+    "best so far = #59 cost 36181.6",
     "camera = (-0.0204, -0.2623, -0.0420)",
     "mesh triangles = 4968",
-    "unavailable = unavailable: split-family-registry",
+    "split families = axis + view_depth (registry default)",
+    "registry planes = 344 compared, 0 differ",
     "dataset poses = 16 / 16 reproduce",
     "dataset cost poses = 2 / 2 fully bit-equal",
     "dataset costs = 306 compared, 0 mismatched",
@@ -36,8 +37,8 @@
   "invariants": [
     { "name": "candidate count matches provider", "ok": true, "status": "pass", "detail": "172 applied of 172 provider candidates", "step": 2751 },
     { "name": "infinity exactly when the guard rejects", "ok": true, "status": "pass", "detail": "all 172 applied candidates: +inf <=> guard rejects", "step": 2751 },
-    { "name": "best is the argmin so far", "ok": true, "status": "pass", "detail": "best #58 of 172 at cost 36181.6", "step": 2751 },
+    { "name": "best is the argmin so far", "ok": true, "status": "pass", "detail": "best #59 of 172 at cost 36181.6", "step": 2751 },
     { "name": "recomputed cost == dataset costVector[k]", "ok": true, "status": "pass", "detail": "pose 15: 153 axis costs bit-equal (2 poses, 306 costs total, 0 mismatches)", "step": 2751 },
-    { "name": "split-family-registry is unavailable", "ok": true, "status": "pass", "detail": "unavailable: split-family-registry; only the 153 axis + 19 view-depth candidates of OptimalSliceEvaluator are scored", "step": 2751 }
+    { "name": "candidates == split-family registry planes", "ok": true, "status": "pass", "detail": "2 pose(s) x 172 planes bit-identical (axis 153 + view_depth 19)", "step": 2751 }
   ]
 }

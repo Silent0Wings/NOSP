@@ -1,0 +1,15 @@
+{
+  "command": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\build\\bin\\nosp_knn_prototype.exe paths --model C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\36_onion_kmedoids_prototype_solver\\quick\\02_cluster\\seed1337_interleaved\\K8\\model.nospknn --dataset C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_cache\\datasets\\bunny_v1000_r64_seed1337_fixed.nospds --split C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\36_onion_kmedoids_prototype_solver\\quick\\01_dataset\\seed1337_interleaved\\split.csv --thresholds C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\36_onion_kmedoids_prototype_solver\\quick\\03_calibrate\\seed1337_interleaved\\8\\thresholds.json --paths slow_orbit,fly_through,subpixel_jitter,fast_flick --hz 60 --duration 1 --rays 16 --seed 1337 --out C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\36_onion_kmedoids_prototype_solver\\quick\\05_paths\\seed1337_interleaved\\paths --radius-map C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\36_onion_kmedoids_prototype_solver\\quick\\05_paths\\radius_map\\map.nospvrm",
+  "dataset": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_cache\\datasets\\bunny_v1000_r64_seed1337_fixed.nospds",
+  "duration_sec": 1.0,
+  "hz": 60.0,
+  "mesh_path": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\external/3d/bunny.obj.txt",
+  "mesh_sha256": "e4bfe098950c61c42190fefe8f23ad7b469da8d5d488c8f8e28a0e0b00c4c88c",
+  "model": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\36_onion_kmedoids_prototype_solver\\quick\\02_cluster\\seed1337_interleaved\\K8\\model.nospknn",
+  "radius_map": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\36_onion_kmedoids_prototype_solver\\quick\\05_paths\\radius_map\\map.nospvrm",
+  "rays": 16,
+  "seed": 1337,
+  "subcommand": "paths",
+  "thresholds": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\36_onion_kmedoids_prototype_solver\\quick\\03_calibrate\\seed1337_interleaved\\8\\thresholds.json",
+  "tool": "nosp_knn_prototype"
+}

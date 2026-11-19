@@ -39,89 +39,74 @@ skinparam note {
 
 
 header NOSP Architectural Breakdown // Idea Blueprint
-title Idea 08: Depth & Plane Predictor (Model 3)
+title Idea 08: Depth and Plane Predictor (Model 3)
 footer Neural Optimal Spatial Partitioning Engine • Raylib & C++20 • doc/repport/repport_1.tex
 
-' Layout anchor
 top to bottom direction
 
 ' ====================================================================
-' ROW 1: TRADITIONAL SYSTEM vs NOSP PIPELINE & VIEWPOINT ORBIT
+' ROW 1: FLOW - INPUTS, STAGES, VERDICT
 ' ====================================================================
-package "1. Architectural Dataflow: Traditional vs NOSP Solution" as Row1 #F8FAFC {
-    
-    package "Traditional Spatial Partitioning (Baseline)" as Trad #FEE2E2 {
-        rectangle "3D Object Mesh" as T_Mesh #FECACA
-        rectangle "Standard Unconstrained SAH\n(Axis-Aligned BVH)" as T_Slice #FCA5A5
-        rectangle "Ray Traversal Test\nCost: C_SAH" as T_Test #F87171
-        T_Mesh -right-> T_Slice : build once
-        T_Slice -right-> T_Test : trace rays
+package "1. Flow: inputs -> stages -> verdict (run_flow.py)" as Row1 #F8FAFC {
+
+    package "Baselines (pale red)" as Base #FEE2E2 {
+        rectangle "Best fixed depth\n(D = 3 pooled, full run)\nand root-only (D = 1)" as Fixed #FECACA
     }
 
-    package "NOSP Solution (08_depth_and_plane_predictor)" as Nosp #E0F2FE {
-        rectangle "3D Mesh + Poses" as N_Mesh #BAE6FD
-        rectangle "NOSP Training Pipeline\n(N Viewpoints -> N Slices)" as N_Train #7DD3FC
-        rectangle "Model 3 Joint Predictor\nContract: nosp_model3_depth_plane.onnx" as N_Model #38BDF8
-        rectangle "Inference\nOutput: Depth Logits [4] + Node Axis Logits [7x3] + Node Offsets [7]" as N_Infer #0284C7
-        rectangle "Ray Traversal Test\nCost: C_held" as N_Test #075985
+    rectangle "Inputs\nViews: 1000 per shell x 6 shells\n(0.4,0.6,1,2,4,8), 64x64 rays\nseed 1337, max budget 3" as Inputs #E0F2FE
 
-        N_Mesh -right-> N_Train
-        N_Train -right-> N_Model
-        N_Model -right-> N_Infer
-        N_Infer -right-> N_Test
+    rectangle "Stage datagen: datagen_depthplane()\nnosp_depthplane_datagen\n-> _cache/datasets/*.nospdp" as Datagen #BAE6FD
+
+    rectangle "Stage audit (G1): depthplane_audit()\nnosp_headroom_audit --depthplane\n--min-headroom-pct 1.0\n-> depthplane_audit.json" as Audit #BAE6FD
+
+    rectangle "<b>Verdict: FAIL</b> (exit 4)\nG1 failed: NOTHING_TO_LEARN\nflow stopped before training" as Verdict #FEF08A
+
+    card "Declared, never reached (after G1)" as Later #F1F5F9 {
+        rectangle "train_model3, export, tree_labels,\npredict, eval, summary\n(scripts not built: INCOMPLETE)" as LaterText #E2E8F0
     }
 
-    rectangle "Comparative Oracle Evaluator\nGain Retention: ρ = (C_SAH - C_held) / (C_SAH - C_opt)\nVerdict: <b>INCOMPLETE (G1 pending full run, trainer stub)</b>" as Comp #FEF08A
-    
-    T_Test -down-> Comp : baseline cost
-    N_Test -down-> Comp : candidate cost
+    Inputs -right-> Datagen
+    Datagen -right-> Audit : .nospdp
+    Audit -down-> Verdict : GateFailed
+    Verdict -[hidden]right-> Later
+    Fixed -down-> Audit : compared against
 }
 
 ' ====================================================================
-' ROW 2: VIEWPOINT ORBIT CONTEXT & MODEL SPECIFICATION
+' ROW 2: METHOD - LABELS, AUDIT AND PLANNED MODEL
 ' ====================================================================
-package "2. Viewpoint Orbit Context & Model Specification" as Row2 #F8FAFC {
-    
-    package "Viewpoint Sampling (Concentric Onion)" as Orbit #F1F5F9 {
-        rectangle "Concentric Spherical Shells\n(R in {0.4R₀, 0.6R₀, 1.0R₀, 2.0R₀, 4.0R₀, 8.0R₀})" as Shells #E2E8F0
-        rectangle "3D Object Center\n(Bounding Sphere R₀)" as Center #CBD5E1
-        rectangle "Active Camera Viewpoint\nPose: 7D Camera Pose [Position (x,y,z), Quat (qx,qy,qz,qw)]" as Cam #BAE6FD
-        Shells -down-> Center : surrounds
-        Shells -right-> Cam : samples pose
-    }
+package "2. Method: per-view depth budget D in {0..3} + split plane per node" as Row2 #F8FAFC {
 
-    package "Neural Model Specification" as ModelSpec #F0F9FF {
-        rectangle "Input Tensor:\n7D Camera Pose [Position (x,y,z), Quat (qx,qy,qz,qw)]" as InTensor #E0F2FE
-        rectangle "Model 3 Joint Predictor\nContract: nosp_model3_depth_plane.onnx\nGoal: Predict full tree depth budget D in {0..3} AND all 7 node planes in one shot." as NetCore #38BDF8
-        rectangle "Inferred Spatial Split Output:\n<b>Depth Logits [4] + Node Axis Logits [7x3] + Node Offsets [7]</b>" as OutTensor #0284C7
-        InTensor -right-> NetCore : feedforward
-        NetCore -right-> OutTensor : predicts
-    }
+    rectangle "DepthPlaneLabeler (C++)\nper view: budget D and planes at\nevery node of the budget\n(7 nodes at D = 3)" as Labeler #E0F2FE
 
-    Orbit -[hidden]right-> ModelSpec
+    rectangle "Audit (C++, depthplane_audit.md)\noracle D* per view for each lambda\nin {0, 0.0005, 0.001, 0.002, 0.005}\ngain = fixed vs oracle, per shell" as AuditAlgo #BAE6FD
+
+    rectangle "Planned model (not built)\nnosp_model3_depth_plane.onnx\ninput: 7-D pose\ndepth_logits, node_axis_logits [7x3],\nnode_offset [7], node_present [7]" as Planned #38BDF8
+
+    Labeler -right-> AuditAlgo : labels
+    AuditAlgo -right-> Planned : only if G1 passes
 }
 
 ' ====================================================================
-' ROW 3: GEOMETRIC SLICE & SUB-BOUNDING BOX PARTITIONING
+' ROW 3: GATE AND RESULT
 ' ====================================================================
-package "3. Spatial Slicing & Geometric Partitioning" as Row3 #F0FDF4 {
-    card "Splitting Characteristics: <b>Simultaneous Full-Tree Partitioning</b>" as GeomCard #DCFCE7 {
-        rectangle "Simultaneous Full-Tree Geometry:\n- Root Plane (Node 0)\n- Level 1 Planes (Nodes 1, 2)\n- Level 2 Planes (Nodes 3, 4, 5, 6)" as GeomPlane #86EFAC
-        rectangle "Dynamically Pruned Tree Sub-Volumes:\n- Masked by predicted node_present logits\n- One-shot spatial hierarchy generation" as SubBoxes #4ADE80
-        GeomPlane -down-> SubBoxes : partitions space into
+package "3. Gate and result" as Row3 #F0FDF4 {
+
+    card "Gate G1 (pre-training, fixed)" as GateCard #DCFCE7 {
+        rectangle "Per-view depth choice gains\n>= 1.0 % mean C/C_SAH over best fixed\ndepth on >= 2 shells, some lambda.\n(G2 after training: >= 0.5 % pooled)" as GateText #86EFAC
     }
-    
-    note right of GeomCard
-        <b>Geometric Behavior:</b>
-        Replaces greedy multi-pass construction with a single neural\ninference pass predicting the complete spatial hierarchy.
-        
-        <b>Evaluation Status:</b>
-        Gate: G1 headroom gain >= 1.0% on >= 2 shells; G2 beats SAH by >= 0.5%
-        Verdict: <b>INCOMPLETE (G1 pending full run, trainer stub)</b>
-    end note
+
+    card "Measured result (full run 2026-11-05)" as ResultCard #DCFCE7 {
+        rectangle "Pooled gain 0.318 % (lambda = 0.002, best fixed D = 3)\nPassing shells: 0 (need 2) over 6 shells\n<b>FAIL: NOTHING_TO_LEARN</b>" as ResultText #86EFAC
+    }
+
+    rectangle "Outputs under playground/_output/08_depth_and_plane_predictor/full/\n01_datagen/datagen.log, 02_audit/depthplane_audit.{json,md}\nverdict.json (quick run: quick/)" as Outputs #FFFFFF
+
+    GateText -right-> ResultText : applied to
+    ResultText -down-> Outputs
 }
 
-Comp -[hidden]down-> Shells
-Center -[hidden]down-> GeomPlane
+Planned -[hidden]down-> Verdict
+Later -[hidden]down-> GateCard
 
 @enduml

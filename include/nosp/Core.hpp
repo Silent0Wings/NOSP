@@ -54,4 +54,19 @@ struct CameraPoseRecord {
 
 static_assert(sizeof(CameraPoseRecord) == 36, "CameraPoseRecord must be exactly 36 bytes for binary dataset compatibility.");
 
+/// Version of the CameraPoseRecord layout above (36 bytes, packed, host
+/// little-endian). Bump it on any layout change; datasets carry their own
+/// schema version (DatasetSchema.hpp), this one names the pose record alone.
+inline constexpr std::uint32_t kCameraPoseRecordVersion = 1;
+
+/// The normalized split-offset domain the collector, evaluator and datasets use
+/// today (core-type-freeze): t in [0, 1] in kSplitOffsetSteps equal steps, so
+/// kSplitOffsetSteps + 1 offsets per axis. The spec-contract question
+/// (`split-offset-range`: [0.1, 0.9] vs [0, 1], step 0.02 vs 0.05) is still the
+/// owner's; these constants record what the code implements.
+inline constexpr float kSplitOffsetMin = 0.0f;
+inline constexpr float kSplitOffsetMax = 1.0f;
+inline constexpr std::uint32_t kSplitOffsetSteps = 50;
+inline constexpr std::uint32_t kSplitOffsetCount = kSplitOffsetSteps + 1;
+
 } // namespace nosp

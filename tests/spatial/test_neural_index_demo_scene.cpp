@@ -18,7 +18,8 @@
 
 #include "../../src/spatial/NeuralIndexDemoScene.hpp"
 #include "nosp/camera/OrbitRig.hpp"
-#include "nosp/spatial/NOSPNeuralIndex.hpp"
+#include "nosp/render/FrustumExtractor.hpp"
+#include "nosp/spatial/DominantAxisIndex.hpp" // view-driven split = the dominant-axis baseline
 #include "nosp/spatial/ViewAlignedSplitter.hpp"
 #include "../NoAllocTestHarness.hpp"
 
@@ -58,33 +59,6 @@ using nosp::test::g_allocCount;
 
 constexpr std::uint64_t kSeed = 20261006u;
 constexpr float kExtent = 20.0f;
-
-/// The demo's frustum extraction (kept identical to NOSPNeuralIndexDemo.cpp so
-/// the test exercises the same frusta the on-screen parity check uses).
-nosp::spatial::Frustum FrustumFromCamera(const Camera3D& cam, float aspect, float nearD, float farD) {
-    const Vector3 f = Vector3Normalize(Vector3Subtract(cam.target, cam.position));
-    const Vector3 r = Vector3Normalize(Vector3CrossProduct(f, cam.up));
-    const Vector3 u = Vector3CrossProduct(r, f);
-    const float tanHalfV = tanf(cam.fovy * DEG2RAD * 0.5f);
-    const float tanHalfH = tanHalfV * aspect;
-
-    nosp::spatial::Frustum fr{};
-    auto setPlane = [&](int i, Vector3 n, float d) {
-        fr.planes[i].normal = n;
-        fr.planes[i].distance = d;
-    };
-    setPlane(0, f,                 -Vector3DotProduct(f, cam.position) - nearD);
-    setPlane(1, Vector3Negate(f),   Vector3DotProduct(f, cam.position) + farD);
-    const Vector3 nL = Vector3Normalize(Vector3Add(r, Vector3Scale(f, tanHalfH)));
-    const Vector3 nR = Vector3Normalize(Vector3Add(Vector3Negate(r), Vector3Scale(f, tanHalfH)));
-    setPlane(2, nL, -Vector3DotProduct(nL, cam.position));
-    setPlane(3, nR, -Vector3DotProduct(nR, cam.position));
-    const Vector3 nB = Vector3Normalize(Vector3Add(u, Vector3Scale(f, tanHalfV)));
-    const Vector3 nT = Vector3Normalize(Vector3Add(Vector3Negate(u), Vector3Scale(f, tanHalfV)));
-    setPlane(4, nB, -Vector3DotProduct(nB, cam.position));
-    setPlane(5, nT, -Vector3DotProduct(nT, cam.position));
-    return fr;
-}
 
 /// Byte-for-byte equality of two scenes' instance payloads.
 [[nodiscard]] bool ScenesByteIdentical(const DemoScene& a, const DemoScene& b) {
@@ -236,7 +210,7 @@ void RunParity(std::uint64_t count, const nosp::spatial::demo::BunnyInstanceMesh
     CHECK(error.empty());
     CHECK(scene.worldBounds.size() == count);
 
-    nosp::spatial::NOSPNeuralIndex nospIndex;
+    nosp::spatial::DominantAxisIndex nospIndex;
     nosp::spatial::BruteForceIndex oracle;
     nospIndex.Build(scene.worldBounds);
     oracle.Build(scene.worldBounds);
@@ -262,7 +236,7 @@ void RunParity(std::uint64_t count, const nosp::spatial::demo::BunnyInstanceMesh
             nospIndex.SetView(cam);
 
             const nosp::spatial::Frustum frustum =
-                FrustumFromCamera(cam, 1280.0f / 720.0f, 0.1f, 1000.0f);
+                nosp::render::MakeFrustumFromCamera(cam, 1280.0f / 720.0f, 0.1f, 1000.0f);
 
             nospVisible.clear();
             oracleVisible.clear();
@@ -305,7 +279,7 @@ void TestNoAllocationHotPath() {
     const DemoScene scene = BuildBunnyInstanceScene(spec, error);
     CHECK(scene.worldBounds.size() == 1000);
 
-    nosp::spatial::NOSPNeuralIndex nospIndex;
+    nosp::spatial::DominantAxisIndex nospIndex;
     nosp::spatial::BruteForceIndex oracle;
     nospIndex.Build(scene.worldBounds);
     oracle.Build(scene.worldBounds);
@@ -319,7 +293,7 @@ void TestNoAllocationHotPath() {
     std::vector<nosp::spatial::Frustum> frusta;
     frusta.reserve(poses.size());
     for (const auto& pose : poses) {
-        frusta.push_back(FrustumFromCamera(pose.camera, 1280.0f / 720.0f, 0.1f, 1000.0f));
+        frusta.push_back(nosp::render::MakeFrustumFromCamera(pose.camera, 1280.0f / 720.0f, 0.1f, 1000.0f));
     }
 
     std::vector<std::size_t> nospVisible;
@@ -403,7 +377,7 @@ void TestCameraPathDeterminism() {
 /// Runs one path frame-by-frame against the index and the oracle, requiring
 /// set-exact parity on every frame and accumulating the visible fraction.
 /// Returns the mean visible fraction; fills min/max.
-double RunPathFractionStats(const DemoScene& scene, nosp::spatial::NOSPNeuralIndex& nospIndex,
+double RunPathFractionStats(const DemoScene& scene, nosp::spatial::DominantAxisIndex& nospIndex,
                             nosp::spatial::BruteForceIndex& oracle,
                             const nosp::spatial::demo::CameraPath& path,
                             std::size_t stride, double& outMin, double& outMax) {
@@ -424,7 +398,7 @@ double RunPathFractionStats(const DemoScene& scene, nosp::spatial::NOSPNeuralInd
         nospIndex.SetView(cam);
 
         const nosp::spatial::Frustum frustum =
-            FrustumFromCamera(cam, 1280.0f / 720.0f, path.nearPlane, path.farPlane);
+            nosp::render::MakeFrustumFromCamera(cam, 1280.0f / 720.0f, path.nearPlane, path.farPlane);
 
         nospVisible.clear();
         oracleVisible.clear();
@@ -460,7 +434,7 @@ void TestFlythroughExercisesCulling() {
     const DemoScene scene = BuildBunnyInstanceScene(spec, error);
     CHECK(error.empty());
 
-    nosp::spatial::NOSPNeuralIndex nospIndex;
+    nosp::spatial::DominantAxisIndex nospIndex;
     nosp::spatial::BruteForceIndex oracle;
     nospIndex.Build(scene.worldBounds);
     oracle.Build(scene.worldBounds);
@@ -489,7 +463,7 @@ void TestOrbitBaselineVisibleFraction() {
     const DemoScene scene = BuildBunnyInstanceScene(spec, error);
     CHECK(error.empty());
 
-    nosp::spatial::NOSPNeuralIndex nospIndex;
+    nosp::spatial::DominantAxisIndex nospIndex;
     nosp::spatial::BruteForceIndex oracle;
     nospIndex.Build(scene.worldBounds);
     oracle.Build(scene.worldBounds);
@@ -525,7 +499,7 @@ void TestPanPathParity() {
     const DemoScene scene = BuildBunnyInstanceScene(spec, error);
     CHECK(error.empty());
 
-    nosp::spatial::NOSPNeuralIndex nospIndex;
+    nosp::spatial::DominantAxisIndex nospIndex;
     nosp::spatial::BruteForceIndex oracle;
     nospIndex.Build(scene.worldBounds);
     oracle.Build(scene.worldBounds);
@@ -574,14 +548,14 @@ void TestBackendSetParity() {
     const auto path = BuildFlythroughPath(scene, kSeed, 10.0f, 30.0f);
     CHECK(!path.cameras.empty());
     for (const Camera3D& cam : path.cameras) {
-        frusta.push_back(FrustumFromCamera(cam, 1280.0f / 720.0f, path.nearPlane, path.farPlane));
+        frusta.push_back(nosp::render::MakeFrustumFromCamera(cam, 1280.0f / 720.0f, path.nearPlane, path.farPlane));
     }
     nosp::camera::OrbitParams orbit;
     orbit.count = 64;
     orbit.radius = 0.0f;
     for (const nosp::camera::OrbitPose& pose :
          nosp::camera::OrbitRig::Generate(scene.sceneBounds, orbit)) {
-        frusta.push_back(FrustumFromCamera(pose.camera, 1280.0f / 720.0f, 0.1f, 1000.0f));
+        frusta.push_back(nosp::render::MakeFrustumFromCamera(pose.camera, 1280.0f / 720.0f, 0.1f, 1000.0f));
     }
 
     std::vector<std::size_t> oracleVisible;
@@ -641,7 +615,7 @@ void TestViewDepthExtentAwareAudit() {
     CHECK(error.empty());
     const std::size_t n = scene.worldBounds.size();
 
-    nosp::spatial::NOSPNeuralIndex index;
+    nosp::spatial::DominantAxisIndex index;
     nosp::spatial::BruteForceIndex oracle;
     index.Build(scene.worldBounds);
     oracle.Build(scene.worldBounds);
@@ -663,7 +637,7 @@ void TestViewDepthExtentAwareAudit() {
     std::size_t posesWithStraddle = 0;
     for (const auto& pose : poses) {
         index.SetView(pose.camera);
-        const auto frustum = FrustumFromCamera(pose.camera, 1280.0f / 720.0f, 0.1f, 1000.0f);
+        const auto frustum = nosp::render::MakeFrustumFromCamera(pose.camera, 1280.0f / 720.0f, 0.1f, 1000.0f);
         oracle.Query(frustum, expect);
         std::sort(expect.begin(), expect.end());
         bool straddled = false;

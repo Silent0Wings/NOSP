@@ -1,0 +1,257 @@
+{
+  "idea": "55_speed_quality_pareto_policy",
+  "verdict": "FAIL",
+  "exit_code": 4,
+  "gate": "for every budget: pooled policy time / pooled time of the best single structure within that budget on the held-out views <= 0.985",
+  "passed": 0,
+  "total": 3,
+  "key_metrics": {
+    "poses": 6000,
+    "train_views_interleaved": 4800.0,
+    "heldout_views_interleaved": 1200.0,
+    "train_views_cap_holdout": 5100.0,
+    "heldout_views_cap_holdout": 900.0,
+    "entrants": 7.0,
+    "trace_only_vs_sah_interleaved_seed1337": 0.88919,
+    "trace_only_vs_sah_interleaved_seed7": 0.8892,
+    "trace_only_vs_sah_interleaved_seed42": 0.88993,
+    "trace_only_vs_sah_cap_holdout_seed1337": 0.93464,
+    "trace_only_vs_sah_cap_holdout_seed7": 0.93434,
+    "trace_only_vs_sah_cap_holdout_seed42": 0.93427,
+    "view_dependence_index": 0.3955,
+    "timing_valid": 1.0,
+    "ms_per_composite_unit_gate": 1.1836e-05,
+    "build_ms_bruteforce": 0.0091,
+    "ms_per_composite_unit_bruteforce": 1.2567e-05,
+    "build_ms_bvh-index": 2.3221,
+    "ms_per_composite_unit_bvh-index": 1.1836e-05,
+    "build_ms_tinybvh": 2.4496,
+    "ms_per_composite_unit_tinybvh": 1.1509e-05,
+    "build_ms_flatbvh-sah": 1.7831,
+    "ms_per_composite_unit_flatbvh-sah": 1.1749e-05,
+    "build_ms_uniform-grid": 0.4794,
+    "ms_per_composite_unit_uniform-grid": 1.8054e-05,
+    "build_ms_rtree": 17.232,
+    "ms_per_composite_unit_rtree": 1.2513e-05,
+    "build_ms_pca-oriented": 1.5229,
+    "ms_per_composite_unit_pca-oriented": 1.1237e-05,
+    "one_point_share_residency1": 0.0,
+    "one_point_share_without_bruteforce_residency1": 0.3548,
+    "one_point_share_residency200": 0.0,
+    "one_point_share_without_bruteforce_residency200": 0.3548,
+    "one_point_share_residency3600": 0.0,
+    "one_point_share_without_bruteforce_residency3600": 0.3548,
+    "ratio_vs_best_single_budget_0.1x": 1.00045,
+    "ratio_own_factors_budget_0.1x": 1.00019,
+    "scored_cells_budget_0.1x": 12.0,
+    "unscored_cells_budget_0.1x": 6.0,
+    "ratio_vs_best_single_budget_1x": 1.00045,
+    "ratio_own_factors_budget_1x": 1.00019,
+    "scored_cells_budget_1x": 18.0,
+    "unscored_cells_budget_1x": 0.0,
+    "ratio_vs_best_single_budget_10x": 1.00045,
+    "ratio_own_factors_budget_10x": 1.00817,
+    "scored_cells_budget_10x": 18.0,
+    "unscored_cells_budget_10x": 0.0
+  },
+  "mode": "full",
+  "dataset": null,
+  "report": "10_summary/gate_summary.md",
+  "detail": "every budget must satisfy ratio_vs_best_single <= 0.985: 0/3 pass; policy / SAH (flatbvh-sah; reported, not gated): budget 0.1x trace: time 0.8867-0.9365, trace 0.8893-0.9357; budget 1x trace: time 0.4581-0.9365, trace 0.8893-1.0878; budget 10x trace: time 0.4581-0.9365, trace 0.8893-1.0878; gate reading (implementer's, the plan leaves it open): a budget's row is its worst scored residency x split x seed cell, and a cell where fewer than two structures fit is reported, not scored; PROVISIONAL: the gate's thresholds await owner confirmation",
+  "finished_utc": "2026-11-08T08:13:01+00:00",
+  "provenance": {
+    "flow_sha256": "2a0e6592d1fe3f631b257da615fb862adcf8ea9f8f3d92659bab78546e9a9a2f",
+    "shared_sha256": "072c8a5de9c36a2acc64791e5e793683daaab082d753e8ad2f4403344ee955a2",
+    "imported_sha256": {
+      "tools/training/nosp_struct_schema.py": "60438a5397e825548e35bdbadd2d17f0cda05c7f449b9199a36ad1b5a6e75c52",
+      "tools/training/onnx_provenance.py": "11f699af2323b1e19f5441bb0b12eea45961380bf69e7267ae930e050cb8b56a"
+    },
+    "git_commit": "506964b290e5e74fa39ea15977fad944b1c5511b",
+    "git_dirty": true,
+    "hardware": {
+      "machine_id": "amd-5900hs-laptop",
+      "cpu": "AMD Ryzen 9 5900HS with Radeon Graphics",
+      "cores": 8,
+      "threads": 16,
+      "ram_gb": 31.4,
+      "os": "Microsoft Windows 11 Pro 10.0.26200",
+      "gpus": [
+        {
+          "name": "Meta Virtual Monitor",
+          "driver": "11.1.45.729"
+        },
+        {
+          "name": "NVIDIA GeForce RTX 3080 Laptop GPU",
+          "driver": "32.0.16.1088"
+        },
+        {
+          "name": "AMD Radeon(TM) Graphics",
+          "driver": "31.0.21924.61"
+        }
+      ],
+      "power_plan": "Performance",
+      "battery_status": 2
+    },
+    "binaries": [
+      {
+        "path": "build/bin/nosp_datagen.exe",
+        "sha256": "425c141c75cae0891210c0655d7541c44fc77960fe026352b7f8d1ae41872875",
+        "stage": "poses"
+      },
+      {
+        "path": "build/bin/nosp_structsel.exe",
+        "sha256": "bbe89e9d701482a2df6dacf2fc2f985325047d174460b1bc3b00c6fe04f523b1",
+        "stage": "select"
+      },
+      {
+        "path": "build/bin/spp_build_timer.exe",
+        "sha256": "6c16535aa70d2f9a18ef96a093d5954509257b77aac009875baa4473838be8ce",
+        "stage": "timing"
+      }
+    ],
+    "stages": [
+      {
+        "name": "poses",
+        "status": "resumed",
+        "code_sha256": "7bddb7880dd8838c551ba1b7518a917322cf9265ee82695277ada01023682808",
+        "finished_utc": "2026-11-07T21:58:11+00:00"
+      },
+      {
+        "name": "select",
+        "status": "resumed",
+        "code_sha256": "7bddb7880dd8838c551ba1b7518a917322cf9265ee82695277ada01023682808",
+        "finished_utc": "2026-11-07T22:03:30+00:00"
+      },
+      {
+        "name": "prepare",
+        "status": "resumed",
+        "code_sha256": "7bddb7880dd8838c551ba1b7518a917322cf9265ee82695277ada01023682808",
+        "finished_utc": "2026-11-07T22:03:30+00:00"
+      },
+      {
+        "name": "train",
+        "status": "resumed",
+        "code_sha256": "7bddb7880dd8838c551ba1b7518a917322cf9265ee82695277ada01023682808",
+        "finished_utc": "2026-11-07T22:05:02+00:00"
+      },
+      {
+        "name": "predict",
+        "status": "resumed",
+        "code_sha256": "7bddb7880dd8838c551ba1b7518a917322cf9265ee82695277ada01023682808",
+        "finished_utc": "2026-11-07T22:05:02+00:00"
+      },
+      {
+        "name": "cost_report",
+        "status": "resumed",
+        "code_sha256": "7bddb7880dd8838c551ba1b7518a917322cf9265ee82695277ada01023682808",
+        "finished_utc": "2026-11-07T22:05:02+00:00"
+      },
+      {
+        "name": "timing",
+        "status": "ran",
+        "code_sha256": "7bddb7880dd8838c551ba1b7518a917322cf9265ee82695277ada01023682808",
+        "finished_utc": "2026-11-08T08:12:50+00:00"
+      },
+      {
+        "name": "precheck",
+        "status": "ran",
+        "code_sha256": "7bddb7880dd8838c551ba1b7518a917322cf9265ee82695277ada01023682808",
+        "finished_utc": "2026-11-08T08:12:51+00:00"
+      },
+      {
+        "name": "score",
+        "status": "ran",
+        "code_sha256": "7bddb7880dd8838c551ba1b7518a917322cf9265ee82695277ada01023682808",
+        "finished_utc": "2026-11-08T08:12:51+00:00"
+      },
+      {
+        "name": "summary",
+        "status": "ran",
+        "code_sha256": "7bddb7880dd8838c551ba1b7518a917322cf9265ee82695277ada01023682808",
+        "finished_utc": "2026-11-08T08:12:52+00:00"
+      }
+    ],
+    "gate_spec": {
+      "quantifier": "every",
+      "unit": "budget",
+      "criteria": [
+        {
+          "metric": "ratio_vs_best_single",
+          "op": "<=",
+          "threshold": 0.985
+        }
+      ],
+      "quantifier_phrase": "for every budget:",
+      "at_least": null,
+      "required_units": [],
+      "min_units": 3,
+      "baseline": "the single structure that fits each budget with the lowest measured time on the same held-out views",
+      "baseline_nested": true,
+      "model_scored": true,
+      "min_views_full": 256,
+      "min_seeds_full": 3,
+      "notes": "a budget's row is its worst ratio over residency x split x seed, each pooled over that cell's held-out views; a cell where fewer than two structures fit is not scored; thresholds proposed by the plan, awaiting owner confirmation",
+      "describe": "every budget: ratio_vs_best_single <= 0.985"
+    },
+    "units": {
+      "views": 1000,
+      "seeds": 3
+    },
+    "predictions": [
+      {
+        "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\55_speed_quality_pareto_policy\\full\\05_predict\\interleaved_seed1337.csv",
+        "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\55_speed_quality_pareto_policy\\full\\04_train\\interleaved\\seed1337\\trace_model.onnx",
+        "mode": "structure_trace_cost",
+        "rows": 1200,
+        "model_sha256": "c9410fe9c8a17b3b72ee34139e527a9212f28c47372fc68d2be4888f9d542e08",
+        "train_dataset_sha256": "e2f844d03521bd9e7ca9c68244fd01342652828208ae58a6102151279593b1d6",
+        "eval_dataset_sha256": "e2f844d03521bd9e7ca9c68244fd01342652828208ae58a6102151279593b1d6"
+      },
+      {
+        "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\55_speed_quality_pareto_policy\\full\\05_predict\\interleaved_seed7.csv",
+        "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\55_speed_quality_pareto_policy\\full\\04_train\\interleaved\\seed7\\trace_model.onnx",
+        "mode": "structure_trace_cost",
+        "rows": 1200,
+        "model_sha256": "088ead93e7034486a93ff85f93ab089093b1ba833195a044da13905b5c12b26a",
+        "train_dataset_sha256": "e2f844d03521bd9e7ca9c68244fd01342652828208ae58a6102151279593b1d6",
+        "eval_dataset_sha256": "e2f844d03521bd9e7ca9c68244fd01342652828208ae58a6102151279593b1d6"
+      },
+      {
+        "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\55_speed_quality_pareto_policy\\full\\05_predict\\interleaved_seed42.csv",
+        "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\55_speed_quality_pareto_policy\\full\\04_train\\interleaved\\seed42\\trace_model.onnx",
+        "mode": "structure_trace_cost",
+        "rows": 1200,
+        "model_sha256": "1f86cd9e67152659c8e2b9118a5029c9e5ea47a8cd11f36edd5e6e0ec032f3bd",
+        "train_dataset_sha256": "e2f844d03521bd9e7ca9c68244fd01342652828208ae58a6102151279593b1d6",
+        "eval_dataset_sha256": "e2f844d03521bd9e7ca9c68244fd01342652828208ae58a6102151279593b1d6"
+      },
+      {
+        "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\55_speed_quality_pareto_policy\\full\\05_predict\\cap_holdout_seed1337.csv",
+        "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\55_speed_quality_pareto_policy\\full\\04_train\\cap_holdout\\seed1337\\trace_model.onnx",
+        "mode": "structure_trace_cost",
+        "rows": 900,
+        "model_sha256": "306c56544285427574298d467cc71ed151fe4e69cc0d12d29cda3c41bbe5614d",
+        "train_dataset_sha256": "e2f844d03521bd9e7ca9c68244fd01342652828208ae58a6102151279593b1d6",
+        "eval_dataset_sha256": "e2f844d03521bd9e7ca9c68244fd01342652828208ae58a6102151279593b1d6"
+      },
+      {
+        "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\55_speed_quality_pareto_policy\\full\\05_predict\\cap_holdout_seed7.csv",
+        "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\55_speed_quality_pareto_policy\\full\\04_train\\cap_holdout\\seed7\\trace_model.onnx",
+        "mode": "structure_trace_cost",
+        "rows": 900,
+        "model_sha256": "defb1693f0dec175715b1b8e394e482066aae65f45f0d822a288664f4df7606b",
+        "train_dataset_sha256": "e2f844d03521bd9e7ca9c68244fd01342652828208ae58a6102151279593b1d6",
+        "eval_dataset_sha256": "e2f844d03521bd9e7ca9c68244fd01342652828208ae58a6102151279593b1d6"
+      },
+      {
+        "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\55_speed_quality_pareto_policy\\full\\05_predict\\cap_holdout_seed42.csv",
+        "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\55_speed_quality_pareto_policy\\full\\04_train\\cap_holdout\\seed42\\trace_model.onnx",
+        "mode": "structure_trace_cost",
+        "rows": 900,
+        "model_sha256": "af279f0fdeee618d97d64413c0474ceeb775934218e3197e5d57b02b9bca52c5",
+        "train_dataset_sha256": "e2f844d03521bd9e7ca9c68244fd01342652828208ae58a6102151279593b1d6",
+        "eval_dataset_sha256": "e2f844d03521bd9e7ca9c68244fd01342652828208ae58a6102151279593b1d6"
+      }
+    ]
+  }
+}

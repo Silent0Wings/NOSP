@@ -75,6 +75,8 @@ $$\mathcal{L}_{\text{total}} = \mathcal{L}_{\text{CE}}(\hat{\mathbf{a}}, \mathbf
 > **Alignment with Model 1 (Continuous Generalizer):**  
 > This directly matches the goal of **Model 1**: generalizing the optimal partition configuration across arbitrary viewpoints along the orbit. The Fourier-encoded MLP interpolates smoothly between sampled camera poses rather than merely memorizing discrete training viewpoints.
 
+> **Implementation note (2026-11-09):** Model 1 is `Model1ResMLP` in `tools/training/nosp_train/model1_architecture.py`: an in-graph Fourier lift, a stem and pre-norm residual blocks. It has four heads, not two: `axis_logits` (3), `split_offset` (1, scaled sigmoid in (0.1, 0.9)), `view_depth_distance` (1) and `mode_logits` (4). It is trained by `tools/training/train_model1.py`, and the ONNX path is whatever you pass with `--out-onnx`. The text above is the original recommendation and is kept as written.
+
 ---
 
 ## 3. Comparative Architecture Analysis

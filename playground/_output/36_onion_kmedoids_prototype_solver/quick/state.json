@@ -1,0 +1,360 @@
+{
+  "fingerprint": "185b78cdf80579d5",
+  "stages": {
+    "dataset": {
+      "outputs": {
+        "dataset": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_cache\\datasets\\bunny_v1000_r64_seed1337_fixed.nospds",
+        "units": [
+          {
+            "unit": "seed1337_interleaved",
+            "seed": 1337,
+            "split": "interleaved",
+            "dataset": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_cache\\datasets\\bunny_v1000_r64_seed1337_fixed.nospds",
+            "split_csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\36_onion_kmedoids_prototype_solver\\quick\\01_dataset\\seed1337_interleaved\\split.csv",
+            "n": 1000
+          },
+          {
+            "unit": "seed1337_cap_holdout",
+            "seed": 1337,
+            "split": "cap_holdout",
+            "dataset": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_cache\\datasets\\bunny_v1000_r64_seed1337_fixed.nospds",
+            "split_csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\36_onion_kmedoids_prototype_solver\\quick\\01_dataset\\seed1337_cap_holdout\\split.csv",
+            "n": 1000
+          }
+        ]
+      },
+      "seconds": 0.0,
+      "metrics": {},
+      "code_sha256": "466bad79857807ceb778ca3d6e4d8f3b352d1fdeaa46fc781b72633418fdebbb",
+      "finished_utc": "2026-11-04T14:47:59+00:00",
+      "binaries": [
+        {
+          "kind": "dataset",
+          "path": "playground/_cache/datasets/bunny_v1000_r64_seed1337_fixed.nospds",
+          "sha256": "fbe884a277be4c1741f69482ddd7090918d90b1e807a111edc86acb80e2d995e",
+          "generator": "build/bin/nosp_datagen.exe",
+          "generator_sha256": "425c141c75cae0891210c0655d7541c44fc77960fe026352b7f8d1ae41872875",
+          "source": "cached",
+          "stage": "dataset"
+        }
+      ]
+    },
+    "cluster": {
+      "outputs": {
+        "fit_rows": [
+          {
+            "unit": "seed1337_interleaved",
+            "clusters": 8,
+            "clusters_used": 8,
+            "distinct_bins_kept": 21,
+            "distinct_winners_train": 41,
+            "epsilon_flat": 0.004999999888241291,
+            "graph_neighbours": 8,
+            "k": 5,
+            "n_excluded_no_plane": 0,
+            "n_prototypes": 62,
+            "n_train": 700,
+            "pam_cost": 43.21600409829989,
+            "reduction_ratio": 0.08857142857142856,
+            "retention": 0.9700000286102295,
+            "seconds": 0.1730709,
+            "train_served": 297,
+            "train_served_fraction": 0.42428571428571427
+          },
+          {
+            "unit": "seed1337_interleaved",
+            "clusters": 16,
+            "clusters_used": 16,
+            "distinct_bins_kept": 27,
+            "distinct_winners_train": 41,
+            "epsilon_flat": 0.004999999888241291,
+            "graph_neighbours": 8,
+            "k": 5,
+            "n_excluded_no_plane": 0,
+            "n_prototypes": 103,
+            "n_train": 700,
+            "pam_cost": 9.193700790405273,
+            "reduction_ratio": 0.14714285714285713,
+            "retention": 0.9700000286102295,
+            "seconds": 0.1751666,
+            "train_served": 302,
+            "train_served_fraction": 0.43142857142857144
+          },
+          {
+            "unit": "seed1337_cap_holdout",
+            "clusters": 8,
+            "clusters_used": 8,
+            "distinct_bins_kept": 22,
+            "distinct_winners_train": 35,
+            "epsilon_flat": 0.004999999888241291,
+            "graph_neighbours": 8,
+            "k": 5,
+            "n_excluded_no_plane": 0,
+            "n_prototypes": 83,
+            "n_train": 700,
+            "pam_cost": 39.04385323310271,
+            "reduction_ratio": 0.11857142857142858,
+            "retention": 0.9700000286102295,
+            "seconds": 0.1786214,
+            "train_served": 352,
+            "train_served_fraction": 0.5028571428571429
+          },
+          {
+            "unit": "seed1337_cap_holdout",
+            "clusters": 16,
+            "clusters_used": 16,
+            "distinct_bins_kept": 27,
+            "distinct_winners_train": 35,
+            "epsilon_flat": 0.004999999888241291,
+            "graph_neighbours": 8,
+            "k": 5,
+            "n_excluded_no_plane": 0,
+            "n_prototypes": 148,
+            "n_train": 700,
+            "pam_cost": 6.446613013744354,
+            "reduction_ratio": 0.21142857142857144,
+            "retention": 0.9700000286102295,
+            "seconds": 0.1762238,
+            "train_served": 349,
+            "train_served_fraction": 0.49857142857142855
+          }
+        ],
+        "models": {
+          "seed1337_interleaved": {
+            "8": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\36_onion_kmedoids_prototype_solver\\quick\\02_cluster\\seed1337_interleaved\\K8\\model.nospknn",
+            "16": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\36_onion_kmedoids_prototype_solver\\quick\\02_cluster\\seed1337_interleaved\\K16\\model.nospknn",
+            "condensed": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\36_onion_kmedoids_prototype_solver\\quick\\02_cluster\\seed1337_interleaved\\condensed\\model.nospknn"
+          },
+          "seed1337_cap_holdout": {
+            "8": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\36_onion_kmedoids_prototype_solver\\quick\\02_cluster\\seed1337_cap_holdout\\K8\\model.nospknn",
+            "16": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\36_onion_kmedoids_prototype_solver\\quick\\02_cluster\\seed1337_cap_holdout\\K16\\model.nospknn",
+            "condensed": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\36_onion_kmedoids_prototype_solver\\quick\\02_cluster\\seed1337_cap_holdout\\condensed\\model.nospknn"
+          }
+        },
+        "reference_rows": [
+          {
+            "unit": "seed1337_interleaved",
+            "distinct_bins_kept": 34,
+            "distinct_winners_train": 41,
+            "epsilon_flat": 0.004999999888241291,
+            "invariant_ok": true,
+            "k": 5,
+            "n_kept": 276,
+            "n_train": 700,
+            "n_unremovable": 4,
+            "n_unserved": 129,
+            "order_seed": 0,
+            "passes": 460,
+            "reduction_ratio": 0.3942857142857143,
+            "retention": 0.9700000286102295,
+            "seconds": 0.0822715
+          },
+          {
+            "unit": "seed1337_cap_holdout",
+            "distinct_bins_kept": 30,
+            "distinct_winners_train": 35,
+            "epsilon_flat": 0.004999999888241291,
+            "invariant_ok": true,
+            "k": 5,
+            "n_kept": 262,
+            "n_train": 700,
+            "n_unremovable": 4,
+            "n_unserved": 132,
+            "order_seed": 0,
+            "passes": 491,
+            "reduction_ratio": 0.3742857142857143,
+            "retention": 0.9700000286102295,
+            "seconds": 0.0905573
+          }
+        ]
+      },
+      "seconds": 1.7,
+      "metrics": {},
+      "code_sha256": "466bad79857807ceb778ca3d6e4d8f3b352d1fdeaa46fc781b72633418fdebbb",
+      "finished_utc": "2026-11-04T14:48:01+00:00",
+      "binaries": [
+        {
+          "path": "build/bin/nosp_onion_kmedoids.exe",
+          "sha256": "fad78d4fb06b1c7921b0213dac215cb73f8f5d68f1b0b971649336e91893c5c1",
+          "stage": "cluster"
+        },
+        {
+          "path": "build/bin/nosp_knn_prototype.exe",
+          "sha256": "4fb02461507270e016b8f58fd72d49ec31d76a3ad1b0fe3f45fa46583ec675e7",
+          "stage": "cluster"
+        }
+      ]
+    },
+    "calibrate": {
+      "outputs": {
+        "thresholds": {
+          "seed1337_interleaved": {
+            "8": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\36_onion_kmedoids_prototype_solver\\quick\\03_calibrate\\seed1337_interleaved\\8\\thresholds.json",
+            "16": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\36_onion_kmedoids_prototype_solver\\quick\\03_calibrate\\seed1337_interleaved\\16\\thresholds.json",
+            "condensed": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\36_onion_kmedoids_prototype_solver\\quick\\03_calibrate\\seed1337_interleaved\\condensed\\thresholds.json"
+          },
+          "seed1337_cap_holdout": {
+            "8": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\36_onion_kmedoids_prototype_solver\\quick\\03_calibrate\\seed1337_cap_holdout\\8\\thresholds.json",
+            "16": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\36_onion_kmedoids_prototype_solver\\quick\\03_calibrate\\seed1337_cap_holdout\\16\\thresholds.json",
+            "condensed": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\36_onion_kmedoids_prototype_solver\\quick\\03_calibrate\\seed1337_cap_holdout\\condensed\\thresholds.json"
+          }
+        },
+        "sweep_rows": [
+          {
+            "unit": "seed1337_interleaved",
+            "clusters": 8,
+            "n_prototypes": 62,
+            "feasible": false,
+            "calib_hit_rate": 0.0,
+            "calib_precision": null
+          },
+          {
+            "unit": "seed1337_interleaved",
+            "clusters": 16,
+            "n_prototypes": 103,
+            "feasible": false,
+            "calib_hit_rate": 0.0,
+            "calib_precision": null
+          },
+          {
+            "unit": "seed1337_cap_holdout",
+            "clusters": 8,
+            "n_prototypes": 83,
+            "feasible": false,
+            "calib_hit_rate": 0.0,
+            "calib_precision": null
+          },
+          {
+            "unit": "seed1337_cap_holdout",
+            "clusters": 16,
+            "n_prototypes": 148,
+            "feasible": false,
+            "calib_hit_rate": 0.0,
+            "calib_precision": null
+          }
+        ],
+        "chosen": {
+          "seed1337_interleaved": {
+            "unit": "seed1337_interleaved",
+            "clusters": 8,
+            "n_prototypes": 62,
+            "feasible": false,
+            "calib_hit_rate": 0.0,
+            "calib_precision": null
+          },
+          "seed1337_cap_holdout": {
+            "unit": "seed1337_cap_holdout",
+            "clusters": 8,
+            "n_prototypes": 83,
+            "feasible": false,
+            "calib_hit_rate": 0.0,
+            "calib_precision": null
+          }
+        }
+      },
+      "seconds": 3.4,
+      "metrics": {},
+      "code_sha256": "466bad79857807ceb778ca3d6e4d8f3b352d1fdeaa46fc781b72633418fdebbb",
+      "finished_utc": "2026-11-04T14:48:04+00:00",
+      "binaries": [
+        {
+          "path": "build/bin/nosp_knn_prototype.exe",
+          "sha256": "4fb02461507270e016b8f58fd72d49ec31d76a3ad1b0fe3f45fa46583ec675e7",
+          "stage": "calibrate"
+        }
+      ]
+    },
+    "heldout_cpp": {
+      "outputs": {
+        "heldout": {
+          "seed1337_interleaved": {
+            "8": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\36_onion_kmedoids_prototype_solver\\quick\\04_heldout_cpp\\seed1337_interleaved\\8\\heldout_summary.csv",
+            "condensed": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\36_onion_kmedoids_prototype_solver\\quick\\04_heldout_cpp\\seed1337_interleaved\\condensed\\heldout_summary.csv"
+          },
+          "seed1337_cap_holdout": {
+            "8": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\36_onion_kmedoids_prototype_solver\\quick\\04_heldout_cpp\\seed1337_cap_holdout\\8\\heldout_summary.csv",
+            "condensed": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\36_onion_kmedoids_prototype_solver\\quick\\04_heldout_cpp\\seed1337_cap_holdout\\condensed\\heldout_summary.csv"
+          }
+        }
+      },
+      "seconds": 19.3,
+      "metrics": {},
+      "code_sha256": "466bad79857807ceb778ca3d6e4d8f3b352d1fdeaa46fc781b72633418fdebbb",
+      "finished_utc": "2026-11-04T14:48:24+00:00",
+      "binaries": [
+        {
+          "path": "build/bin/nosp_knn_prototype.exe",
+          "sha256": "4fb02461507270e016b8f58fd72d49ec31d76a3ad1b0fe3f45fa46583ec675e7",
+          "stage": "heldout_cpp"
+        }
+      ]
+    },
+    "paths": {
+      "outputs": {
+        "paths": {
+          "seed1337_interleaved": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\36_onion_kmedoids_prototype_solver\\quick\\05_paths\\seed1337_interleaved\\paths\\summary.csv",
+          "seed1337_cap_holdout": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\36_onion_kmedoids_prototype_solver\\quick\\05_paths\\seed1337_cap_holdout\\paths\\summary.csv"
+        },
+        "radius_map": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\36_onion_kmedoids_prototype_solver\\quick\\05_paths\\radius_map\\map.nospvrm",
+        "radius_map_missing": false
+      },
+      "seconds": 45.6,
+      "metrics": {},
+      "code_sha256": "466bad79857807ceb778ca3d6e4d8f3b352d1fdeaa46fc781b72633418fdebbb",
+      "finished_utc": "2026-11-04T14:49:09+00:00",
+      "binaries": [
+        {
+          "path": "build/bin/nosp_validity_heatmap.exe",
+          "sha256": "b7efc82e2fb0480e25f39002ce00af3bfa2f1cf3973b5ddad0766e49189e3dc3",
+          "stage": "paths"
+        },
+        {
+          "path": "build/bin/nosp_knn_prototype.exe",
+          "sha256": "4fb02461507270e016b8f58fd72d49ec31d76a3ad1b0fe3f45fa46583ec675e7",
+          "stage": "paths"
+        }
+      ]
+    },
+    "gate": {
+      "outputs": {
+        "gate_rows": [
+          {
+            "unit": "seed1337_interleaved",
+            "clusters": 8,
+            "n_prototypes": 62,
+            "precision_nonflat": null,
+            "hit_rate_nonflat": 0.0,
+            "path_skip_gain_pp": -98.3333333,
+            "path_pct_pass_ok": true
+          },
+          {
+            "unit": "seed1337_cap_holdout",
+            "clusters": 8,
+            "n_prototypes": 83,
+            "precision_nonflat": null,
+            "hit_rate_nonflat": 0.0,
+            "path_skip_gain_pp": -98.3333333,
+            "path_pct_pass_ok": true
+          }
+        ],
+        "_decision": {
+          "verdict": "FAIL",
+          "passed": 0,
+          "total": 2,
+          "report": "06_gate/reports/kmedoids_prototype_summary.md",
+          "detail": "every seed x split must satisfy precision_nonflat >= 0.97 and hit_rate_nonflat >= 0.35 and path_skip_gain_pp >= 10 and path_pct_pass_ok >= 1: 0/2 pass; gate rows: 2"
+        }
+      },
+      "seconds": 0.0,
+      "metrics": {
+        "min_hit_rate_nonflat": 0.0,
+        "min_path_skip_gain_pp": -98.3333333,
+        "mean_prototypes_chosen": 72.5,
+        "units_measured": 2.0
+      },
+      "code_sha256": "466bad79857807ceb778ca3d6e4d8f3b352d1fdeaa46fc781b72633418fdebbb",
+      "finished_utc": "2026-11-04T14:49:09+00:00",
+      "binaries": []
+    }
+  }
+}

@@ -39,89 +39,101 @@ skinparam note {
 
 
 header NOSP Architectural Breakdown // Idea Blueprint
-title Idea 06: Multi-Level Mixed-Family Labels
+title Idea 06: Multi-level mixed-family labels
 footer Neural Optimal Spatial Partitioning Engine • Raylib & C++20 • doc/repport/repport_1.tex
 
-' Layout anchor
 top to bottom direction
 
 ' ====================================================================
-' ROW 1: TRADITIONAL SYSTEM vs NOSP PIPELINE & VIEWPOINT ORBIT
+' ROW 1: FLOW (inputs -> stages -> verdict) and baselines
 ' ====================================================================
-package "1. Architectural Dataflow: Traditional vs NOSP Solution" as Row1 #F8FAFC {
-    
-    package "Traditional Spatial Partitioning (Baseline)" as Trad #FEE2E2 {
-        rectangle "3D Object Mesh" as T_Mesh #FECACA
-        rectangle "Standard Unconstrained SAH\n(Axis-Aligned BVH)" as T_Slice #FCA5A5
-        rectangle "Ray Traversal Test\nCost: C_SAH" as T_Test #F87171
-        T_Mesh -right-> T_Slice : build once
-        T_Slice -right-> T_Test : trace rays
+package "1. Flow: inputs -> stages -> verdict" as Row1 #F8FAFC {
+
+    rectangle "Inputs\nbunny mesh, fixed radius (scatter orbit)\n1000 views, 64x64 rays, seeds 1337, 2024, 7" as In #BAE6FD
+
+    package "scripts/run_flow.py stages (in order)" as Stages #F1F5F9 {
+        rectangle "1. dataset\nnosp_datagen (fixed radius)\n-> .nospds" as S1 #E0F2FE
+        rectangle "2. hier\nnosp_hier_datagen --max-depth 3\nall 5 families at every node\n-> NOSPHIE v2 label trees" as S2 #E0F2FE
+        rectangle "3. audit\nlabel trees truncated at depth 1, 2, 3\nbuilt and traced whole (tree mode)\nG1 = depth-3 headroom over SAH" as S3 #E0F2FE
+        rectangle "4. crosscheck_08\naxis-only ladder vs idea 08 ladder\nworst gap 0.0002 points" as S4 #E0F2FE
+        rectangle "5. reaudit\nG1 go/no-go: mean >= 1 % (passed, 2.190 %)" as S5 #E0F2FE
+        rectangle "6. train\none-shot MLP pose -> depth-3 tree\n3 seeds x 2 splits, ONNX" as S6 #E0F2FE
+        rectangle "7. predict\nONNX -> tree-mode CSV\nno-split rows where no root" as S7 #E0F2FE
+        rectangle "8. eval\nnosp_pred_eval --hier (tree mode)\nmeanEta gate" as S8 #E0F2FE
+        rectangle "9. baselines\nbest fixed tree (16 candidates, train views)\nlabel root alone" as S9 #E0F2FE
+        rectangle "10. summary\ngate_summary.md, GateSpec decision" as S10 #E0F2FE
+        S1 -down-> S2
+        S2 -down-> S3
+        S3 -down-> S4
+        S4 -down-> S5
+        S5 -down-> S6
+        S6 -down-> S7
+        S7 -down-> S8
+        S8 -down-> S9
+        S9 -down-> S10
     }
 
-    package "NOSP Solution (06_multi_level_mixed_family_labels)" as Nosp #E0F2FE {
-        rectangle "3D Mesh + Poses" as N_Mesh #BAE6FD
-        rectangle "NOSP Training Pipeline\n(N Viewpoints -> N Slices)" as N_Train #7DD3FC
-        rectangle "Multi-Level Family Arbiter & Per-Node Split Generator\nContract: nosp_mixed_family_tree.onnx" as N_Model #38BDF8
-        rectangle "Inference\nOutput: Per-Node Family {Axis, ViewDepth, CamFrame, Free, PCA} + Plane" as N_Infer #0284C7
-        rectangle "Ray Traversal Test\nCost: C_held" as N_Test #075985
-
-        N_Mesh -right-> N_Train
-        N_Train -right-> N_Model
-        N_Model -right-> N_Infer
-        N_Infer -right-> N_Test
+    package "Baselines (pale red)" as Base #FEE2E2 {
+        rectangle "SAH tree\n(eta = 0)" as B1 #FECACA
+        rectangle "Per-view label tree\n(eta = 1)" as B2 #FCA5A5
+        rectangle "Best fixed tree and\nlabel root alone" as B3 #FCA5A5
+        B1 -[hidden]down-> B2
+        B2 -[hidden]down-> B3
     }
 
-    rectangle "Comparative Oracle Evaluator\nGain Retention: ρ = (C_SAH - C_held) / (C_SAH - C_opt)\nVerdict: <b>PASS (6/6 full run, etaPooled = 0.9165)</b>" as Comp #FEF08A
-    
-    T_Test -down-> Comp : baseline cost
-    N_Test -down-> Comp : candidate cost
+    rectangle "Verdict: <b>FAIL</b> (exit 4)\n0/6 seed x split runs pass" as V #FEF08A
+
+    In -down-> S1
+    S8 -down-> V : measured meanEta
+    S1 -[hidden]right-> B1
 }
 
 ' ====================================================================
-' ROW 2: VIEWPOINT ORBIT CONTEXT & MODEL SPECIFICATION
+' ROW 2: METHOD (what the network predicts)
 ' ====================================================================
-package "2. Viewpoint Orbit Context & Model Specification" as Row2 #F8FAFC {
-    
-    package "Viewpoint Sampling (Concentric Onion)" as Orbit #F1F5F9 {
-        rectangle "Concentric Spherical Shells\n(R in {0.4R₀, 0.6R₀, 1.0R₀, 2.0R₀, 4.0R₀, 8.0R₀})" as Shells #E2E8F0
-        rectangle "3D Object Center\n(Bounding Sphere R₀)" as Center #CBD5E1
-        rectangle "Active Camera Viewpoint\nPose: Hierarchical Node State + Camera Pose" as Cam #BAE6FD
-        Shells -down-> Center : surrounds
-        Shells -right-> Cam : samples pose
+package "2. Method: one-shot mixed-family tree predictor" as Row2 #F8FAFC {
+
+    rectangle "Input: camera pose (10D)\ndirection, log-distance, rot-6D" as Pose #BAE6FD
+
+    package "MLP (scripts/model.py, ONNX input pose, output tree)" as Net #F0F9FF {
+        rectangle "Linear 256, ReLU\nLinear 256, ReLU" as Trunk #7DD3FC
+        rectangle "Output tree: 7 heap slots x 41 values\npresent (1) | family (5)\nper-family index heads and t" as Tree #38BDF8
+        Trunk -right-> Tree : heads
     }
 
-    package "Neural Model Specification" as ModelSpec #F0F9FF {
-        rectangle "Input Tensor:\nHierarchical Node State + Camera Pose" as InTensor #E0F2FE
-        rectangle "Multi-Level Family Arbiter & Per-Node Split Generator\nContract: nosp_mixed_family_tree.onnx\nGoal: Greedily select across ALL enabled families at each level of the tree." as NetCore #38BDF8
-        rectangle "Inferred Spatial Split Output:\n<b>Per-Node Family {Axis, ViewDepth, CamFrame, Free, PCA} + Plane</b>" as OutTensor #0284C7
-        InTensor -right-> NetCore : feedforward
-        NetCore -right-> OutTensor : predicts
-    }
+    rectangle "Families per node: axis (3 + t), view_depth (t),\ncamera_frame (3 + t), free_oriented (21 + t), pca (3 + t)\nloss BCE(present) + CE(family) + CE(index) + 10 x MSE(t)" as Fam #E0F2FE
 
-    Orbit -[hidden]right-> ModelSpec
+    rectangle "Decoder: a node is kept only under a kept parent,\nso every predicted tree is well formed" as Dec #0284C7
+
+    Pose -right-> Trunk : feeds
+    Tree -right-> Dec : decoded by
+    Dec -[hidden]down-> Fam
 }
 
 ' ====================================================================
-' ROW 3: GEOMETRIC SLICE & SUB-BOUNDING BOX PARTITIONING
+' ROW 3: GATE AND RESULT
 ' ====================================================================
-package "3. Spatial Slicing & Geometric Partitioning" as Row3 #F0FDF4 {
-    card "Splitting Characteristics: <b>Heterogeneous Mixed Family Hierarchy</b>" as GeomCard #DCFCE7 {
-        rectangle "Heterogeneous Mixed Partition Tree:\n- Root Node: View-Depth split (near vs far)\n- Left Child: PCA major axis split (ear elongation)\n- Right Child: Axis-aligned world plane (torso)" as GeomPlane #86EFAC
-        rectangle "Adaptive Hierarchical Spatial Sub-Cells:\n- Non-uniform depth-partitioned hierarchy\n- Multi-family composite bounding volumes" as SubBoxes #4ADE80
-        GeomPlane -down-> SubBoxes : partitions space into
+package "3. Gate and result" as Row3 #F0FDF4 {
+
+    card "Gate (GateSpec, verdict.json)" as Gate #DCFCE7 {
+        rectangle "Hierarchical headroom >= 1 % over SAH (audit),\nthen a multi-level predictor with mean eta >= 0.85\non all 3 seeds x 2 splits" as GateTxt #86EFAC
     }
-    
-    note right of GeomCard
-        <b>Geometric Behavior:</b>
-        Combines camera alignment at top levels with geometric fitting\nat leaf levels for optimal end-to-end traversal.
-        
-        <b>Evaluation Status:</b>
-        Gate: M2 mean eta >= 0.85 on every seed x split
-        Verdict: <b>PASS (6/6 full run, etaPooled = 0.9165)</b>
+
+    note right of Gate
+        <b>Verdict (verdict.json, 2026-11-05):</b> <b>FAIL</b>, 0/6 runs pass
+        detail: every seed x split must satisfy meanEta >= 0.85: 0/6 pass;
+        model not cheaper than the best fixed tree
+        G1 passed: mean headroom 2.190 % (pooled 2.154 %)
+        meanEta: interleaved -1.5248, cap_holdout -2.9726
+        costRatio model 1.02115 / 1.05106 vs fixed tree 0.99845 / 1.00896
     end note
+
+    rectangle "Output files\nplayground/_output/06_multi_level_mixed_family_labels/full/\nverdict.json, 10_summary/gate_summary.md" as Out #BBF7D0
+
+    GateTxt -[hidden]right-> Out
 }
 
-Comp -[hidden]down-> Shells
-Center -[hidden]down-> GeomPlane
+In -[hidden]down-> Pose
+Fam -[hidden]down-> GateTxt
 
 @enduml

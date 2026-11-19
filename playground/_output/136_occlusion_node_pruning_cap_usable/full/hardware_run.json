@@ -1,0 +1,1343 @@
+{
+  "command": [
+    "cmd",
+    "/c",
+    "call",
+    "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\136_occlusion_node_pruning_cap_usable\\run_all.bat"
+  ],
+  "started_utc": "2026-11-16T23:08:49+00:00",
+  "record_only": true,
+  "load_limit_pct": 8.0,
+  "load_sampler": "powershell",
+  "facts_before": {
+    "cpu": "AMD Ryzen 9 5900HS with Radeon Graphics",
+    "cores": 8,
+    "threads": 16,
+    "ram_gb": 31.4,
+    "os": "Microsoft Windows 11 Pro 10.0.26200",
+    "gpus": [
+      {
+        "name": "Meta Virtual Monitor",
+        "driver": "11.1.45.729"
+      },
+      {
+        "name": "NVIDIA GeForce RTX 3080 Laptop GPU",
+        "driver": "32.0.16.1088"
+      },
+      {
+        "name": "AMD Radeon(TM) Graphics",
+        "driver": "31.0.21924.61"
+      }
+    ],
+    "battery_status": 2,
+    "power_plan": "Performance",
+    "cpu_perf_pct": 109.8,
+    "cpu_temp_c": null,
+    "nvidia": {
+      "name": "NVIDIA GeForce RTX 3080 Laptop GPU",
+      "pstate": "P0",
+      "temp_c": "54",
+      "clock_mhz": "1245 MHz",
+      "clock_max_mhz": "2100 MHz",
+      "event_reasons": "0x0000000000000001",
+      "slowdown": []
+    },
+    "load": {
+      "utc": "2026-11-16T23:08:49Z",
+      "foreign_pct": 1.8,
+      "top": [
+        {
+          "name": "claude",
+          "pid": 27828,
+          "core_pct": 7.8,
+          "cmd": "\"C:\\Program Files\\WindowsApps\\Claude_5.11492.5.0_x64__pzs8sxrjxfjjc\\app\\Claude.exe\" --type=renderer --user-data-dir=\"C:\\Users\\Gica\\AppData\\Local\\Claude-Data\\cla"
+        },
+        {
+          "name": "claude",
+          "pid": 18816,
+          "core_pct": 6.2,
+          "cmd": "\"C:\\Program Files\\WindowsApps\\Claude_5.11492.5.0_x64__pzs8sxrjxfjjc\\app\\Claude.exe\" "
+        },
+        {
+          "name": "MicrosoftStartFeedProvider",
+          "pid": 23868,
+          "core_pct": 5.4,
+          "cmd": "\"C:\\Program Files\\WindowsApps\\Microsoft.StartExperiencesApp_1.398.4.0_x64__8wekyb3d8bbwe\\MicrosoftStartFeedProvider\\MicrosoftStartFeedProvider.exe\" -Embedding"
+        },
+        {
+          "name": "claude",
+          "pid": 13008,
+          "core_pct": 2.3,
+          "cmd": "\"C:\\Program Files\\WindowsApps\\Claude_5.11492.5.0_x64__pzs8sxrjxfjjc\\app\\Claude.exe\" --type=gpu-process --gpu-recent-crash-count=0 --user-data-dir=\"C:\\Users\\Gica"
+        },
+        {
+          "name": "PowerToys.MouseWithoutBorders",
+          "pid": 25740,
+          "core_pct": 1.6,
+          "cmd": "PowerToys.MouseWithoutBorders.exe"
+        }
+      ]
+    },
+    "collected_utc": "2026-11-16T23:08:49+00:00"
+  },
+  "checks_before": [
+    [
+      "P1 machine",
+      "PASS",
+      "amd-5900hs-laptop (AMD Ryzen 9 5900HS with Radeon Graphics)"
+    ],
+    [
+      "P2 gpu",
+      "WARN",
+      "hybrid machine (NVIDIA GeForce RTX 3080 Laptop GPU, AMD Radeon(TM) Graphics): pass --expect-gpu and check the report's renderer line"
+    ],
+    [
+      "P3 power",
+      "PASS",
+      "AC (BatteryStatus 2); plan Performance = registry"
+    ],
+    [
+      "P4 load",
+      "PASS",
+      "foreign CPU load 1.8 % (limit 8 %, provisional); top: claude 7.8 % of a core, claude 6.2 % of a core, MicrosoftStartFeedProvider 5.4 % of a core"
+    ],
+    [
+      "P6 thermal",
+      "PASS",
+      "NVIDIA P0 54 C 1245 MHz of 2100 MHz, reasons 0x0000000000000001; CPU performance 109.8 % of base, CPU temperature unreadable (needs admin)"
+    ]
+  ],
+  "status": "INVALID: measured under foreign load",
+  "exit": 0,
+  "ended_utc": "2026-11-17T00:20:04+00:00",
+  "duration_s": 4275.609,
+  "command_exit": 0,
+  "launch_error": null,
+  "samples": [
+    {
+      "utc": "2026-11-16T23:10:54Z",
+      "foreign_pct": 1.5,
+      "top": [
+        {
+          "name": "claude",
+          "pid": 12532,
+          "core_pct": 5.4,
+          "cmd": "C:\\Users\\Gica\\AppData\\Local\\Claude-Data\\claude_pzs8sxrjxfjjc\\claude-code\\2.1.325\\806e0a45e6f5\\claude.exe --output-format stream-json --verbose --input-format st"
+        },
+        {
+          "name": "ArmouryCrate.UserSessionHelper",
+          "pid": 12824,
+          "core_pct": 3.9,
+          "cmd": null
+        },
+        {
+          "name": "claude",
+          "pid": 18816,
+          "core_pct": 2.3,
+          "cmd": "\"C:\\Program Files\\WindowsApps\\Claude_5.11492.5.0_x64__pzs8sxrjxfjjc\\app\\Claude.exe\" "
+        },
+        {
+          "name": "ArmouryCrate.DenoiseAI",
+          "pid": 17836,
+          "core_pct": 2.3,
+          "cmd": null
+        },
+        {
+          "name": "claude",
+          "pid": 27828,
+          "core_pct": 1.5,
+          "cmd": "\"C:\\Program Files\\WindowsApps\\Claude_5.11492.5.0_x64__pzs8sxrjxfjjc\\app\\Claude.exe\" --type=renderer --user-data-dir=\"C:\\Users\\Gica\\AppData\\Local\\Claude-Data\\cla"
+        }
+      ],
+      "label": "during #1"
+    },
+    {
+      "utc": "2026-11-16T23:12:59Z",
+      "foreign_pct": 0.5,
+      "top": [
+        {
+          "name": "RemoteDesktopCompanion",
+          "pid": 7688,
+          "core_pct": 1.5,
+          "cmd": "\"C:\\Program Files\\Meta Horizon\\Support\\oculus-remote-desktop\\RemoteDesktopCompanion.exe\" "
+        },
+        {
+          "name": "claude",
+          "pid": 27828,
+          "core_pct": 1.5,
+          "cmd": "\"C:\\Program Files\\WindowsApps\\Claude_5.11492.5.0_x64__pzs8sxrjxfjjc\\app\\Claude.exe\" --type=renderer --user-data-dir=\"C:\\Users\\Gica\\AppData\\Local\\Claude-Data\\cla"
+        },
+        {
+          "name": "CrossDeviceService",
+          "pid": 9336,
+          "core_pct": 0.8,
+          "cmd": "\"C:\\Program Files\\WindowsApps\\MicrosoftWindows.CrossDevice_1.26101.77.0_x64__cw5n1h2txyewy\\CrossDeviceService.exe\" -RegisterProcessAsComServer -Embedding"
+        },
+        {
+          "name": "OVRServer_x64",
+          "pid": 2592,
+          "core_pct": 0.8,
+          "cmd": "1bc 204"
+        },
+        {
+          "name": "SpotifyLauncher",
+          "pid": 24512,
+          "core_pct": 0.8,
+          "cmd": "\"C:\\Program Files\\WindowsApps\\SpotifyAB.SpotifyMusic_1.309.2055.0_x64__zpdnekdrzrea0\\SpotifyLauncher.exe\" /InvokerPRAID: Spotify --session-connected-task"
+        }
+      ],
+      "label": "during #2"
+    },
+    {
+      "utc": "2026-11-16T23:15:04Z",
+      "foreign_pct": 1.5,
+      "top": [
+        {
+          "name": "comet",
+          "pid": 29056,
+          "core_pct": 4.6,
+          "cmd": "\"C:\\Program Files\\Perplexity\\Comet\\Application\\comet.exe\" --single-argument C:\\Users\\Gica\\Github_Clones\\NOSP-\\.dsh\\artifacts\\index.html"
+        },
+        {
+          "name": "claude",
+          "pid": 12532,
+          "core_pct": 4.6,
+          "cmd": "C:\\Users\\Gica\\AppData\\Local\\Claude-Data\\claude_pzs8sxrjxfjjc\\claude-code\\2.1.325\\806e0a45e6f5\\claude.exe --output-format stream-json --verbose --input-format st"
+        },
+        {
+          "name": "SpotifyLauncher",
+          "pid": 24512,
+          "core_pct": 2.3,
+          "cmd": "\"C:\\Program Files\\WindowsApps\\SpotifyAB.SpotifyMusic_1.309.2055.0_x64__zpdnekdrzrea0\\SpotifyLauncher.exe\" /InvokerPRAID: Spotify --session-connected-task"
+        },
+        {
+          "name": "bash",
+          "pid": 23828,
+          "core_pct": 2.3,
+          "cmd": "\"C:\\Program Files\\Git\\usr\\bin\\bash.exe\" /c/Users/Gica/AppData/Local/Temp/claude/a6b8ec732ca27106/ee711c67-63be-4980-a173-79cb51cd70d4/scratchpad/watch_c.sh f136"
+        },
+        {
+          "name": "CrossDeviceService",
+          "pid": 9336,
+          "core_pct": 1.5,
+          "cmd": "\"C:\\Program Files\\WindowsApps\\MicrosoftWindows.CrossDevice_1.26101.77.0_x64__cw5n1h2txyewy\\CrossDeviceService.exe\" -RegisterProcessAsComServer -Embedding"
+        }
+      ],
+      "label": "during #3"
+    },
+    {
+      "utc": "2026-11-16T23:17:09Z",
+      "foreign_pct": 1.2,
+      "top": [
+        {
+          "name": "OVRServer_x64",
+          "pid": 2592,
+          "core_pct": 4.6,
+          "cmd": "1bc 204"
+        },
+        {
+          "name": "comet",
+          "pid": 29056,
+          "core_pct": 3.1,
+          "cmd": "\"C:\\Program Files\\Perplexity\\Comet\\Application\\comet.exe\" --single-argument C:\\Users\\Gica\\Github_Clones\\NOSP-\\.dsh\\artifacts\\index.html"
+        },
+        {
+          "name": "SpotifyLauncher",
+          "pid": 24512,
+          "core_pct": 1.5,
+          "cmd": "\"C:\\Program Files\\WindowsApps\\SpotifyAB.SpotifyMusic_1.309.2055.0_x64__zpdnekdrzrea0\\SpotifyLauncher.exe\" /InvokerPRAID: Spotify --session-connected-task"
+        },
+        {
+          "name": "CrossDeviceService",
+          "pid": 9336,
+          "core_pct": 1.5,
+          "cmd": "\"C:\\Program Files\\WindowsApps\\MicrosoftWindows.CrossDevice_1.26101.77.0_x64__cw5n1h2txyewy\\CrossDeviceService.exe\" -RegisterProcessAsComServer -Embedding"
+        },
+        {
+          "name": "RadeonSoftware",
+          "pid": 4012,
+          "core_pct": 1.5,
+          "cmd": "\"C:\\Program Files\\AMD\\CNext\\CNext\\Radeonsoftware.exe\" atlogon"
+        }
+      ],
+      "label": "during #4"
+    },
+    {
+      "utc": "2026-11-16T23:19:15Z",
+      "foreign_pct": 3.7,
+      "top": [
+        {
+          "name": "claude",
+          "pid": 13008,
+          "core_pct": 23.7,
+          "cmd": "\"C:\\Program Files\\WindowsApps\\Claude_5.11492.5.0_x64__pzs8sxrjxfjjc\\app\\Claude.exe\" --type=gpu-process --gpu-recent-crash-count=0 --user-data-dir=\"C:\\Users\\Gica"
+        },
+        {
+          "name": "claude",
+          "pid": 27828,
+          "core_pct": 8.4,
+          "cmd": "\"C:\\Program Files\\WindowsApps\\Claude_5.11492.5.0_x64__pzs8sxrjxfjjc\\app\\Claude.exe\" --type=renderer --user-data-dir=\"C:\\Users\\Gica\\AppData\\Local\\Claude-Data\\cla"
+        },
+        {
+          "name": "comet",
+          "pid": 29056,
+          "core_pct": 6.9,
+          "cmd": "\"C:\\Program Files\\Perplexity\\Comet\\Application\\comet.exe\" --single-argument C:\\Users\\Gica\\Github_Clones\\NOSP-\\.dsh\\artifacts\\index.html"
+        },
+        {
+          "name": "ArmouryCrate.UserSessionHelper",
+          "pid": 12824,
+          "core_pct": 3.1,
+          "cmd": null
+        },
+        {
+          "name": "OVRServer_x64",
+          "pid": 2592,
+          "core_pct": 2.3,
+          "cmd": "1bc 204"
+        }
+      ],
+      "label": "during #5"
+    },
+    {
+      "utc": "2026-11-16T23:21:21Z",
+      "foreign_pct": 3.4,
+      "top": [
+        {
+          "name": "claude",
+          "pid": 13008,
+          "core_pct": 16.3,
+          "cmd": "\"C:\\Program Files\\WindowsApps\\Claude_5.11492.5.0_x64__pzs8sxrjxfjjc\\app\\Claude.exe\" --type=gpu-process --gpu-recent-crash-count=0 --user-data-dir=\"C:\\Users\\Gica"
+        },
+        {
+          "name": "claude",
+          "pid": 27828,
+          "core_pct": 14,
+          "cmd": "\"C:\\Program Files\\WindowsApps\\Claude_5.11492.5.0_x64__pzs8sxrjxfjjc\\app\\Claude.exe\" --type=renderer --user-data-dir=\"C:\\Users\\Gica\\AppData\\Local\\Claude-Data\\cla"
+        },
+        {
+          "name": "ArmouryCrate.UserSessionHelper",
+          "pid": 12824,
+          "core_pct": 5.4,
+          "cmd": null
+        },
+        {
+          "name": "comet",
+          "pid": 29056,
+          "core_pct": 3.9,
+          "cmd": "\"C:\\Program Files\\Perplexity\\Comet\\Application\\comet.exe\" --single-argument C:\\Users\\Gica\\Github_Clones\\NOSP-\\.dsh\\artifacts\\index.html"
+        },
+        {
+          "name": "RadeonSoftware",
+          "pid": 4012,
+          "core_pct": 3.1,
+          "cmd": "\"C:\\Program Files\\AMD\\CNext\\CNext\\Radeonsoftware.exe\" atlogon"
+        }
+      ],
+      "label": "during #6"
+    },
+    {
+      "utc": "2026-11-16T23:23:26Z",
+      "foreign_pct": 10.8,
+      "top": [
+        {
+          "name": "git",
+          "pid": 2164,
+          "core_pct": 123,
+          "cmd": "git pack-objects --local --delta-base-offset --honor-pack-keep .git/objects/pack/.tmp-25300-pack --keep-true-parents --non-empty --all --reflog --indexed-object"
+        },
+        {
+          "name": "claude",
+          "pid": 13008,
+          "core_pct": 14.7,
+          "cmd": "\"C:\\Program Files\\WindowsApps\\Claude_5.11492.5.0_x64__pzs8sxrjxfjjc\\app\\Claude.exe\" --type=gpu-process --gpu-recent-crash-count=0 --user-data-dir=\"C:\\Users\\Gica"
+        },
+        {
+          "name": "claude",
+          "pid": 27828,
+          "core_pct": 13.9,
+          "cmd": "\"C:\\Program Files\\WindowsApps\\Claude_5.11492.5.0_x64__pzs8sxrjxfjjc\\app\\Claude.exe\" --type=renderer --user-data-dir=\"C:\\Users\\Gica\\AppData\\Local\\Claude-Data\\cla"
+        },
+        {
+          "name": "comet",
+          "pid": 29056,
+          "core_pct": 4.6,
+          "cmd": "\"C:\\Program Files\\Perplexity\\Comet\\Application\\comet.exe\" --single-argument C:\\Users\\Gica\\Github_Clones\\NOSP-\\.dsh\\artifacts\\index.html"
+        },
+        {
+          "name": "comet",
+          "pid": 10500,
+          "core_pct": 3.1,
+          "cmd": "\"C:\\Program Files\\Perplexity\\Comet\\Application\\comet.exe\" --type=renderer --perplexity-backend-url=https://www.perplexity.ai/ --perplexity-comet-plus-partners=w"
+        }
+      ],
+      "label": "during #7"
+    },
+    {
+      "utc": "2026-11-16T23:25:33Z",
+      "foreign_pct": 27.9,
+      "top": [
+        {
+          "name": "comet",
+          "pid": 20992,
+          "core_pct": 182.5,
+          "cmd": "\"C:\\Program Files\\Perplexity\\Comet\\Application\\comet.exe\" --type=gpu-process --gpu-recent-crash-count=0 --no-pre-read-main-dll --start-stack-profiler --gpu-pref"
+        },
+        {
+          "name": "comet",
+          "pid": 24316,
+          "core_pct": 148.3,
+          "cmd": "\"C:\\Program Files\\Perplexity\\Comet\\Application\\comet.exe\" --type=renderer --perplexity-backend-url=https://www.perplexity.ai/ --perplexity-comet-plus-partners=w"
+        },
+        {
+          "name": "comet",
+          "pid": 29056,
+          "core_pct": 51,
+          "cmd": "\"C:\\Program Files\\Perplexity\\Comet\\Application\\comet.exe\" --single-argument C:\\Users\\Gica\\Github_Clones\\NOSP-\\.dsh\\artifacts\\index.html"
+        },
+        {
+          "name": "PowerToys.MouseWithoutBorders",
+          "pid": 25740,
+          "core_pct": 12.2,
+          "cmd": "PowerToys.MouseWithoutBorders.exe"
+        },
+        {
+          "name": "XboxService",
+          "pid": 9708,
+          "core_pct": 10.6,
+          "cmd": "\"C:\\Program Files\\XboxService\\x64\\XboxService.exe\" /session /servicehandle=480 /syntheticgamepad=468"
+        }
+      ],
+      "label": "during #8"
+    },
+    {
+      "utc": "2026-11-16T23:27:39Z",
+      "foreign_pct": 26.3,
+      "top": [
+        {
+          "name": "comet",
+          "pid": 20992,
+          "core_pct": 155.4,
+          "cmd": "\"C:\\Program Files\\Perplexity\\Comet\\Application\\comet.exe\" --type=gpu-process --gpu-recent-crash-count=0 --no-pre-read-main-dll --start-stack-profiler --gpu-pref"
+        },
+        {
+          "name": "BackgroundDownload",
+          "pid": 3540,
+          "core_pct": 114,
+          "cmd": "\"C:\\Program Files (x86)\\Microsoft Visual Studio\\Installer\\resources\\app\\ServiceHub\\Services\\Microsoft.VisualStudio.Setup.Service\\BackgroundDownload.exe\""
+        },
+        {
+          "name": "comet",
+          "pid": 24316,
+          "core_pct": 98,
+          "cmd": "\"C:\\Program Files\\Perplexity\\Comet\\Application\\comet.exe\" --type=renderer --perplexity-backend-url=https://www.perplexity.ai/ --perplexity-comet-plus-partners=w"
+        },
+        {
+          "name": "comet",
+          "pid": 29056,
+          "core_pct": 19.9,
+          "cmd": "\"C:\\Program Files\\Perplexity\\Comet\\Application\\comet.exe\" --single-argument C:\\Users\\Gica\\Github_Clones\\NOSP-\\.dsh\\artifacts\\index.html"
+        },
+        {
+          "name": "PowerToys.MouseWithoutBorders",
+          "pid": 25740,
+          "core_pct": 6.9,
+          "cmd": "PowerToys.MouseWithoutBorders.exe"
+        }
+      ],
+      "label": "during #9"
+    },
+    {
+      "utc": "2026-11-16T23:29:46Z",
+      "foreign_pct": 20.2,
+      "top": [
+        {
+          "name": "comet",
+          "pid": 20992,
+          "core_pct": 138.1,
+          "cmd": "\"C:\\Program Files\\Perplexity\\Comet\\Application\\comet.exe\" --type=gpu-process --gpu-recent-crash-count=0 --no-pre-read-main-dll --start-stack-profiler --gpu-pref"
+        },
+        {
+          "name": "comet",
+          "pid": 24316,
+          "core_pct": 121.2,
+          "cmd": "\"C:\\Program Files\\Perplexity\\Comet\\Application\\comet.exe\" --type=renderer --perplexity-backend-url=https://www.perplexity.ai/ --perplexity-comet-plus-partners=w"
+        },
+        {
+          "name": "comet",
+          "pid": 29056,
+          "core_pct": 27.8,
+          "cmd": "\"C:\\Program Files\\Perplexity\\Comet\\Application\\comet.exe\" --single-argument C:\\Users\\Gica\\Github_Clones\\NOSP-\\.dsh\\artifacts\\index.html"
+        },
+        {
+          "name": "claude",
+          "pid": 18816,
+          "core_pct": 6.2,
+          "cmd": "\"C:\\Program Files\\WindowsApps\\Claude_5.11492.5.0_x64__pzs8sxrjxfjjc\\app\\Claude.exe\" "
+        },
+        {
+          "name": "PowerToys.MouseWithoutBorders",
+          "pid": 25740,
+          "core_pct": 5.4,
+          "cmd": "PowerToys.MouseWithoutBorders.exe"
+        }
+      ],
+      "label": "during #10"
+    },
+    {
+      "utc": "2026-11-16T23:31:51Z",
+      "foreign_pct": 1.9,
+      "top": [
+        {
+          "name": "claude",
+          "pid": 12532,
+          "core_pct": 7,
+          "cmd": "C:\\Users\\Gica\\AppData\\Local\\Claude-Data\\claude_pzs8sxrjxfjjc\\claude-code\\2.1.325\\806e0a45e6f5\\claude.exe --output-format stream-json --verbose --input-format st"
+        },
+        {
+          "name": "ArmouryCrate.UserSessionHelper",
+          "pid": 12824,
+          "core_pct": 4.6,
+          "cmd": null
+        },
+        {
+          "name": "CrossDeviceService",
+          "pid": 9336,
+          "core_pct": 3.1,
+          "cmd": "\"C:\\Program Files\\WindowsApps\\MicrosoftWindows.CrossDevice_1.26101.77.0_x64__cw5n1h2txyewy\\CrossDeviceService.exe\" -RegisterProcessAsComServer -Embedding"
+        },
+        {
+          "name": "ArmouryCrate.DenoiseAI",
+          "pid": 17836,
+          "core_pct": 2.3,
+          "cmd": null
+        },
+        {
+          "name": "comet",
+          "pid": 29056,
+          "core_pct": 1.5,
+          "cmd": "\"C:\\Program Files\\Perplexity\\Comet\\Application\\comet.exe\" --single-argument C:\\Users\\Gica\\Github_Clones\\NOSP-\\.dsh\\artifacts\\index.html"
+        }
+      ],
+      "label": "during #11"
+    },
+    {
+      "utc": "2026-11-16T23:33:55Z",
+      "foreign_pct": 0.2,
+      "top": [
+        {
+          "name": "comet",
+          "pid": 20992,
+          "core_pct": 2.3,
+          "cmd": "\"C:\\Program Files\\Perplexity\\Comet\\Application\\comet.exe\" --type=gpu-process --gpu-recent-crash-count=0 --no-pre-read-main-dll --start-stack-profiler --gpu-pref"
+        },
+        {
+          "name": "SpotifyLauncher",
+          "pid": 24512,
+          "core_pct": 0.8,
+          "cmd": "\"C:\\Program Files\\WindowsApps\\SpotifyAB.SpotifyMusic_1.309.2055.0_x64__zpdnekdrzrea0\\SpotifyLauncher.exe\" /InvokerPRAID: Spotify --session-connected-task"
+        },
+        {
+          "name": "CrossDeviceService",
+          "pid": 9336,
+          "core_pct": 0.8,
+          "cmd": "\"C:\\Program Files\\WindowsApps\\MicrosoftWindows.CrossDevice_1.26101.77.0_x64__cw5n1h2txyewy\\CrossDeviceService.exe\" -RegisterProcessAsComServer -Embedding"
+        }
+      ],
+      "label": "during #12"
+    },
+    {
+      "utc": "2026-11-16T23:35:59Z",
+      "foreign_pct": 0.7,
+      "top": [
+        {
+          "name": "claude",
+          "pid": 27828,
+          "core_pct": 1.6,
+          "cmd": "\"C:\\Program Files\\WindowsApps\\Claude_5.11492.5.0_x64__pzs8sxrjxfjjc\\app\\Claude.exe\" --type=renderer --user-data-dir=\"C:\\Users\\Gica\\AppData\\Local\\Claude-Data\\cla"
+        },
+        {
+          "name": "comet",
+          "pid": 29056,
+          "core_pct": 1.6,
+          "cmd": "\"C:\\Program Files\\Perplexity\\Comet\\Application\\comet.exe\" --single-argument C:\\Users\\Gica\\Github_Clones\\NOSP-\\.dsh\\artifacts\\index.html"
+        },
+        {
+          "name": "ArmouryCrate.DenoiseAI",
+          "pid": 17836,
+          "core_pct": 1.6,
+          "cmd": null
+        },
+        {
+          "name": "comet",
+          "pid": 20992,
+          "core_pct": 0.8,
+          "cmd": "\"C:\\Program Files\\Perplexity\\Comet\\Application\\comet.exe\" --type=gpu-process --gpu-recent-crash-count=0 --no-pre-read-main-dll --start-stack-profiler --gpu-pref"
+        },
+        {
+          "name": "CrossDeviceService",
+          "pid": 9336,
+          "core_pct": 0.8,
+          "cmd": "\"C:\\Program Files\\WindowsApps\\MicrosoftWindows.CrossDevice_1.26101.77.0_x64__cw5n1h2txyewy\\CrossDeviceService.exe\" -RegisterProcessAsComServer -Embedding"
+        }
+      ],
+      "label": "during #13"
+    },
+    {
+      "utc": "2026-11-16T23:38:02Z",
+      "foreign_pct": 0.4,
+      "top": [
+        {
+          "name": "claude",
+          "pid": 13008,
+          "core_pct": 3.1,
+          "cmd": "\"C:\\Program Files\\WindowsApps\\Claude_5.11492.5.0_x64__pzs8sxrjxfjjc\\app\\Claude.exe\" --type=gpu-process --gpu-recent-crash-count=0 --user-data-dir=\"C:\\Users\\Gica"
+        },
+        {
+          "name": "claude",
+          "pid": 27828,
+          "core_pct": 2.3,
+          "cmd": "\"C:\\Program Files\\WindowsApps\\Claude_5.11492.5.0_x64__pzs8sxrjxfjjc\\app\\Claude.exe\" --type=renderer --user-data-dir=\"C:\\Users\\Gica\\AppData\\Local\\Claude-Data\\cla"
+        },
+        {
+          "name": "OneDrive.Sync.Service",
+          "pid": 4696,
+          "core_pct": 0.8,
+          "cmd": "\"C:\\Program Files\\Microsoft OneDrive\\26.204.1019.0007\\OneDrive.Sync.Service.exe\" /silentConfig"
+        },
+        {
+          "name": "claude",
+          "pid": 12532,
+          "core_pct": 0.8,
+          "cmd": "C:\\Users\\Gica\\AppData\\Local\\Claude-Data\\claude_pzs8sxrjxfjjc\\claude-code\\2.1.325\\806e0a45e6f5\\claude.exe --output-format stream-json --verbose --input-format st"
+        }
+      ],
+      "label": "during #14"
+    },
+    {
+      "utc": "2026-11-16T23:40:06Z",
+      "foreign_pct": 7.5,
+      "top": [
+        {
+          "name": "OneDrive.Sync.Service",
+          "pid": 4696,
+          "core_pct": 109.3,
+          "cmd": "\"C:\\Program Files\\Microsoft OneDrive\\26.204.1019.0007\\OneDrive.Sync.Service.exe\" /silentConfig"
+        },
+        {
+          "name": "claude",
+          "pid": 27828,
+          "core_pct": 5.4,
+          "cmd": "\"C:\\Program Files\\WindowsApps\\Claude_5.11492.5.0_x64__pzs8sxrjxfjjc\\app\\Claude.exe\" --type=renderer --user-data-dir=\"C:\\Users\\Gica\\AppData\\Local\\Claude-Data\\cla"
+        },
+        {
+          "name": "comet",
+          "pid": 29056,
+          "core_pct": 1.5,
+          "cmd": "\"C:\\Program Files\\Perplexity\\Comet\\Application\\comet.exe\" --single-argument C:\\Users\\Gica\\Github_Clones\\NOSP-\\.dsh\\artifacts\\index.html"
+        },
+        {
+          "name": "ArmouryCrate.UserSessionHelper",
+          "pid": 12824,
+          "core_pct": 0.8,
+          "cmd": null
+        },
+        {
+          "name": "claude",
+          "pid": 12532,
+          "core_pct": 0.8,
+          "cmd": "C:\\Users\\Gica\\AppData\\Local\\Claude-Data\\claude_pzs8sxrjxfjjc\\claude-code\\2.1.325\\806e0a45e6f5\\claude.exe --output-format stream-json --verbose --input-format st"
+        }
+      ],
+      "label": "during #15"
+    },
+    {
+      "utc": "2026-11-16T23:42:10Z",
+      "foreign_pct": 0.6,
+      "top": [
+        {
+          "name": "claude",
+          "pid": 12532,
+          "core_pct": 4.7,
+          "cmd": "C:\\Users\\Gica\\AppData\\Local\\Claude-Data\\claude_pzs8sxrjxfjjc\\claude-code\\2.1.325\\806e0a45e6f5\\claude.exe --output-format stream-json --verbose --input-format st"
+        },
+        {
+          "name": "claude",
+          "pid": 13008,
+          "core_pct": 3.1,
+          "cmd": "\"C:\\Program Files\\WindowsApps\\Claude_5.11492.5.0_x64__pzs8sxrjxfjjc\\app\\Claude.exe\" --type=gpu-process --gpu-recent-crash-count=0 --user-data-dir=\"C:\\Users\\Gica"
+        },
+        {
+          "name": "claude",
+          "pid": 27828,
+          "core_pct": 1.6,
+          "cmd": "\"C:\\Program Files\\WindowsApps\\Claude_5.11492.5.0_x64__pzs8sxrjxfjjc\\app\\Claude.exe\" --type=renderer --user-data-dir=\"C:\\Users\\Gica\\AppData\\Local\\Claude-Data\\cla"
+        },
+        {
+          "name": "RadeonSoftware",
+          "pid": 4012,
+          "core_pct": 0.8,
+          "cmd": "\"C:\\Program Files\\AMD\\CNext\\CNext\\Radeonsoftware.exe\" atlogon"
+        }
+      ],
+      "label": "during #16"
+    },
+    {
+      "utc": "2026-11-16T23:44:13Z",
+      "foreign_pct": 0.2,
+      "top": [
+        {
+          "name": "AcPowerNotification",
+          "pid": 16020,
+          "core_pct": 1.5,
+          "cmd": null
+        },
+        {
+          "name": "OVRServer_x64",
+          "pid": 2592,
+          "core_pct": 0.8,
+          "cmd": "1bc 204"
+        },
+        {
+          "name": "comet",
+          "pid": 29056,
+          "core_pct": 0.8,
+          "cmd": "\"C:\\Program Files\\Perplexity\\Comet\\Application\\comet.exe\" --single-argument C:\\Users\\Gica\\Github_Clones\\NOSP-\\.dsh\\artifacts\\index.html"
+        }
+      ],
+      "label": "during #17"
+    },
+    {
+      "utc": "2026-11-16T23:46:17Z",
+      "foreign_pct": 0.3,
+      "top": [
+        {
+          "name": "comet",
+          "pid": 29056,
+          "core_pct": 1.5,
+          "cmd": "\"C:\\Program Files\\Perplexity\\Comet\\Application\\comet.exe\" --single-argument C:\\Users\\Gica\\Github_Clones\\NOSP-\\.dsh\\artifacts\\index.html"
+        },
+        {
+          "name": "CrossDeviceService",
+          "pid": 9336,
+          "core_pct": 1.5,
+          "cmd": "\"C:\\Program Files\\WindowsApps\\MicrosoftWindows.CrossDevice_1.26101.77.0_x64__cw5n1h2txyewy\\CrossDeviceService.exe\" -RegisterProcessAsComServer -Embedding"
+        },
+        {
+          "name": "ArmouryCrate.UserSessionHelper",
+          "pid": 12824,
+          "core_pct": 0.8,
+          "cmd": null
+        },
+        {
+          "name": "claude",
+          "pid": 27828,
+          "core_pct": 0.8,
+          "cmd": "\"C:\\Program Files\\WindowsApps\\Claude_5.11492.5.0_x64__pzs8sxrjxfjjc\\app\\Claude.exe\" --type=renderer --user-data-dir=\"C:\\Users\\Gica\\AppData\\Local\\Claude-Data\\cla"
+        }
+      ],
+      "label": "during #18"
+    },
+    {
+      "utc": "2026-11-16T23:48:20Z",
+      "foreign_pct": 0.4,
+      "top": [
+        {
+          "name": "syncthing",
+          "pid": 2308,
+          "core_pct": 2.3,
+          "cmd": "C:\\Users\\Gica\\AppData\\Local\\Programs\\Syncthing\\syncthing.exe --no-browser"
+        },
+        {
+          "name": "ArmouryCrate.UserSessionHelper",
+          "pid": 12824,
+          "core_pct": 1.6,
+          "cmd": null
+        },
+        {
+          "name": "tailscale-ipn",
+          "pid": 21656,
+          "core_pct": 0.8,
+          "cmd": "\"C:\\Program Files\\Tailscale\\tailscale-ipn.exe\" "
+        },
+        {
+          "name": "explorer",
+          "pid": 16984,
+          "core_pct": 0.8,
+          "cmd": "C:\\WINDOWS\\Explorer.EXE"
+        },
+        {
+          "name": "bash",
+          "pid": 23828,
+          "core_pct": 0.8,
+          "cmd": "\"C:\\Program Files\\Git\\usr\\bin\\bash.exe\" /c/Users/Gica/AppData/Local/Temp/claude/a6b8ec732ca27106/ee711c67-63be-4980-a173-79cb51cd70d4/scratchpad/watch_c.sh f136"
+        }
+      ],
+      "label": "during #19"
+    },
+    {
+      "utc": "2026-11-16T23:50:24Z",
+      "foreign_pct": 0.3,
+      "top": [
+        {
+          "name": "CrossDeviceService",
+          "pid": 9336,
+          "core_pct": 1.6,
+          "cmd": "\"C:\\Program Files\\WindowsApps\\MicrosoftWindows.CrossDevice_1.26101.77.0_x64__cw5n1h2txyewy\\CrossDeviceService.exe\" -RegisterProcessAsComServer -Embedding"
+        },
+        {
+          "name": "explorer",
+          "pid": 16984,
+          "core_pct": 0.8,
+          "cmd": "C:\\WINDOWS\\Explorer.EXE"
+        },
+        {
+          "name": "RadeonSoftware",
+          "pid": 4012,
+          "core_pct": 0.8,
+          "cmd": "\"C:\\Program Files\\AMD\\CNext\\CNext\\Radeonsoftware.exe\" atlogon"
+        },
+        {
+          "name": "comet",
+          "pid": 10500,
+          "core_pct": 0.8,
+          "cmd": "\"C:\\Program Files\\Perplexity\\Comet\\Application\\comet.exe\" --type=renderer --perplexity-backend-url=https://www.perplexity.ai/ --perplexity-comet-plus-partners=w"
+        },
+        {
+          "name": "ArmouryCrate.UserSessionHelper",
+          "pid": 12824,
+          "core_pct": 0.8,
+          "cmd": null
+        }
+      ],
+      "label": "during #20"
+    },
+    {
+      "utc": "2026-11-16T23:52:28Z",
+      "foreign_pct": 0.5,
+      "top": [
+        {
+          "name": "claude",
+          "pid": 27828,
+          "core_pct": 2.3,
+          "cmd": "\"C:\\Program Files\\WindowsApps\\Claude_5.11492.5.0_x64__pzs8sxrjxfjjc\\app\\Claude.exe\" --type=renderer --user-data-dir=\"C:\\Users\\Gica\\AppData\\Local\\Claude-Data\\cla"
+        },
+        {
+          "name": "claude",
+          "pid": 18816,
+          "core_pct": 0.8,
+          "cmd": "\"C:\\Program Files\\WindowsApps\\Claude_5.11492.5.0_x64__pzs8sxrjxfjjc\\app\\Claude.exe\" "
+        },
+        {
+          "name": "RuntimeBroker",
+          "pid": 25056,
+          "core_pct": 0.8,
+          "cmd": "C:\\Windows\\System32\\RuntimeBroker.exe -Embedding"
+        },
+        {
+          "name": "explorer",
+          "pid": 16984,
+          "core_pct": 0.8,
+          "cmd": "C:\\WINDOWS\\Explorer.EXE"
+        },
+        {
+          "name": "ArmouryCrate.UserSessionHelper",
+          "pid": 12824,
+          "core_pct": 0.8,
+          "cmd": null
+        }
+      ],
+      "label": "during #21"
+    },
+    {
+      "utc": "2026-11-16T23:54:32Z",
+      "foreign_pct": 0.5,
+      "top": [
+        {
+          "name": "claude",
+          "pid": 27828,
+          "core_pct": 3.9,
+          "cmd": "\"C:\\Program Files\\WindowsApps\\Claude_5.11492.5.0_x64__pzs8sxrjxfjjc\\app\\Claude.exe\" --type=renderer --user-data-dir=\"C:\\Users\\Gica\\AppData\\Local\\Claude-Data\\cla"
+        },
+        {
+          "name": "RuntimeBroker",
+          "pid": 19736,
+          "core_pct": 0.8,
+          "cmd": "C:\\Windows\\System32\\RuntimeBroker.exe -Embedding"
+        },
+        {
+          "name": "RuntimeBroker",
+          "pid": 21920,
+          "core_pct": 0.8,
+          "cmd": "C:\\Windows\\System32\\RuntimeBroker.exe -Embedding"
+        },
+        {
+          "name": "RemoteDesktopCompanion",
+          "pid": 7688,
+          "core_pct": 0.8,
+          "cmd": "\"C:\\Program Files\\Meta Horizon\\Support\\oculus-remote-desktop\\RemoteDesktopCompanion.exe\" "
+        },
+        {
+          "name": "claude",
+          "pid": 13008,
+          "core_pct": 0.8,
+          "cmd": "\"C:\\Program Files\\WindowsApps\\Claude_5.11492.5.0_x64__pzs8sxrjxfjjc\\app\\Claude.exe\" --type=gpu-process --gpu-recent-crash-count=0 --user-data-dir=\"C:\\Users\\Gica"
+        }
+      ],
+      "label": "during #22"
+    },
+    {
+      "utc": "2026-11-16T23:56:35Z",
+      "foreign_pct": 0.4,
+      "top": [
+        {
+          "name": "claude",
+          "pid": 27828,
+          "core_pct": 3.9,
+          "cmd": "\"C:\\Program Files\\WindowsApps\\Claude_5.11492.5.0_x64__pzs8sxrjxfjjc\\app\\Claude.exe\" --type=renderer --user-data-dir=\"C:\\Users\\Gica\\AppData\\Local\\Claude-Data\\cla"
+        },
+        {
+          "name": "claude",
+          "pid": 13008,
+          "core_pct": 1.5,
+          "cmd": "\"C:\\Program Files\\WindowsApps\\Claude_5.11492.5.0_x64__pzs8sxrjxfjjc\\app\\Claude.exe\" --type=gpu-process --gpu-recent-crash-count=0 --user-data-dir=\"C:\\Users\\Gica"
+        },
+        {
+          "name": "RuntimeBroker",
+          "pid": 19736,
+          "core_pct": 0.8,
+          "cmd": "C:\\Windows\\System32\\RuntimeBroker.exe -Embedding"
+        },
+        {
+          "name": "claude",
+          "pid": 12532,
+          "core_pct": 0.8,
+          "cmd": "C:\\Users\\Gica\\AppData\\Local\\Claude-Data\\claude_pzs8sxrjxfjjc\\claude-code\\2.1.325\\806e0a45e6f5\\claude.exe --output-format stream-json --verbose --input-format st"
+        }
+      ],
+      "label": "during #23"
+    },
+    {
+      "utc": "2026-11-16T23:58:39Z",
+      "foreign_pct": 1.1,
+      "top": [
+        {
+          "name": "claude",
+          "pid": 12532,
+          "core_pct": 8.5,
+          "cmd": "C:\\Users\\Gica\\AppData\\Local\\Claude-Data\\claude_pzs8sxrjxfjjc\\claude-code\\2.1.325\\806e0a45e6f5\\claude.exe --output-format stream-json --verbose --input-format st"
+        },
+        {
+          "name": "claude",
+          "pid": 13008,
+          "core_pct": 3.9,
+          "cmd": "\"C:\\Program Files\\WindowsApps\\Claude_5.11492.5.0_x64__pzs8sxrjxfjjc\\app\\Claude.exe\" --type=gpu-process --gpu-recent-crash-count=0 --user-data-dir=\"C:\\Users\\Gica"
+        },
+        {
+          "name": "claude",
+          "pid": 27828,
+          "core_pct": 1.6,
+          "cmd": "\"C:\\Program Files\\WindowsApps\\Claude_5.11492.5.0_x64__pzs8sxrjxfjjc\\app\\Claude.exe\" --type=renderer --user-data-dir=\"C:\\Users\\Gica\\AppData\\Local\\Claude-Data\\cla"
+        },
+        {
+          "name": "SpotifyLauncher",
+          "pid": 24512,
+          "core_pct": 0.8,
+          "cmd": "\"C:\\Program Files\\WindowsApps\\SpotifyAB.SpotifyMusic_1.309.2055.0_x64__zpdnekdrzrea0\\SpotifyLauncher.exe\" /InvokerPRAID: Spotify --session-connected-task"
+        },
+        {
+          "name": "RadeonSoftware",
+          "pid": 4012,
+          "core_pct": 0.8,
+          "cmd": "\"C:\\Program Files\\AMD\\CNext\\CNext\\Radeonsoftware.exe\" atlogon"
+        }
+      ],
+      "label": "during #24"
+    },
+    {
+      "utc": "2026-11-17T00:00:44Z",
+      "foreign_pct": 2.7,
+      "top": [
+        {
+          "name": "claude",
+          "pid": 28504,
+          "core_pct": 27,
+          "cmd": "\"C:\\Program Files\\WindowsApps\\Claude_5.11492.5.0_x64__pzs8sxrjxfjjc\\app\\Claude.exe\" --type=utility --utility-sub-type=node.mojom.NodeService --lang=en-US --serv"
+        },
+        {
+          "name": "claude",
+          "pid": 13008,
+          "core_pct": 4.6,
+          "cmd": "\"C:\\Program Files\\WindowsApps\\Claude_5.11492.5.0_x64__pzs8sxrjxfjjc\\app\\Claude.exe\" --type=gpu-process --gpu-recent-crash-count=0 --user-data-dir=\"C:\\Users\\Gica"
+        },
+        {
+          "name": "claude",
+          "pid": 27828,
+          "core_pct": 4.6,
+          "cmd": "\"C:\\Program Files\\WindowsApps\\Claude_5.11492.5.0_x64__pzs8sxrjxfjjc\\app\\Claude.exe\" --type=renderer --user-data-dir=\"C:\\Users\\Gica\\AppData\\Local\\Claude-Data\\cla"
+        },
+        {
+          "name": "ArmouryCrate.UserSessionHelper",
+          "pid": 12824,
+          "core_pct": 1.5,
+          "cmd": null
+        },
+        {
+          "name": "claude",
+          "pid": 12532,
+          "core_pct": 1.5,
+          "cmd": "C:\\Users\\Gica\\AppData\\Local\\Claude-Data\\claude_pzs8sxrjxfjjc\\claude-code\\2.1.325\\806e0a45e6f5\\claude.exe --output-format stream-json --verbose --input-format st"
+        }
+      ],
+      "label": "during #25"
+    },
+    {
+      "utc": "2026-11-17T00:02:47Z",
+      "foreign_pct": 0.6,
+      "top": [
+        {
+          "name": "claude",
+          "pid": 13008,
+          "core_pct": 3.1,
+          "cmd": "\"C:\\Program Files\\WindowsApps\\Claude_5.11492.5.0_x64__pzs8sxrjxfjjc\\app\\Claude.exe\" --type=gpu-process --gpu-recent-crash-count=0 --user-data-dir=\"C:\\Users\\Gica"
+        },
+        {
+          "name": "claude",
+          "pid": 27828,
+          "core_pct": 2.3,
+          "cmd": "\"C:\\Program Files\\WindowsApps\\Claude_5.11492.5.0_x64__pzs8sxrjxfjjc\\app\\Claude.exe\" --type=renderer --user-data-dir=\"C:\\Users\\Gica\\AppData\\Local\\Claude-Data\\cla"
+        },
+        {
+          "name": "claude",
+          "pid": 12532,
+          "core_pct": 1.6,
+          "cmd": "C:\\Users\\Gica\\AppData\\Local\\Claude-Data\\claude_pzs8sxrjxfjjc\\claude-code\\2.1.325\\806e0a45e6f5\\claude.exe --output-format stream-json --verbose --input-format st"
+        },
+        {
+          "name": "ArmouryCrate.DenoiseAI",
+          "pid": 17836,
+          "core_pct": 1.6,
+          "cmd": null
+        },
+        {
+          "name": "AMDRSSrcExt",
+          "pid": 16004,
+          "core_pct": 0.8,
+          "cmd": "\"C:\\Program Files\\AMD\\CNext\\CNext\\AMDRSSrcExt.exe\" fb28e830-7c29-4591-b2df-4e16275fa0d9 SOFTWARE\\AMD\\DVR\\Overlays"
+        }
+      ],
+      "label": "during #26"
+    },
+    {
+      "utc": "2026-11-17T00:04:51Z",
+      "foreign_pct": 0.2,
+      "top": [
+        {
+          "name": "syncthing",
+          "pid": 2308,
+          "core_pct": 2.3,
+          "cmd": "C:\\Users\\Gica\\AppData\\Local\\Programs\\Syncthing\\syncthing.exe --no-browser"
+        },
+        {
+          "name": "OVRServer_x64",
+          "pid": 2592,
+          "core_pct": 0.8,
+          "cmd": "1bc 204"
+        }
+      ],
+      "label": "during #27"
+    },
+    {
+      "utc": "2026-11-17T00:06:54Z",
+      "foreign_pct": 0.6,
+      "top": [
+        {
+          "name": "comet",
+          "pid": 29056,
+          "core_pct": 3.1,
+          "cmd": "\"C:\\Program Files\\Perplexity\\Comet\\Application\\comet.exe\" --single-argument C:\\Users\\Gica\\Github_Clones\\NOSP-\\.dsh\\artifacts\\index.html"
+        },
+        {
+          "name": "CrossDeviceService",
+          "pid": 9336,
+          "core_pct": 1.6,
+          "cmd": "\"C:\\Program Files\\WindowsApps\\MicrosoftWindows.CrossDevice_1.26101.77.0_x64__cw5n1h2txyewy\\CrossDeviceService.exe\" -RegisterProcessAsComServer -Embedding"
+        },
+        {
+          "name": "claude",
+          "pid": 12532,
+          "core_pct": 1.6,
+          "cmd": "C:\\Users\\Gica\\AppData\\Local\\Claude-Data\\claude_pzs8sxrjxfjjc\\claude-code\\2.1.325\\806e0a45e6f5\\claude.exe --output-format stream-json --verbose --input-format st"
+        },
+        {
+          "name": "StartMenuExperienceHost",
+          "pid": 17276,
+          "core_pct": 0.8,
+          "cmd": "\"C:\\Windows\\SystemApps\\Microsoft.Windows.StartMenuExperienceHost_cw5n1h2txyewy\\StartMenuExperienceHost.exe\" -ServerName:FullTrustApp.AppXykjsye98af63ez2annt9djk"
+        },
+        {
+          "name": "RadeonSoftware",
+          "pid": 4012,
+          "core_pct": 0.8,
+          "cmd": "\"C:\\Program Files\\AMD\\CNext\\CNext\\Radeonsoftware.exe\" atlogon"
+        }
+      ],
+      "label": "during #28"
+    },
+    {
+      "utc": "2026-11-17T00:08:58Z",
+      "foreign_pct": 0.3,
+      "top": [
+        {
+          "name": "CrossDeviceService",
+          "pid": 9336,
+          "core_pct": 2.3,
+          "cmd": "\"C:\\Program Files\\WindowsApps\\MicrosoftWindows.CrossDevice_1.26101.77.0_x64__cw5n1h2txyewy\\CrossDeviceService.exe\" -RegisterProcessAsComServer -Embedding"
+        },
+        {
+          "name": "bash",
+          "pid": 23828,
+          "core_pct": 1.6,
+          "cmd": "\"C:\\Program Files\\Git\\usr\\bin\\bash.exe\" /c/Users/Gica/AppData/Local/Temp/claude/a6b8ec732ca27106/ee711c67-63be-4980-a173-79cb51cd70d4/scratchpad/watch_c.sh f136"
+        },
+        {
+          "name": "PowerToys.ColorPickerUI",
+          "pid": 22784,
+          "core_pct": 0.8,
+          "cmd": "\"C:\\Users\\Gica\\AppData\\Local\\PowerToys\\PowerToys.ColorPickerUI.exe\" 19344"
+        },
+        {
+          "name": "comet",
+          "pid": 29056,
+          "core_pct": 0.8,
+          "cmd": "\"C:\\Program Files\\Perplexity\\Comet\\Application\\comet.exe\" --single-argument C:\\Users\\Gica\\Github_Clones\\NOSP-\\.dsh\\artifacts\\index.html"
+        }
+      ],
+      "label": "during #29"
+    },
+    {
+      "utc": "2026-11-17T00:11:01Z",
+      "foreign_pct": 0.1,
+      "top": [
+        {
+          "name": "explorer",
+          "pid": 16984,
+          "core_pct": 0.8,
+          "cmd": "C:\\WINDOWS\\Explorer.EXE"
+        },
+        {
+          "name": "claude",
+          "pid": 27828,
+          "core_pct": 0.8,
+          "cmd": "\"C:\\Program Files\\WindowsApps\\Claude_5.11492.5.0_x64__pzs8sxrjxfjjc\\app\\Claude.exe\" --type=renderer --user-data-dir=\"C:\\Users\\Gica\\AppData\\Local\\Claude-Data\\cla"
+        },
+        {
+          "name": "claude",
+          "pid": 12532,
+          "core_pct": 0.8,
+          "cmd": "C:\\Users\\Gica\\AppData\\Local\\Claude-Data\\claude_pzs8sxrjxfjjc\\claude-code\\2.1.325\\806e0a45e6f5\\claude.exe --output-format stream-json --verbose --input-format st"
+        }
+      ],
+      "label": "during #30"
+    },
+    {
+      "utc": "2026-11-17T00:13:05Z",
+      "foreign_pct": 0.7,
+      "top": [
+        {
+          "name": "claude",
+          "pid": 27828,
+          "core_pct": 5.4,
+          "cmd": "\"C:\\Program Files\\WindowsApps\\Claude_5.11492.5.0_x64__pzs8sxrjxfjjc\\app\\Claude.exe\" --type=renderer --user-data-dir=\"C:\\Users\\Gica\\AppData\\Local\\Claude-Data\\cla"
+        },
+        {
+          "name": "claude",
+          "pid": 13008,
+          "core_pct": 3.1,
+          "cmd": "\"C:\\Program Files\\WindowsApps\\Claude_5.11492.5.0_x64__pzs8sxrjxfjjc\\app\\Claude.exe\" --type=gpu-process --gpu-recent-crash-count=0 --user-data-dir=\"C:\\Users\\Gica"
+        },
+        {
+          "name": "PowerToys.MouseWithoutBorders",
+          "pid": 25740,
+          "core_pct": 0.8,
+          "cmd": "PowerToys.MouseWithoutBorders.exe"
+        },
+        {
+          "name": "comet",
+          "pid": 29056,
+          "core_pct": 0.8,
+          "cmd": "\"C:\\Program Files\\Perplexity\\Comet\\Application\\comet.exe\" --single-argument C:\\Users\\Gica\\Github_Clones\\NOSP-\\.dsh\\artifacts\\index.html"
+        },
+        {
+          "name": "ArmouryCrate.UserSessionHelper",
+          "pid": 12824,
+          "core_pct": 0.8,
+          "cmd": null
+        }
+      ],
+      "label": "during #31"
+    },
+    {
+      "utc": "2026-11-17T00:15:09Z",
+      "foreign_pct": 0.6,
+      "top": [
+        {
+          "name": "claude",
+          "pid": 13008,
+          "core_pct": 3.9,
+          "cmd": "\"C:\\Program Files\\WindowsApps\\Claude_5.11492.5.0_x64__pzs8sxrjxfjjc\\app\\Claude.exe\" --type=gpu-process --gpu-recent-crash-count=0 --user-data-dir=\"C:\\Users\\Gica"
+        },
+        {
+          "name": "claude",
+          "pid": 27828,
+          "core_pct": 3.1,
+          "cmd": "\"C:\\Program Files\\WindowsApps\\Claude_5.11492.5.0_x64__pzs8sxrjxfjjc\\app\\Claude.exe\" --type=renderer --user-data-dir=\"C:\\Users\\Gica\\AppData\\Local\\Claude-Data\\cla"
+        },
+        {
+          "name": "OVRServer_x64",
+          "pid": 2592,
+          "core_pct": 0.8,
+          "cmd": "1bc 204"
+        },
+        {
+          "name": "SpotifyLauncher",
+          "pid": 24512,
+          "core_pct": 0.8,
+          "cmd": "\"C:\\Program Files\\WindowsApps\\SpotifyAB.SpotifyMusic_1.309.2055.0_x64__zpdnekdrzrea0\\SpotifyLauncher.exe\" /InvokerPRAID: Spotify --session-connected-task"
+        },
+        {
+          "name": "claude",
+          "pid": 12532,
+          "core_pct": 0.8,
+          "cmd": "C:\\Users\\Gica\\AppData\\Local\\Claude-Data\\claude_pzs8sxrjxfjjc\\claude-code\\2.1.325\\806e0a45e6f5\\claude.exe --output-format stream-json --verbose --input-format st"
+        }
+      ],
+      "label": "during #32"
+    },
+    {
+      "utc": "2026-11-17T00:17:12Z",
+      "foreign_pct": 0.6,
+      "top": [
+        {
+          "name": "claude",
+          "pid": 13008,
+          "core_pct": 6.2,
+          "cmd": "\"C:\\Program Files\\WindowsApps\\Claude_5.11492.5.0_x64__pzs8sxrjxfjjc\\app\\Claude.exe\" --type=gpu-process --gpu-recent-crash-count=0 --user-data-dir=\"C:\\Users\\Gica"
+        },
+        {
+          "name": "claude",
+          "pid": 27828,
+          "core_pct": 2.3,
+          "cmd": "\"C:\\Program Files\\WindowsApps\\Claude_5.11492.5.0_x64__pzs8sxrjxfjjc\\app\\Claude.exe\" --type=renderer --user-data-dir=\"C:\\Users\\Gica\\AppData\\Local\\Claude-Data\\cla"
+        },
+        {
+          "name": "comet",
+          "pid": 6332,
+          "core_pct": 0.8,
+          "cmd": "\"C:\\Program Files\\Perplexity\\Comet\\Application\\comet.exe\" --type=utility --utility-sub-type=network.mojom.NetworkService --lang=en-US --service-sandbox-type=non"
+        },
+        {
+          "name": "claude",
+          "pid": 12532,
+          "core_pct": 0.8,
+          "cmd": "C:\\Users\\Gica\\AppData\\Local\\Claude-Data\\claude_pzs8sxrjxfjjc\\claude-code\\2.1.325\\806e0a45e6f5\\claude.exe --output-format stream-json --verbose --input-format st"
+        }
+      ],
+      "label": "during #33"
+    },
+    {
+      "utc": "2026-11-17T00:19:16Z",
+      "foreign_pct": 1,
+      "top": [
+        {
+          "name": "claude",
+          "pid": 12532,
+          "core_pct": 7,
+          "cmd": "C:\\Users\\Gica\\AppData\\Local\\Claude-Data\\claude_pzs8sxrjxfjjc\\claude-code\\2.1.325\\806e0a45e6f5\\claude.exe --output-format stream-json --verbose --input-format st"
+        },
+        {
+          "name": "comet",
+          "pid": 29056,
+          "core_pct": 3.9,
+          "cmd": "\"C:\\Program Files\\Perplexity\\Comet\\Application\\comet.exe\" --single-argument C:\\Users\\Gica\\Github_Clones\\NOSP-\\.dsh\\artifacts\\index.html"
+        },
+        {
+          "name": "claude",
+          "pid": 13008,
+          "core_pct": 2.3,
+          "cmd": "\"C:\\Program Files\\WindowsApps\\Claude_5.11492.5.0_x64__pzs8sxrjxfjjc\\app\\Claude.exe\" --type=gpu-process --gpu-recent-crash-count=0 --user-data-dir=\"C:\\Users\\Gica"
+        },
+        {
+          "name": "claude",
+          "pid": 27828,
+          "core_pct": 1.5,
+          "cmd": "\"C:\\Program Files\\WindowsApps\\Claude_5.11492.5.0_x64__pzs8sxrjxfjjc\\app\\Claude.exe\" --type=renderer --user-data-dir=\"C:\\Users\\Gica\\AppData\\Local\\Claude-Data\\cla"
+        },
+        {
+          "name": "comet",
+          "pid": 20992,
+          "core_pct": 0.8,
+          "cmd": "\"C:\\Program Files\\Perplexity\\Comet\\Application\\comet.exe\" --type=gpu-process --gpu-recent-crash-count=0 --no-pre-read-main-dll --start-stack-profiler --gpu-pref"
+        }
+      ],
+      "label": "during #34"
+    },
+    {
+      "utc": "2026-11-17T00:20:04Z",
+      "foreign_pct": 0.9,
+      "top": [
+        {
+          "name": "ArmouryCrate.DenoiseAI",
+          "pid": 17836,
+          "core_pct": 3.1,
+          "cmd": null
+        },
+        {
+          "name": "claude",
+          "pid": 27828,
+          "core_pct": 2.3,
+          "cmd": "\"C:\\Program Files\\WindowsApps\\Claude_5.11492.5.0_x64__pzs8sxrjxfjjc\\app\\Claude.exe\" --type=renderer --user-data-dir=\"C:\\Users\\Gica\\AppData\\Local\\Claude-Data\\cla"
+        },
+        {
+          "name": "ArmouryCrate.UserSessionHelper",
+          "pid": 12824,
+          "core_pct": 2.3,
+          "cmd": null
+        },
+        {
+          "name": "OVRServer_x64",
+          "pid": 2592,
+          "core_pct": 1.6,
+          "cmd": "1bc 204"
+        },
+        {
+          "name": "claude",
+          "pid": 13008,
+          "core_pct": 1.6,
+          "cmd": "\"C:\\Program Files\\WindowsApps\\Claude_5.11492.5.0_x64__pzs8sxrjxfjjc\\app\\Claude.exe\" --type=gpu-process --gpu-recent-crash-count=0 --user-data-dir=\"C:\\Users\\Gica"
+        }
+      ],
+      "label": "end"
+    }
+  ],
+  "sample_errors": [],
+  "check_during": [
+    "P4 load (during)",
+    "FAIL",
+    "foreign load during #1 1.5 % / during #2 0.5 % / during #3 1.5 % / during #4 1.2 % / during #5 3.7 % / during #6 3.4 % / during #7 10.8 % / during #8 27.9 % / during #9 26.3 % / during #10 20.2 % / during #11 1.9 % / during #12 0.2 % / during #13 0.7 % / during #14 0.4 % / during #15 7.5 % / during #16 0.6 % / during #17 0.2 % / during #18 0.3 % / during #19 0.4 % / during #20 0.3 % / during #21 0.5 % / during #22 0.5 % / during #23 0.4 % / during #24 1.1 % / during #25 2.7 % / during #26 0.6 % / during #27 0.2 % / during #28 0.6 % / during #29 0.3 % / during #30 0.1 % / during #31 0.7 % / during #32 0.6 % / during #33 0.6 % / during #34 1 % / end 0.9 % (limit 8 %); worst at during #8: comet 182.5 % of a core, comet 148.3 % of a core, comet 51 % of a core"
+  ],
+  "nvidia_after": {
+    "name": "NVIDIA GeForce RTX 3080 Laptop GPU",
+    "pstate": "P0",
+    "temp_c": "61",
+    "clock_mhz": "1245 MHz",
+    "clock_max_mhz": "2100 MHz",
+    "event_reasons": "0x0000000000000001",
+    "slowdown": []
+  },
+  "check_after": [
+    "P6 thermal (after run)",
+    "PASS",
+    "NVIDIA P0 61 C 1245 MHz of 2100 MHz, reasons 0x0000000000000001"
+  ]
+}

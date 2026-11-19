@@ -1,0 +1,54 @@
+@startuml
+
+!theme plain
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Segoe UI", Arial, sans-serif
+skinparam defaultFontSize 11
+skinparam roundCorner 8
+skinparam shadowing false
+
+skinparam rectangle {
+    BorderColor #0284C7
+    BackgroundColor #F0F9FF
+}
+
+skinparam package {
+    BorderColor #334155
+    BackgroundColor #F8FAFC
+    FontStyle bold
+}
+
+skinparam arrow {
+    Color #0284C7
+    FontColor #334155
+}
+
+title Idea 68: Model Tree Onion Cache (ideas 09 + onion)
+
+package "For each mesh: bunny, dragon_res4, dragon_res3" {
+    rectangle "<b>datasets + labels</b>\n1024 views x 64 rays\ndepth-3 label trees" as data
+    rectangle "<b>train</b>\nidea 09's model, seeds 1337, 7, 42\n256 views held out" as train
+    rectangle "<b>rollouts</b>\ndepth-2 tree of the model\non every view" as roll
+}
+
+package "Cache, per seed" {
+    rectangle "<b>Calibrate d_max</b>\n15 % of training views\ncache from the other 85 %\n10 quantiles, lowest merged cost" as calib
+    rectangle "<b>Held-out view</b>\n5 nearest cached keys\nhit: nearest distance <= d_max\nand one root axis" as look
+    rectangle "<b>Hit</b>\nuse the nearest cached tree" as hit
+    rectangle "<b>Miss</b>\nuse the model's own tree" as miss
+}
+
+rectangle "<b>Gate</b>\nmerged / SAH <= 1 on held-out views\nand CI upper end < 1\non every mesh" as gate #DCFCE7
+rectangle "<b>Reported, not gated</b>\nhit rate, model only / SAH,\nper seed, degenerate views" as report #FEF3C7
+
+data --> train
+train --> roll
+roll --> calib
+calib --> look
+look --> hit
+look --> miss
+hit --> gate
+miss --> gate
+look ..> report
+
+@enduml

@@ -31,22 +31,10 @@
 #include <cstdlib>
 #include <cstring>
 
-// Vendored Raylib headers last and under a diagnostic shield so their
-// -Wall/-Wextra noise cannot leak into this TU (CMake also marks the include
-// dir SYSTEM). The nosp header pulls raylib.h/raymath.h transitively via
-// nosp/Core.hpp, so it sits inside the shield too. GCC needs the explicit
-// -Wmissing-field-initializers name here (raymath.h `{ 0 }` aggregate inits);
-// group names alone do not suppress it. The shield covers only the includes,
-// while demo code compiles under the normal warning set.
-#pragma GCC diagnostic push
-#pragma GCC diagnostic ignored "-Wall"
-#pragma GCC diagnostic ignored "-Wextra"
-#pragma GCC diagnostic ignored "-Wmissing-field-initializers"
 #include "nosp/render/ViewerPresets.hpp"
 #include "nosp/render/example/SceneDraw.hpp"
 #include "raylib.h"
 #include "raymath.h"
-#pragma GCC diagnostic pop
 
 using nosp::render::IViewerPreset;
 using nosp::render::TelemetryMetrics;

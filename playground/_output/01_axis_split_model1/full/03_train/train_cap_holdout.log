@@ -1,39 +1,44 @@
-[model1] dataset=C:\Users\silent\Github\NOSP-\playground\_cache\datasets\bunny_v1000_r64_seed1337_shells0.4-0.6-1-2-4-8.nospds strategy=cap_holdout seed=1337 split train/val/test=4080/1020/900 loss=expected_cost device=cpu
+[model1] dataset=C:\Users\Gica\Github_Clones\NOSP-\playground\_cache\datasets\bunny_v1000_r64_seed1337_shells0.4-0.6-1-2-4-8.nospds strategy=cap_holdout seed=1337 split train/val/test=4080/1020/900 loss=expected_cost device=cpu
 [model1] train: bestT mean=0.500 std=0.170 near-tie=96.4% | MAE(constant)=0.1406 MAE(soft expectation)=0.0008 | gate 0.05 beats the trivial predictor
 [model1] val: bestT mean=0.498 std=0.173 near-tie=96.5% | MAE(constant)=0.1434 MAE(soft expectation)=0.0008 | gate 0.05 beats the trivial predictor
 [model1] test: bestT mean=0.456 std=0.158 near-tie=97.8% | MAE(constant)=0.1333 MAE(soft expectation)=0.0011 | gate 0.05 beats the trivial predictor
-[model1] run dir: C:\Users\silent\Github\NOSP-\playground\_output\01_axis_split_model1\full\03_train\cap_holdout\model1_cost_aware_20261018-004642
-[model1] epochs=105 best_epoch=75 best_val_expected_cost_ratio=1.0145834829293046
+[model1] run dir: C:\Users\Gica\Github_Clones\NOSP-\playground\_output\01_axis_split_model1\full\03_train\cap_holdout\model1_cost_aware_20261105-150044
+[model1] epochs=112 best_epoch=82 best_val_expected_cost_ratio=1.0149464588539272
 [model1] test split:
-    axis accuracy : 0.4544  (gate > 0.90)
-    offset MAE    : 0.1413  (gate < 0.05)
-    expected cost : 1.0226 x C_best (oracle 1.0166)
+    axis accuracy : 0.4511  (gate > 0.90)
+    offset MAE    : 0.1392  (gate < 0.05)
+    expected cost : 1.0216 x C_best (oracle 1.0153)
+    cost / C_SAH  : model 1.0083, best constant cell 0.9953 (regret +0.0130)
 [model1] gates: FAIL
-[model1] dataset=C:\Users\silent\Github\NOSP-\playground\_cache\datasets\bunny_v1000_r64_seed1337_shells0.4-0.6-1-2-4-8.nospds strategy=cap_holdout seed=2024 split train/val/test=4080/1020/900 loss=expected_cost device=cpu
+[model1] dataset=C:\Users\Gica\Github_Clones\NOSP-\playground\_cache\datasets\bunny_v1000_r64_seed1337_shells0.4-0.6-1-2-4-8.nospds strategy=cap_holdout seed=2024 split train/val/test=4080/1020/900 loss=expected_cost device=cpu
 [model1] train: bestT mean=0.500 std=0.170 near-tie=96.4% | MAE(constant)=0.1406 MAE(soft expectation)=0.0008 | gate 0.05 beats the trivial predictor
 [model1] val: bestT mean=0.498 std=0.173 near-tie=96.5% | MAE(constant)=0.1434 MAE(soft expectation)=0.0008 | gate 0.05 beats the trivial predictor
 [model1] test: bestT mean=0.456 std=0.158 near-tie=97.8% | MAE(constant)=0.1333 MAE(soft expectation)=0.0011 | gate 0.05 beats the trivial predictor
-[model1] run dir: C:\Users\silent\Github\NOSP-\playground\_output\01_axis_split_model1\full\03_train\cap_holdout\model1_cost_aware_20261018-004752
-[model1] epochs=118 best_epoch=88 best_val_expected_cost_ratio=1.0150112488690544
+[model1] run dir: C:\Users\Gica\Github_Clones\NOSP-\playground\_output\01_axis_split_model1\full\03_train\cap_holdout\model1_cost_aware_20261105-150147
+[model1] epochs=113 best_epoch=83 best_val_expected_cost_ratio=1.0151330125098135
 [model1] test split:
-    axis accuracy : 0.3956  (gate > 0.90)
-    offset MAE    : 0.1419  (gate < 0.05)
-    expected cost : 1.0224 x C_best (oracle 1.0157)
+    axis accuracy : 0.4244  (gate > 0.90)
+    offset MAE    : 0.1402  (gate < 0.05)
+    expected cost : 1.0222 x C_best (oracle 1.0160)
+    cost / C_SAH  : model 1.0089, best constant cell 0.9953 (regret +0.0137)
 [model1] gates: FAIL
-[model1] dataset=C:\Users\silent\Github\NOSP-\playground\_cache\datasets\bunny_v1000_r64_seed1337_shells0.4-0.6-1-2-4-8.nospds strategy=cap_holdout seed=7 split train/val/test=4080/1020/900 loss=expected_cost device=cpu
+[model1] dataset=C:\Users\Gica\Github_Clones\NOSP-\playground\_cache\datasets\bunny_v1000_r64_seed1337_shells0.4-0.6-1-2-4-8.nospds strategy=cap_holdout seed=7 split train/val/test=4080/1020/900 loss=expected_cost device=cpu
 [model1] train: bestT mean=0.500 std=0.170 near-tie=96.4% | MAE(constant)=0.1406 MAE(soft expectation)=0.0008 | gate 0.05 beats the trivial predictor
 [model1] val: bestT mean=0.498 std=0.173 near-tie=96.5% | MAE(constant)=0.1434 MAE(soft expectation)=0.0008 | gate 0.05 beats the trivial predictor
 [model1] test: bestT mean=0.456 std=0.158 near-tie=97.8% | MAE(constant)=0.1333 MAE(soft expectation)=0.0011 | gate 0.05 beats the trivial predictor
-[model1] run dir: C:\Users\silent\Github\NOSP-\playground\_output\01_axis_split_model1\full\03_train\cap_holdout\model1_cost_aware_20261018-004928
-[model1] epochs=152 best_epoch=122 best_val_expected_cost_ratio=1.015075335783117
+[model1] run dir: C:\Users\Gica\Github_Clones\NOSP-\playground\_output\01_axis_split_model1\full\03_train\cap_holdout\model1_cost_aware_20261105-150252
+[model1] epochs=93 best_epoch=63 best_val_expected_cost_ratio=1.0159438451131184
 [model1] test split:
-    axis accuracy : 0.3244  (gate > 0.90)
-    offset MAE    : 0.1476  (gate < 0.05)
-    expected cost : 1.0252 x C_best (oracle 1.0175)
+    axis accuracy : 0.4244  (gate > 0.90)
+    offset MAE    : 0.1420  (gate < 0.05)
+    expected cost : 1.0237 x C_best (oracle 1.0161)
+    cost / C_SAH  : model 1.0105, best constant cell 0.9953 (regret +0.0152)
 [model1] gates: FAIL
 [model1] seed sweep (test split):
-    axis accuracy  0.3915 +- 0.0532 (min 0.3244, max 0.4544)
-    offset MAE     0.1436 +- 0.0028 (min 0.1413, max 0.1476)
-    E[C]/C_best    1.0234 +- 0.0013 (min 1.0224, max 1.0252)
+    axis accuracy  0.4333 +- 0.0126 (min 0.4244, max 0.4511)
+    offset MAE     0.1405 +- 0.0012 (min 0.1392, max 0.1420)
+    E[C]/C_best    1.0225 +- 0.0009 (min 1.0216, max 1.0237)
+    cost / C_SAH   1.0092 +- 0.0009 (min 1.0083, max 1.0105)
+    regret vs const 0.0140 +- 0.0009 (min 0.0130, max 0.0152)
 [model1] gates: 0/3 seeds pass
-[model1] wrote C:\Users\silent\Github\NOSP-\playground\_output\01_axis_split_model1\full\03_train\cap_holdout\model1_seed_sweep_1337-3seeds.json
+[model1] wrote C:\Users\Gica\Github_Clones\NOSP-\playground\_output\01_axis_split_model1\full\03_train\cap_holdout\model1_seed_sweep_1337-3seeds.json

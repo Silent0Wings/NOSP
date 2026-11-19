@@ -1,0 +1,24 @@
+{\small\setlength{\tabcolsep}{3pt}
+\begin{longtable}{>{\raggedright\arraybackslash}p{0.17\linewidth}>{\raggedright\arraybackslash}p{0.13\linewidth}>{\raggedright\arraybackslash}p{0.19\linewidth}>{\raggedright\arraybackslash}p{0.09\linewidth}>{\raggedright\arraybackslash}p{0.09\linewidth}>{\raggedright\arraybackslash}p{0.13\linewidth}>{\raggedright\arraybackslash}p{0.09\linewidth}}
+\caption{kNN and the onion} \\
+\toprule
+Idea & Baseline & Gate & Value & Margin & Verdict & Integrity \\
+\midrule
+\endfirsthead
+\toprule
+Idea & Baseline & Gate & Value & Margin & Verdict & Integrity \\
+\midrule
+\endhead
+\midrule
+\multicolumn{7}{r}{\emph{continued on next page}} \\
+\endfoot
+\bottomrule
+\endlastfoot
+28 knn warm start split search & Best single structure & mean\_\allowbreak{}evaluated\_\allowbreak{}frac $\leq$ 0.15; pass\_\allowbreak{}nonflat\_\allowbreak{}frac $\geq$ 0.95; beats\_\allowbreak{}global\_\allowbreak{}pp $\geq$ 10; speedup\_\allowbreak{}p50 $\geq$ 4 & not comparable & -- & FAIL & OK \\
+29 knn confidence gate & Other & precision\_\allowbreak{}nonflat $\geq$ 0.97; coverage\_\allowbreak{}nonflat $\geq$ 0.35; coverage\_\allowbreak{}gain\_\allowbreak{}pp $\geq$ 10 & not comparable & -- & FAIL & OK \\
+30 knn active labelling & Other & gap\_\allowbreak{}to\_\allowbreak{}full\_\allowbreak{}pp $\leq$ 2; lead\_\allowbreak{}over\_\allowbreak{}fib\_\allowbreak{}pp $\geq$ 5 & not comparable & -- & FAIL & REVIEW \\
+31 knn cross mesh transfer & SAH & eta\_\allowbreak{}pooled $\geq$ 0.2; cost\_\allowbreak{}ratio $\leq$ 1.05 & not comparable & -- & FAIL & REVIEW \\
+32 onion knn prototype solver & Best constant & precision\_\allowbreak{}nonflat $\geq$ 0.97; hit\_\allowbreak{}rate\_\allowbreak{}nonflat $\geq$ 0.35; invariant\_\allowbreak{}ok $\geq$ 1; path\_\allowbreak{}skip\_\allowbreak{}gain\_\allowbreak{}pp $\geq$ 10; path\_\allowbreak{}pct\_\allowbreak{}pass\_\allowbreak{}ok $\geq$ 1 & not comparable & -- & FAIL & OK \\
+36 onion kmedoids prototype solver & Best constant & precision\_\allowbreak{}nonflat $\geq$ 0.97; hit\_\allowbreak{}rate\_\allowbreak{}nonflat $\geq$ 0.35; path\_\allowbreak{}skip\_\allowbreak{}gain\_\allowbreak{}pp $\geq$ 10; path\_\allowbreak{}pct\_\allowbreak{}pass\_\allowbreak{}ok $\geq$ 1 & not comparable & -- & FAIL & OK \\
+\end{longtable}
+}

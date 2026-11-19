@@ -11,58 +11,81 @@
     "max": 1.0
   },
   "offset_mae": {
-    "mean": 0.06637461567366565,
-    "std": 0.01932171992065432,
-    "min": 0.048581094808048675,
-    "max": 0.09323067042562697
+    "mean": 0.10137969787474033,
+    "std": 0.022918210963630187,
+    "min": 0.07007659713427226,
+    "max": 0.12430816405349307
   },
   "expected_cost_ratio": {
-    "mean": 1.0412294811672635,
-    "std": 0.005966286508518845,
-    "min": 1.0345952606201172,
-    "max": 1.0490615887112087
+    "mean": 1.1861192116913972,
+    "std": 0.1976851361532364,
+    "min": 1.0395211950937906,
+    "max": 1.4655756494734022
   },
-  "passing_seeds": 1,
+  "cost_ratio_sah": {
+    "mean": 1.0669802814059788,
+    "std": 0.17932933993072275,
+    "min": 0.9345837717586093,
+    "max": 1.3205068347189162
+  },
+  "regret_vs_best_constant": {
+    "mean": 0.1603960122002495,
+    "std": 0.17932933993072275,
+    "min": 0.027999502552880084,
+    "max": 0.41392256551318696
+  },
+  "passing_seeds": 0,
   "runs": [
     {
       "seed": 1337,
-      "run_dir": "C:\\Users\\silent\\Github\\NOSP-\\playground\\_output\\20_axis_split_model1_hdc_4bands\\full\\03_train\\cap_holdout\\model1_cost_aware_20261018-035638",
-      "epochs": 187,
-      "best_epoch": 157,
-      "passed": true,
-      "failures": [],
+      "run_dir": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\20_axis_split_model1_hdc_4bands\\full\\03_train\\cap_holdout\\model1_cost_aware_20261105-134354",
+      "epochs": 41,
+      "best_epoch": 11,
+      "passed": false,
+      "failures": [
+        "offset MAE 0.0701 is not < 0.05"
+      ],
       "axis_accuracy": 1.0,
-      "offset_mae": 0.048581094808048675,
-      "expected_cost_ratio": 1.0400315941704643,
-      "oracle_cost_ratio": 1.040027354558309
+      "offset_mae": 0.07007659713427226,
+      "expected_cost_ratio": 1.4655756494734022,
+      "oracle_cost_ratio": 1.055304831398858,
+      "cost_ratio_sah": 1.3205068347189162,
+      "best_constant_cost_ratio_sah": 0.9065842692057292,
+      "regret_vs_best_constant": 0.41392256551318696
     },
     {
       "seed": 2024,
-      "run_dir": "C:\\Users\\silent\\Github\\NOSP-\\playground\\_output\\20_axis_split_model1_hdc_4bands\\full\\03_train\\cap_holdout\\model1_cost_aware_20261018-040137",
-      "epochs": 136,
-      "best_epoch": 106,
+      "run_dir": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\20_axis_split_model1_hdc_4bands\\full\\03_train\\cap_holdout\\model1_cost_aware_20261105-134417",
+      "epochs": 103,
+      "best_epoch": 73,
       "passed": false,
       "failures": [
-        "offset MAE 0.0573 is not < 0.05"
+        "offset MAE 0.1098 is not < 0.05"
       ],
       "axis_accuracy": 1.0,
-      "offset_mae": 0.0573120817873213,
-      "expected_cost_ratio": 1.0345952606201172,
-      "oracle_cost_ratio": 1.0345698091718885
+      "offset_mae": 0.10975433243645562,
+      "expected_cost_ratio": 1.0395211950937906,
+      "oracle_cost_ratio": 1.0350907029045953,
+      "cost_ratio_sah": 0.9345837717586093,
+      "best_constant_cost_ratio_sah": 0.9065842692057292,
+      "regret_vs_best_constant": 0.027999502552880084
     },
     {
       "seed": 7,
-      "run_dir": "C:\\Users\\silent\\Github\\NOSP-\\playground\\_output\\20_axis_split_model1_hdc_4bands\\full\\03_train\\cap_holdout\\model1_cost_aware_20261018-040513",
-      "epochs": 101,
-      "best_epoch": 71,
+      "run_dir": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\20_axis_split_model1_hdc_4bands\\full\\03_train\\cap_holdout\\model1_cost_aware_20261105-134515",
+      "epochs": 31,
+      "best_epoch": 1,
       "passed": false,
       "failures": [
-        "offset MAE 0.0932 is not < 0.05"
+        "offset MAE 0.1243 is not < 0.05"
       ],
       "axis_accuracy": 1.0,
-      "offset_mae": 0.09323067042562697,
-      "expected_cost_ratio": 1.0490615887112087,
-      "oracle_cost_ratio": 1.0480061229070028
+      "offset_mae": 0.12430816405349307,
+      "expected_cost_ratio": 1.0532607905069986,
+      "oracle_cost_ratio": 1.0518399397532145,
+      "cost_ratio_sah": 0.9458502377404107,
+      "best_constant_cost_ratio_sah": 0.9065842692057292,
+      "regret_vs_best_constant": 0.03926596853468145
     }
   ]
 }

@@ -1,0 +1,114 @@
+{
+ "_comment": "Idea 144 (rework of idea 71, owner request 2026-11-16). CODED, NOT RUN. gate: owner proposal accepted, item 64 (owner_decisions item 64, 2026-11-16): the deciding gate is the former proposal; idea 71's gate is kept as original_gate and printed as a reported reading. Do not change after the first full run.",
+ "gate_status": "gate: owner proposal accepted, item 64 (owner_decisions item 64, 2026-11-16)",
+ "gate": "for every mesh (bunny, dragon_res4, dragon_res3), taking the worst of 3 k-means seeds: a mesh with headroom (per-view ceiling at least 0.5 % under the best single on its interleaved training views) must have, on the seen directions (interleaved), pooled table-pick cost / pooled best-single-structure cost < 1 with the upper bound of its 95 % bootstrap CI < 1, and on the unseen directions (cap_holdout) a ratio <= 1.0 (do no harm); a mesh without headroom must have both ratios <= 1.0 and is reported as 'no headroom'",
+ "gate_bound": 1.0,
+ "gate_rule": {
+  "_comment": "The accepted gate's parameters (the former gate_proposal; owner_decisions item 64). The headroom mark is min_headroom on the seen split's training views.",
+  "seen_split": "interleaved",
+  "unseen_split": "cap_holdout",
+  "harm_bound": 1.0
+ },
+ "original_gate": {
+  "_comment": "Idea 71's gate with the table pick. No longer deciding (item 64): printed in the summary as 'original gate reading (idea 71's, not the verdict)'. gated_split and gate_bound are its parameters.",
+  "text": "for every mesh (bunny, dragon_res4, dragon_res3), taking the worst of 3 k-means seeds: on the held-out unseen directions (cap_holdout), pooled table-pick cost / pooled best-single-structure cost < 1, and the upper bound of its 95 % bootstrap CI, resampling whole directions, < 1"
+ },
+ "upstream": {
+  "idea": "65_structure_bucket_table",
+  "run": "full",
+  "poses": "01_poses/{mesh}_poses.csv",
+  "sidecar": "02_select/{mesh}/structures.nospstruct"
+ },
+ "timing": {
+  "idea": "55_speed_quality_pareto_policy",
+  "verdict": "full/verdict.json",
+  "key_format": "ms_per_composite_unit_{entrant}",
+  "priced_mesh": "bunny",
+  "alias": {
+   "default-sah": "flatbvh-sah"
+  },
+  "seed": 1,
+  "warmup": 5,
+  "repeats": 20,
+  "inner": 64,
+  "order_seed": 1
+ },
+ "datasets": {
+  "bunny": "bunny_v1000_r64_seed1337_shells0.4-0.6-1-2-4-8.nospds",
+  "dragon_res4": "dragon_res4_v1000_r64_seed1337_shells0.4-0.6-1-2-4-8.nospds",
+  "dragon_res3": "dragon_res3_v1000_r64_seed1337_shells0.4-0.6-1-2-4-8.nospds"
+ },
+ "dataset_dir": "playground/_cache/datasets",
+ "meshes": {
+  "bunny": null,
+  "dragon_res4": {
+   "path": "external/3d/dragon_res4.obj.txt",
+   "sha256": "11a9ab798e58bed0fca93b9f64968fde9fc98961293a8c33762cc8f026456313"
+  },
+  "dragon_res3": {
+   "path": "external/3d/dragon_res3.obj.txt",
+   "sha256": "125311bc4a43e5c7c0ff1693e692727283674d8d06af5a72c11d54507baf9eed"
+  }
+ },
+ "splits": [
+  "interleaved",
+  "cap_holdout"
+ ],
+ "gated_split": "cap_holdout",
+ "seeds": [
+  1,
+  2,
+  3
+ ],
+ "default_column": "default-sah",
+ "entrants": [
+  "bruteforce",
+  "bvh-index",
+  "tinybvh",
+  "flatbvh-sah",
+  "uniform-grid",
+  "rtree",
+  "pca-oriented"
+ ],
+ "eye_match_tolerance": 1e-05,
+ "shells": "0.4,0.6,1,2,4,8",
+ "directions_per_shell": 1000,
+ "kmeans_iters": 25,
+ "k_candidates": [
+  4,
+  8,
+  16,
+  32,
+  64,
+  128
+ ],
+ "_k_comment": "k is the largest candidate whose fit leaves every cluster at least min_views_per_cluster training views and no empty cluster. 48 = 8 directions x 6 shells. Keys only; no cost is read to choose k.",
+ "min_views_per_cluster": 48,
+ "k_reference": 64,
+ "_k_reference_comment": "Idea 71's k, fitted beside the chosen k for the density report and the reported kmeans71 arm.",
+ "abstain_factor": 1.0,
+ "_abstain_comment": "A key farther from its nearest centre than abstain_factor x that cluster's largest training-member distance takes the best single. Fixed here, never tuned on held-out views.",
+ "table_cells_per_side": 16,
+ "_table_comment": "16 per side = 6 x 256 direction cells, x 6 distance bands (one per shell) = 9216 int32 entries (36 KB).",
+ "min_headroom": 0.005,
+ "bootstrap_resamples": 10000,
+ "bootstrap_seed": 20261108,
+ "ci_level": 0.95,
+ "quick_stride": 5,
+ "quick_k_candidates": [
+  4,
+  8
+ ],
+ "quick_k_reference": 8,
+ "quick_min_views_per_cluster": 12,
+ "quick_bootstrap_resamples": 200,
+ "pins": {
+  "playground/71_structure_kmeans_swap/scripts/swap_core.py": "5551e2f0aa7fd2daa91309a04853b32487fc6ae2f2a6bf516b02bea7e61b75c8",
+  "playground/141_selection_calibrated_fallback/scripts/decision_timing.py": "209d9b757595859411501d058885ed134da68576916edacc22514d51f4acbd49",
+  "playground/65_structure_bucket_table/scripts/table_core.py": "6306269539ce0491d8fadb0e6b747bf62f1acd8c7a9112b100377e9cbaa21f92",
+  "playground/56_classifier_vs_sah/scripts/classifier_core.py": "1a6034337ab47667a3757a9244d29889dcb44f7242671c8426b5e8f48e40edd9",
+  "playground/46_per_view_selection_regret_loss/scripts/selector_core.py": "bc07c09aa1c724d2f489397cc33a105febe79c06139361b1302cf61ac87bf547",
+  "tool_sha256": "fdda5dd985575fe3f6c96dca0c991e9084f8ca08480ba530085e70fa4cc9fc5c"
+ },
+ "_pins_comment": "Empty until the main session fills them (sha256 of each file, and of build-variants/x141/bin/nosp_x141_decision_timing.exe). Each pin is empty or 64 lowercase hex; a filled pin must match."
+}

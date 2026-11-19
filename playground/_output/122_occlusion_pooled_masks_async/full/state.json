@@ -1,0 +1,1477 @@
+{
+  "fingerprint": "ba9f1fc78eb77e63",
+  "config_fingerprint": "27902d4e4b73f94a",
+  "stages": {
+    "source": {
+      "outputs": {
+        "meshes": {
+          "T100k_3": {
+            "triangles": 86431,
+            "fovy": 45.0,
+            "tier": "T100k",
+            "rig_centre": [
+              0.831250012,
+              0.5,
+              0.897623479
+            ],
+            "distances": [
+              7.9432435,
+              15.886487,
+              31.772974
+            ],
+            "mesh_args": [
+              "--mesh",
+              "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\95_occlusion_mesh_size_tiers\\full\\04_merge\\T100k_3.obj"
+            ],
+            "groups": "playground/_output/95_occlusion_mesh_size_tiers/full/07_prepare/T100k_3/groups.csv"
+          },
+          "T100k_1": {
+            "triangles": 92507,
+            "fovy": 45.0,
+            "tier": "T100k",
+            "rig_centre": [
+              1.04999995,
+              0.5,
+              0.490914166
+            ],
+            "distances": [
+              7.58688927,
+              15.1737785,
+              30.3475571
+            ],
+            "mesh_args": [
+              "--mesh",
+              "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\95_occlusion_mesh_size_tiers\\full\\04_merge\\T100k_1.obj"
+            ],
+            "groups": "playground/_output/95_occlusion_mesh_size_tiers/full/07_prepare/T100k_1/groups.csv"
+          },
+          "T100k_2": {
+            "triangles": 120414,
+            "fovy": 45.0,
+            "tier": "T100k",
+            "rig_centre": [
+              0.925714493,
+              0.5,
+              0.799370766
+            ],
+            "distances": [
+              7.94150734,
+              15.8830147,
+              31.7660294
+            ],
+            "mesh_args": [
+              "--mesh",
+              "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\95_occlusion_mesh_size_tiers\\full\\04_merge\\T100k_2.obj"
+            ],
+            "groups": "playground/_output/95_occlusion_mesh_size_tiers/full/07_prepare/T100k_2/groups.csv"
+          },
+          "T250k_3": {
+            "triangles": 202027,
+            "fovy": 45.0,
+            "tier": "T250k",
+            "rig_centre": [
+              2.01646638,
+              0.5,
+              1.60000002
+            ],
+            "distances": [
+              15.7601528,
+              31.5203056,
+              63.0406113
+            ],
+            "mesh_args": [
+              "--mesh",
+              "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\95_occlusion_mesh_size_tiers\\full\\04_merge\\T250k_3.obj"
+            ],
+            "groups": "playground/_output/95_occlusion_mesh_size_tiers/full/07_prepare/T250k_3/groups.csv"
+          },
+          "T250k_2": {
+            "triangles": 208739,
+            "fovy": 45.0,
+            "tier": "T250k",
+            "rig_centre": [
+              1.51589644,
+              0.5,
+              1.36745358
+            ],
+            "distances": [
+              12.6326571,
+              25.2653141,
+              50.5306282
+            ],
+            "mesh_args": [
+              "--mesh",
+              "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\95_occlusion_mesh_size_tiers\\full\\04_merge\\T250k_2.obj"
+            ],
+            "groups": "playground/_output/95_occlusion_mesh_size_tiers/full/07_prepare/T250k_2/groups.csv"
+          },
+          "T250k_1": {
+            "triangles": 210815,
+            "fovy": 45.0,
+            "tier": "T250k",
+            "rig_centre": [
+              1.04999995,
+              0.5,
+              0.832540572
+            ],
+            "distances": [
+              8.59609127,
+              17.1921825,
+              34.3843651
+            ],
+            "mesh_args": [
+              "--mesh",
+              "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\95_occlusion_mesh_size_tiers\\full\\04_merge\\T250k_1.obj"
+            ],
+            "groups": "playground/_output/95_occlusion_mesh_size_tiers/full/07_prepare/T250k_1/groups.csv"
+          },
+          "T500k_3": {
+            "triangles": 402375,
+            "fovy": 45.0,
+            "tier": "T500k",
+            "rig_centre": [
+              2.1500001,
+              0.5,
+              2.02765393
+            ],
+            "distances": [
+              18.0144157,
+              36.0288315,
+              72.057663
+            ],
+            "mesh_args": [
+              "--mesh",
+              "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\95_occlusion_mesh_size_tiers\\full\\04_merge\\T500k_3.obj"
+            ],
+            "groups": "playground/_output/95_occlusion_mesh_size_tiers/full/07_prepare/T500k_3/groups.csv"
+          },
+          "T500k_1": {
+            "triangles": 403068,
+            "fovy": 45.0,
+            "tier": "T500k",
+            "rig_centre": [
+              2.1500001,
+              0.5,
+              1.60000002
+            ],
+            "distances": [
+              16.3853474,
+              32.7706947,
+              65.5413895
+            ],
+            "mesh_args": [
+              "--mesh",
+              "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\95_occlusion_mesh_size_tiers\\full\\04_merge\\T500k_1.obj"
+            ],
+            "groups": "playground/_output/95_occlusion_mesh_size_tiers/full/07_prepare/T500k_1/groups.csv"
+          },
+          "T500k_2": {
+            "triangles": 439678,
+            "fovy": 45.0,
+            "tier": "T500k",
+            "rig_centre": [
+              2.1500001,
+              0.5,
+              2.1500001
+            ],
+            "distances": [
+              18.5197735,
+              37.039547,
+              74.0790939
+            ],
+            "mesh_args": [
+              "--mesh",
+              "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\95_occlusion_mesh_size_tiers\\full\\04_merge\\T500k_2.obj"
+            ],
+            "groups": "playground/_output/95_occlusion_mesh_size_tiers/full/07_prepare/T500k_2/groups.csv"
+          }
+        },
+        "order": [
+          "T100k_3",
+          "T100k_1",
+          "T100k_2",
+          "T250k_3",
+          "T250k_2",
+          "T250k_1",
+          "T500k_3",
+          "T500k_1",
+          "T500k_2"
+        ],
+        "prep": {
+          "T100k_3": {
+            "unit_radius": 3.97162175,
+            "cap_min_y": 0.722545477824895,
+            "covering_radius_rad": 0.48621442567157147
+          },
+          "T100k_1": {
+            "unit_radius": 3.79344463,
+            "cap_min_y": 0.7225454499123817,
+            "covering_radius_rad": 0.48621442567157147
+          },
+          "T100k_2": {
+            "unit_radius": 3.97075367,
+            "cap_min_y": 0.7225454566509116,
+            "covering_radius_rad": 0.48621442567157147
+          },
+          "T250k_3": {
+            "unit_radius": 7.88007641,
+            "cap_min_y": 0.7225454637308147,
+            "covering_radius_rad": 0.48621442567157147
+          },
+          "T250k_2": {
+            "unit_radius": 6.31632853,
+            "cap_min_y": 0.7225454484768673,
+            "covering_radius_rad": 0.48621442567157147
+          },
+          "T250k_1": {
+            "unit_radius": 4.29804564,
+            "cap_min_y": 0.7225454299714853,
+            "covering_radius_rad": 0.48621442567157147
+          },
+          "T500k_3": {
+            "unit_radius": 9.00720787,
+            "cap_min_y": 0.7225454524963889,
+            "covering_radius_rad": 0.48621442567157147
+          },
+          "T500k_1": {
+            "unit_radius": 8.19267368,
+            "cap_min_y": 0.7225454450218143,
+            "covering_radius_rad": 0.48621442567157147
+          },
+          "T500k_2": {
+            "unit_radius": 9.25988674,
+            "cap_min_y": 0.7225454598337553,
+            "covering_radius_rad": 0.48621442567157147
+          }
+        },
+        "trained": {
+          "T100k_3": {
+            "1337": {
+              "onnx": "playground/_output/136_occlusion_node_pruning_cap_usable/full/05_train/T100k_3/seed1337/node_net_seed1337.onnx",
+              "tau": 0.0022661983966827393
+            },
+            "2024": {
+              "onnx": "playground/_output/136_occlusion_node_pruning_cap_usable/full/05_train/T100k_3/seed2024/node_net_seed2024.onnx",
+              "tau": 0.002994328737258911
+            },
+            "7": {
+              "onnx": "playground/_output/136_occlusion_node_pruning_cap_usable/full/05_train/T100k_3/seed7/node_net_seed7.onnx",
+              "tau": 0.0001977682113647461
+            }
+          },
+          "T100k_1": {
+            "1337": {
+              "onnx": "playground/_output/136_occlusion_node_pruning_cap_usable/full/05_train/T100k_1/seed1337/node_net_seed1337.onnx",
+              "tau": 1.564621925354004e-05
+            },
+            "2024": {
+              "onnx": "playground/_output/136_occlusion_node_pruning_cap_usable/full/05_train/T100k_1/seed2024/node_net_seed2024.onnx",
+              "tau": 2.104043960571289e-05
+            },
+            "7": {
+              "onnx": "playground/_output/136_occlusion_node_pruning_cap_usable/full/05_train/T100k_1/seed7/node_net_seed7.onnx",
+              "tau": 9.804964065551758e-05
+            }
+          },
+          "T100k_2": {
+            "1337": {
+              "onnx": "playground/_output/136_occlusion_node_pruning_cap_usable/full/05_train/T100k_2/seed1337/node_net_seed1337.onnx",
+              "tau": 0.008554279804229736
+            },
+            "2024": {
+              "onnx": "playground/_output/136_occlusion_node_pruning_cap_usable/full/05_train/T100k_2/seed2024/node_net_seed2024.onnx",
+              "tau": 0.006426632404327393
+            },
+            "7": {
+              "onnx": "playground/_output/136_occlusion_node_pruning_cap_usable/full/05_train/T100k_2/seed7/node_net_seed7.onnx",
+              "tau": 0.00393223762512207
+            }
+          },
+          "T250k_3": {
+            "1337": {
+              "onnx": "playground/_output/136_occlusion_node_pruning_cap_usable/full/05_train/T250k_3/seed1337/node_net_seed1337.onnx",
+              "tau": 0.0030353665351867676
+            },
+            "2024": {
+              "onnx": "playground/_output/136_occlusion_node_pruning_cap_usable/full/05_train/T250k_3/seed2024/node_net_seed2024.onnx",
+              "tau": 0.004088640213012695
+            },
+            "7": {
+              "onnx": "playground/_output/136_occlusion_node_pruning_cap_usable/full/05_train/T250k_3/seed7/node_net_seed7.onnx",
+              "tau": 0.002373993396759033
+            }
+          },
+          "T250k_2": {
+            "1337": {
+              "onnx": "playground/_output/136_occlusion_node_pruning_cap_usable/full/05_train/T250k_2/seed1337/node_net_seed1337.onnx",
+              "tau": 0.005285471677780151
+            },
+            "2024": {
+              "onnx": "playground/_output/136_occlusion_node_pruning_cap_usable/full/05_train/T250k_2/seed2024/node_net_seed2024.onnx",
+              "tau": 0.0023972392082214355
+            },
+            "7": {
+              "onnx": "playground/_output/136_occlusion_node_pruning_cap_usable/full/05_train/T250k_2/seed7/node_net_seed7.onnx",
+              "tau": 0.00735887885093689
+            }
+          },
+          "T250k_1": {
+            "1337": {
+              "onnx": "playground/_output/136_occlusion_node_pruning_cap_usable/full/05_train/T250k_1/seed1337/node_net_seed1337.onnx",
+              "tau": 0.007939070463180542
+            },
+            "2024": {
+              "onnx": "playground/_output/136_occlusion_node_pruning_cap_usable/full/05_train/T250k_1/seed2024/node_net_seed2024.onnx",
+              "tau": 0.008501827716827393
+            },
+            "7": {
+              "onnx": "playground/_output/136_occlusion_node_pruning_cap_usable/full/05_train/T250k_1/seed7/node_net_seed7.onnx",
+              "tau": 0.005791991949081421
+            }
+          },
+          "T500k_3": {
+            "1337": {
+              "onnx": "playground/_output/136_occlusion_node_pruning_cap_usable/full/05_train/T500k_3/seed1337/node_net_seed1337.onnx",
+              "tau": 0.007510483264923096
+            },
+            "2024": {
+              "onnx": "playground/_output/136_occlusion_node_pruning_cap_usable/full/05_train/T500k_3/seed2024/node_net_seed2024.onnx",
+              "tau": 0.0045472681522369385
+            },
+            "7": {
+              "onnx": "playground/_output/136_occlusion_node_pruning_cap_usable/full/05_train/T500k_3/seed7/node_net_seed7.onnx",
+              "tau": 0.007127612829208374
+            }
+          },
+          "T500k_1": {
+            "1337": {
+              "onnx": "playground/_output/136_occlusion_node_pruning_cap_usable/full/05_train/T500k_1/seed1337/node_net_seed1337.onnx",
+              "tau": 0.0020250678062438965
+            },
+            "2024": {
+              "onnx": "playground/_output/136_occlusion_node_pruning_cap_usable/full/05_train/T500k_1/seed2024/node_net_seed2024.onnx",
+              "tau": 0.0021860897541046143
+            },
+            "7": {
+              "onnx": "playground/_output/136_occlusion_node_pruning_cap_usable/full/05_train/T500k_1/seed7/node_net_seed7.onnx",
+              "tau": 0.0026874840259552
+            }
+          },
+          "T500k_2": {
+            "1337": {
+              "onnx": "playground/_output/136_occlusion_node_pruning_cap_usable/full/05_train/T500k_2/seed1337/node_net_seed1337.onnx",
+              "tau": 0.002525806427001953
+            },
+            "2024": {
+              "onnx": "playground/_output/136_occlusion_node_pruning_cap_usable/full/05_train/T500k_2/seed2024/node_net_seed2024.onnx",
+              "tau": 0.004179716110229492
+            },
+            "7": {
+              "onnx": "playground/_output/136_occlusion_node_pruning_cap_usable/full/05_train/T500k_2/seed7/node_net_seed7.onnx",
+              "tau": 0.003323197364807129
+            }
+          }
+        }
+      },
+      "seconds": 0.2,
+      "metrics": {},
+      "code_sha256": "4e6c4cbccb814878129b8b0b109593467b265a119f26c278b0608986bcf541ca",
+      "resume_sha256": "4464bc8209408c845c070af214e645d454373c7186ce3de9cee69a1aa54acc2e",
+      "finished_utc": "2026-11-17T23:49:09+00:00",
+      "binaries": [],
+      "paused_s": 0.0
+    },
+    "tool": {
+      "outputs": {
+        "tool": "build-variants/x122/bin/nosp_x122_pooled_async.exe",
+        "self_check_log": "02_tool/self_check.log"
+      },
+      "seconds": 0.1,
+      "metrics": {},
+      "code_sha256": "4e6c4cbccb814878129b8b0b109593467b265a119f26c278b0608986bcf541ca",
+      "resume_sha256": "4464bc8209408c845c070af214e645d454373c7186ce3de9cee69a1aa54acc2e",
+      "finished_utc": "2026-11-17T23:49:09+00:00",
+      "binaries": [
+        {
+          "path": "build-variants/x122/bin/nosp_x122_pooled_async.exe",
+          "sha256": "adb737ed12b1b5e5e8d06769f2194a04d027bcf50500f8ee05d748df963e2897",
+          "stage": "tool"
+        }
+      ],
+      "paused_s": 0.0
+    },
+    "tree": {
+      "outputs": {
+        "trees": {
+          "T100k_3": {
+            "npz": "03_tree/T100k_3/tree.npz",
+            "bin": "03_tree/T100k_3/tree.bin",
+            "removable": "03_tree/T100k_3/removable.bin",
+            "centroids": "03_tree/T100k_3/centroids.bin",
+            "groups": 1372,
+            "removable_groups": 1065,
+            "nodes": 2743
+          },
+          "T100k_1": {
+            "npz": "03_tree/T100k_1/tree.npz",
+            "bin": "03_tree/T100k_1/tree.bin",
+            "removable": "03_tree/T100k_1/removable.bin",
+            "centroids": "03_tree/T100k_1/centroids.bin",
+            "groups": 1464,
+            "removable_groups": 1076,
+            "nodes": 2927
+          },
+          "T100k_2": {
+            "npz": "03_tree/T100k_2/tree.npz",
+            "bin": "03_tree/T100k_2/tree.bin",
+            "removable": "03_tree/T100k_2/removable.bin",
+            "centroids": "03_tree/T100k_2/centroids.bin",
+            "groups": 1902,
+            "removable_groups": 1686,
+            "nodes": 3803
+          },
+          "T250k_3": {
+            "npz": "03_tree/T250k_3/tree.npz",
+            "bin": "03_tree/T250k_3/tree.bin",
+            "removable": "03_tree/T250k_3/removable.bin",
+            "centroids": "03_tree/T250k_3/centroids.bin",
+            "groups": 3177,
+            "removable_groups": 2955,
+            "nodes": 6353
+          },
+          "T250k_2": {
+            "npz": "03_tree/T250k_2/tree.npz",
+            "bin": "03_tree/T250k_2/tree.bin",
+            "removable": "03_tree/T250k_2/removable.bin",
+            "centroids": "03_tree/T250k_2/centroids.bin",
+            "groups": 3284,
+            "removable_groups": 2779,
+            "nodes": 6567
+          },
+          "T250k_1": {
+            "npz": "03_tree/T250k_1/tree.npz",
+            "bin": "03_tree/T250k_1/tree.bin",
+            "removable": "03_tree/T250k_1/removable.bin",
+            "centroids": "03_tree/T250k_1/centroids.bin",
+            "groups": 3315,
+            "removable_groups": 3014,
+            "nodes": 6629
+          },
+          "T500k_3": {
+            "npz": "03_tree/T500k_3/tree.npz",
+            "bin": "03_tree/T500k_3/tree.bin",
+            "removable": "03_tree/T500k_3/removable.bin",
+            "centroids": "03_tree/T500k_3/centroids.bin",
+            "groups": 6308,
+            "removable_groups": 4561,
+            "nodes": 12615
+          },
+          "T500k_1": {
+            "npz": "03_tree/T500k_1/tree.npz",
+            "bin": "03_tree/T500k_1/tree.bin",
+            "removable": "03_tree/T500k_1/removable.bin",
+            "centroids": "03_tree/T500k_1/centroids.bin",
+            "groups": 6318,
+            "removable_groups": 5311,
+            "nodes": 12635
+          },
+          "T500k_2": {
+            "npz": "03_tree/T500k_2/tree.npz",
+            "bin": "03_tree/T500k_2/tree.bin",
+            "removable": "03_tree/T500k_2/removable.bin",
+            "centroids": "03_tree/T500k_2/centroids.bin",
+            "groups": 6889,
+            "removable_groups": 5519,
+            "nodes": 13777
+          }
+        }
+      },
+      "seconds": 0.9,
+      "metrics": {},
+      "code_sha256": "4e6c4cbccb814878129b8b0b109593467b265a119f26c278b0608986bcf541ca",
+      "resume_sha256": "4464bc8209408c845c070af214e645d454373c7186ce3de9cee69a1aa54acc2e",
+      "finished_utc": "2026-11-17T23:49:10+00:00",
+      "binaries": [],
+      "paused_s": 0.0
+    },
+    "pool": {
+      "outputs": {
+        "pool": {
+          "T100k_3": {
+            "centres": "04_pool/T100k_3/pool_centres.bin",
+            "count": 100,
+            "seeds": {
+              "1337": {
+                "masks": "04_pool/T100k_3/pool_seed1337.bin",
+                "regions": 100,
+                "groups": 1372,
+                "bytes": 137200,
+                "kept_share_mean": 0.33653061224489794
+              },
+              "2024": {
+                "masks": "04_pool/T100k_3/pool_seed2024.bin",
+                "regions": 100,
+                "groups": 1372,
+                "bytes": 137200,
+                "kept_share_mean": 0.3214795918367347
+              },
+              "7": {
+                "masks": "04_pool/T100k_3/pool_seed7.bin",
+                "regions": 100,
+                "groups": 1372,
+                "bytes": 137200,
+                "kept_share_mean": 0.3915014577259475
+              }
+            }
+          },
+          "T100k_1": {
+            "centres": "04_pool/T100k_1/pool_centres.bin",
+            "count": 100,
+            "seeds": {
+              "1337": {
+                "masks": "04_pool/T100k_1/pool_seed1337.bin",
+                "regions": 100,
+                "groups": 1464,
+                "bytes": 146400,
+                "kept_share_mean": 1.0
+              },
+              "2024": {
+                "masks": "04_pool/T100k_1/pool_seed2024.bin",
+                "regions": 100,
+                "groups": 1464,
+                "bytes": 146400,
+                "kept_share_mean": 0.9999863387978142
+              },
+              "7": {
+                "masks": "04_pool/T100k_1/pool_seed7.bin",
+                "regions": 100,
+                "groups": 1464,
+                "bytes": 146400,
+                "kept_share_mean": 0.9946926229508197
+              }
+            }
+          },
+          "T100k_2": {
+            "centres": "04_pool/T100k_2/pool_centres.bin",
+            "count": 100,
+            "seeds": {
+              "1337": {
+                "masks": "04_pool/T100k_2/pool_seed1337.bin",
+                "regions": 100,
+                "groups": 1902,
+                "bytes": 190200,
+                "kept_share_mean": 0.7327917981072555
+              },
+              "2024": {
+                "masks": "04_pool/T100k_2/pool_seed2024.bin",
+                "regions": 100,
+                "groups": 1902,
+                "bytes": 190200,
+                "kept_share_mean": 0.7275762355415353
+              },
+              "7": {
+                "masks": "04_pool/T100k_2/pool_seed7.bin",
+                "regions": 100,
+                "groups": 1902,
+                "bytes": 190200,
+                "kept_share_mean": 0.7573869610935857
+              }
+            }
+          },
+          "T250k_3": {
+            "centres": "04_pool/T250k_3/pool_centres.bin",
+            "count": 100,
+            "seeds": {
+              "1337": {
+                "masks": "04_pool/T250k_3/pool_seed1337.bin",
+                "regions": 100,
+                "groups": 3177,
+                "bytes": 317700,
+                "kept_share_mean": 0.8406011960969468
+              },
+              "2024": {
+                "masks": "04_pool/T250k_3/pool_seed2024.bin",
+                "regions": 100,
+                "groups": 3177,
+                "bytes": 317700,
+                "kept_share_mean": 0.8400786905886056
+              },
+              "7": {
+                "masks": "04_pool/T250k_3/pool_seed7.bin",
+                "regions": 100,
+                "groups": 3177,
+                "bytes": 317700,
+                "kept_share_mean": 0.854466477809254
+              }
+            }
+          },
+          "T250k_2": {
+            "centres": "04_pool/T250k_2/pool_centres.bin",
+            "count": 100,
+            "seeds": {
+              "1337": {
+                "masks": "04_pool/T250k_2/pool_seed1337.bin",
+                "regions": 100,
+                "groups": 3284,
+                "bytes": 328400,
+                "kept_share_mean": 0.8055481120584653
+              },
+              "2024": {
+                "masks": "04_pool/T250k_2/pool_seed2024.bin",
+                "regions": 100,
+                "groups": 3284,
+                "bytes": 328400,
+                "kept_share_mean": 0.8241595615103532
+              },
+              "7": {
+                "masks": "04_pool/T250k_2/pool_seed7.bin",
+                "regions": 100,
+                "groups": 3284,
+                "bytes": 328400,
+                "kept_share_mean": 0.8126187576126674
+              }
+            }
+          },
+          "T250k_1": {
+            "centres": "04_pool/T250k_1/pool_centres.bin",
+            "count": 100,
+            "seeds": {
+              "1337": {
+                "masks": "04_pool/T250k_1/pool_seed1337.bin",
+                "regions": 100,
+                "groups": 3315,
+                "bytes": 331500,
+                "kept_share_mean": 0.8352398190045249
+              },
+              "2024": {
+                "masks": "04_pool/T250k_1/pool_seed2024.bin",
+                "regions": 100,
+                "groups": 3315,
+                "bytes": 331500,
+                "kept_share_mean": 0.8260904977375566
+              },
+              "7": {
+                "masks": "04_pool/T250k_1/pool_seed7.bin",
+                "regions": 100,
+                "groups": 3315,
+                "bytes": 331500,
+                "kept_share_mean": 0.8146787330316743
+              }
+            }
+          },
+          "T500k_3": {
+            "centres": "04_pool/T500k_3/pool_centres.bin",
+            "count": 100,
+            "seeds": {
+              "1337": {
+                "masks": "04_pool/T500k_3/pool_seed1337.bin",
+                "regions": 100,
+                "groups": 6308,
+                "bytes": 630800,
+                "kept_share_mean": 0.5432958148383006
+              },
+              "2024": {
+                "masks": "04_pool/T500k_3/pool_seed2024.bin",
+                "regions": 100,
+                "groups": 6308,
+                "bytes": 630800,
+                "kept_share_mean": 0.5534781230183894
+              },
+              "7": {
+                "masks": "04_pool/T500k_3/pool_seed7.bin",
+                "regions": 100,
+                "groups": 6308,
+                "bytes": 630800,
+                "kept_share_mean": 0.5404502219403932
+              }
+            }
+          },
+          "T500k_1": {
+            "centres": "04_pool/T500k_1/pool_centres.bin",
+            "count": 100,
+            "seeds": {
+              "1337": {
+                "masks": "04_pool/T500k_1/pool_seed1337.bin",
+                "regions": 100,
+                "groups": 6318,
+                "bytes": 631800,
+                "kept_share_mean": 0.715375118708452
+              },
+              "2024": {
+                "masks": "04_pool/T500k_1/pool_seed2024.bin",
+                "regions": 100,
+                "groups": 6318,
+                "bytes": 631800,
+                "kept_share_mean": 0.7127113010446344
+              },
+              "7": {
+                "masks": "04_pool/T500k_1/pool_seed7.bin",
+                "regions": 100,
+                "groups": 6318,
+                "bytes": 631800,
+                "kept_share_mean": 0.6627983539094651
+              }
+            }
+          },
+          "T500k_2": {
+            "centres": "04_pool/T500k_2/pool_centres.bin",
+            "count": 100,
+            "seeds": {
+              "1337": {
+                "masks": "04_pool/T500k_2/pool_seed1337.bin",
+                "regions": 100,
+                "groups": 6889,
+                "bytes": 688900,
+                "kept_share_mean": 0.789825809261141
+              },
+              "2024": {
+                "masks": "04_pool/T500k_2/pool_seed2024.bin",
+                "regions": 100,
+                "groups": 6889,
+                "bytes": 688900,
+                "kept_share_mean": 0.7596371026273769
+              },
+              "7": {
+                "masks": "04_pool/T500k_2/pool_seed7.bin",
+                "regions": 100,
+                "groups": 6889,
+                "bytes": 688900,
+                "kept_share_mean": 0.7545754100740311
+              }
+            }
+          }
+        }
+      },
+      "seconds": 3.4,
+      "metrics": {},
+      "code_sha256": "4e6c4cbccb814878129b8b0b109593467b265a119f26c278b0608986bcf541ca",
+      "resume_sha256": "4464bc8209408c845c070af214e645d454373c7186ce3de9cee69a1aa54acc2e",
+      "finished_utc": "2026-11-17T23:49:14+00:00",
+      "binaries": [],
+      "paused_s": 0.0
+    },
+    "paths": {
+      "outputs": {
+        "camera_paths": {
+          "T100k_3": {
+            "paths": "05_paths/T100k_3/camera_paths.csv",
+            "rows": 1920
+          },
+          "T100k_1": {
+            "paths": "05_paths/T100k_1/camera_paths.csv",
+            "rows": 1920
+          },
+          "T100k_2": {
+            "paths": "05_paths/T100k_2/camera_paths.csv",
+            "rows": 1920
+          },
+          "T250k_3": {
+            "paths": "05_paths/T250k_3/camera_paths.csv",
+            "rows": 1920
+          },
+          "T250k_2": {
+            "paths": "05_paths/T250k_2/camera_paths.csv",
+            "rows": 1920
+          },
+          "T250k_1": {
+            "paths": "05_paths/T250k_1/camera_paths.csv",
+            "rows": 1920
+          },
+          "T500k_3": {
+            "paths": "05_paths/T500k_3/camera_paths.csv",
+            "rows": 1920
+          },
+          "T500k_1": {
+            "paths": "05_paths/T500k_1/camera_paths.csv",
+            "rows": 1920
+          },
+          "T500k_2": {
+            "paths": "05_paths/T500k_2/camera_paths.csv",
+            "rows": 1920
+          }
+        }
+      },
+      "seconds": 0.3,
+      "metrics": {},
+      "code_sha256": "4e6c4cbccb814878129b8b0b109593467b265a119f26c278b0608986bcf541ca",
+      "resume_sha256": "4464bc8209408c845c070af214e645d454373c7186ce3de9cee69a1aa54acc2e",
+      "finished_utc": "2026-11-17T23:49:14+00:00",
+      "binaries": [],
+      "paused_s": 0.0
+    },
+    "timing": {
+      "outputs": {
+        "timed": {
+          "T100k_3": {
+            "dir": "06_timing/T100k_3",
+            "frames": "06_timing/T100k_3/run_frames.csv",
+            "header": {
+              "renderer": "NVIDIA GeForce RTX 3080 Laptop GPU/PCIe/SSE2",
+              "vendor": "NVIDIA Corporation",
+              "discrete_requested": "1",
+              "discrete_exports_compiled": "1",
+              "power_start": "1",
+              "power_end": "1",
+              "allow_battery": "0",
+              "order_seed": "20261322",
+              "adjacent_same_mesh": "0",
+              "warmup": "5",
+              "repeats": "20",
+              "draws": "64",
+              "width": "1024",
+              "height": "1024",
+              "fovy": "45",
+              "target": "0.831250012,0.5,0.897623479",
+              "rig": "0.831250012,0.5,0.897623479",
+              "unit_radius": "3.97162175",
+              "triangles": "86431",
+              "groups": "1372",
+              "frames": "1920",
+              "net_arms": "3",
+              "tree_nodes": "2743",
+              "pool_centres": "100",
+              "async_threads": "3",
+              "seconds": "286.526",
+              "pool_bytes": "416400",
+              "tree_bytes": "98752",
+              "full_mesh_bytes": "1565208",
+              "bytes_full": "1565208",
+              "bytes_backface": "2602380",
+              "bytes_backface_b": "2602380",
+              "bytes_pooled_async_seed7": "1565208",
+              "bytes_pooled_only_seed7": "1565208",
+              "bytes_exact_now_seed7": "1565208",
+              "bytes_distance_rule_seed7": "1565208",
+              "bytes_pooled_async_seed1337": "1565208",
+              "bytes_pooled_only_seed1337": "1565208",
+              "bytes_exact_now_seed1337": "1565208",
+              "bytes_distance_rule_seed1337": "1565208",
+              "bytes_pooled_async_seed2024": "1565208",
+              "bytes_pooled_only_seed2024": "1565208",
+              "bytes_exact_now_seed2024": "1565208",
+              "bytes_distance_rule_seed2024": "1565208",
+              "": ""
+            },
+            "resident_bytes": {
+              "full": 1565208,
+              "backface": 2602380,
+              "backface_b": 2602380,
+              "pooled_async_seed1337": 1565208,
+              "pooled_only_seed1337": 1565208,
+              "exact_now_seed1337": 1565208,
+              "distance_rule_seed1337": 1565208,
+              "pooled_async_seed2024": 1565208,
+              "pooled_only_seed2024": 1565208,
+              "exact_now_seed2024": 1565208,
+              "distance_rule_seed2024": 1565208,
+              "pooled_async_seed7": 1565208,
+              "pooled_only_seed7": 1565208,
+              "exact_now_seed7": 1565208,
+              "distance_rule_seed7": 1565208
+            }
+          },
+          "T100k_1": {
+            "dir": "06_timing/T100k_1",
+            "frames": "06_timing/T100k_1/run_frames.csv",
+            "header": {
+              "renderer": "NVIDIA GeForce RTX 3080 Laptop GPU/PCIe/SSE2",
+              "vendor": "NVIDIA Corporation",
+              "discrete_requested": "1",
+              "discrete_exports_compiled": "1",
+              "power_start": "1",
+              "power_end": "1",
+              "allow_battery": "0",
+              "order_seed": "20261322",
+              "adjacent_same_mesh": "0",
+              "warmup": "5",
+              "repeats": "20",
+              "draws": "64",
+              "width": "1024",
+              "height": "1024",
+              "fovy": "45",
+              "target": "1.04999995,0.5,0.490914166",
+              "rig": "1.04999995,0.5,0.490914166",
+              "unit_radius": "3.79344463",
+              "triangles": "92507",
+              "groups": "1464",
+              "frames": "1920",
+              "net_arms": "3",
+              "tree_nodes": "2927",
+              "pool_centres": "100",
+              "async_threads": "3",
+              "seconds": "572.999",
+              "pool_bytes": "444000",
+              "tree_bytes": "105376",
+              "full_mesh_bytes": "1669428",
+              "bytes_full": "1669428",
+              "bytes_backface": "2779512",
+              "bytes_backface_b": "2779512",
+              "bytes_pooled_async_seed7": "1669428",
+              "bytes_pooled_only_seed7": "1669428",
+              "bytes_exact_now_seed7": "1669428",
+              "bytes_distance_rule_seed7": "1669428",
+              "bytes_pooled_async_seed1337": "1669428",
+              "bytes_pooled_only_seed1337": "1669428",
+              "bytes_exact_now_seed1337": "1669428",
+              "bytes_distance_rule_seed1337": "1669428",
+              "bytes_pooled_async_seed2024": "1669428",
+              "bytes_pooled_only_seed2024": "1669428",
+              "bytes_exact_now_seed2024": "1669428",
+              "bytes_distance_rule_seed2024": "1669428",
+              "": ""
+            },
+            "resident_bytes": {
+              "full": 1669428,
+              "backface": 2779512,
+              "backface_b": 2779512,
+              "pooled_async_seed1337": 1669428,
+              "pooled_only_seed1337": 1669428,
+              "exact_now_seed1337": 1669428,
+              "distance_rule_seed1337": 1669428,
+              "pooled_async_seed2024": 1669428,
+              "pooled_only_seed2024": 1669428,
+              "exact_now_seed2024": 1669428,
+              "distance_rule_seed2024": 1669428,
+              "pooled_async_seed7": 1669428,
+              "pooled_only_seed7": 1669428,
+              "exact_now_seed7": 1669428,
+              "distance_rule_seed7": 1669428
+            }
+          },
+          "T100k_2": {
+            "dir": "06_timing/T100k_2",
+            "frames": "06_timing/T100k_2/run_frames.csv",
+            "header": {
+              "renderer": "NVIDIA GeForce RTX 3080 Laptop GPU/PCIe/SSE2",
+              "vendor": "NVIDIA Corporation",
+              "discrete_requested": "1",
+              "discrete_exports_compiled": "1",
+              "power_start": "1",
+              "power_end": "1",
+              "allow_battery": "0",
+              "order_seed": "20261322",
+              "adjacent_same_mesh": "0",
+              "warmup": "5",
+              "repeats": "20",
+              "draws": "64",
+              "width": "1024",
+              "height": "1024",
+              "fovy": "45",
+              "target": "0.925714493,0.5,0.799370766",
+              "rig": "0.925714493,0.5,0.799370766",
+              "unit_radius": "3.97075367",
+              "triangles": "120414",
+              "groups": "1902",
+              "frames": "1920",
+              "net_arms": "3",
+              "tree_nodes": "3803",
+              "pool_centres": "100",
+              "async_threads": "3",
+              "seconds": "593.220",
+              "pool_bytes": "575400",
+              "tree_bytes": "136912",
+              "full_mesh_bytes": "2172264",
+              "bytes_full": "2172264",
+              "bytes_backface": "3617232",
+              "bytes_backface_b": "3617232",
+              "bytes_pooled_async_seed7": "2172264",
+              "bytes_pooled_only_seed7": "2172264",
+              "bytes_exact_now_seed7": "2172264",
+              "bytes_distance_rule_seed7": "2172264",
+              "bytes_pooled_async_seed1337": "2172264",
+              "bytes_pooled_only_seed1337": "2172264",
+              "bytes_exact_now_seed1337": "2172264",
+              "bytes_distance_rule_seed1337": "2172264",
+              "bytes_pooled_async_seed2024": "2172264",
+              "bytes_pooled_only_seed2024": "2172264",
+              "bytes_exact_now_seed2024": "2172264",
+              "bytes_distance_rule_seed2024": "2172264",
+              "": ""
+            },
+            "resident_bytes": {
+              "full": 2172264,
+              "backface": 3617232,
+              "backface_b": 3617232,
+              "pooled_async_seed1337": 2172264,
+              "pooled_only_seed1337": 2172264,
+              "exact_now_seed1337": 2172264,
+              "distance_rule_seed1337": 2172264,
+              "pooled_async_seed2024": 2172264,
+              "pooled_only_seed2024": 2172264,
+              "exact_now_seed2024": 2172264,
+              "distance_rule_seed2024": 2172264,
+              "pooled_async_seed7": 2172264,
+              "pooled_only_seed7": 2172264,
+              "exact_now_seed7": 2172264,
+              "distance_rule_seed7": 2172264
+            }
+          },
+          "T250k_3": {
+            "dir": "06_timing/T250k_3",
+            "frames": "06_timing/T250k_3/run_frames.csv",
+            "header": {
+              "renderer": "NVIDIA GeForce RTX 3080 Laptop GPU/PCIe/SSE2",
+              "vendor": "NVIDIA Corporation",
+              "discrete_requested": "1",
+              "discrete_exports_compiled": "1",
+              "power_start": "1",
+              "power_end": "1",
+              "allow_battery": "0",
+              "order_seed": "20261322",
+              "adjacent_same_mesh": "0",
+              "warmup": "5",
+              "repeats": "20",
+              "draws": "64",
+              "width": "1024",
+              "height": "1024",
+              "fovy": "45",
+              "target": "2.01646638,0.5,1.60000002",
+              "rig": "2.01646638,0.5,1.60000002",
+              "unit_radius": "7.88007641",
+              "triangles": "202027",
+              "groups": "3177",
+              "frames": "1920",
+              "net_arms": "3",
+              "tree_nodes": "6353",
+              "pool_centres": "100",
+              "async_threads": "3",
+              "seconds": "1058.078",
+              "pool_bytes": "957900",
+              "tree_bytes": "228712",
+              "full_mesh_bytes": "3658920",
+              "bytes_full": "3658920",
+              "bytes_backface": "6083244",
+              "bytes_backface_b": "6083244",
+              "bytes_pooled_async_seed7": "3658920",
+              "bytes_pooled_only_seed7": "3658920",
+              "bytes_exact_now_seed7": "3658920",
+              "bytes_distance_rule_seed7": "3658920",
+              "bytes_pooled_async_seed1337": "3658920",
+              "bytes_pooled_only_seed1337": "3658920",
+              "bytes_exact_now_seed1337": "3658920",
+              "bytes_distance_rule_seed1337": "3658920",
+              "bytes_pooled_async_seed2024": "3658920",
+              "bytes_pooled_only_seed2024": "3658920",
+              "bytes_exact_now_seed2024": "3658920",
+              "bytes_distance_rule_seed2024": "3658920",
+              "": ""
+            },
+            "resident_bytes": {
+              "full": 3658920,
+              "backface": 6083244,
+              "backface_b": 6083244,
+              "pooled_async_seed1337": 3658920,
+              "pooled_only_seed1337": 3658920,
+              "exact_now_seed1337": 3658920,
+              "distance_rule_seed1337": 3658920,
+              "pooled_async_seed2024": 3658920,
+              "pooled_only_seed2024": 3658920,
+              "exact_now_seed2024": 3658920,
+              "distance_rule_seed2024": 3658920,
+              "pooled_async_seed7": 3658920,
+              "pooled_only_seed7": 3658920,
+              "exact_now_seed7": 3658920,
+              "distance_rule_seed7": 3658920
+            }
+          },
+          "T250k_2": {
+            "dir": "06_timing/T250k_2",
+            "frames": "06_timing/T250k_2/run_frames.csv",
+            "header": {
+              "renderer": "NVIDIA GeForce RTX 3080 Laptop GPU/PCIe/SSE2",
+              "vendor": "NVIDIA Corporation",
+              "discrete_requested": "1",
+              "discrete_exports_compiled": "1",
+              "power_start": "1",
+              "power_end": "1",
+              "allow_battery": "0",
+              "order_seed": "20261322",
+              "adjacent_same_mesh": "0",
+              "warmup": "5",
+              "repeats": "20",
+              "draws": "64",
+              "width": "1024",
+              "height": "1024",
+              "fovy": "45",
+              "target": "1.51589644,0.5,1.36745358",
+              "rig": "1.51589644,0.5,1.36745358",
+              "unit_radius": "6.31632853",
+              "triangles": "208739",
+              "groups": "3284",
+              "frames": "1920",
+              "net_arms": "3",
+              "tree_nodes": "6567",
+              "pool_centres": "100",
+              "async_threads": "3",
+              "seconds": "1074.851",
+              "pool_bytes": "990000",
+              "tree_bytes": "236416",
+              "full_mesh_bytes": "3763380",
+              "bytes_full": "3763380",
+              "bytes_backface": "6268248",
+              "bytes_backface_b": "6268248",
+              "bytes_pooled_async_seed7": "3763380",
+              "bytes_pooled_only_seed7": "3763380",
+              "bytes_exact_now_seed7": "3763380",
+              "bytes_distance_rule_seed7": "3763380",
+              "bytes_pooled_async_seed1337": "3763380",
+              "bytes_pooled_only_seed1337": "3763380",
+              "bytes_exact_now_seed1337": "3763380",
+              "bytes_distance_rule_seed1337": "3763380",
+              "bytes_pooled_async_seed2024": "3763380",
+              "bytes_pooled_only_seed2024": "3763380",
+              "bytes_exact_now_seed2024": "3763380",
+              "bytes_distance_rule_seed2024": "3763380",
+              "": ""
+            },
+            "resident_bytes": {
+              "full": 3763380,
+              "backface": 6268248,
+              "backface_b": 6268248,
+              "pooled_async_seed1337": 3763380,
+              "pooled_only_seed1337": 3763380,
+              "exact_now_seed1337": 3763380,
+              "distance_rule_seed1337": 3763380,
+              "pooled_async_seed2024": 3763380,
+              "pooled_only_seed2024": 3763380,
+              "exact_now_seed2024": 3763380,
+              "distance_rule_seed2024": 3763380,
+              "pooled_async_seed7": 3763380,
+              "pooled_only_seed7": 3763380,
+              "exact_now_seed7": 3763380,
+              "distance_rule_seed7": 3763380
+            }
+          },
+          "T250k_1": {
+            "dir": "06_timing/T250k_1",
+            "frames": "06_timing/T250k_1/run_frames.csv",
+            "header": {
+              "renderer": "NVIDIA GeForce RTX 3080 Laptop GPU/PCIe/SSE2",
+              "vendor": "NVIDIA Corporation",
+              "discrete_requested": "1",
+              "discrete_exports_compiled": "1",
+              "power_start": "1",
+              "power_end": "1",
+              "allow_battery": "0",
+              "order_seed": "20261322",
+              "adjacent_same_mesh": "0",
+              "warmup": "5",
+              "repeats": "20",
+              "draws": "64",
+              "width": "1024",
+              "height": "1024",
+              "fovy": "45",
+              "target": "1.04999995,0.5,0.832540572",
+              "rig": "1.04999995,0.5,0.832540572",
+              "unit_radius": "4.29804564",
+              "triangles": "210815",
+              "groups": "3315",
+              "frames": "1920",
+              "net_arms": "3",
+              "tree_nodes": "6629",
+              "pool_centres": "100",
+              "async_threads": "3",
+              "seconds": "1121.114",
+              "pool_bytes": "999300",
+              "tree_bytes": "238648",
+              "full_mesh_bytes": "3798972",
+              "bytes_full": "3798972",
+              "bytes_backface": "6328752",
+              "bytes_backface_b": "6328752",
+              "bytes_pooled_async_seed7": "3798972",
+              "bytes_pooled_only_seed7": "3798972",
+              "bytes_exact_now_seed7": "3798972",
+              "bytes_distance_rule_seed7": "3798972",
+              "bytes_pooled_async_seed1337": "3798972",
+              "bytes_pooled_only_seed1337": "3798972",
+              "bytes_exact_now_seed1337": "3798972",
+              "bytes_distance_rule_seed1337": "3798972",
+              "bytes_pooled_async_seed2024": "3798972",
+              "bytes_pooled_only_seed2024": "3798972",
+              "bytes_exact_now_seed2024": "3798972",
+              "bytes_distance_rule_seed2024": "3798972",
+              "": ""
+            },
+            "resident_bytes": {
+              "full": 3798972,
+              "backface": 6328752,
+              "backface_b": 6328752,
+              "pooled_async_seed1337": 3798972,
+              "pooled_only_seed1337": 3798972,
+              "exact_now_seed1337": 3798972,
+              "distance_rule_seed1337": 3798972,
+              "pooled_async_seed2024": 3798972,
+              "pooled_only_seed2024": 3798972,
+              "exact_now_seed2024": 3798972,
+              "distance_rule_seed2024": 3798972,
+              "pooled_async_seed7": 3798972,
+              "pooled_only_seed7": 3798972,
+              "exact_now_seed7": 3798972,
+              "distance_rule_seed7": 3798972
+            }
+          },
+          "T500k_3": {
+            "dir": "06_timing/T500k_3",
+            "frames": "06_timing/T500k_3/run_frames.csv",
+            "header": {
+              "renderer": "NVIDIA GeForce RTX 3080 Laptop GPU/PCIe/SSE2",
+              "vendor": "NVIDIA Corporation",
+              "discrete_requested": "1",
+              "discrete_exports_compiled": "1",
+              "power_start": "1",
+              "power_end": "1",
+              "allow_battery": "0",
+              "order_seed": "20261322",
+              "adjacent_same_mesh": "0",
+              "warmup": "5",
+              "repeats": "20",
+              "draws": "64",
+              "width": "1024",
+              "height": "1024",
+              "fovy": "45",
+              "target": "2.1500001,0.5,2.02765393",
+              "rig": "2.1500001,0.5,2.02765393",
+              "unit_radius": "9.00720787",
+              "triangles": "402375",
+              "groups": "6308",
+              "frames": "1920",
+              "net_arms": "3",
+              "tree_nodes": "12615",
+              "pool_centres": "100",
+              "async_threads": "3",
+              "seconds": "1735.755",
+              "pool_bytes": "1897200",
+              "tree_bytes": "454144",
+              "full_mesh_bytes": "7271448",
+              "bytes_full": "7271448",
+              "bytes_backface": "12099948",
+              "bytes_backface_b": "12099948",
+              "bytes_pooled_async_seed7": "7271448",
+              "bytes_pooled_only_seed7": "7271448",
+              "bytes_exact_now_seed7": "7271448",
+              "bytes_distance_rule_seed7": "7271448",
+              "bytes_pooled_async_seed1337": "7271448",
+              "bytes_pooled_only_seed1337": "7271448",
+              "bytes_exact_now_seed1337": "7271448",
+              "bytes_distance_rule_seed1337": "7271448",
+              "bytes_pooled_async_seed2024": "7271448",
+              "bytes_pooled_only_seed2024": "7271448",
+              "bytes_exact_now_seed2024": "7271448",
+              "bytes_distance_rule_seed2024": "7271448",
+              "": ""
+            },
+            "resident_bytes": {
+              "full": 7271448,
+              "backface": 12099948,
+              "backface_b": 12099948,
+              "pooled_async_seed1337": 7271448,
+              "pooled_only_seed1337": 7271448,
+              "exact_now_seed1337": 7271448,
+              "distance_rule_seed1337": 7271448,
+              "pooled_async_seed2024": 7271448,
+              "pooled_only_seed2024": 7271448,
+              "exact_now_seed2024": 7271448,
+              "distance_rule_seed2024": 7271448,
+              "pooled_async_seed7": 7271448,
+              "pooled_only_seed7": 7271448,
+              "exact_now_seed7": 7271448,
+              "distance_rule_seed7": 7271448
+            }
+          },
+          "T500k_1": {
+            "dir": "06_timing/T500k_1",
+            "frames": "06_timing/T500k_1/run_frames.csv",
+            "header": {
+              "renderer": "NVIDIA GeForce RTX 3080 Laptop GPU/PCIe/SSE2",
+              "vendor": "NVIDIA Corporation",
+              "discrete_requested": "1",
+              "discrete_exports_compiled": "1",
+              "power_start": "1",
+              "power_end": "1",
+              "allow_battery": "0",
+              "order_seed": "20261322",
+              "adjacent_same_mesh": "0",
+              "warmup": "5",
+              "repeats": "20",
+              "draws": "64",
+              "width": "1024",
+              "height": "1024",
+              "fovy": "45",
+              "target": "2.1500001,0.5,1.60000002",
+              "rig": "2.1500001,0.5,1.60000002",
+              "unit_radius": "8.19267368",
+              "triangles": "403068",
+              "groups": "6318",
+              "frames": "1920",
+              "net_arms": "3",
+              "tree_nodes": "12635",
+              "pool_centres": "100",
+              "async_threads": "3",
+              "seconds": "2088.535",
+              "pool_bytes": "1900200",
+              "tree_bytes": "454864",
+              "full_mesh_bytes": "7280676",
+              "bytes_full": "7280676",
+              "bytes_backface": "12117492",
+              "bytes_backface_b": "12117492",
+              "bytes_pooled_async_seed7": "7280676",
+              "bytes_pooled_only_seed7": "7280676",
+              "bytes_exact_now_seed7": "7280676",
+              "bytes_distance_rule_seed7": "7280676",
+              "bytes_pooled_async_seed1337": "7280676",
+              "bytes_pooled_only_seed1337": "7280676",
+              "bytes_exact_now_seed1337": "7280676",
+              "bytes_distance_rule_seed1337": "7280676",
+              "bytes_pooled_async_seed2024": "7280676",
+              "bytes_pooled_only_seed2024": "7280676",
+              "bytes_exact_now_seed2024": "7280676",
+              "bytes_distance_rule_seed2024": "7280676",
+              "": ""
+            },
+            "resident_bytes": {
+              "full": 7280676,
+              "backface": 12117492,
+              "backface_b": 12117492,
+              "pooled_async_seed1337": 7280676,
+              "pooled_only_seed1337": 7280676,
+              "exact_now_seed1337": 7280676,
+              "distance_rule_seed1337": 7280676,
+              "pooled_async_seed2024": 7280676,
+              "pooled_only_seed2024": 7280676,
+              "exact_now_seed2024": 7280676,
+              "distance_rule_seed2024": 7280676,
+              "pooled_async_seed7": 7280676,
+              "pooled_only_seed7": 7280676,
+              "exact_now_seed7": 7280676,
+              "distance_rule_seed7": 7280676
+            }
+          },
+          "T500k_2": {
+            "dir": "06_timing/T500k_2",
+            "frames": "06_timing/T500k_2/run_frames.csv",
+            "header": {
+              "renderer": "NVIDIA GeForce RTX 3080 Laptop GPU/PCIe/SSE2",
+              "vendor": "NVIDIA Corporation",
+              "discrete_requested": "1",
+              "discrete_exports_compiled": "1",
+              "power_start": "1",
+              "power_end": "1",
+              "allow_battery": "0",
+              "order_seed": "20261322",
+              "adjacent_same_mesh": "0",
+              "warmup": "5",
+              "repeats": "20",
+              "draws": "64",
+              "width": "1024",
+              "height": "1024",
+              "fovy": "45",
+              "target": "2.1500001,0.5,2.1500001",
+              "rig": "2.1500001,0.5,2.1500001",
+              "unit_radius": "9.25988674",
+              "triangles": "439678",
+              "groups": "6889",
+              "frames": "1920",
+              "net_arms": "3",
+              "tree_nodes": "13777",
+              "pool_centres": "100",
+              "async_threads": "3",
+              "seconds": "2420.636",
+              "pool_bytes": "2071500",
+              "tree_bytes": "495976",
+              "full_mesh_bytes": "7938024",
+              "bytes_full": "7938024",
+              "bytes_backface": "13214160",
+              "bytes_backface_b": "13214160",
+              "bytes_pooled_async_seed7": "7938024",
+              "bytes_pooled_only_seed7": "7938024",
+              "bytes_exact_now_seed7": "7938024",
+              "bytes_distance_rule_seed7": "7938024",
+              "bytes_pooled_async_seed1337": "7938024",
+              "bytes_pooled_only_seed1337": "7938024",
+              "bytes_exact_now_seed1337": "7938024",
+              "bytes_distance_rule_seed1337": "7938024",
+              "bytes_pooled_async_seed2024": "7938024",
+              "bytes_pooled_only_seed2024": "7938024",
+              "bytes_exact_now_seed2024": "7938024",
+              "bytes_distance_rule_seed2024": "7938024",
+              "": ""
+            },
+            "resident_bytes": {
+              "full": 7938024,
+              "backface": 13214160,
+              "backface_b": 13214160,
+              "pooled_async_seed1337": 7938024,
+              "pooled_only_seed1337": 7938024,
+              "exact_now_seed1337": 7938024,
+              "distance_rule_seed1337": 7938024,
+              "pooled_async_seed2024": 7938024,
+              "pooled_only_seed2024": 7938024,
+              "exact_now_seed2024": 7938024,
+              "distance_rule_seed2024": 7938024,
+              "pooled_async_seed7": 7938024,
+              "pooled_only_seed7": 7938024,
+              "exact_now_seed7": 7938024,
+              "distance_rule_seed7": 7938024
+            }
+          }
+        }
+      },
+      "seconds": 10966.3,
+      "metrics": {},
+      "code_sha256": "4e6c4cbccb814878129b8b0b109593467b265a119f26c278b0608986bcf541ca",
+      "resume_sha256": "4464bc8209408c845c070af214e645d454373c7186ce3de9cee69a1aa54acc2e",
+      "finished_utc": "2026-11-18T02:52:00+00:00",
+      "binaries": [
+        {
+          "path": "build-variants/x122/bin/nosp_x122_pooled_async.exe",
+          "sha256": "adb737ed12b1b5e5e8d06769f2194a04d027bcf50500f8ee05d748df963e2897",
+          "stage": "timing"
+        }
+      ],
+      "paused_s": 0.0
+    },
+    "score": {
+      "outputs": {
+        "tier_scores": "07_score/scores.json"
+      },
+      "seconds": 3.0,
+      "metrics": {
+        "median_ratio_vs_backface_T100k": 1.629177699,
+        "ci_upper_vs_backface_T100k": 1.743652706,
+        "aa_pooled_ratio_T100k": 1.000210568,
+        "aa_pooled_half_width_T100k": 6.1609e-05,
+        "median_ratio_vs_backface_T250k": 1.2885462,
+        "ci_upper_vs_backface_T250k": 1.385125587,
+        "aa_pooled_ratio_T250k": 0.999873471,
+        "aa_pooled_half_width_T250k": 6.9844e-05,
+        "median_ratio_vs_backface_T500k": 1.168164102,
+        "ci_upper_vs_backface_T500k": 1.200621223,
+        "aa_pooled_ratio_T500k": 0.999991571,
+        "aa_pooled_half_width_T500k": 2.8598e-05
+      },
+      "code_sha256": "4e6c4cbccb814878129b8b0b109593467b265a119f26c278b0608986bcf541ca",
+      "resume_sha256": "4464bc8209408c845c070af214e645d454373c7186ce3de9cee69a1aa54acc2e",
+      "finished_utc": "2026-11-18T02:52:03+00:00",
+      "binaries": [],
+      "paused_s": 0.0
+    },
+    "summary": {
+      "outputs": {
+        "_decision": {
+          "verdict": "FAIL",
+          "passed": 0,
+          "total": 3,
+          "report": "08_summary/gate_summary.md",
+          "detail": "every tier must satisfy median_ratio_vs_backface < 1 and ci_upper_vs_backface < 1: 0/3 pass; REDESIGNED 2026-11-13, owner round 51 items 5 and 6 (main-session reading); [ambigious] [need revision] (plan_occlusion_pooled_masks_async.md section 2)"
+        }
+      },
+      "seconds": 0.0,
+      "metrics": {},
+      "code_sha256": "4e6c4cbccb814878129b8b0b109593467b265a119f26c278b0608986bcf541ca",
+      "resume_sha256": "4464bc8209408c845c070af214e645d454373c7186ce3de9cee69a1aa54acc2e",
+      "finished_utc": "2026-11-18T02:52:03+00:00",
+      "binaries": [],
+      "paused_s": 0.0
+    }
+  }
+}

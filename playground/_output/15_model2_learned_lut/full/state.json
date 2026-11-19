@@ -1,37 +1,37 @@
 {
-  "fingerprint": "d5f8cf33dcd33114",
+  "fingerprint": "3f8be624e56ba6f9",
   "stages": {
     "dataset": {
       "outputs": {
-        "dataset": "C:\\Users\\silent\\Github\\NOSP-\\playground\\_cache\\datasets\\bunny_v40_r64_seed1337_shells0.4-0.6-1-2-4-8.nospds"
+        "dataset": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_cache\\datasets\\bunny_v40_r64_seed1337_shells0.4-0.6-1-2-4-8.nospds"
       },
       "seconds": 0.0,
       "metrics": {},
-      "code_sha256": "56fbb40663adcbb11e62dc655b45866e7bd9aa024b82ed4076dcc9f48330174a",
-      "finished_utc": "2026-10-17T20:59:09+00:00",
+      "code_sha256": "e5969ea2a0cfc850a344a45403a5799c3714c98974bfab7b6ca38fb2671b55ce",
+      "finished_utc": "2026-11-05T12:58:46+00:00",
       "binaries": []
     },
     "trajectory": {
       "outputs": {
-        "trajectory_file": "C:\\Users\\silent\\Github\\NOSP-\\playground\\_output\\15_model2_learned_lut\\full\\02_trajectory\\trajectory.npz",
+        "trajectory_file": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\15_model2_learned_lut\\full\\02_trajectory\\trajectory.npz",
         "num_views": 40,
         "radius": 2.2257533073425293
       },
       "seconds": 0.0,
       "metrics": {},
-      "code_sha256": "56fbb40663adcbb11e62dc655b45866e7bd9aa024b82ed4076dcc9f48330174a",
-      "finished_utc": "2026-10-17T20:59:09+00:00",
+      "code_sha256": "e5969ea2a0cfc850a344a45403a5799c3714c98974bfab7b6ca38fb2671b55ce",
+      "finished_utc": "2026-11-05T12:58:46+00:00",
       "binaries": []
     },
     "train_lut": {
       "outputs": {
-        "checkpoint": "C:\\Users\\silent\\Github\\NOSP-\\playground\\_output\\15_model2_learned_lut\\full\\03_train_lut\\model2_learned_lut.pt",
+        "checkpoint": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\15_model2_learned_lut\\full\\03_train_lut\\model2_learned_lut.pt",
         "training_result": {
           "epochs_trained": 98,
-          "training_time_sec": 0.276226282119751,
+          "training_time_sec": 0.2217566967010498,
           "final_loss": 0.8278794288635254,
           "final_accuracy": 1.0,
-          "final_offset_mae": 0.00494325440376997,
+          "final_offset_mae": 0.004943239502608776,
           "passed_memorization": true,
           "history": [
             {
@@ -50,28 +50,28 @@
             },
             {
               "epoch": 3,
-              "loss": 2.0605406761169434,
+              "loss": 2.0605409145355225,
               "axis_acc": 0.5249999761581421,
-              "offset_mae": 0.1380433738231659,
+              "offset_mae": 0.1380433887243271,
               "lr": 0.0029992623077467685
             },
             {
               "epoch": 4,
-              "loss": 1.9704458713531494,
+              "loss": 1.9704457521438599,
               "axis_acc": 0.574999988079071,
-              "offset_mae": 0.13249336183071136,
+              "offset_mae": 0.13249334692955017,
               "lr": 0.0029986886309977933
             },
             {
               "epoch": 5,
-              "loss": 1.889789342880249,
+              "loss": 1.8897892236709595,
               "axis_acc": 0.625,
               "offset_mae": 0.1271371990442276,
               "lr": 0.002997951154458088
             },
             {
               "epoch": 6,
-              "loss": 1.8174107074737549,
+              "loss": 1.8174105882644653,
               "axis_acc": 0.625,
               "offset_mae": 0.12279178202152252,
               "lr": 0.002997049959000266
@@ -87,7 +87,7 @@
               "epoch": 8,
               "loss": 1.69562566280365,
               "axis_acc": 0.675000011920929,
-              "offset_mae": 0.121037557721138,
+              "offset_mae": 0.1210375428199768,
               "lr": 0.0029947568245780086
             },
             {
@@ -106,21 +106,21 @@
             },
             {
               "epoch": 11,
-              "loss": 1.5545138120651245,
+              "loss": 1.554513931274414,
               "axis_acc": 0.699999988079071,
               "offset_mae": 0.11604247987270355,
               "lr": 0.0029900922845725922
             },
             {
               "epoch": 12,
-              "loss": 1.5128885507583618,
+              "loss": 1.5128884315490723,
               "axis_acc": 0.699999988079071,
-              "offset_mae": 0.11350329220294952,
+              "offset_mae": 0.11350329965353012,
               "lr": 0.0029882114784651444
             },
             {
               "epoch": 13,
-              "loss": 1.4732792377471924,
+              "loss": 1.473279356956482,
               "axis_acc": 0.75,
               "offset_mae": 0.1109931692481041,
               "lr": 0.002986168021504808
@@ -136,14 +136,14 @@
               "epoch": 15,
               "loss": 1.4009157419204712,
               "axis_acc": 0.800000011920929,
-              "offset_mae": 0.1078224629163742,
+              "offset_mae": 0.10782245546579361,
               "lr": 0.0029815940691897305
             },
             {
               "epoch": 16,
               "loss": 1.3676602840423584,
               "axis_acc": 0.824999988079071,
-              "offset_mae": 0.10544872283935547,
+              "offset_mae": 0.10544870793819427,
               "lr": 0.0029790640754204043
             },
             {
@@ -155,9 +155,9 @@
             },
             {
               "epoch": 18,
-              "loss": 1.304815649986267,
+              "loss": 1.3048157691955566,
               "axis_acc": 0.875,
-              "offset_mae": 0.10357008129358292,
+              "offset_mae": 0.10357008874416351,
               "lr": 0.002973519439839389
             },
             {
@@ -178,77 +178,77 @@
               "epoch": 21,
               "loss": 1.2135159969329834,
               "axis_acc": 0.8999999761581421,
-              "offset_mae": 0.101984404027462,
+              "offset_mae": 0.10198439657688141,
               "lr": 0.002963995559098426
             },
             {
               "epoch": 22,
               "loss": 1.1831135749816895,
               "axis_acc": 0.8999999761581421,
-              "offset_mae": 0.10048709064722061,
+              "offset_mae": 0.10048709809780121,
               "lr": 0.0029605004597953732
             },
             {
               "epoch": 23,
-              "loss": 1.1531187295913696,
+              "loss": 1.1531188488006592,
               "axis_acc": 0.925000011920929,
-              "offset_mae": 0.09861249476671219,
+              "offset_mae": 0.098612479865551,
               "lr": 0.0029568457484649047
             },
             {
               "epoch": 24,
               "loss": 1.123539924621582,
               "axis_acc": 0.925000011920929,
-              "offset_mae": 0.09687090665102005,
+              "offset_mae": 0.09687092155218124,
               "lr": 0.002953031825887302
             },
             {
               "epoch": 25,
               "loss": 1.0943204164505005,
               "axis_acc": 0.949999988079071,
-              "offset_mae": 0.09538190066814423,
+              "offset_mae": 0.09538189321756363,
               "lr": 0.0029490591103021554
             },
             {
               "epoch": 26,
               "loss": 1.06610107421875,
               "axis_acc": 0.949999988079071,
-              "offset_mae": 0.0946255773305893,
+              "offset_mae": 0.0946255698800087,
               "lr": 0.0029449280373624975
             },
             {
               "epoch": 27,
               "loss": 1.0398566722869873,
               "axis_acc": 0.949999988079071,
-              "offset_mae": 0.09351809322834015,
+              "offset_mae": 0.09351810067892075,
               "lr": 0.0029406390600870283
             },
             {
               "epoch": 28,
               "loss": 1.0156877040863037,
               "axis_acc": 0.9750000238418579,
-              "offset_mae": 0.09074580669403076,
+              "offset_mae": 0.09074581414461136,
               "lr": 0.0029361926488104388
             },
             {
               "epoch": 29,
               "loss": 0.99296635389328,
               "axis_acc": 1.0,
-              "offset_mae": 0.08627628535032272,
+              "offset_mae": 0.08627629280090332,
               "lr": 0.0029315892911318323
             },
             {
               "epoch": 30,
               "loss": 0.9714435935020447,
               "axis_acc": 1.0,
-              "offset_mae": 0.08133260905742645,
+              "offset_mae": 0.08133262395858765,
               "lr": 0.0029268294918612533
             },
             {
               "epoch": 31,
               "loss": 0.9514675140380859,
               "axis_acc": 1.0,
-              "offset_mae": 0.07787597179412842,
+              "offset_mae": 0.07787596434354782,
               "lr": 0.002921913772964329
             },
             {
@@ -262,28 +262,28 @@
               "epoch": 33,
               "loss": 0.9176359176635742,
               "axis_acc": 1.0,
-              "offset_mae": 0.07699457556009293,
+              "offset_mae": 0.07699458301067352,
               "lr": 0.0029116167495865657
             },
             {
               "epoch": 34,
               "loss": 0.9038522839546204,
               "axis_acc": 1.0,
-              "offset_mae": 0.07542256265878677,
+              "offset_mae": 0.07542257010936737,
               "lr": 0.0029062365742903765
             },
             {
               "epoch": 35,
               "loss": 0.8918984532356262,
               "axis_acc": 1.0,
-              "offset_mae": 0.07213511317968369,
+              "offset_mae": 0.07213509827852249,
               "lr": 0.0029007027376133153
             },
             {
               "epoch": 36,
               "loss": 0.8817426562309265,
               "axis_acc": 1.0,
-              "offset_mae": 0.06816136837005615,
+              "offset_mae": 0.06816137582063675,
               "lr": 0.0028950158464029346
             },
             {
@@ -297,21 +297,21 @@
               "epoch": 38,
               "loss": 0.8669912219047546,
               "axis_acc": 1.0,
-              "offset_mae": 0.06680966913700104,
+              "offset_mae": 0.06680967658758163,
               "lr": 0.0028831854116248075
             },
             {
               "epoch": 39,
               "loss": 0.8614325523376465,
               "axis_acc": 1.0,
-              "offset_mae": 0.06657193601131439,
+              "offset_mae": 0.06657194346189499,
               "lr": 0.002877043165397551
             },
             {
               "epoch": 40,
               "loss": 0.8566776514053345,
               "axis_acc": 1.0,
-              "offset_mae": 0.06545640528202057,
+              "offset_mae": 0.06545641273260117,
               "lr": 0.0028707504591756875
             },
             {
@@ -332,7 +332,7 @@
               "epoch": 43,
               "loss": 0.8467177748680115,
               "axis_acc": 1.0,
-              "offset_mae": 0.062095750123262405,
+              "offset_mae": 0.062095753848552704,
               "lr": 0.002850976563246279
             },
             {
@@ -346,21 +346,21 @@
               "epoch": 45,
               "loss": 0.842420220375061,
               "axis_acc": 1.0,
-              "offset_mae": 0.060883402824401855,
+              "offset_mae": 0.06088342145085335,
               "lr": 0.002837054753661609
             },
             {
               "epoch": 46,
               "loss": 0.8408920168876648,
               "axis_acc": 1.0,
-              "offset_mae": 0.058872777968645096,
+              "offset_mae": 0.05887278914451599,
               "lr": 0.0028298743509506652
             },
             {
               "epoch": 47,
               "loss": 0.8396154642105103,
               "axis_acc": 1.0,
-              "offset_mae": 0.05648436397314072,
+              "offset_mae": 0.056484341621398926,
               "lr": 0.0028225486608371626
             },
             {
@@ -374,56 +374,56 @@
               "epoch": 49,
               "loss": 0.8373106122016907,
               "axis_acc": 1.0,
-              "offset_mae": 0.052610088139772415,
+              "offset_mae": 0.05261009931564331,
               "lr": 0.002807464647624683
             },
             {
               "epoch": 50,
               "loss": 0.8364791870117188,
               "axis_acc": 1.0,
-              "offset_mae": 0.05063527822494507,
+              "offset_mae": 0.050635289400815964,
               "lr": 0.0027997079786577354
             },
             {
               "epoch": 51,
               "loss": 0.8357905745506287,
               "axis_acc": 1.0,
-              "offset_mae": 0.04901525378227234,
+              "offset_mae": 0.04901524633169174,
               "lr": 0.0027918093303708953
             },
             {
               "epoch": 52,
               "loss": 0.8351565003395081,
               "axis_acc": 1.0,
-              "offset_mae": 0.0476367324590683,
+              "offset_mae": 0.047636717557907104,
               "lr": 0.002783769568939957
             },
             {
               "epoch": 53,
               "loss": 0.8345431685447693,
               "axis_acc": 1.0,
-              "offset_mae": 0.04707815498113632,
+              "offset_mae": 0.04707816615700722,
               "lr": 0.002775589576015361
             },
             {
               "epoch": 54,
               "loss": 0.8340447545051575,
               "axis_acc": 1.0,
-              "offset_mae": 0.04580407217144966,
+              "offset_mae": 0.04580407589673996,
               "lr": 0.002767270248625512
             },
             {
               "epoch": 55,
               "loss": 0.8335923552513123,
               "axis_acc": 1.0,
-              "offset_mae": 0.0441286563873291,
+              "offset_mae": 0.044128645211458206,
               "lr": 0.0027588124990784086
             },
             {
               "epoch": 56,
               "loss": 0.8331554532051086,
               "axis_acc": 1.0,
-              "offset_mae": 0.042672984302043915,
+              "offset_mae": 0.04267298802733421,
               "lr": 0.0027502172548615985
             },
             {
@@ -437,68 +437,68 @@
               "epoch": 58,
               "loss": 0.8323953151702881,
               "axis_acc": 1.0,
-              "offset_mae": 0.039160288870334625,
+              "offset_mae": 0.039160311222076416,
               "lr": 0.0027326180676548874
             },
             {
               "epoch": 59,
               "loss": 0.8320149779319763,
               "axis_acc": 1.0,
-              "offset_mae": 0.03665361553430557,
+              "offset_mae": 0.036653611809015274,
               "lr": 0.002723616054614188
             },
             {
               "epoch": 60,
               "loss": 0.8316092491149902,
               "axis_acc": 1.0,
-              "offset_mae": 0.03472843021154404,
+              "offset_mae": 0.034728460013866425,
               "lr": 0.002714480406590546
             },
             {
               "epoch": 61,
               "loss": 0.8312658071517944,
               "axis_acc": 1.0,
-              "offset_mae": 0.03295469284057617,
+              "offset_mae": 0.03295471519231796,
               "lr": 0.002705212125410716
             },
             {
               "epoch": 62,
               "loss": 0.830981969833374,
               "axis_acc": 1.0,
-              "offset_mae": 0.03114081360399723,
+              "offset_mae": 0.031140822917222977,
               "lr": 0.002695812227446173
             },
             {
               "epoch": 63,
               "loss": 0.83070969581604,
               "axis_acc": 1.0,
-              "offset_mae": 0.02923649549484253,
+              "offset_mae": 0.02923648990690708,
               "lr": 0.002686281743501657
             },
             {
               "epoch": 64,
               "loss": 0.8304357528686523,
               "axis_acc": 1.0,
-              "offset_mae": 0.027592221274971962,
+              "offset_mae": 0.02759222313761711,
               "lr": 0.0026766217187021305
             },
             {
               "epoch": 65,
               "loss": 0.8302030563354492,
               "axis_acc": 1.0,
-              "offset_mae": 0.026750048622488976,
+              "offset_mae": 0.02675003744661808,
               "lr": 0.0026668332123781714
             },
             {
               "epoch": 66,
               "loss": 0.8299946188926697,
               "axis_acc": 1.0,
-              "offset_mae": 0.025715524330735207,
+              "offset_mae": 0.025715544819831848,
               "lr": 0.0026569172979498045
             },
             {
               "epoch": 67,
-              "loss": 0.8297956585884094,
+              "loss": 0.8297957181930542,
               "axis_acc": 1.0,
               "offset_mae": 0.024239584803581238,
               "lr": 0.00264687506280879
@@ -507,232 +507,232 @@
               "epoch": 68,
               "loss": 0.8296127915382385,
               "axis_acc": 1.0,
-              "offset_mae": 0.022588960826396942,
+              "offset_mae": 0.022588949650526047,
               "lr": 0.0026367076081993757
             },
             {
               "epoch": 69,
               "loss": 0.8294488787651062,
               "axis_acc": 1.0,
-              "offset_mae": 0.021051932126283646,
+              "offset_mae": 0.021051939576864243,
               "lr": 0.0026264160490975367
             },
             {
               "epoch": 70,
               "loss": 0.8292847275733948,
               "axis_acc": 1.0,
-              "offset_mae": 0.019688695669174194,
+              "offset_mae": 0.019688686355948448,
               "lr": 0.002616001514088704
             },
             {
               "epoch": 71,
               "loss": 0.829133927822113,
               "axis_acc": 1.0,
-              "offset_mae": 0.01859409734606743,
+              "offset_mae": 0.018594088032841682,
               "lr": 0.002605465145244002
             },
             {
               "epoch": 72,
               "loss": 0.8290152549743652,
               "axis_acc": 1.0,
-              "offset_mae": 0.017763743177056313,
+              "offset_mae": 0.01776372268795967,
               "lr": 0.0025948080979950098
             },
             {
               "epoch": 73,
               "loss": 0.8289111852645874,
               "axis_acc": 1.0,
-              "offset_mae": 0.017012154683470726,
+              "offset_mae": 0.01701214909553528,
               "lr": 0.002584031541007051
             },
             {
               "epoch": 74,
               "loss": 0.8288101553916931,
               "axis_acc": 1.0,
-              "offset_mae": 0.016152556985616684,
+              "offset_mae": 0.01615254580974579,
               "lr": 0.0025731366560510405
             },
             {
               "epoch": 75,
               "loss": 0.8287222385406494,
               "axis_acc": 1.0,
-              "offset_mae": 0.01522147934883833,
+              "offset_mae": 0.015221484005451202,
               "lr": 0.002562124637873888
             },
             {
               "epoch": 76,
               "loss": 0.8286517858505249,
               "axis_acc": 1.0,
-              "offset_mae": 0.014348936267197132,
+              "offset_mae": 0.014348931610584259,
               "lr": 0.0025509966940674813
             },
             {
               "epoch": 77,
               "loss": 0.8285814523696899,
               "axis_acc": 1.0,
-              "offset_mae": 0.013641944155097008,
+              "offset_mae": 0.01364195067435503,
               "lr": 0.002539754044936258
             },
             {
               "epoch": 78,
               "loss": 0.8285164833068848,
               "axis_acc": 1.0,
-              "offset_mae": 0.012832148000597954,
+              "offset_mae": 0.012832164764404297,
               "lr": 0.002528397923363389
             },
             {
               "epoch": 79,
               "loss": 0.828458309173584,
               "axis_acc": 1.0,
-              "offset_mae": 0.011998766101896763,
+              "offset_mae": 0.011998781934380531,
               "lr": 0.0025169295746755773
             },
             {
               "epoch": 80,
               "loss": 0.8284041881561279,
               "axis_acc": 1.0,
-              "offset_mae": 0.01123729906976223,
+              "offset_mae": 0.011237295344471931,
               "lr": 0.0025053502565064926
             },
             {
               "epoch": 81,
-              "loss": 0.8283504843711853,
+              "loss": 0.8283505439758301,
               "axis_acc": 1.0,
-              "offset_mae": 0.010836121626198292,
+              "offset_mae": 0.010836112312972546,
               "lr": 0.002493661238658859
             },
             {
               "epoch": 82,
               "loss": 0.8283047080039978,
               "axis_acc": 1.0,
-              "offset_mae": 0.0103102196007967,
+              "offset_mae": 0.010310204699635506,
               "lr": 0.0024818638029652073
             },
             {
               "epoch": 83,
               "loss": 0.8282609581947327,
               "axis_acc": 1.0,
-              "offset_mae": 0.009949061088263988,
+              "offset_mae": 0.009949068538844585,
               "lr": 0.0024699592431473055
             },
             {
               "epoch": 84,
               "loss": 0.8282183408737183,
               "axis_acc": 1.0,
-              "offset_mae": 0.00979396142065525,
+              "offset_mae": 0.00979398563504219,
               "lr": 0.0024579488646742907
             },
             {
               "epoch": 85,
               "loss": 0.8281819820404053,
               "axis_acc": 1.0,
-              "offset_mae": 0.00950091052800417,
+              "offset_mae": 0.009500904940068722,
               "lr": 0.0024458339846195063
             },
             {
               "epoch": 86,
               "loss": 0.8281503915786743,
               "axis_acc": 1.0,
-              "offset_mae": 0.008974513970315456,
+              "offset_mae": 0.00897454284131527,
               "lr": 0.0024336159315160736
             },
             {
               "epoch": 87,
               "loss": 0.8281177282333374,
               "axis_acc": 1.0,
-              "offset_mae": 0.008355846628546715,
+              "offset_mae": 0.008355836383998394,
               "lr": 0.0024212960452111992
             },
             {
               "epoch": 88,
               "loss": 0.8280856609344482,
               "axis_acc": 1.0,
-              "offset_mae": 0.008075838908553123,
+              "offset_mae": 0.008075864985585213,
               "lr": 0.00240887567671925
             },
             {
               "epoch": 89,
               "loss": 0.828058660030365,
               "axis_acc": 1.0,
-              "offset_mae": 0.0077217742800712585,
+              "offset_mae": 0.007721784524619579,
               "lr": 0.002396356188073595
             },
             {
               "epoch": 90,
               "loss": 0.8280330300331116,
               "axis_acc": 1.0,
-              "offset_mae": 0.007255208678543568,
+              "offset_mae": 0.00725519796833396,
               "lr": 0.0023837389521772466
             },
             {
               "epoch": 91,
               "loss": 0.8280088901519775,
               "axis_acc": 1.0,
-              "offset_mae": 0.006940985564142466,
+              "offset_mae": 0.006940978579223156,
               "lr": 0.002371025352652304
             },
             {
               "epoch": 92,
               "loss": 0.8279869556427002,
               "axis_acc": 1.0,
-              "offset_mae": 0.006698008626699448,
+              "offset_mae": 0.006698007229715586,
               "lr": 0.002358216783688225
             },
             {
               "epoch": 93,
               "loss": 0.8279663920402527,
               "axis_acc": 1.0,
-              "offset_mae": 0.006548496428877115,
+              "offset_mae": 0.0065484605729579926,
               "lr": 0.002345314649888935
             },
             {
               "epoch": 94,
               "loss": 0.8279466032981873,
               "axis_acc": 1.0,
-              "offset_mae": 0.0063928114250302315,
+              "offset_mae": 0.006392794195562601,
               "lr": 0.0023323203661187986
             },
             {
               "epoch": 95,
               "loss": 0.8279294967651367,
               "axis_acc": 1.0,
-              "offset_mae": 0.006173535715788603,
+              "offset_mae": 0.006173565983772278,
               "lr": 0.0023192353573474648
             },
             {
               "epoch": 96,
               "loss": 0.8279128670692444,
               "axis_acc": 1.0,
-              "offset_mae": 0.005800076760351658,
+              "offset_mae": 0.0058001140132546425,
               "lr": 0.002306061058493599
             },
             {
               "epoch": 97,
               "loss": 0.8278953433036804,
               "axis_acc": 1.0,
-              "offset_mae": 0.005333912093192339,
+              "offset_mae": 0.005333936773240566,
               "lr": 0.0022927989142675327
             },
             {
               "epoch": 98,
               "loss": 0.8278794288635254,
               "axis_acc": 1.0,
-              "offset_mae": 0.00494325440376997,
+              "offset_mae": 0.004943239502608776,
               "lr": 0.0022794503790128295
             }
           ]
         }
       },
-      "seconds": 2.2,
+      "seconds": 1.4,
       "metrics": {
         "lut_train_seed": 1337.0,
         "lut_train_epochs": 98.0,
         "lut_train_loss": 0.8278794288635254,
         "lut_train_acc": 1.0,
-        "lut_train_mae": 0.00494325440376997
+        "lut_train_mae": 0.004943239502608776
       },
-      "code_sha256": "56fbb40663adcbb11e62dc655b45866e7bd9aa024b82ed4076dcc9f48330174a",
-      "finished_utc": "2026-10-17T20:59:11+00:00",
+      "code_sha256": "e5969ea2a0cfc850a344a45403a5799c3714c98974bfab7b6ca38fb2671b55ce",
+      "finished_utc": "2026-11-05T12:58:47+00:00",
       "binaries": []
     },
     "verify_lut": {
@@ -741,8 +741,8 @@
           "total_viewpoints": 40,
           "misclassifications": 0,
           "axis_accuracy": 1.0,
-          "offset_mae": 0.00494325440376997,
-          "offset_max_err": 0.020336806774139404,
+          "offset_mae": 0.004943239502608776,
+          "offset_max_err": 0.02033698558807373,
           "passed_accuracy_gate": true,
           "passed_mae_gate": true,
           "passed": true,
@@ -755,8 +755,8 @@
         "offset_mae": 0.00494,
         "misclassifications": 0.0
       },
-      "code_sha256": "56fbb40663adcbb11e62dc655b45866e7bd9aa024b82ed4076dcc9f48330174a",
-      "finished_utc": "2026-10-17T20:59:11+00:00",
+      "code_sha256": "e5969ea2a0cfc850a344a45403a5799c3714c98974bfab7b6ca38fb2671b55ce",
+      "finished_utc": "2026-11-05T12:58:47+00:00",
       "binaries": []
     },
     "probe": {
@@ -767,11 +767,11 @@
               "shell": "anchor",
               "views": 40,
               "inside_trust_region": true,
-              "lut_ratio_pooled": 0.990313061135812,
-              "const_ratio_pooled": 1.003553004745854,
-              "oracle_ratio_pooled": 0.985459859557948,
+              "lut_ratio_pooled": 0.9903130611358119,
+              "const_ratio_pooled": 1.0035530047458538,
+              "oracle_ratio_pooled": 0.9854598595579479,
               "lut_efficiency_mean": 1.0044684731502174,
-              "lut_eta_pooled": 0.6662204469615886,
+              "lut_eta_pooled": 0.6662204469615884,
               "lut_eta_mean": -0.06100297627492901,
               "efficiency_fallback_frac": 0.0,
               "proximity_gate_frac": 0.0,
@@ -783,8 +783,8 @@
               "views": 40,
               "inside_trust_region": true,
               "lut_ratio_pooled": 0.9990028506270479,
-              "const_ratio_pooled": 1.0035096197412954,
-              "oracle_ratio_pooled": 0.9841170684583558,
+              "const_ratio_pooled": 1.0035096197412952,
+              "oracle_ratio_pooled": 0.9841170684583556,
               "lut_efficiency_mean": 1.0122548365276223,
               "lut_eta_pooled": 0.0627811918938044,
               "lut_eta_mean": -0.5098465848597077,
@@ -798,10 +798,10 @@
               "views": 40,
               "inside_trust_region": true,
               "lut_ratio_pooled": 1.0001660466320608,
-              "const_ratio_pooled": 1.0031115412471483,
+              "const_ratio_pooled": 1.003111541247148,
               "oracle_ratio_pooled": 0.9815630135313353,
               "lut_efficiency_mean": 1.0127478889287314,
-              "lut_eta_pooled": -0.009006169871794778,
+              "lut_eta_pooled": -0.009006169871794775,
               "lut_eta_mean": -0.8429982693657098,
               "efficiency_fallback_frac": 0.0,
               "proximity_gate_frac": 0.0,
@@ -812,11 +812,11 @@
               "shell": "radial_0.25",
               "views": 40,
               "inside_trust_region": true,
-              "lut_ratio_pooled": 1.0218140289271138,
-              "const_ratio_pooled": 1.0093631365002689,
-              "oracle_ratio_pooled": 0.9780925091844322,
+              "lut_ratio_pooled": 1.0218140289271143,
+              "const_ratio_pooled": 1.009363136500269,
+              "oracle_ratio_pooled": 0.9780925091844329,
               "lut_efficiency_mean": 1.0232904819961401,
-              "lut_eta_pooled": -0.9957337931011485,
+              "lut_eta_pooled": -0.9957337931011491,
               "lut_eta_mean": -3.33196685185909,
               "efficiency_fallback_frac": 0.0,
               "proximity_gate_frac": 0.0,
@@ -827,11 +827,11 @@
               "shell": "angular_5",
               "views": 40,
               "inside_trust_region": true,
-              "lut_ratio_pooled": 1.0146773327003138,
-              "const_ratio_pooled": 1.0034325047659596,
-              "oracle_ratio_pooled": 0.9830943745263168,
+              "lut_ratio_pooled": 1.014677332700314,
+              "const_ratio_pooled": 1.0034325047659591,
+              "oracle_ratio_pooled": 0.9830943745263169,
               "lut_efficiency_mean": 1.0215843676605374,
-              "lut_eta_pooled": -0.8681922312286908,
+              "lut_eta_pooled": -0.8681922312286904,
               "lut_eta_mean": -9.931091705536405,
               "efficiency_fallback_frac": 0.0,
               "proximity_gate_frac": 0.0,
@@ -842,11 +842,11 @@
               "shell": "angular_10",
               "views": 40,
               "inside_trust_region": true,
-              "lut_ratio_pooled": 1.0252885200600415,
+              "lut_ratio_pooled": 1.0252885200600412,
               "const_ratio_pooled": 1.0024198821577721,
               "oracle_ratio_pooled": 0.9817921675361994,
               "lut_efficiency_mean": 1.0256607054231288,
-              "lut_eta_pooled": -1.38888141190435,
+              "lut_eta_pooled": -1.3888814119043498,
               "lut_eta_mean": -1.8038774038249565,
               "efficiency_fallback_frac": 0.0,
               "proximity_gate_frac": 0.0,
@@ -857,9 +857,9 @@
               "shell": "angular_15",
               "views": 40,
               "inside_trust_region": true,
-              "lut_ratio_pooled": 1.0317712848464913,
-              "const_ratio_pooled": 1.0052229115304792,
-              "oracle_ratio_pooled": 0.9851812193421212,
+              "lut_ratio_pooled": 1.0317712848464915,
+              "const_ratio_pooled": 1.0052229115304787,
+              "oracle_ratio_pooled": 0.9851812193421211,
               "lut_efficiency_mean": 1.026195311516609,
               "lut_eta_pooled": -2.143987793597539,
               "lut_eta_mean": -3.2562125144966356,
@@ -873,8 +873,8 @@
               "views": 40,
               "inside_trust_region": false,
               "lut_ratio_pooled": 1.0260654905248612,
-              "const_ratio_pooled": 1.007165692304501,
-              "oracle_ratio_pooled": 0.9527245612210372,
+              "const_ratio_pooled": 1.0071656923045005,
+              "oracle_ratio_pooled": 0.9527245612210368,
               "lut_efficiency_mean": 1.0339025873758918,
               "lut_eta_pooled": -0.5513537515057464,
               "lut_eta_mean": -2.405771902896248,
@@ -888,7 +888,7 @@
               "views": 40,
               "inside_trust_region": false,
               "lut_ratio_pooled": 1.010396832634536,
-              "const_ratio_pooled": 1.0084543122041172,
+              "const_ratio_pooled": 1.008454312204117,
               "oracle_ratio_pooled": 0.9873064294963763,
               "lut_efficiency_mean": 1.0183400991746692,
               "lut_eta_pooled": -0.8190628973595689,
@@ -900,7 +900,7 @@
             }
           ],
           "probe_passed": false,
-          "probe_dataset": "C:\\Users\\silent\\Github\\NOSP-\\playground\\_output\\15_model2_learned_lut\\full\\05_probe\\probe.nospds",
+          "probe_dataset": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\15_model2_learned_lut\\full\\05_probe\\probe.nospds",
           "best_constant": [
             0,
             0.32
@@ -908,18 +908,18 @@
         },
         "prediction_provenance": [
           {
-            "csv": "C:\\Users\\silent\\Github\\NOSP-\\playground\\_output\\15_model2_learned_lut\\full\\05_probe\\lut_root.csv",
+            "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\15_model2_learned_lut\\full\\05_probe\\lut_root.csv",
             "onnx": "",
-            "checkpoint": "C:\\Users\\silent\\Github\\NOSP-\\playground\\_output\\15_model2_learned_lut\\full\\03_train_lut\\model2_learned_lut.pt",
+            "checkpoint": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\15_model2_learned_lut\\full\\03_train_lut\\model2_learned_lut.pt",
             "mode": "root",
             "rows": 360,
-            "model_sha256": "6ac9d254a1a5e5946e6b7850e231ac7015778056399c298d28e2b79b4ed5037a",
+            "model_sha256": "fdb975c59ea077121f8c1e97d3698b601d598a37a357e5596e9f76d4fa29fffe",
             "train_dataset_sha256": "fe497ac5a9d701ef7e7e18a8565ec71101c98bed34b7db488a1fd6db4af6cea1",
             "eval_dataset_sha256": "71f4372f59d63fd36d056f0b2ab49dcd99ce06ffb9fce9b4bf6b1f8b7b5806a7"
           }
         ]
       },
-      "seconds": 20.0,
+      "seconds": 17.3,
       "metrics": {
         "probe_passed": 0.0,
         "probe_anchor_lut_efficiency": 1.0045,
@@ -932,17 +932,17 @@
         "probe_outside_r0.40_lut_efficiency": 1.0339,
         "probe_outside_a25_lut_efficiency": 1.0183
       },
-      "code_sha256": "56fbb40663adcbb11e62dc655b45866e7bd9aa024b82ed4076dcc9f48330174a",
-      "finished_utc": "2026-10-17T23:51:37+00:00",
+      "code_sha256": "e5969ea2a0cfc850a344a45403a5799c3714c98974bfab7b6ca38fb2671b55ce",
+      "finished_utc": "2026-11-05T12:59:04+00:00",
       "binaries": [
         {
           "path": "build/bin/nosp_datagen.exe",
-          "sha256": "685f7a20c0b06d9146e480984c11557736174178b48e64f10a69ea828c29e942",
+          "sha256": "425c141c75cae0891210c0655d7541c44fc77960fe026352b7f8d1ae41872875",
           "stage": "probe"
         },
         {
           "path": "build/bin/nosp_pred_eval.exe",
-          "sha256": "2be3058e4eb39666f8c2a5fc9ed15d7ea64b928350fd069a8504c224c2866fc3",
+          "sha256": "9c8dc9dcc25dd1bd4c4a44c03647e940f4d278d92d2acab60ca82f85ac1bca35",
           "stage": "probe"
         }
       ]
@@ -950,35 +950,35 @@
     "budget": {
       "outputs": {
         "budget_result": {
-          "onnx_path": "C:\\Users\\silent\\Github\\NOSP-\\playground\\_output\\15_model2_learned_lut\\full\\06_budget\\nosp_model2_lut.onnx",
-          "file_size_bytes": 5030,
-          "file_size_mb": 0.0047969818115234375,
+          "onnx_path": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\15_model2_learned_lut\\full\\06_budget\\nosp_model2_lut.onnx",
+          "file_size_bytes": 46804,
+          "file_size_mb": 0.044635772705078125,
           "max_size_mb_budget": 2.0,
           "passed_size_budget": true,
           "num_runs": 1000,
-          "mean_latency_ms": 0.015194800042081624,
-          "mean_latency_us": 15.194800042081624,
+          "mean_latency_ms": 0.014372999999999081,
+          "mean_latency_us": 14.372999999999081,
           "max_latency_ms_target": 0.02,
           "passed_latency_budget": true,
           "passed": true
         },
-        "onnx_model": "C:\\Users\\silent\\Github\\NOSP-\\playground\\_output\\15_model2_learned_lut\\full\\06_budget\\nosp_model2_lut.onnx"
+        "onnx_model": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\15_model2_learned_lut\\full\\06_budget\\nosp_model2_lut.onnx"
       },
-      "seconds": 12.9,
+      "seconds": 2.7,
       "metrics": {
         "power_ac": 1.0,
-        "cpu_load_pct_at_budget": 15.0,
-        "latency_run0_ms": 0.015195,
-        "latency_run1_ms": 0.025558,
-        "latency_run2_ms": 0.017788,
-        "latency_run3_ms": 0.020742,
-        "latency_run4_ms": 0.023392,
-        "onnx_size_mb": 0.0048,
-        "cpu_latency_us": 15.19,
-        "cpu_latency_ms": 0.0152
+        "cpu_load_pct_at_budget": 6.0,
+        "latency_run0_ms": 0.014373,
+        "latency_run1_ms": 0.015196,
+        "latency_run2_ms": 0.014927,
+        "latency_run3_ms": 0.014802,
+        "latency_run4_ms": 0.014914,
+        "onnx_size_mb": 0.0446,
+        "cpu_latency_us": 14.37,
+        "cpu_latency_ms": 0.0144
       },
-      "code_sha256": "56fbb40663adcbb11e62dc655b45866e7bd9aa024b82ed4076dcc9f48330174a",
-      "finished_utc": "2026-10-17T23:51:50+00:00",
+      "code_sha256": "e5969ea2a0cfc850a344a45403a5799c3714c98974bfab7b6ca38fb2671b55ce",
+      "finished_utc": "2026-11-05T12:59:07+00:00",
       "binaries": []
     },
     "summary": {
@@ -993,8 +993,8 @@
       },
       "seconds": 0.0,
       "metrics": {},
-      "code_sha256": "56fbb40663adcbb11e62dc655b45866e7bd9aa024b82ed4076dcc9f48330174a",
-      "finished_utc": "2026-10-17T23:51:50+00:00",
+      "code_sha256": "e5969ea2a0cfc850a344a45403a5799c3714c98974bfab7b6ca38fb2671b55ce",
+      "finished_utc": "2026-11-05T12:59:07+00:00",
       "binaries": []
     }
   }

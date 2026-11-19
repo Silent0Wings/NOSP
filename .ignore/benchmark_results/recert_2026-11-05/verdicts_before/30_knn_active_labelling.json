@@ -1,0 +1,213 @@
+{
+  "idea": "30_knn_active_labelling",
+  "verdict": "FAIL",
+  "exit_code": 4,
+  "gate": "for at least 4 of 5 pool subsets, knn-outcome at B = 30 % keeps rho >= 0.97 on non-flat test views within 2 pp of full-pool and >= 5 pp above fibonacci-uniform at the same budget",
+  "passed": 0,
+  "total": 5,
+  "key_metrics": {
+    "mean_ms_per_label": 45.0872,
+    "mean_gap_to_full_pp": 13.657407407407407,
+    "mean_lead_over_fib_pp": -5.185185185185185,
+    "mean_kept_frac": 0.4824879442044174
+  },
+  "mode": "full",
+  "dataset": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_cache\\datasets\\bunny_v6670_r64_seed1337_shells0.4-1-4.nospds",
+  "report": "09_gate/active_labelling_summary.md",
+  "detail": "at least 4 pool subset must satisfy gap_to_full_pp <= 2 and lead_over_fib_pp >= 5: 0/5 pass",
+  "finished_utc": "2026-11-03T23:07:57+00:00",
+  "provenance": {
+    "flow_sha256": "da437ab4088f47afb3dc83ffa6c6d14e58fc113d0c58150757252520d52ba66c",
+    "shared_sha256": "de2942cc3a582c67aa5a0933aba9b80d81a1bcd5da52775e54450cccc0f622fa",
+    "imported_sha256": {
+      "tools/training/dataset_preprocessor.py": "1da4ea898bec2118433b2dd09d20f2c0e66bd138a79e3f6fe26dff7de2ef2011",
+      "tools/training/nosp_schema.py": "09f63659c182a0c251c3ed7678c19d37e667b479657c21e0a621e58009eced6d",
+      "tools/training/onnx_provenance.py": "11f699af2323b1e19f5441bb0b12eea45961380bf69e7267ae930e050cb8b56a"
+    },
+    "git_commit": "8b1213a70845f67e9b499359120862771e817f0b",
+    "git_dirty": true,
+    "binaries": [
+      {
+        "path": "build/bin/nosp_datagen.exe",
+        "sha256": "425c141c75cae0891210c0655d7541c44fc77960fe026352b7f8d1ae41872875",
+        "stage": "dataset"
+      },
+      {
+        "kind": "dataset",
+        "path": "playground/_cache/datasets/bunny_v6670_r64_seed1337_shells0.4-1-4.nospds",
+        "sha256": "5d3f964a5f314dda67bec5b026d13f30352235eefb02f441a3ca3fb02bc8c637",
+        "generator": "build/bin/nosp_datagen.exe",
+        "generator_sha256": "425c141c75cae0891210c0655d7541c44fc77960fe026352b7f8d1ae41872875",
+        "source": "generated",
+        "stage": "dataset"
+      },
+      {
+        "kind": "dataset",
+        "path": "playground/_cache/datasets/bunny_v200_r64_seed4242_shells0.4-1-4.nospds",
+        "sha256": "ffe466b784d493ee7e84fe7308920b5141723f20baf78a9b479d5913ea882b7b",
+        "generator": "build/bin/nosp_datagen.exe",
+        "generator_sha256": "425c141c75cae0891210c0655d7541c44fc77960fe026352b7f8d1ae41872875",
+        "source": "generated",
+        "stage": "dataset"
+      },
+      {
+        "path": "build/bin/nosp_knn_active_label.exe",
+        "sha256": "74057ffc10359c712b35de4198d01084f2507f26a813baaf79bca1ffaf8210ad",
+        "stage": "relabel_check"
+      },
+      {
+        "path": "build/bin/nosp_knn_active_label.exe",
+        "sha256": "74057ffc10359c712b35de4198d01084f2507f26a813baaf79bca1ffaf8210ad",
+        "stage": "train_model1_arm"
+      },
+      {
+        "path": "build/bin/nosp_pred_eval.exe",
+        "sha256": "9c8dc9dcc25dd1bd4c4a44c03647e940f4d278d92d2acab60ca82f85ac1bca35",
+        "stage": "model1_eval"
+      }
+    ],
+    "stages": [
+      {
+        "name": "dataset",
+        "status": "ran",
+        "code_sha256": "69256adf53aad9666ec38350ec81b8c62e57a46f25b42ca806f62cd38d98be60",
+        "finished_utc": "2026-11-03T22:58:03+00:00"
+      },
+      {
+        "name": "partition",
+        "status": "ran",
+        "code_sha256": "69256adf53aad9666ec38350ec81b8c62e57a46f25b42ca806f62cd38d98be60",
+        "finished_utc": "2026-11-03T22:58:03+00:00"
+      },
+      {
+        "name": "acquire",
+        "status": "ran",
+        "code_sha256": "69256adf53aad9666ec38350ec81b8c62e57a46f25b42ca806f62cd38d98be60",
+        "finished_utc": "2026-11-03T23:00:17+00:00"
+      },
+      {
+        "name": "relabel_check",
+        "status": "ran",
+        "code_sha256": "69256adf53aad9666ec38350ec81b8c62e57a46f25b42ca806f62cd38d98be60",
+        "finished_utc": "2026-11-03T23:04:50+00:00"
+      },
+      {
+        "name": "condense",
+        "status": "ran",
+        "code_sha256": "69256adf53aad9666ec38350ec81b8c62e57a46f25b42ca806f62cd38d98be60",
+        "finished_utc": "2026-11-03T23:06:16+00:00"
+      },
+      {
+        "name": "train_model1_arm",
+        "status": "ran",
+        "code_sha256": "69256adf53aad9666ec38350ec81b8c62e57a46f25b42ca806f62cd38d98be60",
+        "finished_utc": "2026-11-03T23:07:37+00:00"
+      },
+      {
+        "name": "predict",
+        "status": "ran",
+        "code_sha256": "69256adf53aad9666ec38350ec81b8c62e57a46f25b42ca806f62cd38d98be60",
+        "finished_utc": "2026-11-03T23:07:37+00:00"
+      },
+      {
+        "name": "model1_eval",
+        "status": "ran",
+        "code_sha256": "69256adf53aad9666ec38350ec81b8c62e57a46f25b42ca806f62cd38d98be60",
+        "finished_utc": "2026-11-03T23:07:57+00:00"
+      },
+      {
+        "name": "gate",
+        "status": "ran",
+        "code_sha256": "69256adf53aad9666ec38350ec81b8c62e57a46f25b42ca806f62cd38d98be60",
+        "finished_utc": "2026-11-03T23:07:57+00:00"
+      }
+    ],
+    "gate_spec": {
+      "quantifier": "at_least",
+      "unit": "pool subset",
+      "criteria": [
+        {
+          "metric": "gap_to_full_pp",
+          "op": "<=",
+          "threshold": 2.0
+        },
+        {
+          "metric": "lead_over_fib_pp",
+          "op": ">=",
+          "threshold": 5.0
+        }
+      ],
+      "quantifier_phrase": "for at least 4 of 5 pool subsets",
+      "at_least": 4,
+      "required_units": [],
+      "min_units": 5,
+      "baseline": "fibonacci-uniform at equal budget (and full-pool as the upper reference)",
+      "baseline_nested": false,
+      "model_scored": false,
+      "min_views_full": 256,
+      "min_seeds_full": 3,
+      "notes": "gap_to_full_pp = 100 * (full-pool.serve_nonflat - knn-outcome@B.serve_nonflat); lead_over_fib_pp = 100 * (knn-outcome@B.serve_nonflat - fibonacci-uniform@B.serve_nonflat); serve_nonflat = fraction of non-flat test views served at rho >= 0.97 (learning_curve.csv). A NaN (no non-flat test views) fails the criterion. Units are disjoint seeded subsets of one master multi-shell pool (D6: nosp_datagen --seed does not change the poses; D7: all units multi-shell). Stage 0 freeze pending owner confirmation (configs/gate.yaml).",
+      "describe": "at least 4 pool subset: gap_to_full_pp <= 2 and lead_over_fib_pp >= 5"
+    },
+    "units": {
+      "views": null,
+      "seeds": null
+    },
+    "predictions": [
+      {
+        "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\30_knn_active_labelling\\full\\07_predict\\pred_knn-outcome_seed1337.csv",
+        "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\30_knn_active_labelling\\full\\06_train_model1_arm\\knn-outcome_seed1337\\model.onnx",
+        "mode": "root",
+        "rows": 600,
+        "model_sha256": "1bce96bcf754ea117b05450bdc0c5eff07366e9b603e75b5e798b3c626fc0402",
+        "train_dataset_sha256": "7d8e246d8a88139ab7f8caa435ed713483932081cbccfdafe1c8f5aa2bc8e6a9",
+        "eval_dataset_sha256": "ffe466b784d493ee7e84fe7308920b5141723f20baf78a9b479d5913ea882b7b"
+      },
+      {
+        "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\30_knn_active_labelling\\full\\07_predict\\pred_knn-outcome_seed2024.csv",
+        "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\30_knn_active_labelling\\full\\06_train_model1_arm\\knn-outcome_seed2024\\model.onnx",
+        "mode": "root",
+        "rows": 600,
+        "model_sha256": "b305b03a88b8b33d6a06d95b7a6d967ff7bccc60c7b1f8613690171fa443b2dd",
+        "train_dataset_sha256": "7d8e246d8a88139ab7f8caa435ed713483932081cbccfdafe1c8f5aa2bc8e6a9",
+        "eval_dataset_sha256": "ffe466b784d493ee7e84fe7308920b5141723f20baf78a9b479d5913ea882b7b"
+      },
+      {
+        "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\30_knn_active_labelling\\full\\07_predict\\pred_knn-outcome_seed7.csv",
+        "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\30_knn_active_labelling\\full\\06_train_model1_arm\\knn-outcome_seed7\\model.onnx",
+        "mode": "root",
+        "rows": 600,
+        "model_sha256": "f42fc4701bc661a5eacaeb01c356b933dac4454592a983b237d510731191e0d9",
+        "train_dataset_sha256": "7d8e246d8a88139ab7f8caa435ed713483932081cbccfdafe1c8f5aa2bc8e6a9",
+        "eval_dataset_sha256": "ffe466b784d493ee7e84fe7308920b5141723f20baf78a9b479d5913ea882b7b"
+      },
+      {
+        "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\30_knn_active_labelling\\full\\07_predict\\pred_random_seed1337.csv",
+        "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\30_knn_active_labelling\\full\\06_train_model1_arm\\random_seed1337\\model.onnx",
+        "mode": "root",
+        "rows": 600,
+        "model_sha256": "fc48f8313456dc64ca7764a662fb9dd6581199e2c3f5f27eadb4a51e13d48682",
+        "train_dataset_sha256": "ea4b9239814bbc197b8a1e254b8e6b28c5e02e0e89f9bd06bb81528b4c423a25",
+        "eval_dataset_sha256": "ffe466b784d493ee7e84fe7308920b5141723f20baf78a9b479d5913ea882b7b"
+      },
+      {
+        "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\30_knn_active_labelling\\full\\07_predict\\pred_random_seed2024.csv",
+        "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\30_knn_active_labelling\\full\\06_train_model1_arm\\random_seed2024\\model.onnx",
+        "mode": "root",
+        "rows": 600,
+        "model_sha256": "878e9e50426b19b9f74fdd7a28d0c661efb730875cada672b524bfb7371eeb2a",
+        "train_dataset_sha256": "ea4b9239814bbc197b8a1e254b8e6b28c5e02e0e89f9bd06bb81528b4c423a25",
+        "eval_dataset_sha256": "ffe466b784d493ee7e84fe7308920b5141723f20baf78a9b479d5913ea882b7b"
+      },
+      {
+        "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\30_knn_active_labelling\\full\\07_predict\\pred_random_seed7.csv",
+        "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\30_knn_active_labelling\\full\\06_train_model1_arm\\random_seed7\\model.onnx",
+        "mode": "root",
+        "rows": 600,
+        "model_sha256": "23bf3ddf0bc3e5129e97f45d5c86f682db611e7799d2060f8cb87c40d7e536b6",
+        "train_dataset_sha256": "ea4b9239814bbc197b8a1e254b8e6b28c5e02e0e89f9bd06bb81528b4c423a25",
+        "eval_dataset_sha256": "ffe466b784d493ee7e84fe7308920b5141723f20baf78a9b479d5913ea882b7b"
+      }
+    ]
+  }
+}

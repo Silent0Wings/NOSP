@@ -1,0 +1,247 @@
+{
+  "args": {
+    "bin_dir": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\build\\bin",
+    "epochs": 200,
+    "families": "",
+    "force_train": false,
+    "min_headroom_pct": null,
+    "python": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\tools\\training\\.venv\\Scripts\\python.exe",
+    "radius_scales": "",
+    "rays": 64,
+    "replay_frames": 300,
+    "resume": false,
+    "run_dir": ".ignore\\pipeline_runs\\full_bunny_2026-11-05",
+    "seed": 1337,
+    "stages": "verify-mesh,orbit,collect,audit-headroom,compare-families,train,export,predict,eval,runtime-replay",
+    "views": 1000,
+    "visual": "",
+    "visual_smoke": 0
+  },
+  "created_utc": "2026-11-05T11:25:17+00:00",
+  "exit_code": 4,
+  "finished_utc": "2026-11-05T11:25:55+00:00",
+  "order": [
+    "verify-mesh",
+    "orbit",
+    "collect",
+    "audit-headroom",
+    "compare-families",
+    "train",
+    "export",
+    "predict",
+    "eval",
+    "runtime-replay"
+  ],
+  "stages": {
+    "audit-headroom": {
+      "artifacts": {
+        "audit_csv": "C:/Users/Gica/Github_Clones/NOSP-/.ignore/pipeline_runs/full_bunny_2026-11-05/audit.csv",
+        "audit_md": "C:/Users/Gica/Github_Clones/NOSP-/.ignore/pipeline_runs/full_bunny_2026-11-05/audit.md"
+      },
+      "commands": [
+        [
+          "C:\\Users\\Gica\\Github_Clones\\NOSP-\\build\\bin\\nosp_headroom_audit.exe",
+          "--dataset",
+          "C:\\Users\\Gica\\Github_Clones\\NOSP-\\.ignore\\pipeline_runs\\full_bunny_2026-11-05\\dataset.nospds",
+          "--out",
+          "C:\\Users\\Gica\\Github_Clones\\NOSP-\\.ignore\\pipeline_runs\\full_bunny_2026-11-05\\audit"
+        ]
+      ],
+      "exit_codes": [
+        5
+      ],
+      "fingerprint": "daf7e8128dd6b0aa3332dbed30ea4fc2c64ebcbb0b00bef8ac4741837757a9b8",
+      "finished_utc": "2026-11-05T11:25:55+00:00",
+      "inputs": {
+        "C:/Users/Gica/Github_Clones/NOSP-/.ignore/pipeline_runs/full_bunny_2026-11-05/dataset.nospds": "fbe884a277be4c1741f69482ddd7090918d90b1e807a111edc86acb80e2d995e"
+      },
+      "metrics": {},
+      "outputs": {
+        "C:/Users/Gica/Github_Clones/NOSP-/.ignore/pipeline_runs/full_bunny_2026-11-05/audit.csv": "1b590a279dad4eef97425102408f991d7649e3fe2133f0865e5251fcce3387ec",
+        "C:/Users/Gica/Github_Clones/NOSP-/.ignore/pipeline_runs/full_bunny_2026-11-05/audit.md": "76ce16848725d9a9c2279fcc75af9e262db7ab418618fd04ffc3410a42be4988"
+      },
+      "reason": "nosp_headroom_audit exit 5: the pipeline stops before train (pass --force-train to override)",
+      "rerun_reason": "",
+      "seconds": 0.063,
+      "started_utc": "2026-11-05T11:25:55+00:00",
+      "status": "gate_fail",
+      "tools": {
+        "C:/Users/Gica/Github_Clones/NOSP-/build/bin/nosp_headroom_audit.exe": "de2722ad011f48e49fa76fc06164d79aa76704a16cd49ed3dcc93bbb31e49e52",
+        "C:/Users/Gica/Github_Clones/NOSP-/tools/pipeline/camera_dim_sweep.py": "a26da954e14ee45d7bcf4e840ed0a21372b12d6ec28a3903077fefe96ffa220e",
+        "C:/Users/Gica/Github_Clones/NOSP-/tools/pipeline/manifest.py": "6b9282eab27780c03b7f446539e4a2b06fc482754ab71a0fbcc91cbc01f89044",
+        "C:/Users/Gica/Github_Clones/NOSP-/tools/pipeline/run.py": "cb9b78ebd660d3bbacb38b3674f6af46c5dd28911d04ba3084a8eb838a9c41ce",
+        "C:/Users/Gica/Github_Clones/NOSP-/tools/pipeline/stages.py": "50d29aaf520aa9090c026d32746e0266d0f46db6eb7dceb74492317ef36d638e"
+      },
+      "verdict": "NOTHING TO LEARN"
+    },
+    "collect": {
+      "artifacts": {
+        "dataset": "C:/Users/Gica/Github_Clones/NOSP-/.ignore/pipeline_runs/full_bunny_2026-11-05/dataset.nospds",
+        "provenance": "C:/Users/Gica/Github_Clones/NOSP-/.ignore/pipeline_runs/full_bunny_2026-11-05/dataset.nospds.provenance.json"
+      },
+      "commands": [
+        [
+          "C:\\Users\\Gica\\Github_Clones\\NOSP-\\build\\bin\\nosp_datagen.exe",
+          "--out",
+          "C:\\Users\\Gica\\Github_Clones\\NOSP-\\.ignore\\pipeline_runs\\full_bunny_2026-11-05\\dataset.nospds",
+          "--rays",
+          "64",
+          "--views",
+          "1000",
+          "--seed",
+          "1337"
+        ]
+      ],
+      "exit_codes": [
+        0
+      ],
+      "fingerprint": "567b405c81019d1a7566435b46e4de68e41fbac7dcbb6cc0e74cecf7b52750ba",
+      "finished_utc": "2026-11-05T11:25:55+00:00",
+      "inputs": {
+        "C:/Users/Gica/Github_Clones/NOSP-/.ignore/pipeline_runs/full_bunny_2026-11-05/mesh.json": "942d8c28bfa541faab58c2f66224beb25efd0bbd5549966c2d4dc0ba8a2f052b",
+        "C:/Users/Gica/Github_Clones/NOSP-/.ignore/pipeline_runs/full_bunny_2026-11-05/poses.csv": "3e4b1de21a449604eba9af60870cce279e846bcec1c967b501eb96b715aeec39"
+      },
+      "metrics": {
+        "records": 1000
+      },
+      "outputs": {
+        "C:/Users/Gica/Github_Clones/NOSP-/.ignore/pipeline_runs/full_bunny_2026-11-05/dataset.nospds": "fbe884a277be4c1741f69482ddd7090918d90b1e807a111edc86acb80e2d995e",
+        "C:/Users/Gica/Github_Clones/NOSP-/.ignore/pipeline_runs/full_bunny_2026-11-05/dataset.nospds.provenance.json": "fe5c386c4750258b3114caf140bb17ddc843faacfa3a370f753d547ebb8ca8b4"
+      },
+      "reason": "",
+      "rerun_reason": "",
+      "seconds": 35.453,
+      "started_utc": "2026-11-05T11:25:19+00:00",
+      "status": "ran",
+      "tools": {
+        "C:/Users/Gica/Github_Clones/NOSP-/build/bin/nosp_datagen.exe": "425c141c75cae0891210c0655d7541c44fc77960fe026352b7f8d1ae41872875",
+        "C:/Users/Gica/Github_Clones/NOSP-/tools/pipeline/camera_dim_sweep.py": "a26da954e14ee45d7bcf4e840ed0a21372b12d6ec28a3903077fefe96ffa220e",
+        "C:/Users/Gica/Github_Clones/NOSP-/tools/pipeline/manifest.py": "6b9282eab27780c03b7f446539e4a2b06fc482754ab71a0fbcc91cbc01f89044",
+        "C:/Users/Gica/Github_Clones/NOSP-/tools/pipeline/run.py": "cb9b78ebd660d3bbacb38b3674f6af46c5dd28911d04ba3084a8eb838a9c41ce",
+        "C:/Users/Gica/Github_Clones/NOSP-/tools/pipeline/stages.py": "50d29aaf520aa9090c026d32746e0266d0f46db6eb7dceb74492317ef36d638e"
+      },
+      "verdict": "OK"
+    },
+    "compare-families": {
+      "reason": "stopped by audit-headroom",
+      "status": "not_run"
+    },
+    "eval": {
+      "reason": "stopped by audit-headroom",
+      "status": "not_run"
+    },
+    "export": {
+      "reason": "stopped by audit-headroom",
+      "status": "not_run"
+    },
+    "orbit": {
+      "artifacts": {
+        "poses": "C:/Users/Gica/Github_Clones/NOSP-/.ignore/pipeline_runs/full_bunny_2026-11-05/poses.csv"
+      },
+      "commands": [
+        [
+          "C:\\Users\\Gica\\Github_Clones\\NOSP-\\build\\bin\\nosp_datagen.exe",
+          "--dump-poses",
+          "C:\\Users\\Gica\\Github_Clones\\NOSP-\\.ignore\\pipeline_runs\\full_bunny_2026-11-05\\poses.csv",
+          "--views",
+          "1000",
+          "--seed",
+          "1337"
+        ]
+      ],
+      "exit_codes": [
+        0
+      ],
+      "fingerprint": "ecbbf19cab8ca69ab8fca0543d5f96a6ccb647095d19cdfc29cf25ec8e040cb8",
+      "finished_utc": "2026-11-05T11:25:19+00:00",
+      "inputs": {
+        "C:/Users/Gica/Github_Clones/NOSP-/.ignore/pipeline_runs/full_bunny_2026-11-05/mesh.json": "942d8c28bfa541faab58c2f66224beb25efd0bbd5549966c2d4dc0ba8a2f052b"
+      },
+      "metrics": {
+        "min_nn_raw_deg": 5.60427714,
+        "min_nn_relaxed_deg": 6.16364703,
+        "poses": 1000
+      },
+      "outputs": {
+        "C:/Users/Gica/Github_Clones/NOSP-/.ignore/pipeline_runs/full_bunny_2026-11-05/poses.csv": "3e4b1de21a449604eba9af60870cce279e846bcec1c967b501eb96b715aeec39"
+      },
+      "reason": "",
+      "rerun_reason": "",
+      "seconds": 0.125,
+      "started_utc": "2026-11-05T11:25:19+00:00",
+      "status": "ran",
+      "tools": {
+        "C:/Users/Gica/Github_Clones/NOSP-/build/bin/nosp_datagen.exe": "425c141c75cae0891210c0655d7541c44fc77960fe026352b7f8d1ae41872875",
+        "C:/Users/Gica/Github_Clones/NOSP-/tools/pipeline/camera_dim_sweep.py": "a26da954e14ee45d7bcf4e840ed0a21372b12d6ec28a3903077fefe96ffa220e",
+        "C:/Users/Gica/Github_Clones/NOSP-/tools/pipeline/manifest.py": "6b9282eab27780c03b7f446539e4a2b06fc482754ab71a0fbcc91cbc01f89044",
+        "C:/Users/Gica/Github_Clones/NOSP-/tools/pipeline/run.py": "cb9b78ebd660d3bbacb38b3674f6af46c5dd28911d04ba3084a8eb838a9c41ce",
+        "C:/Users/Gica/Github_Clones/NOSP-/tools/pipeline/stages.py": "50d29aaf520aa9090c026d32746e0266d0f46db6eb7dceb74492317ef36d638e"
+      },
+      "verdict": "OK"
+    },
+    "predict": {
+      "reason": "stopped by audit-headroom",
+      "status": "not_run"
+    },
+    "runtime-replay": {
+      "reason": "stopped by audit-headroom",
+      "status": "not_run"
+    },
+    "train": {
+      "reason": "stopped by audit-headroom",
+      "status": "not_run"
+    },
+    "verify-mesh": {
+      "artifacts": {
+        "mesh_json": "C:/Users/Gica/Github_Clones/NOSP-/.ignore/pipeline_runs/full_bunny_2026-11-05/mesh.json"
+      },
+      "commands": [
+        [
+          "C:\\Users\\Gica\\Github_Clones\\NOSP-\\build\\bin\\nosp_datagen.exe",
+          "--check-mesh"
+        ]
+      ],
+      "exit_codes": [
+        0
+      ],
+      "fingerprint": "5e4a0cbc1be6d7a2ac3a5ca4d8e16d8de1a64c23f7412f0e6b47e9b33e910027",
+      "finished_utc": "2026-11-05T11:25:19+00:00",
+      "inputs": {
+        "C:/Users/Gica/Github_Clones/NOSP-/external/3d/bunny.obj.txt": "e4bfe098950c61c42190fefe8f23ad7b469da8d5d488c8f8e28a0e0b00c4c88c"
+      },
+      "metrics": {
+        "sha256": "e4bfe098950c61c42190fefe8f23ad7b469da8d5d488c8f8e28a0e0b00c4c88c",
+        "triangles": 4968
+      },
+      "outputs": {
+        "C:/Users/Gica/Github_Clones/NOSP-/.ignore/pipeline_runs/full_bunny_2026-11-05/mesh.json": "942d8c28bfa541faab58c2f66224beb25efd0bbd5549966c2d4dc0ba8a2f052b"
+      },
+      "reason": "",
+      "rerun_reason": "",
+      "seconds": 0.032,
+      "started_utc": "2026-11-05T11:25:19+00:00",
+      "status": "ran",
+      "tools": {
+        "C:/Users/Gica/Github_Clones/NOSP-/build/bin/nosp_datagen.exe": "425c141c75cae0891210c0655d7541c44fc77960fe026352b7f8d1ae41872875",
+        "C:/Users/Gica/Github_Clones/NOSP-/tools/pipeline/camera_dim_sweep.py": "a26da954e14ee45d7bcf4e840ed0a21372b12d6ec28a3903077fefe96ffa220e",
+        "C:/Users/Gica/Github_Clones/NOSP-/tools/pipeline/manifest.py": "6b9282eab27780c03b7f446539e4a2b06fc482754ab71a0fbcc91cbc01f89044",
+        "C:/Users/Gica/Github_Clones/NOSP-/tools/pipeline/run.py": "cb9b78ebd660d3bbacb38b3674f6af46c5dd28911d04ba3084a8eb838a9c41ce",
+        "C:/Users/Gica/Github_Clones/NOSP-/tools/pipeline/stages.py": "50d29aaf520aa9090c026d32746e0266d0f46db6eb7dceb74492317ef36d638e"
+      },
+      "verdict": "OK"
+    }
+  },
+  "started_utc": "2026-11-05T11:25:19+00:00",
+  "tool_versions": {
+    "git_dirty": "True",
+    "git_sha": "aab4e68f4380cab62d1bd04af99d059881fb5553",
+    "orchestrator_python": "3.9.13",
+    "venv_numpy": "2.0.2",
+    "venv_onnx": "1.19.1",
+    "venv_onnxruntime": "1.19.2",
+    "venv_python": "3.9.13",
+    "venv_torch": "2.8.0+cpu"
+  },
+  "verdict": "FAIL",
+  "version": 1
+}

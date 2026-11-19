@@ -1,0 +1,14 @@
+{
+  "_comment": "Arms, split, sampling schedule and gate of idea 41, recorded before the first full run (plan Stage 1, Item 3). Each arm adds one input to the one before it. The thresholds are the plan's proposal and await owner confirmation; they do not move after the first full run. The schedule is this build's choice, because the plan names scheduled sampling but no schedule: see the README.",
+  "arms": {
+    "M0": [],
+    "M1": ["parent_prediction"],
+    "M2": ["parent_prediction", "geometric_residual"],
+    "M3": ["parent_prediction", "geometric_residual", "measured_residual"]
+  },
+  "levels": 3,
+  "split": {"seed": 1337},
+  "predicted_parent_rates": [0.0, 0.33, 0.67, 1.0],
+  "gate_max_ratio": 0.99,
+  "precheck_max_ratio": 0.99
+}

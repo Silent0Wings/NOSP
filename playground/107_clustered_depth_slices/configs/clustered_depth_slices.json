@@ -1,0 +1,48 @@
+{
+ "_comment": "Fixed before any run: .ignore/implementation/plan_clustered_depth_slices.md sections 2 to 5 (REDESIGNED 2026-11-13, third re-audit, owner round 51 item 5; [ambigious] [need revision]). No run until the owner has read the gate and a fable re-audit finds no S0 or S1. Idea 96's finished run (state.json, its inputs) is read, never re-run; its pins are empty until a run is recorded. The tool's pin is filled after its build; an empty pin ends the run INCOMPLETE. The depth slices: 16, tiles 16 x 9, cluster capacity 8, gamma grid 0.25 to 4 (25 log-spaced values, baseline gamma 1; set in the core module). The label and the constant use the cost of plan section 3.4: light tests plus kappa times the shading proxy, kappa = pixels per tile / binning_to_shading_ratio (64). The gate compares the learned arm with the best constant gamma. The model: ridge on 5 camera features, lambda 1.0. Scale: each mesh's unit radius is half its nearest far shell (idea 96's distances[0] / 2), so the gate distances 2, 4 and 8 are 2, 4 and 8 unit radii. Synthetic lights: 1024 per mesh, anisotropic (6 clusters on one side of the rig, seeded), off-screen lights skipped (split_lights); synthetic training views: 512 per seed, log-spaced shells 1.5 to 9 unit radii (split_train_views).",
+ "idea96_flow": "playground/96_occlusion_size_tiers_all_meshes/scripts/run_flow.py",
+ "tool": "build-variants/x107/bin/nosp_x107_clustered_depth_slices.exe",
+ "tool_sha256": "",
+ "slices": 16,
+ "tiles_x": 16,
+ "tiles_y": 9,
+ "cluster_capacity": 8,
+ "binning_to_shading_ratio": 64,
+ "lights_per_mesh": 1024,
+ "light_clusters": 6,
+ "scene_seed": 20261106,
+ "model_seeds": [1337, 2024, 7],
+ "train_views": 512,
+ "train_shell_range": [1.5, 9.0],
+ "ridge_lambda": 1.0,
+ "unit_radius_of_nearest_far_shell": 0.5,
+ "min_lights_in_view": 16,
+ "picks": 512,
+ "warmup": 5,
+ "repeats": 20,
+ "quick_repeats": 3,
+ "order_seed": 20261307,
+ "aa_half_width_max": 0.005,
+ "aa_ratio_max": 0.0025,
+ "renderer_required": "RTX 3080",
+ "allow_battery": false,
+ "min_free_gb": 2,
+ "source_runs": {
+  "full": {
+   "root": "playground/_output/96_occlusion_size_tiers_all_meshes/full",
+   "state_sha256": "",
+   "input_pins": {}
+  },
+  "quick": {
+   "root": "playground/_output/96_occlusion_size_tiers_all_meshes/quick",
+   "state_sha256": "",
+   "input_pins": {}
+  }
+ },
+ "pins": {
+  "playground/96_occlusion_size_tiers_all_meshes/scripts/run_flow.py": "",
+  "playground/96_occlusion_size_tiers_all_meshes/scripts/tiers_core.py": "",
+  "playground/96_occlusion_size_tiers_all_meshes/configs/all_meshes.json": "",
+  "playground/93_pooled_gpu_draw/scripts/pooled_core.py": ""
+ }
+}

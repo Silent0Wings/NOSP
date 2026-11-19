@@ -59,8 +59,9 @@
 //   E12 CompareBackendsModel      src/render/example/models/CompareBackendsModel.cpp
 //
 // Every narration key, invariant name and detail wording is taken from the named
-// model source, and `line` is its 1-based location there (for a formatted detail,
-// the line of the format string). The values are printed with exactly the model's
+// model source, and `line` is its 1-based location there: the Field/FieldF call for
+// a narration line, the reg.Add call for an invariant (its detail is formatted a
+// few lines below). The values are printed with exactly the model's
 // own format string and precision: where the value is a repository constant the
 // real constant is used -- E01 carries the genuine bunny digest, its 2503/4968
 // vertex/triangle pin and its 0.1247 bounding radius, E02 carries the literal
@@ -77,9 +78,10 @@
 // FITTING code, which is the code the audit found wanting.
 //
 // The strings the 2026-10-07 audit saw on screen actually cut (E02's tails, the
-// E04 rows it read as "guard rejec" and "only the 15", and E10's cost value) are
-// in the table verbatim, and TestSeededAuditRegressions() pins them by name
-// together with the audit's own fragments.
+// E04 name "guard rejec", and E10's cost value) are in the table verbatim, and
+// TestSeededAuditRegressions() pins them by name together with the audit's own
+// fragments. The audit's E04 "only the 15" detail is no longer in the table: that
+// row was replaced by the registry-planes check.
 
 #include "nosp/render/example/HudLayout.hpp"
 #include "nosp/render/example/InvariantPanel.hpp"
@@ -331,15 +333,15 @@ constexpr ExampleFixture kExamples[] = {
       "src/render/example/models/FibonacciOrbitModel.cpp",
       { "deterministic replay", "multi-distance shells", "pose position" },
       { "yes (same seed -> bit-identical)",
-        "unavailable: multi-distance-orbit-sampling",
+        "not built yet: one sphere only (task multi-distance-orbit-sampling)",
         "-0.646627 -0.410424 -0.923441" },
-      { 339u, 341u, 310u },
+      { 365u, 367u, 330u },
       { { "every relaxed pose lies on the sphere",
-          "worst |dist - R| = 2.734e-07 < 1.200e-05 (R = 1.200000)", 391u },
+          "worst |dist - R| = 2.734e-07 < 1.200e-05 (R = 1.200000)", 418u },
         { "same seed reproduces the same poses",
-          "re-Generate with relaxSeed 424242 is bit-identical", 512u },
+          "re-Generate with relaxSeed 424242 is bit-identical", 527u },
         { "tour visits the final poses in order",
-          "step 21 -> final pose 21 (-0.647, -0.410, -0.923)", 520u } } },
+          "step 21 -> final pose 21 (-0.647, -0.410, -0.923)", 547u } } },
 
     // E03 -------------------------------------------------------------------
     { "E03", "CameraRaysModel", "src/render/example/models/CameraRaysModel.cpp",
@@ -357,23 +359,23 @@ constexpr ExampleFixture kExamples[] = {
         { "every hit triangle is frustum-visible",
           "137 revealed hits all inside the frustum (41234 visible triangles)", 660u } } },
 
-    // E04 -- "guard rejec" (the clipped name) and "only the 15" (the clipped
-    // detail) are both audit-seeded here.
+    // E04 -- "guard rejec" (the clipped name) is audit-seeded here. The audit's
+    // "only the 15" detail was the removed split-family row; its replacement, the
+    // registry-planes check, is long enough to be ellipsised too.
     { "E04", "CandidateSweepModel",
       "src/render/example/models/CandidateSweepModel.cpp",
       { "function", "guard rejected", "dataset cost poses" },
       { "EvaluateViewpointWithCachedRays (all candidates)", "yes (+inf)",
         "5000 / 5000 fully bit-equal" },
-      { 476u, 482u, 500u },
+      { 526u, 532u, 553u },
       { { "recomputed cost == dataset costVector[k]",
           "pose 4999: 153 axis costs bit-equal (5000 poses, 765000 costs total, 0 mismatches)",
-          601u },
-        { "split-family-registry is unavailable",
-          "unavailable: split-family-registry; only the 153 axis + 19 view-depth "
-          "candidates of OptimalSliceEvaluator are scored",
-          645u },
+          654u },
+        { "candidates == split-family registry planes",
+          "5000 pose(s) x 172 planes bit-identical (axis 153 + view_depth 19)",
+          694u },
         { "infinity exactly when the guard rejects",
-          "all 172 applied candidates: +inf <=> guard rejects", 545u } } },
+          "all 172 applied candidates: +inf <=> guard rejects", 598u } } },
 
     // E05 -------------------------------------------------------------------
     { "E05", "ForcedBuildTraverseModel",
@@ -381,51 +383,51 @@ constexpr ExampleFixture kExamples[] = {
       { "function", "parity (rays)", "current node" },
       { "SplitConstrainedBuilder::BuildWithSplit (one tree level)",
         "1024 / 1024 identical counters", "#510 depth 8 internal" },
-      { 523u, 528u, 547u },
+      { 676u, 717u, 740u },
       { { "forced SAH-root reproduces SAH cost",
-          "1024/1024 rays identical counters, 1023/1023 nodes", 563u },
+          "1024/1024 rays identical counters, 1023/1023 nodes", 756u },
         { "closest hit equals brute force",
-          "walk and brute force agree (prim 1023, t=3.418457)", 596u },
+          "walk and brute force agree (prim 1023, t=3.418457)", 789u },
         { "counters match the production kernel",
-          "147 visits, 147 box + 296 tri tests match kernel", 621u } } },
+          "147 visits, 147 box + 296 tri tests match kernel", 814u } } },
 
     // E06 -------------------------------------------------------------------
     { "E06", "CollectionLoopModel",
       "src/render/example/models/CollectionLoopModel.cpp",
       { "function", "record best axis / t", "replay source" },
       { "BatchDataCollector::Collect <-> EvaluateViewpointWithCachedRays", "2 / 0.4371",
-        "replay 5000 records, payload CRC 0x9C3F1A27 verified" },
-      { 475u, 487u, 505u },
+        "replay: 5000 records, CRC 0x9C3F1A27 ok" },
+      { 466u, 481u, 500u },
       { { "collector produced the records",
-          "5000 records, payload CRC 0x9C3F1A27", 513u },
+          "5000 records, payload CRC 0x9C3F1A27", 508u },
         { "running CRC equals the file CRC",
-          "137/5000 records chained, running CRC 0x4D2A91BC (file 0x9C3F1A27)", 560u },
+          "137/5000 records chained, running CRC 0x4D2A91BC (file 0x9C3F1A27)", 555u },
         { "pose reconstruction round-trips within 1e-6",
-          "max error 3.81e-08 over 5000 poses <= 1e-6", 540u } } },
+          "max error 3.81e-08 over 5000 poses <= 1e-6", 535u } } },
 
     // E07 -------------------------------------------------------------------
     { "E07", "SplitGalleryModel", "src/render/example/models/SplitGalleryModel.cpp",
       { "function", "best candidate", "scrubber plane" },
-      { "SplitGalleryModel::FamilyGallery (split-family-registry unavailable)",
+      { "OptimalSliceEvaluator::EvaluateViewpointWithCachedRays (one pose)",
         "#160 view-depth t=0.5000 cost 41.3628", "view-depth t=0.2000 cost 18.7426" },
-      { 370u, 379u, 388u },
+      { 541u, 575u, 584u },
       { { "candidate ranking is sorted ascending",
-          "172 candidates sorted, best #160 cost 41.3628", 432u },
+          "172 candidates sorted, best #160 cost 41.3628", 693u },
         { "best candidate is the argmin",
-          "#160 view-depth t=0.5000 cost 41.3628", 470u },
+          "#160 view-depth t=0.5000 cost 41.3628", 731u },
         { "candidate quad vertices lie on the plane",
-          "best #160 -> 4 vertices on the plane and inside the box", 496u } } },
+          "best #160 -> 4 vertices on the plane and inside the box", 757u } } },
 
     // E08 -------------------------------------------------------------------
     { "E08", "HeadroomAuditModel",
       "src/render/example/models/HeadroomAuditModel.cpp",
       { "verdict", "csv exact at printed precision", "shell csv exact at printed precision" },
       { "provisional NOTHING TO LEARN (accumulating)", "yes (0.000001 precision)", "yes" },
-      { 663u, 671u, 690u },
+      { 690u, 699u, 718u },
       { { "e08_shell_rows_match_reference_csv",
           "6 shells are byte-identical to their nosp_headroom_audit CSVs; worst raw |diff| "
           "5.000e-07",
-          795u },
+          789u },
         { "e08_running_means_match_prefix_audit",
           "prefix 4000 views: accumulated oracle and spatial median equal a real "
           "AuditHeadroom exactly",
@@ -433,7 +435,7 @@ constexpr ExampleFixture kExamples[] = {
         { "e08_running_means_reach_full_audit",
           "all 5000 views accumulated; oracle, best constant and spatial median means are "
           "bit-equal to AuditHeadroom",
-          875u } } },
+          878u } } },
 
     // E09 -------------------------------------------------------------------
     { "E09", "TrainingReplayModel",
@@ -442,15 +444,15 @@ constexpr ExampleFixture kExamples[] = {
       { "0.041287314 / 0.052931120",
         "9f2c4b7e1a8d3605c7b1e49f0a3d8251e6c4b9a70d2f8e1357ac6b4d90e2f18a",
         "view 18422  pred label=1 t=0.3125  dataset label=1 t=0.4688" },
-      { 939u, 949u, 966u },
+      { 965u, 977u, 1002u },
       { { "e09_held_out_state_is_honest",
           "2160 held-out views from m2_predictions_20261006-182259.csv, 2087 axis matches",
-          1062u },
+          1098u },
         { "e09_fingerprint_chain",
           "MATCH_RECORDED: manifest.json records the dataset hash and it equals the live one",
-          1132u },
+          1168u },
         { "e09_replay_reaches_last_epoch",
-          "all 40 epochs revealed; final val_loss = 0.052931120", 1177u } } },
+          "all 40 epochs revealed; final val_loss = 0.052931120", 1213u } } },
 
     // E10 -- the audit's cut narration value lives on the cost line.
     { "E10", "InferenceRebuildModel",
@@ -459,15 +461,15 @@ constexpr ExampleFixture kExamples[] = {
       { "REFIT (posDelta 1.086821, dirAngle 45.0000 deg)",
         "miss (key 9f2c4a71b3e0d85c, dirty yes)",
         "25395.200  [box 20480, tri 4096, 1024 rays, 512 hits]" },
-      { 474u, 482u, 505u },
+      { 617u, 625u, 649u },
       { { "gate order is fixed (live probe)",
           "order holds: never-built -> position -> direction -> unchanged; degenerate "
           "direction refits",
-          452u },
+          784u },
         { "static path gates exactly once",
-          "6 identical frames: 1 gate, 1 rebuild (plan wants 1 inference)", 564u },
-        { "rebuild only after a gate, cache every frame",
-          "36 frames: 14 gated, 14 rebuilt, 36 lookups", 615u } } },
+          "6 identical frames: 1 gate, 1 inference, 1 rebuild", 733u },
+        { "every gated frame is decided once",
+          "36 frames: 14 gated, 14 rebuilt, 36 lookups", 789u } } },
 
     // E11 -------------------------------------------------------------------
     { "E11", "InstanceCullingModel",
@@ -476,30 +478,30 @@ constexpr ExampleFixture kExamples[] = {
       { "min -0.09453 -0.06145 0.01120  max 0.09453 0.15234 0.07001",
         "near 35118, far 34333, sum 69451 of 69451",
         "views 0..11: axis 0, view-depth 0 mismatches" },
-      { 386u, 393u, 408u },
+      { 349u, 356u, 371u },
       { { "placed instances reported unavailable",
           "0 placed instances; culling runs on a per-triangle AABB stand-in, labelled "
           "'unavailable: test-scene-generator'",
-          429u },
+          392u },
         { "the axis partition covers every instance",
-          "left 42318 + right 27556 = 69451 + 423 straddling", 509u },
+          "left 42318 + right 27556 = 69451 + 423 straddling", 472u },
         { "the frustum culls a proper non-empty subset",
-          "view 11: 17063 visible of 69451 (52388 culled)", 592u } } },
+          "view 11: 17063 visible of 69451 (52388 culled)", 555u } } },
 
     // E12 -------------------------------------------------------------------
     { "E12", "CompareBackendsModel",
       "src/render/example/models/CompareBackendsModel.cpp",
       { "shared frustum use", "UniformGrid", "oracle parity" },
-      { "view 3 fed 4 times (one per backend)",
+      { "view 3 fed 5 times (one per backend)",
         "visible 512, this view 0 mismatches, cumulative 0, mem 65536 B",
         "view EXACT, cumulative EXACT" },
-      { 378u, 383u, 387u },
+      { 346u, 350u, 361u },
       { { "every backend returns the oracle's set",
-          "view 3: UniformGrid, Octree, BVH all set-equal to BruteForce", 408u },
+          "view 3: all 4 backends set-equal to BruteForce", 377u },
         { "every backend sees the identical object set",
-          "1200 boxes, hash a3f19c2d5e6b7081, all 4 backends sized", 459u },
+          "1200 boxes, hash a3f19c2d5e6b7081, all 5 backends sized", 428u },
         { "the view set culls a proper non-empty subset",
-          "view 3: 512 visible of 1200 (688 culled)", 556u } } },
+          "view 3: 512 visible of 1200 (688 culled)", 526u } } },
 };
 
 constexpr std::size_t kExampleCount = sizeof(kExamples) / sizeof(kExamples[0]);
@@ -1167,12 +1169,12 @@ void TestSeededAuditRegressions() {
     }
 
     // --- E04's invariant rows at the narrowest column (1000 px -> 260 px) -----
-    // The audit's E04 fragments are "guard rejec" and "only the 15". Both live in
-    // this example's invariants: the NAME "infinity exactly when the guard
-    // rejects" ends at "guard rejec" once clipped, and the DETAIL "unavailable:
-    // split-family-registry; only the 153 axis + 19 view-depth candidates ..."
-    // passes through "only the 15". Whichever of the two the fragment was read
-    // from, both must now be visibly shortened instead of silently clipped.
+    // The audit's E04 fragments are "guard rejec" and "only the 15". The first is
+    // the NAME "infinity exactly when the guard rejects", which ends at "guard
+    // rejec" once clipped. The second was the DETAIL of the split-family row,
+    // which the registry-planes check ("candidates == split-family registry
+    // planes", 2026-10-16) replaced, so the fixture no longer carries it. Both
+    // rows below must now be visibly shortened instead of silently clipped.
     const ExampleFixture* const e04 = FindExample("E04");
     CHECK(e04 != nullptr);
     if (e04 == nullptr) return;
@@ -1213,8 +1215,9 @@ void TestSeededAuditRegressions() {
         }
     }
 
-    // The split-family detail is longer than one 200 px column can show, so its
-    // last line must end with the ellipsis rather than at "only the 15".
+    // Row 1 is the registry-planes check (kSplitFamilyRow keeps its old name). Its
+    // detail is longer than one 200 px column can show, so its last line must end
+    // with the ellipsis rather than as a silent cut.
     constexpr std::size_t kSplitFamilyRow = 1;
     constexpr std::size_t kGuardNameRow = 2;
     CHECK(layout.Shown() > kSplitFamilyRow);

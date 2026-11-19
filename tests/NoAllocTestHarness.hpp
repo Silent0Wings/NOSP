@@ -41,10 +41,11 @@
 // tests/NoAllocTestHarness.cpp EXACTLY ONCE (the CMake test targets wire
 // this). Forgetting it fails at link time with unresolved externals -- loud,
 // not silent -- instead of silently disabling allocation counting. With the
-// NOSP_EXPECT_NO_ALLOC helper set as it stands today, the linker names
+// NOSP_EXPECT_NO_ALLOC helper set as it stands today, the linker names at least
 // nosp::test::ResetAllocCounters(), nosp::test::CaptureAllocSnapshot() and
 // nosp::test::g_failureCount; helpers added to the macro later would show up
-// in that diagnostic too.
+// in that diagnostic too, as does any harness symbol the test calls itself
+// (a main() returning nosp::test::GetFailureCount() adds that name).
 //
 // Each test executable owns exactly one main().
 //

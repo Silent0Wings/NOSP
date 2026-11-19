@@ -1,0 +1,34 @@
+{
+ "idea": "124_occlusion_visible_part_lod",
+ "mode": "quick",
+ "verdict": "ERROR",
+ "passed": null,
+ "total": null,
+ "detail": "command failed with exit 2: C:\\Users\\Gica\\Github_Clones\\NOSP-\\build-variants\\x124\\bin\\nosp_x124_part_lod.exe --self-check",
+ "stage_seconds": [
+  {
+   "stage": "source",
+   "seconds": 0.0,
+   "category": "data / inputs"
+  }
+ ],
+ "seconds_by_category": {
+  "data / inputs": 0.0
+ },
+ "seconds_total": 0.0,
+ "flags": [],
+ "cause_first_guess": [],
+ "needs_agent_audit": true,
+ "causes_vocabulary": [
+  "inference",
+  "search",
+  "traversal",
+  "complexity",
+  "training_data",
+  "gate_baseline",
+  "harness_bug",
+  "no_headroom",
+  "external",
+  "other"
+ ]
+}

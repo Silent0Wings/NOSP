@@ -1,0 +1,95 @@
+{
+  "E1": {
+    "within_rate": true,
+    "chosen": 0.2,
+    "trials": [
+      {
+        "threshold": 0.1,
+        "pooled_cost": 782231.1911999999,
+        "sweep_rate": 0.7333333333333333
+      },
+      {
+        "threshold": 0.2,
+        "pooled_cost": 799418.0120000002,
+        "sweep_rate": 0.06666666666666667
+      },
+      {
+        "threshold": 0.3,
+        "pooled_cost": 800318.8088000002,
+        "sweep_rate": 0.05
+      },
+      {
+        "threshold": 0.5,
+        "pooled_cost": 800318.8088000002,
+        "sweep_rate": 0.05
+      },
+      {
+        "threshold": 1.0,
+        "pooled_cost": 801764.008,
+        "sweep_rate": 0.0
+      }
+    ]
+  },
+  "E2": {
+    "within_rate": true,
+    "chosen": 0.5,
+    "trials": [
+      {
+        "threshold": 0.1,
+        "pooled_cost": 792075.1912000001,
+        "sweep_rate": 0.5
+      },
+      {
+        "threshold": 0.2,
+        "pooled_cost": 799281.9920000001,
+        "sweep_rate": 0.21666666666666667
+      },
+      {
+        "threshold": 0.3,
+        "pooled_cost": 800579.1912,
+        "sweep_rate": 0.18333333333333332
+      },
+      {
+        "threshold": 0.5,
+        "pooled_cost": 800579.1912,
+        "sweep_rate": 0.18333333333333332
+      },
+      {
+        "threshold": 1.0,
+        "pooled_cost": 807657.1952000001,
+        "sweep_rate": 0.0
+      }
+    ]
+  },
+  "E3": {
+    "within_rate": true,
+    "chosen": 0.5,
+    "trials": [
+      {
+        "threshold": 0.1,
+        "pooled_cost": 791965.9880000001,
+        "sweep_rate": 0.21666666666666667
+      },
+      {
+        "threshold": 0.2,
+        "pooled_cost": 794202.7848000001,
+        "sweep_rate": 0.15
+      },
+      {
+        "threshold": 0.3,
+        "pooled_cost": 794202.7848000001,
+        "sweep_rate": 0.15
+      },
+      {
+        "threshold": 0.5,
+        "pooled_cost": 794202.7848000001,
+        "sweep_rate": 0.15
+      },
+      {
+        "threshold": 1.0,
+        "pooled_cost": 800924.7968000002,
+        "sweep_rate": 0.0
+      }
+    ]
+  }
+}

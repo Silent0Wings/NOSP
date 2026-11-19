@@ -1,0 +1,77 @@
+{
+ "_comment": "Idea 130 (PROPOSED 2026-11-15). Plan: .ignore/implementation/plan_view_param_grid_classifier.md (sections 2 to 4). Idea 16's gate is unchanged and marked PROPOSED; the owner confirms it before any run. Every pin below is an EMPTY string until the main session fills it (sha256 of the file as it stands); an empty pin ends the run INCOMPLETE, and a changed file ends it ERROR. The views are idea 16's datagen parameters (same cache key, same interleaved split), so the held-out views are the ones idea 16 scored. [ambigious] [need revision]: the plan says 600 held-out views; the count is whatever that split gives for the full dataset (1000 views). The evaluator pin is tool_sha256.",
+ "gate_status": "PROPOSED",
+ "gate": "NOSP-oriented beats AA-SAH and PCA (pooled cost ratio <= 1.00) on the bunny, with the predicted normal snapped to the 21 family-3 icosphere normals; inference latency < 0.1 ms; and view-smoothness regularized.",
+ "plan": ".ignore/implementation/plan_view_param_grid_classifier.md",
+ "parent_plan": ".ignore/implementation/plan_view_conditioned_parameter_predictor.md",
+ "tool": "build/bin/nosp_pred_eval.exe",
+ "tool_sha256": "9c8dc9dcc25dd1bd4c4a44c03647e940f4d278d92d2acab60ca82f85ac1bca35",
+ "oriented_bunny": "playground/16_view_conditioned_parameter_predictor/scripts/oriented_bunny.py",
+ "reference": {
+  "regress_snap_verdict": "playground/_output/16_view_conditioned_parameter_predictor/full/verdict.json"
+ },
+ "pins": {
+  "playground/16_view_conditioned_parameter_predictor/scripts/oriented_bunny.py": "053ab7dcfad1baec4954e1f637993d8958a4affdc35d6d55ec01ef6f1b73c460"
+ },
+ "common": {
+  "shells": "0.4,0.6,1,2,4,8",
+  "datagen_seed": 1337,
+  "split": "interleaved"
+ },
+ "full": {
+  "views": 1000,
+  "rays": 64,
+  "seeds": [
+   1337
+  ],
+  "epochs": 100
+ },
+ "quick": {
+  "views": 40,
+  "rays": 16,
+  "seeds": [
+   1337
+  ],
+  "epochs": 3
+ },
+ "network": {
+  "hidden": 128,
+  "batch": 64,
+  "learning_rate": 0.001,
+  "lambda_cost": 1.0,
+  "lambda_offset": 1.0,
+  "lambda_smooth": 0.2
+ },
+ "offset_count": 25,
+ "required_eta": 0.85,
+ "guard_share_max": 0.9,
+ "latency_iters": 2000,
+ "latency_warmup": 200,
+ "train": {
+  "_comment": "Rework 2026-11-16 (owner request): training on the GPU. device must be cuda and visible, else the run ends ERROR (no CPU fallback). precision fp32 = TF32 off. bf16_trial true also trains a BF16-autocast copy per arm and keeps it only when its validation top-1 drops at most bf16_max_top1_drop and its best val loss rises at most bf16_max_val_loss_rise (native_latency.keep_bf16); off by default: the network is launch-bound (30-wide input), so BF16 has no expected gain.",
+  "device": "cuda",
+  "precision": "fp32",
+  "bf16_trial": false,
+  "bf16_max_top1_drop": 0.0,
+  "bf16_max_val_loss_rise": 0.0
+ },
+ "latency": {
+  "_comment": "Rework 2026-11-16 (owner request): the gate's inference_latency_us (< 100 us, unchanged) is the native per-view call of the grid_classifier, batch 1, CPU: nosp_x130_infer (cpp/, built by cpp/build_tool.bat into build-variants/x130). Selection pass over variants (ORT threads 1/2/4, AVX2 MLP), each checked against a reference ORT session on every held-out row (tolerance check_tol); the fastest eligible by p50 is re-timed twice (A/A) in a confirmation pass with confirm_seed, and the first run's mean is the gated value (the same statistic as before; p50/p95/p99 reported). tool_sha256 is empty until the main session builds and pins the tool. The Python onnxruntime figure (latency_iters / latency_warmup above) is reported beside it.",
+  "tool": "build-variants/x130/bin/nosp_x130_infer.exe",
+  "tool_sha256": "69a409deef9a49a93e15d8a2508b45df57187526bbb19f3f0eb7ec07092672e4",
+  "variants": [
+   "ort:1",
+   "ort:2",
+   "ort:4",
+   "avx2:1"
+  ],
+  "iters": 2000,
+  "warmup": 200,
+  "rounds": 10,
+  "seed": 1301,
+  "confirm_seed": 1302,
+  "check_tol": 0.0001,
+  "pin_core": -1
+ },
+ "rework_2026_11_16": "owner request: performance rework. Training on CUDA (fail loudly without it; device, torch build and precision recorded in state and verdict). The gated latency is the native C++ per-view call (ONNX Runtime C++ with measured threads, or the hand-written AVX2 MLP when faster and equal to ORT), picked by measurement in stage latency and logged. The gate is unchanged. tool_sha256 (nosp_pred_eval) and latency.tool_sha256 are empty until the main session re-pins them."
+}

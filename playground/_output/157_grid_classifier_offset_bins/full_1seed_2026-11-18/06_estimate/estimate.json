@@ -1,0 +1,36 @@
+{
+  "mode": "full",
+  "sizes": {
+    "train": 4800,
+    "val": 600,
+    "test": 600
+  },
+  "epochs": 100,
+  "arms": [
+    "offset_bins",
+    "grid_21x25"
+  ],
+  "network_rows": {
+    "train_bins": 2160000,
+    "export_onnx": 600,
+    "guard": 1200,
+    "predict": 1200
+  },
+  "seconds_per_network_row": 0.0002742355709876542,
+  "rate_source": "this idea's quick run (1296 rows in 0.355 s on NVIDIA GeForce RTX 3080 Laptop GPU; start-up dominated, so an upper estimate)",
+  "estimated_seconds": {
+    "train_bins": 602.348833333333,
+    "export_onnx": 0.1645413425925925,
+    "guard": 0.329082685185185,
+    "predict": 0.329082685185185
+  },
+  "max_stage_seconds": 1800.0,
+  "device": {
+    "train_bins": "GPU (gpu_train.resolve_device)",
+    "export_onnx": "CPU (ONNX Runtime, one batch)",
+    "guard": "CPU (ONNX Runtime, one batch)",
+    "predict": "CPU (ONNX Runtime, one batch)",
+    "latency": "CPU (native tool; timed calls, not counted here)"
+  },
+  "latency_calls": 8000
+}

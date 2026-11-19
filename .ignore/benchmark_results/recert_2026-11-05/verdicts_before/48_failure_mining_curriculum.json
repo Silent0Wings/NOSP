@@ -1,0 +1,389 @@
+{
+  "idea": "48_failure_mining_curriculum",
+  "verdict": "FAIL",
+  "exit_code": 4,
+  "gate": "for every seed: pooled curriculum cost / pooled control cost on the held-out views <= 0.99, and pooled worst-decile curriculum cost / pooled worst-decile control cost <= 0.97",
+  "passed": 0,
+  "total": 3,
+  "key_metrics": {
+    "control_holdout_axis_accuracy_seed1337": 0.62143,
+    "control_holdout_axis_accuracy_seed7": 0.60238,
+    "control_holdout_axis_accuracy_seed42": 0.59286,
+    "hardness_max_seed1337": 1.11685,
+    "weight_max_seed1337": 2.58976,
+    "weight_zero_views_seed1337": 0.0,
+    "hardness_max_seed7": 1.07653,
+    "weight_max_seed7": 1.91186,
+    "weight_zero_views_seed7": 0.0,
+    "hardness_max_seed42": 1.08607,
+    "weight_max_seed42": 2.06157,
+    "weight_zero_views_seed42": 1.0,
+    "curriculum_holdout_axis_accuracy_seed1337": 0.60476,
+    "curriculum_holdout_axis_accuracy_seed7": 0.60952,
+    "curriculum_holdout_axis_accuracy_seed42": 0.61429,
+    "parity_rays": 49152.0,
+    "parity_hits": 7302.0,
+    "parity_mismatches": 0.0,
+    "ratio_vs_control_seed1337": 1.00316,
+    "worst_decile_ratio_seed1337": 1.00537,
+    "each_arms_own_worst_decile_ratio_seed1337": 1.01084,
+    "curriculum_vs_sah_seed1337": 1.02364,
+    "control_vs_sah_seed1337": 1.02041,
+    "curriculum_vs_sah_worst_decile_seed1337": 1.01959,
+    "control_vs_sah_worst_decile_seed1337": 1.01414,
+    "views_improved_seed1337": 23.0,
+    "ratio_vs_control_seed7": 1.00081,
+    "worst_decile_ratio_seed7": 1.00251,
+    "each_arms_own_worst_decile_ratio_seed7": 1.00251,
+    "curriculum_vs_sah_seed7": 1.01825,
+    "control_vs_sah_seed7": 1.01743,
+    "curriculum_vs_sah_worst_decile_seed7": 1.03294,
+    "control_vs_sah_worst_decile_seed7": 1.03036,
+    "views_improved_seed7": 24.0,
+    "ratio_vs_control_seed42": 0.99999,
+    "worst_decile_ratio_seed42": 1.00184,
+    "each_arms_own_worst_decile_ratio_seed42": 1.00374,
+    "curriculum_vs_sah_seed42": 1.0206,
+    "control_vs_sah_seed42": 1.02061,
+    "curriculum_vs_sah_worst_decile_seed42": 1.0307,
+    "control_vs_sah_worst_decile_seed42": 1.02881,
+    "views_improved_seed42": 26.0
+  },
+  "mode": "full",
+  "dataset": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_cache\\datasets\\bunny_v240_r64_seed1337_fixed.nospds",
+  "report": "09_summary/gate_summary.md",
+  "detail": "every seed must satisfy ratio_vs_control <= 0.99 and worst_decile_ratio <= 0.97: 0/3 pass; cost / SAH (reported, not gated): seed 1337 curriculum 1.0236, control 1.0204; seed 7 curriculum 1.0183, control 1.0174; seed 42 curriculum 1.0206, control 1.0206; PROVISIONAL: the gate's thresholds await owner confirmation",
+  "finished_utc": "2026-11-04T20:08:37+00:00",
+  "provenance": {
+    "flow_sha256": "4a369b5327e58044fd56b30e8bebe5f3b27ebc0526ece42876b9c73191bc3723",
+    "shared_sha256": "de2942cc3a582c67aa5a0933aba9b80d81a1bcd5da52775e54450cccc0f622fa",
+    "imported_sha256": {
+      "tools/training/nosp_hier_features.py": "10937d9a16973e4c330f38741feaea673f00dd57999438f4db83e2de91a547c7",
+      "tools/training/nosp_hier_schema.py": "3b12ed223eca391f648e9153f02302279547ecbe0d5d738cca2a97fc8b9ad188",
+      "tools/training/nosp_schema.py": "09f63659c182a0c251c3ed7678c19d37e667b479657c21e0a621e58009eced6d",
+      "tools/training/nosp_train/models_recursive.py": "cd1f0c6c76c7d7d3464359411816e6249c1e2f663bee087ce7683dcb192cd6ea",
+      "tools/training/onnx_provenance.py": "11f699af2323b1e19f5441bb0b12eea45961380bf69e7267ae930e050cb8b56a"
+    },
+    "git_commit": "7200994fb975da6ccc89d117a58c13e82e645736",
+    "git_dirty": true,
+    "binaries": [
+      {
+        "kind": "dataset",
+        "path": "playground/_cache/datasets/bunny_v240_r64_seed1337_fixed.nospds",
+        "sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0",
+        "generator": "build/bin/nosp_datagen.exe",
+        "generator_sha256": "425c141c75cae0891210c0655d7541c44fc77960fe026352b7f8d1ae41872875",
+        "source": "cached",
+        "stage": "dataset"
+      },
+      {
+        "path": "build/bin/nosp_hier_datagen.exe",
+        "sha256": "379690dfd495be7bba104d8bb207cb6d1f8806b95047ddd9eaec50eb539affb6",
+        "stage": "labels"
+      },
+      {
+        "path": "build/bin/x38_family_tree.exe",
+        "sha256": "700c1356d61fe9d2d7a2d7599f0a82c6855d7febf1e5e3a013af353b6622d3ab",
+        "stage": "mine"
+      },
+      {
+        "path": "build/bin/nosp_pred_eval.exe",
+        "sha256": "9c8dc9dcc25dd1bd4c4a44c03647e940f4d278d92d2acab60ca82f85ac1bca35",
+        "stage": "mine"
+      },
+      {
+        "path": "build/bin/x38_family_tree.exe",
+        "sha256": "700c1356d61fe9d2d7a2d7599f0a82c6855d7febf1e5e3a013af353b6622d3ab",
+        "stage": "rollouts"
+      },
+      {
+        "path": "build/bin/nosp_pred_eval.exe",
+        "sha256": "9c8dc9dcc25dd1bd4c4a44c03647e940f4d278d92d2acab60ca82f85ac1bca35",
+        "stage": "score_arms"
+      },
+      {
+        "path": "build/bin/x38_family_tree.exe",
+        "sha256": "700c1356d61fe9d2d7a2d7599f0a82c6855d7febf1e5e3a013af353b6622d3ab",
+        "stage": "parity"
+      }
+    ],
+    "stages": [
+      {
+        "name": "dataset",
+        "status": "ran",
+        "code_sha256": "c48758cff4948d0b295ae928e2259a0315de4e0902c609668a58aedc08504935",
+        "finished_utc": "2026-11-04T20:01:12+00:00"
+      },
+      {
+        "name": "labels",
+        "status": "ran",
+        "code_sha256": "c48758cff4948d0b295ae928e2259a0315de4e0902c609668a58aedc08504935",
+        "finished_utc": "2026-11-04T20:01:36+00:00"
+      },
+      {
+        "name": "train_control",
+        "status": "ran",
+        "code_sha256": "c48758cff4948d0b295ae928e2259a0315de4e0902c609668a58aedc08504935",
+        "finished_utc": "2026-11-04T20:02:52+00:00"
+      },
+      {
+        "name": "mine",
+        "status": "ran",
+        "code_sha256": "c48758cff4948d0b295ae928e2259a0315de4e0902c609668a58aedc08504935",
+        "finished_utc": "2026-11-04T20:07:20+00:00"
+      },
+      {
+        "name": "train_curriculum",
+        "status": "ran",
+        "code_sha256": "c48758cff4948d0b295ae928e2259a0315de4e0902c609668a58aedc08504935",
+        "finished_utc": "2026-11-04T20:08:28+00:00"
+      },
+      {
+        "name": "rollouts",
+        "status": "ran",
+        "code_sha256": "c48758cff4948d0b295ae928e2259a0315de4e0902c609668a58aedc08504935",
+        "finished_utc": "2026-11-04T20:08:28+00:00"
+      },
+      {
+        "name": "score_arms",
+        "status": "ran",
+        "code_sha256": "c48758cff4948d0b295ae928e2259a0315de4e0902c609668a58aedc08504935",
+        "finished_utc": "2026-11-04T20:08:32+00:00"
+      },
+      {
+        "name": "parity",
+        "status": "ran",
+        "code_sha256": "c48758cff4948d0b295ae928e2259a0315de4e0902c609668a58aedc08504935",
+        "finished_utc": "2026-11-04T20:08:37+00:00"
+      },
+      {
+        "name": "summary",
+        "status": "ran",
+        "code_sha256": "c48758cff4948d0b295ae928e2259a0315de4e0902c609668a58aedc08504935",
+        "finished_utc": "2026-11-04T20:08:37+00:00"
+      }
+    ],
+    "gate_spec": {
+      "quantifier": "every",
+      "unit": "seed",
+      "criteria": [
+        {
+          "metric": "ratio_vs_control",
+          "op": "<=",
+          "threshold": 0.99
+        },
+        {
+          "metric": "worst_decile_ratio",
+          "op": "<=",
+          "threshold": 0.97
+        }
+      ],
+      "quantifier_phrase": "for every seed:",
+      "at_least": null,
+      "required_units": [],
+      "min_units": 3,
+      "baseline": "idea 09's recipe with uniform weights",
+      "baseline_nested": false,
+      "model_scored": true,
+      "min_views_full": 256,
+      "min_seeds_full": 3,
+      "notes": "pooled nosp_pred_eval pred_cost over the held-out views, and over the control's costliest decile of them; the curriculum's model is its own, so the baseline is not one of its choices; thresholds proposed by the plan, awaiting owner confirmation",
+      "describe": "every seed: ratio_vs_control <= 0.99 and worst_decile_ratio <= 0.97"
+    },
+    "units": {
+      "views": 240,
+      "seeds": 3
+    },
+    "predictions": [
+      {
+        "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\48_failure_mining_curriculum\\full\\04_mine\\seed1337_fold0.csv",
+        "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\48_failure_mining_curriculum\\full\\04_mine\\seed1337_fold0\\model.onnx",
+        "mode": "tree",
+        "rows": 108,
+        "model_sha256": "8f80a5d90915e6d86ba40e0649440646dd356410620d76d28f03f2fe3a43bb97",
+        "train_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0",
+        "eval_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0"
+      },
+      {
+        "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\48_failure_mining_curriculum\\full\\04_mine\\seed1337_fold1.csv",
+        "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\48_failure_mining_curriculum\\full\\04_mine\\seed1337_fold1\\model.onnx",
+        "mode": "tree",
+        "rows": 108,
+        "model_sha256": "df17cc57bc0f5d45843c89504c120604846c2a09f2dc53d1823559d851c4f1ab",
+        "train_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0",
+        "eval_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0"
+      },
+      {
+        "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\48_failure_mining_curriculum\\full\\04_mine\\seed1337_fold2.csv",
+        "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\48_failure_mining_curriculum\\full\\04_mine\\seed1337_fold2\\model.onnx",
+        "mode": "tree",
+        "rows": 108,
+        "model_sha256": "04a42fd0d21a94343c514d6657fdd3b1050726757ef6cd7fbde6e07b26b7d895",
+        "train_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0",
+        "eval_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0"
+      },
+      {
+        "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\48_failure_mining_curriculum\\full\\04_mine\\seed1337_fold3.csv",
+        "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\48_failure_mining_curriculum\\full\\04_mine\\seed1337_fold3\\model.onnx",
+        "mode": "tree",
+        "rows": 108,
+        "model_sha256": "e56af2eb45eedc975fcca6f5e6316c4d41592fe1a1a9824570d68c16611c018a",
+        "train_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0",
+        "eval_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0"
+      },
+      {
+        "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\48_failure_mining_curriculum\\full\\04_mine\\seed1337_fold4.csv",
+        "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\48_failure_mining_curriculum\\full\\04_mine\\seed1337_fold4\\model.onnx",
+        "mode": "tree",
+        "rows": 108,
+        "model_sha256": "4b8e939769b697b6a035ac596c7673f59d41f39c6326b863116e7fc6f2b0f6b3",
+        "train_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0",
+        "eval_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0"
+      },
+      {
+        "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\48_failure_mining_curriculum\\full\\04_mine\\seed7_fold0.csv",
+        "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\48_failure_mining_curriculum\\full\\04_mine\\seed7_fold0\\model.onnx",
+        "mode": "tree",
+        "rows": 108,
+        "model_sha256": "f9e61f760ee2737ed33e3306565f8bad4dc92000f7533657ce62eba19bf04b2e",
+        "train_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0",
+        "eval_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0"
+      },
+      {
+        "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\48_failure_mining_curriculum\\full\\04_mine\\seed7_fold1.csv",
+        "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\48_failure_mining_curriculum\\full\\04_mine\\seed7_fold1\\model.onnx",
+        "mode": "tree",
+        "rows": 108,
+        "model_sha256": "84fc6ba8e605a667701b2a1d1974ad673f7ce1849f0045f58a4c351f23869479",
+        "train_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0",
+        "eval_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0"
+      },
+      {
+        "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\48_failure_mining_curriculum\\full\\04_mine\\seed7_fold2.csv",
+        "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\48_failure_mining_curriculum\\full\\04_mine\\seed7_fold2\\model.onnx",
+        "mode": "tree",
+        "rows": 108,
+        "model_sha256": "a77e0967b69ae25202e47cf91f36abb9433d2a772a1473d3e2b72eeb7150c367",
+        "train_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0",
+        "eval_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0"
+      },
+      {
+        "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\48_failure_mining_curriculum\\full\\04_mine\\seed7_fold3.csv",
+        "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\48_failure_mining_curriculum\\full\\04_mine\\seed7_fold3\\model.onnx",
+        "mode": "tree",
+        "rows": 108,
+        "model_sha256": "216043bf5b56c1b0c44922b05b256d96306de01d5d5d13e8d8cd0a4697bf1b5c",
+        "train_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0",
+        "eval_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0"
+      },
+      {
+        "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\48_failure_mining_curriculum\\full\\04_mine\\seed7_fold4.csv",
+        "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\48_failure_mining_curriculum\\full\\04_mine\\seed7_fold4\\model.onnx",
+        "mode": "tree",
+        "rows": 108,
+        "model_sha256": "b28f25e8e34ae3a71a83f3992d16bd3869f5554848fdcab425d096cba3529a09",
+        "train_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0",
+        "eval_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0"
+      },
+      {
+        "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\48_failure_mining_curriculum\\full\\04_mine\\seed42_fold0.csv",
+        "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\48_failure_mining_curriculum\\full\\04_mine\\seed42_fold0\\model.onnx",
+        "mode": "tree",
+        "rows": 108,
+        "model_sha256": "913906e69f56a263aed39d95c2d2bcd7f36a0a76ae62432395e9ed9450cfbf4b",
+        "train_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0",
+        "eval_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0"
+      },
+      {
+        "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\48_failure_mining_curriculum\\full\\04_mine\\seed42_fold1.csv",
+        "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\48_failure_mining_curriculum\\full\\04_mine\\seed42_fold1\\model.onnx",
+        "mode": "tree",
+        "rows": 108,
+        "model_sha256": "3c91d737b1185865b640a70534a027cfc7128e840c66bfb9a35e57f33edff9b6",
+        "train_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0",
+        "eval_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0"
+      },
+      {
+        "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\48_failure_mining_curriculum\\full\\04_mine\\seed42_fold2.csv",
+        "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\48_failure_mining_curriculum\\full\\04_mine\\seed42_fold2\\model.onnx",
+        "mode": "tree",
+        "rows": 108,
+        "model_sha256": "3f44150005f6496e00d20a3af01e507001ccc969a3c139ccb1b92e4ec279cd55",
+        "train_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0",
+        "eval_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0"
+      },
+      {
+        "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\48_failure_mining_curriculum\\full\\04_mine\\seed42_fold3.csv",
+        "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\48_failure_mining_curriculum\\full\\04_mine\\seed42_fold3\\model.onnx",
+        "mode": "tree",
+        "rows": 108,
+        "model_sha256": "b5959273f17b20b836c52ec151ea68e233c3dca13803e3a7054615ced8fe925f",
+        "train_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0",
+        "eval_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0"
+      },
+      {
+        "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\48_failure_mining_curriculum\\full\\04_mine\\seed42_fold4.csv",
+        "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\48_failure_mining_curriculum\\full\\04_mine\\seed42_fold4\\model.onnx",
+        "mode": "tree",
+        "rows": 108,
+        "model_sha256": "dd5e8f4b2f1053f706f7fadd051d1e3e9f08d0700ec80ceaa2cc423c84e41304",
+        "train_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0",
+        "eval_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0"
+      },
+      {
+        "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\48_failure_mining_curriculum\\full\\07_score_arms\\seed1337_control.csv",
+        "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\48_failure_mining_curriculum\\full\\03_train_control\\seed1337\\model.onnx",
+        "mode": "tree",
+        "rows": 180,
+        "model_sha256": "f21dd5060d928df8d2317bfb438b2c5b5bb9ffad7048f222357cd74adabeeb2b",
+        "train_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0",
+        "eval_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0"
+      },
+      {
+        "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\48_failure_mining_curriculum\\full\\07_score_arms\\seed1337_curriculum.csv",
+        "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\48_failure_mining_curriculum\\full\\05_train_curriculum\\seed1337\\model.onnx",
+        "mode": "tree",
+        "rows": 180,
+        "model_sha256": "e32631ffc46b80935c24b0822474c3c31063baf32b2634164dde943417a9e97e",
+        "train_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0",
+        "eval_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0"
+      },
+      {
+        "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\48_failure_mining_curriculum\\full\\07_score_arms\\seed7_control.csv",
+        "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\48_failure_mining_curriculum\\full\\03_train_control\\seed7\\model.onnx",
+        "mode": "tree",
+        "rows": 180,
+        "model_sha256": "0b2d875400e5fa5120da11581f7e099111189d8ac3db7d971d3ebbcb86e7ba71",
+        "train_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0",
+        "eval_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0"
+      },
+      {
+        "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\48_failure_mining_curriculum\\full\\07_score_arms\\seed7_curriculum.csv",
+        "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\48_failure_mining_curriculum\\full\\05_train_curriculum\\seed7\\model.onnx",
+        "mode": "tree",
+        "rows": 180,
+        "model_sha256": "2e331cc86e9e91427cd7ff231991e866f0c719c08ace23896fb5873b908abfef",
+        "train_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0",
+        "eval_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0"
+      },
+      {
+        "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\48_failure_mining_curriculum\\full\\07_score_arms\\seed42_control.csv",
+        "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\48_failure_mining_curriculum\\full\\03_train_control\\seed42\\model.onnx",
+        "mode": "tree",
+        "rows": 180,
+        "model_sha256": "e67cb16d320ac72471ff2bb9b22b84cb6e5f9318dd0c9cc88c1539e4277f5c0a",
+        "train_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0",
+        "eval_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0"
+      },
+      {
+        "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\48_failure_mining_curriculum\\full\\07_score_arms\\seed42_curriculum.csv",
+        "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\48_failure_mining_curriculum\\full\\05_train_curriculum\\seed42\\model.onnx",
+        "mode": "tree",
+        "rows": 180,
+        "model_sha256": "5727047a0fd3ee601e28b44100312d8131dfc3794084f3f31fcf48243c21ce8d",
+        "train_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0",
+        "eval_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0"
+      }
+    ]
+  }
+}

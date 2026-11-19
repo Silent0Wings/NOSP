@@ -1,0 +1,99 @@
+{
+  "fingerprint": "f1f696f7ef9b7b48",
+  "stages": {
+    "build": {
+      "outputs": {
+        "tool": "build-variants/x90/bin/nosp_x90_split_timer.exe",
+        "pin_digests": {
+          "playground/80_root_bvh_retime/scripts/run_flow.py": "77caf43f41ccd1ab1b8e03ce52f8ebe0f639b619d2cb3dc38a741bec64fcdaf2",
+          "playground/80_root_bvh_retime/scripts/retime_core.py": "6a8ff7201627cfc21f63270c8bea84fb51c0df8b7e974b50b12b5d5579f1c073",
+          "playground/78_root_bvh_wider_meshes/scripts/run_flow.py": "b44fce655940353d80aed6d013407345d0797bd0fa879a72c1505f31e69e2c66",
+          "playground/78_root_bvh_wider_meshes/scripts/wider_core.py": "130122cf6446a5d3cf92a49e6012fde2ce07d86adfd8dd5cb339294b327af650",
+          "playground/77_root_bvh_timing/scripts/timing_core.py": "be3e85319705e7e979c602addaca219f28d04614c6efeeeb07afccffd9a2b0cf",
+          "playground/73_direction_distance_table/scripts/bar_core.py": "8bae8f06c89f9cb11f320501508cdf234009aac7bb68478759017126d75eabbc",
+          "playground/76_fair_knn_lookup/scripts/knn_core.py": "d8989d4122f6d4b0f5a79bed99271c49658723133e94e586c9593acf0a13a8b6",
+          "playground/56_classifier_vs_sah/scripts/classifier_core.py": "1a6034337ab47667a3757a9244d29889dcb44f7242671c8426b5e8f48e40edd9",
+          "playground/75_root_split_bvh_index/scripts/root_core.py": "ceda20b76b82a454f92b6c2b5e6707575aa2846a2cab2717eab27be6f1d76e47",
+          "playground/81_root_bvh_time_wider/scripts/sweep_core.py": "ef2de847fb4d9ee9c3d894edd36f79a0135feaae23f9be080835d86d7be01fb6",
+          "playground/72_baseline_panel/scripts/baseline_panel.py": "bd82332af41efdb0f1b1589b57901b2658748c50f5d547a08ee112347e809a65",
+          "playground/69_classifier_onion_cache/scripts/cache_core.py": "6ded01f3e06bb639ede56fd2a3cb36782e956a15d571c681a5495cdf1079e1ce",
+          "playground/80_root_bvh_retime/configs/timing.json": "62e6bf36737406dc684dac2326aa62ad76a6617553de522c92fb7c58030dc9cd",
+          "playground/78_root_bvh_wider_meshes/configs/meshes.json": "6f726a08c31d7de51129560892b85916c330ff5e7fa88cfb3203433d848b9412",
+          "playground/78_root_bvh_wider_meshes/configs/wider.json": "8859eb2a4cc220ddb7b6da1fe564bb12729c8ad2151f2545868cf62bc6ee9adb",
+          "playground/86_wide_bvh_cpu/scripts/wide_core.py": "85234d208cb8db1f77ea3e8528c810c1a7aac4a76fd55e0cdd7d0280520f859b",
+          "build-variants/x90/bin/nosp_x90_split_timer.exe": "da3e46a876be38a7aafc5180301e13cfd36274badd5f3008000a1ca50ed144bb"
+        }
+      },
+      "seconds": 2.3,
+      "metrics": {},
+      "code_sha256": "80abf33de0523573ebd9937de341378491c2e686dd41754a1da17063d4678b39",
+      "finished_utc": "2026-11-11T07:33:39+00:00",
+      "binaries": [
+        {
+          "path": "build-variants/x90/bin/nosp_x90_split_timer.exe",
+          "sha256": "da3e46a876be38a7aafc5180301e13cfd36274badd5f3008000a1ca50ed144bb",
+          "stage": "build"
+        }
+      ]
+    },
+    "picks": {
+      "outputs": {
+        "picked": {
+          "bunny": {
+            "dir": "02_picks/bunny",
+            "poses": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\72_baseline_panel\\full\\02_measure\\bunny\\poses.csv",
+            "knn": {
+              "k": 1,
+              "beta": 0.5,
+              "lam": 0.5
+            },
+            "fit_predict_ms_per_view": 0.0996245370370381,
+            "rejected_picks": 12,
+            "recorded_ratio": 0.9743181239310671
+          }
+        }
+      },
+      "seconds": 1.4,
+      "metrics": {},
+      "code_sha256": "80abf33de0523573ebd9937de341378491c2e686dd41754a1da17063d4678b39",
+      "finished_utc": "2026-11-11T07:33:40+00:00",
+      "binaries": []
+    },
+    "time": {
+      "outputs": {
+        "measured": {
+          "bunny": {
+            "dir": "03_time/bunny",
+            "seconds": 6.8,
+            "repeats": 5,
+            "views": 216,
+            "rays": 64,
+            "seed": 20261120,
+            "mesh": "bunny",
+            "mismatches": {
+              "sah": 0,
+              "plain8": 0,
+              "plain8_b": 0,
+              "split8": 0
+            },
+            "rejected_share": 0.05555555555555555,
+            "distinct_planes": 25
+          }
+        }
+      },
+      "seconds": 6.8,
+      "metrics": {
+        "seconds_bunny": 6.8
+      },
+      "code_sha256": "80abf33de0523573ebd9937de341378491c2e686dd41754a1da17063d4678b39",
+      "finished_utc": "2026-11-11T07:33:47+00:00",
+      "binaries": [
+        {
+          "path": "build-variants/x90/bin/nosp_x90_split_timer.exe",
+          "sha256": "da3e46a876be38a7aafc5180301e13cfd36274badd5f3008000a1ca50ed144bb",
+          "stage": "time"
+        }
+      ]
+    }
+  }
+}

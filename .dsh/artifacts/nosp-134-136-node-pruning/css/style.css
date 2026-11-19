@@ -1,0 +1,280 @@
+/* Two palettes as tokens. Dark is the default; light is set by data-theme="light" on <html> (js/main.js). */
+:root {
+  --bg: #0b0c10;
+  --surface: #14161d;
+  --surface-2: #1b1e27;
+  --border: #262a36;
+  --text: #eef1f7;
+  --muted: #9aa3b5;
+  --accent: #7fb2ff;
+  --on-accent: #0b0c10;
+  --pass: #58d68d;
+  --on-pass: #0b0c10;
+  --fail: #ff6b6b;
+  --warn: #ff8f6b;
+  --radius: 14px;
+  --focus: #7fb2ff;
+  --c-vis: #58d68d;
+  --c-hid: #6f7d99;
+  --c-rem: #ff6b6b;
+  --c-hole: #ffd24a;
+}
+
+:root[data-theme="light"] {
+  --bg: #eef1f6;
+  --surface: #ffffff;
+  --surface-2: #e6eaf2;
+  --border: #cfd5e2;
+  --text: #141821;
+  --muted: #4a5366;
+  --accent: #2456c4;
+  --on-accent: #ffffff;
+  --pass: #1d7a4a;
+  --on-pass: #ffffff;
+  --fail: #b3261e;
+  --warn: #a8431c;
+  --focus: #2456c4;
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  height: 100%;
+  background: var(--bg);
+  color: var(--text);
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  font-size: 15px;
+  line-height: 1.45;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Page: the sentence and the network line on top, the scene on the left, the tour and the controls on the right. */
+#app {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(320px, 400px);
+  grid-template-rows: auto minmax(0, 1fr);
+  grid-template-areas: 'top top' 'stage side';
+  height: 100vh;
+  width: 100%;
+}
+
+.g-top {
+  grid-area: top;
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+  padding: 14px 20px;
+  border-bottom: 1px solid var(--border);
+  background: var(--surface);
+}
+.g-top-text { flex: 1; min-width: 0; }
+.g-kicker { margin: 0 0 4px; font-size: 12px; font-weight: 650; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+.g-lead { margin: 0; font-size: 20px; line-height: 1.3; font-weight: 600; max-width: 70ch; }
+.g-net {
+  margin: 10px 0 0;
+  padding: 8px 12px;
+  max-width: 110ch;
+  font-size: 14px;
+  border-left: 4px solid var(--accent);
+  border-radius: 6px;
+  background: var(--surface-2);
+}
+.g-net strong { color: var(--accent); }
+
+.g-stage {
+  grid-area: stage;
+  position: relative;
+  overflow: hidden;
+  min-height: 0;
+  background: radial-gradient(120% 120% at 60% 20%, var(--surface-2) 0%, var(--bg) 70%);
+}
+#renderCanvas { width: 100%; height: 100%; display: block; outline: none; touch-action: none; cursor: grab; }
+#renderCanvas:active { cursor: grabbing; }
+
+/* Counter of tree leaves drawn, over the scene. */
+.g-counter {
+  position: absolute;
+  top: 16px;
+  left: 16px;
+  padding: 12px 16px;
+  border-radius: var(--radius);
+  border: 1px solid var(--border);
+  background: var(--surface);
+  pointer-events: none;
+  max-width: min(360px, calc(100% - 32px));
+}
+.g-counter-label { font-size: 12px; font-weight: 650; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+.g-counter-big { font-size: 40px; line-height: 1.1; font-weight: 700; font-variant-numeric: tabular-nums; }
+.g-counter-of { font-size: 18px; font-weight: 500; color: var(--muted); }
+.g-counter-line { font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.g-skip { font-size: 15px; font-weight: 600; margin: 2px 0; }
+.g-skip.g-skip-on { color: var(--c-rem); }
+
+.g-legend {
+  position: absolute;
+  left: 16px;
+  bottom: 14px;
+  margin: 0;
+  padding: 8px 12px;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  font-size: 13px;
+  pointer-events: none;
+}
+.g-legend-item { display: flex; align-items: center; gap: 8px; }
+.g-legend-item[hidden] { display: none; }
+.g-swatch { display: inline-block; width: 14px; height: 14px; border-radius: 50%; flex: none; }
+
+.g-hint {
+  position: absolute;
+  right: 16px;
+  bottom: 14px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  font-size: 13px;
+  color: var(--muted);
+  pointer-events: none;
+}
+
+/* Right column */
+.g-side {
+  grid-area: side;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  border-left: 1px solid var(--border);
+  background: var(--bg);
+}
+.g-card {
+  padding: 14px 16px;
+  border-radius: var(--radius);
+  border: 1px solid var(--border);
+  background: var(--surface);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+/* Tour */
+.g-tour { gap: 6px; border-color: var(--accent); }
+.g-tour-step { font-size: 12px; font-weight: 650; letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent); }
+.g-tour-title { margin: 0; font-size: 22px; line-height: 1.2; }
+.g-tour-text { margin: 0; font-size: 15px; }
+.g-tour-try { margin: 0; font-size: 14px; color: var(--muted); }
+.g-tour-nav { display: flex; gap: 10px; margin-top: 8px; }
+
+/* Buttons. .b3d-btn / .b3d-seg are made by ui/dom.js (segmented). */
+.g-btn, .b3d-btn {
+  font: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+  color: var(--text);
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+.g-btn:hover, .b3d-btn:hover { border-color: var(--muted); }
+.g-btn:focus-visible, .b3d-btn:focus-visible, summary:focus-visible, .g-check input:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.g-btn:disabled { opacity: 0.4; cursor: default; }
+.g-big { flex: 1; font-size: 17px; padding: 13px 12px; }
+.g-primary { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.g-primary:disabled { background: var(--surface-2); border-color: var(--border); color: var(--text); }
+.g-theme { flex: none; font-size: 13px; padding: 7px 12px; }
+
+.b3d-seg { display: flex; gap: 8px; }
+.b3d-seg .b3d-btn { flex: 1 1 0; min-width: 0; }
+.b3d-seg .b3d-btn[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+
+.g-field { display: flex; flex-direction: column; gap: 6px; }
+.g-label { font-size: 12px; font-weight: 650; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+.g-note { margin: 0; font-size: 13px; color: var(--muted); }
+.g-check { display: flex; align-items: center; gap: 10px; font-size: 15px; cursor: pointer; }
+.g-check input { width: 20px; height: 20px; margin: 0; accent-color: var(--accent); }
+
+/* The rule of the chosen idea: the lit lines are the view sets it tests on. */
+.g-rule-head { margin: 4px 0 0; font-size: 13px; color: var(--muted); }
+.g-rule { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 4px; counter-reset: rule; }
+.g-rule-item {
+  counter-increment: rule;
+  padding: 6px 10px;
+  border-radius: 8px;
+  border: 1px dashed var(--border);
+  font-size: 14px;
+  color: var(--muted);
+  opacity: 0.55;
+}
+.g-rule-item::before { content: counter(rule) '. '; }
+.g-rule-item.g-rule-on { border: 1px solid var(--accent); color: var(--text); opacity: 1; background: var(--surface-2); }
+.g-rule-item.g-rule-on::after { content: ' ✓'; color: var(--accent); font-weight: 700; }
+.g-rule-result { margin: 0; font-size: 14px; }
+
+/* Result */
+.g-result { gap: 6px; }
+.g-result-top { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.g-result-idea { font-size: 13px; color: var(--muted); }
+.g-pill { font-size: 13px; font-weight: 700; padding: 4px 12px; border-radius: 999px; }
+.g-pill-pass { background: var(--pass); color: var(--on-pass); }
+.g-pill-fail { background: var(--fail); color: var(--on-pass); }
+.g-headline { font-size: 48px; line-height: 1.05; font-weight: 750; color: var(--pass); font-variant-numeric: tabular-nums; }
+.g-headline-text { margin: 0; font-size: 15px; }
+.g-warn { margin: 0; font-size: 13px; color: var(--warn); }
+.g-warn[hidden] { display: none; }
+
+/* Details (folded) */
+.g-details { gap: 0; }
+.g-details > summary { cursor: pointer; font-size: 16px; font-weight: 650; }
+.g-details #detailsBody { display: flex; flex-direction: column; gap: 8px; padding-top: 6px; }
+.g-h3 { margin: 14px 0 0; font-size: 12px; font-weight: 650; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+.g-list { margin: 0; padding-left: 18px; font-size: 13px; color: var(--muted); display: flex; flex-direction: column; gap: 4px; }
+.g-list code { font-size: 12px; overflow-wrap: anywhere; }
+
+.b3d-table { width: 100%; border-collapse: collapse; font-size: 13px; font-variant-numeric: tabular-nums; }
+.b3d-table th { text-align: right; font-weight: 600; color: var(--muted); padding: 4px; border-bottom: 1px solid var(--border); }
+.b3d-table td { text-align: right; padding: 5px 4px; border-bottom: 1px solid var(--border); }
+.b3d-table th:first-child, .b3d-table td:first-child { text-align: left; color: var(--muted); }
+.b3d-table tr.b3d-tr-on td { background: var(--surface-2); }
+.b3d-table td.b3d-strong { font-weight: 650; color: var(--pass); }
+.g-pages td { text-align: left; vertical-align: top; }
+.g-pages a { color: var(--accent); }
+
+.b3d-error {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 32px;
+  text-align: center;
+  font-size: 15px;
+  color: var(--fail);
+  background: var(--bg);
+}
+
+/* Narrow screens: one column, the scene first. */
+@media (max-width: 900px) {
+  html, body { height: auto; }
+  #app { display: flex; flex-direction: column; height: auto; }
+  .g-stage { height: 62vh; min-height: 320px; }
+  .g-side { border-left: none; border-top: 1px solid var(--border); overflow: visible; }
+  .g-lead { font-size: 17px; }
+  .g-counter-big { font-size: 30px; }
+  .g-hint { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; }
+}

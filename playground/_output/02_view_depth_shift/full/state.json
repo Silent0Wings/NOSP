@@ -1,18 +1,22 @@
 {
-  "fingerprint": "21db499c6dc5abd5",
+  "fingerprint": "a12991246298afa7",
   "stages": {
     "dataset": {
       "outputs": {
-        "dataset": "C:\\Users\\silent\\Github\\NOSP-\\playground\\_cache\\datasets\\bunny_v1000_r64_seed1337_shells0.4-0.6-1-2-4-8_fam-view_depth_view-depth-range_cameratofar_view-depth-steps_64.nospds"
+        "dataset": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_cache\\datasets\\bunny_v1000_r64_seed1337_shells0.4-0.6-1-2-4-8_fam-view_depth_view-depth-range_cameratofar_view-depth-steps_64.nospds"
       },
-      "seconds": 422.2,
+      "seconds": 0.0,
       "metrics": {},
-      "code_sha256": "0cb5f6d0eeb1d4239771555bba8575f932897b2a62b83ab89ab557fef9efa576",
-      "finished_utc": "2026-10-18T00:28:07+00:00",
+      "code_sha256": "a6abb4148892bcd5e7de2cfda5fe27764cc6cbaa59c6e0a909ae582e6f76c144",
+      "finished_utc": "2026-11-05T13:41:15+00:00",
       "binaries": [
         {
-          "path": "build/bin/nosp_datagen.exe",
-          "sha256": "685f7a20c0b06d9146e480984c11557736174178b48e64f10a69ea828c29e942",
+          "kind": "dataset",
+          "path": "playground/_cache/datasets/bunny_v1000_r64_seed1337_shells0.4-0.6-1-2-4-8_fam-view_depth_view-depth-range_cameratofar_view-depth-steps_64.nospds",
+          "sha256": "6fd9d1512030a266fe5d1e2eefd7af24894250dce8f94d49803122d4729e702c",
+          "generator": "build/bin/nosp_datagen.exe",
+          "generator_sha256": "425c141c75cae0891210c0655d7541c44fc77960fe026352b7f8d1ae41872875",
+          "source": "cached",
           "stage": "dataset"
         }
       ]
@@ -21,25 +25,25 @@
       "outputs": {
         "narrow_band_mean_headroom_pct": -2.727711325738579
       },
-      "seconds": 0.1,
+      "seconds": 0.0,
       "metrics": {
         "narrow_band_mean_headroom_pct": -2.7277
       },
-      "code_sha256": "0cb5f6d0eeb1d4239771555bba8575f932897b2a62b83ab89ab557fef9efa576",
-      "finished_utc": "2026-10-18T00:28:07+00:00",
+      "code_sha256": "a6abb4148892bcd5e7de2cfda5fe27764cc6cbaa59c6e0a909ae582e6f76c144",
+      "finished_utc": "2026-11-05T13:41:15+00:00",
       "binaries": []
     },
     "audit": {
       "outputs": {
         "g1_mean_headroom_pct": -2.244259365236466
       },
-      "seconds": 0.1,
+      "seconds": 0.0,
       "metrics": {
         "g1_mean_headroom_pct": -2.2443,
         "g1_pooled_headroom_pct": -2.5949
       },
-      "code_sha256": "0cb5f6d0eeb1d4239771555bba8575f932897b2a62b83ab89ab557fef9efa576",
-      "finished_utc": "2026-10-18T00:28:07+00:00",
+      "code_sha256": "a6abb4148892bcd5e7de2cfda5fe27764cc6cbaa59c6e0a909ae582e6f76c144",
+      "finished_utc": "2026-11-05T13:41:15+00:00",
       "binaries": []
     }
   }

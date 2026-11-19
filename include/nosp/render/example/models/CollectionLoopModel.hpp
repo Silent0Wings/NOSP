@@ -42,6 +42,7 @@
 #include <cstdint>
 #include <span>
 #include <string>
+#include <string_view>
 #include <vector>
 
 namespace nosp::render::example {
@@ -144,6 +145,19 @@ public:
     /// The pose's best axis plane (the record's bestAxis/bestT/bestCost), once
     /// this step has reached the candidate scoring; false before that.
     [[nodiscard]] bool PoseBest(std::size_t index, int& axis, float& t, float& cost) const noexcept;
+    /// E06 table `depth` column for one written record: "dep" when the
+    /// view-depth family's best plane saves more vs SAH than the axis plane,
+    /// "axi" when it saves less, "tie" when exactly equal, and "n/a" when the
+    /// record carries no view-depth label (the schema's default values). Three
+    /// characters, because the table's 960 px width fits no more.
+    [[nodiscard]] static std::string_view DepthVerdict(
+        const nosp::spatial::DatasetRecord& rec) noexcept {
+        const bool labelled = rec.viewDepthBestDistance != 0.0f || rec.viewDepthBestT != 0.5f;
+        if (!labelled) return "n/a";
+        if (rec.viewDepthHeadroomPct > rec.headroomPct) return "dep";
+        if (rec.viewDepthHeadroomPct < rec.headroomPct) return "axi";
+        return "tie";
+    }
     [[nodiscard]] std::size_t PoseCandidateCount() const noexcept {
         return nosp::spatial::kCandidateCount;
     }
@@ -165,6 +179,14 @@ public:
     }
 
     // --- replay of a pre-existing dataset (the "parity badge" source) ------
+    /// `--dataset PATH`: replay (read back, payload CRC checked) THIS .nospds
+    /// instead of the default `.ignore/benchmark_results/bunny_dataset_5000.nospds`
+    /// (section-i-examples-closure-gate, artifact-overrides). Call before
+    /// `SetMesh`. With an override, a missing / unreadable / CRC-bad file makes
+    /// `SetMesh` return false (the shell exits 2, kExitMeshUnavailable) and never
+    /// falls back to the default; without one nothing changes.
+    void SetDatasetOverride(std::string path) { datasetOverride_ = std::move(path); }
+    [[nodiscard]] const std::string& DatasetOverride() const noexcept { return datasetOverride_; }
     [[nodiscard]] const std::string& ReplayDatasetPath() const noexcept {
         return replayDatasetPath_;
     }
@@ -223,6 +245,7 @@ private:
     std::size_t reconstructionsChecked_ = 0;
 
     // Replayed pre-existing dataset.
+    std::string datasetOverride_{};
     std::string replayDatasetPath_{};
     std::string replayDatasetStatus_{ "not checked"};
     bool replayDatasetLoaded_ = false;

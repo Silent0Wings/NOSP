@@ -1,0 +1,125 @@
+@startuml
+
+!theme plain
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Segoe UI", Arial, sans-serif
+skinparam defaultFontSize 11
+skinparam roundCorner 8
+skinparam shadowing false
+
+skinparam package {
+    BorderColor #334155
+    BackgroundColor #F8FAFC
+    FontSize 12
+    FontStyle bold
+}
+
+skinparam card {
+    BorderColor #64748B
+    BackgroundColor #FFFFFF
+}
+
+skinparam rectangle {
+    BorderColor #0284C7
+    BackgroundColor #F0F9FF
+    FontSize 11
+}
+
+skinparam arrow {
+    Color #0284C7
+    FontColor #334155
+    FontSize 10
+}
+
+skinparam note {
+    BorderColor #D97706
+    BackgroundColor #FEF3C7
+    FontSize 10
+}
+
+
+header NOSP Architectural Breakdown // Idea Blueprint
+title Idea 37: Per-Instance View Bucket
+footer Neural Optimal Spatial Partitioning Engine • Raylib & C++20 • doc/repport/repport_1.tex
+
+top to bottom direction
+
+' ====================================================================
+' ROW 1: FLOW (inputs -> stages -> verdict)
+' ====================================================================
+package "1. Flow: inputs -> stages -> verdict" as Row1 #F8FAFC {
+
+    rectangle "Meshes (configs/scenes.json)\nbunny, high_depth_complexity,\ncurved_torus (sha256 pinned)" as In_Mesh #E2E8F0
+    rectangle "Scenes H01-H06 (scenes.json)\n256 instances each, uniform box\nor gaussian cluster; 4 paths" as In_Scenes #E2E8F0
+
+    rectangle "01 bucket: pivb_build per mesh\ngrid_m 32, 256 directions, shells 1,2,4,\nsearch full, seed 37" as S01 #BAE6FD
+    rectangle "02 bench: pivb_bench\nE0-E4, C1, C2 on identical frames,\noracle parity (exit 5 on mismatch)" as S02 #BAE6FD
+    rectangle "03 gate: GateSpec over H01-H06\nwrites reports/summary.md" as S03 #BAE6FD
+
+    package "Baseline (pale red)" as Base #FEE2E2 {
+        rectangle "E0 static SAH\n(BuildDefaultSAH, one tree\nshared by all instances)" as B_E0 #FECACA
+        rectangle "C1 best single variant\n(gated control)" as B_C1 #FECACA
+    }
+
+    rectangle "<b>Verdict (verdict.json): FAIL</b>\n0/6 scenes pass\npooled ray vs E0: -2.60 % (needs >= 5 %)\npooled ray vs C1: +1.95 % (needs >= 1 %)" as Verdict #FEF08A
+
+    In_Mesh -right-> S01 : meshes
+    In_Scenes -right-> S02 : scene layouts
+    S01 -down-> S02 : bucket dir
+    S02 -down-> S03 : bench.csv, bench.json
+    S03 -down-> Verdict : decide_gate
+    S02 -right-> B_E0 : baseline
+    B_E0 -[hidden]down-> B_C1
+}
+
+' ====================================================================
+' ROW 2: METHOD
+' ====================================================================
+package "2. Method: one bucket per mesh, camera-selected variant per instance" as Row2 #F8FAFC {
+
+    package "Bucket (immutable, one per mesh)" as Bucket #E0F2FE {
+        rectangle "Mesh + 12 trees\n(one per face normal of a\nregular dodecahedron)" as Trees #BAE6FD
+        rectangle "View table: keep cones,\nbest single variant, ceiling" as ViewTab #7DD3FC
+        Trees -down-> ViewTab
+    }
+
+    package "Instance (per object)" as Inst #E0F2FE {
+        rectangle "Transform + bucket ref\n+ 1 active-variant byte" as InstData #38BDF8
+        rectangle "Selection: camera direction in\nlocal frame, hysteresis dot 0.03 (E1)" as Select #0284C7
+        InstData -right-> Select
+    }
+
+    rectangle "C++ tools (cpp/CMakeLists.txt)\npivb_build, pivb_bench on static\npivb_core (links dsb_core, idea 34)" as Tools #E0F2FE
+
+    Bucket -[hidden]right-> Inst
+    Inst -[hidden]down-> Tools
+}
+
+' ====================================================================
+' ROW 3: GATE AND RESULT
+' ====================================================================
+package "3. Gate and result" as Row3 #F0FDF4 {
+
+    card "Gate (declared before any result; every held-out scene)" as GateCard #DCFCE7 {
+        rectangle "Every H01-H06 scene must have:\nE1 vs E0 pooled ray reduction >= 0.05\nE1 vs C1 pooled ray reduction >= 0.01\nray and cull worse than E0 <= 0.01 each" as Criteria #86EFAC
+    }
+
+    note right of GateCard
+        <b>Verdict: FAIL (0/6 scenes pass)</b>
+        <b>Reason:</b> pooled ray reduction vs E0 is
+        negative, so the gate's first criterion fails.
+        Status is provisional (owner has not confirmed).
+        <b>Review flag:</b> baseline E0 is nested in
+        the model's choices; view-table ceiling below
+        1 % on bunny and curved_torus.
+    end note
+
+    rectangle "Outputs: playground/_output/37_per_instance_view_bucket/full/\n03_gate/reports/summary.md, 02_bench/bench/bench.csv,\n01_bucket/<mesh>/bucket.json, verdict.json" as Outputs #DCFCE7
+
+    Criteria -[hidden]right-> Outputs
+}
+
+Verdict -[hidden]down-> Trees
+Tools -[hidden]down-> Criteria
+
+@enduml

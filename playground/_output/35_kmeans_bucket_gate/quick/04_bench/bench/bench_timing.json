@@ -1,0 +1,134 @@
+{
+  "note": "wall-clock milliseconds; NOT deterministic",
+  "scenes": [
+    {
+      "decide_p99_ms": 0.0001,
+      "entrants": [
+        {
+          "id": "E0",
+          "static_build_ms": 1.982
+        },
+        {
+          "build_ms": 285.0046,
+          "descriptor_ms": 2.9989,
+          "id": "E2_s0",
+          "inference_ms": 1.2648
+        },
+        {
+          "build_ms": 293.0743,
+          "descriptor_ms": 3.2943,
+          "gate_ms": 0.0011,
+          "id": "G_s0",
+          "inference_ms": 0.1267,
+          "static_build_ms": 2.0998,
+          "workload_ms": 4.634
+        },
+        {
+          "build_ms": 291.7744,
+          "descriptor_ms": 3.0104,
+          "gate_ms": 0.0023,
+          "id": "C1_s0",
+          "inference_ms": 0.1049,
+          "static_build_ms": 2.0909,
+          "workload_ms": 4.594
+        },
+        {
+          "build_ms": 291.5058,
+          "descriptor_ms": 3.0459,
+          "gate_ms": 0.0,
+          "id": "C2_s0",
+          "inference_ms": 0.1086,
+          "static_build_ms": 2.0624,
+          "workload_ms": 4.4216
+        }
+      ],
+      "id": "S01"
+    },
+    {
+      "decide_p99_ms": 0.0001,
+      "entrants": [
+        {
+          "id": "E0",
+          "static_build_ms": 89.3349
+        },
+        {
+          "build_ms": 1399.4562,
+          "descriptor_ms": 41.377,
+          "id": "E2_s0",
+          "inference_ms": 0.1678
+        },
+        {
+          "build_ms": 1460.5258,
+          "descriptor_ms": 41.1235,
+          "gate_ms": 0.0011,
+          "id": "G_s0",
+          "inference_ms": 0.1617,
+          "static_build_ms": 84.0172,
+          "workload_ms": 4.4055
+        },
+        {
+          "build_ms": 1400.0559,
+          "descriptor_ms": 42.0163,
+          "gate_ms": 0.0011,
+          "id": "C1_s0",
+          "inference_ms": 0.1729,
+          "static_build_ms": 87.6267,
+          "workload_ms": 4.3649
+        },
+        {
+          "build_ms": 1444.6425,
+          "descriptor_ms": 42.0036,
+          "gate_ms": 0.0,
+          "id": "C2_s0",
+          "inference_ms": 0.1658,
+          "static_build_ms": 85.41,
+          "workload_ms": 4.6119
+        }
+      ],
+      "id": "S03"
+    },
+    {
+      "decide_p99_ms": 0.0001,
+      "entrants": [
+        {
+          "id": "E0",
+          "static_build_ms": 113.9002
+        },
+        {
+          "build_ms": 1462.2175,
+          "descriptor_ms": 52.0433,
+          "id": "E2_s0",
+          "inference_ms": 0.1625
+        },
+        {
+          "build_ms": 1402.4553,
+          "descriptor_ms": 49.2032,
+          "gate_ms": 0.0014,
+          "id": "G_s0",
+          "inference_ms": 0.1678,
+          "static_build_ms": 102.8356,
+          "workload_ms": 4.5132
+        },
+        {
+          "build_ms": 1351.6911,
+          "descriptor_ms": 49.3374,
+          "gate_ms": 0.0013,
+          "id": "C1_s0",
+          "inference_ms": 0.1657,
+          "static_build_ms": 98.3621,
+          "workload_ms": 4.6486
+        },
+        {
+          "build_ms": 1352.0271,
+          "descriptor_ms": 49.1967,
+          "gate_ms": 0.0,
+          "id": "C2_s0",
+          "inference_ms": 0.1722,
+          "static_build_ms": 99.888,
+          "workload_ms": 4.524
+        }
+      ],
+      "id": "S08"
+    }
+  ]
+}

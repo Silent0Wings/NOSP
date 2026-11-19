@@ -15,29 +15,56 @@
     "unionMissingTotal": 0
   },
   "mode": "full",
-  "dataset": "C:\\Users\\silent\\Github\\NOSP-\\playground\\_output\\25_partitioner_gradient_frustum_cells_exact_depth\\full\\02_collect",
+  "dataset": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\25_partitioner_gradient_frustum_cells_exact_depth\\full\\02_collect",
   "report": "04_gate1_decision/gate1_summary.md",
   "detail": "at least 1 configuration x workload must satisfy bestLevelNetGainPct >= 1: 0/24 pass; rows complete (24/24); NOTHING TO LEARN: no configuration clears 1% net gain on any level of either workload once restarts and duplicates are charged; best W_ray: C_T4_S2_uniform pooled -13.63% (best level -7.74%); W_cull: C_T2_S2_log pooled -78.55% (best level -50.18%)",
-  "finished_utc": "2026-10-18T19:15:36+00:00",
+  "finished_utc": "2026-11-05T19:07:25+00:00",
   "provenance": {
     "flow_sha256": "d432c760a47c3b633a77345f4feb976db271f03d45761ff7b0f79f4591095bd0",
-    "shared_sha256": "8ae9282881b17f0570bc6b2b0687145d612eb08ea652e6ae3c79f95b3509b23c",
-    "git_commit": "da3bc7422835fb4ebf5748ca81494a4eee0037c6",
+    "shared_sha256": "072c8a5de9c36a2acc64791e5e793683daaab082d753e8ad2f4403344ee955a2",
+    "imported_sha256": {
+      "tools/training/onnx_provenance.py": "11f699af2323b1e19f5441bb0b12eea45961380bf69e7267ae930e050cb8b56a"
+    },
+    "git_commit": "eaa9b7bbaca04d5674f1fda66bc32518920d89c8",
     "git_dirty": true,
+    "hardware": {
+      "machine_id": "amd-5900hs-laptop",
+      "cpu": "AMD Ryzen 9 5900HS with Radeon Graphics",
+      "cores": 8,
+      "threads": 16,
+      "ram_gb": 31.4,
+      "os": "Microsoft Windows 11 Pro 10.0.26200",
+      "gpus": [
+        {
+          "name": "Meta Virtual Monitor",
+          "driver": "11.1.45.729"
+        },
+        {
+          "name": "NVIDIA GeForce RTX 3080 Laptop GPU",
+          "driver": "32.0.16.1088"
+        },
+        {
+          "name": "AMD Radeon(TM) Graphics",
+          "driver": "31.0.21924.61"
+        }
+      ],
+      "power_plan": "Performance",
+      "battery_status": 2
+    },
     "binaries": [
       {
         "path": "build/tests/nosp_frustum_cell_layout_tests.exe",
-        "sha256": "4923bce8306b4580c1572e1027715de6d5873c55316c377c1580ff29ef7b94f3",
+        "sha256": "caeb2dc3a6bcd3d5b1b12d1891efe21d65fbc6139c31cafdc9ff81ff7d257c23",
         "stage": "layout_tests"
       },
       {
         "path": "build/bin/nosp_partitioner_gradient.exe",
-        "sha256": "f6a24b9fb376ed5591d6de5fbe5b711f3f95d619315b302180381b1e659551a2",
+        "sha256": "c305a0ee7391dd24cc3ad87475a9ce4884e5522c4953cd27094639fe31f477a3",
         "stage": "collect"
       },
       {
         "path": "build/bin/nosp_partitioner_gradient.exe",
-        "sha256": "f6a24b9fb376ed5591d6de5fbe5b711f3f95d619315b302180381b1e659551a2",
+        "sha256": "c305a0ee7391dd24cc3ad87475a9ce4884e5522c4953cd27094639fe31f477a3",
         "stage": "tournament"
       }
     ],
@@ -45,26 +72,26 @@
       {
         "name": "layout_tests",
         "status": "ran",
-        "code_sha256": "c188693a053780030df34b56bd574d8491e62c7db8ca8c6d0d229c49372093d1",
-        "finished_utc": "2026-10-18T18:18:37+00:00"
+        "code_sha256": "8a8504c75fd80c92c0e0c5586f1eb53d52b8b6c0ca1f5097231c123d6f229e69",
+        "finished_utc": "2026-11-05T18:31:35+00:00"
       },
       {
         "name": "collect",
         "status": "ran",
-        "code_sha256": "c188693a053780030df34b56bd574d8491e62c7db8ca8c6d0d229c49372093d1",
-        "finished_utc": "2026-10-18T19:15:28+00:00"
+        "code_sha256": "8a8504c75fd80c92c0e0c5586f1eb53d52b8b6c0ca1f5097231c123d6f229e69",
+        "finished_utc": "2026-11-05T19:07:12+00:00"
       },
       {
         "name": "tournament",
         "status": "ran",
-        "code_sha256": "c188693a053780030df34b56bd574d8491e62c7db8ca8c6d0d229c49372093d1",
-        "finished_utc": "2026-10-18T19:15:35+00:00"
+        "code_sha256": "8a8504c75fd80c92c0e0c5586f1eb53d52b8b6c0ca1f5097231c123d6f229e69",
+        "finished_utc": "2026-11-05T19:07:14+00:00"
       },
       {
         "name": "gate1_decision",
         "status": "ran",
-        "code_sha256": "c188693a053780030df34b56bd574d8491e62c7db8ca8c6d0d229c49372093d1",
-        "finished_utc": "2026-10-18T19:15:36+00:00"
+        "code_sha256": "8a8504c75fd80c92c0e0c5586f1eb53d52b8b6c0ca1f5097231c123d6f229e69",
+        "finished_utc": "2026-11-05T19:07:16+00:00"
       }
     ],
     "gate_spec": {

@@ -31,6 +31,7 @@
 #include "nosp/spatial/DatasetProvenance.hpp"
 
 #include <raylib.h>
+#include "rlgl.h" // rlDisableBackfaceCulling / rlEnableBackfaceCulling: the focus mesh is drawn two-sided
 
 #include <algorithm>
 #include <cmath>
@@ -299,6 +300,7 @@ public:
             focusCand_ = m_.CandidatesOf(pose_, slot);
             focusSlot_ = slot;
             focusLoaded_ = true;
+            focusModelBuilt_ = false;
             const Tile& t = tiles_[slot];
             scrub_ = t.best.valid ? t.best.index : 0;
             slideDist_.clear();
@@ -312,14 +314,17 @@ public:
         const nosp::spatial::SplitPlane& p = focusCand_.planes[scrub_];
         const float cost = focusCand_.costs[scrub_];
         const Camera3D cam = TileCamera(bounds_, m_.Pose(pose_).camera);
-        BeginMode3D(cam);
-        for (const auto& t : m_.Triangles()) {
-            const Vector3 c{ (t.v0.x + t.v1.x + t.v2.x) / 3, (t.v0.y + t.v1.y + t.v2.y) / 3, (t.v0.z + t.v1.z + t.v2.z) / 3 };
-            const float h = p.normal.x * c.x + p.normal.y * c.y + p.normal.z * c.z - p.d;
-            const Color col = h >= 0.0f ? kLeft : kRight;
-            DrawTriangle3D(t.v0, t.v1, t.v2, col);
-            DrawTriangle3D(t.v0, t.v2, t.v1, col);
+        if (!focusModelBuilt_ || focusModelScrub_ != scrub_) {
+            focusModel_ = ex::BuildSideColoredModel(m_.Triangles(), ex::ToPlane3(p), kLeft, kRight, focusColors_);
+            focusModelScrub_ = scrub_;
+            focusModelBuilt_ = true;
         }
+        BeginMode3D(cam);
+        // Both faces, as the legacy per-triangle loop drew them (it emitted each
+        // triangle in both windings); raylib culls back faces by default.
+        rlDisableBackfaceCulling();
+        if (focusModel_.Valid()) DrawModel(focusModel_.Get(), Vector3{ 0.0f, 0.0f, 0.0f }, 1.0f, WHITE);
+        rlEnableBackfaceCulling();
         ex::DrawPlaneQuad(ex::ToPlane3(p), ex::ToBox3(bounds_), Color{ 255, 230, 120, 60 }, Color{ 255, 230, 120, 255 });
         EndMode3D();
         char line[220];
@@ -388,6 +393,12 @@ private:
     std::vector<float> slideDist_;
     std::size_t focusSlot_ = 0, scrub_ = 0;
     bool focusLoaded_ = false;
+    // Focus mesh: the side-coloured bunny for the scrubbed candidate, rebuilt
+    // when the scrubber moves or the focus reloads (pose / family change).
+    nosp::render::ModelHandle focusModel_;
+    std::vector<Color> focusColors_;
+    std::size_t focusModelScrub_ = 0;
+    bool focusModelBuilt_ = false;
 };
 
 std::string TileJson(const CollectionViewerModel& m, std::size_t pose, const std::vector<Tile>& tiles,

@@ -1,0 +1,23 @@
+{
+  "_comment": "Recipe of idea 73, fixed before any run (plan_enhance_top_ideas.md sections 2, 3 and 5). Meshes, datasets and panel come from idea 72's full run (playground/_output/72_baseline_panel/full/state.json). Changing a value here changes the recipe: re-declare it first.",
+  "gated_mode": "cell_band",
+  "reported_modes": ["cell", "cell_shell"],
+  "per_side": 4,
+  "faces": 6,
+  "bands": {"shell 0": [0], "shell 1": [1], "shells 2-5": [2, 3, 4, 5]},
+  "fill_rules": ["nearest", "constant"],
+  "fill_tie": "nearest",
+  "inner_cap_fraction": 0.15,
+  "directions": 240,
+  "shells": "0.4,0.6,1,2,4,8",
+  "candidates": 153,
+  "rays": 64,
+  "ct": 1.0,
+  "ci": 1.2,
+  "ci_level": 0.95,
+  "bootstrap_resamples": 10000,
+  "bootstrap_seed": 20261109,
+  "min_free_gb": 5,
+  "max_projected_seconds": 7200,
+  "quick_meshes": 3
+}

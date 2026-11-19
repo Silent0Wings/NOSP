@@ -1,6 +1,8 @@
 #pragma once
 
 #include "nosp/Core.hpp"
+#include "nosp/math/Frustum.hpp" // FrustumPlane, Frustum (moved to nosp::math)
+#include "nosp/math/FrustumClassify.hpp" // FrustumQueryStats (QueryScratch counters)
 #include <algorithm>
 #include <cstdint>
 #include <memory>
@@ -10,38 +12,12 @@
 namespace nosp::spatial {
 
 struct PartitionConfig; // defined in PartitionConfigSchema.hpp (ctors take it by const&)
+struct ExportResult;    // StructureExporters.hpp — read-only structure exports (friends below)
+struct CountedTree;     // CountedTree.hpp
 
-struct FrustumPlane {
-    Vector3 normal;
-    float distance;
-
-    [[nodiscard]] constexpr float SignedDistance(Vector3 point) const noexcept {
-        return (normal.x * point.x + normal.y * point.y + normal.z * point.z) + distance;
-    }
-};
-
-struct Frustum {
-    FrustumPlane planes[6]; // Left, Right, Bottom, Top, Near, Far
-
-    [[nodiscard]] bool Intersects(const BoundingBox& box) const noexcept {
-        for (const auto& plane : planes) {
-            // Compute positive vertex (p-vertex) in direction of plane normal
-            Vector3 p = {
-                (plane.normal.x >= 0.0f) ? box.max.x : box.min.x,
-                (plane.normal.y >= 0.0f) ? box.max.y : box.min.y,
-                (plane.normal.z >= 0.0f) ? box.max.z : box.min.z
-            };
-
-            // Written negated so a NaN distance (a box with a NaN coordinate)
-            // is REJECTED instead of passing every plane: such a box has no
-            // position and is never visible (robust-frustum-coherency).
-            if (!(plane.SignedDistance(p) >= 0.0f)) {
-                return false; // Entirely outside this plane
-            }
-        }
-        return true;
-    }
-};
+// Re-exported so every existing `nosp::spatial::Frustum` spelling still compiles.
+using nosp::math::Frustum;
+using nosp::math::FrustumPlane;
 
 /// Caller-owned query scratch for CONCURRENT queries of one index
 /// (runtime-latency-zero-alloc-bridge `thread-safe-scratch-and-wrap`).
@@ -60,6 +36,15 @@ struct QueryScratch {
     std::vector<std::uint64_t> stack;  ///< backend-encoded traversal stack
     std::uint32_t gen = 0;             ///< this scratch's query generation
     std::uint64_t build = 0;           ///< build serial it was prepared for (0 = never)
+
+    /// robust-frustum-coherency, speed half. The scratch overload of Query()
+    /// of UniformGridIndex / OctreeIndex / BVHIndex tests the plane that last
+    /// rejected first and emits a fully-inside node / cell without per-box
+    /// tests; both are result-identical to the plain per-box test. Defaults
+    /// keep the new path on.
+    bool legacyFrustumTest = false;    ///< true: old per-box Frustum::Intersects path (A/B only)
+    bool countTests = false;           ///< true: accumulate `stats` during Query
+    nosp::math::FrustumQueryStats stats{}; ///< test counters (only when countTests)
 };
 
 class SpatialIndex {
@@ -172,6 +157,10 @@ private:
     /// see detail::UniformGridState. Keeping all scratch behind Build() is
     /// what makes Query() allocation-free (todo `zero-alloc-query-test`).
     std::shared_ptr<detail::UniformGridState> state_;
+
+    /// Read-only: the built cell size (GridDdaTraversal.hpp, defined in
+    /// UniformGridIndex.cpp); 0 before the first Build().
+    friend float BackendGridCellSize(const UniformGridIndex& index) noexcept;
 };
 
 /// Box octree over attcs/OrthoTree. Query traverses with the shared plane
@@ -240,6 +229,9 @@ private:
     std::size_t binCount_ = 16;         ///< PartitionConfig::binCount default
     float traversalCost_ = 1.0f;        ///< PartitionConfig::traversalCost default
     float intersectionCost_ = 1.2f;     ///< PartitionConfig::intersectionCost default
+
+    /// Read-only node export (VendoredExporters.hpp, defined in BVHIndex.cpp).
+    friend ExportResult ExportBvhIndex(const BVHIndex& index, CountedTree& out);
 };
 
 } // namespace nosp::spatial

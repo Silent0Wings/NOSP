@@ -1,0 +1,670 @@
+{
+  "idea": "49_mesh_embedding_conditioning",
+  "verdict": "FAIL",
+  "exit_code": 4,
+  "gate": "for every held-out mesh: pooled conditioned-model cost / pooled depth-2 heuristic cost < 1.0, and pooled over all folds conditioned-model cost / no-descriptor cost <= 0.99",
+  "passed": 0,
+  "total": 5,
+  "key_metrics": {
+    "label_nodes_bunny": 360.0,
+    "label_nodes_elongated_diagonal": 254.0,
+    "label_nodes_high_depth_complexity": 182.0,
+    "label_nodes_curved_torus": 322.0,
+    "label_nodes_ellipsoid_cluster": 322.0,
+    "held_out_max_abs_z_bunny": 14.1971,
+    "held_out_max_abs_z_elongated_diagonal": 4.4645,
+    "held_out_max_abs_z_high_depth_complexity": 3.8039,
+    "held_out_max_abs_z_curved_torus": 1.912,
+    "held_out_max_abs_z_ellipsoid_cluster": 5.9816,
+    "axis_accuracy_held_out_mesh_no_descriptor_bunny_seed1337": 0.39286,
+    "axis_accuracy_training_meshes_heldout_views_no_descriptor_bunny_seed1337": 0.43902,
+    "axis_accuracy_held_out_mesh_conditioned_bunny_seed1337": 0.42262,
+    "axis_accuracy_training_meshes_heldout_views_conditioned_bunny_seed1337": 0.43902,
+    "axis_accuracy_held_out_mesh_no_descriptor_bunny_seed7": 0.41071,
+    "axis_accuracy_training_meshes_heldout_views_no_descriptor_bunny_seed7": 0.4878,
+    "axis_accuracy_held_out_mesh_conditioned_bunny_seed7": 0.39881,
+    "axis_accuracy_training_meshes_heldout_views_conditioned_bunny_seed7": 0.47967,
+    "axis_accuracy_held_out_mesh_no_descriptor_elongated_diagonal_seed1337": 0.15652,
+    "axis_accuracy_training_meshes_heldout_views_no_descriptor_elongated_diagonal_seed1337": 0.51449,
+    "axis_accuracy_held_out_mesh_conditioned_elongated_diagonal_seed1337": 0.15652,
+    "axis_accuracy_training_meshes_heldout_views_conditioned_elongated_diagonal_seed1337": 0.52174,
+    "axis_accuracy_held_out_mesh_no_descriptor_elongated_diagonal_seed7": 0.13913,
+    "axis_accuracy_training_meshes_heldout_views_no_descriptor_elongated_diagonal_seed7": 0.52899,
+    "axis_accuracy_held_out_mesh_conditioned_elongated_diagonal_seed7": 0.13913,
+    "axis_accuracy_training_meshes_heldout_views_conditioned_elongated_diagonal_seed7": 0.52899,
+    "axis_accuracy_held_out_mesh_no_descriptor_high_depth_complexity_seed1337": 0.12658,
+    "axis_accuracy_training_meshes_heldout_views_no_descriptor_high_depth_complexity_seed1337": 0.32877,
+    "axis_accuracy_held_out_mesh_conditioned_high_depth_complexity_seed1337": 0.25316,
+    "axis_accuracy_training_meshes_heldout_views_conditioned_high_depth_complexity_seed1337": 0.34247,
+    "axis_accuracy_held_out_mesh_no_descriptor_high_depth_complexity_seed7": 0.0,
+    "axis_accuracy_training_meshes_heldout_views_no_descriptor_high_depth_complexity_seed7": 0.34932,
+    "axis_accuracy_held_out_mesh_conditioned_high_depth_complexity_seed7": 0.0,
+    "axis_accuracy_training_meshes_heldout_views_conditioned_high_depth_complexity_seed7": 0.34247,
+    "axis_accuracy_held_out_mesh_no_descriptor_curved_torus_seed1337": 0.26846,
+    "axis_accuracy_training_meshes_heldout_views_no_descriptor_curved_torus_seed1337": 0.42188,
+    "axis_accuracy_held_out_mesh_conditioned_curved_torus_seed1337": 0.27517,
+    "axis_accuracy_training_meshes_heldout_views_conditioned_curved_torus_seed1337": 0.44531,
+    "axis_accuracy_held_out_mesh_no_descriptor_curved_torus_seed7": 0.32886,
+    "axis_accuracy_training_meshes_heldout_views_no_descriptor_curved_torus_seed7": 0.50781,
+    "axis_accuracy_held_out_mesh_conditioned_curved_torus_seed7": 0.33557,
+    "axis_accuracy_training_meshes_heldout_views_conditioned_curved_torus_seed7": 0.50781,
+    "axis_accuracy_held_out_mesh_no_descriptor_ellipsoid_cluster_seed1337": 0.37584,
+    "axis_accuracy_training_meshes_heldout_views_no_descriptor_ellipsoid_cluster_seed1337": 0.432,
+    "axis_accuracy_held_out_mesh_conditioned_ellipsoid_cluster_seed1337": 0.39597,
+    "axis_accuracy_training_meshes_heldout_views_conditioned_ellipsoid_cluster_seed1337": 0.416,
+    "axis_accuracy_held_out_mesh_no_descriptor_ellipsoid_cluster_seed7": 0.38926,
+    "axis_accuracy_training_meshes_heldout_views_no_descriptor_ellipsoid_cluster_seed7": 0.504,
+    "axis_accuracy_held_out_mesh_conditioned_ellipsoid_cluster_seed7": 0.39597,
+    "axis_accuracy_training_meshes_heldout_views_conditioned_ellipsoid_cluster_seed7": 0.512,
+    "parity_rays": 2560.0,
+    "parity_hits": 384.0,
+    "parity_mismatches": 0.0,
+    "ratio_vs_no_descriptor_all_folds": 1.00372,
+    "all_folds_gain": -0.00372,
+    "all_folds_control_seed_spread": 0.15236,
+    "all_folds_gain_inside_seed_spread": 1.0,
+    "ratio_vs_heuristic_bunny": 2.44759,
+    "ratio_vs_no_descriptor_this_mesh_bunny": 1.00635,
+    "no_descriptor_seed_width_bunny": 0.55786,
+    "shift_inside_seed_width_bunny": 1.0,
+    "no_descriptor_ratio_vs_heuristic_bunny_seed1337": 2.71108,
+    "conditioned_ratio_vs_heuristic_bunny_seed1337": 2.67417,
+    "conditioned_vs_no_descriptor_bunny_seed1337": 0.98638,
+    "no_descriptor_vs_sah_bunny_seed1337": 1.0,
+    "conditioned_vs_sah_bunny_seed1337": 0.99914,
+    "no_descriptor_ratio_vs_heuristic_bunny_seed7": 2.15322,
+    "conditioned_ratio_vs_heuristic_bunny_seed7": 2.221,
+    "conditioned_vs_no_descriptor_bunny_seed7": 1.03148,
+    "no_descriptor_vs_sah_bunny_seed7": 1.00371,
+    "conditioned_vs_sah_bunny_seed7": 1.00532,
+    "ratio_vs_heuristic_elongated_diagonal": 5.70934,
+    "ratio_vs_no_descriptor_this_mesh_elongated_diagonal": 0.99579,
+    "no_descriptor_seed_width_elongated_diagonal": 0.00779,
+    "shift_inside_seed_width_elongated_diagonal": 0.0,
+    "no_descriptor_ratio_vs_heuristic_elongated_diagonal_seed1337": 5.73737,
+    "conditioned_ratio_vs_heuristic_elongated_diagonal_seed1337": 5.6891,
+    "conditioned_vs_no_descriptor_elongated_diagonal_seed1337": 0.99159,
+    "no_descriptor_vs_sah_elongated_diagonal_seed1337": 1.23575,
+    "conditioned_vs_sah_elongated_diagonal_seed1337": 1.27253,
+    "no_descriptor_ratio_vs_heuristic_elongated_diagonal_seed7": 5.72958,
+    "conditioned_ratio_vs_heuristic_elongated_diagonal_seed7": 5.72958,
+    "conditioned_vs_no_descriptor_elongated_diagonal_seed7": 1.0,
+    "no_descriptor_vs_sah_elongated_diagonal_seed7": 1.12862,
+    "conditioned_vs_sah_elongated_diagonal_seed7": 1.12862,
+    "ratio_vs_heuristic_high_depth_complexity": 1.4926,
+    "ratio_vs_no_descriptor_this_mesh_high_depth_complexity": 0.9786,
+    "no_descriptor_seed_width_high_depth_complexity": 0.1664,
+    "shift_inside_seed_width_high_depth_complexity": 1.0,
+    "no_descriptor_ratio_vs_heuristic_high_depth_complexity_seed1337": 1.44204,
+    "conditioned_ratio_vs_heuristic_high_depth_complexity_seed1337": 1.37736,
+    "conditioned_vs_no_descriptor_high_depth_complexity_seed1337": 0.95515,
+    "no_descriptor_vs_sah_high_depth_complexity_seed1337": 1.45417,
+    "conditioned_vs_sah_high_depth_complexity_seed1337": 1.41714,
+    "no_descriptor_ratio_vs_heuristic_high_depth_complexity_seed7": 1.60844,
+    "conditioned_ratio_vs_heuristic_high_depth_complexity_seed7": 1.60784,
+    "conditioned_vs_no_descriptor_high_depth_complexity_seed7": 0.99962,
+    "no_descriptor_vs_sah_high_depth_complexity_seed7": 1.24796,
+    "conditioned_vs_sah_high_depth_complexity_seed7": 1.242,
+    "ratio_vs_heuristic_curved_torus": 2.77749,
+    "ratio_vs_no_descriptor_this_mesh_curved_torus": 1.00134,
+    "no_descriptor_seed_width_curved_torus": 0.09867,
+    "shift_inside_seed_width_curved_torus": 1.0,
+    "no_descriptor_ratio_vs_heuristic_curved_torus_seed1337": 2.72443,
+    "conditioned_ratio_vs_heuristic_curved_torus_seed1337": 2.73187,
+    "conditioned_vs_no_descriptor_curved_torus_seed1337": 1.00273,
+    "no_descriptor_vs_sah_curved_torus_seed1337": 1.06184,
+    "conditioned_vs_sah_curved_torus_seed1337": 1.06204,
+    "no_descriptor_ratio_vs_heuristic_curved_torus_seed7": 2.8231,
+    "conditioned_ratio_vs_heuristic_curved_torus_seed7": 2.8231,
+    "conditioned_vs_no_descriptor_curved_torus_seed7": 1.0,
+    "no_descriptor_vs_sah_curved_torus_seed7": 1.01881,
+    "conditioned_vs_sah_curved_torus_seed7": 1.01881,
+    "ratio_vs_heuristic_ellipsoid_cluster": 2.34354,
+    "ratio_vs_no_descriptor_this_mesh_ellipsoid_cluster": 0.99444,
+    "no_descriptor_seed_width_ellipsoid_cluster": 0.44467,
+    "shift_inside_seed_width_ellipsoid_cluster": 1.0,
+    "no_descriptor_ratio_vs_heuristic_ellipsoid_cluster_seed1337": 2.1343,
+    "conditioned_ratio_vs_heuristic_ellipsoid_cluster_seed1337": 2.1081,
+    "conditioned_vs_no_descriptor_ellipsoid_cluster_seed1337": 0.98772,
+    "no_descriptor_vs_sah_ellipsoid_cluster_seed1337": 1.01001,
+    "conditioned_vs_sah_ellipsoid_cluster_seed1337": 1.01155,
+    "no_descriptor_ratio_vs_heuristic_ellipsoid_cluster_seed7": 2.57898,
+    "conditioned_ratio_vs_heuristic_ellipsoid_cluster_seed7": 2.57898,
+    "conditioned_vs_no_descriptor_ellipsoid_cluster_seed7": 1.0,
+    "no_descriptor_vs_sah_ellipsoid_cluster_seed7": 1.0,
+    "conditioned_vs_sah_ellipsoid_cluster_seed7": 1.0
+  },
+  "mode": "quick",
+  "dataset": null,
+  "report": "08_summary/gate_summary.md",
+  "detail": "every held-out mesh must satisfy ratio_vs_heuristic < 1 and ratio_vs_no_descriptor <= 0.99: 0/5 pass; all-folds conditioned / no-descriptor 1.00372 (nosp_recursive_eval), gain -0.00372, no-descriptor seed spread 0.15236; conditioned / SAH (nosp_pred_eval, reported, not gated): bunny 1.0022; elongated_diagonal 1.2006; high_depth_complexity 1.3296; curved_torus 1.0404; ellipsoid_cluster 1.0058; no-descriptor / SAH: bunny 1.0019; elongated_diagonal 1.1822; high_depth_complexity 1.3511; curved_torus 1.0403; ellipsoid_cluster 1.0050; PROVISIONAL: the gate's thresholds await owner confirmation",
+  "finished_utc": "2026-11-04T21:06:48+00:00",
+  "provenance": {
+    "flow_sha256": "300f3bebf9670b8b36135ccf817619408465099a3cc383d3a3cbf9d166171a11",
+    "shared_sha256": "de2942cc3a582c67aa5a0933aba9b80d81a1bcd5da52775e54450cccc0f622fa",
+    "imported_sha256": {
+      "tools/training/eval_recursive_predictor.py": "bff7b3c57d295719226ba793d615329a764f3704de80ce984c703ea234d0fb68",
+      "tools/training/nosp_hier_schema.py": "3b12ed223eca391f648e9153f02302279547ecbe0d5d738cca2a97fc8b9ad188",
+      "tools/training/nosp_schema.py": "09f63659c182a0c251c3ed7678c19d37e667b479657c21e0a621e58009eced6d",
+      "tools/training/nosp_train/models_recursive.py": "cd1f0c6c76c7d7d3464359411816e6249c1e2f663bee087ce7683dcb192cd6ea",
+      "tools/training/onnx_provenance.py": "11f699af2323b1e19f5441bb0b12eea45961380bf69e7267ae930e050cb8b56a"
+    },
+    "git_commit": "7200994fb975da6ccc89d117a58c13e82e645736",
+    "git_dirty": true,
+    "binaries": [
+      {
+        "kind": "dataset",
+        "path": "playground/_cache/datasets/bunny_v24_r16_seed1337_fixed.nospds",
+        "sha256": "208c5d723880264226e8cb4aa0e52c05122a6c948936264f5e285b67cb79b575",
+        "generator": "build/bin/nosp_datagen.exe",
+        "generator_sha256": "425c141c75cae0891210c0655d7541c44fc77960fe026352b7f8d1ae41872875",
+        "source": "cached",
+        "stage": "datasets"
+      },
+      {
+        "kind": "dataset",
+        "path": "playground/_cache/datasets/elongated_diagonal_v24_r16_seed1337_fixed.nospds",
+        "sha256": "1c6ca80653fd6b73c9d49b1d79f42598ea26e67d51b866d4c96bd341067de332",
+        "generator": "build/bin/nosp_datagen.exe",
+        "generator_sha256": "425c141c75cae0891210c0655d7541c44fc77960fe026352b7f8d1ae41872875",
+        "source": "cached",
+        "stage": "datasets"
+      },
+      {
+        "kind": "dataset",
+        "path": "playground/_cache/datasets/high_depth_complexity_v24_r16_seed1337_fixed.nospds",
+        "sha256": "5e58bfe324d9c8cd365c96dd587b4640442104551fd81b4b1e1cb208756c7434",
+        "generator": "build/bin/nosp_datagen.exe",
+        "generator_sha256": "425c141c75cae0891210c0655d7541c44fc77960fe026352b7f8d1ae41872875",
+        "source": "cached",
+        "stage": "datasets"
+      },
+      {
+        "kind": "dataset",
+        "path": "playground/_cache/datasets/curved_torus_v24_r16_seed1337_fixed.nospds",
+        "sha256": "487694d3207e0599401ce5eb8524c31be5888792b92b1a16ce1cf877e18cc6d0",
+        "generator": "build/bin/nosp_datagen.exe",
+        "generator_sha256": "425c141c75cae0891210c0655d7541c44fc77960fe026352b7f8d1ae41872875",
+        "source": "cached",
+        "stage": "datasets"
+      },
+      {
+        "kind": "dataset",
+        "path": "playground/_cache/datasets/ellipsoid_cluster_v24_r16_seed1337_fixed.nospds",
+        "sha256": "244c7be4aeb392bf8533f321f55fd7a33d9396dc6a1c1a42be51e879056e745c",
+        "generator": "build/bin/nosp_datagen.exe",
+        "generator_sha256": "425c141c75cae0891210c0655d7541c44fc77960fe026352b7f8d1ae41872875",
+        "source": "cached",
+        "stage": "datasets"
+      },
+      {
+        "path": "build/bin/nosp_hier_datagen.exe",
+        "sha256": "379690dfd495be7bba104d8bb207cb6d1f8806b95047ddd9eaec50eb539affb6",
+        "stage": "labels"
+      },
+      {
+        "path": "build/bin/nosp_recursive_eval.exe",
+        "sha256": "e0edf2534771e8e5ea92434e253818e8b2cd16078c4c3643eeb343751def9ec6",
+        "stage": "eval"
+      },
+      {
+        "path": "build/bin/x38_family_tree.exe",
+        "sha256": "700c1356d61fe9d2d7a2d7599f0a82c6855d7febf1e5e3a013af353b6622d3ab",
+        "stage": "vs_sah"
+      },
+      {
+        "path": "build/bin/nosp_pred_eval.exe",
+        "sha256": "9c8dc9dcc25dd1bd4c4a44c03647e940f4d278d92d2acab60ca82f85ac1bca35",
+        "stage": "vs_sah"
+      },
+      {
+        "path": "build/bin/x38_family_tree.exe",
+        "sha256": "700c1356d61fe9d2d7a2d7599f0a82c6855d7febf1e5e3a013af353b6622d3ab",
+        "stage": "parity"
+      }
+    ],
+    "stages": [
+      {
+        "name": "datasets",
+        "status": "resumed",
+        "code_sha256": "3c805d18b3e69160e2d535e191cec04b495ca7a6dd972455dc2a9d1d6b33a608",
+        "finished_utc": "2026-11-04T21:00:12+00:00"
+      },
+      {
+        "name": "labels",
+        "status": "resumed",
+        "code_sha256": "3c805d18b3e69160e2d535e191cec04b495ca7a6dd972455dc2a9d1d6b33a608",
+        "finished_utc": "2026-11-04T21:00:15+00:00"
+      },
+      {
+        "name": "descriptors",
+        "status": "resumed",
+        "code_sha256": "3c805d18b3e69160e2d535e191cec04b495ca7a6dd972455dc2a9d1d6b33a608",
+        "finished_utc": "2026-11-04T21:00:15+00:00"
+      },
+      {
+        "name": "train",
+        "status": "resumed",
+        "code_sha256": "3c805d18b3e69160e2d535e191cec04b495ca7a6dd972455dc2a9d1d6b33a608",
+        "finished_utc": "2026-11-04T21:00:45+00:00"
+      },
+      {
+        "name": "eval",
+        "status": "resumed",
+        "code_sha256": "3c805d18b3e69160e2d535e191cec04b495ca7a6dd972455dc2a9d1d6b33a608",
+        "finished_utc": "2026-11-04T21:00:49+00:00"
+      },
+      {
+        "name": "vs_sah",
+        "status": "resumed",
+        "code_sha256": "3c805d18b3e69160e2d535e191cec04b495ca7a6dd972455dc2a9d1d6b33a608",
+        "finished_utc": "2026-11-04T21:00:53+00:00"
+      },
+      {
+        "name": "parity",
+        "status": "resumed",
+        "code_sha256": "3c805d18b3e69160e2d535e191cec04b495ca7a6dd972455dc2a9d1d6b33a608",
+        "finished_utc": "2026-11-04T21:00:55+00:00"
+      },
+      {
+        "name": "summary",
+        "status": "resumed",
+        "code_sha256": "3c805d18b3e69160e2d535e191cec04b495ca7a6dd972455dc2a9d1d6b33a608",
+        "finished_utc": "2026-11-04T21:00:55+00:00"
+      }
+    ],
+    "gate_spec": {
+      "quantifier": "every",
+      "unit": "held-out mesh",
+      "criteria": [
+        {
+          "metric": "ratio_vs_heuristic",
+          "op": "<",
+          "threshold": 1.0
+        },
+        {
+          "metric": "ratio_vs_no_descriptor",
+          "op": "<=",
+          "threshold": 0.99
+        }
+      ],
+      "quantifier_phrase": "for every held-out mesh:",
+      "at_least": null,
+      "required_units": [],
+      "min_units": 5,
+      "baseline": "the same recursive model with no descriptor, on the same folds",
+      "baseline_nested": false,
+      "model_scored": true,
+      "min_views_full": 256,
+      "min_seeds_full": 3,
+      "notes": "pooled nosp_recursive_eval cost over every view and seed of the held-out mesh; ratio_vs_no_descriptor is one number over all folds, the same on every row; thresholds proposed by the plan, awaiting owner confirmation",
+      "describe": "every held-out mesh: ratio_vs_heuristic < 1 and ratio_vs_no_descriptor <= 0.99"
+    },
+    "units": {
+      "views": 24,
+      "seeds": 2
+    },
+    "predictions": [
+      {
+        "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\49_mesh_embedding_conditioning\\quick\\05_eval\\costs.json",
+        "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\49_mesh_embedding_conditioning\\quick\\04_train\\bunny\\seed1337\\no_descriptor.onnx",
+        "mode": "tree",
+        "rows": 24,
+        "model_sha256": "f80604bde730c16f03dea9964fae4e6bc40727dffec0af14e3fb07202335b9c2",
+        "train_dataset_sha256": "f721087d7c542d3973f2ef47cc5edb95e39308417df2ad204ba2e8373b220283",
+        "eval_dataset_sha256": "c7e79caa9755eaff1d40b1d775c033c798605d25519bb4b510a80757b79ec944"
+      },
+      {
+        "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\49_mesh_embedding_conditioning\\quick\\05_eval\\costs.json",
+        "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\49_mesh_embedding_conditioning\\quick\\04_train\\bunny\\seed7\\no_descriptor.onnx",
+        "mode": "tree",
+        "rows": 24,
+        "model_sha256": "dfafab58eca1931e8c211907a94a57d6a9b8ebb8e393f3a4848ccb6268654af9",
+        "train_dataset_sha256": "f721087d7c542d3973f2ef47cc5edb95e39308417df2ad204ba2e8373b220283",
+        "eval_dataset_sha256": "c7e79caa9755eaff1d40b1d775c033c798605d25519bb4b510a80757b79ec944"
+      },
+      {
+        "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\49_mesh_embedding_conditioning\\quick\\05_eval\\costs.json",
+        "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\49_mesh_embedding_conditioning\\quick\\04_train\\bunny\\seed1337\\conditioned.onnx",
+        "mode": "tree",
+        "rows": 24,
+        "model_sha256": "e396af239e2a613bef08354eb152b7084634197afb66ff4f099a993efdf8c4f4",
+        "train_dataset_sha256": "f721087d7c542d3973f2ef47cc5edb95e39308417df2ad204ba2e8373b220283",
+        "eval_dataset_sha256": "c7e79caa9755eaff1d40b1d775c033c798605d25519bb4b510a80757b79ec944"
+      },
+      {
+        "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\49_mesh_embedding_conditioning\\quick\\05_eval\\costs.json",
+        "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\49_mesh_embedding_conditioning\\quick\\04_train\\bunny\\seed7\\conditioned.onnx",
+        "mode": "tree",
+        "rows": 24,
+        "model_sha256": "0263a2f1e161b7576d64545956d9aa17aae257d5ea7687b47b338e0e824b06db",
+        "train_dataset_sha256": "f721087d7c542d3973f2ef47cc5edb95e39308417df2ad204ba2e8373b220283",
+        "eval_dataset_sha256": "c7e79caa9755eaff1d40b1d775c033c798605d25519bb4b510a80757b79ec944"
+      },
+      {
+        "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\49_mesh_embedding_conditioning\\quick\\05_eval\\costs.json",
+        "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\49_mesh_embedding_conditioning\\quick\\04_train\\elongated_diagonal\\seed1337\\no_descriptor.onnx",
+        "mode": "tree",
+        "rows": 24,
+        "model_sha256": "b13b4f38fa57d2cece02487bf006babbf96ced327513d44350c3ca2f9b625a5a",
+        "train_dataset_sha256": "107bbf34d151a55191f625a0fef8ebed69567f596a60f6bdd5133e200e6d26ca",
+        "eval_dataset_sha256": "499a968adf5f3e7e334230a554f741ddba8e04418d54e353ac61cdb9081742fe"
+      },
+      {
+        "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\49_mesh_embedding_conditioning\\quick\\05_eval\\costs.json",
+        "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\49_mesh_embedding_conditioning\\quick\\04_train\\elongated_diagonal\\seed7\\no_descriptor.onnx",
+        "mode": "tree",
+        "rows": 24,
+        "model_sha256": "004ad1bba79f57bfb26710184336b9432b9f3f2547cae29507b163207278198f",
+        "train_dataset_sha256": "107bbf34d151a55191f625a0fef8ebed69567f596a60f6bdd5133e200e6d26ca",
+        "eval_dataset_sha256": "499a968adf5f3e7e334230a554f741ddba8e04418d54e353ac61cdb9081742fe"
+      },
+      {
+        "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\49_mesh_embedding_conditioning\\quick\\05_eval\\costs.json",
+        "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\49_mesh_embedding_conditioning\\quick\\04_train\\elongated_diagonal\\seed1337\\conditioned.onnx",
+        "mode": "tree",
+        "rows": 24,
+        "model_sha256": "3f7b764b53a60292c952ad37524e9d82cc9957853e4088a304c1684e6fea8683",
+        "train_dataset_sha256": "107bbf34d151a55191f625a0fef8ebed69567f596a60f6bdd5133e200e6d26ca",
+        "eval_dataset_sha256": "499a968adf5f3e7e334230a554f741ddba8e04418d54e353ac61cdb9081742fe"
+      },
+      {
+        "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\49_mesh_embedding_conditioning\\quick\\05_eval\\costs.json",
+        "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\49_mesh_embedding_conditioning\\quick\\04_train\\elongated_diagonal\\seed7\\conditioned.onnx",
+        "mode": "tree",
+        "rows": 24,
+        "model_sha256": "d3c3faf8bf476fd8cc5be5b28ff66cbda7c840ac6e091aaa927ae83ce3f360db",
+        "train_dataset_sha256": "107bbf34d151a55191f625a0fef8ebed69567f596a60f6bdd5133e200e6d26ca",
+        "eval_dataset_sha256": "499a968adf5f3e7e334230a554f741ddba8e04418d54e353ac61cdb9081742fe"
+      },
+      {
+        "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\49_mesh_embedding_conditioning\\quick\\05_eval\\costs.json",
+        "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\49_mesh_embedding_conditioning\\quick\\04_train\\high_depth_complexity\\seed1337\\no_descriptor.onnx",
+        "mode": "tree",
+        "rows": 24,
+        "model_sha256": "c2f3159be7f3d04310f0da808601893274252f088d903637e9f310fd906f9865",
+        "train_dataset_sha256": "3cea14a8e0d3f48cbd2d72ec8267c00552326ce23b5c5731803e1a6eb48d12e0",
+        "eval_dataset_sha256": "c1d82e5ee845b415a5f6e68fc42a72c2990a58794e8a3fb2e508cfa2a3c403f3"
+      },
+      {
+        "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\49_mesh_embedding_conditioning\\quick\\05_eval\\costs.json",
+        "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\49_mesh_embedding_conditioning\\quick\\04_train\\high_depth_complexity\\seed7\\no_descriptor.onnx",
+        "mode": "tree",
+        "rows": 24,
+        "model_sha256": "29646831ffe2e066f20dbd2e307292a18f747decd0f6c294d34aab6a3e06842f",
+        "train_dataset_sha256": "3cea14a8e0d3f48cbd2d72ec8267c00552326ce23b5c5731803e1a6eb48d12e0",
+        "eval_dataset_sha256": "c1d82e5ee845b415a5f6e68fc42a72c2990a58794e8a3fb2e508cfa2a3c403f3"
+      },
+      {
+        "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\49_mesh_embedding_conditioning\\quick\\05_eval\\costs.json",
+        "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\49_mesh_embedding_conditioning\\quick\\04_train\\high_depth_complexity\\seed1337\\conditioned.onnx",
+        "mode": "tree",
+        "rows": 24,
+        "model_sha256": "3018c860497f60afc7e8954f0229ae80016458f30612ad1a8c4403c5b7fcee71",
+        "train_dataset_sha256": "3cea14a8e0d3f48cbd2d72ec8267c00552326ce23b5c5731803e1a6eb48d12e0",
+        "eval_dataset_sha256": "c1d82e5ee845b415a5f6e68fc42a72c2990a58794e8a3fb2e508cfa2a3c403f3"
+      },
+      {
+        "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\49_mesh_embedding_conditioning\\quick\\05_eval\\costs.json",
+        "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\49_mesh_embedding_conditioning\\quick\\04_train\\high_depth_complexity\\seed7\\conditioned.onnx",
+        "mode": "tree",
+        "rows": 24,
+        "model_sha256": "28ff4b1601c60d075b22b98dc9e392cbed335cc7956b0b770c3ad611076d754e",
+        "train_dataset_sha256": "3cea14a8e0d3f48cbd2d72ec8267c00552326ce23b5c5731803e1a6eb48d12e0",
+        "eval_dataset_sha256": "c1d82e5ee845b415a5f6e68fc42a72c2990a58794e8a3fb2e508cfa2a3c403f3"
+      },
+      {
+        "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\49_mesh_embedding_conditioning\\quick\\05_eval\\costs.json",
+        "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\49_mesh_embedding_conditioning\\quick\\04_train\\curved_torus\\seed1337\\no_descriptor.onnx",
+        "mode": "tree",
+        "rows": 24,
+        "model_sha256": "faf8b58e761d10f3ec1af92e31ac35bb265f2a361f969d7c75635d91c15f4116",
+        "train_dataset_sha256": "b76d1a64c10f04b5711ab6da9b9a54baa5a9c35cfd69070006fc2889d1039da5",
+        "eval_dataset_sha256": "3e9b8abc380d7c9a6a1ac6c538cb9d5bc6f4b29333597286669821f1ee33ec13"
+      },
+      {
+        "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\49_mesh_embedding_conditioning\\quick\\05_eval\\costs.json",
+        "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\49_mesh_embedding_conditioning\\quick\\04_train\\curved_torus\\seed7\\no_descriptor.onnx",
+        "mode": "tree",
+        "rows": 24,
+        "model_sha256": "f1341be95e628b782c286d9e4c23a4f043c3fa7d5a6271cfc062c605c22a4272",
+        "train_dataset_sha256": "b76d1a64c10f04b5711ab6da9b9a54baa5a9c35cfd69070006fc2889d1039da5",
+        "eval_dataset_sha256": "3e9b8abc380d7c9a6a1ac6c538cb9d5bc6f4b29333597286669821f1ee33ec13"
+      },
+      {
+        "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\49_mesh_embedding_conditioning\\quick\\05_eval\\costs.json",
+        "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\49_mesh_embedding_conditioning\\quick\\04_train\\curved_torus\\seed1337\\conditioned.onnx",
+        "mode": "tree",
+        "rows": 24,
+        "model_sha256": "241b627690c3eddcf4b8eb720f58fdf64de4b5ba89b9088c5fbd12d876c653c7",
+        "train_dataset_sha256": "b76d1a64c10f04b5711ab6da9b9a54baa5a9c35cfd69070006fc2889d1039da5",
+        "eval_dataset_sha256": "3e9b8abc380d7c9a6a1ac6c538cb9d5bc6f4b29333597286669821f1ee33ec13"
+      },
+      {
+        "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\49_mesh_embedding_conditioning\\quick\\05_eval\\costs.json",
+        "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\49_mesh_embedding_conditioning\\quick\\04_train\\curved_torus\\seed7\\conditioned.onnx",
+        "mode": "tree",
+        "rows": 24,
+        "model_sha256": "fafc83a34ee16209dbfa52d10ef559451a7f929e1d83cd6f83ea7c9844beba85",
+        "train_dataset_sha256": "b76d1a64c10f04b5711ab6da9b9a54baa5a9c35cfd69070006fc2889d1039da5",
+        "eval_dataset_sha256": "3e9b8abc380d7c9a6a1ac6c538cb9d5bc6f4b29333597286669821f1ee33ec13"
+      },
+      {
+        "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\49_mesh_embedding_conditioning\\quick\\05_eval\\costs.json",
+        "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\49_mesh_embedding_conditioning\\quick\\04_train\\ellipsoid_cluster\\seed1337\\no_descriptor.onnx",
+        "mode": "tree",
+        "rows": 24,
+        "model_sha256": "c290a36bf5045f1f65df0e7f6c685766a70ea0a77273ab533525d390bf2b8178",
+        "train_dataset_sha256": "26bc5dbcec364be9643a091195ecc82131bb0c6f675694ab732bbdb848ce2b39",
+        "eval_dataset_sha256": "2e83c32c257c6f16b609272b2a1b3c93cba4f2f4f104a2b077cecde253c2913d"
+      },
+      {
+        "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\49_mesh_embedding_conditioning\\quick\\05_eval\\costs.json",
+        "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\49_mesh_embedding_conditioning\\quick\\04_train\\ellipsoid_cluster\\seed7\\no_descriptor.onnx",
+        "mode": "tree",
+        "rows": 24,
+        "model_sha256": "ddc6ff130ddf48adeb18b6b69d6b250cc34b0b53834d40ddaf8c0707cfa91c22",
+        "train_dataset_sha256": "26bc5dbcec364be9643a091195ecc82131bb0c6f675694ab732bbdb848ce2b39",
+        "eval_dataset_sha256": "2e83c32c257c6f16b609272b2a1b3c93cba4f2f4f104a2b077cecde253c2913d"
+      },
+      {
+        "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\49_mesh_embedding_conditioning\\quick\\05_eval\\costs.json",
+        "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\49_mesh_embedding_conditioning\\quick\\04_train\\ellipsoid_cluster\\seed1337\\conditioned.onnx",
+        "mode": "tree",
+        "rows": 24,
+        "model_sha256": "8f55162e53da50259d4348f3be9ef56a82b9f5177039209e76d842f03c6881d7",
+        "train_dataset_sha256": "26bc5dbcec364be9643a091195ecc82131bb0c6f675694ab732bbdb848ce2b39",
+        "eval_dataset_sha256": "2e83c32c257c6f16b609272b2a1b3c93cba4f2f4f104a2b077cecde253c2913d"
+      },
+      {
+        "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\49_mesh_embedding_conditioning\\quick\\05_eval\\costs.json",
+        "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\49_mesh_embedding_conditioning\\quick\\04_train\\ellipsoid_cluster\\seed7\\conditioned.onnx",
+        "mode": "tree",
+        "rows": 24,
+        "model_sha256": "e0facac8cb519b2380c97ec098a56d47224a80613a2035a4446d27167c6f1672",
+        "train_dataset_sha256": "26bc5dbcec364be9643a091195ecc82131bb0c6f675694ab732bbdb848ce2b39",
+        "eval_dataset_sha256": "2e83c32c257c6f16b609272b2a1b3c93cba4f2f4f104a2b077cecde253c2913d"
+      },
+      {
+        "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\49_mesh_embedding_conditioning\\quick\\06_vs_sah\\no_descriptor_bunny_seed1337.csv",
+        "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\49_mesh_embedding_conditioning\\quick\\04_train\\bunny\\seed1337\\no_descriptor.onnx",
+        "mode": "tree",
+        "rows": 24,
+        "model_sha256": "f80604bde730c16f03dea9964fae4e6bc40727dffec0af14e3fb07202335b9c2",
+        "train_dataset_sha256": "f721087d7c542d3973f2ef47cc5edb95e39308417df2ad204ba2e8373b220283",
+        "eval_dataset_sha256": "208c5d723880264226e8cb4aa0e52c05122a6c948936264f5e285b67cb79b575"
+      },
+      {
+        "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\49_mesh_embedding_conditioning\\quick\\06_vs_sah\\no_descriptor_bunny_seed7.csv",
+        "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\49_mesh_embedding_conditioning\\quick\\04_train\\bunny\\seed7\\no_descriptor.onnx",
+        "mode": "tree",
+        "rows": 31,
+        "model_sha256": "dfafab58eca1931e8c211907a94a57d6a9b8ebb8e393f3a4848ccb6268654af9",
+        "train_dataset_sha256": "f721087d7c542d3973f2ef47cc5edb95e39308417df2ad204ba2e8373b220283",
+        "eval_dataset_sha256": "208c5d723880264226e8cb4aa0e52c05122a6c948936264f5e285b67cb79b575"
+      },
+      {
+        "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\49_mesh_embedding_conditioning\\quick\\06_vs_sah\\conditioned_bunny_seed1337.csv",
+        "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\49_mesh_embedding_conditioning\\quick\\04_train\\bunny\\seed1337\\conditioned.onnx",
+        "mode": "tree",
+        "rows": 24,
+        "model_sha256": "e396af239e2a613bef08354eb152b7084634197afb66ff4f099a993efdf8c4f4",
+        "train_dataset_sha256": "f721087d7c542d3973f2ef47cc5edb95e39308417df2ad204ba2e8373b220283",
+        "eval_dataset_sha256": "208c5d723880264226e8cb4aa0e52c05122a6c948936264f5e285b67cb79b575"
+      },
+      {
+        "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\49_mesh_embedding_conditioning\\quick\\06_vs_sah\\conditioned_bunny_seed7.csv",
+        "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\49_mesh_embedding_conditioning\\quick\\04_train\\bunny\\seed7\\conditioned.onnx",
+        "mode": "tree",
+        "rows": 29,
+        "model_sha256": "0263a2f1e161b7576d64545956d9aa17aae257d5ea7687b47b338e0e824b06db",
+        "train_dataset_sha256": "f721087d7c542d3973f2ef47cc5edb95e39308417df2ad204ba2e8373b220283",
+        "eval_dataset_sha256": "208c5d723880264226e8cb4aa0e52c05122a6c948936264f5e285b67cb79b575"
+      },
+      {
+        "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\49_mesh_embedding_conditioning\\quick\\06_vs_sah\\no_descriptor_elongated_diagonal_seed1337.csv",
+        "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\49_mesh_embedding_conditioning\\quick\\04_train\\elongated_diagonal\\seed1337\\no_descriptor.onnx",
+        "mode": "tree",
+        "rows": 46,
+        "model_sha256": "b13b4f38fa57d2cece02487bf006babbf96ced327513d44350c3ca2f9b625a5a",
+        "train_dataset_sha256": "107bbf34d151a55191f625a0fef8ebed69567f596a60f6bdd5133e200e6d26ca",
+        "eval_dataset_sha256": "1c6ca80653fd6b73c9d49b1d79f42598ea26e67d51b866d4c96bd341067de332"
+      },
+      {
+        "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\49_mesh_embedding_conditioning\\quick\\06_vs_sah\\no_descriptor_elongated_diagonal_seed7.csv",
+        "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\49_mesh_embedding_conditioning\\quick\\04_train\\elongated_diagonal\\seed7\\no_descriptor.onnx",
+        "mode": "tree",
+        "rows": 38,
+        "model_sha256": "004ad1bba79f57bfb26710184336b9432b9f3f2547cae29507b163207278198f",
+        "train_dataset_sha256": "107bbf34d151a55191f625a0fef8ebed69567f596a60f6bdd5133e200e6d26ca",
+        "eval_dataset_sha256": "1c6ca80653fd6b73c9d49b1d79f42598ea26e67d51b866d4c96bd341067de332"
+      },
+      {
+        "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\49_mesh_embedding_conditioning\\quick\\06_vs_sah\\conditioned_elongated_diagonal_seed1337.csv",
+        "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\49_mesh_embedding_conditioning\\quick\\04_train\\elongated_diagonal\\seed1337\\conditioned.onnx",
+        "mode": "tree",
+        "rows": 50,
+        "model_sha256": "3f7b764b53a60292c952ad37524e9d82cc9957853e4088a304c1684e6fea8683",
+        "train_dataset_sha256": "107bbf34d151a55191f625a0fef8ebed69567f596a60f6bdd5133e200e6d26ca",
+        "eval_dataset_sha256": "1c6ca80653fd6b73c9d49b1d79f42598ea26e67d51b866d4c96bd341067de332"
+      },
+      {
+        "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\49_mesh_embedding_conditioning\\quick\\06_vs_sah\\conditioned_elongated_diagonal_seed7.csv",
+        "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\49_mesh_embedding_conditioning\\quick\\04_train\\elongated_diagonal\\seed7\\conditioned.onnx",
+        "mode": "tree",
+        "rows": 38,
+        "model_sha256": "d3c3faf8bf476fd8cc5be5b28ff66cbda7c840ac6e091aaa927ae83ce3f360db",
+        "train_dataset_sha256": "107bbf34d151a55191f625a0fef8ebed69567f596a60f6bdd5133e200e6d26ca",
+        "eval_dataset_sha256": "1c6ca80653fd6b73c9d49b1d79f42598ea26e67d51b866d4c96bd341067de332"
+      },
+      {
+        "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\49_mesh_embedding_conditioning\\quick\\06_vs_sah\\no_descriptor_high_depth_complexity_seed1337.csv",
+        "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\49_mesh_embedding_conditioning\\quick\\04_train\\high_depth_complexity\\seed1337\\no_descriptor.onnx",
+        "mode": "tree",
+        "rows": 48,
+        "model_sha256": "c2f3159be7f3d04310f0da808601893274252f088d903637e9f310fd906f9865",
+        "train_dataset_sha256": "3cea14a8e0d3f48cbd2d72ec8267c00552326ce23b5c5731803e1a6eb48d12e0",
+        "eval_dataset_sha256": "5e58bfe324d9c8cd365c96dd587b4640442104551fd81b4b1e1cb208756c7434"
+      },
+      {
+        "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\49_mesh_embedding_conditioning\\quick\\06_vs_sah\\no_descriptor_high_depth_complexity_seed7.csv",
+        "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\49_mesh_embedding_conditioning\\quick\\04_train\\high_depth_complexity\\seed7\\no_descriptor.onnx",
+        "mode": "tree",
+        "rows": 34,
+        "model_sha256": "29646831ffe2e066f20dbd2e307292a18f747decd0f6c294d34aab6a3e06842f",
+        "train_dataset_sha256": "3cea14a8e0d3f48cbd2d72ec8267c00552326ce23b5c5731803e1a6eb48d12e0",
+        "eval_dataset_sha256": "5e58bfe324d9c8cd365c96dd587b4640442104551fd81b4b1e1cb208756c7434"
+      },
+      {
+        "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\49_mesh_embedding_conditioning\\quick\\06_vs_sah\\conditioned_high_depth_complexity_seed1337.csv",
+        "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\49_mesh_embedding_conditioning\\quick\\04_train\\high_depth_complexity\\seed1337\\conditioned.onnx",
+        "mode": "tree",
+        "rows": 48,
+        "model_sha256": "3018c860497f60afc7e8954f0229ae80016458f30612ad1a8c4403c5b7fcee71",
+        "train_dataset_sha256": "3cea14a8e0d3f48cbd2d72ec8267c00552326ce23b5c5731803e1a6eb48d12e0",
+        "eval_dataset_sha256": "5e58bfe324d9c8cd365c96dd587b4640442104551fd81b4b1e1cb208756c7434"
+      },
+      {
+        "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\49_mesh_embedding_conditioning\\quick\\06_vs_sah\\conditioned_high_depth_complexity_seed7.csv",
+        "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\49_mesh_embedding_conditioning\\quick\\04_train\\high_depth_complexity\\seed7\\conditioned.onnx",
+        "mode": "tree",
+        "rows": 34,
+        "model_sha256": "28ff4b1601c60d075b22b98dc9e392cbed335cc7956b0b770c3ad611076d754e",
+        "train_dataset_sha256": "3cea14a8e0d3f48cbd2d72ec8267c00552326ce23b5c5731803e1a6eb48d12e0",
+        "eval_dataset_sha256": "5e58bfe324d9c8cd365c96dd587b4640442104551fd81b4b1e1cb208756c7434"
+      },
+      {
+        "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\49_mesh_embedding_conditioning\\quick\\06_vs_sah\\no_descriptor_curved_torus_seed1337.csv",
+        "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\49_mesh_embedding_conditioning\\quick\\04_train\\curved_torus\\seed1337\\no_descriptor.onnx",
+        "mode": "tree",
+        "rows": 37,
+        "model_sha256": "faf8b58e761d10f3ec1af92e31ac35bb265f2a361f969d7c75635d91c15f4116",
+        "train_dataset_sha256": "b76d1a64c10f04b5711ab6da9b9a54baa5a9c35cfd69070006fc2889d1039da5",
+        "eval_dataset_sha256": "487694d3207e0599401ce5eb8524c31be5888792b92b1a16ce1cf877e18cc6d0"
+      },
+      {
+        "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\49_mesh_embedding_conditioning\\quick\\06_vs_sah\\no_descriptor_curved_torus_seed7.csv",
+        "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\49_mesh_embedding_conditioning\\quick\\04_train\\curved_torus\\seed7\\no_descriptor.onnx",
+        "mode": "tree",
+        "rows": 32,
+        "model_sha256": "f1341be95e628b782c286d9e4c23a4f043c3fa7d5a6271cfc062c605c22a4272",
+        "train_dataset_sha256": "b76d1a64c10f04b5711ab6da9b9a54baa5a9c35cfd69070006fc2889d1039da5",
+        "eval_dataset_sha256": "487694d3207e0599401ce5eb8524c31be5888792b92b1a16ce1cf877e18cc6d0"
+      },
+      {
+        "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\49_mesh_embedding_conditioning\\quick\\06_vs_sah\\conditioned_curved_torus_seed1337.csv",
+        "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\49_mesh_embedding_conditioning\\quick\\04_train\\curved_torus\\seed1337\\conditioned.onnx",
+        "mode": "tree",
+        "rows": 37,
+        "model_sha256": "241b627690c3eddcf4b8eb720f58fdf64de4b5ba89b9088c5fbd12d876c653c7",
+        "train_dataset_sha256": "b76d1a64c10f04b5711ab6da9b9a54baa5a9c35cfd69070006fc2889d1039da5",
+        "eval_dataset_sha256": "487694d3207e0599401ce5eb8524c31be5888792b92b1a16ce1cf877e18cc6d0"
+      },
+      {
+        "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\49_mesh_embedding_conditioning\\quick\\06_vs_sah\\conditioned_curved_torus_seed7.csv",
+        "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\49_mesh_embedding_conditioning\\quick\\04_train\\curved_torus\\seed7\\conditioned.onnx",
+        "mode": "tree",
+        "rows": 32,
+        "model_sha256": "fafc83a34ee16209dbfa52d10ef559451a7f929e1d83cd6f83ea7c9844beba85",
+        "train_dataset_sha256": "b76d1a64c10f04b5711ab6da9b9a54baa5a9c35cfd69070006fc2889d1039da5",
+        "eval_dataset_sha256": "487694d3207e0599401ce5eb8524c31be5888792b92b1a16ce1cf877e18cc6d0"
+      },
+      {
+        "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\49_mesh_embedding_conditioning\\quick\\06_vs_sah\\no_descriptor_ellipsoid_cluster_seed1337.csv",
+        "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\49_mesh_embedding_conditioning\\quick\\04_train\\ellipsoid_cluster\\seed1337\\no_descriptor.onnx",
+        "mode": "tree",
+        "rows": 38,
+        "model_sha256": "c290a36bf5045f1f65df0e7f6c685766a70ea0a77273ab533525d390bf2b8178",
+        "train_dataset_sha256": "26bc5dbcec364be9643a091195ecc82131bb0c6f675694ab732bbdb848ce2b39",
+        "eval_dataset_sha256": "244c7be4aeb392bf8533f321f55fd7a33d9396dc6a1c1a42be51e879056e745c"
+      },
+      {
+        "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\49_mesh_embedding_conditioning\\quick\\06_vs_sah\\no_descriptor_ellipsoid_cluster_seed7.csv",
+        "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\49_mesh_embedding_conditioning\\quick\\04_train\\ellipsoid_cluster\\seed7\\no_descriptor.onnx",
+        "mode": "tree",
+        "rows": 24,
+        "model_sha256": "ddc6ff130ddf48adeb18b6b69d6b250cc34b0b53834d40ddaf8c0707cfa91c22",
+        "train_dataset_sha256": "26bc5dbcec364be9643a091195ecc82131bb0c6f675694ab732bbdb848ce2b39",
+        "eval_dataset_sha256": "244c7be4aeb392bf8533f321f55fd7a33d9396dc6a1c1a42be51e879056e745c"
+      },
+      {
+        "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\49_mesh_embedding_conditioning\\quick\\06_vs_sah\\conditioned_ellipsoid_cluster_seed1337.csv",
+        "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\49_mesh_embedding_conditioning\\quick\\04_train\\ellipsoid_cluster\\seed1337\\conditioned.onnx",
+        "mode": "tree",
+        "rows": 39,
+        "model_sha256": "8f55162e53da50259d4348f3be9ef56a82b9f5177039209e76d842f03c6881d7",
+        "train_dataset_sha256": "26bc5dbcec364be9643a091195ecc82131bb0c6f675694ab732bbdb848ce2b39",
+        "eval_dataset_sha256": "244c7be4aeb392bf8533f321f55fd7a33d9396dc6a1c1a42be51e879056e745c"
+      },
+      {
+        "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\49_mesh_embedding_conditioning\\quick\\06_vs_sah\\conditioned_ellipsoid_cluster_seed7.csv",
+        "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\49_mesh_embedding_conditioning\\quick\\04_train\\ellipsoid_cluster\\seed7\\conditioned.onnx",
+        "mode": "tree",
+        "rows": 24,
+        "model_sha256": "e0facac8cb519b2380c97ec098a56d47224a80613a2035a4446d27167c6f1672",
+        "train_dataset_sha256": "26bc5dbcec364be9643a091195ecc82131bb0c6f675694ab732bbdb848ce2b39",
+        "eval_dataset_sha256": "244c7be4aeb392bf8533f321f55fd7a33d9396dc6a1c1a42be51e879056e745c"
+      }
+    ]
+  }
+}

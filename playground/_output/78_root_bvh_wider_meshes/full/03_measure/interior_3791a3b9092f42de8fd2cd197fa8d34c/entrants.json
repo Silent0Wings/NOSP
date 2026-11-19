@@ -1,0 +1,116 @@
+{
+ "A": {
+  "bruteforce": {
+   "status": 0,
+   "reason": "",
+   "config": "bucket=8 depth=12 bins=16 ct=1 ci=1.2"
+  },
+  "bvh-index": {
+   "status": 0,
+   "reason": "",
+   "config": "bucket=8 depth=12 bins=16 ct=1 ci=1.2 (madmann91: leaf clamped 1..15; common counted kernel, not native traversal)"
+  },
+  "tinybvh": {
+   "status": 0,
+   "reason": "",
+   "config": "bucket=8 depth=12 bins=16 ct=1 ci=1.2 (tinybvh: compile-time BVHBINS=8, own leaf policy, PartitionConfig ignored; common counted kernel, not native traversal)"
+  },
+  "flatbvh-sah": {
+   "status": 0,
+   "reason": "",
+   "config": "bucket=8 depth=12 bins=16 ct=1 ci=1.2"
+  },
+  "octree": {
+   "status": 1,
+   "reason": "attcs/OrthoTree parks stucked boxes on INTERNAL nodes; CountedTree has no way to carry primitives on an internal node, so an export would have to invent children the library does not have",
+   "config": "bucket=8 depth=12 bins=16 ct=1 ci=1.2"
+  },
+  "uniform-grid": {
+   "status": 0,
+   "reason": "",
+   "config": "bucket=8 depth=12 bins=16 ct=1 ci=1.2 cell=0.0997311175 (backend cell-size formula; multi-cell ray-tracing grid + counted DDA, not the sparse-hash centre layout)"
+  },
+  "kdtree": {
+   "status": 1,
+   "reason": "indexicon kd builds node regions from the full-float-range default narrowed only by cuts at primitive CENTRES, so node regions are not primitive bounds and an exported tree could not answer rays correctly; unsound to export, not merely unreachable",
+   "config": "bucket=8 depth=12 bins=16 ct=1 ci=1.2"
+  },
+  "rtree": {
+   "status": 0,
+   "reason": "",
+   "config": "bucket=8 depth=12 bins=16 ct=1 ci=1.2 (indexicon R-tree: compile-time fanout, PartitionConfig ignored; common counted kernel, not native traversal)"
+  },
+  "pca-oriented": {
+   "status": 0,
+   "reason": "",
+   "config": "bucket=8 depth=12 bins=16 ct=1 ci=1.2"
+  },
+  "nosp-oracle": {
+   "status": 1,
+   "reason": "view-dependent: built per pose, never cacheable, so never a label",
+   "config": "bucket=8 depth=12 bins=16 ct=1 ci=1.2 (per-view best axis-family root, FlatBvhSah config below)"
+  },
+  "quadtree": {
+   "status": 2,
+   "reason": "2-D structure; neither W_ray nor W_cull is 2-D",
+   "config": "bucket=8 depth=12 bins=16 ct=1 ci=1.2"
+  }
+ },
+ "B": {
+  "bruteforce": {
+   "status": 0,
+   "reason": "",
+   "config": "bucket=4 depth=48 bins=16 ct=1 ci=1.2"
+  },
+  "bvh-index": {
+   "status": 0,
+   "reason": "",
+   "config": "bucket=4 depth=48 bins=16 ct=1 ci=1.2 (madmann91: leaf clamped 1..15; common counted kernel, not native traversal)"
+  },
+  "tinybvh": {
+   "status": 0,
+   "reason": "",
+   "config": "bucket=4 depth=48 bins=16 ct=1 ci=1.2 (tinybvh: compile-time BVHBINS=8, own leaf policy, PartitionConfig ignored; common counted kernel, not native traversal)"
+  },
+  "flatbvh-sah": {
+   "status": 0,
+   "reason": "",
+   "config": "bucket=4 depth=48 bins=16 ct=1 ci=1.2"
+  },
+  "octree": {
+   "status": 1,
+   "reason": "attcs/OrthoTree parks stucked boxes on INTERNAL nodes; CountedTree has no way to carry primitives on an internal node, so an export would have to invent children the library does not have",
+   "config": "bucket=4 depth=48 bins=16 ct=1 ci=1.2"
+  },
+  "uniform-grid": {
+   "status": 0,
+   "reason": "",
+   "config": "bucket=4 depth=48 bins=16 ct=1 ci=1.2 cell=0.0997311175 (backend cell-size formula; multi-cell ray-tracing grid + counted DDA, not the sparse-hash centre layout)"
+  },
+  "kdtree": {
+   "status": 1,
+   "reason": "indexicon kd builds node regions from the full-float-range default narrowed only by cuts at primitive CENTRES, so node regions are not primitive bounds and an exported tree could not answer rays correctly; unsound to export, not merely unreachable",
+   "config": "bucket=4 depth=48 bins=16 ct=1 ci=1.2"
+  },
+  "rtree": {
+   "status": 0,
+   "reason": "",
+   "config": "bucket=4 depth=48 bins=16 ct=1 ci=1.2 (indexicon R-tree: compile-time fanout, PartitionConfig ignored; common counted kernel, not native traversal)"
+  },
+  "pca-oriented": {
+   "status": 0,
+   "reason": "",
+   "config": "bucket=4 depth=48 bins=16 ct=1 ci=1.2"
+  },
+  "nosp-oracle": {
+   "status": 1,
+   "reason": "view-dependent: built per pose, never cacheable, so never a label",
+   "config": "bucket=4 depth=48 bins=16 ct=1 ci=1.2 (per-view best axis-family root, FlatBvhSah config below)"
+  },
+  "quadtree": {
+   "status": 2,
+   "reason": "2-D structure; neither W_ray nor W_cull is 2-D",
+   "config": "bucket=4 depth=48 bins=16 ct=1 ci=1.2"
+  }
+ }
+}

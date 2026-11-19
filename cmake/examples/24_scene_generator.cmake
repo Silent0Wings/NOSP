@@ -79,6 +79,7 @@ if(NOSP_BUILD_TESTS)
         add_executable(nosp_neural_index_demo_scene_tests
             tests/spatial/test_neural_index_demo_scene.cpp
             tests/NoAllocTestHarness.cpp
+            src/render/FrustumExtractor.cpp
             src/benchmark/SceneGenerator.cpp
             src/render/MeshAsset.cpp
             src/spatial/NOSPNeuralIndex.cpp

@@ -1,0 +1,31 @@
+{\small\setlength{\tabcolsep}{3pt}
+\begin{longtable}{>{\raggedright\arraybackslash}p{0.17\linewidth}>{\raggedright\arraybackslash}p{0.13\linewidth}>{\raggedright\arraybackslash}p{0.19\linewidth}>{\raggedright\arraybackslash}p{0.09\linewidth}>{\raggedright\arraybackslash}p{0.09\linewidth}>{\raggedright\arraybackslash}p{0.13\linewidth}>{\raggedright\arraybackslash}p{0.09\linewidth}}
+\caption{Partitioner gradient and structure selection} \\
+\toprule
+Idea & Baseline & Gate & Value & Margin & Verdict & Integrity \\
+\midrule
+\endfirsthead
+\toprule
+Idea & Baseline & Gate & Value & Margin & Verdict & Integrity \\
+\midrule
+\endhead
+\midrule
+\multicolumn{7}{r}{\emph{continued on next page}} \\
+\endfoot
+\bottomrule
+\multicolumn{7}{l}{* Only some gate conditions have a recorded number.} \\
+\endlastfoot
+10 partitioner gradient whole view & Best single structure & pooledNetGainPct $\geq$ 1; rowsComplete $\geq$ 1 & not comparable & -- & FAIL & REVIEW \\
+11 partitioner gradient mesh chunks & Best single structure & survives $\geq$ 1; rowsComplete $\geq$ 1 & not comparable & -- & FAIL & OK \\
+12 partitioner gradient frustum cells & Best single structure & bestLevelNetGainPct $\geq$ 1 & -45.063 & -46.063 & FAIL & OK \\
+13 partitioner gradient algorithm depth & Earlier idea or model & gain\_\allowbreak{}vs\_\allowbreak{}model4\_\allowbreak{}pct $\geq$ 0.5; gain\_\allowbreak{}vs\_\allowbreak{}model4\_\allowbreak{}best\_\allowbreak{}fixed\_\allowbreak{}rungs\_\allowbreak{}pct $\geq$ 0.5; jitter\_\allowbreak{}switches\_\allowbreak{}per\_\allowbreak{}cell $\leq$ 1; inference\_\allowbreak{}ms $<$ 0.1 & not comparable & -- & FAIL & OK \\
+25 partitioner gradient frustum cells exact depth & Best single structure & bestLevelNetGainPct $\geq$ 1 & -50.18 & -51.18 & FAIL & OK \\
+40 per view selection with knn fallback & Best single structure & ratio\_\allowbreak{}vs\_\allowbreak{}global\_\allowbreak{}best $\leq$ 0.985; ratio\_\allowbreak{}vs\_\allowbreak{}selector $\leq$ 1 & 1.1644 & -0.17939 & FAIL & REVIEW \\
+44 per view selection top k rerank & Best single structure & net\_\allowbreak{}ratio\_\allowbreak{}vs\_\allowbreak{}global\_\allowbreak{}best $\leq$ 0.985; net\_\allowbreak{}ratio\_\allowbreak{}vs\_\allowbreak{}top1 $\leq$ 1 & not comparable & -- & FAIL & REVIEW \\
+45 per view selection temporal coherence & Other & switch\_\allowbreak{}ratio $\leq$ 0.5; cost\_\allowbreak{}ratio $\leq$ 1.005 & not comparable & -- & FAIL & REVIEW \\
+46 per view selection regret loss & Best single structure & ratio\_\allowbreak{}vs\_\allowbreak{}global\_\allowbreak{}best $\leq$ 0.985; ratio\_\allowbreak{}vs\_\allowbreak{}ce $\leq$ 1 & 1 & -0.015 & FAIL & REVIEW \\
+51 cost model distillation & Per-view oracle & eta\_\allowbreak{}pooled $\geq$ 0.5; speedup $\geq$ 100 & 5296.5 & 5196.5 * & FAIL & REVIEW \\
+52 frustum cell node wise & Other & net\_\allowbreak{}gain\_\allowbreak{}pct $\geq$ 1 & not comparable & -- & FAIL & REVIEW \\
+55 speed quality pareto policy & Best single structure & ratio\_\allowbreak{}vs\_\allowbreak{}best\_\allowbreak{}single $\leq$ 0.985 & 1.0005 & -0.01545 & FAIL & REVIEW \\
+\end{longtable}
+}

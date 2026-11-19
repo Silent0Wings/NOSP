@@ -1,0 +1,14 @@
+{
+  "tool": "nosp_svm_surface query",
+  "field_source": "smoke_synthetic",
+  "smoke": true,
+  "seed": 0,
+  "ac_power": 1,
+  "elapsed_s": 2.794,
+  "timing_note": "steady_clock, median over views of per-view median of 3 reps; flat = Coefficients + EvaluateUnits + frustum loop, pruned = Coefficients + Query",
+  "meshes": [
+    {"name": "bunny", "triangles": 4968, "clusters": 78, "nodes": 155, "D": 64, "lipschitz": 41.7432, "views": 16, "queries": 48, "set_mismatches": 0, "pruned_vs_flat_exact_mismatches": 0, "tie_band_clusters": 15, "stack_overflows": 0, "flat_ms_median": 0.00695, "pruned_ms_median": 0.0209, "pruned_dev_ms_median": 0.02835, "masked_ms_median": 0.0041, "internal_resolve_fraction": 0, "internal_resolve_fraction_dev": 0.0315171, "evals_per_query_pruned": 233, "evals_per_query_pruned_dev": 358.917, "evals_per_query_flat": 78, "binned_disagreement_median": 0.0512821},
+    {"name": "dragon_res4", "triangles": 11102, "clusters": 174, "nodes": 347, "D": 64, "lipschitz": 41.7432, "views": 16, "queries": 48, "set_mismatches": 0, "pruned_vs_flat_exact_mismatches": 0, "tie_band_clusters": 11, "stack_overflows": 0, "flat_ms_median": 0.0104, "pruned_ms_median": 0.0359, "pruned_dev_ms_median": 0.04875, "masked_ms_median": 0.00505, "internal_resolve_fraction": 0, "internal_resolve_fraction_dev": 0.0890805, "evals_per_query_pruned": 521, "evals_per_query_pruned_dev": 754.771, "evals_per_query_flat": 174, "binned_disagreement_median": 0.0689655},
+    {"name": "dragon_res1", "triangles": 871414, "clusters": 13616, "nodes": 27231, "D": 64, "lipschitz": 41.7432, "views": 16, "queries": 48, "set_mismatches": 0, "pruned_vs_flat_exact_mismatches": 0, "tie_band_clusters": 14, "stack_overflows": 0, "flat_ms_median": 0.93855, "pruned_ms_median": 3.3905, "pruned_dev_ms_median": 2.57685, "masked_ms_median": 0.66005, "internal_resolve_fraction": 0.187391, "internal_resolve_fraction_dev": 0.745479, "evals_per_query_pruned": 33458.6, "evals_per_query_pruned_dev": 24033, "evals_per_query_flat": 13616, "binned_disagreement_median": 0.0600764}
+  ]
+}

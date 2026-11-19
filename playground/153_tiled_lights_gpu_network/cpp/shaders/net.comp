@@ -1,0 +1,32 @@
+// Idea 153, arm `net_*`: the network evaluated on the GPU, all tiles of the frame in one dispatch (one invocation per tile).
+// Weights live in a GPU buffer (x153_lists.hpp, PackNet): tileBias[tile][H] (first-layer bias plus its tile part, folded at
+// load), W0v[H][6] (first-layer view part), W1[L][H], b1[L]. Per tile: h = relu(tileBias + W0v . view inputs), then per light
+// logit = b1 + W1 . h; a light with logit >= zThreshold is a candidate and is tested exactly against the tile; the
+// candidates that pass are the tile's list, written straight into the hand-off buffers. No sigmoid, no read-back.
+layout(local_size_x = 64) in;
+
+layout(std430, binding = 4) readonly buffer NetB { float w[]; };
+uniform float zThreshold;
+
+void main() {
+    uint t = gl_GlobalInvocationID.x;
+    if (t >= uint(X_TILES)) return;
+    float view[6] = float[6](frame[2].x, frame[2].y, frame[2].z, frame[2].w, frame[3].x, frame[3].y);
+    float h[X_HIDDEN];
+    for (uint k = 0u; k < uint(X_HIDDEN); ++k) {
+        float acc = w[t * uint(X_HIDDEN) + k];
+        uint row = uint(X_OFF_W0V) + k * 6u;
+        for (uint q = 0u; q < 6u; ++q) acc += w[row + q] * view[q];
+        h[k] = max(acc, 0.0);
+    }
+    uint i = t % uint(X_ACROSS), j = t / uint(X_ACROSS);
+    uint slot = t * uint(X_LIGHTS), n = 0u;
+    for (uint l = 0u; l < uint(X_LIGHTS); ++l) {
+        float acc = w[uint(X_OFF_B1) + l];
+        uint row = uint(X_OFF_W1) + l * uint(X_HIDDEN);
+        for (uint k = 0u; k < uint(X_HIDDEN); ++k) acc += w[row + k] * h[k];
+        if (acc >= zThreshold && inTile(i, j, l)) idx[slot + n++] = l;
+    }
+    grid[2u * t] = slot;
+    grid[2u * t + 1u] = n;
+}

@@ -1,49 +1,49 @@
 {
-  "fingerprint": "0479db41f08c7fac",
+  "fingerprint": "f5872d7a3e46e2a6",
   "stages": {
     "layout_tests": {
       "outputs": {
-        "layout_report": "C:\\Users\\silent\\Github\\NOSP-\\playground\\_output\\11_partitioner_gradient_mesh_chunks\\full\\01_layout_tests\\layout_tests.md",
-        "layout_checks": 317446,
+        "layout_report": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\11_partitioner_gradient_mesh_chunks\\full\\01_layout_tests\\layout_tests.md",
+        "layout_checks": 317457,
         "layout_failures": 0
       },
       "seconds": 0.4,
       "metrics": {
-        "layout_checks": 317446,
+        "layout_checks": 317457,
         "layout_failures": 0
       },
-      "code_sha256": "f06edce351034ec426d6463b528a82c8e42717c2db0f52dd64ee58f12c9f5187",
-      "finished_utc": "2026-10-18T12:01:17+00:00",
+      "code_sha256": "75e6a02a1c99a6cf2da86991c5922b1482b5c4da9f2b08d68933b2d4d6ff0304",
+      "finished_utc": "2026-11-05T13:01:39+00:00",
       "binaries": [
         {
           "path": "build/tests/nosp_mesh_chunk_layout_tests.exe",
-          "sha256": "e101c4f853ab37c77455d635bffbe04c5b0df1d1b692cbc1c4a16be7c4bf42f4",
+          "sha256": "cf3f4faf9126fe0d85bf5d0524d6aa83a75979dcf55feede48816aba36d17cc5",
           "stage": "layout_tests"
         }
       ]
     },
     "collection": {
       "outputs": {
-        "dataset": "C:\\Users\\silent\\Github\\NOSP-\\playground\\_output\\11_partitioner_gradient_mesh_chunks\\full\\02_collection",
-        "collection_dir": "C:\\Users\\silent\\Github\\NOSP-\\playground\\_output\\11_partitioner_gradient_mesh_chunks\\full\\02_collection",
+        "dataset": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\11_partitioner_gradient_mesh_chunks\\full\\02_collection",
+        "collection_dir": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\11_partitioner_gradient_mesh_chunks\\full\\02_collection",
         "collection_exit": 0
       },
-      "seconds": 116.6,
+      "seconds": 82.1,
       "metrics": {},
-      "code_sha256": "f06edce351034ec426d6463b528a82c8e42717c2db0f52dd64ee58f12c9f5187",
-      "finished_utc": "2026-10-18T19:17:35+00:00",
+      "code_sha256": "75e6a02a1c99a6cf2da86991c5922b1482b5c4da9f2b08d68933b2d4d6ff0304",
+      "finished_utc": "2026-11-05T13:03:01+00:00",
       "binaries": [
         {
           "path": "build/bin/nosp_partitioner_gradient.exe",
-          "sha256": "f6a24b9fb376ed5591d6de5fbe5b711f3f95d619315b302180381b1e659551a2",
+          "sha256": "c305a0ee7391dd24cc3ad87475a9ce4884e5522c4953cd27094639fe31f477a3",
           "stage": "collection"
         }
       ]
     },
     "tournament": {
       "outputs": {
-        "tournament_json": "C:\\Users\\silent\\Github\\NOSP-\\playground\\_output\\11_partitioner_gradient_mesh_chunks\\full\\03_tournament\\tournament.json",
-        "tournament_md": "C:\\Users\\silent\\Github\\NOSP-\\playground\\_output\\11_partitioner_gradient_mesh_chunks\\full\\03_tournament\\tournament.md",
+        "tournament_json": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\11_partitioner_gradient_mesh_chunks\\full\\03_tournament\\tournament.json",
+        "tournament_md": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\11_partitioner_gradient_mesh_chunks\\full\\03_tournament\\tournament.md",
         "tournament": {
           "gate": "Gate 1",
           "rows": [
@@ -754,12 +754,12 @@
       },
       "seconds": 0.1,
       "metrics": {},
-      "code_sha256": "f06edce351034ec426d6463b528a82c8e42717c2db0f52dd64ee58f12c9f5187",
-      "finished_utc": "2026-10-18T19:17:35+00:00",
+      "code_sha256": "75e6a02a1c99a6cf2da86991c5922b1482b5c4da9f2b08d68933b2d4d6ff0304",
+      "finished_utc": "2026-11-05T13:03:01+00:00",
       "binaries": [
         {
           "path": "build/bin/nosp_partitioner_gradient.exe",
-          "sha256": "f6a24b9fb376ed5591d6de5fbe5b711f3f95d619315b302180381b1e659551a2",
+          "sha256": "c305a0ee7391dd24cc3ad87475a9ce4884e5522c4953cd27094639fe31f477a3",
           "stage": "tournament"
         }
       ]
@@ -773,7 +773,7 @@
           "report": "04_gate1_decision/gate1_decision.md",
           "detail": "every K x workload must satisfy survives >= 1 and rowsComplete >= 1: 2/6 pass; 2 pair(s) survive (>= 1% net gain on some depth level): k2/W_cull, k4/W_cull; recommended W_cull"
         },
-        "gate1_report": "C:\\Users\\silent\\Github\\NOSP-\\playground\\_output\\11_partitioner_gradient_mesh_chunks\\full\\04_gate1_decision\\gate1_decision.md",
+        "gate1_report": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\11_partitioner_gradient_mesh_chunks\\full\\04_gate1_decision\\gate1_decision.md",
         "rowsComplete": true,
         "allNothingToLearn": false
       },
@@ -795,8 +795,8 @@
         "netGainPct_pooled_k4_W_cull": 0.810118,
         "viewDepIndex_pooled_k4_W_cull": 0.099826
       },
-      "code_sha256": "f06edce351034ec426d6463b528a82c8e42717c2db0f52dd64ee58f12c9f5187",
-      "finished_utc": "2026-10-18T19:17:35+00:00",
+      "code_sha256": "75e6a02a1c99a6cf2da86991c5922b1482b5c4da9f2b08d68933b2d4d6ff0304",
+      "finished_utc": "2026-11-05T13:03:01+00:00",
       "binaries": []
     }
   }

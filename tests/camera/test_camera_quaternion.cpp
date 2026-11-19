@@ -49,6 +49,44 @@ std::uint32_t Bits(float f) {
     return u;
 }
 
+float FloatFromBits(std::uint32_t u) {
+    float f;
+    std::memcpy(&f, &u, 4);
+    return f;
+}
+
+// Zero tolerance for components that are mathematically zero. Camera 4's legacy
+// rotW is exactly 0 in theory, but the libm sin/cos residue is toolchain-dependent:
+// MSVC and g++ 16.1 give 6.12323426e-17 (0x248D3132), MinGW g++ 14.2 gives
+// 6.12303177e-17 (0x248D3000). Bit-exact comparison of such a component is therefore
+// meaningless across toolchains. 1e-12 is far above any residue and far below the
+// smallest nonzero golden component (about 1.7e-2), so it cannot hide a real
+// difference: every nonzero golden component is still compared bit for bit.
+constexpr float kZeroTol = 1e-12f;
+
+// One float component. Two values pass when both are mathematically zero
+// (|x| <= kZeroTol; the sign of a zero is not compared); otherwise the bit
+// patterns must be identical.
+bool SameComponent(float got, float expected) {
+    if (std::fabs(got) <= kZeroTol && std::fabs(expected) <= kZeroTol) return true;
+    return Bits(got) == Bits(expected);
+}
+
+// A golden component, given as its captured bit pattern.
+bool GoldenMatches(float got, std::uint32_t goldenBits) {
+    return SameComponent(got, FloatFromBits(goldenBits));
+}
+
+// Whole pose record: position, fov and id bit-exact; the quaternion components
+// by SameComponent (zero-valued components by tolerance).
+bool SameRecord(const nosp::CameraPoseRecord& a, const nosp::CameraPoseRecord& b) {
+    return Bits(a.posX) == Bits(b.posX) && Bits(a.posY) == Bits(b.posY) &&
+           Bits(a.posZ) == Bits(b.posZ) && SameComponent(a.rotW, b.rotW) &&
+           SameComponent(a.rotX, b.rotX) && SameComponent(a.rotY, b.rotY) &&
+           SameComponent(a.rotZ, b.rotZ) && Bits(a.fov) == Bits(b.fov) &&
+           a.viewpointId == b.viewpointId;
+}
+
 // Captured 2026-10-15 from the pre-refactor code (FromCamera's own QuatFromBasis
 // and CameraPathScript's MakePoseRecord), same compiler and flags.
 const Camera3D kCams[6] = {
@@ -74,12 +112,11 @@ void TestGoldens() {
         const auto s = nosp::camera::TrajectorySample::FromCamera(kCams[i]);
         const auto r = nosp::camera::MakePoseRecord(kCams[i], 7u);
         const auto w = MakePoseRecordWith(kCams[i], 7u, PoseQuatConvention::DirectionYawPitch);
-        const std::uint32_t got[8] = { Bits(s.rotW), Bits(s.rotX), Bits(s.rotY), Bits(s.rotZ),
-                                       Bits(r.rotW), Bits(r.rotX), Bits(r.rotY), Bits(r.rotZ) };
+        const float got[8] = { s.rotW, s.rotX, s.rotY, s.rotZ, r.rotW, r.rotX, r.rotY, r.rotZ };
         for (int k = 0; k < 8; ++k) {
-            if (got[k] != kGolden[i][k]) ++mismatches;
+            if (!GoldenMatches(got[k], kGolden[i][k])) ++mismatches;
         }
-        if (std::memcmp(&r, &w, sizeof(r)) != 0) ++mismatches;
+        if (!SameRecord(r, w)) ++mismatches;
     }
     CHECK(mismatches == 0);
     std::printf("goldens: FromCamera + legacy MakePoseRecord bytes on 6 cameras (incl. degenerate): "
@@ -274,8 +311,8 @@ void TestQuaternionCarriesRoll() {
     const auto lb = MakePoseRecordWith(b, 0, PoseQuatConvention::DirectionYawPitch);
     const auto ba = MakePoseRecordWith(a, 0, PoseQuatConvention::Basis);
     const auto bb = MakePoseRecordWith(b, 0, PoseQuatConvention::Basis);
-    const bool legacyAliased = std::memcmp(&la, &lb, sizeof(la)) == 0;
-    const bool basisSeparates = std::memcmp(&ba, &bb, sizeof(ba)) != 0;
+    const bool legacyAliased = SameRecord(la, lb);
+    const bool basisSeparates = !SameRecord(ba, bb);
     CHECK(legacyAliased);  // documents WHY a roll sweep needs the basis convention
     CHECK(basisSeparates);
     CHECK(ba.rotW >= 0.0f && bb.rotW >= 0.0f); // R5: canonical records

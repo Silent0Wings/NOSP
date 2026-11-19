@@ -1,0 +1,13 @@
+# Field complexity -- STATUS: PROPOSED (plan_svm_curved_occlusion_split.md §4.3, Stage 0 Item 2).
+# Frozen with gate.yaml after the complexity smoke on the disjoint seed 9101.
+status: proposed
+D: 256                  # random Fourier features
+sigma_x: 0.15           # floor on the spatial bandwidth, in bounding radii (anti-memorisation)
+sigma_omega: 0.35       # view-direction bandwidth (unit-vector distance)
+sigma_rho: 0.5          # log-distance bandwidth
+rff_seed: 2026
+objective: squared hinge + L2 (reg 1e-3), kappa 1.0, visible weight max(1, pixels / mean)
+complexity_sweep_sigma_x: 0.05, 0.1, 0.15, 0.3, 0.6
+complexity_sweep_D: 64, 128, 256, 512
+units_g1c: triangle
+units_g2c: cluster (64 triangles)

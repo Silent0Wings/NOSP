@@ -10,7 +10,7 @@
 //  P4  no clipping: a deliberately bad plane (axis 0 at t = 0.05) measures
 //      pred > SAH, eta < 0, counted in regressionCount.
 //  P6  tree -> ModeUnavailable pointing at EvaluateTreePredictions; side_budget
-//      -> ModeUnavailable naming its owning entry.
+//      -> ModeUnavailable pointing at EvaluateSideBudgetPredictions (S1-S5: side_budget mode).
 //  P9  two runs -> byte-identical views CSV.
 //  +   CSV v1: the five comment lines are required.
 //  (P2 SAH-root reproduction, P5 fingerprints and P8 no-alloc: P5 is a CLI
@@ -190,6 +190,192 @@ void TestTreeMode(const render::MeshLoadResult& mesh) {
     fs::remove(hierPath, ec);
 }
 
+/// ~600 deterministic small triangles in three clusters (a tiny stand-in so the
+/// 16-pair labeler sweeps stay fast); the dataset's provenance still names the
+/// bunny file, which only the CLI re-checks.
+std::vector<Triangle> TinyClusters() {
+    std::vector<Triangle> tris;
+    std::uint32_t s = 12345u;
+    auto rnd = [&]() { s = s * 1664525u + 1013904223u; return float((s >> 8) & 0xFFFF) / 65535.0f; };
+    const Vector3 centres[3] = { { -1.2f, 0.0f, 0.0f }, { 0.9f, 0.3f, 0.4f }, { 0.1f, -0.8f, 1.0f } };
+    for (int c = 0; c < 3; ++c) {
+        for (int i = 0; i < 200; ++i) {
+            const Vector3 o{ centres[c].x + (rnd() - 0.5f) * 1.2f, centres[c].y + (rnd() - 0.5f) * 1.2f,
+                             centres[c].z + (rnd() - 0.5f) * 1.2f };
+            Triangle tr{};
+            tr.v0 = o;
+            tr.v1 = { o.x + 0.08f * rnd(), o.y + 0.08f * rnd(), o.z + 0.08f * rnd() };
+            tr.v2 = { o.x + 0.08f * rnd(), o.y + 0.08f * rnd(), o.z + 0.08f * rnd() };
+            tris.push_back(tr);
+        }
+    }
+    return tris;
+}
+
+/// Side-budget mode (asymmetric-split-depth-experiment builders):
+///  S1 every (dNear, dFar) pair is scored by a rebuild: predCost >= optCost on
+///     every view, and predicting each view's own best pair gives predCost ==
+///     optCost exactly (eta 1) -- the oracle is the min of the same measured cost;
+///  S2 budget (0,0) = root-only tree = root mode scoring the labeler's root plane
+///     (cross-check of the two scoring routes, 1e-5 relative);
+///  S3 determinism; S4 wrong geometry -> parity refused, wrong mode, duplicate /
+///     out-of-range view, budget > 3 refused; S5 CSV v1 parsing of the rows.
+void TestSideBudgetMode(const render::MeshLoadResult& mesh) {
+    const std::vector<Triangle> tris = TinyClusters();
+    const fs::path ds = Tmp("nosp_predeval_side.nospds");
+    RemoveSet(ds);
+    DatasetGenConfig cfg;
+    cfg.outputPath = ds;
+    cfg.viewCount = 3;
+    cfg.rayGrid = 16;
+    cfg.meshPath = mesh.path;
+    CHECK(ComputeFileSha256Hex(mesh.path, cfg.meshSha256, nullptr));
+    CHECK(BatchDataCollector::Collect(cfg, tris).ok);
+    DatasetProvenance prov;
+    std::string err;
+    CHECK(ReadProvenance(ProvenancePathFor(ds), prov, &err));
+    const std::uint32_t views = 3;
+
+    auto allPairs = [&](std::uint32_t dn, std::uint32_t df) {
+        PredictionsCsv c = Csv(PredictionMode::SideBudget);
+        for (std::uint32_t v = 0; v < views; ++v) c.sideRows.push_back(SideBudgetPrediction{ v, dn, df });
+        return c;
+    };
+
+    // S1
+    std::vector<std::vector<ViewScore>> byPair;
+    std::vector<ViewScore> per;
+    PredEvalReport rep;
+    for (std::uint32_t dn = 0; dn <= kSideBudgetMax; ++dn) {
+        for (std::uint32_t df = 0; df <= kSideBudgetMax; ++df) {
+            CHECK(EvaluateSideBudgetPredictions(ds, tris, allPairs(dn, df), {}, per, rep, err) ==
+                  PredEvalStatus::Ok);
+            CHECK(per.size() == views && rep.mode == "side_budget");
+            byPair.push_back(per);
+        }
+    }
+    int below = 0, degenerate = 0;
+    std::vector<std::uint32_t> bestPair(views, 0);
+    for (std::uint32_t v = 0; v < views; ++v) {
+        for (std::size_t k = 0; k < byPair.size(); ++k) {
+            const ViewScore& s = byPair[k][v];
+            if (s.degenerate) { ++degenerate; continue; }
+            if (s.predCost < s.optCost) ++below;
+            if (s.predCost == s.optCost) bestPair[v] = std::uint32_t(k);
+            CHECK(s.optCost == byPair[0][v].optCost); // the oracle does not depend on the prediction
+        }
+    }
+    CHECK(below == 0);
+    // Without this, an all-degenerate view would make the checks below pass trivially.
+    CHECK(degenerate == 0);
+    PredictionsCsv bestCsv = Csv(PredictionMode::SideBudget);
+    for (std::uint32_t v = 0; v < views; ++v)
+        bestCsv.sideRows.push_back(SideBudgetPrediction{ v, bestPair[v] / 4u, bestPair[v] % 4u });
+    CHECK(EvaluateSideBudgetPredictions(ds, tris, bestCsv, {}, per, rep, err) == PredEvalStatus::Ok);
+    int notExact = 0;
+    for (const auto& s : per) if (!(s.predCost == s.optCost)) ++notExact;
+    CHECK(notExact == 0);
+    CHECK((rep.etaPooled > 0.999 && rep.etaPooled < 1.001) || rep.oracleCostRatio == rep.costRatio);
+    std::printf("S1 side_budget: 16 pairs x %u views rebuilt (%d degenerate), none below the oracle; each view's "
+                "best pair -> predCost == optCost, etaPooled %.6f, oracleCostRatio %.5f, SAH parity max rel err %.3e\n",
+                views, degenerate, rep.etaPooled, rep.oracleCostRatio, rep.sahParityMaxRelErr);
+
+    // S2: (0,0) == root mode on the labeler's own root plane
+    {
+        DatasetProvenance pv;
+        std::vector<camera::OrbitPose> poses;
+        CHECK(ReadProvenance(ProvenancePathFor(ds), pv, &err));
+        CHECK(RegenerateCollectorPoses(pv, poses, err));
+        PredictionsCsv rootCsv = Csv(PredictionMode::Root);
+        std::vector<std::uint32_t> kept;
+        for (std::uint32_t v = 0; v < views; ++v) {
+            std::vector<Ray> rays;
+            camera::ViewpointMetricProfiler::GenerateRayGrid(poses[v].camera, pv.rayGrid, pv.aspectRatio, rays, 0);
+            HierarchicalLabelerConfig lcfg;
+            lcfg.nearDepth = 0;
+            lcfg.farDepth = 0;
+            const HierarchicalLabel l = HierarchicalLabeler::LabelViewpointWithCachedRays(
+                tris, poses[v].camera, pv.sceneBounds, rays, lcfg);
+            if (!l.valid || l.nodes.empty() || l.nodes[0].isLeaf || l.nodes[0].axis < 0 || l.nodes[0].axis > 2) continue;
+            rootCsv.rows.push_back(RootPrediction{ v, kFamilyIdAxis, { float(l.nodes[0].axis), l.nodes[0].t, 0, 0 } });
+            kept.push_back(v);
+        }
+        std::vector<ViewScore> perRoot;
+        PredEvalReport repRoot;
+        CHECK(EvaluateRootPredictions(ds, tris, rootCsv, {}, perRoot, repRoot, err) ==
+              PredEvalStatus::Ok);
+        CHECK(!kept.empty() && perRoot.size() == kept.size());
+        int mismatches = 0;
+        double worst = 0.0;
+        for (std::size_t i = 0; i < kept.size() && i < perRoot.size(); ++i) {
+            const double a = byPair[0][kept[i]].predCost, b = perRoot[i].predCost;
+            const double rel = std::fabs(a - b) / std::max(1e-30, std::fabs(b));
+            worst = std::max(worst, rel);
+            if (!(rel <= 1e-5)) ++mismatches;
+        }
+        CHECK(mismatches == 0);
+        std::printf("S2 side_budget (0,0) vs root mode on the labeler's root plane: %zu views, worst rel diff %.3e\n",
+                    kept.size(), worst);
+    }
+
+    // S3 determinism
+    {
+        PredEvalReport r1, r2;
+        std::vector<ViewScore> p1, p2;
+        CHECK(EvaluateSideBudgetPredictions(ds, tris, bestCsv, {}, p1, r1, err) == PredEvalStatus::Ok);
+        CHECK(EvaluateSideBudgetPredictions(ds, tris, bestCsv, {}, p2, r2, err) == PredEvalStatus::Ok);
+        CHECK(PredEvalViewsCsv(p1) == PredEvalViewsCsv(p2));
+        CHECK(PredEvalJson(r1) == PredEvalJson(r2));
+    }
+
+    // S4 refusals
+    {
+        std::vector<Triangle> moved = tris;
+        for (Triangle& tr : moved) { tr.v0.x += 0.001f; tr.v1.x += 0.001f; tr.v2.x += 0.001f; }
+        CHECK(EvaluateSideBudgetPredictions(ds, moved, allPairs(1, 2), {}, per, rep, err) == PredEvalStatus::ParityRefused);
+        CHECK(err.find("view") != std::string::npos);
+        CHECK(EvaluateSideBudgetPredictions(ds, tris, Csv(PredictionMode::Root), {}, per, rep, err) ==
+              PredEvalStatus::ModeUnavailable);
+        PredictionsCsv dup = allPairs(1, 1);
+        dup.sideRows.push_back(SideBudgetPrediction{ 0, 2, 2 });
+        CHECK(EvaluateSideBudgetPredictions(ds, tris, dup, {}, per, rep, err) == PredEvalStatus::IoError);
+        CHECK(err.find("duplicate") != std::string::npos);
+        PredictionsCsv oob = Csv(PredictionMode::SideBudget);
+        oob.sideRows.push_back(SideBudgetPrediction{ 999, 1, 1 });
+        CHECK(EvaluateSideBudgetPredictions(ds, tris, oob, {}, per, rep, err) == PredEvalStatus::IoError);
+        PredictionsCsv big = Csv(PredictionMode::SideBudget);
+        big.sideRows.push_back(SideBudgetPrediction{ 0, 4, 0 });
+        CHECK(EvaluateSideBudgetPredictions(ds, tris, big, {}, per, rep, err) == PredEvalStatus::IoError);
+        // root evaluator still refuses side_budget (the CLI dispatches by mode)
+        CHECK(EvaluateRootPredictions(ds, tris, allPairs(0, 0), {}, per, rep, err) ==
+              PredEvalStatus::ModeUnavailable);
+    }
+
+    // S5 CSV rows
+    {
+        const fs::path csv = Tmp("nosp_predeval_side.csv");
+        {
+            std::ofstream o(csv);
+            o << "# nosp_predictions v1\n# mode=side_budget\n# train_dataset_sha256=a\n# eval_dataset_sha256=a\n"
+                 "# model_sha256=b\n3,1,2\n5,0,3\n";
+        }
+        PredictionsCsv parsed;
+        CHECK(ReadPredictionsCsvV1(csv, parsed, err));
+        CHECK(parsed.mode == PredictionMode::SideBudget && parsed.sideRows.size() == 2);
+        CHECK(parsed.sideRows[0].viewId == 3 && parsed.sideRows[0].dNear == 1 && parsed.sideRows[0].dFar == 2);
+        CHECK(parsed.sideRows[1].viewId == 5 && parsed.sideRows[1].dFar == 3);
+        {
+            std::ofstream o(csv);
+            o << "# nosp_predictions v1\n# mode=side_budget\n# train_dataset_sha256=a\n# eval_dataset_sha256=a\n"
+                 "# model_sha256=b\n3,4,2\n";
+        }
+        CHECK(!ReadPredictionsCsvV1(csv, parsed, err)); // budget 4
+        std::error_code ec;
+        fs::remove(csv, ec);
+    }
+    RemoveSet(ds);
+}
+
 } // namespace
 
 int main() {
@@ -323,7 +509,7 @@ int main() {
         CHECK(err.find("EvaluateTreePredictions") != std::string::npos);
         CHECK(EvaluateRootPredictions(ds, mesh.mesh.triangles, Csv(PredictionMode::SideBudget), {}, per, rep, err) ==
               PredEvalStatus::ModeUnavailable);
-        CHECK(err.find("asymmetric-split-depth-experiment") != std::string::npos);
+        CHECK(err.find("EvaluateSideBudgetPredictions") != std::string::npos);
         RemoveSet(ds);
     }
 
@@ -341,6 +527,7 @@ int main() {
     }
 
     TestTreeMode(mesh);
+    TestSideBudgetMode(mesh);
 
     // CSV v1 parsing
     const fs::path csv = Tmp("nosp_predeval.csv");

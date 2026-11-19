@@ -175,6 +175,7 @@ def lomo_evaluation_stage(name: str = "lomo_eval") -> Stage:
             "lomo_cost_ratio": summary["mean_lomo_cost_ratio"],
             "lomo_sah_ratio": summary["mean_lomo_sah_ratio"],
             "lomo_regression_pct": summary["mean_lomo_regression_pct"],
+            "lomo_skipped_nonfinite": summary["total_skipped_nonfinite"],
         })
 
         return {
@@ -189,6 +190,16 @@ def lomo_evaluation_stage(name: str = "lomo_eval") -> Stage:
 # -----------------------------------------------------------------------------
 # Stage 5: Summary Report & Verdict Decision
 # -----------------------------------------------------------------------------
+def conclusion_text(verdict: str, mean_eta: float) -> str:
+    """The report's closing line. Only a PASS may claim generalization."""
+    measured = (f"The neural predictor conditioned on 6D viewpoint and 8D geometry descriptors achieves "
+                f"an aggregate Leave-One-Mesh-Out efficiency ratio of **{mean_eta:.4f}** across 5 distinct geometries")
+    if verdict == "PASS":
+        return f"**Conclusion:** {measured}, confirming cross-mesh generalization."
+    return (f"**Conclusion:** {measured}, against the required {REQUIRED_ETA:.2f}. "
+            f"Verdict {verdict}: cross-mesh generalization is not confirmed.")
+
+
 def lomo_summary_stage(name: str = "summary") -> Stage:
     def fn(ctx: Context) -> Dict[str, Any]:
         fc.banner("Stage 5: Leave-One-Mesh-Out Summary Report & Gate Decision")
@@ -265,28 +276,24 @@ def lomo_summary_stage(name: str = "summary") -> Stage:
             f"- **Average Cost Ratio (C_pred / C_opt):** `{cost_ratio:.4f}`",
             f"- **Average SAH Ratio (C_pred / C_SAH):** `{sah_ratio:.4f}`",
             f"- **Average Regression Rate:** `{regr_pct:.1f}%`",
+            f"- **Views skipped (non-finite looked-up cost):** `{summary['total_skipped_nonfinite']}` "
+            f"(per fold: {[f['skipped_nonfinite'] for f in fold_metrics_data]})",
             "",
             "---",
             "",
-            f"**Conclusion:** The neural predictor conditioned on 6D viewpoint and 8D geometry descriptors achieves "
-            f"an aggregate Leave-One-Mesh-Out efficiency ratio of **{mean_eta:.4f}** across 5 distinct geometries, "
-            f"confirming cross-mesh generalization.",
+            conclusion_text(verdict, mean_eta),
         ])
 
         report_content = "\n".join(lines) + "\n"
 
-        # Write report to stage dir and playground reports dir
+        # Write report to this stage's dir under _output/<idea>/<mode>/ (never the code folder)
         report_path = ctx.stage_dir / "lomo_summary.md"
         report_path.write_text(report_content, encoding="utf-8")
 
-        tracked_report = IDEA / "reports" / "lomo_summary.md"
-        tracked_report.parent.mkdir(parents=True, exist_ok=True)
-        tracked_report.write_text(report_content, encoding="utf-8")
-
-        print(f"\nReport written to:\n  {report_path}\n  {tracked_report}")
+        print(f"\nReport written to:\n  {report_path}")
 
         detail_msg = f"LOMO across 5 meshes: mean_eta={mean_eta:.4f}, pooled_eta={eta_pooled:.4f}, cost_ratio={cost_ratio:.4f}"
-        return ctx.decide_gate(result, report="reports/lomo_summary.md",
+        return ctx.decide_gate(result, report=report_path.relative_to(ctx.root).as_posix(),
                                note=f"{detail_msg}; folds clearing eta_pooled >= {REQUIRED_ETA} "
                                     f"and cost_ratio <= {MAX_COST_RATIO}: {passed_folds}/{total_folds}")
 

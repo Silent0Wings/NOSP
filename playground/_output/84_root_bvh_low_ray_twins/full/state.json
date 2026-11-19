@@ -1,0 +1,375 @@
+{
+  "fingerprint": "29cde30b2891ef2c",
+  "stages": {
+    "build": {
+      "outputs": {
+        "tool": "build-variants/x80/bin/nosp_x80_timer.exe",
+        "pin_digests": {
+          "build-variants/x80/bin/nosp_x80_timer.exe": "c96c7bfa4484f4a66305f53b761a8ea686dc1e7ed3a298276a36b50f2b45f8f5",
+          "playground/80_root_bvh_retime/scripts/run_flow.py": "77caf43f41ccd1ab1b8e03ce52f8ebe0f639b619d2cb3dc38a741bec64fcdaf2",
+          "playground/80_root_bvh_retime/scripts/retime_core.py": "6a8ff7201627cfc21f63270c8bea84fb51c0df8b7e974b50b12b5d5579f1c073",
+          "playground/78_root_bvh_wider_meshes/scripts/run_flow.py": "b44fce655940353d80aed6d013407345d0797bd0fa879a72c1505f31e69e2c66",
+          "playground/78_root_bvh_wider_meshes/scripts/wider_core.py": "130122cf6446a5d3cf92a49e6012fde2ce07d86adfd8dd5cb339294b327af650",
+          "playground/77_root_bvh_timing/scripts/timing_core.py": "be3e85319705e7e979c602addaca219f28d04614c6efeeeb07afccffd9a2b0cf",
+          "playground/73_direction_distance_table/scripts/bar_core.py": "8bae8f06c89f9cb11f320501508cdf234009aac7bb68478759017126d75eabbc",
+          "playground/76_fair_knn_lookup/scripts/knn_core.py": "d8989d4122f6d4b0f5a79bed99271c49658723133e94e586c9593acf0a13a8b6",
+          "playground/56_classifier_vs_sah/scripts/classifier_core.py": "1a6034337ab47667a3757a9244d29889dcb44f7242671c8426b5e8f48e40edd9",
+          "playground/75_root_split_bvh_index/scripts/root_core.py": "ceda20b76b82a454f92b6c2b5e6707575aa2846a2cab2717eab27be6f1d76e47",
+          "playground/81_root_bvh_time_wider/scripts/sweep_core.py": "ef2de847fb4d9ee9c3d894edd36f79a0135feaae23f9be080835d86d7be01fb6",
+          "playground/72_baseline_panel/scripts/baseline_panel.py": "bd82332af41efdb0f1b1589b57901b2658748c50f5d547a08ee112347e809a65",
+          "playground/69_classifier_onion_cache/scripts/cache_core.py": "6ded01f3e06bb639ede56fd2a3cb36782e956a15d571c681a5495cdf1079e1ce",
+          "playground/80_root_bvh_retime/configs/timing.json": "62e6bf36737406dc684dac2326aa62ad76a6617553de522c92fb7c58030dc9cd",
+          "playground/78_root_bvh_wider_meshes/configs/meshes.json": "6f726a08c31d7de51129560892b85916c330ff5e7fa88cfb3203433d848b9412",
+          "playground/78_root_bvh_wider_meshes/configs/wider.json": "8859eb2a4cc220ddb7b6da1fe564bb12729c8ad2151f2545868cf62bc6ee9adb"
+        }
+      },
+      "seconds": 0.1,
+      "metrics": {},
+      "code_sha256": "8646f2cfe7e357ff01ccaf4c1a0e2a0e4ee1fd7b574f77bf653110f786d7b330",
+      "finished_utc": "2026-11-10T17:39:13+00:00",
+      "binaries": [
+        {
+          "path": "build-variants/x80/bin/nosp_x80_timer.exe",
+          "sha256": "c96c7bfa4484f4a66305f53b761a8ea686dc1e7ed3a298276a36b50f2b45f8f5",
+          "stage": "build"
+        }
+      ]
+    },
+    "picks": {
+      "outputs": {
+        "picked": {
+          "bunny": {
+            "dir": "02_picks/bunny",
+            "poses": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\72_baseline_panel\\full\\02_measure\\bunny\\poses.csv",
+            "knn": {
+              "k": 1,
+              "beta": 0.5,
+              "lam": 0.5
+            },
+            "fit_predict_ms_per_view": 0.09237314814814859,
+            "rejected_picks": 12,
+            "recorded_ratio": 0.9743181239310671
+          },
+          "dragon_res4": {
+            "dir": "02_picks/dragon_res4",
+            "poses": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\72_baseline_panel\\full\\02_measure\\dragon_res4\\poses.csv",
+            "knn": {
+              "k": 9,
+              "beta": 2.0,
+              "lam": 2.0
+            },
+            "fit_predict_ms_per_view": 0.08741712962963123,
+            "rejected_picks": 0,
+            "recorded_ratio": 0.9672231478596048
+          },
+          "dragon_res3": {
+            "dir": "02_picks/dragon_res3",
+            "poses": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\72_baseline_panel\\full\\02_measure\\dragon_res3\\poses.csv",
+            "knn": {
+              "k": 3,
+              "beta": 1.0,
+              "lam": 0.5
+            },
+            "fit_predict_ms_per_view": 0.08408472222222103,
+            "rejected_picks": 12,
+            "recorded_ratio": 0.9760577743806381
+          }
+        }
+      },
+      "seconds": 3.5,
+      "metrics": {},
+      "code_sha256": "8646f2cfe7e357ff01ccaf4c1a0e2a0e4ee1fd7b574f77bf653110f786d7b330",
+      "finished_utc": "2026-11-10T17:39:16+00:00",
+      "binaries": []
+    },
+    "time": {
+      "outputs": {
+        "measured": {
+          "bunny__sym32": {
+            "dir": "03_time/bunny__sym32",
+            "seconds": 15.8,
+            "repeats": 50,
+            "parity": {},
+            "views": 216,
+            "rays": 32,
+            "seed": 20261115,
+            "design": "sym",
+            "mesh": "bunny"
+          },
+          "dragon_res4__sym32": {
+            "dir": "03_time/dragon_res4__sym32",
+            "seconds": 15.0,
+            "repeats": 50,
+            "parity": {},
+            "views": 216,
+            "rays": 32,
+            "seed": 20261115,
+            "design": "sym",
+            "mesh": "dragon_res4"
+          },
+          "dragon_res3__sym32": {
+            "dir": "03_time/dragon_res3__sym32",
+            "seconds": 22.7,
+            "repeats": 50,
+            "parity": {},
+            "views": 216,
+            "rays": 32,
+            "seed": 20261115,
+            "design": "sym",
+            "mesh": "dragon_res3"
+          }
+        }
+      },
+      "seconds": 53.5,
+      "metrics": {
+        "seconds_bunny__sym32": 15.8,
+        "seconds_dragon_res4__sym32": 15.0,
+        "seconds_dragon_res3__sym32": 22.7
+      },
+      "code_sha256": "8646f2cfe7e357ff01ccaf4c1a0e2a0e4ee1fd7b574f77bf653110f786d7b330",
+      "finished_utc": "2026-11-10T17:40:10+00:00",
+      "binaries": [
+        {
+          "path": "build-variants/x80/bin/nosp_x80_timer.exe",
+          "sha256": "c96c7bfa4484f4a66305f53b761a8ea686dc1e7ed3a298276a36b50f2b45f8f5",
+          "stage": "time"
+        }
+      ]
+    },
+    "time_reported": {
+      "outputs": {
+        "measured_reported": {
+          "bunny__sym16": {
+            "dir": "04_time_reported/bunny__sym16",
+            "seconds": 4.4,
+            "repeats": 50,
+            "parity": {},
+            "views": 216,
+            "rays": 16,
+            "seed": 20261115,
+            "design": "sym",
+            "mesh": "bunny"
+          },
+          "bunny__onetwin32": {
+            "dir": "04_time_reported/bunny__onetwin32",
+            "seconds": 12.4,
+            "repeats": 50,
+            "parity": {},
+            "views": 216,
+            "rays": 32,
+            "seed": 20261115,
+            "design": "onetwin",
+            "mesh": "bunny"
+          },
+          "bunny__sym64": {
+            "dir": "04_time_reported/bunny__sym64",
+            "seconds": 65.2,
+            "repeats": 50,
+            "parity": {
+              "sah": 5.1794520450343384e-08,
+              "sah_b": 5.1794520450343384e-08,
+              "plain": 0.0,
+              "plain_b": 0.0,
+              "pick": 0.0,
+              "pick_b": 0.0
+            },
+            "views": 216,
+            "rays": 64,
+            "seed": 20261115,
+            "design": "sym",
+            "mesh": "bunny"
+          },
+          "bunny__sym128": {
+            "dir": "04_time_reported/bunny__sym128",
+            "seconds": 202.0,
+            "repeats": 50,
+            "parity": {},
+            "views": 216,
+            "rays": 128,
+            "seed": 20261115,
+            "design": "sym",
+            "mesh": "bunny"
+          },
+          "dragon_res4__sym16": {
+            "dir": "04_time_reported/dragon_res4__sym16",
+            "seconds": 5.1,
+            "repeats": 50,
+            "parity": {},
+            "views": 216,
+            "rays": 16,
+            "seed": 20261115,
+            "design": "sym",
+            "mesh": "dragon_res4"
+          },
+          "dragon_res4__onetwin32": {
+            "dir": "04_time_reported/dragon_res4__onetwin32",
+            "seconds": 11.1,
+            "repeats": 50,
+            "parity": {},
+            "views": 216,
+            "rays": 32,
+            "seed": 20261115,
+            "design": "onetwin",
+            "mesh": "dragon_res4"
+          },
+          "dragon_res4__sym64": {
+            "dir": "04_time_reported/dragon_res4__sym64",
+            "seconds": 55.9,
+            "repeats": 50,
+            "parity": {
+              "sah": 5.195669983137918e-08,
+              "sah_b": 5.195669983137918e-08,
+              "plain": 0.0,
+              "plain_b": 0.0,
+              "pick": 0.0,
+              "pick_b": 0.0
+            },
+            "views": 216,
+            "rays": 64,
+            "seed": 20261115,
+            "design": "sym",
+            "mesh": "dragon_res4"
+          },
+          "dragon_res4__sym128": {
+            "dir": "04_time_reported/dragon_res4__sym128",
+            "seconds": 200.7,
+            "repeats": 50,
+            "parity": {},
+            "views": 216,
+            "rays": 128,
+            "seed": 20261115,
+            "design": "sym",
+            "mesh": "dragon_res4"
+          },
+          "dragon_res3__sym16": {
+            "dir": "04_time_reported/dragon_res3__sym16",
+            "seconds": 9.9,
+            "repeats": 50,
+            "parity": {},
+            "views": 216,
+            "rays": 16,
+            "seed": 20261115,
+            "design": "sym",
+            "mesh": "dragon_res3"
+          },
+          "dragon_res3__onetwin32": {
+            "dir": "04_time_reported/dragon_res3__onetwin32",
+            "seconds": 16.5,
+            "repeats": 50,
+            "parity": {},
+            "views": 216,
+            "rays": 32,
+            "seed": 20261115,
+            "design": "onetwin",
+            "mesh": "dragon_res3"
+          },
+          "dragon_res3__sym64": {
+            "dir": "04_time_reported/dragon_res3__sym64",
+            "seconds": 65.5,
+            "repeats": 50,
+            "parity": {
+              "sah": 5.09414199711955e-08,
+              "sah_b": 5.09414199711955e-08,
+              "plain": 0.0,
+              "plain_b": 0.0,
+              "pick": 0.0,
+              "pick_b": 0.0
+            },
+            "views": 216,
+            "rays": 64,
+            "seed": 20261115,
+            "design": "sym",
+            "mesh": "dragon_res3"
+          },
+          "dragon_res3__sym128": {
+            "dir": "04_time_reported/dragon_res3__sym128",
+            "seconds": 227.5,
+            "repeats": 50,
+            "parity": {},
+            "views": 216,
+            "rays": 128,
+            "seed": 20261115,
+            "design": "sym",
+            "mesh": "dragon_res3"
+          }
+        },
+        "failed_reported": {}
+      },
+      "seconds": 876.2,
+      "metrics": {
+        "seconds_bunny__sym16": 4.4,
+        "seconds_bunny__onetwin32": 12.4,
+        "seconds_bunny__sym64": 65.2,
+        "seconds_bunny__sym128": 202.0,
+        "seconds_dragon_res4__sym16": 5.1,
+        "seconds_dragon_res4__onetwin32": 11.1,
+        "seconds_dragon_res4__sym64": 55.9,
+        "seconds_dragon_res4__sym128": 200.7,
+        "seconds_dragon_res3__sym16": 9.9,
+        "seconds_dragon_res3__onetwin32": 16.5,
+        "seconds_dragon_res3__sym64": 65.5,
+        "seconds_dragon_res3__sym128": 227.5
+      },
+      "code_sha256": "8646f2cfe7e357ff01ccaf4c1a0e2a0e4ee1fd7b574f77bf653110f786d7b330",
+      "finished_utc": "2026-11-10T17:54:46+00:00",
+      "binaries": [
+        {
+          "path": "build-variants/x80/bin/nosp_x80_timer.exe",
+          "sha256": "c96c7bfa4484f4a66305f53b761a8ea686dc1e7ed3a298276a36b50f2b45f8f5",
+          "stage": "time_reported"
+        }
+      ]
+    },
+    "score": {
+      "outputs": {
+        "scores": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\84_root_bvh_low_ray_twins\\full\\05_score\\scores.json"
+      },
+      "seconds": 0.4,
+      "metrics": {
+        "ratio_vs_sah_bunny": 0.979041166,
+        "ci_upper_vs_sah_bunny": 0.981068619,
+        "aa_sah_ratio_bunny": 0.999571803,
+        "aa_sah_half_width_bunny": 0.001708888,
+        "aa_plain_ratio_bunny": 1.000679578,
+        "aa_plain_half_width_bunny": 0.002057454,
+        "aa_pick_ratio_bunny": 1.001412905,
+        "aa_pick_half_width_bunny": 0.002756626,
+        "ratio_vs_sah_dragon_res4": 0.971675761,
+        "ci_upper_vs_sah_dragon_res4": 0.975295453,
+        "aa_sah_ratio_dragon_res4": 0.999836289,
+        "aa_sah_half_width_dragon_res4": 0.001449192,
+        "aa_plain_ratio_dragon_res4": 0.999871355,
+        "aa_plain_half_width_dragon_res4": 0.00114382,
+        "aa_pick_ratio_dragon_res4": 0.999783385,
+        "aa_pick_half_width_dragon_res4": 0.001320075,
+        "ratio_vs_sah_dragon_res3": 0.980464111,
+        "ci_upper_vs_sah_dragon_res3": 0.983404922,
+        "aa_sah_ratio_dragon_res3": 0.998380908,
+        "aa_sah_half_width_dragon_res3": 0.00276972,
+        "aa_plain_ratio_dragon_res3": 0.997772691,
+        "aa_plain_half_width_dragon_res3": 0.003201303,
+        "aa_pick_ratio_dragon_res3": 0.998273925,
+        "aa_pick_half_width_dragon_res3": 0.002587417
+      },
+      "code_sha256": "8646f2cfe7e357ff01ccaf4c1a0e2a0e4ee1fd7b574f77bf653110f786d7b330",
+      "finished_utc": "2026-11-10T17:54:47+00:00",
+      "binaries": []
+    },
+    "summary": {
+      "outputs": {
+        "_decision": {
+          "verdict": "PASS",
+          "passed": 3,
+          "total": 3,
+          "report": "06_summary/gate_summary.md",
+          "detail": "every mesh must satisfy ratio_vs_sah < 1 and ci_upper_vs_sah < 1: 3/3 pass; Gate declared before any code or run (plan_root_bvh_low_ray_twins.md section 2)"
+        }
+      },
+      "seconds": 0.0,
+      "metrics": {},
+      "code_sha256": "8646f2cfe7e357ff01ccaf4c1a0e2a0e4ee1fd7b574f77bf653110f786d7b330",
+      "finished_utc": "2026-11-10T17:54:47+00:00",
+      "binaries": []
+    }
+  }
+}

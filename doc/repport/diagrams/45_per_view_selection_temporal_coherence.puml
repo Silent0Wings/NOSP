@@ -1,0 +1,136 @@
+@startuml
+
+!theme plain
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Segoe UI", Arial, sans-serif
+skinparam defaultFontSize 11
+skinparam roundCorner 8
+skinparam shadowing false
+
+skinparam package {
+    BorderColor #334155
+    BackgroundColor #F8FAFC
+    FontSize 12
+    FontStyle bold
+}
+
+skinparam card {
+    BorderColor #64748B
+    BackgroundColor #FFFFFF
+}
+
+skinparam rectangle {
+    BorderColor #0284C7
+    BackgroundColor #F0F9FF
+    FontSize 11
+}
+
+skinparam arrow {
+    Color #0284C7
+    FontColor #334155
+    FontSize 10
+}
+
+skinparam note {
+    BorderColor #D97706
+    BackgroundColor #FEF3C7
+    FontSize 10
+}
+
+
+header NOSP Architectural Breakdown // Idea Blueprint
+title Idea 45: Per-View Selection with Temporal Coherence
+footer Neural Optimal Spatial Partitioning Engine • Raylib & C++20 • doc/repport/repport_1.tex
+
+top to bottom direction
+
+' ====================================================================
+' ROW 1: FLOW
+' ====================================================================
+package "1. Flow: inputs → stages → verdict" as Row1 #F8FAFC {
+
+    rectangle "Inputs\nbunny; three nominal camera paths\n(great_circle, front_arc, revisit),\n720 frames each, perturbed held-out runs" as Inputs #E0F2FE
+
+    package "Baseline (raw selector, Viterbi, constant)" as Baseline #FEE2E2 {
+        rectangle "Raw selector\n(hysteresis margin 0)" as Raw #FECACA
+        rectangle "Viterbi bound\n(offline DP, switch penalty)" as Vit #FECACA
+    }
+
+    rectangle "paths\nnosp_swap_scheduler write-path\n+ perturbed runs as pose CSVs" as S1 #BAE6FD
+    rectangle "orbit_poses\nnosp_datagen --dump-poses\n(idea 14's orbit)" as S2 #BAE6FD
+    rectangle "orbit_select\nnosp_structsel on the orbit\n-> training sidecar" as S3 #BAE6FD
+    rectangle "train\nidea 46's CE selector per seed\n-> ONNX" as S4 #7DD3FC
+    rectangle "path_select\nnosp_structsel on nominal\nand held-out sets" as S5 #7DD3FC
+    rectangle "tune\nhysteresis margin per seed,\nnominal paths only" as S6 #38BDF8
+    rectangle "precheck\nraw selector must switch on\n>= 5 % of held-out frames" as S7 #38BDF8
+    rectangle "score\nraw, hysteresis, Viterbi on held-out\nruns, looked up in sidecars" as S8 #0284C7
+    rectangle "summary (not reached)\ngate_summary.md, GateSpec" as S9 #CBD5E1
+    rectangle "Verdict (verdict.json)\n<b>FAIL</b>: stopped early,\nnothing to learn" as Verdict #FEF08A
+
+    Inputs -right-> S1
+    S1 -right-> S2
+    S2 -right-> S3
+    S3 -right-> S4
+    S4 -right-> S5
+    S5 -right-> S6
+    S6 -right-> S7
+    S7 -right-> S8 : pass
+    S8 -right-> S9
+    S7 -down-> Verdict : below 5 %
+    Baseline -[hidden]down-> S1
+}
+
+' ====================================================================
+' ROW 2: METHOD
+' ====================================================================
+package "2. Method" as Row2 #F8FAFC {
+
+    package "Selector (idea 46, CE arm)" as Sel #E0F2FE {
+        rectangle "MLP: pose (4) -> 64 -> 64 -> 4\nReLU, trained on every orbit view\nentrants: flatbvh-sah, uniform-grid,\ntinybvh, bvh-index" as SelNet #BAE6FD
+    }
+
+    package "Coherence policy (coherence_policy.py)" as Pol #E0F2FE {
+        rectangle "hysteresis(scores, margin)\nonline, selector logits only,\nframe by frame; margin grid 0 to 16 logits" as Hys #7DD3FC
+        rectangle "viterbi(costs, switch_penalty)\noffline: min of cost + penalty x switches\n(sets the bound, not deployable)" as Vit2 #38BDF8
+        Hys -[hidden]right-> Vit2
+    }
+
+    package "Paths and tools" as Tools #E0F2FE {
+        rectangle "path_poses.py reproduces PerturbPath\n(checked byte-identical to C++)\nlateral <= 0.25, look jitter 8 deg" as PP #0284C7
+    }
+
+    SelNet -right-> Hys : logits per frame
+    Pol -[hidden]right-> Tools
+}
+
+' ====================================================================
+' ROW 3: GATE AND RESULT
+' ====================================================================
+package "3. Gate and result" as Row3 #F0FDF4 {
+
+    card "Gate (declared, PROVISIONAL, not reached)" as GateCard #DCFCE7 {
+        rectangle "For every path:\nswitch ratio (hysteresis / raw) <= 0.5\nand pooled cost ratio <= 1.005" as Gate #86EFAC
+    }
+
+    rectangle "<b>Verdict: FAIL (stopped early)</b>\nRaw selector switches on 0.00516 of held-out frames\n(great_circle 0.00893, front_arc 0.00551,\nrevisit 0.00309), below the 5 % pre-check" as Result #FCA5A5
+
+    rectangle "Outputs under playground/_output/45_per_view_selection_temporal_coherence/full/\n07_precheck/, state.json, verdict.json (no gate_summary.md)" as Outs #BBF7D0
+
+    note right of GateCard
+        <b>Reading:</b> the pre-check rate is pooled over
+        the held-out perturbed runs (42,450 + 21,232 +
+        21,232 frames); the nominal-path rate is
+        reported beside it.
+
+        <b>Integrity:</b> the gate was not decided, so
+        no ratio or switch count is a result.
+    end note
+
+    Gate -right-> Result : not evaluated
+    Result -right-> Outs
+}
+
+Row1 -[hidden]down-> Row2
+Row2 -[hidden]down-> Row3
+
+@enduml

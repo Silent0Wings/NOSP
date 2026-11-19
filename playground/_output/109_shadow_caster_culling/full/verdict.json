@@ -1,0 +1,201 @@
+{
+  "idea": "109_shadow_caster_culling",
+  "verdict": "FAIL",
+  "exit_code": 4,
+  "gate": "for every size tier of idea 95 where a mesh applies (T100k, T250k, T500k), on idea 96's 9 merged meshes, on the held-out light poses (split_light_poses, seed 20261114, distance shells 1.25 and 1.75 times the mesh's bounding radius R about its rig centre, field of view 30 degrees, so the light frustum covers part of the mesh), taking each mesh's worst of 3 seeds: the median over the tier's meshes of the pooled sum over light poses of the GPU time of the shadow-map pass drawing the learned kept mesh (its kept groups from the shadow-caster network at the light pose) / the same pass drawing the light-frustum culled mesh (every group's box tested exactly against the light's view frustum at the pose, the usual engine technique for shadow casters) < 1, and the upper end of its 95 % bootstrap CI over whole light directions (10000 resamples, seed 20261109), resampled jointly across the tier's meshes, < 1. A run is BLOCKED, never a verdict, when on any mesh and seed the network keeps every group, keeps none, keeps the same groups on every view, keeps exactly the light-frustum groups, or when the light-frustum culling keeps more than 90 % on any shell of the groups. A PASS is unearned, and recorded with the PASS verdict kept, when a calibrated ablation (the constant or the distance rule, each calibrated inside the light frustum to the hole budget) is at least as fast as the network. Per tier, a pooled A/A control (two separate uploads of the full mesh, drawn in the same rounds) must have a CI half-width of at most 0.5 % and a ratio within 0.25 % of 1; if it does not, if a tier has fewer than 3 meshes, or if the renderer is not the RTX 3080, the verdict is INCOMPLETE, recorded BLOCKED. The calibrated constant and distance ablations and the light-visible groups the network drops (holes) are reported only, never a reason to stop the run.",
+  "passed": 0,
+  "total": 3,
+  "key_metrics": {
+    "median_ratio_vs_lightfrustum_T100k": 1.334576807,
+    "ci_upper_vs_lightfrustum_T100k": 1.389831123,
+    "aa_pooled_ratio_T100k": 0.999983748,
+    "aa_pooled_half_width_T100k": 0.00022383,
+    "median_ratio_vs_lightfrustum_T250k": 0.988372993,
+    "ci_upper_vs_lightfrustum_T250k": 1.02236153,
+    "aa_pooled_ratio_T250k": 1.000052649,
+    "aa_pooled_half_width_T250k": 0.000114902,
+    "median_ratio_vs_lightfrustum_T500k": 1.185212459,
+    "ci_upper_vs_lightfrustum_T500k": 1.242404152,
+    "aa_pooled_ratio_T500k": 1.000079451,
+    "aa_pooled_half_width_T500k": 0.000126455
+  },
+  "mode": "full",
+  "dataset": null,
+  "report": "11_summary/gate_summary.md",
+  "detail": "every tier must satisfy median_ratio_vs_lightfrustum < 1 and ci_upper_vs_lightfrustum < 1: 0/3 pass; Gate REDESIGNED 2026-11-13 by the main session per owner round 51 item 5, tagged [ambigious] [need revision] for the owner (plan_shadow_caster_culling.md section 2). UNEARNED PASS, recorded with the verdict kept: T100k: the constant ablation (0.9776) is at least as fast as the network (1.3346); T100k: the distance ablation (0.9976) is at least as fast as the network (1.3346); T500k: the constant ablation (0.9626) is at least as fast as the network (1.1852); T500k: the distance ablation (0.9941) is at least as fast as the network (1.1852)",
+  "finished_utc": "2026-11-17T23:37:40+00:00",
+  "provenance": {
+    "flow_sha256": "a75df5a3a1ce193c6224a22a5be69f61eb30bc08cf40b19af10a32a11dc0c3a8",
+    "shared_sha256": "cc4dd83c21917a37c7971fbb2a0235e0b747b4ed21be475b9bc2ca023f39b4fb",
+    "imported_sha256": {},
+    "shared_scoped_sha256": "63ee9d6f20ff153f33d54e8c2e82dcf12a704ed5d10f1b959a384f4f73f0eedb",
+    "shared_modules": [
+      "flow_common.py",
+      "gate_spec.py",
+      "import_scan.py",
+      "pipeline.py",
+      "predict_onnx.py",
+      "stages.py",
+      "thermal.py"
+    ],
+    "git_commit": "19f4d8fe79a86bd0576d879526ba9c8ef1e2cc4f",
+    "git_dirty": true,
+    "hardware": {
+      "machine_id": "amd-5900hs-laptop",
+      "cpu": "AMD Ryzen 9 5900HS with Radeon Graphics",
+      "cores": 8,
+      "threads": 16,
+      "ram_gb": 31.4,
+      "os": "Microsoft Windows 11 Pro 10.0.26200",
+      "gpus": [
+        {
+          "name": "Meta Virtual Monitor",
+          "driver": "11.1.45.729"
+        },
+        {
+          "name": "NVIDIA GeForce RTX 3080 Laptop GPU",
+          "driver": "32.0.16.1088"
+        },
+        {
+          "name": "AMD Radeon(TM) Graphics",
+          "driver": "31.0.21924.61"
+        }
+      ],
+      "power_plan": "Turbo",
+      "battery_status": 2
+    },
+    "binaries": [
+      {
+        "path": "build-variants/x109/bin/nosp_x109_shadow_caster_culling.exe",
+        "sha256": "8df99ccb5bed2108ed5aa8b5dd47ad881d8054373d095d49822908cc2ae77a99",
+        "stage": "tool"
+      },
+      {
+        "path": "build-variants/x109/bin/nosp_x109_shadow_caster_culling.exe",
+        "sha256": "8df99ccb5bed2108ed5aa8b5dd47ad881d8054373d095d49822908cc2ae77a99",
+        "stage": "tree"
+      },
+      {
+        "path": "build-variants/x109/bin/nosp_x109_shadow_caster_culling.exe",
+        "sha256": "8df99ccb5bed2108ed5aa8b5dd47ad881d8054373d095d49822908cc2ae77a99",
+        "stage": "labels"
+      },
+      {
+        "path": "build-variants/x109/bin/nosp_x109_shadow_caster_culling.exe",
+        "sha256": "8df99ccb5bed2108ed5aa8b5dd47ad881d8054373d095d49822908cc2ae77a99",
+        "stage": "draw"
+      }
+    ],
+    "stages": [
+      {
+        "name": "source",
+        "status": "ran",
+        "code_sha256": "2389cb507bba485fec7d46b1ff0f62771ee5bd6ca48c3b37f51c92e37201d3e0",
+        "resume_sha256": "1696e2332ee0b624c381fca6b07e1c3c1092186eab6c32618153f808b4f52556",
+        "finished_utc": "2026-11-17T23:23:40+00:00"
+      },
+      {
+        "name": "tool",
+        "status": "ran",
+        "code_sha256": "2389cb507bba485fec7d46b1ff0f62771ee5bd6ca48c3b37f51c92e37201d3e0",
+        "resume_sha256": "1696e2332ee0b624c381fca6b07e1c3c1092186eab6c32618153f808b4f52556",
+        "finished_utc": "2026-11-17T23:23:40+00:00"
+      },
+      {
+        "name": "tree",
+        "status": "ran",
+        "code_sha256": "2389cb507bba485fec7d46b1ff0f62771ee5bd6ca48c3b37f51c92e37201d3e0",
+        "resume_sha256": "1696e2332ee0b624c381fca6b07e1c3c1092186eab6c32618153f808b4f52556",
+        "finished_utc": "2026-11-17T23:23:45+00:00"
+      },
+      {
+        "name": "poses",
+        "status": "ran",
+        "code_sha256": "2389cb507bba485fec7d46b1ff0f62771ee5bd6ca48c3b37f51c92e37201d3e0",
+        "resume_sha256": "1696e2332ee0b624c381fca6b07e1c3c1092186eab6c32618153f808b4f52556",
+        "finished_utc": "2026-11-17T23:23:45+00:00"
+      },
+      {
+        "name": "labels",
+        "status": "ran",
+        "code_sha256": "2389cb507bba485fec7d46b1ff0f62771ee5bd6ca48c3b37f51c92e37201d3e0",
+        "resume_sha256": "1696e2332ee0b624c381fca6b07e1c3c1092186eab6c32618153f808b4f52556",
+        "finished_utc": "2026-11-17T23:26:38+00:00"
+      },
+      {
+        "name": "train",
+        "status": "ran",
+        "code_sha256": "2389cb507bba485fec7d46b1ff0f62771ee5bd6ca48c3b37f51c92e37201d3e0",
+        "resume_sha256": "1696e2332ee0b624c381fca6b07e1c3c1092186eab6c32618153f808b4f52556",
+        "finished_utc": "2026-11-17T23:27:38+00:00"
+      },
+      {
+        "name": "masks",
+        "status": "ran",
+        "code_sha256": "2389cb507bba485fec7d46b1ff0f62771ee5bd6ca48c3b37f51c92e37201d3e0",
+        "resume_sha256": "1696e2332ee0b624c381fca6b07e1c3c1092186eab6c32618153f808b4f52556",
+        "finished_utc": "2026-11-17T23:28:01+00:00"
+      },
+      {
+        "name": "draw",
+        "status": "ran",
+        "code_sha256": "2389cb507bba485fec7d46b1ff0f62771ee5bd6ca48c3b37f51c92e37201d3e0",
+        "resume_sha256": "1696e2332ee0b624c381fca6b07e1c3c1092186eab6c32618153f808b4f52556",
+        "finished_utc": "2026-11-17T23:37:31+00:00"
+      },
+      {
+        "name": "guard",
+        "status": "ran",
+        "code_sha256": "2389cb507bba485fec7d46b1ff0f62771ee5bd6ca48c3b37f51c92e37201d3e0",
+        "resume_sha256": "1696e2332ee0b624c381fca6b07e1c3c1092186eab6c32618153f808b4f52556",
+        "finished_utc": "2026-11-17T23:37:31+00:00"
+      },
+      {
+        "name": "score",
+        "status": "ran",
+        "code_sha256": "2389cb507bba485fec7d46b1ff0f62771ee5bd6ca48c3b37f51c92e37201d3e0",
+        "resume_sha256": "1696e2332ee0b624c381fca6b07e1c3c1092186eab6c32618153f808b4f52556",
+        "finished_utc": "2026-11-17T23:37:31+00:00"
+      },
+      {
+        "name": "summary",
+        "status": "ran",
+        "code_sha256": "2389cb507bba485fec7d46b1ff0f62771ee5bd6ca48c3b37f51c92e37201d3e0",
+        "resume_sha256": "1696e2332ee0b624c381fca6b07e1c3c1092186eab6c32618153f808b4f52556",
+        "finished_utc": "2026-11-17T23:37:31+00:00"
+      }
+    ],
+    "gate_spec": {
+      "quantifier": "every",
+      "unit": "tier",
+      "criteria": [
+        {
+          "metric": "median_ratio_vs_lightfrustum",
+          "op": "<",
+          "threshold": 1.0
+        },
+        {
+          "metric": "ci_upper_vs_lightfrustum",
+          "op": "<",
+          "threshold": 1.0
+        }
+      ],
+      "quantifier_phrase": "for every size tier",
+      "at_least": null,
+      "required_units": [],
+      "min_units": 3,
+      "baseline": "exact light-frustum culling of every group's box at the light pose, field of view 30 degrees (arm lightfrustum, drawn in the same rounds on the same light poses)",
+      "baseline_nested": false,
+      "model_scored": true,
+      "min_views_full": 256,
+      "min_seeds_full": 3,
+      "notes": "one row per size tier (T100k, T250k, T500k): the median over the tier's 3 merged meshes of each mesh's worst-seed pooled ratio (shadow-caster network kept mesh) / (exact light-frustum kept mesh), with a percentile CI from resampling the shared light direction ids jointly across the tier's meshes (idea 56's draws, 10000, seed 20261109); the tier's pooled A/A control (full_b / full, the same statistic) is read before the gate; the calibrated ablations (constant, distance) are compared with the network, and a PASS whose ablation is at least as fast is recorded as unearned; the walk's nodes tested, the inference time, the kept groups and the hole shares are reported, never gated",
+      "describe": "every tier: median_ratio_vs_lightfrustum < 1 and ci_upper_vs_lightfrustum < 1"
+    },
+    "units": {
+      "views": null,
+      "seeds": 3
+    },
+    "predictions": []
+  }
+}

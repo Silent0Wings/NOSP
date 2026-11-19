@@ -1,0 +1,59 @@
+{
+ "idea": "129_hdc_offset_nonparametric",
+ "mode": "full",
+ "verdict": "FAIL",
+ "passed": 0,
+ "total": 2,
+ "detail": "every arm must satisfy interleaved_pass_all_seeds >= 1 and cap_holdout_eta_min_seed > 0.514: 0/2 pass",
+ "stage_seconds": [
+  {
+   "stage": "dataset",
+   "seconds": 0.0,
+   "category": "data / inputs"
+  },
+  {
+   "stage": "predict",
+   "seconds": 31.6,
+   "category": "inference (untimed)"
+  },
+  {
+   "stage": "eval",
+   "seconds": 2.6,
+   "category": "other"
+  },
+  {
+   "stage": "gate",
+   "seconds": 0.0,
+   "category": "scoring / report"
+  },
+  {
+   "stage": "resmlp_reference",
+   "seconds": 0.0,
+   "category": "other"
+  }
+ ],
+ "seconds_by_category": {
+  "data / inputs": 0.0,
+  "inference (untimed)": 31.6,
+  "other": 2.6,
+  "scoring / report": 0.0
+ },
+ "seconds_total": 34.2,
+ "flags": [],
+ "cause_first_guess": [
+  "other"
+ ],
+ "needs_agent_audit": true,
+ "causes_vocabulary": [
+  "inference",
+  "search",
+  "traversal",
+  "complexity",
+  "training_data",
+  "gate_baseline",
+  "harness_bug",
+  "no_headroom",
+  "external",
+  "other"
+ ]
+}

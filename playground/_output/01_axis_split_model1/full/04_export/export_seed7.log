@@ -1,21 +1,21 @@
-config : C:\Users\silent\Github\NOSP-\playground\01_axis_split_model1\configs\model1_generalizer.yaml
-dataset: C:\Users\silent\Github\NOSP-\playground\_cache\datasets\bunny_v1000_r64_seed1337_shells0.4-0.6-1-2-4-8.nospds
+config : C:\Users\Gica\Github_Clones\NOSP-\playground\01_axis_split_model1\configs\model1_generalizer.yaml
+dataset: C:\Users\Gica\Github_Clones\NOSP-\playground\_cache\datasets\bunny_v1000_r64_seed1337_shells0.4-0.6-1-2-4-8.nospds
   schema v2, 6000 records, crc32=0xd3ad773e, sha256=6fd9d1512030a266fe5d1e2eefd7af24894250dce8f94d49803122d4729e702c
   norm: center=[-0.016798, 0.110142, -0.001471] radius=2.997612
 model : model_from_config(model1_generalizer.yaml)
-[interleaved] checkpoint: C:\Users\silent\Github\NOSP-\playground\_output\01_axis_split_model1\full\03_train\interleaved\model1_generalizer_20261018-004620
-[interleaved] acceptance: passed=False axis_acc=0.675 offset_mae=0.11227782805760701
-[interleaved] monitor: value=1.7401175181070963 mode=min epoch=3
-  offsets in [0,1]: OK (min=0.269749, max=0.804315)
-[interleaved] wrote 600 rows -> C:\Users\silent\Github\NOSP-\playground\_output\01_axis_split_model1\full\04_export\seed7\m2_predictions_interleaved.csv
-[cap_holdout] checkpoint: C:\Users\silent\Github\NOSP-\playground\_output\01_axis_split_model1\full\03_train\cap_holdout\model1_cost_aware_20261018-004928
-[cap_holdout] acceptance: passed=False axis_acc=0.3244444444444444 offset_mae=0.14758121814992692
-[cap_holdout] monitor: value=1.015075335783117 mode=min epoch=122
-  offsets in [0,1]: OK (min=0.079668, max=0.779604)
-[cap_holdout] wrote 900 rows -> C:\Users\silent\Github\NOSP-\playground\_output\01_axis_split_model1\full\04_export\seed7\m2_predictions_cap_holdout.csv
+[interleaved] checkpoint: C:\Users\Gica\Github_Clones\NOSP-\playground\_output\01_axis_split_model1\full\03_train\interleaved\model1_generalizer_20261105-150026
+[interleaved] acceptance: passed=False axis_acc=0.6883333333333334 offset_mae=0.11841660261154174
+[interleaved] monitor: value=1.7505285358428955 mode=min epoch=2
+  offsets in [0,1]: OK (min=0.330539, max=0.703294)
+[interleaved] wrote 600 rows -> C:\Users\Gica\Github_Clones\NOSP-\playground\_output\01_axis_split_model1\full\04_export\seed7\m2_predictions_interleaved.csv
+[cap_holdout] checkpoint: C:\Users\Gica\Github_Clones\NOSP-\playground\_output\01_axis_split_model1\full\03_train\cap_holdout\model1_cost_aware_20261105-150252
+[cap_holdout] acceptance: passed=False axis_acc=0.42444444444444446 offset_mae=0.14201883617374633
+[cap_holdout] monitor: value=1.0159438451131184 mode=min epoch=63
+  offsets in [0,1]: OK (min=0.076396, max=0.800801)
+[cap_holdout] wrote 900 rows -> C:\Users\Gica\Github_Clones\NOSP-\playground\_output\01_axis_split_model1\full\04_export\seed7\m2_predictions_cap_holdout.csv
 
 SUMMARY
-  interleaved  rows=600 (test split n=600) [OK] file=C:\Users\silent\Github\NOSP-\playground\_output\01_axis_split_model1\full\04_export\seed7\m2_predictions_interleaved.csv
-               checkpoint=C:\Users\silent\Github\NOSP-\playground\_output\01_axis_split_model1\full\03_train\interleaved\model1_generalizer_20261018-004620
-  cap_holdout  rows=900 (test split n=900) [OK] file=C:\Users\silent\Github\NOSP-\playground\_output\01_axis_split_model1\full\04_export\seed7\m2_predictions_cap_holdout.csv
-               checkpoint=C:\Users\silent\Github\NOSP-\playground\_output\01_axis_split_model1\full\03_train\cap_holdout\model1_cost_aware_20261018-004928
+  interleaved  rows=600 (test split n=600) [OK] file=C:\Users\Gica\Github_Clones\NOSP-\playground\_output\01_axis_split_model1\full\04_export\seed7\m2_predictions_interleaved.csv
+               checkpoint=C:\Users\Gica\Github_Clones\NOSP-\playground\_output\01_axis_split_model1\full\03_train\interleaved\model1_generalizer_20261105-150026
+  cap_holdout  rows=900 (test split n=900) [OK] file=C:\Users\Gica\Github_Clones\NOSP-\playground\_output\01_axis_split_model1\full\04_export\seed7\m2_predictions_cap_holdout.csv
+               checkpoint=C:\Users\Gica\Github_Clones\NOSP-\playground\_output\01_axis_split_model1\full\03_train\cap_holdout\model1_cost_aware_20261105-150252

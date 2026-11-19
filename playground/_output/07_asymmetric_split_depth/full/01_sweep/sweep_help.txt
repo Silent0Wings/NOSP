@@ -1,0 +1,19 @@
+usage: nosp_depth_budget_sweep --out DIR [--mesh NAME]
+                               [--shells S1,S2,...] [--directions N]
+                               [--rays M] [--far-share-only]
+                               [--mode A|B|both] [--report]
+       nosp_depth_budget_sweep --out DIR (--pregate-from F,.. | --pareto-from F,.. | --report-from D,..)
+  --mesh NAME       catalog mesh: bunny (default), elongated_diagonal,
+                    high_depth_complexity (SHA-256 checked)
+  --shells LIST     distance shells, multiples of the auto-fit radius
+                    (default 0.4,0.6,1,2,4,8)
+  --directions N    Fibonacci directions per shell (default 256)
+  --rays M          ray grid side, 16..128 (default 64)
+  --far-share-only  only the far-share diagnostic (pre-gate, seconds)
+  --mode A|B|both   A = labelled plane levels (default), B = per-side leafSize/maxDepth
+                    (rows_b.csv), both = A and B
+  --report          write REPORT.md (+ pareto.csv) from this run's output
+  --pregate-from L  far_share.csv list -> pregate.json + verdict (median f <= 0.2 on
+                    the bunny and >= 1 contrast mesh)
+  --pareto-from L   rows_b.csv list -> pareto.csv + pareto.md
+  --report-from L   run directory list -> REPORT.md

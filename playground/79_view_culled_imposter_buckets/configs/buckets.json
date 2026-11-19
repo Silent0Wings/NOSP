@@ -1,0 +1,62 @@
+{
+  "_comment": "Fixed before any run: .ignore/implementation/plan_view_culled_imposter_buckets.md sections 2, 3, 5 and 12, with the round 26 amendments of section 12 applied (owner round 26, 2026-11-10). pins: sha256 of imported files of other ideas.",
+  "mesh_config": "playground/72_baseline_panel/configs/panel.json",
+  "joined_root": "playground/_output/75_root_split_bvh_index/full/02_measure",
+  "tool": "build-variants/x79/bin/nosp_x79_buckets.exe",
+  "directions": 32,
+  "quick_directions": 16,
+  "quick_mesh": "curved_torus",
+  "far_shell_indices": [
+    3,
+    4,
+    5
+  ],
+  "rays": 64,
+  "bucket": 4,
+  "bins": 16,
+  "ct": 1.0,
+  "ci": 1.2,
+  "max_group": 64,
+  "margin": 0.01,
+  "label_poses": 64,
+  "label_seed": 20261109,
+  "budget": 0.1,
+  "backface_hole_tolerance": 0.001,
+  "stress_poses": 16,
+  "stress_seed": 90261110,
+  "path_frames": 240,
+  "seeds": [
+    1337,
+    2024,
+    7
+  ],
+  "quick_seeds": [
+    1337
+  ],
+  "train": {
+    "hidden": 128,
+    "blocks": 3,
+    "steps": 3000,
+    "batch": 4096,
+    "learning_rate": 0.001,
+    "weight_decay": 1e-05,
+    "false_removal_weight": 8.0,
+    "inner_fraction": 0.15,
+    "min_traced": 16,
+    "eval_every": 100,
+    "patience_evals": 5,
+    "threads": 4,
+    "quick_steps": 50
+  },
+  "parity_tolerance": 1e-06,
+  "sah_parity_tolerance": 0.001,
+  "min_free_gb": 5,
+  "max_projected_seconds": 7200,
+  "min_meshes": 5,
+  "min_closed_share": 0.5,
+  "pins": {
+    "playground/73_direction_distance_table/scripts/bar_core.py": "8bae8f06c89f9cb11f320501508cdf234009aac7bb68478759017126d75eabbc",
+    "playground/75_root_split_bvh_index/scripts/root_core.py": "ceda20b76b82a454f92b6c2b5e6707575aa2846a2cab2717eab27be6f1d76e47",
+    "playground/78_root_bvh_wider_meshes/scripts/wider_core.py": "130122cf6446a5d3cf92a49e6012fde2ce07d86adfd8dd5cb339294b327af650"
+  }
+}

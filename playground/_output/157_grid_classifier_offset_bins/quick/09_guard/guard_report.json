@@ -1,0 +1,27 @@
+{
+  "offset_bins_s1337": {
+    "val_views": 24,
+    "distinct_classes": 1,
+    "top1": 0.375,
+    "most_common_class": 3,
+    "most_common_top1": 0.375,
+    "problems": [
+      "it picks class 3 for every view",
+      "class 3 takes 100.0 % of the views (limit 90.0 %)",
+      "top-1 accuracy 0.3750 is not above always predicting class 3 (0.3750)"
+    ],
+    "distinct_bins": 4
+  },
+  "grid_21x25_s1337": {
+    "val_views": 24,
+    "distinct_classes": 1,
+    "top1": 0.0,
+    "most_common_class": 509,
+    "most_common_top1": 0.0,
+    "problems": [
+      "it picks class 509 for every view",
+      "class 509 takes 100.0 % of the views (limit 90.0 %)",
+      "top-1 accuracy 0.0000 is not above always predicting class 509 (0.0000)"
+    ]
+  }
+}

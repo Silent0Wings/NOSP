@@ -147,7 +147,9 @@ public:
     // -----------------------------------------------------------------------
 
     /// Bind the registry the panel draws. The player then evaluates it after
-    /// every step it applies and auto-pauses on the first red result.
+    /// every step it applies and auto-pauses on the first red result that
+    /// APPEARS during the replay. A red already present at step 0 does not
+    /// pause (the banner and the red row still show it).
     void BindInvariants(InvariantRegistry& registry) noexcept { invariants_ = &registry; }
     [[nodiscard]] const InvariantRegistry* Invariants() const noexcept { return invariants_; }
 

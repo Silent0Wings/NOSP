@@ -1,0 +1,80 @@
+{
+ "idea": "144_structure_kmeans_density",
+ "mode": "full",
+ "verdict": "FAIL",
+ "passed": 1,
+ "total": 3,
+ "detail": "every mesh must satisfy seen_ok >= 1 and seen_ci_ok >= 1 and unseen_ok >= 1: 1/3 pass; gate: owner proposal accepted, item 64 (owner_decisions item 64, 2026-11-16); idea 71's original gate is printed beside it as a reported reading and decides nothing",
+ "stage_seconds": [
+  {
+   "stage": "inputs",
+   "seconds": 0.3,
+   "category": "data / inputs"
+  },
+  {
+   "stage": "headroom",
+   "seconds": 0.3,
+   "category": "scoring / report"
+  },
+  {
+   "stage": "density",
+   "seconds": 9.7,
+   "category": "build / structure / search"
+  },
+  {
+   "stage": "score",
+   "seconds": 10.7,
+   "category": "scoring / report"
+  },
+  {
+   "stage": "timing",
+   "seconds": 0.8,
+   "category": "timed work (draw / traversal / decision)"
+  },
+  {
+   "stage": "summary",
+   "seconds": 0.0,
+   "category": "scoring / report"
+  }
+ ],
+ "seconds_by_category": {
+  "data / inputs": 0.3,
+  "scoring / report": 11.0,
+  "build / structure / search": 9.7,
+  "timed work (draw / traversal / decision)": 0.8
+ },
+ "seconds_total": 21.8,
+ "flags": [
+  {
+   "kind": "seeds_identical",
+   "key": "k_bunny_cap_holdout, k_bunny_interleaved, k_dragon_res3_cap_holdout, k_dragon_res3_interleaved",
+   "cause": "harness_bug",
+   "text": "13 metric(s) are identical across every seed (e.g. `k_bunny_cap_holdout`): the seed may not reach the method (or the method has no randomness; then it is fine)",
+   "count": "1"
+  },
+  {
+   "kind": "count_vs_time",
+   "key": "counted_ratio_*table*",
+   "cause": "gate_baseline",
+   "text": "even the near-free table path is slower than the baseline in measured time: the walk itself loses, so the count-based gate and the timed reading disagree",
+   "count": "1"
+  }
+ ],
+ "cause_first_guess": [
+  "harness_bug",
+  "gate_baseline"
+ ],
+ "needs_agent_audit": true,
+ "causes_vocabulary": [
+  "inference",
+  "search",
+  "traversal",
+  "complexity",
+  "training_data",
+  "gate_baseline",
+  "harness_bug",
+  "no_headroom",
+  "external",
+  "other"
+ ]
+}

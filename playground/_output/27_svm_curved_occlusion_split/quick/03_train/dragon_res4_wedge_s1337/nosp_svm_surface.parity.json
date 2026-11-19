@@ -1,0 +1,18 @@
+{
+  "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\27_svm_curved_occlusion_split\\quick\\03_train\\dragon_res4_wedge_s1337\\nosp_svm_surface.onnx",
+  "poses": 48,
+  "max_rel_err": 3.4698063121447525e-08,
+  "tol": 1e-05,
+  "coeff_count": 130,
+  "metadata": {
+    "nosp_contract": "svm_surface_v1",
+    "D": "64",
+    "sigma_x": "0.15000000596046448",
+    "sigma_omega": "0.3499999940395355",
+    "sigma_rho": "0.5",
+    "rff_seed": "2026",
+    "tau": "-0.6112138032913208",
+    "labels_crc32": "3620022613",
+    "coeff_count": "130"
+  }
+}

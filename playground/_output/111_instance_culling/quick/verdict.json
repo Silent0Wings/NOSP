@@ -1,0 +1,127 @@
+{
+  "idea": "111_instance_culling",
+  "verdict": "INCOMPLETE",
+  "exit_code": 3,
+  "gate": "for every size tier of idea 95 (T100k, T250k, T500k) where the meshes apply, on idea 96's 9 merged meshes, each with its own instance scene (split_scene: 1024 instances placed from the mesh's own bounds, rig centre and unit radius, drawn from a per-mesh seed, so the 3 meshes of a tier are 3 different measurements), on idea 89's held-out far cap views (all of idea 96's cap_far_rows, three far shells per direction, pooled per direction before the joint CI), each mesh's network trained on idea 79's training poses, taking each mesh's worst of 3 seeds: the median over the tier's meshes of the pooled sum over views of the CPU time of the cull pass of the per-instance culling network (instances with keep_prob at or above tau_hi kept without a test, below tau_lo dropped without a test, the rest tested against the six frustum planes by their bounding spheres; the kept transforms written) / the same sum for the baseline (a CPU bounding-sphere test of every instance against the six frustum planes; the kept transforms written) < 1, and the upper end of its 95 % bootstrap CI over whole directions (10000 resamples, seed 20261109), resampled jointly across the tier's meshes, < 1. Only the cull pass is timed: the instanced draw lies outside the timed region and is reported only. The network's inference is timed per view and reported beside the saving (inference_ns and gap_ns); a PASS whose inference exceeds the saving is marked unearned as a saving. Per tier, a pooled A/A control (the baseline timed twice) must have a CI half-width of at most 0.5 % and a ratio within 0.25 % of 1, else INCOMPLETE, recorded BLOCKED; also INCOMPLETE if a tier has fewer than 3 meshes, the machine is not the RTX 3080 laptop on AC power, or the network's output is degenerate (the network-must-decide guard). Image quality, correctness (instances wrongly dropped, hole share, measurable only as the frustum-level wrong-drop share here), the instances drawn and the constant and distance ablations are reported only; an ablation at least as fast as the baseline is marked unearned.",
+  "passed": null,
+  "total": null,
+  "key_metrics": {},
+  "mode": "quick",
+  "dataset": null,
+  "report": null,
+  "detail": "BLOCKED: tier T100k has 0 meshes measured; the gate needs 3",
+  "finished_utc": "2026-11-15T07:56:13+00:00",
+  "provenance": {
+    "flow_sha256": "21c5a5f509ae94591767a870951ccdfbd9d194a1a667596794983851a1bf39b9",
+    "shared_sha256": "072c8a5de9c36a2acc64791e5e793683daaab082d753e8ad2f4403344ee955a2",
+    "imported_sha256": {},
+    "git_commit": "9eeef7c54575df4854213c59764e9210341b7a58",
+    "git_dirty": true,
+    "hardware": {
+      "machine_id": "amd-5900hs-laptop",
+      "cpu": "AMD Ryzen 9 5900HS with Radeon Graphics",
+      "cores": 8,
+      "threads": 16,
+      "ram_gb": 31.4,
+      "os": "Microsoft Windows 11 Pro 10.0.26200",
+      "gpus": [
+        {
+          "name": "Meta Virtual Monitor",
+          "driver": "11.1.45.729"
+        },
+        {
+          "name": "NVIDIA GeForce RTX 3080 Laptop GPU",
+          "driver": "32.0.16.1088"
+        },
+        {
+          "name": "AMD Radeon(TM) Graphics",
+          "driver": "31.0.21924.61"
+        }
+      ],
+      "power_plan": "Performance",
+      "battery_status": 2
+    },
+    "binaries": [
+      {
+        "path": "build-variants/x111/bin/nosp_x111_instance_culling.exe",
+        "sha256": "c4ee152886df7ec1dfd6cf3fc8d937ab6d1a825af8c3f240cb73c56bd61b3878",
+        "stage": "tool"
+      },
+      {
+        "path": "build-variants/x111/bin/nosp_x111_instance_culling.exe",
+        "sha256": "c4ee152886df7ec1dfd6cf3fc8d937ab6d1a825af8c3f240cb73c56bd61b3878",
+        "stage": "timing"
+      }
+    ],
+    "stages": [
+      {
+        "name": "source",
+        "status": "ran",
+        "code_sha256": "3b1aee648b34892ca31fc55a022e68b271503210f41d3bd815781b0fed6e4a08",
+        "finished_utc": "2026-11-15T07:55:55+00:00"
+      },
+      {
+        "name": "tool",
+        "status": "ran",
+        "code_sha256": "3b1aee648b34892ca31fc55a022e68b271503210f41d3bd815781b0fed6e4a08",
+        "finished_utc": "2026-11-15T07:55:55+00:00"
+      },
+      {
+        "name": "data",
+        "status": "ran",
+        "code_sha256": "3b1aee648b34892ca31fc55a022e68b271503210f41d3bd815781b0fed6e4a08",
+        "finished_utc": "2026-11-15T07:55:55+00:00"
+      },
+      {
+        "name": "train",
+        "status": "ran",
+        "code_sha256": "3b1aee648b34892ca31fc55a022e68b271503210f41d3bd815781b0fed6e4a08",
+        "finished_utc": "2026-11-15T07:56:03+00:00"
+      },
+      {
+        "name": "timing",
+        "status": "ran",
+        "code_sha256": "3b1aee648b34892ca31fc55a022e68b271503210f41d3bd815781b0fed6e4a08",
+        "finished_utc": "2026-11-15T07:56:05+00:00"
+      },
+      {
+        "name": "score",
+        "status": "ran",
+        "code_sha256": "3b1aee648b34892ca31fc55a022e68b271503210f41d3bd815781b0fed6e4a08",
+        "finished_utc": "2026-11-15T07:56:05+00:00"
+      }
+    ],
+    "gate_spec": {
+      "quantifier": "every",
+      "unit": "tier",
+      "criteria": [
+        {
+          "metric": "median_ratio_vs_baseline",
+          "op": "<",
+          "threshold": 1.0
+        },
+        {
+          "metric": "ci_upper_vs_baseline",
+          "op": "<",
+          "threshold": 1.0
+        }
+      ],
+      "quantifier_phrase": "for every size tier",
+      "at_least": null,
+      "required_units": [],
+      "min_units": 3,
+      "baseline": "a CPU bounding-sphere frustum test of every instance, the kept transforms written (the usual engine technique), timed in the same rounds on the same held-out far cap views; only the cull pass is timed",
+      "baseline_nested": false,
+      "model_scored": true,
+      "min_views_full": 256,
+      "min_seeds_full": 3,
+      "notes": "one row per size tier (T100k, T250k, T500k): the median over the tier's 3 merged meshes of each mesh's worst-seed pooled ratio (per-instance culling network's cull pass) / (sphere test of every instance), CPU time only, each mesh with its own instance scene, with a percentile CI from resampling the shared cap directions jointly across the tier's meshes (10000, seed 20261109); the tier's pooled A/A control (baseline_b / baseline, the same statistic) is read before the gate; the instances drawn, the tests run, the hole and wrong-drop shares and the constant and distance ablations are reported, never gated",
+      "describe": "every tier: median_ratio_vs_baseline < 1 and ci_upper_vs_baseline < 1"
+    },
+    "units": {
+      "views": null,
+      "seeds": 1
+    },
+    "predictions": []
+  }
+}

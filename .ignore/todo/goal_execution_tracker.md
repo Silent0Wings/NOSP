@@ -10,7 +10,7 @@
 |---|---|---|:---:|:---:|:---:|
 | **Stage 1** | `benchmark-scenario-suite` | Benchmark | 🟢 Completed | 6,863 checks | Passed |
 | **Stage 2** | `metrics-telemetry-collector` | Benchmark | 🟢 Completed | 22 checks | Zero-Alloc |
-| **Stage 3** | `renderdoc-capture-validation` | Benchmark | 🟢 Completed | 9 checks | Safe Fallback |
+| **Stage 3** | `renderdoc-capture-validation` | Benchmark | 🟡 Reopened 2026-11-04: hook code only, no capture exists | 9 checks | Safe Fallback |
 | **Stage 4** | `performance-acceptance-gate` | Benchmark | 🟢 Completed | 19 checks | Parity Gate |
 | **Stage 5** | `split-temporal-stabilizer` | Neural Runtime | 🟢 Completed | 31 checks | Zero-Alloc |
 | **Stage 6** | `prediction-cache` | Neural Runtime | 🟢 Completed | 23 checks | Zero-Alloc |
@@ -100,7 +100,7 @@
   - [x] `StartFrameCapture()` and `EndFrameCapture()` API
   - [x] In-game hotkey trigger (`F12`) inside interactive demos
 - [x] **Phase 3.3: Capture Manifest & Storage**
-  - [x] Save `.rdc` files into `.ignore/benchmark_results/captures/` with scenario metadata
+  - [ ] Save `.rdc` files into `.ignore/benchmark_results/captures/` with scenario metadata (REOPENED 2026-11-04: no `.rdc` file exists)
   - [x] Export capture manifest JSON
 - [x] **Phase 3.4: Headless Safety & Unit Tests**
   - [x] Unit test verifying non-crashing behavior when RenderDoc DLL is absent

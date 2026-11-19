@@ -1,0 +1,289 @@
+{
+  "fingerprint": "0e8db4ca6873ba87",
+  "stages": {
+    "source": {
+      "outputs": {
+        "meshes": {
+          "quick_pair": {
+            "triangles": 1160,
+            "tier": "quick",
+            "fovy": 45.0,
+            "rig_centre": [
+              0.982081831,
+              0.255393684,
+              0.5
+            ],
+            "distances": [
+              6.79898453,
+              13.5979691,
+              27.1959381
+            ],
+            "mesh_args": [
+              "--mesh",
+              "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\95_occlusion_mesh_size_tiers\\quick\\04_merge\\quick_pair.obj"
+            ],
+            "cap_far_rows": [
+              924,
+              925,
+              926,
+              927,
+              928,
+              929,
+              930,
+              931,
+              932,
+              933,
+              934,
+              935,
+              936,
+              937,
+              938,
+              939,
+              940,
+              941,
+              942,
+              943,
+              944,
+              945,
+              946,
+              947,
+              948,
+              949,
+              950,
+              951,
+              952,
+              953,
+              954,
+              955,
+              956,
+              957,
+              958,
+              959,
+              1164,
+              1165,
+              1166,
+              1167,
+              1168,
+              1169,
+              1170,
+              1171,
+              1172,
+              1173,
+              1174,
+              1175,
+              1176,
+              1177,
+              1178,
+              1179,
+              1180,
+              1181,
+              1182,
+              1183,
+              1184,
+              1185,
+              1186,
+              1187,
+              1188,
+              1189,
+              1190,
+              1191,
+              1192,
+              1193,
+              1194,
+              1195,
+              1196,
+              1197,
+              1198,
+              1199,
+              1404,
+              1405,
+              1406,
+              1407,
+              1408,
+              1409,
+              1410,
+              1411,
+              1412,
+              1413,
+              1414,
+              1415,
+              1416,
+              1417,
+              1418,
+              1419,
+              1420,
+              1421,
+              1422,
+              1423,
+              1424,
+              1425,
+              1426,
+              1427,
+              1428,
+              1429,
+              1430,
+              1431,
+              1432,
+              1433,
+              1434,
+              1435,
+              1436,
+              1437,
+              1438,
+              1439
+            ]
+          }
+        },
+        "order": [
+          "quick_pair"
+        ],
+        "prep": {
+          "quick_pair": {
+            "unit_radius": 3.39949226,
+            "cap_min_y": 0.7225454392213148,
+            "covering_radius_rad": 0.48621442567157147
+          }
+        },
+        "trained": {
+          "quick_pair": {
+            "1337": {
+              "onnx": "playground/_output/95_occlusion_mesh_size_tiers/quick/11_train/quick_pair/visibility_seed1337.onnx",
+              "tau": 0.2781708836555481,
+              "model_sha256": "bd2612012735e81d2bd2fce6db7a0212ca591b6f8158dbb917cefe4111b79847"
+            }
+          }
+        },
+        "drawn": {
+          "quick_pair": {
+            "dir": "05_draw/quick_pair",
+            "draw": "05_draw/quick_pair/run_draw.csv",
+            "upload": "05_draw/quick_pair/run_upload.csv",
+            "header": {
+              "renderer": "NVIDIA GeForce RTX 3080 Laptop GPU/PCIe/SSE2",
+              "vendor": "NVIDIA Corporation",
+              "discrete_requested": "1",
+              "discrete_exports_compiled": "1",
+              "power_start": "1",
+              "power_end": "1",
+              "allow_battery": "0",
+              "order_seed": "20261246",
+              "adjacent_same_mesh": "0",
+              "warmup": "5",
+              "repeats": "3",
+              "draws": "512",
+              "width": "1024",
+              "height": "1024",
+              "fovy": "45",
+              "triangles": "1160",
+              "entries": "96",
+              "groups": "29",
+              "arms": "2",
+              "views": "108",
+              "seconds": "4.661"
+            },
+            "views": 108,
+            "full_views": 0,
+            "upload_rows": 50
+          }
+        }
+      },
+      "seconds": 0.0,
+      "metrics": {},
+      "code_sha256": "27f4460b6b4c870e8fe50ed248785246f139c3c3e1add29e57bc7a7946dd435f",
+      "finished_utc": "2026-11-13T13:10:33+00:00",
+      "binaries": []
+    },
+    "tool": {
+      "outputs": {
+        "tool": "build-variants/x99/bin/nosp_x99_live_cache.exe",
+        "self_check_log": "02_tool/self_check.log"
+      },
+      "seconds": 0.1,
+      "metrics": {},
+      "code_sha256": "27f4460b6b4c870e8fe50ed248785246f139c3c3e1add29e57bc7a7946dd435f",
+      "finished_utc": "2026-11-13T13:10:33+00:00",
+      "binaries": [
+        {
+          "path": "build-variants/x99/bin/nosp_x99_live_cache.exe",
+          "sha256": "e096f85b4fadf41a2939fca03df5a082ea29639523a3cc640f9f21378c5d12cd",
+          "stage": "tool"
+        }
+      ]
+    },
+    "paths": {
+      "outputs": {
+        "camera_paths": {
+          "quick_pair": {
+            "paths": "03_paths/quick_pair/camera_paths.csv",
+            "rows": 1920
+          }
+        }
+      },
+      "seconds": 0.0,
+      "metrics": {},
+      "code_sha256": "27f4460b6b4c870e8fe50ed248785246f139c3c3e1add29e57bc7a7946dd435f",
+      "finished_utc": "2026-11-13T13:10:33+00:00",
+      "binaries": []
+    },
+    "live": {
+      "outputs": {
+        "live": {
+          "quick_pair": {
+            "dir": "04_live/quick_pair",
+            "frames": "04_live/quick_pair/run_frames.csv",
+            "header": {
+              "renderer": "NVIDIA GeForce RTX 3080 Laptop GPU/PCIe/SSE2",
+              "vendor": "NVIDIA Corporation",
+              "discrete_requested": "1",
+              "discrete_exports_compiled": "1",
+              "power_start": "1",
+              "power_end": "1",
+              "allow_battery": "0",
+              "order_seed": "20261299",
+              "adjacent_same_mesh": "0",
+              "draws": "64",
+              "warmup": "5",
+              "repeats": "3",
+              "path_csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\99_occlusion_live_onion_cache\\quick\\03_paths\\quick_pair\\camera_paths.csv",
+              "frames": "1920",
+              "width": "1024",
+              "height": "1024",
+              "fovy": "45",
+              "target": "0.982081831,0.255393684,0.5",
+              "triangles": "1160",
+              "groups": "29",
+              "live_arms": "2",
+              "cache_slots": "512",
+              "max_indices_per_slot": "3480",
+              "seconds": "6.741",
+              "shell_ratio": "1.25",
+              "cache_directions": "256",
+              "reuse_angle_scale": "0.5",
+              "reuse_angle_rad": "0.110778366",
+              "unit_radius": "3.39949226",
+              "covering_radius_rad": "0.486214426",
+              "live_radius_scale": "1",
+              "directions": "32",
+              "margin": "0.00999999978",
+              "shell_distances": "3",
+              "arm_names": "full,full_b,backface,net_seed1337",
+              "sink": "0"
+            },
+            "cache_slots": 512
+          }
+        }
+      },
+      "seconds": 8.5,
+      "metrics": {},
+      "code_sha256": "27f4460b6b4c870e8fe50ed248785246f139c3c3e1add29e57bc7a7946dd435f",
+      "finished_utc": "2026-11-13T13:10:42+00:00",
+      "binaries": [
+        {
+          "path": "build-variants/x99/bin/nosp_x99_live_cache.exe",
+          "sha256": "e096f85b4fadf41a2939fca03df5a082ea29639523a3cc640f9f21378c5d12cd",
+          "stage": "live"
+        }
+      ]
+    }
+  }
+}

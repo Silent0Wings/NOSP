@@ -59,6 +59,11 @@ struct AuditReport {
     RatioStats oracle;
     CellRow bestConstant;
     std::uint32_t cellsFiniteEverywhere = 0;
+    /// Fixed-cell means (M2 re-scope "0 of 153 fixed cells beat SAH on average"):
+    /// cells with at least one finite view, and how many of those have a mean
+    /// C/C_SAH (over their finite views) strictly below 1.0.
+    std::uint32_t cellsScoredOnMean = 0;
+    std::uint32_t cellsBelowSahOnMean = 0;
     CellRow spatialMedian;           ///< valid only when scene bounds were supplied
     RatioStats random;
     double nearTiePct = 0.0;
@@ -75,6 +80,12 @@ struct AuditReport {
 
 /// Ratio statistics of the per-view oracle (min over finite cells).
 [[nodiscard]] RatioStats OracleRatioStats(std::span<const DatasetRecord> records);
+
+/// The fixed-cell cost surface: one CellRow per candidate cell, in index order
+/// (kCandidateCount rows, axis-major, t ascending). Row k is CellRatioStats(k).
+/// This is the profile the M2 re-scope printed as the "cliff" (e.g. axis-0
+/// flat near 1.0018 for t in [0.22, 0.70], ~1.08 at t <= 0.20).
+[[nodiscard]] std::vector<CellRow> FixedCellProfile(std::span<const DatasetRecord> records);
 
 /// Full audit. \p sceneBounds may be null (spatial-median row then invalid).
 [[nodiscard]] AuditReport AuditHeadroom(std::span<const DatasetRecord> records,

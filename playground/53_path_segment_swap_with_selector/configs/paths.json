@@ -1,0 +1,10 @@
+{
+  "_comment": "Source record, pre-check and gate of idea 53, recorded before the first full run (plan Stage 1, Item 3). source_idea, headline_path and headline_lambda name idea 26's own headline (its flow's HEADLINE and HEADLINE_LAMBDA, lambda as a multiplier). Reading a pass at lambda 1 rather than any pass is idea 26's own rule: lambda 0 charges no swap cost, so it cannot say whether a swap pays off. gate_max_ratio, regimes and seeds are the plan's gate; the thresholds await owner confirmation and do not move after the first full run.",
+  "source_idea": "26_path_segment_swap_scheduler",
+  "headline_path": "great_circle",
+  "headline_lambda": 1.0,
+  "gate1_regimes": {"R1HalfFrameTest": "r1", "R2Test": "r2"},
+  "regimes": ["r1", "r2"],
+  "seeds": [1337, 7, 42],
+  "gate_max_ratio": 0.99
+}

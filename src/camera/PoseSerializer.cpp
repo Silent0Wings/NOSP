@@ -1,4 +1,5 @@
 #include "nosp/camera/PoseSerializer.hpp"
+#include "nosp/math/Crc32.hpp"
 
 #include <nlohmann/json.hpp>
 
@@ -16,22 +17,6 @@ namespace nosp::camera {
 namespace {
 
 using nlohmann::json;
-
-// --- CRC-32 (IEEE 802.3, reflected, matches zlib.crc32) ----------------------
-
-constexpr std::array<std::uint32_t, 256> BuildCrc32Table() {
-    std::array<std::uint32_t, 256> table{};
-    for (std::uint32_t i = 0; i < 256; ++i) {
-        std::uint32_t c = i;
-        for (int bit = 0; bit < 8; ++bit) {
-            c = (c & 1u) ? (0xEDB88320u ^ (c >> 1)) : (c >> 1);
-        }
-        table[i] = c;
-    }
-    return table;
-}
-
-constexpr std::array<std::uint32_t, 256> kCrc32Table = BuildCrc32Table();
 
 // --- Explicit little-endian scalar codecs ------------------------------------
 
@@ -107,11 +92,7 @@ constexpr const char* kCsvHeader = "id,pos_x,pos_y,pos_z,rot_w,rot_x,rot_y,rot_z
 // --- Primitives ---------------------------------------------------------------
 
 std::uint32_t PoseSerializer::Crc32(std::span<const std::uint8_t> data) {
-    std::uint32_t crc = 0xFFFFFFFFu;
-    for (std::uint8_t byte : data) {
-        crc = kCrc32Table[(crc ^ byte) & 0xFFu] ^ (crc >> 8);
-    }
-    return ~crc;
+    return ::nosp::math::Crc32(data);
 }
 
 void PoseSerializer::EncodeRecordLe(const CameraPoseRecord& src,

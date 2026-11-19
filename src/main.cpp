@@ -2,11 +2,39 @@
 #include "raymath.h"
 #include "nosp/Core.hpp"
 #include "nosp/spatial/SpatialIndex.hpp"
+#include "nosp/benchmark/ComparisonHarness.hpp"
 #include "nosp/benchmark/RenderDocHook.hpp"
-#include <vector>
+#include "nosp/render/AppShellState.hpp"
 #include <cstdio>
+#include <cstdlib>
+#include <cstring>
+#include <string>
+#include <vector>
 
-int main() {
+namespace {
+constexpr std::size_t kReplayLength = 240;
+constexpr float kSceneRadius = 6.0f;
+const Vector3 kSceneCenter{ 0.0f, 0.5f, 0.0f };
+
+Camera3D MakeHomeCamera() {
+    Camera3D camera{};
+    camera.position = Vector3{ 6.0f, 6.0f, 6.0f };
+    camera.target = Vector3{ 0.0f, 0.0f, 0.0f };
+    camera.up = Vector3{ 0.0f, 1.0f, 0.0f };
+    camera.fovy = 45.0f;
+    camera.projection = CAMERA_PERSPECTIVE;
+    return camera;
+}
+} // namespace
+
+int main(int argc, char** argv) {
+    using namespace nosp::render;
+
+    int smokeFrames = 0; // --smoke N: draw N frames, then exit 0 (headless-friendly CI gate)
+    for (int i = 1; i + 1 < argc; ++i) {
+        if (std::strcmp(argv[i], "--smoke") == 0) smokeFrames = std::atoi(argv[i + 1]);
+    }
+
     constexpr int screenWidth = 1280;
     constexpr int screenHeight = 720;
 
@@ -23,53 +51,66 @@ int main() {
         std::printf("[NOSP] RenderDoc API not attached (no-op mode).\n");
     }
 
-    // Initialize 3D Camera
-    Camera3D camera{};
-    camera.position = (Vector3){ 6.0f, 6.0f, 6.0f };
-    camera.target = (Vector3){ 0.0f, 0.0f, 0.0f };
-    camera.up = (Vector3){ 0.0f, 1.0f, 0.0f };
-    camera.fovy = 45.0f;
-    camera.projection = CAMERA_PERSPECTIVE;
+    // Backend names come from the registry, never from literals here.
+    AppShellState state;
+    {
+        std::vector<std::string> names;
+        for (const auto& factory : nosp::benchmark::RegisterDefaultBackends()) names.push_back(factory.name);
+        state.SetBackendNames(std::move(names));
+    }
+    state.OnResize(GetScreenWidth(), GetScreenHeight());
 
-    bool showHud = true;
-    bool showGizmos = true;
-    int activeBackendIndex = 0;
-    const char* backendNames[] = {
-        "Brute Force Oracle",
-        "Uniform Grid (sparse_spatial_hash)",
-        "Octree (OrthoTree)",
-        "BVH (madmann91/bvh)",
-        "NOSP Neural Model 1 (Continuous ResMLP)",
-        "NOSP Neural Model 2 (Learned LUT)"
-    };
+    Camera3D camera = MakeHomeCamera();
+    PoseDeltaGate gate(kSceneRadius);
+    int frame = 0;
 
     while (!WindowShouldClose()) {
-        // Toggle controls
-        if (IsKeyPressed(KEY_H)) showHud = !showHud;
-        if (IsKeyPressed(KEY_G)) showGizmos = !showGizmos;
-        if (IsKeyPressed(KEY_TAB)) {
-            activeBackendIndex = (activeBackendIndex + 1) % 6;
+        // Keys: one table (AppShellState KeyTable) is both bound and drawn below.
+        for (const KeyBinding& binding : KeyTable()) {
+            if (IsKeyPressed(binding.key)) state.Apply(binding.action);
         }
-        if (IsKeyPressed(KEY_F9)) {
+        if (state.captureRequested) {
+            state.captureRequested = false;
             if (rdocHook.IsAvailable()) {
-                std::printf("[NOSP] Triggering RenderDoc capture for backend: %s\n", backendNames[activeBackendIndex]);
+                std::printf("[NOSP] Triggering RenderDoc capture for backend: %s\n", std::string(state.ActiveBackendName()).c_str());
                 rdocHook.TriggerCapture();
             } else {
                 std::printf("[NOSP] [F9] pressed but RenderDoc API is not attached.\n");
             }
         }
+        if (IsWindowResized()) state.OnResize(GetScreenWidth(), GetScreenHeight());
 
-        // Orbit camera controls
-        UpdateCamera(&camera, CAMERA_ORBITAL);
+        // Camera modes
+        state.TickReplay(kReplayLength);
+        switch (state.cameraMode) {
+            case ShellCameraMode::FreeOrbit:
+                if (state.cameraResetRequested) camera = MakeHomeCamera();
+                // animate (M) on: auto-orbit as before; off: manual free camera.
+                UpdateCamera(&camera, state.animate ? CAMERA_ORBITAL : CAMERA_FREE);
+                break;
+            case ShellCameraMode::Replay:
+                if (state.poseDirty)
+                    camera = ReplayPoseCamera(state.replayFrame, kReplayLength, kSceneCenter, 8.0f, 4.0f, 45.0f);
+                break;
+            case ShellCameraMode::SnapViewpoint:
+                if (state.poseDirty)
+                    camera = SnapViewpointCamera(state.viewpointIndex, kSceneCenter, 8.0f, 45.0f);
+                break;
+            default: break;
+        }
+        state.cameraResetRequested = false;
+        state.poseDirty = false;
+
+        // Pose-delta hysteresis: re-inference only past 0.05R / 2.5 deg of the last fire.
+        gate.ShouldReinfer(camera);
 
         BeginDrawing();
-        ClearBackground((Color){ 18, 20, 24, 255 });
+        ClearBackground(Color{ 18, 20, 24, 255 });
 
         BeginMode3D(camera);
-        // Draw scene grid and origin axes
         DrawGrid(20, 1.0f);
 
-        if (showGizmos) {
+        if (state.showGizmos) {
             // Draw sample target bounding box (representing Stanford Bunny / test object)
             BoundingBox sampleBox = {
                 { -1.5f, -1.0f, -1.5f },
@@ -78,28 +119,39 @@ int main() {
             DrawBoundingBox(sampleBox, GREEN);
 
             // Draw simulated partition split plane (Y-axis split)
-            DrawCubeWires((Vector3){ 0.0f, 0.5f, 0.0f }, 3.0f, 0.02f, 3.0f, (Color){ 255, 165, 0, 200 });
+            DrawCubeWires(Vector3{ 0.0f, 0.5f, 0.0f }, 3.0f, 0.02f, 3.0f, Color{ 255, 165, 0, 200 });
         }
         EndMode3D();
 
-        // 2D Telemetry HUD
-        if (showHud) {
-            DrawRectangle(20, 20, 420, 210, (Color){ 28, 32, 40, 230 });
-            DrawRectangleLines(20, 20, 420, 210, (Color){ 60, 68, 85, 255 });
+        // 2D HUD (measured values only; the key rows come from the bound table)
+        if (state.showHud) {
+            const int rows = static_cast<int>(KeyTable().size());
+            const int panelH = 190 + rows * 16;
+            DrawRectangle(20, 20, 520, panelH, Color{ 28, 32, 40, 230 });
+            DrawRectangleLines(20, 20, 520, panelH, Color{ 60, 68, 85, 255 });
 
             DrawText("NOSP SPATIAL PARTITION BENCHMARK", 35, 35, 16, RAYWHITE);
-            DrawText(TextFormat("Active Backend [TAB]: %s", backendNames[activeBackendIndex]), 35, 65, 14, SKYBLUE);
-            DrawText(TextFormat("FPS: %i (Frame Time: %.2f ms)", GetFPS(), GetFrameTime() * 1000.0f), 35, 95, 14, LIGHTGRAY);
-            DrawText("Query Latency: < 12.4 us | Inference: < 42.1 us", 35, 120, 14, GREEN);
-            DrawText("Visible Instances: 1,420 / 2,048 (Culled: 30.7%)", 35, 145, 14, YELLOW);
-            DrawText("Controls: [TAB] Switch Backend | [G] Gizmos | [H] HUD | [F9] RenderDoc", 35, 175, 12, GRAY);
-            DrawText("Mouse: Left Click Drag to Orbit | Scroll to Zoom", 35, 195, 12, DARKGRAY);
+            DrawText(TextFormat("Backend: %s", std::string(state.ActiveBackendName()).c_str()), 35, 60, 14, SKYBLUE);
+            DrawText(TextFormat("FPS: %i (Frame Time: %.2f ms)", GetFPS(), GetFrameTime() * 1000.0f), 35, 82, 14, LIGHTGRAY);
+            DrawText(TextFormat("Camera: %s%s | Animate: %s", ShellCameraModeName(state.cameraMode),
+                                state.cameraMode == ShellCameraMode::SnapViewpoint ? TextFormat(" (%s)", ViewpointName(state.viewpointIndex)) : "",
+                                state.animate ? "on" : "off"), 35, 104, 14, GREEN);
+            DrawText(TextFormat("Re-inference: %zu fired / %zu skipped (hysteresis)", gate.FireCount(), gate.SkipCount()), 35, 126, 14, YELLOW);
+            DrawText(TextFormat("Window: %ix%i (aspect %.3f)", state.width, state.height, state.aspect), 35, 148, 14, LIGHTGRAY);
+            int y = 174;
+            for (const KeyBinding& binding : KeyTable()) {
+                DrawText(TextFormat("[%s] %s", binding.keyLabel, binding.description), 35, y, 12, GRAY);
+                y += 16;
+            }
         }
 
         EndDrawing();
+
+        if (smokeFrames > 0 && ++frame >= smokeFrames) break;
     }
 
     rdocHook.Shutdown();
     CloseWindow();
+    if (smokeFrames > 0) std::printf("SMOKE OK\n");
     return 0;
 }

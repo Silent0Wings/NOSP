@@ -1,21 +1,21 @@
-config : C:\Users\silent\Github\NOSP-\playground\23_axis_split_model1_hdc_3bands_confirm\configs\model1_generalizer.yaml
-dataset: C:\Users\silent\Github\NOSP-\playground\_cache\datasets\hdc_v1000_r64_seed1337_shells0.4-0.6-1-2-4-8.nospds
+config : C:\Users\Gica\Github_Clones\NOSP-\playground\23_axis_split_model1_hdc_3bands_confirm\configs\model1_generalizer.yaml
+dataset: C:\Users\Gica\Github_Clones\NOSP-\playground\_cache\datasets\hdc_v1000_r64_seed1337_shells0.4-0.6-1-2-4-8.nospds
   schema v2, 6000 records, crc32=0xace83dcc, sha256=656ca362145a5e1bfef417d978562d8cf785deeb54349b1e1145811dcf8cab68
   norm: center=[1.1e-05, -4.7e-05, 4.7e-05] radius=12.478124
 model : model_from_config(model1_generalizer.yaml)
-[interleaved] checkpoint: C:\Users\silent\Github\NOSP-\playground\_output\23_axis_split_model1_hdc_3bands_confirm\full\03_train\interleaved\model1_generalizer_20261018-095912
-[interleaved] acceptance: passed=True axis_acc=1.0 offset_mae=0.04467198898394902
-[interleaved] monitor: value=1.008042262395223 mode=min epoch=80
-  offsets in [0,1]: OK (min=0.019190, max=0.970793)
-[interleaved] wrote 600 rows -> C:\Users\silent\Github\NOSP-\playground\_output\23_axis_split_model1_hdc_3bands_confirm\full\04_export\seed404\m2_predictions_interleaved.csv
-[cap_holdout] checkpoint: C:\Users\silent\Github\NOSP-\playground\_output\23_axis_split_model1_hdc_3bands_confirm\full\03_train\cap_holdout\model1_cost_aware_20261018-100819
-[cap_holdout] acceptance: passed=True axis_acc=1.0 offset_mae=0.03608169900046455
-[cap_holdout] monitor: value=1.0028394661697686 mode=min epoch=154
-  offsets in [0,1]: OK (min=0.033551, max=0.957115)
-[cap_holdout] wrote 900 rows -> C:\Users\silent\Github\NOSP-\playground\_output\23_axis_split_model1_hdc_3bands_confirm\full\04_export\seed404\m2_predictions_cap_holdout.csv
+[interleaved] checkpoint: C:\Users\Gica\Github_Clones\NOSP-\playground\_output\23_axis_split_model1_hdc_3bands_confirm\full\03_train\interleaved\model1_generalizer_20261105-181032
+[interleaved] acceptance: passed=True axis_acc=1.0 offset_mae=0.044795228242874144
+[interleaved] monitor: value=1.0082285547256469 mode=min epoch=88
+  offsets in [0,1]: OK (min=0.020688, max=0.960591)
+[interleaved] wrote 600 rows -> C:\Users\Gica\Github_Clones\NOSP-\playground\_output\23_axis_split_model1_hdc_3bands_confirm\full\04_export\seed404\m2_predictions_interleaved.csv
+[cap_holdout] checkpoint: C:\Users\Gica\Github_Clones\NOSP-\playground\_output\23_axis_split_model1_hdc_3bands_confirm\full\03_train\cap_holdout\model1_cost_aware_20261105-182003
+[cap_holdout] acceptance: passed=False axis_acc=1.0 offset_mae=0.06294889310995738
+[cap_holdout] monitor: value=1.0035189385507621 mode=min epoch=85
+  offsets in [0,1]: OK (min=0.126566, max=0.966032)
+[cap_holdout] wrote 900 rows -> C:\Users\Gica\Github_Clones\NOSP-\playground\_output\23_axis_split_model1_hdc_3bands_confirm\full\04_export\seed404\m2_predictions_cap_holdout.csv
 
 SUMMARY
-  interleaved  rows=600 (test split n=600) [OK] file=C:\Users\silent\Github\NOSP-\playground\_output\23_axis_split_model1_hdc_3bands_confirm\full\04_export\seed404\m2_predictions_interleaved.csv
-               checkpoint=C:\Users\silent\Github\NOSP-\playground\_output\23_axis_split_model1_hdc_3bands_confirm\full\03_train\interleaved\model1_generalizer_20261018-095912
-  cap_holdout  rows=900 (test split n=900) [OK] file=C:\Users\silent\Github\NOSP-\playground\_output\23_axis_split_model1_hdc_3bands_confirm\full\04_export\seed404\m2_predictions_cap_holdout.csv
-               checkpoint=C:\Users\silent\Github\NOSP-\playground\_output\23_axis_split_model1_hdc_3bands_confirm\full\03_train\cap_holdout\model1_cost_aware_20261018-100819
+  interleaved  rows=600 (test split n=600) [OK] file=C:\Users\Gica\Github_Clones\NOSP-\playground\_output\23_axis_split_model1_hdc_3bands_confirm\full\04_export\seed404\m2_predictions_interleaved.csv
+               checkpoint=C:\Users\Gica\Github_Clones\NOSP-\playground\_output\23_axis_split_model1_hdc_3bands_confirm\full\03_train\interleaved\model1_generalizer_20261105-181032
+  cap_holdout  rows=900 (test split n=900) [OK] file=C:\Users\Gica\Github_Clones\NOSP-\playground\_output\23_axis_split_model1_hdc_3bands_confirm\full\04_export\seed404\m2_predictions_cap_holdout.csv
+               checkpoint=C:\Users\Gica\Github_Clones\NOSP-\playground\_output\23_axis_split_model1_hdc_3bands_confirm\full\03_train\cap_holdout\model1_cost_aware_20261105-182003

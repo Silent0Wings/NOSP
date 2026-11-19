@@ -1,0 +1,77 @@
+{
+ "idea": "126_free_view_predictive_masks",
+ "mode": "quick",
+ "verdict": "ERROR",
+ "passed": null,
+ "total": null,
+ "detail": "command failed with exit 2: C:\\Users\\Gica\\Github_Clones\\NOSP-\\build-variants\\x126\\bin\\nosp_x126_free_view.exe --mesh C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\95_occlusion_mesh_size_tiers\\quick\\04_merge\\quick_pair.obj --mode time --groups C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\95_occlusion_mesh_size_tiers\\quick\\07_prepare\\quick_pair\\groups.csv --tree C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\126_free_view_predictive_masks\\quick\\03_tree\\quick_pair\\tree.csv --tri-order C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\126_free_view_predictive_masks\\quick\\03_tree\\quick_pair\\tree_tri_order.bin --buckets C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\126_free_view_predictive_masks\\quick\\06_buckets\\quick_pair\\buckets.bin --bucket-ranges C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\126_free_view_predictive_masks\\quick\\06_buckets\\quick_pair\\bucket_ranges.bin --bucket-centres C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\126_free_view_predictive_masks\\quick\\06_buckets\\quick_pair\\buckets.csv --constant C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\126_free_view_predictive_masks\\quick\\06_buckets\\quick_pair\\constant.bin --paths C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\126_free_view_predictive_masks\\quick\\04_poses\\quick_pair\\paths.csv --net seed1337=C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\126_free_view_predictive_masks\\quick\\07_train\\quick_pair\\seed1337\\mask_net_seed1337.onnx:0.05220464989542961 --arms backface,backface_b,bucket_only,predictive_seed1337,constant,oracle --draws 512 --warmup 5 --repeats 3 --order-seed 20261126 --horizon 4 --tol-pos 0.050000000000000003 --tol-deg 3 --target 0.98208183100000002,0.25539368400000001,0.5 --unit-radius 3.3994922600000002 --width 1024 --height 1024 --fovy 45 --out C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\126_free_view_predictive_masks\\quick\\10_timing\\quick_pair\\run",
+ "stage_seconds": [
+  {
+   "stage": "source",
+   "seconds": 0.0,
+   "category": "data / inputs"
+  },
+  {
+   "stage": "tool",
+   "seconds": 0.1,
+   "category": "build / structure / search"
+  },
+  {
+   "stage": "tree",
+   "seconds": 0.1,
+   "category": "build / structure / search"
+  },
+  {
+   "stage": "poses",
+   "seconds": 0.0,
+   "category": "data / inputs"
+  },
+  {
+   "stage": "labels",
+   "seconds": 1.8,
+   "category": "data / inputs"
+  },
+  {
+   "stage": "buckets",
+   "seconds": 0.0,
+   "category": "other"
+  },
+  {
+   "stage": "train",
+   "seconds": 3.3,
+   "category": "training"
+  },
+  {
+   "stage": "guard",
+   "seconds": 0.0,
+   "category": "other"
+  },
+  {
+   "stage": "estimate",
+   "seconds": 0.0,
+   "category": "other"
+  }
+ ],
+ "seconds_by_category": {
+  "data / inputs": 1.8,
+  "build / structure / search": 0.2,
+  "other": 0.0,
+  "training": 3.3
+ },
+ "seconds_total": 5.3,
+ "flags": [],
+ "cause_first_guess": [],
+ "needs_agent_audit": true,
+ "causes_vocabulary": [
+  "inference",
+  "search",
+  "traversal",
+  "complexity",
+  "training_data",
+  "gate_baseline",
+  "harness_bug",
+  "no_headroom",
+  "external",
+  "other"
+ ]
+}

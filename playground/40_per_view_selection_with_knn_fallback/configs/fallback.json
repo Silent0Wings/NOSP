@@ -1,0 +1,24 @@
+{
+  "_comment": "Arms, thresholds and folds of idea 40, recorded before the first full run (plan Stage 1, Item 3). selector_arm is idea 46's plain cross-entropy arm: the plan names no arm, and idea 46's full run measured CE cheaper than regret on every seed x split. splits are idea 46's test folds, so the held-out views match. calibration is carved from the views a selector could train on: interleaved takes the poses at residue 1, and cap_holdout takes the band just below the held-out cap, the same share of the sphere. The opposite cap was tried first and dropped before any policy was scored: only 47 of its 900 views are non-flat, too few for the fit's precision bound (99 accepted non-flat views at least), and its views are unlike the held-out cap, where the default entrant loses far more often. k is idea 29's gate k. calibration_fit holds fit_gate.py's default targets, unchanged, on the entrant-cost labels: the baseline of a retention is the default entrant. other_meshes are idea 17's meshes, used only by the reported arm. The gate thresholds are the plan's proposal and await owner confirmation; they do not move after the first full run.",
+  "selector_arm": "ce",
+  "splits": {
+    "interleaved": {"modulus": 5},
+    "cap_holdout": {"min_direction_y": 0.7}
+  },
+  "calibration": {
+    "interleaved": {"residue": 1},
+    "cap_holdout": {"min_direction_y": 0.4}
+  },
+  "model": {"hidden": 64},
+  "train": {"learning_rate": 0.001, "batch": 32},
+  "knn": {"k": 5},
+  "calibration_fit": {"precision": 0.97, "confidence": 0.95, "epsilon_flat": 0.005, "retention": 0.97},
+  "gate_max_ratio_vs_global_best": 0.985,
+  "gate_max_ratio_vs_selector": 1.0,
+  "other_meshes": {
+    "elongated_diagonal": "assets/models/elongated_diagonal.obj.txt",
+    "high_depth_complexity": "assets/models/high_depth_complexity.obj.txt",
+    "curved_torus": "assets/models/curved_torus.obj.txt",
+    "ellipsoid_cluster": "assets/models/ellipsoid_cluster.obj.txt"
+  }
+}

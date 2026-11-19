@@ -80,7 +80,7 @@ if(EXISTS "${_nosp_e0406_example_dir}/spatial_indexing/CandidateSweepExample.cpp
         CATEGORY "Spatial Indexing"
         TITLE "Candidate Sweep (E04)"
         SUMMARY "Delay-stepped candidate scoring for one orbit pose. The real OptimalSliceEvaluator cost vector grows point by point against the SAH reference line, the production degenerate-split guard flashes on rejection, and every recomputed cost is checked bit-for-bit against bunny_dataset_5000.nospds. split-family-registry is reported unavailable rather than substituted."
-        KEYS "SPACE pause  N/B step  +/- delay  [/] level  S snapshot  H help  ESC quit"
+        KEYS "SPACE pause  N/B step  + faster / - slower  [/] level  Home replay  End last  TAB panels  S snapshot  F11 fullscreen  H help  ESC quit"
         ORDER 400
         EXAMPLE_ID E04
         SOURCES
@@ -99,7 +99,7 @@ if(EXISTS "${_nosp_e0406_example_dir}/spatial_indexing/CandidateSweepExample.cpp
         CATEGORY "Spatial Indexing"
         TITLE "Forced Build & Traverse (E05)"
         SUMMARY "What a BVH costs a camera, and whether a forced root plane changes it. Level 1: one of E04's 16 poses traced row by row (64x64 rays), each ray coloured by its cost, a heat map of the image, and the sum checked bit-for-bit against the scorer. Level 2: the same rays through the SAH tree vs the tree with the pose's best root plane (E04's winner): three heat maps (SAH | best | difference). Level 3: the pose's costliest ray walked node by node against the production kernel and brute force. Level 4: the forced tree built one depth at a time."
-        KEYS "SPACE pause  N/B step  +/- delay  [/] level  S snapshot  H help  ESC quit"
+        KEYS "SPACE pause  N/B step  + faster / - slower  [/] level  Home replay  End last  TAB panels  S snapshot  F11 fullscreen  H help  ESC quit"
         ORDER 500
         EXAMPLE_ID E05
         SOURCES
@@ -118,7 +118,7 @@ if(EXISTS "${_nosp_e0406_example_dir}/spatial_indexing/CandidateSweepExample.cpp
         CATEGORY "Data Collection"
         TITLE "Collection Loop (E06)"
         SUMMARY "Delay-stepped per-pose collection loop (rays, SAH baseline, candidates, record) with a running CRC. The live record is rebuilt from the same functions BatchDataCollector uses and must memcmp-equal the record the real collector wrote, with a parity badge per pose in replay mode."
-        KEYS "SPACE pause  N/B step  +/- delay  [/] level  S snapshot  H help  ESC quit"
+        KEYS "SPACE pause  N/B step  + faster / - slower  [/] level  Home replay  End last  TAB panels  S snapshot  F11 fullscreen  H help  ESC quit"
         ORDER 600
         EXAMPLE_ID E06
         SOURCES
@@ -183,6 +183,26 @@ if(EXISTS "${_nosp_e0406_example_dir}/spatial_indexing/CandidateSweepExample.cpp
             endif()
         endforeach()
         set_tests_properties(${_nosp_e06_writers} PROPERTIES RESOURCE_LOCK e06_live_dataset)
+
+        # section-i artifact-overrides: E06 --dataset replays a given .nospds; a
+        # missing one exits 2 with no fallback to the default dataset.
+        if(TARGET nosp_ex_collection_loop)
+            add_test(NAME verify_nosp_ex_collection_loop_dataset_override
+                COMMAND nosp_ex_collection_loop --verify-all-levels
+                        --dataset "${CMAKE_BINARY_DIR}/fixtures/e09/bunny_fixture.nospds"
+                WORKING_DIRECTORY "${CMAKE_SOURCE_DIR}")
+            set_tests_properties(verify_nosp_ex_collection_loop_dataset_override PROPERTIES
+                FIXTURES_REQUIRED e09_bound_run RESOURCE_LOCK e06_live_dataset
+                PASS_REGULAR_EXPRESSION "VERIFY OK" TIMEOUT 900 LABELS "verify;examples")
+            add_test(NAME e06_dataset_override_missing_no_fallback
+                COMMAND nosp_ex_collection_loop --verify-all-levels
+                        --dataset "${CMAKE_BINARY_DIR}/fixtures/e09/absent.nospds"
+                WORKING_DIRECTORY "${CMAKE_SOURCE_DIR}")
+            set_tests_properties(e06_dataset_override_missing_no_fallback PROPERTIES
+                RESOURCE_LOCK e06_live_dataset
+                PASS_REGULAR_EXPRESSION "no fallback to the default dataset" FAIL_REGULAR_EXPRESSION "VERIFY OK"
+                LABELS "verify;examples")
+        endif()
     endif()
 
 endif()

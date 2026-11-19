@@ -1,0 +1,64 @@
+{
+ "high_depth_complexity": {
+  "mesh": "high_depth_complexity",
+  "gate": {
+   "ratio_vs_backface": 0.9983552631578947,
+   "ci_upper_vs_backface": 1.0452280277225052
+  },
+  "per_seed": [
+   {
+    "seed": 1337,
+    "ratio_vs_backface": 0.9983552631578947,
+    "ci_lower_vs_backface": 0.9584025956738769,
+    "ci_upper_vs_backface": 1.0452280277225052,
+    "ratio_vs_full": 1.0099833610648918,
+    "ci_upper_vs_full": 1.0508488491831567
+   }
+  ],
+  "backface_vs_full": {
+   "ratio": 1.0116472545757071,
+   "ci_lower": 0.9805510534846029,
+   "ci_upper": 1.0479469064682936,
+   "half_width": 0.03369792649184533
+  },
+  "control": {
+   "ratio": 1.0149750415973378,
+   "ci_lower": 0.9867104106666077,
+   "ci_upper": 1.0509337860780985,
+   "half_width": 0.032111687705745406
+  },
+  "control_problems": [
+   "high_depth_complexity (full copies): the A/A control's CI half-width is 3.211 %, above 0.500 %; the machine was too noisy, BLOCKED",
+   "high_depth_complexity (full copies): the A/A control's ratio is 1.014975, more than 0.250 % from 1; the timing favours one copy of the tree, BLOCKED"
+  ],
+  "kept_triangles": {
+   "full": 192.0,
+   "full_b": 192.0,
+   "backface": 141.61111111111111,
+   "net_seed1337": 60.44444444444444
+  },
+  "upload": {
+   "full": {
+    "entries": 1,
+    "mean_upload_ns": 510600.0
+   },
+   "full_b": {
+    "entries": 1,
+    "mean_upload_ns": 74200.0
+   },
+   "backface": {
+    "entries": 24,
+    "mean_upload_ns": 136554.16666666666
+   },
+   "net_seed1337": {
+    "entries": 24,
+    "mean_upload_ns": 165720.83333333334
+   }
+  },
+  "views": 108,
+  "full_served_views": 0,
+  "igpu": {
+   "error": "high_depth_complexity: --no-discrete run drew on NVIDIA GeForce RTX 3080 Laptop GPU/PCIe/SSE2, not the iGPU: the discrete-GPU exports are compiled into the tool"
+  }
+ }
+}

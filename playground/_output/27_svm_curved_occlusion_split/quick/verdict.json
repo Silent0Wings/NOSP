@@ -1,0 +1,237 @@
+{
+  "idea": "27_svm_curved_occlusion_split",
+  "verdict": "FAIL",
+  "exit_code": 4,
+  "gate": "G1c (02_audit, early stop): on every mesh (bunny and dragon_res4) the per-view curved fit must beat the planar depth oracle by >= 10 pp median S_ff at B = 0.0025 with median P <= B, p95 P <= 0.02, p99 P <= 0.05 and median S_ff >= 0.15, else FAIL (exit 4, nothing to learn over a plane). G2c (10_summary): PASS when every mesh x split x seed run of the deployed field has median P <= 0.0025, p95 P <= 0.02, p99 P <= 0.05, median S_ff >= 0.15, median S_ff >= the planar depth oracle's and >= both kNN visibility lookups' (k = 1, 8), all at the global tau; otherwise FAIL. The flow verdict is decided by G2c alone at 10_summary; the U2-U4 gates (G-Q, G3c, G-U3, G-U4) are reported per phase as context in the summary table, each PASS, FAIL or NOT_REACHED (with reason), and do not change the flow verdict.",
+  "passed": 0,
+  "total": 4,
+  "key_metrics": {
+    "g1c_delta_pp_bunny": 1.64090516,
+    "g1c_delta_pp_dragon_res4": 14.2298281
+  },
+  "mode": "quick",
+  "dataset": null,
+  "report": "10_summary/summary.md",
+  "detail": "every mesh x split x seed must satisfy median_P_cond <= 0.0025 and p95_P_cond <= 0.02 and p99_P_cond <= 0.05 and median_S_cond >= 0.15 and S_minus_plane >= 0 and S_minus_knn >= 0: 0/4 pass; later phases (context): G-Q parity NOT_REACHED; G-Q time (context, A4) NOT_REACHED; G3c NOT_REACHED; G-U3 counts NOT_REACHED; G-U3 GPU NOT_REACHED; G-U4 NOT_REACHED",
+  "finished_utc": "2026-11-04T02:26:48+00:00",
+  "provenance": {
+    "flow_sha256": "4b6a83cca96e4db90ba05db8d53504b9c1bced5f6248a81a84e01f85820a41a7",
+    "shared_sha256": "de2942cc3a582c67aa5a0933aba9b80d81a1bcd5da52775e54450cccc0f622fa",
+    "imported_sha256": {
+      "tools/training/onnx_provenance.py": "11f699af2323b1e19f5441bb0b12eea45961380bf69e7267ae930e050cb8b56a"
+    },
+    "git_commit": "8b1213a70845f67e9b499359120862771e817f0b",
+    "git_dirty": true,
+    "binaries": [
+      {
+        "path": "build/bin/nosp_svm_surface.exe",
+        "sha256": "f5e6535b2bb2e9a8d7229ad567568529dc4aee1faa06ba745b6b832092d24497",
+        "stage": "labels"
+      },
+      {
+        "path": "build/bin/nosp_svm_surface.exe",
+        "sha256": "f5e6535b2bb2e9a8d7229ad567568529dc4aee1faa06ba745b6b832092d24497",
+        "stage": "audit"
+      },
+      {
+        "path": "build/bin/nosp_svm_surface.exe",
+        "sha256": "f5e6535b2bb2e9a8d7229ad567568529dc4aee1faa06ba745b6b832092d24497",
+        "stage": "eval"
+      }
+    ],
+    "stages": [
+      {
+        "name": "labels",
+        "status": "ran",
+        "code_sha256": "e24c1004f0aa4e8ba5d1eb2ed919db1fafe40dcac9acc6b657fd3e661ddcda64",
+        "finished_utc": "2026-11-04T02:26:11+00:00"
+      },
+      {
+        "name": "audit",
+        "status": "ran",
+        "code_sha256": "e24c1004f0aa4e8ba5d1eb2ed919db1fafe40dcac9acc6b657fd3e661ddcda64",
+        "finished_utc": "2026-11-04T02:26:24+00:00"
+      },
+      {
+        "name": "train",
+        "status": "ran",
+        "code_sha256": "e24c1004f0aa4e8ba5d1eb2ed919db1fafe40dcac9acc6b657fd3e661ddcda64",
+        "finished_utc": "2026-11-04T02:26:38+00:00"
+      },
+      {
+        "name": "export",
+        "status": "ran",
+        "code_sha256": "e24c1004f0aa4e8ba5d1eb2ed919db1fafe40dcac9acc6b657fd3e661ddcda64",
+        "finished_utc": "2026-11-04T02:26:47+00:00"
+      },
+      {
+        "name": "eval",
+        "status": "ran",
+        "code_sha256": "e24c1004f0aa4e8ba5d1eb2ed919db1fafe40dcac9acc6b657fd3e661ddcda64",
+        "finished_utc": "2026-11-04T02:26:48+00:00"
+      },
+      {
+        "name": "query",
+        "status": "ran",
+        "code_sha256": "e24c1004f0aa4e8ba5d1eb2ed919db1fafe40dcac9acc6b657fd3e661ddcda64",
+        "finished_utc": "2026-11-04T02:26:48+00:00"
+      },
+      {
+        "name": "bench",
+        "status": "ran",
+        "code_sha256": "e24c1004f0aa4e8ba5d1eb2ed919db1fafe40dcac9acc6b657fd3e661ddcda64",
+        "finished_utc": "2026-11-04T02:26:48+00:00"
+      },
+      {
+        "name": "occluders",
+        "status": "ran",
+        "code_sha256": "e24c1004f0aa4e8ba5d1eb2ed919db1fafe40dcac9acc6b657fd3e661ddcda64",
+        "finished_utc": "2026-11-04T02:26:48+00:00"
+      },
+      {
+        "name": "envelope",
+        "status": "ran",
+        "code_sha256": "e24c1004f0aa4e8ba5d1eb2ed919db1fafe40dcac9acc6b657fd3e661ddcda64",
+        "finished_utc": "2026-11-04T02:26:48+00:00"
+      },
+      {
+        "name": "summary",
+        "status": "ran",
+        "code_sha256": "e24c1004f0aa4e8ba5d1eb2ed919db1fafe40dcac9acc6b657fd3e661ddcda64",
+        "finished_utc": "2026-11-04T02:26:48+00:00"
+      }
+    ],
+    "gate_spec": {
+      "G1c": {
+        "quantifier": "every",
+        "unit": "mesh",
+        "criteria": [
+          {
+            "metric": "median_delta_pp",
+            "op": ">=",
+            "threshold": 10.0
+          },
+          {
+            "metric": "median_P_curve",
+            "op": "<=",
+            "threshold": 0.0025
+          },
+          {
+            "metric": "p95_P_curve",
+            "op": "<=",
+            "threshold": 0.02
+          },
+          {
+            "metric": "p99_P_curve",
+            "op": "<=",
+            "threshold": 0.05
+          },
+          {
+            "metric": "median_S_curve_view",
+            "op": ">=",
+            "threshold": 0.15
+          }
+        ],
+        "quantifier_phrase": "on every mesh (bunny and dragon_res4) the per-view curved fit must beat",
+        "at_least": null,
+        "required_units": [
+          "bunny",
+          "dragon_res4"
+        ],
+        "min_units": 2,
+        "baseline": "planar depth oracle (exact max-S depth cut at the same budget, same views)",
+        "baseline_nested": true,
+        "model_scored": false,
+        "min_views_full": 256,
+        "min_seeds_full": 1,
+        "notes": "",
+        "describe": "every mesh, including bunny, dragon_res4: median_delta_pp >= 10 and median_P_curve <= 0.0025 and p95_P_curve <= 0.02 and p99_P_curve <= 0.05 and median_S_curve_view >= 0.15"
+      },
+      "G2c": {
+        "quantifier": "every",
+        "unit": "mesh x split x seed",
+        "criteria": [
+          {
+            "metric": "median_P_cond",
+            "op": "<=",
+            "threshold": 0.0025
+          },
+          {
+            "metric": "p95_P_cond",
+            "op": "<=",
+            "threshold": 0.02
+          },
+          {
+            "metric": "p99_P_cond",
+            "op": "<=",
+            "threshold": 0.05
+          },
+          {
+            "metric": "median_S_cond",
+            "op": ">=",
+            "threshold": 0.15
+          },
+          {
+            "metric": "S_minus_plane",
+            "op": ">=",
+            "threshold": 0.0
+          },
+          {
+            "metric": "S_minus_knn",
+            "op": ">=",
+            "threshold": 0.0
+          }
+        ],
+        "quantifier_phrase": "PASS when every mesh x split x seed run",
+        "at_least": null,
+        "required_units": [],
+        "min_units": 12,
+        "baseline": "planar depth oracle and kNN visibility lookup (k = 1, 8) on the same views",
+        "baseline_nested": true,
+        "model_scored": true,
+        "min_views_full": 256,
+        "min_seeds_full": 3,
+        "notes": "",
+        "describe": "every mesh x split x seed: median_P_cond <= 0.0025 and p95_P_cond <= 0.02 and p99_P_cond <= 0.05 and median_S_cond >= 0.15 and S_minus_plane >= 0 and S_minus_knn >= 0"
+      }
+    },
+    "units": {
+      "views": 48,
+      "seeds": null
+    },
+    "predictions": [
+      {
+        "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\27_svm_curved_occlusion_split\\quick\\05_eval\\bunny_cap_s1337\\eval_per_view.csv",
+        "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\27_svm_curved_occlusion_split\\quick\\03_train\\bunny_cap_s1337\\nosp_svm_surface.onnx",
+        "checkpoint": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\27_svm_curved_occlusion_split\\quick\\03_train\\bunny_cap_s1337\\field.nospfield",
+        "model_sha256": "47003a77ef28d0ad1c820262f499ec4d69ca4a1080a11f1d880a93a77620992e",
+        "train_dataset_sha256": "5d0ef05853fe78d49ca5a64a5892d15373fe9f5c48f3ac4d7d6da5f75847ce98",
+        "eval_dataset_sha256": "5d0ef05853fe78d49ca5a64a5892d15373fe9f5c48f3ac4d7d6da5f75847ce98"
+      },
+      {
+        "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\27_svm_curved_occlusion_split\\quick\\05_eval\\bunny_wedge_s1337\\eval_per_view.csv",
+        "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\27_svm_curved_occlusion_split\\quick\\03_train\\bunny_wedge_s1337\\nosp_svm_surface.onnx",
+        "checkpoint": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\27_svm_curved_occlusion_split\\quick\\03_train\\bunny_wedge_s1337\\field.nospfield",
+        "model_sha256": "f9f7c45adc1588b90021025bb178f822107d07ff0febcffe86abfead91682e3d",
+        "train_dataset_sha256": "5d0ef05853fe78d49ca5a64a5892d15373fe9f5c48f3ac4d7d6da5f75847ce98",
+        "eval_dataset_sha256": "5d0ef05853fe78d49ca5a64a5892d15373fe9f5c48f3ac4d7d6da5f75847ce98"
+      },
+      {
+        "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\27_svm_curved_occlusion_split\\quick\\05_eval\\dragon_res4_cap_s1337\\eval_per_view.csv",
+        "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\27_svm_curved_occlusion_split\\quick\\03_train\\dragon_res4_cap_s1337\\nosp_svm_surface.onnx",
+        "checkpoint": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\27_svm_curved_occlusion_split\\quick\\03_train\\dragon_res4_cap_s1337\\field.nospfield",
+        "model_sha256": "4360809e66ec41a46b080d9068d1480e59e1ff22744fd52409847042f517fe18",
+        "train_dataset_sha256": "64c356460e2fadb86f9ccb3e84b4eb02934915b35d97955e497d491596150621",
+        "eval_dataset_sha256": "64c356460e2fadb86f9ccb3e84b4eb02934915b35d97955e497d491596150621"
+      },
+      {
+        "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\27_svm_curved_occlusion_split\\quick\\05_eval\\dragon_res4_wedge_s1337\\eval_per_view.csv",
+        "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\27_svm_curved_occlusion_split\\quick\\03_train\\dragon_res4_wedge_s1337\\nosp_svm_surface.onnx",
+        "checkpoint": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\27_svm_curved_occlusion_split\\quick\\03_train\\dragon_res4_wedge_s1337\\field.nospfield",
+        "model_sha256": "a732930fdf04759944f76261d07c0d01ab73e0d06a47fe0b3f632700a5db733f",
+        "train_dataset_sha256": "64c356460e2fadb86f9ccb3e84b4eb02934915b35d97955e497d491596150621",
+        "eval_dataset_sha256": "64c356460e2fadb86f9ccb3e84b4eb02934915b35d97955e497d491596150621"
+      }
+    ]
+  }
+}

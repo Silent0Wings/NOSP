@@ -1,0 +1,43 @@
+{
+  "dataset": ".ignore\\benchmark_results\\model2_great_circle\\gc_256.nospds",
+  "path_kind": "great_circle",
+  "views": 256,
+  "path_mean_step_deg": 1.4062500000032223,
+  "distinct_best_axes": 2,
+  "best_axis_changes_along_path": 36,
+  "hparams": {
+    "epochs": 2000,
+    "lr": 0.003,
+    "hidden": 128,
+    "depth": 2,
+    "seed": 1337
+  },
+  "train": {
+    "epochs_trained": 1419,
+    "training_time_sec": 4.569395542144775,
+    "final_loss": 0.0002903465647250414,
+    "final_accuracy": 1.0,
+    "final_offset_mae": 0.004996367730200291,
+    "passed_memorization": true
+  },
+  "verify": {
+    "total_viewpoints": 256,
+    "misclassifications": 0,
+    "axis_accuracy": 1.0,
+    "offset_mae": 0.004996367264539003,
+    "offset_max_err": 0.04668372869491577,
+    "passed_accuracy_gate": true,
+    "passed_mae_gate": true,
+    "passed": true,
+    "depth_mae": 0.004608058836311102
+  },
+  "cost": {
+    "non_finite_cells": 0,
+    "mean_c_pred_over_c_best": 1.0021965921981961,
+    "mean_c_pred_over_c_sah": 0.9940148986306429,
+    "mean_c_best_over_c_sah": 0.9918371274564062
+  },
+  "memorization_targets_met": true,
+  "onnx": ".ignore\\benchmark_results\\model2_great_circle\\gc_256_e2000\\model2_path.onnx",
+  "file_size_mb": 0.1471843719482422
+}

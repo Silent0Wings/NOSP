@@ -1,0 +1,597 @@
+{
+  "idea": "69_classifier_onion_cache",
+  "verdict": "PASS",
+  "exit_code": 0,
+  "gate": "for every mesh (bunny, dragon_res4, dragon_res3), taking the worst of 3 training seeds: on the held-out unseen directions (cap_holdout), pooled merged cost / pooled SAH cost < 1, and the upper bound of its 95 % bootstrap CI, resampling whole directions, < 1",
+  "passed": 3,
+  "total": 3,
+  "key_metrics": {
+    "heldout_views_bunny_cap_holdout": 972.0,
+    "constant_cell_bunny_cap_holdout": 73.0,
+    "gate_direction_min_angle_to_idea51_deg": 1.267,
+    "heldout_views_bunny_interleaved": 648.0,
+    "constant_cell_bunny_interleaved": 73.0,
+    "heldout_views_dragon_res4_cap_holdout": 900.0,
+    "constant_cell_dragon_res4_cap_holdout": 18.0,
+    "heldout_views_dragon_res4_interleaved": 600.0,
+    "constant_cell_dragon_res4_interleaved": 18.0,
+    "heldout_views_dragon_res3_cap_holdout": 900.0,
+    "constant_cell_dragon_res3_cap_holdout": 19.0,
+    "heldout_views_dragon_res3_interleaved": 600.0,
+    "constant_cell_dragon_res3_interleaved": 19.0,
+    "parameters_classifier_bunny": 8353.0,
+    "parameters_classifier_dragon_res4": 8353.0,
+    "parameters_classifier_dragon_res3": 8353.0,
+    "hit_rate_bunny_cap_holdout_seed1337": 0.0,
+    "d_max_bunny_cap_holdout_seed1337": 0.27622,
+    "hit_rate_bunny_cap_holdout_seed7": 0.0,
+    "d_max_bunny_cap_holdout_seed7": 0.27622,
+    "hit_rate_bunny_cap_holdout_seed42": 0.07922,
+    "d_max_bunny_cap_holdout_seed42": 0.3463,
+    "hit_rate_bunny_interleaved_seed1337": 0.40586,
+    "d_max_bunny_interleaved_seed1337": 0.35006,
+    "hit_rate_bunny_interleaved_seed7": 0.0,
+    "hit_rate_bunny_interleaved_seed42": 0.0,
+    "hit_rate_dragon_res4_cap_holdout_seed1337": 0.04667,
+    "d_max_dragon_res4_cap_holdout_seed1337": 0.32487,
+    "hit_rate_dragon_res4_cap_holdout_seed7": 0.0,
+    "hit_rate_dragon_res4_cap_holdout_seed42": 0.03111,
+    "d_max_dragon_res4_cap_holdout_seed42": 0.30343,
+    "hit_rate_dragon_res4_interleaved_seed1337": 0.44,
+    "d_max_dragon_res4_interleaved_seed1337": 0.85253,
+    "hit_rate_dragon_res4_interleaved_seed7": 0.44167,
+    "d_max_dragon_res4_interleaved_seed7": 0.83152,
+    "hit_rate_dragon_res4_interleaved_seed42": 0.45,
+    "d_max_dragon_res4_interleaved_seed42": 0.66072,
+    "hit_rate_dragon_res3_cap_holdout_seed1337": 0.02333,
+    "d_max_dragon_res3_cap_holdout_seed1337": 0.30125,
+    "hit_rate_dragon_res3_cap_holdout_seed7": 0.13667,
+    "d_max_dragon_res3_cap_holdout_seed7": 0.42961,
+    "hit_rate_dragon_res3_cap_holdout_seed42": 0.02222,
+    "d_max_dragon_res3_cap_holdout_seed42": 0.30125,
+    "hit_rate_dragon_res3_interleaved_seed1337": 0.435,
+    "d_max_dragon_res3_interleaved_seed1337": 0.43944,
+    "hit_rate_dragon_res3_interleaved_seed7": 0.0,
+    "hit_rate_dragon_res3_interleaved_seed42": 0.0,
+    "constant_vs_sah_bunny_cap_holdout": 0.99958,
+    "merged_vs_sah_bunny_cap_holdout_seed1337": 0.99459,
+    "merged_vs_sah_ci_upper_bunny_cap_holdout_seed1337": 0.99542,
+    "classifier_vs_sah_bunny_cap_holdout_seed1337": 0.99459,
+    "merged_vs_sah_bunny_cap_holdout_seed7": 0.99641,
+    "merged_vs_sah_ci_upper_bunny_cap_holdout_seed7": 0.99729,
+    "classifier_vs_sah_bunny_cap_holdout_seed7": 0.99641,
+    "merged_vs_sah_bunny_cap_holdout_seed42": 0.99773,
+    "merged_vs_sah_ci_upper_bunny_cap_holdout_seed42": 0.99889,
+    "classifier_vs_sah_bunny_cap_holdout_seed42": 0.99773,
+    "constant_vs_sah_bunny_interleaved": 1.00029,
+    "merged_vs_sah_bunny_interleaved_seed1337": 0.98916,
+    "merged_vs_sah_ci_upper_bunny_interleaved_seed1337": 0.99164,
+    "classifier_vs_sah_bunny_interleaved_seed1337": 0.98916,
+    "merged_vs_sah_bunny_interleaved_seed7": 0.98937,
+    "merged_vs_sah_ci_upper_bunny_interleaved_seed7": 0.99188,
+    "classifier_vs_sah_bunny_interleaved_seed7": 0.98937,
+    "merged_vs_sah_bunny_interleaved_seed42": 0.98919,
+    "merged_vs_sah_ci_upper_bunny_interleaved_seed42": 0.99168,
+    "classifier_vs_sah_bunny_interleaved_seed42": 0.98919,
+    "constant_vs_sah_dragon_res4_cap_holdout": 0.97618,
+    "merged_vs_sah_dragon_res4_cap_holdout_seed1337": 0.9732,
+    "merged_vs_sah_ci_upper_dragon_res4_cap_holdout_seed1337": 0.97623,
+    "classifier_vs_sah_dragon_res4_cap_holdout_seed1337": 0.9732,
+    "merged_vs_sah_dragon_res4_cap_holdout_seed7": 0.97215,
+    "merged_vs_sah_ci_upper_dragon_res4_cap_holdout_seed7": 0.97487,
+    "classifier_vs_sah_dragon_res4_cap_holdout_seed7": 0.97215,
+    "merged_vs_sah_dragon_res4_cap_holdout_seed42": 0.97255,
+    "merged_vs_sah_ci_upper_dragon_res4_cap_holdout_seed42": 0.97543,
+    "classifier_vs_sah_dragon_res4_cap_holdout_seed42": 0.97254,
+    "constant_vs_sah_dragon_res4_interleaved": 0.97882,
+    "merged_vs_sah_dragon_res4_interleaved_seed1337": 0.96765,
+    "merged_vs_sah_ci_upper_dragon_res4_interleaved_seed1337": 0.97067,
+    "classifier_vs_sah_dragon_res4_interleaved_seed1337": 0.96763,
+    "merged_vs_sah_dragon_res4_interleaved_seed7": 0.96786,
+    "merged_vs_sah_ci_upper_dragon_res4_interleaved_seed7": 0.97089,
+    "classifier_vs_sah_dragon_res4_interleaved_seed7": 0.96784,
+    "merged_vs_sah_dragon_res4_interleaved_seed42": 0.96798,
+    "merged_vs_sah_ci_upper_dragon_res4_interleaved_seed42": 0.97104,
+    "classifier_vs_sah_dragon_res4_interleaved_seed42": 0.96798,
+    "constant_vs_sah_dragon_res3_cap_holdout": 0.98529,
+    "merged_vs_sah_dragon_res3_cap_holdout_seed1337": 0.98785,
+    "merged_vs_sah_ci_upper_dragon_res3_cap_holdout_seed1337": 0.98952,
+    "classifier_vs_sah_dragon_res3_cap_holdout_seed1337": 0.98784,
+    "merged_vs_sah_dragon_res3_cap_holdout_seed7": 0.9893,
+    "merged_vs_sah_ci_upper_dragon_res3_cap_holdout_seed7": 0.99126,
+    "classifier_vs_sah_dragon_res3_cap_holdout_seed7": 0.98934,
+    "merged_vs_sah_dragon_res3_cap_holdout_seed42": 0.98835,
+    "merged_vs_sah_ci_upper_dragon_res3_cap_holdout_seed42": 0.99016,
+    "classifier_vs_sah_dragon_res3_cap_holdout_seed42": 0.98835,
+    "constant_vs_sah_dragon_res3_interleaved": 0.99155,
+    "merged_vs_sah_dragon_res3_interleaved_seed1337": 0.98087,
+    "merged_vs_sah_ci_upper_dragon_res3_interleaved_seed1337": 0.98314,
+    "classifier_vs_sah_dragon_res3_interleaved_seed1337": 0.98087,
+    "merged_vs_sah_dragon_res3_interleaved_seed7": 0.9808,
+    "merged_vs_sah_ci_upper_dragon_res3_interleaved_seed7": 0.98303,
+    "classifier_vs_sah_dragon_res3_interleaved_seed7": 0.9808,
+    "merged_vs_sah_dragon_res3_interleaved_seed42": 0.9811,
+    "merged_vs_sah_ci_upper_dragon_res3_interleaved_seed42": 0.98337,
+    "classifier_vs_sah_dragon_res3_interleaved_seed42": 0.9811
+  },
+  "mode": "full",
+  "dataset": null,
+  "report": "07_summary/gate_summary.md",
+  "detail": "every mesh must satisfy ratio_vs_sah < 1 and ratio_vs_sah_ci_upper < 1: 3/3 pass; merged / SAH, worst seed per mesh: bunny/1337 0.9946; bunny/7 0.9964; bunny/42 0.9977; dragon_res4/1337 0.9732; dragon_res4/7 0.9722; dragon_res4/42 0.9726; dragon_res3/1337 0.9878; dragon_res3/7 0.9893; dragon_res3/42 0.9883. Gate frozen in .ignore/implementation/plan_merge_ideas_66_70.md (section 69, owner round 11), before any code or run",
+  "finished_utc": "2026-11-08T20:01:19+00:00",
+  "provenance": {
+    "flow_sha256": "d549cd8ef094b4bcd322c623710b1fce040496064fd0f3eaeba5373c4b3f0787",
+    "shared_sha256": "072c8a5de9c36a2acc64791e5e793683daaab082d753e8ad2f4403344ee955a2",
+    "imported_sha256": {
+      "tools/training/dataset_preprocessor.py": "fe55f231b7f8a926474c8538d699dd5cb0fbb9666230116afecabc2f589ab6f0",
+      "tools/training/nosp_schema.py": "09f63659c182a0c251c3ed7678c19d37e667b479657c21e0a621e58009eced6d",
+      "tools/training/onnx_provenance.py": "11f699af2323b1e19f5441bb0b12eea45961380bf69e7267ae930e050cb8b56a"
+    },
+    "git_commit": "1aa5cf569c6074c2c63448e02b937a235d3f3de9",
+    "git_dirty": true,
+    "hardware": {
+      "machine_id": "amd-5900hs-laptop",
+      "cpu": "AMD Ryzen 9 5900HS with Radeon Graphics",
+      "cores": 8,
+      "threads": 16,
+      "ram_gb": 31.4,
+      "os": "Microsoft Windows 11 Pro 10.0.26200",
+      "gpus": [
+        {
+          "name": "Meta Virtual Monitor",
+          "driver": "11.1.45.729"
+        },
+        {
+          "name": "NVIDIA GeForce RTX 3080 Laptop GPU",
+          "driver": "32.0.16.1088"
+        },
+        {
+          "name": "AMD Radeon(TM) Graphics",
+          "driver": "31.0.21924.61"
+        }
+      ],
+      "power_plan": "Performance",
+      "battery_status": 2
+    },
+    "binaries": [
+      {
+        "kind": "dataset",
+        "path": "playground/_cache/datasets/bunny_v1080_r64_seed1337_shells0.4-0.6-1-2-4-8.nospds",
+        "sha256": "5f7f74194380e35affbd363987baced1ff400023364def0c1b55713b7abf3e8c",
+        "generator": "build/bin/nosp_datagen.exe",
+        "generator_sha256": "425c141c75cae0891210c0655d7541c44fc77960fe026352b7f8d1ae41872875",
+        "source": "cached",
+        "stage": "datagen"
+      },
+      {
+        "kind": "dataset",
+        "path": "playground/_cache/datasets/dragon_res4_v1000_r64_seed1337_shells0.4-0.6-1-2-4-8.nospds",
+        "sha256": "60ebdedb3f3f9ed5ab0ebf94bb9d7d4fb1931307515574a304667a195ddbde26",
+        "generator": "build/bin/nosp_datagen.exe",
+        "generator_sha256": "425c141c75cae0891210c0655d7541c44fc77960fe026352b7f8d1ae41872875",
+        "source": "cached",
+        "stage": "datagen"
+      },
+      {
+        "kind": "dataset",
+        "path": "playground/_cache/datasets/dragon_res3_v1000_r64_seed1337_shells0.4-0.6-1-2-4-8.nospds",
+        "sha256": "9f2140b12dc342157facc706bcf41e618e5feee5ce1eb75a55d500dc976f3b90",
+        "generator": "build/bin/nosp_datagen.exe",
+        "generator_sha256": "425c141c75cae0891210c0655d7541c44fc77960fe026352b7f8d1ae41872875",
+        "source": "cached",
+        "stage": "datagen"
+      },
+      {
+        "path": "build/bin/nosp_datagen.exe",
+        "sha256": "425c141c75cae0891210c0655d7541c44fc77960fe026352b7f8d1ae41872875",
+        "stage": "prepare"
+      },
+      {
+        "path": "build/bin/nosp_pred_eval.exe",
+        "sha256": "9c8dc9dcc25dd1bd4c4a44c03647e940f4d278d92d2acab60ca82f85ac1bca35",
+        "stage": "score"
+      }
+    ],
+    "stages": [
+      {
+        "name": "datagen",
+        "status": "ran",
+        "code_sha256": "a681e234a3e2ea05b54fc00caf8f80a2d76a27351b71736602e7db7474a93aff",
+        "finished_utc": "2026-11-08T19:48:26+00:00"
+      },
+      {
+        "name": "prepare",
+        "status": "ran",
+        "code_sha256": "a681e234a3e2ea05b54fc00caf8f80a2d76a27351b71736602e7db7474a93aff",
+        "finished_utc": "2026-11-08T19:48:26+00:00"
+      },
+      {
+        "name": "train",
+        "status": "ran",
+        "code_sha256": "a681e234a3e2ea05b54fc00caf8f80a2d76a27351b71736602e7db7474a93aff",
+        "finished_utc": "2026-11-08T19:50:33+00:00"
+      },
+      {
+        "name": "picks",
+        "status": "ran",
+        "code_sha256": "a681e234a3e2ea05b54fc00caf8f80a2d76a27351b71736602e7db7474a93aff",
+        "finished_utc": "2026-11-08T19:50:35+00:00"
+      },
+      {
+        "name": "merge",
+        "status": "ran",
+        "code_sha256": "a681e234a3e2ea05b54fc00caf8f80a2d76a27351b71736602e7db7474a93aff",
+        "finished_utc": "2026-11-08T19:51:09+00:00"
+      },
+      {
+        "name": "score",
+        "status": "ran",
+        "code_sha256": "a681e234a3e2ea05b54fc00caf8f80a2d76a27351b71736602e7db7474a93aff",
+        "finished_utc": "2026-11-08T20:01:11+00:00"
+      },
+      {
+        "name": "summary",
+        "status": "ran",
+        "code_sha256": "a681e234a3e2ea05b54fc00caf8f80a2d76a27351b71736602e7db7474a93aff",
+        "finished_utc": "2026-11-08T20:01:11+00:00"
+      }
+    ],
+    "gate_spec": {
+      "quantifier": "every",
+      "unit": "mesh",
+      "criteria": [
+        {
+          "metric": "ratio_vs_sah",
+          "op": "<",
+          "threshold": 1.0
+        },
+        {
+          "metric": "ratio_vs_sah_ci_upper",
+          "op": "<",
+          "threshold": 1.0
+        }
+      ],
+      "quantifier_phrase": "for every mesh (bunny, dragon_res4, dragon_res3)",
+      "at_least": null,
+      "required_units": [],
+      "min_units": 3,
+      "baseline": "SAH, traced by nosp_pred_eval on the same views and rays; the classifier alone, the best constant cell and the hit rate are reported beside it",
+      "baseline_nested": true,
+      "model_scored": true,
+      "min_views_full": 256,
+      "min_seeds_full": 3,
+      "notes": "pooled nosp_pred_eval pred_cost / sah_cost_rebuilt over the cap_holdout held-out views, per mesh, with the worst of 3 training seeds; interleaved reported, not gated; frozen in plan_merge_ideas_66_70.md section 69",
+      "describe": "every mesh: ratio_vs_sah < 1 and ratio_vs_sah_ci_upper < 1"
+    },
+    "units": {
+      "views": null,
+      "seeds": 3
+    },
+    "predictions": [
+      {
+        "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\69_classifier_onion_cache\\full\\06_score\\bunny_cap_holdout_seed1337_classifier.csv",
+        "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\69_classifier_onion_cache\\full\\03_train\\bunny\\cap_holdout\\seed1337\\model.onnx",
+        "mode": "root",
+        "rows": 972,
+        "model_sha256": "a97607062a1ecc1a80ab6690aac209fc15e776a931b081b051b33119fac65e64",
+        "train_dataset_sha256": "5f7f74194380e35affbd363987baced1ff400023364def0c1b55713b7abf3e8c",
+        "eval_dataset_sha256": "5f7f74194380e35affbd363987baced1ff400023364def0c1b55713b7abf3e8c"
+      },
+      {
+        "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\69_classifier_onion_cache\\full\\06_score\\bunny_cap_holdout_seed1337_merged.csv",
+        "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\69_classifier_onion_cache\\full\\03_train\\bunny\\cap_holdout\\seed1337\\model.onnx",
+        "mode": "root",
+        "rows": 972,
+        "model_sha256": "a97607062a1ecc1a80ab6690aac209fc15e776a931b081b051b33119fac65e64",
+        "train_dataset_sha256": "5f7f74194380e35affbd363987baced1ff400023364def0c1b55713b7abf3e8c",
+        "eval_dataset_sha256": "5f7f74194380e35affbd363987baced1ff400023364def0c1b55713b7abf3e8c"
+      },
+      {
+        "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\69_classifier_onion_cache\\full\\06_score\\bunny_cap_holdout_seed7_classifier.csv",
+        "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\69_classifier_onion_cache\\full\\03_train\\bunny\\cap_holdout\\seed7\\model.onnx",
+        "mode": "root",
+        "rows": 972,
+        "model_sha256": "5e9a6fde9056d8e1bd8f41b6e4d9f23e0227d3038f8b4da758df85f91f7ed0e8",
+        "train_dataset_sha256": "5f7f74194380e35affbd363987baced1ff400023364def0c1b55713b7abf3e8c",
+        "eval_dataset_sha256": "5f7f74194380e35affbd363987baced1ff400023364def0c1b55713b7abf3e8c"
+      },
+      {
+        "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\69_classifier_onion_cache\\full\\06_score\\bunny_cap_holdout_seed7_merged.csv",
+        "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\69_classifier_onion_cache\\full\\03_train\\bunny\\cap_holdout\\seed7\\model.onnx",
+        "mode": "root",
+        "rows": 972,
+        "model_sha256": "5e9a6fde9056d8e1bd8f41b6e4d9f23e0227d3038f8b4da758df85f91f7ed0e8",
+        "train_dataset_sha256": "5f7f74194380e35affbd363987baced1ff400023364def0c1b55713b7abf3e8c",
+        "eval_dataset_sha256": "5f7f74194380e35affbd363987baced1ff400023364def0c1b55713b7abf3e8c"
+      },
+      {
+        "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\69_classifier_onion_cache\\full\\06_score\\bunny_cap_holdout_seed42_classifier.csv",
+        "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\69_classifier_onion_cache\\full\\03_train\\bunny\\cap_holdout\\seed42\\model.onnx",
+        "mode": "root",
+        "rows": 972,
+        "model_sha256": "174c2cf402d5e8205841a65c7eecee94f7e73a5155d0c58c183e372fa71a185a",
+        "train_dataset_sha256": "5f7f74194380e35affbd363987baced1ff400023364def0c1b55713b7abf3e8c",
+        "eval_dataset_sha256": "5f7f74194380e35affbd363987baced1ff400023364def0c1b55713b7abf3e8c"
+      },
+      {
+        "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\69_classifier_onion_cache\\full\\06_score\\bunny_cap_holdout_seed42_merged.csv",
+        "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\69_classifier_onion_cache\\full\\03_train\\bunny\\cap_holdout\\seed42\\model.onnx",
+        "mode": "root",
+        "rows": 972,
+        "model_sha256": "174c2cf402d5e8205841a65c7eecee94f7e73a5155d0c58c183e372fa71a185a",
+        "train_dataset_sha256": "5f7f74194380e35affbd363987baced1ff400023364def0c1b55713b7abf3e8c",
+        "eval_dataset_sha256": "5f7f74194380e35affbd363987baced1ff400023364def0c1b55713b7abf3e8c"
+      },
+      {
+        "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\69_classifier_onion_cache\\full\\06_score\\bunny_interleaved_seed1337_classifier.csv",
+        "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\69_classifier_onion_cache\\full\\03_train\\bunny\\interleaved\\seed1337\\model.onnx",
+        "mode": "root",
+        "rows": 648,
+        "model_sha256": "23c08dd57375fe94b9c563dcae0b62990c65cdb05806ff2e4aa5e2c342367421",
+        "train_dataset_sha256": "5f7f74194380e35affbd363987baced1ff400023364def0c1b55713b7abf3e8c",
+        "eval_dataset_sha256": "5f7f74194380e35affbd363987baced1ff400023364def0c1b55713b7abf3e8c"
+      },
+      {
+        "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\69_classifier_onion_cache\\full\\06_score\\bunny_interleaved_seed1337_merged.csv",
+        "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\69_classifier_onion_cache\\full\\03_train\\bunny\\interleaved\\seed1337\\model.onnx",
+        "mode": "root",
+        "rows": 648,
+        "model_sha256": "23c08dd57375fe94b9c563dcae0b62990c65cdb05806ff2e4aa5e2c342367421",
+        "train_dataset_sha256": "5f7f74194380e35affbd363987baced1ff400023364def0c1b55713b7abf3e8c",
+        "eval_dataset_sha256": "5f7f74194380e35affbd363987baced1ff400023364def0c1b55713b7abf3e8c"
+      },
+      {
+        "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\69_classifier_onion_cache\\full\\06_score\\bunny_interleaved_seed7_classifier.csv",
+        "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\69_classifier_onion_cache\\full\\03_train\\bunny\\interleaved\\seed7\\model.onnx",
+        "mode": "root",
+        "rows": 648,
+        "model_sha256": "22fd17e3c847c1c069a7b17905362c5f6ad2578280d9587474c261ef96e1b2bb",
+        "train_dataset_sha256": "5f7f74194380e35affbd363987baced1ff400023364def0c1b55713b7abf3e8c",
+        "eval_dataset_sha256": "5f7f74194380e35affbd363987baced1ff400023364def0c1b55713b7abf3e8c"
+      },
+      {
+        "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\69_classifier_onion_cache\\full\\06_score\\bunny_interleaved_seed7_merged.csv",
+        "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\69_classifier_onion_cache\\full\\03_train\\bunny\\interleaved\\seed7\\model.onnx",
+        "mode": "root",
+        "rows": 648,
+        "model_sha256": "22fd17e3c847c1c069a7b17905362c5f6ad2578280d9587474c261ef96e1b2bb",
+        "train_dataset_sha256": "5f7f74194380e35affbd363987baced1ff400023364def0c1b55713b7abf3e8c",
+        "eval_dataset_sha256": "5f7f74194380e35affbd363987baced1ff400023364def0c1b55713b7abf3e8c"
+      },
+      {
+        "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\69_classifier_onion_cache\\full\\06_score\\bunny_interleaved_seed42_classifier.csv",
+        "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\69_classifier_onion_cache\\full\\03_train\\bunny\\interleaved\\seed42\\model.onnx",
+        "mode": "root",
+        "rows": 648,
+        "model_sha256": "d65ae7c02767022a42b32f85f180a17cbe61a12bcfb22f1392765ca66f9d0404",
+        "train_dataset_sha256": "5f7f74194380e35affbd363987baced1ff400023364def0c1b55713b7abf3e8c",
+        "eval_dataset_sha256": "5f7f74194380e35affbd363987baced1ff400023364def0c1b55713b7abf3e8c"
+      },
+      {
+        "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\69_classifier_onion_cache\\full\\06_score\\bunny_interleaved_seed42_merged.csv",
+        "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\69_classifier_onion_cache\\full\\03_train\\bunny\\interleaved\\seed42\\model.onnx",
+        "mode": "root",
+        "rows": 648,
+        "model_sha256": "d65ae7c02767022a42b32f85f180a17cbe61a12bcfb22f1392765ca66f9d0404",
+        "train_dataset_sha256": "5f7f74194380e35affbd363987baced1ff400023364def0c1b55713b7abf3e8c",
+        "eval_dataset_sha256": "5f7f74194380e35affbd363987baced1ff400023364def0c1b55713b7abf3e8c"
+      },
+      {
+        "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\69_classifier_onion_cache\\full\\06_score\\dragon_res4_cap_holdout_seed1337_classifier.csv",
+        "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\69_classifier_onion_cache\\full\\03_train\\dragon_res4\\cap_holdout\\seed1337\\model.onnx",
+        "mode": "root",
+        "rows": 900,
+        "model_sha256": "fc2e5309cb04e2b338ce218c8ccc5ee11fb475fa728b9678bdf8ac25fa706c28",
+        "train_dataset_sha256": "60ebdedb3f3f9ed5ab0ebf94bb9d7d4fb1931307515574a304667a195ddbde26",
+        "eval_dataset_sha256": "60ebdedb3f3f9ed5ab0ebf94bb9d7d4fb1931307515574a304667a195ddbde26"
+      },
+      {
+        "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\69_classifier_onion_cache\\full\\06_score\\dragon_res4_cap_holdout_seed1337_merged.csv",
+        "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\69_classifier_onion_cache\\full\\03_train\\dragon_res4\\cap_holdout\\seed1337\\model.onnx",
+        "mode": "root",
+        "rows": 900,
+        "model_sha256": "fc2e5309cb04e2b338ce218c8ccc5ee11fb475fa728b9678bdf8ac25fa706c28",
+        "train_dataset_sha256": "60ebdedb3f3f9ed5ab0ebf94bb9d7d4fb1931307515574a304667a195ddbde26",
+        "eval_dataset_sha256": "60ebdedb3f3f9ed5ab0ebf94bb9d7d4fb1931307515574a304667a195ddbde26"
+      },
+      {
+        "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\69_classifier_onion_cache\\full\\06_score\\dragon_res4_cap_holdout_seed7_classifier.csv",
+        "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\69_classifier_onion_cache\\full\\03_train\\dragon_res4\\cap_holdout\\seed7\\model.onnx",
+        "mode": "root",
+        "rows": 900,
+        "model_sha256": "da02e3a504a7fb5608a3a894fdc8b9698df5ff88d75b5285b9447bcfd0b6aa0b",
+        "train_dataset_sha256": "60ebdedb3f3f9ed5ab0ebf94bb9d7d4fb1931307515574a304667a195ddbde26",
+        "eval_dataset_sha256": "60ebdedb3f3f9ed5ab0ebf94bb9d7d4fb1931307515574a304667a195ddbde26"
+      },
+      {
+        "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\69_classifier_onion_cache\\full\\06_score\\dragon_res4_cap_holdout_seed7_merged.csv",
+        "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\69_classifier_onion_cache\\full\\03_train\\dragon_res4\\cap_holdout\\seed7\\model.onnx",
+        "mode": "root",
+        "rows": 900,
+        "model_sha256": "da02e3a504a7fb5608a3a894fdc8b9698df5ff88d75b5285b9447bcfd0b6aa0b",
+        "train_dataset_sha256": "60ebdedb3f3f9ed5ab0ebf94bb9d7d4fb1931307515574a304667a195ddbde26",
+        "eval_dataset_sha256": "60ebdedb3f3f9ed5ab0ebf94bb9d7d4fb1931307515574a304667a195ddbde26"
+      },
+      {
+        "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\69_classifier_onion_cache\\full\\06_score\\dragon_res4_cap_holdout_seed42_classifier.csv",
+        "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\69_classifier_onion_cache\\full\\03_train\\dragon_res4\\cap_holdout\\seed42\\model.onnx",
+        "mode": "root",
+        "rows": 900,
+        "model_sha256": "caaf1dd68a93587e446714d6a6911501a60331c94e070fac71694f011dc24739",
+        "train_dataset_sha256": "60ebdedb3f3f9ed5ab0ebf94bb9d7d4fb1931307515574a304667a195ddbde26",
+        "eval_dataset_sha256": "60ebdedb3f3f9ed5ab0ebf94bb9d7d4fb1931307515574a304667a195ddbde26"
+      },
+      {
+        "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\69_classifier_onion_cache\\full\\06_score\\dragon_res4_cap_holdout_seed42_merged.csv",
+        "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\69_classifier_onion_cache\\full\\03_train\\dragon_res4\\cap_holdout\\seed42\\model.onnx",
+        "mode": "root",
+        "rows": 900,
+        "model_sha256": "caaf1dd68a93587e446714d6a6911501a60331c94e070fac71694f011dc24739",
+        "train_dataset_sha256": "60ebdedb3f3f9ed5ab0ebf94bb9d7d4fb1931307515574a304667a195ddbde26",
+        "eval_dataset_sha256": "60ebdedb3f3f9ed5ab0ebf94bb9d7d4fb1931307515574a304667a195ddbde26"
+      },
+      {
+        "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\69_classifier_onion_cache\\full\\06_score\\dragon_res4_interleaved_seed1337_classifier.csv",
+        "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\69_classifier_onion_cache\\full\\03_train\\dragon_res4\\interleaved\\seed1337\\model.onnx",
+        "mode": "root",
+        "rows": 600,
+        "model_sha256": "767e92077c8ced2e9eea26a0dc23340925c6b7080d8b75f9cf7766d6c2489d13",
+        "train_dataset_sha256": "60ebdedb3f3f9ed5ab0ebf94bb9d7d4fb1931307515574a304667a195ddbde26",
+        "eval_dataset_sha256": "60ebdedb3f3f9ed5ab0ebf94bb9d7d4fb1931307515574a304667a195ddbde26"
+      },
+      {
+        "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\69_classifier_onion_cache\\full\\06_score\\dragon_res4_interleaved_seed1337_merged.csv",
+        "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\69_classifier_onion_cache\\full\\03_train\\dragon_res4\\interleaved\\seed1337\\model.onnx",
+        "mode": "root",
+        "rows": 600,
+        "model_sha256": "767e92077c8ced2e9eea26a0dc23340925c6b7080d8b75f9cf7766d6c2489d13",
+        "train_dataset_sha256": "60ebdedb3f3f9ed5ab0ebf94bb9d7d4fb1931307515574a304667a195ddbde26",
+        "eval_dataset_sha256": "60ebdedb3f3f9ed5ab0ebf94bb9d7d4fb1931307515574a304667a195ddbde26"
+      },
+      {
+        "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\69_classifier_onion_cache\\full\\06_score\\dragon_res4_interleaved_seed7_classifier.csv",
+        "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\69_classifier_onion_cache\\full\\03_train\\dragon_res4\\interleaved\\seed7\\model.onnx",
+        "mode": "root",
+        "rows": 600,
+        "model_sha256": "31853ba47c8957a1ad306e4d1d263f6d1d4abed8c363257130d72033b92f446f",
+        "train_dataset_sha256": "60ebdedb3f3f9ed5ab0ebf94bb9d7d4fb1931307515574a304667a195ddbde26",
+        "eval_dataset_sha256": "60ebdedb3f3f9ed5ab0ebf94bb9d7d4fb1931307515574a304667a195ddbde26"
+      },
+      {
+        "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\69_classifier_onion_cache\\full\\06_score\\dragon_res4_interleaved_seed7_merged.csv",
+        "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\69_classifier_onion_cache\\full\\03_train\\dragon_res4\\interleaved\\seed7\\model.onnx",
+        "mode": "root",
+        "rows": 600,
+        "model_sha256": "31853ba47c8957a1ad306e4d1d263f6d1d4abed8c363257130d72033b92f446f",
+        "train_dataset_sha256": "60ebdedb3f3f9ed5ab0ebf94bb9d7d4fb1931307515574a304667a195ddbde26",
+        "eval_dataset_sha256": "60ebdedb3f3f9ed5ab0ebf94bb9d7d4fb1931307515574a304667a195ddbde26"
+      },
+      {
+        "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\69_classifier_onion_cache\\full\\06_score\\dragon_res4_interleaved_seed42_classifier.csv",
+        "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\69_classifier_onion_cache\\full\\03_train\\dragon_res4\\interleaved\\seed42\\model.onnx",
+        "mode": "root",
+        "rows": 600,
+        "model_sha256": "9b81bf5ef2b5d9d317cd1f0e114a13809edf05184735af036c6d2b21201d91f6",
+        "train_dataset_sha256": "60ebdedb3f3f9ed5ab0ebf94bb9d7d4fb1931307515574a304667a195ddbde26",
+        "eval_dataset_sha256": "60ebdedb3f3f9ed5ab0ebf94bb9d7d4fb1931307515574a304667a195ddbde26"
+      },
+      {
+        "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\69_classifier_onion_cache\\full\\06_score\\dragon_res4_interleaved_seed42_merged.csv",
+        "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\69_classifier_onion_cache\\full\\03_train\\dragon_res4\\interleaved\\seed42\\model.onnx",
+        "mode": "root",
+        "rows": 600,
+        "model_sha256": "9b81bf5ef2b5d9d317cd1f0e114a13809edf05184735af036c6d2b21201d91f6",
+        "train_dataset_sha256": "60ebdedb3f3f9ed5ab0ebf94bb9d7d4fb1931307515574a304667a195ddbde26",
+        "eval_dataset_sha256": "60ebdedb3f3f9ed5ab0ebf94bb9d7d4fb1931307515574a304667a195ddbde26"
+      },
+      {
+        "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\69_classifier_onion_cache\\full\\06_score\\dragon_res3_cap_holdout_seed1337_classifier.csv",
+        "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\69_classifier_onion_cache\\full\\03_train\\dragon_res3\\cap_holdout\\seed1337\\model.onnx",
+        "mode": "root",
+        "rows": 900,
+        "model_sha256": "cf361156959a15e776f629f413861249fba2cb8768bcab827a14b19dd0960faf",
+        "train_dataset_sha256": "9f2140b12dc342157facc706bcf41e618e5feee5ce1eb75a55d500dc976f3b90",
+        "eval_dataset_sha256": "9f2140b12dc342157facc706bcf41e618e5feee5ce1eb75a55d500dc976f3b90"
+      },
+      {
+        "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\69_classifier_onion_cache\\full\\06_score\\dragon_res3_cap_holdout_seed1337_merged.csv",
+        "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\69_classifier_onion_cache\\full\\03_train\\dragon_res3\\cap_holdout\\seed1337\\model.onnx",
+        "mode": "root",
+        "rows": 900,
+        "model_sha256": "cf361156959a15e776f629f413861249fba2cb8768bcab827a14b19dd0960faf",
+        "train_dataset_sha256": "9f2140b12dc342157facc706bcf41e618e5feee5ce1eb75a55d500dc976f3b90",
+        "eval_dataset_sha256": "9f2140b12dc342157facc706bcf41e618e5feee5ce1eb75a55d500dc976f3b90"
+      },
+      {
+        "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\69_classifier_onion_cache\\full\\06_score\\dragon_res3_cap_holdout_seed7_classifier.csv",
+        "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\69_classifier_onion_cache\\full\\03_train\\dragon_res3\\cap_holdout\\seed7\\model.onnx",
+        "mode": "root",
+        "rows": 900,
+        "model_sha256": "463dd76e0355f020ad00d8f230c28c249c688c044cf0b90f8a85bd9874817e2f",
+        "train_dataset_sha256": "9f2140b12dc342157facc706bcf41e618e5feee5ce1eb75a55d500dc976f3b90",
+        "eval_dataset_sha256": "9f2140b12dc342157facc706bcf41e618e5feee5ce1eb75a55d500dc976f3b90"
+      },
+      {
+        "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\69_classifier_onion_cache\\full\\06_score\\dragon_res3_cap_holdout_seed7_merged.csv",
+        "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\69_classifier_onion_cache\\full\\03_train\\dragon_res3\\cap_holdout\\seed7\\model.onnx",
+        "mode": "root",
+        "rows": 900,
+        "model_sha256": "463dd76e0355f020ad00d8f230c28c249c688c044cf0b90f8a85bd9874817e2f",
+        "train_dataset_sha256": "9f2140b12dc342157facc706bcf41e618e5feee5ce1eb75a55d500dc976f3b90",
+        "eval_dataset_sha256": "9f2140b12dc342157facc706bcf41e618e5feee5ce1eb75a55d500dc976f3b90"
+      },
+      {
+        "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\69_classifier_onion_cache\\full\\06_score\\dragon_res3_cap_holdout_seed42_classifier.csv",
+        "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\69_classifier_onion_cache\\full\\03_train\\dragon_res3\\cap_holdout\\seed42\\model.onnx",
+        "mode": "root",
+        "rows": 900,
+        "model_sha256": "2ca40962f3aeead7633507a5d95fd80d64cc2f476043a12b5aac3ffabc585338",
+        "train_dataset_sha256": "9f2140b12dc342157facc706bcf41e618e5feee5ce1eb75a55d500dc976f3b90",
+        "eval_dataset_sha256": "9f2140b12dc342157facc706bcf41e618e5feee5ce1eb75a55d500dc976f3b90"
+      },
+      {
+        "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\69_classifier_onion_cache\\full\\06_score\\dragon_res3_cap_holdout_seed42_merged.csv",
+        "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\69_classifier_onion_cache\\full\\03_train\\dragon_res3\\cap_holdout\\seed42\\model.onnx",
+        "mode": "root",
+        "rows": 900,
+        "model_sha256": "2ca40962f3aeead7633507a5d95fd80d64cc2f476043a12b5aac3ffabc585338",
+        "train_dataset_sha256": "9f2140b12dc342157facc706bcf41e618e5feee5ce1eb75a55d500dc976f3b90",
+        "eval_dataset_sha256": "9f2140b12dc342157facc706bcf41e618e5feee5ce1eb75a55d500dc976f3b90"
+      },
+      {
+        "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\69_classifier_onion_cache\\full\\06_score\\dragon_res3_interleaved_seed1337_classifier.csv",
+        "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\69_classifier_onion_cache\\full\\03_train\\dragon_res3\\interleaved\\seed1337\\model.onnx",
+        "mode": "root",
+        "rows": 600,
+        "model_sha256": "5a35389126c234cef43c66e2dc638855fa3fc3c433b3bd72484d2de60c9a5e6f",
+        "train_dataset_sha256": "9f2140b12dc342157facc706bcf41e618e5feee5ce1eb75a55d500dc976f3b90",
+        "eval_dataset_sha256": "9f2140b12dc342157facc706bcf41e618e5feee5ce1eb75a55d500dc976f3b90"
+      },
+      {
+        "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\69_classifier_onion_cache\\full\\06_score\\dragon_res3_interleaved_seed1337_merged.csv",
+        "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\69_classifier_onion_cache\\full\\03_train\\dragon_res3\\interleaved\\seed1337\\model.onnx",
+        "mode": "root",
+        "rows": 600,
+        "model_sha256": "5a35389126c234cef43c66e2dc638855fa3fc3c433b3bd72484d2de60c9a5e6f",
+        "train_dataset_sha256": "9f2140b12dc342157facc706bcf41e618e5feee5ce1eb75a55d500dc976f3b90",
+        "eval_dataset_sha256": "9f2140b12dc342157facc706bcf41e618e5feee5ce1eb75a55d500dc976f3b90"
+      },
+      {
+        "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\69_classifier_onion_cache\\full\\06_score\\dragon_res3_interleaved_seed7_classifier.csv",
+        "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\69_classifier_onion_cache\\full\\03_train\\dragon_res3\\interleaved\\seed7\\model.onnx",
+        "mode": "root",
+        "rows": 600,
+        "model_sha256": "31851f2a786043e64bd44b49b79cd31e89c28891ea346ace0f55b9a88ed7df74",
+        "train_dataset_sha256": "9f2140b12dc342157facc706bcf41e618e5feee5ce1eb75a55d500dc976f3b90",
+        "eval_dataset_sha256": "9f2140b12dc342157facc706bcf41e618e5feee5ce1eb75a55d500dc976f3b90"
+      },
+      {
+        "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\69_classifier_onion_cache\\full\\06_score\\dragon_res3_interleaved_seed7_merged.csv",
+        "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\69_classifier_onion_cache\\full\\03_train\\dragon_res3\\interleaved\\seed7\\model.onnx",
+        "mode": "root",
+        "rows": 600,
+        "model_sha256": "31851f2a786043e64bd44b49b79cd31e89c28891ea346ace0f55b9a88ed7df74",
+        "train_dataset_sha256": "9f2140b12dc342157facc706bcf41e618e5feee5ce1eb75a55d500dc976f3b90",
+        "eval_dataset_sha256": "9f2140b12dc342157facc706bcf41e618e5feee5ce1eb75a55d500dc976f3b90"
+      },
+      {
+        "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\69_classifier_onion_cache\\full\\06_score\\dragon_res3_interleaved_seed42_classifier.csv",
+        "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\69_classifier_onion_cache\\full\\03_train\\dragon_res3\\interleaved\\seed42\\model.onnx",
+        "mode": "root",
+        "rows": 600,
+        "model_sha256": "643af9e19788ffa232aaa31df349b5eef1f13d3f3dd84800a8c7fc723dd9f9eb",
+        "train_dataset_sha256": "9f2140b12dc342157facc706bcf41e618e5feee5ce1eb75a55d500dc976f3b90",
+        "eval_dataset_sha256": "9f2140b12dc342157facc706bcf41e618e5feee5ce1eb75a55d500dc976f3b90"
+      },
+      {
+        "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\69_classifier_onion_cache\\full\\06_score\\dragon_res3_interleaved_seed42_merged.csv",
+        "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\69_classifier_onion_cache\\full\\03_train\\dragon_res3\\interleaved\\seed42\\model.onnx",
+        "mode": "root",
+        "rows": 600,
+        "model_sha256": "643af9e19788ffa232aaa31df349b5eef1f13d3f3dd84800a8c7fc723dd9f9eb",
+        "train_dataset_sha256": "9f2140b12dc342157facc706bcf41e618e5feee5ce1eb75a55d500dc976f3b90",
+        "eval_dataset_sha256": "9f2140b12dc342157facc706bcf41e618e5feee5ce1eb75a55d500dc976f3b90"
+      }
+    ]
+  }
+}

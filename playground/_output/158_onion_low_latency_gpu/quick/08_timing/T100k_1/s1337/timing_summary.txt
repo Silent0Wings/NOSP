@@ -1,0 +1,8 @@
+renderer NVIDIA_GeForce_RTX_3080_Laptop_GPU/PCIe/SSE2; frames 240; groups 1464; triangles 92507; passes 5
+arm whole: wall p50 39300 ns, p95 49100 ns, p99 68700 ns, mean gpu 18561 ns; kinds hit 0.0000, anchor-empty 0.0000, miss 0.0000; mean kept triangles 92507.0 of 92507; cells differing from the reference: 0 over 0 frames
+arm whole_b: wall p50 39200 ns, p95 47300 ns, p99 58300 ns, mean gpu 18234 ns; kinds hit 0.0000, anchor-empty 0.0000, miss 0.0000; mean kept triangles 92507.0 of 92507; cells differing from the reference: 0 over 0 frames
+arm fixed: wall p50 28200 ns, p95 33800 ns, p99 44900 ns, mean gpu 6847 ns; kinds hit 0.0000, anchor-empty 0.0000, miss 0.0000; mean kept triangles 24323.0 of 92507; cells differing from the reference: 258240 over 240 frames
+arm every: wall p50 226900 ns, p95 236500 ns, p99 248200 ns, mean gpu 182176 ns; kinds hit 0.0000, anchor-empty 0.0000, miss 1.0000; mean kept triangles 92507.0 of 92507; cells differing from the reference: 0 over 0 frames
+arm live: wall p50 155000 ns, p95 164900 ns, p99 195000 ns, mean gpu 105056 ns; kinds hit 0.9917, anchor-empty 0.0000, miss 0.0083; mean kept triangles 92507.0 of 92507; cells differing from the reference: 0 over 0 frames
+arm onion_pf0: wall p50 264000 ns, p95 270700 ns, p99 287300 ns, mean gpu 211432 ns; kinds hit 0.0000, anchor-empty 0.0167, miss 0.9833; mean kept triangles 91938.8 of 92507; cells differing from the reference: 2152 over 2 frames
+arm onion_pf1: wall p50 270700 ns, p95 281700 ns, p99 334300 ns, mean gpu 219302 ns; kinds hit 0.0000, anchor-empty 0.0042, miss 0.9958; mean kept triangles 91938.8 of 92507; cells differing from the reference: 2152 over 2 frames

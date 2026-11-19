@@ -1,0 +1,185 @@
+# Status log
+
+Plain-language notes for the owner, appended after every verdict and at least every 6 hours: what ran, results in
+%, what is running, what waits for him. Newest at the bottom.
+
+## 2026-11-18 14:30
+
+**Goal set:** multi-day, owner away: work the queue to its end by the repository's rules.
+
+**Ran today**
+- Idea 124, full run: FAIL, 1 of 3 mesh sizes (19 % faster on small meshes, 0.7 % and 9 % slower on the larger).
+- Quick runs of 11 ideas, each audited. Two passed as wiring checks (146, 147). Two had wiring faults, fixed
+  (156: CPU core pinning; 148: ran on the built-in graphics). Three used a mesh too small to judge, fixed
+  (150, 154, 155). Idea 149's network decided nothing, fixed.
+- Quick re-runs on a quiet machine, all hardware records valid:
+  - 149: incomplete (its control varied 0.82 % against a 0.5 % limit). On the small mesh, V3 was about 30 % faster
+    than the whole-mesh draw and V2 about 8 % faster; V1 and V4 lost to the whole mesh. Indicative only.
+  - 150: fail. The live network is 3.7 to 7.1 times slower than the frustum test.
+  - 154: fail. The live network is 7 times slower than the distance rule.
+  - 155: a tie with the whole mesh on the one mesh where its mask removes nothing.
+  - 156: 3 of 4 units met its measurement gate. 148: incomplete (control too noisy in quick mode).
+- Full runs approved by the owner: 157 ended PASS (not yet read), 129 ended FAIL (not yet read), 147 is next.
+
+**Running now:** the full run of idea 147.
+
+**At rest:** 126, 131, 153, 128, the variants of 120 and 102.
+
+**Waits for the owner:** see `owner_inbox.md` (rest 150 and 154; what to do with 155 and 158; idea 156's gate;
+gates not yet declared; two guards for unattended work; the privacy points before publishing; older grouped
+topics; the impostor plan).
+
+**Next:** record 157, 129 and 147; then builds by workers (steadier timing for 149, the V2-only twin, the tree
+baseline for 146, the adaptive-onion pre-check); then quick runs and audits; then idea 149's full run.
+
+## 2026-11-18 15:25
+
+**Three full runs finished** (quiet machine, hardware records valid):
+- Idea 147: PASS, 3 of 3 mesh sizes: 18 %, 22 % and 33 % faster than the whole mesh. Not graduated yet: on the
+  smallest size winner 145's plain table is 0.5 % faster than this version, so by the rule it comes to the owner
+  first. Parked in the inbox.
+- Idea 157: PASS, 1 of 1: 0.9 % cheaper than the baseline, decision time 1.3 millionths of a second. Not
+  graduated: its gate was only proposed and it rests on one seed. Parked in the inbox.
+- Idea 129: FAIL, 0 of 2. Its nearest-neighbour method passes one of its two tests; the other reaches 0.41
+  against 0.51 needed. Audit started.
+
+**Decisions taken by the owner today** are in `owner_decisions.md` item 129 and in the rules file, section 16.
+
+**Running now:** no run. Workers start: steadier timing for idea 149, the tree baseline for 146, the adaptive
+onion pre-check, the table variant of 154 (pre-check), completing 158, the run-queue guards, the pages clean-up.
+
+**Waits for the owner:** graduate 147? graduate 157? (inbox).
+
+## 2026-11-18 15:50
+
+**Audit of idea 129's fail:** its nearest-neighbour method is close on one test and short on the other (0.41 against 0.51); the tree method picks unusable answers on 28 % of views; the run's 8 seeds were one measurement repeated. Whether to drop the family or try one more variant is parked in the inbox.
+
+**Running now:** no run. Eight workers still building and fixing.
+
+## 2026-11-18 16:00
+
+**Adaptive onion, pre-check from stored data:** the idea's premise holds (how far an answer stays valid varies 10 to 30 times from place to place), but spheres sized on one camera path gave wrong answers on another (47 % wrong behind one network, no hits behind the other two at tight tolerances). The sample was small (2 paths of 60 frames). Nothing was built. Parked in the inbox with a recommendation: a better pre-check on the slow-changing kind of answer winner 125 serves.
+
+**Running now:** no run. Seven workers still building.
+
+## 2026-11-18 17:55
+
+**Built and merged since 15:25** (all tested by the main session, committed, pushed; nothing run):
+- Idea 149: gate written as the owner fixed it; its control steadied; the CPU-side decision time is now counted in every frame (0.2 to 1.3 % of a frame in a probe; no ranking changed).
+- Idea 160: the V2-only twin of 149. Idea 159: the table variant of 154 (no network at run time).
+- Idea 146: a tree-based frustum baseline added. Idea 158: completed end to end.
+- Fixes to the quick modes of 148, 155 and 156. Guards in the run queue (invalid hardware record, timed-run lock, graduation check).
+- Pages cleaned of private text. Idea 129's fail audited. Pre-checks: adaptive onion (does not transfer between paths on the data at hand), table variant of 154 (16-31 % of room; quality is the risk).
+
+**Running now:** quick runs of 149, 160, 146, 148, 155, 156, 158, 159, one after another, on a quiet machine.
+
+**Waits for the owner (inbox):** graduate 147? graduate 157? what after 129's fail? the adaptive onion after its pre-check? the gate and timing of idea 159?
+
+## 2026-11-18 16:14 (machine clock)
+
+**Correction:** the headings above from "15:25" to "17:55" carry times I estimated; they run up to 1 h 40 min ahead of the machine's clock. The order of events is right. From here on, times are read from the clock.
+
+**Running now:** quick runs of 149, 160, 146, 148, 155, 156, 158, 159 (started 16:13).
+
+## 2026-11-18 16:56 (machine clock)
+
+**Quick runs finished** (quiet machine, all hardware records valid):
+- 149 and its twin 160: both ran cleanly and agree within 0.1 %. At the small mesh size V3 is 27 % faster than the whole-mesh draw and V2 7 % faster; V1 and V4 are slower than it. Control at 0.07 %.
+- 156: its measurement gate is met on all 4 units.
+- 148: the table is 32 % faster than its baseline; its own flow marks the pass as unearned (its light lists are 4 times longer than exact ones).
+- 155: 51 % faster than the whole mesh on a mesh where its mask removes something. Its gate waits for the owner.
+- 158: the onion is 6 times slower than the whole mesh with no cache hits. Put to rest, no full run.
+- 146: its control missed the limit; its quick mode still uses the toy mesh. To fix.
+- 159: crashed in its scoring step. To fix.
+
+**Running now:** full runs of 156, 148, 149 and 160, one at a time (started 16:55).
+
+**Waits for the owner (inbox):** graduate 147? graduate 157? after 129's fail? the adaptive onion? gate and timing of 159? gate of 155?
+
+## 2026-11-18 17:46 (machine clock)
+
+**Four full runs ended** (quiet machine, valid hardware records):
+- Idea 156 (a measurement): picking a structure per view, even by perfect measured time, is at most 0.34 % faster than always using the single fastest structure. The structure-selection family has no room in time on these meshes. Its own gate reads fail, 3 of 4, because one unit's control was noisy (1.95 % against 1 %).
+- Idea 148: could not be judged. Its table answers only 33 % of the test views; where it does, it is 20 % faster than its baseline.
+- Idea 149: stopped after 35 seconds. Its own safety check found that one exact test hides 2 visible cases on one mesh. No result. Being fixed. Idea 160 stopped the same way (same tool).
+
+**New variant ordered by the owner:** idea 161 (idea 147 with everything per frame on the GPU). Its index folder and catalog entry exist; the pre-check is next.
+
+**Running now:** no run. Fix workers start.
+
+**Waits for the owner (inbox):** graduate 147? graduate 157? after 129's fail? the adaptive onion? gate and timing of 159? gate of 155? the structure family after 156? idea 148 after its incomplete run?
+
+## 2026-11-18 17:58 (machine clock)
+
+**Pre-check of idea 161** (idea 147 with everything per frame on the GPU): not enough room. Removing the CPU work would save 1 to 3 millionths of a second per frame; the cheapest GPU compute pass measured on these meshes costs about 6. Not built. Parked in the inbox.
+
+**Running now:** no run. Two workers fixing: idea 149's exact test; ideas 146 and 159.
+
+## 2026-11-18 18:26 (machine clock)
+
+**Quick runs after the fixes** (quiet machine, valid records): idea 149 and its twin 160 ran cleanly and agree (control 0.05 %; at the small size V3 is 27 % and V2 6 % faster than the whole-mesh draw). Idea 146 on a real mesh: the table is 42 % faster than the plain frustum loop and 63 % faster than the tree-based test; control 0.06 %.
+
+**Running now:** full runs of 149 (fast setting), 160 and 146, one at a time.
+
+## 2026-11-18 20:45 (machine clock)
+
+**Three full runs ended, all PASS** (quiet machine, valid hardware records, controls within 0.05 %):
+- Idea 149 (fast setting): PASS 3 of 3. Its best variant, V3 (table, network on a miss), is 83 %, 68 % and 67 % faster than the live GPU culls and 37 %, 37 % and 52 % faster than the plain whole-mesh draw. V2 (onion cache) is 15 %, 29 % and 45 % faster than the whole mesh. V1 and V4 are slower than the whole mesh. Not graduated yet: the confirmation run at the middle setting comes first, as the owner ordered.
+- Idea 160 (V2 alone): PASS 3 of 3 with the same V2 numbers. Not a clean pass, because V3 is faster at every size. Parked in the inbox.
+- Idea 146: PASS 3 of 3: 49 %, 51 % and 55 % faster than plain light-frustum culling, 67 %, 71 % and 81 % faster than the tree-based version. Clean pass: GRADUATED, now frozen. Its page is still to be built.
+
+**Running next:** idea 149 again at the middle setting (256 frames per sample), about 2 hours.
+
+**Waits for the owner (inbox):** graduate 160? graduate 147? graduate 157? after 129's fail? the adaptive onion? gate and timing of 159? gate of 155? the structure family after 156? idea 148? idea 161 after its pre-check?
+
+## 2026-11-18 21:51 (machine clock)
+
+**The owner answered about 30 decisions by multiple choice** (decisions file, items 138 to 140) and set a new goal.
+- Idea 160 graduated on his decision; it is frozen. Idea 161 and the structure-selection family (129, 143, 133) are at rest.
+- Gates declared by him: 159 against the distance rule only; 155 the standard gate; 157 confirmed on 3 seeds.
+- New work ordered: the configurable onion, a jumpy-camera measurement of 149, a wider table for 148, audits of 146 and 147, four wider-mesh ideas, pre-checks of older ideas.
+- On his order idea 149's confirmation run was stopped 46 minutes in so that a commit could be pushed; it produced no result and was started again.
+
+**Running now:** idea 149's confirmation run at the middle setting, from the beginning, about 2 hours.
+
+**Waits for the owner:** the shared-code change for a tie outcome (to be shown to him first); one sitting to look through regenerated snapshots; his hands-on checklist.
+
+## 2026-11-18 23:31 (machine clock)
+
+**Idea 149, confirmation run at the middle setting: PASS 3 of 3**, the same result as the fast run within 1 %: V3 is 83 %, 69 % and 67 % faster than the live GPU culls and 37 %, 37 % and 52 % faster than the whole mesh.
+- Its hardware record is INVALID: GitHub Desktop started git twice during the run (38 % and 8 % load against a limit of 8 %). The control still agreed within 0.05 %.
+- Not graduated: the question is in the inbox (graduate-149). A quiet re-run of the confirmation is queued.
+
+**Running now:** no run. Workers start on audits and pre-checks (146 baseline, 147, 148 wider table, the onion on 160, jumpy-camera hit rate for 149).
+
+**Waits for the owner:** graduate 149? the tie-outcome change in shared code; one snapshot review sitting; RenderDoc checklist.
+
+## 2026-11-18 23:54 (machine clock)
+
+**Worker wave 1 is read** (audits and pre-checks; nothing was timed):
+- Idea 147: audit confirmed its numbers; graduated and frozen. With GPU and CPU time added it is 29 % to 52 % slower than the whole mesh; it wins only under winner 145's frame rule.
+- Winner 146: its baseline is moderately weak. With a tuned baseline the win is estimated at 26 % to 45 % (recorded 49 % to 55 %). Idea 162 re-tests it.
+- Idea 148: its low coverage was a range cap. A wider table covers 94 % of views in 406 MB. Idea 164 builds it, with the cost of its longer lists timed.
+- Jumpy camera (simulated): idea 149's V3 keeps 42 % to 50 % at a slow camera and turns into a loss on small meshes at 2 degrees per frame. Idea 163 measures it.
+- Onion: room in a multi-anchor cache for a travelling camera (up to 17 %, 9 %, 6 % of the frame) and in a larger zone; stacked layers and adaptive zones under 2 %. Idea 165 builds the configurable onion.
+- Older topics: 5 successors closed, 2 at rest; 32 code-fix ideas closed; 16 and 31 at rest.
+- The page for winner 146 is built and checked in the browser. The 145 page holds no user name (my earlier flag was wrong).
+
+**Running now:** no run. Four build workers (162, 163, 164, 165) and one small fix.
+
+**Waits for the owner (inbox):** graduate 149? which baseline for 155? the 40 dB rule and run length of 159? 108 or 256 views? gates for 15 and 27? idea 63?
+
+## 2026-11-19 00:55 (machine clock)
+
+**Six quick runs read** (wiring checks on one real mesh, never verdicts):
+- 159: clean. 11 % faster than the distance rule, 11 % slower than the whole mesh, 8 % of views under 40 dB. Its full run (4.8 hours planned) waits for the owner.
+- 155: clean. 51 % faster than the whole mesh, but 2 times slower than winner 125's fixed mask. Its full run waits for the owner.
+- 157: ran to the end; ready for its 3-seed full run (about 31 minutes).
+- 162: stopped with an error in its drawing step. Being fixed.
+- 163: its control was 3.4 % off and its table was empty. Being fixed.
+- 165: ran, but its numbers do not match idea 149's on the same mesh, so they are not trusted yet. Being checked.
+- OneDrive's sync ran at the end of two of these runs and made their hardware records invalid.
+
+**Running now:** no run. Three fix workers (162, 163, 165).
+
+**Waits for the owner (inbox):** graduate 149? compile and gate 164? which baseline for 155? 40 dB rule and run length of 159? 108 or 256 views? gates for 15 and 27? idea 63?

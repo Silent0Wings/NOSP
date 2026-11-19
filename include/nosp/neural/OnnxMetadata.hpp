@@ -30,6 +30,17 @@ namespace nosp::neural {
     return {};
 }
 
+/// Cheap "is this an ONNX ModelProto at all" check, without ONNX Runtime: a
+/// serialized ModelProto starts with field 1 `ir_version` (varint, tag 0x08),
+/// which every exporter writes first. Separates "not a model / not loadable"
+/// from "a model without a stamp" (RuntimeReplay exit 2 vs 4). Heuristic only;
+/// the session load remains the real validation.
+[[nodiscard]] inline bool LooksLikeOnnxModelFile(const std::string& path) {
+    std::ifstream in(path, std::ios::binary);
+    char first = 0;
+    return static_cast<bool>(in) && in.get(first) && static_cast<unsigned char>(first) == 0x08;
+}
+
 /// The same for a file; "" when the file cannot be read or has no such key.
 [[nodiscard]] inline std::string ReadOnnxMetadataStampFromFile(const std::string& path, const std::string& key) {
     std::ifstream in(path, std::ios::binary);

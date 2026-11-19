@@ -62,6 +62,7 @@ using nosp::spatial::ExportStatus;
 using nosp::spatial::PartitionConfig;
 using nosp::spatial::StructureScratch;
 using nosp::spatial::StructureSelector;
+using nosp::spatial::StructureSelectorOptions;
 using nosp::spatial::StructureViewResult;
 using nosp::spatial::TraversalStats;
 using nosp::spatial::TraverseCountedTree;
@@ -982,6 +983,32 @@ void no_alloc_per_pose() {
 
     std::printf("  rays=%zu winner=%u alloc-failures=%d\n", rays.size(),
                 static_cast<unsigned>(gated.winner), nosp::test::GetFailureCount());
+
+    // Same gate with the optional uniform-grid entrant (counted DDA): its
+    // mailbox is reserved on the warm-up call, never again.
+    StructureSelectorOptions gridOptions{};
+    gridOptions.includeUniformGrid = true;
+    StructureSelector withGrid;
+    withGrid.BuildViewIndependent(f.scene.tris, f.cfg, gridOptions);
+    const auto gridId = static_cast<std::size_t>(nosp::spatial::EntrantId::UniformGrid);
+    CHECK(withGrid.ExportResults()[gridId].ok());
+
+    StructureScratch gridScratch;
+    const StructureViewResult gridWarmUp = withGrid.Evaluate(rays, gridScratch);
+    CHECK(gridWarmUp.costs[gridId].status == ExportStatus::Ok);
+    CHECK(gridWarmUp.costs[gridId].nodeTests > 0u);
+
+    nosp::test::WarmUpAllocator();
+    nosp::test::ResetAllocCounters();
+    StructureViewResult gridGated{};
+    NOSP_EXPECT_NO_ALLOC({
+        gridGated = withGrid.Evaluate(rays, gridScratch);
+    });
+    CHECK(nosp::test::GetFailureCount() == 0);
+    CHECK(VerdictsEqual(gridGated, gridWarmUp));
+    std::printf("  with grid: grid composite=%.1f winner=%u alloc-failures=%d\n",
+                gridGated.costs[gridId].composite, static_cast<unsigned>(gridGated.winner),
+                nosp::test::GetFailureCount());
 }
 
 // ---------------------------------------------------------------------------

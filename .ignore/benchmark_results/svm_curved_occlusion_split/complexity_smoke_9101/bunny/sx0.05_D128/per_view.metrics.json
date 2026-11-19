@@ -1,0 +1,18 @@
+{
+  "mode": "per-view",
+  "labels": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\.ignore\\benchmark_results\\svm_curved_occlusion_split\\complexity_smoke_9101\\bunny\\labels_tri.nospvis",
+  "D": 128,
+  "sigma_x": 0.05,
+  "sigma_omega": 0.35,
+  "sigma_rho": 0.5,
+  "rff_seed": 2026,
+  "reg": 0.001,
+  "kappa": 1.0,
+  "objective": "squared hinge + L2",
+  "labels_crc32": 2306447703,
+  "views_fitted": 256,
+  "single_class_views": 0,
+  "views_from": 0,
+  "views_count": 256,
+  "seconds": 58.0777341
+}

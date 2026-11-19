@@ -1,6 +1,8 @@
 #include "nosp/neural/SplitStabilizer.hpp"
 
+#include <array>
 #include <cmath>
+#include <cstdint>
 #include <cstdio>
 #include <cstdlib>
 
@@ -157,6 +159,63 @@ void TestSuppressedRebuildIsDeferredNotDropped() {
     CHECK(stabilizer.GetTelemetry().rebuildCount == 2);
 }
 
+/// stabilizer-tests: a synthetic oscillating prediction must produce at most one
+/// axis switch per K-frame window. Phase 1: a square wave (axis 1 for K frames,
+/// axis 0 for K frames, repeated) at full confidence. Each half-period is a
+/// full K-frame lead, so the stabilizer switches once per K frames (not zero,
+/// so the input is shown to drive switches) and never twice inside one window.
+/// Phase 2: per-frame alternation (0, 1, 0, 1, ...) never leads for K frames,
+/// so it must produce no switch at all.
+void TestOscillatingPredictionSwitchesAtMostOncePerWindow() {
+    constexpr int kK = 3;
+    constexpr int kFrames = 60;
+    SplitStabilizerConfig cfg{
+        .consecutiveFrameThreshold = static_cast<std::uint32_t>(kK),
+        .minConfidenceMargin = 0.2f,
+        .maxRebuildsPerSec = 1000
+    };
+    SplitStabilizer stabilizer(cfg);
+
+    SpatialSplit out{};
+    stabilizer.Filter(SpatialSplit{ .axis = 0, .offset = 0.5f }, 0.9f, 0.0, out);
+
+    std::array<bool, kFrames> switchedAt{};
+    std::uint64_t prevSwitches = stabilizer.GetTelemetry().axisSwitches;
+    for (int i = 0; i < kFrames; ++i) {
+        const int axis = ((i / kK) % 2 == 0) ? 1 : 0;
+        stabilizer.Filter(SpatialSplit{ .axis = axis, .offset = 0.5f }, 0.9f, 0.01 * (i + 1), out);
+        const std::uint64_t switches = stabilizer.GetTelemetry().axisSwitches;
+        switchedAt[i] = (switches != prevSwitches);
+        prevSwitches = switches;
+    }
+
+    const std::uint64_t total = stabilizer.GetTelemetry().axisSwitches;
+    CHECK(total >= 1);                                          // the oscillation does drive switches
+    CHECK(total <= static_cast<std::uint64_t>(kFrames / kK));   // at most one per K frames overall
+
+    int maxInWindow = 0;
+    for (int w = 0; w + kK <= kFrames; ++w) {
+        int inWindow = 0;
+        for (int j = w; j < w + kK; ++j) {
+            inWindow += switchedAt[j] ? 1 : 0;
+        }
+        if (inWindow > maxInWindow) {
+            maxInWindow = inWindow;
+        }
+    }
+    CHECK(maxInWindow <= 1);
+
+    // Phase 2: per-frame alternation never leads for K frames -> zero switches.
+    const std::uint64_t before = stabilizer.GetTelemetry().axisSwitches;
+    const int lockedAxis = out.axis;
+    for (int i = 0; i < kFrames; ++i) {
+        const int axis = (i % 2 == 0) ? 1 : 0;
+        stabilizer.Filter(SpatialSplit{ .axis = axis, .offset = 0.5f }, 0.9f, 1.0 + 0.01 * (i + 1), out);
+        CHECK(out.axis == lockedAxis);
+    }
+    CHECK(stabilizer.GetTelemetry().axisSwitches == before);
+}
+
 } // namespace
 
 int main() {
@@ -166,6 +225,7 @@ int main() {
     TestOffsetSmoothingAndDeadband();
     TestRebuildRateLimiting();
     TestSuppressedRebuildIsDeferredNotDropped();
+    TestOscillatingPredictionSwitchesAtMostOncePerWindow();
 
     std::printf("Summary: %d checks, %d failures\n", g_checks, g_failures);
     return g_failures == 0 ? 0 : 1;

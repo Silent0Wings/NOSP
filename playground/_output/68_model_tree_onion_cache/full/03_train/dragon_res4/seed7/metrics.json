@@ -1,0 +1,45 @@
+{
+  "best_holdout_axis_accuracy": 0.6902901785714286,
+  "best_loss": 0.6721197962760925,
+  "device": "cpu",
+  "epochs": 120,
+  "final_loss": 0.6721197962760925,
+  "holdout": {
+    "axis_accuracy": 0.6902901785714286,
+    "internal_nodes": 1792,
+    "leaf_accuracy": 1.0,
+    "nodes": 3840,
+    "t_mae": 0.10227019634164337,
+    "views": 256
+  },
+  "levels": 4,
+  "max_nodes": 15,
+  "parameters": 11013,
+  "quick": false,
+  "seed": 7,
+  "timing": {
+    "feature_build_seconds": 8.149692,
+    "train_seconds": 317.548542
+  },
+  "train": {
+    "first_epoch": {
+      "axis_ce": 1.1013329029083252,
+      "internal_nodes": 5376,
+      "leaf_bce": 0.7057607769966125,
+      "nodes": 11520,
+      "t_mse": 0.026392515748739243,
+      "total": 1.8334860801696777
+    },
+    "internal_nodes": 5376,
+    "last_epoch": {
+      "axis_ce": 0.6557692885398865,
+      "internal_nodes": 5376,
+      "leaf_bce": 0.000274981081020087,
+      "nodes": 11520,
+      "t_mse": 0.01607556641101837,
+      "total": 0.6721197962760925
+    },
+    "nodes": 11520,
+    "views": 768
+  }
+}

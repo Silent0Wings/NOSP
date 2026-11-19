@@ -38,6 +38,10 @@ if(EXISTS "${_nosp_fw_dir}/StepPlayer.cpp"
     if(EXISTS "${_nosp_mesh_asset_src}")
         target_sources(nosp_example_framework PRIVATE "${_nosp_mesh_asset_src}")
     endif()
+    # shared-frustum-extractor (Stage 2 Item 3): every demo / example / model that
+    # links this library gets the ONE camera->Frustum implementation.
+    target_sources(nosp_example_framework PRIVATE
+        "${CMAKE_CURRENT_SOURCE_DIR}/src/render/FrustumExtractor.cpp")
 
     # `external` is on the include path because raylib is vendored/fetched there
     # and examples include <raylib.h> the same way the rest of the repository
@@ -151,7 +155,7 @@ if(EXISTS "${_nosp_fw_dir}/StepPlayer.cpp"
             CATEGORY "Render Engine"
             TITLE "Example Framework Self-Test"
             SUMMARY "A toy step model that proves delay-stepping, the narration and invariant panels, snapshots and headless verification end to end."
-            KEYS "SPACE pause  N/B step  +/- delay  [/] level  S snapshot  H help  ESC quit"
+            KEYS "SPACE pause  N/B step  + faster / - slower  [/] level  Home replay  End last  TAB panels  S snapshot  F11 fullscreen  H help  ESC quit"
             ORDER 50
             SOURCES src/render/example/FrameworkSelftestExample.cpp
             LIBS nosp_example_framework raylib

@@ -1,0 +1,2184 @@
+{
+  "fingerprint": "06089129baa1d2d6",
+  "config_fingerprint": "41331ed6b2188a71",
+  "stages": {
+    "source": {
+      "outputs": {
+        "meshes": {
+          "T100k_3": {
+            "triangles": 86431,
+            "tier": "T100k",
+            "rig_centre": [
+              0.831250012,
+              0.5,
+              0.897623479
+            ],
+            "mesh_args": [
+              "--mesh",
+              "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\95_occlusion_mesh_size_tiers\\full\\04_merge\\T100k_3.obj"
+            ],
+            "groups": 1372,
+            "radius": 1.32162948,
+            "heldout_poses": 128,
+            "group_of": "playground/_output/109_shadow_caster_culling/full/03_tree/T100k_3/groups_group_of.bin",
+            "boxes": "playground/_output/109_shadow_caster_culling/full/03_tree/T100k_3/groups_boxes.bin",
+            "heldout_lights": "playground/_output/109_shadow_caster_culling/full/04_poses/T100k_3/heldout_lights.csv",
+            "heldout_visible": "playground/_output/109_shadow_caster_culling/full/05_labels/T100k_3/labels_heldout_visible.bin"
+          },
+          "T100k_1": {
+            "triangles": 92507,
+            "tier": "T100k",
+            "rig_centre": [
+              1.04999995,
+              0.5,
+              0.490914166
+            ],
+            "mesh_args": [
+              "--mesh",
+              "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\95_occlusion_mesh_size_tiers\\full\\04_merge\\T100k_1.obj"
+            ],
+            "groups": 1464,
+            "radius": 1.22009757,
+            "heldout_poses": 128,
+            "group_of": "playground/_output/109_shadow_caster_culling/full/03_tree/T100k_1/groups_group_of.bin",
+            "boxes": "playground/_output/109_shadow_caster_culling/full/03_tree/T100k_1/groups_boxes.bin",
+            "heldout_lights": "playground/_output/109_shadow_caster_culling/full/04_poses/T100k_1/heldout_lights.csv",
+            "heldout_visible": "playground/_output/109_shadow_caster_culling/full/05_labels/T100k_1/labels_heldout_visible.bin"
+          },
+          "T100k_2": {
+            "triangles": 120414,
+            "tier": "T100k",
+            "rig_centre": [
+              0.925714493,
+              0.5,
+              0.799370766
+            ],
+            "mesh_args": [
+              "--mesh",
+              "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\95_occlusion_mesh_size_tiers\\full\\04_merge\\T100k_2.obj"
+            ],
+            "groups": 1902,
+            "radius": 1.16499432,
+            "heldout_poses": 128,
+            "group_of": "playground/_output/109_shadow_caster_culling/full/03_tree/T100k_2/groups_group_of.bin",
+            "boxes": "playground/_output/109_shadow_caster_culling/full/03_tree/T100k_2/groups_boxes.bin",
+            "heldout_lights": "playground/_output/109_shadow_caster_culling/full/04_poses/T100k_2/heldout_lights.csv",
+            "heldout_visible": "playground/_output/109_shadow_caster_culling/full/05_labels/T100k_2/labels_heldout_visible.bin"
+          },
+          "T250k_3": {
+            "triangles": 202027,
+            "tier": "T250k",
+            "rig_centre": [
+              2.01646638,
+              0.5,
+              1.60000002
+            ],
+            "mesh_args": [
+              "--mesh",
+              "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\95_occlusion_mesh_size_tiers\\full\\04_merge\\T250k_3.obj"
+            ],
+            "groups": 3177,
+            "radius": 2.53746207,
+            "heldout_poses": 128,
+            "group_of": "playground/_output/109_shadow_caster_culling/full/03_tree/T250k_3/groups_group_of.bin",
+            "boxes": "playground/_output/109_shadow_caster_culling/full/03_tree/T250k_3/groups_boxes.bin",
+            "heldout_lights": "playground/_output/109_shadow_caster_culling/full/04_poses/T250k_3/heldout_lights.csv",
+            "heldout_visible": "playground/_output/109_shadow_caster_culling/full/05_labels/T250k_3/labels_heldout_visible.bin"
+          },
+          "T250k_2": {
+            "triangles": 208739,
+            "tier": "T250k",
+            "rig_centre": [
+              1.51589644,
+              0.5,
+              1.36745358
+            ],
+            "mesh_args": [
+              "--mesh",
+              "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\95_occlusion_mesh_size_tiers\\full\\04_merge\\T250k_2.obj"
+            ],
+            "groups": 3284,
+            "radius": 1.98996107,
+            "heldout_poses": 128,
+            "group_of": "playground/_output/109_shadow_caster_culling/full/03_tree/T250k_2/groups_group_of.bin",
+            "boxes": "playground/_output/109_shadow_caster_culling/full/03_tree/T250k_2/groups_boxes.bin",
+            "heldout_lights": "playground/_output/109_shadow_caster_culling/full/04_poses/T250k_2/heldout_lights.csv",
+            "heldout_visible": "playground/_output/109_shadow_caster_culling/full/05_labels/T250k_2/labels_heldout_visible.bin"
+          },
+          "T250k_1": {
+            "triangles": 210815,
+            "tier": "T250k",
+            "rig_centre": [
+              1.04999995,
+              0.5,
+              0.832540572
+            ],
+            "mesh_args": [
+              "--mesh",
+              "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\95_occlusion_mesh_size_tiers\\full\\04_merge\\T250k_1.obj"
+            ],
+            "groups": 3315,
+            "radius": 1.37875505,
+            "heldout_poses": 128,
+            "group_of": "playground/_output/109_shadow_caster_culling/full/03_tree/T250k_1/groups_group_of.bin",
+            "boxes": "playground/_output/109_shadow_caster_culling/full/03_tree/T250k_1/groups_boxes.bin",
+            "heldout_lights": "playground/_output/109_shadow_caster_culling/full/04_poses/T250k_1/heldout_lights.csv",
+            "heldout_visible": "playground/_output/109_shadow_caster_culling/full/05_labels/T250k_1/labels_heldout_visible.bin"
+          },
+          "T500k_3": {
+            "triangles": 402375,
+            "tier": "T500k",
+            "rig_centre": [
+              2.1500001,
+              0.5,
+              2.02765393
+            ],
+            "mesh_args": [
+              "--mesh",
+              "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\95_occlusion_mesh_size_tiers\\full\\04_merge\\T500k_3.obj"
+            ],
+            "groups": 6308,
+            "radius": 2.99729615,
+            "heldout_poses": 128,
+            "group_of": "playground/_output/109_shadow_caster_culling/full/03_tree/T500k_3/groups_group_of.bin",
+            "boxes": "playground/_output/109_shadow_caster_culling/full/03_tree/T500k_3/groups_boxes.bin",
+            "heldout_lights": "playground/_output/109_shadow_caster_culling/full/04_poses/T500k_3/heldout_lights.csv",
+            "heldout_visible": "playground/_output/109_shadow_caster_culling/full/05_labels/T500k_3/labels_heldout_visible.bin"
+          },
+          "T500k_1": {
+            "triangles": 403068,
+            "tier": "T500k",
+            "rig_centre": [
+              2.1500001,
+              0.5,
+              1.60000002
+            ],
+            "mesh_args": [
+              "--mesh",
+              "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\95_occlusion_mesh_size_tiers\\full\\04_merge\\T500k_1.obj"
+            ],
+            "groups": 6318,
+            "radius": 2.71548371,
+            "heldout_poses": 128,
+            "group_of": "playground/_output/109_shadow_caster_culling/full/03_tree/T500k_1/groups_group_of.bin",
+            "boxes": "playground/_output/109_shadow_caster_culling/full/03_tree/T500k_1/groups_boxes.bin",
+            "heldout_lights": "playground/_output/109_shadow_caster_culling/full/04_poses/T500k_1/heldout_lights.csv",
+            "heldout_visible": "playground/_output/109_shadow_caster_culling/full/05_labels/T500k_1/labels_heldout_visible.bin"
+          },
+          "T500k_2": {
+            "triangles": 439678,
+            "tier": "T500k",
+            "rig_centre": [
+              2.1500001,
+              0.5,
+              2.1500001
+            ],
+            "mesh_args": [
+              "--mesh",
+              "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\95_occlusion_mesh_size_tiers\\full\\04_merge\\T500k_2.obj"
+            ],
+            "groups": 6889,
+            "radius": 3.05877931,
+            "heldout_poses": 128,
+            "group_of": "playground/_output/109_shadow_caster_culling/full/03_tree/T500k_2/groups_group_of.bin",
+            "boxes": "playground/_output/109_shadow_caster_culling/full/03_tree/T500k_2/groups_boxes.bin",
+            "heldout_lights": "playground/_output/109_shadow_caster_culling/full/04_poses/T500k_2/heldout_lights.csv",
+            "heldout_visible": "playground/_output/109_shadow_caster_culling/full/05_labels/T500k_2/labels_heldout_visible.bin"
+          }
+        },
+        "order": [
+          "T100k_3",
+          "T100k_1",
+          "T100k_2",
+          "T250k_3",
+          "T250k_2",
+          "T250k_1",
+          "T500k_3",
+          "T500k_1",
+          "T500k_2"
+        ]
+      },
+      "seconds": 0.0,
+      "metrics": {},
+      "code_sha256": "af7be661fc1d5b29eac1ddd1225023411473292841ffd5d1f77903ef5ac4dd63",
+      "resume_sha256": "904eab6b56100e82ccf88e5f4cfda51b482ab9eaba7ca282805c7a3c687c853e",
+      "finished_utc": "2026-11-19T01:05:22+00:00",
+      "binaries": [],
+      "paused_s": 0.0
+    },
+    "tool": {
+      "outputs": {
+        "tool": "build-variants/x146/bin/nosp_x146_shadow_table.exe",
+        "self_check_log": "02_tool/self_check.log",
+        "tree_checks": {
+          "T100k_3": {
+            "poses": 128,
+            "differ": 0
+          },
+          "T100k_1": {
+            "poses": 128,
+            "differ": 0
+          },
+          "T100k_2": {
+            "poses": 128,
+            "differ": 0
+          },
+          "T250k_3": {
+            "poses": 128,
+            "differ": 0
+          },
+          "T250k_2": {
+            "poses": 128,
+            "differ": 0
+          },
+          "T250k_1": {
+            "poses": 128,
+            "differ": 0
+          },
+          "T500k_3": {
+            "poses": 128,
+            "differ": 0
+          },
+          "T500k_1": {
+            "poses": 128,
+            "differ": 0
+          },
+          "T500k_2": {
+            "poses": 128,
+            "differ": 0
+          }
+        }
+      },
+      "seconds": 2.6,
+      "metrics": {},
+      "code_sha256": "af7be661fc1d5b29eac1ddd1225023411473292841ffd5d1f77903ef5ac4dd63",
+      "resume_sha256": "904eab6b56100e82ccf88e5f4cfda51b482ab9eaba7ca282805c7a3c687c853e",
+      "finished_utc": "2026-11-19T01:05:25+00:00",
+      "binaries": [
+        {
+          "path": "build-variants/x146/bin/nosp_x146_shadow_table.exe",
+          "sha256": "6b094e9b3a4664efc638546b127e2f969de29e3e509b57573299c48ff428a6df",
+          "stage": "tool"
+        }
+      ],
+      "paused_s": 0.0
+    },
+    "room": {
+      "outputs": {
+        "room": "03_room/room.json",
+        "room_meshes": {
+          "T100k_3": {
+            "tier": "T100k",
+            "oracle_keep": "03_room/T100k_3/oracle_keep.bin",
+            "frustum_keep": "03_room/T100k_3/run_keep_frustum.bin",
+            "frustum_numpy_agreement": 1.0,
+            "frustum_kept_share": 0.7761365706997084,
+            "frustum_kept_share_by_shell": {
+              "1.25": 0.6068353680758017,
+              "1.75": 0.9454377733236151
+            },
+            "oracle_kept_share": 0.0849239249271137,
+            "visible_outside_frustum_share": 0.0,
+            "mean_ns": {
+              "full": {
+                "gpu": 16321.5,
+                "pick": 0.0,
+                "submit": 138.04931640625,
+                "frame": 16459.54931640625
+              },
+              "full_b": {
+                "gpu": 16303.0,
+                "pick": 0.0,
+                "submit": 136.767578125,
+                "frame": 16439.767578125
+              },
+              "frustum": {
+                "gpu": 13568.75,
+                "pick": 8548.92578125,
+                "submit": 393.2861328125,
+                "frame": 22510.9619140625
+              },
+              "frustum_tree": {
+                "gpu": 13583.0,
+                "pick": 20986.81640625,
+                "submit": 401.89208984375,
+                "frame": 34971.70849609375
+              },
+              "oracle": {
+                "gpu": 6533.0,
+                "pick": 780.62744140625,
+                "submit": 318.49365234375,
+                "frame": 7632.12109375
+              }
+            },
+            "oracle_over_frustum": 0.33904020285255987
+          },
+          "T100k_1": {
+            "tier": "T100k",
+            "oracle_keep": "03_room/T100k_1/oracle_keep.bin",
+            "frustum_keep": "03_room/T100k_1/run_keep_frustum.bin",
+            "frustum_numpy_agreement": 1.0,
+            "frustum_kept_share": 0.48398010587431695,
+            "frustum_kept_share_by_shell": {
+              "1.25": 0.4116611168032787,
+              "1.75": 0.5562990949453552
+            },
+            "oracle_kept_share": 0.14292499146174864,
+            "visible_outside_frustum_share": 0.0,
+            "mean_ns": {
+              "full": {
+                "gpu": 17594.75,
+                "pick": 0.0,
+                "submit": 140.7470703125,
+                "frame": 17735.4970703125
+              },
+              "full_b": {
+                "gpu": 17593.75,
+                "pick": 0.0,
+                "submit": 138.31787109375,
+                "frame": 17732.06787109375
+              },
+              "frustum": {
+                "gpu": 8815.0,
+                "pick": 7180.18798828125,
+                "submit": 418.5302734375,
+                "frame": 16413.71826171875
+              },
+              "frustum_tree": {
+                "gpu": 8818.5,
+                "pick": 16113.7939453125,
+                "submit": 420.21484375,
+                "frame": 25352.5087890625
+              },
+              "oracle": {
+                "gpu": 5026.0,
+                "pick": 868.34716796875,
+                "submit": 346.484375,
+                "frame": 6240.83154296875
+              }
+            },
+            "oracle_over_frustum": 0.38022046214379496
+          },
+          "T100k_2": {
+            "tier": "T100k",
+            "oracle_keep": "03_room/T100k_2/oracle_keep.bin",
+            "frustum_keep": "03_room/T100k_2/run_keep_frustum.bin",
+            "frustum_numpy_agreement": 1.0,
+            "frustum_kept_share": 0.5594193611987381,
+            "frustum_kept_share_by_shell": {
+              "1.25": 0.4269518927444795,
+              "1.75": 0.6918868296529969
+            },
+            "oracle_kept_share": 0.1957068217665615,
+            "visible_outside_frustum_share": 0.0,
+            "mean_ns": {
+              "full": {
+                "gpu": 23822.0,
+                "pick": 0.0,
+                "submit": 141.80908203125,
+                "frame": 23963.80908203125
+              },
+              "full_b": {
+                "gpu": 23813.125,
+                "pick": 0.0,
+                "submit": 139.6240234375,
+                "frame": 23952.7490234375
+              },
+              "frustum": {
+                "gpu": 14408.25,
+                "pick": 10041.95556640625,
+                "submit": 500.28076171875,
+                "frame": 24950.486328125
+              },
+              "frustum_tree": {
+                "gpu": 14402.25,
+                "pick": 25424.69482421875,
+                "submit": 528.47900390625,
+                "frame": 40355.423828125
+              },
+              "oracle": {
+                "gpu": 7520.75,
+                "pick": 1162.939453125,
+                "submit": 415.75927734375,
+                "frame": 9099.44873046875
+              }
+            },
+            "oracle_over_frustum": 0.36470025516943755
+          },
+          "T250k_3": {
+            "tier": "T250k",
+            "oracle_keep": "03_room/T250k_3/oracle_keep.bin",
+            "frustum_keep": "03_room/T250k_3/run_keep_frustum.bin",
+            "frustum_numpy_agreement": 1.0,
+            "frustum_kept_share": 0.7803278446647781,
+            "frustum_kept_share_by_shell": {
+              "1.25": 0.7351766603714196,
+              "1.75": 0.8254790289581366
+            },
+            "oracle_kept_share": 0.26631600173119296,
+            "visible_outside_frustum_share": 0.0,
+            "mean_ns": {
+              "full": {
+                "gpu": 40702.625,
+                "pick": 0.0,
+                "submit": 143.3837890625,
+                "frame": 40846.0087890625
+              },
+              "full_b": {
+                "gpu": 40730.75,
+                "pick": 0.0,
+                "submit": 142.81005859375,
+                "frame": 40873.56005859375
+              },
+              "frustum": {
+                "gpu": 33767.75,
+                "pick": 19691.6259765625,
+                "submit": 549.64599609375,
+                "frame": 54009.02197265625
+              },
+              "frustum_tree": {
+                "gpu": 33787.75,
+                "pick": 60749.8779296875,
+                "submit": 600.30517578125,
+                "frame": 95137.93310546875
+              },
+              "oracle": {
+                "gpu": 15360.875,
+                "pick": 2042.9931640625,
+                "submit": 599.7802734375,
+                "frame": 18003.6484375
+              }
+            },
+            "oracle_over_frustum": 0.3333452038182604
+          },
+          "T250k_2": {
+            "tier": "T250k",
+            "oracle_keep": "03_room/T250k_2/oracle_keep.bin",
+            "frustum_keep": "03_room/T250k_2/run_keep_frustum.bin",
+            "frustum_numpy_agreement": 1.0,
+            "frustum_kept_share": 0.6652472213763703,
+            "frustum_kept_share_by_shell": {
+              "1.25": 0.6124724040803897,
+              "1.75": 0.7180220386723508
+            },
+            "oracle_kept_share": 0.17094244823386115,
+            "visible_outside_frustum_share": 0.0,
+            "mean_ns": {
+              "full": {
+                "gpu": 40407.875,
+                "pick": 0.0,
+                "submit": 143.45703125,
+                "frame": 40551.33203125
+              },
+              "full_b": {
+                "gpu": 40382.75,
+                "pick": 0.0,
+                "submit": 141.455078125,
+                "frame": 40524.205078125
+              },
+              "frustum": {
+                "gpu": 27209.0,
+                "pick": 18412.36572265625,
+                "submit": 621.0693359375,
+                "frame": 46242.43505859375
+              },
+              "frustum_tree": {
+                "gpu": 27185.25,
+                "pick": 56157.33642578125,
+                "submit": 673.20556640625,
+                "frame": 84015.7919921875
+              },
+              "oracle": {
+                "gpu": 11699.0,
+                "pick": 2031.50634765625,
+                "submit": 612.63427734375,
+                "frame": 14343.140625
+              }
+            },
+            "oracle_over_frustum": 0.3101726932594665
+          },
+          "T250k_1": {
+            "tier": "T250k",
+            "oracle_keep": "03_room/T250k_1/oracle_keep.bin",
+            "frustum_keep": "03_room/T250k_1/run_keep_frustum.bin",
+            "frustum_numpy_agreement": 1.0,
+            "frustum_kept_share": 0.4461679864253394,
+            "frustum_kept_share_by_shell": {
+              "1.25": 0.33971059577677226,
+              "1.75": 0.5526253770739065
+            },
+            "oracle_kept_share": 0.1562358597285068,
+            "visible_outside_frustum_share": 0.0,
+            "mean_ns": {
+              "full": {
+                "gpu": 40750.625,
+                "pick": 0.0,
+                "submit": 143.603515625,
+                "frame": 40894.228515625
+              },
+              "full_b": {
+                "gpu": 40761.375,
+                "pick": 0.0,
+                "submit": 142.8466796875,
+                "frame": 40904.2216796875
+              },
+              "frustum": {
+                "gpu": 18941.25,
+                "pick": 15912.9638671875,
+                "submit": 679.11376953125,
+                "frame": 35533.32763671875
+              },
+              "frustum_tree": {
+                "gpu": 18957.5,
+                "pick": 38981.3720703125,
+                "submit": 712.4267578125,
+                "frame": 58651.298828125
+              },
+              "oracle": {
+                "gpu": 9216.0,
+                "pick": 1990.087890625,
+                "submit": 480.8349609375,
+                "frame": 11686.9228515625
+              }
+            },
+            "oracle_over_frustum": 0.3289003205960843
+          },
+          "T500k_3": {
+            "tier": "T500k",
+            "oracle_keep": "03_room/T500k_3/oracle_keep.bin",
+            "frustum_keep": "03_room/T500k_3/run_keep_frustum.bin",
+            "frustum_numpy_agreement": 1.0,
+            "frustum_kept_share": 0.7175721801680406,
+            "frustum_kept_share_by_shell": {
+              "1.25": 0.6270460129993659,
+              "1.75": 0.8080983473367153
+            },
+            "oracle_kept_share": 0.20749073597019657,
+            "visible_outside_frustum_share": 0.0,
+            "mean_ns": {
+              "full": {
+                "gpu": 78378.875,
+                "pick": 0.0,
+                "submit": 147.8515625,
+                "frame": 78526.7265625
+              },
+              "full_b": {
+                "gpu": 78421.0,
+                "pick": 0.0,
+                "submit": 146.2646484375,
+                "frame": 78567.2646484375
+              },
+              "frustum": {
+                "gpu": 57698.125,
+                "pick": 37269.29931640625,
+                "submit": 910.19287109375,
+                "frame": 95877.6171875
+              },
+              "frustum_tree": {
+                "gpu": 57723.375,
+                "pick": 161746.8505625,
+                "submit": 1059.33837890625,
+                "frame": 220529.56394140626
+              },
+              "oracle": {
+                "gpu": 21665.5,
+                "pick": 4038.8427734375,
+                "submit": 1031.6162109375,
+                "frame": 26735.958984375
+              }
+            },
+            "oracle_over_frustum": 0.2788550630340518
+          },
+          "T500k_1": {
+            "tier": "T500k",
+            "oracle_keep": "03_room/T500k_1/oracle_keep.bin",
+            "frustum_keep": "03_room/T500k_1/run_keep_frustum.bin",
+            "frustum_numpy_agreement": 1.0,
+            "frustum_kept_share": 0.6058582621082621,
+            "frustum_kept_share_by_shell": {
+              "1.25": 0.49115127413738524,
+              "1.75": 0.720565250079139
+            },
+            "oracle_kept_share": 0.13221401155428933,
+            "visible_outside_frustum_share": 0.0,
+            "mean_ns": {
+              "full": {
+                "gpu": 78389.875,
+                "pick": 0.0,
+                "submit": 148.47412109375,
+                "frame": 78538.34912109375
+              },
+              "full_b": {
+                "gpu": 78448.5,
+                "pick": 0.0,
+                "submit": 146.30126953125,
+                "frame": 78594.80126953125
+              },
+              "frustum": {
+                "gpu": 48403.5,
+                "pick": 34884.2041015625,
+                "submit": 983.99658203125,
+                "frame": 84271.70068359375
+              },
+              "frustum_tree": {
+                "gpu": 48439.125,
+                "pick": 142921.28909765626,
+                "submit": 1162.65869140625,
+                "frame": 192523.0727890625
+              },
+              "oracle": {
+                "gpu": 13603.375,
+                "pick": 3837.24365234375,
+                "submit": 813.5498046875,
+                "frame": 18254.16845703125
+              }
+            },
+            "oracle_over_frustum": 0.216610894392274
+          },
+          "T500k_2": {
+            "tier": "T500k",
+            "oracle_keep": "03_room/T500k_2/oracle_keep.bin",
+            "frustum_keep": "03_room/T500k_2/run_keep_frustum.bin",
+            "frustum_numpy_agreement": 1.0,
+            "frustum_kept_share": 0.5168418402525766,
+            "frustum_kept_share_by_shell": {
+              "1.25": 0.39290218101320945,
+              "1.75": 0.6407814994919436
+            },
+            "oracle_kept_share": 0.16475427311656263,
+            "visible_outside_frustum_share": 0.0,
+            "mean_ns": {
+              "full": {
+                "gpu": 86059.0,
+                "pick": 0.0,
+                "submit": 147.119140625,
+                "frame": 86206.119140625
+              },
+              "full_b": {
+                "gpu": 86111.75,
+                "pick": 0.0,
+                "submit": 148.22998046875,
+                "frame": 86259.97998046875
+              },
+              "frustum": {
+                "gpu": 46375.0,
+                "pick": 35903.1494140625,
+                "submit": 1146.15478515625,
+                "frame": 83424.30419921875
+              },
+              "frustum_tree": {
+                "gpu": 46368.125,
+                "pick": 138359.10646875,
+                "submit": 1278.06396484375,
+                "frame": 186005.29543359374
+              },
+              "oracle": {
+                "gpu": 18374.0,
+                "pick": 4380.11474609375,
+                "submit": 1003.662109375,
+                "frame": 23757.77685546875
+              }
+            },
+            "oracle_over_frustum": 0.28478243940440606
+          }
+        }
+      },
+      "seconds": 105.4,
+      "metrics": {
+        "room_T100k": 0.635299745,
+        "room_T250k": 0.671099679,
+        "room_T500k": 0.721144937
+      },
+      "code_sha256": "af7be661fc1d5b29eac1ddd1225023411473292841ffd5d1f77903ef5ac4dd63",
+      "resume_sha256": "904eab6b56100e82ccf88e5f4cfda51b482ab9eaba7ca282805c7a3c687c853e",
+      "finished_utc": "2026-11-19T01:07:11+00:00",
+      "binaries": [
+        {
+          "path": "build-variants/x146/bin/nosp_x146_shadow_table.exe",
+          "sha256": "6b094e9b3a4664efc638546b127e2f969de29e3e509b57573299c48ff428a6df",
+          "stage": "room"
+        }
+      ],
+      "paused_s": 0.0
+    },
+    "estimate": {
+      "outputs": {
+        "estimate": "04_estimate/estimate.json",
+        "estimate_total_min": 23.813
+      },
+      "seconds": 0.0,
+      "metrics": {},
+      "code_sha256": "af7be661fc1d5b29eac1ddd1225023411473292841ffd5d1f77903ef5ac4dd63",
+      "resume_sha256": "904eab6b56100e82ccf88e5f4cfda51b482ab9eaba7ca282805c7a3c687c853e",
+      "finished_utc": "2026-11-19T01:07:11+00:00",
+      "binaries": [],
+      "paused_s": 0.0
+    },
+    "poses": {
+      "outputs": {
+        "train_poses": {
+          "T100k_3": {
+            "4242": {
+              "lights": "05_poses/T100k_3/train_seed4242_lights.csv",
+              "count": 8192
+            },
+            "9001": {
+              "lights": "05_poses/T100k_3/train_seed9001_lights.csv",
+              "count": 8192
+            },
+            "31337": {
+              "lights": "05_poses/T100k_3/train_seed31337_lights.csv",
+              "count": 8192
+            }
+          },
+          "T100k_1": {
+            "4242": {
+              "lights": "05_poses/T100k_1/train_seed4242_lights.csv",
+              "count": 8192
+            },
+            "9001": {
+              "lights": "05_poses/T100k_1/train_seed9001_lights.csv",
+              "count": 8192
+            },
+            "31337": {
+              "lights": "05_poses/T100k_1/train_seed31337_lights.csv",
+              "count": 8192
+            }
+          },
+          "T100k_2": {
+            "4242": {
+              "lights": "05_poses/T100k_2/train_seed4242_lights.csv",
+              "count": 8192
+            },
+            "9001": {
+              "lights": "05_poses/T100k_2/train_seed9001_lights.csv",
+              "count": 8192
+            },
+            "31337": {
+              "lights": "05_poses/T100k_2/train_seed31337_lights.csv",
+              "count": 8192
+            }
+          },
+          "T250k_3": {
+            "4242": {
+              "lights": "05_poses/T250k_3/train_seed4242_lights.csv",
+              "count": 8192
+            },
+            "9001": {
+              "lights": "05_poses/T250k_3/train_seed9001_lights.csv",
+              "count": 8192
+            },
+            "31337": {
+              "lights": "05_poses/T250k_3/train_seed31337_lights.csv",
+              "count": 8192
+            }
+          },
+          "T250k_2": {
+            "4242": {
+              "lights": "05_poses/T250k_2/train_seed4242_lights.csv",
+              "count": 8192
+            },
+            "9001": {
+              "lights": "05_poses/T250k_2/train_seed9001_lights.csv",
+              "count": 8192
+            },
+            "31337": {
+              "lights": "05_poses/T250k_2/train_seed31337_lights.csv",
+              "count": 8192
+            }
+          },
+          "T250k_1": {
+            "4242": {
+              "lights": "05_poses/T250k_1/train_seed4242_lights.csv",
+              "count": 8192
+            },
+            "9001": {
+              "lights": "05_poses/T250k_1/train_seed9001_lights.csv",
+              "count": 8192
+            },
+            "31337": {
+              "lights": "05_poses/T250k_1/train_seed31337_lights.csv",
+              "count": 8192
+            }
+          },
+          "T500k_3": {
+            "4242": {
+              "lights": "05_poses/T500k_3/train_seed4242_lights.csv",
+              "count": 8192
+            },
+            "9001": {
+              "lights": "05_poses/T500k_3/train_seed9001_lights.csv",
+              "count": 8192
+            },
+            "31337": {
+              "lights": "05_poses/T500k_3/train_seed31337_lights.csv",
+              "count": 8192
+            }
+          },
+          "T500k_1": {
+            "4242": {
+              "lights": "05_poses/T500k_1/train_seed4242_lights.csv",
+              "count": 8192
+            },
+            "9001": {
+              "lights": "05_poses/T500k_1/train_seed9001_lights.csv",
+              "count": 8192
+            },
+            "31337": {
+              "lights": "05_poses/T500k_1/train_seed31337_lights.csv",
+              "count": 8192
+            }
+          },
+          "T500k_2": {
+            "4242": {
+              "lights": "05_poses/T500k_2/train_seed4242_lights.csv",
+              "count": 8192
+            },
+            "9001": {
+              "lights": "05_poses/T500k_2/train_seed9001_lights.csv",
+              "count": 8192
+            },
+            "31337": {
+              "lights": "05_poses/T500k_2/train_seed31337_lights.csv",
+              "count": 8192
+            }
+          }
+        }
+      },
+      "seconds": 1.4,
+      "metrics": {},
+      "code_sha256": "af7be661fc1d5b29eac1ddd1225023411473292841ffd5d1f77903ef5ac4dd63",
+      "resume_sha256": "904eab6b56100e82ccf88e5f4cfda51b482ab9eaba7ca282805c7a3c687c853e",
+      "finished_utc": "2026-11-19T01:07:13+00:00",
+      "binaries": [],
+      "paused_s": 0.0
+    },
+    "labels": {
+      "outputs": {
+        "labels": {
+          "T100k_3": {
+            "heldout_agreement_with_109": 1.0,
+            "train": {
+              "4242": "06_labels/T100k_3/train_seed4242_visible.bin",
+              "9001": "06_labels/T100k_3/train_seed9001_visible.bin",
+              "31337": "06_labels/T100k_3/train_seed31337_visible.bin"
+            }
+          },
+          "T100k_1": {
+            "heldout_agreement_with_109": 1.0,
+            "train": {
+              "4242": "06_labels/T100k_1/train_seed4242_visible.bin",
+              "9001": "06_labels/T100k_1/train_seed9001_visible.bin",
+              "31337": "06_labels/T100k_1/train_seed31337_visible.bin"
+            }
+          },
+          "T100k_2": {
+            "heldout_agreement_with_109": 1.0,
+            "train": {
+              "4242": "06_labels/T100k_2/train_seed4242_visible.bin",
+              "9001": "06_labels/T100k_2/train_seed9001_visible.bin",
+              "31337": "06_labels/T100k_2/train_seed31337_visible.bin"
+            }
+          },
+          "T250k_3": {
+            "heldout_agreement_with_109": 1.0,
+            "train": {
+              "4242": "06_labels/T250k_3/train_seed4242_visible.bin",
+              "9001": "06_labels/T250k_3/train_seed9001_visible.bin",
+              "31337": "06_labels/T250k_3/train_seed31337_visible.bin"
+            }
+          },
+          "T250k_2": {
+            "heldout_agreement_with_109": 1.0,
+            "train": {
+              "4242": "06_labels/T250k_2/train_seed4242_visible.bin",
+              "9001": "06_labels/T250k_2/train_seed9001_visible.bin",
+              "31337": "06_labels/T250k_2/train_seed31337_visible.bin"
+            }
+          },
+          "T250k_1": {
+            "heldout_agreement_with_109": 1.0,
+            "train": {
+              "4242": "06_labels/T250k_1/train_seed4242_visible.bin",
+              "9001": "06_labels/T250k_1/train_seed9001_visible.bin",
+              "31337": "06_labels/T250k_1/train_seed31337_visible.bin"
+            }
+          },
+          "T500k_3": {
+            "heldout_agreement_with_109": 1.0,
+            "train": {
+              "4242": "06_labels/T500k_3/train_seed4242_visible.bin",
+              "9001": "06_labels/T500k_3/train_seed9001_visible.bin",
+              "31337": "06_labels/T500k_3/train_seed31337_visible.bin"
+            }
+          },
+          "T500k_1": {
+            "heldout_agreement_with_109": 1.0,
+            "train": {
+              "4242": "06_labels/T500k_1/train_seed4242_visible.bin",
+              "9001": "06_labels/T500k_1/train_seed9001_visible.bin",
+              "31337": "06_labels/T500k_1/train_seed31337_visible.bin"
+            }
+          },
+          "T500k_2": {
+            "heldout_agreement_with_109": 1.0,
+            "train": {
+              "4242": "06_labels/T500k_2/train_seed4242_visible.bin",
+              "9001": "06_labels/T500k_2/train_seed9001_visible.bin",
+              "31337": "06_labels/T500k_2/train_seed31337_visible.bin"
+            }
+          }
+        },
+        "timing": {
+          "loop_seconds": 993.4690529999999,
+          "poses": 222336.0,
+          "pairs": 840652416.0,
+          "runs": 36
+        }
+      },
+      "seconds": 1050.3,
+      "metrics": {},
+      "code_sha256": "af7be661fc1d5b29eac1ddd1225023411473292841ffd5d1f77903ef5ac4dd63",
+      "resume_sha256": "904eab6b56100e82ccf88e5f4cfda51b482ab9eaba7ca282805c7a3c687c853e",
+      "finished_utc": "2026-11-19T01:24:44+00:00",
+      "binaries": [
+        {
+          "path": "build-variants/x146/bin/nosp_x146_shadow_table.exe",
+          "sha256": "6b094e9b3a4664efc638546b127e2f969de29e3e509b57573299c48ff428a6df",
+          "stage": "labels"
+        }
+      ],
+      "paused_s": 0.0
+    },
+    "table": {
+      "outputs": {
+        "tables": {
+          "T100k_3": {
+            "heldout_cells": "07_table/T100k_3/heldout_cells.bin",
+            "seeds": {
+              "4242": {
+                "table": "07_table/T100k_3/table_seed4242.bin",
+                "sha256": "c0057b7b7e6bf3e7b5cf186a01452405c355155876ad5a424395899f705608fe",
+                "bytes": 378428,
+                "expected_keep": "07_table/T100k_3/expected_keep_seed4242.bin",
+                "train_poses": 8192,
+                "train_poses_outside_table": 0,
+                "cells": 512,
+                "filled_cells": 512,
+                "poses_per_filled_cell_min": 6,
+                "poses_per_filled_cell_median": 16.0,
+                "groups_per_filled_cell_share": 0.13320113201530612,
+                "hit_rate_heldout": 1.0,
+                "kept_share_heldout": 0.1297717747813411,
+                "frustum_kept_share_heldout": 0.7761365706997084,
+                "oracle_kept_share_heldout": 0.0849239249271137,
+                "hole_share_heldout": 0.004894729784095481,
+                "hole_groups_per_pose": 0.5703125
+              },
+              "9001": {
+                "table": "07_table/T100k_3/table_seed9001.bin",
+                "sha256": "f426a0694c20319e612070a64cc6a5e8b2c3b180feb870baeef58818ca53f428",
+                "bytes": 378412,
+                "expected_keep": "07_table/T100k_3/expected_keep_seed9001.bin",
+                "train_poses": 8192,
+                "train_poses_outside_table": 0,
+                "cells": 512,
+                "filled_cells": 512,
+                "poses_per_filled_cell_min": 5,
+                "poses_per_filled_cell_median": 16.0,
+                "groups_per_filled_cell_share": 0.13319543777332363,
+                "hit_rate_heldout": 1.0,
+                "kept_share_heldout": 0.1290543002915452,
+                "frustum_kept_share_heldout": 0.7761365706997084,
+                "oracle_kept_share_heldout": 0.0849239249271137,
+                "hole_share_heldout": 0.007241518036743999,
+                "hole_groups_per_pose": 0.84375
+              },
+              "31337": {
+                "table": "07_table/T100k_3/table_seed31337.bin",
+                "sha256": "57aa2704684b28869365c01eb66901d958070b91961e13d521f4d934cbc795a8",
+                "bytes": 377268,
+                "expected_keep": "07_table/T100k_3/expected_keep_seed31337.bin",
+                "train_poses": 8192,
+                "train_poses_outside_table": 0,
+                "cells": 512,
+                "filled_cells": 512,
+                "poses_per_filled_cell_min": 5,
+                "poses_per_filled_cell_median": 16.0,
+                "groups_per_filled_cell_share": 0.13278829947157433,
+                "hit_rate_heldout": 1.0,
+                "kept_share_heldout": 0.12872972849854228,
+                "frustum_kept_share_heldout": 0.7761365706997084,
+                "oracle_kept_share_heldout": 0.0849239249271137,
+                "hole_share_heldout": 0.0077779267802065176,
+                "hole_groups_per_pose": 0.90625
+              }
+            },
+            "const": {
+              "table": "07_table/T100k_3/const_table.bin",
+              "seed": 4242,
+              "kept_share_heldout": 0.516399416909621,
+              "hole_share_heldout": 0.0
+            }
+          },
+          "T100k_1": {
+            "heldout_cells": "07_table/T100k_1/heldout_cells.bin",
+            "seeds": {
+              "4242": {
+                "table": "07_table/T100k_1/table_seed4242.bin",
+                "sha256": "bd645ed2941171a1f3dd82becdcafc51988735cadc07a8cb32d026832bbd6835",
+                "bytes": 618620,
+                "expected_keep": "07_table/T100k_1/expected_keep_seed4242.bin",
+                "train_poses": 8192,
+                "train_poses_outside_table": 0,
+                "cells": 512,
+                "filled_cells": 512,
+                "poses_per_filled_cell_min": 6,
+                "poses_per_filled_cell_median": 16.0,
+                "groups_per_filled_cell_share": 0.2049407125170765,
+                "hit_rate_heldout": 1.0,
+                "kept_share_heldout": 0.193572831284153,
+                "frustum_kept_share_heldout": 0.48398010587431695,
+                "oracle_kept_share_heldout": 0.14292499146174864,
+                "hole_share_heldout": 0.00283762087891573,
+                "hole_groups_per_pose": 0.59375
+              },
+              "9001": {
+                "table": "07_table/T100k_1/table_seed9001.bin",
+                "sha256": "01a9983220f0d1c95188bb9fb8d2175b7c56d191ff9869761a903f2cac764533",
+                "bytes": 619248,
+                "expected_keep": "07_table/T100k_1/expected_keep_seed9001.bin",
+                "train_poses": 8192,
+                "train_poses_outside_table": 0,
+                "cells": 512,
+                "filled_cells": 512,
+                "poses_per_filled_cell_min": 5,
+                "poses_per_filled_cell_median": 16.0,
+                "groups_per_filled_cell_share": 0.20515016649590165,
+                "hit_rate_heldout": 1.0,
+                "kept_share_heldout": 0.19148095969945356,
+                "frustum_kept_share_heldout": 0.48398010587431695,
+                "oracle_kept_share_heldout": 0.14292499146174864,
+                "hole_share_heldout": 0.005040510771758205,
+                "hole_groups_per_pose": 1.0546875
+              },
+              "31337": {
+                "table": "07_table/T100k_1/table_seed31337.bin",
+                "sha256": "e9a9d616de9eef5e0e1a90a499b4e630fde604b1849e4050c0d4bced70860b39",
+                "bytes": 619748,
+                "expected_keep": "07_table/T100k_1/expected_keep_seed31337.bin",
+                "train_poses": 8192,
+                "train_poses_outside_table": 0,
+                "cells": 512,
+                "filled_cells": 512,
+                "poses_per_filled_cell_min": 5,
+                "poses_per_filled_cell_median": 16.0,
+                "groups_per_filled_cell_share": 0.20531692921789618,
+                "hit_rate_heldout": 1.0,
+                "kept_share_heldout": 0.19195589993169399,
+                "frustum_kept_share_heldout": 0.48398010587431695,
+                "oracle_kept_share_heldout": 0.14292499146174864,
+                "hole_share_heldout": 0.0066086696785274245,
+                "hole_groups_per_pose": 1.3828125
+              }
+            },
+            "const": {
+              "table": "07_table/T100k_1/const_table.bin",
+              "seed": 4242,
+              "kept_share_heldout": 0.4757673753415301,
+              "hole_share_heldout": 0.0
+            }
+          },
+          "T100k_2": {
+            "heldout_cells": "07_table/T100k_2/heldout_cells.bin",
+            "seeds": {
+              "4242": {
+                "table": "07_table/T100k_2/table_seed4242.bin",
+                "sha256": "bcd28b65a5b31838fc1afe8716bc7afc909e70eceb62a6a3f6f0aeefc5e434dd",
+                "bytes": 1120424,
+                "expected_keep": "07_table/T100k_2/expected_keep_seed4242.bin",
+                "train_poses": 8192,
+                "train_poses_outside_table": 0,
+                "cells": 512,
+                "filled_cells": 512,
+                "poses_per_filled_cell_min": 6,
+                "poses_per_filled_cell_median": 16.0,
+                "groups_per_filled_cell_share": 0.2865692363301788,
+                "hit_rate_heldout": 1.0,
+                "kept_share_heldout": 0.2645488301787592,
+                "frustum_kept_share_heldout": 0.5594193611987381,
+                "oracle_kept_share_heldout": 0.1957068217665615,
+                "hole_share_heldout": 0.0019099189858540065,
+                "hole_groups_per_pose": 0.7109375
+              },
+              "9001": {
+                "table": "07_table/T100k_2/table_seed9001.bin",
+                "sha256": "c91db4ce7722f5f418029e38010743ddfc34221f7b312baed33ff2ede4f03559",
+                "bytes": 1122720,
+                "expected_keep": "07_table/T100k_2/expected_keep_seed9001.bin",
+                "train_poses": 8192,
+                "train_poses_outside_table": 0,
+                "cells": 512,
+                "filled_cells": 512,
+                "poses_per_filled_cell_min": 5,
+                "poses_per_filled_cell_median": 16.0,
+                "groups_per_filled_cell_share": 0.2871586652208202,
+                "hit_rate_heldout": 1.0,
+                "kept_share_heldout": 0.264939044426919,
+                "frustum_kept_share_heldout": 0.5594193611987381,
+                "oracle_kept_share_heldout": 0.1957068217665615,
+                "hole_share_heldout": 0.0022667170381564035,
+                "hole_groups_per_pose": 0.84375
+              },
+              "31337": {
+                "table": "07_table/T100k_2/table_seed31337.bin",
+                "sha256": "99700d37782484be51f142ff9e4d5b0904ad7ebaaa62163226627ca8ec7d420c",
+                "bytes": 1120336,
+                "expected_keep": "07_table/T100k_2/expected_keep_seed31337.bin",
+                "train_poses": 8192,
+                "train_poses_outside_table": 0,
+                "cells": 512,
+                "filled_cells": 512,
+                "poses_per_filled_cell_min": 5,
+                "poses_per_filled_cell_median": 16.0,
+                "groups_per_filled_cell_share": 0.2865466449789695,
+                "hit_rate_heldout": 1.0,
+                "kept_share_heldout": 0.26345212276551,
+                "frustum_kept_share_heldout": 0.5594193611987381,
+                "oracle_kept_share_heldout": 0.1957068217665615,
+                "hole_share_heldout": 0.0030852537463795494,
+                "hole_groups_per_pose": 1.1484375
+              }
+            },
+            "const": {
+              "table": "07_table/T100k_2/const_table.bin",
+              "seed": 4242,
+              "kept_share_heldout": 0.5452689603049422,
+              "hole_share_heldout": 2.0988120723670403e-05
+            }
+          },
+          "T250k_3": {
+            "heldout_cells": "07_table/T250k_3/heldout_cells.bin",
+            "seeds": {
+              "4242": {
+                "table": "07_table/T250k_3/table_seed4242.bin",
+                "sha256": "904c417c7fd087e02f66ae3192afe49d5c0ae20f8870554b2dac48c8b4aba983",
+                "bytes": 2385472,
+                "expected_keep": "07_table/T250k_3/expected_keep_seed4242.bin",
+                "train_poses": 8192,
+                "train_poses_outside_table": 0,
+                "cells": 512,
+                "filled_cells": 512,
+                "poses_per_filled_cell_min": 6,
+                "poses_per_filled_cell_median": 16.0,
+                "groups_per_filled_cell_share": 0.36599115714510544,
+                "hit_rate_heldout": 1.0,
+                "kept_share_heldout": 0.3620504800125905,
+                "frustum_kept_share_heldout": 0.7803278446647781,
+                "oracle_kept_share_heldout": 0.26631600173119296,
+                "hole_share_heldout": 0.0018652065116021386,
+                "hole_groups_per_pose": 1.578125
+              },
+              "9001": {
+                "table": "07_table/T250k_3/table_seed9001.bin",
+                "sha256": "a75ed011bdbfe2305703364f5e6a0b91caf478b21e62e7829c3ae3fff7eabf9a",
+                "bytes": 2386940,
+                "expected_keep": "07_table/T250k_3/expected_keep_seed9001.bin",
+                "train_poses": 8192,
+                "train_poses_outside_table": 0,
+                "cells": 512,
+                "filled_cells": 512,
+                "poses_per_filled_cell_min": 5,
+                "poses_per_filled_cell_median": 16.0,
+                "groups_per_filled_cell_share": 0.3662167778171231,
+                "hit_rate_heldout": 1.0,
+                "kept_share_heldout": 0.3615045640541391,
+                "frustum_kept_share_heldout": 0.7803278446647781,
+                "oracle_kept_share_heldout": 0.26631600173119296,
+                "hole_share_heldout": 0.0019483097720200556,
+                "hole_groups_per_pose": 1.6484375
+              },
+              "31337": {
+                "table": "07_table/T250k_3/table_seed31337.bin",
+                "sha256": "f80a8ee17f7df376c7b3f4507e0acde5d21e79b101d299e9b447d49f053e86a9",
+                "bytes": 2378580,
+                "expected_keep": "07_table/T250k_3/expected_keep_seed31337.bin",
+                "train_poses": 8192,
+                "train_poses_outside_table": 0,
+                "cells": 512,
+                "filled_cells": 512,
+                "poses_per_filled_cell_min": 5,
+                "poses_per_filled_cell_median": 16.0,
+                "groups_per_filled_cell_share": 0.3649319080500472,
+                "hit_rate_heldout": 1.0,
+                "kept_share_heldout": 0.36147505508341204,
+                "frustum_kept_share_heldout": 0.7803278446647781,
+                "oracle_kept_share_heldout": 0.26631600173119296,
+                "hole_share_heldout": 0.002400760856517604,
+                "hole_groups_per_pose": 2.03125
+              }
+            },
+            "const": {
+              "table": "07_table/T250k_3/const_table.bin",
+              "seed": 4242,
+              "kept_share_heldout": 0.7700021639911867,
+              "hole_share_heldout": 0.0
+            }
+          },
+          "T250k_2": {
+            "heldout_cells": "07_table/T250k_2/heldout_cells.bin",
+            "seeds": {
+              "4242": {
+                "table": "07_table/T250k_2/table_seed4242.bin",
+                "sha256": "40801811e7356ae4c06dfb1e941f6f0f218f0d6fac71f3873ce47778dcb5d8e2",
+                "bytes": 1792444,
+                "expected_keep": "07_table/T250k_2/expected_keep_seed4242.bin",
+                "train_poses": 8192,
+                "train_poses_outside_table": 0,
+                "cells": 512,
+                "filled_cells": 512,
+                "poses_per_filled_cell_min": 6,
+                "poses_per_filled_cell_median": 16.0,
+                "groups_per_filled_cell_share": 0.2658920381014007,
+                "hit_rate_heldout": 1.0,
+                "kept_share_heldout": 0.25005471604750307,
+                "frustum_kept_share_heldout": 0.6652472213763703,
+                "oracle_kept_share_heldout": 0.17094244823386115,
+                "hole_share_heldout": 0.004133266533066132,
+                "hole_groups_per_pose": 2.3203125
+              },
+              "9001": {
+                "table": "07_table/T250k_2/table_seed9001.bin",
+                "sha256": "5c8f24346351edbbb4b6cfe3cc79613506147cada1bf11e2f11fca965de6704f",
+                "bytes": 1792548,
+                "expected_keep": "07_table/T250k_2/expected_keep_seed9001.bin",
+                "train_poses": 8192,
+                "train_poses_outside_table": 0,
+                "cells": 512,
+                "filled_cells": 512,
+                "poses_per_filled_cell_min": 5,
+                "poses_per_filled_cell_median": 16.0,
+                "groups_per_filled_cell_share": 0.2659075013322168,
+                "hit_rate_heldout": 1.0,
+                "kept_share_heldout": 0.2501308427222899,
+                "frustum_kept_share_heldout": 0.6652472213763703,
+                "oracle_kept_share_heldout": 0.17094244823386115,
+                "hole_share_heldout": 0.004091516366065464,
+                "hole_groups_per_pose": 2.296875
+              },
+              "31337": {
+                "table": "07_table/T250k_2/table_seed31337.bin",
+                "sha256": "de7d85860ef902cf5c5d8a2288bb31e3f4c9a8f9b1d69126a20e4155377a57f8",
+                "bytes": 1789136,
+                "expected_keep": "07_table/T250k_2/expected_keep_seed31337.bin",
+                "train_poses": 8192,
+                "train_poses_outside_table": 0,
+                "cells": 512,
+                "filled_cells": 512,
+                "poses_per_filled_cell_min": 5,
+                "poses_per_filled_cell_median": 16.0,
+                "groups_per_filled_cell_share": 0.2654001884135201,
+                "hit_rate_heldout": 1.0,
+                "kept_share_heldout": 0.24939098660170525,
+                "frustum_kept_share_heldout": 0.6652472213763703,
+                "oracle_kept_share_heldout": 0.17094244823386115,
+                "hole_share_heldout": 0.005135270541082164,
+                "hole_groups_per_pose": 2.8828125
+              }
+            },
+            "const": {
+              "table": "07_table/T250k_2/const_table.bin",
+              "seed": 4242,
+              "kept_share_heldout": 0.6459324566077954,
+              "hole_share_heldout": 0.0
+            }
+          },
+          "T250k_1": {
+            "heldout_cells": "07_table/T250k_1/heldout_cells.bin",
+            "seeds": {
+              "4242": {
+                "table": "07_table/T250k_1/table_seed4242.bin",
+                "sha256": "be3a0a955cc56cf25c4b4748414e5cccd748804d934c0bab4b5d4230a676ef1c",
+                "bytes": 1584748,
+                "expected_keep": "07_table/T250k_1/expected_keep_seed4242.bin",
+                "train_poses": 8192,
+                "train_poses_outside_table": 0,
+                "cells": 512,
+                "filled_cells": 512,
+                "poses_per_filled_cell_min": 6,
+                "poses_per_filled_cell_median": 16.0,
+                "groups_per_filled_cell_share": 0.23281308917797888,
+                "hit_rate_heldout": 1.0,
+                "kept_share_heldout": 0.20586821266968325,
+                "frustum_kept_share_heldout": 0.4461679864253394,
+                "oracle_kept_share_heldout": 0.1562358597285068,
+                "hole_share_heldout": 0.0033034663770476966,
+                "hole_groups_per_pose": 1.7109375
+              },
+              "9001": {
+                "table": "07_table/T250k_1/table_seed9001.bin",
+                "sha256": "81a74f13c0bb330ece4b5d7cad8744efd06ea3b2138efb0853abf1555b23118a",
+                "bytes": 1590288,
+                "expected_keep": "07_table/T250k_1/expected_keep_seed9001.bin",
+                "train_poses": 8192,
+                "train_poses_outside_table": 0,
+                "cells": 512,
+                "filled_cells": 512,
+                "poses_per_filled_cell_min": 5,
+                "poses_per_filled_cell_median": 16.0,
+                "groups_per_filled_cell_share": 0.23362910067873302,
+                "hit_rate_heldout": 1.0,
+                "kept_share_heldout": 0.20574802036199094,
+                "frustum_kept_share_heldout": 0.4461679864253394,
+                "oracle_kept_share_heldout": 0.1562358597285068,
+                "hole_share_heldout": 0.004630886656409328,
+                "hole_groups_per_pose": 2.3984375
+              },
+              "31337": {
+                "table": "07_table/T250k_1/table_seed31337.bin",
+                "sha256": "210d3a25c35c5e2cfc87ad118069245d8c50ab0ea5c8e0a2db29c6cdc2fd18ee",
+                "bytes": 1586892,
+                "expected_keep": "07_table/T250k_1/expected_keep_seed31337.bin",
+                "train_poses": 8192,
+                "train_poses_outside_table": 0,
+                "cells": 512,
+                "filled_cells": 512,
+                "poses_per_filled_cell_min": 5,
+                "poses_per_filled_cell_median": 16.0,
+                "groups_per_filled_cell_share": 0.23312888857466063,
+                "hit_rate_heldout": 1.0,
+                "kept_share_heldout": 0.20494438159879336,
+                "frustum_kept_share_heldout": 0.4461679864253394,
+                "oracle_kept_share_heldout": 0.1562358597285068,
+                "hole_share_heldout": 0.005882885328989049,
+                "hole_groups_per_pose": 3.046875
+              }
+            },
+            "const": {
+              "table": "07_table/T250k_1/const_table.bin",
+              "seed": 4242,
+              "kept_share_heldout": 0.441025641025641,
+              "hole_share_heldout": 0.0
+            }
+          },
+          "T500k_3": {
+            "heldout_cells": "07_table/T500k_3/heldout_cells.bin",
+            "seeds": {
+              "4242": {
+                "table": "07_table/T500k_3/table_seed4242.bin",
+                "sha256": "304c51963c57f2751423e214a2bc570f0e710d0a6e7dcf44c5c0598129ea2e50",
+                "bytes": 3579084,
+                "expected_keep": "07_table/T500k_3/expected_keep_seed4242.bin",
+                "train_poses": 8192,
+                "train_poses_outside_table": 0,
+                "cells": 512,
+                "filled_cells": 512,
+                "poses_per_filled_cell_min": 6,
+                "poses_per_filled_cell_median": 16.0,
+                "groups_per_filled_cell_share": 0.27672356779090046,
+                "hit_rate_heldout": 1.0,
+                "kept_share_heldout": 0.2776248910114141,
+                "frustum_kept_share_heldout": 0.7175721801680406,
+                "oracle_kept_share_heldout": 0.20749073597019657,
+                "hole_share_heldout": 0.0026084413220082013,
+                "hole_groups_per_pose": 3.4140625
+              },
+              "9001": {
+                "table": "07_table/T500k_3/table_seed9001.bin",
+                "sha256": "373623ceb0a861ac6d9d6971ec8de2574a197c994ce636476570ecd312e2f561",
+                "bytes": 3577684,
+                "expected_keep": "07_table/T500k_3/expected_keep_seed9001.bin",
+                "train_poses": 8192,
+                "train_poses_outside_table": 0,
+                "cells": 512,
+                "filled_cells": 512,
+                "poses_per_filled_cell_min": 5,
+                "poses_per_filled_cell_median": 16.0,
+                "groups_per_filled_cell_share": 0.2766151984583069,
+                "hit_rate_heldout": 1.0,
+                "kept_share_heldout": 0.2761968928344959,
+                "frustum_kept_share_heldout": 0.7175721801680406,
+                "oracle_kept_share_heldout": 0.20749073597019657,
+                "hole_share_heldout": 0.0026203792685620146,
+                "hole_groups_per_pose": 3.4296875
+              },
+              "31337": {
+                "table": "07_table/T500k_3/table_seed31337.bin",
+                "sha256": "3106390cc616061f304f7247e6e35ccba04946c6582929f078b306e519e798a4",
+                "bytes": 3574424,
+                "expected_keep": "07_table/T500k_3/expected_keep_seed31337.bin",
+                "train_poses": 8192,
+                "train_poses_outside_table": 0,
+                "cells": 512,
+                "filled_cells": 512,
+                "poses_per_filled_cell_min": 5,
+                "poses_per_filled_cell_median": 16.0,
+                "groups_per_filled_cell_share": 0.27636285272669625,
+                "hit_rate_heldout": 1.0,
+                "kept_share_heldout": 0.2763331285668992,
+                "frustum_kept_share_heldout": 0.7175721801680406,
+                "oracle_kept_share_heldout": 0.20749073597019657,
+                "hole_share_heldout": 0.003360531954898438,
+                "hole_groups_per_pose": 4.3984375
+              }
+            },
+            "const": {
+              "table": "07_table/T500k_3/const_table.bin",
+              "seed": 4242,
+              "kept_share_heldout": 0.5915652742549143,
+              "hole_share_heldout": 1.1937946553813279e-05
+            }
+          },
+          "T500k_1": {
+            "heldout_cells": "07_table/T500k_1/heldout_cells.bin",
+            "seeds": {
+              "4242": {
+                "table": "07_table/T500k_1/table_seed4242.bin",
+                "sha256": "60b5ca11e1a10f483ce69ebf0f402b36e9eb6a26e46216cdbfe0db42d6bf1170",
+                "bytes": 2709364,
+                "expected_keep": "07_table/T500k_1/expected_keep_seed4242.bin",
+                "train_poses": 8192,
+                "train_poses_outside_table": 0,
+                "cells": 512,
+                "filled_cells": 512,
+                "poses_per_filled_cell_min": 6,
+                "poses_per_filled_cell_median": 16.0,
+                "groups_per_filled_cell_share": 0.2090700058364989,
+                "hit_rate_heldout": 1.0,
+                "kept_share_heldout": 0.1946954633586578,
+                "frustum_kept_share_heldout": 0.6058582621082621,
+                "oracle_kept_share_heldout": 0.13221401155428933,
+                "hole_share_heldout": 0.004984942294382821,
+                "hole_groups_per_pose": 4.1640625
+              },
+              "9001": {
+                "table": "07_table/T500k_1/table_seed9001.bin",
+                "sha256": "0ad3d855b39476fffee7e0712ca45c699195649965ced8c0659de6dc88c40849",
+                "bytes": 2717300,
+                "expected_keep": "07_table/T500k_1/expected_keep_seed9001.bin",
+                "train_poses": 8192,
+                "train_poses_outside_table": 0,
+                "cells": 512,
+                "filled_cells": 512,
+                "poses_per_filled_cell_min": 5,
+                "poses_per_filled_cell_median": 16.0,
+                "groups_per_filled_cell_share": 0.2096833328387148,
+                "hit_rate_heldout": 1.0,
+                "kept_share_heldout": 0.1934787017252295,
+                "frustum_kept_share_heldout": 0.6058582621082621,
+                "oracle_kept_share_heldout": 0.13221401155428933,
+                "hole_share_heldout": 0.0050504105796749035,
+                "hole_groups_per_pose": 4.21875
+              },
+              "31337": {
+                "table": "07_table/T500k_1/table_seed31337.bin",
+                "sha256": "4bedf822ffea006c7b6c62ff8ca2c2ee14c166028d7a152a1c316d4aac93fda5",
+                "bytes": 2709952,
+                "expected_keep": "07_table/T500k_1/expected_keep_seed31337.bin",
+                "train_poses": 8192,
+                "train_poses_outside_table": 0,
+                "cells": 512,
+                "filled_cells": 512,
+                "poses_per_filled_cell_min": 5,
+                "poses_per_filled_cell_median": 16.0,
+                "groups_per_filled_cell_share": 0.20911544891579614,
+                "hit_rate_heldout": 1.0,
+                "kept_share_heldout": 0.19414643676796456,
+                "frustum_kept_share_heldout": 0.6058582621082621,
+                "oracle_kept_share_heldout": 0.13221401155428933,
+                "hole_share_heldout": 0.006387834122070294,
+                "hole_groups_per_pose": 5.3359375
+              }
+            },
+            "const": {
+              "table": "07_table/T500k_1/const_table.bin",
+              "seed": 4242,
+              "kept_share_heldout": 0.5466351100031656,
+              "hole_share_heldout": 0.0
+            }
+          },
+          "T500k_2": {
+            "heldout_cells": "07_table/T500k_2/heldout_cells.bin",
+            "seeds": {
+              "4242": {
+                "table": "07_table/T500k_2/table_seed4242.bin",
+                "sha256": "896bb8642775846498b98f4817ba9b0c3583f5022213d0f8a29cec8a3f6932e2",
+                "bytes": 3548232,
+                "expected_keep": "07_table/T500k_2/expected_keep_seed4242.bin",
+                "train_poses": 8192,
+                "train_poses_outside_table": 0,
+                "cells": 512,
+                "filled_cells": 512,
+                "poses_per_filled_cell_min": 6,
+                "poses_per_filled_cell_median": 16.0,
+                "groups_per_filled_cell_share": 0.2511986953839454,
+                "hit_rate_heldout": 1.0,
+                "kept_share_heldout": 0.23589236463928,
+                "frustum_kept_share_heldout": 0.5168418402525766,
+                "oracle_kept_share_heldout": 0.16475427311656263,
+                "hole_share_heldout": 0.003641269557196842,
+                "hole_groups_per_pose": 4.1328125
+              },
+              "9001": {
+                "table": "07_table/T500k_2/table_seed9001.bin",
+                "sha256": "e6de11583484b63e41e8a415aa0413a0a2a44888a43f21bb94f0e6c0e6d6360f",
+                "bytes": 3554452,
+                "expected_keep": "07_table/T500k_2/expected_keep_seed9001.bin",
+                "train_poses": 8192,
+                "train_poses_outside_table": 0,
+                "cells": 512,
+                "filled_cells": 512,
+                "poses_per_filled_cell_min": 5,
+                "poses_per_filled_cell_median": 16.0,
+                "groups_per_filled_cell_share": 0.2516395589889679,
+                "hit_rate_heldout": 1.0,
+                "kept_share_heldout": 0.2348581071273044,
+                "frustum_kept_share_heldout": 0.5168418402525766,
+                "oracle_kept_share_heldout": 0.16475427311656263,
+                "hole_share_heldout": 0.0043227169790540955,
+                "hole_groups_per_pose": 4.90625
+              },
+              "31337": {
+                "table": "07_table/T500k_2/table_seed31337.bin",
+                "sha256": "a04ba2b5925bcbcf3e2f6b5a64f814ad425cc516453d8c109a360dd04cf3d8ad",
+                "bytes": 3543172,
+                "expected_keep": "07_table/T500k_2/expected_keep_seed31337.bin",
+                "train_poses": 8192,
+                "train_poses_outside_table": 0,
+                "cells": 512,
+                "filled_cells": 512,
+                "poses_per_filled_cell_min": 5,
+                "poses_per_filled_cell_median": 16.0,
+                "groups_per_filled_cell_share": 0.25084005071490784,
+                "hit_rate_heldout": 1.0,
+                "kept_share_heldout": 0.23448727137465525,
+                "frustum_kept_share_heldout": 0.5168418402525766,
+                "oracle_kept_share_heldout": 0.16475427311656263,
+                "hole_share_heldout": 0.005128063932158124,
+                "hole_groups_per_pose": 5.8203125
+              }
+            },
+            "const": {
+              "table": "07_table/T500k_2/const_table.bin",
+              "seed": 4242,
+              "kept_share_heldout": 0.49290649041950935,
+              "hole_share_heldout": 6.883307291487414e-06
+            }
+          }
+        },
+        "prediction_provenance": [
+          {
+            "unit": "T100k_3/seed4242",
+            "kind": "pose table (measured labels, no trained model)",
+            "predictions": "07_table/T100k_3/expected_keep_seed4242.bin",
+            "model": "07_table/T100k_3/table_seed4242.bin",
+            "model_sha256": "c0057b7b7e6bf3e7b5cf186a01452405c355155876ad5a424395899f705608fe"
+          },
+          {
+            "unit": "T100k_3/seed9001",
+            "kind": "pose table (measured labels, no trained model)",
+            "predictions": "07_table/T100k_3/expected_keep_seed9001.bin",
+            "model": "07_table/T100k_3/table_seed9001.bin",
+            "model_sha256": "f426a0694c20319e612070a64cc6a5e8b2c3b180feb870baeef58818ca53f428"
+          },
+          {
+            "unit": "T100k_3/seed31337",
+            "kind": "pose table (measured labels, no trained model)",
+            "predictions": "07_table/T100k_3/expected_keep_seed31337.bin",
+            "model": "07_table/T100k_3/table_seed31337.bin",
+            "model_sha256": "57aa2704684b28869365c01eb66901d958070b91961e13d521f4d934cbc795a8"
+          },
+          {
+            "unit": "T100k_1/seed4242",
+            "kind": "pose table (measured labels, no trained model)",
+            "predictions": "07_table/T100k_1/expected_keep_seed4242.bin",
+            "model": "07_table/T100k_1/table_seed4242.bin",
+            "model_sha256": "bd645ed2941171a1f3dd82becdcafc51988735cadc07a8cb32d026832bbd6835"
+          },
+          {
+            "unit": "T100k_1/seed9001",
+            "kind": "pose table (measured labels, no trained model)",
+            "predictions": "07_table/T100k_1/expected_keep_seed9001.bin",
+            "model": "07_table/T100k_1/table_seed9001.bin",
+            "model_sha256": "01a9983220f0d1c95188bb9fb8d2175b7c56d191ff9869761a903f2cac764533"
+          },
+          {
+            "unit": "T100k_1/seed31337",
+            "kind": "pose table (measured labels, no trained model)",
+            "predictions": "07_table/T100k_1/expected_keep_seed31337.bin",
+            "model": "07_table/T100k_1/table_seed31337.bin",
+            "model_sha256": "e9a9d616de9eef5e0e1a90a499b4e630fde604b1849e4050c0d4bced70860b39"
+          },
+          {
+            "unit": "T100k_2/seed4242",
+            "kind": "pose table (measured labels, no trained model)",
+            "predictions": "07_table/T100k_2/expected_keep_seed4242.bin",
+            "model": "07_table/T100k_2/table_seed4242.bin",
+            "model_sha256": "bcd28b65a5b31838fc1afe8716bc7afc909e70eceb62a6a3f6f0aeefc5e434dd"
+          },
+          {
+            "unit": "T100k_2/seed9001",
+            "kind": "pose table (measured labels, no trained model)",
+            "predictions": "07_table/T100k_2/expected_keep_seed9001.bin",
+            "model": "07_table/T100k_2/table_seed9001.bin",
+            "model_sha256": "c91db4ce7722f5f418029e38010743ddfc34221f7b312baed33ff2ede4f03559"
+          },
+          {
+            "unit": "T100k_2/seed31337",
+            "kind": "pose table (measured labels, no trained model)",
+            "predictions": "07_table/T100k_2/expected_keep_seed31337.bin",
+            "model": "07_table/T100k_2/table_seed31337.bin",
+            "model_sha256": "99700d37782484be51f142ff9e4d5b0904ad7ebaaa62163226627ca8ec7d420c"
+          },
+          {
+            "unit": "T250k_3/seed4242",
+            "kind": "pose table (measured labels, no trained model)",
+            "predictions": "07_table/T250k_3/expected_keep_seed4242.bin",
+            "model": "07_table/T250k_3/table_seed4242.bin",
+            "model_sha256": "904c417c7fd087e02f66ae3192afe49d5c0ae20f8870554b2dac48c8b4aba983"
+          },
+          {
+            "unit": "T250k_3/seed9001",
+            "kind": "pose table (measured labels, no trained model)",
+            "predictions": "07_table/T250k_3/expected_keep_seed9001.bin",
+            "model": "07_table/T250k_3/table_seed9001.bin",
+            "model_sha256": "a75ed011bdbfe2305703364f5e6a0b91caf478b21e62e7829c3ae3fff7eabf9a"
+          },
+          {
+            "unit": "T250k_3/seed31337",
+            "kind": "pose table (measured labels, no trained model)",
+            "predictions": "07_table/T250k_3/expected_keep_seed31337.bin",
+            "model": "07_table/T250k_3/table_seed31337.bin",
+            "model_sha256": "f80a8ee17f7df376c7b3f4507e0acde5d21e79b101d299e9b447d49f053e86a9"
+          },
+          {
+            "unit": "T250k_2/seed4242",
+            "kind": "pose table (measured labels, no trained model)",
+            "predictions": "07_table/T250k_2/expected_keep_seed4242.bin",
+            "model": "07_table/T250k_2/table_seed4242.bin",
+            "model_sha256": "40801811e7356ae4c06dfb1e941f6f0f218f0d6fac71f3873ce47778dcb5d8e2"
+          },
+          {
+            "unit": "T250k_2/seed9001",
+            "kind": "pose table (measured labels, no trained model)",
+            "predictions": "07_table/T250k_2/expected_keep_seed9001.bin",
+            "model": "07_table/T250k_2/table_seed9001.bin",
+            "model_sha256": "5c8f24346351edbbb4b6cfe3cc79613506147cada1bf11e2f11fca965de6704f"
+          },
+          {
+            "unit": "T250k_2/seed31337",
+            "kind": "pose table (measured labels, no trained model)",
+            "predictions": "07_table/T250k_2/expected_keep_seed31337.bin",
+            "model": "07_table/T250k_2/table_seed31337.bin",
+            "model_sha256": "de7d85860ef902cf5c5d8a2288bb31e3f4c9a8f9b1d69126a20e4155377a57f8"
+          },
+          {
+            "unit": "T250k_1/seed4242",
+            "kind": "pose table (measured labels, no trained model)",
+            "predictions": "07_table/T250k_1/expected_keep_seed4242.bin",
+            "model": "07_table/T250k_1/table_seed4242.bin",
+            "model_sha256": "be3a0a955cc56cf25c4b4748414e5cccd748804d934c0bab4b5d4230a676ef1c"
+          },
+          {
+            "unit": "T250k_1/seed9001",
+            "kind": "pose table (measured labels, no trained model)",
+            "predictions": "07_table/T250k_1/expected_keep_seed9001.bin",
+            "model": "07_table/T250k_1/table_seed9001.bin",
+            "model_sha256": "81a74f13c0bb330ece4b5d7cad8744efd06ea3b2138efb0853abf1555b23118a"
+          },
+          {
+            "unit": "T250k_1/seed31337",
+            "kind": "pose table (measured labels, no trained model)",
+            "predictions": "07_table/T250k_1/expected_keep_seed31337.bin",
+            "model": "07_table/T250k_1/table_seed31337.bin",
+            "model_sha256": "210d3a25c35c5e2cfc87ad118069245d8c50ab0ea5c8e0a2db29c6cdc2fd18ee"
+          },
+          {
+            "unit": "T500k_3/seed4242",
+            "kind": "pose table (measured labels, no trained model)",
+            "predictions": "07_table/T500k_3/expected_keep_seed4242.bin",
+            "model": "07_table/T500k_3/table_seed4242.bin",
+            "model_sha256": "304c51963c57f2751423e214a2bc570f0e710d0a6e7dcf44c5c0598129ea2e50"
+          },
+          {
+            "unit": "T500k_3/seed9001",
+            "kind": "pose table (measured labels, no trained model)",
+            "predictions": "07_table/T500k_3/expected_keep_seed9001.bin",
+            "model": "07_table/T500k_3/table_seed9001.bin",
+            "model_sha256": "373623ceb0a861ac6d9d6971ec8de2574a197c994ce636476570ecd312e2f561"
+          },
+          {
+            "unit": "T500k_3/seed31337",
+            "kind": "pose table (measured labels, no trained model)",
+            "predictions": "07_table/T500k_3/expected_keep_seed31337.bin",
+            "model": "07_table/T500k_3/table_seed31337.bin",
+            "model_sha256": "3106390cc616061f304f7247e6e35ccba04946c6582929f078b306e519e798a4"
+          },
+          {
+            "unit": "T500k_1/seed4242",
+            "kind": "pose table (measured labels, no trained model)",
+            "predictions": "07_table/T500k_1/expected_keep_seed4242.bin",
+            "model": "07_table/T500k_1/table_seed4242.bin",
+            "model_sha256": "60b5ca11e1a10f483ce69ebf0f402b36e9eb6a26e46216cdbfe0db42d6bf1170"
+          },
+          {
+            "unit": "T500k_1/seed9001",
+            "kind": "pose table (measured labels, no trained model)",
+            "predictions": "07_table/T500k_1/expected_keep_seed9001.bin",
+            "model": "07_table/T500k_1/table_seed9001.bin",
+            "model_sha256": "0ad3d855b39476fffee7e0712ca45c699195649965ced8c0659de6dc88c40849"
+          },
+          {
+            "unit": "T500k_1/seed31337",
+            "kind": "pose table (measured labels, no trained model)",
+            "predictions": "07_table/T500k_1/expected_keep_seed31337.bin",
+            "model": "07_table/T500k_1/table_seed31337.bin",
+            "model_sha256": "4bedf822ffea006c7b6c62ff8ca2c2ee14c166028d7a152a1c316d4aac93fda5"
+          },
+          {
+            "unit": "T500k_2/seed4242",
+            "kind": "pose table (measured labels, no trained model)",
+            "predictions": "07_table/T500k_2/expected_keep_seed4242.bin",
+            "model": "07_table/T500k_2/table_seed4242.bin",
+            "model_sha256": "896bb8642775846498b98f4817ba9b0c3583f5022213d0f8a29cec8a3f6932e2"
+          },
+          {
+            "unit": "T500k_2/seed9001",
+            "kind": "pose table (measured labels, no trained model)",
+            "predictions": "07_table/T500k_2/expected_keep_seed9001.bin",
+            "model": "07_table/T500k_2/table_seed9001.bin",
+            "model_sha256": "e6de11583484b63e41e8a415aa0413a0a2a44888a43f21bb94f0e6c0e6d6360f"
+          },
+          {
+            "unit": "T500k_2/seed31337",
+            "kind": "pose table (measured labels, no trained model)",
+            "predictions": "07_table/T500k_2/expected_keep_seed31337.bin",
+            "model": "07_table/T500k_2/table_seed31337.bin",
+            "model_sha256": "a04ba2b5925bcbcf3e2f6b5a64f814ad425cc516453d8c109a360dd04cf3d8ad"
+          }
+        ]
+      },
+      "seconds": 6.7,
+      "metrics": {},
+      "code_sha256": "af7be661fc1d5b29eac1ddd1225023411473292841ffd5d1f77903ef5ac4dd63",
+      "resume_sha256": "904eab6b56100e82ccf88e5f4cfda51b482ab9eaba7ca282805c7a3c687c853e",
+      "finished_utc": "2026-11-19T01:24:51+00:00",
+      "binaries": [
+        {
+          "path": "build-variants/x146/bin/nosp_x146_shadow_table.exe",
+          "sha256": "6b094e9b3a4664efc638546b127e2f969de29e3e509b57573299c48ff428a6df",
+          "stage": "table"
+        }
+      ],
+      "paused_s": 0.0
+    },
+    "draw": {
+      "outputs": {
+        "drawn": {
+          "T100k_3": {
+            "shadow": "08_draw/T100k_3/run_shadow.csv",
+            "header": {
+              "tool": "nosp_x146_shadow_table",
+              "renderer": "NVIDIA GeForce RTX 3080 Laptop GPU/PCIe/SSE2",
+              "vendor": "NVIDIA Corporation",
+              "power_start": "1",
+              "power_end": "1",
+              "allow_battery": "0",
+              "adjacent_same_mesh": "0",
+              "control_pair_split_rounds": "0",
+              "order_seed": "20261309",
+              "warmup": "5",
+              "repeats": "20",
+              "draws": "64",
+              "ns_per": "frame",
+              "map": "1024",
+              "fovy": "30",
+              "near": "0.0660815",
+              "far": "26.4326",
+              "poses": "128",
+              "groups": "1372",
+              "triangles": "86431",
+              "pick_checksum": "109088000",
+              "discrete_exports": "1"
+            },
+            "timing": {
+              "loop_seconds": 20.1598,
+              "poses": 128.0,
+              "arms": 9.0,
+              "triangles": 86431.0,
+              "draws": 64.0,
+              "warmup": 5.0,
+              "repeats": 20.0,
+              "slots": 28800.0
+            }
+          },
+          "T100k_1": {
+            "shadow": "08_draw/T100k_1/run_shadow.csv",
+            "header": {
+              "tool": "nosp_x146_shadow_table",
+              "renderer": "NVIDIA GeForce RTX 3080 Laptop GPU/PCIe/SSE2",
+              "vendor": "NVIDIA Corporation",
+              "power_start": "1",
+              "power_end": "1",
+              "allow_battery": "0",
+              "adjacent_same_mesh": "0",
+              "control_pair_split_rounds": "0",
+              "order_seed": "20261309",
+              "warmup": "5",
+              "repeats": "20",
+              "draws": "64",
+              "ns_per": "frame",
+              "map": "1024",
+              "fovy": "30",
+              "near": "0.0610049",
+              "far": "24.402",
+              "poses": "128",
+              "groups": "1464",
+              "triangles": "92507",
+              "pick_checksum": "110601600",
+              "discrete_exports": "1"
+            },
+            "timing": {
+              "loop_seconds": 17.401423,
+              "poses": 128.0,
+              "arms": 9.0,
+              "triangles": 92507.0,
+              "draws": 64.0,
+              "warmup": 5.0,
+              "repeats": 20.0,
+              "slots": 28800.0
+            }
+          },
+          "T100k_2": {
+            "shadow": "08_draw/T100k_2/run_shadow.csv",
+            "header": {
+              "tool": "nosp_x146_shadow_table",
+              "renderer": "NVIDIA GeForce RTX 3080 Laptop GPU/PCIe/SSE2",
+              "vendor": "NVIDIA Corporation",
+              "power_start": "1",
+              "power_end": "1",
+              "allow_battery": "0",
+              "adjacent_same_mesh": "0",
+              "control_pair_split_rounds": "0",
+              "order_seed": "20261309",
+              "warmup": "5",
+              "repeats": "20",
+              "draws": "64",
+              "ns_per": "frame",
+              "map": "1024",
+              "fovy": "30",
+              "near": "0.0582497",
+              "far": "23.2999",
+              "poses": "128",
+              "groups": "1902",
+              "triangles": "120414",
+              "pick_checksum": "148448000",
+              "discrete_exports": "1"
+            },
+            "timing": {
+              "loop_seconds": 26.355769,
+              "poses": 128.0,
+              "arms": 9.0,
+              "triangles": 120414.0,
+              "draws": 64.0,
+              "warmup": 5.0,
+              "repeats": 20.0,
+              "slots": 28800.0
+            }
+          },
+          "T250k_3": {
+            "shadow": "08_draw/T250k_3/run_shadow.csv",
+            "header": {
+              "tool": "nosp_x146_shadow_table",
+              "renderer": "NVIDIA GeForce RTX 3080 Laptop GPU/PCIe/SSE2",
+              "vendor": "NVIDIA Corporation",
+              "power_start": "1",
+              "power_end": "1",
+              "allow_battery": "0",
+              "adjacent_same_mesh": "0",
+              "control_pair_split_rounds": "0",
+              "order_seed": "20261309",
+              "warmup": "5",
+              "repeats": "20",
+              "draws": "64",
+              "ns_per": "frame",
+              "map": "1024",
+              "fovy": "30",
+              "near": "0.126873",
+              "far": "50.7492",
+              "poses": "128",
+              "groups": "3177",
+              "triangles": "202027",
+              "pick_checksum": "206214400",
+              "discrete_exports": "1"
+            },
+            "timing": {
+              "loop_seconds": 53.000742,
+              "poses": 128.0,
+              "arms": 9.0,
+              "triangles": 202027.0,
+              "draws": 64.0,
+              "warmup": 5.0,
+              "repeats": 20.0,
+              "slots": 28800.0
+            }
+          },
+          "T250k_2": {
+            "shadow": "08_draw/T250k_2/run_shadow.csv",
+            "header": {
+              "tool": "nosp_x146_shadow_table",
+              "renderer": "NVIDIA GeForce RTX 3080 Laptop GPU/PCIe/SSE2",
+              "vendor": "NVIDIA Corporation",
+              "power_start": "1",
+              "power_end": "1",
+              "allow_battery": "0",
+              "adjacent_same_mesh": "0",
+              "control_pair_split_rounds": "0",
+              "order_seed": "20261309",
+              "warmup": "5",
+              "repeats": "20",
+              "draws": "64",
+              "ns_per": "frame",
+              "map": "1024",
+              "fovy": "30",
+              "near": "0.0994981",
+              "far": "39.7992",
+              "poses": "128",
+              "groups": "3284",
+              "triangles": "208739",
+              "pick_checksum": "234094400",
+              "discrete_exports": "1"
+            },
+            "timing": {
+              "loop_seconds": 45.169084,
+              "poses": 128.0,
+              "arms": 9.0,
+              "triangles": 208739.0,
+              "draws": 64.0,
+              "warmup": 5.0,
+              "repeats": 20.0,
+              "slots": 28800.0
+            }
+          },
+          "T250k_1": {
+            "shadow": "08_draw/T250k_1/run_shadow.csv",
+            "header": {
+              "tool": "nosp_x146_shadow_table",
+              "renderer": "NVIDIA GeForce RTX 3080 Laptop GPU/PCIe/SSE2",
+              "vendor": "NVIDIA Corporation",
+              "power_start": "1",
+              "power_end": "1",
+              "allow_battery": "0",
+              "adjacent_same_mesh": "0",
+              "control_pair_split_rounds": "0",
+              "order_seed": "20261309",
+              "warmup": "5",
+              "repeats": "20",
+              "draws": "64",
+              "ns_per": "frame",
+              "map": "1024",
+              "fovy": "30",
+              "near": "0.0689378",
+              "far": "27.5751",
+              "poses": "128",
+              "groups": "3315",
+              "triangles": "210815",
+              "pick_checksum": "215657600",
+              "discrete_exports": "1"
+            },
+            "timing": {
+              "loop_seconds": 37.700066,
+              "poses": 128.0,
+              "arms": 9.0,
+              "triangles": 210815.0,
+              "draws": 64.0,
+              "warmup": 5.0,
+              "repeats": 20.0,
+              "slots": 28800.0
+            }
+          },
+          "T500k_3": {
+            "shadow": "08_draw/T500k_3/run_shadow.csv",
+            "header": {
+              "tool": "nosp_x146_shadow_table",
+              "renderer": "NVIDIA GeForce RTX 3080 Laptop GPU/PCIe/SSE2",
+              "vendor": "NVIDIA Corporation",
+              "power_start": "1",
+              "power_end": "1",
+              "allow_battery": "0",
+              "adjacent_same_mesh": "0",
+              "control_pair_split_rounds": "0",
+              "order_seed": "20261309",
+              "warmup": "5",
+              "repeats": "20",
+              "draws": "64",
+              "ns_per": "frame",
+              "map": "1024",
+              "fovy": "30",
+              "near": "0.149865",
+              "far": "59.9459",
+              "poses": "128",
+              "groups": "6308",
+              "triangles": "402375",
+              "pick_checksum": "458729600",
+              "discrete_exports": "1"
+            },
+            "timing": {
+              "loop_seconds": 88.514407,
+              "poses": 128.0,
+              "arms": 9.0,
+              "triangles": 402375.0,
+              "draws": 64.0,
+              "warmup": 5.0,
+              "repeats": 20.0,
+              "slots": 28800.0
+            }
+          },
+          "T500k_1": {
+            "shadow": "08_draw/T500k_1/run_shadow.csv",
+            "header": {
+              "tool": "nosp_x146_shadow_table",
+              "renderer": "NVIDIA GeForce RTX 3080 Laptop GPU/PCIe/SSE2",
+              "vendor": "NVIDIA Corporation",
+              "power_start": "1",
+              "power_end": "1",
+              "allow_battery": "0",
+              "adjacent_same_mesh": "0",
+              "control_pair_split_rounds": "0",
+              "order_seed": "20261309",
+              "warmup": "5",
+              "repeats": "20",
+              "draws": "64",
+              "ns_per": "frame",
+              "map": "1024",
+              "fovy": "30",
+              "near": "0.135774",
+              "far": "54.3097",
+              "poses": "128",
+              "groups": "6318",
+              "triangles": "403068",
+              "pick_checksum": "412329600",
+              "discrete_exports": "1"
+            },
+            "timing": {
+              "loop_seconds": 76.771834,
+              "poses": 128.0,
+              "arms": 9.0,
+              "triangles": 403068.0,
+              "draws": 64.0,
+              "warmup": 5.0,
+              "repeats": 20.0,
+              "slots": 28800.0
+            }
+          },
+          "T500k_2": {
+            "shadow": "08_draw/T500k_2/run_shadow.csv",
+            "header": {
+              "tool": "nosp_x146_shadow_table",
+              "renderer": "NVIDIA GeForce RTX 3080 Laptop GPU/PCIe/SSE2",
+              "vendor": "NVIDIA Corporation",
+              "power_start": "1",
+              "power_end": "1",
+              "allow_battery": "0",
+              "adjacent_same_mesh": "0",
+              "control_pair_split_rounds": "0",
+              "order_seed": "20261309",
+              "warmup": "5",
+              "repeats": "20",
+              "draws": "64",
+              "ns_per": "frame",
+              "map": "1024",
+              "fovy": "30",
+              "near": "0.152939",
+              "far": "61.1756",
+              "poses": "128",
+              "groups": "6889",
+              "triangles": "439678",
+              "pick_checksum": "517340800",
+              "discrete_exports": "1"
+            },
+            "timing": {
+              "loop_seconds": 82.673609,
+              "poses": 128.0,
+              "arms": 9.0,
+              "triangles": 439678.0,
+              "draws": 64.0,
+              "warmup": 5.0,
+              "repeats": 20.0,
+              "slots": 28800.0
+            }
+          }
+        },
+        "timing": {
+          "loop_seconds": 447.746734,
+          "slots": 259200.0
+        }
+      },
+      "seconds": 463.0,
+      "metrics": {},
+      "code_sha256": "af7be661fc1d5b29eac1ddd1225023411473292841ffd5d1f77903ef5ac4dd63",
+      "resume_sha256": "904eab6b56100e82ccf88e5f4cfda51b482ab9eaba7ca282805c7a3c687c853e",
+      "finished_utc": "2026-11-19T01:32:35+00:00",
+      "binaries": [
+        {
+          "path": "build-variants/x146/bin/nosp_x146_shadow_table.exe",
+          "sha256": "6b094e9b3a4664efc638546b127e2f969de29e3e509b57573299c48ff428a6df",
+          "stage": "draw"
+        }
+      ],
+      "paused_s": 0.0
+    },
+    "score": {
+      "outputs": {
+        "tier_scores": "09_score/scores.json"
+      },
+      "seconds": 0.3,
+      "metrics": {
+        "median_ratio_vs_frustum_T100k": 0.513289161,
+        "ci_upper_vs_frustum_T100k": 0.547786825,
+        "median_ratio_vs_frustum_tree_T100k": 0.326761587,
+        "ci_upper_vs_frustum_tree_T100k": 0.346151998,
+        "tree_vs_frustum_T100k": 1.577720349,
+        "aa_pooled_ratio_T100k": 1.000101405,
+        "aa_pooled_half_width_T100k": 0.000145465,
+        "median_ratio_vs_frustum_T250k": 0.493067953,
+        "ci_upper_vs_frustum_T250k": 0.519538682,
+        "median_ratio_vs_frustum_tree_T250k": 0.291862972,
+        "ci_upper_vs_frustum_tree_T250k": 0.306903362,
+        "tree_vs_frustum_T250k": 1.815933389,
+        "aa_pooled_ratio_T250k": 1.00000228,
+        "aa_pooled_half_width_T250k": 0.000126637,
+        "median_ratio_vs_frustum_T500k": 0.453451214,
+        "ci_upper_vs_frustum_T500k": 0.467222521,
+        "median_ratio_vs_frustum_tree_T500k": 0.190076976,
+        "ci_upper_vs_frustum_tree_T500k": 0.196638885,
+        "tree_vs_frustum_T500k": 2.374074387,
+        "aa_pooled_ratio_T500k": 1.000076333,
+        "aa_pooled_half_width_T500k": 0.000155233
+      },
+      "code_sha256": "af7be661fc1d5b29eac1ddd1225023411473292841ffd5d1f77903ef5ac4dd63",
+      "resume_sha256": "904eab6b56100e82ccf88e5f4cfda51b482ab9eaba7ca282805c7a3c687c853e",
+      "finished_utc": "2026-11-19T01:32:36+00:00",
+      "binaries": [],
+      "paused_s": 0.0
+    },
+    "summary": {
+      "outputs": {
+        "_decision": {
+          "verdict": "PASS",
+          "passed": 3,
+          "total": 3,
+          "report": "10_summary/gate_summary.md",
+          "detail": "every tier must satisfy median_ratio_vs_frustum < 1 and ci_upper_vs_frustum < 1 and median_ratio_vs_frustum_tree < 1 and ci_upper_vs_frustum_tree < 1: 3/3 pass; DECLARED: confirmed by the owner 2026-11-18 (multiple choice): the table must beat the flat and the box-tree frustum baselines. Gate first declared 2026-11-17 by the builder from the owner's brief for idea 109's fixed variant (keep list AND light frustum, a table over light poses, more light poses, every decision and hand-off cost counted, holes reported and not gated), before any run (plan_shadow_caster_table_frustum.md section 2)"
+        }
+      },
+      "seconds": 0.0,
+      "metrics": {},
+      "code_sha256": "af7be661fc1d5b29eac1ddd1225023411473292841ffd5d1f77903ef5ac4dd63",
+      "resume_sha256": "904eab6b56100e82ccf88e5f4cfda51b482ab9eaba7ca282805c7a3c687c853e",
+      "finished_utc": "2026-11-19T01:32:37+00:00",
+      "binaries": [],
+      "paused_s": 0.0
+    }
+  }
+}

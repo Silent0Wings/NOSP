@@ -1,0 +1,15 @@
+{
+  "arm": "ce",
+  "seed": 1337,
+  "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\46_per_view_selection_regret_loss\\quick\\04_train\\cap_holdout\\seed1337\\ce\\selector.onnx",
+  "train_views": 162,
+  "epochs": 2,
+  "first_train_loss": 1.335318507971587,
+  "final_train_loss": 1.2988505495919123,
+  "entrants": [
+    "flatbvh-sah",
+    "uniform-grid",
+    "tinybvh",
+    "bvh-index"
+  ]
+}

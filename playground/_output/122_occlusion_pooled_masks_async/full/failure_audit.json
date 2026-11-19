@@ -1,0 +1,75 @@
+{
+ "idea": "122_occlusion_pooled_masks_async",
+ "mode": "full",
+ "verdict": "FAIL",
+ "passed": 0,
+ "total": 3,
+ "detail": "every tier must satisfy median_ratio_vs_backface < 1 and ci_upper_vs_backface < 1: 0/3 pass; REDESIGNED 2026-11-13, owner round 51 items 5 and 6 (main-session reading); [ambigious] [need revision] (plan_occlusion_pooled_masks_async.md section 2)",
+ "stage_seconds": [
+  {
+   "stage": "source",
+   "seconds": 0.2,
+   "category": "data / inputs"
+  },
+  {
+   "stage": "tool",
+   "seconds": 0.1,
+   "category": "build / structure / search"
+  },
+  {
+   "stage": "tree",
+   "seconds": 0.9,
+   "category": "build / structure / search"
+  },
+  {
+   "stage": "pool",
+   "seconds": 3.4,
+   "category": "other"
+  },
+  {
+   "stage": "paths",
+   "seconds": 0.3,
+   "category": "other"
+  },
+  {
+   "stage": "timing",
+   "seconds": 10966.3,
+   "category": "timed work (draw / traversal / decision)"
+  },
+  {
+   "stage": "score",
+   "seconds": 3.0,
+   "category": "scoring / report"
+  },
+  {
+   "stage": "summary",
+   "seconds": 0.0,
+   "category": "scoring / report"
+  }
+ ],
+ "seconds_by_category": {
+  "data / inputs": 0.2,
+  "build / structure / search": 1.0,
+  "other": 3.6999999999999997,
+  "timed work (draw / traversal / decision)": 10966.3,
+  "scoring / report": 3.0
+ },
+ "seconds_total": 10974.199999999999,
+ "flags": [],
+ "cause_first_guess": [
+  "other"
+ ],
+ "needs_agent_audit": true,
+ "causes_vocabulary": [
+  "inference",
+  "search",
+  "traversal",
+  "complexity",
+  "training_data",
+  "gate_baseline",
+  "harness_bug",
+  "no_headroom",
+  "external",
+  "other"
+ ]
+}

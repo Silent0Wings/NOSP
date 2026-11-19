@@ -1,0 +1,117 @@
+@startuml
+
+!theme plain
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Segoe UI", Arial, sans-serif
+skinparam defaultFontSize 11
+skinparam roundCorner 8
+skinparam shadowing false
+
+skinparam package {
+    BorderColor #334155
+    BackgroundColor #F8FAFC
+    FontSize 12
+    FontStyle bold
+}
+
+skinparam card {
+    BorderColor #64748B
+    BackgroundColor #FFFFFF
+}
+
+skinparam rectangle {
+    BorderColor #0284C7
+    BackgroundColor #F0F9FF
+    FontSize 11
+}
+
+skinparam arrow {
+    Color #0284C7
+    FontColor #334155
+    FontSize 10
+}
+
+skinparam note {
+    BorderColor #D97706
+    BackgroundColor #FEF3C7
+    FontSize 10
+}
+
+
+header NOSP Architectural Breakdown // Idea Blueprint
+title Idea 30: kNN Active Labelling
+footer Neural Optimal Spatial Partitioning Engine • Raylib & C++20 • doc/repport/repport_1.tex
+
+top to bottom direction
+
+' ====================================================================
+' ROW 1: FLOW (inputs -> stages -> verdict) and baseline
+' ====================================================================
+package "1. Flow: inputs -> stages -> verdict" as Row1 #F8FAFC {
+
+    rectangle "Master pool: bunny multi-shell\n6670 views x 3 shells = 20010 poses\ntest set 600 poses (seed 4242)" as In #BAE6FD
+
+    rectangle "01_dataset\nmaster pool + test set\ntest vs master overlap = 0" as S1 #E0F2FE
+    rectangle "02_partition\n5 disjoint units x 4002 poses\npartition_seed 20261016" as S2 #E0F2FE
+    rectangle "03_acquire\nacquire.py: random, fibonacci,\nfarthest-first, knn-vote, knn-outcome" as S3 #E0F2FE
+    rectangle "04_relabel_check\nnosp_knn_active_label\n--require-pool-match" as S4 #E0F2FE
+    rectangle "05_condense\ncondense.py: Hart CNN +\nreduced NN, outcome space" as S5 #E0F2FE
+    rectangle "06 to 08: Model 1 arms (report only)\ntrain_model1.py, ONNX predict,\nnosp_pred_eval" as S6 #E0F2FE
+    rectangle "09_gate\nGATE_SPEC over 5 pool subsets" as S7 #E0F2FE
+    rectangle "<b>Verdict: FAIL</b>\n0 / 5 pool subsets pass" as V #FEF08A
+
+    package "Baseline (pale red)" as Base #FEE2E2 {
+        rectangle "Fibonacci-uniform at 30 %\nuniform reference" as B1 #FCA5A5
+        rectangle "Full pool\nupper reference" as B2 #FCA5A5
+    }
+
+    In -right-> S1
+    S1 -right-> S2
+    S2 -right-> S3
+    S3 -right-> S4
+    S4 -right-> S5
+    S5 -right-> S6
+    S6 -right-> S7
+    S7 -right-> V
+    S3 -[hidden]down-> Base
+    B1 -up-> S3 : lead compared
+    B2 -up-> S3 : gap compared
+}
+
+' ====================================================================
+' ROW 2: METHOD
+' ====================================================================
+package "2. Method: active acquisition of labels" as Row2 #F8FAFC {
+
+    rectangle "Score each unlabelled pose from its k\nlabelled neighbours\na_vote = 1 - n_top1 / k (disagreement)\na_outcome = 1 - min rho between neighbours' winners" as Score #E0F2FE
+    rectangle "Label top-scoring poses in batches\nof 1 % of the pool, minimum-separation rule\nlabel = 153-candidate sweep (OptimalSliceEvaluator)" as Batch #BAE6FD
+    rectangle "Budgets 5, 10, 20, 30, 50 % of pool\nscored on non-flat test views (headroom > 0.5 %)" as Budget #7DD3FC
+    rectangle "Gate arm: knn-outcome at B = 30 %" as Arm #38BDF8
+
+    Score -right-> Batch
+    Batch -right-> Budget
+    Budget -right-> Arm
+}
+
+' ====================================================================
+' ROW 3: GATE AND RESULT
+' ====================================================================
+package "3. Gate and result" as Row3 #F0FDF4 {
+
+    card "Gate: at least 4 of 5 pool subsets" as GateCard #DCFCE7 {
+        rectangle "knn-outcome at B = 30 % keeps rho >= 0.97 on non-flat\ntest views within 2 pp of full pool (gap <= 2)\nand >= 5 pp above fibonacci-uniform (lead >= 5)" as Gate #86EFAC
+    }
+
+    rectangle "<b>Verdict: FAIL</b>, 0 / 5 pool subsets pass\nmean gap to full pool 13.66 pp\nmean lead over fibonacci-uniform -5.19 pp" as Res #FEF08A
+
+    rectangle "Outputs: playground/_output/\n30_knn_active_labelling/full/\n09_gate/active_labelling_summary.md; verdict.json" as Out #F1F5F9
+
+    Gate -right-> Res : decides
+    Res -right-> Out
+}
+
+' Layout anchors
+In -[hidden]down-> Score
+Score -[hidden]down-> GateCard
+
+@enduml

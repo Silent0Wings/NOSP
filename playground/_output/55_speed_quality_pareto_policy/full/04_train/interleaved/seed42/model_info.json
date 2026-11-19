@@ -1,0 +1,8 @@
+{
+  "seed": 42,
+  "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\55_speed_quality_pareto_policy\\full\\04_train\\interleaved\\seed42\\trace_model.onnx",
+  "train_views": 4800,
+  "epochs": 60,
+  "first_train_loss": 0.19327289562361935,
+  "final_train_loss": 0.0004767251340672374
+}

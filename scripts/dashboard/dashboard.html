@@ -1,0 +1,1124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NOSP Demonstrator Launcher</title>
+    <!-- Serve this page through scripts/dashboard_server.ps1 (or scripts/dashboard.bat).
+         Every card, every category filter button and every count is rendered from
+         build/examples/examples_manifest.json over GET /manifest; there is no hand-written
+         card markup and no hand-typed count left in this file. Opened straight from disk
+         (or under mshta) the fetch cannot succeed and the page says how to start the
+         server instead of rendering an empty grid.
+         The playground idea cards below the demos come the same way from GET /ideas
+         (one row per playground/NN_* folder), and each card's "Show diagram" button
+         opens GET /diagram?idea=<id>, the idea's PlantUML render from
+         doc/repport/diagrams/. -->
+    <HTA:APPLICATION 
+        ID="NOSPLauncherApp"
+        APPLICATIONNAME="NOSP Demonstrator Dashboard"
+        BORDER="normal"
+        CAPTION="yes"
+        SHOWINTASKBAR="yes"
+        SINGLEINSTANCE="yes"
+        SYSMENU="yes"
+        WINDOWSTATE="normal"
+        NAVIGABLE="yes"
+    />
+    <style>
+        :root,
+        :root[data-theme="dark"] {
+            --bg-base: #1b1a19;
+            --bg-card: #242322;
+            --border-card: #363431;
+            --border-hover: #4a4743;
+            --accent: #8fb3e0;
+            --accent-solid: #4a78b0;
+            --accent-solid-hover: #5786c0;
+            --accent-soft: rgba(143, 179, 224, 0.12);
+            --accent-amber: #d8a657;
+            --text-main: #e8e5e0;
+            --text-strong: #f4f2ee;
+            --text-muted: #a8a39b;
+            --text-dim: #85807a;
+            --bg-input: #242322;
+            --border-chip-hover: #55524d;
+            --card-shadow: rgba(0, 0, 0, 0.25);
+            --bg-controls: #1f1e1d;
+            --border-controls: #33312e;
+            --bg-toast: #2b2a28;
+            --shadow-toast: rgba(0, 0, 0, 0.35);
+            --badge-bg: rgba(255, 255, 255, 0.06);
+            --badge-benchmark-fg: #8fb3e0;
+            --badge-spatial-fg: #8cc5a0;
+            --badge-render-fg: #d8a657;
+            --badge-camera-fg: #7fc1c4;
+            --badge-neural-fg: #b9a0d8;
+            --badge-collection-fg: #a3a8dc;
+            --badge-training-fg: #e09a9a;
+            --verdict-pass-fg: #8cc5a0;
+            --verdict-fail-fg: #e09a9a;
+            --verdict-other-fg: #d8a657;
+            --bg-backdrop: rgba(10, 10, 9, 0.72);
+            color-scheme: dark;
+        }
+
+        :root[data-theme="light"] {
+            --bg-base: #f6f5f2;
+            --bg-card: #ffffff;
+            --border-card: #e3e0da;
+            --border-hover: #ccc8c0;
+            --accent: #2f62a3;
+            --accent-solid: #2f62a3;
+            --accent-solid-hover: #28568f;
+            --accent-soft: rgba(47, 98, 163, 0.09);
+            --accent-amber: #9a6a1c;
+            --text-main: #2e2c29;
+            --text-strong: #1f1e1c;
+            --text-muted: #67635c;
+            --text-dim: #8a857d;
+            --bg-input: #ffffff;
+            --border-chip-hover: #bdb8af;
+            --card-shadow: rgba(40, 35, 30, 0.07);
+            --bg-controls: #f8f7f4;
+            --border-controls: #ebe8e2;
+            --bg-toast: #ffffff;
+            --shadow-toast: rgba(40, 35, 30, 0.14);
+            --badge-bg: rgba(0, 0, 0, 0.045);
+            --badge-benchmark-fg: #2f62a3;
+            --badge-spatial-fg: #2f7a4b;
+            --badge-render-fg: #94621a;
+            --badge-camera-fg: #26777b;
+            --badge-neural-fg: #6d4c9c;
+            --badge-collection-fg: #4a52a0;
+            --badge-training-fg: #a8434a;
+            --verdict-pass-fg: #2f7a4b;
+            --verdict-fail-fg: #a8434a;
+            --verdict-other-fg: #94621a;
+            --bg-backdrop: rgba(30, 28, 25, 0.55);
+            color-scheme: light;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background: var(--bg-base);
+            color: var(--text-main);
+            line-height: 1.5;
+            padding: 32px clamp(16px, 4vw, 48px);
+            max-width: 1400px;
+            margin: 0 auto;
+            min-height: 100vh;
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 16px;
+            margin-bottom: 28px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid var(--border-card);
+        }
+
+        .title-group h1 {
+            font-size: 22px;
+            font-weight: 600;
+            letter-spacing: -0.01em;
+            color: var(--text-strong);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .title-group h1 span {
+            font-weight: 700;
+        }
+
+        .title-group p {
+            font-size: 13.5px;
+            color: var(--text-muted);
+            margin-top: 6px;
+        }
+
+        .controls-bar {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            flex-wrap: wrap;
+            margin-bottom: 24px;
+        }
+
+        .search-box {
+            flex: 1;
+            min-width: 240px;
+            max-width: 380px;
+            position: relative;
+        }
+
+        .search-box input {
+            width: 100%;
+            background: var(--bg-input);
+            border: 1px solid var(--border-card);
+            border-radius: 8px;
+            padding: 9px 14px;
+            color: var(--text-main);
+            font-size: 14px;
+            font-family: inherit;
+            outline: none;
+            transition: border-color 0.15s, box-shadow 0.15s;
+        }
+
+        .search-box input::placeholder {
+            color: var(--text-dim);
+        }
+
+        .search-box input:focus {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px var(--accent-soft);
+        }
+
+        .filter-group {
+            display: flex;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+
+        .filter-btn {
+            background: transparent;
+            border: 1px solid var(--border-card);
+            color: var(--text-muted);
+            padding: 6px 13px;
+            border-radius: 999px;
+            font-size: 13px;
+            font-family: inherit;
+            cursor: pointer;
+            transition: color 0.15s, border-color 0.15s, background 0.15s;
+        }
+
+        .filter-btn:hover {
+            color: var(--text-strong);
+            border-color: var(--border-chip-hover);
+        }
+
+        .filter-btn.active {
+            background: var(--accent-soft);
+            border-color: transparent;
+            color: var(--accent);
+        }
+
+        /* Card list grid */
+        .card-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(min(340px, 100%), 1fr));
+            gap: 18px;
+        }
+
+        .card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-card);
+            border-radius: 12px;
+            padding: 18px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            box-shadow: 0 1px 2px var(--card-shadow);
+            transition: border-color 0.15s ease, box-shadow 0.15s ease;
+            position: relative;
+        }
+
+        .card:hover {
+            border-color: var(--border-hover);
+            box-shadow: 0 4px 14px var(--card-shadow);
+        }
+
+        .card-header {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+
+        .card-title-wrap {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .card-icon {
+            font-size: 18px;
+            line-height: 1;
+        }
+
+        .card-title {
+            font-size: 15.5px;
+            font-weight: 600;
+            color: var(--text-strong);
+        }
+
+        .card-badges {
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+
+        .badge {
+            font-size: 11.5px;
+            font-weight: 500;
+            padding: 2px 9px;
+            border-radius: 999px;
+            white-space: nowrap;
+            background: var(--badge-bg);
+            color: var(--text-muted);
+        }
+
+        .badge-benchmark  { color: var(--badge-benchmark-fg); }
+        .badge-spatial    { color: var(--badge-spatial-fg); }
+        .badge-render     { color: var(--badge-render-fg); }
+        .badge-camera     { color: var(--badge-camera-fg); }
+        .badge-neural     { color: var(--badge-neural-fg); }
+        .badge-collection { color: var(--badge-collection-fg); }
+        .badge-training   { color: var(--badge-training-fg); }
+        .badge-id         { font-family: Consolas, monospace; font-size: 11px; }
+
+        .exe-name {
+            font-family: Consolas, monospace;
+            font-size: 12px;
+            color: var(--text-muted);
+            background: var(--badge-bg);
+            padding: 2px 7px;
+            border-radius: 4px;
+            display: inline-block;
+            margin-bottom: 10px;
+        }
+
+        .card-summary {
+            font-size: 13.5px;
+            line-height: 1.55;
+            color: var(--text-muted);
+            margin-bottom: 14px;
+            flex-grow: 1;
+        }
+
+        .card-moved {
+            font-size: 12px;
+            font-style: italic;
+            color: var(--accent-amber);
+            margin-bottom: 10px;
+        }
+
+        .card-controls {
+            font-size: 12.5px;
+            color: var(--text-dim);
+            margin-bottom: 14px;
+            background: var(--bg-controls);
+            padding: 8px 11px;
+            border-radius: 8px;
+            border: 1px solid var(--border-controls);
+        }
+
+        .card-controls strong {
+            color: var(--text-muted);
+            font-weight: 600;
+        }
+
+        .launch-btn {
+            width: 100%;
+            background: var(--accent-solid);
+            color: #ffffff;
+            border: none;
+            border-radius: 8px;
+            padding: 10px 14px;
+            font-size: 14px;
+            font-weight: 500;
+            font-family: inherit;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            transition: background 0.15s;
+            outline: none;
+        }
+
+        .launch-btn:hover {
+            background: var(--accent-solid-hover);
+        }
+
+        .launch-btn:active {
+            transform: scale(0.99);
+        }
+
+        /* Playground ideas: the same card, a secondary diagram button. */
+        .ideas-section {
+            margin-top: 40px;
+            padding-top: 24px;
+            border-top: 1px solid var(--border-card);
+        }
+
+        .ideas-section[hidden] {
+            display: none;
+        }
+
+        .section-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: var(--text-strong);
+        }
+
+        .section-sub {
+            font-size: 13.5px;
+            color: var(--text-muted);
+            margin: 4px 0 18px;
+        }
+
+        .badge-pass  { color: var(--verdict-pass-fg); }
+        .badge-fail  { color: var(--verdict-fail-fg); }
+        .badge-other { color: var(--verdict-other-fg); }
+
+        .diagram-btn {
+            background: transparent;
+            color: var(--accent);
+            border: 1px solid var(--border-card);
+        }
+
+        .diagram-btn:hover {
+            background: var(--accent-soft);
+            border-color: var(--accent);
+        }
+
+        .diagram-btn:disabled {
+            color: var(--text-dim);
+            background: transparent;
+            border-color: var(--border-card);
+            cursor: default;
+        }
+
+        /* Diagram viewer */
+        .modal-backdrop {
+            position: fixed;
+            inset: 0;
+            background: var(--bg-backdrop);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 24px;
+            z-index: 900;
+        }
+
+        .modal-backdrop[hidden] {
+            display: none;
+        }
+
+        .modal-panel {
+            background: var(--bg-card);
+            border: 1px solid var(--border-card);
+            border-radius: 12px;
+            box-shadow: 0 12px 40px var(--shadow-toast);
+            width: min(1400px, 100%);
+            max-height: 100%;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .modal-header {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            padding: 12px 16px;
+            border-bottom: 1px solid var(--border-card);
+        }
+
+        .modal-title {
+            flex: 1;
+            min-width: 0;
+            font-size: 15px;
+            font-weight: 600;
+            color: var(--text-strong);
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .modal-link {
+            font-size: 13px;
+            color: var(--accent);
+            white-space: nowrap;
+        }
+
+        .modal-close {
+            background: transparent;
+            border: 1px solid var(--border-card);
+            color: var(--text-main);
+            border-radius: 999px;
+            width: 32px;
+            height: 32px;
+            font-size: 14px;
+            cursor: pointer;
+        }
+
+        .modal-body {
+            overflow: auto;
+            background: #ffffff;
+        }
+
+        .modal-body img {
+            display: block;
+            max-width: 100%;
+            height: auto;
+            margin: 0 auto;
+            cursor: zoom-in;
+        }
+
+        .modal-body img.actual-size {
+            max-width: none;
+            cursor: zoom-out;
+        }
+
+        .modal-hint {
+            font-size: 12px;
+            color: var(--text-dim);
+            padding: 6px 16px;
+            border-top: 1px solid var(--border-card);
+        }
+
+        .launch-btn:focus-visible,
+        .filter-btn:focus-visible,
+        .modal-close:focus-visible,
+        .theme-toggle:focus-visible {
+            outline: 2px solid var(--accent);
+            outline-offset: 2px;
+        }
+
+        /* Manifest-loading status panel (page opened without the server, or the
+           project has not been configured yet). */
+        .status-message {
+            background: var(--bg-card);
+            border: 1px solid var(--border-card);
+            border-left: 3px solid var(--accent-amber);
+            border-radius: 12px;
+            padding: 22px 24px;
+            max-width: 820px;
+            box-shadow: 0 1px 2px var(--card-shadow);
+        }
+
+        .status-message[hidden] {
+            display: none;
+        }
+
+        .status-title {
+            font-size: 15.5px;
+            font-weight: 600;
+            color: var(--text-strong);
+            margin-bottom: 8px;
+        }
+
+        .status-body {
+            font-size: 13.5px;
+            line-height: 1.6;
+            color: var(--text-muted);
+            white-space: pre-wrap;
+        }
+
+        /* Toast notification */
+        #toast {
+            position: fixed;
+            bottom: 24px;
+            right: 24px;
+            background: var(--bg-toast);
+            border: 1px solid var(--border-card);
+            color: var(--text-main);
+            padding: 12px 18px;
+            border-radius: 10px;
+            font-size: 14px;
+            box-shadow: 0 6px 20px var(--shadow-toast);
+            display: none;
+            max-width: 60vw;
+            z-index: 1000;
+        }
+
+        /* Theme toggle */
+        .theme-toggle {
+            background: transparent;
+            border: 1px solid var(--border-card);
+            color: var(--text-main);
+            padding: 7px 14px;
+            border-radius: 999px;
+            font-size: 13px;
+            font-family: inherit;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            transition: color 0.15s, border-color 0.15s;
+            white-space: nowrap;
+        }
+
+        .theme-toggle:hover {
+            border-color: var(--border-chip-hover);
+            color: var(--text-strong);
+        }
+
+        @media (max-width: 600px) {
+            .search-box { max-width: none; min-width: 0; }
+            #toast { left: 16px; right: 16px; max-width: none; }
+        }
+    </style>
+    <script>
+        // Apply saved theme before first paint (guards for HTA/old engines without storage/matchMedia)
+        (function () {
+            var theme = null;
+            try { theme = localStorage.getItem("nosp-theme"); } catch (e) {}
+            if (theme !== "light" && theme !== "dark") {
+                theme = "dark";
+                try {
+                    if (window.matchMedia && window.matchMedia("(prefers-color-scheme: light)").matches) {
+                        theme = "light";
+                    }
+                } catch (e) {}
+            }
+            document.documentElement.setAttribute("data-theme", theme);
+        })();
+    </script>
+</head>
+<body>
+
+    <header>
+        <div class="title-group">
+            <h1><span>NOSP</span> Demonstrator Launcher</h1>
+            <p id="subtitle">Loading the example manifest&hellip;</p>
+        </div>
+        <button class="theme-toggle" id="themeToggle" title="Switch between light and dark theme">
+            <span id="themeIcon">☀️</span><span id="themeLabel">Light</span>
+        </button>
+    </header>
+
+    <div class="controls-bar">
+        <div class="search-box">
+            <input type="text" id="searchInput" placeholder="Search demos, keys, or features...">
+        </div>
+        <div class="filter-group" id="filterGroup">
+            <!-- Filter buttons and their counts are rendered from the manifest's
+                 categories array; nothing here is hand-typed. -->
+        </div>
+    </div>
+
+    <div id="statusMessage" class="status-message" hidden></div>
+
+    <div class="card-grid" id="cardGrid">
+        <!-- Cards are rendered from the manifest's examples array by renderDashboard(). -->
+    </div>
+
+    <section class="ideas-section" id="ideasSection" hidden>
+        <h2 class="section-title">Playground ideas</h2>
+        <p class="section-sub" id="ideasSubtitle"></p>
+        <div class="card-grid" id="ideaGrid">
+            <!-- Idea cards are rendered from GET /ideas by renderIdeas(). -->
+        </div>
+    </section>
+
+    <div class="modal-backdrop" id="diagramModal" hidden>
+        <div class="modal-panel" role="dialog" aria-modal="true" aria-labelledby="diagramTitle">
+            <div class="modal-header">
+                <div class="modal-title" id="diagramTitle"></div>
+                <a class="modal-link" id="diagramOpen" target="_blank" rel="noopener">Open full size</a>
+                <button class="modal-close" id="diagramClose" title="Close (Esc)" aria-label="Close">✕</button>
+            </div>
+            <div class="modal-body">
+                <img id="diagramImage" alt="">
+            </div>
+            <div class="modal-hint">Click the diagram to switch between fit-to-width and actual size. Esc closes.</div>
+        </div>
+    </div>
+
+    <div id="toast"></div>
+
+    <script>
+    (function () {
+        "use strict";
+
+        // The single source of truth. GET /manifest is served by
+        // scripts/dashboard_server.ps1 straight from
+        // build/examples/examples_manifest.json.
+        var MANIFEST_URL = "/manifest";
+        var LAUNCH_URL = "/launch?app=";
+        // Playground ideas (one row per playground/NN_* folder) and each idea's
+        // rendered PlantUML diagram, both served by the same script.
+        var IDEAS_URL = "/ideas";
+        var DIAGRAM_URL = "/diagram?idea=";
+
+        // Presentation only: icon and badge colour per category *folder* (the
+        // stable slug in the manifest). Cards, filters and counts all come from
+        // the manifest; nothing here carries data.
+        var CATEGORY_VIEW = {
+            "camera_rig":          { icon: "🎥", badge: "badge-camera",     short: "Camera" },
+            "spatial_indexing":    { icon: "📐", badge: "badge-spatial",    short: "Spatial" },
+            "render_engine":       { icon: "🎨", badge: "badge-render",     short: "Render" },
+            "neural_runtime":      { icon: "🧠", badge: "badge-neural",     short: "Neural" },
+            "benchmark":           { icon: "⚡", badge: "badge-benchmark",  short: "Benchmark" },
+            "data_collection":     { icon: "🗂️", badge: "badge-collection", short: "Data" },
+            "training_evaluation": { icon: "🎓", badge: "badge-training",   short: "Training" }
+        };
+        var CATEGORY_VIEW_FALLBACK = { icon: "🚀", badge: "badge-other" };
+
+        var currentFilter = "all";
+
+        // ---------------------------------------------------------------------
+        // DOM helpers. Every piece of manifest text reaches the DOM through
+        // createTextNode/textContent (or setAttribute for attributes), never
+        // through innerHTML, so a title or summary containing markup is inert.
+        // ---------------------------------------------------------------------
+        function el(tag, className, text) {
+            var node = document.createElement(tag);
+            if (className) { node.className = className; }
+            if (text !== undefined && text !== null) { node.textContent = String(text); }
+            return node;
+        }
+
+        function clear(node) {
+            while (node.firstChild) { node.removeChild(node.firstChild); }
+        }
+
+        function showToast(message) {
+            var toast = document.getElementById("toast");
+            toast.textContent = message;
+            toast.style.display = "block";
+            window.clearTimeout(showToast.timer);
+            showToast.timer = window.setTimeout(function () {
+                toast.style.display = "none";
+            }, 4000);
+        }
+
+        // ---------------------------------------------------------------------
+        // Theme (light / dark)
+        // ---------------------------------------------------------------------
+        function getTheme() {
+            return document.documentElement.getAttribute("data-theme") === "light" ? "light" : "dark";
+        }
+
+        function applyTheme(theme) {
+            document.documentElement.setAttribute("data-theme", theme);
+            try { localStorage.setItem("nosp-theme", theme); } catch (e) {}
+            var icon = document.getElementById("themeIcon");
+            var label = document.getElementById("themeLabel");
+            var toggle = document.getElementById("themeToggle");
+            if (theme === "light") {
+                icon.textContent = "🌙";
+                label.textContent = "Dark";
+                if (toggle) { toggle.setAttribute("title", "Switch to dark theme"); }
+            } else {
+                icon.textContent = "☀️";
+                label.textContent = "Light";
+                if (toggle) { toggle.setAttribute("title", "Switch to light theme"); }
+            }
+        }
+
+        function toggleTheme() {
+            applyTheme(getTheme() === "light" ? "dark" : "light");
+        }
+
+        // ---------------------------------------------------------------------
+        // Launching: the server resolves the target through the manifest and
+        // starts it with the repository root as the working directory.
+        // ---------------------------------------------------------------------
+        var launchInFlight = {};
+
+        function launchDemo(target) {
+            if (launchInFlight[target]) { return; }
+            launchInFlight[target] = true;
+            showToast("Launching " + target + " …");
+
+            // POST + custom header: the server refuses anything else (audit B5).
+            fetch(LAUNCH_URL + encodeURIComponent(target),
+                  { method: "POST", headers: { "X-NOSP-Launch": "1" } })
+                .then(function (res) {
+                    return res.text().then(function (body) {
+                        if (!res.ok) {
+                            throw new Error("HTTP " + res.status + " — " + body);
+                        }
+                        showToast("✅ Launched " + target);
+                    });
+                })
+                .catch(function (err) {
+                    showToast("❌ " + target + ": " + (err && err.message ? err.message : err));
+                })
+                .then(function () {
+                    launchInFlight[target] = false;
+                });
+        }
+
+        // ---------------------------------------------------------------------
+        // Filtering / searching (unchanged behaviour, now over rendered cards)
+        // ---------------------------------------------------------------------
+        function setFilter(value, btn) {
+            currentFilter = value;
+            var buttons = document.querySelectorAll(".filter-btn");
+            for (var i = 0; i < buttons.length; i++) {
+                buttons[i].className = "filter-btn";
+            }
+            if (btn) { btn.className = "filter-btn active"; }
+            filterCards();
+        }
+
+        function filterCards() {
+            var input = document.getElementById("searchInput");
+            var search = input ? input.value.toLowerCase() : "";
+            var cards = document.querySelectorAll(".card");
+
+            for (var i = 0; i < cards.length; i++) {
+                var card = cards[i];
+                var category = card.getAttribute("data-category");
+                var haystack = (card.getAttribute("data-search") || "").toLowerCase();
+                var textContent = (card.textContent || "").toLowerCase();
+
+                // Idea cards have no demo category: only the search box filters them.
+                var isIdea = card.getAttribute("data-idea") !== null;
+                var matchesCategory = (isIdea || currentFilter === "all" || category === currentFilter);
+                var matchesSearch = (search === "" ||
+                                     haystack.indexOf(search) !== -1 ||
+                                     textContent.indexOf(search) !== -1);
+
+                card.style.display = (matchesCategory && matchesSearch) ? "flex" : "none";
+            }
+        }
+
+        // ---------------------------------------------------------------------
+        // Rendering: cards, filter buttons and counts, all from the manifest.
+        // ---------------------------------------------------------------------
+        function categoryView(folder) {
+            var view = CATEGORY_VIEW[folder];
+            if (!view) {
+                view = { icon: CATEGORY_VIEW_FALLBACK.icon, badge: CATEGORY_VIEW_FALLBACK.badge, short: folder };
+            }
+            return view;
+        }
+
+        function buildCard(row) {
+            var view = categoryView(row.folder);
+            var card = el("div", "card");
+            // Kept for the filter/search code only; set via setAttribute so no
+            // manifest text is ever parsed as markup.
+            card.setAttribute("data-category", row.category);
+            card.setAttribute("data-target", row.target);
+            card.setAttribute("data-search", [row.title, row.target, row.exe, row.summary, row.keys, row.category].join(" "));
+
+            var body = el("div");
+
+            var header = el("div", "card-header");
+            var titleWrap = el("div", "card-title-wrap");
+            titleWrap.appendChild(el("span", "card-icon", view.icon));
+            titleWrap.appendChild(el("div", "card-title", row.title));
+            header.appendChild(titleWrap);
+
+            var badges = el("div", "card-badges");
+            if (row.example_id) {
+                badges.appendChild(el("span", "badge badge-id", row.example_id));
+            }
+            badges.appendChild(el("span", "badge " + view.badge, view.short || row.category));
+            header.appendChild(badges);
+            body.appendChild(header);
+
+            if (row.exe) {
+                body.appendChild(el("div", "exe-name", row.exe));
+            }
+            if (row.summary) {
+                body.appendChild(el("div", "card-summary", row.summary));
+            }
+            if (row.moved_from) {
+                body.appendChild(el("div", "card-moved", "moved from " + row.moved_from));
+            }
+            if (row.keys) {
+                var controls = el("div", "card-controls");
+                controls.appendChild(el("strong", null, "Keys: "));
+                controls.appendChild(document.createTextNode(row.keys));
+                body.appendChild(controls);
+            }
+            card.appendChild(body);
+
+            var button = el("button", "launch-btn");
+            button.appendChild(el("span", null, "🚀"));
+            button.appendChild(document.createTextNode(" Launch Demo"));
+            button.addEventListener("click", function () { launchDemo(row.target); });
+            card.appendChild(button);
+
+            return card;
+        }
+
+        function buildFilterButton(value, label, count) {
+            var isActive = (value === currentFilter);
+            var btn = el("button", isActive ? "filter-btn active" : "filter-btn");
+            // The count is computed from the manifest rows, never typed.
+            btn.textContent = label + " (" + count + ")";
+            btn.setAttribute("data-filter", value);
+            btn.addEventListener("click", function () { setFilter(value, btn); });
+            return btn;
+        }
+
+        function renderFilters(categories, examples) {
+            var group = document.getElementById("filterGroup");
+            clear(group);
+            group.appendChild(buildFilterButton("all", "All", examples.length));
+
+            categories.forEach(function (cat) {
+                var label = cat && cat.label ? cat.label : "";
+                if (!label) { return; }
+                var count = examples.filter(function (row) { return row.category === label; }).length;
+                group.appendChild(buildFilterButton(label, label, count));
+            });
+        }
+
+        function renderCards(examples) {
+            var grid = document.getElementById("cardGrid");
+            clear(grid);
+            // Manifest order (sorted by (order, target)) is the display order;
+            // there is deliberately no client-side re-sort.
+            examples.forEach(function (row) {
+                grid.appendChild(buildCard(row));
+            });
+        }
+
+        function renderSubtitle(data, examples, categories) {
+            document.getElementById("subtitle").textContent =
+                examples.length + " interactive examples in " + categories.length +
+                " categories — cards, filters and counts rendered from " +
+                "build/examples/examples_manifest.json";
+        }
+
+        function renderDashboard(data) {
+            var examples = Array.isArray(data.examples) ? data.examples : [];
+            var categories = Array.isArray(data.categories) ? data.categories : [];
+            document.getElementById("statusMessage").hidden = true;
+            renderSubtitle(data, examples, categories);
+            renderFilters(categories, examples);
+            renderCards(examples);
+            filterCards();
+        }
+
+        function showStatus(title, body) {
+            var box = document.getElementById("statusMessage");
+            clear(box);
+            box.appendChild(el("div", "status-title", title));
+            box.appendChild(el("div", "status-body", body));
+            box.hidden = false;
+        }
+
+        function serverHint() {
+            return "Start it with:\n\n" +
+                   "    powershell -ExecutionPolicy Bypass -File scripts\\dashboard_server.ps1\n\n" +
+                   "(or double-click scripts\\dashboard.bat) and open http://127.0.0.1:8123/ .";
+        }
+
+        function loadManifest() {
+            if (typeof fetch !== "function") {
+                showStatus(
+                    "This browser cannot load the dashboard",
+                    "The dashboard needs fetch() to read " + MANIFEST_URL + ".\n\n" +
+                    "Open the page in a current browser served by the dashboard server:\n\n" +
+                    serverHint()
+                );
+                return;
+            }
+
+            fetch(MANIFEST_URL, { cache: "no-store" })
+                .then(function (res) {
+                    if (!res.ok) {
+                        return res.text().then(function (body) {
+                            var err = new Error(body || ("HTTP " + res.status));
+                            err.status = res.status;
+                            err.body = body;
+                            throw err;
+                        });
+                    }
+                    return res.json();
+                })
+                .then(function (data) {
+                    if (!data || !Array.isArray(data.examples)) {
+                        throw new Error("the manifest has no 'examples' array");
+                    }
+                    renderDashboard(data);
+                })
+                .catch(function (err) {
+                    var fromDisk = (window.location.protocol === "file:");
+                    var detail = (err && err.body) ? err.body : (err && err.message ? err.message : String(err));
+                    if (fromDisk) {
+                        showStatus(
+                            "Dashboard server not reachable",
+                            "This page was opened directly from disk, so " + MANIFEST_URL +
+                            " cannot be read.\n\n" +
+                            "Every card, filter button and count on this page comes from " +
+                            "build\\examples\\examples_manifest.json, which scripts\\dashboard_server.ps1 " +
+                            "serves over HTTP. Nothing is hand-written here, so there is no " +
+                            "offline fallback to fall back to.\n\n" +
+                            serverHint()
+                        );
+                    } else {
+                        showStatus(
+                            "Cannot load the example manifest",
+                            "GET " + MANIFEST_URL + " failed:\n\n" + detail + "\n\n" +
+                            serverHint()
+                        );
+                    }
+                });
+        }
+
+        // ---------------------------------------------------------------------
+        // Playground ideas and their diagrams, all from GET /ideas.
+        // ---------------------------------------------------------------------
+        var diagramOpener = null;
+
+        function verdictBadgeClass(verdict) {
+            if (verdict === "PASS") { return "badge badge-pass"; }
+            if (verdict === "FAIL") { return "badge badge-fail"; }
+            return "badge badge-other";
+        }
+
+        function openDiagram(row, opener) {
+            var modal = document.getElementById("diagramModal");
+            var img = document.getElementById("diagramImage");
+            var url = DIAGRAM_URL + encodeURIComponent(row.id);
+            diagramOpener = opener || null;
+            document.getElementById("diagramTitle").textContent =
+                "Idea " + row.number + ": " + row.name + " (" + row.verdict + ")";
+            document.getElementById("diagramOpen").setAttribute("href", url);
+            img.className = "";
+            img.setAttribute("alt", "Architecture diagram of idea " + row.id);
+            img.onerror = function () {
+                showToast("❌ Could not load the diagram for " + row.id);
+            };
+            img.setAttribute("src", url);
+            modal.hidden = false;
+            document.getElementById("diagramClose").focus();
+        }
+
+        function closeDiagram() {
+            var modal = document.getElementById("diagramModal");
+            if (modal.hidden) { return; }
+            modal.hidden = true;
+            document.getElementById("diagramImage").removeAttribute("src");
+            if (diagramOpener) { diagramOpener.focus(); }
+            diagramOpener = null;
+        }
+
+        function buildIdeaCard(row) {
+            var card = el("div", "card");
+            card.setAttribute("data-idea", row.id);
+            card.setAttribute("data-search", [row.id, row.name, row.family, row.one_line, row.verdict].join(" "));
+
+            var body = el("div");
+            var header = el("div", "card-header");
+            var titleWrap = el("div", "card-title-wrap");
+            titleWrap.appendChild(el("span", "card-icon", "🧪"));
+            titleWrap.appendChild(el("div", "card-title", row.name));
+            header.appendChild(titleWrap);
+
+            var badges = el("div", "card-badges");
+            badges.appendChild(el("span", "badge badge-id", row.number));
+            badges.appendChild(el("span", verdictBadgeClass(row.verdict), row.verdict));
+            header.appendChild(badges);
+            body.appendChild(header);
+
+            if (row.family) {
+                body.appendChild(el("div", "exe-name", row.family));
+            }
+            if (row.one_line) {
+                body.appendChild(el("div", "card-summary", row.one_line));
+            }
+            card.appendChild(body);
+
+            var button = el("button", "launch-btn diagram-btn");
+            if (row.diagram) {
+                button.appendChild(el("span", null, "📊"));
+                button.appendChild(document.createTextNode(" Show diagram"));
+                button.addEventListener("click", function () { openDiagram(row, button); });
+            } else {
+                button.textContent = "No diagram yet";
+                button.disabled = true;
+            }
+            card.appendChild(button);
+            return card;
+        }
+
+        function renderIdeas(data) {
+            var ideas = Array.isArray(data.ideas) ? data.ideas : [];
+            var grid = document.getElementById("ideaGrid");
+            clear(grid);
+            ideas.forEach(function (row) { grid.appendChild(buildIdeaCard(row)); });
+            var withDiagram = ideas.filter(function (row) { return row.diagram; }).length;
+            document.getElementById("ideasSubtitle").textContent =
+                ideas.length + " ideas from playground/, " + withDiagram +
+                " with an architecture diagram from doc/repport/diagrams/";
+            document.getElementById("ideasSection").hidden = false;
+            filterCards();
+        }
+
+        function loadIdeas() {
+            if (typeof fetch !== "function" || window.location.protocol === "file:") {
+                return;  // the manifest status panel already explains how to start the server
+            }
+            fetch(IDEAS_URL, { cache: "no-store" })
+                .then(function (res) {
+                    if (!res.ok) {
+                        return res.text().then(function (body) { throw new Error(body || ("HTTP " + res.status)); });
+                    }
+                    return res.json();
+                })
+                .then(renderIdeas)
+                .catch(function (err) {
+                    document.getElementById("ideasSubtitle").textContent =
+                        "GET " + IDEAS_URL + " failed: " + (err && err.message ? err.message : err);
+                    document.getElementById("ideasSection").hidden = false;
+                });
+        }
+
+        // ---------------------------------------------------------------------
+        // Wire up and load.
+        // ---------------------------------------------------------------------
+        function init() {
+            applyTheme(getTheme());
+
+            var toggle = document.getElementById("themeToggle");
+            if (toggle) {
+                toggle.addEventListener("click", toggleTheme);
+            }
+            var search = document.getElementById("searchInput");
+            if (search) {
+                search.addEventListener("input", filterCards);
+                search.addEventListener("keyup", filterCards);
+            }
+
+            var modal = document.getElementById("diagramModal");
+            document.getElementById("diagramClose").addEventListener("click", closeDiagram);
+            modal.addEventListener("click", function (event) {
+                if (event.target === modal) { closeDiagram(); }
+            });
+            document.getElementById("diagramImage").addEventListener("click", function () {
+                this.className = (this.className === "actual-size") ? "" : "actual-size";
+            });
+            document.addEventListener("keydown", function (event) {
+                if (event.key === "Escape" || event.keyCode === 27) { closeDiagram(); }
+            });
+
+            loadManifest();
+            loadIdeas();
+        }
+
+        if (document.readyState === "loading") {
+            document.addEventListener("DOMContentLoaded", init);
+        } else {
+            init();
+        }
+    })();
+    </script>
+</body>
+</html>

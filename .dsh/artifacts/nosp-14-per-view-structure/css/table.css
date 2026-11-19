@@ -1,0 +1,94 @@
+/* Extra rules for idea 14: table, caveats, off rows, the azimuth chart, the best row. Colours come from style.css tokens. */
+.b3d-row-off { opacity: 0.7; }
+.b3d-row-off-text { font-size: 10px; color: var(--faint); grid-column: 2 / 3; }
+.b3d-table { width: 100%; border-collapse: collapse; font-size: 11px; color: var(--muted); }
+.b3d-table th, .b3d-table td { text-align: left; padding: 4px 6px; border-bottom: 1px solid var(--border); font-variant-numeric: tabular-nums; }
+.b3d-table th { font-weight: 600; color: var(--text); }
+.b3d-row-best td { color: var(--text); }
+.b3d-caveats { margin: 0; padding-left: 16px; font-size: 10.5px; line-height: 1.5; color: var(--muted); display: flex; flex-direction: column; gap: 4px; }
+
+.b3d-chart-host {
+  position: absolute;
+  left: 14px;
+  bottom: 14px;
+  width: min(330px, calc(100% - 28px));
+  pointer-events: none;
+}
+.b3d-chart {
+  margin: 0;
+  padding: 10px 12px 8px;
+  border-radius: var(--radius);
+  background: var(--overlay);
+  border: 1px solid var(--border);
+  backdrop-filter: blur(10px);
+}
+.b3d-chart-title { font-size: 11.5px; font-weight: 650; color: var(--text); }
+.b3d-chart-sub { font-size: 10px; color: var(--faint); margin-bottom: 4px; }
+.b3d-chart svg { width: 100%; height: auto; display: block; }
+.b3d-chart-grid { stroke: var(--border); stroke-width: 0.5; }
+.b3d-chart-axis-line { stroke: var(--muted); stroke-width: 0.8; }
+.b3d-chart-axis { fill: var(--muted); font-size: 8.5px; font-family: inherit; }
+.b3d-chart-sah { fill: none; stroke: var(--muted); stroke-width: 0.9; }
+.b3d-chart-winner { stroke: var(--bg); stroke-width: 0.3; }
+.b3d-chart-marker { stroke: var(--accent); stroke-width: 1.2; stroke-dasharray: 3 2; }
+.b3d-chart-now { fill: var(--accent); }
+.b3d-chart circle { pointer-events: auto; cursor: help; }
+.b3d-chart-host[data-stage="4"] .b3d-chart { border-color: var(--accent); }
+
+/* Conclusion box, what-it-is line, stage stepper, slider, inspector (UI round 3). */
+.b3d-conclusion {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 10px 12px;
+  border-radius: var(--radius);
+  border: 1px solid var(--pass);
+  background: var(--surface-2);
+}
+.b3d-conclusion .b3d-summary-title { font-size: 10.5px; }
+.b3d-badge {
+  align-self: flex-start;
+  font-size: 11px;
+  font-weight: 650;
+  padding: 2px 9px;
+  border-radius: 999px;
+  border: 1px solid var(--pass);
+  color: var(--pass);
+}
+.b3d-badge-gate { border-color: var(--gate); color: var(--gate); }
+.b3d-badge-err { border-color: var(--err); color: var(--err); }
+.b3d-conclusion-line { margin: 0; font-size: 12.5px; font-weight: 600; line-height: 1.4; color: var(--text); }
+.b3d-what { margin: 0; font-size: 11.5px; line-height: 1.45; color: var(--muted); }
+.b3d-what strong { color: var(--text); font-weight: 650; }
+
+.b3d-stepper { display: flex; flex-direction: column; gap: 8px; }
+.b3d-stage-row, .b3d-stage-nav { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.b3d-stage-btn { min-width: 38px; }
+.b3d-stage-btn[aria-pressed="true"] { border-color: var(--accent); color: var(--accent); }
+.b3d-stage-title { font-size: 11.5px; font-weight: 650; color: var(--text); }
+.b3d-stage-caption { margin: 0; font-size: 11px; line-height: 1.4; color: var(--muted); }
+
+.b3d-slider {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 8px;
+  font-size: 11.5px;
+  color: var(--muted);
+}
+.b3d-slider input { width: 100%; accent-color: var(--accent); cursor: pointer; }
+.b3d-slider-value { font-variant-numeric: tabular-nums; color: var(--text); min-width: 1ch; }
+
+.b3d-inspector {
+  margin: 0;
+  padding: 6px 8px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+  font-size: 11px;
+  line-height: 1.45;
+  color: var(--text);
+}
+
+.b3d-row-hl .b3d-row-name { color: var(--text); font-weight: 650; }
+.b3d-row-hl .b3d-fill { background: linear-gradient(90deg, var(--pass), var(--accent)); }

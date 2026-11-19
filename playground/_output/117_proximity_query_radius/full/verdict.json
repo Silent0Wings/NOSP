@@ -1,0 +1,409 @@
+{
+  "idea": "117_proximity_query_radius",
+  "verdict": "INCOMPLETE",
+  "exit_code": 3,
+  "gate": "for every size tier of idea 95 (T100k, T250k, T500k), on idea 96's 9 merged meshes, on a deterministic set of query paths over each mesh's bounding box (split test, 64 paths of 200 steps), taking each mesh's worst of 3 seeds: the median over the tier's meshes of the pooled sum over query paths of the median CPU time of the learned radius query (each query scans the cells whose box lies within the learned radius of its own cell, then tests their objects) / the median CPU time of the same grid's exact radius query (every cell whose box lies within the radius) < 1, and the upper end of its 95 % bootstrap CI over whole query paths (10000 resamples, seed 20261109), resampled jointly across the tier's meshes, < 1. The CPU time is timed single-thread by idea 117's tool (build-variants/x117), 20 timed rounds after 5 warm-up rounds, in an arm order drawn per round. Per tier, a pooled A/A control (the exact radius query timed twice) must have a CI half-width of at most 0.5 % and a ratio within 0.25 % of 1; if it does not, if a tier has fewer than 3 meshes, or if the processor is not the laptop's CPU named in the config, the verdict is INCOMPLETE, recorded BLOCKED. Cells scanned, objects tested and the neighbours the learned radius misses are reported only.",
+  "passed": null,
+  "total": null,
+  "key_metrics": {},
+  "mode": "full",
+  "dataset": null,
+  "report": null,
+  "detail": "BLOCKED: degenerate T100k_1 learned_seed1337: keeps everything; T100k_2 learned_seed1337: keeps everything; T100k_2 learned_seed2024: keeps everything; T100k_3 learned_seed2024: keeps everything; T250k_1 learned_seed1337: keeps everything; T250k_1 learned_seed2024: keeps everything; T250k_2 learned_seed1337: keeps everything; T250k_2 learned_seed2024: keeps everything; T250k_3 learned_seed1337: keeps everything; T250k_3 learned_seed2024: keeps everything; T500k_1 learned_seed1337: keeps everything; T500k_1 learned_seed2024: keeps everything; T500k_1 learned_seed7: keeps everything; T500k_2 learned_seed1337: keeps everything; T500k_2 learned_seed2024: keeps everything; T500k_2 learned_seed7: keeps everything; T500k_3 learned_seed1337: keeps everything; T500k_3 learned_seed2024: keeps everything",
+  "finished_utc": "2026-11-15T19:18:13+00:00",
+  "provenance": {
+    "flow_sha256": "b64406c47014cc70b7fb1877b731cde37373a82d5f435f6b85746c5c6a814a37",
+    "shared_sha256": "e620d4fe681f22424bd3585985d6b551a46b8332a58c10306ae139b395060285",
+    "imported_sha256": {},
+    "git_commit": "a439411372b65cbec7ef528ae714a18d0efb6e4c",
+    "git_dirty": true,
+    "hardware": {
+      "machine_id": "amd-5900hs-laptop",
+      "cpu": "AMD Ryzen 9 5900HS with Radeon Graphics",
+      "cores": 8,
+      "threads": 16,
+      "ram_gb": 31.4,
+      "os": "Microsoft Windows 11 Pro 10.0.26200",
+      "gpus": [
+        {
+          "name": "Meta Virtual Monitor",
+          "driver": "11.1.45.729"
+        },
+        {
+          "name": "NVIDIA GeForce RTX 3080 Laptop GPU",
+          "driver": "32.0.16.1088"
+        },
+        {
+          "name": "AMD Radeon(TM) Graphics",
+          "driver": "31.0.21924.61"
+        }
+      ],
+      "power_plan": "Performance",
+      "battery_status": 2
+    },
+    "binaries": [
+      {
+        "path": "build-variants/x117/bin/nosp_x117_proximity_query_radius.exe",
+        "sha256": "bafef3c8eefe3a12ad548a9b04adf118572dd1d6970512850c9ca9223a845027",
+        "stage": "tool"
+      },
+      {
+        "path": "build-variants/x117/bin/nosp_x117_proximity_query_radius.exe",
+        "sha256": "bafef3c8eefe3a12ad548a9b04adf118572dd1d6970512850c9ca9223a845027",
+        "stage": "labels"
+      },
+      {
+        "path": "build-variants/x117/bin/nosp_x117_proximity_query_radius.exe",
+        "sha256": "bafef3c8eefe3a12ad548a9b04adf118572dd1d6970512850c9ca9223a845027",
+        "stage": "timing"
+      }
+    ],
+    "stages": [
+      {
+        "name": "source",
+        "status": "ran",
+        "code_sha256": "bc47767ffad5366675cd1e74f695334e5b0e46a4c6283603f5ba9606eb768d37",
+        "finished_utc": "2026-11-15T19:15:29+00:00"
+      },
+      {
+        "name": "tool",
+        "status": "ran",
+        "code_sha256": "bc47767ffad5366675cd1e74f695334e5b0e46a4c6283603f5ba9606eb768d37",
+        "finished_utc": "2026-11-15T19:15:29+00:00"
+      },
+      {
+        "name": "queries",
+        "status": "ran",
+        "code_sha256": "bc47767ffad5366675cd1e74f695334e5b0e46a4c6283603f5ba9606eb768d37",
+        "finished_utc": "2026-11-15T19:15:33+00:00"
+      },
+      {
+        "name": "labels",
+        "status": "ran",
+        "code_sha256": "bc47767ffad5366675cd1e74f695334e5b0e46a4c6283603f5ba9606eb768d37",
+        "finished_utc": "2026-11-15T19:15:38+00:00"
+      },
+      {
+        "name": "train",
+        "status": "ran",
+        "code_sha256": "bc47767ffad5366675cd1e74f695334e5b0e46a4c6283603f5ba9606eb768d37",
+        "finished_utc": "2026-11-15T19:17:16+00:00"
+      },
+      {
+        "name": "timing",
+        "status": "ran",
+        "code_sha256": "bc47767ffad5366675cd1e74f695334e5b0e46a4c6283603f5ba9606eb768d37",
+        "finished_utc": "2026-11-15T19:18:05+00:00"
+      },
+      {
+        "name": "score",
+        "status": "ran",
+        "code_sha256": "bc47767ffad5366675cd1e74f695334e5b0e46a4c6283603f5ba9606eb768d37",
+        "finished_utc": "2026-11-15T19:18:05+00:00"
+      }
+    ],
+    "gate_spec": {
+      "quantifier": "every",
+      "unit": "tier",
+      "criteria": [
+        {
+          "metric": "median_ratio_vs_baseline",
+          "op": "<",
+          "threshold": 1.0
+        },
+        {
+          "metric": "ci_upper_vs_baseline",
+          "op": "<",
+          "threshold": 1.0
+        }
+      ],
+      "quantifier_phrase": "for every size tier",
+      "at_least": null,
+      "required_units": [],
+      "min_units": 3,
+      "baseline": "the same uniform grid's exact radius query (every cell whose box lies within the radius, the usual engine scan), timed in the same rounds on the same query paths",
+      "baseline_nested": false,
+      "model_scored": true,
+      "min_views_full": 256,
+      "min_seeds_full": 3,
+      "notes": "one row per size tier (T100k, T250k, T500k): the median over the tier's 3 merged meshes of each mesh's worst-seed pooled ratio (learned radius query CPU time) / (exact radius query CPU time), with a percentile CI from resampling the query paths jointly across the tier's meshes (idea 56's draws, 10000, seed 20261109); the tier's pooled A/A control (baseline_b / baseline, the same statistic) is read before the gate; the cells scanned, the objects tested and the neighbours the learned radius misses are reported, never gated",
+      "describe": "every tier: median_ratio_vs_baseline < 1 and ci_upper_vs_baseline < 1"
+    },
+    "units": {
+      "views": null,
+      "seeds": 3
+    },
+    "predictions": [
+      {
+        "csv": "06_timing/T100k_1/test_timing.csv",
+        "mode": "radius-table",
+        "seed": 1337,
+        "rows": 512,
+        "table": "05_train/T100k_1/table_seed1337.f32",
+        "model_sha256": "7afd93e6e47853d9ac62f683ba364cfd25276866c53f67a26d179984993d0b40",
+        "train_dataset_sha256": "7584a5578b147acbf954c0aef96b4d99553c621644527bea522847c943303981",
+        "eval_dataset_sha256": "ee9b95c3e8acfacb6b7d22c4b357f8a61d5cef2b8b9449a8ecb5a910ca2536bd"
+      },
+      {
+        "csv": "06_timing/T100k_1/test_timing.csv",
+        "mode": "radius-table",
+        "seed": 2024,
+        "rows": 512,
+        "table": "05_train/T100k_1/table_seed2024.f32",
+        "model_sha256": "aead7e60dd0a2ecdeb238734d378172710ed355af8dccca71c50587c5ee44eac",
+        "train_dataset_sha256": "7584a5578b147acbf954c0aef96b4d99553c621644527bea522847c943303981",
+        "eval_dataset_sha256": "ee9b95c3e8acfacb6b7d22c4b357f8a61d5cef2b8b9449a8ecb5a910ca2536bd"
+      },
+      {
+        "csv": "06_timing/T100k_1/test_timing.csv",
+        "mode": "radius-table",
+        "seed": 7,
+        "rows": 512,
+        "table": "05_train/T100k_1/table_seed7.f32",
+        "model_sha256": "962b30241dedbd52062d2337edd7a47755a3ed5ab377442f264259326efae80f",
+        "train_dataset_sha256": "7584a5578b147acbf954c0aef96b4d99553c621644527bea522847c943303981",
+        "eval_dataset_sha256": "ee9b95c3e8acfacb6b7d22c4b357f8a61d5cef2b8b9449a8ecb5a910ca2536bd"
+      },
+      {
+        "csv": "06_timing/T100k_2/test_timing.csv",
+        "mode": "radius-table",
+        "seed": 1337,
+        "rows": 512,
+        "table": "05_train/T100k_2/table_seed1337.f32",
+        "model_sha256": "10f7770827af3ea5de6c4688da64455ca882b6f35b72db670860476b52573d76",
+        "train_dataset_sha256": "cddcd7287f86cadd03665c3095ed8995a3f436ae16cfb42554926b7d57a18dfb",
+        "eval_dataset_sha256": "8ddcdc39588458f54c1602544d67655436e26d2f04ec9ba559f27a85eddbf41c"
+      },
+      {
+        "csv": "06_timing/T100k_2/test_timing.csv",
+        "mode": "radius-table",
+        "seed": 2024,
+        "rows": 512,
+        "table": "05_train/T100k_2/table_seed2024.f32",
+        "model_sha256": "c335e0ffc5c855d6fd6ed23437c37968bc68bd2ef1fac941edf3920ff520d5a3",
+        "train_dataset_sha256": "cddcd7287f86cadd03665c3095ed8995a3f436ae16cfb42554926b7d57a18dfb",
+        "eval_dataset_sha256": "8ddcdc39588458f54c1602544d67655436e26d2f04ec9ba559f27a85eddbf41c"
+      },
+      {
+        "csv": "06_timing/T100k_2/test_timing.csv",
+        "mode": "radius-table",
+        "seed": 7,
+        "rows": 512,
+        "table": "05_train/T100k_2/table_seed7.f32",
+        "model_sha256": "50713a3516d489c8aeb787e99944c5ff3082745a5af7258c79bdc60bc1a4b4b0",
+        "train_dataset_sha256": "cddcd7287f86cadd03665c3095ed8995a3f436ae16cfb42554926b7d57a18dfb",
+        "eval_dataset_sha256": "8ddcdc39588458f54c1602544d67655436e26d2f04ec9ba559f27a85eddbf41c"
+      },
+      {
+        "csv": "06_timing/T100k_3/test_timing.csv",
+        "mode": "radius-table",
+        "seed": 1337,
+        "rows": 512,
+        "table": "05_train/T100k_3/table_seed1337.f32",
+        "model_sha256": "df66b1dd648294a463c5aa2f2f9b6c35f59a5e3b45af504ba5846aa317f3ecad",
+        "train_dataset_sha256": "86d3e4356bfef80c1f5d7353ca22a99b9e53074ced294eaaed35b1fd208536cf",
+        "eval_dataset_sha256": "37fa09d959444eea0e022afb82fb3ea1bd87d23d9759d6131a5d340466c22d73"
+      },
+      {
+        "csv": "06_timing/T100k_3/test_timing.csv",
+        "mode": "radius-table",
+        "seed": 2024,
+        "rows": 512,
+        "table": "05_train/T100k_3/table_seed2024.f32",
+        "model_sha256": "c6d36aa28edb2b73acb41cb2f8c69d544888aa2fb6a9b299451f9d6c2fa377ac",
+        "train_dataset_sha256": "86d3e4356bfef80c1f5d7353ca22a99b9e53074ced294eaaed35b1fd208536cf",
+        "eval_dataset_sha256": "37fa09d959444eea0e022afb82fb3ea1bd87d23d9759d6131a5d340466c22d73"
+      },
+      {
+        "csv": "06_timing/T100k_3/test_timing.csv",
+        "mode": "radius-table",
+        "seed": 7,
+        "rows": 512,
+        "table": "05_train/T100k_3/table_seed7.f32",
+        "model_sha256": "046854ad4cd2f34b665e6604d8182ffa78f167c8ad6baa97327556c4c6d1c8e4",
+        "train_dataset_sha256": "86d3e4356bfef80c1f5d7353ca22a99b9e53074ced294eaaed35b1fd208536cf",
+        "eval_dataset_sha256": "37fa09d959444eea0e022afb82fb3ea1bd87d23d9759d6131a5d340466c22d73"
+      },
+      {
+        "csv": "06_timing/T250k_1/test_timing.csv",
+        "mode": "radius-table",
+        "seed": 1337,
+        "rows": 512,
+        "table": "05_train/T250k_1/table_seed1337.f32",
+        "model_sha256": "2c6984ebae95eff0a7c2743ebeb03ae1232757b40ffdd219c2a1c2e35f68dc95",
+        "train_dataset_sha256": "f95acfcbea8d4669720a91403a7181b2a824f805aa2ee269f78582bc4543f340",
+        "eval_dataset_sha256": "826763b04bb16a77e952ecf92e3e5b8a317174099c1e8b11c6b503d4e8c8419b"
+      },
+      {
+        "csv": "06_timing/T250k_1/test_timing.csv",
+        "mode": "radius-table",
+        "seed": 2024,
+        "rows": 512,
+        "table": "05_train/T250k_1/table_seed2024.f32",
+        "model_sha256": "edbaf8e46e2f8b3465bd8863e5dfb25e78b543081f21aed1ae308919dc79a6cc",
+        "train_dataset_sha256": "f95acfcbea8d4669720a91403a7181b2a824f805aa2ee269f78582bc4543f340",
+        "eval_dataset_sha256": "826763b04bb16a77e952ecf92e3e5b8a317174099c1e8b11c6b503d4e8c8419b"
+      },
+      {
+        "csv": "06_timing/T250k_1/test_timing.csv",
+        "mode": "radius-table",
+        "seed": 7,
+        "rows": 512,
+        "table": "05_train/T250k_1/table_seed7.f32",
+        "model_sha256": "66c9110b38d911171b5d26268c0d807615a3cdd257b63abb18ac3a37a9b68191",
+        "train_dataset_sha256": "f95acfcbea8d4669720a91403a7181b2a824f805aa2ee269f78582bc4543f340",
+        "eval_dataset_sha256": "826763b04bb16a77e952ecf92e3e5b8a317174099c1e8b11c6b503d4e8c8419b"
+      },
+      {
+        "csv": "06_timing/T250k_2/test_timing.csv",
+        "mode": "radius-table",
+        "seed": 1337,
+        "rows": 512,
+        "table": "05_train/T250k_2/table_seed1337.f32",
+        "model_sha256": "c8613ced07ec91c23920c21a5b7c9e814a196a3ab67006ccabbed51ecaf32c11",
+        "train_dataset_sha256": "8bf1c143385f2491eae94ac9d2568a2758acb06be94af07363abde6cede3bd12",
+        "eval_dataset_sha256": "9cfa6dbf12fb92f0f38daca7143c03685fe3c85b97e63205a248db11ca377c05"
+      },
+      {
+        "csv": "06_timing/T250k_2/test_timing.csv",
+        "mode": "radius-table",
+        "seed": 2024,
+        "rows": 512,
+        "table": "05_train/T250k_2/table_seed2024.f32",
+        "model_sha256": "ee782ba0557fd192d2c6311cda542a909ab2e6840d528319df01d93bed23badc",
+        "train_dataset_sha256": "8bf1c143385f2491eae94ac9d2568a2758acb06be94af07363abde6cede3bd12",
+        "eval_dataset_sha256": "9cfa6dbf12fb92f0f38daca7143c03685fe3c85b97e63205a248db11ca377c05"
+      },
+      {
+        "csv": "06_timing/T250k_2/test_timing.csv",
+        "mode": "radius-table",
+        "seed": 7,
+        "rows": 512,
+        "table": "05_train/T250k_2/table_seed7.f32",
+        "model_sha256": "e87cd113538ca8f7534bd4684e7d680b5481817653374385d095449ab85f5586",
+        "train_dataset_sha256": "8bf1c143385f2491eae94ac9d2568a2758acb06be94af07363abde6cede3bd12",
+        "eval_dataset_sha256": "9cfa6dbf12fb92f0f38daca7143c03685fe3c85b97e63205a248db11ca377c05"
+      },
+      {
+        "csv": "06_timing/T250k_3/test_timing.csv",
+        "mode": "radius-table",
+        "seed": 1337,
+        "rows": 512,
+        "table": "05_train/T250k_3/table_seed1337.f32",
+        "model_sha256": "3917f1c7f0bc0b4fb48092a90e1e63fcebd3b723f8715da59816477bcc59e247",
+        "train_dataset_sha256": "bf81664d6b3faf79e07795471ed289bf05a5ed2ac2179280272f1a7c792bff75",
+        "eval_dataset_sha256": "96ad46af598db4f4c378d943fa5a45b69bce442804ebbe9a67879343870dd696"
+      },
+      {
+        "csv": "06_timing/T250k_3/test_timing.csv",
+        "mode": "radius-table",
+        "seed": 2024,
+        "rows": 512,
+        "table": "05_train/T250k_3/table_seed2024.f32",
+        "model_sha256": "d77632c51c7dc6be41a40f56456f2fbbf6c1eb8fdecdff36289a3043b77810b7",
+        "train_dataset_sha256": "bf81664d6b3faf79e07795471ed289bf05a5ed2ac2179280272f1a7c792bff75",
+        "eval_dataset_sha256": "96ad46af598db4f4c378d943fa5a45b69bce442804ebbe9a67879343870dd696"
+      },
+      {
+        "csv": "06_timing/T250k_3/test_timing.csv",
+        "mode": "radius-table",
+        "seed": 7,
+        "rows": 512,
+        "table": "05_train/T250k_3/table_seed7.f32",
+        "model_sha256": "3f68096a227b10e4ed86c48bfb742f91338fefd392318fb5e4f0b6cfbbea63a6",
+        "train_dataset_sha256": "bf81664d6b3faf79e07795471ed289bf05a5ed2ac2179280272f1a7c792bff75",
+        "eval_dataset_sha256": "96ad46af598db4f4c378d943fa5a45b69bce442804ebbe9a67879343870dd696"
+      },
+      {
+        "csv": "06_timing/T500k_1/test_timing.csv",
+        "mode": "radius-table",
+        "seed": 1337,
+        "rows": 512,
+        "table": "05_train/T500k_1/table_seed1337.f32",
+        "model_sha256": "6d6488222fe4d1f73d65d2afaf3229c5fec9cb6f46eb2d7cd8fe280b3fc4cf98",
+        "train_dataset_sha256": "5e5af00cd6b0f630a5c79e0648d90bd251c0a4693c4ebd0da6582605c82ca89f",
+        "eval_dataset_sha256": "c58005a821683159210ce7f9a76cf36010c07ecc6f1b81c6a994f18a9d83b79d"
+      },
+      {
+        "csv": "06_timing/T500k_1/test_timing.csv",
+        "mode": "radius-table",
+        "seed": 2024,
+        "rows": 512,
+        "table": "05_train/T500k_1/table_seed2024.f32",
+        "model_sha256": "f35a65d8918afaeec4a9d8c5f6fe6f8b8668d810561e2f640c1f1a097fa52870",
+        "train_dataset_sha256": "5e5af00cd6b0f630a5c79e0648d90bd251c0a4693c4ebd0da6582605c82ca89f",
+        "eval_dataset_sha256": "c58005a821683159210ce7f9a76cf36010c07ecc6f1b81c6a994f18a9d83b79d"
+      },
+      {
+        "csv": "06_timing/T500k_1/test_timing.csv",
+        "mode": "radius-table",
+        "seed": 7,
+        "rows": 512,
+        "table": "05_train/T500k_1/table_seed7.f32",
+        "model_sha256": "7c529ec506c27d2c2c37eab759ce4ac74efb9606e5448b8125906e12a481cb04",
+        "train_dataset_sha256": "5e5af00cd6b0f630a5c79e0648d90bd251c0a4693c4ebd0da6582605c82ca89f",
+        "eval_dataset_sha256": "c58005a821683159210ce7f9a76cf36010c07ecc6f1b81c6a994f18a9d83b79d"
+      },
+      {
+        "csv": "06_timing/T500k_2/test_timing.csv",
+        "mode": "radius-table",
+        "seed": 1337,
+        "rows": 512,
+        "table": "05_train/T500k_2/table_seed1337.f32",
+        "model_sha256": "54b9be4da32384c8738d02c10a9a4bae06288068facd5e62db02792fccb15bbe",
+        "train_dataset_sha256": "354f839e9ec2aae60f601a945056069afbbbc79352a941a14ba7a754430907f7",
+        "eval_dataset_sha256": "34b1cd4fd3ce20674a103de8bd18570a63d075e6a51155a8db282652bfb51e16"
+      },
+      {
+        "csv": "06_timing/T500k_2/test_timing.csv",
+        "mode": "radius-table",
+        "seed": 2024,
+        "rows": 512,
+        "table": "05_train/T500k_2/table_seed2024.f32",
+        "model_sha256": "5ad4431bd1d9c6512f83e9092e2c532af3e1db058ed8aaea9c270f7b33218f39",
+        "train_dataset_sha256": "354f839e9ec2aae60f601a945056069afbbbc79352a941a14ba7a754430907f7",
+        "eval_dataset_sha256": "34b1cd4fd3ce20674a103de8bd18570a63d075e6a51155a8db282652bfb51e16"
+      },
+      {
+        "csv": "06_timing/T500k_2/test_timing.csv",
+        "mode": "radius-table",
+        "seed": 7,
+        "rows": 512,
+        "table": "05_train/T500k_2/table_seed7.f32",
+        "model_sha256": "22c28899461d8c91ebae9d72cb759eff720f57915ee60517e07d4f13390751c3",
+        "train_dataset_sha256": "354f839e9ec2aae60f601a945056069afbbbc79352a941a14ba7a754430907f7",
+        "eval_dataset_sha256": "34b1cd4fd3ce20674a103de8bd18570a63d075e6a51155a8db282652bfb51e16"
+      },
+      {
+        "csv": "06_timing/T500k_3/test_timing.csv",
+        "mode": "radius-table",
+        "seed": 1337,
+        "rows": 512,
+        "table": "05_train/T500k_3/table_seed1337.f32",
+        "model_sha256": "c407a36dca28d9e70396330b3d7f4cb172d584cfd74999d78f77332272c052f5",
+        "train_dataset_sha256": "af076a62668d10e822e23ee64e2aa0af0163e414f2c0cc1c190bad10f8022bd3",
+        "eval_dataset_sha256": "3abc1737ab036c4cec8a4ec154686063b8c3d71227dc4fe66c63fbd75fae0d3d"
+      },
+      {
+        "csv": "06_timing/T500k_3/test_timing.csv",
+        "mode": "radius-table",
+        "seed": 2024,
+        "rows": 512,
+        "table": "05_train/T500k_3/table_seed2024.f32",
+        "model_sha256": "113e878242747244d1be0666740fd16e6455590feed1a8c6620eb9fb5efb8129",
+        "train_dataset_sha256": "af076a62668d10e822e23ee64e2aa0af0163e414f2c0cc1c190bad10f8022bd3",
+        "eval_dataset_sha256": "3abc1737ab036c4cec8a4ec154686063b8c3d71227dc4fe66c63fbd75fae0d3d"
+      },
+      {
+        "csv": "06_timing/T500k_3/test_timing.csv",
+        "mode": "radius-table",
+        "seed": 7,
+        "rows": 512,
+        "table": "05_train/T500k_3/table_seed7.f32",
+        "model_sha256": "c91f316218c2f1146e5f8d834e4659f37f1609c32cc05f71492d814bc5f179af",
+        "train_dataset_sha256": "af076a62668d10e822e23ee64e2aa0af0163e414f2c0cc1c190bad10f8022bd3",
+        "eval_dataset_sha256": "3abc1737ab036c4cec8a4ec154686063b8c3d71227dc4fe66c63fbd75fae0d3d"
+      }
+    ]
+  }
+}

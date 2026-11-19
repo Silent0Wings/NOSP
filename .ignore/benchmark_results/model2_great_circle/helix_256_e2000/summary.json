@@ -1,0 +1,43 @@
+{
+  "dataset": ".ignore\\benchmark_results\\model2_great_circle\\helix_256.nospds",
+  "path_kind": "helix",
+  "views": 256,
+  "path_mean_step_deg": 3.5350445856812374,
+  "distinct_best_axes": 2,
+  "best_axis_changes_along_path": 64,
+  "hparams": {
+    "epochs": 2000,
+    "lr": 0.003,
+    "hidden": 128,
+    "depth": 2,
+    "seed": 1337
+  },
+  "train": {
+    "epochs_trained": 509,
+    "training_time_sec": 1.5857563018798828,
+    "final_loss": 0.0004887558752670884,
+    "final_accuracy": 1.0,
+    "final_offset_mae": 0.0049906643107533455,
+    "passed_memorization": true
+  },
+  "verify": {
+    "total_viewpoints": 256,
+    "misclassifications": 0,
+    "axis_accuracy": 1.0,
+    "offset_mae": 0.0049906643107533455,
+    "offset_max_err": 0.06057792901992798,
+    "passed_accuracy_gate": true,
+    "passed_mae_gate": true,
+    "passed": true,
+    "depth_mae": 0.009941979311406612
+  },
+  "cost": {
+    "non_finite_cells": 0,
+    "mean_c_pred_over_c_best": 1.0014168279777296,
+    "mean_c_pred_over_c_sah": 0.9950118059470207,
+    "mean_c_best_over_c_sah": 0.9936011696855583
+  },
+  "memorization_targets_met": true,
+  "onnx": ".ignore\\benchmark_results\\model2_great_circle\\helix_256_e2000\\model2_path.onnx",
+  "file_size_mb": 0.1471843719482422
+}

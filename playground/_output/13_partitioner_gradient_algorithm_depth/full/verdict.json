@@ -1,0 +1,142 @@
+{
+  "idea": "13_partitioner_gradient_algorithm_depth",
+  "verdict": "FAIL",
+  "exit_code": 4,
+  "gate": "for every seed x split: Model 5's pooled realized cost on the held-out poses, on the pruned pair subset at the knee with its memory stated, is at least 0.5 % below both Phase 1 Model 4 and Model 4 at the best fixed rungs, with <= 1 switch per cell on the jitter path and inference < 0.1 ms on CPU. Pre-check (Gate D): depth is worth learning only if 1 - C(a)/C(b) >= 1 % on >= 2 depth levels of a workload; if neither workload clears it, fixed per-algorithm best rungs suffice and the flow ends FAIL before training",
+  "passed": null,
+  "total": null,
+  "key_metrics": {
+    "pair_slots": 11.0,
+    "pair_bucket_memory_bytes": 511912.0,
+    "gate_d_levels_reaching_W_ray": 0.0,
+    "gate_d_best_level_gain_pct_W_ray": 0.0015,
+    "gate_d_pooled_gain_pct_W_ray": 0.0,
+    "phase1_to_phase2_pooled_gain_pct_W_ray": 0.0,
+    "pair_oracle_vs_sah_pct_W_ray": 0.0,
+    "best_fixed_rungs_vs_sah_pct_W_ray": 0.0,
+    "default_rungs_vs_sah_pct_W_ray": 0.0,
+    "best_fixed_pair_vs_sah_pct_W_ray": 0.0,
+    "best_fixed_rungs_vs_default_rungs_pct_W_ray": 0.0,
+    "boundary_rule_hits_W_ray": 0.0,
+    "gate_d_levels_reaching_W_cull": 1.0,
+    "gate_d_best_level_gain_pct_W_cull": 6.3451,
+    "gate_d_pooled_gain_pct_W_cull": 1.0575,
+    "phase1_to_phase2_pooled_gain_pct_W_cull": 0.8772,
+    "pair_oracle_vs_sah_pct_W_cull": 24.2689,
+    "best_fixed_rungs_vs_sah_pct_W_cull": 23.4595,
+    "default_rungs_vs_sah_pct_W_cull": 23.5988,
+    "best_fixed_pair_vs_sah_pct_W_cull": 23.4595,
+    "best_fixed_rungs_vs_default_rungs_pct_W_cull": -0.1823,
+    "boundary_rule_hits_W_cull": 2.0,
+    "gate_d_levels_able_to_reach_W_cull": 1.0,
+    "pair_oracle_vs_idea10_bucket_oracle_pct_W_ray": -5.8902,
+    "pair_oracle_vs_idea10_bucket_oracle_pct_W_cull": 0.2232
+  },
+  "mode": "full",
+  "dataset": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\13_partitioner_gradient_algorithm_depth\\full\\01_collect_pairs\\whole-view_both",
+  "report": null,
+  "detail": "stopped early: fixed per-algorithm best rungs suffice: Gate D clears on neither workload. W_ray: 0/6 levels reach 1 % (best level 0.001 %, pooled 0.000 %), against SAH pooled: pair oracle 0.000 %, best fixed rungs 0.000 %, default rungs 0.000 %, best fixed pair 0.000 %; best fixed rungs flatbvh-sah-d12, pca-oriented-d12; W_cull: 1/6 levels reach 1 % (best level 6.345 %, pooled 1.058 %), against SAH pooled: pair oracle 24.269 %, best fixed rungs 23.460 %, default rungs 23.599 %, best fixed pair 23.460 %; best fixed rungs flatbvh-sah-d4, pca-oriented-d4; boundary rule fires on entrants [3, 8] and the ladders were not extended, but at most 1 level(s) could reach the threshold with any added rung; context, not this measurement: idea 39 oracle stop gain 0.566 %, idea 52 oracle per-cell depth net gain -11.277 %; PROVISIONAL: the owner has not confirmed the gate; report 02_gate_d_depth_audit/gate_d_summary.md",
+  "finished_utc": "2026-11-05T13:12:52+00:00",
+  "provenance": {
+    "flow_sha256": "3efb08d508384ccff145d75722cf7cd45b48e88661d5fdf2d8292e3ad05e9f06",
+    "shared_sha256": "072c8a5de9c36a2acc64791e5e793683daaab082d753e8ad2f4403344ee955a2",
+    "imported_sha256": {
+      "tools/training/nosp_gradient_schema.py": "ae1ea7c147c47e09d369bea5806ec7ea171fcede7b43aa45cb361e2b5ea5ec18",
+      "tools/training/onnx_provenance.py": "11f699af2323b1e19f5441bb0b12eea45961380bf69e7267ae930e050cb8b56a"
+    },
+    "git_commit": "aab4e68f4380cab62d1bd04af99d059881fb5553",
+    "git_dirty": true,
+    "hardware": {
+      "machine_id": "amd-5900hs-laptop",
+      "cpu": "AMD Ryzen 9 5900HS with Radeon Graphics",
+      "cores": 8,
+      "threads": 16,
+      "ram_gb": 31.4,
+      "os": "Microsoft Windows 11 Pro 10.0.26200",
+      "gpus": [
+        {
+          "name": "Meta Virtual Monitor",
+          "driver": "11.1.45.729"
+        },
+        {
+          "name": "NVIDIA GeForce RTX 3080 Laptop GPU",
+          "driver": "32.0.16.1088"
+        },
+        {
+          "name": "AMD Radeon(TM) Graphics",
+          "driver": "31.0.21924.61"
+        }
+      ],
+      "power_plan": "Performance",
+      "battery_status": 2
+    },
+    "binaries": [
+      {
+        "path": "build/bin/nosp_partitioner_gradient.exe",
+        "sha256": "c305a0ee7391dd24cc3ad87475a9ce4884e5522c4953cd27094639fe31f477a3",
+        "stage": "collect_pairs"
+      },
+      {
+        "path": "build/bin/nosp_partitioner_gradient.exe",
+        "sha256": "c305a0ee7391dd24cc3ad87475a9ce4884e5522c4953cd27094639fe31f477a3",
+        "stage": "gate_d_depth_audit"
+      }
+    ],
+    "stages": [
+      {
+        "name": "collect_pairs",
+        "status": "ran",
+        "code_sha256": "8d1c8dbc44f973ba04746aa2c03501bb3a066e8e2979174ab8e5bcb7361f46a9",
+        "finished_utc": "2026-11-05T13:12:42+00:00"
+      },
+      {
+        "name": "gate_d_depth_audit",
+        "status": "ran",
+        "code_sha256": "8d1c8dbc44f973ba04746aa2c03501bb3a066e8e2979174ab8e5bcb7361f46a9",
+        "finished_utc": "2026-11-05T13:12:42+00:00"
+      }
+    ],
+    "gate_spec": {
+      "quantifier": "every",
+      "unit": "seed x split",
+      "criteria": [
+        {
+          "metric": "gain_vs_model4_pct",
+          "op": ">=",
+          "threshold": 0.5
+        },
+        {
+          "metric": "gain_vs_model4_best_fixed_rungs_pct",
+          "op": ">=",
+          "threshold": 0.5
+        },
+        {
+          "metric": "jitter_switches_per_cell",
+          "op": "<=",
+          "threshold": 1.0
+        },
+        {
+          "metric": "inference_ms",
+          "op": "<",
+          "threshold": 0.1
+        }
+      ],
+      "quantifier_phrase": "for every seed x split:",
+      "at_least": null,
+      "required_units": [],
+      "min_units": 9,
+      "baseline": "Phase 1 Model 4 and Model 4 at Gate D's best fixed rungs, on the same held-out poses",
+      "baseline_nested": false,
+      "model_scored": true,
+      "min_views_full": 256,
+      "min_seeds_full": 3,
+      "notes": "Numbers from plan section 5; awaiting owner confirmation. 'Every seed x split' is the implementer's reading of the plan's '3 seeds' plus its three splits",
+      "describe": "every seed x split: gain_vs_model4_pct >= 0.5 and gain_vs_model4_best_fixed_rungs_pct >= 0.5 and jitter_switches_per_cell <= 1 and inference_ms < 0.1"
+    },
+    "units": {
+      "views": null,
+      "seeds": null
+    },
+    "predictions": []
+  }
+}

@@ -1,0 +1,75 @@
+{
+  "seeds": [
+    1337,
+    2024
+  ],
+  "axis_accuracy": {
+    "mean": 0.5208333333333334,
+    "std": 0.06250000000000003,
+    "min": 0.4583333333333333,
+    "max": 0.5833333333333334
+  },
+  "offset_mae": {
+    "mean": 0.2232994834582011,
+    "std": 0.01258852084477742,
+    "min": 0.21071096261342367,
+    "max": 0.23588800430297852
+  },
+  "expected_cost_ratio": {
+    "mean": 1.0579774379730225,
+    "std": 0.0030402342478434985,
+    "min": 1.054937203725179,
+    "max": 1.061017672220866
+  },
+  "cost_ratio_sah": {
+    "mean": 1.0063234567642212,
+    "std": 0.0005484819412231445,
+    "min": 1.005774974822998,
+    "max": 1.0068719387054443
+  },
+  "regret_vs_best_constant": {
+    "mean": 0.011080384254455566,
+    "std": 0.0005484819412231445,
+    "min": 0.010531902313232422,
+    "max": 0.011628866195678711
+  },
+  "passing_seeds": 0,
+  "runs": [
+    {
+      "seed": 1337,
+      "run_dir": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\63_hdc_3bands_fresh_seeds\\quick\\03_train\\interleaved\\model1_generalizer_20261107-234057",
+      "epochs": 3,
+      "best_epoch": 3,
+      "passed": false,
+      "failures": [
+        "axis accuracy 0.4583 is not > 0.90",
+        "offset MAE 0.2107 is not < 0.05"
+      ],
+      "axis_accuracy": 0.4583333333333333,
+      "offset_mae": 0.21071096261342367,
+      "expected_cost_ratio": 1.054937203725179,
+      "oracle_cost_ratio": 1.037119706471761,
+      "cost_ratio_sah": 1.0068719387054443,
+      "best_constant_cost_ratio_sah": 0.9952430725097656,
+      "regret_vs_best_constant": 0.011628866195678711
+    },
+    {
+      "seed": 2024,
+      "run_dir": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\63_hdc_3bands_fresh_seeds\\quick\\03_train\\interleaved\\model1_generalizer_20261107-234057_2",
+      "epochs": 3,
+      "best_epoch": 2,
+      "passed": false,
+      "failures": [
+        "axis accuracy 0.5833 is not > 0.90",
+        "offset MAE 0.2359 is not < 0.05"
+      ],
+      "axis_accuracy": 0.5833333333333334,
+      "offset_mae": 0.23588800430297852,
+      "expected_cost_ratio": 1.061017672220866,
+      "oracle_cost_ratio": 1.0435547828674316,
+      "cost_ratio_sah": 1.005774974822998,
+      "best_constant_cost_ratio_sah": 0.9952430725097656,
+      "regret_vs_best_constant": 0.010531902313232422
+    }
+  ]
+}

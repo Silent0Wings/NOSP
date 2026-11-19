@@ -1,0 +1,36 @@
+{
+  "status": "complete",
+  "run_dir": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\18_axis_split_model1_hdc\\full\\03_train\\cap_holdout\\model1_cost_aware_20261102-235031",
+  "config_sha256": "ff03e5c72ee74689eaeb22c11f2dc3a3c5389e5f33ee3477ad53e67cfd8d56a5",
+  "dataset_manifest": {
+    "path": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_cache\\datasets\\hdc_v1000_r64_seed1337_shells0.4-0.6-1-2-4-8.nospds",
+    "resolved_path": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_cache\\datasets\\hdc_v1000_r64_seed1337_shells0.4-0.6-1-2-4-8.nospds",
+    "exists": true,
+    "sha256": "656ca362145a5e1bfef417d978562d8cf785deeb54349b1e1145811dcf8cab68",
+    "bytes": 4104064,
+    "version": 2,
+    "record_count": 6000,
+    "crc32": "0xACE83DCC",
+    "provenance": {
+      "present": true,
+      "sha256": "272274258da6b178d2769b5e95aee49fbad52c072332207aad0ded0560b9db41",
+      "mesh_sha256": "8c44b1312f28ba8cc5e298357888559a45ed50a995ab4ee473097ca28d2cf2d8",
+      "scene_geometry_sha256": "38a6848d10bef32b393f841e02e38b58b5fc8d609d72d36d70cfbbe5f6448e76",
+      "scene_source": "file",
+      "triangle_count": 192,
+      "parse_ok": true
+    }
+  },
+  "seed": {
+    "seed": 7,
+    "python": true,
+    "numpy": true,
+    "torch": true,
+    "cudnn_deterministic": true
+  },
+  "monitor": "val_expected_cost_ratio",
+  "early_stopped": true,
+  "epochs_run": 165,
+  "best_epoch": 135,
+  "best_monitor_value": 1.0026587991153493
+}

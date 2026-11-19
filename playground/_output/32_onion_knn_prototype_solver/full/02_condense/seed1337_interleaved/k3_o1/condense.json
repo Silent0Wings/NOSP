@@ -1,0 +1,16 @@
+{
+  "distinct_bins_kept": 90,
+  "distinct_winners_train": 92,
+  "epsilon_flat": 0.004999999888241291,
+  "invariant_ok": true,
+  "k": 3,
+  "n_kept": 1230,
+  "n_train": 2100,
+  "n_unremovable": 11,
+  "n_unserved": 124,
+  "order_seed": 1,
+  "passes": 812,
+  "reduction_ratio": 0.5857142857142857,
+  "retention": 0.9700000286102295,
+  "seconds": 0.328874
+}

@@ -1,0 +1,9 @@
+{
+  "_build_git_commit": "8b1213a70845f67e9b499359120862771e817f0b",
+  "_compiler": "MSVC 194435229",
+  "_replay": "nosp_datagen --config <this file> --out NEW.nospds",
+  "_tool": "nosp_datagen",
+  "_written_utc": "2026-11-03T21:23:28Z",
+  "poses": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\15_model2_learned_lut\\quick\\05_probe\\probe_poses.csv",
+  "rays": "16"
+}

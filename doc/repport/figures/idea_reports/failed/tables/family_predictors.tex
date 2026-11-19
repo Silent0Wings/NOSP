@@ -1,0 +1,33 @@
+{\small\setlength{\tabcolsep}{3pt}
+\begin{longtable}{>{\raggedright\arraybackslash}p{0.17\linewidth}>{\raggedright\arraybackslash}p{0.13\linewidth}>{\raggedright\arraybackslash}p{0.19\linewidth}>{\raggedright\arraybackslash}p{0.09\linewidth}>{\raggedright\arraybackslash}p{0.09\linewidth}>{\raggedright\arraybackslash}p{0.13\linewidth}>{\raggedright\arraybackslash}p{0.09\linewidth}}
+\caption{View-conditioned predictors} \\
+\toprule
+Idea & Baseline & Gate & Value & Margin & Verdict & Integrity \\
+\midrule
+\endfirsthead
+\toprule
+Idea & Baseline & Gate & Value & Margin & Verdict & Integrity \\
+\midrule
+\endhead
+\midrule
+\multicolumn{7}{r}{\emph{continued on next page}} \\
+\endfoot
+\bottomrule
+\multicolumn{7}{l}{* Only some gate conditions have a recorded number.} \\
+\endlastfoot
+08 depth and plane predictor & SAH & gain\_\allowbreak{}vs\_\allowbreak{}sah\_\allowbreak{}pct $\geq$ 0.5; gain\_\allowbreak{}vs\_\allowbreak{}best\_\allowbreak{}fixed\_\allowbreak{}pct $\geq$ 0.5; gain\_\allowbreak{}vs\_\allowbreak{}root\_\allowbreak{}only\_\allowbreak{}pct $\geq$ 0.5; replay\_\allowbreak{}frame\_\allowbreak{}cost\_\allowbreak{}vs\_\allowbreak{}sah $<$ 1 & not comparable & -- & FAIL & OK \\
+15 model2 learned lut & Other & axis\_\allowbreak{}accuracy $>$ 0.995; offset\_\allowbreak{}mae $<$ 0.005; file\_\allowbreak{}size\_\allowbreak{}mb $<$ 2; mean\_\allowbreak{}latency\_\allowbreak{}ms $<$ 0.02; probe\_\allowbreak{}passed $\geq$ 1 & 0 & -1 * & FAIL & REVIEW \\
+16 view conditioned parameter predictor & SAH & nosp\_\allowbreak{}vs\_\allowbreak{}aa\_\allowbreak{}ratio $\leq$ 1; nosp\_\allowbreak{}vs\_\allowbreak{}pca\_\allowbreak{}ratio $\leq$ 1; inference\_\allowbreak{}latency\_\allowbreak{}us $<$ 100 & 1.016 & -0.016 & FAIL & REVIEW \\
+17 cross mesh generalization & SAH & mean\_\allowbreak{}lomo\_\allowbreak{}mean\_\allowbreak{}eta $\geq$ 0.2; folds $\geq$ 5 & not comparable & -- & FAIL & REVIEW \\
+38 recursive node wise with view selection & Earlier idea or model & ratio\_\allowbreak{}vs\_\allowbreak{}axis\_\allowbreak{}recursive $\leq$ 0.98 & not comparable & -- & FAIL & REVIEW \\
+39 recursive node wise adaptive depth & Earlier idea or model & ratio\_\allowbreak{}vs\_\allowbreak{}fixed\_\allowbreak{}depth $\leq$ 0.98 & not comparable & -- & FAIL & REVIEW \\
+41 recursive node wise with memory & Earlier idea or model & ratio\_\allowbreak{}vs\_\allowbreak{}hidden\_\allowbreak{}only $\leq$ 0.99 & not comparable & -- & FAIL & REVIEW \\
+42 recursive node wise beam search & Earlier idea or model & ratio\_\allowbreak{}vs\_\allowbreak{}greedy $\leq$ 0.98 & 0.99052 & -0.01052 & FAIL & REVIEW \\
+43 recursive node wise rollback & Other & ratio\_\allowbreak{}vs\_\allowbreak{}no\_\allowbreak{}rollback $\leq$ 0.99 & 0.97911 & 0.01089 & PASS & REVIEW \\
+48 failure mining curriculum & Earlier idea or model & ratio\_\allowbreak{}vs\_\allowbreak{}control $\leq$ 0.99; worst\_\allowbreak{}decile\_\allowbreak{}ratio $\leq$ 0.97 & 1.0054 & -0.03537 & FAIL & REVIEW \\
+49 mesh embedding conditioning & Earlier idea or model & ratio\_\allowbreak{}vs\_\allowbreak{}heuristic $<$ 1; ratio\_\allowbreak{}vs\_\allowbreak{}no\_\allowbreak{}descriptor $\leq$ 0.99 & 2.4539 & -1.4539 & FAIL & REVIEW \\
+50 leave one mesh out protocol & Hand-written heuristic & ratio\_\allowbreak{}vs\_\allowbreak{}heuristic $<$ 1 & 5.6878 & -4.6878 & FAIL & REVIEW \\
+54 uncertainty ensemble vote & Hand-written heuristic & ratio\_\allowbreak{}vs\_\allowbreak{}members $\leq$ 0.99; ratio\_\allowbreak{}vs\_\allowbreak{}heuristic $<$ 1; sweep\_\allowbreak{}rate $\leq$ 0.2 & 0.99691 & -0.00691 & FAIL & REVIEW \\
+60 rollback vs sah & SAH & ratio\_\allowbreak{}vs\_\allowbreak{}sah $\leq$ 0.99 & 1 & -0.01 & FAIL & REVIEW \\
+\end{longtable}
+}

@@ -1,0 +1,192 @@
+{
+  "idea": "36_onion_kmedoids_prototype_solver",
+  "verdict": "FAIL",
+  "exit_code": 4,
+  "gate": "for every seed x split of the multi-shell dataset, the k-medoids prototype solver's hits keep rho >= 0.97 on >= 97 % of non-flat held-out views with a non-flat hit rate >= 35 %, and on the scripted paths it skips >= 10 pp more inferences than the radius-map gate at equal or better % frames with rho >= 0.97",
+  "passed": 0,
+  "total": 6,
+  "key_metrics": {
+    "min_hit_rate_nonflat": 0.0,
+    "min_path_skip_gain_pp": -80.33333329999999,
+    "mean_prototypes_chosen": 368.5,
+    "units_measured": 6.0
+  },
+  "mode": "full",
+  "dataset": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_cache\\datasets\\bunny_v1000_r64_seed1337_shells0.4-1-4.nospds",
+  "report": "06_gate/reports/kmedoids_prototype_summary.md",
+  "detail": "every seed x split must satisfy precision_nonflat >= 0.97 and hit_rate_nonflat >= 0.35 and path_skip_gain_pp >= 10 and path_pct_pass_ok >= 1: 0/6 pass; gate rows: 6",
+  "finished_utc": "2026-11-05T16:58:53+00:00",
+  "provenance": {
+    "flow_sha256": "1932966daafe180cd9aae72ae3c92815215e7d0157639eab4583e020731dfd8d",
+    "shared_sha256": "072c8a5de9c36a2acc64791e5e793683daaab082d753e8ad2f4403344ee955a2",
+    "imported_sha256": {
+      "tools/training/nosp_schema.py": "09f63659c182a0c251c3ed7678c19d37e667b479657c21e0a621e58009eced6d",
+      "tools/training/onnx_provenance.py": "11f699af2323b1e19f5441bb0b12eea45961380bf69e7267ae930e050cb8b56a"
+    },
+    "git_commit": "eaa9b7bbaca04d5674f1fda66bc32518920d89c8",
+    "git_dirty": true,
+    "hardware": {
+      "machine_id": "amd-5900hs-laptop",
+      "cpu": "AMD Ryzen 9 5900HS with Radeon Graphics",
+      "cores": 8,
+      "threads": 16,
+      "ram_gb": 31.4,
+      "os": "Microsoft Windows 11 Pro 10.0.26200",
+      "gpus": [
+        {
+          "name": "Meta Virtual Monitor",
+          "driver": "11.1.45.729"
+        },
+        {
+          "name": "NVIDIA GeForce RTX 3080 Laptop GPU",
+          "driver": "32.0.16.1088"
+        },
+        {
+          "name": "AMD Radeon(TM) Graphics",
+          "driver": "31.0.21924.61"
+        }
+      ],
+      "power_plan": "Performance",
+      "battery_status": 2
+    },
+    "binaries": [
+      {
+        "kind": "dataset",
+        "path": "playground/_cache/datasets/bunny_v1000_r64_seed1337_shells0.4-1-4.nospds",
+        "sha256": "2ebb355f2305f69f39e09ecdd3a4a60c876beadca93e9ba1bc285b7a684d54c3",
+        "generator": "build/bin/nosp_datagen.exe",
+        "generator_sha256": "425c141c75cae0891210c0655d7541c44fc77960fe026352b7f8d1ae41872875",
+        "source": "cached",
+        "stage": "dataset"
+      },
+      {
+        "kind": "dataset",
+        "path": "playground/_cache/datasets/bunny_v1000_r64_seed2027_shells0.4-1-4.nospds",
+        "sha256": "2ebb355f2305f69f39e09ecdd3a4a60c876beadca93e9ba1bc285b7a684d54c3",
+        "generator": "build/bin/nosp_datagen.exe",
+        "generator_sha256": "425c141c75cae0891210c0655d7541c44fc77960fe026352b7f8d1ae41872875",
+        "source": "cached",
+        "stage": "dataset"
+      },
+      {
+        "kind": "dataset",
+        "path": "playground/_cache/datasets/bunny_v1000_r64_seed4242_shells0.4-1-4.nospds",
+        "sha256": "2ebb355f2305f69f39e09ecdd3a4a60c876beadca93e9ba1bc285b7a684d54c3",
+        "generator": "build/bin/nosp_datagen.exe",
+        "generator_sha256": "425c141c75cae0891210c0655d7541c44fc77960fe026352b7f8d1ae41872875",
+        "source": "cached",
+        "stage": "dataset"
+      },
+      {
+        "path": "build/bin/nosp_onion_kmedoids.exe",
+        "sha256": "dadef5b2a09a817a28efdc3509b86e04792c2b0ce939346c509da4f9be756fc9",
+        "stage": "cluster"
+      },
+      {
+        "path": "build/bin/nosp_knn_prototype.exe",
+        "sha256": "4fb02461507270e016b8f58fd72d49ec31d76a3ad1b0fe3f45fa46583ec675e7",
+        "stage": "cluster"
+      },
+      {
+        "path": "build/bin/nosp_knn_prototype.exe",
+        "sha256": "4fb02461507270e016b8f58fd72d49ec31d76a3ad1b0fe3f45fa46583ec675e7",
+        "stage": "calibrate"
+      },
+      {
+        "path": "build/bin/nosp_knn_prototype.exe",
+        "sha256": "4fb02461507270e016b8f58fd72d49ec31d76a3ad1b0fe3f45fa46583ec675e7",
+        "stage": "heldout_cpp"
+      },
+      {
+        "path": "build/bin/nosp_validity_heatmap.exe",
+        "sha256": "b7efc82e2fb0480e25f39002ce00af3bfa2f1cf3973b5ddad0766e49189e3dc3",
+        "stage": "paths"
+      },
+      {
+        "path": "build/bin/nosp_knn_prototype.exe",
+        "sha256": "4fb02461507270e016b8f58fd72d49ec31d76a3ad1b0fe3f45fa46583ec675e7",
+        "stage": "paths"
+      }
+    ],
+    "stages": [
+      {
+        "name": "dataset",
+        "status": "ran",
+        "code_sha256": "40aeade75cbb003977348900e004608bd13de214ed57358f80ea4068ab1d5822",
+        "finished_utc": "2026-11-05T16:34:33+00:00"
+      },
+      {
+        "name": "cluster",
+        "status": "ran",
+        "code_sha256": "40aeade75cbb003977348900e004608bd13de214ed57358f80ea4068ab1d5822",
+        "finished_utc": "2026-11-05T16:35:17+00:00"
+      },
+      {
+        "name": "calibrate",
+        "status": "ran",
+        "code_sha256": "40aeade75cbb003977348900e004608bd13de214ed57358f80ea4068ab1d5822",
+        "finished_utc": "2026-11-05T16:35:38+00:00"
+      },
+      {
+        "name": "heldout_cpp",
+        "status": "ran",
+        "code_sha256": "40aeade75cbb003977348900e004608bd13de214ed57358f80ea4068ab1d5822",
+        "finished_utc": "2026-11-05T16:38:45+00:00"
+      },
+      {
+        "name": "paths",
+        "status": "ran",
+        "code_sha256": "40aeade75cbb003977348900e004608bd13de214ed57358f80ea4068ab1d5822",
+        "finished_utc": "2026-11-05T16:58:44+00:00"
+      },
+      {
+        "name": "gate",
+        "status": "ran",
+        "code_sha256": "40aeade75cbb003977348900e004608bd13de214ed57358f80ea4068ab1d5822",
+        "finished_utc": "2026-11-05T16:58:44+00:00"
+      }
+    ],
+    "gate_spec": {
+      "quantifier": "every",
+      "unit": "seed x split",
+      "criteria": [
+        {
+          "metric": "precision_nonflat",
+          "op": ">=",
+          "threshold": 0.97
+        },
+        {
+          "metric": "hit_rate_nonflat",
+          "op": ">=",
+          "threshold": 0.35
+        },
+        {
+          "metric": "path_skip_gain_pp",
+          "op": ">=",
+          "threshold": 10.0
+        },
+        {
+          "metric": "path_pct_pass_ok",
+          "op": ">=",
+          "threshold": 1.0
+        }
+      ],
+      "quantifier_phrase": "for every seed x split",
+      "at_least": null,
+      "required_units": [],
+      "min_units": 6,
+      "baseline": "radius-map gate (path skip rate and % frames) and constant plane bin",
+      "baseline_nested": false,
+      "model_scored": false,
+      "min_views_full": 256,
+      "min_seeds_full": 3,
+      "notes": "",
+      "describe": "every seed x split: precision_nonflat >= 0.97 and hit_rate_nonflat >= 0.35 and path_skip_gain_pp >= 10 and path_pct_pass_ok >= 1"
+    },
+    "units": {
+      "views": 1000,
+      "seeds": 3
+    },
+    "predictions": []
+  }
+}

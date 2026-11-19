@@ -1,0 +1,322 @@
+{
+  "fingerprint": "5bf12810e6ab198b",
+  "config_fingerprint": "a746d7c01148e723",
+  "stages": {
+    "source": {
+      "outputs": {
+        "meshes": {
+          "quick_pair": {
+            "triangles": 1160,
+            "tier": "quick",
+            "fovy": 45.0,
+            "rig_centre": [
+              0.982081831,
+              0.255393684,
+              0.5
+            ],
+            "distances": [
+              6.79898453,
+              13.5979691,
+              27.1959381
+            ],
+            "mesh_args": [
+              "--mesh",
+              "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\95_occlusion_mesh_size_tiers\\quick\\04_merge\\quick_pair.obj"
+            ]
+          }
+        },
+        "order": [
+          "quick_pair"
+        ],
+        "prep": {
+          "quick_pair": {
+            "unit_radius": 3.39949226,
+            "cap_min_y": 0.7225454392213148,
+            "covering_radius_rad": 0.48621442567157147,
+            "groups": "playground/_output/95_occlusion_mesh_size_tiers/quick/07_prepare/quick_pair/groups.csv"
+          }
+        }
+      },
+      "seconds": 0.0,
+      "metrics": {},
+      "code_sha256": "46d6774702fd17ed03d27f5e66acba71c9927d787057f5c5a44b26e469924b8d",
+      "resume_sha256": "0bd6703471f916f63377ee3325f501effa62be2bc11006afc6de5e641324e52d",
+      "finished_utc": "2026-11-18T15:14:11+00:00",
+      "binaries": [],
+      "paused_s": 0.0
+    },
+    "tool": {
+      "outputs": {
+        "tool": "build-variants/x126/bin/nosp_x126_free_view.exe",
+        "self_check_log": "02_tool/self_check.log"
+      },
+      "seconds": 0.1,
+      "metrics": {},
+      "code_sha256": "46d6774702fd17ed03d27f5e66acba71c9927d787057f5c5a44b26e469924b8d",
+      "resume_sha256": "0bd6703471f916f63377ee3325f501effa62be2bc11006afc6de5e641324e52d",
+      "finished_utc": "2026-11-18T15:14:11+00:00",
+      "binaries": [
+        {
+          "path": "build-variants/x126/bin/nosp_x126_free_view.exe",
+          "sha256": "2b947ad6a03fda159ab2745aeb334c9f4f90af55aab35bd498604ec7016b33f7",
+          "stage": "tool"
+        }
+      ],
+      "paused_s": 0.0
+    },
+    "tree": {
+      "outputs": {
+        "trees": {
+          "quick_pair": {
+            "tree": "03_tree/quick_pair/tree.csv",
+            "removable": "03_tree/quick_pair/removable.bin",
+            "leaf_order": "03_tree/quick_pair/leaf_order.bin",
+            "tri_order": "03_tree/quick_pair/tree_tri_order.bin",
+            "groups": 29,
+            "nodes": 57,
+            "removable_share": 1.0
+          }
+        }
+      },
+      "seconds": 0.1,
+      "metrics": {},
+      "code_sha256": "46d6774702fd17ed03d27f5e66acba71c9927d787057f5c5a44b26e469924b8d",
+      "resume_sha256": "0bd6703471f916f63377ee3325f501effa62be2bc11006afc6de5e641324e52d",
+      "finished_utc": "2026-11-18T15:14:12+00:00",
+      "binaries": [
+        {
+          "path": "build-variants/x126/bin/nosp_x126_free_view.exe",
+          "sha256": "2b947ad6a03fda159ab2745aeb334c9f4f90af55aab35bd498604ec7016b33f7",
+          "stage": "tree"
+        }
+      ],
+      "paused_s": 0.0
+    },
+    "poses": {
+      "outputs": {
+        "poses": {
+          "quick_pair": {
+            "train": "04_poses/quick_pair/poses_train.csv",
+            "cal": "04_poses/quick_pair/poses_cal.csv",
+            "paths": "04_poses/quick_pair/paths.csv",
+            "train_count": 200,
+            "cal_count": 60,
+            "path_rows": 120
+          }
+        }
+      },
+      "seconds": 0.0,
+      "metrics": {},
+      "code_sha256": "46d6774702fd17ed03d27f5e66acba71c9927d787057f5c5a44b26e469924b8d",
+      "resume_sha256": "0bd6703471f916f63377ee3325f501effa62be2bc11006afc6de5e641324e52d",
+      "finished_utc": "2026-11-18T15:14:12+00:00",
+      "binaries": [],
+      "paused_s": 0.0
+    },
+    "labels": {
+      "outputs": {
+        "labels": {
+          "quick_pair": {
+            "cells": 29,
+            "train": "05_labels/quick_pair/train_labels.bin",
+            "cal": "05_labels/quick_pair/cal_labels.bin"
+          }
+        }
+      },
+      "seconds": 2.7,
+      "metrics": {},
+      "code_sha256": "46d6774702fd17ed03d27f5e66acba71c9927d787057f5c5a44b26e469924b8d",
+      "resume_sha256": "0bd6703471f916f63377ee3325f501effa62be2bc11006afc6de5e641324e52d",
+      "finished_utc": "2026-11-18T15:14:15+00:00",
+      "binaries": [
+        {
+          "path": "build-variants/x126/bin/nosp_x126_free_view.exe",
+          "sha256": "2b947ad6a03fda159ab2745aeb334c9f4f90af55aab35bd498604ec7016b33f7",
+          "stage": "labels"
+        }
+      ],
+      "paused_s": 0.0
+    },
+    "buckets": {
+      "outputs": {
+        "buckets": {
+          "quick_pair": {
+            "buckets": "06_buckets/quick_pair/buckets.bin",
+            "bucket_ranges": "06_buckets/quick_pair/bucket_ranges.bin",
+            "bucket_centres": "06_buckets/quick_pair/buckets.csv",
+            "constant": "06_buckets/quick_pair/constant.bin",
+            "cells": 29,
+            "empty_buckets": 0,
+            "bucket_drawn_share": 0.3728448275862069,
+            "constant_drawn_share": 0.0
+          }
+        }
+      },
+      "seconds": 0.0,
+      "metrics": {},
+      "code_sha256": "46d6774702fd17ed03d27f5e66acba71c9927d787057f5c5a44b26e469924b8d",
+      "resume_sha256": "0bd6703471f916f63377ee3325f501effa62be2bc11006afc6de5e641324e52d",
+      "finished_utc": "2026-11-18T15:14:15+00:00",
+      "binaries": [],
+      "paused_s": 0.0
+    },
+    "train": {
+      "outputs": {
+        "nets": {
+          "quick_pair": {
+            "1337": {
+              "onnx": "07_train/quick_pair/seed1337/mask_net_seed1337.onnx",
+              "keep_cal": "07_train/quick_pair/seed1337/keep_cal.bin",
+              "tau_json": "07_train/quick_pair/seed1337/tau.json",
+              "tau": 0.052204664796590805,
+              "hole_share": 0.0,
+              "budget_met": true,
+              "best_step": 151,
+              "val_loss": 0.33124470710754395,
+              "epochs_run": 166,
+              "torch_version": "2.8.0+cu126",
+              "device": "cuda",
+              "device_name": "NVIDIA GeForce RTX 3080 Laptop GPU",
+              "torch_build": "torch 2.8.0+cu126 (cuda 12.6)",
+              "cpu_fallback": false,
+              "precision": "fp32",
+              "train_seconds": 0.5880152000000001
+            }
+          }
+        },
+        "train_device": {
+          "device": "cuda",
+          "device_name": "NVIDIA GeForce RTX 3080 Laptop GPU",
+          "torch_build": "torch 2.8.0+cu126 (cuda 12.6)",
+          "cpu_fallback": false,
+          "precision": "fp32"
+        }
+      },
+      "seconds": 4.1,
+      "metrics": {},
+      "code_sha256": "46d6774702fd17ed03d27f5e66acba71c9927d787057f5c5a44b26e469924b8d",
+      "resume_sha256": "0bd6703471f916f63377ee3325f501effa62be2bc11006afc6de5e641324e52d",
+      "finished_utc": "2026-11-18T15:14:19+00:00",
+      "binaries": [],
+      "paused_s": 0.0
+    },
+    "guard": {
+      "outputs": {
+        "guard_report": "08_guard/guard_report.json"
+      },
+      "seconds": 0.0,
+      "metrics": {},
+      "code_sha256": "46d6774702fd17ed03d27f5e66acba71c9927d787057f5c5a44b26e469924b8d",
+      "resume_sha256": "0bd6703471f916f63377ee3325f501effa62be2bc11006afc6de5e641324e52d",
+      "finished_utc": "2026-11-18T15:14:19+00:00",
+      "binaries": [],
+      "paused_s": 0.0
+    },
+    "estimate": {
+      "outputs": {
+        "estimate_hours": null,
+        "note": "quick run: no estimate"
+      },
+      "seconds": 0.0,
+      "metrics": {},
+      "code_sha256": "46d6774702fd17ed03d27f5e66acba71c9927d787057f5c5a44b26e469924b8d",
+      "resume_sha256": "0bd6703471f916f63377ee3325f501effa62be2bc11006afc6de5e641324e52d",
+      "finished_utc": "2026-11-18T15:14:19+00:00",
+      "binaries": [],
+      "paused_s": 0.0
+    },
+    "timing": {
+      "outputs": {
+        "timing": {
+          "quick_pair": {
+            "dir": "10_timing/quick_pair",
+            "frames": "10_timing/quick_pair/run_frames.csv",
+            "phases": "10_timing/quick_pair/run_phases.csv",
+            "header": {
+              "tool": "nosp_x126_free_view",
+              "mode": "time",
+              "renderer": "NVIDIA GeForce RTX 3080 Laptop GPU/PCIe/SSE2",
+              "cpu": "AMD Ryzen 9 5900HS with Radeon Graphics",
+              "power_start": "1",
+              "power_end": "1",
+              "order_seed": "20261126",
+              "warmup": "5",
+              "repeats": "3",
+              "draws": "512",
+              "horizon": "4",
+              "tol_pos": "0.050000",
+              "tol_deg": "3.000000",
+              "triangles": "1160",
+              "cells": "29",
+              "seconds": "2.005547",
+              "buffers": "subdata_fenced",
+              "discrete_exports": "1",
+              "allow_battery": "0"
+            },
+            "phase_valid": {
+              "backface": false,
+              "backface_b": false,
+              "bucket_only": false,
+              "predictive_seed1337": false,
+              "constant": false,
+              "oracle": false
+            },
+            "rows": 720
+          }
+        },
+        "measured": "10_timing/measured.json"
+      },
+      "seconds": 2.1,
+      "metrics": {},
+      "code_sha256": "46d6774702fd17ed03d27f5e66acba71c9927d787057f5c5a44b26e469924b8d",
+      "resume_sha256": "0bd6703471f916f63377ee3325f501effa62be2bc11006afc6de5e641324e52d",
+      "finished_utc": "2026-11-18T15:14:21+00:00",
+      "binaries": [
+        {
+          "path": "build-variants/x126/bin/nosp_x126_free_view.exe",
+          "sha256": "2b947ad6a03fda159ab2745aeb334c9f4f90af55aab35bd498604ec7016b33f7",
+          "stage": "timing"
+        }
+      ],
+      "paused_s": 0.0
+    },
+    "score": {
+      "outputs": {
+        "scores": "11_score/scores.json"
+      },
+      "seconds": 0.0,
+      "metrics": {
+        "median_ratio_vs_backface_quick": 0.206825334,
+        "ci_upper_vs_backface_quick": 0.239025334,
+        "aa_pooled_ratio_quick": 1.0,
+        "aa_pooled_half_width_quick": 0.001574025,
+        "bucket_ratio_vs_backface_quick": 0.171813533,
+        "constant_ratio_vs_backface_quick": 0.002437057,
+        "oracle_ratio_vs_backface_quick": 0.045877262
+      },
+      "code_sha256": "46d6774702fd17ed03d27f5e66acba71c9927d787057f5c5a44b26e469924b8d",
+      "resume_sha256": "0bd6703471f916f63377ee3325f501effa62be2bc11006afc6de5e641324e52d",
+      "finished_utc": "2026-11-18T15:14:21+00:00",
+      "binaries": [],
+      "paused_s": 0.0
+    },
+    "summary": {
+      "outputs": {
+        "_decision": {
+          "verdict": "PASS",
+          "passed": 1,
+          "total": 1,
+          "report": "12_summary/gate_summary.md",
+          "detail": "every tier must satisfy median_ratio_vs_backface < 1 and ci_upper_vs_backface < 1: 1/1 pass; declared 2026-11-15, owner_decisions item 40; UNEARNED (verdict kept): quick: the bucket-only arm (0.1718 of the back-face arm) or the constant mask (0.0024) is at least as fast as the predictive arm (0.2068)"
+        }
+      },
+      "seconds": 0.0,
+      "metrics": {},
+      "code_sha256": "46d6774702fd17ed03d27f5e66acba71c9927d787057f5c5a44b26e469924b8d",
+      "resume_sha256": "0bd6703471f916f63377ee3325f501effa62be2bc11006afc6de5e641324e52d",
+      "finished_utc": "2026-11-18T15:14:21+00:00",
+      "binaries": [],
+      "paused_s": 0.0
+    }
+  }
+}

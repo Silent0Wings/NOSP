@@ -1,0 +1,12 @@
+{
+  "_comment": "Arms, split, head threshold and gate of idea 43, recorded before the first full run (plan Stage 1, Item 3). The thresholds are the plan's proposal and await owner confirmation; they do not move after the first full run. head_threshold, head_hidden and head_learning_rate are this build's choices, stated in the README: the plan names none of them. The split is the one idea 09's trainer fixes, restated so the flow can refuse a trainer that changed it.",
+  "levels": 3,
+  "arms": ["no_rollback", "oracle", "learned"],
+  "gate_arm": "learned",
+  "split": {"seed": 1337},
+  "head_threshold": 0.5,
+  "head_hidden": 64,
+  "head_learning_rate": 0.001,
+  "precheck": {"min_firing_rate": 0.05, "min_oracle_gain": 0.01},
+  "gate_max_ratio": 0.99
+}

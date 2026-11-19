@@ -2,6 +2,9 @@
 Model 1 Generalizer ResMLP training pipeline
 (tools/training/nosp_train/train_model1.py).
 
+The main Model 1 trainer is nosp_train/model1_cli.py; this second one is kept on purpose
+(owner decision 2026-11-05, see .ignore/owner_decisions.md).
+
     python tools/training/nosp_train/train_model1.py --dataset <file> --epochs 40
     python -m nosp_train.train_model1 --dataset <file> --epochs 40
 

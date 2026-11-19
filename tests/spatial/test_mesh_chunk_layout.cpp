@@ -503,6 +503,54 @@ void TestSegmentMatchesSharedSlabTest(const std::vector<Triangle>& bunny) {
 }
 
 // ---------------------------------------------------------------------------
+// U: signed_zero_direction
+// ---------------------------------------------------------------------------
+
+void TestSignedZeroDirection() {
+    // One triangle whose box is [-2,-1] x [-1,0] x [-1,1]. With k = 1 the only
+    // chunk box is that box, so SegmentRay and the shared slab test see the same
+    // slabs.
+    const std::vector<Triangle> tris = {
+        Triangle{ { -2.0f, -1.0f, -1.0f }, { -1.0f, 0.0f, -1.0f }, { -1.0f, 0.0f, 1.0f } } };
+    const MeshChunkLayout layout(tris, MeshChunkConfig{ 1 });
+    CHECK(layout.CellCount() == 1);
+    const BoundingBox box = layout.ChunkBounds(0);
+    CHECK(box.min.x == -2.0f && box.min.y == -1.0f && box.min.z == -1.0f);
+    CHECK(box.max.x == -1.0f && box.max.y == 0.0f && box.max.z == 1.0f);
+
+    LayoutFrame frame{};
+    frame.nearT = 0.0f;
+    frame.farT = 1e30f;
+    std::vector<CellSegment> segments(1);
+
+    // The origin lies inside the x and y slabs, so the ray straddles both parallel
+    // axes and must hit. A -0 direction on those axes has a -inf reciprocal, and
+    // ordering the slabs by direction instead of invDir made it miss.
+    Ray plusZero{};
+    plusZero.position = { -1.5f, -0.5f, 5.0f };
+    plusZero.direction = { 0.0f, 0.0f, -1.0f };
+    Ray minusZero{};
+    minusZero.position = plusZero.position;
+    minusZero.direction = { -0.0f, -0.0f, -1.0f };
+    CHECK(std::signbit(minusZero.direction.x) && std::signbit(minusZero.direction.y));
+
+    const std::uint32_t a = layout.SegmentRay(plusZero, frame, segments);
+    CHECK(a == 1);
+    CHECK(segments[0].tMin == 4.0f);
+    CHECK(segments[0].tMax == 6.0f);
+
+    const std::uint32_t b = layout.SegmentRay(minusZero, frame, segments);
+    CHECK(b == 1);
+    CHECK(segments[0].tMin == 4.0f);
+    CHECK(segments[0].tMax == 6.0f);
+
+    // The shared test agrees on the same -0 ray.
+    const Vector3 inv{ 1.0f / minusZero.direction.x, 1.0f / minusZero.direction.y,
+                       1.0f / minusZero.direction.z };
+    CHECK(nosp::spatial::detail::SlabTestInv(box, minusZero, inv, 1e30f) == 4.0f);
+}
+
+// ---------------------------------------------------------------------------
 // G: ray_union_parity
 // ---------------------------------------------------------------------------
 
@@ -611,7 +659,7 @@ void TestCullUnionParity(const std::vector<Triangle>& bunny) {
             for (std::uint32_t i = 0; i < count; ++i) {
                 const std::uint32_t id = chunkIds[i];
                 if (stamp[id] == unionStamps) continue;
-                stamp[id] = unionStamps;
+                stamp[id] = static_cast<std::uint32_t>(unionStamps);
                 unionIds[unionCount++] = id;
             }
         }
@@ -923,6 +971,7 @@ int main() {
     TestEmptyChunksDropped();
     TestConfigClamp(bunny);
     TestSegmentMatchesSharedSlabTest(bunny);
+    TestSignedZeroDirection();
     TestRayUnionParity(bunny);
     TestCullUnionParity(bunny);
     TestSeparabilityExhaustive();

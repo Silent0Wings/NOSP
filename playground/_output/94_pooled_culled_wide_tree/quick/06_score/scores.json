@@ -1,0 +1,98 @@
+{
+ "control": {
+  "meshes": 1,
+  "median": 0.9977869848083994,
+  "ci_lower": 0.993063127837969,
+  "ci_upper": 1.0016362565156967,
+  "half_width": 0.004286564338863819,
+  "per_mesh": {
+   "high_depth_complexity": 0.9977869848083994
+  },
+  "fails": false
+ },
+ "gate": {
+  "meshes": 1,
+  "median": 0.9741759430273382,
+  "ci_lower": 0.967818315495421,
+  "ci_upper": 0.9801002229874076,
+  "half_width": 0.006140953745993327,
+  "per_mesh": {
+   "high_depth_complexity": 0.9741759430273382
+  }
+ },
+ "reported": {
+  "back8_vs_full8": {
+   "meshes": 1,
+   "median": 0.9938268523602722,
+   "ci_lower": 0.9885977301961885,
+   "ci_upper": 0.9978402882560139,
+   "half_width": 0.004621279029912717,
+   "per_mesh": {
+    "high_depth_complexity": 0.9938268523602722
+   }
+  },
+  "net8_vs_back8": {
+   "meshes": 1,
+   "median": 0.9802270291990356,
+   "ci_lower": 0.9762671299267779,
+   "ci_upper": 0.9845222180794407,
+   "half_width": 0.004127544076331424,
+   "per_mesh": {
+    "high_depth_complexity": 0.9802270291990356
+   }
+  },
+  "net8_vs_full8_without_holes": null
+ },
+ "holes": {
+  "high_depth_complexity": 0.14105925537493444
+ },
+ "hole_meshes": [
+  "high_depth_complexity"
+ ],
+ "per_mesh": {
+  "high_depth_complexity": {
+   "mesh": "high_depth_complexity",
+   "gate": {
+    "ratio_vs_full8": 0.9741759430273382,
+    "ci_upper_vs_full8": 0.9801002229874076
+   },
+   "per_seed": [
+    {
+     "seed": 1337,
+     "ratio_vs_full8": 0.9741759430273382,
+     "ci_lower_vs_full8": 0.967818315495421,
+     "ci_upper_vs_full8": 0.9801002229874076,
+     "ratio_vs_back8": 0.9802270291990356,
+     "ci_upper_vs_back8": 0.9845222180794407
+    }
+   ],
+   "back8_vs_full8": {
+    "ratio": 0.9938268523602722,
+    "ci_lower": 0.9885977301961885,
+    "ci_upper": 0.9978402882560139,
+    "half_width": 0.004621279029912717
+   },
+   "control": {
+    "ratio": 0.9977869848083994,
+    "ci_lower": 0.993063127837969,
+    "ci_upper": 1.0016362565156967,
+    "half_width": 0.004286564338863819
+   },
+   "control_problems": [],
+   "kept_triangles": {
+    "full8": 192.0,
+    "full8_b": 192.0,
+    "back8": 141.61111111111111,
+    "net8_seed1337": 60.44444444444444
+   },
+   "hits": {
+    "full8": 13259,
+    "full8_b": 13259,
+    "back8": 13259,
+    "net8_seed1337": 13237
+   },
+   "views": 108,
+   "full_served_views": 0
+  }
+ }
+}

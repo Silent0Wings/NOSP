@@ -1,0 +1,475 @@
+{
+  "fingerprint": "304ec53c0a3e6fc9",
+  "stages": {
+    "source": {
+      "outputs": {
+        "meshes": {
+          "quick_pair": {
+            "triangles": 1160,
+            "fovy": 45.0,
+            "tier": "quick",
+            "rig_centre": [
+              0.982081831,
+              0.255393684,
+              0.5
+            ],
+            "distances": [
+              6.79898453,
+              13.5979691,
+              27.1959381
+            ],
+            "mesh_args": [
+              "--mesh",
+              "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\95_occlusion_mesh_size_tiers\\quick\\04_merge\\quick_pair.obj"
+            ],
+            "masks": {
+              "1337": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\95_occlusion_mesh_size_tiers\\quick\\11_train\\quick_pair\\net_seed1337.mask"
+            },
+            "poses": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\95_occlusion_mesh_size_tiers\\quick\\05_costs\\quick_pair\\poses.csv",
+            "cap_far_rows": [
+              924,
+              925,
+              926,
+              927,
+              928,
+              929,
+              930,
+              931,
+              932,
+              933,
+              934,
+              935,
+              936,
+              937,
+              938,
+              939,
+              940,
+              941,
+              942,
+              943,
+              944,
+              945,
+              946,
+              947,
+              948,
+              949,
+              950,
+              951,
+              952,
+              953,
+              954,
+              955,
+              956,
+              957,
+              958,
+              959,
+              1164,
+              1165,
+              1166,
+              1167,
+              1168,
+              1169,
+              1170,
+              1171,
+              1172,
+              1173,
+              1174,
+              1175,
+              1176,
+              1177,
+              1178,
+              1179,
+              1180,
+              1181,
+              1182,
+              1183,
+              1184,
+              1185,
+              1186,
+              1187,
+              1188,
+              1189,
+              1190,
+              1191,
+              1192,
+              1193,
+              1194,
+              1195,
+              1196,
+              1197,
+              1198,
+              1199,
+              1404,
+              1405,
+              1406,
+              1407,
+              1408,
+              1409,
+              1410,
+              1411,
+              1412,
+              1413,
+              1414,
+              1415,
+              1416,
+              1417,
+              1418,
+              1419,
+              1420,
+              1421,
+              1422,
+              1423,
+              1424,
+              1425,
+              1426,
+              1427,
+              1428,
+              1429,
+              1430,
+              1431,
+              1432,
+              1433,
+              1434,
+              1435,
+              1436,
+              1437,
+              1438,
+              1439
+            ],
+            "direction_id": [
+              204,
+              205,
+              206,
+              207,
+              208,
+              209,
+              210,
+              211,
+              212,
+              213,
+              214,
+              215,
+              216,
+              217,
+              218,
+              219,
+              220,
+              221,
+              222,
+              223,
+              224,
+              225,
+              226,
+              227,
+              228,
+              229,
+              230,
+              231,
+              232,
+              233,
+              234,
+              235,
+              236,
+              237,
+              238,
+              239,
+              204,
+              205,
+              206,
+              207,
+              208,
+              209,
+              210,
+              211,
+              212,
+              213,
+              214,
+              215,
+              216,
+              217,
+              218,
+              219,
+              220,
+              221,
+              222,
+              223,
+              224,
+              225,
+              226,
+              227,
+              228,
+              229,
+              230,
+              231,
+              232,
+              233,
+              234,
+              235,
+              236,
+              237,
+              238,
+              239,
+              204,
+              205,
+              206,
+              207,
+              208,
+              209,
+              210,
+              211,
+              212,
+              213,
+              214,
+              215,
+              216,
+              217,
+              218,
+              219,
+              220,
+              221,
+              222,
+              223,
+              224,
+              225,
+              226,
+              227,
+              228,
+              229,
+              230,
+              231,
+              232,
+              233,
+              234,
+              235,
+              236,
+              237,
+              238,
+              239
+            ],
+            "closed_share": 1.0,
+            "demoted_by_idea89": false
+          }
+        },
+        "order": [
+          "quick_pair"
+        ],
+        "direction_ids": [
+          204,
+          205,
+          206,
+          207,
+          208,
+          209,
+          210,
+          211,
+          212,
+          213,
+          214,
+          215,
+          216,
+          217,
+          218,
+          219,
+          220,
+          221,
+          222,
+          223,
+          224,
+          225,
+          226,
+          227,
+          228,
+          229,
+          230,
+          231,
+          232,
+          233,
+          234,
+          235,
+          236,
+          237,
+          238,
+          239
+        ],
+        "hole_shares": {
+          "quick_pair": 0.031791907514450865
+        }
+      },
+      "seconds": 0.0,
+      "metrics": {},
+      "code_sha256": "b5bb270f172ed0cec48e4b4731d79a33b2e0c317531ac0cace2755883057b2df",
+      "finished_utc": "2026-11-15T01:07:01+00:00",
+      "binaries": []
+    },
+    "scene": {
+      "outputs": {
+        "scene": {
+          "quick_pair": {
+            "region_radius": 1.089473669435292,
+            "lights": "02_scene/quick_pair/lights.csv",
+            "calibrate": {
+              "cameras": "02_scene/quick_pair/calibrate_cameras.csv",
+              "offsets": "02_scene/quick_pair/calibrate_offsets.csv",
+              "views": 256
+            },
+            "train": {
+              "cameras": "02_scene/quick_pair/train_cameras.csv",
+              "offsets": "02_scene/quick_pair/train_offsets.csv",
+              "views": 1024
+            },
+            "held_out": {
+              "cameras": "02_scene/quick_pair/held_out_cameras.csv",
+              "offsets": "02_scene/quick_pair/held_out_offsets.csv",
+              "views": 108
+            }
+          }
+        }
+      },
+      "seconds": 0.0,
+      "metrics": {},
+      "code_sha256": "b5bb270f172ed0cec48e4b4731d79a33b2e0c317531ac0cace2755883057b2df",
+      "finished_utc": "2026-11-15T01:07:01+00:00",
+      "binaries": []
+    },
+    "tool": {
+      "outputs": {
+        "tool": "build-variants/x106/bin/nosp_x106_tiled_light_lists.exe",
+        "self_check_log": "03_tool/self_check.log"
+      },
+      "seconds": 0.1,
+      "metrics": {},
+      "code_sha256": "b5bb270f172ed0cec48e4b4731d79a33b2e0c317531ac0cace2755883057b2df",
+      "finished_utc": "2026-11-15T01:07:01+00:00",
+      "binaries": [
+        {
+          "path": "build-variants/x106/bin/nosp_x106_tiled_light_lists.exe",
+          "sha256": "1278308c79cfe48ca167418551af82b5e13136fbc3f95be478437cefd0e475b7",
+          "stage": "tool"
+        }
+      ]
+    },
+    "labels": {
+      "outputs": {
+        "labels": {
+          "quick_pair": {
+            "calibrate": {
+              "labels": "04_labels/quick_pair/calibrate_labels.bin",
+              "views": 256
+            },
+            "train": {
+              "labels": "04_labels/quick_pair/train_labels.bin",
+              "views": 1024
+            }
+          }
+        }
+      },
+      "seconds": 0.3,
+      "metrics": {},
+      "code_sha256": "b5bb270f172ed0cec48e4b4731d79a33b2e0c317531ac0cace2755883057b2df",
+      "finished_utc": "2026-11-15T01:07:01+00:00",
+      "binaries": [
+        {
+          "path": "build-variants/x106/bin/nosp_x106_tiled_light_lists.exe",
+          "sha256": "1278308c79cfe48ca167418551af82b5e13136fbc3f95be478437cefd0e475b7",
+          "stage": "labels"
+        }
+      ]
+    },
+    "train": {
+      "outputs": {
+        "models": {
+          "quick_pair": {
+            "1337": "05_train/quick_pair/net_seed1337.pt"
+          }
+        },
+        "const_tables": {
+          "quick_pair": "05_train/quick_pair/const_table.bin"
+        }
+      },
+      "seconds": 12.1,
+      "metrics": {},
+      "code_sha256": "b5bb270f172ed0cec48e4b4731d79a33b2e0c317531ac0cace2755883057b2df",
+      "finished_utc": "2026-11-15T01:07:13+00:00",
+      "binaries": []
+    },
+    "calibrate": {
+      "outputs": {
+        "calibration": {
+          "quick_pair": {
+            "taus": {
+              "net_seed1337": 0.18367017805576324,
+              "const": 0.0,
+              "dist": 0.0074408878572285175
+            },
+            "dmax": 28.671565102145284
+          }
+        }
+      },
+      "seconds": 0.1,
+      "metrics": {},
+      "code_sha256": "b5bb270f172ed0cec48e4b4731d79a33b2e0c317531ac0cace2755883057b2df",
+      "finished_utc": "2026-11-15T01:07:14+00:00",
+      "binaries": []
+    },
+    "probs": {
+      "outputs": {
+        "probs": {
+          "quick_pair": {
+            "cameras": "02_scene/quick_pair/held_out_cameras.csv",
+            "probs": {
+              "net_seed1337": "07_probs/quick_pair/probs_net_seed1337.bin",
+              "const": "07_probs/quick_pair/probs_const.bin",
+              "dist": "07_probs/quick_pair/probs_dist.bin"
+            },
+            "views": 108
+          }
+        }
+      },
+      "seconds": 0.0,
+      "metrics": {},
+      "code_sha256": "b5bb270f172ed0cec48e4b4731d79a33b2e0c317531ac0cace2755883057b2df",
+      "finished_utc": "2026-11-15T01:07:14+00:00",
+      "binaries": []
+    },
+    "time": {
+      "outputs": {
+        "timed": {
+          "quick_pair": {
+            "lights": "08_time/quick_pair/run_lights.csv",
+            "header": {
+              "renderer": "NVIDIA GeForce RTX 3080 Laptop GPU/PCIe/SSE2",
+              "vendor": "NVIDIA Corporation",
+              "power_start": "1",
+              "power_end": "1",
+              "allow_battery": "0",
+              "order_seed": "20261113",
+              "adjacent_same_unit": "0",
+              "warmup": "5",
+              "repeats": "3",
+              "picks": "64",
+              "width": "1024",
+              "height": "1024",
+              "tile": "64",
+              "lights": "128",
+              "tiles": "256",
+              "views": "108",
+              "arms": "3",
+              "seconds": "17.479"
+            }
+          }
+        }
+      },
+      "seconds": 20.2,
+      "metrics": {},
+      "code_sha256": "b5bb270f172ed0cec48e4b4731d79a33b2e0c317531ac0cace2755883057b2df",
+      "finished_utc": "2026-11-15T01:07:34+00:00",
+      "binaries": [
+        {
+          "path": "build-variants/x106/bin/nosp_x106_tiled_light_lists.exe",
+          "sha256": "1278308c79cfe48ca167418551af82b5e13136fbc3f95be478437cefd0e475b7",
+          "stage": "time"
+        }
+      ]
+    }
+  }
+}

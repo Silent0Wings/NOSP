@@ -1,0 +1,16 @@
+{
+  "mode": "tree",
+  "views": 20,
+  "meanEta": -0.639299011,
+  "medianEta": -0.376681417,
+  "p10Eta": -1.25347052,
+  "etaPooled": -0.289932742,
+  "costRatio": 1.0053272,
+  "oracleCostRatio": 0.981626084,
+  "regressionCount": 11,
+  "degenerateCount": 0,
+  "sahParityMaxRelErr": 0,
+  "populationB": {"views": 17, "meanEta": -0.170062507, "minHeadroomPct": 1},
+  "gatePassed": false,
+  "requiredEta": 0.850000024
+}

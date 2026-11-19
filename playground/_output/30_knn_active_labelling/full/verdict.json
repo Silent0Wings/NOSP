@@ -1,0 +1,232 @@
+{
+  "idea": "30_knn_active_labelling",
+  "verdict": "FAIL",
+  "exit_code": 4,
+  "gate": "for at least 4 of 5 pool subsets, knn-outcome at B = 30 % keeps rho >= 0.97 on non-flat test views within 2 pp of full-pool and >= 5 pp above fibonacci-uniform at the same budget",
+  "passed": 0,
+  "total": 5,
+  "key_metrics": {
+    "mean_ms_per_label": 43.7076,
+    "mean_gap_to_full_pp": 13.657407407407407,
+    "mean_lead_over_fib_pp": -5.185185185185185,
+    "mean_kept_frac": 0.4824879442044174
+  },
+  "mode": "full",
+  "dataset": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_cache\\datasets\\bunny_v6670_r64_seed1337_shells0.4-1-4.nospds",
+  "report": "09_gate/active_labelling_summary.md",
+  "detail": "at least 4 pool subset must satisfy gap_to_full_pp <= 2 and lead_over_fib_pp >= 5: 0/5 pass",
+  "finished_utc": "2026-11-05T16:34:28+00:00",
+  "provenance": {
+    "flow_sha256": "da437ab4088f47afb3dc83ffa6c6d14e58fc113d0c58150757252520d52ba66c",
+    "shared_sha256": "072c8a5de9c36a2acc64791e5e793683daaab082d753e8ad2f4403344ee955a2",
+    "imported_sha256": {
+      "tools/training/dataset_preprocessor.py": "fe55f231b7f8a926474c8538d699dd5cb0fbb9666230116afecabc2f589ab6f0",
+      "tools/training/nosp_schema.py": "09f63659c182a0c251c3ed7678c19d37e667b479657c21e0a621e58009eced6d",
+      "tools/training/onnx_provenance.py": "11f699af2323b1e19f5441bb0b12eea45961380bf69e7267ae930e050cb8b56a"
+    },
+    "git_commit": "eaa9b7bbaca04d5674f1fda66bc32518920d89c8",
+    "git_dirty": true,
+    "hardware": {
+      "machine_id": "amd-5900hs-laptop",
+      "cpu": "AMD Ryzen 9 5900HS with Radeon Graphics",
+      "cores": 8,
+      "threads": 16,
+      "ram_gb": 31.4,
+      "os": "Microsoft Windows 11 Pro 10.0.26200",
+      "gpus": [
+        {
+          "name": "Meta Virtual Monitor",
+          "driver": "11.1.45.729"
+        },
+        {
+          "name": "NVIDIA GeForce RTX 3080 Laptop GPU",
+          "driver": "32.0.16.1088"
+        },
+        {
+          "name": "AMD Radeon(TM) Graphics",
+          "driver": "31.0.21924.61"
+        }
+      ],
+      "power_plan": "Performance",
+      "battery_status": 2
+    },
+    "binaries": [
+      {
+        "kind": "dataset",
+        "path": "playground/_cache/datasets/bunny_v6670_r64_seed1337_shells0.4-1-4.nospds",
+        "sha256": "5d3f964a5f314dda67bec5b026d13f30352235eefb02f441a3ca3fb02bc8c637",
+        "generator": "build/bin/nosp_datagen.exe",
+        "generator_sha256": "425c141c75cae0891210c0655d7541c44fc77960fe026352b7f8d1ae41872875",
+        "source": "cached",
+        "stage": "dataset"
+      },
+      {
+        "kind": "dataset",
+        "path": "playground/_cache/datasets/bunny_v200_r64_seed4242_shells0.4-1-4.nospds",
+        "sha256": "ffe466b784d493ee7e84fe7308920b5141723f20baf78a9b479d5913ea882b7b",
+        "generator": "build/bin/nosp_datagen.exe",
+        "generator_sha256": "425c141c75cae0891210c0655d7541c44fc77960fe026352b7f8d1ae41872875",
+        "source": "cached",
+        "stage": "dataset"
+      },
+      {
+        "path": "build/bin/nosp_knn_active_label.exe",
+        "sha256": "74057ffc10359c712b35de4198d01084f2507f26a813baaf79bca1ffaf8210ad",
+        "stage": "relabel_check"
+      },
+      {
+        "path": "build/bin/nosp_knn_active_label.exe",
+        "sha256": "74057ffc10359c712b35de4198d01084f2507f26a813baaf79bca1ffaf8210ad",
+        "stage": "train_model1_arm"
+      },
+      {
+        "path": "build/bin/nosp_pred_eval.exe",
+        "sha256": "9c8dc9dcc25dd1bd4c4a44c03647e940f4d278d92d2acab60ca82f85ac1bca35",
+        "stage": "model1_eval"
+      }
+    ],
+    "stages": [
+      {
+        "name": "dataset",
+        "status": "ran",
+        "code_sha256": "16ff64d56ddb87d06c4c703f57469871fb20ba17fdf46eb6c8f2f7ab1e367bd8",
+        "finished_utc": "2026-11-05T16:24:48+00:00"
+      },
+      {
+        "name": "partition",
+        "status": "ran",
+        "code_sha256": "16ff64d56ddb87d06c4c703f57469871fb20ba17fdf46eb6c8f2f7ab1e367bd8",
+        "finished_utc": "2026-11-05T16:24:48+00:00"
+      },
+      {
+        "name": "acquire",
+        "status": "ran",
+        "code_sha256": "16ff64d56ddb87d06c4c703f57469871fb20ba17fdf46eb6c8f2f7ab1e367bd8",
+        "finished_utc": "2026-11-05T16:26:55+00:00"
+      },
+      {
+        "name": "relabel_check",
+        "status": "ran",
+        "code_sha256": "16ff64d56ddb87d06c4c703f57469871fb20ba17fdf46eb6c8f2f7ab1e367bd8",
+        "finished_utc": "2026-11-05T16:31:20+00:00"
+      },
+      {
+        "name": "condense",
+        "status": "ran",
+        "code_sha256": "16ff64d56ddb87d06c4c703f57469871fb20ba17fdf46eb6c8f2f7ab1e367bd8",
+        "finished_utc": "2026-11-05T16:32:43+00:00"
+      },
+      {
+        "name": "train_model1_arm",
+        "status": "ran",
+        "code_sha256": "16ff64d56ddb87d06c4c703f57469871fb20ba17fdf46eb6c8f2f7ab1e367bd8",
+        "finished_utc": "2026-11-05T16:33:59+00:00"
+      },
+      {
+        "name": "predict",
+        "status": "ran",
+        "code_sha256": "16ff64d56ddb87d06c4c703f57469871fb20ba17fdf46eb6c8f2f7ab1e367bd8",
+        "finished_utc": "2026-11-05T16:34:00+00:00"
+      },
+      {
+        "name": "model1_eval",
+        "status": "ran",
+        "code_sha256": "16ff64d56ddb87d06c4c703f57469871fb20ba17fdf46eb6c8f2f7ab1e367bd8",
+        "finished_utc": "2026-11-05T16:34:18+00:00"
+      },
+      {
+        "name": "gate",
+        "status": "ran",
+        "code_sha256": "16ff64d56ddb87d06c4c703f57469871fb20ba17fdf46eb6c8f2f7ab1e367bd8",
+        "finished_utc": "2026-11-05T16:34:18+00:00"
+      }
+    ],
+    "gate_spec": {
+      "quantifier": "at_least",
+      "unit": "pool subset",
+      "criteria": [
+        {
+          "metric": "gap_to_full_pp",
+          "op": "<=",
+          "threshold": 2.0
+        },
+        {
+          "metric": "lead_over_fib_pp",
+          "op": ">=",
+          "threshold": 5.0
+        }
+      ],
+      "quantifier_phrase": "for at least 4 of 5 pool subsets",
+      "at_least": 4,
+      "required_units": [],
+      "min_units": 5,
+      "baseline": "fibonacci-uniform at equal budget (and full-pool as the upper reference)",
+      "baseline_nested": false,
+      "model_scored": false,
+      "min_views_full": 256,
+      "min_seeds_full": 3,
+      "notes": "gap_to_full_pp = 100 * (full-pool.serve_nonflat - knn-outcome@B.serve_nonflat); lead_over_fib_pp = 100 * (knn-outcome@B.serve_nonflat - fibonacci-uniform@B.serve_nonflat); serve_nonflat = fraction of non-flat test views served at rho >= 0.97 (learning_curve.csv). A NaN (no non-flat test views) fails the criterion. Units are disjoint seeded subsets of one master multi-shell pool (D6: nosp_datagen --seed does not change the poses; D7: all units multi-shell). Stage 0 freeze pending owner confirmation (configs/gate.yaml).",
+      "describe": "at least 4 pool subset: gap_to_full_pp <= 2 and lead_over_fib_pp >= 5"
+    },
+    "units": {
+      "views": null,
+      "seeds": null
+    },
+    "predictions": [
+      {
+        "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\30_knn_active_labelling\\full\\07_predict\\pred_knn-outcome_seed1337.csv",
+        "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\30_knn_active_labelling\\full\\06_train_model1_arm\\knn-outcome_seed1337\\model.onnx",
+        "mode": "root",
+        "rows": 600,
+        "model_sha256": "e41a085e3f4d63f013c3cf6d41e63784d9b89567d00929bbb38550bc35774c4e",
+        "train_dataset_sha256": "7d8e246d8a88139ab7f8caa435ed713483932081cbccfdafe1c8f5aa2bc8e6a9",
+        "eval_dataset_sha256": "ffe466b784d493ee7e84fe7308920b5141723f20baf78a9b479d5913ea882b7b"
+      },
+      {
+        "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\30_knn_active_labelling\\full\\07_predict\\pred_knn-outcome_seed2024.csv",
+        "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\30_knn_active_labelling\\full\\06_train_model1_arm\\knn-outcome_seed2024\\model.onnx",
+        "mode": "root",
+        "rows": 600,
+        "model_sha256": "620dcbb4343c84bdb310f7459cfc0330478c45c35a62ef5695b513286a9c4058",
+        "train_dataset_sha256": "7d8e246d8a88139ab7f8caa435ed713483932081cbccfdafe1c8f5aa2bc8e6a9",
+        "eval_dataset_sha256": "ffe466b784d493ee7e84fe7308920b5141723f20baf78a9b479d5913ea882b7b"
+      },
+      {
+        "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\30_knn_active_labelling\\full\\07_predict\\pred_knn-outcome_seed7.csv",
+        "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\30_knn_active_labelling\\full\\06_train_model1_arm\\knn-outcome_seed7\\model.onnx",
+        "mode": "root",
+        "rows": 600,
+        "model_sha256": "bbeb17e54f74ebb22c4bfd2ef5c013b08f74f59e14feec4412e57a686b3a2fb3",
+        "train_dataset_sha256": "7d8e246d8a88139ab7f8caa435ed713483932081cbccfdafe1c8f5aa2bc8e6a9",
+        "eval_dataset_sha256": "ffe466b784d493ee7e84fe7308920b5141723f20baf78a9b479d5913ea882b7b"
+      },
+      {
+        "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\30_knn_active_labelling\\full\\07_predict\\pred_random_seed1337.csv",
+        "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\30_knn_active_labelling\\full\\06_train_model1_arm\\random_seed1337\\model.onnx",
+        "mode": "root",
+        "rows": 600,
+        "model_sha256": "8177d79c6e8b04d3eeee3d21d2e2989bbd2350bdf6a2da2a0d3a27392828f8b2",
+        "train_dataset_sha256": "ea4b9239814bbc197b8a1e254b8e6b28c5e02e0e89f9bd06bb81528b4c423a25",
+        "eval_dataset_sha256": "ffe466b784d493ee7e84fe7308920b5141723f20baf78a9b479d5913ea882b7b"
+      },
+      {
+        "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\30_knn_active_labelling\\full\\07_predict\\pred_random_seed2024.csv",
+        "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\30_knn_active_labelling\\full\\06_train_model1_arm\\random_seed2024\\model.onnx",
+        "mode": "root",
+        "rows": 600,
+        "model_sha256": "aeed2d3c0430e01fb0b620049e9810a88f36944bae93a5bd51a98b16e40398ed",
+        "train_dataset_sha256": "ea4b9239814bbc197b8a1e254b8e6b28c5e02e0e89f9bd06bb81528b4c423a25",
+        "eval_dataset_sha256": "ffe466b784d493ee7e84fe7308920b5141723f20baf78a9b479d5913ea882b7b"
+      },
+      {
+        "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\30_knn_active_labelling\\full\\07_predict\\pred_random_seed7.csv",
+        "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\30_knn_active_labelling\\full\\06_train_model1_arm\\random_seed7\\model.onnx",
+        "mode": "root",
+        "rows": 600,
+        "model_sha256": "44f37267cb46e89a334e7b8b3009a7df8ee5a4635386f4780c3e3d7efdf3fda8",
+        "train_dataset_sha256": "ea4b9239814bbc197b8a1e254b8e6b28c5e02e0e89f9bd06bb81528b4c423a25",
+        "eval_dataset_sha256": "ffe466b784d493ee7e84fe7308920b5141723f20baf78a9b479d5913ea882b7b"
+      }
+    ]
+  }
+}

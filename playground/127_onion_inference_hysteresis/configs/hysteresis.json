@@ -1,0 +1,170 @@
+{
+ "_comment": "Fixed before any run (PROPOSED 2026-11-15, [ambigious] [need revision]: the owner confirms the gate by multiple choice before any run). Plan: .ignore/implementation/plan_onion_inference_hysteresis.md sections 1 to 4. Idea 32's onion rebuilt as pure inference hysteresis: the last network answer is reused while the camera stays inside a validity envelope; judged on inference removed at kept fidelity, per network. Host networks are read by path and never edited: idea 56's classifier (one mesh, bunny; seeds 1337, 7, 42), idea 100's node-pruning network (idea 96's 9 meshes; seeds 1337, 2024, 7) and idea 106's tile light-list network (idea 96's 9 meshes; seeds 1337, 2024, 7; a torch state dict, exported to ONNX here). Every pin is an EMPTY string until the main session fills it (sha256 of the file as it stands); an empty pin ends the run INCOMPLETE. The tool's pin is filled after its build. Model files are not pinned one by one: their host state files and the tool are. Values marked [ambigious] are not in the plan and are the main session's to confirm: the training path seed offset, the speed steps, the rotation walk, the height share, the orbit radius (4 unit radii), the drift budget (16 frames), the quick mesh count, the look-at quaternion convention of idea 56's records, the envelope grid, the timing repeats and inner loop.",
+ "gate_status": "PROPOSED [ambigious] [need revision]",
+ "tool": "build-variants/x127/bin/nosp_x127_onion_hysteresis.exe",
+ "tool_sha256": "0d0123ae228fa32458b12229c5c0e59f763effeec4e6d69f9d24ae8a386c637b",
+ "pins": {
+  "playground/_output/56_classifier_vs_sah/full/state.json": "a7bcc0b99ec0e049b9291b974569071b50d3fd206104839db75d75e58e7d1edd",
+  "playground/_output/56_classifier_vs_sah/full/02_prepare/norm_stats_cap_holdout.json": "35472f1aec37430c5e228abad633700ab384926b7fc9b96682d36bc63edff306",
+  "playground/_output/136_occlusion_node_pruning_cap_usable/full/state.json": "3013d083e1322434af7e1ff1787b1e7a359741d213173f1437d7e841026e3ef7",
+  "playground/_output/136_occlusion_node_pruning_cap_usable/quick/state.json": "ed0597a59eb3323c6acc77a1b31ffef8b68917ae26b141243749ecb4d70e69c1",
+  "playground/_output/106_tiled_light_lists/full/state.json": "ead5b1029e1aee3fc547f0dd1fff04ed672541978de80d0e761d9f3976d5b7ad",
+  "playground/_output/106_tiled_light_lists/quick/state.json": "c5202cad61fc0fac96f8f9e4cc1d9c1879cf568c374a068d0a1292127f8e3a9e",
+  "playground/106_tiled_light_lists/configs/tiled_light_lists.json": "7595cadec88c80177b8fefe9f9b83e6e563b33b5cea536ef563c201dce53e3d5"
+ },
+ "source_runs": {
+  "full": {
+   "root": "playground/_output/96_occlusion_size_tiers_all_meshes/full",
+   "state_sha256": "19f3ba9ae158d5a632ddb81f32134ba943b872f60951bcc7b29c858cc39ee86b"
+  },
+  "quick": {
+   "root": "playground/_output/96_occlusion_size_tiers_all_meshes/quick",
+   "state_sha256": "600e3c1d470dd521273cfcc97a5641eacea729a02d8e172c07cd9763756df1c1"
+  }
+ },
+ "networks": {
+  "classifier_56": {
+   "host": "playground/56_classifier_vs_sah",
+   "meshes": [
+    "bunny"
+   ],
+   "seeds": [
+    1337,
+    7,
+    42
+   ],
+   "input_dim": 10,
+   "output_dim": 153,
+   "decode": "argmax",
+   "tolerance": 0.0,
+   "orbit_radius_units": 4.0,
+   "model": "playground/_output/56_classifier_vs_sah/full/03_train/cap_holdout/seed{seed}/model.onnx",
+   "stats": "playground/_output/56_classifier_vs_sah/full/02_prepare/norm_stats_cap_holdout.json",
+   "state": "playground/_output/56_classifier_vs_sah/full/state.json",
+   "rig": "stats"
+  },
+  "node_100": {
+   "host": "playground/100_occlusion_node_pruning",
+   "idea": "136_occlusion_node_pruning_cap_usable",
+   "source_note": "2026-11-16: the network of idea 136's run (idea 100's layout and feature code, its usable-network retrain; T100k_1 seed 1337 kept train_seed 1340). The ONNX file is the one each seed recorded (onnx_key, relative to run_root); model is the fallback. The seeds are the labels the state is keyed by; held-out and training paths keep them (they are camera paths, not the network's training split).",
+   "meshes": "idea96",
+   "expected_meshes": 9,
+   "seeds": [
+    1337,
+    2024,
+    7
+   ],
+   "input_dim": 5,
+   "decode": "threshold",
+   "tolerance": 0.001,
+   "orbit_radius_units": 4.0,
+   "onnx_key": "stages.train.outputs.trained.{mesh}.{seed}.onnx",
+   "run_root": "playground/_output/136_occlusion_node_pruning_cap_usable/full",
+   "run_root_quick": "playground/_output/136_occlusion_node_pruning_cap_usable/quick",
+   "model": "playground/_output/136_occlusion_node_pruning_cap_usable/full/05_train/{mesh}/seed{seed}/node_net_seed{seed}.onnx",
+   "model_quick": "playground/_output/136_occlusion_node_pruning_cap_usable/quick/05_train/{mesh}/seed{seed}/node_net_seed{seed}.onnx",
+   "tree": "playground/_output/136_occlusion_node_pruning_cap_usable/full/03_tree/{mesh}/tree.npz",
+   "tree_quick": "playground/_output/136_occlusion_node_pruning_cap_usable/quick/03_tree/{mesh}/tree.npz",
+   "state": "playground/_output/136_occlusion_node_pruning_cap_usable/full/state.json",
+   "state_quick": "playground/_output/136_occlusion_node_pruning_cap_usable/quick/state.json",
+   "tau_path": "stages.train.outputs.trained.{mesh}.{seed}.tau",
+   "rig": "node_state"
+  },
+  "tiles_106": {
+   "host": "playground/106_tiled_light_lists",
+   "meshes": "idea96",
+   "expected_meshes": 9,
+   "seeds": [
+    1337,
+    2024,
+    7
+   ],
+   "input_dim": 7,
+   "rows": 256,
+   "lights": 128,
+   "decode": "threshold",
+   "tolerance": 0.001,
+   "orbit_radius_units": 4.0,
+   "model": "playground/_output/106_tiled_light_lists/full/05_train/{mesh}/net_seed{seed}.pt",
+   "state": "playground/_output/106_tiled_light_lists/full/state.json",
+   "state_quick": "playground/_output/106_tiled_light_lists/quick/state.json",
+   "tau_path": "stages.calibrate.outputs.calibration.{mesh}.taus.net_seed{seed}",
+   "region_path": "stages.scene.outputs.scene.{mesh}.region_radius",
+   "mlp_config": "playground/106_tiled_light_lists/configs/tiled_light_lists.json",
+   "rig": "node_state"
+  }
+ },
+ "paths": {
+  "seeds_note": "held-out path seed = the model seed S; training path seed = S + train_seed_offset (calibration only)",
+  "train_seed_offset": 1000000,
+  "paths_per_mesh": 8,
+  "frames": 240,
+  "speeds": {
+   "slow": 0.01,
+   "middle": 0.03,
+   "fast": 0.09
+  },
+  "gate_speed": "middle",
+  "rotation_rad": 0.02,
+  "height_share": 0.2
+ },
+ "envelope": {
+  "bins": 16,
+  "eps": 0.03,
+  "min_pairs": 50,
+  "n_r": 24,
+  "n_beta": 12
+ },
+ "fidelity": {
+  "min_frame_share": 0.97
+ },
+ "drift": {
+  "k_frames": 16
+ },
+ "timing": {
+  "warmup": 5,
+  "repeats": 20,
+  "inner": 64,
+  "order_seed": 20261115,
+  "note": "ONNX Runtime intra-op threads picked by measurement per network (thread_candidates, every-frame arm, thread_pick_repeats rounds; thread_pick.json), one reused session, O(1) check (2026-11-16)",
+  "build_threads": 8,
+  "thread_candidates": [
+   1,
+   4,
+   8
+  ],
+  "thread_pick_repeats": 5
+ },
+ "bootstrap": {
+  "resamples": 10000,
+  "seed": 20261109,
+  "ci": 0.95
+ },
+ "aa": {
+  "half_width_max": 0.005,
+  "ratio_tol": 0.0025
+ },
+ "guard": {
+  "skip_min": 0.05,
+  "skip_max": 0.995
+ },
+ "quick": {
+  "networks": [
+   "node_100"
+  ],
+  "seeds": {
+   "node_100": [
+    1337
+   ]
+  },
+  "mesh_count": 2,
+  "paths_per_mesh": 2,
+  "frames": 60,
+  "expected_units": 1
+ },
+ "full_expected_units": 3,
+ "stubs": [
+  "timing needs the C++ tool rebuilt from cpp/ (build_tool.bat) and its pin filled; the idea 136 state pins are empty until the main session fills them"
+ ],
+ "rework_2026_11_16": "owner request: performance rework. Idea 100's network is read from idea 136's run; the per-frame check is O(1) on the constants a recompute caches (envelope lines 'r beta r2 cosb'); the tool times check, feature copy, run, decode and the tree walk apart with a measured thread count and records the reason of every recompute; the reference is batched with build_threads threads. The gate is unchanged. The pins of the changed files are empty until the main session fills them."
+}

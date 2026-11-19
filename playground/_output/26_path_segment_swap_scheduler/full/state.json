@@ -1,0 +1,65 @@
+{
+  "fingerprint": "73b7c87627ee787d",
+  "stages": {
+    "write_paths": {
+      "outputs": {
+        "poses": {
+          "great_circle": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\26_path_segment_swap_scheduler\\full\\01_write_paths\\great_circle.csv",
+          "front_arc": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\26_path_segment_swap_scheduler\\full\\01_write_paths\\front_arc.csv",
+          "revisit": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\26_path_segment_swap_scheduler\\full\\01_write_paths\\revisit.csv"
+        }
+      },
+      "seconds": 0.5,
+      "metrics": {},
+      "code_sha256": "85a87588a7c999ab64e79dec249be1f626c044c35c42b288c61844336967c6e0",
+      "finished_utc": "2026-11-05T13:35:48+00:00",
+      "binaries": [
+        {
+          "path": "build/bin/nosp_swap_scheduler.exe",
+          "sha256": "86cccf853df0d9ae1df13d60b64d6a2f4b81ebb5d729e7b91f57a25f78a40993",
+          "stage": "write_paths"
+        }
+      ]
+    },
+    "build_great_circle": {
+      "outputs": {
+        "bucket_great_circle": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\26_path_segment_swap_scheduler\\full\\02_build_great_circle\\great_circle\\bucket.nospswb",
+        "matrix_great_circle": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\26_path_segment_swap_scheduler\\full\\02_build_great_circle\\great_circle\\cost_matrix.nospscm"
+      },
+      "seconds": 34.7,
+      "metrics": {},
+      "code_sha256": "85a87588a7c999ab64e79dec249be1f626c044c35c42b288c61844336967c6e0",
+      "finished_utc": "2026-11-05T13:36:23+00:00",
+      "binaries": [
+        {
+          "path": "build/bin/nosp_swap_scheduler.exe",
+          "sha256": "86cccf853df0d9ae1df13d60b64d6a2f4b81ebb5d729e7b91f57a25f78a40993",
+          "stage": "build_great_circle"
+        }
+      ]
+    },
+    "label_great_circle": {
+      "outputs": {
+        "schedules_great_circle": {
+          "0": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\26_path_segment_swap_scheduler\\full\\03_label_great_circle\\great_circle\\schedule_lambda0.nospsws",
+          "0.25": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\26_path_segment_swap_scheduler\\full\\03_label_great_circle\\great_circle\\schedule_lambda0.25.nospsws",
+          "1": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\26_path_segment_swap_scheduler\\full\\03_label_great_circle\\great_circle\\schedule_lambda1.nospsws",
+          "4": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\26_path_segment_swap_scheduler\\full\\03_label_great_circle\\great_circle\\schedule_lambda4.nospsws",
+          "16": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\26_path_segment_swap_scheduler\\full\\03_label_great_circle\\great_circle\\schedule_lambda16.nospsws"
+        },
+        "load_times_great_circle": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\26_path_segment_swap_scheduler\\full\\03_label_great_circle\\great_circle\\load_times.csv"
+      },
+      "seconds": 277.0,
+      "metrics": {},
+      "code_sha256": "85a87588a7c999ab64e79dec249be1f626c044c35c42b288c61844336967c6e0",
+      "finished_utc": "2026-11-05T13:41:00+00:00",
+      "binaries": [
+        {
+          "path": "build/bin/nosp_swap_scheduler.exe",
+          "sha256": "86cccf853df0d9ae1df13d60b64d6a2f4b81ebb5d729e7b91f57a25f78a40993",
+          "stage": "label_great_circle"
+        }
+      ]
+    }
+  }
+}

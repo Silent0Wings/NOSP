@@ -526,6 +526,33 @@ void TestLayoutContractValidator() {
 
 } // namespace
 
+// A direction component of -0.0f compares >= 0 but its reciprocal is -inf.
+// The slab order must follow the reciprocal's sign, or the ray misses every
+// box it does not straddle on that axis (found by the grid DDA oracle test,
+// 2026-10-16). Each -0 ray must hit exactly what its +0 twin hits.
+void TestSignedZeroDirection() {
+    const TestScene s = MakeScene();
+    const Ray plusZero = MakeRay(-1.5f, -0.5f, 5.0f, 0.0f, 0.0f, -1.0f);
+    const Ray minusZero = MakeRay(-1.5f, -0.5f, 5.0f, -0.0f, -0.0f, -1.0f);
+    CHECK(std::signbit(minusZero.direction.x) && std::signbit(minusZero.direction.y));
+    TraversalStats sa;
+    TraversalStats sb;
+    const RayHit a = TraverseRay<true>(s.bvh, s.tris, plusZero, &sa);
+    const RayHit b = TraverseRay<true>(s.bvh, s.tris, minusZero, &sb);
+    CHECK(a.t >= 0.0f);
+    CHECK(b.t >= 0.0f);
+    CHECK(a.prim == b.prim);
+    CHECK(a.t == b.t);
+
+    // Direct slab check: a box the ray passes through with a -0 parallel axis.
+    BoundingBox box{};
+    box.min = { -2.0f, -1.0f, -1.0f };
+    box.max = { -1.0f, 0.0f, 1.0f };
+    const Vector3 inv = { 1.0f / minusZero.direction.x, 1.0f / minusZero.direction.y,
+                          1.0f / minusZero.direction.z };
+    CHECK(nosp::spatial::detail::SlabTestInv(box, minusZero, inv, 1e30f) >= 0.0f);
+}
+
 int main() {
     TestLayout();
     TestCountersAreReal();
@@ -537,6 +564,7 @@ int main() {
     TestDepthCap();
     TestOriginInsideBox();
     TestLayoutContractValidator();
+    TestSignedZeroDirection();
 
     if (g_failures == 0) {
         std::printf("PASS: %d checks\n", g_checks);

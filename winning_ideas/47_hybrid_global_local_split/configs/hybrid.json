@@ -1,0 +1,10 @@
+{
+  "_comment": "Arms, split, depth and gate of idea 47, recorded before the first full run (plan Stage 1, Item 3). The thresholds are the plan's proposal and await owner confirmation; they do not move after the first full run. levels is this build's choice, stated in the README: the gate names a depth-2 heuristic and idea 09's recipe scores at depth 2, so every arm is compared at depth 2. label_depth is idea 09's. The split is the one idea 09's trainer fixes, restated so the flow can refuse a trainer that changed it.",
+  "levels": 2,
+  "label_depth": 3,
+  "arms": ["H0", "H1", "H2", "heuristic"],
+  "gate_arm": "H1",
+  "split": {"seed": 1337},
+  "sweep_steps": 50,
+  "gate": {"max_ratio_vs_node_wise": 1.0, "below_ratio_vs_heuristic": 1.0}
+}

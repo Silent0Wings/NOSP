@@ -1,0 +1,18 @@
+{
+  "clusters": 32,
+  "clusters_used": 32,
+  "distinct_bins_kept": 84,
+  "distinct_winners_train": 94,
+  "epsilon_flat": 0.004999999888241291,
+  "graph_neighbours": 8,
+  "k": 5,
+  "n_excluded_no_plane": 0,
+  "n_prototypes": 682,
+  "n_train": 2100,
+  "pam_cost": 79.75205025821924,
+  "reduction_ratio": 0.32476190476190475,
+  "retention": 0.9700000286102295,
+  "seconds": 1.8883583,
+  "train_served": 1032,
+  "train_served_fraction": 0.49142857142857144
+}

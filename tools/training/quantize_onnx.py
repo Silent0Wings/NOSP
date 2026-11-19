@@ -1,6 +1,6 @@
 """INT8 ONNX dynamic/static quantizer with accuracy and latency verification.
 
-Quantizes FP32 ONNX models (by default the ones under ``assets/neural``) to INT8
+Quantizes the FP32 ONNX models named by ``--models`` (found under ``assets/neural``) to INT8
 using ``onnxruntime.quantization`` -- dynamic weight-only quantization by
 default, optional static quantization driven by a small deterministic random
 calibration set -- then validates every quantized model for (1) structural
@@ -21,9 +21,9 @@ Exit-code contract
 
 Usage
 -----
-    python tools/training/quantize_onnx.py --quiet
-    python tools/training/quantize_onnx.py --accuracy-tol 0   # prove the gate
-    python tools/training/quantize_onnx.py --mode both
+    python tools/training/quantize_onnx.py --models nosp_model2_lut.onnx --quiet
+    python tools/training/quantize_onnx.py --models nosp_model2_lut.onnx --accuracy-tol 0   # prove the gate
+    python tools/training/quantize_onnx.py --models nosp_model2_lut.onnx --mode both
 """
 
 from __future__ import annotations
@@ -51,10 +51,6 @@ from onnxruntime.quantization.quant_utils import QuantType
 REPO_ROOT = Path(__file__).resolve().parents[2]
 DEFAULT_MODELS_DIR = REPO_ROOT / "assets" / "neural"
 DEFAULT_OUT_DIR = DEFAULT_MODELS_DIR / "int8"
-DEFAULT_MODEL_SPECS = [
-    "model1/nosp_model1_general.onnx",
-    "model2/nosp_model2_lut.onnx",
-]
 
 # How many deterministic random inputs to feed each session for the numerical
 # parity comparison. Kept modest because the models are tiny and the run must
@@ -735,10 +731,10 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument(
         "--models",
         nargs="+",
-        default=DEFAULT_MODEL_SPECS,
-        help="glob patterns (relative to --models-dir) of models to quantize; "
-        "a pattern with no match is reported as skipped, not fatal "
-        f"(default: {' '.join(DEFAULT_MODEL_SPECS)})",
+        required=True,
+        help="glob patterns (relative to --models-dir) of models to quantize, "
+        "e.g. nosp_model2_lut.onnx; a pattern with no match is reported as "
+        "skipped, not fatal (required: there is no default input model)",
     )
     parser.add_argument(
         "--mode",

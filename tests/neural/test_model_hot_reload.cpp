@@ -4,6 +4,7 @@
 
 #include <algorithm>
 #include <array>
+#include <atomic>
 #include <chrono>
 #include <cmath>
 #include <cstdio>
@@ -12,9 +13,28 @@
 #include <fstream>
 #include <iterator>
 #include <memory>
+#include <stdexcept>
 #include <string>
 #include <thread>
 #include <vector>
+
+#ifdef _WIN32
+#ifndef NOMINMAX
+#define NOMINMAX
+#endif
+#ifndef WIN32_LEAN_AND_MEAN
+#define WIN32_LEAN_AND_MEAN
+#endif
+// raylib (via ModelHotReload.hpp -> Core.hpp) declares Rectangle / CloseWindow /
+// ShowCursor; only the file API is needed here, so GDI and USER are excluded.
+#ifndef NOGDI
+#define NOGDI
+#endif
+#ifndef NOUSER
+#define NOUSER
+#endif
+#include <windows.h>
+#endif
 
 using nosp::neural::HotReloadConfig;
 using nosp::neural::HotReloadTelemetry;
@@ -39,6 +59,42 @@ bool g_perf = false;
             std::fprintf(stderr, "FAIL %s:%d: %s\n", __FILE__, __LINE__, #cond);     \
         }                                                                            \
     } while (0)
+
+/// Renames `from` over `to` (replacing it). The watcher polls `to`, so a rewrite
+/// must never be observable half-written: callers write a sibling and rename it.
+/// On Windows this is MoveFileExW with MOVEFILE_REPLACE_EXISTING, which is what the
+/// rename-over step needs. A briefly sharing-locked target is retried, not skipped.
+bool RenameOverTarget(const std::filesystem::path& from, const std::filesystem::path& to) {
+    for (int attempt = 0; attempt < 50; ++attempt) {
+#ifdef _WIN32
+        if (MoveFileExW(from.c_str(), to.c_str(), MOVEFILE_REPLACE_EXISTING | MOVEFILE_WRITE_THROUGH)) {
+            return true;
+        }
+#else
+        std::error_code renameEc;
+        std::filesystem::rename(from, to, renameEc);
+        if (!renameEc) return true;
+#endif
+        std::this_thread::sleep_for(std::chrono::milliseconds(10));
+    }
+    return false;
+}
+
+/// Atomically replaces `target` with `bytes`: writes `<target>.tmp` in full (closed
+/// before the rename), then renames it over `target`. A polling watcher sees either
+/// the old file or the complete new one, never a truncated or partly written model.
+bool ReplaceFileAtomically(const std::filesystem::path& target, const std::string& bytes) {
+    std::filesystem::path tmp = target;
+    tmp += ".tmp";
+    {
+        std::ofstream out(tmp, std::ios::binary | std::ios::trunc);
+        if (!out) return false;
+        out.write(bytes.data(), static_cast<std::streamsize>(bytes.size()));
+        out.close();
+        if (!out) return false;
+    }
+    return RenameOverTarget(tmp, target);
+}
 
 void TestLifecycleAndManualTrigger() {
     std::filesystem::path tempDir = std::filesystem::temp_directory_path() / "nosp_test_hotreload";
@@ -74,9 +130,11 @@ void TestLifecycleAndManualTrigger() {
     // Bounded poll instead of a single fixed sleep: the worker thread only
     // needs to observe the trigger, and a loaded machine can take longer than
     // one 120 ms window, which made this check fail intermittently. Poll up to
-    // 2 s, then report the real state (a reloader that never invokes the
+    // 10 s (2026-10-28: the test failed once in a loaded full-suite run, 38 s
+    // wall, and passed alone in 1.6 s; every bounded wait in this file was
+    // widened from 0.5-2 s to ~10 s), then report the real state (a reloader that never invokes the
     // factory is a genuine failure, not a scheduling artifact).
-    for (int waitedMs = 0; waitedMs < 2000 && factoryCallCount < 1; waitedMs += 5) {
+    for (int waitedMs = 0; waitedMs < 10000 && factoryCallCount < 1; waitedMs += 5) {
         std::this_thread::sleep_for(std::chrono::milliseconds(5));
     }
     CHECK(factoryCallCount >= 1);
@@ -112,17 +170,15 @@ void TestFileModificationDetection() {
 
     std::this_thread::sleep_for(std::chrono::milliseconds(80));
 
-    // Modify file
-    {
-        std::ofstream out(dummyModel, std::ios::app);
-        out << "_UPDATED_V2";
-    }
+    // Modify file: the same content as appending "_UPDATED_V2", written atomically
+    // because the watcher is polling dummyModel right now.
+    CHECK(ReplaceFileAtomically(dummyModel, "VERSION_1_UPDATED_V2"));
     std::error_code ec;
     auto newTime = std::filesystem::last_write_time(dummyModel, ec) + std::chrono::seconds(2);
     std::filesystem::last_write_time(dummyModel, newTime, ec);
 
     // Give time for watcher to detect modification
-    for (int retry = 0; retry < 25; ++retry) {
+    for (int retry = 0; retry < 500; ++retry) {
         if (reloader.GetTelemetry().reloadCount >= 1 || reloader.GetTelemetry().failedReloadCount >= 1) {
             break;
         }
@@ -161,15 +217,14 @@ void TestTimestampPreservingRewriteDetected() {
     std::this_thread::sleep_for(std::chrono::milliseconds(80));
     CHECK(loads.load() == 0);  // control: an unchanged file triggers nothing
 
-    {
-        std::ofstream out(model, std::ios::binary | std::ios::trunc);
-        out << "VERSION_2_DIFFERENT_WEIGHTS";
-    }
+    // Atomic replace (the watcher is polling `model`); the stamp is restored after
+    // the rename so it is the target's stamp that is preserved.
+    CHECK(ReplaceFileAtomically(model, "VERSION_2_DIFFERENT_WEIGHTS"));
     std::filesystem::last_write_time(model, originalTime, ec);
     CHECK(!ec);
     CHECK(std::filesystem::last_write_time(model, ec) == originalTime);  // control: stamp preserved
 
-    for (int retry = 0; retry < 25 && loads.load() == 0; ++retry) {
+    for (int retry = 0; retry < 500 && loads.load() == 0; ++retry) {
         std::this_thread::sleep_for(std::chrono::milliseconds(20));
     }
     CHECK(loads.load() >= 1);
@@ -177,6 +232,145 @@ void TestTimestampPreservingRewriteDetected() {
     reloader.Stop();
     std::filesystem::remove_all(tempDir);
 }
+
+/// A bridge that needs no ONNX Runtime and no file, so it works in every build.
+std::shared_ptr<OnnxRuntimeBridge> MakeMockBridge() {
+    nosp::neural::OnnxSessionConfig config;
+    config.modelPath = "mock://hot-reload";
+    config.useMockBackend = true;
+    return std::make_shared<OnnxRuntimeBridge>(config);
+}
+
+/// Polls `done` for up to 10 s (the widened bound every wait in this file uses).
+template <typename Done>
+bool WaitFor(Done done) {
+    for (int waitedMs = 0; waitedMs < 10000 && !done(); waitedMs += 5) {
+        std::this_thread::sleep_for(std::chrono::milliseconds(5));
+    }
+    return done();
+}
+
+/// A load that fails twice and then works (ONNX Runtime's error 13 seen by the factory)
+/// is retried on later checks, with the old session kept meanwhile. Red-proved against
+/// the code before this fix: the stamp was recorded first, so no second attempt came.
+void TestTransientFailureIsRetried() {
+    const std::filesystem::path tempDir = std::filesystem::temp_directory_path() / "nosp_test_hotreload_retry";
+    std::filesystem::create_directories(tempDir);
+    const std::filesystem::path model = tempDir / "model_retry.onnx";
+    CHECK(ReplaceFileAtomically(model, "VERSION_1"));
+
+    std::atomic<int> loads{ 0 };
+    ModelHotReload reloader([&](const std::filesystem::path&) -> std::shared_ptr<OnnxRuntimeBridge> {
+        return ++loads <= 2 ? nullptr : MakeMockBridge();
+    });
+    reloader.Start(HotReloadConfig{ .modelPath = model, .pollIntervalMs = std::chrono::milliseconds(25) });
+
+    std::shared_ptr<OnnxRuntimeBridge> active = MakeMockBridge();
+    const OnnxRuntimeBridge* const original = active.get();
+    CHECK(ReplaceFileAtomically(model, "VERSION_2_LONGER"));
+
+    CHECK(WaitFor([&] { return reloader.GetTelemetry().failedReloadCount >= 1; }));
+    CHECK(WaitFor([&] { return reloader.HasPendingReload(); }));
+    CHECK(loads.load() == 3);
+    CHECK(active.get() == original);  // nothing swapped before the frame boundary
+    CHECK(reloader.CheckAndApplySwap(active));
+    CHECK(active.get() != original);
+
+    const HotReloadTelemetry telemetry = reloader.GetTelemetry();
+    CHECK(telemetry.failedReloadCount == 1);  // one file version, however many attempts
+    CHECK(telemetry.loadRetryCount == 2);
+    CHECK(telemetry.reloadCount == 1);
+
+    reloader.Stop();
+    std::error_code ec;
+    std::filesystem::remove_all(tempDir, ec);
+}
+
+/// A truly invalid file is refused after a bounded number of attempts, with no retry
+/// storm, and the active session survives. A new version gets a fresh budget.
+void TestInvalidFileHasBoundedRetries() {
+    const std::filesystem::path tempDir = std::filesystem::temp_directory_path() / "nosp_test_hotreload_invalid";
+    std::filesystem::create_directories(tempDir);
+    const std::filesystem::path model = tempDir / "model_invalid.onnx";
+    CHECK(ReplaceFileAtomically(model, "VERSION_1"));
+
+    std::atomic<int> loads{ 0 };
+    ModelHotReload reloader([&](const std::filesystem::path&) -> std::shared_ptr<OnnxRuntimeBridge> {
+        ++loads;
+        throw std::runtime_error("not an onnx graph");
+    });
+    reloader.Start(HotReloadConfig{ .modelPath = model, .pollIntervalMs = std::chrono::milliseconds(25) });
+
+    std::shared_ptr<OnnxRuntimeBridge> active = MakeMockBridge();
+    const OnnxRuntimeBridge* const original = active.get();
+    CHECK(ReplaceFileAtomically(model, "INVALID_BYTES"));
+    CHECK(WaitFor([&] { return loads.load() >= ModelHotReload::kMaxLoadAttempts; }));
+
+    // Well past the last backoff: the watcher keeps checking and stops loading.
+    const std::uint64_t checksAtLimit = reloader.GetTelemetry().checkCount;
+    CHECK(WaitFor([&] { return reloader.GetTelemetry().checkCount >= checksAtLimit + 24; }));
+    CHECK(loads.load() == ModelHotReload::kMaxLoadAttempts);
+
+    HotReloadTelemetry telemetry = reloader.GetTelemetry();
+    CHECK(telemetry.failedReloadCount == 1);
+    CHECK(telemetry.loadRetryCount == static_cast<std::uint64_t>(ModelHotReload::kMaxLoadAttempts - 1));
+    CHECK(telemetry.lastError == "not an onnx graph");
+    CHECK(!reloader.HasPendingReload());
+    CHECK(!reloader.CheckAndApplySwap(active));
+    CHECK(active.get() == original);
+
+    CHECK(ReplaceFileAtomically(model, "INVALID_BYTES_AGAIN"));
+    CHECK(WaitFor([&] { return loads.load() > ModelHotReload::kMaxLoadAttempts; }));
+    CHECK(WaitFor([&] { return reloader.GetTelemetry().failedReloadCount == 2; }));
+
+    reloader.Stop();
+    std::error_code ec;
+    std::filesystem::remove_all(tempDir, ec);
+}
+
+#ifdef _WIN32
+/// A real sharing lock: while a writer holds the file exclusively the factory is never
+/// called, however long the lock lasts. The load happens once the lock is released.
+void TestRealFileLockWaits() {
+    const std::filesystem::path tempDir = std::filesystem::temp_directory_path() / "nosp_test_hotreload_lock";
+    std::filesystem::create_directories(tempDir);
+    const std::filesystem::path model = tempDir / "model_lock.onnx";
+    CHECK(ReplaceFileAtomically(model, "VERSION_1"));
+
+    std::atomic<int> loads{ 0 };
+    ModelHotReload reloader([&](const std::filesystem::path&) -> std::shared_ptr<OnnxRuntimeBridge> {
+        ++loads;
+        return MakeMockBridge();
+    });
+    reloader.Start(HotReloadConfig{ .modelPath = model, .pollIntervalMs = std::chrono::milliseconds(25) });
+
+    const HANDLE writer = CreateFileW(model.c_str(), GENERIC_WRITE, 0, nullptr, OPEN_EXISTING,
+                                      FILE_ATTRIBUTE_NORMAL, nullptr);
+    CHECK(writer != INVALID_HANDLE_VALUE);
+    if (writer != INVALID_HANDLE_VALUE) {
+        // The stamp changes while the lock is held.
+        FILETIME stamp{};
+        GetSystemTimeAsFileTime(&stamp);
+        stamp.dwHighDateTime += 1;
+        CHECK(SetFileTime(writer, nullptr, nullptr, &stamp) != 0);
+
+        CHECK(WaitFor([&] { return reloader.GetTelemetry().lockedCheckCount >= 4; }));
+        CHECK(loads.load() == 0);
+        CHECK(!reloader.HasPendingReload());
+        CloseHandle(writer);
+
+        CHECK(WaitFor([&] { return reloader.HasPendingReload(); }));
+        CHECK(loads.load() == 1);
+        const HotReloadTelemetry telemetry = reloader.GetTelemetry();
+        CHECK(telemetry.reloadCount == 1);
+        CHECK(telemetry.failedReloadCount == 0);
+    }
+
+    reloader.Stop();
+    std::error_code ec;
+    std::filesystem::remove_all(tempDir, ec);
+}
+#endif
 
 // --- Model 2 LUT ONNX contract (backlog model2-onnx-contract-update) --------
 //
@@ -559,20 +753,13 @@ void TestValidatedSwapFrameTimes() {
     }
     CHECK(!modelBytes.empty());
     auto rewrite = [&](bool valid) {
-        // Write next to the file, then rename over it: the watcher never sees a
-        // half-written model (size and timestamp change together).
-        const std::filesystem::path tmp = dir / "model.onnx.tmp";
-        if (valid) {
-            // Write the bytes fresh, as an exporter does: the OS stamps the file at
-            // native precision. (copy_file keeps the source mtime on Windows, and
-            // MinGW's last_write_time setter truncates to whole seconds, so two
-            // rewrites within one second would carry identical stamps.)
-            std::ofstream(tmp, std::ios::binary | std::ios::trunc)
-                .write(modelBytes.data(), static_cast<std::streamsize>(modelBytes.size()));
-        } else {
-            std::ofstream(tmp, std::ios::binary) << "not an onnx graph";
-        }
-        std::filesystem::rename(tmp, live, ec);
+        // Written fresh, as an exporter does: the OS stamps the file at native
+        // precision. (copy_file keeps the source mtime on Windows, and MinGW's
+        // last_write_time setter truncates to whole seconds, so two rewrites within
+        // one second would carry identical stamps.) Both the valid and the invalid
+        // rewrite go through the sibling-then-rename path, so the watcher never
+        // parses a half-written model.
+        CHECK(ReplaceFileAtomically(live, valid ? modelBytes : std::string("not an onnx graph")));
     };
 
     constexpr int kFrames = 220;
@@ -598,8 +785,11 @@ void TestValidatedSwapFrameTimes() {
         }
         frameMs.push_back(std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - t0).count());
         if (f == 100 || f == 180) {
-            // Give the watcher time to build both sessions inside the run.
-            for (int w = 0; w < 400 && !reloader.HasPendingReload(); ++w) {
+            // Give the watcher time to build both sessions inside the run: wait
+            // only while this rewrite's swap is neither applied nor pending (a
+            // fast session build has often swapped already, e.g. at frame 80).
+            const int expectedSwaps = (f == 100) ? 1 : 2;
+            for (int w = 0; w < 2000 && swaps < expectedSwaps && !reloader.HasPendingReload(); ++w) {
                 std::this_thread::sleep_for(std::chrono::milliseconds(5));
             }
         }
@@ -638,7 +828,7 @@ void TestValidatedSwapFrameTimes() {
     // failure is counted, and the active session still infers.
     const std::uint64_t failedBefore = reloader.GetTelemetry().failedReloadCount;
     rewrite(false);
-    for (int w = 0; w < 400 && reloader.GetTelemetry().failedReloadCount == failedBefore; ++w) {
+    for (int w = 0; w < 2000 && reloader.GetTelemetry().failedReloadCount == failedBefore; ++w) {
         std::this_thread::sleep_for(std::chrono::milliseconds(5));
     }
     CHECK(reloader.GetTelemetry().failedReloadCount == failedBefore + 1);
@@ -683,6 +873,11 @@ int main(int argc, char** argv) {
     TestLifecycleAndManualTrigger();
     TestFileModificationDetection();
     TestTimestampPreservingRewriteDetected();
+    TestTransientFailureIsRetried();
+    TestInvalidFileHasBoundedRetries();
+#ifdef _WIN32
+    TestRealFileLockWaits();
+#endif
     TestModel2LUTOnnxContract();
     TestModel1ContractEnforcement();
     TestModel1ModeBinding();

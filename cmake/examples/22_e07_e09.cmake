@@ -88,7 +88,7 @@ if(TARGET nosp_example_framework
             CATEGORY "Spatial Indexing"
             TITLE "E07 Split Gallery"
             SUMMARY "Split families side by side, one delay-stepped pose at a time: the real evaluator's candidate ranking and view-depth forward slide, plus a family gallery: one ranked tile per registry family (axis, view_depth, camera_frame, free_oriented, pca), each the registry's own score, with level 1 drawing each family's best plane."
-            KEYS "SPACE pause  N/B step  +/- delay  [/] level  ,/. scrub  S snapshot  H help  ESC quit"
+            KEYS "SPACE pause  N/B step  + faster / - slower  [/] level  ,/. scrub  Home replay  End last  TAB panels  S snapshot  F11 fullscreen  H help  ESC quit"
             ORDER 700
             EXAMPLE_ID E07
             SOURCES
@@ -124,7 +124,7 @@ if(TARGET nosp_example_framework
             CATEGORY "Training & Evaluation"
             TITLE "E08 Headroom Audit"
             SUMMARY "The audit that runs before training, view by view: the real AuditHeadroom rows (oracle, best constant, spatial median, random) against SAH, running means, an updating verdict, and each camera-distance shell checked against its own real reference CSV."
-            KEYS "SPACE pause  N/B step  +/- delay  [/] level  S snapshot  H help  ESC quit"
+            KEYS "SPACE pause  N/B step  + faster / - slower  [/] level  Home replay  End last  TAB panels  S snapshot  F11 fullscreen  H help  ESC quit"
             ORDER 800
             EXAMPLE_ID E08
             SOURCES
@@ -171,7 +171,7 @@ if(TARGET nosp_example_framework
         if(NOT EXISTS "${_nosp_e09_venv_python}" OR NOT TARGET nosp_datagen)
             message(FATAL_ERROR
                 "NOSP E09: the bound-run fixture needs tools/training/.venv (with torch) and the "
-                "nosp_datagen target. Create the venv (scripts/setup_dependencies.ps1) or "
+                "nosp_datagen target. Create the venv (scripts/setup/setup_dependencies.ps1 -TrainingVenv) or "
                 "configure with -DNOSP_BUILD_TESTS=OFF.")
         endif()
         add_test(NAME e09_bound_run_fixture
@@ -185,6 +185,33 @@ if(TARGET nosp_example_framework
             FIXTURES_SETUP e09_bound_run
             TIMEOUT 900
             LABELS "fixture;examples")
+
+        # section-i artifact-overrides: E08 --dataset / --audit-csv on the 40-view
+        # fixture (its audit CSV is made here; exit 5 = NOTHING TO LEARN is fine).
+        if(TARGET nosp_headroom_audit AND TARGET nosp_ex_headroom_audit)
+            add_test(NAME e08_override_audit_fixture
+                COMMAND nosp_headroom_audit --dataset "${_nosp_e09_fixture_dir}/bunny_fixture.nospds"
+                        --out "${_nosp_e09_fixture_dir}/bunny_fixture_audit"
+                WORKING_DIRECTORY "${CMAKE_SOURCE_DIR}")
+            set_tests_properties(e08_override_audit_fixture PROPERTIES
+                FIXTURES_REQUIRED e09_bound_run FIXTURES_SETUP e08_override_csv
+                PASS_REGULAR_EXPRESSION "report: " TIMEOUT 300 LABELS "fixture;examples")
+            add_test(NAME verify_nosp_ex_headroom_audit_override
+                COMMAND nosp_ex_headroom_audit --verify-all-levels
+                        --dataset "${_nosp_e09_fixture_dir}/bunny_fixture.nospds"
+                        --audit-csv "${_nosp_e09_fixture_dir}/bunny_fixture_audit.csv"
+                WORKING_DIRECTORY "${CMAKE_SOURCE_DIR}")
+            set_tests_properties(verify_nosp_ex_headroom_audit_override PROPERTIES
+                FIXTURES_REQUIRED "e09_bound_run;e08_override_csv" PASS_REGULAR_EXPRESSION "VERIFY OK"
+                TIMEOUT 900 LABELS "verify;examples")
+            add_test(NAME e08_override_missing_no_fallback
+                COMMAND nosp_ex_headroom_audit --verify-all-levels
+                        --dataset "${CMAKE_BINARY_DIR}/fixtures/e09/absent.nospds"
+                WORKING_DIRECTORY "${CMAKE_SOURCE_DIR}")
+            set_tests_properties(e08_override_missing_no_fallback PROPERTIES
+                PASS_REGULAR_EXPRESSION "no fallback to the default dataset" FAIL_REGULAR_EXPRESSION "VERIFY OK"
+                LABELS "verify;examples")
+        endif()
     endif()
 
     if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/src/examples/training_evaluation/TrainingReplayExample.cpp")
@@ -192,7 +219,7 @@ if(TARGET nosp_example_framework
             CATEGORY "Training & Evaluation"
             TITLE "E09 Training Replay"
             SUMMARY "Training and export replay from a real run directory: the run's own metrics.csv curve growing epoch by epoch (or an explicit 'unavailable: no per-epoch metrics in this run'), held-out predictions against dataset labels on the Lambert viewpoint radar, and a dataset -> run -> ONNX provenance badge that goes red for an unbound run."
-            KEYS "SPACE pause  N/B step  +/- delay  [/] level  S snapshot  H help  ESC quit"
+            KEYS "SPACE pause  N/B step  + faster / - slower  [/] level  Home replay  End last  TAB panels  S snapshot  F11 fullscreen  H help  ESC quit"
             ORDER 900
             EXAMPLE_ID E09
             SOURCES

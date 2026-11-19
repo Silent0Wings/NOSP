@@ -1,14 +1,19 @@
 #include "nosp/neural/DynamicPartitionController.hpp"
 #include "nosp/neural/SplitStabilizer.hpp"
 #include "nosp/neural/PredictionCache.hpp"
+#include "nosp/neural/InferenceCache.hpp"
+#include "nosp/neural/BatchPrecompute.hpp" // SanitizeSplitPrediction (shared Refit sanitisation)
 
 #include "nosp/benchmark/ProfilingHooks.hpp"
 
+#include <algorithm>
+#include <array>
 #include <chrono>
 #include <cmath>
 #include <cstdarg>
 #include <cstdio>
 #include <exception>
+#include <functional>
 
 // NOTE on ModelSource: DynamicPartitionController::ModelSource() (the getter)
 // shadows the namespace-scope ModelSource enum for every lookup inside class
@@ -58,6 +63,42 @@ inline void SetComp(Vector3& v, int axis, float value) noexcept {
     return (name != nullptr && name[0] != '\0') ? name : "<unnamed>";
 }
 
+/// Softmax margin of the three axis scores: top-1 probability minus top-2
+/// probability, in [0, 1]. -1 when the producer emitted no scores (unknown, so
+/// the gate passes it). A non-finite score counts as 0, the least confident value,
+/// so a poisoned payload can never pass a confidence gate. Model 2 already emits
+/// a probability vector (softmax inside the graph, export_model2_onnx.py); a
+/// vector that is one (every entry in [0, 1], sum 1 within 1e-3) is used as is,
+/// because softmaxing probabilities again would cap the margin near 0.364.
+[[nodiscard]] float SoftmaxMargin(const SplitPrediction& p) noexcept {
+    if (p.axisLogitCount != 3) return -1.0f;
+    double maxLogit = 0.0;
+    double rawSum = 0.0;
+    bool unitInterval = true;
+    for (std::size_t i = 0; i < 3; ++i) {
+        if (!std::isfinite(p.axisLogits[i])) return 0.0f;
+        const double v = static_cast<double>(p.axisLogits[i]);
+        maxLogit = (i == 0) ? v : std::max(maxLogit, v);
+        rawSum += v;
+        unitInterval = unitInterval && v >= 0.0 && v <= 1.0;
+    }
+    if (unitInterval && std::abs(rawSum - 1.0) <= 1e-3) {
+        std::array<double, 3> given = { static_cast<double>(p.axisLogits[0]),
+                                        static_cast<double>(p.axisLogits[1]),
+                                        static_cast<double>(p.axisLogits[2]) };
+        std::sort(given.begin(), given.end(), std::greater<double>());
+        return static_cast<float>(given[0] - given[1]);
+    }
+    std::array<double, 3> prob{};
+    double sum = 0.0;
+    for (std::size_t i = 0; i < 3; ++i) {
+        prob[i] = std::exp(static_cast<double>(p.axisLogits[i]) - maxLogit); // max term is exp(0) = 1
+        sum += prob[i];
+    }
+    std::sort(prob.begin(), prob.end(), std::greater<double>());
+    return static_cast<float>((prob[0] - prob[1]) / sum);
+}
+
 } // namespace
 
 // --- Construction ------------------------------------------------------------
@@ -89,25 +130,45 @@ DynamicPartitionController::DynamicPartitionController(const Config& config)
 // --- Backend selection (plan stage 1, item 2) --------------------------------
 
 void DynamicPartitionController::SetPredictor(SplitPredictor* predictor) noexcept {
-    // Current-slot install: Model2 selected => Model2 slot; baseline selected
-    // (which has no slot of its own) => Model 1, the default model. Flow for
-    // two live models: SetPredictor(p1) with the default Model1 selected,
-    // SetModelSource(Model2), SetPredictor(p2) — then toggle freely.
+    // Current-slot install: Model2 selected => Model2 slot; Oracle selected =>
+    // the oracle slot; baseline selected (which has no slot of its own) =>
+    // Model 1, the default model. Flow for two live models: SetPredictor(p1)
+    // with the default Model1 selected, SetModelSource(Model2), SetPredictor(p2)
+    // — then toggle freely.
     if (modelSource_ == nosp::neural::ModelSource::Model2) {
         model2_ = predictor;
+    } else if (modelSource_ == nosp::neural::ModelSource::Oracle) {
+        oracle_ = predictor;
     } else {
         model1_ = predictor;
     }
+    anchor_.valid = false; // the camera-dirty anchor was produced by the old predictor
 }
 
 void DynamicPartitionController::SetModelSource(nosp::neural::ModelSource source) noexcept {
+    if (source != modelSource_) anchor_.valid = false;
     modelSource_ = source;
 }
 
 SplitPredictor* DynamicPartitionController::ActivePredictor() noexcept {
     if (modelSource_ == nosp::neural::ModelSource::Model1) return model1_;
     if (modelSource_ == nosp::neural::ModelSource::Model2) return model2_;
+    if (modelSource_ == nosp::neural::ModelSource::Oracle) return oracle_;
     return nullptr; // BaselineSAH: never consult a predictor
+}
+
+bool DynamicPartitionController::PassesConfidenceGate(float margin) noexcept {
+    // Gate off (threshold 0), or no margin to judge (-1): pass.
+    if (!(config_.minSoftmaxMargin > 0.0f) || margin < 0.0f) return true;
+    if (margin >= config_.minSoftmaxMargin) return true;
+    // Negated comparisons above: a NaN margin falls through and is rejected here.
+    ++stats_.lowConfidenceCount;
+    frameTelemetry_.lowConfidence = true;
+    return false;
+}
+
+double DynamicPartitionController::PredictionCacheHitRate() const noexcept {
+    return (cache_ != nullptr) ? cache_->GetTelemetry().GetHitRate() : 0.0;
 }
 
 bool DynamicPartitionController::RunPredictor(SplitPredictor* predictor, const Camera3D& camera) {
@@ -153,33 +214,29 @@ bool DynamicPartitionController::RunPredictor(SplitPredictor* predictor, const C
         ++stats_.rejectedPredictionCount;
         return false;
     }
-    if (!ran || !prediction_.valid) {
-        ++stats_.rejectedPredictionCount;
-        SetError("predictor '%s' rejected (returned false or valid == false)", NameOf(predictor));
-        return false;
+    // The rules live in SanitizeSplitPrediction (BatchPrecompute.hpp), shared
+    // with the batch precompute so populated and live answers pass the same
+    // checks. An out-of-range axis is REJECTED, never clamped: routing axis 9
+    // through as axis 2 would trust a broken decoder. The offset clamp is the
+    // only mutation in the pipeline.
+    bool offsetClamped = false;
+    switch (SanitizeSplitPrediction(prediction_, ran, offsetClamped)) {
+        case SplitPredictionCheck::Accepted:
+            break;
+        case SplitPredictionCheck::NotValid:
+            ++stats_.rejectedPredictionCount;
+            SetError("predictor '%s' rejected (returned false or valid == false)", NameOf(predictor));
+            return false;
+        case SplitPredictionCheck::NonFiniteOffset:
+            ++stats_.rejectedPredictionCount;
+            SetError("predictor '%s' produced a non-finite offset", NameOf(predictor));
+            return false;
+        case SplitPredictionCheck::AxisOutOfRange:
+            ++stats_.rejectedPredictionCount;
+            SetError("predictor '%s' axis %d out of [0, 2]", NameOf(predictor), prediction_.axis);
+            return false;
     }
-    if (!std::isfinite(prediction_.offset)) {
-        ++stats_.rejectedPredictionCount;
-        SetError("predictor '%s' produced a non-finite offset", NameOf(predictor));
-        return false;
-    }
-    if (prediction_.axis < 0 || prediction_.axis > 2) {
-        // argmax over 3 logits can never legitimately leave [0,2]: an
-        // out-of-range axis means a broken decoder, so the prediction
-        // is REJECTED (SAH fallback), not clamped — routing axis 9
-        // through as axis 2 would trust garbage. The offset clamp is
-        // the only clamp in the sanitize pipeline.
-        ++stats_.rejectedPredictionCount;
-        SetError("predictor '%s' axis %d out of [0, 2]", NameOf(predictor), prediction_.axis);
-        return false;
-    }
-    if (prediction_.offset < Config::kMinOffset) {
-        prediction_.offset = Config::kMinOffset;
-        ++stats_.clampCount;
-    } else if (prediction_.offset > Config::kMaxOffset) {
-        prediction_.offset = Config::kMaxOffset;
-        ++stats_.clampCount;
-    }
+    if (offsetClamped) ++stats_.clampCount;
     return true;
 }
 
@@ -259,49 +316,138 @@ bool DynamicPartitionController::Refit(std::span<const nosp::spatial::Triangle> 
         // Model 2 first; a rejected Model 2 prediction is retried with Model 1
         // before the SAH fallback. Model 1 is never tried for other sources.
         bool neural = false;
+        bool fromAnchor = false;    // camera-dirty reuse: no lookup, no inference
+        bool cacheRejected = false; // a cached proposal failed the margin gate: no predictor runs
         SplitPredictor* const active = ActivePredictor();
-        // Gating order (fixed): cache -> inference -> stabilizer -> rebuild.
-        // A cache only applies when a predictor would run (never to the
-        // BaselineSAH source).
-        if (cache_ != nullptr && active != nullptr) {
+        // Camera-dirty check (cameraDirtySkip, off by default): an unmoved camera
+        // reuses the anchor proposal before any cache lookup or inference.
+        if (config_.cameraDirtySkip && cache_ != nullptr && active != nullptr && anchor_.valid &&
+            !cache_->IsCameraDirty(camera, config_.dirtyPositionThreshold,
+                                   config_.dirtyAngleThresholdDeg)) {
+            prediction_.valid = true;
+            prediction_.axis = anchor_.split.axis;
+            prediction_.offset = anchor_.split.offset;
+            frameTelemetry_.confidenceMargin = anchor_.margin;
+            neural = true;
+            fromAnchor = true;
+            frameTelemetry_.cameraDirtySkip = true;
+            ++stats_.dirtySkipCount;
+        }
+        // Gating order (fixed): inference cache -> PredictionCache -> inference
+        // -> stabilizer -> rebuild. Caches only apply when a predictor would run
+        // (never to the BaselineSAH source).
+        //
+        // OPEN OWNER QUESTION (inference-cache-interface, question 1): this policy
+        // infers live on EVERY non-Hit (Miss, OutOfBand and NotApplicable all fall
+        // through to the PredictionCache and then to RunPredictor, unchanged).
+        // The alternative, live inference only on OutOfBand, would change the
+        // fall-through condition below and nothing on the Hit path.
+        if (!neural && inferenceCache_ != nullptr && active != nullptr) {
+            SpatialSplit cached{};
+            const LookupStatus status = inferenceCache_->Lookup(camera, cached);
+            if (status == LookupStatus::Hit) {
+                prediction_.valid = true;
+                prediction_.axis = cached.axis;
+                prediction_.offset = cached.offset;
+                neural = true;
+                frameTelemetry_.inferenceCacheHit = true;
+            } else if (status == LookupStatus::OutOfBand) {
+                frameTelemetry_.inferenceCacheOutOfBand = true;
+            }
+        }
+        if (!neural && cache_ != nullptr && active != nullptr) {
             SpatialSplit cached{};
             float confidence = 0.0f;
             if (cache_->Lookup(camera, cached, confidence)) {
                 prediction_.valid = true;
                 prediction_.axis = cached.axis;
                 prediction_.offset = cached.offset;
-                neural = true;
-                frameTelemetry_.cacheHit = true;
+                frameTelemetry_.confidenceMargin = confidence;
+                if (PassesConfidenceGate(confidence)) {
+                    neural = true;
+                    frameTelemetry_.cacheHit = true;
+                } else {
+                    // A stored proposal below the threshold: no predictor re-run
+                    // (it would return the same answer), the policy below decides.
+                    cacheRejected = true;
+                }
             }
         }
-        if (!neural && active != nullptr) {
+        // Live inference. A proposal the margin gate rejects is treated like a
+        // rejected prediction: it falls through to the Model 2 -> Model 1 retry.
+        const auto runLive = [this, &camera](SplitPredictor* predictor) -> bool {
             frameTelemetry_.inferenceRan = true;
-            neural = RunPredictor(active, camera);
+            if (!RunPredictor(predictor, camera)) return false;
+            const float margin = SoftmaxMargin(prediction_);
+            frameTelemetry_.confidenceMargin = margin;
+            return PassesConfidenceGate(margin);
+        };
+        if (!neural && !cacheRejected && active != nullptr) {
+            neural = runLive(active);
             frameTelemetry_.inferenceMs = stats_.lastInferenceLatencyMs;
         }
-        if (!neural && modelSource_ == nosp::neural::ModelSource::Model2 && model1_ != nullptr) {
-            frameTelemetry_.inferenceRan = true;
-            neural = RunPredictor(model1_, camera);
+        if (!neural && !cacheRejected && modelSource_ == nosp::neural::ModelSource::Model2 &&
+            model1_ != nullptr) {
+            neural = runLive(model1_);
             if (neural) ++stats_.model1FallbackCount;
         }
-        if (neural && cache_ != nullptr && !frameTelemetry_.cacheHit) {
-            cache_->Insert(camera, SpatialSplit{ prediction_.axis, prediction_.offset }, 1.0f);
-        }
         frameTelemetry_.neural = neural;
+
+        // Anchor for the camera-dirty check: only a FRESH proposal (inference
+        // cache, PredictionCache or live) moves it, so drift accumulates against
+        // the camera that produced the proposal, never against the last frame.
+        const bool fresh = neural && !fromAnchor;
+        if (config_.cameraDirtySkip) {
+            if (fresh && cache_ != nullptr) {
+                cache_->UpdateLastCamera(camera);
+                anchor_ = Anchor{ SpatialSplit{ prediction_.axis, prediction_.offset },
+                                  frameTelemetry_.confidenceMargin, true };
+            } else if (!neural) {
+                anchor_.valid = false; // a rejected proposal is never reused
+            }
+        }
+
+        // Keep-previous policy: a low-confidence proposal leaves the live tree
+        // untouched (it returns like a stabilizer suppression: true, no tree
+        // produced). With no tree yet the SAH fallback below applies.
+        if (!neural && frameTelemetry_.lowConfidence &&
+            config_.lowConfidenceAction == LowConfidenceAction::KeepPrevious && stats_.refitCount > 0) {
+            ++stats_.keptPreviousCount;
+            lastRefitCamera_ = camera;
+            hasRefitCamera_ = true;
+            lastRefitFrame_ = frameIndex_;
+            return true;
+        }
+
         if (neural) {
             // What the cache or the predictor proposed, BEFORE the stabilizer
             // (which may keep the live tree or smooth the offset).
             frameTelemetry_.proposedAxis = prediction_.axis;
             frameTelemetry_.proposedOffset = prediction_.offset;
         }
+
+        // Only live predictions enter the PredictionCache, and only once a build
+        // accepts them (see commitProposal below): a degenerate or failed plane
+        // is never stored, so cache hits cannot repeat a rejected split.
+        // An InferenceCache hit is already a stored offline answer.
+        const bool liveProposal = neural && !fromAnchor && !frameTelemetry_.cacheHit &&
+                                  !frameTelemetry_.inferenceCacheHit;
+        const SpatialSplit proposal{ prediction_.axis, prediction_.offset };
+        const float proposalMargin = frameTelemetry_.confidenceMargin;
+        const auto commitProposal = [this, &camera, &proposal, proposalMargin, liveProposal]() noexcept {
+            if (liveProposal && cache_ != nullptr) {
+                cache_->Insert(camera, proposal, proposalMargin >= 0.0f ? proposalMargin : 1.0f);
+            }
+        };
+
         if (neural && stabilizer_ != nullptr) {
             SpatialSplit stable{};
-            const bool rebuild = stabilizer_->Filter(SpatialSplit{ prediction_.axis, prediction_.offset }, 1.0f,
-                                                     frameTimeSec_, stable);
+            const bool rebuild = stabilizer_->Filter(proposal, 1.0f, frameTimeSec_, stable);
             if (!rebuild) {
                 // Suppressed: keep the live tree; the decision was made for this
                 // camera, so the gate measures from here.
                 frameTelemetry_.stabilizerAccepted = false;
+                commitProposal();
                 lastRefitCamera_ = camera;
                 hasRefitCamera_ = true;
                 lastRefitFrame_ = frameIndex_;
@@ -331,6 +477,7 @@ bool DynamicPartitionController::Refit(std::span<const nosp::spatial::Triangle> 
         if (neural) {
             const nosp::spatial::SplitPlane plane = nosp::spatial::SplitPlane::AxisAligned(
                 prediction_.axis, rootBox, prediction_.offset);
+            bool degenerate = false;
             try {
                 // Build into the BACK buffer, then copy into tree_
                 // (double-buffered-bvh-refit). Both keep their capacity, so a
@@ -340,31 +487,52 @@ bool DynamicPartitionController::Refit(std::span<const nosp::spatial::Triangle> 
                 const auto b0 = std::chrono::steady_clock::now();
                 nosp::spatial::SplitConstrainedBuilder::BuildWithSplit(
                     triangles, plane, config_.build, arena_, treeBack_);
-                tree_.nodes.assign(treeBack_.nodes.begin(), treeBack_.nodes.end());
-                tree_.primIndices.assign(treeBack_.primIndices.begin(),
-                                         treeBack_.primIndices.end());
-                lastSplit_ = plane;
-                RebuildChildBounds(rootBox, plane, childBounds_[0], childBounds_[1]);
-                stats_.lastBuildLatencyMs = std::chrono::duration<float, std::milli>(
-                    std::chrono::steady_clock::now() - b0).count();
-                frameTelemetry_.rebuildRan = true;
-                frameTelemetry_.axis = prediction_.axis;
-                frameTelemetry_.offset = prediction_.offset;
-                frameTelemetry_.rebuildMs = stats_.lastBuildLatencyMs;
-                ++stats_.neuralRefitCount;
-                ++stats_.refitCount;
-                lastRefitCamera_ = camera;
-                hasRefitCamera_ = true;
-                lastRefitFrame_ = frameIndex_;
-                return true;
+                // Degenerate forced root: the predicted plane left one side
+                // empty, so the builder returned a single leaf. Publishing it
+                // would count a neural refit whose child boxes describe a split
+                // the tree does not have, so it is rejected to SAH below
+                // (tree_ stays untouched). Empty input has no root to split and
+                // is not degenerate.
+                degenerate = !triangles.empty() && !nosp::spatial::HasUsableRoot(treeBack_);
+                if (!degenerate) {
+                    tree_.nodes.assign(treeBack_.nodes.begin(), treeBack_.nodes.end());
+                    tree_.primIndices.assign(treeBack_.primIndices.begin(),
+                                             treeBack_.primIndices.end());
+                    lastSplit_ = plane;
+                    RebuildChildBounds(rootBox, plane, childBounds_[0], childBounds_[1]);
+                    stats_.lastBuildLatencyMs = std::chrono::duration<float, std::milli>(
+                        std::chrono::steady_clock::now() - b0).count();
+                    frameTelemetry_.rebuildRan = true;
+                    frameTelemetry_.axis = prediction_.axis;
+                    frameTelemetry_.offset = prediction_.offset;
+                    frameTelemetry_.rebuildMs = stats_.lastBuildLatencyMs;
+                    commitProposal();
+                    ++stats_.neuralRefitCount;
+                    ++stats_.refitCount;
+                    lastRefitCamera_ = camera;
+                    hasRefitCamera_ = true;
+                    lastRefitFrame_ = frameIndex_;
+                    if (acceptedSplitSink_ != nullptr) {
+                        acceptedSplitSink_->OnAcceptedSplit(triangles, prediction_.axis, prediction_.offset);
+                    }
+                    return true;
+                }
             } catch (const std::exception& e) {
                 SetError("neural build failed: %s (SAH fallback)", e.what());
             } catch (...) {
                 SetError("neural build failed (unknown exception; SAH fallback)");
             }
-            // Fall through to SAH. The failed build already reset arena_, but
-            // tree_ was NOT touched — CurrentTree() still serves the previous
-            // tree until (and unless) the SAH build below succeeds.
+            if (degenerate) {
+                ++stats_.degenerateRootCount;
+                frameTelemetry_.neural = false; // the proposed split was not accepted
+                SetError("neural forced root degenerate (one side empty; SAH fallback)");
+            }
+            // The anchor proposal did not produce a tree: drop it, so the camera-
+            // dirty check cannot keep reusing a plane that was rejected.
+            anchor_.valid = false;
+            // Fall through to SAH. A failed or degenerate build left tree_
+            // untouched — CurrentTree() still serves the previous tree until
+            // (and unless) the SAH build below succeeds.
         }
 
         // --- SAH: the universal fallback (baseline, missing/failed predictor,

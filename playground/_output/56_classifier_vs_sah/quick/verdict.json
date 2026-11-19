@@ -1,0 +1,195 @@
+{
+  "idea": "56_classifier_vs_sah",
+  "verdict": "FAIL",
+  "exit_code": 4,
+  "gate": "for every seed: on the held-out unseen directions, pooled classifier cost / pooled SAH cost < 1, and the upper bound of its 95 % bootstrap CI, resampling whole directions, < 1",
+  "passed": 0,
+  "total": 2,
+  "key_metrics": {
+    "heldout_views_cap_holdout": 18.0,
+    "constant_cell_cap_holdout": 73.0,
+    "heldout_views_interleaved": 18.0,
+    "constant_cell_interleaved": 73.0,
+    "gate_direction_min_angle_to_idea51_deg": 0.969,
+    "gate_direction_median_angle_to_idea51_deg": 2.815,
+    "parameters_classifier": 8353.0,
+    "oracle_trace_vs_label_max_rel_error_cap_holdout": 1.092963168278696e-09,
+    "oracle_trace_vs_label_max_rel_error_interleaved": 1.1211970057472477e-09,
+    "parity_rays": 512.0,
+    "parity_hits": 322.0,
+    "parity_mismatches": 0.0,
+    "oracle_vs_sah_cap_holdout": 0.97108,
+    "constant_vs_sah_cap_holdout": 0.9974,
+    "constant_vs_sah_ci_upper_cap_holdout": 0.99989,
+    "classifier_vs_sah_cap_holdout_seed1337": 1.0011,
+    "classifier_vs_sah_ci_upper_cap_holdout_seed1337": 1.00213,
+    "classifier_vs_constant_ci_upper_cap_holdout_seed1337": 1.00472,
+    "classifier_vs_sah_cap_holdout_seed7": 1.05502,
+    "classifier_vs_sah_ci_upper_cap_holdout_seed7": 1.06859,
+    "classifier_vs_constant_ci_upper_cap_holdout_seed7": 1.07372,
+    "oracle_vs_sah_interleaved": 0.96495,
+    "constant_vs_sah_interleaved": 1.00431,
+    "constant_vs_sah_ci_upper_interleaved": 1.01131,
+    "classifier_vs_sah_interleaved_seed1337": 1.0037,
+    "classifier_vs_sah_ci_upper_interleaved_seed1337": 1.01016,
+    "classifier_vs_constant_ci_upper_interleaved_seed1337": 1.00895,
+    "classifier_vs_sah_interleaved_seed7": 1.05526,
+    "classifier_vs_sah_ci_upper_interleaved_seed7": 1.08004,
+    "classifier_vs_constant_ci_upper_interleaved_seed7": 1.06796
+  },
+  "mode": "quick",
+  "dataset": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_cache\\datasets\\bunny_v30_r16_seed1337_shells0.4-0.6-1-2-4-8.nospds",
+  "report": "07_summary/gate_summary.md",
+  "detail": "every seed must satisfy ratio_vs_sah < 1 and ratio_vs_sah_ci_upper < 1: 0/2 pass; classifier / SAH: cap_holdout/1337 1.0011; cap_holdout/7 1.0550; interleaved/1337 1.0037; interleaved/7 1.0553; A fixed plane clears the same test here: best constant cell / SAH is below 1 and so is its CI's upper bound. A PASS therefore does not show the classifier learned anything. Read classifier / constant for that. PROVISIONAL: the gate is proposed and awaits owner confirmation",
+  "finished_utc": "2026-11-05T09:22:48+00:00",
+  "provenance": {
+    "flow_sha256": "1d3594095cfb52386e6b9fc7e8a06bdebbfdf2066000e172c93211cf8260f0d2",
+    "shared_sha256": "de2942cc3a582c67aa5a0933aba9b80d81a1bcd5da52775e54450cccc0f622fa",
+    "imported_sha256": {
+      "tools/training/dataset_preprocessor.py": "1da4ea898bec2118433b2dd09d20f2c0e66bd138a79e3f6fe26dff7de2ef2011",
+      "tools/training/nosp_schema.py": "09f63659c182a0c251c3ed7678c19d37e667b479657c21e0a621e58009eced6d",
+      "tools/training/onnx_provenance.py": "11f699af2323b1e19f5441bb0b12eea45961380bf69e7267ae930e050cb8b56a"
+    },
+    "git_commit": "11fa376f77f78e5376db7227cd878154c3251f23",
+    "git_dirty": true,
+    "binaries": [
+      {
+        "kind": "dataset",
+        "path": "playground/_cache/datasets/bunny_v30_r16_seed1337_shells0.4-0.6-1-2-4-8.nospds",
+        "sha256": "fed1655ba540faf6476f9ef3698b6515ce6777827ab0da618893468faf1a6e5d",
+        "generator": "build/bin/nosp_datagen.exe",
+        "generator_sha256": "425c141c75cae0891210c0655d7541c44fc77960fe026352b7f8d1ae41872875",
+        "source": "cached",
+        "stage": "dataset"
+      },
+      {
+        "path": "build/bin/nosp_datagen.exe",
+        "sha256": "425c141c75cae0891210c0655d7541c44fc77960fe026352b7f8d1ae41872875",
+        "stage": "prepare"
+      },
+      {
+        "path": "build/bin/nosp_pred_eval.exe",
+        "sha256": "9c8dc9dcc25dd1bd4c4a44c03647e940f4d278d92d2acab60ca82f85ac1bca35",
+        "stage": "score"
+      },
+      {
+        "path": "build/bin/x38_family_tree.exe",
+        "sha256": "700c1356d61fe9d2d7a2d7599f0a82c6855d7febf1e5e3a013af353b6622d3ab",
+        "stage": "parity"
+      }
+    ],
+    "stages": [
+      {
+        "name": "dataset",
+        "status": "ran",
+        "code_sha256": "8fb3041d73b519551b694ab0bab70bbdfa48e34120263e3dd5345b75b3974d38",
+        "finished_utc": "2026-11-05T09:22:46+00:00"
+      },
+      {
+        "name": "prepare",
+        "status": "ran",
+        "code_sha256": "8fb3041d73b519551b694ab0bab70bbdfa48e34120263e3dd5345b75b3974d38",
+        "finished_utc": "2026-11-05T09:22:46+00:00"
+      },
+      {
+        "name": "train",
+        "status": "ran",
+        "code_sha256": "8fb3041d73b519551b694ab0bab70bbdfa48e34120263e3dd5345b75b3974d38",
+        "finished_utc": "2026-11-05T09:22:47+00:00"
+      },
+      {
+        "name": "picks",
+        "status": "ran",
+        "code_sha256": "8fb3041d73b519551b694ab0bab70bbdfa48e34120263e3dd5345b75b3974d38",
+        "finished_utc": "2026-11-05T09:22:47+00:00"
+      },
+      {
+        "name": "score",
+        "status": "ran",
+        "code_sha256": "8fb3041d73b519551b694ab0bab70bbdfa48e34120263e3dd5345b75b3974d38",
+        "finished_utc": "2026-11-05T09:22:48+00:00"
+      },
+      {
+        "name": "parity",
+        "status": "ran",
+        "code_sha256": "8fb3041d73b519551b694ab0bab70bbdfa48e34120263e3dd5345b75b3974d38",
+        "finished_utc": "2026-11-05T09:22:48+00:00"
+      },
+      {
+        "name": "summary",
+        "status": "ran",
+        "code_sha256": "8fb3041d73b519551b694ab0bab70bbdfa48e34120263e3dd5345b75b3974d38",
+        "finished_utc": "2026-11-05T09:22:48+00:00"
+      }
+    ],
+    "gate_spec": {
+      "quantifier": "every",
+      "unit": "seed",
+      "criteria": [
+        {
+          "metric": "ratio_vs_sah",
+          "op": "<",
+          "threshold": 1.0
+        },
+        {
+          "metric": "ratio_vs_sah_ci_upper",
+          "op": "<",
+          "threshold": 1.0
+        }
+      ],
+      "quantifier_phrase": "for every seed:",
+      "at_least": null,
+      "required_units": [],
+      "min_units": 3,
+      "baseline": "SAH, traced by nosp_pred_eval on the same views and rays; best constant cell and per-view oracle reported",
+      "baseline_nested": true,
+      "model_scored": true,
+      "min_views_full": 256,
+      "min_seeds_full": 3,
+      "notes": "pooled nosp_pred_eval pred_cost / sah_cost_rebuilt over the cap_holdout held-out views of a direction lattice new to this idea; interleaved reported, not gated; proposed, awaiting owner confirmation",
+      "describe": "every seed: ratio_vs_sah < 1 and ratio_vs_sah_ci_upper < 1"
+    },
+    "units": {
+      "views": 30,
+      "seeds": 2
+    },
+    "predictions": [
+      {
+        "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\56_classifier_vs_sah\\quick\\05_score\\cap_holdout_seed1337_classifier.csv",
+        "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\56_classifier_vs_sah\\quick\\03_train\\cap_holdout\\seed1337\\model.onnx",
+        "mode": "root",
+        "rows": 18,
+        "model_sha256": "eeafc6e98d94278b16f73702eb7d7a63e6053b44a703760cfadf2736d5e064d2",
+        "train_dataset_sha256": "fed1655ba540faf6476f9ef3698b6515ce6777827ab0da618893468faf1a6e5d",
+        "eval_dataset_sha256": "fed1655ba540faf6476f9ef3698b6515ce6777827ab0da618893468faf1a6e5d"
+      },
+      {
+        "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\56_classifier_vs_sah\\quick\\05_score\\cap_holdout_seed7_classifier.csv",
+        "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\56_classifier_vs_sah\\quick\\03_train\\cap_holdout\\seed7\\model.onnx",
+        "mode": "root",
+        "rows": 18,
+        "model_sha256": "6d0611047247ab91987a7d7f33d9d797122e9239599ec431f91a752482a9b02f",
+        "train_dataset_sha256": "fed1655ba540faf6476f9ef3698b6515ce6777827ab0da618893468faf1a6e5d",
+        "eval_dataset_sha256": "fed1655ba540faf6476f9ef3698b6515ce6777827ab0da618893468faf1a6e5d"
+      },
+      {
+        "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\56_classifier_vs_sah\\quick\\05_score\\interleaved_seed1337_classifier.csv",
+        "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\56_classifier_vs_sah\\quick\\03_train\\interleaved\\seed1337\\model.onnx",
+        "mode": "root",
+        "rows": 18,
+        "model_sha256": "0678987676fe64516a14d7e4b6a114f330d9da9270fa77f4a7f01dc5faed89af",
+        "train_dataset_sha256": "fed1655ba540faf6476f9ef3698b6515ce6777827ab0da618893468faf1a6e5d",
+        "eval_dataset_sha256": "fed1655ba540faf6476f9ef3698b6515ce6777827ab0da618893468faf1a6e5d"
+      },
+      {
+        "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\56_classifier_vs_sah\\quick\\05_score\\interleaved_seed7_classifier.csv",
+        "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\56_classifier_vs_sah\\quick\\03_train\\interleaved\\seed7\\model.onnx",
+        "mode": "root",
+        "rows": 18,
+        "model_sha256": "eb1c68daf2ebe8d6b2c77060f9dc2952c3bc310ef4a8bdea3f715764c43d5eee",
+        "train_dataset_sha256": "fed1655ba540faf6476f9ef3698b6515ce6777827ab0da618893468faf1a6e5d",
+        "eval_dataset_sha256": "fed1655ba540faf6476f9ef3698b6515ce6777827ab0da618893468faf1a6e5d"
+      }
+    ]
+  }
+}

@@ -1,0 +1,422 @@
+{
+  "idea": "148_tiled_lights_binned_baseline",
+  "verdict": "INCOMPLETE",
+  "exit_code": 3,
+  "gate": "for every size tier of idea 95 (T100k, T250k, T500k), on each of idea 96's 9 merged meshes with idea 106's synthetic light set (128 point lights), on that mesh's held-out far cap views with idea 106's seeded per-view light offsets (the scenes, lights, views and offsets idea 140 ran, read from its recorded run and pinned): the median over the tier's meshes of the pooled sum over views of the CPU time per view of the table arm (the pose key of the view, then the cell's conservative per-tile light lists copied to the hand-off buffers; on a miss the binned build; then the upload of the tile grid and the light index list to two GL buffers) / the same of the binned build (the view's boundary planes, every light tested against them, the per-tile lists from column and row bit sets, the same upload; its own time counted) < 1, and the upper end of its 95 % bootstrap CI over whole directions (10000 resamples, seed 20261109), resampled jointly across the tier's meshes, < 1, and the table arm misses no (tile, light) pair of the exact lists on any held-out view of the tier. The table has no seed (one per mesh); the second arm (a miss runs idea 140's small native network) takes each mesh's worst of 3 seeds and is reported, never gated. Per tier, a pooled A/A control (the binned build timed twice) must have a CI half-width of at most 0.5 % and a ratio within 0.25 % of 1; if it does not, if a tier has fewer than 3 meshes, if the renderer is not the RTX 3080, if the table serves fewer than half of a tier's held-out views, or if a table passes its memory limit, the verdict is INCOMPLETE, recorded BLOCKED. A pre-check runs first: the brute-force build (idea 140's baseline), the binned build and an oracle (the finished lists only copied and uploaded) are timed on the same views; if the room, 1 - oracle / binned pooled per tier, is under 2 % in any tier, the flow ends INCOMPLETE with that reading. A PASS is recorded unearned when a tier's table lists hold more than 10 % more pairs than the exact lists (the shading of the extra pairs is not timed), or when its table arm, timed as single calls with the cell evicted from the CPU cache before each call, is not faster than the binned build timed as single calls. The hit rate, the table memory, the list growth, the phases, the brute-force ratio and the second arm are reported only.",
+  "passed": null,
+  "total": null,
+  "key_metrics": {
+    "room_T100k": 0.733597283,
+    "room_us_T100k": 1.98155,
+    "brute_vs_binned_T100k": 22.944579,
+    "room_T250k": 0.734384709,
+    "room_us_T250k": 2.008964,
+    "brute_vs_binned_T250k": 22.628399,
+    "room_T500k": 0.733164416,
+    "room_us_T500k": 2.025644,
+    "brute_vs_binned_T500k": 22.884901,
+    "median_ratio_vs_binned_T100k": 0.798010114,
+    "ci_upper_vs_binned_T100k": 0.89044999,
+    "second_arm_ratio_T100k": 14.657165467,
+    "oracle_ratio_T100k": 0.272606282,
+    "hit_share_T100k": 0.330246914,
+    "list_growth_T100k": 0.934447385,
+    "cold_ratio_T100k": 0.812126473,
+    "table_mb_T100k": 163.677347183,
+    "aa_pooled_ratio_T100k": 1.000162173,
+    "aa_pooled_half_width_T100k": 0.001209524,
+    "missed_pairs_T100k": 0,
+    "median_ratio_vs_binned_T250k": 0.789905389,
+    "ci_upper_vs_binned_T250k": 0.88718517,
+    "second_arm_ratio_T250k": 14.168934909,
+    "oracle_ratio_T250k": 0.267314517,
+    "hit_share_T250k": 0.336419753,
+    "list_growth_T250k": 0.945593285,
+    "cold_ratio_T250k": 0.87001126,
+    "table_mb_T250k": 167.258586248,
+    "aa_pooled_ratio_T250k": 1.00035744,
+    "aa_pooled_half_width_T250k": 0.001135635,
+    "missed_pairs_T250k": 0,
+    "median_ratio_vs_binned_T500k": 0.801224522,
+    "ci_upper_vs_binned_T500k": 0.892477323,
+    "second_arm_ratio_T500k": 14.43699527,
+    "oracle_ratio_T500k": 0.266026476,
+    "hit_share_T500k": 0.324074074,
+    "list_growth_T500k": 0.951274557,
+    "cold_ratio_T500k": 0.892175329,
+    "table_mb_T500k": 176.209370931,
+    "aa_pooled_ratio_T500k": 1.000277767,
+    "aa_pooled_half_width_T500k": 0.001334578,
+    "missed_pairs_T500k": 0
+  },
+  "mode": "full",
+  "dataset": null,
+  "report": null,
+  "detail": "BLOCKED: T100k: the table serves 33.02 % of the held-out views, under 50 % (it does not cover the views); T250k: the table serves 33.64 % of the held-out views, under 50 % (it does not cover the views); T500k: the table serves 32.41 % of the held-out views, under 50 % (it does not cover the views)",
+  "finished_utc": "2026-11-18T22:32:26+00:00",
+  "provenance": {
+    "thermal": {
+      "limit_c": 78.0,
+      "resume_c": 47.0,
+      "poll_s": 60.0,
+      "max_wait_s": 14400.0,
+      "checks": 6,
+      "paused_s": 0.0,
+      "pauses": []
+    },
+    "flow_sha256": "7458c7d08dfbdf5c008ceb02423ede8af381d3fede3feedcdcc39b456531f066",
+    "shared_sha256": "cc4dd83c21917a37c7971fbb2a0235e0b747b4ed21be475b9bc2ca023f39b4fb",
+    "imported_sha256": {},
+    "shared_scoped_sha256": "63ee9d6f20ff153f33d54e8c2e82dcf12a704ed5d10f1b959a384f4f73f0eedb",
+    "shared_modules": [
+      "flow_common.py",
+      "gate_spec.py",
+      "import_scan.py",
+      "pipeline.py",
+      "predict_onnx.py",
+      "stages.py",
+      "thermal.py"
+    ],
+    "git_commit": "30e0ff571fe2c8f0100e1d92d8559032e9bac832",
+    "git_dirty": true,
+    "hardware": {
+      "machine_id": "amd-5900hs-laptop",
+      "cpu": "AMD Ryzen 9 5900HS with Radeon Graphics",
+      "cores": 8,
+      "threads": 16,
+      "ram_gb": 31.4,
+      "os": "Microsoft Windows 11 Pro 10.0.26200",
+      "gpus": [
+        {
+          "name": "Meta Virtual Monitor",
+          "driver": "11.1.45.729"
+        },
+        {
+          "name": "NVIDIA GeForce RTX 3080 Laptop GPU",
+          "driver": "32.0.16.1088"
+        },
+        {
+          "name": "AMD Radeon(TM) Graphics",
+          "driver": "31.0.21924.61"
+        }
+      ],
+      "power_plan": "Turbo",
+      "battery_status": 2
+    },
+    "binaries": [
+      {
+        "path": "build-variants/x148/bin/nosp_x148_binned_light_lists.exe",
+        "sha256": "3049eafe57102bda55cac38c09422f4da1d6e31ba66f23e66d53fd74349d2c6a",
+        "stage": "tool"
+      },
+      {
+        "path": "build-variants/x148/bin/nosp_x148_binned_light_lists.exe",
+        "sha256": "3049eafe57102bda55cac38c09422f4da1d6e31ba66f23e66d53fd74349d2c6a",
+        "stage": "precheck"
+      },
+      {
+        "path": "build-variants/x148/bin/nosp_x148_binned_light_lists.exe",
+        "sha256": "3049eafe57102bda55cac38c09422f4da1d6e31ba66f23e66d53fd74349d2c6a",
+        "stage": "time"
+      }
+    ],
+    "stages": [
+      {
+        "name": "source",
+        "status": "ran",
+        "code_sha256": "2afc545f266cb76a5bad2328330020660ae7f430e5289c8f1338761c45edd4b5",
+        "resume_sha256": "d6bc89eb518ebdc9c5d7cf17d5b3d2640863258ec3ce9897d36b7a2221924aed",
+        "finished_utc": "2026-11-18T22:09:31+00:00"
+      },
+      {
+        "name": "tool",
+        "status": "ran",
+        "code_sha256": "2afc545f266cb76a5bad2328330020660ae7f430e5289c8f1338761c45edd4b5",
+        "resume_sha256": "d6bc89eb518ebdc9c5d7cf17d5b3d2640863258ec3ce9897d36b7a2221924aed",
+        "finished_utc": "2026-11-18T22:09:31+00:00"
+      },
+      {
+        "name": "precheck",
+        "status": "ran",
+        "code_sha256": "2afc545f266cb76a5bad2328330020660ae7f430e5289c8f1338761c45edd4b5",
+        "resume_sha256": "d6bc89eb518ebdc9c5d7cf17d5b3d2640863258ec3ce9897d36b7a2221924aed",
+        "finished_utc": "2026-11-18T22:16:52+00:00"
+      },
+      {
+        "name": "time",
+        "status": "ran",
+        "code_sha256": "2afc545f266cb76a5bad2328330020660ae7f430e5289c8f1338761c45edd4b5",
+        "resume_sha256": "d6bc89eb518ebdc9c5d7cf17d5b3d2640863258ec3ce9897d36b7a2221924aed",
+        "finished_utc": "2026-11-18T22:32:15+00:00"
+      },
+      {
+        "name": "verify",
+        "status": "ran",
+        "code_sha256": "2afc545f266cb76a5bad2328330020660ae7f430e5289c8f1338761c45edd4b5",
+        "resume_sha256": "d6bc89eb518ebdc9c5d7cf17d5b3d2640863258ec3ce9897d36b7a2221924aed",
+        "finished_utc": "2026-11-18T22:32:15+00:00"
+      },
+      {
+        "name": "score",
+        "status": "ran",
+        "code_sha256": "2afc545f266cb76a5bad2328330020660ae7f430e5289c8f1338761c45edd4b5",
+        "resume_sha256": "d6bc89eb518ebdc9c5d7cf17d5b3d2640863258ec3ce9897d36b7a2221924aed",
+        "finished_utc": "2026-11-18T22:32:15+00:00"
+      }
+    ],
+    "gate_spec": {
+      "quantifier": "every",
+      "unit": "tier",
+      "criteria": [
+        {
+          "metric": "median_ratio_vs_binned",
+          "op": "<",
+          "threshold": 1.0
+        },
+        {
+          "metric": "ci_upper_vs_binned",
+          "op": "<",
+          "threshold": 1.0
+        },
+        {
+          "metric": "missed_pairs",
+          "op": "<=",
+          "threshold": 0.0
+        }
+      ],
+      "quantifier_phrase": "for every size tier",
+      "at_least": null,
+      "required_units": [],
+      "min_units": 3,
+      "baseline": "the binned tile light list build (boundary planes, column and row bit sets, CPU, single thread, AVX2) with its own time and the same upload counted, on the same held-out views, timed in the same rounds",
+      "baseline_nested": false,
+      "model_scored": false,
+      "min_views_full": 256,
+      "min_seeds_full": 3,
+      "notes": "one row per size tier: the median over the tier's 3 merged meshes of the pooled ratio (table arm) / (binned build), with a percentile CI from resampling the shared cap direction ids jointly across the tier's meshes (idea 56's draws, 10000, seed 20261109), and the table arm's missed pairs summed over the tier's held-out views (must be 0); the tier's pooled A/A control (binned_b / binned) is read before the gate. The gated arm is a table built by geometry, not a trained model (model_scored False); the second arm's network files are recorded with their sha256 and reported only",
+      "describe": "every tier: median_ratio_vs_binned < 1 and ci_upper_vs_binned < 1 and missed_pairs <= 0"
+    },
+    "units": {
+      "views": null,
+      "seeds": 3
+    },
+    "predictions": [
+      {
+        "mesh": "T100k_3",
+        "model": "small_seed1337",
+        "file": "playground/_output/140_tiled_light_lists_counted/full/04_export/T100k_3/small_seed1337.mlp",
+        "model_sha256": "7c340693101b67dc4753d136804c634a1ea298620559390b570b9196e5248724",
+        "arm": "table_net_seed1337",
+        "gated": false
+      },
+      {
+        "mesh": "T100k_3",
+        "model": "small_seed2024",
+        "file": "playground/_output/140_tiled_light_lists_counted/full/04_export/T100k_3/small_seed2024.mlp",
+        "model_sha256": "48e1339fbc86a18f74128fd4e3eb00e876606292e88b826d6a7b7a4c4d024e81",
+        "arm": "table_net_seed2024",
+        "gated": false
+      },
+      {
+        "mesh": "T100k_3",
+        "model": "small_seed7",
+        "file": "playground/_output/140_tiled_light_lists_counted/full/04_export/T100k_3/small_seed7.mlp",
+        "model_sha256": "b4d16866d618e33d582dcb43e8db6f6955b69105509621738c67366d90856c75",
+        "arm": "table_net_seed7",
+        "gated": false
+      },
+      {
+        "mesh": "T100k_1",
+        "model": "small_seed1337",
+        "file": "playground/_output/140_tiled_light_lists_counted/full/04_export/T100k_1/small_seed1337.mlp",
+        "model_sha256": "7f1f77cc45366019c0fedbc4980a4cefa9d1047a1fa7627247b88e4f4aa2b32f",
+        "arm": "table_net_seed1337",
+        "gated": false
+      },
+      {
+        "mesh": "T100k_1",
+        "model": "small_seed2024",
+        "file": "playground/_output/140_tiled_light_lists_counted/full/04_export/T100k_1/small_seed2024.mlp",
+        "model_sha256": "0bf9d82dc67289f33f810c39ffed9f1696dc4b30bb4a5657c2becbbaf5c342e1",
+        "arm": "table_net_seed2024",
+        "gated": false
+      },
+      {
+        "mesh": "T100k_1",
+        "model": "small_seed7",
+        "file": "playground/_output/140_tiled_light_lists_counted/full/04_export/T100k_1/small_seed7.mlp",
+        "model_sha256": "85fb82d3ff78456c9de3ef58f606da29214a4692db05897e8c2635b6a963ed82",
+        "arm": "table_net_seed7",
+        "gated": false
+      },
+      {
+        "mesh": "T100k_2",
+        "model": "small_seed1337",
+        "file": "playground/_output/140_tiled_light_lists_counted/full/04_export/T100k_2/small_seed1337.mlp",
+        "model_sha256": "b29994c1680c0cf575859bc4c792b1ff11dbe5b45dd5a6e85fd0d2a6e1698174",
+        "arm": "table_net_seed1337",
+        "gated": false
+      },
+      {
+        "mesh": "T100k_2",
+        "model": "small_seed2024",
+        "file": "playground/_output/140_tiled_light_lists_counted/full/04_export/T100k_2/small_seed2024.mlp",
+        "model_sha256": "c70220d96f7ab2d5786b60d09824169d66903aa2fd009c9a2357a2e71a352980",
+        "arm": "table_net_seed2024",
+        "gated": false
+      },
+      {
+        "mesh": "T100k_2",
+        "model": "small_seed7",
+        "file": "playground/_output/140_tiled_light_lists_counted/full/04_export/T100k_2/small_seed7.mlp",
+        "model_sha256": "901bdd84b00972627a28027b91351b5640888c969c542d7f5601f9f326e3bbef",
+        "arm": "table_net_seed7",
+        "gated": false
+      },
+      {
+        "mesh": "T250k_3",
+        "model": "small_seed1337",
+        "file": "playground/_output/140_tiled_light_lists_counted/full/04_export/T250k_3/small_seed1337.mlp",
+        "model_sha256": "dfce575087d0f22f24865163d4643ca01d030b3416e18c665074a485e8f99249",
+        "arm": "table_net_seed1337",
+        "gated": false
+      },
+      {
+        "mesh": "T250k_3",
+        "model": "small_seed2024",
+        "file": "playground/_output/140_tiled_light_lists_counted/full/04_export/T250k_3/small_seed2024.mlp",
+        "model_sha256": "83408674d23f7149d5695dc498c59128a31c3019d510dce6be95a6a644d4bcf8",
+        "arm": "table_net_seed2024",
+        "gated": false
+      },
+      {
+        "mesh": "T250k_3",
+        "model": "small_seed7",
+        "file": "playground/_output/140_tiled_light_lists_counted/full/04_export/T250k_3/small_seed7.mlp",
+        "model_sha256": "dfd1245afc4e7544be9d59309609338410e0a71e66bafc2e624fe66a35c1b589",
+        "arm": "table_net_seed7",
+        "gated": false
+      },
+      {
+        "mesh": "T250k_2",
+        "model": "small_seed1337",
+        "file": "playground/_output/140_tiled_light_lists_counted/full/04_export/T250k_2/small_seed1337.mlp",
+        "model_sha256": "ebef4d3f6b3dea45850ee920253d855265b9a64d19a6ea13eb89c77916ad0b35",
+        "arm": "table_net_seed1337",
+        "gated": false
+      },
+      {
+        "mesh": "T250k_2",
+        "model": "small_seed2024",
+        "file": "playground/_output/140_tiled_light_lists_counted/full/04_export/T250k_2/small_seed2024.mlp",
+        "model_sha256": "10b5d6543bb40a157bff03f907c2089179b35898470ff444cbf1de639227fde9",
+        "arm": "table_net_seed2024",
+        "gated": false
+      },
+      {
+        "mesh": "T250k_2",
+        "model": "small_seed7",
+        "file": "playground/_output/140_tiled_light_lists_counted/full/04_export/T250k_2/small_seed7.mlp",
+        "model_sha256": "45d84b5925c5f13c3057347cb6b232d8667e960b2ca25486d5c2193dfdedbdd8",
+        "arm": "table_net_seed7",
+        "gated": false
+      },
+      {
+        "mesh": "T250k_1",
+        "model": "small_seed1337",
+        "file": "playground/_output/140_tiled_light_lists_counted/full/04_export/T250k_1/small_seed1337.mlp",
+        "model_sha256": "8901d647ef96e3820b4e7a064845a71456e470ebf993584810bcab766a0976dd",
+        "arm": "table_net_seed1337",
+        "gated": false
+      },
+      {
+        "mesh": "T250k_1",
+        "model": "small_seed2024",
+        "file": "playground/_output/140_tiled_light_lists_counted/full/04_export/T250k_1/small_seed2024.mlp",
+        "model_sha256": "c88ff76c233f7ffafca52319f4cf2e5481f2cf288750aed3103da58ced2b85cc",
+        "arm": "table_net_seed2024",
+        "gated": false
+      },
+      {
+        "mesh": "T250k_1",
+        "model": "small_seed7",
+        "file": "playground/_output/140_tiled_light_lists_counted/full/04_export/T250k_1/small_seed7.mlp",
+        "model_sha256": "89d3f938bb55c805c45a859ecbc19f52a1a2facc247487081b845deaf6f81d35",
+        "arm": "table_net_seed7",
+        "gated": false
+      },
+      {
+        "mesh": "T500k_3",
+        "model": "small_seed1337",
+        "file": "playground/_output/140_tiled_light_lists_counted/full/04_export/T500k_3/small_seed1337.mlp",
+        "model_sha256": "6bc0be73c66495df3964d62b4b9ed3b9d7011fe951b37c62130e4bf0439dbc04",
+        "arm": "table_net_seed1337",
+        "gated": false
+      },
+      {
+        "mesh": "T500k_3",
+        "model": "small_seed2024",
+        "file": "playground/_output/140_tiled_light_lists_counted/full/04_export/T500k_3/small_seed2024.mlp",
+        "model_sha256": "7c47d9a30fb63dfdd2c4d70ab4501524751b3ccd30dca60131008f7ceef4491a",
+        "arm": "table_net_seed2024",
+        "gated": false
+      },
+      {
+        "mesh": "T500k_3",
+        "model": "small_seed7",
+        "file": "playground/_output/140_tiled_light_lists_counted/full/04_export/T500k_3/small_seed7.mlp",
+        "model_sha256": "d853ce23de68fd6137c6e8364a09944ff1e7ce8a22e41a8aae5f01117ee69ccc",
+        "arm": "table_net_seed7",
+        "gated": false
+      },
+      {
+        "mesh": "T500k_1",
+        "model": "small_seed1337",
+        "file": "playground/_output/140_tiled_light_lists_counted/full/04_export/T500k_1/small_seed1337.mlp",
+        "model_sha256": "972e5b3beb10a09a45173fff7e76744a4b8c7620bd1d7348043887b8f0f298c6",
+        "arm": "table_net_seed1337",
+        "gated": false
+      },
+      {
+        "mesh": "T500k_1",
+        "model": "small_seed2024",
+        "file": "playground/_output/140_tiled_light_lists_counted/full/04_export/T500k_1/small_seed2024.mlp",
+        "model_sha256": "302b85d5c83d14917be902cedc0b04affca34909654538b8c1d12d82a11a82d9",
+        "arm": "table_net_seed2024",
+        "gated": false
+      },
+      {
+        "mesh": "T500k_1",
+        "model": "small_seed7",
+        "file": "playground/_output/140_tiled_light_lists_counted/full/04_export/T500k_1/small_seed7.mlp",
+        "model_sha256": "79d0919807a30fadd88b3f26739f05c10305ecaefbce654375f27a72419a6f15",
+        "arm": "table_net_seed7",
+        "gated": false
+      },
+      {
+        "mesh": "T500k_2",
+        "model": "small_seed1337",
+        "file": "playground/_output/140_tiled_light_lists_counted/full/04_export/T500k_2/small_seed1337.mlp",
+        "model_sha256": "a50c34870fd25228263c587f00d3af9d873cc30b96c3d54033116096fdfd3839",
+        "arm": "table_net_seed1337",
+        "gated": false
+      },
+      {
+        "mesh": "T500k_2",
+        "model": "small_seed2024",
+        "file": "playground/_output/140_tiled_light_lists_counted/full/04_export/T500k_2/small_seed2024.mlp",
+        "model_sha256": "32a8308a96977874b94524bd6d8dc4f7a752e72a2d7b78dc30d1d2a6f104268b",
+        "arm": "table_net_seed2024",
+        "gated": false
+      },
+      {
+        "mesh": "T500k_2",
+        "model": "small_seed7",
+        "file": "playground/_output/140_tiled_light_lists_counted/full/04_export/T500k_2/small_seed7.mlp",
+        "model_sha256": "25dbc5c40c92bae58bfaf18ff7b7b708e909f2a79cc51ffc5f8cab5b39dd32c6",
+        "arm": "table_net_seed7",
+        "gated": false
+      }
+    ]
+  }
+}

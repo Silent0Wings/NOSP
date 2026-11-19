@@ -1,0 +1,257 @@
+{
+  "fingerprint": "a4f226d090cb8e5c",
+  "config_fingerprint": "f3af4dd1075f4152",
+  "stages": {
+    "build": {
+      "outputs": {
+        "tool": "build-variants/x156/bin/nosp_x156_walk_time.exe",
+        "tool_sha256": "1f1de1796f7d24d9d2b550bcf14ddb39b13fd445d5dc1784a706f0bbe8716265"
+      },
+      "seconds": 3.3,
+      "metrics": {},
+      "code_sha256": "4d6a6f9a851231e270858130c5b02cb45d0ce16ae1a88734862b4d7b46e43ac0",
+      "resume_sha256": "49a651837d48ad1a4bfbf650a856e201b71836b927e0dbcd47a1f441a47a8828",
+      "finished_utc": "2026-11-18T21:41:22+00:00",
+      "binaries": [
+        {
+          "path": "build-variants/x156/bin/nosp_x156_walk_time.exe",
+          "sha256": "1f1de1796f7d24d9d2b550bcf14ddb39b13fd445d5dc1784a706f0bbe8716265",
+          "stage": "build"
+        }
+      ],
+      "paused_s": 0.0
+    },
+    "poses": {
+      "outputs": {
+        "poses": {
+          "bunny": {
+            "poses": "02_poses/bunny/poses.csv",
+            "views_file": "02_poses/bunny/views.txt",
+            "chosen": {
+              "interleaved": [
+                0,
+                10,
+                20,
+                35,
+                45,
+                55
+              ],
+              "cap_holdout": [
+                8,
+                18,
+                28,
+                39,
+                49,
+                59
+              ]
+            },
+            "views": 12
+          },
+          "dragon_res4": {
+            "poses": "02_poses/dragon_res4/poses.csv",
+            "views_file": "02_poses/dragon_res4/views.txt",
+            "chosen": {
+              "interleaved": [
+                0,
+                10,
+                20,
+                35,
+                45,
+                55
+              ],
+              "cap_holdout": [
+                8,
+                18,
+                28,
+                39,
+                49,
+                59
+              ]
+            },
+            "views": 12
+          },
+          "dragon_res3": {
+            "poses": "02_poses/dragon_res3/poses.csv",
+            "views_file": "02_poses/dragon_res3/views.txt",
+            "chosen": {
+              "interleaved": [
+                0,
+                10,
+                20,
+                35,
+                45,
+                55
+              ],
+              "cap_holdout": [
+                8,
+                18,
+                28,
+                39,
+                49,
+                59
+              ]
+            },
+            "views": 12
+          }
+        }
+      },
+      "seconds": 0.3,
+      "metrics": {},
+      "code_sha256": "4d6a6f9a851231e270858130c5b02cb45d0ce16ae1a88734862b4d7b46e43ac0",
+      "resume_sha256": "49a651837d48ad1a4bfbf650a856e201b71836b927e0dbcd47a1f441a47a8828",
+      "finished_utc": "2026-11-18T21:41:23+00:00",
+      "binaries": [
+        {
+          "path": "build/bin/nosp_datagen.exe",
+          "sha256": "425c141c75cae0891210c0655d7541c44fc77960fe026352b7f8d1ae41872875",
+          "stage": "poses"
+        }
+      ],
+      "paused_s": 0.0
+    },
+    "estimate": {
+      "outputs": {
+        "estimate": null
+      },
+      "seconds": 0.0,
+      "metrics": {},
+      "code_sha256": "4d6a6f9a851231e270858130c5b02cb45d0ce16ae1a88734862b4d7b46e43ac0",
+      "resume_sha256": "49a651837d48ad1a4bfbf650a856e201b71836b927e0dbcd47a1f441a47a8828",
+      "finished_utc": "2026-11-18T21:41:23+00:00",
+      "binaries": [],
+      "paused_s": 0.0
+    },
+    "measure": {
+      "outputs": {
+        "measured": {
+          "bunny/A": {
+            "dir": "04_measure/bunny_A",
+            "mesh": "bunny",
+            "config": "A",
+            "core_used": 4,
+            "config_core": 2,
+            "views": 12,
+            "structures": 8,
+            "warmup": 2,
+            "repeats": 15,
+            "measure_seconds": 4.2490997,
+            "build_seconds": 0.0268899
+          },
+          "bunny/B": {
+            "dir": "04_measure/bunny_B",
+            "mesh": "bunny",
+            "config": "B",
+            "core_used": 4,
+            "config_core": 2,
+            "views": 12,
+            "structures": 8,
+            "warmup": 2,
+            "repeats": 15,
+            "measure_seconds": 4.2246485,
+            "build_seconds": 0.0282318
+          },
+          "dragon_res4/B": {
+            "dir": "04_measure/dragon_res4_B",
+            "mesh": "dragon_res4",
+            "config": "B",
+            "core_used": 4,
+            "config_core": 2,
+            "views": 12,
+            "structures": 8,
+            "warmup": 2,
+            "repeats": 15,
+            "measure_seconds": 4.2777057,
+            "build_seconds": 0.0822454
+          },
+          "dragon_res3/B": {
+            "dir": "04_measure/dragon_res3_B",
+            "mesh": "dragon_res3",
+            "config": "B",
+            "core_used": 4,
+            "config_core": 2,
+            "views": 12,
+            "structures": 8,
+            "warmup": 2,
+            "repeats": 15,
+            "measure_seconds": 4.7460238,
+            "build_seconds": 0.281685
+          }
+        }
+      },
+      "seconds": 18.0,
+      "metrics": {
+        "measure_seconds_bunny_A": 4.2,
+        "measure_seconds_bunny_B": 4.2,
+        "measure_seconds_dragon_res4_B": 4.3,
+        "measure_seconds_dragon_res3_B": 4.7
+      },
+      "code_sha256": "4d6a6f9a851231e270858130c5b02cb45d0ce16ae1a88734862b4d7b46e43ac0",
+      "resume_sha256": "49a651837d48ad1a4bfbf650a856e201b71836b927e0dbcd47a1f441a47a8828",
+      "finished_utc": "2026-11-18T21:41:41+00:00",
+      "binaries": [
+        {
+          "path": "build-variants/x156/bin/nosp_x156_walk_time.exe",
+          "sha256": "1f1de1796f7d24d9d2b550bcf14ddb39b13fd445d5dc1784a706f0bbe8716265",
+          "stage": "measure"
+        }
+      ],
+      "paused_s": 0.0
+    },
+    "score": {
+      "outputs": {
+        "scores": "05_score/scores.json",
+        "walk_table": "05_score/walk_table.csv"
+      },
+      "seconds": 0.1,
+      "metrics": {
+        "structures_not_timed_bunny_A": 0.0,
+        "views_missing_bunny_A": 0.0,
+        "hit_mismatch_bunny_A": 0.0,
+        "aa_abs_error_bunny_A": 0.001822449,
+        "counted_best_is_fastest_share_bunny_A": 0.583333,
+        "time_oracle_ratio_split_half_bunny_A": 1.000089,
+        "structures_not_timed_bunny_B": 0.0,
+        "views_missing_bunny_B": 0.0,
+        "hit_mismatch_bunny_B": 0.0,
+        "aa_abs_error_bunny_B": 0.008183162,
+        "counted_best_is_fastest_share_bunny_B": 0.166667,
+        "time_oracle_ratio_split_half_bunny_B": 0.995915,
+        "structures_not_timed_dragon_res4_B": 0.0,
+        "views_missing_dragon_res4_B": 0.0,
+        "hit_mismatch_dragon_res4_B": 0.0,
+        "aa_abs_error_dragon_res4_B": 0.003632197,
+        "counted_best_is_fastest_share_dragon_res4_B": 0.5,
+        "time_oracle_ratio_split_half_dragon_res4_B": 0.992689,
+        "structures_not_timed_dragon_res3_B": 0.0,
+        "views_missing_dragon_res3_B": 0.0,
+        "hit_mismatch_dragon_res3_B": 0.0,
+        "aa_abs_error_dragon_res3_B": 0.000644373,
+        "counted_best_is_fastest_share_dragon_res3_B": 0.75,
+        "time_oracle_ratio_split_half_dragon_res3_B": 0.99875
+      },
+      "code_sha256": "4d6a6f9a851231e270858130c5b02cb45d0ce16ae1a88734862b4d7b46e43ac0",
+      "resume_sha256": "49a651837d48ad1a4bfbf650a856e201b71836b927e0dbcd47a1f441a47a8828",
+      "finished_utc": "2026-11-18T21:41:42+00:00",
+      "binaries": [],
+      "paused_s": 0.0
+    },
+    "summary": {
+      "outputs": {
+        "_decision": {
+          "verdict": "PASS",
+          "passed": 4,
+          "total": 4,
+          "report": "06_summary/gate_summary.md",
+          "detail": "every mesh x config must satisfy structures_not_timed == 0 and views_missing == 0 and hit_mismatch == 0 and aa_abs_error <= 0.01: 4/4 pass; Gate DECLARED: confirmed by the owner 2026-11-18 (multiple choice) (plan_structure_walk_time_check.md section 3)"
+        }
+      },
+      "seconds": 0.0,
+      "metrics": {},
+      "code_sha256": "4d6a6f9a851231e270858130c5b02cb45d0ce16ae1a88734862b4d7b46e43ac0",
+      "resume_sha256": "49a651837d48ad1a4bfbf650a856e201b71836b927e0dbcd47a1f441a47a8828",
+      "finished_utc": "2026-11-18T21:41:43+00:00",
+      "binaries": [],
+      "paused_s": 0.0
+    }
+  }
+}

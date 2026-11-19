@@ -1,0 +1,100 @@
+{
+  "facts": {
+    "cpu": "AMD Ryzen 9 5900HS with Radeon Graphics",
+    "cores": 8,
+    "threads": 16,
+    "ram_gb": 31.4,
+    "os": "Microsoft Windows 11 Pro 10.0.26200",
+    "gpus": [
+      {
+        "name": "Meta Virtual Monitor",
+        "driver": "11.1.45.729"
+      },
+      {
+        "name": "NVIDIA GeForce RTX 3080 Laptop GPU",
+        "driver": "32.0.16.1088"
+      },
+      {
+        "name": "AMD Radeon(TM) Graphics",
+        "driver": "31.0.21924.61"
+      }
+    ],
+    "battery_status": 2,
+    "power_plan": "Performance",
+    "cpu_perf_pct": 110.6,
+    "cpu_temp_c": null,
+    "nvidia": {
+      "name": "NVIDIA GeForce RTX 3080 Laptop GPU",
+      "pstate": "P0",
+      "temp_c": "59",
+      "clock_mhz": "1245 MHz",
+      "clock_max_mhz": "2100 MHz",
+      "event_reasons": "0x0000000000000001",
+      "slowdown": []
+    },
+    "load": {
+      "utc": "2026-11-07T22:06:17Z",
+      "foreign_pct": 7.5,
+      "top": [
+        {
+          "name": "grep",
+          "pid": 5696,
+          "core_pct": 91.5,
+          "cmd": "\"C:\\Program Files\\Git\\usr\\bin\\grep.exe\" -rn session-modes.get\\|session-modes\\.get jacket upstream/packages --include=*.ts --include=*.tsx"
+        },
+        {
+          "name": "chrome",
+          "pid": 38688,
+          "core_pct": 10.1,
+          "cmd": "\"C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe\" --type=gpu-process --gpu-recent-crash-count=0 --headless=new --noerrdialogs --user-data-dir=\"C:\\Users\\Gi"
+        },
+        {
+          "name": "claude",
+          "pid": 19184,
+          "core_pct": 6.2,
+          "cmd": "c:\\Users\\Gica\\.antigravity-ide\\extensions\\anthropic.claude-code-2.1.311\\resources\\native-binary\\claude.exe --output-format stream-json --verbose --input-format "
+        },
+        {
+          "name": "chrome",
+          "pid": 21264,
+          "core_pct": 4.7,
+          "cmd": "\"C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe\" --headless=new --remote-debugging-port=9333 --user-data-dir=C:\\Users\\Gica\\AppData\\Local\\Temp\\claude\\c--U"
+        },
+        {
+          "name": "Antigravity IDE",
+          "pid": 19816,
+          "core_pct": 3.1,
+          "cmd": "\"C:\\Users\\Gica\\AppData\\Local\\Programs\\Antigravity IDE\\Antigravity IDE.exe\" --type=gpu-process --user-data-dir=\"C:\\Users\\Gica\\AppData\\Roaming\\Antigravity IDE\" --"
+        }
+      ]
+    },
+    "collected_utc": "2026-11-07T22:06:18+00:00"
+  },
+  "checks": [
+    {
+      "id": "P1 machine",
+      "status": "PASS",
+      "detail": "amd-5900hs-laptop (AMD Ryzen 9 5900HS with Radeon Graphics)"
+    },
+    {
+      "id": "P2 gpu",
+      "status": "WARN",
+      "detail": "hybrid machine (NVIDIA GeForce RTX 3080 Laptop GPU, AMD Radeon(TM) Graphics): pass --expect-gpu and check the report's renderer line"
+    },
+    {
+      "id": "P3 power",
+      "status": "PASS",
+      "detail": "AC (BatteryStatus 2); plan Performance = registry"
+    },
+    {
+      "id": "P4 load",
+      "status": "PASS",
+      "detail": "foreign CPU load 7.5 % (limit 8 %, provisional); top: grep 91.5 % of a core, chrome 10.1 % of a core, claude 6.2 % of a core"
+    },
+    {
+      "id": "P6 thermal",
+      "status": "PASS",
+      "detail": "NVIDIA P0 59 C 1245 MHz of 2100 MHz, reasons 0x0000000000000001; CPU performance 110.6 % of base, CPU temperature unreadable (needs admin)"
+    }
+  ]
+}

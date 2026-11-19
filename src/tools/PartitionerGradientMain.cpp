@@ -24,12 +24,16 @@
 #include "nosp/camera/OrbitRig.hpp"
 #include "nosp/render/FrustumExtractor.hpp"
 #include "nosp/render/MeshAsset.hpp"
+#include "nosp/spatial/DepthAudit.hpp"
+#include "nosp/spatial/DepthLadder.hpp"
 #include "nosp/spatial/FrustumCellLayout.hpp"
+#include "nosp/spatial/GradientRecordsV2.hpp"
 #include "nosp/spatial/GradientCellLayout.hpp"
 #include "nosp/spatial/GradientTournament.hpp"
 #include "nosp/spatial/MeshChunkLayout.hpp"
 #include "nosp/spatial/PartitionConfigSchema.hpp"
 #include "nosp/spatial/PartitionerGradientLabeler.hpp"
+#include "nosp/math/Crc32.hpp"
 
 #include <algorithm>
 #include <atomic>
@@ -40,6 +44,8 @@
 #include <filesystem>
 #include <fstream>
 #include <iostream>
+#include <iterator>
+#include <limits>
 #include <memory>
 #include <sstream>
 #include <span>
@@ -126,16 +132,7 @@ struct CellLabelDisk {
 }
 
 [[nodiscard]] std::uint32_t Crc32(const void* data, std::size_t size) {
-    const auto* bytes = static_cast<const unsigned char*>(data);
-    std::uint32_t crc = 0xFFFFFFFFu;
-    for (std::size_t i = 0; i < size; ++i) {
-        crc ^= bytes[i];
-        for (int bit = 0; bit < 8; ++bit) {
-            const std::uint32_t mask = (crc & 1u) ? 0xEDB88320u : 0u;
-            crc = (crc >> 1) ^ mask;
-        }
-    }
-    return ~crc;
+    return ::nosp::math::Crc32(data, size);
 }
 
 void WriteAll(std::ofstream& out, const void* data, std::size_t size) {
@@ -184,6 +181,8 @@ struct Options {
     std::uint32_t threads = 1;                       ///< Pose-parallel workers; output order is fixed
     bool tournament = false;
     bool smoke = false;
+    bool pairs = false;              ///< --pairs: (entrant, rung) pair slots, records v2
+    fs::path depthAuditDir;          ///< --depth-audit DIR: Gate D over a v2 collection
     GradientConfig config{};
 };
 
@@ -249,6 +248,12 @@ struct Options {
             }
         } else if (arg == "--smoke") {
             options.smoke = true;
+        } else if (arg == "--pairs") {
+            options.pairs = true;
+        } else if (arg == "--depth-audit") {
+            std::string value;
+            if (!next(value)) return false;
+            options.depthAuditDir = value;
         } else if (arg == "--radius-scales") {
             std::string value;
             if (!next(value)) return false;
@@ -309,6 +314,10 @@ struct Options {
                 << "  --seed N                                            framework relaxation seed\n"
                 << "  --slice-range <sphere|exact>                        frustum-cell depth range (default sphere)\n"
                 << "  --smoke                                             tiny collection (wiring check)\n"
+                << "  --pairs                                             label (entrant, depth rung) pair slots; writes records v2\n"
+                << "                                                      (without it: v1, unchanged)\n"
+                << "  --depth-audit DIR                                   Gate D over a --pairs collection; writes\n"
+                << "                                                      depth_audit_W_*.md/json (to --out, default DIR)\n"
                 << "  --tournament DIR [DIR ...]                          run Gate 1 over collected dirs\n"
                 << "  --baseline DIR                                      tournament: whole-view collection over the\n"
                 << "                                                      same poses/bucket; global best taken from it\n\n"
@@ -320,6 +329,154 @@ struct Options {
         }
     }
     return true;
+}
+
+// ---- --pairs: (entrant, rung) pair slots (records v2) ------------------------
+
+/// The pair-slot plan: which (entrant, rung) slots exist and what they mean.
+/// Built from the depth ladders (DepthLadder.hpp) BEFORE the bucket, because a
+/// rung that builds a tree identical to its predecessor's collapses into it and
+/// gets no slot. Only entrants whose every rung exports today (BruteForce,
+/// FlatBvhSah, PcaOriented) are kept; the rest are listed with the exporter's
+/// reason and never given a slot.
+struct PairPlan {
+    std::vector<nosp::spatial::BucketSlotSpec> specs;  ///< One per slot, entrant id then rung
+    std::vector<std::uint16_t> slotEntrantIdx;         ///< Index into `ladders`
+    std::vector<std::uint16_t> slotRung;               ///< Ladder rung index
+    std::vector<std::uint16_t> slotRequested;
+    std::vector<std::uint16_t> slotEffective;
+    std::vector<std::uint8_t> slotDefault;             ///< 1 = the Phase 1 setting
+    std::vector<nosp::spatial::EntrantLadder> ladders; ///< Kept entrants, ascending id
+    std::vector<std::string> excluded;                 ///< "name: reason"
+};
+
+[[nodiscard]] PairPlan BuildPairPlan(std::span<const nosp::spatial::Triangle> triangles,
+                                     const nosp::spatial::PartitionConfig& cfg, bool smoke) {
+    using namespace nosp::spatial;
+    PairPlan plan;
+    std::vector<BoundingBox> boxes;
+    ComputeTriangleBounds(triangles, boxes);
+    ExportInputs base{};
+    base.triangles = triangles;
+    base.objectBoxes = boxes;
+    base.bucketSize = cfg.bucketSize;
+    base.maxDepth = cfg.maxDepth;
+    base.binCount = cfg.binCount;
+    base.traversalCost = cfg.traversalCost;
+    base.intersectionCost = cfg.intersectionCost;
+
+    for (EntrantLadder ladder : DefaultLadders(cfg)) {
+        if (smoke && ladder.rungs.size() > 2) {
+            // Wiring check: the default rung plus one neighbour (the lowest rung, or
+            // the second one when the default IS the lowest).
+            const std::uint16_t keepA = ladder.defaultRung;
+            const std::uint16_t keepB = (keepA == 0) ? 1 : 0;
+            std::vector<DepthRung> trimmed;
+            std::uint16_t newDefault = 0;
+            for (std::uint16_t i = 0; i < ladder.rungs.size(); ++i) {
+                if (i != keepA && i != keepB) continue;
+                if (i == keepA) newDefault = static_cast<std::uint16_t>(trimmed.size());
+                DepthRung r;
+                r.requested = ladder.rungs[i].requested;
+                trimmed.push_back(r);
+            }
+            ladder.rungs = std::move(trimmed);
+            ladder.defaultRung = newDefault;
+        }
+        const std::uint32_t built = MeasureLadder(ladder, base);
+        if (built != ladder.rungs.size()) {
+            plan.excluded.push_back(std::string(EntrantName(ladder.entrantId)) + ": " +
+                                    (ladder.exportNote.empty() ? "not exportable" : ladder.exportNote));
+            continue;
+        }
+        std::uint16_t defaultSlotRung = ladder.defaultRung;
+        while (defaultSlotRung > 0 && ladder.rungs[defaultSlotRung].collapsedIntoPrevious) {
+            --defaultSlotRung;
+        }
+        const std::uint16_t entrantIdx = static_cast<std::uint16_t>(plan.ladders.size());
+        for (std::uint16_t r = 0; r < ladder.rungs.size(); ++r) {
+            const DepthRung& rung = ladder.rungs[r];
+            if (rung.collapsedIntoPrevious) continue;
+            BucketSlotSpec spec{};
+            spec.entrantId = ladder.entrantId;
+            spec.bucketSize = cfg.bucketSize; // the leaf size MeasureLadder measured with
+            spec.maxDepth = (ladder.knob == DepthKnob::MaxDepth) ? rung.requested : 0;
+            spec.label = std::string(EntrantName(ladder.entrantId));
+            if (ladder.knob != DepthKnob::None) spec.label += "-d" + std::to_string(rung.requested);
+            plan.specs.push_back(std::move(spec));
+            plan.slotEntrantIdx.push_back(entrantIdx);
+            plan.slotRung.push_back(r);
+            plan.slotRequested.push_back(rung.requested);
+            plan.slotEffective.push_back(rung.effectiveDepth);
+            plan.slotDefault.push_back(r == defaultSlotRung ? 1u : 0u);
+        }
+        plan.ladders.push_back(std::move(ladder));
+    }
+    return plan;
+}
+
+/// bestRungPerEntrant for one cell, one workload: per kept entrant, the ladder
+/// rung of its cheapest slot (strict `<`, so ties go to the lower slot / rung).
+void BestRungsForCell(const GradientPoseRecord& record, const PairPlan& plan,
+                      const PartitionerGradientLabeler& labeler, std::uint32_t cell, bool ray,
+                      std::uint8_t* out) {
+    const std::size_t slots = plan.specs.size();
+    const std::size_t entrants = plan.ladders.size();
+    std::vector<double> best(entrants, std::numeric_limits<double>::infinity());
+    for (std::size_t e = 0; e < entrants; ++e) out[e] = 0;
+    for (std::size_t slot = 0; slot < slots; ++slot) {
+        const CellCounts& c = record.counts[cell * slots + slot];
+        const double cost = ray ? labeler.RayCost(c, record.overhead[cell])
+                                : labeler.CullCost(c, record.overhead[cell]);
+        const std::uint16_t e = plan.slotEntrantIdx[slot];
+        if (cost < best[e]) {
+            best[e] = cost;
+            out[e] = static_cast<std::uint8_t>(plan.slotRung[slot]);
+        }
+    }
+}
+
+namespace v2 = nosp::spatial::records;
+
+void FillHeaderV2(v2::RecordHeaderV2& h, const RecordHeader& common, const PairPlan& plan,
+                  const std::vector<std::string>& labels,
+                  const std::vector<std::size_t>& slotMemory) {
+    std::memset(&h, 0, sizeof(h));
+    std::memcpy(h.magic, common.magic, sizeof(h.magic));
+    h.version = v2::kVersionPairs;
+    h.variant = common.variant;
+    h.cellCount = common.cellCount;
+    h.slotCount = common.slotCount;
+    h.poseCount = common.poseCount;
+    h.levelCount = common.levelCount;
+    h.directions = common.directions;
+    h.rays = common.rays;
+    h.lookOffsetCount = common.lookOffsetCount;
+    h.lookAzimuths = common.lookAzimuths;
+    h.ct = common.ct;
+    h.ci = common.ci;
+    h.cn = common.cn;
+    h.co = common.co;
+    h.meshHash = common.meshHash;
+    for (std::size_t i = 0; i < kMaxLevels; ++i) h.radiusScales[i] = common.radiusScales[i];
+    h.entrantCount = static_cast<std::uint32_t>(plan.ladders.size());
+    for (std::size_t e = 0; e < plan.ladders.size() && e < v2::kMaxEntrants; ++e) {
+        const nosp::spatial::EntrantLadder& l = plan.ladders[e];
+        h.entrantIds[e] = l.entrantId;
+        h.entrantKnob[e] = static_cast<std::uint16_t>(l.knob);
+        h.entrantDefaultRung[e] = l.defaultRung;
+        h.entrantRungCount[e] = static_cast<std::uint16_t>(l.rungs.size());
+    }
+    for (std::size_t s = 0; s < plan.specs.size() && s < v2::kMaxPairSlots; ++s) {
+        std::snprintf(h.slotLabels[s], sizeof(h.slotLabels[s]), "%s", labels[s].c_str());
+        h.slotEntrantIds[s] = plan.specs[s].entrantId;
+        h.slotRung[s] = plan.slotRung[s];
+        h.slotRequested[s] = plan.slotRequested[s];
+        h.slotEffectiveDepth[s] = plan.slotEffective[s];
+        h.slotFlags[s] = static_cast<std::uint16_t>(
+            v2::kSlotFlagMeasured | (plan.slotDefault[s] ? v2::kSlotFlagDefaultRung : 0u));
+        h.slotMemoryBytes[s] = slotMemory[s];
+    }
 }
 
 /// The one workload list a `--workload` value selects.
@@ -373,17 +530,27 @@ struct Options {
     }
 
     const nosp::spatial::PartitionConfig partitionCfg{};
+    PairPlan pairPlan;
+    if (options.pairs) pairPlan = BuildPairPlan(triangles, partitionCfg, options.smoke);
     const std::span<const nosp::spatial::BucketSlotSpec> specs =
-        nosp::spatial::PartitionerBucket::DefaultSpecs();
+        options.pairs ? std::span<const nosp::spatial::BucketSlotSpec>(pairPlan.specs)
+                      : nosp::spatial::PartitionerBucket::DefaultSpecs();
     PartitionerGradientLabeler labeler(triangles, *layout, partitionCfg, specs, config);
 
     if (labeler.SlotCount() == 0) {
         std::cerr << "bucket has no exportable structure: nothing can be labeled\n";
         return 1;
     }
-    if (labeler.SlotCount() > kMaxSlots) {
-        std::cerr << "bucket has " << labeler.SlotCount() << " slots > " << kMaxSlots
-                  << ": raise kMaxSlots and the record layout together\n";
+    const std::size_t slotLimit = options.pairs ? v2::kMaxPairSlots : kMaxSlots;
+    if (labeler.SlotCount() > slotLimit) {
+        std::cerr << "bucket has " << labeler.SlotCount() << " slots > " << slotLimit
+                  << ": raise the slot limit and the record layout together\n";
+        return 1;
+    }
+    if (options.pairs && (labeler.SlotCount() != pairPlan.specs.size() ||
+                          pairPlan.ladders.size() > v2::kMaxEntrants)) {
+        std::cerr << "a pair slot failed to build or validate (" << labeler.SlotCount() << " of "
+                  << pairPlan.specs.size() << "): refusing to write a partial pair table\n";
         return 1;
     }
 
@@ -512,8 +679,20 @@ struct Options {
             std::snprintf(header.slotLabels[i], sizeof(header.slotLabels[i]), "%s", labels[i].c_str());
             header.slotEntrantIds[i] = entrantIds[i];
         }
-        const auto* raw = reinterpret_cast<const unsigned char*>(&header);
-        bytes.insert(bytes.end(), raw, raw + sizeof(header));
+        if (options.pairs) {
+            std::vector<std::size_t> slotMemory;
+            for (const nosp::spatial::BucketEntry& entry : labeler.Bucket().Entries()) {
+                slotMemory.push_back(entry.memoryBytes);
+            }
+            v2::RecordHeaderV2 header2{};
+            FillHeaderV2(header2, header, pairPlan,
+                         std::vector<std::string>(labels.begin(), labels.end()), slotMemory);
+            const auto* raw2 = reinterpret_cast<const unsigned char*>(&header2);
+            bytes.insert(bytes.end(), raw2, raw2 + sizeof(header2));
+        } else {
+            const auto* raw = reinterpret_cast<const unsigned char*>(&header);
+            bytes.insert(bytes.end(), raw, raw + sizeof(header));
+        }
     }
 
     {
@@ -554,6 +733,17 @@ struct Options {
                 CellLabelDisk d{ l.winner, l.tieMask, l.marginPct, l.oracleCost };
                 const auto* q = reinterpret_cast<const unsigned char*>(&d);
                 tail.insert(tail.end(), q, q + sizeof(d));
+            }
+            if (options.pairs) {
+                // bestRungPerEntrant: W_ray table then W_cull table, [cell][entrant].
+                const std::size_t entrants = pairPlan.ladders.size();
+                std::vector<std::uint8_t> best(entrants);
+                for (const bool ray : { true, false }) {
+                    for (std::uint32_t cell = 0; cell < layout->CellCount(); ++cell) {
+                        BestRungsForCell(record, pairPlan, labeler, cell, ray, best.data());
+                        tail.insert(tail.end(), best.begin(), best.end());
+                    }
+                }
             }
         }
         bytes.insert(bytes.end(), tail.begin(), tail.end());
@@ -678,6 +868,9 @@ struct Options {
         std::ofstream manifest(options.out / "manifest.json", std::ios::trunc);
         manifest << "{\n";
         manifest << "  \"tool\": \"nosp_partitioner_gradient\",\n";
+        if (options.pairs) {
+            manifest << "  \"recordsVersion\": 2,\n  \"pairs\": true,\n  \"pairsLadders\": \"ladders.json\",\n";
+        }
         manifest << "  \"stage\": \"variant collection (Gate 1 inputs)\",\n";
         manifest << "  \"variant\": \"" << options.variant << "\",\n";
         if (options.variant == "mesh-chunks") {
@@ -750,6 +943,42 @@ struct Options {
         manifest << "  \"recordsFile\": \"records.bin\"\n}\n";
     }
 
+    if (options.pairs) {
+        std::ofstream lad(options.out / "ladders.json", std::ios::trunc);
+        lad << "{\n  \"recordsVersion\": 2,\n  \"smoke\": " << (options.smoke ? "true" : "false")
+            << ",\n  \"entrants\": [\n";
+        for (std::size_t e = 0; e < pairPlan.ladders.size(); ++e) {
+            const nosp::spatial::EntrantLadder& l = pairPlan.ladders[e];
+            lad << "    {\"entrantId\": " << l.entrantId << ", \"name\": \""
+                << nosp::spatial::EntrantName(l.entrantId) << "\", \"knob\": \""
+                << nosp::spatial::DepthKnobName(l.knob) << "\", \"defaultRung\": " << l.defaultRung
+                << ", \"reason\": \"" << JsonEscape(l.reason) << "\", \"rungs\": [";
+            for (std::size_t r = 0; r < l.rungs.size(); ++r) {
+                const nosp::spatial::DepthRung& rung = l.rungs[r];
+                lad << "{\"requested\": " << rung.requested << ", \"effectiveDepth\": "
+                    << rung.effectiveDepth << ", \"collapsedIntoPrevious\": "
+                    << (rung.collapsedIntoPrevious ? "true" : "false") << "}"
+                    << (r + 1 == l.rungs.size() ? "" : ", ");
+            }
+            lad << "]}" << (e + 1 == pairPlan.ladders.size() ? "\n" : ",\n");
+        }
+        lad << "  ],\n  \"slots\": [\n";
+        for (std::size_t s = 0; s < pairPlan.specs.size(); ++s) {
+            lad << "    {\"slot\": " << s << ", \"label\": \"" << JsonEscape(pairPlan.specs[s].label)
+                << "\", \"entrantId\": " << pairPlan.specs[s].entrantId << ", \"rung\": "
+                << pairPlan.slotRung[s] << ", \"requested\": " << pairPlan.slotRequested[s]
+                << ", \"effectiveDepth\": " << pairPlan.slotEffective[s] << ", \"defaultRung\": "
+                << (pairPlan.slotDefault[s] ? "true" : "false") << "}"
+                << (s + 1 == pairPlan.specs.size() ? "\n" : ",\n");
+        }
+        lad << "  ],\n  \"excluded\": [\n";
+        for (std::size_t i = 0; i < pairPlan.excluded.size(); ++i) {
+            lad << "    \"" << JsonEscape(pairPlan.excluded[i]) << "\""
+                << (i + 1 == pairPlan.excluded.size() ? "\n" : ",\n");
+        }
+        lad << "  ]\n}\n";
+    }
+
     std::cout << "collected " << records.size() << " poses x " << layout->CellCount() << " cell(s) x "
               << labeler.SlotCount() << " slot(s); both workloads counted; "
               << seconds << " s\n";
@@ -817,6 +1046,11 @@ struct LoadedVariant {
     std::memcpy(&loaded.header, bytes.data(), sizeof(RecordHeader));
     if (std::memcmp(loaded.header.magic, kMagic, sizeof(kMagic)) != 0) {
         std::cerr << file << ": bad magic\n";
+        return loaded;
+    }
+    if (loaded.header.version != 1) {
+        std::cerr << file << ": records version " << loaded.header.version
+                  << " is not readable by --tournament (pair slots: use --depth-audit)\n";
         return loaded;
     }
     if (loaded.header.slotCount > kMaxSlots || loaded.header.levelCount > kMaxLevels) {
@@ -1013,12 +1247,137 @@ struct LoadedVariant {
     return 0;
 }
 
+/// --depth-audit DIR: Gate D (plan Stage 2 Item 3) over a records v2 directory,
+/// once per workload. Reads only records.bin (raw counters), so the verdict is
+/// recomputed from what the collection stored and nothing else.
+[[nodiscard]] int RunDepthAuditMode(const Options& options) {
+    const fs::path dir = options.depthAuditDir;
+    const fs::path file = fs::is_directory(dir) ? dir / "records.bin" : dir;
+    const fs::path outDir = options.out.empty() ? (fs::is_directory(dir) ? dir : dir.parent_path())
+                                                : options.out;
+    std::ifstream in(file, std::ios::binary);
+    if (!in) {
+        std::cerr << "missing " << file << "\n";
+        return 1;
+    }
+    std::vector<unsigned char> bytes((std::istreambuf_iterator<char>(in)), std::istreambuf_iterator<char>());
+    if (bytes.size() < sizeof(RecordHeader) + sizeof(std::uint32_t)) {
+        std::cerr << file << " is too small to be a record stream\n";
+        return 1;
+    }
+    std::uint32_t stored = 0;
+    std::memcpy(&stored, bytes.data() + bytes.size() - sizeof(stored), sizeof(stored));
+    if (Crc32(bytes.data(), bytes.size() - sizeof(stored)) != stored) {
+        std::cerr << file << ": CRC32 mismatch - the file is truncated or was edited\n";
+        return 1;
+    }
+    std::uint32_t version = 0;
+    std::memcpy(&version, bytes.data() + sizeof(kMagic), sizeof(version));
+    if (std::memcmp(bytes.data(), kMagic, sizeof(kMagic)) != 0) {
+        std::cerr << file << ": bad magic\n";
+        return 1;
+    }
+    if (version != v2::kVersionPairs) {
+        std::cerr << file << ": records version " << version
+                  << " has no pair slots; --depth-audit needs a --pairs collection (version 2)\n";
+        return 1;
+    }
+    if (bytes.size() < sizeof(v2::RecordHeaderV2) + sizeof(stored)) {
+        std::cerr << file << " is too small to be a v2 record stream\n";
+        return 1;
+    }
+    v2::RecordHeaderV2 h{};
+    std::memcpy(&h, bytes.data(), sizeof(h));
+    if (h.slotCount == 0 || h.slotCount > v2::kMaxPairSlots || h.cellCount == 0 ||
+        h.entrantCount == 0 || h.entrantCount > v2::kMaxEntrants) {
+        std::cerr << file << ": header counts are zero or exceed the layout limits\n";
+        return 1;
+    }
+    const std::size_t perPose = sizeof(PoseRecordDisk) +
+        (static_cast<std::size_t>(h.cellCount) * h.slotCount + h.cellCount) * sizeof(CellCountsDisk) +
+        2u * static_cast<std::size_t>(h.cellCount) * sizeof(CellLabelDisk) +
+        2u * static_cast<std::size_t>(h.cellCount) * h.entrantCount;
+    const std::size_t payload = bytes.size() - sizeof(stored) - sizeof(h);
+    if (payload % perPose != 0 || payload / perPose != h.poseCount) {
+        std::cerr << file << ": payload size does not match poseCount x per-pose size\n";
+        return 1;
+    }
+
+    std::error_code ec;
+    fs::create_directories(outDir, ec);
+    if (ec) {
+        std::cerr << "cannot create output directory " << outDir << ": " << ec.message() << "\n";
+        return 1;
+    }
+
+    const std::string name = (fs::is_directory(dir) ? dir : dir.parent_path()).filename().string();
+    const unsigned char* base = bytes.data() + sizeof(h);
+    for (int w = 0; w < 2; ++w) {
+        const bool ray = (w == 0);
+        nosp::spatial::DepthAuditInput input;
+        input.name = name;
+        input.workload = ray ? GradientWorkload::RayTraversal : GradientWorkload::FrustumCulling;
+        for (std::uint32_t s = 0; s < h.slotCount; ++s) {
+            nosp::spatial::DepthAuditSlot slot;
+            slot.entrantId = h.slotEntrantIds[s];
+            slot.rung = h.slotRung[s];
+            slot.isDefaultRung = (h.slotFlags[s] & v2::kSlotFlagDefaultRung) != 0;
+            slot.memoryBytes = static_cast<std::size_t>(h.slotMemoryBytes[s]);
+            input.slots.push_back(slot);
+        }
+        input.cells.reserve(static_cast<std::size_t>(h.poseCount) * h.cellCount);
+        for (std::uint32_t p = 0; p < h.poseCount; ++p) {
+            const unsigned char* rec = base + perPose * p;
+            PoseRecordDisk pose{};
+            std::memcpy(&pose, rec, sizeof(pose));
+            const unsigned char* counts = rec + sizeof(PoseRecordDisk);
+            const unsigned char* overhead = counts + static_cast<std::size_t>(h.cellCount) * h.slotCount * sizeof(CellCountsDisk);
+            for (std::uint32_t c = 0; c < h.cellCount; ++c) {
+                CellCountsDisk ov{};
+                std::memcpy(&ov, overhead + c * sizeof(CellCountsDisk), sizeof(ov));
+                nosp::spatial::DepthAuditCell cell;
+                cell.depthLevel = pose.depthLevel;
+                cell.poseId = pose.poseId;
+                cell.cost.resize(h.slotCount);
+                for (std::uint32_t s = 0; s < h.slotCount; ++s) {
+                    CellCountsDisk d{};
+                    std::memcpy(&d, counts + (static_cast<std::size_t>(c) * h.slotCount + s) * sizeof(CellCountsDisk), sizeof(d));
+                    // Same arithmetic as BlockCost in PartitionerGradientLabeler.cpp.
+                    if (ray) {
+                        cell.cost[s] = h.ct * static_cast<double>(d.rayNodeTests + ov.rayNodeTests) +
+                                       h.ci * static_cast<double>(d.rayTriTests + ov.rayTriTests);
+                    } else {
+                        cell.cost[s] = h.cn * static_cast<double>(d.cullNodeTests + ov.cullNodeTests) +
+                                       h.co * static_cast<double>(d.cullObjectTests + ov.cullObjectTests);
+                    }
+                }
+                input.cells.push_back(std::move(cell));
+            }
+        }
+        const nosp::spatial::DepthAuditResult result = nosp::spatial::RunDepthAudit(input);
+        const char* tag = ray ? "W_ray" : "W_cull";
+        {
+            std::ofstream md(outDir / (std::string("depth_audit_") + tag + ".md"), std::ios::trunc);
+            md << nosp::spatial::DepthAuditMarkdown(input, result);
+        }
+        {
+            std::ofstream js(outDir / (std::string("depth_audit_") + tag + ".json"), std::ios::trunc);
+            js << nosp::spatial::DepthAuditJson(input, result);
+        }
+        std::cout << nosp::spatial::DepthAuditMarkdown(input, result) << "\n";
+    }
+    return 0;
+}
+
 } // namespace
 
 int main(int argc, char** argv) {
     Options options;
     if (!ParseArgs(argc, argv, options)) {
         return 1;
+    }
+    if (!options.depthAuditDir.empty()) {
+        return RunDepthAuditMode(options);
     }
     if (options.out.empty()) {
         std::cerr << "--out DIR is required\n";

@@ -1,0 +1,293 @@
+{
+  "idea": "129_hdc_offset_nonparametric",
+  "verdict": "FAIL",
+  "exit_code": 4,
+  "gate": "The declared hdc Model 1 gate (cap holdout, its seeds and eta thresholds, as in idea 21's plan section 2), applied to each gated arm (`knn_offset` and `gbdt_offset`); `const_train` is the reported ablation and the ResMLP of idea 21 is a reported arm. A gated arm whose worst-seed cap_holdout eta is at or below `const_train`'s is recorded unearned. Thresholds of idea 21's gate, per gated arm and per seed: the interleaved split passes nosp_eval (mean eta >= 0.85), and the cap_holdout pooled eta is > 0.514. The arm's worst seed decides the cap criterion.",
+  "passed": 0,
+  "total": 2,
+  "key_metrics": {
+    "knn_offset_cap_holdout_eta_min_seed": -1.0763,
+    "knn_offset_interleaved_pass_all_seeds": 0,
+    "gbdt_offset_cap_holdout_eta_min_seed": -0.7898,
+    "gbdt_offset_interleaved_pass_all_seeds": 0,
+    "const_train_cap_holdout_eta_min_seed": 0.0271,
+    "const_train_interleaved_pass_all_seeds": 0
+  },
+  "mode": "quick",
+  "dataset": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_cache\\datasets\\bunny_v40_r16_seed1337_shells0.4-0.6-1-2-4-8.nospds",
+  "report": "04_gate/gate_summary.md",
+  "detail": "every arm must satisfy interleaved_pass_all_seeds >= 1 and cap_holdout_eta_min_seed > 0.514: 0/2 pass",
+  "finished_utc": "2026-11-18T18:14:44+00:00",
+  "provenance": {
+    "thermal": {
+      "limit_c": 78.0,
+      "resume_c": 47.0,
+      "poll_s": 60.0,
+      "max_wait_s": 14400.0,
+      "checks": 5,
+      "paused_s": 0.0,
+      "pauses": []
+    },
+    "flow_sha256": "04dcc71781d9a810a3e8de4674de36fd41928908ae3ac122ea6d04e7a4ad459b",
+    "shared_sha256": "cc4dd83c21917a37c7971fbb2a0235e0b747b4ed21be475b9bc2ca023f39b4fb",
+    "imported_sha256": {
+      "tools/training/dataset_preprocessor.py": "fe55f231b7f8a926474c8538d699dd5cb0fbb9666230116afecabc2f589ab6f0",
+      "tools/training/nosp_schema.py": "09f63659c182a0c251c3ed7678c19d37e667b479657c21e0a621e58009eced6d",
+      "tools/training/onnx_provenance.py": "11f699af2323b1e19f5441bb0b12eea45961380bf69e7267ae930e050cb8b56a"
+    },
+    "shared_scoped_sha256": "63ee9d6f20ff153f33d54e8c2e82dcf12a704ed5d10f1b959a384f4f73f0eedb",
+    "shared_modules": [
+      "flow_common.py",
+      "gate_spec.py",
+      "import_scan.py",
+      "pipeline.py",
+      "predict_onnx.py",
+      "stages.py",
+      "thermal.py"
+    ],
+    "git_commit": "d7cd1bf9e9c8c8165c05c7db3d4000416483955e",
+    "git_dirty": true,
+    "hardware": {
+      "machine_id": "amd-5900hs-laptop",
+      "cpu": "AMD Ryzen 9 5900HS with Radeon Graphics",
+      "cores": 8,
+      "threads": 16,
+      "ram_gb": 31.4,
+      "os": "Microsoft Windows 11 Pro 10.0.26200",
+      "gpus": [
+        {
+          "name": "Meta Virtual Monitor",
+          "driver": "11.1.45.729"
+        },
+        {
+          "name": "NVIDIA GeForce RTX 3080 Laptop GPU",
+          "driver": "32.0.16.1088"
+        },
+        {
+          "name": "AMD Radeon(TM) Graphics",
+          "driver": "31.0.21924.61"
+        }
+      ],
+      "power_plan": "Turbo",
+      "battery_status": 2
+    },
+    "binaries": [
+      {
+        "kind": "dataset",
+        "path": "playground/_cache/datasets/bunny_v40_r16_seed1337_shells0.4-0.6-1-2-4-8.nospds",
+        "sha256": "5b7960966ec3c3136bec78d04c87f326ad88cbfc8b07f9f05950770d8cd4ce1d",
+        "generator": "build/bin/nosp_datagen.exe",
+        "generator_sha256": "425c141c75cae0891210c0655d7541c44fc77960fe026352b7f8d1ae41872875",
+        "source": "cached",
+        "stage": "dataset"
+      },
+      {
+        "path": "build/bin/nosp_eval.exe",
+        "sha256": "a2808d2d090c656ac1e03add83bbce258a247a2eb928157b0960c5284ad4392f",
+        "stage": "eval"
+      }
+    ],
+    "stages": [
+      {
+        "name": "dataset",
+        "status": "ran",
+        "code_sha256": "bf25098a0b9b66a841fa6d5bd1c61f7de307dd71e55af3ee9bdfb2f166e9dabf",
+        "resume_sha256": "ad24dbb145f7948803a47f12c7d1f8b1b0cf0ec2f7f5db7ef292478ca4186c06",
+        "finished_utc": "2026-11-18T18:14:32+00:00"
+      },
+      {
+        "name": "predict",
+        "status": "ran",
+        "code_sha256": "bf25098a0b9b66a841fa6d5bd1c61f7de307dd71e55af3ee9bdfb2f166e9dabf",
+        "resume_sha256": "ad24dbb145f7948803a47f12c7d1f8b1b0cf0ec2f7f5db7ef292478ca4186c06",
+        "finished_utc": "2026-11-18T18:14:33+00:00"
+      },
+      {
+        "name": "eval",
+        "status": "ran",
+        "code_sha256": "bf25098a0b9b66a841fa6d5bd1c61f7de307dd71e55af3ee9bdfb2f166e9dabf",
+        "resume_sha256": "ad24dbb145f7948803a47f12c7d1f8b1b0cf0ec2f7f5db7ef292478ca4186c06",
+        "finished_utc": "2026-11-18T18:14:34+00:00"
+      },
+      {
+        "name": "gate",
+        "status": "ran",
+        "code_sha256": "bf25098a0b9b66a841fa6d5bd1c61f7de307dd71e55af3ee9bdfb2f166e9dabf",
+        "resume_sha256": "ad24dbb145f7948803a47f12c7d1f8b1b0cf0ec2f7f5db7ef292478ca4186c06",
+        "finished_utc": "2026-11-18T18:14:34+00:00"
+      },
+      {
+        "name": "resmlp_reference",
+        "status": "ran",
+        "code_sha256": "bf25098a0b9b66a841fa6d5bd1c61f7de307dd71e55af3ee9bdfb2f166e9dabf",
+        "resume_sha256": "ad24dbb145f7948803a47f12c7d1f8b1b0cf0ec2f7f5db7ef292478ca4186c06",
+        "finished_utc": "2026-11-18T18:14:34+00:00"
+      }
+    ],
+    "gate_spec": {
+      "quantifier": "every",
+      "unit": "arm",
+      "criteria": [
+        {
+          "metric": "interleaved_pass_all_seeds",
+          "op": ">=",
+          "threshold": 1
+        },
+        {
+          "metric": "cap_holdout_eta_min_seed",
+          "op": ">",
+          "threshold": 0.514
+        }
+      ],
+      "quantifier_phrase": "applied to each gated arm",
+      "at_least": null,
+      "required_units": [],
+      "min_units": 2,
+      "baseline": "idea 21 gate: cap_holdout pooled eta > 0.514 on every seed, interleaved passes nosp_eval on every seed",
+      "baseline_nested": false,
+      "model_scored": true,
+      "min_views_full": 256,
+      "min_seeds_full": 8,
+      "notes": "Units are the gated arms (knn_offset, gbdt_offset); each row uses the arm's worst seed. const_train is the ablation (reported only); the ResMLP is reported only.",
+      "describe": "every arm: interleaved_pass_all_seeds >= 1 and cap_holdout_eta_min_seed > 0.514"
+    },
+    "units": {
+      "views": 40,
+      "seeds": 2
+    },
+    "predictions": [
+      {
+        "csv": "02_predict/seed1337/const_train/m2_predictions_interleaved.csv",
+        "onnx": "",
+        "checkpoint": "02_predict/seed1337/fit_interleaved.json",
+        "mode": "root",
+        "rows": 24,
+        "model_sha256": "d5eaeb7c84137a120c41500048810fa460c36c741ff656784bce62ad460f00ef",
+        "train_dataset_sha256": "5b7960966ec3c3136bec78d04c87f326ad88cbfc8b07f9f05950770d8cd4ce1d",
+        "eval_dataset_sha256": "5b7960966ec3c3136bec78d04c87f326ad88cbfc8b07f9f05950770d8cd4ce1d",
+        "arm": "const_train"
+      },
+      {
+        "csv": "02_predict/seed1337/knn_offset/m2_predictions_interleaved.csv",
+        "onnx": "",
+        "checkpoint": "02_predict/seed1337/fit_interleaved.json",
+        "mode": "root",
+        "rows": 24,
+        "model_sha256": "d5eaeb7c84137a120c41500048810fa460c36c741ff656784bce62ad460f00ef",
+        "train_dataset_sha256": "5b7960966ec3c3136bec78d04c87f326ad88cbfc8b07f9f05950770d8cd4ce1d",
+        "eval_dataset_sha256": "5b7960966ec3c3136bec78d04c87f326ad88cbfc8b07f9f05950770d8cd4ce1d",
+        "arm": "knn_offset"
+      },
+      {
+        "csv": "02_predict/seed1337/gbdt_offset/m2_predictions_interleaved.csv",
+        "onnx": "",
+        "checkpoint": "02_predict/seed1337/fit_interleaved.json",
+        "mode": "root",
+        "rows": 24,
+        "model_sha256": "d5eaeb7c84137a120c41500048810fa460c36c741ff656784bce62ad460f00ef",
+        "train_dataset_sha256": "5b7960966ec3c3136bec78d04c87f326ad88cbfc8b07f9f05950770d8cd4ce1d",
+        "eval_dataset_sha256": "5b7960966ec3c3136bec78d04c87f326ad88cbfc8b07f9f05950770d8cd4ce1d",
+        "arm": "gbdt_offset"
+      },
+      {
+        "csv": "02_predict/seed1337/const_train/m2_predictions_cap_holdout.csv",
+        "onnx": "",
+        "checkpoint": "02_predict/seed1337/fit_cap_holdout.json",
+        "mode": "root",
+        "rows": 30,
+        "model_sha256": "8f4bff438bac7367072ded3100757c2be7e6959c8639ffba86a0b9e75d95e1f5",
+        "train_dataset_sha256": "5b7960966ec3c3136bec78d04c87f326ad88cbfc8b07f9f05950770d8cd4ce1d",
+        "eval_dataset_sha256": "5b7960966ec3c3136bec78d04c87f326ad88cbfc8b07f9f05950770d8cd4ce1d",
+        "arm": "const_train"
+      },
+      {
+        "csv": "02_predict/seed1337/knn_offset/m2_predictions_cap_holdout.csv",
+        "onnx": "",
+        "checkpoint": "02_predict/seed1337/fit_cap_holdout.json",
+        "mode": "root",
+        "rows": 30,
+        "model_sha256": "8f4bff438bac7367072ded3100757c2be7e6959c8639ffba86a0b9e75d95e1f5",
+        "train_dataset_sha256": "5b7960966ec3c3136bec78d04c87f326ad88cbfc8b07f9f05950770d8cd4ce1d",
+        "eval_dataset_sha256": "5b7960966ec3c3136bec78d04c87f326ad88cbfc8b07f9f05950770d8cd4ce1d",
+        "arm": "knn_offset"
+      },
+      {
+        "csv": "02_predict/seed1337/gbdt_offset/m2_predictions_cap_holdout.csv",
+        "onnx": "",
+        "checkpoint": "02_predict/seed1337/fit_cap_holdout.json",
+        "mode": "root",
+        "rows": 30,
+        "model_sha256": "8f4bff438bac7367072ded3100757c2be7e6959c8639ffba86a0b9e75d95e1f5",
+        "train_dataset_sha256": "5b7960966ec3c3136bec78d04c87f326ad88cbfc8b07f9f05950770d8cd4ce1d",
+        "eval_dataset_sha256": "5b7960966ec3c3136bec78d04c87f326ad88cbfc8b07f9f05950770d8cd4ce1d",
+        "arm": "gbdt_offset"
+      },
+      {
+        "csv": "02_predict/seed2024/const_train/m2_predictions_interleaved.csv",
+        "onnx": "",
+        "checkpoint": "02_predict/seed2024/fit_interleaved.json",
+        "mode": "root",
+        "rows": 24,
+        "model_sha256": "d5eaeb7c84137a120c41500048810fa460c36c741ff656784bce62ad460f00ef",
+        "train_dataset_sha256": "5b7960966ec3c3136bec78d04c87f326ad88cbfc8b07f9f05950770d8cd4ce1d",
+        "eval_dataset_sha256": "5b7960966ec3c3136bec78d04c87f326ad88cbfc8b07f9f05950770d8cd4ce1d",
+        "arm": "const_train"
+      },
+      {
+        "csv": "02_predict/seed2024/knn_offset/m2_predictions_interleaved.csv",
+        "onnx": "",
+        "checkpoint": "02_predict/seed2024/fit_interleaved.json",
+        "mode": "root",
+        "rows": 24,
+        "model_sha256": "d5eaeb7c84137a120c41500048810fa460c36c741ff656784bce62ad460f00ef",
+        "train_dataset_sha256": "5b7960966ec3c3136bec78d04c87f326ad88cbfc8b07f9f05950770d8cd4ce1d",
+        "eval_dataset_sha256": "5b7960966ec3c3136bec78d04c87f326ad88cbfc8b07f9f05950770d8cd4ce1d",
+        "arm": "knn_offset"
+      },
+      {
+        "csv": "02_predict/seed2024/gbdt_offset/m2_predictions_interleaved.csv",
+        "onnx": "",
+        "checkpoint": "02_predict/seed2024/fit_interleaved.json",
+        "mode": "root",
+        "rows": 24,
+        "model_sha256": "d5eaeb7c84137a120c41500048810fa460c36c741ff656784bce62ad460f00ef",
+        "train_dataset_sha256": "5b7960966ec3c3136bec78d04c87f326ad88cbfc8b07f9f05950770d8cd4ce1d",
+        "eval_dataset_sha256": "5b7960966ec3c3136bec78d04c87f326ad88cbfc8b07f9f05950770d8cd4ce1d",
+        "arm": "gbdt_offset"
+      },
+      {
+        "csv": "02_predict/seed2024/const_train/m2_predictions_cap_holdout.csv",
+        "onnx": "",
+        "checkpoint": "02_predict/seed2024/fit_cap_holdout.json",
+        "mode": "root",
+        "rows": 30,
+        "model_sha256": "8f4bff438bac7367072ded3100757c2be7e6959c8639ffba86a0b9e75d95e1f5",
+        "train_dataset_sha256": "5b7960966ec3c3136bec78d04c87f326ad88cbfc8b07f9f05950770d8cd4ce1d",
+        "eval_dataset_sha256": "5b7960966ec3c3136bec78d04c87f326ad88cbfc8b07f9f05950770d8cd4ce1d",
+        "arm": "const_train"
+      },
+      {
+        "csv": "02_predict/seed2024/knn_offset/m2_predictions_cap_holdout.csv",
+        "onnx": "",
+        "checkpoint": "02_predict/seed2024/fit_cap_holdout.json",
+        "mode": "root",
+        "rows": 30,
+        "model_sha256": "8f4bff438bac7367072ded3100757c2be7e6959c8639ffba86a0b9e75d95e1f5",
+        "train_dataset_sha256": "5b7960966ec3c3136bec78d04c87f326ad88cbfc8b07f9f05950770d8cd4ce1d",
+        "eval_dataset_sha256": "5b7960966ec3c3136bec78d04c87f326ad88cbfc8b07f9f05950770d8cd4ce1d",
+        "arm": "knn_offset"
+      },
+      {
+        "csv": "02_predict/seed2024/gbdt_offset/m2_predictions_cap_holdout.csv",
+        "onnx": "",
+        "checkpoint": "02_predict/seed2024/fit_cap_holdout.json",
+        "mode": "root",
+        "rows": 30,
+        "model_sha256": "8f4bff438bac7367072ded3100757c2be7e6959c8639ffba86a0b9e75d95e1f5",
+        "train_dataset_sha256": "5b7960966ec3c3136bec78d04c87f326ad88cbfc8b07f9f05950770d8cd4ce1d",
+        "eval_dataset_sha256": "5b7960966ec3c3136bec78d04c87f326ad88cbfc8b07f9f05950770d8cd4ce1d",
+        "arm": "gbdt_offset"
+      }
+    ]
+  }
+}

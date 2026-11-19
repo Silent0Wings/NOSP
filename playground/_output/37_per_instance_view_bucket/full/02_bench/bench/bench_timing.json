@@ -1,0 +1,209 @@
+{
+  "note": "wall clock, not deterministic; reported, never gated",
+  "scenes": [
+    {
+      "entrants": [
+        {
+          "id": "E0",
+          "select_ms_per_frame": null
+        },
+        {
+          "id": "E1",
+          "select_ms_per_frame": 0.016314999999999996
+        },
+        {
+          "id": "E2",
+          "select_ms_per_frame": 0.016335833333333338
+        },
+        {
+          "id": "E3",
+          "select_ms_per_frame": 0.01572041666666667
+        },
+        {
+          "id": "E4",
+          "select_ms_per_frame": null
+        },
+        {
+          "id": "C1",
+          "select_ms_per_frame": 0.0014554166666666663
+        },
+        {
+          "id": "C2",
+          "select_ms_per_frame": 0.0015762500000000002
+        }
+      ],
+      "id": "H01",
+      "wall_seconds": 44.8504905
+    },
+    {
+      "entrants": [
+        {
+          "id": "E0",
+          "select_ms_per_frame": null
+        },
+        {
+          "id": "E1",
+          "select_ms_per_frame": 0.015525833333333332
+        },
+        {
+          "id": "E2",
+          "select_ms_per_frame": 0.01574708333333334
+        },
+        {
+          "id": "E3",
+          "select_ms_per_frame": 0.015339583333333332
+        },
+        {
+          "id": "E4",
+          "select_ms_per_frame": null
+        },
+        {
+          "id": "C1",
+          "select_ms_per_frame": 0.0010749999999999996
+        },
+        {
+          "id": "C2",
+          "select_ms_per_frame": 0.0015091666666666663
+        }
+      ],
+      "id": "H02",
+      "wall_seconds": 45.0410783
+    },
+    {
+      "entrants": [
+        {
+          "id": "E0",
+          "select_ms_per_frame": null
+        },
+        {
+          "id": "E1",
+          "select_ms_per_frame": 0.015300833333333335
+        },
+        {
+          "id": "E2",
+          "select_ms_per_frame": 0.015670833333333332
+        },
+        {
+          "id": "E3",
+          "select_ms_per_frame": 0.014977083333333334
+        },
+        {
+          "id": "E4",
+          "select_ms_per_frame": null
+        },
+        {
+          "id": "C1",
+          "select_ms_per_frame": 0.0006691666666666669
+        },
+        {
+          "id": "C2",
+          "select_ms_per_frame": 0.0008254166666666667
+        }
+      ],
+      "id": "H03",
+      "wall_seconds": 2.0649279
+    },
+    {
+      "entrants": [
+        {
+          "id": "E0",
+          "select_ms_per_frame": null
+        },
+        {
+          "id": "E1",
+          "select_ms_per_frame": 0.015233333333333331
+        },
+        {
+          "id": "E2",
+          "select_ms_per_frame": 0.015618333333333333
+        },
+        {
+          "id": "E3",
+          "select_ms_per_frame": 0.014912499999999999
+        },
+        {
+          "id": "E4",
+          "select_ms_per_frame": null
+        },
+        {
+          "id": "C1",
+          "select_ms_per_frame": 0.0006375000000000004
+        },
+        {
+          "id": "C2",
+          "select_ms_per_frame": 0.0009604166666666664
+        }
+      ],
+      "id": "H04",
+      "wall_seconds": 1.853812
+    },
+    {
+      "entrants": [
+        {
+          "id": "E0",
+          "select_ms_per_frame": null
+        },
+        {
+          "id": "E1",
+          "select_ms_per_frame": 0.015761666666666667
+        },
+        {
+          "id": "E2",
+          "select_ms_per_frame": 0.01586375
+        },
+        {
+          "id": "E3",
+          "select_ms_per_frame": 0.01565708333333333
+        },
+        {
+          "id": "E4",
+          "select_ms_per_frame": null
+        },
+        {
+          "id": "C1",
+          "select_ms_per_frame": 0.0006854166666666669
+        },
+        {
+          "id": "C2",
+          "select_ms_per_frame": 0.0010929166666666665
+        }
+      ],
+      "id": "H05",
+      "wall_seconds": 5.9882764
+    },
+    {
+      "entrants": [
+        {
+          "id": "E0",
+          "select_ms_per_frame": null
+        },
+        {
+          "id": "E1",
+          "select_ms_per_frame": 0.01570875
+        },
+        {
+          "id": "E2",
+          "select_ms_per_frame": 0.01566625
+        },
+        {
+          "id": "E3",
+          "select_ms_per_frame": 0.015487916666666667
+        },
+        {
+          "id": "E4",
+          "select_ms_per_frame": null
+        },
+        {
+          "id": "C1",
+          "select_ms_per_frame": 0.0006537500000000003
+        },
+        {
+          "id": "C2",
+          "select_ms_per_frame": 0.0009983333333333328
+        }
+      ],
+      "id": "H06",
+      "wall_seconds": 5.4696486
+    }
+  ]
+}

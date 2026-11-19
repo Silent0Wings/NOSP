@@ -1,0 +1,38 @@
+{
+ "estimate": {
+  "mode": "quick",
+  "work": {
+   "labels": 1687.0,
+   "best_case": 8640.0,
+   "train": 1103000.0,
+   "calibrate": 437.0,
+   "draw": 12096.0
+  },
+  "network_rows": {
+   "train": 1103000,
+   "calibrate": 437,
+   "draw": 1769472
+  },
+  "seconds": {
+   "labels": 49.395360000000004,
+   "best_case": 57.2909912064,
+   "train": 20.0,
+   "calibrate": 4.37e-05,
+   "draw": 80.20738768896
+  },
+  "basis": {
+   "labels": "planned from the quick sizes (planning rates; not measured yet)",
+   "best_case": "planned from the quick sizes (planning rates; not measured yet)",
+   "train": "planned from the quick sizes (planning rates; not measured yet)",
+   "calibrate": "planned from the quick sizes (planning rates; not measured yet)",
+   "draw": "planned from the quick sizes (planning rates; not measured yet)"
+  },
+  "hours_known": 0.05747049516537778,
+  "limit_hours": 6.0,
+  "device": {
+   "train": "GPU (CUDA)",
+   "calibrate": "GPU (CUDA)",
+   "draw": "GPU (compute shaders)"
+  }
+ }
+}

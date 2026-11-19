@@ -24,7 +24,8 @@ loss:
   # (oracle cost ratio 1.0001-1.0009, i.e. ~99.9% of the label-side headroom.)
   # Axis accuracy is robust everywhere; the offset-MAE gate is the fragile one:
   # on cap_holdout a single seed can land at 0.0550, so quote multi-seed numbers
-  # (`--seeds 1337,2024,7`) rather than one run.
+  # (`python tools/training/model1_generalizer.py --seeds 1337,2024,7`; --config
+  # defaults to this file) rather than one run.
   #
   # Alternatives, measured rather than assumed:
   #   configs/model1_cost_aware.yaml  expected_cost + cap_holdout + the COST

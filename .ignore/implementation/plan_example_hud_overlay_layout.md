@@ -1,7 +1,7 @@
 # Implementation Plan: Shell-owned HUD layout so example overlays never collide with shell panels
 
 **Feature Name:** `example-hud-overlay-layout`
-**Plan Status:** 🟡 In progress — reopened 2026-10-07 by `followup-backlog-tick-correction` (tick re-derived `[ ]`: the Done-when "no text cut mid-glyph, snapshots reviewed" is unmet — `hud-overlay-rects-single-source` is still open and the snapshot review is 7/36; `example-panel-text-fitting` closed later 2026-10-07 — see the todo.md Result)
+**Plan Status:** 🟡 In progress — still open on 2026-11-09 (`example-hud-overlay-layout` is `[ ]` and marked `[needs human supervision]` in `.ignore/todo/todo.md`). Reopened 2026-10-07 by `followup-backlog-tick-correction` (tick re-derived `[ ]`: the Done-when "no text cut mid-glyph, snapshots reviewed" is unmet — `hud-overlay-rects-single-source` is still open and the snapshot review is 7/36; `example-panel-text-fitting` closed later 2026-10-07 — see the todo.md Result)
 **Opened:** 2026-10-07. Residual from the audit remediation: text overlaps remain in E02 and E04 after the 2026-10-07 two-column panel layout.
 
 **Target Files:**

@@ -1,0 +1,123 @@
+{
+ "_comment": "Idea 153 (2026-11-18, owner request): idea 140's tile light lists with the network evaluated on the GPU (compute shader, weights in a GPU buffer), trained on the GPU, the inference inside the gate, against idea 148's binned assignment on the GPU and the plain exact pass on the GPU. Fixed before any run: .ignore/implementation/plan_tiled_lights_gpu_network.md sections 2 to 5. The gate is PROPOSED, the owner confirms. Idea 140's finished run of the same mode is read, never re-run (its state.json and every scene file used are pinned: pins, source_runs.*.state_sha256, source_runs.*.input_pins; the scene files are idea 106's, as idea 140 recorded them). tool_sha256 is the build of 2026-11-18; a rebuild needs a new pin.",
+ "idea106_flow": "playground/106_tiled_light_lists/scripts/run_flow.py",
+ "source_runs": {
+  "full": {
+   "root140": "playground/_output/140_tiled_light_lists_counted/full",
+   "root106": "playground/_output/106_tiled_light_lists/full",
+   "state_sha256": "c8e8cfc262e9ddb67adb639a80f907ab19769eb32278083d75034e53f4bd0c19",
+   "input_pins": {
+    "playground/_output/106_tiled_light_lists/full/02_scene/T100k_3/lights.csv": "c6c1834e477cc02728fd42bc6b77b7bf7d190501135b2031073c51987dee91aa",
+    "playground/_output/106_tiled_light_lists/full/02_scene/T100k_3/held_out_cameras.csv": "92012c805200e62227884709d26c26a043894db88c828c9101330ea8a1e18ced",
+    "playground/_output/106_tiled_light_lists/full/02_scene/T100k_3/held_out_offsets.csv": "3b118d12b386e8a3b36f61852614468567cc55dc4a3a5baea82516e3ef3862fa",
+    "playground/_output/106_tiled_light_lists/full/02_scene/T100k_1/lights.csv": "9d4c70ec731961f0b82b54a18fa454769b6448d34ab8b2d5e045c7453fe4bd07",
+    "playground/_output/106_tiled_light_lists/full/02_scene/T100k_1/held_out_cameras.csv": "2fb5cd76128647e436ab8da633bd9358f6cbaab274e33366c38f881b4a8a5788",
+    "playground/_output/106_tiled_light_lists/full/02_scene/T100k_1/held_out_offsets.csv": "81d35d4c41412170ceb6fbda1d0e86e0dfdc344e51781e84f2b8503d7770ebf6",
+    "playground/_output/106_tiled_light_lists/full/02_scene/T100k_2/lights.csv": "a5952fc2cc7cf06b76644c12f04f6b19aaf1877407c5572e99da8ff4610aaf7d",
+    "playground/_output/106_tiled_light_lists/full/02_scene/T100k_2/held_out_cameras.csv": "5718586e2eeb8528c51c7e3942af0ac1e9d0ad9e79f268980306c47c3c4dc938",
+    "playground/_output/106_tiled_light_lists/full/02_scene/T100k_2/held_out_offsets.csv": "ee37407750aec75c7b79cdb86032a3155b2e2d2de8273d462e5e74450e6a229c",
+    "playground/_output/106_tiled_light_lists/full/02_scene/T250k_3/lights.csv": "708dd3301a7372a4c31f18d6568228b7c3ce6e3e02e76027114c62b3036d1b6c",
+    "playground/_output/106_tiled_light_lists/full/02_scene/T250k_3/held_out_cameras.csv": "7770645dcaa2dfb862138c370961bee5aa7779e10d0f656f2f834a65a9a593fc",
+    "playground/_output/106_tiled_light_lists/full/02_scene/T250k_3/held_out_offsets.csv": "564acb2054b8c7ad529c528d62a0bf7b828c6b9ae75c296e65a8801923a814b3",
+    "playground/_output/106_tiled_light_lists/full/02_scene/T250k_2/lights.csv": "e9ed679d87cb3a597507c6a37dcfd19cf93120f99d5a20b399c7cd4d2c484403",
+    "playground/_output/106_tiled_light_lists/full/02_scene/T250k_2/held_out_cameras.csv": "0fe2952f343b37eb41c8dcecab1af47f8ed3e3c9cff5b62a65b0d4d550cc81f8",
+    "playground/_output/106_tiled_light_lists/full/02_scene/T250k_2/held_out_offsets.csv": "bf3ea6773c6fb7d7eb50ed5f929ffdfa1467ac3198cba28f559181ccad188c06",
+    "playground/_output/106_tiled_light_lists/full/02_scene/T250k_1/lights.csv": "d90c3f6584bb23bcf0052ef3792916a583bfb90e9862d277381a55e41133be53",
+    "playground/_output/106_tiled_light_lists/full/02_scene/T250k_1/held_out_cameras.csv": "34525f2e00f6958190638e1c458335a122708a63effcb9f386948c4e5570e10b",
+    "playground/_output/106_tiled_light_lists/full/02_scene/T250k_1/held_out_offsets.csv": "277edbf34d5c9b91f6c384737838a76c41e88ff4fd357ec4b1548ec4c3e2cb16",
+    "playground/_output/106_tiled_light_lists/full/02_scene/T500k_3/lights.csv": "1ff1f68e0fec78fe228d066094b91a6d949c012a634926f0a470ab87bff8ae6a",
+    "playground/_output/106_tiled_light_lists/full/02_scene/T500k_3/held_out_cameras.csv": "58a0220c5685fb5c89b3fd1e00a5290d27418fea09b388f42fac44603bd8e6d8",
+    "playground/_output/106_tiled_light_lists/full/02_scene/T500k_3/held_out_offsets.csv": "c1912cf69ad400c8b59fe1ec82f836bb30ea20eec5906dfbd22ddd67eca7f3c5",
+    "playground/_output/106_tiled_light_lists/full/02_scene/T500k_1/lights.csv": "eafa97ed8323cd4a9f55f741c5b78e1ffe2aee935ba99a83d6bbd502ce596917",
+    "playground/_output/106_tiled_light_lists/full/02_scene/T500k_1/held_out_cameras.csv": "c6d75efbbe08eb4e55e956c392ccb2821c97aa36c4b65d9400b08a4288f13d97",
+    "playground/_output/106_tiled_light_lists/full/02_scene/T500k_1/held_out_offsets.csv": "2ba0d23cf1bd91555c6e4dff32394f1c289f471a4865ce66aac31d9810421d08",
+    "playground/_output/106_tiled_light_lists/full/02_scene/T500k_2/lights.csv": "7fdb8e1eb0697a7b5deebedeb09fa31de7c75a29437482649b728859f2d93337",
+    "playground/_output/106_tiled_light_lists/full/02_scene/T500k_2/held_out_cameras.csv": "93bd24edd7d1e83fa7a93ee34c631f4e034b5d6d7e6dd8d2dec282298efea7dc",
+    "playground/_output/106_tiled_light_lists/full/02_scene/T500k_2/held_out_offsets.csv": "4c2a75dd9642a35109e73b88b0c0bc0e2a35708b7b4e6083c863a14214d66966"
+   }
+  },
+  "quick": {
+   "root140": "playground/_output/140_tiled_light_lists_counted/quick",
+   "root106": "playground/_output/106_tiled_light_lists/quick",
+   "state_sha256": "0940c183826020b2bde8554918a000ec891df92fdaff4194344be76a7a4b11c0",
+   "input_pins": {
+    "playground/_output/106_tiled_light_lists/quick/02_scene/quick_pair/lights.csv": "d288bd2bd8538096bdba2c92748ba37d3fd77bd17df571dc28c0cc2e411da5ec",
+    "playground/_output/106_tiled_light_lists/quick/02_scene/quick_pair/held_out_cameras.csv": "731cdbb561030d4b845f95373402e0a73194093083367fe6a1557c925a21a213",
+    "playground/_output/106_tiled_light_lists/quick/02_scene/quick_pair/held_out_offsets.csv": "33b3cd30872e535f2b0532223fc19d06d1e8618188eba9b81659fe1ecc9eb220"
+   }
+  }
+ },
+ "pins": {
+  "playground/106_tiled_light_lists/scripts/run_flow.py": "9e8a5d24410967fa4b4b1eb3fae06f8594107bdacc209f7304ea09665178802d",
+  "playground/106_tiled_light_lists/scripts/tiled_light_lists_core.py": "ea6046833c571fe2fd9da66c415ccf1057fced33023278ffe82677a366d7ba30",
+  "playground/106_tiled_light_lists/configs/tiled_light_lists.json": "7595cadec88c80177b8fefe9f9b83e6e563b33b5cea536ef563c201dce53e3d5",
+  "playground/106_tiled_light_lists/cpp/src/x106_tiles.cpp": "86fb198b506dca172200912e316b38d3f83b779d0b2d25d19a4e449106fb8bdc",
+  "playground/106_tiled_light_lists/cpp/src/x106_tiles.hpp": "095c368727c08ee064129f6b0f6317d9263c654b5546333418994b08f2c08235",
+  "src/tools/PowerStatusWin.cpp": "6ec50e738b29056bd9db03f91ffb8c1b9a093ccd3e2cf2b5078eff223736964f"
+ },
+ "tool": "build-variants/x153/bin/nosp_x153_gpu_light_lists.exe",
+ "tool_sha256": "a0bfc24c8bcce2a12a8d00dc7063b3a2cc830bf1d6f1cb8a7bfdb4a953383cca",
+ "image": {
+  "width": 1024,
+  "height": 1024,
+  "tile": 64
+ },
+ "seeds": [
+  1337,
+  2024,
+  7
+ ],
+ "quick_seeds": [
+  1337
+ ],
+ "net": {
+  "_comment": "8 inputs (6 per view, 2 per tile) -> hidden (ReLU) -> one logit per light. Idea 140's small network was 7-32-128 with idea 106's recipe (BCE, label-balance positive weight, Adam). batch is in (view, tile) rows.",
+  "hidden": 32,
+  "epochs": 20,
+  "batch": 16384,
+  "learning_rate": 0.002,
+  "max_pos_weight": 1000.0
+ },
+ "train_views": 8192,
+ "quick_train_views": 1024,
+ "calibrate_views": 1024,
+ "quick_calibrate_views": 256,
+ "view_seeds": {
+  "calibrate": 20261180,
+  "train": 20261181
+ },
+ "offset_seeds": {
+  "calibrate": 20261182,
+  "train": 20261183
+ },
+ "light_offset_share": 0.5,
+ "budget": 0.001,
+ "range_margin": 0.02,
+ "logit_batch_views": 256,
+ "check_views": 32,
+ "gpu_cpu_logit_tol": 0.001,
+ "margin": 0.001,
+ "verify_kept_tol": 0.01,
+ "room_min": 0.02,
+ "net_share_min": 0.5,
+ "kept_share_min": 0.001,
+ "kept_share_max": 0.5,
+ "stage_budget_minutes": 30,
+ "inner": 64,
+ "profile_reps": 16,
+ "warmup": 5,
+ "repeats": 20,
+ "quick_repeats": 3,
+ "order_seed": 20261118,
+ "aa_half_width_max": 0.005,
+ "aa_ratio_max": 0.0025,
+ "renderer_required": "RTX 3080",
+ "allow_battery": false,
+ "min_free_gb": 5,
+    "cpu_network_work": [
+      {
+        "where": "scripts/run_flow.py",
+        "why": "untimed equality check of the GPU logits (calibrate stage) against the numpy CPU forward (gpu_net_core.net_logits) on a sample of up to 32 calibration views (check_views); the network itself runs on the GPU"
+      }
+    ]
+}

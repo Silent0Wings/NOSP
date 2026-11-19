@@ -1,0 +1,84 @@
+{
+ "units": {
+  "quick": {
+   "meshes": [
+    "quick_pair"
+   ],
+   "control": {
+    "meshes": 1,
+    "median": 0.9854674360076116,
+    "ci_lower": 0.9569640727650112,
+    "ci_upper": 1.01294996800643,
+    "half_width": 0.02799294762070942,
+    "per_mesh": {
+     "quick_pair": 0.9854674360076116
+    },
+    "fails": true
+   },
+   "gate": {
+    "meshes": 1,
+    "median": 1.0,
+    "ci_lower": 1.0,
+    "ci_upper": 1.0,
+    "half_width": 0.0,
+    "per_mesh": {
+     "quick_pair": 1.0
+    }
+   },
+   "reported": {
+    "net_vs_full": {
+     "meshes": 1,
+     "median": 0.9859354858510834,
+     "ci_lower": 0.9596087133388647,
+     "ci_upper": 1.0125397835790688,
+     "half_width": 0.02646553512010208,
+     "per_mesh": {
+      "quick_pair": 0.9859354858510834
+     }
+    },
+    "backface_vs_full": {
+     "meshes": 1,
+     "median": 0.9859354858510834,
+     "ci_lower": 0.9596087133388647,
+     "ci_upper": 1.0125397835790688,
+     "half_width": 0.02646553512010208,
+     "per_mesh": {
+      "quick_pair": 0.9859354858510834
+     }
+    }
+   }
+  }
+ },
+ "per_mesh": {
+  "quick_pair": {
+   "tier": "quick",
+   "triangles": 1160,
+   "resident_gb": 0.000241164,
+   "kept_triangles": {
+    "full": 1160.0,
+    "backface": 589.0,
+    "net_seed1337": 589.0
+   },
+   "idea96_net_kept_triangles": 699.7037037037037,
+   "worst_seed_ratio": 1.0,
+   "gpu_ns_mean_backface": 2379.537037037037,
+   "gpu_ns_mean_full": 2413.4814814814813
+  }
+ },
+ "masks": {
+  "quick_pair": {
+   "1337": {
+    "viewmask": "06_masks/quick_pair/viewmask_seed1337.bin",
+    "views": 108,
+    "inference_us_mean": 25.807407407425814,
+    "inference_us_median": 24.899999999661304,
+    "nodes_tested_mean": 57.0,
+    "nodes_total": 57,
+    "kept_groups_mean": 26.314814814814813,
+    "kept_triangles_mean": 1061.8240740740741,
+    "hole_share_pooled": 0.0,
+    "hole_share_worst_view": 0.0
+   }
+  }
+ }
+}

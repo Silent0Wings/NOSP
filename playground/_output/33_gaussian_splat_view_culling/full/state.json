@@ -1,0 +1,278 @@
+{
+  "fingerprint": "ca1a6b717b8ccbd4",
+  "stages": {
+    "dataset": {
+      "outputs": {
+        "dataset": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\33_gaussian_splat_view_culling\\full\\01_dataset\\splat_dataset.csv"
+      },
+      "seconds": 2156.4,
+      "metrics": {},
+      "code_sha256": "1c376633e1ee43af817265ccdacaf2821b2107a6e6cd84724b79f375bb12e26e",
+      "finished_utc": "2026-11-06T04:10:15+00:00",
+      "binaries": [
+        {
+          "path": "build/bin/nosp_splat_datagen.exe",
+          "sha256": "5b24785cb89cfeb582d84805c9b5e43684a47d309deffd7c2559b65006352d4f",
+          "stage": "dataset"
+        }
+      ]
+    },
+    "headroom": {
+      "outputs": {
+        "headroom_rows": [
+          {
+            "family": "grid",
+            "distance_shell": "0",
+            "density_splats": "50000",
+            "views": 512,
+            "mean_reduction_splats": 0.3579573828124995,
+            "mean_reduction_keys": 0.3469705474805841
+          },
+          {
+            "family": "grid",
+            "distance_shell": "1",
+            "density_splats": "50000",
+            "views": 512,
+            "mean_reduction_splats": 0.3709749218749998,
+            "mean_reduction_keys": 0.3604482101980169
+          },
+          {
+            "family": "grid",
+            "distance_shell": "2",
+            "density_splats": "50000",
+            "views": 512,
+            "mean_reduction_splats": 0.42790187500000026,
+            "mean_reduction_keys": 0.40991853517297333
+          },
+          {
+            "family": "scalar",
+            "distance_shell": "0",
+            "density_splats": "50000",
+            "views": 512,
+            "mean_reduction_splats": 0.2271909374999986,
+            "mean_reduction_keys": 0.22888183047551175
+          },
+          {
+            "family": "scalar",
+            "distance_shell": "1",
+            "density_splats": "50000",
+            "views": 512,
+            "mean_reduction_splats": 0.2713189843749988,
+            "mean_reduction_keys": 0.2731510997592979
+          },
+          {
+            "family": "scalar",
+            "distance_shell": "2",
+            "density_splats": "50000",
+            "views": 512,
+            "mean_reduction_splats": 0.3473685156249992,
+            "mean_reduction_keys": 0.3444703120432962
+          }
+        ],
+        "g1_rows": [
+          {
+            "unit": "scalar",
+            "mean_reduction_splats": 0.2819594791666686,
+            "mean_reduction_keys": 0.2821677474260354
+          },
+          {
+            "unit": "grid",
+            "mean_reduction_splats": 0.3856113932291667,
+            "mean_reduction_keys": 0.37244576428385856
+          }
+        ],
+        "g1": {
+          "verdict": "PASS",
+          "detail": "at least one family must satisfy mean_reduction_splats >= 0.25 and mean_reduction_keys >= 0.25: 2/2 pass"
+        },
+        "headroom_report": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\33_gaussian_splat_view_culling\\full\\02_headroom\\headroom.md"
+      },
+      "seconds": 0.1,
+      "metrics": {
+        "g1_mean_red_splats_scalar": 0.2819594791666686,
+        "g1_mean_red_keys_scalar": 0.2821677474260354,
+        "g1_mean_red_splats_grid": 0.3856113932291667,
+        "g1_mean_red_keys_grid": 0.37244576428385856
+      },
+      "code_sha256": "1c376633e1ee43af817265ccdacaf2821b2107a6e6cd84724b79f375bb12e26e",
+      "finished_utc": "2026-11-06T04:10:15+00:00",
+      "binaries": []
+    },
+    "train": {
+      "outputs": {
+        "model_report": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\33_gaussian_splat_view_culling\\full\\03_train\\model_report.json",
+        "split_file": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\33_gaussian_splat_view_culling\\full\\03_train\\split.json",
+        "onnx_trained": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\33_gaussian_splat_view_culling\\full\\03_train\\splat_cutoff.onnx",
+        "parity_ref": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\33_gaussian_splat_view_culling\\full\\03_train\\parity_ref.npz"
+      },
+      "seconds": 15.0,
+      "metrics": {},
+      "code_sha256": "1c376633e1ee43af817265ccdacaf2821b2107a6e6cd84724b79f375bb12e26e",
+      "finished_utc": "2026-11-06T04:10:30+00:00",
+      "binaries": []
+    },
+    "export": {
+      "outputs": {
+        "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\33_gaussian_splat_view_culling\\full\\04_export\\splat_cutoff.onnx",
+        "onnx_sha256": "14c5485fe1df7c7d65e0d94ed42b75780eb4c27248719e5f4fb1304ff8f0be0f",
+        "median_distance": 0.9836933033657996,
+        "onnx_parity_max_abs_err": 1.7881393432617188e-07
+      },
+      "seconds": 0.2,
+      "metrics": {
+        "onnx_parity_max_abs_err": 1.7881393432617188e-07
+      },
+      "code_sha256": "1c376633e1ee43af817265ccdacaf2821b2107a6e6cd84724b79f375bb12e26e",
+      "finished_utc": "2026-11-06T04:10:30+00:00",
+      "binaries": []
+    },
+    "eval": {
+      "outputs": {
+        "eval_csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\33_gaussian_splat_view_culling\\full\\05_eval\\eval\\eval.csv",
+        "predictions": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\33_gaussian_splat_view_culling\\full\\05_eval\\predictions.csv",
+        "held_out_views": 363,
+        "teleport_check": {
+          "b1_teleport_rows": 363,
+          "held_out_views": 363,
+          "passed": true
+        },
+        "prediction_provenance": [
+          {
+            "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\33_gaussian_splat_view_culling\\full\\05_eval\\predictions.csv",
+            "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\33_gaussian_splat_view_culling\\full\\04_export\\splat_cutoff.onnx",
+            "mode": "splat_cutoff_v1",
+            "rows": 363,
+            "model_sha256": "14c5485fe1df7c7d65e0d94ed42b75780eb4c27248719e5f4fb1304ff8f0be0f",
+            "train_dataset_sha256": "90ac60c3d9e6fc62ede22e3afed189728f5656c381cba188d2a2d981884800f3",
+            "eval_dataset_sha256": "90ac60c3d9e6fc62ede22e3afed189728f5656c381cba188d2a2d981884800f3"
+          }
+        ]
+      },
+      "seconds": 65.1,
+      "metrics": {},
+      "code_sha256": "1c376633e1ee43af817265ccdacaf2821b2107a6e6cd84724b79f375bb12e26e",
+      "finished_utc": "2026-11-06T04:11:35+00:00",
+      "binaries": [
+        {
+          "path": "build/bin/nosp_splat_datagen.exe",
+          "sha256": "5b24785cb89cfeb582d84805c9b5e43684a47d309deffd7c2559b65006352d4f",
+          "stage": "eval"
+        }
+      ]
+    },
+    "summary": {
+      "outputs": {
+        "_decision": {
+          "verdict": "FAIL",
+          "passed": 0,
+          "total": 2,
+          "report": "reports/summary.md",
+          "detail": "at least one method must satisfy frac_views_at_g2_psnr >= 0.99 and min_psnr_db >= 35 and mean_eta >= 0.7 and key_reduction_vs_b0 >= 0.15 and beats_b1_teleport >= 1: 0/2 pass; G1 PASS; 1.7881393432617188e-07 ONNX parity"
+        },
+        "summary_methods": {
+          "full": {
+            "views": 363,
+            "frac_views_at_g2_psnr": 1.0,
+            "min_psnr_db": 200.0,
+            "median_psnr_db": 200.0,
+            "p05_psnr_db": 200.0,
+            "mean_psnr_db": 200.0,
+            "tile_keys_sum": 33742075.0,
+            "key_reduction_vs_b0": 0.0,
+            "mean_eta": 0.0,
+            "eta_views": 361
+          },
+          "b0_frustum": {
+            "views": 363,
+            "frac_views_at_g2_psnr": 1.0,
+            "min_psnr_db": 200.0,
+            "median_psnr_db": 200.0,
+            "p05_psnr_db": 200.0,
+            "mean_psnr_db": 200.0,
+            "tile_keys_sum": 33742075.0,
+            "key_reduction_vs_b0": 0.0,
+            "mean_eta": 0.0,
+            "eta_views": 361
+          },
+          "oracle_scalar": {
+            "views": 363,
+            "frac_views_at_g2_psnr": 1.0,
+            "min_psnr_db": 40.0057212,
+            "median_psnr_db": 40.6499356,
+            "p05_psnr_db": 40.05591827,
+            "mean_psnr_db": 41.80830849696972,
+            "tile_keys_sum": 23814561.0,
+            "key_reduction_vs_b0": 0.29421764962587516,
+            "mean_eta": 1.0,
+            "eta_views": 361
+          },
+          "pred_scalar": {
+            "views": 363,
+            "frac_views_at_g2_psnr": 0.9862258953168044,
+            "min_psnr_db": 37.7082843,
+            "median_psnr_db": 57.8244173,
+            "p05_psnr_db": 41.937257869999996,
+            "mean_psnr_db": 76.56808012038566,
+            "tile_keys_sum": 27944390.0,
+            "key_reduction_vs_b0": 0.17182360598748003,
+            "mean_eta": 0.5244649767804591,
+            "eta_views": 361,
+            "beats_b1_teleport": 0
+          },
+          "pred_grid": {
+            "views": 363,
+            "frac_views_at_g2_psnr": 0.9614325068870524,
+            "min_psnr_db": 34.9710705,
+            "median_psnr_db": 59.7313217,
+            "p05_psnr_db": 40.85553658,
+            "mean_psnr_db": 76.66071456088154,
+            "tile_keys_sum": 28551752.0,
+            "key_reduction_vs_b0": 0.15382346817734238,
+            "mean_eta": 0.5688978138243622,
+            "eta_views": 361,
+            "beats_b1_teleport": 0
+          },
+          "b1_ring": {
+            "views": 363,
+            "frac_views_at_g2_psnr": 0.559228650137741,
+            "min_psnr_db": 27.7827493,
+            "median_psnr_db": 40.6674603,
+            "p05_psnr_db": 33.58470839,
+            "mean_psnr_db": 45.64222983636363,
+            "tile_keys_sum": 23913683.0,
+            "key_reduction_vs_b0": 0.29128001167681594,
+            "mean_eta": 1.1731369036995474,
+            "eta_views": 361
+          },
+          "b1_teleport": {
+            "views": 363,
+            "frac_views_at_g2_psnr": 0.512396694214876,
+            "min_psnr_db": 21.2981667,
+            "median_psnr_db": 40.4724098,
+            "p05_psnr_db": 28.441453430000003,
+            "mean_psnr_db": 57.49014458402205,
+            "tile_keys_sum": 23661057.0,
+            "key_reduction_vs_b0": 0.29876698454377804,
+            "mean_eta": 1.3970003394539487,
+            "eta_views": 361
+          }
+        },
+        "summary_report": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\33_gaussian_splat_view_culling\\full\\reports\\summary.md"
+      },
+      "seconds": 0.0,
+      "metrics": {
+        "pred_scalar_frac_views_40db": 0.9862258953168044,
+        "pred_scalar_min_psnr_db": 37.7082843,
+        "pred_scalar_mean_eta": 0.5244649767804591,
+        "pred_scalar_key_reduction_vs_b0": 0.17182360598748003,
+        "pred_grid_frac_views_40db": 0.9614325068870524,
+        "pred_grid_min_psnr_db": 34.9710705,
+        "pred_grid_mean_eta": 0.5688978138243622,
+        "pred_grid_key_reduction_vs_b0": 0.15382346817734238
+      },
+      "code_sha256": "1c376633e1ee43af817265ccdacaf2821b2107a6e6cd84724b79f375bb12e26e",
+      "finished_utc": "2026-11-06T04:11:35+00:00",
+      "binaries": []
+    }
+  }
+}

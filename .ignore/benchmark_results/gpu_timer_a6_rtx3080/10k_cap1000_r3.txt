@@ -1,0 +1,88 @@
+command: build-variants\dgpu\examples\spatial_indexing\nosp_neural_index_demo.exe --bench-frames 120 --instances 10000 --draw-cap 1000 --bench-gpu timer
+INFO: Initializing raylib 6.5-dev
+INFO: Platform backend: DESKTOP (GLFW)
+INFO: Supported raylib modules:
+INFO:     > rcore:..... loaded (mandatory)
+INFO:     > rlgl:...... loaded (mandatory)
+INFO:     > rshapes:... loaded (optional)
+INFO:     > rtextures:. loaded (optional)
+INFO:     > rtext:..... loaded (optional)
+INFO:     > rmodels:... loaded (optional)
+INFO:     > raudio:.... loaded (optional)
+INFO: DISPLAY: Device initialized successfully 
+INFO:     > Display size: 2560 x 1440
+INFO:     > Screen size:  1280 x 720
+INFO:     > Render size:  1280 x 720
+INFO:     > Viewport offsets: 0, 0
+INFO: GLAD: OpenGL extensions loaded successfully
+INFO: GL: Supported extensions count: 404
+INFO: GL: OpenGL device information:
+INFO:     > Vendor:   NVIDIA Corporation
+INFO:     > Renderer: NVIDIA GeForce RTX 3080 Laptop GPU/PCIe/SSE2
+INFO:     > Version:  3.3.0 NVIDIA 610.88
+INFO:     > GLSL:     3.30 NVIDIA via Cg compiler
+INFO: GL: VAO extension detected, VAO functions loaded successfully
+INFO: GL: NPOT textures extension detected, full NPOT textures supported
+INFO: GL: DXT compressed textures supported
+INFO: GL: ETC2/EAC compressed textures supported
+INFO: PLATFORM: DESKTOP (GLFW - Win32): Initialized successfully
+INFO: TEXTURE: [ID 1] Texture loaded successfully (1x1 | R8G8B8A8 | 1 mipmaps)
+INFO: TEXTURE: [ID 1] Default texture loaded successfully
+INFO: SHADER: [ID 1] Vertex shader compiled successfully
+INFO: SHADER: [ID 2] Fragment shader compiled successfully
+INFO: SHADER: [ID 3] Program shader loaded successfully
+INFO: SHADER: [ID 3] Default shader loaded successfully
+INFO: RLGL: Render batch vertex buffers loaded successfully in RAM (CPU)
+INFO: RLGL: Render batch vertex buffers loaded successfully in VRAM (GPU)
+INFO: RLGL: Default OpenGL state initialized successfully
+INFO: TEXTURE: [ID 2] Texture loaded successfully (128x128 | GRAY_ALPHA | 1 mipmaps)
+INFO: FONT: Default font loaded successfully (224 glyphs)
+INFO: SYSTEM: Working Directory: C:\Users\Gica\Github_Clones\NOSP-
+INFO: TIMER: Target time per frame: 0.000 milliseconds
+INFO: VAO: [ID 2] Mesh uploaded successfully to VRAM (GPU)
+INFO: TEXTURE: [ID 2] Unloaded texture data from VRAM (GPU)
+INFO: SHADER: [ID 3] Default shader unloaded successfully
+INFO: TEXTURE: [ID 1] Default texture unloaded successfully
+INFO: Window closed successfully
+
+--- BENCHMARK REPORT ---
+config: instances=10000 view-depth=off draw-cap=1000 bench-gpu=timer frames=120 path=orbit fov=45.0
+renderer: NVIDIA GeForce RTX 3080 Laptop GPU/PCIe/SSE2
+per frame: visible 10000.0  drawn 1000.0  (cap bound on 120 of 120 frames)
+Phase        | Mean (ms) | P50 (ms)  | P95 (ms)  | Max (ms)
+-------------|-----------|-----------|-----------|-----------
+Set View     |    0.0853 |    0.0820 |    0.1032 |    0.1204
+Index Query  |    0.3938 |    0.3538 |    0.5416 |    0.5839
+Oracle Query |    0.1998 |    0.1667 |    0.3241 |    0.3833
+Compare      |    0.1810 |    0.1485 |    0.2945 |    0.3401
+Draw Submit  |    3.0452 |    2.9346 |    4.8452 |    6.2890
+Draw All     |    3.0455 |    2.8966 |    5.0752 |    6.6198
+Present      |    0.7464 |    0.7466 |    1.0197 |    1.2776
+Total Frame  |    8.5036 |    7.8112 |   12.3552 |   14.3489
+------------------------
+culling: visible fraction mean 1.000 min 1.000 max 1.000 over 120 frames
+index vs oracle: precision 1.0000 recall 1.0000 (mean per frame)
+draw no-cull vs with-cull: 3.0455 vs 3.0452 ms (speedup 1.00x, same cap)
+------------------------
+
+--- GPU TIMER REPORT (GL_TIMESTAMP markers, read >= 2 frames late) ---
+gpu: vendor=NVIDIA Corporation renderer=NVIDIA GeForce RTX 3080 Laptop GPU/PCIe/SSE2 version=3.3.0 NVIDIA 610.88 timestamp-bits=64
+frames read 180  recorded 120  stalled reads 0  non-monotonic 0
+draws per frame: bunnies 1000.0  no-cull 1000
+Phase        | Mean (ms) | P50 (ms)  | P95 (ms)  | Max (ms)
+-------------|-----------|-----------|-----------|-----------
+GPU Clear    |    0.0009 |    0.0010 |    0.0010 |    0.0020
+GPU Grid     |    0.0066 |    0.0061 |    0.0092 |    0.0092
+GPU Bunnies  |    1.3006 |    1.3926 |    1.4141 |    1.4193
+GPU No-Cull  |    3.4881 |    3.1201 |    5.3289 |    6.7287
+GPU Sub-Vol  |    0.0011 |    0.0010 |    0.0020 |    0.0031
+GPU HUD      |    0.0140 |    0.0143 |    0.0154 |    0.0236
+GPU Baseline |    0.0008 |    0.0010 |    0.0010 |    0.0010
+GPU In-Frame |    4.8113 |    4.4247 |    6.7512 |    8.1521
+GPU Period   |    8.5121 |    7.7814 |   12.1979 |   14.0001
+Poll CPU     |    0.0049 |    0.0043 |    0.0073 |    0.0148
+note: GPU In-Frame is GPU time inside one frame (no present, no idle);
+      GPU Period = t0(n+1) - t0(n) is the number comparable with Total Frame.
+------------------------
+INFO: VAO: [ID 2] Unloaded vertex array data from VRAM (GPU)
+INFO: MODEL: Unloaded model (and meshes) from RAM and VRAM

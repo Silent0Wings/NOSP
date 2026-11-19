@@ -13,6 +13,7 @@ Ranked by impact. Each has the problem, what we already know, search terms, and 
 - **Problem:** `cmake --build build` fails: `OverlayLayout.hpp:473` uses an undeclared `kShellRowNames`, and `MeshAssetExample.cpp:38-201` uses an undeclared `MeshAssetBadgeLines` / `kMeshAssetBadgeW`. This looks like an agent's half-finished overlay edit. Until fixed, every test run risks using stale binaries.
 - **Search:** not an online problem. Find the agent or edit that owns these files and finish or revert it.
 - **Solution:**
+- **Note (2026-11-09):** the symbols named here now exist: `MeshAssetBadgeLines` is declared at `include/nosp/render/example/OverlayLayout.hpp:260`, and `kShellRowNames` no longer appears in `include/` or `src/`. Whether the full build is clean was not re-run for this note. `owner_decisions.md` does not answer this item.
 
 ### P2. Measuring real GPU time per draw pass in raylib (OpenGL 3.3)
 - **Backlog entry:** `gpu-timer-queries-demo` (todo.md, 2026-10-07).
@@ -51,11 +52,13 @@ Ranked by impact. Each has the problem, what we already know, search terms, and 
 
 ### P4. An ODR violation that only fails in unoptimised builds
 - **Problem:** `BackendTypeToString` / `CalculateSpeedupFactor` are defined `inline` in `ReportExporter.hpp:194,229` and again out of line in `AutomatedReportExporter.cpp:908,938`. Builds without a build type fail to link `nosp_app` with "multiple definition"; Release (-O3) hides it.
+- **Note (2026-11-09):** `ReportExporter.hpp` no longer exists. `include/nosp/benchmark/AutomatedReportExporter.hpp` now only declares both functions (lines 384 and 395), and `src/benchmark/AutomatedReportExporter.cpp` defines each once (lines 1075 and 1105). The unoptimised link was not re-run for this note.
 - **Search:** `C++ inline function and non-inline definition same name multiple definition only in debug`, `ODR violation detection GCC -fno-inline` / `-Wodr` / `-flto`.
 - **Solution:**
 
 ### P5. Timing-budget tests flake under `ctest -j 8`
 - **Problem:** `orbit_rig` (`test_orbit_rig.cpp:483`, `ms < 5.0`) and `optimal_slice_evaluator` (`:568`) fail intermittently under parallel load, and pass alone.
+- **Note (2026-11-09):** the owner accepted `RUN_SERIAL` with no fixture (`owner_decisions.md`, Round 8, 2026-11-05, `test-suite-load-flakiness`), but kept the entry open until `induced-load-rerun` is green. The induced-load test was not green on 2026-11-05 (same file, "Goal progress"), so this stays open.
 - **Search:** `CTest RUN_SERIAL vs RESOURCE_LOCK performance tests`, `best practice wall-clock assertions in unit tests`, `ctest label exclude perf tests`.
 - **Solution:**
 
@@ -86,7 +89,8 @@ Ranked by impact. Each has the problem, what we already know, search terms, and 
 ## A. Neural-index demo performance
 Source: `.ignore/benchmark_results/neural_index_demo_bunny_instances.md` and `_raw.txt` (35 runs).
 
-### A1. What is the real per-frame GPU cost of the bunny draws? (UNMEASURED)
+### A1. What is the real per-frame GPU cost of the bunny draws? (ANSWERED 2026-10-11 on an AMD Radeon iGPU; Intel 155U still unmeasured)
+- **Result (2026-10-11, `--bench-gpu timer`, evidence `benchmark_results/neural_index_demo_bunny_instances.md` §4):** on the AMD Ryzen 9 5900HS iGPU (Radeon), one bunny draw costs **7.8 us** of pipelined GPU time, linear from 500 to 10,000 draws (fit 7.899 us/draw, R^2 1.0000); bunny draws are over 99 % of the in-frame GPU time; the frame is GPU-bound (GPU period = Total Frame within 0.1 ms). Bench-mode frames since `a9cb701` (2026-10-08) draw the bunnies twice (the no-cull loop), so a bench Total Frame from after that commit overstates an interactive frame; the 2026-10-07 Intel numbers below predate the loop and are not affected. The Intel numbers below were not re-measured: different machine.
 - **Backlog entry:** `gpu-timer-queries-demo` (todo.md, 2026-10-07).
 - **Known:**
   - Forcing `glFinish` around the draws gives 26 / 62 / 196 / 534 ms for 500 / 1,000 / 2,000 / 10,000 bunnies.
@@ -96,6 +100,7 @@ Source: `.ignore/benchmark_results/neural_index_demo_bunny_instances.md` and `_r
 - **Owner:** none yet.
 
 ### A2. What bounds Total Frame at about 18 ms when the cap is 500–2,000? (UNEXPLAINED)
+- **Note (2026-10-11):** the plateau does not appear on the AMD Ryzen 9 5900HS iGPU (Total Frame p50 8.5 / 16.3 / 32.1 ms at caps 500 / 1,000 / 2,000, GPU-bound; evidence §4.2). It is a property of the Intel 155U setup; diagnose it there.
 - **Backlog entry:** `frame-plateau-diagnosis` (todo.md, 2026-10-07).
 - **Known:**
   - At 10k, caps of 500, 1,000 and 2,000 give 17.8 / 19.3 / 17.9 ms; no cap gives 72–75 ms.
@@ -122,7 +127,12 @@ Source: `.ignore/benchmark_results/neural_index_demo_bunny_instances.md` and `_r
   - **Not applicable here:** the received text mentions a "shadow pass". This demo has none; its passes are grid, bunnies, sub-volumes and HUD.
 - **Owner:** none yet.
 
-### A4. Is view-depth really a net loss at 10k? (UNVERIFIED at scale)
+### A4. Is view-depth really a net loss at 10k? (ANSWERED 2026-11-04 on the AMD Ryzen 9 5900HS: yes at 10k, not at 1k)
+- **Result (2026-11-04, `nosp_view_depth_ab` under `run_measured`, VALID, evidence `benchmark_results/view_depth_ab/report.md`):** threshold fixed in advance at max(0.05 ms, 5 % of the view-depth-off median), which is **0.05 ms** at both scales. The verdict is on SetView + Query, comparing 15 per-repeat medians per mode; a verdict needs the whole CI past the threshold.
+  - **10,000 instances: real loss.** 0.3039 ms off, 0.3989 ms on, **+0.0950 ms**, 95 % CI [+0.0895, +0.0980], MWU p = 3.4e-06.
+  - **1,000 instances: indistinguishable at the threshold.** 0.0210 ms off, 0.0412 ms on, **+0.0202 ms**, 95 % CI [+0.0200, +0.0203], MWU p = 2.7e-06. The CI excludes 0, so the cost is real, but it is below the threshold.
+  - **Split (descriptive):** at 10k, SetView costs +0.2890 ms and Query saves 0.1937 ms. At 1k, +0.0297 ms and 0.0094 ms.
+  - **Still pure overhead here:** parity and determinism PASS, so view-depth returns the same visible set in both modes. The +0.095 ms is close to the windowed +0.11 ms below. One machine only (A7).
 - **Backlog entry:** `view-depth-headless-ab-benchmark` (todo.md, 2026-10-07).
 - **Known:**
   - Index Query + Set View: 0.77 ms with view-depth off vs 0.88 ms with it on.
@@ -160,7 +170,8 @@ Source: `.ignore/benchmark_results/neural_index_demo_bunny_instances.md` and `_r
   - **Caveat for this codebase:** the indices do **frustum** culling only. The proposal's occlusion-culling parts do not apply unless an occlusion stage is added. Precision and recall are 1.0 by construction today, because parity with the oracle is exact; they become meaningful once a learned predictor replaces the heuristic (`neural-index-real-predictor`).
 - **Owner:** none yet. It relates to `neural-index-real-predictor` and `test-scene-generator`.
 
-### A6. Why does `glFinish` cost grow faster than draw count? (EXPLAINED in principle, low priority)
+### A6. Why does `glFinish` cost grow faster than draw count? (NOT REPRODUCED on the AMD iGPU 2026-10-11; Intel-specific, open at low priority)
+- **Result (2026-10-11, evidence §4.2-4.3):** on the AMD Radeon iGPU both the pipelined cost (per-draw ratio cap 2000 / cap 500 = 1.002 <= 1.25, the rule in `tools/bench/gpu_timer_a6.py`) and the forced-sync cost (x2.03 then x1.95) are **linear**. The superlinearity was seen only on the Intel 155U, so this run neither confirms nor refutes the received explanation for it. **RTX 3080 on the same laptop (evidence §5): no verdict possible** -- the GPU is starved by CPU draw submission in every configuration (e.g. 4.4 ms GPU vs 6.7 ms CPU submit at cap 2000), so the timestamp interval measures submission; the naive ratio 1.988 is an artifact. See `.ignore/HARDWARE_ENVIRONMENT_WARNING.md`. Closing it needs the same `--bench-gpu timer` + `finish` runs on the Intel machine (`cross-gpu-transfer-benchmark`).
 - **Backlog entry:** `gpu-timer-queries-demo` (todo.md, 2026-10-07).
 - **Known:** 2× the draws gives 2.4× the time (500 → 1,000), then 3.2× (1,000 → 2,000).
 - **Candidates:** power-state ramp, memory pressure, driver batching.
@@ -225,7 +236,7 @@ Source: `.ignore/benchmark_results/neural_index_demo_bunny_instances.md` and `_r
 1. **Mouse feel of the legacy demos:** keep the legacy profile (current), or switch to the examples' feel (left-drag only, faster, multiplicative zoom)? It is a one-line change per demo.
 2. **The four entries ticked too early** (`demo-scenedraw-helper-migration`, `invariant-not-applicable-status`, `example-hud-overlay-layout`, `neural-index-demo-bunny-instances`): untick them now, or wait for `followup-backlog-tick-correction`? The HUD entry's done condition is not met.
 3. **Missing backlog entries:** should these get entries?
-   - the `nosp_app` link failure: `ReportExporter.hpp:194,229` (inline) vs `AutomatedReportExporter.cpp:908,938`; it only fails in builds without a build type;
+   - the `nosp_app` link failure: `ReportExporter.hpp:194,229` (inline; that header has since been renamed, see P4) vs `AutomatedReportExporter.cpp:908,938`; it only fails in builds without a build type;
    - the orbit allocation guard (audit W5).
 4. **Older build trees** (`build-b` … `build-f`, `build_bench`, `build-bench`, `build-tracy`, `build-metric`, `build_test`, `build_meshtest`, `build-guardtest`, `build-w1-*`): keep or delete? They were not covered by any audit.
 5. **`.dsh/` contents other than `sessions/`**, and committing the deletion of the 4 tracked `.dsh/sessions` files: no git command has been run.

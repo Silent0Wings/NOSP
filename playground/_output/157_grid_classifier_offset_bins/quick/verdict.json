@@ -1,0 +1,335 @@
+{
+  "idea": "157_grid_classifier_offset_bins",
+  "verdict": "FAIL",
+  "exit_code": 4,
+  "gate": "NOSP-oriented beats AA-SAH and PCA (pooled cost ratio <= 1.00) on the bunny, with the predicted normal snapped to the 21 family-3 icosphere normals; inference latency < 0.1 ms; and view-smoothness regularized. Declared tighter before any run: feature building + network + decode, p99 per decision < 20 us on the native path.",
+  "passed": 0,
+  "total": 1,
+  "key_metrics": {
+    "pca_lambda_max": 0.002408,
+    "estimate_rows_train_bins": 2592.0,
+    "estimate_rows_export_onnx": 24.0,
+    "estimate_rows_guard": 48.0,
+    "estimate_rows_predict": 48.0,
+    "estimate_seconds_train_bins": 10.08,
+    "estimate_full_run_minutes": 0.4,
+    "val_top1_offset_bins_s1337": 0.375,
+    "val_decoded_regret_offset_bins_s1337": 0.039084,
+    "train_seconds_offset_bins_s1337": 0.486,
+    "train_network_rows_offset_bins_s1337": 1296.0,
+    "val_top1_grid_21x25_s1337": 0.0,
+    "val_decoded_regret_grid_21x25_s1337": 0.052055,
+    "train_seconds_grid_21x25_s1337": 0.041,
+    "train_network_rows_grid_21x25_s1337": 1296.0,
+    "train_cpu_fallback": 0.0,
+    "onnx_size_bytes_offset_bins_s1337": 365307,
+    "weights_file_vs_onnx_max_abs_offset_bins_s1337": 8.50672742802594e-08,
+    "onnx_size_bytes_grid_21x25_s1337": 354254,
+    "weights_file_vs_onnx_max_abs": 8.50672742802594e-08,
+    "scalar_fallback_latency_p50_us_s1337": 13.535,
+    "scalar_fallback_latency_p99_us_s1337": 16.361,
+    "inference_latency_us": 1.229,
+    "inference_latency_p50_us": 1.212,
+    "inference_latency_p95_us": 1.243,
+    "inference_latency_p99_us": 1.343,
+    "feature_latency_mean_us": 0.064,
+    "feature_latency_p50_us": 0.07,
+    "feature_latency_p95_us": 0.08,
+    "feature_latency_p99_us": 0.08,
+    "network_latency_mean_us": 1.165,
+    "network_latency_p50_us": 1.152,
+    "network_latency_p95_us": 1.182,
+    "network_latency_p99_us": 1.212,
+    "feature_share_of_mean": 0.0521,
+    "inference_latency_aa_p50_ratio": 1.0,
+    "inference_fallback_used": 0.0,
+    "native_feature_max_abs_diff": 9.313225746154785e-10,
+    "views_test": 24,
+    "views_scored": 24,
+    "views_grid_21x25": 24,
+    "views_constant_most_common": 24,
+    "views_bins_and_constant": 24,
+    "mean_cost_aa_sah": 3327.433,
+    "mean_cost_pca": 3372.167,
+    "mean_cost_exhaustive": 3231.7,
+    "mean_cost_nosp": 3341.333,
+    "nosp_vs_aa_ratio": 1.0042,
+    "nosp_vs_pca_ratio": 0.9909,
+    "nosp_vs_aa_ci_upper": 1.0167,
+    "nosp_vs_pca_ci_upper": 1.0023,
+    "exhaustive_vs_aa_ratio": 0.9712,
+    "grid_21x25_vs_aa_ratio": 1.0071,
+    "constant_most_common_vs_aa_ratio": 1.003,
+    "unearned_nosp_vs_aa": 1.0042,
+    "unearned_constant_vs_aa": 1.003,
+    "gap_to_oracle": 0.03295,
+    "lost_to_direction": 0.00711,
+    "lost_to_offset": 0.02584,
+    "cell_hit_rate": 0.2083,
+    "pass_unearned": 0.0
+  },
+  "mode": "quick",
+  "dataset": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_cache\\datasets\\bunny_v40_r16_seed1337_shells0.4-0.6-1-2-4-8_fam-free_oriented.nospds",
+  "report": "13_eval_baselines/baselines_report.md",
+  "detail": "every seed must satisfy nosp_vs_aa_ratio <= 1 and nosp_vs_pca_ratio <= 1 and nosp_vs_aa_ci_upper < 1 and nosp_vs_pca_ci_upper < 1 and inference_latency_us < 100 and inference_latency_p99_us < 20: 0/1 seeds pass (the worst seed decides); ACCEPTED as proposed and DECLARED by the owner 2026-11-18 (multiple choice, owner_decisions item 138); confirmation on 3 seeds; worst of 1 seeds [1337]: seed 1337: aa 1.004177389621798 (95 % upper 1.0166749977685703), pca 0.990856541041821 (upper 1.0023222768928874), decision mean 1.2285390999999999 us, p99 1.3429999999999997 us; FAIL; the ablation is at least as good on the same views for seed(s) [1337]; guard notes (reported only): ['offset_bins_s1337: it picks class 3 for every view', 'offset_bins_s1337: class 3 takes 100.0 % of the views (limit 90.0 %)', 'offset_bins_s1337: top-1 accuracy 0.3750 is not above always predicting class 3 (0.3750)', 'grid_21x25_s1337: it picks class 509 for every view', 'grid_21x25_s1337: class 509 takes 100.0 % of the views (limit 90.0 %)', 'grid_21x25_s1337: top-1 accuracy 0.0000 is not above always predicting class 509 (0.0000)']; latency backend hand-written AVX2 + FMA MLP, fallback used: False; gap to the oracle (worst seed) 0.03295 (direction 0.00711, offset 0.02584); trained on cuda (NVIDIA GeForce RTX 3080 Laptop GPU); CPU network work is declared in the config; view smoothness is a training term (lambda_smooth=0.2), reported, not gated",
+  "finished_utc": "2026-11-19T05:41:04+00:00",
+  "provenance": {
+    "thermal": {
+      "limit_c": 78.0,
+      "resume_c": 47.0,
+      "poll_s": 60.0,
+      "max_wait_s": 14400.0,
+      "checks": 14,
+      "paused_s": 0.0,
+      "pauses": []
+    },
+    "flow_sha256": "e6020121f5afc266de0ae97c700402c5ce88e0d8c1e1e7a2505080c8d512e7a1",
+    "shared_sha256": "cc4dd83c21917a37c7971fbb2a0235e0b747b4ed21be475b9bc2ca023f39b4fb",
+    "imported_sha256": {
+      "tools/training/dataset_preprocessor.py": "fe55f231b7f8a926474c8538d699dd5cb0fbb9666230116afecabc2f589ab6f0",
+      "tools/training/nosp_family_schema.py": "e2aabbfaec451d11424fc5e521a54e4d31eab5ca1037b47c50a21b9904c639e9",
+      "tools/training/nosp_schema.py": "09f63659c182a0c251c3ed7678c19d37e667b479657c21e0a621e58009eced6d",
+      "tools/training/onnx_provenance.py": "11f699af2323b1e19f5441bb0b12eea45961380bf69e7267ae930e050cb8b56a",
+      "tools/training/view_parameter_predictor.py": "62381fd418a65044d9944ad637dc0e2237e8bc29cfd0a49a357eec496644b0ff"
+    },
+    "shared_scoped_sha256": "78cc8062022ddbd2e762d6cb6d41b30512c29ee2d32d57595d8a6f94eaf8eb9c",
+    "shared_modules": [
+      "family_root.py",
+      "flow_common.py",
+      "gate_spec.py",
+      "gpu_train.py",
+      "import_scan.py",
+      "pipeline.py",
+      "predict_onnx.py",
+      "stages.py",
+      "thermal.py"
+    ],
+    "git_commit": "54fd956a84e16b5d37718c9f5827581be75c28ce",
+    "git_dirty": true,
+    "hardware": {
+      "machine_id": "amd-5900hs-laptop",
+      "cpu": "AMD Ryzen 9 5900HS with Radeon Graphics",
+      "cores": 8,
+      "threads": 16,
+      "ram_gb": 31.4,
+      "os": "Microsoft Windows 11 Pro 10.0.26200",
+      "gpus": [
+        {
+          "name": "Meta Virtual Monitor",
+          "driver": "11.1.45.729"
+        },
+        {
+          "name": "NVIDIA GeForce RTX 3080 Laptop GPU",
+          "driver": "32.0.16.1088"
+        },
+        {
+          "name": "AMD Radeon(TM) Graphics",
+          "driver": "31.0.21924.61"
+        }
+      ],
+      "power_plan": "Turbo",
+      "battery_status": 2
+    },
+    "binaries": [
+      {
+        "kind": "dataset",
+        "path": "playground/_cache/datasets/bunny_v40_r16_seed1337_shells0.4-0.6-1-2-4-8_fam-free_oriented.nospds",
+        "sha256": "5b7960966ec3c3136bec78d04c87f326ad88cbfc8b07f9f05950770d8cd4ce1d",
+        "generator": "build/bin/nosp_datagen.exe",
+        "generator_sha256": "425c141c75cae0891210c0655d7541c44fc77960fe026352b7f8d1ae41872875",
+        "source": "cached",
+        "stage": "dataset"
+      },
+      {
+        "kind": "dataset",
+        "path": "playground/_cache/datasets/bunny_v40_r16_seed1337_shells0.4-0.6-1-2-4-8_fam-pca.nospds",
+        "sha256": "5b7960966ec3c3136bec78d04c87f326ad88cbfc8b07f9f05950770d8cd4ce1d",
+        "generator": "build/bin/nosp_datagen.exe",
+        "generator_sha256": "425c141c75cae0891210c0655d7541c44fc77960fe026352b7f8d1ae41872875",
+        "source": "cached",
+        "stage": "pca_dataset"
+      },
+      {
+        "path": "build-variants/x157/bin/nosp_x157_infer.exe",
+        "sha256": "e66f1482d3c7b68a975d602575a3175b4e71d44eeb9a876889427153a77a505c",
+        "stage": "latency"
+      },
+      {
+        "path": "build/bin/nosp_pred_eval.exe",
+        "sha256": "9c8dc9dcc25dd1bd4c4a44c03647e940f4d278d92d2acab60ca82f85ac1bca35",
+        "stage": "eval"
+      }
+    ],
+    "stages": [
+      {
+        "name": "source",
+        "status": "ran",
+        "code_sha256": "aa318ee1b573c732abef95316408f7f5713869777eeafb8efb03b831d8d73364",
+        "resume_sha256": "4e5f32a5fb6f0ec89742f0b50dc42dc325952969cd8a4fdc753516473953aa9c",
+        "finished_utc": "2026-11-19T05:40:48+00:00"
+      },
+      {
+        "name": "dataset",
+        "status": "ran",
+        "code_sha256": "aa318ee1b573c732abef95316408f7f5713869777eeafb8efb03b831d8d73364",
+        "resume_sha256": "4e5f32a5fb6f0ec89742f0b50dc42dc325952969cd8a4fdc753516473953aa9c",
+        "finished_utc": "2026-11-19T05:40:48+00:00"
+      },
+      {
+        "name": "pca_dataset",
+        "status": "ran",
+        "code_sha256": "aa318ee1b573c732abef95316408f7f5713869777eeafb8efb03b831d8d73364",
+        "resume_sha256": "4e5f32a5fb6f0ec89742f0b50dc42dc325952969cd8a4fdc753516473953aa9c",
+        "finished_utc": "2026-11-19T05:40:48+00:00"
+      },
+      {
+        "name": "split",
+        "status": "ran",
+        "code_sha256": "aa318ee1b573c732abef95316408f7f5713869777eeafb8efb03b831d8d73364",
+        "resume_sha256": "4e5f32a5fb6f0ec89742f0b50dc42dc325952969cd8a4fdc753516473953aa9c",
+        "finished_utc": "2026-11-19T05:40:48+00:00"
+      },
+      {
+        "name": "geometry_features",
+        "status": "ran",
+        "code_sha256": "aa318ee1b573c732abef95316408f7f5713869777eeafb8efb03b831d8d73364",
+        "resume_sha256": "4e5f32a5fb6f0ec89742f0b50dc42dc325952969cd8a4fdc753516473953aa9c",
+        "finished_utc": "2026-11-19T05:40:50+00:00"
+      },
+      {
+        "name": "estimate",
+        "status": "ran",
+        "code_sha256": "aa318ee1b573c732abef95316408f7f5713869777eeafb8efb03b831d8d73364",
+        "resume_sha256": "4e5f32a5fb6f0ec89742f0b50dc42dc325952969cd8a4fdc753516473953aa9c",
+        "finished_utc": "2026-11-19T05:40:51+00:00"
+      },
+      {
+        "name": "train_bins",
+        "status": "ran",
+        "code_sha256": "aa318ee1b573c732abef95316408f7f5713869777eeafb8efb03b831d8d73364",
+        "resume_sha256": "4e5f32a5fb6f0ec89742f0b50dc42dc325952969cd8a4fdc753516473953aa9c",
+        "finished_utc": "2026-11-19T05:40:53+00:00"
+      },
+      {
+        "name": "export_onnx",
+        "status": "ran",
+        "code_sha256": "aa318ee1b573c732abef95316408f7f5713869777eeafb8efb03b831d8d73364",
+        "resume_sha256": "4e5f32a5fb6f0ec89742f0b50dc42dc325952969cd8a4fdc753516473953aa9c",
+        "finished_utc": "2026-11-19T05:40:53+00:00"
+      },
+      {
+        "name": "guard",
+        "status": "ran",
+        "code_sha256": "aa318ee1b573c732abef95316408f7f5713869777eeafb8efb03b831d8d73364",
+        "resume_sha256": "4e5f32a5fb6f0ec89742f0b50dc42dc325952969cd8a4fdc753516473953aa9c",
+        "finished_utc": "2026-11-19T05:40:53+00:00"
+      },
+      {
+        "name": "latency",
+        "status": "ran",
+        "code_sha256": "aa318ee1b573c732abef95316408f7f5713869777eeafb8efb03b831d8d73364",
+        "resume_sha256": "4e5f32a5fb6f0ec89742f0b50dc42dc325952969cd8a4fdc753516473953aa9c",
+        "finished_utc": "2026-11-19T05:40:53+00:00"
+      },
+      {
+        "name": "predict",
+        "status": "ran",
+        "code_sha256": "aa318ee1b573c732abef95316408f7f5713869777eeafb8efb03b831d8d73364",
+        "resume_sha256": "4e5f32a5fb6f0ec89742f0b50dc42dc325952969cd8a4fdc753516473953aa9c",
+        "finished_utc": "2026-11-19T05:40:54+00:00"
+      },
+      {
+        "name": "eval",
+        "status": "ran",
+        "code_sha256": "aa318ee1b573c732abef95316408f7f5713869777eeafb8efb03b831d8d73364",
+        "resume_sha256": "4e5f32a5fb6f0ec89742f0b50dc42dc325952969cd8a4fdc753516473953aa9c",
+        "finished_utc": "2026-11-19T05:40:54+00:00"
+      },
+      {
+        "name": "eval_baselines",
+        "status": "ran",
+        "code_sha256": "aa318ee1b573c732abef95316408f7f5713869777eeafb8efb03b831d8d73364",
+        "resume_sha256": "4e5f32a5fb6f0ec89742f0b50dc42dc325952969cd8a4fdc753516473953aa9c",
+        "finished_utc": "2026-11-19T05:40:54+00:00"
+      },
+      {
+        "name": "verdict",
+        "status": "ran",
+        "code_sha256": "aa318ee1b573c732abef95316408f7f5713869777eeafb8efb03b831d8d73364",
+        "resume_sha256": "4e5f32a5fb6f0ec89742f0b50dc42dc325952969cd8a4fdc753516473953aa9c",
+        "finished_utc": "2026-11-19T05:40:54+00:00"
+      }
+    ],
+    "gate_spec": {
+      "quantifier": "every",
+      "unit": "run",
+      "criteria": [
+        {
+          "metric": "nosp_vs_aa_ratio",
+          "op": "<=",
+          "threshold": 1.0
+        },
+        {
+          "metric": "nosp_vs_pca_ratio",
+          "op": "<=",
+          "threshold": 1.0
+        },
+        {
+          "metric": "nosp_vs_aa_ci_upper",
+          "op": "<",
+          "threshold": 1.0
+        },
+        {
+          "metric": "nosp_vs_pca_ci_upper",
+          "op": "<",
+          "threshold": 1.0
+        },
+        {
+          "metric": "inference_latency_us",
+          "op": "<",
+          "threshold": 100.0
+        },
+        {
+          "metric": "inference_latency_p99_us",
+          "op": "<",
+          "threshold": 20.0
+        }
+      ],
+      "quantifier_phrase": "NOSP-oriented beats AA-SAH and PCA",
+      "at_least": null,
+      "required_units": [],
+      "min_units": 1,
+      "baseline": "AA-SAH (the tool's SAH cost) and the PCA family (3 principal axes x 25 offsets, best offset per view) on the same held-out views",
+      "baseline_nested": false,
+      "model_scored": true,
+      "min_views_full": 256,
+      "min_seeds_full": 3,
+      "notes": "One row per seed (every seed trains both arms from scratch), reduced by worst_seed_row: each metric is the largest of the seeds, so the gate holds only if EVERY seed holds; the verdict is the worst seed. nosp_vs_aa_ratio = sum(model cost) / sum(SAH cost), nosp_vs_pca_ratio = sum(model cost) / sum(PCA cost), over the held-out views where the model plane and the PCA oracle are non-degenerate (the same views for every seed); every cost is nosp_pred_eval's rebuild + ray trace. nosp_vs_*_ci_upper is the upper end of the 95 % range of each ratio (delta method over those views), which must be below 1. The model is the offset_bins arm. inference_latency_us is the mean and inference_latency_p99_us the p99 of one native decision: feature building + network + decode, all inside the timed region.",
+      "describe": "every run: nosp_vs_aa_ratio <= 1 and nosp_vs_pca_ratio <= 1 and nosp_vs_aa_ci_upper < 1 and nosp_vs_pca_ci_upper < 1 and inference_latency_us < 100 and inference_latency_p99_us < 20"
+    },
+    "units": {
+      "views": 40,
+      "seeds": 1
+    },
+    "predictions": [
+      {
+        "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\157_grid_classifier_offset_bins\\quick\\11_predict\\pred_offset_bins_s1337.csv",
+        "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\157_grid_classifier_offset_bins\\quick\\08_export_onnx\\offset_bins_s1337.onnx",
+        "mode": "root",
+        "rows": 24,
+        "model_sha256": "34ef52af4f0afeff5e56cd38a519fbc630c6d03e863845cb3262898eac582e12",
+        "train_dataset_sha256": "5b7960966ec3c3136bec78d04c87f326ad88cbfc8b07f9f05950770d8cd4ce1d",
+        "eval_dataset_sha256": "5b7960966ec3c3136bec78d04c87f326ad88cbfc8b07f9f05950770d8cd4ce1d"
+      },
+      {
+        "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\157_grid_classifier_offset_bins\\quick\\11_predict\\pred_grid_21x25_s1337.csv",
+        "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\157_grid_classifier_offset_bins\\quick\\08_export_onnx\\grid_21x25_s1337.onnx",
+        "mode": "root",
+        "rows": 24,
+        "model_sha256": "f4b6f1e3ba652cac449a916f2dfbd7c4e6d264f6e543849ed0e83e34a4843600",
+        "train_dataset_sha256": "5b7960966ec3c3136bec78d04c87f326ad88cbfc8b07f9f05950770d8cd4ce1d",
+        "eval_dataset_sha256": "5b7960966ec3c3136bec78d04c87f326ad88cbfc8b07f9f05950770d8cd4ce1d"
+      }
+    ]
+  }
+}

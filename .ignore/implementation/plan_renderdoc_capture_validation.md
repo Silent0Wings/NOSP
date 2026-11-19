@@ -1,7 +1,7 @@
 # Implementation Plan: RenderDoc Capture Validation (Hotkey Capture, Checklist, Archived Proofs)
 
 **Feature Name:** `renderdoc-capture-validation`
-**Plan Status:** 🟢 Completed
+**Plan Status:** 🟡 Reopened 2026-11-04: no capture exists, so acceptance criteria 2 and 3 are unmet (see `capture_checklist.md`)
 **Target Files:**
 - `include/nosp/benchmark/RenderDocHook.hpp`, `src/benchmark/RenderDocHook.cpp` (implemented; wiring only)
 - `src/main.cpp` (current app shell — hook + hotkey host)

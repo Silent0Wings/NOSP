@@ -42,7 +42,7 @@ except ImportError:
     TORCH_AVAILABLE = False
 
 MONITORS = ("val_expected_cost_ratio", "val_loss", "train_loss", "val_axis_accuracy")
-LOSS_KINDS = ("soft_ce", "expected_cost", "hard_ce", "multi_task")
+LOSS_KINDS = ("soft_ce", "expected_cost", "hard_ce", "multi_task", "near_tie_ce")
 MODEL_KINDS = ("resmlp", "lut")
 SPLIT_STRATEGIES = ("interleaved", "cap_holdout")
 

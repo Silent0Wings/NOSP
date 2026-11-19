@@ -1,0 +1,111 @@
+{
+  "idea": "38_recursive_node_wise_with_view_selection",
+  "verdict": "FAIL",
+  "exit_code": 4,
+  "gate": "for every seed: pooled A1 (select then recurse) cost / pooled A0 (axis-only recursive) cost on the held-out views <= 0.98",
+  "passed": null,
+  "total": null,
+  "key_metrics": {
+    "precheck_oracle_gain_pct": 0.0112,
+    "precheck_best_views_axis": 177.0,
+    "precheck_best_views_camera_frame": 1.0,
+    "precheck_best_views_pca": 2.0,
+    "precheck_best_views_view_depth": 0.0
+  },
+  "mode": "full",
+  "dataset": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_cache\\datasets\\bunny_v240_r64_seed1337_fixed.nospds",
+  "report": null,
+  "detail": "stopped early: nothing to learn: label-tree oracle gain of per-view family choice 0.011 % < 2.0 % on training views; PROVISIONAL: the gate's thresholds await owner confirmation",
+  "finished_utc": "2026-11-04T16:10:14+00:00",
+  "provenance": {
+    "flow_sha256": "08bd47139e3ffb46325e50ca056dcd6f583e079f40d047bf928b2f4128e8c60d",
+    "shared_sha256": "de2942cc3a582c67aa5a0933aba9b80d81a1bcd5da52775e54450cccc0f622fa",
+    "imported_sha256": {
+      "tools/training/dataset_preprocessor.py": "1da4ea898bec2118433b2dd09d20f2c0e66bd138a79e3f6fe26dff7de2ef2011",
+      "tools/training/nosp_hier_schema.py": "3b12ed223eca391f648e9153f02302279547ecbe0d5d738cca2a97fc8b9ad188",
+      "tools/training/nosp_schema.py": "09f63659c182a0c251c3ed7678c19d37e667b479657c21e0a621e58009eced6d",
+      "tools/training/nosp_train/models_recursive.py": "cd1f0c6c76c7d7d3464359411816e6249c1e2f663bee087ce7683dcb192cd6ea",
+      "tools/training/onnx_provenance.py": "11f699af2323b1e19f5441bb0b12eea45961380bf69e7267ae930e050cb8b56a"
+    },
+    "git_commit": "7200994fb975da6ccc89d117a58c13e82e645736",
+    "git_dirty": true,
+    "binaries": [
+      {
+        "path": "build/bin/nosp_datagen.exe",
+        "sha256": "425c141c75cae0891210c0655d7541c44fc77960fe026352b7f8d1ae41872875",
+        "stage": "dataset"
+      },
+      {
+        "kind": "dataset",
+        "path": "playground/_cache/datasets/bunny_v240_r64_seed1337_fixed.nospds",
+        "sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0",
+        "generator": "build/bin/nosp_datagen.exe",
+        "generator_sha256": "425c141c75cae0891210c0655d7541c44fc77960fe026352b7f8d1ae41872875",
+        "source": "generated",
+        "stage": "dataset"
+      },
+      {
+        "path": "build/bin/nosp_hier_datagen.exe",
+        "sha256": "379690dfd495be7bba104d8bb207cb6d1f8806b95047ddd9eaec50eb539affb6",
+        "stage": "labels"
+      },
+      {
+        "path": "build/bin/x38_family_tree.exe",
+        "sha256": "700c1356d61fe9d2d7a2d7599f0a82c6855d7febf1e5e3a013af353b6622d3ab",
+        "stage": "labels"
+      },
+      {
+        "path": "build/bin/nosp_pred_eval.exe",
+        "sha256": "9c8dc9dcc25dd1bd4c4a44c03647e940f4d278d92d2acab60ca82f85ac1bca35",
+        "stage": "precheck"
+      }
+    ],
+    "stages": [
+      {
+        "name": "dataset",
+        "status": "ran",
+        "code_sha256": "a0f3c622a835a1c94112ba0bc27deea12e3a184ef5de000073f92636af1344f4",
+        "finished_utc": "2026-11-04T16:08:04+00:00"
+      },
+      {
+        "name": "labels",
+        "status": "ran",
+        "code_sha256": "a0f3c622a835a1c94112ba0bc27deea12e3a184ef5de000073f92636af1344f4",
+        "finished_utc": "2026-11-04T16:10:05+00:00"
+      },
+      {
+        "name": "precheck",
+        "status": "ran",
+        "code_sha256": "a0f3c622a835a1c94112ba0bc27deea12e3a184ef5de000073f92636af1344f4",
+        "finished_utc": "2026-11-04T16:10:14+00:00"
+      }
+    ],
+    "gate_spec": {
+      "quantifier": "every",
+      "unit": "seed",
+      "criteria": [
+        {
+          "metric": "ratio_vs_axis_recursive",
+          "op": "<=",
+          "threshold": 0.98
+        }
+      ],
+      "quantifier_phrase": "for every seed:",
+      "at_least": null,
+      "required_units": [],
+      "min_units": 3,
+      "baseline": "axis-only recursive model scored by the same tool",
+      "baseline_nested": true,
+      "model_scored": true,
+      "min_views_full": 256,
+      "min_seeds_full": 3,
+      "notes": "pooled nosp_pred_eval pred_cost over the held-out views, arm A1 / arm A0; thresholds proposed by the plan, awaiting owner confirmation",
+      "describe": "every seed: ratio_vs_axis_recursive <= 0.98"
+    },
+    "units": {
+      "views": 240,
+      "seeds": 3
+    },
+    "predictions": []
+  }
+}

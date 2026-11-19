@@ -1,0 +1,133 @@
+@startuml
+
+!theme plain
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Segoe UI", Arial, sans-serif
+skinparam defaultFontSize 11
+skinparam roundCorner 8
+skinparam shadowing false
+
+skinparam package {
+    BorderColor #334155
+    BackgroundColor #F8FAFC
+    FontSize 12
+    FontStyle bold
+}
+
+skinparam card {
+    BorderColor #64748B
+    BackgroundColor #FFFFFF
+}
+
+skinparam rectangle {
+    BorderColor #0284C7
+    BackgroundColor #F0F9FF
+    FontSize 11
+}
+
+skinparam arrow {
+    Color #0284C7
+    FontColor #334155
+    FontSize 10
+}
+
+skinparam note {
+    BorderColor #D97706
+    BackgroundColor #FEF3C7
+    FontSize 10
+}
+
+
+header NOSP Architectural Breakdown // Idea Blueprint
+title Idea 55: Speed-Quality Pareto Policy (build vs traversal front, budget pick)
+footer Neural Optimal Spatial Partitioning Engine • Raylib & C++20 • doc/repport/repport_1.tex
+
+top to bottom direction
+
+' ====================================================================
+' ROW 1: FLOW, STAGES AND VERDICT
+' ====================================================================
+package "1. Flow: inputs → stages → verdict" as Row1 #F8FAFC {
+
+    rectangle "Input: orbit poses (idea 14 orbit)\n1000 directions x 6 shells = 6000 poses\nrays 64, Ct 1.0, Ci 1.2" as In #E0F2FE
+
+    rectangle "1. poses\nnosp_datagen --dump-poses" as S1 #FFFFFF
+    rectangle "2. select\nnosp_structsel: every pose through every\nentrant -> .nospstruct sidecar" as S2 #FFFFFF
+    rectangle "3. prepare\nentrants, weights, interleaved and\ncap_holdout folds" as S3 #FFFFFF
+    rectangle "4. train\ntrace cost model per seed x split\n(hidden 64), training views only" as S4 #FFFFFF
+    rectangle "5. predict\ndeployed graphs' predicted costs\non held-out views (only chooses)" as S5 #FFFFFF
+    rectangle "6. cost_report\ntrace-only cost vs SAH and global best\ndecides nothing" as S6 #FFFFFF
+    rectangle "7. timing\nspp_build_timer, refused unless\nthe hardware preflight passes" as S7 #FFFFFF
+    rectangle "8. precheck\none-point fronts on more than 95 %\nof views at some residency" as S8 #FFFFFF
+    rectangle "9. score\nevery budget x residency x seed x split\non held-out views" as S9 #FFFFFF
+    rectangle "10. summary\nGateSpec: every budget, min 3\ngate_summary.md + verdict.json" as S10 #FFFFFF
+
+    rectangle "<b>Verdict: FAIL</b>\n0 of 3 budgets pass (exit 4)" as Verdict #FEF08A
+
+    package "Baseline (scored the same way)" as Base #FEE2E2 {
+        rectangle "best single structure\nthat fits the budget, lowest measured\ntime on the same held-out views" as B_Single #FECACA
+        rectangle "flatbvh-sah (SAH)\nreported, not gated" as B_SAH #FECACA
+    }
+
+    In -down-> S1
+    S1 -down-> S2
+    S2 -down-> S3
+    S3 -down-> S4
+    S4 -down-> S5
+    S5 -down-> S6
+    S6 -down-> S7
+    S7 -down-> S8
+    S8 -down-> S9
+    S9 -down-> S10
+    S10 -down-> Verdict
+    S9 -right-> B_Single : baseline
+    S6 -right-> B_SAH : reported
+}
+
+' ====================================================================
+' ROW 2: METHOD
+' ====================================================================
+package "2. Method: per-view Pareto front, picked by a build budget" as Row2 #F8FAFC {
+
+    rectangle "Entrants (7, built once from the whole mesh)\nbruteforce, bvh-index, tinybvh, flatbvh-sah,\nuniform-grid, rtree, pca-oriented" as M1 #E0F2FE
+    rectangle "Trace model (train_model)\npose -> per-entrant log composite\nidea 46 selector body" as M2 #BAE6FD
+    rectangle "pick(front)\nfront on (predicted trace, build / residency)\nfits when build_ms / residency <= budget_ms" as M3 #7DD3FC
+    rectangle "Charge (measured)\nsidecar composite x ms per unit\n+ spp_build_timer build_ms" as M4 #38BDF8
+
+    M1 -right-> M2 : trained on training views
+    M2 -right-> M3 : predicted front
+    M3 -right-> M4 : chosen entrant is charged
+}
+
+' ====================================================================
+' ROW 3: GATE AND RESULT
+' ====================================================================
+package "3. Gate and result" as Row3 #F0FDF4 {
+
+    card "Gate (PROVISIONAL, thresholds await owner confirmation)" as Gate #DCFCE7 {
+        rectangle "for every budget:\nratio_vs_best_single <= 0.985\nbudgets 0.1x, 1x, 10x of mean frame trace\nresidencies 1, 200, 3600 frames" as GateRules #86EFAC
+    }
+
+    note right of Gate
+        <b>Per budget (verdict.json)</b>
+        0.1x: ratio_vs_best_single 0.99754 FAIL
+        1x:   ratio_vs_best_single 1.0 FAIL
+        10x:  ratio_vs_best_single 1.0 FAIL
+        Policy / SAH (reported): time 0.4654-0.9975,
+        trace 0.9112-1.0878 across budgets
+        Pre-check (nothing to learn): 0.0 one-point share, passed
+    end note
+
+    rectangle "<b>FAIL: 0/3 budgets pass</b>\nall three miss ratio_vs_best_single <= 0.985" as Result #FEF08A
+
+    rectangle "Main outputs: playground/_output/55_speed_quality_pareto_policy/full/\nverdict.json, 10_summary/gate_summary.md, 07_timing/timing.json" as Outputs #FFFFFF
+
+    GateRules -down-> Result
+    Result -down-> Outputs
+}
+
+Verdict -[hidden]down-> M1
+M4 -[hidden]down-> Gate
+Row2 -[hidden]down-> Row3
+
+@enduml

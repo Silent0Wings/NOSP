@@ -293,6 +293,7 @@ In the **NOSP Neural Spatial Partitioning** pipeline:
 1. **Current 3D Baseline (`MeshSplitter.cpp` & `OptimalSliceEvaluator.cpp`)**:
    - Sweeps candidate orthogonal axes $\{X, Y, Z\}$ and offsets $t \in [0.1, 0.9]$.
    - This corresponds to a 1-level parameterized KD-tree slice evaluated against camera viewpoint metrics.
+   - *Note (2026-11-09):* both files exist (`src/spatial/MeshSplitter.cpp`, `src/spatial/OptimalSliceEvaluator.cpp`). The oriented structures now in the code are `PCAOrientedIndex` and `OrientedTreeWrapper` (`include/nosp/spatial/`), and `BinnedSAHSplitter` is the binned SAH builder.
 2. **Next-Gen Oriented Slicing (BSP Extension)**:
    - For complex camera trajectories, the optimal split is frequently oblique to coordinate axes.
    - By predicting plane normal $\mathbf{n} \in \mathbb{S}^2$ (represented via spherical angles $\theta, \phi$) alongside offset $d$, `Model 1` functions as a **Learned BSP Split Predictor**.

@@ -1,0 +1,70 @@
+{
+  "fingerprint": "0f7b57dcedb7fdce",
+  "stages": {
+    "poses": {
+      "outputs": {
+        "poses": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\14_per_view_structure_selection\\full\\01_poses\\poses.csv"
+      },
+      "seconds": 0.1,
+      "metrics": {
+        "poses": 6000
+      },
+      "code_sha256": "57c4a245ff6e0f05ea5ddf8435f31aba4b374ff45c9f81fda491e931c436720e",
+      "finished_utc": "2026-11-07T20:33:47+00:00",
+      "binaries": [
+        {
+          "path": "build/bin/nosp_datagen.exe",
+          "sha256": "425c141c75cae0891210c0655d7541c44fc77960fe026352b7f8d1ae41872875",
+          "stage": "poses"
+        }
+      ]
+    },
+    "select": {
+      "outputs": {
+        "sidecar": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\14_per_view_structure_selection\\full\\02_select\\structures.nospstruct",
+        "entrants_csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\14_per_view_structure_selection\\full\\02_select\\entrants.csv"
+      },
+      "seconds": 311.9,
+      "metrics": {},
+      "code_sha256": "57c4a245ff6e0f05ea5ddf8435f31aba4b374ff45c9f81fda491e931c436720e",
+      "finished_utc": "2026-11-07T20:38:59+00:00",
+      "binaries": [
+        {
+          "path": "build/bin/nosp_structsel.exe",
+          "sha256": "bbe89e9d701482a2df6dacf2fc2f985325047d174460b1bc3b00c6fe04f523b1",
+          "stage": "select"
+        }
+      ]
+    },
+    "report": {
+      "outputs": {
+        "report": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\14_per_view_structure_selection\\full\\03_report\\structure_selection_bunny.md"
+      },
+      "seconds": 0.0,
+      "metrics": {
+        "view_dependence_index": 0.3955,
+        "oracle_gain_pct": 5.693,
+        "applicable_entrants_ok": 8
+      },
+      "code_sha256": "57c4a245ff6e0f05ea5ddf8435f31aba4b374ff45c9f81fda491e931c436720e",
+      "finished_utc": "2026-11-07T20:38:59+00:00",
+      "binaries": []
+    },
+    "gate": {
+      "outputs": {
+        "_decision": {
+          "verdict": "PASS",
+          "passed": 9,
+          "total": 11,
+          "report": "03_report/structure_selection_bunny.md",
+          "detail": "at least 7 applicable entrant must satisfy ok >= 1 (required: report): 9/11 pass; view-dependence index 0.3955 (finding, not gated)"
+        }
+      },
+      "seconds": 0.0,
+      "metrics": {},
+      "code_sha256": "57c4a245ff6e0f05ea5ddf8435f31aba4b374ff45c9f81fda491e931c436720e",
+      "finished_utc": "2026-11-07T20:38:59+00:00",
+      "binaries": []
+    }
+  }
+}

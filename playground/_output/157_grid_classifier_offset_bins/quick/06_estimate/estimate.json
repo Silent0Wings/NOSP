@@ -1,0 +1,58 @@
+{
+  "mode": "quick",
+  "sizes": {
+    "train": 192,
+    "val": 24,
+    "test": 24
+  },
+  "epochs": 3,
+  "arms": [
+    "offset_bins",
+    "grid_21x25"
+  ],
+  "seeds": [
+    1337
+  ],
+  "network_rows": {
+    "train_bins": 2592,
+    "export_onnx": 24,
+    "guard": 48,
+    "predict": 48
+  },
+  "seconds_per_network_row": 3.127549019607843e-05,
+  "rate_source": "idea 130's full run (1020000 rows in 31.901 s on NVIDIA GeForce RTX 3080 Laptop GPU; same body, smaller heads)",
+  "estimated_seconds": {
+    "train_bins": 10.081066070588236,
+    "export_onnx": 0.0007506117647058824,
+    "guard": 0.0015012235294117647,
+    "predict": 0.0015012235294117647
+  },
+  "estimated_seconds_per_seed_train": 10.081066070588236,
+  "max_stage_seconds": 1800.0,
+  "one_seed_recorded_stage_seconds": {
+    "source": 0.0,
+    "dataset": 0.0,
+    "pca_dataset": 0.0,
+    "split": 0.1,
+    "geometry_features": 1.8,
+    "estimate": 0.0,
+    "train_bins": 61.9,
+    "export_onnx": 0.4,
+    "guard": 0.2,
+    "latency": 0.4,
+    "predict": 0.1,
+    "eval": 11.8,
+    "eval_baselines": 0.1,
+    "verdict": 0.0
+  },
+  "full_run_minutes_estimate": 0.4,
+  "max_full_run_minutes": 180.0,
+  "device": {
+    "train_bins": "GPU (gpu_train.resolve_device)",
+    "export_onnx": "CPU (ONNX Runtime, one batch)",
+    "guard": "CPU (ONNX Runtime, one batch)",
+    "predict": "CPU (ONNX Runtime, one batch)",
+    "latency": "CPU (native tool; timed calls, not counted here)"
+  },
+  "latency_calls": 8000
+}

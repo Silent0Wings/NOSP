@@ -1,0 +1,10 @@
+{
+  "threshold": 0.2,
+  "pass": false,
+  "bunny_ok": false,
+  "contrast_ok": true,
+  "meshes": [
+    {"mesh": "high_depth_complexity", "views": 1536, "median_far_share": 0.152841}
+  ],
+  "verdict": "FAIL: occlusion does not leave the far side idle (median f <= 0.2 required on the bunny and on >= 1 contrast mesh; not met. The equal-budget gate still runs on its own."
+}

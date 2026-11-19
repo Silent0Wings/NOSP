@@ -1,7 +1,20 @@
 # Neural Optimal Spatial Partitioning (NOSP)
 ## Architecture & Engineering Specification (Raylib & C++20 High-Performance Engine)
 
-> **Design intent authority:** [design_intent.md](file:///c:/Users/silent/Github/NOSP-/.ignore/design_intent.md). This specification implements the author's model/view figure. Where this document conflicts with the *concept or flow* of a figure panel, the figure wins. **Exception:** viewpoint sampling uses the Fibonacci lattice + repulsion relaxation (§3.1), which supersedes the figure's latitude-ring sketch. Target mesh: Stanford Bunny at `external/3d/bunny.obj.txt` (2,503 vertices / 4,968 triangles, Y-up).
+> **Design intent authority:** [design_intent.md](design_intent.md). This specification implements the author's model/view figure. Where this document conflicts with the *concept or flow* of a figure panel, the figure wins. **Exception:** viewpoint sampling uses the Fibonacci lattice + repulsion relaxation (§3.1), which supersedes the figure's latitude-ring sketch. Target mesh: Stanford Bunny at `external/3d/bunny.obj.txt` (2,503 vertices / 4,968 triangles, Y-up).
+
+> **Frozen contracts (owner decision 2026-11-05).** Where this document differs, these win. They match the code, so nothing had to change to meet them.
+>
+> | Contract | Frozen value |
+> |---|---|
+> | Pose record | 36-byte packed little-endian: position, rotation, fov, viewpoint id |
+> | Split offset | Domain [0, 1], step 0.02, runtime clamp [0.05, 0.95] (section 3.1 says [0.1, 0.9]) |
+> | Network input | Model 1: raw pose with in-graph Fourier encoding (L = 6). Model 2: C++ encoder, 28 features |
+> | Rotation | Camera-to-world quaternion with q_w >= 0; existing datasets stay labelled by their recorded convention |
+> | Polar axis | Y-up (the formula in section 3.1 is written Z-up) |
+> | Ground truth cost | Ct * box tests + Ci * triangle tests, Ct = 1, Ci = 1.2; other terms are auxiliary |
+> | Partition levels | Mesh level for labels and ray cost; instance level measured on culling only. A ray gain isn't assumed to carry over to instances |
+> | Artifacts | `nosp_model1_general.onnx`, `nosp_model2_lut.onnx`; tensors `camera_pose`, `axis_offset` |
 
 ---
 
@@ -49,7 +62,7 @@ flowchart TB
             M2["Model 2: Learned Lookup Table\n(High-capacity memorized/quantized LUT)"]
         end
         
-        ONNX["ONNX Export & Validation\n(nosp_model1.onnx / nosp_model2.onnx)"]
+        ONNX["ONNX Export & Validation\n(nosp_model1_general.onnx / nosp_model2_lut.onnx)"]
         
         GT_Data --> Train
         Train --> M1 & M2
@@ -120,6 +133,8 @@ For each viewpoint $i$, the engine evaluates candidate planar splits across axes
   - Assigns triangle to Sub-AABB 1 ($h \ge 0$) or Sub-AABB 2 ($h < 0$).
   - Recomputes tight child bounding boxes $\mathbf{B}_1 = [\mathbf{b}_{\min}^{(1)}, \mathbf{b}_{\max}^{(1)}]$ and $\mathbf{B}_2 = [\mathbf{b}_{\min}^{(2)}, \mathbf{b}_{\max}^{(2)}]$.
 
+> **Implementation note (2026-11-09):** this section still matches `MeshSplitter` (`include/nosp/spatial/MeshSplitter.hpp`, `src/spatial/MeshSplitter.cpp`). `h >= 0` is child 1, `h < 0` is child 2, and a NaN distance goes to child 2. The code adds a `SplitPlane` type, `SplitReject` reasons (an empty or too-small side is rejected) and a `minTriangleRatio` check. Splitters beyond the axis-aligned plane also exist, such as `BinnedSAHSplitter.hpp` and `HierarchicalSplitter.hpp`.
+
 ---
 
 ### 3.3. Dual Model Exploration (PyTorch -> ONNX)
@@ -189,6 +204,8 @@ The comparison includes:
 4. **`BVHIndex` (`madmann91/bvh`):** C++20 high-performance BVH with SAH builder. Custom iterative frustum-versus-node-AABB visitor.
 5. **`NOSPNeuralIndex`:** Dynamic view-dependent partitioner using ONNX Runtime C++ predictions to position split planes and prune sub-trees based on camera pose.
 
+> **Implementation note (2026-11-09):** the interface in `include/nosp/spatial/SpatialIndex.hpp` differs from the sketch in three ways. `Frustum` and `FrustumPlane` now live in `nosp::math` (`include/nosp/math/Frustum.hpp`) and are re-exported into `nosp::spatial`. `Query` returns the correct SET of ids in an unspecified order (callers use `QuerySorted` or sort both sides), and there are scratch-taking overloads for concurrent queries. `Name()` is `noexcept`. The five backends exist: the first four are declared in `SpatialIndex.hpp`, and `NOSPNeuralIndex` (`NOSPNeuralIndex.hpp`) derives from `SpatialIndex` and `IViewDependent`. More backends were added: `TinyBVHIndex`, `IndexiconAdapters.hpp`, `PCAOrientedIndex`, `DominantAxisIndex`, `GradientSwitchIndex` and `RefittingPCAIndex`.
+
 ---
 
 ### 3.5. Raylib Rendering & Submission Pipeline
@@ -206,17 +223,15 @@ Raylib provides direct, low-overhead OpenGL rendering without hidden engine cull
 ### Directory Structure & Responsibilities
 
 ```
-c:/Users/silent/Github/NOSP-/
+NOSP-/                                  # abridged; each folder holds many more files than listed
 ├── include/nosp/
 │   ├── camera/
 │   │   ├── OrbitRig.hpp                # Spherical orbit trajectory & sampler
 │   │   └── PoseSerializer.hpp          # Poses <-> JSON/CSV/binary serialization
 │   ├── spatial/
-│   │   ├── SpatialIndex.hpp            # Common interface & Frustum types
-│   │   ├── BruteForceIndex.hpp         # Baseline oracle index
-│   │   ├── UniformGridIndex.hpp        # sparse_spatial_hash adapter
-│   │   ├── OctreeIndex.hpp             # OrthoTree adapter
-│   │   ├── BVHIndex.hpp                # madmann91/bvh adapter
+│   │   ├── SpatialIndex.hpp            # Common interface plus BruteForceIndex (oracle), UniformGridIndex (sparse_spatial_hash),
+│   │   │                               #   OctreeIndex (OrthoTree) and BVHIndex (madmann91/bvh); sources in src/spatial/
+│   │   ├── TinyBVHIndex.hpp            # tinybvh adapter; also IndexiconAdapters.hpp, NOSPNeuralIndex.hpp
 │   │   ├── MeshSplitter.hpp            # Geometric slicing & child AABB builder
 │   │   └── OptimalSliceEvaluator.hpp   # Ground truth metric evaluator
 │   ├── neural/
@@ -226,12 +241,13 @@ c:/Users/silent/Github/NOSP-/
 │   ├── render/
 │   │   ├── FrustumExtractor.hpp        # Gribb-Hartmann 6-plane extraction
 │   │   ├── InstancedRenderer.hpp       # Raylib DrawMeshInstanced submission
+│   │   ├── PartitionGizmo.hpp          # Full gizmo: hierarchy tiers, OBBs, view-depth plane
 │   │   ├── PartitionGizmoVisualizer.hpp# Wireframe 3D bounds & plane rendering
-│   │   └── TelemetryOverlayHud.hpp     # Raylib 2D on-screen metrics HUD
+│   │   └── TelemetryOverlayHUD.hpp     # Raylib 2D on-screen metrics HUD
 │   └── benchmark/
 │       ├── ComparisonHarness.hpp       # Unified runner for all spatial backends
 │       ├── MetricsCollector.hpp        # Latency, memory, and traversal telemetry
-│       └── ReportExporter.hpp          # CSV & Markdown automated reports
+│       └── AutomatedReportExporter.hpp # CSV & Markdown automated reports
 ├── src/
 │   ├── main.cpp                        # Interactive Raylib visualizer application
 │   ├── camera/                         # Camera rig implementations
@@ -243,11 +259,12 @@ c:/Users/silent/Github/NOSP-/
 │   ├── dataset_preprocessor.py         # Formats poses & ground-truth slices
 │   ├── model1_generalizer.py           # PyTorch 4-layer ResMLP training script
 │   ├── model2_learned_lut.py           # PyTorch learned LUT training script
-│   └── export_onnx.py                  # ONNX export, shape checker & validator
+│   ├── export_model2_onnx.py (and other export_*.py) # ONNX export; onnx_validation.py checks shape and numerics
+│   └── nosp_train/                     # Shared training library (see tools/training/README.md)
 ├── assets/
-│   ├── models/                         # Additional 3D meshes (test_scene.obj); canonical bunny lives in external/3d/bunny.obj.txt
-│   └── neural/                         # nosp_model1.onnx, nosp_model2.onnx
-├── external/                           # Raylib, Octree, sparse_spatial_hash, bvh
+│   ├── models/                         # Additional 3D meshes (see assets/models/README); canonical bunny: assets/canonical/ and external/3d/bunny.obj.txt
+│   └── neural/                         # Committed ONNX models (nosp_model2_lut.onnx, nosp_view_param_predictor.onnx); nosp_model1_general.onnx is produced by training
+├── external/                           # Octree, sparse_spatial_hash, bvh, tinybvh, Indexicon, onnxruntime (raylib comes via CMake FetchContent; see external/dependency.md)
 ├── .agents/
 │   └── AGENTS.md                       # Raylib C++20 development rules
 ├── .ignore/

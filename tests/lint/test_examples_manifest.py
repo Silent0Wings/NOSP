@@ -11,7 +11,7 @@ row. This lint is the independent half of that contract -- it reads the
     manifest (build/examples/examples_manifest.json)
         <-> executables on disk (build/examples/**)
         <-> CTests actually registered (build/CTestTestfile.cmake)
-        <-> scripts/dashboard.html (the manifest-driven dashboard)
+        <-> scripts/dashboard/dashboard.html (the manifest-driven dashboard)
         <-> build/examples/README.txt (the old-flat-path -> new-path map)
 
 Usage:
@@ -87,7 +87,8 @@ STALE_HARD_CODED_COUNTS = (
 )
 
 CMAKE_COMMENT_RE = re.compile(r"#[^\n]*")
-SMOKE_TEST_RE = re.compile(r'add_test\(\s*"?smoke_([A-Za-z0-9_.\-]+)"?')
+# CTest writes the name bare, quoted, or (newer CMake) as a bracket argument [=[name]=].
+SMOKE_TEST_RE = re.compile(r'add_test\(\s*(?:"|\[=*\[)?smoke_([A-Za-z0-9_.\-]+)')
 CACHE_TEST_OPTION_RE = re.compile(r"^NOSP_BUILD_TESTS:BOOL=(ON|OFF)$", re.MULTILINE)
 
 
@@ -385,7 +386,7 @@ def check_dashboard(lint: Lint, source: Path, rows: list[dict]) -> None:
     and counts from the manifest, because there is nowhere else for them to come
     from.
     """
-    dashboard = source / "scripts" / "dashboard.html"
+    dashboard = source / "scripts" / "dashboard" / "dashboard.html"
     if not dashboard.is_file():
         lint.skip("dashboard_is_manifest_driven", f"{dashboard} not found")
         return

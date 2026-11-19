@@ -1,0 +1,1 @@
+foreign load during #1 0.4 % / during #2 0.3 % / during #3 1 % / during #4 0.6 % / during #5 0.2 % / during #6 13.7 % / during #7 2.2 % / during #8 8.7 % / during #9 2.8 % / during #10 0.5 % / during #11 0.4 % / during #12 0.3 % / end 7.7 % (limit 8 %); worst at during #6: git 112.6 % of a core, claude 35.7 % of a core, claude 27.2 % of a core

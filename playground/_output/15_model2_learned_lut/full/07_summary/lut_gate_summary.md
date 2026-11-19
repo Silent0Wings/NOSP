@@ -10,8 +10,8 @@
 | Axis Memorization Accuracy | >= 99.50% | 100.00% | PASS |
 | Split Offset MAE (convergence: training stops at the first epoch <= 0.005) | <= 0.0050 | 0.00494 | PASS |
 | Off-Trajectory Probe (measured) | efficiency <= 1.20 and pooled eta > 0 per in-trust-region shell | failed (see 05_probe/probe.md) | FAIL |
-| ONNX File Size Budget | < 2.00 MB | 0.005 MB | PASS |
-| CPU Inference Latency | < 0.0200 ms (20 µs) | 15.19 µs (0.0152 ms) | PASS |
+| ONNX File Size Budget | < 2.00 MB | 0.045 MB | PASS |
+| CPU Inference Latency | < 0.0200 ms (20 µs) | 14.37 µs (0.0144 ms) | PASS |
 
 ## Off-Trajectory Probe Summary
 - Traversal efficiency ratio threshold: `1.20x`
@@ -20,5 +20,5 @@
 - probe_passed: `False` (per-shell table: `05_probe/probe.md`)
 
 ## Artifacts
-- Checkpoint: `C:\Users\silent\Github\NOSP-\playground\_output\15_model2_learned_lut\full\03_train_lut\model2_learned_lut.pt`
-- ONNX Graph: `C:\Users\silent\Github\NOSP-\playground\_output\15_model2_learned_lut\full\06_budget\nosp_model2_lut.onnx`
+- Checkpoint: `C:\Users\Gica\Github_Clones\NOSP-\playground\_output\15_model2_learned_lut\full\03_train_lut\model2_learned_lut.pt`
+- ONNX Graph: `C:\Users\Gica\Github_Clones\NOSP-\playground\_output\15_model2_learned_lut\full\06_budget\nosp_model2_lut.onnx`

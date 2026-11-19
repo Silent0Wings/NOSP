@@ -1,45 +1,62 @@
-"""Idea 16 — View-Conditioned Parameter Predictor Flow.
-Declared on the shared pipeline engine (pipeline.Pipeline).
+"""Idea 16 -- View-Conditioned Parameter Predictor flow, rebuilt on the bunny
+(five-baseline-benchmark; PLAYGROUND_RULES.md rule 9).
 
-Gate:
-NOSP-oriented beats AA-SAH and PCA on diagonal-band scene (mean cost ratio <= 1.00),
-inference latency < 0.1 ms, and view-smoothness maintained.
+  dataset            nosp_datagen --families free_oriented (shared cache): 6000 bunny views x
+                     525 family-3 candidates, planes built and rays traced in C++ (PATH.nospfam)
+  pca_dataset        the same views with --families pca (shared cache), for the PCA baseline
+  geometry_features  bunny vertex descriptors (centroid, extents, covariance, PCA axis)
+  train_proposal     ViewConditionedParameterMLP on the .nospfam best (normal, t) labels
+  export_onnx        ONNX + provenance stamp under _output only (NOT assets/neural/)
+  predict            the exported ONNX on held-out views; the normal is snapped to the nearest
+                     of the 21 family-3 icosphere normals (sign-symmetric), t is kept
+  eval               nosp_pred_eval: rebuild + trace of the model's own planes
+  eval_baselines     AA-SAH, exhaustive, PCA, (median: not implemented), NOSP, latency
+  verdict            GateSpec
+
+  run_all.bat [--quick] [--dataset P] [--from STAGE | --only STAGE] [--force] [--list]
 """
 
 from __future__ import annotations
 
+import csv
 import json
-import math
 import sys
 import time
 from pathlib import Path
-from typing import Any, Dict
+from typing import Any, Dict, List
 
 import numpy as np
 
 IDEA = Path(__file__).resolve().parents[1]
 _shared = IDEA.parent / "_shared"
 _training = IDEA.parents[1] / "tools" / "training"
-for p in (str(_shared), str(_training)):
+for p in (str(_shared), str(_training), str(IDEA / "scripts")):
     if p not in sys.path:
         sys.path.insert(0, p)
 
+import family_root as F  # noqa: E402
 import flow_common as fc  # noqa: E402
-from gate_spec import RUN_UNIT, Criterion, GateSpec  # noqa: E402
+import oriented_bunny as OB  # noqa: E402
 import stages as S  # noqa: E402
-from pipeline import Context, GateFailed, Params, Pipeline, Stage  # noqa: E402
-import view_parameter_predictor as vpp  # noqa: E402
+from gate_spec import RUN_UNIT, Criterion, GateSpec  # noqa: E402
+from pipeline import Context, Incomplete, Params, Pipeline, Stage  # noqa: E402
 
-try:
-    import torch
-    TORCH_AVAILABLE = True
-except ImportError:
-    TORCH_AVAILABLE = False
+FAM = F.FREE_ORIENTED
+INPUT_NAME = "input_features"
+ONNX_NAME = "nosp_view_param_predictor.onnx"
+BUNNY = fc.REPO / "external" / "3d" / "bunny.obj.txt"
+REQUIRED_ETA = 0.85   # only labels nosp_pred_eval's own pass flag; this gate does not read it
+MEDIAN_REASON = ("not implemented: the median baseline is a family-1 (view-depth) plane at the "
+                 "median primitive depth; a measured row needs the collector's camera depth "
+                 "interval and per-view triangle depths, which are C++ geometry (re-implementing "
+                 "ComputeViewDepthInterval in Python is more than ~40 lines and a mismatch would "
+                 "silently price the wrong plane). Needs a median mode in nosp_pred_eval.")
 
 
 GATE_DESCRIPTION = (
-    "NOSP-oriented beats AA-SAH and PCA (cost ratio <= 1.00), "
-    "inference latency < 0.1 ms, and view-smoothness regularized."
+    "NOSP-oriented beats AA-SAH and PCA (pooled cost ratio <= 1.00) on the bunny, with the "
+    "predicted normal snapped to the 21 family-3 icosphere normals; inference latency < 0.1 ms; "
+    "and view-smoothness regularized."
 )
 
 GATE_SPEC = GateSpec(
@@ -49,202 +66,298 @@ GATE_SPEC = GateSpec(
               Criterion("inference_latency_us", "<", 100.0)),
     quantifier_phrase="NOSP-oriented beats AA-SAH and PCA",
     min_units=1, model_scored=True, min_seeds_full=1,
-    baseline="AA-SAH and PCA-oriented splits on the same views")
+    baseline="AA-SAH (the tool's SAH cost) and the PCA family (3 principal axes x 25 offsets, "
+             "best offset per view) on the same held-out views",
+    notes="nosp_vs_aa_ratio = sum(model cost) / sum(SAH cost), nosp_vs_pca_ratio = sum(model "
+          "cost) / sum(PCA cost), both over the held-out views where the model plane and the PCA "
+          "oracle are non-degenerate; every cost is nosp_pred_eval's rebuild + ray trace")
+
+
+# ---------------------------------------------------------------------------
+# helpers
+# ---------------------------------------------------------------------------
+
+def _labels(ctx: Context, key: str = "dataset", fam=FAM) -> F.Labels:
+    try:
+        return F.load_labels(Path(ctx.out[key]), fam)
+    except F.LabelError as exc:
+        raise Incomplete(f"no family-{fam.id} labels: {exc}")
+
+
+def _scene(ctx: Context):
+    """(provenance, camera target, bunny geometry descriptors). The mesh must be the one
+    the dataset was made from: same sha256 and same AABB."""
+    import view_parameter_predictor as vpp
+    prov = json.loads(Path(ctx.out["dataset"] + ".provenance.json").read_text(encoding="utf-8"))
+    if not BUNNY.is_file():
+        raise Incomplete(f"{BUNNY} missing; cannot compute the bunny geometry descriptors")
+    if fc.sha256_file(BUNNY) != prov.get("mesh_sha256"):
+        raise fc.StepFailed(f"{BUNNY.name} differs from the mesh the dataset was generated from "
+                            f"(mesh_sha256 {prov.get('mesh_sha256')})")
+    verts = OB.load_obj_vertices(BUNNY)
+    lo = np.array([prov[f"aabb_min_{a}"] for a in "xyz"])
+    hi = np.array([prov[f"aabb_max_{a}"] for a in "xyz"])
+    if not (np.allclose(verts.min(axis=0), lo, atol=1e-5) and np.allclose(verts.max(axis=0), hi, atol=1e-5)):
+        raise fc.StepFailed("bunny vertex AABB differs from the dataset provenance AABB")
+    return prov, OB.aabb_center(prov), vpp.compute_geometry_descriptors(verts)
+
+
+def _features(ctx: Context, records: np.ndarray) -> np.ndarray:
+    _, target, geom = _scene(ctx)
+    return OB.view_features(records, target, geom)
+
+
+def _split_indices(ctx: Context) -> Dict[str, List[int]]:
+    return json.loads(Path(ctx.out["split_indices"]).read_text(encoding="utf-8"))
+
+
+def _views_csv(path: str) -> Dict[int, Dict[str, float]]:
+    with open(path, newline="", encoding="utf-8") as f:
+        return {int(r["view_id"]): {k: float(v) for k, v in r.items()} for r in csv.DictReader(f)}
 
 
 # ---------------------------------------------------------------------------
 # Pipeline Stages
 # ---------------------------------------------------------------------------
 
-def stage_dataset(ctx: Context) -> Dict[str, Any]:
-    """Generates synthetic 3D diagonal-band point cluster for oriented partitioning."""
-    p = ctx.p
-    seed = p.get("datagen_seed", 1337)
-    points = vpp.generate_diagonal_band_points(n_points=400, seed=seed)
+def stage_pca_dataset() -> Stage:
+    """The same views collected with --families pca (shared cache; idea 05 uses it too)."""
+    inner = S.datagen("pca_dataset", families="pca")
 
-    pts_file = ctx.stage_dir / "points.npy"
-    np.save(pts_file, points)
-
-    return {
-        "points_file": str(pts_file),
-        "point_count": len(points),
-    }
+    def fn(ctx: Context):
+        # --dataset overrides the FREE-ORIENTED file only; the PCA file comes from the cache
+        # (a parameter mismatch is caught by the pose comparison in eval_baselines).
+        saved, ctx.dataset_override = ctx.dataset_override, None
+        try:
+            out = inner.fn(ctx)
+        finally:
+            ctx.dataset_override = saved
+        return {"dataset_pca": out["dataset"]}
+    return Stage("pca_dataset", fn, "same bunny views with the PCA family (for the PCA baseline)")
 
 
 def stage_geometry_features(ctx: Context) -> Dict[str, Any]:
-    """Extracts covariance, bounding box extents, and dominant PCA axis."""
-    pts_file = Path(ctx.out["points_file"])
-    points = np.load(pts_file)
-
-    desc = vpp.compute_geometry_descriptors(points)
+    """Bunny covariance, bounding-box extents and dominant PCA axis (model inputs)."""
+    _, target, geom = _scene(ctx)
     desc_file = ctx.stage_dir / "geometry_descriptors.json"
-    desc_file.write_text(json.dumps(desc.to_dict(), indent=2), encoding="utf-8")
-
-    ctx.metrics["pca_lambda_max"] = round(desc.lambda_max, 4)
-    ctx.metrics["pca_lambda_2"] = round(desc.lambda_2, 4)
-
-    return {
-        "geometry_file": str(desc_file),
-        "pca_axis": desc.pca_axis.tolist(),
-        "lambda_max": desc.lambda_max,
-        "lambda_2": desc.lambda_2,
-    }
+    desc_file.write_text(json.dumps({**geom.to_dict(), "camera_target": target.tolist()}, indent=2),
+                         encoding="utf-8")
+    ctx.metrics["pca_lambda_max"] = round(geom.lambda_max, 6)
+    ctx.metrics["pca_lambda_2"] = round(geom.lambda_2, 6)
+    return {"geometry_file": str(desc_file), "pca_axis": geom.pca_axis.tolist(),
+            "lambda_max": geom.lambda_max, "lambda_2": geom.lambda_2,
+            "bunny_vertices": geom.primitive_count}
 
 
 def stage_train_proposal(ctx: Context) -> Dict[str, Any]:
-    """Trains ViewConditionedParameterMLP with supervised imitation and smoothness loss."""
-    if not TORCH_AVAILABLE:
-        raise RuntimeError("PyTorch is required for proposal training.")
+    """Supervised imitation of the measured family-3 best (normal, t) per view."""
+    try:
+        import torch
+    except ImportError:
+        raise Incomplete("torch is not installed in the flow interpreter; nothing to train")
+    from dataset_preprocessor import compute_norm_stats, compute_radii, compute_unit_directions, detect_shells
 
     p = ctx.p
-    pts_file = Path(ctx.out["points_file"])
-    points = np.load(pts_file)
+    if len(p["seeds"]) != 1:
+        raise fc.StepFailed("idea 16 gates one run; seeds must hold exactly one seed")
+    seed = int(p["seeds"][0])
+    lab = _labels(ctx)
+    split = F.splits_for(lab, p["split"])
+    split_file = ctx.stage_dir / "split_indices.json"
+    split_file.write_text(json.dumps(split), encoding="utf-8")
 
-    views = p.get("views", 80)
-    epochs = p.get("epochs", 25)
-    radius = p.get("radius", 8.0)
-    seed = p.get("datagen_seed", 1337)
+    normals = OB.icosphere_normals()
+    if len(normals) != FAM.normals:
+        raise fc.StepFailed(f"icosphere replica has {len(normals)} normals, family 3 has {FAM.normals}")
+    targets = OB.oriented_targets(lab, normals)
+    feats = _features(ctx, lab.records)
 
-    orbit_ds = vpp.create_dataset_from_orbit(points, num_views=views, radius=radius, seed=seed)
-    model, summary = vpp.train_proposal_model(orbit_ds, epochs=epochs, batch_size=16)
+    stats = compute_norm_stats(lab.records)
+    shell = detect_shells(compute_radii(lab.records, stats))
+    dirs = compute_unit_directions(lab.records, stats)
+    train_idx = np.asarray(split["train"], dtype=np.int64)
+    pair_of = np.arange(len(lab.records), dtype=np.int64)
+    pair_of[train_idx] = OB.neighbour_pairs(dirs, shell, train_idx)
 
-    ckpt_file = ctx.stage_dir / "proposal_model.pt"
-    torch.save(model.state_dict(), ckpt_file)
-
-    ctx.metrics["final_train_loss"] = round(summary["final_train_loss"], 4)
-    ctx.metrics["final_val_loss"] = round(summary["final_val_loss"], 4)
-    ctx.metrics["val_loss_normal"] = round(summary["final_val_normal_loss"], 4)
-    ctx.metrics["val_loss_offset"] = round(summary["final_val_offset_loss"], 4)
-
-    return {
-        "checkpoint": str(ckpt_file),
-        "final_train_loss": summary["final_train_loss"],
-        "final_val_loss": summary["final_val_loss"],
-    }
+    model, summary = OB.train_proposal(feats, targets, train_idx, split["val"], pair_of,
+                                       seed=seed, epochs=int(p["epochs"]))
+    ckpt = ctx.stage_dir / "proposal_model.pt"
+    torch.save(model.state_dict(), ckpt)
+    (ctx.stage_dir / "train_summary.json").write_text(json.dumps(summary, indent=2), encoding="utf-8")
+    for k in ("final_train_loss", "best_val_loss", "val_snapped_normal_acc", "val_offset_mae"):
+        if summary.get(k) is not None:
+            ctx.metrics[k] = round(float(summary[k]), 4)
+    return {"checkpoint": str(ckpt), "split_indices": str(split_file), "seed": seed,
+            "final_train_loss": summary["final_train_loss"], "best_val_loss": summary["best_val_loss"]}
 
 
 def stage_export_onnx(ctx: Context) -> Dict[str, Any]:
-    """Exports trained proposal model to ONNX format."""
-    if not TORCH_AVAILABLE:
-        raise RuntimeError("PyTorch is required for ONNX export.")
+    """Export under _output only: assets/neural/nosp_view_param_predictor.onnx feeds the C++
+    ViewParameterPredictor parity tests and stays untouched."""
+    import torch
+    import view_parameter_predictor as vpp
+    from onnx_provenance import provenance_for_dataset, stamp_onnx
 
-    ckpt_file = Path(ctx.out["checkpoint"])
+    ckpt = Path(ctx.out["checkpoint"])
     model = vpp.ViewConditionedParameterMLP()
-    model.load_state_dict(torch.load(ckpt_file, map_location="cpu"))
+    model.load_state_dict(torch.load(ckpt, map_location="cpu"))
     model.eval()
+    onnx_path = ctx.stage_dir / ONNX_NAME
+    vpp.export_to_onnx(model, onnx_path)
+    stamp_onnx(onnx_path, provenance_for_dataset(Path(ctx.out["dataset"]), ckpt))
+    ctx.metrics["onnx_size_bytes"] = onnx_path.stat().st_size
+    return {"onnx_path": str(onnx_path), "onnx_size_bytes": onnx_path.stat().st_size,
+            "onnx_exports": {ctx.p["split"]: [{"seed": ctx.out["seed"], "onnx": str(onnx_path)}]}}
 
-    # Export to stage dir and shared asset dir
-    stage_onnx = ctx.stage_dir / "nosp_view_param_predictor.onnx"
-    vpp.export_to_onnx(model, stage_onnx)
 
-    asset_onnx = fc.REPO / "assets" / "neural" / "nosp_view_param_predictor.onnx"
-    asset_onnx.parent.mkdir(parents=True, exist_ok=True)
-    vpp.export_to_onnx(model, asset_onnx)
+def stage_predict() -> Stage:
+    normals = OB.icosphere_normals()
 
-    onnx_bytes = stage_onnx.stat().st_size
-    ctx.metrics["onnx_size_bytes"] = onnx_bytes
+    def encode(ctx: Context, split: str, export: dict):
+        test = np.asarray(_split_indices(ctx)["test"], dtype=np.int64)
+        lab = _labels(ctx)
+        return {INPUT_NAME: _features(ctx, lab.records[test])}, [int(v) for v in test]
 
-    return {
-        "onnx_path": str(stage_onnx),
-        "onnx_size_bytes": onnx_bytes,
-    }
+    def decode(outputs, view_ids):
+        return OB.decode_rows(outputs, view_ids, normals)
+
+    def fn(ctx: Context):
+        # The split name is a parameter, so the shared stage is built when the flow runs.
+        return S.onnx_predictions("root", [ctx.p["split"]], encode, decode).fn(ctx)
+    return Stage("predict", fn, "run the exported ONNX on held-out views, snap the normal -> CSV v1 (family 3)")
+
+
+def stage_eval() -> Stage:
+    def fn(ctx: Context):
+        return S.measured_eval(REQUIRED_ETA, label_key="dataset").fn(ctx)
+    return Stage("eval", fn, "nosp_pred_eval: rebuild + trace of the model's own planes")
+
+
+def _score_pca(ctx: Context, lab: F.Labels, test: List[int]) -> Dict[int, Dict[str, float]]:
+    """PCA baseline: the PCA family's best (axis, offset) per view, each plane rebuilt and
+    traced by nosp_pred_eval on the PCA dataset. Generous to PCA (its offset is the oracle
+    over 25 grid offsets), so beating it is conservative."""
+    import predict_onnx as po
+    exe = S.require_binary("nosp_pred_eval.exe", "measured-prediction-evaluator")
+    labp = _labels(ctx, "dataset_pca", F.PCA)
+    if not np.array_equal(lab.records["pose"], labp.records["pose"]):
+        raise Incomplete("the PCA dataset holds different camera poses than the free-oriented "
+                         "dataset (different views/shells/seed); regenerate with the same parameters")
+    if not np.array_equal(lab.records["sahCost"], labp.records["sahCost"]):
+        raise Incomplete("the PCA dataset's SAH costs differ from the free-oriented dataset's")
+    views = [v for v in test if labp.valid[v]]
+    sha = po.sha256_file(Path(ctx.out["dataset_pca"]))
+    csv_path = ctx.stage_dir / "pca_best_offset.csv"
+    po.write_predictions_csv(csv_path, "root",
+                             [[v, F.PCA.id, int(labp.normal[v]), float(labp.t[v]), 0.0, 0.0] for v in views],
+                             onnx=Path("none"), model_sha256="pca-best-offset-per-view",
+                             train_sha256=sha, eval_sha256=sha)
+    prefix = ctx.stage_dir / "pca"
+    proc = fc.run([exe, "--labels", ctx.out["dataset_pca"], "--predictions", csv_path, "--out", prefix,
+                   "--required-eta", str(REQUIRED_ETA), "--split-name", "PCA family best offset"],
+                  log=ctx.stage_dir / "pca.log", ok_codes=(0, 1, 3))
+    if proc.returncode == 3:
+        tail = ((proc.stderr or proc.stdout or "").strip().splitlines() or ["?"])[-1]
+        raise Incomplete(f"nosp_pred_eval could not score the PCA planes: {tail}")
+    return _views_csv(str(prefix) + "_views.csv")
+
+
+def _latency_us(onnx_path: Path, sample: np.ndarray, iters: int = 2000, warmup: int = 200) -> Dict[str, float]:
+    """Batch-1 onnxruntime session.run latency (CPU, 1 thread). Includes the Python binding
+    overhead, so it is an upper bound on the C++ bridge's figure."""
+    import onnxruntime as ort
+    so = ort.SessionOptions()
+    so.intra_op_num_threads = 1
+    sess = ort.InferenceSession(str(onnx_path), so, providers=["CPUExecutionProvider"])
+    x = {INPUT_NAME: np.asarray(sample, dtype=np.float32).reshape(1, -1)}
+    for _ in range(warmup):
+        sess.run(None, x)
+    ts = np.empty(iters)
+    for i in range(iters):
+        t0 = time.perf_counter_ns()
+        sess.run(None, x)
+        ts[i] = (time.perf_counter_ns() - t0) / 1e3
+    return {"mean_us": float(ts.mean()), "p50_us": float(np.percentile(ts, 50)),
+            "p99_us": float(np.percentile(ts, 99)), "iters": iters}
 
 
 def stage_eval_baselines(ctx: Context) -> Dict[str, Any]:
-    """Evaluates the 5 baselines from spec §6 and checks latency budget."""
-    p = ctx.p
-    pts_file = Path(ctx.out["points_file"])
-    points = np.load(pts_file)
-    test_views = p.get("test_views", 30)
-    radius = p.get("radius", 8.0)
+    """The five baselines of spec section 6, every cost from nosp_pred_eval."""
+    lab = _labels(ctx)
+    test = [int(v) for v in _split_indices(ctx)["test"]]
+    res = ctx.out["eval_results"][0]
+    model = _views_csv(res["views_csv"])
+    pca = _score_pca(ctx, lab, test)
 
-    model = None
-    if TORCH_AVAILABLE and "checkpoint" in ctx.out:
-        ckpt_file = Path(ctx.out["checkpoint"])
-        if ckpt_file.is_file():
-            model = vpp.ViewConditionedParameterMLP()
-            model.load_state_dict(torch.load(ckpt_file, map_location="cpu"))
-            model.eval()
+    common = [v for v in test if v in model and v in pca
+              and model[v]["degenerate"] == 0 and pca[v]["degenerate"] == 0]
+    if not common:
+        raise Incomplete("no held-out view has a non-degenerate model plane and PCA plane")
+    cost = {name: np.array([row[v][col] for v in common], dtype=np.float64)
+            for name, (row, col) in {"nosp": (model, "pred_cost"), "aa_sah": (model, "sah_cost_dataset"),
+                                     "exhaustive": (model, "opt_cost"), "pca": (pca, "pred_cost")}.items()}
+    mean = {k: float(v.mean()) for k, v in cost.items()}
+    nosp_aa = float(cost["nosp"].sum() / cost["aa_sah"].sum())
+    nosp_pca = float(cost["nosp"].sum() / cost["pca"].sum())
+    beats_aa = float(100.0 * np.mean(cost["nosp"] < cost["aa_sah"]))
+    beats_pca = float(100.0 * np.mean(cost["nosp"] < cost["pca"]))
 
-    # Measure inference latency
-    geom = vpp.compute_geometry_descriptors(points)
-    cam_pos = np.array([0.0, 5.0, radius], dtype=np.float32)
-    tgt = np.array([0.0, 0.0, 0.0], dtype=np.float32)
-    up = np.array([0.0, 1.0, 0.0], dtype=np.float32)
-    feat = vpp.encode_features(cam_pos, tgt, up, 45.0, geom)
+    export = ctx.out["onnx_exports"][ctx.p["split"]][0]
+    sample = _features(ctx, lab.records[np.asarray(common[:1], dtype=np.int64)])[0]
+    lat = _latency_us(Path(export["onnx"]), sample)
 
-    latency_us = 0.0
-    if model is not None:
-        batch_input = torch.tensor(np.repeat(feat.reshape(1, -1), 100, axis=0), dtype=torch.float32)
-        # Warmup
-        for _ in range(5):
-            _ = model(batch_input)
-        t0 = time.perf_counter()
-        n_iters = 50
-        for _ in range(n_iters):
-            _ = model(batch_input)
-        t1 = time.perf_counter()
-        latency_us = ((t1 - t0) * 1e6) / float(n_iters * 100)
+    ctx.metrics.update(
+        views_scored=len(common), views_test=len(test),
+        mean_cost_aa_sah=round(mean["aa_sah"], 3), mean_cost_pca=round(mean["pca"], 3),
+        mean_cost_exhaustive=round(mean["exhaustive"], 3), mean_cost_nosp=round(mean["nosp"], 3),
+        nosp_vs_aa_ratio=round(nosp_aa, 4), nosp_vs_pca_ratio=round(nosp_pca, 4),
+        exhaustive_vs_aa_ratio=round(float(cost["exhaustive"].sum() / cost["aa_sah"].sum()), 4),
+        beats_aa_percent=round(beats_aa, 1), beats_pca_percent=round(beats_pca, 1),
+        inference_latency_us=round(lat["mean_us"], 2), inference_latency_p99_us=round(lat["p99_us"], 2))
 
-    bench = vpp.run_five_baseline_benchmark(
-        points, model=model, num_test_views=test_views, radius=radius
-    )
-
-    ctx.metrics["mean_cost_aa_sah"] = round(bench["mean_cost_aa_sah"], 3)
-    ctx.metrics["mean_cost_median"] = round(bench["mean_cost_median"], 3)
-    ctx.metrics["mean_cost_pca"] = round(bench["mean_cost_pca"], 3)
-    ctx.metrics["mean_cost_oracle"] = round(bench["mean_cost_oracle"], 3)
-    ctx.metrics["mean_cost_nosp"] = round(bench["mean_cost_nosp"], 3)
-    ctx.metrics["nosp_vs_aa_ratio"] = round(bench["nosp_vs_aa_ratio"], 4)
-    ctx.metrics["nosp_vs_pca_ratio"] = round(bench["nosp_vs_pca_ratio"], 4)
-    ctx.metrics["beats_aa_percent"] = round(bench["beats_aa_percent"], 1)
-    ctx.metrics["beats_pca_percent"] = round(bench["beats_pca_percent"], 1)
-    ctx.metrics["inference_latency_us"] = round(latency_us, 2)
-
-    # Generate Markdown Report
+    sah = mean["aa_sah"]
     lines = [
-        "# Five-Baseline Benchmark Report: View-Conditioned Parameter Predictor",
-        "",
-        f"Evaluated across {bench['num_test_views']} held-out camera viewpoints on diagonal-band geometry.",
-        "",
-        "| Baseline | Traversal Cost (Mean) | vs AA-SAH | vs PCA | Beats Rate |",
+        "# Five-Baseline Benchmark: View-Conditioned Parameter Predictor (bunny, measured)", "",
+        f"{len(common)} of {len(test)} held-out views scored ({ctx.p['split']} split, seed {ctx.out['seed']}); "
+        f"every cost is nosp_pred_eval's rebuild + ray trace (family 3 / PCA family).",
+        f"Dataset: `{ctx.out['dataset']}`  ", f"PCA dataset: `{ctx.out['dataset_pca']}`  ", "",
+        "| Baseline | Mean traversal cost | cost / AA-SAH | cost / PCA | NOSP beats it |",
         "|---|---:|---:|---:|---:|",
-        f"| **1. AA-SAH** | {bench['mean_cost_aa_sah']:.3f} | 1.000 | {bench['mean_cost_aa_sah'] / bench['mean_cost_pca']:.3f} | - |",
-        f"| **2. Median Split** | {bench['mean_cost_median']:.3f} | {bench['mean_cost_median'] / bench['mean_cost_aa_sah']:.3f} | {bench['mean_cost_median'] / bench['mean_cost_pca']:.3f} | - |",
-        f"| **3. PCA-Oriented** | {bench['mean_cost_pca']:.3f} | {bench['mean_cost_pca'] / bench['mean_cost_aa_sah']:.3f} | 1.000 | - |",
-        f"| **4. Exhaustive Search (Oracle)** | {bench['mean_cost_oracle']:.3f} | {bench['mean_cost_oracle'] / bench['mean_cost_aa_sah']:.3f} | {bench['mean_cost_oracle'] / bench['mean_cost_pca']:.3f} | 100.0% |",
-        f"| **5. NOSP Neural Proposal** | **{bench['mean_cost_nosp']:.3f}** | **{bench['nosp_vs_aa_ratio']:.4f}** | **{bench['nosp_vs_pca_ratio']:.4f}** | **{bench['beats_pca_percent']:.1f}%** |",
+        f"| 1. AA-SAH (tool SAH baseline) | {mean['aa_sah']:.3f} | 1.0000 | {mean['aa_sah'] / mean['pca']:.4f} | {beats_aa:.1f}% |",
+        "| 2. Median split | not_implemented | - | - | - |",
+        f"| 3. PCA family (best offset per view) | {mean['pca']:.3f} | {mean['pca'] / sah:.4f} | 1.0000 | {beats_pca:.1f}% |",
+        f"| 4. Exhaustive family-3 search (label bestCost) | {mean['exhaustive']:.3f} | {mean['exhaustive'] / sah:.4f} | {mean['exhaustive'] / mean['pca']:.4f} | - |",
+        f"| 5. **NOSP neural proposal (snapped normal)** | **{mean['nosp']:.3f}** | **{nosp_aa:.4f}** | **{nosp_pca:.4f}** | - |",
         "",
-        f"- Inference latency: **{latency_us:.2f} µs** (< 100 µs target).",
-        f"- NOSP vs AA-SAH cost ratio: **{bench['nosp_vs_aa_ratio']:.4f}** (lower is better).",
-        f"- NOSP vs PCA cost ratio: **{bench['nosp_vs_pca_ratio']:.4f}**.",
+        f"- Median row: {MEDIAN_REASON}",
+        f"- Inference latency (onnxruntime CPU, batch 1, 1 thread, includes Python overhead): "
+        f"mean **{lat['mean_us']:.2f} us**, p50 {lat['p50_us']:.2f}, p99 {lat['p99_us']:.2f} (target < 100 us).",
+        f"- nosp_pred_eval summary on all {res['views']} held-out views: costRatio {res['costRatio']:.5f}, "
+        f"oracleCostRatio {res['oracleCostRatio']:.5f}, meanEta {res['meanEta']:.4f}, "
+        f"degenerate {res['degenerateCount']}.",
+        "- The normal is snapped to the nearest of the 21 family-3 icosphere normals; true continuous "
+        "normals would need a new nosp_pred_eval mode. t is continuous.",
     ]
-
-    rep_file = ctx.stage_dir / "five_baseline_report.md"
-    rep_file.write_text("\n".join(lines) + "\n", encoding="utf-8")
-
-    # Also write to playground reports directory
-    reports_dir = IDEA / "reports"
-    reports_dir.mkdir(parents=True, exist_ok=True)
-    (reports_dir / "five_baseline_report.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
-
+    rep = ctx.stage_dir / "five_baseline_report.md"
+    rep.write_text("\n".join(lines) + "\n", encoding="utf-8")
     print("\n" + "\n".join(lines) + "\n")
-    return bench
+    return {"report": rep.relative_to(ctx.root).as_posix(), "latency": lat,
+            "median": "not_implemented", "median_reason": MEDIAN_REASON}
 
 
 def stage_verdict(ctx: Context) -> Dict[str, Any]:
     """Evaluates the gate criteria for PASS / FAIL."""
-    # A metric the benchmark did not measure is absent here and FAILS its criterion.
-    # (Before 2026-10-10 a missing latency defaulted to 0.0 us -- a pass -- and the
-    # declared "beats AA-SAH" condition was not checked at all.)
-    row = {"unit": "run", **{k: ctx.metrics.get(k) for k in
-                             ("nosp_vs_aa_ratio", "nosp_vs_pca_ratio", "inference_latency_us")}}
+    keys = ("nosp_vs_aa_ratio", "nosp_vs_pca_ratio", "inference_latency_us")
+    row = {"unit": "run", **{k: ctx.metrics.get(k) for k in keys}}
+    if row["nosp_vs_pca_ratio"] is None:  # not measured is INCOMPLETE, never a FAIL
+        raise Incomplete("the PCA baseline was not measured; no gate decision")
     result = GATE_SPEC.evaluate([row])
     return ctx.decide_gate(
-        result, report="reports/five_baseline_report.md",
+        result, report=ctx.out.get("report"),
         note=(f"nosp_vs_aa={row['nosp_vs_aa_ratio']}, nosp_vs_pca={row['nosp_vs_pca_ratio']}, "
               f"latency_us={row['inference_latency_us']}; 'view-smoothness regularized' is a "
-              f"training property, not a measured criterion"))
+              f"training property (nearest-view smoothness term), not a measured criterion; "
+              f"median baseline not implemented"))
 
 
 # ---------------------------------------------------------------------------
@@ -256,24 +369,20 @@ PIPE = Pipeline(
     gate=GATE_DESCRIPTION,
     gate_spec=GATE_SPEC,
     params=Params(
-        common=dict(datagen_seed=1337, radius=8.0),
-        full=dict(views=80, epochs=25, test_views=30),
-        quick=dict(views=20, epochs=3, test_views=10),
+        common=dict(shells="0.4,0.6,1,2,4,8", datagen_seed=1337, split="interleaved"),
+        full=dict(views=1000, rays=64, seeds=[1337], epochs=100),
+        quick=dict(views=40, rays=16, seeds=[1337], epochs=3),
     ),
     stages=[
-        # VOID 2026-10-10 (audit_20261010-154335): the old dataset was a generated
-        # 400-point cloud and every cost a hand formula (occlusion_benefit = 1 - 0.25 cos);
-        # no tree was built and no ray traced. Rebuild on the bunny with measured costs.
-        S.not_implemented("dataset", "bunny dataset with free-oriented candidate costs "
-                                     "MEASURED in C++ (free-oriented-split-family, family 3); "
-                                     "generated point clouds are forbidden (rule 9)"),
-        Stage("geometry_features", stage_geometry_features),
-        Stage("train_proposal", stage_train_proposal),
-        Stage("export_onnx", stage_export_onnx),
-        S.not_implemented("eval_baselines", "score AA-SAH / PCA / the model's own predicted "
-                                            "oriented planes by rebuild + rays "
-                                            "(nosp_pred_eval root mode, family 3)"),
-        Stage("verdict", stage_verdict),
+        S.datagen(families=FAM.name),
+        stage_pca_dataset(),
+        Stage("geometry_features", stage_geometry_features, "bunny covariance / extents / PCA axis"),
+        Stage("train_proposal", stage_train_proposal, "MLP on the measured family-3 (normal, t) labels"),
+        Stage("export_onnx", stage_export_onnx, "ONNX + provenance under _output (not assets/neural)"),
+        stage_predict(),
+        stage_eval(),
+        Stage("eval_baselines", stage_eval_baselines, "AA-SAH / PCA / exhaustive / NOSP + latency"),
+        Stage("verdict", stage_verdict, "GateSpec decision"),
     ],
 )
 

@@ -1,0 +1,1617 @@
+{
+ "speeds": {
+  "0": {
+   "step_rad": 0.03,
+   "units": {
+    "T100k": {
+     "meshes": [
+      "T100k_3",
+      "T100k_1",
+      "T100k_2"
+     ],
+     "control": {
+      "meshes": 3,
+      "median": 1.0002057611043873,
+      "ci_lower": 1.0000974620695602,
+      "ci_upper": 1.0003520113623146,
+      "half_width": 0.00012727464637718455,
+      "per_mesh": {
+       "T100k_1": 1.000049311030337,
+       "T100k_2": 1.0002057611043873,
+       "T100k_3": 1.00037243586635
+      },
+      "fails": false
+     },
+     "gate": {
+      "meshes": 3,
+      "median": 0.8431376219076455,
+      "ci_lower": 0.8265658059585883,
+      "ci_upper": 0.8587990433772192,
+      "half_width": 0.016116618709315467,
+      "per_mesh": {
+       "T100k_1": 1.0811838565143586,
+       "T100k_2": 0.8431376219076455,
+       "T100k_3": 0.5863279181417002
+      }
+     },
+     "reported": {
+      "live_gpu_only": {
+       "meshes": 3,
+       "median": 0.7757134256409832,
+       "ci_lower": 0.7669328902423946,
+       "ci_upper": 0.7829402927555146,
+       "half_width": 0.00800370125655997,
+       "per_mesh": {
+        "T100k_1": 0.9999979735193012,
+        "T100k_2": 0.7757134256409832,
+        "T100k_3": 0.5132907230493187
+       }
+      },
+      "constant": {
+       "meshes": 3,
+       "median": 0.24729896707240193,
+       "ci_lower": 0.24381602376179495,
+       "ci_upper": 0.2510666981922511,
+       "half_width": 0.003625337215228064,
+       "per_mesh": {
+        "T100k_1": 0.30067502072076513,
+        "T100k_2": 0.13944587527727406,
+        "T100k_3": 0.24729896707240193
+       }
+      },
+      "all_cells": {
+       "meshes": 3,
+       "median": 0.9999858006766107,
+       "ci_lower": 0.9999694592964204,
+       "ci_upper": 1.0000030652395366,
+       "half_width": 1.6802971558094182e-05,
+       "per_mesh": {
+        "T100k_1": 0.9999780464590965,
+        "T100k_2": 0.9999858006766107,
+        "T100k_3": 1.0000023277241648
+       }
+      },
+      "cpu_share_of_full": {
+       "meshes": 3,
+       "median": 0.07303719509238155,
+       "ci_lower": 0.05877198479378802,
+       "ci_upper": 0.08538654448830488,
+       "half_width": 0.013307279847258428,
+       "per_mesh": {
+        "T100k_1": 0.08118588299505741,
+        "T100k_2": 0.06742419626666227,
+        "T100k_3": 0.07303719509238155
+       }
+      }
+     }
+    },
+    "T250k": {
+     "meshes": [
+      "T250k_3",
+      "T250k_2",
+      "T250k_1"
+     ],
+     "control": {
+      "meshes": 3,
+      "median": 1.0000191830539422,
+      "ci_lower": 0.9999891117499878,
+      "ci_upper": 1.0000273369902282,
+      "half_width": 1.9112620120165236e-05,
+      "per_mesh": {
+       "T250k_1": 1.0000191830539422,
+       "T250k_2": 1.000022011267687,
+       "T250k_3": 0.9999498639966241
+      },
+      "fails": false
+     },
+     "gate": {
+      "meshes": 3,
+      "median": 0.870777573314253,
+      "ci_lower": 0.8571425712472787,
+      "ci_upper": 0.8843267015036482,
+      "half_width": 0.013592065128184783,
+      "per_mesh": {
+       "T250k_1": 0.8658398817091681,
+       "T250k_2": 0.870777573314253,
+       "T250k_3": 0.8881589211337947
+      }
+     },
+     "reported": {
+      "live_gpu_only": {
+       "meshes": 3,
+       "median": 0.8172794102883937,
+       "ci_lower": 0.8071645080622544,
+       "ci_upper": 0.8265952578809609,
+       "half_width": 0.009715374909353258,
+       "per_mesh": {
+        "T250k_1": 0.8113152013800597,
+        "T250k_2": 0.8172794102883937,
+        "T250k_3": 0.8347455226731366
+       }
+      },
+      "constant": {
+       "meshes": 3,
+       "median": 0.10050366018270109,
+       "ci_lower": 0.09635375895308368,
+       "ci_upper": 0.10588366721576059,
+       "half_width": 0.004764954131338456,
+       "per_mesh": {
+        "T250k_1": 0.10050366018270109,
+        "T250k_2": 0.16071170162120424,
+        "T250k_3": 0.07192714011816344
+       }
+      },
+      "all_cells": {
+       "meshes": 3,
+       "median": 1.000003080490414,
+       "ci_lower": 0.999992993026099,
+       "ci_upper": 1.0000172410371784,
+       "half_width": 1.212400553968207e-05,
+       "per_mesh": {
+        "T250k_1": 1.000003080490414,
+        "T250k_2": 1.0000023795965067,
+        "T250k_3": 1.0000212055603404
+       }
+      },
+      "cpu_share_of_full": {
+       "meshes": 3,
+       "median": 0.05505304267982542,
+       "ci_lower": 0.040200102469217625,
+       "ci_upper": 0.06932169877871146,
+       "half_width": 0.014560798154746916,
+       "per_mesh": {
+        "T250k_1": 0.05452468032910839,
+        "T250k_2": 0.05591122260842743,
+        "T250k_3": 0.05505304267982542
+       }
+      }
+     }
+    },
+    "T500k": {
+     "meshes": [
+      "T500k_3",
+      "T500k_1",
+      "T500k_2"
+     ],
+     "control": {
+      "meshes": 3,
+      "median": 1.0000229883989675,
+      "ci_lower": 0.999996301746152,
+      "ci_upper": 1.0000456197814962,
+      "half_width": 2.4659017672123973e-05,
+      "per_mesh": {
+       "T500k_1": 1.000071226087724,
+       "T500k_2": 0.9992166348801205,
+       "T500k_3": 1.0000229883989675
+      },
+      "fails": false
+     },
+     "gate": {
+      "meshes": 3,
+      "median": 0.7471180854533336,
+      "ci_lower": 0.7376214854780975,
+      "ci_upper": 0.7580345361299196,
+      "half_width": 0.010206525325911042,
+      "per_mesh": {
+       "T500k_1": 0.7471180854533336,
+       "T500k_2": 0.860232822267724,
+       "T500k_3": 0.7194585539242102
+      }
+     },
+     "reported": {
+      "live_gpu_only": {
+       "meshes": 3,
+       "median": 0.7045715651714738,
+       "ci_lower": 0.6907762833770237,
+       "ci_upper": 0.7175134484751171,
+       "half_width": 0.013368582549046715,
+       "per_mesh": {
+        "T500k_1": 0.7045715651714738,
+        "T500k_2": 0.813600321089952,
+        "T500k_3": 0.6733853149320123
+       }
+      },
+      "constant": {
+       "meshes": 3,
+       "median": 0.19593282214592425,
+       "ci_lower": 0.19427829340295494,
+       "ci_upper": 0.19737946880776086,
+       "half_width": 0.0015505877024029613,
+       "per_mesh": {
+        "T500k_1": 0.14328026130856197,
+        "T500k_2": 0.19593282214592425,
+        "T500k_3": 0.28762730514792917
+       }
+      },
+      "all_cells": {
+       "meshes": 3,
+       "median": 1.0000140734292071,
+       "ci_lower": 0.9999982085569371,
+       "ci_upper": 1.0000274621143066,
+       "half_width": 1.4626778684745378e-05,
+       "per_mesh": {
+        "T500k_1": 1.0000140734292071,
+        "T500k_2": 1.0000080131456617,
+        "T500k_3": 1.0000209414867307
+       }
+      },
+      "cpu_share_of_full": {
+       "meshes": 3,
+       "median": 0.04663250117777215,
+       "ci_lower": 0.03270206750103014,
+       "ci_upper": 0.058327572814585234,
+       "half_width": 0.012812752656777546,
+       "per_mesh": {
+        "T500k_1": 0.042546520281859734,
+        "T500k_2": 0.04663250117777215,
+        "T500k_3": 0.05400403981748156
+       }
+      }
+     }
+    }
+   },
+   "per_mesh": {
+    "T100k_3": {
+     "tier": "T100k",
+     "triangles": 86431,
+     "engine": "native_f16",
+     "hit_rate": 0.9942708333333333,
+     "shares": {
+      "hit": 0.9942708333333333,
+      "run": 0.005729166666666666,
+      "fallback": 0.0,
+      "fallback_of_misses": 0.0
+     },
+     "phases": {
+      "misses_ran": 33,
+      "frames": 5760,
+      "miss_mean_features_ns": 327.27272727272725,
+      "miss_mean_infer_ns": 20569.696969696968,
+      "miss_mean_walk_mask_ns": 44175.757575757576,
+      "miss_mean_ranges_ns": 2466.6666666666665,
+      "miss_mean_upload_ns": 90.9090909090909,
+      "miss_share_features_ns": 0.004839143292409714,
+      "miss_share_infer_ns": 0.30414911730441796,
+      "miss_share_walk_mask_ns": 0.6531947307106372,
+      "miss_share_ranges_ns": 0.036472802222421365,
+      "miss_share_upload_ns": 0.0013442064701138096,
+      "miss_mean_total_ns": 67630.30303030302,
+      "units_evaluated_mean": 1191.060606060606,
+      "lookup_mean_ns": 368.4201388888889,
+      "draw_submit_mean_ns": 1057.7946180555555,
+      "cpu_per_frame_ns": 755.8854166666666,
+      "network_per_frame_ns": 370.9375
+     },
+     "per_arm": {
+      "net_seed1337": {
+       "shares": {
+        "hit": 0.9942708333333333,
+        "run": 0.005729166666666666,
+        "fallback": 0.0,
+        "fallback_of_misses": 0.0
+       },
+       "phases": {
+        "misses_ran": 11,
+        "frames": 1920,
+        "miss_mean_features_ns": 445.45454545454544,
+        "miss_mean_infer_ns": 20890.909090909092,
+        "miss_mean_walk_mask_ns": 42936.36363636364,
+        "miss_mean_ranges_ns": 2409.090909090909,
+        "miss_mean_upload_ns": 127.27272727272727,
+        "miss_share_features_ns": 0.006667573819567288,
+        "miss_share_infer_ns": 0.3126956048441965,
+        "miss_share_walk_mask_ns": 0.6426724724452306,
+        "miss_share_ranges_ns": 0.036059327799700634,
+        "miss_share_upload_ns": 0.0019050210913049393,
+        "miss_mean_total_ns": 66809.09090909091,
+        "units_evaluated_mean": 1155.3636363636363,
+        "lookup_mean_ns": 369.53125,
+        "draw_submit_mean_ns": 1084.5286458333333,
+        "cpu_per_frame_ns": 752.2916666666666,
+        "network_per_frame_ns": 365.6770833333333
+       },
+       "counted": {
+        "counted_ratio": 0.5353358227050095,
+        "cpu_over_full": 0.0700450996556908,
+        "live_gpu_over_full": 0.4652907230493187
+       }
+      },
+      "net_seed2024": {
+       "shares": {
+        "hit": 0.9942708333333333,
+        "run": 0.005729166666666666,
+        "fallback": 0.0,
+        "fallback_of_misses": 0.0
+       },
+       "phases": {
+        "misses_ran": 11,
+        "frames": 1920,
+        "miss_mean_features_ns": 209.0909090909091,
+        "miss_mean_infer_ns": 20181.81818181818,
+        "miss_mean_walk_mask_ns": 41727.27272727273,
+        "miss_mean_ranges_ns": 2709.090909090909,
+        "miss_mean_upload_ns": 81.81818181818181,
+        "miss_share_features_ns": 0.0032212885154061623,
+        "miss_share_infer_ns": 0.3109243697478991,
+        "miss_share_walk_mask_ns": 0.6428571428571428,
+        "miss_share_ranges_ns": 0.041736694677871146,
+        "miss_share_upload_ns": 0.0012605042016806721,
+        "miss_mean_total_ns": 64909.09090909091,
+        "units_evaluated_mean": 1141.7272727272727,
+        "lookup_mean_ns": 359.0625,
+        "draw_submit_mean_ns": 1087.2885416666666,
+        "cpu_per_frame_ns": 730.9375,
+        "network_per_frame_ns": 354.6875
+       },
+       "counted": {
+        "counted_ratio": 0.529099461713787,
+        "cpu_over_full": 0.0680568352650211,
+        "live_gpu_over_full": 0.4610426264487658
+       }
+      },
+      "net_seed7": {
+       "shares": {
+        "hit": 0.9942708333333333,
+        "run": 0.005729166666666666,
+        "fallback": 0.0,
+        "fallback_of_misses": 0.0
+       },
+       "phases": {
+        "misses_ran": 11,
+        "frames": 1920,
+        "miss_mean_features_ns": 327.27272727272725,
+        "miss_mean_infer_ns": 20636.363636363636,
+        "miss_mean_walk_mask_ns": 47863.63636363636,
+        "miss_mean_ranges_ns": 2281.818181818182,
+        "miss_mean_upload_ns": 63.63636363636363,
+        "miss_share_features_ns": 0.0045982884148678,
+        "miss_share_infer_ns": 0.289947630604164,
+        "miss_share_walk_mask_ns": 0.6724996806744157,
+        "miss_share_ranges_ns": 0.03206028867032827,
+        "miss_share_upload_ns": 0.0008941116362242943,
+        "miss_mean_total_ns": 71172.72727272726,
+        "units_evaluated_mean": 1276.090909090909,
+        "lookup_mean_ns": 376.6666666666667,
+        "draw_submit_mean_ns": 1001.5666666666667,
+        "cpu_per_frame_ns": 784.4270833333334,
+        "network_per_frame_ns": 392.4479166666667
+       },
+       "counted": {
+        "counted_ratio": 0.5863279181417002,
+        "cpu_over_full": 0.07303719509238155,
+        "live_gpu_over_full": 0.5132907230493187
+       }
+      }
+     },
+     "miss_phase_ns_mean": {
+      "features_ns": 327.27272727272725,
+      "infer_ns": 20569.696969696968,
+      "walk_mask_ns": 44175.757575757576,
+      "ranges_ns": 2466.6666666666665,
+      "upload_ns": 90.9090909090909
+     },
+     "lookup_ns_mean": 368.4201388888889,
+     "kept_ranges_mean": {
+      "full": 1.0,
+      "full_b": 1.0,
+      "net_seed1337": 67.29114583333333,
+      "net_seed2024": 68.16875,
+      "net_seed7": 61.509375,
+      "constant": 11.0,
+      "all_cells": 1.0
+     },
+     "full_gpu_ns_mean": 2577625.0
+    },
+    "T100k_1": {
+     "tier": "T100k",
+     "triangles": 92507,
+     "engine": "native_i8",
+     "hit_rate": 0.9939236111111112,
+     "shares": {
+      "hit": 0.9939236111111112,
+      "run": 0.005729166666666666,
+      "fallback": 0.00034722222222222224,
+      "fallback_of_misses": 0.05714285714285714
+     },
+     "phases": {
+      "misses_ran": 33,
+      "frames": 5760,
+      "miss_mean_features_ns": 354.54545454545456,
+      "miss_mean_infer_ns": 21075.757575757576,
+      "miss_mean_walk_mask_ns": 77533.33333333333,
+      "miss_mean_ranges_ns": 1821.2121212121212,
+      "miss_mean_upload_ns": 169.6969696969697,
+      "miss_share_features_ns": 0.003511931562359298,
+      "miss_share_infer_ns": 0.20876482065135823,
+      "miss_share_walk_mask_ns": 0.7680024013207264,
+      "miss_share_ranges_ns": 0.01803992195707639,
+      "miss_share_upload_ns": 0.0016809245084796636,
+      "miss_mean_total_ns": 100954.54545454546,
+      "units_evaluated_mean": 2907.6060606060605,
+      "lookup_mean_ns": 380.06944444444446,
+      "draw_submit_mean_ns": 491.5991319444444,
+      "cpu_per_frame_ns": 958.4548611111111,
+      "network_per_frame_ns": 564.9479166666666
+     },
+     "per_arm": {
+      "net_seed1337": {
+       "shares": {
+        "hit": 0.9942708333333333,
+        "run": 0.005729166666666666,
+        "fallback": 0.0,
+        "fallback_of_misses": 0.0
+       },
+       "phases": {
+        "misses_ran": 11,
+        "frames": 1920,
+        "miss_mean_features_ns": 427.27272727272725,
+        "miss_mean_infer_ns": 21772.727272727272,
+        "miss_mean_walk_mask_ns": 77800.0,
+        "miss_mean_ranges_ns": 1718.1818181818182,
+        "miss_mean_upload_ns": 136.36363636363637,
+        "miss_share_features_ns": 0.004194930382006426,
+        "miss_share_infer_ns": 0.21376294180649766,
+        "miss_share_walk_mask_ns": 0.7638343448768297,
+        "miss_share_ranges_ns": 0.016868975365940737,
+        "miss_share_upload_ns": 0.0013388075687254552,
+        "miss_mean_total_ns": 101854.54545454546,
+        "units_evaluated_mean": 2925.7272727272725,
+        "lookup_mean_ns": 418.0208333333333,
+        "draw_submit_mean_ns": 267.55625,
+        "cpu_per_frame_ns": 1001.5625,
+        "network_per_frame_ns": 570.46875
+       },
+       "counted": {
+        "counted_ratio": 1.0811838565143586,
+        "cpu_over_full": 0.08118588299505741,
+        "live_gpu_over_full": 0.9999979735193012
+       }
+      },
+      "net_seed2024": {
+       "shares": {
+        "hit": 0.9942708333333333,
+        "run": 0.005729166666666666,
+        "fallback": 0.0,
+        "fallback_of_misses": 0.0
+       },
+       "phases": {
+        "misses_ran": 11,
+        "frames": 1920,
+        "miss_mean_features_ns": 236.36363636363637,
+        "miss_mean_infer_ns": 21063.636363636364,
+        "miss_mean_walk_mask_ns": 75645.45454545454,
+        "miss_mean_ranges_ns": 1645.4545454545455,
+        "miss_mean_upload_ns": 209.0909090909091,
+        "miss_share_features_ns": 0.0023923444976076554,
+        "miss_share_infer_ns": 0.2131947000368053,
+        "miss_share_walk_mask_ns": 0.7656422524843577,
+        "miss_share_ranges_ns": 0.0166543982333456,
+        "miss_share_upload_ns": 0.0021163047478836954,
+        "miss_mean_total_ns": 98800.0,
+        "units_evaluated_mean": 2917.181818181818,
+        "lookup_mean_ns": 370.0,
+        "draw_submit_mean_ns": 296.80260416666664,
+        "cpu_per_frame_ns": 936.0416666666666,
+        "network_per_frame_ns": 554.0625
+       },
+       "counted": {
+        "counted_ratio": 1.0740617900984801,
+        "cpu_over_full": 0.07587481483032615,
+        "live_gpu_over_full": 0.998186975268154
+       }
+      },
+      "net_seed7": {
+       "shares": {
+        "hit": 0.9932291666666667,
+        "run": 0.005729166666666666,
+        "fallback": 0.0010416666666666667,
+        "fallback_of_misses": 0.15384615384615385
+       },
+       "phases": {
+        "misses_ran": 11,
+        "frames": 1920,
+        "miss_mean_features_ns": 400.0,
+        "miss_mean_infer_ns": 20390.909090909092,
+        "miss_mean_walk_mask_ns": 79154.54545454546,
+        "miss_mean_ranges_ns": 2100.0,
+        "miss_mean_upload_ns": 163.63636363636363,
+        "miss_share_features_ns": 0.0039135462065285065,
+        "miss_share_infer_ns": 0.1995019123009873,
+        "miss_share_walk_mask_ns": 0.7744374277328115,
+        "miss_share_ranges_ns": 0.02054611758427466,
+        "miss_share_upload_ns": 0.0016009961753980252,
+        "miss_mean_total_ns": 102209.09090909091,
+        "units_evaluated_mean": 2879.909090909091,
+        "lookup_mean_ns": 352.1875,
+        "draw_submit_mean_ns": 910.4385416666667,
+        "cpu_per_frame_ns": 937.7604166666666,
+        "network_per_frame_ns": 570.3125
+       },
+       "counted": {
+        "counted_ratio": 1.0456422559053336,
+        "cpu_over_full": 0.07601413537836758,
+        "live_gpu_over_full": 0.969628120526966
+       }
+      }
+     },
+     "miss_phase_ns_mean": {
+      "features_ns": 354.54545454545456,
+      "infer_ns": 21075.757575757576,
+      "walk_mask_ns": 77533.33333333333,
+      "ranges_ns": 1821.2121212121212,
+      "upload_ns": 169.6969696969697
+     },
+     "lookup_ns_mean": 380.06944444444446,
+     "kept_ranges_mean": {
+      "full": 1.0,
+      "full_b": 1.0,
+      "net_seed1337": 1.0072916666666667,
+      "net_seed2024": 4.300520833333334,
+      "net_seed7": 45.094791666666666,
+      "constant": 1.0,
+      "all_cells": 1.0
+     },
+     "full_gpu_ns_mean": 2960798.0
+    },
+    "T100k_2": {
+     "tier": "T100k",
+     "triangles": 120414,
+     "engine": "native_i8",
+     "hit_rate": 0.9942708333333333,
+     "shares": {
+      "hit": 0.9942708333333333,
+      "run": 0.005729166666666666,
+      "fallback": 0.0,
+      "fallback_of_misses": 0.0
+     },
+     "phases": {
+      "misses_ran": 33,
+      "frames": 5760,
+      "miss_mean_features_ns": 303.030303030303,
+      "miss_mean_infer_ns": 20581.81818181818,
+      "miss_mean_walk_mask_ns": 100024.24242424243,
+      "miss_mean_ranges_ns": 3112.121212121212,
+      "miss_mean_upload_ns": 109.0909090909091,
+      "miss_share_features_ns": 0.002441227449161438,
+      "miss_share_infer_ns": 0.16580816834704487,
+      "miss_share_walk_mask_ns": 0.8058003564192076,
+      "miss_share_ranges_ns": 0.02507140590288797,
+      "miss_share_upload_ns": 0.0008788418816981177,
+      "miss_mean_total_ns": 124130.30303030304,
+      "units_evaluated_mean": 3267.787878787879,
+      "lookup_mean_ns": 362.69097222222223,
+      "draw_submit_mean_ns": 1973.5357638888888,
+      "cpu_per_frame_ns": 1073.8541666666667,
+      "network_per_frame_ns": 690.9722222222222
+     },
+     "per_arm": {
+      "net_seed1337": {
+       "shares": {
+        "hit": 0.9942708333333333,
+        "run": 0.005729166666666666,
+        "fallback": 0.0,
+        "fallback_of_misses": 0.0
+       },
+       "phases": {
+        "misses_ran": 11,
+        "frames": 1920,
+        "miss_mean_features_ns": 372.72727272727275,
+        "miss_mean_infer_ns": 20418.18181818182,
+        "miss_mean_walk_mask_ns": 98472.72727272728,
+        "miss_mean_ranges_ns": 3181.818181818182,
+        "miss_mean_upload_ns": 136.36363636363637,
+        "miss_share_features_ns": 0.0030406407594185704,
+        "miss_share_infer_ns": 0.16656778404034414,
+        "miss_share_walk_mask_ns": 0.803322456244438,
+        "miss_share_ranges_ns": 0.025956689409670722,
+        "miss_share_upload_ns": 0.0011124295461287454,
+        "miss_mean_total_ns": 122581.81818181818,
+        "units_evaluated_mean": 3247.0,
+        "lookup_mean_ns": 362.9166666666667,
+        "draw_submit_mean_ns": 1876.0510416666666,
+        "cpu_per_frame_ns": 1065.2083333333333,
+        "network_per_frame_ns": 681.1458333333334
+       },
+       "counted": {
+        "counted_ratio": 0.8261548438797301,
+        "cpu_over_full": 0.06600103680877693,
+        "live_gpu_over_full": 0.7601538070709533
+       }
+      },
+      "net_seed2024": {
+       "shares": {
+        "hit": 0.9942708333333333,
+        "run": 0.005729166666666666,
+        "fallback": 0.0,
+        "fallback_of_misses": 0.0
+       },
+       "phases": {
+        "misses_ran": 11,
+        "frames": 1920,
+        "miss_mean_features_ns": 227.27272727272728,
+        "miss_mean_infer_ns": 20654.545454545456,
+        "miss_mean_walk_mask_ns": 98909.09090909091,
+        "miss_mean_ranges_ns": 2981.818181818182,
+        "miss_mean_upload_ns": 90.9090909090909,
+        "miss_share_features_ns": 0.0018497965223825382,
+        "miss_share_infer_ns": 0.16810950795412508,
+        "miss_share_walk_mask_ns": 0.8050314465408805,
+        "miss_share_ranges_ns": 0.0242693303736589,
+        "miss_share_upload_ns": 0.0007399186089530152,
+        "miss_mean_total_ns": 122863.63636363635,
+        "units_evaluated_mean": 3240.818181818182,
+        "lookup_mean_ns": 364.2708333333333,
+        "draw_submit_mean_ns": 1995.7645833333333,
+        "cpu_per_frame_ns": 1068.1770833333333,
+        "network_per_frame_ns": 685.0
+       },
+       "counted": {
+        "counted_ratio": 0.8201150971336988,
+        "cpu_over_full": 0.06618498258904783,
+        "live_gpu_over_full": 0.753930114544651
+       }
+      },
+      "net_seed7": {
+       "shares": {
+        "hit": 0.9942708333333333,
+        "run": 0.005729166666666666,
+        "fallback": 0.0,
+        "fallback_of_misses": 0.0
+       },
+       "phases": {
+        "misses_ran": 11,
+        "frames": 1920,
+        "miss_mean_features_ns": 309.09090909090907,
+        "miss_mean_infer_ns": 20672.727272727272,
+        "miss_mean_walk_mask_ns": 102690.90909090909,
+        "miss_mean_ranges_ns": 3172.7272727272725,
+        "miss_mean_upload_ns": 100.0,
+        "miss_share_features_ns": 0.0024348324262388997,
+        "miss_share_infer_ns": 0.16284732168433114,
+        "miss_share_walk_mask_ns": 0.8089372672586651,
+        "miss_share_ranges_ns": 0.02499283872815812,
+        "miss_share_upload_ns": 0.000787739902606703,
+        "miss_mean_total_ns": 126945.45454545454,
+        "units_evaluated_mean": 3315.5454545454545,
+        "lookup_mean_ns": 360.8854166666667,
+        "draw_submit_mean_ns": 2048.7916666666665,
+        "cpu_per_frame_ns": 1088.1770833333333,
+        "network_per_frame_ns": 706.7708333333334
+       },
+       "counted": {
+        "counted_ratio": 0.8431376219076455,
+        "cpu_over_full": 0.06742419626666227,
+        "live_gpu_over_full": 0.7757134256409832
+       }
+      }
+     },
+     "miss_phase_ns_mean": {
+      "features_ns": 303.030303030303,
+      "infer_ns": 20581.81818181818,
+      "walk_mask_ns": 100024.24242424243,
+      "ranges_ns": 3112.121212121212,
+      "upload_ns": 109.0909090909091
+     },
+     "lookup_ns_mean": 362.69097222222223,
+     "kept_ranges_mean": {
+      "full": 1.0,
+      "full_b": 1.0,
+      "net_seed1337": 89.25208333333333,
+      "net_seed2024": 91.81875,
+      "net_seed7": 92.55260416666667,
+      "constant": 48.0,
+      "all_cells": 1.0
+     },
+     "full_gpu_ns_mean": 3873424.0
+    },
+    "T250k_3": {
+     "tier": "T250k",
+     "triangles": 202027,
+     "engine": "native_i8",
+     "hit_rate": 0.9942708333333333,
+     "shares": {
+      "hit": 0.9942708333333333,
+      "run": 0.005729166666666666,
+      "fallback": 0.0,
+      "fallback_of_misses": 0.0
+     },
+     "phases": {
+      "misses_ran": 33,
+      "frames": 5760,
+      "miss_mean_features_ns": 357.57575757575756,
+      "miss_mean_infer_ns": 23042.424242424244,
+      "miss_mean_walk_mask_ns": 161854.54545454544,
+      "miss_mean_ranges_ns": 5657.575757575758,
+      "miss_mean_upload_ns": 193.93939393939394,
+      "miss_share_features_ns": 0.0018710853880916517,
+      "miss_share_infer_ns": 0.12057401094109255,
+      "miss_share_walk_mask_ns": 0.8469357012606042,
+      "miss_share_ranges_ns": 0.02960437643700944,
+      "miss_share_upload_ns": 0.0010148259732022519,
+      "miss_mean_total_ns": 191106.06060606058,
+      "units_evaluated_mean": 5630.939393939394,
+      "lookup_mean_ns": 393.59375,
+      "draw_submit_mean_ns": 3536.3428819444443,
+      "cpu_per_frame_ns": 1488.4722222222222,
+      "network_per_frame_ns": 1059.3055555555557
+     },
+     "per_arm": {
+      "net_seed1337": {
+       "shares": {
+        "hit": 0.9942708333333333,
+        "run": 0.005729166666666666,
+        "fallback": 0.0,
+        "fallback_of_misses": 0.0
+       },
+       "phases": {
+        "misses_ran": 11,
+        "frames": 1920,
+        "miss_mean_features_ns": 427.27272727272725,
+        "miss_mean_infer_ns": 22936.363636363636,
+        "miss_mean_walk_mask_ns": 161218.18181818182,
+        "miss_mean_ranges_ns": 5790.909090909091,
+        "miss_mean_upload_ns": 172.72727272727272,
+        "miss_share_features_ns": 0.0022423664122137405,
+        "miss_share_infer_ns": 0.12037213740458017,
+        "miss_share_walk_mask_ns": 0.8460877862595421,
+        "miss_share_ranges_ns": 0.030391221374045804,
+        "miss_share_upload_ns": 0.0009064885496183207,
+        "miss_mean_total_ns": 190545.45454545453,
+        "units_evaluated_mean": 5622.454545454545,
+        "lookup_mean_ns": 422.7604166666667,
+        "draw_submit_mean_ns": 3579.446354166667,
+        "cpu_per_frame_ns": 1514.4270833333333,
+        "network_per_frame_ns": 1055.0520833333333
+       },
+       "counted": {
+        "counted_ratio": 0.8710620895777398,
+        "cpu_over_full": 0.05505304267982542,
+        "live_gpu_over_full": 0.8160090468979143
+       }
+      },
+      "net_seed2024": {
+       "shares": {
+        "hit": 0.9942708333333333,
+        "run": 0.005729166666666666,
+        "fallback": 0.0,
+        "fallback_of_misses": 0.0
+       },
+       "phases": {
+        "misses_ran": 11,
+        "frames": 1920,
+        "miss_mean_features_ns": 327.27272727272725,
+        "miss_mean_infer_ns": 23400.0,
+        "miss_mean_walk_mask_ns": 162009.0909090909,
+        "miss_mean_ranges_ns": 5700.0,
+        "miss_mean_upload_ns": 209.0909090909091,
+        "miss_share_features_ns": 0.0017076988757649065,
+        "miss_share_infer_ns": 0.12210046961719083,
+        "miss_share_walk_mask_ns": 0.8453583795835111,
+        "miss_share_ranges_ns": 0.02974242208623879,
+        "miss_share_upload_ns": 0.001091029837294246,
+        "miss_mean_total_ns": 191645.45454545456,
+        "units_evaluated_mean": 5580.454545454545,
+        "lookup_mean_ns": 383.6979166666667,
+        "draw_submit_mean_ns": 3662.413541666667,
+        "cpu_per_frame_ns": 1481.6666666666667,
+        "network_per_frame_ns": 1062.2395833333333
+       },
+       "counted": {
+        "counted_ratio": 0.8661556530540097,
+        "cpu_over_full": 0.05386212326428702,
+        "live_gpu_over_full": 0.8122935297897226
+       }
+      },
+      "net_seed7": {
+       "shares": {
+        "hit": 0.9942708333333333,
+        "run": 0.005729166666666666,
+        "fallback": 0.0,
+        "fallback_of_misses": 0.0
+       },
+       "phases": {
+        "misses_ran": 11,
+        "frames": 1920,
+        "miss_mean_features_ns": 318.1818181818182,
+        "miss_mean_infer_ns": 22790.909090909092,
+        "miss_mean_walk_mask_ns": 162336.36363636365,
+        "miss_mean_ranges_ns": 5481.818181818182,
+        "miss_mean_upload_ns": 200.0,
+        "miss_share_features_ns": 0.0016647640791476407,
+        "miss_share_infer_ns": 0.11924467275494673,
+        "miss_share_walk_mask_ns": 0.8493626331811264,
+        "miss_share_ranges_ns": 0.02868150684931507,
+        "miss_share_upload_ns": 0.0010464231354642313,
+        "miss_mean_total_ns": 191127.27272727274,
+        "units_evaluated_mean": 5689.909090909091,
+        "lookup_mean_ns": 374.3229166666667,
+        "draw_submit_mean_ns": 3367.16875,
+        "cpu_per_frame_ns": 1469.3229166666667,
+        "network_per_frame_ns": 1060.625
+       },
+       "counted": {
+        "counted_ratio": 0.8881589211337947,
+        "cpu_over_full": 0.05341339846065808,
+        "live_gpu_over_full": 0.8347455226731366
+       }
+      }
+     },
+     "miss_phase_ns_mean": {
+      "features_ns": 357.57575757575756,
+      "infer_ns": 23042.424242424244,
+      "walk_mask_ns": 161854.54545454544,
+      "ranges_ns": 5657.575757575758,
+      "upload_ns": 193.93939393939394
+     },
+     "lookup_ns_mean": 393.59375,
+     "kept_ranges_mean": {
+      "full": 1.0,
+      "full_b": 1.0,
+      "net_seed1337": 201.2234375,
+      "net_seed2024": 206.8828125,
+      "net_seed7": 189.46822916666667,
+      "constant": 31.0,
+      "all_cells": 1.0
+     },
+     "full_gpu_ns_mean": 6602042.0
+    },
+    "T250k_2": {
+     "tier": "T250k",
+     "triangles": 208739,
+     "engine": "native_i8",
+     "hit_rate": 0.9942708333333333,
+     "shares": {
+      "hit": 0.9942708333333333,
+      "run": 0.005729166666666666,
+      "fallback": 0.0,
+      "fallback_of_misses": 0.0
+     },
+     "phases": {
+      "misses_ran": 33,
+      "frames": 5760,
+      "miss_mean_features_ns": 318.1818181818182,
+      "miss_mean_infer_ns": 22330.303030303032,
+      "miss_mean_walk_mask_ns": 171418.18181818182,
+      "miss_mean_ranges_ns": 5812.121212121212,
+      "miss_mean_upload_ns": 112.12121212121212,
+      "miss_share_features_ns": 0.0015909814082458293,
+      "miss_share_infer_ns": 0.1116565904510811,
+      "miss_share_walk_mask_ns": 0.8571298695395244,
+      "miss_share_ranges_ns": 0.02906192705729048,
+      "miss_share_upload_ns": 0.0005606315438580541,
+      "miss_mean_total_ns": 199990.90909090912,
+      "units_evaluated_mean": 5850.636363636364,
+      "lookup_mean_ns": 388.8020833333333,
+      "draw_submit_mean_ns": 3746.0060763888887,
+      "cpu_per_frame_ns": 1534.5833333333333,
+      "network_per_frame_ns": 1110.017361111111
+     },
+     "per_arm": {
+      "net_seed1337": {
+       "shares": {
+        "hit": 0.9942708333333333,
+        "run": 0.005729166666666666,
+        "fallback": 0.0,
+        "fallback_of_misses": 0.0
+       },
+       "phases": {
+        "misses_ran": 11,
+        "frames": 1920,
+        "miss_mean_features_ns": 281.8181818181818,
+        "miss_mean_infer_ns": 22981.81818181818,
+        "miss_mean_walk_mask_ns": 172545.45454545456,
+        "miss_mean_ranges_ns": 5781.818181818182,
+        "miss_mean_upload_ns": 90.9090909090909,
+        "miss_share_features_ns": 0.0013973405454135678,
+        "miss_share_infer_ns": 0.1139508677034032,
+        "miss_share_walk_mask_ns": 0.8555330178048232,
+        "miss_share_ranges_ns": 0.02866801893171062,
+        "miss_share_upload_ns": 0.000450755014649538,
+        "miss_mean_total_ns": 201681.81818181818,
+        "units_evaluated_mean": 5831.545454545455,
+        "lookup_mean_ns": 383.0729166666667,
+        "draw_submit_mean_ns": 3802.842708333333,
+        "cpu_per_frame_ns": 1538.5416666666667,
+        "network_per_frame_ns": 1120.2083333333333
+       },
+       "counted": {
+        "counted_ratio": 0.8568391611386905,
+        "cpu_over_full": 0.054916625631020656,
+        "live_gpu_over_full": 0.8019225355076698
+       }
+      },
+      "net_seed2024": {
+       "shares": {
+        "hit": 0.9942708333333333,
+        "run": 0.005729166666666666,
+        "fallback": 0.0,
+        "fallback_of_misses": 0.0
+       },
+       "phases": {
+        "misses_ran": 11,
+        "frames": 1920,
+        "miss_mean_features_ns": 318.1818181818182,
+        "miss_mean_infer_ns": 21827.272727272728,
+        "miss_mean_walk_mask_ns": 170281.81818181818,
+        "miss_mean_ranges_ns": 5918.181818181818,
+        "miss_mean_upload_ns": 136.36363636363637,
+        "miss_share_features_ns": 0.0016030779095864058,
+        "miss_share_infer_ns": 0.10997114459762744,
+        "miss_share_walk_mask_ns": 0.8579214949846561,
+        "miss_share_ranges_ns": 0.029817249118307146,
+        "miss_share_upload_ns": 0.0006870333898227454,
+        "miss_mean_total_ns": 198481.8181818182,
+        "units_evaluated_mean": 5905.545454545455,
+        "lookup_mean_ns": 361.6666666666667,
+        "draw_submit_mean_ns": 3561.0817708333334,
+        "cpu_per_frame_ns": 1498.8020833333333,
+        "network_per_frame_ns": 1100.625
+       },
+       "counted": {
+        "counted_ratio": 0.870777573314253,
+        "cpu_over_full": 0.053498163025859226,
+        "live_gpu_over_full": 0.8172794102883937
+       }
+      },
+      "net_seed7": {
+       "shares": {
+        "hit": 0.9942708333333333,
+        "run": 0.005729166666666666,
+        "fallback": 0.0,
+        "fallback_of_misses": 0.0
+       },
+       "phases": {
+        "misses_ran": 11,
+        "frames": 1920,
+        "miss_mean_features_ns": 354.54545454545456,
+        "miss_mean_infer_ns": 22181.81818181818,
+        "miss_mean_walk_mask_ns": 171427.27272727274,
+        "miss_mean_ranges_ns": 5736.363636363636,
+        "miss_mean_upload_ns": 109.0909090909091,
+        "miss_share_features_ns": 0.001774421038263797,
+        "miss_share_infer_ns": 0.11101505982983755,
+        "miss_share_walk_mask_ns": 0.8579553209882159,
+        "miss_share_ranges_ns": 0.02870922243960143,
+        "miss_share_upload_ns": 0.0005459757040811683,
+        "miss_mean_total_ns": 199809.09090909094,
+        "units_evaluated_mean": 5814.818181818182,
+        "lookup_mean_ns": 421.6666666666667,
+        "draw_submit_mean_ns": 3874.09375,
+        "cpu_per_frame_ns": 1566.40625,
+        "network_per_frame_ns": 1109.21875
+       },
+       "counted": {
+        "counted_ratio": 0.8626927454579824,
+        "cpu_over_full": 0.05591122260842743,
+        "live_gpu_over_full": 0.806781522849555
+       }
+      }
+     },
+     "miss_phase_ns_mean": {
+      "features_ns": 318.1818181818182,
+      "infer_ns": 22330.303030303032,
+      "walk_mask_ns": 171418.18181818182,
+      "ranges_ns": 5812.121212121212,
+      "upload_ns": 112.12121212121212
+     },
+     "lookup_ns_mean": 388.8020833333333,
+     "kept_ranges_mean": {
+      "full": 1.0,
+      "full_b": 1.0,
+      "net_seed1337": 219.76354166666667,
+      "net_seed2024": 208.08645833333333,
+      "net_seed7": 218.0109375,
+      "constant": 14.0,
+      "all_cells": 1.0
+     },
+     "full_gpu_ns_mean": 6723829.0
+    },
+    "T250k_1": {
+     "tier": "T250k",
+     "triangles": 210815,
+     "engine": "native_i8",
+     "hit_rate": 0.9942708333333333,
+     "shares": {
+      "hit": 0.9942708333333333,
+      "run": 0.005729166666666666,
+      "fallback": 0.0,
+      "fallback_of_misses": 0.0
+     },
+     "phases": {
+      "misses_ran": 33,
+      "frames": 5760,
+      "miss_mean_features_ns": 321.2121212121212,
+      "miss_mean_infer_ns": 23000.0,
+      "miss_mean_walk_mask_ns": 182069.69696969696,
+      "miss_mean_ranges_ns": 6160.606060606061,
+      "miss_mean_upload_ns": 72.72727272727273,
+      "miss_share_features_ns": 0.0015178418007904234,
+      "miss_share_infer_ns": 0.10868320064150296,
+      "miss_share_walk_mask_ns": 0.8603442350650095,
+      "miss_share_ranges_ns": 0.029111060198178596,
+      "miss_share_upload_ns": 0.00034366229451858644,
+      "miss_mean_total_ns": 211624.2424242424,
+      "units_evaluated_mean": 5962.272727272727,
+      "lookup_mean_ns": 379.0104166666667,
+      "draw_submit_mean_ns": 4117.949305555556,
+      "cpu_per_frame_ns": 1591.4409722222222,
+      "network_per_frame_ns": 1174.8784722222222
+     },
+     "per_arm": {
+      "net_seed1337": {
+       "shares": {
+        "hit": 0.9942708333333333,
+        "run": 0.005729166666666666,
+        "fallback": 0.0,
+        "fallback_of_misses": 0.0
+       },
+       "phases": {
+        "misses_ran": 11,
+        "frames": 1920,
+        "miss_mean_features_ns": 318.1818181818182,
+        "miss_mean_infer_ns": 23663.636363636364,
+        "miss_mean_walk_mask_ns": 188327.27272727274,
+        "miss_mean_ranges_ns": 6245.454545454545,
+        "miss_mean_upload_ns": 81.81818181818181,
+        "miss_share_features_ns": 0.0014553014553014552,
+        "miss_share_infer_ns": 0.10823284823284823,
+        "miss_share_walk_mask_ns": 0.8613721413721414,
+        "miss_share_ranges_ns": 0.028565488565488562,
+        "miss_share_upload_ns": 0.0003742203742203742,
+        "miss_mean_total_ns": 218636.36363636365,
+        "units_evaluated_mean": 6019.909090909091,
+        "lookup_mean_ns": 369.8958333333333,
+        "draw_submit_mean_ns": 4181.6765625,
+        "cpu_per_frame_ns": 1622.5,
+        "network_per_frame_ns": 1214.53125
+       },
+       "counted": {
+        "counted_ratio": 0.8658398817091681,
+        "cpu_over_full": 0.05452468032910839,
+        "live_gpu_over_full": 0.8113152013800597
+       }
+      },
+      "net_seed2024": {
+       "shares": {
+        "hit": 0.9942708333333333,
+        "run": 0.005729166666666666,
+        "fallback": 0.0,
+        "fallback_of_misses": 0.0
+       },
+       "phases": {
+        "misses_ran": 11,
+        "frames": 1920,
+        "miss_mean_features_ns": 236.36363636363637,
+        "miss_mean_infer_ns": 22809.090909090908,
+        "miss_mean_walk_mask_ns": 178118.18181818182,
+        "miss_mean_ranges_ns": 6263.636363636364,
+        "miss_mean_upload_ns": 81.81818181818181,
+        "miss_share_features_ns": 0.0011390519582931747,
+        "miss_share_infer_ns": 0.10991851397529134,
+        "miss_share_walk_mask_ns": 0.8583632699553142,
+        "miss_share_ranges_ns": 0.03018487689476913,
+        "miss_share_upload_ns": 0.00039428721633225273,
+        "miss_mean_total_ns": 207509.09090909088,
+        "units_evaluated_mean": 5945.181818181818,
+        "lookup_mean_ns": 404.5833333333333,
+        "draw_submit_mean_ns": 4082.7083333333335,
+        "cpu_per_frame_ns": 1593.4375,
+        "network_per_frame_ns": 1151.1458333333333
+       },
+       "counted": {
+        "counted_ratio": 0.8503055286401595,
+        "cpu_over_full": 0.05354802484555541,
+        "live_gpu_over_full": 0.7967575037946041
+       }
+      },
+      "net_seed7": {
+       "shares": {
+        "hit": 0.9942708333333333,
+        "run": 0.005729166666666666,
+        "fallback": 0.0,
+        "fallback_of_misses": 0.0
+       },
+       "phases": {
+        "misses_ran": 11,
+        "frames": 1920,
+        "miss_mean_features_ns": 409.09090909090907,
+        "miss_mean_infer_ns": 22527.272727272728,
+        "miss_mean_walk_mask_ns": 179763.63636363635,
+        "miss_mean_ranges_ns": 5972.727272727273,
+        "miss_mean_upload_ns": 54.54545454545455,
+        "miss_share_features_ns": 0.00195993031358885,
+        "miss_share_infer_ns": 0.1079268292682927,
+        "miss_share_walk_mask_ns": 0.8612369337979094,
+        "miss_share_ranges_ns": 0.028614982578397216,
+        "miss_share_upload_ns": 0.00026132404181184674,
+        "miss_mean_total_ns": 208727.2727272727,
+        "units_evaluated_mean": 5921.727272727273,
+        "lookup_mean_ns": 362.5520833333333,
+        "draw_submit_mean_ns": 4089.4630208333333,
+        "cpu_per_frame_ns": 1558.3854166666667,
+        "network_per_frame_ns": 1158.9583333333333
+       },
+       "counted": {
+        "counted_ratio": 0.8415350223755622,
+        "cpu_over_full": 0.05237008731790101,
+        "live_gpu_over_full": 0.7891649350576612
+       }
+      }
+     },
+     "miss_phase_ns_mean": {
+      "features_ns": 321.2121212121212,
+      "infer_ns": 23000.0,
+      "walk_mask_ns": 182069.69696969696,
+      "ranges_ns": 6160.606060606061,
+      "upload_ns": 72.72727272727273
+     },
+     "lookup_ns_mean": 379.0104166666667,
+     "kept_ranges_mean": {
+      "full": 1.0,
+      "full_b": 1.0,
+      "net_seed1337": 237.128125,
+      "net_seed2024": 236.89791666666667,
+      "net_seed7": 235.86145833333333,
+      "constant": 9.0,
+      "all_cells": 1.0
+     },
+     "full_gpu_ns_mean": 7141720.0
+    },
+    "T500k_3": {
+     "tier": "T500k",
+     "triangles": 402375,
+     "engine": "native_f16",
+     "hit_rate": 0.9899305555555555,
+     "shares": {
+      "hit": 0.9899305555555555,
+      "run": 0.005902777777777778,
+      "fallback": 0.004166666666666667,
+      "fallback_of_misses": 0.41379310344827586
+     },
+     "phases": {
+      "misses_ran": 34,
+      "frames": 5760,
+      "miss_mean_features_ns": 402.94117647058823,
+      "miss_mean_infer_ns": 26776.470588235294,
+      "miss_mean_walk_mask_ns": 348961.76470588235,
+      "miss_mean_ranges_ns": 11444.117647058823,
+      "miss_mean_upload_ns": 229.41176470588235,
+      "miss_share_features_ns": 0.0010390043759527367,
+      "miss_share_infer_ns": 0.06904449517280084,
+      "miss_share_walk_mask_ns": 0.8998157094428054,
+      "miss_share_ranges_ns": 0.02950924107176714,
+      "miss_share_upload_ns": 0.0005915499366738209,
+      "miss_mean_total_ns": 387814.70588235295,
+      "units_evaluated_mean": 8472.235294117647,
+      "lookup_mean_ns": 392.46527777777777,
+      "draw_submit_mean_ns": 7378.360763888889,
+      "cpu_per_frame_ns": 2681.6493055555557,
+      "network_per_frame_ns": 2217.8993055555557
+     },
+     "per_arm": {
+      "net_seed1337": {
+       "shares": {
+        "hit": 0.9890625,
+        "run": 0.005729166666666666,
+        "fallback": 0.005208333333333333,
+        "fallback_of_misses": 0.47619047619047616
+       },
+       "phases": {
+        "misses_ran": 11,
+        "frames": 1920,
+        "miss_mean_features_ns": 527.2727272727273,
+        "miss_mean_infer_ns": 32754.545454545456,
+        "miss_mean_walk_mask_ns": 372554.54545454547,
+        "miss_mean_ranges_ns": 11754.545454545454,
+        "miss_mean_upload_ns": 309.09090909090907,
+        "miss_share_features_ns": 0.0012617198546846788,
+        "miss_share_infer_ns": 0.07837890752463617,
+        "miss_share_walk_mask_ns": 0.8914920924971177,
+        "miss_share_ranges_ns": 0.02812765124322913,
+        "miss_share_upload_ns": 0.0007396288803323979,
+        "miss_mean_total_ns": 417900.0,
+        "units_evaluated_mean": 8425.90909090909,
+        "lookup_mean_ns": 354.1145833333333,
+        "draw_submit_mean_ns": 7404.1796875,
+        "cpu_per_frame_ns": 2748.3333333333335,
+        "network_per_frame_ns": 2322.0833333333335
+       },
+       "counted": {
+        "counted_ratio": 0.7142057834875433,
+        "cpu_over_full": 0.05192858890042945,
+        "live_gpu_over_full": 0.6622771945871138
+       }
+      },
+      "net_seed2024": {
+       "shares": {
+        "hit": 0.9942708333333333,
+        "run": 0.005729166666666666,
+        "fallback": 0.0,
+        "fallback_of_misses": 0.0
+       },
+       "phases": {
+        "misses_ran": 11,
+        "frames": 1920,
+        "miss_mean_features_ns": 309.09090909090907,
+        "miss_mean_infer_ns": 22863.636363636364,
+        "miss_mean_walk_mask_ns": 320563.63636363635,
+        "miss_mean_ranges_ns": 11509.09090909091,
+        "miss_mean_upload_ns": 154.54545454545453,
+        "miss_share_features_ns": 0.0008696986749884892,
+        "miss_share_infer_ns": 0.06433212257635443,
+        "miss_share_walk_mask_ns": 0.9019798434542384,
+        "miss_share_ranges_ns": 0.03238348595692434,
+        "miss_share_upload_ns": 0.0004348493374942446,
+        "miss_mean_total_ns": 355400.0,
+        "units_evaluated_mean": 8569.363636363636,
+        "lookup_mean_ns": 402.2916666666667,
+        "draw_submit_mean_ns": 7264.0421875,
+        "cpu_per_frame_ns": 2438.4375,
+        "network_per_frame_ns": 1967.5520833333333
+       },
+       "counted": {
+        "counted_ratio": 0.7194585539242102,
+        "cpu_over_full": 0.046073238992198035,
+        "live_gpu_over_full": 0.6733853149320123
+       }
+      },
+      "net_seed7": {
+       "shares": {
+        "hit": 0.9864583333333333,
+        "run": 0.00625,
+        "fallback": 0.007291666666666667,
+        "fallback_of_misses": 0.5384615384615384
+       },
+       "phases": {
+        "misses_ran": 12,
+        "frames": 1920,
+        "miss_mean_features_ns": 375.0,
+        "miss_mean_infer_ns": 24883.333333333332,
+        "miss_mean_walk_mask_ns": 353366.6666666667,
+        "miss_mean_ranges_ns": 11100.0,
+        "miss_mean_upload_ns": 225.0,
+        "miss_share_features_ns": 0.0009616617515066034,
+        "miss_share_infer_ns": 0.06381159977774928,
+        "miss_share_walk_mask_ns": 0.9061845535752447,
+        "miss_share_ranges_ns": 0.028465187844595462,
+        "miss_share_upload_ns": 0.000576997050903962,
+        "miss_mean_total_ns": 389950.0,
+        "units_evaluated_mean": 8425.666666666666,
+        "lookup_mean_ns": 420.9895833333333,
+        "draw_submit_mean_ns": 7466.860416666666,
+        "cpu_per_frame_ns": 2858.1770833333335,
+        "network_per_frame_ns": 2364.0625
+       },
+       "counted": {
+        "counted_ratio": 0.7123976907995783,
+        "cpu_over_full": 0.05400403981748156,
+        "live_gpu_over_full": 0.6583936509820967
+       }
+      }
+     },
+     "miss_phase_ns_mean": {
+      "features_ns": 402.94117647058823,
+      "infer_ns": 26776.470588235294,
+      "walk_mask_ns": 348961.76470588235,
+      "ranges_ns": 11444.117647058823,
+      "upload_ns": 229.41176470588235
+     },
+     "lookup_ns_mean": 392.46527777777777,
+     "kept_ranges_mean": {
+      "full": 1.0,
+      "full_b": 1.0,
+      "net_seed1337": 332.17291666666665,
+      "net_seed2024": 324.325,
+      "net_seed7": 326.9145833333333,
+      "constant": 25.0,
+      "all_cells": 1.0
+     },
+     "full_gpu_ns_mean": 12702059.0
+    },
+    "T500k_1": {
+     "tier": "T500k",
+     "triangles": 403068,
+     "engine": "native_i8",
+     "hit_rate": 0.9942708333333333,
+     "shares": {
+      "hit": 0.9942708333333333,
+      "run": 0.005729166666666666,
+      "fallback": 0.0,
+      "fallback_of_misses": 0.0
+     },
+     "phases": {
+      "misses_ran": 33,
+      "frames": 5760,
+      "miss_mean_features_ns": 387.8787878787879,
+      "miss_mean_infer_ns": 23878.78787878788,
+      "miss_mean_walk_mask_ns": 350412.1212121212,
+      "miss_mean_ranges_ns": 12278.787878787878,
+      "miss_mean_upload_ns": 163.63636363636363,
+      "miss_share_features_ns": 0.0010019569471624264,
+      "miss_share_infer_ns": 0.06168297455968689,
+      "miss_share_walk_mask_ns": 0.9051741682974559,
+      "miss_share_ranges_ns": 0.03171819960861056,
+      "miss_share_upload_ns": 0.0004227005870841487,
+      "miss_mean_total_ns": 387121.21212121216,
+      "units_evaluated_mean": 10835.121212121212,
+      "lookup_mean_ns": 445.3125,
+      "draw_submit_mean_ns": 11056.893229166666,
+      "cpu_per_frame_ns": 2663.1944444444443,
+      "network_per_frame_ns": 2144.375
+     },
+     "per_arm": {
+      "net_seed1337": {
+       "shares": {
+        "hit": 0.9942708333333333,
+        "run": 0.005729166666666666,
+        "fallback": 0.0,
+        "fallback_of_misses": 0.0
+       },
+       "phases": {
+        "misses_ran": 11,
+        "frames": 1920,
+        "miss_mean_features_ns": 436.3636363636364,
+        "miss_mean_infer_ns": 24045.454545454544,
+        "miss_mean_walk_mask_ns": 355254.54545454547,
+        "miss_mean_ranges_ns": 12527.272727272728,
+        "miss_mean_upload_ns": 172.72727272727272,
+        "miss_share_features_ns": 0.001111934766493699,
+        "miss_share_infer_ns": 0.06127223869532987,
+        "miss_share_walk_mask_ns": 0.9052538917716827,
+        "miss_share_ranges_ns": 0.031921793921423275,
+        "miss_share_upload_ns": 0.0004401408450704225,
+        "miss_mean_total_ns": 392436.36363636365,
+        "units_evaluated_mean": 11012.454545454546,
+        "lookup_mean_ns": 434.7395833333333,
+        "draw_submit_mean_ns": 11100.742708333333,
+        "cpu_per_frame_ns": 2683.0729166666665,
+        "network_per_frame_ns": 2173.0729166666665
+       },
+       "counted": {
+        "counted_ratio": 0.7471180854533336,
+        "cpu_over_full": 0.042546520281859734,
+        "live_gpu_over_full": 0.7045715651714738
+       }
+      },
+      "net_seed2024": {
+       "shares": {
+        "hit": 0.9942708333333333,
+        "run": 0.005729166666666666,
+        "fallback": 0.0,
+        "fallback_of_misses": 0.0
+       },
+       "phases": {
+        "misses_ran": 11,
+        "frames": 1920,
+        "miss_mean_features_ns": 363.6363636363636,
+        "miss_mean_infer_ns": 26263.636363636364,
+        "miss_mean_walk_mask_ns": 346827.2727272727,
+        "miss_mean_ranges_ns": 12090.90909090909,
+        "miss_mean_upload_ns": 200.0,
+        "miss_share_features_ns": 0.000942684766214178,
+        "miss_share_infer_ns": 0.06808540723981901,
+        "miss_share_walk_mask_ns": 0.8991091628959276,
+        "miss_share_ranges_ns": 0.03134426847662142,
+        "miss_share_upload_ns": 0.0005184766214177979,
+        "miss_mean_total_ns": 385745.45454545453,
+        "units_evaluated_mean": 10995.545454545454,
+        "lookup_mean_ns": 428.6979166666667,
+        "draw_submit_mean_ns": 11109.9296875,
+        "cpu_per_frame_ns": 2638.6979166666665,
+        "network_per_frame_ns": 2137.5
+       },
+       "counted": {
+        "counted_ratio": 0.741990533934011,
+        "cpu_over_full": 0.041842848821505574,
+        "live_gpu_over_full": 0.7001476851125055
+       }
+      },
+      "net_seed7": {
+       "shares": {
+        "hit": 0.9942708333333333,
+        "run": 0.005729166666666666,
+        "fallback": 0.0,
+        "fallback_of_misses": 0.0
+       },
+       "phases": {
+        "misses_ran": 11,
+        "frames": 1920,
+        "miss_mean_features_ns": 363.6363636363636,
+        "miss_mean_infer_ns": 21327.272727272728,
+        "miss_mean_walk_mask_ns": 349154.54545454547,
+        "miss_mean_ranges_ns": 12218.181818181818,
+        "miss_mean_upload_ns": 118.18181818181819,
+        "miss_share_features_ns": 0.000948991696322657,
+        "miss_share_infer_ns": 0.055658362989323834,
+        "miss_share_walk_mask_ns": 0.9111981020166072,
+        "miss_share_ranges_ns": 0.031886120996441274,
+        "miss_share_upload_ns": 0.00030842230130486353,
+        "miss_mean_total_ns": 383181.81818181823,
+        "units_evaluated_mean": 10497.363636363636,
+        "lookup_mean_ns": 472.5,
+        "draw_submit_mean_ns": 10960.007291666667,
+        "cpu_per_frame_ns": 2667.8125,
+        "network_per_frame_ns": 2122.5520833333335
+       },
+       "counted": {
+        "counted_ratio": 0.6860733308912961,
+        "cpu_over_full": 0.04230452997917925,
+        "live_gpu_over_full": 0.6437688009121167
+       }
+      }
+     },
+     "miss_phase_ns_mean": {
+      "features_ns": 387.8787878787879,
+      "infer_ns": 23878.78787878788,
+      "walk_mask_ns": 350412.1212121212,
+      "ranges_ns": 12278.787878787878,
+      "upload_ns": 163.63636363636363
+     },
+     "lookup_ns_mean": 445.3125,
+     "kept_ranges_mean": {
+      "full": 1.0,
+      "full_b": 1.0,
+      "net_seed1337": 504.96666666666664,
+      "net_seed2024": 510.9869791666667,
+      "net_seed7": 500.05833333333334,
+      "constant": 20.0,
+      "all_cells": 1.0
+     },
+     "full_gpu_ns_mean": 15134904.0
+    },
+    "T500k_2": {
+     "tier": "T500k",
+     "triangles": 439678,
+     "engine": "native_i8",
+     "hit_rate": 0.9942708333333333,
+     "shares": {
+      "hit": 0.9942708333333333,
+      "run": 0.005729166666666666,
+      "fallback": 0.0,
+      "fallback_of_misses": 0.0
+     },
+     "phases": {
+      "misses_ran": 33,
+      "frames": 5760,
+      "miss_mean_features_ns": 403.030303030303,
+      "miss_mean_infer_ns": 23630.303030303032,
+      "miss_mean_walk_mask_ns": 390196.9696969697,
+      "miss_mean_ranges_ns": 12957.575757575758,
+      "miss_mean_upload_ns": 103.03030303030303,
+      "miss_share_features_ns": 0.0009432222742294654,
+      "miss_share_infer_ns": 0.055302611236401296,
+      "miss_share_walk_mask_ns": 0.9131880912868957,
+      "miss_share_ranges_ns": 0.03032495071131725,
+      "miss_share_upload_ns": 0.00024112449115640472,
+      "miss_mean_total_ns": 427290.90909090906,
+      "units_evaluated_mean": 12305.848484848484,
+      "lookup_mean_ns": 440.2951388888889,
+      "draw_submit_mean_ns": 10844.518229166666,
+      "cpu_per_frame_ns": 2888.315972222222,
+      "network_per_frame_ns": 2370.8854166666665
+     },
+     "per_arm": {
+      "net_seed1337": {
+       "shares": {
+        "hit": 0.9942708333333333,
+        "run": 0.005729166666666666,
+        "fallback": 0.0,
+        "fallback_of_misses": 0.0
+       },
+       "phases": {
+        "misses_ran": 11,
+        "frames": 1920,
+        "miss_mean_features_ns": 500.0,
+        "miss_mean_infer_ns": 27445.454545454544,
+        "miss_mean_walk_mask_ns": 409563.63636363635,
+        "miss_mean_ranges_ns": 12990.90909090909,
+        "miss_mean_upload_ns": 136.36363636363637,
+        "miss_share_features_ns": 0.0011095420617308856,
+        "miss_share_infer_ns": 0.06090377244300988,
+        "miss_share_walk_mask_ns": 0.9088561630018156,
+        "miss_share_ranges_ns": 0.028827920112971552,
+        "miss_share_upload_ns": 0.00030260238047205974,
+        "miss_mean_total_ns": 450636.36363636365,
+        "units_evaluated_mean": 12500.818181818182,
+        "lookup_mean_ns": 449.21875,
+        "draw_submit_mean_ns": 10951.125,
+        "cpu_per_frame_ns": 3030.9895833333335,
+        "network_per_frame_ns": 2503.6979166666665
+       },
+       "counted": {
+        "counted_ratio": 0.860232822267724,
+        "cpu_over_full": 0.04663250117777215,
+        "live_gpu_over_full": 0.813600321089952
+       }
+      },
+      "net_seed2024": {
+       "shares": {
+        "hit": 0.9942708333333333,
+        "run": 0.005729166666666666,
+        "fallback": 0.0,
+        "fallback_of_misses": 0.0
+       },
+       "phases": {
+        "misses_ran": 11,
+        "frames": 1920,
+        "miss_mean_features_ns": 336.3636363636364,
+        "miss_mean_infer_ns": 22236.363636363636,
+        "miss_mean_walk_mask_ns": 384100.0,
+        "miss_mean_ranges_ns": 12909.09090909091,
+        "miss_mean_upload_ns": 100.0,
+        "miss_share_features_ns": 0.0008014729773638038,
+        "miss_share_infer_ns": 0.05298386223329362,
+        "miss_share_walk_mask_ns": 0.915217155854002,
+        "miss_share_ranges_ns": 0.030759233185313553,
+        "miss_share_upload_ns": 0.0002382757500270768,
+        "miss_mean_total_ns": 419681.8181818182,
+        "units_evaluated_mean": 12218.09090909091,
+        "lookup_mean_ns": 458.28125,
+        "draw_submit_mean_ns": 10824.2796875,
+        "cpu_per_frame_ns": 2862.7083333333335,
+        "network_per_frame_ns": 2327.96875
+       },
+       "counted": {
+        "counted_ratio": 0.8281461677259083,
+        "cpu_over_full": 0.04404345381450414,
+        "live_gpu_over_full": 0.7841027139114042
+       }
+      },
+      "net_seed7": {
+       "shares": {
+        "hit": 0.9942708333333333,
+        "run": 0.005729166666666666,
+        "fallback": 0.0,
+        "fallback_of_misses": 0.0
+       },
+       "phases": {
+        "misses_ran": 11,
+        "frames": 1920,
+        "miss_mean_features_ns": 372.72727272727275,
+        "miss_mean_infer_ns": 21209.090909090908,
+        "miss_mean_walk_mask_ns": 376927.2727272727,
+        "miss_mean_ranges_ns": 12972.727272727272,
+        "miss_mean_upload_ns": 72.72727272727273,
+        "miss_share_features_ns": 0.0009056570431402001,
+        "miss_share_infer_ns": 0.051534094674294796,
+        "miss_share_walk_mask_ns": 0.9158622517726579,
+        "miss_share_ranges_ns": 0.03152128294051379,
+        "miss_share_upload_ns": 0.0001767135693932098,
+        "miss_mean_total_ns": 411554.54545454547,
+        "units_evaluated_mean": 12198.636363636364,
+        "lookup_mean_ns": 413.3854166666667,
+        "draw_submit_mean_ns": 10758.15,
+        "cpu_per_frame_ns": 2771.25,
+        "network_per_frame_ns": 2280.9895833333335
+       },
+       "counted": {
+        "counted_ratio": 0.823245071418603,
+        "cpu_over_full": 0.042636345436324434,
+        "live_gpu_over_full": 0.7806087259822786
+       }
+      }
+     },
+     "miss_phase_ns_mean": {
+      "features_ns": 403.030303030303,
+      "infer_ns": 23630.303030303032,
+      "walk_mask_ns": 390196.9696969697,
+      "ranges_ns": 12957.575757575758,
+      "upload_ns": 103.03030303030303
+     },
+     "lookup_ns_mean": 440.2951388888889,
+     "kept_ranges_mean": {
+      "full": 1.0,
+      "full_b": 1.0,
+      "net_seed1337": 495.175,
+      "net_seed2024": 533.2203125,
+      "net_seed7": 528.4109375,
+      "constant": 23.0,
+      "all_cells": 1.0
+     },
+     "full_gpu_ns_mean": 15599367.0
+    }
+   }
+  }
+ },
+ "gate_speed": 0
+}

@@ -1,0 +1,5 @@
+# nosp_predictions v1
+# mode=tree
+# train_dataset_sha256=walk
+# eval_dataset_sha256=walk
+# model_sha256=walk

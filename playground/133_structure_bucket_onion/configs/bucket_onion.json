@@ -1,0 +1,99 @@
+{
+ "_comment": "Fixed before any run (PROPOSED 2026-11-15, [ambigious] [need revision]: the owner confirms it before any run). Plan: .ignore/implementation/plan_structure_bucket_onion.md sections 2 to 4. Every pin below is an EMPTY string until the main session fills it (sha256 of the file as it stands); an empty pin ends the run INCOMPLETE. Choices not in the plan are marked [my choice] here and in the README.",
+ "gate_status": "PROPOSED [ambigious] [need revision]",
+ "gate": "for every mesh category of idea 85 (single objects, architecture, clutter, interior; at least 6 meshes each), on each mesh's held-out views (idea 89's far-cap protocol over all distance shells) and held-out camera paths (8 per mesh, 240 frames), and for EACH single family F of the panel taken one at a time: the median over the category's meshes of the pooled traversal cost of the bucketed selector (with the onion switch) over that of F alone, < 1, and the upper end of its 95 % bootstrap CI over whole directions (10000 resamples, seed 20261109), resampled jointly across the category's meshes, < 1, taking each mesh's worst of 3 seeds (the k-means seed). The selector passes a category only if it beats every family of the panel there. Traversal cost is the counted cost of idea 72's tool on the same rays (deterministic, no timing noise), with a timed confirmation on one mesh per category reported only. INCOMPLETE if a category has fewer than 6 measured meshes or a family is missing on any view. A PASS where a single global structure choice per mesh (no buckets) or the direction-only table (idea 65's keying) is at least as good is recorded unearned with the verdict kept. Reported: the oracle selector, buckets per mesh, swaps per path, structure memory, per-family ratios, the onion's lookup skip rate.",
+ "panel_module": "playground/72_baseline_panel/scripts/baseline_panel.py",
+ "structsel": "build/bin/nosp_structsel.exe",
+ "panel_tool": "build-variants/x72/bin/nosp_x72_lbvh.exe",
+ "tool_sha256": "267fe83933bd76aef44fbe95090e0d6315c174ca29779e00dc7739d000c968f2",
+ "records": {
+  "_comment": "Idea 85's finished full run: its 48 measured meshes (one folder each, with poses.csv) and the manifest they came from. Read, never re-run.",
+  "run": "playground/_output/85_root_bvh_scene_type/full",
+  "measure_dir": "03_measure",
+  "manifest": "external/downloads/objaverse/manifest.json",
+  "mesh_dir": "external/downloads/objaverse/meshes"
+ },
+ "pins": {
+  "playground/72_baseline_panel/scripts/baseline_panel.py": "bd82332af41efdb0f1b1589b57901b2658748c50f5d547a08ee112347e809a65",
+  "build/bin/nosp_structsel.exe": "bbe89e9d701482a2df6dacf2fc2f985325047d174460b1bc3b00c6fe04f523b1",
+  "external/downloads/objaverse/manifest.json": "3036f669059d57b5ea0661f7eed616a4a09f88bdbb352c0ae1d9d2c47d04cc65",
+  "playground/_output/85_root_bvh_scene_type/full/state.json": "354640ae932dbfd5a3f509644612e58566e225aebfa608831eafca07fdfcca8d"
+ },
+ "families": [
+  "default-sah",
+  "tinybvh",
+  "bvh-index",
+  "uniform-grid",
+  "rtree",
+  "pca-oriented",
+  "lbvh"
+ ],
+ "_families_comment": "[my choice] the 7 countable members of idea 72's panel. octree and kdtree are not counted there; sparse spatial hash and idea 75's root-split BVH have no per-view counted cost on these views here; all four are reported as absent, and the panel decides the ceiling.",
+ "categories": {
+  "single": [
+   "organic",
+   "thin",
+   "lowpoly"
+  ],
+  "architecture": [
+   "architecture"
+  ],
+  "clutter": [
+   "clutter"
+  ],
+  "interior": [
+   "interior"
+  ]
+ },
+ "expected_meshes": 48,
+ "min_meshes_per_category": 6,
+ "directions_per_shell": 240,
+ "shells": "0.4,0.6,1,2,4,8",
+ "rays": 64,
+ "seeds": [
+  1,
+  2,
+  3
+ ],
+ "splits": [
+  "interleaved",
+  "cap_holdout"
+ ],
+ "gated_split": "cap_holdout",
+ "interleaved_stride": 5,
+ "cap_threshold": 0.7,
+ "_split_comment": "The repository's cap protocol: cap_holdout holds out every view whose unit direction has y > cap_threshold, on every shell (tools/training/dataset_preprocessor.py CAP_DEFAULT; playground/46 selector_core.split_views). interleaved holds out every interleaved_stride-th view and is reported only.",
+ "path_seed": 20261132,
+ "paths": 8,
+ "frames": 240,
+ "candidate_ks": [
+  1,
+  2,
+  4,
+  8,
+  16,
+  32,
+  64
+ ],
+ "_k_comment": "[my choice] candidate bucket counts; k is chosen on an inner split of the training views (every 4th training direction is validation), never on held-out views.",
+ "kmeans_iters": 25,
+ "envelope_tol": 0.02,
+ "_tol_comment": "[my choice] the fidelity budget of idea 131's rule in cost terms: a probe is valid when its bucket's family costs at most 2 % over the view's best family.",
+ "gate_bound": 1.0,
+ "bootstrap_resamples": 10000,
+ "bootstrap_seed": 20261109,
+ "ci_level": 0.95,
+ "quick": {
+  "_comment": "Wiring only, never a verdict.",
+  "meshes_per_category": 2,
+  "min_meshes_per_category": 2,
+  "paths": 2,
+  "frames": 60,
+  "candidate_ks": [
+   1,
+   2,
+   4
+  ],
+  "bootstrap_resamples": 200
+ }
+}

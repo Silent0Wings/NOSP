@@ -1,0 +1,499 @@
+{
+ "_comment": "Idea 165 (build 2026-11-18, owner standard gate, PLAYGROUND_RULES sections 16-17): a configurable onion cache built on idea 149's V2 and winner 160. Plan: .ignore/implementation/plan_configurable_onion_cache.md. The tool is NOT built yet; this config pins the inputs that are read only: idea 149's pinned tool, its trained network files and its held-out view lists. Tuning views are drawn by scripts/onion_rule.py split_tuning_directions (seed 165, min separation 5 degrees from every held-out direction).",
+ "parent": "160_gpu_visibility_onion_cache",
+ "builds_on": "149_gpu_resident_visibility",
+ "gate": {
+  "status": "STANDARD (owner_decisions 138 and 140: a new idea built while the owner is away carries the standard gate; no verdict yet)",
+  "declared": true,
+  "selection": "fixed: the tuned onion (one setting per protocol, frozen before timing), per-view-reset protocol is the gated unit",
+  "baselines": [
+   "v2_setting",
+   "whole"
+  ],
+  "tiers": [
+   "T100k",
+   "T250k",
+   "T500k"
+  ],
+  "meshes_per_tier": 3,
+  "held_out_views_source": "idea 149 held-out list (held_rows.txt per mesh)",
+  "seeds": [
+   1337,
+   2024,
+   7
+  ],
+  "quick_seeds": [
+   1337
+  ],
+  "bootstrap": {
+   "resamples": 10000,
+   "seed": 20261109,
+   "quantile": 0.975
+  },
+  "aa_ratio_max": 0.0025,
+  "aa_half_width_max": 0.005,
+  "renderer_required": "RTX 3080",
+  "holes": "reported only"
+ },
+ "tuning": {
+  "draw": {
+   "method": "uniform random unit directions from the rig, normalised normal samples",
+   "seed": 165,
+   "min_separation_deg": 5.0,
+   "count": 24
+  },
+  "grid": {
+   "protocols": [
+    "per_view",
+    "tour"
+   ],
+   "K": [
+    1,
+    4,
+    16,
+    64
+   ],
+   "zone_deg": [
+    1.0,
+    2.0,
+    4.0
+   ],
+   "search": [
+    "linear",
+    "bucketed"
+   ]
+  },
+  "quick_grid": [
+   {
+    "protocol": "per_view",
+    "K": 1,
+    "zone_deg": 2.0,
+    "search": "linear"
+   },
+   {
+    "protocol": "per_view",
+    "K": 16,
+    "zone_deg": 2.0,
+    "search": "bucketed"
+   }
+  ],
+  "target": "whole frame time (max(GPU, host submit) + host decision, every cost counted)"
+ },
+ "v2_setting": {
+  "K": 1,
+  "zone_deg": 2.0,
+  "shells_per_octave": 2.0,
+  "search": "linear",
+  "protocol": "per_view"
+ },
+ "reported_arms": {
+  "two_layer": {
+   "K": 1,
+   "zone_deg": 2.0,
+   "outer_zone_deg": 4.0,
+   "outer_refresh": 16,
+   "search": "linear",
+   "protocol": "per_view"
+  }
+ },
+ "tour": {
+  "connect_frames": 8,
+  "order_seed": 20261165,
+  "note": "new protocol: no earlier baseline record; reported beside the gate, not gated"
+ },
+ "frames": 64,
+ "path_amp_deg": 4.0,
+ "quick_mesh": "T100k_1",
+ "estimate_limit_minutes": 180,
+ "estimate_stop_factor": 1.5,
+ "meshes": [
+  "T100k_1",
+  "T100k_2",
+  "T100k_3",
+  "T250k_1",
+  "T250k_2",
+  "T250k_3",
+  "T500k_1",
+  "T500k_2",
+  "T500k_3"
+ ],
+ "held_rows": {
+  "T100k_1": {
+   "path": "playground/_output/149_gpu_resident_visibility/full/03_labels/T100k_1/held_rows.txt",
+   "sha256": "59c417441932d80fe1e76f1ab9cf0b16bb333035b2ac9ca2b03b363a31ab87a5"
+  },
+  "T100k_2": {
+   "path": "playground/_output/149_gpu_resident_visibility/full/03_labels/T100k_2/held_rows.txt",
+   "sha256": "59c417441932d80fe1e76f1ab9cf0b16bb333035b2ac9ca2b03b363a31ab87a5"
+  },
+  "T100k_3": {
+   "path": "playground/_output/149_gpu_resident_visibility/full/03_labels/T100k_3/held_rows.txt",
+   "sha256": "59c417441932d80fe1e76f1ab9cf0b16bb333035b2ac9ca2b03b363a31ab87a5"
+  },
+  "T250k_1": {
+   "path": "playground/_output/149_gpu_resident_visibility/full/03_labels/T250k_1/held_rows.txt",
+   "sha256": "59c417441932d80fe1e76f1ab9cf0b16bb333035b2ac9ca2b03b363a31ab87a5"
+  },
+  "T250k_2": {
+   "path": "playground/_output/149_gpu_resident_visibility/full/03_labels/T250k_2/held_rows.txt",
+   "sha256": "59c417441932d80fe1e76f1ab9cf0b16bb333035b2ac9ca2b03b363a31ab87a5"
+  },
+  "T250k_3": {
+   "path": "playground/_output/149_gpu_resident_visibility/full/03_labels/T250k_3/held_rows.txt",
+   "sha256": "59c417441932d80fe1e76f1ab9cf0b16bb333035b2ac9ca2b03b363a31ab87a5"
+  },
+  "T500k_1": {
+   "path": "playground/_output/149_gpu_resident_visibility/full/03_labels/T500k_1/held_rows.txt",
+   "sha256": "59c417441932d80fe1e76f1ab9cf0b16bb333035b2ac9ca2b03b363a31ab87a5"
+  },
+  "T500k_2": {
+   "path": "playground/_output/149_gpu_resident_visibility/full/03_labels/T500k_2/held_rows.txt",
+   "sha256": "59c417441932d80fe1e76f1ab9cf0b16bb333035b2ac9ca2b03b363a31ab87a5"
+  },
+  "T500k_3": {
+   "path": "playground/_output/149_gpu_resident_visibility/full/03_labels/T500k_3/held_rows.txt",
+   "sha256": "59c417441932d80fe1e76f1ab9cf0b16bb333035b2ac9ca2b03b363a31ab87a5"
+  }
+ },
+ "weights": {
+  "T100k_1_seed1337_all": {
+   "path": "playground/_output/149_gpu_resident_visibility/full/05_export/T100k_1/seed1337_all.x149net",
+   "sha256": "bff7b456987e3089dbb6f3f61e0fc7a9aca9a414a14c7074b4d3cf6ad7ba8c35"
+  },
+  "T100k_1_seed1337_occ": {
+   "path": "playground/_output/149_gpu_resident_visibility/full/05_export/T100k_1/seed1337_occ.x149net",
+   "sha256": "8f33f656e3efede6a91463fc9f16898c200b8e2b046f9ba754ff8fe892fe6aae"
+  },
+  "T100k_1_seed2024_all": {
+   "path": "playground/_output/149_gpu_resident_visibility/full/05_export/T100k_1/seed2024_all.x149net",
+   "sha256": "0a74efffc76ab20e4ac4e1e1edec460e0667535f61ab08ce2e1503ae8703bdbe"
+  },
+  "T100k_1_seed2024_occ": {
+   "path": "playground/_output/149_gpu_resident_visibility/full/05_export/T100k_1/seed2024_occ.x149net",
+   "sha256": "f850d929acfb0c10e68bee74ea497547d958032c0785a928b1d90d61c1f256ed"
+  },
+  "T100k_1_seed7_all": {
+   "path": "playground/_output/149_gpu_resident_visibility/full/05_export/T100k_1/seed7_all.x149net",
+   "sha256": "0a5f31cd05fb7f867bed7114748b9c0988eafef7d00f3679de080a405c5c64af"
+  },
+  "T100k_1_seed7_occ": {
+   "path": "playground/_output/149_gpu_resident_visibility/full/05_export/T100k_1/seed7_occ.x149net",
+   "sha256": "2e34be2c7a3152c1f43a53d3752ccac6d03074be387cc9308b7aa22cce811775"
+  },
+  "T100k_2_seed1337_all": {
+   "path": "playground/_output/149_gpu_resident_visibility/full/05_export/T100k_2/seed1337_all.x149net",
+   "sha256": "2f14b41553c7104e6a9dbdb235cbf7ebbc38bed9557888dd9dbc68ef6380b07f"
+  },
+  "T100k_2_seed1337_occ": {
+   "path": "playground/_output/149_gpu_resident_visibility/full/05_export/T100k_2/seed1337_occ.x149net",
+   "sha256": "6708563a64994e4951899b5c10096bf7d56541715e43d31eb209bf8291bcb1ae"
+  },
+  "T100k_2_seed2024_all": {
+   "path": "playground/_output/149_gpu_resident_visibility/full/05_export/T100k_2/seed2024_all.x149net",
+   "sha256": "50a66dfb535fbb0b91710c00377e7897c560f8a32df14d3c619dc554f6e9f0b3"
+  },
+  "T100k_2_seed2024_occ": {
+   "path": "playground/_output/149_gpu_resident_visibility/full/05_export/T100k_2/seed2024_occ.x149net",
+   "sha256": "b8660de27337bc0c51a9e81701e865c0434e17e62edbcb5fc68f7ec567abab88"
+  },
+  "T100k_2_seed7_all": {
+   "path": "playground/_output/149_gpu_resident_visibility/full/05_export/T100k_2/seed7_all.x149net",
+   "sha256": "bd8fb4fe0e20732dd5a874ad24c1fbe90dddf838a3283491e1307393d937ec3b"
+  },
+  "T100k_2_seed7_occ": {
+   "path": "playground/_output/149_gpu_resident_visibility/full/05_export/T100k_2/seed7_occ.x149net",
+   "sha256": "62484e0e4b714fff4090d29bb23b9e3c4968c8af2b820f67ce27ee50c5a1ab2b"
+  },
+  "T100k_3_seed1337_all": {
+   "path": "playground/_output/149_gpu_resident_visibility/full/05_export/T100k_3/seed1337_all.x149net",
+   "sha256": "ea6e5ee71e44997465fd40b83ccd36905b0358510e0ce4139640a2b3eb713d4c"
+  },
+  "T100k_3_seed1337_occ": {
+   "path": "playground/_output/149_gpu_resident_visibility/full/05_export/T100k_3/seed1337_occ.x149net",
+   "sha256": "09c68b183d2fe268e1ca937094d71f70d4de3844f7b88818107eb4f8f8ff40f2"
+  },
+  "T100k_3_seed2024_all": {
+   "path": "playground/_output/149_gpu_resident_visibility/full/05_export/T100k_3/seed2024_all.x149net",
+   "sha256": "49cc16691869b8738a2a7b8999fc86518848e19e1dcbb814fbed0901fb966d61"
+  },
+  "T100k_3_seed2024_occ": {
+   "path": "playground/_output/149_gpu_resident_visibility/full/05_export/T100k_3/seed2024_occ.x149net",
+   "sha256": "9cf3e41d97ce1f9af686bc41d454c1b1b7ca728628fb7f4e2856e31d7a3a4cd6"
+  },
+  "T100k_3_seed7_all": {
+   "path": "playground/_output/149_gpu_resident_visibility/full/05_export/T100k_3/seed7_all.x149net",
+   "sha256": "472ed81e082424586f8e77d89d3b5975165ad0b849c13fed8a42192291cf5e62"
+  },
+  "T100k_3_seed7_occ": {
+   "path": "playground/_output/149_gpu_resident_visibility/full/05_export/T100k_3/seed7_occ.x149net",
+   "sha256": "d21f1068cb175bda41c81541f3a62004f9f366ce81d2aa59d2fe1b9abcae0d83"
+  },
+  "T250k_1_seed1337_all": {
+   "path": "playground/_output/149_gpu_resident_visibility/full/05_export/T250k_1/seed1337_all.x149net",
+   "sha256": "08b09b5c035ed3068f2ce07652f1ecc76ac2986f2b7766f5ee6286f47362f44e"
+  },
+  "T250k_1_seed1337_occ": {
+   "path": "playground/_output/149_gpu_resident_visibility/full/05_export/T250k_1/seed1337_occ.x149net",
+   "sha256": "9ee7a7941251743ad73cea94318469bb91a21a67345e6b07b7c52b4b75494fb5"
+  },
+  "T250k_1_seed2024_all": {
+   "path": "playground/_output/149_gpu_resident_visibility/full/05_export/T250k_1/seed2024_all.x149net",
+   "sha256": "e207e614c2cacd2cfbbabfbe6f4a16910469d832266c41e2cf51025cf8ec4f9b"
+  },
+  "T250k_1_seed2024_occ": {
+   "path": "playground/_output/149_gpu_resident_visibility/full/05_export/T250k_1/seed2024_occ.x149net",
+   "sha256": "c7b132653845abc3520fa6ec3792c61f7d3d7a647c6c9dbc9034d7012d0b2448"
+  },
+  "T250k_1_seed7_all": {
+   "path": "playground/_output/149_gpu_resident_visibility/full/05_export/T250k_1/seed7_all.x149net",
+   "sha256": "5382f0c3319fa11c0f7563a8d64452fd7a655e25e715b92884aeee29b199c8a9"
+  },
+  "T250k_1_seed7_occ": {
+   "path": "playground/_output/149_gpu_resident_visibility/full/05_export/T250k_1/seed7_occ.x149net",
+   "sha256": "7c2cc3fbe6cd5be15129bba8e8a94e4df70007c2bf43ca851bea1efd3c61cb41"
+  },
+  "T250k_2_seed1337_all": {
+   "path": "playground/_output/149_gpu_resident_visibility/full/05_export/T250k_2/seed1337_all.x149net",
+   "sha256": "9c11e7a41bb13ba6d9042de20c368767b98caff3640a0ecd3594a175332f482c"
+  },
+  "T250k_2_seed1337_occ": {
+   "path": "playground/_output/149_gpu_resident_visibility/full/05_export/T250k_2/seed1337_occ.x149net",
+   "sha256": "2de56b022f60efed276bd88a74d6e93e72546cea06126f460be6dffdb7d08f59"
+  },
+  "T250k_2_seed2024_all": {
+   "path": "playground/_output/149_gpu_resident_visibility/full/05_export/T250k_2/seed2024_all.x149net",
+   "sha256": "68668d7ebfae1956af7784fb439a49b7a853b177cc9ab139f3f6be51aee4a39d"
+  },
+  "T250k_2_seed2024_occ": {
+   "path": "playground/_output/149_gpu_resident_visibility/full/05_export/T250k_2/seed2024_occ.x149net",
+   "sha256": "c511a917580c9435b01f77584801a525cdbddc2a2a403d5cfbe73d709f6ae25a"
+  },
+  "T250k_2_seed7_all": {
+   "path": "playground/_output/149_gpu_resident_visibility/full/05_export/T250k_2/seed7_all.x149net",
+   "sha256": "97c6767b38858e8dea2d01067f8d5585d7e0326bfd51e9e74f38b37bc0260162"
+  },
+  "T250k_2_seed7_occ": {
+   "path": "playground/_output/149_gpu_resident_visibility/full/05_export/T250k_2/seed7_occ.x149net",
+   "sha256": "106eb1459ea88e98d8f67ea6c86b48fe9aba3d3dc752df5f744d14a4706366d4"
+  },
+  "T250k_3_seed1337_all": {
+   "path": "playground/_output/149_gpu_resident_visibility/full/05_export/T250k_3/seed1337_all.x149net",
+   "sha256": "09ddf5cab9074ef4c1ebe28278d6e16fce052d04ea33d93d699f975e4b37f14d"
+  },
+  "T250k_3_seed1337_occ": {
+   "path": "playground/_output/149_gpu_resident_visibility/full/05_export/T250k_3/seed1337_occ.x149net",
+   "sha256": "d5dd7dc91c44fa70c88a5737f0a5735f079f9015a095f32486634d53f2cc999e"
+  },
+  "T250k_3_seed2024_all": {
+   "path": "playground/_output/149_gpu_resident_visibility/full/05_export/T250k_3/seed2024_all.x149net",
+   "sha256": "8e0fbc406c1943dbdea9cf786e85dcbdbb1d0632d4578fdec26fd07ab0e5e24a"
+  },
+  "T250k_3_seed2024_occ": {
+   "path": "playground/_output/149_gpu_resident_visibility/full/05_export/T250k_3/seed2024_occ.x149net",
+   "sha256": "2d5c5cadd8bc23aba913fcee65dc43b81849babe962c2c2f4ec2901169bf9bca"
+  },
+  "T250k_3_seed7_all": {
+   "path": "playground/_output/149_gpu_resident_visibility/full/05_export/T250k_3/seed7_all.x149net",
+   "sha256": "8af344104a279beea8966eda94199a09da9f9f800db456daff321489c9a5c526"
+  },
+  "T250k_3_seed7_occ": {
+   "path": "playground/_output/149_gpu_resident_visibility/full/05_export/T250k_3/seed7_occ.x149net",
+   "sha256": "6324f11c96f67ffa213d950f14237979e960b07b316e3d82cccf18763eaf1170"
+  },
+  "T500k_1_seed1337_all": {
+   "path": "playground/_output/149_gpu_resident_visibility/full/05_export/T500k_1/seed1337_all.x149net",
+   "sha256": "e382d02f6968095580505fcb2908b603d1ae62ceea45473de694d9fe68c7d31f"
+  },
+  "T500k_1_seed1337_occ": {
+   "path": "playground/_output/149_gpu_resident_visibility/full/05_export/T500k_1/seed1337_occ.x149net",
+   "sha256": "77bb1b78963a881d853ad62a03cbbf79e26710a86b0c41899cc6f71bf5b0b00d"
+  },
+  "T500k_1_seed2024_all": {
+   "path": "playground/_output/149_gpu_resident_visibility/full/05_export/T500k_1/seed2024_all.x149net",
+   "sha256": "affcd2580d1d8b52a858c1f1fee438362f18b8493d527ac0f63d56d3a9094414"
+  },
+  "T500k_1_seed2024_occ": {
+   "path": "playground/_output/149_gpu_resident_visibility/full/05_export/T500k_1/seed2024_occ.x149net",
+   "sha256": "b672fe3ec51ba3d623e0393e9d48b4db7dbca59054553aef7144efc02371c0b3"
+  },
+  "T500k_1_seed7_all": {
+   "path": "playground/_output/149_gpu_resident_visibility/full/05_export/T500k_1/seed7_all.x149net",
+   "sha256": "076b7085453d4405501a91da1844be053f201e3e280b4f78507a7b6ef0cc1ac1"
+  },
+  "T500k_1_seed7_occ": {
+   "path": "playground/_output/149_gpu_resident_visibility/full/05_export/T500k_1/seed7_occ.x149net",
+   "sha256": "df4a2261acf3937d695442f8cafe10d37fc0ef407adc9eedea009453efffe30b"
+  },
+  "T500k_2_seed1337_all": {
+   "path": "playground/_output/149_gpu_resident_visibility/full/05_export/T500k_2/seed1337_all.x149net",
+   "sha256": "df20cbc1ad1108cb785c093f610feca827c5aadc5f5150c9c881cb0b82df65f1"
+  },
+  "T500k_2_seed1337_occ": {
+   "path": "playground/_output/149_gpu_resident_visibility/full/05_export/T500k_2/seed1337_occ.x149net",
+   "sha256": "b59280957c32dadd02c4158ac64cf8fbf80e985c87631156b021c9608bb02f5d"
+  },
+  "T500k_2_seed2024_all": {
+   "path": "playground/_output/149_gpu_resident_visibility/full/05_export/T500k_2/seed2024_all.x149net",
+   "sha256": "1274bf8f8be85f67cdb13f3a508dbcf6d36bd27d09582b387d1fd5be8b7a7601"
+  },
+  "T500k_2_seed2024_occ": {
+   "path": "playground/_output/149_gpu_resident_visibility/full/05_export/T500k_2/seed2024_occ.x149net",
+   "sha256": "62ad825e6d9b21db2c29688f5a29b5b9b5825e8a4861c5308546c8dc9cd2f488"
+  },
+  "T500k_2_seed7_all": {
+   "path": "playground/_output/149_gpu_resident_visibility/full/05_export/T500k_2/seed7_all.x149net",
+   "sha256": "67f121b9ebaf1923153be0d19c468c7fde1d36a91adf0e6570e273ae0aa74fae"
+  },
+  "T500k_2_seed7_occ": {
+   "path": "playground/_output/149_gpu_resident_visibility/full/05_export/T500k_2/seed7_occ.x149net",
+   "sha256": "6acb93e726bc113ba3156c32ec55d231b9d149e2a7692e8384e5d2f37cfce2cf"
+  },
+  "T500k_3_seed1337_all": {
+   "path": "playground/_output/149_gpu_resident_visibility/full/05_export/T500k_3/seed1337_all.x149net",
+   "sha256": "3f9c41a380cddbef2bef6774f0c5a6d1e7dd248d50b6f2872d3d92caed928862"
+  },
+  "T500k_3_seed1337_occ": {
+   "path": "playground/_output/149_gpu_resident_visibility/full/05_export/T500k_3/seed1337_occ.x149net",
+   "sha256": "3e621d81e5a71c31389143fd4210de9375b5b5ba4d85ddbc963377592162c4d5"
+  },
+  "T500k_3_seed2024_all": {
+   "path": "playground/_output/149_gpu_resident_visibility/full/05_export/T500k_3/seed2024_all.x149net",
+   "sha256": "0b10da8223e282b993e640c0a9ce4dfa209d50e2d397218c4a69caa962254217"
+  },
+  "T500k_3_seed2024_occ": {
+   "path": "playground/_output/149_gpu_resident_visibility/full/05_export/T500k_3/seed2024_occ.x149net",
+   "sha256": "feb7d6ed6585442f953d13393079d6645c7937c1b3e144a0a2e0c9e95cac3f6c"
+  },
+  "T500k_3_seed7_all": {
+   "path": "playground/_output/149_gpu_resident_visibility/full/05_export/T500k_3/seed7_all.x149net",
+   "sha256": "b5703de5d8491d487df9431394a49a14e4259567127fe79bd12cc4eb97328255"
+  },
+  "T500k_3_seed7_occ": {
+   "path": "playground/_output/149_gpu_resident_visibility/full/05_export/T500k_3/seed7_occ.x149net",
+   "sha256": "dc5a41636066896263a93577fd6cea2a9023d638bcd984ddcbc75446cf87e17a"
+  }
+ },
+ "tool": "build-variants/x165/bin/nosp_x165_configurable_onion.exe",
+ "tool_sha256": "3d99545d21adc4656fa91f62b13cf4a2d44a297b5f81a209d25baafee5bd4ca5",
+ "reference_tool": "build-variants/x149/bin/nosp_x149_gpu_visibility.exe",
+ "reference_tool_sha256": "97aff2287767b6e3cdeaeebb37418b5d21a40a45abb4bc8af21a62dae67c3c6c",
+ "tool_build": {
+  "dir": "playground/165_configurable_onion_cache/cpp",
+  "script": "build_tool.bat",
+  "note": "source copied from idea 149 (identical) plus the configurable onion path (K, search, store, outer layer, protocol)"
+ },
+ "source_state": {
+  "path": "playground/_output/101_occlusion_query_skip/full/state.json",
+  "sha256": "ca363b69540045804be3affd7cf604a3ff5219650c450bb6e1a988ca085161ae"
+ },
+ "mesh_obj": {
+  "T100k_1": {
+   "path": "playground/_output/95_occlusion_mesh_size_tiers/full/04_merge/T100k_1.obj",
+   "sha256": "c16e05c943273d3f8de5d28b0d64d9d2a63f46c10e48511075fa9a96090244e2"
+  },
+  "T100k_2": {
+   "path": "playground/_output/95_occlusion_mesh_size_tiers/full/04_merge/T100k_2.obj",
+   "sha256": "6a0afc01441766657620b5b19478d91ba2657e8e2609989eec44edb94834d98b"
+  },
+  "T100k_3": {
+   "path": "playground/_output/95_occlusion_mesh_size_tiers/full/04_merge/T100k_3.obj",
+   "sha256": "7130aabcd8263ff44908e5a949e7bb0e9ff8876a3b19abd3c571cf88caae38de"
+  },
+  "T250k_1": {
+   "path": "playground/_output/95_occlusion_mesh_size_tiers/full/04_merge/T250k_1.obj",
+   "sha256": "c43d3e3048b551566364b1e5f04e8966056acfc37a1deee28bc671bc8ef1411a"
+  },
+  "T250k_2": {
+   "path": "playground/_output/95_occlusion_mesh_size_tiers/full/04_merge/T250k_2.obj",
+   "sha256": "c2650b17d68e95cca9fc4e9194d4e2e463105e8ca47c3da855de3c26311f2d29"
+  },
+  "T250k_3": {
+   "path": "playground/_output/95_occlusion_mesh_size_tiers/full/04_merge/T250k_3.obj",
+   "sha256": "9b7b4d168aff1479d7b9fbb45a5556c90a6eb470259f1ce1ed0fc7443ad0b79f"
+  },
+  "T500k_1": {
+   "path": "playground/_output/95_occlusion_mesh_size_tiers/full/04_merge/T500k_1.obj",
+   "sha256": "9d90a52001b679fe7cae6d01f74e0f2290eafa222af1a49fd19c05d0b74a2a53"
+  },
+  "T500k_2": {
+   "path": "playground/_output/95_occlusion_mesh_size_tiers/full/04_merge/T500k_2.obj",
+   "sha256": "bd11e5eba3cab0bf29b443f4929b76660a01e9f5fb3ba87b9dafaebed92bed29"
+  },
+  "T500k_3": {
+   "path": "playground/_output/95_occlusion_mesh_size_tiers/full/04_merge/T500k_3.obj",
+   "sha256": "7e615a266170c6bb5b6f55fe058a8298cc5b7f31a37c68d26a293ab07cea290d"
+  }
+ },
+ "poses": {
+  "T100k_1": {
+   "path": "playground/_output/95_occlusion_mesh_size_tiers/full/05_costs/T100k_1/poses.csv",
+   "sha256": "af83089b1fb2acc64313b200f9408788f58f3275f4e89243a5847fc28a587563"
+  },
+  "T100k_2": {
+   "path": "playground/_output/95_occlusion_mesh_size_tiers/full/05_costs/T100k_2/poses.csv",
+   "sha256": "a82dfec78755b81c41ea6e40c48ec10a791e70ae4c24734c28104f0a5d6d5a95"
+  },
+  "T100k_3": {
+   "path": "playground/_output/95_occlusion_mesh_size_tiers/full/05_costs/T100k_3/poses.csv",
+   "sha256": "db05a0e20e981df08f4a504945c36782700cf7c515a2c575475ba020a76b937d"
+  },
+  "T250k_1": {
+   "path": "playground/_output/95_occlusion_mesh_size_tiers/full/05_costs/T250k_1/poses.csv",
+   "sha256": "3e3a9d9533e9220664da5368634f3d7b7ef2e64753a23fac8eb7d47689d09bd5"
+  },
+  "T250k_2": {
+   "path": "playground/_output/95_occlusion_mesh_size_tiers/full/05_costs/T250k_2/poses.csv",
+   "sha256": "4a2b49101bcb968d8be6571c9afbc3e321366a7117212928d7d7910ea26ab0c9"
+  },
+  "T250k_3": {
+   "path": "playground/_output/95_occlusion_mesh_size_tiers/full/05_costs/T250k_3/poses.csv",
+   "sha256": "f00422a43901b559389d329a2bea7a7f2a8dcd3bb7361fae946daaf9bdf2938f"
+  },
+  "T500k_1": {
+   "path": "playground/_output/95_occlusion_mesh_size_tiers/full/05_costs/T500k_1/poses.csv",
+   "sha256": "a30436d716cf3c9b17329f62fd97784f2eaa2cc70e603553edc8adacf3df8305"
+  },
+  "T500k_2": {
+   "path": "playground/_output/95_occlusion_mesh_size_tiers/full/05_costs/T500k_2/poses.csv",
+   "sha256": "adc085583fd2300b0e2635467be64bfbdb5f4a24ad2a554d759884c43a7e0ea1"
+  },
+  "T500k_3": {
+   "path": "playground/_output/95_occlusion_mesh_size_tiers/full/05_costs/T500k_3/poses.csv",
+   "sha256": "832056ee9d702ad15ac04e719b1324b58bb86592cc8ffa722b2cd5566e8387aa"
+  }
+ },
+ "quick_grid": [
+  {
+   "protocol": "per_view",
+   "K": 16,
+   "zone_deg": 2.0,
+   "search": "bucketed"
+  },
+  {
+   "protocol": "tour",
+   "K": 16,
+   "zone_deg": 2.0,
+   "search": "bucketed"
+  }
+ ],
+ "quick_views": 12,
+ "full_views": 108,
+ "repeats": {
+  "quick": 20,
+  "full": 20
+ },
+ "warmup": {
+  "quick": 5,
+  "full": 5
+ },
+ "seeds": [
+  1337,
+  2024,
+  7
+ ],
+ "quick_seeds": [
+  1337
+ ],
+ "warm_cycles": 4,
+ "pin_cores": "4,5"
+}
