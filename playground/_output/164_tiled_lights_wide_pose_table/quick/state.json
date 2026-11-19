@@ -1,6 +1,6 @@
 {
-  "fingerprint": "805ac27f909f9045",
-  "config_fingerprint": "06216901fb29b401",
+  "fingerprint": "a908c8524c08903b",
+  "config_fingerprint": "d298c0a6a4906cb9",
   "stages": {
     "source": {
       "outputs": {
@@ -2810,10 +2810,269 @@
       },
       "seconds": 0.0,
       "metrics": {},
-      "code_sha256": "a919f912bc4cf7dcaaacf778f7ccd5849991c6e929d152dd8e817b8e58d7a8b2",
-      "resume_sha256": "03ceed11dfa7caa4c3234d5449764ccc973e6a6ff9ed969be15bc5898552a5d0",
-      "finished_utc": "2026-11-19T20:44:09+00:00",
-      "binaries": []
+      "code_sha256": "b0dc8c8de0a157d479423345bc2918b0787ee262678e688183ca4176dd0ee898",
+      "resume_sha256": "c75ee8d468e06dadefa5956a376b4f7e29a3ae374d756e7d5fb441934893008a",
+      "finished_utc": "2026-11-19T20:57:09+00:00",
+      "binaries": [],
+      "paused_s": 0.0
+    },
+    "tool": {
+      "outputs": {
+        "tool": "build-variants/x164/bin/nosp_x164_wide_pose_table.exe",
+        "self_check_log": "02_tool/self_check.log"
+      },
+      "seconds": 0.4,
+      "metrics": {},
+      "code_sha256": "b0dc8c8de0a157d479423345bc2918b0787ee262678e688183ca4176dd0ee898",
+      "resume_sha256": "c75ee8d468e06dadefa5956a376b4f7e29a3ae374d756e7d5fb441934893008a",
+      "finished_utc": "2026-11-19T20:57:10+00:00",
+      "binaries": [
+        {
+          "path": "build-variants/x164/bin/nosp_x164_wide_pose_table.exe",
+          "sha256": "01af91be617bdf7183bef39c5a579fab116918d75c44d4361c0b665d442d344b",
+          "stage": "tool"
+        }
+      ],
+      "paused_s": 0.0
+    },
+    "guard": {
+      "outputs": {
+        "guard": "quick mode: the estimate is written by the last stage"
+      },
+      "seconds": 0.0,
+      "metrics": {},
+      "code_sha256": "b0dc8c8de0a157d479423345bc2918b0787ee262678e688183ca4176dd0ee898",
+      "resume_sha256": "c75ee8d468e06dadefa5956a376b4f7e29a3ae374d756e7d5fb441934893008a",
+      "finished_utc": "2026-11-19T20:57:10+00:00",
+      "binaries": [],
+      "paused_s": 0.0
+    },
+    "time": {
+      "outputs": {
+        "timed": {
+          "T100k_1": {
+            "1337": {
+              "lights": "04_time/T100k_1/seed1337/run_lights.csv",
+              "phases_view": "04_time/T100k_1/seed1337/run_phases_view.csv",
+              "header": {
+                "renderer": "NVIDIA GeForce RTX 3080 Laptop GPU/PCIe/SSE2",
+                "vendor": "NVIDIA Corporation",
+                "power_start": "1",
+                "power_end": "1",
+                "allow_battery": "0",
+                "order_seed": "1337",
+                "adjacent_same_unit": "0",
+                "warmup": "5",
+                "repeats": "20",
+                "picks": "512",
+                "profile_reps": "16",
+                "upload": "gl",
+                "simd": "avx2",
+                "width": "1024",
+                "height": "1024",
+                "tile": "64",
+                "lights": "128",
+                "tiles": "256",
+                "views": "36",
+                "units": "7",
+                "seconds": "12.289",
+                "x106_diff_pairs": "1",
+                "shade_sink": "0.023",
+                "table": "narrow148",
+                "bytes": "186541852",
+                "cells": "82944",
+                "per_side": "8",
+                "bands": "6",
+                "angle_cells": "6"
+              },
+              "views": 36,
+              "seed": 1337
+            }
+          }
+        },
+        "tables": {
+          "T100k_1": {
+            "wide": {
+              "spec": {
+                "per_side": 12,
+                "bands": 6,
+                "angle_cells": 6,
+                "fovy": 45.0,
+                "lo": 1.733607394255398,
+                "hi": 3.253525822527275,
+                "amax": 0.5194778834022687
+              },
+              "stats": {
+                "cells": 186624.0,
+                "filled": 186432.0,
+                "skipped_cap": 0.0,
+                "skipped_degenerate": 192.0,
+                "pairs": 168015900.0,
+                "bytes": 432978072.0,
+                "delta_max": 3.88434947,
+                "delta_mean": 0.335774065,
+                "seconds": 31.937,
+                "too_large": 0.0,
+                "tiles": 256.0,
+                "lights": 128.0,
+                "simd": 1.0
+              },
+              "mib": 412.9200668334961,
+              "sha256": "19cc67fecf2b412b8d84be82c17ed038878ff9df61bd7f28f2fd15a8e94d0d2f"
+            },
+            "16x4x4": {
+              "spec": {
+                "per_side": 16,
+                "bands": 4,
+                "angle_cells": 4,
+                "fovy": 45.0,
+                "lo": 1.733607394255398,
+                "hi": 3.253525822527275,
+                "amax": 0.5194778834022687
+              },
+              "stats": {
+                "cells": 98304.0,
+                "filled": 98176.0,
+                "skipped_cap": 0.0,
+                "skipped_degenerate": 128.0,
+                "pairs": 125298580.0,
+                "bytes": 301649800.0,
+                "delta_max": 3.965327,
+                "delta_mean": 0.473442973,
+                "seconds": 16.986,
+                "too_large": 0.0,
+                "tiles": 256.0,
+                "lights": 128.0,
+                "simd": 1.0
+              },
+              "mib": 287.67566680908203,
+              "sha256": "0ac7a9792e052b9d09c5c5c0d1e5ab75b40eb081f269e7097f052806e86c0539"
+            },
+            "narrow148": {
+              "spec": {
+                "per_side": 8,
+                "bands": 6,
+                "angle_cells": 6,
+                "fovy": 45.0,
+                "lo": 1.733607394255398,
+                "hi": 3.253525822527275,
+                "amax": 0.5194778834022687
+              },
+              "stats": {
+                "cells": 82944.0,
+                "filled": 75936.0,
+                "skipped_cap": 6816.0,
+                "skipped_degenerate": 192.0,
+                "pairs": 73499530.0,
+                "bytes": 186541940.0,
+                "delta_max": 3.88625406,
+                "delta_mean": 0.360273232,
+                "seconds": 13.008,
+                "too_large": 0.0,
+                "tiles": 256.0,
+                "lights": 128.0,
+                "simd": 1.0
+              },
+              "mib": 177.9002571105957,
+              "sha256": "034c13469e1ffdf7612f0c185bfce252369fdd6a9d07989535bcf1bfc612d458"
+            }
+          }
+        }
+      },
+      "seconds": 82.6,
+      "metrics": {},
+      "code_sha256": "b0dc8c8de0a157d479423345bc2918b0787ee262678e688183ca4176dd0ee898",
+      "resume_sha256": "c75ee8d468e06dadefa5956a376b4f7e29a3ae374d756e7d5fb441934893008a",
+      "finished_utc": "2026-11-19T20:58:33+00:00",
+      "binaries": [
+        {
+          "path": "build-variants/x164/bin/nosp_x164_wide_pose_table.exe",
+          "sha256": "01af91be617bdf7183bef39c5a579fab116918d75c44d4361c0b665d442d344b",
+          "stage": "time"
+        }
+      ],
+      "paused_s": 0.0
+    },
+    "estimate": {
+      "outputs": {
+        "estimate": "estimate.json",
+        "estimate_minutes": 86.60531651234568
+      },
+      "seconds": 0.0,
+      "metrics": {},
+      "code_sha256": "b0dc8c8de0a157d479423345bc2918b0787ee262678e688183ca4176dd0ee898",
+      "resume_sha256": "c75ee8d468e06dadefa5956a376b4f7e29a3ae374d756e7d5fb441934893008a",
+      "finished_utc": "2026-11-19T20:58:33+00:00",
+      "binaries": [],
+      "paused_s": 0.0
+    },
+    "verify": {
+      "outputs": {
+        "verify": {
+          "T100k_1": {
+            "key_mismatches": 0,
+            "profile_over_gated": {
+              "binned": 1.033607829757012,
+              "binned_b": 1.0242560157572371,
+              "oracle": 1.075294069795519,
+              "plain": 1.0114277308593163,
+              "table_wide": 1.022397236567201,
+              "table_16x4x4": 1.0184530037710908,
+              "table_narrow148": 1.0345119742833526
+            },
+            "x106_diff_pairs": 1
+          }
+        }
+      },
+      "seconds": 0.0,
+      "metrics": {},
+      "code_sha256": "b0dc8c8de0a157d479423345bc2918b0787ee262678e688183ca4176dd0ee898",
+      "resume_sha256": "c75ee8d468e06dadefa5956a376b4f7e29a3ae374d756e7d5fb441934893008a",
+      "finished_utc": "2026-11-19T20:58:33+00:00",
+      "binaries": [],
+      "paused_s": 0.0
+    },
+    "score": {
+      "outputs": {
+        "tier_scores": "07_score/scores.json"
+      },
+      "seconds": 0.0,
+      "metrics": {
+        "median_ratio_vs_binned_T100k": 0.54320843,
+        "ci_upper_vs_binned_T100k": 0.616827176,
+        "median_ratio_vs_plain_T100k": 0.12819489,
+        "ci_upper_vs_plain_T100k": 0.146519093,
+        "hit_share_T100k": 1.0,
+        "list_growth_T100k": 3.753060079,
+        "cold_ratio_T100k": 0.744745936,
+        "table_mib_T100k": 412.920066833,
+        "aa_pooled_ratio_T100k": 1.00083674,
+        "aa_pooled_half_width_T100k": 0.001706641,
+        "missed_pairs_T100k": 0
+      },
+      "code_sha256": "b0dc8c8de0a157d479423345bc2918b0787ee262678e688183ca4176dd0ee898",
+      "resume_sha256": "c75ee8d468e06dadefa5956a376b4f7e29a3ae374d756e7d5fb441934893008a",
+      "finished_utc": "2026-11-19T20:58:33+00:00",
+      "binaries": [],
+      "paused_s": 0.0
+    },
+    "summary": {
+      "outputs": {
+        "_decision": {
+          "verdict": "PASS",
+          "passed": 1,
+          "total": 1,
+          "report": "08_summary/gate_summary.md",
+          "detail": "every tier must satisfy median_ratio_vs_binned < 1 and ci_upper_vs_binned < 1 and median_ratio_vs_plain < 1 and ci_upper_vs_plain < 1 and missed_pairs <= 0: 1/1 pass; DECLARED by the owner 2026-11-19 (multiple choice: 'Add a plain arm'; the standard gate, PLAYGROUND_RULES sections 16 and 17); PASS UNEARNED in T100k (the table lists hold 375.3 % more pairs than the exact lists)"
+        }
+      },
+      "seconds": 0.0,
+      "metrics": {},
+      "code_sha256": "b0dc8c8de0a157d479423345bc2918b0787ee262678e688183ca4176dd0ee898",
+      "resume_sha256": "c75ee8d468e06dadefa5956a376b4f7e29a3ae374d756e7d5fb441934893008a",
+      "finished_utc": "2026-11-19T20:58:33+00:00",
+      "binaries": [],
+      "paused_s": 0.0
     }
   }
 }

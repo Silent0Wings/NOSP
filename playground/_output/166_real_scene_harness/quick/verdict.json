@@ -1,0 +1,181 @@
+{
+  "idea": "166_real_scene_harness",
+  "verdict": "FAIL",
+  "exit_code": 4,
+  "gate": "MEASUREMENT ONLY: the timing is usable when, for every scene size, the A/A control is within 0.25 % of 1 with a half-width of at most 0.5 % and every row is present",
+  "passed": 0,
+  "total": 1,
+  "key_metrics": {
+    "strongest_S10": "obj_frustum",
+    "aa_abs_error_S10": 0.007419,
+    "aa_halfwidth_S10": 5.3e-05
+  },
+  "mode": "quick",
+  "dataset": null,
+  "report": "08_summary/gate_summary.md",
+  "detail": "every scene size must satisfy aa_abs_error <= 0.0025 and aa_halfwidth <= 0.005 and rows_missing == 0: 0/1 pass; MEASUREMENT ONLY, PROPOSED (not declared; the owner confirms). The decision is the timing's usability (A/A control, every row present), never a verdict on a method. It names the strongest baseline per size.",
+  "finished_utc": "2026-11-19T21:02:53+00:00",
+  "provenance": {
+    "thermal": {
+      "limit_c": 78.0,
+      "resume_c": 47.0,
+      "poll_s": 60.0,
+      "max_wait_s": 14400.0,
+      "checks": 8,
+      "paused_s": 0.0,
+      "pauses": []
+    },
+    "flow_sha256": "91059c7f4bf3542da6169fc042f612670b3088d2c612db37c54275fc5a46c390",
+    "shared_sha256": "cc4dd83c21917a37c7971fbb2a0235e0b747b4ed21be475b9bc2ca023f39b4fb",
+    "imported_sha256": {},
+    "shared_scoped_sha256": "7f443fbdaf306e8af5db6e01f2ec6ac1c4eb51fe908269a9314521f46ddd36bb",
+    "shared_modules": [
+      "flow_common.py",
+      "gate_spec.py",
+      "gpu_train.py",
+      "import_scan.py",
+      "pipeline.py",
+      "predict_onnx.py",
+      "stages.py",
+      "thermal.py"
+    ],
+    "git_commit": "78e174816c35f9ae7c045d11c974c4cadcfac212",
+    "git_dirty": true,
+    "hardware": {
+      "machine_id": "amd-5900hs-laptop",
+      "cpu": "AMD Ryzen 9 5900HS with Radeon Graphics",
+      "cores": 8,
+      "threads": 16,
+      "ram_gb": 31.4,
+      "os": "Microsoft Windows 11 Pro 10.0.26200",
+      "gpus": [
+        {
+          "name": "Meta Virtual Monitor",
+          "driver": "11.1.45.729"
+        },
+        {
+          "name": "NVIDIA GeForce RTX 3080 Laptop GPU",
+          "driver": "32.0.16.1088"
+        },
+        {
+          "name": "AMD Radeon(TM) Graphics",
+          "driver": "31.0.21924.61"
+        }
+      ],
+      "power_plan": "Turbo",
+      "battery_status": 2
+    },
+    "binaries": [
+      {
+        "path": "build-variants/x166/bin/nosp_x166_scene_harness.exe",
+        "sha256": "1aaba2eee343dc344917096d2a3211aa0646250db0e0475b9f92ebb003c2642a",
+        "stage": "tool"
+      },
+      {
+        "path": "build-variants/x166/bin/nosp_x166_scene_harness.exe",
+        "sha256": "1aaba2eee343dc344917096d2a3211aa0646250db0e0475b9f92ebb003c2642a",
+        "stage": "paths"
+      },
+      {
+        "path": "build-variants/x166/bin/nosp_x166_scene_harness.exe",
+        "sha256": "1aaba2eee343dc344917096d2a3211aa0646250db0e0475b9f92ebb003c2642a",
+        "stage": "timing"
+      }
+    ],
+    "stages": [
+      {
+        "name": "source",
+        "status": "ran",
+        "code_sha256": "3bd2a2754fd1c32abaa06b0d51c119e74c81edc3b3f00974382737e01d8191fc",
+        "resume_sha256": "d97a954e39bf5154253446230dcd3e7bb53df5a83c796232f7dc98662d56ea97",
+        "finished_utc": "2026-11-19T21:02:21+00:00"
+      },
+      {
+        "name": "tool",
+        "status": "ran",
+        "code_sha256": "3bd2a2754fd1c32abaa06b0d51c119e74c81edc3b3f00974382737e01d8191fc",
+        "resume_sha256": "d97a954e39bf5154253446230dcd3e7bb53df5a83c796232f7dc98662d56ea97",
+        "finished_utc": "2026-11-19T21:02:23+00:00"
+      },
+      {
+        "name": "scene",
+        "status": "ran",
+        "code_sha256": "3bd2a2754fd1c32abaa06b0d51c119e74c81edc3b3f00974382737e01d8191fc",
+        "resume_sha256": "d97a954e39bf5154253446230dcd3e7bb53df5a83c796232f7dc98662d56ea97",
+        "finished_utc": "2026-11-19T21:02:23+00:00"
+      },
+      {
+        "name": "paths",
+        "status": "ran",
+        "code_sha256": "3bd2a2754fd1c32abaa06b0d51c119e74c81edc3b3f00974382737e01d8191fc",
+        "resume_sha256": "d97a954e39bf5154253446230dcd3e7bb53df5a83c796232f7dc98662d56ea97",
+        "finished_utc": "2026-11-19T21:02:29+00:00"
+      },
+      {
+        "name": "estimate",
+        "status": "ran",
+        "code_sha256": "3bd2a2754fd1c32abaa06b0d51c119e74c81edc3b3f00974382737e01d8191fc",
+        "resume_sha256": "d97a954e39bf5154253446230dcd3e7bb53df5a83c796232f7dc98662d56ea97",
+        "finished_utc": "2026-11-19T21:02:29+00:00"
+      },
+      {
+        "name": "timing",
+        "status": "ran",
+        "code_sha256": "3bd2a2754fd1c32abaa06b0d51c119e74c81edc3b3f00974382737e01d8191fc",
+        "resume_sha256": "d97a954e39bf5154253446230dcd3e7bb53df5a83c796232f7dc98662d56ea97",
+        "finished_utc": "2026-11-19T21:02:43+00:00"
+      },
+      {
+        "name": "score",
+        "status": "ran",
+        "code_sha256": "3bd2a2754fd1c32abaa06b0d51c119e74c81edc3b3f00974382737e01d8191fc",
+        "resume_sha256": "d97a954e39bf5154253446230dcd3e7bb53df5a83c796232f7dc98662d56ea97",
+        "finished_utc": "2026-11-19T21:02:43+00:00"
+      },
+      {
+        "name": "summary",
+        "status": "ran",
+        "code_sha256": "3bd2a2754fd1c32abaa06b0d51c119e74c81edc3b3f00974382737e01d8191fc",
+        "resume_sha256": "d97a954e39bf5154253446230dcd3e7bb53df5a83c796232f7dc98662d56ea97",
+        "finished_utc": "2026-11-19T21:02:43+00:00"
+      }
+    ],
+    "gate_spec": {
+      "quantifier": "every",
+      "unit": "scene size",
+      "criteria": [
+        {
+          "metric": "aa_abs_error",
+          "op": "<=",
+          "threshold": 0.0025
+        },
+        {
+          "metric": "aa_halfwidth",
+          "op": "<=",
+          "threshold": 0.005
+        },
+        {
+          "metric": "rows_missing",
+          "op": "==",
+          "threshold": 0
+        }
+      ],
+      "quantifier_phrase": "for every scene size",
+      "at_least": null,
+      "required_units": [],
+      "min_units": 3,
+      "baseline": "none: a measurement. The A/A control (the twin pyramid arm timed against the pyramid arm) is the noise control",
+      "baseline_nested": false,
+      "model_scored": false,
+      "min_views_full": 9,
+      "min_seeds_full": 3,
+      "notes": "FAIL means a size's timing is not trustworthy (its control is outside the limits, or a row is missing); it never says that a baseline is faster or slower. Wrongly dropped object-frames are reported only.",
+      "describe": "every scene size: aa_abs_error <= 0.0025 and aa_halfwidth <= 0.005 and rows_missing == 0"
+    },
+    "units": {
+      "views": null,
+      "seeds": 1
+    },
+    "predictions": []
+  }
+}

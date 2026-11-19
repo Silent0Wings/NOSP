@@ -1,39 +1,39 @@
 {
   "idea": "164_tiled_lights_wide_pose_table",
-  "verdict": "INCOMPLETE",
-  "exit_code": 3,
+  "verdict": "PASS",
+  "exit_code": 0,
   "gate": "the standard gate with the plain arm as its whole-frame counterpart: for every size tier (T100k, T250k, T500k), on each of idea 96's 9 merged meshes with idea 106's light set (128 point lights) and the held-out far cap views of idea 140's run (read from its recorded run and pinned), each mesh entering with its worst of the 3 draw-order seeds, the median over the tier's meshes of the method's whole cost (the table arm: the pose key of the view; on a hit the cell's conservative per-tile light lists copied out, on a miss the binned build; then the per-tile light loop over the lists; then the upload of the tile grid and the light index list to two GL buffers; every cost counted) is below 1 against the binned baseline (the view's boundary planes, every light tested against them, the per-tile lists from column and row bit sets, the same per-tile light loop, the same upload) AND below 1 against the plain arm (every tile's light loop over all lights of the scene, with no list build, no lookup and no hand-off upload), and the upper end of the 95 % bootstrap CI over whole directions (10000 resamples, seed 20261109, resampled jointly across the tier's meshes) is below 1 against each of the two; the table arm misses no (tile, light) pair of the exact lists on any held-out view of the tier; and the table serves at least half of the tier's held-out views, else INCOMPLETE. The pooled A/A control (the binned build timed twice, alternating) must have a CI half-width of at most 0.5 % and a ratio within 0.25 % of 1, and the renderer must be the RTX 3080; if one of these fails, the verdict is INCOMPLETE. A PASS is recorded unearned when a tier's table lists hold more than 10 % more pairs than the exact lists, or when its table arm, timed as single calls with the cell evicted from the CPU cache before each call, is not faster than the binned build timed as single calls. The 16 x 4 x 4 layout, the narrow table of idea 148, the exact lists (oracle), the table memory, the list growth and the cold calls are reported only.",
-  "passed": null,
-  "total": null,
+  "passed": 1,
+  "total": 1,
   "key_metrics": {
-    "median_ratio_vs_binned_T100k": 0.565272775,
-    "ci_upper_vs_binned_T100k": 0.571123598,
-    "median_ratio_vs_plain_T100k": 0.135019542,
-    "ci_upper_vs_plain_T100k": 0.136364161,
+    "median_ratio_vs_binned_T100k": 0.54320843,
+    "ci_upper_vs_binned_T100k": 0.616827176,
+    "median_ratio_vs_plain_T100k": 0.12819489,
+    "ci_upper_vs_plain_T100k": 0.146519093,
     "hit_share_T100k": 1.0,
-    "list_growth_T100k": 3.8670435,
-    "cold_ratio_T100k": 0.785265659,
+    "list_growth_T100k": 3.753060079,
+    "cold_ratio_T100k": 0.744745936,
     "table_mib_T100k": 412.920066833,
-    "aa_pooled_ratio_T100k": 1.002725125,
-    "aa_pooled_half_width_T100k": 0.003346711,
+    "aa_pooled_ratio_T100k": 1.00083674,
+    "aa_pooled_half_width_T100k": 0.001706641,
     "missed_pairs_T100k": 0
   },
   "mode": "quick",
   "dataset": null,
-  "report": null,
-  "detail": "BLOCKED: T100k: pooled A/A control failed, median 1.0027, half-width 0.335 %",
-  "finished_utc": "2026-11-19T19:09:38+00:00",
+  "report": "08_summary/gate_summary.md",
+  "detail": "every tier must satisfy median_ratio_vs_binned < 1 and ci_upper_vs_binned < 1 and median_ratio_vs_plain < 1 and ci_upper_vs_plain < 1 and missed_pairs <= 0: 1/1 pass; DECLARED by the owner 2026-11-19 (multiple choice: 'Add a plain arm'; the standard gate, PLAYGROUND_RULES sections 16 and 17); PASS UNEARNED in T100k (the table lists hold 375.3 % more pairs than the exact lists)",
+  "finished_utc": "2026-11-19T20:58:44+00:00",
   "provenance": {
     "thermal": {
       "limit_c": 78.0,
       "resume_c": 47.0,
       "poll_s": 60.0,
       "max_wait_s": 14400.0,
-      "checks": 6,
+      "checks": 8,
       "paused_s": 0.0,
       "pauses": []
     },
-    "flow_sha256": "99662219beee0d2b2b39f132e41c365a20438d7c38647ca340d0f5635b462cee",
+    "flow_sha256": "cb419bde8e74336cd3af694907cfa08c9aa08c2e9417c039a767d6550ef14a3c",
     "shared_sha256": "cc4dd83c21917a37c7971fbb2a0235e0b747b4ed21be475b9bc2ca023f39b4fb",
     "imported_sha256": {},
     "shared_scoped_sha256": "63ee9d6f20ff153f33d54e8c2e82dcf12a704ed5d10f1b959a384f4f73f0eedb",
@@ -46,7 +46,7 @@
       "stages.py",
       "thermal.py"
     ],
-    "git_commit": "138fc8261ca52bd69c947ab8d8d8b83bc4a1995f",
+    "git_commit": "78e174816c35f9ae7c045d11c974c4cadcfac212",
     "git_dirty": true,
     "hardware": {
       "machine_id": "amd-5900hs-laptop",
@@ -88,44 +88,58 @@
       {
         "name": "source",
         "status": "ran",
-        "code_sha256": "8e66cdc2424d6eb8865402a7cffeffbaf0efe3dcd36bf6c34f5c3790c723de8e",
-        "resume_sha256": "6bcaf25ba5c0f46d92bbe16c87b754ecca22627db160ba4a37bb416e141002c9",
-        "finished_utc": "2026-11-19T19:08:12+00:00"
+        "code_sha256": "b0dc8c8de0a157d479423345bc2918b0787ee262678e688183ca4176dd0ee898",
+        "resume_sha256": "c75ee8d468e06dadefa5956a376b4f7e29a3ae374d756e7d5fb441934893008a",
+        "finished_utc": "2026-11-19T20:57:09+00:00"
       },
       {
         "name": "tool",
         "status": "ran",
-        "code_sha256": "8e66cdc2424d6eb8865402a7cffeffbaf0efe3dcd36bf6c34f5c3790c723de8e",
-        "resume_sha256": "6bcaf25ba5c0f46d92bbe16c87b754ecca22627db160ba4a37bb416e141002c9",
-        "finished_utc": "2026-11-19T19:08:13+00:00"
+        "code_sha256": "b0dc8c8de0a157d479423345bc2918b0787ee262678e688183ca4176dd0ee898",
+        "resume_sha256": "c75ee8d468e06dadefa5956a376b4f7e29a3ae374d756e7d5fb441934893008a",
+        "finished_utc": "2026-11-19T20:57:10+00:00"
       },
       {
         "name": "guard",
         "status": "ran",
-        "code_sha256": "8e66cdc2424d6eb8865402a7cffeffbaf0efe3dcd36bf6c34f5c3790c723de8e",
-        "resume_sha256": "6bcaf25ba5c0f46d92bbe16c87b754ecca22627db160ba4a37bb416e141002c9",
-        "finished_utc": "2026-11-19T19:08:13+00:00"
+        "code_sha256": "b0dc8c8de0a157d479423345bc2918b0787ee262678e688183ca4176dd0ee898",
+        "resume_sha256": "c75ee8d468e06dadefa5956a376b4f7e29a3ae374d756e7d5fb441934893008a",
+        "finished_utc": "2026-11-19T20:57:10+00:00"
       },
       {
         "name": "time",
         "status": "ran",
-        "code_sha256": "8e66cdc2424d6eb8865402a7cffeffbaf0efe3dcd36bf6c34f5c3790c723de8e",
-        "resume_sha256": "6bcaf25ba5c0f46d92bbe16c87b754ecca22627db160ba4a37bb416e141002c9",
-        "finished_utc": "2026-11-19T19:09:28+00:00"
+        "code_sha256": "b0dc8c8de0a157d479423345bc2918b0787ee262678e688183ca4176dd0ee898",
+        "resume_sha256": "c75ee8d468e06dadefa5956a376b4f7e29a3ae374d756e7d5fb441934893008a",
+        "finished_utc": "2026-11-19T20:58:33+00:00"
+      },
+      {
+        "name": "estimate",
+        "status": "ran",
+        "code_sha256": "b0dc8c8de0a157d479423345bc2918b0787ee262678e688183ca4176dd0ee898",
+        "resume_sha256": "c75ee8d468e06dadefa5956a376b4f7e29a3ae374d756e7d5fb441934893008a",
+        "finished_utc": "2026-11-19T20:58:33+00:00"
       },
       {
         "name": "verify",
         "status": "ran",
-        "code_sha256": "8e66cdc2424d6eb8865402a7cffeffbaf0efe3dcd36bf6c34f5c3790c723de8e",
-        "resume_sha256": "6bcaf25ba5c0f46d92bbe16c87b754ecca22627db160ba4a37bb416e141002c9",
-        "finished_utc": "2026-11-19T19:09:28+00:00"
+        "code_sha256": "b0dc8c8de0a157d479423345bc2918b0787ee262678e688183ca4176dd0ee898",
+        "resume_sha256": "c75ee8d468e06dadefa5956a376b4f7e29a3ae374d756e7d5fb441934893008a",
+        "finished_utc": "2026-11-19T20:58:33+00:00"
       },
       {
         "name": "score",
         "status": "ran",
-        "code_sha256": "8e66cdc2424d6eb8865402a7cffeffbaf0efe3dcd36bf6c34f5c3790c723de8e",
-        "resume_sha256": "6bcaf25ba5c0f46d92bbe16c87b754ecca22627db160ba4a37bb416e141002c9",
-        "finished_utc": "2026-11-19T19:09:28+00:00"
+        "code_sha256": "b0dc8c8de0a157d479423345bc2918b0787ee262678e688183ca4176dd0ee898",
+        "resume_sha256": "c75ee8d468e06dadefa5956a376b4f7e29a3ae374d756e7d5fb441934893008a",
+        "finished_utc": "2026-11-19T20:58:33+00:00"
+      },
+      {
+        "name": "summary",
+        "status": "ran",
+        "code_sha256": "b0dc8c8de0a157d479423345bc2918b0787ee262678e688183ca4176dd0ee898",
+        "resume_sha256": "c75ee8d468e06dadefa5956a376b4f7e29a3ae374d756e7d5fb441934893008a",
+        "finished_utc": "2026-11-19T20:58:33+00:00"
       }
     ],
     "gate_spec": {

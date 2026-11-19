@@ -1,0 +1,47 @@
+{
+ "minutes": 86.60531651234568,
+ "basis": "idea 148 full run (time stage, tables): scaled by views, picks, arms and cells",
+ "seeds": 3,
+ "arms": 7,
+ "picks": 512,
+ "meshes": 9,
+ "run_seconds_per_seed": {
+  "T100k_3": 174.458,
+  "T100k_1": 175.212,
+  "T100k_2": 166.908,
+  "T250k_3": 170.064,
+  "T250k_2": 182.046,
+  "T250k_1": 166.914,
+  "T500k_3": 177.048,
+  "T500k_1": 175.314,
+  "T500k_2": 175.728
+ },
+ "fill_seconds_per_mesh": {
+  "T100k_3": 57.24493518518519,
+  "T100k_1": 56.24258333333333,
+  "T100k_2": 55.78575925925925,
+  "T250k_3": 56.02525925925925,
+  "T250k_2": 55.92768518518518,
+  "T250k_1": 56.003083333333336,
+  "T500k_3": 55.91881481481481,
+  "T500k_1": 56.069611111111115,
+  "T500k_2": 56.02525925925925
+ },
+ "quick_cross_check": {
+  "mesh": "T100k_1",
+  "views": 36,
+  "measured_run_seconds": 12.289,
+  "predicted_run_seconds": 58.403999999999996,
+  "measured_over_predicted": 0.21041367029655503,
+  "measured_fill_seconds": 61.931,
+  "predicted_fill_seconds": 56.24258333333333,
+  "note": "start-up included in the quick run; not used for the estimate"
+ },
+ "limit_min": 180.0,
+ "over_limit": false,
+ "stop_share": 1.5,
+ "drop_first": [
+  "table_narrow148",
+  "table_16x4x4"
+ ]
+}

@@ -1,0 +1,13 @@
+{
+ "frame_ns": {
+  "draw_all": 180622.5,
+  "obj_frustum": 3351.3775,
+  "obj_frustum_pyr": 502077.5,
+  "obj_frustum_pyr_b": 507035.5
+ },
+ "source": "C:/Users/Gica/Github_Clones/NOSP-/playground/_output/166_real_scene_harness/quick",
+ "sizes": [
+  "S10"
+ ],
+ "note": "measured in the quick run at S10"
+}

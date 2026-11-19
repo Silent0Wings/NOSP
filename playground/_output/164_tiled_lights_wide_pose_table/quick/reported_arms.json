@@ -1,0 +1,62 @@
+{
+  "schema": 1,
+  "gated": "table_wide",
+  "written_by": "flow",
+  "evidence": "08_summary/gate_summary.md",
+  "arms": [
+    {
+      "name": "binned",
+      "ratio_vs_gated": {
+        "T100k": 1.840913992529425
+      },
+      "real_method": true,
+      "winner": null,
+      "note": "the gated baseline (the binned build, the same whole cost)"
+    },
+    {
+      "name": "binned_b",
+      "ratio_vs_gated": {
+        "T100k": 1.8424543592828828
+      },
+      "real_method": false,
+      "winner": null,
+      "note": "the A/A twin of the binned build: a control, not a method"
+    },
+    {
+      "name": "oracle",
+      "ratio_vs_gated": {
+        "T100k": 0.6417653134184723
+      },
+      "real_method": false,
+      "winner": null,
+      "note": "the finished exact lists copied out: a lower bound, not a method"
+    },
+    {
+      "name": "plain",
+      "ratio_vs_gated": {
+        "T100k": 7.800622936196715
+      },
+      "real_method": true,
+      "winner": null,
+      "note": "no tiling: every tile's loop over all lights (no build, no lookup, no upload)"
+    },
+    {
+      "name": "table_16x4x4",
+      "ratio_vs_gated": {
+        "T100k": 1.0901917168528883
+      },
+      "real_method": true,
+      "winner": null,
+      "note": "a reported table layout (16 per side, 4 bands, 4 x 4 cells)"
+    },
+    {
+      "name": "table_narrow148",
+      "ratio_vs_gated": {
+        "T100k": 1.6007101852691994
+      },
+      "real_method": true,
+      "winner": null,
+      "note": "idea 148's own narrow table layout (8 per side, 6 bands, 6 x 6, cap 0.7)"
+    }
+  ]
+}
