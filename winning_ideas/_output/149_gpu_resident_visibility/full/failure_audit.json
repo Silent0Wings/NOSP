@@ -1,0 +1,84 @@
+{
+ "idea": "149_gpu_resident_visibility",
+ "mode": "full",
+ "verdict": "PASS",
+ "passed": 3,
+ "total": 3,
+ "detail": "every tier must satisfy median_ratio_vs_live < 1 and ci_upper_vs_live < 1 and median_ratio_vs_whole < 1 and ci_upper_vs_whole < 1: 3/3 pass; Gate declared 2026-11-18 by the owner (multiple choice: best of V1 to V4 on the same data it is judged on; plan_gpu_resident_visibility.md section 9); best variant per tier: T100k: best V3; T250k: best V3; T500k: best V3",
+ "stage_seconds": [
+  {
+   "stage": "source",
+   "seconds": 0.1,
+   "category": "data / inputs"
+  },
+  {
+   "stage": "tool",
+   "seconds": 0.8,
+   "category": "build / structure / search"
+  },
+  {
+   "stage": "labels",
+   "seconds": 23.5,
+   "category": "data / inputs"
+  },
+  {
+   "stage": "train",
+   "seconds": 81.0,
+   "category": "training"
+  },
+  {
+   "stage": "export",
+   "seconds": 0.1,
+   "category": "other"
+  },
+  {
+   "stage": "guard",
+   "seconds": 58.0,
+   "category": "other"
+  },
+  {
+   "stage": "estimate",
+   "seconds": 0.0,
+   "category": "other"
+  },
+  {
+   "stage": "timing",
+   "seconds": 5285.6,
+   "category": "timed work (draw / traversal / decision)"
+  },
+  {
+   "stage": "score",
+   "seconds": 5.9,
+   "category": "scoring / report"
+  },
+  {
+   "stage": "summary",
+   "seconds": 0.0,
+   "category": "scoring / report"
+  }
+ ],
+ "seconds_by_category": {
+  "data / inputs": 23.6,
+  "build / structure / search": 0.8,
+  "training": 81.0,
+  "other": 58.1,
+  "timed work (draw / traversal / decision)": 5285.6,
+  "scoring / report": 5.9
+ },
+ "seconds_total": 5455.0,
+ "flags": [],
+ "cause_first_guess": [],
+ "needs_agent_audit": false,
+ "causes_vocabulary": [
+  "inference",
+  "search",
+  "traversal",
+  "complexity",
+  "training_data",
+  "gate_baseline",
+  "harness_bug",
+  "no_headroom",
+  "external",
+  "other"
+ ]
+}

@@ -1,0 +1,136 @@
+{
+ "_comment": "Idea 149 (owner design 2026-11-18): GPU-resident visibility, four variants as arms of one tool against the three culls live on the GPU. Plan: .ignore/implementation/plan_gpu_resident_visibility.md. The gate is DECLARED by the owner on 2026-11-18 (multiple choice: the best of V1 to V4 per tier, judged on the same data, below the live culls AND the whole mesh). Inputs read, never re-run or changed: idea 101's recorded source stage (meshes, rig, held-out far cap rows, direction ids) and idea 95's merged meshes and poses, the same files ideas 125 and 145 use; all pinned.",
+ "idea101_flow": "playground/101_occlusion_query_skip/scripts/run_flow.py",
+ "tool": "build-variants/x149/bin/nosp_x149_gpu_visibility.exe",
+ "tool_sha256": "97aff2287767b6e3cdeaeebb37418b5d21a40a45abb4bc8af21a62dae67c3c6c",
+ "gate": {
+  "status": "DECLARED",
+  "declared": true,
+  "declared_on": "2026-11-18",
+  "declared_by": "owner, multiple choice (owner decisions of 2026-11-18)",
+  "selection": "best",
+  "variants": [
+   "v1",
+   "v2",
+   "v3",
+   "v4"
+  ],
+  "best_rule": "the lowest worst-seed median ratio against the live baseline, per tier, chosen on the same data it is judged on",
+  "baselines": [
+   "live",
+   "whole"
+  ],
+  "no_room_tiers": [],
+  "note": "the verdict names the best variant of each tier; all four variants and the other three are reported; holes reported only"
+ },
+ "seeds": [
+  1337,
+  2024,
+  7
+ ],
+ "quick_seeds": [
+  1337
+ ],
+ "quick_mesh": "T100k_1",
+ "quick_views": 0,
+ "max_group": 64,
+ "width": 1024,
+ "height": 1024,
+ "frames": 64,
+ "path_amp_deg": 4.0,
+ "zone_deg": 2.0,
+ "shells_per_octave": 2.0,
+ "slots": 64,
+ "verify_every": 16,
+ "verify_mod": 8,
+ "fallback_limit": 64,
+ "hiz_base": 512,
+ "hiz_levels": 4,
+ "audit_stride": 4,
+ "warmup": 5,
+ "repeats": 20,
+ "frames_per_sample": "middle",
+ "frames_per_sample_values": {
+  "fast": 64,
+  "middle": 256,
+  "careful": 512
+ },
+ "quick_repeats": 20,
+ "order_seed": 20261490,
+ "aa_half_width_max": 0.005,
+ "aa_ratio_max": 0.0025,
+ "renderer_required": "RTX 3080",
+ "allow_battery": false,
+ "min_free_gb": 5,
+ "training": {
+  "train_poses": 1024,
+  "quick_train_poses": 96,
+  "pose_seed": 20261491,
+  "cap_margin_deg": 6.0,
+  "distance_units": [
+   1.6,
+   9.5
+  ],
+  "hidden": [
+   24,
+   16
+  ],
+  "embedding": 8,
+  "epochs": 12,
+  "quick_epochs": 20,
+  "poses_per_step": 32,
+  "learning_rate": 0.003,
+  "wrong_hidden_weight": 4.0,
+  "held_fraction": 0.1,
+  "max_wrongly_hidden_share": 0.01
+ },
+ "guard": {
+  "min_hidden_share": 0.01,
+  "max_hidden_share": 0.99,
+  "roundtrip_poses": 8,
+  "roundtrip_tolerance": 0.001
+ },
+ "max_network_stage_minutes": 30,
+ "max_network_total_minutes": 120,
+ "precheck": {
+  "meshes": [
+   "T100k_1",
+   "T250k_1",
+   "T500k_1"
+  ],
+  "views": 12,
+  "frames": 64,
+  "warmup": 2,
+  "repeats": 8,
+  "order_seeds": [
+   1,
+   2,
+   3
+  ]
+ },
+ "source": {
+  "idea101_root": "playground/_output/101_occlusion_query_skip/full",
+  "idea95_root": "playground/_output/95_occlusion_mesh_size_tiers/full"
+ },
+ "pins": {
+  "playground/_output/101_occlusion_query_skip/full/state.json": "ca363b69540045804be3affd7cf604a3ff5219650c450bb6e1a988ca085161ae",
+  "playground/_output/95_occlusion_mesh_size_tiers/full/04_merge/T100k_1.obj": "c16e05c943273d3f8de5d28b0d64d9d2a63f46c10e48511075fa9a96090244e2",
+  "playground/_output/95_occlusion_mesh_size_tiers/full/05_costs/T100k_1/poses.csv": "af83089b1fb2acc64313b200f9408788f58f3275f4e89243a5847fc28a587563",
+  "playground/_output/95_occlusion_mesh_size_tiers/full/04_merge/T100k_2.obj": "6a0afc01441766657620b5b19478d91ba2657e8e2609989eec44edb94834d98b",
+  "playground/_output/95_occlusion_mesh_size_tiers/full/05_costs/T100k_2/poses.csv": "a82dfec78755b81c41ea6e40c48ec10a791e70ae4c24734c28104f0a5d6d5a95",
+  "playground/_output/95_occlusion_mesh_size_tiers/full/04_merge/T100k_3.obj": "7130aabcd8263ff44908e5a949e7bb0e9ff8876a3b19abd3c571cf88caae38de",
+  "playground/_output/95_occlusion_mesh_size_tiers/full/05_costs/T100k_3/poses.csv": "db05a0e20e981df08f4a504945c36782700cf7c515a2c575475ba020a76b937d",
+  "playground/_output/95_occlusion_mesh_size_tiers/full/04_merge/T250k_1.obj": "c43d3e3048b551566364b1e5f04e8966056acfc37a1deee28bc671bc8ef1411a",
+  "playground/_output/95_occlusion_mesh_size_tiers/full/05_costs/T250k_1/poses.csv": "3e3a9d9533e9220664da5368634f3d7b7ef2e64753a23fac8eb7d47689d09bd5",
+  "playground/_output/95_occlusion_mesh_size_tiers/full/04_merge/T250k_2.obj": "c2650b17d68e95cca9fc4e9194d4e2e463105e8ca47c3da855de3c26311f2d29",
+  "playground/_output/95_occlusion_mesh_size_tiers/full/05_costs/T250k_2/poses.csv": "4a2b49101bcb968d8be6571c9afbc3e321366a7117212928d7d7910ea26ab0c9",
+  "playground/_output/95_occlusion_mesh_size_tiers/full/04_merge/T250k_3.obj": "9b7b4d168aff1479d7b9fbb45a5556c90a6eb470259f1ce1ed0fc7443ad0b79f",
+  "playground/_output/95_occlusion_mesh_size_tiers/full/05_costs/T250k_3/poses.csv": "f00422a43901b559389d329a2bea7a7f2a8dcd3bb7361fae946daaf9bdf2938f",
+  "playground/_output/95_occlusion_mesh_size_tiers/full/04_merge/T500k_1.obj": "9d90a52001b679fe7cae6d01f74e0f2290eafa222af1a49fd19c05d0b74a2a53",
+  "playground/_output/95_occlusion_mesh_size_tiers/full/05_costs/T500k_1/poses.csv": "a30436d716cf3c9b17329f62fd97784f2eaa2cc70e603553edc8adacf3df8305",
+  "playground/_output/95_occlusion_mesh_size_tiers/full/04_merge/T500k_2.obj": "bd11e5eba3cab0bf29b443f4929b76660a01e9f5fb3ba87b9dafaebed92bed29",
+  "playground/_output/95_occlusion_mesh_size_tiers/full/05_costs/T500k_2/poses.csv": "adc085583fd2300b0e2635467be64bfbdb5f4a24ad2a554d759884c43a7e0ea1",
+  "playground/_output/95_occlusion_mesh_size_tiers/full/04_merge/T500k_3.obj": "7e615a266170c6bb5b6f55fe058a8298cc5b7f31a37c68d26a293ab07cea290d",
+  "playground/_output/95_occlusion_mesh_size_tiers/full/05_costs/T500k_3/poses.csv": "832056ee9d702ad15ac04e719b1324b58bb86592cc8ffa722b2cd5566e8387aa"
+ }
+}
