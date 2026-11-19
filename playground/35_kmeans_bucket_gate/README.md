@@ -130,7 +130,7 @@ Idea 34 has run only through Gate 0 (`playground/_output/34_directional_scene_bu
 | 04 | `bench` | `kbg_bench` over E0, E2, G, C1, C2 with the deployed ONNX files. Exit 2 and 5 are StepFailed. Writes `bench.csv`, `bench.json`, `bench.md`, `bench_timing.json` |
 | 05 | `summary` | the one deciding stage: parity, ONNX calls after scene start (must be 0), cross-check of E0 and E2 against idea 34's `bench.csv` (1e-9 relative), `ctx.decide_gate(GATE_SPEC.evaluate(rows, expected=...))`, and `reports/summary.md` |
 
-Outputs: `playground/_output/35_kmeans_bucket_gate/<mode>/`. A completed full run also copies `summary.md`, `bench.csv`, `bench.md`, `calibration.csv` and `clusters.csv` to a benchmark folder, `kmeans_bucket_gate`, which is not in the repository, because the 2026-11-06 run stopped at `inputs_check`.
+Outputs: `playground/_output/35_kmeans_bucket_gate/<mode>/`. A completed full run also copies `summary.md`, `bench.csv`, `bench.md`, `calibration.csv` and `clusters.csv` to an external benchmark folder that is not in the repository, because the 2026-11-06 run stopped at `inputs_check`.
 
 ## Decisions made while building (flagged for the owner)
 

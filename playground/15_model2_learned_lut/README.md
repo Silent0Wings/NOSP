@@ -39,7 +39,7 @@ All ideas: [`doc/ideas/README.md`](../../doc/ideas/README.md)
 
 **Owner note (2026-11-10, round 25):** The latency criterion keeps the best of 5 runs. The recorded runs are 0.0152, 0.0256, 0.0178, 0.0207 and 0.0234 ms; 3 of the 5 exceed the 0.02 ms budget, and their mean is 0.0205 ms. The 15.19 µs PASS row in the table below is the best run. The verdict stands. This is a known weakness of the latency criterion, and no gate was changed.
 
-> **Limit (owner decision 2026-11-05):** this flow trains on an azimuth sort of the views, not on a real camera path. The verdict stands for that input only and says nothing about a real path. Path trajectories are covered separately, in a `model2_great_circle` benchmark folder that is not in the repository.
+> **Limit (owner decision 2026-11-05):** this flow trains on an azimuth sort of the views, not on a real camera path. The verdict stands for that input only and says nothing about a real path. Path trajectories are covered separately, in an external benchmark folder that was never created in the repository.
 
 **Status: FAIL (latest full run 2026-11-05, measured, 4/5 criteria).** The table below is from the earlier 2026-10-17 run. The off-trajectory probe does not pass (`probe_passed` = 0). An earlier verdict was withdrawn on 2026-10-10 as fake data under rule 9, because the probe priced perturbed poses with the unperturbed poses' cost tables; see `audits/audit_20261010-154335_Playground_Rule9_Ideas_09_17.md`. The probe is now measured.
 
