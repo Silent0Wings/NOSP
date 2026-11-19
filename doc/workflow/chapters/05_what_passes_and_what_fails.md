@@ -118,6 +118,8 @@ flowchart TD
   D --> T["Frozen copy under winning_ideas; changes only by owner yes (R21)"]
 ```
 
+The "no reported arm faster" part of the clean check reads one standard file, `reported_arms.json`, in the run folder (`full/`). The idea's own flow writes it, or the main session writes it for a run it audited by hand, with `tools/runq/reported_arms.py`. The file names the gated arm and lists each reported arm with its cost ratio against the gated arm (one number, or one per size tier), whether it is a method that could be deployed (an oracle or a best-case label source never blocks), and the winner it belongs to, if any. `graduate_if_clean.py` reads the file: a deployable arm faster than the gated one blocks the graduation, unless its winner is a graduated idea, which is then printed as a note. An invalid file is a failure. Without the file, the checker falls back to the verdict's `unearned` field; with neither, it answers "cannot tell", which is not clean.
+
 Source: `playground/PLAYGROUND_RULES.md` sections 11, 13, 14, 16 and 17; `tools/runq/graduate_if_clean.py`; `.ignore/implementation/failure_audit_flow.md`;
 `tools/docs/graduate_idea.py`; `.ignore/owner_decisions.md` items 76, 97, 112, 116, 117, 122.
 
