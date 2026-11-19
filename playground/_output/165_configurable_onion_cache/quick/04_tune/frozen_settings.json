@@ -40,7 +40,7 @@
    "scores": {
     "per_view": [
      {
-      "mean_frame_ns": 17231.934999999998,
+      "mean_frame_ns": 5625.696916666667,
       "setting": {
        "K": 16,
        "outer_refresh": null,
@@ -56,7 +56,7 @@
     ],
     "tour": [
      {
-      "mean_frame_ns": 6187.902291666666,
+      "mean_frame_ns": 4333.5098333333335,
       "setting": {
        "K": 16,
        "outer_refresh": null,
@@ -76,5 +76,5 @@
    ]
   }
  },
- "sha256": "dc22b1527d353eac5dc1a0a1f14b55eaabedd9ccb01b45ba5eb5cda6c9ba3223"
+ "sha256": "babb4837f2f917a0f273c5c6fb4870eda947bce5db93f3d6793c5ad37ef4d18e"
 }
