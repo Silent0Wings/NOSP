@@ -1,0 +1,583 @@
+{
+  "fingerprint": "bd7082555b5a1215",
+  "config_fingerprint": "9b53f01055fced17",
+  "stages": {
+    "source": {
+      "outputs": {
+        "tool": "build/bin/nosp_pred_eval.exe",
+        "latency_tool": "build-variants/x157/bin/nosp_x157_infer.exe",
+        "pins_checked": 3,
+        "cpu_network_work": [
+          {
+            "where": "stage latency and the run-time decision: nosp_x157_infer, one native call per view (AVX2 + FMA, scalar fallback), CPU, batch 1",
+            "why": "The answer (root split normal and offset) is read by the CPU BVH builder, once per view rebuild, not by a draw and not per frame. One decision reads about 26 k weights; idea 130 measured 2.4 us for the same body. A GPU dispatch plus the read-back the CPU builder would need costs more than the decision itself, and a read-back in the timed path is not allowed. So: cheap, used on the CPU, not live. The owner's todo entry asks to keep the native AVX2 path. Accepted by the owner, multiple choice, 2026-11-18 (owner_decisions item 125): by his rule the GPU is for answers used on the GPU, live inference, or expensive inference; this is none of the three. Training stays GPU-only."
+          },
+          {
+            "where": "stages export_onnx, guard and predict: ONNX Runtime on the CPU, one batched call each (100 validation rows, 600 held-out rows, per arm; 1500 network rows in all)",
+            "why": "Under 0.3 s in idea 130's full run (export 0.3 s, guard 0.1 s, predict 0.1 s). The shared predict_onnx records the prediction provenance the integrity check reads. Not timed, not gated. Accepted by the owner, multiple choice, 2026-11-18 (owner_decisions item 125): by his rule the GPU is for answers used on the GPU, live inference, or expensive inference; this is none of the three. Training stays GPU-only."
+          }
+        ]
+      },
+      "seconds": 0.0,
+      "metrics": {},
+      "code_sha256": "2e817a52df554992f51308f882127d969d78fbf06a39f9b032062a2cb829ef58",
+      "resume_sha256": "a7de44401a1bac52cea5855e706ec3c44b25d5a63a9c8f8672c58cd9df935d0f",
+      "finished_utc": "2026-11-18T17:53:34+00:00",
+      "binaries": [],
+      "paused_s": 0.0
+    },
+    "dataset": {
+      "outputs": {
+        "dataset": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_cache\\datasets\\bunny_v40_r16_seed1337_shells0.4-0.6-1-2-4-8_fam-free_oriented.nospds"
+      },
+      "seconds": 0.0,
+      "metrics": {},
+      "code_sha256": "2e817a52df554992f51308f882127d969d78fbf06a39f9b032062a2cb829ef58",
+      "resume_sha256": "a7de44401a1bac52cea5855e706ec3c44b25d5a63a9c8f8672c58cd9df935d0f",
+      "finished_utc": "2026-11-18T17:53:34+00:00",
+      "binaries": [
+        {
+          "kind": "dataset",
+          "path": "playground/_cache/datasets/bunny_v40_r16_seed1337_shells0.4-0.6-1-2-4-8_fam-free_oriented.nospds",
+          "sha256": "5b7960966ec3c3136bec78d04c87f326ad88cbfc8b07f9f05950770d8cd4ce1d",
+          "generator": "build/bin/nosp_datagen.exe",
+          "generator_sha256": "425c141c75cae0891210c0655d7541c44fc77960fe026352b7f8d1ae41872875",
+          "source": "cached",
+          "stage": "dataset"
+        }
+      ],
+      "paused_s": 0.0
+    },
+    "pca_dataset": {
+      "outputs": {
+        "dataset_pca": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_cache\\datasets\\bunny_v40_r16_seed1337_shells0.4-0.6-1-2-4-8_fam-pca.nospds"
+      },
+      "seconds": 0.0,
+      "metrics": {},
+      "code_sha256": "2e817a52df554992f51308f882127d969d78fbf06a39f9b032062a2cb829ef58",
+      "resume_sha256": "a7de44401a1bac52cea5855e706ec3c44b25d5a63a9c8f8672c58cd9df935d0f",
+      "finished_utc": "2026-11-18T17:53:34+00:00",
+      "binaries": [
+        {
+          "kind": "dataset",
+          "path": "playground/_cache/datasets/bunny_v40_r16_seed1337_shells0.4-0.6-1-2-4-8_fam-pca.nospds",
+          "sha256": "5b7960966ec3c3136bec78d04c87f326ad88cbfc8b07f9f05950770d8cd4ce1d",
+          "generator": "build/bin/nosp_datagen.exe",
+          "generator_sha256": "425c141c75cae0891210c0655d7541c44fc77960fe026352b7f8d1ae41872875",
+          "source": "cached",
+          "stage": "pca_dataset"
+        }
+      ],
+      "paused_s": 0.0
+    },
+    "split": {
+      "outputs": {
+        "split_indices": "04_split/split_indices.json",
+        "sizes": {
+          "train": 192,
+          "val": 24,
+          "test": 24
+        }
+      },
+      "seconds": 0.0,
+      "metrics": {},
+      "code_sha256": "2e817a52df554992f51308f882127d969d78fbf06a39f9b032062a2cb829ef58",
+      "resume_sha256": "a7de44401a1bac52cea5855e706ec3c44b25d5a63a9c8f8672c58cd9df935d0f",
+      "finished_utc": "2026-11-18T17:53:34+00:00",
+      "binaries": [],
+      "paused_s": 0.0
+    },
+    "geometry_features": {
+      "outputs": {
+        "features": "05_geometry_features/features.npy",
+        "geometry_file": "05_geometry_features/geometry_descriptors.json",
+        "feature_dim": 30,
+        "views": 240
+      },
+      "seconds": 1.7,
+      "metrics": {
+        "pca_lambda_max": 0.002408
+      },
+      "code_sha256": "2e817a52df554992f51308f882127d969d78fbf06a39f9b032062a2cb829ef58",
+      "resume_sha256": "a7de44401a1bac52cea5855e706ec3c44b25d5a63a9c8f8672c58cd9df935d0f",
+      "finished_utc": "2026-11-18T17:53:36+00:00",
+      "binaries": [],
+      "paused_s": 0.0
+    },
+    "estimate": {
+      "outputs": {
+        "estimate": "06_estimate/estimate.json",
+        "estimate_report": {
+          "mode": "quick",
+          "sizes": {
+            "train": 192,
+            "val": 24,
+            "test": 24
+          },
+          "epochs": 3,
+          "arms": [
+            "offset_bins",
+            "grid_21x25"
+          ],
+          "network_rows": {
+            "train_bins": 2592,
+            "export_onnx": 24,
+            "guard": 48,
+            "predict": 48
+          },
+          "seconds_per_network_row": 3.127549019607843e-05,
+          "rate_source": "idea 130's full run (1020000 rows in 31.901 s on NVIDIA GeForce RTX 3080 Laptop GPU; same body, smaller heads)",
+          "estimated_seconds": {
+            "train_bins": 10.081066070588236,
+            "export_onnx": 0.0007506117647058824,
+            "guard": 0.0015012235294117647,
+            "predict": 0.0015012235294117647
+          },
+          "max_stage_seconds": 1800.0,
+          "device": {
+            "train_bins": "GPU (gpu_train.resolve_device)",
+            "export_onnx": "CPU (ONNX Runtime, one batch)",
+            "guard": "CPU (ONNX Runtime, one batch)",
+            "predict": "CPU (ONNX Runtime, one batch)",
+            "latency": "CPU (native tool; timed calls, not counted here)"
+          },
+          "latency_calls": 8000
+        }
+      },
+      "seconds": 0.0,
+      "metrics": {
+        "estimate_rows_train_bins": 2592.0,
+        "estimate_rows_export_onnx": 24.0,
+        "estimate_rows_guard": 48.0,
+        "estimate_rows_predict": 48.0,
+        "estimate_seconds_train_bins": 10.08
+      },
+      "code_sha256": "2e817a52df554992f51308f882127d969d78fbf06a39f9b032062a2cb829ef58",
+      "resume_sha256": "a7de44401a1bac52cea5855e706ec3c44b25d5a63a9c8f8672c58cd9df935d0f",
+      "finished_utc": "2026-11-18T17:53:36+00:00",
+      "binaries": [],
+      "paused_s": 0.0
+    },
+    "train_bins": {
+      "outputs": {
+        "checkpoints": {
+          "offset_bins": "07_train_bins/offset_bins_model.pt",
+          "grid_21x25": "07_train_bins/grid_21x25_model.pt"
+        },
+        "seed": 1337,
+        "train_summary": {
+          "offset_bins": {
+            "arm": "offset_bins",
+            "epochs": 3,
+            "seed": 1337,
+            "train_views": 192,
+            "val_views": 24,
+            "final_train_loss": 6.246218999226888,
+            "best_val_decoded_regret": 0.03908362239599228,
+            "best_val_loss": 6.308967113494873,
+            "val_top1": 0.375,
+            "selection": "lowest validation regret of the decoded cell, then lowest validation loss",
+            "device": "cuda",
+            "device_name": "NVIDIA GeForce RTX 3080 Laptop GPU",
+            "torch_build": "torch 2.8.0+cu126 (cuda 12.6)",
+            "cpu_fallback": false,
+            "precision": "fp32 (TF32 off)",
+            "network_rows": 1296,
+            "train_seconds": 0.355,
+            "seconds_per_network_row": 0.0002742355709876542
+          },
+          "grid_21x25": {
+            "arm": "grid_21x25",
+            "epochs": 3,
+            "seed": 1337,
+            "train_views": 192,
+            "val_views": 24,
+            "final_train_loss": 6.303422927856445,
+            "best_val_decoded_regret": 0.05205507576465607,
+            "best_val_loss": 6.417174816131592,
+            "val_top1": 0.0,
+            "selection": "lowest validation regret of the decoded cell, then lowest validation loss",
+            "device": "cuda",
+            "device_name": "NVIDIA GeForce RTX 3080 Laptop GPU",
+            "torch_build": "torch 2.8.0+cu126 (cuda 12.6)",
+            "cpu_fallback": false,
+            "precision": "fp32 (TF32 off)",
+            "network_rows": 1296,
+            "train_seconds": 0.056,
+            "seconds_per_network_row": 4.3040123456789735e-05
+          }
+        },
+        "training": {
+          "device": "cuda",
+          "device_name": "NVIDIA GeForce RTX 3080 Laptop GPU",
+          "torch_build": "torch 2.8.0+cu126 (cuda 12.6)",
+          "cpu_fallback": false,
+          "device_reason": "cuda",
+          "precision": "fp32 (TF32 off)"
+        }
+      },
+      "seconds": 1.9,
+      "metrics": {
+        "val_top1_offset_bins": 0.375,
+        "val_decoded_regret_offset_bins": 0.039084,
+        "train_seconds_offset_bins": 0.355,
+        "train_network_rows_offset_bins": 1296.0,
+        "val_top1_grid_21x25": 0.0,
+        "val_decoded_regret_grid_21x25": 0.052055,
+        "train_seconds_grid_21x25": 0.056,
+        "train_network_rows_grid_21x25": 1296.0,
+        "train_cpu_fallback": 0.0
+      },
+      "code_sha256": "2e817a52df554992f51308f882127d969d78fbf06a39f9b032062a2cb829ef58",
+      "resume_sha256": "a7de44401a1bac52cea5855e706ec3c44b25d5a63a9c8f8672c58cd9df935d0f",
+      "finished_utc": "2026-11-18T17:53:38+00:00",
+      "binaries": [],
+      "paused_s": 0.0
+    },
+    "export_onnx": {
+      "outputs": {
+        "onnx": {
+          "offset_bins": "08_export_onnx/offset_bins.onnx",
+          "grid_21x25": "08_export_onnx/grid_21x25.onnx"
+        },
+        "mlp_weights": "08_export_onnx/offset_bins.x157w",
+        "mlp_weights_sha256": "1db0038872cdbd99d040568765fd067445a7fd0b96abd920c8c27437fd2910fe"
+      },
+      "seconds": 0.2,
+      "metrics": {
+        "onnx_size_bytes_offset_bins": 365307,
+        "weights_file_vs_onnx_max_abs": 8.50672742802594e-08,
+        "onnx_size_bytes_grid_21x25": 354254
+      },
+      "code_sha256": "2e817a52df554992f51308f882127d969d78fbf06a39f9b032062a2cb829ef58",
+      "resume_sha256": "a7de44401a1bac52cea5855e706ec3c44b25d5a63a9c8f8672c58cd9df935d0f",
+      "finished_utc": "2026-11-18T17:54:39+00:00",
+      "binaries": [],
+      "paused_s": 60.1
+    },
+    "guard": {
+      "outputs": {
+        "guard_report": "09_guard/guard_report.json",
+        "guard_notes": [
+          "offset_bins: it picks class 3 for every view",
+          "offset_bins: class 3 takes 100.0 % of the views (limit 90.0 %)",
+          "offset_bins: top-1 accuracy 0.3750 is not above always predicting class 3 (0.3750)",
+          "grid_21x25: it picks class 509 for every view",
+          "grid_21x25: class 509 takes 100.0 % of the views (limit 90.0 %)",
+          "grid_21x25: top-1 accuracy 0.0000 is not above always predicting class 509 (0.0000)"
+        ]
+      },
+      "seconds": 0.0,
+      "metrics": {},
+      "code_sha256": "2e817a52df554992f51308f882127d969d78fbf06a39f9b032062a2cb829ef58",
+      "resume_sha256": "a7de44401a1bac52cea5855e706ec3c44b25d5a63a9c8f8672c58cd9df935d0f",
+      "finished_utc": "2026-11-18T17:54:39+00:00",
+      "binaries": [],
+      "paused_s": 0.0
+    },
+    "latency": {
+      "outputs": {
+        "latency": {
+          "gated_backend_requested": "avx2",
+          "gated_backend_used": "avx2",
+          "fallback_used": false,
+          "fallback_reason": "avx2",
+          "backend": "hand-written AVX2 + FMA MLP",
+          "threads": 1,
+          "batch": 1,
+          "precision": "fp32",
+          "provider": "none (native C++)",
+          "timer": "invariant TSC (rdtsc), rate measured against steady_clock",
+          "timed_region": "feature_ns: the 30 view features from the camera pose; network_ns: forward + argmax normal + that normal's bin logits + argmax bin + grid offset",
+          "pin_core": -1,
+          "cpu_avx2_fma": true,
+          "weights_sha256": "1db0038872cdbd99d040568765fd067445a7fd0b96abd920c8c27437fd2910fe",
+          "declared_p99_limit_us": 20.0,
+          "feature_max_abs_diff": 9.313225746154785e-10,
+          "confirm": {
+            "a": {
+              "total": {
+                "mean_us": 1.476215,
+                "p50_us": 1.4627999999999999,
+                "p95_us": 1.4828,
+                "p99_us": 2.4246,
+                "max_us": 4.3583,
+                "calls": 2000
+              },
+              "feature": {
+                "mean_us": 0.06628080000000001,
+                "p50_us": 0.0701,
+                "p95_us": 0.08020000000000001,
+                "p99_us": 0.08020000000000001,
+                "max_us": 1.0920999999999998,
+                "calls": 2000
+              },
+              "network": {
+                "mean_us": 1.4099342000000001,
+                "p50_us": 1.3927,
+                "p95_us": 1.4127,
+                "p99_us": 2.3545,
+                "max_us": 4.2982,
+                "calls": 2000
+              },
+              "feature_share_of_mean": 0.04489915086894525
+            },
+            "b": {
+              "total": {
+                "mean_us": 1.2676471999999999,
+                "p50_us": 1.2624,
+                "p95_us": 1.3025,
+                "p99_us": 1.3226000000000002,
+                "max_us": 5.7109,
+                "calls": 2000
+              },
+              "feature": {
+                "mean_us": 0.06752475000000001,
+                "p50_us": 0.0701,
+                "p95_us": 0.08020000000000001,
+                "p99_us": 0.08020000000000001,
+                "max_us": 4.3483,
+                "calls": 2000
+              },
+              "network": {
+                "mean_us": 1.2001224499999998,
+                "p50_us": 1.1923,
+                "p95_us": 1.2323,
+                "p99_us": 1.2524000000000002,
+                "max_us": 5.6307,
+                "calls": 2000
+              },
+              "feature_share_of_mean": 0.05326777829036345
+            },
+            "aa_p50_ratio": 0.8630024610336342,
+            "checks": {
+              "avx2#0": {
+                "check_network": {
+                  "rows": 24,
+                  "max_abs_logit": 1.4901161193847656e-07,
+                  "max_abs_bin": 6.705522537231445e-08,
+                  "class_disagree": 0,
+                  "class_disagree_clear": 0,
+                  "bin_disagree": 0,
+                  "bin_disagree_clear": 0
+                },
+                "check_end_to_end": {
+                  "rows": 24,
+                  "max_abs_logit": 1.4901161193847656e-07,
+                  "max_abs_bin": 6.705522537231445e-08,
+                  "class_disagree": 0,
+                  "class_disagree_clear": 0,
+                  "bin_disagree": 0,
+                  "bin_disagree_clear": 0
+                }
+              },
+              "avx2#1": {
+                "check_network": {
+                  "rows": 24,
+                  "max_abs_logit": 1.4901161193847656e-07,
+                  "max_abs_bin": 6.705522537231445e-08,
+                  "class_disagree": 0,
+                  "class_disagree_clear": 0,
+                  "bin_disagree": 0,
+                  "bin_disagree_clear": 0
+                },
+                "check_end_to_end": {
+                  "rows": 24,
+                  "max_abs_logit": 1.4901161193847656e-07,
+                  "max_abs_bin": 6.705522537231445e-08,
+                  "class_disagree": 0,
+                  "class_disagree_clear": 0,
+                  "bin_disagree": 0,
+                  "bin_disagree_clear": 0
+                }
+              }
+            }
+          },
+          "scalar_fallback_measured": {
+            "total": {
+              "mean_us": 14.349025750000001,
+              "p50_us": 14.317250000000001,
+              "p95_us": 14.3573,
+              "p99_us": 17.183402,
+              "max_us": 23.835399999999996,
+              "calls": 2000
+            },
+            "feature": {
+              "mean_us": 0.06348865000000001,
+              "p50_us": 0.0701,
+              "p95_us": 0.08020000000000001,
+              "p99_us": 0.0902,
+              "max_us": 0.2304,
+              "calls": 2000
+            },
+            "network": {
+              "mean_us": 14.2855371,
+              "p50_us": 14.257100000000001,
+              "p95_us": 14.2872,
+              "p99_us": 17.023602,
+              "max_us": 23.675099999999997,
+              "calls": 2000
+            },
+            "feature_share_of_mean": 0.0044245965618955
+          },
+          "calls_csv": {
+            "select": "10_latency/select_calls.csv",
+            "confirm": "10_latency/confirm_calls.csv"
+          }
+        },
+        "latency_report": "10_latency/latency_report.json"
+      },
+      "seconds": 0.3,
+      "metrics": {
+        "inference_latency_us": 1.476,
+        "inference_latency_p50_us": 1.463,
+        "inference_latency_p95_us": 1.483,
+        "inference_latency_p99_us": 2.425,
+        "feature_latency_mean_us": 0.066,
+        "feature_latency_p50_us": 0.07,
+        "feature_latency_p95_us": 0.08,
+        "feature_latency_p99_us": 0.08,
+        "network_latency_mean_us": 1.41,
+        "network_latency_p50_us": 1.393,
+        "network_latency_p95_us": 1.413,
+        "network_latency_p99_us": 2.354,
+        "feature_share_of_mean": 0.0449,
+        "inference_latency_aa_p50_ratio": 0.863,
+        "inference_fallback_used": 0.0,
+        "native_feature_max_abs_diff": 9.313225746154785e-10,
+        "scalar_fallback_latency_p50_us": 14.317,
+        "scalar_fallback_latency_p99_us": 17.183
+      },
+      "code_sha256": "2e817a52df554992f51308f882127d969d78fbf06a39f9b032062a2cb829ef58",
+      "resume_sha256": "a7de44401a1bac52cea5855e706ec3c44b25d5a63a9c8f8672c58cd9df935d0f",
+      "finished_utc": "2026-11-18T17:54:39+00:00",
+      "binaries": [
+        {
+          "path": "build-variants/x157/bin/nosp_x157_infer.exe",
+          "sha256": "e66f1482d3c7b68a975d602575a3175b4e71d44eeb9a876889427153a77a505c",
+          "stage": "latency"
+        }
+      ],
+      "paused_s": 0.0
+    },
+    "predict": {
+      "outputs": {
+        "predictions": {
+          "offset_bins": "11_predict/pred_offset_bins.csv",
+          "grid_21x25": "11_predict/pred_grid_21x25.csv",
+          "constant_most_common": "11_predict/pred_constant_most_common.csv"
+        },
+        "prediction_provenance": [
+          {
+            "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\157_grid_classifier_offset_bins\\quick\\11_predict\\pred_offset_bins.csv",
+            "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\157_grid_classifier_offset_bins\\quick\\08_export_onnx\\offset_bins.onnx",
+            "mode": "root",
+            "rows": 24,
+            "model_sha256": "f5af735a9b0ddb7f792ec413249bc11faa5419f177e4600d58ec515c876a7abb",
+            "train_dataset_sha256": "5b7960966ec3c3136bec78d04c87f326ad88cbfc8b07f9f05950770d8cd4ce1d",
+            "eval_dataset_sha256": "5b7960966ec3c3136bec78d04c87f326ad88cbfc8b07f9f05950770d8cd4ce1d"
+          },
+          {
+            "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\157_grid_classifier_offset_bins\\quick\\11_predict\\pred_grid_21x25.csv",
+            "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\157_grid_classifier_offset_bins\\quick\\08_export_onnx\\grid_21x25.onnx",
+            "mode": "root",
+            "rows": 24,
+            "model_sha256": "faf300c58be46eefe48f5177fcb4972d74c6f80d27600d186f785f5eea35f906",
+            "train_dataset_sha256": "5b7960966ec3c3136bec78d04c87f326ad88cbfc8b07f9f05950770d8cd4ce1d",
+            "eval_dataset_sha256": "5b7960966ec3c3136bec78d04c87f326ad88cbfc8b07f9f05950770d8cd4ce1d"
+          }
+        ],
+        "constant_class": 3,
+        "constant_t": 0.46000003814697266
+      },
+      "seconds": 0.0,
+      "metrics": {},
+      "code_sha256": "2e817a52df554992f51308f882127d969d78fbf06a39f9b032062a2cb829ef58",
+      "resume_sha256": "a7de44401a1bac52cea5855e706ec3c44b25d5a63a9c8f8672c58cd9df935d0f",
+      "finished_utc": "2026-11-18T17:54:39+00:00",
+      "binaries": [],
+      "paused_s": 0.0
+    },
+    "eval": {
+      "outputs": {
+        "views": {
+          "offset_bins": "12_eval/offset_bins_views.csv",
+          "grid_21x25": "12_eval/grid_21x25_views.csv",
+          "constant_most_common": "12_eval/constant_most_common_views.csv",
+          "pca": "12_eval/pca_views.csv"
+        }
+      },
+      "seconds": 0.5,
+      "metrics": {},
+      "code_sha256": "2e817a52df554992f51308f882127d969d78fbf06a39f9b032062a2cb829ef58",
+      "resume_sha256": "a7de44401a1bac52cea5855e706ec3c44b25d5a63a9c8f8672c58cd9df935d0f",
+      "finished_utc": "2026-11-18T17:54:40+00:00",
+      "binaries": [
+        {
+          "path": "build/bin/nosp_pred_eval.exe",
+          "sha256": "9c8dc9dcc25dd1bd4c4a44c03647e940f4d278d92d2acab60ca82f85ac1bca35",
+          "stage": "eval"
+        }
+      ],
+      "paused_s": 0.0
+    },
+    "eval_baselines": {
+      "outputs": {
+        "report": "13_eval_baselines/baselines_report.md",
+        "breakdown": "breakdown.json",
+        "parent_reference": {
+          "available": false,
+          "reason": "quick run, or idea 130's full run is not on disk"
+        }
+      },
+      "seconds": 0.0,
+      "metrics": {
+        "views_test": 24,
+        "views_scored": 24,
+        "views_grid_21x25": 24,
+        "views_constant_most_common": 24,
+        "views_bins_and_constant": 24,
+        "mean_cost_aa_sah": 3327.433,
+        "mean_cost_pca": 3372.167,
+        "mean_cost_exhaustive": 3231.7,
+        "mean_cost_nosp": 3341.333,
+        "nosp_vs_aa_ratio": 1.0042,
+        "nosp_vs_pca_ratio": 0.9909,
+        "exhaustive_vs_aa_ratio": 0.9712,
+        "grid_21x25_vs_aa_ratio": 1.0071,
+        "constant_most_common_vs_aa_ratio": 1.003,
+        "unearned_nosp_vs_aa": 1.0042,
+        "unearned_constant_vs_aa": 1.003,
+        "gap_to_oracle": 0.03295,
+        "lost_to_direction": 0.00711,
+        "lost_to_offset": 0.02584,
+        "cell_hit_rate": 0.2083
+      },
+      "code_sha256": "2e817a52df554992f51308f882127d969d78fbf06a39f9b032062a2cb829ef58",
+      "resume_sha256": "a7de44401a1bac52cea5855e706ec3c44b25d5a63a9c8f8672c58cd9df935d0f",
+      "finished_utc": "2026-11-18T17:54:40+00:00",
+      "binaries": [],
+      "paused_s": 0.0
+    },
+    "verdict": {
+      "outputs": {
+        "_decision": {
+          "verdict": "FAIL",
+          "passed": 0,
+          "total": 1,
+          "report": "13_eval_baselines/baselines_report.md",
+          "detail": "every run must satisfy nosp_vs_aa_ratio <= 1 and nosp_vs_pca_ratio <= 1 and inference_latency_us < 100 and inference_latency_p99_us < 20: 0/1 pass; PROPOSED 2026-11-18: idea 16's gate (as idea 130) plus the tighter latency limit of the todo entry; the owner confirms before any run; FAIL; the ablation is at least as good on the same views (ablation 1.003 <= offset_bins 1.0042); guard notes (reported only): ['offset_bins: it picks class 3 for every view', 'offset_bins: class 3 takes 100.0 % of the views (limit 90.0 %)', 'offset_bins: top-1 accuracy 0.3750 is not above always predicting class 3 (0.3750)', 'grid_21x25: it picks class 509 for every view', 'grid_21x25: class 509 takes 100.0 % of the views (limit 90.0 %)', 'grid_21x25: top-1 accuracy 0.0000 is not above always predicting class 509 (0.0000)']; nosp_vs_aa=1.0042, nosp_vs_pca=0.9909, decision mean 1.476 us, p99 2.425 us (hand-written AVX2 + FMA MLP, fallback used: False; features p50 0.07 us, network p50 1.393 us); gap to the oracle 0.03295 (direction 0.00711, offset 0.02584); trained on cuda (NVIDIA GeForce RTX 3080 Laptop GPU); CPU network work is declared in the config; view smoothness is a training term (lambda_smooth=0.2), reported, not gated"
+        }
+      },
+      "seconds": 0.0,
+      "metrics": {
+        "pass_unearned": 0.0
+      },
+      "code_sha256": "2e817a52df554992f51308f882127d969d78fbf06a39f9b032062a2cb829ef58",
+      "resume_sha256": "a7de44401a1bac52cea5855e706ec3c44b25d5a63a9c8f8672c58cd9df935d0f",
+      "finished_utc": "2026-11-18T17:54:40+00:00",
+      "binaries": [],
+      "paused_s": 0.0
+    }
+  }
+}

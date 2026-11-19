@@ -1,0 +1,73 @@
+{
+ "tiers": {
+  "T100k": {
+   "meshes": [
+    "T100k_1"
+   ],
+   "control": {
+    "meshes": 1,
+    "median": 0.9994373684159585,
+    "ci_lower": 0.9969667703897857,
+    "ci_upper": 1.0019148180938913,
+    "half_width": 0.002474023852052809,
+    "per_mesh": {
+     "T100k_1": 0.9994373684159585
+    },
+    "fails": false
+   },
+   "best_case_vs_distance": {
+    "meshes": 1,
+    "median": 0.721031133176468,
+    "ci_lower": 0.7093340750401625,
+    "ci_upper": 0.7324966339397034,
+    "half_width": 0.011581279449770443,
+    "per_mesh": {
+     "T100k_1": 0.721031133176468
+    }
+   },
+   "best_case_vs_full": {
+    "meshes": 1,
+    "median": 0.9006018937581559,
+    "ci_lower": 0.8892692774176937,
+    "ci_upper": 0.9115921078214592,
+    "half_width": 0.01116141520188274,
+    "per_mesh": {
+     "T100k_1": 0.9006018937581559
+    }
+   },
+   "distance_vs_full": {
+    "meshes": 1,
+    "median": 1.2490471663693599,
+    "ci_lower": 1.238248789870835,
+    "ci_upper": 1.2596499080649015,
+    "half_width": 0.010700559097033269,
+    "per_mesh": {
+     "T100k_1": 1.2490471663693599
+    }
+   },
+   "floored_share": 0.09259259259259259
+  }
+ },
+ "per_mesh": {
+  "T100k_1": {
+   "draw": "07_best_case/T100k_1/run_draw.csv",
+   "views": 216,
+   "floored": {
+    "distance": 0,
+    "best_case": 20
+   },
+   "floored_share": {
+    "distance": 0.0,
+    "best_case": 0.09259259259259259
+   },
+   "psnr_db_min": {
+    "distance": 40.187,
+    "best_case": 34.575
+   },
+   "rule_gpu_mismatch_share": 0.0,
+   "ratio_vs_distance": 0.721031133176468,
+   "ratio_vs_full": 0.9006018937581559
+  }
+ },
+ "findings": []
+}

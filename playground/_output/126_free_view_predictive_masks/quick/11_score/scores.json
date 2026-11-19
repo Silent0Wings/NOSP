@@ -1,0 +1,104 @@
+{
+ "units": {
+  "quick": {
+   "meshes": [
+    "quick_pair"
+   ],
+   "control": {
+    "meshes": 1,
+    "median": 1.0,
+    "ci_lower": 0.998452910462193,
+    "ci_upper": 1.0016009605763458,
+    "half_width": 0.0015740250570764336,
+    "per_mesh": {
+     "quick_pair": 1.0
+    },
+    "fails": false
+   },
+   "gate": {
+    "meshes": 1,
+    "median": 0.20682533438237607,
+    "ci_lower": 0.17350410246147688,
+    "ci_upper": 0.23902533359118158,
+    "half_width": 0.03276061556485235,
+    "per_mesh": {
+     "quick_pair": 0.20682533438237607
+    }
+   },
+   "reported": {
+    "bucket_only": {
+     "meshes": 1,
+     "median": 0.17181353265145555,
+     "ci_lower": 0.14948969381628976,
+     "ci_upper": 0.19338619222587508,
+     "half_width": 0.021948249204792658,
+     "per_mesh": {
+      "quick_pair": 0.17181353265145555
+     }
+    },
+    "constant": {
+     "meshes": 1,
+     "median": 0.00243705743509048,
+     "ci_lower": 0.0019299941984142332,
+     "ci_upper": 0.002961777066239744,
+     "half_width": 0.0005158914339127553,
+     "per_mesh": {
+      "quick_pair": 0.00243705743509048
+     }
+    },
+    "oracle": {
+     "meshes": 1,
+     "median": 0.045877261998426434,
+     "ci_lower": 0.041677006203722236,
+     "ci_upper": 0.04993618255656546,
+     "half_width": 0.0041295881764216134,
+     "per_mesh": {
+      "quick_pair": 0.045877261998426434
+     }
+    }
+   }
+  }
+ },
+ "per_mesh": {
+  "quick_pair": {
+   "tier": "quick",
+   "triangles": 1160,
+   "frame_ns_mean": {
+    "backface": 8473.333333333334,
+    "backface_b": 8473.333333333334,
+    "bucket_only": 1455.8333333333333,
+    "predictive_seed1337": 1752.5,
+    "constant": 20.65,
+    "oracle": 388.73333333333335
+   },
+   "holes_mean": {
+    "backface": 0.0,
+    "backface_b": 0.0,
+    "bucket_only": 3.825,
+    "predictive_seed1337": 3.825,
+    "constant": 11.958333333333334,
+    "oracle": 0.0
+   },
+   "hit_rate": {
+    "backface": 0.0,
+    "backface_b": 0.0,
+    "bucket_only": 0.0,
+    "predictive_seed1337": 0.0,
+    "constant": 0.0,
+    "oracle": 0.0
+   },
+   "bucket_share": {
+    "backface": 0.0,
+    "backface_b": 0.0,
+    "bucket_only": 1.0,
+    "predictive_seed1337": 1.0,
+    "constant": 0.0,
+    "oracle": 0.0
+   }
+  }
+ },
+ "seeds": [
+  1337
+ ],
+ "paths": 2
+}

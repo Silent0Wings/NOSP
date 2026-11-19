@@ -6,24 +6,43 @@
   "passed": null,
   "total": null,
   "key_metrics": {
-    "median_ratio_vs_backface_quick": 1.983510949,
-    "ci_upper_vs_backface_quick": 2.215723377,
-    "median_ratio_vs_full_quick": 1.914487488,
-    "full_over_full_copy_quick": 0.927740588,
+    "median_ratio_vs_backface_quick": 1.160424951,
+    "ci_upper_vs_backface_quick": 1.209423121,
+    "median_ratio_vs_full_quick": 1.082194055,
+    "full_over_full_copy_quick": 0.986782457,
     "memory_ratio_worst_vs_full_quick": 1.011022425,
-    "aa_pooled_ratio_quick": 1.054296095,
-    "aa_pooled_half_width_quick": 0.087018525
+    "aa_pooled_ratio_quick": 1.050755521,
+    "aa_pooled_half_width_quick": 0.024654367
   },
   "mode": "quick",
   "dataset": null,
   "report": null,
-  "detail": "BLOCKED: quick: pooled A/A control failed, median 1.0543, half-width 8.702 % (limits 0.25 % from 1, 0.50 %)",
-  "finished_utc": "2026-11-14T20:20:58+00:00",
+  "detail": "BLOCKED: quick: pooled A/A control failed, median 1.0508, half-width 2.465 % (limits 0.25 % from 1, 0.50 %)",
+  "finished_utc": "2026-11-17T19:33:11+00:00",
   "provenance": {
-    "flow_sha256": "9670cdee46e53cfe2344ca75b5d1ec550311167231d6bb313f885ae206130380",
-    "shared_sha256": "072c8a5de9c36a2acc64791e5e793683daaab082d753e8ad2f4403344ee955a2",
+    "thermal": {
+      "limit_c": 78.0,
+      "resume_c": 47.0,
+      "poll_s": 60.0,
+      "max_wait_s": 14400.0,
+      "checks": 6,
+      "paused_s": 0.0,
+      "pauses": []
+    },
+    "flow_sha256": "b32e3354c30decaa071780853ad9e50d0584fb4a57c5cb506e23fbb3674e5808",
+    "shared_sha256": "cc4dd83c21917a37c7971fbb2a0235e0b747b4ed21be475b9bc2ca023f39b4fb",
     "imported_sha256": {},
-    "git_commit": "07a346cde54f05a8c5b35eb4fd66909dfaceecae",
+    "shared_scoped_sha256": "63ee9d6f20ff153f33d54e8c2e82dcf12a704ed5d10f1b959a384f4f73f0eedb",
+    "shared_modules": [
+      "flow_common.py",
+      "gate_spec.py",
+      "import_scan.py",
+      "pipeline.py",
+      "predict_onnx.py",
+      "stages.py",
+      "thermal.py"
+    ],
+    "git_commit": "122135db3547a2eddc22160427c5bed8c1e608b1",
     "git_dirty": true,
     "hardware": {
       "machine_id": "amd-5900hs-laptop",
@@ -46,7 +65,7 @@
           "driver": "31.0.21924.61"
         }
       ],
-      "power_plan": "Performance",
+      "power_plan": "Turbo",
       "battery_status": 2
     },
     "binaries": [
@@ -65,38 +84,44 @@
       {
         "name": "source",
         "status": "ran",
-        "code_sha256": "0b8a32e3876db0340f09eb69051281d721fd39c5e4a5e969954aa22f7d4b1b0a",
-        "finished_utc": "2026-11-14T20:20:46+00:00"
+        "code_sha256": "995f7f10ed0349258872393af4b11f351e3310903d5fa4fc6d7c6be66c7432f7",
+        "resume_sha256": "5fed35dafc097a8da4375e02d703b53779c952ecb190e3a60ac1be2eeeb848a5",
+        "finished_utc": "2026-11-17T19:32:59+00:00"
       },
       {
         "name": "tool",
         "status": "ran",
-        "code_sha256": "0b8a32e3876db0340f09eb69051281d721fd39c5e4a5e969954aa22f7d4b1b0a",
-        "finished_utc": "2026-11-14T20:20:46+00:00"
+        "code_sha256": "995f7f10ed0349258872393af4b11f351e3310903d5fa4fc6d7c6be66c7432f7",
+        "resume_sha256": "5fed35dafc097a8da4375e02d703b53779c952ecb190e3a60ac1be2eeeb848a5",
+        "finished_utc": "2026-11-17T19:32:59+00:00"
       },
       {
         "name": "tree",
         "status": "ran",
-        "code_sha256": "0b8a32e3876db0340f09eb69051281d721fd39c5e4a5e969954aa22f7d4b1b0a",
-        "finished_utc": "2026-11-14T20:20:46+00:00"
+        "code_sha256": "995f7f10ed0349258872393af4b11f351e3310903d5fa4fc6d7c6be66c7432f7",
+        "resume_sha256": "5fed35dafc097a8da4375e02d703b53779c952ecb190e3a60ac1be2eeeb848a5",
+        "finished_utc": "2026-11-17T19:32:59+00:00"
       },
       {
         "name": "mask",
         "status": "ran",
-        "code_sha256": "0b8a32e3876db0340f09eb69051281d721fd39c5e4a5e969954aa22f7d4b1b0a",
-        "finished_utc": "2026-11-14T20:20:46+00:00"
+        "code_sha256": "995f7f10ed0349258872393af4b11f351e3310903d5fa4fc6d7c6be66c7432f7",
+        "resume_sha256": "5fed35dafc097a8da4375e02d703b53779c952ecb190e3a60ac1be2eeeb848a5",
+        "finished_utc": "2026-11-17T19:33:00+00:00"
       },
       {
         "name": "draw",
         "status": "ran",
-        "code_sha256": "0b8a32e3876db0340f09eb69051281d721fd39c5e4a5e969954aa22f7d4b1b0a",
-        "finished_utc": "2026-11-14T20:20:50+00:00"
+        "code_sha256": "995f7f10ed0349258872393af4b11f351e3310903d5fa4fc6d7c6be66c7432f7",
+        "resume_sha256": "5fed35dafc097a8da4375e02d703b53779c952ecb190e3a60ac1be2eeeb848a5",
+        "finished_utc": "2026-11-17T19:33:02+00:00"
       },
       {
         "name": "score",
         "status": "ran",
-        "code_sha256": "0b8a32e3876db0340f09eb69051281d721fd39c5e4a5e969954aa22f7d4b1b0a",
-        "finished_utc": "2026-11-14T20:20:50+00:00"
+        "code_sha256": "995f7f10ed0349258872393af4b11f351e3310903d5fa4fc6d7c6be66c7432f7",
+        "resume_sha256": "5fed35dafc097a8da4375e02d703b53779c952ecb190e3a60ac1be2eeeb848a5",
+        "finished_utc": "2026-11-17T19:33:02+00:00"
       }
     ],
     "gate_spec": {

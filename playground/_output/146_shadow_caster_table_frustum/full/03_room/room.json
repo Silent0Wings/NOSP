@@ -1,0 +1,558 @@
+{
+ "tiers": {
+  "T100k": {
+   "meshes": [
+    "T100k_3",
+    "T100k_1",
+    "T100k_2"
+   ],
+   "oracle_over_frustum": {
+    "meshes": 3,
+    "median": 0.36470025516943755,
+    "ci_lower": 0.3453734343637982,
+    "ci_upper": 0.38396134561910167,
+    "half_width": 0.019293955627651738,
+    "per_mesh": {
+     "T100k_1": 0.38022046214379496,
+     "T100k_2": 0.36470025516943755,
+     "T100k_3": 0.33904020285255987
+    }
+   },
+   "room": 0.6352997448305624,
+   "tree_over_frustum": {
+    "meshes": 3,
+    "median": 1.553541276005939,
+    "ci_lower": 1.5405320620714633,
+    "ci_upper": 1.5745638950290202,
+    "half_width": 0.017015916478778426,
+    "per_mesh": {
+     "T100k_1": 1.5445926623580128,
+     "T100k_2": 1.6174203299049548,
+     "T100k_3": 1.553541276005939
+    }
+   },
+   "oracle_over_tree": {
+    "meshes": 3,
+    "median": 0.2254826704143558,
+    "ci_lower": 0.21645445056738133,
+    "ci_upper": 0.23892257152732657,
+    "half_width": 0.011234060479972621,
+    "per_mesh": {
+     "T100k_1": 0.24616228693158565,
+     "T100k_2": 0.2254826704143558,
+     "T100k_3": 0.21823700991338438
+    }
+   },
+   "room_vs_tree_reported": 0.7745173295856442
+  },
+  "T250k": {
+   "meshes": [
+    "T250k_3",
+    "T250k_2",
+    "T250k_1"
+   ],
+   "oracle_over_frustum": {
+    "meshes": 3,
+    "median": 0.3289003205960843,
+    "ci_lower": 0.3108809633640845,
+    "ci_upper": 0.34271010073547,
+    "half_width": 0.015914568685692743,
+    "per_mesh": {
+     "T250k_1": 0.3289003205960843,
+     "T250k_2": 0.3101726932594665,
+     "T250k_3": 0.3333452038182604
+    }
+   },
+   "room": 0.6710996794039157,
+   "tree_over_frustum": {
+    "meshes": 3,
+    "median": 1.7615192727177191,
+    "ci_lower": 1.7181041294515187,
+    "ci_upper": 1.8051232443680816,
+    "half_width": 0.043509557458281445,
+    "per_mesh": {
+     "T250k_1": 1.6505996687886064,
+     "T250k_2": 1.81685484092114,
+     "T250k_3": 1.7615192727177191
+    }
+   },
+   "oracle_over_tree": {
+    "meshes": 3,
+    "median": 0.18923732994641976,
+    "ci_lower": 0.17868139558666998,
+    "ci_upper": 0.1994918505459698,
+    "half_width": 0.010405227479649906,
+    "per_mesh": {
+     "T250k_1": 0.19926110904739727,
+     "T250k_2": 0.17071957884219846,
+     "T250k_3": 0.18923732994641976
+    }
+   },
+   "room_vs_tree_reported": 0.8107626700535803
+  },
+  "T500k": {
+   "meshes": [
+    "T500k_3",
+    "T500k_1",
+    "T500k_2"
+   ],
+   "oracle_over_frustum": {
+    "meshes": 3,
+    "median": 0.2788550630340518,
+    "ci_lower": 0.26733863165256605,
+    "ci_upper": 0.2890416004049514,
+    "half_width": 0.010851484376192683,
+    "per_mesh": {
+     "T500k_1": 0.216610894392274,
+     "T500k_2": 0.28478243940440606,
+     "T500k_3": 0.2788550630340518
+    }
+   },
+   "room": 0.7211449369659482,
+   "tree_over_frustum": {
+    "meshes": 3,
+    "median": 2.2845518866636976,
+    "ci_lower": 2.2451809842953936,
+    "ci_upper": 2.3117730627789994,
+    "half_width": 0.03329603924180291,
+    "per_mesh": {
+     "T500k_1": 2.2845518866636976,
+     "T500k_2": 2.2296295692129444,
+     "T500k_3": 2.30011519278931
+    }
+   },
+   "oracle_over_tree": {
+    "meshes": 3,
+    "median": 0.12123525982883014,
+    "ci_lower": 0.11601621712575155,
+    "ci_upper": 0.1264336676909235,
+    "half_width": 0.00520872528258598,
+    "per_mesh": {
+     "T500k_1": 0.09481548467196652,
+     "T500k_2": 0.12772634671549218,
+     "T500k_3": 0.12123525982883014
+    }
+   },
+   "room_vs_tree_reported": 0.8787647401711699
+  }
+ },
+ "per_mesh": {
+  "T100k_3": {
+   "tier": "T100k",
+   "oracle_keep": "03_room/T100k_3/oracle_keep.bin",
+   "frustum_keep": "03_room/T100k_3/run_keep_frustum.bin",
+   "frustum_numpy_agreement": 1.0,
+   "frustum_kept_share": 0.7761365706997084,
+   "frustum_kept_share_by_shell": {
+    "1.25": 0.6068353680758017,
+    "1.75": 0.9454377733236151
+   },
+   "oracle_kept_share": 0.0849239249271137,
+   "visible_outside_frustum_share": 0.0,
+   "mean_ns": {
+    "full": {
+     "gpu": 16321.5,
+     "pick": 0.0,
+     "submit": 138.04931640625,
+     "frame": 16459.54931640625
+    },
+    "full_b": {
+     "gpu": 16303.0,
+     "pick": 0.0,
+     "submit": 136.767578125,
+     "frame": 16439.767578125
+    },
+    "frustum": {
+     "gpu": 13568.75,
+     "pick": 8548.92578125,
+     "submit": 393.2861328125,
+     "frame": 22510.9619140625
+    },
+    "frustum_tree": {
+     "gpu": 13583.0,
+     "pick": 20986.81640625,
+     "submit": 401.89208984375,
+     "frame": 34971.70849609375
+    },
+    "oracle": {
+     "gpu": 6533.0,
+     "pick": 780.62744140625,
+     "submit": 318.49365234375,
+     "frame": 7632.12109375
+    }
+   },
+   "oracle_over_frustum": 0.33904020285255987
+  },
+  "T100k_1": {
+   "tier": "T100k",
+   "oracle_keep": "03_room/T100k_1/oracle_keep.bin",
+   "frustum_keep": "03_room/T100k_1/run_keep_frustum.bin",
+   "frustum_numpy_agreement": 1.0,
+   "frustum_kept_share": 0.48398010587431695,
+   "frustum_kept_share_by_shell": {
+    "1.25": 0.4116611168032787,
+    "1.75": 0.5562990949453552
+   },
+   "oracle_kept_share": 0.14292499146174864,
+   "visible_outside_frustum_share": 0.0,
+   "mean_ns": {
+    "full": {
+     "gpu": 17594.75,
+     "pick": 0.0,
+     "submit": 140.7470703125,
+     "frame": 17735.4970703125
+    },
+    "full_b": {
+     "gpu": 17593.75,
+     "pick": 0.0,
+     "submit": 138.31787109375,
+     "frame": 17732.06787109375
+    },
+    "frustum": {
+     "gpu": 8815.0,
+     "pick": 7180.18798828125,
+     "submit": 418.5302734375,
+     "frame": 16413.71826171875
+    },
+    "frustum_tree": {
+     "gpu": 8818.5,
+     "pick": 16113.7939453125,
+     "submit": 420.21484375,
+     "frame": 25352.5087890625
+    },
+    "oracle": {
+     "gpu": 5026.0,
+     "pick": 868.34716796875,
+     "submit": 346.484375,
+     "frame": 6240.83154296875
+    }
+   },
+   "oracle_over_frustum": 0.38022046214379496
+  },
+  "T100k_2": {
+   "tier": "T100k",
+   "oracle_keep": "03_room/T100k_2/oracle_keep.bin",
+   "frustum_keep": "03_room/T100k_2/run_keep_frustum.bin",
+   "frustum_numpy_agreement": 1.0,
+   "frustum_kept_share": 0.5594193611987381,
+   "frustum_kept_share_by_shell": {
+    "1.25": 0.4269518927444795,
+    "1.75": 0.6918868296529969
+   },
+   "oracle_kept_share": 0.1957068217665615,
+   "visible_outside_frustum_share": 0.0,
+   "mean_ns": {
+    "full": {
+     "gpu": 23822.0,
+     "pick": 0.0,
+     "submit": 141.80908203125,
+     "frame": 23963.80908203125
+    },
+    "full_b": {
+     "gpu": 23813.125,
+     "pick": 0.0,
+     "submit": 139.6240234375,
+     "frame": 23952.7490234375
+    },
+    "frustum": {
+     "gpu": 14408.25,
+     "pick": 10041.95556640625,
+     "submit": 500.28076171875,
+     "frame": 24950.486328125
+    },
+    "frustum_tree": {
+     "gpu": 14402.25,
+     "pick": 25424.69482421875,
+     "submit": 528.47900390625,
+     "frame": 40355.423828125
+    },
+    "oracle": {
+     "gpu": 7520.75,
+     "pick": 1162.939453125,
+     "submit": 415.75927734375,
+     "frame": 9099.44873046875
+    }
+   },
+   "oracle_over_frustum": 0.36470025516943755
+  },
+  "T250k_3": {
+   "tier": "T250k",
+   "oracle_keep": "03_room/T250k_3/oracle_keep.bin",
+   "frustum_keep": "03_room/T250k_3/run_keep_frustum.bin",
+   "frustum_numpy_agreement": 1.0,
+   "frustum_kept_share": 0.7803278446647781,
+   "frustum_kept_share_by_shell": {
+    "1.25": 0.7351766603714196,
+    "1.75": 0.8254790289581366
+   },
+   "oracle_kept_share": 0.26631600173119296,
+   "visible_outside_frustum_share": 0.0,
+   "mean_ns": {
+    "full": {
+     "gpu": 40702.625,
+     "pick": 0.0,
+     "submit": 143.3837890625,
+     "frame": 40846.0087890625
+    },
+    "full_b": {
+     "gpu": 40730.75,
+     "pick": 0.0,
+     "submit": 142.81005859375,
+     "frame": 40873.56005859375
+    },
+    "frustum": {
+     "gpu": 33767.75,
+     "pick": 19691.6259765625,
+     "submit": 549.64599609375,
+     "frame": 54009.02197265625
+    },
+    "frustum_tree": {
+     "gpu": 33787.75,
+     "pick": 60749.8779296875,
+     "submit": 600.30517578125,
+     "frame": 95137.93310546875
+    },
+    "oracle": {
+     "gpu": 15360.875,
+     "pick": 2042.9931640625,
+     "submit": 599.7802734375,
+     "frame": 18003.6484375
+    }
+   },
+   "oracle_over_frustum": 0.3333452038182604
+  },
+  "T250k_2": {
+   "tier": "T250k",
+   "oracle_keep": "03_room/T250k_2/oracle_keep.bin",
+   "frustum_keep": "03_room/T250k_2/run_keep_frustum.bin",
+   "frustum_numpy_agreement": 1.0,
+   "frustum_kept_share": 0.6652472213763703,
+   "frustum_kept_share_by_shell": {
+    "1.25": 0.6124724040803897,
+    "1.75": 0.7180220386723508
+   },
+   "oracle_kept_share": 0.17094244823386115,
+   "visible_outside_frustum_share": 0.0,
+   "mean_ns": {
+    "full": {
+     "gpu": 40407.875,
+     "pick": 0.0,
+     "submit": 143.45703125,
+     "frame": 40551.33203125
+    },
+    "full_b": {
+     "gpu": 40382.75,
+     "pick": 0.0,
+     "submit": 141.455078125,
+     "frame": 40524.205078125
+    },
+    "frustum": {
+     "gpu": 27209.0,
+     "pick": 18412.36572265625,
+     "submit": 621.0693359375,
+     "frame": 46242.43505859375
+    },
+    "frustum_tree": {
+     "gpu": 27185.25,
+     "pick": 56157.33642578125,
+     "submit": 673.20556640625,
+     "frame": 84015.7919921875
+    },
+    "oracle": {
+     "gpu": 11699.0,
+     "pick": 2031.50634765625,
+     "submit": 612.63427734375,
+     "frame": 14343.140625
+    }
+   },
+   "oracle_over_frustum": 0.3101726932594665
+  },
+  "T250k_1": {
+   "tier": "T250k",
+   "oracle_keep": "03_room/T250k_1/oracle_keep.bin",
+   "frustum_keep": "03_room/T250k_1/run_keep_frustum.bin",
+   "frustum_numpy_agreement": 1.0,
+   "frustum_kept_share": 0.4461679864253394,
+   "frustum_kept_share_by_shell": {
+    "1.25": 0.33971059577677226,
+    "1.75": 0.5526253770739065
+   },
+   "oracle_kept_share": 0.1562358597285068,
+   "visible_outside_frustum_share": 0.0,
+   "mean_ns": {
+    "full": {
+     "gpu": 40750.625,
+     "pick": 0.0,
+     "submit": 143.603515625,
+     "frame": 40894.228515625
+    },
+    "full_b": {
+     "gpu": 40761.375,
+     "pick": 0.0,
+     "submit": 142.8466796875,
+     "frame": 40904.2216796875
+    },
+    "frustum": {
+     "gpu": 18941.25,
+     "pick": 15912.9638671875,
+     "submit": 679.11376953125,
+     "frame": 35533.32763671875
+    },
+    "frustum_tree": {
+     "gpu": 18957.5,
+     "pick": 38981.3720703125,
+     "submit": 712.4267578125,
+     "frame": 58651.298828125
+    },
+    "oracle": {
+     "gpu": 9216.0,
+     "pick": 1990.087890625,
+     "submit": 480.8349609375,
+     "frame": 11686.9228515625
+    }
+   },
+   "oracle_over_frustum": 0.3289003205960843
+  },
+  "T500k_3": {
+   "tier": "T500k",
+   "oracle_keep": "03_room/T500k_3/oracle_keep.bin",
+   "frustum_keep": "03_room/T500k_3/run_keep_frustum.bin",
+   "frustum_numpy_agreement": 1.0,
+   "frustum_kept_share": 0.7175721801680406,
+   "frustum_kept_share_by_shell": {
+    "1.25": 0.6270460129993659,
+    "1.75": 0.8080983473367153
+   },
+   "oracle_kept_share": 0.20749073597019657,
+   "visible_outside_frustum_share": 0.0,
+   "mean_ns": {
+    "full": {
+     "gpu": 78378.875,
+     "pick": 0.0,
+     "submit": 147.8515625,
+     "frame": 78526.7265625
+    },
+    "full_b": {
+     "gpu": 78421.0,
+     "pick": 0.0,
+     "submit": 146.2646484375,
+     "frame": 78567.2646484375
+    },
+    "frustum": {
+     "gpu": 57698.125,
+     "pick": 37269.29931640625,
+     "submit": 910.19287109375,
+     "frame": 95877.6171875
+    },
+    "frustum_tree": {
+     "gpu": 57723.375,
+     "pick": 161746.8505625,
+     "submit": 1059.33837890625,
+     "frame": 220529.56394140626
+    },
+    "oracle": {
+     "gpu": 21665.5,
+     "pick": 4038.8427734375,
+     "submit": 1031.6162109375,
+     "frame": 26735.958984375
+    }
+   },
+   "oracle_over_frustum": 0.2788550630340518
+  },
+  "T500k_1": {
+   "tier": "T500k",
+   "oracle_keep": "03_room/T500k_1/oracle_keep.bin",
+   "frustum_keep": "03_room/T500k_1/run_keep_frustum.bin",
+   "frustum_numpy_agreement": 1.0,
+   "frustum_kept_share": 0.6058582621082621,
+   "frustum_kept_share_by_shell": {
+    "1.25": 0.49115127413738524,
+    "1.75": 0.720565250079139
+   },
+   "oracle_kept_share": 0.13221401155428933,
+   "visible_outside_frustum_share": 0.0,
+   "mean_ns": {
+    "full": {
+     "gpu": 78389.875,
+     "pick": 0.0,
+     "submit": 148.47412109375,
+     "frame": 78538.34912109375
+    },
+    "full_b": {
+     "gpu": 78448.5,
+     "pick": 0.0,
+     "submit": 146.30126953125,
+     "frame": 78594.80126953125
+    },
+    "frustum": {
+     "gpu": 48403.5,
+     "pick": 34884.2041015625,
+     "submit": 983.99658203125,
+     "frame": 84271.70068359375
+    },
+    "frustum_tree": {
+     "gpu": 48439.125,
+     "pick": 142921.28909765626,
+     "submit": 1162.65869140625,
+     "frame": 192523.0727890625
+    },
+    "oracle": {
+     "gpu": 13603.375,
+     "pick": 3837.24365234375,
+     "submit": 813.5498046875,
+     "frame": 18254.16845703125
+    }
+   },
+   "oracle_over_frustum": 0.216610894392274
+  },
+  "T500k_2": {
+   "tier": "T500k",
+   "oracle_keep": "03_room/T500k_2/oracle_keep.bin",
+   "frustum_keep": "03_room/T500k_2/run_keep_frustum.bin",
+   "frustum_numpy_agreement": 1.0,
+   "frustum_kept_share": 0.5168418402525766,
+   "frustum_kept_share_by_shell": {
+    "1.25": 0.39290218101320945,
+    "1.75": 0.6407814994919436
+   },
+   "oracle_kept_share": 0.16475427311656263,
+   "visible_outside_frustum_share": 0.0,
+   "mean_ns": {
+    "full": {
+     "gpu": 86059.0,
+     "pick": 0.0,
+     "submit": 147.119140625,
+     "frame": 86206.119140625
+    },
+    "full_b": {
+     "gpu": 86111.75,
+     "pick": 0.0,
+     "submit": 148.22998046875,
+     "frame": 86259.97998046875
+    },
+    "frustum": {
+     "gpu": 46375.0,
+     "pick": 35903.1494140625,
+     "submit": 1146.15478515625,
+     "frame": 83424.30419921875
+    },
+    "frustum_tree": {
+     "gpu": 46368.125,
+     "pick": 138359.10646875,
+     "submit": 1278.06396484375,
+     "frame": 186005.29543359374
+    },
+    "oracle": {
+     "gpu": 18374.0,
+     "pick": 4380.11474609375,
+     "submit": 1003.662109375,
+     "frame": 23757.77685546875
+    }
+   },
+   "oracle_over_frustum": 0.28478243940440606
+  }
+ },
+ "room_min": 0.02,
+ "room_problems": [],
+ "baseline_guard_problems": []
+}

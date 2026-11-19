@@ -1,0 +1,1179 @@
+{
+  "fingerprint": "bc7f0ab0ccd2c80e",
+  "config_fingerprint": "63e98fce619c7ce9",
+  "stages": {
+    "source": {
+      "outputs": {
+        "meshes": {
+          "T100k_3": {
+            "triangles": 86431,
+            "tier": "T100k",
+            "fovy": 45.0,
+            "rig_centre": [
+              0.831250012,
+              0.5,
+              0.897623479
+            ],
+            "distances": [
+              7.9432435,
+              15.886487,
+              31.772974
+            ],
+            "mesh_args": [
+              "--mesh",
+              "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\95_occlusion_mesh_size_tiers\\full\\04_merge\\T100k_3.obj"
+            ]
+          },
+          "T100k_1": {
+            "triangles": 92507,
+            "tier": "T100k",
+            "fovy": 45.0,
+            "rig_centre": [
+              1.04999995,
+              0.5,
+              0.490914166
+            ],
+            "distances": [
+              7.58688927,
+              15.1737785,
+              30.3475571
+            ],
+            "mesh_args": [
+              "--mesh",
+              "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\95_occlusion_mesh_size_tiers\\full\\04_merge\\T100k_1.obj"
+            ]
+          },
+          "T100k_2": {
+            "triangles": 120414,
+            "tier": "T100k",
+            "fovy": 45.0,
+            "rig_centre": [
+              0.925714493,
+              0.5,
+              0.799370766
+            ],
+            "distances": [
+              7.94150734,
+              15.8830147,
+              31.7660294
+            ],
+            "mesh_args": [
+              "--mesh",
+              "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\95_occlusion_mesh_size_tiers\\full\\04_merge\\T100k_2.obj"
+            ]
+          },
+          "T250k_3": {
+            "triangles": 202027,
+            "tier": "T250k",
+            "fovy": 45.0,
+            "rig_centre": [
+              2.01646638,
+              0.5,
+              1.60000002
+            ],
+            "distances": [
+              15.7601528,
+              31.5203056,
+              63.0406113
+            ],
+            "mesh_args": [
+              "--mesh",
+              "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\95_occlusion_mesh_size_tiers\\full\\04_merge\\T250k_3.obj"
+            ]
+          },
+          "T250k_2": {
+            "triangles": 208739,
+            "tier": "T250k",
+            "fovy": 45.0,
+            "rig_centre": [
+              1.51589644,
+              0.5,
+              1.36745358
+            ],
+            "distances": [
+              12.6326571,
+              25.2653141,
+              50.5306282
+            ],
+            "mesh_args": [
+              "--mesh",
+              "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\95_occlusion_mesh_size_tiers\\full\\04_merge\\T250k_2.obj"
+            ]
+          },
+          "T250k_1": {
+            "triangles": 210815,
+            "tier": "T250k",
+            "fovy": 45.0,
+            "rig_centre": [
+              1.04999995,
+              0.5,
+              0.832540572
+            ],
+            "distances": [
+              8.59609127,
+              17.1921825,
+              34.3843651
+            ],
+            "mesh_args": [
+              "--mesh",
+              "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\95_occlusion_mesh_size_tiers\\full\\04_merge\\T250k_1.obj"
+            ]
+          },
+          "T500k_3": {
+            "triangles": 402375,
+            "tier": "T500k",
+            "fovy": 45.0,
+            "rig_centre": [
+              2.1500001,
+              0.5,
+              2.02765393
+            ],
+            "distances": [
+              18.0144157,
+              36.0288315,
+              72.057663
+            ],
+            "mesh_args": [
+              "--mesh",
+              "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\95_occlusion_mesh_size_tiers\\full\\04_merge\\T500k_3.obj"
+            ]
+          },
+          "T500k_1": {
+            "triangles": 403068,
+            "tier": "T500k",
+            "fovy": 45.0,
+            "rig_centre": [
+              2.1500001,
+              0.5,
+              1.60000002
+            ],
+            "distances": [
+              16.3853474,
+              32.7706947,
+              65.5413895
+            ],
+            "mesh_args": [
+              "--mesh",
+              "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\95_occlusion_mesh_size_tiers\\full\\04_merge\\T500k_1.obj"
+            ]
+          },
+          "T500k_2": {
+            "triangles": 439678,
+            "tier": "T500k",
+            "fovy": 45.0,
+            "rig_centre": [
+              2.1500001,
+              0.5,
+              2.1500001
+            ],
+            "distances": [
+              18.5197735,
+              37.039547,
+              74.0790939
+            ],
+            "mesh_args": [
+              "--mesh",
+              "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\95_occlusion_mesh_size_tiers\\full\\04_merge\\T500k_2.obj"
+            ]
+          }
+        },
+        "order": [
+          "T100k_3",
+          "T100k_1",
+          "T100k_2",
+          "T250k_3",
+          "T250k_2",
+          "T250k_1",
+          "T500k_3",
+          "T500k_1",
+          "T500k_2"
+        ],
+        "prep": {
+          "T100k_3": {
+            "unit_radius": 3.97162175,
+            "cap_min_y": 0.722545477824895,
+            "covering_radius_rad": 0.48621442567157147,
+            "groups": "playground/_output/95_occlusion_mesh_size_tiers/full/07_prepare/T100k_3/groups.csv"
+          },
+          "T100k_1": {
+            "unit_radius": 3.79344463,
+            "cap_min_y": 0.7225454499123817,
+            "covering_radius_rad": 0.48621442567157147,
+            "groups": "playground/_output/95_occlusion_mesh_size_tiers/full/07_prepare/T100k_1/groups.csv"
+          },
+          "T100k_2": {
+            "unit_radius": 3.97075367,
+            "cap_min_y": 0.7225454566509116,
+            "covering_radius_rad": 0.48621442567157147,
+            "groups": "playground/_output/95_occlusion_mesh_size_tiers/full/07_prepare/T100k_2/groups.csv"
+          },
+          "T250k_3": {
+            "unit_radius": 7.88007641,
+            "cap_min_y": 0.7225454637308147,
+            "covering_radius_rad": 0.48621442567157147,
+            "groups": "playground/_output/95_occlusion_mesh_size_tiers/full/07_prepare/T250k_3/groups.csv"
+          },
+          "T250k_2": {
+            "unit_radius": 6.31632853,
+            "cap_min_y": 0.7225454484768673,
+            "covering_radius_rad": 0.48621442567157147,
+            "groups": "playground/_output/95_occlusion_mesh_size_tiers/full/07_prepare/T250k_2/groups.csv"
+          },
+          "T250k_1": {
+            "unit_radius": 4.29804564,
+            "cap_min_y": 0.7225454299714853,
+            "covering_radius_rad": 0.48621442567157147,
+            "groups": "playground/_output/95_occlusion_mesh_size_tiers/full/07_prepare/T250k_1/groups.csv"
+          },
+          "T500k_3": {
+            "unit_radius": 9.00720787,
+            "cap_min_y": 0.7225454524963889,
+            "covering_radius_rad": 0.48621442567157147,
+            "groups": "playground/_output/95_occlusion_mesh_size_tiers/full/07_prepare/T500k_3/groups.csv"
+          },
+          "T500k_1": {
+            "unit_radius": 8.19267368,
+            "cap_min_y": 0.7225454450218143,
+            "covering_radius_rad": 0.48621442567157147,
+            "groups": "playground/_output/95_occlusion_mesh_size_tiers/full/07_prepare/T500k_1/groups.csv"
+          },
+          "T500k_2": {
+            "unit_radius": 9.25988674,
+            "cap_min_y": 0.7225454598337553,
+            "covering_radius_rad": 0.48621442567157147,
+            "groups": "playground/_output/95_occlusion_mesh_size_tiers/full/07_prepare/T500k_2/groups.csv"
+          }
+        }
+      },
+      "seconds": 0.0,
+      "metrics": {},
+      "code_sha256": "46d6774702fd17ed03d27f5e66acba71c9927d787057f5c5a44b26e469924b8d",
+      "resume_sha256": "0bd6703471f916f63377ee3325f501effa62be2bc11006afc6de5e641324e52d",
+      "finished_utc": "2026-11-18T15:17:58+00:00",
+      "binaries": [],
+      "paused_s": 0.0
+    },
+    "tool": {
+      "outputs": {
+        "tool": "build-variants/x126/bin/nosp_x126_free_view.exe",
+        "self_check_log": "02_tool/self_check.log"
+      },
+      "seconds": 0.1,
+      "metrics": {},
+      "code_sha256": "46d6774702fd17ed03d27f5e66acba71c9927d787057f5c5a44b26e469924b8d",
+      "resume_sha256": "0bd6703471f916f63377ee3325f501effa62be2bc11006afc6de5e641324e52d",
+      "finished_utc": "2026-11-18T15:17:58+00:00",
+      "binaries": [
+        {
+          "path": "build-variants/x126/bin/nosp_x126_free_view.exe",
+          "sha256": "2b947ad6a03fda159ab2745aeb334c9f4f90af55aab35bd498604ec7016b33f7",
+          "stage": "tool"
+        }
+      ],
+      "paused_s": 0.0
+    },
+    "tree": {
+      "outputs": {
+        "trees": {
+          "T100k_3": {
+            "tree": "03_tree/T100k_3/tree.csv",
+            "removable": "03_tree/T100k_3/removable.bin",
+            "leaf_order": "03_tree/T100k_3/leaf_order.bin",
+            "tri_order": "03_tree/T100k_3/tree_tri_order.bin",
+            "groups": 1372,
+            "nodes": 2743,
+            "removable_share": 0.7762390670553936
+          },
+          "T100k_1": {
+            "tree": "03_tree/T100k_1/tree.csv",
+            "removable": "03_tree/T100k_1/removable.bin",
+            "leaf_order": "03_tree/T100k_1/leaf_order.bin",
+            "tri_order": "03_tree/T100k_1/tree_tri_order.bin",
+            "groups": 1464,
+            "nodes": 2927,
+            "removable_share": 0.7349726775956285
+          },
+          "T100k_2": {
+            "tree": "03_tree/T100k_2/tree.csv",
+            "removable": "03_tree/T100k_2/removable.bin",
+            "leaf_order": "03_tree/T100k_2/leaf_order.bin",
+            "tri_order": "03_tree/T100k_2/tree_tri_order.bin",
+            "groups": 1902,
+            "nodes": 3803,
+            "removable_share": 0.886435331230284
+          },
+          "T250k_3": {
+            "tree": "03_tree/T250k_3/tree.csv",
+            "removable": "03_tree/T250k_3/removable.bin",
+            "leaf_order": "03_tree/T250k_3/leaf_order.bin",
+            "tri_order": "03_tree/T250k_3/tree_tri_order.bin",
+            "groups": 3177,
+            "nodes": 6353,
+            "removable_share": 0.9301227573182247
+          },
+          "T250k_2": {
+            "tree": "03_tree/T250k_2/tree.csv",
+            "removable": "03_tree/T250k_2/removable.bin",
+            "leaf_order": "03_tree/T250k_2/leaf_order.bin",
+            "tri_order": "03_tree/T250k_2/tree_tri_order.bin",
+            "groups": 3284,
+            "nodes": 6567,
+            "removable_share": 0.8462241169305724
+          },
+          "T250k_1": {
+            "tree": "03_tree/T250k_1/tree.csv",
+            "removable": "03_tree/T250k_1/removable.bin",
+            "leaf_order": "03_tree/T250k_1/leaf_order.bin",
+            "tri_order": "03_tree/T250k_1/tree_tri_order.bin",
+            "groups": 3315,
+            "nodes": 6629,
+            "removable_share": 0.9092006033182504
+          },
+          "T500k_3": {
+            "tree": "03_tree/T500k_3/tree.csv",
+            "removable": "03_tree/T500k_3/removable.bin",
+            "leaf_order": "03_tree/T500k_3/leaf_order.bin",
+            "tri_order": "03_tree/T500k_3/tree_tri_order.bin",
+            "groups": 6308,
+            "nodes": 12615,
+            "removable_share": 0.7230500951173113
+          },
+          "T500k_1": {
+            "tree": "03_tree/T500k_1/tree.csv",
+            "removable": "03_tree/T500k_1/removable.bin",
+            "leaf_order": "03_tree/T500k_1/leaf_order.bin",
+            "tri_order": "03_tree/T500k_1/tree_tri_order.bin",
+            "groups": 6318,
+            "nodes": 12635,
+            "removable_share": 0.8406141183918961
+          },
+          "T500k_2": {
+            "tree": "03_tree/T500k_2/tree.csv",
+            "removable": "03_tree/T500k_2/removable.bin",
+            "leaf_order": "03_tree/T500k_2/leaf_order.bin",
+            "tri_order": "03_tree/T500k_2/tree_tri_order.bin",
+            "groups": 6889,
+            "nodes": 13777,
+            "removable_share": 0.8011322398025839
+          }
+        }
+      },
+      "seconds": 6.2,
+      "metrics": {},
+      "code_sha256": "46d6774702fd17ed03d27f5e66acba71c9927d787057f5c5a44b26e469924b8d",
+      "resume_sha256": "0bd6703471f916f63377ee3325f501effa62be2bc11006afc6de5e641324e52d",
+      "finished_utc": "2026-11-18T15:18:05+00:00",
+      "binaries": [
+        {
+          "path": "build-variants/x126/bin/nosp_x126_free_view.exe",
+          "sha256": "2b947ad6a03fda159ab2745aeb334c9f4f90af55aab35bd498604ec7016b33f7",
+          "stage": "tree"
+        }
+      ],
+      "paused_s": 0.0
+    },
+    "poses": {
+      "outputs": {
+        "poses": {
+          "T100k_3": {
+            "train": "04_poses/T100k_3/poses_train.csv",
+            "cal": "04_poses/T100k_3/poses_cal.csv",
+            "paths": "04_poses/T100k_3/paths.csv",
+            "train_count": 1200,
+            "cal_count": 300,
+            "path_rows": 1920
+          },
+          "T100k_1": {
+            "train": "04_poses/T100k_1/poses_train.csv",
+            "cal": "04_poses/T100k_1/poses_cal.csv",
+            "paths": "04_poses/T100k_1/paths.csv",
+            "train_count": 1200,
+            "cal_count": 300,
+            "path_rows": 1920
+          },
+          "T100k_2": {
+            "train": "04_poses/T100k_2/poses_train.csv",
+            "cal": "04_poses/T100k_2/poses_cal.csv",
+            "paths": "04_poses/T100k_2/paths.csv",
+            "train_count": 1200,
+            "cal_count": 300,
+            "path_rows": 1920
+          },
+          "T250k_3": {
+            "train": "04_poses/T250k_3/poses_train.csv",
+            "cal": "04_poses/T250k_3/poses_cal.csv",
+            "paths": "04_poses/T250k_3/paths.csv",
+            "train_count": 1200,
+            "cal_count": 300,
+            "path_rows": 1920
+          },
+          "T250k_2": {
+            "train": "04_poses/T250k_2/poses_train.csv",
+            "cal": "04_poses/T250k_2/poses_cal.csv",
+            "paths": "04_poses/T250k_2/paths.csv",
+            "train_count": 1200,
+            "cal_count": 300,
+            "path_rows": 1920
+          },
+          "T250k_1": {
+            "train": "04_poses/T250k_1/poses_train.csv",
+            "cal": "04_poses/T250k_1/poses_cal.csv",
+            "paths": "04_poses/T250k_1/paths.csv",
+            "train_count": 1200,
+            "cal_count": 300,
+            "path_rows": 1920
+          },
+          "T500k_3": {
+            "train": "04_poses/T500k_3/poses_train.csv",
+            "cal": "04_poses/T500k_3/poses_cal.csv",
+            "paths": "04_poses/T500k_3/paths.csv",
+            "train_count": 1200,
+            "cal_count": 300,
+            "path_rows": 1920
+          },
+          "T500k_1": {
+            "train": "04_poses/T500k_1/poses_train.csv",
+            "cal": "04_poses/T500k_1/poses_cal.csv",
+            "paths": "04_poses/T500k_1/paths.csv",
+            "train_count": 1200,
+            "cal_count": 300,
+            "path_rows": 1920
+          },
+          "T500k_2": {
+            "train": "04_poses/T500k_2/poses_train.csv",
+            "cal": "04_poses/T500k_2/poses_cal.csv",
+            "paths": "04_poses/T500k_2/paths.csv",
+            "train_count": 1200,
+            "cal_count": 300,
+            "path_rows": 1920
+          }
+        }
+      },
+      "seconds": 2.3,
+      "metrics": {},
+      "code_sha256": "46d6774702fd17ed03d27f5e66acba71c9927d787057f5c5a44b26e469924b8d",
+      "resume_sha256": "0bd6703471f916f63377ee3325f501effa62be2bc11006afc6de5e641324e52d",
+      "finished_utc": "2026-11-18T15:18:08+00:00",
+      "binaries": [],
+      "paused_s": 0.0
+    },
+    "labels": {
+      "outputs": {
+        "labels": {
+          "T100k_3": {
+            "cells": 1372,
+            "train": "05_labels/T100k_3/train_labels.bin",
+            "cal": "05_labels/T100k_3/cal_labels.bin"
+          },
+          "T100k_1": {
+            "cells": 1464,
+            "train": "05_labels/T100k_1/train_labels.bin",
+            "cal": "05_labels/T100k_1/cal_labels.bin"
+          },
+          "T100k_2": {
+            "cells": 1902,
+            "train": "05_labels/T100k_2/train_labels.bin",
+            "cal": "05_labels/T100k_2/cal_labels.bin"
+          },
+          "T250k_3": {
+            "cells": 3177,
+            "train": "05_labels/T250k_3/train_labels.bin",
+            "cal": "05_labels/T250k_3/cal_labels.bin"
+          },
+          "T250k_2": {
+            "cells": 3284,
+            "train": "05_labels/T250k_2/train_labels.bin",
+            "cal": "05_labels/T250k_2/cal_labels.bin"
+          },
+          "T250k_1": {
+            "cells": 3315,
+            "train": "05_labels/T250k_1/train_labels.bin",
+            "cal": "05_labels/T250k_1/cal_labels.bin"
+          },
+          "T500k_3": {
+            "cells": 6308,
+            "train": "05_labels/T500k_3/train_labels.bin",
+            "cal": "05_labels/T500k_3/cal_labels.bin"
+          },
+          "T500k_1": {
+            "cells": 6318,
+            "train": "05_labels/T500k_1/train_labels.bin",
+            "cal": "05_labels/T500k_1/cal_labels.bin"
+          },
+          "T500k_2": {
+            "cells": 6889,
+            "train": "05_labels/T500k_2/train_labels.bin",
+            "cal": "05_labels/T500k_2/cal_labels.bin"
+          }
+        }
+      },
+      "seconds": 56.2,
+      "metrics": {},
+      "code_sha256": "46d6774702fd17ed03d27f5e66acba71c9927d787057f5c5a44b26e469924b8d",
+      "resume_sha256": "0bd6703471f916f63377ee3325f501effa62be2bc11006afc6de5e641324e52d",
+      "finished_utc": "2026-11-18T15:19:05+00:00",
+      "binaries": [
+        {
+          "path": "build-variants/x126/bin/nosp_x126_free_view.exe",
+          "sha256": "2b947ad6a03fda159ab2745aeb334c9f4f90af55aab35bd498604ec7016b33f7",
+          "stage": "labels"
+        }
+      ],
+      "paused_s": 0.0
+    },
+    "buckets": {
+      "outputs": {
+        "buckets": {
+          "T100k_3": {
+            "buckets": "06_buckets/T100k_3/buckets.bin",
+            "bucket_ranges": "06_buckets/T100k_3/bucket_ranges.bin",
+            "bucket_centres": "06_buckets/T100k_3/buckets.csv",
+            "constant": "06_buckets/T100k_3/constant.bin",
+            "cells": 1372,
+            "empty_buckets": 0,
+            "bucket_drawn_share": 0.30884429664723034,
+            "constant_drawn_share": 0.22376093294460642
+          },
+          "T100k_1": {
+            "buckets": "06_buckets/T100k_1/buckets.bin",
+            "bucket_ranges": "06_buckets/T100k_1/bucket_ranges.bin",
+            "bucket_centres": "06_buckets/T100k_1/buckets.csv",
+            "constant": "06_buckets/T100k_1/constant.bin",
+            "cells": 1464,
+            "empty_buckets": 0,
+            "bucket_drawn_share": 0.41651724726775957,
+            "constant_drawn_share": 0.2650273224043716
+          },
+          "T100k_2": {
+            "buckets": "06_buckets/T100k_2/buckets.bin",
+            "bucket_ranges": "06_buckets/T100k_2/bucket_ranges.bin",
+            "bucket_centres": "06_buckets/T100k_2/buckets.csv",
+            "constant": "06_buckets/T100k_2/constant.bin",
+            "cells": 1902,
+            "empty_buckets": 0,
+            "bucket_drawn_share": 0.5352507229232387,
+            "constant_drawn_share": 0.11356466876971609
+          },
+          "T250k_3": {
+            "buckets": "06_buckets/T250k_3/buckets.bin",
+            "bucket_ranges": "06_buckets/T250k_3/bucket_ranges.bin",
+            "bucket_centres": "06_buckets/T250k_3/buckets.csv",
+            "constant": "06_buckets/T250k_3/constant.bin",
+            "cells": 3177,
+            "empty_buckets": 0,
+            "bucket_drawn_share": 0.38479697828139753,
+            "constant_drawn_share": 0.06987724268177525
+          },
+          "T250k_2": {
+            "buckets": "06_buckets/T250k_2/buckets.bin",
+            "bucket_ranges": "06_buckets/T250k_2/bucket_ranges.bin",
+            "bucket_centres": "06_buckets/T250k_2/buckets.csv",
+            "constant": "06_buckets/T250k_2/constant.bin",
+            "cells": 3284,
+            "empty_buckets": 0,
+            "bucket_drawn_share": 0.41367710870889157,
+            "constant_drawn_share": 0.15377588306942752
+          },
+          "T250k_1": {
+            "buckets": "06_buckets/T250k_1/buckets.bin",
+            "bucket_ranges": "06_buckets/T250k_1/bucket_ranges.bin",
+            "bucket_centres": "06_buckets/T250k_1/buckets.csv",
+            "constant": "06_buckets/T250k_1/constant.bin",
+            "cells": 3315,
+            "empty_buckets": 0,
+            "bucket_drawn_share": 0.42908182503770737,
+            "constant_drawn_share": 0.09079939668174962
+          },
+          "T500k_3": {
+            "buckets": "06_buckets/T500k_3/buckets.bin",
+            "bucket_ranges": "06_buckets/T500k_3/bucket_ranges.bin",
+            "bucket_centres": "06_buckets/T500k_3/buckets.csv",
+            "constant": "06_buckets/T500k_3/constant.bin",
+            "cells": 6308,
+            "empty_buckets": 0,
+            "bucket_drawn_share": 0.44649403535193405,
+            "constant_drawn_share": 0.27694990488268867
+          },
+          "T500k_1": {
+            "buckets": "06_buckets/T500k_1/buckets.bin",
+            "bucket_ranges": "06_buckets/T500k_1/bucket_ranges.bin",
+            "bucket_centres": "06_buckets/T500k_1/buckets.csv",
+            "constant": "06_buckets/T500k_1/constant.bin",
+            "cells": 6318,
+            "empty_buckets": 0,
+            "bucket_drawn_share": 0.36899533080088637,
+            "constant_drawn_share": 0.15938588160810382
+          },
+          "T500k_2": {
+            "buckets": "06_buckets/T500k_2/buckets.bin",
+            "bucket_ranges": "06_buckets/T500k_2/bucket_ranges.bin",
+            "bucket_centres": "06_buckets/T500k_2/buckets.csv",
+            "constant": "06_buckets/T500k_2/constant.bin",
+            "cells": 6889,
+            "empty_buckets": 0,
+            "bucket_drawn_share": 0.4592194077514879,
+            "constant_drawn_share": 0.19886776019741617
+          }
+        }
+      },
+      "seconds": 0.9,
+      "metrics": {},
+      "code_sha256": "46d6774702fd17ed03d27f5e66acba71c9927d787057f5c5a44b26e469924b8d",
+      "resume_sha256": "0bd6703471f916f63377ee3325f501effa62be2bc11006afc6de5e641324e52d",
+      "finished_utc": "2026-11-18T15:19:06+00:00",
+      "binaries": [],
+      "paused_s": 0.0
+    },
+    "train": {
+      "outputs": {
+        "nets": {
+          "T100k_3": {
+            "1337": {
+              "onnx": "07_train/T100k_3/seed1337/mask_net_seed1337.onnx",
+              "keep_cal": "07_train/T100k_3/seed1337/keep_cal.bin",
+              "tau_json": "07_train/T100k_3/seed1337/tau.json",
+              "tau": 0.0001,
+              "hole_share": 0.0010043762106320396,
+              "budget_met": false,
+              "best_step": 190,
+              "val_loss": 0.13653790950775146,
+              "epochs_run": 200,
+              "torch_version": "2.8.0+cu126",
+              "device": "cuda",
+              "device_name": "NVIDIA GeForce RTX 3080 Laptop GPU",
+              "torch_build": "torch 2.8.0+cu126 (cuda 12.6)",
+              "cpu_fallback": false,
+              "precision": "fp32",
+              "train_seconds": 1.980685500000007
+            },
+            "2024": {
+              "onnx": "07_train/T100k_3/seed2024/mask_net_seed2024.onnx",
+              "keep_cal": "07_train/T100k_3/seed2024/keep_cal.bin",
+              "tau_json": "07_train/T100k_3/seed2024/tau.json",
+              "tau": 0.0001,
+              "hole_share": 0.0010043762106320396,
+              "budget_met": false,
+              "best_step": 197,
+              "val_loss": 0.112198606133461,
+              "epochs_run": 200,
+              "torch_version": "2.8.0+cu126",
+              "device": "cuda",
+              "device_name": "NVIDIA GeForce RTX 3080 Laptop GPU",
+              "torch_build": "torch 2.8.0+cu126 (cuda 12.6)",
+              "cpu_fallback": false,
+              "precision": "fp32",
+              "train_seconds": 1.8204699000000062
+            },
+            "7": {
+              "onnx": "07_train/T100k_3/seed7/mask_net_seed7.onnx",
+              "keep_cal": "07_train/T100k_3/seed7/keep_cal.bin",
+              "tau_json": "07_train/T100k_3/seed7/tau.json",
+              "tau": 0.00019198023073840886,
+              "hole_share": 0.000932635052729751,
+              "budget_met": true,
+              "best_step": 154,
+              "val_loss": 0.13008251786231995,
+              "epochs_run": 169,
+              "torch_version": "2.8.0+cu126",
+              "device": "cuda",
+              "device_name": "NVIDIA GeForce RTX 3080 Laptop GPU",
+              "torch_build": "torch 2.8.0+cu126 (cuda 12.6)",
+              "cpu_fallback": false,
+              "precision": "fp32",
+              "train_seconds": 1.549278000000001
+            }
+          },
+          "T100k_1": {
+            "1337": {
+              "onnx": "07_train/T100k_1/seed1337/mask_net_seed1337.onnx",
+              "keep_cal": "07_train/T100k_1/seed1337/keep_cal.bin",
+              "tau_json": "07_train/T100k_1/seed1337/tau.json",
+              "tau": 0.0001,
+              "hole_share": 0.0014365001632386549,
+              "budget_met": false,
+              "best_step": 198,
+              "val_loss": 0.28035077452659607,
+              "epochs_run": 200,
+              "torch_version": "2.8.0+cu126",
+              "device": "cuda",
+              "device_name": "NVIDIA GeForce RTX 3080 Laptop GPU",
+              "torch_build": "torch 2.8.0+cu126 (cuda 12.6)",
+              "cpu_fallback": false,
+              "precision": "fp32",
+              "train_seconds": 1.8132051999999987
+            },
+            "2024": {
+              "onnx": "07_train/T100k_1/seed2024/mask_net_seed2024.onnx",
+              "keep_cal": "07_train/T100k_1/seed2024/keep_cal.bin",
+              "tau_json": "07_train/T100k_1/seed2024/tau.json",
+              "tau": 0.00019324891036376357,
+              "hole_share": 0.0009794319294809011,
+              "budget_met": true,
+              "best_step": 124,
+              "val_loss": 0.33242905139923096,
+              "epochs_run": 139,
+              "torch_version": "2.8.0+cu126",
+              "device": "cuda",
+              "device_name": "NVIDIA GeForce RTX 3080 Laptop GPU",
+              "torch_build": "torch 2.8.0+cu126 (cuda 12.6)",
+              "cpu_fallback": false,
+              "precision": "fp32",
+              "train_seconds": 1.283040100000008
+            },
+            "7": {
+              "onnx": "07_train/T100k_1/seed7/mask_net_seed7.onnx",
+              "keep_cal": "07_train/T100k_1/seed7/keep_cal.bin",
+              "tau_json": "07_train/T100k_1/seed7/tau.json",
+              "tau": 0.0001,
+              "hole_share": 0.001110022853411688,
+              "budget_met": false,
+              "best_step": 144,
+              "val_loss": 0.3168940842151642,
+              "epochs_run": 159,
+              "torch_version": "2.8.0+cu126",
+              "device": "cuda",
+              "device_name": "NVIDIA GeForce RTX 3080 Laptop GPU",
+              "torch_build": "torch 2.8.0+cu126 (cuda 12.6)",
+              "cpu_fallback": false,
+              "precision": "fp32",
+              "train_seconds": 1.441325599999999
+            }
+          },
+          "T100k_2": {
+            "1337": {
+              "onnx": "07_train/T100k_2/seed1337/mask_net_seed1337.onnx",
+              "keep_cal": "07_train/T100k_2/seed1337/keep_cal.bin",
+              "tau_json": "07_train/T100k_2/seed1337/tau.json",
+              "tau": 0.00820127222687006,
+              "hole_share": 0.0009898870993632618,
+              "budget_met": true,
+              "best_step": 198,
+              "val_loss": 0.3609560430049896,
+              "epochs_run": 200,
+              "torch_version": "2.8.0+cu126",
+              "device": "cuda",
+              "device_name": "NVIDIA GeForce RTX 3080 Laptop GPU",
+              "torch_build": "torch 2.8.0+cu126 (cuda 12.6)",
+              "cpu_fallback": false,
+              "precision": "fp32",
+              "train_seconds": 1.816619799999998
+            },
+            "2024": {
+              "onnx": "07_train/T100k_2/seed2024/mask_net_seed2024.onnx",
+              "keep_cal": "07_train/T100k_2/seed2024/keep_cal.bin",
+              "tau_json": "07_train/T100k_2/seed2024/tau.json",
+              "tau": 0.0019617287907749414,
+              "hole_share": 0.0009898870993632618,
+              "budget_met": true,
+              "best_step": 132,
+              "val_loss": 0.3277183473110199,
+              "epochs_run": 147,
+              "torch_version": "2.8.0+cu126",
+              "device": "cuda",
+              "device_name": "NVIDIA GeForce RTX 3080 Laptop GPU",
+              "torch_build": "torch 2.8.0+cu126 (cuda 12.6)",
+              "cpu_fallback": false,
+              "precision": "fp32",
+              "train_seconds": 1.3411357000000095
+            },
+            "7": {
+              "onnx": "07_train/T100k_2/seed7/mask_net_seed7.onnx",
+              "keep_cal": "07_train/T100k_2/seed7/keep_cal.bin",
+              "tau_json": "07_train/T100k_2/seed7/tau.json",
+              "tau": 0.005438630003482103,
+              "hole_share": 0.0009898870993632618,
+              "budget_met": true,
+              "best_step": 199,
+              "val_loss": 0.2403557151556015,
+              "epochs_run": 200,
+              "torch_version": "2.8.0+cu126",
+              "device": "cuda",
+              "device_name": "NVIDIA GeForce RTX 3080 Laptop GPU",
+              "torch_build": "torch 2.8.0+cu126 (cuda 12.6)",
+              "cpu_fallback": false,
+              "precision": "fp32",
+              "train_seconds": 1.8318079000000012
+            }
+          },
+          "T250k_3": {
+            "1337": {
+              "onnx": "07_train/T250k_3/seed1337/mask_net_seed1337.onnx",
+              "keep_cal": "07_train/T250k_3/seed1337/keep_cal.bin",
+              "tau_json": "07_train/T250k_3/seed1337/tau.json",
+              "tau": 0.0019302729051560163,
+              "hole_share": 0.0009946342101819134,
+              "budget_met": true,
+              "best_step": 194,
+              "val_loss": 0.3427242636680603,
+              "epochs_run": 200,
+              "torch_version": "2.8.0+cu126",
+              "device": "cuda",
+              "device_name": "NVIDIA GeForce RTX 3080 Laptop GPU",
+              "torch_build": "torch 2.8.0+cu126 (cuda 12.6)",
+              "cpu_fallback": false,
+              "precision": "fp32",
+              "train_seconds": 1.8012028999999927
+            },
+            "2024": {
+              "onnx": "07_train/T250k_3/seed2024/mask_net_seed2024.onnx",
+              "keep_cal": "07_train/T250k_3/seed2024/keep_cal.bin",
+              "tau_json": "07_train/T250k_3/seed2024/tau.json",
+              "tau": 0.0016790551599115133,
+              "hole_share": 0.0009946342101819134,
+              "budget_met": true,
+              "best_step": 199,
+              "val_loss": 0.33374691009521484,
+              "epochs_run": 200,
+              "torch_version": "2.8.0+cu126",
+              "device": "cuda",
+              "device_name": "NVIDIA GeForce RTX 3080 Laptop GPU",
+              "torch_build": "torch 2.8.0+cu126 (cuda 12.6)",
+              "cpu_fallback": false,
+              "precision": "fp32",
+              "train_seconds": 1.8160773999999975
+            },
+            "7": {
+              "onnx": "07_train/T250k_3/seed7/mask_net_seed7.onnx",
+              "keep_cal": "07_train/T250k_3/seed7/keep_cal.bin",
+              "tau_json": "07_train/T250k_3/seed7/tau.json",
+              "tau": 0.0016262641875073314,
+              "hole_share": 0.0009946342101819134,
+              "budget_met": true,
+              "best_step": 197,
+              "val_loss": 0.3501654863357544,
+              "epochs_run": 200,
+              "torch_version": "2.8.0+cu126",
+              "device": "cuda",
+              "device_name": "NVIDIA GeForce RTX 3080 Laptop GPU",
+              "torch_build": "torch 2.8.0+cu126 (cuda 12.6)",
+              "cpu_fallback": false,
+              "precision": "fp32",
+              "train_seconds": 1.8187654000000038
+            }
+          },
+          "T250k_2": {
+            "1337": {
+              "onnx": "07_train/T250k_2/seed1337/mask_net_seed1337.onnx",
+              "keep_cal": "07_train/T250k_2/seed1337/keep_cal.bin",
+              "tau_json": "07_train/T250k_2/seed1337/tau.json",
+              "tau": 0.00023175978276412934,
+              "hole_share": 0.0009922138772135328,
+              "budget_met": true,
+              "best_step": 197,
+              "val_loss": 0.2865622639656067,
+              "epochs_run": 200,
+              "torch_version": "2.8.0+cu126",
+              "device": "cuda",
+              "device_name": "NVIDIA GeForce RTX 3080 Laptop GPU",
+              "torch_build": "torch 2.8.0+cu126 (cuda 12.6)",
+              "cpu_fallback": false,
+              "precision": "fp32",
+              "train_seconds": 1.818175299999993
+            },
+            "2024": {
+              "onnx": "07_train/T250k_2/seed2024/mask_net_seed2024.onnx",
+              "keep_cal": "07_train/T250k_2/seed2024/keep_cal.bin",
+              "tau_json": "07_train/T250k_2/seed2024/tau.json",
+              "tau": 0.0007705894531682134,
+              "hole_share": 0.0009922138772135328,
+              "budget_met": true,
+              "best_step": 170,
+              "val_loss": 0.302124559879303,
+              "epochs_run": 185,
+              "torch_version": "2.8.0+cu126",
+              "device": "cuda",
+              "device_name": "NVIDIA GeForce RTX 3080 Laptop GPU",
+              "torch_build": "torch 2.8.0+cu126 (cuda 12.6)",
+              "cpu_fallback": false,
+              "precision": "fp32",
+              "train_seconds": 1.6848198999999937
+            },
+            "7": {
+              "onnx": "07_train/T250k_2/seed7/mask_net_seed7.onnx",
+              "keep_cal": "07_train/T250k_2/seed7/keep_cal.bin",
+              "tau_json": "07_train/T250k_2/seed7/tau.json",
+              "tau": 0.0020803308580070734,
+              "hole_share": 0.0009922138772135328,
+              "budget_met": true,
+              "best_step": 80,
+              "val_loss": 0.4044666588306427,
+              "epochs_run": 95,
+              "torch_version": "2.8.0+cu126",
+              "device": "cuda",
+              "device_name": "NVIDIA GeForce RTX 3080 Laptop GPU",
+              "torch_build": "torch 2.8.0+cu126 (cuda 12.6)",
+              "cpu_fallback": false,
+              "precision": "fp32",
+              "train_seconds": 0.881204100000005
+            }
+          },
+          "T250k_1": {
+            "1337": {
+              "onnx": "07_train/T250k_1/seed1337/mask_net_seed1337.onnx",
+              "keep_cal": "07_train/T250k_1/seed1337/keep_cal.bin",
+              "tau_json": "07_train/T250k_1/seed1337/tau.json",
+              "tau": 0.003404851071536541,
+              "hole_share": 0.0009899394525404608,
+              "budget_met": true,
+              "best_step": 189,
+              "val_loss": 0.3215561509132385,
+              "epochs_run": 200,
+              "torch_version": "2.8.0+cu126",
+              "device": "cuda",
+              "device_name": "NVIDIA GeForce RTX 3080 Laptop GPU",
+              "torch_build": "torch 2.8.0+cu126 (cuda 12.6)",
+              "cpu_fallback": false,
+              "precision": "fp32",
+              "train_seconds": 1.8178199000000035
+            },
+            "2024": {
+              "onnx": "07_train/T250k_1/seed2024/mask_net_seed2024.onnx",
+              "keep_cal": "07_train/T250k_1/seed2024/keep_cal.bin",
+              "tau_json": "07_train/T250k_1/seed2024/tau.json",
+              "tau": 0.0016434390563517809,
+              "hole_share": 0.0009899394525404608,
+              "budget_met": true,
+              "best_step": 194,
+              "val_loss": 0.3374387323856354,
+              "epochs_run": 200,
+              "torch_version": "2.8.0+cu126",
+              "device": "cuda",
+              "device_name": "NVIDIA GeForce RTX 3080 Laptop GPU",
+              "torch_build": "torch 2.8.0+cu126 (cuda 12.6)",
+              "cpu_fallback": false,
+              "precision": "fp32",
+              "train_seconds": 1.8206468000000058
+            },
+            "7": {
+              "onnx": "07_train/T250k_1/seed7/mask_net_seed7.onnx",
+              "keep_cal": "07_train/T250k_1/seed7/keep_cal.bin",
+              "tau_json": "07_train/T250k_1/seed7/tau.json",
+              "tau": 0.0026072938926517963,
+              "hole_share": 0.0009899394525404608,
+              "budget_met": true,
+              "best_step": 168,
+              "val_loss": 0.34979698061943054,
+              "epochs_run": 183,
+              "torch_version": "2.8.0+cu126",
+              "device": "cuda",
+              "device_name": "NVIDIA GeForce RTX 3080 Laptop GPU",
+              "torch_build": "torch 2.8.0+cu126 (cuda 12.6)",
+              "cpu_fallback": false,
+              "precision": "fp32",
+              "train_seconds": 1.6617241000000007
+            }
+          },
+          "T500k_3": {
+            "1337": {
+              "onnx": "07_train/T500k_3/seed1337/mask_net_seed1337.onnx",
+              "keep_cal": "07_train/T500k_3/seed1337/keep_cal.bin",
+              "tau_json": "07_train/T500k_3/seed1337/tau.json",
+              "tau": 0.0032151101622730494,
+              "hole_share": 0.0009942188017822292,
+              "budget_met": true,
+              "best_step": 198,
+              "val_loss": 0.2642360329627991,
+              "epochs_run": 200,
+              "torch_version": "2.8.0+cu126",
+              "device": "cuda",
+              "device_name": "NVIDIA GeForce RTX 3080 Laptop GPU",
+              "torch_build": "torch 2.8.0+cu126 (cuda 12.6)",
+              "cpu_fallback": false,
+              "precision": "fp32",
+              "train_seconds": 1.7404020000000031
+            },
+            "2024": {
+              "onnx": "07_train/T500k_3/seed2024/mask_net_seed2024.onnx",
+              "keep_cal": "07_train/T500k_3/seed2024/keep_cal.bin",
+              "tau_json": "07_train/T500k_3/seed2024/tau.json",
+              "tau": 0.00259750010445714,
+              "hole_share": 0.0009942188017822292,
+              "budget_met": true,
+              "best_step": 195,
+              "val_loss": 0.2931974530220032,
+              "epochs_run": 200,
+              "torch_version": "2.8.0+cu126",
+              "device": "cuda",
+              "device_name": "NVIDIA GeForce RTX 3080 Laptop GPU",
+              "torch_build": "torch 2.8.0+cu126 (cuda 12.6)",
+              "cpu_fallback": false,
+              "precision": "fp32",
+              "train_seconds": 1.7284288999999973
+            },
+            "7": {
+              "onnx": "07_train/T500k_3/seed7/mask_net_seed7.onnx",
+              "keep_cal": "07_train/T500k_3/seed7/keep_cal.bin",
+              "tau_json": "07_train/T500k_3/seed7/tau.json",
+              "tau": 0.0020644660107791424,
+              "hole_share": 0.0009942188017822292,
+              "budget_met": true,
+              "best_step": 199,
+              "val_loss": 0.25815027952194214,
+              "epochs_run": 200,
+              "torch_version": "2.8.0+cu126",
+              "device": "cuda",
+              "device_name": "NVIDIA GeForce RTX 3080 Laptop GPU",
+              "torch_build": "torch 2.8.0+cu126 (cuda 12.6)",
+              "cpu_fallback": false,
+              "precision": "fp32",
+              "train_seconds": 1.7488170999999966
+            }
+          },
+          "T500k_1": {
+            "1337": {
+              "onnx": "07_train/T500k_1/seed1337/mask_net_seed1337.onnx",
+              "keep_cal": "07_train/T500k_1/seed1337/keep_cal.bin",
+              "tau_json": "07_train/T500k_1/seed1337/tau.json",
+              "tau": 0.00016917572065722197,
+              "hole_share": 0.0009974210824265188,
+              "budget_met": true,
+              "best_step": 189,
+              "val_loss": 0.2717992663383484,
+              "epochs_run": 200,
+              "torch_version": "2.8.0+cu126",
+              "device": "cuda",
+              "device_name": "NVIDIA GeForce RTX 3080 Laptop GPU",
+              "torch_build": "torch 2.8.0+cu126 (cuda 12.6)",
+              "cpu_fallback": false,
+              "precision": "fp32",
+              "train_seconds": 1.7187750999999878
+            },
+            "2024": {
+              "onnx": "07_train/T500k_1/seed2024/mask_net_seed2024.onnx",
+              "keep_cal": "07_train/T500k_1/seed2024/keep_cal.bin",
+              "tau_json": "07_train/T500k_1/seed2024/tau.json",
+              "tau": 0.0004478626069612801,
+              "hole_share": 0.0009974210824265188,
+              "budget_met": true,
+              "best_step": 124,
+              "val_loss": 0.33446839451789856,
+              "epochs_run": 139,
+              "torch_version": "2.8.0+cu126",
+              "device": "cuda",
+              "device_name": "NVIDIA GeForce RTX 3080 Laptop GPU",
+              "torch_build": "torch 2.8.0+cu126 (cuda 12.6)",
+              "cpu_fallback": false,
+              "precision": "fp32",
+              "train_seconds": 1.1966197999999935
+            },
+            "7": {
+              "onnx": "07_train/T500k_1/seed7/mask_net_seed7.onnx",
+              "keep_cal": "07_train/T500k_1/seed7/keep_cal.bin",
+              "tau_json": "07_train/T500k_1/seed7/tau.json",
+              "tau": 0.00011642427125480026,
+              "hole_share": 0.0009974210824265188,
+              "budget_met": true,
+              "best_step": 197,
+              "val_loss": 0.2707677185535431,
+              "epochs_run": 200,
+              "torch_version": "2.8.0+cu126",
+              "device": "cuda",
+              "device_name": "NVIDIA GeForce RTX 3080 Laptop GPU",
+              "torch_build": "torch 2.8.0+cu126 (cuda 12.6)",
+              "cpu_fallback": false,
+              "precision": "fp32",
+              "train_seconds": 1.7286088999999976
+            }
+          },
+          "T500k_2": {
+            "1337": {
+              "onnx": "07_train/T500k_2/seed1337/mask_net_seed1337.onnx",
+              "keep_cal": "07_train/T500k_2/seed1337/keep_cal.bin",
+              "tau_json": "07_train/T500k_2/seed1337/tau.json",
+              "tau": 0.00032803838257677853,
+              "hole_share": 0.0009965308737253022,
+              "budget_met": true,
+              "best_step": 161,
+              "val_loss": 0.331848680973053,
+              "epochs_run": 176,
+              "torch_version": "2.8.0+cu126",
+              "device": "cuda",
+              "device_name": "NVIDIA GeForce RTX 3080 Laptop GPU",
+              "torch_build": "torch 2.8.0+cu126 (cuda 12.6)",
+              "cpu_fallback": false,
+              "precision": "fp32",
+              "train_seconds": 1.5200115999999895
+            },
+            "2024": {
+              "onnx": "07_train/T500k_2/seed2024/mask_net_seed2024.onnx",
+              "keep_cal": "07_train/T500k_2/seed2024/keep_cal.bin",
+              "tau_json": "07_train/T500k_2/seed2024/tau.json",
+              "tau": 0.0003049823280889541,
+              "hole_share": 0.0009965308737253022,
+              "budget_met": true,
+              "best_step": 194,
+              "val_loss": 0.314393013715744,
+              "epochs_run": 200,
+              "torch_version": "2.8.0+cu126",
+              "device": "cuda",
+              "device_name": "NVIDIA GeForce RTX 3080 Laptop GPU",
+              "torch_build": "torch 2.8.0+cu126 (cuda 12.6)",
+              "cpu_fallback": false,
+              "precision": "fp32",
+              "train_seconds": 1.7231658000000039
+            },
+            "7": {
+              "onnx": "07_train/T500k_2/seed7/mask_net_seed7.onnx",
+              "keep_cal": "07_train/T500k_2/seed7/keep_cal.bin",
+              "tau_json": "07_train/T500k_2/seed7/tau.json",
+              "tau": 0.0004971042508259416,
+              "hole_share": 0.0009965308737253022,
+              "budget_met": true,
+              "best_step": 134,
+              "val_loss": 0.35337862372398376,
+              "epochs_run": 149,
+              "torch_version": "2.8.0+cu126",
+              "device": "cuda",
+              "device_name": "NVIDIA GeForce RTX 3080 Laptop GPU",
+              "torch_build": "torch 2.8.0+cu126 (cuda 12.6)",
+              "cpu_fallback": false,
+              "precision": "fp32",
+              "train_seconds": 1.323082400000004
+            }
+          }
+        },
+        "train_device": {
+          "device": "cuda",
+          "device_name": "NVIDIA GeForce RTX 3080 Laptop GPU",
+          "torch_build": "torch 2.8.0+cu126 (cuda 12.6)",
+          "cpu_fallback": false,
+          "precision": "fp32"
+        }
+      },
+      "seconds": 51.0,
+      "metrics": {},
+      "code_sha256": "46d6774702fd17ed03d27f5e66acba71c9927d787057f5c5a44b26e469924b8d",
+      "resume_sha256": "0bd6703471f916f63377ee3325f501effa62be2bc11006afc6de5e641324e52d",
+      "finished_utc": "2026-11-18T15:19:58+00:00",
+      "binaries": [],
+      "paused_s": 0.0
+    },
+    "guard": {
+      "outputs": {
+        "guard_report": "08_guard/guard_report.json"
+      },
+      "seconds": 0.6,
+      "metrics": {},
+      "code_sha256": "46d6774702fd17ed03d27f5e66acba71c9927d787057f5c5a44b26e469924b8d",
+      "resume_sha256": "0bd6703471f916f63377ee3325f501effa62be2bc11006afc6de5e641324e52d",
+      "finished_utc": "2026-11-18T15:19:58+00:00",
+      "binaries": [],
+      "paused_s": 0.0
+    },
+    "estimate": {
+      "outputs": {
+        "estimate_hours": 0.7130833777777777,
+        "quick_seconds": 2.005547,
+        "quick_units": 2160,
+        "full_units": 2764800
+      },
+      "seconds": 0.0,
+      "metrics": {},
+      "code_sha256": "46d6774702fd17ed03d27f5e66acba71c9927d787057f5c5a44b26e469924b8d",
+      "resume_sha256": "0bd6703471f916f63377ee3325f501effa62be2bc11006afc6de5e641324e52d",
+      "finished_utc": "2026-11-18T15:19:58+00:00",
+      "binaries": [],
+      "paused_s": 0.0
+    }
+  }
+}

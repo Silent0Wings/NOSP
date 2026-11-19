@@ -1,0 +1,84 @@
+{
+ "idea": "160_gpu_visibility_onion_cache",
+ "mode": "full",
+ "verdict": "PASS",
+ "passed": 3,
+ "total": 3,
+ "detail": "every tier must satisfy median_ratio_vs_live < 1 and ci_upper_vs_live < 1 and median_ratio_vs_whole < 1 and ci_upper_vs_whole < 1: 3/3 pass; Gate declared 2026-11-18 under the standard-gate authorisation and the owner's split decision: V2 alone, per tier, against the live culls and the whole mesh (plan_gpu_visibility_onion_cache.md); a reported variant is faster than the gated one: not a clean pass (T100k: V3 faster than V2; T250k: V3 faster than V2; T500k: V3 faster than V2). Host work (idea 149's tool, since 2026-11-18): the validity test and the decision to run the network run on the host; their time is measured per frame (host_decide_us) and is INSIDE the gated number: frame = max(GPU, host submit) + host decide, the rule of idea 145, for every arm.",
+ "stage_seconds": [
+  {
+   "stage": "source",
+   "seconds": 0.1,
+   "category": "data / inputs"
+  },
+  {
+   "stage": "tool",
+   "seconds": 0.8,
+   "category": "build / structure / search"
+  },
+  {
+   "stage": "labels",
+   "seconds": 23.4,
+   "category": "data / inputs"
+  },
+  {
+   "stage": "train",
+   "seconds": 81.0,
+   "category": "training"
+  },
+  {
+   "stage": "export",
+   "seconds": 0.1,
+   "category": "other"
+  },
+  {
+   "stage": "guard",
+   "seconds": 58.4,
+   "category": "other"
+  },
+  {
+   "stage": "estimate",
+   "seconds": 0.0,
+   "category": "other"
+  },
+  {
+   "stage": "timing",
+   "seconds": 2471.9,
+   "category": "timed work (draw / traversal / decision)"
+  },
+  {
+   "stage": "score",
+   "seconds": 21.2,
+   "category": "scoring / report"
+  },
+  {
+   "stage": "summary",
+   "seconds": 0.0,
+   "category": "scoring / report"
+  }
+ ],
+ "seconds_by_category": {
+  "data / inputs": 23.5,
+  "build / structure / search": 0.8,
+  "training": 81.0,
+  "other": 58.5,
+  "timed work (draw / traversal / decision)": 2471.9,
+  "scoring / report": 21.2
+ },
+ "seconds_total": 2656.9,
+ "flags": [],
+ "cause_first_guess": [],
+ "needs_agent_audit": false,
+ "causes_vocabulary": [
+  "inference",
+  "search",
+  "traversal",
+  "complexity",
+  "training_data",
+  "gate_baseline",
+  "harness_bug",
+  "no_headroom",
+  "external",
+  "other"
+ ]
+}

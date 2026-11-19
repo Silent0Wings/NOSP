@@ -1,0 +1,198 @@
+{
+  "idea": "156_structure_walk_time_check",
+  "verdict": "PASS",
+  "exit_code": 0,
+  "gate": "for every mesh x config unit (bunny at config A and at config B, dragon_res4 and dragon_res3 at config B): every one of the 7 structures is timed on every chosen view with the hits of the counted walk, and the A/A copy's pooled time is within 1 % of its reference",
+  "passed": 4,
+  "total": 4,
+  "key_metrics": {
+    "measure_seconds_bunny_A": 4.2,
+    "measure_seconds_bunny_B": 4.2,
+    "measure_seconds_dragon_res4_B": 4.3,
+    "measure_seconds_dragon_res3_B": 4.7,
+    "structures_not_timed_bunny_A": 0.0,
+    "views_missing_bunny_A": 0.0,
+    "hit_mismatch_bunny_A": 0.0,
+    "aa_abs_error_bunny_A": 0.001822449,
+    "counted_best_is_fastest_share_bunny_A": 0.583333,
+    "time_oracle_ratio_split_half_bunny_A": 1.000089,
+    "structures_not_timed_bunny_B": 0.0,
+    "views_missing_bunny_B": 0.0,
+    "hit_mismatch_bunny_B": 0.0,
+    "aa_abs_error_bunny_B": 0.008183162,
+    "counted_best_is_fastest_share_bunny_B": 0.166667,
+    "time_oracle_ratio_split_half_bunny_B": 0.995915,
+    "structures_not_timed_dragon_res4_B": 0.0,
+    "views_missing_dragon_res4_B": 0.0,
+    "hit_mismatch_dragon_res4_B": 0.0,
+    "aa_abs_error_dragon_res4_B": 0.003632197,
+    "counted_best_is_fastest_share_dragon_res4_B": 0.5,
+    "time_oracle_ratio_split_half_dragon_res4_B": 0.992689,
+    "structures_not_timed_dragon_res3_B": 0.0,
+    "views_missing_dragon_res3_B": 0.0,
+    "hit_mismatch_dragon_res3_B": 0.0,
+    "aa_abs_error_dragon_res3_B": 0.000644373,
+    "counted_best_is_fastest_share_dragon_res3_B": 0.75,
+    "time_oracle_ratio_split_half_dragon_res3_B": 0.99875
+  },
+  "mode": "quick",
+  "dataset": null,
+  "report": "06_summary/gate_summary.md",
+  "detail": "every mesh x config must satisfy structures_not_timed == 0 and views_missing == 0 and hit_mismatch == 0 and aa_abs_error <= 0.01: 4/4 pass; Gate DECLARED: confirmed by the owner 2026-11-18 (multiple choice) (plan_structure_walk_time_check.md section 3)",
+  "finished_utc": "2026-11-18T21:41:52+00:00",
+  "provenance": {
+    "thermal": {
+      "limit_c": 78.0,
+      "resume_c": 47.0,
+      "poll_s": 60.0,
+      "max_wait_s": 14400.0,
+      "checks": 6,
+      "paused_s": 0.0,
+      "pauses": []
+    },
+    "flow_sha256": "f96fa78c4c43c856dbe1f9eea7394150d03cf6f49374d9c7120f0e66a61ba52a",
+    "shared_sha256": "cc4dd83c21917a37c7971fbb2a0235e0b747b4ed21be475b9bc2ca023f39b4fb",
+    "imported_sha256": {
+      "tools/training/onnx_provenance.py": "11f699af2323b1e19f5441bb0b12eea45961380bf69e7267ae930e050cb8b56a"
+    },
+    "shared_scoped_sha256": "63ee9d6f20ff153f33d54e8c2e82dcf12a704ed5d10f1b959a384f4f73f0eedb",
+    "shared_modules": [
+      "flow_common.py",
+      "gate_spec.py",
+      "import_scan.py",
+      "pipeline.py",
+      "predict_onnx.py",
+      "stages.py",
+      "thermal.py"
+    ],
+    "git_commit": "30e0ff571fe2c8f0100e1d92d8559032e9bac832",
+    "git_dirty": true,
+    "hardware": {
+      "machine_id": "amd-5900hs-laptop",
+      "cpu": "AMD Ryzen 9 5900HS with Radeon Graphics",
+      "cores": 8,
+      "threads": 16,
+      "ram_gb": 31.4,
+      "os": "Microsoft Windows 11 Pro 10.0.26200",
+      "gpus": [
+        {
+          "name": "Meta Virtual Monitor",
+          "driver": "11.1.45.729"
+        },
+        {
+          "name": "NVIDIA GeForce RTX 3080 Laptop GPU",
+          "driver": "32.0.16.1088"
+        },
+        {
+          "name": "AMD Radeon(TM) Graphics",
+          "driver": "31.0.21924.61"
+        }
+      ],
+      "power_plan": "Turbo",
+      "battery_status": 2
+    },
+    "binaries": [
+      {
+        "path": "build-variants/x156/bin/nosp_x156_walk_time.exe",
+        "sha256": "1f1de1796f7d24d9d2b550bcf14ddb39b13fd445d5dc1784a706f0bbe8716265",
+        "stage": "build"
+      },
+      {
+        "path": "build/bin/nosp_datagen.exe",
+        "sha256": "425c141c75cae0891210c0655d7541c44fc77960fe026352b7f8d1ae41872875",
+        "stage": "poses"
+      },
+      {
+        "path": "build-variants/x156/bin/nosp_x156_walk_time.exe",
+        "sha256": "1f1de1796f7d24d9d2b550bcf14ddb39b13fd445d5dc1784a706f0bbe8716265",
+        "stage": "measure"
+      }
+    ],
+    "stages": [
+      {
+        "name": "build",
+        "status": "ran",
+        "code_sha256": "4d6a6f9a851231e270858130c5b02cb45d0ce16ae1a88734862b4d7b46e43ac0",
+        "resume_sha256": "49a651837d48ad1a4bfbf650a856e201b71836b927e0dbcd47a1f441a47a8828",
+        "finished_utc": "2026-11-18T21:41:22+00:00"
+      },
+      {
+        "name": "poses",
+        "status": "ran",
+        "code_sha256": "4d6a6f9a851231e270858130c5b02cb45d0ce16ae1a88734862b4d7b46e43ac0",
+        "resume_sha256": "49a651837d48ad1a4bfbf650a856e201b71836b927e0dbcd47a1f441a47a8828",
+        "finished_utc": "2026-11-18T21:41:23+00:00"
+      },
+      {
+        "name": "estimate",
+        "status": "ran",
+        "code_sha256": "4d6a6f9a851231e270858130c5b02cb45d0ce16ae1a88734862b4d7b46e43ac0",
+        "resume_sha256": "49a651837d48ad1a4bfbf650a856e201b71836b927e0dbcd47a1f441a47a8828",
+        "finished_utc": "2026-11-18T21:41:23+00:00"
+      },
+      {
+        "name": "measure",
+        "status": "ran",
+        "code_sha256": "4d6a6f9a851231e270858130c5b02cb45d0ce16ae1a88734862b4d7b46e43ac0",
+        "resume_sha256": "49a651837d48ad1a4bfbf650a856e201b71836b927e0dbcd47a1f441a47a8828",
+        "finished_utc": "2026-11-18T21:41:41+00:00"
+      },
+      {
+        "name": "score",
+        "status": "ran",
+        "code_sha256": "4d6a6f9a851231e270858130c5b02cb45d0ce16ae1a88734862b4d7b46e43ac0",
+        "resume_sha256": "49a651837d48ad1a4bfbf650a856e201b71836b927e0dbcd47a1f441a47a8828",
+        "finished_utc": "2026-11-18T21:41:42+00:00"
+      },
+      {
+        "name": "summary",
+        "status": "ran",
+        "code_sha256": "4d6a6f9a851231e270858130c5b02cb45d0ce16ae1a88734862b4d7b46e43ac0",
+        "resume_sha256": "49a651837d48ad1a4bfbf650a856e201b71836b927e0dbcd47a1f441a47a8828",
+        "finished_utc": "2026-11-18T21:41:43+00:00"
+      }
+    ],
+    "gate_spec": {
+      "quantifier": "every",
+      "unit": "mesh x config",
+      "criteria": [
+        {
+          "metric": "structures_not_timed",
+          "op": "==",
+          "threshold": 0
+        },
+        {
+          "metric": "views_missing",
+          "op": "==",
+          "threshold": 0
+        },
+        {
+          "metric": "hit_mismatch",
+          "op": "==",
+          "threshold": 0
+        },
+        {
+          "metric": "aa_abs_error",
+          "op": "<=",
+          "threshold": 0.01
+        }
+      ],
+      "quantifier_phrase": "for every mesh x config unit",
+      "at_least": null,
+      "required_units": [],
+      "min_units": 4,
+      "baseline": "none: a measurement check. The A/A copy (the same tree in other memory, timed in the same shuffled rounds) is the noise control",
+      "baseline_nested": false,
+      "model_scored": false,
+      "min_views_full": 300,
+      "min_seeds_full": 1,
+      "notes": "no network and no learned arm; the gate says the timing is usable, never that a structure wins. Whether the counted-best structure is the fastest, the correlation and the time headroom are findings, reported, never gated",
+      "describe": "every mesh x config: structures_not_timed == 0 and views_missing == 0 and hit_mismatch == 0 and aa_abs_error <= 0.01"
+    },
+    "units": {
+      "views": 12,
+      "seeds": null
+    },
+    "predictions": []
+  }
+}

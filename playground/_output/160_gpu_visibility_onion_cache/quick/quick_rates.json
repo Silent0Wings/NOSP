@@ -1,0 +1,13 @@
+{
+ "complete": true,
+ "train_s_per_row": 3.359702630575677e-07,
+ "guard_s_per_network": 3.009,
+ "tool_start_s": 3.0,
+ "timing_s_per_frame": 3.695023148148148e-05,
+ "quick_mesh_parts": {
+  "T100k_1": 1464
+ },
+ "quick_epochs": 20,
+ "quick_networks": 2,
+ "note": "timing_s_per_frame includes the hole audit and the warm cycles; measured on the quick mesh only"
+}

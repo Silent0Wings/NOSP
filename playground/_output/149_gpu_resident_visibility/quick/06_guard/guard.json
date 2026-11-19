@@ -1,0 +1,68 @@
+{
+ "T100k_1": {
+  "prior": {
+   "all": {
+    "hidden_share": 0.30601092896174864,
+    "wrong_hidden_share": 0.007696771631898842,
+    "never_visible_part_share": 0.30601092896174864
+   },
+   "occ": {
+    "hidden_share": 0.31584541387777065,
+    "wrong_hidden_share": 0.007696771631898842,
+    "never_visible_part_share": 0.30601092896174864
+   }
+  },
+  "1337": {
+   "all": {
+    "hidden_share": 0.4476257336571544,
+    "roundtrip_max_abs": 1.430511474609375e-06,
+    "infer_seconds": 0.009,
+    "device": "gpu (compute shader)",
+    "threshold": 0.9338014125823975,
+    "cut": -2.6466046706478488,
+    "held_hole_share": 0.011606242936990318,
+    "held_truly_hidden_share": 0.7929252681643392,
+    "calibration": {
+     "threshold": 0.9338014125823975,
+     "cut": -2.6466046706478488,
+     "cut_logit_target": -2.6466046571731567,
+     "hidden_share": 0.5645491803278688,
+     "wrong_hidden_share": 0.009704455227172474,
+     "visible_asked": 2267,
+     "asked": 14640,
+     "max_wrong_share": 0.01,
+     "poses": 10
+    },
+    "trained": true,
+    "prior_hidden_share": 0.30601092896174864,
+    "prior_wrong_hidden_share": 0.007696771631898842,
+    "beats_prior": false
+   },
+   "occ": {
+    "hidden_share": 0.4532979045440786,
+    "roundtrip_max_abs": 1.6689300537109375e-06,
+    "infer_seconds": 0.009,
+    "device": "gpu (compute shader)",
+    "threshold": 0.9329749941825867,
+    "cut": -2.633312628052279,
+    "held_hole_share": 0.01007910570843896,
+    "held_truly_hidden_share": 0.7797517742423733,
+    "calibration": {
+     "threshold": 0.9329749941825867,
+     "cut": -2.633312628052279,
+     "cut_logit_target": -2.633312702178955,
+     "hidden_share": 0.5852840370451396,
+     "wrong_hidden_share": 0.009704455227172474,
+     "visible_asked": 2267,
+     "asked": 13713,
+     "max_wrong_share": 0.01,
+     "poses": 10
+    },
+    "trained": true,
+    "prior_hidden_share": 0.31584541387777065,
+    "prior_wrong_hidden_share": 0.007696771631898842,
+    "beats_prior": false
+   }
+  }
+ }
+}

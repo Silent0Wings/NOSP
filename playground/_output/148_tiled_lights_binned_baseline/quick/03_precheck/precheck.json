@@ -1,0 +1,57 @@
+{
+ "tiers": {
+  "quick": {
+   "meshes": [
+    "quick_pair"
+   ],
+   "control": {
+    "meshes": 1,
+    "median": 0.9994203408577461,
+    "ci_lower": 0.9979769952612533,
+    "ci_upper": 1.0009367239969515,
+    "half_width": 0.0014798643678491374,
+    "per_mesh": {
+     "quick_pair": 0.9994203408577461
+    },
+    "fails": false
+   },
+   "oracle_vs_binned": {
+    "meshes": 1,
+    "median": 0.272036540383817,
+    "ci_lower": 0.27060988470625763,
+    "ci_upper": 0.2734901626536504,
+    "half_width": 0.001440138973696381,
+    "per_mesh": {
+     "quick_pair": 0.272036540383817
+    }
+   },
+   "brute_vs_binned": {
+    "meshes": 1,
+    "median": 23.121453635908757,
+    "ci_lower": 23.041016712951937,
+    "ci_upper": 23.200879206697955,
+    "half_width": 0.07993124687300934,
+    "per_mesh": {
+     "quick_pair": 23.121453635908757
+    }
+   },
+   "room": 0.727963459616183,
+   "room_low": 0.7265098373463497,
+   "room_us": 1.9304235925925914,
+   "binned_us": 2.65181386111111,
+   "oracle_us": 0.7213902685185187,
+   "brute_us": 61.31379124074074
+  }
+ },
+ "per_mesh": {
+  "quick_pair": {
+   "brute_us": 61.31379124074074,
+   "binned_us": 2.65181386111111,
+   "binned_b_us": 2.6502767129629627,
+   "oracle_us": 0.7213902685185187,
+   "kept_pairs": 248.92592592592592,
+   "x106_diff_pairs": 0
+  }
+ },
+ "room_min": 0.02
+}

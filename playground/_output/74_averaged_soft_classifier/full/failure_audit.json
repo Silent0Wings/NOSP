@@ -1,0 +1,67 @@
+{
+ "idea": "74_averaged_soft_classifier",
+ "mode": "full",
+ "verdict": "FAIL",
+ "passed": 8,
+ "total": 9,
+ "detail": "every mesh must satisfy ratio_vs_sah < 1 and ci_upper < 1 and panel_beaten_fraction > 0.5: 8/9 pass; Gate declared before any code or run (.ignore/implementation/plan_enhance_top_ideas.md section 2)",
+ "stage_seconds": [
+  {
+   "stage": "build",
+   "seconds": 2.3,
+   "category": "build / structure / search"
+  },
+  {
+   "stage": "measure",
+   "seconds": 835.8,
+   "category": "timed work (draw / traversal / decision)"
+  },
+  {
+   "stage": "train",
+   "seconds": 2095.6,
+   "category": "training"
+  },
+  {
+   "stage": "score",
+   "seconds": 208.9,
+   "category": "scoring / report"
+  },
+  {
+   "stage": "summary",
+   "seconds": 0.4,
+   "category": "scoring / report"
+  }
+ ],
+ "seconds_by_category": {
+  "build / structure / search": 2.3,
+  "timed work (draw / traversal / decision)": 835.8,
+  "training": 2095.6,
+  "scoring / report": 209.3
+ },
+ "seconds_total": 3143.0,
+ "flags": [
+  {
+   "kind": "seeds_identical",
+   "key": "tau_crytek_sponza, tau_curved_torus, tau_dragon_res3, tau_ellipsoid_cluster",
+   "cause": "harness_bug",
+   "text": "5 metric(s) are identical across every seed (e.g. `tau_crytek_sponza`): the seed may not reach the method (or the method has no randomness; then it is fine)",
+   "count": "1"
+  }
+ ],
+ "cause_first_guess": [
+  "harness_bug"
+ ],
+ "needs_agent_audit": true,
+ "causes_vocabulary": [
+  "inference",
+  "search",
+  "traversal",
+  "complexity",
+  "training_data",
+  "gate_baseline",
+  "harness_bug",
+  "no_headroom",
+  "external",
+  "other"
+ ]
+}

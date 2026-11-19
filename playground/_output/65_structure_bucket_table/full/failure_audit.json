@@ -1,0 +1,53 @@
+{
+ "idea": "65_structure_bucket_table",
+ "mode": "full",
+ "verdict": "FAIL",
+ "passed": 2,
+ "total": 6,
+ "detail": "every mesh x split must satisfy ratio_vs_best_single <= 0.97: 2/6 pass; Gate declared by the owner on 2026-11-08 (owner_decisions.md, round 10), before any code or run",
+ "stage_seconds": [
+  {
+   "stage": "poses",
+   "seconds": 0.9,
+   "category": "data / inputs"
+  },
+  {
+   "stage": "select",
+   "seconds": 3778.8,
+   "category": "build / structure / search"
+  },
+  {
+   "stage": "score",
+   "seconds": 0.4,
+   "category": "scoring / report"
+  },
+  {
+   "stage": "summary",
+   "seconds": 0.0,
+   "category": "scoring / report"
+  }
+ ],
+ "seconds_by_category": {
+  "data / inputs": 0.9,
+  "build / structure / search": 3778.8,
+  "scoring / report": 0.4
+ },
+ "seconds_total": 3780.1000000000004,
+ "flags": [],
+ "cause_first_guess": [
+  "other"
+ ],
+ "needs_agent_audit": true,
+ "causes_vocabulary": [
+  "inference",
+  "search",
+  "traversal",
+  "complexity",
+  "training_data",
+  "gate_baseline",
+  "harness_bug",
+  "no_headroom",
+  "external",
+  "other"
+ ]
+}

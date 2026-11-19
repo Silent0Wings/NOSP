@@ -1,0 +1,52 @@
+# cell usage per arm (reported only)
+
+| arm | seed | split | distinct cells | share differing from constant cell |
+|---|---:|---|---:|---:|
+| const_train | 1337 | interleaved | 1 | 0.0000 |
+| knn_offset | 1337 | interleaved | 16 | 0.7333 |
+| gbdt_offset | 1337 | interleaved | 50 | 0.8517 |
+| const_train | 1337 | cap_holdout | 1 | 0.0000 |
+| knn_offset | 1337 | cap_holdout | 4 | 1.0000 |
+| gbdt_offset | 1337 | cap_holdout | 28 | 1.0000 |
+| const_train | 2024 | interleaved | 1 | 0.0000 |
+| knn_offset | 2024 | interleaved | 16 | 0.7333 |
+| gbdt_offset | 2024 | interleaved | 50 | 0.8517 |
+| const_train | 2024 | cap_holdout | 1 | 0.0000 |
+| knn_offset | 2024 | cap_holdout | 4 | 1.0000 |
+| gbdt_offset | 2024 | cap_holdout | 28 | 1.0000 |
+| const_train | 7 | interleaved | 1 | 0.0000 |
+| knn_offset | 7 | interleaved | 16 | 0.7333 |
+| gbdt_offset | 7 | interleaved | 50 | 0.8517 |
+| const_train | 7 | cap_holdout | 1 | 0.0000 |
+| knn_offset | 7 | cap_holdout | 4 | 1.0000 |
+| gbdt_offset | 7 | cap_holdout | 28 | 1.0000 |
+| const_train | 11 | interleaved | 1 | 0.0000 |
+| knn_offset | 11 | interleaved | 16 | 0.7333 |
+| gbdt_offset | 11 | interleaved | 50 | 0.8517 |
+| const_train | 11 | cap_holdout | 1 | 0.0000 |
+| knn_offset | 11 | cap_holdout | 4 | 1.0000 |
+| gbdt_offset | 11 | cap_holdout | 28 | 1.0000 |
+| const_train | 23 | interleaved | 1 | 0.0000 |
+| knn_offset | 23 | interleaved | 16 | 0.7333 |
+| gbdt_offset | 23 | interleaved | 50 | 0.8517 |
+| const_train | 23 | cap_holdout | 1 | 0.0000 |
+| knn_offset | 23 | cap_holdout | 4 | 1.0000 |
+| gbdt_offset | 23 | cap_holdout | 28 | 1.0000 |
+| const_train | 42 | interleaved | 1 | 0.0000 |
+| knn_offset | 42 | interleaved | 16 | 0.7333 |
+| gbdt_offset | 42 | interleaved | 50 | 0.8517 |
+| const_train | 42 | cap_holdout | 1 | 0.0000 |
+| knn_offset | 42 | cap_holdout | 4 | 1.0000 |
+| gbdt_offset | 42 | cap_holdout | 28 | 1.0000 |
+| const_train | 99 | interleaved | 1 | 0.0000 |
+| knn_offset | 99 | interleaved | 16 | 0.7333 |
+| gbdt_offset | 99 | interleaved | 50 | 0.8517 |
+| const_train | 99 | cap_holdout | 1 | 0.0000 |
+| knn_offset | 99 | cap_holdout | 4 | 1.0000 |
+| gbdt_offset | 99 | cap_holdout | 28 | 1.0000 |
+| const_train | 314 | interleaved | 1 | 0.0000 |
+| knn_offset | 314 | interleaved | 16 | 0.7333 |
+| gbdt_offset | 314 | interleaved | 50 | 0.8517 |
+| const_train | 314 | cap_holdout | 1 | 0.0000 |
+| knn_offset | 314 | cap_holdout | 4 | 1.0000 |
+| gbdt_offset | 314 | cap_holdout | 28 | 1.0000 |

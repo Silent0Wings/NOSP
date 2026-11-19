@@ -1,0 +1,72 @@
+{
+ "idea": "46_per_view_selection_regret_loss",
+ "mode": "full",
+ "verdict": "FAIL",
+ "passed": 0,
+ "total": 6,
+ "detail": "every seed x split must satisfy ratio_vs_global_best <= 0.985 and ratio_vs_ce <= 1: 0/6 pass; PROVISIONAL: the gate's thresholds await owner confirmation",
+ "stage_seconds": [
+  {
+   "stage": "poses",
+   "seconds": 0.2,
+   "category": "data / inputs"
+  },
+  {
+   "stage": "select",
+   "seconds": 321.4,
+   "category": "build / structure / search"
+  },
+  {
+   "stage": "precheck",
+   "seconds": 0.1,
+   "category": "scoring / report"
+  },
+  {
+   "stage": "train",
+   "seconds": 132.1,
+   "category": "training"
+  },
+  {
+   "stage": "score",
+   "seconds": 0.4,
+   "category": "scoring / report"
+  },
+  {
+   "stage": "summary",
+   "seconds": 0.0,
+   "category": "scoring / report"
+  }
+ ],
+ "seconds_by_category": {
+  "data / inputs": 0.2,
+  "build / structure / search": 321.4,
+  "scoring / report": 0.5,
+  "training": 132.1
+ },
+ "seconds_total": 454.19999999999993,
+ "flags": [
+  {
+   "kind": "seeds_identical",
+   "key": "ratio_vs_ce_cap_holdout, ratio_vs_global_best_cap_holdout, unmeasured_choices_cap_holdout, unmeasured_choices_interleaved",
+   "cause": "harness_bug",
+   "text": "4 metric(s) are identical across every seed (e.g. `ratio_vs_ce_cap_holdout`): the seed may not reach the method (or the method has no randomness; then it is fine)",
+   "count": "1"
+  }
+ ],
+ "cause_first_guess": [
+  "harness_bug"
+ ],
+ "needs_agent_audit": true,
+ "causes_vocabulary": [
+  "inference",
+  "search",
+  "traversal",
+  "complexity",
+  "training_data",
+  "gate_baseline",
+  "harness_bug",
+  "no_headroom",
+  "external",
+  "other"
+ ]
+}

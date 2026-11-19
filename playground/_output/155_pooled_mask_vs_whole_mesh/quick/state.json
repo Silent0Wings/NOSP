@@ -1,0 +1,439 @@
+{
+  "fingerprint": "3f6d3a937c78b986",
+  "config_fingerprint": "d0b33f87afdba7bc",
+  "stages": {
+    "source": {
+      "outputs": {
+        "meshes": {
+          "T100k_3": {
+            "triangles": 86431,
+            "fovy": 45.0,
+            "tier": "T100k",
+            "rig_centre": [
+              0.831250012,
+              0.5,
+              0.897623479
+            ],
+            "distances": [
+              7.9432435,
+              15.886487,
+              31.772974
+            ],
+            "mesh_args": [
+              "--mesh",
+              "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\95_occlusion_mesh_size_tiers\\full\\04_merge\\T100k_3.obj"
+            ],
+            "groups": "playground/_output/95_occlusion_mesh_size_tiers/full/07_prepare/T100k_3/groups.csv",
+            "poses": "playground/_output/95_occlusion_mesh_size_tiers/full/05_costs/T100k_3/poses.csv",
+            "cap_far_rows": [
+              924,
+              925,
+              926,
+              927,
+              928,
+              929,
+              930,
+              931,
+              932,
+              933,
+              934,
+              935,
+              936,
+              937,
+              938,
+              939,
+              940,
+              941,
+              942,
+              943,
+              944,
+              945,
+              946,
+              947,
+              948,
+              949,
+              950,
+              951,
+              952,
+              953,
+              954,
+              955,
+              956,
+              957,
+              958,
+              959,
+              1164,
+              1165,
+              1166,
+              1167,
+              1168,
+              1169,
+              1170,
+              1171,
+              1172,
+              1173,
+              1174,
+              1175,
+              1176,
+              1177,
+              1178,
+              1179,
+              1180,
+              1181,
+              1182,
+              1183,
+              1184,
+              1185,
+              1186,
+              1187,
+              1188,
+              1189,
+              1190,
+              1191,
+              1192,
+              1193,
+              1194,
+              1195,
+              1196,
+              1197,
+              1198,
+              1199,
+              1404,
+              1405,
+              1406,
+              1407,
+              1408,
+              1409,
+              1410,
+              1411,
+              1412,
+              1413,
+              1414,
+              1415,
+              1416,
+              1417,
+              1418,
+              1419,
+              1420,
+              1421,
+              1422,
+              1423,
+              1424,
+              1425,
+              1426,
+              1427,
+              1428,
+              1429,
+              1430,
+              1431,
+              1432,
+              1433,
+              1434,
+              1435,
+              1436,
+              1437,
+              1438,
+              1439
+            ]
+          }
+        },
+        "order": [
+          "T100k_3"
+        ],
+        "prep": {
+          "T100k_3": {
+            "unit_radius": 3.97162175,
+            "cap_min_y": 0.722545477824895,
+            "covering_radius_rad": 0.48621442567157147
+          }
+        },
+        "trained": {
+          "T100k_3": {
+            "1337": {
+              "onnx": "playground/_output/136_occlusion_node_pruning_cap_usable/full/05_train/T100k_3/seed1337/node_net_seed1337.onnx",
+              "tau": 0.0022661983966827393
+            }
+          }
+        },
+        "labels": {
+          "T100k_3": {
+            "rows_train": "playground/_output/136_occlusion_node_pruning_cap_usable/full/04_labels/T100k_3/train_rows.txt",
+            "visible_train": "playground/_output/136_occlusion_node_pruning_cap_usable/full/04_labels/T100k_3/labels_train_visible.bin",
+            "rows_cap": "playground/_output/136_occlusion_node_pruning_cap_usable/full/04_labels/T100k_3/cap_rows.txt",
+            "visible_cap": "playground/_output/136_occlusion_node_pruning_cap_usable/full/04_labels/T100k_3/labels_cap_visible.bin"
+          }
+        }
+      },
+      "seconds": 0.2,
+      "metrics": {},
+      "code_sha256": "e99d86508b757c6e8689e9e054862b990f6a8de93bae8372407849a60420e122",
+      "resume_sha256": "a79ee03091056b22611ea5094f974b273aa8426d39c702d58e835f4cfd7851cb",
+      "finished_utc": "2026-11-18T21:36:57+00:00",
+      "binaries": [],
+      "paused_s": 0.0
+    },
+    "tool": {
+      "outputs": {
+        "tool": "build-variants/x155/bin/nosp_x155_pooled_whole.exe",
+        "self_check_log": "02_tool/self_check.log",
+        "gl_check_log": "02_tool/gl_check.log"
+      },
+      "seconds": 1.0,
+      "metrics": {},
+      "code_sha256": "e99d86508b757c6e8689e9e054862b990f6a8de93bae8372407849a60420e122",
+      "resume_sha256": "a79ee03091056b22611ea5094f974b273aa8426d39c702d58e835f4cfd7851cb",
+      "finished_utc": "2026-11-18T21:36:58+00:00",
+      "binaries": [
+        {
+          "path": "build-variants/x155/bin/nosp_x155_pooled_whole.exe",
+          "sha256": "8e141c2ea9f0be525241cd3ad10dd65cdc40c66e585a8275ccc539c20ab70bfa",
+          "stage": "tool"
+        }
+      ],
+      "paused_s": 0.0
+    },
+    "estimate": {
+      "outputs": {
+        "pool_network_rows": 700,
+        "pool_rows_per_unit": 700,
+        "pool_device": "cuda",
+        "pool_units": 1,
+        "timing_iterations": 2457600.0,
+        "timing_triangle_iterations": 212412825600.0,
+        "timing_arms": 5,
+        "timing_rounds": 8,
+        "timing_frames": 960,
+        "scaled_from_quick": false,
+        "planned": true,
+        "pool_seconds_estimate": 7.50007,
+        "timing_seconds_estimate": 53.330755584
+      },
+      "seconds": 0.0,
+      "metrics": {},
+      "code_sha256": "e99d86508b757c6e8689e9e054862b990f6a8de93bae8372407849a60420e122",
+      "resume_sha256": "a79ee03091056b22611ea5094f974b273aa8426d39c702d58e835f4cfd7851cb",
+      "finished_utc": "2026-11-18T21:36:58+00:00",
+      "binaries": [],
+      "paused_s": 0.0
+    },
+    "tree": {
+      "outputs": {
+        "trees": {
+          "T100k_3": {
+            "npz": "04_tree/T100k_3/tree.npz",
+            "removable": "04_tree/T100k_3/removable.bin",
+            "group_triangles": "04_tree/T100k_3/group_triangles.npy",
+            "groups": 1372,
+            "removable_groups": 1065,
+            "nodes": 2743
+          }
+        }
+      },
+      "seconds": 0.0,
+      "metrics": {},
+      "code_sha256": "e99d86508b757c6e8689e9e054862b990f6a8de93bae8372407849a60420e122",
+      "resume_sha256": "a79ee03091056b22611ea5094f974b273aa8426d39c702d58e835f4cfd7851cb",
+      "finished_utc": "2026-11-18T21:36:58+00:00",
+      "binaries": [],
+      "paused_s": 0.0
+    },
+    "pool": {
+      "outputs": {
+        "pool": {
+          "T100k_3": {
+            "centres": "05_pool/T100k_3/pool_centres.bin",
+            "count": 100,
+            "seeds": {
+              "1337": {
+                "masks": "05_pool/T100k_3/pool_seed1337.bin",
+                "regions": 100,
+                "groups": 1372,
+                "bytes": 137200,
+                "kept_share_mean": 0.45651603498542276,
+                "distinct_masks": 99,
+                "removes_nothing": ""
+              }
+            }
+          }
+        },
+        "pool_network": {
+          "device": "cuda",
+          "device_name": "NVIDIA GeForce RTX 3080 Laptop GPU",
+          "torch_build": "torch 2.8.0+cu126 (cuda 12.6)",
+          "cpu_fallback": false,
+          "rows": 700,
+          "device_seconds": 0.10692250000000048,
+          "cpu_recheck_seconds": 0.056988300000000436,
+          "cpu_check_seconds": 0.005625300000000166,
+          "rows_redone_on_cpu": 62,
+          "rows_checked_against_cpu": 128
+        },
+        "pool_network_record": "05_pool/network_device.json"
+      },
+      "seconds": 2.9,
+      "metrics": {},
+      "code_sha256": "e99d86508b757c6e8689e9e054862b990f6a8de93bae8372407849a60420e122",
+      "resume_sha256": "a79ee03091056b22611ea5094f974b273aa8426d39c702d58e835f4cfd7851cb",
+      "finished_utc": "2026-11-18T21:37:01+00:00",
+      "binaries": [],
+      "paused_s": 0.0
+    },
+    "fixed": {
+      "outputs": {
+        "fixed": {
+          "T100k_3": {
+            "mask": "06_fixed/T100k_3/fixed_mask.bin",
+            "drawn_share_groups": 0.23469387755102042,
+            "training_poses": 1224,
+            "equals_idea125_recorded": true
+          }
+        }
+      },
+      "seconds": 0.0,
+      "metrics": {},
+      "code_sha256": "e99d86508b757c6e8689e9e054862b990f6a8de93bae8372407849a60420e122",
+      "resume_sha256": "a79ee03091056b22611ea5094f974b273aa8426d39c702d58e835f4cfd7851cb",
+      "finished_utc": "2026-11-18T21:37:01+00:00",
+      "binaries": [],
+      "paused_s": 0.0
+    },
+    "holes": {
+      "outputs": {
+        "holes": "07_holes/holes.json"
+      },
+      "seconds": 0.0,
+      "metrics": {},
+      "code_sha256": "e99d86508b757c6e8689e9e054862b990f6a8de93bae8372407849a60420e122",
+      "resume_sha256": "a79ee03091056b22611ea5094f974b273aa8426d39c702d58e835f4cfd7851cb",
+      "finished_utc": "2026-11-18T21:37:01+00:00",
+      "binaries": [],
+      "paused_s": 0.0
+    },
+    "paths": {
+      "outputs": {
+        "camera_paths": {
+          "T100k_3": {
+            "paths": "08_paths/T100k_3/camera_paths.csv",
+            "rows": 960
+          }
+        }
+      },
+      "seconds": 0.0,
+      "metrics": {},
+      "code_sha256": "e99d86508b757c6e8689e9e054862b990f6a8de93bae8372407849a60420e122",
+      "resume_sha256": "a79ee03091056b22611ea5094f974b273aa8426d39c702d58e835f4cfd7851cb",
+      "finished_utc": "2026-11-18T21:37:01+00:00",
+      "binaries": [],
+      "paused_s": 0.0
+    },
+    "timing": {
+      "outputs": {
+        "timed": {
+          "T100k_3": {
+            "dir": "09_timing/T100k_3",
+            "frames": "09_timing/T100k_3/run_frames.csv",
+            "header": {
+              "renderer": "NVIDIA GeForce RTX 3080 Laptop GPU/PCIe/SSE2",
+              "vendor": "NVIDIA Corporation",
+              "gl_major": "4",
+              "gl_minor": "3",
+              "discrete_requested": "1",
+              "discrete_exports_compiled": "1",
+              "power_start": "1",
+              "power_end": "1",
+              "allow_battery": "0",
+              "order_seed": "20261550",
+              "adjacent_same_mesh": "0",
+              "warmup": "5",
+              "repeats": "3",
+              "draws": "64",
+              "decision_batch": "256",
+              "width": "1024",
+              "height": "1024",
+              "fovy": "45",
+              "target": "0.831250012,0.5,0.897623479",
+              "triangles": "86431",
+              "groups": "1372",
+              "frames": "960",
+              "pools": "1",
+              "pool_centres": "100",
+              "seconds": "31.106",
+              "pool_bytes": "138800",
+              "range_table_bytes": "74004",
+              "full_mesh_bytes": "1565208",
+              "network_at_run_time": "0",
+              "fixed_mask": "1",
+              "gpu_cull": "1",
+              "gpu_cull_packed": "1",
+              "gpu_cull_mismatch_frames": "0",
+              "gpu_cull_cell_diff_max": "0",
+              "bytes_full": "1565208",
+              "bytes_full_b": "1565208",
+              "bytes_pooled_seed1337": "1565208",
+              "bytes_fixed_mask": "1565208",
+              "bytes_gpu_cull": "1658520",
+              "": ""
+            },
+            "resident_bytes": {
+              "full": 1565208,
+              "full_b": 1565208,
+              "pooled_seed1337": 1565208,
+              "fixed_mask": 1565208,
+              "gpu_cull": 1658520
+            }
+          }
+        }
+      },
+      "seconds": 31.9,
+      "metrics": {},
+      "code_sha256": "e99d86508b757c6e8689e9e054862b990f6a8de93bae8372407849a60420e122",
+      "resume_sha256": "a79ee03091056b22611ea5094f974b273aa8426d39c702d58e835f4cfd7851cb",
+      "finished_utc": "2026-11-18T21:37:33+00:00",
+      "binaries": [
+        {
+          "path": "build-variants/x155/bin/nosp_x155_pooled_whole.exe",
+          "sha256": "8e141c2ea9f0be525241cd3ad10dd65cdc40c66e585a8275ccc539c20ab70bfa",
+          "stage": "timing"
+        }
+      ],
+      "paused_s": 0.0
+    },
+    "score": {
+      "outputs": {
+        "tier_scores": "10_score/scores.json"
+      },
+      "seconds": 0.0,
+      "metrics": {
+        "median_ratio_vs_full_T100k": 0.492890389,
+        "ci_upper_vs_full_T100k": 0.509695057,
+        "aa_pooled_ratio_T100k": 1.000163726,
+        "aa_pooled_half_width_T100k": 0.000153805,
+        "fixed_mask_ratio_vs_full_T100k": 0.245908797,
+        "gpu_cull_ratio_vs_full_T100k": 2.489436548
+      },
+      "code_sha256": "e99d86508b757c6e8689e9e054862b990f6a8de93bae8372407849a60420e122",
+      "resume_sha256": "a79ee03091056b22611ea5094f974b273aa8426d39c702d58e835f4cfd7851cb",
+      "finished_utc": "2026-11-18T21:37:33+00:00",
+      "binaries": [],
+      "paused_s": 0.0
+    },
+    "summary": {
+      "outputs": {
+        "_decision": {
+          "verdict": "PASS",
+          "passed": 1,
+          "total": 1,
+          "report": "11_summary/gate_summary.md",
+          "detail": "every tier must satisfy median_ratio_vs_full < 1 and ci_upper_vs_full < 1: 1/1 pass; PROPOSED 2026-11-18 by the build worker from the owner's choice 'Yes, pooled-only variant' (todo pooled-masks-whole-mesh-variant, owner_decisions item 111); NOT declared: the owner confirms it before any run (plan_pooled_mask_vs_whole_mesh.md section 2)"
+        }
+      },
+      "seconds": 0.0,
+      "metrics": {},
+      "code_sha256": "e99d86508b757c6e8689e9e054862b990f6a8de93bae8372407849a60420e122",
+      "resume_sha256": "a79ee03091056b22611ea5094f974b273aa8426d39c702d58e835f4cfd7851cb",
+      "finished_utc": "2026-11-18T21:37:33+00:00",
+      "binaries": [],
+      "paused_s": 0.0
+    }
+  }
+}

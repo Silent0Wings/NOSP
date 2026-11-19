@@ -1,0 +1,154 @@
+{
+ "units": {
+  "T100k": {
+   "meshes": [
+    "T100k_1"
+   ],
+   "directions": 12,
+   "control": {
+    "meshes": 1,
+    "median": 0.9996482367868943,
+    "ci_lower": 0.9991446613267665,
+    "ci_upper": 1.0000633867408972,
+    "half_width": 0.0004593627070653694,
+    "per_mesh": {
+     "T100k_1": 0.9996482367868943
+    },
+    "fails": false
+   },
+   "gate": {
+    "meshes": 1,
+    "median": 0.9464854332340857,
+    "ci_lower": 0.9233745994411177,
+    "ci_upper": 0.9726114625551894,
+    "half_width": 0.024618431557035858,
+    "per_mesh": {
+     "T100k_1": 0.9464854332340857
+    }
+   },
+   "reported": {
+    "table_vs_full": {
+     "meshes": 1,
+     "median": 1.003251473008455,
+     "ci_lower": 1.002761373029366,
+     "ci_upper": 1.0037693664514127,
+     "half_width": 0.0005039967110233023,
+     "per_mesh": {
+      "T100k_1": 1.003251473008455
+     }
+    },
+    "bins_vs_table": {
+     "meshes": 1,
+     "median": 0.9434179352818245,
+     "ci_lower": 0.9205731372765483,
+     "ci_upper": 0.969115195840534,
+     "half_width": 0.024271029281992818,
+     "per_mesh": {
+      "T100k_1": 0.9434179352818245
+     },
+     "worst_seed": "1337",
+     "per_seed": {
+      "1337": 0.9434179352818245
+     }
+    },
+    "cpu_backface_vs_full": {
+     "meshes": 1,
+     "median": 98.4666264651566,
+     "ci_lower": 96.68238746870215,
+     "ci_upper": 100.93548539321412,
+     "half_width": 2.1265489622559883,
+     "per_mesh": {
+      "T100k_1": 98.4666264651566
+     }
+    },
+    "cpu_backface_untimed_prep_vs_full": {
+     "meshes": 1,
+     "median": 0.8096207238784406,
+     "ci_lower": 0.8048752700839684,
+     "ci_upper": 0.8143041380281915,
+     "half_width": 0.00471443397211152,
+     "per_mesh": {
+      "T100k_1": 0.8096207238784406
+     }
+    },
+    "bins_vs_cpu_backface": {
+     "meshes": 1,
+     "median": 0.009612245968120063,
+     "ci_lower": 0.009228506298642233,
+     "ci_upper": 0.009957021056403432,
+     "half_width": 0.0003642573788805994,
+     "per_mesh": {
+      "T100k_1": 0.009612245968120063
+     }
+    }
+   }
+  }
+ },
+ "per_mesh": {
+  "T100k_1": {
+   "tier": "T100k",
+   "triangles": 92507,
+   "groups": 1464,
+   "views": 12,
+   "bin_ranges": 2161,
+   "always_triangles": 24323,
+   "mean_frame_ns": {
+    "full": 13266.5,
+    "full_b": 13261.833333333334,
+    "table_seed1337": 13309.635666666669,
+    "table_bins_seed1337": 12556.548999999999,
+    "cpu_backface": 1306307.5,
+    "cpu_backface_untimed_prep": 10740.833333333334
+   },
+   "gpu_ns_mean": {
+    "full": 13266.5,
+    "full_b": 13261.833333333334,
+    "table_seed1337": 13266.666666666666,
+    "table_bins_seed1337": 11911.666666666666,
+    "cpu_backface": 10740.833333333334
+   },
+   "cpu_ns_mean": {
+    "full": 501.0905833333333,
+    "full_b": 509.22858333333335,
+    "table_seed1337": 493.7825833333333,
+    "table_bins_seed1337": 12418.701083333332,
+    "cpu_backface": 513.9485000000001
+   },
+   "cpu_bound_view_share": {
+    "full": 0.0,
+    "full_b": 0.0,
+    "table_seed1337": 0.0,
+    "table_bins_seed1337": 0.6666666666666666,
+    "cpu_backface": 0.0
+   },
+   "prep_ns_mean": 1295566.6666666667,
+   "triangles_sent_share": {
+    "full": 1.0,
+    "full_b": 1.0,
+    "table_seed1337": 1.0,
+    "table_bins_seed1337": 0.7935516591537216,
+    "cpu_backface": 0.6431936682269089
+   },
+   "ranges_mean": {
+    "full": 1.0,
+    "full_b": 1.0,
+    "table_seed1337": 1.0,
+    "table_bins_seed1337": 192.41666666666666,
+    "cpu_backface": 1.0
+   },
+   "drawn_group_share": {
+    "full": 1.0,
+    "full_b": 1.0,
+    "table_seed1337": 1.0,
+    "table_bins_seed1337": 1.0,
+    "cpu_backface": 1.0
+   },
+   "holes_per_view_table": {
+    "1337": 0.0
+   },
+   "lookup_ns": {
+    "1337": 42.96900000000001
+   }
+  }
+ }
+}

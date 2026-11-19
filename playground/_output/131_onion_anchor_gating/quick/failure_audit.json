@@ -1,0 +1,26 @@
+{
+ "idea": "131_onion_anchor_gating",
+ "mode": "quick",
+ "verdict": "ERROR",
+ "passed": null,
+ "total": null,
+ "detail": "integrity BROKEN: verdict-matches-gate: decides with a direct ctx.decide(...) instead of GateSpec.evaluate + ctx.decide_gate",
+ "stage_seconds": [],
+ "seconds_by_category": {},
+ "seconds_total": 0,
+ "flags": [],
+ "cause_first_guess": [],
+ "needs_agent_audit": true,
+ "causes_vocabulary": [
+  "inference",
+  "search",
+  "traversal",
+  "complexity",
+  "training_data",
+  "gate_baseline",
+  "harness_bug",
+  "no_headroom",
+  "external",
+  "other"
+ ]
+}

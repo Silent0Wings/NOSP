@@ -1,0 +1,125 @@
+{
+  "stages": {
+    "anchors": {
+      "classifier_56": {
+        "jobs": 1,
+        "poses": 192,
+        "feature_rows": 192,
+        "seconds": null
+      },
+      "occlusion_100": {
+        "jobs": 1,
+        "poses": 192,
+        "feature_rows": 192,
+        "seconds": null
+      },
+      "tiled_106": {
+        "jobs": 1,
+        "poses": 96,
+        "feature_rows": 24576,
+        "seconds": null
+      }
+    },
+    "envelopes": {
+      "classifier_56": {
+        "jobs": 1,
+        "poses": 1966080,
+        "feature_rows": 1966080,
+        "seconds": null
+      },
+      "occlusion_100": {
+        "jobs": 1,
+        "poses": 1966080,
+        "feature_rows": 1966080,
+        "seconds": null
+      },
+      "tiled_106": {
+        "jobs": 1,
+        "poses": 983040,
+        "feature_rows": 251658240,
+        "seconds": null
+      }
+    },
+    "reference": {
+      "classifier_56": {
+        "jobs": 1,
+        "poses": 120,
+        "feature_rows": 120,
+        "seconds": null
+      },
+      "occlusion_100": {
+        "jobs": 1,
+        "poses": 120,
+        "feature_rows": 120,
+        "seconds": null
+      },
+      "tiled_106": {
+        "jobs": 1,
+        "poses": 120,
+        "feature_rows": 30720,
+        "seconds": null
+      }
+    },
+    "guard": {
+      "classifier_56": {
+        "jobs": 1,
+        "poses": 60,
+        "feature_rows": 60,
+        "seconds": null
+      },
+      "occlusion_100": {
+        "jobs": 1,
+        "poses": 60,
+        "feature_rows": 60,
+        "seconds": null
+      },
+      "tiled_106": {
+        "jobs": 1,
+        "poses": 60,
+        "feature_rows": 15360,
+        "seconds": null
+      }
+    },
+    "timing": {
+      "classifier_56": {
+        "jobs": 1,
+        "poses": 23760,
+        "feature_rows": 23760,
+        "seconds": null
+      },
+      "occlusion_100": {
+        "jobs": 1,
+        "poses": 23760,
+        "feature_rows": 23760,
+        "seconds": null
+      },
+      "tiled_106": {
+        "jobs": 1,
+        "poses": 23760,
+        "feature_rows": 6082560,
+        "seconds": null
+      }
+    }
+  },
+  "total_s": 0.0,
+  "unknown": [
+    "anchors/classifier_56",
+    "anchors/occlusion_100",
+    "anchors/tiled_106",
+    "envelopes/classifier_56",
+    "envelopes/occlusion_100",
+    "envelopes/tiled_106",
+    "reference/classifier_56",
+    "reference/occlusion_100",
+    "reference/tiled_106",
+    "guard/classifier_56",
+    "guard/occlusion_100",
+    "guard/tiled_106",
+    "timing/classifier_56",
+    "timing/occlusion_100",
+    "timing/tiled_106"
+  ],
+  "rates_from": "state.json",
+  "budget_hours": 2.0,
+  "over_budget": false
+}

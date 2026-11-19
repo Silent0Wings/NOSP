@@ -1,0 +1,161 @@
+{
+ "units": {
+  "quick": {
+   "meshes": [
+    "quick_pair"
+   ],
+   "control": {
+    "meshes": 1,
+    "median": 1.001847181213149,
+    "ci_lower": 0.9976174520261963,
+    "ci_upper": 1.005889256087382,
+    "half_width": 0.004135902030592831,
+    "per_mesh": {
+     "quick_pair": 1.001847181213149
+    },
+    "fails": false
+   },
+   "gate": {
+    "meshes": 1,
+    "median": 0.9696314542616551,
+    "ci_lower": 0.9613289854719178,
+    "ci_upper": 0.9768842833174556,
+    "half_width": 0.007777648922768887,
+    "per_mesh": {
+     "quick_pair": 0.9696314542616551
+    }
+   },
+   "reported": {
+    "oracle_vs_frustum": {
+     "meshes": 1,
+     "median": 0.8108154114437593,
+     "ci_lower": 0.7908375509472187,
+     "ci_upper": 0.8286560328437164,
+     "half_width": 0.018909240948248807,
+     "per_mesh": {
+      "quick_pair": 0.8108154114437593
+     }
+    },
+    "const_vs_frustum": {
+     "meshes": 1,
+     "median": 1.0141646517830645,
+     "ci_lower": 1.0107114157756063,
+     "ci_upper": 1.0179550232033465,
+     "half_width": 0.0036218037138701087,
+     "per_mesh": {
+      "quick_pair": 1.0141646517830645
+     }
+    },
+    "table_vs_full": {
+     "meshes": 1,
+     "median": 1.1762360220360208,
+     "ci_lower": 1.162456867290129,
+     "ci_upper": 1.191875778237033,
+     "half_width": 0.014709455473452038,
+     "per_mesh": {
+      "quick_pair": 1.1762360220360208
+     }
+    },
+    "frustum_vs_full": {
+     "meshes": 1,
+     "median": 1.2130753564834476,
+     "ci_lower": 1.1947063164817353,
+     "ci_upper": 1.2341644843653172,
+     "half_width": 0.01972908394179096,
+     "per_mesh": {
+      "quick_pair": 1.2130753564834476
+     }
+    },
+    "table_vs_frustum_gpu_only": {
+     "meshes": 1,
+     "median": 0.9775839088816188,
+     "ci_lower": 0.9692287884640144,
+     "ci_upper": 0.9848254705549675,
+     "half_width": 0.007798341045476553,
+     "per_mesh": {
+      "quick_pair": 0.9775839088816188
+     }
+    }
+   }
+  }
+ },
+ "per_mesh": {
+  "quick_pair": {
+   "tier": "quick",
+   "triangles": 1160,
+   "groups": 29,
+   "mean_ns": {
+    "full": {
+     "gpu": 1035.75,
+     "pick": 0.0,
+     "submit": 134.7412109375,
+     "frame": 1170.4912109375
+    },
+    "full_b": {
+     "gpu": 1037.375,
+     "pick": 0.0,
+     "submit": 135.2783203125,
+     "frame": 1172.6533203125
+    },
+    "frustum": {
+     "gpu": 1031.625,
+     "pick": 249.35302734375,
+     "submit": 138.916015625,
+     "frame": 1419.89404296875
+    },
+    "oracle": {
+     "gpu": 981.875,
+     "pick": 21.9970703125,
+     "submit": 147.39990234375,
+     "frame": 1151.27197265625
+    },
+    "table_seed1337": {
+     "gpu": 1008.5,
+     "pick": 221.77734375,
+     "submit": 146.49658203125,
+     "frame": 1376.77392578125
+    },
+    "const_table": {
+     "gpu": 1030.375,
+     "pick": 271.83837890625,
+     "submit": 137.79296875,
+     "frame": 1440.00634765625
+    }
+   },
+   "pick_ns_p95_mean": {
+    "full": 0.0,
+    "full_b": 0.0,
+    "frustum": 255.96923828125,
+    "oracle": 23.193359375,
+    "table_seed1337": 228.61328125,
+    "const_table": 277.1484375
+   },
+   "ranges_mean": {
+    "full": 1.0,
+    "full_b": 1.0,
+    "frustum": 2.328125,
+    "oracle": 6.125,
+    "table_seed1337": 5.609375,
+    "const_table": 2.328125
+   },
+   "worst_seed_ratio": 0.9696314542616551,
+   "frustum_kept_share": 0.9329202586206896,
+   "oracle_kept_share": 0.4509698275862069,
+   "table_kept_share": {
+    "1337": 0.6936961206896551
+   },
+   "hit_rate": {
+    "1337": 1.0
+   },
+   "hole_share": {
+    "1337": 0.0047789725209080045
+   },
+   "hole_groups_per_pose": {
+    "1337": 0.0625
+   },
+   "table_bytes": {
+    "1337": 2956
+   }
+  }
+ }
+}

@@ -1,0 +1,297 @@
+{
+ "units": {
+  "T100k": {
+   "meshes": [
+    "T100k_3"
+   ],
+   "control": {
+    "meshes": 1,
+    "median": 1.0001637260940412,
+    "ci_lower": 0.9999968093488149,
+    "ci_upper": 1.000304420339919,
+    "half_width": 0.0001538054955520507,
+    "per_mesh": {
+     "T100k_3": 1.0001637260940412
+    },
+    "fails": false
+   },
+   "gate": {
+    "meshes": 1,
+    "median": 0.4928903892782798,
+    "ci_lower": 0.47152875348362333,
+    "ci_upper": 0.509695057320168,
+    "half_width": 0.019083151918272312,
+    "per_mesh": {
+     "T100k_3": 0.4928903892782798
+    }
+   },
+   "reported": {
+    "fixed_mask_vs_full": {
+     "meshes": 1,
+     "median": 0.2459087967691384,
+     "ci_lower": 0.24158096052773773,
+     "ci_upper": 0.24994728344918093,
+     "half_width": 0.0041831614607216044,
+     "per_mesh": {
+      "T100k_3": 0.2459087967691384
+     }
+    },
+    "gpu_cull_vs_full": {
+     "meshes": 1,
+     "median": 2.4894365483420784,
+     "ci_lower": 2.3522221975364284,
+     "ci_upper": 2.629264025138678,
+     "half_width": 0.13852091380112475,
+     "per_mesh": {
+      "T100k_3": 2.4894365483420784
+     }
+    },
+    "pooled_vs_gpu_cull": {
+     "meshes": 1,
+     "median": 0.1979927504505131,
+     "ci_lower": 0.18230282981477913,
+     "ci_upper": 0.2140149054861984,
+     "half_width": 0.01585603783570963,
+     "per_mesh": {
+      "T100k_3": 0.1979927504505131
+     }
+    },
+    "pooled_vs_fixed_mask": {
+     "meshes": 1,
+     "median": 2.004362575695127,
+     "ci_lower": 1.94693254482488,
+     "ci_upper": 2.048780594735196,
+     "half_width": 0.05092402495515802,
+     "per_mesh": {
+      "T100k_3": 2.004362575695127
+     }
+    }
+   },
+   "reported_arms_at_least_as_fast": [
+    "fixed_mask"
+   ]
+  }
+ },
+ "per_mesh": {
+  "T100k_3": {
+   "tier": "T100k",
+   "triangles": 86431,
+   "resident_bytes": {
+    "full": 1565208,
+    "full_b": 1565208,
+    "pooled_seed1337": 1565208,
+    "fixed_mask": 1565208,
+    "gpu_cull": 1658520
+   },
+   "pool_cpu_bytes": 138800,
+   "range_table_cpu_bytes": 74004,
+   "gpu_cull_packed": "1",
+   "gpu_cull_mismatch_frames": 0,
+   "gpu_cull_cell_diff_max": 0,
+   "arms": {
+    "full": {
+     "triangles_share_mean": 1.0,
+     "ranges_mean": 1.0,
+     "no_draw_frames": 0,
+     "cpu_ns": {
+      "p50": 529.688,
+      "p95": 678.2031499999999,
+      "p99": 723.1562499999999,
+      "max": 860.938
+     },
+     "cpu_ns_worst_round": {
+      "p50": 562.5,
+      "p95": 817.2660999999999,
+      "p99": 1133.3279199999993,
+      "max": 28854.688
+     },
+     "gpu_ns": {
+      "p50": 10496.0,
+      "p95": 11376.0,
+      "p99": 11440.0,
+      "max": 14928.0
+     },
+     "frame_cost_ns": {
+      "p50": 10496.0,
+      "p95": 11376.0,
+      "p99": 11440.0,
+      "max": 14928.0
+     },
+     "cpu_bound_share": 0.0
+    },
+    "full_b": {
+     "triangles_share_mean": 1.0,
+     "ranges_mean": 1.0,
+     "no_draw_frames": 0,
+     "cpu_ns": {
+      "p50": 531.25,
+      "p95": 676.562,
+      "p99": 725.3596699999998,
+      "max": 887.5
+     },
+     "cpu_ns_worst_round": {
+      "p50": 557.031,
+      "p95": 823.5941999999999,
+      "p99": 1094.1096699999998,
+      "max": 1421.875
+     },
+     "gpu_ns": {
+      "p50": 10496.0,
+      "p95": 11376.0,
+      "p99": 11446.56,
+      "max": 14944.0
+     },
+     "frame_cost_ns": {
+      "p50": 10496.0,
+      "p95": 11376.0,
+      "p99": 11446.56,
+      "max": 14944.0
+     },
+     "cpu_bound_share": 0.0
+    },
+    "pooled_seed1337": {
+     "triangles_share_mean": 0.44662859679975936,
+     "ranges_mean": 64.68229166666667,
+     "no_draw_frames": 0,
+     "cpu_ns": {
+      "p50": 1379.688,
+      "p95": 1650.0,
+      "p99": 1770.6720799999998,
+      "max": 2435.938
+     },
+     "cpu_ns_worst_round": {
+      "p50": 1526.562,
+      "p95": 1970.7026499999995,
+      "p99": 7180.453419999995,
+      "max": 30415.625
+     },
+     "gpu_ns": {
+      "p50": 5352.0,
+      "p95": 5600.0,
+      "p99": 5734.5599999999995,
+      "max": 7888.0
+     },
+     "frame_cost_ns": {
+      "p50": 5352.0,
+      "p95": 5600.0,
+      "p99": 5734.5599999999995,
+      "max": 7888.0
+     },
+     "cpu_bound_share": 0.0,
+     "decision_ns": {
+      "p50": 137.5,
+      "p95": 160.547,
+      "p99": 215.26185999999967,
+      "max": 408.203
+     },
+     "inside_a_ball_share": 1.0,
+     "regions_used": 33
+    },
+    "fixed_mask": {
+     "triangles_share_mean": 0.22947784938274463,
+     "ranges_mean": 11.0,
+     "no_draw_frames": 0,
+     "cpu_ns": {
+      "p50": 587.5,
+      "p95": 757.812,
+      "p99": 834.1721699999996,
+      "max": 1089.062
+     },
+     "cpu_ns_worst_round": {
+      "p50": 737.5,
+      "p95": 950.0,
+      "p99": 1263.8591699999997,
+      "max": 3290.625
+     },
+     "gpu_ns": {
+      "p50": 2640.0,
+      "p95": 2752.0,
+      "p99": 2784.0,
+      "max": 3744.0
+     },
+     "frame_cost_ns": {
+      "p50": 2640.0,
+      "p95": 2752.0,
+      "p99": 2784.0,
+      "max": 3744.0
+     },
+     "cpu_bound_share": 0.0
+    },
+    "gpu_cull": {
+     "triangles_share_mean": 0.7373089637012955,
+     "ranges_mean": 1008.521875,
+     "no_draw_frames": 0,
+     "cpu_ns": {
+      "p50": 5119.531,
+      "p95": 5409.45315,
+      "p99": 5667.9061599999995,
+      "max": 9392.188
+     },
+     "cpu_ns_worst_round": {
+      "p50": 5309.375,
+      "p95": 6770.156249999999,
+      "p99": 21144.968749999338,
+      "max": 35423.438
+     },
+     "gpu_ns": {
+      "p50": 25408.0,
+      "p95": 30945.6,
+      "p99": 32067.68,
+      "max": 35664.0
+     },
+     "frame_cost_ns": {
+      "p50": 25408.0,
+      "p95": 30945.6,
+      "p99": 32067.68,
+      "max": 35664.0
+     },
+     "cpu_bound_share": 0.0
+    }
+   },
+   "ratio_vs_full": {
+    "full": 1.0,
+    "full_b": 1.0001637260940412,
+    "pooled_seed1337": 0.4928903892782798,
+    "fixed_mask": 0.2459087967691384,
+    "gpu_cull": 2.4894365483420784
+   },
+   "ratio_worst_seed": 0.4928903892782798,
+   "pool": {
+    "1337": {
+     "masks": "05_pool/T100k_3/pool_seed1337.bin",
+     "regions": 100,
+     "groups": 1372,
+     "bytes": 137200,
+     "kept_share_mean": 0.45651603498542276,
+     "distinct_masks": 99,
+     "removes_nothing": ""
+    }
+   },
+   "holes": {
+    "views": 108,
+    "inside_a_ball_share": 0.9907407407407407,
+    "pooled": {
+     "1337": {
+      "views": 108,
+      "hole_share_groups": 0.0007230657989877079,
+      "hole_share_triangles": 0.0007394964780035906,
+      "views_with_a_hole": 0.07407407407407407,
+      "worst_view_hole_share_groups": 0.0125,
+      "drawn_share_triangles": 0.44964608891614244,
+      "visible_share_triangles": 0.07417209703137205
+     }
+    },
+    "fixed_mask": {
+     "views": 108,
+     "hole_share_groups": 0.5469088937093276,
+     "hole_share_triangles": 0.558844132340983,
+     "views_with_a_hole": 1.0,
+     "worst_view_hole_share_groups": 0.7920792079207921,
+     "drawn_share_triangles": 0.22947784938274463,
+     "visible_share_triangles": 0.07417209703137205
+    },
+    "pooled_worst_seed_hole_share_groups": 0.0007230657989877079
+   }
+  }
+ }
+}

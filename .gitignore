@@ -132,3 +132,15 @@ bench_out/
 # Run outputs over GitHub's 100 MB file limit (regenerable training data; kept on disk, not in git). Added 2026-11-16.
 /playground/_output/102_occlusion_node_lod/full/04_labels/T500k_*/labels_train_sse.bin
 /playground/_output/118_refit_or_rebuild/full/04_motion/T500k_*/motion.bin
+
+# Heavy run data under playground/_output (owner, multiple choice, 2026-11-18: commit the records, ignore the data; nothing deleted)
+/playground/_output/**/*.npz
+/playground/_output/**/*.bin
+/playground/_output/**/*.onnx
+/playground/_output/**/*.onnx.data
+/playground/_output/**/*.f32
+/playground/_output/**/*.raw
+/playground/_output/**/*.x149net
+/playground/_output/**/*.npy
+/playground/_output/**/*.pt
+/playground/_output/**/*.pth

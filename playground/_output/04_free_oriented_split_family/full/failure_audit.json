@@ -1,0 +1,62 @@
+{
+ "idea": "04_free_oriented_split_family",
+ "mode": "full",
+ "verdict": "FAIL",
+ "passed": null,
+ "total": null,
+ "detail": "stopped early: G1: mean free-oriented headroom 0.969 % < 1.0 %; nothing to learn",
+ "stage_seconds": [
+  {
+   "stage": "dataset",
+   "seconds": 0.0,
+   "category": "data / inputs"
+  },
+  {
+   "stage": "ordering_residual",
+   "seconds": 29.2,
+   "category": "other"
+  },
+  {
+   "stage": "audit",
+   "seconds": 0.1,
+   "category": "other"
+  }
+ ],
+ "seconds_by_category": {
+  "data / inputs": 0.0,
+  "other": 29.3
+ },
+ "seconds_total": 29.3,
+ "flags": [
+  {
+   "kind": "low_headroom",
+   "key": "g1_mean_headroom_pct",
+   "cause": "no_headroom",
+   "text": "`g1_mean_headroom_pct` = 0.97 %: even a perfect choice gains little; check it exceeds the gate",
+   "count": "1"
+  },
+  {
+   "kind": "low_headroom",
+   "key": "g1_pooled_headroom_pct",
+   "cause": "no_headroom",
+   "text": "`g1_pooled_headroom_pct` = 1.22 %: even a perfect choice gains little; check it exceeds the gate",
+   "count": "1"
+  }
+ ],
+ "cause_first_guess": [
+  "no_headroom"
+ ],
+ "needs_agent_audit": true,
+ "causes_vocabulary": [
+  "inference",
+  "search",
+  "traversal",
+  "complexity",
+  "training_data",
+  "gate_baseline",
+  "harness_bug",
+  "no_headroom",
+  "external",
+  "other"
+ ]
+}

@@ -1,0 +1,63 @@
+{
+ "mode": "quick",
+ "rows": [
+  {
+   "stage": "room",
+   "network_rows": 0.0,
+   "device": "GPU (OpenGL draw; no network)",
+   "seconds": 2.1218885632,
+   "basis": "planned from the quick sizes (planning rates; not measured yet)"
+  },
+  {
+   "stage": "labels",
+   "network_rows": 0.0,
+   "device": "GPU (OpenGL occlusion queries; no network)",
+   "seconds": 18.7392,
+   "basis": "planned from the quick sizes (planning rates; not measured yet)"
+  },
+  {
+   "stage": "train",
+   "network_rows": 1349808000.0,
+   "device": "GPU (CUDA, _shared/gpu_train.py)",
+   "seconds": 15.2,
+   "basis": "planned from the quick sizes (planning rates; not measured yet)"
+  },
+  {
+   "stage": "masks",
+   "network_rows": 524112.0,
+   "device": "GPU (CUDA, large batches; a sample checked on the CPU)",
+   "seconds": 0.0524112,
+   "basis": "planned from the quick sizes (planning rates; not measured yet)"
+  },
+  {
+   "stage": "draw",
+   "network_rows": 191889408.0,
+   "device": "GPU (OpenGL compute shader, inside the timed frame)",
+   "seconds": 5.94128797696,
+   "basis": "planned from the quick sizes (planning rates; not measured yet)"
+  }
+ ],
+ "work": {
+  "room": {
+   "network_rows": 0.0,
+   "work": 15156346880.0
+  },
+  "labels": {
+   "network_rows": 0.0,
+   "work": 936960.0
+  },
+  "train": {
+   "network_rows": 1349808000.0,
+   "work": 1349808000.0
+  },
+  "masks": {
+   "network_rows": 524112.0,
+   "work": 524112.0
+  },
+  "draw": {
+   "network_rows": 191889408.0,
+   "work": 42437771264.0
+  }
+ },
+ "planned_total_s": 42.05478774016
+}

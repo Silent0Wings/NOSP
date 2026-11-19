@@ -1,0 +1,42 @@
+{
+  "idea56/bunny/seed1337": {
+    "pick": {
+      "arm": "net_t1",
+      "spec": "every@1",
+      "threads": 1,
+      "quant": "fp32",
+      "median_ns": 10393.701,
+      "all": {
+        "net_t1": 10393.701,
+        "net_t4": 11113.525,
+        "net_t8": 10718.457
+      }
+    },
+    "net_ns": 10187.109,
+    "bucket_ns": 23.926,
+    "phases": {
+      "net": {
+        "features": 6.25,
+        "infer": 9998.438,
+        "decode": 139.844
+      },
+      "net_b": {
+        "features": 6.25,
+        "infer": 9845.312,
+        "decode": 137.5
+      },
+      "bucket": {
+        "key": 18.75,
+        "lookup": 1.562
+      }
+    },
+    "served": false,
+    "shares": {
+      "table": 1.0,
+      "cache": 0.0,
+      "miss": 0.0,
+      "fallback": 0.0
+    },
+    "hit_ns": 23.926
+  }
+}

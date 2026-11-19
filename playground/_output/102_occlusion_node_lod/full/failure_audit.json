@@ -1,0 +1,86 @@
+{
+ "idea": "102_occlusion_node_lod",
+ "mode": "full",
+ "verdict": "FAIL",
+ "passed": 0,
+ "total": 3,
+ "detail": "every tier must satisfy median_ratio_vs_distance < 1 and ci_upper_vs_distance < 1: 0/3 pass; Gate declared 2026-11-13 by the owner in the goal (round 50), before any run (plan_occlusion_node_lod.md section 2)",
+ "stage_seconds": [
+  {
+   "stage": "source",
+   "seconds": 0.0,
+   "category": "data / inputs"
+  },
+  {
+   "stage": "tool",
+   "seconds": 0.1,
+   "category": "build / structure / search"
+  },
+  {
+   "stage": "tree",
+   "seconds": 1.1,
+   "category": "build / structure / search"
+  },
+  {
+   "stage": "labels",
+   "seconds": 147.1,
+   "category": "data / inputs"
+  },
+  {
+   "stage": "distance",
+   "seconds": 515.6,
+   "category": "other"
+  },
+  {
+   "stage": "train",
+   "seconds": 5861.6,
+   "category": "training"
+  },
+  {
+   "stage": "levels",
+   "seconds": 11.2,
+   "category": "other"
+  },
+  {
+   "stage": "draw",
+   "seconds": 1825.7,
+   "category": "timed work (draw / traversal / decision)"
+  },
+  {
+   "stage": "score",
+   "seconds": 0.2,
+   "category": "scoring / report"
+  },
+  {
+   "stage": "summary",
+   "seconds": 0.0,
+   "category": "scoring / report"
+  }
+ ],
+ "seconds_by_category": {
+  "data / inputs": 147.1,
+  "build / structure / search": 1.2000000000000002,
+  "other": 526.8000000000001,
+  "training": 5861.6,
+  "timed work (draw / traversal / decision)": 1825.7,
+  "scoring / report": 0.2
+ },
+ "seconds_total": 8362.6,
+ "flags": [],
+ "cause_first_guess": [
+  "other"
+ ],
+ "needs_agent_audit": true,
+ "causes_vocabulary": [
+  "inference",
+  "search",
+  "traversal",
+  "complexity",
+  "training_data",
+  "gate_baseline",
+  "harness_bug",
+  "no_headroom",
+  "external",
+  "other"
+ ]
+}

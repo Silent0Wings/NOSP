@@ -1,0 +1,489 @@
+{
+  "fingerprint": "466935d614674b73",
+  "config_fingerprint": "789144866bb0e376",
+  "stages": {
+    "source": {
+      "outputs": {
+        "jobs": [
+          {
+            "net": "classifier_56",
+            "mesh": "bunny",
+            "seed": 1337,
+            "decode": "argmax",
+            "rows": 1,
+            "in_dim": 10,
+            "out_dim": 153,
+            "shells": [
+              0.4,
+              0.6,
+              1.0,
+              2.0,
+              4.0,
+              8.0
+            ],
+            "onnx": "playground/_output/56_classifier_vs_sah/quick/03_train/cap_holdout/seed1337/model.onnx",
+            "key": "classifier_56|bunny|1337",
+            "rig": [
+              -0.014896036790949958,
+              0.014926066001256308,
+              0.13545071047597698
+            ],
+            "r0": 3.1605516501617936,
+            "info": {
+              "norm_stats": "playground/_output/56_classifier_vs_sah/quick/02_prepare/norm_stats_cap_holdout.json",
+              "in_dim": 10
+            }
+          },
+          {
+            "net": "occlusion_100",
+            "mesh": "quick_pair",
+            "seed": 1337,
+            "decode": "tree",
+            "rows": 1,
+            "in_dim": 5,
+            "out_dim": 57,
+            "shells": [
+              0.4,
+              0.6,
+              1.0,
+              2.0,
+              4.0,
+              8.0
+            ],
+            "onnx": "playground/_output/136_occlusion_node_pruning_cap_usable/quick/05_train/quick_pair/seed1337/node_net_seed1337.onnx",
+            "key": "occlusion_100|quick_pair|1337",
+            "rig": [
+              0.982081831,
+              0.255393684,
+              0.5
+            ],
+            "r0": 3.39949226,
+            "train_seed": 1337,
+            "info": {
+              "rig_centre": [
+                0.982081831,
+                0.255393684,
+                0.5
+              ],
+              "unit_radius": 3.39949226,
+              "tree": "playground/_output/136_occlusion_node_pruning_cap_usable/quick/03_tree/quick_pair/tree.npz",
+              "tau": 4.470348358154297e-07
+            }
+          },
+          {
+            "net": "tiled_106",
+            "mesh": "quick_pair",
+            "seed": 1337,
+            "decode": "threshold",
+            "rows": 256,
+            "in_dim": 7,
+            "out_dim": 128,
+            "shells": [
+              2.0,
+              4.0,
+              8.0
+            ],
+            "onnx": "",
+            "key": "tiled_106|quick_pair|1337",
+            "rig": [
+              0.982081831,
+              0.255393684,
+              0.5
+            ],
+            "r0": 1.089473669435292,
+            "pt": "playground/_output/106_tiled_light_lists/quick/05_train/quick_pair/net_seed1337.pt",
+            "hidden": [
+              128,
+              128
+            ],
+            "info": {
+              "rig_centre": [
+                0.982081831,
+                0.255393684,
+                0.5
+              ],
+              "region_radius": 1.089473669435292,
+              "width": 1024,
+              "height": 1024,
+              "tile": 64,
+              "tau": 0.18367017805576324
+            }
+          }
+        ],
+        "networks": {
+          "classifier_56": {
+            "meshes": [
+              "bunny"
+            ],
+            "seeds": [
+              1337
+            ],
+            "shells": [
+              0.4,
+              0.6,
+              1.0,
+              2.0,
+              4.0,
+              8.0
+            ]
+          },
+          "occlusion_100": {
+            "meshes": [
+              "quick_pair"
+            ],
+            "seeds": [
+              1337
+            ],
+            "shells": [
+              0.4,
+              0.6,
+              1.0,
+              2.0,
+              4.0,
+              8.0
+            ]
+          },
+          "tiled_106": {
+            "meshes": [
+              "quick_pair"
+            ],
+            "seeds": [
+              1337
+            ],
+            "shells": [
+              2.0,
+              4.0,
+              8.0
+            ]
+          }
+        },
+        "expected_units": 3
+      },
+      "seconds": 0.0,
+      "metrics": {},
+      "code_sha256": "4030e73a1d1082877ee1a40215b8704aa0573a4cb932056215de3c7f35e48ebd",
+      "resume_sha256": "d129dc36af188f1923a5fb20a4129ce4cac7ca75ae27ba2bc13b4f26e7a62074",
+      "finished_utc": "2026-11-18T17:58:31+00:00",
+      "binaries": [],
+      "paused_s": 0.0
+    },
+    "estimate": {
+      "outputs": {
+        "estimate": "02_estimate/estimate.md",
+        "estimate_total_s": 0.0,
+        "estimate_unknown": [
+          "anchors/classifier_56",
+          "anchors/occlusion_100",
+          "anchors/tiled_106",
+          "envelopes/classifier_56",
+          "envelopes/occlusion_100",
+          "envelopes/tiled_106",
+          "reference/classifier_56",
+          "reference/occlusion_100",
+          "reference/tiled_106",
+          "guard/classifier_56",
+          "guard/occlusion_100",
+          "guard/tiled_106",
+          "timing/classifier_56",
+          "timing/occlusion_100",
+          "timing/tiled_106"
+        ],
+        "estimate_over_budget": false
+      },
+      "seconds": 0.0,
+      "metrics": {},
+      "code_sha256": "4030e73a1d1082877ee1a40215b8704aa0573a4cb932056215de3c7f35e48ebd",
+      "resume_sha256": "d129dc36af188f1923a5fb20a4129ce4cac7ca75ae27ba2bc13b4f26e7a62074",
+      "finished_utc": "2026-11-18T17:58:31+00:00",
+      "binaries": [],
+      "paused_s": 0.0
+    },
+    "tool": {
+      "outputs": {
+        "tool": "build-variants/x131/bin/nosp_x131_onion_anchor.exe",
+        "self_check_log": "03_tool/self_check.log"
+      },
+      "seconds": 1.2,
+      "metrics": {},
+      "code_sha256": "4030e73a1d1082877ee1a40215b8704aa0573a4cb932056215de3c7f35e48ebd",
+      "resume_sha256": "d129dc36af188f1923a5fb20a4129ce4cac7ca75ae27ba2bc13b4f26e7a62074",
+      "finished_utc": "2026-11-18T17:58:32+00:00",
+      "binaries": [
+        {
+          "path": "build-variants/x131/bin/nosp_x131_onion_anchor.exe",
+          "sha256": "cd289f5c220bed668074d59c171051b8fef9801a90d86a7e3f658205c5e462e4",
+          "stage": "tool"
+        }
+      ],
+      "paused_s": 0.0
+    },
+    "export": {
+      "outputs": {
+        "exports": {
+          "tiled_106|quick_pair|1337": "04_export/tiled_106/quick_pair/s1337/net.onnx"
+        },
+        "export_max_abs_diff": {
+          "tiled_106|quick_pair|1337": 1.223048400333937e-07
+        }
+      },
+      "seconds": 1.9,
+      "metrics": {},
+      "code_sha256": "4030e73a1d1082877ee1a40215b8704aa0573a4cb932056215de3c7f35e48ebd",
+      "resume_sha256": "d129dc36af188f1923a5fb20a4129ce4cac7ca75ae27ba2bc13b4f26e7a62074",
+      "finished_utc": "2026-11-18T17:58:34+00:00",
+      "binaries": [],
+      "paused_s": 0.0
+    },
+    "anchors": {
+      "outputs": {
+        "anchors": {
+          "classifier_56|bunny|1337": "05_anchors/classifier_56/bunny/s1337/anchors.npz",
+          "occlusion_100|quick_pair|1337": "05_anchors/occlusion_100/quick_pair/s1337/anchors.npz",
+          "tiled_106|quick_pair|1337": "05_anchors/tiled_106/quick_pair/s1337/anchors.npz"
+        },
+        "build_threads": 8,
+        "build_device": {
+          "device": "cuda",
+          "gpu_name": "NVIDIA GeForce RTX 3080 Laptop GPU",
+          "torch": "2.8.0+cu126"
+        },
+        "anchors_build": {
+          "classifier_56|bunny|1337": {
+            "seconds": 0.227,
+            "poses": 192,
+            "feature_rows": 192,
+            "cut": null,
+            "featurise_s": 0.001,
+            "network_s": 0.092,
+            "decode_s": 0.003
+          },
+          "occlusion_100|quick_pair|1337": {
+            "seconds": 0.134,
+            "poses": 192,
+            "feature_rows": 192,
+            "cut": -14.62062931060791,
+            "featurise_s": 0.0,
+            "network_s": 0.007,
+            "decode_s": 0.111
+          },
+          "tiled_106|quick_pair|1337": {
+            "seconds": 0.014,
+            "poses": 96,
+            "feature_rows": 24576,
+            "cut": -1.4916768074035645,
+            "featurise_s": 0.001,
+            "network_s": 0.002,
+            "decode_s": 0.0
+          }
+        }
+      },
+      "seconds": 0.4,
+      "metrics": {},
+      "code_sha256": "4030e73a1d1082877ee1a40215b8704aa0573a4cb932056215de3c7f35e48ebd",
+      "resume_sha256": "d129dc36af188f1923a5fb20a4129ce4cac7ca75ae27ba2bc13b4f26e7a62074",
+      "finished_utc": "2026-11-18T17:58:35+00:00",
+      "binaries": [],
+      "paused_s": 0.0
+    },
+    "envelopes": {
+      "outputs": {
+        "envelopes": {
+          "classifier_56|bunny|1337": {
+            "npz": "06_envelopes/classifier_56/bunny/s1337/envelopes.npz",
+            "env": "06_envelopes/classifier_56/bunny/s1337/env.bin",
+            "env_iso": "06_envelopes/classifier_56/bunny/s1337/env_iso.bin",
+            "calibrated_share": 1.0,
+            "radius_median_by_shell": [
+              0.25,
+              0.25,
+              0.5,
+              0.5,
+              0.5,
+              0.5
+            ],
+            "build": {
+              "seconds": 0.782,
+              "poses": 1966080,
+              "feature_rows": 1966080,
+              "cut": null,
+              "featurise_s": 0.383,
+              "network_s": 0.046,
+              "decode_s": 0.165
+            }
+          },
+          "occlusion_100|quick_pair|1337": {
+            "npz": "06_envelopes/occlusion_100/quick_pair/s1337/envelopes.npz",
+            "env": "06_envelopes/occlusion_100/quick_pair/s1337/env.bin",
+            "env_iso": "06_envelopes/occlusion_100/quick_pair/s1337/env_iso.bin",
+            "calibrated_share": 1.0,
+            "radius_median_by_shell": [
+              0.0,
+              0.0,
+              0.0625,
+              0.125,
+              0.25,
+              0.4375
+            ],
+            "build": {
+              "seconds": 0.669,
+              "poses": 1966080,
+              "feature_rows": 1966080,
+              "cut": -14.62062931060791,
+              "featurise_s": 0.143,
+              "network_s": 0.192,
+              "decode_s": 0.174
+            }
+          },
+          "tiled_106|quick_pair|1337": {
+            "npz": "06_envelopes/tiled_106/quick_pair/s1337/envelopes.npz",
+            "env": "06_envelopes/tiled_106/quick_pair/s1337/env.bin",
+            "env_iso": "06_envelopes/tiled_106/quick_pair/s1337/env_iso.bin",
+            "calibrated_share": 1.0,
+            "radius_median_by_shell": [
+              0.0,
+              0.0,
+              0.0625
+            ],
+            "build": {
+              "seconds": 8.25,
+              "poses": 983040,
+              "feature_rows": 251658240,
+              "cut": -1.4916768074035645,
+              "featurise_s": 0.3,
+              "network_s": 5.05,
+              "decode_s": 2.447
+            }
+          }
+        },
+        "build_threads": 8,
+        "probe_batch_poses": 65536,
+        "build_device": {
+          "device": "cuda",
+          "gpu_name": "NVIDIA GeForce RTX 3080 Laptop GPU",
+          "torch": "2.8.0+cu126"
+        }
+      },
+      "seconds": 9.7,
+      "metrics": {},
+      "code_sha256": "4030e73a1d1082877ee1a40215b8704aa0573a4cb932056215de3c7f35e48ebd",
+      "resume_sha256": "d129dc36af188f1923a5fb20a4129ce4cac7ca75ae27ba2bc13b4f26e7a62074",
+      "finished_utc": "2026-11-18T17:58:45+00:00",
+      "binaries": [],
+      "paused_s": 0.0
+    },
+    "paths": {
+      "outputs": {
+        "paths": {
+          "classifier_56|bunny|1337": {
+            "npz": "07_paths/classifier_56/bunny/s1337/paths.npz",
+            "frames": 60,
+            "held_paths": 2,
+            "cal_paths": 1
+          },
+          "occlusion_100|quick_pair|1337": {
+            "npz": "07_paths/occlusion_100/quick_pair/s1337/paths.npz",
+            "frames": 60,
+            "held_paths": 2,
+            "cal_paths": 1
+          },
+          "tiled_106|quick_pair|1337": {
+            "npz": "07_paths/tiled_106/quick_pair/s1337/paths.npz",
+            "frames": 60,
+            "held_paths": 2,
+            "cal_paths": 1
+          }
+        }
+      },
+      "seconds": 0.0,
+      "metrics": {},
+      "code_sha256": "4030e73a1d1082877ee1a40215b8704aa0573a4cb932056215de3c7f35e48ebd",
+      "resume_sha256": "d129dc36af188f1923a5fb20a4129ce4cac7ca75ae27ba2bc13b4f26e7a62074",
+      "finished_utc": "2026-11-18T17:58:45+00:00",
+      "binaries": [],
+      "paused_s": 0.0
+    },
+    "reference": {
+      "outputs": {
+        "reference": {
+          "classifier_56|bunny|1337": {
+            "poses": "08_reference/classifier_56/bunny/s1337/poses_held.f64",
+            "feats": "08_reference/classifier_56/bunny/s1337/feats_held.f32",
+            "ref": "08_reference/classifier_56/bunny/s1337/ref_held.npz",
+            "frames": 120,
+            "build": {
+              "seconds": 0.01,
+              "poses": 120,
+              "feature_rows": 120,
+              "cut": null,
+              "featurise_s": 0.0,
+              "network_s": 0.0,
+              "decode_s": 0.0
+            },
+            "cpu_sample": {
+              "poses": 64,
+              "poses_differ": 0,
+              "cells": 64,
+              "cells_differ": 0
+            }
+          },
+          "occlusion_100|quick_pair|1337": {
+            "poses": "08_reference/occlusion_100/quick_pair/s1337/poses_held.f64",
+            "feats": "08_reference/occlusion_100/quick_pair/s1337/feats_held.f32",
+            "ref": "08_reference/occlusion_100/quick_pair/s1337/ref_held.npz",
+            "frames": 120,
+            "build": {
+              "seconds": 0.021,
+              "poses": 120,
+              "feature_rows": 120,
+              "cut": -14.62062931060791,
+              "featurise_s": 0.0,
+              "network_s": 0.0,
+              "decode_s": 0.001
+            },
+            "cpu_sample": {
+              "poses": 64,
+              "poses_differ": 0,
+              "cells": 1856,
+              "cells_differ": 0
+            }
+          },
+          "tiled_106|quick_pair|1337": {
+            "poses": "08_reference/tiled_106/quick_pair/s1337/poses_held.f64",
+            "feats": "08_reference/tiled_106/quick_pair/s1337/feats_held.f32",
+            "ref": "08_reference/tiled_106/quick_pair/s1337/ref_held.npz",
+            "frames": 120,
+            "build": {
+              "seconds": 0.598,
+              "poses": 120,
+              "feature_rows": 30720,
+              "cut": -1.4916768074035645,
+              "featurise_s": 0.001,
+              "network_s": 0.001,
+              "decode_s": 0.0
+            },
+            "cpu_sample": {
+              "poses": 64,
+              "poses_differ": 0,
+              "cells": 2097152,
+              "cells_differ": 0
+            }
+          }
+        },
+        "build_threads": 8,
+        "build_device": {
+          "device": "cuda",
+          "gpu_name": "NVIDIA GeForce RTX 3080 Laptop GPU",
+          "torch": "2.8.0+cu126"
+        },
+        "cpu_sample_poses": 64
+      },
+      "seconds": 0.6,
+      "metrics": {},
+      "code_sha256": "4030e73a1d1082877ee1a40215b8704aa0573a4cb932056215de3c7f35e48ebd",
+      "resume_sha256": "d129dc36af188f1923a5fb20a4129ce4cac7ca75ae27ba2bc13b4f26e7a62074",
+      "finished_utc": "2026-11-18T17:58:46+00:00",
+      "binaries": [],
+      "paused_s": 0.0
+    }
+  }
+}

@@ -1,0 +1,104 @@
+{
+ "tiers": {
+  "T100k": {
+   "meshes": [
+    "T100k_1"
+   ],
+   "control": {
+    "meshes": 1,
+    "median": 1.0026251559592174,
+    "ci_lower": 1.0002861022123855,
+    "ci_upper": 1.005073434081756,
+    "half_width": 0.002393665934685263,
+    "per_mesh": {
+     "T100k_1": 1.0026251559592174
+    },
+    "fails": true
+   },
+   "best_case_vs_distance": {
+    "meshes": 1,
+    "median": 0.7267692750046102,
+    "ci_lower": 0.7150076811378071,
+    "ci_upper": 0.7386084289906713,
+    "half_width": 0.011800373926432073,
+    "per_mesh": {
+     "T100k_1": 0.7267692750046102
+    }
+   },
+   "best_case_vs_full": {
+    "meshes": 1,
+    "median": 0.9089328398650663,
+    "ci_lower": 0.8978232858498093,
+    "ci_upper": 0.9202121381995096,
+    "half_width": 0.01119442617485017,
+    "per_mesh": {
+     "T100k_1": 0.9089328398650663
+    }
+   },
+   "distance_vs_full": {
+    "meshes": 1,
+    "median": 1.2506484122616501,
+    "ci_lower": 1.2404463599513833,
+    "ci_upper": 1.260707232054164,
+    "half_width": 0.010130436051390301,
+    "per_mesh": {
+     "T100k_1": 1.2506484122616501
+    }
+   },
+   "floored_share": 0.09259259259259259
+  }
+ },
+ "per_mesh": {
+  "T100k_1": {
+   "draw": "06_best_case/T100k_1/run_draw.csv",
+   "header": {
+    "renderer": "NVIDIA GeForce RTX 3080 Laptop GPU/PCIe/SSE2",
+    "vendor": "NVIDIA Corporation",
+    "discrete_requested": "1",
+    "discrete_exports_compiled": "1",
+    "power_start": "1",
+    "power_end": "1",
+    "allow_battery": "0",
+    "order_seed": "20261320",
+    "adjacent_same_mesh": "0",
+    "warmup": "5",
+    "repeats": "3",
+    "draws": "512",
+    "width": "1024",
+    "height": "1024",
+    "fovy": "45",
+    "triangles": "92507",
+    "groups": "1464",
+    "arms": "2",
+    "views": "216",
+    "seconds": "87.070",
+    "net_arms": "0",
+    "rule_arms": "1",
+    "levels_arms": "1",
+    "gl_version": "4.3",
+    "resident_vertex_bytes": "7548624"
+   },
+   "views": 216,
+   "floored": {
+    "distance": 0,
+    "best_case": 20
+   },
+   "floored_share": {
+    "distance": 0.0,
+    "best_case": 0.09259259259259259
+   },
+   "psnr_db_min": {
+    "distance": 40.187,
+    "best_case": 34.575
+   },
+   "psnr_db_mean": {
+    "distance": 46.43448611111112,
+    "best_case": 48.38466203703703
+   },
+   "rule_gpu_mismatch_share": 0.0,
+   "ratio_vs_distance": 0.7267692750046102,
+   "ratio_vs_full": 0.9089328398650663
+  }
+ },
+ "findings": []
+}

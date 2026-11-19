@@ -1,0 +1,163 @@
+{
+ "speeds": {
+  "0": {
+   "step_rad": 0.03,
+   "units": {
+    "quick": {
+     "meshes": [
+      "quick_pair"
+     ],
+     "control": {
+      "meshes": 1,
+      "median": 1.0202402308712268,
+      "ci_lower": 1.0172123945931089,
+      "ci_upper": 1.023752688822977,
+      "half_width": 0.003270147114934119,
+      "per_mesh": {
+       "quick_pair": 1.0202402308712268
+      },
+      "fails": true
+     },
+     "gate": {
+      "meshes": 1,
+      "median": 1.524832306372358,
+      "ci_lower": 1.3628349084259908,
+      "ci_upper": 1.6751985289294005,
+      "half_width": 0.15618181025170486,
+      "per_mesh": {
+       "quick_pair": 1.524832306372358
+      }
+     },
+     "reported": {
+      "live_gpu_only": {
+       "meshes": 1,
+       "median": 1.0078582013883473,
+       "ci_lower": 1.0029853468637913,
+       "ci_upper": 1.0130569735705388,
+       "half_width": 0.005035813353373775,
+       "per_mesh": {
+        "quick_pair": 1.0078582013883473
+       }
+      },
+      "constant": {
+       "meshes": 1,
+       "median": 0.8145035488651431,
+       "ci_lower": 0.7895867819647234,
+       "ci_upper": 0.845920226766552,
+       "half_width": 0.02816672240091428,
+       "per_mesh": {
+        "quick_pair": 0.8145035488651431
+       }
+      },
+      "all_cells": {
+       "meshes": 1,
+       "median": 0.998147570392325,
+       "ci_lower": 0.9953651509457597,
+       "ci_upper": 1.0007650799342827,
+       "half_width": 0.0026999644942614642,
+       "per_mesh": {
+        "quick_pair": 0.998147570392325
+       }
+      },
+      "cpu_share_of_full": {
+       "meshes": 1,
+       "median": 0.5169741049840106,
+       "ci_lower": 0.3542037200099591,
+       "ci_upper": 0.6700696893723707,
+       "half_width": 0.15793298468120578,
+       "per_mesh": {
+        "quick_pair": 0.5169741049840106
+       }
+      }
+     }
+    }
+   },
+   "per_mesh": {
+    "quick_pair": {
+     "tier": "quick",
+     "triangles": 1160,
+     "engine": "native_f16",
+     "hit_rate": 0.740625,
+     "shares": {
+      "hit": 0.740625,
+      "run": 0.0036458333333333334,
+      "fallback": 0.2557291666666667,
+      "fallback_of_misses": 0.9859437751004017
+     },
+     "phases": {
+      "misses_ran": 7,
+      "frames": 1920,
+      "miss_mean_features_ns": 500.0,
+      "miss_mean_infer_ns": 18057.14285714286,
+      "miss_mean_walk_mask_ns": 2400.0,
+      "miss_mean_ranges_ns": 271.42857142857144,
+      "miss_mean_upload_ns": 57.142857142857146,
+      "miss_share_features_ns": 0.023489932885906034,
+      "miss_share_infer_ns": 0.8483221476510067,
+      "miss_share_walk_mask_ns": 0.11275167785234898,
+      "miss_share_ranges_ns": 0.012751677852348991,
+      "miss_share_upload_ns": 0.002684563758389261,
+      "miss_mean_total_ns": 21285.71428571429,
+      "units_evaluated_mean": 57.0,
+      "lookup_mean_ns": 143.33333333333334,
+      "draw_submit_mean_ns": 279.98645833333336,
+      "cpu_per_frame_ns": 220.9375,
+      "network_per_frame_ns": 74.58333333333333
+     },
+     "per_arm": {
+      "net_seed1337": {
+       "shares": {
+        "hit": 0.740625,
+        "run": 0.0036458333333333334,
+        "fallback": 0.2557291666666667,
+        "fallback_of_misses": 0.9859437751004017
+       },
+       "phases": {
+        "misses_ran": 7,
+        "frames": 1920,
+        "miss_mean_features_ns": 500.0,
+        "miss_mean_infer_ns": 18057.14285714286,
+        "miss_mean_walk_mask_ns": 2400.0,
+        "miss_mean_ranges_ns": 271.42857142857144,
+        "miss_mean_upload_ns": 57.142857142857146,
+        "miss_share_features_ns": 0.023489932885906034,
+        "miss_share_infer_ns": 0.8483221476510067,
+        "miss_share_walk_mask_ns": 0.11275167785234898,
+        "miss_share_ranges_ns": 0.012751677852348991,
+        "miss_share_upload_ns": 0.002684563758389261,
+        "miss_mean_total_ns": 21285.71428571429,
+        "units_evaluated_mean": 57.0,
+        "lookup_mean_ns": 143.33333333333334,
+        "draw_submit_mean_ns": 279.98645833333336,
+        "cpu_per_frame_ns": 220.9375,
+        "network_per_frame_ns": 74.58333333333333
+       },
+       "counted": {
+        "counted_ratio": 1.524832306372358,
+        "cpu_over_full": 0.5169741049840106,
+        "live_gpu_over_full": 1.0078582013883473
+       }
+      }
+     },
+     "miss_phase_ns_mean": {
+      "features_ns": 500.0,
+      "infer_ns": 18057.14285714286,
+      "walk_mask_ns": 2400.0,
+      "ranges_ns": 271.42857142857144,
+      "upload_ns": 57.142857142857146
+     },
+     "lookup_ns_mean": 143.33333333333334,
+     "kept_ranges_mean": {
+      "full": 1.0,
+      "full_b": 1.0,
+      "net_seed1337": 3.1416666666666666,
+      "constant": 7.0,
+      "all_cells": 1.0
+     },
+     "full_gpu_ns_mean": 102568.0
+    }
+   }
+  }
+ },
+ "gate_speed": 0
+}

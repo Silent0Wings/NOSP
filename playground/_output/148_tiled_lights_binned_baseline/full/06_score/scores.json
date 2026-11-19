@@ -1,0 +1,1410 @@
+{
+ "units": {
+  "T100k": {
+   "meshes": [
+    "T100k_3",
+    "T100k_1",
+    "T100k_2"
+   ],
+   "control": {
+    "meshes": 3,
+    "median": 1.0001621726556689,
+    "ci_lower": 0.9989158490877634,
+    "ci_upper": 1.0013348967706936,
+    "half_width": 0.00120952384146511,
+    "per_mesh": {
+     "T100k_1": 1.000205295366076,
+     "T100k_2": 0.9999046560772256,
+     "T100k_3": 1.0001621726556689
+    },
+    "fails": false
+   },
+   "gate": {
+    "meshes": 3,
+    "median": 0.7980101144521753,
+    "ci_lower": 0.6981507284276439,
+    "ci_upper": 0.8904499903020696,
+    "half_width": 0.09614963093721285,
+    "per_mesh": {
+     "T100k_1": 0.7980101144521753,
+     "T100k_2": 0.794137168274683,
+     "T100k_3": 0.8025503552568243
+    }
+   },
+   "second_arm": {
+    "meshes": 3,
+    "median": 14.657165467197062,
+    "ci_lower": 11.424825782035159,
+    "ci_upper": 17.52319592360732,
+    "half_width": 3.0491850707860815,
+    "per_mesh": {
+     "T100k_1": 14.794046673046903,
+     "T100k_2": 14.148234610844836,
+     "T100k_3": 14.657165467197062
+    }
+   },
+   "oracle": {
+    "meshes": 3,
+    "median": 0.27260628167245504,
+    "ci_lower": 0.27075658881087805,
+    "ci_upper": 0.2740123574436036,
+    "half_width": 0.0016278843163627654,
+    "per_mesh": {
+     "T100k_1": 0.27324816693640513,
+     "T100k_2": 0.2695442652905942,
+     "T100k_3": 0.27260628167245504
+    }
+   },
+   "missed_pairs": 0,
+   "missed_pairs_second_arm": 511,
+   "hit_share": 0.33024691358024694,
+   "growth": 0.9344473845431913,
+   "cold_ratio": 0.8121264730311186,
+   "table_mb": 163.67734718322754,
+   "unearned": [
+    "the table lists hold 93.4 % more pairs than the exact lists"
+   ]
+  },
+  "T250k": {
+   "meshes": [
+    "T250k_3",
+    "T250k_2",
+    "T250k_1"
+   ],
+   "control": {
+    "meshes": 3,
+    "median": 1.0003574403405495,
+    "ci_lower": 0.999252377613665,
+    "ci_upper": 1.0015236475952574,
+    "half_width": 0.0011356349907961638,
+    "per_mesh": {
+     "T250k_1": 1.0008841241877036,
+     "T250k_2": 0.9997083172606988,
+     "T250k_3": 1.0003574403405495
+    },
+    "fails": false
+   },
+   "gate": {
+    "meshes": 3,
+    "median": 0.7899053891897427,
+    "ci_lower": 0.6896167820213386,
+    "ci_upper": 0.8871851699318445,
+    "half_width": 0.09878419395525295,
+    "per_mesh": {
+     "T250k_1": 0.7762068052076433,
+     "T250k_2": 0.8131054254579374,
+     "T250k_3": 0.7899053891897427
+    }
+   },
+   "second_arm": {
+    "meshes": 3,
+    "median": 14.168934909451677,
+    "ci_lower": 11.031688028396163,
+    "ci_upper": 17.28085849961745,
+    "half_width": 3.1245852356106445,
+    "per_mesh": {
+     "T250k_1": 13.856776505054814,
+     "T250k_2": 15.257650543523924,
+     "T250k_3": 14.168934909451677
+    }
+   },
+   "oracle": {
+    "meshes": 3,
+    "median": 0.2673145168485642,
+    "ci_lower": 0.2663434670816544,
+    "ci_upper": 0.2687987482618724,
+    "half_width": 0.0012276405901089915,
+    "per_mesh": {
+     "T250k_1": 0.26949788609857206,
+     "T250k_2": 0.2673145168485642,
+     "T250k_3": 0.2669431156965202
+    }
+   },
+   "missed_pairs": 0,
+   "missed_pairs_second_arm": 390,
+   "hit_share": 0.33641975308641975,
+   "growth": 0.9455932850057229,
+   "cold_ratio": 0.8700112598523708,
+   "table_mb": 167.25858624776205,
+   "unearned": [
+    "the table lists hold 94.6 % more pairs than the exact lists"
+   ]
+  },
+  "T500k": {
+   "meshes": [
+    "T500k_3",
+    "T500k_1",
+    "T500k_2"
+   ],
+   "control": {
+    "meshes": 3,
+    "median": 1.0002777673009642,
+    "ci_lower": 0.9987831137812135,
+    "ci_upper": 1.00145226991235,
+    "half_width": 0.0013345780655682482,
+    "per_mesh": {
+     "T500k_1": 1.000657632275857,
+     "T500k_2": 0.9987492147068816,
+     "T500k_3": 1.0002777673009642
+    },
+    "fails": false
+   },
+   "gate": {
+    "meshes": 3,
+    "median": 0.8012245222651803,
+    "ci_lower": 0.7020709524112602,
+    "ci_upper": 0.892477323097423,
+    "half_width": 0.09520318534308142,
+    "per_mesh": {
+     "T500k_1": 0.7963398839234983,
+     "T500k_2": 0.8061650853411453,
+     "T500k_3": 0.8012245222651803
+    }
+   },
+   "second_arm": {
+    "meshes": 3,
+    "median": 14.436995269674986,
+    "ci_lower": 11.384960702904662,
+    "ci_upper": 17.30696658531572,
+    "half_width": 2.961002941205529,
+    "per_mesh": {
+     "T500k_1": 14.448775061809606,
+     "T500k_2": 14.422686973581971,
+     "T500k_3": 14.436995269674986
+    }
+   },
+   "oracle": {
+    "meshes": 3,
+    "median": 0.2660264760467555,
+    "ci_lower": 0.26456907798580187,
+    "ci_upper": 0.2675135588847311,
+    "half_width": 0.001472240449464618,
+    "per_mesh": {
+     "T500k_1": 0.2660264760467555,
+     "T500k_2": 0.269540204288707,
+     "T500k_3": 0.2639843149319153
+    }
+   },
+   "missed_pairs": 0,
+   "missed_pairs_second_arm": 763,
+   "hit_share": 0.32407407407407407,
+   "growth": 0.9512745569573422,
+   "cold_ratio": 0.892175329273474,
+   "table_mb": 176.2093709309896,
+   "unearned": [
+    "the table lists hold 95.1 % more pairs than the exact lists"
+   ]
+  }
+ },
+ "per_mesh": {
+  "T100k_3": {
+   "tier": "T100k",
+   "views": 108,
+   "us": {
+    "binned": 2.653721796296296,
+    "binned_b": 2.6541521574074074,
+    "oracle": 0.7234212314814816,
+    "table": 2.1297453703703706,
+    "table_net_seed1337": 38.43038195370371,
+    "table_net_seed2024": 38.17000687962963,
+    "table_net_seed7": 38.89603947222223
+   },
+   "ratio_vs_binned": {
+    "binned": 1.0,
+    "binned_b": 1.0001621726556686,
+    "oracle": 0.2726062816724551,
+    "table": 0.8025503552568244,
+    "table_net_seed1337": 14.481692092720348,
+    "table_net_seed2024": 14.383575148269927,
+    "table_net_seed7": 14.657165467197062
+   },
+   "kept_exact": 240.85185185185185,
+   "kept_table": 465.2962962962963,
+   "growth": 0.9318775949561742,
+   "missed_pairs": 0,
+   "hit_share": 0.32407407407407407,
+   "upload_bytes": {
+    "binned": 2529.703703703704,
+    "table": 2978.5925925925926
+   },
+   "cold_ratio": 1.02672938693865,
+   "single_ns": {
+    "binned": 2632.696759259259,
+    "binned_b": 2652.488425925926,
+    "oracle": 745.8333333333334,
+    "table": 2535.9953703703704,
+    "table_net_seed1337": 38635.9375,
+    "table_net_seed2024": 38374.53703703704,
+    "table_net_seed7": 38732.291666666664
+   },
+   "cold_ns_table": 2703.0671296296296,
+   "phases_ns": {
+    "binned": {
+     "lookup_ns": 0.0,
+     "build_ns": 1931.4814814814815,
+     "upload_ns": 749.7685185185185,
+     "total_ns": 2681.25
+    },
+    "binned_b": {
+     "lookup_ns": 0.0,
+     "build_ns": 1903.0092592592594,
+     "upload_ns": 796.0648148148148,
+     "total_ns": 2699.074074074074
+    },
+    "oracle": {
+     "lookup_ns": 0.0,
+     "build_ns": 53.761574074074076,
+     "upload_ns": 743.75,
+     "total_ns": 797.511574074074
+    },
+    "table": {
+     "lookup_ns": 74.5949074074074,
+     "build_ns": 1336.111111111111,
+     "upload_ns": 780.1504629629629,
+     "total_ns": 2190.8564814814813
+    },
+    "table_net_seed1337": {
+     "lookup_ns": 78.06712962962963,
+     "build_ns": 38316.6087962963,
+     "upload_ns": 947.5694444444445,
+     "total_ns": 39342.24537037037
+    },
+    "table_net_seed2024": {
+     "lookup_ns": 74.65277777777777,
+     "build_ns": 38041.78240740741,
+     "upload_ns": 912.5,
+     "total_ns": 39028.93518518518
+    },
+    "table_net_seed7": {
+     "lookup_ns": 73.49537037037037,
+     "build_ns": 38591.55092592593,
+     "upload_ns": 879.9768518518518,
+     "total_ns": 39545.023148148146
+    }
+   },
+   "net": {
+    "table_net_seed1337": {
+     "missed_pairs": 94,
+     "net_share": 0.6666666666666666,
+     "table_share": 0.32407407407407407
+    },
+    "table_net_seed2024": {
+     "missed_pairs": 66,
+     "net_share": 0.6666666666666666,
+     "table_share": 0.32407407407407407
+    },
+    "table_net_seed7": {
+     "missed_pairs": 65,
+     "net_share": 0.6666666666666666,
+     "table_share": 0.32407407407407407
+    }
+   },
+   "table": {
+    "spec": {
+     "per_side": 8,
+     "bands": 6,
+     "angle_cells": 6,
+     "fovy": 45.0,
+     "lo": 1.6948228481670407,
+     "hi": 3.2192388222417305,
+     "amax": 0.51665040902164
+    },
+    "cells": 82944,
+    "filled": 75168,
+    "bytes": 179263770,
+    "fill_seconds": 12.907,
+    "growth_radius_mean": 0.340262319,
+    "growth_radius_max": 1.14932234,
+    "sha256": "8efe9365a0ddb70d5443b38fdf3fb5bf0d147e5017918f34e229c9f149a9a390"
+   }
+  },
+  "T100k_1": {
+   "tier": "T100k",
+   "views": 108,
+   "us": {
+    "binned": 2.6691894351851846,
+    "binned_b": 2.6697374074074074,
+    "oracle": 0.7293511203703704,
+    "table": 2.130040166666667,
+    "table_net_seed1337": 38.58174914814815,
+    "table_net_seed2024": 38.346086500000006,
+    "table_net_seed7": 39.48811308333333
+   },
+   "ratio_vs_binned": {
+    "binned": 1.0,
+    "binned_b": 1.000205295366076,
+    "oracle": 0.27324816693640513,
+    "table": 0.7980101144521753,
+    "table_net_seed1337": 14.454481439033344,
+    "table_net_seed2024": 14.366191471659112,
+    "table_net_seed7": 14.794046673046903
+   },
+   "kept_exact": 241.64814814814815,
+   "kept_table": 471.27777777777777,
+   "growth": 0.9502643880757147,
+   "missed_pairs": 0,
+   "hit_share": 0.3333333333333333,
+   "upload_bytes": {
+    "binned": 2531.296296296296,
+    "table": 2990.5555555555557
+   },
+   "cold_ratio": 0.6233682324782309,
+   "single_ns": {
+    "binned": 3941.0300925925926,
+    "binned_b": 3231.597222222222,
+    "oracle": 812.9629629629629,
+    "table": 2199.884259259259,
+    "table_net_seed1337": 38996.585648148146,
+    "table_net_seed2024": 38069.56018518518,
+    "table_net_seed7": 39350.289351851854
+   },
+   "cold_ns_table": 2456.712962962963,
+   "phases_ns": {
+    "binned": {
+     "lookup_ns": 0.0,
+     "build_ns": 1950.0,
+     "upload_ns": 782.9282407407408,
+     "total_ns": 2732.928240740741
+    },
+    "binned_b": {
+     "lookup_ns": 0.0,
+     "build_ns": 1931.6550925925926,
+     "upload_ns": 793.1712962962963,
+     "total_ns": 2724.8263888888887
+    },
+    "oracle": {
+     "lookup_ns": 0.0,
+     "build_ns": 52.02546296296296,
+     "upload_ns": 727.3148148148148,
+     "total_ns": 779.3402777777778
+    },
+    "table": {
+     "lookup_ns": 74.36342592592592,
+     "build_ns": 1339.1203703703704,
+     "upload_ns": 1086.6898148148148,
+     "total_ns": 2500.1736111111113
+    },
+    "table_net_seed1337": {
+     "lookup_ns": 75.69444444444444,
+     "build_ns": 38634.14351851852,
+     "upload_ns": 1256.6550925925926,
+     "total_ns": 39966.493055555555
+    },
+    "table_net_seed2024": {
+     "lookup_ns": 74.07407407407408,
+     "build_ns": 37892.881944444445,
+     "upload_ns": 826.7939814814815,
+     "total_ns": 38793.75
+    },
+    "table_net_seed7": {
+     "lookup_ns": 73.0324074074074,
+     "build_ns": 39443.11342592593,
+     "upload_ns": 830.0925925925926,
+     "total_ns": 40346.23842592593
+    }
+   },
+   "net": {
+    "table_net_seed1337": {
+     "missed_pairs": 51,
+     "net_share": 0.6666666666666666,
+     "table_share": 0.3333333333333333
+    },
+    "table_net_seed2024": {
+     "missed_pairs": 72,
+     "net_share": 0.6666666666666666,
+     "table_share": 0.3333333333333333
+    },
+    "table_net_seed7": {
+     "missed_pairs": 11,
+     "net_share": 0.6666666666666666,
+     "table_share": 0.3333333333333333
+    }
+   },
+   "table": {
+    "spec": {
+     "per_side": 8,
+     "bands": 6,
+     "angle_cells": 6,
+     "fovy": 45.0,
+     "lo": 1.733607394255398,
+     "hi": 3.253525822527275,
+     "amax": 0.5188996714927474
+    },
+    "cells": 82944,
+    "filled": 75168,
+    "bytes": 176429384,
+    "fill_seconds": 12.681,
+    "growth_radius_mean": 0.347317125,
+    "growth_radius_max": 1.10139276,
+    "sha256": "0bd2926b7e3c071107e882f04401afe78e417838561c9528083089166c843dc6"
+   }
+  },
+  "T100k_2": {
+   "tier": "T100k",
+   "views": 108,
+   "us": {
+    "binned": 2.6551052314814814,
+    "binned_b": 2.654852083333333,
+    "oracle": 0.7156683888888891,
+    "table": 2.10851775,
+    "table_net_seed1337": 36.397265592592596,
+    "table_net_seed2024": 36.61527957407408,
+    "table_net_seed7": 37.56505173148148
+   },
+   "ratio_vs_binned": {
+    "binned": 1.0,
+    "binned_b": 0.9999046560772256,
+    "oracle": 0.2695442652905942,
+    "table": 0.7941371682746828,
+    "table_net_seed1337": 13.708407923358969,
+    "table_net_seed2024": 13.790519162829446,
+    "table_net_seed7": 14.148234610844833
+   },
+   "kept_exact": 227.84259259259258,
+   "kept_table": 437.5462962962963,
+   "growth": 0.9203885073353111,
+   "missed_pairs": 0,
+   "hit_share": 0.3333333333333333,
+   "upload_bytes": {
+    "binned": 2503.685185185185,
+    "table": 2923.0925925925926
+   },
+   "cold_ratio": 0.8785645213280326,
+   "single_ns": {
+    "binned": 2692.997685185185,
+    "binned_b": 2695.659722222222,
+    "oracle": 807.1180555555555,
+    "table": 2476.5625,
+    "table_net_seed1337": 36589.81481481482,
+    "table_net_seed2024": 36619.50231481482,
+    "table_net_seed7": 37411.458333333336
+   },
+   "cold_ns_table": 2365.972222222222,
+   "phases_ns": {
+    "binned": {
+     "lookup_ns": 0.0,
+     "build_ns": 1942.1875,
+     "upload_ns": 764.7569444444445,
+     "total_ns": 2706.9444444444443
+    },
+    "binned_b": {
+     "lookup_ns": 0.0,
+     "build_ns": 1927.7199074074074,
+     "upload_ns": 788.0208333333334,
+     "total_ns": 2715.740740740741
+    },
+    "oracle": {
+     "lookup_ns": 0.0,
+     "build_ns": 55.208333333333336,
+     "upload_ns": 743.8078703703703,
+     "total_ns": 799.0162037037037
+    },
+    "table": {
+     "lookup_ns": 70.94907407407408,
+     "build_ns": 1332.8125,
+     "upload_ns": 1783.101851851852,
+     "total_ns": 3186.863425925926
+    },
+    "table_net_seed1337": {
+     "lookup_ns": 77.54629629629629,
+     "build_ns": 36098.55324074074,
+     "upload_ns": 935.5324074074074,
+     "total_ns": 37111.631944444445
+    },
+    "table_net_seed2024": {
+     "lookup_ns": 75.81018518518519,
+     "build_ns": 36396.180555555555,
+     "upload_ns": 830.5555555555555,
+     "total_ns": 37302.5462962963
+    },
+    "table_net_seed7": {
+     "lookup_ns": 72.45370370370371,
+     "build_ns": 37086.979166666664,
+     "upload_ns": 815.1041666666666,
+     "total_ns": 37974.53703703704
+    }
+   },
+   "net": {
+    "table_net_seed1337": {
+     "missed_pairs": 58,
+     "net_share": 0.6666666666666666,
+     "table_share": 0.3333333333333333
+    },
+    "table_net_seed2024": {
+     "missed_pairs": 59,
+     "net_share": 0.6666666666666666,
+     "table_share": 0.3333333333333333
+    },
+    "table_net_seed7": {
+     "missed_pairs": 35,
+     "net_share": 0.6666666666666666,
+     "table_share": 0.3333333333333333
+    }
+   },
+   "table": {
+    "spec": {
+     "per_side": 8,
+     "bands": 6,
+     "angle_cells": 6,
+     "fovy": 45.0,
+     "lo": 1.8288377802348939,
+     "hi": 3.3423241678667592,
+     "amax": 0.5185501998411178
+    },
+    "cells": 82944,
+    "filled": 75168,
+    "bytes": 159191260,
+    "fill_seconds": 12.578,
+    "growth_radius_mean": 0.344963908,
+    "growth_radius_max": 1.06090207,
+    "sha256": "ae43b5ed4e884ef68096db0e891d2a617756db99f8a09a7d8d8e02c88cfd4691"
+   }
+  },
+  "T250k_3": {
+   "tier": "T250k",
+   "views": 108,
+   "us": {
+    "binned": 2.681410953703703,
+    "binned_b": 2.6823693981481482,
+    "oracle": 0.7157841944444444,
+    "table": 2.118060962962963,
+    "table_net_seed1337": 37.61774990740741,
+    "table_net_seed2024": 37.23116683333333,
+    "table_net_seed7": 37.99273726851852
+   },
+   "ratio_vs_binned": {
+    "binned": 1.0,
+    "binned_b": 1.0003574403405495,
+    "oracle": 0.26694311569652024,
+    "table": 0.7899053891897427,
+    "table_net_seed1337": 14.029087878323098,
+    "table_net_seed2024": 13.884916365358963,
+    "table_net_seed7": 14.168934909451677
+   },
+   "kept_exact": 244.85185185185185,
+   "kept_table": 480.962962962963,
+   "growth": 0.9643019210406898,
+   "missed_pairs": 0,
+   "hit_share": 0.3425925925925926,
+   "upload_bytes": {
+    "binned": 2537.703703703704,
+    "table": 3009.925925925926
+   },
+   "cold_ratio": 0.9137419242186137,
+   "single_ns": {
+    "binned": 2651.3888888888887,
+    "binned_b": 2672.974537037037,
+    "oracle": 1276.273148148148,
+    "table": 2171.122685185185,
+    "table_net_seed1337": 37850.5787037037,
+    "table_net_seed2024": 37173.32175925926,
+    "table_net_seed7": 38045.54398148148
+   },
+   "cold_ns_table": 2422.685185185185,
+   "phases_ns": {
+    "binned": {
+     "lookup_ns": 0.0,
+     "build_ns": 1960.7060185185185,
+     "upload_ns": 737.0949074074074,
+     "total_ns": 2697.800925925926
+    },
+    "binned_b": {
+     "lookup_ns": 0.0,
+     "build_ns": 1941.7824074074074,
+     "upload_ns": 791.0300925925926,
+     "total_ns": 2732.8125
+    },
+    "oracle": {
+     "lookup_ns": 0.0,
+     "build_ns": 52.25694444444444,
+     "upload_ns": 733.3912037037037,
+     "total_ns": 785.6481481481482
+    },
+    "table": {
+     "lookup_ns": 71.64351851851852,
+     "build_ns": 1346.1226851851852,
+     "upload_ns": 1459.9537037037037,
+     "total_ns": 2877.7199074074074
+    },
+    "table_net_seed1337": {
+     "lookup_ns": 75.63657407407408,
+     "build_ns": 37807.69675925926,
+     "upload_ns": 868.4606481481482,
+     "total_ns": 38751.79398148148
+    },
+    "table_net_seed2024": {
+     "lookup_ns": 72.33796296296296,
+     "build_ns": 36734.83796296296,
+     "upload_ns": 1085.7060185185185,
+     "total_ns": 37892.881944444445
+    },
+    "table_net_seed7": {
+     "lookup_ns": 73.55324074074075,
+     "build_ns": 37735.87962962963,
+     "upload_ns": 1094.4444444444443,
+     "total_ns": 38903.87731481482
+    }
+   },
+   "net": {
+    "table_net_seed1337": {
+     "missed_pairs": 21,
+     "net_share": 0.6481481481481481,
+     "table_share": 0.3425925925925926
+    },
+    "table_net_seed2024": {
+     "missed_pairs": 44,
+     "net_share": 0.6481481481481481,
+     "table_share": 0.3425925925925926
+    },
+    "table_net_seed7": {
+     "missed_pairs": 15,
+     "net_share": 0.6481481481481481,
+     "table_share": 0.3425925925925926
+    }
+   },
+   "table": {
+    "spec": {
+     "per_side": 8,
+     "bands": 6,
+     "angle_cells": 6,
+     "fovy": 45.0,
+     "lo": 1.725682887518777,
+     "hi": 3.2509333647003547,
+     "amax": 0.5106514877699432
+    },
+    "cells": 82944,
+    "filled": 75168,
+    "bytes": 176998448,
+    "fill_seconds": 12.632,
+    "growth_radius_mean": 0.342870373,
+    "growth_radius_max": 1.10705307,
+    "sha256": "5c5a063b0ab6ba628b628d02c45c359b91af566b8520da81a2a67e86649a9f3e"
+   }
+  },
+  "T250k_2": {
+   "tier": "T250k",
+   "views": 108,
+   "us": {
+    "binned": 2.6848361759259256,
+    "binned_b": 2.6840530555555557,
+    "oracle": 0.7176956851851851,
+    "table": 2.1830548611111107,
+    "table_net_seed1337": 40.96429213888889,
+    "table_net_seed2024": 40.074131981481486,
+    "table_net_seed7": 40.13438226851852
+   },
+   "ratio_vs_binned": {
+    "binned": 1.0,
+    "binned_b": 0.9997083172606983,
+    "oracle": 0.26731451684856405,
+    "table": 0.8131054254579372,
+    "table_net_seed1337": 15.257650543523923,
+    "table_net_seed2024": 14.926099529205363,
+    "table_net_seed7": 14.948540483918832
+   },
+   "kept_exact": 239.9351851851852,
+   "kept_table": 427.8333333333333,
+   "growth": 0.7831204414772508,
+   "missed_pairs": 0,
+   "hit_share": 0.3055555555555556,
+   "upload_bytes": {
+    "binned": 2527.8703703703704,
+    "table": 2903.6666666666665
+   },
+   "cold_ratio": 0.902232056542568,
+   "single_ns": {
+    "binned": 2693.8078703703704,
+    "binned_b": 2686.3425925925926,
+    "oracle": 757.1180555555555,
+    "table": 2235.9953703703704,
+    "table_net_seed1337": 41268.11342592593,
+    "table_net_seed2024": 40055.61342592593,
+    "table_net_seed7": 40543.055555555555
+   },
+   "cold_ns_table": 2430.439814814815,
+   "phases_ns": {
+    "binned": {
+     "lookup_ns": 0.0,
+     "build_ns": 1970.775462962963,
+     "upload_ns": 1136.9791666666667,
+     "total_ns": 3107.7546296296296
+    },
+    "binned_b": {
+     "lookup_ns": 0.0,
+     "build_ns": 1959.7222222222222,
+     "upload_ns": 752.6620370370371,
+     "total_ns": 2712.384259259259
+    },
+    "oracle": {
+     "lookup_ns": 0.0,
+     "build_ns": 49.76851851851852,
+     "upload_ns": 742.0138888888889,
+     "total_ns": 791.7824074074074
+    },
+    "table": {
+     "lookup_ns": 73.90046296296296,
+     "build_ns": 1400.289351851852,
+     "upload_ns": 750.636574074074,
+     "total_ns": 2224.8263888888887
+    },
+    "table_net_seed1337": {
+     "lookup_ns": 78.125,
+     "build_ns": 41154.05092592593,
+     "upload_ns": 920.3125,
+     "total_ns": 42152.48842592593
+    },
+    "table_net_seed2024": {
+     "lookup_ns": 75.4050925925926,
+     "build_ns": 39871.93287037037,
+     "upload_ns": 883.5648148148148,
+     "total_ns": 40830.90277777778
+    },
+    "table_net_seed7": {
+     "lookup_ns": 78.29861111111111,
+     "build_ns": 40399.131944444445,
+     "upload_ns": 1154.861111111111,
+     "total_ns": 41632.291666666664
+    }
+   },
+   "net": {
+    "table_net_seed1337": {
+     "missed_pairs": 31,
+     "net_share": 0.6944444444444444,
+     "table_share": 0.3055555555555556
+    },
+    "table_net_seed2024": {
+     "missed_pairs": 44,
+     "net_share": 0.6944444444444444,
+     "table_share": 0.3055555555555556
+    },
+    "table_net_seed7": {
+     "missed_pairs": 23,
+     "net_share": 0.6944444444444444,
+     "table_share": 0.3055555555555556
+    }
+   },
+   "table": {
+    "spec": {
+     "per_side": 8,
+     "bands": 6,
+     "angle_cells": 6,
+     "fovy": 45.0,
+     "lo": 1.7485817284787581,
+     "hi": 3.2734539118707606,
+     "amax": 0.510943240782268
+    },
+    "cells": 82944,
+    "filled": 75168,
+    "bytes": 173807064,
+    "fill_seconds": 12.61,
+    "growth_radius_mean": 0.346901769,
+    "growth_radius_max": 1.0870726,
+    "sha256": "a2a917fafa6eba4b889e90545f48b26820516649cdc29d6d2d26339e33e0e965"
+   }
+  },
+  "T250k_1": {
+   "tier": "T250k",
+   "views": 108,
+   "us": {
+    "binned": 2.681571916666667,
+    "binned_b": 2.6839427592592595,
+    "oracle": 0.722677962962963,
+    "table": 2.0814543703703707,
+    "table_net_seed1337": 36.494477037037036,
+    "table_net_seed2024": 36.77903647222222,
+    "table_net_seed7": 37.157942731481484
+   },
+   "ratio_vs_binned": {
+    "binned": 1.0,
+    "binned_b": 1.000884124187704,
+    "oracle": 0.26949788609857217,
+    "table": 0.7762068052076436,
+    "table_net_seed1337": 13.609359797592738,
+    "table_net_seed2024": 13.71547645007428,
+    "table_net_seed7": 13.856776505054818
+   },
+   "kept_exact": 243.2685185185185,
+   "kept_table": 507.7037037037037,
+   "growth": 1.0870094774102692,
+   "missed_pairs": 0,
+   "hit_share": 0.3611111111111111,
+   "upload_bytes": {
+    "binned": 2534.537037037037,
+    "table": 3063.4074074074074
+   },
+   "cold_ratio": 0.8019957677299113,
+   "single_ns": {
+    "binned": 2980.8449074074074,
+    "binned_b": 3658.275462962963,
+    "oracle": 786.5162037037037,
+    "table": 2129.4560185185187,
+    "table_net_seed1337": 37329.34027777778,
+    "table_net_seed2024": 36783.27546296296,
+    "table_net_seed7": 37178.645833333336
+   },
+   "cold_ns_table": 2390.625,
+   "phases_ns": {
+    "binned": {
+     "lookup_ns": 0.0,
+     "build_ns": 1982.638888888889,
+     "upload_ns": 777.0833333333334,
+     "total_ns": 2759.722222222222
+    },
+    "binned_b": {
+     "lookup_ns": 0.0,
+     "build_ns": 1961.9212962962963,
+     "upload_ns": 751.2731481481482,
+     "total_ns": 2713.1944444444443
+    },
+    "oracle": {
+     "lookup_ns": 0.0,
+     "build_ns": 57.69675925925926,
+     "upload_ns": 744.5601851851852,
+     "total_ns": 802.2569444444445
+    },
+    "table": {
+     "lookup_ns": 71.93287037037037,
+     "build_ns": 1312.037037037037,
+     "upload_ns": 794.7916666666666,
+     "total_ns": 2178.761574074074
+    },
+    "table_net_seed1337": {
+     "lookup_ns": 76.5625,
+     "build_ns": 37021.354166666664,
+     "upload_ns": 860.9375,
+     "total_ns": 37958.854166666664
+    },
+    "table_net_seed2024": {
+     "lookup_ns": 75.86805555555556,
+     "build_ns": 36240.56712962963,
+     "upload_ns": 1109.9537037037037,
+     "total_ns": 37426.38888888889
+    },
+    "table_net_seed7": {
+     "lookup_ns": 76.09953703703704,
+     "build_ns": 36872.743055555555,
+     "upload_ns": 877.9513888888889,
+     "total_ns": 37826.79398148148
+    }
+   },
+   "net": {
+    "table_net_seed1337": {
+     "missed_pairs": 106,
+     "net_share": 0.6388888888888888,
+     "table_share": 0.3611111111111111
+    },
+    "table_net_seed2024": {
+     "missed_pairs": 85,
+     "net_share": 0.6388888888888888,
+     "table_share": 0.3611111111111111
+    },
+    "table_net_seed7": {
+     "missed_pairs": 21,
+     "net_share": 0.6388888888888888,
+     "table_share": 0.3611111111111111
+    }
+   },
+   "table": {
+    "spec": {
+     "per_side": 8,
+     "bands": 6,
+     "angle_cells": 6,
+     "fovy": 45.0,
+     "lo": 1.7330521035769977,
+     "hi": 3.2537798465526686,
+     "amax": 0.5158421069892543
+    },
+    "cells": 82944,
+    "filled": 75168,
+    "bytes": 175344506,
+    "fill_seconds": 12.627,
+    "growth_radius_mean": 0.344675408,
+    "growth_radius_max": 1.11664723,
+    "sha256": "ac763027da63a15cb9aa418d91db3fbe4806db6d05119fa2067cff1fd7f53bf1"
+   }
+  },
+  "T500k_3": {
+   "tier": "T500k",
+   "views": 108,
+   "us": {
+    "binned": 2.721569314814815,
+    "binned_b": 2.7223252777777773,
+    "oracle": 0.7184516111111111,
+    "table": 2.180588074074074,
+    "table_net_seed1337": 39.28262985185185,
+    "table_net_seed2024": 39.29128332407408,
+    "table_net_seed7": 38.952450425925925
+   },
+   "ratio_vs_binned": {
+    "binned": 1.0,
+    "binned_b": 1.000277767300964,
+    "oracle": 0.2639843149319154,
+    "table": 0.8012245222651804,
+    "table_net_seed1337": 14.43381568054047,
+    "table_net_seed2024": 14.436995269674988,
+    "table_net_seed7": 14.312496181482112
+   },
+   "kept_exact": 256.89814814814815,
+   "kept_table": 508.462962962963,
+   "growth": 0.9792395026130833,
+   "missed_pairs": 0,
+   "hit_share": 0.32407407407407407,
+   "upload_bytes": {
+    "binned": 2561.796296296296,
+    "table": 3064.925925925926
+   },
+   "cold_ratio": 0.8581633495746965,
+   "single_ns": {
+    "binned": 2803.009259259259,
+    "binned_b": 2768.402777777778,
+    "oracle": 757.8125,
+    "table": 2193.0555555555557,
+    "table_net_seed1337": 39535.3587962963,
+    "table_net_seed2024": 39306.770833333336,
+    "table_net_seed7": 38818.86574074074
+   },
+   "cold_ns_table": 2405.439814814815,
+   "phases_ns": {
+    "binned": {
+     "lookup_ns": 0.0,
+     "build_ns": 2008.7384259259259,
+     "upload_ns": 795.2546296296297,
+     "total_ns": 2803.9930555555557
+    },
+    "binned_b": {
+     "lookup_ns": 0.0,
+     "build_ns": 1979.6875,
+     "upload_ns": 784.0277777777778,
+     "total_ns": 2763.715277777778
+    },
+    "oracle": {
+     "lookup_ns": 0.0,
+     "build_ns": 52.835648148148145,
+     "upload_ns": 715.3935185185185,
+     "total_ns": 768.2291666666666
+    },
+    "table": {
+     "lookup_ns": 74.01620370370371,
+     "build_ns": 1388.1365740740741,
+     "upload_ns": 801.0416666666666,
+     "total_ns": 2263.1944444444443
+    },
+    "table_net_seed1337": {
+     "lookup_ns": 77.43055555555556,
+     "build_ns": 39257.8125,
+     "upload_ns": 896.4699074074074,
+     "total_ns": 40231.71296296296
+    },
+    "table_net_seed2024": {
+     "lookup_ns": 75.75231481481481,
+     "build_ns": 38823.03240740741,
+     "upload_ns": 902.7199074074074,
+     "total_ns": 39801.50462962963
+    },
+    "table_net_seed7": {
+     "lookup_ns": 78.58796296296296,
+     "build_ns": 38724.710648148146,
+     "upload_ns": 1382.4074074074074,
+     "total_ns": 40185.70601851852
+    }
+   },
+   "net": {
+    "table_net_seed1337": {
+     "missed_pairs": 142,
+     "net_share": 0.6759259259259259,
+     "table_share": 0.32407407407407407
+    },
+    "table_net_seed2024": {
+     "missed_pairs": 114,
+     "net_share": 0.6759259259259259,
+     "table_share": 0.32407407407407407
+    },
+    "table_net_seed7": {
+     "missed_pairs": 108,
+     "net_share": 0.6759259259259259,
+     "table_share": 0.32407407407407407
+    }
+   },
+   "table": {
+    "spec": {
+     "per_side": 8,
+     "bands": 6,
+     "angle_cells": 6,
+     "fovy": 45.0,
+     "lo": 1.6901285759322267,
+     "hi": 3.2182864016740074,
+     "amax": 0.5166610989134256
+    },
+    "cells": 82944,
+    "filled": 75168,
+    "bytes": 189404476,
+    "fill_seconds": 12.608,
+    "growth_radius_mean": 0.353688598,
+    "growth_radius_max": 1.14896521,
+    "sha256": "ef45169c612ef9562d56654364572876c340734e74c679cd2180a30087fb8b45"
+   }
+  },
+  "T500k_1": {
+   "tier": "T500k",
+   "views": 108,
+   "us": {
+    "binned": 2.689460342592593,
+    "binned_b": 2.6912290185185186,
+    "oracle": 0.7154676574074074,
+    "table": 2.141724537037037,
+    "table_net_seed1337": 38.71920212962963,
+    "table_net_seed2024": 38.7338306574074,
+    "table_net_seed7": 38.85940752777778
+   },
+   "ratio_vs_binned": {
+    "binned": 1.0,
+    "binned_b": 1.0006576322758567,
+    "oracle": 0.2660264760467555,
+    "table": 0.796339883923498,
+    "table_net_seed1337": 14.396643637550346,
+    "table_net_seed2024": 14.40208284315829,
+    "table_net_seed7": 14.448775061809606
+   },
+   "kept_exact": 247.33333333333334,
+   "kept_table": 488.8333333333333,
+   "growth": 0.9764150943396226,
+   "missed_pairs": 0,
+   "hit_share": 0.3333333333333333,
+   "upload_bytes": {
+    "binned": 2542.6666666666665,
+    "table": 3025.6666666666665
+   },
+   "cold_ratio": 0.9079822616407982,
+   "single_ns": {
+    "binned": 2662.152777777778,
+    "binned_b": 2705.613425925926,
+    "oracle": 753.4722222222222,
+    "table": 2183.738425925926,
+    "table_net_seed1337": 39021.2962962963,
+    "table_net_seed2024": 38813.65740740741,
+    "table_net_seed7": 38789.17824074074
+   },
+   "cold_ns_table": 2417.1875,
+   "phases_ns": {
+    "binned": {
+     "lookup_ns": 0.0,
+     "build_ns": 1957.8125,
+     "upload_ns": 734.7800925925926,
+     "total_ns": 2692.5925925925926
+    },
+    "binned_b": {
+     "lookup_ns": 0.0,
+     "build_ns": 1943.287037037037,
+     "upload_ns": 992.3032407407408,
+     "total_ns": 2935.590277777778
+    },
+    "oracle": {
+     "lookup_ns": 0.0,
+     "build_ns": 52.77777777777778,
+     "upload_ns": 938.8888888888889,
+     "total_ns": 991.6666666666666
+    },
+    "table": {
+     "lookup_ns": 70.94907407407408,
+     "build_ns": 1345.0810185185185,
+     "upload_ns": 779.5717592592592,
+     "total_ns": 2195.6018518518517
+    },
+    "table_net_seed1337": {
+     "lookup_ns": 76.44675925925925,
+     "build_ns": 38704.6875,
+     "upload_ns": 1315.3935185185185,
+     "total_ns": 40096.52777777778
+    },
+    "table_net_seed2024": {
+     "lookup_ns": 73.32175925925925,
+     "build_ns": 38441.666666666664,
+     "upload_ns": 1094.9074074074074,
+     "total_ns": 39609.895833333336
+    },
+    "table_net_seed7": {
+     "lookup_ns": 78.5300925925926,
+     "build_ns": 38602.48842592593,
+     "upload_ns": 1239.2939814814815,
+     "total_ns": 39920.3125
+    }
+   },
+   "net": {
+    "table_net_seed1337": {
+     "missed_pairs": 91,
+     "net_share": 0.6666666666666666,
+     "table_share": 0.3333333333333333
+    },
+    "table_net_seed2024": {
+     "missed_pairs": 99,
+     "net_share": 0.6666666666666666,
+     "table_share": 0.3333333333333333
+    },
+    "table_net_seed7": {
+     "missed_pairs": 41,
+     "net_share": 0.6666666666666666,
+     "table_share": 0.3333333333333333
+    }
+   },
+   "table": {
+    "spec": {
+     "per_side": 8,
+     "bands": 6,
+     "angle_cells": 6,
+     "fovy": 45.0,
+     "lo": 1.6980634368343013,
+     "hi": 3.2239701730221753,
+     "amax": 0.5218454330568346
+    },
+    "cells": 82944,
+    "filled": 75168,
+    "bytes": 182250164,
+    "fill_seconds": 12.642,
+    "growth_radius_mean": 0.347755117,
+    "growth_radius_max": 1.16221016,
+    "sha256": "fa06419eaef48ddb7ac07c634b6e4520edc4e6e69cbacfc129a2a6913a7da763"
+   }
+  },
+  "T500k_2": {
+   "tier": "T500k",
+   "views": 108,
+   "us": {
+    "binned": 2.7124366944444445,
+    "binned_b": 2.709044018518518,
+    "oracle": 0.7311107407407408,
+    "table": 2.186671759259259,
+    "table_net_seed1337": 38.88754702777777,
+    "table_net_seed2024": 38.67577581481481,
+    "table_net_seed7": 39.12062537962963
+   },
+   "ratio_vs_binned": {
+    "binned": 1.0,
+    "binned_b": 0.9987492147068814,
+    "oracle": 0.26954020428870706,
+    "table": 0.8061650853411452,
+    "table_net_seed1337": 14.336757465133259,
+    "table_net_seed2024": 14.25868330642692,
+    "table_net_seed7": 14.422686973581971
+   },
+   "kept_exact": 246.57407407407408,
+   "kept_table": 467.73148148148147,
+   "growth": 0.8969207660533234,
+   "missed_pairs": 0,
+   "hit_share": 0.3148148148148148,
+   "upload_bytes": {
+    "binned": 2541.1481481481483,
+    "table": 2983.462962962963
+   },
+   "cold_ratio": 0.911846436663674,
+   "single_ns": {
+    "binned": 2707.2916666666665,
+    "binned_b": 2749.5949074074074,
+    "oracle": 750.9837962962963,
+    "table": 2568.4606481481483,
+    "table_net_seed1337": 39069.7337962963,
+    "table_net_seed2024": 38511.86342592593,
+    "table_net_seed7": 39458.96990740741
+   },
+   "cold_ns_table": 2468.634259259259,
+   "phases_ns": {
+    "binned": {
+     "lookup_ns": 0.0,
+     "build_ns": 1975.8680555555557,
+     "upload_ns": 1049.0740740740741,
+     "total_ns": 3024.9421296296296
+    },
+    "binned_b": {
+     "lookup_ns": 0.0,
+     "build_ns": 1957.2337962962963,
+     "upload_ns": 762.6157407407408,
+     "total_ns": 2719.849537037037
+    },
+    "oracle": {
+     "lookup_ns": 0.0,
+     "build_ns": 52.37268518518518,
+     "upload_ns": 737.0949074074074,
+     "total_ns": 789.4675925925926
+    },
+    "table": {
+     "lookup_ns": 72.16435185185185,
+     "build_ns": 1382.2916666666667,
+     "upload_ns": 831.886574074074,
+     "total_ns": 2286.3425925925926
+    },
+    "table_net_seed1337": {
+     "lookup_ns": 77.60416666666667,
+     "build_ns": 39147.68518518518,
+     "upload_ns": 1253.9351851851852,
+     "total_ns": 40479.22453703704
+    },
+    "table_net_seed2024": {
+     "lookup_ns": 75.57870370370371,
+     "build_ns": 38223.32175925926,
+     "upload_ns": 859.8958333333334,
+     "total_ns": 39158.7962962963
+    },
+    "table_net_seed7": {
+     "lookup_ns": 75.98379629629629,
+     "build_ns": 38866.6087962963,
+     "upload_ns": 870.1388888888889,
+     "total_ns": 39812.73148148148
+    }
+   },
+   "net": {
+    "table_net_seed1337": {
+     "missed_pairs": 75,
+     "net_share": 0.6759259259259259,
+     "table_share": 0.3148148148148148
+    },
+    "table_net_seed2024": {
+     "missed_pairs": 64,
+     "net_share": 0.6759259259259259,
+     "table_share": 0.3148148148148148
+    },
+    "table_net_seed7": {
+     "missed_pairs": 29,
+     "net_share": 0.6759259259259259,
+     "table_share": 0.3148148148148148
+    }
+   },
+   "table": {
+    "spec": {
+     "per_side": 8,
+     "bands": 6,
+     "angle_cells": 6,
+     "fovy": 45.0,
+     "lo": 1.7077808340015186,
+     "hi": 3.227012487562671,
+     "amax": 0.5140462997659678
+    },
+    "cells": 82944,
+    "filled": 75168,
+    "bytes": 182652112,
+    "fill_seconds": 12.632,
+    "growth_radius_mean": 0.348723601,
+    "growth_radius_max": 1.13029176,
+    "sha256": "4cea20707d3ee74f511498ccf2a88ca6fe98e0bee090ef7a1270350d0380d382"
+   }
+  }
+ },
+ "blocked": [],
+ "verify": {
+  "T100k_3": {
+   "key_mismatches": 0,
+   "profile_over_gated": {
+    "binned": 1.0103734324156075,
+    "binned_b": 1.0169251474680137,
+    "oracle": 1.1024165995803912,
+    "table": 1.0286940927123525,
+    "table_net_seed1337": 1.0237276698879851,
+    "table_net_seed2024": 1.0225027024035969,
+    "table_net_seed7": 1.0166850837445647
+   },
+   "x106_diff_pairs": 0
+  },
+  "T100k_1": {
+   "key_mismatches": 0,
+   "profile_over_gated": {
+    "binned": 1.0238794612009747,
+    "binned_b": 1.0206346067327192,
+    "oracle": 1.0685392207007547,
+    "table": 1.1737682933104836,
+    "table_net_seed1337": 1.035891164552706,
+    "table_net_seed2024": 1.0116742943246633,
+    "table_net_seed7": 1.0217312318970941
+   },
+   "x106_diff_pairs": 1
+  },
+  "T100k_2": {
+   "key_mismatches": 0,
+   "profile_over_gated": {
+    "binned": 1.019524353441177,
+    "binned_b": 1.022934858702545,
+    "oracle": 1.1164615010371162,
+    "table": 1.5114235703853696,
+    "table_net_seed1337": 1.0196269236224502,
+    "table_net_seed2024": 1.0187699433192052,
+    "table_net_seed7": 1.0109006985663855
+   },
+   "x106_diff_pairs": 1
+  },
+  "T250k_3": {
+   "key_mismatches": 0,
+   "profile_over_gated": {
+    "binned": 1.006112443226796,
+    "binned_b": 1.0188054269805928,
+    "oracle": 1.0976047728434806,
+    "table": 1.3586577335251742,
+    "table_net_seed1337": 1.0301465153249574,
+    "table_net_seed2024": 1.0177731499545342,
+    "table_net_seed7": 1.0239819531784904
+   },
+   "x106_diff_pairs": 0
+  },
+  "T250k_2": {
+   "key_mismatches": 0,
+   "profile_over_gated": {
+    "binned": 1.1575211394631373,
+    "binned_b": 1.0105553814016688,
+    "oracle": 1.1032286019709119,
+    "table": 1.0191344379483516,
+    "table_net_seed1337": 1.0290056589531311,
+    "table_net_seed2024": 1.018884271695417,
+    "table_net_seed7": 1.0373223484075673
+   },
+   "x106_diff_pairs": 1
+  },
+  "T250k_1": {
+   "key_mismatches": 0,
+   "profile_over_gated": {
+    "binned": 1.0291434680792377,
+    "binned_b": 1.0108987738595654,
+    "oracle": 1.110116795529795,
+    "table": 1.0467496213651748,
+    "table_net_seed1337": 1.0401259929863764,
+    "table_net_seed2024": 1.0176011249548529,
+    "table_net_seed7": 1.0180002228550002
+   },
+   "x106_diff_pairs": 0
+  },
+  "T500k_3": {
+   "key_mismatches": 0,
+   "profile_over_gated": {
+    "binned": 1.0302853725944325,
+    "binned_b": 1.015203914219166,
+    "oracle": 1.0692844929090948,
+    "table": 1.0378826112792747,
+    "table_net_seed1337": 1.024160376092192,
+    "table_net_seed2024": 1.0129856106085222,
+    "table_net_seed7": 1.0316605394296776
+   },
+   "x106_diff_pairs": 0
+  },
+  "T500k_1": {
+   "key_mismatches": 0,
+   "profile_over_gated": {
+    "binned": 1.0011646388498074,
+    "binned_b": 1.0907991321354644,
+    "oracle": 1.38603982500076,
+    "table": 1.0251560431246454,
+    "table_net_seed1337": 1.035572159868815,
+    "table_net_seed2024": 1.0226175712821834,
+    "table_net_seed7": 1.02730111032866
+   },
+   "x106_diff_pairs": 1
+  },
+  "T500k_2": {
+   "key_mismatches": 0,
+   "profile_over_gated": {
+    "binned": 1.1152120658982574,
+    "binned_b": 1.0039886832567704,
+    "oracle": 1.079819442664358,
+    "table": 1.0455810676253932,
+    "table_net_seed1337": 1.0409302625368042,
+    "table_net_seed2024": 1.0124889668353199,
+    "table_net_seed7": 1.0176915909481405
+   },
+   "x106_diff_pairs": 1
+  }
+ }
+}

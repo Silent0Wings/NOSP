@@ -1,0 +1,79 @@
+{
+ "idea": "21_axis_split_model1_hdc_3bands_8seeds",
+ "mode": "full",
+ "verdict": "FAIL",
+ "passed": 7,
+ "total": 8,
+ "detail": "every seed must satisfy interleaved_pass >= 1 and cap_holdout_eta_pooled > 0.514: 7/8 pass; seed 1337: interleaved pass 0, cap eta 0.3892; seed 2024: interleaved pass 1, cap eta 0.7851; seed 7: interleaved pass 1, cap eta 0.6367; seed 11: interleaved pass 1, cap eta 0.8090; seed 23: interleaved pass 1, cap eta 0.8480; seed 42: interleaved pass 1, cap eta 0.7001; seed 99: interleaved pass 1, cap eta 0.6757; seed 314: interleaved pass 1, cap eta 0.7002",
+ "stage_seconds": [
+  {
+   "stage": "dataset",
+   "seconds": 0.0,
+   "category": "data / inputs"
+  },
+  {
+   "stage": "audit",
+   "seconds": 0.3,
+   "category": "other"
+  },
+  {
+   "stage": "train",
+   "seconds": 1098.5,
+   "category": "training"
+  },
+  {
+   "stage": "export",
+   "seconds": 17.1,
+   "category": "other"
+  },
+  {
+   "stage": "provenance",
+   "seconds": 0.0,
+   "category": "other"
+  },
+  {
+   "stage": "eval",
+   "seconds": 1.1,
+   "category": "other"
+  },
+  {
+   "stage": "summary",
+   "seconds": 0.0,
+   "category": "scoring / report"
+  },
+  {
+   "stage": "knn_baseline",
+   "seconds": 1.1,
+   "category": "other"
+  },
+  {
+   "stage": "direction_encoding",
+   "seconds": 222.2,
+   "category": "other"
+  }
+ ],
+ "seconds_by_category": {
+  "data / inputs": 0.0,
+  "other": 241.79999999999998,
+  "training": 1098.5,
+  "scoring / report": 0.0
+ },
+ "seconds_total": 1340.2999999999997,
+ "flags": [],
+ "cause_first_guess": [
+  "other"
+ ],
+ "needs_agent_audit": true,
+ "causes_vocabulary": [
+  "inference",
+  "search",
+  "traversal",
+  "complexity",
+  "training_data",
+  "gate_baseline",
+  "harness_bug",
+  "no_headroom",
+  "external",
+  "other"
+ ]
+}

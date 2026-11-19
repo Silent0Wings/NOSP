@@ -1,0 +1,8 @@
+{
+ "tau": 0.0001,
+ "hole_share": 0.001110022853411688,
+ "budget_met": false,
+ "budget": 0.001,
+ "floor": 0.0001,
+ "calibration_poses": 300
+}

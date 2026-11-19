@@ -1,0 +1,420 @@
+{
+  "idea": "146_shadow_caster_table_frustum",
+  "verdict": "PASS",
+  "exit_code": 0,
+  "gate": "for every size tier of idea 95 where a mesh applies (T100k, T250k, T500k), on idea 96's 9 merged meshes, on idea 109's held-out light poses (split_light_poses, seed 20261114, 64 directions at distance shells 1.25 and 1.75 times the mesh's bounding radius R about its rig centre, field of view 30 degrees), taking each mesh's worst of 3 seeds (a seed draws the training light poses its table is built from): the median over the tier's meshes of the pooled sum over light poses of the frame cost of the shadow-map pass with the pose table (the cell of the light position in a precomputed table lists the groups that own a shadow texel from any training pose of the cell; each listed group's box is tested against the light frustum, so the kept list is the table's answer AND the light frustum's; an empty cell or a pose outside the table runs the light-frustum test alone) / the same sum for light-frustum culling (every group's box tested exactly against the light's view frustum at the pose, the usual engine technique for shadow casters) < 1, and the same ratio against the box-tree light-frustum culling (the light frustum's test walked over a bounding-volume hierarchy of the group boxes, built once per mesh, keeping the same groups as the flat test) < 1, and the upper end of each ratio's 95 % bootstrap CI over whole light directions (10000 resamples, seed 20261109), resampled jointly across the tier's meshes, < 1. The frame cost of a pose counts everything on both sides: the GPU time of one depth-only pass drawing the kept groups as merged ranges of one resident vertex buffer with one multi-draw call, plus the CPU time of the whole decision (the frustum planes, the table lookup, the box tests, merging the kept groups into ranges) and the CPU time of handing the ranges to the GPU (the multi-draw call), all measured natively in the same rounds; no network runs on either side. Per tier, a pooled A/A control (the whole mesh drawn from two uploads, in the same rounds) must have a CI half-width of at most 0.5 % and a ratio within 0.25 % of 1; if it does not, if a tier has fewer than 3 meshes, if the renderer is not the RTX 3080, if a table changes nothing beyond the light frustum on a mesh and seed, or if the room pre-check (the frame cost of the exact visible groups, the oracle, against the light frustum's, timed before the long stages) finds under 2 % of room in a tier, the verdict is INCOMPLETE. A PASS is unearned, and recorded with the PASS verdict kept, when a one-cell table (the same groups for every pose, tested against the light frustum) is at least as fast as the pose table. The light-visible groups the table drops on the held-out poses (holes), the table's hit rate, the kept shares, the oracle and the split of the frame cost are reported only, never a reason to stop the run.",
+  "passed": 3,
+  "total": 3,
+  "key_metrics": {
+    "room_T100k": 0.635299745,
+    "room_T250k": 0.671099679,
+    "room_T500k": 0.721144937,
+    "median_ratio_vs_frustum_T100k": 0.513289161,
+    "ci_upper_vs_frustum_T100k": 0.547786825,
+    "median_ratio_vs_frustum_tree_T100k": 0.326761587,
+    "ci_upper_vs_frustum_tree_T100k": 0.346151998,
+    "tree_vs_frustum_T100k": 1.577720349,
+    "aa_pooled_ratio_T100k": 1.000101405,
+    "aa_pooled_half_width_T100k": 0.000145465,
+    "median_ratio_vs_frustum_T250k": 0.493067953,
+    "ci_upper_vs_frustum_T250k": 0.519538682,
+    "median_ratio_vs_frustum_tree_T250k": 0.291862972,
+    "ci_upper_vs_frustum_tree_T250k": 0.306903362,
+    "tree_vs_frustum_T250k": 1.815933389,
+    "aa_pooled_ratio_T250k": 1.00000228,
+    "aa_pooled_half_width_T250k": 0.000126637,
+    "median_ratio_vs_frustum_T500k": 0.453451214,
+    "ci_upper_vs_frustum_T500k": 0.467222521,
+    "median_ratio_vs_frustum_tree_T500k": 0.190076976,
+    "ci_upper_vs_frustum_tree_T500k": 0.196638885,
+    "tree_vs_frustum_T500k": 2.374074387,
+    "aa_pooled_ratio_T500k": 1.000076333,
+    "aa_pooled_half_width_T500k": 0.000155233
+  },
+  "mode": "full",
+  "dataset": null,
+  "report": "10_summary/gate_summary.md",
+  "detail": "every tier must satisfy median_ratio_vs_frustum < 1 and ci_upper_vs_frustum < 1 and median_ratio_vs_frustum_tree < 1 and ci_upper_vs_frustum_tree < 1: 3/3 pass; DECLARED: confirmed by the owner 2026-11-18 (multiple choice): the table must beat the flat and the box-tree frustum baselines. Gate first declared 2026-11-17 by the builder from the owner's brief for idea 109's fixed variant (keep list AND light frustum, a table over light poses, more light poses, every decision and hand-off cost counted, holes reported and not gated), before any run (plan_shadow_caster_table_frustum.md section 2)",
+  "finished_utc": "2026-11-19T01:32:48+00:00",
+  "provenance": {
+    "thermal": {
+      "limit_c": 78.0,
+      "resume_c": 47.0,
+      "poll_s": 60.0,
+      "max_wait_s": 14400.0,
+      "checks": 10,
+      "paused_s": 0.0,
+      "pauses": []
+    },
+    "flow_sha256": "1e19c5f1f1efe20bfe69db18e4b7cefcc42a78ab271ba24080b9ae426a601f85",
+    "shared_sha256": "cc4dd83c21917a37c7971fbb2a0235e0b747b4ed21be475b9bc2ca023f39b4fb",
+    "imported_sha256": {},
+    "shared_scoped_sha256": "63ee9d6f20ff153f33d54e8c2e82dcf12a704ed5d10f1b959a384f4f73f0eedb",
+    "shared_modules": [
+      "flow_common.py",
+      "gate_spec.py",
+      "import_scan.py",
+      "pipeline.py",
+      "predict_onnx.py",
+      "stages.py",
+      "thermal.py"
+    ],
+    "git_commit": "a4b558acd2d568b0542c02fb18fdf2dc06928e5a",
+    "git_dirty": true,
+    "hardware": {
+      "machine_id": "amd-5900hs-laptop",
+      "cpu": "AMD Ryzen 9 5900HS with Radeon Graphics",
+      "cores": 8,
+      "threads": 16,
+      "ram_gb": 31.4,
+      "os": "Microsoft Windows 11 Pro 10.0.26200",
+      "gpus": [
+        {
+          "name": "Meta Virtual Monitor",
+          "driver": "11.1.45.729"
+        },
+        {
+          "name": "NVIDIA GeForce RTX 3080 Laptop GPU",
+          "driver": "32.0.16.1088"
+        },
+        {
+          "name": "AMD Radeon(TM) Graphics",
+          "driver": "31.0.21924.61"
+        }
+      ],
+      "power_plan": "Turbo",
+      "battery_status": 2
+    },
+    "binaries": [
+      {
+        "path": "build-variants/x146/bin/nosp_x146_shadow_table.exe",
+        "sha256": "6b094e9b3a4664efc638546b127e2f969de29e3e509b57573299c48ff428a6df",
+        "stage": "tool"
+      },
+      {
+        "path": "build-variants/x146/bin/nosp_x146_shadow_table.exe",
+        "sha256": "6b094e9b3a4664efc638546b127e2f969de29e3e509b57573299c48ff428a6df",
+        "stage": "room"
+      },
+      {
+        "path": "build-variants/x146/bin/nosp_x146_shadow_table.exe",
+        "sha256": "6b094e9b3a4664efc638546b127e2f969de29e3e509b57573299c48ff428a6df",
+        "stage": "labels"
+      },
+      {
+        "path": "build-variants/x146/bin/nosp_x146_shadow_table.exe",
+        "sha256": "6b094e9b3a4664efc638546b127e2f969de29e3e509b57573299c48ff428a6df",
+        "stage": "table"
+      },
+      {
+        "path": "build-variants/x146/bin/nosp_x146_shadow_table.exe",
+        "sha256": "6b094e9b3a4664efc638546b127e2f969de29e3e509b57573299c48ff428a6df",
+        "stage": "draw"
+      }
+    ],
+    "stages": [
+      {
+        "name": "source",
+        "status": "ran",
+        "code_sha256": "af7be661fc1d5b29eac1ddd1225023411473292841ffd5d1f77903ef5ac4dd63",
+        "resume_sha256": "904eab6b56100e82ccf88e5f4cfda51b482ab9eaba7ca282805c7a3c687c853e",
+        "finished_utc": "2026-11-19T01:05:22+00:00"
+      },
+      {
+        "name": "tool",
+        "status": "ran",
+        "code_sha256": "af7be661fc1d5b29eac1ddd1225023411473292841ffd5d1f77903ef5ac4dd63",
+        "resume_sha256": "904eab6b56100e82ccf88e5f4cfda51b482ab9eaba7ca282805c7a3c687c853e",
+        "finished_utc": "2026-11-19T01:05:25+00:00"
+      },
+      {
+        "name": "room",
+        "status": "ran",
+        "code_sha256": "af7be661fc1d5b29eac1ddd1225023411473292841ffd5d1f77903ef5ac4dd63",
+        "resume_sha256": "904eab6b56100e82ccf88e5f4cfda51b482ab9eaba7ca282805c7a3c687c853e",
+        "finished_utc": "2026-11-19T01:07:11+00:00"
+      },
+      {
+        "name": "estimate",
+        "status": "ran",
+        "code_sha256": "af7be661fc1d5b29eac1ddd1225023411473292841ffd5d1f77903ef5ac4dd63",
+        "resume_sha256": "904eab6b56100e82ccf88e5f4cfda51b482ab9eaba7ca282805c7a3c687c853e",
+        "finished_utc": "2026-11-19T01:07:11+00:00"
+      },
+      {
+        "name": "poses",
+        "status": "ran",
+        "code_sha256": "af7be661fc1d5b29eac1ddd1225023411473292841ffd5d1f77903ef5ac4dd63",
+        "resume_sha256": "904eab6b56100e82ccf88e5f4cfda51b482ab9eaba7ca282805c7a3c687c853e",
+        "finished_utc": "2026-11-19T01:07:13+00:00"
+      },
+      {
+        "name": "labels",
+        "status": "ran",
+        "code_sha256": "af7be661fc1d5b29eac1ddd1225023411473292841ffd5d1f77903ef5ac4dd63",
+        "resume_sha256": "904eab6b56100e82ccf88e5f4cfda51b482ab9eaba7ca282805c7a3c687c853e",
+        "finished_utc": "2026-11-19T01:24:44+00:00"
+      },
+      {
+        "name": "table",
+        "status": "ran",
+        "code_sha256": "af7be661fc1d5b29eac1ddd1225023411473292841ffd5d1f77903ef5ac4dd63",
+        "resume_sha256": "904eab6b56100e82ccf88e5f4cfda51b482ab9eaba7ca282805c7a3c687c853e",
+        "finished_utc": "2026-11-19T01:24:51+00:00"
+      },
+      {
+        "name": "draw",
+        "status": "ran",
+        "code_sha256": "af7be661fc1d5b29eac1ddd1225023411473292841ffd5d1f77903ef5ac4dd63",
+        "resume_sha256": "904eab6b56100e82ccf88e5f4cfda51b482ab9eaba7ca282805c7a3c687c853e",
+        "finished_utc": "2026-11-19T01:32:35+00:00"
+      },
+      {
+        "name": "score",
+        "status": "ran",
+        "code_sha256": "af7be661fc1d5b29eac1ddd1225023411473292841ffd5d1f77903ef5ac4dd63",
+        "resume_sha256": "904eab6b56100e82ccf88e5f4cfda51b482ab9eaba7ca282805c7a3c687c853e",
+        "finished_utc": "2026-11-19T01:32:36+00:00"
+      },
+      {
+        "name": "summary",
+        "status": "ran",
+        "code_sha256": "af7be661fc1d5b29eac1ddd1225023411473292841ffd5d1f77903ef5ac4dd63",
+        "resume_sha256": "904eab6b56100e82ccf88e5f4cfda51b482ab9eaba7ca282805c7a3c687c853e",
+        "finished_utc": "2026-11-19T01:32:37+00:00"
+      }
+    ],
+    "gate_spec": {
+      "quantifier": "every",
+      "unit": "tier",
+      "criteria": [
+        {
+          "metric": "median_ratio_vs_frustum",
+          "op": "<",
+          "threshold": 1.0
+        },
+        {
+          "metric": "ci_upper_vs_frustum",
+          "op": "<",
+          "threshold": 1.0
+        },
+        {
+          "metric": "median_ratio_vs_frustum_tree",
+          "op": "<",
+          "threshold": 1.0
+        },
+        {
+          "metric": "ci_upper_vs_frustum_tree",
+          "op": "<",
+          "threshold": 1.0
+        }
+      ],
+      "quantifier_phrase": "for every size tier",
+      "at_least": null,
+      "required_units": [],
+      "min_units": 3,
+      "baseline": "two baselines, both exact light-frustum culling at the light pose, field of view 30 degrees, with their own decision and hand-off time counted, the same buffer, the same rounds, the same light poses: arm frustum (a flat loop over every group's box) and arm frustum_tree (the same test walked over a box hierarchy built once per mesh; the same kept groups as the flat loop, checked on every pose)",
+      "baseline_nested": false,
+      "model_scored": false,
+      "min_views_full": 256,
+      "min_seeds_full": 3,
+      "notes": "one row per size tier (T100k, T250k, T500k): the median over the tier's 3 merged meshes of each mesh's worst-seed pooled ratio (pose table frame cost) / (light-frustum frame cost), and the same against the box-tree frustum (frustum_tree arm); frame cost = GPU pass + CPU decision + CPU hand-off per frame, with a percentile CI from resampling the shared light direction ids jointly across the tier's meshes (idea 56's draws, 10000, seed 20261109); the tier's pooled A/A control (full_b / full, the same statistic) is read before the gate; the room pre-check, the one-cell table, the oracle, the holes, the hit rate and the cost split are reported, never gated",
+      "describe": "every tier: median_ratio_vs_frustum < 1 and ci_upper_vs_frustum < 1 and median_ratio_vs_frustum_tree < 1 and ci_upper_vs_frustum_tree < 1"
+    },
+    "units": {
+      "views": null,
+      "seeds": 3
+    },
+    "predictions": [
+      {
+        "unit": "T100k_3/seed4242",
+        "kind": "pose table (measured labels, no trained model)",
+        "predictions": "07_table/T100k_3/expected_keep_seed4242.bin",
+        "model": "07_table/T100k_3/table_seed4242.bin",
+        "model_sha256": "c0057b7b7e6bf3e7b5cf186a01452405c355155876ad5a424395899f705608fe"
+      },
+      {
+        "unit": "T100k_3/seed9001",
+        "kind": "pose table (measured labels, no trained model)",
+        "predictions": "07_table/T100k_3/expected_keep_seed9001.bin",
+        "model": "07_table/T100k_3/table_seed9001.bin",
+        "model_sha256": "f426a0694c20319e612070a64cc6a5e8b2c3b180feb870baeef58818ca53f428"
+      },
+      {
+        "unit": "T100k_3/seed31337",
+        "kind": "pose table (measured labels, no trained model)",
+        "predictions": "07_table/T100k_3/expected_keep_seed31337.bin",
+        "model": "07_table/T100k_3/table_seed31337.bin",
+        "model_sha256": "57aa2704684b28869365c01eb66901d958070b91961e13d521f4d934cbc795a8"
+      },
+      {
+        "unit": "T100k_1/seed4242",
+        "kind": "pose table (measured labels, no trained model)",
+        "predictions": "07_table/T100k_1/expected_keep_seed4242.bin",
+        "model": "07_table/T100k_1/table_seed4242.bin",
+        "model_sha256": "bd645ed2941171a1f3dd82becdcafc51988735cadc07a8cb32d026832bbd6835"
+      },
+      {
+        "unit": "T100k_1/seed9001",
+        "kind": "pose table (measured labels, no trained model)",
+        "predictions": "07_table/T100k_1/expected_keep_seed9001.bin",
+        "model": "07_table/T100k_1/table_seed9001.bin",
+        "model_sha256": "01a9983220f0d1c95188bb9fb8d2175b7c56d191ff9869761a903f2cac764533"
+      },
+      {
+        "unit": "T100k_1/seed31337",
+        "kind": "pose table (measured labels, no trained model)",
+        "predictions": "07_table/T100k_1/expected_keep_seed31337.bin",
+        "model": "07_table/T100k_1/table_seed31337.bin",
+        "model_sha256": "e9a9d616de9eef5e0e1a90a499b4e630fde604b1849e4050c0d4bced70860b39"
+      },
+      {
+        "unit": "T100k_2/seed4242",
+        "kind": "pose table (measured labels, no trained model)",
+        "predictions": "07_table/T100k_2/expected_keep_seed4242.bin",
+        "model": "07_table/T100k_2/table_seed4242.bin",
+        "model_sha256": "bcd28b65a5b31838fc1afe8716bc7afc909e70eceb62a6a3f6f0aeefc5e434dd"
+      },
+      {
+        "unit": "T100k_2/seed9001",
+        "kind": "pose table (measured labels, no trained model)",
+        "predictions": "07_table/T100k_2/expected_keep_seed9001.bin",
+        "model": "07_table/T100k_2/table_seed9001.bin",
+        "model_sha256": "c91db4ce7722f5f418029e38010743ddfc34221f7b312baed33ff2ede4f03559"
+      },
+      {
+        "unit": "T100k_2/seed31337",
+        "kind": "pose table (measured labels, no trained model)",
+        "predictions": "07_table/T100k_2/expected_keep_seed31337.bin",
+        "model": "07_table/T100k_2/table_seed31337.bin",
+        "model_sha256": "99700d37782484be51f142ff9e4d5b0904ad7ebaaa62163226627ca8ec7d420c"
+      },
+      {
+        "unit": "T250k_3/seed4242",
+        "kind": "pose table (measured labels, no trained model)",
+        "predictions": "07_table/T250k_3/expected_keep_seed4242.bin",
+        "model": "07_table/T250k_3/table_seed4242.bin",
+        "model_sha256": "904c417c7fd087e02f66ae3192afe49d5c0ae20f8870554b2dac48c8b4aba983"
+      },
+      {
+        "unit": "T250k_3/seed9001",
+        "kind": "pose table (measured labels, no trained model)",
+        "predictions": "07_table/T250k_3/expected_keep_seed9001.bin",
+        "model": "07_table/T250k_3/table_seed9001.bin",
+        "model_sha256": "a75ed011bdbfe2305703364f5e6a0b91caf478b21e62e7829c3ae3fff7eabf9a"
+      },
+      {
+        "unit": "T250k_3/seed31337",
+        "kind": "pose table (measured labels, no trained model)",
+        "predictions": "07_table/T250k_3/expected_keep_seed31337.bin",
+        "model": "07_table/T250k_3/table_seed31337.bin",
+        "model_sha256": "f80a8ee17f7df376c7b3f4507e0acde5d21e79b101d299e9b447d49f053e86a9"
+      },
+      {
+        "unit": "T250k_2/seed4242",
+        "kind": "pose table (measured labels, no trained model)",
+        "predictions": "07_table/T250k_2/expected_keep_seed4242.bin",
+        "model": "07_table/T250k_2/table_seed4242.bin",
+        "model_sha256": "40801811e7356ae4c06dfb1e941f6f0f218f0d6fac71f3873ce47778dcb5d8e2"
+      },
+      {
+        "unit": "T250k_2/seed9001",
+        "kind": "pose table (measured labels, no trained model)",
+        "predictions": "07_table/T250k_2/expected_keep_seed9001.bin",
+        "model": "07_table/T250k_2/table_seed9001.bin",
+        "model_sha256": "5c8f24346351edbbb4b6cfe3cc79613506147cada1bf11e2f11fca965de6704f"
+      },
+      {
+        "unit": "T250k_2/seed31337",
+        "kind": "pose table (measured labels, no trained model)",
+        "predictions": "07_table/T250k_2/expected_keep_seed31337.bin",
+        "model": "07_table/T250k_2/table_seed31337.bin",
+        "model_sha256": "de7d85860ef902cf5c5d8a2288bb31e3f4c9a8f9b1d69126a20e4155377a57f8"
+      },
+      {
+        "unit": "T250k_1/seed4242",
+        "kind": "pose table (measured labels, no trained model)",
+        "predictions": "07_table/T250k_1/expected_keep_seed4242.bin",
+        "model": "07_table/T250k_1/table_seed4242.bin",
+        "model_sha256": "be3a0a955cc56cf25c4b4748414e5cccd748804d934c0bab4b5d4230a676ef1c"
+      },
+      {
+        "unit": "T250k_1/seed9001",
+        "kind": "pose table (measured labels, no trained model)",
+        "predictions": "07_table/T250k_1/expected_keep_seed9001.bin",
+        "model": "07_table/T250k_1/table_seed9001.bin",
+        "model_sha256": "81a74f13c0bb330ece4b5d7cad8744efd06ea3b2138efb0853abf1555b23118a"
+      },
+      {
+        "unit": "T250k_1/seed31337",
+        "kind": "pose table (measured labels, no trained model)",
+        "predictions": "07_table/T250k_1/expected_keep_seed31337.bin",
+        "model": "07_table/T250k_1/table_seed31337.bin",
+        "model_sha256": "210d3a25c35c5e2cfc87ad118069245d8c50ab0ea5c8e0a2db29c6cdc2fd18ee"
+      },
+      {
+        "unit": "T500k_3/seed4242",
+        "kind": "pose table (measured labels, no trained model)",
+        "predictions": "07_table/T500k_3/expected_keep_seed4242.bin",
+        "model": "07_table/T500k_3/table_seed4242.bin",
+        "model_sha256": "304c51963c57f2751423e214a2bc570f0e710d0a6e7dcf44c5c0598129ea2e50"
+      },
+      {
+        "unit": "T500k_3/seed9001",
+        "kind": "pose table (measured labels, no trained model)",
+        "predictions": "07_table/T500k_3/expected_keep_seed9001.bin",
+        "model": "07_table/T500k_3/table_seed9001.bin",
+        "model_sha256": "373623ceb0a861ac6d9d6971ec8de2574a197c994ce636476570ecd312e2f561"
+      },
+      {
+        "unit": "T500k_3/seed31337",
+        "kind": "pose table (measured labels, no trained model)",
+        "predictions": "07_table/T500k_3/expected_keep_seed31337.bin",
+        "model": "07_table/T500k_3/table_seed31337.bin",
+        "model_sha256": "3106390cc616061f304f7247e6e35ccba04946c6582929f078b306e519e798a4"
+      },
+      {
+        "unit": "T500k_1/seed4242",
+        "kind": "pose table (measured labels, no trained model)",
+        "predictions": "07_table/T500k_1/expected_keep_seed4242.bin",
+        "model": "07_table/T500k_1/table_seed4242.bin",
+        "model_sha256": "60b5ca11e1a10f483ce69ebf0f402b36e9eb6a26e46216cdbfe0db42d6bf1170"
+      },
+      {
+        "unit": "T500k_1/seed9001",
+        "kind": "pose table (measured labels, no trained model)",
+        "predictions": "07_table/T500k_1/expected_keep_seed9001.bin",
+        "model": "07_table/T500k_1/table_seed9001.bin",
+        "model_sha256": "0ad3d855b39476fffee7e0712ca45c699195649965ced8c0659de6dc88c40849"
+      },
+      {
+        "unit": "T500k_1/seed31337",
+        "kind": "pose table (measured labels, no trained model)",
+        "predictions": "07_table/T500k_1/expected_keep_seed31337.bin",
+        "model": "07_table/T500k_1/table_seed31337.bin",
+        "model_sha256": "4bedf822ffea006c7b6c62ff8ca2c2ee14c166028d7a152a1c316d4aac93fda5"
+      },
+      {
+        "unit": "T500k_2/seed4242",
+        "kind": "pose table (measured labels, no trained model)",
+        "predictions": "07_table/T500k_2/expected_keep_seed4242.bin",
+        "model": "07_table/T500k_2/table_seed4242.bin",
+        "model_sha256": "896bb8642775846498b98f4817ba9b0c3583f5022213d0f8a29cec8a3f6932e2"
+      },
+      {
+        "unit": "T500k_2/seed9001",
+        "kind": "pose table (measured labels, no trained model)",
+        "predictions": "07_table/T500k_2/expected_keep_seed9001.bin",
+        "model": "07_table/T500k_2/table_seed9001.bin",
+        "model_sha256": "e6de11583484b63e41e8a415aa0413a0a2a44888a43f21bb94f0e6c0e6d6360f"
+      },
+      {
+        "unit": "T500k_2/seed31337",
+        "kind": "pose table (measured labels, no trained model)",
+        "predictions": "07_table/T500k_2/expected_keep_seed31337.bin",
+        "model": "07_table/T500k_2/table_seed31337.bin",
+        "model_sha256": "a04ba2b5925bcbcf3e2f6b5a64f814ad425cc516453d8c109a360dd04cf3d8ad"
+      }
+    ]
+  }
+}

@@ -1,0 +1,263 @@
+{
+  "fingerprint": "07d1c5d9f5f897c3",
+  "config_fingerprint": "cd4e15bf77f9fd6f",
+  "stages": {
+    "source": {
+      "outputs": {
+        "meshes": {
+          "T100k_1": {
+            "tier": "T100k",
+            "triangles": 92507,
+            "fovy": 45.0,
+            "mesh_args": [
+              "--mesh",
+              "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\95_occlusion_mesh_size_tiers\\full\\04_merge\\T100k_1.obj"
+            ],
+            "views": [
+              924,
+              925,
+              926,
+              927,
+              928,
+              929,
+              930,
+              931,
+              932,
+              933,
+              934,
+              935
+            ],
+            "direction_id": [
+              204,
+              205,
+              206,
+              207,
+              208,
+              209,
+              210,
+              211,
+              212,
+              213,
+              214,
+              215
+            ],
+            "all_views": 108,
+            "seeds": {
+              "1337": {
+                "bucket_viewmask": "playground/_output/132_bucket_answer_table/full/08_measure/idea100__T100k_1__seed1337/host_tool/bucket_viewmask.bin",
+                "lookup_ns": 42.96900000000001,
+                "holes_per_view": 0.0
+              }
+            }
+          }
+        },
+        "order": [
+          "T100k_1"
+        ],
+        "recorded": {
+          "T100k_3": {
+            "dir": "05_costs/T100k_3",
+            "dataset": "C:/Users/Gica/Github_Clones/NOSP-/playground/_cache/datasets/T100k_3_7130aabc_v240_r64_seed1337_shells0.4-0.6-1-2-4-8.nospds",
+            "seconds": 11.7,
+            "category": "T100k"
+          },
+          "T100k_1": {
+            "dir": "05_costs/T100k_1",
+            "dataset": "C:/Users/Gica/Github_Clones/NOSP-/playground/_cache/datasets/T100k_1_c16e05c9_v240_r64_seed1337_shells0.4-0.6-1-2-4-8.nospds",
+            "seconds": 11.5,
+            "category": "T100k"
+          },
+          "T100k_2": {
+            "dir": "05_costs/T100k_2",
+            "dataset": "C:/Users/Gica/Github_Clones/NOSP-/playground/_cache/datasets/T100k_2_6a0afc01_v240_r64_seed1337_shells0.4-0.6-1-2-4-8.nospds",
+            "seconds": 11.5,
+            "category": "T100k"
+          },
+          "T250k_3": {
+            "dir": "05_costs/T250k_3",
+            "dataset": "C:/Users/Gica/Github_Clones/NOSP-/playground/_cache/datasets/T250k_3_9b7b4d16_v240_r64_seed1337_shells0.4-0.6-1-2-4-8.nospds",
+            "seconds": 12.8,
+            "category": "T250k"
+          },
+          "T250k_2": {
+            "dir": "05_costs/T250k_2",
+            "dataset": "C:/Users/Gica/Github_Clones/NOSP-/playground/_cache/datasets/T250k_2_c2650b17_v240_r64_seed1337_shells0.4-0.6-1-2-4-8.nospds",
+            "seconds": 15.4,
+            "category": "T250k"
+          },
+          "T250k_1": {
+            "dir": "05_costs/T250k_1",
+            "dataset": "C:/Users/Gica/Github_Clones/NOSP-/playground/_cache/datasets/T250k_1_c43d3e30_v240_r64_seed1337_shells0.4-0.6-1-2-4-8.nospds",
+            "seconds": 15.7,
+            "category": "T250k"
+          },
+          "T500k_3": {
+            "dir": "05_costs/T500k_3",
+            "dataset": "C:/Users/Gica/Github_Clones/NOSP-/playground/_cache/datasets/T500k_3_7e615a26_v240_r64_seed1337_shells0.4-0.6-1-2-4-8.nospds",
+            "seconds": 17.1,
+            "category": "T500k"
+          },
+          "T500k_1": {
+            "dir": "05_costs/T500k_1",
+            "dataset": "C:/Users/Gica/Github_Clones/NOSP-/playground/_cache/datasets/T500k_1_9d90a520_v240_r64_seed1337_shells0.4-0.6-1-2-4-8.nospds",
+            "seconds": 18.3,
+            "category": "T500k"
+          },
+          "T500k_2": {
+            "dir": "05_costs/T500k_2",
+            "dataset": "C:/Users/Gica/Github_Clones/NOSP-/playground/_cache/datasets/T500k_2_bd11e5eb_v240_r64_seed1337_shells0.4-0.6-1-2-4-8.nospds",
+            "seconds": 21.0,
+            "category": "T500k"
+          }
+        }
+      },
+      "seconds": 0.0,
+      "metrics": {},
+      "code_sha256": "565e0f44b212e4c6c76051462ee9fc03fd81da8fddf456829d89a21512b8c155",
+      "resume_sha256": "385728b98516093c51563b56f33cc6520f079590a2d2fff3fa9a9190d2cb3cb6",
+      "finished_utc": "2026-11-18T18:06:24+00:00",
+      "binaries": [],
+      "paused_s": 0.0
+    },
+    "tool": {
+      "outputs": {
+        "tool": "build-variants/x147/bin/nosp_x147_table_normal_bins.exe",
+        "self_check_log": "02_tool/self_check.log"
+      },
+      "seconds": 0.1,
+      "metrics": {},
+      "code_sha256": "565e0f44b212e4c6c76051462ee9fc03fd81da8fddf456829d89a21512b8c155",
+      "resume_sha256": "385728b98516093c51563b56f33cc6520f079590a2d2fff3fa9a9190d2cb3cb6",
+      "finished_utc": "2026-11-18T18:06:24+00:00",
+      "binaries": [
+        {
+          "path": "build-variants/x147/bin/nosp_x147_table_normal_bins.exe",
+          "sha256": "b4279274e9aba244d0bbeaae9083ebc9d381c030a07c35c070cbcc5bac6bad9c",
+          "stage": "tool"
+        }
+      ],
+      "paused_s": 0.0
+    },
+    "masks": {
+      "outputs": {
+        "keep": {
+          "T100k_1": {
+            "1337": {
+              "table": "03_masks/T100k_1/table_seed1337.bin",
+              "table_drawn_share": 1.0
+            },
+            "groups": 1464
+          }
+        }
+      },
+      "seconds": 0.0,
+      "metrics": {},
+      "code_sha256": "565e0f44b212e4c6c76051462ee9fc03fd81da8fddf456829d89a21512b8c155",
+      "resume_sha256": "385728b98516093c51563b56f33cc6520f079590a2d2fff3fa9a9190d2cb3cb6",
+      "finished_utc": "2026-11-18T18:06:24+00:00",
+      "binaries": [],
+      "paused_s": 0.0
+    },
+    "timing": {
+      "outputs": {
+        "timed": {
+          "T100k_1": {
+            "dir": "04_timing/T100k_1",
+            "draw": "04_timing/T100k_1/run_draw.csv",
+            "header": {
+              "renderer": "NVIDIA GeForce RTX 3080 Laptop GPU/PCIe/SSE2",
+              "vendor": "NVIDIA Corporation",
+              "discrete_requested": "1",
+              "discrete_exports_compiled": "1",
+              "power_start": "1",
+              "power_end": "1",
+              "allow_battery": "0",
+              "order_seed": "20261470",
+              "adjacent_same_mesh": "0",
+              "warmup": "5",
+              "repeats": "3",
+              "draws": "512",
+              "live_draws": "512",
+              "bins": "6",
+              "bins_open_always": "1",
+              "prep_repeats": "5",
+              "bin_ranges": "2161",
+              "always_triangles": "24323",
+              "width": "1024",
+              "height": "1024",
+              "fovy": "45",
+              "triangles": "92507",
+              "groups": "1464",
+              "arms": "3",
+              "views": "12",
+              "seconds": "3.253",
+              "bytes_full": "1669428",
+              "peak_bytes_full": "1669428",
+              "bytes_full_b": "1669428",
+              "peak_bytes_full_b": "1669428",
+              "bytes_table_seed1337": "1681140",
+              "peak_bytes_table_seed1337": "1681140",
+              "bytes_table_bins_seed1337": "2962436",
+              "peak_bytes_table_bins_seed1337": "2962436",
+              "bytes_cpu_backface": "1669428",
+              "peak_bytes_cpu_backface": "1669428",
+              "skipped_rows": ""
+            },
+            "skipped": []
+          }
+        }
+      },
+      "seconds": 5.0,
+      "metrics": {},
+      "code_sha256": "565e0f44b212e4c6c76051462ee9fc03fd81da8fddf456829d89a21512b8c155",
+      "resume_sha256": "385728b98516093c51563b56f33cc6520f079590a2d2fff3fa9a9190d2cb3cb6",
+      "finished_utc": "2026-11-18T18:06:29+00:00",
+      "binaries": [
+        {
+          "path": "build-variants/x147/bin/nosp_x147_table_normal_bins.exe",
+          "sha256": "b4279274e9aba244d0bbeaae9083ebc9d381c030a07c35c070cbcc5bac6bad9c",
+          "stage": "timing"
+        }
+      ],
+      "paused_s": 0.0
+    },
+    "score": {
+      "outputs": {
+        "tier_scores": "05_score/scores.json"
+      },
+      "seconds": 0.0,
+      "metrics": {
+        "median_ratio_vs_full_T100k": 0.946485433,
+        "ci_upper_vs_full_T100k": 0.972611463,
+        "bins_vs_table_T100k": 0.943417935,
+        "aa_pooled_ratio_T100k": 0.999648237,
+        "aa_pooled_half_width_T100k": 0.000459363
+      },
+      "code_sha256": "565e0f44b212e4c6c76051462ee9fc03fd81da8fddf456829d89a21512b8c155",
+      "resume_sha256": "385728b98516093c51563b56f33cc6520f079590a2d2fff3fa9a9190d2cb3cb6",
+      "finished_utc": "2026-11-18T18:06:29+00:00",
+      "binaries": [],
+      "paused_s": 0.0
+    },
+    "summary": {
+      "outputs": {
+        "_decision": {
+          "verdict": "PASS",
+          "passed": 1,
+          "total": 1,
+          "report": "06_summary/gate_summary.md",
+          "detail": "every tier must satisfy median_ratio_vs_full < 1 and ci_upper_vs_full < 1: 1/1 pass; Gate declared 2026-11-17 by the main session from the owner's order for a fixed variant of idea 121 (the fair baseline is the whole mesh with the GPU's hardware back-face culling; every cost counted; holes reported, never gated), before any run (plan_one_mesh_table_normal_bins.md section 2)"
+        }
+      },
+      "seconds": 0.0,
+      "metrics": {
+        "tiers_bins_beat_table": 1.0
+      },
+      "code_sha256": "565e0f44b212e4c6c76051462ee9fc03fd81da8fddf456829d89a21512b8c155",
+      "resume_sha256": "385728b98516093c51563b56f33cc6520f079590a2d2fff3fa9a9190d2cb3cb6",
+      "finished_utc": "2026-11-18T18:06:29+00:00",
+      "binaries": [],
+      "paused_s": 0.0
+    }
+  }
+}

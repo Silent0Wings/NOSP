@@ -1,0 +1,25 @@
+{
+ "mode": "quick",
+ "estimate": {
+  "pool_network_rows": 700,
+  "pool_rows_per_unit": 700,
+  "pool_device": "cuda",
+  "pool_units": 1,
+  "timing_iterations": 2457600.0,
+  "timing_triangle_iterations": 212412825600.0,
+  "timing_arms": 5,
+  "timing_rounds": 8,
+  "timing_frames": 960,
+  "scaled_from_quick": false,
+  "planned": true,
+  "pool_seconds_estimate": 7.50007,
+  "timing_seconds_estimate": 53.330755584
+ },
+ "lines": [
+  "pool stage: 700 network rows (1 meshes x 1 seeds x 100 regions x 7 points), one row per camera point, on the GPU, one batch per mesh and seed",
+  "no other stage runs a network (fixed, holes, timing, score: none)",
+  "timing stage: 2.46e+06 timed iterations (960 frames x 8 rounds x 5 arms x 64 draws per mesh), 2.12e+11 triangle-iterations",
+  "PLANNED before the run (planning rates, not measured yet): pool about 8 s, timing about 53 s (0.9 min) at 86431 triangles per iteration",
+  "quick run target: under 5 min"
+ ]
+}

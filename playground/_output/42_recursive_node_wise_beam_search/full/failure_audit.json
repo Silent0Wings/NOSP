@@ -1,0 +1,83 @@
+{
+ "idea": "42_recursive_node_wise_beam_search",
+ "mode": "full",
+ "verdict": "FAIL",
+ "passed": 0,
+ "total": 3,
+ "detail": "every seed must satisfy ratio_vs_greedy <= 0.98: 0/3 pass; PROVISIONAL: the gate's threshold awaits owner confirmation",
+ "stage_seconds": [
+  {
+   "stage": "dataset",
+   "seconds": 0.0,
+   "category": "data / inputs"
+  },
+  {
+   "stage": "labels",
+   "seconds": 22.1,
+   "category": "data / inputs"
+  },
+  {
+   "stage": "train",
+   "seconds": 70.8,
+   "category": "training"
+  },
+  {
+   "stage": "expand",
+   "seconds": 5.2,
+   "category": "other"
+  },
+  {
+   "stage": "trace",
+   "seconds": 42.7,
+   "category": "timed work (draw / traversal / decision)"
+  },
+  {
+   "stage": "score_arms",
+   "seconds": 8.0,
+   "category": "scoring / report"
+  },
+  {
+   "stage": "parity",
+   "seconds": 10.7,
+   "category": "other"
+  },
+  {
+   "stage": "summary",
+   "seconds": 0.0,
+   "category": "scoring / report"
+  }
+ ],
+ "seconds_by_category": {
+  "data / inputs": 22.1,
+  "training": 70.8,
+  "other": 15.899999999999999,
+  "timed work (draw / traversal / decision)": 42.7,
+  "scoring / report": 8.0
+ },
+ "seconds_total": 159.5,
+ "flags": [
+  {
+   "kind": "seeds_identical",
+   "key": "trees_traced_per_view_k2, trees_traced_per_view_k3",
+   "cause": "harness_bug",
+   "text": "2 metric(s) are identical across every seed (e.g. `trees_traced_per_view_k2`): the seed may not reach the method (or the method has no randomness; then it is fine)",
+   "count": "1"
+  }
+ ],
+ "cause_first_guess": [
+  "harness_bug"
+ ],
+ "needs_agent_audit": true,
+ "causes_vocabulary": [
+  "inference",
+  "search",
+  "traversal",
+  "complexity",
+  "training_data",
+  "gate_baseline",
+  "harness_bug",
+  "no_headroom",
+  "external",
+  "other"
+ ]
+}
