@@ -360,3 +360,4 @@ on every mesh. The baseline keeps more parts (all three exact tests): T100k_1 he
 ## Execution log
 
 - 2026-11-18 (tools/runq/record_verdict.py): full run PASS 3/3: pooled A/A ratio 0.9997-1.0003. Hardware record VALID. owner_decisions item 134.
+- 2026-11-18 (tools/runq/record_verdict.py): full run PASS 3/3: pooled A/A ratio 0.9997-1.0002. Hardware record INVALID: measured under foreign load (load samples #19, 35 over the 8 % limit (8.4-38.1 %, during stage timing); worst sample during #19 38.1 % at 2026-11-19T03:39:04Z: git 532.4 % of a core, GitHubDesktop 29.4 % of a core, GitHubDesktop 28.7 % of a core). owner_decisions item 141.

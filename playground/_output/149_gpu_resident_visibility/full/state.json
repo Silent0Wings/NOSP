@@ -6709,6 +6709,902 @@
       "finished_utc": "2026-11-19T02:03:21+00:00",
       "binaries": [],
       "paused_s": 0.0
+    },
+    "timing": {
+      "outputs": {
+        "timed": {
+          "T100k_1": {
+            "dir": "08_timing/T100k_1",
+            "time": "08_timing/T100k_1/run_time.csv",
+            "header": {
+              "tool": "nosp_x149_gpu_visibility",
+              "renderer": "NVIDIA GeForce RTX 3080 Laptop GPU/PCIe/SSE2",
+              "gl_version": "4.3",
+              "power": "ac",
+              "net_precision": "fp32",
+              "net_device": "gpu_compute_shader",
+              "parts": "1464",
+              "triangles": "92507",
+              "width": "1024",
+              "height": "1024",
+              "frames": "64",
+              "path_amp_deg": "4",
+              "warmup": "5",
+              "repeats": "20",
+              "warm_cycles": "4",
+              "order_seed": "20261490",
+              "zone_deg": "2",
+              "shells_per_octave": "2",
+              "slots": "64",
+              "verify_every": "16",
+              "verify_mod": "8",
+              "fallback_limit": "64",
+              "hiz_base": "512",
+              "hiz_levels": "4",
+              "audit_stride": "4",
+              "host_decide_reps": "16",
+              "clock_tick_ns": "100",
+              "views": "108"
+            },
+            "arms": {
+              "whole": {
+                "kind": "whole"
+              },
+              "live": {
+                "kind": "live"
+              },
+              "live_b": {
+                "kind": "live"
+              },
+              "v1_seed1337": {
+                "kind": "v1"
+              },
+              "v2_seed1337": {
+                "kind": "v2"
+              },
+              "v3_seed1337": {
+                "kind": "v3"
+              },
+              "v4_seed1337": {
+                "kind": "v4",
+                "miss_path": "model",
+                "calib_model_ns": "59600",
+                "calib_exact_ns": "65824"
+              },
+              "v1_seed2024": {
+                "kind": "v1"
+              },
+              "v2_seed2024": {
+                "kind": "v2"
+              },
+              "v3_seed2024": {
+                "kind": "v3"
+              },
+              "v4_seed2024": {
+                "kind": "v4",
+                "miss_path": "model",
+                "calib_model_ns": "60576",
+                "calib_exact_ns": "64496"
+              },
+              "v1_seed7": {
+                "kind": "v1"
+              },
+              "v2_seed7": {
+                "kind": "v2"
+              },
+              "v3_seed7": {
+                "kind": "v3"
+              },
+              "v4_seed7": {
+                "kind": "v4",
+                "miss_path": "model",
+                "calib_model_ns": "60144",
+                "calib_exact_ns": "66752"
+              }
+            },
+            "wall_seconds": 389.52,
+            "device": "gpu"
+          },
+          "T100k_2": {
+            "dir": "08_timing/T100k_2",
+            "time": "08_timing/T100k_2/run_time.csv",
+            "header": {
+              "tool": "nosp_x149_gpu_visibility",
+              "renderer": "NVIDIA GeForce RTX 3080 Laptop GPU/PCIe/SSE2",
+              "gl_version": "4.3",
+              "power": "ac",
+              "net_precision": "fp32",
+              "net_device": "gpu_compute_shader",
+              "parts": "1902",
+              "triangles": "120414",
+              "width": "1024",
+              "height": "1024",
+              "frames": "64",
+              "path_amp_deg": "4",
+              "warmup": "5",
+              "repeats": "20",
+              "warm_cycles": "4",
+              "order_seed": "20261490",
+              "zone_deg": "2",
+              "shells_per_octave": "2",
+              "slots": "64",
+              "verify_every": "16",
+              "verify_mod": "8",
+              "fallback_limit": "64",
+              "hiz_base": "512",
+              "hiz_levels": "4",
+              "audit_stride": "4",
+              "host_decide_reps": "16",
+              "clock_tick_ns": "100",
+              "views": "108"
+            },
+            "arms": {
+              "whole": {
+                "kind": "whole"
+              },
+              "live": {
+                "kind": "live"
+              },
+              "live_b": {
+                "kind": "live"
+              },
+              "v1_seed1337": {
+                "kind": "v1"
+              },
+              "v2_seed1337": {
+                "kind": "v2"
+              },
+              "v3_seed1337": {
+                "kind": "v3"
+              },
+              "v4_seed1337": {
+                "kind": "v4",
+                "miss_path": "model",
+                "calib_model_ns": "45200",
+                "calib_exact_ns": "46064"
+              },
+              "v1_seed2024": {
+                "kind": "v1"
+              },
+              "v2_seed2024": {
+                "kind": "v2"
+              },
+              "v3_seed2024": {
+                "kind": "v3"
+              },
+              "v4_seed2024": {
+                "kind": "v4",
+                "miss_path": "model",
+                "calib_model_ns": "45360",
+                "calib_exact_ns": "45968"
+              },
+              "v1_seed7": {
+                "kind": "v1"
+              },
+              "v2_seed7": {
+                "kind": "v2"
+              },
+              "v3_seed7": {
+                "kind": "v3"
+              },
+              "v4_seed7": {
+                "kind": "v4",
+                "miss_path": "model",
+                "calib_model_ns": "45152",
+                "calib_exact_ns": "46208"
+              }
+            },
+            "wall_seconds": 421.77,
+            "device": "gpu"
+          },
+          "T100k_3": {
+            "dir": "08_timing/T100k_3",
+            "time": "08_timing/T100k_3/run_time.csv",
+            "header": {
+              "tool": "nosp_x149_gpu_visibility",
+              "renderer": "NVIDIA GeForce RTX 3080 Laptop GPU/PCIe/SSE2",
+              "gl_version": "4.3",
+              "power": "ac",
+              "net_precision": "fp32",
+              "net_device": "gpu_compute_shader",
+              "parts": "1372",
+              "triangles": "86431",
+              "width": "1024",
+              "height": "1024",
+              "frames": "64",
+              "path_amp_deg": "4",
+              "warmup": "5",
+              "repeats": "20",
+              "warm_cycles": "4",
+              "order_seed": "20261490",
+              "zone_deg": "2",
+              "shells_per_octave": "2",
+              "slots": "64",
+              "verify_every": "16",
+              "verify_mod": "8",
+              "fallback_limit": "64",
+              "hiz_base": "512",
+              "hiz_levels": "4",
+              "audit_stride": "4",
+              "host_decide_reps": "16",
+              "clock_tick_ns": "100",
+              "views": "108"
+            },
+            "arms": {
+              "whole": {
+                "kind": "whole"
+              },
+              "live": {
+                "kind": "live"
+              },
+              "live_b": {
+                "kind": "live"
+              },
+              "v1_seed1337": {
+                "kind": "v1"
+              },
+              "v2_seed1337": {
+                "kind": "v2"
+              },
+              "v3_seed1337": {
+                "kind": "v3"
+              },
+              "v4_seed1337": {
+                "kind": "v4",
+                "miss_path": "exact",
+                "calib_model_ns": "41008",
+                "calib_exact_ns": "36784"
+              },
+              "v1_seed2024": {
+                "kind": "v1"
+              },
+              "v2_seed2024": {
+                "kind": "v2"
+              },
+              "v3_seed2024": {
+                "kind": "v3"
+              },
+              "v4_seed2024": {
+                "kind": "v4",
+                "miss_path": "exact",
+                "calib_model_ns": "40848",
+                "calib_exact_ns": "36848"
+              },
+              "v1_seed7": {
+                "kind": "v1"
+              },
+              "v2_seed7": {
+                "kind": "v2"
+              },
+              "v3_seed7": {
+                "kind": "v3"
+              },
+              "v4_seed7": {
+                "kind": "v4",
+                "miss_path": "exact",
+                "calib_model_ns": "41536",
+                "calib_exact_ns": "36752"
+              }
+            },
+            "wall_seconds": 316.51,
+            "device": "gpu"
+          },
+          "T250k_1": {
+            "dir": "08_timing/T250k_1",
+            "time": "08_timing/T250k_1/run_time.csv",
+            "header": {
+              "tool": "nosp_x149_gpu_visibility",
+              "renderer": "NVIDIA GeForce RTX 3080 Laptop GPU/PCIe/SSE2",
+              "gl_version": "4.3",
+              "power": "ac",
+              "net_precision": "fp32",
+              "net_device": "gpu_compute_shader",
+              "parts": "3315",
+              "triangles": "210815",
+              "width": "1024",
+              "height": "1024",
+              "frames": "64",
+              "path_amp_deg": "4",
+              "warmup": "5",
+              "repeats": "20",
+              "warm_cycles": "4",
+              "order_seed": "20261490",
+              "zone_deg": "2",
+              "shells_per_octave": "2",
+              "slots": "64",
+              "verify_every": "16",
+              "verify_mod": "8",
+              "fallback_limit": "64",
+              "hiz_base": "512",
+              "hiz_levels": "4",
+              "audit_stride": "4",
+              "host_decide_reps": "16",
+              "clock_tick_ns": "100",
+              "views": "108"
+            },
+            "arms": {
+              "whole": {
+                "kind": "whole"
+              },
+              "live": {
+                "kind": "live"
+              },
+              "live_b": {
+                "kind": "live"
+              },
+              "v1_seed1337": {
+                "kind": "v1"
+              },
+              "v2_seed1337": {
+                "kind": "v2"
+              },
+              "v3_seed1337": {
+                "kind": "v3"
+              },
+              "v4_seed1337": {
+                "kind": "v4",
+                "miss_path": "model",
+                "calib_model_ns": "52448",
+                "calib_exact_ns": "57584"
+              },
+              "v1_seed2024": {
+                "kind": "v1"
+              },
+              "v2_seed2024": {
+                "kind": "v2"
+              },
+              "v3_seed2024": {
+                "kind": "v3"
+              },
+              "v4_seed2024": {
+                "kind": "v4",
+                "miss_path": "exact",
+                "calib_model_ns": "71936",
+                "calib_exact_ns": "58288"
+              },
+              "v1_seed7": {
+                "kind": "v1"
+              },
+              "v2_seed7": {
+                "kind": "v2"
+              },
+              "v3_seed7": {
+                "kind": "v3"
+              },
+              "v4_seed7": {
+                "kind": "v4",
+                "miss_path": "exact",
+                "calib_model_ns": "59824",
+                "calib_exact_ns": "58704"
+              }
+            },
+            "wall_seconds": 558.58,
+            "device": "gpu"
+          },
+          "T250k_2": {
+            "dir": "08_timing/T250k_2",
+            "time": "08_timing/T250k_2/run_time.csv",
+            "header": {
+              "tool": "nosp_x149_gpu_visibility",
+              "renderer": "NVIDIA GeForce RTX 3080 Laptop GPU/PCIe/SSE2",
+              "gl_version": "4.3",
+              "power": "ac",
+              "net_precision": "fp32",
+              "net_device": "gpu_compute_shader",
+              "parts": "3284",
+              "triangles": "208739",
+              "width": "1024",
+              "height": "1024",
+              "frames": "64",
+              "path_amp_deg": "4",
+              "warmup": "5",
+              "repeats": "20",
+              "warm_cycles": "4",
+              "order_seed": "20261490",
+              "zone_deg": "2",
+              "shells_per_octave": "2",
+              "slots": "64",
+              "verify_every": "16",
+              "verify_mod": "8",
+              "fallback_limit": "64",
+              "hiz_base": "512",
+              "hiz_levels": "4",
+              "audit_stride": "4",
+              "host_decide_reps": "16",
+              "clock_tick_ns": "100",
+              "views": "108"
+            },
+            "arms": {
+              "whole": {
+                "kind": "whole"
+              },
+              "live": {
+                "kind": "live"
+              },
+              "live_b": {
+                "kind": "live"
+              },
+              "v1_seed1337": {
+                "kind": "v1"
+              },
+              "v2_seed1337": {
+                "kind": "v2"
+              },
+              "v3_seed1337": {
+                "kind": "v3"
+              },
+              "v4_seed1337": {
+                "kind": "v4",
+                "miss_path": "exact",
+                "calib_model_ns": "54736",
+                "calib_exact_ns": "54240"
+              },
+              "v1_seed2024": {
+                "kind": "v1"
+              },
+              "v2_seed2024": {
+                "kind": "v2"
+              },
+              "v3_seed2024": {
+                "kind": "v3"
+              },
+              "v4_seed2024": {
+                "kind": "v4",
+                "miss_path": "exact",
+                "calib_model_ns": "55024",
+                "calib_exact_ns": "54736"
+              },
+              "v1_seed7": {
+                "kind": "v1"
+              },
+              "v2_seed7": {
+                "kind": "v2"
+              },
+              "v3_seed7": {
+                "kind": "v3"
+              },
+              "v4_seed7": {
+                "kind": "v4",
+                "miss_path": "model",
+                "calib_model_ns": "54592",
+                "calib_exact_ns": "54992"
+              }
+            },
+            "wall_seconds": 532.04,
+            "device": "gpu"
+          },
+          "T250k_3": {
+            "dir": "08_timing/T250k_3",
+            "time": "08_timing/T250k_3/run_time.csv",
+            "header": {
+              "tool": "nosp_x149_gpu_visibility",
+              "renderer": "NVIDIA GeForce RTX 3080 Laptop GPU/PCIe/SSE2",
+              "gl_version": "4.3",
+              "power": "ac",
+              "net_precision": "fp32",
+              "net_device": "gpu_compute_shader",
+              "parts": "3177",
+              "triangles": "202027",
+              "width": "1024",
+              "height": "1024",
+              "frames": "64",
+              "path_amp_deg": "4",
+              "warmup": "5",
+              "repeats": "20",
+              "warm_cycles": "4",
+              "order_seed": "20261490",
+              "zone_deg": "2",
+              "shells_per_octave": "2",
+              "slots": "64",
+              "verify_every": "16",
+              "verify_mod": "8",
+              "fallback_limit": "64",
+              "hiz_base": "512",
+              "hiz_levels": "4",
+              "audit_stride": "4",
+              "host_decide_reps": "16",
+              "clock_tick_ns": "100",
+              "views": "108"
+            },
+            "arms": {
+              "whole": {
+                "kind": "whole"
+              },
+              "live": {
+                "kind": "live"
+              },
+              "live_b": {
+                "kind": "live"
+              },
+              "v1_seed1337": {
+                "kind": "v1"
+              },
+              "v2_seed1337": {
+                "kind": "v2"
+              },
+              "v3_seed1337": {
+                "kind": "v3"
+              },
+              "v4_seed1337": {
+                "kind": "v4",
+                "miss_path": "exact",
+                "calib_model_ns": "57376",
+                "calib_exact_ns": "57072"
+              },
+              "v1_seed2024": {
+                "kind": "v1"
+              },
+              "v2_seed2024": {
+                "kind": "v2"
+              },
+              "v3_seed2024": {
+                "kind": "v3"
+              },
+              "v4_seed2024": {
+                "kind": "v4",
+                "miss_path": "exact",
+                "calib_model_ns": "58128",
+                "calib_exact_ns": "56928"
+              },
+              "v1_seed7": {
+                "kind": "v1"
+              },
+              "v2_seed7": {
+                "kind": "v2"
+              },
+              "v3_seed7": {
+                "kind": "v3"
+              },
+              "v4_seed7": {
+                "kind": "v4",
+                "miss_path": "exact",
+                "calib_model_ns": "58176",
+                "calib_exact_ns": "56912"
+              }
+            },
+            "wall_seconds": 539.82,
+            "device": "gpu"
+          },
+          "T500k_1": {
+            "dir": "08_timing/T500k_1",
+            "time": "08_timing/T500k_1/run_time.csv",
+            "header": {
+              "tool": "nosp_x149_gpu_visibility",
+              "renderer": "NVIDIA GeForce RTX 3080 Laptop GPU/PCIe/SSE2",
+              "gl_version": "4.3",
+              "power": "ac",
+              "net_precision": "fp32",
+              "net_device": "gpu_compute_shader",
+              "parts": "6318",
+              "triangles": "403068",
+              "width": "1024",
+              "height": "1024",
+              "frames": "64",
+              "path_amp_deg": "4",
+              "warmup": "5",
+              "repeats": "20",
+              "warm_cycles": "4",
+              "order_seed": "20261490",
+              "zone_deg": "2",
+              "shells_per_octave": "2",
+              "slots": "64",
+              "verify_every": "16",
+              "verify_mod": "8",
+              "fallback_limit": "64",
+              "hiz_base": "512",
+              "hiz_levels": "4",
+              "audit_stride": "4",
+              "host_decide_reps": "16",
+              "clock_tick_ns": "100",
+              "views": "108"
+            },
+            "arms": {
+              "whole": {
+                "kind": "whole"
+              },
+              "live": {
+                "kind": "live"
+              },
+              "live_b": {
+                "kind": "live"
+              },
+              "v1_seed1337": {
+                "kind": "v1"
+              },
+              "v2_seed1337": {
+                "kind": "v2"
+              },
+              "v3_seed1337": {
+                "kind": "v3"
+              },
+              "v4_seed1337": {
+                "kind": "v4",
+                "miss_path": "exact",
+                "calib_model_ns": "88320",
+                "calib_exact_ns": "84544"
+              },
+              "v1_seed2024": {
+                "kind": "v1"
+              },
+              "v2_seed2024": {
+                "kind": "v2"
+              },
+              "v3_seed2024": {
+                "kind": "v3"
+              },
+              "v4_seed2024": {
+                "kind": "v4",
+                "miss_path": "exact",
+                "calib_model_ns": "87776",
+                "calib_exact_ns": "84416"
+              },
+              "v1_seed7": {
+                "kind": "v1"
+              },
+              "v2_seed7": {
+                "kind": "v2"
+              },
+              "v3_seed7": {
+                "kind": "v3"
+              },
+              "v4_seed7": {
+                "kind": "v4",
+                "miss_path": "exact",
+                "calib_model_ns": "85072",
+                "calib_exact_ns": "83776"
+              }
+            },
+            "wall_seconds": 828.05,
+            "device": "gpu"
+          },
+          "T500k_2": {
+            "dir": "08_timing/T500k_2",
+            "time": "08_timing/T500k_2/run_time.csv",
+            "header": {
+              "tool": "nosp_x149_gpu_visibility",
+              "renderer": "NVIDIA GeForce RTX 3080 Laptop GPU/PCIe/SSE2",
+              "gl_version": "4.3",
+              "power": "ac",
+              "net_precision": "fp32",
+              "net_device": "gpu_compute_shader",
+              "parts": "6889",
+              "triangles": "439678",
+              "width": "1024",
+              "height": "1024",
+              "frames": "64",
+              "path_amp_deg": "4",
+              "warmup": "5",
+              "repeats": "20",
+              "warm_cycles": "4",
+              "order_seed": "20261490",
+              "zone_deg": "2",
+              "shells_per_octave": "2",
+              "slots": "64",
+              "verify_every": "16",
+              "verify_mod": "8",
+              "fallback_limit": "64",
+              "hiz_base": "512",
+              "hiz_levels": "4",
+              "audit_stride": "4",
+              "host_decide_reps": "16",
+              "clock_tick_ns": "100",
+              "views": "108"
+            },
+            "arms": {
+              "whole": {
+                "kind": "whole"
+              },
+              "live": {
+                "kind": "live"
+              },
+              "live_b": {
+                "kind": "live"
+              },
+              "v1_seed1337": {
+                "kind": "v1"
+              },
+              "v2_seed1337": {
+                "kind": "v2"
+              },
+              "v3_seed1337": {
+                "kind": "v3"
+              },
+              "v4_seed1337": {
+                "kind": "v4",
+                "miss_path": "exact",
+                "calib_model_ns": "97488",
+                "calib_exact_ns": "91648"
+              },
+              "v1_seed2024": {
+                "kind": "v1"
+              },
+              "v2_seed2024": {
+                "kind": "v2"
+              },
+              "v3_seed2024": {
+                "kind": "v3"
+              },
+              "v4_seed2024": {
+                "kind": "v4",
+                "miss_path": "exact",
+                "calib_model_ns": "98560",
+                "calib_exact_ns": "91968"
+              },
+              "v1_seed7": {
+                "kind": "v1"
+              },
+              "v2_seed7": {
+                "kind": "v2"
+              },
+              "v3_seed7": {
+                "kind": "v3"
+              },
+              "v4_seed7": {
+                "kind": "v4",
+                "miss_path": "exact",
+                "calib_model_ns": "97344",
+                "calib_exact_ns": "91216"
+              }
+            },
+            "wall_seconds": 951.72,
+            "device": "gpu"
+          },
+          "T500k_3": {
+            "dir": "08_timing/T500k_3",
+            "time": "08_timing/T500k_3/run_time.csv",
+            "header": {
+              "tool": "nosp_x149_gpu_visibility",
+              "renderer": "NVIDIA GeForce RTX 3080 Laptop GPU/PCIe/SSE2",
+              "gl_version": "4.3",
+              "power": "ac",
+              "net_precision": "fp32",
+              "net_device": "gpu_compute_shader",
+              "parts": "6308",
+              "triangles": "402375",
+              "width": "1024",
+              "height": "1024",
+              "frames": "64",
+              "path_amp_deg": "4",
+              "warmup": "5",
+              "repeats": "20",
+              "warm_cycles": "4",
+              "order_seed": "20261490",
+              "zone_deg": "2",
+              "shells_per_octave": "2",
+              "slots": "64",
+              "verify_every": "16",
+              "verify_mod": "8",
+              "fallback_limit": "64",
+              "hiz_base": "512",
+              "hiz_levels": "4",
+              "audit_stride": "4",
+              "host_decide_reps": "16",
+              "clock_tick_ns": "100",
+              "views": "108"
+            },
+            "arms": {
+              "whole": {
+                "kind": "whole"
+              },
+              "live": {
+                "kind": "live"
+              },
+              "live_b": {
+                "kind": "live"
+              },
+              "v1_seed1337": {
+                "kind": "v1"
+              },
+              "v2_seed1337": {
+                "kind": "v2"
+              },
+              "v3_seed1337": {
+                "kind": "v3"
+              },
+              "v4_seed1337": {
+                "kind": "v4",
+                "miss_path": "exact",
+                "calib_model_ns": "74096",
+                "calib_exact_ns": "71904"
+              },
+              "v1_seed2024": {
+                "kind": "v1"
+              },
+              "v2_seed2024": {
+                "kind": "v2"
+              },
+              "v3_seed2024": {
+                "kind": "v3"
+              },
+              "v4_seed2024": {
+                "kind": "v4",
+                "miss_path": "exact",
+                "calib_model_ns": "75664",
+                "calib_exact_ns": "71392"
+              },
+              "v1_seed7": {
+                "kind": "v1"
+              },
+              "v2_seed7": {
+                "kind": "v2"
+              },
+              "v3_seed7": {
+                "kind": "v3"
+              },
+              "v4_seed7": {
+                "kind": "v4",
+                "miss_path": "exact",
+                "calib_model_ns": "81520",
+                "calib_exact_ns": "71808"
+              }
+            },
+            "wall_seconds": 747.62,
+            "device": "gpu"
+          }
+        }
+      },
+      "seconds": 5285.6,
+      "metrics": {},
+      "code_sha256": "d7cf72a7508929fdbbd7fd3ba77ff7337d290d5d982fcd47259f1561fbb9a40d",
+      "resume_sha256": "b6051478d02a5c703ddc76da8235866d00a3686902157c594b02fdda170bdb05",
+      "finished_utc": "2026-11-19T04:28:05+00:00",
+      "binaries": [
+        {
+          "path": "build-variants/x149/bin/nosp_x149_gpu_visibility.exe",
+          "sha256": "97aff2287767b6e3cdeaeebb37418b5d21a40a45abb4bc8af21a62dae67c3c6c",
+          "stage": "timing"
+        }
+      ],
+      "paused_s": 0.0
+    },
+    "score": {
+      "outputs": {
+        "tier_scores": "09_score/scores.json"
+      },
+      "seconds": 5.9,
+      "metrics": {
+        "v1_vs_live_T100k": 0.979686624,
+        "v2_vs_live_T100k": 0.227224245,
+        "v3_vs_live_T100k": 0.171403322,
+        "v4_vs_live_T100k": 0.75684416,
+        "whole_vs_live_T100k": 0.306455935,
+        "aa_pooled_ratio_T100k": 0.999676238,
+        "v1_vs_live_T250k": 0.943758726,
+        "v2_vs_live_T250k": 0.348583616,
+        "v3_vs_live_T250k": 0.312588467,
+        "v4_vs_live_T250k": 0.793410777,
+        "whole_vs_live_T250k": 0.484153062,
+        "aa_pooled_ratio_T250k": 0.999687998,
+        "v1_vs_live_T500k": 0.945163794,
+        "v2_vs_live_T500k": 0.376194535,
+        "v3_vs_live_T500k": 0.327337618,
+        "v4_vs_live_T500k": 0.846811751,
+        "whole_vs_live_T500k": 0.681745136,
+        "aa_pooled_ratio_T500k": 1.000169642
+      },
+      "code_sha256": "d7cf72a7508929fdbbd7fd3ba77ff7337d290d5d982fcd47259f1561fbb9a40d",
+      "resume_sha256": "b6051478d02a5c703ddc76da8235866d00a3686902157c594b02fdda170bdb05",
+      "finished_utc": "2026-11-19T04:28:11+00:00",
+      "binaries": [],
+      "paused_s": 0.0
+    },
+    "summary": {
+      "outputs": {
+        "_decision": {
+          "verdict": "PASS",
+          "passed": 3,
+          "total": 3,
+          "report": "10_summary/gate_summary.md",
+          "detail": "every tier must satisfy median_ratio_vs_live < 1 and ci_upper_vs_live < 1 and median_ratio_vs_whole < 1 and ci_upper_vs_whole < 1: 3/3 pass; Gate declared 2026-11-18 by the owner (multiple choice: best of V1 to V4 on the same data it is judged on; plan_gpu_resident_visibility.md section 9); best variant per tier: T100k: best V3; T250k: best V3; T500k: best V3"
+        }
+      },
+      "seconds": 0.0,
+      "metrics": {},
+      "code_sha256": "d7cf72a7508929fdbbd7fd3ba77ff7337d290d5d982fcd47259f1561fbb9a40d",
+      "resume_sha256": "b6051478d02a5c703ddc76da8235866d00a3686902157c594b02fdda170bdb05",
+      "finished_utc": "2026-11-19T04:28:13+00:00",
+      "binaries": [],
+      "paused_s": 0.0
     }
   }
 }

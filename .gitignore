@@ -144,3 +144,6 @@ bench_out/
 /playground/_output/**/*.npy
 /playground/_output/**/*.pt
 /playground/_output/**/*.pth
+
+# Scratch of an older page build (owner, 2026-11-18: keep on disk, out of git)
+/.plan/

@@ -143,3 +143,13 @@ onion pre-check, the table variant of 154 (pre-check), completing 158, the run-q
 **Running now:** idea 149's confirmation run at the middle setting, from the beginning, about 2 hours.
 
 **Waits for the owner:** the shared-code change for a tie outcome (to be shown to him first); one sitting to look through regenerated snapshots; his hands-on checklist.
+
+## 2026-11-18 23:31 (machine clock)
+
+**Idea 149, confirmation run at the middle setting: PASS 3 of 3**, the same result as the fast run within 1 %: V3 is 83 %, 69 % and 67 % faster than the live GPU culls and 37 %, 37 % and 52 % faster than the whole mesh.
+- Its hardware record is INVALID: GitHub Desktop started git twice during the run (38 % and 8 % load against a limit of 8 %). The control still agreed within 0.05 %.
+- Not graduated: the question is in the inbox (graduate-149). A quiet re-run of the confirmation is queued.
+
+**Running now:** no run. Workers start on audits and pre-checks (146 baseline, 147, 148 wider table, the onion on 160, jumpy-camera hit rate for 149).
+
+**Waits for the owner:** graduate 149? the tie-outcome change in shared code; one snapshot review sitting; RenderDoc checklist.
