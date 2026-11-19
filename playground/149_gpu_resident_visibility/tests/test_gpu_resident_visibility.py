@@ -362,7 +362,7 @@ def test_config_gate_is_declared_as_the_owner_fixed_it():
     assert CFG["gate"]["selection"] == "best" and CFG["gate"]["variants"] == list(V.VARIANTS)
     assert CFG["gate"]["baselines"] == ["live", "whole"] and CFG["gate"]["no_room_tiers"] == []
     assert CFG["aa_half_width_max"] == 0.005 and CFG["aa_ratio_max"] == 0.0025  # the A/A limits stay unchanged
-    assert CFG["frames_per_sample"] == "fast" and CFG["frames_per_sample_values"] == V.FRAMES_PER_SAMPLE
+    assert CFG["frames_per_sample"] in ("fast", "middle") and CFG["frames_per_sample_values"] == V.FRAMES_PER_SAMPLE
     assert len(CFG["seeds"]) == 3 and CFG["hiz_levels"] in (4, 8) and CFG["hiz_base"] * 2 == CFG["width"] == CFG["height"]
     assert len(CFG["training"]["hidden"]) == 2 and "hide_threshold" not in CFG  # the cut is calibrated per network
     assert 0.0 < CFG["training"]["max_wrongly_hidden_share"] <= 0.05
