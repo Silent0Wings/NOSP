@@ -23,7 +23,7 @@ Decided by `GateSpec`: **every** `category`, minimum 4 unit(s).
 
 Baseline: for each single family of the panel taken one at a time: the median over the category's meshes of the selector's pooled counted cost over that family's, each mesh at its worst of 3 seeds; the worst family decides the row.
 
-Note: Declared 2026-11-15 (owner_decisions items 36 and 39: the plan's gate, cap protocol y > 0.7, the families idea 72 counts); coded and audited, not built or run.
+Note: AT REST 2026-11-18 (owner: "Rest the whole family"; item 138): structure selection per view has at most 0.34 % to gain in time (idea 156). Declared 2026-11-15 (owner_decisions items 36 and 39: the plan's gate, cap protocol y > 0.7, the families idea 72 counts); coded and audited, not built or run.
 
 - **Folder:** [`playground/133_structure_bucket_onion/`](./)
 - **Flow:** [`scripts/run_flow.py`](./scripts/run_flow.py)

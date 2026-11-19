@@ -14,7 +14,7 @@ Status comes from `verdict.json`. Text below this card may be older; if they dis
 
 No gate is declared in code.
 
-Note: INDEX ONLY 2026-11-18 (owner's order: a new variant to be built, with an index folder): nothing built or run. Planned gate: the owner's standard gate, with winner 145's plain table and idea 147's CPU-bins arm reported beside it. Next: the pre-check from idea 147's recorded full run.
+Note: AT REST 2026-11-18 (owner, multiple choice: "Rest it"; item 138): the pre-check showed no room (one GPU compute pass costs about 6 us against 1 to 3 us of CPU work removed); not built. INDEX ONLY 2026-11-18 (owner's order: a new variant to be built, with an index folder): nothing built or run. Planned gate: the owner's standard gate, with winner 145's plain table and idea 147's CPU-bins arm reported beside it. Next: the pre-check from idea 147's recorded full run.
 
 - **Folder:** [`playground/161_table_normal_bins_gpu/`](./)
 - **Flow:** not written yet
