@@ -9,10 +9,10 @@ Format of an entry: `- [ ] **id** (date): facts. Options: (a) ... (b) ... Recomm
 
 ## Open
 
-- [ ] **graduate-160** (2026-11-18): idea 160 (idea 149's V2 alone: the network with the onion cache on the GPU) PASSED its full run 3 of 3 under the standard gate: 77 %, 64 % and 62 % faster than the three live GPU culls and 15 %, 29 % and 45 % faster than the whole mesh at the three mesh sizes; cache hit rate about 90 %; hardware record valid; control within 0.05 %. It is NOT a clean pass by the rule: the reported V3 (the table with the network on a miss, idea 149's best) is faster than V2 at every size (37 %, 37 % and 52 % faster than the whole mesh). Options: (a) graduate 160 as a second winner (the onion cache works on the GPU on its own); (b) do not graduate: idea 149 carries the result and V3 is better everywhere; (c) keep it as a recorded pass, no graduation, and use it as the base for the adaptive onion. Recommendation: (c): one winner for this tool is enough, and V2's numbers stay in idea 149's record (owner_decisions item 137).
+- [x] **graduate-160** ANSWERED by the owner 2026-11-18 21:20 (multiple choice): "Graduate it". (2026-11-18): idea 160 (idea 149's V2 alone: the network with the onion cache on the GPU) PASSED its full run 3 of 3 under the standard gate: 77 %, 64 % and 62 % faster than the three live GPU culls and 15 %, 29 % and 45 % faster than the whole mesh at the three mesh sizes; cache hit rate about 90 %; hardware record valid; control within 0.05 %. It is NOT a clean pass by the rule: the reported V3 (the table with the network on a miss, idea 149's best) is faster than V2 at every size (37 %, 37 % and 52 % faster than the whole mesh). Options: (a) graduate 160 as a second winner (the onion cache works on the GPU on its own); (b) do not graduate: idea 149 carries the result and V3 is better everywhere; (c) keep it as a recorded pass, no graduation, and use it as the base for the adaptive onion. Recommendation: (c): one winner for this tool is enough, and V2's numbers stay in idea 149's record (owner_decisions item 137).
 - [i] **146-graduated** (2026-11-18, for information): idea 146 (shadow casters from a light-pose table plus the light frustum) passed 3 of 3 cleanly and was graduated at once: 49 %, 51 % and 55 % faster than plain light-frustum culling and 67 %, 71 % and 81 % faster than the tree-based version. It is frozen now. Its page is still to be built (not published).
 - [i] **149-fast-pass** (2026-11-18, for information): idea 149 passed 3 of 3 at the fast timing setting: its best variant (V3) is 83 %, 68 % and 67 % faster than the live GPU culls and 37 %, 37 % and 52 % faster than the whole mesh. The confirmation run at the middle setting follows, as you ordered; it graduates if that passes too.
-- [ ] **graduate-147** (2026-11-18): idea 147 (winner 145's table plus normal bins) PASSED its full run 3 of 3
+- [x] **graduate-147** ANSWERED by the owner 2026-11-18 21:20 (multiple choice): "Audit first, then graduate". (2026-11-18): idea 147 (winner 145's table plus normal bins) PASSED its full run 3 of 3
   against the whole mesh under winner 145's frame rule: 18.2 %, 22.4 % and 33.4 % faster at the three mesh sizes;
   hardware record valid; control at 0.02-0.03 %. It is NOT a clean pass by the rule: at the smallest size the
   plain table (winner 145's own method) is 0.5 % faster than the bins version; at the two larger sizes the bins
@@ -22,7 +22,7 @@ Format of an entry: `- [ ] **id** (date): facts. Options: (a) ... (b) ... Recomm
   Options: (a) graduate it as it is (a win over the whole mesh; better than 145 on the two larger sizes);
   (b) do not graduate: winner 145 already covers it and it is not better everywhere; (c) audit the REVIEW mark and
   the summed-time question first. Recommendation: (c), then (a) if the audit is clean.
-- [ ] **graduate-157** (2026-11-18): idea 157 (idea 130 with offset bins) PASSED its full run 1 of 1: cost 0.9 %
+- [x] **graduate-157** ANSWERED by the owner 2026-11-18 21:20 (multiple choice): "Confirm on 3 seeds first". (2026-11-18): idea 157 (idea 130 with offset bins) PASSED its full run 1 of 1: cost 0.9 %
   below the main baseline and 3.9 % below the second; decision time 1.26 us on average, 1.55 us at the 99th
   percentile; hardware record valid. NOT graduated: its gate is only proposed (you approved the run, not the gate
   text: idea 16's gate plus a limit of 20 us on the slowest decisions), it rests on one seed with no confidence
@@ -31,7 +31,7 @@ Format of an entry: `- [ ] **id** (date): facts. Options: (a) ... (b) ... Recomm
   Recommendation: (b).
 
 
-- [ ] **after-fail-129** (2026-11-18): idea 129 (split offset by nearest neighbours and by trees; CPU, no network)
+- [x] **after-fail-129** ANSWERED by the owner 2026-11-18 21:20 (multiple choice): "Rest the whole family". (2026-11-18): idea 129 (split offset by nearest neighbours and by trees; CPU, no network)
   FAILED 0 of 2. The audit: the nearest-neighbour method passes the first test (0.914 against 0.85, better than
   the old network's 0.85-0.88) and reaches 0.415 against 0.514 on the second; it would need about a tenth of the
   15 % headroom there. The tree method predicts unusable offsets on 253 of 900 views. The run's 8 seeds are one
@@ -40,7 +40,7 @@ Format of an entry: `- [ ] **id** (date): facts. Options: (a) ... (b) ... Recomm
   (c) only fix the four harness faults so the record is honest, build nothing. Recommendation: (c) now, (b) only
   if you want this family pursued: the structure-selection family has had under 2 % of room elsewhere.
 
-- [ ] **adaptive-onion-after-precheck** (2026-11-18): the pre-check of your adaptive onion idea, from stored data
+- [x] **adaptive-onion-after-precheck** ANSWERED by the owner 2026-11-18 21:20 (multiple choice): "Better pre-check on 160, plus tuning, fault analysis, layers varied, quadrant / spatial buckets per layer (his words in todo.md, adaptive-onion-configurable)". (2026-11-18): the pre-check of your adaptive onion idea, from stored data
   only (2 paths x 60 frames per network: a small sample). Your premise is right: how far an answer stays valid
   varies 10 to 30 times from place to place. But spheres sized in one place did not carry over to another path:
   wrong answers 47 % of the time behind idea 56's network, no hits behind idea 100's, and behind idea 106's only
@@ -53,7 +53,7 @@ Format of an entry: `- [ ] **id** (date): facts. Options: (a) ... (b) ... Recomm
   anyway behind idea 56's network alone. Recommendation: (b): the sample was small and the natural host was not
   tested, and it is your idea; the cost is minutes.
 
-- [ ] **gate-part-lod-table** (2026-11-18): the table variant of idea 154 (level of detail per part from a table,
+- [x] **gate-part-lod-table** ANSWERED by the owner 2026-11-18 21:20 (multiple choice): "Gate vs distance rule only (40 dB floor; whole mesh reported)". (2026-11-18): the table variant of idea 154 (level of detail per part from a table,
   no network per frame). Pre-check: about 26 %, 31 % and 16 % faster than the distance rule at the three mesh
   sizes (inferred from idea 124's recorded times; one mesh measured). The risk is quality: the test views lie
   where almost no training views lie, so a plain table falls under the 40 dB floor on 24-72 % of them. With the
@@ -72,7 +72,7 @@ Format of an entry: `- [ ] **id** (date): facts. Options: (a) ... (b) ... Recomm
   (the whole mesh reported): then its full run is worth it; (b) keep both baselines: rest it; (c) one quick run
   on a T500k mesh first to see whether the larger sizes look different. Recommendation: (c), minutes of work.
 
-- [ ] **gate-155** (2026-11-18): idea 155 (pooled mask alone, no network at run time). Quick run on a mesh where
+- [x] **gate-155** ANSWERED by the owner 2026-11-18 21:20 (multiple choice): "Standard gate, full run". (2026-11-18): idea 155 (pooled mask alone, no network at run time). Quick run on a mesh where
   the mask removes something (T100k_3): 51 % faster than the whole mesh, steady control, valid record. On
   T100k_1 it removes nothing and ties. Winner 125's fixed mask is faster still (it draws a quarter of the mesh,
   leaving out visible parts). Options: (a) declare the gate against the whole mesh and run the full run (about
@@ -84,7 +84,7 @@ Format of an entry: `- [ ] **id** (date): facts. Options: (a) ... (b) ... Recomm
   path, because its network keeps every part there. By the no-room rule I put it to rest without a full run.
   You can revive it.
 
-- [ ] **structure-family-after-156** (2026-11-18): idea 156 measured the real time of ray walks in 7 structures.
+- [x] **structure-family-after-156** ANSWERED by the owner 2026-11-18 21:20 (multiple choice): "Rest the whole family (no re-run of the noisy unit)". (2026-11-18): idea 156 measured the real time of ray walks in 7 structures.
   Result on all four test units: picking the structure per view, even by perfect measured time, is 0.00 %,
   -0.28 %, 0.34 % and -0.08 % faster than always using the single fastest structure. So a per-view structure
   choice has no room in time on these meshes; the gains those ideas showed were in counted operations only. (Its
@@ -92,14 +92,14 @@ Format of an entry: `- [ ] **id** (date): facts. Options: (a) ... (b) ... Recomm
   on all four.) The runs held for this check: 128, 133, 143, the re-run of 142, the variants of 141 and 144.
   Options: (a) put the held structure-selection runs to rest (winner 14 is untouched); (b) first re-run 156's one
   noisy unit to have a clean control everywhere (minutes), then (a); (c) keep them open. Recommendation: (b).
-- [ ] **after-incomplete-148** (2026-11-18): idea 148 (tiled lights from a table, against a strong binned
+- [x] **after-incomplete-148** ANSWERED by the owner 2026-11-18 21:20 (multiple choice): "Pre-check a wider table". (2026-11-18): idea 148 (tiled lights from a table, against a strong binned
   baseline) could not be judged: its table answers only 33 % of the test views, under the 50 % its own guard
   requires. Where it answers, it is 20 % faster than the baseline; a perfect table would be 73 % faster. Its
   light lists are also about 4 times longer than exact ones. Options: (a) a new variant with a table that covers
   the test views (more poses or a coarser key; pre-check first); (b) rest it; (c) lower the 50 % guard (not
   recommended: the guard is doing its job). Recommendation: (a).
 
-- [ ] **idea-161-after-precheck** (2026-11-18): the variant I picked for you (idea 147 with everything per frame
+- [x] **idea-161-after-precheck** ANSWERED by the owner 2026-11-18 21:31 (multiple choice): "Rest it". (2026-11-18 21:20: the owner asked what cost ate the margin; answered; rest or build still open) (2026-11-18): the variant I picked for you (idea 147 with everything per frame
   on the GPU) does not have the room I expected. From idea 147's own full run: if its CPU bin test cost nothing,
   the frame would be 1 to 3 millionths of a second shorter. The cheapest GPU compute pass measured on these
   meshes costs about 6. So it would come out slower than winner 145's plain table at the two smaller sizes and
