@@ -42,14 +42,14 @@
   "playground/_output/95_occlusion_mesh_size_tiers/full/04_merge/T500k_2.obj": "bd11e5eba3cab0bf29b443f4929b76660a01e9f5fb3ba87b9dafaebed92bed29",
   "playground/_output/95_occlusion_mesh_size_tiers/full/04_merge/T500k_3.obj": "7e615a266170c6bb5b6f55fe058a8298cc5b7f31a37c68d26a293ab07cea290d",
   "playground/_output/166_real_scene_harness/scene_build/S10.json": "b0b453a97a6ec27a6d99c9747e850ae9fb7d13482a716d5ca7fe363c7f561d91",
-  "playground/_output/166_real_scene_harness/scene_build/paths_S10.json": "2f698d227a3c2d6be3b42dcc79b40c5659e1e9db332a266397e960b8ac3e3432",
+  "playground/_output/166_real_scene_harness/scene_build/paths_S10.json": "c57f48688c719c12ff648a07d42991f890a114885e3bd3db8389c08080551288",
   "playground/_output/166_real_scene_harness/scene_build/S40.json": "8ba39cbf22b740f41d3015dd103329487c9f1bfcefc92d4b8dba21a31bce68ac",
-  "playground/_output/166_real_scene_harness/scene_build/paths_S40.json": "b04bdec5ee23110bd80a13c169300fd1dbfb000eef028641f458b4405edf2625",
+  "playground/_output/166_real_scene_harness/scene_build/paths_S40.json": "cdc3c76e24b25df2073305f3bc18ff93c902474c276deaea6bae24459460da6b",
   "playground/_output/166_real_scene_harness/scene_build/S160.json": "d2dfec256546c8e73a68992720812ebab55de635093276c825adfccf683260b8",
-  "playground/_output/166_real_scene_harness/scene_build/paths_S160.json": "d60694b487e9b644df9954453d8335a88979616d1341d578953d342862bd3ab0"
+  "playground/_output/166_real_scene_harness/scene_build/paths_S160.json": "d85bbab69950851367cd924fcd134013004d64e12b5f16362a5d8c7736ff756b"
  },
  "tool": "build-variants/x166/bin/nosp_x166_scene_harness.exe",
- "tool_sha256": "1aaba2eee343dc344917096d2a3211aa0646250db0e0475b9f92ebb003c2642a",
+ "tool_sha256": "eabfc73e6c72123ab95fd1832f4fcc8d1f87640bbfe25def68e2031ba45830ce",
  "scene_dir": "playground/_output/166_real_scene_harness/scene_build",
  "sets": {
   "mix": [
@@ -83,20 +83,25 @@
   ],
   "sets": {
    "mix": [
-    "mix_1"
+    "mix_1",
+    "mix_2",
+    "mix_3",
+    "mix_4"
    ],
    "slow": [
-    "slow_5"
+    "slow_5",
+    "slow_6"
    ]
   },
   "seeds": [
    1337
   ],
   "rounds_total": 25,
-  "warmup": 5
+  "warmup": 5,
+  "note": "quick: S10, all paths of the mix and slow sets, one seed, 20 timed rounds after 5 warm-up (a steady A/A control); 128 frames per sample (about 27 ms)"
  },
  "path_frames": 600,
  "layout_seed": 20261119,
  "strongest_baseline_rule": "the arm with the lowest pooled mean frame time per size, named in the summary",
- "estimate_basis": "quick run's measured frame time per arm at S10, scaled by the scene's triangle total (rough: an upper bound for the culling arms)"
+ "estimate_basis": "quick run's measured median frame time per arm at S10, scaled by the scene's triangle total (rough: an upper bound for the culling arms)"
 }

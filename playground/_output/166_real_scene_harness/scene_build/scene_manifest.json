@@ -119,18 +119,39 @@
     "T500k_3": 1
    },
    "paths": "paths_S10.json",
-   "paths_sha256": "2f698d227a3c2d6be3b42dcc79b40c5659e1e9db332a266397e960b8ac3e3432",
+   "paths_sha256": "c57f48688c719c12ff648a07d42991f890a114885e3bd3db8389c08080551288",
    "path_fallbacks": {
     "mix_1": 0,
-    "mix_2": 1,
+    "mix_2": 0,
     "mix_3": 0,
-    "mix_4": 0,
+    "mix_4": 1,
     "slow_5": 0,
-    "slow_6": 0,
+    "slow_6": 1,
     "fast_7": 0,
     "fast_8": 0,
     "inplace_9": 0
-   }
+   },
+   "view_shares": {
+    "mix": {
+     "mean_share_in_view": 0.5791,
+     "empty_frame_share": 0.0
+    },
+    "slow": {
+     "mean_share_in_view": 0.2777,
+     "empty_frame_share": 0.0
+    },
+    "fast": {
+     "mean_share_in_view": 0.5868,
+     "empty_frame_share": 0.0
+    },
+    "inplace": {
+     "mean_share_in_view": 0.1958,
+     "empty_frame_share": 0.0233
+    }
+   },
+   "view_share_problems": [
+    "inplace: mean share in view 0.196 outside 0.25..0.70"
+   ]
   },
   "S40": {
    "layout": "S40.json",
@@ -150,18 +171,37 @@
     "T500k_3": 4
    },
    "paths": "paths_S40.json",
-   "paths_sha256": "b04bdec5ee23110bd80a13c169300fd1dbfb000eef028641f458b4405edf2625",
+   "paths_sha256": "cdc3c76e24b25df2073305f3bc18ff93c902474c276deaea6bae24459460da6b",
    "path_fallbacks": {
-    "mix_1": 1,
-    "mix_2": 1,
+    "mix_1": 0,
+    "mix_2": 0,
     "mix_3": 0,
     "mix_4": 0,
     "slow_5": 0,
-    "slow_6": 0,
+    "slow_6": 1,
     "fast_7": 0,
     "fast_8": 0,
     "inplace_9": 0
-   }
+   },
+   "view_shares": {
+    "mix": {
+     "mean_share_in_view": 0.443,
+     "empty_frame_share": 0.0
+    },
+    "slow": {
+     "mean_share_in_view": 0.3977,
+     "empty_frame_share": 0.0
+    },
+    "fast": {
+     "mean_share_in_view": 0.3977,
+     "empty_frame_share": 0.0
+    },
+    "inplace": {
+     "mean_share_in_view": 0.4054,
+     "empty_frame_share": 0.0
+    }
+   },
+   "view_share_problems": []
   },
   "S160": {
    "layout": "S160.json",
@@ -181,18 +221,39 @@
     "T500k_3": 17
    },
    "paths": "paths_S160.json",
-   "paths_sha256": "d60694b487e9b644df9954453d8335a88979616d1341d578953d342862bd3ab0",
+   "paths_sha256": "d85bbab69950851367cd924fcd134013004d64e12b5f16362a5d8c7736ff756b",
    "path_fallbacks": {
     "mix_1": 0,
     "mix_2": 0,
-    "mix_3": 1,
+    "mix_3": 0,
     "mix_4": 0,
     "slow_5": 0,
-    "slow_6": 0,
+    "slow_6": 1,
     "fast_7": 0,
     "fast_8": 0,
     "inplace_9": 0
-   }
+   },
+   "view_shares": {
+    "mix": {
+     "mean_share_in_view": 0.3354,
+     "empty_frame_share": 0.0
+    },
+    "slow": {
+     "mean_share_in_view": 0.1887,
+     "empty_frame_share": 0.0
+    },
+    "fast": {
+     "mean_share_in_view": 0.3151,
+     "empty_frame_share": 0.0
+    },
+    "inplace": {
+     "mean_share_in_view": 0.3062,
+     "empty_frame_share": 0.0
+    }
+   },
+   "view_share_problems": [
+    "slow: mean share in view 0.189 outside 0.25..0.70"
+   ]
   }
  }
 }

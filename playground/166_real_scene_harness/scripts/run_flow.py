@@ -400,6 +400,22 @@ def summary_stage() -> Stage:
                                                "sizes": ctx.p["sizes"], "note": "measured in the quick run at S10"}, indent=1),
                                    encoding="utf-8")
             print("  quick frame ns: " + ", ".join(f"{a} {v / 1000:.1f} us" for a, v in rates.items()))
+            # The full-run projection from these rates: every arm, size, path set, path and seed (always written).
+            man = json.loads((SCENE_DIR / "scene_manifest.json").read_text(encoding="utf-8"))
+            tris_all = {sz: int(man["files"][sz]["triangles_total"]) for sz in SIZES}
+            full_plan = _plan("full", tris_all)
+            full_rates = _rates_by_size(rates, tris_all)
+            est = F.estimate_minutes(full_plan, full_rates)
+            notes: List[str] = []
+            if est["minutes"] > LIMIT_MIN:
+                print(f"  ESTIMATE OVER {LIMIT_MIN:.0f} MINUTES: {est['minutes']:.0f} min; the shrink order applies in the full run")
+                full_plan, notes = F.shrink(full_plan, full_rates, LIMIT_MIN)
+                est = F.estimate_minutes(full_plan, full_rates)
+            proj = {"minutes": round(est["minutes"], 1), "per_size_minutes": {k: round(v, 1) for k, v in est["per_size"].items()},
+                    "runs": len(full_plan["runs"]), "arms": ARMS, "shrink_notes": notes, "limit_minutes": LIMIT_MIN,
+                    "from": "this quick run's rates (S10), scaled by each size's triangle total (rough)"}
+            (ctx.stage_dir / "estimate_projection.json").write_text(json.dumps(proj, indent=1), encoding="utf-8")
+            print(f"  full-run projection from this quick run: {proj['minutes']} minutes over {proj['runs']} runs")
         lines = _summary_lines(ctx, scores, decide_rows)
         report = ctx.stage_dir / "gate_summary.md"
         report.write_text("\n".join(lines), encoding="utf-8")
