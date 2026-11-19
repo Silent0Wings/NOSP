@@ -1,6 +1,6 @@
 {
-  "fingerprint": "bd7082555b5a1215",
-  "config_fingerprint": "9b53f01055fced17",
+  "fingerprint": "9c61fa7d24217899",
+  "config_fingerprint": "9c6494a93bb146d3",
   "stages": {
     "source": {
       "outputs": {
@@ -20,9 +20,9 @@
       },
       "seconds": 0.0,
       "metrics": {},
-      "code_sha256": "2e817a52df554992f51308f882127d969d78fbf06a39f9b032062a2cb829ef58",
-      "resume_sha256": "a7de44401a1bac52cea5855e706ec3c44b25d5a63a9c8f8672c58cd9df935d0f",
-      "finished_utc": "2026-11-18T17:53:34+00:00",
+      "code_sha256": "aa318ee1b573c732abef95316408f7f5713869777eeafb8efb03b831d8d73364",
+      "resume_sha256": "4e5f32a5fb6f0ec89742f0b50dc42dc325952969cd8a4fdc753516473953aa9c",
+      "finished_utc": "2026-11-19T05:40:48+00:00",
       "binaries": [],
       "paused_s": 0.0
     },
@@ -32,9 +32,9 @@
       },
       "seconds": 0.0,
       "metrics": {},
-      "code_sha256": "2e817a52df554992f51308f882127d969d78fbf06a39f9b032062a2cb829ef58",
-      "resume_sha256": "a7de44401a1bac52cea5855e706ec3c44b25d5a63a9c8f8672c58cd9df935d0f",
-      "finished_utc": "2026-11-18T17:53:34+00:00",
+      "code_sha256": "aa318ee1b573c732abef95316408f7f5713869777eeafb8efb03b831d8d73364",
+      "resume_sha256": "4e5f32a5fb6f0ec89742f0b50dc42dc325952969cd8a4fdc753516473953aa9c",
+      "finished_utc": "2026-11-19T05:40:48+00:00",
       "binaries": [
         {
           "kind": "dataset",
@@ -54,9 +54,9 @@
       },
       "seconds": 0.0,
       "metrics": {},
-      "code_sha256": "2e817a52df554992f51308f882127d969d78fbf06a39f9b032062a2cb829ef58",
-      "resume_sha256": "a7de44401a1bac52cea5855e706ec3c44b25d5a63a9c8f8672c58cd9df935d0f",
-      "finished_utc": "2026-11-18T17:53:34+00:00",
+      "code_sha256": "aa318ee1b573c732abef95316408f7f5713869777eeafb8efb03b831d8d73364",
+      "resume_sha256": "4e5f32a5fb6f0ec89742f0b50dc42dc325952969cd8a4fdc753516473953aa9c",
+      "finished_utc": "2026-11-19T05:40:48+00:00",
       "binaries": [
         {
           "kind": "dataset",
@@ -81,9 +81,9 @@
       },
       "seconds": 0.0,
       "metrics": {},
-      "code_sha256": "2e817a52df554992f51308f882127d969d78fbf06a39f9b032062a2cb829ef58",
-      "resume_sha256": "a7de44401a1bac52cea5855e706ec3c44b25d5a63a9c8f8672c58cd9df935d0f",
-      "finished_utc": "2026-11-18T17:53:34+00:00",
+      "code_sha256": "aa318ee1b573c732abef95316408f7f5713869777eeafb8efb03b831d8d73364",
+      "resume_sha256": "4e5f32a5fb6f0ec89742f0b50dc42dc325952969cd8a4fdc753516473953aa9c",
+      "finished_utc": "2026-11-19T05:40:48+00:00",
       "binaries": [],
       "paused_s": 0.0
     },
@@ -94,13 +94,13 @@
         "feature_dim": 30,
         "views": 240
       },
-      "seconds": 1.7,
+      "seconds": 1.6,
       "metrics": {
         "pca_lambda_max": 0.002408
       },
-      "code_sha256": "2e817a52df554992f51308f882127d969d78fbf06a39f9b032062a2cb829ef58",
-      "resume_sha256": "a7de44401a1bac52cea5855e706ec3c44b25d5a63a9c8f8672c58cd9df935d0f",
-      "finished_utc": "2026-11-18T17:53:36+00:00",
+      "code_sha256": "aa318ee1b573c732abef95316408f7f5713869777eeafb8efb03b831d8d73364",
+      "resume_sha256": "4e5f32a5fb6f0ec89742f0b50dc42dc325952969cd8a4fdc753516473953aa9c",
+      "finished_utc": "2026-11-19T05:40:50+00:00",
       "binaries": [],
       "paused_s": 0.0
     },
@@ -119,6 +119,9 @@
             "offset_bins",
             "grid_21x25"
           ],
+          "seeds": [
+            1337
+          ],
           "network_rows": {
             "train_bins": 2592,
             "export_onnx": 24,
@@ -133,7 +136,26 @@
             "guard": 0.0015012235294117647,
             "predict": 0.0015012235294117647
           },
+          "estimated_seconds_per_seed_train": 10.081066070588236,
           "max_stage_seconds": 1800.0,
+          "one_seed_recorded_stage_seconds": {
+            "source": 0.0,
+            "dataset": 0.0,
+            "pca_dataset": 0.0,
+            "split": 0.1,
+            "geometry_features": 1.8,
+            "estimate": 0.0,
+            "train_bins": 61.9,
+            "export_onnx": 0.4,
+            "guard": 0.2,
+            "latency": 0.4,
+            "predict": 0.1,
+            "eval": 11.8,
+            "eval_baselines": 0.1,
+            "verdict": 0.0
+          },
+          "full_run_minutes_estimate": 0.4,
+          "max_full_run_minutes": 180.0,
           "device": {
             "train_bins": "GPU (gpu_train.resolve_device)",
             "export_onnx": "CPU (ONNX Runtime, one batch)",
@@ -150,63 +172,72 @@
         "estimate_rows_export_onnx": 24.0,
         "estimate_rows_guard": 48.0,
         "estimate_rows_predict": 48.0,
-        "estimate_seconds_train_bins": 10.08
+        "estimate_seconds_train_bins": 10.08,
+        "estimate_full_run_minutes": 0.4
       },
-      "code_sha256": "2e817a52df554992f51308f882127d969d78fbf06a39f9b032062a2cb829ef58",
-      "resume_sha256": "a7de44401a1bac52cea5855e706ec3c44b25d5a63a9c8f8672c58cd9df935d0f",
-      "finished_utc": "2026-11-18T17:53:36+00:00",
+      "code_sha256": "aa318ee1b573c732abef95316408f7f5713869777eeafb8efb03b831d8d73364",
+      "resume_sha256": "4e5f32a5fb6f0ec89742f0b50dc42dc325952969cd8a4fdc753516473953aa9c",
+      "finished_utc": "2026-11-19T05:40:51+00:00",
       "binaries": [],
       "paused_s": 0.0
     },
     "train_bins": {
       "outputs": {
-        "checkpoints": {
-          "offset_bins": "07_train_bins/offset_bins_model.pt",
-          "grid_21x25": "07_train_bins/grid_21x25_model.pt"
-        },
-        "seed": 1337,
-        "train_summary": {
-          "offset_bins": {
+        "runs": {
+          "offset_bins_s1337": {
             "arm": "offset_bins",
-            "epochs": 3,
             "seed": 1337,
-            "train_views": 192,
-            "val_views": 24,
-            "final_train_loss": 6.246218999226888,
-            "best_val_decoded_regret": 0.03908362239599228,
-            "best_val_loss": 6.308967113494873,
-            "val_top1": 0.375,
-            "selection": "lowest validation regret of the decoded cell, then lowest validation loss",
-            "device": "cuda",
-            "device_name": "NVIDIA GeForce RTX 3080 Laptop GPU",
-            "torch_build": "torch 2.8.0+cu126 (cuda 12.6)",
-            "cpu_fallback": false,
-            "precision": "fp32 (TF32 off)",
-            "network_rows": 1296,
-            "train_seconds": 0.355,
-            "seconds_per_network_row": 0.0002742355709876542
+            "checkpoint": "07_train_bins/offset_bins_s1337_model.pt",
+            "summary": {
+              "arm": "offset_bins",
+              "epochs": 3,
+              "seed": 1337,
+              "train_views": 192,
+              "val_views": 24,
+              "final_train_loss": 6.246218999226888,
+              "best_val_decoded_regret": 0.03908362239599228,
+              "best_val_loss": 6.308967113494873,
+              "val_top1": 0.375,
+              "selection": "lowest validation regret of the decoded cell, then lowest validation loss",
+              "device": "cuda",
+              "device_name": "NVIDIA GeForce RTX 3080 Laptop GPU",
+              "torch_build": "torch 2.8.0+cu126 (cuda 12.6)",
+              "cpu_fallback": false,
+              "precision": "fp32 (TF32 off)",
+              "network_rows": 1296,
+              "train_seconds": 0.486,
+              "seconds_per_network_row": 0.00037530486111111056
+            }
           },
-          "grid_21x25": {
+          "grid_21x25_s1337": {
             "arm": "grid_21x25",
-            "epochs": 3,
             "seed": 1337,
-            "train_views": 192,
-            "val_views": 24,
-            "final_train_loss": 6.303422927856445,
-            "best_val_decoded_regret": 0.05205507576465607,
-            "best_val_loss": 6.417174816131592,
-            "val_top1": 0.0,
-            "selection": "lowest validation regret of the decoded cell, then lowest validation loss",
-            "device": "cuda",
-            "device_name": "NVIDIA GeForce RTX 3080 Laptop GPU",
-            "torch_build": "torch 2.8.0+cu126 (cuda 12.6)",
-            "cpu_fallback": false,
-            "precision": "fp32 (TF32 off)",
-            "network_rows": 1296,
-            "train_seconds": 0.056,
-            "seconds_per_network_row": 4.3040123456789735e-05
+            "checkpoint": "07_train_bins/grid_21x25_s1337_model.pt",
+            "summary": {
+              "arm": "grid_21x25",
+              "epochs": 3,
+              "seed": 1337,
+              "train_views": 192,
+              "val_views": 24,
+              "final_train_loss": 6.303422927856445,
+              "best_val_decoded_regret": 0.05205507576465607,
+              "best_val_loss": 6.417174816131592,
+              "val_top1": 0.0,
+              "selection": "lowest validation regret of the decoded cell, then lowest validation loss",
+              "device": "cuda",
+              "device_name": "NVIDIA GeForce RTX 3080 Laptop GPU",
+              "torch_build": "torch 2.8.0+cu126 (cuda 12.6)",
+              "cpu_fallback": false,
+              "precision": "fp32 (TF32 off)",
+              "network_rows": 1296,
+              "train_seconds": 0.041,
+              "seconds_per_network_row": 3.1445138888889045e-05
+            }
           }
         },
+        "seeds": [
+          1337
+        ],
         "training": {
           "device": "cuda",
           "device_name": "NVIDIA GeForce RTX 3080 Laptop GPU",
@@ -216,62 +247,67 @@
           "precision": "fp32 (TF32 off)"
         }
       },
-      "seconds": 1.9,
+      "seconds": 1.8,
       "metrics": {
-        "val_top1_offset_bins": 0.375,
-        "val_decoded_regret_offset_bins": 0.039084,
-        "train_seconds_offset_bins": 0.355,
-        "train_network_rows_offset_bins": 1296.0,
-        "val_top1_grid_21x25": 0.0,
-        "val_decoded_regret_grid_21x25": 0.052055,
-        "train_seconds_grid_21x25": 0.056,
-        "train_network_rows_grid_21x25": 1296.0,
+        "val_top1_offset_bins_s1337": 0.375,
+        "val_decoded_regret_offset_bins_s1337": 0.039084,
+        "train_seconds_offset_bins_s1337": 0.486,
+        "train_network_rows_offset_bins_s1337": 1296.0,
+        "val_top1_grid_21x25_s1337": 0.0,
+        "val_decoded_regret_grid_21x25_s1337": 0.052055,
+        "train_seconds_grid_21x25_s1337": 0.041,
+        "train_network_rows_grid_21x25_s1337": 1296.0,
         "train_cpu_fallback": 0.0
       },
-      "code_sha256": "2e817a52df554992f51308f882127d969d78fbf06a39f9b032062a2cb829ef58",
-      "resume_sha256": "a7de44401a1bac52cea5855e706ec3c44b25d5a63a9c8f8672c58cd9df935d0f",
-      "finished_utc": "2026-11-18T17:53:38+00:00",
+      "code_sha256": "aa318ee1b573c732abef95316408f7f5713869777eeafb8efb03b831d8d73364",
+      "resume_sha256": "4e5f32a5fb6f0ec89742f0b50dc42dc325952969cd8a4fdc753516473953aa9c",
+      "finished_utc": "2026-11-19T05:40:53+00:00",
       "binaries": [],
       "paused_s": 0.0
     },
     "export_onnx": {
       "outputs": {
         "onnx": {
-          "offset_bins": "08_export_onnx/offset_bins.onnx",
-          "grid_21x25": "08_export_onnx/grid_21x25.onnx"
+          "offset_bins_s1337": "08_export_onnx/offset_bins_s1337.onnx",
+          "grid_21x25_s1337": "08_export_onnx/grid_21x25_s1337.onnx"
         },
-        "mlp_weights": "08_export_onnx/offset_bins.x157w",
-        "mlp_weights_sha256": "1db0038872cdbd99d040568765fd067445a7fd0b96abd920c8c27437fd2910fe"
+        "mlp_weights": {
+          "1337": "08_export_onnx/offset_bins_s1337.x157w"
+        },
+        "mlp_weights_sha256": {
+          "1337": "1db0038872cdbd99d040568765fd067445a7fd0b96abd920c8c27437fd2910fe"
+        }
       },
       "seconds": 0.2,
       "metrics": {
-        "onnx_size_bytes_offset_bins": 365307,
-        "weights_file_vs_onnx_max_abs": 8.50672742802594e-08,
-        "onnx_size_bytes_grid_21x25": 354254
+        "onnx_size_bytes_offset_bins_s1337": 365307,
+        "weights_file_vs_onnx_max_abs_offset_bins_s1337": 8.50672742802594e-08,
+        "onnx_size_bytes_grid_21x25_s1337": 354254,
+        "weights_file_vs_onnx_max_abs": 8.50672742802594e-08
       },
-      "code_sha256": "2e817a52df554992f51308f882127d969d78fbf06a39f9b032062a2cb829ef58",
-      "resume_sha256": "a7de44401a1bac52cea5855e706ec3c44b25d5a63a9c8f8672c58cd9df935d0f",
-      "finished_utc": "2026-11-18T17:54:39+00:00",
+      "code_sha256": "aa318ee1b573c732abef95316408f7f5713869777eeafb8efb03b831d8d73364",
+      "resume_sha256": "4e5f32a5fb6f0ec89742f0b50dc42dc325952969cd8a4fdc753516473953aa9c",
+      "finished_utc": "2026-11-19T05:40:53+00:00",
       "binaries": [],
-      "paused_s": 60.1
+      "paused_s": 0.0
     },
     "guard": {
       "outputs": {
         "guard_report": "09_guard/guard_report.json",
         "guard_notes": [
-          "offset_bins: it picks class 3 for every view",
-          "offset_bins: class 3 takes 100.0 % of the views (limit 90.0 %)",
-          "offset_bins: top-1 accuracy 0.3750 is not above always predicting class 3 (0.3750)",
-          "grid_21x25: it picks class 509 for every view",
-          "grid_21x25: class 509 takes 100.0 % of the views (limit 90.0 %)",
-          "grid_21x25: top-1 accuracy 0.0000 is not above always predicting class 509 (0.0000)"
+          "offset_bins_s1337: it picks class 3 for every view",
+          "offset_bins_s1337: class 3 takes 100.0 % of the views (limit 90.0 %)",
+          "offset_bins_s1337: top-1 accuracy 0.3750 is not above always predicting class 3 (0.3750)",
+          "grid_21x25_s1337: it picks class 509 for every view",
+          "grid_21x25_s1337: class 509 takes 100.0 % of the views (limit 90.0 %)",
+          "grid_21x25_s1337: top-1 accuracy 0.0000 is not above always predicting class 509 (0.0000)"
         ]
       },
       "seconds": 0.0,
       "metrics": {},
-      "code_sha256": "2e817a52df554992f51308f882127d969d78fbf06a39f9b032062a2cb829ef58",
-      "resume_sha256": "a7de44401a1bac52cea5855e706ec3c44b25d5a63a9c8f8672c58cd9df935d0f",
-      "finished_utc": "2026-11-18T17:54:39+00:00",
+      "code_sha256": "aa318ee1b573c732abef95316408f7f5713869777eeafb8efb03b831d8d73364",
+      "resume_sha256": "4e5f32a5fb6f0ec89742f0b50dc42dc325952969cd8a4fdc753516473953aa9c",
+      "finished_utc": "2026-11-19T05:40:53+00:00",
       "binaries": [],
       "paused_s": 0.0
     },
@@ -297,59 +333,59 @@
           "confirm": {
             "a": {
               "total": {
-                "mean_us": 1.476215,
-                "p50_us": 1.4627999999999999,
-                "p95_us": 1.4828,
-                "p99_us": 2.4246,
-                "max_us": 4.3583,
+                "mean_us": 1.2285390999999999,
+                "p50_us": 1.2123,
+                "p95_us": 1.2428799999999998,
+                "p99_us": 1.3429999999999997,
+                "max_us": 19.627299999999998,
                 "calls": 2000
               },
               "feature": {
-                "mean_us": 0.06628080000000001,
-                "p50_us": 0.0701,
-                "p95_us": 0.08020000000000001,
+                "mean_us": 0.06397905000000001,
+                "p50_us": 0.0698,
+                "p95_us": 0.0798,
                 "p99_us": 0.08020000000000001,
-                "max_us": 1.0920999999999998,
+                "max_us": 0.6512,
                 "calls": 2000
               },
               "network": {
-                "mean_us": 1.4099342000000001,
-                "p50_us": 1.3927,
-                "p95_us": 1.4127,
-                "p99_us": 2.3545,
-                "max_us": 4.2982,
+                "mean_us": 1.16456005,
+                "p50_us": 1.1522000000000001,
+                "p95_us": 1.1822000000000001,
+                "p99_us": 1.2123,
+                "max_us": 19.5672,
                 "calls": 2000
               },
-              "feature_share_of_mean": 0.04489915086894525
+              "feature_share_of_mean": 0.0520773412909691
             },
             "b": {
               "total": {
-                "mean_us": 1.2676471999999999,
-                "p50_us": 1.2624,
-                "p95_us": 1.3025,
-                "p99_us": 1.3226000000000002,
-                "max_us": 5.7109,
+                "mean_us": 1.2225034000000001,
+                "p50_us": 1.2123,
+                "p95_us": 1.2523,
+                "p99_us": 1.3125,
+                "max_us": 4.3783,
                 "calls": 2000
               },
               "feature": {
-                "mean_us": 0.06752475000000001,
-                "p50_us": 0.0701,
-                "p95_us": 0.08020000000000001,
+                "mean_us": 0.06359025000000001,
+                "p50_us": 0.0698,
+                "p95_us": 0.0798,
                 "p99_us": 0.08020000000000001,
-                "max_us": 4.3483,
+                "max_us": 0.551,
                 "calls": 2000
               },
               "network": {
-                "mean_us": 1.2001224499999998,
-                "p50_us": 1.1923,
-                "p95_us": 1.2323,
-                "p99_us": 1.2524000000000002,
-                "max_us": 5.6307,
+                "mean_us": 1.15891315,
+                "p50_us": 1.1522000000000001,
+                "p95_us": 1.1923,
+                "p99_us": 1.2323,
+                "max_us": 4.3082,
                 "calls": 2000
               },
-              "feature_share_of_mean": 0.05326777829036345
+              "feature_share_of_mean": 0.05201641974983465
             },
-            "aa_p50_ratio": 0.8630024610336342,
+            "aa_p50_ratio": 1.0,
             "checks": {
               "avx2#0": {
                 "check_network": {
@@ -395,62 +431,102 @@
           },
           "scalar_fallback_measured": {
             "total": {
-              "mean_us": 14.349025750000001,
-              "p50_us": 14.317250000000001,
-              "p95_us": 14.3573,
-              "p99_us": 17.183402,
-              "max_us": 23.835399999999996,
+              "mean_us": 13.70937925,
+              "p50_us": 13.5354,
+              "p95_us": 13.9164,
+              "p99_us": 16.361101,
+              "max_us": 55.1649,
               "calls": 2000
             },
             "feature": {
-              "mean_us": 0.06348865000000001,
-              "p50_us": 0.0701,
-              "p95_us": 0.08020000000000001,
-              "p99_us": 0.0902,
-              "max_us": 0.2304,
+              "mean_us": 0.06346520000000001,
+              "p50_us": 0.0601,
+              "p95_us": 0.0701,
+              "p99_us": 0.1603999999999999,
+              "max_us": 0.6312000000000001,
               "calls": 2000
             },
             "network": {
-              "mean_us": 14.2855371,
-              "p50_us": 14.257100000000001,
-              "p95_us": 14.2872,
-              "p99_us": 17.023602,
-              "max_us": 23.675099999999997,
+              "mean_us": 13.645914050000002,
+              "p50_us": 13.4656,
+              "p95_us": 13.8463,
+              "p99_us": 16.171,
+              "max_us": 55.094800000000006,
               "calls": 2000
             },
-            "feature_share_of_mean": 0.0044245965618955
+            "feature_share_of_mean": 0.004629327035357929
           },
           "calls_csv": {
-            "select": "10_latency/select_calls.csv",
-            "confirm": "10_latency/confirm_calls.csv"
+            "select": "10_latency/select_s1337_calls.csv",
+            "confirm": "10_latency/confirm_s1337_calls.csv"
+          },
+          "worst_seed": 1337,
+          "per_seed": {
+            "1337": {
+              "mean_us": 1.2285390999999999,
+              "p50_us": 1.2123,
+              "p99_us": 1.3429999999999997,
+              "aa_p50_ratio": 1.0,
+              "fallback": false,
+              "report": "10_latency/latency_report_s1337.json",
+              "a": {
+                "total": {
+                  "mean_us": 1.2285390999999999,
+                  "p50_us": 1.2123,
+                  "p95_us": 1.2428799999999998,
+                  "p99_us": 1.3429999999999997,
+                  "max_us": 19.627299999999998,
+                  "calls": 2000
+                },
+                "feature": {
+                  "mean_us": 0.06397905000000001,
+                  "p50_us": 0.0698,
+                  "p95_us": 0.0798,
+                  "p99_us": 0.08020000000000001,
+                  "max_us": 0.6512,
+                  "calls": 2000
+                },
+                "network": {
+                  "mean_us": 1.16456005,
+                  "p50_us": 1.1522000000000001,
+                  "p95_us": 1.1822000000000001,
+                  "p99_us": 1.2123,
+                  "max_us": 19.5672,
+                  "calls": 2000
+                },
+                "feature_share_of_mean": 0.0520773412909691
+              }
+            }
           }
         },
-        "latency_report": "10_latency/latency_report.json"
+        "latency_report": {
+          "1337": "10_latency/latency_report_s1337.json"
+        }
       },
       "seconds": 0.3,
       "metrics": {
-        "inference_latency_us": 1.476,
-        "inference_latency_p50_us": 1.463,
-        "inference_latency_p95_us": 1.483,
-        "inference_latency_p99_us": 2.425,
-        "feature_latency_mean_us": 0.066,
+        "scalar_fallback_latency_p50_us_s1337": 13.535,
+        "scalar_fallback_latency_p99_us_s1337": 16.361,
+        "inference_latency_us": 1.229,
+        "inference_latency_p50_us": 1.212,
+        "inference_latency_p95_us": 1.243,
+        "inference_latency_p99_us": 1.343,
+        "feature_latency_mean_us": 0.064,
         "feature_latency_p50_us": 0.07,
         "feature_latency_p95_us": 0.08,
         "feature_latency_p99_us": 0.08,
-        "network_latency_mean_us": 1.41,
-        "network_latency_p50_us": 1.393,
-        "network_latency_p95_us": 1.413,
-        "network_latency_p99_us": 2.354,
-        "feature_share_of_mean": 0.0449,
-        "inference_latency_aa_p50_ratio": 0.863,
+        "network_latency_mean_us": 1.165,
+        "network_latency_p50_us": 1.152,
+        "network_latency_p95_us": 1.182,
+        "network_latency_p99_us": 1.212,
+        "feature_share_of_mean": 0.0521,
+        "inference_latency_aa_p50_ratio": 1.0,
         "inference_fallback_used": 0.0,
-        "native_feature_max_abs_diff": 9.313225746154785e-10,
-        "scalar_fallback_latency_p50_us": 14.317,
-        "scalar_fallback_latency_p99_us": 17.183
+        "native_feature_max_abs_diff": 9.313225746154785e-10
       },
-      "code_sha256": "2e817a52df554992f51308f882127d969d78fbf06a39f9b032062a2cb829ef58",
-      "resume_sha256": "a7de44401a1bac52cea5855e706ec3c44b25d5a63a9c8f8672c58cd9df935d0f",
-      "finished_utc": "2026-11-18T17:54:39+00:00",
+      "code_sha256": "aa318ee1b573c732abef95316408f7f5713869777eeafb8efb03b831d8d73364",
+      "resume_sha256": "4e5f32a5fb6f0ec89742f0b50dc42dc325952969cd8a4fdc753516473953aa9c",
+      "finished_utc": "2026-11-19T05:40:53+00:00",
       "binaries": [
         {
           "path": "build-variants/x157/bin/nosp_x157_infer.exe",
@@ -463,26 +539,26 @@
     "predict": {
       "outputs": {
         "predictions": {
-          "offset_bins": "11_predict/pred_offset_bins.csv",
-          "grid_21x25": "11_predict/pred_grid_21x25.csv",
+          "offset_bins_s1337": "11_predict/pred_offset_bins_s1337.csv",
+          "grid_21x25_s1337": "11_predict/pred_grid_21x25_s1337.csv",
           "constant_most_common": "11_predict/pred_constant_most_common.csv"
         },
         "prediction_provenance": [
           {
-            "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\157_grid_classifier_offset_bins\\quick\\11_predict\\pred_offset_bins.csv",
-            "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\157_grid_classifier_offset_bins\\quick\\08_export_onnx\\offset_bins.onnx",
+            "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\157_grid_classifier_offset_bins\\quick\\11_predict\\pred_offset_bins_s1337.csv",
+            "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\157_grid_classifier_offset_bins\\quick\\08_export_onnx\\offset_bins_s1337.onnx",
             "mode": "root",
             "rows": 24,
-            "model_sha256": "f5af735a9b0ddb7f792ec413249bc11faa5419f177e4600d58ec515c876a7abb",
+            "model_sha256": "34ef52af4f0afeff5e56cd38a519fbc630c6d03e863845cb3262898eac582e12",
             "train_dataset_sha256": "5b7960966ec3c3136bec78d04c87f326ad88cbfc8b07f9f05950770d8cd4ce1d",
             "eval_dataset_sha256": "5b7960966ec3c3136bec78d04c87f326ad88cbfc8b07f9f05950770d8cd4ce1d"
           },
           {
-            "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\157_grid_classifier_offset_bins\\quick\\11_predict\\pred_grid_21x25.csv",
-            "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\157_grid_classifier_offset_bins\\quick\\08_export_onnx\\grid_21x25.onnx",
+            "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\157_grid_classifier_offset_bins\\quick\\11_predict\\pred_grid_21x25_s1337.csv",
+            "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\157_grid_classifier_offset_bins\\quick\\08_export_onnx\\grid_21x25_s1337.onnx",
             "mode": "root",
             "rows": 24,
-            "model_sha256": "faf300c58be46eefe48f5177fcb4972d74c6f80d27600d186f785f5eea35f906",
+            "model_sha256": "f4b6f1e3ba652cac449a916f2dfbd7c4e6d264f6e543849ed0e83e34a4843600",
             "train_dataset_sha256": "5b7960966ec3c3136bec78d04c87f326ad88cbfc8b07f9f05950770d8cd4ce1d",
             "eval_dataset_sha256": "5b7960966ec3c3136bec78d04c87f326ad88cbfc8b07f9f05950770d8cd4ce1d"
           }
@@ -492,26 +568,26 @@
       },
       "seconds": 0.0,
       "metrics": {},
-      "code_sha256": "2e817a52df554992f51308f882127d969d78fbf06a39f9b032062a2cb829ef58",
-      "resume_sha256": "a7de44401a1bac52cea5855e706ec3c44b25d5a63a9c8f8672c58cd9df935d0f",
-      "finished_utc": "2026-11-18T17:54:39+00:00",
+      "code_sha256": "aa318ee1b573c732abef95316408f7f5713869777eeafb8efb03b831d8d73364",
+      "resume_sha256": "4e5f32a5fb6f0ec89742f0b50dc42dc325952969cd8a4fdc753516473953aa9c",
+      "finished_utc": "2026-11-19T05:40:54+00:00",
       "binaries": [],
       "paused_s": 0.0
     },
     "eval": {
       "outputs": {
         "views": {
-          "offset_bins": "12_eval/offset_bins_views.csv",
-          "grid_21x25": "12_eval/grid_21x25_views.csv",
+          "offset_bins_s1337": "12_eval/offset_bins_s1337_views.csv",
+          "grid_21x25_s1337": "12_eval/grid_21x25_s1337_views.csv",
           "constant_most_common": "12_eval/constant_most_common_views.csv",
           "pca": "12_eval/pca_views.csv"
         }
       },
       "seconds": 0.5,
       "metrics": {},
-      "code_sha256": "2e817a52df554992f51308f882127d969d78fbf06a39f9b032062a2cb829ef58",
-      "resume_sha256": "a7de44401a1bac52cea5855e706ec3c44b25d5a63a9c8f8672c58cd9df935d0f",
-      "finished_utc": "2026-11-18T17:54:40+00:00",
+      "code_sha256": "aa318ee1b573c732abef95316408f7f5713869777eeafb8efb03b831d8d73364",
+      "resume_sha256": "4e5f32a5fb6f0ec89742f0b50dc42dc325952969cd8a4fdc753516473953aa9c",
+      "finished_utc": "2026-11-19T05:40:54+00:00",
       "binaries": [
         {
           "path": "build/bin/nosp_pred_eval.exe",
@@ -528,7 +604,62 @@
         "parent_reference": {
           "available": false,
           "reason": "quick run, or idea 130's full run is not on disk"
-        }
+        },
+        "per_seed": {
+          "1337": {
+            "seed": 1337,
+            "arm": "offset_bins_s1337",
+            "means": {
+              "nosp": 3341.3333250833334,
+              "aa_sah": 3327.4333395833332,
+              "exhaustive": 3231.699962916666,
+              "pca": 3372.166591916666
+            },
+            "nosp_vs_aa_ratio": 1.004177389621798,
+            "nosp_vs_pca_ratio": 0.990856541041821,
+            "nosp_vs_aa_ci_upper": 1.0166749977685703,
+            "nosp_vs_aa_ci_lower": 0.9916797814750257,
+            "nosp_vs_pca_ci_upper": 1.0023222768928874,
+            "nosp_vs_pca_ci_lower": 0.9793908051907544,
+            "exhaustive_vs_aa_ratio": 0.9712290624945608,
+            "pca_vs_aa_ratio": 1.0134437711497277,
+            "grid_21x25_vs_aa_ratio": 1.0071376257842553,
+            "views_grid_21x25": 24,
+            "views_bins_and_constant": 24,
+            "unearned_nosp_vs_aa": 1.004177389621798,
+            "unearned_constant_vs_aa": 1.0030453912618233,
+            "cost_split": {
+              "views": 24,
+              "model_vs_aa": 1.004177389621798,
+              "oracle_vs_aa": 0.9712290624945608,
+              "gap_to_oracle": 0.032948327127237075,
+              "lost_to_direction": 0.007112606758022999,
+              "lost_to_offset": 0.025835720369214075,
+              "direction_hit_rate": 0.4583333333333333,
+              "offset_hit_rate": 0.25,
+              "cell_hit_rate": 0.20833333333333334
+            },
+            "ci_aa": {
+              "ratio": 1.004177389621798,
+              "low": 0.9916797814750257,
+              "high": 1.0166749977685703,
+              "se": 0.006376447855854426,
+              "level": 0.95,
+              "views": 24,
+              "method": "delta method, ratio of sums, linearised over the gated views"
+            },
+            "ci_pca": {
+              "ratio": 0.990856541041821,
+              "low": 0.9793908051907544,
+              "high": 1.0023222768928874,
+              "se": 0.00584997272475762,
+              "level": 0.95,
+              "views": 24,
+              "method": "delta method, ratio of sums, linearised over the gated views"
+            }
+          }
+        },
+        "worst_seed": 1337
       },
       "seconds": 0.0,
       "metrics": {
@@ -543,6 +674,8 @@
         "mean_cost_nosp": 3341.333,
         "nosp_vs_aa_ratio": 1.0042,
         "nosp_vs_pca_ratio": 0.9909,
+        "nosp_vs_aa_ci_upper": 1.0167,
+        "nosp_vs_pca_ci_upper": 1.0023,
         "exhaustive_vs_aa_ratio": 0.9712,
         "grid_21x25_vs_aa_ratio": 1.0071,
         "constant_most_common_vs_aa_ratio": 1.003,
@@ -553,9 +686,9 @@
         "lost_to_offset": 0.02584,
         "cell_hit_rate": 0.2083
       },
-      "code_sha256": "2e817a52df554992f51308f882127d969d78fbf06a39f9b032062a2cb829ef58",
-      "resume_sha256": "a7de44401a1bac52cea5855e706ec3c44b25d5a63a9c8f8672c58cd9df935d0f",
-      "finished_utc": "2026-11-18T17:54:40+00:00",
+      "code_sha256": "aa318ee1b573c732abef95316408f7f5713869777eeafb8efb03b831d8d73364",
+      "resume_sha256": "4e5f32a5fb6f0ec89742f0b50dc42dc325952969cd8a4fdc753516473953aa9c",
+      "finished_utc": "2026-11-19T05:40:54+00:00",
       "binaries": [],
       "paused_s": 0.0
     },
@@ -566,16 +699,16 @@
           "passed": 0,
           "total": 1,
           "report": "13_eval_baselines/baselines_report.md",
-          "detail": "every run must satisfy nosp_vs_aa_ratio <= 1 and nosp_vs_pca_ratio <= 1 and inference_latency_us < 100 and inference_latency_p99_us < 20: 0/1 pass; PROPOSED 2026-11-18: idea 16's gate (as idea 130) plus the tighter latency limit of the todo entry; the owner confirms before any run; FAIL; the ablation is at least as good on the same views (ablation 1.003 <= offset_bins 1.0042); guard notes (reported only): ['offset_bins: it picks class 3 for every view', 'offset_bins: class 3 takes 100.0 % of the views (limit 90.0 %)', 'offset_bins: top-1 accuracy 0.3750 is not above always predicting class 3 (0.3750)', 'grid_21x25: it picks class 509 for every view', 'grid_21x25: class 509 takes 100.0 % of the views (limit 90.0 %)', 'grid_21x25: top-1 accuracy 0.0000 is not above always predicting class 509 (0.0000)']; nosp_vs_aa=1.0042, nosp_vs_pca=0.9909, decision mean 1.476 us, p99 2.425 us (hand-written AVX2 + FMA MLP, fallback used: False; features p50 0.07 us, network p50 1.393 us); gap to the oracle 0.03295 (direction 0.00711, offset 0.02584); trained on cuda (NVIDIA GeForce RTX 3080 Laptop GPU); CPU network work is declared in the config; view smoothness is a training term (lambda_smooth=0.2), reported, not gated"
+          "detail": "every seed must satisfy nosp_vs_aa_ratio <= 1 and nosp_vs_pca_ratio <= 1 and nosp_vs_aa_ci_upper < 1 and nosp_vs_pca_ci_upper < 1 and inference_latency_us < 100 and inference_latency_p99_us < 20: 0/1 seeds pass (the worst seed decides); ACCEPTED as proposed and DECLARED by the owner 2026-11-18 (multiple choice, owner_decisions item 138); confirmation on 3 seeds; worst of 1 seeds [1337]: seed 1337: aa 1.004177389621798 (95 % upper 1.0166749977685703), pca 0.990856541041821 (upper 1.0023222768928874), decision mean 1.2285390999999999 us, p99 1.3429999999999997 us; FAIL; the ablation is at least as good on the same views for seed(s) [1337]; guard notes (reported only): ['offset_bins_s1337: it picks class 3 for every view', 'offset_bins_s1337: class 3 takes 100.0 % of the views (limit 90.0 %)', 'offset_bins_s1337: top-1 accuracy 0.3750 is not above always predicting class 3 (0.3750)', 'grid_21x25_s1337: it picks class 509 for every view', 'grid_21x25_s1337: class 509 takes 100.0 % of the views (limit 90.0 %)', 'grid_21x25_s1337: top-1 accuracy 0.0000 is not above always predicting class 509 (0.0000)']; latency backend hand-written AVX2 + FMA MLP, fallback used: False; gap to the oracle (worst seed) 0.03295 (direction 0.00711, offset 0.02584); trained on cuda (NVIDIA GeForce RTX 3080 Laptop GPU); CPU network work is declared in the config; view smoothness is a training term (lambda_smooth=0.2), reported, not gated"
         }
       },
       "seconds": 0.0,
       "metrics": {
         "pass_unearned": 0.0
       },
-      "code_sha256": "2e817a52df554992f51308f882127d969d78fbf06a39f9b032062a2cb829ef58",
-      "resume_sha256": "a7de44401a1bac52cea5855e706ec3c44b25d5a63a9c8f8672c58cd9df935d0f",
-      "finished_utc": "2026-11-18T17:54:40+00:00",
+      "code_sha256": "aa318ee1b573c732abef95316408f7f5713869777eeafb8efb03b831d8d73364",
+      "resume_sha256": "4e5f32a5fb6f0ec89742f0b50dc42dc325952969cd8a4fdc753516473953aa9c",
+      "finished_utc": "2026-11-19T05:40:54+00:00",
       "binaries": [],
       "paused_s": 0.0
     }

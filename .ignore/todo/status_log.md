@@ -168,3 +168,18 @@ onion pre-check, the table variant of 154 (pre-check), completing 158, the run-q
 **Running now:** no run. Four build workers (162, 163, 164, 165) and one small fix.
 
 **Waits for the owner (inbox):** graduate 149? which baseline for 155? the 40 dB rule and run length of 159? 108 or 256 views? gates for 15 and 27? idea 63?
+
+## 2026-11-19 00:55 (machine clock)
+
+**Six quick runs read** (wiring checks on one real mesh, never verdicts):
+- 159: clean. 11 % faster than the distance rule, 11 % slower than the whole mesh, 8 % of views under 40 dB. Its full run (4.8 hours planned) waits for the owner.
+- 155: clean. 51 % faster than the whole mesh, but 2 times slower than winner 125's fixed mask. Its full run waits for the owner.
+- 157: ran to the end; ready for its 3-seed full run (about 31 minutes).
+- 162: stopped with an error in its drawing step. Being fixed.
+- 163: its control was 3.4 % off and its table was empty. Being fixed.
+- 165: ran, but its numbers do not match idea 149's on the same mesh, so they are not trusted yet. Being checked.
+- OneDrive's sync ran at the end of two of these runs and made their hardware records invalid.
+
+**Running now:** no run. Three fix workers (162, 163, 165).
+
+**Waits for the owner (inbox):** graduate 149? compile and gate 164? which baseline for 155? 40 dB rule and run length of 159? 108 or 256 views? gates for 15 and 27? idea 63?

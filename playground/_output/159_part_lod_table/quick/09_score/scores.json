@@ -1,0 +1,187 @@
+{
+ "units": {
+  "T100k": {
+   "meshes": [
+    "T100k_1"
+   ],
+   "control": {
+    "meshes": 1,
+    "median": 1.0024044376042502,
+    "ci_lower": 0.9995833142948337,
+    "ci_upper": 1.005188928259522,
+    "half_width": 0.002802806982344197,
+    "per_mesh": {
+     "T100k_1": 1.0024044376042502
+    },
+    "fails": false
+   },
+   "gate": {
+    "meshes": 1,
+    "median": 0.8927152876227453,
+    "ci_lower": 0.8782218829756685,
+    "ci_upper": 0.9064807432712508,
+    "half_width": 0.014129430147791167,
+    "per_mesh": {
+     "T100k_1": 0.8927152876227453
+    }
+   },
+   "vs_full": {
+    "meshes": 1,
+    "median": 1.1131235317998327,
+    "ci_lower": 1.0980948322275461,
+    "ci_upper": 1.126696342540486,
+    "half_width": 0.014300755156469891,
+    "per_mesh": {
+     "T100k_1": 1.1131235317998327
+    }
+   },
+   "floor_share": 0.08333333333333333,
+   "floor_share_by_seed": {
+    "table_seed1337": 0.08333333333333333
+   },
+   "floor_min_psnr_db": 35.021,
+   "reported": {
+    "distance": {
+     "meshes": 1,
+     "median": 1.2468964598601455,
+     "ci_lower": 1.236169429513789,
+     "ci_upper": 1.2577235195243293,
+     "half_width": 0.010777045005270103,
+     "per_mesh": {
+      "T100k_1": 1.2468964598601455
+     }
+    },
+    "best_case": {
+     "meshes": 1,
+     "median": 0.90026547230994,
+     "ci_lower": 0.8915330325751735,
+     "ci_upper": 0.9087796258514209,
+     "half_width": 0.008623296638123723,
+     "per_mesh": {
+      "T100k_1": 0.90026547230994
+     }
+    },
+    "table_seed1337": {
+     "meshes": 1,
+     "median": 1.1131235317998327,
+     "ci_lower": 1.0980948322275461,
+     "ci_upper": 1.126696342540486,
+     "half_width": 0.014300755156469891,
+     "per_mesh": {
+      "T100k_1": 1.1131235317998327
+     }
+    }
+   },
+   "table_over_best": {
+    "meshes": 1,
+    "median": 1.2364392126954868,
+    "ci_lower": 1.2181055934988076,
+    "ci_upper": 1.2542356745032042,
+    "half_width": 0.01806504050219826,
+    "per_mesh": {
+     "T100k_1": 1.2364392126954868
+    }
+   },
+   "lookup_ns": {
+    "p50": 41.069,
+    "p95": 44.24275,
+    "p99": 45.83385,
+    "count": 216
+   }
+  }
+ },
+ "per_mesh": {
+  "T100k_1": {
+   "tier": "T100k",
+   "triangles": 92507,
+   "views": 216,
+   "psnr_db_mean": {
+    "distance": 46.43448611111112,
+    "table_seed1337": 48.39590277777778,
+    "best_case": 48.38466203703703
+   },
+   "psnr_db_min": {
+    "distance": 40.187,
+    "table_seed1337": 35.021,
+    "best_case": 34.575
+   },
+   "floored": {
+    "distance": 0,
+    "table_seed1337": 18,
+    "best_case": 20
+   },
+   "floored_share": {
+    "distance": 0.0,
+    "table_seed1337": 0.08333333333333333,
+    "best_case": 0.09259259259259259
+   },
+   "holes": {
+    "distance": {
+     "pooled": 0.0,
+     "worst_view": 0.0
+    },
+    "best_case": {
+     "pooled": 0.0,
+     "worst_view": 0.0
+    },
+    "table_seed1337": {
+     "pooled": 0.0,
+     "worst_view": 0.0
+    }
+   },
+   "level_shares": {
+    "distance": [
+     0.0002877706941914592,
+     0.6163668791742563,
+     0.3833453501315523,
+     0.0
+    ],
+    "best_case": [
+     0.0007874165148755313,
+     0.21176444545638534,
+     0.035161784051811376,
+     0.7522863539769278
+    ],
+    "table_seed1337": [
+     0.002517202995345072,
+     0.30276006881198136,
+     0.5984112527828375,
+     0.09631147540983606
+    ]
+   },
+   "frame_sum_ns": {
+    "distance": 6854212.806000001,
+    "table_seed1337": 6324817.505000001,
+    "best_case": 5096064.634
+   },
+   "worst_seed_ratio": 0.8927152876227453,
+   "table": {
+    "1337": {
+     "table": "06_table/T100k_1/table_seed1337.bin",
+     "index": "06_table/T100k_1/table_seed1337.bin.index",
+     "e1": 2.781859406819583,
+     "e2": 12.644815056988252,
+     "rows": 108,
+     "groups": 1464,
+     "label_poses": 1487,
+     "filled_rows": 107,
+     "empty_rows": 1,
+     "fallback_rows": 1,
+     "poses_per_row_min": 1,
+     "poses_per_row_median": 15.0,
+     "poses_per_row_max": 22,
+     "top_cap_poses": 15,
+     "top_cap_rows": 11,
+     "never_drop_cells": 90908,
+     "visible_groups": 1323,
+     "level_shares": [
+      0.004458864602307226,
+      0.2809211192066383,
+      0.6183085407812183,
+      0.09631147540983606
+     ]
+    }
+   }
+  }
+ }
+}

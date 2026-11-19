@@ -1,6 +1,6 @@
 {
-  "fingerprint": "83e4c32244c124a4",
-  "config_fingerprint": "76211f9ade3e4b5e",
+  "fingerprint": "479b98c70336b6cc",
+  "config_fingerprint": "ca66e905b8f947a2",
   "stages": {
     "source": {
       "outputs": {
@@ -122,9 +122,9 @@
       },
       "seconds": 0.0,
       "metrics": {},
-      "code_sha256": "22510649ff2597fe5cbc7dc747c6d49d7bfd362a4c1258fc34825aebe3643fe6",
-      "resume_sha256": "a61076ce5c98aad698edcde97f574d197d3873ac0f69dad7a50cd050727b4879",
-      "finished_utc": "2026-11-18T21:49:23+00:00",
+      "code_sha256": "b49e513bacb36d1391a7500ee37c352aea2a78bad12733ace0e5b894d6b9c57c",
+      "resume_sha256": "c8b5a0baf36b687f55b80aea7bfca57805832faf01ca21496ea7a6401f7619e1",
+      "finished_utc": "2026-11-19T05:44:38+00:00",
       "binaries": [],
       "paused_s": 0.0
     },
@@ -134,11 +134,11 @@
         "self_check_log": "02_tool/self_check.log",
         "gpu_check_log": "02_tool/gpu_check.log"
       },
-      "seconds": 1.6,
+      "seconds": 1.7,
       "metrics": {},
-      "code_sha256": "22510649ff2597fe5cbc7dc747c6d49d7bfd362a4c1258fc34825aebe3643fe6",
-      "resume_sha256": "a61076ce5c98aad698edcde97f574d197d3873ac0f69dad7a50cd050727b4879",
-      "finished_utc": "2026-11-18T21:49:25+00:00",
+      "code_sha256": "b49e513bacb36d1391a7500ee37c352aea2a78bad12733ace0e5b894d6b9c57c",
+      "resume_sha256": "c8b5a0baf36b687f55b80aea7bfca57805832faf01ca21496ea7a6401f7619e1",
+      "finished_utc": "2026-11-19T05:44:40+00:00",
       "binaries": [
         {
           "path": "build-variants/x159/bin/nosp_x159_part_lod_table.exe",
@@ -1839,9 +1839,9 @@
       },
       "seconds": 0.0,
       "metrics": {},
-      "code_sha256": "22510649ff2597fe5cbc7dc747c6d49d7bfd362a4c1258fc34825aebe3643fe6",
-      "resume_sha256": "a61076ce5c98aad698edcde97f574d197d3873ac0f69dad7a50cd050727b4879",
-      "finished_utc": "2026-11-18T21:49:25+00:00",
+      "code_sha256": "b49e513bacb36d1391a7500ee37c352aea2a78bad12733ace0e5b894d6b9c57c",
+      "resume_sha256": "c8b5a0baf36b687f55b80aea7bfca57805832faf01ca21496ea7a6401f7619e1",
+      "finished_utc": "2026-11-19T05:44:40+00:00",
       "binaries": [],
       "paused_s": 0.0
     },
@@ -1889,9 +1889,9 @@
       "metrics": {
         "estimated_hours_known": 0.052
       },
-      "code_sha256": "22510649ff2597fe5cbc7dc747c6d49d7bfd362a4c1258fc34825aebe3643fe6",
-      "resume_sha256": "a61076ce5c98aad698edcde97f574d197d3873ac0f69dad7a50cd050727b4879",
-      "finished_utc": "2026-11-18T21:49:25+00:00",
+      "code_sha256": "b49e513bacb36d1391a7500ee37c352aea2a78bad12733ace0e5b894d6b9c57c",
+      "resume_sha256": "c8b5a0baf36b687f55b80aea7bfca57805832faf01ca21496ea7a6401f7619e1",
+      "finished_utc": "2026-11-19T05:44:40+00:00",
       "binaries": [],
       "paused_s": 0.0
     },
@@ -1952,11 +1952,11 @@
           }
         }
       },
-      "seconds": 34.1,
+      "seconds": 34.7,
       "metrics": {},
-      "code_sha256": "22510649ff2597fe5cbc7dc747c6d49d7bfd362a4c1258fc34825aebe3643fe6",
-      "resume_sha256": "a61076ce5c98aad698edcde97f574d197d3873ac0f69dad7a50cd050727b4879",
-      "finished_utc": "2026-11-18T21:49:59+00:00",
+      "code_sha256": "b49e513bacb36d1391a7500ee37c352aea2a78bad12733ace0e5b894d6b9c57c",
+      "resume_sha256": "c8b5a0baf36b687f55b80aea7bfca57805832faf01ca21496ea7a6401f7619e1",
+      "finished_utc": "2026-11-19T05:45:15+00:00",
       "binaries": [
         {
           "path": "build-variants/x159/bin/nosp_x159_part_lod_table.exe",
@@ -2004,9 +2004,9 @@
       },
       "seconds": 0.0,
       "metrics": {},
-      "code_sha256": "22510649ff2597fe5cbc7dc747c6d49d7bfd362a4c1258fc34825aebe3643fe6",
-      "resume_sha256": "a61076ce5c98aad698edcde97f574d197d3873ac0f69dad7a50cd050727b4879",
-      "finished_utc": "2026-11-18T21:49:59+00:00",
+      "code_sha256": "b49e513bacb36d1391a7500ee37c352aea2a78bad12733ace0e5b894d6b9c57c",
+      "resume_sha256": "c8b5a0baf36b687f55b80aea7bfca57805832faf01ca21496ea7a6401f7619e1",
+      "finished_utc": "2026-11-19T05:45:15+00:00",
       "binaries": [],
       "paused_s": 0.0
     },
@@ -2019,12 +2019,12 @@
       },
       "seconds": 88.2,
       "metrics": {
-        "best_case_vs_distance_T100k": 0.721031133,
+        "best_case_vs_distance_T100k": 0.718913283,
         "best_case_floored_share_T100k": 0.092592593
       },
-      "code_sha256": "22510649ff2597fe5cbc7dc747c6d49d7bfd362a4c1258fc34825aebe3643fe6",
-      "resume_sha256": "a61076ce5c98aad698edcde97f574d197d3873ac0f69dad7a50cd050727b4879",
-      "finished_utc": "2026-11-18T21:51:28+00:00",
+      "code_sha256": "b49e513bacb36d1391a7500ee37c352aea2a78bad12733ace0e5b894d6b9c57c",
+      "resume_sha256": "c8b5a0baf36b687f55b80aea7bfca57805832faf01ca21496ea7a6401f7619e1",
+      "finished_utc": "2026-11-19T05:46:43+00:00",
       "binaries": [
         {
           "path": "build-variants/x159/bin/nosp_x159_part_lod_table.exe",
@@ -2061,13 +2061,13 @@
               "groups": "1464",
               "arms": "3",
               "views": "216",
-              "seconds": "111.075",
+              "seconds": "111.357",
               "rule_arms": "1",
               "table_arms": "1",
               "levels_arms": "1",
               "gl_version": "4.3",
               "resident_vertex_bytes": "7548624",
-              "clock_pair_ns": "19.772",
+              "clock_pair_ns": "19.869",
               "table_rows": "108"
             },
             "views": 216,
@@ -2078,9 +2078,9 @@
       },
       "seconds": 113.0,
       "metrics": {},
-      "code_sha256": "22510649ff2597fe5cbc7dc747c6d49d7bfd362a4c1258fc34825aebe3643fe6",
-      "resume_sha256": "a61076ce5c98aad698edcde97f574d197d3873ac0f69dad7a50cd050727b4879",
-      "finished_utc": "2026-11-18T21:53:21+00:00",
+      "code_sha256": "b49e513bacb36d1391a7500ee37c352aea2a78bad12733ace0e5b894d6b9c57c",
+      "resume_sha256": "c8b5a0baf36b687f55b80aea7bfca57805832faf01ca21496ea7a6401f7619e1",
+      "finished_utc": "2026-11-19T05:48:36+00:00",
       "binaries": [
         {
           "path": "build-variants/x159/bin/nosp_x159_part_lod_table.exe",
@@ -2088,6 +2088,43 @@
           "stage": "draw"
         }
       ],
+      "paused_s": 0.0
+    },
+    "score": {
+      "outputs": {
+        "tier_scores": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\159_part_lod_table\\quick\\09_score\\scores.json"
+      },
+      "seconds": 0.0,
+      "metrics": {
+        "median_ratio_vs_distance_T100k": 0.892715288,
+        "ci_upper_vs_distance_T100k": 0.906480743,
+        "floor_share_T100k": 0.083333333,
+        "floor_min_psnr_db_T100k": 35.021,
+        "median_ratio_vs_full_T100k": 1.113123532,
+        "aa_pooled_ratio_T100k": 1.002404438
+      },
+      "code_sha256": "b49e513bacb36d1391a7500ee37c352aea2a78bad12733ace0e5b894d6b9c57c",
+      "resume_sha256": "c8b5a0baf36b687f55b80aea7bfca57805832faf01ca21496ea7a6401f7619e1",
+      "finished_utc": "2026-11-19T05:48:36+00:00",
+      "binaries": [],
+      "paused_s": 0.0
+    },
+    "summary": {
+      "outputs": {
+        "_decision": {
+          "verdict": "PASS",
+          "passed": 1,
+          "total": 1,
+          "report": "10_summary/gate_summary.md",
+          "detail": "every tier must satisfy median_ratio_vs_distance < 1 and ci_upper_vs_distance < 1 and floor_share <= 0.1: 1/1 pass; DECLARED by the owner 2026-11-18 (multiple choice, owner_decisions item 138): gate against the distance rule only, 40 dB floor, whole mesh reported only"
+        }
+      },
+      "seconds": 0.0,
+      "metrics": {},
+      "code_sha256": "b49e513bacb36d1391a7500ee37c352aea2a78bad12733ace0e5b894d6b9c57c",
+      "resume_sha256": "c8b5a0baf36b687f55b80aea7bfca57805832faf01ca21496ea7a6401f7619e1",
+      "finished_utc": "2026-11-19T05:48:36+00:00",
+      "binaries": [],
       "paused_s": 0.0
     }
   }

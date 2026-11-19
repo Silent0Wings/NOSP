@@ -1,23 +1,27 @@
 {
   "idea": "155_pooled_mask_vs_whole_mesh",
-  "verdict": "PASS",
-  "exit_code": 0,
-  "gate": "for every size tier of idea 95 (T100k, T250k, T500k), on idea 96's 9 merged meshes, on 8 camera paths per mesh of 240 frames (idea 99's split_camera_paths, seed 20261299), taking each mesh's worst of 3 seeds: the median over the tier's meshes of the pooled sum over frames of the frame cost of the pooled arm (idea 122's pooled region masks, 100 per mesh and seed, built ahead of time; per frame the lookup of the camera's region and one multi-draw of that region's stored ranges of one resident index buffer; no network at run time; the lookup and the submission run every frame inside the timed region) / the same sum for the whole mesh drawn with one call and the GPU's hardware back-face culling < 1, and the upper end of its 95 % bootstrap CI over whole paths (10000 resamples, seed 20261109), resampled jointly across the tier's meshes, < 1. Every arm uses the GPU's hardware back-face culling; the frame cost is max(GPU time, CPU time on the render thread) per draw, every draw starting with a depth clear. Per tier, a pooled A/A control (the whole mesh drawn from two uploads) must be within 0.25 % of 1 with a CI half-width of at most 0.5 %, else INCOMPLETE; also INCOMPLETE if a tier has fewer than 3 meshes or the renderer is not the RTX 3080. Reported only, never gated: the pooled arm against a live back-face and frustum cull done on the GPU and against idea 125's fixed mask, both against the whole mesh, the triangles sent, the time per decision (p50 / p95 / p99), a pool that hides nothing, and the holes of the pooled mask and of the fixed mask on idea 96's held-out far cap views (holes are not a pass/fail criterion).",
-  "passed": 1,
+  "verdict": "FAIL",
+  "exit_code": 4,
+  "gate": "for every size tier of idea 95 (T100k, T250k, T500k), on idea 96's 9 merged meshes, on 8 camera paths per mesh of 240 frames (idea 99's split_camera_paths, seed 20261299), taking each mesh's worst of 3 seeds: the median over the tier's meshes of the pooled sum over frames of the frame cost of the pooled arm (idea 122's pooled region masks, 100 per mesh and seed, built ahead of time; per frame the lookup of the camera's region and one multi-draw of that region's stored ranges of one resident index buffer; no network at run time; the lookup and the submission run every frame inside the timed region) is below each of the same sums for (a) the whole mesh drawn with one call and the GPU's hardware back-face culling, (b) idea 125's fixed mask, and (c) a live back-face and frustum cull done on the GPU (its compute pass and indirect draw inside the timed region), each as its median over the tier's meshes, and the upper end of each comparison's 95 % bootstrap CI over whole paths (10000 resamples, seed 20261109), resampled jointly across the tier's meshes, is below 1 as well: every ratio < 1 and every CI upper end < 1. Every arm uses the GPU's hardware back-face culling; the frame cost is max(GPU time, CPU time on the render thread) per draw, every draw starting with a depth clear. Per tier, a pooled A/A control (the whole mesh drawn from two uploads) must be within 0.25 % of 1 with a CI half-width of at most 0.5 %, else INCOMPLETE; also INCOMPLETE if a tier has fewer than 3 meshes or the renderer is not the RTX 3080. Holes of the pooled mask and of the fixed mask on idea 96's held-out far cap views are counted and reported only; holes are not a pass/fail criterion. Reported only, never gated: the triangles sent, the time per decision (p50 / p95 / p99), and a pool that hides nothing.",
+  "passed": 0,
   "total": 1,
   "key_metrics": {
-    "median_ratio_vs_full_T100k": 0.492890389,
-    "ci_upper_vs_full_T100k": 0.509695057,
-    "aa_pooled_ratio_T100k": 1.000163726,
-    "aa_pooled_half_width_T100k": 0.000153805,
-    "fixed_mask_ratio_vs_full_T100k": 0.245908797,
-    "gpu_cull_ratio_vs_full_T100k": 2.489436548
+    "median_ratio_vs_full_T100k": 0.493109209,
+    "ci_upper_vs_full_T100k": 0.510286538,
+    "median_ratio_vs_fixed_mask_T100k": 2.005901556,
+    "ci_upper_vs_fixed_mask_T100k": 2.050991396,
+    "median_ratio_vs_gpu_cull_T100k": 0.198089721,
+    "ci_upper_vs_gpu_cull_T100k": 0.214091857,
+    "aa_pooled_ratio_T100k": 1.000010908,
+    "aa_pooled_half_width_T100k": 0.000149624,
+    "fixed_mask_ratio_vs_full_T100k": 0.245829217,
+    "gpu_cull_ratio_vs_full_T100k": 2.489322546
   },
   "mode": "quick",
   "dataset": null,
   "report": "11_summary/gate_summary.md",
-  "detail": "every tier must satisfy median_ratio_vs_full < 1 and ci_upper_vs_full < 1: 1/1 pass; PROPOSED 2026-11-18 by the build worker from the owner's choice 'Yes, pooled-only variant' (todo pooled-masks-whole-mesh-variant, owner_decisions item 111); NOT declared: the owner confirms it before any run (plan_pooled_mask_vs_whole_mesh.md section 2)",
-  "finished_utc": "2026-11-18T21:37:42+00:00",
+  "detail": "every tier must satisfy median_ratio_vs_full < 1 and ci_upper_vs_full < 1 and median_ratio_vs_fixed_mask < 1 and ci_upper_vs_fixed_mask < 1 and median_ratio_vs_gpu_cull < 1 and ci_upper_vs_gpu_cull < 1: 0/1 pass; DECLARED by the owner 2026-11-18 (multiple choice, owner_decisions item 138): the standard gate. Built 2026-11-18 from the owner's choice 'Yes, pooled-only variant' (owner_decisions item 111). The strongest baseline is the whole mesh or idea 125's fixed mask or the live GPU cull, whichever is fastest: each is gated (plan section 2).",
+  "finished_utc": "2026-11-19T05:54:20+00:00",
   "provenance": {
     "thermal": {
       "limit_c": 78.0,
@@ -28,7 +32,7 @@
       "paused_s": 0.0,
       "pauses": []
     },
-    "flow_sha256": "73ea78d4d14c4945ad9aa48cee3c4b569def7c7276d107c1bca4284a6608970b",
+    "flow_sha256": "d2a60bcbb21af8c5476350a286e90a997036e7edb40e06c1645ebe7759bbf4c2",
     "shared_sha256": "cc4dd83c21917a37c7971fbb2a0235e0b747b4ed21be475b9bc2ca023f39b4fb",
     "imported_sha256": {},
     "shared_scoped_sha256": "7f443fbdaf306e8af5db6e01f2ec6ac1c4eb51fe908269a9314521f46ddd36bb",
@@ -42,7 +46,7 @@
       "stages.py",
       "thermal.py"
     ],
-    "git_commit": "30e0ff571fe2c8f0100e1d92d8559032e9bac832",
+    "git_commit": "54fd956a84e16b5d37718c9f5827581be75c28ce",
     "git_dirty": true,
     "hardware": {
       "machine_id": "amd-5900hs-laptop",
@@ -84,79 +88,79 @@
       {
         "name": "source",
         "status": "ran",
-        "code_sha256": "e99d86508b757c6e8689e9e054862b990f6a8de93bae8372407849a60420e122",
-        "resume_sha256": "a79ee03091056b22611ea5094f974b273aa8426d39c702d58e835f4cfd7851cb",
-        "finished_utc": "2026-11-18T21:36:57+00:00"
+        "code_sha256": "44ceb371b3910e05e4621aa22bb75b52783b7ca652346e2d98e7c35d539aa1ef",
+        "resume_sha256": "bcc9bb80e3970d657b3d6af71112f2bd92e00e14c3a81b453b931c3ffb18df91",
+        "finished_utc": "2026-11-19T05:53:34+00:00"
       },
       {
         "name": "tool",
         "status": "ran",
-        "code_sha256": "e99d86508b757c6e8689e9e054862b990f6a8de93bae8372407849a60420e122",
-        "resume_sha256": "a79ee03091056b22611ea5094f974b273aa8426d39c702d58e835f4cfd7851cb",
-        "finished_utc": "2026-11-18T21:36:58+00:00"
+        "code_sha256": "44ceb371b3910e05e4621aa22bb75b52783b7ca652346e2d98e7c35d539aa1ef",
+        "resume_sha256": "bcc9bb80e3970d657b3d6af71112f2bd92e00e14c3a81b453b931c3ffb18df91",
+        "finished_utc": "2026-11-19T05:53:36+00:00"
       },
       {
         "name": "estimate",
         "status": "ran",
-        "code_sha256": "e99d86508b757c6e8689e9e054862b990f6a8de93bae8372407849a60420e122",
-        "resume_sha256": "a79ee03091056b22611ea5094f974b273aa8426d39c702d58e835f4cfd7851cb",
-        "finished_utc": "2026-11-18T21:36:58+00:00"
+        "code_sha256": "44ceb371b3910e05e4621aa22bb75b52783b7ca652346e2d98e7c35d539aa1ef",
+        "resume_sha256": "bcc9bb80e3970d657b3d6af71112f2bd92e00e14c3a81b453b931c3ffb18df91",
+        "finished_utc": "2026-11-19T05:53:36+00:00"
       },
       {
         "name": "tree",
         "status": "ran",
-        "code_sha256": "e99d86508b757c6e8689e9e054862b990f6a8de93bae8372407849a60420e122",
-        "resume_sha256": "a79ee03091056b22611ea5094f974b273aa8426d39c702d58e835f4cfd7851cb",
-        "finished_utc": "2026-11-18T21:36:58+00:00"
+        "code_sha256": "44ceb371b3910e05e4621aa22bb75b52783b7ca652346e2d98e7c35d539aa1ef",
+        "resume_sha256": "bcc9bb80e3970d657b3d6af71112f2bd92e00e14c3a81b453b931c3ffb18df91",
+        "finished_utc": "2026-11-19T05:53:36+00:00"
       },
       {
         "name": "pool",
         "status": "ran",
-        "code_sha256": "e99d86508b757c6e8689e9e054862b990f6a8de93bae8372407849a60420e122",
-        "resume_sha256": "a79ee03091056b22611ea5094f974b273aa8426d39c702d58e835f4cfd7851cb",
-        "finished_utc": "2026-11-18T21:37:01+00:00"
+        "code_sha256": "44ceb371b3910e05e4621aa22bb75b52783b7ca652346e2d98e7c35d539aa1ef",
+        "resume_sha256": "bcc9bb80e3970d657b3d6af71112f2bd92e00e14c3a81b453b931c3ffb18df91",
+        "finished_utc": "2026-11-19T05:53:39+00:00"
       },
       {
         "name": "fixed",
         "status": "ran",
-        "code_sha256": "e99d86508b757c6e8689e9e054862b990f6a8de93bae8372407849a60420e122",
-        "resume_sha256": "a79ee03091056b22611ea5094f974b273aa8426d39c702d58e835f4cfd7851cb",
-        "finished_utc": "2026-11-18T21:37:01+00:00"
+        "code_sha256": "44ceb371b3910e05e4621aa22bb75b52783b7ca652346e2d98e7c35d539aa1ef",
+        "resume_sha256": "bcc9bb80e3970d657b3d6af71112f2bd92e00e14c3a81b453b931c3ffb18df91",
+        "finished_utc": "2026-11-19T05:53:39+00:00"
       },
       {
         "name": "holes",
         "status": "ran",
-        "code_sha256": "e99d86508b757c6e8689e9e054862b990f6a8de93bae8372407849a60420e122",
-        "resume_sha256": "a79ee03091056b22611ea5094f974b273aa8426d39c702d58e835f4cfd7851cb",
-        "finished_utc": "2026-11-18T21:37:01+00:00"
+        "code_sha256": "44ceb371b3910e05e4621aa22bb75b52783b7ca652346e2d98e7c35d539aa1ef",
+        "resume_sha256": "bcc9bb80e3970d657b3d6af71112f2bd92e00e14c3a81b453b931c3ffb18df91",
+        "finished_utc": "2026-11-19T05:53:39+00:00"
       },
       {
         "name": "paths",
         "status": "ran",
-        "code_sha256": "e99d86508b757c6e8689e9e054862b990f6a8de93bae8372407849a60420e122",
-        "resume_sha256": "a79ee03091056b22611ea5094f974b273aa8426d39c702d58e835f4cfd7851cb",
-        "finished_utc": "2026-11-18T21:37:01+00:00"
+        "code_sha256": "44ceb371b3910e05e4621aa22bb75b52783b7ca652346e2d98e7c35d539aa1ef",
+        "resume_sha256": "bcc9bb80e3970d657b3d6af71112f2bd92e00e14c3a81b453b931c3ffb18df91",
+        "finished_utc": "2026-11-19T05:53:39+00:00"
       },
       {
         "name": "timing",
         "status": "ran",
-        "code_sha256": "e99d86508b757c6e8689e9e054862b990f6a8de93bae8372407849a60420e122",
-        "resume_sha256": "a79ee03091056b22611ea5094f974b273aa8426d39c702d58e835f4cfd7851cb",
-        "finished_utc": "2026-11-18T21:37:33+00:00"
+        "code_sha256": "44ceb371b3910e05e4621aa22bb75b52783b7ca652346e2d98e7c35d539aa1ef",
+        "resume_sha256": "bcc9bb80e3970d657b3d6af71112f2bd92e00e14c3a81b453b931c3ffb18df91",
+        "finished_utc": "2026-11-19T05:54:11+00:00"
       },
       {
         "name": "score",
         "status": "ran",
-        "code_sha256": "e99d86508b757c6e8689e9e054862b990f6a8de93bae8372407849a60420e122",
-        "resume_sha256": "a79ee03091056b22611ea5094f974b273aa8426d39c702d58e835f4cfd7851cb",
-        "finished_utc": "2026-11-18T21:37:33+00:00"
+        "code_sha256": "44ceb371b3910e05e4621aa22bb75b52783b7ca652346e2d98e7c35d539aa1ef",
+        "resume_sha256": "bcc9bb80e3970d657b3d6af71112f2bd92e00e14c3a81b453b931c3ffb18df91",
+        "finished_utc": "2026-11-19T05:54:11+00:00"
       },
       {
         "name": "summary",
         "status": "ran",
-        "code_sha256": "e99d86508b757c6e8689e9e054862b990f6a8de93bae8372407849a60420e122",
-        "resume_sha256": "a79ee03091056b22611ea5094f974b273aa8426d39c702d58e835f4cfd7851cb",
-        "finished_utc": "2026-11-18T21:37:33+00:00"
+        "code_sha256": "44ceb371b3910e05e4621aa22bb75b52783b7ca652346e2d98e7c35d539aa1ef",
+        "resume_sha256": "bcc9bb80e3970d657b3d6af71112f2bd92e00e14c3a81b453b931c3ffb18df91",
+        "finished_utc": "2026-11-19T05:54:11+00:00"
       }
     ],
     "gate_spec": {
@@ -172,19 +176,39 @@
           "metric": "ci_upper_vs_full",
           "op": "<",
           "threshold": 1.0
+        },
+        {
+          "metric": "median_ratio_vs_fixed_mask",
+          "op": "<",
+          "threshold": 1.0
+        },
+        {
+          "metric": "ci_upper_vs_fixed_mask",
+          "op": "<",
+          "threshold": 1.0
+        },
+        {
+          "metric": "median_ratio_vs_gpu_cull",
+          "op": "<",
+          "threshold": 1.0
+        },
+        {
+          "metric": "ci_upper_vs_gpu_cull",
+          "op": "<",
+          "threshold": 1.0
         }
       ],
       "quantifier_phrase": "for every size tier",
       "at_least": null,
       "required_units": [],
       "min_units": 3,
-      "baseline": "the whole mesh, one draw call, the GPU's hardware back-face culling, on the same camera paths, timed in the same rounds (the A/A pair's first upload)",
+      "baseline": "every real baseline of the idea, each gated: the whole mesh (one draw call, the GPU's hardware back-face culling, the A/A pair's first upload), idea 125's fixed mask, and the live GPU back-face and frustum cull; same camera paths, timed in the same rounds",
       "baseline_nested": false,
       "model_scored": false,
       "min_views_full": 256,
       "min_seeds_full": 3,
-      "notes": "one row per size tier: the median over the tier's 3 merged meshes of each mesh's worst-seed pooled ratio (pooled arm frame cost) / (whole-mesh frame cost), with a percentile CI from resampling the 8 camera path ids jointly across the tier's meshes (idea 56's draws, 10000, seed 20261109); the tier's pooled A/A control (full_b / full) is read before the gate; the gated arm is a stored mask and a lookup, not a model; the GPU cull arm, idea 125's fixed mask, triangles sent, decision times and holes are reported",
-      "describe": "every tier: median_ratio_vs_full < 1 and ci_upper_vs_full < 1"
+      "notes": "one row per size tier: the median over the tier's 3 merged meshes of each mesh's worst-seed pooled ratio against each baseline (pooled arm frame cost / baseline frame cost), with a percentile CI from resampling the 8 camera path ids jointly across the tier's meshes (10000 resamples, seed 20261109); the tier's pooled A/A control (full_b / full) is read before the gate; the gated arm is a stored mask and a lookup, not a model; triangles sent, decision times and holes are reported only",
+      "describe": "every tier: median_ratio_vs_full < 1 and ci_upper_vs_full < 1 and median_ratio_vs_fixed_mask < 1 and ci_upper_vs_fixed_mask < 1 and median_ratio_vs_gpu_cull < 1 and ci_upper_vs_gpu_cull < 1"
     },
     "units": {
       "views": null,
