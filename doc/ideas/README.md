@@ -13,8 +13,8 @@ This index covers all 162 ideas. Project overview: [root README](../../README.md
 | PASS | 46 |
 | FAIL | 83 |
 | INCOMPLETE | 19 |
-| NOT RUN | 12 |
-| NOT IMPLEMENTED | 2 |
+| NOT RUN | 13 |
+| NOT IMPLEMENTED | 1 |
 
 **0 of the 148 recorded full verdicts do not currently count**: their integrity check is BROKEN, usually because the code or a binary changed after the run. Each idea's document gives the reason. They record what was measured then, and need a re-run to count again.
 
@@ -233,7 +233,7 @@ Skipping work behind visible content, with curved surfaces or a pose-to-depth-cu
 | 16 | [_gpu_visibility_jumpy_camera](../../playground/163_gpu_visibility_jumpy_camera/README.md) | Idea 149's caches under a jumpy camera: how the gain against the whole mesh shrinks with jump rate and turn speed (a measurement, no pass or fail). | **PASS** (3/3 units) | not checked | [folder](../../playground/163_gpu_visibility_jumpy_camera/) | [plan](../../.ignore/implementation/plan_gpu_visibility_jumpy_camera.md) |
 | 16 | [_tiled_lights_wide_pose_table](../../playground/164_tiled_lights_wide_pose_table/README.md) | Idea 148's tile light lists with a wide pose table: the range cap lifted and the pole cells built, a per-tile light loop timed in every arm, no network. | **INCOMPLETE** | not checked | [folder](../../playground/164_tiled_lights_wide_pose_table/) | [plan](../../.ignore/implementation/plan_tiled_lights_wide_pose_table.md) |
 | 16 | [_configurable_onion_cache](../../playground/165_configurable_onion_cache/README.md) | Idea 160's onion cache made configurable: K anchors, zone size, an outer layer, linear or bucketed search, per-view or tour protocol, tuned on views apart from the held-out ones. | **PASS** (3/3 units), [graduated](../../winning_ideas/165_configurable_onion_cache/GRADUATION.md) | not checked | [folder](../../playground/165_configurable_onion_cache/) | [plan](../../.ignore/implementation/plan_configurable_onion_cache.md) |
-| 16 | [_real_scene_harness](../../playground/166_real_scene_harness/README.md) | A real scene for the winners: 10, 40 and 160 instanced objects (2.3, 9.2 and 38 million triangles), seeded walk-through camera paths, per-object frustum and depth-pyramid baselines, and a control. | Not implemented | not checked | [folder](../../playground/166_real_scene_harness/) | [plan](../../.ignore/implementation/plan_real_scene_harness.md) |
+| 16 | [_real_scene_harness](../../playground/166_real_scene_harness/README.md) | A real scene for the winners: 10, 40 and 160 instanced objects (2.3, 9.2 and 38 million triangles), seeded walk-through camera paths, per-object frustum and depth-pyramid baselines, and a control. | Not run | not checked | [folder](../../playground/166_real_scene_harness/) | [plan](../../.ignore/implementation/plan_real_scene_harness.md) |
 | 15 | [_part_lod_table](../../playground/159_part_lod_table/README.md) | Idea 154's level of detail per part taken from a table by camera region, as idea 145 stores answers, with no network at run time. | **FAIL** | not checked | [folder](../../playground/159_part_lod_table/) | [plan](../../.ignore/implementation/plan_part_lod_table.md) |
 | 16 | [_table_normal_bins_gpu](../../playground/161_table_normal_bins_gpu/README.md) | Idea 147's table plus normal bins with the row lookup, the bin test and the draw commands all done on the GPU; the CPU only starts the frame. | Not implemented | not checked | [folder](../../playground/161_table_normal_bins_gpu/) | [plan](../../.ignore/implementation/plan_table_normal_bins_gpu.md) |
 
