@@ -3565,14 +3565,12 @@
    "builds_on": [
     "149_gpu_resident_visibility"
    ],
-   "status": "not run",
+   "status": "PASS",
    "plans": [
     "plan_configurable_onion_cache.md"
    ],
    "backlog": [
-    "build-165-configurable-onion",
-    "adaptive-onion-configurable",
-    "onion-tuning-rules"
+    "build-165-configurable-onion"
    ],
    "children": []
   }

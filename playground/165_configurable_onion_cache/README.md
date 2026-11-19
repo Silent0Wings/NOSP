@@ -4,7 +4,7 @@
 
 **Abstract:** The owner's idea: the onion as a configurable, tuned solution with spatial buckets, so a camera in one layer and quadrant searches only that area. Winner 160 keeps one stored answer per view with a 2-degree zone. A pre-check by simulation found room in two settings: a cache of 16 anchors kept while the camera travels between views (up to 17 %, 9 % and 6 % of the frame at the three mesh sizes) and a 4-degree zone (15 %, 8 %, 5 %, with twice the wrongly reused parts); stacked layers and adaptive zone sizes stayed under 2 %. Settings are tuned on separate tuning views for whole frame time and frozen before any held-out timing. Idea 149's trained networks are read, not retrained.
 
-**Current status:** No full run. Quick smoke run only: INCOMPLETE (wiring check, never a verdict).
+**Current status:** **PASS** (3/3 units, full run 2026-11-19).
 
 **Integrity check (2026-11-09):** not checked
 
@@ -25,12 +25,12 @@ Decided by `GateSpec`: **every** `tier`, minimum 3 unit(s).
 
 Baseline: winner 160's V2 setting (same tool, same protocol) and the plain whole-mesh draw, timed in the same run.
 
-Note: Gate under the owner's standard-gate authorisation (items 138, 140): per tier, worst of 3 seeds, the tuned onion's whole frame time (per-view protocol) below winner 160's V2 setting in the same tool AND below the whole-mesh draw, CI upper below 1; the tour protocol reported beside it; holes and faults reported only. BUILD IN PROGRESS 2026-11-19: cache rule, gate arithmetic and 60 tests exist; the GPU tool and the flow are being built; NOT RUN.
+Note: Gate under the owner's standard-gate authorisation (items 138, 140): per tier, worst of 3 seeds, the tuned onion's whole frame time (per-view protocol) below winner 160's V2 setting in the same tool AND below the whole-mesh draw, CI upper below 1; the tour protocol reported beside it; holes and faults reported only. BUILD IN PROGRESS 2026-11-19: cache rule, gate arithmetic and 60 tests exist; the GPU tool and the flow are being built; NOT RUN; PASS 2026-11-19 (full run, hardware record INVALID (load samples #26 over the 8 % limit (8.5 %, during stage timing))), 3/3: numbers unknown (owner_decisions item 144).
 
 - **Folder:** [`playground/165_configurable_onion_cache/`](./)
 - **Flow:** [`scripts/run_flow.py`](./scripts/run_flow.py)
 - **Plan:** [`plan_configurable_onion_cache.md`](../../.ignore/implementation/plan_configurable_onion_cache.md)
-- **Backlog:** `build-165-configurable-onion`, `adaptive-onion-configurable`, `onion-tuning-rules` in `.ignore/todo/todo.md`
+- **Backlog:** `build-165-configurable-onion` in `.ignore/todo/todo.md`
 
 All ideas: [`doc/ideas/README.md`](../../doc/ideas/README.md)
 

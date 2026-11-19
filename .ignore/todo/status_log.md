@@ -183,3 +183,17 @@ onion pre-check, the table variant of 154 (pre-check), completing 158, the run-q
 **Running now:** no run. Three fix workers (162, 163, 165).
 
 **Waits for the owner (inbox):** graduate 149? compile and gate 164? which baseline for 155? 40 dB rule and run length of 159? 108 or 256 views? gates for 15 and 27? idea 63?
+
+## 2026-11-19 04:04 (machine clock)
+
+**Idea 165, the configurable onion: PASS 3 of 3** (full run, 146 minutes).
+- Tuned on separate views (4 anchors, 4-degree zone), it is 31 %, 15 % and 12 % faster than winner 160's onion and 42 %, 40 % and 52 % faster than the whole mesh.
+- With the cache kept while the camera travels: 47 %, 43 % and 53 % faster than the whole mesh.
+- It skips 0.4 % to 0.6 % of visible parts. Controls within 0.15 %.
+- Not graduated: OneDrive's sync pushed one load sample to 8.5 % (limit 8 %), so the hardware record is invalid. Parked in the inbox (graduate-165).
+
+**Git:** the owner's merge from his other machine had cut 283 lines of the todo file on GitHub. On his ruling the local state was kept as the truth: merged without taking anything over, pushed, GitHub is whole again.
+
+**Running now:** the block goes on: 157 (3 seeds), then 162, 163 and the confirmation of 149.
+
+**Waits for the owner (inbox):** graduate 165? graduate 149? compile and gate 164? which baseline for 155? 40 dB rule and run length of 159? 108 or 256 views? gates for 15 and 27? idea 63?

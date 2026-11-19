@@ -37,3 +37,7 @@ Sample sizes: 9 meshes x 108 views x 3 seeds x 20 rounds (160's record); pre-che
 
 ## Not done yet (as of this plan)
 Tool (cpp/), same-as-149 selfcheck, flow (run_flow.py, run_all.bat), frozen tuning file, quick run, estimate, full run. Integrity static check: see the idea README.
+
+## Execution log
+
+- 2026-11-19 (tools/runq/record_verdict.py): full run PASS 3/3: numbers unknown. Hardware record INVALID: measured under foreign load (load samples #26 over the 8 % limit (8.5 %, during stage timing); worst sample during #26 8.5 % at 2026-11-19T07:28:00Z: OneDrive.Sync.Service 130.4 % of a core, OVRServer_x64 1.6 % of a core, claude 1.6 % of a core). owner_decisions item 144.
