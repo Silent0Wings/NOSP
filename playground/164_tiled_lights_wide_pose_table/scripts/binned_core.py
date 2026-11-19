@@ -633,6 +633,31 @@ def quick_units(cfg: Mapping[str, Any]) -> List[str]:
     return [mesh]
 
 
+# -- the quick views and the full-run start (owner, 2026-11-19: "More views in quick mode") --------------------------------
+
+def split_quick_views(directions: Any, k: int, seed: int) -> np.ndarray:
+    """k held-out views spread over the directions: the views are sorted by their direction id, cut into k equal runs, and one
+    view is drawn from each run with a fixed seed. Sorted indices into the held-out views."""
+    d = np.asarray(directions, np.int64).reshape(-1)
+    n = d.size
+    if not 0 < int(k) <= n:
+        raise ValueError(f"cannot take {k} of {n} views")
+    order = np.argsort(d, kind="stable")
+    rng = np.random.default_rng(int(seed))
+    bounds = np.linspace(0, n, int(k) + 1).astype(np.int64)
+    picks = [int(order[rng.integers(lo, hi)]) for lo, hi in zip(bounds[:-1], bounds[1:])]
+    return np.sort(np.asarray(picks, np.int64))
+
+
+def full_start_problem(rate_written: bool, minutes: float, limit_min: float = ESTIMATE_LIMIT_MIN) -> Any:
+    """None when the full run may start. It refuses only when no measured rate exists (no quick timing stage finished, so no
+    estimate.json), or when the estimate is over the limit. A quick run whose control failed still wrote its rate."""
+    if not rate_written:
+        return ("NO MEASURED RATE: the full run is not started (a quick run must finish its timing stage first; it writes "
+                "estimate.json)")
+    return estimate_problem(minutes, limit_min)
+
+
 # -- the pins ---------------------------------------------------------------------------------------------------------------
 
 def pin_problems(pins: Mapping[str, str], digest_of: Any) -> Tuple[List[str], List[str]]:

@@ -150,8 +150,9 @@
   "state_sha256": "c608629a523164ee622ec411cf1231f4527a1f97e594dfc6fc4dc5cfce065e0c",
   "_comment": "Idea 148's COMPLETED full run (time and table fill seconds per mesh; 108 views, 256 picks, 7 arms, 20 rounds, warm-up 5). Read only: the full-run estimate scales its measured seconds (playground/164.../scripts/binned_core.py). Its table fills are one layout per mesh (82944 cells)."
  },
- "quick_views": 12,
- "quick_views_comment": "quick mode times the first 12 held-out views of T100k_1 with the full-run rounds (warm-up 5, 20 rounds, inner 512).",
+ "quick_views": 36,
+ "quick_views_comment": "quick mode times 36 held-out views of T100k_1, one drawn from each of 36 runs of the views sorted by direction (binned_core.split_quick_views, seed quick_seed); the control needs enough views for a steady A/A (owner, 2026-11-19).",
  "reported_arms_gated": "table_wide",
- "_source_comment": "source_runs.full is the ONLY source run: idea 140's full scene (state.json and idea 106's files, pinned). Quick mode takes one of its meshes (quick_mesh, T100k_1) with 12 held-out views; no quick output of any idea is read."
+ "_source_comment": "source_runs.full is the ONLY source run: idea 140's full scene (state.json and idea 106's files, pinned). Quick mode takes one of its meshes (quick_mesh, T100k_1) with 12 held-out views; no quick output of any idea is read.",
+ "quick_seed": 164
 }
