@@ -77,7 +77,8 @@ target_compile_definitions(nosp_x169_scene_shadow_tables PRIVATE
     PLATFORM_DESKTOP
     _CRT_SECURE_NO_WARNINGS)
 
-target_compile_options(nosp_x169_scene_shadow_tables PRIVATE /EHsc /O2 /Ob2 /DNDEBUG /W4 /permissive- /external:W0)
+# /arch:AVX2 for the sun pass's tuned kernel (copied from idea 162); no /fp:fast, no FMA contraction.
+target_compile_options(nosp_x169_scene_shadow_tables PRIVATE /EHsc /O2 /Ob2 /DNDEBUG /W4 /permissive- /external:W0 /arch:AVX2 /fp:precise)
 
 target_include_directories(nosp_x169_scene_shadow_tables PRIVATE
     "${CMAKE_CURRENT_SOURCE_DIR}/src"

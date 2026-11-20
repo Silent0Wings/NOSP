@@ -190,3 +190,19 @@ build_169_tool: PARTLY BUILT (last passing step 2)
 - Static check: no network or inference symbol in cpp/src (only a comment mentions ONNX).
 - Meshes file for the 169 tool: playground/169_scene_shadow_tables/configs/meshes_seed1337_notables.txt (168's list with table column -).
 - Not verified: any timing; flow; scene arms; mixed check; shadow-pixel check.
+
+## 12. Build status (2026-11-19, wave worker, steps 3 to 6)
+
+build_169_tool: BUILT (last passing step 6). Caveats in the list below.
+
+- Step 3, fill (GPU, untimed; 6 x 6 sub-samples, margin 1 cell, 200 random directions per mesh; reported, not gated):
+  - FILL_CHECK lines (wrongly_dropped_groups / of_visible_groups): T100k_1 9/72165 (worst, 0.0125 %), T100k_2 0/161563, T100k_3 2/36163, T250k_1 14/251298, T250k_2 12/238272, T250k_3 4/244132, T500k_1 23/345273, T500k_2 20/498951, T500k_3 9/357499.
+  - Fill seconds per mesh: 137, 169, 131, 284, 282, 274, 507, 543, 505; total about 2831 s (47 min), above the 25 to 40 min expected. No mesh took over 15 min.
+  - Tables: playground/_output/169_scene_shadow_tables/tables/<mesh>.sun.bin, magic X169SUN1, 256 cells.
+- Step 4, sun pass (scene mode): t145 and t147 and their camera tables removed. Arms shadow_all, grp_frustum_tuned, grp_frustum_tuned_b (A/A twin, adjacent, alternating), t_sun. Row per object recomputed every frame (lookups counted). Command rows uploaded before the timed loop; the draw count equals the row's own count. The tuned kernel is copied from winner 162 and built with /arch:AVX2 /fp:precise.
+- Step 5: MIXED_CHECK differing=0 (normal), differing=10 of 10 with --inject-other-mesh 1 (teeth shown, no rebuild needed: the injection is a runtime flag). SHADOW_CHECK, three suns, S10: shadow_all and grp_frustum_tuned 0 differing texels; t_sun 0.0000 %; wrongly dropped 0.0000 % for all three arms.
+- Step 6 smoke (S10, 8 frames, 1 repeat, sun 222.3910,51.3306, all four arms): stats written to playground/_output/169_scene_shadow_tables/smoke/smoke_S10_stats.csv. Owned groups 11515 of 35493. Drawn share against shadow_all: groups t_sun 65.1 %, grp_frustum_tuned 100 %; triangles t_sun 65.1 %, grp_frustum_tuned 100 %. The sun's frustum covers the whole scene box, so the grp test keeps everything. Wrongly dropped 0, hidden by other object 0. AVX2 vs scalar: 0 differing groups of 35493. The smoke's timings are not a result.
+- Sun directions (python random.Random(seed): az uniform 0-360, then el uniform 30-70): seed 1337 -> 222.3910,51.3306; seed 2024 -> 169.2327,59.1306; seed 7 -> 116.5798,36.0340.
+- Tool sha256: exe 1aace8494d19b0b822519c03f4aa306b179fc357593c783f8529fa3dec465fdb; source 73806d4db6d4145e3f6688fe5d4f32f5e804311aa6bfb0d570376caccf181f88.
+- Scene-mode command line (the flow will need this): nosp_x169_scene_shadow_tables.exe --mode scene --scene <S*.scene.txt> --path <S*.path.txt> --meshes playground/169_scene_shadow_tables/configs/meshes_sun_tables.txt --sun AZ,EL [--sun-motion DEG] [--res 4096] --arms shadow_all,grp_frustum_tuned,grp_frustum_tuned_b,t_sun --frames N --warmup W --repeats R --order-seed S --out <csv> --stats-out <csv>
+- Not verified or missing: no timed result (none asked for); scene_selfcheck (166's, kept) not run; the table fill rate is above the plan's estimate; the flow, tests and estimate are not written; the fill check uses one random seed (169) and 200 directions; the hidden-by-other count is 0 for the one smoke sun, which may be a property of this layout and was not checked on S40 or S160; the S40 and S160 scenes were not run at all.

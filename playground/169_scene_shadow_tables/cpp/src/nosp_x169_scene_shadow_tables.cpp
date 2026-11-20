@@ -54,6 +54,12 @@
 #include <utility>
 #if defined(_M_X64) || defined(__x86_64__)
 #include <emmintrin.h>  // SSE2 side test (idea 147's ClassifyGroups)
+#if defined(_MSC_VER)
+#include <intrin.h>
+#endif
+#if defined(__AVX2__)
+#include <immintrin.h>
+#endif
 #endif
 #include <map>
 #include <memory>
@@ -536,7 +542,7 @@ Args ParseArgs(int argc, char** argv) {
         "scene", "path", "arms", "frames", "repeats", "warmup", "frames", "order-seed", "out", "allow-battery",
         "meshes", "stats-out",
         "objects", "views", "kind", "ref-cam", "table", "count", "seed", "eyes", "inject-other-mesh",
-        "sun", "res", "scenes", "sub", "margin", "directions", "sun-motion" };
+        "sun", "suns", "res", "scenes", "sub", "margin", "directions", "sun-motion" };
     Args a;
     for (int i = 1; i < argc; ++i) {
         const std::string arg = argv[i];
@@ -1032,201 +1038,6 @@ int RunSceneSelfCheck() {
     return failures == 0 ? 0 : 1;
 }
 
-// ---- idea 168 (steps 2 and 3): stored tables and the object-frame key ------------------------------------------
-//
-// A stored table is idea 132's 288-key answer table of one mesh and seed (answers, 1 = draw the group), exported by
-// scripts/table_export.py. File: int32 magic, int32 K (288), int32 G (groups), uint8 rows[K * G], uint8 constant[G].
-// Key (idea 73's cell_band, as idea 132 serves it): cube cell of the direction (idea 65's cell_index with 4 x 4 cells
-// per face) * 3 + band, band = [0, 1, 2, 2, 2, 2][shell]. The direction is the eye in the mesh frame minus the rig
-// centre; the shell is the view's distance in units of R: the nearest of the scales 0.4, 0.6, 1, 2, 4, 8 on a LINEAR
-// scale, ties to the lower shell (idea 132's export rule: argmin of |d - scale|). Beyond 8 R the shell is 5 (band 2).
-
-constexpr std::int32_t kTableMagic = 0x38363154;  // "T168" as little-endian int32
-constexpr int kCellsPerSide = 4;
-constexpr int kShells = 6;
-constexpr int kBands = 3;
-constexpr int kBandOfShell[kShells] = { 0, 1, 2, 2, 2, 2 };
-constexpr double kShellScale[kShells] = { 0.4, 0.6, 1.0, 2.0, 4.0, 8.0 };
-
-struct StoredTable {
-    std::uint32_t keys = 0;
-    std::uint32_t groups = 0;
-    std::vector<std::uint8_t> rows;      ///< keys x groups, row-major, 1 = draw the group
-    std::vector<std::uint8_t> constant;  ///< groups: the any-view-keeps row (not used by a key of the table)
-};
-
-StoredTable ReadStoredTable(const std::string& path) {
-    const std::vector<char> raw = ReadBytes(path);
-    if (raw.size() < 12) Fail("stored table too short: " + path);
-    std::int32_t head[3] = { 0, 0, 0 };
-    std::memcpy(head, raw.data(), 12);
-    if (head[0] != kTableMagic) Fail("not a stored table (bad magic): " + path);
-    if (head[1] < 1 || head[2] < 1) Fail("stored table without keys or groups: " + path);
-    StoredTable t;
-    t.keys = static_cast<std::uint32_t>(head[1]);
-    t.groups = static_cast<std::uint32_t>(head[2]);
-    const std::size_t rowBytes = std::size_t{ t.keys } * t.groups;
-    if (raw.size() != 12 + rowBytes + t.groups) Fail("stored table size does not match its header: " + path);
-    t.rows.resize(rowBytes);
-    t.constant.resize(t.groups);
-    std::memcpy(t.rows.data(), raw.data() + 12, rowBytes);
-    std::memcpy(t.constant.data(), raw.data() + 12 + rowBytes, t.groups);
-    for (const std::uint8_t v : t.rows) if (v > 1) Fail("stored table rows must be 0 or 1: " + path);
-    for (const std::uint8_t v : t.constant) if (v > 1) Fail("stored table constant must be 0 or 1: " + path);
-    return t;
-}
-
-/// Idea 65's cell_index (4 x 4 per face) of one direction, in double and in numpy's order of operations.
-int TableCell(double x, double y, double z) {
-    const double c[3] = { x, y, z };
-    int axis = 0;
-    for (int i = 1; i < 3; ++i) if (std::fabs(c[i]) > std::fabs(c[axis])) axis = i;  // first of equal maxima
-    const int negative = c[axis] < 0.0 ? 1 : 0;
-    const double dominant = std::fabs(c[axis]);
-    const auto side = [&](int k) {
-        const int v = static_cast<int>(std::floor((c[k] / dominant + 1.0) * 0.5 * kCellsPerSide));
-        return std::clamp(v, 0, kCellsPerSide - 1);
-    };
-    const int u = side((axis + 1) % 3), v = side((axis + 2) % 3);
-    return (axis * 2 + negative) * kCellsPerSide * kCellsPerSide + u * kCellsPerSide + v;
-}
-
-/// The shell (0..5) of a distance in units of R: the nearest scale on a linear scale, the first of equal gaps (as numpy's
-/// argmin in idea 132's export). Breakpoints are the midpoints of neighbouring scales: 0.5, 0.8, 1.5, 3, 6 R.
-int TableShellOfRatio(double ratio) {
-    if (!(ratio >= 0.0) || !std::isfinite(ratio)) Fail("distance ratio must be a finite number >= 0");
-    int best = 0;
-    double bestGap = std::fabs(ratio - kShellScale[0]);
-    for (int s = 1; s < kShells; ++s) {
-        const double gap = std::fabs(ratio - kShellScale[s]);
-        if (gap < bestGap) { best = s; bestGap = gap; }
-    }
-    return best;
-}
-
-/// Lookups whose distance lies beyond the last scale (8 R): they are served by the outermost band (counted, reported).
-std::uint64_t gRowsBeyondLastBand = 0;
-
-/// The table key of a view: cell x 3 + band of its shell.
-std::uint32_t TableKey(double x, double y, double z, int shell) {
-    if (shell < 0 || shell >= kShells) Fail("shell must be 0..5");
-    return static_cast<std::uint32_t>(TableCell(x, y, z) * kBands + kBandOfShell[shell]);
-}
-
-/// The row a key serves. A key outside the table is an error, never a silent fallback.
-const std::uint8_t* TableRow(const StoredTable& t, std::uint32_t key) {
-    if (key >= t.keys) Fail("table key outside the table");
-    return t.rows.data() + std::size_t{ key } * t.groups;
-}
-
-/// Writes the selfcheck outputs for a list of views: PREFIX_keys.txt (one key per line), PREFIX_rows.bin (views x G
-/// uint8, the rows as the tool reads them) and PREFIX_parts.txt (per view, the drawn group ids, space separated).
-void WriteTableOutputs(const std::string& prefix, const StoredTable& t, const std::vector<std::uint32_t>& keys) {
-    std::string keyText, partText;
-    std::vector<std::uint8_t> rowBytes;
-    rowBytes.reserve(keys.size() * t.groups);
-    for (const std::uint32_t k : keys) {
-        keyText += std::to_string(k) + "\n";
-        const std::uint8_t* row = TableRow(t, k);
-        rowBytes.insert(rowBytes.end(), row, row + t.groups);
-        for (std::uint32_t g = 0; g < t.groups; ++g) if (row[g] != 0) partText += std::to_string(g) + " ";
-        partText += "\n";
-    }
-    WriteBytes(prefix + "_keys.txt", keyText.data(), keyText.size());
-    WriteBytes(prefix + "_rows.bin", rowBytes.data(), rowBytes.size());
-    WriteBytes(prefix + "_parts.txt", partText.data(), partText.size());
-}
-
-/// A view of a views CSV: the direction in the mesh frame (not normalised), the view's shell 0..5.
-struct TableView {
-    double x = 0, y = 0, z = 0;
-    int shell = 0;
-};
-
-std::vector<TableView> ReadTableViews(const std::string& path) {
-    std::ifstream in(path);
-    if (!in) Fail("cannot read views " + path);
-    std::vector<TableView> out;
-    std::string line;
-    while (std::getline(in, line)) {
-        std::istringstream ss(line);
-        TableView v;
-        if (!(ss >> v.x >> v.y >> v.z >> v.shell)) continue;
-        out.push_back(v);
-    }
-    if (out.empty()) Fail("views file has no lines: " + path);
-    return out;
-}
-
-/// --mode table_selfcheck --table FILE --views CSV --out PREFIX. Writes the rows the tool looks up for each view, and
-/// checks the built-in key rules: the distance bands (0.2 to 60 R), the face rule and the table's 288 keys.
-int RunTableSelfCheck(const Args& a) {
-    int failures = 0;
-    const auto expect = [&failures](bool ok, const char* what) {
-        if (!ok) {
-            ++failures;
-            std::fprintf(stderr, "%s table self-check FAILED: %s\n", kTag, what);
-        }
-    };
-    const auto bandOfRatio = [](double r) { return kBandOfShell[TableShellOfRatio(r)]; };
-    expect(bandOfRatio(0.2) == 0 && bandOfRatio(0.4) == 0, "0.2 R and 0.4 R are band 0");
-    expect(bandOfRatio(0.6) == 1, "0.6 R is band 1");
-    expect(bandOfRatio(1.0) == 2 && bandOfRatio(2.0) == 2 && bandOfRatio(8.0) == 2, "1, 2 and 8 R are band 2");
-    expect(bandOfRatio(20.0) == 2 && bandOfRatio(60.0) == 2, "20 R and 60 R are band 2");
-    // The breakpoints of idea 132's rule (linear midpoints): band 0 up to 0.5 R, band 1 up to 0.8 R, band 2 from there.
-    expect(bandOfRatio(0.49) == 0 && bandOfRatio(0.51) == 1, "the band 0 / band 1 breakpoint is 0.5 R");
-    expect(bandOfRatio(0.79) == 1 && bandOfRatio(0.81) == 2, "the band 1 / band 2 breakpoint is 0.8 R");
-    expect(bandOfRatio(0.3) == 0 && bandOfRatio(0.7) == 1 && bandOfRatio(1.2) == 2 && bandOfRatio(5.0) == 2,
-           "a few more distances: 0.3 R band 0, 0.7 R band 1, 1.2 R and 5 R band 2");
-    // 100,000 seeded distances (0.001 to 100 R) against the argmin reference, away from the breakpoints (ties there are
-    // float-dependent in both forms and are not counted). Distances beyond 8 R count as lookups beyond the last band.
-    std::uint64_t rulesDiffer = 0, beyond = 0;
-    std::uint32_t seed = 12345u;
-    const double centre[kShells] = { 0.4, 0.6, 1.0, 2.0, 4.0, 8.0 };
-    for (int i = 0; i < 100000; ++i) {
-        seed = seed * 1664525u + 1013904223u;
-        const double r = 0.001 + 99.999 * (static_cast<double>(seed >> 8) / 16777216.0);
-        if (std::fabs(r - 0.5) < 1e-9 || std::fabs(r - 0.8) < 1e-9) continue;
-        int ref = 0;
-        for (int s = 1; s < kShells; ++s) if (std::fabs(r - centre[s]) < std::fabs(r - centre[ref])) ref = s;
-        if (kBandOfShell[ref] != bandOfRatio(r)) ++rulesDiffer;
-        if (r > 8.0) ++beyond;
-    }
-    expect(rulesDiffer == 0, "the band of 100,000 seeded distances equals the argmin reference of idea 132");
-    std::printf("%s distance rule: 100000 seeded distances, %llu differing bands, %llu beyond 8 R\n", kTag,
-                static_cast<unsigned long long>(rulesDiffer), static_cast<unsigned long long>(beyond));
-    // Face rule: a tie between two axes goes to the first axis (x); the sign picks the face of that axis.
-    expect(TableCell(1.0, 1.0, 0.0) / 16 == 0, "a tie between x and y goes to x");
-    expect(TableCell(0.0, 0.0, 1.0) / 16 == 4 && TableCell(0.0, 0.0, -1.0) / 16 == 5, "z faces: +z is 4, -z is 5");
-
-    const StoredTable t = ReadStoredTable(a.Str("table"));
-    expect(t.keys == 288, "a stored table of idea 132 has 288 keys");
-    const std::vector<TableView> views = ReadTableViews(a.Str("views"));
-    std::vector<std::uint32_t> keys;
-    keys.reserve(views.size());
-    for (const TableView& v : views) keys.push_back(TableKey(v.x, v.y, v.z, v.shell));
-    for (const std::uint32_t k : keys) expect(k < t.keys, "a view key is inside the table");
-    WriteTableOutputs(a.Str("out"), t, keys);
-    std::printf("%s table self-check: keys %u, groups %u, views %zu, failures %d\n", kTag, t.keys, t.groups, views.size(),
-                failures);
-    return failures == 0 ? 0 : 1;
-}
-
-/// The key of an eye given in the mesh frame relative to the rig centre: its direction (cube cell) and its distance in
-/// units of R (shell, then band). A distance of zero is an error (a camera cannot sit on the rig centre).
-std::uint32_t EyeKey(const double rel[3], double unit) {
-    const double dist = std::sqrt(rel[0] * rel[0] + rel[1] * rel[1] + rel[2] * rel[2]);
-    if (dist / unit > kShellScale[kShells - 1]) ++gRowsBeyondLastBand;
-    return TableKey(rel[0], rel[1], rel[2], TableShellOfRatio(dist / unit));
-}
-
-// ---- idea 167 (steps b and c): per-object part decisions in a scene -------------------------------------------
-//
-// An object is a rigid copy of one mesh: model = [R t], R a rotation about the up axis (the layout's yaw). Its part
-// decision uses the camera in the OBJECT's frame:
-//   eye_o = R^T (eye - t),  target_o = R^T (target - t),  up_o = R^T up.
-// The mesh's parts and index buffers are shared by its copies (read only). The table arms keep no state per object.
-
 /// A rigid transform of an object: a world point is R p + t of its object point p.
 struct Affine {
     float r[3][3]{};
@@ -1382,1506 +1193,12 @@ Cam PathCam(const std::array<float, 6>& f) {
     return c;
 }
 
-// ---- idea 168 (step 4b): arm t145, one stored table per mesh. The table arm draws each object from its row only.
-
-// ---- idea 168 (step 4c): arm t147, idea 147's normal bins inside the kept groups of the table row ---------------------
-// The bin code is idea 147's tool (its lines 600-965), ported: 6 bins by the dominant axis and sign of each triangle's
-// normal (147's gate: bins 6, open components always drawn), the cones on bounding spheres, the SSE2 side test, and the
-// range walk. Here the groups and the triangle order are this tool's (the same as its 149 mesh), and the binned index
-// buffer is built once per mesh. A kept group is drawn as its bins that are not wholly back-facing for the object-frame
-// eye, plus its always-drawn tail; an all-front group as a whole; an all-back group as its tail only.
-
-constexpr double kConePadRad = 1.0e-3;    ///< every cone half-angle grows by this (0.057 degrees)
-constexpr double kConeMinCos = 0.02;      ///< a padded cone wider than about 88.85 degrees can never be all-back
-constexpr double kSpherePadRel = 1.0e-5;  ///< every sphere radius grows by this share
-constexpr float kSideMarginRel = 1.0e-5f; ///< a side test must clear zero by this share of |x| + y + r
-constexpr std::uint8_t kSideBack = 0;     ///< every triangle of the cone is back-facing for the eye
-constexpr std::uint8_t kSideFront = 1;    ///< every triangle of the cone is front-facing for the eye
-constexpr std::uint8_t kSideMixed = 2;    ///< not proven either way
-
-/// A normal cone on a bounding sphere (147's BinCone). The default cone can never be all-back or all-front.
-struct BinCone {
-    float cx = 0.0f, cy = 0.0f, cz = 0.0f;
-    float ax = 0.0f, ay = 0.0f, az = 1.0f;
-    float cosT = 0.0f, sinT = 1.0f;
-    float r = std::numeric_limits<float>::infinity();
-};
-
-/// The side of the eye for every triangle of a cone (147's ConeSide, the same operation order as ClassifyGroups).
-inline std::uint8_t ConeSide(const BinCone& c, float ex, float ey, float ez) noexcept {
-    const float dx = ex - c.cx;
-    const float dy = ey - c.cy;
-    const float dz = ez - c.cz;
-    const float x = (c.ax * dx + c.ay * dy) + c.az * dz;
-    const float px = dx - x * c.ax;
-    const float py = dy - x * c.ay;
-    const float pz = dz - x * c.az;
-    const float y = std::sqrt((px * px + py * py) + pz * pz);
-    const float xc = x * c.cosT;
-    const float ys = y * c.sinT;
-    const float m = kSideMarginRel * ((std::fabs(x) + y) + c.r);
-    if ((xc + ys) + c.r < -m) return kSideBack;
-    if ((xc - ys) - c.r > m) return kSideFront;
-    return kSideMixed;
-}
-
-/// The cones as nine float arrays (structure of arrays, padded with default cones to a multiple of 4).
-struct ConeTable {
-    std::vector<float> cx, cy, cz, ax, ay, az, cosT, sinT, r;
-    std::size_t count = 0;  ///< real cones; the arrays hold Padded() entries
-
-    void Push(const BinCone& c) {
-        cx.push_back(c.cx); cy.push_back(c.cy); cz.push_back(c.cz);
-        ax.push_back(c.ax); ay.push_back(c.ay); az.push_back(c.az);
-        cosT.push_back(c.cosT); sinT.push_back(c.sinT); r.push_back(c.r);
-    }
-    void Finish() {
-        count = cx.size();
-        while (cx.size() % 4 != 0) Push(BinCone{});
-    }
-    [[nodiscard]] std::size_t Padded() const noexcept { return cx.size(); }
-    [[nodiscard]] BinCone At(std::size_t i) const noexcept {
-        BinCone c;
-        c.cx = cx[i]; c.cy = cy[i]; c.cz = cz[i];
-        c.ax = ax[i]; c.ay = ay[i]; c.az = az[i];
-        c.cosT = cosT[i]; c.sinT = sinT[i]; c.r = r[i];
-        return c;
-    }
-};
-
-/// ConeSide of every cone of t for the eye, one byte per cone into out (t.Padded() bytes). SSE2, 4 cones per step.
-void ClassifyGroups(const ConeTable& t, float ex, float ey, float ez, std::uint8_t* out) noexcept {
-    const std::size_t n = t.Padded();
-#if defined(_M_X64) || defined(__x86_64__)
-    const __m128 vex = _mm_set1_ps(ex);
-    const __m128 vey = _mm_set1_ps(ey);
-    const __m128 vez = _mm_set1_ps(ez);
-    const __m128 margin = _mm_set1_ps(kSideMarginRel);
-    const __m128 absMask = _mm_castsi128_ps(_mm_set1_epi32(0x7fffffff));
-    const __m128 signMask = _mm_castsi128_ps(_mm_set1_epi32(static_cast<int>(0x80000000u)));
-    const __m128i one = _mm_set1_epi32(1);
-    const __m128i two = _mm_set1_epi32(2);
-    for (std::size_t i = 0; i < n; i += 4) {
-        const __m128 ax = _mm_loadu_ps(t.ax.data() + i);
-        const __m128 ay = _mm_loadu_ps(t.ay.data() + i);
-        const __m128 az = _mm_loadu_ps(t.az.data() + i);
-        const __m128 r = _mm_loadu_ps(t.r.data() + i);
-        const __m128 dx = _mm_sub_ps(vex, _mm_loadu_ps(t.cx.data() + i));
-        const __m128 dy = _mm_sub_ps(vey, _mm_loadu_ps(t.cy.data() + i));
-        const __m128 dz = _mm_sub_ps(vez, _mm_loadu_ps(t.cz.data() + i));
-        const __m128 x = _mm_add_ps(_mm_add_ps(_mm_mul_ps(ax, dx), _mm_mul_ps(ay, dy)), _mm_mul_ps(az, dz));
-        const __m128 px = _mm_sub_ps(dx, _mm_mul_ps(x, ax));
-        const __m128 py = _mm_sub_ps(dy, _mm_mul_ps(x, ay));
-        const __m128 pz = _mm_sub_ps(dz, _mm_mul_ps(x, az));
-        const __m128 y = _mm_sqrt_ps(_mm_add_ps(_mm_add_ps(_mm_mul_ps(px, px), _mm_mul_ps(py, py)), _mm_mul_ps(pz, pz)));
-        const __m128 xc = _mm_mul_ps(x, _mm_loadu_ps(t.cosT.data() + i));
-        const __m128 ys = _mm_mul_ps(y, _mm_loadu_ps(t.sinT.data() + i));
-        const __m128 m = _mm_mul_ps(margin, _mm_add_ps(_mm_add_ps(_mm_and_ps(x, absMask), y), r));
-        const __m128 back = _mm_cmplt_ps(_mm_add_ps(_mm_add_ps(xc, ys), r), _mm_xor_ps(m, signMask));
-        const __m128 front = _mm_cmpgt_ps(_mm_sub_ps(_mm_sub_ps(xc, ys), r), m);
-        // back -> 0, else front -> 1, else 2
-        const __m128i cls = _mm_andnot_si128(_mm_castps_si128(back),
-                                             _mm_sub_epi32(two, _mm_and_si128(_mm_castps_si128(front), one)));
-        const __m128i p16 = _mm_packs_epi32(cls, cls);
-        const __m128i p8 = _mm_packus_epi16(p16, p16);
-        const int packed = _mm_cvtsi128_si32(p8);
-        std::memcpy(out + i, &packed, 4);
-    }
-#else
-    for (std::size_t i = 0; i < n; ++i) out[i] = ConeSide(t.At(i), ex, ey, ez);
-#endif
-}
-
-/// The unit normal of a triangle in double, cross(v1 - v0, v2 - v0). False for a degenerate triangle.
-bool UnitNormal(const Triangle& t, double& nx, double& ny, double& nz) noexcept {
-    const double e1x = static_cast<double>(t.v1.x) - t.v0.x;
-    const double e1y = static_cast<double>(t.v1.y) - t.v0.y;
-    const double e1z = static_cast<double>(t.v1.z) - t.v0.z;
-    const double e2x = static_cast<double>(t.v2.x) - t.v0.x;
-    const double e2y = static_cast<double>(t.v2.y) - t.v0.y;
-    const double e2z = static_cast<double>(t.v2.z) - t.v0.z;
-    const double cx = e1y * e2z - e1z * e2y;
-    const double cy = e1z * e2x - e1x * e2z;
-    const double cz = e1x * e2y - e1y * e2x;
-    const double len = std::sqrt(cx * cx + cy * cy + cz * cz);
-    if (!(len > 0.0) || !std::isfinite(len)) return false;
-    nx = cx / len;
-    ny = cy / len;
-    nz = cz / len;
-    return true;
-}
-
-/// The normal bin of a unit normal for k bins: 6 = the dominant axis and its sign (ties to the lower axis).
-std::uint32_t BinOf(double nx, double ny, double nz, std::uint32_t k) noexcept {
-    if (k == 6) {
-        const double ax = std::fabs(nx);
-        const double ay = std::fabs(ny);
-        const double az = std::fabs(nz);
-        if (ax >= ay && ax >= az) return nx < 0.0 ? 1u : 0u;
-        if (ay >= az) return ny < 0.0 ? 3u : 2u;
-        return nz < 0.0 ? 5u : 4u;
-    }
-    return 0;
-}
-
-/// The padded cone and sphere of the triangles ids (147's MakeCone). The default (never) cone when no usable axis or
-/// the padded cone is wider than kConeMinCos allows.
-BinCone MakeCone(std::span<const Triangle> tris, std::span<const std::uint32_t> ids) {
-    const BinCone never;
-    if (ids.empty()) return never;
-    double sx = 0.0, sy = 0.0, sz = 0.0;
-    double lo[3] = { std::numeric_limits<double>::max(), std::numeric_limits<double>::max(), std::numeric_limits<double>::max() };
-    double hi[3] = { -lo[0], -lo[1], -lo[2] };
-    for (const std::uint32_t t : ids) {
-        double nx = 0.0, ny = 0.0, nz = 0.0;
-        if (!UnitNormal(tris[t], nx, ny, nz)) return never;
-        sx += nx;
-        sy += ny;
-        sz += nz;
-        for (const Vector3& v : { tris[t].v0, tris[t].v1, tris[t].v2 }) {
-            const double q[3] = { v.x, v.y, v.z };
-            for (int k = 0; k < 3; ++k) {
-                lo[k] = std::min(lo[k], q[k]);
-                hi[k] = std::max(hi[k], q[k]);
-            }
-        }
-    }
-    const double len = std::sqrt(sx * sx + sy * sy + sz * sz);
-    if (!(len > 1.0e-9)) return never;
-    BinCone c;
-    c.ax = static_cast<float>(sx / len);
-    c.ay = static_cast<float>(sy / len);
-    c.az = static_cast<float>(sz / len);
-    const double fx = c.ax, fy = c.ay, fz = c.az;
-    const double flen = std::sqrt(fx * fx + fy * fy + fz * fz);
-    if (!(flen > 0.5)) return never;
-    double minDot = 1.0;
-    for (const std::uint32_t t : ids) {
-        double nx = 0.0, ny = 0.0, nz = 0.0;
-        if (!UnitNormal(tris[t], nx, ny, nz)) return never;
-        minDot = std::min(minDot, (fx * nx + fy * ny + fz * nz) / flen);
-    }
-    minDot = std::min(1.0, minDot);
-    const double sinMin = std::sqrt(std::max(0.0, 1.0 - minDot * minDot));
-    const double cosT = minDot * std::cos(kConePadRad) - sinMin * std::sin(kConePadRad);
-    if (!(cosT >= kConeMinCos)) return never;
-    c.cosT = static_cast<float>(cosT);
-    c.sinT = static_cast<float>(std::sqrt(std::max(0.0, 1.0 - cosT * cosT)));
-    c.cx = static_cast<float>(0.5 * (lo[0] + hi[0]));
-    c.cy = static_cast<float>(0.5 * (lo[1] + hi[1]));
-    c.cz = static_cast<float>(0.5 * (lo[2] + hi[2]));
-    double far2 = 0.0;
-    for (const std::uint32_t t : ids) {
-        for (const Vector3& v : { tris[t].v0, tris[t].v1, tris[t].v2 }) {
-            const double qx = static_cast<double>(v.x) - c.cx;
-            const double qy = static_cast<double>(v.y) - c.cy;
-            const double qz = static_cast<double>(v.z) - c.cz;
-            far2 = std::max(far2, qx * qx + qy * qy + qz * qz);
-        }
-    }
-    c.r = std::nextafter(static_cast<float>(std::sqrt(far2) * (1.0 + kSpherePadRel)), std::numeric_limits<float>::infinity());
-    return c;
-}
-
-/// One cullable bin of a group: its cone and its index range in the binned buffer.
-struct BinEntry {
-    BinCone cone;
-    std::uint32_t firstIndex = 0;
-    std::uint32_t indexCount = 0;
-};
-
-/// One group of the binned buffer: its whole range (the group's block of the mesh, unchanged), its cullable bins
-/// [binBegin, binEnd) in bin order, then its always-drawn tail (tailCount may be 0).
-struct GroupWalk {
-    std::uint32_t firstIndex = 0;
-    std::uint32_t indexCount = 0;
-    std::uint32_t binBegin = 0;
-    std::uint32_t binEnd = 0;
-    std::uint32_t tailFirst = 0;
-    std::uint32_t tailCount = 0;
-};
-
-/// The binned order and its tables, built once per mesh.
-struct BinLayout {
-    std::vector<std::uint32_t> order;  ///< per triangle of the binned buffer, the triangle's id (this tool's triangle ids)
-    std::vector<GroupWalk> walk;       ///< per group
-    std::vector<BinEntry> bins;        ///< the non-empty cullable bins, group by group
-    ConeTable groupCone;               ///< per group, the cone of its cullable triangles
-    std::size_t alwaysTriangles = 0;   ///< triangles in always-drawn tails (degenerate or open components)
-};
-
-/// Sorts every group's triangles by normal bin (k = 6, BinOf), ascending triangle id inside a bin, the always-drawn ones
-/// (degenerate, and the triangles of open components: openAlways) last. A group keeps its block of the buffer.
-BinLayout BuildBinLayout(std::span<const Triangle> tris, std::span<const std::uint32_t> groupOf, std::size_t groupCount,
-                         const std::vector<PartGpu>& parts, std::span<const std::uint8_t> closedTriangle, std::uint32_t k,
-                         bool openAlways) {
-    BinLayout out;
-    std::vector<std::vector<std::uint32_t>> members(groupCount);
-    for (std::uint32_t t = 0; t < tris.size(); ++t) members[groupOf[t]].push_back(t);
-    std::vector<std::vector<std::uint32_t>> bucket(static_cast<std::size_t>(k) + 1);
-    std::vector<std::uint32_t> ids;
-    std::vector<std::uint32_t> groupIds;
-    out.walk.reserve(groupCount);
-    for (std::size_t g = 0; g < groupCount; ++g) {
-        for (auto& b : bucket) b.clear();
-        for (const std::uint32_t t : members[g]) {
-            double nx = 0.0, ny = 0.0, nz = 0.0;
-            const bool usable = UnitNormal(tris[t], nx, ny, nz);
-            const bool always = !usable || (openAlways && closedTriangle[t] == 0);
-            bucket[always ? k : BinOf(nx, ny, nz, k)].push_back(t);
-        }
-        GroupWalk w;
-        w.firstIndex = parts[g].first;
-        w.indexCount = parts[g].count;
-        w.binBegin = static_cast<std::uint32_t>(out.bins.size());
-        groupIds.clear();
-        for (std::uint32_t b = 0; b < k; ++b) {
-            if (bucket[b].empty()) continue;
-            groupIds.insert(groupIds.end(), bucket[b].begin(), bucket[b].end());
-            BinEntry e;
-            e.cone = MakeCone(tris, bucket[b]);
-            e.firstIndex = 3 * static_cast<std::uint32_t>(out.order.size());
-            e.indexCount = 3 * static_cast<std::uint32_t>(bucket[b].size());
-            out.bins.push_back(e);
-            out.order.insert(out.order.end(), bucket[b].begin(), bucket[b].end());
-        }
-        w.binEnd = static_cast<std::uint32_t>(out.bins.size());
-        w.tailFirst = 3 * static_cast<std::uint32_t>(out.order.size());
-        w.tailCount = 3 * static_cast<std::uint32_t>(bucket[k].size());
-        out.alwaysTriangles += bucket[k].size();
-        out.order.insert(out.order.end(), bucket[k].begin(), bucket[k].end());
-        out.groupCone.Push(MakeCone(tris, groupIds));
-        out.walk.push_back(w);
-    }
-    out.groupCone.Finish();
-    return out;
-}
-
-/// Per-object storage of a bins object, sized once: the groups' classes and the draw ranges (glMultiDrawElements' arrays).
-struct BinScratch {
-    std::vector<std::uint8_t> side;
-    std::vector<int> counts;
-    std::vector<const void*> offsets;
-
-    void Reserve(const BinLayout& l) {
-        side.assign(l.groupCone.Padded(), kSideMixed);
-        counts.assign(l.bins.size() + l.walk.size() + 1, 0);
-        offsets.assign(l.bins.size() + l.walk.size() + 1, nullptr);
-    }
-};
-
-/// The per-frame bin test (147's BuildBinRanges): classes every group for the eye, then walks the groups keep marks 1.
-/// An all-front group is its whole block; an all-back group only its tail; a mixed group each bin that is not all-back,
-/// then its tail. Adjacent ranges are merged. Fills s.counts / s.offsets and returns the number of ranges.
-std::size_t BuildBinRanges(const BinLayout& l, std::span<const std::uint8_t> keep, V3 eye, BinScratch& s) noexcept {
-    ClassifyGroups(l.groupCone, eye.x, eye.y, eye.z, s.side.data());
-    int* const counts = s.counts.data();
-    const void** const offsets = s.offsets.data();
-    const GroupWalk* const walk = l.walk.data();
-    const BinEntry* const bins = l.bins.data();
-    const std::uint8_t* const side = s.side.data();
-    std::size_t n = 0;
-    std::uint32_t runFirst = 0;
-    std::uint32_t runCount = 0;  // 0 = no open run
-    const auto emit = [&](std::uint32_t first, std::uint32_t count) noexcept {
-        if (runCount != 0 && runFirst + runCount == first) {
-            runCount += count;
-            return;
-        }
-        if (runCount != 0) {
-            counts[n] = static_cast<int>(runCount);
-            offsets[n] = reinterpret_cast<const void*>(static_cast<std::uintptr_t>(runFirst) * sizeof(std::uint32_t));
-            ++n;
-        }
-        runFirst = first;
-        runCount = count;
-    };
-    const std::size_t groupCount = l.walk.size();
-    for (std::size_t g = 0; g < groupCount; ++g) {
-        if (keep[g] == 0) continue;
-        const GroupWalk& w = walk[g];
-        const std::uint8_t cls = side[g];
-        if (cls == kSideFront) {
-            emit(w.firstIndex, w.indexCount);
-            continue;
-        }
-        if (cls == kSideMixed) {
-            if (w.binEnd - w.binBegin == 1) {
-                emit(bins[w.binBegin].firstIndex, bins[w.binBegin].indexCount);
-            } else {
-                for (std::uint32_t b = w.binBegin; b < w.binEnd; ++b) {
-                    if (ConeSide(bins[b].cone, eye.x, eye.y, eye.z) != kSideBack) emit(bins[b].firstIndex, bins[b].indexCount);
-                }
-            }
-        }
-        if (w.tailCount != 0) emit(w.tailFirst, w.tailCount);
-    }
-    if (runCount != 0) {
-        counts[n] = static_cast<int>(runCount);
-        offsets[n] = reinterpret_cast<const void*>(static_cast<std::uintptr_t>(runFirst) * sizeof(std::uint32_t));
-        ++n;
-    }
-    return n;
-}
-
-/// One mesh of the scene for the table arm: its 149 Scene (draw program, parts, index ranges), its stored table, and the
-/// indirect command lists of its 288 rows, uploaded once before the timed loop. A frame only selects a row.
-struct TableMesh {
-    std::unique_ptr<Scene> sc;
-    StoredTable table;
-    GLuint cmdBuf = 0, counterBuf = 0;
-    std::vector<std::uint32_t> cmds;      ///< host copy of the command lists, 5 uint per command (cull.comp's layout)
-    std::vector<std::uint32_t> rowBase;   ///< per key: its first command
-    std::vector<std::uint32_t> rowCount;  ///< per key: its commands (merged runs of kept groups)
-    std::vector<std::uint32_t> rowParts;  ///< per key: its kept groups
-    std::vector<std::uint64_t> rowTris;   ///< per key: its triangles
-    BinLayout bins;                       ///< idea 147's normal bins of the mesh (the bins arm)
-    std::vector<std::uint32_t> binIdx;    ///< the binned index buffer (welded vertex ids, 3 per triangle)
-    std::vector<std::uint32_t> binDraw;   ///< per binned triangle: its draw position (the id copy of the drawn-pixel check)
-    GLuint binVao = 0, binEbo = 0;
-    V3 rig;
-    float unit = 1.0f;
-};
-
-using TableMeshList = std::vector<std::unique_ptr<TableMesh>>;
-
-/// Builds the command list of every row: one command per run of consecutive kept groups. The parts of a mesh are
-/// contiguous in its index buffer (BuildMesh orders them), so a run is one command: first index and index count.
-/// The lists go to two GL buffers: the commands (indirect) and one count per key (parameter buffer).
-void BuildTableRows(TableMesh& tm) {
-    const Scene& sc = *tm.sc;
-    const StoredTable& t = tm.table;
-    if (t.groups != sc.partCount) {
-        Fail("stored table has " + std::to_string(t.groups) + " groups, the mesh has " + std::to_string(sc.partCount));
-    }
-    const std::vector<PartGpu>& parts = sc.mesh.parts;
-    for (std::uint32_t g = 0; g + 1 < sc.partCount; ++g) {
-        if (parts[g + 1].first != parts[g].first + parts[g].count) Fail("the parts of a mesh are not contiguous");
-    }
-    tm.cmds.clear();
-    tm.rowBase.assign(t.keys, 0);
-    tm.rowCount.assign(t.keys, 0);
-    tm.rowParts.assign(t.keys, 0);
-    tm.rowTris.assign(t.keys, 0);
-    for (std::uint32_t k = 0; k < t.keys; ++k) {
-        const std::uint8_t* row = TableRow(t, k);
-        tm.rowBase[k] = static_cast<std::uint32_t>(tm.cmds.size() / 5);
-        std::uint32_t g = 0;
-        std::uint64_t indices = 0;
-        while (g < sc.partCount) {
-            if (row[g] == 0) { ++g; continue; }
-            const std::uint32_t first = g;
-            std::uint32_t count = 0;
-            while (g < sc.partCount && row[g] != 0) {
-                count += parts[g].count;
-                ++tm.rowParts[k];
-                ++g;
-            }
-            tm.cmds.insert(tm.cmds.end(), { count, 1u, parts[first].first, 0u, first });
-            ++tm.rowCount[k];
-            indices += count;
-        }
-        tm.rowTris[k] = indices / 3;
-    }
-    tm.cmdBuf = MakeBuffer(kIndirectBuffer, tm.cmds.size() * 4, tm.cmds.data(), kStaticDraw);
-    tm.counterBuf = MakeBuffer(kParameterBuffer, std::size_t{ t.keys } * 4, tm.rowCount.data(), kStaticDraw);
-}
-
-/// The binned index buffer of a table mesh: its groups' triangles in BinLayout order, with the welded vertex ids of the
-/// mesh (the same vertices as the 149 Scene). Its own VAO on the scene's position buffer.
-void BuildBins(TableMesh& tm, std::span<const Triangle> tris, std::span<const std::uint32_t> groupOf,
-               std::span<const std::uint8_t> closedTriangle) {
-    const Scene& sc = *tm.sc;
-    const std::vector<PartGpu>& parts = sc.mesh.parts;
-    // Draw position of each triangle: the same stable order by group as BuildMesh.
-    std::vector<std::uint32_t> cursor(parts.size()), posOf(tris.size());
-    for (std::size_t g = 0; g < parts.size(); ++g) cursor[g] = parts[g].first / 3;
-    for (std::uint32_t t = 0; t < tris.size(); ++t) posOf[t] = cursor[groupOf[t]]++;
-    tm.bins = BuildBinLayout(tris, groupOf, parts.size(), parts, closedTriangle, 6, true);
-    tm.binIdx.clear();
-    tm.binIdx.reserve(3 * tris.size());
-    tm.binDraw.clear();
-    tm.binDraw.reserve(tris.size());
-    for (const std::uint32_t t : tm.bins.order) {
-        const std::uint32_t d = posOf[t];
-        tm.binDraw.push_back(d);
-        for (int c = 0; c < 3; ++c) tm.binIdx.push_back(sc.mesh.indices[3 * std::size_t{ d } + c]);
-    }
-    if (tm.binIdx.size() != 3 * tris.size()) Fail("the binned buffer lost triangles");
-    gl.BindVertexArray(0);
-    gl.GenVertexArrays(1, &tm.binVao);
-    gl.BindVertexArray(tm.binVao);
-    gl.BindBuffer(kArrayBuffer, sc.posBuf);
-    gl.VertexAttribPointer(0, 3, kFloat, 0, 12, nullptr);
-    gl.EnableVertexAttribArray(0);
-    tm.binEbo = MakeBuffer(kElementBuffer, tm.binIdx.size() * 4, tm.binIdx.data(), kStaticDraw);
-    gl.BindVertexArray(0);
-}
-
-/// The table meshes of a scene: one per mesh file with its own stored table (read only, shared by its objects).
-TableMeshList BuildTableMeshes(const std::vector<MeshSpec>& specs, const Settings& base, int width, int height) {
-    TableMeshList out;
-    for (const MeshSpec& sp : specs) {
-        if (sp.table == "-") Fail("a table arm needs a stored table for every mesh: " + sp.path);
-        Settings ms = base;
-        ms.width = width;
-        ms.height = height;
-        ms.rig = sp.rig;
-        ms.unit = sp.unit;
-        auto tm = std::make_unique<TableMesh>();
-        const nosp::render::MeshLoadResult loaded = nosp::render::LoadObjMesh(sp.path);
-        if (!loaded.ok || loaded.mesh.Empty()) Fail("mesh has no usable triangles: " + sp.path);
-        const std::vector<Triangle>& tris = loaded.mesh.triangles;
-        const nosp::x79::Topology topo = nosp::x79::AnalyseTopology(tris);
-        const nosp::x79::Groups groups = nosp::x79::BuildGroups(tris, topo, sp.maxGroup);
-        tm->sc = std::make_unique<Scene>();
-        tm->sc->Create(BuildMesh(tris, groups.groupOf, groups.desc.size()), ms);
-        tm->table = ReadStoredTable(sp.table);
-        tm->rig = sp.rig;
-        tm->unit = sp.unit;
-        BuildTableRows(*tm);
-        BuildBins(*tm, tris, groups.groupOf, topo.closedTriangle);
-        out.push_back(std::move(tm));
-    }
-    return out;
-}
-
-/// One object's draw of a table arm, as the GL call received it (selfchecks only; the timed loop passes no log).
-struct DrawLog {
-    std::uint32_t frame = 0, object = 0, geom = 0, key = 0;
-    GLuint cmdBuf = 0, counterBuf = 0;                // t145: the buffers of the indirect multi-draw
-    std::uint32_t cmdBase = 0, slot = 0;              // t145: the first command of the row, its parameter slot
-    std::vector<std::uint32_t> binFirst, binCount;    // t147: the ranges of the multi-draw (index units)
-};
-
-/// Set by --inject-other-mesh 1: the table arm draws the next mesh's geometry and command list (a fault the mixed-scene
-/// check must catch). Never set in a timed run.
-bool gInjectOtherMesh = false;
-
-/// Per-frame buffers of the table arm: the kept objects and each object's key this frame.
-struct TableBufs {
-    std::vector<std::uint32_t> kept;
-    std::vector<std::uint32_t> keys;
-};
-
-/// Host side of one frame of the table arm: the world view-projection, obj_frustum's per-object frustum test, then for
-/// each kept object its object-frame eye (R^T (eye - t)) and its key (the eye minus the mesh's rig centre, as the
-/// direction and the distance in units of R). No state is kept between frames.
-M4 DecideTableFrame(const SceneRig& rig, const TableMeshList& tms, const std::vector<Affine>& tfs, const std::array<float, 6>& f,
-                    int w, int h, TableBufs& b) {
-    Planes planes;
-    const M4 vp = SceneRig::ViewProj(f, w, h, planes);
-    DecideKept(rig, "obj_frustum", planes, b.kept);
-    const Cam world = PathCam(f);
-    b.keys.resize(rig.objects.size(), 0);
-    for (const std::uint32_t k : b.kept) {
-        const TableMesh& tm = *tms[rig.objects[k].geom];
-        const Cam eyeCam = ObjectCamOf(tfs[k], world);
-        const double rel[3] = { double(eyeCam.eye.x) - double(tm.rig.x), double(eyeCam.eye.y) - double(tm.rig.y),
-                                double(eyeCam.eye.z) - double(tm.rig.z) };
-        b.keys[k] = EyeKey(rel, tm.unit);
-    }
-    return vp;
-}
-
-/// GL side of one frame of the table arm: for each kept object the multi-draw of its key's row (the row's commands are
-/// already on the GPU). The matrix is the world view-projection times the object's model, as the cache arms draw.
-void SubmitTableFrame(const SceneRig& rig, const TableMeshList& tms, const M4& vp, const TableBufs& b,
-                      std::vector<DrawLog>* log = nullptr, std::uint32_t frame = 0) {
-    for (const std::uint32_t k : b.kept) {
-        const std::uint32_t geom = rig.objects[k].geom;
-        const std::uint32_t key = b.keys[k];
-        // Fault injection (selfcheck only): the next mesh's geometry and command list are drawn for this object.
-        const TableMesh& tm = (gInjectOtherMesh && tms.size() > 1) ? *tms[(geom + 1) % tms.size()] : *tms[geom];
-        DrawListMvp(*tm.sc, Mul(vp, rig.objects[k].model), tm.cmdBuf, tm.rowBase[key], tm.counterBuf, key, tm.rowCount[key]);
-        if (log != nullptr) log->push_back(DrawLog{ frame, k, geom, key, tm.cmdBuf, tm.counterBuf, tm.rowBase[key], key, {}, {} });
-    }
-}
-
-/// --mode table_rows_selfcheck --scene FILE --meshes FILE (GL). For each mesh with a stored table:
-/// (1) every row's command list covers exactly the groups of its row (each command decoded against the row), and the
-///     GPU copy of the commands equals the host copy (read back, untimed): differing rows and uploads 0;
-/// (2) the all-keep row draws each object's triangles: the object's own triangle count against the all-keep count of
-///     its mesh (the same object drawn whole by obj_frustum): differing objects 0.
-int RunTableRowsSelfCheck(const Args& a, const Window& win) {
-    (void)win;
-    const SceneDesc desc = ReadSceneFile(a.Str("scene"));
-    const std::vector<MeshSpec> specs = ReadMeshTable(a.Str("meshes"));
-    if (specs.size() != desc.meshPaths.size()) Fail("the mesh table and the scene file name different numbers of meshes");
-    const int width = static_cast<int>(a.Num("width", 1024)), height = static_cast<int>(a.Num("height", 1024));
-    SceneRig rig;
-    rig.Init(desc, width, height);
-    const TableMeshList tms = BuildTableMeshes(specs, ReadSettings(a), width, height);
-    std::uint64_t rows = 0, rowsDiffer = 0, uploadDiffer = 0, objects = 0, objectsDiffer = 0;
-    std::vector<std::uint64_t> allKeepTris(tms.size(), 0);
-    for (std::size_t m = 0; m < tms.size(); ++m) {
-        const TableMesh& tm = *tms[m];
-        const Scene& sc = *tm.sc;
-        const std::vector<PartGpu>& parts = sc.mesh.parts;
-        std::vector<std::uint32_t> back(tm.cmds.size(), 0);
-        gl.BindBuffer(kIndirectBuffer, tm.cmdBuf);
-        if (!back.empty()) gl.GetBufferSubData(kIndirectBuffer, 0, static_cast<GLsizeiptr>(back.size() * 4), back.data());
-        if (back != tm.cmds) ++uploadDiffer;
-        std::uint64_t all = 0;
-        for (const PartGpu& p : parts) all += p.count;
-        allKeepTris[m] = all / 3;
-        for (std::uint32_t k = 0; k < tm.table.keys; ++k) {
-            ++rows;
-            const std::uint8_t* row = TableRow(tm.table, k);
-            std::vector<std::uint8_t> covered(sc.partCount, 0);
-            bool ok = true;
-            for (std::uint32_t c = 0; c < tm.rowCount[k]; ++c) {
-                const std::uint32_t* q = &tm.cmds[5 * (std::size_t{ tm.rowBase[k] } + c)];
-                const std::uint32_t count = q[0], first = q[2], g0 = q[4];
-                if (g0 >= sc.partCount || parts[g0].first != first) { ok = false; break; }
-                std::uint32_t sum = 0;
-                for (std::uint32_t g = g0; g < sc.partCount && sum < count; ++g) {
-                    if (covered[g] != 0) ok = false;
-                    covered[g] = 1;
-                    sum += parts[g].count;
-                }
-                if (sum != count) ok = false;
-            }
-            for (std::uint32_t g = 0; g < sc.partCount && ok; ++g) {
-                if ((covered[g] != 0) != (row[g] != 0)) ok = false;
-            }
-            if (!ok) ++rowsDiffer;
-        }
-    }
-    for (const SceneObject& o : rig.objects) {
-        ++objects;
-        if (o.geom >= allKeepTris.size() || allKeepTris[o.geom] != o.tris) ++objectsDiffer;
-    }
-    const int failures = (rowsDiffer == 0 && uploadDiffer == 0 && objectsDiffer == 0) ? 0 : 1;
-    std::printf("%s table rows self-check: meshes %zu, rows %llu, differing rows %llu, differing GPU uploads %llu, "
-                "objects %llu, objects whose all-keep draw differs from their triangles %llu, failures %d\n",
-                kTag, tms.size(), static_cast<unsigned long long>(rows), static_cast<unsigned long long>(rowsDiffer),
-                static_cast<unsigned long long>(uploadDiffer), static_cast<unsigned long long>(objects),
-                static_cast<unsigned long long>(objectsDiffer), failures);
-    return failures;
-}
-
-/// Host side of one frame of the bins arm: the table decision (the key of each kept object, as the table arm), then for
-/// each kept object the bin test of its row's groups for its object-frame eye. The ranges stay in the object's scratch.
-M4 DecideBinFrame(const SceneRig& rig, const TableMeshList& tms, const std::vector<Affine>& tfs, const std::array<float, 6>& f,
-                  int w, int h, TableBufs& b, std::vector<BinScratch>& scr, std::vector<std::size_t>& nRanges) {
-    Planes planes;
-    const M4 vp = SceneRig::ViewProj(f, w, h, planes);
-    DecideKept(rig, "obj_frustum", planes, b.kept);
-    const Cam world = PathCam(f);
-    b.keys.resize(rig.objects.size(), 0);
-    nRanges.resize(rig.objects.size(), 0);
-    for (const std::uint32_t k : b.kept) {
-        const TableMesh& tm = *tms[rig.objects[k].geom];
-        const Cam eyeCam = ObjectCamOf(tfs[k], world);
-        const double rel[3] = { double(eyeCam.eye.x) - double(tm.rig.x), double(eyeCam.eye.y) - double(tm.rig.y),
-                                double(eyeCam.eye.z) - double(tm.rig.z) };
-        const std::uint32_t key = EyeKey(rel, tm.unit);
-        b.keys[k] = key;
-        nRanges[k] = BuildBinRanges(tm.bins, std::span<const std::uint8_t>(TableRow(tm.table, key), tm.table.groups),
-                                    eyeCam.eye, scr[k]);
-    }
-    return vp;
-}
-
-/// GL side of one frame of the bins arm: for each kept object, one glMultiDrawElements over its ranges in the mesh's
-/// binned buffer (the same VAO for all objects of a mesh). The matrix is the world view-projection times the model.
-void SubmitBinFrame(const SceneRig& rig, const TableMeshList& tms, const M4& vp, const TableBufs& b,
-                    const std::vector<BinScratch>& scr, const std::vector<std::size_t>& nRanges,
-                    std::vector<DrawLog>* log = nullptr, std::uint32_t frame = 0) {
-    for (const std::uint32_t k : b.kept) {
-        if (nRanges[k] == 0) continue;
-        const TableMesh& tm = *tms[rig.objects[k].geom];
-        const Scene& sc = *tm.sc;
-        const M4 mvp = Mul(vp, rig.objects[k].model);
-        gl.UseProgram(sc.progDraw);
-        gl.UniformMatrix4fv(sc.drawMvp, 1, 0, mvp.data());
-        gl.BindVertexArray(tm.binVao);
-        gl.MultiDrawElements(kTriangles, scr[k].counts.data(), kUnsignedInt, scr[k].offsets.data(),
-                             static_cast<GLsizei>(nRanges[k]));
-        if (log != nullptr) {
-            DrawLog d;
-            d.frame = frame;
-            d.object = k;
-            d.geom = rig.objects[k].geom;
-            d.key = b.keys[k];
-            for (std::size_t c = 0; c < nRanges[k]; ++c) {
-                d.binFirst.push_back(static_cast<std::uint32_t>(reinterpret_cast<std::uintptr_t>(scr[k].offsets[c]) / 4));
-                d.binCount.push_back(static_cast<std::uint32_t>(scr[k].counts[c]));
-            }
-            log->push_back(std::move(d));
-        }
-    }
-}
-
-/// The position of an index in a mesh's groups: the group whose block holds it (blocks are in group order).
-std::uint32_t GroupOfIndex(const Scene& sc, std::uint32_t index) {
-    const auto& parts = sc.mesh.parts;
-    const auto it = std::upper_bound(parts.begin(), parts.end(), index,
-                                     [](std::uint32_t v, const PartGpu& p) { return v < p.first; });
-    return static_cast<std::uint32_t>((it - parts.begin()) - 1);
-}
-
-/// The scalar re-implementation of 147's test for one eye and one row (the self-check's reference): the ranges as
-/// (first index, index count) pairs, adjacent ones merged, in the order the walk emits them.
-std::vector<std::pair<std::uint32_t, std::uint32_t>> ReferenceBinRanges(const BinLayout& l, const std::uint8_t* keep,
-                                                                       V3 eye) {
-    std::vector<std::pair<std::uint32_t, std::uint32_t>> out;
-    const auto add = [&out](std::uint32_t first, std::uint32_t count) {
-        if (!out.empty() && out.back().first + out.back().second == first) out.back().second += count;
-        else out.push_back({ first, count });
-    };
-    for (std::size_t g = 0; g < l.walk.size(); ++g) {
-        if (keep[g] == 0) continue;
-        const GroupWalk& w = l.walk[g];
-        const std::uint8_t cls = ConeSide(l.groupCone.At(g), eye.x, eye.y, eye.z);
-        if (cls == kSideFront) {
-            add(w.firstIndex, w.indexCount);
-            continue;
-        }
-        if (cls == kSideMixed) {
-            if (w.binEnd - w.binBegin == 1) {
-                add(l.bins[w.binBegin].firstIndex, l.bins[w.binBegin].indexCount);
-            } else {
-                for (std::uint32_t b = w.binBegin; b < w.binEnd; ++b) {
-                    if (ConeSide(l.bins[b].cone, eye.x, eye.y, eye.z) != kSideBack) add(l.bins[b].firstIndex, l.bins[b].indexCount);
-                }
-            }
-        }
-        if (w.tailCount != 0) add(w.tailFirst, w.tailCount);
-    }
-    return out;
-}
-
-/// --mode table_bins_selfcheck --meshes FILE [--eyes N] [--seed S] (GL). For each mesh with a stored table:
-/// (1) the binned buffer keeps each group's block: the sorted vertex triples of each block equal the mesh's, and the GPU
-///     copy of the binned buffer equals the host copy (read back, untimed); differing blocks and uploads 0;
-/// (2) for N seeded object-frame eyes (2 to 50 R from the rig centre, as 147's check): the ranges of the SSE bin test
-///     equal the ranges of the scalar re-implementation, for the eye's row and for the all-keep row; differing 0;
-/// (3) exact per-triangle test: a front-facing triangle (its normal toward the eye) of a kept group that no drawn
-///     range covers is dropped; dropped counted over the same eyes and rows, expected 0.
-int RunTableBinsSelfCheck(const Args& a, const Window& win) {
-    (void)win;
-    const std::vector<MeshSpec> specs = ReadMeshTable(a.Str("meshes"));
-    const int eyes = static_cast<int>(a.Num("eyes", 2000));
-    const std::uint32_t seed = static_cast<std::uint32_t>(a.Num("seed", 168));
-    if (eyes < 1) Fail("--eyes must be >= 1");
-    const int width = 1024, height = 1024;
-    const TableMeshList tms = BuildTableMeshes(specs, ReadSettings(a), width, height);
-    std::uint64_t blocksDiffer = 0, uploadDiffer = 0, eyeRuns = 0, rangesDiffer = 0, frontTested = 0, dropped = 0;
-    std::uint64_t triCount = 0;
-    std::mt19937 rng(seed);
-    std::normal_distribution<double> gauss(0.0, 1.0);
-    std::uniform_real_distribution<double> uni(0.0, 1.0);
-    for (std::size_t m = 0; m < tms.size(); ++m) {
-        const TableMesh& tm = *tms[m];
-        const Scene& sc = *tm.sc;
-        const auto& parts = sc.mesh.parts;
-        const std::uint32_t G = sc.partCount;
-        // (1) blocks and the GPU copy
-        for (std::uint32_t g = 0; g < G; ++g) {
-            std::vector<std::array<std::uint32_t, 3>> want, have;
-            for (std::uint32_t i = 0; i < parts[g].count; i += 3) {
-                const std::uint32_t d = parts[g].first + i;
-                want.push_back({ sc.mesh.indices[d], sc.mesh.indices[d + 1], sc.mesh.indices[d + 2] });
-                have.push_back({ tm.binIdx[d], tm.binIdx[d + 1], tm.binIdx[d + 2] });
-            }
-            std::sort(want.begin(), want.end());
-            std::sort(have.begin(), have.end());
-            if (want != have) ++blocksDiffer;
-        }
-        std::vector<std::uint32_t> back(tm.binIdx.size(), 0);
-        gl.BindVertexArray(tm.binVao);
-        gl.GetBufferSubData(kElementBuffer, 0, static_cast<GLsizeiptr>(back.size() * 4), back.data());
-        gl.BindVertexArray(0);
-        if (back != tm.binIdx) ++uploadDiffer;
-        // (2) and (3) on seeded eyes, against the all-keep row and the eye's own row
-        std::vector<std::uint8_t> allKeep(G, 1);
-        std::vector<std::uint8_t> covered(tm.binIdx.size() / 3, 0);
-        for (int e = 0; e < eyes; ++e) {
-            double dir[3] = { gauss(rng), gauss(rng), gauss(rng) };
-            const double len = std::sqrt(dir[0] * dir[0] + dir[1] * dir[1] + dir[2] * dir[2]);
-            const double ratio = std::exp(std::log(2.0) + uni(rng) * (std::log(50.0) - std::log(2.0)));
-            const V3 eye{ tm.rig.x + static_cast<float>(dir[0] / len * ratio * tm.unit),
-                          tm.rig.y + static_cast<float>(dir[1] / len * ratio * tm.unit),
-                          tm.rig.z + static_cast<float>(dir[2] / len * ratio * tm.unit) };
-            const double rel[3] = { double(eye.x) - double(tm.rig.x), double(eye.y) - double(tm.rig.y),
-                                    double(eye.z) - double(tm.rig.z) };
-            const std::uint32_t key = EyeKey(rel, tm.unit);
-            const std::uint8_t* rows[2] = { TableRow(tm.table, key), allKeep.data() };
-            for (const std::uint8_t* keep : rows) {
-                ++eyeRuns;
-                BinScratch s;
-                s.Reserve(tm.bins);
-                const std::size_t n = BuildBinRanges(tm.bins, std::span<const std::uint8_t>(keep, G), eye, s);
-                std::vector<std::pair<std::uint32_t, std::uint32_t>> port;
-                for (std::size_t c = 0; c < n; ++c) {
-                    port.push_back({ static_cast<std::uint32_t>(reinterpret_cast<std::uintptr_t>(s.offsets[c]) / 4),
-                                     static_cast<std::uint32_t>(s.counts[c]) });
-                }
-                if (port != ReferenceBinRanges(tm.bins, keep, eye)) ++rangesDiffer;
-                if (e >= eyes / 4) continue;  // (3) on the first quarter of the eyes (cost)
-                std::fill(covered.begin(), covered.end(), std::uint8_t{ 0 });
-                for (const auto& r : port) {
-                    for (std::uint32_t t = r.first / 3; t < (r.first + r.second) / 3; ++t) covered[t] = 1;
-                }
-                for (std::size_t j = 0; j < covered.size(); ++j) {
-                    const std::uint32_t i0 = tm.binIdx[3 * j], i1 = tm.binIdx[3 * j + 1], i2 = tm.binIdx[3 * j + 2];
-                    const std::uint32_t g = GroupOfIndex(sc, static_cast<std::uint32_t>(3 * j));
-                    if (keep[g] == 0) continue;
-                    const V3 p0{ sc.mesh.positions[3 * i0], sc.mesh.positions[3 * i0 + 1], sc.mesh.positions[3 * i0 + 2] };
-                    const V3 p1{ sc.mesh.positions[3 * i1], sc.mesh.positions[3 * i1 + 1], sc.mesh.positions[3 * i1 + 2] };
-                    const V3 p2{ sc.mesh.positions[3 * i2], sc.mesh.positions[3 * i2 + 1], sc.mesh.positions[3 * i2 + 2] };
-                    const double e1[3] = { double(p1.x) - p0.x, double(p1.y) - p0.y, double(p1.z) - p0.z };
-                    const double e2[3] = { double(p2.x) - p0.x, double(p2.y) - p0.y, double(p2.z) - p0.z };
-                    const double nrm[3] = { e1[1] * e2[2] - e1[2] * e2[1], e1[2] * e2[0] - e1[0] * e2[2], e1[0] * e2[1] - e1[1] * e2[0] };
-                    const double toEye[3] = { double(eye.x) - p0.x, double(eye.y) - p0.y, double(eye.z) - p0.z };
-                    if (nrm[0] * toEye[0] + nrm[1] * toEye[1] + nrm[2] * toEye[2] <= 0.0) continue;
-                    ++frontTested;
-                    if (covered[j] == 0) ++dropped;
-                }
-            }
-        }
-        triCount += covered.size();
-    }
-    const int failures = (blocksDiffer == 0 && uploadDiffer == 0 && rangesDiffer == 0 && dropped == 0) ? 0 : 1;
-    std::printf("%s table bins self-check: meshes %zu, eyes per mesh %d (rows per eye 2), blocks differing %llu, "
-                "GPU uploads differing %llu, eye tests %llu, range lists differing from the scalar re-implementation %llu, "
-                "front-facing triangles tested %llu, dropped %llu, failures %d\n",
-                kTag, tms.size(), eyes, static_cast<unsigned long long>(blocksDiffer),
-                static_cast<unsigned long long>(uploadDiffer), static_cast<unsigned long long>(eyeRuns),
-                static_cast<unsigned long long>(rangesDiffer), static_cast<unsigned long long>(frontTested),
-                static_cast<unsigned long long>(dropped), failures);
-    (void)triCount;
-    return failures;
-}
-
-/// The scene timing run (step e). Arms: draw_all and obj_frustum (and its A/A twin obj_frustum_b) draw whole objects;
-/// t145 draws each kept object from its table row; t147 also bins the row's kept groups. Shuffled rounds (warm-up
-/// rounds first, not written); the twin pair runs adjacent in each round, its order alternating. Each sample starts from
-/// the same state and runs `frames` consecutive frames of the path. Timed: one GPU timer query over the sample, the
-/// host decide and submit times per frame. Frame time = max(GPU, submit) + decide, per frame.
-/// A second, untimed pass (stats file) gives per arm the objects, triangles, parts and the wrongly hidden parts against
-/// the exact per-object reference (reported only), and the lookups beyond the last table band.
-int RunScene(const Args& a, const Window& win) {
-    const auto tStart = std::chrono::steady_clock::now();
-    static const std::set<std::string> known = { "draw_all", "obj_frustum", "obj_frustum_b", "t145", "t147" };
-    const SceneDesc desc = ReadSceneFile(a.Str("scene"));
-    const std::vector<std::array<float, 6>> path = ReadScenePath(a.Str("path"));
-    const int frames = static_cast<int>(a.Need("frames"));
-    const int warmup = static_cast<int>(a.Need("warmup")), repeats = static_cast<int>(a.Need("repeats"));
-    const std::uint32_t orderSeed = static_cast<std::uint32_t>(a.Need("order-seed"));
-    if (frames < 1 || repeats < 1 || warmup < 0) Fail("bad --frames, --repeats or --warmup");
-    std::vector<std::string> arms;
-    const std::string list = a.Str("arms");
-    for (std::size_t p = 0; p <= list.size();) {
-        const std::size_t c = list.find(',', p);
-        const std::string name = list.substr(p, c == std::string::npos ? std::string::npos : c - p);
-        if (known.count(name) == 0) Fail("unknown scene arm " + name);
-        arms.push_back(name);
-        if (c == std::string::npos) break;
-        p = c + 1;
-    }
-    const std::vector<MeshSpec> specs = ReadMeshTable(a.Str("meshes"));
-    if (specs.size() != desc.meshPaths.size()) Fail("the mesh table and the scene file name different numbers of meshes");
-    for (std::size_t i = 0; i < specs.size(); ++i) {
-        if (specs[i].path != desc.meshPaths[i]) Fail("the mesh table and the scene file disagree on mesh " + std::to_string(i));
-    }
-    const int width = static_cast<int>(a.Num("width", 1024)), height = static_cast<int>(a.Num("height", 1024));
-    SceneRig rig;
-    rig.Init(desc, width, height);
-    const int power = nosp::tools::AcLineStatus();
-    if (power != 1 && !a.allowBattery) {
-        std::fprintf(stderr, "%s not on AC power; plug in or pass --allow-battery\n", kTag);
-        return 3;
-    }
-
-    const Settings base = ReadSettings(a);
-    auto isTable = [](const std::string& name) { return name == "t145"; };
-    auto isBins = [](const std::string& name) { return name == "t147"; };
-    TableMeshList tmeshes;
-    if (std::any_of(arms.begin(), arms.end(), [&](const std::string& n) { return isTable(n) || isBins(n); })) {
-        tmeshes = BuildTableMeshes(specs, base, width, height);
-    }
-    std::vector<Affine> tfs;
-    for (const SceneObject& o : rig.objects) tfs.push_back(AffineFromModel(o.model));
-    std::vector<BinScratch> binScr(rig.objects.size());
-    if (std::any_of(arms.begin(), arms.end(), isBins)) {
-        for (std::size_t k = 0; k < rig.objects.size(); ++k) binScr[k].Reserve(tmeshes[rig.objects[k].geom]->bins);
-    }
-    GLuint q = 0;
-    gl.GenQueries(1, &q);
-    std::fprintf(stderr, "%s scene: %zu objects, %u triangles, %zu meshes\n", kTag, rig.objects.size(), rig.allTris,
-                 rig.geoms.size());
-
-    std::ofstream csv(a.Str("out"));
-    if (!csv) Fail("cannot write " + a.Str("out"));
-    csv << "# tool=nosp_x169_scene_shadow_tables mode=scene\n# renderer=" << win.renderer << "\n# gl_version=" << win.version
-        << "\n# scene=" << a.Str("scene") << "\n# path=" << a.Str("path") << "\n# meshes=" << a.Str("meshes")
-        << "\n# frames_per_sample=" << frames << "\n# objects=" << rig.objects.size() << "\n# triangles=" << rig.allTris << "\n";
-    csv << "round,phase,arm,frames,gpu_ns_per_frame,submit_ns_per_frame,decide_ns_per_frame,frame_ns,frustum_kept_per_frame\n";
-
-    const auto tRounds = std::chrono::steady_clock::now();
-    std::mt19937 rng(orderSeed);
-    std::vector<M4> vps(static_cast<std::size_t>(frames));
-    std::vector<Planes> planes(static_cast<std::size_t>(frames));
-    std::vector<std::vector<std::uint32_t>> keptOf(static_cast<std::size_t>(frames));
-    TableBufs tb;
-    std::vector<std::size_t> nR;
-    const bool twins = std::find(arms.begin(), arms.end(), "obj_frustum") != arms.end() &&
-                       std::find(arms.begin(), arms.end(), "obj_frustum_b") != arms.end();
-    for (int round = 0; round < warmup + repeats; ++round) {
-        std::vector<std::vector<std::string>> units;
-        for (const std::string& n : arms) {
-            if (twins && (n == "obj_frustum" || n == "obj_frustum_b")) continue;
-            units.push_back({ n });
-        }
-        if (twins) units.push_back(round % 2 == 0 ? std::vector<std::string>{ "obj_frustum", "obj_frustum_b" }
-                                                  : std::vector<std::string>{ "obj_frustum_b", "obj_frustum" });
-        std::shuffle(units.begin(), units.end(), rng);
-        std::vector<std::string> order;
-        for (const auto& u : units) order.insert(order.end(), u.begin(), u.end());
-        for (const std::string& arm : order) {
-            const std::size_t start = static_cast<std::size_t>(round) * static_cast<std::size_t>(frames);
-            std::uint64_t tris = 0, objs = 0, gpuNs = 0;
-            double decideNs = 0.0, submitNs = 0.0;
-            if (isBins(arm)) {
-                rig.BeginFrame();
-                gl.BeginQuery(kTimeElapsed, q);
-                for (int i = 0; i < frames; ++i) {
-                    const auto t0 = std::chrono::steady_clock::now();
-                    const auto& f = path[(start + static_cast<std::size_t>(i)) % path.size()];
-                    const M4 vp = DecideBinFrame(rig, tmeshes, tfs, f, width, height, tb, binScr, nR);
-                    const auto t1 = std::chrono::steady_clock::now();
-                    SubmitBinFrame(rig, tmeshes, vp, tb, binScr, nR);
-                    const auto t2 = std::chrono::steady_clock::now();
-                    decideNs += std::chrono::duration<double, std::nano>(t1 - t0).count();
-                    submitNs += std::chrono::duration<double, std::nano>(t2 - t1).count();
-                    objs += tb.kept.size();
-                }
-                gl.EndQuery(kTimeElapsed);
-                gl.GetQueryObjectui64v(q, kQueryResult, &gpuNs);
-            } else if (isTable(arm)) {
-                rig.BeginFrame();
-                gl.BeginQuery(kTimeElapsed, q);
-                for (int i = 0; i < frames; ++i) {
-                    const auto t0 = std::chrono::steady_clock::now();
-                    const auto& f = path[(start + static_cast<std::size_t>(i)) % path.size()];
-                    const M4 vp = DecideTableFrame(rig, tmeshes, tfs, f, width, height, tb);
-                    const auto t1 = std::chrono::steady_clock::now();
-                    SubmitTableFrame(rig, tmeshes, vp, tb);
-                    const auto t2 = std::chrono::steady_clock::now();
-                    decideNs += std::chrono::duration<double, std::nano>(t1 - t0).count();
-                    submitNs += std::chrono::duration<double, std::nano>(t2 - t1).count();
-                    objs += tb.kept.size();
-                }
-                gl.EndQuery(kTimeElapsed);
-                gl.GetQueryObjectui64v(q, kQueryResult, &gpuNs);
-            } else {
-                const std::string kind = arm == "draw_all" ? "draw_all" : "obj_frustum";
-                const auto d0 = std::chrono::steady_clock::now();
-                for (int i = 0; i < frames; ++i) {
-                    const auto& f = path[(start + static_cast<std::size_t>(i)) % path.size()];
-                    const std::size_t k = static_cast<std::size_t>(i);
-                    vps[k] = SceneRig::ViewProj(f, width, height, planes[k]);
-                    DecideKept(rig, kind, planes[k], keptOf[k]);
-                }
-                decideNs = std::chrono::duration<double, std::nano>(std::chrono::steady_clock::now() - d0).count();
-                rig.BeginFrame();
-                const auto s0 = std::chrono::steady_clock::now();
-                gl.BeginQuery(kTimeElapsed, q);
-                for (int i = 0; i < frames; ++i) {
-                    const std::size_t k = static_cast<std::size_t>(i);
-                    tris += rig.Draw(vps[k], keptOf[k]);
-                    objs += keptOf[k].size();
-                }
-                gl.EndQuery(kTimeElapsed);
-                submitNs = std::chrono::duration<double, std::nano>(std::chrono::steady_clock::now() - s0).count();
-                gl.GetQueryObjectui64v(q, kQueryResult, &gpuNs);
-            }
-            const double n = frames;
-            const double gpu = static_cast<double>(gpuNs) / n, submit = submitNs / n, decide = decideNs / n;
-            const double frame = std::max(gpu, submit) + decide;
-            csv << round << "," << (round < warmup ? "warm" : "timed") << "," << arm << "," << frames << "," << gpu << ","
-                << submit << "," << decide << "," << frame << "," << static_cast<double>(objs) / n << "\n";
-        }
-    }
-    csv.flush();
-    if (!csv) Fail("write failed: " + a.Str("out"));
-
-    const auto tStats = std::chrono::steady_clock::now();
-    // Untimed stats pass: the first `frames` frames of the path, per arm.
-    std::ofstream st(a.Str("stats-out"));
-    if (!st) Fail("cannot write " + a.Str("stats-out"));
-    st << "# tool=nosp_x169_scene_shadow_tables mode=scene stats\n# frames_per_sample=" << frames << "\n";
-    st << "arm,frames,frustum_kept,objects_drawn_per_frame,parts_per_frame,triangles_per_frame,"
-          "reference_parts_per_frame,wrongly_hidden_parts_per_frame,rows_beyond_last_band_per_frame\n";
-    for (const std::string& arm : arms) {
-        double objs = 0, drawnObjs = 0, parts = 0, tris = 0, refParts = 0, hidden = 0;
-        std::vector<std::uint32_t> exact;
-        std::vector<std::uint8_t> drawnG;
-        gRowsBeyondLastBand = 0;
-        if (!isBins(arm) && !isTable(arm)) {
-            const std::string kind = arm == "draw_all" ? "draw_all" : "obj_frustum";
-            std::vector<std::uint32_t> kept;
-            for (int i = 0; i < frames; ++i) {
-                Planes pl;
-                SceneRig::ViewProj(path[static_cast<std::size_t>(i) % path.size()], width, height, pl);
-                DecideKept(rig, kind, pl, kept);
-                objs += static_cast<double>(kept.size());
-                for (const std::uint32_t k : kept) tris += static_cast<double>(rig.objects[k].tris);
-            }
-            st << arm << "," << frames << "," << objs / frames << "," << objs / frames << ",-1," << tris / frames
-               << ",-1,-1,-1\n";
-            continue;
-        }
-        for (int i = 0; i < frames; ++i) {
-            const auto& f = path[static_cast<std::size_t>(i) % path.size()];
-            M4 vp;
-            if (isBins(arm)) {
-                vp = DecideBinFrame(rig, tmeshes, tfs, f, width, height, tb, binScr, nR);
-                rig.BeginFrame();
-                SubmitBinFrame(rig, tmeshes, vp, tb, binScr, nR);
-            } else {
-                vp = DecideTableFrame(rig, tmeshes, tfs, f, width, height, tb);
-                rig.BeginFrame();
-                SubmitTableFrame(rig, tmeshes, vp, tb);
-            }
-            objs += static_cast<double>(tb.kept.size());
-            const Cam world = PathCam(f);
-            for (const std::uint32_t k : tb.kept) {
-                const TableMesh& tm = *tmeshes[rig.objects[k].geom];
-                Scene& sc = *tm.sc;
-                const std::uint32_t G = sc.partCount;
-                const std::uint32_t key = tb.keys[k];
-                const CamState cam = sc.MakeCam(ObjectCamOf(tfs[k], world));
-                drawnG.assign(G, 0);
-                if (isBins(arm)) {
-                    // A group counts as drawn when a range covers any of its indices.
-                    std::uint64_t idx = 0;
-                    for (std::size_t c = 0; c < nR[k]; ++c) {
-                        const std::uint32_t first = static_cast<std::uint32_t>(reinterpret_cast<std::uintptr_t>(binScr[k].offsets[c]) / 4);
-                        const std::uint32_t count = static_cast<std::uint32_t>(binScr[k].counts[c]);
-                        idx += count;
-                        for (std::uint32_t g = GroupOfIndex(sc, first); g < G && sc.mesh.parts[g].first < first + count; ++g) drawnG[g] = 1;
-                    }
-                    if (nR[k] > 0) drawnObjs += 1.0;
-                    tris += static_cast<double>(idx / 3);
-                } else {
-                    const std::uint8_t* row = TableRow(tm.table, key);
-                    for (std::uint32_t p = 0; p < G; ++p) drawnG[p] = row[p];
-                    if (tm.rowParts[key] > 0) drawnObjs += 1.0;
-                    tris += static_cast<double>(tm.rowTris[key]);
-                }
-                for (std::uint32_t g = 0; g < G; ++g) parts += static_cast<double>(drawnG[g]);
-                exact.assign(G, 0);
-                sc.ExactCounts(cam, exact.data());
-                for (std::uint32_t p = 0; p < G; ++p) {
-                    if (exact[p] == 0) continue;
-                    refParts += 1;
-                    if (drawnG[p] == 0) hidden += 1;
-                }
-            }
-        }
-        const double beyond = static_cast<double>(gRowsBeyondLastBand);
-        st << arm << "," << frames << "," << objs / frames << "," << drawnObjs / frames << "," << parts / frames << ","
-           << tris / frames << "," << refParts / frames << "," << hidden / frames << "," << beyond / frames << "\n";
-    }
-    st.flush();
-    if (!st) Fail("write failed: " + a.Str("stats-out"));
-    const auto tEnd = std::chrono::steady_clock::now();
-    auto ms = [](std::chrono::steady_clock::time_point x, std::chrono::steady_clock::time_point y) {
-        return std::chrono::duration<double, std::milli>(y - x).count();
-    };
-    // Measured by the tool (the flow's estimate reads this line): setup, the timed rounds, the stats pass.
-    std::fprintf(stderr, "SCENE_MS setup=%.1f rounds=%.1f stats=%.1f\n", ms(tStart, tRounds), ms(tRounds, tStats), ms(tStats, tEnd));
-    std::fprintf(stderr, "%s wrote %s and %s\n", kTag, a.Str("out").c_str(), a.Str("stats-out").c_str());
-    return 0;
-}
-
-/// A world point to the object frame and back, in double (the decision's arithmetic; the scene's float path is a
-/// diagnostic only). The rotation entries are the float values of the transform, exact in double.
-void ToWorldD(const Affine& a, const double p[3], double out[3]) {
-    for (int i = 0; i < 3; ++i)
-        out[i] = a.r[i][0] * p[0] + a.r[i][1] * p[1] + a.r[i][2] * p[2] + (i == 0 ? a.t.x : i == 1 ? a.t.y : a.t.z);
-}
-
-void ToObjectD(const Affine& a, const double p[3], double out[3]) {
-    const double d[3] = { p[0] - a.t.x, p[1] - a.t.y, p[2] - a.t.z };
-    for (int i = 0; i < 3; ++i) out[i] = a.r[0][i] * d[0] + a.r[1][i] * d[1] + a.r[2][i] * d[2];
-}
-
-/// --mode scene_part_selfcheck --kind t145|t147 --table FILE --rig X,Y,Z --unit R [--count N] [--seed S].
-/// For N seeded placements (yaw, translation) and object-frame eyes (direction random, distance 0.2 to 60 R): the key of
-/// the object-frame eye (direct) against the key of the same eye moved to the world and back into the object's frame
-/// (the scene's path). Differing keys must be 0. A float-path count is printed as a diagnostic only (rounding of
-/// the scene's float transform, not the decision).
-int RunTableScenePartSelfCheck(const Args& a) {
-    const std::string kind = a.Str("kind");
-    if (kind != "t145" && kind != "t147") Fail("--kind must be t145 or t147 for this check");
-    const StoredTable t = ReadStoredTable(a.Str("table"));
-    if (t.keys != 288) Fail("the table must have 288 keys");
-    const V3 rig = ParseV3(a.Str("rig"));
-    const double unit = a.Need("unit");
-    if (!(unit > 0.0)) Fail("--unit must be > 0");
-    const int count = static_cast<int>(a.Num("count", 20000));
-    if (count < 1) Fail("--count must be >= 1");
-    std::mt19937 rng(static_cast<std::uint32_t>(a.Num("seed", 168)));
-    std::uniform_real_distribution<double> uni(0.0, 1.0);
-    std::normal_distribution<double> gauss(0.0, 1.0);
-    const double rigD[3] = { double(rig.x), double(rig.y), double(rig.z) };
-    int differ = 0, rowDiffer = 0, floatDiffer = 0;
-    std::array<int, 3> bands{ 0, 0, 0 };
-    for (int i = 0; i < count; ++i) {
-        const double yaw = (uni(rng) * 2.0 - 1.0) * 3.14159265358979323846;
-        const Affine tf = AffineYaw(static_cast<float>(yaw), { static_cast<float>(uni(rng) * 100.0 - 50.0),
-                                                               static_cast<float>(uni(rng) * 100.0 - 50.0),
-                                                               static_cast<float>(uni(rng) * 100.0 - 50.0) });
-        double dir[3] = { gauss(rng), gauss(rng), gauss(rng) };
-        const double len = std::sqrt(dir[0] * dir[0] + dir[1] * dir[1] + dir[2] * dir[2]);
-        const double ratio = std::exp(std::log(0.2) + uni(rng) * (std::log(60.0) - std::log(0.2)));
-        // Object-frame eye (the direct arm): the rig plus the direction scaled to the distance.
-        double eyeObj[3], eyeWorld[3], eyeBack[3], relDirect[3], relBack[3];
-        for (int k = 0; k < 3; ++k) eyeObj[k] = rigD[k] + dir[k] / len * ratio * unit;
-        ToWorldD(tf, eyeObj, eyeWorld);
-        ToObjectD(tf, eyeWorld, eyeBack);
-        for (int k = 0; k < 3; ++k) { relDirect[k] = eyeObj[k] - rigD[k]; relBack[k] = eyeBack[k] - rigD[k]; }
-        const std::uint32_t kd = EyeKey(relDirect, unit), kb = EyeKey(relBack, unit);
-        if (kd != kb) ++differ;
-        if (std::memcmp(TableRow(t, kd), TableRow(t, kb), t.groups) != 0) ++rowDiffer;
-        ++bands[kd % 3];
-        // Diagnostic: the same through the scene's float transform (V3 and Affine as the draw path keeps them).
-        const V3 eyeF = { float(eyeObj[0]), float(eyeObj[1]), float(eyeObj[2]) };
-        const V3 worldF = ToWorldPoint(tf, eyeF);
-        const V3 backF = ToObjectPoint(tf, worldF);
-        const double relF[3] = { double(backF.x) - rigD[0], double(backF.y) - rigD[1], double(backF.z) - rigD[2] };
-        if (EyeKey(relF, unit) != kd) ++floatDiffer;
-    }
-    std::printf("%s scene part self-check %s: cases %d, differing keys %d, differing rows %d, "
-                "float-path key differences %d (diagnostic), keys by band 0/1/2 = %d/%d/%d\n",
-                kTag, kind.c_str(), count, differ, rowDiffer, floatDiffer, bands[0], bands[1], bands[2]);
-    return (differ == 0 && rowDiffer == 0) ? 0 : 1;
-}
-
-// ---- idea 168 (step 5): the checks the table arms are judged with ----------------------------------------------------
-
-/// The inputs of the two checks: the scene and its path, the mesh table (each mesh with its stored table), the frames.
-struct CheckScene {
-    SceneDesc desc;
-    std::vector<std::array<float, 6>> path;
-    std::vector<MeshSpec> specs;
-    int frames = 0, width = 1024, height = 1024;
-};
-
-CheckScene LoadCheckScene(const Args& a) {
-    CheckScene c;
-    c.desc = ReadSceneFile(a.Str("scene"));
-    c.path = ReadScenePath(a.Str("path"));
-    c.specs = ReadMeshTable(a.Str("meshes"));
-    if (c.specs.size() != c.desc.meshPaths.size()) Fail("the mesh table and the scene file name different numbers of meshes");
-    for (std::size_t i = 0; i < c.specs.size(); ++i) {
-        if (c.specs[i].path != c.desc.meshPaths[i]) Fail("the mesh table and the scene file disagree on mesh " + std::to_string(i));
-    }
-    c.frames = static_cast<int>(a.Num("frames", 32));
-    if (c.frames < 32) Fail("the checks need at least 32 frames");
-    c.width = static_cast<int>(a.Num("width", 1024));
-    c.height = static_cast<int>(a.Num("height", 1024));
-    return c;
-}
-
-/// The table rows of every mesh, read from its table file again: the check's own CPU copy, not the arm's.
-std::vector<StoredTable> ReadFileTables(const std::vector<MeshSpec>& specs) {
-    std::vector<StoredTable> out;
-    for (const MeshSpec& sp : specs) {
-        if (sp.table == "-") Fail("a table check needs a stored table for every mesh: " + sp.path);
-        out.push_back(ReadStoredTable(sp.table));
-    }
-    return out;
-}
-
-/// The command runs of a row as the table arm builds them: maximal runs of consecutive kept groups, as (first, count).
-std::vector<std::pair<std::uint32_t, std::uint32_t>> RowRuns(const std::uint8_t* row, const std::vector<PartGpu>& parts) {
-    std::vector<std::pair<std::uint32_t, std::uint32_t>> out;
-    const std::uint32_t G = static_cast<std::uint32_t>(parts.size());
-    for (std::uint32_t g = 0; g < G;) {
-        if (row[g] == 0) { ++g; continue; }
-        const std::uint32_t first = g;
-        std::uint32_t count = 0;
-        while (g < G && row[g] != 0) { count += parts[g].count; ++g; }
-        out.push_back({ parts[first].first, count });
-    }
-    return out;
-}
-
-/// Index ranges as their union: sorted, overlapping or touching ranges merged. Equal unions draw the same triangles.
-std::vector<std::pair<std::uint32_t, std::uint32_t>> RangeUnion(std::vector<std::pair<std::uint32_t, std::uint32_t>> v) {
-    std::sort(v.begin(), v.end());
-    std::vector<std::pair<std::uint32_t, std::uint32_t>> out;
-    for (const auto& r : v) {
-        if (r.second == 0) continue;
-        if (!out.empty() && r.first <= out.back().first + out.back().second) {
-            const std::uint32_t end = std::max(out.back().first + out.back().second, r.first + r.second);
-            out.back().second = end - out.back().first;
-        } else {
-            out.push_back(r);
-        }
-    }
-    return out;
-}
-
-std::uint64_t IndexTotal(const std::vector<std::pair<std::uint32_t, std::uint32_t>>& v) {
-    std::uint64_t n = 0;
-    for (const auto& r : v) n += r.second;
-    return n;
-}
-
-/// --mode scene_mixed_selfcheck (GL). Both table arms draw the frustum-kept objects of a scene with at least three meshes
-/// over at least 32 frames. Each draw's own GL arguments are logged (the buffer names, the command offset, the parameter
-/// slot, the bin ranges) and checked against the object's OWN mesh and the row of its own table file, read on the CPU:
-///   t145: the buffers are that mesh's, the command offset is its row's, the count is the row's run count, and the decoded
-///         groups of the commands (through that mesh's parts) equal the groups the row lists;
-///   t147: the bin ranges (union) equal the scalar reference of the row, the eye and that mesh's bins (idea 147's test).
-/// An object that draws nothing must have an empty reference. Counted: differing draws (must be 0).
-/// --inject-other-mesh 1 draws the next mesh's list for every object: the check must then report differing draws.
-int RunSceneMixedSelfCheck(const Args& a, const Window& win) {
-    (void)win;
-    const CheckScene in = LoadCheckScene(a);
-    if (in.specs.size() < 3) Fail("the mixed check needs at least three meshes in the mesh table");
-    std::set<std::uint32_t> placed;
-    for (const SceneObject& o : in.desc.objects) placed.insert(o.geom);
-    if (placed.size() < 3) Fail("the mixed check needs at least three different meshes placed in the scene");
-    gInjectOtherMesh = a.Num("inject-other-mesh", 0) != 0;
-
-    SceneRig rig;
-    rig.Init(in.desc, in.width, in.height);
-    const TableMeshList tms = BuildTableMeshes(in.specs, ReadSettings(a), in.width, in.height);
-    const std::vector<StoredTable> fileTables = ReadFileTables(in.specs);
-    std::vector<Affine> tfs;
-    for (const SceneObject& o : rig.objects) tfs.push_back(AffineFromModel(o.model));
-    std::vector<BinScratch> binScr(rig.objects.size());
-    for (std::size_t k = 0; k < rig.objects.size(); ++k) binScr[k].Reserve(tms[rig.objects[k].geom]->bins);
-
-    std::uint64_t draws = 0, differing = 0, notDrawn = 0;
-    const std::size_t F = static_cast<std::size_t>(in.frames);
-    for (const char* armName : { "t145", "t147" }) {
-        const bool bins = std::string(armName) == "t147";
-        std::vector<DrawLog> logs;
-        std::vector<std::vector<std::uint32_t>> keptAt(F);
-        std::vector<std::vector<std::uint32_t>> keysAt(F);
-        TableBufs tb;
-        std::vector<std::size_t> nR;
-        for (std::size_t i = 0; i < F; ++i) {
-            const auto& f = in.path[i % in.path.size()];
-            const M4 vp = bins ? DecideBinFrame(rig, tms, tfs, f, in.width, in.height, tb, binScr, nR)
-                               : DecideTableFrame(rig, tms, tfs, f, in.width, in.height, tb);
-            keptAt[i] = tb.kept;
-            keysAt[i] = tb.keys;
-            rig.BeginFrame();
-            if (bins) SubmitBinFrame(rig, tms, vp, tb, binScr, nR, &logs, static_cast<std::uint32_t>(i));
-            else SubmitTableFrame(rig, tms, vp, tb, &logs, static_cast<std::uint32_t>(i));
-        }
-        // Index the logs by (frame, object); one draw per kept object at most.
-        std::map<std::pair<std::uint32_t, std::uint32_t>, const DrawLog*> byObject;
-        for (const DrawLog& d : logs) {
-            if (!byObject.emplace(std::make_pair(d.frame, d.object), &d).second) ++differing;  // drawn twice
-        }
-        for (std::size_t i = 0; i < F; ++i) {
-            const auto& f = in.path[i % in.path.size()];
-            const Cam world = PathCam(f);
-            for (const std::uint32_t k : keptAt[i]) {
-                ++draws;
-                const std::uint32_t geom = rig.objects[k].geom;
-                const TableMesh& own = *tms[geom];
-                const StoredTable& file = fileTables[geom];
-                const std::uint32_t key = keysAt[i][k];
-                const std::uint8_t* row = TableRow(file, key);
-                const auto hit = byObject.find(std::make_pair(static_cast<std::uint32_t>(i), k));
-                const DrawLog* d = hit == byObject.end() ? nullptr : hit->second;
-                if (d == nullptr) {
-                    // Nothing drawn: the row must list no group (t145) or the bins must give no range (t147).
-                    ++notDrawn;
-                    bool empty = true;
-                    if (!bins) {
-                        for (std::uint32_t g = 0; g < file.groups && empty; ++g) empty = row[g] == 0;
-                    } else {
-                        const Cam eyeCam = ObjectCamOf(tfs[k], world);
-                        empty = ReferenceBinRanges(own.bins, row, eyeCam.eye).empty();
-                    }
-                    if (!empty) ++differing;
-                    continue;
-                }
-                if (d->key != key) { ++differing; continue; }
-                if (!bins) {
-                    // The buffers, the offset and the slot of this mesh's own table.
-                    if (d->cmdBuf != own.cmdBuf || d->counterBuf != own.counterBuf || d->cmdBase != own.rowBase[key] ||
-                        d->slot != key) {
-                        ++differing;
-                        continue;
-                    }
-                    // The GPU's copies: the run count of the row, and the groups its commands cover through this mesh's parts.
-                    const auto want = RowRuns(row, own.sc->mesh.parts);
-                    std::uint32_t n = 0;
-                    gl.BindBuffer(kParameterBuffer, own.counterBuf);
-                    gl.GetBufferSubData(kParameterBuffer, static_cast<GLintptr>(4) * key, 4, &n);
-                    bool ok = n == want.size();
-                    if (ok && n != 0) {
-                        std::vector<std::uint32_t> cmd(std::size_t{ n } * 5, 0);
-                        gl.BindBuffer(kIndirectBuffer, d->cmdBuf);
-                        gl.GetBufferSubData(kIndirectBuffer, static_cast<GLintptr>(20) * d->cmdBase,
-                                            static_cast<GLsizeiptr>(cmd.size() * 4), cmd.data());
-                        std::vector<std::uint8_t> covered(file.groups, 0);
-                        for (std::uint32_t c = 0; c < n; ++c) {
-                            const std::uint32_t count = cmd[5 * c], first = cmd[5 * c + 2];
-                            for (std::uint32_t g = 0; g < file.groups; ++g) {
-                                if (own.sc->mesh.parts[g].first >= first && own.sc->mesh.parts[g].first < first + count) covered[g] = 1;
-                            }
-                        }
-                        for (std::uint32_t g = 0; g < file.groups && ok; ++g) ok = (covered[g] != 0) == (row[g] != 0);
-                    }
-                    if (!ok) ++differing;
-                } else {
-                    // The bin ranges of the draw against the scalar reference for this mesh's bins and the row of its file.
-                    const Cam eyeCam = ObjectCamOf(tfs[k], world);
-                    const auto ref = ReferenceBinRanges(own.bins, row, eyeCam.eye);
-                    std::vector<std::pair<std::uint32_t, std::uint32_t>> got;
-                    for (std::size_t c = 0; c < d->binFirst.size(); ++c) got.push_back({ d->binFirst[c], d->binCount[c] });
-    const bool same = RangeUnion(got) == RangeUnion(ref) && IndexTotal(got) == IndexTotal(ref);
-                    if (!same) ++differing;
-                }
-            }
-        }
-    }
-    std::printf("MIXED_CHECK differing=%llu draws=%llu not_drawn=%llu frames=%d meshes=%zu placed_meshes=%zu objects=%zu "
-                "arms=t145,t147 inject_other_mesh=%d\n",
-                static_cast<unsigned long long>(differing), static_cast<unsigned long long>(draws),
-                static_cast<unsigned long long>(notDrawn), in.frames, in.specs.size(), placed.size(), rig.objects.size(),
-                gInjectOtherMesh ? 1 : 0);
-    return differing == 0 ? 0 : 1;
-}
-
-/// The id copies of a mesh for the drawn-pixel check: one vertex per triangle corner (no welding), the group of its
-/// triangle as a float beside the position, and an identity element buffer. Draw order (the table arm t145) or binned
-/// order (t147): the same index ranges as the arm's commands pick the same triangles.
-struct IdVao {
-    GLuint vao = 0, vbo = 0, ebo = 0;
-    std::uint32_t verts = 0;
-};
-
-IdVao BuildIdVao(const MeshCpu& m, const std::vector<std::uint32_t>& triOrder) {
-    // triOrder[j]: the draw position of the j-th triangle of this copy.
-    std::vector<float> data;
-    data.reserve(triOrder.size() * 3 * 4);
-    for (const std::uint32_t d : triOrder) {
-        for (int c = 0; c < 3; ++c) {
-            const std::uint32_t v = m.indices[3 * std::size_t{ d } + c];
-            data.push_back(m.positions[3 * std::size_t{ v }]);
-            data.push_back(m.positions[3 * std::size_t{ v } + 1]);
-            data.push_back(m.positions[3 * std::size_t{ v } + 2]);
-            data.push_back(static_cast<float>(m.partOfTri[d]));
-        }
-    }
-    IdVao out;
-    out.verts = static_cast<std::uint32_t>(triOrder.size() * 3);
-    std::vector<std::uint32_t> ident(out.verts);
-    for (std::uint32_t i = 0; i < out.verts; ++i) ident[i] = i;
-    gl.GenVertexArrays(1, &out.vao);
-    gl.BindVertexArray(out.vao);
-    out.vbo = MakeBuffer(kArrayBuffer, data.size() * 4, data.data(), kStaticDraw);
-    gl.VertexAttribPointer(0, 3, kFloat, 0, 16, nullptr);
-    gl.EnableVertexAttribArray(0);
-    gl.VertexAttribPointer(1, 1, kFloat, 0, 16, reinterpret_cast<const void*>(std::size_t{ 12 }));
-    gl.EnableVertexAttribArray(1);
-    out.ebo = MakeBuffer(kElementBuffer, ident.size() * 4, ident.data(), kStaticDraw);
-    gl.BindVertexArray(0);
-    return out;
-}
-
-/// Id slots per object: id = object * kIdStride + group + 1 (0 = nothing). A mesh must have fewer groups than this.
-constexpr std::uint32_t kIdStride = 65536;
-
-/// --mode drawn_pixels_selfcheck (GL). Over the frames of one path (at least 32), the frustum-kept objects are drawn whole
-/// into an id buffer: the exact reference. Each table arm then draws its own calls with the same arguments as the timed
-/// loop (its command list or its bin ranges, its matrices, back-face culling, depth test) into its own id buffer. The only
-/// difference is the program (ids) and the unwelded copy of the mesh, which carries the group of each triangle.
-/// Per arm: the reference's groups that are not on the arm's screen, and the reference's pixels the arm does not show
-/// (reported only, never a criterion). Checked: no group on an arm's screen lies outside the arm's own list (0 required).
-int RunDrawnPixelsSelfCheck(const Args& a, const Window& win) {
-    (void)win;
-    const CheckScene in = LoadCheckScene(a);
-    gInjectOtherMesh = false;
-    SceneRig rig;
-    rig.Init(in.desc, in.width, in.height);
-    const TableMeshList tms = BuildTableMeshes(in.specs, ReadSettings(a), in.width, in.height);
-    const std::vector<StoredTable> fileTables = ReadFileTables(in.specs);
-    std::vector<Affine> tfs;
-    for (const SceneObject& o : rig.objects) tfs.push_back(AffineFromModel(o.model));
-    for (const auto& tm : tms) {
-        if (tm->sc->partCount >= kIdStride - 1) Fail("a mesh has too many groups for the id slots");
-    }
-    // The id copies: draw order for t145, binned order for t147 (built once, before the frames).
-    std::vector<IdVao> idDraw, idBin;
-    for (const auto& tmp : tms) {
-        const MeshCpu& m = tmp->sc->mesh;
-        std::vector<std::uint32_t> drawOrder(m.partOfTri.size());
-        for (std::uint32_t d = 0; d < drawOrder.size(); ++d) drawOrder[d] = d;
-        idDraw.push_back(BuildIdVao(m, drawOrder));
-        idBin.push_back(BuildIdVao(m, tmp->binDraw));
-    }
-    std::string err;
-    const GLuint progIds = MakeProgram({ { kVertexShader, WithDefines(kMiscShaderSource, "#define GROUP_VERT\n") },
-                                         { kFragmentShader, WithDefines(kMiscShaderSource, "#define GROUP_FRAG\n") } }, err);
-    if (progIds == 0) Fail(err);
-    const GLint mvpLoc = gl.GetUniformLocation(progIds, "mvp");
-    const GLint baseLoc = gl.GetUniformLocation(progIds, "idBase");
-    gl.UseProgram(progIds);
-
-    // Three targets: the reference and the two arms (id texture and depth), as the timed loop's main target size.
-    const int w = in.width, h = in.height;
-    const std::size_t px = static_cast<std::size_t>(w) * static_cast<std::size_t>(h);
-    GLuint refTex = MakeTexture(kR32UI, w, h, 1), refDepth = MakeTexture(kDepth32F, w, h, 1);
-    const GLuint refFbo = MakeFbo(refTex, 0, refDepth);
-    GLuint armTex = MakeTexture(kR32UI, w, h, 1), armDepth = MakeTexture(kDepth32F, w, h, 1);
-    const GLuint armFbo = MakeFbo(armTex, 0, armDepth);
-    const auto clear = [&](GLuint fbo) {
-        gl.BindFramebuffer(kFramebuffer, fbo);
-        gl.Viewport(0, 0, w, h);
-        const GLuint zero[4] = { 0, 0, 0, 0 };
-        gl.ClearBufferuiv(kColor, 0, zero);
-        gl.Clear(kDepthBit);
-    };
-    std::vector<std::uint32_t> refIds(px), armIds(px);
-    const auto readIds = [&](GLuint tex, std::vector<std::uint32_t>& out) {
-        gl.BindTexture(kTexture2D, tex);
-        gl.GetTexImage(kTexture2D, 0, kRedInteger, kUnsignedInt, out.data());
-    };
-
-    struct Tally {
-        std::uint64_t refGroups = 0, hiddenGroups = 0, refPixels = 0, hiddenPixels = 0, tableHidden = 0, offList = 0;
-        std::uint64_t armOnlyPixels = 0, armPixels = 0;
-    };
-    Tally tTable, tBins;
-    const std::size_t idSlots = rig.objects.size() * kIdStride + 1;
-    std::vector<std::uint8_t> refSeen(idSlots, 0), armSeen(idSlots, 0);  // flags, cleared per frame for the ids seen
-    std::vector<std::uint32_t> refList, armList;                          // the ids seen this frame
-    const std::size_t F = static_cast<std::size_t>(in.frames);
-    for (const char* armName : { "t145", "t147" }) {
-        const bool bins = std::string(armName) == "t147";
-        Tally& tally = bins ? tBins : tTable;
-        TableBufs tb;
-        std::vector<BinScratch> binScr(rig.objects.size());
-        for (std::size_t k = 0; k < rig.objects.size(); ++k) binScr[k].Reserve(tms[rig.objects[k].geom]->bins);
-        std::vector<std::size_t> nR;
-        for (std::size_t i = 0; i < F; ++i) {
-            const auto& f = in.path[i % in.path.size()];
-            const M4 vp = bins ? DecideBinFrame(rig, tms, tfs, f, w, h, tb, binScr, nR)
-                               : DecideTableFrame(rig, tms, tfs, f, w, h, tb);
-            // Reference: every kept object whole, one draw each, depth test and back-face culling as the arms.
-            clear(refFbo);
-            for (const std::uint32_t k : tb.kept) {
-                const std::uint32_t geom = rig.objects[k].geom;
-                gl.UseProgram(progIds);
-                const M4 mvp = Mul(vp, rig.objects[k].model);
-                gl.UniformMatrix4fv(mvpLoc, 1, 0, mvp.data());
-                gl.Uniform1ui(baseLoc, k * kIdStride + 1);
-                gl.BindVertexArray(idDraw[geom].vao);
-                gl.DrawElements(kTriangles, static_cast<GLsizei>(idDraw[geom].verts), kUnsignedInt, nullptr);
-            }
-            readIds(refTex, refIds);
-            // The arm's own draw calls, as the timed loop issues them.
-            clear(armFbo);
-            for (const std::uint32_t k : tb.kept) {
-                const std::uint32_t geom = rig.objects[k].geom;
-                const TableMesh& tm = *tms[geom];
-                const M4 mvp = Mul(vp, rig.objects[k].model);
-                gl.UseProgram(progIds);
-                gl.UniformMatrix4fv(mvpLoc, 1, 0, mvp.data());
-                gl.Uniform1ui(baseLoc, k * kIdStride + 1);
-                if (bins) {
-                    if (nR[k] == 0) continue;
-                    gl.BindVertexArray(idBin[geom].vao);
-                    gl.MultiDrawElements(kTriangles, binScr[k].counts.data(), kUnsignedInt, binScr[k].offsets.data(),
-                                         static_cast<GLsizei>(nR[k]));
-                } else {
-                    // The timed loop's draw (DrawListMvp), with the id program and the unwelded copy of the mesh.
-                    const std::uint32_t key = tb.keys[k];
-                    gl.BindVertexArray(idDraw[geom].vao);
-                    gl.BindBuffer(kIndirectBuffer, tm.cmdBuf);
-                    gl.BindBuffer(kParameterBuffer, tm.counterBuf);
-                    gl.MultiDrawElementsIndirectCount(kTriangles, kUnsignedInt,
-                                                      reinterpret_cast<const void*>(std::size_t{ 20 } * tm.rowBase[key]),
-                                                      static_cast<GLintptr>(4) * key, static_cast<GLsizei>(tm.rowCount[key]), 0);
-                }
-            }
-            readIds(armTex, armIds);
-            // Counting, untimed. An id names an object and a group; the intended list is that object's own row.
-            refList.clear();
-            armList.clear();
-            for (std::size_t p = 0; p < px; ++p) {
-                const std::uint32_t r = refIds[p], q = armIds[p];
-                if (q != 0 && armSeen[q] == 0) { armSeen[q] = 1; armList.push_back(q); }
-                if (q != 0) ++tally.armPixels;
-                if (q != 0 && r == 0) ++tally.armOnlyPixels;
-                if (r != 0) {
-                    if (refSeen[r] == 0) { refSeen[r] = 1; refList.push_back(r); }
-                    ++tally.refPixels;
-                    if (q != r) ++tally.hiddenPixels;
-                }
-            }
-            const auto intendedOf = [&](std::uint32_t id) {
-                const std::uint32_t k = (id - 1) / kIdStride, g = (id - 1) % kIdStride;
-                const std::uint32_t geom = rig.objects[k].geom;
-                return g < fileTables[geom].groups && TableRow(fileTables[geom], tb.keys[k])[g] != 0;
-            };
-            for (const std::uint32_t id : refList) {
-                ++tally.refGroups;
-                if (armSeen[id] == 0) ++tally.hiddenGroups;
-                if (!intendedOf(id)) ++tally.tableHidden;
-            }
-            for (const std::uint32_t id : armList) {
-                if (!intendedOf(id)) ++tally.offList;
-            }
-            for (const std::uint32_t id : refList) refSeen[id] = 0;
-            for (const std::uint32_t id : armList) armSeen[id] = 0;
-        }
-    }
-    const auto pct = [](std::uint64_t part, std::uint64_t whole) { return whole == 0 ? 0.0 : 100.0 * static_cast<double>(part) / static_cast<double>(whole); };
-    int failures = 0;
-    const std::pair<const char*, const Tally*> rows[] = { { "t145", &tTable }, { "t147", &tBins } };
-    for (const auto& row : rows) {
-        const Tally& t = *row.second;
-        std::printf("PIXEL_CHECK hidden_groups_pct=%.4f hidden_pixels_pct=%.4f arm=%s frames=%d visible_groups=%llu "
-                    "hidden_groups=%llu visible_pixels=%llu hidden_pixels=%llu table_hidden_groups=%llu offlist_groups=%llu "
-                    "arm_pixels=%llu arm_only_pixels=%llu\n",
-                    pct(t.hiddenGroups, t.refGroups), pct(t.hiddenPixels, t.refPixels), row.first, in.frames,
-                    static_cast<unsigned long long>(t.refGroups), static_cast<unsigned long long>(t.hiddenGroups),
-                    static_cast<unsigned long long>(t.refPixels), static_cast<unsigned long long>(t.hiddenPixels),
-                    static_cast<unsigned long long>(t.tableHidden), static_cast<unsigned long long>(t.offList),
-                    static_cast<unsigned long long>(t.armPixels), static_cast<unsigned long long>(t.armOnlyPixels));
-        if (t.offList != 0) ++failures;
-    }
-    return failures == 0 ? 0 : 1;
-}
-
-// ---- idea 169 (steps 2 and 3): one fixed sun, its shadow pass, and the sun tables -------------------------------------
-//
-// The sun is a unit direction L (towards the sun; the rays travel along -L), given as --sun AZ,EL in degrees:
-// L = (cos EL sin AZ, sin EL, cos EL cos AZ). Its shadow map is square and orthographic and covers the box of the whole
-// scene as the sun sees it (texel = side / res, res 4096). The depth pass draws casters only: depth on, depth writes on,
-// back-face culling on, no colour attachment (so no colour writes). The timed quantity (step 4) is this pass alone.
-//
-// The sun tables (step 3) are filled here, not reused: for one mesh and each cell of a 16 x 16 octahedral grid of
-// object-frame sun directions (idea 146's folding, without its distance shell), the groups that own a texel of a depth map
-// of the mesh alone (146's labels: a depth prepass of the whole mesh, then one GL_SAMPLES_PASSED query per group with depth
-// writes off). A cell is the union over a 4 x 4 grid of its directions. The map of the mesh alone has the texel size of the
-// scene's sun map at the finest scale: the smallest texel any sun direction gives in any of the three scene sizes (over
-// 4096 directions). The list is then a superset of the groups the scene's map keeps.
-
 constexpr GLenum kLequal = 0x0203;
 constexpr GLenum kSamplesPassed = 0x8914;
 constexpr GLenum kDepthComponent = 0x1902;
 constexpr int kSunMapRes = 4096;
 constexpr int kOctaSide = 16;  // 146's dirBins
-constexpr int kOctaSub = 4;    // sub-directions per cell side
+constexpr int kOctaSub = 6;    // sub-directions per cell side (6 x 6: decision of 2026-11-19)
 constexpr int kOctaMargin = 1; // cells around a cell whose directions join its row (the safety margin)
 constexpr double kPi = 3.14159265358979323846;
 
@@ -3326,11 +1643,834 @@ int RunFillSelfCheck(const Args& a) {
     gl.DeleteQueries(static_cast<GLsizei>(groups), queries.data());
     gl.BindFramebuffer(kFramebuffer, 0);
     const double total = static_cast<double>(std::max<std::size_t>(1, static_cast<std::size_t>(count) * groups));
-    std::printf("%s FILL_CHECK mesh=%zu groups=%u directions=%d wrongly_dropped=%zu directions_with_drop=%zu "
-                "owned_share_pct=%.2f kept_share_pct=%.2f\n",
-                kTag, k, groups, count, wrongly, withDrop, 100.0 * static_cast<double>(ownedTotal) / total,
-                100.0 * static_cast<double>(keptTotal) / total);
-    return wrongly == 0 ? 0 : 1;
+    // Reported only (owner's rule: wrongly dropped parts are never a pass or fail). Both counts are summed over the
+    // directions (group-direction pairs). Exit 0 whenever the check ran.
+    std::printf("%s FILL_CHECK mesh=%zu directions=%d wrongly_dropped_groups=%zu of_visible_groups=%zu "
+                "kept_share_pct=%.2f\n",
+                kTag, k, count, wrongly, ownedTotal, 100.0 * static_cast<double>(keptTotal) / total);
+    (void)withDrop;
+    return 0;
+}
+
+// ---- idea 169 step 4: the sun pass (scene mode) ----------------------------------------------------------------
+// Winner 162's tuned light-frustum test, copied (x162_tuned.hpp): boxes as structure-of-arrays (centre and half extent,
+// padded to 8), one plane-outer pass per plane, branch-free; AVX2 (8 boxes per step, separate multiply and add, no FMA)
+// and the scalar reference. The sun's six planes are the clip planes of the sun's orthographic view-projection; per
+// object they are moved into the object's frame (R^T n, n . t + d), so the group boxes stay in the mesh frame.
+
+enum class Kernel { Scalar, Avx2 };
+
+/// Six planes, a point is inside a plane when n . x + d >= 0 (the layout of 162's Planes).
+struct SunPlanes {
+    float n[6][3]{};
+    float d[6]{};
+};
+
+/// The clip planes of an orthographic view-projection (w = 1): x, y and z in [-1, 1]. M4 is column-major.
+SunPlanes PlanesOfVp(const M4& vp) {
+    float r[4][4];
+    for (int row = 0; row < 4; ++row) {
+        for (int col = 0; col < 4; ++col) r[row][col] = vp[static_cast<std::size_t>(col * 4 + row)];
+    }
+    SunPlanes p;
+    for (int a = 0; a < 3; ++a) {
+        for (int s = 0; s < 2; ++s) {
+            const int k = 2 * a + s;
+            const float sign = s == 0 ? 1.0f : -1.0f;
+            for (int c = 0; c < 3; ++c) p.n[k][c] = r[3][c] + sign * r[a][c];
+            p.d[k] = r[3][3] + sign * r[a][3];
+        }
+    }
+    return p;
+}
+
+/// The world planes in an object's frame: x = R p + t gives n' = R^T n and d' = n . t + d.
+SunPlanes ObjectPlanes(const SunPlanes& w, const M4& m) {
+    SunPlanes p;
+    const float tx = m[12], ty = m[13], tz = m[14];
+    for (int k = 0; k < 6; ++k) {
+        const float* n = w.n[k];
+        for (int i = 0; i < 3; ++i) {
+            p.n[k][i] = m[static_cast<std::size_t>(i * 4 + 0)] * n[0] + m[static_cast<std::size_t>(i * 4 + 1)] * n[1] +
+                        m[static_cast<std::size_t>(i * 4 + 2)] * n[2];
+        }
+        p.d[k] = n[0] * tx + n[1] * ty + n[2] * tz + w.d[k];
+    }
+    return p;
+}
+
+/// A world direction in an object's frame: R^T v (the rotation part of the model, no translation).
+V3 ObjectDirOf(const M4& m, V3 v) {
+    return { m[0] * v.x + m[1] * v.y + m[2] * v.z, m[4] * v.x + m[5] * v.y + m[6] * v.z, m[8] * v.x + m[9] * v.y + m[10] * v.z };
+}
+
+/// The sun direction (unit, towards the sun) of azimuth and elevation in degrees: the same convention as ParseSunDir.
+V3 SunDirAt(double azDeg, double elDeg) {
+    const double az = azDeg * kPi / 180.0, el = elDeg * kPi / 180.0;
+    return Norm(V3{ static_cast<float>(std::cos(el) * std::sin(az)), static_cast<float>(std::sin(el)),
+                    static_cast<float>(std::cos(el) * std::cos(az)) });
+}
+
+// The structure-of-arrays boxes of one mesh (162's BoxSoA).
+struct BoxSoA {
+    int count = 0;
+    int padded = 0;
+    std::vector<float> cx, cy, cz, hx, hy, hz;
+};
+
+inline int PaddedCount(int n) { return (n + 7) & ~7; }
+
+/// lohi: six floats per group (lo x y z, hi x y z), converted once to centre and half extent.
+inline void BuildBoxSoA(const std::vector<float>& lohi, int count, BoxSoA& out) {
+    out.count = count;
+    out.padded = PaddedCount(count);
+    const auto size = static_cast<std::size_t>(out.padded);
+    out.cx.assign(size, 0.0f);
+    out.cy.assign(size, 0.0f);
+    out.cz.assign(size, 0.0f);
+    out.hx.assign(size, 0.0f);
+    out.hy.assign(size, 0.0f);
+    out.hz.assign(size, 0.0f);
+    for (int g = 0; g < count; ++g) {
+        const float* b = lohi.data() + 6 * static_cast<std::size_t>(g);
+        const auto i = static_cast<std::size_t>(g);
+        out.cx[i] = 0.5f * (b[0] + b[3]);
+        out.cy[i] = 0.5f * (b[1] + b[4]);
+        out.cz[i] = 0.5f * (b[2] + b[5]);
+        out.hx[i] = 0.5f * (b[3] - b[0]);
+        out.hy[i] = 0.5f * (b[4] - b[1]);
+        out.hz[i] = 0.5f * (b[5] - b[2]);
+    }
+}
+
+// Clears the keep bits past n in the last chunk.
+inline void FinishKeep(std::uint8_t* keep, int n) {
+    const int chunks = (n + 7) / 8;
+    const int rest = n & 7;
+    if (rest != 0) keep[chunks - 1] &= static_cast<std::uint8_t>((1u << rest) - 1u);
+}
+
+// Reference kernel: plane-outer, one box at a time, the same operations as the AVX2 kernel.
+inline void TestPlanesScalar(const SunPlanes& p, const float* cx, const float* cy, const float* cz, const float* hx,
+                             const float* hy, const float* hz, int n, std::uint8_t* keep) {
+    const int chunks = (n + 7) / 8;
+    for (int c = 0; c < chunks; ++c) keep[c] = 0xFFu;
+    for (int k = 0; k < 6; ++k) {
+        const float nx = p.n[k][0], ny = p.n[k][1], nz = p.n[k][2], d = p.d[k];
+        const float sx = nx >= 0.0f ? 1.0f : -1.0f, sy = ny >= 0.0f ? 1.0f : -1.0f, sz = nz >= 0.0f ? 1.0f : -1.0f;
+        for (int i = 0; i < n; ++i) {
+            const float px = cx[i] + sx * hx[i];
+            const float py = cy[i] + sy * hy[i];
+            const float pz = cz[i] + sz * hz[i];
+            const float t = ((nx * px + ny * py) + nz * pz) + d;
+            const std::uint8_t in = (t < 0.0f) ? 0u : 1u;
+            keep[i >> 3] &= static_cast<std::uint8_t>(~((in ^ 1u) << (i & 7)));
+        }
+    }
+    FinishKeep(keep, n);
+}
+
+#if defined(__AVX2__)
+// AVX2 kernel: the same six planes, eight boxes per step. Multiply and add are separate instructions (no FMA), in the
+// reference's order, so every lane equals the scalar result.
+inline void TestPlanesAvx2(const SunPlanes& p, const float* cx, const float* cy, const float* cz, const float* hx, const float* hy,
+                           const float* hz, int n, std::uint8_t* keep) {
+    const int chunks = (n + 7) / 8;
+    for (int c = 0; c < chunks; ++c) keep[c] = 0xFFu;
+    const __m256 zero = _mm256_setzero_ps();
+    for (int k = 0; k < 6; ++k) {
+        const float nx = p.n[k][0], ny = p.n[k][1], nz = p.n[k][2], d = p.d[k];
+        const __m256 vnx = _mm256_set1_ps(nx), vny = _mm256_set1_ps(ny), vnz = _mm256_set1_ps(nz), vd = _mm256_set1_ps(d);
+        const __m256 vsx = _mm256_set1_ps(nx >= 0.0f ? 1.0f : -1.0f);
+        const __m256 vsy = _mm256_set1_ps(ny >= 0.0f ? 1.0f : -1.0f);
+        const __m256 vsz = _mm256_set1_ps(nz >= 0.0f ? 1.0f : -1.0f);
+        for (int c = 0; c < chunks; ++c) {
+            const int i = 8 * c;
+            const __m256 px = _mm256_add_ps(_mm256_loadu_ps(cx + i), _mm256_mul_ps(vsx, _mm256_loadu_ps(hx + i)));
+            const __m256 py = _mm256_add_ps(_mm256_loadu_ps(cy + i), _mm256_mul_ps(vsy, _mm256_loadu_ps(hy + i)));
+            const __m256 pz = _mm256_add_ps(_mm256_loadu_ps(cz + i), _mm256_mul_ps(vsz, _mm256_loadu_ps(hz + i)));
+            __m256 t = _mm256_add_ps(_mm256_mul_ps(vnx, px), _mm256_mul_ps(vny, py));
+            t = _mm256_add_ps(t, _mm256_mul_ps(vnz, pz));
+            t = _mm256_add_ps(t, vd);
+            // not (t < 0): inside this plane (NaN counts as inside, as in the scalar kernel)
+            const int in = _mm256_movemask_ps(_mm256_cmp_ps(t, zero, _CMP_NLT_UQ));
+            keep[c] &= static_cast<std::uint8_t>(in);
+        }
+    }
+    FinishKeep(keep, n);
+}
+#endif
+
+// Whether the AVX2 kernel exists in this build and the processor and OS run it (cpuid and XGETBV).
+inline bool Avx2Usable() {
+#if defined(__AVX2__) && defined(_MSC_VER)
+    int info[4] = { 0, 0, 0, 0 };
+    __cpuid(info, 1);
+    const bool osxsave = (info[2] & (1 << 27)) != 0, avx = (info[2] & (1 << 28)) != 0;
+    if (!osxsave || !avx) return false;
+    const unsigned long long xcr0 = _xgetbv(0);
+    if ((xcr0 & 6ull) != 6ull) return false;
+    __cpuidex(info, 7, 0);
+    return (info[1] & (1 << 5)) != 0;
+#else
+    return false;
+#endif
+}
+
+// The lowest set bit of a non-zero byte.
+inline int LowestBit(unsigned w) {
+#if defined(_MSC_VER)
+    unsigned long r = 0;
+    _BitScanForward(&r, w);
+    return static_cast<int>(r);
+#else
+    return __builtin_ctz(w);
+#endif
+}
+
+inline void TestPlanes(Kernel kernel, const SunPlanes& p, const BoxSoA& b, std::uint8_t* keep) {
+#if defined(__AVX2__)
+    if (kernel == Kernel::Avx2) {
+        TestPlanesAvx2(p, b.cx.data(), b.cy.data(), b.cz.data(), b.hx.data(), b.hy.data(), b.hz.data(), b.count, keep);
+        return;
+    }
+#endif
+    (void)kernel;
+    TestPlanesScalar(p, b.cx.data(), b.cy.data(), b.cz.data(), b.hx.data(), b.hy.data(), b.hz.data(), b.count, keep);
+}
+
+/// Kept groups as runs of consecutive groups (first group, group count), appended. Groups come out ascending.
+void EmitRuns(const std::uint8_t* keep, int n, std::vector<std::uint32_t>& first, std::vector<std::uint32_t>& count) {
+    const int chunks = (n + 7) / 8;
+    std::int64_t end = -1;  // one past the last group of the run this object is building
+    for (int c = 0; c < chunks; ++c) {
+        unsigned w = keep[c];
+        while (w != 0u) {
+            const int g = 8 * c + LowestBit(w);
+            w &= w - 1u;
+            if (g == end && !count.empty()) {
+                ++count.back();
+            } else {
+                first.push_back(static_cast<std::uint32_t>(g));
+                count.push_back(1);
+            }
+            end = g + 1;
+        }
+    }
+}
+
+/// One stored sun table (the file of --mode fill_table): cells x groups bytes, 1 = the group is drawn for the cell.
+struct SunTable {
+    int cells = 0;
+    std::uint32_t groups = 0;
+    std::vector<std::uint8_t> rows;
+};
+
+SunTable ReadSunTable(const std::string& path) {
+    const std::vector<char> raw = ReadBytes(path);
+    if (raw.size() < 24 || std::memcmp(raw.data(), kSunTableMagic, 8) != 0) Fail("not a sun table (magic X169SUN1): " + path);
+    std::int32_t head[4] = { 0, 0, 0, 0 };
+    std::memcpy(head, raw.data() + 8, 16);
+    SunTable t;
+    t.cells = head[0];
+    t.groups = static_cast<std::uint32_t>(head[1]);
+    if (t.cells != kOctaSide * kOctaSide) Fail("sun table has the wrong cell count: " + path);
+    if (raw.size() != 24 + static_cast<std::size_t>(t.cells) * t.groups) Fail("sun table size does not match its header: " + path);
+    t.rows.assign(reinterpret_cast<const std::uint8_t*>(raw.data() + 24), reinterpret_cast<const std::uint8_t*>(raw.data() + raw.size()));
+    return t;
+}
+
+inline const std::uint8_t* SunRow(const SunTable& t, std::uint32_t cell) {
+    return t.rows.data() + static_cast<std::size_t>(cell) * t.groups;
+}
+
+/// One mesh of the sun pass: the GPU copy of its grouped mesh, its groups' boxes, its sun table and the command list of
+/// every table row (uploaded once, before the timed loop). Commands: count, instances, first index, base vertex, base
+/// instance (= the first group of the run), as DrawElementsIndirectCommand.
+struct SunMesh {
+    ShadowMesh sm;
+    BoxSoA boxes;
+    SunTable table;
+    std::vector<std::uint32_t> cmds;
+    std::vector<std::uint32_t> rowBase, rowCount;
+    GLuint cmdBuf = 0, counterBuf = 0;
+};
+
+void BuildSunCommands(SunMesh& m) {
+    const std::vector<PartGpu>& parts = m.sm.parts;
+    const std::uint32_t groups = m.sm.groups;
+    for (std::uint32_t g = 0; g + 1 < groups; ++g) {
+        if (parts[g + 1].first != parts[g].first + parts[g].count) Fail("the parts of a mesh are not contiguous");
+    }
+    m.cmds.clear();
+    m.rowBase.assign(static_cast<std::size_t>(m.table.cells), 0);
+    m.rowCount.assign(static_cast<std::size_t>(m.table.cells), 0);
+    for (int cell = 0; cell < m.table.cells; ++cell) {
+        const std::uint8_t* row = SunRow(m.table, static_cast<std::uint32_t>(cell));
+        const auto c = static_cast<std::size_t>(cell);
+        m.rowBase[c] = static_cast<std::uint32_t>(m.cmds.size() / 5);
+        std::uint32_t g = 0;
+        while (g < groups) {
+            if (row[g] == 0) {
+                ++g;
+                continue;
+            }
+            const std::uint32_t first = g;
+            std::uint32_t count = 0;
+            while (g < groups && row[g] != 0) {
+                count += parts[g].count;
+                ++g;
+            }
+            m.cmds.insert(m.cmds.end(), { count, 1u, parts[first].first, 0u, first });
+            ++m.rowCount[c];
+        }
+    }
+    m.cmdBuf = MakeBuffer(kIndirectBuffer, std::max<std::size_t>(m.cmds.size(), 1) * 4, m.cmds.data(), kStaticDraw);
+    m.counterBuf = MakeBuffer(kParameterBuffer, static_cast<std::size_t>(m.table.cells) * 4, m.rowCount.data(), kStaticDraw);
+}
+
+SunMesh LoadSunMesh(const MeshSpec& sp) {
+    if (sp.table == "-") Fail("the sun pass needs a sun table for every mesh: " + sp.path);
+    SunMesh m;
+    std::uint32_t groups = 0;
+    const MeshCpu cpu = LoadGroupedMesh(sp, groups);
+    m.sm = UploadShadowMesh(cpu, groups);
+    std::vector<float> lohi(std::size_t{ 6 } * groups, 0.0f);
+    for (std::uint32_t g = 0; g < groups; ++g) {
+        const PartGpu& p = cpu.parts[g];
+        if (p.count == 0) continue;  // an empty group: a point box at the origin, it draws nothing
+        float lo[3] = { 1e30f, 1e30f, 1e30f }, hi[3] = { -1e30f, -1e30f, -1e30f };
+        for (std::uint32_t i = p.first; i < p.first + p.count; ++i) {
+            const std::uint32_t v = cpu.indices[i];
+            for (std::size_t c = 0; c < 3; ++c) {
+                const float x = cpu.positions[3 * std::size_t{ v } + c];
+                lo[c] = std::min(lo[c], x);
+                hi[c] = std::max(hi[c], x);
+            }
+        }
+        for (std::size_t c = 0; c < 3; ++c) {
+            lohi[6 * std::size_t{ g } + c] = lo[c];
+            lohi[6 * std::size_t{ g } + 3 + c] = hi[c];
+        }
+    }
+    BuildBoxSoA(lohi, static_cast<int>(groups), m.boxes);
+    m.table = ReadSunTable(sp.table);
+    if (m.table.groups != groups) {
+        Fail("sun table has " + std::to_string(m.table.groups) + " groups, the mesh " + std::to_string(groups) + ": " + sp.table);
+    }
+    BuildSunCommands(m);
+    return m;
+}
+
+/// The world of the sun pass: every mesh of the scene file (with its table), the objects, the box of all objects.
+struct SunWorld {
+    std::vector<SunMesh> meshes;
+    SceneDesc desc;
+    V3 lo{}, hi{};
+    std::size_t maxKeepBytes = 1;
+};
+
+SunWorld LoadSunWorld(const std::string& scenePath, const std::vector<MeshSpec>& specs) {
+    SunWorld w;
+    w.desc = ReadSceneFile(scenePath);
+    if (specs.size() != w.desc.meshPaths.size()) Fail("the mesh table and the scene file name different numbers of meshes");
+    for (std::size_t i = 0; i < specs.size(); ++i) {
+        if (specs[i].path != w.desc.meshPaths[i]) Fail("the mesh table and the scene file disagree on mesh " + std::to_string(i));
+        w.meshes.push_back(LoadSunMesh(specs[i]));
+        w.maxKeepBytes = std::max(w.maxKeepBytes, static_cast<std::size_t>(w.meshes.back().boxes.padded / 8 + 1));
+    }
+    w.lo = { 1e30f, 1e30f, 1e30f };
+    w.hi = { -1e30f, -1e30f, -1e30f };
+    for (const SceneObject& o : w.desc.objects) {
+        if (o.geom >= w.meshes.size()) Fail("object names a mesh that is not in the scene file");
+        w.lo = { std::min(w.lo.x, o.lo[0]), std::min(w.lo.y, o.lo[1]), std::min(w.lo.z, o.lo[2]) };
+        w.hi = { std::max(w.hi.x, o.hi[0]), std::max(w.hi.y, o.hi[1]), std::max(w.hi.z, o.hi[2]) };
+    }
+    return w;
+}
+
+enum class SunArm { ShadowAll, GrpTuned, GrpTunedB, TSun };
+
+SunArm ArmOf(const std::string& name) {
+    if (name == "shadow_all") return SunArm::ShadowAll;
+    if (name == "grp_frustum_tuned") return SunArm::GrpTuned;
+    if (name == "grp_frustum_tuned_b") return SunArm::GrpTunedB;
+    if (name == "t_sun") return SunArm::TSun;
+    Fail("unknown sun arm " + name);
+    return SunArm::ShadowAll;
+}
+
+/// One frame's decision: the sun's view, each object's matrix, and the arm's own choice (table cell or kept runs).
+struct SunDecision {
+    SunFrame frame;
+    std::vector<M4> mvp;                              // per object: sun view-projection times its model
+    std::vector<std::uint32_t> key;                   // per object: its table cell (t_sun)
+    std::vector<std::uint32_t> runFirst, runCount;    // grp arms: kept groups as runs (first group, group count)
+    std::vector<std::size_t> runBegin;                // per object: its first run; one more entry at the end
+    std::vector<std::uint8_t> keep;                   // scratch: keep bits of one object
+    std::uint64_t lookups = 0;                        // t_sun: table lookups this frame
+};
+
+/// The decision of one frame. The sun is one direction for the frame; no state is kept between frames.
+void DecideSunFrame(const SunWorld& w, V3 sunDir, SunArm arm, Kernel kernel, SunDecision& d) {
+    d.frame = FrameOf(sunDir, w.lo, w.hi);
+    const SunPlanes wp = PlanesOfVp(d.frame.vp);
+    const std::size_t n = w.desc.objects.size();
+    if (d.keep.size() < w.maxKeepBytes) d.keep.assign(w.maxKeepBytes, 0);
+    d.mvp.resize(n);
+    d.key.resize(n);
+    d.runFirst.clear();
+    d.runCount.clear();
+    d.runBegin.assign(n + 1, 0);
+    d.lookups = 0;
+    for (std::size_t k = 0; k < n; ++k) {
+        const SceneObject& o = w.desc.objects[k];
+        const SunMesh& m = w.meshes[o.geom];
+        d.runBegin[k] = d.runFirst.size();
+        d.mvp[k] = Mul(d.frame.vp, o.model);
+        if (arm == SunArm::TSun) {
+            d.key[k] = static_cast<std::uint32_t>(OctaCell(ObjectDirOf(o.model, sunDir)));
+            ++d.lookups;
+        } else if (arm == SunArm::GrpTuned || arm == SunArm::GrpTunedB) {
+            const SunPlanes op = ObjectPlanes(wp, o.model);
+            TestPlanes(kernel, op, m.boxes, d.keep.data());
+            EmitRuns(d.keep.data(), m.boxes.count, d.runFirst, d.runCount);
+        }
+    }
+    d.runBegin[n] = d.runFirst.size();
+}
+
+/// Optional record of one t_sun draw (checks only): the object, its own mesh, the mesh whose buffers were drawn, the cell.
+struct SunDrawRecord {
+    std::uint32_t obj = 0, ownGeom = 0, drawnGeom = 0, cell = 0;
+};
+
+/// Set by --inject-other-mesh 1 (checks only, never in a timed run): t_sun draws the next mesh's buffers for an object.
+bool gSunInjectOtherMesh = false;
+
+/// The depth draws of one frame for the arm: the clear, then each object's own draw call(s). The caller binds the target.
+void SubmitSunFrame(const SunWorld& w, SunArm arm, const SunDecision& d, GLint mvpLoc, std::vector<SunDrawRecord>* log) {
+    gl.Clear(kDepthBit);
+    for (std::size_t k = 0; k < w.desc.objects.size(); ++k) {
+        const SceneObject& o = w.desc.objects[k];
+        const SunMesh& own = w.meshes[o.geom];
+        gl.UniformMatrix4fv(mvpLoc, 1, 0, d.mvp[k].data());
+        if (arm == SunArm::ShadowAll) {
+            gl.BindVertexArray(own.sm.vao);
+            gl.DrawElements(kTriangles, static_cast<GLsizei>(3 * own.sm.tris), kUnsignedInt, nullptr);
+        } else if (arm == SunArm::TSun) {
+            const std::uint32_t drawnGeom = (gSunInjectOtherMesh && w.meshes.size() > 1) ? (o.geom + 1) % w.meshes.size() : o.geom;
+            const SunMesh& m = w.meshes[drawnGeom];
+            const std::uint32_t cell = d.key[k];
+            if (log != nullptr) log->push_back(SunDrawRecord{ static_cast<std::uint32_t>(k), o.geom, drawnGeom, cell });
+            const std::uint32_t count = m.rowCount[cell];
+            if (count == 0) continue;
+            gl.BindVertexArray(m.sm.vao);
+            gl.BindBuffer(kIndirectBuffer, m.cmdBuf);
+            gl.BindBuffer(kParameterBuffer, m.counterBuf);
+            // The maximum draw count is the row's own command count (the parameter buffer holds the same count).
+            gl.MultiDrawElementsIndirectCount(kTriangles, kUnsignedInt,
+                                              reinterpret_cast<const void*>(std::size_t{ 20 } * m.rowBase[cell]),
+                                              static_cast<GLintptr>(4) * static_cast<GLintptr>(cell), static_cast<GLsizei>(count), 0);
+        } else {
+            gl.BindVertexArray(own.sm.vao);
+            for (std::size_t r = d.runBegin[k]; r < d.runBegin[k + 1]; ++r) {
+                const std::uint32_t g0 = d.runFirst[r], gc = d.runCount[r];
+                const std::uint32_t first = own.sm.parts[g0].first;
+                const std::uint32_t endIdx = own.sm.parts[g0 + gc - 1].first + own.sm.parts[g0 + gc - 1].count;
+                gl.DrawElements(kTriangles, static_cast<GLsizei>(endIdx - first), kUnsignedInt,
+                                reinterpret_cast<const void*>(static_cast<std::uintptr_t>(first) * 4u));
+            }
+        }
+    }
+}
+
+/// The groups an arm draws of one object in one frame, one flag per group (untimed: stats and checks only).
+void DrawnFlags(const SunWorld& w, SunArm arm, const SunDecision& d, std::size_t k, std::vector<std::uint8_t>& out) {
+    const SunMesh& m = w.meshes[w.desc.objects[k].geom];
+    out.assign(m.sm.groups, 0);
+    if (arm == SunArm::ShadowAll) {
+        std::fill(out.begin(), out.end(), std::uint8_t{ 1 });
+    } else if (arm == SunArm::TSun) {
+        const std::uint8_t* row = SunRow(m.table, d.key[k]);
+        for (std::uint32_t g = 0; g < m.sm.groups; ++g) out[g] = row[g] != 0 ? 1 : 0;
+    } else {
+        for (std::size_t r = d.runBegin[k]; r < d.runBegin[k + 1]; ++r) {
+            for (std::uint32_t g = d.runFirst[r]; g < d.runFirst[r] + d.runCount[r]; ++g) out[g] = 1;
+        }
+    }
+}
+
+/// The exact reference of one sun (untimed). For every object and group: full = the group owns a texel of the sun map
+/// with every caster drawn; alone = the group owns a texel with its own object alone drawn. full is a subset of alone.
+/// One GL_SAMPLES_PASSED query per group (depth writes off, LEQUAL), a batch per object.
+struct SunRef {
+    std::vector<std::vector<std::uint8_t>> full, alone;
+};
+
+void OwnersBatch(const SunMesh& m, std::vector<GLuint>& q, std::vector<std::uint8_t>& owns) {
+    const std::uint32_t G = m.sm.groups;
+    owns.assign(G, 0);
+    for (std::uint32_t g = 0; g < G; ++g) {
+        const PartGpu& p = m.sm.parts[g];
+        if (p.count == 0) continue;
+        gl.BeginQuery(kSamplesPassed, q[g]);
+        gl.DrawElements(kTriangles, static_cast<GLsizei>(p.count), kUnsignedInt,
+                        reinterpret_cast<const void*>(static_cast<std::uintptr_t>(p.first) * 4u));
+        gl.EndQuery(kSamplesPassed);
+    }
+    for (std::uint32_t g = 0; g < G; ++g) {
+        if (m.sm.parts[g].count == 0) continue;
+        std::uint64_t samples = 0;
+        gl.GetQueryObjectui64v(q[g], kQueryResult, &samples);
+        owns[g] = samples > 0 ? 1 : 0;
+    }
+}
+
+SunRef ReferenceOwners(const SunWorld& w, const SunDecision& d, GLint mvpLoc, const DepthTarget& t, GLuint prog) {
+    SunRef r;
+    const std::size_t n = w.desc.objects.size();
+    std::uint32_t maxG = 1;
+    for (const SunMesh& m : w.meshes) maxG = std::max(maxG, m.sm.groups);
+    std::vector<GLuint> q(maxG, 0);
+    gl.GenQueries(static_cast<GLsizei>(maxG), q.data());
+    r.full.resize(n);
+    r.alone.resize(n);
+    // full: every caster drawn into the map
+    BeginDepthPass(t, t.res, prog, kLess);
+    for (std::size_t k = 0; k < n; ++k) {
+        const SunMesh& m = w.meshes[w.desc.objects[k].geom];
+        gl.UniformMatrix4fv(mvpLoc, 1, 0, d.mvp[k].data());
+        gl.BindVertexArray(m.sm.vao);
+        gl.DrawElements(kTriangles, static_cast<GLsizei>(3 * m.sm.tris), kUnsignedInt, nullptr);
+    }
+    gl.DepthMask(0);
+    gl.DepthFunc(kLequal);
+    for (std::size_t k = 0; k < n; ++k) {
+        const SunMesh& m = w.meshes[w.desc.objects[k].geom];
+        gl.UniformMatrix4fv(mvpLoc, 1, 0, d.mvp[k].data());
+        gl.BindVertexArray(m.sm.vao);
+        OwnersBatch(m, q, r.full[k]);
+    }
+    // alone: one object at a time
+    for (std::size_t k = 0; k < n; ++k) {
+        const SunMesh& m = w.meshes[w.desc.objects[k].geom];
+        BeginDepthPass(t, t.res, prog, kLess);
+        gl.UniformMatrix4fv(mvpLoc, 1, 0, d.mvp[k].data());
+        gl.BindVertexArray(m.sm.vao);
+        gl.DrawElements(kTriangles, static_cast<GLsizei>(3 * m.sm.tris), kUnsignedInt, nullptr);
+        gl.DepthMask(0);
+        gl.DepthFunc(kLequal);
+        OwnersBatch(m, q, r.alone[k]);
+    }
+    gl.DepthMask(1);
+    gl.DepthFunc(kLess);
+    gl.DeleteQueries(static_cast<GLsizei>(maxG), q.data());
+    return r;
+}
+
+/// The sun direction of frame i: the azimuth moves by motion degrees per frame (0 = a fixed sun).
+V3 SunAtFrame(double az0, double el0, double motion, int i) {
+    return SunDirAt(az0 + motion * static_cast<double>(i), el0);
+}
+
+/// --mode scene --scene FILE --path FILE --meshes FILE --sun AZ,EL [--sun-motion DEG] [--res N] --arms LIST
+///   --frames N --warmup W --repeats R --order-seed S --out CSV --stats-out CSV [--allow-battery]
+/// The timed sun pass: the shadow map of one sun (depth only) drawn with each arm's own choice per object. The camera
+/// path file is read only for its frame count check (it does not move the sun, the sun is fixed unless --sun-motion).
+int RunSunScene(const Args& a, const Window& win) {
+    static const std::set<std::string> known = { "shadow_all", "grp_frustum_tuned", "grp_frustum_tuned_b", "t_sun" };
+    const int frames = static_cast<int>(a.Need("frames"));
+    const int warmup = static_cast<int>(a.Need("warmup")), repeats = static_cast<int>(a.Need("repeats"));
+    const std::uint32_t orderSeed = static_cast<std::uint32_t>(a.Need("order-seed"));
+    if (frames < 1 || repeats < 1 || warmup < 0) Fail("bad --frames, --repeats or --warmup");
+    std::vector<std::string> arms;
+    const std::string list = a.Str("arms");
+    for (std::size_t p = 0; p <= list.size();) {
+        const std::size_t c = list.find(',', p);
+        const std::string name = list.substr(p, c == std::string::npos ? std::string::npos : c - p);
+        if (known.count(name) == 0) Fail("unknown sun arm " + name);
+        arms.push_back(name);
+        if (c == std::string::npos) break;
+        p = c + 1;
+    }
+    const std::vector<std::array<float, 6>> path = ReadScenePath(a.Str("path"));
+    const std::vector<MeshSpec> specs = ReadMeshTable(a.Str("meshes"));
+    const std::vector<std::string> sunParts = Split(a.Str("sun"), ',');
+    if (sunParts.size() != 2) Fail("--sun expects AZ,EL in degrees");
+    const double az0 = std::strtod(sunParts[0].c_str(), nullptr), el0 = std::strtod(sunParts[1].c_str(), nullptr);
+    if (!(el0 > 0.0 && el0 < 90.0)) Fail("--sun elevation must be above 0 and below 90 degrees");
+    const double motion = a.Has("sun-motion") ? static_cast<double>(a.Num("sun-motion", 0)) : 0.0;
+    const int res = static_cast<int>(a.Num("res", kSunMapRes));
+    if (res < 64 || res > 8192) Fail("--res must be 64..8192");
+    const int power = nosp::tools::AcLineStatus();
+    if (power != 1 && !a.allowBattery) {
+        std::fprintf(stderr, "%s not on AC power; plug in or pass --allow-battery\n", kTag);
+        return 3;
+    }
+    const SunWorld w = LoadSunWorld(a.Str("scene"), specs);
+    GLint mvpLoc = -1;
+    const GLuint prog = MakeDepthProgram(mvpLoc);
+    const DepthTarget target = MakeDepthTarget(res);
+    const Kernel kernel = Avx2Usable() ? Kernel::Avx2 : Kernel::Scalar;
+    std::fprintf(stderr, "%s sun pass: %zu objects, %zu meshes, res %d, kernel %s, path frames %zu\n", kTag,
+                 w.desc.objects.size(), w.meshes.size(), res, kernel == Kernel::Avx2 ? "avx2" : "scalar", path.size());
+
+    std::ofstream csv(a.Str("out"));
+    if (!csv) Fail("cannot write " + a.Str("out"));
+    csv << "# tool=nosp_x169_scene_shadow_tables mode=scene\n# renderer=" << win.renderer << "\n# gl_version=" << win.version
+        << "\n# scene=" << a.Str("scene") << "\n# meshes=" << a.Str("meshes") << "\n# sun_az_deg=" << az0 << "\n# sun_el_deg=" << el0
+        << "\n# sun_motion_deg_per_frame=" << motion << "\n# res=" << res << "\n# kernel=" << (kernel == Kernel::Avx2 ? "avx2" : "scalar")
+        << "\n# frames_per_sample=" << frames << "\n# objects=" << w.desc.objects.size() << "\n";
+    csv << "round,phase,arm,frames,gpu_ns_per_frame,submit_ns_per_frame,decide_ns_per_frame,frame_ns,lookups_per_frame,runs_per_frame\n";
+
+    std::mt19937 rng(orderSeed);
+    SunDecision dec;
+    const bool twins = std::find(arms.begin(), arms.end(), "grp_frustum_tuned") != arms.end() &&
+                       std::find(arms.begin(), arms.end(), "grp_frustum_tuned_b") != arms.end();
+    GLuint q = 0;
+    gl.GenQueries(1, &q);
+    for (int round = 0; round < warmup + repeats; ++round) {
+        std::vector<std::vector<std::string>> units;
+        for (const std::string& n : arms) {
+            if (twins && (n == "grp_frustum_tuned" || n == "grp_frustum_tuned_b")) continue;
+            units.push_back({ n });
+        }
+        if (twins) {
+            units.push_back(round % 2 == 0 ? std::vector<std::string>{ "grp_frustum_tuned", "grp_frustum_tuned_b" }
+                                           : std::vector<std::string>{ "grp_frustum_tuned_b", "grp_frustum_tuned" });
+        }
+        std::shuffle(units.begin(), units.end(), rng);
+        std::vector<std::string> order;
+        for (const auto& u : units) order.insert(order.end(), u.begin(), u.end());
+        for (const std::string& name : order) {
+            const SunArm arm = ArmOf(name);
+            BeginDepthPass(target, res, prog, kLess);
+            double decideNs = 0.0, submitNs = 0.0;
+            std::uint64_t lookups = 0, runs = 0;
+            gl.BeginQuery(kTimeElapsed, q);
+            for (int i = 0; i < frames; ++i) {
+                const auto t0 = std::chrono::steady_clock::now();
+                DecideSunFrame(w, SunAtFrame(az0, el0, motion, i), arm, kernel, dec);
+                const auto t1 = std::chrono::steady_clock::now();
+                SubmitSunFrame(w, arm, dec, mvpLoc, nullptr);
+                const auto t2 = std::chrono::steady_clock::now();
+                decideNs += std::chrono::duration<double, std::nano>(t1 - t0).count();
+                submitNs += std::chrono::duration<double, std::nano>(t2 - t1).count();
+                lookups += dec.lookups;
+                runs += dec.runFirst.size();
+            }
+            gl.EndQuery(kTimeElapsed);
+            std::uint64_t gpuNs = 0;
+            gl.GetQueryObjectui64v(q, kQueryResult, &gpuNs);
+            const double n = frames;
+            const double gpu = static_cast<double>(gpuNs) / n, submit = submitNs / n, decide = decideNs / n;
+            const double frame = std::max(gpu, submit) + decide;
+            csv << round << "," << (round < warmup ? "warm" : "timed") << "," << name << "," << frames << "," << gpu << ","
+                << submit << "," << decide << "," << frame << "," << static_cast<double>(lookups) / n << ","
+                << static_cast<double>(runs) / n << "\n";
+        }
+    }
+    gl.DeleteQueries(1, &q);
+    csv.flush();
+    if (!csv) Fail("write failed: " + a.Str("out"));
+    csv.close();
+
+    // Untimed stats: sampled frames of the sun's motion (a fixed sun has one), every arm, against the exact reference.
+    const int samples = motion == 0.0 ? 1 : std::min(frames, 4);
+    struct ArmStats {
+        double objects = 0, groups = 0, tris = 0, wrongly = 0, hidden = 0, owned = 0, total = 0;
+    };
+    std::vector<ArmStats> st(arms.size());
+    std::uint64_t kernelDiffer = 0, kernelGroups = 0;
+    std::vector<std::uint8_t> flags, scalarKeep, avxKeep;
+    for (int s = 0; s < samples; ++s) {
+        const int f = s * frames / samples;
+        const V3 sunDir = SunAtFrame(az0, el0, motion, f);
+        DecideSunFrame(w, sunDir, SunArm::ShadowAll, kernel, dec);
+        const SunRef ref = ReferenceOwners(w, dec, mvpLoc, target, prog);
+        for (std::size_t ai = 0; ai < arms.size(); ++ai) {
+            const SunArm arm = ArmOf(arms[ai]);
+            DecideSunFrame(w, sunDir, arm, kernel, dec);
+            ArmStats& a2 = st[ai];
+            for (std::size_t k = 0; k < w.desc.objects.size(); ++k) {
+                const SunMesh& m = w.meshes[w.desc.objects[k].geom];
+                DrawnFlags(w, arm, dec, k, flags);
+                bool any = false;
+                for (std::uint32_t g = 0; g < m.sm.groups; ++g) {
+                    const bool drawn = flags[g] != 0;
+                    any = any || drawn;
+                    if (drawn) {
+                        a2.groups += 1;
+                        a2.tris += m.sm.parts[g].count / 3.0;
+                    }
+                    if (!drawn && ref.full[k][g] != 0) a2.wrongly += 1;
+                    if (!drawn && ref.alone[k][g] != 0 && ref.full[k][g] == 0) a2.hidden += 1;
+                }
+                a2.objects += any ? 1 : 0;
+                a2.total += m.sm.groups;
+                for (std::uint32_t g = 0; g < m.sm.groups; ++g) a2.owned += ref.full[k][g];
+            }
+#if defined(__AVX2__)
+            if (arm == SunArm::GrpTuned && Avx2Usable()) {
+                for (std::size_t k = 0; k < w.desc.objects.size(); ++k) {
+                    const SunMesh& m = w.meshes[w.desc.objects[k].geom];
+                    const SunPlanes op = ObjectPlanes(PlanesOfVp(dec.frame.vp), w.desc.objects[k].model);
+                    scalarKeep.assign(static_cast<std::size_t>(m.boxes.padded / 8) + 1, 0);
+                    avxKeep.assign(static_cast<std::size_t>(m.boxes.padded / 8) + 1, 0);
+                    TestPlanesScalar(op, m.boxes.cx.data(), m.boxes.cy.data(), m.boxes.cz.data(), m.boxes.hx.data(),
+                                     m.boxes.hy.data(), m.boxes.hz.data(), m.boxes.count, scalarKeep.data());
+                    TestPlanesAvx2(op, m.boxes.cx.data(), m.boxes.cy.data(), m.boxes.cz.data(), m.boxes.hx.data(),
+                                   m.boxes.hy.data(), m.boxes.hz.data(), m.boxes.count, avxKeep.data());
+                    for (std::uint32_t g = 0; g < m.sm.groups; ++g) {
+                        const bool x = ((scalarKeep[g >> 3] >> (g & 7)) & 1u) != 0;
+                        const bool y = ((avxKeep[g >> 3] >> (g & 7)) & 1u) != 0;
+                        kernelDiffer += x != y ? 1 : 0;
+                        kernelGroups += 1;
+                    }
+                }
+            }
+        }
+    }
+#endif
+    std::ofstream sout(a.Str("stats-out"));
+    if (!sout) Fail("cannot write " + a.Str("stats-out"));
+    sout << "# tool=nosp_x169_scene_shadow_tables mode=scene stats (untimed)\n# sun_az_deg=" << az0 << "\n# sun_el_deg=" << el0
+         << "\n# sun_motion_deg_per_frame=" << motion << "\n# frames_sampled=" << samples << "\n# res=" << res << "\n";
+    sout << "# wrongly_dropped = dropped groups that own a texel of the full scene's sun map (the error).\n"
+         << "# hidden_by_other = dropped groups that own a texel alone but not in the full scene (harmless, listed apart).\n";
+    sout << "arm,objects_drawn_per_frame,groups_drawn_per_frame,triangles_drawn_per_frame,groups_total_per_frame,"
+            "owned_groups_per_frame,wrongly_dropped_groups_per_frame,hidden_by_other_groups_per_frame\n";
+    const double ns = static_cast<double>(samples);
+    for (std::size_t ai = 0; ai < arms.size(); ++ai) {
+        const ArmStats& s = st[ai];
+        sout << arms[ai] << "," << s.objects / ns << "," << s.groups / ns << "," << s.tris / ns << "," << s.total / ns << ","
+             << s.owned / ns << "," << s.wrongly / ns << "," << s.hidden / ns << "\n";
+    }
+    sout << "kernel_avx2_vs_scalar_differing_groups=" << kernelDiffer << " of " << kernelGroups << "\n";
+    gl.BindFramebuffer(kFramebuffer, 0);
+    return 0;
+}
+
+/// --mode shadow_pixels_selfcheck --scene FILE --meshes FILE [--suns "AZ,EL;AZ,EL;AZ,EL"] [--res N] (GL).
+/// The depth each arm really writes (its own draw calls) against the map with every caster drawn, per sun.
+/// shadow_all and grp_frustum_tuned must give 0 differing texels (an error otherwise); t_sun is reported.
+int RunShadowPixelsCheck(const Args& a) {
+    const std::vector<MeshSpec> specs = ReadMeshTable(a.Str("meshes"));
+    const SunWorld w = LoadSunWorld(a.Str("scene"), specs);
+    const int res = static_cast<int>(a.Num("res", kSunMapRes));
+    const std::string suns = a.Has("suns") ? a.Str("suns") : std::string("222.3910,51.3306;169.2327,59.1306;116.5798,36.0340");
+    GLint mvpLoc = -1;
+    const GLuint prog = MakeDepthProgram(mvpLoc);
+    const DepthTarget target = MakeDepthTarget(res);
+    const Kernel kernel = Avx2Usable() ? Kernel::Avx2 : Kernel::Scalar;
+    const std::size_t texels = static_cast<std::size_t>(res) * static_cast<std::size_t>(res);
+    int status = 0;
+    SunDecision dec;
+    for (const std::string& pair : Split(suns, ';')) {
+        const std::vector<std::string> p = Split(pair, ',');
+        if (p.size() != 2) Fail("--suns expects AZ,EL pairs separated by ';'");
+        const V3 sunDir = SunDirAt(std::strtod(p[0].c_str(), nullptr), std::strtod(p[1].c_str(), nullptr));
+        DecideSunFrame(w, sunDir, SunArm::ShadowAll, kernel, dec);
+        BeginDepthPass(target, res, prog, kLess);
+        SubmitSunFrame(w, SunArm::ShadowAll, dec, mvpLoc, nullptr);
+        const std::vector<float> reference = ReadDepth(target);
+        const SunRef ref = ReferenceOwners(w, dec, mvpLoc, target, prog);
+        std::uint64_t owned = 0;
+        for (std::size_t k = 0; k < w.desc.objects.size(); ++k) {
+            for (const std::uint8_t v : ref.full[k]) owned += v;
+        }
+        for (const SunArm arm : { SunArm::ShadowAll, SunArm::GrpTuned, SunArm::TSun }) {
+            DecideSunFrame(w, sunDir, arm, kernel, dec);
+            BeginDepthPass(target, res, prog, kLess);
+            SubmitSunFrame(w, arm, dec, mvpLoc, nullptr);
+            const std::vector<float> depth = ReadDepth(target);
+            std::size_t differ = 0;
+            for (std::size_t i = 0; i < texels; ++i) differ += depth[i] != reference[i] ? 1 : 0;
+            std::uint64_t wrongly = 0;
+            std::vector<std::uint8_t> flags;
+            for (std::size_t k = 0; k < w.desc.objects.size(); ++k) {
+                DrawnFlags(w, arm, dec, k, flags);
+                for (std::size_t g = 0; g < flags.size(); ++g) wrongly += (flags[g] == 0 && ref.full[k][g] != 0) ? 1 : 0;
+            }
+            const char* name = arm == SunArm::ShadowAll ? "shadow_all" : arm == SunArm::GrpTuned ? "grp_frustum_tuned" : "t_sun";
+            std::printf("%s SHADOW_CHECK arm=%s sun=%s differing_texels_pct=%.4f wrongly_dropped_groups_pct=%.4f\n", kTag, name,
+                        pair.c_str(), 100.0 * static_cast<double>(differ) / static_cast<double>(texels),
+                        owned == 0 ? 0.0 : 100.0 * static_cast<double>(wrongly) / static_cast<double>(owned));
+            if (arm != SunArm::TSun && differ != 0) status = 1;
+        }
+    }
+    gl.BindFramebuffer(kFramebuffer, 0);
+    return status;
+}
+
+/// --mode scene_mixed_selfcheck --scene FILE --meshes FILE [--sun AZ,EL] [--inject-other-mesh 1] (GL).
+/// Each object's t_sun draw is decoded from the GPU's own command buffer (read back, untimed) and must draw the groups of
+/// its OWN mesh's row. With --inject-other-mesh 1 the draws use the next mesh's buffers: the count must then be above 0.
+int RunSunMixedCheck(const Args& a) {
+    const std::vector<MeshSpec> specs = ReadMeshTable(a.Str("meshes"));
+    const SunWorld w = LoadSunWorld(a.Str("scene"), specs);
+    const std::vector<std::string> p = Split(a.Has("sun") ? a.Str("sun") : std::string("222.3910,51.3306"), ',');
+    if (p.size() != 2) Fail("--sun expects AZ,EL");
+    const V3 sunDir = SunDirAt(std::strtod(p[0].c_str(), nullptr), std::strtod(p[1].c_str(), nullptr));
+    const bool inject = a.Has("inject-other-mesh") && a.Num("inject-other-mesh", 0) != 0;
+    gSunInjectOtherMesh = inject;
+    const Kernel kernel = Avx2Usable() ? Kernel::Avx2 : Kernel::Scalar;
+    GLint mvpLoc = -1;
+    const GLuint prog = MakeDepthProgram(mvpLoc);
+    const int res = 1024;
+    const DepthTarget target = MakeDepthTarget(res);
+    SunDecision dec;
+    DecideSunFrame(w, sunDir, SunArm::TSun, kernel, dec);
+    std::vector<SunDrawRecord> log;
+    BeginDepthPass(target, res, prog, kLess);
+    SubmitSunFrame(w, SunArm::TSun, dec, mvpLoc, &log);
+    gSunInjectOtherMesh = false;
+    // The GPU's commands and counts, read back (untimed).
+    std::vector<std::vector<std::uint32_t>> cmdHost(w.meshes.size()), countHost(w.meshes.size());
+    for (std::size_t mi = 0; mi < w.meshes.size(); ++mi) {
+        const SunMesh& m = w.meshes[mi];
+        cmdHost[mi].assign(m.cmds.size(), 0);
+        countHost[mi].assign(m.rowCount.size(), 0);
+        gl.BindBuffer(kIndirectBuffer, m.cmdBuf);
+        gl.GetBufferSubData(kIndirectBuffer, 0, static_cast<GLsizeiptr>(m.cmds.size() * 4), cmdHost[mi].data());
+        gl.BindBuffer(kParameterBuffer, m.counterBuf);
+        gl.GetBufferSubData(kParameterBuffer, 0, static_cast<GLsizeiptr>(countHost[mi].size() * 4), countHost[mi].data());
+    }
+    std::size_t differing = 0, badCount = 0;
+    std::vector<std::uint8_t> drawn;
+    for (const SunDrawRecord& r : log) {
+        const SunMesh& own = w.meshes[r.ownGeom];
+        const SunMesh& got = w.meshes[r.drawnGeom];
+        const std::uint32_t G = own.sm.groups;
+        drawn.assign(G, 0);
+        if (countHost[r.drawnGeom][r.cell] != got.rowCount[r.cell]) ++badCount;
+        for (std::uint32_t c = 0; c < got.rowCount[r.cell]; ++c) {
+            const std::size_t at = 5 * (std::size_t{ got.rowBase[r.cell] } + c);
+            const std::uint32_t count = cmdHost[r.drawnGeom][at];
+            const std::uint32_t first = cmdHost[r.drawnGeom][at + 2];
+            const std::uint32_t base = cmdHost[r.drawnGeom][at + 4];
+            if (base >= got.sm.groups || got.sm.parts[base].first != first) {
+                drawn.assign(G, 2);
+                break;
+            }
+            std::uint32_t covered = 0, g = base;
+            while (covered < count && g < got.sm.groups) {
+                if (g < G) drawn[g] = 1;
+                covered += got.sm.parts[g].count;
+                ++g;
+            }
+        }
+        const std::uint8_t* row = SunRow(own.table, r.cell);
+        bool same = true;
+        for (std::uint32_t g = 0; g < G && same; ++g) same = (row[g] != 0) == (drawn[g] == 1);
+        if (!same) ++differing;
+    }
+    gl.BindFramebuffer(kFramebuffer, 0);
+    std::printf("%s MIXED_CHECK differing=%zu objects=%zu meshes=%zu inject=%d count_mismatch=%zu\n", kTag, differing,
+                log.size(), w.meshes.size(), inject ? 1 : 0, badCount);
+    if (!inject) return differing == 0 && badCount == 0 ? 0 : 1;
+    return differing > 0 ? 0 : 1;  // the teeth: the injected draws must differ from their own rows
 }
 
 } // namespace
@@ -3340,9 +2480,9 @@ int main(int argc, char** argv) {
         const Args a = ParseArgs(argc, argv);
         const std::string mode = a.Str("mode");
         if (mode == "selfcheck") return RunSelfCheck();
-        if (mode == "table_selfcheck") return RunTableSelfCheck(a);
-        if (mode == "shadow_selfcheck" || mode == "fill_table" || mode == "fill_selfcheck") {
-            Window win(1024, 1024);  // the GL context only; the sun maps have their own size
+        if (mode == "shadow_selfcheck" || mode == "fill_table" || mode == "fill_selfcheck" || mode == "shadow_pixels_selfcheck" ||
+            mode == "scene" || mode == "scene_selfcheck" || mode == "scene_mixed_selfcheck") {
+            Window win(1024, 1024);  // the GL context; the sun maps have their own size
             if (win.blocked) {
                 std::fprintf(stderr, "%s BLOCKED: GL %s without the indirect count draw\n", kTag, win.version.c_str());
                 return kExitBlocked;
@@ -3350,24 +2490,11 @@ int main(int argc, char** argv) {
             std::fprintf(stderr, "%s renderer: %s (GL %s)\n", kTag, win.renderer.c_str(), win.version.c_str());
             if (mode == "shadow_selfcheck") return RunShadowSelfCheck(a);
             if (mode == "fill_table") return RunFillTable(a);
-            return RunFillSelfCheck(a);
-        }
-        if (mode == "scene_part_selfcheck" && a.Has("kind") && a.Str("kind").rfind("t1", 0) == 0)
-            return RunTableScenePartSelfCheck(a);
-        if (mode == "scene_selfcheck" || mode == "scene" || mode == "table_rows_selfcheck" || mode == "table_bins_selfcheck" ||
-            mode == "scene_mixed_selfcheck" || mode == "drawn_pixels_selfcheck") {
-            Window win(static_cast<int>(a.Num("width", 1024)), static_cast<int>(a.Num("height", 1024)));
-            if (win.blocked) {
-                std::fprintf(stderr, "%s BLOCKED: GL %s without the indirect count draw\n", kTag, win.version.c_str());
-                return kExitBlocked;
-            }
-            std::fprintf(stderr, "%s renderer: %s (GL %s)\n", kTag, win.renderer.c_str(), win.version.c_str());
-            if (mode == "scene_selfcheck") return RunSceneSelfCheck();
-            if (mode == "table_rows_selfcheck") return RunTableRowsSelfCheck(a, win);
-            if (mode == "table_bins_selfcheck") return RunTableBinsSelfCheck(a, win);
-            if (mode == "scene_mixed_selfcheck") return RunSceneMixedSelfCheck(a, win);
-            if (mode == "drawn_pixels_selfcheck") return RunDrawnPixelsSelfCheck(a, win);
-            return RunScene(a, win);
+            if (mode == "fill_selfcheck") return RunFillSelfCheck(a);
+            if (mode == "shadow_pixels_selfcheck") return RunShadowPixelsCheck(a);
+            if (mode == "scene") return RunSunScene(a, win);
+            if (mode == "scene_mixed_selfcheck") return RunSunMixedCheck(a);
+            return RunSceneSelfCheck();
         }
         Fail("unknown --mode " + mode);
         return 2;
