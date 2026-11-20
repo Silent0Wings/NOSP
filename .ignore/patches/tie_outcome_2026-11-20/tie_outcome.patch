@@ -1,0 +1,132 @@
+diff --git a/playground/_shared/gate_spec.py b/playground/_shared/gate_spec.py
+index ceb559b..ce4a40d 100644
+--- a/playground/_shared/gate_spec.py
++++ b/playground/_shared/gate_spec.py
+@@ -28,6 +28,13 @@ from typing import Any, Dict, List, Literal, Optional, Sequence, Tuple
+ _OPS = {">=": operator.ge, ">": operator.gt, "<=": operator.le, "<": operator.lt,
+         "==": operator.eq}
+ 
++def _finite(v: Any) -> Optional[float]:
++    """A number as float, or None for a missing, non-numeric, boolean or non-finite value."""
++    if isinstance(v, bool) or not isinstance(v, (int, float)):
++        return None
++    return float(v) if math.isfinite(v) else None
++
++
+ # A gate over ONE aggregate row (a conjunction of criteria, e.g. idea 15's
+ # "accuracy > 99.5 %, MAE < 0.005, ..."). Its quantifier is trivially "every".
+ RUN_UNIT = "run"
+@@ -66,7 +73,7 @@ class Criterion:
+ 
+ @dataclass(frozen=True)
+ class GateResult:
+-    verdict: Literal["PASS", "FAIL"]
++    verdict: Literal["PASS", "FAIL", "NO_DIFFERENCE"]
+     passed: int
+     total: int
+     detail: str
+@@ -88,6 +95,11 @@ class GateSpec:
+     min_views_full: int = 256
+     min_seeds_full: int = 3
+     notes: str = ""
++    # Opt-in "no measurable difference" outcome (owner decision 2026-11-20, NEW ideas only). Off by default:
++    # every existing spec then behaves exactly as before. On: a unit whose 95 % range <tie_metric>_lo ..
++    # <tie_metric>_hi spans 1 and whose <tie_metric> lies within the A/A control's half-width of 1 is a TIE.
++    tie_outcome: bool = False
++    tie_metric: str = ""                       # the ratio key in each row; ranges are <tie_metric>_lo / _hi
+ 
+     def __post_init__(self):
+         if not self.criteria:
+@@ -96,13 +108,49 @@ class GateSpec:
+             raise ValueError("at_least is required with, and only with, quantifier='at_least'")
+         if not self.quantifier_phrase.strip():
+             raise ValueError("quantifier_phrase must quote the gate text")
++        if self.tie_outcome and not self.tie_metric.strip():
++            raise ValueError("tie_outcome needs tie_metric: the ratio key whose range is tested against 1")
+ 
+     # -- decision ---------------------------------------------------------------
+     def unit_passes(self, row: Dict[str, Any]) -> bool:
+         return all(c.holds(row) for c in self.criteria)
+ 
+-    def evaluate(self, rows: Sequence[Dict[str, Any]], *, expected: Optional[int] = None) -> GateResult:
+-        """The ONLY way a flow turns measured rows into PASS/FAIL.
++    def unit_is_tie(self, row: Dict[str, Any], half_width: float) -> bool:
++        """TIE rule (tie_outcome only): the 95 % range spans 1 AND |value - 1| <= half_width (the A/A
++        control's half-width). Any missing or non-finite number is not a tie."""
++        vals = [_finite(row.get(k)) for k in (self.tie_metric, f"{self.tie_metric}_lo", f"{self.tie_metric}_hi")]
++        if any(v is None for v in vals):
++            return False
++        value, lo, hi = vals
++        return lo <= 1.0 <= hi and abs(value - 1.0) <= half_width
++
++    def evaluate(self, rows: Sequence[Dict[str, Any]], *, expected: Optional[int] = None,
++                 control_half_width: Optional[float] = None) -> GateResult:
++        """The ONLY way a flow turns measured rows into PASS/FAIL (or NO_DIFFERENCE, tie_outcome only).
++
++        `control_half_width` is the A/A control's half-width; it is required with tie_outcome and ignored
++        without it."""
++        if not self.tie_outcome:
++            return self._evaluate_plain(rows, expected=expected)
++        if control_half_width is None or not math.isfinite(control_half_width) or control_half_width < 0:
++            raise ValueError("tie_outcome needs control_half_width: the A/A control's half-width, >= 0")
++        base = self._evaluate_plain(rows, expected=expected)
++        need_rows = self.min_units if expected is None else int(expected)
++        names = [str(r.get("unit", f"#{i}")) for i, r in enumerate(rows)]
++        incomplete = len(rows) < need_rows or any(u not in names for u in self.required_units)
++        if base.verdict == "PASS" or incomplete:
++            return base                                  # a pass, or an incomplete gate: never a tie
++        classes = [("PASS" if self.unit_passes(r) else
++                    "TIE" if self.unit_is_tie(r, control_half_width) else "FAIL") for r in rows]
++        failing = tuple(n for n, c in zip(names, classes) if c == "FAIL")
++        if rows and all(c == "TIE" for c in classes):
++            detail = (f"{base.total}/{base.total} {self.unit} rows span 1 inside the A/A band "
++                      f"(+/-{control_half_width:g} on {self.tie_metric}): no measurable difference")
++            return GateResult("NO_DIFFERENCE", base.passed, base.total, detail, ())
++        return GateResult("FAIL", base.passed, base.total, base.detail, failing)
++
++    def _evaluate_plain(self, rows: Sequence[Dict[str, Any]], *, expected: Optional[int] = None) -> GateResult:
++        """The gate as it has always been decided (unchanged by the tie option).
+ 
+         Every row must carry a "unit" name. Rows missing a criterion's metric (or
+         holding NaN) fail that criterion. Fewer than `expected` rows (default
+@@ -155,6 +203,10 @@ class GateSpec:
+         d["criteria"] = [asdict(c) for c in self.criteria]
+         d["required_units"] = list(self.required_units)
+         d["describe"] = self.describe()
++        if not self.tie_outcome:
++            # Opt-out: the recorded spec stays exactly as it was before the tie option existed.
++            d.pop("tie_outcome", None)
++            d.pop("tie_metric", None)
+         return d
+ 
+ 
+diff --git a/playground/_shared/flow_common.py b/playground/_shared/flow_common.py
+index d8bc582..0f059af 100644
+--- a/playground/_shared/flow_common.py
++++ b/playground/_shared/flow_common.py
+@@ -43,8 +43,11 @@ class StepFailed(RuntimeError):
+ 
+ # Exit codes / verdicts -- PLAYGROUND_RULES.md section 2. Exit 0 means PASS only.
+ EXIT_PASS, EXIT_ERROR, EXIT_ENV, EXIT_INCOMPLETE, EXIT_FAIL = 0, 1, 2, 3, 4
++# 7 = NO_DIFFERENCE (opt-in tie outcome, gate_spec.GateSpec.tie_outcome). Not 0 (not a PASS), not 4 (not a FAIL).
++EXIT_NO_DIFFERENCE = 7
+ VERDICT_EXIT = {"PASS": EXIT_PASS, "FAIL": EXIT_FAIL, "INCOMPLETE": EXIT_INCOMPLETE,
+-                "NOT_IMPLEMENTED": EXIT_INCOMPLETE, "ERROR": EXIT_ERROR}
++                "NOT_IMPLEMENTED": EXIT_INCOMPLETE, "ERROR": EXIT_ERROR,
++                "NO_DIFFERENCE": EXIT_NO_DIFFERENCE}
+ 
+ 
+ def write_verdict(idea_dir: Path, verdict: str, *, gate: str, passed: Optional[int] = None,
+diff --git a/playground/_shared/integrity.py b/playground/_shared/integrity.py
+index e8136f8..f7dc440 100644
+--- a/playground/_shared/integrity.py
++++ b/playground/_shared/integrity.py
+@@ -80,7 +80,7 @@ OUTPUT = fc.OUTPUT
+ CHECKS = ("no-fake-data", "launcher", "exit-code-propagates", "verdict-matches-gate",
+           "verdict-is-legitimate", "verdict-is-not-trivial", "stage-dirs-match-flow")
+ STATIC = ("no-fake-data", "launcher", "verdict-matches-gate")
+-DECIDED = ("PASS", "FAIL")
++DECIDED = ("PASS", "FAIL", "NO_DIFFERENCE")
+ 
+ 
+ @dataclass(frozen=True)
