@@ -271,3 +271,33 @@ Not done or not verified:
   cache arms did the same). Not compared.
 - The Python tests in `tests/` (copied from 167) are not updated; `test_no_network.py` and `test_reported_arms.py` still
   need writing (plan section 5).
+
+## 14. Build notes, step 5 (worker, 2026-11-19): checks, flow, tests
+
+Built in `playground/168_scene_stored_tables/` only. Nothing timed. Tool sha256 9ec2f965... (`build-variants/x168`).
+
+- 5a. Two new tool modes. `scene_mixed_selfcheck`: each table arm's draw calls, logged with the GL arguments they received
+  (buffers, command offset, slot, bin ranges), checked against the object's own mesh and its table file read on the CPU.
+  Seed S10, 32 frames, 9 meshes placed: `MIXED_CHECK differing=0 draws=376`. With `--inject-other-mesh 1`: 188 differing.
+  Deviation: for t147 the check compares the bin ranges with the scalar reference built from the file's row (union of
+  ranges), not the groups; the bin test may drop a whole group, so a group equality would be wrong.
+  `drawn_pixels_selfcheck`: the reference draws every kept object whole into an id buffer; each arm's draw calls (same GL
+  calls and arguments as the timed loop) draw into its own id buffer. Deviation: the id program and an unwelded copy of
+  the mesh (one vertex per triangle corner, with the group as an attribute) replace the timed colour program, since an
+  indirect multi-draw restarts gl_PrimitiveID per command. Result on S10 mix_1, 32 frames: t145 and t147 both 2.5318 %
+  of reference groups hidden and 5.2084 % of reference pixels hidden; the hidden groups equal the table's own hides.
+- Finding (the draw path, fixed): with the whole group count as the indirect draw's maximum, t145 covered 69 % of the
+  reference pixels; with the row's own command count as the maximum (the count still read from the parameter buffer), the
+  draw matches the direct draws. `DrawListMvp` takes the row count now. The stats pass of the table arms reads the row
+  (the CPU list), which the mixed check ties to the GPU draw. Other tools with the same call (`Scene::DrawList` with the
+  part count as maximum) were not checked.
+- 5b. `scripts/run_flow.py` rewritten for five arms (source, tool, estimate, timing, score, summary). Pins: 80 sha256
+  (`configs/scene_stored_tables.json`). Source and tool stages run in quick mode (`--only`); estimate, timing, score and
+  summary are not run.
+- 5c. Gate: one verdict per table arm (`GATE_SPEC.unit_passes`); overall PASS when one table arm passes at every size.
+  Holes are not criteria (a test checks that).
+- 5d. Reported arms: gated = fastest passing table arm, else t145; other arms' ratios against it; the other table arm names
+  its graduated winner (145 or 147). Conditional wording: "every ... cells" when it wins all, never "only". Projection
+  takes the recorded triangle counts of idea 166 for the sizes a quick run does not build.
+- 5e/5f. Tests: 42 pass (`python -m pytest playground/168_scene_stored_tables -q`). Integrity static: OK.
+- Not verified: the timing, score, summary and estimate stages on real data; the drawn-pixel check per size beyond S10.

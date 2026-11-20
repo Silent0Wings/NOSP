@@ -38,7 +38,7 @@ its family, its full-run status and its parent, children and builds-on lists.
 - `doc/ideas/lineage.puml`: the same graph as PlantUML (render: `java -jar plantuml.jar -tsvg doc/ideas/lineage.puml`).
 - `tools/docs/build_idea_lineage.py`: rebuilds all three files from the catalog (`--check` reports stale files).
 
-Counts: 163 ideas, 51 roots, 130 variant edges, 98 builds-on edges.
+Counts: 164 ideas, 51 roots, 131 variant edges, 99 builds-on edges.
 
 Parent detection is a text rule (see the JSON's `rules`): it reads which earlier idea a description names first. A
 description that names a reused idea before its real parent gets the wrong parent; correct it in the catalog text.
@@ -217,6 +217,7 @@ graph LR
   n165["165 configurable onion cache"]:::pass
   n166["166 real scene harness"]:::pass
   n167["167 scene visibility caches"]:::pass
+  n168["168 scene stored tables"]:::notrun
   n1 --> n18
   n18 --> n19
   n18 --> n20
@@ -347,6 +348,7 @@ graph LR
   n149 --> n167
   n160 --> n167
   n165 --> n167
+  n166 --> n168
 ```
 
 ## Nodes
@@ -514,5 +516,6 @@ graph LR
 | 163 gpu visibility jumpy camera | culling | PASS | 149 | - | Idea 149's caches under a jumpy camera: how the gain against the whole mesh shrinks with jump rate and turn speed (a measurement, no pass or fail). Idea 149's test walks smooth camera paths, which suits a cache: its network runs on under 7 % of frames. |
 | 164 tiled lights wide pose table | culling | PASS (unearned) | 148 | - | Idea 148's tile light lists with a wide pose table: the range cap lifted and the pole cells built, a per-tile light loop timed in every arm, no network. Idea 148's pose table answered only 33 % of the held-out views. |
 | 165 configurable onion cache | culling | PASS | 160 | 167 | Idea 160's onion cache made configurable: K anchors, zone size, an outer layer, linear or bucketed search, per-view or tour protocol, tuned on views apart from the held-out ones. The owner's idea: the onion as a configurable, tuned solution with spatial buckets, so a camera in one layer and quadrant searches only that area. |
-| 166 real scene harness | culling | PASS | 95 | 167 | A real scene for the winners: 10, 40 and 160 instanced objects (2.3, 9.2 and 38 million triangles), seeded walk-through camera paths, per-object frustum and depth-pyramid baselines, and a control. Every winner so far was measured on one object with mostly smooth cameras. |
+| 166 real scene harness | culling | PASS | 95 | 167, 168 | A real scene for the winners: 10, 40 and 160 instanced objects (2.3, 9.2 and 38 million triangles), seeded walk-through camera paths, per-object frustum and depth-pyramid baselines, and a control. Every winner so far was measured on one object with mostly smooth cameras. |
 | 167 scene visibility caches | culling | PASS | 166, 149, 160, 165 | - | Idea 166's scene with idea 149's table (V3), idea 160's onion (V2) and idea 165's tuned onion (4 anchors, 4 degrees), one cache per object in its own frame; the network on a miss. The three visibility caches that won on one object are tested in the owner's real scene: 10, 40 and 160 instanced objects. |
+| 168 scene stored tables | culling | not run | 166 | - | The stored tables of winners 145 and 147 used per object inside idea 166's scene: one table per mesh, looked up with the camera in the object's own frame; no network. Second group of the owner's real scene test. |
