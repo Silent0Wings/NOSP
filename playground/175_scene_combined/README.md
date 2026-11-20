@@ -27,5 +27,5 @@ All ideas: [`doc/ideas/README.md`](../../doc/ideas/README.md)
 
 ## State (2026-11-19)
 
-Built in part: one tool that holds the code of winners 171, 168 and 169, each with its own self-checks passing. The shaded camera pass, the combined arms, the flow and the tests are still to build. Not run.
+Built through step 3 of the plan: one tool (`cpp/`) that holds the code of winners 171, 168 and 169, each with its own self-checks passing; the shaded camera pass (one shader pair, one shadow lookup) with `--mode shading_selfcheck`; and the combined frame `--mode frame` with the eight arms. A smoke run (S10, 8 frames, 1 repeat) wrote rows and stats; its timings are not results. Not yet built: the per-arm mixed-scene check, the frame-pixel check, the independence check, the flow, the tests and the estimate. Nothing is timed for the gate. Plan: `.ignore/implementation/plan_scene_combined.md`.
 Plan: `.ignore/implementation/plan_scene_combined.md`.

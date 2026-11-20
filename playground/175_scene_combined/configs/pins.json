@@ -2,7 +2,7 @@
  "copied_from_171": {
   "src/nosp_x171_scene_visibility_caches_fixed.cpp -> src/nosp_x175_scene_combined.cpp (edited, see own_files)": "f92a1f8d050f50fa7dc242a0ece0cf3956a5c129c71ef6d1152464571fdcf5c7",
   "shaders/cull.comp": "b86bfef1319b84b425ce466a0b0b037e3d5047c9198c4304ae86025973520c2e",
-  "shaders/misc.glsl": "0e0316f6d384ee14e3b5d9001a056171904e6e394921ae9f254b1dc5ab4f889f"
+  "shaders/misc.glsl (before the step 2 edit)": "0e0316f6d384ee14e3b5d9001a056171904e6e394921ae9f254b1dc5ab4f889f"
  },
  "copied_from_169": {
   "src/nosp_x169_scene_shadow_tables.cpp lines 81-2476 -> src/x169_body.inc": "73806d4db6d4145e3f6688fe5d4f32f5e804311aa6bfb0d570376caccf181f88",
@@ -16,11 +16,13 @@
   "src/x149_math.hpp (same as 171 copy)": "4b67a5f4bd4d0baba26708ab04d8e6b8736889bb7a49dac1d7f4ba9d356784ca"
  },
  "own_files": {
-  "src/nosp_x175_scene_combined.cpp": "eae6f7a51d4dac70d10dc202ddfb7479791f834673a986c571e68a6de560cd40",
+  "src/nosp_x175_scene_combined.cpp": "318f67d34eb9a581eb9879560d1e3d523851d75140578693b0127aa9053e7cbb",
   "src/x169_body.inc": "3779e36f38a7b45ee7373c87d4c78c63593ba14c44468fec763f7e97eeba6cdd",
   "src/x168_body.inc": "0bee6eff461b7cc4879e200e27fc5470146966a097101eeebcfeb891cec2b442",
   "CMakeLists.txt": "b3cdb84eba25393ccdcd863e4cc65be0b23788b9d40788f6df7df867372e30e8",
-  "build_tool.bat": "92d28bc8e23e821f0e3bbb2a9ad0612c12ec323043c52158a824d314aa799556"
+  "build_tool.bat": "92d28bc8e23e821f0e3bbb2a9ad0612c12ec323043c52158a824d314aa799556",
+  "src/x175_frame.inc": "e7726f66381bd644e4099e007b635e6fbc2fa219714681388142440664fe7d87",
+  "shaders/misc.glsl (edited 2026-11-20: SHADE_VERT/SHADE_FRAG block appended)": "e19bdb102fe1bf050a460af761e6f9c1fb146ebef0145aa06553d6f8b8b9fcc1"
  },
  "inputs_read_only": {
   "169 meshes_sun_tables.txt": "d49ae63d19649e5b0a350c8e2b99978d7025c6541b85e8673b0d92eac33fc03b",
@@ -36,6 +38,6 @@
   "171 S10.mix_1.path.txt": "376fddad9c6ffa65ed739d196c75d31c5efceb9c564dc89985865669f2715dea"
  },
  "tool_binary": {
-  "build-variants/x175/bin/nosp_x175_scene_combined.exe": "29a72df92b77f385a169a9a540d34e47a6318984b983b4277b6aec929faa5801"
+  "build-variants/x175/bin/nosp_x175_scene_combined.exe": "77d90570568f41f7444ef4c9a5a2fb54f9330aa0aae163dda1af0933f7f09be5"
  }
 }
