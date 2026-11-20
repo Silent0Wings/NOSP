@@ -357,3 +357,17 @@ onion pre-check, the table variant of 154 (pre-check), completing 158, the run-q
 **Running now:** nothing; 168's quick re-timing is next.
 
 **Waits for the owner:** nothing new.
+
+## 2026-11-19 20:55 (machine clock)
+
+**Idea 168, the stored tables in the real scene: full run PASS (1 of 2 arms), clean, GRADUATED** (valid record; 13 minutes against an estimate of 20). 21 winners now.
+- 145's table per object: 18 % faster than per-object frustum culling in the worst scene size (16 % at the careful end), 47 % faster than drawing everything, at 10, 40 and 160 objects; it also wins on the other camera paths.
+- 147's table with normal bins: fails, 62 % to 99 % slower than frustum culling; its bin test on the processor costs more than it saves. A variant with the bins on the GPU gets a pre-check (owner's answer).
+- Missing on screen with 145's table: 5 %, 4 % and 2 % of visible pixels at 10, 40 and 160 objects (the tables' own hides).
+- On the same scene winner 171's caches are faster than this (about 22 % at 160 objects) and hide less.
+
+**The owner answered ten questions** (decisions item 184).
+
+**Running now:** nothing. Next: workers for the scene page, the on-screen checks of 149/160/165 and of the harness, the pre-check of idea 169.
+
+**Waits for the owner:** nothing new.

@@ -4,7 +4,7 @@
 
 **Abstract:** Second group of the owner's real scene test. Each object of the scene (10, 40 or 160 instances of nine meshes) reads its mesh's stored table of hidden groups by camera direction and distance band, with the camera moved into the object's own frame, and draws only the kept groups; a second arm adds winner 147's normal bins inside the kept groups. Both arms first apply per-object frustum culling. Each arm is judged apart against per-object frustum culling and against drawing everything on the walk-through mix; other path sets are reported as conditional results. The tool carries a self-check with different meshes together and a check of what each arm really puts on screen, required since idea 167's invalid pass. No winner is changed.
 
-**Current status:** No full run. Quick smoke run only: INCOMPLETE (wiring check, never a verdict).
+**Current status:** **PASS** (1/2 units, full run 2026-11-20).
 
 **Integrity check (2026-11-09):** not checked
 
@@ -25,9 +25,10 @@ Decided by `GateSpec`: **any** `table arm`, minimum 2 unit(s).
 
 Baseline: per-object frustum culling (obj_frustum, the strongest of the baselines at every size) and draw everything (draw_all), same tool, same device path, every cost of the table arm inside the timed frame.
 
-Note: Gate from the owner's scene-test answers (owner_decisions items 159 (o), 161-167, 172): per table arm, whole frame time below per-object frustum culling AND below draw-everything at S10, S40 and S160 on the walk-through mix, worst of 3 seeds, CI upper below 1; wrongly hidden groups and pixels reported only. BUILT 2026-11-19 by four workers, checked by the main session (42 tests, integrity OK, tool hash equal to the pin, 80 pins; mixed-mesh self-check 0 differing, 188 with an injected fault; on-screen check on the small scene: 2.5 % of groups and 5.2 % of pixels wrongly hidden, all of them the tables' own hides); NOT RUN.
+Note: Gate from the owner's scene-test answers (owner_decisions items 159 (o), 161-167, 172): per table arm, whole frame time below per-object frustum culling AND below draw-everything at S10, S40 and S160 on the walk-through mix, worst of 3 seeds, CI upper below 1; wrongly hidden groups and pixels reported only. BUILT 2026-11-19 by four workers, checked by the main session (42 tests, integrity OK, tool hash equal to the pin, 80 pins; mixed-mesh self-check 0 differing, 188 with an injected fault; on-screen check on the small scene: 2.5 % of groups and 5.2 % of pixels wrongly hidden, all of them the tables' own hides); NOT RUN; PASS 2026-11-19 (full run, hardware record VALID), 1/2: aa_abs_error_max 0.000245, aa_halfwidth_max 0.0018, gated_arm t145, t145_med_draw_all 0.5307, t145_med_obj_frustum 0.8242, t147_med_draw_all 1.0660 (owner_decisions item 183).
 
 - **Folder:** [`playground/168_scene_stored_tables/`](./)
+- **Graduated:** [`winning_ideas/168_scene_stored_tables/`](../../winning_ideas/168_scene_stored_tables/GRADUATION.md), a frozen copy with its full-run data
 - **Flow:** [`scripts/run_flow.py`](./scripts/run_flow.py)
 - **Plan:** [`plan_scene_stored_tables.md`](../../.ignore/implementation/plan_scene_stored_tables.md)
 - **Backlog:** `build-168-scene-tables` in `.ignore/todo/todo.md`

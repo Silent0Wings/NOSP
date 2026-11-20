@@ -301,3 +301,7 @@ Built in `playground/168_scene_stored_tables/` only. Nothing timed. Tool sha256 
   takes the recorded triangle counts of idea 166 for the sizes a quick run does not build.
 - 5e/5f. Tests: 42 pass (`python -m pytest playground/168_scene_stored_tables -q`). Integrity static: OK.
 - Not verified: the timing, score, summary and estimate stages on real data; the drawn-pixel check per size beyond S10.
+
+## Execution log
+
+- 2026-11-19 (tools/runq/record_verdict.py): full run PASS 1/2: aa_abs_error_max 0.000245, aa_halfwidth_max 0.0018, gated_arm t145, t145_med_draw_all 0.5307, t145_med_obj_frustum 0.8242, t147_med_draw_all 1.0660. Hardware record VALID. owner_decisions item 183.

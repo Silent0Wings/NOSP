@@ -174,7 +174,7 @@ package "culling" {
   rectangle "165 configurable onion cache\n<size:9>PASS</size>" as n165 #2E7D32
   rectangle "166 real scene harness\n<size:9>PASS</size>" as n166 #2E7D32
   rectangle "167 scene visibility caches\n<size:9>PASS</size>" as n167 #2E7D32
-  rectangle "168 scene stored tables\n<size:9>not run</size>" as n168 #FFFFFF
+  rectangle "168 scene stored tables\n<size:9>PASS</size>" as n168 #2E7D32
   rectangle "171 scene visibility caches fixed\n<size:9>PASS</size>" as n171 #2E7D32
 }
 package "knn" {

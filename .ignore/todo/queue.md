@@ -11,7 +11,7 @@ will happen. The marker `[->current<-]` shows where the session is. Updated at e
 Status: `[ ]` waiting, `[~]` running, `[x]` done, `[!]` stopped, `(todo: ...)` = the todo.md id; `(todo: pending)` = the
 todo.md entry is still to be written at the next pause.
 
-Last update: 2026-11-19 20:31 by the machine's clock (step ended: idea 171's FULL RUN read, recorded and GRADUATED as a clean pass (items 181, 182): 31-35 % below per-object frustum culling at every scene size; 20 winners; committed, pushed; idea 168's quick 'repeat' only resumed (30 s, same numbers): it is re-timed from the timing stage next; no run timing.)
+Last update: 2026-11-19 20:55 by the machine's clock (step ended: idea 168's FULL RUN read, recorded and GRADUATED as a clean pass (items 183-185): t145 18 % below per-object frustum culling at every size, t147 fails (62-99 % slower); 21 winners; the ten answers in the decisions file; rule on invalid records written; committed, pushed; no run timing. NEXT: workers for steps b, c, d, e of the order below.)
 
 ## 1. Running now
 
@@ -51,7 +51,20 @@ Last update: 2026-11-19 20:31 by the machine's clock (step ended: idea 171's FUL
 - [x] cause of the order-dependent drawn list: FOUND and fixed in idea 171's copy 19:27; idea 167's PASS INVALID (item 176)
 - [x] QUICK RUNS 19:59-20:05 read (item 180): 171 steady; 168 control not steady, repeat
 - [x] 171 FULL RUN 20:11-20:24 (12.6 min; estimate 20): PASS 3/3, valid, CLEAN, GRADUATED (item 182); page for the new winner to build (todo: page-171)
-- [~] **[->current<-]** RUNNING: no run. NEXT: idea 168's quick run RE-TIMED from the timing stage (the queued repeat only resumed); control must be steady; then its estimate here and its full run (todo: build-168-scene-tables)
+- [x] 168 quick run re-timed 20:32-20:35: control steady (within 0.19 %, half-width 0.18 %); hardware valid
+- [x] 168 FULL RUN 20:38-20:52 (13.2 min; estimate 20): PASS 1/2, valid, CLEAN, GRADUATED: t145 wins, t147 fails (item 185)
+- [~] **[->current<-]** RUNNING: no run. Workers for: the scene page of winners 171 and 168; the on-screen checks of 149/160/165 and of harness 166 in copies; the pre-check and plan of idea 169; the pre-check of the GPU-bins variant of 147 (todo: page-171-own-scene-page, page-168, onscreen-check-winners-149-160-165, onscreen-check-harness-166, build-169-one-fixed-sun, variant-147-gpu-bins)
+### ORDER AFTER IDEA 168's RUN (owner's answers, multiple choice, 2026-11-19 20:48)
+
+- [x] a. DONE 20:55: 168 recorded and graduated; item 184 for the ten answers; rule written
+- [ ] b. page for winner 171, its own scene page (todo: page-171-own-scene-page)
+- [ ] c. untimed on-screen checks in copies: winners 149, 160, 165 (one mesh) and the harness 166's three baselines (todo: onscreen-check-winners-149-160-165, onscreen-check-harness-166)
+- [ ] d. idea 169: shadow tables of 146 and 162 in the scene, one fixed sun gated, moving sun reported: pre-check, plan, build, quick, full (todo: build-169-one-fixed-sun)
+- [ ] e. if 168's t147 arm fails: pre-check of a variant with the bin test on the GPU; built only with room (todo: variant-147-gpu-bins)
+- [ ] f. idea 170: 75/81 and 157 on the scene, counted cost only, a report (todo: build-170-scope)
+- [ ] g. after 168-170: one idea combining the passing scene methods in one frame; pre-check first (todo: after-scene-combine)
+- STANDING: 171 is stated with both numbers (31-35 % middle, 9-13 % careful end); scene sizes stay 10 / 40 / 160 (todo: range-171-both-numbers, scene-sizes-keep-three)
+
 - [x] idea 171: built, run, GRADUATED 20:31 (todo: build-171-scene-fixed)
 - [x] pages for the new winners 147, 157, 162, 164, 165: DONE 18:20: built, browser-checked (no console errors, phone width, dark), linked in the overview; not published (todo: pages-for-new-winners)
 - STANDING (owner 17:20: "conditional win is still a wining edge case in my book"): a win under a stated condition counts, the condition written beside every statement of it; scene-test variants that pass only on one path set are reported as conditional results and brought to him; the rules file and handbook get the line when no run is timing (todo: conditional-win-counts)
