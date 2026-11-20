@@ -11,7 +11,7 @@ will happen. The marker `[->current<-]` shows where the session is. Updated at e
 Status: `[ ]` waiting, `[~]` running, `[x]` done, `[!]` stopped, `(todo: ...)` = the todo.md id; `(todo: pending)` = the
 todo.md entry is still to be written at the next pause.
 
-Last update: 2026-11-19 20:55 by the machine's clock (step ended: idea 168's FULL RUN read, recorded and GRADUATED as a clean pass (items 183-185): t145 18 % below per-object frustum culling at every size, t147 fails (62-99 % slower); 21 winners; the ten answers in the decisions file; rule on invalid records written; committed, pushed; no run timing. NEXT: workers for steps b, c, d, e of the order below.)
+Last update: 2026-11-19 21:04 by the machine's clock (step ended: pre-check of the GPU-bins variant read (item 186): best case 7-9 % over 145's table arm; to be built as idea 173 with an oracle arm first, behind idea 169; three workers still out: the scene page, the on-screen checks, the pre-check of 169; no run timing.)
 
 ## 1. Running now
 
@@ -60,7 +60,7 @@ Last update: 2026-11-19 20:55 by the machine's clock (step ended: idea 168's FUL
 - [ ] b. page for winner 171, its own scene page (todo: page-171-own-scene-page)
 - [ ] c. untimed on-screen checks in copies: winners 149, 160, 165 (one mesh) and the harness 166's three baselines (todo: onscreen-check-winners-149-160-165, onscreen-check-harness-166)
 - [ ] d. idea 169: shadow tables of 146 and 162 in the scene, one fixed sun gated, moving sun reported: pre-check, plan, build, quick, full (todo: build-169-one-fixed-sun)
-- [ ] e. if 168's t147 arm fails: pre-check of a variant with the bin test on the GPU; built only with room (todo: variant-147-gpu-bins)
+- [~] e. pre-check READ 21:04 (item 186): room above 2 % in the best case; idea 173 to build in two steps (oracle arm, then one-pass GPU bins), behind idea 169 (todo: variant-147-gpu-bins)
 - [ ] f. idea 170: 75/81 and 157 on the scene, counted cost only, a report (todo: build-170-scope)
 - [ ] g. after 168-170: one idea combining the passing scene methods in one frame; pre-check first (todo: after-scene-combine)
 - STANDING: 171 is stated with both numbers (31-35 % middle, 9-13 % careful end); scene sizes stay 10 / 40 / 160 (todo: range-171-both-numbers, scene-sizes-keep-three)
