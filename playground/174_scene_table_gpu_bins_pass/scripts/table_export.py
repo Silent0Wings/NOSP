@@ -1,5 +1,5 @@
 """
-Idea 173 (copy of 168): stored tables for the scene tool, exported from idea 132's recorded answers (read only).
+Idea 174 (stored tables of winner 145, from idea 168's scene tool): stored tables for the scene tool, exported from idea 132's recorded answers (read only).
 
     export(mesh, seed, out_dir)   writes <out_dir>/<mesh>_seed<S>.tbl (the tool's table file, see cpp/src) and
                                   <out_dir>/<mesh>_seed<S>_views.csv (the held-out views: dx dy dz shell)

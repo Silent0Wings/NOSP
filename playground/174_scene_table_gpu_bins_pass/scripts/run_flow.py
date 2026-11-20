@@ -1,32 +1,40 @@
 """
-Idea 173 (step 1, a copy of 168 with a GPU-bins oracle): a MEASUREMENT of the room for GPU bins, with no pass or fail.
-It adds t147_oracle (t147's bin ranges computed before the clock starts, an upper limit and not a method) and the counts
-of draw calls, indirect commands, ranges and bin tests. Idea 168's scene test: the owner's scene test of two table arms against idea 166's scene. Each object of the
-scene decides which groups to draw from a stored table of its own mesh (one table per mesh and seed, exported from
-idea 132's recorded answers): t145 (idea 145's table) and t147 (the same table with idea 147's normal bins inside the
-kept groups). Baselines: draw everything, and the per-object frustum test (the strongest). Each table arm is judged
-apart; holes (wrongly hidden groups and pixels) are reported, never judged. No network anywhere in this idea.
+Idea 174 (build of the GPU bin test): winner 168's scene test with one new arm, t147_gpu.
+
+Each object of idea 166's scene decides which groups to draw from a stored table of its own mesh (one table per mesh and seed,
+exported from idea 132's recorded answers). Arms:
+    t145      winner 145's stored table alone (winner 168's arm, a sibling winner; reported)
+    t147      the same table with winner 147's normal bins, the bin test on the host per kept object (reported; a recorded fail)
+    t147_gpu  the same table, the bin test of every kept object in ONE GPU compute pass per frame, one record upload, one
+              barrier and one indirect multi-draw per kept object, all inside the clock (THE GATED ARM)
+    t147_oracle  the upper limit of the parent measurement: the bin ranges computed before the clock (NOT a method)
+Baselines: draw everything, and the per-object frustum test (the strongest). Holes (wrongly hidden groups and pixels) are
+reported only. No network anywhere in this idea.
+
+GATE (owner_decisions items 159 (o), 184 (1), 186, 196): every scene size passes when t147_gpu's whole frame time is below
+obj_frustum AND below draw_all on the walk-through mix (median below 1, 95 % upper end below 1, worst of seeds 1337, 2024, 7).
+One verdict unit per scene size (10, 40, 160 objects); PASS needs all three.
 
 Stages (the pipeline engine of playground/_shared):
 
     source     the pins; the scene and path text files (S10, S40, S160); the table of every mesh per seed (27 tables,
                written by scripts/table_export.py into the stage folder); the camera speed of each path
     tool       the native tool at its pin; selfcheck, scene selfcheck, the 27 table checks against idea 145 and numpy,
-               the mixed-scene check (every table arm's draws against each object's own mesh; differing must be 0),
-               the renderer (RTX 3080)
+               the mixed-scene check (every table arm's draws against each object's own mesh, t147_gpu included; differing
+               must be 0), the GPU bin check (differing_bins and differing_pixels must be 0), the oracle check, the renderer
     estimate   the plan of every run; the full-run minutes from the quick run's measured rates; the shrink order over
                the target; ESTIMATE_MIN printed as one line; over the limit (180 minutes) the run is refused
-    timing     per run (size, path set, path, seed): the tool's scene mode, all five arms in shuffled rounds
-    score      ratios per run; the gate's cells per table arm (95 % bootstrap over paths, worst seed); the A/A control;
-               the conditional cells; the stats per run; the drawn-pixel check per size (untimed)
-    summary    gate_summary.md; the per-arm verdicts; reported_arms.json; breakdown.json; the GateSpec decision (full)
+    timing     per run (size, path set, path, seed): the tool's scene mode, every arm in shuffled rounds
+    score      ratios per run; the gate's cells per scene size (95 % bootstrap over paths, worst seed); the worth-it cells;
+               the A/A control; the conditional cells; the stats per run; the drawn-pixel check per size (untimed)
+    summary    gate_summary.md; reported_arms.json; breakdown.json; the GateSpec decision (full)
 
   run_all.bat [--quick] [--from STAGE | --only STAGE] [--force] [--list] [--describe-gate]
   python scripts/run_flow.py --help
 
 A quick run (S10, the walk-through and slow sets, seed 1337, 20 rounds with 5 warm-up) checks the wiring, the A/A control
 and the measured rates for the estimate; it is never a result and ends INCOMPLETE. A full run needs the quick run first.
-Plan: .ignore/implementation/plan_scene_table_gpu_bins.md. Tool: playground/174_scene_table_gpu_bins_pass/cpp (idea 173's own).
+Plan: .ignore/implementation/plan_scene_table_gpu_bins_pass.md. Tool: playground/174_scene_table_gpu_bins_pass/cpp.
 """
 from __future__ import annotations
 
@@ -56,7 +64,7 @@ import scene_text as T  # noqa: E402
 import table_export as TE  # noqa: E402
 import reported_arms as RA  # type: ignore # noqa: E402
 import breakdown as BD  # type: ignore # noqa: E402
-from gate_spec import Criterion, GateResult, GateSpec  # type: ignore # noqa: E402
+from gate_spec import Criterion, GateSpec  # type: ignore # noqa: E402
 from guard_report import GuardReport  # type: ignore # noqa: E402
 from pipeline import Context, Incomplete, Params, Pipeline, Stage  # type: ignore # noqa: E402
 
@@ -67,25 +75,26 @@ SCENE_DIR = fc.REPO / CFG["scene_dir"]
 ARMS: List[str] = list(CFG["arms"])
 TABLE_ARMS: List[str] = list(CFG["table_arms"])
 BASE_DRAW, BASE_FRUSTUM = "draw_all", "obj_frustum"
+GATED = CFG["gated_arm"]  # t147_gpu: the one-pass GPU bin test (the arm the gate judges)
+REFERENCE = CFG["reference_arm"]  # t145: the stored table alone (winner 168's arm)
+HOST_ARM = CFG["host_bins_arm"]  # t147: the bins on the host (a recorded fail in winner 168's scene test)
+ORACLE_ARM = CFG["oracle_arm"]  # t147_oracle: an upper limit, not a method (it knows the camera path in advance)
 SIZES: List[str] = list(CFG["sizes"])
 RENDERER = CFG["renderer_required"]
 QUICK_RATES = fc.REPO / "playground" / "_output" / IDEA.name / "quick" / "quick_rates.json"
 LIMIT_MIN = float(CFG["estimate_limit_minutes"])
 TARGET_MIN = float(CFG["estimate_target_minutes"])
-ORACLE_ARM = "t147_oracle"  # upper limit of the GPU bin test: not a method (it knows the camera path in advance)
-BASE_T145 = "t145"
-MEASURE_NOTE = ("MEASUREMENT ONLY (owner_decisions items 184 (1) and 186): the room for GPU bins. No pass or fail; "
-                "no winner can come out of this step.")
-# A measurement: the per-size criteria give the decision line only (GATE_SPEC.unit_passes); the verdict is INCOMPLETE.
+# The gate: one verdict unit per scene size; the gated arm is below both baselines (median and 95 % upper end, worst seed).
 GATE_SPEC = GateSpec(
     quantifier="every", unit="scene size",
-    criteria=(Criterion("oracle_med_t145", "<=", 0.98), Criterion("oracle_hi_t145", "<", 1.0)),
+    criteria=(Criterion("med_draw_all", "<", 1.0), Criterion("hi_draw_all", "<", 1.0),
+              Criterion("med_obj_frustum", "<", 1.0), Criterion("hi_obj_frustum", "<", 1.0)),
     quantifier_phrase=CFG["gate_quantifier_phrase"],
     min_units=len(SIZES), model_scored=False,
-    baseline="t145 (the stored table arm with the host bin test); the oracle's frame time is the upper limit of the GPU bin test",
+    baseline="draw_all and obj_frustum (the strongest per-object baseline), on the same device path, every cost inside",
     min_views_full=108, min_seeds_full=3,
-    notes="measurement only: the decision line per size (oracle against t145, median at most 0.98, 95 % upper end below 1, "
-          "worst of 3 seeds). No table arm is judged; a usable run ends INCOMPLETE with the decision in its detail.")
+    notes="the standard gate (owner_decisions items 159 (o), 184 (1), 186, 196): below the strongest baseline and below "
+          "draw-everything at every scene size, worst of 3 seeds, the upper end below 1; holes reported only.")
 
 
 def guarded(fn):
@@ -219,7 +228,7 @@ def source_stage() -> Stage:
         tables: Dict[str, str] = {}
         table_files: Dict[str, Dict[str, str]] = {}
         for seed in _seeds(ctx.mode):
-            lines = [f"# idea 173 (copy of 168) mesh table, seed {seed}: index path max_group rig_x rig_y rig_z unit table"]
+            lines = [f"# idea 174 mesh table, seed {seed}: index path max_group rig_x rig_y rig_z unit table"]
             table_files[str(seed)] = {}
             for k, name in enumerate(CFG["meshes_pool"]):
                 tbl, _csv = TE.export(name, seed, ctx.stage_dir / "tables")
@@ -258,12 +267,12 @@ def tool_stage() -> Stage:
                 if res["keys_differing_numpy"] or res["rows_differing_idea145"] or res["part_lists_differing_idea145"]:
                     raise fc.StepFailed(f"table {name} seed {seed} differs: {json.dumps(res)}")
         (ctx.stage_dir / "table_checks.json").write_text(json.dumps(table_checks, indent=1), encoding="utf-8")
-        # The mixed-scene check: every table arm's real draws of every kept object, against its own mesh (0 differing).
         c = CFG["check"]
         src = ctx.out
         scene = ctx.root / src["scene_files"][c["size"]]["scene"]
         ptxt = ctx.root / src["scene_files"][c["size"]]["paths"][c["path"]]
         mesh_table = ctx.root / src["meshes"][str(c["seed"])]
+        # The mixed-scene check: every table arm's real draws of every kept object, against its own mesh (0 differing).
         mixed_log = ctx.stage_dir / "mixed_check.log"
         proc = fc.run([TOOL, "--mode", "scene_mixed_selfcheck", "--scene", scene, "--path", ptxt, "--meshes", mesh_table,
                        "--frames", str(c["frames"])], cwd=fc.REPO, log=mixed_log)
@@ -273,6 +282,17 @@ def tool_stage() -> Stage:
         differing = int(_kv(mixed[0])["differing"])
         if differing != 0:
             raise fc.StepFailed(f"ERROR: {mixed[0]}")
+        # The GPU bin check: t147_gpu's entries against t147's bins frame by frame, and the pixels of both (0 and 0 required;
+        # boundary bins, where a cone test lies within 1e-4 of its threshold, are reported by the tool and never an error).
+        gpu_proc = fc.run([TOOL, "--mode", "gpu_bins_selfcheck", "--scene", scene, "--path", ptxt, "--meshes", mesh_table,
+                           "--frames", str(c["gpu_frames"])], cwd=fc.REPO, log=ctx.stage_dir / "gpu_bins_check.log",
+                          ok_codes=(0, 1))
+        gpu_lines = _lines_with(gpu_proc.stdout + gpu_proc.stderr, "GPUBINS_CHECK")
+        if len(gpu_lines) != 1:
+            raise fc.StepFailed(f"expected one GPUBINS_CHECK line, found {len(gpu_lines)}")
+        gv = _kv(gpu_lines[0])
+        if int(gv["differing_bins"]) != 0 or int(gv["differing_pixels"]) != 0:
+            raise fc.StepFailed(f"ERROR: {gpu_lines[0]}")
         # The oracle check: t147_oracle's ranges and pixels against t147 (0 and 0 required).
         oracle_proc = fc.run([TOOL, "--mode", "oracle_selfcheck", "--scene", scene, "--path", ptxt, "--meshes", mesh_table,
                               "--frames", str(c["oracle_frames"])], cwd=fc.REPO, log=ctx.stage_dir / "oracle_check.log")
@@ -286,8 +306,9 @@ def tool_stage() -> Stage:
                 "self_check": _rel(ctx, ctx.stage_dir / "self_check.log"),
                 "scene_self_check": _rel(ctx, ctx.stage_dir / "scene_self_check.log"),
                 "table_checks": _rel(ctx, ctx.stage_dir / "table_checks.json"),
-                "tables_checked": len(table_checks), "mixed_check": mixed[0], "oracle_check": oracle_lines[0]}
-    return Stage("tool", guarded(fn), "the native tool at its pin; selfchecks; the 27 tables; the mixed-scene check")
+                "tables_checked": len(table_checks), "mixed_check": mixed[0], "gpu_bins_check": gpu_lines[0],
+                "oracle_check": oracle_lines[0]}
+    return Stage("tool", guarded(fn), "the native tool at its pin; selfchecks; the 27 tables; mixed, GPU bin and oracle checks")
 
 
 def estimate_stage() -> Stage:
@@ -381,11 +402,11 @@ def timing_stage() -> Stage:
                             "size": size, "set": name, "path": path, "seed": seed, "scene_ms": ms, "wall_s": round(wall, 3)}
         guard.finish(ctx.stage_dir, fc.StepFailed, prefix="ERROR: ")
         return {"runs": outputs, "guard_report": _rel(ctx, ctx.stage_dir / "guard_report.json")}
-    return Stage("timing", guarded(fn), "per run: the tool's scene mode (five arms, shuffled rounds, GPU timer queries)")
+    return Stage("timing", guarded(fn), "per run: the tool's scene mode (every arm, shuffled rounds, GPU timer queries)")
 
 
 def pixel_stage_rows(ctx: Context) -> Dict[str, Dict[str, Dict[str, float]]]:
-    """The drawn-pixel check per size (untimed, on the check's path and seed): arm -> the PIXEL_CHECK fields."""
+    """The drawn-pixel check per size (untimed, on the check's path and seed): size -> arm -> the PIXEL_CHECK fields."""
     c = CFG["check"]
     src = ctx.out
     out: Dict[str, Dict[str, Dict[str, float]]] = {}
@@ -431,31 +452,45 @@ def score_stage() -> Stage:
                     "decide_ns": F.median([float(r["decide_ns_per_frame"]) for r in timed]),
                     "kept": sum(float(r["frustum_kept_per_frame"]) for r in timed) / len(timed)}
             stats[key] = _read_stats(ctx.root / info["stats"])
-        # The per-arm cells of the gate: the walk-through mix (the gate's set), ratios per seed over its paths.
         walk = CFG["walk_set"]
-        cells: Dict[str, Dict[str, Dict[str, Any]]] = {a: {} for a in TABLE_ARMS}
+
+        def cell(s: str, arm: str, base: str) -> Optional[Dict[str, Any]]:
+            """The arm's ratio against the base per path and seed over the walk-through mix, worst seed (None if no run)."""
+            per_seed: Dict[int, List[float]] = {}
+            for path in _sets(ctx.mode)[walk]:
+                for seed in _seeds(ctx.mode):
+                    key = _run_key(s, walk, path, seed)
+                    if key in per and arm in per[key] and base in per[key]:
+                        per_seed.setdefault(seed, []).append(per[key][arm]["frame_ns"] / per[key][base]["frame_ns"])
+            return F.seed_cells(per_seed, B, BS, f"cell|{s}|{arm}|{base}") if per_seed else None
+
+        # The gate: one verdict unit per scene size (the gated arm against both baselines). Worth-it: against the table alone,
+        # the host bins and the upper limit (reported). A size with a missing cell has no row: the gate then cannot pass.
+        gate_rows: List[Dict[str, Any]] = []
+        worth: Dict[str, Dict[str, Any]] = {}
+        for s in plan["sizes"]:
+            gate_cells = {base: cell(s, GATED, base) for base in (BASE_DRAW, BASE_FRUSTUM)}
+            if all(v is not None for v in gate_cells.values()):
+                gate_rows.append(F.size_gate_row(s, gate_cells))
+            worth[s] = {"vs_reference": cell(s, GATED, REFERENCE), "vs_host": cell(s, GATED, HOST_ARM),
+                        "vs_oracle": cell(s, GATED, ORACLE_ARM)}
+        # Every ratio of every arm against both baselines, per run (for the per-set tables) and the conditional pool.
         conditional_pool: Dict[Tuple[str, str, str], Dict[str, List[float]]] = {}
         ratio_rows: List[Dict[str, Any]] = []
         for s in plan["sizes"]:
             for arm in TABLE_ARMS:
-                for base in (BASE_DRAW, BASE_FRUSTUM):
-                    per_seed: Dict[int, List[float]] = {}
-                    for name, plist in _sets(ctx.mode).items():
-                        pooled = conditional_pool.setdefault((s, name, arm), {BASE_DRAW: [], BASE_FRUSTUM: []})
-                        for path in plist:
-                            for seed in _seeds(ctx.mode):
-                                key = _run_key(s, name, path, seed)
+                for name, plist in _sets(ctx.mode).items():
+                    pooled = conditional_pool.setdefault((s, name, arm), {BASE_DRAW: [], BASE_FRUSTUM: []})
+                    for path in plist:
+                        for seed in _seeds(ctx.mode):
+                            key = _run_key(s, name, path, seed)
+                            for base in (BASE_DRAW, BASE_FRUSTUM):
                                 if key not in per or arm not in per[key] or base not in per[key]:
                                     continue
                                 ratio = per[key][arm]["frame_ns"] / per[key][base]["frame_ns"]
                                 pooled[base].append(ratio)
-                                if name == walk:
-                                    per_seed.setdefault(seed, []).append(ratio)
                                 ratio_rows.append({"size": s, "set": name, "path": path, "seed": seed, "arm": arm,
                                                    "base": base, "ratio": ratio})
-                    if per_seed:
-                        cells[arm].setdefault(s, {})[base] = F.seed_cells(per_seed, B, BS, f"gate|{s}|{arm}|{base}")
-        rows = [F.arm_row(arm, cells[arm]) for arm in TABLE_ARMS if cells[arm]]
         # The A/A control: the twin against its base over every path and seed of the run, per size.
         aa_pairs: Dict[str, List[float]] = {s: [] for s in plan["sizes"]}
         for key, info in runs.items():
@@ -463,7 +498,6 @@ def score_stage() -> Stage:
                 aa_pairs[info["size"]].append(per[key][CFG["aa_arm"]]["frame_ns"] / per[key][CFG["aa_base"]]["frame_ns"])
         aa = F.aa_check({s: v for s, v in aa_pairs.items() if v}, B, BS, float(CFG["aa_ratio_max"]),
                         float(CFG["aa_half_width_max"]))
-        # Ratios of the baselines and of the twin against the gated base, for the reported arms (not gated).
         cond = F.conditional_rows(conditional_pool)
         speed = ctx.out["path_speed_deg"]
         for c in cond:
@@ -478,7 +512,7 @@ def score_stage() -> Stage:
                     if not vals:
                         continue
                     t = {"size": s, "set": name, "arm": arm, "runs": len(vals)}
-                    t["frustum_kept"] = F.median([v["frustum_kept_per_frame"] if "frustum_kept_per_frame" in v else v["frustum_kept"] for v in vals])  # the tool's stats column is frustum_kept (per frame)
+                    t["frustum_kept"] = F.median([v["frustum_kept"] for v in vals])
                     t["objects_drawn"] = F.median([v["objects_drawn_per_frame"] for v in vals])
                     t["triangles"] = F.median([v["triangles_per_frame"] for v in vals])
                     t["parts"] = F.median([v["parts_per_frame"] for v in vals]) if arm in TABLE_ARMS else None
@@ -489,63 +523,56 @@ def score_stage() -> Stage:
                     t["draw_calls"] = F.median([v["draw_calls_per_frame"] for v in vals])
                     t["indirect_commands"] = F.median([v["indirect_commands_per_frame"] for v in vals])
                     t["index_ranges"] = F.median([v["index_ranges_per_frame"] for v in vals])
-                    t["bin_tests"] = F.median([v["bin_tests_per_frame"] for v in vals]) if arm == "t147" else None
-                    t["bin_cone_tests"] = F.median([v["bin_cone_tests_per_frame"] for v in vals]) if arm == "t147" else None
+                    t["commands_touched"] = F.median([v["commands_touched_per_frame"] for v in vals])
+                    t["commands_drawn"] = F.median([v["commands_nonzero_per_frame"] for v in vals])
+                    t["bin_tests"] = F.median([v["bin_tests_per_frame"] for v in vals]) if arm == HOST_ARM else None
+                    t["bin_cone_tests"] = F.median([v["bin_cone_tests_per_frame"] for v in vals]) if arm == HOST_ARM else None
                     fr = [per[k][arm]["frame_ns"] for k in keys if k in per and arm in per[k]]
                     t["frame_ns"] = F.median(fr) if fr else None
                     table.append(t)
-        # The measurement's cells: the oracle against t145 and against obj_frustum, walk-through mix, per seed (worst of seeds).
-        room: Dict[str, Dict[str, Dict[str, Any]]] = {}
-        for s in plan["sizes"]:
-            room[s] = {}
-            for base in (BASE_T145, BASE_FRUSTUM):
-                per_seed: Dict[int, List[float]] = {}
-                for path in _sets(ctx.mode)[walk]:
-                    for seed in _seeds(ctx.mode):
-                        key = _run_key(s, walk, path, seed)
-                        if key in per and ORACLE_ARM in per[key] and base in per[key]:
-                            per_seed.setdefault(seed, []).append(per[key][ORACLE_ARM]["frame_ns"] / per[key][base]["frame_ns"])
-                if per_seed:
-                    room[s][base] = F.seed_cells(per_seed, B, BS, f"oracle|{s}|{base}")
         # The drawn-pixel check per size (untimed): reported only.
         pixels = pixel_stage_rows(ctx)
-        scores = {"rows": rows, "room": room, "cells": cells, "aa": aa, "conditional": cond, "ratios": ratio_rows, "table": table,
-                  "pixels": pixels, "missing": missing, "bootstrap": {"resamples": B, "seed": BS}, "runs_scored": len(runs),
-                  "per_run": per, "pct_note": "p50/p95/p99 are over the timed rounds of a run (per frame, not per decision)"}
+        scores = {"gate_rows": gate_rows, "worth": worth, "aa": aa, "conditional": cond, "ratios": ratio_rows,
+                  "table": table, "pixels": pixels, "missing": missing,
+                  "bootstrap": {"resamples": B, "seed": BS}, "runs_scored": len(runs), "per_run": per,
+                  "pct_note": "p50/p95/p99 are over the timed rounds of a run (per frame, not per decision)"}
         (ctx.stage_dir / "scores.json").write_text(json.dumps(scores, indent=1, sort_keys=True), encoding="utf-8")
-        print(f"  runs scored {len(runs)}, gate rows {len(rows)}, A/A sizes {len(aa)}, missing rows {len(missing)}, "
+        print(f"  runs scored {len(runs)}, gate units {len(gate_rows)}, A/A sizes {len(aa)}, missing rows {len(missing)}, "
               f"pixel checks {len(pixels)}")
         return {"scores": _rel(ctx, ctx.stage_dir / "scores.json")}
-    return Stage("score", guarded(fn), "per-arm gate cells, the A/A control, conditional cells, stats, drawn-pixel check")
+    return Stage("score", guarded(fn), "gate cells per size, worth-it cells, the A/A control, conditional cells, stats, pixels")
 
 
-def _gate_text_table(rows: List[Dict[str, Any]]) -> List[str]:
-    lines = ["| table arm | median vs draw_all (worst size) | upper vs draw_all | median vs obj_frustum (worst size) | "
-             "upper vs obj_frustum |", "|---|---:|---:|---:|---:|"]
-    for r in rows:
-        lines.append(f"| {r['unit']} | {r['med_draw_all']:.4f} | {r['hi_draw_all']:.4f} | {r['med_obj_frustum']:.4f} | "
-                     f"{r['hi_obj_frustum']:.4f} |")
-    return lines
+def _cell_ratio(ratios: List[Dict[str, Any]], size: str, name: str, arm: str, base: str) -> Optional[float]:
+    vals = [r["ratio"] for r in ratios if r["size"] == size and r["set"] == name and r["arm"] == arm and r["base"] == base]
+    return F.median(vals) if vals else None
 
 
-def _room_rows(room: Dict[str, Dict[str, Dict[str, Any]]], sizes: List[str]) -> Dict[str, Dict[str, float]]:
-    """Per size: the oracle against t145 (worst median and worst upper end over the seeds, walk-through mix)."""
-    out: Dict[str, Dict[str, float]] = {}
+def _fmt(v: Optional[float], nd: int = 4) -> str:
+    return "-" if v is None else f"{v:.{nd}f}"
+
+
+def _pct(v: Optional[float], nd: int = 1) -> str:
+    return "-" if v is None else f"{100.0 * v:.{nd}f} %"
+
+
+def _worth_cell(cell: Optional[Dict[str, Any]]) -> Tuple[str, str]:
+    return ("-", "-") if cell is None else (f"{cell['worst_median']:.4f}", f"{cell['worst_hi']:.4f}")
+
+
+def _gate_text(scores: Dict[str, Any], sizes: List[str]) -> List[str]:
+    """The gate table: one row per scene size (the verdict unit) with the four criteria and whether the size passes."""
+    by_unit = {r["unit"]: r for r in scores["gate_rows"]}
+    lines = ["| size | vs draw_all median | upper | vs obj_frustum median | upper | passes |", "|---|---:|---:|---:|---:|---|"]
     for s in sizes:
-        cell = room.get(s, {}).get(BASE_T145)
-        if cell:
-            out[s] = {"worst_median": float(cell["worst_median"]), "worst_hi": float(cell["worst_hi"])}
-    return out
-
-
-def _decision(room_rows: Dict[str, Dict[str, float]], sizes: List[str]) -> Dict[str, Any]:
-    """The DECISION LINE. 'room for GPU bins: yes' when the oracle is at least 2 % faster than t145 at every size with its
-    upper end below 1 (GATE_SPEC's criteria, per size); else 'no room: rest the variant'. A measurement: it sets no winner."""
-    rows = [{"unit": s, "oracle_med_t145": v["worst_median"], "oracle_hi_t145": v["worst_hi"]} for s, v in room_rows.items()]
-    per_size = {r["unit"]: GATE_SPEC.unit_passes(r) for r in rows}
-    yes = len(per_size) == len(sizes) and all(per_size.values())
-    return {"line": "room for GPU bins: yes" if yes else "no room: rest the variant", "yes": yes,
-            "passed": sum(1 for v in per_size.values() if v), "per_size": per_size}
+        r = by_unit.get(s)
+        if r is None:
+            lines.append(f"| {s} | - | - | - | - | no (no cells) |")
+            continue
+        ok = "yes" if GATE_SPEC.unit_passes(r) else "no"
+        lines.append(f"| {s} | {r['med_draw_all']:.4f} | {r['hi_draw_all']:.4f} | {r['med_obj_frustum']:.4f} | "
+                     f"{r['hi_obj_frustum']:.4f} | {ok} |")
+    return lines
 
 
 def summary_stage() -> Stage:
@@ -555,23 +582,22 @@ def summary_stage() -> Stage:
         full = ctx.mode == "full"
         aa = scores["aa"]
         sizes = list(plan["sizes"])
-        rows = scores["rows"]
-        room_rows = _room_rows(scores["room"], sizes)
-        decision = _decision(room_rows, sizes)
+        gate_rows = scores["gate_rows"]
         reasons: List[str] = []
         status = F.aa_status(aa, sizes)
         if status is not None:
             reasons.append(f"the A/A control is outside its limits ({status})")
         if scores["missing"]:
             reasons.append(f"rows missing: {len(scores['missing'])} (first: {scores['missing'][0]})")
-        absent = [s for s in sizes if s not in room_rows]
+        have = {r["unit"] for r in gate_rows}
+        absent = [s for s in sizes if s not in have]
         if absent:
-            reasons.append(f"no oracle cells at {', '.join(absent)}")
+            reasons.append(f"no gate cells at {', '.join(absent)}")
+        result = GATE_SPEC.evaluate(gate_rows) if full else None
         report = ctx.stage_dir / "gate_summary.md"
-        lines = _summary_lines(ctx, scores, rows, aa, full, room_rows, decision, reasons)
+        lines = _summary_lines(ctx, scores, aa, full, result, reasons)
         report.write_text("\n".join(lines), encoding="utf-8")
-        print("\n".join(lines[:16]))
-        print(f"  {decision['line']}")
+        print("\n".join(lines[:14]))
         if ctx.mode != "full":
             # The quick run: measured rates and the fixed cost per run, for the full run's estimate (never a result).
             frame_ns: Dict[str, float] = {}
@@ -598,29 +624,32 @@ def summary_stage() -> Stage:
                   f"(before the shrink order)")
             raise Incomplete("quick run: wiring, the A/A control and the measured rates only; a quick run is never a result")
         if reasons:
-            raise Incomplete("the measurement is not usable, so it is not a result: " + "; ".join(reasons))
-        # Reported arms: every arm against t145 (the base of the decision), per size, walk-through mix. Not a winner.
-        gated = BASE_T145
-        real = {"draw_all": True, "obj_frustum": True, "obj_frustum_b": False, "t145": True, "t147": True,
-                ORACLE_ARM: False}
+            raise Incomplete("the gate is not usable, so it is not a verdict: " + "; ".join(reasons))
+        # Reported arms: every arm against the gated arm, per size, walk-through mix. Winners by the config (graduated folders).
+        real = {BASE_DRAW: True, BASE_FRUSTUM: True, CFG["aa_arm"]: False, REFERENCE: True, HOST_ARM: True,
+                ORACLE_ARM: False, GATED: True}
         winners = {arm: CFG["winners"].get(arm) for arm in ARMS}
-        notes = {"obj_frustum_b": "A/A twin of obj_frustum: not a method",
-                 "draw_all": "baseline (draw everything)", "obj_frustum": "baseline (strongest per-object test)",
-                 ORACLE_ARM: "ORACLE, upper limit, not a method: it knows the camera path in advance"}
+        notes = {CFG["aa_arm"]: "A/A twin of obj_frustum: not a method",
+                 BASE_DRAW: "baseline (draw everything)",
+                 BASE_FRUSTUM: "baseline (strongest per-object test)",
+                 REFERENCE: "winner 168's method (a sibling winner): the stored table alone",
+                 HOST_ARM: "winner 147's bins on the host: the arm that failed in winner 168's scene test",
+                 ORACLE_ARM: "ORACLE, upper limit, not a method: it knows the camera path in advance",
+                 GATED: "the gated arm: the stored table with the bin test in one GPU compute pass per frame (not a winner)"}
         walk = CFG["walk_set"]
         ratio: Dict[str, Dict[str, float]] = {}
         for arm in ARMS:
             ratio[arm] = {}
             for s in sizes:
-                pairs = [scores["per_run"][k][arm]["frame_ns"] / scores["per_run"][k][gated]["frame_ns"]
+                pairs = [scores["per_run"][k][arm]["frame_ns"] / scores["per_run"][k][GATED]["frame_ns"]
                          for k in scores["per_run"] if k.startswith(f"{s}_{walk}_") and arm in scores["per_run"][k]
-                         and gated in scores["per_run"][k]]
+                         and GATED in scores["per_run"][k]]
                 if pairs:
                     ratio[arm][s] = F.median(pairs)
-        arms_out = F.reported_rows(gated, ARMS, ratio, real, winners, notes)
-        RA.write_reported_arms(ctx.root, gated=gated, arms=arms_out, written_by="flow",
-                               evidence=f"full run: every arm timed on the gate's walk-through mix, ratio against {gated} "
-                                        "(median over the runs of each size); measurement, no arm is gated")
+        arms_out = F.reported_rows(GATED, ARMS, ratio, real, winners, notes)
+        RA.write_reported_arms(ctx.root, gated=GATED, arms=arms_out, written_by="flow",
+                               evidence=f"full run: every arm timed on the gate's walk-through mix, ratio against {GATED} "
+                                        "(median over the runs of each size)")
         # Breakdown of the obj_frustum baseline at the largest size, walk-through mix.
         big = sizes[-1]
         tb = [scores["per_run"][k][BASE_FRUSTUM] for k in scores["per_run"] if k.startswith(f"{big}_{walk}_")
@@ -634,59 +663,58 @@ def summary_stage() -> Stage:
                            unit="per_frame")
         ctx.metrics["aa_abs_error_max"] = round(max(a["aa_abs_error"] for a in aa.values()), 6)
         ctx.metrics["aa_halfwidth_max"] = round(max(a["aa_halfwidth"] for a in aa.values()), 6)
-        ctx.metrics["decision_room_yes"] = 1 if decision["yes"] else 0
-        for s, v in room_rows.items():
-            ctx.metrics[f"oracle_vs_t145_median_{s}"] = round(v["worst_median"], 5)
-            ctx.metrics[f"oracle_vs_t145_upper_{s}"] = round(v["worst_hi"], 5)
-        detail = ("usable; " + decision["line"] + "; " + "; ".join(
-            f"{s}: oracle against t145 median {v['worst_median']:.4f}, upper {v['worst_hi']:.4f}" for s, v in room_rows.items()))
-        result = GateResult(verdict="INCOMPLETE", passed=decision["passed"], total=len(sizes), detail=detail)
-        return ctx.decide_gate(result, report=report.relative_to(ctx.root).as_posix(), note=MEASURE_NOTE)
-    return Stage("summary", guarded(fn), "gate_summary.md, reported_arms.json, breakdown.json and the measurement's decision line")
+        ctx.metrics["gate_units_passed"] = result.passed
+        for r in gate_rows:
+            ctx.metrics[f"gpu_vs_draw_all_median_{r['unit']}"] = round(r["med_draw_all"], 5)
+            ctx.metrics[f"gpu_vs_obj_frustum_median_{r['unit']}"] = round(r["med_obj_frustum"], 5)
+        return ctx.decide_gate(result, report=report.relative_to(ctx.root).as_posix())
+    return Stage("summary", guarded(fn), "gate_summary.md, reported_arms.json, breakdown.json and the gate's decision")
 
 
-def _summary_lines(ctx: Context, scores: Dict[str, Any], rows: List[Dict[str, Any]], aa: Dict[str, Any], full: bool,
-                   room_rows: Dict[str, Dict[str, float]], decision: Dict[str, Any], reasons: List[str]) -> List[str]:
+def _summary_lines(ctx: Context, scores: Dict[str, Any], aa: Dict[str, Any], full: bool, result: Any,
+                   reasons: List[str]) -> List[str]:
     mode = "FULL RUN" if full else "QUICK RUN (wiring and control only; never a result)"
-    usable = "no: " + "; ".join(reasons) if reasons else "yes (the A/A control holds at every size and every row is present)"
-    lines = [f"# Idea 173 (step 1, measurement): scene stored tables with GPU bins, summary ({mode})", "",
-             "MEASUREMENT ONLY (owner_decisions items 184 (1) and 186). No pass or fail; no winner can come out of this step.",
-             "", f"Usable: {usable}", "",
-             f"DECISION: {decision['line']}", "",
-             "Plain English; percentages are of the frame. Frame time = max(GPU, submit) + decide, per frame (every cost "
-             "inside). Holes (wrongly hidden groups and pixels) are reported only. The oracle (t147_oracle) knows the camera "
-             "path in advance: it is an upper limit, not a method.", ""]
-    lines += ["## Oracle against t145 and obj_frustum (walk-through mix, median and 95 % upper end, worst of the seeds)", "",
-              "| size | oracle vs t145 median | upper | oracle vs obj_frustum median | upper | at least 2 % faster than t145 with upper below 1 |",
-              "|---|---:|---:|---:|---:|---|"]
-    for s in room_rows:
-        t145 = room_rows[s]
-        fr = scores["room"].get(s, {}).get(BASE_FRUSTUM)
-        fr_txt = f"{fr['worst_median']:.4f} | {fr['worst_hi']:.4f}" if fr else "- | -"
-        ok = "yes" if decision["per_size"].get(s) else "no"
-        lines.append(f"| {s} | {t145['worst_median']:.4f} | {t145['worst_hi']:.4f} | {fr_txt} | {ok} |")
-    lines += ["", "## Counts per frame (untimed stats pass; the walk-through mix)", "",
-              "| size | arm | draw calls | indirect commands | index ranges | triangles | bin tests | bin cone tests |",
-              "|---|---|---:|---:|---:|---:|---:|---:|"]
-    walk = CFG["walk_set"]
-    for t in scores["table"]:
-        if t["set"] != walk:
-            continue
-        lines.append(f"| {t['size']} | {t['arm']} | {t['draw_calls']:.2f} | {t['indirect_commands']:.2f} | "
-                     f"{t['index_ranges']:.2f} | {t['triangles']:.0f} | {_fmt(t['bin_tests'], 2)} | {_fmt(t['bin_cone_tests'], 2)} |")
-    lines += ["", "## Gate-shaped rows (measurement: no pass or fail)", ""]
-    lines += _gate_text_table(rows) if rows else ["- no rows"]
-    lines += ["", "## A/A control (obj_frustum_b against obj_frustum, per size)", "",
+    usable = "no: " + "; ".join(reasons) if reasons else "yes (the A/A control holds at every size and every gate unit is present)"
+    sizes = list(ctx.p["sizes"])
+    lines = [f"# Idea 174: scene table with the GPU bin test, summary ({mode})", "",
+             f"Usable: {usable}", ""]
+    if full:
+        lines += [f"GATE: {result.verdict} ({result.detail})", ""]
+    else:
+        lines += ["GATE: not evaluated in a quick run (one size only; the gate needs all three sizes of a full run).", ""]
+    lines += ["Plain English; percentages are of the frame. Frame time = every cost inside the timed number (the per-frame "
+              "upload, the compute pass, the barrier, the draws, the host decision). Holes (wrongly hidden groups and pixels) are "
+              "reported only. t147_oracle knows the camera path in advance: it is an upper limit, not a method.", ""]
+    lines += [f"## Gate: {GATED} per scene size (walk-through mix; median and 95 % upper end, worst of the seeds)", ""]
+    lines += _gate_text(scores, sizes)
+    lines += ["", "## Is the GPU bin test worth it?", "",
+              f"{GATED} against the stored table alone ({REFERENCE}, winner 168's arm), against the host bins ({HOST_ARM}) "
+              f"and against the upper limit ({ORACLE_ARM}); walk-through mix, median and upper end, worst of the seeds.", "",
+              f"| size | vs {REFERENCE} median | upper | vs {HOST_ARM} median | upper | vs {ORACLE_ARM} median | upper |",
+              "|---|---:|---:|---:|---:|---:|---:|"]
+    for s in sizes:
+        w = scores["worth"].get(s, {})
+        a, b = _worth_cell(w.get("vs_reference"))
+        c, d = _worth_cell(w.get("vs_host"))
+        e, f = _worth_cell(w.get("vs_oracle"))
+        lines.append(f"| {s} | {a} | {b} | {c} | {d} | {e} | {f} |")
+    lines.append("")
+    for s in sizes:
+        cell = scores["worth"].get(s, {}).get("vs_reference")
+        lines.append("- " + (F.worth_sentence(s, cell["worst_median"]) if cell else f"{s}: no cells."))
+    lines += ["", "The upper limit knows the camera path in advance: a result against it is a bound, not a result for the scene.", ""]
+    lines += ["## A/A control (obj_frustum_b against obj_frustum, per size)", "",
               "| size | ratio | error from 1 | half-width | pairs | within limits |", "|---|---:|---:|---:|---:|---|"]
     for s, a in aa.items():
         lines.append(f"| {s} | {a['ratio']:.5f} | {a['aa_abs_error']:.5f} | {a['aa_halfwidth']:.5f} | {a['pairs']} | "
                      f"{'yes' if a['ok'] else 'NO'} |")
-    lines += ["", "## Tables per path set and scene size, every arm", ""]
+    lines += ["", "## Per path set and scene size, every arm (frame time, what is drawn, what the pass touches)", ""]
     for name in _sets(ctx.mode):
         lines += [f"### {name} (paths: {', '.join(_sets(ctx.mode)[name])})", "",
-                  "| size | arm | frame us | vs draw_all | vs obj_frustum | frustum kept | objects drawn | triangles drawn "
-                  "| groups drawn | rows beyond last band | holes (share of reference groups) |",
-                  "|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|"]
+                  "| size | arm | frame us | vs draw_all | vs obj_frustum | frustum kept | triangles drawn | commands touched "
+                  "by the pass | commands drawn | draw calls | groups drawn | rows beyond last band | holes (share of reference "
+                  "groups) |",
+                  "|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|"]
         for t in scores["table"]:
             if t["set"] != name:
                 continue
@@ -695,8 +723,9 @@ def _summary_lines(ctx: Context, scores: Dict[str, Any], rows: List[Dict[str, An
             fus = "" if t["frame_ns"] is None else f"{t['frame_ns'] / 1000:.1f}"
             label = t["arm"] + (" (ORACLE, not a method)" if t["arm"] == ORACLE_ARM else "")
             lines.append(f"| {t['size']} | {label} | {fus} | {_fmt(vd)} | {_fmt(vf)} | {t['frustum_kept']:.2f} | "
-                         f"{t['objects_drawn']:.2f} | {t['triangles']:.0f} | {_fmt(t['parts'], 0)} | "
-                         f"{_fmt(t['rows_beyond'], 2)} | {_pct(t['holes_share'], 3)} |")
+                         f"{t['triangles']:.0f} | {t['commands_touched']:.0f} | {t['commands_drawn']:.0f} | "
+                         f"{t['draw_calls']:.2f} | {_fmt(t['parts'], 0)} | {_fmt(t['rows_beyond'], 2)} | "
+                         f"{_pct(t['holes_share'], 3)} |")
         lines.append("")
     lines += ["## Drawn-pixel check per scene size (what each table arm really draws; reported only)", "",
               "| size | arm | hidden groups % | hidden pixels % | table-hidden groups | arm pixels | pixels only the arm shows "
@@ -719,7 +748,8 @@ def _summary_lines(ctx: Context, scores: Dict[str, Any], rows: List[Dict[str, An
                 lines.append(f"| {c['size']} | {c['set']} ({c['camera_turn_deg_per_frame']} deg per frame) | "
                              f"{c['median_vs_draw_all']:.4f} | {c['median_vs_obj_frustum']:.4f} | {F.cell_wording(c)} |")
             lines.append("")
-    lines += ["## Time per frame, percentiles over the timed rounds (per frame, not per decision)", "",
+    walk = CFG["walk_set"]
+    lines += ["## Time per frame, percentiles over the timed rounds (walk-through mix; per frame, not per decision)", "",
               "| size | arm | p50 us | p95 us | p99 us | decide p50 us |", "|---|---|---:|---:|---:|---:|"]
     for s in sorted({k.split("_")[0] for k in scores["per_run"]}):
         for arm in ARMS:
@@ -731,28 +761,16 @@ def _summary_lines(ctx: Context, scores: Dict[str, Any], rows: List[Dict[str, An
     lines += ["", "## Rows missing", ""] + [f"- {m}" for m in scores["missing"]] + ([] if scores["missing"] else ["- none"])
     lines += ["", "## Notes", "",
               "- The stats columns come from one untimed pass over the first frames of each path from empty state.",
-              "- Draw calls: GL draw calls per frame (t145 and the oracle: one indirect multi-draw per kept object; t147: one "
-              "multi-draw per kept object with ranges). Indirect commands: entries of GPU command buffers (t145 rows, the "
-              "oracle's ready lists); t147 passes its ranges as host arrays, so 0. Index ranges: ranges drawn.",
-              "- Bin tests: t147's per-object bin tests per frame; bin cone tests: the cone tests of the mixed groups' bins.",
+              f"- Commands touched by the pass: the entries {GATED} writes per frame (one per row entry of every kept object, "
+              "zero counts included); commands drawn: the entries with a non-zero count (the draws of that frame).",
+              "- Draw calls: GL draw calls per frame (one indirect multi-draw per kept object for t145, t147_gpu and the oracle; "
+              "t147: one multi-draw per kept object with ranges).",
+              f"- Bin tests: {HOST_ARM}'s per-object bin tests per frame; bin cone tests: the cone tests of the mixed groups' bins.",
               "- Holes are measured against the exact per-object reference (the drawn-pixel check, untimed, and the stats pass); "
               "reported only.",
               "- Rows beyond the last distance band (8 R) are counted by the tool; the table answers those as the outer band.",
               ""]
     return lines
-
-
-def _cell_ratio(ratios: List[Dict[str, Any]], size: str, name: str, arm: str, base: str) -> Optional[float]:
-    vals = [r["ratio"] for r in ratios if r["size"] == size and r["set"] == name and r["arm"] == arm and r["base"] == base]
-    return F.median(vals) if vals else None
-
-
-def _fmt(v: Optional[float], nd: int = 4) -> str:
-    return "-" if v is None else f"{v:.{nd}f}"
-
-
-def _pct(v: Optional[float], nd: int = 1) -> str:
-    return "-" if v is None else f"{100.0 * v:.{nd}f} %"
 
 
 PARAMS = Params(
