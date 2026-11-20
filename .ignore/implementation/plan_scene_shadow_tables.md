@@ -1,0 +1,179 @@
+# Plan: shadow-caster tables in a scene (idea 169)
+
+Date: 2026-11-19. Status: PROPOSED. Nothing here is built, run or declared. The main session builds from this plan.
+Pre-check: `.ignore/audit/precheck_169_scene_shadow_tables_2026-11-19.md` (verdict: ROOM; the table reuse needs a relabel for one sun).
+Plain English. Percentages are % of the shadow pass.
+
+## 0. Scope and rules
+
+- Group 3 of the owner's real scene test (`.ignore/implementation/plan_real_scene_test.md`, section 4.3). Owner answers of
+  2026-11-19 apply: all nine meshes of idea 95 (scenes of 10, 40 and 160 objects, about 2.5, 10 and 40 million triangles);
+  build-time winners reported apart; shadow tables use a light FIXED in the world; a moving light is reported beside it.
+- Frozen, read and copy only: `winning_ideas/146_shadow_caster_table_frustum/`, `winning_ideas/162_shadow_caster_table_tuned_baseline/`,
+  `winning_ideas/168_scene_stored_tables/`, `winning_ideas/171_scene_visibility_caches_fixed/` (for lessons), the outputs
+  `playground/_output/146_.../full/` and `playground/_output/162_.../full/`, and `playground/166_real_scene_harness/`.
+- New folder only: `playground/169_scene_shadow_tables/` and `build-variants/x169/`. No network, no training, no timed run in
+  the build steps. Labels for a new sun (step c) are GPU label passes of 146's tool, not training.
+- Holes (wrongly hidden shadow parts) are reported only, never a criterion.
+- Every cost is inside the timed number: the shadow-pass draw, the per-object decision, the lookup, the hand-off, the state
+  setup for each object.
+
+## 1. What it is
+
+One directional sun, fixed in the world, casts shadows into one shadow map (depth only, 1024 map, as 146). Each object of
+the scene (camera-independent) decides which of its groups to draw into that map:
+
+- `shadow_all`: every object whole, one draw each. Baseline.
+- `obj_light_frustum`: per-object test of the group boxes against the sun's frustum on the CPU; kept objects drawn whole.
+  Strongest baseline (tuned test, see arm list). Its A/A twin is `obj_light_frustum_b`.
+- `t146`: per kept object, the table of 146 (light position in the object's frame picks the cell; the cell's groups are
+  tested against the sun frustum; a miss runs the frustum loop over every group, as 146 does). Ranges, one draw.
+- `t162`: as `t146`, with 162's tuned test (structure-of-arrays, AVX2) for the list and for the miss.
+
+Key of a table row: the sun position relative to the object's rig centre, in the mesh frame. With the sun placed at
+rig + d x sun (d = 1.25 R, as 146's first shell), the key depends on the object's yaw only. Copies share their mesh's
+table and labels.
+
+## 2. Gate (PROPOSED; the owner confirms it; not declared)
+
+Each table arm is its own verdict unit (`t146`, `t162`).
+
+Per arm, at S10, S40 and S160:
+1. The shadow pass's whole time (every cost inside) is below `obj_light_frustum` AND below `shadow_all`.
+2. Median over the rounds (worst of 3 seeds) below 1, and the 95 % bootstrap upper end below 1 against each baseline.
+   Bootstrap over the rounds, 10,000 resamples, seed 20261109, as 146 and 162.
+3. Worst of the 3 seeds (scene seeds 1337, 2024, 7; table seeds in step a).
+4. A/A twin `obj_light_frustum_b` within 0.25 % of 1, half-width at most 0.5 %. Else INCOMPLETE.
+5. Renderer must be the RTX 3080, with the NvOptimusEnablement and AmdPowerXpressRequestHighPerformance exports (as 168's flow).
+   Else INCOMPLETE.
+6. Not model-scored: the gated arms are a table and a geometric test. The config says so (147's rule).
+7. Holes: reported only (section 4).
+8. The camera paths do not change the shadow pass (the sun is fixed). The gate uses rounds and seeds, not paths.
+   The moving-sun path is reported beside the gate, with its own conditional table. That table decides nothing.
+
+Reported, never gated: decision time per object (p50, p95, p99), lookup and test counts, cell hit rate, drawn groups per
+object, drawn share, holes, the depth-pixel hole share, the scalar 146 test beside the tuned one, the oracle (per-object
+exact list, one pose), and the moving-sun path.
+
+## 3. Arms (in the timed scene mode)
+
+| arm | what it does | role |
+|---|---|---|
+| `shadow_all` | every object whole, one call each | baseline |
+| `obj_light_frustum` | per-object sun-frustum test (tuned kernel), kept objects drawn whole | strongest baseline (gate) |
+| `obj_light_frustum_b` | A/A twin of the line above, adjacent, alternating per round | control, not a method |
+| `t146` | per kept object: object-frame sun position, cell, listed groups tested (146 scalar test), ranges, one draw; miss runs 146's frustum loop | gated |
+| `t162` | as `t146`, with the tuned test for the list and the miss | gated |
+| `obj_light_frustum_146` | per-object test with 146's scalar test | reported, not gated |
+| `oracle` | exact per-object list for the fixed sun, precomputed | reported, not a method |
+
+Back-face culling in the depth pass is ON for every arm (146 and 162 do it; check with glIsEnabled at each arm start).
+
+## 4. Build steps (a to e), each with a self-check
+
+Work only in `playground/169_scene_shadow_tables/` and `build-variants/x169/`. Copy from frozen sources; never edit them.
+
+a. **Inputs and pins.** Write `configs/scene_shadow_tables.json`.
+   - Pin the 27 table files of 146 (`full/07_table/<mesh>/table_seed{31337,4242,9001}.bin`), by sha256 with
+     `.ignore/context/tools/pin_config.py`. Seed mapping in the config: scene seed 1337 uses 31337, 2024 uses 4242, 7 uses 9001.
+   - Pin 162's tuned kernel source `x162_tuned.hpp` and 146's `x146_table.hpp`, `shadow_table_core.py`, the label function.
+   - Pin the nine OBJ meshes of idea 95 `04_merge` (manifest sha256), and idea 166's scene inputs (layout and path JSON).
+   - Self-check: `pin_config.py --check` passes; the table file count is 27; each file starts with `X146TBL1`.
+
+b. **Copy and build the tool.** Copy `winning_ideas/168_scene_stored_tables/cpp/` to `cpp/src/nosp_x169_scene_shadow_tables.cpp`
+   (plus `x149_gl.*`, `x149_math.hpp`). Add a depth-only sun pass (1024 map, colour writes off, depth on, back-face culling on),
+   copying 146's shadow-pass setup (`nosp_x146_shadow_table.cpp:288-300`). Build with `cpp/build_tool.bat` into `build-variants/x169/`.
+   - Self-check 1: `--mode selfcheck` (149's GL checks) OK on the RTX 3080.
+   - Self-check 2 (nine meshes together): a scene of all nine meshes, 10 objects. Draw the objects forward and reversed.
+     The depth maps of `shadow_all` must be identical. Each object's buffers are bound before its call (idea 171's lesson).
+   - Self-check 3: no network or inference symbol in `cpp/src` (grep), as 168's static test.
+
+c. **Sun position, key and tables.** Add the key: sun position in the object's frame (`R^T (sun_world_pos - t)`, with R from the yaw),
+   then 146's `CellOf`. Add 146's table reader (copied, read only).
+   - Self-check 1: the C++ cell equals `shadow_table_core.cell_of` on 100,000 seeded (direction, distance) pairs, including
+     distances 0.9, 1.0, 1.5, 2.0, 2.1 R (shell edges). 0 differing cells.
+   - Self-check 2: the rows read equal the file's rows (byte compare on 20 cells per mesh and seed).
+   - Self-check 3: a copy with the same yaw gets the same cell (copies share the table).
+   - Relabel (option A in section 5; step only if the owner chooses A): run 146's `RunLabels` with the scene's sun map
+     (same projection, same map size, aimed as the scene map is) on the nine meshes and three seeds. Read as GPU work.
+     Estimate: about 21 min GPU at 146's pose count (222,336 poses); about half with one shell. Build the table files with
+     146's `write_table`. Pin them. Self-check: the labels of 146's pose set agree with 146's file where the frustums agree.
+
+d. **Arms.** Add the arms of section 3 to the scene mode. Copy 162's tuned kernels (`x162_tuned.hpp`) and 146's planes.
+   - Self-check 1: a table that keeps every group makes `t146` and `t162` draw the same groups as `obj_light_frustum`.
+   - Self-check 2: `t162`'s tuned test keeps the same groups as its scalar reference on random sun frusta (162's self-check).
+   - Self-check 3 (what the depth map holds): after each arm, read the depth map. Count pixels where the arm is nearer than
+     `shadow_all` (must be 0) and pixels where it is farther (holes, reported). Holes reference: the scene's own depth.
+     Report per object size and per distance band.
+   - Self-check 4: the draw count of each multi-draw is at most the row's own length; the summed counts equal the drawn groups.
+   - Self-check 5: `glIsEnabled(GL_CULL_FACE)` is true and front face is set the same way at the start of every arm.
+   - Self-check 6: the moving-sun path: the cell changes on yaw and on sun moves only (no other key input).
+
+e. **Flow, scoring, gate, reported arms.** Copy 168's `scripts/run_flow.py`, `flow_math.py`, `scene_layout.py`, `scene_text.py`,
+   `seeded.py`. Do not copy `table_export.py` (no 132 export here). Replace the network-rule check by the static no-network check.
+   Write:
+   - `reported_arms.json`: `gated` = `t146` and `t162` (one unit each); `shadow_all` and `obj_light_frustum` as baselines;
+     `obj_light_frustum_b` as "not a method"; `oracle` as "not a method". A test fails if a baseline is named as gated (168 risk 5b).
+   - The conditional table for the moving sun, with wording that says it decides nothing.
+   - Self-check: `run_flow.py --help`; a dry run of the source, tool and estimate stages (no timing).
+
+## 5. Tests
+
+- `test_gate_math.py`: the four criteria, the bootstrap over rounds (seed 20261109), the worst of 3 seeds, the A/A rule.
+- `test_table_arms.py`: key and cell (step c), table reader, copies share rows, miss path.
+- `test_depth_maps.py`: the depth-map check of step d (nearer = 0), the two-order check of step b.
+- `test_reported_arms.py`: gated arms are the table arms; baselines are not gated.
+- `test_static.py`: no network symbol, back-face flag set in every arm, pins match.
+- `test_estimate.py`, `test_summary_text.py`: estimate arithmetic; the wording of the conditional table.
+- `test_tuned_kernel.py`: 162's tuned kernel source checks (copied).
+- Run `python -m pytest playground/169_scene_shadow_tables/tests` on this idea's tests only. Integrity: `python playground/_shared/integrity.py --static 169_scene_shadow_tables`.
+
+## 6. Quick run, full run, time estimate
+
+- Quick (`run_all.bat --quick`): S10 only, seed 1337 only, 5 rounds (warm-up 2), 64 frames per slot, the moving-sun path
+  reported beside it. Ends INCOMPLETE and is never a result. Writes `quick_rates.json` (measured per-arm rates) and a full-run projection.
+- Full (`run_all.bat`): S10, S40, S160; seeds 1337, 2024, 7; 20 rounds; 64 frames per slot; arms of section 3. The full run
+  refuses to start without the quick run's rates (as 168's flow does). The moving-sun path runs once per size, reported only.
+- Estimate: 171 and 168 each took 13 minutes for the full run. This plan has five gated and reported timed arms and the
+  largest scene (40 million triangles at S160, one depth pass of all objects per frame). Rough: about 15 to 25 minutes timed.
+  Plus about 21 minutes of GPU labels if option A is chosen. Total rough: about 35 to 50 minutes. The quick run replaces it.
+- If the estimate grows over 3 hours, the flow prints it loudly. Shrink order: rounds first, then the moving-sun path, then
+  the reported arms. Seeds are never cut.
+
+## 7. Order of work and when it may run
+
+1. The owner answers section 6 (options). 2. Build steps a to e in a quiet block (no timing). 3. Quick run, alone on the
+machine (the run queue rules apply; no git commits or agents during timing). 4. Full run, in a quiet block. Winners stay frozen.
+
+## 8. Risks
+
+1. The table is labelled for per-object light poses, not one sun map (pre-check section 2d). Without relabelling, the arms
+   are a different method. Option A removes this; option B changes the setup.
+2. Holes from the union over a cell's poses (0.19 % to 0.78 % of visible groups in 146). Reported only.
+3. A sun map that does not cover the view's receivers gives missing shadows. Holes against the scene depth show it.
+4. Host cost per object at 160 objects (decision 1 to 3 us, hand-off 0.4 to 1.2 us in the records). Inside the timed number.
+5. Timer noise from other programs. A quick run that shows noise stops the full run.
+6. Scene scale: 40 million triangles in one depth pass. The draw of `shadow_all` may be GPU-bound at S160; the table arms
+   then show their GPU saving only. Measured, not assumed.
+7. The 146 seeds differ from the scene seeds (mapping in step a).
+
+## 9. Questions for the owner (multiple choice; no answer means the recommended option)
+
+1. One world sun map with relabelling (A, about 21 min GPU labels), or one light per object with the existing tables (B)? Recommended: A.
+2. Sun map projection: 146's 30 degree perspective (tables match), or orthographic? Recommended: 146's projection, with a
+   coverage check of the scene box; if it does not cover the view, ask again.
+3. Verdict units: each table arm its own verdict (as 168 declared), or "at least one table arm" (as 168 graduated)?
+   Recommended: each arm its own unit.
+4. Baseline strength: `obj_light_frustum` with the tuned test (162's kernel) is gated; 146's scalar test is reported beside it.
+   Recommended: yes.
+5. A fixed sun gives one key per object. A precomputed per-object list (as 171's caches) would be cheaper. Recommended:
+   report it as a note, no arm.
+6. Scene seed to table seed: 1337 to 31337, 2024 to 4242, 7 to 9001, in order. Recommended: yes.
+
+Nothing in this plan changes a winner. Idea 169 is a new folder; winners are read and copied only.
+
+## 10. Catalog and todo text (for the main session to merge)
+
+- 169 scene_shadow_tables: "Idea 166's scene with 146's and 162's shadow-caster tables, one per object, one fixed sun; no network; the shadow pass counted." Parents: 146, 162, 166 (and 168 for the scene tool). Main session sets the wording (PLAYGROUND_RULES section 12).
+- todo (one line): `build-169-scene-shadow-tables`: build steps a to e in `playground/169_scene_shadow_tables/`, then the sun relabel if option A, then the quick run, then the full run in a quiet block.
+- queue line (after the build): `169 scene_shadow_tables: quick run, then full run (estimate about 35 to 50 minutes including labels, to be replaced by the quick run's rate)`.
