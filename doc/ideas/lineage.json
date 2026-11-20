@@ -3686,7 +3686,9 @@
    ],
    "builds_on": [],
    "status": "not run",
-   "plans": [],
+   "plans": [
+    "plan_onscreen_checks.md"
+   ],
    "backlog": [
     "onscreen-check-harness-166"
    ],

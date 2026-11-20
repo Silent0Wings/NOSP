@@ -1,0 +1,4 @@
+HARNESS_SETUP scene=S10.scene.txt path=S10.mix_1.path.txt frames=128 size=512x512 objects=10 meshes=9 reference_visible_object_frames=5.4 reference_covered_pixels_pct=5.6019
+HARNESS arm=draw_all path=S10.mix_1.path.txt wrong_mesh_objects=0 wrongly_dropped_object_frames=0 objects_drawn_per_frame=10.000 frustum_kept_per_frame=5.633 differing_pixels_pct=0.000000
+HARNESS arm=obj_frustum path=S10.mix_1.path.txt wrong_mesh_objects=0 wrongly_dropped_object_frames=0 objects_drawn_per_frame=5.633 frustum_kept_per_frame=5.633 differing_pixels_pct=0.000000
+HARNESS arm=obj_frustum_pyr path=S10.mix_1.path.txt wrong_mesh_objects=0 wrongly_dropped_object_frames=0 objects_drawn_per_frame=5.633 frustum_kept_per_frame=5.633 differing_pixels_pct=0.000006
