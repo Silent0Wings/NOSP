@@ -125,3 +125,36 @@ Commands: `playground/175_scene_combined/run_all.bat` (quick and full through `s
 - The 169 seeds appear to change round order only (sun tables are one fixed set). Not confirmed in `run_flow.py`.
 - GPU memory numbers are formula estimates, not driver readings.
 - Run minutes are estimates from the 171 estimate, scaled.
+
+## Build status (2026-11-19, tool of idea 175)
+
+PARTLY BUILT (last passing step 1). Steps 2 to 5 are not built. Nothing timed. No flow run.
+
+- Tool: `playground/175_scene_combined/cpp/` (CMake, `build_tool.bat`, output `build-variants/x175/bin/nosp_x175_scene_combined.exe`, sha256 `29a72df92b77f385a169a9a540d34e47a6318984b983b4277b6aec929faa5801`).
+- Code base chosen: 171's tool (the camera caches, the GPU network, the scene and the mixed check). Idea 169's sun pass and idea 168's table arms are ported as whole copies in their own namespaces (`x169`, `x168`, files `src/x169_body.inc` and `src/x168_body.inc`, from the winners' sources, lines 81-2476 and 75-2863). Each copy keeps its own checks, exposed under `sun_*` and `tab_*` modes. The GL layer and shaders are the winners' (169 and 168 share them; the 169 GL layer is a superset of 171's, one added function). The sun-pass shaders live in `shaders/sun169/` and are generated as `nosp::x175sun`. The compile flags are 169's (`/arch:AVX2 /fp:precise`).
+- Pins: `playground/175_scene_combined/configs/pins.json` (sha256 of every copied source, the inputs, the tool binary).
+- Checks run (all on the RTX 3080 Laptop GPU, GL 4.3; logs in `playground/_output/175_scene_combined/checks/`):
+  - `--mode selfcheck` (171 and the shared GL layer): `[x149] self-check ok`, exit 0.
+  - `--mode scene_mixed_selfcheck` (171, onion4 with v3 and v2, S10, mix_1, 128 frames, zone 2, slots 64): `MIXED_CHECK differing=0 object_frames=2163 objects=6 arms=v3,v2,onion4 frames=128 min_frames=32`, exit 0. Per arm: v3, v2, onion4 differing=0.
+  - `--mode sun_selfcheck` (169): self-check ok, exit 0.
+  - S2a `--mode sun_shadow_selfcheck` (169, sun 222.3910,51.3306): `SHADOW_ORDER_CHECK objects=10 meshes=9 res=4096 side=37.2957 covered_texels=378178 differing_texels=0`.
+  - S2b `--mode sun_shadow_pixels_selfcheck` (three sun directions of the flow): nine `SHADOW_CHECK` lines (shadow_all, grp_frustum_tuned, t_sun per sun), all `differing_texels_pct=0.0000`, `wrongly_dropped_groups_pct=0.0000`. Note: the plan wrote "t_sun equal to shadow_all"; here t_sun is also 0 against the full map, so the plan's wording holds.
+  - S2c `--mode sun_mixed_selfcheck` (169, S10, mix_1, 32 frames): `MIXED_CHECK differing=0 objects=10 meshes=9 inject=0 count_mismatch=0`.
+  - S2d inject (`--inject-other-mesh 1`): `MIXED_CHECK differing=10 objects=10 meshes=9 inject=1 count_mismatch=0`. The winner's convention: the inject run exits 0 when the injected draws differ (teeth). The plan wrote "must FAIL"; the printed count is the proof.
+  - 168 `--mode tab_selfcheck`: self-check ok, exit 0.
+  - 168 `--mode tab_table_selfcheck` (T100k_1 seed 1337 table, 108 views): `table self-check: keys 288, groups 1464, views 108, failures 0`.
+  - 168 `--mode tab_rows_selfcheck` (S10): `table rows self-check: meshes 9, rows 2592, differing rows 0, differing GPU uploads 0, objects 10, ... failures 0`.
+  - 168 `--mode tab_bins_selfcheck`: `table bins self-check: meshes 9, eyes per mesh 2000, blocks differing 0, GPU uploads differing 0, ..., range lists differing from the scalar re-implementation 0, ... dropped 0, failures 0`.
+  - 168 `--mode tab_part_selfcheck --kind t145`: `scene part self-check t145: cases 20000, differing keys 0, differing rows 0`.
+  - 168 `--mode tab_mixed_selfcheck` (S10, mix_1, 32 frames; arms t145 and t147, the winner's default): `MIXED_CHECK differing=0 draws=376 not_drawn=0 frames=32 meshes=9 placed_meshes=9 objects=10 arms=t145,t147 inject_other_mesh=0`. Inject (`--inject-other-mesh 1`): `differing=188`, exit 1 (the winner's convention: differences found).
+  - 168 `--mode tab_drawn_pixels_selfcheck` (report only): `PIXEL_CHECK arm=t145 hidden_groups_pct=2.5318 hidden_pixels_pct=5.2084 frames=32`. Not a criterion.
+- Smoke STATS (triangles per pass for plain, comb_a, comb_b): NOT PRODUCED. The combined arms, the combined frame loop and the stats writer do not exist yet.
+
+Not built, not verified:
+- Step 2: the shaded camera pass (one shader pair for all arms, diffuse plus one shadow lookup, the bias, the barrier) and `--mode shading_selfcheck`. Not written.
+- Step 3: the timed combined mode `--mode scene` with the eight arms and `frame = max(gpu, submit) + decide` over both passes. Not written. The `--mode scene` that exists in the tool is 171's own scene mode (five arms of 171), not the combined mode. Do not use it as a result of idea 175.
+- Step 4: `scene_mixed_selfcheck` per arm, `frame_pixels_selfcheck` (sun texels, screen pixels, holes) and `INDEPENDENCE_CHECK`. Not written. The mixed checks above cover the parts separately (171, 169, 168), not the combined frame.
+- Step 5: the untimed stats (`--stats-out`) and the all-eight-arm smoke. Not written.
+- The frame order (sun pass, then camera pass with state restore) and the S4 checks are not built.
+- Tests (`tests/`), the flow, the README card, `run_all.bat`, the catalog and todo entries: not made (out of scope of the tool).
+- The `tab_*` and `sun_*` modes are the winners' checks as copies; their timed modes (169 `scene`, 168 `scene`) are not exposed.
