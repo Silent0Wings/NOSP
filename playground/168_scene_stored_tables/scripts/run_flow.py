@@ -469,7 +469,7 @@ def score_stage() -> Stage:
                     if not vals:
                         continue
                     t = {"size": s, "set": name, "arm": arm, "runs": len(vals)}
-                    t["frustum_kept"] = F.median([v["frustum_kept_per_frame"] for v in vals])
+                    t["frustum_kept"] = F.median([v["frustum_kept_per_frame"] if "frustum_kept_per_frame" in v else v["frustum_kept"] for v in vals])  # the tool's stats column is frustum_kept (per frame)
                     t["objects_drawn"] = F.median([v["objects_drawn_per_frame"] for v in vals])
                     t["triangles"] = F.median([v["triangles_per_frame"] for v in vals])
                     t["parts"] = F.median([v["parts_per_frame"] for v in vals]) if arm in TABLE_ARMS else None
