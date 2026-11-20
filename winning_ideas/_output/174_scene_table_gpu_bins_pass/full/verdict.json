@@ -1,0 +1,177 @@
+{
+  "idea": "174_scene_table_gpu_bins_pass",
+  "verdict": "PASS",
+  "exit_code": 0,
+  "gate": "GATE (declared by the owner's scene-test answers, owner_decisions items 159 (o), 184 (1), 186, 196): Every scene size passes when arm t147_gpu (winner 145's stored table with winner 147's normal bins, the bin test in one GPU compute pass per frame) has its whole frame time below obj_frustum AND below draw_all, on the walk-through mix (paths mix_1 to mix_4), every cost inside the timed number: median below 1 and 95 % bootstrap upper end below 1 against each, worst of seeds 1337, 2024, 7. One verdict unit per scene size (10, 40, 160 objects); PASS needs all three. The A/A twin must hold within 0.25 % of 1 with half-width at most 0.5 %, else INCOMPLETE. The renderer must be the RTX 3080, else ERROR. Wrongly hidden groups and pixels are reported only, never a criterion. Not model-scored.",
+  "passed": 3,
+  "total": 3,
+  "key_metrics": {
+    "aa_abs_error_max": 0.002144,
+    "aa_halfwidth_max": 0.003162,
+    "gate_units_passed": 3,
+    "gpu_vs_draw_all_median_S10": 0.58565,
+    "gpu_vs_obj_frustum_median_S10": 0.89946,
+    "gpu_vs_draw_all_median_S40": 0.42522,
+    "gpu_vs_obj_frustum_median_S40": 0.78041,
+    "gpu_vs_draw_all_median_S160": 0.29129,
+    "gpu_vs_obj_frustum_median_S160": 0.76492
+  },
+  "mode": "full",
+  "dataset": null,
+  "report": "06_summary/gate_summary.md",
+  "detail": "every scene size must satisfy med_draw_all < 1 and hi_draw_all < 1 and med_obj_frustum < 1 and hi_obj_frustum < 1: 3/3 pass",
+  "finished_utc": "2026-11-20T05:38:35+00:00",
+  "provenance": {
+    "thermal": {
+      "limit_c": 78.0,
+      "resume_c": 47.0,
+      "poll_s": 60.0,
+      "max_wait_s": 14400.0,
+      "checks": 6,
+      "paused_s": 0.0,
+      "pauses": []
+    },
+    "flow_sha256": "fed2ab22265d552a331ce72f6de9efacd2a5ffb5261e657f3df619ba8f93f169",
+    "shared_sha256": "cc4dd83c21917a37c7971fbb2a0235e0b747b4ed21be475b9bc2ca023f39b4fb",
+    "imported_sha256": {},
+    "shared_scoped_sha256": "63ee9d6f20ff153f33d54e8c2e82dcf12a704ed5d10f1b959a384f4f73f0eedb",
+    "shared_modules": [
+      "flow_common.py",
+      "gate_spec.py",
+      "import_scan.py",
+      "pipeline.py",
+      "predict_onnx.py",
+      "stages.py",
+      "thermal.py"
+    ],
+    "git_commit": "b34491f521b295c5ea0531f4aab87f3c079101c7",
+    "git_dirty": true,
+    "hardware": {
+      "machine_id": "amd-5900hs-laptop",
+      "cpu": "AMD Ryzen 9 5900HS with Radeon Graphics",
+      "cores": 8,
+      "threads": 16,
+      "ram_gb": 31.4,
+      "os": "Microsoft Windows 11 Pro 10.0.26200",
+      "gpus": [
+        {
+          "name": "Meta Virtual Monitor",
+          "driver": "11.1.45.729"
+        },
+        {
+          "name": "NVIDIA GeForce RTX 3080 Laptop GPU",
+          "driver": "32.0.16.1088"
+        },
+        {
+          "name": "AMD Radeon(TM) Graphics",
+          "driver": "31.0.21924.61"
+        }
+      ],
+      "power_plan": "Turbo",
+      "battery_status": 2
+    },
+    "binaries": [
+      {
+        "path": "build-variants/x174/bin/nosp_x174_scene_table_gpu_bins_pass.exe",
+        "sha256": "d8eeb4efc4d9ab2fb3bdf46f0febd3a24053a86325f190c563264a7ae6827222",
+        "stage": "tool"
+      },
+      {
+        "path": "build-variants/x174/bin/nosp_x174_scene_table_gpu_bins_pass.exe",
+        "sha256": "d8eeb4efc4d9ab2fb3bdf46f0febd3a24053a86325f190c563264a7ae6827222",
+        "stage": "timing"
+      },
+      {
+        "path": "build-variants/x174/bin/nosp_x174_scene_table_gpu_bins_pass.exe",
+        "sha256": "d8eeb4efc4d9ab2fb3bdf46f0febd3a24053a86325f190c563264a7ae6827222",
+        "stage": "score"
+      }
+    ],
+    "stages": [
+      {
+        "name": "source",
+        "status": "ran",
+        "code_sha256": "c4539594622e34475543bea816a0591e538e83ab9b72caa9f9d8f7f303afbfb6",
+        "resume_sha256": "801d89bd67b0336b4e037128a1b0c81a95339a85bec85771159c7642ceda4f6c",
+        "finished_utc": "2026-11-20T05:25:22+00:00"
+      },
+      {
+        "name": "tool",
+        "status": "ran",
+        "code_sha256": "c4539594622e34475543bea816a0591e538e83ab9b72caa9f9d8f7f303afbfb6",
+        "resume_sha256": "801d89bd67b0336b4e037128a1b0c81a95339a85bec85771159c7642ceda4f6c",
+        "finished_utc": "2026-11-20T05:25:52+00:00"
+      },
+      {
+        "name": "estimate",
+        "status": "ran",
+        "code_sha256": "c4539594622e34475543bea816a0591e538e83ab9b72caa9f9d8f7f303afbfb6",
+        "resume_sha256": "801d89bd67b0336b4e037128a1b0c81a95339a85bec85771159c7642ceda4f6c",
+        "finished_utc": "2026-11-20T05:25:52+00:00"
+      },
+      {
+        "name": "timing",
+        "status": "ran",
+        "code_sha256": "c4539594622e34475543bea816a0591e538e83ab9b72caa9f9d8f7f303afbfb6",
+        "resume_sha256": "801d89bd67b0336b4e037128a1b0c81a95339a85bec85771159c7642ceda4f6c",
+        "finished_utc": "2026-11-20T05:37:57+00:00"
+      },
+      {
+        "name": "score",
+        "status": "ran",
+        "code_sha256": "c4539594622e34475543bea816a0591e538e83ab9b72caa9f9d8f7f303afbfb6",
+        "resume_sha256": "801d89bd67b0336b4e037128a1b0c81a95339a85bec85771159c7642ceda4f6c",
+        "finished_utc": "2026-11-20T05:38:25+00:00"
+      },
+      {
+        "name": "summary",
+        "status": "ran",
+        "code_sha256": "c4539594622e34475543bea816a0591e538e83ab9b72caa9f9d8f7f303afbfb6",
+        "resume_sha256": "801d89bd67b0336b4e037128a1b0c81a95339a85bec85771159c7642ceda4f6c",
+        "finished_utc": "2026-11-20T05:38:25+00:00"
+      }
+    ],
+    "gate_spec": {
+      "quantifier": "every",
+      "unit": "scene size",
+      "criteria": [
+        {
+          "metric": "med_draw_all",
+          "op": "<",
+          "threshold": 1.0
+        },
+        {
+          "metric": "hi_draw_all",
+          "op": "<",
+          "threshold": 1.0
+        },
+        {
+          "metric": "med_obj_frustum",
+          "op": "<",
+          "threshold": 1.0
+        },
+        {
+          "metric": "hi_obj_frustum",
+          "op": "<",
+          "threshold": 1.0
+        }
+      ],
+      "quantifier_phrase": "Every scene size passes",
+      "at_least": null,
+      "required_units": [],
+      "min_units": 3,
+      "baseline": "draw_all and obj_frustum (the strongest per-object baseline), on the same device path, every cost inside",
+      "baseline_nested": false,
+      "model_scored": false,
+      "min_views_full": 108,
+      "min_seeds_full": 3,
+      "notes": "the standard gate (owner_decisions items 159 (o), 184 (1), 186, 196): below the strongest baseline and below draw-everything at every scene size, worst of 3 seeds, the upper end below 1; holes reported only.",
+      "describe": "every scene size: med_draw_all < 1 and hi_draw_all < 1 and med_obj_frustum < 1 and hi_obj_frustum < 1"
+    },
+    "units": {
+      "views": null,
+      "seeds": 3
+    },
+    "predictions": []
+  }
+}

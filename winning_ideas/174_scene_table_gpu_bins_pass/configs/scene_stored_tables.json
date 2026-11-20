@@ -1,0 +1,208 @@
+{
+ "_comment": "Idea 174 (build of the GPU bin test): winner 168's scene test with one new arm, t147_gpu = winner 145's stored table per object plus winner 147's normal bins, the bin test in ONE GPU compute pass per frame for all kept objects. The parent measurement measured the upper limit (t147_oracle, not a method). Pins by .ignore/context/tools/pin_config.py. Plan: .ignore/implementation/plan_scene_table_gpu_bins_pass.md. No network.",
+ "status": "BUILT (tool with its self-checks, flow, tests, pins). Quick and full runs NOT RUN. No result.",
+ "gate": "GATE (declared by the owner's scene-test answers, owner_decisions items 159 (o), 184 (1), 186, 196): Every scene size passes when arm t147_gpu (winner 145's stored table with winner 147's normal bins, the bin test in one GPU compute pass per frame) has its whole frame time below obj_frustum AND below draw_all, on the walk-through mix (paths mix_1 to mix_4), every cost inside the timed number: median below 1 and 95 % bootstrap upper end below 1 against each, worst of seeds 1337, 2024, 7. One verdict unit per scene size (10, 40, 160 objects); PASS needs all three. The A/A twin must hold within 0.25 % of 1 with half-width at most 0.5 %, else INCOMPLETE. The renderer must be the RTX 3080, else ERROR. Wrongly hidden groups and pixels are reported only, never a criterion. Not model-scored.",
+ "gate_quantifier_phrase": "Every scene size passes",
+ "model_scored": false,
+ "renderer_required": "RTX 3080",
+ "tool": "build-variants/x174/bin/nosp_x174_scene_table_gpu_bins_pass.exe",
+ "tool_sha256": "d8eeb4efc4d9ab2fb3bdf46f0febd3a24053a86325f190c563264a7ae6827222",
+ "tool_source": "playground/174_scene_table_gpu_bins_pass/cpp/src/nosp_x174_scene_table_gpu_bins_pass.cpp",
+ "scene_dir": "playground/_output/166_real_scene_harness/scene_build",
+ "table_answers_dir": "playground/_output/132_bucket_answer_table/full/05_fill",
+ "table_views_dir": "playground/_output/132_bucket_answer_table/full/02_export/idea100",
+ "key_source": "playground/73_direction_distance_table/scripts/table_core.py",
+ "meshes_dir": "playground/_output/95_occlusion_mesh_size_tiers/full/04_merge",
+ "meshes_pool": [
+  "T100k_1",
+  "T100k_2",
+  "T100k_3",
+  "T250k_1",
+  "T250k_2",
+  "T250k_3",
+  "T500k_1",
+  "T500k_2",
+  "T500k_3"
+ ],
+ "max_group": 64,
+ "arms": [
+  "draw_all",
+  "obj_frustum",
+  "obj_frustum_b",
+  "t145",
+  "t147",
+  "t147_oracle",
+  "t147_gpu"
+ ],
+ "table_arms": [
+  "t145",
+  "t147",
+  "t147_gpu"
+ ],
+ "baselines": [
+  "draw_all",
+  "obj_frustum"
+ ],
+ "aa_arm": "obj_frustum_b",
+ "aa_base": "obj_frustum",
+ "winners": {
+  "t145": "168_scene_stored_tables",
+  "t147": "147_one_mesh_table_normal_bins",
+  "t147_gpu": null
+ },
+ "walk_set": "walk_through",
+ "sizes": [
+  "S10",
+  "S40",
+  "S160"
+ ],
+ "frames_per_sample": {
+  "S10": 128,
+  "S40": 64,
+  "S160": 32
+ },
+ "seeds": [
+  1337,
+  2024,
+  7
+ ],
+ "sets": {
+  "walk_through": [
+   "mix_1",
+   "mix_2",
+   "mix_3",
+   "mix_4"
+  ],
+  "slow": [
+   "slow_5",
+   "slow_6"
+  ]
+ },
+ "quick": {
+  "sizes": [
+   "S10"
+  ],
+  "sets": {
+   "walk_through": [
+    "mix_1",
+    "mix_2",
+    "mix_3",
+    "mix_4"
+   ],
+   "slow": [
+    "slow_5",
+    "slow_6"
+   ]
+  },
+  "seeds": [
+   1337
+  ]
+ },
+ "check": {
+  "size": "S10",
+  "path": "mix_1",
+  "seed": 1337,
+  "frames": 32,
+  "oracle_frames": 64,
+  "gpu_frames": 64
+ },
+ "triangles_recorded": {
+  "S10": 2258561,
+  "S40": 9174380,
+  "S160": 38146900
+ },
+ "warmup": 5,
+ "rounds_total": 20,
+ "estimate_limit_minutes": 180,
+ "estimate_target_minutes": 150,
+ "aa_ratio_max": 0.0025,
+ "aa_half_width_max": 0.005,
+ "bootstrap_resamples": 10000,
+ "bootstrap_seed": 167,
+ "pins": {
+  "playground/_output/95_occlusion_mesh_size_tiers/full/04_merge/T100k_1.obj": "c16e05c943273d3f8de5d28b0d64d9d2a63f46c10e48511075fa9a96090244e2",
+  "playground/_output/95_occlusion_mesh_size_tiers/full/04_merge/T100k_2.obj": "6a0afc01441766657620b5b19478d91ba2657e8e2609989eec44edb94834d98b",
+  "playground/_output/95_occlusion_mesh_size_tiers/full/04_merge/T100k_3.obj": "7130aabcd8263ff44908e5a949e7bb0e9ff8876a3b19abd3c571cf88caae38de",
+  "playground/_output/95_occlusion_mesh_size_tiers/full/04_merge/T250k_1.obj": "c43d3e3048b551566364b1e5f04e8966056acfc37a1deee28bc671bc8ef1411a",
+  "playground/_output/95_occlusion_mesh_size_tiers/full/04_merge/T250k_2.obj": "c2650b17d68e95cca9fc4e9194d4e2e463105e8ca47c3da855de3c26311f2d29",
+  "playground/_output/95_occlusion_mesh_size_tiers/full/04_merge/T250k_3.obj": "9b7b4d168aff1479d7b9fbb45a5556c90a6eb470259f1ce1ed0fc7443ad0b79f",
+  "playground/_output/95_occlusion_mesh_size_tiers/full/04_merge/T500k_1.obj": "9d90a52001b679fe7cae6d01f74e0f2290eafa222af1a49fd19c05d0b74a2a53",
+  "playground/_output/95_occlusion_mesh_size_tiers/full/04_merge/T500k_2.obj": "bd11e5eba3cab0bf29b443f4929b76660a01e9f5fb3ba87b9dafaebed92bed29",
+  "playground/_output/95_occlusion_mesh_size_tiers/full/04_merge/T500k_3.obj": "7e615a266170c6bb5b6f55fe058a8298cc5b7f31a37c68d26a293ab07cea290d",
+  "playground/_output/166_real_scene_harness/scene_build/S10.json": "b0b453a97a6ec27a6d99c9747e850ae9fb7d13482a716d5ca7fe363c7f561d91",
+  "playground/_output/166_real_scene_harness/scene_build/S40.json": "8ba39cbf22b740f41d3015dd103329487c9f1bfcefc92d4b8dba21a31bce68ac",
+  "playground/_output/166_real_scene_harness/scene_build/S160.json": "d2dfec256546c8e73a68992720812ebab55de635093276c825adfccf683260b8",
+  "playground/_output/166_real_scene_harness/scene_build/paths_S10.json": "c57f48688c719c12ff648a07d42991f890a114885e3bd3db8389c08080551288",
+  "playground/_output/166_real_scene_harness/scene_build/paths_S40.json": "cdc3c76e24b25df2073305f3bc18ff93c902474c276deaea6bae24459460da6b",
+  "playground/_output/166_real_scene_harness/scene_build/paths_S160.json": "d85bbab69950851367cd924fcd134013004d64e12b5f16362a5d8c7736ff756b",
+  "playground/_output/166_real_scene_harness/scene_build/scene_manifest.json": "1b951f36349b9866182c7079ac1056f56be5cdf1427bea3750ea9c0fa8f187bb",
+  "playground/_output/132_bucket_answer_table/full/05_fill/idea100__T100k_1__seed1337/bucket_answers.npz": "6f1cbb26152fa4c0e455dafd9fd86f2f7dd5d2a71cfd28889f1f2806c8441951",
+  "playground/_output/132_bucket_answer_table/full/05_fill/idea100__T100k_1__seed2024/bucket_answers.npz": "9a6cb666c79d29a4a8404bb0e8ea9ff1901141b7c463a5f7bca7c8f9bd6039fb",
+  "playground/_output/132_bucket_answer_table/full/05_fill/idea100__T100k_1__seed7/bucket_answers.npz": "81312ce37be10a5cd3e925cc0b42baa19278befb2da6c3e7ffdfc6142dfde9c2",
+  "playground/_output/132_bucket_answer_table/full/05_fill/idea100__T100k_2__seed1337/bucket_answers.npz": "8d903ff078bed83d735276a873d5632b6c653009cf1a9b931bfa15e5cb00569c",
+  "playground/_output/132_bucket_answer_table/full/05_fill/idea100__T100k_2__seed2024/bucket_answers.npz": "74b897c43300a83166c0382d15c8ef2760a3a33637b507fd4780c62a77d80691",
+  "playground/_output/132_bucket_answer_table/full/05_fill/idea100__T100k_2__seed7/bucket_answers.npz": "ef99f4df032a683f5e7a0f86ecd2bbf558875c2e08fb0480b760f2b1a1851c83",
+  "playground/_output/132_bucket_answer_table/full/05_fill/idea100__T100k_3__seed1337/bucket_answers.npz": "91a989dcef9e09f41cbedb38b4c2b42bf8f807be7b77c7d83ac8a88d0c0b0b31",
+  "playground/_output/132_bucket_answer_table/full/05_fill/idea100__T100k_3__seed2024/bucket_answers.npz": "95a78c50b7397fc0f98590a8d858ec09ed96cccc51ab901be15fabee2dcbee7d",
+  "playground/_output/132_bucket_answer_table/full/05_fill/idea100__T100k_3__seed7/bucket_answers.npz": "301bbac2bfd4723851a4ece0aca30d2d5fa236e920f80cbd70611b88540edc78",
+  "playground/_output/132_bucket_answer_table/full/05_fill/idea100__T250k_1__seed1337/bucket_answers.npz": "3f64a8e69154b333e74afa4e7ed286a39db0afb09a20dd2f1a416f62297ce55c",
+  "playground/_output/132_bucket_answer_table/full/05_fill/idea100__T250k_1__seed2024/bucket_answers.npz": "d52ef561520d92a7d338ffa939a752b115251031cbecd12fe52965cd90450172",
+  "playground/_output/132_bucket_answer_table/full/05_fill/idea100__T250k_1__seed7/bucket_answers.npz": "127e8671b75482d5f8868589fa058c6aa02faf1ba6799734bc6a16f07bf6646e",
+  "playground/_output/132_bucket_answer_table/full/05_fill/idea100__T250k_2__seed1337/bucket_answers.npz": "29aee1e1083c27b8fed732f43037054a6da8b317b4ad6cef1d398f12f0bb306c",
+  "playground/_output/132_bucket_answer_table/full/05_fill/idea100__T250k_2__seed2024/bucket_answers.npz": "404be2ba289193af77aeda68044d75b604b32a1df77f6322d9ca306e0c77c127",
+  "playground/_output/132_bucket_answer_table/full/05_fill/idea100__T250k_2__seed7/bucket_answers.npz": "7ec1469795f62fb37c8f43e82ddcd84d55bce6edd41dede92b822948ad6bf69f",
+  "playground/_output/132_bucket_answer_table/full/05_fill/idea100__T250k_3__seed1337/bucket_answers.npz": "dd0e0b399bccddbbd895345977a030daef3608c04a4513177b12c5a9a8a6500b",
+  "playground/_output/132_bucket_answer_table/full/05_fill/idea100__T250k_3__seed2024/bucket_answers.npz": "3ee44dcc988d2f7804086d69a3317bdc2fc266c25da002e55a039719f89b48bf",
+  "playground/_output/132_bucket_answer_table/full/05_fill/idea100__T250k_3__seed7/bucket_answers.npz": "26cae5d3bac8d6ba3472c717a39bc2505f26803c204627f75fbe06d30e562b19",
+  "playground/_output/132_bucket_answer_table/full/05_fill/idea100__T500k_1__seed1337/bucket_answers.npz": "3c8a4ed6491514070a057870be8f3cf76e3466c347f26ceaa6b1f2ed10645ef9",
+  "playground/_output/132_bucket_answer_table/full/05_fill/idea100__T500k_1__seed2024/bucket_answers.npz": "88938bfa692c154ae86d09cc310b02a2d792cec366ae663f7089dd92a4ec7929",
+  "playground/_output/132_bucket_answer_table/full/05_fill/idea100__T500k_1__seed7/bucket_answers.npz": "3d59d28a3eb9af2a9ce095bf6b81b28a0dd0bebbf40d9dc1384c1198f5a403bd",
+  "playground/_output/132_bucket_answer_table/full/05_fill/idea100__T500k_2__seed1337/bucket_answers.npz": "20ea5a6846d49713591033ca70a2532dfa5fea45f01243a1ae78a6ea6e5a5f6b",
+  "playground/_output/132_bucket_answer_table/full/05_fill/idea100__T500k_2__seed2024/bucket_answers.npz": "a5fc23d17f3b327b12f2db2b05947dcb56b31a530e7887925ea8502cbbd72dba",
+  "playground/_output/132_bucket_answer_table/full/05_fill/idea100__T500k_2__seed7/bucket_answers.npz": "07a19540f61fd65d08ba8035f8a02bd84406c744a3247dc2d768db3e24d5e789",
+  "playground/_output/132_bucket_answer_table/full/05_fill/idea100__T500k_3__seed1337/bucket_answers.npz": "255ecdc622eef76e6acd706b873722a162af7555efa31883a4017d165f49b1d4",
+  "playground/_output/132_bucket_answer_table/full/05_fill/idea100__T500k_3__seed2024/bucket_answers.npz": "f2a227ff1180d898f671b20e10a5583e03faba7bfec13ee8bf8f5c3c7ac96da7",
+  "playground/_output/132_bucket_answer_table/full/05_fill/idea100__T500k_3__seed7/bucket_answers.npz": "fbcbd2d953c5665277c2d072d0c5e8d1d944b3a8dbaa2977745ea83eb2d5c30a",
+  "playground/_output/132_bucket_answer_table/full/02_export/idea100/T100k_1__seed1337.npz": "17599bb174243cb2f84076151be9a5e957914da58e10de4a5f850ebdb1bcee65",
+  "playground/_output/132_bucket_answer_table/full/02_export/idea100/T100k_1__seed2024.npz": "bdd7ab09912c7ad96c5e0305b5bdf349fefcdb133c32d70bf6a04c50c3816867",
+  "playground/_output/132_bucket_answer_table/full/02_export/idea100/T100k_1__seed7.npz": "95b3d1773b606613a3c0dc3455538f420cef7ddd61fe60a3413bcbc07a38a386",
+  "playground/_output/132_bucket_answer_table/full/02_export/idea100/T100k_2__seed1337.npz": "d92106a0974b83c40355975286df4f58bf014185a221c9a72361dce4ade2b2b6",
+  "playground/_output/132_bucket_answer_table/full/02_export/idea100/T100k_2__seed2024.npz": "7b8853385fcc8881b7847fa709acb487e7341ec17b50b99ea68ba73c2d89e561",
+  "playground/_output/132_bucket_answer_table/full/02_export/idea100/T100k_2__seed7.npz": "b9def4d3b08cb80589c9de20c5f768ccb84d7957c376926dc07c5dd17447aad2",
+  "playground/_output/132_bucket_answer_table/full/02_export/idea100/T100k_3__seed1337.npz": "42535417305e3820271aa659f50daef2cf4dd311689b6a621a630d06db130f9e",
+  "playground/_output/132_bucket_answer_table/full/02_export/idea100/T100k_3__seed2024.npz": "e1e9df63ad43f0e650d5435edcb6d9c41ab3611d17c17ecc31224148bca25472",
+  "playground/_output/132_bucket_answer_table/full/02_export/idea100/T100k_3__seed7.npz": "d33fc56ad910c05aafff15e99cc215217848242ce04978388c935de7040ff9f3",
+  "playground/_output/132_bucket_answer_table/full/02_export/idea100/T250k_1__seed1337.npz": "535ee8e8a9067c8d9a1aee996f85ea978e101b343606f6f682de9132eed05e63",
+  "playground/_output/132_bucket_answer_table/full/02_export/idea100/T250k_1__seed2024.npz": "f64b4ee4339169ba4276ca0595f07e05e5aa93d2352df6f242dedcaa7902c212",
+  "playground/_output/132_bucket_answer_table/full/02_export/idea100/T250k_1__seed7.npz": "254ddc9adccc8397fd1a8091383c57e7ee2d4d6d2566f28dd9106197d591395c",
+  "playground/_output/132_bucket_answer_table/full/02_export/idea100/T250k_2__seed1337.npz": "4e0ae0cbbe1896d2e3c62313aae1d4d92c7b98514495690257491f593053f1d0",
+  "playground/_output/132_bucket_answer_table/full/02_export/idea100/T250k_2__seed2024.npz": "f1091458d8884764789831e57391e93a1a9b7998cd65882020d89eb29fadd7c7",
+  "playground/_output/132_bucket_answer_table/full/02_export/idea100/T250k_2__seed7.npz": "e56a4373a0210b3c6b8dd3705661eee43c2539f979f1aadfe1e3b4366704358f",
+  "playground/_output/132_bucket_answer_table/full/02_export/idea100/T250k_3__seed1337.npz": "0ea2355188e8c44ba9dc8156868cf24f6ee3fccc0d387f17a4f0eda942e3e779",
+  "playground/_output/132_bucket_answer_table/full/02_export/idea100/T250k_3__seed2024.npz": "4004db81061b346aa5ee80a2a4c36b79faa719dfe86a4288e0b3df7ae707b300",
+  "playground/_output/132_bucket_answer_table/full/02_export/idea100/T250k_3__seed7.npz": "8afd36d33062d3f1a522676a0de98016e1ba65e080e071670a631791389d8391",
+  "playground/_output/132_bucket_answer_table/full/02_export/idea100/T500k_1__seed1337.npz": "a08054f6825036a4048db2cf3a4aa0cd0cf8538bb927e7486931590b9b900952",
+  "playground/_output/132_bucket_answer_table/full/02_export/idea100/T500k_1__seed2024.npz": "6cdab3646496a7a33110fc45752615d7c130a1f2ede2920b46a69f20e351e880",
+  "playground/_output/132_bucket_answer_table/full/02_export/idea100/T500k_1__seed7.npz": "bc2e87f34925317ee7cc2612e265a39e7e4e46e3c0a972b4d378e0f001ae6db8",
+  "playground/_output/132_bucket_answer_table/full/02_export/idea100/T500k_2__seed1337.npz": "23bcecfaf809ea48186bb5776ec6fae50d89b6053981ad94636acd544dda13a3",
+  "playground/_output/132_bucket_answer_table/full/02_export/idea100/T500k_2__seed2024.npz": "556cf0d80a1f75df3734d18aaa74b0303731ed6b34ffc67f4a9089a5da1912c7",
+  "playground/_output/132_bucket_answer_table/full/02_export/idea100/T500k_2__seed7.npz": "e75e967d4b2bc03b8b800d45944e668c014eb00b5a23ae4d6b6c61f9faf674f6",
+  "playground/_output/132_bucket_answer_table/full/02_export/idea100/T500k_3__seed1337.npz": "acdee9b4fd77a09e8dca20e20b3f57041597e91f5be9aae42a72fe7301ac6bac",
+  "playground/_output/132_bucket_answer_table/full/02_export/idea100/T500k_3__seed2024.npz": "987a79da6d04b7fa60975e1085ef809fc1b0969098512e9f476f70e4eebba32f",
+  "playground/_output/132_bucket_answer_table/full/02_export/idea100/T500k_3__seed7.npz": "5f1e02ef53b31d46fb8aa48605e42f7ff1fb80ef23352c1d64a883cd0370fb50",
+  "playground/73_direction_distance_table/scripts/table_core.py": "113d436ef2c417b7c78b49ef92c06b712b90d5e1d797439d6c73adec1dadc41e",
+  "playground/174_scene_table_gpu_bins_pass/cpp/src/nosp_x174_scene_table_gpu_bins_pass.cpp": "361c120d52f7c02401f070d0f1bd445ca515aecba41eea3e7848deb4c552c685",
+  "playground/174_scene_table_gpu_bins_pass/cpp/src/x149_gl.cpp": "c606508e4061b10e5d4508e235d0bd0d04ba1af9a52528456c452d65994fab41",
+  "playground/174_scene_table_gpu_bins_pass/cpp/src/x149_gl.hpp": "dbe696c4dec276977024792d2ccfadb93cc8933a45c0f6253996a295e363aef4",
+  "playground/174_scene_table_gpu_bins_pass/cpp/src/x149_math.hpp": "4b67a5f4bd4d0baba26708ab04d8e6b8736889bb7a49dac1d7f4ba9d356784ca",
+  "playground/174_scene_table_gpu_bins_pass/cpp/shaders/cull.comp": "295e85368ffe76f90e0bbfe2d9914bba8b484295331638dcbdb3e2756773e016",
+  "playground/174_scene_table_gpu_bins_pass/cpp/shaders/misc.glsl": "267df78e45bd3f1fe05645323829bee779cba333779f74ec612faf7aa90e3d1a",
+  "playground/174_scene_table_gpu_bins_pass/cpp/CMakeLists.txt": "0ee3686d7bfb9d042c64e6d6681202c0a050c4051110fbc0bad90b6a154c5dbe",
+  "playground/174_scene_table_gpu_bins_pass/cpp/build_tool.bat": "058e36d37fc762e78ea99e7971a1ec75d6126533a8c929a3546a80916c845236",
+  "playground/174_scene_table_gpu_bins_pass/scripts/table_export.py": "71abbe80fe71ac69d5a327e9b1a16c925b840ff79f46a0e81c0f85ccf1aac310"
+ },
+ "gated_arm": "t147_gpu",
+ "reference_arm": "t145",
+ "host_bins_arm": "t147",
+ "oracle_arm": "t147_oracle"
+}

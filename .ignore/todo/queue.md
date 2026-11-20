@@ -11,7 +11,7 @@ will happen. The marker `[->current<-]` shows where the session is. Updated at e
 Status: `[ ]` waiting, `[~]` running, `[x]` done, `[!]` stopped, `(todo: ...)` = the todo.md id; `(todo: pending)` = the
 todo.md entry is still to be written at the next pause.
 
-Last update: 2026-11-20 00:41 by the machine's clock (step ended: idea 174's FULL RUN read and recorded (items 202, 203): PASS 3/3 against frustum culling (10 / 22 / 24 %), but 12 % slower than winner 168's table at 10 objects and only 1 to 5 % faster at 40 and 160; NOT graduated, asked of the owner; committed, pushed; no run timing; idea 175's step 4 worker starts.)
+Last update: 2026-11-20 00:47 by the machine's clock (step ended: idea 174 GRADUATED on the owner's answer as a conditional win (item 204); 23 winners; committed, pushed; workers start: idea 175 step 4; the page section for 174; no run timing.)
 
 ## 1. Running now
 
@@ -58,7 +58,7 @@ Last update: 2026-11-20 00:41 by the machine's clock (step ended: idea 174's FUL
 - [x] 169 FULL RUN 22:52-22:58 (5.9 min; estimate 10): INCOMPLETE, control at 160 objects 0.32 % off; samples lengthened (item 196)
 - [x] 169 FULL RUN (repeat) 23:23-23:31 (7.9 min; estimate 15): PASS 3/3, valid, CLEAN, GRADUATED (item 198)
 - [x] 174 QUICK RUN 00:19-00:21 read (item 201): control steady; hardware valid
-- [x] 174 FULL RUN 00:25-00:38 (13.5 min; estimate 20): PASS 3/3, valid; graduation ASKED OF THE OWNER (slower than winner 168's table at 10 objects) (item 203)
+- [x] 174 FULL RUN 00:25-00:38 (13.5 min; estimate 20): PASS 3/3, valid; graduation ASKED OF THE OWNER (slower than winner 168's table at 10 objects) (item 203) -> GRADUATED 00:47 on the owner's answer, conditional win (item 204)
 - [~] **[->current<-]** RUNNING: no run. Worker: idea 175 step 4 (per-arm mixed-mesh check, frame-pixel check, independence check); then its flow (todo: after-scene-combine)
 ### ORDER AFTER IDEA 168's RUN (owner's answers, multiple choice, 2026-11-19 20:48)
 
@@ -66,7 +66,7 @@ Last update: 2026-11-20 00:41 by the machine's clock (step ended: idea 174's FUL
 - [x] b. DONE 21:07: one scene page for winners 171 and 168 (todo: page-171-own-scene-page, page-168)
 - [x] c. DONE 21:19: winners 149, 160, 165 clean (item 188); harness baselines clean, pyramid drops not exercised (item 189)
 - [x] d. idea 169: DONE 23:34: PASS 3/3, clean, GRADUATED (item 198)
-- [~] e. idea 174: BUILT and checked 00:04; NEXT its quick run as soon as no worker is out, audit, estimate here, full run (todo: variant-147-gpu-bins)
+- [x] e. DONE 00:47: idea 173 measured, idea 174 PASS 3/3, graduated as a conditional win (item 204); page owed (todo: page-174)
 - [x] f. idea 170: AT REST, not built: the owner chose a written note (item 192; todo: build-170-scope)
 - [~] g. combined idea 175: tool step 1 built 23:55 (item 200); worker: shaded camera pass, eight arms, checks; then the flow (todo: after-scene-combine)
 - [ ] h. after g: read-only pre-check of a ray-firing scene test for the tree winners 75/81 (owner: "Yes, pre-check it"); built only with room (todo: precheck-ray-scene-tree-winners)

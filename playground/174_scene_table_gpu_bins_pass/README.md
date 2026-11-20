@@ -28,6 +28,7 @@ Baseline: draw_all and obj_frustum (the strongest per-object baseline), on the s
 Note: Gate from the owner's scene-test answers (owner_decisions items 159 (o), 184 (1), 186, 196): the GPU-bins arm's whole frame below per-object frustum culling AND below draw-everything at S10, S40 and S160 on the walk-through mix, worst of 3 seeds, CI upper below 1; wrongly hidden parts reported only; reported beside it: against winner 168's table arm and against the upper limit. TOOL BUILT 2026-11-19 (GPU pass equals the host's bin test in 1.56 million decisions, identical picture; teeth shown); flow in work; NOT RUN; PASS 2026-11-20 (full run, hardware record VALID), 3/3: aa_abs_error_max 0.0021, aa_halfwidth_max 0.0032, gate_units_passed 3, gpu_vs_draw_all_median_S10 0.5857, gpu_vs_obj_frustum_median_S10 0.8995, gpu_vs_draw_all_median_S40 0.4252 (owner_decisions item 202).
 
 - **Folder:** [`playground/174_scene_table_gpu_bins_pass/`](./)
+- **Graduated:** [`winning_ideas/174_scene_table_gpu_bins_pass/`](../../winning_ideas/174_scene_table_gpu_bins_pass/GRADUATION.md), a frozen copy with its full-run data
 - **Flow:** [`scripts/run_flow.py`](./scripts/run_flow.py)
 - **Plan:** [`plan_scene_table_gpu_bins_pass.md`](../../.ignore/implementation/plan_scene_table_gpu_bins_pass.md)
 - **Backlog:** `variant-147-gpu-bins` in `.ignore/todo/todo.md`

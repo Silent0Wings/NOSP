@@ -1,0 +1,4 @@
+[x149] renderer: NVIDIA GeForce RTX 3080 Laptop GPU/PCIe/SSE2 (GL 4.3)
+[x149] scene: 10 objects, 2258561 triangles, 9 meshes
+SCENE_MS setup=6220.6 rounds=1703.7 stats=356.8
+[x149] wrote C:\Users\Gica\Github_Clones\NOSP-\playground\_output\174_scene_table_gpu_bins_pass\full\04_timing\runs\S10_slow_slow_6_seed7.csv and C:\Users\Gica\Github_Clones\NOSP-\playground\_output\174_scene_table_gpu_bins_pass\full\04_timing\runs\S10_slow_slow_6_seed7.stats.csv
