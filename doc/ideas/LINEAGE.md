@@ -546,12 +546,12 @@ graph LR
 
 | class | failed ideas |
 |---|---:|
-| idea | 2 |
-| model | 3 |
-| implementation | 2 |
+| idea | 11 |
+| model | 6 |
+| implementation | 3 |
 | measurement | 4 |
-| gate_rule | 0 |
+| gate_rule | 1 |
 | invalid | 0 |
-| unclassified | 91 |
+| unclassified | 77 |
 
 102 ideas are FAIL, INCOMPLETE or BLOCKED; the class is the catalog field `fail_class`.

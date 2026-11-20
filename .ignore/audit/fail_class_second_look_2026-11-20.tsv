@@ -1,0 +1,25 @@
+catalog_id	old_class	new_class	confidence	agree	evidence
+44_per_view_selection_top_k_rerank	idea	idea	high	yes	precheck.md:11 per-view oracle 0.99997 of global best on cap_holdout, limit 0.985
+41_recursive_node_wise_with_memory	idea	idea	high	yes	owner_decisions.md:1112 best-case arm gained 0.42/0.04/0.49 % (needs 1 %)
+45_per_view_selection_temporal_coherence	idea	idea	high	yes	verdict.json raw selector switches on 0.00245 of frames (limit 0.05)
+50_leave_one_mesh_out_protocol	model	model	medium	yes	gate_summary.md 3 of 15 pass; held-out mesh axis accuracy 0.20-0.76; 4 training meshes
+55_speed_quality_pareto_policy	idea	idea	high	yes	verdict.json ratio_vs_best_single 1.00045; owner_decisions.md:1169 under 2 % room
+58_classifier_wall_clock	idea	idea	high	yes	owner_decisions.md:1107 perfect picker only 1.36 %
+95_occlusion_mesh_size_tiers	measurement	gate_rule	high	no	blocked by idea 89 hole rule dropped by owner (owner_decisions.md:830,832,1094)
+102_occlusion_node_lod	model	model	high	yes	owner_decisions.md:1116 root-only labels, ties distance rule (tie, steady control)
+105_occlusion_streaming_prefetch	measurement	measurement	medium	yes	A/A failed twice; plan_failure_breakdown_standard.md:57; learned also 50-90 % slower
+109_shadow_caster_culling	implementation	implementation	high	yes	owner_decisions.md:1086 keep set never intersected with light frustum
+112_state_sort_order	idea	idea	high	yes	plan_failure_breakdown_standard.md:9 could not win by construction
+114_pick_ray_first_node	model	measurement	medium	no	owner_decisions.md:994 A/A failed at T500k (half-width 0.526 %); parent 100 degenerate only in first run
+116_broadphase_pair_pruning	implementation	implementation	medium	yes	gate_summary.md every arm slower, network inference offline, per-region bookkeeping
+120_frustum_early_stop	model	idea	high	no	owner_decisions.md:1111 gain 7.8 % / -1.3 % / 1.5 % even without inference
+121_occlusion_cell_mask_one_mesh	idea	gate_rule	medium	no	owner_decisions.md:1098 owner: unfair baseline (untimed CPU strip); also unoptimised inference
+124_occlusion_visible_part_lod	model	model	medium	yes	owner_decisions.md:1125 cause training_data, 40 dB floor missed on 50-78 % of views
+127_onion_inference_hysteresis	idea	idea	high	yes	owner_decisions.md:1054 reuse envelope zero, ceiling 0 % skipped frames
+129_hdc_offset_nonparametric	idea	model	medium	no	owner_decisions.md:1143 k-NN k=1, tree offsets unusable; family rested for time room
+130_view_param_grid_classifier	model	model	high	yes	owner_decisions.md:1036 offset head SmoothL1, lands on oracle cell 3 of 600
+141_selection_calibrated_fallback	idea	idea	high	yes	owner_decisions.md:1028,1149 counted gain 5.7 % is about 0.2 % in time
+144_structure_kmeans_density	model	idea	medium	no	owner_decisions.md:1149 no room in time; audit :1028 says loose abstain rule
+148_tiled_lights_binned_baseline	idea	model	high	no	owner_decisions.md:1169 pose range cap gave 33 % coverage; repaired by idea 164
+155_pooled_mask_vs_whole_mesh	idea	idea	medium	yes	owner_decisions.md:1203 loses to winner 125's fixed mask 3.3-8.6 times
+173_scene_table_gpu_bins	measurement	measurement	low	yes	owner_decisions.md:1273 measurement-only gate, INCOMPLETE is designed pass state (usable)

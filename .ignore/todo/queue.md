@@ -11,7 +11,7 @@ will happen. The marker `[->current<-]` shows where the session is. Updated at e
 Status: `[ ]` waiting, `[~]` running, `[x]` done, `[!]` stopped, `(todo: ...)` = the todo.md id; `(todo: pending)` = the
 todo.md entry is still to be written at the next pause.
 
-Last update: 2026-11-20 04:47 by the machine's clock (step ended: pre-checks of the eight timed-run entries read (item 213): all rest or are superseded, none needs a run; 8 todo entries closed; committed, pushed; two read-only workers still out (second read of uncertain entries, failure classes); nothing timed.)
+Last update: 2026-11-20 04:52 by the machine's clock (step ended: 14 more failure classes applied (item 214); committed, pushed; one read-only worker still out (second read of uncertain todo entries); nothing timed.)
 
 ## 1. Running now
 
