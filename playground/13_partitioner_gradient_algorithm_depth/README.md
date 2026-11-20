@@ -25,7 +25,7 @@ Decided by `GateSpec`: **every** `seed x split`, minimum 9 unit(s).
 
 Baseline: Phase 1 Model 4 and Model 4 at Gate D's best fixed rungs, on the same held-out poses.
 
-Note: No gate is declared, because no flow exists. The plan describes a future Gate D, a depth audit before training. Under rule 4 it must be declared before the first full run.
+Note: The gate was proposed by an agent and accepted as run by the owner (round 25, 2026-11-10). The flow exists and has run in full (2026-11-05, FAIL).
 
 - **Folder:** [`playground/13_partitioner_gradient_algorithm_depth/`](./)
 - **Flow:** [`scripts/run_flow.py`](./scripts/run_flow.py)
@@ -54,7 +54,7 @@ Numbers from plan section 5, proposed by an agent and accepted as run by the own
 
 > for every seed x split: Model 5's pooled realized cost on the held-out poses, on the pruned pair subset at the knee with its memory stated, is at least 0.5 % below both Phase 1 Model 4 and Model 4 at the best fixed rungs, with <= 1 switch per cell on the jitter path and inference < 0.1 ms on CPU. Pre-check (Gate D): depth is worth learning only if 1 - C(a)/C(b) >= 1 % on >= 2 depth levels of a workload; if neither workload clears it, fixed per-algorithm best rungs suffice and the flow ends FAIL before training
 
-- **GateSpec:** every seed x split, min 9 units, baseline Phase 1 Model 4 and Model 4 at Gate D's best fixed rungs. No stage evaluates it yet.
+- **GateSpec:** every seed x split, min 9 units, baseline Phase 1 Model 4 and Model 4 at Gate D's best fixed rungs. The gate_d_depth_audit stage evaluates it (full run 2026-11-05: FAIL, exit 4).
 - **Gate D** is plan Stage 2 Item 3, thresholds unchanged. (a) pair oracle, (b) per-cell oracle at each entrant's best fixed rung, (c) the same at default rungs, (d) best fixed pair, (e) depth spread. The pooled row never counts as a level.
 
 ## How Gate D works
@@ -86,7 +86,7 @@ Plan section 1.2 extends a ladder when an end rung wins on more than 5 % of cell
 - **Phase 1 has no gate survivor.** The plan starts Phase 2 "only after Phase 1's Gate 1", on its survivors. Ideas 10, 11, 12 and 25 all ended FAIL (ideas 10, 11 and 12 in their full runs of 2026-11-05). Gate D runs here anyway because its question does not need a Phase 1 model, and it can close Phase 2 with a measurement instead of a dependency. **Implementer's choice; the owner may overrule it.**
 - **Variant A only (whole view).** The tracker lists variant A and variant B k2/k4 as tournament survivors on `W_cull`. Only A is measured: B's best pooled `W_cull` gain (0.83 %) does not beat A's (0.84 %), it adds dispatch overhead, and the cull bound above is per pose, so it does not carry over to chunk cells. Gate D's answer holds for variant A only. **Implementer's choice.**
 - **Both workloads, and either can clear Gate D.** The plan reports per workload and allows both unless the owner narrows them. `W_ray` was nothing to learn in Phase 1, but depth is a different question. Letting either clear makes a FAIL harder to reach. **Implementer's choice.**
-- **`seed x split` as the gate's unit.** The plan says "3 seeds" and lists three splits. Requiring every combination is the stricter reading. Nothing evaluates it yet.
+- **`seed x split` as the gate's unit.** The plan says "3 seeds" and lists three splits. Requiring every combination is the stricter reading. The depth audit stage evaluates every combination (full run 2026-11-05: FAIL).
 - **Ladders are as the engine builds them.** `DefaultLadders` is called unchanged. Its default rungs for octree, fan-out and grid level are unconfirmed guesses (tracker `depth-ladders`), but none of those entrants exports today.
 
 ## Plan corrections found while building

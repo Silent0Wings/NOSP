@@ -1,5 +1,5 @@
 {
-  "_comment": "Fixed before any run: .ignore/implementation/plan_root_bvh_wider_meshes.md sections 2 to 4. The 24 meshes are in configs/meshes.json (copied from the Objaverse manifest, not committed). pins: sha256 of the imported files of other ideas; an empty pin is not recorded yet and the flow ends INCOMPLETE until the orchestrator fills it.",
+  "_comment": "Fixed before any run: .ignore/implementation/plan_root_bvh_wider_meshes.md sections 2 to 4. The 24 meshes are in configs/meshes.json (copied from the Objaverse manifest, not committed). pins: sha256 of the imported files of other ideas; all four pins are filled (checked 2026-11-20); an empty pin would end the flow INCOMPLETE.",
   "meshes_file": "configs/meshes.json",
   "attribution": "configs/ATTRIBUTION.md",
   "scene": {

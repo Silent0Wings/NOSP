@@ -15,7 +15,7 @@ Ranked by impact. Each has the problem, what we already know, search terms, and 
 - **Solution:**
 - **Note (2026-11-09):** the symbols named here now exist: `MeshAssetBadgeLines` is declared at `include/nosp/render/example/OverlayLayout.hpp:260`, and `kShellRowNames` no longer appears in `include/` or `src/`. Whether the full build is clean was not re-run for this note. `owner_decisions.md` does not answer this item.
 
-### P2. Measuring real GPU time per draw pass in raylib (OpenGL 3.3)
+### P2. Measuring real GPU time per draw pass in raylib (OpenGL 3.3) (ANSWERED: todo gpu-timer-queries-demo, DONE 2026-10-11.)
 - **Backlog entry:** `gpu-timer-queries-demo` (todo.md, 2026-10-07).
 - **Problem:** `glFinish` timing inflates the cost (196 ms vs 18 ms frames). We need non-blocking GPU timer queries.
 - **Known:**
@@ -30,7 +30,7 @@ Ranked by impact. Each has the problem, what we already know, search terms, and 
   - Report the median over many frames. Keep `glFinish` only as a separately labelled "forced-sync completion latency".
   - **Verified locally:** `libraylib.a` exports `glfwGetProcAddress` and the glad pointers (`glad_glQueryCounter`, `glad_glGetQueryObjectui64v`); `DrawMesh` issues its draw immediately (not batched); the context is GL 3.3, which has timer queries in core.
 
-### P3. Frame time stuck at ~18 ms, and 1k slower than 10k, windowed with vsync off on an Intel iGPU (Windows 11)
+### P3. Frame time stuck at ~18 ms, and 1k slower than 10k, windowed with vsync off on an Intel iGPU (Windows 11) (CLOSED by owner 2026-11-20)
 - **Backlog entry:** `frame-plateau-diagnosis` (todo.md, 2026-10-07).
 - **Problem:** Total frame time doesn't follow the number of draws (500–2,000) and isn't explained by the timed phases. 1k instances give 25–68 ms against 17 ms at 10k.
 - **Search:** `Windows DWM compositor frame pacing windowed OpenGL vsync off`, `Intel iGPU power state low load frame time higher`, `glfwSwapInterval 0 still capped windowed Windows`.
@@ -62,22 +62,22 @@ Ranked by impact. Each has the problem, what we already know, search terms, and 
 - **Search:** `CTest RUN_SERIAL vs RESOURCE_LOCK performance tests`, `best practice wall-clock assertions in unit tests`, `ctest label exclude perf tests`.
 - **Solution:**
 
-### P6. Benchmark/demo windows steal focus and react to the user's typing
+### P6. Benchmark/demo windows steal focus and react to the user's typing (CLOSED by owner 2026-11-20)
 - **Problem:** every bench run opens a raylib window that takes keyboard focus; a keypress corrupted one run. Keys are now ignored in bench mode, but the windows still pop up over the user's work.
 - **Search:** `raylib FLAG_WINDOW_UNFOCUSED`, `raylib FLAG_WINDOW_HIDDEN render offscreen`, `GLFW create window without focus Windows`, `raylib headless rendering RenderTexture benchmark`.
 - **Solution:**
 
-### P7. A stopped background job keeps running (Git Bash on Windows)
+### P7. A stopped background job keeps running (Git Bash on Windows) (CLOSED by owner 2026-11-20)
 - **Problem:** stopping the background shell left its loop alive, and it kept launching demo windows. It had to be killed by PID tree.
 - **Search:** `Git Bash background process child not killed Windows`, `taskkill /T process tree MSYS bash`, `bash trap kill children on exit Windows`.
 - **Solution:**
 
-### P8. Text width measurement without a window (raylib default font)
+### P8. Text width measurement without a window (raylib default font) (CLOSED by owner 2026-11-20)
 - **Problem:** HUD layout tests need text widths headless, but `MeasureText` needs the default font, which needs a window. We currently use a calibrated upper bound, and panel text is still cut mid-glyph.
 - **Search:** `raylib MeasureText without InitWindow`, `raylib default font glyph advance table`, `LoadFontDefault headless`.
 - **Solution:**
 
-### P9. Does raylib `TakeScreenshot` honour directory paths?
+### P9. Does raylib `TakeScreenshot` honour directory paths? (CLOSED by owner 2026-11-20)
 - **Problem:** the other demos' `--smoke-shot` uses `TakeScreenshot`; some raylib versions keep only the file name and write to the working directory. This is unverified in our vendored version.
 - **Search:** `raylib TakeScreenshot GetFileName path ignored`, `raylib export screen to path LoadImageFromScreen ExportImage`.
 - **Solution:**
@@ -233,6 +233,8 @@ Source: `.ignore/benchmark_results/neural_index_demo_bunny_instances.md` and `_r
 
 ## C. Decisions waiting on the user (DECISION)
 
+Status 2026-11-20: items 1-3 answered by owner_decisions items 29-31; items 4-5 no longer apply (the named build folders and .dsh/sessions are gone); item 6 is Question 2.
+
 1. **Mouse feel of the legacy demos:** keep the legacy profile (current), or switch to the examples' feel (left-drag only, faster, multiplicative zoom)? It is a one-line change per demo.
 2. **The four entries ticked too early** (`demo-scenedraw-helper-migration`, `invariant-not-applicable-status`, `example-hud-overlay-layout`, `neural-index-demo-bunny-instances`): untick them now, or wait for `followup-backlog-tick-correction`? The HUD entry's done condition is not met.
 3. **Missing backlog entries:** should these get entries?
@@ -240,7 +242,7 @@ Source: `.ignore/benchmark_results/neural_index_demo_bunny_instances.md` and `_r
    - the orbit allocation guard (audit W5).
 4. **Older build trees** (`build-b` … `build-f`, `build_bench`, `build-bench`, `build-tracy`, `build-metric`, `build_test`, `build_meshtest`, `build-guardtest`, `build-w1-*`): keep or delete? They were not covered by any audit.
 5. **`.dsh/` contents other than `sessions/`**, and committing the deletion of the 4 tracked `.dsh/sessions` files: no git command has been run.
-6. **The dispatch tooling** (`.ignore/agent_patches/dispatch.ps1`): it writes probe files into the repo on every run, and they were re-created after deletion. Redirect it, or stop using it?
+6. **CLOSED by owner 2026-11-20.** **The dispatch tooling** (`.ignore/agent_patches/dispatch.ps1`): it writes probe files into the repo on every run, and they were re-created after deletion. Redirect it, or stop using it?
 
 ---
 
