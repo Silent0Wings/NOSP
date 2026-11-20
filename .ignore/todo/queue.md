@@ -11,7 +11,7 @@ will happen. The marker `[->current<-]` shows where the session is. Updated at e
 Status: `[ ]` waiting, `[~]` running, `[x]` done, `[!]` stopped, `(todo: ...)` = the todo.md id; `(todo: pending)` = the
 todo.md entry is still to be written at the next pause.
 
-Last update: 2026-11-19 22:22 by the machine's clock (step ended: idea 169's tool BUILT and committed (item 191): nine sun tables filled, self-checks clean; three workers out: 169's flow and tests; idea 173 step 1 (oracle arm); the pre-check of idea 170; no run timing; no run starts until all workers have ended.)
+Last update: 2026-11-19 22:28 by the machine's clock (step ended: idea 170 closed by the owner's answer (item 192): a written note, no build; committed, pushed; two workers out: idea 169's flow, idea 173 step 1; no run timing.)
 
 ## 1. Running now
 
@@ -61,7 +61,7 @@ Last update: 2026-11-19 22:22 by the machine's clock (step ended: idea 169's too
 - [x] c. DONE 21:19: winners 149, 160, 165 clean (item 188); harness baselines clean, pyramid drops not exercised (item 189)
 - [~] d. idea 169: TOOL BUILT 22:22 (item 191); worker: flow, gate, tests (9 gated runs: 3 sizes x 3 seeded suns; 18 moving-sun runs reported); then quick run, audit, estimate, full run (todo: build-169-one-fixed-sun)
 - [~] e. idea 173 step 1 (oracle arm, counts; a measurement): worker out 22:22; then quick, full; GPU bins built only if the oracle shows at least 2 % (todo: variant-147-gpu-bins)
-- [~] f. idea 170: read-only pre-check and plan with a worker 22:22 (todo: build-170-scope)
+- [x] f. idea 170: AT REST, not built: the owner chose a written note (item 192; todo: build-170-scope)
 - [ ] g. after 168-170: one idea combining the passing scene methods in one frame; pre-check first (todo: after-scene-combine)
 - STANDING: 171 is stated with both numbers (31-35 % middle, 9-13 % careful end); scene sizes stay 10 / 40 / 160 (todo: range-171-both-numbers, scene-sizes-keep-three)
 
