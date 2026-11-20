@@ -8,9 +8,9 @@
   "summary": "the catalog's one-line description + the first sentence of the abstract"
  },
  "counts": {
-  "ideas": 168,
-  "roots": 52,
-  "variant_edges": 136,
+  "ideas": 170,
+  "roots": 53,
+  "variant_edges": 137,
   "builds_on_edges": 99
  },
  "roots": [
@@ -65,7 +65,8 @@
   "118_refit_or_rebuild",
   "119_reflection_probe_choice",
   "120_frustum_early_stop",
-  "173_scene_table_gpu_bins"
+  "173_scene_table_gpu_bins",
+  "175_scene_combined"
  ],
  "nodes": [
   {
@@ -3732,6 +3733,46 @@
    "backlog": [
     "variant-147-gpu-bins"
    ],
+   "children": [
+    "174_scene_table_gpu_bins_pass"
+   ]
+  },
+  {
+   "id": "174_scene_table_gpu_bins_pass",
+   "number": 174,
+   "family": "culling",
+   "summary": "Winner 147's normal-bin test done in one GPU compute pass per frame for all kept objects of the scene, on top of winner 145's stored table per object. In the scene, winner 147's bins lost because the bin test ran on the processor for every kept object.",
+   "parent": "173_scene_table_gpu_bins",
+   "parent_source": "abstract",
+   "parents": [
+    "173_scene_table_gpu_bins"
+   ],
+   "builds_on": [],
+   "status": "not run",
+   "plans": [
+    "plan_scene_table_gpu_bins_pass.md"
+   ],
+   "backlog": [
+    "variant-147-gpu-bins"
+   ],
+   "children": []
+  },
+  {
+   "id": "175_scene_combined",
+   "number": 175,
+   "family": "culling",
+   "summary": "The scene winners together in one shaded frame: the sun's shadow pass with winner 169's caster table, then the camera pass with winner 171's cache or winner 168's table, against the plain pipeline. Winners 171, 168 and 169 were each measured alone.",
+   "parent": null,
+   "parent_source": "root",
+   "parents": [],
+   "builds_on": [],
+   "status": "not run",
+   "plans": [
+    "plan_scene_combined.md"
+   ],
+   "backlog": [
+    "after-scene-combine"
+   ],
    "children": []
   }
  ],
@@ -4909,6 +4950,11 @@
   {
    "from": "167_scene_visibility_caches",
    "to": "172_onscreen_checks",
+   "kind": "variant"
+  },
+  {
+   "from": "173_scene_table_gpu_bins",
+   "to": "174_scene_table_gpu_bins_pass",
    "kind": "variant"
   }
  ]

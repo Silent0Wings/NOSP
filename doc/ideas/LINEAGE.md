@@ -38,7 +38,7 @@ its family, its full-run status and its parent, children and builds-on lists.
 - `doc/ideas/lineage.puml`: the same graph as PlantUML (render: `java -jar plantuml.jar -tsvg doc/ideas/lineage.puml`).
 - `tools/docs/build_idea_lineage.py`: rebuilds all three files from the catalog (`--check` reports stale files).
 
-Counts: 168 ideas, 52 roots, 136 variant edges, 99 builds-on edges.
+Counts: 170 ideas, 53 roots, 137 variant edges, 99 builds-on edges.
 
 Parent detection is a text rule (see the JSON's `rules`): it reads which earlier idea a description names first. A
 description that names a reused idea before its real parent gets the wrong parent; correct it in the catalog text.
@@ -222,6 +222,8 @@ graph LR
   n171["171 scene visibility caches fixed"]:::pass
   n172["172 onscreen checks"]:::notrun
   n173["173 scene table gpu bins"]:::blocked
+  n174["174 scene table gpu bins pass"]:::notrun
+  n175["175 scene combined"]:::notrun
   n1 --> n18
   n18 --> n19
   n18 --> n20
@@ -358,6 +360,7 @@ graph LR
   n149 --> n171
   n166 --> n171
   n167 --> n172
+  n173 --> n174
 ```
 
 ## Nodes
@@ -531,4 +534,6 @@ graph LR
 | 169 scene shadow tables | culling | PASS | 166 | - | Shadow-caster tables per object in idea 166's scene under one far sun: each object draws into the sun's shadow map only the groups its table lists for the sun's direction in its own frame. Third group of the owner's real scene test. |
 | 171 scene visibility caches fixed | culling | PASS | 167, 149, 166 | - | Idea 167 rebuilt with its tool fault fixed: idea 149's three per-mesh caches (v3, v2, onion4) run per object of idea 166's scene and are judged apart against per-object frustum culling and draw-everything. Idea 167's pass was invalid: its cull pass read another mesh's part table for every object. |
 | 172 onscreen checks | culling | not run | 167 | - | An untimed check, in a copy, of what the cache winners 149, 160 and 165 and the scene harness's baselines really put on screen, against what their lists say. Idea 167 failed because its tool drew every object from another mesh's part table, which one-mesh self-checks could not see. |
-| 173 scene table gpu bins | culling | INCOMPLETE | root | - | An upper-limit measurement for moving winner 147's normal-bin test off the processor in the scene: the bin ranges are prepared outside the clock, to see what a GPU bin test could gain at most. In winner 168's scene run the arm with winner 147's normal bins lost badly because its bin test runs on the processor for every kept object. |
+| 173 scene table gpu bins | culling | INCOMPLETE | root | 174 | An upper-limit measurement for moving winner 147's normal-bin test off the processor in the scene: the bin ranges are prepared outside the clock, to see what a GPU bin test could gain at most. In winner 168's scene run the arm with winner 147's normal bins lost badly because its bin test runs on the processor for every kept object. |
+| 174 scene table gpu bins pass | culling | not run | 173 | - | Winner 147's normal-bin test done in one GPU compute pass per frame for all kept objects of the scene, on top of winner 145's stored table per object. In the scene, winner 147's bins lost because the bin test ran on the processor for every kept object. |
+| 175 scene combined | culling | not run | root | - | The scene winners together in one shaded frame: the sun's shadow pass with winner 169's caster table, then the camera pass with winner 171's cache or winner 168's table, against the plain pipeline. Winners 171, 168 and 169 were each measured alone. |
