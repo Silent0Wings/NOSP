@@ -4,7 +4,7 @@
 
 **Abstract:** In winner 168's scene run the arm with winner 147's normal bins lost badly because its bin test runs on the processor for every kept object. The owner asked for a variant with the bin test on the GPU, built only if it shows room. This is step 1: the same tool as winner 168 plus an 'oracle' arm that draws exactly what the bins arm draws but with the ranges prepared before the timed loop, so the bin test costs nothing inside the frame. The oracle is not a method (it knows the camera path in advance); it gives the upper limit. If the oracle is at least 2 % faster than 145's table arm at every scene size, step 2 builds the real one-pass GPU bin test; otherwise the variant rests. No network. Winner 168 is not changed.
 
-**Current status:** **Not run**: the flow exists, and it has no full or quick verdict.
+**Current status:** **INCOMPLETE** (3/3 units, full run 2026-11-20).
 
 **Integrity check (2026-11-09):** not checked
 
@@ -23,7 +23,7 @@ Decided by `GateSpec`: **every** `scene size`, minimum 3 unit(s).
 
 Baseline: t145 (the stored table arm with the host bin test); the oracle's frame time is the upper limit of the GPU bin test.
 
-Note: MEASUREMENT ONLY (owner_decisions items 184 (1), 186): its gate only says whether the timing is usable (control steady, every row present); the summary carries a decision line: room for GPU bins when the oracle arm is at least 2 % faster than the t145 arm at every size with the upper end below 1. BUILT 2026-11-19, checked by the main session (46 tests, integrity OK, tool hash equal to the pin; oracle check: 0 differing ranges of 139,638 and 0 differing pixels against the bins arm); NOT RUN.
+Note: MEASUREMENT ONLY (owner_decisions items 184 (1), 186): its gate only says whether the timing is usable (control steady, every row present); the summary carries a decision line: room for GPU bins when the oracle arm is at least 2 % faster than the t145 arm at every size with the upper end below 1. BUILT 2026-11-19, checked by the main session (46 tests, integrity OK, tool hash equal to the pin; oracle check: 0 differing ranges of 139,638 and 0 differing pixels against the bins arm); NOT RUN; INCOMPLETE 2026-11-19 (full run, hardware record VALID), 3/3: oracle_vs_t145_median 0.8968 at S10, 0.9020 at S40, 0.9009 at S160; oracle_vs_t145_upper 0.9051 at S10, 0.9214 at S40, 0.9071 at S160 (owner_decisions item 195).
 
 - **Folder:** [`playground/173_scene_table_gpu_bins/`](./)
 - **Flow:** [`scripts/run_flow.py`](./scripts/run_flow.py)

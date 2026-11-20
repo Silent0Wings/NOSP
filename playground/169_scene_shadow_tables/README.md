@@ -4,7 +4,7 @@
 
 **Abstract:** Third group of the owner's real scene test. Winners 146 and 162 used a table of shadow-casting groups by light pose for one object and a nearby light. Here the tables are refilled, in this idea's own folder and on the GPU, for a far sun, and used per object of the scene (10, 40, 160 instances). The timed thing is the sun's shadow pass with every decision counted. Baselines: drawing all casters, and winner 162's tuned light-frustum test over every group. One fixed sun is gated; a slowly moving sun is reported. With a fixed sun an object's table row does not change between frames, so the gated arm amounts to one stored list per object. No network. Winners 146 and 162 are not changed.
 
-**Current status:** **Not run**: the flow exists, and it has no full or quick verdict.
+**Current status:** **INCOMPLETE** (full run 2026-11-20).
 
 **Integrity check (2026-11-09):** not checked
 

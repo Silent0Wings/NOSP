@@ -1,0 +1,100 @@
+{
+ "idea": "173_scene_table_gpu_bins",
+ "mode": "full",
+ "verdict": "INCOMPLETE",
+ "passed": 3,
+ "total": 3,
+ "detail": "usable; room for GPU bins: yes; S10: oracle against t145 median 0.8968, upper 0.9051; S40: oracle against t145 median 0.9020, upper 0.9214; S160: oracle against t145 median 0.9009, upper 0.9071; MEASUREMENT ONLY (owner_decisions items 184 (1) and 186): the room for GPU bins. No pass or fail; no winner can come out of this step.",
+ "stage_seconds": [
+  {
+   "stage": "source",
+   "seconds": 0.7,
+   "category": "data / inputs"
+  },
+  {
+   "stage": "tool",
+   "seconds": 19.7,
+   "category": "build / structure / search"
+  },
+  {
+   "stage": "estimate",
+   "seconds": 0.0,
+   "category": "other"
+  },
+  {
+   "stage": "timing",
+   "seconds": 524.5,
+   "category": "timed work (draw / traversal / decision)"
+  },
+  {
+   "stage": "score",
+   "seconds": 27.3,
+   "category": "scoring / report"
+  },
+  {
+   "stage": "summary",
+   "seconds": 0.0,
+   "category": "scoring / report"
+  }
+ ],
+ "seconds_by_category": {
+  "data / inputs": 0.7,
+  "build / structure / search": 19.7,
+  "other": 0.0,
+  "timed work (draw / traversal / decision)": 524.5,
+  "scoring / report": 27.3
+ },
+ "seconds_total": 572.1999999999999,
+ "flags": [],
+ "cause_first_guess": [],
+ "needs_agent_audit": true,
+ "causes_vocabulary": [
+  "inference",
+  "search",
+  "traversal",
+  "complexity",
+  "training_data",
+  "gate_baseline",
+  "harness_bug",
+  "no_headroom",
+  "external",
+  "other"
+ ],
+ "breakdown": {
+  "schema": 1,
+  "unit": "per_frame",
+  "budget_us": {
+   "decision_inference": null,
+   "feature_building": null,
+   "search": null,
+   "traversal": 1.375,
+   "draw": 1512.575,
+   "fallback": null,
+   "scoring": null
+  },
+  "budget_share": {
+   "decision_inference": null,
+   "feature_building": null,
+   "search": null,
+   "traversal": 0.0009082202186333762,
+   "draw": 0.9990917797813667,
+   "fallback": null,
+   "scoring": null
+  },
+  "budget_total_us": 1513.95,
+  "not_measured": [
+   "decision_inference",
+   "feature_building",
+   "search",
+   "fallback",
+   "scoring"
+  ],
+  "oracle_gap": null,
+  "path_shares": {
+   "walk_through": 0.6666666666666666,
+   "slow": 0.3333333333333333
+  },
+  "notes": "obj_frustum at S160, walk-through mix: draw = max(GPU, submit) per frame, traversal = the host's per-object frustum test; medians over runs; path shares by path count"
+ },
+ "breakdown_first_guess": "draw"
+}

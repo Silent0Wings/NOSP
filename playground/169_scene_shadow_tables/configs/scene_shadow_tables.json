@@ -120,8 +120,8 @@
   },
   "frames_per_sample": {
     "S10": 128,
-    "S40": 32,
-    "S160": 8
+    "S40": 64,
+    "S160": 32
   },
   "warmup": 5,
   "rounds_total": 20,

@@ -1,0 +1,17 @@
+{
+ "frame_ns": {
+  "draw_all": 221454.5,
+  "obj_frustum": 137568.0,
+  "obj_frustum_b": 137629.0,
+  "t145": 113090.5,
+  "t147": 218625.5,
+  "t147_oracle": 100167.45
+ },
+ "fixed_s_per_run": 7.0756000000000006,
+ "tool_sha256": "880548897ff2d9e4127699c741d08b796f011348b1ccfe37bb76a53962e245ce",
+ "source": "C:/Users/Gica/Github_Clones/NOSP-/playground/_output/173_scene_table_gpu_bins/quick",
+ "sizes": [
+  "S10"
+ ],
+ "note": "measured in the quick run at S10"
+}

@@ -3665,7 +3665,7 @@
     "166_real_scene_harness"
    ],
    "builds_on": [],
-   "status": "not run",
+   "status": "INCOMPLETE",
    "plans": [
     "plan_scene_shadow_tables.md"
    ],
@@ -3725,7 +3725,7 @@
    "parent_source": "root",
    "parents": [],
    "builds_on": [],
-   "status": "not run",
+   "status": "INCOMPLETE",
    "plans": [
     "plan_scene_table_gpu_bins.md"
    ],

@@ -1,0 +1,74 @@
+{
+  "schema": 1,
+  "gated": "t145",
+  "written_by": "flow",
+  "evidence": "full run: every arm timed on the gate's walk-through mix, ratio against t145 (median over the runs of each size); measurement, no arm is gated",
+  "arms": [
+    {
+      "name": "draw_all",
+      "ratio_vs_gated": {
+        "S10": 1.9156831032321455,
+        "S40": 2.545846384854665,
+        "S160": 2.9820678936816276
+      },
+      "real_method": true,
+      "winner": null,
+      "note": "baseline (draw everything)"
+    },
+    {
+      "name": "obj_frustum",
+      "ratio_vs_gated": {
+        "S10": 1.2484527593508958,
+        "S40": 1.2422018152984888,
+        "S160": 1.227099932293404
+      },
+      "real_method": true,
+      "winner": null,
+      "note": "baseline (strongest per-object test)"
+    },
+    {
+      "name": "obj_frustum_b",
+      "ratio_vs_gated": {
+        "S10": 1.2524189301593764,
+        "S40": 1.2425932383151297,
+        "S160": 1.2270753647136887
+      },
+      "real_method": false,
+      "winner": null,
+      "note": "A/A twin of obj_frustum: not a method"
+    },
+    {
+      "name": "t145",
+      "ratio_vs_gated": {
+        "S10": 1.0,
+        "S40": 1.0,
+        "S160": 1.0
+      },
+      "real_method": true,
+      "winner": "145_table_vs_live_occlusion",
+      "note": ""
+    },
+    {
+      "name": "t147",
+      "ratio_vs_gated": {
+        "S10": 2.003230706498039,
+        "S40": 2.187500248809397,
+        "S160": 2.4107329501129335
+      },
+      "real_method": true,
+      "winner": "147_one_mesh_table_normal_bins",
+      "note": ""
+    },
+    {
+      "name": "t147_oracle",
+      "ratio_vs_gated": {
+        "S10": 0.8938999141726209,
+        "S40": 0.8993266090619598,
+        "S160": 0.8976884810036363
+      },
+      "real_method": false,
+      "winner": null,
+      "note": "ORACLE, upper limit, not a method: it knows the camera path in advance"
+    }
+  ]
+}
