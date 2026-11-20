@@ -11,7 +11,7 @@ will happen. The marker `[->current<-]` shows where the session is. Updated at e
 Status: `[ ]` waiting, `[~]` running, `[x]` done, `[!]` stopped, `(todo: ...)` = the todo.md id; `(todo: pending)` = the
 todo.md entry is still to be written at the next pause.
 
-Last update: 2026-11-20 04:07 by the machine's clock (step ended: the owner's five answers recorded (item 212): the tie-outcome patch is held, ties stay FAIL with the word 'tie'; documentation points answered; rules line; committed, pushed; one worker out: the approved wording fixes; nothing timed; idea 175 still waits.)
+Last update: 2026-11-20 04:42 by the machine's clock (step: the owner said "continue work , just no timed runs"; three read-only workers out: a second read of the uncertain todo entries; a second look at the failure classes not yet applied; pre-checks of the entries that end in a timed run; nothing timed; idea 175 still waits.)
 
 ## 1. Running now
 
