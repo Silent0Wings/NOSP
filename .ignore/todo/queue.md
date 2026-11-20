@@ -11,7 +11,7 @@ will happen. The marker `[->current<-]` shows where the session is. Updated at e
 Status: `[ ]` waiting, `[~]` running, `[x]` done, `[!]` stopped, `(todo: ...)` = the todo.md id; `(todo: pending)` = the
 todo.md entry is still to be written at the next pause.
 
-Last update: 2026-11-20 03:32 by the machine's clock (step: stale lines of 2026-11-19 ticked after a check of open items; no worker was left running; one read-only audit started: what the failure-breakdown standard still lacks; nothing timed. WAITS FOR OWNER: idea 175's runs (machine busy); his review of the prepared guard-report patch; the snapshot sitting; the RenderDoc checklist.)
+Last update: 2026-11-20 03:35 by the machine's clock (step: the owner said to tackle the untimed tasks while he holds the machine; two read-only workers out: the audit of the failure-breakdown standard's sub-tasks; the reconciliation of the 73 open todo entries; then the main session ticks what is proven done and works the untimed ones; nothing timed.)
 
 ## 1. Running now
 
@@ -60,6 +60,7 @@ Last update: 2026-11-20 03:32 by the machine's clock (step: stale lines of 2026-
 - [x] 174 QUICK RUN 00:19-00:21 read (item 201): control steady; hardware valid
 - [x] 174 FULL RUN 00:25-00:38 (13.5 min; estimate 20): PASS 3/3, valid; graduation ASKED OF THE OWNER (slower than winner 168's table at 10 objects) (item 203) -> GRADUATED 00:47 on the owner's answer, conditional win (item 204)
 - [~] **[->current<-]** RUNNING: nothing. WAITS FOR OWNER: timed runs are on hold while he works ("NO TIMED RUNS I AM WORKING"). Ready: idea 175 quick run, audit, estimate, full run (todo: after-scene-combine)
+- [~] untimed tasks while on hold (owner, 03:35): reconcile the 73 open todo entries; finish the failure-breakdown standard where no shared code is touched (todo: untimed-tasks-while-on-hold)
 - [x] pages while on hold: six pages DONE 03:10 (item 209; todo: artifacts-while-on-hold)
 ### ORDER AFTER IDEA 168's RUN (owner's answers, multiple choice, 2026-11-19 20:48)
 
