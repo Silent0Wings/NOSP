@@ -3642,7 +3642,7 @@
    "builds_on": [
     "167_scene_visibility_caches"
    ],
-   "status": "not run",
+   "status": "PASS",
    "plans": [
     "plan_scene_stored_tables.md"
    ],

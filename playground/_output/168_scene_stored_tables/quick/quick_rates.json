@@ -1,0 +1,16 @@
+{
+ "frame_ns": {
+  "draw_all": 222842.5,
+  "obj_frustum": 139530.0,
+  "obj_frustum_b": 139055.0,
+  "t145": 113737.0,
+  "t147": 227869.5
+ },
+ "fixed_s_per_run": 6.8833,
+ "tool_sha256": "9ec2f9650106f099894c547cf4cc073a628bd24f95e5d00bd335ceb6879ffd7a",
+ "source": "C:/Users/Gica/Github_Clones/NOSP-/playground/_output/168_scene_stored_tables/quick",
+ "sizes": [
+  "S10"
+ ],
+ "note": "measured in the quick run at S10"
+}

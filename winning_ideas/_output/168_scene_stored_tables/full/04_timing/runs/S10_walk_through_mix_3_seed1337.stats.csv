@@ -1,0 +1,8 @@
+# tool=nosp_x168_scene_stored_tables mode=scene stats
+# frames_per_sample=128
+arm,frames,frustum_kept,objects_drawn_per_frame,parts_per_frame,triangles_per_frame,reference_parts_per_frame,wrongly_hidden_parts_per_frame,rows_beyond_last_band_per_frame
+draw_all,128,10,10,-1,2.25856e+06,-1,-1,-1
+obj_frustum,128,5,5,-1,1.20127e+06,-1,-1,-1
+obj_frustum_b,128,5,5,-1,1.20127e+06,-1,-1,-1
+t145,128,5,5,12680.6,806924,1469.84,20.5391,0
+t147,128,5,5,11186.7,695337,1469.84,20.5391,0

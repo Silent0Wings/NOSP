@@ -1,0 +1,288 @@
+{
+  "fingerprint": "ed9f2a59607c6918",
+  "config_fingerprint": "a9811247731eaef0",
+  "stages": {
+    "source": {
+      "outputs": {
+        "sizes": {
+          "S10": {
+            "objects": 10,
+            "triangles": 2258561,
+            "layout_sha256": "bd3af5f6297a6193790c429d2b19474aebd116f4ea49cb63fa84b0c920fccfdd"
+          }
+        },
+        "scene_files": {
+          "S10": {
+            "scene": "01_source/S10.scene.txt",
+            "paths": {
+              "mix_1": "01_source/S10.mix_1.path.txt",
+              "mix_2": "01_source/S10.mix_2.path.txt",
+              "mix_3": "01_source/S10.mix_3.path.txt",
+              "mix_4": "01_source/S10.mix_4.path.txt",
+              "slow_5": "01_source/S10.slow_5.path.txt",
+              "slow_6": "01_source/S10.slow_6.path.txt",
+              "fast_7": "01_source/S10.fast_7.path.txt",
+              "fast_8": "01_source/S10.fast_8.path.txt",
+              "inplace_9": "01_source/S10.inplace_9.path.txt"
+            }
+          }
+        },
+        "path_speed_deg": {
+          "S10": {
+            "mix_1": 1.5791,
+            "mix_2": 1.7386,
+            "mix_3": 1.4909,
+            "mix_4": 1.9699,
+            "slow_5": 0.1224,
+            "slow_6": 0.2083,
+            "fast_7": 6.1216,
+            "fast_8": 7.2154,
+            "inplace_9": 0.2132
+          }
+        },
+        "meshes": {
+          "1337": "01_source/meshes_seed1337.txt"
+        },
+        "table_files": {
+          "1337": {
+            "T100k_1": "01_source/tables/T100k_1_seed1337.tbl",
+            "T100k_2": "01_source/tables/T100k_2_seed1337.tbl",
+            "T100k_3": "01_source/tables/T100k_3_seed1337.tbl",
+            "T250k_1": "01_source/tables/T250k_1_seed1337.tbl",
+            "T250k_2": "01_source/tables/T250k_2_seed1337.tbl",
+            "T250k_3": "01_source/tables/T250k_3_seed1337.tbl",
+            "T500k_1": "01_source/tables/T500k_1_seed1337.tbl",
+            "T500k_2": "01_source/tables/T500k_2_seed1337.tbl",
+            "T500k_3": "01_source/tables/T500k_3_seed1337.tbl"
+          }
+        },
+        "pins_checked": 80
+      },
+      "seconds": 0.3,
+      "metrics": {},
+      "code_sha256": "b433d5058547e07417f5dce7c604ab6ab5f7c822afbd9983faccdbb1b906690d",
+      "resume_sha256": "070e6cf3c7e2b6758499978210e0466e1a5c0cb45cd2ca25e95a6ff1786f72f5",
+      "finished_utc": "2026-11-20T01:06:10+00:00",
+      "binaries": []
+    },
+    "tool": {
+      "outputs": {
+        "tool": "build-variants/x168/bin/nosp_x168_scene_stored_tables.exe",
+        "tool_sha256": "9ec2f9650106f099894c547cf4cc073a628bd24f95e5d00bd335ceb6879ffd7a",
+        "self_check": "02_tool/self_check.log",
+        "scene_self_check": "02_tool/scene_self_check.log",
+        "table_checks": "02_tool/table_checks.json",
+        "tables_checked": 9,
+        "mixed_check": "MIXED_CHECK differing=0 draws=376 not_drawn=0 frames=32 meshes=9 placed_meshes=9 objects=10 arms=t145,t147 inject_other_mesh=0"
+      },
+      "seconds": 11.7,
+      "metrics": {},
+      "code_sha256": "b433d5058547e07417f5dce7c604ab6ab5f7c822afbd9983faccdbb1b906690d",
+      "resume_sha256": "070e6cf3c7e2b6758499978210e0466e1a5c0cb45cd2ca25e95a6ff1786f72f5",
+      "finished_utc": "2026-11-20T01:06:22+00:00",
+      "binaries": [
+        {
+          "path": "build-variants/x168/bin/nosp_x168_scene_stored_tables.exe",
+          "sha256": "9ec2f9650106f099894c547cf4cc073a628bd24f95e5d00bd335ceb6879ffd7a",
+          "stage": "tool"
+        }
+      ]
+    },
+    "estimate": {
+      "outputs": {
+        "plan": {
+          "sizes": {
+            "S10": {
+              "frames": 128,
+              "triangles": 2258561
+            }
+          },
+          "runs": [
+            [
+              "S10",
+              "walk_through",
+              "mix_1",
+              1337
+            ],
+            [
+              "S10",
+              "walk_through",
+              "mix_2",
+              1337
+            ],
+            [
+              "S10",
+              "walk_through",
+              "mix_3",
+              1337
+            ],
+            [
+              "S10",
+              "walk_through",
+              "mix_4",
+              1337
+            ],
+            [
+              "S10",
+              "slow",
+              "slow_5",
+              1337
+            ],
+            [
+              "S10",
+              "slow",
+              "slow_6",
+              1337
+            ]
+          ],
+          "arms": [
+            "draw_all",
+            "obj_frustum",
+            "obj_frustum_b",
+            "t145",
+            "t147"
+          ],
+          "rounds": 20,
+          "warmup": 5,
+          "fixed_s": 0.0
+        },
+        "estimate": "03_estimate/estimate.json",
+        "estimate_minutes": null
+      },
+      "seconds": 0.0,
+      "metrics": {},
+      "code_sha256": "b433d5058547e07417f5dce7c604ab6ab5f7c822afbd9983faccdbb1b906690d",
+      "resume_sha256": "070e6cf3c7e2b6758499978210e0466e1a5c0cb45cd2ca25e95a6ff1786f72f5",
+      "finished_utc": "2026-11-20T01:06:22+00:00",
+      "binaries": []
+    },
+    "timing": {
+      "outputs": {
+        "runs": {
+          "S10_walk_through_mix_1_seed1337": {
+            "csv": "04_timing/runs/S10_walk_through_mix_1_seed1337.csv",
+            "stats": "04_timing/runs/S10_walk_through_mix_1_seed1337.stats.csv",
+            "log": "04_timing/logs/S10_walk_through_mix_1_seed1337.log",
+            "size": "S10",
+            "set": "walk_through",
+            "path": "mix_1",
+            "seed": 1337,
+            "scene_ms": {
+              "setup_ms": 6385.6,
+              "rounds_ms": 1901.0,
+              "stats_ms": 250.6
+            },
+            "wall_s": 10.206
+          },
+          "S10_walk_through_mix_2_seed1337": {
+            "csv": "04_timing/runs/S10_walk_through_mix_2_seed1337.csv",
+            "stats": "04_timing/runs/S10_walk_through_mix_2_seed1337.stats.csv",
+            "log": "04_timing/logs/S10_walk_through_mix_2_seed1337.log",
+            "size": "S10",
+            "set": "walk_through",
+            "path": "mix_2",
+            "seed": 1337,
+            "scene_ms": {
+              "setup_ms": 5786.9,
+              "rounds_ms": 2510.2,
+              "stats_ms": 237.7
+            },
+            "wall_s": 9.36
+          },
+          "S10_walk_through_mix_3_seed1337": {
+            "csv": "04_timing/runs/S10_walk_through_mix_3_seed1337.csv",
+            "stats": "04_timing/runs/S10_walk_through_mix_3_seed1337.stats.csv",
+            "log": "04_timing/logs/S10_walk_through_mix_3_seed1337.log",
+            "size": "S10",
+            "set": "walk_through",
+            "path": "mix_3",
+            "seed": 1337,
+            "scene_ms": {
+              "setup_ms": 5859.9,
+              "rounds_ms": 2495.2,
+              "stats_ms": 224.6
+            },
+            "wall_s": 9.412
+          },
+          "S10_walk_through_mix_4_seed1337": {
+            "csv": "04_timing/runs/S10_walk_through_mix_4_seed1337.csv",
+            "stats": "04_timing/runs/S10_walk_through_mix_4_seed1337.stats.csv",
+            "log": "04_timing/logs/S10_walk_through_mix_4_seed1337.log",
+            "size": "S10",
+            "set": "walk_through",
+            "path": "mix_4",
+            "seed": 1337,
+            "scene_ms": {
+              "setup_ms": 5774.6,
+              "rounds_ms": 2455.4,
+              "stats_ms": 334.4
+            },
+            "wall_s": 9.374
+          },
+          "S10_slow_slow_5_seed1337": {
+            "csv": "04_timing/runs/S10_slow_slow_5_seed1337.csv",
+            "stats": "04_timing/runs/S10_slow_slow_5_seed1337.stats.csv",
+            "log": "04_timing/logs/S10_slow_slow_5_seed1337.log",
+            "size": "S10",
+            "set": "slow",
+            "path": "slow_5",
+            "seed": 1337,
+            "scene_ms": {
+              "setup_ms": 5783.9,
+              "rounds_ms": 1711.7,
+              "stats_ms": 118.0
+            },
+            "wall_s": 8.432
+          },
+          "S10_slow_slow_6_seed1337": {
+            "csv": "04_timing/runs/S10_slow_slow_6_seed1337.csv",
+            "stats": "04_timing/runs/S10_slow_slow_6_seed1337.stats.csv",
+            "log": "04_timing/logs/S10_slow_slow_6_seed1337.log",
+            "size": "S10",
+            "set": "slow",
+            "path": "slow_6",
+            "seed": 1337,
+            "scene_ms": {
+              "setup_ms": 5787.9,
+              "rounds_ms": 1515.1,
+              "stats_ms": 142.4
+            },
+            "wall_s": 8.255
+          }
+        },
+        "guard_report": "04_timing/guard_report.json"
+      },
+      "seconds": 55.0,
+      "metrics": {},
+      "code_sha256": "b433d5058547e07417f5dce7c604ab6ab5f7c822afbd9983faccdbb1b906690d",
+      "resume_sha256": "070e6cf3c7e2b6758499978210e0466e1a5c0cb45cd2ca25e95a6ff1786f72f5",
+      "finished_utc": "2026-11-20T01:34:45+00:00",
+      "binaries": [
+        {
+          "path": "build-variants/x168/bin/nosp_x168_scene_stored_tables.exe",
+          "sha256": "9ec2f9650106f099894c547cf4cc073a628bd24f95e5d00bd335ceb6879ffd7a",
+          "stage": "timing"
+        }
+      ],
+      "paused_s": 0.0
+    },
+    "score": {
+      "outputs": {
+        "scores": "05_score/scores.json"
+      },
+      "seconds": 8.1,
+      "metrics": {},
+      "code_sha256": "b433d5058547e07417f5dce7c604ab6ab5f7c822afbd9983faccdbb1b906690d",
+      "resume_sha256": "070e6cf3c7e2b6758499978210e0466e1a5c0cb45cd2ca25e95a6ff1786f72f5",
+      "finished_utc": "2026-11-20T01:34:53+00:00",
+      "binaries": [
+        {
+          "path": "build-variants/x168/bin/nosp_x168_scene_stored_tables.exe",
+          "sha256": "9ec2f9650106f099894c547cf4cc073a628bd24f95e5d00bd335ceb6879ffd7a",
+          "stage": "score"
+        }
+      ],
+      "paused_s": 0.0
+    }
+  }
+}

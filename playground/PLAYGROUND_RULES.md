@@ -413,3 +413,6 @@ open points list which rules still have no guard.
   least two different meshes in one scene, and a check of what each arm really puts on screen (pixels from its own draw call), not only of a list read back from a
   buffer. Without both, its timed result is not accepted.
 - **Winner 171 (2026-11-19).** `171_scene_visibility_caches_fixed` is graduated and frozen like every winner. Idea 167 is its invalid predecessor: never graduated, never quoted.
+- **An invalid hardware record on a pass (owner, 2026-11-19).** A full-run pass whose hardware record is invalid through outside load gets ONE quiet re-timing from the
+  timing stage. If that record is valid the pass counts; otherwise it waits for the owner. The load rule itself stays strict.
+- **Winner 168 (2026-11-19).** `168_scene_stored_tables` is graduated and frozen: its winning arm is t145; its t147 arm is a recorded fail.
