@@ -1,0 +1,9 @@
+# tool=nosp_x171_scene_visibility_caches_fixed mode=scene stats
+# frames_per_sample=128
+arm,frames,frustum_kept_per_frame,objects_drawn_per_frame,parts_per_frame,triangles_per_frame,network_runs_per_frame,hit_rate,reference_parts_per_frame,wrongly_hidden_parts_per_frame
+draw_all,128,10,10,-1,2.25856e+06,-1,-1,-1,-1
+obj_frustum,128,5,5,-1,1.20127e+06,-1,-1,-1,-1
+obj_frustum_b,128,5,5,-1,1.20127e+06,-1,-1,-1,-1
+v3,128,5,5,6763.1,430829,0.273438,0.945312,1469.84,64.8359
+v2,128,5,5,6976.84,444457,0.414062,0.917188,1469.84,39.9922
+onion4,128,5,5,6957.83,443251,0.226562,0.954688,1469.84,40.8281

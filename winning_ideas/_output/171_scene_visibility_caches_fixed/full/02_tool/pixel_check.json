@@ -1,0 +1,24 @@
+{
+ "size": "S10",
+ "path": "mix_1",
+ "seed": 1337,
+ "arms": {
+  "v3": {
+   "hidden_parts_pct": 4.0016,
+   "hidden_pixels_pct": 0.3914
+  },
+  "v2": {
+   "hidden_parts_pct": 1.3791,
+   "hidden_pixels_pct": 0.1257
+  },
+  "onion4": {
+   "hidden_parts_pct": 1.4218,
+   "hidden_pixels_pct": 0.0904
+  }
+ },
+ "mixed": {
+  "differing": 0,
+  "object_frames": 2163,
+  "objects": 6
+ }
+}

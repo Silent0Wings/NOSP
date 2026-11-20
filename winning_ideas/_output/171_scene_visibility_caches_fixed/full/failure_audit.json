@@ -1,0 +1,102 @@
+{
+ "idea": "171_scene_visibility_caches_fixed",
+ "mode": "full",
+ "verdict": "PASS",
+ "passed": 3,
+ "total": 3,
+ "detail": "at least one cache arm must satisfy med_draw_all < 1 and hi_draw_all < 1 and med_obj_frustum < 1 and hi_obj_frustum < 1: 3/3 pass; DECLARED by the owner's scene-test answers (owner_decisions items 159 (o) and 161-167): each cache arm is its own verdict unit; at least one cache arm passes. Holes are reported only.",
+ "stage_seconds": [
+  {
+   "stage": "source",
+   "seconds": 0.2,
+   "category": "data / inputs"
+  },
+  {
+   "stage": "tool",
+   "seconds": 19.9,
+   "category": "build / structure / search"
+  },
+  {
+   "stage": "estimate",
+   "seconds": 0.0,
+   "category": "other"
+  },
+  {
+   "stage": "timing",
+   "seconds": 704.0,
+   "category": "timed work (draw / traversal / decision)"
+  },
+  {
+   "stage": "score",
+   "seconds": 4.0,
+   "category": "scoring / report"
+  },
+  {
+   "stage": "summary",
+   "seconds": 0.0,
+   "category": "scoring / report"
+  }
+ ],
+ "seconds_by_category": {
+  "data / inputs": 0.2,
+  "build / structure / search": 19.9,
+  "other": 0.0,
+  "timed work (draw / traversal / decision)": 704.0,
+  "scoring / report": 4.0
+ },
+ "seconds_total": 728.1,
+ "flags": [],
+ "cause_first_guess": [],
+ "needs_agent_audit": false,
+ "causes_vocabulary": [
+  "inference",
+  "search",
+  "traversal",
+  "complexity",
+  "training_data",
+  "gate_baseline",
+  "harness_bug",
+  "no_headroom",
+  "external",
+  "other"
+ ],
+ "breakdown": {
+  "schema": 1,
+  "unit": "per_frame",
+  "budget_us": {
+   "decision_inference": null,
+   "feature_building": null,
+   "search": null,
+   "traversal": 1.175,
+   "draw": 1511.17,
+   "fallback": null,
+   "scoring": null
+  },
+  "budget_share": {
+   "decision_inference": null,
+   "feature_building": null,
+   "search": null,
+   "traversal": 0.000776939124340015,
+   "draw": 0.99922306087566,
+   "fallback": null,
+   "scoring": null
+  },
+  "budget_total_us": 1512.345,
+  "not_measured": [
+   "decision_inference",
+   "feature_building",
+   "search",
+   "fallback",
+   "scoring"
+  ],
+  "oracle_gap": null,
+  "path_shares": {
+   "walk_through": 0.4444444444444444,
+   "slow": 0.2222222222222222,
+   "fast": 0.2222222222222222,
+   "in_place": 0.1111111111111111
+  },
+  "notes": "obj_frustum at S160, walk-through mix: draw = max(GPU, submit) per frame, traversal = the host's per-object frustum test; medians over runs; path shares by path count"
+ },
+ "breakdown_first_guess": "draw"
+}

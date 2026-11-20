@@ -1,0 +1,63 @@
+{
+  "schema": 1,
+  "gated": "onion4",
+  "written_by": "flow",
+  "evidence": "full run: every arm timed on the gate's walk-through mix, ratio against onion4",
+  "arms": [
+    {
+      "name": "draw_all",
+      "ratio_vs_gated": {
+        "S10": 2.3997362657641124,
+        "S40": 3.355034964209711,
+        "S160": 3.757084292321597
+      },
+      "real_method": true,
+      "winner": null,
+      "note": "median over the walk-through mix's paths and seeds, per size; ratio of this arm to the gated arm"
+    },
+    {
+      "name": "obj_frustum",
+      "ratio_vs_gated": {
+        "S10": 1.6330737385883412,
+        "S40": 1.8271902550402037,
+        "S160": 1.561373013952121
+      },
+      "real_method": true,
+      "winner": null,
+      "note": "median over the walk-through mix's paths and seeds, per size; ratio of this arm to the gated arm"
+    },
+    {
+      "name": "obj_frustum_b",
+      "ratio_vs_gated": {
+        "S10": 1.6440923595002652,
+        "S40": 1.8269724093450437,
+        "S160": 1.5632835817037394
+      },
+      "real_method": false,
+      "winner": null,
+      "note": "A/A twin of the baseline: not a method"
+    },
+    {
+      "name": "v3",
+      "ratio_vs_gated": {
+        "S10": 1.050557465552974,
+        "S40": 1.0568025298969252,
+        "S160": 1.0015553457077462
+      },
+      "real_method": true,
+      "winner": "149_gpu_resident_visibility",
+      "note": "median over the walk-through mix's paths and seeds, per size; ratio of this arm to the gated arm"
+    },
+    {
+      "name": "v2",
+      "ratio_vs_gated": {
+        "S10": 1.0917769412133214,
+        "S40": 1.039292921064578,
+        "S160": 0.9973808695480095
+      },
+      "real_method": true,
+      "winner": "160_gpu_visibility_onion_cache",
+      "note": "median over the walk-through mix's paths and seeds, per size; ratio of this arm to the gated arm"
+    }
+  ]
+}
