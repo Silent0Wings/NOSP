@@ -11,7 +11,7 @@ will happen. The marker `[->current<-]` shows where the session is. Updated at e
 Status: `[ ]` waiting, `[~]` running, `[x]` done, `[!]` stopped, `(todo: ...)` = the todo.md id; `(todo: pending)` = the
 todo.md entry is still to be written at the next pause.
 
-Last update: 2026-11-19 23:55 by the machine's clock (step ended: idea 174's tool built and idea 175's tool step 1 built (item 200); catalog entries; committed, pushed; workers out: 174's flow and tests; 175's shaded pass and combined arms; no run timing.)
+Last update: 2026-11-20 00:04 by the machine's clock (step ended: idea 174 BUILT and checked by the main session (56 tests, integrity OK, tool hash d8eeb4ef equals the pin; the exe was rebuilt once after the tool worker's report, same committed source, self-checks re-run clean); committed, pushed; its quick run WAITS until idea 175's tool worker has ended (no worker during a run); no run timing.)
 
 ## 1. Running now
 
@@ -64,7 +64,7 @@ Last update: 2026-11-19 23:55 by the machine's clock (step ended: idea 174's too
 - [x] b. DONE 21:07: one scene page for winners 171 and 168 (todo: page-171-own-scene-page, page-168)
 - [x] c. DONE 21:19: winners 149, 160, 165 clean (item 188); harness baselines clean, pyramid drops not exercised (item 189)
 - [x] d. idea 169: DONE 23:34: PASS 3/3, clean, GRADUATED (item 198)
-- [~] e. idea 174 (step 2 of the GPU-bins variant): TOOL BUILT 23:55 (item 200); worker: flow, gate, tests; then quick, full (todo: variant-147-gpu-bins)
+- [~] e. idea 174: BUILT and checked 00:04; NEXT its quick run as soon as no worker is out, audit, estimate here, full run (todo: variant-147-gpu-bins)
 - [x] f. idea 170: AT REST, not built: the owner chose a written note (item 192; todo: build-170-scope)
 - [~] g. combined idea 175: tool step 1 built 23:55 (item 200); worker: shaded camera pass, eight arms, checks; then the flow (todo: after-scene-combine)
 - [ ] h. after g: read-only pre-check of a ray-firing scene test for the tree winners 75/81 (owner: "Yes, pre-check it"); built only with room (todo: precheck-ray-scene-tree-winners)
