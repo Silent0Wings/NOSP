@@ -11,7 +11,7 @@ will happen. The marker `[->current<-]` shows where the session is. Updated at e
 Status: `[ ]` waiting, `[~]` running, `[x]` done, `[!]` stopped, `(todo: ...)` = the todo.md id; `(todo: pending)` = the
 todo.md entry is still to be written at the next pause.
 
-Last update: 2026-11-20 02:59 by the machine's clock (STATE: every line is run, at rest, or waiting for the owner. Closing checks pass. Final report written: `final_report_2026-11-20.md`. Nothing is running. WAITS FOR OWNER: idea 175's quick run and full run (timed runs on hold while he works); the snapshot sitting; the RenderDoc checklist. 23 winners.)
+Last update: 2026-11-20 03:00 by the machine's clock (step: the owner said to build artifacts of anything else while the timed run is on hold; six page workers started (166, 163, 167+172, 173+174, 170+176, the scene-test overview); no run timing; idea 175's runs still WAIT for his word.)
 
 ## 1. Running now
 
@@ -60,6 +60,7 @@ Last update: 2026-11-20 02:59 by the machine's clock (STATE: every line is run, 
 - [x] 174 QUICK RUN 00:19-00:21 read (item 201): control steady; hardware valid
 - [x] 174 FULL RUN 00:25-00:38 (13.5 min; estimate 20): PASS 3/3, valid; graduation ASKED OF THE OWNER (slower than winner 168's table at 10 objects) (item 203) -> GRADUATED 00:47 on the owner's answer, conditional win (item 204)
 - [~] **[->current<-]** RUNNING: nothing. WAITS FOR OWNER: timed runs are on hold while he works ("NO TIMED RUNS I AM WORKING"). Ready: idea 175 quick run, audit, estimate, full run (todo: after-scene-combine)
+- [~] pages while on hold (owner, 03:00): 166 harness; 163 jumpy camera; 167 fault and the checks of 172; 173 + 174 bins on the GPU; 170 + 176 tree winners and rays; the scene-test overview; six workers out; then browser checks, links (todo: artifacts-while-on-hold)
 ### ORDER AFTER IDEA 168's RUN (owner's answers, multiple choice, 2026-11-19 20:48)
 
 - [x] a. DONE 20:55: 168 recorded and graduated; item 184 for the ten answers; rule written
