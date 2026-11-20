@@ -1,0 +1,125 @@
+#version 430
+// Idea 173 (copy of 168) (from idea 149's cull pass): one thread per part; it decides keep or hide and appends a draw command.
+// The tool compiles variants by #define (put after the #version line):
+//   DO_FRUSTUM, DO_BACKFACE, DO_HIZ   the exact live tests (the baseline uses all three)
+//   OUT_FLAGS    write the three test results per part (the exact per-object reference, never timed)
+// No learned model is in this shader.
+layout(local_size_x = 64) in;
+
+struct Part {
+    vec4 sphere;  // centre, radius
+    vec4 cone;    // unit mean normal, cos(half angle); cos = -2: never back-face culled
+    uint first;   // first index
+    uint count;   // index count
+    float sinA;   // sin(half angle)
+    float perimPerArea;  // max perimeter / area over the triangles (1 / length); see backfaceCulled
+};
+
+layout(std430, binding = 0) readonly buffer Parts { Part parts[]; };
+layout(std430, binding = 1) writeonly buffer Commands { uint cmds[]; };  // 5 uint per command
+layout(std430, binding = 2) buffer Counter { uint kept[]; };
+#ifdef OUT_FLAGS
+layout(std430, binding = 7) writeonly buffer Flags { uint flags[]; };
+#endif
+
+uniform uint partCount;
+uniform uint cmdBase;      // first command slot of this list
+uniform uint counterSlot;  // which counter word
+uniform mat4 view;
+uniform vec4 planes[6];    // inward unit planes of the frustum
+uniform vec3 eye;
+uniform vec3 fwd;          // unit view direction
+uniform vec3 rig;          // rig centre of the mesh
+uniform float unit;        // unit radius of the mesh
+uniform vec4 proj;         // P00, P11, near, far
+uniform sampler2D hiz;     // farthest depth per texel, level 0 = hizSize
+uniform vec2 hizSize;
+uniform int hizTop;        // last level
+uniform float bfMargin;    // 1 / (256 f): the rasterizer's snapping margin, f the focal length in pixels
+
+bool frustumPass(vec3 c, float r) {
+    for (int k = 0; k < 6; ++k) {
+        if (dot(planes[k].xyz, c) + planes[k].w < -r) return false;
+    }
+    return true;
+}
+
+// True when every triangle of the part faces away by more than the rasterizer's snapping error: all normals within
+// the cone, all points within the sphere, and n.(x - eye) > bfMargin * perimPerArea * |x - eye|^2 for every x.
+bool backfaceCulled(Part p) {
+    if (p.cone.w < -1.5) return false;
+    vec3 d = p.sphere.xyz - eye;
+    float len = length(d);
+    if (len <= p.sphere.w) return false;
+    float ct = dot(d, p.cone.xyz) / len;
+    if (ct <= p.sinA) return false;
+    float st = sqrt(max(1.0 - ct * ct, 0.0));
+    float least = len * (ct * p.cone.w - st * p.sinA) - p.sphere.w;
+    float far = len + p.sphere.w;
+    return least > bfMargin * p.perimPerArea * far * far;
+}
+
+// Sphere against the depth pyramid. True = may be visible (conservative).
+bool hizVisible(vec3 c, float r) {
+    vec3 cv = (view * vec4(c, 1.0)).xyz;
+    vec3 q = vec3(cv.x, cv.y, -cv.z);  // z forward
+    float zn = q.z - r;
+    if (zn <= proj.z) return true;
+    vec3 cr = q * r;
+    float czr2 = q.z * q.z - r * r;
+    float vx = sqrt(q.x * q.x + czr2);
+    float minx = (vx * q.x - cr.z) / (vx * q.z + cr.x);
+    float maxx = (vx * q.x + cr.z) / (vx * q.z - cr.x);
+    float vy = sqrt(q.y * q.y + czr2);
+    float miny = (vy * q.y - cr.z) / (vy * q.z + cr.y);
+    float maxy = (vy * q.y + cr.z) / (vy * q.z - cr.y);
+    vec2 lo = clamp(vec2(minx * proj.x, miny * proj.y) * 0.5 + 0.5, 0.0, 1.0) * hizSize;
+    vec2 hi = clamp(vec2(maxx * proj.x, maxy * proj.y) * 0.5 + 0.5, 0.0, 1.0) * hizSize;
+    float span = max(hi.x - lo.x, hi.y - lo.y);
+    int level = int(ceil(log2(max(span, 1.0))));
+    if (level > hizTop) return true;
+    ivec2 top = ivec2(hizSize) / (1 << level) - 1;
+    ivec2 a = clamp(ivec2(lo) >> level, ivec2(0), top);
+    ivec2 b = clamp(ivec2(hi) >> level, ivec2(0), top);
+    float far = max(max(texelFetch(hiz, a, level).r, texelFetch(hiz, ivec2(b.x, a.y), level).r),
+                    max(texelFetch(hiz, ivec2(a.x, b.y), level).r, texelFetch(hiz, b, level).r));
+    float n = proj.z;
+    float f = proj.w;
+    float depth = 0.5 * ((f + n) / (f - n) - 2.0 * f * n / ((f - n) * zn)) + 0.5;
+    return depth <= far;
+}
+
+void main() {
+    uint i = gl_GlobalInvocationID.x;
+    if (i >= partCount) return;
+    Part p = parts[i];
+    bool keep = true;
+
+#ifdef OUT_FLAGS
+    uint bits = 0u;
+    if (frustumPass(p.sphere.xyz, p.sphere.w)) bits |= 1u;
+    if (!backfaceCulled(p)) bits |= 2u;
+    if (hizVisible(p.sphere.xyz, p.sphere.w)) bits |= 4u;
+    flags[i] = bits;
+    keep = bits == 7u;
+#else
+#ifdef DO_FRUSTUM
+    keep = frustumPass(p.sphere.xyz, p.sphere.w);
+#endif
+#ifdef DO_BACKFACE
+    keep = keep && !backfaceCulled(p);
+#endif
+#ifdef DO_HIZ
+    keep = keep && hizVisible(p.sphere.xyz, p.sphere.w);
+#endif
+#endif
+
+    if (keep) {
+        uint o = 5u * (cmdBase + atomicAdd(kept[counterSlot], 1u));
+        cmds[o] = p.count;
+        cmds[o + 1u] = 1u;
+        cmds[o + 2u] = p.first;
+        cmds[o + 3u] = 0u;
+        cmds[o + 4u] = i;  // base instance = part id (read by the hole audit only)
+    }
+}
