@@ -11,7 +11,7 @@ will happen. The marker `[->current<-]` shows where the session is. Updated at e
 Status: `[ ]` waiting, `[~]` running, `[x]` done, `[!]` stopped, `(todo: ...)` = the todo.md id; `(todo: pending)` = the
 todo.md entry is still to be written at the next pause.
 
-Last update: 2026-11-20 03:35 by the machine's clock (step: the owner said to tackle the untimed tasks while he holds the machine; two read-only workers out: the audit of the failure-breakdown standard's sub-tasks; the reconciliation of the 73 open todo entries; then the main session ticks what is proven done and works the untimed ones; nothing timed.)
+Last update: 2026-11-20 03:45 by the machine's clock (step ended: todo reconciliation applied (19 entries closed), three read-only audits read, the owner's eight answers recorded (item 210), rules line written; committed, pushed; untimed workers out: the three failure-breakdown parts; next: the tie-outcome patch, the usable-network list, the two flaky tests, the documentation question list; nothing timed; idea 175 still waits.)
 
 ## 1. Running now
 
@@ -24,7 +24,7 @@ Last update: 2026-11-20 03:35 by the machine's clock (step: the owner said to ta
   - 13:35: DONE of these: 159 at 12 rounds with the owner's reading of the floor (34 tests); run limits and the commit check in tools/runq (245 tests); run-queue tests registered in CMakeLists.txt; 1,133 old .bin outputs untracked; rules: 108 views, strict load rule, shared-code patches; rest notes for 15, 27, 63, 155 and the impostor idea. NOT a gap after all: `playground/compare_all.bat` exists, so rules 6 and 10 are right and were not changed. OPEN: 164 (worker). (todo: rule-gaps-four)
 - [x] 4. DONE 2026-11-19: quick runs of 159 and 164 audited
 - [x] 5. DONE 2026-11-19: 159 FAIL (the level-of-detail line at rest, owner); 164 PASS 3/3, graduated
-- [~] 6. shared-code patches: the guard-report patch is prepared and NOT applied (it would mark every verdict as from older code); the same helper lives in `tools/runq/guard_report.py`. WAITS FOR OWNER: his review of that patch before the next one; a read-only audit of what the failure-breakdown standard still lacks is with a worker since 03:32 (todo: shared-code-one-at-a-time, failure-breakdown-standard)
+- [~] 6. shared-code patches: guard report CLOSED outside shared code (owner); phase timing ACCEPTED (owner); left: the tie-outcome patch, prepared and shown first (todo: owner-answers-2026-11-20-untimed)
   - 13:30: guard report: patch prepared and NOT applied (it would mark all 146 verdicts as from older code); the same helper placed in `tools/runq/guard_report.py` (11 tests), which changes no record; the owner informed (inbox guard-report-not-in-shared-code); next: phase timing, in the run-queue tools where possible (todo: patch-order-guard-report-first)
 - [x] 7. DONE: the real scene test: harness 166; winners 171, 168, 169, 174; 167 invalid; 170 a note; 176 at rest; 175 built, waits for a quiet machine
   - 13:33: PLAN WRITTEN (`.ignore/implementation/plan_real_scene_test.md`) with a pre-check (a model, not measured): against per-object culling, 165's tuned onion +9 / +23 / +27 %, 149's table -4 / +7 / +11 %, 160's onion -21 / -14 / -12 %, stored tables +16 to +25 %, shadow tables +7 to +9 % with a fixed light, build-time winners under 2 %. Owner's answers 13:33: all nine meshes with more copies (about 2.5 / 10 / 40 million triangles); build-time winners reported apart; shadow gate with a fixed light; all three caches built. NOW: idea 166, the scene harness, by a worker (todo: real-scene-test-answers)
