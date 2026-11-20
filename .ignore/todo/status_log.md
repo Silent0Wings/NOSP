@@ -396,3 +396,18 @@ onion pre-check, the table variant of 154 (pre-check), completing 158, the run-q
 **Running now:** idea 169's repeated full run, estimate 15 minutes.
 
 **Waits for the owner:** nothing new.
+
+## 2026-11-19 23:34 (machine clock)
+
+**Idea 169, shadow tables in the real scene under one far sun: full run PASS 3 of 3, clean, GRADUATED** (valid record; 8 minutes against an estimate of 15). 22 winners now.
+- The table arm's shadow pass is 27 % to 29 % faster than drawing all casters, at 10, 40 and 160 objects; it draws about 65 % of the triangles and dropped no caster wrongly.
+- Against the tuned per-group test it is 42 % to 43 % faster, but that test is the weaker baseline here (a sun that covers the scene keeps everything).
+- With a moving sun (reported only) the gain is the same.
+- Condition: with a fixed sun each object simply keeps one stored list of casters.
+- The first full run was incomplete (control unsteady at 160 objects, samples of 8 frames); samples lengthened, repeated once, control holds.
+
+**Idea 173, step 1:** room for 147's bins on the GPU (upper limit 10 % over 145's table arm); step 2 is next.
+
+**Running now:** nothing. Next: workers for the page of winner 169, step 2 of idea 173, the pre-check of the combined idea.
+
+**Waits for the owner:** nothing new.

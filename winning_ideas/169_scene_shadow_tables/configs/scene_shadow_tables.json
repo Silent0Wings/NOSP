@@ -1,0 +1,174 @@
+{
+  "_comment": "Idea 169 (scene shadow tables): idea 166's scene (10, 40, 160 objects of idea 95's nine meshes), one fixed directional sun, one stored shadow table per mesh (X169SUN1, 16 x 16 octahedral cells, 6 x 6 sub-directions, margin 1; filled on the GPU by this idea's own tool). Each object decides its groups from its mesh's table row. No network. Pins are sha256 of the inputs, written on 2026-11-19 from the files on disk. Plan: .ignore/implementation/plan_scene_shadow_tables.md (sections 11 and 12).",
+  "status": "FLOW WRITTEN. Untimed stages run; quick and full runs NOT RUN.",
+  "gate": "DECLARED by the owner's scene-test answers (owner_decisions items 159 (o), 184 (2), 187, 190): the table arm t_sun passes at every scene size (S10, S40, S160) when, with a fixed sun, its whole shadow-pass time (every cost inside) is below grp_frustum_tuned AND below shadow_all: median over the timed rounds below 1 and the 95 % bootstrap upper end below 1 against each, worst of the three suns (seeds 1337, 2024, 7). The A/A twin grp_frustum_tuned_b must be within 0.25 % of 1 with half-width at most 0.5 %, else INCOMPLETE. The renderer must be the RTX 3080, else ERROR. Not model-scored. Wrongly dropped casters and differing shadow texels are reported only. One verdict unit per scene size; PASS needs all three.",
+  "gate_quantifier_phrase": "passes at every scene size (S10, S40, S160)",
+  "gate_quantifier_units": "scene size",
+  "model_scored": false,
+  "renderer_required": "RTX 3080",
+  "tool": "build-variants/x169/bin/nosp_x169_scene_shadow_tables.exe",
+  "tool_sha256": "1aace8494d19b0b822519c03f4aa306b179fc357593c783f8529fa3dec465fdb",
+  "tool_source": "playground/169_scene_shadow_tables/cpp/src/nosp_x169_scene_shadow_tables.cpp",
+  "scene_dir": "playground/_output/166_real_scene_harness/scene_build",
+  "meshes_dir": "playground/_output/95_occlusion_mesh_size_tiers/full/04_merge",
+  "meshes_pool": [
+    "T100k_1",
+    "T100k_2",
+    "T100k_3",
+    "T250k_1",
+    "T250k_2",
+    "T250k_3",
+    "T500k_1",
+    "T500k_2",
+    "T500k_3"
+  ],
+  "meshes_table": "playground/169_scene_shadow_tables/configs/meshes_sun_tables.txt",
+  "tables_dir": "playground/_output/169_scene_shadow_tables/tables",
+  "table_format": "X169SUN1: 8-byte magic, int32 cells (256), int32 groups, int32 sub per side (6), int32 margin (1), then cells x groups bytes",
+  "table_fill": {
+    "sub": 6,
+    "margin": 1,
+    "mode": "fill_table (GPU, untimed); fill_selfcheck reports wrongly dropped groups (never a criterion)"
+  },
+  "texel_scenes": [
+    "playground/_output/166_real_scene_harness/scene_build/S10.scene.txt",
+    "playground/_output/166_real_scene_harness/scene_build/S40.scene.txt",
+    "playground/_output/166_real_scene_harness/scene_build/S160.scene.txt"
+  ],
+  "fill_check": {
+    "directions": 200,
+    "seed": 169
+  },
+  "max_group": 64,
+  "arms": [
+    "shadow_all",
+    "grp_frustum_tuned",
+    "grp_frustum_tuned_b",
+    "t_sun"
+  ],
+  "table_arms": [
+    "t_sun"
+  ],
+  "baselines": [
+    "shadow_all",
+    "grp_frustum_tuned"
+  ],
+  "aa_arm": "grp_frustum_tuned_b",
+  "aa_base": "grp_frustum_tuned",
+  "winners": {
+    "t_sun": null
+  },
+  "sizes": [
+    "S10",
+    "S40",
+    "S160"
+  ],
+  "seeds": [
+    1337,
+    2024,
+    7
+  ],
+  "sun_seed_dirs": {
+    "1337": "222.3910,51.3306",
+    "2024": "169.2327,59.1306",
+    "7": "116.5798,36.0340"
+  },
+  "sun_generator": "python random.Random(seed): az = uniform(0, 360) then el = uniform(30, 70), in this order (degrees); asserted equal to sun_seed_dirs",
+  "sun_format": "AZ,EL in degrees, azimuth from +z towards +x, elevation above the x-z plane",
+  "sun_sets": {
+    "fixed": {
+      "motion_deg_per_frame": 0.0,
+      "path": "mix_1",
+      "role": "gated"
+    },
+    "moving_0p1": {
+      "motion_deg_per_frame": 0.1,
+      "path": "mix_1",
+      "role": "conditional (reported, decides nothing)"
+    },
+    "moving_1p0": {
+      "motion_deg_per_frame": 1.0,
+      "path": "mix_1",
+      "role": "conditional (reported, decides nothing)"
+    }
+  },
+  "gated_set": "fixed",
+  "conditional_sets": [
+    "moving_0p1",
+    "moving_1p0"
+  ],
+  "quick": {
+    "sizes": [
+      "S10"
+    ],
+    "sets": {
+      "fixed": [
+        "mix_1"
+      ],
+      "moving_1p0": [
+        "mix_1"
+      ]
+    },
+    "seeds": [
+      1337
+    ]
+  },
+  "triangles_recorded": {
+    "S10": 2258561,
+    "S40": 9174383,
+    "S160": 38146919
+  },
+  "frames_per_sample": {
+    "S10": 128,
+    "S40": 64,
+    "S160": 32
+  },
+  "warmup": 5,
+  "rounds_total": 20,
+  "estimate_limit_minutes": 180,
+  "estimate_target_minutes": 150,
+  "aa_ratio_max": 0.0025,
+  "aa_half_width_max": 0.005,
+  "bootstrap_resamples": 10000,
+  "bootstrap_seed": 20261109,
+  "check": {
+    "size": "S10",
+    "path": "mix_1",
+    "seed": 1337,
+    "frames": 32,
+    "res": 4096
+  },
+  "shadow_check_suns": "222.3910,51.3306;169.2327,59.1306;116.5798,36.0340",
+  "estimate_note": "the full run needs the quick run's quick_rates.json (written by the quick run's summary)",
+  "pins": {
+    "playground/169_scene_shadow_tables/cpp/src/nosp_x169_scene_shadow_tables.cpp": "73806d4db6d4145e3f6688fe5d4f32f5e804311aa6bfb0d570376caccf181f88",
+    "playground/_output/166_real_scene_harness/scene_build/S10.json": "b0b453a97a6ec27a6d99c9747e850ae9fb7d13482a716d5ca7fe363c7f561d91",
+    "playground/_output/166_real_scene_harness/scene_build/S10.scene.txt": "85e56fb849f86337b8bb9b37dd5fa0027dc00f67ccd282aba66e06ee50126b77",
+    "playground/_output/166_real_scene_harness/scene_build/S160.json": "d2dfec256546c8e73a68992720812ebab55de635093276c825adfccf683260b8",
+    "playground/_output/166_real_scene_harness/scene_build/S160.scene.txt": "af854c0794d5a76ceed2642d91a8b7a7c06f0edbba82e17cd012397581e082d9",
+    "playground/_output/166_real_scene_harness/scene_build/S40.json": "8ba39cbf22b740f41d3015dd103329487c9f1bfcefc92d4b8dba21a31bce68ac",
+    "playground/_output/166_real_scene_harness/scene_build/S40.scene.txt": "12f06bd826ad5fcee4e6c7eedaa42fcd5a88d7701755d0e715488bec48820113",
+    "playground/_output/166_real_scene_harness/scene_build/paths_S10.json": "c57f48688c719c12ff648a07d42991f890a114885e3bd3db8389c08080551288",
+    "playground/_output/166_real_scene_harness/scene_build/paths_S160.json": "d85bbab69950851367cd924fcd134013004d64e12b5f16362a5d8c7736ff756b",
+    "playground/_output/166_real_scene_harness/scene_build/paths_S40.json": "cdc3c76e24b25df2073305f3bc18ff93c902474c276deaea6bae24459460da6b",
+    "playground/_output/166_real_scene_harness/scene_build/scene_manifest.json": "1b951f36349b9866182c7079ac1056f56be5cdf1427bea3750ea9c0fa8f187bb",
+    "playground/_output/169_scene_shadow_tables/tables/T100k_1.sun.bin": "669f4653f308f1a50b364dd351f29f9ce1fd228eaa7e43fb7f0785eca179bfac",
+    "playground/_output/169_scene_shadow_tables/tables/T100k_2.sun.bin": "34a5426aea6d4e97a884147fb4723f6296164d35b9553744df3ac7264f90ed80",
+    "playground/_output/169_scene_shadow_tables/tables/T100k_3.sun.bin": "42fb39f67b2b1a4e8bddc516f6606607367a3a38ea024f885bfe4885ec4e2a25",
+    "playground/_output/169_scene_shadow_tables/tables/T250k_1.sun.bin": "4f7d5af525f835c112128f8ec7827134c85bb1436b901887fe7efaae9ff84ba9",
+    "playground/_output/169_scene_shadow_tables/tables/T250k_2.sun.bin": "f6cfb97d4f16ab5a10412b9db92e409b11b445568d7c687a2557f6a69cb5c74b",
+    "playground/_output/169_scene_shadow_tables/tables/T250k_3.sun.bin": "dbd4f8d6f8cd17a3920a6b95446508b11b6ef432f6726128f72a761a038fab66",
+    "playground/_output/169_scene_shadow_tables/tables/T500k_1.sun.bin": "c38e4677716a5fef87edb488d8392b24c05cc71f31522b52a48435acfbb48ec4",
+    "playground/_output/169_scene_shadow_tables/tables/T500k_2.sun.bin": "b0388935425b334e133750ebb4ebf36c809d088d0bb6169fdbb7e0b2545ab6f5",
+    "playground/_output/169_scene_shadow_tables/tables/T500k_3.sun.bin": "beea6f40c165f60f025529366514bf09b14630fb5c6af6a43d451035822edf89",
+    "playground/_output/95_occlusion_mesh_size_tiers/full/04_merge/T100k_1.obj": "c16e05c943273d3f8de5d28b0d64d9d2a63f46c10e48511075fa9a96090244e2",
+    "playground/_output/95_occlusion_mesh_size_tiers/full/04_merge/T100k_2.obj": "6a0afc01441766657620b5b19478d91ba2657e8e2609989eec44edb94834d98b",
+    "playground/_output/95_occlusion_mesh_size_tiers/full/04_merge/T100k_3.obj": "7130aabcd8263ff44908e5a949e7bb0e9ff8876a3b19abd3c571cf88caae38de",
+    "playground/_output/95_occlusion_mesh_size_tiers/full/04_merge/T250k_1.obj": "c43d3e3048b551566364b1e5f04e8966056acfc37a1deee28bc671bc8ef1411a",
+    "playground/_output/95_occlusion_mesh_size_tiers/full/04_merge/T250k_2.obj": "c2650b17d68e95cca9fc4e9194d4e2e463105e8ca47c3da855de3c26311f2d29",
+    "playground/_output/95_occlusion_mesh_size_tiers/full/04_merge/T250k_3.obj": "9b7b4d168aff1479d7b9fbb45a5556c90a6eb470259f1ce1ed0fc7443ad0b79f",
+    "playground/_output/95_occlusion_mesh_size_tiers/full/04_merge/T500k_1.obj": "9d90a52001b679fe7cae6d01f74e0f2290eafa222af1a49fd19c05d0b74a2a53",
+    "playground/_output/95_occlusion_mesh_size_tiers/full/04_merge/T500k_2.obj": "bd11e5eba3cab0bf29b443f4929b76660a01e9f5fb3ba87b9dafaebed92bed29",
+    "playground/_output/95_occlusion_mesh_size_tiers/full/04_merge/T500k_3.obj": "7e615a266170c6bb5b6f55fe058a8298cc5b7f31a37c68d26a293ab07cea290d"
+  }
+}

@@ -231,3 +231,7 @@ build_169: PARTLY BUILT (last passing item: the untimed stages). The flow is wri
   been run in this wave; its CSV layout is checked only by the wiring test.
 - Open: the tool does not print the SCENE_MS line the flow of idea 168 parsed, and its scene CSV has no triangle count; the flow
   uses the wall time minus the timed rounds for the fixed cost and checks the object count only.
+
+## Execution log
+
+- 2026-11-19 (tools/runq/record_verdict.py): full run PASS 3/3: aa_abs_error_max 0.0018, aa_halfwidth_max 0.0034, S10_med_shadow_all 0.7148, S10_med_grp_frustum_tuned 0.5667, S40_med_shadow_all 0.7330, S40_med_grp_frustum_tuned 0.5802. Hardware record VALID. owner_decisions item 197.

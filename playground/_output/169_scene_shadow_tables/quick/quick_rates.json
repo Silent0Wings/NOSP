@@ -1,0 +1,15 @@
+{
+ "frame_ns": {
+  "shadow_all": 308174.0,
+  "grp_frustum_tuned": 389142.0,
+  "grp_frustum_tuned_b": 389383.0,
+  "t_sun": 217876.0
+ },
+ "fixed_s_per_run": 4.46205,
+ "tool_sha256": "1aace8494d19b0b822519c03f4aa306b179fc357593c783f8529fa3dec465fdb",
+ "source": "C:/Users/Gica/Github_Clones/NOSP-/playground/_output/169_scene_shadow_tables/quick",
+ "sizes": [
+  "S10"
+ ],
+ "note": "measured in the quick run at S10, fixed sun"
+}

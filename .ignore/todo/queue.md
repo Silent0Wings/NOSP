@@ -11,7 +11,7 @@ will happen. The marker `[->current<-]` shows where the session is. Updated at e
 Status: `[ ]` waiting, `[~]` running, `[x]` done, `[!]` stopped, `(todo: ...)` = the todo.md id; `(todo: pending)` = the
 todo.md entry is still to be written at the next pause.
 
-Last update: 2026-11-19 23:15 by the machine's clock (step ended: both full runs read (items 195, 196): idea 173 step 1 usable, room for GPU bins yes (oracle 10 % below 145's table arm); idea 169 INCOMPLETE (control 0.32 % off at 160 objects; samples of 8 frames too short), samples lengthened, committed, pushed; idea 169's full run REPEATS now, ESTIMATE 15 MINUTES, stopped at 22.5.)
+Last update: 2026-11-19 23:34 by the machine's clock (step ended: idea 169's repeated FULL RUN read, recorded and GRADUATED as a clean pass (items 197, 198): 27-29 % below drawing all casters at every scene size; 22 winners; rules lines; committed, pushed; no run timing. NEXT: workers for the page of 169, step 2 of idea 173, the pre-check of the combined idea.)
 
 ## 1. Running now
 
@@ -56,13 +56,14 @@ Last update: 2026-11-19 23:15 by the machine's clock (step ended: both full runs
 - [x] QUICK RUNS 22:42-22:48 of 169 and 173 read (item 194): controls steady; hardware valid
 - [x] 173 step 1 FULL RUN 23:01-23:11 (10.1 min; estimate 15): usable; room for GPU bins: yes (item 196)
 - [x] 169 FULL RUN 22:52-22:58 (5.9 min; estimate 10): INCOMPLETE, control at 160 objects 0.32 % off; samples lengthened (item 196)
-- [~] **[->current<-]** RUNNING: idea 169 FULL RUN, repeat, started about 23:15; ESTIMATE 15 MINUTES (stopped at 22.5); a clean pass graduates; a second incomplete control stops the item for the owner (todo: build-169-one-fixed-sun)
+- [x] 169 FULL RUN (repeat) 23:23-23:31 (7.9 min; estimate 15): PASS 3/3, valid, CLEAN, GRADUATED (item 198)
+- [~] **[->current<-]** RUNNING: no run. Workers for: the page of winner 169; idea 173 step 2 (the bin test in one GPU pass); the read-only pre-check of the combined idea (todo: page-169, variant-147-gpu-bins, after-scene-combine)
 ### ORDER AFTER IDEA 168's RUN (owner's answers, multiple choice, 2026-11-19 20:48)
 
 - [x] a. DONE 20:55: 168 recorded and graduated; item 184 for the ten answers; rule written
 - [x] b. DONE 21:07: one scene page for winners 171 and 168 (todo: page-171-own-scene-page, page-168)
 - [x] c. DONE 21:19: winners 149, 160, 165 clean (item 188); harness baselines clean, pyramid drops not exercised (item 189)
-- [~] d. idea 169: BUILT and checked 22:34; NEXT its quick run (10 objects, one fixed sun and one moving-sun run), audit, estimate here, full run (9 gated runs, 18 reported) (todo: build-169-one-fixed-sun)
+- [x] d. idea 169: DONE 23:34: PASS 3/3, clean, GRADUATED (item 198)
 - [~] e. idea 173: step 1 DONE 23:15: room yes (item 196); STEP 2 to build: the bin test in one GPU pass for all kept objects, in idea 173's folder as a new arm; then quick, full, standard scene gate (todo: variant-147-gpu-bins)
 - [x] f. idea 170: AT REST, not built: the owner chose a written note (item 192; todo: build-170-scope)
 - [ ] g. after 168-170: one idea combining the passing scene methods in one frame; pre-check first (todo: after-scene-combine)

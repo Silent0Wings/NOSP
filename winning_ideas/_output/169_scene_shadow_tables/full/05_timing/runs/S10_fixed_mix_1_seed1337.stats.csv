@@ -1,0 +1,14 @@
+# tool=nosp_x169_scene_shadow_tables mode=scene stats (untimed)
+# sun_az_deg=222.391
+# sun_el_deg=51.3306
+# sun_motion_deg_per_frame=0
+# frames_sampled=1
+# res=4096
+# wrongly_dropped = dropped groups that own a texel of the full scene's sun map (the error).
+# hidden_by_other = dropped groups that own a texel alone but not in the full scene (harmless, listed apart).
+arm,objects_drawn_per_frame,groups_drawn_per_frame,triangles_drawn_per_frame,groups_total_per_frame,owned_groups_per_frame,wrongly_dropped_groups_per_frame,hidden_by_other_groups_per_frame
+shadow_all,10,35493,2.25856e+06,35493,11515,0,0
+grp_frustum_tuned,10,35493,2.25856e+06,35493,11515,0,0
+grp_frustum_tuned_b,10,35493,2.25856e+06,35493,11515,0,0
+t_sun,10,23115,1.47121e+06,35493,11515,0,0
+kernel_avx2_vs_scalar_differing_groups=0 of 35493

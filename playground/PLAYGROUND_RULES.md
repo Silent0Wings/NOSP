@@ -416,3 +416,6 @@ open points list which rules still have no guard.
 - **An invalid hardware record on a pass (owner, 2026-11-19).** A full-run pass whose hardware record is invalid through outside load gets ONE quiet re-timing from the
   timing stage. If that record is valid the pass counts; otherwise it waits for the owner. The load rule itself stays strict.
 - **Winner 168 (2026-11-19).** `168_scene_stored_tables` is graduated and frozen: its winning arm is t145; its t147 arm is a recorded fail.
+- **Winner 169 (2026-11-19).** `169_scene_shadow_tables` is graduated and frozen. Quote it with its conditions: a fixed sun (one stored caster list per object), and the
+  comparison that binds is against drawing all casters.
+- **Sample length (2026-11-19).** A timed sample shorter than about 32 frames gave an unsteady control at the largest scene; a new scene flow uses at least 32 frames per sample.

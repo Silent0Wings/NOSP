@@ -1,0 +1,93 @@
+# tool=nosp_x169_scene_shadow_tables mode=scene
+# renderer=NVIDIA GeForce RTX 3080 Laptop GPU/PCIe/SSE2
+# gl_version=4.3
+# scene=C:\Users\Gica\Github_Clones\NOSP-\playground\_output\169_scene_shadow_tables\full\01_source\S40.scene.txt
+# meshes=C:\Users\Gica\Github_Clones\NOSP-\playground\_output\169_scene_shadow_tables\full\01_source\meshes_sun_tables.txt
+# sun_az_deg=169.233
+# sun_el_deg=59.1306
+# sun_motion_deg_per_frame=0
+# res=4096
+# kernel=avx2
+# frames_per_sample=64
+# objects=40
+round,phase,arm,frames,gpu_ns_per_frame,submit_ns_per_frame,decide_ns_per_frame,frame_ns,lookups_per_frame,runs_per_frame
+0,warm,t_sun,64,4.57411e+06,20843.8,1434.38,4.57555e+06,40,0
+0,warm,shadow_all,64,1.84563e+06,15276.6,814.062,1.84645e+06,0,0
+0,warm,grp_frustum_tuned,64,1.43555e+06,21253.1,328177,1.76373e+06,0,40
+0,warm,grp_frustum_tuned_b,64,1.27259e+06,14398.4,332134,1.60473e+06,0,40
+1,warm,t_sun,64,930000,17837.5,1326.56,931327,40,0
+1,warm,shadow_all,64,1.25478e+06,13609.4,775,1.25556e+06,0,0
+1,warm,grp_frustum_tuned_b,64,1.25488e+06,14390.6,328248,1.58313e+06,0,40
+1,warm,grp_frustum_tuned,64,1.25512e+06,13792.2,328142,1.58326e+06,0,40
+2,warm,shadow_all,64,1.25499e+06,13714.1,759.375,1.25575e+06,0,0
+2,warm,t_sun,64,919200,16950,1310.94,920511,40,0
+2,warm,grp_frustum_tuned,64,1.25493e+06,14003.1,330450,1.58538e+06,0,40
+2,warm,grp_frustum_tuned_b,64,1.25496e+06,14287.5,329697,1.58466e+06,0,40
+3,warm,t_sun,64,919152,17710.9,1371.88,920524,40,0
+3,warm,shadow_all,64,1.25493e+06,13701.6,768.75,1.2557e+06,0,0
+3,warm,grp_frustum_tuned_b,64,1.25512e+06,13981.2,329891,1.58501e+06,0,40
+3,warm,grp_frustum_tuned,64,1.25517e+06,14060.9,328072,1.58324e+06,0,40
+4,warm,grp_frustum_tuned,64,1.2552e+06,14221.9,330156,1.58536e+06,0,40
+4,warm,grp_frustum_tuned_b,64,1.2552e+06,13996.9,329392,1.58459e+06,0,40
+4,warm,t_sun,64,919216,19003.1,1368.75,920585,40,0
+4,warm,shadow_all,64,1.25518e+06,13023.4,740.625,1.25592e+06,0,0
+5,timed,shadow_all,64,1.25512e+06,14200,800,1.25592e+06,0,0
+5,timed,grp_frustum_tuned_b,64,1.2556e+06,14923.4,337628,1.59323e+06,0,40
+5,timed,grp_frustum_tuned,64,1.2555e+06,14429.7,330930,1.58643e+06,0,40
+5,timed,t_sun,64,919264,17229.7,1332.81,920597,40,0
+6,timed,shadow_all,64,1.25539e+06,13035.9,731.25,1.25612e+06,0,0
+6,timed,grp_frustum_tuned,64,1.25542e+06,14462.5,331281,1.58671e+06,0,40
+6,timed,grp_frustum_tuned_b,64,1.25552e+06,14378.1,336431,1.59195e+06,0,40
+6,timed,t_sun,64,919424,17189.1,1342.19,920766,40,0
+7,timed,t_sun,64,919328,16715.6,1289.06,920617,40,0
+7,timed,shadow_all,64,1.2553e+06,13992.2,765.625,1.25606e+06,0,0
+7,timed,grp_frustum_tuned_b,64,1.25542e+06,14156.2,336542,1.59197e+06,0,40
+7,timed,grp_frustum_tuned,64,1.25544e+06,14384.4,343748,1.59919e+06,0,40
+8,timed,shadow_all,64,1.25541e+06,13378.1,756.25,1.25616e+06,0,0
+8,timed,t_sun,64,919456,17217.2,1323.44,920779,40,0
+8,timed,grp_frustum_tuned,64,1.25546e+06,14012.5,330756,1.58621e+06,0,40
+8,timed,grp_frustum_tuned_b,64,1.25542e+06,14085.9,338723,1.59415e+06,0,40
+9,timed,shadow_all,64,1.25538e+06,14070.3,765.625,1.25614e+06,0,0
+9,timed,grp_frustum_tuned_b,64,1.25557e+06,13845.3,330142,1.58571e+06,0,40
+9,timed,grp_frustum_tuned,64,1.25554e+06,14503.1,335364,1.5909e+06,0,40
+9,timed,t_sun,64,919504,17337.5,1318.75,920823,40,0
+10,timed,shadow_all,64,1.25555e+06,13453.1,759.375,1.25631e+06,0,0
+10,timed,grp_frustum_tuned,64,1.2556e+06,14165.6,332858,1.58846e+06,0,40
+10,timed,grp_frustum_tuned_b,64,1.2556e+06,13893.8,329633,1.58523e+06,0,40
+10,timed,t_sun,64,919568,17054.7,1314.06,920882,40,0
+11,timed,t_sun,64,919536,17220.3,1314.06,920850,40,0
+11,timed,grp_frustum_tuned_b,64,1.25549e+06,14160.9,330080,1.58557e+06,0,40
+11,timed,grp_frustum_tuned,64,1.25544e+06,14109.4,332725,1.58816e+06,0,40
+11,timed,shadow_all,64,1.25546e+06,13298.4,740.625,1.2562e+06,0,0
+12,timed,shadow_all,64,1.2556e+06,13989.1,809.375,1.25641e+06,0,0
+12,timed,t_sun,64,919456,17734.4,1356.25,920812,40,0
+12,timed,grp_frustum_tuned,64,1.25549e+06,13932.8,331544,1.58703e+06,0,40
+12,timed,grp_frustum_tuned_b,64,1.25547e+06,14479.7,330092,1.58556e+06,0,40
+13,timed,shadow_all,64,1.25541e+06,16198.4,840.625,1.25625e+06,0,0
+13,timed,t_sun,64,919296,17875,1339.06,920635,40,0
+13,timed,grp_frustum_tuned_b,64,1.25534e+06,13603.1,330631,1.58598e+06,0,40
+13,timed,grp_frustum_tuned,64,1.25539e+06,13853.1,328697,1.58409e+06,0,40
+14,timed,shadow_all,64,1.25538e+06,14278.1,787.5,1.25616e+06,0,0
+14,timed,t_sun,64,919488,17598.4,1350,920838,40,0
+14,timed,grp_frustum_tuned,64,1.25552e+06,14109.4,332447,1.58797e+06,0,40
+14,timed,grp_frustum_tuned_b,64,1.25549e+06,13820.3,328284,1.58377e+06,0,40
+15,timed,t_sun,64,919744,19579.7,1373.44,921117,40,0
+15,timed,grp_frustum_tuned_b,64,1.25557e+06,14439.1,332291,1.58786e+06,0,40
+15,timed,grp_frustum_tuned,64,1.2555e+06,13790.6,331047,1.58655e+06,0,40
+15,timed,shadow_all,64,1.25552e+06,13506.2,760.938,1.25628e+06,0,0
+16,timed,shadow_all,64,1.25549e+06,14465.6,795.312,1.25628e+06,0,0
+16,timed,t_sun,64,919440,17568.8,1351.56,920792,40,0
+16,timed,grp_frustum_tuned,64,1.25542e+06,14100,329181,1.58461e+06,0,40
+16,timed,grp_frustum_tuned_b,64,1.25557e+06,14882.8,329911,1.58548e+06,0,40
+17,timed,t_sun,64,919632,18601.6,1396.88,921029,40,0
+17,timed,shadow_all,64,1.2556e+06,14656.2,781.25,1.25638e+06,0,0
+17,timed,grp_frustum_tuned_b,64,1.25552e+06,14378.1,331420,1.58694e+06,0,40
+17,timed,grp_frustum_tuned,64,1.25904e+06,13859.4,335942,1.59498e+06,0,40
+18,timed,t_sun,64,922832,17014.1,1315.62,924148,40,0
+18,timed,shadow_all,64,1.25912e+06,14578.1,760.938,1.25988e+06,0,0
+18,timed,grp_frustum_tuned,64,1.25914e+06,14117.2,327384,1.58652e+06,0,40
+18,timed,grp_frustum_tuned_b,64,1.25909e+06,14246.9,332717,1.59181e+06,0,40
+19,timed,grp_frustum_tuned_b,64,1.25909e+06,13754.7,329194,1.58828e+06,0,40
+19,timed,grp_frustum_tuned,64,1.2592e+06,14414.1,333628,1.59283e+06,0,40
+19,timed,t_sun,64,922688,17576.6,1351.56,924040,40,0
+19,timed,shadow_all,64,1.25912e+06,13068.8,737.5,1.25986e+06,0,0

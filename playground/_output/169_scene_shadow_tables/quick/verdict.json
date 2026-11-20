@@ -1,0 +1,174 @@
+{
+  "idea": "169_scene_shadow_tables",
+  "verdict": "INCOMPLETE",
+  "exit_code": 3,
+  "gate": "DECLARED by the owner's scene-test answers (owner_decisions items 159 (o), 184 (2), 187, 190): the table arm t_sun passes at every scene size (S10, S40, S160) when, with a fixed sun, its whole shadow-pass time (every cost inside) is below grp_frustum_tuned AND below shadow_all: median over the timed rounds below 1 and the 95 % bootstrap upper end below 1 against each, worst of the three suns (seeds 1337, 2024, 7). The A/A twin grp_frustum_tuned_b must be within 0.25 % of 1 with half-width at most 0.5 %, else INCOMPLETE. The renderer must be the RTX 3080, else ERROR. Not model-scored. Wrongly dropped casters and differing shadow texels are reported only. One verdict unit per scene size; PASS needs all three.",
+  "passed": null,
+  "total": null,
+  "key_metrics": {},
+  "mode": "quick",
+  "dataset": null,
+  "report": null,
+  "detail": "quick run: wiring, the A/A control and the measured rates only; a quick run is never a result",
+  "finished_utc": "2026-11-20T04:20:12+00:00",
+  "provenance": {
+    "thermal": {
+      "limit_c": 78.0,
+      "resume_c": 47.0,
+      "poll_s": 60.0,
+      "max_wait_s": 14400.0,
+      "checks": 7,
+      "paused_s": 0.0,
+      "pauses": []
+    },
+    "flow_sha256": "ba14ca5c74a5d5d3338429f507473d4a5a23b4f538abd5a0c0f60620bceeb651",
+    "shared_sha256": "cc4dd83c21917a37c7971fbb2a0235e0b747b4ed21be475b9bc2ca023f39b4fb",
+    "imported_sha256": {},
+    "shared_scoped_sha256": "63ee9d6f20ff153f33d54e8c2e82dcf12a704ed5d10f1b959a384f4f73f0eedb",
+    "shared_modules": [
+      "flow_common.py",
+      "gate_spec.py",
+      "import_scan.py",
+      "pipeline.py",
+      "predict_onnx.py",
+      "stages.py",
+      "thermal.py"
+    ],
+    "git_commit": "5d3c26e8b9480e1f586803a17ab74c82b3741800",
+    "git_dirty": true,
+    "hardware": {
+      "machine_id": "amd-5900hs-laptop",
+      "cpu": "AMD Ryzen 9 5900HS with Radeon Graphics",
+      "cores": 8,
+      "threads": 16,
+      "ram_gb": 31.4,
+      "os": "Microsoft Windows 11 Pro 10.0.26200",
+      "gpus": [
+        {
+          "name": "Meta Virtual Monitor",
+          "driver": "11.1.45.729"
+        },
+        {
+          "name": "NVIDIA GeForce RTX 3080 Laptop GPU",
+          "driver": "32.0.16.1088"
+        },
+        {
+          "name": "AMD Radeon(TM) Graphics",
+          "driver": "31.0.21924.61"
+        }
+      ],
+      "power_plan": "Turbo",
+      "battery_status": 2
+    },
+    "binaries": [
+      {
+        "path": "build-variants/x169/bin/nosp_x169_scene_shadow_tables.exe",
+        "sha256": "1aace8494d19b0b822519c03f4aa306b179fc357593c783f8529fa3dec465fdb",
+        "stage": "tables"
+      },
+      {
+        "path": "build-variants/x169/bin/nosp_x169_scene_shadow_tables.exe",
+        "sha256": "1aace8494d19b0b822519c03f4aa306b179fc357593c783f8529fa3dec465fdb",
+        "stage": "tool"
+      },
+      {
+        "path": "build-variants/x169/bin/nosp_x169_scene_shadow_tables.exe",
+        "sha256": "1aace8494d19b0b822519c03f4aa306b179fc357593c783f8529fa3dec465fdb",
+        "stage": "timing"
+      }
+    ],
+    "stages": [
+      {
+        "name": "source",
+        "status": "ran",
+        "code_sha256": "ce6799ac8e94709152972604d2ba38eabd81d795621b4ade369c08d86c7ff3ba",
+        "resume_sha256": "5ff099c4f3d759bc4bb32a2ad48cec82dcdd31fb7ddbaea4a7c673c304ff88c5",
+        "finished_utc": "2026-11-20T04:19:11+00:00"
+      },
+      {
+        "name": "tables",
+        "status": "ran",
+        "code_sha256": "ce6799ac8e94709152972604d2ba38eabd81d795621b4ade369c08d86c7ff3ba",
+        "resume_sha256": "5ff099c4f3d759bc4bb32a2ad48cec82dcdd31fb7ddbaea4a7c673c304ff88c5",
+        "finished_utc": "2026-11-20T04:19:29+00:00"
+      },
+      {
+        "name": "tool",
+        "status": "ran",
+        "code_sha256": "ce6799ac8e94709152972604d2ba38eabd81d795621b4ade369c08d86c7ff3ba",
+        "resume_sha256": "5ff099c4f3d759bc4bb32a2ad48cec82dcdd31fb7ddbaea4a7c673c304ff88c5",
+        "finished_utc": "2026-11-20T04:19:44+00:00"
+      },
+      {
+        "name": "estimate",
+        "status": "ran",
+        "code_sha256": "ce6799ac8e94709152972604d2ba38eabd81d795621b4ade369c08d86c7ff3ba",
+        "resume_sha256": "5ff099c4f3d759bc4bb32a2ad48cec82dcdd31fb7ddbaea4a7c673c304ff88c5",
+        "finished_utc": "2026-11-20T04:19:44+00:00"
+      },
+      {
+        "name": "timing",
+        "status": "ran",
+        "code_sha256": "ce6799ac8e94709152972604d2ba38eabd81d795621b4ade369c08d86c7ff3ba",
+        "resume_sha256": "5ff099c4f3d759bc4bb32a2ad48cec82dcdd31fb7ddbaea4a7c673c304ff88c5",
+        "finished_utc": "2026-11-20T04:20:00+00:00"
+      },
+      {
+        "name": "score",
+        "status": "ran",
+        "code_sha256": "ce6799ac8e94709152972604d2ba38eabd81d795621b4ade369c08d86c7ff3ba",
+        "resume_sha256": "5ff099c4f3d759bc4bb32a2ad48cec82dcdd31fb7ddbaea4a7c673c304ff88c5",
+        "finished_utc": "2026-11-20T04:20:01+00:00"
+      },
+      {
+        "name": "summary",
+        "status": "ran",
+        "code_sha256": "ce6799ac8e94709152972604d2ba38eabd81d795621b4ade369c08d86c7ff3ba",
+        "resume_sha256": "5ff099c4f3d759bc4bb32a2ad48cec82dcdd31fb7ddbaea4a7c673c304ff88c5",
+        "finished_utc": "2026-11-20T04:20:02+00:00"
+      }
+    ],
+    "gate_spec": {
+      "quantifier": "every",
+      "unit": "scene size",
+      "criteria": [
+        {
+          "metric": "med_shadow_all",
+          "op": "<",
+          "threshold": 1.0
+        },
+        {
+          "metric": "hi_shadow_all",
+          "op": "<",
+          "threshold": 1.0
+        },
+        {
+          "metric": "med_grp_frustum_tuned",
+          "op": "<",
+          "threshold": 1.0
+        },
+        {
+          "metric": "hi_grp_frustum_tuned",
+          "op": "<",
+          "threshold": 1.0
+        }
+      ],
+      "quantifier_phrase": "passes at every scene size (S10, S40, S160)",
+      "at_least": null,
+      "required_units": [],
+      "min_units": 3,
+      "baseline": "grp_frustum_tuned (idea 162's tuned per-group light-frustum test, the strongest) and shadow_all (every caster drawn whole), same tool, same device path, every cost of the table arm inside the timed frame",
+      "baseline_nested": false,
+      "model_scored": false,
+      "min_views_full": 9,
+      "min_seeds_full": 3,
+      "notes": "a size passes when, with a fixed sun, the median over the timed rounds of the frame-time ratio is below 1 and the 95 % bootstrap upper end is below 1 against each baseline, worst of the three suns. The A/A control gates the whole run (INCOMPLETE), not a size. Holes are reported, never a criterion. Moving-sun rows are conditional only.",
+      "describe": "every scene size: med_shadow_all < 1 and hi_shadow_all < 1 and med_grp_frustum_tuned < 1 and hi_grp_frustum_tuned < 1"
+    },
+    "units": {
+      "views": null,
+      "seeds": 1
+    },
+    "predictions": []
+  }
+}
