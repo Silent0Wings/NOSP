@@ -122,3 +122,11 @@ meshes (crytek_sponza 1.67 times). A gate against SAH alone would pass what the 
 - Self-checks passed: arms agree on every ray, top tree equals brute force, mixed-mesh swap changes 3945 of 60000 rays, rigid round trip 7e-15.
 - Deviations: fit views generated here (not idea 72's stored sets); rule's k and lam tuned on a direction-parity split; rule75 trees are per object (per instance), as the plan says.
 - Not verified: no timing; one layout per size; bootstrap covers ray sampling only.
+
+## Status note 2026-11-20: rule-9 fix (seeded draws)
+
+- The three `np.random.default_rng` uses (bootstrap in `count_math.py`, panel sample and shadow-ray sample in `run_count.py`) now use `scripts/hash_draws.py`: SHA-256 keys plus a vectorised SplitMix64 counter stream. Same seed numbers, new draws, so numbers differ from the first run.
+- Re-run of the whole count: reproduce check still byte-identical to idea 75 and idea 72. Self-checks: arms differ on 0 occlusions; top tree equals brute force on 0 rays; mixed-mesh swap changes 3961 of 60000 rays (S10 sun 1).
+- Pooled gain, new draws (bootstrap 95 %): against default SAH +4.61 % (4.53 to 4.69); against plain bvh-index +0.45 % (0.41 to 0.48); against best fixed tree -0.23 % (-0.29 to -0.17). Old run: +4.57, +0.49, -0.25.
+- Decision line unchanged: under 2 %: rest. The rule loses to the best fixed tree in 8 of 9 cases (wins only S10 sun 3, +0.11 %).
+- `tests/lint/test_playground_rule9.py`: 1 passed. Idea 176 pytest: 5 passed.

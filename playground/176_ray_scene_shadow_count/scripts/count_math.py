@@ -8,6 +8,8 @@ from typing import Dict, List, Sequence, Tuple
 
 import numpy as np
 
+from hash_draws import HashStream
+
 DECISION_THRESHOLD_PCT = 2.0
 
 
@@ -37,14 +39,14 @@ def bootstrap_gain(rule_by_case: Sequence[np.ndarray], base_by_case: Sequence[np
     """
     if len(rule_by_case) != len(base_by_case) or not rule_by_case:
         raise ValueError("need matching per-case arrays")
-    rng = np.random.default_rng(seed)
+    stream = HashStream("176:bootstrap", seed)
     gains = np.empty(n_boot, dtype=np.float64)
     for b in range(n_boot):
         rule_sum = 0.0
         base_sum = 0.0
         for r, s in zip(rule_by_case, base_by_case):
             n = len(r)
-            idx = rng.integers(0, n, size=n)
+            idx = stream.integers(0, n, n)
             rule_sum += float(r[idx].sum())
             base_sum += float(s[idx].sum())
         gains[b] = gain_percent(rule_sum, base_sum)
