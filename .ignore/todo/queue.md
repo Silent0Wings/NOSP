@@ -11,7 +11,7 @@ will happen. The marker `[->current<-]` shows where the session is. Updated at e
 Status: `[ ]` waiting, `[~]` running, `[x]` done, `[!]` stopped, `(todo: ...)` = the todo.md id; `(todo: pending)` = the
 todo.md entry is still to be written at the next pause.
 
-Last update: 2026-11-20 02:02 by the machine's clock (step ended: ray-scene pre-check read and the owner's answer recorded (item 206): a counted run for shadow rays, idea 176, no timing; its build worker starts; idea 175 is built and WAITS for a quiet machine; timed runs on hold.)
+Last update: 2026-11-20 02:28 by the machine's clock (step ended: idea 176's count read and recorded (item 207): -0.25 % against the strongest baseline, the ray-scene topic RESTS; catalog entry; committed, pushed; no worker out; no run timing; TIMED RUNS ON HOLD (owner: "NO TIMED RUNS I AM WORKING"). The only open item: idea 175's quick run and full run, WAITING FOR THE OWNER's word; then its verdict, page if it wins, closing checks, final report.)
 
 ## 1. Running now
 
@@ -59,7 +59,7 @@ Last update: 2026-11-20 02:02 by the machine's clock (step ended: ray-scene pre-
 - [x] 169 FULL RUN (repeat) 23:23-23:31 (7.9 min; estimate 15): PASS 3/3, valid, CLEAN, GRADUATED (item 198)
 - [x] 174 QUICK RUN 00:19-00:21 read (item 201): control steady; hardware valid
 - [x] 174 FULL RUN 00:25-00:38 (13.5 min; estimate 20): PASS 3/3, valid; graduation ASKED OF THE OWNER (slower than winner 168's table at 10 objects) (item 203) -> GRADUATED 00:47 on the owner's answer, conditional win (item 204)
-- [~] **[->current<-]** RUNNING: no run. TIMED RUNS ON HOLD since 01:23 (owner: many programs open); waits for his word. Worker: idea 175's flow and tests. Ready to run when the machine is quiet: idea 175 quick run, then full run (todo: after-scene-combine)
+- [~] **[->current<-]** RUNNING: nothing. WAITS FOR OWNER: timed runs are on hold while he works ("NO TIMED RUNS I AM WORKING"). Ready: idea 175 quick run, audit, estimate, full run (todo: after-scene-combine)
 ### ORDER AFTER IDEA 168's RUN (owner's answers, multiple choice, 2026-11-19 20:48)
 
 - [x] a. DONE 20:55: 168 recorded and graduated; item 184 for the ten answers; rule written
@@ -69,7 +69,7 @@ Last update: 2026-11-20 02:02 by the machine's clock (step ended: ray-scene pre-
 - [x] e. DONE 00:47: idea 173 measured, idea 174 PASS 3/3, graduated as a conditional win (item 204); page owed (todo: page-174)
 - [x] f. idea 170: AT REST, not built: the owner chose a written note (item 192; todo: build-170-scope)
 - [~] g. combined idea 175: BUILT and checked 01:35 (item 205); its quick run and full run WAIT: timed runs on hold until the owner says the machine is quiet (todo: after-scene-combine)
-- [~] h. ray scene: pre-check DONE 02:02 (item 206); owner: counted run for shadow rays = idea 176, untimed, build worker out (todo: count-176-shadow-rays)
+- [x] h. ray scene for the tree winners: idea 176 counted 02:28: under 2 % (-0.25 % against the strongest baseline): AT REST (item 207)
 - STANDING: 171 is stated with both numbers (31-35 % middle, 9-13 % careful end); scene sizes stay 10 / 40 / 160 (todo: range-171-both-numbers, scene-sizes-keep-three)
 
 - [x] idea 171: built, run, GRADUATED 20:31 (todo: build-171-scene-fixed)

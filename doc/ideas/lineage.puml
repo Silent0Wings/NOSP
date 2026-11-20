@@ -181,6 +181,7 @@ package "culling" {
   rectangle "173 scene table gpu bins\n<size:9>INCOMPLETE</size>" as n173 #9E9E9E
   rectangle "174 scene table gpu bins pass\n<size:9>PASS</size>" as n174 #2E7D32
   rectangle "175 scene combined\n<size:9>not run</size>" as n175 #FFFFFF
+  rectangle "176 ray scene shadow count\n<size:9>not run</size>" as n176 #FFFFFF
 }
 package "knn" {
   rectangle "28 knn warm start split search\n<size:9>FAIL</size>" as n28 #C62828
@@ -429,4 +430,6 @@ n149 --> n171
 n166 --> n171
 n167 --> n172
 n173 --> n174
+n75 --> n176
+n81 --> n176
 @enduml

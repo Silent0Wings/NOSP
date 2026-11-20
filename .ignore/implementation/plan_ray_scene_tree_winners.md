@@ -112,3 +112,13 @@ meshes (crytek_sponza 1.67 times). A gate against SAH alone would pass what the 
 - The default SAH config line in `entrants.json` was not printed; config B is assumed.
 - The top tree's cost (4, 8 or 16 box tests per ray) is an assumption.
 - RAM and free disk were not checked.
+
+## Status (2026-11-20): step 1 counted, verdict REST
+
+- Built as `playground/176_ray_scene_shadow_count/` (the brief's folder name). Owner decision: count only, no timing, no gate.
+- Reproduction: idea 75's rule on its bunny views is byte-identical to its recorded costs, plain and planes files. Default SAH (config B: bucket 4, depth 48, bins 16) matches idea 72's default-sah column exactly.
+- Counted result against the strongest baseline (best panel member per mesh): -0.25 % (bootstrap 95 % -0.30 to -0.19). Against bvh-index +0.49 %, against default SAH +4.57 %.
+- Decision line: under 2 %: rest.
+- Self-checks passed: arms agree on every ray, top tree equals brute force, mixed-mesh swap changes 3945 of 60000 rays, rigid round trip 7e-15.
+- Deviations: fit views generated here (not idea 72's stored sets); rule's k and lam tuned on a direction-parity split; rule75 trees are per object (per instance), as the plan says.
+- Not verified: no timing; one layout per size; bootstrap covers ray sampling only.

@@ -424,3 +424,13 @@ onion pre-check, the table variant of 154 (pre-check), completing 158, the run-q
 **Running now:** nothing; a worker for idea 175's checks starts.
 
 **Waits for the owner:** whether idea 174 graduates.
+
+## 2026-11-20 02:28 (machine clock)
+
+**Idea 174 (147's bins in one GPU pass):** PASS 3 of 3, graduated on the owner's decision as a conditional win (pays only in large scenes). 23 winners.
+**Idea 176 (count of shadow rays for the tree winners 75/81): the topic rests.** The root-split rule is 5 % cheaper than the default tree but 0.25 % more expensive than the best fixed tree per mesh. Nothing timed.
+**Idea 175 (the scene winners in one shaded frame):** built and checked; NOT RUN.
+
+**Running now:** nothing. **Timed runs are on hold:** the owner is working on the machine.
+
+**Waits for the owner:** his word that the machine is free, for idea 175's quick run and full run.
