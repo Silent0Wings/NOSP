@@ -11,7 +11,7 @@ will happen. The marker `[->current<-]` shows where the session is. Updated at e
 Status: `[ ]` waiting, `[~]` running, `[x]` done, `[!]` stopped, `(todo: ...)` = the todo.md id; `(todo: pending)` = the
 todo.md entry is still to be written at the next pause.
 
-Last update: 2026-11-20 04:56 by the machine's clock (STATE: every queue item is run, at rest, or WAITING FOR THE OWNER. The untimed resume steps 2, 3, 4 are done (item 216). Waiting for the owner: idea 175's timed runs and the two fixed tests (a free machine), and three questions in the inbox. Closing checks re-run; final report updated. Nothing running.)
+Last update: 2026-11-20 05:24 by the machine's clock (GOAL CLOSED by its own rule: every item run, at rest, or waiting for the owner; closing checks pass (111 lints, 290 run-queue tests, winners test, docs, lineage); final report closing version written (`final_report_2026-11-20.md`). Waits for the owner: a free machine for idea 175 and the two fixed tests; three inbox questions. Nothing running.)
 
 ## 1. Running now
 

@@ -1,3 +1,28 @@
+# Final report of the multi-day goal (closing version, 2026-11-20 05:24 by the machine's clock)
+
+## In one paragraph
+
+The queue is at its end by the goal's own rule: every item is run, at rest, or waiting for the owner. There are 23 winners;
+the newest come from the owner's real-scene test: visibility caches (171), stored tables (168), shadow tables under one sun
+(169) and bins in one GPU pass (174, a conditional win: it pays only in large scenes). One earlier pass (167) was thrown
+out as invalid because of a tool fault, and two rules were added because of it. The closing checks pass: docs, idea graph,
+todo drift check, 290 run-queue tests, the winners test and all 111 lints. Nothing is running and everything is pushed.
+
+## Waiting for the owner (nothing else is open)
+
+1. A free machine for idea 175 (the scene winners in one shaded frame: built and checked, not run) and for building and
+   running the two fixed tests. He holds the machine; timed runs are on hold by his word.
+2. The report exporter's one-command goal (no preference given yet).
+3. Two more lines of the project report that repeat the 82 % onion claim (the three he approved are corrected).
+4. The snapshot review sitting and the RenderDoc checklist.
+
+## Where to resume
+
+The queue file's block 'RESUME 2026-11-20' and the todo entry `resume-2026-11-20`; the decisions file items 205 to 216.
+
+The detail of the work follows.
+
+---
 # Final report, 2026-11-20 (written 03:00 by the machine's clock)
 
 Plain summary of the work since the report of 2026-11-19 (morning). Earlier work: `final_report_2026-11-19.md`.
