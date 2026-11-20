@@ -434,3 +434,11 @@ onion pre-check, the table variant of 154 (pre-check), completing 158, the run-q
 **Running now:** nothing. **Timed runs are on hold:** the owner is working on the machine.
 
 **Waits for the owner:** his word that the machine is free, for idea 175's quick run and full run.
+
+## 2026-11-20 02:59 (machine clock): close
+
+- Closing checks pass (docs, idea graph, drift check, 246 run-queue tests, winners test, 111 lints).
+- Final report written: `final_report_2026-11-20.md`. 23 winners.
+- Nothing is running.
+
+**Waits for the owner:** idea 175's runs (he said no timed runs while he works); the snapshot sitting; the RenderDoc checklist.
