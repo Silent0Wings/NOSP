@@ -39,6 +39,9 @@
 
 namespace fs = std::filesystem;
 
+// argv[0] of this test binary, set by main(); used to find nosp_datagen next to it.
+std::string g_selfPath;
+
 using nosp::spatial::BatchDataCollector;
 using nosp::spatial::CollectStats;
 using nosp::spatial::DatasetFile;
@@ -568,44 +571,37 @@ void TestViewDepthLabelPopulation() {
 
 // ---------------------------------------------------------------------------
 // T7 — cli-smoke (plan matrix row T7 / plan section 3 CLI). Runs the built
-// nosp_datagen relative to the CURRENT DIRECTORY (ctest runs the test from
-// the build dir). TOLERANT: if the binary is absent (target not configured —
+// nosp_datagen. The binary is located without using the current directory:
+// CTest passes $<TARGET_FILE:nosp_datagen> in NOSP_DATAGEN_EXE (CMakeLists.txt,
+// batch_data_collector), and otherwise the test looks next to its own binary
+// (argv[0]). TOLERANT: if the binary is absent (target not configured —
 // DatagenMain.cpp is conditional in CMake), the step is SKIPPED, not failed.
 // ---------------------------------------------------------------------------
 void TestCliSmoke() {
-    // Locate the executable: bare name first, then "./"-form, .exe and
-    // extension-less spellings for portability across generators.
-    const char* candidates[] = {
-        "nosp_datagen.exe", ".\\nosp_datagen.exe",
-        "nosp_datagen", "./nosp_datagen",
-        // ctest runs this suite from the build dir while the generator places
-        // executables in bin/. Before 2026-10-06 only the cwd was searched,
-        // so under ctest this test SKIPPED every time.
-        "bin/nosp_datagen.exe", "bin/nosp_datagen",
-    };
     fs::path exe;
-    // CTest passes the exact $<TARGET_FILE:nosp_datagen> (test-suite-load-flakiness);
-    // the relative-path probe below remains only for manual runs without it.
+    std::error_code exeEc;
     if (const char* fromCtest = std::getenv("NOSP_DATAGEN_EXE"); fromCtest != nullptr && *fromCtest) {
         exe = fromCtest;
-        std::error_code ec;
-        if (!fs::exists(exe, ec)) {
+        if (!fs::exists(exe, exeEc)) {
             std::fprintf(stderr, "cli-smoke: NOSP_DATAGEN_EXE=%s does not exist\n", fromCtest);
             CHECK(false);
             return;
         }
-    }
-    for (const char* c : candidates) {
-        if (!exe.empty()) break;
-        std::error_code ec;
-        if (fs::exists(c, ec)) { exe = c; break; }
+    } else if (!g_selfPath.empty()) {
+        const fs::path self = fs::absolute(fs::path(g_selfPath), exeEc);
+        if (!exeEc) {
+            for (const char* name : { "nosp_datagen.exe", "nosp_datagen" }) {
+                const fs::path c = self.parent_path() / name;
+                if (fs::exists(c, exeEc)) { exe = c; break; }
+            }
+        }
     }
     if (exe.empty()) {
 #ifdef NOSP_DATAGEN_EXPECTED
         // CMake configured nosp_datagen for this build: a missing binary is a
         // failure, never a silent skip (HTP: no green-by-skip).
-        std::fprintf(stderr, "cli-smoke: nosp_datagen expected but not found from cwd %s\n",
-                     fs::current_path().string().c_str());
+        std::fprintf(stderr, "cli-smoke: nosp_datagen expected but not found "
+                     "(NOSP_DATAGEN_EXE unset and not next to %s)\n", g_selfPath.c_str());
         CHECK(false);
 #else
         std::printf("cli-smoke: skipped (nosp_datagen target not configured)\n");
@@ -1483,7 +1479,8 @@ void TestMultiDistanceBunnyCollection() {
     Cleanup(b);
 }
 
-int main() {
+int main(int argc, char** argv) {
+    g_selfPath = (argc > 0 && argv != nullptr && argv[0] != nullptr) ? std::string(argv[0]) : std::string();
     std::printf("Running batch-data-collector tests...\n");
     std::fflush(nullptr);
 

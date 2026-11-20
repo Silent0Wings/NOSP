@@ -34,6 +34,12 @@ MENTION = re.compile(r"\bideas?\s+(\d{1,3})(?:(?:\s*,\s*|\s+and\s+|\s*-\s*|\s+to
 NUM = re.compile(r"\d{1,3}")
 
 
+# Optional per-idea failure class (catalog field `fail_class`, failure-breakdown standard, 2026-11-20). Only failed
+# statuses are counted; PASS, not-run and BLOCKED-before-any-run ideas are never classed.
+FAIL_CLASSES = ("idea", "model", "implementation", "measurement", "gate_rule", "invalid")
+FAILED_STATUSES = ("FAIL", "INCOMPLETE", "BLOCKED")
+
+
 def number(idea_id: str) -> int:
     return int(idea_id.split("_", 1)[0])
 
@@ -76,6 +82,30 @@ def status(idea_id: str, gate_note: str = "") -> str:
     return verdict
 
 
+def fail_class_problems(ideas: list[dict]) -> list[str]:
+    """Errors in the optional `fail_class` field: a field that is present must hold one of FAIL_CLASSES (null included)."""
+    out = []
+    for e in ideas:
+        if "fail_class" in e and e["fail_class"] not in FAIL_CLASSES:
+            out.append(f"{e['id']}: fail_class {e['fail_class']!r} is not one of {', '.join(FAIL_CLASSES)}")
+    return out
+
+
+def fail_class_counts(nodes: list[dict]) -> dict:
+    """Failed ideas by class; a failed idea with a missing or invalid class is unclassified."""
+    by_class = {c: 0 for c in FAIL_CLASSES}
+    failed = unclassified = 0
+    for nd in nodes:
+        if nd["status"] not in FAILED_STATUSES:
+            continue
+        failed += 1
+        if nd.get("fail_class") in FAIL_CLASSES:
+            by_class[nd["fail_class"]] += 1
+        else:
+            unclassified += 1
+    return {"failed": failed, "by_class": by_class, "unclassified": unclassified}
+
+
 def build() -> dict:
     cat = json.loads(CATALOG.read_text(encoding="utf-8"))
     ideas = sorted(cat["ideas"], key=lambda e: number(e["id"]))
@@ -105,6 +135,8 @@ def build() -> dict:
                       "parents": [by_num[m] for m in parents],
                       "builds_on": [by_num[m] for m in builds_on], "status": status(e["id"], e.get("gate_note", "")),
                       "plans": e.get("plans", []), "backlog": e.get("backlog", [])})
+        if "fail_class" in e:
+            nodes[-1]["fail_class"] = e["fail_class"]
         for m in parents:
             edges.append({"from": by_num[m], "to": e["id"], "kind": "variant"})
         for m in builds_on:
@@ -116,7 +148,7 @@ def build() -> dict:
     for nd in nodes:
         nd["children"] = children[nd["id"]]
     roots = [nd["id"] for nd in nodes if nd["parent"] is None]
-    return {"schema": "nosp-idea-lineage/1",
+    out = {"schema": "nosp-idea-lineage/1",
             "source": "doc/ideas/catalog.json + playground/_output/<id>/full/verdict.json (tools/docs/build_idea_lineage.py)",
             "rules": {"parent": "the first of parents (the main line)",
                       "parents": "every earlier idea named in the one-line description, in order; if none, the first earlier idea named "
@@ -126,6 +158,10 @@ def build() -> dict:
             "counts": {"ideas": len(nodes), "roots": len(roots), "variant_edges": sum(1 for x in edges if x["kind"] == "variant"),
                        "builds_on_edges": sum(1 for x in edges if x["kind"] == "builds_on")},
             "roots": roots, "nodes": nodes, "edges": edges}
+    # The class counts appear only when some idea carries the field, so today's generated files do not change.
+    if any("fail_class" in e for e in ideas):
+        out["fail_class_counts"] = fail_class_counts(nodes)
+    return out
 
 
 STYLE = {"BLOCKED (before any run)": "blocked", "PASS": "pass", "PASS (unearned)": "unearned", "FAIL": "fail", "BLOCKED": "blocked", "INCOMPLETE": "blocked",
@@ -186,6 +222,12 @@ def markdown(g: dict) -> str:
         kids = ", ".join(str(nodes[c]["number"]) for c in nd["children"]) or "-"
         summ = nd["summary"].replace("|", "/")
         out.append(f"| {short(nd)} | {nd['family']} | {nd['status']} | {par} | {kids} | {summ} |")
+    fc = g.get("fail_class_counts")
+    if fc:
+        out += ["", "## Failures by class", "", "| class | failed ideas |", "|---|---:|"]
+        out += [f"| {c} | {fc['by_class'][c]} |" for c in FAIL_CLASSES]
+        out += [f"| unclassified | {fc['unclassified']} |", "",
+                f"{fc['failed']} ideas are FAIL, INCOMPLETE or BLOCKED; the class is the catalog field `fail_class`."]
     return "\n".join(out) + "\n"
 
 
@@ -223,6 +265,11 @@ def plantuml(g: dict) -> str:
 
 
 def main() -> int:
+    problems = fail_class_problems(json.loads(CATALOG.read_text(encoding="utf-8"))["ideas"])
+    if problems:
+        for p in problems:
+            print("build_idea_lineage: fail_class error: " + p)
+        return 1
     g = build()
     js = json.dumps(g, indent=1, ensure_ascii=False) + "\n"
     md = markdown(g)

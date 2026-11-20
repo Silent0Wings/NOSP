@@ -2210,6 +2210,7 @@
    "backlog": [
     "occlusion-live-onion-cache"
    ],
+   "fail_class": "implementation",
    "children": [
     "122_occlusion_pooled_masks_async",
     "125_occlusion_live_cache_rebuilt"
@@ -2302,6 +2303,7 @@
    "backlog": [
     "occlusion-ray-subtree-skip"
    ],
+   "fail_class": "model",
    "children": [
     "115_gameplay_ray_skip"
    ]
@@ -2322,6 +2324,7 @@
    "backlog": [
     "occlusion-draw-order"
    ],
+   "fail_class": "idea",
    "children": []
   },
   {
@@ -2497,6 +2500,7 @@
    "backlog": [
     "mip-residency-prefetch"
    ],
+   "fail_class": "measurement",
    "children": []
   },
   {
@@ -2535,6 +2539,7 @@
    "backlog": [
     "gameplay-ray-skip"
    ],
+   "fail_class": "model",
    "children": []
   },
   {
@@ -2571,6 +2576,7 @@
    "backlog": [
     "proximity-query-radius"
    ],
+   "fail_class": "model",
    "children": []
   },
   {
@@ -2589,6 +2595,7 @@
    "backlog": [
     "refit-or-rebuild"
    ],
+   "fail_class": "measurement",
    "children": []
   },
   {
@@ -2674,6 +2681,7 @@
    "backlog": [
     "occlusion-pooled-masks-async"
    ],
+   "fail_class": "implementation",
    "children": [
     "155_pooled_mask_vs_whole_mesh"
    ]
@@ -2910,6 +2918,7 @@
    "backlog": [
     "bucket-answer-table"
    ],
+   "fail_class": "measurement",
    "children": [
     "145_table_vs_live_occlusion"
    ]
@@ -3389,6 +3398,7 @@
    "backlog": [
     "structure-time-check"
    ],
+   "fail_class": "measurement",
    "children": []
   },
   {
@@ -3452,6 +3462,7 @@
    "backlog": [
     "run-159-12-rounds"
    ],
+   "fail_class": "idea",
    "children": []
   },
   {
@@ -3631,6 +3642,7 @@
    "backlog": [
     "build-167-scene-caches"
    ],
+   "fail_class": "invalid",
    "children": [
     "171_scene_visibility_caches_fixed",
     "172_onscreen_checks"
@@ -4991,5 +5003,17 @@
    "to": "176_ray_scene_shadow_count",
    "kind": "variant"
   }
- ]
+ ],
+ "fail_class_counts": {
+  "failed": 102,
+  "by_class": {
+   "idea": 2,
+   "model": 3,
+   "implementation": 2,
+   "measurement": 4,
+   "gate_rule": 0,
+   "invalid": 0
+  },
+  "unclassified": 91
+ }
 }
