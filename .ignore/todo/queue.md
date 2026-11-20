@@ -11,7 +11,7 @@ will happen. The marker `[->current<-]` shows where the session is. Updated at e
 Status: `[ ]` waiting, `[~]` running, `[x]` done, `[!]` stopped, `(todo: ...)` = the todo.md id; `(todo: pending)` = the
 todo.md entry is still to be written at the next pause.
 
-Last update: 2026-11-19 22:48 by the machine's clock (step ended: quick runs of 169 and 173 read (item 194): both controls steady; 169's table arm 29 % below draw-all and 44 % below the tuned test at 10 objects; 173's oracle 11 % below 145's table arm (never results); committed, pushed; FULL RUNS start now, one after the other: idea 169 ESTIMATE 10 MINUTES (flow projects 3.6), then idea 173 ESTIMATE 15 MINUTES (projects 8.6).)
+Last update: 2026-11-19 23:15 by the machine's clock (step ended: both full runs read (items 195, 196): idea 173 step 1 usable, room for GPU bins yes (oracle 10 % below 145's table arm); idea 169 INCOMPLETE (control 0.32 % off at 160 objects; samples of 8 frames too short), samples lengthened, committed, pushed; idea 169's full run REPEATS now, ESTIMATE 15 MINUTES, stopped at 22.5.)
 
 ## 1. Running now
 
@@ -54,14 +54,16 @@ Last update: 2026-11-19 22:48 by the machine's clock (step ended: quick runs of 
 - [x] 168 quick run re-timed 20:32-20:35: control steady (within 0.19 %, half-width 0.18 %); hardware valid
 - [x] 168 FULL RUN 20:38-20:52 (13.2 min; estimate 20): PASS 1/2, valid, CLEAN, GRADUATED: t145 wins, t147 fails (item 185)
 - [x] QUICK RUNS 22:42-22:48 of 169 and 173 read (item 194): controls steady; hardware valid
-- [~] **[->current<-]** RUNNING: FULL RUNS started about 22:48, one after the other: idea 169 ESTIMATE 10 MINUTES (stopped at 15), then idea 173 step 1 ESTIMATE 15 MINUTES (stopped at 22.5); 169: a clean pass graduates; 173: a measurement (todo: build-169-one-fixed-sun, variant-147-gpu-bins)
+- [x] 173 step 1 FULL RUN 23:01-23:11 (10.1 min; estimate 15): usable; room for GPU bins: yes (item 196)
+- [x] 169 FULL RUN 22:52-22:58 (5.9 min; estimate 10): INCOMPLETE, control at 160 objects 0.32 % off; samples lengthened (item 196)
+- [~] **[->current<-]** RUNNING: idea 169 FULL RUN, repeat, started about 23:15; ESTIMATE 15 MINUTES (stopped at 22.5); a clean pass graduates; a second incomplete control stops the item for the owner (todo: build-169-one-fixed-sun)
 ### ORDER AFTER IDEA 168's RUN (owner's answers, multiple choice, 2026-11-19 20:48)
 
 - [x] a. DONE 20:55: 168 recorded and graduated; item 184 for the ten answers; rule written
 - [x] b. DONE 21:07: one scene page for winners 171 and 168 (todo: page-171-own-scene-page, page-168)
 - [x] c. DONE 21:19: winners 149, 160, 165 clean (item 188); harness baselines clean, pyramid drops not exercised (item 189)
 - [~] d. idea 169: BUILT and checked 22:34; NEXT its quick run (10 objects, one fixed sun and one moving-sun run), audit, estimate here, full run (9 gated runs, 18 reported) (todo: build-169-one-fixed-sun)
-- [~] e. idea 173 step 1: BUILT and checked 22:36 (item 193); quick run, audit, estimate, full run (a measurement); GPU bins built only if the oracle shows at least 2 % (todo: variant-147-gpu-bins)
+- [~] e. idea 173: step 1 DONE 23:15: room yes (item 196); STEP 2 to build: the bin test in one GPU pass for all kept objects, in idea 173's folder as a new arm; then quick, full, standard scene gate (todo: variant-147-gpu-bins)
 - [x] f. idea 170: AT REST, not built: the owner chose a written note (item 192; todo: build-170-scope)
 - [ ] g. after 168-170: one idea combining the passing scene methods in one frame; pre-check first (todo: after-scene-combine)
 - [ ] h. after g: read-only pre-check of a ray-firing scene test for the tree winners 75/81 (owner: "Yes, pre-check it"); built only with room (todo: precheck-ray-scene-tree-winners)

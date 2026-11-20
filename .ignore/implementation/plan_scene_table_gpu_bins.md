@@ -64,3 +64,7 @@ Idea 161 was rested because one 6 us pass ate its margin (its GPU saving was abo
 
 Built: the folder (copy of 168 and renamed), the tool with the oracle arm and its self-checks, the stats counts, the flow with
 the decision line, tests, pins, README. Not run: the quick run, the full run, any timing. Step 2: not started.
+
+## Execution log
+
+- 2026-11-19 (tools/runq/record_verdict.py): full run INCOMPLETE 3/3 (usable): oracle_vs_t145_median 0.8968 at S10, 0.9020 at S40, 0.9009 at S160; oracle_vs_t145_upper 0.9051 at S10, 0.9214 at S40, 0.9071 at S160. Hardware record VALID. owner_decisions item 195.

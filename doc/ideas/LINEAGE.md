@@ -218,10 +218,10 @@ graph LR
   n166["166 real scene harness"]:::pass
   n167["167 scene visibility caches"]:::pass
   n168["168 scene stored tables"]:::pass
-  n169["169 scene shadow tables"]:::notrun
+  n169["169 scene shadow tables"]:::blocked
   n171["171 scene visibility caches fixed"]:::pass
   n172["172 onscreen checks"]:::notrun
-  n173["173 scene table gpu bins"]:::notrun
+  n173["173 scene table gpu bins"]:::blocked
   n1 --> n18
   n18 --> n19
   n18 --> n20
@@ -528,7 +528,7 @@ graph LR
 | 166 real scene harness | culling | PASS | 95 | 167, 168, 169, 171 | A real scene for the winners: 10, 40 and 160 instanced objects (2.3, 9.2 and 38 million triangles), seeded walk-through camera paths, per-object frustum and depth-pyramid baselines, and a control. Every winner so far was measured on one object with mostly smooth cameras. |
 | 167 scene visibility caches | culling | PASS | 166, 149, 160, 165 | 171, 172 | Idea 166's scene with idea 149's table (V3), idea 160's onion (V2) and idea 165's tuned onion (4 anchors, 4 degrees), one cache per object in its own frame; the network on a miss. The three visibility caches that won on one object are tested in the owner's real scene: 10, 40 and 160 instanced objects. |
 | 168 scene stored tables | culling | PASS | 166 | - | The stored tables of winners 145 and 147 used per object inside idea 166's scene: one table per mesh, looked up with the camera in the object's own frame; no network. Second group of the owner's real scene test. |
-| 169 scene shadow tables | culling | not run | 166 | - | Shadow-caster tables per object in idea 166's scene under one far sun: each object draws into the sun's shadow map only the groups its table lists for the sun's direction in its own frame. Third group of the owner's real scene test. |
+| 169 scene shadow tables | culling | INCOMPLETE | 166 | - | Shadow-caster tables per object in idea 166's scene under one far sun: each object draws into the sun's shadow map only the groups its table lists for the sun's direction in its own frame. Third group of the owner's real scene test. |
 | 171 scene visibility caches fixed | culling | PASS | 167, 149, 166 | - | Idea 167 rebuilt with its tool fault fixed: idea 149's three per-mesh caches (v3, v2, onion4) run per object of idea 166's scene and are judged apart against per-object frustum culling and draw-everything. Idea 167's pass was invalid: its cull pass read another mesh's part table for every object. |
 | 172 onscreen checks | culling | not run | 167 | - | An untimed check, in a copy, of what the cache winners 149, 160 and 165 and the scene harness's baselines really put on screen, against what their lists say. Idea 167 failed because its tool drew every object from another mesh's part table, which one-mesh self-checks could not see. |
-| 173 scene table gpu bins | culling | not run | root | - | An upper-limit measurement for moving winner 147's normal-bin test off the processor in the scene: the bin ranges are prepared outside the clock, to see what a GPU bin test could gain at most. In winner 168's scene run the arm with winner 147's normal bins lost badly because its bin test runs on the processor for every kept object. |
+| 173 scene table gpu bins | culling | INCOMPLETE | root | - | An upper-limit measurement for moving winner 147's normal-bin test off the processor in the scene: the bin ranges are prepared outside the clock, to see what a GPU bin test could gain at most. In winner 168's scene run the arm with winner 147's normal bins lost badly because its bin test runs on the processor for every kept object. |

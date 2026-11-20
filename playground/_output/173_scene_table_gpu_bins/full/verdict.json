@@ -1,0 +1,167 @@
+{
+  "idea": "173_scene_table_gpu_bins",
+  "verdict": "INCOMPLETE",
+  "exit_code": 3,
+  "gate": "MEASUREMENT ONLY (owner_decisions items 184 (1) and 186). No pass or fail; no winner can come out of this step. Every scene size has room for GPU bins: t147_oracle is at least 2 % faster than t145 (median over the walk-through paths, worst of seeds 1337, 2024, 7, at most 0.98) and its 95 % bootstrap upper end is below 1. The run is usable when the A/A control holds at every size and every row is present. The decision line is printed: 'room for GPU bins: yes' or 'no room: rest the variant'. Not model-scored. Holes are reported only.",
+  "passed": 3,
+  "total": 3,
+  "key_metrics": {
+    "aa_abs_error_max": 0.00019,
+    "aa_halfwidth_max": 0.002452,
+    "decision_room_yes": 1,
+    "oracle_vs_t145_median_S10": 0.89684,
+    "oracle_vs_t145_upper_S10": 0.90511,
+    "oracle_vs_t145_median_S40": 0.90204,
+    "oracle_vs_t145_upper_S40": 0.92139,
+    "oracle_vs_t145_median_S160": 0.90093,
+    "oracle_vs_t145_upper_S160": 0.90711
+  },
+  "mode": "full",
+  "dataset": null,
+  "report": "06_summary/gate_summary.md",
+  "detail": "usable; room for GPU bins: yes; S10: oracle against t145 median 0.8968, upper 0.9051; S40: oracle against t145 median 0.9020, upper 0.9214; S160: oracle against t145 median 0.9009, upper 0.9071; MEASUREMENT ONLY (owner_decisions items 184 (1) and 186): the room for GPU bins. No pass or fail; no winner can come out of this step.",
+  "finished_utc": "2026-11-20T04:11:13+00:00",
+  "provenance": {
+    "thermal": {
+      "limit_c": 78.0,
+      "resume_c": 47.0,
+      "poll_s": 60.0,
+      "max_wait_s": 14400.0,
+      "checks": 6,
+      "paused_s": 0.0,
+      "pauses": []
+    },
+    "flow_sha256": "c57cac2b6926337ec2e38b2e23e74aa15c95d8c5e6690f60204d73d576e163d3",
+    "shared_sha256": "cc4dd83c21917a37c7971fbb2a0235e0b747b4ed21be475b9bc2ca023f39b4fb",
+    "imported_sha256": {},
+    "shared_scoped_sha256": "63ee9d6f20ff153f33d54e8c2e82dcf12a704ed5d10f1b959a384f4f73f0eedb",
+    "shared_modules": [
+      "flow_common.py",
+      "gate_spec.py",
+      "import_scan.py",
+      "pipeline.py",
+      "predict_onnx.py",
+      "stages.py",
+      "thermal.py"
+    ],
+    "git_commit": "90a65699e98db2e597428e5bb1f7a13e60d768ca",
+    "git_dirty": true,
+    "hardware": {
+      "machine_id": "amd-5900hs-laptop",
+      "cpu": "AMD Ryzen 9 5900HS with Radeon Graphics",
+      "cores": 8,
+      "threads": 16,
+      "ram_gb": 31.4,
+      "os": "Microsoft Windows 11 Pro 10.0.26200",
+      "gpus": [
+        {
+          "name": "Meta Virtual Monitor",
+          "driver": "11.1.45.729"
+        },
+        {
+          "name": "NVIDIA GeForce RTX 3080 Laptop GPU",
+          "driver": "32.0.16.1088"
+        },
+        {
+          "name": "AMD Radeon(TM) Graphics",
+          "driver": "31.0.21924.61"
+        }
+      ],
+      "power_plan": "Turbo",
+      "battery_status": 2
+    },
+    "binaries": [
+      {
+        "path": "build-variants/x173/bin/nosp_x173_scene_table_gpu_bins.exe",
+        "sha256": "880548897ff2d9e4127699c741d08b796f011348b1ccfe37bb76a53962e245ce",
+        "stage": "tool"
+      },
+      {
+        "path": "build-variants/x173/bin/nosp_x173_scene_table_gpu_bins.exe",
+        "sha256": "880548897ff2d9e4127699c741d08b796f011348b1ccfe37bb76a53962e245ce",
+        "stage": "timing"
+      },
+      {
+        "path": "build-variants/x173/bin/nosp_x173_scene_table_gpu_bins.exe",
+        "sha256": "880548897ff2d9e4127699c741d08b796f011348b1ccfe37bb76a53962e245ce",
+        "stage": "score"
+      }
+    ],
+    "stages": [
+      {
+        "name": "source",
+        "status": "ran",
+        "code_sha256": "4dddeca279b5d7ac034f77bf1e04c997456cb0e49e787b22d72d66485b4ecbda",
+        "resume_sha256": "eed872840451580d466f4d3e3e7dabbf59fdc5b1c60093d5b587f0add6b06b9a",
+        "finished_utc": "2026-11-20T04:01:29+00:00"
+      },
+      {
+        "name": "tool",
+        "status": "ran",
+        "code_sha256": "4dddeca279b5d7ac034f77bf1e04c997456cb0e49e787b22d72d66485b4ecbda",
+        "resume_sha256": "eed872840451580d466f4d3e3e7dabbf59fdc5b1c60093d5b587f0add6b06b9a",
+        "finished_utc": "2026-11-20T04:01:50+00:00"
+      },
+      {
+        "name": "estimate",
+        "status": "ran",
+        "code_sha256": "4dddeca279b5d7ac034f77bf1e04c997456cb0e49e787b22d72d66485b4ecbda",
+        "resume_sha256": "eed872840451580d466f4d3e3e7dabbf59fdc5b1c60093d5b587f0add6b06b9a",
+        "finished_utc": "2026-11-20T04:01:50+00:00"
+      },
+      {
+        "name": "timing",
+        "status": "ran",
+        "code_sha256": "4dddeca279b5d7ac034f77bf1e04c997456cb0e49e787b22d72d66485b4ecbda",
+        "resume_sha256": "eed872840451580d466f4d3e3e7dabbf59fdc5b1c60093d5b587f0add6b06b9a",
+        "finished_utc": "2026-11-20T04:10:34+00:00"
+      },
+      {
+        "name": "score",
+        "status": "ran",
+        "code_sha256": "4dddeca279b5d7ac034f77bf1e04c997456cb0e49e787b22d72d66485b4ecbda",
+        "resume_sha256": "eed872840451580d466f4d3e3e7dabbf59fdc5b1c60093d5b587f0add6b06b9a",
+        "finished_utc": "2026-11-20T04:11:02+00:00"
+      },
+      {
+        "name": "summary",
+        "status": "ran",
+        "code_sha256": "4dddeca279b5d7ac034f77bf1e04c997456cb0e49e787b22d72d66485b4ecbda",
+        "resume_sha256": "eed872840451580d466f4d3e3e7dabbf59fdc5b1c60093d5b587f0add6b06b9a",
+        "finished_utc": "2026-11-20T04:11:02+00:00"
+      }
+    ],
+    "gate_spec": {
+      "quantifier": "every",
+      "unit": "scene size",
+      "criteria": [
+        {
+          "metric": "oracle_med_t145",
+          "op": "<=",
+          "threshold": 0.98
+        },
+        {
+          "metric": "oracle_hi_t145",
+          "op": "<",
+          "threshold": 1.0
+        }
+      ],
+      "quantifier_phrase": "Every scene size has room for GPU bins",
+      "at_least": null,
+      "required_units": [],
+      "min_units": 3,
+      "baseline": "t145 (the stored table arm with the host bin test); the oracle's frame time is the upper limit of the GPU bin test",
+      "baseline_nested": false,
+      "model_scored": false,
+      "min_views_full": 108,
+      "min_seeds_full": 3,
+      "notes": "measurement only: the decision line per size (oracle against t145, median at most 0.98, 95 % upper end below 1, worst of 3 seeds). No table arm is judged; a usable run ends INCOMPLETE with the decision in its detail.",
+      "describe": "every scene size: oracle_med_t145 <= 0.98 and oracle_hi_t145 < 1"
+    },
+    "units": {
+      "views": null,
+      "seeds": 3
+    },
+    "predictions": []
+  }
+}

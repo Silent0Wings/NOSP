@@ -384,3 +384,15 @@ onion pre-check, the table variant of 154 (pre-check), completing 158, the run-q
 **Running now:** no run. Three workers.
 
 **Waits for the owner:** nothing new.
+
+## 2026-11-19 23:15 (machine clock)
+
+**Idea 173, step 1 (measurement): usable** (valid record; 10 minutes against an estimate of 15). There is room for 147's bins on the GPU: with the bin test taken out of the clock the arm is 10 % faster than 145's table arm and 27 % faster than per-object frustum culling, at all three scene sizes. That is an upper limit, not a method. Step 2, the real one-pass GPU bin test, gets built.
+
+**Idea 169 (shadow tables in the scene): full run INCOMPLETE**, not a result: the control was 0.32 % off at 160 objects (limit 0.25 %), because a sample there was only 8 frames. Samples lengthened; one repeat is running.
+
+**Idea 170:** closed with a written note (owner). **Ray-scene pre-check for the tree winners:** queued (owner's yes).
+
+**Running now:** idea 169's repeated full run, estimate 15 minutes.
+
+**Waits for the owner:** nothing new.
