@@ -11,7 +11,7 @@ will happen. The marker `[->current<-]` shows where the session is. Updated at e
 Status: `[ ]` waiting, `[~]` running, `[x]` done, `[!]` stopped, `(todo: ...)` = the todo.md id; `(todo: pending)` = the
 todo.md entry is still to be written at the next pause.
 
-Last update: 2026-11-19 22:36 by the machine's clock (step ended: ideas 169 and 173 (step 1) built and checked (item 193); catalog entries; committed, pushed; all workers have ended; QUICK RUNS of 169 then 173 start now (never results).)
+Last update: 2026-11-19 22:48 by the machine's clock (step ended: quick runs of 169 and 173 read (item 194): both controls steady; 169's table arm 29 % below draw-all and 44 % below the tuned test at 10 objects; 173's oracle 11 % below 145's table arm (never results); committed, pushed; FULL RUNS start now, one after the other: idea 169 ESTIMATE 10 MINUTES (flow projects 3.6), then idea 173 ESTIMATE 15 MINUTES (projects 8.6).)
 
 ## 1. Running now
 
@@ -53,7 +53,8 @@ Last update: 2026-11-19 22:36 by the machine's clock (step ended: ideas 169 and 
 - [x] 171 FULL RUN 20:11-20:24 (12.6 min; estimate 20): PASS 3/3, valid, CLEAN, GRADUATED (item 182); page for the new winner to build (todo: page-171)
 - [x] 168 quick run re-timed 20:32-20:35: control steady (within 0.19 %, half-width 0.18 %); hardware valid
 - [x] 168 FULL RUN 20:38-20:52 (13.2 min; estimate 20): PASS 1/2, valid, CLEAN, GRADUATED: t145 wins, t147 fails (item 185)
-- [~] **[->current<-]** RUNNING: QUICK RUNS started 22:36: idea 169 then idea 173 (10 objects; never results); then audits by the main session, estimates here, full runs one at a time (todo: build-169-one-fixed-sun, variant-147-gpu-bins)
+- [x] QUICK RUNS 22:42-22:48 of 169 and 173 read (item 194): controls steady; hardware valid
+- [~] **[->current<-]** RUNNING: FULL RUNS started about 22:48, one after the other: idea 169 ESTIMATE 10 MINUTES (stopped at 15), then idea 173 step 1 ESTIMATE 15 MINUTES (stopped at 22.5); 169: a clean pass graduates; 173: a measurement (todo: build-169-one-fixed-sun, variant-147-gpu-bins)
 ### ORDER AFTER IDEA 168's RUN (owner's answers, multiple choice, 2026-11-19 20:48)
 
 - [x] a. DONE 20:55: 168 recorded and graduated; item 184 for the ten answers; rule written
@@ -63,6 +64,7 @@ Last update: 2026-11-19 22:36 by the machine's clock (step ended: ideas 169 and 
 - [~] e. idea 173 step 1: BUILT and checked 22:36 (item 193); quick run, audit, estimate, full run (a measurement); GPU bins built only if the oracle shows at least 2 % (todo: variant-147-gpu-bins)
 - [x] f. idea 170: AT REST, not built: the owner chose a written note (item 192; todo: build-170-scope)
 - [ ] g. after 168-170: one idea combining the passing scene methods in one frame; pre-check first (todo: after-scene-combine)
+- [ ] h. after g: read-only pre-check of a ray-firing scene test for the tree winners 75/81 (owner: "Yes, pre-check it"); built only with room (todo: precheck-ray-scene-tree-winners)
 - STANDING: 171 is stated with both numbers (31-35 % middle, 9-13 % careful end); scene sizes stay 10 / 40 / 160 (todo: range-171-both-numbers, scene-sizes-keep-three)
 
 - [x] idea 171: built, run, GRADUATED 20:31 (todo: build-171-scene-fixed)
