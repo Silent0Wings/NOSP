@@ -11,7 +11,7 @@ will happen. The marker `[->current<-]` shows where the session is. Updated at e
 Status: `[ ]` waiting, `[~]` running, `[x]` done, `[!]` stopped, `(todo: ...)` = the todo.md id; `(todo: pending)` = the
 todo.md entry is still to be written at the next pause.
 
-Last update: 2026-11-20 01:23 by the machine's clock (step: the owner said he opened a lot of software, so timed runs would suffer: NO TIMED RUN STARTS until he says the machine is quiet again; builds, checks, audits and pages go on; one worker out: idea 175's flow; no run timing.)
+Last update: 2026-11-20 01:35 by the machine's clock (step ended: idea 175 BUILT and checked by the main session (item 205): 56 tests, integrity OK, tool hash equals the pin; committed, pushed; TIMED RUNS ON HOLD (owner's programs open): idea 175's quick and full run WAIT FOR THE OWNER's word; one worker out: the read-only ray-scene pre-check.)
 
 ## 1. Running now
 
@@ -68,8 +68,8 @@ Last update: 2026-11-20 01:23 by the machine's clock (step: the owner said he op
 - [x] d. idea 169: DONE 23:34: PASS 3/3, clean, GRADUATED (item 198)
 - [x] e. DONE 00:47: idea 173 measured, idea 174 PASS 3/3, graduated as a conditional win (item 204); page owed (todo: page-174)
 - [x] f. idea 170: AT REST, not built: the owner chose a written note (item 192; todo: build-170-scope)
-- [~] g. combined idea 175: tool step 1 built 23:55 (item 200); worker: shaded camera pass, eight arms, checks; then the flow (todo: after-scene-combine)
-- [ ] h. after g: read-only pre-check of a ray-firing scene test for the tree winners 75/81 (owner: "Yes, pre-check it"); built only with room (todo: precheck-ray-scene-tree-winners)
+- [~] g. combined idea 175: BUILT and checked 01:35 (item 205); its quick run and full run WAIT: timed runs on hold until the owner says the machine is quiet (todo: after-scene-combine)
+- [~] h. read-only pre-check of a ray-firing scene test for the tree winners 75/81: worker out 01:35 (todo: precheck-ray-scene-tree-winners)
 - STANDING: 171 is stated with both numbers (31-35 % middle, 9-13 % careful end); scene sizes stay 10 / 40 / 160 (todo: range-171-both-numbers, scene-sizes-keep-three)
 
 - [x] idea 171: built, run, GRADUATED 20:31 (todo: build-171-scene-fixed)

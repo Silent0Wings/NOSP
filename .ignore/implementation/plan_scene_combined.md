@@ -330,3 +330,14 @@ Rows and stats written, exit 0 (`checks/final_smoke_rows.csv`, `checks/final_smo
 - The sun reference in 4b is the tool's own all-casters pass (the same SubmitSunFrame ShadowAll path), not an independent renderer.
 - The bias cause is a hypothesis (see 4e). Acne above 15 % remains at every candidate bias.
 - Not tested: moving sun, S40 and S160, the other walk-through paths, p50 / p95 / p99 of decide time (the tool still writes sample means).
+
+## Build status (2026-11-20, build wave: flow, tests, launcher, README)
+
+build_175: BUILT (flow, tests, launcher, README). Quick run and full run NOT RUN. Nothing timed. No gate was declared or changed by this build (the gate in the flow is the one written in the owner's answers, as the task said).
+
+- Flow: `playground/175_scene_combined/scripts/run_flow.py` (stages source, tool, estimate, timing, score, summary), with `flow_math.py`, `scene_layout.py`, `scene_text.py`, `seeded.py`, `cpu_network_rule.py` and `table_export.py` (the 168 export, read only).
+- Config: `configs/scene_combined.json` (74 pins, 54 table pins for the 168 export; the tool binary pinned at `build-variants/x175/bin/nosp_x175_scene_combined.exe`). `configs/pins.json` is kept as the tool worker's list.
+- Tests: 56 pass (`python -m pytest playground/175_scene_combined -q`).
+- Integrity (`check_integrity.bat --static`): OK.
+- Untimed stages: source (pins, 27 exported 168 tables, seeded suns equal to 169's) OK; tool stage OK, exit 0, all self-checks and teeth as printed in `playground/_output/175_scene_combined/quick/02_tool/check_lines.json`.
+- Not verified: the timed frame runs, the estimate of full-run minutes, the gate result, the summary and reported arms of a real run.

@@ -13,8 +13,8 @@ This index covers all 170 ideas. Project overview: [root README](../../README.md
 | PASS | 53 |
 | FAIL | 83 |
 | INCOMPLETE | 19 |
-| NOT RUN | 12 |
-| NOT IMPLEMENTED | 3 |
+| NOT RUN | 13 |
+| NOT IMPLEMENTED | 2 |
 
 **0 of the 155 recorded full verdicts do not currently count**: their integrity check is BROKEN, usually because the code or a binary changed after the run. Each idea's document gives the reason. They record what was measured then, and need a re-run to count again.
 
@@ -241,7 +241,7 @@ Skipping work behind visible content, with curved surfaces or a pose-to-depth-cu
 | 17 | [_onscreen_checks](../../playground/172_onscreen_checks/README.md) | An untimed check, in a copy, of what the cache winners 149, 160 and 165 and the scene harness's baselines really put on screen, against what their lists say. | Not implemented | not checked | [folder](../../playground/172_onscreen_checks/) | [plan](../../.ignore/implementation/plan_onscreen_checks.md) |
 | 17 | [_scene_table_gpu_bins](../../playground/173_scene_table_gpu_bins/README.md) | An upper-limit measurement for moving winner 147's normal-bin test off the processor in the scene: the bin ranges are prepared outside the clock, to see what a GPU bin test could gain at most. | **INCOMPLETE** (3/3 units) | not checked | [folder](../../playground/173_scene_table_gpu_bins/) | [plan](../../.ignore/implementation/plan_scene_table_gpu_bins.md) |
 | 17 | [_scene_table_gpu_bins_pass](../../playground/174_scene_table_gpu_bins_pass/README.md) | Winner 147's normal-bin test done in one GPU compute pass per frame for all kept objects of the scene, on top of winner 145's stored table per object. | **PASS** (3/3 units), [graduated](../../winning_ideas/174_scene_table_gpu_bins_pass/GRADUATION.md) | not checked | [folder](../../playground/174_scene_table_gpu_bins_pass/) | [plan](../../.ignore/implementation/plan_scene_table_gpu_bins_pass.md) |
-| 17 | [_scene_combined](../../playground/175_scene_combined/README.md) | The scene winners together in one shaded frame: the sun's shadow pass with winner 169's caster table, then the camera pass with winner 171's cache or winner 168's table, against the plain pipeline. | Not implemented | not checked | [folder](../../playground/175_scene_combined/) | [plan](../../.ignore/implementation/plan_scene_combined.md) |
+| 17 | [_scene_combined](../../playground/175_scene_combined/README.md) | The scene winners together in one shaded frame: the sun's shadow pass with winner 169's caster table, then the camera pass with winner 171's cache or winner 168's table, against the plain pipeline. | Not run | not checked | [folder](../../playground/175_scene_combined/) | [plan](../../.ignore/implementation/plan_scene_combined.md) |
 | 15 | [_part_lod_table](../../playground/159_part_lod_table/README.md) | Idea 154's level of detail per part taken from a table by camera region, as idea 145 stores answers, with no network at run time. | **FAIL** | not checked | [folder](../../playground/159_part_lod_table/) | [plan](../../.ignore/implementation/plan_part_lod_table.md) |
 | 16 | [_table_normal_bins_gpu](../../playground/161_table_normal_bins_gpu/README.md) | Idea 147's table plus normal bins with the row lookup, the bin test and the draw commands all done on the GPU; the CPU only starts the frame. | Not implemented | not checked | [folder](../../playground/161_table_normal_bins_gpu/) | [plan](../../.ignore/implementation/plan_table_normal_bins_gpu.md) |
 
