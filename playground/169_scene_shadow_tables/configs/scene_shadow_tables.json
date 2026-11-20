@@ -1,0 +1,21 @@
+{
+  "idea": "169_scene_shadow_tables",
+  "sun_generator": "python random.Random(seed): az = uniform(0, 360) then el = uniform(30, 70), in this order (degrees)",
+  "gate_seeds": {
+    "1337": "222.3910,51.3306",
+    "2024": "169.2327,59.1306",
+    "7": "116.5798,36.0340"
+  },
+  "sun_arg_format": "AZ,EL in degrees, azimuth from +z towards +x, elevation above the x-z plane",
+  "table_format": "X169SUN1: 8-byte magic, int32 cells (256), int32 groups, int32 sub per side (6), int32 margin (1), cells x groups bytes",
+  "table_cells": "octahedral 16 x 16 cells of the direction in the mesh frame (idea 146's dirBins)",
+  "table_fill": "GPU, untimed: per cell, the sub-directions (6 x 6) of the cell and its 1-cell margin, each rendered alone at the scene's finest texel; a group owning a texel is kept",
+  "scenes_for_texel": [
+    "winning_ideas/_output/168_scene_stored_tables/full/01_source/S10.scene.txt",
+    "S40.scene.txt",
+    "S160.scene.txt"
+  ],
+  "meshes_table": "playground/169_scene_shadow_tables/configs/meshes_sun_tables.txt",
+  "gate_rule": "wrongly dropped groups are reported only, never a pass or fail (owner's standing rule)",
+  "not_model_scored": true
+}
