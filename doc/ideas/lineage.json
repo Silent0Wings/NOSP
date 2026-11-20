@@ -8,10 +8,10 @@
   "summary": "the catalog's one-line description + the first sentence of the abstract"
  },
  "counts": {
-  "ideas": 163,
+  "ideas": 164,
   "roots": 51,
-  "variant_edges": 130,
-  "builds_on_edges": 98
+  "variant_edges": 131,
+  "builds_on_edges": 99
  },
  "roots": [
   "01_axis_split_model1",
@@ -3598,7 +3598,8 @@
     "real-scene-test-answers"
    ],
    "children": [
-    "167_scene_visibility_caches"
+    "167_scene_visibility_caches",
+    "168_scene_stored_tables"
    ]
   },
   {
@@ -3621,6 +3622,28 @@
    ],
    "backlog": [
     "build-167-scene-caches"
+   ],
+   "children": []
+  },
+  {
+   "id": "168_scene_stored_tables",
+   "number": 168,
+   "family": "culling",
+   "summary": "The stored tables of winners 145 and 147 used per object inside idea 166's scene: one table per mesh, looked up with the camera in the object's own frame; no network. Second group of the owner's real scene test.",
+   "parent": "166_real_scene_harness",
+   "parent_source": "one_line",
+   "parents": [
+    "166_real_scene_harness"
+   ],
+   "builds_on": [
+    "167_scene_visibility_caches"
+   ],
+   "status": "not run",
+   "plans": [
+    "plan_scene_stored_tables.md"
+   ],
+   "backlog": [
+    "build-168-scene-tables"
    ],
    "children": []
   }
@@ -4765,6 +4788,16 @@
    "from": "165_configurable_onion_cache",
    "to": "167_scene_visibility_caches",
    "kind": "variant"
+  },
+  {
+   "from": "166_real_scene_harness",
+   "to": "168_scene_stored_tables",
+   "kind": "variant"
+  },
+  {
+   "from": "167_scene_visibility_caches",
+   "to": "168_scene_stored_tables",
+   "kind": "builds_on"
   }
  ]
 }
