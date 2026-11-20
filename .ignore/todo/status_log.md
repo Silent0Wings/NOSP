@@ -371,3 +371,16 @@ onion pre-check, the table variant of 154 (pre-check), completing 158, the run-q
 **Running now:** nothing. Next: workers for the scene page, the on-screen checks of 149/160/165 and of the harness, the pre-check of idea 169.
 
 **Waits for the owner:** nothing new.
+
+## 2026-11-19 22:22 (machine clock)
+
+- No new verdict since idea 168 (20:52). 21 winners.
+- Checks asked by the owner, both done: winners 149, 160, 165 draw exactly what their lists say (0 differing frames of 1,152); the scene harness's frustum baseline draws what it should.
+- Scene page for winners 171 and 168 built, checked, linked; not published.
+- Idea 169 (shadow tables in the scene, one far sun): tool built, nine tables filled on the GPU (47 minutes, no network), self-checks clean. Its flow is in work.
+- Idea 173 (147's bins on the GPU): pre-check says at best 7 % to 9 % over 145's table arm; step 1, an upper-limit measurement, is being built.
+- Idea 170 (build-time winners on the scene): pre-check in work.
+
+**Running now:** no run. Three workers.
+
+**Waits for the owner:** nothing new.
