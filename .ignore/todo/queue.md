@@ -11,7 +11,7 @@ will happen. The marker `[->current<-]` shows where the session is. Updated at e
 Status: `[ ]` waiting, `[~]` running, `[x]` done, `[!]` stopped, `(todo: ...)` = the todo.md id; `(todo: pending)` = the
 todo.md entry is still to be written at the next pause.
 
-Last update: 2026-11-20 00:51 by the machine's clock (step ended: the scene page has a third section for winner 174 (its condition first), browser-checked (no console errors, phone width), committed, pushed; one worker out: idea 175 step 4 (per-arm checks); no run timing.)
+Last update: 2026-11-20 01:23 by the machine's clock (step: the owner said he opened a lot of software, so timed runs would suffer: NO TIMED RUN STARTS until he says the machine is quiet again; builds, checks, audits and pages go on; one worker out: idea 175's flow; no run timing.)
 
 ## 1. Running now
 
@@ -59,7 +59,7 @@ Last update: 2026-11-20 00:51 by the machine's clock (step ended: the scene page
 - [x] 169 FULL RUN (repeat) 23:23-23:31 (7.9 min; estimate 15): PASS 3/3, valid, CLEAN, GRADUATED (item 198)
 - [x] 174 QUICK RUN 00:19-00:21 read (item 201): control steady; hardware valid
 - [x] 174 FULL RUN 00:25-00:38 (13.5 min; estimate 20): PASS 3/3, valid; graduation ASKED OF THE OWNER (slower than winner 168's table at 10 objects) (item 203) -> GRADUATED 00:47 on the owner's answer, conditional win (item 204)
-- [~] **[->current<-]** RUNNING: no run. Worker: idea 175 step 4 (per-arm mixed-mesh check, frame-pixel check, independence check); then its flow (todo: after-scene-combine)
+- [~] **[->current<-]** RUNNING: no run. TIMED RUNS ON HOLD since 01:23 (owner: many programs open); waits for his word. Worker: idea 175's flow and tests. Ready to run when the machine is quiet: idea 175 quick run, then full run (todo: after-scene-combine)
 ### ORDER AFTER IDEA 168's RUN (owner's answers, multiple choice, 2026-11-19 20:48)
 
 - [x] a. DONE 20:55: 168 recorded and graduated; item 184 for the ten answers; rule written
