@@ -4,7 +4,7 @@
 
 NOSP tests each research question as one end-to-end experiment under [`playground/`](../../playground/). Each idea declares a pass condition, called its gate, before it has results. Its flow then measures the result and records a verdict.
 
-This index covers all 166 ideas. Project overview: [root README](../../README.md). Binding rules: [`PLAYGROUND_RULES.md`](../../playground/PLAYGROUND_RULES.md).
+This index covers all 167 ideas. Project overview: [root README](../../README.md). Binding rules: [`PLAYGROUND_RULES.md`](../../playground/PLAYGROUND_RULES.md).
 
 ## Current status
 
@@ -14,7 +14,7 @@ This index covers all 166 ideas. Project overview: [root README](../../README.md
 | FAIL | 83 |
 | INCOMPLETE | 18 |
 | NOT RUN | 12 |
-| NOT IMPLEMENTED | 2 |
+| NOT IMPLEMENTED | 3 |
 
 **0 of the 152 recorded full verdicts do not currently count**: their integrity check is BROKEN, usually because the code or a binary changed after the run. Each idea's document gives the reason. They record what was measured then, and need a re-run to count again.
 
@@ -236,6 +236,7 @@ Skipping work behind visible content, with curved surfaces or a pose-to-depth-cu
 | 16 | [_real_scene_harness](../../playground/166_real_scene_harness/README.md) | A real scene for the winners: 10, 40 and 160 instanced objects (2.3, 9.2 and 38 million triangles), seeded walk-through camera paths, per-object frustum and depth-pyramid baselines, and a control. | **PASS** (3/3 units) | not checked | [folder](../../playground/166_real_scene_harness/) | [plan](../../.ignore/implementation/plan_real_scene_harness.md) |
 | 16 | [_scene_visibility_caches](../../playground/167_scene_visibility_caches/README.md) | Idea 166's scene with idea 149's table (V3), idea 160's onion (V2) and idea 165's tuned onion (4 anchors, 4 degrees), one cache per object in its own frame; the network on a miss. | **PASS** (3/3 units) | not checked | [folder](../../playground/167_scene_visibility_caches/) | [plan](../../.ignore/implementation/plan_scene_visibility_caches.md) |
 | 16 | [_scene_stored_tables](../../playground/168_scene_stored_tables/README.md) | The stored tables of winners 145 and 147 used per object inside idea 166's scene: one table per mesh, looked up with the camera in the object's own frame; no network. | **PASS** (1/2 units), [graduated](../../winning_ideas/168_scene_stored_tables/GRADUATION.md) | not checked | [folder](../../playground/168_scene_stored_tables/) | [plan](../../.ignore/implementation/plan_scene_stored_tables.md) |
+| 16 | [_scene_shadow_tables](../../playground/169_scene_shadow_tables/README.md) | Shadow-caster tables per object in idea 166's scene under one far sun: each object draws into the sun's shadow map only the groups its table lists for the sun's direction in its own frame. | Not implemented | not checked | [folder](../../playground/169_scene_shadow_tables/) | [plan](../../.ignore/implementation/plan_scene_shadow_tables.md) |
 | 17 | [_scene_visibility_caches_fixed](../../playground/171_scene_visibility_caches_fixed/README.md) | Idea 167 rebuilt with its tool fault fixed: idea 149's three per-mesh caches (v3, v2, onion4) run per object of idea 166's scene and are judged apart against per-object frustum culling and draw-everything. | **PASS** (3/3 units), [graduated](../../winning_ideas/171_scene_visibility_caches_fixed/GRADUATION.md) | not checked | [folder](../../playground/171_scene_visibility_caches_fixed/) | [plan](../../.ignore/implementation/plan_scene_visibility_caches_fixed.md) |
 | 17 | [_onscreen_checks](../../playground/172_onscreen_checks/README.md) | An untimed check, in a copy, of what the cache winners 149, 160 and 165 and the scene harness's baselines really put on screen, against what their lists say. | Not implemented | not checked | [folder](../../playground/172_onscreen_checks/) | [plan](../../.ignore/implementation/plan_onscreen_checks.md) |
 | 15 | [_part_lod_table](../../playground/159_part_lod_table/README.md) | Idea 154's level of detail per part taken from a table by camera region, as idea 145 stores answers, with no network at run time. | **FAIL** | not checked | [folder](../../playground/159_part_lod_table/) | [plan](../../.ignore/implementation/plan_part_lod_table.md) |
