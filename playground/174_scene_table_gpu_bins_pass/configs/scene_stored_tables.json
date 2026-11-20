@@ -1,12 +1,12 @@
 {
- "_comment": "Idea 173 step 1 (a copy of idea 168's scene stored tables, with a GPU-bins oracle): idea 166's scene; the stored tables of idea 145 (t145) and idea 147's bin ranges inside the table rows (t147); t147_oracle = t147's ranges computed before the clock starts (an upper limit, real_method false). MEASUREMENT ONLY. No network. Pins are filled by .ignore/context/tools/pin_config.py. Plan: .ignore/implementation/plan_scene_table_gpu_bins.md.",
- "status": "BUILT step 1 (tool with the self-checks and oracle_selfcheck, flow, tests). Quick and full runs NOT RUN. No result.",
- "gate": "MEASUREMENT ONLY (owner_decisions items 184 (1) and 186). No pass or fail; no winner can come out of this step. Every scene size has room for GPU bins: t147_oracle is at least 2 % faster than t145 (median over the walk-through paths, worst of seeds 1337, 2024, 7, at most 0.98) and its 95 % bootstrap upper end is below 1. The run is usable when the A/A control holds at every size and every row is present. The decision line is printed: 'room for GPU bins: yes' or 'no room: rest the variant'. Not model-scored. Holes are reported only.",
- "gate_quantifier_phrase": "Every scene size has room for GPU bins",
+ "_comment": "Idea 174 (build of the GPU bin test): winner 168's scene test with one new arm, t147_gpu = winner 145's stored table per object plus winner 147's normal bins, the bin test in ONE GPU compute pass per frame for all kept objects. The parent measurement measured the upper limit (t147_oracle, not a method). Pins by .ignore/context/tools/pin_config.py. Plan: .ignore/implementation/plan_scene_table_gpu_bins_pass.md. No network.",
+ "status": "BUILT (tool with its self-checks, flow, tests, pins). Quick and full runs NOT RUN. No result.",
+ "gate": "GATE (declared by the owner's scene-test answers, owner_decisions items 159 (o), 184 (1), 186, 196): Every scene size passes when arm t147_gpu (winner 145's stored table with winner 147's normal bins, the bin test in one GPU compute pass per frame) has its whole frame time below obj_frustum AND below draw_all, on the walk-through mix (paths mix_1 to mix_4), every cost inside the timed number: median below 1 and 95 % bootstrap upper end below 1 against each, worst of seeds 1337, 2024, 7. One verdict unit per scene size (10, 40, 160 objects); PASS needs all three. The A/A twin must hold within 0.25 % of 1 with half-width at most 0.5 %, else INCOMPLETE. The renderer must be the RTX 3080, else ERROR. Wrongly hidden groups and pixels are reported only, never a criterion. Not model-scored.",
+ "gate_quantifier_phrase": "Every scene size passes",
  "model_scored": false,
  "renderer_required": "RTX 3080",
  "tool": "build-variants/x174/bin/nosp_x174_scene_table_gpu_bins_pass.exe",
- "tool_sha256": "880548897ff2d9e4127699c741d08b796f011348b1ccfe37bb76a53962e245ce",
+ "tool_sha256": "d8eeb4efc4d9ab2fb3bdf46f0febd3a24053a86325f190c563264a7ae6827222",
  "tool_source": "playground/174_scene_table_gpu_bins_pass/cpp/src/nosp_x174_scene_table_gpu_bins_pass.cpp",
  "scene_dir": "playground/_output/166_real_scene_harness/scene_build",
  "table_answers_dir": "playground/_output/132_bucket_answer_table/full/05_fill",
@@ -31,11 +31,13 @@
   "obj_frustum_b",
   "t145",
   "t147",
-  "t147_oracle"
+  "t147_oracle",
+  "t147_gpu"
  ],
  "table_arms": [
   "t145",
-  "t147"
+  "t147",
+  "t147_gpu"
  ],
  "baselines": [
   "draw_all",
@@ -44,8 +46,9 @@
  "aa_arm": "obj_frustum_b",
  "aa_base": "obj_frustum",
  "winners": {
-  "t145": "145_table_vs_live_occlusion",
-  "t147": "147_one_mesh_table_normal_bins"
+  "t145": "168_scene_stored_tables",
+  "t147": "147_one_mesh_table_normal_bins",
+  "t147_gpu": null
  },
  "walk_set": "walk_through",
  "sizes": [
@@ -55,8 +58,8 @@
  ],
  "frames_per_sample": {
   "S10": 128,
-  "S40": 32,
-  "S160": 8
+  "S40": 64,
+  "S160": 32
  },
  "seeds": [
   1337,
@@ -100,7 +103,8 @@
   "path": "mix_1",
   "seed": 1337,
   "frames": 32,
-  "oracle_frames": 64
+  "oracle_frames": 64,
+  "gpu_frames": 64
  },
  "triangles_recorded": {
   "S10": 2258561,
@@ -187,14 +191,18 @@
   "playground/_output/132_bucket_answer_table/full/02_export/idea100/T500k_3__seed2024.npz": "987a79da6d04b7fa60975e1085ef809fc1b0969098512e9f476f70e4eebba32f",
   "playground/_output/132_bucket_answer_table/full/02_export/idea100/T500k_3__seed7.npz": "5f1e02ef53b31d46fb8aa48605e42f7ff1fb80ef23352c1d64a883cd0370fb50",
   "playground/73_direction_distance_table/scripts/table_core.py": "113d436ef2c417b7c78b49ef92c06b712b90d5e1d797439d6c73adec1dadc41e",
-  "playground/174_scene_table_gpu_bins_pass/cpp/src/nosp_x174_scene_table_gpu_bins_pass.cpp": "18d2a69a6c53db1626af858c15c973bbb374d64160ce6972c540e3e9bfa6e793",
+  "playground/174_scene_table_gpu_bins_pass/cpp/src/nosp_x174_scene_table_gpu_bins_pass.cpp": "361c120d52f7c02401f070d0f1bd445ca515aecba41eea3e7848deb4c552c685",
   "playground/174_scene_table_gpu_bins_pass/cpp/src/x149_gl.cpp": "c606508e4061b10e5d4508e235d0bd0d04ba1af9a52528456c452d65994fab41",
   "playground/174_scene_table_gpu_bins_pass/cpp/src/x149_gl.hpp": "dbe696c4dec276977024792d2ccfadb93cc8933a45c0f6253996a295e363aef4",
   "playground/174_scene_table_gpu_bins_pass/cpp/src/x149_math.hpp": "4b67a5f4bd4d0baba26708ab04d8e6b8736889bb7a49dac1d7f4ba9d356784ca",
   "playground/174_scene_table_gpu_bins_pass/cpp/shaders/cull.comp": "295e85368ffe76f90e0bbfe2d9914bba8b484295331638dcbdb3e2756773e016",
-  "playground/174_scene_table_gpu_bins_pass/cpp/shaders/misc.glsl": "8637e985817eff60004b0480c51771b52a8d7b580a1493aa96e27e8bd5cd1f39",
-  "playground/174_scene_table_gpu_bins_pass/cpp/CMakeLists.txt": "1af11664e7bc5d3307d69b09e52fe40c061831486b4b829fc3c2db418a469375",
-  "playground/174_scene_table_gpu_bins_pass/cpp/build_tool.bat": "f3c51a18ac74c509a35f5b94aba136a7e3370a47e705f60c43712a66244d0689",
-  "playground/174_scene_table_gpu_bins_pass/scripts/table_export.py": "837ea387b41845e0a072382f691956fced1c205a48f6aae7d5f83bf20fb15ead"
- }
+  "playground/174_scene_table_gpu_bins_pass/cpp/shaders/misc.glsl": "267df78e45bd3f1fe05645323829bee779cba333779f74ec612faf7aa90e3d1a",
+  "playground/174_scene_table_gpu_bins_pass/cpp/CMakeLists.txt": "0ee3686d7bfb9d042c64e6d6681202c0a050c4051110fbc0bad90b6a154c5dbe",
+  "playground/174_scene_table_gpu_bins_pass/cpp/build_tool.bat": "058e36d37fc762e78ea99e7971a1ec75d6126533a8c929a3546a80916c845236",
+  "playground/174_scene_table_gpu_bins_pass/scripts/table_export.py": "71abbe80fe71ac69d5a327e9b1a16c925b840ff79f46a0e81c0f85ccf1aac310"
+ },
+ "gated_arm": "t147_gpu",
+ "reference_arm": "t145",
+ "host_bins_arm": "t147",
+ "oracle_arm": "t147_oracle"
 }

@@ -1,6 +1,7 @@
 """
-Idea 173 (copy of 168) (scene stored tables): the arithmetic of the flow, pure Python (no GPU, no random numbers). The table arms
-t145 and t147 are gated one by one; the reported arms, the conditional wording and the full-run projection live here too.
+Idea 174 (scene stored tables with the GPU bin test): the arithmetic of the flow, pure Python (no GPU, no random numbers).
+The gated arm t147_gpu is judged per scene size (one verdict unit per size); the worth-it sentences, the reported arms,
+the conditional wording and the full-run projection live here too.
 
 Bootstrap: counter-based (sha256 of a key), so the same resamples come out on every run (as idea 166's flow_math).
 Tested by tests/test_gate_math.py, tests/test_table_arms.py and tests/test_estimate.py.
@@ -93,19 +94,26 @@ def seed_cells(per_seed: Dict[int, Sequence[float]], resamples: int, seed: int, 
             "worst_hi": max(r["hi"] for r in rows.values())}
 
 
-def arm_row(arm: str, by_size: Dict[str, Dict[str, Dict[str, Any]]]) -> Dict[str, Any]:
-    """One gate row per cache arm. by_size[size][base] = the output of seed_cells for this arm against that base.
-    The row carries the worst case over the sizes: the gate needs every size, so the worst size decides."""
-    row: Dict[str, Any] = {"unit": arm, "sizes": sorted(by_size)}
-    for base, key in (("draw_all", "draw_all"), ("obj_frustum", "obj_frustum")):
-        meds = [by_size[s][base]["worst_median"] for s in by_size if base in by_size[s]]
-        his = [by_size[s][base]["worst_hi"] for s in by_size if base in by_size[s]]
-        if not meds:
-            raise ValueError(f"{arm}: no ratio against {base}")
-        row[f"med_{key}"] = max(meds)
-        row[f"hi_{key}"] = max(his)
-    row["sizes_measured"] = len(by_size)
+def size_gate_row(size: str, cells: Dict[str, Dict[str, Any]]) -> Dict[str, Any]:
+    """One verdict unit of the gate: a scene size. cells[base] = seed_cells of the gated arm against that base (walk-through
+    mix): the worst seed's median and its upper end. The gate needs both bases at this size; a missing one raises."""
+    row: Dict[str, Any] = {"unit": size}
+    for base in ("draw_all", "obj_frustum"):
+        if base not in cells or cells[base] is None:
+            raise ValueError(f"{size}: no ratio against {base}")
+        row[f"med_{base}"] = float(cells[base]["worst_median"])
+        row[f"hi_{base}"] = float(cells[base]["worst_hi"])
     return row
+
+
+def worth_sentence(size: str, median: float) -> str:
+    """One plain sentence per size: the gated arm against the stored table alone (t145). Percentages of the frame."""
+    if not median > 0:
+        raise ValueError(f"{size}: the ratio must be positive")
+    if median < 1.0:
+        return f"{size}: faster than the table alone by {100.0 * (1.0 - median):.1f} %."
+    return (f"{size}: slower than the table alone by {100.0 * (median - 1.0):.1f} %: "
+            "the pass costs more than the bins save.")
 
 
 def aa_check(ratios_by_size: Dict[str, Sequence[float]], resamples: int, seed: int, max_error: float,
@@ -246,7 +254,7 @@ def parse_scene_ms(text: str) -> Dict[str, float]:
     return {"setup_ms": s, "rounds_ms": r, "stats_ms": t}
 
 
-# -- the table arms (idea 173 (copy of 168)) ------------------------------------------------------------------------------------
+# -- the table arms (idea 174: the gated arm t147_gpu and its reference arms) -----------------------------------------------
 
 # Idea 166's recorded triangle totals of the three scene sizes. A quick run builds S10 only; the projection of the full
 # run takes the other sizes from here, never from a size the run did not build (the quick run's KeyError of idea 167).
@@ -267,19 +275,6 @@ def check_estimate(minutes: float, limit: float) -> None:
         raise ValueError(f"estimate {minutes} is not positive")
     if minutes > limit:
         raise ValueError(f"estimate {minutes:.1f} minutes is over the {limit:.0f} minute limit")
-
-
-def gate_text_verdicts(rows: Sequence[Dict[str, Any]], criteria_pass: Any) -> List[Dict[str, Any]]:
-    """One verdict per table arm (its own verdict unit): PASS when criteria_pass(row) holds (the gate's own criteria)."""
-    return [{"unit": r["unit"], "verdict": "PASS" if criteria_pass(r) else "FAIL"} for r in rows]
-
-
-def gated_arm(passing: Sequence[str], speed: Dict[str, float], fallback: str) -> str:
-    """The gated arm for the reported-arms file: the fastest passing table arm (smallest worst median against obj_frustum);
-    the fallback (t145) when none passes. Never a baseline: the caller passes table arms only."""
-    if not passing:
-        return fallback
-    return min(passing, key=lambda a: (speed[a], a))
 
 
 def cell_wording(row: Dict[str, Any]) -> str:
