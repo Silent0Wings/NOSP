@@ -130,10 +130,12 @@ uniform sampler2DShadow sunMap;
 uniform vec3 sunDir;     // unit, towards the sun
 uniform int shadowOn;    // 0: the lookup is skipped (self-check only)
 uniform float bias;      // constant depth bias
+#ifdef SHADE_MASK
+uniform vec3 eye;        // bias check only: the camera position
+#endif
 out vec4 colour;
 void main() {
     vec3 n = normalize(cross(dFdx(wPos), dFdy(wPos)));
-    float lambert = abs(dot(n, sunDir));
     float lit = 1.0;
     if (shadowOn != 0) {
         vec3 p = sunPos.xyz / sunPos.w * 0.5 + 0.5;
@@ -141,6 +143,13 @@ void main() {
         if (all(greaterThanEqual(p.xy, vec2(0.0))) && all(lessThanEqual(p.xy, vec2(1.0))))
             lit = texture(sunMap, vec3(p.xy, p.z - bias));
     }
+#ifdef SHADE_MASK
+    // Bias check mask: r = lit by the sun map, g = the visible side faces the sun (the normal turned to the eye).
+    if (dot(n, eye - wPos) < 0.0) n = -n;
+    colour = vec4(lit, max(dot(n, sunDir), 0.0), 0.0, 1.0);
+#else
+    float lambert = abs(dot(n, sunDir));
     colour = vec4(vec3(0.15 + 0.85 * lambert * lit), 1.0);
+#endif
 }
 #endif
