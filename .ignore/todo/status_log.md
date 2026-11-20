@@ -343,3 +343,17 @@ onion pre-check, the table variant of 154 (pre-check), completing 158, the run-q
 **Running now:** no run. One worker (idea 168's scene arms).
 
 **Waits for the owner:** whether idea 171 runs as the corrected caches without retraining.
+
+## 2026-11-19 20:31 (machine clock)
+
+**Idea 171, the corrected visibility caches in the real scene: full run PASS 3 of 3, clean, GRADUATED** (valid record; 13 minutes against an estimate of 20). 20 winners now.
+- The three caches are 31 % to 35 % faster than per-object frustum culling in the worst scene size (at least 9 % to 13 % at the careful end of the range) and 54 % to 58 % faster than drawing everything, at 10, 40 and 160 objects.
+- They also win on the slow, fast and in-place camera paths.
+- Missing on screen: 0.1 % to 0.4 % of visible pixels (small scene).
+- This replaces idea 167, whose pass was invalid because of a tool fault.
+
+**Idea 168 (stored tables in the scene):** quick run read; its control was not steady, and the repeat only resumed without re-timing; it is re-timed next. So far: 145's table about 19 % faster than frustum culling, 147's table with bins about 81 % slower (not results).
+
+**Running now:** nothing; 168's quick re-timing is next.
+
+**Waits for the owner:** nothing new.

@@ -412,3 +412,4 @@ open points list which rules still have no guard.
 - **From one mesh to many (2026-11-19, after idea 167's invalid pass).** A tool copied from a one-mesh tool and extended to several meshes carries a self-check with at
   least two different meshes in one scene, and a check of what each arm really puts on screen (pixels from its own draw call), not only of a list read back from a
   buffer. Without both, its timed result is not accepted.
+- **Winner 171 (2026-11-19).** `171_scene_visibility_caches_fixed` is graduated and frozen like every winner. Idea 167 is its invalid predecessor: never graduated, never quoted.

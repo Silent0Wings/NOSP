@@ -11,7 +11,7 @@ will happen. The marker `[->current<-]` shows where the session is. Updated at e
 Status: `[ ]` waiting, `[~]` running, `[x]` done, `[!]` stopped, `(todo: ...)` = the todo.md id; `(todo: pending)` = the
 todo.md entry is still to be written at the next pause.
 
-Last update: 2026-11-19 20:08 by the machine's clock (step ended: quick runs of 171 and 168 read (item 180): 171 steady, caches still 31-37 % below the frustum arm with the fault fixed; 168's control not steady (half-width 0.63 %), its quick run is repeated; a column-name fault in 168's summary fixed; committed, pushed; FULL RUN of idea 171 starts now, ESTIMATE 20 MINUTES (flow projects 11.6), stopped at 30; then 168's quick run again.)
+Last update: 2026-11-19 20:31 by the machine's clock (step ended: idea 171's FULL RUN read, recorded and GRADUATED as a clean pass (items 181, 182): 31-35 % below per-object frustum culling at every scene size; 20 winners; committed, pushed; idea 168's quick 'repeat' only resumed (30 s, same numbers): it is re-timed from the timing stage next; no run timing.)
 
 ## 1. Running now
 
@@ -50,8 +50,9 @@ Last update: 2026-11-19 20:08 by the machine's clock (step ended: quick runs of 
 - [x] audit of idea 167's wrongly hidden parts: DONE 18:59 (item 174; todo: audit-167-holes)
 - [x] cause of the order-dependent drawn list: FOUND and fixed in idea 171's copy 19:27; idea 167's PASS INVALID (item 176)
 - [x] QUICK RUNS 19:59-20:05 read (item 180): 171 steady; 168 control not steady, repeat
-- [~] **[->current<-]** RUNNING: idea 171 FULL RUN started about 20:08; ESTIMATE 20 MINUTES (81 runs; the flow projects 11.6); stopped at 30 min; then idea 168's quick run again (control must be steady before its full run) (todo: build-171-scene-fixed, build-168-scene-tables)
-- [~] idea 171: the corrected caches, NO retraining (owner, 19:37); worker finishing the build (todo: build-171-scene-fixed)
+- [x] 171 FULL RUN 20:11-20:24 (12.6 min; estimate 20): PASS 3/3, valid, CLEAN, GRADUATED (item 182); page for the new winner to build (todo: page-171)
+- [~] **[->current<-]** RUNNING: no run. NEXT: idea 168's quick run RE-TIMED from the timing stage (the queued repeat only resumed); control must be steady; then its estimate here and its full run (todo: build-168-scene-tables)
+- [x] idea 171: built, run, GRADUATED 20:31 (todo: build-171-scene-fixed)
 - [x] pages for the new winners 147, 157, 162, 164, 165: DONE 18:20: built, browser-checked (no console errors, phone width, dark), linked in the overview; not published (todo: pages-for-new-winners)
 - STANDING (owner 17:20: "conditional win is still a wining edge case in my book"): a win under a stated condition counts, the condition written beside every statement of it; scene-test variants that pass only on one path set are reported as conditional results and brought to him; the rules file and handbook get the line when no run is timing (todo: conditional-win-counts)
 - [ ] AFTER 159's run (owner's answers 14:54): (a) record its verdict; then INVESTIGATE why it is slower than the whole mesh: which part (lookup, upload, compute pass, indirect draws, CPU or GPU overhead); report to the owner; no graduation before he has read it; (b) quick mode with about 36 views for a steady control: apply to 164, then its quick run, audit and full run (--estimate-min 87); (c) the pole self-check of 164 is accepted; the 433 .bin files of winners and their inputs stay tracked (todo: investigate-159-slower-than-whole, quick-mode-more-views, accept-164-pole-test, keep-433-bins-tracked)

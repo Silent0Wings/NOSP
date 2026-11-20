@@ -99,3 +99,7 @@ The room to win is "unknown" until the quick run measures it.
   pins follow. Fix kept. Two checks added (mixed, drawn-pixel). Flow: reported arms, conditional table per cell and arm,
   projection triangles from idea 166's layouts (exact: 9174383 and 38146919; the brief's rounded 9174380 and 38146900
   differ by 3 and 19 triangles), pixel check and mixed check in the tool stage, limit status helper. Tests: 51.
+
+## Execution log
+
+- 2026-11-19 (tools/runq/record_verdict.py): full run PASS 3/3: aa_abs_error_max 0.000627, aa_halfwidth_max 0.0018, v3_med_draw_all 0.4484, v3_med_obj_frustum 0.6675, v2_med_draw_all 0.4569, v2_med_obj_frustum 0.6864. Hardware record VALID. owner_decisions item 181.

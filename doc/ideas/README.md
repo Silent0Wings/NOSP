@@ -10,13 +10,13 @@ This index covers all 165 ideas. Project overview: [root README](../../README.md
 
 | Status | Ideas |
 |---|---|
-| PASS | 49 |
+| PASS | 50 |
 | FAIL | 83 |
 | INCOMPLETE | 18 |
-| NOT RUN | 14 |
+| NOT RUN | 13 |
 | NOT IMPLEMENTED | 1 |
 
-**0 of the 150 recorded full verdicts do not currently count**: their integrity check is BROKEN, usually because the code or a binary changed after the run. Each idea's document gives the reason. They record what was measured then, and need a re-run to count again.
+**0 of the 151 recorded full verdicts do not currently count**: their integrity check is BROKEN, usually because the code or a binary changed after the run. Each idea's document gives the reason. They record what was measured then, and need a re-run to count again.
 
 - **Status** is the idea's full-run `verdict.json`. A quick smoke run proves wiring only and is never a verdict (rule 5).
 - **Verdicts are local run outputs**, read when this page was generated. A PASS or FAIL counts only with integrity OK (rule 10).
@@ -235,8 +235,8 @@ Skipping work behind visible content, with curved surfaces or a pose-to-depth-cu
 | 16 | [_configurable_onion_cache](../../playground/165_configurable_onion_cache/README.md) | Idea 160's onion cache made configurable: K anchors, zone size, an outer layer, linear or bucketed search, per-view or tour protocol, tuned on views apart from the held-out ones. | **PASS** (3/3 units), [graduated](../../winning_ideas/165_configurable_onion_cache/GRADUATION.md) | not checked | [folder](../../playground/165_configurable_onion_cache/) | [plan](../../.ignore/implementation/plan_configurable_onion_cache.md) |
 | 16 | [_real_scene_harness](../../playground/166_real_scene_harness/README.md) | A real scene for the winners: 10, 40 and 160 instanced objects (2.3, 9.2 and 38 million triangles), seeded walk-through camera paths, per-object frustum and depth-pyramid baselines, and a control. | **PASS** (3/3 units) | not checked | [folder](../../playground/166_real_scene_harness/) | [plan](../../.ignore/implementation/plan_real_scene_harness.md) |
 | 16 | [_scene_visibility_caches](../../playground/167_scene_visibility_caches/README.md) | Idea 166's scene with idea 149's table (V3), idea 160's onion (V2) and idea 165's tuned onion (4 anchors, 4 degrees), one cache per object in its own frame; the network on a miss. | **PASS** (3/3 units) | not checked | [folder](../../playground/167_scene_visibility_caches/) | [plan](../../.ignore/implementation/plan_scene_visibility_caches.md) |
-| 16 | [_scene_stored_tables](../../playground/168_scene_stored_tables/README.md) | The stored tables of winners 145 and 147 used per object inside idea 166's scene: one table per mesh, looked up with the camera in the object's own frame; no network. | Not run | not checked | [folder](../../playground/168_scene_stored_tables/) | [plan](../../.ignore/implementation/plan_scene_stored_tables.md) |
-| 17 | [_scene_visibility_caches_fixed](../../playground/171_scene_visibility_caches_fixed/README.md) | Idea 167 rebuilt with its tool fault fixed: idea 149's three per-mesh caches (v3, v2, onion4) run per object of idea 166's scene and are judged apart against per-object frustum culling and draw-everything. | Not run | not checked | [folder](../../playground/171_scene_visibility_caches_fixed/) | [plan](../../.ignore/implementation/plan_scene_visibility_caches_fixed.md) |
+| 16 | [_scene_stored_tables](../../playground/168_scene_stored_tables/README.md) | The stored tables of winners 145 and 147 used per object inside idea 166's scene: one table per mesh, looked up with the camera in the object's own frame; no network. | Not run (smoke: INCOMPLETE) | not checked | [folder](../../playground/168_scene_stored_tables/) | [plan](../../.ignore/implementation/plan_scene_stored_tables.md) |
+| 17 | [_scene_visibility_caches_fixed](../../playground/171_scene_visibility_caches_fixed/README.md) | Idea 167 rebuilt with its tool fault fixed: idea 149's three per-mesh caches (v3, v2, onion4) run per object of idea 166's scene and are judged apart against per-object frustum culling and draw-everything. | **PASS** (3/3 units), [graduated](../../winning_ideas/171_scene_visibility_caches_fixed/GRADUATION.md) | not checked | [folder](../../playground/171_scene_visibility_caches_fixed/) | [plan](../../.ignore/implementation/plan_scene_visibility_caches_fixed.md) |
 | 15 | [_part_lod_table](../../playground/159_part_lod_table/README.md) | Idea 154's level of detail per part taken from a table by camera region, as idea 145 stores answers, with no network at run time. | **FAIL** | not checked | [folder](../../playground/159_part_lod_table/) | [plan](../../.ignore/implementation/plan_part_lod_table.md) |
 | 16 | [_table_normal_bins_gpu](../../playground/161_table_normal_bins_gpu/README.md) | Idea 147's table plus normal bins with the row lookup, the bin test and the draw commands all done on the GPU; the CPU only starts the frame. | Not implemented | not checked | [folder](../../playground/161_table_normal_bins_gpu/) | [plan](../../.ignore/implementation/plan_table_normal_bins_gpu.md) |
 

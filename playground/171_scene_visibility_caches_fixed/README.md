@@ -4,7 +4,7 @@
 
 **Abstract:** Idea 167's pass was invalid: its cull pass read another mesh's part table for every object. This variant is the same test with that buffer bound per object, a self-check that runs different meshes together (0 differing object-frames; 1,779 with the fix removed), and a check of what each cache arm really puts on screen. Idea 149's networks are used as they are; nothing is trained (owner: corrected caches, no retraining). Same gate as idea 167. Idea 167 and the winners are not changed.
 
-**Current status:** **Not run**: the flow exists, and it has no full or quick verdict.
+**Current status:** **PASS** (3/3 units, full run 2026-11-20).
 
 **Integrity check (2026-11-09):** not checked
 
@@ -25,9 +25,10 @@ Decided by `GateSpec`: **any** `cache arm`, minimum 3 unit(s).
 
 Baseline: per-object frustum culling (obj_frustum, the strongest of the baselines at every size) and draw everything (draw_all), same tool, same device path, every cost of the cache inside the timed frame.
 
-Note: Gate from the owner's scene-test answers (owner_decisions items 159 (o), 161-167, 172, 176, 177): per cache arm, whole frame time below per-object frustum culling AND below draw-everything at S10, S40 and S160 on the walk-through mix, worst of 3 seeds, CI upper below 1; wrongly hidden parts and pixels reported only. BUILT 2026-11-19, checked by the main session (51 tests, integrity OK, tool hash equal to the pin; mixed-mesh check 0 differing; on-screen check on the small scene: 0.1 to 0.4 % of visible pixels wrongly hidden); NOT RUN.
+Note: Gate from the owner's scene-test answers (owner_decisions items 159 (o), 161-167, 172, 176, 177): per cache arm, whole frame time below per-object frustum culling AND below draw-everything at S10, S40 and S160 on the walk-through mix, worst of 3 seeds, CI upper below 1; wrongly hidden parts and pixels reported only. BUILT 2026-11-19, checked by the main session (51 tests, integrity OK, tool hash equal to the pin; mixed-mesh check 0 differing; on-screen check on the small scene: 0.1 to 0.4 % of visible pixels wrongly hidden); NOT RUN; PASS 2026-11-19 (full run, hardware record VALID), 3/3: aa_abs_error_max 0.000627, aa_halfwidth_max 0.0018, v3_med_draw_all 0.4484, v3_med_obj_frustum 0.6675, v2_med_draw_all 0.4569, v2_med_obj_frustum 0.6864 (owner_decisions item 181).
 
 - **Folder:** [`playground/171_scene_visibility_caches_fixed/`](./)
+- **Graduated:** [`winning_ideas/171_scene_visibility_caches_fixed/`](../../winning_ideas/171_scene_visibility_caches_fixed/GRADUATION.md), a frozen copy with its full-run data
 - **Flow:** [`scripts/run_flow.py`](./scripts/run_flow.py)
 - **Plan:** [`plan_scene_visibility_caches_fixed.md`](../../.ignore/implementation/plan_scene_visibility_caches_fixed.md)
 - **Backlog:** `build-171-scene-fixed` in `.ignore/todo/todo.md`
