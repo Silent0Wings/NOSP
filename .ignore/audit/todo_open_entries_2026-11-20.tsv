@@ -1,0 +1,74 @@
+line	id	state	confidence	evidence	note
+29	learned-impostor-visibility	AT REST	high	owner_inbox impostor-after-precheck, answered 2026-11-19 12:34 "Rest it"; .ignore/audit/precheck_impostor_2026-11-19.md	none
+30	babylon-node-pruning-page	DONE	high	owner_decisions item 119; .dsh/artifacts/nosp-134-136-node-pruning/ exists	none
+37	live-cache-anchored-onion-variant	AT REST	medium	catalog 158 gate_note: quick run 6.2x slower than whole mesh, 0 % hits, no room (queue line 169)	built as 158 and rested by the no-room rule
+43	owner-gated-entries-grouped-mcq	DONE	high	owner_decisions item 139; queue line 237 "all 11 topics answered and worked through"	topics 08, 10, 11 still open as their own entries (146, 148, 149)
+49	part-lod-margin-variant	AT REST	high	queue line 195: idea 154 AT REST (owner 2026-11-18 "rest 154"); catalog 154	none
+54	gpu-infer-rerun-109	AT REST	high	queue line 194: idea 150 (109 with GPU network) AT REST, owner 2026-11-18 14:40	none
+58	gpu-infer-rerun-124	AT REST	high	queue line 195: idea 154 AT REST; table variant 159 later AT REST (catalog 159)	none
+62	quick-runs-first-then-audit	STANDING RULE	medium	owner order 2026-11-18 in queue.md "ORDER NOW" and the goal; not located in playground/PLAYGROUND_RULES.md (not checked)	rule, nothing to do
+63	workflow-map-file	DONE	high	doc/workflow/WORKFLOW.md exists (17 sections, ten chapters); owner_inbox handbook-fact-review DONE 2026-11-19	line-by-line review done
+64	handbook-gaps-enforcement	DONE	high	queue line 225 (rules section 15 written); owner_inbox review-findings-tools answered 2026-11-19 "all four"	none
+65	owner-answers-after-quick-audit	DONE	medium	catalog: 147, 146, 157, 149, 160 graduated; 129 and 131 AT REST; 159 new idea later AT REST; queue lines 178-185	medium only: ticking needs the main session to confirm item (3) of the answers
+66	adaptive-onion-fault-density	DONE	high	built as idea 165; owner_inbox graduate-165 answered "Re-run quiet, then graduate"; winners list (queue line 81 area)	none
+72	patch-order-guard-report-first	WAITS FOR OWNER	high	owner_inbox review-guard-report-patch (open, 2026-11-20 03:32); patch in .ignore/patches/guard_report_2026-11-19/	Q: apply the guard-report patch now? [yes] [no] [show changes first]
+97	after-scene-combine	WAITS FOR OWNER	high	queue line 62: idea 175 built and checked (item 205), quick and full run wait for owner; final_report_2026-11-20 "waits for the owner" item 1	Q: is the machine free for idea 175's quick run? [yes, start] [not yet]
+117	shared-code-one-at-a-time	WAITS FOR OWNER	high	owner_inbox review-guard-report-patch (open); guard report prepared, not applied (queue line 28)	same question as 72; later patches wait for his review of each
+146	topic-08-gate-rules-new-ideas	WAITS FOR OWNER	high	queue line 156: tie-outcome change in shared code waits for owner review; owner_inbox topic 08 answer	Q: tie-outcome change (CI spans 1) for new gates: [apply now] [show patch first] [not now]
+148	topic-10-one-review-sitting	WAITS FOR OWNER	high	owner_inbox snapshot-sitting-when answered "Later, I will say when"; final_report_2026-11-20 item 2	Q: when is the snapshot review sitting (about 30 min)? [say a date] [later]
+149	topic-11-owner-checklist	WAITS FOR OWNER	medium	queue line 31: RenderDoc checklist and Intel 155U runs are the owner's hands; final_report_2026-11-20 item 3	Q: do the 12 hands-on checks now? [yes, checklist] [later]
+163	full-run-159-distance-gate	AT REST	high	catalog 159: full run FAIL 2026-11-19 (25/55/47 % of views under 40 dB); owner "rest the level-of-detail line" items 161-163	none
+169	idea-161-owner-asked-cost	AT REST	high	owner_inbox idea-161-after-precheck answered 2026-11-18 21:31 "Rest it"	none
+173	tree-baseline-146	DONE	high	catalog 146: box-tree baseline added, full run PASS 3/3 (ratios vs tree 0.33 / 0.29 / 0.19); owner_decisions item 136; 146 graduated	none
+174	quick-control-148	DONE	medium	queue line 166: 148 quick PASS after control fix; catalog 148 full run INCOMPLETE is a separate record	only the quick-control fix is closed; the 148 full run stays INCOMPLETE on record
+175	quick-mesh-155	AT REST	high	queue line 167 quick PASS on T100k_3; queue line 87 full run FAIL 0/3 under standard gate, "at rest"; owner_inbox gate-155 answered	none
+178	gate-156-measurement	AT REST	high	owner_inbox structure-family-after-156 answered 2026-11-18 21:20 "Rest the whole family"; catalog 156	none
+179	part-lod-table-variant	AT REST	high	catalog 159 AT REST 2026-11-19 (owner items 161-163)	none
+180	standard-gate-authorised	STANDING RULE	high	owner_decisions items 138 and 140; queue line 180-ish answer 2026-11-18 14:50; playground rules section 17 per brief	rule for new ideas, nothing to do
+182	unattended-run-limits	STANDING RULE	high	owner answer 2026-11-18 15:00; limits built into tools/runq (owner_inbox "all four" answered 2026-11-19)	rule, nothing to do
+183	table-normal-bins-all-gpu	AT REST	high	owner_inbox idea-161-after-precheck "Rest it" 2026-11-18; catalog 161 AT REST	none
+185	docs-sweep-followups	WAITS FOR OWNER	medium	owner_inbox topic9-leftovers answered 2026-11-19: "Leave 32 and 36 closed; the other points for a later sitting"; open sub-tasks lines 186-193	Q: the open doc points (rule conflicts, stale comments, benchmark folders, provisional gates): [decide now] [later sitting]
+194	root-bvh-practical	OPEN, NEEDS A TIMED RUN	medium	75 and 81 graduated (winners list); 82 FAIL 17/20 (item 651 area); 83, 84, 85 declared, no result recorded; 85 INCOMPLETE twice	open sub-tasks lines 195-199 (new-idea-baseline-rules and others); 85 re-time is the next step
+244	beam-labels-for-recursive	UNCLEAR	low	id 146 now a winner; no beam-label folder in playground/; idea 42 result not checked	renumber needed; owner's intent unclear
+248	occlusion-node-lod-below-root	OPEN, NEEDS A TIMED RUN	low	idea 102 FAIL 0/3 (catalog); id 145 now taken by a winner; no below-root folder found	needs a new id and a build before any run
+252	near-miss-retest-and-gate-v2	AT REST	medium	14 near-miss audits all DROP (owner_decisions item 117; queue line 268); gate v2 loss guard frozen item 68	gate-v2-backtest sub-task (lines 254) not checked
+265	inference-fast-kit	OPEN, ENGINE OR SHARED CODE	medium	no shared fast-inference kit in playground/_shared or tools/; .ignore/implementation/inference_audit_2026-11-16.md exists	needs owner OK (engine and shared code)
+285	model-warmup-then-table	OPEN, NEEDS A TIMED RUN	medium	ideas 137 and 138 not in catalog.json; prerequisite idea 114 not built (catalog 114 PROPOSED)	new folders, build, then gate run
+286	thermal-pause-resume	OPEN, ENGINE OR SHARED CODE	medium	cooldown exists: tools/runq/lanes.py and playground/_shared/thermal.py; stage pauses and draw-chunk guard not found	touches shared run path; owner OK first
+288	current-work-2026-11-15	SUPERSEDED	medium	superseded by final_report_2026-11-19.md and final_report_2026-11-20.md ("every queue line is run, at rest, or waiting")	sub-tasks cw-* closed or at rest; 127 and 132 INCOMPLETE have no later decision on record
+298	occlusion-gpu-driven-culling	OPEN, NEEDS A TIMED RUN	medium	catalog 123: not coded as a GPU tool; 2026-11-18 flow changed in place (one GPU batch per mesh and seed), not run	build in build-variants/x123, then quick and full
+302	occlusion-live-cache-rebuilt	DONE	high	idea 125 PASS 3/3 2026-11-17 (owner_decisions item 101); winner in winners list, folder frozen	none
+316	free-view-predictive-masks	AT REST	high	queue line 171: owner "Rest both, no variants" (126 and 153); catalog 126 note (usable on about 0.2 % of frames)	none
+322	structure-bucket-onion	AT REST	high	catalog 133 AT REST (owner 2026-11-18, item 138 "Rest the whole family"); idea 156 at most 0.34 % room	none
+327	onion-anchor-gating	AT REST	high	catalog 131 AT REST 2026-11-18 (owner): cache hit rates 41 %, 4 %, 0 % against about 50 % needed	gate wording reword proposal left unanswered; no effect
+337	onion-adoption-candidates	AT REST	medium	conditional entry: activates only if 127, 131 or 132 PASSES; 127 INCOMPLETE, 131 AT REST, 132 INCOMPLETE (catalog)	condition not met, nothing to code
+350	occlusion-node-pruning-usable	OPEN, NEEDS A TIMED RUN	low	134, 135, 136 PASS (catalog); usable rule fired in 136 (owner_decisions item 57); family re-runs 103, 114, 115, 123 not recorded	re-runs on 136's networks are the open part
+360	direction-keyed-structure-swap	AT REST	medium	queue line 83 lists 128 AT REST; catalog 128 "coded and audited, not built or run"	AT REST from the queue list, not a dated owner item
+367	no-model-ablation-arms	OPEN, NEEDS A TIMED RUN	low	audit .ignore/audit/audit_2026-11-15_060923.md; arms not added to 103-105 or others (not checked)	arms first (code), then each idea's full run
+372	failure-breakdown-standard	WAITS FOR OWNER	high	queue lines 247, 94; helper tools/runq/breakdown.py built (140 tests); seven shared-code sub-tasks wait	open: phase-timing-contract, optimal-form-checklist, fail-breakdown-section, guard-report, no-measurable-difference, usable-network-list, fail-cause-field
+380	failure-audit-successors	WAITS FOR OWNER	medium	owner_inbox probes-104b-105b "at rest; say if you want"; catalog-level sub-tasks 109b-light-shells, 121b-tree-ordered-ranges open (lines 388, 391)	Q: run the headroom probes 104b and 105b, or rest them? [rest] [run 104b on one mesh] [run both]
+399	prerun-audit-cleanup	OPEN, NEEDS A TIMED RUN	medium	catalog: 103, 105, 115, 116, 117, 123 not run or blocked; the upstream blocker (100 seed 1337) is fixed in 136 (item 57)	mechanical fixes first (untimed), then runs
+423	multi-mesh-reruns	WAITS FOR OWNER	medium	owner_decisions 2026-11-13 "TODO only, confirmed before any work"; about 40 open multi-mesh-rerun sub-tasks (lines 457-497)	Q: start about 40 timed multi-mesh reruns, one at a time, or keep as todo? [keep todo] [start after queue] [start with top 5]
+522	nosp-app-link-failure	OPEN, ENGINE OR SHARED CODE	medium	header inline definition named in entry (ReportExporter.hpp, since renamed); not verified fixed; src/ and include/ are engine	needs owner OK; small
+523	orbit-allocation-guard	OPEN, ENGINE OR SHARED CODE	low	tools/bench/collect_gate_inputs.py references a zero-alloc CTest only; no orbit-rig guard found (not searched widely)	needs owner OK; small to medium
+574	mesh-and-baseline-diversity	WAITS FOR OWNER	low	9-mesh panels in winners 168, 171, 174; baseline-panel rule still open (sub-task line 578) and tied to topic-08 shared-code change	Q: same as topic 08 (baseline panel for new gates)
+579	session-2026-11-08-decisions	DONE	medium	owner_decisions rounds 8-11 recorded; .ignore/audit/audit_onion_2026-11-08.md exists	record entry only
+903	playground-fake-data-purge	UNCLEAR	low	catalog shows voided verdicts for 15 and 16 (rule 9); plan file linked; remaining "ideas not yet checked" not counted	needs a count of unchecked ideas
+1560	hierarchical-collector-integration	UNCLEAR	low	src/tools/DatagenMain.cpp has --hier (NOSPHIE label tree); BatchDataCollector.cpp references HierarchicalLabeler (4 hits); no full-orbit run checked	check one full-orbit output file (untimed)
+1974	oriented-bsp-builder	UNCLEAR	low	include/nosp/spatial/OrientedBSPBuilder.hpp and src/spatial/OrientedBSPBuilder.cpp exist; spec decision file not checked	status of the implementation not verified
+2251	onnxruntime-runtime-bridge	OPEN, ENGINE OR SHARED CODE	medium	src/neural/OnnxRuntimeBridge.cpp exists; entry says 2 owner-marked steps open	engine code: owner OK first
+2445	renderdoc-capture-validation	WAITS FOR OWNER	high	no validated capture per backend (entry); RenderDoc capture needs the owner's hands (final_report_2026-11-20 item 3)	Q: capture one RenderDoc file per backend yourself, or drop the entry? [capture] [drop]
+2454	ablation-study-matrix	OPEN, NEEDS A TIMED RUN	low	entry: code coded and audited, NOT run; next step is a run sub-entry	a flow or training run (GPU), not timed
+2471	automated-report-exporter	UNCLEAR	low	implemented as AutomatedReportExporter (.hpp/.cpp per entry); plan stage items not read in full	needs the plan file read
+2743	test-suite-load-flakiness	OPEN, UNTIMED	medium	entry: asserts a 350 ms wall-clock budget (test_split_constrained_builder.cpp:973), std::system on a probed path (test_batch_data_collector.cpp:616)	small test edits; check one ctest run (not timed)
+3015	ci-workflow-minimal	WAITS FOR OWNER	medium	entry: workflow YAML coded, NOT run; owner rule "local CI only" (memory) skips the GitHub CI check	Q: keep the coded CI workflow files for later, or drop them? [keep] [drop]
+3196	headroom-ceiling-precheck	WAITS FOR OWNER	medium	entry: box open until pipeline_e2e exists and passes; pipeline_e2e blocked by section-i closure gate (4095)	same owner review sitting as 148
+3359	orbit-generator-reconciliation	OPEN, ENGINE OR SHARED CODE	low	camera module quaternion and sampler changes not verified; touches camera code	needs owner OK
+3561	split-gallery-viewer	OPEN, ENGINE OR SHARED CODE	low	example E07 of pipeline-stage-examples; depends on 3930 framework	needs owner OK; visual check later
+3930	example-step-player-framework	OPEN, ENGINE OR SHARED CODE	medium	entry: parents tick only after closure gate tick-pass (4095); framework not built per entry	shared example machinery; owner OK
+3962	pipeline-stage-examples	WAITS FOR OWNER	medium	entry: blocked by section-i-examples-closure-gate; 2 E08 steps failed 2026-11-03	same review sitting as 148
+4057	example-hud-overlay-layout	OPEN, ENGINE OR SHARED CODE	low	entry tagged "needs human supervision"; HUD layout code in examples	needs owner OK and a visual check
+4095	section-i-examples-closure-gate	WAITS FOR OWNER	high	entry: "IMPOSSIBLE: remaining rows need a human to view the snapshots"	Q: when is the snapshot review sitting? (same as 148)
+4164	hud-overlay-rects-single-source	OPEN, ENGINE OR SHARED CODE	low	entry: E02 inset drawn at raw+84 but declared at raw+92 (two code paths)	needs owner OK; small
+4249	candidate-sweep-model-unexplained-fail	AT REST	medium	entry: capture needs the flake to recur; 2026-11-04 audit "IMPOSSIBLE"; no owner decision on record	not an owner rest; nothing to do until it recurs
+4515	runtime-latency-zero-alloc-bridge	OPEN, ENGINE OR SHARED CODE	medium	src/neural/OnnxRuntimeBridge.cpp exists; DynamicPartitionController, SpatialIndex changes not verified	large; owner OK; timed parts after
