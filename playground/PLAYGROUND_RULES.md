@@ -425,3 +425,6 @@ open points list which rules still have no guard.
   `playground/_shared/phase_timing.py` is accepted; new ideas may use it. (3) New ideas that publish networks write a list of usable networks per mesh and seed; an idea
   that reuses them reads the list. (4) A third outcome, 'no measurable difference' (the range spans 1 inside the control's own noise), is wanted for NEW ideas only; it
   takes effect when its shared-code patch has been shown to the owner and applied; until then such a result is a FAIL whose summary says 'tie'.
+- **Ties (owner, 2026-11-20).** The 'no measurable difference' outcome is ON HOLD: its shared-code patch (`.ignore/patches/tie_outcome_2026-11-20/`) is prepared and not
+  applied, because it would mark 36 recorded verdicts, four winners among them, as from older code. Until the owner says otherwise a result whose range spans 1 inside the
+  control's own noise is a FAIL, and its summary carries the line 'tie: within the control's noise'.
