@@ -8,9 +8,9 @@
   "summary": "the catalog's one-line description + the first sentence of the abstract"
  },
  "counts": {
-  "ideas": 164,
+  "ideas": 165,
   "roots": 51,
-  "variant_edges": 131,
+  "variant_edges": 134,
   "builds_on_edges": 99
  },
  "roots": [
@@ -3276,7 +3276,8 @@
    "children": [
     "160_gpu_visibility_onion_cache",
     "163_gpu_visibility_jumpy_camera",
-    "167_scene_visibility_caches"
+    "167_scene_visibility_caches",
+    "171_scene_visibility_caches_fixed"
    ]
   },
   {
@@ -3599,7 +3600,8 @@
    ],
    "children": [
     "167_scene_visibility_caches",
-    "168_scene_stored_tables"
+    "168_scene_stored_tables",
+    "171_scene_visibility_caches_fixed"
    ]
   },
   {
@@ -3623,7 +3625,9 @@
    "backlog": [
     "build-167-scene-caches"
    ],
-   "children": []
+   "children": [
+    "171_scene_visibility_caches_fixed"
+   ]
   },
   {
    "id": "168_scene_stored_tables",
@@ -3644,6 +3648,28 @@
    ],
    "backlog": [
     "build-168-scene-tables"
+   ],
+   "children": []
+  },
+  {
+   "id": "171_scene_visibility_caches_fixed",
+   "number": 171,
+   "family": "culling",
+   "summary": "Idea 167 rebuilt with its tool fault fixed: idea 149's three per-mesh caches (v3, v2, onion4) run per object of idea 166's scene and are judged apart against per-object frustum culling and draw-everything. Idea 167's pass was invalid: its cull pass read another mesh's part table for every object.",
+   "parent": "167_scene_visibility_caches",
+   "parent_source": "one_line",
+   "parents": [
+    "167_scene_visibility_caches",
+    "149_gpu_resident_visibility",
+    "166_real_scene_harness"
+   ],
+   "builds_on": [],
+   "status": "not run",
+   "plans": [
+    "plan_scene_visibility_caches_fixed.md"
+   ],
+   "backlog": [
+    "build-171-scene-fixed"
    ],
    "children": []
   }
@@ -4798,6 +4824,21 @@
    "from": "167_scene_visibility_caches",
    "to": "168_scene_stored_tables",
    "kind": "builds_on"
+  },
+  {
+   "from": "167_scene_visibility_caches",
+   "to": "171_scene_visibility_caches_fixed",
+   "kind": "variant"
+  },
+  {
+   "from": "149_gpu_resident_visibility",
+   "to": "171_scene_visibility_caches_fixed",
+   "kind": "variant"
+  },
+  {
+   "from": "166_real_scene_harness",
+   "to": "171_scene_visibility_caches_fixed",
+   "kind": "variant"
   }
  ]
 }
