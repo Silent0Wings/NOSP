@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Scene shadow tables</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div id="app">
+  <main class="side" id="side">
+    <div class="side-head">
+      <span class="tag">Winner 169 · one far sun, many objects</span>
+      <button type="button" class="btn-small" id="themeBtn" title="Switch between the dark and the light theme (remembered).">Light</button>
+    </div>
+    <h1>Under one far sun, each object keeps a short list of the parts the sun can see, and only those are drawn into the shadow map.</h1>
+
+    <section class="headlines" id="headlines" aria-label="Headline results of winner 169"></section>
+
+    <section class="tour" aria-live="polite">
+      <div class="tour-steps" id="stepDots" aria-hidden="true">
+        <span class="tour-dot on">1</span><span class="tour-dot">2</span><span class="tour-dot">3</span>
+      </div>
+      <h2 id="stepTitle"></h2>
+      <p id="stepText"></p>
+      <p class="tour-try">Use the switch below the scene, and drag the scene to turn the view.</p>
+      <div class="tour-nav">
+        <button type="button" class="btn-big" id="backBtn" title="Previous step of the guide.">← Back</button>
+        <button type="button" class="btn-big btn-primary" id="nextBtn" title="Next step of the guide.">Next →</button>
+      </div>
+    </section>
+
+    <details class="details" id="details">
+      <summary title="Open or close the table per scene size, the gate, the conditions and the limits.">Details: table, gate, conditions and limits</summary>
+      <div id="detailsBody"></div>
+    </details>
+
+    <p class="illus">The 3D scene is an illustration. The numbers are the recorded measurements of the idea's own tool.</p>
+  </main>
+
+  <div class="stage" id="stage">
+    <canvas id="renderCanvas" touch-action="none"></canvas>
+
+    <div class="hud" id="hud">
+      <div class="hud-tag">Illustration</div>
+      <div class="hud-count"><span class="hud-label">Objects</span> <strong id="hudObjects">-</strong></div>
+      <div class="hud-count"><span class="hud-label">Parts</span> <span class="hud-of">drawn into the shadow map:</span> <strong id="hudParts">-</strong> <span class="hud-of">of <span id="hudPartsOf">-</span></span></div>
+      <div class="hud-bar"><span id="hudBar"></span></div>
+      <div class="hud-count"><span class="hud-label">Skipped</span> <span class="hud-of">(the sun cannot see them)</span> <strong id="hudSkipped">-</strong></div>
+      <div class="hud-row" id="hudSun">Sun</div>
+      <div class="hud-row hud-table" id="hudTable">
+        <span id="hudRow">Table row</span>
+      </div>
+      <div class="legend" aria-label="Colours of the parts">
+        <div><span class="sw sw-drawn"></span>Blue: drawn into the shadow map</div>
+        <div><span class="sw sw-skipped"></span>Grey: skipped (the sun cannot see it)</div>
+      </div>
+    </div>
+
+    <div class="dock" id="dock">
+      <div class="dock-slide">
+        <label class="slide-label" for="sunAz">Direction</label>
+        <input type="range" id="sunAz" min="0" max="359" value="215" title="Turn the sun around the grid. Pauses the slow day.">
+      </div>
+      <div class="dock-slide">
+        <label class="slide-label" for="sunEl">Height</label>
+        <input type="range" id="sunEl" min="10" max="85" value="45" title="Raise or lower the sun. Pauses the slow day.">
+      </div>
+      <div class="dock-row">
+        <button type="button" class="btn-big" id="playBtn" aria-pressed="false" title="The sun turns slowly by itself; press again to pause.">Slow day</button>
+        <div class="switch" role="group" aria-label="What is drawn into the shadow map">
+          <button type="button" data-mode="all" aria-pressed="true" title="Every part of every object is drawn into the shadow map.">All casters</button>
+          <button type="button" data-mode="table" aria-pressed="false" title="Each object draws only the parts its table says the sun can see.">Table</button>
+        </div>
+      </div>
+      <div class="dock-row">
+        <div class="switch small" role="group" aria-label="Number of objects">
+          <button type="button" data-count="10" aria-pressed="true" title="10 objects.">10 objects</button>
+          <button type="button" data-count="40" aria-pressed="false" title="40 objects.">40 objects</button>
+          <button type="button" data-count="160" aria-pressed="false" title="160 objects.">160 objects</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<script type="module" src="js/main.js"></script>
+<script src="../common/nav.js" defer></script>
+</body>
+</html>
