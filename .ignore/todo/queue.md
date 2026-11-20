@@ -11,7 +11,7 @@ will happen. The marker `[->current<-]` shows where the session is. Updated at e
 Status: `[ ]` waiting, `[~]` running, `[x]` done, `[!]` stopped, `(todo: ...)` = the todo.md id; `(todo: pending)` = the
 todo.md entry is still to be written at the next pause.
 
-Last update: 2026-11-20 01:35 by the machine's clock (step ended: idea 175 BUILT and checked by the main session (item 205): 56 tests, integrity OK, tool hash equals the pin; committed, pushed; TIMED RUNS ON HOLD (owner's programs open): idea 175's quick and full run WAIT FOR THE OWNER's word; one worker out: the read-only ray-scene pre-check.)
+Last update: 2026-11-20 02:02 by the machine's clock (step ended: ray-scene pre-check read and the owner's answer recorded (item 206): a counted run for shadow rays, idea 176, no timing; its build worker starts; idea 175 is built and WAITS for a quiet machine; timed runs on hold.)
 
 ## 1. Running now
 
@@ -69,7 +69,7 @@ Last update: 2026-11-20 01:35 by the machine's clock (step ended: idea 175 BUILT
 - [x] e. DONE 00:47: idea 173 measured, idea 174 PASS 3/3, graduated as a conditional win (item 204); page owed (todo: page-174)
 - [x] f. idea 170: AT REST, not built: the owner chose a written note (item 192; todo: build-170-scope)
 - [~] g. combined idea 175: BUILT and checked 01:35 (item 205); its quick run and full run WAIT: timed runs on hold until the owner says the machine is quiet (todo: after-scene-combine)
-- [~] h. read-only pre-check of a ray-firing scene test for the tree winners 75/81: worker out 01:35 (todo: precheck-ray-scene-tree-winners)
+- [~] h. ray scene: pre-check DONE 02:02 (item 206); owner: counted run for shadow rays = idea 176, untimed, build worker out (todo: count-176-shadow-rays)
 - STANDING: 171 is stated with both numbers (31-35 % middle, 9-13 % careful end); scene sizes stay 10 / 40 / 160 (todo: range-171-both-numbers, scene-sizes-keep-three)
 
 - [x] idea 171: built, run, GRADUATED 20:31 (todo: build-171-scene-fixed)
