@@ -1,0 +1,12 @@
+{
+ "minutes_unshrunk": 13.0,
+ "per_size_minutes": {
+  "S10": 3.2,
+  "S40": 4.0,
+  "S160": 5.8
+ },
+ "runs": 54,
+ "tool_sha256": "d8eeb4efc4d9ab2fb3bdf46f0febd3a24053a86325f190c563264a7ae6827222",
+ "fixed_s_per_run": 7.977,
+ "from": "this quick run's rates at S10 and its measured fixed cost per run, scaled by triangles (recorded for the sizes not built: {'S10': 2258561, 'S40': 9174380, 'S160': 38146900})"
+}
