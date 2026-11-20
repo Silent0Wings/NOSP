@@ -4,7 +4,7 @@
 
 **Abstract:** In the scene, winner 147's bins lost because the bin test ran on the processor for every kept object. Idea 173 measured the upper limit of moving that test off the processor: about 10 % over the table alone. This idea builds the real thing: one compute pass per frame decides, for every bin of every listed group of every kept object, whether it faces the camera, and writes the draw commands; nothing is read back and the processor does no work per bin. It can win at most that 10 %, and loses if the pass and the extra draw commands cost more. No network. Winners 168, 147 and 145 are not changed.
 
-**Current status:** **Not run**: the flow exists, and it has no full or quick verdict.
+**Current status:** **PASS** (3/3 units, full run 2026-11-20).
 
 **Integrity check (2026-11-09):** not checked
 
@@ -25,7 +25,7 @@ Decided by `GateSpec`: **every** `scene size`, minimum 3 unit(s).
 
 Baseline: draw_all and obj_frustum (the strongest per-object baseline), on the same device path, every cost inside.
 
-Note: Gate from the owner's scene-test answers (owner_decisions items 159 (o), 184 (1), 186, 196): the GPU-bins arm's whole frame below per-object frustum culling AND below draw-everything at S10, S40 and S160 on the walk-through mix, worst of 3 seeds, CI upper below 1; wrongly hidden parts reported only; reported beside it: against winner 168's table arm and against the upper limit. TOOL BUILT 2026-11-19 (GPU pass equals the host's bin test in 1.56 million decisions, identical picture; teeth shown); flow in work; NOT RUN.
+Note: Gate from the owner's scene-test answers (owner_decisions items 159 (o), 184 (1), 186, 196): the GPU-bins arm's whole frame below per-object frustum culling AND below draw-everything at S10, S40 and S160 on the walk-through mix, worst of 3 seeds, CI upper below 1; wrongly hidden parts reported only; reported beside it: against winner 168's table arm and against the upper limit. TOOL BUILT 2026-11-19 (GPU pass equals the host's bin test in 1.56 million decisions, identical picture; teeth shown); flow in work; NOT RUN; PASS 2026-11-20 (full run, hardware record VALID), 3/3: aa_abs_error_max 0.0021, aa_halfwidth_max 0.0032, gate_units_passed 3, gpu_vs_draw_all_median_S10 0.5857, gpu_vs_obj_frustum_median_S10 0.8995, gpu_vs_draw_all_median_S40 0.4252 (owner_decisions item 202).
 
 - **Folder:** [`playground/174_scene_table_gpu_bins_pass/`](./)
 - **Flow:** [`scripts/run_flow.py`](./scripts/run_flow.py)

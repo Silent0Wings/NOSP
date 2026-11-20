@@ -11,7 +11,7 @@ will happen. The marker `[->current<-]` shows where the session is. Updated at e
 Status: `[ ]` waiting, `[~]` running, `[x]` done, `[!]` stopped, `(todo: ...)` = the todo.md id; `(todo: pending)` = the
 todo.md entry is still to be written at the next pause.
 
-Last update: 2026-11-20 00:21 by the machine's clock (step ended: idea 174's quick run read (item 201): control steady; the GPU-bins arm 10 % below frustum culling but 10 % ABOVE winner 168's table arm (never a result); committed, pushed; FULL RUN of idea 174 starts now, ESTIMATE 20 MINUTES (flow projects 13), stopped at 30.)
+Last update: 2026-11-20 00:41 by the machine's clock (step ended: idea 174's FULL RUN read and recorded (items 202, 203): PASS 3/3 against frustum culling (10 / 22 / 24 %), but 12 % slower than winner 168's table at 10 objects and only 1 to 5 % faster at 40 and 160; NOT graduated, asked of the owner; committed, pushed; no run timing; idea 175's step 4 worker starts.)
 
 ## 1. Running now
 
@@ -58,7 +58,8 @@ Last update: 2026-11-20 00:21 by the machine's clock (step ended: idea 174's qui
 - [x] 169 FULL RUN 22:52-22:58 (5.9 min; estimate 10): INCOMPLETE, control at 160 objects 0.32 % off; samples lengthened (item 196)
 - [x] 169 FULL RUN (repeat) 23:23-23:31 (7.9 min; estimate 15): PASS 3/3, valid, CLEAN, GRADUATED (item 198)
 - [x] 174 QUICK RUN 00:19-00:21 read (item 201): control steady; hardware valid
-- [~] **[->current<-]** RUNNING: idea 174 FULL RUN started about 00:21; ESTIMATE 20 MINUTES (stopped at 30); a pass that is slower than winner 168's table arm goes to the owner before any graduation; then idea 175's step 4 worker (todo: variant-147-gpu-bins, after-scene-combine)
+- [x] 174 FULL RUN 00:25-00:38 (13.5 min; estimate 20): PASS 3/3, valid; graduation ASKED OF THE OWNER (slower than winner 168's table at 10 objects) (item 203)
+- [~] **[->current<-]** RUNNING: no run. Worker: idea 175 step 4 (per-arm mixed-mesh check, frame-pixel check, independence check); then its flow (todo: after-scene-combine)
 ### ORDER AFTER IDEA 168's RUN (owner's answers, multiple choice, 2026-11-19 20:48)
 
 - [x] a. DONE 20:55: 168 recorded and graduated; item 184 for the ten answers; rule written

@@ -105,3 +105,7 @@ would need a rebuild, the self-checks and a re-pin).
 
 Not done: no timing claim of any kind (no benchmark, no quick or full run, no summary). The pass's cost is unmeasured. Its size
 (about 23,500 commands per frame at S10) is a count only: whether it wins is for the timed step to decide.
+
+## Execution log
+
+- 2026-11-20 (tools/runq/record_verdict.py): full run PASS 3/3: aa_abs_error_max 0.0021, aa_halfwidth_max 0.0032, gate_units_passed 3, gpu_vs_draw_all_median_S10 0.5857, gpu_vs_obj_frustum_median_S10 0.8995, gpu_vs_draw_all_median_S40 0.4252. Hardware record VALID. owner_decisions item 202.

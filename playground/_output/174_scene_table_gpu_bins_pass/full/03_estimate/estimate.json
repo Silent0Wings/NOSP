@@ -1,0 +1,24 @@
+{
+ "minutes": 13.0,
+ "per_size_minutes": {
+  "S10": 3.2,
+  "S40": 4.0,
+  "S160": 5.8
+ },
+ "runs": 54,
+ "rounds": 20,
+ "limit_minutes": 180.0,
+ "target_minutes": 150.0,
+ "shrink_notes": [],
+ "fixed_s_per_run": 7.9773,
+ "quick_rates_frame_ns": {
+  "draw_all": 221643.5,
+  "obj_frustum": 137592.0,
+  "obj_frustum_b": 137526.5,
+  "t145": 113128.0,
+  "t147": 216647.0,
+  "t147_oracle": 100158.55,
+  "t147_gpu": 127003.5
+ },
+ "basis": "the quick run's measured rates at S10, scaled by each size's triangle total; the fixed cost per run measured in the quick run (process, scene load, stats pass)"
+}

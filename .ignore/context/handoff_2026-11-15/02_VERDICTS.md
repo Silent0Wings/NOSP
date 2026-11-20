@@ -53,6 +53,7 @@ All recorded in catalog gate_note, `.ignore/todo/todo.md` (ticked), `doc/RESUME_
 | 169 scene shadow tables | PASS 3/3 | aa_abs_error_max 0.0018, aa_halfwidth_max 0.0034, S10_med_shadow_all 0.7148, S10_med_grp_frustum_tuned 0.5667, S40_med_shadow_all 0.7330, S40_med_grp_frustum_tuned 0.5802 | VALID |  | 197 |
 | 171 scene visibility caches fixed | PASS 3/3 | aa_abs_error_max 0.000627, aa_halfwidth_max 0.0018, v3_med_draw_all 0.4484, v3_med_obj_frustum 0.6675, v2_med_draw_all 0.4569, v2_med_obj_frustum 0.6864 | VALID |  | 181 |
 | 173 scene table gpu bins | INCOMPLETE 3/3 | 0.8968 / 0.9020 / 0.9009 | VALID | usable; oracle_vs_t145_median at S10 / S40 / S160 | 195 |
+| 174 scene table gpu bins pass | PASS 3/3 | aa_abs_error_max 0.0021, aa_halfwidth_max 0.0032, gate_units_passed 3, gpu_vs_draw_all_median_S10 0.5857, gpu_vs_obj_frustum_median_S10 0.8995, gpu_vs_draw_all_median_S40 0.4252 | VALID |  | 202 |
 | 121 cell mask one mesh | BLOCKED | | VALID | idea 100's seed-1337 network | earlier |
 | 122 occlusion pooled masks async | FAIL 0/3 | 1.6292 / 1.2885 / 1.1682 | VALID | median_ratio_vs_backface at T100k / T250k / T500k | 110 |
 | 122 pooled masks async | BLOCKED | | INVALID end sample | same network | earlier |

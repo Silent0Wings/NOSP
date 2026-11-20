@@ -411,3 +411,16 @@ onion pre-check, the table variant of 154 (pre-check), completing 158, the run-q
 **Running now:** nothing. Next: workers for the page of winner 169, step 2 of idea 173, the pre-check of the combined idea.
 
 **Waits for the owner:** nothing new.
+
+## 2026-11-20 00:41 (machine clock)
+
+**Idea 174, 147's bin test in one GPU pass, in the scene: full run PASS 3 of 3** (valid record; 14 minutes against an estimate of 20).
+- Against per-object frustum culling: 10 %, 22 % and 24 % faster at 10, 40 and 160 objects.
+- Against winner 168's stored table alone: 12 % slower at 10 objects, 1 % faster at 40 (not certain), 5 % faster at 160. It only pays in the largest scene.
+- Not graduated: the check is clean by the sibling rule, but a winner that is slower than an existing winner at one size is put to the owner first.
+
+**Idea 175 (the scene winners in one frame):** tool built through the shaded pass and the eight arms; the required per-arm checks are next.
+
+**Running now:** nothing; a worker for idea 175's checks starts.
+
+**Waits for the owner:** whether idea 174 graduates.

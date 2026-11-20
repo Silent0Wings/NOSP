@@ -3748,7 +3748,7 @@
     "173_scene_table_gpu_bins"
    ],
    "builds_on": [],
-   "status": "not run",
+   "status": "PASS",
    "plans": [
     "plan_scene_table_gpu_bins_pass.md"
    ],
