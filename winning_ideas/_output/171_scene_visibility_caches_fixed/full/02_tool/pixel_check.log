@@ -1,0 +1,10 @@
+[x149] renderer: NVIDIA GeForce RTX 3080 Laptop GPU/PCIe/SSE2 (GL 4.3)
+[x149] hole_report v3: 128 frames, wrote C:\Users\Gica\Github_Clones\NOSP-\playground\_output\171_scene_visibility_caches_fixed\full\02_tool\holes_S10_mix_1_seed1337_v3.csv
+PIXEL_CHECK arm=v3 hidden_parts_pct=4.0016 hidden_pixels_pct=0.3914
+PIXEL_CHECK_DETAIL arm=v3 frames=128 object_frames=721 visible_parts=414407 visible_pixels=7518578
+[x149] hole_report v2: 128 frames, wrote C:\Users\Gica\Github_Clones\NOSP-\playground\_output\171_scene_visibility_caches_fixed\full\02_tool\holes_S10_mix_1_seed1337_v2.csv
+PIXEL_CHECK arm=v2 hidden_parts_pct=1.3791 hidden_pixels_pct=0.1257
+PIXEL_CHECK_DETAIL arm=v2 frames=128 object_frames=721 visible_parts=414407 visible_pixels=7518578
+[x149] hole_report onion4: 128 frames, wrote C:\Users\Gica\Github_Clones\NOSP-\playground\_output\171_scene_visibility_caches_fixed\full\02_tool\holes_S10_mix_1_seed1337_onion4.csv
+PIXEL_CHECK arm=onion4 hidden_parts_pct=1.4218 hidden_pixels_pct=0.0904
+PIXEL_CHECK_DETAIL arm=onion4 frames=128 object_frames=721 visible_parts=414407 visible_pixels=7518578

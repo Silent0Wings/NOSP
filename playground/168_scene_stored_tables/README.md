@@ -4,7 +4,7 @@
 
 **Abstract:** Second group of the owner's real scene test. Each object of the scene (10, 40 or 160 instances of nine meshes) reads its mesh's stored table of hidden groups by camera direction and distance band, with the camera moved into the object's own frame, and draws only the kept groups; a second arm adds winner 147's normal bins inside the kept groups. Both arms first apply per-object frustum culling. Each arm is judged apart against per-object frustum culling and against drawing everything on the walk-through mix; other path sets are reported as conditional results. The tool carries a self-check with different meshes together and a check of what each arm really puts on screen, required since idea 167's invalid pass. No winner is changed.
 
-**Current status:** **Not run**: the flow exists, and it has no full or quick verdict.
+**Current status:** No full run. Quick smoke run only: INCOMPLETE (wiring check, never a verdict).
 
 **Integrity check (2026-11-09):** not checked
 
