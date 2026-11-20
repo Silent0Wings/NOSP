@@ -409,3 +409,6 @@ open points list which rules still have no guard.
   the camera moves slowly, below about 0.3 / 0.7 / 1.8 degrees per frame at 100k / 250k / 500k triangles) counts as a win, provided the condition is written next
   to the claim wherever the result is stated. It does not change a declared gate: a variant that passes on one path set only is reported as a conditional
   result and goes to the owner.
+- **From one mesh to many (2026-11-19, after idea 167's invalid pass).** A tool copied from a one-mesh tool and extended to several meshes carries a self-check with at
+  least two different meshes in one scene, and a check of what each arm really puts on screen (pixels from its own draw call), not only of a list read back from a
+  buffer. Without both, its timed result is not accepted.

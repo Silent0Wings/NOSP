@@ -332,3 +332,14 @@ onion pre-check, the table variant of 154 (pre-check), completing 158, the run-q
 **Running now:** no run. Two workers.
 
 **Waits for the owner:** nothing new.
+
+## 2026-11-19 19:27 (machine clock)
+
+**Idea 167's pass is INVALID.** Its tool had a fault: every object's draw list was built from another mesh's part table (a buffer never bound per object). The caches' times and the 16-41 % of missing parts measured the fault, not the method. The winners 149, 160, 165 are not affected (one mesh, bound once).
+- With the fault fixed in idea 171's copy (untimed): 0.00 % to 0.16 % of visible pixels missing. Retraining is not needed for that.
+- Nothing was graduated or claimed from 167. Its record is marked invalid.
+- New rule written: a many-mesh tool needs a two-mesh self-check and a check of what is really drawn.
+
+**Running now:** no run. One worker (idea 168's scene arms).
+
+**Waits for the owner:** whether idea 171 runs as the corrected caches without retraining.
