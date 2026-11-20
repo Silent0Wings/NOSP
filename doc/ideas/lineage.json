@@ -8,9 +8,9 @@
   "summary": "the catalog's one-line description + the first sentence of the abstract"
  },
  "counts": {
-  "ideas": 166,
+  "ideas": 167,
   "roots": 51,
-  "variant_edges": 135,
+  "variant_edges": 136,
   "builds_on_edges": 99
  },
  "roots": [
@@ -3601,6 +3601,7 @@
    "children": [
     "167_scene_visibility_caches",
     "168_scene_stored_tables",
+    "169_scene_shadow_tables",
     "171_scene_visibility_caches_fixed"
    ]
   },
@@ -3649,6 +3650,26 @@
    ],
    "backlog": [
     "build-168-scene-tables"
+   ],
+   "children": []
+  },
+  {
+   "id": "169_scene_shadow_tables",
+   "number": 169,
+   "family": "culling",
+   "summary": "Shadow-caster tables per object in idea 166's scene under one far sun: each object draws into the sun's shadow map only the groups its table lists for the sun's direction in its own frame. Third group of the owner's real scene test.",
+   "parent": "166_real_scene_harness",
+   "parent_source": "one_line",
+   "parents": [
+    "166_real_scene_harness"
+   ],
+   "builds_on": [],
+   "status": "not run",
+   "plans": [
+    "plan_scene_shadow_tables.md"
+   ],
+   "backlog": [
+    "build-169-one-fixed-sun"
    ],
    "children": []
   },
@@ -4845,6 +4866,11 @@
    "from": "167_scene_visibility_caches",
    "to": "168_scene_stored_tables",
    "kind": "builds_on"
+  },
+  {
+   "from": "166_real_scene_harness",
+   "to": "169_scene_shadow_tables",
+   "kind": "variant"
   },
   {
    "from": "167_scene_visibility_caches",
