@@ -2,7 +2,7 @@ import { CONFIG, STEPS, palette } from './config.js'
 import { loadBabylon, createEngine } from './engine.js'
 import { initialTheme, applyTheme, storeTheme } from './theme.js'
 import * as W from './world.js'
-import { renderHeadlines, renderSecond, renderDetails } from './ui.js'
+import { renderHeadlines, renderSecond, renderThird, renderDetails } from './ui.js'
 
 const MODE_OF_STEP = STEPS.map((s) => s.mode)
 const STATE_NAMES = ['drawn', 'frustum', 'cache']
@@ -249,6 +249,7 @@ async function main() {
   // Text and tables from the recorded results.
   renderHeadlines($('headlines'))
   renderSecond($('second168'))
+  renderThird($('third174'))
   renderDetails($('detailsBody'))
 
   // Each frame: play moves the walk forward (and wraps), then the scene is drawn from the counted states.

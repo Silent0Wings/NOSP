@@ -7,8 +7,10 @@ import {
   PIXELS_168,
   WALK_171,
   WALK_168,
+  GATE_174,
   SRC_171,
-  SRC_168
+  SRC_168,
+  SRC_174
 } from './results.js'
 
 const faster = (ratio) => Math.round((1 - ratio) * 100)
@@ -91,12 +93,25 @@ export function renderSecond(root) {
   root.appendChild(el('p', { class: 'second-fail' }, 'Its second arm, winner 147\'s table with bins, failed in the scene and is not used.'))
 }
 
+// Third result: winner 174. The condition comes first, then the numbers from GATE_174 (line 13 to 15 and 23 to 25 of its summary).
+export function renderThird(root) {
+  const g = (size) => GATE_174.find((r) => r.size === size)
+  const f = [10, 40, 160].map((s) => faster(g(s).medFrustum))
+  const fc = [10, 40, 160].map((s) => faster(g(s).upFrustum))
+  root.appendChild(el('p', { class: 'third-cond' }, 'It pays only in large scenes.'))
+  root.appendChild(el('p', {}, 'Winner 174 keeps winner 168\'s stored table per object. The triangles of each kept group are sorted into bins by the way they face, and one pass on the graphics card per frame switches off the bins that face away from the camera. The processor does no work per bin.'))
+  root.appendChild(el('p', {}, 'Against per-object frustum culling it is about ' + f.join(' %, ') + ' % faster at 10, 40 and 160 objects (careful ends: ' + fc.join(' %, ') + ' %).'))
+  root.appendChild(el('p', {}, 'Against winner 168\'s stored table alone it is about ' + compare(g(10).medT145) + ' at 10 objects, about ' + compare(g(40).medT145) + ' at 40 objects (not certain: the careful end is ' + compare(g(40).upT145) + ') and about ' + compare(g(160).medT145) + ' at 160 objects.'))
+  root.appendChild(el('p', { class: 'second-fail' }, 'An earlier arm with the same bins, tested on the processor, failed in the scene (see the second result above).'))
+}
+
 export function renderDetails(root) {
   root.appendChild(el('h4', {}, 'How the numbers were made'))
   root.appendChild(el('p', { class: 'details-lead' },
     'Frame time is all the work of one frame, every cost inside it. Each size is measured on the walk-through path set (four paths). ' +
     'Winner 171 has three cache arms; each is judged apart and passes when, at all three sizes, its frame time is below both frustum culling and drawing everything (median, and the 95 % range, over three seeds). ' +
-    'The check of the baseline against itself stayed within 0.1 %. Result: 3 of 3 cache arms passed. Winner 168: 1 of 2 table arms passed (t145 passed, t147 failed).'))
+    'The check of the baseline against itself stayed within 0.1 %. Result: 3 of 3 cache arms passed. Winner 168: 1 of 2 table arms passed (t145 passed, t147 failed). ' +
+    'Winner 174: the GPU bin arm passed at all three sizes (PASS 3 of 3), graduated by the owner as a conditional win.'))
   root.appendChild(el('p', { class: 'details-note' },
     'The percentages in these tables are per size; the headline above uses the gate medians, so they can differ by a point or two.'))
 
@@ -124,6 +139,16 @@ export function renderDetails(root) {
       ])
     ))
   }
+
+  root.appendChild(el('h4', {}, 'Winner 174, the GPU bin test (walk-through mix, median and careful end)'))
+  root.appendChild(table(
+    ['Size', 'vs frustum culling', 'vs the table alone (168)'],
+    GATE_174.map((r) => [
+      r.size + ' objects',
+      compare(r.medFrustum) + ' (careful end ' + compare(r.upFrustum) + ')',
+      compare(r.medT145) + ' (careful end ' + compare(r.upT145) + ')'
+    ])
+  ))
 
   root.appendChild(el('h4', {}, 'Visible pixels wrongly hidden'))
   root.appendChild(table(
@@ -155,5 +180,7 @@ export function renderDetails(root) {
   dl.appendChild(el('dd', {}, SRC_171))
   dl.appendChild(el('dt', {}, 'Winner 168'))
   dl.appendChild(el('dd', {}, SRC_168))
+  dl.appendChild(el('dt', {}, 'Winner 174'))
+  dl.appendChild(el('dd', {}, SRC_174))
   root.appendChild(dl)
 }

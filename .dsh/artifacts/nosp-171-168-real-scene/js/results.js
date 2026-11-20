@@ -4,6 +4,7 @@
 
 export const SRC_171 = 'winning_ideas/_output/171_scene_visibility_caches_fixed/full/06_summary/gate_summary.md'
 export const SRC_168 = 'winning_ideas/_output/168_scene_stored_tables/full/06_summary/gate_summary.md'
+export const SRC_174 = 'winning_ideas/_output/174_scene_table_gpu_bins_pass/full/06_summary/gate_summary.md'
 
 // Gate of winner 171 (lines 9 to 11). medFrustum and upFrustum are against per-object frustum culling,
 // medDraw and upDraw against drawing everything. "worst size" is the scene size where the arm does least.
@@ -17,6 +18,15 @@ export const GATE_171 = [
 export const GATE_168 = [
   { arm: 't145', medDraw: 0.5307, upDraw: 0.5901, medFrustum: 0.8242, upFrustum: 0.8361, pass: true, line: 11 },
   { arm: 't147', medDraw: 1.066, upDraw: 1.3423, medFrustum: 1.9861, upFrustum: 2.5372, pass: false, line: 12 }
+]
+
+// Winner 174 (the GPU bin test on top of winner 168's table), walk-through mix, worst of seeds. Ratios: below 1 is faster.
+// medFrustum and upFrustum: against per-object frustum culling (the Gate table, lines 13 to 15, median and 95 % upper end).
+// medT145 and upT145: against winner 168's table alone, t145 (the "Is the GPU bin test worth it?" table, lines 23 to 25).
+export const GATE_174 = [
+  { size: 10, medFrustum: 0.8995, upFrustum: 0.944, medT145: 1.1176, upT145: 1.1508, line: 13 },
+  { size: 40, medFrustum: 0.7804, upFrustum: 0.7885, medT145: 0.9861, upT145: 1.0143, line: 14 },
+  { size: 160, medFrustum: 0.7649, upFrustum: 0.7855, medT145: 0.9522, upT145: 0.9592, line: 15 }
 ]
 
 // Visible pixels of winner 171 wrongly hidden (drawn-pixel check, scene S10, path mix_1, reported only).
