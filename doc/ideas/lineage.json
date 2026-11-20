@@ -8,9 +8,9 @@
   "summary": "the catalog's one-line description + the first sentence of the abstract"
  },
  "counts": {
-  "ideas": 165,
+  "ideas": 166,
   "roots": 51,
-  "variant_edges": 134,
+  "variant_edges": 135,
   "builds_on_edges": 99
  },
  "roots": [
@@ -3626,7 +3626,8 @@
     "build-167-scene-caches"
    ],
    "children": [
-    "171_scene_visibility_caches_fixed"
+    "171_scene_visibility_caches_fixed",
+    "172_onscreen_checks"
    ]
   },
   {
@@ -3670,6 +3671,24 @@
    ],
    "backlog": [
     "build-171-scene-fixed"
+   ],
+   "children": []
+  },
+  {
+   "id": "172_onscreen_checks",
+   "number": 172,
+   "family": "culling",
+   "summary": "An untimed check, in a copy, of what the cache winners 149, 160 and 165 and the scene harness's baselines really put on screen, against what their lists say. Idea 167 failed because its tool drew every object from another mesh's part table, which one-mesh self-checks could not see.",
+   "parent": "167_scene_visibility_caches",
+   "parent_source": "abstract",
+   "parents": [
+    "167_scene_visibility_caches"
+   ],
+   "builds_on": [],
+   "status": "not run",
+   "plans": [],
+   "backlog": [
+    "onscreen-check-harness-166"
    ],
    "children": []
   }
@@ -4838,6 +4857,11 @@
   {
    "from": "166_real_scene_harness",
    "to": "171_scene_visibility_caches_fixed",
+   "kind": "variant"
+  },
+  {
+   "from": "167_scene_visibility_caches",
+   "to": "172_onscreen_checks",
    "kind": "variant"
   }
  ]
