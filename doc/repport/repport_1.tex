@@ -605,7 +605,7 @@ NOSP organizes its learning-augmented partitioners into five distinct architectu
     \item \textbf{Operational Bridge:} Anisotropic Polar Gate \& Speculative Prefetcher (\texttt{Dynamic\-Partition\-Controller}).
     \item \textbf{Decision Contract:} Evaluates distance $\Delta \mathbf{x} = \mathbf{x}(t) - \mathbf{x}_k$ and angular deviation $\Delta \theta = \arccos(\mathbf{d}(t) \cdot \mathbf{d}_k)$ against the 16-bin anisotropic radar profile. If within bounds $\rightarrow$ \textbf{CACHE HIT} ($0\,\mu\text{s}$ rebuild cost, partition retained). If breached $\rightarrow$ \textbf{CACHE MISS} (trigger neural inference and swap partition).
     \item \textbf{Geometric Partitioning:} Onion topology across concentric spherical shells $R \in \{0.4R_0, \dots, 8.0R_0\}$. Partitions remain cached without popping artifacts during localized inspection.
-    \item \textbf{Empirical Verdict:} \textbf{PASS} (Measured skip rate $\ge 82\%$, mean retention $\rho \ge 0.97$, zero frame stalls exposed to render loop).
+    \item \textbf{Empirical Verdict:} \textbf{Not reproduced} under the playground rules (idea 131 quick run: hit rates 41\,/\,4\,/\,0\,\%, no full run; at rest). The cached-onion win is shown instead by ideas 125, 160 and 165 (2026-11-20).
 \end{itemize}
 
 \newpage
@@ -646,7 +646,7 @@ Table~\ref{tab:tournament} summarizes the empirical findings and gate decisions 
 \texttt{15\_model2\_lut} & Trajectory Memorizer & \textbf{PASS} & 5/5 & full & Latency $15.33\,\mu\text{s}$, Acc $100\%$ \\
 \texttt{16\_view\_cond} & Builder Hyperparameters & \textbf{PASS} & 2/2 & full & Beats PCA ratio $0.8560$, Latency $6.37\,\mu\text{s}$ \\
 \texttt{17\_cross\_mesh} & Universal Geometry LOMO & \textbf{FAIL} & 0/5 & full & Mean LOMO $\eta = -13.76$ (regressed) \\
-\texttt{18\_onion\_gating} & Anisotropic Polar Validity Gate & \textbf{PASS} & 4/4 & runtime & Skip rate $\ge 82\%$, $\rho \ge 0.97$ Cache Hit \\
+\texttt{18\_onion\_gating} & Anisotropic Polar Validity Gate & \textbf{Not reproduced} & -- & runtime & idea 131: hit rates 41/4/0\,\%; see ideas 125, 160, 165 \\
 \bottomrule
 \end{tabular}%
 }
@@ -660,7 +660,7 @@ The experimental investigation yields four definitive conclusions:
     \item \textbf{Orientation Matters More Than Raw Axis Depth:} Orienting planes to the camera's local coordinate frame (Idea 03), free continuous normals (Idea 04), and geometric PCA axes (Idea 05) significantly outperform naive world-axis splitting.
     \item \textbf{Heterogeneous Hierarchies Win:} Combining mixed split families across tree levels (Idea 06) and asymmetric depth budgets (Idea 07) delivers the highest measured headroom ($> 10\%$).
     \item \textbf{Per-View Memorization is Ultra-Fast:} Model 2's learned LUT (Idea 15) and parameter predictors (Idea 16) achieve inference latencies under $16\,\mu\text{s}$, clearing production budget requirements for real-time 60+ FPS Raylib engines.
-    \item \textbf{Operational Gating Eliminates Frame Hitching:} The Onion Validity Gating layer (Idea 18) bridges offline neural predictions with zero-stall Raylib rendering, bypassing over $82\%$ of per-frame neural calls while guaranteeing $\rho \ge 0.97$ advantage retention across multi-distance orbit trajectories.
+    \item \textbf{Operational Gating Eliminates Frame Hitching:} The Onion Validity Gating layer (Idea 18) bridges offline neural predictions with zero-stall Raylib rendering, [not reproduced: idea 131's quick run gave hit rates 41/4/0\,\%; the cached-onion win is shown by ideas 125, 160 and 165] bypassing per-frame neural calls while guaranteeing $\rho \ge 0.97$ advantage retention across multi-distance orbit trajectories.
     \item \textbf{The 1-Run vs. $N$-Run Asymmetry Dictates Cached Viability:} A 1-run static baseline (computed once at session initialization) inherently outperforms an uncached $N$-run per-frame neural partitioner across cumulative runtime. Real-time neural partitioning is commercially viable only when paired with spatial caching architectures—such as the Onion validity radius solution—that amortize per-frame inference into $O(1)$ cache hits.
 \end{enumerate}
 
