@@ -177,3 +177,16 @@ Nothing in this plan changes a winner. Idea 169 is a new folder; winners are rea
 - 169 scene_shadow_tables: "Idea 166's scene with 146's and 162's shadow-caster tables, one per object, one fixed sun; no network; the shadow pass counted." Parents: 146, 162, 166 (and 168 for the scene tool). Main session sets the wording (PLAYGROUND_RULES section 12).
 - todo (one line): `build-169-scene-shadow-tables`: build steps a to e in `playground/169_scene_shadow_tables/`, then the sun relabel if option A, then the quick run, then the full run in a quiet block.
 - queue line (after the build): `169 scene_shadow_tables: quick run, then full run (estimate about 35 to 50 minutes including labels, to be replaced by the quick run's rate)`.
+
+## 11. Build status (2026-11-19, tool build)
+
+build_169_tool: PARTLY BUILT (last passing step 2)
+
+- Step 1 (copy of 168's tool, renamed nosp_x169_scene_shadow_tables): built to build-variants/x169; selfcheck OK on the RTX 3080. Camera-table arms t145 and t147 still present (removed at step 4).
+- Step 2 (one fixed sun, orthographic 4096 map over the scene box, depth-only caster pass): shadow_selfcheck, S10, sun 30,50: SHADOW_ORDER_CHECK objects=10 meshes=9 res=4096 side=39.6492 covered_texels=331724 differing_texels=0.
+- Step 3 (sun tables, one mesh test, T100k_1 = mesh 0, 1464 groups): NOT PASSING. Plain 4x4 sub-grid union: 559 wrongly dropped groups in 200 random directions. 8x8: 126. 4x4 with margin 1 cell: 22. 2x2 with margin 2: 62. 6x6 with margin 1 (fill 143.8 s, 76176 renders): 9 (7 of 200 directions). Kept share 52.9 %. Zero is not reached; the margin used (1 cell) is the tool's own choice, not 146's (146 has no margin or dilation: its labels are one samples-passed test per group against a depth prepass, nosp_x146_shadow_table.cpp:835-925).
+- Steps 4 (timed scene arms) and 5 (mixed and shadow-pixel checks): not written.
+- Hashes: tool exe sha256 c08c2efd37dbd6cd41c7e95b12e4441c7d793ac8adbbfd351f20dfb3c8f92f08; source sha256 1f7e654e0b757d7a116756a44e0e6af4e30df5f3faa23fdaf33c3853aa860393.
+- Static check: no network or inference symbol in cpp/src (only a comment mentions ONNX).
+- Meshes file for the 169 tool: playground/169_scene_shadow_tables/configs/meshes_seed1337_notables.txt (168's list with table column -).
+- Not verified: any timing; flow; scene arms; mixed check; shadow-pixel check.

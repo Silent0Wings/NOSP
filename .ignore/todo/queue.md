@@ -11,7 +11,7 @@ will happen. The marker `[->current<-]` shows where the session is. Updated at e
 Status: `[ ]` waiting, `[~]` running, `[x]` done, `[!]` stopped, `(todo: ...)` = the todo.md id; `(todo: pending)` = the
 todo.md entry is still to be written at the next pause.
 
-Last update: 2026-11-19 21:19 by the machine's clock (step ended: on-screen check of the harness's baselines read (item 189): the frustum baseline draws what it should; idea 172 complete, catalog entry and plan, committed, pushed; one worker out: idea 169's tool (it waits on its own background work); no run timing.)
+Last update: 2026-11-19 21:22 by the machine's clock (step ended: idea 169's first tool worker read (item 190): sun and shadow pass built, the table fill works; its zero-drop self-check target was wrong (holes are reported only) and is changed to a report; catalog entry; committed, pushed; a second worker builds the fill, the timed arms and the two required self-checks; no run timing.)
 
 ## 1. Running now
 
@@ -59,7 +59,7 @@ Last update: 2026-11-19 21:19 by the machine's clock (step ended: on-screen chec
 - [x] a. DONE 20:55: 168 recorded and graduated; item 184 for the ten answers; rule written
 - [x] b. DONE 21:07: one scene page for winners 171 and 168 (todo: page-171-own-scene-page, page-168)
 - [x] c. DONE 21:19: winners 149, 160, 165 clean (item 188); harness baselines clean, pyramid drops not exercised (item 189)
-- [~] d. idea 169: pre-check ROOM 21:05 (item 187); owner: tables refilled for a sun, baseline the tuned per-group test; BUILD worker out (todo: build-169-one-fixed-sun)
+- [~] d. idea 169: tool half built 21:22 (item 190); second worker: table fill for nine meshes, timed arms, mixed-mesh and shadow-texel self-checks; then the flow; three fixed sun directions by seed (todo: build-169-one-fixed-sun)
 - [~] e. pre-check READ 21:04 (item 186): room above 2 % in the best case; idea 173 to build in two steps (oracle arm, then one-pass GPU bins), behind idea 169 (todo: variant-147-gpu-bins)
 - [ ] f. idea 170: 75/81 and 157 on the scene, counted cost only, a report (todo: build-170-scope)
 - [ ] g. after 168-170: one idea combining the passing scene methods in one frame; pre-check first (todo: after-scene-combine)
