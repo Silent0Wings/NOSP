@@ -541,3 +541,17 @@ graph LR
 | 174 scene table gpu bins pass | culling | PASS | 173 | - | Winner 147's normal-bin test done in one GPU compute pass per frame for all kept objects of the scene, on top of winner 145's stored table per object. In the scene, winner 147's bins lost because the bin test ran on the processor for every kept object. |
 | 175 scene combined | culling | not run | root | - | The scene winners together in one shaded frame: the sun's shadow pass with winner 169's caster table, then the camera pass with winner 171's cache or winner 168's table, against the plain pipeline. Winners 171, 168 and 169 were each measured alone. |
 | 176 ray scene shadow count | culling | not run | 75, 81 | - | A count, without timing, of box tests for sun shadow rays through a two-level tree in the scene: the per-view root split of ideas 75 and 81 against the default tree, the plain tree and the best fixed tree per mesh. The tree winners 75 and 81 were never measured in the owner's scene, because a drawn scene uses no search tree. |
+
+## Failures by class
+
+| class | failed ideas |
+|---|---:|
+| idea | 2 |
+| model | 3 |
+| implementation | 2 |
+| measurement | 4 |
+| gate_rule | 0 |
+| invalid | 0 |
+| unclassified | 91 |
+
+102 ideas are FAIL, INCOMPLETE or BLOCKED; the class is the catalog field `fail_class`.
