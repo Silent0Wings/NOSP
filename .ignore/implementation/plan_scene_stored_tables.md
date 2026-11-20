@@ -165,3 +165,109 @@ Nothing in this plan changes a winner. Idea 168 is a new folder; winners are rea
 - 168 scene_stored_tables: "Idea 166's scene with 145's bucket table and 147's normal bins, one per object, no network; per-object lookup, bins counted in the frame." Parents: 145, 147, 166 (and 167 for the scene tool). Main session sets the wording (PLAYGROUND_RULES section 12).
 - todo (one line): `build-168-scene-tables`: build steps a to e in `playground/168_scene_stored_tables/`, then the quick run, then the full run in a quiet block.
 - queue line (after the build): `168 scene_stored_tables: quick run, then full run (estimate about 10 minutes, to be replaced by the quick run's rate)`.
+
+## 11. Build notes, step 1 (worker, 2026-11-19): what the stored tables are
+
+Read from the frozen sources only (145, 147, 132, 73, 65). No file was changed in them.
+
+- Table rows (idea 132, the 288-key table): `playground/_output/132_bucket_answer_table/full/05_fill/idea100__<mesh>__seed<S>/bucket_answers.npz`,
+  key `answers` = (288, G) uint8, 1 = draw the group, 0 = skip; key `constant` = (G,) the constant row (all-view any-keep).
+  G = groups of the mesh at max-group 64 (T100k_1: 1464).
+- Key (idea 73, `cell_band`): cube cell of the direction (idea 65 `cell_index`, 4 x 4 cells per face; face = dominant axis
+  and sign, numpy argmax takes the first of equal maxima; u, v = floor((c / dominant + 1) * 0.5 * 4) clipped to 0..3;
+  cell = (axis * 2 + negative) * 16 + u * 4 + v), times 3, plus the band. Band of shell: [0, 1, 2, 2, 2, 2].
+  Direction = eye in the mesh frame minus the rig centre. Shell = view's distance shell (scales 0.4, 0.6, 1, 2, 4, 8 x R,
+  idea 89's SHELL_SCALES).
+- Table file, one per mesh and seed (the 145 output, the same bytes in 147): `playground/_output/145_table_vs_live_occlusion/full/03_masks/<mesh>/table_seed<S>.bin`.
+  It is NOT the 288-row table. It is (108, G) uint8, 1 = draw: the held-out views of that mesh (in export order), each row
+  `answers[key(view)]`. Checked in Python: `answers[keys] == table_seed1337.bin` for T100k_1, seed 1337, all 108 rows, 0 differ.
+  Size 158,112 bytes for T100k_1 (108 x 1464). The 27 files: 9 meshes x seeds 1337, 2024, 7; all found (27 files).
+  147's copies are byte-identical (sha256 equal for T100k_1, all three seeds).
+- The 288-row answers table, with the same view export: `.../132.../full/02_export/idea100/<mesh>__seed<S>.npz` (keys `direction`,
+  `shell`, `split` = heldout (108) or train, `keep`). Held-out views are the 108 rows with split 'heldout'.
+- Group count of the scene: 167 and 132 use max-group 64 (`max_group` in both configs), so one set of groups.
+- 147's bins: NOT a stored table. Built at load time from the mesh triangles (`BuildBinLayout`, `MakeCone`, 6 bins by the
+  dominant axis and sign of each triangle normal; open or degenerate triangles in an always-drawn tail), then per frame a
+  cone test per group and per bin (`BuildBinRanges`). The bin code lives in 147's tool source (lines ~600-1000), to be ported.
+- Shell from distance (for the scene): the decision is mine, not checked against 132's midpoints: band 0 below 0.49 R
+  (log-midpoint of 0.4 and 0.6), band 1 below 0.775 R (log-midpoint of 0.6 and 1), band 2 otherwise.
+- Table lookup cost: not measured here. The 145 README quotes 55 ns from idea 132.
+
+## 12. Build notes, steps 2 and 3 (worker, 2026-11-19)
+
+- Step 2 (table reader, `--mode table_selfcheck`, `scripts/table_export.py`): the tool reads the 288 x G table
+  (`T168` file, exported from 132's answers), computes the key in C++ (cube cell x 3 + band) and writes each view's row.
+  Against idea 145's stored `table_seed<S>.bin` (108 held-out views, all 27 files, 2,916 views): 0 differing keys vs numpy,
+  0 differing rows vs idea 145, 0 differing drawn-group lists. 100,007 views (100k seeded random directions with ties and
+  zeros, plus 7 special ones, all six shells): 0 differing keys. The built-in band rule holds (0.2, 0.4 R band 0; 0.6 R
+  band 1; 1, 2, 8, 20, 60 R band 2).
+  147: its 27 mask files are byte-identical to 145's (sha256 checked for T100k_1, all seeds). The 147 bins are NOT built.
+- Step 3 (`--mode scene_part_selfcheck --kind t145|t147`): 100,000 seeded placements (yaw, translation in +-50), object-frame
+  eyes at 0.2 to 60 R. Key direct vs key after moving the eye to the world and back: 0 differing (double path); the float
+  path diagnostic also 0. Both kinds run the same table lookup: the t147 bin test is not in the tool yet.
+- Step 4 not started: the t145 and t147 scene arms, the stats pass, the removal of v2, v3, onion4 and the network code, and the
+  smoke run all remain. The t147 arm needs the bin code of 147 (its `BuildBinLayout`, cones, `BuildBinRanges`) ported.
+- Tool sha256 after step 3 (build-variants/x168/bin/nosp_x168_scene_stored_tables.exe): 085e1583b727a2936cf12e78e6974123a643487433946c034d00289cbc55b9fd.
+  `--mode selfcheck` and `--mode scene_selfcheck` pass on the RTX 3080 (GL 4.3).
+
+## 13. Build notes, step 4 (worker, 2026-11-19): the scene arms
+
+Result: BUILT (sub-steps 4a to 4f). Nothing timed, no flow run, no training, no git. Tool sha256 (the exe in
+`build-variants/x168/bin/`): ddca922d5d98b5c34a259cad0b58ab342139ad3e85e2cacc00e8f0b61734a439.
+Source sha256: `cpp/src/nosp_x168_scene_stored_tables.cpp` 989cbe3f...; `cpp/shaders/cull.comp` d85d790f...
+
+- 4a. The shell of a distance was log-nearest in step 3. Idea 132 (`export_masks.py`, `_nearest`) takes the nearest of
+  0.4, 0.6, 1, 2, 4, 8 R on a LINEAR scale (argmin of |d - scale|). Breakpoints: 0.5, 0.8, 1.5, 3, 6 R. The tool now does
+  the same (`TableShellOfRatio`). Band 0 up to 0.5 R, band 1 up to 0.8 R, band 2 beyond. The old log rule differed on
+  (0.49, 0.51) and (0.775, 0.8). Winner 145's tool has no distance rule (its masks are per held-out view). Beyond 8 R
+  the outermost band answers and is counted (`rows_beyond_last_band`). Check: 100,000 seeded distances, 0 differing bands.
+- 4b. Arm `t145`: frustum kept list (obj_frustum's test), object-frame eye, key, row. Each row's command list (merged runs of
+  kept groups, cull.comp's 5-uint layout) is uploaded before the timed loop; a frame only selects a row (one
+  MultiDrawElementsIndirectCount per kept object, as the cache arms). Check `table_rows_selfcheck` (S10 meshes, seed 1337):
+  2,592 rows, 0 differing rows, 0 differing GPU uploads. Count check: all-keep triangles equal each object's triangles
+  (10 objects, 0 differing). This is a count of index totals, not a GPU draw comparison.
+- 4c. Arm `t147`: idea 147's bins (6 bins, open components always drawn, SSE2 side test, cones, range walk), ported
+  verbatim in logic. Binned index buffer and its VAO built once per mesh; per frame the bin test runs on the host
+  inside the decide time and one glMultiDrawElements draws the ranges (147's draw call). Check `table_bins_selfcheck`,
+  2,000 seeded object-frame eyes per mesh x 9 meshes, the eye's row and the all-keep row: 0 differing range lists against
+  an independent scalar re-implementation of 147's test; 0 differing blocks; 0 differing GPU copies. Exact per-triangle
+  test on the first 500 eyes: 957,031,792 front-facing triangles, 0 dropped.
+  DEVIATIONS from the plan: (i) 147 stored no per-view bin ranges, so the reference is a re-implementation, not 147's
+  outputs; the views are seeded eyes, not 147's views; (ii) "t147 with one bin per group draws the same triangles as
+  t145" is not an identity (one bin per group still skips all-back groups): not run; the per-triangle check replaces it.
+- 4d. The stats pass (untimed): per arm frustum_kept, objects drawn, parts (groups with a drawn index), triangles, the
+  reference parts (exact per-object, `ExactCounts`), wrongly hidden parts (group level), rows beyond the last band.
+  Timed CSV unchanged in columns.
+- 4e. Removed: all network code (Net, weights, ParseNet, NetLogitCpu), Runner, Arm, arms v1, v2, v3, v4, v4_hit, onion4,
+  labels, infer, time, precheck, the pyramid self-check and arms, the cache zone helpers from the selfcheck, the cache
+  scene arms and their self-check, the network variants of cull.comp (NET_ALL, V4, OUT_LOGIT, EMPTY_MODEL). CMake: no
+  onnxruntime lib, no define, no include, no DLL copy; the exe has no onnxruntime string. `grep -i "onnx|infer|network"`
+  over cpp/ finds only "no network" comments. Mesh table now has 8 columns: index path max_group rig x y z unit table.
+- 4f. Smoke (S10, mix_1 path, 8 frames, 1 repeat, all five arms; untimed numbers only, not results):
+  triangles per frame: obj_frustum 1,357,050; t145 945,162 (69.6 % of obj_frustum); t147 797,644 (58.8 %).
+  Wrongly hidden groups: 79.9 of 3,947.1 reference groups per frame (2.0 %) for both table arms (group level).
+  Rows beyond the last band: 0 on this path. Both files written; rc 0.
+
+Self-checks at the end of step 4 (tool above): `--mode selfcheck` ok; `--mode scene_selfcheck` ok;
+`table_selfcheck` 27 tables, 2,916 views, 0 differing keys, rows, part lists (seeds 1337, 2024, 7);
+`scene_part_selfcheck` t145 and t147 keys: 100,000 cases, 0 differing; `table_rows_selfcheck` and
+`table_bins_selfcheck` as above.
+
+Scene command (the flow must write the 27 tables itself with `table_export.export`, and a mesh table per seed; the
+scene file and path set are 167's, unchanged):
+
+    build-variants\x168\bin\nosp_x168_scene_stored_tables.exe --mode scene --scene <S10|S40|S160>.scene.txt
+      --path <S>.<set>_<n>.path.txt --meshes <meshes168_seedS.txt> --arms draw_all,obj_frustum,obj_frustum_b,t145,t147
+      --frames <N> --warmup <W> --repeats <R> --order-seed <S> --out <PREFIX>_timed.csv --stats-out <PREFIX>_stats.csv
+      [--width 1024 --height 1024] [--allow-battery]
+
+Not done or not verified:
+- Plan step d.4 (hole cause by distance band and fill source): not done.
+- The flow: `scripts/run_flow.py` and `run_all.bat` are still idea 167's copies. They pass `--slots`, `--zone-deg`, the
+  weights column and the arms v3 and onion4, so they will fail with this tool until updated. Not run.
+- Scene mode run only on S10 and seed 1337 (smoke). Seeds 2024 and 7, S40 and S160: not run.
+- No timing taken. The table lookup cost (55 ns, idea 132) and the host bin cost are not measured here.
+- `obj_frustum` draws through the rig's own program; t145 and t147 draw through the scene's draw program (idea 167's
+  cache arms did the same). Not compared.
+- The Python tests in `tests/` (copied from 167) are not updated; `test_no_network.py` and `test_reported_arms.py` still
+  need writing (plan section 5).

@@ -11,7 +11,7 @@ will happen. The marker `[->current<-]` shows where the session is. Updated at e
 Status: `[ ]` waiting, `[~]` running, `[x]` done, `[!]` stopped, `(todo: ...)` = the todo.md id; `(todo: pending)` = the
 todo.md entry is still to be written at the next pause.
 
-Last update: 2026-11-19 19:27 by the machine's clock (step ended: THE FAULT IS FOUND (item 176): idea 167's cull pass read another mesh's part table for every object; ITS PASS IS INVALID, marked in the catalog; winners unaffected; fixed in idea 171's copy: 0.00-0.16 % of pixels missing; rule added; committed, pushed; the owner is asked whether 171 runs without retraining; 168's worker still out; no run timing.)
+Last update: 2026-11-19 19:37 by the machine's clock (step: the owner answered (item 177): idea 171 = the corrected caches, no retraining; two workers out: 171's finish (rename, two new self-checks, flow faults) and 168's last step (flow, gate, new self-checks); no run timing.)
 
 ## 1. Running now
 
@@ -49,8 +49,8 @@ Last update: 2026-11-19 19:27 by the machine's clock (step ended: THE FAULT IS F
 - [x] pages for 75 and 81, notes for 59, 61, 62: DONE 18:57 (todo: pages-75-81-notes)
 - [x] audit of idea 167's wrongly hidden parts: DONE 18:59 (item 174; todo: audit-167-holes)
 - [x] cause of the order-dependent drawn list: FOUND and fixed in idea 171's copy 19:27; idea 167's PASS INVALID (item 176)
-- [~] **[->current<-]** RUNNING: no run. (1) idea 171: the corrected caches in the scene; whether without retraining: asked of the owner (todo: build-171-scene-retrained); (2) worker: idea 168 step 4, scene arms t145 and t147 (todo: build-168-scene-tables). Every scene tool gets a two-mesh self-check and a pixel check of what an arm draws before any run.
-- [~] idea 171: step 1 with a worker (pixel-weighted hole report with 149's networks); then the retraining on scene-like poses (GPU), same gate as 167 (todo: build-171-scene-retrained)
+- [~] **[->current<-]** RUNNING: no run. Workers: (1) idea 171 `171_scene_visibility_caches_fixed`: finish the build (todo: build-171-scene-fixed); (2) idea 168 step 5: flow, gate, two-mesh and pixel self-checks (todo: build-168-scene-tables). THEN: main-session checks, catalog entries, quick runs (171 first), audits, estimates, full runs one at a time.
+- [~] idea 171: the corrected caches, NO retraining (owner, 19:37); worker finishing the build (todo: build-171-scene-fixed)
 - [x] pages for the new winners 147, 157, 162, 164, 165: DONE 18:20: built, browser-checked (no console errors, phone width, dark), linked in the overview; not published (todo: pages-for-new-winners)
 - STANDING (owner 17:20: "conditional win is still a wining edge case in my book"): a win under a stated condition counts, the condition written beside every statement of it; scene-test variants that pass only on one path set are reported as conditional results and brought to him; the rules file and handbook get the line when no run is timing (todo: conditional-win-counts)
 - [ ] AFTER 159's run (owner's answers 14:54): (a) record its verdict; then INVESTIGATE why it is slower than the whole mesh: which part (lookup, upload, compute pass, indirect draws, CPU or GPU overhead); report to the owner; no graduation before he has read it; (b) quick mode with about 36 views for a steady control: apply to 164, then its quick run, audit and full run (--estimate-min 87); (c) the pole self-check of 164 is accepted; the 433 .bin files of winners and their inputs stay tracked (todo: investigate-159-slower-than-whole, quick-mode-more-views, accept-164-pole-test, keep-433-bins-tracked)
