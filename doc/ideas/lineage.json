@@ -8,8 +8,8 @@
   "summary": "the catalog's one-line description + the first sentence of the abstract"
  },
  "counts": {
-  "ideas": 167,
-  "roots": 51,
+  "ideas": 168,
+  "roots": 52,
   "variant_edges": 136,
   "builds_on_edges": 99
  },
@@ -64,7 +64,8 @@
   "117_proximity_query_radius",
   "118_refit_or_rebuild",
   "119_reflection_probe_choice",
-  "120_frustum_early_stop"
+  "120_frustum_early_stop",
+  "173_scene_table_gpu_bins"
  ],
  "nodes": [
   {
@@ -3712,6 +3713,24 @@
    ],
    "backlog": [
     "onscreen-check-harness-166"
+   ],
+   "children": []
+  },
+  {
+   "id": "173_scene_table_gpu_bins",
+   "number": 173,
+   "family": "culling",
+   "summary": "An upper-limit measurement for moving winner 147's normal-bin test off the processor in the scene: the bin ranges are prepared outside the clock, to see what a GPU bin test could gain at most. In winner 168's scene run the arm with winner 147's normal bins lost badly because its bin test runs on the processor for every kept object.",
+   "parent": null,
+   "parent_source": "root",
+   "parents": [],
+   "builds_on": [],
+   "status": "not run",
+   "plans": [
+    "plan_scene_table_gpu_bins.md"
+   ],
+   "backlog": [
+    "variant-147-gpu-bins"
    ],
    "children": []
   }

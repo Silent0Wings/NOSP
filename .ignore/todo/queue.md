@@ -11,7 +11,7 @@ will happen. The marker `[->current<-]` shows where the session is. Updated at e
 Status: `[ ]` waiting, `[~]` running, `[x]` done, `[!]` stopped, `(todo: ...)` = the todo.md id; `(todo: pending)` = the
 todo.md entry is still to be written at the next pause.
 
-Last update: 2026-11-19 22:34 by the machine's clock (step ended: idea 169 BUILT and checked by the main session (44 tests, integrity OK, tool hash equals the pin); committed, pushed; one worker out: idea 173 step 1; no run timing; 169's quick run starts when that worker has ended.)
+Last update: 2026-11-19 22:36 by the machine's clock (step ended: ideas 169 and 173 (step 1) built and checked (item 193); catalog entries; committed, pushed; all workers have ended; QUICK RUNS of 169 then 173 start now (never results).)
 
 ## 1. Running now
 
@@ -53,14 +53,14 @@ Last update: 2026-11-19 22:34 by the machine's clock (step ended: idea 169 BUILT
 - [x] 171 FULL RUN 20:11-20:24 (12.6 min; estimate 20): PASS 3/3, valid, CLEAN, GRADUATED (item 182); page for the new winner to build (todo: page-171)
 - [x] 168 quick run re-timed 20:32-20:35: control steady (within 0.19 %, half-width 0.18 %); hardware valid
 - [x] 168 FULL RUN 20:38-20:52 (13.2 min; estimate 20): PASS 1/2, valid, CLEAN, GRADUATED: t145 wins, t147 fails (item 185)
-- [~] **[->current<-]** RUNNING: no run. Workers for: the scene page of winners 171 and 168; the on-screen checks of 149/160/165 and of harness 166 in copies; the pre-check and plan of idea 169; the pre-check of the GPU-bins variant of 147 (todo: page-171-own-scene-page, page-168, onscreen-check-winners-149-160-165, onscreen-check-harness-166, build-169-one-fixed-sun, variant-147-gpu-bins)
+- [~] **[->current<-]** RUNNING: QUICK RUNS started 22:36: idea 169 then idea 173 (10 objects; never results); then audits by the main session, estimates here, full runs one at a time (todo: build-169-one-fixed-sun, variant-147-gpu-bins)
 ### ORDER AFTER IDEA 168's RUN (owner's answers, multiple choice, 2026-11-19 20:48)
 
 - [x] a. DONE 20:55: 168 recorded and graduated; item 184 for the ten answers; rule written
 - [x] b. DONE 21:07: one scene page for winners 171 and 168 (todo: page-171-own-scene-page, page-168)
 - [x] c. DONE 21:19: winners 149, 160, 165 clean (item 188); harness baselines clean, pyramid drops not exercised (item 189)
 - [~] d. idea 169: BUILT and checked 22:34; NEXT its quick run (10 objects, one fixed sun and one moving-sun run), audit, estimate here, full run (9 gated runs, 18 reported) (todo: build-169-one-fixed-sun)
-- [~] e. idea 173 step 1 (oracle arm, counts; a measurement): worker out 22:22; then quick, full; GPU bins built only if the oracle shows at least 2 % (todo: variant-147-gpu-bins)
+- [~] e. idea 173 step 1: BUILT and checked 22:36 (item 193); quick run, audit, estimate, full run (a measurement); GPU bins built only if the oracle shows at least 2 % (todo: variant-147-gpu-bins)
 - [x] f. idea 170: AT REST, not built: the owner chose a written note (item 192; todo: build-170-scope)
 - [ ] g. after 168-170: one idea combining the passing scene methods in one frame; pre-check first (todo: after-scene-combine)
 - STANDING: 171 is stated with both numbers (31-35 % middle, 9-13 % careful end); scene sizes stay 10 / 40 / 160 (todo: range-171-both-numbers, scene-sizes-keep-three)

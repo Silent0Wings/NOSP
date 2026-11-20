@@ -178,6 +178,7 @@ package "culling" {
   rectangle "169 scene shadow tables\n<size:9>not run</size>" as n169 #FFFFFF
   rectangle "171 scene visibility caches fixed\n<size:9>PASS</size>" as n171 #2E7D32
   rectangle "172 onscreen checks\n<size:9>not run</size>" as n172 #FFFFFF
+  rectangle "173 scene table gpu bins\n<size:9>not run</size>" as n173 #FFFFFF
 }
 package "knn" {
   rectangle "28 knn warm start split search\n<size:9>FAIL</size>" as n28 #C62828
