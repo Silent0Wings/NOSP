@@ -421,3 +421,7 @@ open points list which rules still have no guard.
 - **Sample length (2026-11-19).** A timed sample shorter than about 32 frames gave an unsteady control at the largest scene; a new scene flow uses at least 32 frames per sample.
 - **Winner 174 (2026-11-20, owner's decision).** `174_scene_table_gpu_bins_pass` is graduated and frozen as a CONDITIONAL win: it pays only in large scenes (about 5 % over
   winner 168's table at 160 objects, level at 40, 12 % slower at 10).
+- **Owner's answers of 2026-11-20.** (1) The guard report lives in `tools/runq/guard_report.py`, outside shared code; no shared-code patch. (2) The phase-timing helper
+  `playground/_shared/phase_timing.py` is accepted; new ideas may use it. (3) New ideas that publish networks write a list of usable networks per mesh and seed; an idea
+  that reuses them reads the list. (4) A third outcome, 'no measurable difference' (the range spans 1 inside the control's own noise), is wanted for NEW ideas only; it
+  takes effect when its shared-code patch has been shown to the owner and applied; until then such a result is a FAIL whose summary says 'tie'.
