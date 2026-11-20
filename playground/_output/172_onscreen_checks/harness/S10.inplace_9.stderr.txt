@@ -1,0 +1,2 @@
+[x149] renderer: NVIDIA GeForce RTX 3080 Laptop GPU/PCIe/SSE2 (GL 4.3)
+[x149] wrote playground/_output/172_onscreen_checks/harness/S10.inplace_9.csv

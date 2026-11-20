@@ -11,7 +11,7 @@ will happen. The marker `[->current<-]` shows where the session is. Updated at e
 Status: `[ ]` waiting, `[~]` running, `[x]` done, `[!]` stopped, `(todo: ...)` = the todo.md id; `(todo: pending)` = the
 todo.md entry is still to be written at the next pause.
 
-Last update: 2026-11-19 21:08 by the machine's clock (step ended: on-screen check of winners 149, 160, 165 read (item 188): 0 differing frames of 1,152, the winners draw what their lists say; the harness's check is with a second worker; idea 169's tool worker still out; no run timing.)
+Last update: 2026-11-19 21:19 by the machine's clock (step ended: on-screen check of the harness's baselines read (item 189): the frustum baseline draws what it should; idea 172 complete, catalog entry and plan, committed, pushed; one worker out: idea 169's tool (it waits on its own background work); no run timing.)
 
 ## 1. Running now
 
@@ -58,7 +58,7 @@ Last update: 2026-11-19 21:08 by the machine's clock (step ended: on-screen chec
 
 - [x] a. DONE 20:55: 168 recorded and graduated; item 184 for the ten answers; rule written
 - [x] b. DONE 21:07: one scene page for winners 171 and 168 (todo: page-171-own-scene-page, page-168)
-- [~] c. winners 149, 160, 165: DONE 21:08, clean (item 188); harness 166's three baselines: worker out (todo: onscreen-check-harness-166)
+- [x] c. DONE 21:19: winners 149, 160, 165 clean (item 188); harness baselines clean, pyramid drops not exercised (item 189)
 - [~] d. idea 169: pre-check ROOM 21:05 (item 187); owner: tables refilled for a sun, baseline the tuned per-group test; BUILD worker out (todo: build-169-one-fixed-sun)
 - [~] e. pre-check READ 21:04 (item 186): room above 2 % in the best case; idea 173 to build in two steps (oracle arm, then one-pass GPU bins), behind idea 169 (todo: variant-147-gpu-bins)
 - [ ] f. idea 170: 75/81 and 157 on the scene, counted cost only, a report (todo: build-170-scope)
