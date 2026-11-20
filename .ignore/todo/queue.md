@@ -11,7 +11,7 @@ will happen. The marker `[->current<-]` shows where the session is. Updated at e
 Status: `[ ]` waiting, `[~]` running, `[x]` done, `[!]` stopped, `(todo: ...)` = the todo.md id; `(todo: pending)` = the
 todo.md entry is still to be written at the next pause.
 
-Last update: 2026-11-19 19:51 by the machine's clock (step ended: idea 168 BUILT and checked by the main session (item 178): 42 tests, integrity OK, mixed-mesh check 0 differing; a second draw fault fixed in its tool; catalog entry, committed, pushed; one worker out: idea 171's finish; no run timing; NO run starts before that worker has ended.)
+Last update: 2026-11-19 19:56 by the machine's clock (step ended: idea 171 BUILT and checked (item 179): 51 tests, integrity OK, mixed-mesh check 0 differing, 0.1-0.4 % of pixels missing on screen; catalog entry; committed, pushed; all workers have ended; QUICK RUNS of 171 then 168 start now (never results; a few minutes each).)
 
 ## 1. Running now
 
@@ -49,7 +49,7 @@ Last update: 2026-11-19 19:51 by the machine's clock (step ended: idea 168 BUILT
 - [x] pages for 75 and 81, notes for 59, 61, 62: DONE 18:57 (todo: pages-75-81-notes)
 - [x] audit of idea 167's wrongly hidden parts: DONE 18:59 (item 174; todo: audit-167-holes)
 - [x] cause of the order-dependent drawn list: FOUND and fixed in idea 171's copy 19:27; idea 167's PASS INVALID (item 176)
-- [~] **[->current<-]** RUNNING: no run. Worker: idea 171 `171_scene_visibility_caches_fixed`: finish the build (todo: build-171-scene-fixed). Idea 168 BUILT 19:51, waits for its quick run (todo: build-168-scene-tables). THEN: quick run 171, audit; quick run 168, audit; estimates here; full runs one at a time. OPEN AUDIT POINT: the draw call's maximum count in the 149-family tools (item 178 c).
+- [~] **[->current<-]** RUNNING: QUICK RUNS started 19:56: idea 171 then idea 168 (S10, one seed; never results); then the main session audits both, writes each full run's estimate here, full runs one at a time (todo: build-171-scene-fixed, build-168-scene-tables)
 - [~] idea 171: the corrected caches, NO retraining (owner, 19:37); worker finishing the build (todo: build-171-scene-fixed)
 - [x] pages for the new winners 147, 157, 162, 164, 165: DONE 18:20: built, browser-checked (no console errors, phone width, dark), linked in the overview; not published (todo: pages-for-new-winners)
 - STANDING (owner 17:20: "conditional win is still a wining edge case in my book"): a win under a stated condition counts, the condition written beside every statement of it; scene-test variants that pass only on one path set are reported as conditional results and brought to him; the rules file and handbook get the line when no run is timing (todo: conditional-win-counts)

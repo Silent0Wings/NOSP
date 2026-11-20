@@ -1,0 +1,179 @@
+{
+ "_comment": "Idea 171 (scene visibility caches, fixed; the rebuild of idea 167 after its tool fault). Idea 149's per-mesh caches (v3 table, v2 onion, onion4 tuned) run per object of idea 166's scene (10, 40, 160 objects, 9 merged meshes, 3 seeds), each object with the camera in its own frame. Plan: .ignore/implementation/plan_scene_visibility_caches_fixed.md. Pins are sha256 values of the files the flow reads; the tool's own pin is its build output.",
+ "status": "BUILT (tool with the fixed binding, self-checks, mixed-scene check, drawn-pixel check, flow, tests). Quick run and full run NOT RUN.",
+ "gate": "DECLARED by the owner's scene-test answers (owner_decisions items 159 (o) and 161-167). At least one cache arm passes; each cache arm (v3, v2, onion4) judged apart: an arm passes when, at S10, S40 and S160, on the walk-through mix, its whole frame time is below obj_frustum AND below draw_all (median over paths below 1 and the 95 % bootstrap upper end below 1 against each, worst of the 3 seeds 1337, 2024, 7). The A/A twin must be within 0.25 % of 1 with a half-width of at most 0.5 % at every size, else INCOMPLETE. The renderer must be the RTX 3080, else ERROR. Holes (wrongly hidden parts) are reported only.",
+ "gate_quantifier_phrase": "At least one cache arm passes",
+ "gated_default": "v3",
+ "sibling_winners": {
+  "v3": "149_gpu_resident_visibility",
+  "v2": "160_gpu_visibility_onion_cache",
+  "onion4": "165_configurable_onion_cache"
+ },
+ "check_frames": 128,
+ "check_min_frames": 32,
+ "tool_source_pin": [
+  "playground/171_scene_visibility_caches_fixed/cpp/src/nosp_x171_scene_visibility_caches_fixed.cpp",
+  "f92a1f8d050f50fa7dc242a0ece0cf3956a5c129c71ef6d1152464571fdcf5c7"
+ ],
+ "tool_shader_pins": {
+  "playground/171_scene_visibility_caches_fixed/cpp/shaders/cull.comp": "b86bfef1319b84b425ce466a0b0b037e3d5047c9198c4304ae86025973520c2e",
+  "playground/171_scene_visibility_caches_fixed/cpp/shaders/misc.glsl": "0e0316f6d384ee14e3b5d9001a056171904e6e394921ae9f254b1dc5ab4f889f"
+ },
+ "projection_triangles": {
+  "S10": 2258561,
+  "S40": 9174383,
+  "S160": 38146919
+ },
+ "renderer_required": "RTX 3080",
+ "tool": "build-variants/x171/bin/nosp_x171_scene_visibility_caches_fixed.exe",
+ "tool_sha256": "910c886bbd232132231a334d131d2e66f065bdcda31df32da35b6e3c8da75d41",
+ "tool_source": "playground/171_scene_visibility_caches_fixed/cpp/src/nosp_x171_scene_visibility_caches_fixed.cpp",
+ "scene_dir": "playground/_output/166_real_scene_harness/scene_build",
+ "meshes_pool": [
+  "T100k_1",
+  "T100k_2",
+  "T100k_3",
+  "T250k_1",
+  "T250k_2",
+  "T250k_3",
+  "T500k_1",
+  "T500k_2",
+  "T500k_3"
+ ],
+ "max_group": 64,
+ "layout_seed": 20261119,
+ "zone_deg_v2": 2.0,
+ "zone_deg_onion4": 4.0,
+ "slots_v3": 64,
+ "anchors_onion4": 4,
+ "arms": [
+  "draw_all",
+  "obj_frustum",
+  "obj_frustum_b",
+  "v3",
+  "v2",
+  "onion4"
+ ],
+ "cache_arms": [
+  "v3",
+  "v2",
+  "onion4"
+ ],
+ "baselines": [
+  "draw_all",
+  "obj_frustum"
+ ],
+ "aa_arm": "obj_frustum_b",
+ "aa_base": "obj_frustum",
+ "walk_set": "walk_through",
+ "sizes": [
+  "S10",
+  "S40",
+  "S160"
+ ],
+ "frames_per_sample": {
+  "S10": 128,
+  "S40": 32,
+  "S160": 8
+ },
+ "seeds": [
+  1337,
+  2024,
+  7
+ ],
+ "sets": {
+  "walk_through": [
+   "mix_1",
+   "mix_2",
+   "mix_3",
+   "mix_4"
+  ],
+  "slow": [
+   "slow_5",
+   "slow_6"
+  ],
+  "fast": [
+   "fast_7",
+   "fast_8"
+  ],
+  "in_place": [
+   "inplace_9"
+  ]
+ },
+ "quick": {
+  "sizes": [
+   "S10"
+  ],
+  "sets": {
+   "walk_through": [
+    "mix_1",
+    "mix_2",
+    "mix_3",
+    "mix_4"
+   ],
+   "slow": [
+    "slow_5",
+    "slow_6"
+   ]
+  },
+  "seeds": [
+   1337
+  ]
+ },
+ "warmup": 5,
+ "rounds_total": 20,
+ "estimate_limit_minutes": 180,
+ "estimate_target_minutes": 150,
+ "aa_ratio_max": 0.0025,
+ "aa_half_width_max": 0.005,
+ "bootstrap_resamples": 10000,
+ "bootstrap_seed": 167,
+ "pins": {
+  "playground/_output/95_occlusion_mesh_size_tiers/full/04_merge/T100k_1.obj": "c16e05c943273d3f8de5d28b0d64d9d2a63f46c10e48511075fa9a96090244e2",
+  "playground/_output/95_occlusion_mesh_size_tiers/full/04_merge/T100k_2.obj": "6a0afc01441766657620b5b19478d91ba2657e8e2609989eec44edb94834d98b",
+  "playground/_output/95_occlusion_mesh_size_tiers/full/04_merge/T100k_3.obj": "7130aabcd8263ff44908e5a949e7bb0e9ff8876a3b19abd3c571cf88caae38de",
+  "playground/_output/95_occlusion_mesh_size_tiers/full/04_merge/T250k_1.obj": "c43d3e3048b551566364b1e5f04e8966056acfc37a1deee28bc671bc8ef1411a",
+  "playground/_output/95_occlusion_mesh_size_tiers/full/04_merge/T250k_2.obj": "c2650b17d68e95cca9fc4e9194d4e2e463105e8ca47c3da855de3c26311f2d29",
+  "playground/_output/95_occlusion_mesh_size_tiers/full/04_merge/T250k_3.obj": "9b7b4d168aff1479d7b9fbb45a5556c90a6eb470259f1ce1ed0fc7443ad0b79f",
+  "playground/_output/95_occlusion_mesh_size_tiers/full/04_merge/T500k_1.obj": "9d90a52001b679fe7cae6d01f74e0f2290eafa222af1a49fd19c05d0b74a2a53",
+  "playground/_output/95_occlusion_mesh_size_tiers/full/04_merge/T500k_2.obj": "bd11e5eba3cab0bf29b443f4929b76660a01e9f5fb3ba87b9dafaebed92bed29",
+  "playground/_output/95_occlusion_mesh_size_tiers/full/04_merge/T500k_3.obj": "7e615a266170c6bb5b6f55fe058a8298cc5b7f31a37c68d26a293ab07cea290d",
+  "playground/_output/149_gpu_resident_visibility/full/05_export/T100k_1/seed1337_all.x149net": "bff7b456987e3089dbb6f3f61e0fc7a9aca9a414a14c7074b4d3cf6ad7ba8c35",
+  "playground/_output/149_gpu_resident_visibility/full/05_export/T100k_1/seed2024_all.x149net": "0a74efffc76ab20e4ac4e1e1edec460e0667535f61ab08ce2e1503ae8703bdbe",
+  "playground/_output/149_gpu_resident_visibility/full/05_export/T100k_1/seed7_all.x149net": "0a5f31cd05fb7f867bed7114748b9c0988eafef7d00f3679de080a405c5c64af",
+  "playground/_output/149_gpu_resident_visibility/full/05_export/T100k_2/seed1337_all.x149net": "2f14b41553c7104e6a9dbdb235cbf7ebbc38bed9557888dd9dbc68ef6380b07f",
+  "playground/_output/149_gpu_resident_visibility/full/05_export/T100k_2/seed2024_all.x149net": "50a66dfb535fbb0b91710c00377e7897c560f8a32df14d3c619dc554f6e9f0b3",
+  "playground/_output/149_gpu_resident_visibility/full/05_export/T100k_2/seed7_all.x149net": "bd8fb4fe0e20732dd5a874ad24c1fbe90dddf838a3283491e1307393d937ec3b",
+  "playground/_output/149_gpu_resident_visibility/full/05_export/T100k_3/seed1337_all.x149net": "ea6e5ee71e44997465fd40b83ccd36905b0358510e0ce4139640a2b3eb713d4c",
+  "playground/_output/149_gpu_resident_visibility/full/05_export/T100k_3/seed2024_all.x149net": "49cc16691869b8738a2a7b8999fc86518848e19e1dcbb814fbed0901fb966d61",
+  "playground/_output/149_gpu_resident_visibility/full/05_export/T100k_3/seed7_all.x149net": "472ed81e082424586f8e77d89d3b5975165ad0b849c13fed8a42192291cf5e62",
+  "playground/_output/149_gpu_resident_visibility/full/05_export/T250k_1/seed1337_all.x149net": "08b09b5c035ed3068f2ce07652f1ecc76ac2986f2b7766f5ee6286f47362f44e",
+  "playground/_output/149_gpu_resident_visibility/full/05_export/T250k_1/seed2024_all.x149net": "e207e614c2cacd2cfbbabfbe6f4a16910469d832266c41e2cf51025cf8ec4f9b",
+  "playground/_output/149_gpu_resident_visibility/full/05_export/T250k_1/seed7_all.x149net": "5382f0c3319fa11c0f7563a8d64452fd7a655e25e715b92884aeee29b199c8a9",
+  "playground/_output/149_gpu_resident_visibility/full/05_export/T250k_2/seed1337_all.x149net": "9c11e7a41bb13ba6d9042de20c368767b98caff3640a0ecd3594a175332f482c",
+  "playground/_output/149_gpu_resident_visibility/full/05_export/T250k_2/seed2024_all.x149net": "68668d7ebfae1956af7784fb439a49b7a853b177cc9ab139f3f6be51aee4a39d",
+  "playground/_output/149_gpu_resident_visibility/full/05_export/T250k_2/seed7_all.x149net": "97c6767b38858e8dea2d01067f8d5585d7e0326bfd51e9e74f38b37bc0260162",
+  "playground/_output/149_gpu_resident_visibility/full/05_export/T250k_3/seed1337_all.x149net": "09ddf5cab9074ef4c1ebe28278d6e16fce052d04ea33d93d699f975e4b37f14d",
+  "playground/_output/149_gpu_resident_visibility/full/05_export/T250k_3/seed2024_all.x149net": "8e0fbc406c1943dbdea9cf786e85dcbdbb1d0632d4578fdec26fd07ab0e5e24a",
+  "playground/_output/149_gpu_resident_visibility/full/05_export/T250k_3/seed7_all.x149net": "8af344104a279beea8966eda94199a09da9f9f800db456daff321489c9a5c526",
+  "playground/_output/149_gpu_resident_visibility/full/05_export/T500k_1/seed1337_all.x149net": "e382d02f6968095580505fcb2908b603d1ae62ceea45473de694d9fe68c7d31f",
+  "playground/_output/149_gpu_resident_visibility/full/05_export/T500k_1/seed2024_all.x149net": "affcd2580d1d8b52a858c1f1fee438362f18b8493d527ac0f63d56d3a9094414",
+  "playground/_output/149_gpu_resident_visibility/full/05_export/T500k_1/seed7_all.x149net": "076b7085453d4405501a91da1844be053f201e3e280b4f78507a7b6ef0cc1ac1",
+  "playground/_output/149_gpu_resident_visibility/full/05_export/T500k_2/seed1337_all.x149net": "df20cbc1ad1108cb785c093f610feca827c5aadc5f5150c9c881cb0b82df65f1",
+  "playground/_output/149_gpu_resident_visibility/full/05_export/T500k_2/seed2024_all.x149net": "1274bf8f8be85f67cdb13f3a508dbcf6d36bd27d09582b387d1fd5be8b7a7601",
+  "playground/_output/149_gpu_resident_visibility/full/05_export/T500k_2/seed7_all.x149net": "67f121b9ebaf1923153be0d19c468c7fde1d36a91adf0e6570e273ae0aa74fae",
+  "playground/_output/149_gpu_resident_visibility/full/05_export/T500k_3/seed1337_all.x149net": "3f9c41a380cddbef2bef6774f0c5a6d1e7dd248d50b6f2872d3d92caed928862",
+  "playground/_output/149_gpu_resident_visibility/full/05_export/T500k_3/seed2024_all.x149net": "0b10da8223e282b993e640c0a9ce4dfa209d50e2d397218c4a69caa962254217",
+  "playground/_output/149_gpu_resident_visibility/full/05_export/T500k_3/seed7_all.x149net": "b5703de5d8491d487df9431394a49a14e4259567127fe79bd12cc4eb97328255",
+  "playground/_output/166_real_scene_harness/scene_build/scene_manifest.json": "1b951f36349b9866182c7079ac1056f56be5cdf1427bea3750ea9c0fa8f187bb",
+  "playground/_output/166_real_scene_harness/scene_build/S10.json": "b0b453a97a6ec27a6d99c9747e850ae9fb7d13482a716d5ca7fe363c7f561d91",
+  "playground/_output/166_real_scene_harness/scene_build/S40.json": "8ba39cbf22b740f41d3015dd103329487c9f1bfcefc92d4b8dba21a31bce68ac",
+  "playground/_output/166_real_scene_harness/scene_build/S160.json": "d2dfec256546c8e73a68992720812ebab55de635093276c825adfccf683260b8",
+  "playground/_output/166_real_scene_harness/scene_build/paths_S10.json": "c57f48688c719c12ff648a07d42991f890a114885e3bd3db8389c08080551288",
+  "playground/_output/166_real_scene_harness/scene_build/paths_S40.json": "cdc3c76e24b25df2073305f3bc18ff93c902474c276deaea6bae24459460da6b",
+  "playground/_output/166_real_scene_harness/scene_build/paths_S160.json": "d85bbab69950851367cd924fcd134013004d64e12b5f16362a5d8c7736ff756b",
+  "playground/_output/95_occlusion_mesh_size_tiers/full/04_merge/manifest.json": "fd041f4c819c1fabb9aacb394e7f545cb1e1ff7d523e0fc3844fa26ff9a2d25d"
+ },
+ "tool_source_sha256": "f92a1f8d050f50fa7dc242a0ece0cf3956a5c129c71ef6d1152464571fdcf5c7",
+ "_projection_note": "Exact layout counts of idea 166 (scene_build/S*.json triangles_total; the tool logs the same numbers). The brief figures 9174380 and 38146900 were rounded in idea 166 summaries."
+}

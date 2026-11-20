@@ -38,7 +38,7 @@ its family, its full-run status and its parent, children and builds-on lists.
 - `doc/ideas/lineage.puml`: the same graph as PlantUML (render: `java -jar plantuml.jar -tsvg doc/ideas/lineage.puml`).
 - `tools/docs/build_idea_lineage.py`: rebuilds all three files from the catalog (`--check` reports stale files).
 
-Counts: 164 ideas, 51 roots, 131 variant edges, 99 builds-on edges.
+Counts: 165 ideas, 51 roots, 134 variant edges, 99 builds-on edges.
 
 Parent detection is a text rule (see the JSON's `rules`): it reads which earlier idea a description names first. A
 description that names a reused idea before its real parent gets the wrong parent; correct it in the catalog text.
@@ -218,6 +218,7 @@ graph LR
   n166["166 real scene harness"]:::pass
   n167["167 scene visibility caches"]:::pass
   n168["168 scene stored tables"]:::notrun
+  n171["171 scene visibility caches fixed"]:::notrun
   n1 --> n18
   n18 --> n19
   n18 --> n20
@@ -349,6 +350,9 @@ graph LR
   n160 --> n167
   n165 --> n167
   n166 --> n168
+  n167 --> n171
+  n149 --> n171
+  n166 --> n171
 ```
 
 ## Nodes
@@ -501,7 +505,7 @@ graph LR
 | 146 shadow caster table frustum | culling | PASS | 109 | 162 | Idea 109's shadow-caster culling rebuilt as a light-pose table intersected with the light frustum, with decision and hand-off time counted. Idea 109's network lost: its keep list ignored the light frustum, it had 512 light poses, and its Python inference was not counted. |
 | 147 one mesh table normal bins | culling | PASS | 121, 145 | 161 | Idea 121's one-mesh mask draw fixed with idea 145's table lookup and per-group normal-bin ranges that skip wholly back-facing bins, against the whole mesh with hardware back-face culling. Idea 121 failed against a baseline whose CPU back-face removal was untimed, sent back-facing triangles of kept cells, and paid 60-115 us of network inference. |
 | 148 tiled lights binned baseline | culling | BLOCKED | 140 | 153, 164 | Idea 140's tiled light lists against a binned baseline, with a camera-pose table that covers the views. Idea 140 loses with inference counted and used a brute-force baseline. |
-| 149 gpu resident visibility | culling | PASS | 123, 125, 145 | 160, 163, 167 | The owner's GPU-resident visibility: a network and a cache that live on the GPU answer which mesh parts to draw (occlusion, frustum, back-face), four variants in one tool against the live GPU culls and the whole-mesh draw; follows ideas 123, 125 and 145. Idea 123 showed an idea's own tool can cull and draw on the GPU with compute passes and indirect draws; ideas 125 and 145 win by caching a network's answers. |
+| 149 gpu resident visibility | culling | PASS | 123, 125, 145 | 160, 163, 167, 171 | The owner's GPU-resident visibility: a network and a cache that live on the GPU answer which mesh parts to draw (occlusion, frustum, back-face), four variants in one tool against the live GPU culls and the whole-mesh draw; follows ideas 123, 125 and 145. Idea 123 showed an idea's own tool can cull and draw on the GPU with compute passes and indirect draws; ideas 125 and 145 win by caching a network's answers. |
 | 150 shadow caster gpu network | culling | not run | 109 | - | Idea 109's shadow-caster culling with its live network evaluated on the GPU: a compute shader runs a 5-128-128 keep network per frame, the kept list (network AND light frustum) stays on the GPU and feeds an indirect draw. Idea 109 failed: its keep list was poor (it kept 31-76 % of groups and drew outside the light frustum) and its network ran from Python on the CPU. |
 | 153 tiled lights gpu network | culling | not run | 140, 148 | - | Idea 140's tiled light lists with the network evaluated on the GPU in a compute pass, inference inside the gate, against idea 148's binned assignment and the exact pass on the GPU. Idea 140 passed only with its inference left out of the gate. |
 | 154 part lod margin gpu | culling | not run | 124 | 159 | Idea 124 fixed: part level of detail with quality-margin labels, no visible part dropped, the finer level when unsure, a best-case arm first, and the network evaluated on the GPU inside the gated frame. Idea 124 failed 1 of 3 tiers: its levels fell under the 40 dB floor on 50-78 % of views of the larger meshes, and its inference (0.79 ms on the CPU) was outside the gate. |
@@ -516,6 +520,7 @@ graph LR
 | 163 gpu visibility jumpy camera | culling | PASS | 149 | - | Idea 149's caches under a jumpy camera: how the gain against the whole mesh shrinks with jump rate and turn speed (a measurement, no pass or fail). Idea 149's test walks smooth camera paths, which suits a cache: its network runs on under 7 % of frames. |
 | 164 tiled lights wide pose table | culling | PASS (unearned) | 148 | - | Idea 148's tile light lists with a wide pose table: the range cap lifted and the pole cells built, a per-tile light loop timed in every arm, no network. Idea 148's pose table answered only 33 % of the held-out views. |
 | 165 configurable onion cache | culling | PASS | 160 | 167 | Idea 160's onion cache made configurable: K anchors, zone size, an outer layer, linear or bucketed search, per-view or tour protocol, tuned on views apart from the held-out ones. The owner's idea: the onion as a configurable, tuned solution with spatial buckets, so a camera in one layer and quadrant searches only that area. |
-| 166 real scene harness | culling | PASS | 95 | 167, 168 | A real scene for the winners: 10, 40 and 160 instanced objects (2.3, 9.2 and 38 million triangles), seeded walk-through camera paths, per-object frustum and depth-pyramid baselines, and a control. Every winner so far was measured on one object with mostly smooth cameras. |
-| 167 scene visibility caches | culling | PASS | 166, 149, 160, 165 | - | Idea 166's scene with idea 149's table (V3), idea 160's onion (V2) and idea 165's tuned onion (4 anchors, 4 degrees), one cache per object in its own frame; the network on a miss. The three visibility caches that won on one object are tested in the owner's real scene: 10, 40 and 160 instanced objects. |
+| 166 real scene harness | culling | PASS | 95 | 167, 168, 171 | A real scene for the winners: 10, 40 and 160 instanced objects (2.3, 9.2 and 38 million triangles), seeded walk-through camera paths, per-object frustum and depth-pyramid baselines, and a control. Every winner so far was measured on one object with mostly smooth cameras. |
+| 167 scene visibility caches | culling | PASS | 166, 149, 160, 165 | 171 | Idea 166's scene with idea 149's table (V3), idea 160's onion (V2) and idea 165's tuned onion (4 anchors, 4 degrees), one cache per object in its own frame; the network on a miss. The three visibility caches that won on one object are tested in the owner's real scene: 10, 40 and 160 instanced objects. |
 | 168 scene stored tables | culling | not run | 166 | - | The stored tables of winners 145 and 147 used per object inside idea 166's scene: one table per mesh, looked up with the camera in the object's own frame; no network. Second group of the owner's real scene test. |
+| 171 scene visibility caches fixed | culling | not run | 167, 149, 166 | - | Idea 167 rebuilt with its tool fault fixed: idea 149's three per-mesh caches (v3, v2, onion4) run per object of idea 166's scene and are judged apart against per-object frustum culling and draw-everything. Idea 167's pass was invalid: its cull pass read another mesh's part table for every object. |
