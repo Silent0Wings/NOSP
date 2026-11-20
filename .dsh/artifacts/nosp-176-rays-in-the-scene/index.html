@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NOSP · idea 176 · shadow rays and the tree winners</title>
+<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/page.css">
+</head>
+<body>
+<div id="app">
+  <main class="side" id="side">
+    <div class="side-head">
+      <span class="tag">Idea 176 · shadow rays · at rest</span>
+      <button type="button" class="btn-small" id="themeBtn" title="Switch between the dark and the light theme (remembered).">Light</button>
+    </div>
+    <h1>For shadow rays to the sun, the rule of winners 75 and 81 is about 4.6 % cheaper than the default tree, but 0.23 % dearer than the best fixed tree for each mesh, so this topic rests.</h1>
+    <p class="status" id="status"><strong>At rest: a count, nothing timed.</strong> The percentages count the cost of a ray (box tests plus triangle tests, the triangle tests weighted 1.2). Network at run time: none.</p>
+
+    <section class="headlines" id="headlines" aria-label="Headline results of idea 176"></section>
+
+    <section class="tour" aria-live="polite">
+      <div class="tour-steps" aria-hidden="true">
+        <span class="tour-dot on">1</span><span class="tour-dot">2</span><span class="tour-dot">3</span>
+      </div>
+      <h2 id="stepTitle"></h2>
+      <p id="stepText"></p>
+      <p class="tour-try" id="stepTry"></p>
+      <div class="tour-nav">
+        <button type="button" class="btn-big" id="backBtn" title="Previous step of the guide.">← Back</button>
+        <button type="button" class="btn-big btn-primary" id="nextBtn" title="Next step of the guide.">Next →</button>
+      </div>
+    </section>
+
+    <details class="details" id="details">
+      <summary title="Open or close the tables, what was checked and the limits.">Details: tables, checks and limits</summary>
+      <div id="detailsBody"></div>
+    </details>
+
+    <p class="illus">The 3D scene is an illustration. The counter shows the recorded counts of idea 176 (60,000 shadow rays per case), not a measurement made here.</p>
+  </main>
+
+  <div class="stage" id="stage">
+    <canvas id="renderCanvas" touch-action="none"></canvas>
+
+    <div class="hud" id="hud">
+      <div class="hud-tag">Illustration · recorded counts</div>
+      <div class="hud-title">Box tests per ray</div>
+      <div class="arm-list" id="armRows" aria-label="Box tests per ray for each tree"></div>
+      <div class="hud-line" id="hudLine"></div>
+      <div class="hud-small" id="hudCase"></div>
+      <div class="hud-small">Shadow share (recorded): <strong id="hudOcc">-</strong> % of rays are in shadow, the same answer in all four trees.</div>
+      <div class="hud-small">Rays that meet an object box (recorded): <strong id="hudHitShare">-</strong> %</div>
+      <div class="hud-small">In this picture: <strong id="hudDrawnShadow">-</strong> of <strong id="hudDrawn">-</strong> drawn rays are in shadow (picture only).</div>
+      <div class="legend" aria-label="Colours of the picture">
+        <div><span class="sw sw-hit"></span>Red: in shadow, stops at the object</div>
+        <div><span class="sw sw-free"></span>Grey: passes, reaches the sun</div>
+        <div><span class="sw sw-box"></span>Blue frame: the object's box</div>
+        <div><span class="sw sw-plane"></span>Orange wall: the first cut of its tree</div>
+      </div>
+    </div>
+
+    <div class="dock" id="dock">
+      <div class="dock-slide">
+        <label class="slide-label" for="sunSlider">Sun</label>
+        <input type="range" id="sunSlider" min="1" max="3" step="1" value="1" title="Move the sun between the three fixed suns of idea 169.">
+        <span class="sun-label" id="sunLabel"></span>
+      </div>
+      <div class="dock-row">
+        <button type="button" class="btn-big btn-primary" id="fireBtn" title="Fire a new batch of shadow rays towards the sun.">Fire rays</button>
+        <div class="switch" role="group" aria-label="Which tree is used for each object">
+          <button type="button" data-arm="sah_default" aria-pressed="true" title="The default tree: its first cut is the middle of the object.">Default tree</button>
+          <button type="button" data-arm="bvh_index" aria-pressed="false" title="The plain tree (bvh-index), with no cut chosen for the sun.">Plain tree</button>
+          <button type="button" data-arm="best_panel" aria-pressed="false" title="The best fixed tree for each mesh, picked from a panel of six trees.">Best fixed tree</button>
+          <button type="button" data-arm="rule75_sun" aria-pressed="false" title="The rule of winners 75 and 81: the first cut is picked once per object for this sun.">Winners 75/81 rule</button>
+        </div>
+      </div>
+      <div class="dock-row">
+        <div class="switch small" role="group" aria-label="Number of objects in the scene">
+          <button type="button" data-count="10" aria-pressed="true" title="10 objects (recorded case S10).">10 objects</button>
+          <button type="button" data-count="40" aria-pressed="false" title="40 objects (recorded case S40).">40 objects</button>
+          <button type="button" data-count="160" aria-pressed="false" title="160 objects (recorded case S160).">160 objects</button>
+        </div>
+      </div>
+      <p class="dock-hint">Drag the scene to turn it. Pick a tree to move the orange cut.</p>
+    </div>
+  </div>
+</div>
+<script type="module" src="js/main.js"></script>
+<script src="../common/nav.js" defer></script>
+</body>
+</html>

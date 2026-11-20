@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NOSP scene test overview</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<main class="page">
+  <header class="head">
+    <span class="tag">Scene test · overview</span>
+    <button type="button" class="btn-small" id="themeBtn" title="Switch between the dark and the light theme (remembered).">Light</button>
+  </header>
+
+  <h1>The winners were put into one scene of 10 to 160 objects; four of them won there, one failed, and one earlier pass was thrown out.</h1>
+  <p class="lede">Pick a size, turn the camera, and compare the bars. Each bar is one way of drawing the scene; a card below says what it proved and under which condition.</p>
+
+  <section class="app" aria-label="Scene and charts">
+    <div class="stage" id="stage">
+      <div class="controls">
+        <div class="switch" role="group" aria-label="Number of objects">
+          <button type="button" data-size="10" aria-pressed="true" title="10 objects.">10 objects</button>
+          <button type="button" data-size="40" aria-pressed="false" title="40 objects.">40 objects</button>
+          <button type="button" data-size="160" aria-pressed="false" title="160 objects.">160 objects</button>
+        </div>
+        <div class="switch" role="group" aria-label="What is drawn in the scene">
+          <button type="button" data-mode="all" aria-pressed="true" title="Every object is drawn.">Draw everything</button>
+          <button type="button" data-mode="frustum" aria-pressed="false" title="Only the objects inside the camera's view are drawn.">Frustum culling</button>
+        </div>
+      </div>
+      <div class="scene-wrap">
+        <canvas id="renderCanvas" touch-action="none" aria-label="Illustration of the object grid. Drag to turn the camera."></canvas>
+        <div class="hud" aria-live="polite">
+          <span><strong id="hudDrawn">-</strong> of <span id="hudTotal">-</span> objects drawn</span>
+          <span class="hud-grey">Grey: skipped</span>
+        </div>
+      </div>
+      <label class="slide-label" for="turn">Turn the camera</label>
+      <input type="range" id="turn" min="0" max="360" value="270" title="Turn the camera around the grid. You can also drag the scene.">
+      <p class="note">The scene is an illustration made of plain boxes. The bars and cards show the recorded measurements.</p>
+    </div>
+
+    <div class="charts">
+      <section class="chart" aria-labelledby="chartFrame">
+        <h2 id="chartFrame">Frame time, walk-through mix</h2>
+        <p class="chart-sub">Each bar is a percentage of its own run's frustum culling (100 %). Shorter is faster. Click a bar to highlight its card.</p>
+        <div id="frameBars" class="bars"></div>
+      </section>
+
+      <section class="chart" aria-labelledby="chartShadow">
+        <h2 id="chartShadow">Shadow pass, one fixed sun</h2>
+        <p class="chart-sub">Each bar is a percentage of drawing all shadow casters (100 %). Shorter is faster.</p>
+        <div id="shadowBars" class="bars"></div>
+      </section>
+
+      <details class="fold">
+        <summary>How to read the bars and the cards</summary>
+        <ul>
+          <li><strong>Two numbers, one result.</strong> The first is the middle of the runs (the median) at the worst scene size. The number in brackets is the careful end: the upper end of the 95 % range, where the gain is smallest. Read both.</li>
+          <li><strong>Bars come from three separate runs.</strong> Raw times are not compared across runs. Each method is a percentage of its own run's frustum culling. Bar percentages are computed from the frame times, so they can differ by a point from the headline medians.</li>
+          <li><strong>Conditional.</strong> A win under a stated condition counts as a win when the condition is written beside it (owner's ruling, item 167 c).</li>
+        </ul>
+      </details>
+    </div>
+  </section>
+
+  <section class="board" aria-labelledby="boardTitle">
+    <h2 id="boardTitle">Result board</h2>
+    <div class="cards">
+
+      <article class="card" id="card-166">
+        <div class="card-top"><span class="chip chip-measurement">measurement</span></div>
+        <h3>The scene and its baselines (idea 166)</h3>
+        <p class="big">Frustum culling: 40 % faster than drawing everything at 10 objects <span class="br">(46 % at 40, 65 % at 160)</span></p>
+        <p class="cond">Measured on 9 camera paths. Per-object frustum culling is the baseline to beat. A depth-pyramid arm was slower than plain frustum culling.</p>
+        <a class="page-link" href="../nosp-166-scene-harness/">Open the scene harness page</a>
+      </article>
+
+      <article class="card" id="card-171">
+        <div class="card-top"><span class="chip chip-winner">winner</span></div>
+        <h3>Visibility caches (idea 171)</h3>
+        <p class="big">31 to 35 % faster than per-object frustum culling <span class="br">(9 to 13 % at the careful end)</span></p>
+        <p class="cond">Condition: the gain differs a lot between camera paths. Against drawing everything it is 54 to 58 % faster. About 0.1 to 0.4 % of visible pixels are missing at 10 objects (reported, not a criterion).</p>
+        <a class="page-link" href="../nosp-171-168-real-scene/">Open the real-scene page (171, 168, 174)</a>
+      </article>
+
+      <article class="card" id="card-168">
+        <div class="card-top"><span class="chip chip-winner">winner</span></div>
+        <h3>Stored tables (idea 168, first arm)</h3>
+        <p class="big">18 % faster than per-object frustum culling <span class="br">(16 % at the careful end)</span></p>
+        <p class="cond">Condition: this is the table alone (arm t145). The tables wrongly hide about 2 to 5 % of visible pixels, because they were filled for other views (reported, not a criterion).</p>
+        <a class="page-link" href="../nosp-171-168-real-scene/">Open the real-scene page (171, 168, 174)</a>
+      </article>
+
+      <article class="card" id="card-168f">
+        <div class="card-top"><span class="chip chip-failed">failed</span></div>
+        <h3>Table with bins on the processor (idea 168, second arm)</h3>
+        <p class="big">62 to 99 % slower than per-object frustum culling</p>
+        <p class="cond">The bin test runs on the processor for each object and costs more than the bins save. The same tool's first arm (above) passes.</p>
+        <a class="page-link" href="../nosp-171-168-real-scene/">Open the real-scene page (171, 168, 174)</a>
+      </article>
+
+      <article class="card" id="card-174">
+        <div class="card-top"><span class="chip chip-conditional">conditional winner</span></div>
+        <h3>Table with bins in one GPU pass (idea 174)</h3>
+        <p class="big">10 / 22 / 24 % faster than per-object frustum culling at 10 / 40 / 160 objects <span class="br">(careful end 6 / 21 / 21 %)</span></p>
+        <p class="cond">Condition: it pays only in large scenes. Against the stored table alone it is 12 % slower at 10 objects, 1.4 % faster at 40 (not certain), and 4.8 % faster at 160.</p>
+        <a class="page-link" href="../nosp-174-gpu-bins/">Open the GPU bins page</a>
+      </article>
+
+      <article class="card" id="card-169">
+        <div class="card-top"><span class="chip chip-winner">winner</span></div>
+        <h3>Shadow tables under one far sun (idea 169)</h3>
+        <p class="big">The shadow pass is 27 to 29 % faster than drawing all shadow casters</p>
+        <p class="cond">Condition: with a fixed sun, each object keeps one stored list of casters. The tuned per-group test is 26 % slower than drawing all casters here, so the comparison that counts is against drawing all.</p>
+        <a class="page-link" href="../nosp-169-scene-shadow-tables/">Open the shadow tables page</a>
+      </article>
+
+      <article class="card" id="card-167">
+        <div class="card-top"><span class="chip chip-invalid">invalid</span></div>
+        <h3>Idea 167: a tool fault</h3>
+        <p class="big">No number is claimed</p>
+        <p class="cond">The tool drew every object from another mesh's part table. Its times measured that fault, so they are not used. Idea 171 is the same caches with the fault fixed.</p>
+        <a class="page-link" href="../nosp-167-fault-and-checks/">Open the fault and checks page</a>
+      </article>
+
+      <article class="card" id="card-176">
+        <div class="card-top"><span class="chip chip-rest">at rest</span></div>
+        <h3>Tree winners 75 and 81 in the scene (ideas 170, 176)</h3>
+        <p class="big">0.23 % more expensive than the best fixed tree per mesh, for shadow rays</p>
+        <p class="cond">Counted, not timed: 4.6 % cheaper than the default tree. Under the 2 % line, so the topic rests. Idea 170 was written up as a note and not built.</p>
+        <a class="page-link" href="../nosp-176-rays-in-the-scene/">Open the rays page</a>
+      </article>
+
+      <article class="card" id="card-175">
+        <div class="card-top"><span class="chip chip-notrun">built, not run</span></div>
+        <h3>All scene winners in one shaded frame (idea 175)</h3>
+        <p class="big">Not measured</p>
+        <p class="cond">Built and checked, but not run. It waits for the owner's word that the machine is free for timed runs.</p>
+      </article>
+
+    </div>
+  </section>
+
+  <details class="fold bottom" id="details">
+    <summary>Details: frame times, limits and what was not measured</summary>
+    <div class="fold-body">
+      <h3>Frame times, microseconds, walk-through mix</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Method (run)</th><th>10 objects</th><th>40 objects</th><th>160 objects</th></tr></thead>
+          <tbody>
+            <tr><td>Draw everything (171)</td><td>228.9</td><td>872.9</td><td>3,475.6</td></tr>
+            <tr><td>Frustum culling (171)</td><td>149.0</td><td>453.1</td><td>1,512.3</td></tr>
+            <tr><td>Caches, v3 / v2 / onion4 (171)</td><td>101.3 / 105.3 / 97.0</td><td>285.8 / 270.0 / 260.6</td><td>945.1 / 957.2 / 959.5</td></tr>
+            <tr><td>Draw everything (168)</td><td>228.7</td><td>886.0</td><td>3,461.4</td></tr>
+            <tr><td>Frustum culling (168)</td><td>148.8</td><td>459.0</td><td>1,506.8</td></tr>
+            <tr><td>Stored table t145 (168)</td><td>119.5</td><td>363.9</td><td>1,216.3</td></tr>
+            <tr><td>Table with processor bins t147, failed (168)</td><td>240.9</td><td>848.3</td><td>3,228.0</td></tr>
+            <tr><td>Draw everything (174)</td><td>228.9</td><td>891.6</td><td>3,417.7</td></tr>
+            <tr><td>Frustum culling (174)</td><td>149.0</td><td>487.6</td><td>1,295.4</td></tr>
+            <tr><td>GPU bins t147_gpu (174)</td><td>132.8</td><td>377.7</td><td>990.7</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>Shadow pass, fixed sun, microseconds (all casters / tuned per-group test / stored table): 10 objects 309.4 / 390.3 / 217.8; 40 objects 1,256.2 / 1,587.0 / 911.3; 160 objects 5,225.3 / 6,608.0 / 3,797.7. The moving sun (0.1 and 1.0 degrees per frame) was reported, not gated: the table beat both baselines in all six cells.</p>
+      <p>Scene harness (166), against drawing everything: frustum culling 60 % / 54 % / 35 % of the time at 10 / 40 / 160 objects; the depth-pyramid arm 90 % / 61 % / 37 %.</p>
+
+      <h3>Limits</h3>
+      <ul>
+        <li>The 3D scene is an illustration: boxes on a grid, with a simple view wedge. It is not the real scene.</li>
+        <li>Wrongly hidden parts are reported only, never a criterion. The caches hide 0.1 to 0.4 % of visible pixels at 10 objects; the tables hide 5.2 / 4.1 / 1.7 % at 10 / 40 / 160 objects.</li>
+        <li>Idea 176 is a count (no timing), with one layout per scene size and the worker's own tree walk.</li>
+      </ul>
+
+      <h3>Not measured</h3>
+      <ul>
+        <li>Idea 175 (all winners in one shaded frame): built and checked, not run.</li>
+        <li>Idea 170 (tree winners in a drawn scene): written as a note; not built.</li>
+        <li>Idea 167: its figures measured the tool fault; no number from it is used.</li>
+      </ul>
+    </div>
+  </details>
+</main>
+
+<script type="module" src="js/main.js"></script>
+<script src="../common/nav.js" defer></script>
+</body>
+</html>

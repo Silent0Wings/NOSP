@@ -250,6 +250,42 @@ ul.examples a:focus-visible { outline: 2px solid var(--accent); outline-offset: 
       </div>
       <div class="what">Shadow caster lists per object under one far sun in a scene of 10 to 160 objects (PASS, graduated; the shadow pass is 27-29 % faster than drawing all casters; with a fixed sun each object keeps one stored list).</div>
     </li>
+    <li>
+      <div>
+        <a href="nosp-scene-test-overview/index.html">nosp-scene-test-overview/</a><span class="ideas">the scene test</span>
+      </div>
+      <div class="what">Overview of the whole real-scene test: every line with its status and its number with its condition (four winners, one failed arm, one invalid pass, one topic at rest, one built and not run).</div>
+    </li>
+    <li>
+      <div>
+        <a href="nosp-166-scene-harness/index.html">nosp-166-scene-harness/</a><span class="ideas">idea 166</span>
+      </div>
+      <div class="what">The test scene itself and its baselines (a measurement): per-object frustum culling is the baseline every winner had to beat, 40-65 % faster than drawing everything.</div>
+    </li>
+    <li>
+      <div>
+        <a href="nosp-174-gpu-bins/index.html">nosp-174-gpu-bins/</a><span class="ideas">ideas 173 + 174</span>
+      </div>
+      <div class="what">Bins sorted by facing direction, tested in one GPU pass (PASS, graduated on the owner's decision as a conditional win: it pays only in large scenes).</div>
+    </li>
+    <li>
+      <div>
+        <a href="nosp-167-fault-and-checks/index.html">nosp-167-fault-and-checks/</a><span class="ideas">ideas 167 + 172</span>
+      </div>
+      <div class="what">A lesson: idea 167's pass was thrown out as invalid (every object was drawn from another mesh's part table), and the two checks that now guard against it.</div>
+    </li>
+    <li>
+      <div>
+        <a href="nosp-163-jumpy-camera/index.html">nosp-163-jumpy-camera/</a><span class="ideas">idea 163</span>
+      </div>
+      <div class="what">A measurement: how fast the camera may turn before a visibility cache stops paying (break-even about 0.3 to 1.8 degrees per frame, by mesh size).</div>
+    </li>
+    <li>
+      <div>
+        <a href="nosp-176-rays-in-the-scene/index.html">nosp-176-rays-in-the-scene/</a><span class="ideas">ideas 170 + 176</span>
+      </div>
+      <div class="what">At rest: shadow rays counted through the scene; the tree winners' rule gains nothing against the best fixed tree per mesh (a count, nothing timed).</div>
+    </li>
   </ul>
 </main>
 <script>

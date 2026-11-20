@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NOSP · idea 163 · how fast the camera may turn</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div id="app">
+  <main class="side" id="side">
+    <div class="side-head">
+      <span class="tag">Idea 163 · a measurement, not a winner</span>
+      <button type="button" class="btn-small" id="themeBtn" title="Switch between the dark and the light theme (remembered).">Light</button>
+    </div>
+    <h1>The caches win while the camera moves slowly; above a certain turn per frame they lose.</h1>
+
+    <section class="headlines" id="headlines" aria-label="Recorded headline numbers of idea 163"></section>
+
+    <section class="tour" aria-live="polite">
+      <div class="tour-steps" aria-hidden="true">
+        <span class="tour-dot on">1</span><span class="tour-dot">2</span><span class="tour-dot">3</span>
+      </div>
+      <h2 id="stepTitle"></h2>
+      <p id="stepText"></p>
+      <p class="tour-try">Drag the turn slider, or press Play. Use the switches to compare.</p>
+      <div class="tour-nav">
+        <button type="button" class="btn-big" id="backBtn" title="Previous step of the guide.">← Back</button>
+        <button type="button" class="btn-big btn-primary" id="nextBtn" title="Next step of the guide.">Next →</button>
+      </div>
+    </section>
+
+    <details class="details" id="details">
+      <summary title="Open or close the table of recorded numbers, what a frame costs, and the limits.">Details: recorded numbers, what a frame costs, limits</summary>
+      <div id="detailsBody"></div>
+    </details>
+
+    <nav class="links" aria-label="Related pages">
+      <h2>The two cache pages</h2>
+      <ul class="plain-list">
+        <li><a href="../nosp-149-160-gpu-visibility-caches/index.html" title="Open the page of winners 149 and 160 (the GPU visibility caches).">Winners 149 and 160: GPU visibility caches</a></li>
+        <li><a href="../nosp-165-configurable-onion-cache/index.html" title="Open the page of winner 165 (the configurable onion cache).">Winner 165: configurable onion cache</a></li>
+      </ul>
+    </nav>
+
+    <p class="illus">The 3D scene is an illustration made of simple boxes. The numbers are the recorded measurements of idea 163, under synthetic camera paths.</p>
+  </main>
+
+  <div class="stage" id="stage">
+    <canvas id="renderCanvas" touch-action="none"></canvas>
+
+    <div class="hud" id="hud">
+      <div class="hud-tag">Illustration</div>
+      <div class="hud-count"><span class="hud-label">Cache</span> <strong id="hudFrame">-</strong></div>
+      <div class="hud-count"><span class="hud-label">Drawn</span> <strong id="hudDrawn">-</strong> <span class="hud-of">of <span id="hudParts">-</span> parts</span></div>
+      <div class="hud-count"><span class="hud-label">Skipped</span> <strong id="hudSkipped">-</strong> <span class="hud-of">by the stored answer</span></div>
+      <div class="hud-count"><span class="hud-label">Runs</span> <strong id="hudRuns">-</strong> <span class="hud-of">network runs since the start</span></div>
+
+      <div class="meter" aria-label="Cost per frame: cache against no cache, from the recorded runs">
+        <div class="meter-head">Cost per frame, from the recorded runs</div>
+        <div class="meter-row">
+          <span class="meter-name">No cache</span>
+          <span class="meter-track"><span class="meter-fill meter-none" id="meterNone"></span></span>
+          <span class="meter-val">100 %</span>
+        </div>
+        <div class="meter-row">
+          <span class="meter-name">Table (V3)</span>
+          <span class="meter-track"><span class="meter-fill meter-v3" id="meterV3"></span></span>
+          <span class="meter-val" id="meterV3Val">-</span>
+        </div>
+        <div class="meter-row">
+          <span class="meter-name">Onion (V2)</span>
+          <span class="meter-track"><span class="meter-fill meter-v2" id="meterV2"></span></span>
+          <span class="meter-val" id="meterV2Val">-</span>
+        </div>
+        <div class="meter-note" id="meterNote"></div>
+      </div>
+
+      <div class="legend" aria-label="Colours of the parts and the zone">
+        <div><span class="sw sw-drawn"></span>Blue: drawn</div>
+        <div><span class="sw sw-skip"></span>Faint amber: skipped by the stored answer</div>
+        <div><span class="sw sw-zone"></span>Green ring: the zone the stored answer covers</div>
+      </div>
+    </div>
+
+    <div class="dock" id="dock">
+      <div class="dock-slide">
+        <label class="slide-label" for="speedSlider">Turn</label>
+        <div class="slider-wrap">
+          <input type="range" id="speedSlider" min="0" max="1000" step="500" value="0" aria-describedby="speedText" title="How fast the camera turns, in degrees per frame. Only the three measured speeds can be chosen.">
+          <span class="tick" id="tickV3" title="Recorded break-even of the table for this size (no jumps)."></span>
+          <span class="tick tick-v2" id="tickV2" title="Recorded break-even of the onion cache for this size (no jumps)."></span>
+          <span class="slider-scale"><span>0.125</span><span>0.5</span><span>2</span></span>
+        </div>
+      </div>
+      <p class="dock-text" id="speedText"></p>
+      <div class="dock-row">
+        <button type="button" class="btn-big" id="playBtn" aria-pressed="true" title="Turn the camera by itself; press again to pause.">Pause</button>
+        <button type="button" class="btn-big" id="restartBtn" title="Back to the start: an empty cache and the first view.">Restart</button>
+      </div>
+      <div class="dock-row">
+        <div class="switch" role="group" aria-label="What is drawn">
+          <button type="button" data-mode="all" aria-pressed="false" title="Draw every part on every frame: no cache.">Draw everything</button>
+          <button type="button" data-mode="cache" aria-pressed="true" title="Reuse the stored answer inside its zone; a miss runs the network again.">With the cache</button>
+        </div>
+      </div>
+      <div class="dock-row">
+        <div class="switch small" role="group" aria-label="Jumps of the camera">
+          <button type="button" data-jump="0" aria-pressed="true" title="No jumps: the camera only turns.">No jumps</button>
+          <button type="button" data-jump="16" aria-pressed="false" title="The camera jumps to a new place every 16 frames.">Jump every 16</button>
+          <button type="button" data-jump="4" aria-pressed="false" title="The camera jumps to a new place every 4 frames.">Jump every 4</button>
+        </div>
+      </div>
+      <div class="dock-row">
+        <div class="switch small" role="group" aria-label="Size of the mesh">
+          <button type="button" data-size="T100k" aria-pressed="true" title="Mesh of about 100k triangles.">100k</button>
+          <button type="button" data-size="T250k" aria-pressed="false" title="Mesh of about 250k triangles.">250k</button>
+          <button type="button" data-size="T500k" aria-pressed="false" title="Mesh of about 500k triangles.">500k</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<script type="module" src="js/main.js"></script>
+<script src="../common/nav.js" defer></script>
+</body>
+</html>

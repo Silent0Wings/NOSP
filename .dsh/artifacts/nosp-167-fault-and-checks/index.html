@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NOSP · 167 invalid, 171 corrected · a lesson</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div id="app">
+  <main class="side" id="side">
+    <div class="side-head">
+      <span class="tag">Lesson · idea 167 invalid, idea 171 corrected</span>
+      <button type="button" class="btn-small" id="themeBtn" title="Switch between the dark and the light theme (remembered).">Light</button>
+    </div>
+    <h1>A passing result was thrown out because the picture was wrong, and here is how it was caught.</h1>
+
+    <p class="status"><strong>167: invalid (a tool fault). 171: the corrected version, a winner.</strong></p>
+
+    <section class="headlines" aria-label="Recorded numbers">
+      <div class="headline-card headline-card-bad">
+        <div class="headline-num">16 to 41 %</div>
+        <div class="headline-text">of the visible parts were missing in idea 167's pass (the fault).</div>
+      </div>
+      <div class="headline-card">
+        <div class="headline-num">0.09 to 0.39 %</div>
+        <div class="headline-text">of the visible pixels are missing in the corrected idea 171 (10 objects, untimed).</div>
+      </div>
+    </section>
+
+    <section class="tour" aria-live="polite">
+      <div class="tour-steps" id="stepDots">
+        <span class="tour-dot on">1</span><span class="tour-dot">2</span><span class="tour-dot">3</span>
+      </div>
+      <h2 id="stepTitle"></h2>
+      <p id="stepText"></p>
+      <p class="tour-try">Press a switch below the picture to change the lists or the check.</p>
+      <div class="tour-nav">
+        <button type="button" class="btn-big" id="backBtn" title="Previous step of the guide.">← Back</button>
+        <button type="button" class="btn-big btn-primary" id="nextBtn" title="Next step of the guide.">Next →</button>
+      </div>
+    </section>
+
+    <section class="second" aria-labelledby="plain-title">
+      <h2 id="plain-title">What happened, in plain words</h2>
+      <p>Idea 167 gave three visibility caches one table each on a scene of nine different meshes. It passed its timed test. A later pixel check showed that the picture was wrong. The cause was one buffer that was bound only once, so every object was drawn with another object's part list. The pass is invalid. Nothing was claimed from it.</p>
+      <p>The corrected tool, idea 171, binds each object's own list. It passed again as a clean winner, with the picture checked by pixels.</p>
+    </section>
+
+    <details class="details" id="details">
+      <summary title="Open or close the timeline, the two rules, the table of results and the limits.">Details: timeline, the two rules, limits</summary>
+      <div id="detailsBody">
+
+        <h4>Timeline, in order</h4>
+        <ol class="plain-list">
+          <li><strong>Idea 167 passed its timed test.</strong> Its caches were 36 to 42 % faster than per-object frustum culling (worst size, median). Its own report also said 16 to 41 % of the visible parts were missing.</li>
+          <li><strong>The order of the drawing calls changed the answer.</strong> A worker measured the parts that appeared on screen. In one order 38.9 % were missing, in another 1.1 %, so the result depended on call order. That is not how a correct method behaves.</li>
+          <li><strong>The cause.</strong> The cull step read the object's part table from one buffer slot. That slot was bound only once, to the last mesh built. So every object was drawn from another mesh's table. The one-mesh tools of winners 149, 160 and 165 bind their single mesh once and are not affected.</li>
+          <li><strong>The self-checks could not see it.</strong> They used one mesh, and with one mesh the wrong binding is always the right one.</li>
+          <li><strong>The pass was marked invalid.</strong> Its timing and its missing-part figures measured the fault. Idea 167 is never graduated and never quoted as a result.</li>
+          <li><strong>The corrected tool, idea 171.</strong> The one missing binding was added. Against per-object frustum culling it is 33 % faster (cache 149), 31 % (cache 160) and 35 % (cache 165), worst size, median. Against drawing everything it is 54 to 58 % faster. It passed as a clean winner.</li>
+        </ol>
+
+        <h4>The two rules added</h4>
+        <ul class="plain-list">
+          <li><strong>A self-check with two or more different meshes in one scene.</strong> On the corrected tool it finds 0 differing object-frames out of 2,163. With the fix removed it finds 1,779 differing. The check has teeth.</li>
+          <li><strong>A check of what each arm really puts on screen.</strong> The pixels come from the arm's own draw call, not only from a list read back from a buffer.</li>
+        </ul>
+
+        <h4>What the checks found since</h4>
+        <ul class="plain-list">
+          <li>Winners 149, 160 and 165, copied and checked on one mesh per size: 0 differing frames of 1,152. Their missing parts were 0.5 to 1.2 % of parts and 0.013 to 0.035 % of pixels.</li>
+          <li>The scene's baselines (draw everything and per-object frustum culling) drew what they should: no object with a wrong mesh, and a deliberately swapped binding was caught (265 object-frames).</li>
+        </ul>
+
+        <h4>Results table (recorded)</h4>
+        <div class="tbl-wrap">
+          <table class="tbl">
+            <thead><tr><th>Idea</th><th>Status</th><th>Faster than per-object frustum culling (worst size, median)</th></tr></thead>
+            <tbody>
+              <tr><td>167, cache 149 / 160 / 165</td><td>Invalid (a tool fault)</td><td>39 % / 36 % / 42 % (not a result)</td></tr>
+              <tr><td>171, cache 149 / 160 / 165</td><td>Clean winner</td><td>33 % / 31 % / 35 %</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h4>Limits</h4>
+        <ul class="plain-list">
+          <li>The 3D picture is a simplified illustration. It shows missing parts only, as grey outlines. The real fault could also draw the wrong parts of another mesh.</li>
+          <li>The size of the timing error caused by the fault was not measured. Only the corrected tool is a timed result.</li>
+          <li>The gain of the corrected caches varies a lot between camera paths, and the recorded range is wide. The medians are quoted here, not the ranges.</li>
+          <li>The on-screen checks used one mesh per size, seed 1337 and 128 frames. Other meshes, seeds and the depth-pyramid baseline's occlusion branch were not covered.</li>
+          <li>Why the earlier call order looked closer to the truth was not traced.</li>
+        </ul>
+
+        <h4>Sources</h4>
+        <dl class="sources">
+          <dt>Owner decisions, items 170 to 189</dt><dd>.ignore/owner_decisions.md</dd>
+          <dt>Audit of the drawn-list order</dt><dd>.ignore/audit/audit_171_drawn_list_order_2026-11-19.md</dd>
+          <dt>On-screen checks</dt><dd>.ignore/audit/onscreen_checks_2026-11-19.md and playground/172_onscreen_checks/README.md</dd>
+          <dt>Rules</dt><dd>playground/PLAYGROUND_RULES.md, section 17</dd>
+          <dt>Corrected idea</dt><dd>winning_ideas/171_scene_visibility_caches_fixed/GRADUATION.md</dd>
+        </dl>
+        <p class="details-note">The page for the corrected idea: <a href="../nosp-171-168-real-scene/index.html">winners 171, 168 and 174, a real scene</a>.</p>
+      </div>
+    </details>
+
+    <p class="illus">The 3D picture is an illustration. The numbers are the recorded measurements.</p>
+  </main>
+
+  <div class="stage" id="stage">
+    <canvas id="renderCanvas" touch-action="none"></canvas>
+
+    <div class="hud" id="hud">
+      <div class="hud-tag">Illustration</div>
+      <div class="hud-count"><span class="hud-label">Parts</span> <strong id="hudDrawn">-</strong> <span class="hud-of">of <span id="hudAll">-</span> drawn</span></div>
+      <div class="hud-bar"><span id="hudBar"></span></div>
+      <div class="hud-count"><span class="hud-label">Missing</span> <span class="hud-of">parts the picture leaves out</span> <strong id="hudMissing">-</strong></div>
+      <div id="hudObjects" class="hud-objects"></div>
+      <div class="legend" aria-label="Colours of the parts">
+        <div><span class="sw sw-drawn"></span>Blue: drawn</div>
+        <div><span class="sw sw-missing"></span>Grey outline: missing</div>
+      </div>
+    </div>
+
+    <div class="dock" id="dock">
+      <div class="dock-row">
+        <div class="switch" role="group" aria-label="Which part list each object uses">
+          <button type="button" data-list="own" aria-pressed="true" title="Each object draws with its own part list (correct).">Each object uses its own list</button>
+          <button type="button" data-list="last" aria-pressed="false" title="Every object draws with the last object's list (the fault of idea 167).">Every object uses the last list (the fault)</button>
+        </div>
+      </div>
+      <div class="dock-row">
+        <div class="switch small" role="group" aria-label="What the self-check looks at">
+          <button type="button" data-scope="one" aria-pressed="true" title="The self-check looks at one object only.">Self-check: one object</button>
+          <button type="button" data-scope="all" aria-pressed="false" title="The self-check looks at all objects together.">Self-check: all objects</button>
+        </div>
+      </div>
+      <div class="check-row" role="status" aria-live="polite">
+        <span id="checkIcon" class="check-icon" aria-hidden="true"></span>
+        <div class="check-text">
+          <div id="checkVerdict" class="check-verdict"></div>
+          <div id="checkNote" class="check-note"></div>
+        </div>
+        <div class="check-count">Parts that differ now: <strong id="checkDiff">-</strong></div>
+      </div>
+    </div>
+  </div>
+</div>
+<script type="module" src="js/main.js"></script>
+<script src="../common/nav.js" defer></script>
+</body>
+</html>

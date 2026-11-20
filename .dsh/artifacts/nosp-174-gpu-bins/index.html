@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NOSP · idea 174 · bins in one GPU pass</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div id="app">
+  <main class="side" id="side">
+    <div class="side-head">
+      <span class="tag">Idea 174 · bins in one GPU pass · conditional win</span>
+      <button type="button" class="btn-small" id="themeBtn" title="Switch between the dark and the light theme (remembered).">Light</button>
+    </div>
+    <h1>Sorting each group's triangles by the way they face lets one pass on the graphics card skip the ones that face away.</h1>
+    <p class="cond">It pays only in large scenes.</p>
+    <p class="caveat-line">At 160 objects it is about 5 % faster than the stored table alone; at 10 objects it is 12 % slower.</p>
+
+    <section class="headlines" id="headlines" aria-label="Headline results of winner 174"></section>
+
+    <section class="tour" aria-live="polite">
+      <div class="tour-steps" aria-hidden="true">
+        <span class="tour-dot on">1</span><span class="tour-dot">2</span><span class="tour-dot">3</span>
+      </div>
+      <h2 id="stepTitle"></h2>
+      <p id="stepText"></p>
+      <p class="tour-try">Press Play, or drag the Turn slider. Drag the view to turn it.</p>
+      <div class="tour-nav">
+        <button type="button" class="btn-big" id="backBtn" title="Previous step of the guide.">← Back</button>
+        <button type="button" class="btn-big btn-primary" id="nextBtn" title="Next step of the guide.">Next →</button>
+      </div>
+    </section>
+
+    <section class="second" aria-labelledby="meter-title">
+      <h2 id="meter-title">Frame cost, recorded</h2>
+      <div class="switch small sizes" role="group" aria-label="Number of objects">
+        <button type="button" data-size="10" aria-pressed="true" title="10 objects.">10 objects</button>
+        <button type="button" data-size="40" aria-pressed="false" title="40 objects.">40 objects</button>
+        <button type="button" data-size="160" aria-pressed="false" title="160 objects.">160 objects</button>
+      </div>
+      <div class="switch method-switch" role="group" aria-label="Which method the picture and the meter show" style="margin-top:8px">
+        <button type="button" data-method="table" aria-pressed="true" title="Only the groups the stored table keeps are drawn; no bin test.">Table alone</button>
+        <button type="button" data-method="processor" aria-pressed="false" title="The bin test on the processor (the failed arm of the scene test).">Bins on the processor</button>
+        <button type="button" data-method="gpu" aria-pressed="false" title="The bin test in one compute pass on the graphics card, every frame.">Bins in one GPU pass</button>
+      </div>
+      <div class="meter" id="meter" role="group" aria-label="Recorded frame times at the chosen size" style="margin-top:12px"></div>
+      <p class="meter-note">Bars: recorded median frame time. The dashed line: the upper limit, a bound that knows the camera path in advance, not a method.</p>
+      <p class="method-line" id="methodLine"></p>
+    </section>
+
+    <details class="details" id="details">
+      <summary title="Open or close the method, the tables, the work per frame and the limits.">Details: the method, the tables and limits</summary>
+      <div id="detailsBody"></div>
+    </details>
+
+    <p class="related">Related: <a href="../nosp-171-168-real-scene/index.html">the real-scene page (171, 168, 174)</a> <a href="../nosp-147-table-normal-bins/index.html">the one-object page (147)</a></p>
+    <p class="illus">The 3D scene is an illustration: one faceted ball per object, not the real meshes. The meter shows the recorded measurements.</p>
+  </main>
+
+  <div class="stage" id="stage">
+    <canvas id="renderCanvas" touch-action="none"></canvas>
+
+    <div class="hud" id="hud">
+      <div class="hud-tag">Illustration</div>
+      <div class="hud-count"><span class="hud-label">Objects</span> <strong id="hudObjects">-</strong> <span class="hud-of">of <span id="hudObjectsOf">-</span> drawn (outside the view: skipped)</span></div>
+      <div class="hud-count"><span class="hud-label">Triangles</span> <strong id="hudTris">-</strong> <span class="hud-of" id="hudTrisOf">sent to the graphics card</span></div>
+      <div class="hud-bar"><span id="hudFill"></span></div>
+      <div class="hud-count"><span class="hud-label">Groups</span> <span class="hud-of">skipped by the table</span> <strong id="hudGroups">-</strong></div>
+      <div class="hud-count"><span class="hud-label">Bins</span> <span class="hud-of">switched off (face away)</span> <strong id="hudBins">-</strong></div>
+      <div class="legend" aria-label="Colours: the direction a bin of triangles faces">
+        <div>Colour = the way a bin faces:</div>
+        <div><span class="sw sw-b0"></span><span class="sw sw-b1"></span><span class="sw sw-b2"></span><span class="sw sw-b3"></span><span class="sw sw-b4"></span><span class="sw sw-b5"></span></div>
+      </div>
+    </div>
+
+    <div class="dock" id="dock">
+      <div class="dock-slide">
+        <button type="button" class="btn-big" id="playBtn" aria-pressed="false" title="Turn the camera around the objects by itself; press again to pause.">Play</button>
+        <label class="slide-label" for="camSlider">Turn</label>
+        <input type="range" id="camSlider" min="0" max="1000" value="0" title="Turn the camera around the objects.">
+      </div>
+      <div class="dock-hint" id="dockHint"></div>
+    </div>
+  </div>
+</div>
+<script type="module" src="js/main.js"></script>
+<script src="../common/nav.js" defer></script>
+</body>
+</html>
