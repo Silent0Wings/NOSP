@@ -134,6 +134,8 @@ Format of an entry: `- [ ] **id** (date): facts. Options: (a) ... (b) ... Recomm
   measurement first: time one bare compute pass plus indirect draw on the three mesh sizes (minutes), and build
   only if it costs under the 1-3 us of room; (c) build it anyway. Recommendation: (b), then most likely (a).
 
+- [ ] **review-guard-report-patch** (2026-11-20 03:32, waits for owner). You chose "Yes, one at a time, shown first" for shared-code patches, order: guard report, phase timing, then the tie outcome and the failure section. The first patch is ready to look at: `.ignore/patches/guard_report_2026-11-19/` (README, the patch, its tests). FACT TO KNOW: adding any file to `playground/_shared` changes a hash, and the integrity check would then mark all recorded verdicts, winners included, as 'from older code' until each is re-verified. The same helper already works from `tools/runq/guard_report.py`, outside shared code, and new ideas use it there. Options: (a) keep it outside shared code as it is now and close the patch (recommended: no verdict is disturbed); (b) apply the patch and accept the 'older code' marks; (c) apply it together with a change to the integrity check so that a NEW shared file no flow imports does not mark old verdicts (a second shared-code change, also shown first). The next patches (phase timing, tie outcome, failure section) wait for this answer.
+
 ## Answered
 
 - [x] **rest-or-keep-150-154** (2026-11-18): quick re-runs on the real mesh T100k_1, quiet machine, valid hardware
