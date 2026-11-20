@@ -917,6 +917,7 @@
    "backlog": [
     "recursive-node-wise-with-memory"
    ],
+   "fail_class": "idea",
    "children": []
   },
   {
@@ -980,6 +981,7 @@
    "backlog": [
     "per-view-selection-top-k-rerank"
    ],
+   "fail_class": "idea",
    "children": []
   },
   {
@@ -999,6 +1001,7 @@
    "backlog": [
     "per-view-selection-temporal-coherence"
    ],
+   "fail_class": "idea",
    "children": []
   },
   {
@@ -1222,6 +1225,7 @@
    "backlog": [
     "speed-quality-pareto-policy"
    ],
+   "fail_class": "idea",
    "children": [
     "156_structure_walk_time_check"
    ]
@@ -1293,6 +1297,7 @@
     "classifier-wall-clock-idea",
     "classifier-vs-sah-idea"
    ],
+   "fail_class": "idea",
    "children": []
   },
   {
@@ -2109,6 +2114,7 @@
    "backlog": [
     "occlusion-mesh-size-tiers"
    ],
+   "fail_class": "gate_rule",
    "children": [
     "96_occlusion_size_tiers_all_meshes",
     "98_occlusion_real_model",
@@ -2281,6 +2287,7 @@
    "backlog": [
     "occlusion-node-lod"
    ],
+   "fail_class": "model",
    "children": [
     "124_occlusion_visible_part_lod"
    ]
@@ -2421,6 +2428,7 @@
    "backlog": [
     "shadow-caster-culling"
    ],
+   "fail_class": "implementation",
    "children": [
     "146_shadow_caster_table_frustum",
     "150_shadow_caster_gpu_network"
@@ -2482,6 +2490,7 @@
    "backlog": [
     "state-sort-order"
    ],
+   "fail_class": "idea",
    "children": []
   },
   {
@@ -2632,6 +2641,7 @@
    "backlog": [
     "frustum-early-stop"
    ],
+   "fail_class": "idea",
    "children": []
   },
   {
@@ -2803,6 +2813,7 @@
    "backlog": [
     "onion-inference-hysteresis"
    ],
+   "fail_class": "idea",
    "children": []
   },
   {
@@ -2867,6 +2878,7 @@
    "backlog": [
     "view-param-grid-classifier"
    ],
+   "fail_class": "model",
    "children": [
     "157_grid_classifier_offset_bins"
    ]
@@ -3099,6 +3111,7 @@
    "backlog": [
     "new-141-144-selection-reworks"
    ],
+   "fail_class": "idea",
    "children": []
   },
   {
@@ -3262,6 +3275,7 @@
    "backlog": [
     "new-148-tiled-lights-binned"
    ],
+   "fail_class": "model",
    "children": [
     "153_tiled_lights_gpu_network",
     "164_tiled_lights_wide_pose_table"
@@ -5007,13 +5021,13 @@
  "fail_class_counts": {
   "failed": 102,
   "by_class": {
-   "idea": 2,
-   "model": 3,
-   "implementation": 2,
+   "idea": 11,
+   "model": 6,
+   "implementation": 3,
    "measurement": 4,
-   "gate_rule": 0,
+   "gate_rule": 1,
    "invalid": 0
   },
-  "unclassified": 91
+  "unclassified": 77
  }
 }
