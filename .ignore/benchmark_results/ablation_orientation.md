@@ -16,3 +16,5 @@ Cost ratio = cost / C_SAH (lower is better). `delta vs axis` = paired mean of (c
 | depth_oracle | 180 | 1.0633 [1.0611, 1.0655] | 0.08159 [0.07935, 0.08363] | 0 |
 
 Conclusion (fill after the RUN): oriented splits are worth their cost only if `delta vs axis` of `pca` and `depth_oracle` has a CI entirely below 0; a PCA CI that straddles 0 means the principal axis adds nothing over the axis-aligned oracle on this mesh.
+
+Result (filled 2026-11-20 from the table above): oriented splits do NOT earn their cost on this mesh. Both CIs lie entirely ABOVE 0: the principal-axis plane costs 14.6 % of C_SAH more than the axis-aligned oracle (CI 13.7 to 15.4 %), and even the view-aligned depth oracle, the ceiling of any learned oriented split, costs 8.2 % more (CI 7.9 to 8.4 %). The axis-aligned oracle wins all 180 poses.

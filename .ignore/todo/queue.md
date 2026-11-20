@@ -11,7 +11,7 @@ will happen. The marker `[->current<-]` shows where the session is. Updated at e
 Status: `[ ]` waiting, `[~]` running, `[x]` done, `[!]` stopped, `(todo: ...)` = the todo.md id; `(todo: pending)` = the
 todo.md entry is still to be written at the next pause.
 
-Last update: 2026-11-20 04:54 by the machine's clock (SESSION ENDED by the owner. Nothing running; all committed and pushed. Resume from the block 'RESUME 2026-11-20' below and todo entry resume-2026-11-20.)
+Last update: 2026-11-20 04:56 by the machine's clock (STATE: every queue item is run, at rest, or WAITING FOR THE OWNER. The untimed resume steps 2, 3, 4 are done (item 216). Waiting for the owner: idea 175's timed runs and the two fixed tests (a free machine), and three questions in the inbox. Closing checks re-run; final report updated. Nothing running.)
 
 ## 1. Running now
 
@@ -61,11 +61,11 @@ Last update: 2026-11-20 04:54 by the machine's clock (SESSION ENDED by the owner
 - [x] 174 FULL RUN 00:25-00:38 (13.5 min; estimate 20): PASS 3/3, valid; graduation ASKED OF THE OWNER (slower than winner 168's table at 10 objects) (item 203) -> GRADUATED 00:47 on the owner's answer, conditional win (item 204)
 ### RESUME 2026-11-20 (session ended 04:54; read first)
 - STATE: 23 winners (newest: 171, 168, 169, 174); nothing running; committed and pushed; closing checks passed earlier today.
-- [ ] **[->current<-]** NEXT 1: idea 175 quick run -> audit -> estimate here -> full run (TIMED: only when the owner says the machine is free; he holds it now) (todo: after-scene-combine)
-- [ ] NEXT 2: read and record the gate-v2 back-test `.ignore/audit/gate_v2_backtest_2026-11-20.md` (run once, untimed, not yet read) (todo: near-miss-retest-and-gate-v2)
-- [ ] NEXT 3: correct the 82 % onion claim in doc/repport/repport_1.tex, three places (owner, item 215) (todo: onion-adoption-candidates)
-- [ ] NEXT 4: fill the three blank conclusion lines of .ignore/benchmark_results/ablation_*.md from the recorded results (todo: ablation-study-matrix, closed with this doc follow-up)
-- [ ] NEXT 5: build and run the two fixed tests when the machine is free (`.ignore/audit/test_flakiness_fix_2026-11-20.md`)
+- [ ] **[->current<-]** WAITS FOR OWNER (inbox machine-free-for-175): NEXT 1: idea 175 quick run -> audit -> estimate here -> full run (TIMED: only when the owner says the machine is free; he holds it now) (todo: after-scene-combine)
+- [x] NEXT 2: DONE 04:56: the gate-v2 back-test moves no verdict (item 216)
+- [x] NEXT 3: DONE 04:56: three approved places corrected; two more lines asked of the owner (inbox repport-lines-128-175)
+- [x] NEXT 4: DONE 04:56: filled from the recorded tables (item 216)
+- [ ] WAITS FOR OWNER (inbox machine-free-for-175): NEXT 5: build and run the two fixed tests when the machine is free (`.ignore/audit/test_flakiness_fix_2026-11-20.md`)
 - WAITS FOR OWNER: the machine for timed runs; the report exporter's one-command goal (no preference given); the snapshot sitting; the RenderDoc checklist.
 - AT REST / CLOSED today: 170, 176, 173 (measurement), the eight timed-run entries of item 213, the shared-code patches (guard report outside shared code, phase timing accepted, tie outcome held).
 - [~] untimed tasks while on hold (owner, 03:35): reconcile the 73 open todo entries; finish the failure-breakdown standard where no shared code is touched (todo: untimed-tasks-while-on-hold)

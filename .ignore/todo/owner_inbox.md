@@ -136,6 +136,12 @@ Format of an entry: `- [ ] **id** (date): facts. Options: (a) ... (b) ... Recomm
 
 - [x] **review-guard-report-patch** ANSWERED by the owner 2026-11-20 03:45 (multiple choice): "Keep it outside shared code, close the patch". (2026-11-20 03:32, waits for owner). You chose "Yes, one at a time, shown first" for shared-code patches, order: guard report, phase timing, then the tie outcome and the failure section. The first patch is ready to look at: `.ignore/patches/guard_report_2026-11-19/` (README, the patch, its tests). FACT TO KNOW: adding any file to `playground/_shared` changes a hash, and the integrity check would then mark all recorded verdicts, winners included, as 'from older code' until each is re-verified. The same helper already works from `tools/runq/guard_report.py`, outside shared code, and new ideas use it there. Options: (a) keep it outside shared code as it is now and close the patch (recommended: no verdict is disturbed); (b) apply the patch and accept the 'older code' marks; (c) apply it together with a change to the integrity check so that a NEW shared file no flow imports does not mark old verdicts (a second shared-code change, also shown first). The next patches (phase timing, tie outcome, failure section) wait for this answer.
 
+- [ ] **machine-free-for-175** (2026-11-20 04:56, waits for owner). Idea 175 (the scene winners in one shaded frame) is built and checked; its quick run and full run (about half an hour in all) and the build-and-run of the two fixed tests need the machine free. Say 'run 175' when it is.
+
+- [ ] **report-exporter-one-command** (2026-11-20 04:56, waits for owner). The automated report exporter exists; the original wish to regenerate every report from the stored CSVs with one command was never built. Options: (a) close as built, drop the one-command goal (recommended); (b) add the one command (untimed). You gave no preference.
+
+- [ ] **repport-lines-128-175** (2026-11-20 04:56, waits for owner). In doc/repport/repport_1.tex the three places you approved are corrected; two more lines speak of the onion gating as working ('over 82 %' at line 175, the introduction at line 128). Options: (a) correct them the same way (recommended); (b) leave them.
+
 ## Answered
 
 - [x] **rest-or-keep-150-154** (2026-11-18): quick re-runs on the real mesh T100k_1, quiet machine, valid hardware

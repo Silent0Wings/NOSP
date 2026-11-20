@@ -17,3 +17,5 @@ Pairwise exact-argmin agreement (rows x columns):
 | 64 | 0.00% | 11.11% | 100.00% |
 
 Conclusion (fill after the RUN): the label is stable if the exact agreement of the smaller grids with M 64 is high or its disagreements are near-ties with regret close to 0; a large regret at M 16 means the 16-ray label is not safe to train on.
+
+Result (filled 2026-11-20 from the table above): the 16- and 32-ray labels rarely pick the exact same split as 64 rays (0 % and 11 % exact agreement), but every reference pose is a near-tie, and the cost of the smaller grid's pick is small: mean regret 1.2 % of C_SAH at M 16 (CI 0.9 to 1.6 %, worst 5 %) and 1.0 % at M 32 (CI 0.8 to 1.2 %, worst 2.1 %). The 32-ray label is safe to train on; the 16-ray label costs about 1 % more on average and up to 5 % on single poses.

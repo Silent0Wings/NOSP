@@ -27,3 +27,5 @@ Mesh: C:\Users\Gica\Github_Clones\NOSP-\external/3d/bunny.obj.txt (4968 triangle
 | teleport | 0.01853 [0.01691, 0.02019] | -2 |
 
 Conclusion (fill after the RUN): the hysteresis earns its place if `rebuilds saved` is large while the delta CI stays near 0; a positive delta CI means it pays for fewer rebuilds with worse traversal cost.
+
+Result (filled 2026-11-20 from the table above): the hysteresis pays for fewer rebuilds with worse traversal cost. On every moving path it saves rebuilds (41 on the slow orbit, 153 on the fast orbit, 96 on revisits) but its delta CI lies entirely above 0: 1.8 to 2.2 % of C_SAH worse. On static and jittered paths it changes nothing; on teleports it saves no rebuild (-2) and is 1.9 % worse. Whether that trade is worth it depends on the rebuild cost, which this table does not measure.

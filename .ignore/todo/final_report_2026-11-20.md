@@ -91,3 +91,16 @@ main session (no console errors, phone width); the switches and sliders were tri
   object in the checked frames, so its dropping was not exercised (no gate uses that arm).
 - Several audits and pre-checks are workers' readings of records and code that the main session read but did not
   re-derive: the audit of 167's missing parts, the pre-checks of 168, 169, 170, 173, 175 and 176.
+
+## Addendum, 2026-11-20 04:56: untimed work after the first close
+
+- Todo reconciled from evidence: 37 stale entries closed (done, at rest, superseded or a standing rule); eight entries that would have ended in a timed run were pre-checked and rest or are superseded (none had room above 2 %).
+- Failure classes recorded for 31 failed ideas; the idea graph counts them. A read-only checker shows which failed runs carry the failure-breakdown pieces (only the newest do).
+- The owner's shared-code questions are all answered: the guard report stays outside shared code, the phase-timing helper is accepted, the tie outcome is held (a tie stays a FAIL whose summary says so).
+- New for new ideas: an 'optimal form' checklist template and a usable-network list (`tools/runq/usable_networks.py`).
+- The two flaky tests are fixed in their test files (syntax-checked with MSVC; not built or run).
+- The pre-registered gate-v2 back-test was run once over stored results: no recorded verdict moves.
+- The project report's 82 % onion claim is corrected at the three places the owner approved; two more lines wait for him.
+- Six pages added while timed runs were on hold (the scene-test overview, the harness, the GPU bins, the 167 lesson, the jumpy camera, rays in the scene).
+
+**Still waiting for the owner:** a free machine for idea 175's runs and the two fixed tests; the report exporter question; the two report lines; the snapshot sitting; the RenderDoc checklist.
