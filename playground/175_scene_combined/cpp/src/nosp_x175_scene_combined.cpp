@@ -1045,7 +1045,8 @@ Args ParseArgs(int argc, char** argv) {
         "hide-threshold", "audit-stride", "warm-cycles", "width", "height", "hiz-base", "hiz-levels",
         "scene", "path", "arms", "frames", "repeats", "warmup", "frames", "order-seed", "out", "allow-battery",
         "meshes", "stats-out", "order", "min-frames",
-        "objects", "views", "kind", "ref-cam" };
+        "objects", "views", "kind", "ref-cam",
+        "sun", "res", "sun-res", "tables168", "tables169", "smoke" };
     Args a;
     for (int i = 1; i < argc; ++i) {
         const std::string arg = argv[i];
@@ -3560,6 +3561,194 @@ namespace x169 {
 #include "x169_body.inc"
 
 
+// ---- step 2 (idea 175): the shaded camera pass, shared by every arm -----------------------------------------------
+//
+// One program pair (misc.glsl SHADE_VERT / SHADE_FRAG): diffuse light from the sun direction and ONE lookup into the
+// sun depth map. The lookup is a hardware comparison (sampler2DShadow, GL_COMPARE_REF_TO_TEXTURE, LEQUAL, nearest
+// taps, no PCF), with a constant bias of kShadowBias in depth-buffer units (0..1 over the sun's near..far; untuned).
+// Each draw sets its model matrix; the camera and sun view-projections are per pass. Fragments outside the sun map
+// are lit.
+
+struct ShadeProg {
+    GLuint prog = 0;
+    GLint vp = -1, model = -1, sunVp = -1, sunMap = -1, sunDir = -1, shadowOn = -1, bias = -1;
+};
+
+constexpr float kShadowBias = 0.0010f;
+constexpr GLenum kTextureCompareMode = 0x884C, kTextureCompareFunc = 0x884D, kCompareRefToTexture = 0x884E;
+constexpr GLenum kLessEqual = 0x0203, kRgbaFormat = 0x1908, kUnsignedByteType = 0x1401;
+
+ShadeProg MakeShadeProgram() {
+    ShadeProg s;
+    std::string err;
+    s.prog = MakeProgram({ { kVertexShader, WithDefines(kMiscShaderSource, "#define SHADE_VERT\n") },
+                           { kFragmentShader, WithDefines(kMiscShaderSource, "#define SHADE_FRAG\n") } }, err);
+    if (s.prog == 0) Fail(err);
+    s.vp = gl.GetUniformLocation(s.prog, "vp");
+    s.model = gl.GetUniformLocation(s.prog, "model");
+    s.sunVp = gl.GetUniformLocation(s.prog, "sunVp");
+    s.sunMap = gl.GetUniformLocation(s.prog, "sunMap");
+    s.sunDir = gl.GetUniformLocation(s.prog, "sunDir");
+    s.shadowOn = gl.GetUniformLocation(s.prog, "shadowOn");
+    s.bias = gl.GetUniformLocation(s.prog, "bias");
+    gl.UseProgram(s.prog);
+    gl.Uniform1i(s.sunMap, 1);  // the sun map is on texture unit 1
+    gl.Uniform1f(s.bias, kShadowBias);
+    return s;
+}
+
+/// Makes a depth texture a hardware comparison target (the lookup of the shaded pass).
+void SetShadowCompare(GLuint tex) {
+    gl.BindTexture(kTexture2D, tex);
+    gl.TexParameteri(kTexture2D, kTextureCompareMode, static_cast<GLint>(kCompareRefToTexture));
+    gl.TexParameteri(kTexture2D, kTextureCompareFunc, static_cast<GLint>(kLessEqual));
+}
+
+/// One shaded camera pass into the rig's target: the listed objects, the sun map bound for the one lookup. Returns the
+/// triangles drawn. The state it sets is the camera's (framebuffer, viewport, depth test LESS, back-face CCW).
+std::uint64_t ShadedPass(const SceneRig& rig, const ShadeProg& sp, GLuint sunTex, const M4& vp, const M4& sunVp,
+                         V3 sunDir, bool shadowOn, const std::vector<std::uint32_t>& list) {
+    gl.BindFramebuffer(kFramebuffer, rig.fbo);
+    gl.Viewport(0, 0, rig.width, rig.height);
+    gl.Enable(kDepthTest);
+    gl.DepthFunc(kLess);
+    gl.DepthMask(1);
+    gl.Enable(kCullFaceCap);
+    gl.CullFace(kBack);
+    gl.FrontFace(kCcw);
+    gl.Clear(kColorBit | kDepthBit);
+    gl.UseProgram(sp.prog);
+    gl.ActiveTexture(kTexture0 + 1);
+    gl.BindTexture(kTexture2D, sunTex);
+    gl.Uniform3f(sp.sunDir, sunDir.x, sunDir.y, sunDir.z);
+    gl.Uniform1i(sp.shadowOn, shadowOn ? 1 : 0);
+    gl.UniformMatrix4fv(sp.vp, 1, 0, vp.data());
+    gl.UniformMatrix4fv(sp.sunVp, 1, 0, sunVp.data());
+    std::uint64_t tris = 0;
+    for (const std::uint32_t id : list) {
+        const SceneObject& o = rig.objects[id];
+        gl.UniformMatrix4fv(sp.model, 1, 0, o.model.data());
+        gl.BindVertexArray(rig.geoms[o.geom].vao);
+        gl.DrawElements(kTriangles, static_cast<GLsizei>(3 * o.tris), kUnsignedInt, nullptr);
+        tris += o.tris;
+    }
+    gl.ActiveTexture(kTexture0);
+    return tris;
+}
+
+/// The camera target's colour (untimed; selfchecks only).
+std::vector<std::uint8_t> ReadColour(const SceneRig& rig) {
+    std::vector<std::uint8_t> px(static_cast<std::size_t>(rig.width) * static_cast<std::size_t>(rig.height) * 4u);
+    gl.ActiveTexture(kTexture0);
+    gl.BindTexture(kTexture2D, rig.colour);
+    gl.GetTexImage(kTexture2D, 0, kRgbaFormat, kUnsignedByteType, px.data());
+    return px;
+}
+
+std::size_t DifferingPixels(const std::vector<std::uint8_t>& a, const std::vector<std::uint8_t>& b) {
+    std::size_t n = 0;
+    for (std::size_t i = 0; i + 3 < a.size(); i += 4) {
+        n += (a[i] != b[i] || a[i + 1] != b[i + 1] || a[i + 2] != b[i + 2] || a[i + 3] != b[i + 3]) ? 1u : 0u;
+    }
+    return n;
+}
+
+/// The sun depth pass of THIS tool (the frame's own draw loop: the rig's buffers, the rig's depth program, one
+/// uniform per object). Not idea 169's DrawCasters, so its map is compared with 169's map by the check below.
+std::uint64_t OwnSunPass(const SceneRig& rig, const x169::DepthTarget& t, const M4& sunVp,
+                         const std::vector<std::uint32_t>& list) {
+    gl.BindFramebuffer(kFramebuffer, t.fbo);
+    gl.Viewport(0, 0, t.res, t.res);
+    gl.Enable(kDepthTest);
+    gl.DepthFunc(kLess);
+    gl.DepthMask(1);
+    gl.Enable(kCullFaceCap);
+    gl.CullFace(kBack);
+    gl.FrontFace(kCcw);
+    gl.Clear(kDepthBit);
+    gl.UseProgram(rig.prog);
+    std::uint64_t tris = 0;
+    for (const std::uint32_t id : list) {
+        const SceneObject& o = rig.objects[id];
+        const M4 mvp = Mul(sunVp, o.model);
+        gl.UniformMatrix4fv(rig.mvp, 1, 0, mvp.data());
+        gl.BindVertexArray(rig.geoms[o.geom].vao);
+        gl.DrawElements(kTriangles, static_cast<GLsizei>(3 * o.tris), kUnsignedInt, nullptr);
+        tris += o.tris;
+    }
+    return tris;
+}
+
+/// --mode shading_selfcheck --scene FILE --path FILE --meshes FILE [--sun AZ,EL] [--frames N] [--res N].
+/// (a) the shaded camera pass with per-object frustum culling equals the pass with every object drawn, pixel for pixel;
+/// (b) with the lookup forced off the image differs (the lookup is live);
+/// (c) the sun map of this tool's own pass equals idea 169's pass (its DrawCasters, all casters): 0 differing texels.
+int RunShadingSelfCheck(const Args& a) {
+    const SceneDesc desc = ReadSceneFile(a.Str("scene"));
+    const std::vector<std::array<float, 6>> path = ReadScenePath(a.Str("path"));
+    const int res = static_cast<int>(a.Num("res", 1024));
+    const int frames = std::min(static_cast<int>(a.Num("frames", 16)), static_cast<int>(path.size()));
+    const std::vector<x169::MeshSpec> specs = x169::ReadMeshTable(a.Str("meshes"));
+    const x169::SunScene sc = x169::LoadSunScene(a.Str("scene"), specs);
+    const V3 sunDir = x169::ParseSunDir(a.Has("sun") ? a.Str("sun") : std::string("30,50"));
+    const x169::SunFrame frame = x169::FrameOf(sunDir, sc.lo, sc.hi);
+    const std::size_t n = desc.objects.size();
+    std::vector<std::uint32_t> everything(n);
+    for (std::size_t i = 0; i < n; ++i) everything[i] = static_cast<std::uint32_t>(i);
+
+    // (c) idea 169's own sun pass (all casters), the reference map.
+    GLint mvpLocA = -1;
+    const GLuint progA = x169::MakeDepthProgram(mvpLocA);
+    const x169::DepthTarget tA = x169::MakeDepthTarget(x169::kSunMapRes);
+    x169::BeginDepthPass(tA, x169::kSunMapRes, progA, kLess);
+    x169::DrawCasters(sc, frame.vp, everything, mvpLocA);
+    const std::vector<float> depthA = x169::ReadDepth(tA);
+
+    // This tool's sun pass (all casters): the map the shaded pass samples.
+    SceneRig rig;
+    rig.Init(desc, res, res);
+    const x169::DepthTarget tB = x169::MakeDepthTarget(x169::kSunMapRes);
+    SetShadowCompare(tB.tex);
+    OwnSunPass(rig, tB, frame.vp, everything);
+    const std::vector<float> depthB = x169::ReadDepth(tB);
+    std::size_t sunDiffer = 0, covered = 0;
+    for (std::size_t i = 0; i < depthA.size(); ++i) {
+        sunDiffer += depthA[i] != depthB[i] ? 1u : 0u;
+        covered += depthB[i] < 1.0f ? 1u : 0u;
+    }
+
+    // (a) and (b): the shaded camera pass over the walk-through frames.
+    const ShadeProg sp = MakeShadeProgram();
+    std::vector<std::uint32_t> kept;
+    std::size_t frustumDiffer = 0, shadowLive = 0, keptObjects = 0, keptTris = 0, allTris = 0;
+    for (int i = 0; i < frames; ++i) {
+        Planes planes;
+        const M4 vp = SceneRig::ViewProj(path[static_cast<std::size_t>(i)], res, res, planes);
+        DecideKept(rig, "obj_frustum", planes, kept);
+        keptObjects += kept.size();
+        keptTris += ShadedPass(rig, sp, tB.tex, vp, frame.vp, sunDir, true, kept);
+        const std::vector<std::uint8_t> imgKept = ReadColour(rig);
+        allTris += ShadedPass(rig, sp, tB.tex, vp, frame.vp, sunDir, true, everything);
+        const std::vector<std::uint8_t> imgAll = ReadColour(rig);
+        ShadedPass(rig, sp, tB.tex, vp, frame.vp, sunDir, false, kept);
+        const std::vector<std::uint8_t> imgOff = ReadColour(rig);
+        frustumDiffer += DifferingPixels(imgKept, imgAll);
+        shadowLive += DifferingPixels(imgKept, imgOff);
+    }
+    gl.BindFramebuffer(kFramebuffer, 0);
+    std::printf("%s SHADING_CHECK frustum_vs_all_differing_pixels=%zu shadow_live_pixels=%zu sunmap_differing_texels=%zu\n",
+                kTag, frustumDiffer, shadowLive, sunDiffer);
+    std::printf("%s SHADING_DETAIL objects=%zu frames=%d res=%d sun_res=%d sun_covered_texels=%zu kept_objects=%zu "
+                "kept_triangles=%zu all_triangles=%zu bias=%.4f\n",
+                kTag, n, frames, res, x169::kSunMapRes, covered, keptObjects, keptTris, allTris,
+                static_cast<double>(kShadowBias));
+    const bool ok = frustumDiffer == 0 && sunDiffer == 0 && shadowLive > 0;
+    std::fprintf(stderr, "%s shading self-check %s\n", kTag, ok ? "ok" : "FAILED");
+    return ok ? 0 : 1;
+}
+
+#include "x175_frame.inc"  // step 3: the combined frame (--mode frame)
+
 int main(int argc, char** argv) {
     try {
         // The sun modes parse their own arguments (idea 169); read the mode first.
@@ -3572,6 +3761,25 @@ int main(int argc, char** argv) {
         const Args a = ParseArgs(argc, argv);
         const std::string mode = a.Str("mode");
         if (mode == "selfcheck") return RunSelfCheck();
+        if (mode == "frame") {
+            const int res = static_cast<int>(a.Num("res", 1024));
+            Window win(res, res);
+            if (win.blocked) {
+                std::fprintf(stderr, "%s BLOCKED: GL %s without the indirect count draw\n", kTag, win.version.c_str());
+                return kExitBlocked;
+            }
+            std::fprintf(stderr, "%s renderer: %s (GL %s)\n", kTag, win.renderer.c_str(), win.version.c_str());
+            return RunFrameMode(a, win);
+        }
+        if (mode == "shading_selfcheck") {
+            Window win(1024, 1024);
+            if (win.blocked) {
+                std::fprintf(stderr, "%s BLOCKED: GL %s without the indirect count draw\n", kTag, win.version.c_str());
+                return kExitBlocked;
+            }
+            std::fprintf(stderr, "%s renderer: %s (GL %s)\n", kTag, win.renderer.c_str(), win.version.c_str());
+            return RunShadingSelfCheck(a);
+        }
         if (mode == "scene_selfcheck" || mode == "scene" || mode == "pyr_selfcheck" || mode == "hole_report" ||
             mode == "scene_mixed_selfcheck" || mode == "drawn_pixels_selfcheck") {
             Window win(static_cast<int>(a.Num("width", 1024)), static_cast<int>(a.Num("height", 1024)));

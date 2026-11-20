@@ -103,3 +103,44 @@ void main() {
     if (id != 0u) atomicAdd(counts[id - 1u], 1u);
 }
 #endif
+
+// Idea 175 (step 2): the shaded camera pass, one pair for every arm. Diffuse light from the sun direction and ONE
+// shadow lookup into the sun depth map (sampler2DShadow: the hardware depth comparison, LEQUAL, nearest taps). The
+// normal comes from the screen derivatives of the world position (no normal buffer). The constant bias is in depth
+// buffer units (0..1 over the sun's near..far). The model matrix and the sun's view-projection are per draw.
+#ifdef SHADE_VERT
+layout(location = 0) in vec3 pos;
+uniform mat4 vp;      // camera view-projection
+uniform mat4 model;   // the object's model matrix (world)
+uniform mat4 sunVp;   // the sun's view-projection
+out vec3 wPos;
+out vec4 sunPos;
+void main() {
+    vec4 w = model * vec4(pos, 1.0);
+    wPos = w.xyz;
+    sunPos = sunVp * w;
+    gl_Position = vp * w;
+}
+#endif
+
+#ifdef SHADE_FRAG
+in vec3 wPos;
+in vec4 sunPos;
+uniform sampler2DShadow sunMap;
+uniform vec3 sunDir;     // unit, towards the sun
+uniform int shadowOn;    // 0: the lookup is skipped (self-check only)
+uniform float bias;      // constant depth bias
+out vec4 colour;
+void main() {
+    vec3 n = normalize(cross(dFdx(wPos), dFdy(wPos)));
+    float lambert = abs(dot(n, sunDir));
+    float lit = 1.0;
+    if (shadowOn != 0) {
+        vec3 p = sunPos.xyz / sunPos.w * 0.5 + 0.5;
+        // Outside the sun map nothing shadows the point (the map's edge texel is not a caster).
+        if (all(greaterThanEqual(p.xy, vec2(0.0))) && all(lessThanEqual(p.xy, vec2(1.0))))
+            lit = texture(sunMap, vec3(p.xy, p.z - bias));
+    }
+    colour = vec4(vec3(0.15 + 0.85 * lambert * lit), 1.0);
+}
+#endif

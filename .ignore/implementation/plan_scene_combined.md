@@ -158,3 +158,69 @@ Not built, not verified:
 - The frame order (sun pass, then camera pass with state restore) and the S4 checks are not built.
 - Tests (`tests/`), the flow, the README card, `run_all.bat`, the catalog and todo entries: not made (out of scope of the tool).
 - The `tab_*` and `sun_*` modes are the winners' checks as copies; their timed modes (169 `scene`, 168 `scene`) are not exposed.
+
+## Build status (2026-11-20, steps 2 and 3 of the tool)
+
+build_175_tool: BUILT THROUGH STEP 3
+
+Nothing timed for a result. The smoke timings in the smoke CSV are not results.
+
+- Tool: `build-variants/x175/bin/nosp_x175_scene_combined.exe`, sha256 `77d90570568f41f7444ef4c9a5a2fb54f9330aa0aae163dda1af0933f7f09be5`. Built with `cmd //c "playground\175_scene_combined\cpp\build_tool.bat"` (exit 0). Pins updated in `configs/pins.json`.
+- Logs: `playground/_output/175_scene_combined/checks/` (`s3_*.log` is the step 3 battery, `shading_selfcheck_s10.log`, `smoke_frame*`).
+
+### Step 2: the shaded camera pass
+
+- One program pair, `SHADE_VERT` and `SHADE_FRAG` in `cpp/shaders/misc.glsl` (a block appended; the earlier blocks are unchanged). Used by every arm.
+- Diffuse: `0.15 + 0.85 * abs(n . sunDir) * lit`. The normal is the screen derivative of the world position (no normal buffer), so the lambert term is two-sided.
+- Shadow lookup: ONE `sampler2DShadow` lookup into the sun depth map. Hardware comparison (`GL_COMPARE_REF_TO_TEXTURE`, `LEQUAL`), nearest taps, no PCF. Constant bias 0.0010 in depth-buffer units (0..1 over the sun's near..far). Untuned. Fragments outside the sun map are lit.
+- `--mode shading_selfcheck` (S10, mix_1, 16 frames, sun 222.3910,51.3306, camera 1024):
+  `SHADING_CHECK frustum_vs_all_differing_pixels=0 shadow_live_pixels=638212 sunmap_differing_texels=0` (exit 0).
+  - (a) per-object frustum culling vs every object drawn: 0 differing pixels in 16 frames.
+  - (b) lookup forced off vs on: 638212 pixels differ, so the lookup is live.
+  - (c) the sun map of this tool's own draw loop vs idea 169's `DrawCasters` (all casters, 4096): 0 differing texels. Caveat: same math, different vertex buffers (this tool's welded buffers vs 169's grouped buffers). This shows the two buffers give one map; it is not an independent renderer.
+  - Sun map coverage, 378178 texels, equals 169's own `SHADOW_ORDER_CHECK` figure for this sun.
+
+### Step 3: the combined frame (`--mode frame`)
+
+- One frame: the sun pass (depth only, 4096 map), then a framebuffer barrier, then `RestoreCameraState`, then the camera pass (shaded). The camera pass of every arm samples the sun map of its own sun pass.
+- Arms, camera / sun: `plain` frustum / all; `plain_b` (A/A twin, identical code); `all_all` all / all; `comb_a` onion4 (171, network on a miss) / t_sun; `comb_b` t145 (168 table) / t_sun; `only_171` onion4 / all; `only_168` t145 / all; `only_169` frustum / t_sun. The sun pass never reads the camera list.
+- Sun side: 169's `DecideSunFrame` (the row lookup per object in decide) and `SubmitSunFrame` (its own clear). Camera side: 171's `DecideCacheFrame` and `Runner::Decide`, with `RunCull` for onion4; 168's `EyeKey` for t145; frustum via `DecideKept`.
+- Timing: per sample, `frames` consecutive path frames from empty caches. Per frame the host decides both passes (timed), then submits both (timed). One GPU timer query (`TIME_ELAPSED`) covers the sample's submits. `frame = max(gpu, submit) + decide`, per frame. The minimum is 32 frames per sample; `--smoke 1` lifts it for a smoke run, which is not a result.
+- Rounds: warm-up, then repeats; arms shuffled with `--order-seed`; the plain twin pair runs adjacent, its order alternating by round.
+- Per-draw bindings: every draw binds its own mesh's VAO and its own command and parameter buffers, in the pass that draws it.
+- Indirect maximum count: t145 and t_sun use the row's own command count (the 168 fix). Onion4 uses the mesh's part count as the maximum; the list's real count is the GPU count in the parameter buffer (written by the cull), so the draw count equals the list's count. The host does not know it without a read-back.
+- GL state the sun pass changes, restored before the camera pass by `RestoreCameraState`: framebuffer (sun map back to the camera target), viewport (4096 back to the camera size), depth test (on), depth function (LESS), depth mask (on), cull face (on, BACK), front face (CCW). Program: rebound by the camera pass. Vertex array and the indirect and parameter buffer bindings: rebound per draw. Colour mask: not touched by either pass.
+- The sun pass clears depth (inside `SubmitSunFrame`). The camera pass clears colour and depth (inside `BeginCameraPass`).
+- CSV columns: `round,phase,arm,frames,gpu_ns_per_frame,submit_ns_per_frame,decide_ns_per_frame,frame_ns,camera_objects_per_frame`. Per-pass GPU nanoseconds are LEFT OUT: a second timer pair was not measured (no benchmark is allowed in this step).
+- Stats (`--stats-out`, untimed), per arm and per frame: the sun objects, groups and triangles; the camera objects, parts and triangles; network runs and cache hit rate (onion arms); table rows beyond the last band (table arms, `x168::gRowsBeyondLastBand`, the 8 R scale).
+- Arguments: the 171 scene-mode set (`--scene --path --meshes --frames --warmup --repeats --order-seed --arms --out --stats-out --allow-battery`, plus the network settings), and `--sun AZ,EL`, `--res N` (camera square, default 1024), `--sun-res N` (default 4096), `--tables168 FILE` (168 mesh table: index, path, max group, rig, unit, table file), `--tables169 FILE` (169 mesh table, `meshes_sun_tables.txt`: the sun table is its last column), `--smoke 1`. One combined mesh list was NOT made: three tables, one per winner, each checked against the scene file's mesh paths.
+- Inputs used: scene and path under `winning_ideas/_output/171_scene_visibility_caches_fixed/full/01_source/`; the 171 mesh table (networks) is `meshes_seed1337.txt` there; 168's tables are `winning_ideas/_output/168_scene_stored_tables/full/01_source/` (`meshes_seed1337.txt` and `tables/*.tbl`, read as the 168 flow exports them, not re-exported here); 169's sun tables are `playground/_output/169_scene_shadow_tables/tables/*.sun.bin`, through `full/01_source/meshes_sun_tables.txt`.
+- Command line (the flow chooses the real values; this is the shape): `build-variants\x175\bin\nosp_x175_scene_combined.exe --mode frame --scene <S10.scene.txt> --path <S10.mix_1.path.txt> --meshes <171 meshes_seed1337.txt> --tables168 <168 meshes_seed1337.txt> --tables169 <169 meshes_sun_tables.txt> --sun 222.3910,51.3306 --res 1024 --frames <32 or more> --warmup <W> --repeats <R> --order-seed <S> --out <rows.csv> --stats-out <stats.csv>`
+
+### Smoke (S10, mix_1, 8 frames, 1 repeat, warm-up 0, all eight arms): rows and stats written, exit 0
+
+Per-frame averages over the 8 frames, from `smoke_frame_stats.csv`:
+
+| arm | shadow triangles | camera triangles |
+|---|---|---|
+| plain | 2258561 | 1357045.5 |
+| comb_a | 1471211 | 519799.5 |
+| comb_b | 1471211 | 945162 |
+
+Other arms: all_all 2258561 / 2258561; only_171 2258561 / 519799.5; only_168 2258561 / 945162; only_169 1471211 / 1357045.5. Network runs (comb_a, only_171): 0.75 per frame, hit rate 0.8636. Table rows beyond the last band: 0 for comb_b and only_168 in this walk.
+
+### Self-checks rerun after step 3 (same build, all pass)
+
+`selfcheck` ok; `sun_selfcheck` ok; `sun_shadow_selfcheck` 0 differing; `sun_shadow_pixels_selfcheck` 9 of 9 lines 0.0000 %; `sun_mixed_selfcheck` 0 differing, inject 10 differing (exit 0, the 169 convention); 171 `scene_mixed_selfcheck` (v3, v2, onion4) 0 differing; `tab_selfcheck` ok; `tab_rows_selfcheck` 0 differing; `tab_bins_selfcheck` 0 differing; `tab_mixed_selfcheck` 0 differing, inject 188 differing (exit 1, the 168 convention); `tab_drawn_pixels_selfcheck` report only (hidden groups 2.5318 %); `tab_part_selfcheck t145` 0 differing; `tab_table_selfcheck` 0 failures; `shading_selfcheck` as above.
+
+### Not done, not verified
+
+- The per-arm mixed-scene check, the frame-pixel check (sun texels, screen pixels, holes) and the independence check: not started (next worker).
+- The state restore is not verified by a pixel test of a frame after a sun pass (step 4's S4a is not built).
+- The shading bias is untuned; shadow acne and peter-panning were not looked at.
+- The tool writes sample means, not p50 / p95 / p99 of decide per frame.
+- Onion4 draw count: the maximum is the part count (an upper bound); the real count is the GPU's, see above.
+- Smoke timings come from 8 frames with no warm-up: not a result, not compared with anything.
+- Not timed for a result. No gate, flow, estimate, tests, catalog or todo entry was made.
+- The 171 `--mode scene` code is unchanged (its `SubmitObject` and `DrawListMvp` were not edited; shaded copies were written instead), but it was not re-run.
+- Memory: not measured.
