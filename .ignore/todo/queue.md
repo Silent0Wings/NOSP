@@ -11,7 +11,7 @@ will happen. The marker `[->current<-]` shows where the session is. Updated at e
 Status: `[ ]` waiting, `[~]` running, `[x]` done, `[!]` stopped, `(todo: ...)` = the todo.md id; `(todo: pending)` = the
 todo.md entry is still to be written at the next pause.
 
-Last update: 2026-11-19 21:05 by the machine's clock (step ended: pre-check of idea 169 read and the owner's two answers recorded (item 187): refill the tables for a sun, baseline = tuned per-group test; its build worker started; two more workers out: the scene page, the on-screen checks; no run timing.)
+Last update: 2026-11-19 21:07 by the machine's clock (step ended: the scene page for winners 171 and 168 built, browser-checked (no console errors, the switch and the walk work, phone width; a layout overlap fixed by the main session), linked, committed, pushed; two workers out: the on-screen checks, idea 169's tool; no run timing.)
 
 ## 1. Running now
 
@@ -57,7 +57,7 @@ Last update: 2026-11-19 21:05 by the machine's clock (step ended: pre-check of i
 ### ORDER AFTER IDEA 168's RUN (owner's answers, multiple choice, 2026-11-19 20:48)
 
 - [x] a. DONE 20:55: 168 recorded and graduated; item 184 for the ten answers; rule written
-- [ ] b. page for winner 171, its own scene page (todo: page-171-own-scene-page)
+- [x] b. DONE 21:07: one scene page for winners 171 and 168 (todo: page-171-own-scene-page, page-168)
 - [ ] c. untimed on-screen checks in copies: winners 149, 160, 165 (one mesh) and the harness 166's three baselines (todo: onscreen-check-winners-149-160-165, onscreen-check-harness-166)
 - [~] d. idea 169: pre-check ROOM 21:05 (item 187); owner: tables refilled for a sun, baseline the tuned per-group test; BUILD worker out (todo: build-169-one-fixed-sun)
 - [~] e. pre-check READ 21:04 (item 186): room above 2 % in the best case; idea 173 to build in two steps (oracle arm, then one-pass GPU bins), behind idea 169 (todo: variant-147-gpu-bins)

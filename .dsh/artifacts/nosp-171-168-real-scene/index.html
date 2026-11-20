@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NOSP · winners 171 and 168 · a real scene</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div id="app">
+  <main class="side" id="side">
+    <div class="side-head">
+      <span class="tag">Winners 171 and 168 · many objects</span>
+      <button type="button" class="btn-small" id="themeBtn" title="Switch between the dark and the light theme (remembered).">Light</button>
+    </div>
+    <h1>With many objects in view, the camera skips what it cannot see, and a stored answer per object also skips the parts that other parts hide.</h1>
+
+    <section class="headlines" id="headlines" aria-label="Headline results of winner 171"></section>
+
+    <section class="tour" aria-live="polite">
+      <div class="tour-steps" id="stepDots" aria-hidden="true">
+        <span class="tour-dot on">1</span><span class="tour-dot">2</span><span class="tour-dot">3</span>
+      </div>
+      <h2 id="stepTitle"></h2>
+      <p id="stepText"></p>
+      <p class="tour-try">Press Play, or drag the Walk slider. Drag the view to turn it.</p>
+      <div class="tour-nav">
+        <button type="button" class="btn-big" id="backBtn" title="Previous step of the guide.">← Back</button>
+        <button type="button" class="btn-big btn-primary" id="nextBtn" title="Next step of the guide.">Next →</button>
+      </div>
+    </section>
+
+    <section class="second" aria-labelledby="second-title">
+      <h2 id="second-title">Second result: winner 168, a table and no network</h2>
+      <div id="second168"></div>
+    </section>
+
+    <details class="details" id="details">
+      <summary title="Open or close the tables, how the numbers were made and the limits.">Details: tables, gate and limits</summary>
+      <div id="detailsBody"></div>
+    </details>
+
+    <p class="illus">The 3D scene is an illustration. The numbers are the recorded measurements.</p>
+  </main>
+
+  <div class="stage" id="stage">
+    <canvas id="renderCanvas" touch-action="none"></canvas>
+
+    <div class="hud" id="hud">
+      <div class="hud-tag">Illustration</div>
+      <div class="hud-count"><span class="hud-label">Objects</span> <strong id="hudObjects">-</strong> <span class="hud-of">of <span id="hudObjectsOf">-</span> drawn</span></div>
+      <div class="hud-count"><span class="hud-label">Parts</span> <strong id="hudParts">-</strong> <span class="hud-of">of <span id="hudPartsOf">-</span> drawn</span></div>
+      <div class="hud-bar"><span id="hudBar"></span></div>
+      <div class="hud-count"><span class="hud-label">Grey</span> <span class="hud-of">parts skipped by the frustum</span> <strong id="hudSkipFrustum">-</strong></div>
+      <div class="hud-count"><span class="hud-label">Amber</span> <span class="hud-of">parts skipped by the cache</span> <strong id="hudSkipCache">-</strong></div>
+      <div class="hud-row" id="hudCacheRow">Cache this frame: <strong id="hudHits">-</strong> hits, <strong id="hudMisses">-</strong> misses</div>
+      <div class="hud-count" id="hudRunsRow"><span class="hud-label">Misses</span> <span class="hud-of">since the start (network runs)</span> <strong id="hudRuns">-</strong></div>
+      <div class="legend" aria-label="Colours of the parts">
+        <div><span class="sw sw-drawn"></span>Blue: drawn</div>
+        <div><span class="sw sw-frustum"></span>Grey: skipped by the frustum</div>
+        <div><span class="sw sw-cache"></span>Amber: skipped by the cache</div>
+      </div>
+    </div>
+
+    <div class="dock" id="dock">
+      <div class="dock-slide">
+        <label class="slide-label" for="walkSlider">Walk</label>
+        <input type="range" id="walkSlider" min="0" max="1000" value="0" title="Move the camera along the walk. Pauses Play.">
+      </div>
+      <div class="dock-row">
+        <button type="button" class="btn-big" id="playBtn" aria-pressed="false" title="Walk through the objects by itself; press again to pause.">Play</button>
+        <button type="button" class="btn-big" id="restartBtn" title="Back to the start of the walk and an empty cache.">Restart</button>
+      </div>
+      <div class="dock-row">
+        <div class="switch" role="group" aria-label="What is drawn">
+          <button type="button" data-mode="all" aria-pressed="true" title="Draw every object and every part.">Draw everything</button>
+          <button type="button" data-mode="frustum" aria-pressed="false" title="Skip the objects outside the camera view.">Frustum culling</button>
+          <button type="button" data-mode="cache" aria-pressed="false" title="Frustum culling, and inside the view also skip the parts the stored answer says are hidden.">Frustum + cache</button>
+        </div>
+      </div>
+      <div class="dock-row">
+        <div class="switch small" role="group" aria-label="Number of objects">
+          <button type="button" data-count="10" aria-pressed="true" title="10 objects.">10 objects</button>
+          <button type="button" data-count="40" aria-pressed="false" title="40 objects.">40 objects</button>
+          <button type="button" data-count="160" aria-pressed="false" title="160 objects.">160 objects</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<script type="module" src="js/main.js"></script>
+<script src="../common/nav.js" defer></script>
+</body>
+</html>

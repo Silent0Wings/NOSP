@@ -238,6 +238,12 @@ ul.examples a:focus-visible { outline: 2px solid var(--accent); outline-offset: 
       </div>
       <div class="what">The per-view first cut timed on 26 meshes (PASS 26 of 26; 2-16 % faster than the default tree at the median, by scene type).</div>
     </li>
+    <li>
+      <div>
+        <a href="nosp-171-168-real-scene/index.html">nosp-171-168-real-scene/</a><span class="ideas">ideas 171 + 168</span>
+      </div>
+      <div class="what">The winners in a real scene of 10 to 160 objects: stored visibility answers per object (PASS, graduated; 31-35 % faster than per-object frustum culling, 9-13 % at the careful end) and a stored table per object (PASS, graduated; 18 % faster).</div>
+    </li>
   </ul>
 </main>
 <script>
