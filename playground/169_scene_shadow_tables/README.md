@@ -4,7 +4,7 @@
 
 **Abstract:** Third group of the owner's real scene test. Winners 146 and 162 used a table of shadow-casting groups by light pose for one object and a nearby light. Here the tables are refilled, in this idea's own folder and on the GPU, for a far sun, and used per object of the scene (10, 40, 160 instances). The timed thing is the sun's shadow pass with every decision counted. Baselines: drawing all casters, and winner 162's tuned light-frustum test over every group. One fixed sun is gated; a slowly moving sun is reported. With a fixed sun an object's table row does not change between frames, so the gated arm amounts to one stored list per object. No network. Winners 146 and 162 are not changed.
 
-**Current status:** **INCOMPLETE** (full run 2026-11-20).
+**Current status:** **PASS** (3/3 units, full run 2026-11-20).
 
 **Integrity check (2026-11-09):** not checked
 
@@ -25,9 +25,10 @@ Decided by `GateSpec`: **every** `scene size`, minimum 3 unit(s).
 
 Baseline: grp_frustum_tuned (idea 162's tuned per-group light-frustum test, the strongest) and shadow_all (every caster drawn whole), same tool, same device path, every cost of the table arm inside the timed frame.
 
-Note: Gate from the owner's scene-test answers (owner_decisions items 159 (o), 184 (2), 187): the table arm's shadow-pass time below the tuned per-group test AND below drawing all casters at S10, S40 and S160, worst of 3 seeds, CI upper below 1; wrongly dropped casters reported only. BUILT 2026-11-19 by three workers, checked by the main session (44 tests, integrity OK, tool hash equal to the pin, 29 pins; nine sun tables filled on the GPU; mixed-mesh check 0 differing; shadow-map check 0 differing texels for every arm at 10 objects); one verdict unit per scene size, worst of three seeded suns; NOT RUN.
+Note: Gate from the owner's scene-test answers (owner_decisions items 159 (o), 184 (2), 187): the table arm's shadow-pass time below the tuned per-group test AND below drawing all casters at S10, S40 and S160, worst of 3 seeds, CI upper below 1; wrongly dropped casters reported only. BUILT 2026-11-19 by three workers, checked by the main session (44 tests, integrity OK, tool hash equal to the pin, 29 pins; nine sun tables filled on the GPU; mixed-mesh check 0 differing; shadow-map check 0 differing texels for every arm at 10 objects); one verdict unit per scene size, worst of three seeded suns; NOT RUN; PASS 2026-11-19 (full run, hardware record VALID), 3/3: aa_abs_error_max 0.0018, aa_halfwidth_max 0.0034, S10_med_shadow_all 0.7148, S10_med_grp_frustum_tuned 0.5667, S40_med_shadow_all 0.7330, S40_med_grp_frustum_tuned 0.5802 (owner_decisions item 197).
 
 - **Folder:** [`playground/169_scene_shadow_tables/`](./)
+- **Graduated:** [`winning_ideas/169_scene_shadow_tables/`](../../winning_ideas/169_scene_shadow_tables/GRADUATION.md), a frozen copy with its full-run data
 - **Flow:** [`scripts/run_flow.py`](./scripts/run_flow.py)
 - **Plan:** [`plan_scene_shadow_tables.md`](../../.ignore/implementation/plan_scene_shadow_tables.md)
 - **Backlog:** `build-169-one-fixed-sun` in `.ignore/todo/todo.md`

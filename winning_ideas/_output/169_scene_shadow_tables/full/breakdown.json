@@ -1,0 +1,35 @@
+{
+ "schema": 1,
+ "unit": "per_frame",
+ "budget_us": {
+  "decision_inference": null,
+  "feature_building": null,
+  "search": null,
+  "traversal": 1389.44,
+  "draw": 5223.26,
+  "fallback": null,
+  "scoring": null
+ },
+ "budget_share": {
+  "decision_inference": null,
+  "feature_building": null,
+  "search": null,
+  "traversal": 0.21011689627534894,
+  "draw": 0.789883103724651,
+  "fallback": null,
+  "scoring": null
+ },
+ "budget_total_us": 6612.700000000001,
+ "not_measured": [
+  "decision_inference",
+  "feature_building",
+  "search",
+  "fallback",
+  "scoring"
+ ],
+ "oracle_gap": null,
+ "path_shares": {
+  "fixed": 1.0
+ },
+ "notes": "grp_frustum_tuned at S160, fixed sun: draw = max(GPU, submit) per frame, traversal = the host's per-object group test; medians over the timed rounds and suns"
+}

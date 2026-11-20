@@ -1,0 +1,52 @@
+{
+  "schema": 1,
+  "gated": "t_sun",
+  "written_by": "flow",
+  "evidence": "full run: every arm timed with a fixed sun; ratio against t_sun (median over the timed rounds of each size's three suns)",
+  "arms": [
+    {
+      "name": "shadow_all",
+      "ratio_vs_gated": {
+        "S10": 1.4139368535106125,
+        "S160": 1.3719549927454373,
+        "S40": 1.3806721914477091
+      },
+      "real_method": true,
+      "winner": null,
+      "note": "baseline (draw every caster whole)"
+    },
+    {
+      "name": "grp_frustum_tuned",
+      "ratio_vs_gated": {
+        "S10": 1.7870217757597182,
+        "S160": 1.7387856837062465,
+        "S40": 1.7505733234163878
+      },
+      "real_method": true,
+      "winner": null,
+      "note": "baseline (idea 162's tuned per-group light-frustum test, the strongest)"
+    },
+    {
+      "name": "grp_frustum_tuned_b",
+      "ratio_vs_gated": {
+        "S10": 1.7873231866147845,
+        "S160": 1.7353203725501039,
+        "S40": 1.7465223772460274
+      },
+      "real_method": false,
+      "winner": null,
+      "note": "A/A twin of grp_frustum_tuned: not a method"
+    },
+    {
+      "name": "t_sun",
+      "ratio_vs_gated": {
+        "S10": 1.0,
+        "S160": 1.0,
+        "S40": 1.0
+      },
+      "real_method": true,
+      "winner": null,
+      "note": ""
+    }
+  ]
+}

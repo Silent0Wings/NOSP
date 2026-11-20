@@ -1,0 +1,90 @@
+{
+ "schema": "nosp.guard_report/1",
+ "units": 2,
+ "guards": 10,
+ "passed": 10,
+ "failed": 0,
+ "all_passed": true,
+ "rows": [
+  {
+   "unit": "S10_fixed_mix_1_seed1337",
+   "guard": "renderer",
+   "value": "NVIDIA GeForce RTX 3080 Laptop GPU/PCIe/SSE2",
+   "limit": "RTX 3080",
+   "ok": true,
+   "note": "the RTX 3080 renders this run"
+  },
+  {
+   "unit": "S10_fixed_mix_1_seed1337",
+   "guard": "scene loaded",
+   "value": "10",
+   "limit": "10",
+   "ok": true,
+   "note": "every object of the layout"
+  },
+  {
+   "unit": "S10_fixed_mix_1_seed1337",
+   "guard": "timed rows",
+   "value": "all arms",
+   "limit": "15 per arm",
+   "ok": true,
+   "note": "every arm has its timed rounds"
+  },
+  {
+   "unit": "S10_fixed_mix_1_seed1337",
+   "guard": "stats rows",
+   "value": "grp_frustum_tuned,grp_frustum_tuned_b,shadow_all,t_sun",
+   "limit": "grp_frustum_tuned,grp_frustum_tuned_b,shadow_all,t_sun",
+   "ok": true,
+   "note": "the stats pass has every arm"
+  },
+  {
+   "unit": "S10_fixed_mix_1_seed1337",
+   "guard": "AVX2 vs scalar kernel",
+   "value": "kernel_avx2_vs_scalar_differing_groups=0 of 35493",
+   "limit": "0 differing groups",
+   "ok": true,
+   "note": "the two kernels keep the same groups"
+  },
+  {
+   "unit": "S10_moving_1p0_mix_1_seed1337",
+   "guard": "renderer",
+   "value": "NVIDIA GeForce RTX 3080 Laptop GPU/PCIe/SSE2",
+   "limit": "RTX 3080",
+   "ok": true,
+   "note": "the RTX 3080 renders this run"
+  },
+  {
+   "unit": "S10_moving_1p0_mix_1_seed1337",
+   "guard": "scene loaded",
+   "value": "10",
+   "limit": "10",
+   "ok": true,
+   "note": "every object of the layout"
+  },
+  {
+   "unit": "S10_moving_1p0_mix_1_seed1337",
+   "guard": "timed rows",
+   "value": "all arms",
+   "limit": "15 per arm",
+   "ok": true,
+   "note": "every arm has its timed rounds"
+  },
+  {
+   "unit": "S10_moving_1p0_mix_1_seed1337",
+   "guard": "stats rows",
+   "value": "grp_frustum_tuned,grp_frustum_tuned_b,shadow_all,t_sun",
+   "limit": "grp_frustum_tuned,grp_frustum_tuned_b,shadow_all,t_sun",
+   "ok": true,
+   "note": "the stats pass has every arm"
+  },
+  {
+   "unit": "S10_moving_1p0_mix_1_seed1337",
+   "guard": "AVX2 vs scalar kernel",
+   "value": "kernel_avx2_vs_scalar_differing_groups=0 of 141972",
+   "limit": "0 differing groups",
+   "ok": true,
+   "note": "the two kernels keep the same groups"
+  }
+ ]
+}

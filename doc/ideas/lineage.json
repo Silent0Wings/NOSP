@@ -3665,7 +3665,7 @@
     "166_real_scene_harness"
    ],
    "builds_on": [],
-   "status": "INCOMPLETE",
+   "status": "PASS",
    "plans": [
     "plan_scene_shadow_tables.md"
    ],

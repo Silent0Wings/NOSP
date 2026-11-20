@@ -1,0 +1,5 @@
+[x149] scene C:\Users\Gica\Github_Clones\NOSP-\playground\_output\166_real_scene_harness\scene_build\S10.scene.txt: finest texel 0.003441
+[x149] scene C:\Users\Gica\Github_Clones\NOSP-\playground\_output\166_real_scene_harness\scene_build\S40.scene.txt: finest texel 0.007817
+[x149] scene C:\Users\Gica\Github_Clones\NOSP-\playground\_output\166_real_scene_harness\scene_build\S160.scene.txt: finest texel 0.015715
+[x149] FILL_CHECK mesh=2 directions=200 wrongly_dropped_groups=2 of_visible_groups=36163 kept_share_pct=28.55
+[x149] renderer: NVIDIA GeForce RTX 3080 Laptop GPU/PCIe/SSE2 (GL 4.3)

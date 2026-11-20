@@ -1,0 +1,104 @@
+{
+ "idea": "169_scene_shadow_tables",
+ "mode": "full",
+ "verdict": "PASS",
+ "passed": 3,
+ "total": 3,
+ "detail": "every scene size must satisfy med_shadow_all < 1 and hi_shadow_all < 1 and med_grp_frustum_tuned < 1 and hi_grp_frustum_tuned < 1: 3/3 pass; DECLARED by the owner's scene-test answers (owner_decisions items 159 (o), 184 (2), 187, 190): one verdict unit per scene size; the table arm t_sun passes at every size. Wrongly dropped casters and texels are reported only.",
+ "stage_seconds": [
+  {
+   "stage": "source",
+   "seconds": 0.2,
+   "category": "data / inputs"
+  },
+  {
+   "stage": "tables",
+   "seconds": 17.7,
+   "category": "build / structure / search"
+  },
+  {
+   "stage": "tool",
+   "seconds": 38.5,
+   "category": "build / structure / search"
+  },
+  {
+   "stage": "estimate",
+   "seconds": 0.0,
+   "category": "other"
+  },
+  {
+   "stage": "timing",
+   "seconds": 377.2,
+   "category": "timed work (draw / traversal / decision)"
+  },
+  {
+   "stage": "score",
+   "seconds": 5.0,
+   "category": "scoring / report"
+  },
+  {
+   "stage": "summary",
+   "seconds": 0.0,
+   "category": "scoring / report"
+  }
+ ],
+ "seconds_by_category": {
+  "data / inputs": 0.2,
+  "build / structure / search": 56.2,
+  "other": 0.0,
+  "timed work (draw / traversal / decision)": 377.2,
+  "scoring / report": 5.0
+ },
+ "seconds_total": 438.59999999999997,
+ "flags": [],
+ "cause_first_guess": [],
+ "needs_agent_audit": false,
+ "causes_vocabulary": [
+  "inference",
+  "search",
+  "traversal",
+  "complexity",
+  "training_data",
+  "gate_baseline",
+  "harness_bug",
+  "no_headroom",
+  "external",
+  "other"
+ ],
+ "breakdown": {
+  "schema": 1,
+  "unit": "per_frame",
+  "budget_us": {
+   "decision_inference": null,
+   "feature_building": null,
+   "search": null,
+   "traversal": 1389.44,
+   "draw": 5223.26,
+   "fallback": null,
+   "scoring": null
+  },
+  "budget_share": {
+   "decision_inference": null,
+   "feature_building": null,
+   "search": null,
+   "traversal": 0.21011689627534894,
+   "draw": 0.789883103724651,
+   "fallback": null,
+   "scoring": null
+  },
+  "budget_total_us": 6612.700000000001,
+  "not_measured": [
+   "decision_inference",
+   "feature_building",
+   "search",
+   "fallback",
+   "scoring"
+  ],
+  "oracle_gap": null,
+  "path_shares": {
+   "fixed": 1.0
+  },
+  "notes": "grp_frustum_tuned at S160, fixed sun: draw = max(GPU, submit) per frame, traversal = the host's per-object group test; medians over the timed rounds and suns"
+ },
+ "breakdown_first_guess": "draw"
+}
