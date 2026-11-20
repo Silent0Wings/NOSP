@@ -442,3 +442,10 @@ onion pre-check, the table variant of 154 (pre-check), completing 158, the run-q
 - Nothing is running.
 
 **Waits for the owner:** idea 175's runs (he said no timed runs while he works); the snapshot sitting; the RenderDoc checklist.
+
+## 2026-11-20 04:54 (machine clock): session ended by the owner
+
+- Untimed work since the last entry: todo reconciled (37 entries closed with evidence), failure classes for 31 failed ideas, the failure-section checker, the usable-network list, the two flaky tests fixed in source (syntax-checked, not built), eight timed-run entries pre-checked (all rest or superseded), the gate-v2 back-test run once (not yet read), documentation points answered.
+- Nothing is running. 23 winners.
+
+**Next:** idea 175's runs when the machine is free; then the items in the queue's 'RESUME 2026-11-20' block.

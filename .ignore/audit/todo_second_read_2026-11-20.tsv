@@ -1,0 +1,18 @@
+id	state	confidence	evidence
+quick-runs-first-then-audit	DONE	high	rule in PLAYGROUND_RULES 15 (296, 404); quick runs audited 2026-11-18
+owner-answers-after-quick-audit	DONE	high	all 8 answers carried out; narrower onion built as 165 not 159
+quick-control-148	DONE	high	quick PASS queue 166; full INCOMPLETE is separate
+near-miss-retest-and-gate-v2	OPEN, UNTIMED	high	run tools/gate_v2/backtest.py once; other sub-tasks superseded or at rest
+current-work-2026-11-15	SUPERSEDED	high	cw-* closed; idea 123 WAITS FOR OWNER (MCQ)
+onion-adoption-candidates	OPEN, UNTIMED	medium	candidates at rest; report correction doc/repport/repport_1.tex 608,649,663
+direction-keyed-structure-swap	AT REST	high	queue 83/172; idea 156 at most 0.34 %
+session-2026-11-08-decisions	DONE	high	record only
+candidate-sweep-model-unexplained-fail	AT REST	high	not reproducible; test is pure
+beam-labels-for-recursive	AT REST	medium	ceiling 0.95-1.52 % under 2 %; id 146 taken, use 177+
+playground-fake-data-purge	WAITS FOR OWNER	medium	3 engine/shared points (MCQ); lint denylist untimed
+hierarchical-collector-integration	OPEN, NEEDS A TIMED RUN	high	full-orbit evidence; --hier-families is engine code
+oriented-bsp-builder	WAITS FOR OWNER	high	done; PCAOrientedIndex sign-parity limit (MCQ)
+automated-report-exporter	WAITS FOR OWNER	medium	no one-command regenerate from CSV (MCQ)
+free-view-predictive-masks	AT REST	high	idea 126 rested
+structure-bucket-onion	AT REST	high	idea 133 rested, item 138d
+onion-anchor-gating	AT REST	high	idea 131 rested

@@ -1,0 +1,161 @@
+# Gate v2 dry run (no cost read, nothing scored)
+
+- 66: views_csv
+  - ok 66_classifier_bucket_table\full\verdict.json
+  - ok 66_classifier_bucket_table\full\06_score\bunny_cap_holdout_seed1337_table_views.csv
+  - ok 66_classifier_bucket_table\full\06_score\bunny_cap_holdout_seed7_table_views.csv
+  - ok 66_classifier_bucket_table\full\06_score\bunny_cap_holdout_seed42_table_views.csv
+  - ok 66_classifier_bucket_table\full\06_score\bunny_cap_holdout_constant_views.csv
+  - ok 66_classifier_bucket_table\full\02_prepare\idea51_poses.csv
+  - ok 66_classifier_bucket_table\full\06_score\dragon_res4_cap_holdout_seed1337_table_views.csv
+  - ok 66_classifier_bucket_table\full\06_score\dragon_res4_cap_holdout_seed7_table_views.csv
+  - ok 66_classifier_bucket_table\full\06_score\dragon_res4_cap_holdout_seed42_table_views.csv
+  - ok 66_classifier_bucket_table\full\06_score\dragon_res4_cap_holdout_constant_views.csv
+  - ok 66_classifier_bucket_table\full\06_score\dragon_res3_cap_holdout_seed1337_table_views.csv
+  - ok 66_classifier_bucket_table\full\06_score\dragon_res3_cap_holdout_seed7_table_views.csv
+  - ok 66_classifier_bucket_table\full\06_score\dragon_res3_cap_holdout_seed42_table_views.csv
+  - ok 66_classifier_bucket_table\full\06_score\dragon_res3_cap_holdout_constant_views.csv
+- 67: views_csv
+  - ok 67_model_tree_bucket_table\full\verdict.json
+  - ok 67_model_tree_bucket_table\full\07_score\bunny_seed1337_merged_views.csv
+  - ok 67_model_tree_bucket_table\full\07_score\bunny_seed7_merged_views.csv
+  - ok 67_model_tree_bucket_table\full\07_score\bunny_seed42_merged_views.csv
+  - ok 67_model_tree_bucket_table\full\02_poses\bunny_poses.csv
+  - ok 67_model_tree_bucket_table\full\07_score\dragon_res4_seed1337_merged_views.csv
+  - ok 67_model_tree_bucket_table\full\07_score\dragon_res4_seed7_merged_views.csv
+  - ok 67_model_tree_bucket_table\full\07_score\dragon_res4_seed42_merged_views.csv
+  - ok 67_model_tree_bucket_table\full\02_poses\dragon_res4_poses.csv
+  - ok 67_model_tree_bucket_table\full\07_score\dragon_res3_seed1337_merged_views.csv
+  - ok 67_model_tree_bucket_table\full\07_score\dragon_res3_seed7_merged_views.csv
+  - ok 67_model_tree_bucket_table\full\07_score\dragon_res3_seed42_merged_views.csv
+  - ok 67_model_tree_bucket_table\full\02_poses\dragon_res3_poses.csv
+- 69: views_csv
+  - ok 69_classifier_onion_cache\full\verdict.json
+  - ok 69_classifier_onion_cache\full\06_score\bunny_cap_holdout_seed1337_merged_views.csv
+  - ok 69_classifier_onion_cache\full\06_score\bunny_cap_holdout_seed7_merged_views.csv
+  - ok 69_classifier_onion_cache\full\06_score\bunny_cap_holdout_seed42_merged_views.csv
+  - ok 69_classifier_onion_cache\full\06_score\bunny_cap_holdout_constant_views.csv
+  - ok 69_classifier_onion_cache\full\02_prepare\idea51_poses.csv
+  - ok 69_classifier_onion_cache\full\06_score\dragon_res4_cap_holdout_seed1337_merged_views.csv
+  - ok 69_classifier_onion_cache\full\06_score\dragon_res4_cap_holdout_seed7_merged_views.csv
+  - ok 69_classifier_onion_cache\full\06_score\dragon_res4_cap_holdout_seed42_merged_views.csv
+  - ok 69_classifier_onion_cache\full\06_score\dragon_res4_cap_holdout_constant_views.csv
+  - ok 69_classifier_onion_cache\full\06_score\dragon_res3_cap_holdout_seed1337_merged_views.csv
+  - ok 69_classifier_onion_cache\full\06_score\dragon_res3_cap_holdout_seed7_merged_views.csv
+  - ok 69_classifier_onion_cache\full\06_score\dragon_res3_cap_holdout_seed42_merged_views.csv
+  - ok 69_classifier_onion_cache\full\06_score\dragon_res3_cap_holdout_constant_views.csv
+- 56: views_csv
+  - ok 56_classifier_vs_sah\full\verdict.json
+  - ok 56_classifier_vs_sah\full\05_score\cap_holdout_seed1337_classifier_views.csv
+  - ok 56_classifier_vs_sah\full\05_score\cap_holdout_seed7_classifier_views.csv
+  - ok 56_classifier_vs_sah\full\05_score\cap_holdout_seed42_classifier_views.csv
+  - ok 56_classifier_vs_sah\full\05_score\cap_holdout_constant_views.csv
+  - ok 56_classifier_vs_sah\full\02_prepare\idea51_poses.csv
+- 74: views_csv
+  - ok 74_averaged_soft_classifier\full\verdict.json
+  - ok 74_averaged_soft_classifier\full\04_score\high_depth_complexity_seed1337_gated_views.csv
+  - ok 74_averaged_soft_classifier\full\04_score\high_depth_complexity_seed7_gated_views.csv
+  - ok 74_averaged_soft_classifier\full\04_score\high_depth_complexity_seed42_gated_views.csv
+  - ok 74_averaged_soft_classifier\full\02_measure\high_depth_complexity\poses.csv
+  - ok 74_averaged_soft_classifier\full\04_score\elongated_diagonal_seed1337_gated_views.csv
+  - ok 74_averaged_soft_classifier\full\04_score\elongated_diagonal_seed7_gated_views.csv
+  - ok 74_averaged_soft_classifier\full\04_score\elongated_diagonal_seed42_gated_views.csv
+  - ok 74_averaged_soft_classifier\full\02_measure\elongated_diagonal\poses.csv
+  - ok 74_averaged_soft_classifier\full\04_score\ellipsoid_cluster_seed1337_gated_views.csv
+  - ok 74_averaged_soft_classifier\full\04_score\ellipsoid_cluster_seed7_gated_views.csv
+  - ok 74_averaged_soft_classifier\full\04_score\ellipsoid_cluster_seed42_gated_views.csv
+  - ok 74_averaged_soft_classifier\full\02_measure\ellipsoid_cluster\poses.csv
+  - ok 74_averaged_soft_classifier\full\04_score\curved_torus_seed1337_gated_views.csv
+  - ok 74_averaged_soft_classifier\full\04_score\curved_torus_seed7_gated_views.csv
+  - ok 74_averaged_soft_classifier\full\04_score\curved_torus_seed42_gated_views.csv
+  - ok 74_averaged_soft_classifier\full\02_measure\curved_torus\poses.csv
+  - ok 74_averaged_soft_classifier\full\04_score\suzane_lvl_1_seed1337_gated_views.csv
+  - ok 74_averaged_soft_classifier\full\04_score\suzane_lvl_1_seed7_gated_views.csv
+  - ok 74_averaged_soft_classifier\full\04_score\suzane_lvl_1_seed42_gated_views.csv
+  - ok 74_averaged_soft_classifier\full\02_measure\suzane_lvl_1\poses.csv
+  - ok 74_averaged_soft_classifier\full\04_score\bunny_seed1337_gated_views.csv
+  - ok 74_averaged_soft_classifier\full\04_score\bunny_seed7_gated_views.csv
+  - ok 74_averaged_soft_classifier\full\04_score\bunny_seed42_gated_views.csv
+  - ok 74_averaged_soft_classifier\full\02_measure\bunny\poses.csv
+  - ok 74_averaged_soft_classifier\full\04_score\dragon_res4_seed1337_gated_views.csv
+  - ok 74_averaged_soft_classifier\full\04_score\dragon_res4_seed7_gated_views.csv
+  - ok 74_averaged_soft_classifier\full\04_score\dragon_res4_seed42_gated_views.csv
+  - ok 74_averaged_soft_classifier\full\02_measure\dragon_res4\poses.csv
+  - ok 74_averaged_soft_classifier\full\04_score\dragon_res3_seed1337_gated_views.csv
+  - ok 74_averaged_soft_classifier\full\04_score\dragon_res3_seed7_gated_views.csv
+  - ok 74_averaged_soft_classifier\full\04_score\dragon_res3_seed42_gated_views.csv
+  - ok 74_averaged_soft_classifier\full\02_measure\dragon_res3\poses.csv
+  - ok 74_averaged_soft_classifier\full\04_score\crytek_sponza_seed1337_gated_views.csv
+  - ok 74_averaged_soft_classifier\full\04_score\crytek_sponza_seed7_gated_views.csv
+  - ok 74_averaged_soft_classifier\full\04_score\crytek_sponza_seed42_gated_views.csv
+  - ok 74_averaged_soft_classifier\full\02_measure\crytek_sponza\poses.csv
+- 43: views_csv
+  - ok 43_recursive_node_wise_rollback\full\verdict.json
+  - ok 43_recursive_node_wise_rollback\full\07_score_arms\seed1337_learned_views.csv
+  - ok 43_recursive_node_wise_rollback\full\07_score_arms\seed1337_no_rollback_views.csv
+  - ok 43_recursive_node_wise_rollback\full\07_score_arms\seed7_learned_views.csv
+  - ok 43_recursive_node_wise_rollback\full\07_score_arms\seed7_no_rollback_views.csv
+  - ok 43_recursive_node_wise_rollback\full\07_score_arms\seed42_learned_views.csv
+  - ok 43_recursive_node_wise_rollback\full\07_score_arms\seed42_no_rollback_views.csv
+- 47: views_csv
+  - ok 47_hybrid_global_local_split\full\verdict.json
+  - ok 47_hybrid_global_local_split\full\08_score_arms\seed1337_H1_views.csv
+  - ok 47_hybrid_global_local_split\full\08_score_arms\seed1337_H0_views.csv
+  - ok 47_hybrid_global_local_split\full\08_score_arms\seed7_H1_views.csv
+  - ok 47_hybrid_global_local_split\full\08_score_arms\seed7_H0_views.csv
+  - ok 47_hybrid_global_local_split\full\08_score_arms\seed42_H1_views.csv
+  - ok 47_hybrid_global_local_split\full\08_score_arms\seed42_H0_views.csv
+- 61: views_csv
+  - ok 61_hybrid_root_confirm\full\verdict.json
+  - ok 61_hybrid_root_confirm\full\08_score_arms\seed1337_H1_views.csv
+  - ok 61_hybrid_root_confirm\full\08_score_arms\seed1337_H0_views.csv
+  - ok 61_hybrid_root_confirm\full\08_score_arms\seed7_H1_views.csv
+  - ok 61_hybrid_root_confirm\full\08_score_arms\seed7_H0_views.csv
+  - ok 61_hybrid_root_confirm\full\08_score_arms\seed42_H1_views.csv
+  - ok 61_hybrid_root_confirm\full\08_score_arms\seed42_H0_views.csv
+- 76: npz76
+  - ok 76_fair_knn_lookup\full\verdict.json
+  - ok 76_fair_knn_lookup\full\02_score\high_depth_complexity\arrays.npz
+  - ok 76_fair_knn_lookup\full\02_score\elongated_diagonal\arrays.npz
+  - ok 76_fair_knn_lookup\full\02_score\ellipsoid_cluster\arrays.npz
+  - ok 76_fair_knn_lookup\full\02_score\curved_torus\arrays.npz
+  - ok 76_fair_knn_lookup\full\02_score\suzane_lvl_1\arrays.npz
+  - ok 76_fair_knn_lookup\full\02_score\bunny\arrays.npz
+  - ok 76_fair_knn_lookup\full\02_score\dragon_res4\arrays.npz
+  - ok 76_fair_knn_lookup\full\02_score\dragon_res3\arrays.npz
+  - ok 76_fair_knn_lookup\full\02_score\crytek_sponza\arrays.npz
+- 102: draw102
+  - ok 102_occlusion_node_lod\full\verdict.json
+  - ok 102_occlusion_node_lod\full\08_draw\T100k_1\run_draw.csv
+  - ok 102_occlusion_node_lod\full\08_draw\T100k_2\run_draw.csv
+  - ok 102_occlusion_node_lod\full\08_draw\T100k_3\run_draw.csv
+  - ok 102_occlusion_node_lod\full\08_draw\T250k_1\run_draw.csv
+  - ok 102_occlusion_node_lod\full\08_draw\T250k_2\run_draw.csv
+  - ok 102_occlusion_node_lod\full\08_draw\T250k_3\run_draw.csv
+  - ok 102_occlusion_node_lod\full\08_draw\T500k_1\run_draw.csv
+  - ok 102_occlusion_node_lod\full\08_draw\T500k_2\run_draw.csv
+  - ok 102_occlusion_node_lod\full\08_draw\T500k_3\run_draw.csv
+- 46: struct46
+  - ok 46_per_view_selection_regret_loss\full\verdict.json
+  - ok 46_per_view_selection_regret_loss\full\05_score\interleaved_seed1337_regret.csv
+  - ok 46_per_view_selection_regret_loss\full\05_score\interleaved_seed7_regret.csv
+  - ok 46_per_view_selection_regret_loss\full\05_score\interleaved_seed42_regret.csv
+  - ok 46_per_view_selection_regret_loss\full\01_poses\poses.csv
+  - ok 46_per_view_selection_regret_loss\full\05_score\cap_holdout_seed1337_regret.csv
+  - ok 46_per_view_selection_regret_loss\full\05_score\cap_holdout_seed7_regret.csv
+  - ok 46_per_view_selection_regret_loss\full\05_score\cap_holdout_seed42_regret.csv
+  - ok 46_per_view_selection_regret_loss\full\02_select\structures.nospstruct
+- 65: none (the table's per-view picks are not recorded (scores.json keeps pick counts only); per-structure costs exist in structures.nospstruct but the table would have to be re-fitted)
+- 21: none (per-view costs are not recorded (predictions only; the dataset is a binary cache outside the output folder); per-seed etas from verdict.json are used for the bucket)
+- 73: none (only aggregate scores.json is recorded (no per-view costs); no seeds: deterministic)
+- 04: headroom04
+  - ok 04_free_oriented_split_family\full\verdict.json
+  - ok 04_free_oriented_split_family\full\02_ordering_residual\oracle_views.csv
+- 41: views_csv
+  - ok 41_recursive_node_wise_with_memory\full\verdict.json
+  - ok 41_recursive_node_wise_with_memory\full\04_score_bound\M3_seed1337_views.csv
+  - ok 41_recursive_node_wise_with_memory\full\04_score_bound\M0_seed1337_views.csv
+  - ok 41_recursive_node_wise_with_memory\full\04_score_bound\M3_seed7_views.csv
+  - ok 41_recursive_node_wise_with_memory\full\04_score_bound\M0_seed7_views.csv
+  - ok 41_recursive_node_wise_with_memory\full\04_score_bound\M3_seed42_views.csv
+  - ok 41_recursive_node_wise_with_memory\full\04_score_bound\M0_seed42_views.csv
