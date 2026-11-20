@@ -8,9 +8,9 @@
   "summary": "the catalog's one-line description + the first sentence of the abstract"
  },
  "counts": {
-  "ideas": 170,
+  "ideas": 171,
   "roots": 53,
-  "variant_edges": 137,
+  "variant_edges": 139,
   "builds_on_edges": 99
  },
  "roots": [
@@ -1655,7 +1655,8 @@
     "83_root_bvh_tree_library",
     "84_root_bvh_low_ray_twins",
     "85_root_bvh_scene_type",
-    "90_root_split_wide_tree"
+    "90_root_split_wide_tree",
+    "176_ray_scene_shadow_count"
    ]
   },
   {
@@ -1787,7 +1788,9 @@
    "backlog": [
     "root-bvh-practical"
    ],
-   "children": []
+   "children": [
+    "176_ray_scene_shadow_count"
+   ]
   },
   {
    "id": "82_root_bvh_time_robust",
@@ -3774,6 +3777,27 @@
     "after-scene-combine"
    ],
    "children": []
+  },
+  {
+   "id": "176_ray_scene_shadow_count",
+   "number": 176,
+   "family": "culling",
+   "summary": "A count, without timing, of box tests for sun shadow rays through a two-level tree in the scene: the per-view root split of ideas 75 and 81 against the default tree, the plain tree and the best fixed tree per mesh. The tree winners 75 and 81 were never measured in the owner's scene, because a drawn scene uses no search tree.",
+   "parent": "75_root_split_bvh_index",
+   "parent_source": "one_line",
+   "parents": [
+    "75_root_split_bvh_index",
+    "81_root_bvh_time_wider"
+   ],
+   "builds_on": [],
+   "status": "not run",
+   "plans": [
+    "plan_ray_scene_tree_winners.md"
+   ],
+   "backlog": [
+    "count-176-shadow-rays"
+   ],
+   "children": []
   }
  ],
  "edges": [
@@ -4955,6 +4979,16 @@
   {
    "from": "173_scene_table_gpu_bins",
    "to": "174_scene_table_gpu_bins_pass",
+   "kind": "variant"
+  },
+  {
+   "from": "75_root_split_bvh_index",
+   "to": "176_ray_scene_shadow_count",
+   "kind": "variant"
+  },
+  {
+   "from": "81_root_bvh_time_wider",
+   "to": "176_ray_scene_shadow_count",
    "kind": "variant"
   }
  ]

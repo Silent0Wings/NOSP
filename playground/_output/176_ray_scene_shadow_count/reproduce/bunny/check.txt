@@ -1,0 +1,5 @@
+x176_costs.bin vs idea 75 x75_costs.bin: identical
+x176_plain.csv vs idea 75 x75_plain.csv: identical
+x176_planes.csv vs idea 75 x75_planes.csv: identical
+default SAH (config B) vs idea 72 default-sah: max abs difference 0 over 1440 views
+bvh-index (config B) vs idea 72 bvh-index: max abs difference 0

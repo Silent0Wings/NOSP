@@ -38,7 +38,7 @@ its family, its full-run status and its parent, children and builds-on lists.
 - `doc/ideas/lineage.puml`: the same graph as PlantUML (render: `java -jar plantuml.jar -tsvg doc/ideas/lineage.puml`).
 - `tools/docs/build_idea_lineage.py`: rebuilds all three files from the catalog (`--check` reports stale files).
 
-Counts: 170 ideas, 53 roots, 137 variant edges, 99 builds-on edges.
+Counts: 171 ideas, 53 roots, 139 variant edges, 99 builds-on edges.
 
 Parent detection is a text rule (see the JSON's `rules`): it reads which earlier idea a description names first. A
 description that names a reused idea before its real parent gets the wrong parent; correct it in the catalog text.
@@ -224,6 +224,7 @@ graph LR
   n173["173 scene table gpu bins"]:::blocked
   n174["174 scene table gpu bins pass"]:::pass
   n175["175 scene combined"]:::notrun
+  n176["176 ray scene shadow count"]:::notrun
   n1 --> n18
   n18 --> n19
   n18 --> n20
@@ -361,6 +362,8 @@ graph LR
   n166 --> n171
   n167 --> n172
   n173 --> n174
+  n75 --> n176
+  n81 --> n176
 ```
 
 ## Nodes
@@ -441,13 +444,13 @@ graph LR
 | 72 baseline panel | gradient | PASS | root | 86 | Measures a panel of partitioners, LBVH included, on ten varied meshes on the same views and rays. Most ideas ran on the bunny against one SAH, and the audit found one of the SAH baselines weak. |
 | 73 direction distance table | gradient | FAIL | 57 | 132 | A camera table keyed by direction and distance band, chosen by pooled cost, with no model. Idea 57's table ignored camera distance and resolved ties between shells by floating-point rounding. |
 | 74 averaged soft classifier | gradient | FAIL | 56 | - | Idea 56's classifier retrained on costs averaged over ray grids, with soft targets and a fallback to the best fixed plane. The audit found that the best-plane label is mostly ray-sampling noise and that the classifier extrapolates badly on unseen directions. |
-| 75 root split bvh index | gradient | PASS | root | 77, 78, 80, 81, 83, 84, 85, 90 | A root split chosen per view, with bvh-index subtrees below it, counted on all 153 planes. Our root-split gains were measured against a SAH tree that bvh-index already beats on most meshes. |
+| 75 root split bvh index | gradient | PASS | root | 77, 78, 80, 81, 83, 84, 85, 90, 176 | A root split chosen per view, with bvh-index subtrees below it, counted on all 153 planes. Our root-split gains were measured against a SAH tree that bvh-index already beats on most meshes. |
 | 76 fair knn lookup | gradient | FAIL | 70 | - | A nearest-neighbour lookup over measured cost vectors, compared directly with the classifier, with no model. Idea 70's lookup voted over noisy winners and used a hit rule calibrated on the wrong distances. |
 | 77 root bvh timing | gradient | PASS | 75 | - | Measured traversal time of idea 75's root split over bvh-index, against the default SAH and plain bvh-index. Idea 75 passed on counted cost, and a counted gain can vanish in real time. |
 | 78 root bvh wider meshes | gradient | FAIL | 75 | - | Idea 75's recipe re-tested on 24 Objaverse meshes and one uneven-detail scene, under the stricter win bar. Idea 75 passed on nine meshes. |
 | 79 view culled imposter buckets | culling | INCOMPLETE | root | 87, 89, 99, 100 | Prebuilt partitions that leave out what a ball of far camera positions cannot see, swapped as the camera moves, with a network choosing what to remove. A camera far from a mesh sees about one side of it. |
 | 80 root bvh retime | gradient | PASS | 75 | 82 | Idea 75's traversal time measured again, with every arm on its own tree copy and a clean A/A control. Idea 77 timed idea 75's per-view root split and passed, but its self-against-self control read about 1 % away from 1, more than one mesh's margin. |
-| 81 root bvh time wider | gradient | PASS | 75 | - | Idea 75's traversal time on 26 more meshes where counted cost predicted a gain. Ideas 77 and 80 timed four meshes. |
+| 81 root bvh time wider | gradient | PASS | 75 | 176 | Idea 75's traversal time on 26 more meshes where counted cost predicted a gain. Ideas 77 and 80 timed four meshes. |
 | 82 root bvh time robust | gradient | FAIL | 80 | 84 | Idea 80's timing repeated under other arm-order seeds and ray densities. Idea 80 timed four meshes with one arm-order seed at 64 rays per side. |
 | 83 root bvh tree library | gradient | PASS | 75 | - | Idea 75's per-view pick from a library of 8 trees per mesh in place of 153, in time. Idea 75 picks one of 153 prebuilt trees per view, which costs 17-564 MB per mesh. |
 | 84 root bvh low ray twins | gradient | PASS | 75, 82 | - | Idea 75's pick at 32 rays per side with every tree timed as two copies, to explain idea 82's failures. Idea 82 lost idea 75's gain against the default SAH at 32 rays per side on three single-object meshes, although counted cost still shows it. |
@@ -537,3 +540,4 @@ graph LR
 | 173 scene table gpu bins | culling | INCOMPLETE | root | 174 | An upper-limit measurement for moving winner 147's normal-bin test off the processor in the scene: the bin ranges are prepared outside the clock, to see what a GPU bin test could gain at most. In winner 168's scene run the arm with winner 147's normal bins lost badly because its bin test runs on the processor for every kept object. |
 | 174 scene table gpu bins pass | culling | PASS | 173 | - | Winner 147's normal-bin test done in one GPU compute pass per frame for all kept objects of the scene, on top of winner 145's stored table per object. In the scene, winner 147's bins lost because the bin test ran on the processor for every kept object. |
 | 175 scene combined | culling | not run | root | - | The scene winners together in one shaded frame: the sun's shadow pass with winner 169's caster table, then the camera pass with winner 171's cache or winner 168's table, against the plain pipeline. Winners 171, 168 and 169 were each measured alone. |
+| 176 ray scene shadow count | culling | not run | 75, 81 | - | A count, without timing, of box tests for sun shadow rays through a two-level tree in the scene: the per-view root split of ideas 75 and 81 against the default tree, the plain tree and the best fixed tree per mesh. The tree winners 75 and 81 were never measured in the owner's scene, because a drawn scene uses no search tree. |
