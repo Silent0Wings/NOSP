@@ -1,0 +1,100 @@
+{
+ "idea": "174_scene_table_gpu_bins_pass",
+ "mode": "full",
+ "verdict": "PASS",
+ "passed": 3,
+ "total": 3,
+ "detail": "every scene size must satisfy med_draw_all < 1 and hi_draw_all < 1 and med_obj_frustum < 1 and hi_obj_frustum < 1: 3/3 pass",
+ "stage_seconds": [
+  {
+   "stage": "source",
+   "seconds": 0.7,
+   "category": "data / inputs"
+  },
+  {
+   "stage": "tool",
+   "seconds": 29.3,
+   "category": "build / structure / search"
+  },
+  {
+   "stage": "estimate",
+   "seconds": 0.0,
+   "category": "other"
+  },
+  {
+   "stage": "timing",
+   "seconds": 724.9,
+   "category": "timed work (draw / traversal / decision)"
+  },
+  {
+   "stage": "score",
+   "seconds": 27.3,
+   "category": "scoring / report"
+  },
+  {
+   "stage": "summary",
+   "seconds": 0.0,
+   "category": "scoring / report"
+  }
+ ],
+ "seconds_by_category": {
+  "data / inputs": 0.7,
+  "build / structure / search": 29.3,
+  "other": 0.0,
+  "timed work (draw / traversal / decision)": 724.9,
+  "scoring / report": 27.3
+ },
+ "seconds_total": 782.1999999999999,
+ "flags": [],
+ "cause_first_guess": [],
+ "needs_agent_audit": false,
+ "causes_vocabulary": [
+  "inference",
+  "search",
+  "traversal",
+  "complexity",
+  "training_data",
+  "gate_baseline",
+  "harness_bug",
+  "no_headroom",
+  "external",
+  "other"
+ ],
+ "breakdown": {
+  "schema": 1,
+  "unit": "per_frame",
+  "budget_us": {
+   "decision_inference": null,
+   "feature_building": null,
+   "search": null,
+   "traversal": 1.15625,
+   "draw": 1294.32,
+   "fallback": null,
+   "scoring": null
+  },
+  "budget_share": {
+   "decision_inference": null,
+   "feature_building": null,
+   "search": null,
+   "traversal": 0.000892528905875349,
+   "draw": 0.9991074710941247,
+   "fallback": null,
+   "scoring": null
+  },
+  "budget_total_us": 1295.47625,
+  "not_measured": [
+   "decision_inference",
+   "feature_building",
+   "search",
+   "fallback",
+   "scoring"
+  ],
+  "oracle_gap": null,
+  "path_shares": {
+   "walk_through": 0.6666666666666666,
+   "slow": 0.3333333333333333
+  },
+  "notes": "obj_frustum at S160, walk-through mix: draw = max(GPU, submit) per frame, traversal = the host's per-object frustum test; medians over runs; path shares by path count"
+ },
+ "breakdown_first_guess": "draw"
+}

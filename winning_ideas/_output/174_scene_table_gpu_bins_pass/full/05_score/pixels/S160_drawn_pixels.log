@@ -1,0 +1,4 @@
+PIXEL_CHECK hidden_groups_pct=2.7813 hidden_pixels_pct=1.7116 arm=t145 frames=32 visible_groups=543815 hidden_groups=15125 visible_pixels=3735919 hidden_pixels=63945 table_hidden_groups=15125 offlist_groups=0 arm_pixels=3735870 arm_only_pixels=0
+PIXEL_CHECK hidden_groups_pct=2.7815 hidden_pixels_pct=1.7117 arm=t147 frames=32 visible_groups=543815 hidden_groups=15126 visible_pixels=3735919 hidden_pixels=63946 table_hidden_groups=15125 offlist_groups=0 arm_pixels=3735869 arm_only_pixels=0
+PIXEL_CHECK hidden_groups_pct=2.7815 hidden_pixels_pct=1.7117 arm=t147_gpu frames=32 visible_groups=543815 hidden_groups=15126 visible_pixels=3735919 hidden_pixels=63946 table_hidden_groups=15125 offlist_groups=0 arm_pixels=3735869 arm_only_pixels=0
+[x149] renderer: NVIDIA GeForce RTX 3080 Laptop GPU/PCIe/SSE2 (GL 4.3)

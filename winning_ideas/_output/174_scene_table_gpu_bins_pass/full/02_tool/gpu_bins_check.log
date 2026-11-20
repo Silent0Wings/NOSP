@@ -1,0 +1,2 @@
+GPUBINS_CHECK differing_bins=0 boundary_bins=0 differing_pixels=0 raw_differing_entries=0 entries_checked=1563800 objects_checked=380 frames=64 cone_fault=0
+[x149] renderer: NVIDIA GeForce RTX 3080 Laptop GPU/PCIe/SSE2 (GL 4.3)

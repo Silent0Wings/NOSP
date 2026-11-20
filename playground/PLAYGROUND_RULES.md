@@ -419,3 +419,5 @@ open points list which rules still have no guard.
 - **Winner 169 (2026-11-19).** `169_scene_shadow_tables` is graduated and frozen. Quote it with its conditions: a fixed sun (one stored caster list per object), and the
   comparison that binds is against drawing all casters.
 - **Sample length (2026-11-19).** A timed sample shorter than about 32 frames gave an unsteady control at the largest scene; a new scene flow uses at least 32 frames per sample.
+- **Winner 174 (2026-11-20, owner's decision).** `174_scene_table_gpu_bins_pass` is graduated and frozen as a CONDITIONAL win: it pays only in large scenes (about 5 % over
+  winner 168's table at 160 objects, level at 40, 12 % slower at 10).

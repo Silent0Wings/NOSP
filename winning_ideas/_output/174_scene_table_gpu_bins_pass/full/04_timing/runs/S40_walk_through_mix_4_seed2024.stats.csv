@@ -1,0 +1,10 @@
+# tool=nosp_x174_scene_table_gpu_bins_pass mode=scene stats
+# frames_per_sample=64
+arm,frames,frustum_kept,objects_drawn_per_frame,parts_per_frame,triangles_per_frame,reference_parts_per_frame,wrongly_hidden_parts_per_frame,rows_beyond_last_band_per_frame,draw_calls_per_frame,indirect_commands_per_frame,index_ranges_per_frame,bin_tests_per_frame,bin_group_classes_per_frame,bin_cone_tests_per_frame,commands_touched_per_frame,commands_nonzero_per_frame
+draw_all,64,40,40,-1,9.17438e+06,-1,-1,-1,40,0,40,0,0,0,0,0
+obj_frustum,64,24.1875,24.1875,-1,5.47027e+06,-1,-1,-1,24.1875,0,24.1875,0,0,0,0,0
+obj_frustum_b,64,24.1875,24.1875,-1,5.47027e+06,-1,-1,-1,24.1875,0,24.1875,0,0,0,0,0
+t145,64,24.1875,24.1875,60396.7,3.84211e+06,8469.67,136.703,12.2812,24.1875,5429.52,5429.52,0,0,0,0,0
+t147,64,24.1875,24.1875,52784,3.27362e+06,8469.67,136.703,12.2812,24.1875,0,9296.38,24.1875,85967.8,35469.1,0,0
+t147_oracle,64,24.1875,24.1875,52784,3.27362e+06,8469.67,136.703,12.2812,24.1875,9296.38,9296.38,0,0,0,0,0
+t147_gpu,64,24.1875,24.1875,52784,3.27362e+06,8469.67,136.703,12.2812,24.1875,96885.6,76323.2,0,0,0,96885.6,76323.2
