@@ -176,6 +176,7 @@ package "culling" {
   rectangle "167 scene visibility caches\n<size:9>PASS</size>" as n167 #2E7D32
   rectangle "168 scene stored tables\n<size:9>PASS</size>" as n168 #2E7D32
   rectangle "171 scene visibility caches fixed\n<size:9>PASS</size>" as n171 #2E7D32
+  rectangle "172 onscreen checks\n<size:9>not run</size>" as n172 #FFFFFF
 }
 package "knn" {
   rectangle "28 knn warm start split search\n<size:9>FAIL</size>" as n28 #C62828
@@ -421,4 +422,5 @@ n167 ..> n168
 n167 --> n171
 n149 --> n171
 n166 --> n171
+n167 --> n172
 @enduml
