@@ -35,6 +35,7 @@ import numpy as np
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import count_math as cm  # noqa: E402
+from hash_draws import HashStream  # noqa: E402
 
 IDEA = HERE.parent
 ROOT = IDEA.parents[1]
@@ -146,9 +147,9 @@ def sample_surface(rng, n, tris_obj, R, T, sun):
     origins, count = [], 0
     while count < n:
         m = max(4 * (n - count), 64)
-        tri = np.searchsorted(cdf, rng.random(m), side="right").clip(0, len(tris_obj) - 1)
-        r1 = rng.random(m)
-        r2 = rng.random(m)
+        tri = np.searchsorted(cdf, rng.uniform(m), side="right").clip(0, len(tris_obj) - 1)
+        r1 = rng.uniform(m)
+        r2 = rng.uniform(m)
         a = 1.0 - np.sqrt(r1)
         b = np.sqrt(r1) * (1.0 - r2)
         c = np.sqrt(r1) * r2
@@ -230,7 +231,7 @@ def stage_inputs() -> None:
     for mid, n in enumerate(names):
         t = tris[n]
         for sun in SUNS:
-            rng = np.random.default_rng(9000 + sun["seed"] + mid)
+            rng = HashStream("176:panel", 9000 + sun["seed"] + mid)
             s = sun_dir(sun["az"], sun["el"])
             pts = sample_surface(rng, PANEL_RAYS_PER_SUN, t, np.eye(3), np.zeros(3), s)
             for p in pts:
@@ -252,12 +253,12 @@ def stage_inputs() -> None:
             lo, hi = t.min(axis=0), t.max(axis=0)
             wb.append(rigid_world_box(R[k], T[k], lo, hi))
         for sun in SUNS:
-            rng = np.random.default_rng(sun["seed"] * 10 + si)
+            rng = HashStream("176:shadow", sun["seed"] * 10 + si)
             s = sun_dir(sun["az"], sun["el"])
             n_surf = int(RAYS_PER_CASE * SURFACE_FRACTION)
             n_ground = RAYS_PER_CASE - n_surf
             surf = []
-            per_inst = np.bincount(rng.integers(0, len(mesh), size=n_surf), minlength=len(mesh))
+            per_inst = np.bincount(rng.integers(0, len(mesh), n_surf), minlength=len(mesh))
             for k in range(len(mesh)):
                 if per_inst[k] == 0:
                     continue
@@ -269,8 +270,8 @@ def stage_inputs() -> None:
             ground = []
             need = n_ground
             while need > 0:
-                x = rng.uniform(gmin[0], gmax[0], size=4 * need)
-                z = rng.uniform(gmin[2], gmax[2], size=4 * need)
+                x = rng.uniform(4 * need, gmin[0], gmax[0])
+                z = rng.uniform(4 * need, gmin[2], gmax[2])
                 ok = np.ones(len(x), dtype=bool)
                 for lo_w, hi_w in wb:
                     ok &= ~((x >= lo_w[0]) & (x <= hi_w[0]) & (z >= lo_w[2]) & (z <= hi_w[2]))
@@ -283,7 +284,7 @@ def stage_inputs() -> None:
             pts = np.concatenate([surf, ground])
             rows[:, 1:4] = pts
             rows[:, 4:7] = s
-            rng.shuffle(rows)
+            rows = rng.shuffled(rows)
             name = f"{size}_sun{sun['id']}"
             rows.astype("<f8").tofile(OUT / "inputs" / f"rays_{name}.f64")
             log(f"rays {name}: {len(surf)} surface + {len(ground)} ground")

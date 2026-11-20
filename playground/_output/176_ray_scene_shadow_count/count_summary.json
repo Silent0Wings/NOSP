@@ -7,623 +7,623 @@
  "cases": {
   "S10_sun1": {
    "rays": 60000,
-   "share_rays_hitting_any_object_box_pct": 62.093333333333334,
+   "share_rays_hitting_any_object_box_pct": 62.09166666666667,
    "arms": {
     "sah_default": {
-     "box_tests_per_ray_top": 6.38425,
-     "box_tests_per_ray_inside_meshes": 23.463933333333333,
-     "box_tests_per_ray_total": 29.848183333333335,
-     "node_visits_per_ray": 14.80685,
-     "triangle_tests_per_ray": 3.9002666666666665,
-     "composite_per_ray_any": 34.52850333333333,
-     "composite_per_ray_closest": 39.10656,
-     "occluded_share_pct": 34.72666666666667
+     "box_tests_per_ray_top": 6.376966666666666,
+     "box_tests_per_ray_inside_meshes": 23.503416666666666,
+     "box_tests_per_ray_total": 29.880383333333334,
+     "node_visits_per_ray": 14.819816666666666,
+     "triangle_tests_per_ray": 3.89065,
+     "composite_per_ray_any": 34.54916333333333,
+     "composite_per_ray_closest": 39.052186666666664,
+     "occluded_share_pct": 34.69833333333333
     },
     "bvh_index": {
-     "box_tests_per_ray_top": 6.38425,
-     "box_tests_per_ray_inside_meshes": 22.697633333333332,
-     "box_tests_per_ray_total": 29.081883333333334,
-     "node_visits_per_ray": 14.510583333333333,
-     "triangle_tests_per_ray": 3.3623166666666666,
-     "composite_per_ray_any": 33.116663333333335,
-     "composite_per_ray_closest": 37.3192,
-     "occluded_share_pct": 34.72666666666667
+     "box_tests_per_ray_top": 6.376966666666666,
+     "box_tests_per_ray_inside_meshes": 22.649516666666667,
+     "box_tests_per_ray_total": 29.026483333333335,
+     "node_visits_per_ray": 14.470833333333333,
+     "triangle_tests_per_ray": 3.3259666666666665,
+     "composite_per_ray_any": 33.01764333333333,
+     "composite_per_ray_closest": 37.224506666666656,
+     "occluded_share_pct": 34.69833333333333
     },
     "best_panel": {
-     "box_tests_per_ray_top": 6.38425,
-     "box_tests_per_ray_inside_meshes": 23.030933333333333,
-     "box_tests_per_ray_total": 29.415183333333335,
-     "node_visits_per_ray": 14.525116666666667,
-     "triangle_tests_per_ray": 2.852116666666667,
-     "composite_per_ray_any": 32.83772333333333,
-     "composite_per_ray_closest": 36.9773,
-     "occluded_share_pct": 34.72666666666667
+     "box_tests_per_ray_top": 6.376966666666666,
+     "box_tests_per_ray_inside_meshes": 22.993616666666668,
+     "box_tests_per_ray_total": 29.370583333333332,
+     "node_visits_per_ray": 14.496733333333333,
+     "triangle_tests_per_ray": 2.8366333333333333,
+     "composite_per_ray_any": 32.77454333333334,
+     "composite_per_ray_closest": 36.89052,
+     "occluded_share_pct": 34.69833333333333
     },
     "rule75_sun": {
-     "box_tests_per_ray_top": 6.38425,
-     "box_tests_per_ray_inside_meshes": 22.5313,
-     "box_tests_per_ray_total": 28.91555,
-     "node_visits_per_ray": 14.429316666666667,
-     "triangle_tests_per_ray": 3.3715,
-     "composite_per_ray_any": 32.96135,
-     "composite_per_ray_closest": 37.00557333333333,
-     "occluded_share_pct": 34.72666666666667
+     "box_tests_per_ray_top": 6.376966666666666,
+     "box_tests_per_ray_inside_meshes": 22.500816666666665,
+     "box_tests_per_ray_total": 28.877783333333333,
+     "node_visits_per_ray": 14.401483333333333,
+     "triangle_tests_per_ray": 3.3485,
+     "composite_per_ray_any": 32.895983333333334,
+     "composite_per_ray_closest": 36.94422,
+     "occluded_share_pct": 34.69833333333333
     }
    },
    "strongest_baseline_this_case": "best_panel",
    "gain_vs_baseline_pct": {
     "sah_default": {
-     "total": 4.53872361105333,
-     "inside_meshes": 5.5682888963952015,
-     "closest_total": 5.372466068778925
+     "total": 4.785007335922931,
+     "inside_meshes": 5.868126009343245,
+     "closest_total": 5.397819806248982
     },
     "bvh_index": {
-     "total": 0.46898847196664706,
-     "inside_meshes": 0.5809925628363466,
-     "closest_total": 0.8403895760537905
+     "total": 0.3684696656625963,
+     "inside_meshes": 0.45667008207874726,
+     "closest_total": 0.752962743540242
     },
     "best_panel": {
-     "total": -0.3764775816269106,
-     "inside_meshes": -0.4673362363757816,
-     "closest_total": -0.0764613244702339
+     "total": -0.3705314785469094,
+     "inside_meshes": -0.4600422286237471,
+     "closest_total": -0.14556585269061006
     }
    }
   },
   "S10_sun2": {
    "rays": 60000,
-   "share_rays_hitting_any_object_box_pct": 60.699999999999996,
+   "share_rays_hitting_any_object_box_pct": 60.58833333333333,
    "arms": {
     "sah_default": {
-     "box_tests_per_ray_top": 6.351666666666667,
-     "box_tests_per_ray_inside_meshes": 23.4016,
-     "box_tests_per_ray_total": 29.753266666666665,
-     "node_visits_per_ray": 14.7713,
-     "triangle_tests_per_ray": 3.9565166666666665,
-     "composite_per_ray_any": 34.501086666666666,
-     "composite_per_ray_closest": 38.98176666666667,
-     "occluded_share_pct": 34.623333333333335
+     "box_tests_per_ray_top": 6.3505666666666665,
+     "box_tests_per_ray_inside_meshes": 23.380983333333333,
+     "box_tests_per_ray_total": 29.73155,
+     "node_visits_per_ray": 14.76205,
+     "triangle_tests_per_ray": 3.924716666666667,
+     "composite_per_ray_any": 34.44121,
+     "composite_per_ray_closest": 38.8073,
+     "occluded_share_pct": 34.64666666666666
     },
     "bvh_index": {
-     "box_tests_per_ray_top": 6.351666666666667,
-     "box_tests_per_ray_inside_meshes": 22.599,
-     "box_tests_per_ray_total": 28.950666666666667,
-     "node_visits_per_ray": 14.455183333333334,
-     "triangle_tests_per_ray": 3.3659166666666667,
-     "composite_per_ray_any": 32.989766666666675,
-     "composite_per_ray_closest": 37.18037333333333,
-     "occluded_share_pct": 34.623333333333335
+     "box_tests_per_ray_top": 6.3505666666666665,
+     "box_tests_per_ray_inside_meshes": 22.54155,
+     "box_tests_per_ray_total": 28.892116666666666,
+     "node_visits_per_ray": 14.423983333333334,
+     "triangle_tests_per_ray": 3.3543666666666665,
+     "composite_per_ray_any": 32.91735666666667,
+     "composite_per_ray_closest": 37.00424666666667,
+     "occluded_share_pct": 34.64666666666666
     },
     "best_panel": {
-     "box_tests_per_ray_top": 6.351666666666667,
-     "box_tests_per_ray_inside_meshes": 22.9369,
-     "box_tests_per_ray_total": 29.288566666666668,
-     "node_visits_per_ray": 14.4756,
-     "triangle_tests_per_ray": 2.84165,
-     "composite_per_ray_any": 32.69854666666666,
-     "composite_per_ray_closest": 36.78642666666667,
-     "occluded_share_pct": 34.623333333333335
+     "box_tests_per_ray_top": 6.3505666666666665,
+     "box_tests_per_ray_inside_meshes": 22.88825,
+     "box_tests_per_ray_total": 29.238816666666665,
+     "node_visits_per_ray": 14.447883333333333,
+     "triangle_tests_per_ray": 2.8345833333333332,
+     "composite_per_ray_any": 32.64031666666666,
+     "composite_per_ray_closest": 36.65786666666666,
+     "occluded_share_pct": 34.64666666666666
     },
     "rule75_sun": {
-     "box_tests_per_ray_top": 6.351666666666667,
-     "box_tests_per_ray_inside_meshes": 22.527366666666666,
-     "box_tests_per_ray_total": 28.879033333333332,
-     "node_visits_per_ray": 14.416533333333334,
-     "triangle_tests_per_ray": 3.34585,
-     "composite_per_ray_any": 32.89405333333333,
-     "composite_per_ray_closest": 36.95656,
-     "occluded_share_pct": 34.623333333333335
+     "box_tests_per_ray_top": 6.3505666666666665,
+     "box_tests_per_ray_inside_meshes": 22.488416666666666,
+     "box_tests_per_ray_total": 28.838983333333335,
+     "node_visits_per_ray": 14.401966666666667,
+     "triangle_tests_per_ray": 3.363783333333333,
+     "composite_per_ray_any": 32.875523333333334,
+     "composite_per_ray_closest": 36.82978,
+     "occluded_share_pct": 34.64666666666666
     }
    },
    "strongest_baseline_this_case": "best_panel",
    "gain_vs_baseline_pct": {
     "sah_default": {
-     "total": 4.6579209195922955,
-     "inside_meshes": 5.708939414500669,
-     "closest_total": 5.195266504938645
+     "total": 4.54596881662016,
+     "inside_meshes": 5.573694586085775,
+     "closest_total": 5.095742295908257
     },
     "bvh_index": {
-     "total": 0.29013037376239836,
-     "inside_meshes": 0.35930991074188956,
-     "closest_total": 0.6019663420987587
+     "total": 0.12708594361618974,
+     "inside_meshes": 0.15746476459269632,
+     "closest_total": 0.47147741781708996
     },
     "best_panel": {
-     "total": -0.5979062881897867,
-     "inside_meshes": -0.7420486473793897,
-     "closest_total": -0.4624894254475098
+     "total": -0.7206016689993211,
+     "inside_meshes": -0.8946706099018265,
+     "closest_total": -0.4689670975579485
     }
    }
   },
   "S10_sun3": {
    "rays": 60000,
-   "share_rays_hitting_any_object_box_pct": 63.995000000000005,
+   "share_rays_hitting_any_object_box_pct": 63.94166666666666,
    "arms": {
     "sah_default": {
-     "box_tests_per_ray_top": 6.409183333333333,
-     "box_tests_per_ray_inside_meshes": 24.511533333333333,
-     "box_tests_per_ray_total": 30.920716666666667,
-     "node_visits_per_ray": 15.382266666666666,
-     "triangle_tests_per_ray": 4.032933333333333,
-     "composite_per_ray_any": 35.760236666666664,
-     "composite_per_ray_closest": 40.433126666666666,
-     "occluded_share_pct": 37.05166666666667
+     "box_tests_per_ray_top": 6.395583333333334,
+     "box_tests_per_ray_inside_meshes": 24.529783333333334,
+     "box_tests_per_ray_total": 30.925366666666665,
+     "node_visits_per_ray": 15.38505,
+     "triangle_tests_per_ray": 4.0689166666666665,
+     "composite_per_ray_any": 35.80806666666667,
+     "composite_per_ray_closest": 40.43217666666666,
+     "occluded_share_pct": 37.19
     },
     "bvh_index": {
-     "box_tests_per_ray_top": 6.409183333333333,
-     "box_tests_per_ray_inside_meshes": 23.5542,
-     "box_tests_per_ray_total": 29.963383333333333,
-     "node_visits_per_ray": 14.967583333333334,
-     "triangle_tests_per_ray": 3.4319166666666665,
-     "composite_per_ray_any": 34.08168333333333,
-     "composite_per_ray_closest": 38.499006666666666,
-     "occluded_share_pct": 37.05166666666667
+     "box_tests_per_ray_top": 6.395583333333334,
+     "box_tests_per_ray_inside_meshes": 23.610283333333335,
+     "box_tests_per_ray_total": 30.005866666666666,
+     "node_visits_per_ray": 15.001583333333333,
+     "triangle_tests_per_ray": 3.45985,
+     "composite_per_ray_any": 34.15768666666667,
+     "composite_per_ray_closest": 38.53449666666666,
+     "occluded_share_pct": 37.19
     },
     "best_panel": {
-     "box_tests_per_ray_top": 6.409183333333333,
-     "box_tests_per_ray_inside_meshes": 23.9511,
-     "box_tests_per_ray_total": 30.360283333333335,
-     "node_visits_per_ray": 15.025183333333333,
-     "triangle_tests_per_ray": 2.8913333333333333,
-     "composite_per_ray_any": 33.829883333333335,
-     "composite_per_ray_closest": 38.11521333333333,
-     "occluded_share_pct": 37.05166666666667
+     "box_tests_per_ray_top": 6.395583333333334,
+     "box_tests_per_ray_inside_meshes": 24.028716666666668,
+     "box_tests_per_ray_total": 30.4243,
+     "node_visits_per_ray": 15.070083333333333,
+     "triangle_tests_per_ray": 2.8996,
+     "composite_per_ray_any": 33.903819999999996,
+     "composite_per_ray_closest": 38.16728333333333,
+     "occluded_share_pct": 37.19
     },
     "rule75_sun": {
-     "box_tests_per_ray_top": 6.409183333333333,
-     "box_tests_per_ray_inside_meshes": 23.260566666666666,
-     "box_tests_per_ray_total": 29.66975,
-     "node_visits_per_ray": 14.819416666666667,
-     "triangle_tests_per_ray": 3.436716666666667,
-     "composite_per_ray_any": 33.79380999999999,
-     "composite_per_ray_closest": 38.129693333333336,
-     "occluded_share_pct": 37.05166666666667
+     "box_tests_per_ray_top": 6.395583333333334,
+     "box_tests_per_ray_inside_meshes": 23.315316666666668,
+     "box_tests_per_ray_total": 29.7109,
+     "node_visits_per_ray": 14.8526,
+     "triangle_tests_per_ray": 3.4616166666666666,
+     "composite_per_ray_any": 33.86484,
+     "composite_per_ray_closest": 38.16639,
+     "occluded_share_pct": 37.19
     }
    },
    "strongest_baseline_this_case": "best_panel",
    "gain_vs_baseline_pct": {
     "sah_default": {
-     "total": 5.4989196100585165,
-     "inside_meshes": 6.699680056911072,
-     "closest_total": 5.696896389742467
+     "total": 5.426784653737249,
+     "inside_meshes": 6.606809240294242,
+     "closest_total": 5.6039195845091205
     },
     "bvh_index": {
-     "total": 0.844657027406226,
-     "inside_meshes": 1.0402866865420024,
-     "closest_total": 0.95928016151412
+     "total": 0.8573375285172657,
+     "inside_meshes": 1.0548432269360974,
+     "closest_total": 0.9552652778908266
     },
     "best_panel": {
-     "total": 0.10663156292294307,
-     "inside_meshes": 0.13155511468830872,
-     "closest_total": -0.03799007990161751
+     "total": 0.11497229515730067,
+     "inside_meshes": 0.14170301234622817,
+     "closest_total": 0.002340573536585566
     }
    }
   },
   "S40_sun1": {
    "rays": 60000,
-   "share_rays_hitting_any_object_box_pct": 61.73833333333333,
+   "share_rays_hitting_any_object_box_pct": 61.743333333333325,
    "arms": {
     "sah_default": {
-     "box_tests_per_ray_top": 10.164133333333334,
-     "box_tests_per_ray_inside_meshes": 23.777633333333334,
-     "box_tests_per_ray_total": 33.941766666666666,
-     "node_visits_per_ray": 16.835816666666666,
-     "triangle_tests_per_ray": 4.03465,
-     "composite_per_ray_any": 38.78334666666667,
-     "composite_per_ray_closest": 43.48992333333334,
-     "occluded_share_pct": 34.82666666666667
+     "box_tests_per_ray_top": 10.1642,
+     "box_tests_per_ray_inside_meshes": 23.791416666666667,
+     "box_tests_per_ray_total": 33.955616666666664,
+     "node_visits_per_ray": 16.852366666666665,
+     "triangle_tests_per_ray": 3.9818333333333333,
+     "composite_per_ray_any": 38.73381666666667,
+     "composite_per_ray_closest": 43.465963333333335,
+     "occluded_share_pct": 35.001666666666665
     },
     "bvh_index": {
-     "box_tests_per_ray_top": 10.164133333333334,
-     "box_tests_per_ray_inside_meshes": 22.9233,
-     "box_tests_per_ray_total": 33.08743333333334,
-     "node_visits_per_ray": 16.4807,
-     "triangle_tests_per_ray": 3.334416666666667,
-     "composite_per_ray_any": 37.088733333333344,
-     "composite_per_ray_closest": 41.45137666666666,
-     "occluded_share_pct": 34.82666666666667
+     "box_tests_per_ray_top": 10.1642,
+     "box_tests_per_ray_inside_meshes": 22.93625,
+     "box_tests_per_ray_total": 33.10045,
+     "node_visits_per_ray": 16.494633333333333,
+     "triangle_tests_per_ray": 3.35275,
+     "composite_per_ray_any": 37.12375,
+     "composite_per_ray_closest": 41.55179,
+     "occluded_share_pct": 35.001666666666665
     },
     "best_panel": {
-     "box_tests_per_ray_top": 10.164133333333334,
-     "box_tests_per_ray_inside_meshes": 23.299766666666667,
-     "box_tests_per_ray_total": 33.4639,
-     "node_visits_per_ray": 16.533416666666668,
-     "triangle_tests_per_ray": 2.8207,
-     "composite_per_ray_any": 36.84874,
-     "composite_per_ray_closest": 41.13761,
-     "occluded_share_pct": 34.82666666666667
+     "box_tests_per_ray_top": 10.1642,
+     "box_tests_per_ray_inside_meshes": 23.305816666666665,
+     "box_tests_per_ray_total": 33.470016666666666,
+     "node_visits_per_ray": 16.545083333333334,
+     "triangle_tests_per_ray": 2.8290333333333333,
+     "composite_per_ray_any": 36.86485666666667,
+     "composite_per_ray_closest": 41.218923333333336,
+     "occluded_share_pct": 35.001666666666665
     },
     "rule75_sun": {
-     "box_tests_per_ray_top": 10.164133333333334,
-     "box_tests_per_ray_inside_meshes": 22.785566666666668,
-     "box_tests_per_ray_total": 32.9497,
-     "node_visits_per_ray": 16.412583333333334,
-     "triangle_tests_per_ray": 3.3363833333333335,
-     "composite_per_ray_any": 36.95336,
-     "composite_per_ray_closest": 41.179883333333336,
-     "occluded_share_pct": 34.82666666666667
+     "box_tests_per_ray_top": 10.1642,
+     "box_tests_per_ray_inside_meshes": 22.736883333333335,
+     "box_tests_per_ray_total": 32.90108333333333,
+     "node_visits_per_ray": 16.396333333333335,
+     "triangle_tests_per_ray": 3.3654166666666665,
+     "composite_per_ray_any": 36.93958333333333,
+     "composite_per_ray_closest": 41.254396666666665,
+     "occluded_share_pct": 35.001666666666665
     }
    },
    "strongest_baseline_this_case": "best_panel",
    "gain_vs_baseline_pct": {
     "sah_default": {
-     "total": 4.718485700563568,
-     "inside_meshes": 6.394259148050185,
-     "closest_total": 5.311667216091531
+     "total": 4.632214141906143,
+     "inside_meshes": 6.280214936963924,
+     "closest_total": 5.088042452220676
     },
     "bvh_index": {
-     "total": 0.3649985350448026,
-     "inside_meshes": 0.5027867947280051,
-     "closest_total": 0.6549681944620467
+     "total": 0.49608853272276043,
+     "inside_meshes": 0.6831221836665069,
+     "closest_total": 0.7157172611175988
     },
     "best_panel": {
-     "total": -0.28391744195324087,
-     "inside_meshes": -0.3920612408002677,
-     "closest_total": -0.10276079075408617
+     "total": -0.2027043461537037,
+     "inside_meshes": -0.27986827290265026,
+     "closest_total": -0.08606079553912238
     }
    }
   },
   "S40_sun2": {
    "rays": 60000,
-   "share_rays_hitting_any_object_box_pct": 60.64166666666667,
+   "share_rays_hitting_any_object_box_pct": 60.58,
    "arms": {
     "sah_default": {
-     "box_tests_per_ray_top": 10.110016666666667,
-     "box_tests_per_ray_inside_meshes": 23.26915,
-     "box_tests_per_ray_total": 33.37916666666667,
-     "node_visits_per_ray": 16.549633333333333,
-     "triangle_tests_per_ray": 3.85315,
-     "composite_per_ray_any": 38.002946666666666,
-     "composite_per_ray_closest": 42.59583666666667,
-     "occluded_share_pct": 34.38333333333333
+     "box_tests_per_ray_top": 10.1254,
+     "box_tests_per_ray_inside_meshes": 23.327866666666665,
+     "box_tests_per_ray_total": 33.453266666666664,
+     "node_visits_per_ray": 16.585683333333332,
+     "triangle_tests_per_ray": 3.919,
+     "composite_per_ray_any": 38.15606666666667,
+     "composite_per_ray_closest": 42.72265000000001,
+     "occluded_share_pct": 34.20166666666667
     },
     "bvh_index": {
-     "box_tests_per_ray_top": 10.110016666666667,
-     "box_tests_per_ray_inside_meshes": 22.519083333333334,
-     "box_tests_per_ray_total": 32.6291,
-     "node_visits_per_ray": 16.248833333333334,
-     "triangle_tests_per_ray": 3.2885333333333335,
-     "composite_per_ray_any": 36.57534,
-     "composite_per_ray_closest": 40.84187666666667,
-     "occluded_share_pct": 34.38333333333333
+     "box_tests_per_ray_top": 10.1254,
+     "box_tests_per_ray_inside_meshes": 22.555666666666667,
+     "box_tests_per_ray_total": 32.681066666666666,
+     "node_visits_per_ray": 16.26775,
+     "triangle_tests_per_ray": 3.2803833333333334,
+     "composite_per_ray_any": 36.61752666666667,
+     "composite_per_ray_closest": 40.89797666666666,
+     "occluded_share_pct": 34.20166666666667
     },
     "best_panel": {
-     "box_tests_per_ray_top": 10.110016666666667,
-     "box_tests_per_ray_inside_meshes": 22.80225,
-     "box_tests_per_ray_total": 32.91226666666667,
-     "node_visits_per_ray": 16.25348333333333,
-     "triangle_tests_per_ray": 2.7760166666666666,
-     "composite_per_ray_any": 36.24348666666666,
-     "composite_per_ray_closest": 40.41903,
-     "occluded_share_pct": 34.38333333333333
+     "box_tests_per_ray_top": 10.1254,
+     "box_tests_per_ray_inside_meshes": 22.848933333333335,
+     "box_tests_per_ray_total": 32.974333333333334,
+     "node_visits_per_ray": 16.278566666666666,
+     "triangle_tests_per_ray": 2.7729,
+     "composite_per_ray_any": 36.30181333333333,
+     "composite_per_ray_closest": 40.51785,
+     "occluded_share_pct": 34.20166666666667
     },
     "rule75_sun": {
-     "box_tests_per_ray_top": 10.110016666666667,
-     "box_tests_per_ray_inside_meshes": 22.29685,
-     "box_tests_per_ray_total": 32.406866666666666,
-     "node_visits_per_ray": 16.136433333333333,
-     "triangle_tests_per_ray": 3.2862,
-     "composite_per_ray_any": 36.35030666666667,
-     "composite_per_ray_closest": 40.51800333333334,
-     "occluded_share_pct": 34.38333333333333
+     "box_tests_per_ray_top": 10.1254,
+     "box_tests_per_ray_inside_meshes": 22.346966666666667,
+     "box_tests_per_ray_total": 32.472366666666666,
+     "node_visits_per_ray": 16.165266666666668,
+     "triangle_tests_per_ray": 3.2939,
+     "composite_per_ray_any": 36.42504666666667,
+     "composite_per_ray_closest": 40.563703333333336,
+     "occluded_share_pct": 34.20166666666667
     }
    },
    "strongest_baseline_this_case": "best_panel",
    "gain_vs_baseline_pct": {
     "sah_default": {
-     "total": 4.3487154154011165,
-     "inside_meshes": 5.924942270317224,
-     "closest_total": 4.87801976891169
+     "total": 4.536683550540688,
+     "inside_meshes": 6.1754506968558225,
+     "closest_total": 5.05340063565034
     },
     "bvh_index": {
-     "total": 0.6152597168839313,
-     "inside_meshes": 0.8502950464614134,
-     "closest_total": 0.7929932700611264
+     "total": 0.5256499210123389,
+     "inside_meshes": 0.7265554873032709,
+     "closest_total": 0.8173346472804099
     },
     "best_panel": {
-     "total": -0.2947288184010244,
-     "inside_meshes": -0.4087478624155372,
-     "closest_total": -0.24486815575073262
+     "total": -0.33946880890431963,
+     "inside_meshes": -0.47078005593841343,
+     "closest_total": -0.11316822914675395
     }
    }
   },
   "S40_sun3": {
    "rays": 60000,
-   "share_rays_hitting_any_object_box_pct": 63.498333333333335,
+   "share_rays_hitting_any_object_box_pct": 63.68166666666667,
    "arms": {
     "sah_default": {
-     "box_tests_per_ray_top": 10.223183333333333,
-     "box_tests_per_ray_inside_meshes": 24.368483333333334,
-     "box_tests_per_ray_total": 34.59166666666667,
-     "node_visits_per_ray": 17.159266666666667,
-     "triangle_tests_per_ray": 3.979233333333333,
-     "composite_per_ray_any": 39.366746666666664,
-     "composite_per_ray_closest": 44.33279666666667,
-     "occluded_share_pct": 36.151666666666664
+     "box_tests_per_ray_top": 10.239383333333333,
+     "box_tests_per_ray_inside_meshes": 24.440383333333333,
+     "box_tests_per_ray_total": 34.679766666666666,
+     "node_visits_per_ray": 17.2053,
+     "triangle_tests_per_ray": 4.04055,
+     "composite_per_ray_any": 39.52842666666666,
+     "composite_per_ray_closest": 44.399916666666655,
+     "occluded_share_pct": 36.075
     },
     "bvh_index": {
-     "box_tests_per_ray_top": 10.223183333333333,
-     "box_tests_per_ray_inside_meshes": 23.531316666666665,
-     "box_tests_per_ray_total": 33.7545,
-     "node_visits_per_ray": 16.7932,
-     "triangle_tests_per_ray": 3.3042,
-     "composite_per_ray_any": 37.71954000000001,
-     "composite_per_ray_closest": 42.33719666666667,
-     "occluded_share_pct": 36.151666666666664
+     "box_tests_per_ray_top": 10.239383333333333,
+     "box_tests_per_ray_inside_meshes": 23.561416666666666,
+     "box_tests_per_ray_total": 33.8008,
+     "node_visits_per_ray": 16.831483333333335,
+     "triangle_tests_per_ray": 3.3641666666666667,
+     "composite_per_ray_any": 37.83780000000001,
+     "composite_per_ray_closest": 42.402076666666666,
+     "occluded_share_pct": 36.075
     },
     "best_panel": {
-     "box_tests_per_ray_top": 10.223183333333333,
-     "box_tests_per_ray_inside_meshes": 23.90755,
-     "box_tests_per_ray_total": 34.13073333333333,
-     "node_visits_per_ray": 16.8564,
-     "triangle_tests_per_ray": 2.8087666666666666,
-     "composite_per_ray_any": 37.50125333333333,
-     "composite_per_ray_closest": 42.01353666666666,
-     "occluded_share_pct": 36.151666666666664
+     "box_tests_per_ray_top": 10.239383333333333,
+     "box_tests_per_ray_inside_meshes": 23.979583333333334,
+     "box_tests_per_ray_total": 34.21896666666667,
+     "node_visits_per_ray": 16.9101,
+     "triangle_tests_per_ray": 2.8378666666666668,
+     "composite_per_ray_any": 37.624406666666665,
+     "composite_per_ray_closest": 42.09410333333334,
+     "occluded_share_pct": 36.075
     },
     "rule75_sun": {
-     "box_tests_per_ray_top": 10.223183333333333,
-     "box_tests_per_ray_inside_meshes": 23.361183333333333,
-     "box_tests_per_ray_total": 33.58436666666667,
-     "node_visits_per_ray": 16.705916666666667,
-     "triangle_tests_per_ray": 3.2987,
-     "composite_per_ray_any": 37.54280666666667,
-     "composite_per_ray_closest": 42.01790333333334,
-     "occluded_share_pct": 36.151666666666664
+     "box_tests_per_ray_top": 10.239383333333333,
+     "box_tests_per_ray_inside_meshes": 23.40501666666667,
+     "box_tests_per_ray_total": 33.6444,
+     "node_visits_per_ray": 16.7552,
+     "triangle_tests_per_ray": 3.3753,
+     "composite_per_ray_any": 37.69476,
+     "composite_per_ray_closest": 42.13440333333334,
+     "occluded_share_pct": 36.075
     }
    },
    "strongest_baseline_this_case": "best_panel",
    "gain_vs_baseline_pct": {
     "sah_default": {
-     "total": 4.633199729314663,
-     "inside_meshes": 6.258465991747297,
-     "closest_total": 5.221627118944805
+     "total": 4.638855682593979,
+     "inside_meshes": 6.260589141809891,
+     "closest_total": 5.102517084303814
     },
     "bvh_index": {
-     "total": 0.4685458341573967,
-     "inside_meshes": 0.6427518215443628,
-     "closest_total": 0.7541673952747185
+     "total": 0.37803466374896066,
+     "inside_meshes": 0.5182906024198242,
+     "closest_total": 0.6312741129109734
     },
     "best_panel": {
-     "total": -0.11080518553339136,
-     "inside_meshes": -0.15233238030891716,
-     "closest_total": -0.010393475563175159
+     "total": -0.18698855228902467,
+     "inside_meshes": -0.2569044125943831,
+     "closest_total": -0.09573787492485053
     }
    }
   },
   "S160_sun1": {
    "rays": 60000,
-   "share_rays_hitting_any_object_box_pct": 61.97166666666667,
+   "share_rays_hitting_any_object_box_pct": 62.00833333333333,
    "arms": {
     "sah_default": {
-     "box_tests_per_ray_top": 14.11805,
-     "box_tests_per_ray_inside_meshes": 23.83975,
-     "box_tests_per_ray_total": 37.9578,
-     "node_visits_per_ray": 18.866016666666667,
-     "triangle_tests_per_ray": 3.9893666666666667,
-     "composite_per_ray_any": 42.74504,
-     "composite_per_ray_closest": 47.261206666666666,
-     "occluded_share_pct": 34.82666666666667
+     "box_tests_per_ray_top": 14.113783333333334,
+     "box_tests_per_ray_inside_meshes": 23.827983333333332,
+     "box_tests_per_ray_total": 37.941766666666666,
+     "node_visits_per_ray": 18.852983333333334,
+     "triangle_tests_per_ray": 3.916516666666667,
+     "composite_per_ray_any": 42.64158666666667,
+     "composite_per_ray_closest": 47.16433333333333,
+     "occluded_share_pct": 34.45166666666667
     },
     "bvh_index": {
-     "box_tests_per_ray_top": 14.11805,
-     "box_tests_per_ray_inside_meshes": 22.988616666666665,
-     "box_tests_per_ray_total": 37.10666666666667,
-     "node_visits_per_ray": 18.50775,
-     "triangle_tests_per_ray": 3.290983333333333,
-     "composite_per_ray_any": 41.055846666666675,
-     "composite_per_ray_closest": 45.29124,
-     "occluded_share_pct": 34.82666666666667
+     "box_tests_per_ray_top": 14.113783333333334,
+     "box_tests_per_ray_inside_meshes": 22.947816666666668,
+     "box_tests_per_ray_total": 37.0616,
+     "node_visits_per_ray": 18.483016666666668,
+     "triangle_tests_per_ray": 3.2950333333333335,
+     "composite_per_ray_any": 41.01564,
+     "composite_per_ray_closest": 45.203680000000006,
+     "occluded_share_pct": 34.45166666666667
     },
     "best_panel": {
-     "box_tests_per_ray_top": 14.11805,
-     "box_tests_per_ray_inside_meshes": 23.308916666666665,
-     "box_tests_per_ray_total": 37.426966666666665,
-     "node_visits_per_ray": 18.5416,
-     "triangle_tests_per_ray": 2.792666666666667,
-     "composite_per_ray_any": 40.778166666666664,
-     "composite_per_ray_closest": 44.93342666666667,
-     "occluded_share_pct": 34.82666666666667
+     "box_tests_per_ray_top": 14.113783333333334,
+     "box_tests_per_ray_inside_meshes": 23.283483333333333,
+     "box_tests_per_ray_total": 37.39726666666667,
+     "node_visits_per_ray": 18.521483333333332,
+     "triangle_tests_per_ray": 2.7943,
+     "composite_per_ray_any": 40.75042666666666,
+     "composite_per_ray_closest": 44.85341333333333,
+     "occluded_share_pct": 34.45166666666667
     },
     "rule75_sun": {
-     "box_tests_per_ray_top": 14.11805,
-     "box_tests_per_ray_inside_meshes": 22.804216666666665,
-     "box_tests_per_ray_total": 36.922266666666665,
-     "node_visits_per_ray": 18.41646666666667,
-     "triangle_tests_per_ray": 3.2973833333333333,
-     "composite_per_ray_any": 40.87912666666667,
-     "composite_per_ray_closest": 45.02732666666666,
-     "occluded_share_pct": 34.82666666666667
+     "box_tests_per_ray_top": 14.113783333333334,
+     "box_tests_per_ray_inside_meshes": 22.76485,
+     "box_tests_per_ray_total": 36.87863333333333,
+     "node_visits_per_ray": 18.3916,
+     "triangle_tests_per_ray": 3.2987166666666665,
+     "composite_per_ray_any": 40.837093333333335,
+     "composite_per_ray_closest": 44.93226,
+     "occluded_share_pct": 34.45166666666667
     }
    },
    "strongest_baseline_this_case": "best_panel",
    "gain_vs_baseline_pct": {
     "sah_default": {
-     "total": 4.365216018825436,
-     "inside_meshes": 6.518021396358242,
-     "closest_total": 4.726667297675158
+     "total": 4.2317687365604595,
+     "inside_meshes": 6.325384791281408,
+     "closest_total": 4.732545072901129
     },
     "bvh_index": {
-     "total": 0.43043808457976507,
-     "inside_meshes": 0.6560298980156642,
-     "closest_total": 0.5827028214138941
+     "total": 0.43531361857735984,
+     "inside_meshes": 0.6636964462304218,
+     "closest_total": 0.6004378404590116
     },
     "best_panel": {
-     "total": -0.24758346991242686,
-     "inside_meshes": -0.3786930164721536,
-     "closest_total": -0.20897582705317053
+     "total": -0.21267670980624764,
+     "inside_meshes": -0.325366321807552,
+     "closest_total": -0.17578743914250516
     }
    }
   },
   "S160_sun2": {
    "rays": 60000,
-   "share_rays_hitting_any_object_box_pct": 60.765,
+   "share_rays_hitting_any_object_box_pct": 60.83166666666666,
    "arms": {
     "sah_default": {
-     "box_tests_per_ray_top": 14.052133333333334,
-     "box_tests_per_ray_inside_meshes": 23.35495,
-     "box_tests_per_ray_total": 37.40708333333333,
-     "node_visits_per_ray": 18.569483333333334,
-     "triangle_tests_per_ray": 3.827183333333333,
-     "composite_per_ray_any": 41.99970333333333,
-     "composite_per_ray_closest": 46.46944666666667,
-     "occluded_share_pct": 34.24833333333333
+     "box_tests_per_ray_top": 14.045116666666667,
+     "box_tests_per_ray_inside_meshes": 23.510716666666667,
+     "box_tests_per_ray_total": 37.55583333333333,
+     "node_visits_per_ray": 18.662,
+     "triangle_tests_per_ray": 3.9155,
+     "composite_per_ray_any": 42.25443333333333,
+     "composite_per_ray_closest": 46.71735,
+     "occluded_share_pct": 34.28666666666666
     },
     "bvh_index": {
-     "box_tests_per_ray_top": 14.052133333333334,
-     "box_tests_per_ray_inside_meshes": 22.482383333333335,
-     "box_tests_per_ray_total": 36.53451666666667,
-     "node_visits_per_ray": 18.200783333333334,
-     "triangle_tests_per_ray": 3.2114333333333334,
-     "composite_per_ray_any": 40.388236666666664,
-     "composite_per_ray_closest": 44.60660666666666,
-     "occluded_share_pct": 34.24833333333333
+     "box_tests_per_ray_top": 14.045116666666667,
+     "box_tests_per_ray_inside_meshes": 22.630516666666665,
+     "box_tests_per_ray_total": 36.67563333333333,
+     "node_visits_per_ray": 18.286166666666666,
+     "triangle_tests_per_ray": 3.2410666666666668,
+     "composite_per_ray_any": 40.56491333333334,
+     "composite_per_ray_closest": 44.75552333333333,
+     "occluded_share_pct": 34.28666666666666
     },
     "best_panel": {
-     "box_tests_per_ray_top": 14.052133333333334,
-     "box_tests_per_ray_inside_meshes": 22.76185,
-     "box_tests_per_ray_total": 36.81398333333333,
-     "node_visits_per_ray": 18.207666666666668,
-     "triangle_tests_per_ray": 2.7096666666666667,
-     "composite_per_ray_any": 40.065583333333336,
-     "composite_per_ray_closest": 44.193459999999995,
-     "occluded_share_pct": 34.24833333333333
+     "box_tests_per_ray_top": 14.045116666666667,
+     "box_tests_per_ray_inside_meshes": 22.962016666666667,
+     "box_tests_per_ray_total": 37.007133333333336,
+     "node_visits_per_ray": 18.324016666666665,
+     "triangle_tests_per_ray": 2.7522333333333333,
+     "composite_per_ray_any": 40.30981333333333,
+     "composite_per_ray_closest": 44.38515666666666,
+     "occluded_share_pct": 34.28666666666666
     },
     "rule75_sun": {
-     "box_tests_per_ray_top": 14.052133333333334,
-     "box_tests_per_ray_inside_meshes": 22.283416666666668,
-     "box_tests_per_ray_total": 36.33555,
-     "node_visits_per_ray": 18.10155,
-     "triangle_tests_per_ray": 3.2142333333333335,
-     "composite_per_ray_any": 40.192629999999994,
-     "composite_per_ray_closest": 44.317206666666664,
-     "occluded_share_pct": 34.24833333333333
+     "box_tests_per_ray_top": 14.045116666666667,
+     "box_tests_per_ray_inside_meshes": 22.43955,
+     "box_tests_per_ray_total": 36.48466666666667,
+     "node_visits_per_ray": 18.192183333333332,
+     "triangle_tests_per_ray": 3.2535833333333333,
+     "composite_per_ray_any": 40.38896666666667,
+     "composite_per_ray_closest": 44.48257666666667,
+     "occluded_share_pct": 34.28666666666666
     }
    },
    "strongest_baseline_this_case": "best_panel",
    "gain_vs_baseline_pct": {
     "sah_default": {
-     "total": 4.302585946837246,
-     "inside_meshes": 6.465940807495352,
-     "closest_total": 4.631516306700167
+     "total": 4.414842466234314,
+     "inside_meshes": 6.6129452503575825,
+     "closest_total": 4.783604663649221
     },
     "bvh_index": {
-     "total": 0.4843159365462091,
-     "inside_meshes": 0.7427319986973324,
-     "closest_total": 0.6487828185690159
+     "total": 0.4337410146075471,
+     "inside_meshes": 0.6634540561459734,
+     "closest_total": 0.6098614122636681
     },
     "best_panel": {
-     "total": -0.3170967601037411,
-     "inside_meshes": -0.48838837857598794,
-     "closest_total": -0.28001126561865153
+     "total": -0.19636244077538834,
+     "inside_meshes": -0.301367780248496,
+     "closest_total": -0.219487791226336
     }
    }
   },
   "S160_sun3": {
    "rays": 60000,
-   "share_rays_hitting_any_object_box_pct": 64.25833333333333,
+   "share_rays_hitting_any_object_box_pct": 64.25666666666666,
    "arms": {
     "sah_default": {
-     "box_tests_per_ray_top": 14.239066666666666,
-     "box_tests_per_ray_inside_meshes": 24.487416666666668,
-     "box_tests_per_ray_total": 38.726483333333334,
-     "node_visits_per_ray": 19.249433333333332,
-     "triangle_tests_per_ray": 4.01115,
-     "composite_per_ray_any": 43.53986333333334,
-     "composite_per_ray_closest": 48.43505999999999,
-     "occluded_share_pct": 35.806666666666665
+     "box_tests_per_ray_top": 14.224116666666667,
+     "box_tests_per_ray_inside_meshes": 24.4751,
+     "box_tests_per_ray_total": 38.699216666666665,
+     "node_visits_per_ray": 19.230433333333334,
+     "triangle_tests_per_ray": 3.95095,
+     "composite_per_ray_any": 43.440356666666666,
+     "composite_per_ray_closest": 48.295896666666664,
+     "occluded_share_pct": 36.068333333333335
     },
     "bvh_index": {
-     "box_tests_per_ray_top": 14.239066666666666,
-     "box_tests_per_ray_inside_meshes": 23.627583333333334,
-     "box_tests_per_ray_total": 37.86665,
-     "node_visits_per_ray": 18.885983333333332,
-     "triangle_tests_per_ray": 3.3435333333333332,
-     "composite_per_ray_any": 41.87889,
-     "composite_per_ray_closest": 46.3845,
-     "occluded_share_pct": 35.806666666666665
+     "box_tests_per_ray_top": 14.224116666666667,
+     "box_tests_per_ray_inside_meshes": 23.564166666666665,
+     "box_tests_per_ray_total": 37.78828333333333,
+     "node_visits_per_ray": 18.82346666666667,
+     "triangle_tests_per_ray": 3.2575,
+     "composite_per_ray_any": 41.69728333333333,
+     "composite_per_ray_closest": 46.230356666666665,
+     "occluded_share_pct": 36.068333333333335
     },
     "best_panel": {
-     "box_tests_per_ray_top": 14.239066666666666,
-     "box_tests_per_ray_inside_meshes": 23.999316666666665,
-     "box_tests_per_ray_total": 38.23838333333333,
-     "node_visits_per_ray": 18.944466666666667,
-     "triangle_tests_per_ray": 2.8407833333333334,
-     "composite_per_ray_any": 41.64732333333333,
-     "composite_per_ray_closest": 46.065706666666664,
-     "occluded_share_pct": 35.806666666666665
+     "box_tests_per_ray_top": 14.224116666666667,
+     "box_tests_per_ray_inside_meshes": 24.014633333333332,
+     "box_tests_per_ray_total": 38.23875,
+     "node_visits_per_ray": 18.933033333333334,
+     "triangle_tests_per_ray": 2.732466666666667,
+     "composite_per_ray_any": 41.51771,
+     "composite_per_ray_closest": 45.89391,
+     "occluded_share_pct": 36.068333333333335
     },
     "rule75_sun": {
-     "box_tests_per_ray_top": 14.239066666666666,
-     "box_tests_per_ray_inside_meshes": 23.439216666666667,
-     "box_tests_per_ray_total": 37.67828333333333,
-     "node_visits_per_ray": 18.79235,
-     "triangle_tests_per_ray": 3.3527,
-     "composite_per_ray_any": 41.701523333333334,
-     "composite_per_ray_closest": 46.07742000000001,
-     "occluded_share_pct": 35.806666666666665
+     "box_tests_per_ray_top": 14.224116666666667,
+     "box_tests_per_ray_inside_meshes": 23.389666666666667,
+     "box_tests_per_ray_total": 37.61378333333333,
+     "node_visits_per_ray": 18.735916666666668,
+     "triangle_tests_per_ray": 3.264,
+     "composite_per_ray_any": 41.53058333333333,
+     "composite_per_ray_closest": 45.93966333333333,
+     "occluded_share_pct": 36.068333333333335
     }
    },
    "strongest_baseline_this_case": "best_panel",
    "gain_vs_baseline_pct": {
     "sah_default": {
-     "total": 4.222199748138866,
-     "inside_meshes": 6.274027361485834,
-     "closest_total": 4.867631009438167
+     "total": 4.396311356252669,
+     "inside_meshes": 6.536684163784701,
+     "closest_total": 4.878744357094799
     },
     "bvh_index": {
-     "total": 0.42352284567873655,
-     "inside_meshes": 0.641706947716858,
-     "closest_total": 0.6620314975907649
+     "total": 0.39978623707299654,
+     "inside_meshes": 0.6067738823943403,
+     "closest_total": 0.6287931876219566
     },
     "best_panel": {
-     "total": -0.13014041638690355,
-     "inside_meshes": -0.19775062915958763,
-     "closest_total": -0.025427447402703862
+     "total": -0.031006848242198792,
+     "inside_meshes": -0.047166135935716724,
+     "closest_total": -0.09969369211149104
     }
    }
   }
  },
  "pooled": {
   "totals_composite": {
-   "sah_default": 20953648.400000002,
-   "bvh_index": 20093682.0,
-   "best_panel": 19947042.4,
-   "rule75_sun": 19996138.0
+   "sah_default": 20973187.599999998,
+   "bvh_index": 20096976.0,
+   "best_panel": 19961262.400000002,
+   "rule75_sun": 20007142.799999997
   },
   "inside_meshes_composite": {
-   "sah_default": 15430547.399999999,
-   "bvh_index": 14570581.000000002,
-   "best_panel": 14423941.4,
-   "rule75_sun": 14473037.000000002
+   "sah_default": 15451080.6,
+   "bvh_index": 14574869.000000002,
+   "best_panel": 14439155.4,
+   "rule75_sun": 14485035.799999999
   },
   "strongest_baseline": "best_panel",
-  "gain_vs_strongest_total_pct": -0.24612972196820238,
+  "gain_vs_strongest_total_pct": -0.22984718641840818,
   "bootstrap_95_range_pct": [
-   -0.30333218776047055,
-   -0.18723276660791655
+   -0.2904840787168772,
+   -0.17358258064583354
   ],
   "gain_vs_each_baseline_total_pct": {
-   "sah_default": 4.569659572983964,
-   "bvh_index": 0.4854461218207762,
-   "best_panel": -0.24612972196820238
+   "sah_default": 4.606094306809139,
+   "bvh_index": 0.44699859322120394,
+   "best_panel": -0.22984718641840818
   },
   "gain_vs_each_baseline_inside_meshes_pct": {
-   "sah_default": 6.205291200492324,
-   "bvh_index": 0.6694585480153448,
-   "best_panel": -0.34037575887546634
+   "sah_default": 6.2522798567240745,
+   "bvh_index": 0.6163568262603447,
+   "best_panel": -0.31774988722677033
   },
-  "decision_line": "counted gain against the strongest baseline: -0.25 % (range -0.30 to -0.19): under 2 %: rest",
+  "decision_line": "counted gain against the strongest baseline: -0.23 % (range -0.29 to -0.17): under 2 %: rest",
   "bootstrap_95_range_pct_vs_each_baseline": {
    "sah_default": [
-    4.487535735128909,
-    4.65089853512504
+    4.528506328508153,
+    4.690461095619135
    ],
    "bvh_index": [
-    0.44412650300546475,
-    0.5238863865122678
+    0.40892208655008977,
+    0.48317994813275783
    ],
    "best_panel": [
-    -0.30333218776047055,
-    -0.18723276660791655
+    -0.2904840787168772,
+    -0.17358258064583354
    ]
   }
  },
@@ -631,325 +631,325 @@
   {
    "mesh": "0",
    "member": "default-sah",
-   "composite": "213378.8016409874",
+   "composite": "216068.00169229507",
    "chosen": "0"
   },
   {
    "mesh": "0",
    "member": "bvh-index",
-   "composite": "206325.60156011581",
+   "composite": "209254.40161705017",
    "chosen": "0"
   },
   {
    "mesh": "0",
    "member": "tinybvh",
-   "composite": "204631.60130906105",
+   "composite": "207964.40137195587",
    "chosen": "1"
   },
   {
    "mesh": "0",
    "member": "rtree",
-   "composite": "1733438.4389750957",
+   "composite": "1759362.2400891781",
    "chosen": "0"
   },
   {
    "mesh": "0",
    "member": "pca-oriented",
-   "composite": "706984.82129693031",
+   "composite": "715130.02161765099",
    "chosen": "0"
   },
   {
    "mesh": "0",
    "member": "flatbvh-sah",
-   "composite": "285861.6055290699",
+   "composite": "289439.20563602448",
    "chosen": "0"
   },
   {
    "mesh": "1",
    "member": "default-sah",
-   "composite": "249916.40154743195",
+   "composite": "254706.00159287453",
    "chosen": "0"
   },
   {
    "mesh": "1",
    "member": "bvh-index",
-   "composite": "235194.80140686035",
+   "composite": "239353.60143995285",
    "chosen": "1"
   },
   {
    "mesh": "1",
    "member": "tinybvh",
-   "composite": "240196.0009663105",
+   "composite": "242742.00097537041",
    "chosen": "0"
   },
   {
    "mesh": "1",
    "member": "rtree",
-   "composite": "1649563.4345805645",
+   "composite": "1661607.035030365",
    "chosen": "0"
   },
   {
    "mesh": "1",
    "member": "pca-oriented",
-   "composite": "1011625.2322664261",
+   "composite": "1020817.6326234341",
    "chosen": "0"
   },
   {
    "mesh": "1",
    "member": "flatbvh-sah",
-   "composite": "428032.81043243408",
+   "composite": "442617.21092438698",
    "chosen": "0"
   },
   {
    "mesh": "2",
    "member": "default-sah",
-   "composite": "133838.80114769936",
+   "composite": "134649.20119857788",
    "chosen": "0"
   },
   {
    "mesh": "2",
    "member": "bvh-index",
-   "composite": "117169.60056114197",
+   "composite": "117010.0005838871",
    "chosen": "0"
   },
   {
    "mesh": "2",
    "member": "tinybvh",
-   "composite": "116022.00057411194",
+   "composite": "115824.0005941391",
    "chosen": "1"
   },
   {
    "mesh": "2",
    "member": "rtree",
-   "composite": "1325325.4247386456",
+   "composite": "1302012.6239407063",
    "chosen": "0"
   },
   {
    "mesh": "2",
    "member": "pca-oriented",
-   "composite": "491458.41300415993",
+   "composite": "492894.41308903694",
    "chosen": "0"
   },
   {
    "mesh": "2",
    "member": "flatbvh-sah",
-   "composite": "146171.60187697411",
+   "composite": "147074.40192580223",
    "chosen": "0"
   },
   {
    "mesh": "3",
    "member": "default-sah",
-   "composite": "269977.20200872421",
+   "composite": "266590.00199961662",
    "chosen": "0"
   },
   {
    "mesh": "3",
    "member": "bvh-index",
-   "composite": "260273.20191907883",
+   "composite": "259180.00191164017",
    "chosen": "0"
   },
   {
    "mesh": "3",
    "member": "tinybvh",
-   "composite": "258134.40143752098",
+   "composite": "257704.00142502785",
    "chosen": "1"
   },
   {
    "mesh": "3",
    "member": "rtree",
-   "composite": "2393965.6573040485",
+   "composite": "2358519.655630827",
    "chosen": "0"
   },
   {
    "mesh": "3",
    "member": "pca-oriented",
-   "composite": "1683320.4591581821",
+   "composite": "1646210.4577155113",
    "chosen": "0"
   },
   {
    "mesh": "3",
    "member": "flatbvh-sah",
-   "composite": "553268.01539611816",
+   "composite": "557029.61563658714",
    "chosen": "0"
   },
   {
    "mesh": "4",
    "member": "default-sah",
-   "composite": "158723.20090293884",
+   "composite": "157329.20085000992",
    "chosen": "0"
   },
   {
    "mesh": "4",
    "member": "bvh-index",
-   "composite": "155136.80083942413",
+   "composite": "153935.2007856369",
    "chosen": "1"
   },
   {
    "mesh": "4",
    "member": "tinybvh",
-   "composite": "156863.60071563721",
+   "composite": "156784.00068640709",
    "chosen": "0"
   },
   {
    "mesh": "4",
    "member": "rtree",
-   "composite": "1518677.0251617432",
+   "composite": "1527818.0252921581",
    "chosen": "0"
   },
   {
    "mesh": "4",
    "member": "pca-oriented",
-   "composite": "1217854.4417636395",
+   "composite": "1201771.6411082745",
    "chosen": "0"
   },
   {
    "mesh": "4",
    "member": "flatbvh-sah",
-   "composite": "355074.40952849388",
+   "composite": "335810.40875697136",
    "chosen": "0"
   },
   {
    "mesh": "5",
    "member": "default-sah",
-   "composite": "223859.20116877556",
+   "composite": "223310.80116128922",
    "chosen": "0"
   },
   {
    "mesh": "5",
    "member": "bvh-index",
-   "composite": "207775.20094633102",
+   "composite": "208335.60095882416",
    "chosen": "0"
   },
   {
    "mesh": "5",
    "member": "tinybvh",
-   "composite": "201599.60070610046",
+   "composite": "203245.20073151588",
    "chosen": "1"
   },
   {
    "mesh": "5",
    "member": "rtree",
-   "composite": "1684682.2383642197",
+   "composite": "1712865.2392699718",
    "chosen": "0"
   },
   {
    "mesh": "5",
    "member": "pca-oriented",
-   "composite": "1616428.4562337399",
+   "composite": "1596355.2554564476",
    "chosen": "0"
   },
   {
    "mesh": "5",
    "member": "flatbvh-sah",
-   "composite": "708555.62251615524",
+   "composite": "740806.02383542061",
    "chosen": "0"
   },
   {
    "mesh": "6",
    "member": "default-sah",
-   "composite": "214264.00117206573",
+   "composite": "213821.20113873482",
    "chosen": "0"
   },
   {
    "mesh": "6",
    "member": "bvh-index",
-   "composite": "205650.40107655525",
+   "composite": "207793.60111570358",
    "chosen": "0"
   },
   {
    "mesh": "6",
    "member": "tinybvh",
-   "composite": "199825.20067381859",
+   "composite": "201698.80073595047",
    "chosen": "1"
   },
   {
    "mesh": "6",
    "member": "rtree",
-   "composite": "2365213.8484954834",
+   "composite": "2341447.6475627422",
    "chosen": "0"
   },
   {
    "mesh": "6",
    "member": "pca-oriented",
-   "composite": "2851660.1050429344",
+   "composite": "2910830.9073188305",
    "chosen": "0"
   },
   {
    "mesh": "6",
    "member": "flatbvh-sah",
-   "composite": "732252.42355656624",
+   "composite": "770001.22505116463",
    "chosen": "0"
   },
   {
    "mesh": "7",
    "member": "default-sah",
-   "composite": "225983.2012116909",
+   "composite": "225355.6012198925",
    "chosen": "0"
   },
   {
    "mesh": "7",
    "member": "bvh-index",
-   "composite": "215350.40108156204",
+   "composite": "214911.20109272003",
    "chosen": "0"
   },
   {
    "mesh": "7",
    "member": "tinybvh",
-   "composite": "213675.6008348465",
+   "composite": "212122.80084276199",
    "chosen": "1"
   },
   {
    "mesh": "7",
    "member": "rtree",
-   "composite": "1851102.2354712486",
+   "composite": "1875680.0364675522",
    "chosen": "0"
   },
   {
    "mesh": "7",
    "member": "pca-oriented",
-   "composite": "3052913.3139035702",
+   "composite": "3045756.9136874676",
    "chosen": "0"
   },
   {
    "mesh": "7",
    "member": "flatbvh-sah",
-   "composite": "820169.62706589699",
+   "composite": "836133.22773194313",
    "chosen": "0"
   },
   {
    "mesh": "8",
    "member": "default-sah",
-   "composite": "203260.40171027184",
+   "composite": "202540.80165147781",
    "chosen": "0"
   },
   {
    "mesh": "8",
    "member": "bvh-index",
-   "composite": "180125.60096669197",
+   "composite": "179236.00094103813",
    "chosen": "1"
   },
   {
    "mesh": "8",
    "member": "tinybvh",
-   "composite": "181349.20087981224",
+   "composite": "181326.00085377693",
    "chosen": "0"
   },
   {
    "mesh": "8",
    "member": "rtree",
-   "composite": "1507129.8271169662",
+   "composite": "1490080.8265154362",
    "chosen": "0"
   },
   {
    "mesh": "8",
    "member": "pca-oriented",
-   "composite": "2246020.0826098919",
+   "composite": "2281386.8839678764",
    "chosen": "0"
   },
   {
    "mesh": "8",
    "member": "flatbvh-sah",
-   "composite": "520714.41580820084",
+   "composite": "527830.41605496407",
    "chosen": "0"
   }
  ],
