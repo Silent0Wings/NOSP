@@ -11,7 +11,7 @@ will happen. The marker `[->current<-]` shows where the session is. Updated at e
 Status: `[ ]` waiting, `[~]` running, `[x]` done, `[!]` stopped, `(todo: ...)` = the todo.md id; `(todo: pending)` = the
 todo.md entry is still to be written at the next pause.
 
-Last update: 2026-11-19 23:34 by the machine's clock (step ended: idea 169's repeated FULL RUN read, recorded and GRADUATED as a clean pass (items 197, 198): 27-29 % below drawing all casters at every scene size; 22 winners; rules lines; committed, pushed; no run timing. NEXT: workers for the page of 169, step 2 of idea 173, the pre-check of the combined idea.)
+Last update: 2026-11-19 23:37 by the machine's clock (step: three workers started: the page of winner 169; idea 174, the bin test in one GPU pass (step 2 of the owner's GPU-bins variant, in its own folder because idea 173 has a recorded measurement); the read-only pre-check of the combined idea 175; no run timing.)
 
 ## 1. Running now
 
@@ -64,9 +64,9 @@ Last update: 2026-11-19 23:34 by the machine's clock (step ended: idea 169's rep
 - [x] b. DONE 21:07: one scene page for winners 171 and 168 (todo: page-171-own-scene-page, page-168)
 - [x] c. DONE 21:19: winners 149, 160, 165 clean (item 188); harness baselines clean, pyramid drops not exercised (item 189)
 - [x] d. idea 169: DONE 23:34: PASS 3/3, clean, GRADUATED (item 198)
-- [~] e. idea 173: step 1 DONE 23:15: room yes (item 196); STEP 2 to build: the bin test in one GPU pass for all kept objects, in idea 173's folder as a new arm; then quick, full, standard scene gate (todo: variant-147-gpu-bins)
+- [~] e. idea 173 step 1 DONE (room: yes); step 2 = idea 174 `174_scene_table_gpu_bins_pass`: tool worker out 23:37; then flow, quick, full (todo: variant-147-gpu-bins)
 - [x] f. idea 170: AT REST, not built: the owner chose a written note (item 192; todo: build-170-scope)
-- [ ] g. after 168-170: one idea combining the passing scene methods in one frame; pre-check first (todo: after-scene-combine)
+- [~] g. combined idea 175: read-only pre-check and plan with a worker 23:37 (todo: after-scene-combine)
 - [ ] h. after g: read-only pre-check of a ray-firing scene test for the tree winners 75/81 (owner: "Yes, pre-check it"); built only with room (todo: precheck-ray-scene-tree-winners)
 - STANDING: 171 is stated with both numbers (31-35 % middle, 9-13 % careful end); scene sizes stay 10 / 40 / 160 (todo: range-171-both-numbers, scene-sizes-keep-three)
 
