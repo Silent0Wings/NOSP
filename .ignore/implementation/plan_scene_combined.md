@@ -224,3 +224,109 @@ Other arms: all_all 2258561 / 2258561; only_171 2258561 / 519799.5; only_168 225
 - Not timed for a result. No gate, flow, estimate, tests, catalog or todo entry was made.
 - The 171 `--mode scene` code is unchanged (its `SubmitObject` and `DrawListMvp` were not edited; shaded copies were written instead), but it was not re-run.
 - Memory: not measured.
+
+## Build status (2026-11-20, step 4 of the tool)
+
+build_175_tool: BUILT THROUGH STEP 4
+
+Nothing timed. No flow run, no estimate, no gate, no catalog or todo entry. The smoke timings are not results.
+
+- Tool: `build-variants/x175/bin/nosp_x175_scene_combined.exe`, sha256 `7831381190da68436fe7fe172717b956d0599ef7b21d58b35c820f195fe77868` (built with `cmd //c "playground\175_scene_combined\cpp\build_tool.bat"`, exit 0). Pins updated in `configs/pins.json` (own files and the binary).
+- Code: `cpp/src/x175_frame.inc` (setup moved into `BuildFrameRig` and `MakeFrameArms`; the timed `RunFrameMode` loop is the step 3 loop unchanged; the four checks are appended). `cpp/src/nosp_x175_scene_combined.cpp`: `Scene::RunCull` takes an optional parts buffer (0 in the timed path), the check modes are dispatched, `--inject-cam` and `--inject-sun` are accepted. `cpp/shaders/misc.glsl`: the timed shading variant has the same code as in step 3; a `SHADE_MASK` variant (lit flag in r, n.l in g) is used by the bias check only.
+- Logs and outputs: `playground/_output/175_scene_combined/checks/` (`final_*.out`, `bat_final_*`, `s4e_bias3.out`).
+
+### 4a `--mode frame_mixed_selfcheck` (S10, mix_1, 32 frames, one sun)
+
+Per frame and kept object: the camera list the arm drew equals the list the same method gives on the mesh alone (sorted commands; cache: fresh object state; table: solo table mesh; whole-object arms: the whole draw is logged and the kept flag equals the object's own frustum test). A t_sun draw uses its own mesh's buffers and reads back its own row.
+
+```
+FRAME_MIXED arm=plain camera_differing=0 casters_differing=0 object_frames=320
+FRAME_MIXED arm=plain_b camera_differing=0 casters_differing=0 object_frames=320
+FRAME_MIXED arm=all_all camera_differing=0 casters_differing=0 object_frames=320
+FRAME_MIXED arm=comb_a camera_differing=0 casters_differing=0 object_frames=320
+FRAME_MIXED arm=comb_b camera_differing=0 casters_differing=0 object_frames=320
+FRAME_MIXED arm=only_171 camera_differing=0 casters_differing=0 object_frames=320
+FRAME_MIXED arm=only_168 camera_differing=0 casters_differing=0 object_frames=320
+FRAME_MIXED arm=only_169 camera_differing=0 casters_differing=0 object_frames=320
+```
+
+Teeth (each is a run flag; the binary is the same; a difference is the expected result):
+- `--inject-cam 1 --arms comb_a`: `FRAME_MIXED arm=comb_a camera_differing=188 casters_differing=0 object_frames=320`
+- `--inject-cam 2 --arms comb_b`: `FRAME_MIXED arm=comb_b camera_differing=188 casters_differing=0 object_frames=320`
+- `--inject-sun 1 --arms comb_a,only_169`: comb_a casters_differing=320 and only_169 casters_differing=320 (of 320 object-frames each).
+
+The arms without a table draw every group: counted by construction, not read back.
+
+### 4b `--mode frame_pixels_selfcheck` (same frames)
+
+Sun map against the map with every caster drawn; final image against all_all; camera-pass hidden parts and pixels against the exact per-object id-pass reference. Only the first three arms are criteria.
+
+```
+FRAME_CHECK arm=all_all sun_texels_differing_pct=0.0000 image_differing_pct=0.0000 hidden_parts_pct=0.0000 hidden_pixels_pct=0.0000
+FRAME_CHECK arm=plain sun_texels_differing_pct=0.0000 image_differing_pct=0.0000 hidden_parts_pct=0.0000 hidden_pixels_pct=0.0000
+FRAME_CHECK arm=plain_b sun_texels_differing_pct=0.0000 image_differing_pct=0.0000 hidden_parts_pct=0.0000 hidden_pixels_pct=0.0000
+FRAME_CHECK arm=comb_a sun_texels_differing_pct=0.0000 image_differing_pct=0.0040 hidden_parts_pct=1.2054 hidden_pixels_pct=0.0890
+FRAME_CHECK arm=comb_b sun_texels_differing_pct=0.0000 image_differing_pct=0.1755 hidden_parts_pct=2.5315 hidden_pixels_pct=5.2068
+FRAME_CHECK arm=only_171 sun_texels_differing_pct=0.0000 image_differing_pct=0.0040 hidden_parts_pct=1.2054 hidden_pixels_pct=0.0890
+FRAME_CHECK arm=only_168 sun_texels_differing_pct=0.0000 image_differing_pct=0.1755 hidden_parts_pct=2.5315 hidden_pixels_pct=5.2068
+FRAME_CHECK arm=only_169 sun_texels_differing_pct=0.0000 image_differing_pct=0.0000 hidden_parts_pct=0.0000 hidden_pixels_pct=0.0000
+FRAME_CHECK_UNMAPPED commands=0 frames=32
+```
+
+Plain, plain_b and all_all are all 0: the state restore between the passes and the shading are verified by pixels (the open point of `RestoreCameraState` is closed). The table arms' hidden figures agree with idea 168's own drawn-pixel report (2.53 % and 5.21 %). Their image difference is the network's and the table's own hides: reported only.
+
+### 4c `--mode independence_selfcheck` (the path, and the same path with the view turned round)
+
+```
+INDEPENDENCE_ARM arm=comb_a differing=0 sun_map_differing_texels=0
+INDEPENDENCE_ARM arm=comb_b differing=0 sun_map_differing_texels=0
+INDEPENDENCE_ARM arm=only_169 differing=0 sun_map_differing_texels=0
+INDEPENDENCE_CHECK differing=0 offscreen_casters_drawn=1356 offscreen_casters_missing=0 sun_map_differing_texels=0 frames=32
+```
+
+Offscreen means not kept by the camera's frustum in that frame. The turned path sees little of the scene, so most of these object-frames are offscreen. This is one camera change, not a sweep.
+
+### 4d command buffer maximum (confirmed, no change)
+
+Each object's command region holds exactly one command per part of its own mesh, and the draw count is that same number:
+- `cmdBuf` size is `20 * partCount * slots` bytes: `nosp_x175_scene_combined.cpp:690-691` (`lists` = slots for the onion arm).
+- The cull writes at most one command per part: `shaders/cull.comp:175` (`if (i >= partCount) return;`, one thread per part), and the slot index `5u * (cmdBase + atomicAdd(kept[counterSlot], 1u))` at `shaders/cull.comp:237-238`. The slot's count is cleared before every dispatch in `Scene::RunCull`.
+- The draw uses `maxDraws = sc.partCount` at offset `20 * slot * partCount` (`x175_frame.inc`, `SubmitObjectShaded` and `DrawListShaded`). So the maximum is the object's own region and nothing beyond it can be drawn. The maximum is a bound; the real count is the GPU's count in the parameter buffer.
+
+### 4e shadow bias (picture quality, all arms alike)
+
+Measured on the all_all arm, S10, mix_1, 16 frames, with the mask program. A lit surface is a pixel whose visible side faces the sun. Acne = such pixels that are lit under the large reference (0.02) but shadowed at the bias, as a share of those pixels. Peter-panning = such pixels shadowed under the small reference (0.0001) but lit at the bias, as a share of those shadow pixels.
+
+```
+bias    acne_pct  peter_pct   (facing the sun)
+0.0001  47.86     0.00        (small reference)
+0.0005  29.69     36.24
+0.0010  24.38     46.83       (current default)
+0.0020  18.98     57.60
+0.0040  15.09     65.36
+0.0200  0.00      95.45       (large reference)
+```
+
+Over n.l > 0.3 only (diagnostic, grazing angles removed): 0.0005: 17.09 / 51.32; 0.0010: 15.52 / 55.21; 0.0040: 10.70 / 67.11.
+
+BIAS_CHOSEN: none. No candidate (0.0005, 0.001, 0.002, 0.004) keeps both under 0.5 %. The default stays 0.0010 (unchanged). The sweep shows the trade-off is set by the bias unit, not by the shading.
+
+Not verified, a hypothesis only: the sun depth pass culls back faces (idea 169's design, shared here). If the sun-facing side of some surfaces is a back face in the mesh's winding, the map holds the far side and the bias would have to cover the thickness. A constant bias in depth units may also be the wrong unit (world units or a slope-scaled bias may fit). Neither was tested.
+
+### Earlier self-checks rerun on the final binary (`checks/bat_final_summary.txt`)
+
+All exit 0 except the first run of `tab_table_selfcheck`, which failed on a missing `--out` prefix in my battery command (an argument error, not a tool failure). Rerun with `--out`: `table self-check: keys 288, groups 1464, views 108, failures 0`.
+
+Results: selfcheck ok; sun_selfcheck ok; sun_shadow_selfcheck 0 differing texels; sun_shadow_pixels 9 of 9 lines 0.0000 %; sun_mixed 0 differing, inject 10 differing; scene_mixed171 (v3, v2, onion4) 0 differing, 64 frames; tab_selfcheck ok; tab_rows 0 differing rows and uploads; tab_bins 0 differing, failures 0; tab_part t145 0 differing keys and rows; tab_mixed 0 differing, inject 188 differing; tab_drawn_pixels (report only) hidden groups 2.5318 %, hidden pixels 5.2084 %; shading_selfcheck 0 differing pixels, 638212 shadow-live pixels, 0 sun-map texels differing.
+
+### Smoke (S10, mix_1, 8 frames, 1 repeat, warm-up 0, eight arms, `--smoke 1`)
+
+Rows and stats written, exit 0 (`checks/final_smoke_rows.csv`, `checks/final_smoke_stats.csv`). The stats match step 3: shadow triangles per frame plain 2258561, comb_a 1471211; camera triangles per frame plain 1357045.5, comb_a 519799.5, comb_b 945162. Timings are not results.
+
+### Not done, not verified
+
+- No timed run and no speed claim. The timed program's code is the step 3 code; the binary hash changed (the mask variant and the check flags were added).
+- Plain, plain_b, all_all: the camera list is the logged whole draw plus the kept test per object, not a separate solo draw.
+- The sun reference in 4b is the tool's own all-casters pass (the same SubmitSunFrame ShadowAll path), not an independent renderer.
+- The bias cause is a hypothesis (see 4e). Acne above 15 % remains at every candidate bias.
+- Not tested: moving sun, S40 and S160, the other walk-through paths, p50 / p95 / p99 of decide time (the tool still writes sample means).

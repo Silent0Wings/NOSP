@@ -564,7 +564,7 @@ struct Scene {
 
     /// The per-part pass: counter reset, one dispatch, the barrier before the draw reads the list.
     void RunCull(const CullProg& p, const CamState& c, GLuint cmdBuf, std::uint32_t cmdBase, GLuint counterBuf,
-                 std::uint32_t slot) const {
+                 std::uint32_t slot, GLuint partsOverride = 0) const {
         gl.BindBuffer(kStorageBuffer, counterBuf);
         gl.ClearBufferSubData(kStorageBuffer, kR32UI, static_cast<GLintptr>(4) * slot, 4, kRedInteger, kUnsignedInt, nullptr);
         gl.BindBufferBase(kStorageBuffer, 1, cmdBuf);
@@ -580,7 +580,8 @@ struct Scene {
         gl.Uniform1f(p.bfMargin, Margin(c));
         gl.ActiveTexture(kTexture0);
         gl.BindTexture(kTexture2D, pyrTex);
-        gl.BindBufferBase(kStorageBuffer, 0, partsBuf);  // the cull reads this object's own part table (binding 0)
+        // The cull reads this object's own part table (binding 0). partsOverride: checks only (another mesh's table).
+        gl.BindBufferBase(kStorageBuffer, 0, partsOverride != 0 ? partsOverride : partsBuf);
         gl.DispatchCompute((partCount + 63) / 64, 1, 1);
         gl.MemoryBarrier(kStorageBarrier | kCommandBarrier);
     }
@@ -1046,7 +1047,7 @@ Args ParseArgs(int argc, char** argv) {
         "scene", "path", "arms", "frames", "repeats", "warmup", "frames", "order-seed", "out", "allow-battery",
         "meshes", "stats-out", "order", "min-frames",
         "objects", "views", "kind", "ref-cam",
-        "sun", "res", "sun-res", "tables168", "tables169", "smoke" };
+        "sun", "res", "sun-res", "tables168", "tables169", "smoke", "inject-cam", "inject-sun" };
     Args a;
     for (int i = 1; i < argc; ++i) {
         const std::string arg = argv[i];
@@ -3571,19 +3572,23 @@ namespace x169 {
 
 struct ShadeProg {
     GLuint prog = 0;
-    GLint vp = -1, model = -1, sunVp = -1, sunMap = -1, sunDir = -1, shadowOn = -1, bias = -1;
+    GLint vp = -1, model = -1, sunVp = -1, sunMap = -1, sunDir = -1, shadowOn = -1, bias = -1, eye = -1;
 };
 
 constexpr float kShadowBias = 0.0010f;
 constexpr GLenum kTextureCompareMode = 0x884C, kTextureCompareFunc = 0x884D, kCompareRefToTexture = 0x884E;
 constexpr GLenum kLessEqual = 0x0203, kRgbaFormat = 0x1908, kUnsignedByteType = 0x1401;
 
-ShadeProg MakeShadeProgram() {
+/// The shaded program. mask: the bias check's variant (the lit and facing flags in r and g); the timed program is the
+/// other one, unchanged.
+ShadeProg MakeShadeProgram(bool mask = false) {
     ShadeProg s;
     std::string err;
     s.prog = MakeProgram({ { kVertexShader, WithDefines(kMiscShaderSource, "#define SHADE_VERT\n") },
-                           { kFragmentShader, WithDefines(kMiscShaderSource, "#define SHADE_FRAG\n") } }, err);
+                           { kFragmentShader, WithDefines(kMiscShaderSource, mask ? "#define SHADE_FRAG\n#define SHADE_MASK\n" : "#define SHADE_FRAG\n") } },
+                         err);
     if (s.prog == 0) Fail(err);
+    s.eye = gl.GetUniformLocation(s.prog, "eye");
     s.vp = gl.GetUniformLocation(s.prog, "vp");
     s.model = gl.GetUniformLocation(s.prog, "model");
     s.sunVp = gl.GetUniformLocation(s.prog, "sunVp");
@@ -3761,6 +3766,20 @@ int main(int argc, char** argv) {
         const Args a = ParseArgs(argc, argv);
         const std::string mode = a.Str("mode");
         if (mode == "selfcheck") return RunSelfCheck();
+        if (mode == "frame_mixed_selfcheck" || mode == "frame_pixels_selfcheck" || mode == "independence_selfcheck" ||
+            mode == "bias_selfcheck") {
+            const int res = static_cast<int>(a.Num("res", 1024));
+            Window win(res, res);
+            if (win.blocked) {
+                std::fprintf(stderr, "%s BLOCKED: GL %s without the indirect count draw\n", kTag, win.version.c_str());
+                return kExitBlocked;
+            }
+            std::fprintf(stderr, "%s renderer: %s (GL %s)\n", kTag, win.renderer.c_str(), win.version.c_str());
+            if (mode == "frame_mixed_selfcheck") return RunFrameMixedSelfCheck(a, win);
+            if (mode == "frame_pixels_selfcheck") return RunFramePixelsSelfCheck(a, win);
+            if (mode == "independence_selfcheck") return RunIndependenceSelfCheck(a, win);
+            return RunBiasCheck(a, win);
+        }
         if (mode == "frame") {
             const int res = static_cast<int>(a.Num("res", 1024));
             Window win(res, res);
