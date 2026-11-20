@@ -321,3 +321,14 @@ onion pre-check, the table variant of 154 (pre-check), completing 158, the run-q
 **Running now:** nothing.
 
 **Waits for the owner:** graduate-167; pages for 75 and 81 and notes for 59, 61, 62 (say the word); snapshot sitting; RenderDoc checklist.
+
+## 2026-11-19 19:12 (machine clock)
+
+**A doubt on idea 167's pass.** While measuring its wrongly hidden parts by pixels (idea 171, step 1), a worker found that on one camera path the list of parts a cache arm draws changes with the order of graphics calls: 39 % missing parts in one order, 1 % in the other, and 40 % fewer triangles drawn. If the timed run drew the short list, the caches' time is too good. Cause not found yet; a worker is on it. 167 is not graduated and nothing is claimed from it until this is explained.
+- By pixels the missing share on the other paths is 5 % to 8 % (parts: 16 % to 20 %).
+- Idea 168 (stored tables in the scene): table reader done, 0 differences on 27 tables; scene arms in work.
+- Pages: every winner now has a page or a note.
+
+**Running now:** no run. Two workers.
+
+**Waits for the owner:** nothing new.

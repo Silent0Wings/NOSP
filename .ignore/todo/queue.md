@@ -11,7 +11,7 @@ will happen. The marker `[->current<-]` shows where the session is. Updated at e
 Status: `[ ]` waiting, `[~]` running, `[x]` done, `[!]` stopped, `(todo: ...)` = the todo.md id; `(todo: pending)` = the
 todo.md entry is still to be written at the next pause.
 
-Last update: 2026-11-19 18:59 by the machine's clock (step ended: the hole audit of 167 read (item 174): the count is probably inflated by one-pixel parts and the scene's cameras differ from the training cameras; idea 168's first worker only copied the tool, a second worker builds its table arms; a worker starts idea 171 with a pixel-weighted hole report first; no run timing.)
+Last update: 2026-11-19 19:12 by the machine's clock (step ended: idea 171 step 1 read (item 175): holes by pixels 5-8 % on walk and slow paths; A FAULT: the drawn list on the in-place path depends on the order of GL calls (39 % vs 1 % holes, 32 vs 53 million triangles): IDEA 167's PASS IS UNDER DOUBT until explained; a worker looks for the cause in 171's copy; 168's scene arms in work; no run timing.)
 
 ## 1. Running now
 
@@ -48,7 +48,7 @@ Last update: 2026-11-19 18:59 by the machine's clock (step ended: the hole audit
 - [x] 167 FULL RUN 18:34-18:47 (12.4 min; estimate 25): PASS 3/3, hardware valid; v3 / v2 / onion4 39 / 36 / 42 % faster than per-object frustum culling in the worst size; holes 16-41 % reported only; NOT GRADUATED, check not clean: ANSWERED 18:52: not graduated; audit, then variant 171 (inbox: graduate-167; todo: build-167-scene-caches)
 - [x] pages for 75 and 81, notes for 59, 61, 62: DONE 18:57 (todo: pages-75-81-notes)
 - [x] audit of idea 167's wrongly hidden parts: DONE 18:59 (item 174; todo: audit-167-holes)
-- [~] **[->current<-]** RUNNING: no run. Workers: (1) idea 168's tool: table arms t145 and t147 with self-checks (the flow follows) (todo: build-168-scene-tables); (2) idea 171, step 1: plan and tool with holes by pixels and per object (todo: build-171-scene-retrained)
+- [~] **[->current<-]** RUNNING: no run. Workers: (1) FIRST PRIORITY: the cause of the order-dependent drawn list (idea 171's copy; decides whether idea 167's timing is valid) (todo: build-171-scene-retrained); (2) idea 168 step 4: scene arms t145 and t147 (todo: build-168-scene-tables). NO RUN of 168 or 171 before the pixel check of what an arm really draws exists.
 - [~] idea 171: step 1 with a worker (pixel-weighted hole report with 149's networks); then the retraining on scene-like poses (GPU), same gate as 167 (todo: build-171-scene-retrained)
 - [x] pages for the new winners 147, 157, 162, 164, 165: DONE 18:20: built, browser-checked (no console errors, phone width, dark), linked in the overview; not published (todo: pages-for-new-winners)
 - STANDING (owner 17:20: "conditional win is still a wining edge case in my book"): a win under a stated condition counts, the condition written beside every statement of it; scene-test variants that pass only on one path set are reported as conditional results and brought to him; the rules file and handbook get the line when no run is timing (todo: conditional-win-counts)
