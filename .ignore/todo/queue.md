@@ -11,7 +11,7 @@ will happen. The marker `[->current<-]` shows where the session is. Updated at e
 Status: `[ ]` waiting, `[~]` running, `[x]` done, `[!]` stopped, `(todo: ...)` = the todo.md id; `(todo: pending)` = the
 todo.md entry is still to be written at the next pause.
 
-Last update: 2026-11-20 00:04 by the machine's clock (step ended: idea 174 BUILT and checked by the main session (56 tests, integrity OK, tool hash d8eeb4ef equals the pin; the exe was rebuilt once after the tool worker's report, same committed source, self-checks re-run clean); committed, pushed; its quick run WAITS until idea 175's tool worker has ended (no worker during a run); no run timing.)
+Last update: 2026-11-20 00:21 by the machine's clock (step ended: idea 174's quick run read (item 201): control steady; the GPU-bins arm 10 % below frustum culling but 10 % ABOVE winner 168's table arm (never a result); committed, pushed; FULL RUN of idea 174 starts now, ESTIMATE 20 MINUTES (flow projects 13), stopped at 30.)
 
 ## 1. Running now
 
@@ -57,7 +57,8 @@ Last update: 2026-11-20 00:04 by the machine's clock (step ended: idea 174 BUILT
 - [x] 173 step 1 FULL RUN 23:01-23:11 (10.1 min; estimate 15): usable; room for GPU bins: yes (item 196)
 - [x] 169 FULL RUN 22:52-22:58 (5.9 min; estimate 10): INCOMPLETE, control at 160 objects 0.32 % off; samples lengthened (item 196)
 - [x] 169 FULL RUN (repeat) 23:23-23:31 (7.9 min; estimate 15): PASS 3/3, valid, CLEAN, GRADUATED (item 198)
-- [~] **[->current<-]** RUNNING: no run. Workers for: the page of winner 169; idea 173 step 2 (the bin test in one GPU pass); the read-only pre-check of the combined idea (todo: page-169, variant-147-gpu-bins, after-scene-combine)
+- [x] 174 QUICK RUN 00:19-00:21 read (item 201): control steady; hardware valid
+- [~] **[->current<-]** RUNNING: idea 174 FULL RUN started about 00:21; ESTIMATE 20 MINUTES (stopped at 30); a pass that is slower than winner 168's table arm goes to the owner before any graduation; then idea 175's step 4 worker (todo: variant-147-gpu-bins, after-scene-combine)
 ### ORDER AFTER IDEA 168's RUN (owner's answers, multiple choice, 2026-11-19 20:48)
 
 - [x] a. DONE 20:55: 168 recorded and graduated; item 184 for the ten answers; rule written
