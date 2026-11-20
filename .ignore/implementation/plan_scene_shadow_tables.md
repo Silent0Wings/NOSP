@@ -206,3 +206,28 @@ build_169_tool: BUILT (last passing step 6). Caveats in the list below.
 - Tool sha256: exe 1aace8494d19b0b822519c03f4aa306b179fc357593c783f8529fa3dec465fdb; source 73806d4db6d4145e3f6688fe5d4f32f5e804311aa6bfb0d570376caccf181f88.
 - Scene-mode command line (the flow will need this): nosp_x169_scene_shadow_tables.exe --mode scene --scene <S*.scene.txt> --path <S*.path.txt> --meshes playground/169_scene_shadow_tables/configs/meshes_sun_tables.txt --sun AZ,EL [--sun-motion DEG] [--res 4096] --arms shadow_all,grp_frustum_tuned,grp_frustum_tuned_b,t_sun --frames N --warmup W --repeats R --order-seed S --out <csv> --stats-out <csv>
 - Not verified or missing: no timed result (none asked for); scene_selfcheck (166's, kept) not run; the table fill rate is above the plan's estimate; the flow, tests and estimate are not written; the fill check uses one random seed (169) and 200 directions; the hidden-by-other count is 0 for the one smoke sun, which may be a property of this layout and was not checked on S40 or S160; the S40 and S160 scenes were not run at all.
+
+## 13. Build status (2026-11-19, build wave: flow, tests, README)
+
+build_169: PARTLY BUILT (last passing item: the untimed stages). The flow is written; no timed run has been made.
+
+- Flow (`playground/169_scene_shadow_tables/scripts/run_flow.py`, with `flow_math.py`, `scene_layout.py`, `scene_text.py`,
+  `seeded.py` copied from winner 168): stages source, tables, tool, estimate, timing, score, summary. Sun directions are config
+  values; the seeded rule (python random.Random) is recomputed in the tests, not in the flow (rule 9 flags random in flow code).
+- Gate as declared in the config: one verdict unit per scene size (S10, S40, S160), the table arm t_sun, fixed sun, worst of the
+  three suns, the four criteria against shadow_all and grp_frustum_tuned; A/A limits from the config; holes reported only.
+- Runs: gated 9 (3 sizes x 3 suns, fixed sun, path mix_1 only sets the frame count); conditional 18 (moving sun, 0.1 and 1.0 deg per
+  frame). Full: 27 runs, 4 arms, 20 rounds with 5 warm-up, 128 / 32 / 8 frames per round at S10 / S40 / S160.
+- Quick: S10, seed 1337, the fixed sun and the 1.0 deg moving sun; 20 rounds with 5 warm-up (15 timed pairs per run, so the
+  A/A control has 15 pairs per run; no splitting was needed).
+- Untimed stages run in quick mode (`--only source`, `--only tables`, `--only tool`): all pins match; FILL_CHECK on all nine
+  meshes (wrongly dropped groups 9, 0, 2, 14, 12, 4, 23, 20, 9 of 72165, 161563, 36163, 251298, 238272, 244132, 345273,
+  498951, 357499 visible groups); SHADOW_ORDER_CHECK differing 0 at S10; MIXED_CHECK differing 0 and count_mismatch 0;
+  SHADOW_CHECK 0 differing texels for shadow_all and grp_frustum_tuned on the three suns (t_sun 0 as well).
+- Tests: 44 pass (`python -m pytest playground/169_scene_shadow_tables -q`), including a wiring test of the score and summary
+  stages on made-up rows written to a temporary folder (no result).
+- Static integrity: OK.
+- Not done: no timed run (quick or full), so no quick_rates.json, no estimate, no gate result. The tool's scene mode had not
+  been run in this wave; its CSV layout is checked only by the wiring test.
+- Open: the tool does not print the SCENE_MS line the flow of idea 168 parsed, and its scene CSV has no triangle count; the flow
+  uses the wall time minus the timed rounds for the fixed cost and checks the object count only.
