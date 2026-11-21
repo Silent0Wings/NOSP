@@ -30,7 +30,7 @@ REPO = Path(__file__).resolve().parents[2]
 CATALOG = REPO / "doc" / "ideas" / "catalog.json"
 OUT_JSON = REPO / "doc" / "ideas" / "lineage.json"
 OUT_MD = REPO / "doc" / "ideas" / "LINEAGE.md"
-MENTION = re.compile(r"\bideas?\s+(\d{1,3})(?:(?:\s*,\s*|\s+and\s+|\s*-\s*|\s+to\s+)(\d{1,3}))*", re.I)
+MENTION = re.compile(r"\b(?:ideas?|winners?)\s+(\d{1,3})(?:(?:\s*,\s*|\s+and\s+|\s*-\s*|\s+to\s+)(\d{1,3}))*", re.I)
 NUM = re.compile(r"\d{1,3}")
 
 
