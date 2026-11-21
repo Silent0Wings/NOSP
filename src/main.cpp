@@ -214,6 +214,9 @@ std::string LiveVerdict(bool hasBaseline, const nosp::features::FrameStats& cs, 
                         const char* baseName, Color& color) {
     color = GRAY;
     if (!hasBaseline) return "The chosen method is the plain pipeline itself: nothing to compare.";
+    // A counted winner (ray tracing, structure choice) wins on a counted cost, never on time: no time verdict.
+    if (cs.countedCost >= 0.0 && bs.countedCost > 0.0)
+        return "Its recorded gain is a counted cost, not time: see the 'Counted' line (no time verdict).";
     // A CPU-only feature (164: the tile light lists are built on the CPU) has no GPU time on either side: compare
     // the CPU time (decide) instead, and say so.
     const bool cpuOnly = cs.gpuUs < 0.0 && bs.gpuUs < 0.0 && cs.decideUs > 0.0 && bs.decideUs > 0.0;

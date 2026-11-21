@@ -535,9 +535,11 @@ void SplitClassifier56Feature::Submit() {
         rlEnableVertexArray(planeVao_);
         rlDrawVertexArray(0, static_cast<int>(planeData_.size() / kVertexFloats));
         rlDisableVertexArray();
-        rlDisableColorBlend();
     }
     rlDisableShader();
+    // raylib draws with alpha blending on by default (text glyphs need it): restore that state for the panel.
+    rlSetBlendMode(RL_BLEND_ALPHA);
+    rlEnableColorBlend();
 }
 
 bool SplitClassifier56Feature::BuildGpu(std::string& error) {
