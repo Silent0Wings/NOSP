@@ -125,7 +125,7 @@ A fundamental architectural reality governs real-time spatial acceleration evalu
         \sum_{t=1}^N \left( T_{\text{infer}}(t) + T_{\text{rebuild}}(t) + T_{\text{traverse}}(t) \right) \gg T_{\text{build\_base}} + \sum_{t=1}^N T_{\text{traverse\_base}}(t)
     \end{equation}
     \item \textbf{The Architectural Axiom:} A 1-run cached solution is inherently superior to an uncached $N$-run per-frame solution. Thus, learning-augmented partitioning is viable if and only if its inferences are \textbf{cached and amortized} across temporal and spatial camera windows.
-    \item \textbf{The Cached Solution (The Onion Gating Layer):} To eliminate this fundamental asymmetry, NOSP deploys \textbf{The Onion Solution (Idea 18)} and \textbf{Model 2 Learned LUTs (Idea 15)}. By caching partition validity within anisotropic angular tolerances and concentric radius shells, the engine achieves an $82\%+$ \textbf{CACHE HIT} rate ($0\,\mu\text{s}$ overhead, reusing the cached structure), restoring the $O(1)$ amortized cost profile of the baseline.
+    \item \textbf{The Cached Solution (The Onion Gating Layer):} To eliminate this fundamental asymmetry, NOSP deploys \textbf{The Onion Solution (Idea 18)} and \textbf{Model 2 Learned LUTs (Idea 15)}. By caching partition validity within anisotropic angular tolerances and concentric radius shells, the engine was meant to reach an $82\%+$ \textbf{CACHE HIT} rate; [not reproduced under the playground rules: idea 131's quick run gave hit rates 41/4/0\,\%; the cached-onion win is shown by ideas 125, 160 and 165 (2026-11-20)].
 \end{itemize}
 
 \newpage
@@ -172,7 +172,7 @@ NOSP organizes its learning-augmented partitioners into five distinct architectu
     Regression networks that predict continuous partitioner builder hyperparameters $\boldsymbol{\theta} = \{\text{CellSize}, \text{LeafCapacity}, \text{Bias}\}$ wrapped around deterministic C++ builders, executing in $6.37\,\mu\text{s}$ (Idea 16).
     
     \item \textbf{Category 5: Onion Validity Gating Layer (Operational Inference Optimization):}
-    Direction-aware 16-bin anisotropic polar radar gating $(r^*(\theta), \beta^*(\theta))$ calibrated with conformal quantile thresholds ($\rho \ge 0.97$). Bypasses over $82\%$ of runtime neural invocations during camera movement (Idea 18).
+    Direction-aware 16-bin anisotropic polar radar gating $(r^*(\theta), \beta^*(\theta))$ calibrated with conformal quantile thresholds ($\rho \ge 0.97$). Claimed to bypass over $82\%$ of runtime neural invocations during camera movement (Idea 18); not reproduced under the playground rules (idea 131: hit rates 41/4/0\,\%); see ideas 125, 160 and 165.
 \end{enumerate}
 
 \begin{figure}[H]

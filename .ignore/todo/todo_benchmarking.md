@@ -28,7 +28,7 @@
     - [x] `tracy-profiler-instrumentation`: Decorate critical execution sections with Tracy macros. — 6 call sites, 5 phase names, no phase nesting; live instrumentation proven via `nm` (`___tracy_emit_zone_begin` + per-site `__tracy_source_location`) in the ON build; `-Wall -Wextra` sweep of all zoned TUs: zero first-party diagnostics.
     - [x] `memory-usage-tracker`: Query and record heap usage of each data structure. — process peak working set + per-backend `MemoryUsage()`/node counts; tests: `metrics_collector` = 68 checks, 0 failures.
 
-- [ ] **automated-report-exporter** (REOPENED 2026-10-28 batch 28 by the mirror-consistency lint: todo.md is the live entry; see its batch-24 evidence for what is done and what stays open): Generate publication-ready CSV and Markdown performance comparison reports (Difficulty: Low, Effort: Low — `src/benchmark/ReportExporter.cpp`, `include/nosp/benchmark/ReportExporter.hpp`) — plan: `.ignore/implementation/plan_automated_report_exporter.md` (Stage 1, Item 1)
+- [x] **automated-report-exporter** (CLOSED 2026-11-20: owner: "Close as built, drop the one-command goal"; mirrors todo.md) (REOPENED 2026-10-28 batch 28 by the mirror-consistency lint: todo.md is the live entry; see its batch-24 evidence for what is done and what stays open): Generate publication-ready CSV and Markdown performance comparison reports (Difficulty: Low, Effort: Low — `src/benchmark/ReportExporter.cpp`, `include/nosp/benchmark/ReportExporter.hpp`) — plan: `.ignore/implementation/plan_automated_report_exporter.md` (Stage 1, Item 1)
   - **Targeted Goals:**
     - Export comprehensive benchmark summaries to `.ignore/benchmark_results/` in Markdown and CSV formats.
   - **Behaviors Implemented:**

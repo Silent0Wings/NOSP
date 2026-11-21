@@ -29,3 +29,4 @@ src
 tests
 tools
 winning_ideas       # frozen copies of graduated playground ideas (tools/docs/graduate_idea.py)
+.dsh                # the Babylon example pages under .dsh/artifacts/ (owner, 2026-11-20)
