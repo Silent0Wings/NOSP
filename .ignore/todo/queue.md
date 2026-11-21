@@ -11,7 +11,7 @@ will happen. The marker `[->current<-]` shows where the session is. Updated at e
 Status: `[ ]` waiting, `[~]` running, `[x]` done, `[!]` stopped, `(todo: ...)` = the todo.md id; `(todo: pending)` = the
 todo.md entry is still to be written at the next pause.
 
-Last update: 2026-11-21 05:56 by the machine's clock (step ended: the in-app RenderDoc hook fixed and tested (item 227); NEW STANDING RULE: screenshots of every run, checked by the main session; todo screenshots-every-run; committed, pushed.)
+Last update: 2026-11-21 06:19 by the machine's clock (step ended: screenshot check built into the run queue (item 228); committed, pushed. Nothing running.)
 
 ## 1. Running now
 
@@ -66,7 +66,7 @@ Last update: 2026-11-21 05:56 by the machine's clock (step ended: the in-app Ren
 - [x] page for winner 175 DONE 22:24 (item 221)
 - [x] collector test mesh paths DONE 22:42 (item 222)
 - **[->current<-]** GOAL DONE 23:07. Nothing running. The owner's two hands-on items are parked on `.ignore/todo/owner_checklist.md`. Known: idea 58's test fails on winner 56's 'older code' mark (owner: leave it, 58 at rest).
-- [ ] NEXT: build the owner's screenshot rule into the run queue (todo: screenshots-every-run)
+- [x] DONE 06:19: screenshot check built into the run queue (item 228) (todo: screenshots-every-run)
 - WAITS FOR OWNER: the snapshot review sitting (his hands-on item; parked on `.ignore/todo/owner_checklist.md`, item 224)
 - [x] RenderDoc checklist DONE 2026-11-21 05:49 (item 226); the in-app hook fix waits for the owner's OK (todo: renderdoc-hook-api-table)
 - AT REST: idea 58's test `cwc_flow_py` fails on winner 56's 'older code' mark; owner: "Leave it, 58 is at rest" (item 223); a known failure of the full suite, not of the goal's closing checks
