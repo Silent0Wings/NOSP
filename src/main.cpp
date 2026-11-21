@@ -262,8 +262,19 @@ int RunWinners(const std::string& sceneName, const std::string& pathName, const 
         std::fprintf(stderr, "[NOSP] %s\n", error.c_str());
         return 3;
     }
+    // --feature ID: the runnable winner to draw (plain = the baseline); see SceneFeature.hpp. Created first: an
+    // own-scene feature (batch 2: one mesh, a ray set, a light grid) loads its own scene and plays its own path,
+    // so the nine-mesh scene and the plain baseline are skipped for it.
+    std::unique_ptr<nosp::features::SceneFeature> feature = nosp::features::MakeFeature(featureId);
+    if (!feature) {
+        std::fprintf(stderr, "[NOSP] unknown --feature %s; known:", featureId.c_str());
+        for (const auto& f : nosp::features::FeatureList()) std::fprintf(stderr, " %s", f.id.c_str());
+        std::fprintf(stderr, "\n");
+        return 2;
+    }
+    const bool ownScene = feature->OwnScene();
     nosp::scene::WinnerScene scene;
-    if (!nosp::scene::LoadWinnerScene(sceneName, scene, error)) {
+    if (!ownScene && !nosp::scene::LoadWinnerScene(sceneName, scene, error)) {
         std::fprintf(stderr, "[NOSP] scene %s: %s\n", sceneName.c_str(), error.c_str());
         return 3;
     }
@@ -274,14 +285,6 @@ int RunWinners(const std::string& sceneName, const std::string& pathName, const 
                     m.grouped.TriangleCount(), m.groupCount, m.loadMs);
     }
     const auto u0 = std::chrono::steady_clock::now();
-    // --feature ID: the runnable winner to draw (plain = the baseline); see SceneFeature.hpp.
-    std::unique_ptr<nosp::features::SceneFeature> feature = nosp::features::MakeFeature(featureId);
-    if (!feature) {
-        std::fprintf(stderr, "[NOSP] unknown --feature %s; known:", featureId.c_str());
-        for (const auto& f : nosp::features::FeatureList()) std::fprintf(stderr, " %s", f.id.c_str());
-        std::fprintf(stderr, "\n");
-        return 2;
-    }
     const auto progress = [](std::string_view label, float fraction) {
         std::printf("[NOSP] loading: %.*s (%.0f %%)\n", static_cast<int>(label.size()), label.data(), fraction * 100.0f);
     };
@@ -296,7 +299,7 @@ int RunWinners(const std::string& sceneName, const std::string& pathName, const 
     // The baseline the panel compares with live: the plain pipeline, its own instance, drawn each frame on the same
     // camera into an off-screen texture (not shown). Not loaded when the chosen feature is the plain pipeline.
     std::unique_ptr<nosp::features::SceneFeature> plain;
-    if (featureId != "plain") {
+    if (featureId != "plain" && !ownScene) {
         plain = nosp::features::MakeFeature("plain");
         if (!plain || !plain->Load(scene, error, progress)) {
             std::fprintf(stderr, "[NOSP] plain baseline: %s\n", error.c_str());
@@ -305,8 +308,24 @@ int RunWinners(const std::string& sceneName, const std::string& pathName, const 
     }
     const std::string gpuName = GpuRendererName();
 
-    Camera3D camera = nosp::features::PlainPipeline::PathCamera(path[0]);
-    bool freeCamera = false;
+    // Own-scene features play their own recorded path (CameraAt); 0 frames = free camera only.
+    const std::size_t ownFrames = ownScene ? feature->OwnPathLength() : 0;
+    const auto cameraOfFrame = [&](std::size_t f) {
+        Camera3D c{};
+        if (ownScene) {
+            if (ownFrames > 0 && feature->CameraAt(f % ownFrames, c)) return c;
+            c.position = Vector3{ 3.0f, 2.0f, 3.0f };
+            c.target = Vector3{ 0.0f, 0.0f, 0.0f };
+            c.up = Vector3{ 0.0f, 1.0f, 0.0f };
+            c.fovy = 45.0f;
+            c.projection = CAMERA_PERSPECTIVE;
+            return c;
+        }
+        return nosp::features::PlainPipeline::PathCamera(path[f % path.size()]);
+    };
+    const std::size_t pathLength = ownScene ? std::max<std::size_t>(ownFrames, 1) : path.size();
+    Camera3D camera = cameraOfFrame(0);
+    bool freeCamera = ownScene && ownFrames == 0;
     std::size_t pathFrame = 0;
     int frame = 0;
     RenderTexture2D plainTarget{};
@@ -316,8 +335,8 @@ int RunWinners(const std::string& sceneName, const std::string& pathName, const 
         if (freeCamera) {
             UpdateCamera(&camera, CAMERA_FREE);
         } else {
-            camera = nosp::features::PlainPipeline::PathCamera(path[pathFrame]);
-            pathFrame = (pathFrame + 1) % path.size();
+            camera = cameraOfFrame(pathFrame);
+            pathFrame = (pathFrame + 1) % pathLength;
         }
         const int screenW = std::max(1, GetScreenWidth());
         const int screenH = std::max(1, GetScreenHeight());

@@ -8,6 +8,7 @@
 #include "raylib.h"
 
 #include <cstdio>
+#include <cstdlib>
 #include <string>
 
 namespace nosp::features {
@@ -30,7 +31,15 @@ public:
     bool Load(const scene::WinnerScene& /*scene*/, std::string& error, const ProgressFn& progress) override {
         stats_ = FrameStats{};
         baseline_ = FrameStats{};
-        mesh_ = 0;
+        // Smoke runs choose the mode and the mesh from the environment (the app has no other switch for them):
+        // NOSP_149_MODE = V1 | V2 | V3 | V4 | 165, NOSP_149_MESH = 0..8 (default V3, mesh 0 = T100k_1).
+        if (const char* m = std::getenv("NOSP_149_MODE")) {
+            const std::string want = m;
+            for (int k = 0; k < kGpuVisModeCount; ++k) {
+                if (want == ModeTag(static_cast<GpuVisMode>(k))) core_.SetMode(static_cast<GpuVisMode>(k));
+            }
+        }
+        if (const char* mesh = std::getenv("NOSP_149_MESH")) mesh_ = std::atoi(mesh);
         if (!core_.Load(mesh_, error, progress)) return false;
         RefreshTitle();
         return true;
@@ -43,7 +52,14 @@ public:
     std::size_t OwnPathLength() const noexcept override { return core_.PathLength(); }
     bool CameraAt(std::size_t frame, Camera3D& out) const noexcept override { return core_.CameraAt(frame, out); }
 
-    void Decide(const Camera3D& camera, float aspect) override {
+    void Decide(const Camera3D& incoming, float aspect) override {
+        // Smoke runs only (NOSP_149_OWN_PATH=1): the feature drives its own recorded path, whatever camera the caller
+        // passes (the app's smoke runs play the scene's camera, which is not this feature's path).
+        Camera3D camera = incoming;
+        if (std::getenv("NOSP_149_OWN_PATH") != nullptr && core_.PathLength() > 0) {
+            CameraAt(ownFrame_ % core_.PathLength(), camera);
+            ++ownFrame_;
+        }
         if (IsKeyPressed(KEY_M)) {
             core_.SetMode(static_cast<GpuVisMode>((static_cast<int>(core_.Mode()) + 1) % kGpuVisModeCount));
             RefreshTitle();
@@ -82,12 +98,24 @@ public:
     const char* OwnBaselineName() const noexcept override { return "the whole mesh, one draw"; }
 
 private:
+    static const char* ModeTag(GpuVisMode m) {
+        switch (m) {
+        case GpuVisMode::V1: return "V1";
+        case GpuVisMode::V2: return "V2";
+        case GpuVisMode::V3: return "V3";
+        case GpuVisMode::V4: return "V4";
+        case GpuVisMode::Onion165: return "165";
+        }
+        return "?";
+    }
+
     void RefreshTitle() {
         title_ = std::string("149 GPU visibility: ") + GpuVisModeName(core_.Mode()) + ", " + GpuVisibility149::MeshName(mesh_);
     }
 
     GpuVisibility149 core_;
     int mesh_ = 0;
+    std::size_t ownFrame_ = 0;
     std::string title_ = "149 GPU visibility";
     FrameStats stats_{};
     FrameStats baseline_{};

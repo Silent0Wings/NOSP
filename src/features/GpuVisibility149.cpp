@@ -1243,6 +1243,11 @@ struct GpuVisibility149::Impl {
         }
         ClearTarget();
         DrawList(c, dec.listSlot);
+    }
+
+    /// The panel's counts for this frame: a copy of the counter words into the ring. It runs after the timed query,
+    /// as the baseline has no such copy (instrumentation, not part of the method); the counts are read a few frames late.
+    void CountFrame(const Decision& dec) {
         const std::uint32_t slot = static_cast<std::uint32_t>(submitted % kRing);
         rlBindShaderBuffer(counterBuf, 0);
         rlBindShaderBuffer(ringBuf[slot], 1);
@@ -1554,6 +1559,7 @@ void GpuVisibility149::Submit() {
     s.timer.Begin();
     s.RunMethod(s.d, s.cur);
     s.timer.End();
+    s.CountFrame(s.d);
     s.ReadLagged();
 
     // The picture into the bound framebuffer (outside the timed query: every mode pays it alike).
