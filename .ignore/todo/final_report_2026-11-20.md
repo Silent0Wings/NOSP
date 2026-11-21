@@ -10,8 +10,9 @@ todo drift check, 290 run-queue tests, the winners test and all 111 lints. Nothi
 
 ## Waiting for the owner (nothing else is open)
 
-1. A free machine for idea 175 (the scene winners in one shaded frame: built and checked, not run) and for building and
-   running the two fixed tests. He holds the machine; timed runs are on hold by his word.
+1. DONE after the close, on his word "Yes, run 175": idea 175 PASS 2/2, clean, GRADUATED (24 winners; caches + sun table 30 %
+   faster than the plain pipeline), its page built; the fixed tests built and passing from any folder; the full suite 393 of 395
+   (two older failures, in the inbox).
 2. The report exporter's one-command goal (no preference given yet).
 3. Two more lines of the project report that repeat the 82 % onion claim (the three he approved are corrected).
 4. The snapshot review sitting and the RenderDoc checklist.
@@ -129,3 +130,10 @@ main session (no console errors, phone width); the switches and sliders were tri
 - Six pages added while timed runs were on hold (the scene-test overview, the harness, the GPU bins, the 167 lesson, the jumpy camera, rays in the scene).
 
 **Still waiting for the owner:** a free machine for idea 175's runs and the two fixed tests; the report exporter question; the two report lines; the snapshot sitting; the RenderDoc checklist.
+
+## Addendum, 2026-11-20 22:42: after the owner freed the machine
+
+- Idea 175 (winners 171 and 169 together in one shaded frame): full run PASS 2/2, clean, graduated. The caches with the sun table make the whole frame 30 % faster than the plain pipeline at 10, 40 and 160 objects, 12 to 15 % faster than the sun table alone and 20 to 23 % faster than the caches alone. Limit: the shadow bias is untuned (the same for every arm). 24 winners.
+- The two flaky tests and 31 more checks with the same path fault are fixed in the test file and pass from any folder (370 checks, 0 failures).
+- Full build and test suite: 393 of 395 pass; the two failures are older and in the owner's inbox.
+- Waiting for the owner: the report exporter question, two report lines, the two old test failures, the snapshot sitting, the RenderDoc checklist.

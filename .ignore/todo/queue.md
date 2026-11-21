@@ -11,7 +11,7 @@ will happen. The marker `[->current<-]` shows where the session is. Updated at e
 Status: `[ ]` waiting, `[~]` running, `[x]` done, `[!]` stopped, `(todo: ...)` = the todo.md id; `(todo: pending)` = the
 todo.md entry is still to be written at the next pause.
 
-Last update: 2026-11-20 22:24 by the machine's clock (step ended: page for winner 175 built, browser-checked, linked (item 221); committed, pushed; one worker out: the remaining mesh paths of the collector test (test file only); nothing timed.)
+Last update: 2026-11-20 22:42 by the machine's clock (STATE: every queue item is run, at rest, or waiting for the owner. Idea 175 graduated (24 winners), its page built; the fixed tests pass from any folder; the full suite passes 393 of 395, the two failures are older and in the inbox. Nothing running.)
 
 ## 1. Running now
 
@@ -64,7 +64,8 @@ Last update: 2026-11-20 22:24 by the machine's clock (step ended: page for winne
 - [x] 175 QUICK RUN 21:14-21:17 read (item 217): control steady; hardware valid
 - [x] 175 FULL RUN 21:21-22:12 (50.8 min; estimate 75): PASS 2/2, valid, CLEAN, GRADUATED (item 219)
 - [x] page for winner 175 DONE 22:24 (item 221)
-- [~] **[->current<-]** worker: the remaining mesh paths of the collector test, then rebuild and run it both ways (todo: collector-test-mesh-path)
+- [x] collector test mesh paths DONE 22:42 (item 222)
+- **[->current<-]** NOTHING RUNNING. Waits for owner: inbox items report-exporter-one-command, repport-lines-128-175, suite-two-old-failures; the snapshot sitting; the RenderDoc checklist.
 - [x] NEXT 2: DONE 04:56: the gate-v2 back-test moves no verdict (item 216)
 - [x] NEXT 3: DONE 04:56: three approved places corrected; two more lines asked of the owner (inbox repport-lines-128-175)
 - [x] NEXT 4: DONE 04:56: filled from the recorded tables (item 216)

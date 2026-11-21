@@ -55,3 +55,11 @@ Still proves: the CLI happy path (`--views 4`, schema-valid output, provenance) 
 ## Todo text for the main session
 
 `test-suite-load-flakiness`: the budget assertion was already report-only in HEAD; comments corrected and `<algorithm>` added (split builder). The batch collector CLI probe no longer uses cwd-relative names (argv[0] sibling fallback; CMake env var unchanged). Compile and ctest pending the owner's word.
+
+## 3. Follow-up: `test_batch_data_collector.cpp` data paths independent of the current directory
+
+Problem: run from a folder other than the repository root, the test reported `Checks: 258, Failures: 31` (bunny not found). `nosp::render::ResolveBunnyAssetPath` / `LoadBunnyMesh` / `ResolveAssetPath` walk up from the current directory when no start directory is given.
+
+Fix (test file only): new `RepoRootDir()` derives the repository root from `__FILE__` (three levels up), accepted only if the bunny resolves from it; otherwise empty, which keeps the old walk-up from the current directory. It is passed as the start directory to every resolver call (4 sites). `shellCmd` in `TestCliSmoke` now prefixes `cd /d <root> &&`, so `nosp_datagen` (which also walks up from its cwd) finds its default mesh. No assertion changed. CMake untouched.
+
+Verified: build exit 0; ctest `batch_data_collector` passed (55.06 s); from `/c` with `NOSP_DATAGEN_EXE` set: `Checks: 370, Failures: 0`.

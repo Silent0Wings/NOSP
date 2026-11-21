@@ -142,6 +142,8 @@ Format of an entry: `- [ ] **id** (date): facts. Options: (a) ... (b) ... Recomm
 
 - [ ] **repport-lines-128-175** (2026-11-20 04:56, waits for owner). In doc/repport/repport_1.tex the three places you approved are corrected; two more lines speak of the onion gating as working ('over 82 %' at line 175, the introduction at line 128). Options: (a) correct them the same way (recommended); (b) leave them.
 
+- [ ] **suite-two-old-failures** (2026-11-20 22:42, waits for owner). The full test suite passes 393 of 395. The two failures predate today's work: (1) `root_hygiene_lint` says the tracked folder `.dsh` (the pages, tracked since 2026-10-02) is a loose root entry. Options: (a) add `.dsh` to `tests/lint/root_allowlist.txt` (recommended: the pages folder is where you asked the pages to live); (b) move the pages under a sanctioned folder. (2) `cwc_flow_py` (idea 58's test) stops because winner 56's verdict is marked 'from older code' since the shared code changed on 2026-11-16. Options: (a) leave it, idea 58 is a recorded fail at rest (recommended); (b) re-verify winner 56's verdict against today's shared code (it is frozen: only with your word).
+
 ## Answered
 
 - [x] **rest-or-keep-150-154** (2026-11-18): quick re-runs on the real mesh T100k_1, quiet machine, valid hardware
