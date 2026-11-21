@@ -81,6 +81,51 @@ RecordedResult RecordedFor(std::string_view id) noexcept {
         return { "speed, large scenes only",
                  "Recorded: 10 / 22 / 24 % faster than per-object frustum culling at 10 / 40 / 160 objects; against "
                  "168 alone 12 % slower at 10, level at 40, 5 % faster at 160 (items 203, 204)." };
+    // Batch 2 (2026-11-21): sentences from each unit's checked report and its winner's records.
+    if (id == "145")
+        return { "speed",
+                 "Recorded: 145 is 15.5 to 28.6 % faster than drawing the whole mesh (holes accepted by the owner); 147 "
+                 "is 18.2 to 33.4 % faster with frame = max(GPU, CPU), but 29 to 52 % slower with GPU and CPU time added." };
+    if (id == "149")
+        return { "speed",
+                 "Recorded: V3 (149) is 36.5 / 37.2 / 51.8 % faster than the whole mesh at T100k / T250k / T500k; V2 (160) "
+                 "15.4 / 28.9 / 44.5 %; 165 40 to 52 % (its hardware record was invalid)." };
+    if (id == "125")
+        return { "speed (unearned)",
+                 "Recorded: 13 to 25 % faster than the whole mesh, counting the CPU work; unearned, because a constant mask "
+                 "is faster still." };
+    if (id == "146")
+        return { "speed (shadow pass)",
+                 "Recorded: 48.7 to 54.7 % faster than a scalar flat frustum test (a weak baseline); 162: 32.7 / 38.7 / "
+                 "46.3 % faster than the tuned AVX2 test." };
+    if (id == "164")
+        return { "speed (CPU list build, unearned)",
+                 "Recorded: 42 to 44 % faster than the binned build and 87 % faster than no tiling; its lists hold 3.6 to "
+                 "3.8 times the exact pairs, so the pass is unearned." };
+    if (id == "09")
+        return { "counted cost, not time",
+                 "Recorded: about 6.5 % cheaper than the longest-axis tree (ratio 0.932 to 0.939, confirmed by idea 59); "
+                 "its inference missed the 200 us budget." };
+    if (id == "47")
+        return { "counted cost, not time (loses to SAH)",
+                 "Recorded: about 1 % MORE than the binned SAH tree (ratio 1.010 to 1.011, confirmed by idea 61): better "
+                 "than the plain heuristic, not better than SAH." };
+    if (id == "56")
+        return { "counted cost, not time",
+                 "Recorded: 0.2 to 0.5 % cheaper than SAH on 972 unseen directions (0.9946 to 0.9977); idea 62 confirms it "
+                 "on re-jittered rays; not faster when timed (idea 58)." };
+    if (id == "75")
+        return { "counted cost; timed walk (81)",
+                 "Recorded: 1.5 to 15.5 % less counted cost than the default SAH tree on 9 meshes (bunny 0.974); 81 timed "
+                 "the walk 1.4 to 87 % faster than SAH on 26 meshes, leaving out the kNN lookup and the 153 prebuilt trees." };
+    if (id == "157")
+        return { "counted cost, not time",
+                 "Recorded: split cost 0.9 % below axis-aligned SAH and 3.9 % below PCA on every seed; decision 1.5 us "
+                 "mean, 2.0 us at p99 on the CPU." };
+    if (id == "14")
+        return { "counted cost, not time (in-sample)",
+                 "Recorded: per view, the cheapest structure costs 5.69 % less counted work than tinybvh alone (in-sample: "
+                 "chosen and scored on the same grid); timed, the choice gains nothing." };
     return {};
 }
 
