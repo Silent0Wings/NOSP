@@ -66,6 +66,9 @@ Last update: 2026-11-20 23:07 by the machine's clock (GOAL DONE: every queue ite
 - [x] page for winner 175 DONE 22:24 (item 221)
 - [x] collector test mesh paths DONE 22:42 (item 222)
 - **[->current<-]** GOAL DONE 23:07. Nothing running. The owner's two hands-on items are parked on `.ignore/todo/owner_checklist.md`. Known: idea 58's test fails on winner 56's 'older code' mark (owner: leave it, 58 at rest).
+- WAITS FOR OWNER: the snapshot review sitting (his hands-on item; parked on `.ignore/todo/owner_checklist.md`, item 224)
+- WAITS FOR OWNER: the RenderDoc checklist (his hands-on item; parked on `.ignore/todo/owner_checklist.md`, item 224)
+- AT REST: idea 58's test `cwc_flow_py` fails on winner 56's 'older code' mark; owner: "Leave it, 58 is at rest" (item 223); a known failure of the full suite, not of the goal's closing checks
 - [x] NEXT 2: DONE 04:56: the gate-v2 back-test moves no verdict (item 216)
 - [x] NEXT 3: DONE 04:56: three approved places corrected; two more lines asked of the owner (inbox repport-lines-128-175)
 - [x] NEXT 4: DONE 04:56: filled from the recorded tables (item 216)
