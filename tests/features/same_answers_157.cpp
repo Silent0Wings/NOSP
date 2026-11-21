@@ -175,7 +175,7 @@ int main() {
         const float* w = winnerOutputs.data() + 46 * r;
         for (int i = 0; i < g::kClasses; ++i) maxLogit = std::max(maxLogit, std::fabs(double(oa.logits[i]) - w[i]));
         if (oa.cls == winnerCls[r]) {
-            for (int b = 0; b < weights.bins; ++b)
+            for (int b = 0; b < static_cast<int>(weights.bins); ++b)
                 maxBin = std::max(maxBin, std::fabs(double(oa.binRow[b]) - w[g::kClasses + b]));
         }
         if (oa.cls != winnerCls[r] || oa.bin != winnerBin[r]) {
