@@ -17,22 +17,38 @@ namespace {
 // Standard RenderDoc In-Application API version 1.5.0 function pointer table
 typedef int (*pRENDERDOC_GetAPI)(int version, void** outAPIPointers);
 
+// Layout copied member for member from RenderDoc's official renderdoc_app.h (RENDERDOC_API_1_7_0, which every 1.x
+// version shares up to its own last member). The order matters: the table is read by position. The previous version
+// of this struct left out nine members (SetCaptureOptionU32 ... UnloadCrashHandler), so TriggerCapture called the
+// wrong function and F9 wrote no capture (found 2026-11-21 under RenderDoc 1.47). Members this hook never calls are
+// kept as untyped slots so the positions stay right.
 struct RENDERDOC_API_1_5_0 {
     void (*GetAPIVersion)(int* major, int* minor, int* patch);
+    void* SetCaptureOptionU32;
+    void* SetCaptureOptionF32;
+    void* GetCaptureOptionU32;
+    void* GetCaptureOptionF32;
+    void* SetFocusToggleKeys;
+    void* SetCaptureKeys;
+    void* GetOverlayBits;
+    void* MaskOverlayBits;
+    void* Shutdown;
+    void* UnloadCrashHandler;
     void (*SetCaptureFilePathTemplate)(const char* v);
     const char* (*GetCaptureFilePathTemplate)();
-    int (*GetNumCaptures)();
+    uint32_t (*GetNumCaptures)();
     uint32_t (*GetCapture)(uint32_t idx, char* filename, uint32_t* pathlength, uint64_t* timestamp);
     void (*TriggerCapture)();
-    uint32_t (*IsRemoteAccessConnected)();
+    uint32_t (*IsTargetControlConnected)();
     uint32_t (*LaunchReplayUI)(uint32_t connectTargetControl, const char* cmdline);
-    void (*UnloadCrashHandler)();
-    void (*SetCaptureTitle)(const char* title);
     void (*SetActiveWindow)(void* device, void* wndHandle);
     void (*StartFrameCapture)(void* device, void* wndHandle);
     uint32_t (*IsFrameCapturing)();
     uint32_t (*EndFrameCapture)(void* device, void* wndHandle);
     uint32_t (*TriggerMultiFrameCapture)(uint32_t numFrames);
+    void* SetCaptureFileComments;
+    void* DiscardFrameCapture;
+    void* ShowReplayUI;
 };
 
 constexpr int eRENDERDOC_API_Version_1_5_0 = 10500;
