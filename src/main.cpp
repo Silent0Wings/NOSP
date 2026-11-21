@@ -10,6 +10,9 @@
 #include "nosp/render/InstancedRenderer.hpp"
 #include "nosp/render/MeshAsset.hpp"
 #include "nosp/render/gl/GlApi.hpp"
+#include "nosp/features/PlainPipeline.hpp"
+#include "nosp/scene/WinnerScene.hpp"
+#include "rlgl.h"
 #include <algorithm>
 #include <chrono>
 #include <cmath>
@@ -175,6 +178,109 @@ Camera3D MakeHomeCamera(const LoadedScene& scene) {
     camera.projection = CAMERA_PERSPECTIVE;
     return camera;
 }
+
+// The GPU's name (GL_RENDERER), for the panel: glGetString is the one call the panel needs that
+// neither rlgl nor gl::Api exposes.
+std::string GpuRendererName() {
+    using GetStringFn = const unsigned char* (*)(unsigned int);
+    const auto getString = reinterpret_cast<GetStringFn>(rlGetProcAddress("glGetString"));
+    const unsigned char* s = getString != nullptr ? getString(0x1F01) : nullptr;
+    return s != nullptr ? std::string(reinterpret_cast<const char*>(s)) : std::string("unknown");
+}
+
+// --winners S10|S40|S160 [--path mix_1]: the real nine-mesh scene of the scene winners, drawn with
+// the plain pipeline (their obj_frustum baseline). The camera follows the recorded path, looping;
+// [C] toggles a free camera. plan_app_runnable_winners.md step 2 (the menu is step 2b).
+int RunWinners(const std::string& sceneName, const std::string& pathName, int smokeFrames, bool glReady,
+               const std::string& glError) {
+    if (!glReady) {
+        std::fprintf(stderr, "[NOSP] --winners needs the OpenGL 4.3 helpers: %s\n", glError.c_str());
+        return 5;
+    }
+    BeginDrawing();
+    ClearBackground(Color{ 18, 20, 24, 255 });
+    DrawText(TextFormat("Loading scene %s (nine meshes, groups, GPU buffers) ...", sceneName.c_str()), 40, 40, 20,
+             RAYWHITE);
+    EndDrawing();
+
+    std::string error;
+    std::vector<nosp::scene::PathFrame> path;
+    if (!nosp::scene::ReadCameraPath(nosp::scene::CameraPathFilePath(sceneName, pathName), path, error)) {
+        std::fprintf(stderr, "[NOSP] %s\n", error.c_str());
+        return 3;
+    }
+    nosp::scene::WinnerScene scene;
+    if (!nosp::scene::LoadWinnerScene(sceneName, scene, error)) {
+        std::fprintf(stderr, "[NOSP] scene %s: %s\n", sceneName.c_str(), error.c_str());
+        return 3;
+    }
+    std::size_t sceneTris = 0;
+    for (const auto& o : scene.file.objects) sceneTris += scene.meshes[o.mesh].grouped.TriangleCount();
+    for (const auto& m : scene.meshes) {
+        std::printf("[NOSP] mesh %s: %zu triangles, %zu groups, %.0f ms\n", m.path.c_str(),
+                    m.grouped.TriangleCount(), m.groupCount, m.loadMs);
+    }
+    const auto u0 = std::chrono::steady_clock::now();
+    nosp::features::PlainPipeline plain;
+    if (!plain.Load(scene, error)) {
+        std::fprintf(stderr, "[NOSP] plain pipeline: %s\n", error.c_str());
+        return 4;
+    }
+    const double uploadMs = std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - u0).count();
+    std::printf("[NOSP] scene %s: %zu objects, %zu triangles; meshes loaded in %.0f ms, GPU upload %.0f ms; path %s "
+                "(%zu frames)\n", sceneName.c_str(), scene.file.objects.size(), sceneTris, scene.loadMs, uploadMs,
+                pathName.c_str(), path.size());
+    const std::string gpuName = GpuRendererName();
+
+    Camera3D camera = nosp::features::PlainPipeline::PathCamera(path[0]);
+    bool freeCamera = false;
+    std::size_t pathFrame = 0;
+    int frame = 0;
+    while (!WindowShouldClose()) {
+        if (IsKeyPressed(KEY_C)) freeCamera = !freeCamera;
+        if (freeCamera) {
+            UpdateCamera(&camera, CAMERA_FREE);
+        } else {
+            camera = nosp::features::PlainPipeline::PathCamera(path[pathFrame]);
+            pathFrame = (pathFrame + 1) % path.size();
+        }
+        const float aspect = static_cast<float>(GetScreenWidth()) / static_cast<float>(std::max(1, GetScreenHeight()));
+
+        plain.Decide(camera, aspect);
+        BeginDrawing();
+        ClearBackground(Color{ 18, 20, 24, 255 });
+        plain.Submit();
+
+        const auto& st = plain.Stats();
+        DrawRectangle(20, 20, 600, 200, Color{ 28, 32, 40, 230 });
+        DrawRectangleLines(20, 20, 600, 200, Color{ 60, 68, 85, 255 });
+        DrawText(TextFormat("Scene %s (scene winners' nine meshes) | path %s", sceneName.c_str(), pathName.c_str()), 35,
+                 32, 16, RAYWHITE);
+        DrawText(TextFormat("Pipeline: %s", nosp::features::PlainPipeline::Name()), 35, 56, 14, ORANGE);
+        DrawText(TextFormat("Objects kept: %zu of %zu | groups drawn: %zu", st.objectsKept, st.objectsTotal,
+                            st.groupsDrawn), 35, 78, 14, WHITE);
+        DrawText(TextFormat("Triangles drawn: %llu of %zu", static_cast<unsigned long long>(st.trianglesDrawn),
+                            sceneTris), 35, 100, 14, WHITE);
+        DrawText(TextFormat("CPU decide: %.1f us | GPU: %s", st.decideUs,
+                            st.gpuUs >= 0.0 ? TextFormat("%.0f us", st.gpuUs) : "pending"), 35, 122, 14, SKYBLUE);
+        DrawText(TextFormat("Renderer: %s | FPS %i", gpuName.c_str(), GetFPS()), 35, 144, 14, LIGHTGRAY);
+        DrawText(TextFormat("Camera: %s | load %.1f s", freeCamera ? "free" : TextFormat("path frame %zu", pathFrame),
+                            scene.loadMs / 1000.0), 35, 166, 14, GREEN);
+        DrawText("[C] free / path camera   [Esc] quit   Shown, not recorded.", 35, 192, 12, GRAY);
+        EndDrawing();
+
+        if (smokeFrames > 0 && ++frame >= smokeFrames) break;
+    }
+    if (smokeFrames > 0) {
+        const auto& st = plain.Stats();
+        std::printf("[NOSP] smoke: winners scene %s, path %s, last frame kept %zu of %zu objects, %zu groups, %llu "
+                    "triangles, decide %.1f us, GPU %.0f us\n", sceneName.c_str(), pathName.c_str(), st.objectsKept,
+                    st.objectsTotal, st.groupsDrawn, static_cast<unsigned long long>(st.trianglesDrawn), st.decideUs,
+                    st.gpuUs);
+    }
+    plain.Unload();
+    return 0;
+}
 } // namespace
 
 int main(int argc, char** argv) {
@@ -183,10 +289,14 @@ int main(int argc, char** argv) {
     int smokeFrames = 0; // --smoke N: draw N frames, then exit 0 (headless-friendly CI gate)
     std::string sceneId; // --scenario ID: start on this scene (default: the first)
     std::string backendName; // --backend NAME: start on this registry backend (default: the first)
+    std::string winnersScene; // --winners S10|S40|S160: the scene winners' scene, plain pipeline
+    std::string winnersPath = "mix_1"; // --path NAME: its recorded camera path
     for (int i = 1; i + 1 < argc; ++i) {
         if (std::strcmp(argv[i], "--smoke") == 0) smokeFrames = std::atoi(argv[i + 1]);
         if (std::strcmp(argv[i], "--scenario") == 0) sceneId = argv[i + 1];
         if (std::strcmp(argv[i], "--backend") == 0) backendName = argv[i + 1];
+        if (std::strcmp(argv[i], "--winners") == 0) winnersScene = argv[i + 1];
+        if (std::strcmp(argv[i], "--path") == 0) winnersPath = argv[i + 1];
     }
 
     constexpr int screenWidth = 1280;
@@ -213,6 +323,14 @@ int main(int argc, char** argv) {
         std::printf("[NOSP] OpenGL 4.3 helpers loaded (indirect draws, barriers, GPU timers).\n");
     } else {
         std::printf("[NOSP] OpenGL 4.3 helpers unavailable: %s\n", glError.c_str());
+    }
+
+    if (!winnersScene.empty()) {
+        const int rc = RunWinners(winnersScene, winnersPath, smokeFrames, glReady, glError);
+        rdocHook.Shutdown();
+        CloseWindow();
+        if (rc == 0 && smokeFrames > 0) std::printf("SMOKE OK\n");
+        return rc;
     }
 
     // Backend names come from the registry, never from literals here.
