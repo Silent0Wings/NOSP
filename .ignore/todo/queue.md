@@ -71,15 +71,15 @@ Last update: 2026-11-21 08:40 by the machine's clock (step 1 running: full build
 - [x] CLOSED 08:24: scene tools save their own frames, superseded (item 230) (todo: tools-save-own-frames)
 ### PHASE 2026-11-21: runnable winners in the app (item 230)
 - [x] plan approved 08:34 (item 231) (todo: app-runnable-winners)
-- [~] **[->current<-]** step 1: engine OpenGL 4.3 + GL plumbing in src/render/gl; full suite (todo: app-runnable-winners)
-- [ ] step 2: scene (nine meshes, groups, layout, camera paths) + plain pipeline; pictures
-- [ ] step 2b: GUI with raygui: entry menu -> scene options -> loading screen -> running scene, Esc back (item 232)
-- [ ] step 3: 168 stored tables + side-by-side panel
-- [ ] step 4: 171 visibility caches
-- [ ] step 5: 169 sun shadow table + shading
-- [ ] step 6: 175 combined
-- [ ] step 7: 174 GPU bins
-- [ ] step 8: record, todo/queue ticked
+- [~] **[->current<-]** step 1: engine OpenGL 4.3 + GL plumbing in src/render/gl; full suite (todo: winners-s1-gl43)
+- [ ] step 2: scene (nine meshes, groups, layout, camera paths) + plain pipeline; pictures (todo: winners-s2-scene)
+- [ ] step 2b: GUI with raygui: entry menu -> scene options -> loading screen -> running scene, Esc back (item 232) (todo: winners-s2b-gui)
+- [ ] step 3: 168 stored tables + side-by-side panel (todo: winners-s3-168)
+- [ ] step 4: 171 visibility caches (todo: winners-s4-171)
+- [ ] step 5: 169 sun shadow table + shading (todo: winners-s5-169)
+- [ ] step 6: 175 combined (todo: winners-s6-175)
+- [ ] step 7: 174 GPU bins (todo: winners-s7-174)
+- [ ] step 8: record, todo/queue ticked (todo: winners-s8-record)
 - WAITS FOR OWNER: the snapshot review sitting (his hands-on item; parked on `.ignore/todo/owner_checklist.md`, item 224)
 - [x] RenderDoc checklist DONE 2026-11-21 05:49 (item 226); the in-app hook fix waits for the owner's OK (todo: renderdoc-hook-api-table)
 - AT REST: idea 58's test `cwc_flow_py` fails on winner 56's 'older code' mark; owner: "Leave it, 58 is at rest" (item 223); a known failure of the full suite, not of the goal's closing checks
