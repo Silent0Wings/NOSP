@@ -39,6 +39,7 @@ Pinned in the root `CMakeLists.txt`.
 | MinGW-Builds GCC | 14.2.0, `C:\mingw64` | the local CI stand-in |
 | Git | 2.49.0 | source control |
 | GitHub CLI | 2.103.3 | releases and issues; GitHub CI is no longer checked (owner, 2026-11-09) |
+| RenderDoc | 1.47, 64-bit MSI from https://renderdoc.org/stable/1.47/RenderDoc_1.47_64.msi (signed by Baldur Scott Karlsson; installer sha256 `240E12535DD52C44E05BC134526BBB7E06390AE8E1FBA8104E881C9998397725`), installed at `C:\Program Files\RenderDoc` (owner, 2026-11-21) | optional, not needed to build: GPU frame captures to check draw and instance counts (`renderdoccmd`, its Python API; the in-app hook `src/benchmark/RenderDocHook.cpp`; captures under `.ignore/benchmark_results/renderdoc_2026-11-21/`) |
 
 ## 4. Python environments
 
