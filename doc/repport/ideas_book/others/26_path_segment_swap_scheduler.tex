@@ -1,0 +1,61 @@
+\ideaheader{26\_path\_segment\_swap\_scheduler}{Idea 26: Path segment swap scheduler}{\verdictFail}{path}{caching}{CPU}{speed}{Five cached trees along a camera path; a network predicts when to swap between them.}
+
+\subsection*{Mechanism}
+The user gives a camera path. Along it, five spatial partitions of one mesh are built and kept in a bucket on disk. Only one tree is in memory at a time, and each swap costs a measured load time. A small network would decide when and where to swap.
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=6mm and 9mm]
+  \node[nosp/data] (in) {camera along the path};
+  \node[nosp/model, right=of in] (net) {predict next swap (not built)};
+  \node[nosp/cpu, right=of net] (t) {active tree (one of 5) in memory};
+  \node[nosp/box, right=of t] (out) {realized cost J};
+  \draw[nosp/arrow] (in) -- (net); \draw[nosp/arrow] (net) -- (t); \draw[nosp/arrow] (t) -- (out);
+\end{tikzpicture}
+\caption{26 at run time, as designed.}
+\end{figure}
+
+\subsection*{Visual}
+\begin{figure}[H]\centering
+\includegraphics[width=.42\linewidth]{doc/repport/diagrams/26_path_segment_swap_scheduler.png}
+\caption{Picture from the repository: idea 26 (path segment swap scheduler).}
+\end{figure}
+
+\subsection*{Model}
+Planned: a network (Model 5) that predicts the next swap event within a horizon of 8 segments. No model is trained: the flow stopped at Gate 1.
+
+\subsection*{Test gate}
+Gate 1 (before any training): the oracle schedule must beat both the best single tree and the whole-path tree by at least 1 \% pooled cost, in at least one regime, at the headline cost weight (lambda = 1). Gate 2 (the model) was never reached.
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=5mm and 7mm]
+  \node[nosp/data] (a) {2 regimes, 5 weights};
+  \node[nosp/cpu, right=of a] (b) {oracle vs 2 baselines};
+  \node[nosp/box, right=of b] (c) {$\geq$ 1 \% at lambda 1};
+  \node[nosp/fail, right=of c] (d) {FAIL: only lambda 0 passes};
+  \draw[nosp/arrow] (a) -- (b); \draw[nosp/arrow] (b) -- (c); \draw[nosp/arrow] (c) -- (d);
+\end{tikzpicture}
+\caption{26 gate 1.}
+\end{figure}
+Gate 1, as recorded: at the headline setting, the oracle must beat the best single bucket tree and the whole-path tree by at least 1 \% pooled cost. Result: only the free-swap control (lambda 0) passes.
+
+\subsection*{Results against the baselines}
+\begin{table}[H]\centering\small
+\begin{tabularx}{\linewidth}{@{}p{3.6cm}p{2.6cm}p{2.4cm}p{2.4cm}X@{}}\toprule
+Arm & Meshes & Training & Inference & Result \\\midrule
+Oracle vs best single tree, lambda 1 & bunny, great-circle path & none & none & 10.90 \% (regime 1); 9.96 \% (regime 2) \\
+Oracle vs whole-path tree, lambda 1 & bunny, great-circle path & none & none & $-4.60$ \% (regime 1); $-5.01$ \% (regime 2): fails \\
+Free-swap control, lambda 0 & bunny, great-circle path & none & none & 0.90 \% to 1.72 \% vs whole path: passes \\\bottomrule
+\end{tabularx}
+\caption{26 against its baselines (full run, 2026-11-05).}
+\end{table}
+
+\subsection*{Limits and disclaimer}
+With swap costs counted, the schedule does not beat one whole-path tree. The gain only appears when swaps are free, which is not the real case. The quick run (16 segments) also found nothing to learn. The network was never trained, so nothing is said about its runtime.
+
+\subsection*{Cost}
+Run time: \notrecorded. Training: none.
+
+\subsection*{Sources}
+\begin{itemize}[nosep]
+  \src{playground/_output/26_path_segment_swap_scheduler/full/verdict.json}{FAIL, stopped at Gate 1; the gain values per regime and lambda}
+  \src{playground/_output/26_path_segment_swap_scheduler/quick/verdict.json}{quick: nothing to learn (smoke only)}
+  \src{playground/26_path_segment_swap_scheduler/README.md}{owner and default decisions, gates 1 and 2}
+\end{itemize}

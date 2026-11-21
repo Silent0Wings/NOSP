@@ -1,0 +1,78 @@
+\ideaheader{\detokenize{41_recursive_node_wise_with_memory}}{Idea 41: Recursive node-wise with memory}{\verdictFail\ (stopped at the pre-check)}{predictors}{inference}{CPU}{speed}{Give each node its parent's prediction and a geometric residual as explicit inputs.}
+
+\subsection*{Mechanism}
+Idea 09's recursive model already carries a hidden state. This idea adds the parent's chosen axis and offset, and a residual computed from the geometry the split produced, to test whether explicit memory helps.
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=4mm and 5mm]
+  \node[nosp/data, text width=2.7cm] (n0) {parent axis and offset};
+  \node[nosp/data, text width=2.7cm, right=of n0] (n1) {geometric residual};
+  \node[nosp/model, text width=2.7cm, right=of n1] (n2) {recursive MLP (64 wide)};
+  \node[nosp/box, text width=2.7cm, right=of n2] (n3) {split of this node};
+  \draw[nosp/arrow] (n0) -- (n1);
+  \draw[nosp/arrow] (n1) -- (n2);
+  \draw[nosp/arrow] (n2) -- (n3);
+\end{tikzpicture}
+\caption{Mechanism of \texttt{41\_recursive\_node\_wise\_with\_memory} at run time (schematic).}
+\end{figure}
+
+\subsection*{Visual}
+\begin{figure}[H]\centering
+\includegraphics[width=.6\linewidth,height=5cm,keepaspectratio]{doc/repport/diagrams/41_recursive_node_wise_with_memory.png}
+\caption{Existing picture from the repository (doc/repport/diagrams).}
+\end{figure}
+
+\subsection*{Model}
+Idea 09's recursive MLP (64 wide) with the memory inputs, run in Python with ONNX Runtime on CPU. The pre-check trained it for 60 full-batch steps on 180 views of one mesh. The gated arm was not reached.
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=4mm and 5mm]
+  \node[nosp/data, text width=2.7cm] (n0) {180 views, one mesh};
+  \node[nosp/data, text width=2.7cm, right=of n0] (n1) {labels from the label tree};
+  \node[nosp/model, text width=2.7cm, right=of n1] (n2) {60 full-batch steps};
+  \node[nosp/cpu, text width=2.7cm, right=of n2] (n3) {ONNX, CPU runtime};
+  \draw[nosp/arrow] (n0) -- (n1);
+  \draw[nosp/arrow] (n1) -- (n2);
+  \draw[nosp/arrow] (n2) -- (n3);
+\end{tikzpicture}
+\caption{Training of \texttt{41\_recursive\_node\_wise\_with\_memory} (schematic).}
+\end{figure}
+
+\subsection*{Test gate}
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=4mm and 5mm]
+  \node[nosp/data, text width=2.6cm] (arm) {M0 hidden state only, M2 with parent and residual, M3 measured residual};
+  \node[nosp/gate, right=of arm, text width=1.9cm] (gate) {pre-check: M3 reaches 0.99?};
+  \node[nosp/fail, right=of gate, text width=2.6cm, yshift=-5mm] (fail) {FAIL: no headroom};
+  \node[nosp/box, dashed, right=of gate, text width=2.6cm, yshift=7mm] (next) {held-out gate M2 / M0 (not reached)};
+  \draw[nosp/arrow] (arm) -- (gate);
+  \draw[nosp/arrow] (gate) -- (fail) node[midway, below, font=\scriptsize] {no};
+  \draw[nosp/arrow, dashed] (gate) -- (next) node[midway, above, font=\scriptsize] {yes};
+\end{tikzpicture}
+\caption{Gate of \texttt{41\_recursive\_node\_wise\_with\_memory} (schematic).}
+\end{figure}
+Pre-check: if the best-case arm M3 (measured residual) does not reach 0.99, the flow ends FAIL. The gate then asks, for every seed, that M2 be at most 0.99 of M0 at depth 3 on held-out views.
+
+\subsection*{Results against the baselines}
+\begin{table}[H]\centering\small
+\begin{tabularx}{\linewidth}{@{}p{3.1cm}p{2.6cm}p{2.9cm}p{2.5cm}X@{}}\toprule
+\textbf{Arm} & \textbf{Scope} & \textbf{Training} & \textbf{Inference} & \textbf{Result} \\\midrule
+M0 hidden state only & depth 3, held-out & idea 09 base & ONNX, CPU & baseline \\
+Best-case arm (measured residual) & 3 seeds, audit figures & same base & ONNX, CPU & gained 0.42 \%, 0.04 \% and 0.49 \% (need 1 \%) \\
+Control (model) against SAH & held-out & same base & ONNX, CPU & 2.8 \% worse than SAH \\
+Label tree against SAH & held-out & none & none & 1.9 \% better than SAH \\
+\bottomrule\end{tabularx}
+\caption{Results against the baselines (numbers from the verdict file unless marked otherwise).}
+\end{table}
+
+\subsection*{Limits and disclaimer}
+The catalog's fail class is 'idea'. The near-miss audit of 2026-11-17 (owner\_decisions item 117) gives the cause as no headroom: even the best case gained under 0.5 \% against a 1 \% bar, and the label tree itself was only 1.9 \% better than SAH. Decision: DROP. The audit counted 60 full-batch steps, 180 views and one mesh.
+
+\subsection*{Cost}
+Only the pre-check ran, so no model was trained and no measured run was timed past it. Time to run: \notrecorded.
+
+\subsection*{Sources}
+\begin{itemize}[nosep]
+  \src{doc/ideas/catalog.json}{entry: fail class 'idea', abstract, gate note}
+  \src{playground/_output/41_recursive_node_wise_with_memory/full/verdict.json}{verdict FAIL, pre-check}
+  \src{playground/41_recursive_node_wise_with_memory/README.md}{status: FAIL at the pre-check, full run 2026-11-05}
+  \src{.ignore/owner_decisions.md}{item 117: near-miss audit, cause no headroom, DROP; line 238}
+\end{itemize}

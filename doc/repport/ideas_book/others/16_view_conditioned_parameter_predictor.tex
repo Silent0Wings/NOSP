@@ -1,0 +1,71 @@
+\ideaheader{16\_view\_conditioned\_parameter\_predictor}{Idea 16: View-conditioned parameter predictor}{\verdictFail}{predictors}{inference}{CPU}{speed}{A network predicts oriented split parameters, and a fixed builder turns them into a tree.}
+
+\subsection*{Mechanism}
+From a camera pose, a network predicts a split normal (snapped to one of 21 directions), an offset and a split position. A deterministic builder then makes the tree. Its cost is compared with the axis SAH tree and with PCA.
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=6mm and 9mm]
+  \node[nosp/data] (in) {camera pose};
+  \node[nosp/model, right=of in] (net) {network: normal, offset, position};
+  \node[nosp/cpu, right=of net] (b) {deterministic builder};
+  \node[nosp/box, right=of b] (out) {cost vs AA-SAH and PCA};
+  \draw[nosp/arrow] (in) -- (net); \draw[nosp/arrow] (net) -- (b); \draw[nosp/arrow] (b) -- (out);
+\end{tikzpicture}
+\caption{16 at run time.}
+\end{figure}
+
+\subsection*{Visual}
+\begin{figure}[H]\centering
+\includegraphics[width=.42\linewidth]{doc/repport/diagrams/16_view_conditioned_parameter_predictor.png}
+\caption{Picture from the repository: idea 16 (view-conditioned parameter predictor).}
+\end{figure}
+
+\subsection*{Model}
+A multi-head network trained on the bunny, exported to ONNX (220 KB). Final training loss 0.580; validation: 62.3 \% of snapped normals correct; offset error 0.107 (full run, 600 test views).
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=6mm and 8mm]
+  \node[nosp/data] (d) {bunny views, PCA and geometry features};
+  \node[nosp/model, right=of d] (t) {train proposal network};
+  \node[nosp/model, right=of t] (e) {ONNX export};
+  \node[nosp/cpu, right=of e] (r) {runtime: one call per view};
+  \draw[nosp/arrow] (d) -- (t); \draw[nosp/arrow] (t) -- (e); \draw[nosp/arrow] (e) -- (r);
+\end{tikzpicture}
+\caption{16 training path.}
+\end{figure}
+
+\subsection*{Test gate}
+Gate: the oriented predictor must beat AA-SAH and PCA (pooled cost ratio at most 1.00) on the bunny, with inference below 0.1 ms, and with view smoothness regularized.
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=5mm and 7mm]
+  \node[nosp/data] (a) {600 test views};
+  \node[nosp/cpu, right=of a] (b) {cost ratios, latency};
+  \node[nosp/box, right=of b] (c) {ratio $\leq$ 1.00 vs AA-SAH};
+  \node[nosp/fail, right=of c] (d) {FAIL: 1.016};
+  \draw[nosp/arrow] (a) -- (b); \draw[nosp/arrow] (b) -- (c); \draw[nosp/arrow] (c) -- (d);
+\end{tikzpicture}
+\caption{16 gate.}
+\end{figure}
+Gate, as recorded: beats AA-SAH and PCA on the bunny, latency below 0.1 ms, and view smoothness regularized. Result: 0 of 1 runs; cost ratio vs AA-SAH 1.016.
+
+\subsection*{Results against the baselines}
+\begin{table}[H]\centering\small
+\begin{tabularx}{\linewidth}{@{}p{3.6cm}p{2.6cm}p{2.4cm}p{2.4cm}X@{}}\toprule
+Arm & Meshes & Training & Inference & Result \\\midrule
+Predicted oriented split & bunny, 600 test views & trained, ONNX & CPU, 28 $\mu$s per view & cost 1.016 x AA-SAH (needs $\leq$ 1.00); 0.986 x PCA \\
+AA-SAH (baseline) & bunny, 600 test views & none & none & reference \\
+PCA-oriented split (baseline) & bunny, 600 test views & none & none & reference; the predictor beats it by 1.4 \% \\\bottomrule
+\end{tabularx}
+\caption{16 against its baselines (full run, 2026-11-05).}
+\end{table}
+
+\subsection*{Limits and disclaimer}
+The predictor loses to AA-SAH by 1.6 \% and beats PCA by 1.5 \%. The gate's smoothness term is a training property, not a measured criterion. The median baseline was not implemented. The owner accepted the FAIL (decision on 2026-11-05). An earlier PASS, based on a hand formula over a generated point cloud, is void; the flow was rebuilt on measured costs on 2026-10-30.
+
+\subsection*{Cost}
+Run time: \notrecorded. Training time: \notrecorded.
+
+\subsection*{Sources}
+\begin{itemize}[nosep]
+  \src{playground/_output/16_view_conditioned_parameter_predictor/full/verdict.json}{FAIL 0 of 1; cost ratios; latency 28.07 $\mu$s; loss and accuracy}
+  \src{playground/16_view_conditioned_parameter_predictor/README.md}{gate text; void PASS; rebuild of 2026-10-30; baselines list}
+  \src{.ignore/owner_decisions.md}{line 119 (FAIL accepted: 1.016 vs AA-SAH)}
+\end{itemize}

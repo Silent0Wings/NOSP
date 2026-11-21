@@ -1,0 +1,82 @@
+\ideaheader{\detokenize{98_occlusion_real_model}}{Idea 98: One real scanned model: GPU draw}{\textcolor{nospWin}{\textbf{PASS}}, not graduated}{culling}{mix}{GPU}{speed}{Idea 96's GPU question on one real model, a 290k-triangle Objaverse scan, with idea 95's recipe.}
+
+\subsection*{Mechanism}
+One single model is chosen, not a grid of objects: a CC-BY Objaverse scan with 290476 triangles and a closed share of 100 \%. Idea 95's recipe (datagen, labels, training, masks) runs on it, and the network kept mesh is drawn on the RTX 3080 against the exact back-face kept mesh and the full mesh.
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=6mm and 8mm]
+  \node[nosp/data] (scan) {Objaverse scan\\290476 triangles};
+  \node[nosp/model, right=of scan] (net) {idea 95 recipe:\\masks per view};
+  \node[nosp/gpu, right=of net] (draw) {GPU time:\\network vs back-face};
+  \node[nosp/gate, right=of draw] (gate) {ratio $<1$ and\\CI $<1$?};
+  \draw[nosp/arrow] (scan) -- (net); \draw[nosp/arrow] (net) -- (draw); \draw[nosp/arrow] (draw) -- (gate);
+\end{tikzpicture}
+\caption{Idea 98 at run time.}
+\end{figure}
+
+\subsection*{Visual}
+\begin{figure}[H]\centering
+\begin{tikzpicture}[scale=.9]
+  \draw[thick, rounded corners=12pt] (0,0) .. controls (1,1.6) and (3,1.6) .. (4,0) .. controls (3.2,-0.9) and (0.8,-0.9) .. (0,0);
+  \fill[nospCpu!40, rounded corners=6pt] (0.5,-0.2) rectangle (1.9,0.3);
+  \node[font=\small] at (2,-1.3) {one model; teal part drawn (not to scale)};
+\end{tikzpicture}
+\caption{Schematic: one closed model with its kept part shaded.}
+\end{figure}
+
+\subsection*{Model}
+Networks follow idea 79's recipe (hidden 128, 3 blocks, 3000 steps, batch 4096), trained once on this model. Labels come from idea 85's datagen and idea 79's prepare step.
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=6mm and 8mm]
+  \node[nosp/data] (lab) {datagen and\\labels};
+  \node[nosp/gpu, right=of lab] (train) {train network};
+  \node[nosp/model, right=of train] (exp) {export masks};
+  \node[nosp/cpu, right=of exp] (run) {runtime: mask per view};
+  \draw[nosp/arrow] (lab) -- (train); \draw[nosp/arrow] (train) -- (exp); \draw[nosp/arrow] (exp) -- (run);
+\end{tikzpicture}
+\caption{Idea 98 training.}
+\end{figure}
+
+\subsection*{Test gate}
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=5mm and 6mm]
+  \node[nosp/data] (arms) {network kept mesh\\vs back-face kept mesh};
+  \node[nosp/gpu, right=of arms] (runs) {1 model, far cap views,\\worst of 3 seeds};
+  \node[nosp/model, right=of runs] (stat) {median, 95 \% CI,\\own A/A control};
+  \node[nosp/gate, right=of stat] (gate) {ratio $<1$ and\\CI $<1$?};
+  \node[nosp/pass, above=of gate] (pass) {PASS};
+  \node[nosp/fail, below=of gate] (fail) {FAIL or BLOCKED};
+  \draw[nosp/arrow] (arms) -- (runs); \draw[nosp/arrow] (runs) -- (stat); \draw[nosp/arrow] (stat) -- (gate);
+  \draw[nosp/arrow] (gate) -- (pass); \draw[nosp/arrow] (gate) -- (fail);
+\end{tikzpicture}
+\caption{Idea 98 gate (declared 2026-11-13, owner round 49).}
+\end{figure}
+The gate: the network kept mesh over the exact back-face kept mesh, worst of 3 seeds, is below 1 and its 95 \% upper end is below 1. The model's own A/A control must be within 0.25 \% of 1 with a half-width of at most 0.5 \%.
+
+\subsection*{Results against the baselines}
+\begin{table}[H]\centering\small
+\begin{tabular}{@{}p{4.4cm}p{1.6cm}p{2.6cm}p{1.6cm}p{5cm}@{}}\toprule
+Arm & Meshes & Training & Inference & Result \\\midrule
+Exact back-face kept mesh (baseline) & 1 & none & none & reference \\
+Network kept mesh (this idea) & 1 & idea 95 recipe, once & \notrecorded & worst seed 0.9595 (CI upper 0.9621): 4.0 \% faster; PASS \\
+Network kept mesh over full mesh (reported) & 1 & idea 95 recipe, once & \notrecorded & 0.936 to 0.942: 6 \% to 6.4 \% faster \\
+A/A control (two uploads) & 1 & none & none & ratio 1.0002; half-width 0.068 \% \\
+\bottomrule\end{tabular}
+\caption{Idea 98 against its baseline (full run, 2026-11-13, hardware record VALID).}
+\end{table}
+
+\subsection*{Limits and disclaimer}
+This is one model, so the result says nothing about other models. The worst-view hole share of the network arm was 1.7 \% (reported only). The verdict file carries a second key, ratio\_vs\_backface\_real\_model, at 0.995; it is not the gated key and its meaning is not recorded here. The first full run stopped on a missing key in its summary; after a fix inside the idea, one re-run gave the PASS (owner round 49 item 8). The quick run was BLOCKED on its A/A control (ratio 1.004). The choice of model followed a fixed seed (owner round 49 item 6, tagged "[ambigious] [need revision]"). Nothing has graduated (owner's decision).
+
+\subsection*{Cost}
+Full run 602 s (about 10 minutes, 2026-11-13). Datagen and training times: \notrecorded in the files read. Quick run: time not recorded. Estimate against real time: \notrecorded.
+
+\subsection*{Sources}
+\begin{itemize}[nosep]
+  \src{.ignore/owner_decisions.md}{round 49 items 3, 4, 6, 8 (gate, rules, model choice, PASS after one re-run)}
+  \src{playground/_output/98_occlusion_real_model/full/verdict.json}{PASS 1/1; model\_triangles 290476; ratio\_vs\_backface 0.9595, CI upper 0.9621; aa\_ratio 1.00017; aa\_half\_width 0.00068}
+  \src{playground/_output/98_occlusion_real_model/full/hardware_run.md}{started 12:49, 602 s; record VALID}
+  \src{playground/_output/98_occlusion_real_model/quick/verdict.json}{BLOCKED; A/A ratio 1.004315}
+  \src{playground/98_occlusion_real_model/README.md}{status PASS; network over full 0.936 to 0.942}
+  \src{playground/79_view_culled_imposter_buckets/configs/buckets.json}{network recipe: hidden 128, 3 blocks, 3000 steps, batch 4096}
+  \src{doc/ideas/catalog.json}{family culling; abstract}
+\end{itemize}

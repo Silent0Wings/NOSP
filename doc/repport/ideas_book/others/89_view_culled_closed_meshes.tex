@@ -1,0 +1,74 @@
+\ideaheader{\detokenize{89_view_culled_closed_meshes}}{Idea 89: View-culled buckets on closed meshes}{\verdictFail\ (24 of 35 meshes)}{culling}{mix}{CPU}{speed}{Idea 79's recipe is run on every closed mesh already on disk, so the network arm meets exact back-face culling.}
+
+\subsection*{Mechanism}
+A camera far from a mesh sees about one side of it. The idea prebuilds one incomplete tree per ball of camera positions, leaving out triangle groups that ball cannot see, then swaps trees as the camera moves. An exact back-face test removes what it can prove hidden. A network proposes further groups to remove. Removed triangles have no boxes for a ray to test. Only closed meshes are cut, so an open surface is never cut.
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=6mm and 9mm]
+  \node[nosp/data] (cam) {camera ball (far shells 2, 4, 8)};
+  \node[nosp/model, right=of cam] (net) {network: groups to leave out};
+  \node[nosp/cpu, right=of net] (bk) {exact back-face cut (closed parts)};
+  \node[nosp/cpu, right=of bk] (tree) {tree of the ball, traced};
+  \draw[nosp/arrow] (cam) -- (net); \draw[nosp/arrow] (net) -- (bk); \draw[nosp/arrow] (bk) -- (tree);
+\end{tikzpicture}
+\caption{Idea 89 at run time: the cut is built before any ray is traced.}
+\end{figure}
+
+\subsection*{Visual}
+No picture of this idea exists in \texttt{doc/repport/diagrams/}. The schematic above is the only figure.
+
+\subsection*{Model}
+A network with 3 blocks of 128 hidden units, 3000 training steps with early stopping on a calibration ring, batch 4096, learning rate 0.001 (the settings of idea 79, \texttt{configs/buckets.json}). Three seeds (1337, 2024, 7). Training data size: \notrecorded. Training took 4963 s (about 83 min). Device: \notrecorded.
+
+\subsection*{Test gate}
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=6mm and 8mm]
+  \node[nosp/data] (pool) {81 meshes, 39 closed enough};
+  \node[nosp/gate, right=of pool] (c) {closed share $\ge$ 50 \%};
+  \node[nosp/cpu, right=of c] (g) {35 gated, 4 demoted};
+  \node[nosp/gate, right=of g] (cr) {6 criteria per mesh, worst of 3 seeds};
+  \node[nosp/pass, right=of cr] (p) {PASS 24};
+  \node[nosp/fail, below=of p] (f) {FAIL 11};
+  \draw[nosp/arrow] (pool) -- (c); \draw[nosp/arrow] (c) -- (g); \draw[nosp/arrow] (g) -- (cr);
+  \draw[nosp/arrow] (cr) -- (p); \draw[nosp/arrow] (cr) -- (f);
+\end{tikzpicture}
+\caption{Idea 89's gate: every gated mesh must pass every criterion.}
+\end{figure}
+Gate, as recorded in \texttt{verdict.json}: for every gated mesh, at least 5 gated meshes, the worst of 3 seeds: on the held-out far views at shells 2, 4 and 8, the network arm's pooled cost over the default SAH tree is below 1 (CI upper end below 1), below plain bvh-index, below the better fixed plane, and below exact back-face culling, and at most 10 \% of hit rays land on a removed triangle on every view.
+
+\subsection*{Results against the baselines}
+\begin{table}[H]\centering\small
+\begin{tabular}{@{}lllll@{}}\toprule
+Mesh & Network / SAH (CI upper) & Network / back-face & Worst view hole share & Result \\\midrule
+clutter\_6a76\ldots & 0.646 (0.657) & 0.958 & 2.8 \% & pass \\
+elongated\_diagonal & 0.946 (0.949) & 0.987 & 8.5 \% & pass \\
+curved\_torus & 0.930 (0.933) & 0.987 & 4.0 \% & pass \\
+interior\_660b\ldots & 0.883 (0.905) & 1.055 & 1.2 \% & fail \\
+lowpoly\_da41\ldots & 0.889 (0.894) & 0.975 & 10.3 \% & fail \\
+high\_depth\_complexity & 0.875 (0.890) & 0.905 & 14.1 \% & fail \\
+\bottomrule\end{tabular}
+\caption{Idea 89, six of the 35 gated meshes. Below 1 is better. Overall, the network beats the default SAH tree on 34 of 35 meshes (median 0.961) and exact back-face culling by about 1.7 \% at the median (reported).}
+\end{table}
+
+\subsection*{Limits and disclaimer}
+\begin{itemize}[nosep]
+  \item FAIL 24/35 under the gate of every mesh. Eleven meshes fail. Three of them break the 10 \% hole limit; the others fail on the back-face or fixed-plane comparison. Large interiors often match a fixed plane.
+  \item Four more meshes had holes in the exact back-face arm above tolerance and were treated as open, reported beside the gate.
+  \item Counted cost only, camera rays only. Nothing is timed; the GPU side is idea 87.
+  \item The hardware record is INVALID: it was measured under foreign CPU load (up to 100 \% on several samples) and the preflight load check failed. The gate is counted cost, not wall-clock time, so the verdict is read as FAIL; the record remains INVALID.
+  \item The round 37 note says the full verdict is FAIL in counted cost, which matches \texttt{verdict.json}. Idea 79, which this recipe was built for, stays INCOMPLETE.
+\end{itemize}
+
+\subsection*{Cost}
+Full run: 5411 s (about 90 min), exit code 4. Stages: prepare 14 s, labels 23 s, precheck 21 s, training 4963 s, measure 364 s, score 6 s, shells 3 s. Time to train: 83 min, on the three seeds.
+
+\subsection*{Sources}
+\begin{itemize}[nosep]
+  \src{.ignore/owner_decisions.md}{round 35 items 3 to 5 (meshes, gate, control), round 36 item 2 (pre-check), round 37 item 2 (FAIL in counted cost), round 39 and 40 (verdicts recorded: 89 FAIL 24/35)}
+  \src{playground/_output/89_view_culled_closed_meshes/full/verdict.json}{FAIL, 24 of 35, exit 4}
+  \src{playground/_output/89_view_culled_closed_meshes/full/11_summary/gate_summary.md}{per-mesh criteria table, beside-the-gate and demoted meshes, reasons}
+  \src{playground/_output/89_view_culled_closed_meshes/full/state.json}{stage seconds}
+  \src{playground/_output/89_view_culled_closed_meshes/full/hardware_run.md}{INVALID, foreign load, preflight FAIL, 5411 s, exit 4}
+  \src{playground/89_view_culled_closed_meshes/README.md}{status FAIL 24/35, 39 closed, 4 demoted, median 0.961, 1.7 \% against back-face}
+  \src{playground/79_view_culled_imposter_buckets/configs/buckets.json}{network settings reused}
+  \src{doc/ideas/catalog.json}{family culling, gate note}
+\end{itemize}

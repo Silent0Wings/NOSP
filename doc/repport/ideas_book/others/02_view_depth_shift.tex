@@ -1,0 +1,62 @@
+\ideaheader{02\_view\_depth\_shift}{Idea 02: View-depth shift}{\verdictFail}{splits}{inference}{CPU}{speed}{One split plane always faces the camera; the model predicts only how far it sits from the camera.}
+
+\subsection*{Mechanism}
+The split plane has its normal along the view direction. The network would predict one number: the plane's distance from the camera. The tree is then built below that plane and traced. In the run the flow stopped before any network was trained.
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=6mm and 9mm]
+  \node[nosp/data] (in) {camera pose};
+  \node[nosp/model, right=of in] (net) {predicted distance (not trained)};
+  \node[nosp/cpu, right=of net] (sah) {SAH below the plane};
+  \node[nosp/box, right=of sah] (out) {traced cost};
+  \draw[nosp/arrow] (in) -- (net); \draw[nosp/arrow] (net) -- (sah); \draw[nosp/arrow] (sah) -- (out);
+\end{tikzpicture}
+\caption{02 at run time, as designed.}
+\end{figure}
+
+\subsection*{Visual}
+\begin{figure}[H]\centering
+\includegraphics[width=.42\linewidth]{doc/repport/diagrams/02_view_depth_shift.png}
+\caption{Picture from the repository: idea 02 (view-depth shift).}
+\end{figure}
+
+\subsection*{Model}
+No model is trained. The target was the ratio r = best distance / distance of the camera from the mesh centre. The flow reads it from a 64-station sweep of the camera-to-far range.
+
+\subsection*{Test gate}
+Gate G1 first: the mean per-view headroom over SAH must be at least 1 \%. Only then would a trained model be scored against SAH and the best constant shift.
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=5mm and 7mm]
+  \node[nosp/data] (a) {camera-to-far stations};
+  \node[nosp/cpu, right=of a] (b) {per-view best station vs SAH};
+  \node[nosp/box, right=of b] (c) {mean headroom $\geq$ 1 \%};
+  \node[nosp/fail, right=of c] (d) {FAIL};
+  \draw[nosp/arrow] (a) -- (b); \draw[nosp/arrow] (b) -- (c); \draw[nosp/arrow] (c) -- (d);
+\end{tikzpicture}
+\caption{02 gate G1.}
+\end{figure}
+Gate, as recorded: wide-band view-depth headroom $\geq$ 1 \% over SAH; then a trained model must beat SAH on all seeds and splits. Result: G1 failed, so the trained stage never ran.
+
+\subsection*{Results against the baselines}
+\begin{table}[H]\centering\small
+\begin{tabularx}{\linewidth}{@{}p{3.6cm}p{2.6cm}p{2.4cm}p{2.4cm}X@{}}\toprule
+Arm & Meshes & Training & Inference & Result \\\midrule
+Best camera-to-far station & bunny, 6000 views & none & none & mean headroom $-2.24$ \% (needs 1 \%); pooled $-2.59$ \% \\
+Narrow 19-step band (stored) & bunny, 6000 views & none & none & mean $-2.73$ \% \\
+Axis family (reference) & bunny, 6000 views & none & none & mean $+1.23$ \% \\\bottomrule
+\end{tabularx}
+\caption{02 against its baselines (full run, 2026-11-05).}
+\end{table}
+
+\subsection*{Limits and disclaimer}
+The view-depth plane is worse than SAH on average. It beats the axis oracle on 44 of 6000 views. Of the stations, 77.8 \% are one-sided (kept as infinite cost and never chosen as the oracle). A widened slide gains only 0.48 points and stays negative. The quick run (240 views) also failed G1 and is not a result.
+
+\subsection*{Cost}
+Run time of the full flow: \notrecorded. Training time: none (no training).
+
+\subsection*{Sources}
+\begin{itemize}[nosep]
+  \src{playground/_output/02_view_depth_shift/full/verdict.json}{FAIL; G1 $-2.244$ \%; stopped early; narrow band $-2.728$ \%}
+  \src{playground/_output/02_view_depth_shift/quick/verdict.json}{quick FAIL (smoke only)}
+  \src{playground/02_view_depth_shift/README.md}{gate text, run stages, 44 of 6000 views, 77.8 \% one-sided stations}
+  \src{doc/ideas/catalog.json}{family and one-line text}
+\end{itemize}

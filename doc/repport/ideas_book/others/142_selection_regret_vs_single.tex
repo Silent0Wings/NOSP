@@ -1,0 +1,75 @@
+\ideaheader{142\string_selection\string_regret\string_vs\string_single}{Idea 142: Regret selector against the best single structure}{\verdictRest}{gradient}{mix}{CPU}{speed}{Idea 46's regret-loss selector, gated against the best single structure, with counted inference, a table and a fallback.}
+
+\subsection*{Mechanism}
+The selector and its trainer are idea 46 as they are. This variant counts inference in both native and batched form, adds a table and a fallback with reported shares, and gates against the best single structure of the training views.
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=4mm and 5mm]
+  \node[nosp/data, text width=2.9cm] (m0) {camera view};
+  \node[nosp/model, text width=2.9cm, right=of m0] (m1) {selector (counted inference)};
+  \node[nosp/cpu, text width=2.9cm, right=of m1] (m2) {abstain check, table or fallback};
+  \node[nosp/cpu, text width=2.9cm, right=of m2] (m3) {structure index used for the walk};
+  \draw[nosp/arrow] (m0) -- (m1);
+  \draw[nosp/arrow] (m1) -- (m2);
+  \draw[nosp/arrow] (m2) -- (m3);
+\end{tikzpicture}
+\caption{\texttt{142\_selection\_regret\_vs\_single} at run time (steps, not a measured timeline).}
+\end{figure}
+
+\subsection*{Visual}
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=4mm and 5mm]
+  \node[nosp/data, text width=2.9cm] (s0) {camera direction};
+  \node[nosp/cpu, text width=2.9cm, right=of s0] (s1) {direction cell};
+  \node[nosp/gpu, text width=2.9cm, right=of s1] (s2) {structure or answer stored for it};
+  \draw[nosp/arrow] (s0) -- (s1);
+  \draw[nosp/arrow] (s1) -- (s2);
+\end{tikzpicture}
+\caption{Schematic: how \texttt{142\_selection\_regret\_vs\_single} picks its answer. No picture of this idea exists in the repository.}
+\end{figure}
+
+\subsection*{Model}
+Idea 46's regret-loss selector and trainer. Architecture and training size are \notrecorded here. Inference is counted both natively and batched.
+
+\subsection*{Test gate}
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=5mm and 5mm]
+  \node[nosp/data, text width=2.9cm] (a) {best single structure of the training views (reference); selector with table and fallback};
+  \node[nosp/cpu, text width=2.9cm, right=of a] (r) {6 units; interleaved and cap holdout splits; 3 seeds};
+  \node[nosp/box, text width=3.3cm, right=of r] (c) {pooled cost ratio to the best single structure at most 0.985 (interleaved) and at most 1.0 (cap holdout), on every seed and split};
+  \node[nosp/pass, text width=1.8cm, right=of c, yshift=6mm] (p) {PASS};
+  \node[nosp/fail, text width=1.8cm, right=of c, yshift=-6mm] (f) {FAIL};
+  \draw[nosp/arrow] (a) -- (r); \draw[nosp/arrow] (r) -- (c);
+  \draw[nosp/arrow] (c) -- (p); \draw[nosp/arrow] (c) -- (f);
+\end{tikzpicture}
+\caption{\texttt{142\string_selection\string_regret\string_vs\string_single} test gate, as recorded.}
+\end{figure}
+Gate as recorded in the run file: for every seed and split, the pooled shipped-policy cost divided by the best single structure cost is at most 0.985 on interleaved views and at most 1.0 on cap holdout.
+
+\subsection*{Results against the baselines}
+\begin{table}[H]\centering\small
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{3.3cm}>{\raggedright\arraybackslash}p{2.7cm}>{\raggedright\arraybackslash}p{2.6cm}>{\raggedright\arraybackslash}p{2.5cm}>{\raggedright\arraybackslash}X@{}}
+\toprule
+Arm & Meshes & Training & Inference & Result \\
+\midrule
+First full run (old) & 6 units & idea 46 selector & table and fallback & PASS 6/6, but NOT VALID: the abstain threshold was 0, so the network served 0 \% of views (item 75) \\
+Re-run & 6 units & same & same & held; not run (item 133) \\
+\bottomrule
+\end{tabularx}
+\caption{\texttt{142\_selection\_regret\_vs\_single} against its baselines.}
+\end{table}
+
+\subsection*{Limits and disclaimer}
+\begin{itemize}[nosep]
+  \item The first full run is flagged as invalid. Its ratio of 0.9438 is not a result.
+  \item The re-run was held out of the queue until the structure-time check, and the structure family was rested on 2026-11-18 (items 74, 75, 133, 138).
+\end{itemize}
+
+\subsection*{Cost}
+The first full run time is \notrecorded. No re-run.
+
+\subsection*{Sources}
+\begin{itemize}[nosep]
+  \src{doc/ideas/catalog.json}{idea 142 entry: gate note and NOT VALID note}
+  \src{.ignore/owner_decisions.md}{items 64, 74, 75, 133, 138}
+  \src{playground/_output/142_selection_regret_vs_single/full/verdict.json}{old run: PASS 6/6, ratio 0.94379}
+\end{itemize}

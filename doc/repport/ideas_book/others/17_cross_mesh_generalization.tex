@@ -1,0 +1,71 @@
+\ideaheader{17\_cross\_mesh\_generalization}{Idea 17: Cross-mesh generalization}{\verdictFail}{predictors}{inference}{CPU}{speed}{One model for several meshes, given simple shape descriptors of each mesh and the camera pose.}
+
+\subsection*{Mechanism}
+The network takes the camera pose and eight invariant shape descriptors of the mesh, and predicts a split. It is tested by leave-one-mesh-out: each mesh in turn is held out and never seen in training.
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=6mm and 9mm]
+  \node[nosp/data] (in) {pose + 8 mesh descriptors};
+  \node[nosp/model, right=of in] (net) {conditioned network};
+  \node[nosp/cpu, right=of net] (sah) {split, then build};
+  \node[nosp/box, right=of sah] (out) {cost on the unseen mesh};
+  \draw[nosp/arrow] (in) -- (net); \draw[nosp/arrow] (net) -- (sah); \draw[nosp/arrow] (sah) -- (out);
+\end{tikzpicture}
+\caption{17 at run time.}
+\end{figure}
+
+\subsection*{Visual}
+\begin{figure}[H]\centering
+\includegraphics[width=.42\linewidth]{doc/repport/diagrams/17_cross_mesh_generalization.png}
+\caption{Picture from the repository: idea 17 (cross-mesh generalization).}
+\end{figure}
+
+\subsection*{Model}
+One conditioned network over five meshes (bunny, elongated diagonal, high depth complexity, curved torus, ellipsoid cluster), 80 views per mesh. Training: four meshes per fold, the fifth held out. Device: \notrecorded.
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=6mm and 8mm]
+  \node[nosp/data] (d) {5 meshes, 80 views each};
+  \node[nosp/model, right=of d] (t) {train on 4 meshes};
+  \node[nosp/model, right=of t] (e) {test on the 5th};
+  \node[nosp/box, right=of e] (r) {per-fold eta};
+  \draw[nosp/arrow] (d) -- (t); \draw[nosp/arrow] (t) -- (e); \draw[nosp/arrow] (e) -- (r);
+\end{tikzpicture}
+\caption{17 leave-one-mesh-out path.}
+\end{figure}
+
+\subsection*{Test gate}
+Gate: mean leave-one-mesh-out eta at least 0.2 across the 5 held-out meshes.
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=5mm and 7mm]
+  \node[nosp/data] (a) {5 folds};
+  \node[nosp/cpu, right=of a] (b) {eta per fold};
+  \node[nosp/box, right=of b] (c) {mean $\geq$ 0.2};
+  \node[nosp/fail, right=of c] (d) {FAIL: $-13.76$};
+  \draw[nosp/arrow] (a) -- (b); \draw[nosp/arrow] (b) -- (c); \draw[nosp/arrow] (c) -- (d);
+\end{tikzpicture}
+\caption{17 gate.}
+\end{figure}
+Gate, as recorded: mean LOMO eta $\geq$ 0.2 across 5 held-out meshes. Result: $-13.76$; 0 of 5 folds clear.
+
+\subsection*{Results against the baselines}
+\begin{table}[H]\centering\small
+\begin{tabularx}{\linewidth}{@{}p{3.6cm}p{2.6cm}p{2.4cm}p{2.4cm}X@{}}\toprule
+Arm & Meshes & Training & Inference & Result \\\midrule
+Held out: bunny & bunny, 80 views & 4 meshes & CPU & pooled eta $-1.50$; cost 1.033 x optimal \\
+Held out: high depth complexity & high depth complexity, 80 views & 4 meshes & CPU & pooled eta $-13.52$; cost 1.756 x optimal \\
+Mean over 5 folds & 5 meshes & 4 meshes each & CPU & mean eta $-13.76$; pooled $-4.08$; cost 1.19 x optimal \\\bottomrule
+\end{tabularx}
+\caption{17 against its baselines (full run, 2026-11-05).}
+\end{table}
+
+\subsection*{Limits and disclaimer}
+The model is worse than SAH on every held-out mesh (SAH ratio 1.16 on average). Five meshes is a small set. The owner closed the line: the FAIL stands, and tuning per fold was not reopened (2026-11-05). The quick run also failed (mean eta $-12.57$).
+
+\subsection*{Cost}
+Run time: \notrecorded. Training time: \notrecorded.
+
+\subsection*{Sources}
+\begin{itemize}[nosep]
+  \src{playground/_output/17_cross_mesh_generalization/full/verdict.json}{FAIL 0 of 1; mean, pooled and cost values}
+  \src{playground/17_cross_mesh_generalization/README.md}{results table per held-out mesh; architecture; LOMO}
+  \src{.ignore/owner_decisions.md}{lines 62 and 155 (FAIL stands; no nested tuning)}
+\end{itemize}

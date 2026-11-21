@@ -1,0 +1,89 @@
+\ideaheader{\detokenize{130_view_param_grid_classifier}}{Idea 130: View parameter grid classifier}{\verdictFail}{predictors}{inference}{CPU}{quality}{A classifier picks one of 21 grid normals per view with a cost-aware loss, instead of regressing a split normal and snapping it.}
+
+\subsection*{Mechanism}
+Instead of regressing a split normal and snapping it to a grid, a classifier picks one of 21 grid normals per view. A cost-aware loss is used, and the most-common-class ablation is reported.
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=4mm and 5mm]
+  \node[nosp/data, text width=2.5cm] (n0) {camera view};
+  \node[nosp/cpu, text width=2.5cm, right=of n0] (n1) {classifier picks grid normal (CPU)};
+  \node[nosp/data, text width=2.5cm, right=of n1] (n2) {normal per view};
+  \node[nosp/cpu, text width=2.5cm, right=of n2] (n3) {split build (CPU)};
+  \node[nosp/pass, text width=2.5cm, right=of n3] (n4) {tree quality};
+  \draw[nosp/arrow] (n0) -- (n1);
+  \draw[nosp/arrow] (n1) -- (n2);
+  \draw[nosp/arrow] (n2) -- (n3);
+  \draw[nosp/arrow] (n3) -- (n4);
+\end{tikzpicture}
+\caption{Schematic: 130\_view\_param\_grid\_classifier at run time.}
+\end{figure}
+
+\subsection*{Visual}
+No picture of this idea exists in \texttt{doc/repport/diagrams/} or in \texttt{.ignore/benchmark\_results/}, so the sketch below is a schematic.
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=3mm]
+  \node[nosp/box, text width=10cm] (b) {Fixed rule: regression then snapping to the grid};
+  \node[nosp/model, text width=10cm, below=of b] (a) {Learned rule: one of 21 grid normals chosen per view};
+\end{tikzpicture}
+\caption{Schematic: the fixed rule against the learned rule for this idea.}
+\end{figure}
+
+\subsection*{Model}
+A grid classifier with an offset head, exported to ONNX (105,575 bytes). Native AVX2 inference takes 2.37 us per view (Python ONNX Runtime: 36 us). Training was moved to the GPU on 2026-11-16 (playground README). Views use the datagen parameters of idea 16 (playground README); the plan's 600 held-out views is not checked there. Training size: \notrecorded.
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=4mm and 5mm]
+  \node[nosp/data, text width=2.5cm] (n0) {camera views as idea 16};
+  \node[nosp/data, text width=2.5cm, right=of n0] (n1) {cost-aware label per class};
+  \node[nosp/gpu, text width=2.5cm, right=of n1] (n2) {train on GPU};
+  \node[nosp/model, text width=2.5cm, right=of n2] (n3) {export to ONNX};
+  \node[nosp/cpu, text width=2.5cm, right=of n3] (n4) {native runtime, per view};
+  \draw[nosp/arrow] (n0) -- (n1);
+  \draw[nosp/arrow] (n1) -- (n2);
+  \draw[nosp/arrow] (n2) -- (n3);
+  \draw[nosp/arrow] (n3) -- (n4);
+\end{tikzpicture}
+\caption{Schematic: training and run-time path of 130\_view\_param\_grid\_classifier.}
+\end{figure}
+
+\subsection*{Test gate}
+Gate, as recorded: every run must satisfy the classifier against the AA-SAH baseline (ratio at most 1), against the PCA baseline (ratio at most 1), and an inference latency below 100 us.
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=5mm and 6mm]
+  \node[nosp/data, text width=3.3cm] (arms) {grid classifier; AA-SAH; PCA};
+  \node[nosp/model, text width=3.3cm, right=of arms] (runs) {view set of idea 16};
+  \node[nosp/gate, text width=2.8cm, right=of runs] (crit) {ratios at most 1; latency under 100 us};
+  \node[nosp/pass, text width=2.4cm, below right=of crit] (pass) {PASS (not reached)};
+  \node[nosp/fail, text width=2.4cm, above right=of crit] (fail) {FAIL: 0 of 1};
+  \draw[nosp/arrow] (arms) -- (runs);
+  \draw[nosp/arrow] (runs) -- (crit);
+  \draw[nosp/arrow] (crit) -- (pass);
+  \draw[nosp/arrow] (crit) -- (fail);
+\end{tikzpicture}
+\caption{Schematic: arms, runs, criterion and outcome of the gate of 130\_view\_param\_grid\_classifier.}
+\end{figure}
+
+\subsection*{Results against the baselines}
+\begin{table}[H]\centering\small\raggedright
+\begin{tabular}{@{}p{3.1cm}p{2.3cm}p{2.7cm}p{3.1cm}p{5.2cm}@{}}
+\toprule
+Arm & Meshes & Training & Inference & Result \\ \midrule
+AA-SAH (baseline) & view set of idea 16 & none & none & 1.000 (reference) \\
+PCA (baseline) & view set of idea 16 & none & none & classifier / PCA 0.9718 \\
+Grid classifier, 21 normals & view set of idea 16 & GPU & CPU, 2.37 us native & 1.0019 against AA-SAH (fails by 0.19 \%); validation top-1 0.6867; training 31.9 s \\
+Joint 21 x 25 arm (reported) & view set of idea 16 & GPU & CPU & validation top-1 0.3533; training 26.87 s \\
+\bottomrule
+\end{tabular}
+\caption{130\_view\_param\_grid\_classifier against its baselines, as recorded (ratio to the baseline; below 1 is faster).}
+\end{table}
+
+\subsection*{Limits and disclaimer}
+FAIL 0/1. The classifier is 0.19 \% worse than the AA-SAH baseline (ratio 1.0019), so it fails its gate (item 83). Audit (item 84): REITERATE, cause training\_data in the offset head: a per-class sigmoid offset trained with SmoothL1 lands on the oracle cell 3 times in 600. The most-common-class guard is reported only (item 36). Inference is solved; the loss is in the offset. Hardware record VALID.
+
+\subsection*{Cost}
+Training time: 31.9 s (classifier) and 26.87 s (joint arm) (item 83). Run times: \notrecorded.
+
+\subsection*{Sources}
+\begin{itemize}[nosep]
+  \src{doc/ideas/catalog.json}{entry: family, one\_line, gate\_note, fail\_class (where present)}
+  \src{.ignore/owner_decisions.md}{items 36, 39, 81, 83, 84; line 1034 (item 83); line 1036 (item 84)}
+  \src{playground/130_view_param_grid_classifier/README.md}{rework of 2026-11-16: GPU training and native latency path}
+\end{itemize}

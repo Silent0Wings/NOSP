@@ -1,0 +1,62 @@
+\ideaheader{11\_partitioner\_gradient\_mesh\_chunks}{Idea 11: Partitioner gradient: mesh chunks}{\verdictFail}{gradient}{build rule}{CPU}{speed}{Each small chunk of the mesh (K x K x K cells) picks its own cached structure.}
+
+\subsection*{Mechanism}
+The mesh is cut into K x K x K centroid chunks, with K set to 2, 3 or 4. Each chunk keeps its own tight box and its own structure. Per ray, the chunk boxes are tested first (this dispatch cost is charged). The question is whether per-chunk choice beats one global structure by at least 1 \%.
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=6mm and 9mm]
+  \node[nosp/data] (in) {ray or frustum query};
+  \node[nosp/cpu, right=of in] (box) {test chunk boxes (charged)};
+  \node[nosp/cpu, right=of box] (s) {structure chosen per chunk};
+  \node[nosp/box, right=of s] (out) {net gain vs one global structure};
+  \draw[nosp/arrow] (in) -- (box); \draw[nosp/arrow] (box) -- (s); \draw[nosp/arrow] (s) -- (out);
+\end{tikzpicture}
+\caption{11 at run time.}
+\end{figure}
+
+\subsection*{Visual}
+\begin{figure}[H]\centering
+\includegraphics[width=.42\linewidth]{doc/repport/diagrams/11_partitioner_gradient_mesh_chunks.png}
+\caption{Picture from the repository: idea 11 (partitioner gradient, mesh chunks).}
+\end{figure}
+
+\subsection*{Model}
+No model is trained. The output is a measured table; the layout itself was checked by 317,446 unit checks with no failure.
+
+\subsection*{Test gate}
+Gate 1 (variant B): for every K in {2, 3, 4} and both workloads, the net oracle gain with the chunk dispatch charged must reach 1 \% on at least one depth level.
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=5mm and 7mm]
+  \node[nosp/data] (a) {3 K values x 2 workloads};
+  \node[nosp/cpu, right=of a] (b) {net gain per pair};
+  \node[nosp/box, right=of b] (c) {each pair $\geq$ 1 \%};
+  \node[nosp/fail, right=of c] (d) {FAIL 2 of 6};
+  \draw[nosp/arrow] (a) -- (b); \draw[nosp/arrow] (b) -- (c); \draw[nosp/arrow] (c) -- (d);
+\end{tikzpicture}
+\caption{11 gate 1.}
+\end{figure}
+Gate, as recorded: every K x workload pair must survive (at least 1 \% net gain on some depth level). Result: 2 of 6 pairs survive.
+
+\subsection*{Results against the baselines}
+\begin{table}[H]\centering\small
+\begin{tabularx}{\linewidth}{@{}p{3.6cm}p{2.6cm}p{2.4cm}p{2.4cm}X@{}}\toprule
+Arm & Meshes & Training & Inference & Result \\\midrule
+K = 2, ray traversal & bunny, 384 poses & none & none & pooled net gain 0.007 \% (fails) \\
+K = 2, frustum culling & bunny, 384 poses & none & none & pooled net gain 0.827 \% (survives on a depth level) \\
+K = 4, frustum culling & bunny, 384 poses & none & none & pooled net gain 0.810 \% (survives) \\
+K = 3, both workloads & bunny, 384 poses & none & none & 0.014 \% and 0.804 \% (both fail) \\\bottomrule
+\end{tabularx}
+\caption{11 against its baselines (full run, 2026-11-05).}
+\end{table}
+
+\subsection*{Limits and disclaimer}
+The 2026-10-09 PASS (exit 0) is void. It was judged under a rule that allowed any pair to pass, while the declared gate needs every pair. Under the declared gate it was a FAIL. The layout tests pass; the decision does not depend on them. Pooled gains for ray traversal stay near 0 \%.
+
+\subsection*{Cost}
+Run time: \notrecorded. Training: none.
+
+\subsection*{Sources}
+\begin{itemize}[nosep]
+  \src{playground/_output/11_partitioner_gradient_mesh_chunks/full/verdict.json}{FAIL; 2 of 6; pooled net gains per K and workload}
+  \src{playground/11_partitioner_gradient_mesh_chunks/README.md}{void PASS banner, gate text, 317,446 layout checks}
+  \src{playground/_output/11_partitioner_gradient_mesh_chunks/quick/verdict.json}{quick FAIL 0 of 6 (smoke only)}
+\end{itemize}

@@ -1,0 +1,79 @@
+\ideaheader{156\string_structure\string_walk\string_time\string_check}{Idea 156: Structure walk time check}{\verdictFail}{predictors}{measurement}{CPU}{none}{Measures the real walk time per acceleration structure beside the counted operations, per view.}
+
+\subsection*{Mechanism}
+The structure-selection ideas gate on counted operations. The owner asked for the real time first. The tool times the same counted walk with counters off, for seven structures, on pinned cores. It checks, per view, whether the structure with the fewest counted operations is also the fastest.
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=4mm and 5mm]
+  \node[nosp/data, text width=2.9cm] (m0) {one view};
+  \node[nosp/cpu, text width=2.9cm, right=of m0] (m1) {count operations per structure};
+  \node[nosp/cpu, text width=2.9cm, right=of m1] (m2) {time the same walk, counters off, pinned core};
+  \node[nosp/cpu, text width=2.9cm, right=of m2] (m3) {compare: fewest counted vs fastest};
+  \draw[nosp/arrow] (m0) -- (m1);
+  \draw[nosp/arrow] (m1) -- (m2);
+  \draw[nosp/arrow] (m2) -- (m3);
+\end{tikzpicture}
+\caption{\texttt{156\_structure\_walk\_time\_check} at run time (steps, not a measured timeline).}
+\end{figure}
+
+\subsection*{Visual}
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=4mm and 5mm]
+  \node[nosp/data, text width=2.9cm] (s0) {one view};
+  \node[nosp/cpu, text width=2.9cm, right=of s0] (s1) {same walk, counters off};
+  \node[nosp/gpu, text width=2.9cm, right=of s1] (s2) {time set beside counted work};
+  \draw[nosp/arrow] (s0) -- (s1);
+  \draw[nosp/arrow] (s1) -- (s2);
+\end{tikzpicture}
+\caption{Schematic: how \texttt{156\_structure\_walk\_time\_check} picks its answer. No picture of this idea exists in the repository.}
+\end{figure}
+
+\subsection*{Model}
+No model is trained.
+
+\subsection*{Test gate}
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=5mm and 5mm]
+  \node[nosp/data, text width=2.9cm] (a) {seven structures timed (tinybvh, bvh-index, flatbvh-sah, rtree, pca-oriented, uniform-grid, lbvh)};
+  \node[nosp/cpu, text width=2.9cm, right=of a] (r) {4 units (bunny A and B, dragon res4 B, dragon res3 B); A/A copy each round};
+  \node[nosp/box, text width=3.3cm, right=of r] (c) {every structure timed, hits equal to counted walk, A/A copy within 1 \%};
+  \node[nosp/pass, text width=1.8cm, right=of c, yshift=6mm] (p) {PASS};
+  \node[nosp/fail, text width=1.8cm, right=of c, yshift=-6mm] (f) {FAIL};
+  \draw[nosp/arrow] (a) -- (r); \draw[nosp/arrow] (r) -- (c);
+  \draw[nosp/arrow] (c) -- (p); \draw[nosp/arrow] (c) -- (f);
+\end{tikzpicture}
+\caption{\texttt{156\string_structure\string_walk\string_time\string_check} test gate, as recorded.}
+\end{figure}
+Gate as declared (confirmed by the owner, item 124 and the catalog): every unit has all seven structures timed with hits equal to the counted walk, and the A/A copy within 1 \%.
+
+\subsection*{Results against the baselines}
+\begin{table}[H]\centering\small
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{3.3cm}>{\raggedright\arraybackslash}p{2.7cm}>{\raggedright\arraybackslash}p{2.6cm}>{\raggedright\arraybackslash}p{2.5cm}>{\raggedright\arraybackslash}X@{}}
+\toprule
+Arm & Meshes & Training & Inference & Result \\
+\midrule
+A/A copy, bunny A & 1 unit & none & none & 0.0008413 (limit 0.01); pass \\
+A/A copy, bunny B & 1 unit & none & none & 0.0004505; pass \\
+A/A copy, dragon res4 B & 1 unit & none & none & 0.0003515; pass \\
+A/A copy, dragon res3 B & 1 unit & none & none & 0.0195 (limit 0.01); FAIL \\
+Per view: measured choice against best single & 4 units & none & none & 0.00 \%, -0.28 \%, 0.34 \%, -0.08 \% (no room) \\
+\bottomrule
+\end{tabularx}
+\caption{\texttt{156\_structure\_walk\_time\_check} against its baselines.}
+\end{table}
+
+\subsection*{Limits and disclaimer}
+\begin{itemize}[nosep]
+  \item FAIL 3/4 only on the A/A copy of dragon res3 B (1.95 \% against the 1 \% limit). The other three units passed (item 131).
+  \item The finding rests on three clean units and one noisy unit. The noisy unit was not re-run (items 133, 138).
+  \item Octree and k-d tree were not timed (no counted form in the engine).
+  \item Fail class: measurement (catalog).
+\end{itemize}
+
+\subsection*{Cost}
+Full run. The run time is \notrecorded.
+
+\subsection*{Sources}
+\begin{itemize}[nosep]
+  \src{doc/ideas/catalog.json}{idea 156 entry: gate note and fail class}
+  \src{.ignore/owner_decisions.md}{items 131, 133, 138}
+\end{itemize}

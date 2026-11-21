@@ -1,0 +1,71 @@
+\ideaheader{20\_axis\_split\_model1\_hdc\_4bands}{Idea 20: Axis-split Model 1 on the high-depth mesh, 4 bands}{\verdictFail}{hdc}{inference}{CPU}{speed}{Idea 18 with one change: the position encoding uses 4 Fourier bands instead of 6.}
+
+\subsection*{Mechanism}
+The same network as idea 18, with 4 bands. It sits between idea 18 (6 bands) and idea 19 (3 bands). The network predicts one root axis split per view, and SAH builds below it.
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=6mm and 9mm]
+  \node[nosp/data] (in) {camera pose, 4 bands};
+  \node[nosp/model, right=of in] (net) {network: axis + offset};
+  \node[nosp/cpu, right=of net] (sah) {SAH below the plane};
+  \node[nosp/box, right=of sah] (out) {traced cost};
+  \draw[nosp/arrow] (in) -- (net); \draw[nosp/arrow] (net) -- (sah); \draw[nosp/arrow] (sah) -- (out);
+\end{tikzpicture}
+\caption{20 at run time (as idea 18, with 4 bands).}
+\end{figure}
+
+\subsection*{Visual}
+\begin{figure}[H]\centering
+\includegraphics[width=.42\linewidth]{doc/repport/diagrams/20_axis_split_model1_hdc_4bands.png}
+\caption{Picture from the repository: idea 20 (4 Fourier bands).}
+\end{figure}
+
+\subsection*{Model}
+Residual MLP, width 128, depth 4, Fourier encoding with 4 bands, 100 epochs with patience 20. Data as idea 18. Device: \notrecorded.
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=6mm and 8mm]
+  \node[nosp/data] (d) {high-depth views};
+  \node[nosp/model, right=of d] (t) {train, 3 seeds};
+  \node[nosp/model, right=of t] (e) {ONNX export};
+  \node[nosp/cpu, right=of e] (r) {runtime: one plane};
+  \draw[nosp/arrow] (d) -- (t); \draw[nosp/arrow] (t) -- (e); \draw[nosp/arrow] (e) -- (r);
+\end{tikzpicture}
+\caption{20 training path.}
+\end{figure}
+
+\subsection*{Test gate}
+As idea 19: for every seed, interleaved eta at least 0.85 and cap-holdout pooled eta above 0.514.
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=5mm and 7mm]
+  \node[nosp/data] (a) {3 seeds};
+  \node[nosp/cpu, right=of a] (b) {interleaved and cap-holdout};
+  \node[nosp/box, right=of b] (c) {both on every seed};
+  \node[nosp/fail, right=of c] (d) {FAIL 1 of 3};
+  \draw[nosp/arrow] (a) -- (b); \draw[nosp/arrow] (b) -- (c); \draw[nosp/arrow] (c) -- (d);
+\end{tikzpicture}
+\caption{20 gate.}
+\end{figure}
+Gate, as recorded: for every seed, interleaved passes eta at least 0.85 and cap-holdout pooled eta above 0.514. Result: 1 of 3 seeds pass.
+
+\subsection*{Results against the baselines}
+\begin{table}[H]\centering\small
+\begin{tabularx}{\linewidth}{@{}p{3.6cm}p{2.6cm}p{2.4cm}p{2.4cm}X@{}}\toprule
+Seed & Meshes & Training & Inference & Result \\\midrule
+1337 & high depth complexity & 1 model & ONNX, CPU & interleaved passes (0.903); cap-holdout 0.289 (fails) \\
+2024 & high depth complexity & 1 model & ONNX, CPU & both pass (interleaved 0.855; cap-holdout 0.527) \\
+7 & high depth complexity & 1 model & ONNX, CPU & interleaved passes (0.876); cap-holdout $-0.028$ (fails) \\\bottomrule
+\end{tabularx}
+\caption{20 by seed (full run, 2026-11-05).}
+\end{table}
+
+\subsection*{Limits and disclaimer}
+Two of the three seeds fail on unseen views. The result sits between 18 and 19 and does not settle the band question. Ideas 22 and 24 repeat the 4-band test on more seeds and as an ensemble.
+
+\subsection*{Cost}
+Run time: \notrecorded. Training time: \notrecorded.
+
+\subsection*{Sources}
+\begin{itemize}[nosep]
+  \src{playground/_output/20_axis_split_model1_hdc_4bands/full/verdict.json}{FAIL 1 of 3; per-seed values}
+  \src{playground/20_axis_split_model1_hdc_4bands/README.md}{change from idea 18; gate identical to idea 19}
+  \src{playground/20_axis_split_model1_hdc_4bands/configs/model1_generalizer.yaml}{Fourier bands 4}
+\end{itemize}

@@ -1,0 +1,82 @@
+\ideaheader{\detokenize{174_scene_table_gpu_bins_pass}}{Idea 174: Scene table with the bin test in one GPU pass}{\verdictWin\ \textit{(conditional)}}{Culling (scene of many objects)}{mix}{CPU+GPU}{speed}{The normal-bin test of winner 147 runs in one GPU compute pass per frame for all kept objects, instead of on the processor for each object. It pays only in the largest scene.}
+
+
+
+
+
+\paragraph{Ancestry.} Main line, from the root: 79 (view culled imposter buckets) $\to$ 87 (gpu draw culled buckets) $\to$ 92 (gpu draw batched) $\to$ 93 (pooled gpu draw) $\to$ 95 (occlusion mesh size tiers) $\to$ 96 (occlusion size tiers all meshes) $\to$ 121 (occlusion cell mask one mesh) $\to$ \textbf{147} (one mesh table normal bins, \textbf{winner}) $\to$ this idea. Parents (it merges several lines): \textbf{147} (one mesh table normal bins, \textbf{winner}), \textbf{145} (table vs live occlusion, \textbf{winner}); the line above follows the first. Also builds on: 173 (scene table gpu bins), \textbf{168} (scene stored tables, \textbf{winner}). \textit{(from \texttt{doc/ideas/lineage.json})}
+
+\subsection*{Mechanism}
+Each kept object reads its stored row, as in winner 168 (host work). The row's entries are uploaded as one record per object. One GPU compute pass then decides, for every bin of every listed group of every kept object, whether the bin faces the camera, and writes one indirect draw command per entry. Each object is drawn with one indirect multi-draw. Nothing is read back, and the processor does no work per bin.
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=5mm and 7mm]
+  \node[nosp/cpu, text width=2.6cm] (a) {stored row per kept object};
+  \node[nosp/cpu, right=of a, text width=2.6cm] (b) {record upload (one per object)};
+  \node[nosp/gpu, right=of b, text width=3.0cm] (c) {one compute pass: bin test, write commands};
+  \node[nosp/gpu, right=of c, text width=2.6cm] (d) {one indirect multi-draw per object};
+  \draw[nosp/arrow] (a) -- (b); \draw[nosp/arrow] (b) -- (c); \draw[nosp/arrow] (c) -- (d);
+\end{tikzpicture}
+\caption{174 at run time. The bin test that cost the most on the host is now one GPU pass.}
+\end{figure}
+
+\subsection*{Visual}
+\begin{figure}[H]\centering
+\begin{tikzpicture}[scale=.8]
+  \foreach \i in {0,...,5}{\fill[nospGpu!40] (\i*0.7,0) rectangle (\i*0.7+0.55,0.9);}
+  \draw[nosp/arrow] (4.4,0.45) -- (5.6,0.45);
+  \node[nosp/gpu, anchor=west, text width=2.9cm] at (5.6,0.45) {one pass writes the draw commands};
+\end{tikzpicture}
+\caption{Schematic: many bin entries (left) are decided in one pass; the commands it writes are drawn (right).}
+\end{figure}
+
+\subsection*{Model}
+No model is trained, and no network is used. The pass is a GPU compute shader with one invocation per row entry of every kept object. In the full run the pass covers about 21,800 entries per frame and writes about 17,100 draw commands. The visibility rule is winner 147's bin order: a group's bins in order, then its tail.
+
+\subsection*{Test gate}
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=4mm and 6mm]
+  \node[nosp/data, text width=9cm] (arms) {Arms: t147\_gpu (gated); per-object frustum culling; draw everything. Reported beside it: winner 168's table alone (t145), host bins (t147), upper limit (t147 oracle from idea 173)};
+  \node[nosp/gpu, below=of arms, text width=9cm] (runs) {Measured runs: walk-through mix (paths mix\_1 to mix\_4), 10, 40 and 160 objects, seeds 1337, 2024 and 7};
+  \node[nosp/model, below=of runs, text width=9cm] (crit) {Criteria per size: median and 95 \% CI upper of the whole frame, against frustum culling and against draw everything};
+  \node[nosp/gate, below=of crit, text width=3.2cm] (gate) {Gate};
+  \node[nosp/pass, below left=6mm and 12mm of gate, text width=2.4cm] (pass) {PASS};
+  \node[nosp/fail, below right=6mm and 12mm of gate, text width=2.4cm] (fail) {FAIL};
+  \draw[nosp/arrow] (arms) -- (runs); \draw[nosp/arrow] (runs) -- (crit); \draw[nosp/arrow] (crit) -- (gate);
+  \draw[nosp/arrow] (gate) -- (pass); \draw[nosp/arrow] (gate) -- (fail);
+\end{tikzpicture}
+\caption{174 gate. Recorded: med\_draw\_all $<$ 1, hi\_draw\_all $<$ 1, med\_obj\_frustum $<$ 1 and hi\_obj\_frustum $<$ 1 at each size (3 of 3). Passing this gate does not make it faster than winner 168 at every size; that comparison is reported beside the gate.}
+\end{figure}
+
+\subsection*{Results against the baselines}
+Gate result: PASS 3 of 3 (full run, 2026-11-20, hardware record VALID). The control holds at every size (item 203). Against each baseline:
+\begin{table}[H]\centering\small
+\begin{tabular}{@{}p{4.4cm}p{3.6cm}p{3.6cm}p{3.6cm}@{}}\toprule
+Comparison & 10 objects & 40 objects & 160 objects \\\midrule
+vs per-object frustum culling: faster by & 10\,\% (careful end 6\,\%) & 22\,\% (21\,\%) & 24\,\% (21\,\%) \\
+vs draw everything: faster by & 41\,\% & 57\,\% & 71\,\% \\
+vs winner 168's stored table alone: & 12\,\% slower & 1.4\,\% faster (not certain: careful end 1.4\,\% slower) & 4.8\,\% faster (careful end 4.1\,\%) \\
+\bottomrule\end{tabular}
+\caption{174 against its baselines. Meshes: 9 merged meshes. Worst of 3 seeds. Training: none. Inference: none (no network).}
+\end{table}
+Recorded medians (S10): 0.8995 against per-object frustum culling; 0.5857 against draw everything. S40 against draw everything: 0.4252. Against the upper limit of idea 173 (the same pass with its bin ranges precomputed outside the timed loop), this arm is 6 to 25\,\% behind.
+
+\subsection*{Limits and disclaimer}
+\begin{itemize}
+  \item CONDITIONAL WIN, as the owner graduated it (item 204): the bin test in one GPU pass pays only in large scenes. It is about 5\,\% faster than winner 168's stored table at 160 objects, about level at 40, and 12\,\% SLOWER than that table at 10 objects. Against per-object frustum culling it is 10, 22 and 24\,\% faster.
+  \item It is slower than winner 168 at one size and more complex. The main session put that case to the owner rather than applying it silently (item 203).
+  \item The fixed cost of the pass (about 21,800 entries and 17,100 draw commands) is larger than the bins save in the small scene. Merging neighbouring bins, which would cut the commands, was not chosen and is not queued.
+  \item Only the owner's scene (idea 166) was tested. Other scene types are not measured.
+  \item Shading is not in the scene tool. Frame time includes the host's decision and the record upload.
+\end{itemize}
+
+\subsection*{Cost}
+Time to run: full run 13.5 minutes, against a written estimate of 20 minutes (item 203). Quick run: \notrecorded{} in the decisions file (the quick run was a 10-object check and is not a result). Time to train: none.
+
+\subsection*{Sources}
+\begin{itemize}[nosep]
+  \src{.ignore/owner_decisions.md}{items 184 (1) (the variant with bins on the GPU, pre-check first), 186 (pre-check: CANNOT TELL, positive best case), 200 and 201 (tool and quick run; not results), 202 (result, PASS 3 of 3, the medians), 203 (reading: 10 / 22 / 24\,\% against frustum; 12\,\% slower than the table at 10 objects; not graduated yet), 204 (graduated with the condition stated)}
+  \src{doc/ideas/catalog.json}{entry 174: family, abstract, gate note}
+  \src{winning_ideas/174_scene_table_gpu_bins_pass/README.md}{arms, gate, the compute pass, the visibility rule}
+  \src{winning_ideas/174_scene_table_gpu_bins_pass/GRADUATION.md}{verdict and graduation}
+  \src{winning_ideas/174\_scene\_table\_gpu\_bins\_pass/configs/scene\_stored\_tables.json}{scene settings and pins}
+\end{itemize}

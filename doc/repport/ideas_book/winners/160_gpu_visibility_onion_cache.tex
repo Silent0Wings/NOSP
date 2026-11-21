@@ -1,0 +1,106 @@
+\ideaheader{\detokenize{160_gpu_visibility_onion_cache}}{Idea 160: GPU visibility with an onion cache, variant V2 alone}{\verdictWin}{culling}{caching}{GPU}{speed}{The network with a stored visible list, kept while the camera stays in a small zone, beats the live GPU culls and the whole mesh on the frame time.}
+
+
+
+
+
+\paragraph{Ancestry.} Main line, from the root: 79 (view culled imposter buckets) $\to$ 100 (occlusion node pruning) $\to$ 123 (occlusion gpu driven culling) $\to$ \textbf{149} (gpu resident visibility, \textbf{winner}) $\to$ this idea. \textit{(from \texttt{doc/ideas/lineage.json})}
+
+\subsection*{Mechanism}
+This is the second variant of idea 149 judged on its own. The host checks whether the camera is still inside the stored zone (2 degrees). Inside the zone the last visible list is drawn again with no new work. When the camera leaves the zone, the GPU compute shader runs the network, stores a new list and draws it. The host's zone test and decision are inside the timed frame.
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=5mm and 6mm]
+  \node[nosp/data, text width=2.2cm] (cam) {camera pose};
+  \node[nosp/cpu, text width=2.6cm, right=of cam] (z) {host: inside the 2-degree zone?};
+  \node[nosp/gpu, text width=2.6cm, below=of z] (net) {network on the GPU, store new list};
+  \node[nosp/gpu, text width=2.4cm, right=of z] (reuse) {reuse stored list (no work)};
+  \node[nosp/gpu, text width=2.4cm, right=of reuse] (draw) {indirect draw};
+  \draw[nosp/arrow] (cam) -- (z);
+  \draw[nosp/arrow] (z) -- node[above, font=\scriptsize] {yes} (reuse);
+  \draw[nosp/arrow] (z.south) -- node[right, font=\scriptsize] {no} (net);
+  \draw[nosp/arrow] (reuse) -- (draw);
+  \draw[nosp/arrow] (net.east) -- ++(1.2,0) |- (draw.south);
+\end{tikzpicture}
+\caption{160 at run time. The network runs only when the camera leaves the zone.}
+\end{figure}
+
+\subsection*{Visual}
+\begin{figure}[H]\centering
+\begin{tikzpicture}[scale=.8]
+  \draw[nospData, thick, dashed, fill=nospData!8] (0,0) circle (1.4);
+  \fill[nospData] (0,0) circle (.08);
+  \draw[nosp/arrow, gray] (-2.6,-1.6) -- (-1.2,-0.4) -- (-0.4,0.3) -- (0.3,0.6) -- (1.6,1.3) -- (2.8,1.0);
+  \draw[nospFail, thick] (1.6,1.3) circle (.12);
+  \node[font=\scriptsize, anchor=west] at (3.1,0.6) {camera leaves zone: network runs};
+  \node[font=\scriptsize, anchor=west] at (1.8,-1.4) {inside zone: stored list};
+\end{tikzpicture}
+\caption{Schematic: a camera path (grey) through the stored zone (blue). The red point marks where the network runs again.}
+\end{figure}
+
+\subsection*{Model}
+The network is the one of idea 149, with the same settings: two hidden layers of 24 and 16 units, a learned per-part embedding of 8 values, 15 geometric inputs per camera and part, 1024 training poses per seed, 12 epochs, learning rate 0.003, at most 1 \% of visible part-views wrongly hidden on training poses. Training is on the GPU; the run-time network is an FP32 compute shader.
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=5mm and 6mm]
+  \node[nosp/data, text width=2.4cm] (p) {1024 training poses per seed};
+  \node[nosp/gpu, text width=2.4cm, right=of p] (t) {train on GPU (24-16, 12 epochs)};
+  \node[nosp/gpu, text width=2.4cm, right=of t] (c) {hide cut, at most 1 \% wrongly hidden};
+  \node[nosp/gpu, text width=2.4cm, right=of c] (r) {compute shader at run time};
+  \draw[nosp/arrow] (p) -- (t); \draw[nosp/arrow] (t) -- (c); \draw[nosp/arrow] (c) -- (r);
+\end{tikzpicture}
+\caption{160 training path (same as idea 149).}
+\end{figure}
+
+\subsection*{Test gate}
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=5mm and 6mm]
+  \node[nosp/data, text width=2.8cm] (arms) {arms: V2 (gated); V1, V3, V4 (reported); live GPU culls; whole mesh; A/A control};
+  \node[nosp/cpu, text width=2.8cm, right=of arms] (runs) {9 meshes, 108 far views walked as paths, 3 seeds, worst seed};
+  \node[nosp/gate, text width=3cm, right=of runs] (crit) {per tier: V2 below live culls AND whole mesh, CI upper below 1 for both};
+  \node[nosp/pass, text width=1.8cm, above right=3mm and 6mm of crit] (pass) {PASS};
+  \node[nosp/fail, text width=1.8cm, below right=3mm and 6mm of crit] (fail) {FAIL};
+  \draw[nosp/arrow] (arms) -- (runs); \draw[nosp/arrow] (runs) -- (crit);
+  \draw[nosp/arrow] (crit) -- (pass); \draw[nosp/arrow] (crit) -- (fail);
+\end{tikzpicture}
+\caption{160 gate. Host zone test and decision are counted inside the frame. Holes are reported, not gated.}
+\end{figure}
+Gate, as declared on 2026-11-18: per size tier, V2's whole frame time (GPU timer plus host work) must be below the three live culls and below the whole mesh, with the CI upper end below 1 against each, worst of 3 seeds. A reported variant faster than V2 is named as a not-clean pass.
+
+\subsection*{Results against the baselines}
+\begin{table}[H]\centering\small
+\begin{tabularx}{\linewidth}{@{}lXlXX@{}}\toprule
+Arm & Meshes & Training & Inference & Result \\\midrule
+Live GPU culls (baseline) & 9 & none & none & reference \\
+Whole mesh (baseline) & 9 & none & none & reference \\
+V2 network with zone cache, T100k (gated) & 9 & one network per seed & GPU, on zone exit & 77.3 \% faster than live culls; 15.4 \% faster than whole mesh (CI upper 0.861 of whole) \\
+V2, T250k (gated) & 9 & as above & as above & 64.1 \% faster than live culls; 28.9 \% faster than whole mesh (CI upper 0.718) \\
+V2, T500k (gated) & 9 & as above & as above & 62.3 \% faster than live culls; 44.5 \% faster than whole mesh (CI upper 0.565) \\
+V3 table (reported, faster than V2 at every size) & 9 & as above & as above & not a clean pass for V2 \\
+A/A control (live culls, twice) & 9 & none & none & pooled ratio 0.9995 to 1.0002 \\
+\bottomrule\end{tabularx}
+\caption{160 against its baselines. Percentages are of frame time, host decision included. Cache hit rate about 90 \%.}
+\end{table}
+Holes: about 0.9 \% of visible parts (reported only).
+
+\subsection*{Limits and disclaimer}
+\begin{itemize}[nosep]
+  \item Not a clean pass: idea 149's table variant V3 is faster than V2 at every size. The owner graduated V2 on its own gate (decisions items 135, 137 and 138).
+  \item The gain over the whole mesh is small at the smallest tier (15.4 \%). It grows with mesh size.
+  \item The zone is 2 degrees. Sensitivity runs at 1 and 4 degrees were recorded by the flow; their results are not read for this page.
+  \item Integrity was marked REVIEW: the flow does not write its view count into the verdict (108 views were used).
+  \item One laptop, RTX 3080.
+\end{itemize}
+
+\subsection*{Cost}
+\begin{itemize}[nosep]
+  \item Full run wall time: not recorded. Quick run (one mesh, 108 views, 20 rounds): not recorded.
+  \item Training: not recorded.
+\end{itemize}
+
+\subsection*{Sources}
+\begin{itemize}[nosep]
+  \src{winning_ideas/160_gpu_visibility_onion_cache/GRADUATION.md}{verdict PASS 3/3 on 2026-11-18; V2 per-tier figures; cache hit rate; holes; V3 faster than V2 (not a clean pass); host work in the number; REVIEW integrity; gate text}
+  \src{winning_ideas/160_gpu_visibility_onion_cache/README.md}{the twin's purpose; quick run; full run command}
+  \src{winning_ideas/160_gpu_visibility_onion_cache/configs/gpu_visibility_onion_cache.json}{zone 2 degrees; sensitivity lines at 1 and 4 degrees; network settings (same as idea 149)}
+  \src{winning_ideas/149_gpu_resident_visibility/README.md}{V2 description; GPU network rule; shared network}
+  \src{.ignore/owner_decisions.md}{items 135 (result), 137 (reading), 138 (owner: graduate it), 129 (split decision)}
+\end{itemize}

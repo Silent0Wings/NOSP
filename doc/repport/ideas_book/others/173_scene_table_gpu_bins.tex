@@ -1,0 +1,76 @@
+\ideaheader{173\string_scene\string_table\string_gpu\string_bins}{Idea 173: Scene table with GPU bins: upper limit}{\textcolor{nospRest}{\textbf{MEASUREMENT, INCOMPLETE BY DESIGN}}}{culling}{measurement}{GPU}{none}{An upper limit for moving winner 147's normal-bin test off the processor in the scene: the bin ranges are prepared outside the clock.}
+
+\subsection*{Mechanism}
+The oracle is not a method: it knows the camera path in advance. It shows the most a GPU bin test could gain. If the oracle is at least 2 \% faster than the table arm at every size, a real one-pass GPU bin test is built.
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=4mm and 5mm]
+  \node[nosp/data, text width=2.9cm] (m0) {winner 168 scene loop};
+  \node[nosp/gpu, text width=2.9cm, right=of m0] (m1) {oracle arm: bin ranges prepared before the timed loop};
+  \node[nosp/gpu, text width=2.9cm, right=of m1] (m2) {draw the same objects as the bins arm};
+  \node[nosp/cpu, text width=2.9cm, right=of m2] (m3) {compare with the table arm of winner 145};
+  \draw[nosp/arrow] (m0) -- (m1);
+  \draw[nosp/arrow] (m1) -- (m2);
+  \draw[nosp/arrow] (m2) -- (m3);
+\end{tikzpicture}
+\caption{\texttt{173\_scene\_table\_gpu\_bins} at run time (steps, not a measured timeline).}
+\end{figure}
+
+\subsection*{Visual}
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=4mm and 5mm]
+  \node[nosp/data, text width=2.9cm] (s0) {one view};
+  \node[nosp/cpu, text width=2.9cm, right=of s0] (s1) {same walk, counters off};
+  \node[nosp/gpu, text width=2.9cm, right=of s1] (s2) {time set beside counted work};
+  \draw[nosp/arrow] (s0) -- (s1);
+  \draw[nosp/arrow] (s1) -- (s2);
+\end{tikzpicture}
+\caption{Schematic: how \texttt{173\_scene\_table\_gpu\_bins} picks its answer. No picture of this idea exists in the repository.}
+\end{figure}
+
+\subsection*{Model}
+No model is trained.
+
+\subsection*{Test gate}
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=5mm and 5mm]
+  \node[nosp/data, text width=2.9cm] (a) {table arm of winner 145 (reference); bins arm of winner 147 (reported); oracle arm (upper limit)};
+  \node[nosp/cpu, text width=2.9cm, right=of a] (r) {3 scene sizes; full run; 3 seeds};
+  \node[nosp/box, text width=3.3cm, right=of r] (c) {decision line: room for GPU bins when the oracle is at least 2 \% faster than the table arm at every size, with upper end below 1};
+  \node[nosp/pass, text width=1.8cm, right=of c, yshift=6mm] (p) {PASS};
+  \node[nosp/fail, text width=1.8cm, right=of c, yshift=-6mm] (f) {FAIL};
+  \draw[nosp/arrow] (a) -- (r); \draw[nosp/arrow] (r) -- (c);
+  \draw[nosp/arrow] (c) -- (p); \draw[nosp/arrow] (c) -- (f);
+\end{tikzpicture}
+\caption{\texttt{173\string_scene\string_table\string_gpu\string_bins} test gate, as recorded.}
+\end{figure}
+Gate as declared (items 184 and 186): a measurement only. The summary carries a decision line: room for GPU bins when the oracle arm is at least 2 \% faster than the table arm at every size.
+
+\subsection*{Results against the baselines}
+\begin{table}[H]\centering\small
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{3.3cm}>{\raggedright\arraybackslash}p{2.7cm}>{\raggedright\arraybackslash}p{2.6cm}>{\raggedright\arraybackslash}p{2.5cm}>{\raggedright\arraybackslash}X@{}}
+\toprule
+Arm & Meshes & Training & Inference & Result \\
+\midrule
+Oracle vs table arm & 10 / 40 / 160 objects & none & none & 0.8968 / 0.9020 / 0.9009 (about 10 \% faster); upper 0.9051 / 0.9214 / 0.9071 \\
+Oracle vs per-object frustum & 10 / 40 / 160 objects & none & none & about 27 \% faster (upper end 25 \% to 27 \%) \\
+Real bins arm, index ranges per frame & 10 / 40 / 160 objects & none & host & 1,973 / 6,429 / 27,794 (table arm: 1,236 / 3,885 / 17,228) \\
+\bottomrule
+\end{tabularx}
+\caption{\texttt{173\_scene\_table\_gpu\_bins} against its baselines.}
+\end{table}
+
+\subsection*{Limits and disclaimer}
+\begin{itemize}[nosep]
+  \item Decision: room for GPU bins is YES (item 196). The bin test in one GPU pass was then built as idea 174, which is a winner (item 204).
+  \item Even the upper limit stays behind the winner caches of idea 171 on the same scene. The upper limit is 27 \% faster than the frustum arm; the winners are faster still (item 196).
+  \item The verdict word INCOMPLETE is the designed state of a measurement, not a failure (item 214).
+\end{itemize}
+
+\subsection*{Cost}
+Full run took 10.1 minutes against an estimate of 15 (item 196).
+
+\subsection*{Sources}
+\begin{itemize}[nosep]
+  \src{doc/ideas/catalog.json}{idea 173 entry: measurement note}
+  \src{.ignore/owner_decisions.md}{items 184, 186, 195, 196, 204}
+\end{itemize}

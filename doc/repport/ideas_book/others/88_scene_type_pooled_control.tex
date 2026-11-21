@@ -1,0 +1,67 @@
+\ideaheader{\detokenize{88_scene_type_pooled_control}}{Idea 88: Scene type with one pooled timing control}{\verdictFail\ (0 of 3 categories)}{gradient}{measurement}{CPU}{speed}{Idea 85's scene-type question is re-timed fresh, with one A/A control per type instead of one per mesh.}
+
+\subsection*{Mechanism}
+Idea 85 timed 48 meshes and could not read its verdict, because one timing control per mesh failed on a few meshes each time. This idea reuses idea 85's recorded picks and poses, times them again with a new order seed, and checks the control once per scene type (the median of its 8 meshes' A/A ratios). The pick is then compared with the default SAH tree per category, against the median of the 24 single objects.
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=6mm and 9mm]
+  \node[nosp/data] (rec) {idea 85 picks and poses (48 meshes)};
+  \node[nosp/cpu, right=of rec] (time) {timing, new order seed};
+  \node[nosp/cpu, right=of time] (aa) {one A/A control per type};
+  \node[nosp/gate, right=of aa] (stat) {category vs single objects};
+  \draw[nosp/arrow] (rec) -- (time); \draw[nosp/arrow] (time) -- (aa); \draw[nosp/arrow] (aa) -- (stat);
+\end{tikzpicture}
+\caption{Idea 88 at run time: the same picks, one control per type, then the statistic.}
+\end{figure}
+
+\subsection*{Visual}
+No picture of this idea exists in \texttt{doc/repport/diagrams/}. The schematic above is the only figure.
+
+\subsection*{Model}
+No neural network. The picks are idea 85's nearest-neighbour picks (k = 1, from the recorded run), copied after a digest check. Training: none. Device: CPU.
+
+\subsection*{Test gate}
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=6mm and 8mm]
+  \node[nosp/cpu] (aa) {A/A per type: median within 0.25 \% of 1};
+  \node[nosp/gate, right=of aa] (g) {category median / single median $<$ 1, CI upper $<$ 1};
+  \node[nosp/fail, right=of g] (v) {FAIL 0/3};
+  \draw[nosp/arrow] (aa) -- (g); \draw[nosp/arrow] (g) -- (v);
+\end{tikzpicture}
+\caption{Idea 88's gate: all six types passed the control; no category passed the statistic.}
+\end{figure}
+Gate, as recorded in \texttt{verdict.json}: for each category (architecture, clutter, interior), the median over its 8 meshes of the pick over the default SAH tree, divided by the same median over the 24 single-object meshes, is below 1 with the upper end of its 95 \% CI below 1. Each of the six types must have a median A/A ratio within 0.25 \% of 1, with a CI half-width of at most 0.5 \%, or the verdict is INCOMPLETE.
+
+\subsection*{Results against the baselines}
+\begin{table}[H]\centering\small
+\begin{tabular}{@{}lllll@{}}\toprule
+Category & Median pick / SAH & Statistic (CI upper) & A/A (all six types pass) & Result \\\midrule
+Architecture & 0.926 & 0.952 (1.002) & 0.9999, half-width 0.104 \% & FAIL \\
+Clutter & 0.985 & 1.012 (1.034) & 0.9997, half-width 0.085 \% & FAIL \\
+Interior & 0.955 & 0.981 (1.008) & 0.9999, half-width 0.089 \% & FAIL \\
+Single objects (median) & 0.973 & 1 (reference) & organic, thin, lowpoly pass & reference \\
+\bottomrule\end{tabular}
+\caption{Idea 88 against the single-object median. Below 1 means the scene type gains more. None does, with 95 \% confidence.}
+\end{table}
+
+\subsection*{Limits and disclaimer}
+\begin{itemize}[nosep]
+  \item FAIL 0/3. Idea 75's pick still beats the default SAH on every type at the median (0.926 to 0.985), so the pick is not the issue; scene types do not gain more than single objects.
+  \item Against plain bvh-index (reported, not gated): architecture 0.969 (CI 0.904 to 0.989); clutter 0.979 (0.873 to 1.005); interior 0.981 (0.941 to 1.000).
+  \item A pooled control can hide one biased mesh inside its type's median. The per-mesh A/A figures are reported: 2 organic and 1 thin mesh were over idea 85's per-mesh limit, reported only.
+  \item A median over 8 meshes gives a coarse bootstrap interval. Labels are from tags and approximate; all views are exterior.
+  \item The README dates the full run 2026-11-10; the hardware record starts 2026-11-11 03:29 UTC. The verdict file is the one read here.
+\end{itemize}
+
+\subsection*{Cost}
+Full run: 1770 s (about 30 min), exit code 4 (hardware record). Time to train: none. Costs and picks came from idea 85 and were not re-measured.
+
+\subsection*{Sources}
+\begin{itemize}[nosep]
+  \src{.ignore/owner_decisions.md}{round 32 item 1 (scene-type idea), round 34 item 2 (gate), round 35 items 1, 2 and 5 (control, timing, seed), round 36 item 1 (FAIL 0/3 stated)}
+  \src{playground/_output/88_scene_type_pooled_control/full/verdict.json}{FAIL, 0 of 3}
+  \src{playground/_output/88_scene_type_pooled_control/full/05_summary/gate_summary.md}{per-type A/A table, category statistics, plain comparison, medians per type}
+  \src{playground/_output/88_scene_type_pooled_control/full/hardware_run.md}{1770 s, exit 4, start time}
+  \src{playground/88_scene_type_pooled_control/README.md}{status FAIL 0/3, the design and its limits}
+  \src{playground/_output/88_scene_type_pooled_control/full/state.json}{picks copied from idea 85; k = 1}
+  \src{doc/ideas/catalog.json}{family gradient, gate note}
+\end{itemize}

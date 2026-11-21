@@ -1,0 +1,107 @@
+\ideaheader{\detokenize{149_gpu_resident_visibility}}{Idea 149: GPU-resident visibility: a network and a cache on the GPU}{\verdictWin}{culling}{mix (table, cache, network)}{GPU}{speed}{A small network on the GPU, with a stored answer table, decides which mesh parts to draw; the best of four variants beats both the live GPU culls and the whole mesh.}
+
+
+
+
+
+\paragraph{Ancestry.} Main line, from the root: 79 (view culled imposter buckets) $\to$ 100 (occlusion node pruning) $\to$ 123 (occlusion gpu driven culling) $\to$ this idea. Parents (it merges several lines): 123 (occlusion gpu driven culling), \textbf{125} (occlusion live cache rebuilt, \textbf{winner}), \textbf{145} (table vs live occlusion, \textbf{winner}); the line above follows the first. \textit{(from \texttt{doc/ideas/lineage.json})}
+
+\subsection*{Mechanism}
+The camera's position is checked on the host (zone test and cell lookup, counted in the frame time). The GPU then either reuses a stored visible list or runs the network in a compute shader to decide which parts to draw. The answer stays on the GPU and feeds an indirect draw. Nothing is read back during timing. The winning variant, V3, uses a table filled by the network on a miss.
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=5mm and 6mm]
+  \node[nosp/data, text width=2.2cm] (cam) {camera pose};
+  \node[nosp/cpu, text width=2.6cm, right=of cam] (host) {host: cell lookup and zone test};
+  \node[nosp/gpu, text width=2.6cm, right=of host] (net) {compute shader: stored list or network (on a miss)};
+  \node[nosp/gpu, text width=2.4cm, right=of net] (draw) {indirect draw of kept parts};
+  \node[nosp/data, text width=2cm, right=of draw] (img) {frame};
+  \draw[nosp/arrow] (cam) -- (host); \draw[nosp/arrow] (host) -- (net);
+  \draw[nosp/arrow] (net) -- (draw); \draw[nosp/arrow] (draw) -- (img);
+\end{tikzpicture}
+\caption{149 at run time (V3 shown). The network runs only on a table miss.}
+\end{figure}
+
+\subsection*{Visual}
+\begin{figure}[H]\centering
+\begin{tikzpicture}[scale=.8]
+  \draw[dashed, nospData, thick] (0,0) circle (1.3);
+  \fill[nospData] (0,0) circle (.08);
+  \draw[nosp/arrow, gray] (-2.4,-1.4) -- (-1.3,-0.3) -- (1.2,0.9) -- (2.6,0.2);
+  \node[nosp/box, font=\scriptsize, anchor=west] at (3.0,1.2) {V1: network every frame};
+  \node[nosp/box, font=\scriptsize, anchor=west] at (3.0,0.4) {V2: network + zone cache};
+  \node[nosp/pass, font=\scriptsize, anchor=west] at (3.0,-0.4) {V3: table, network on a miss};
+  \node[nosp/box, font=\scriptsize, anchor=west] at (3.0,-1.2) {V4: exact frustum and back-face};
+\end{tikzpicture}
+\caption{Schematic: a camera path through a stored zone (dashed, blue) and the four variants. V3 (green) was best at every size.}
+\end{figure}
+
+\subsection*{Model}
+One small network per mesh and seed, trained on the GPU. Inputs: 15 geometric values per camera and part (computed by the same code in the shader), plus a learned per-part embedding of 8 values. Hidden layers: 24 and 16 units. Output: one visible-or-hidden logit per part. Training: 1024 random training poses per seed (96 in quick runs), pose seed 20261491, 12 epochs (20 in quick runs), 32 poses per step, learning rate 0.003, 10 \% held out. A wrongly hidden part costs four times more. The hide cut is set after training so that at most 1 \% of visible part-views are wrongly hidden on the training poses. Run time: FP32 compute shader, weights in a GPU buffer; no ONNX Runtime call.
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=5mm and 6mm]
+  \node[nosp/data, text width=2.4cm] (p) {1024 training poses, labels from the tool's part ids};
+  \node[nosp/gpu, text width=2.4cm, right=of p] (t) {train on GPU: 24-16 hidden, 12 epochs};
+  \node[nosp/gpu, text width=2.4cm, right=of t] (c) {set hide cut: at most 1 \% wrongly hidden};
+  \node[nosp/gpu, text width=2.4cm, right=of c] (e) {weights to a GPU buffer (FP32)};
+  \draw[nosp/arrow] (p) -- (t); \draw[nosp/arrow] (t) -- (c); \draw[nosp/arrow] (c) -- (e);
+\end{tikzpicture}
+\caption{149 training path. Training, labels and the guard's inference all run on the GPU.}
+\end{figure}
+
+\subsection*{Test gate}
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=5mm and 6mm]
+  \node[nosp/data, text width=2.8cm] (arms) {arms: V1, V2, V3, V4; live GPU culls; whole mesh; A/A control};
+  \node[nosp/cpu, text width=2.8cm, right=of arms] (runs) {9 meshes, 108 far views (walked as paths), 3 seeds, worst seed};
+  \node[nosp/gate, text width=3.2cm, right=of runs] (crit) {best variant per tier: below the live culls AND the whole mesh, CI upper below 1 for both};
+  \node[nosp/pass, text width=1.8cm, above right=3mm and 6mm of crit] (pass) {PASS};
+  \node[nosp/fail, text width=1.8cm, below right=3mm and 6mm of crit] (fail) {FAIL};
+  \draw[nosp/arrow] (arms) -- (runs); \draw[nosp/arrow] (runs) -- (crit);
+  \draw[nosp/arrow] (crit) -- (pass); \draw[nosp/arrow] (crit) -- (fail);
+\end{tikzpicture}
+\caption{149 gate. The best of four is chosen on the same data it is judged on; the other three are reported beside it. Holes are reported, not gated.}
+\end{figure}
+Gate, as declared by the owner on 2026-11-18: the verdict is on the best of V1 to V4 per tier (the lowest worst-seed median ratio against the live culls). Its whole frame time, with every cost counted (host decision included), must be below both the three live GPU culls and the whole-mesh draw, with the CI upper end below 1 against each.
+
+\subsection*{Results against the baselines}
+\begin{table}[H]\centering\small
+\begin{tabularx}{\linewidth}{@{}lXlXX@{}}\toprule
+Arm & Meshes & Training & Inference & Result \\\midrule
+Live GPU culls: frustum, back-face, depth pyramid (baseline) & 9 & none & none & reference \\
+Whole mesh, one draw (baseline) & 9 & none & none & reference \\
+V3 table, network on a miss (best, gated) & 9 & one network per seed & GPU, on a miss & 82.9 / 68.7 / 67.3 \% faster than live culls; 36.5 / 37.2 / 51.8 \% faster than whole mesh (T100k / T250k / T500k) \\
+V2 network with zone cache & 9 & as above & GPU, when the camera leaves the zone & 15.8 / 29.9 / 44.8 \% faster than whole mesh (decisions item 142) \\
+V1 network every frame & 9 & as above & GPU, every frame & beats live culls; slower than whole mesh at every size \\
+V4 exact frustum and back-face, network for occlusion & 9 & as above & GPU, on a miss & beats live culls; slower than whole mesh at every size \\
+A/A control (live culls, twice) & 9 & none & none & pooled ratio 0.9997 to 1.0003 \\
+\bottomrule\end{tabularx}
+\caption{149 against its baselines, middle timing setting (256 frames per sample). Percentages are of frame time.}
+\end{table}
+The fast timing setting of 2026-11-18 (64 frames per sample) gave V3 36.8 / 37.1 / 51.6 \% faster than the whole mesh; the two settings agree within about 1 \%. Holes: about 1 \% of visible parts (reported only).
+
+\subsection*{Limits and disclaimer}
+\begin{itemize}[nosep]
+  \item The gain holds for a slow camera. Idea 163 measured where V3 stops winning: above about 0.3, 0.7 and 1.8 degrees per frame at the three mesh sizes, V3 is slower than the whole mesh.
+  \item The V2 figures differ slightly between records: the decisions file gives 15.8 / 29.9 / 44.8 \% and the graduation record gives 15.5 / 29.9 / 45.0 \%. The table uses the decisions file.
+  \item The verdict is on the best of four, chosen on the same data. The other three are shown beside it, so the choice is visible.
+  \item The 2026-11-18 middle-setting run was invalid (foreign load on the machine). Its output is kept; the record used for graduation is the 2026-11-19 run on a quiet machine, which gave the same numbers within about 1 \%.
+  \item The host zone test and cell lookup run on the CPU, inside the timed frame. Moving them to the GPU is the next step and is not done.
+  \item Integrity was marked REVIEW: the flow does not write its view count into the verdict (108 views were used).
+  \item Pre-check: on 80 seconds of indicative runs, only a stored list beats the whole mesh; the live culls cost more than the whole mesh on every tier.
+  \item One laptop, RTX 3080.
+\end{itemize}
+
+\subsection*{Cost}
+\begin{itemize}[nosep]
+  \item Middle timing setting, the graduation run: 2026-11-19, 08:19 to 09:49 (about 1 hour 30 minutes), on a quiet machine.
+  \item Fast timing setting: 2026-11-18; wall time not recorded.
+  \item Training time: not recorded. The run-time limits are 30 minutes per network and 120 minutes in total (config).
+\end{itemize}
+
+\subsection*{Sources}
+\begin{itemize}[nosep]
+  \src{winning_ideas/149_gpu_resident_visibility/GRADUATION.md}{verdict PASS 3/3 on 2026-11-19; best variant V3 per tier; middle setting numbers; fast-setting numbers; invalid first middle run; holes; the limit from idea 163; REVIEW integrity; gate text}
+  \src{winning_ideas/149_gpu_resident_visibility/README.md}{arms and where the network runs; pre-check numbers; host work counted; not verified yet}
+  \src{winning_ideas/149_gpu_resident_visibility/configs/gpu_resident_visibility.json}{training block: 1024 poses, pose seed 20261491, hidden 24 and 16, embedding 8, 12 epochs (20 quick), learning rate 0.003, 32 poses per step, wrong-hidden weight 4.0, held fraction 0.1, at most 1 \% wrongly hidden; seeds 1337, 2024, 7; 64 frames}
+  \src{.ignore/owner_decisions.md}{items 124 and 125 (GPU inference rule), 134 (fast result), 137 (reading), 141 and 142 (invalid middle run; V2 figures), 129 (best-of-four gate)}
+\end{itemize}

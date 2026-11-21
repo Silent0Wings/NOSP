@@ -1,0 +1,70 @@
+\ideaheader{22\_axis\_split\_model1\_hdc\_4bands\_8seeds}{Idea 22: Axis-split Model 1, 4 bands, 8 seeds}{\verdictFail}{hdc}{inference}{CPU}{speed}{Idea 20 (4 Fourier bands) run on eight seeds instead of three.}
+
+\subsection*{Mechanism}
+The same network as idea 20, trained on eight random seeds. It predicts one root axis split per view, and SAH builds below the plane.
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=6mm and 9mm]
+  \node[nosp/data] (in) {camera pose, 4 bands};
+  \node[nosp/model, right=of in] (net) {network: axis + offset};
+  \node[nosp/cpu, right=of net] (sah) {SAH below the plane};
+  \node[nosp/box, right=of sah] (out) {traced cost};
+  \draw[nosp/arrow] (in) -- (net); \draw[nosp/arrow] (net) -- (sah); \draw[nosp/arrow] (sah) -- (out);
+\end{tikzpicture}
+\caption{22 at run time (as idea 20).}
+\end{figure}
+
+\subsection*{Visual}
+\begin{figure}[H]\centering
+\includegraphics[width=.42\linewidth]{doc/repport/diagrams/22_axis_split_model1_hdc_4bands_8seeds.png}
+\caption{Picture from the repository: idea 22 (4 bands, 8 seeds).}
+\end{figure}
+
+\subsection*{Model}
+Residual MLP, width 128, depth 4, Fourier encoding with 4 bands, 100 epochs with patience 20. Eight seeds: 1337, 2024, 7, 11, 23, 42, 99, 314. Data as idea 18. Device: \notrecorded.
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=6mm and 8mm]
+  \node[nosp/data] (d) {high-depth views};
+  \node[nosp/model, right=of d] (t) {train, 8 seeds};
+  \node[nosp/model, right=of t] (e) {ONNX export};
+  \node[nosp/cpu, right=of e] (r) {runtime: one plane};
+  \draw[nosp/arrow] (d) -- (t); \draw[nosp/arrow] (t) -- (e); \draw[nosp/arrow] (e) -- (r);
+\end{tikzpicture}
+\caption{22 training path.}
+\end{figure}
+
+\subsection*{Test gate}
+As idea 21: for every seed, interleaved eta at least 0.85 and cap-holdout pooled eta above 0.514.
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=5mm and 7mm]
+  \node[nosp/data] (a) {8 seeds};
+  \node[nosp/cpu, right=of a] (b) {interleaved and cap-holdout};
+  \node[nosp/box, right=of b] (c) {both on every seed};
+  \node[nosp/fail, right=of c] (d) {FAIL 5 of 8};
+  \draw[nosp/arrow] (a) -- (b); \draw[nosp/arrow] (b) -- (c); \draw[nosp/arrow] (c) -- (d);
+\end{tikzpicture}
+\caption{22 gate.}
+\end{figure}
+Gate, as recorded: for every seed, interleaved passes eta at least 0.85 and cap-holdout pooled eta above 0.514. Result: 5 of 8 seeds pass.
+
+\subsection*{Results against the baselines}
+\begin{table}[H]\centering\small
+\begin{tabularx}{\linewidth}{@{}p{3.6cm}p{2.6cm}p{2.4cm}p{2.4cm}X@{}}\toprule
+Seeds & Meshes & Training & Inference & Result \\\midrule
+1337, 7, 23 & high depth complexity & 1 model each & ONNX, CPU & interleaved passes; cap-holdout fails (0.289; $-0.028$; 0.296) \\
+2024, 11, 42, 99, 314 & high depth complexity & 1 model each & ONNX, CPU & both pass (cap-holdout from 0.527 to 0.656) \\\bottomrule
+\end{tabularx}
+\caption{22 by seed (full run, 2026-11-05).}
+\end{table}
+
+\subsection*{Limits and disclaimer}
+Three of eight seeds fail on the cap-holdout split. Four bands do not beat three bands here: idea 21 passed 7 of 8, this idea 5 of 8. The cap-holdout gate is the limit: its test views sit in a region the model rarely sees.
+
+\subsection*{Cost}
+Run time: \notrecorded. Training time: \notrecorded.
+
+\subsection*{Sources}
+\begin{itemize}[nosep]
+  \src{playground/_output/22_axis_split_model1_hdc_4bands_8seeds/full/verdict.json}{FAIL 5 of 8; per-seed values}
+  \src{playground/22_axis_split_model1_hdc_4bands_8seeds/README.md}{seed list and gate}
+  \src{playground/_output/21_axis_split_model1_hdc_3bands_8seeds/full/verdict.json}{comparison with idea 21}
+\end{itemize}

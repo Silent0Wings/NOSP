@@ -1,0 +1,67 @@
+\ideaheader{\detokenize{58_classifier_wall_clock}}{Idea 58: Classifier wall clock}{\verdictFail}{splits}{inference}{CPU}{speed}{Time idea 56's classifier trees, SAH and the best constant tree in wall-clock traversal, not the proxy.}
+
+\subsection*{Mechanism}
+Idea 56's classifier picks a plane per view. This idea times the traversal of the classifier's tree, the SAH tree and the best constant tree on the same views and rays, on one thread, in wall-clock time. Inference time is reported beside the gate, not gated.
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=4mm and 5mm]
+  \node[nosp/data, text width=2.7cm] (n0) {view and rays};
+  \node[nosp/model, text width=2.7cm, right=of n0] (n1) {classifier pick (idea 56)};
+  \node[nosp/cpu, text width=2.7cm, right=of n1] (n2) {traverse, wall-clock timed};
+  \node[nosp/box, text width=2.7cm, right=of n2] (n3) {time per view};
+  \draw[nosp/arrow] (n0) -- (n1);
+  \draw[nosp/arrow] (n1) -- (n2);
+  \draw[nosp/arrow] (n2) -- (n3);
+\end{tikzpicture}
+\caption{Mechanism of \texttt{58\_classifier\_wall\_clock} at run time (schematic).}
+\end{figure}
+
+\subsection*{Visual}
+\begin{figure}[H]\centering
+\includegraphics[width=.6\linewidth,height=5cm,keepaspectratio]{doc/repport/diagrams/58_classifier_wall_clock.png}
+\caption{Existing picture from the repository (doc/repport/diagrams).}
+\end{figure}
+
+\subsection*{Model}
+No model is trained here. Idea 56's MLP (one hidden layer of 40, 153-way root split pick) is reused, not retrained, and run on ONNX Runtime on CPU with one thread, called from Python per view.
+
+\subsection*{Test gate}
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=4mm and 5mm]
+  \node[nosp/data, text width=2.6cm] (arm) {SAH tree, best constant tree, classifier tree};
+  \node[nosp/cpu, text width=2.6cm, right=of arm] (run) {972 unseen-direction views, 3 seeds};
+  \node[nosp/gate, right=of run, text width=1.6cm] (gate) {criteria};
+  \node[nosp/pass, right=of gate, text width=2.2cm, yshift=6mm] (pass) {PASS};
+  \node[nosp/fail, right=of gate, text width=2.2cm, yshift=-6mm] (fail) {FAIL};
+  \draw[nosp/arrow] (arm) -- (run);
+  \draw[nosp/arrow] (run) -- (gate);
+  \draw[nosp/arrow] (gate) -- (pass);
+  \draw[nosp/arrow] (gate) -- (fail);
+\end{tikzpicture}
+\caption{Gate of \texttt{58\_classifier\_wall\_clock} (schematic).}
+\end{figure}
+On every seed of idea 56's unseen-direction split: the classifier's pooled wall-clock time divided by SAH's is below 1, its 95 \% upper bound is below 1, and the same upper bound on the classifier divided by the best constant tree is below 1.
+
+\subsection*{Results against the baselines}
+\begin{table}[H]\centering\small
+\begin{tabularx}{\linewidth}{@{}p{3.1cm}p{2.6cm}p{2.9cm}p{2.5cm}X@{}}\toprule
+\textbf{Arm} & \textbf{Scope} & \textbf{Training} & \textbf{Inference} & \textbf{Result} \\\midrule
+SAH tree & 972 unseen-direction views & none & none & baseline \\
+Classifier vs SAH, seeds 1337, 7, 42 & 972 views each & idea 56 MLP (reused) & ONNX, CPU, 15.9 to 16.9 us per pick & 0.9993, 0.9943 and 1.0046; upper bounds 1.008, 1.006 and 1.011: fails \\
+Classifier vs best constant & 972 views each & idea 56 MLP (reused) & ONNX, CPU & 0.9925, 1.0041 and 1.0079; upper bounds 1.0017, 1.0138 and 1.0151: fails \\
+\bottomrule\end{tabularx}
+\caption{Results against the baselines (numbers from the verdict file unless marked otherwise).}
+\end{table}
+
+\subsection*{Limits and disclaimer}
+The 0.2 to 0.5 \% gain seen on the proxy did not show in wall-clock time. Inference was about 2.5 to 2.9 \% of traversal. By the rule fixed before the run, the classifier line closes, and idea 56 stays a proxy-only pass (line 396). The owner's later note (item 223) calls this test a known failure; the verdict stays FAIL. Item 117 gives the cause as no headroom: a perfect picker reached only 1.36 \% on the proxy.
+
+\subsection*{Cost}
+Inference: 15.9 to 16.9 us per pick, about 2.5 to 2.9 \% of the classifier's traversal (README). Time to run: \notrecorded.
+
+\subsection*{Sources}
+\begin{itemize}[nosep]
+  \src{doc/ideas/catalog.json}{entry: fail class 'idea', abstract, gate note (owner 2026-11-06)}
+  \src{playground/_output/58_classifier_wall_clock/full/verdict.json}{verdict FAIL 0 of 3, wall-clock ratios}
+  \src{playground/58_classifier_wall_clock/README.md}{status: FAIL 0 of 3, full run 2026-11-07, inference time}
+  \src{.ignore/owner_decisions.md}{line 396: FAIL 0 of 3; item 117; item 223 (known failure)}
+\end{itemize}

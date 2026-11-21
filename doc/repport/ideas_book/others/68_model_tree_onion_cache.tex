@@ -1,0 +1,91 @@
+\ideaheader{\detokenize{68_model_tree_onion_cache}}{Idea 68: Model tree onion cache}{\verdictFail}{predictors}{caching}{CPU}{speed (not shown)}{A cache of stored trees answers a held-out view when its nearest training views agree; idea 09's model runs otherwise.}
+
+\subsection*{Mechanism}
+A held-out view is keyed by its direction and the log of its distance. If its five nearest stored views agree on the root axis and are close enough, the view reuses the nearest stored tree (a hit). Otherwise idea 09's model writes a tree for the view (a miss). Both trees are scored against the SAH tree on the same rays.
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=7mm and 8mm]
+  \node[nosp/data] (in) {held-out view};
+  \node[nosp/cpu, right=of in] (key) {key: direction\\+ log distance};
+  \node[nosp/gate, right=of key] (g) {near and\\agreeing?};
+  \node[nosp/cpu, above right=5mm and 10mm of g] (hit) {hit: reuse\\stored tree};
+  \node[nosp/model, below right=5mm and 10mm of g] (miss) {miss: run\\model tree};
+  \node[nosp/box, right=of hit] (out) {merged tree\\scored vs SAH};
+  \draw[nosp/arrow] (in) -- (key);
+  \draw[nosp/arrow] (key) -- (g);
+  \draw[nosp/arrow] (g) -- node[above, font=\scriptsize]{yes} (hit);
+  \draw[nosp/arrow] (g) -- node[below, font=\scriptsize]{no} (miss);
+  \draw[nosp/arrow] (hit) -- (out);
+  \draw[nosp/arrow] (miss) -| (out);
+\end{tikzpicture}
+\caption{Idea 68 at run time: a hit reuses a stored tree, a miss runs the model.}
+\end{figure}
+
+\subsection*{Visual}
+\begin{figure}[H]\centering
+\includegraphics[width=.7\linewidth]{doc/repport/diagrams/68_model_tree_onion_cache.png}
+\caption{Repository diagram for idea 68.}
+\end{figure}
+
+\subsection*{Model}
+The model is idea 09's recursive node-wise predictor, trained by idea 09's own trainer for seeds 1337, 7 and 42. Its size is 11013 parameters (decisions, item 117). The trainer holds out 256 views; idea 09's full run uses 120 epochs (its README). The device is \notrecorded. Training labels are idea 09's depth-3 trees.
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=6mm and 9mm]
+  \node[nosp/data] (lab) {depth-3 label trees};
+  \node[nosp/model, right=of lab] (tr) {train, 3 seeds, 256 views held out};
+  \node[nosp/model, right=of tr] (ro) {depth-2 tree per view};
+  \node[nosp/cpu, right=of ro] (ca) {cache of trees\\by key};
+  \draw[nosp/arrow] (lab) -- (tr); \draw[nosp/arrow] (tr) -- (ro); \draw[nosp/arrow] (ro) -- (ca);
+\end{tikzpicture}
+\caption{Idea 68 training and cache build (schematic of the stages in its flow).}
+\end{figure}
+
+\subsection*{Test gate}
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=6mm and 9mm]
+  \node[nosp/data] (a) {bunny, dragon\_res4,\\dragon\_res3};
+  \node[nosp/box, right=of a] (b) {merged vs SAH,\\held-out views, 3 seeds};
+  \node[nosp/box, right=of b] (c) {pooled ratio and\\95 \% CI upper};
+  \node[nosp/gate, right=of c] (g) {ratio $<$ 1\\and CI $<$ 1?};
+  \node[nosp/fail, above right=3mm and 8mm of g] (f) {FAIL 0/3};
+  \draw[nosp/arrow] (a) -- (b); \draw[nosp/arrow] (b) -- (c); \draw[nosp/arrow] (c) -- (g);
+  \draw[nosp/arrow] (g) -- node[above, font=\scriptsize]{no} (f);
+\end{tikzpicture}
+\caption{Idea 68 gate: every mesh must be below SAH, with the CI upper end below 1.}
+\end{figure}
+Gate (owner, round 11): for every mesh (bunny, dragon\_res4, dragon\_res3), pooled merged cost / pooled SAH cost on the held-out views $<$ 1, and the upper end of its 95 \% cell-cluster bootstrap CI $<$ 1.
+
+\subsection*{Results against the baselines}
+\begin{table}[H]\centering\small
+\begin{tabular}{@{}lllll@{}}\toprule
+Arm & Meshes & Training & Inference & Result \\\midrule
+Merged (cache + model), pooled & bunny & 3 seeds & model on a miss & 1.02000 (CI upper 1.02196): FAIL \\
+Model tree alone & bunny & 3 seeds & model on every view & 1.02021 \\
+Merged (cache + model), pooled & dragon\_res4 & 3 seeds & model on a miss & 1.00069 (CI upper 1.00345): FAIL \\
+Model tree alone & dragon\_res4 & 3 seeds & model on every view & 1.00054 \\
+Merged (cache + model), pooled & dragon\_res3 & 3 seeds & model on a miss & 1.00689 (CI upper 1.00892): FAIL \\
+Model tree alone & dragon\_res3 & 3 seeds & model on every view & 1.00699 \\
+\bottomrule\end{tabular}
+\caption{Idea 68 against SAH (= 1.00). Pooled hit rates: bunny 0.818, dragon\_res4 0.583, dragon\_res3 0.665. Counted cost only.}
+\end{table}
+
+\subsection*{Limits and disclaimer}
+\textbf{Verdict: FAIL 0/3}, recorded in the decisions file (item 3) and in the flow's verdict file. It missed on all three meshes: bunny by 2.0 \%, dragon\_res4 by 0.07 \%, dragon\_res3 by 0.69 \% (ratios above 1). The catalog gives no fail class.
+\begin{itemize}[nosep]
+  \item Why: the model's own trees are already at or above SAH, so a cache that reuses them cannot be cheaper. The hit rule cannot fix this.
+  \item The re-run of 2026-11-09 (owner round 13) gave the same 30 key metrics, so the record is reproducible. Integrity is REVIEW (one grandfathered random-draw note), not BROKEN.
+  \item Only counted cost. Cache build time, memory and lookup time are not counted. The hit cost is measured on the held-out view.
+  \item Tested on three meshes and 256 held-out views per seed. Other meshes were not tried.
+\end{itemize}
+
+\subsection*{Cost}
+Full run (state file, stage times): labels 1920 s, training 2757 s (about 46 min), rollouts 22 s, cache 509 s; total about 87 min. Quick run: about 3 min. Idea 68 has no timing result. Cache memory and build time: \notrecorded.
+
+\subsection*{Sources}
+\begin{itemize}[nosep]
+  \src{.ignore/owner_decisions.md}{item 3 of round 11 (gate; FAIL 0/3); round 13 item 1 (one re-run, its verdict final); item 117 (model size 11013 parameters)}
+  \src{playground/_output/68_model_tree_onion_cache/full/verdict.json}{verdict FAIL 0/3; pooled ratios, CI upper, hit rates}
+  \src{playground/_output/68_model_tree_onion_cache/full/state.json}{stage seconds of the full run}
+  \src{playground/68_model_tree_onion_cache/README.md}{method, outcome, integrity note, model-only ratios}
+  \src{playground/09_recursive_node_wise_predictor/README.md}{full run of 120 epochs, 240 views}
+  \src{doc/ideas/catalog.json}{family, one line, status}
+\end{itemize}

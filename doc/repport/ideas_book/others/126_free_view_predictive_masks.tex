@@ -1,0 +1,87 @@
+\ideaheader{\detokenize{126_free_view_predictive_masks}}{Idea 126: Free-view predictive masks}{\verdictRest}{culling}{inference}{GPU}{speed}{A network trained on free-view poses predicts which cells of one shared mesh to draw; the camera's velocity predicts the pose ahead, so the exact mask is uploaded before it is needed.}
+
+\subsection*{Mechanism}
+A network trained on free-view poses predicts the cell mask. Sixty-four view buckets keep precomputed range lists on the GPU, so a bucket can always be drawn at once. Camera velocity predicts the pose a few frames ahead, and a worker uploads the exact mask in time.
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=4mm and 5mm]
+  \node[nosp/data, text width=2.5cm] (n0) {camera pose and velocity};
+  \node[nosp/gpu, text width=2.5cm, right=of n0] (n1) {network mask (GPU)};
+  \node[nosp/data, text width=2.5cm, right=of n1] (n2) {bucket fallback, drawn at once};
+  \node[nosp/gpu, text width=2.5cm, right=of n2] (n3) {predicted mask upload (GPU)};
+  \node[nosp/pass, text width=2.5cm, right=of n3] (n4) {frame};
+  \draw[nosp/arrow] (n0) -- (n1);
+  \draw[nosp/arrow] (n1) -- (n2);
+  \draw[nosp/arrow] (n2) -- (n3);
+  \draw[nosp/arrow] (n3) -- (n4);
+\end{tikzpicture}
+\caption{Schematic: 126\_free\_view\_predictive\_masks at run time.}
+\end{figure}
+
+\subsection*{Visual}
+No picture of this idea exists in \texttt{doc/repport/diagrams/} or in \texttt{.ignore/benchmark\_results/}, so the sketch below is a schematic.
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=3mm]
+  \node[nosp/box, text width=10cm] (b) {Fixed rule: one mask per camera that looks at the rig centre};
+  \node[nosp/model, text width=10cm, below=of b] (a) {Learned rule: free-view masks with predicted poses};
+\end{tikzpicture}
+\caption{Schematic: the fixed rule against the learned rule for this idea.}
+\end{figure}
+
+\subsection*{Model}
+A network trained on free-view poses, with training on the GPU and the run-time network on the GPU as a compute shader (items 123 and 124). Layers and size: \notrecorded.
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=4mm and 5mm]
+  \node[nosp/data, text width=2.5cm] (n0) {free-view poses (position and rotation)};
+  \node[nosp/data, text width=2.5cm, right=of n0] (n1) {labels: exact cell mask};
+  \node[nosp/gpu, text width=2.5cm, right=of n1] (n2) {train network on GPU};
+  \node[nosp/model, text width=2.5cm, right=of n2] (n3) {export};
+  \node[nosp/gpu, text width=2.5cm, right=of n3] (n4) {runtime, GPU};
+  \draw[nosp/arrow] (n0) -- (n1);
+  \draw[nosp/arrow] (n1) -- (n2);
+  \draw[nosp/arrow] (n2) -- (n3);
+  \draw[nosp/arrow] (n3) -- (n4);
+\end{tikzpicture}
+\caption{Schematic: training and run-time path of 126\_free\_view\_predictive\_masks.}
+\end{figure}
+
+\subsection*{Test gate}
+Gate, as recorded: frame cost against back-face culling with the baseline's own cull and upload timed, with an oracle arm and the network guard before timing; the A/A half-width limit is 1 \% for this idea (item 40).
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=5mm and 6mm]
+  \node[nosp/data, text width=3.3cm] (arms) {free-view masks; back-face; oracle};
+  \node[nosp/model, text width=3.3cm, right=of arms] (runs) {9 merged meshes; 8 free-view paths per mesh};
+  \node[nosp/gate, text width=2.8cm, right=of runs] (crit) {frame cost below 1; A/A within 1 \%};
+  \node[nosp/pass, text width=2.4cm, below right=of crit] (pass) {PASS (not reached)};
+  \node[nosp/fail, text width=2.4cm, above right=of crit] (fail) {not run};
+  \draw[nosp/arrow] (arms) -- (runs);
+  \draw[nosp/arrow] (runs) -- (crit);
+  \draw[nosp/arrow] (crit) -- (pass);
+  \draw[nosp/arrow] (crit) -- (fail);
+\end{tikzpicture}
+\caption{Schematic: arms, runs, criterion and outcome of the gate of 126\_free\_view\_predictive\_masks.}
+\end{figure}
+
+\subsection*{Results against the baselines}
+\begin{table}[H]\centering\small\raggedright
+\begin{tabular}{@{}p{3.1cm}p{2.3cm}p{2.7cm}p{3.1cm}p{5.2cm}@{}}
+\toprule
+Arm & Meshes & Training & Inference & Result \\ \midrule
+Back-face at point (baseline) & 9 merged meshes & none & none & \notrecorded \\
+Free-view masks & 9 merged meshes & GPU & GPU & not run \\
+Pose prediction & catalog note & none & none & within tolerance on about 0.2 \% of frames \\
+\bottomrule
+\end{tabular}
+\caption{126\_free\_view\_predictive\_masks against its baselines, as recorded (ratio to the baseline; below 1 is faster).}
+\end{table}
+
+\subsection*{Limits and disclaimer}
+AT REST, not run (item 125). The predicted pose is within tolerance on about 0.2 \% of frames, and the full run was estimated at 6.7 h against its 6 h budget (catalog gate note). Its useful question is arm V1 of idea 149, which is a winner.
+
+\subsection*{Cost}
+Estimated full run 6.7 h (catalog gate note); budget 6 h. Run times: \notrecorded.
+
+\subsection*{Sources}
+\begin{itemize}[nosep]
+  \src{doc/ideas/catalog.json}{entry: family, one\_line, gate\_note, fail\_class (where present)}
+  \src{.ignore/owner_decisions.md}{items 40, 123, 124, 125; line 1133 (item 125)}
+\end{itemize}

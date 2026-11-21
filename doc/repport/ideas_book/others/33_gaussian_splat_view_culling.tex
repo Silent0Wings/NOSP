@@ -1,0 +1,80 @@
+\ideaheader{\detokenize{33_gaussian_splat_view_culling}}{Idea 33: Gaussian splat view culling}{\verdictFail}{culling}{inference}{CPU}{speed}{Predict a per-view depth cutoff that skips hidden Gaussian splats.}
+
+\subsection*{Mechanism}
+A static splat scene is drawn front to back. For each camera pose a small network predicts a depth cutoff beyond which splats no longer change the image (within 40 dB PSNR). Splats past the cutoff never reach projection, tile duplication or the sort.
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=4mm and 5mm]
+  \node[nosp/data, text width=2.7cm] (n0) {camera pose};
+  \node[nosp/cpu, text width=2.7cm, right=of n0] (n1) {predict cutoff (ONNX)};
+  \node[nosp/cpu, text width=2.7cm, right=of n1] (n2) {drop splats past the cutoff};
+  \node[nosp/box, text width=2.7cm, right=of n2] (n3) {project, tile, sort, blend};
+  \draw[nosp/arrow] (n0) -- (n1);
+  \draw[nosp/arrow] (n1) -- (n2);
+  \draw[nosp/arrow] (n2) -- (n3);
+\end{tikzpicture}
+\caption{Mechanism of \texttt{33\_gaussian\_splat\_view\_culling} at run time (schematic).}
+\end{figure}
+
+\subsection*{Visual}
+\begin{figure}[H]\centering
+\includegraphics[width=.6\linewidth,height=5cm,keepaspectratio]{doc/repport/diagrams/33_gaussian_splat_view_culling.png}
+\caption{Existing picture from the repository (doc/repport/diagrams).}
+\end{figure}
+
+\subsection*{Model}
+ResMLP trunk with a scalar head and a 64-cell grid head (tools/training/train\_splat\_cutoff.py). Trained on oracle cutoffs with an asymmetric loss, then calibrated. The deployed ONNX file is the one that is scored; the ONNX file matches the model to within 1.8e-7 in the parity check. Training data size: \notrecorded.
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=4mm and 5mm]
+  \node[nosp/data, text width=2.7cm] (n0) {pose and oracle cutoffs};
+  \node[nosp/model, text width=2.7cm, right=of n0] (n1) {ResMLP, asymmetric loss};
+  \node[nosp/model, text width=2.7cm, right=of n1] (n2) {calibrate threshold};
+  \node[nosp/cpu, text width=2.7cm, right=of n2] (n3) {ONNX, CPU runtime};
+  \draw[nosp/arrow] (n0) -- (n1);
+  \draw[nosp/arrow] (n1) -- (n2);
+  \draw[nosp/arrow] (n2) -- (n3);
+\end{tikzpicture}
+\caption{Training of \texttt{33\_gaussian\_splat\_view\_culling} (schematic).}
+\end{figure}
+
+\subsection*{Test gate}
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=4mm and 5mm]
+  \node[nosp/data, text width=2.6cm] (arm) {b0 frustum only, b1 teleport, scalar head, grid head};
+  \node[nosp/cpu, text width=2.6cm, right=of arm] (run) {held-out views, deployed ONNX};
+  \node[nosp/gate, right=of run, text width=1.6cm] (gate) {criteria};
+  \node[nosp/pass, right=of gate, text width=2.2cm, yshift=6mm] (pass) {PASS};
+  \node[nosp/fail, right=of gate, text width=2.2cm, yshift=-6mm] (fail) {FAIL (G1 and G2/G3)};
+  \draw[nosp/arrow] (arm) -- (run);
+  \draw[nosp/arrow] (run) -- (gate);
+  \draw[nosp/arrow] (gate) -- (pass);
+  \draw[nosp/arrow] (gate) -- (fail);
+\end{tikzpicture}
+\caption{Gate of \texttt{33\_gaussian\_splat\_view\_culling} (schematic).}
+\end{figure}
+Gate G1 (pre-check): one head must remove at least 25 \% of the splats and of the sorted tile keys, averaged over views. G2/G3 (decides): one head must keep at least 99 \% of views at 40 dB, none below 35 dB, a mean eta of at least 0.70 of the oracle, at least 15 \% fewer tile keys than b0, and fewer tile keys than b1.
+
+\subsection*{Results against the baselines}
+\begin{table}[H]\centering\small
+\begin{tabularx}{\linewidth}{@{}p{3.1cm}p{2.6cm}p{2.9cm}p{2.5cm}X@{}}\toprule
+\textbf{Arm} & \textbf{Scope} & \textbf{Training} & \textbf{Inference} & \textbf{Result} \\\midrule
+b0 frustum only (no cutoff) & held-out views & none & none & baseline \\
+Scalar head & held-out views & ResMLP, scalar head & ONNX, CPU & 98.6 \% of views at 40 dB (need 99 \%); lowest 37.7 dB; eta 0.52 (need 0.70); 17.2 \% fewer tile keys (need 15 \%): misses two of four \\
+Grid head (64 cells) & held-out views & ResMLP, grid head & ONNX, CPU & 96.1 \% of views at 40 dB (need 99 \%); lowest 35.0 dB; eta 0.57 (need 0.70); 15.4 \% fewer keys: misses two of four \\
+G1 pre-check & all views (mean) & none & none & scalar removes 28.2 \% of splats and keys; grid 38.6 \% and 37.2 \% (need 25 \%): passed \\
+\bottomrule\end{tabularx}
+\caption{Results against the baselines (numbers from the verdict file unless marked otherwise).}
+\end{table}
+
+\subsection*{Limits and disclaimer}
+Both heads fail G2/G3. The scalar head misses the 99 \% view share by 0.4 points and the eta by 0.18. The grid head misses the 99 \% share by 2.9 points and sits close to the 35 dB floor. The pre-check passed, so the flow ran to the end. The quick run is wiring only and is not a result. Scope beyond the recorded dataset: \notrecorded.
+
+\subsection*{Cost}
+Time to run: \notrecorded. Time to train: \notrecorded. Wall-clock times are not in the verdict file.
+
+\subsection*{Sources}
+\begin{itemize}[nosep]
+  \src{doc/ideas/catalog.json}{entry: family, one-line, abstract, plan}
+  \src{playground/_output/33_gaussian_splat_view_culling/full/verdict.json}{verdict FAIL 0 of 2, gate text, G1 and G2/G3 numbers}
+  \src{playground/33_gaussian_splat_view_culling/README.md}{status: FAIL 0 of 2 units, full run 2026-11-06; model file name}
+  \src{.ignore/owner_decisions.md}{line 238: provisional FAIL confirmed as written (round 11)}
+\end{itemize}

@@ -1,0 +1,80 @@
+\ideaheader{\detokenize{43_recursive_node_wise_rollback}}{Idea 43: Recursive node-wise rollback}{\verdictFail\ (own run PASS 3 of 3; its confirmation, idea 60, FAILED, so it did not graduate)}{predictors}{build rule}{CPU}{speed}{Discard a split when it makes the measured whole-view cost worse.}
+
+\subsection*{Mechanism}
+A split is removed when the measured whole-view cost is worse than keeping the parent as a leaf. A learned head predicts rollback from inputs available at run time, so the gain can be separated from the cost of measuring.
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=4mm and 5mm]
+  \node[nosp/data, text width=2.7cm] (n0) {node state h, geometry, camera};
+  \node[nosp/model, text width=2.7cm, right=of n0] (n1) {rollback head};
+  \node[nosp/cpu, text width=2.7cm, right=of n1] (n2) {remove split if predicted worse};
+  \node[nosp/box, text width=2.7cm, right=of n2] (n3) {tree, traced};
+  \draw[nosp/arrow] (n0) -- (n1);
+  \draw[nosp/arrow] (n1) -- (n2);
+  \draw[nosp/arrow] (n2) -- (n3);
+\end{tikzpicture}
+\caption{Mechanism of \texttt{43\_recursive\_node\_wise\_rollback} at run time (schematic).}
+\end{figure}
+
+\subsection*{Visual}
+\begin{figure}[H]\centering
+\includegraphics[width=.6\linewidth,height=5cm,keepaspectratio]{doc/repport/diagrams/43_recursive_node_wise_rollback.png}
+\caption{Existing picture from the repository (doc/repport/diagrams).}
+\end{figure}
+
+\subsection*{Model}
+Head: one hidden layer of 64 with SiLU, on the inputs h, g\_local and v\_cam. Trained on the views the base model trained on. Base model: idea 09's recursive predictor. Training time: \notrecorded.
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=4mm and 5mm]
+  \node[nosp/data, text width=2.7cm] (n0) {training views};
+  \node[nosp/data, text width=2.7cm, right=of n0] (n1) {labels from the measured oracle};
+  \node[nosp/model, text width=2.7cm, right=of n1] (n2) {train (idea recipe)};
+  \node[nosp/cpu, text width=2.7cm, right=of n2] (n3) {export, run on CPU};
+  \draw[nosp/arrow] (n0) -- (n1);
+  \draw[nosp/arrow] (n1) -- (n2);
+  \draw[nosp/arrow] (n2) -- (n3);
+\end{tikzpicture}
+\caption{Training of \texttt{43\_recursive\_node\_wise\_rollback} (schematic).}
+\end{figure}
+
+\subsection*{Test gate}
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=4mm and 5mm]
+  \node[nosp/data, text width=2.6cm] (arm) {learned rollback, no rollback, oracle rollback};
+  \node[nosp/cpu, text width=2.6cm, right=of arm] (run) {depth 3, 3 seeds, held-out views};
+  \node[nosp/gate, right=of run, text width=1.6cm] (gate) {criteria};
+  \node[nosp/pass, right=of gate, text width=2.2cm, yshift=6mm] (pass) {PASS};
+  \node[nosp/fail, right=of gate, text width=2.2cm, yshift=-6mm] (fail) {FAIL};
+  \draw[nosp/arrow] (arm) -- (run);
+  \draw[nosp/arrow] (run) -- (gate);
+  \draw[nosp/arrow] (gate) -- (pass);
+  \draw[nosp/arrow] (gate) -- (fail);
+\end{tikzpicture}
+\caption{Gate of \texttt{43\_recursive\_node\_wise\_rollback} (schematic).}
+\end{figure}
+For every seed: the pooled learned-rollback cost divided by the pooled no-rollback cost at depth 3 on held-out views is at most 0.99.
+
+\subsection*{Results against the baselines}
+\begin{table}[H]\centering\small
+\begin{tabularx}{\linewidth}{@{}p{3.1cm}p{2.6cm}p{2.9cm}p{2.5cm}X@{}}\toprule
+\textbf{Arm} & \textbf{Scope} & \textbf{Training} & \textbf{Inference} & \textbf{Result} \\\midrule
+No rollback (idea 09 tree) & held-out, 3 seeds & idea 09 base & ONNX, CPU & baseline \\
+Learned rollback & held-out, 3 seeds & rollback head & ONNX, CPU & 0.970 to 0.973 of no rollback (decisions file); need 0.99: PASS 3 of 3 \\
+Oracle rollback (measured) & held-out, 3 seeds & none & none & about 2.6 \% gain over no rollback \\
+Learned rollback against SAH (idea 60) & held-out, 256 views & same & ONNX, CPU & 1.000, 0.9997 and 0.9999 of SAH (need 0.99): FAIL 0 of 3 \\
+\bottomrule\end{tabularx}
+\caption{Results against the baselines (numbers from the verdict file unless marked otherwise).}
+\end{table}
+
+\subsection*{Limits and disclaimer}
+Owner's record: 43 PASSED its own gate (line 240), but it does not graduate because its confirmation idea 60 failed (line 424). Idea 60 shows the learned rollback costs the same as SAH. The SAH tree is also reachable by collapsing the root, so the gate's baseline is nested. The verdict file shows 0.976 to 0.979 of no rollback, where the decisions file says 0.970 to 0.973; the decisions file is used here. The owner's review flag (line 405) asked for a larger held-out sample; idea 60 uses 256 held-out views.
+
+\subsection*{Cost}
+Time to run: \notrecorded. Time to train: \notrecorded. Wall-clock times are not in the verdict file.
+
+\subsection*{Sources}
+\begin{itemize}[nosep]
+  \src{doc/ideas/catalog.json}{entry: family, abstract, gate note}
+  \src{playground/_output/43_recursive_node_wise_rollback/full/verdict.json}{verdict PASS 3 of 3 in its own run; ratios to no rollback}
+  \src{playground/43_recursive_node_wise_rollback/README.md}{status: PASS 3 of 3, full run 2026-11-07}
+  \src{.ignore/owner_decisions.md}{lines 240, 405, 424, 434 (PASS, design flag, not graduated, failed list); item 2 of round 7}
+\end{itemize}

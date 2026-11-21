@@ -1,0 +1,90 @@
+\ideaheader{\detokenize{106_tiled_light_lists}}{Idea 106: Tiled light lists}{\textcolor{nospWin}{\textbf{PASS}} \textit{(earned, not graduated)}}{culling}{inference}{\notrecorded}{speed}{A small network reads the camera position and a tile's place on screen and says which lights the tile will probably see, so only those lights are tested exactly.}
+
+\subsection*{Mechanism}
+Tiled shading tests every light against every screen tile to build a light list per tile. A network predicts which lights a tile will probably see, and only those pairs are tested exactly against the tile's frustum.
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=4mm and 5mm]
+  \node[nosp/data, text width=2.5cm] (n0) {camera position and tile};
+  \node[nosp/cpu, text width=2.5cm, right=of n0] (n1) {MLP keep probability per light (CPU)};
+  \node[nosp/gate, text width=2.5cm, right=of n1] (n2) {threshold per mesh};
+  \node[nosp/gpu, text width=2.5cm, right=of n2] (n3) {exact frustum test, kept pairs};
+  \node[nosp/pass, text width=2.5cm, right=of n3] (n4) {light list per tile};
+  \draw[nosp/arrow] (n0) -- (n1);
+  \draw[nosp/arrow] (n1) -- (n2);
+  \draw[nosp/arrow] (n2) -- (n3);
+  \draw[nosp/arrow] (n3) -- (n4);
+\end{tikzpicture}
+\caption{Schematic: 106\_tiled\_light\_lists at run time.}
+\end{figure}
+
+\subsection*{Visual}
+No picture of this idea exists in \texttt{doc/repport/diagrams/} or in \texttt{.ignore/benchmark\_results/}, so the sketch below is a schematic.
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=3mm]
+  \node[nosp/box, text width=10cm] (b) {Fixed rule: every light tested against every tile};
+  \node[nosp/model, text width=10cm, below=of b] (a) {Learned rule: only predicted lights tested exactly};
+\end{tikzpicture}
+\caption{Schematic: the fixed rule against the learned rule for this idea.}
+\end{figure}
+
+\subsection*{Model}
+One small MLP per mesh and seed, in torch on the CPU. It gives the keep probability of each light for each tile. A threshold per mesh and arm is set on calibration views, dropping at most 0.1 \% of the visible lights. Each mesh gets its own synthetic set of 128 point lights (playground README). Training size and epochs: \notrecorded.
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=4mm and 5mm]
+  \node[nosp/data, text width=2.5cm] (n0) {synthetic lights per mesh (128)};
+  \node[nosp/data, text width=2.5cm, right=of n0] (n1) {labels: visible per tile};
+  \node[nosp/model, text width=2.5cm, right=of n1] (n2) {train MLP per mesh and seed};
+  \node[nosp/gate, text width=2.5cm, right=of n2] (n3) {threshold on calibration views};
+  \node[nosp/cpu, text width=2.5cm, right=of n3] (n4) {runtime, per tile};
+  \draw[nosp/arrow] (n0) -- (n1);
+  \draw[nosp/arrow] (n1) -- (n2);
+  \draw[nosp/arrow] (n2) -- (n3);
+  \draw[nosp/arrow] (n3) -- (n4);
+\end{tikzpicture}
+\caption{Schematic: training and run-time path of 106\_tiled\_light\_lists.}
+\end{figure}
+
+\subsection*{Test gate}
+Gate, as recorded: learned light lists against the exact tile-light list build, on each size tier, worst of 3 seeds, with a pooled A/A control; each tier must pass.
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=5mm and 6mm]
+  \node[nosp/data, text width=3.3cm] (arms) {learned lists; exact build; table; distance rule};
+  \node[nosp/model, text width=3.3cm, right=of arms] (runs) {9 merged meshes; 3 tiers; worst of 3 seeds};
+  \node[nosp/gate, text width=2.8cm, right=of runs] (crit) {each tier below 1 with CI};
+  \node[nosp/pass, text width=2.4cm, below right=of crit] (pass) {PASS: earned};
+  \node[nosp/fail, text width=2.4cm, above right=of crit] (fail) {FAIL otherwise};
+  \draw[nosp/arrow] (arms) -- (runs);
+  \draw[nosp/arrow] (runs) -- (crit);
+  \draw[nosp/arrow] (crit) -- (pass);
+  \draw[nosp/arrow] (crit) -- (fail);
+\end{tikzpicture}
+\caption{Schematic: arms, runs, criterion and outcome of the gate of 106\_tiled\_light\_lists.}
+\end{figure}
+
+\subsection*{Results against the baselines}
+\begin{table}[H]\centering\small\raggedright
+\begin{tabular}{@{}p{3.1cm}p{2.3cm}p{2.7cm}p{3.1cm}p{5.2cm}@{}}
+\toprule
+Arm & Meshes & Training & Inference & Result \\ \midrule
+Exact tile-light build (baseline) & 9 merged meshes & none & none & 1.000 (reference) \\
+Learned lists & 9 merged meshes & MLP per mesh and seed & \notrecorded & 0.3835 (CI 0.3846) T100k; 0.4030 (0.4044) T250k; 0.4094 (0.4115) T500k \\
+Constant table (ablation) & 9 merged meshes & none & none & 1.24 x the exact build \\
+Distance rule (ablation) & 9 merged meshes & none & none & 1.24 x the exact build \\
+Pooled A/A control & 9 merged meshes & none & none & 0.9999-1.0003; half-width 0.062-0.070 \% \\
+\bottomrule
+\end{tabular}
+\caption{106\_tiled\_light\_lists against its baselines, as recorded (ratio to the baseline; below 1 is faster).}
+\end{table}
+
+\subsection*{Limits and disclaimer}
+PASS, earned: both ablations are 1.24 times the exact build, so the network is better than them (item 30). Not graduated. The learned lists test about 11 \% of the 32 768 light-tile pairs and miss 0.4 to 1.8 \% of the exactly kept pairs (1.0 to 4.6 per view of about 240). Holes are reported only (item 112). Whether the network's inference time is counted in the learned build is not recorded in the gate note.
+
+\subsection*{Cost}
+Run times: \notrecorded. Training time: \notrecorded. The gate is 59-62 \% faster than the exact build (item 30).
+
+\subsection*{Sources}
+\begin{itemize}[nosep]
+  \src{doc/ideas/catalog.json}{entry: family, one\_line, gate\_note, fail\_class (where present)}
+  \src{.ignore/owner_decisions.md}{items 30, 112}
+  \src{playground/106_tiled_light_lists/README.md}{one MLP per mesh and seed, threshold, 128 synthetic lights}
+\end{itemize}

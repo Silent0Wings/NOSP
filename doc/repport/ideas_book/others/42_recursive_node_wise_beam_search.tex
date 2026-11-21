@@ -1,0 +1,80 @@
+\ideaheader{\detokenize{42_recursive_node_wise_beam_search}}{Idea 42: Recursive node-wise beam search}{\verdictFail}{predictors}{build rule}{CPU}{speed}{Keep the top-k splits per node and keep the full tree with the lowest measured cost.}
+
+\subsection*{Mechanism}
+Replaces idea 09's greedy per-node choice with a beam search over whole trees. The model proposes its top-k splits at each node, candidate trees are built and traced, and the cheapest whole tree wins. Tracing rays makes it an offline or scene-start method.
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=4mm and 5mm]
+  \node[nosp/data, text width=2.7cm] (n0) {view};
+  \node[nosp/model, text width=2.7cm, right=of n0] (n1) {top-k splits per node};
+  \node[nosp/cpu, text width=2.7cm, right=of n1] (n2) {build and trace candidate trees};
+  \node[nosp/box, text width=2.7cm, right=of n2] (n3) {cheapest whole tree};
+  \draw[nosp/arrow] (n0) -- (n1);
+  \draw[nosp/arrow] (n1) -- (n2);
+  \draw[nosp/arrow] (n2) -- (n3);
+\end{tikzpicture}
+\caption{Mechanism of \texttt{42\_recursive\_node\_wise\_beam\_search} at run time (schematic).}
+\end{figure}
+
+\subsection*{Visual}
+\begin{figure}[H]\centering
+\includegraphics[width=.6\linewidth,height=5cm,keepaspectratio]{doc/repport/diagrams/42_recursive_node_wise_beam_search.png}
+\caption{Existing picture from the repository (doc/repport/diagrams).}
+\end{figure}
+
+\subsection*{Model}
+Idea 09's node predictor, with 11013 parameters (item 117), run as ONNX on CPU from Python at build time (offline, not timed). Training time: \notrecorded.
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=4mm and 5mm]
+  \node[nosp/data, text width=2.7cm] (n0) {training views};
+  \node[nosp/data, text width=2.7cm, right=of n0] (n1) {labels from the measured oracle};
+  \node[nosp/model, text width=2.7cm, right=of n1] (n2) {train (idea recipe)};
+  \node[nosp/cpu, text width=2.7cm, right=of n2] (n3) {export, run on CPU};
+  \draw[nosp/arrow] (n0) -- (n1);
+  \draw[nosp/arrow] (n1) -- (n2);
+  \draw[nosp/arrow] (n2) -- (n3);
+\end{tikzpicture}
+\caption{Training of \texttt{42\_recursive\_node\_wise\_beam\_search} (schematic).}
+\end{figure}
+
+\subsection*{Test gate}
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=4mm and 5mm]
+  \node[nosp/data, text width=2.6cm] (arm) {greedy model tree, beam k=2, beam k=3 (chosen by measured cost)};
+  \node[nosp/cpu, text width=2.6cm, right=of arm] (run) {3 seeds, held-out views};
+  \node[nosp/gate, right=of run, text width=1.6cm] (gate) {criteria};
+  \node[nosp/pass, right=of gate, text width=2.2cm, yshift=6mm] (pass) {PASS};
+  \node[nosp/fail, right=of gate, text width=2.2cm, yshift=-6mm] (fail) {FAIL};
+  \draw[nosp/arrow] (arm) -- (run);
+  \draw[nosp/arrow] (run) -- (gate);
+  \draw[nosp/arrow] (gate) -- (pass);
+  \draw[nosp/arrow] (gate) -- (fail);
+\end{tikzpicture}
+\caption{Gate of \texttt{42\_recursive\_node\_wise\_beam\_search} (schematic).}
+\end{figure}
+For every seed: the pooled beam cost (k = 3, chosen by measured cost) divided by the pooled greedy model cost on held-out views is at most 0.98.
+
+\subsection*{Results against the baselines}
+\begin{table}[H]\centering\small
+\begin{tabularx}{\linewidth}{@{}p{3.1cm}p{2.6cm}p{2.9cm}p{2.5cm}X@{}}\toprule
+\textbf{Arm} & \textbf{Scope} & \textbf{Training} & \textbf{Inference} & \textbf{Result} \\\midrule
+Greedy tree (idea 09 model) & held-out, 3 seeds & idea 09 model & ONNX, CPU & baseline \\
+Beam, k = 3, measured cost & held-out, seed 1337 & same model & ONNX, CPU & 0.985 of greedy (need 0.98) \\
+Beam, k = 3, measured cost & held-out, seed 7 & same model & ONNX, CPU & 0.991 of greedy (need 0.98) \\
+Beam, k = 3, measured cost & held-out, seed 42 & same model & ONNX, CPU & 0.988 of greedy (need 0.98): fails on all 3 seeds \\
+\bottomrule\end{tabularx}
+\caption{Results against the baselines (numbers from the verdict file unless marked otherwise).}
+\end{table}
+
+\subsection*{Limits and disclaimer}
+The beam misses 0.98 on all three seeds, by 0.5 to 1.1 points. The gate needs a 2 \% gain, and the beam gained 1.5 \% at most. Cost: k = 3 traces up to 27 whole trees per view (k = 2: 8), and the tracing is not counted in the gate. The audit (item 117) gives the cause as no headroom: the gated arm is already the best of 27 trees by the oracle, and the model has one offset per node.
+
+\subsection*{Cost}
+Each view traces up to 27 whole trees at k = 3 (8 at k = 2). Time to run: \notrecorded.
+
+\subsection*{Sources}
+\begin{itemize}[nosep]
+  \src{doc/ideas/catalog.json}{entry: family, abstract, gate note}
+  \src{playground/_output/42_recursive_node_wise_beam_search/full/verdict.json}{verdict FAIL 0 of 3, beam ratios and trees traced per view}
+  \src{playground/42_recursive_node_wise_beam_search/README.md}{status: FAIL 0 of 3 units, full run 2026-11-05}
+  \src{.ignore/owner_decisions.md}{item 117: audit, cause no headroom, DROP; line 238: FAIL confirmed}
+\end{itemize}

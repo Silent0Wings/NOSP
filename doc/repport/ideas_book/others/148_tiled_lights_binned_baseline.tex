@@ -1,0 +1,77 @@
+\ideaheader{148\string_tiled\string_lights\string_binned\string_baseline}{Idea 148: Tiled light lists against a binned baseline}{\verdictFail}{culling}{table}{CPU}{speed}{Tiled light lists against a faster binned baseline, with a camera-pose table that must cover most of the views.}
+
+\subsection*{Mechanism}
+A binned build (boundary planes and bit sets) is timed first, to see the room it leaves. A conservative pose table, with its whole cost counted, is then gated against that build.
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=4mm and 5mm]
+  \node[nosp/data, text width=2.9cm] (m0) {camera pose};
+  \node[nosp/cpu, text width=2.9cm, right=of m0] (m1) {pose table lookup};
+  \node[nosp/cpu, text width=2.9cm, right=of m1] (m2) {light list for the tile, or binned build on a miss};
+  \node[nosp/gpu, text width=2.9cm, right=of m2] (m3) {draw lit tiles};
+  \draw[nosp/arrow] (m0) -- (m1);
+  \draw[nosp/arrow] (m1) -- (m2);
+  \draw[nosp/arrow] (m2) -- (m3);
+\end{tikzpicture}
+\caption{\texttt{148\_tiled\_lights\_binned\_baseline} at run time (steps, not a measured timeline).}
+\end{figure}
+
+\subsection*{Visual}
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=4mm and 5mm]
+  \node[nosp/data, text width=2.9cm] (s0) {camera pose};
+  \node[nosp/cpu, text width=2.9cm, right=of s0] (s1) {cell in a table};
+  \node[nosp/gpu, text width=2.9cm, right=of s1] (s2) {stored value used};
+  \draw[nosp/arrow] (s0) -- (s1);
+  \draw[nosp/arrow] (s1) -- (s2);
+\end{tikzpicture}
+\caption{Schematic: how \texttt{148\_tiled\_lights\_binned\_baseline} picks its answer. No picture of this idea exists in the repository.}
+\end{figure}
+
+\subsection*{Model}
+No neural network is named in the record. The table holds light lists per camera pose; it is about 200 MB per mesh (an estimate in the record). The second arm is FP32 AVX2 only.
+
+\subsection*{Test gate}
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=5mm and 5mm]
+  \node[nosp/data, text width=2.9cm] (a) {brute-force build (baseline); binned build (baseline); pose table arm};
+  \node[nosp/cpu, text width=2.9cm, right=of a] (r) {3 size tiers; held-out views; A/A control; 3 seeds};
+  \node[nosp/box, text width=3.3cm, right=of r] (c) {the table must serve at least 50 \% of held-out views and beat the binned build with the whole cost counted};
+  \node[nosp/pass, text width=1.8cm, right=of c, yshift=6mm] (p) {PASS};
+  \node[nosp/fail, text width=1.8cm, right=of c, yshift=-6mm] (f) {FAIL};
+  \draw[nosp/arrow] (a) -- (r); \draw[nosp/arrow] (r) -- (c);
+  \draw[nosp/arrow] (c) -- (p); \draw[nosp/arrow] (c) -- (f);
+\end{tikzpicture}
+\caption{\texttt{148\string_tiled\string_lights\string_binned\string_baseline} test gate, as recorded.}
+\end{figure}
+Gate as confirmed by the owner (item 122 f): the table must serve at least half of the held-out views, and the whole cost must be below the binned build.
+
+\subsection*{Results against the baselines}
+\begin{table}[H]\centering\small
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{3.3cm}>{\raggedright\arraybackslash}p{2.7cm}>{\raggedright\arraybackslash}p{2.6cm}>{\raggedright\arraybackslash}p{2.5cm}>{\raggedright\arraybackslash}X@{}}
+\toprule
+Arm & Meshes & Training & Inference & Result \\
+\midrule
+Binned build against brute force & 9 meshes & none & none & brute force is 22.94 times the binned time at T100k, 22.63 at T250k, 22.88 at T500k \\
+Pose table arm, T100k & held-out views & table & lookup & serves 33.02 \% of views (under 50 \%); BLOCKED \\
+A/A control & all tiers & none & none & ratio 1.0002 to 1.0004; half-width 0.0011 to 0.0013 \\
+\bottomrule
+\end{tabularx}
+\caption{\texttt{148\_tiled\_lights\_binned\_baseline} against its baselines.}
+\end{table}
+
+\subsection*{Limits and disclaimer}
+\begin{itemize}[nosep]
+  \item Blocked by its own guard: the table does not cover the views (33 \% against 50 \% needed).
+  \item Fail class: model (catalog). The table, not the timing, is the limit.
+  \item The owner ordered a pre-check of a wider table; if it cannot cover most views in 512 MB, a variant with a GPU network on a miss was to be built (item 138 e). Idea 153 was then rested.
+\end{itemize}
+
+\subsection*{Cost}
+Full run. The run time is \notrecorded.
+
+\subsection*{Sources}
+\begin{itemize}[nosep]
+  \src{doc/ideas/catalog.json}{idea 148 entry: fail class model, gate note}
+  \src{.ignore/owner_decisions.md}{items 115, 122 (f), 132, 138 (e)}
+  \src{playground/148_tiled_lights_binned_baseline/README.md}{idea card}
+\end{itemize}

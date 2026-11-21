@@ -1,0 +1,89 @@
+\ideaheader{\detokenize{100_occlusion_node_pruning}}{Idea 100: Occlusion node pruning}{\textcolor{nospWin}{\textbf{PASS}} \textit{(not graduated)}}{culling}{inference}{GPU (gate); network on CPU}{speed}{A network reads the camera position and keeps or drops each node of a tree over the groups; a dropped node removes its whole subtree.}
+
+\subsection*{Mechanism}
+A tree is built once per mesh over idea 79's groups. For each view a network reads the camera position and says keep or drop for each node. The walk stops at dropped nodes, and the kept groups go to exact back-face culling at the camera point.
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=4mm and 5mm]
+  \node[nosp/data, text width=2.5cm] (n0) {camera position};
+  \node[nosp/cpu, text width=2.5cm, right=of n0] (n1) {node network (CPU, per view)};
+  \node[nosp/cpu, text width=2.5cm, right=of n1] (n2) {tree walk, dropped subtrees skipped};
+  \node[nosp/gpu, text width=2.5cm, right=of n2] (n3) {kept groups, back-face culling};
+  \node[nosp/gpu, text width=2.5cm, right=of n3] (n4) {draw};
+  \draw[nosp/arrow] (n0) -- (n1);
+  \draw[nosp/arrow] (n1) -- (n2);
+  \draw[nosp/arrow] (n2) -- (n3);
+  \draw[nosp/arrow] (n3) -- (n4);
+\end{tikzpicture}
+\caption{Schematic: 100\_occlusion\_node\_pruning at run time.}
+\end{figure}
+
+\subsection*{Visual}
+No picture of this idea exists in \texttt{doc/repport/diagrams/} or in \texttt{.ignore/benchmark\_results/}, so the sketch below is a schematic.
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=3mm]
+  \node[nosp/box, text width=10cm] (b) {Fixed rule: every group of the view ball is tested};
+  \node[nosp/model, text width=10cm, below=of b] (a) {Learned rule: whole subtrees are kept or dropped by one answer};
+\end{tikzpicture}
+\caption{Schematic: the fixed rule against the learned rule for this idea.}
+\end{figure}
+
+\subsection*{Model}
+One network per mesh and seed. Five inputs (unit view direction, log distance ratio, bias), an MLP with hidden widths 256, 256, 256, and one logit per node (playground README). Labels come from ray casts that say which groups each training pose sees. Training size and epochs: \notrecorded. The 2026-11-13 run predates the GPU-only trainer of 2026-11-16 (item 70).
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=4mm and 5mm]
+  \node[nosp/data, text width=2.5cm] (n0) {ray casts: groups each pose sees};
+  \node[nosp/data, text width=2.5cm, right=of n0] (n1) {labels per node};
+  \node[nosp/model, text width=2.5cm, right=of n1] (n2) {train MLP per mesh and seed};
+  \node[nosp/model, text width=2.5cm, right=of n2] (n3) {export to ONNX};
+  \node[nosp/cpu, text width=2.5cm, right=of n3] (n4) {runtime: CPU, per view};
+  \draw[nosp/arrow] (n0) -- (n1);
+  \draw[nosp/arrow] (n1) -- (n2);
+  \draw[nosp/arrow] (n2) -- (n3);
+  \draw[nosp/arrow] (n3) -- (n4);
+\end{tikzpicture}
+\caption{Schematic: training and run-time path of 100\_occlusion\_node\_pruning.}
+\end{figure}
+
+\subsection*{Test gate}
+Gate, as recorded: the pooled node-pruning network against exact back-face culling at the camera point, on GPU draw time, in each size tier; pooled A/A control; the run passes when all three tiers pass.
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=5mm and 6mm]
+  \node[nosp/data, text width=3.3cm] (arms) {node pruning network; back-face at camera point};
+  \node[nosp/model, text width=3.3cm, right=of arms] (runs) {9 merged meshes; T100k, T250k, T500k; worst of 3 seeds};
+  \node[nosp/gate, text width=2.8cm, right=of runs] (crit) {every tier passes};
+  \node[nosp/pass, text width=2.4cm, below right=of crit] (pass) {PASS: 3 of 3 tiers};
+  \node[nosp/fail, text width=2.4cm, above right=of crit] (fail) {FAIL otherwise};
+  \draw[nosp/arrow] (arms) -- (runs);
+  \draw[nosp/arrow] (runs) -- (crit);
+  \draw[nosp/arrow] (crit) -- (pass);
+  \draw[nosp/arrow] (crit) -- (fail);
+\end{tikzpicture}
+\caption{Schematic: arms, runs, criterion and outcome of the gate of 100\_occlusion\_node\_pruning.}
+\end{figure}
+
+\subsection*{Results against the baselines}
+\begin{table}[H]\centering\small\raggedright
+\begin{tabular}{@{}p{3.1cm}p{2.3cm}p{2.7cm}p{3.1cm}p{5.2cm}@{}}
+\toprule
+Arm & Meshes & Training & Inference & Result \\ \midrule
+Back-face at camera point (baseline) & 9 merged meshes & none & none & 1.000 (reference) \\
+Node pruning network & 9 merged meshes & \notrecorded & CPU, 80-370 us per view (reported only) & 0.9686 (CI upper 0.972) T100k; 0.9004 (0.903) T250k; 0.8195 (0.830) T500k \\
+Pooled A/A control & 9 merged meshes & none & none & 0.9999-1.0001; half-width at most 0.073 \% \\
+Re-run as idea 136 (usable-network test) & 9 merged meshes & \notrecorded & as above & 0.9691 (0.9725) T100k; 0.9009 (0.9037) T250k; 0.8193 (0.8302) T500k \\
+\bottomrule
+\end{tabular}
+\caption{100\_occlusion\_node\_pruning against its baselines, as recorded (ratio to the baseline; below 1 is faster).}
+\end{table}
+
+\subsection*{Limits and disclaimer}
+PASS, recorded but not graduated (no folder in winning\_ideas/). The first run's T100k\_1 network (seed 1337) kept every group; the usable-network test then retrained it (items 51 and 57), and the re-run gave the same ratios within about 0.03 \%. The baseline is back-face culling at the camera point only. Holes (0.07-0.5 \% of visible groups) are reported only (item 112). The run's preflight load check failed at 8.5 \%; item 11 keeps the PASS anyway.
+
+\subsection*{Cost}
+Quick and full run times: \notrecorded. Training time: \notrecorded. Inference: 80-370 us per view on the CPU, reported only (item 5).
+
+\subsection*{Sources}
+\begin{itemize}[nosep]
+  \src{doc/ideas/catalog.json}{entry: family, one\_line, gate\_note, fail\_class (where present)}
+  \src{.ignore/owner_decisions.md}{items 5, 11, 51, 57, 70, 112}
+  \src{playground/100_occlusion_node_pruning/README.md}{network: five inputs, MLP 256 x 3, one logit per node; gate text}
+\end{itemize}

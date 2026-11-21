@@ -1,0 +1,110 @@
+\ideaheader{\detokenize{81_root_bvh_time_wider}}{Idea 81: Root split in the BVH, timed on 26 more meshes}{\verdictWin}{gradient}{build rule}{CPU}{speed}{Idea 75 picks a root split for each view; this idea checks in real time, on 26 meshes, that the pick is faster than the default tree.}
+
+
+
+
+
+\paragraph{Ancestry.} Main line, from the root: \textbf{75} (root split bvh index, \textbf{winner}) $\to$ this idea. Also builds on: 77 (root bvh timing), 80 (root bvh retime), 78 (root bvh wider meshes). \textit{(from \texttt{doc/ideas/lineage.json})}
+
+\subsection*{Mechanism}
+A BVH is a tree of boxes that a ray walks to find what it hits. Idea 75 builds two smaller trees on either side of a split plane and joins them under a new root. For each view, a nearest-neighbour lookup chooses the root plane, and the ray walk then runs on that tree. This idea times that walk against the default tree on the same views.
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=5mm and 6mm]
+  \node[nosp/data, text width=2.5cm] (in) {view: camera pose and rays};
+  \node[nosp/cpu, text width=2.6cm, right=of in] (knn) {nearest-neighbour lookup picks the root plane};
+  \node[nosp/cpu, text width=2.6cm, right=of knn] (tree) {joined tree (two subtrees under the chosen plane)};
+  \node[nosp/cpu, text width=2.4cm, right=of tree] (walk) {ray walk, timed};
+  \node[nosp/data, text width=2.4cm, right=of walk] (out) {closest hit, same as default tree};
+  \draw[nosp/arrow] (in) -- (knn); \draw[nosp/arrow] (knn) -- (tree);
+  \draw[nosp/arrow] (tree) -- (walk); \draw[nosp/arrow] (walk) -- (out);
+\end{tikzpicture}
+\caption{81 at run time: every step runs on the CPU.}
+\end{figure}
+
+\subsection*{Visual}
+No picture of this run exists in the repository, so the sketch below shows the tree shape only.
+\begin{figure}[H]\centering
+\begin{tikzpicture}[level distance=10mm, level 1/.style={sibling distance=26mm}, level 2/.style={sibling distance=13mm}]
+  \node[nosp/model, inner sep=2pt] {root}
+    child { node[nosp/cpu, inner sep=2pt] {left subtree}
+      child { node[inner sep=1pt] {leaf} } child { node[inner sep=1pt] {leaf} } }
+    child { node[nosp/cpu, inner sep=2pt] {right subtree}
+      child { node[inner sep=1pt] {leaf} } child { node[inner sep=1pt] {leaf} } };
+\end{tikzpicture}
+\caption{Schematic: the joined tree of idea 81. The root plane is one of 153 axis planes; the subtrees are standard BVH trees.}
+\end{figure}
+
+\subsection*{Model}
+No neural network. The root choice is a \textbf{k-nearest-neighbour lookup} (idea 76's code, read by path) over the counted costs of the joined trees: one row per view, one column per root plane, rejected planes set to infinity. Idea 75 searched this grid: $k \in \{1,3,5,9,15\}$, $\beta \in \{0.5, 1.0, 2.0, \mathrm{same~shell}\}$, $\lambda \in \{0, 0.5, 2, 8\}$. The setting chosen for each mesh is not recorded in the files used for this page.
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=5mm and 6mm]
+  \node[nosp/data, text width=2.6cm] (c) {counted cost of every joined tree, per view};
+  \node[nosp/model, text width=2.4cm, right=of c] (k) {kNN table, $k$ from a grid of 5};
+  \node[nosp/model, text width=2.4cm, right=of k] (p) {root plane per view};
+  \node[nosp/cpu, text width=2.4cm, right=of p] (t) {timed walk on the chosen tree};
+  \draw[nosp/arrow] (c) -- (k); \draw[nosp/arrow] (k) -- (p); \draw[nosp/arrow] (p) -- (t);
+\end{tikzpicture}
+\caption{81 model path: the lookup is fitted offline from counted costs; at run time it only picks a plane.}
+\end{figure}
+
+\subsection*{Test gate}
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=5mm and 6mm]
+  \node[nosp/data, text width=2.6cm] (arms) {arms: idea 75 pick and default SAH tree};
+  \node[nosp/cpu, text width=2.8cm, right=of arms] (runs) {26 meshes, 216 held-out views, 50 timed rounds, same rays};
+  \node[nosp/gate, text width=3cm, right=of runs] (crit) {pick / SAH $<1$ and CI upper $<1$ on every mesh};
+  \node[nosp/pass, text width=1.8cm, above right=3mm and 6mm of crit] (pass) {PASS};
+  \node[nosp/fail, text width=1.8cm, below right=3mm and 6mm of crit] (fail) {FAIL};
+  \draw[nosp/arrow] (arms) -- (runs); \draw[nosp/arrow] (runs) -- (crit);
+  \draw[nosp/arrow] (crit) -- (pass); \draw[nosp/arrow] (crit) -- (fail);
+\end{tikzpicture}
+\caption{81 gate. An A/A control (two copies of the default tree) must agree within 0.25 \% and have a CI half-width of at most 0.5 \%.}
+\end{figure}
+Gate, as recorded: for every mesh in the pre-listed set of 26 meshes, on the held-out directions, pooled median time of the pick divided by pooled median time of the default SAH tree is below 1, and the upper end of its 95 \% bootstrap interval is below 1.
+
+\subsection*{Results against the baselines}
+\begin{table}[H]\centering\small
+\begin{tabularx}{\linewidth}{@{}lXlXX@{}}\toprule
+Arm & Meshes & Training & Inference & Result \\\midrule
+Default SAH tree (baseline) & 26 & none & none & 1.000 by definition \\
+Idea 75 pick, all meshes (gated) & 26 & kNN fitted on counted costs (153 prebuilt trees per mesh, not charged) & not charged in the timed number & time 1.4 to 87 \% faster than SAH; CI upper below 1 on all 26; 26/26 pass \\
+Pick, architecture (median) & 3 or 4 & as above & as above & 16 \% faster \\
+Pick, clutter (median) & 3 or 4 & as above & as above & 14 \% faster \\
+Pick, interior (median) & 3 or 4 & as above & as above & 7 \% faster \\
+Pick, organic (median) & 3 or 4 & as above & as above & 5 \% faster \\
+Pick, thin (median) & 3 or 4 & as above & as above & 3 \% faster \\
+Pick, low-poly (median) & 3 or 4 & as above & as above & 2 \% faster \\
+Plain bvh-index (reported, not gated) & 26 & none & none & pick is 11.5 \% faster to 0.15 \% slower; faster on 25 of 26 meshes \\
+\bottomrule\end{tabularx}
+\caption{81 against its baselines. Rows by scene type are medians. Percent faster = 100 minus the recorded ratio of pick to default SAH tree.}
+\end{table}
+A/A control on every mesh: ratio 0.999 to 1.002, half-width at most 0.32 \%.
+
+\subsection*{Limits and disclaimer}
+\begin{itemize}[nosep]
+  \item Wins on these 26 meshes, timed on one CPU. Each scene type has only 3 or 4 meshes, so the scene-type medians are weak evidence.
+  \item The time of the lookup and the cost of building 153 trees per mesh are not in the timed number (idea 75 record: "not charged").
+  \item The mesh whose counted cost shows 88 \% faster reads 87 \% faster in time. Plain bvh-index is almost as fast there (4 \% faster than the pick), so the default tree is the weak one.
+  \item Against plain bvh-index the gain is small: by scene type the median is 1 to 6 \% faster.
+  \item Not shown: idea 82's 32-ray seeds, and a scene-type advantage (idea 88 failed 0 of 3; idea 75 record).
+  \item Integrity check: OK at graduation.
+\end{itemize}
+
+\subsection*{Cost}
+\begin{itemize}[nosep]
+  \item Full run: 2026-11-09, 22:59 to 23:21 local time (about 22 minutes), 0.35 of 16 cores busy before the queue.
+  \item Quick run: one unit, 5 timed rounds; wiring check only. Time not recorded.
+  \item Training (kNN fit) time: not recorded. Building the 153 trees per mesh: offline, not timed.
+\end{itemize}
+
+\subsection*{Sources}
+\begin{itemize}[nosep]
+  \src{winning_ideas/81_root_bvh_time_wider/GRADUATION.md}{verdict PASS 26/26, graduated 2026-11-10; gate text; frozen record; confirms idea 75}
+  \src{winning_ideas/81_root_bvh_time_wider/README.md}{outcome 2026-11-09: pick/SAH 0.133 to 0.986; scene-type medians; plain bvh-index comparison; A/A ratio 0.999 to 1.002, half-width at most 0.32 \%; run window 22:59 to 23:21}
+  \src{winning_ideas/81_root_bvh_time_wider/configs/sweep.json}{26 meshes, 216 cap views, bucket 4, 16 bins, 50 repeats, 20 warm-up, A/A limits}
+  \src{playground/_output/81_root_bvh_time_wider/full/05_summary/gate_summary.md}{per-mesh table: pick/SAH, CI upper, pick/plain, A/A ratio and half-width, gate}
+  \src{winning_ideas/75_root_split_bvh_index/README.md}{the joined tree, the kNN lookup, the "not charged" list, 153 planes, the k, beta and lambda grid}
+  \src{winning_ideas/75_root_split_bvh_index/configs/}{knn\_grid: k 1,3,5,9,15; beta; lambda}
+  \src{.ignore/owner_decisions.md}{lines 728 to 730: idea 75 graduates with idea 81 as its confirmation; the limited claim}
+  \src{doc/ideas/catalog.json}{family gradient; one-line summary; abstract}
+\end{itemize}

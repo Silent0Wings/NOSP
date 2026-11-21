@@ -1,0 +1,76 @@
+\ideaheader{131\string_onion\string_anchor\string_gating}{Idea 131: Onion anchor gating}{\verdictRest}{knn}{caching}{CPU+GPU}{speed}{Serves a stored network answer inside a validity zone around each anchor, so a pose in the zone runs no network.}
+
+\subsection*{Mechanism}
+Six shells of anchors each store the network answer and a validity zone with 16 bins. A pose inside a zone takes the stored answer and no network runs. A miss runs the network and prefetches the next anchor. The idea sits in front of the networks of ideas 56, 100 and 106.
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=4mm and 5mm]
+  \node[nosp/data, text width=2.9cm] (m0) {camera pose};
+  \node[nosp/cpu, text width=2.9cm, right=of m0] (m1) {anchor and zone test};
+  \node[nosp/model, text width=2.9cm, right=of m1] (m2) {inside a zone: stored answer; outside: network};
+  \node[nosp/gpu, text width=2.9cm, right=of m2] (m3) {answer used for the frame};
+  \draw[nosp/arrow] (m0) -- (m1);
+  \draw[nosp/arrow] (m1) -- (m2);
+  \draw[nosp/arrow] (m2) -- (m3);
+\end{tikzpicture}
+\caption{\texttt{131\_onion\_anchor\_gating} at run time (steps, not a measured timeline).}
+\end{figure}
+
+\subsection*{Visual}
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=4mm and 5mm]
+  \node[nosp/data, text width=2.9cm] (s0) {camera pose};
+  \node[nosp/cpu, text width=2.9cm, right=of s0] (s1) {nearest anchor and its zone};
+  \node[nosp/gpu, text width=2.9cm, right=of s1] (s2) {stored answer or network};
+  \draw[nosp/arrow] (s0) -- (s1);
+  \draw[nosp/arrow] (s1) -- (s2);
+\end{tikzpicture}
+\caption{Schematic: how \texttt{131\_onion\_anchor\_gating} picks its answer. No picture of this idea exists in the repository.}
+\end{figure}
+
+\subsection*{Model}
+No new model is trained. The idea reuses the networks of ideas 56, 100 and 106. Their architecture is \notrecorded here. The anchors are 192 on six shells (catalog). Build-time inference was moved to the GPU on 2026-11-18 (item 123).
+
+\subsection*{Test gate}
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=5mm and 5mm]
+  \node[nosp/data, text width=2.9cm] (a) {every-frame network; anchor and zone arm};
+  \node[nosp/cpu, text width=2.9cm, right=of a] (r) {three networks; 8 held-out paths per mesh, 240 frames; A/A control};
+  \node[nosp/box, text width=3.3cm, right=of r] (c) {median time ratio below 0.5, CI upper below 0.5; same answer on at least 97 \% of frames};
+  \node[nosp/pass, text width=1.8cm, right=of c, yshift=6mm] (p) {PASS};
+  \node[nosp/fail, text width=1.8cm, right=of c, yshift=-6mm] (f) {FAIL};
+  \draw[nosp/arrow] (a) -- (r); \draw[nosp/arrow] (r) -- (c);
+  \draw[nosp/arrow] (c) -- (p); \draw[nosp/arrow] (c) -- (f);
+\end{tikzpicture}
+\caption{\texttt{131\string_onion\string_anchor\string_gating} test gate, as recorded.}
+\end{figure}
+Gate as recorded: the median over meshes of the anchor arm time divided by the every-frame network time is below 0.5, with the upper end of the 95 \% CI also below 0.5, and the served answer equals the every-frame answer on at least 97 \% of frames.
+
+\subsection*{Results against the baselines}
+\begin{table}[H]\centering\small
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{3.3cm}>{\raggedright\arraybackslash}p{2.7cm}>{\raggedright\arraybackslash}p{2.6cm}>{\raggedright\arraybackslash}p{2.5cm}>{\raggedright\arraybackslash}X@{}}
+\toprule
+Arm & Meshes & Training & Inference & Result \\
+\midrule
+Every-frame network & 3 networks & \notrecorded & every frame & baseline \\
+Anchor and zone arm, quick run & per network & none & zone test, network on miss & hit rates 41 \%, 4 \%, 0 \% against about 50 \% needed \\
+\bottomrule
+\end{tabularx}
+\caption{\texttt{131\_onion\_anchor\_gating} against its baselines.}
+\end{table}
+
+\subsection*{Limits and disclaimer}
+\begin{itemize}[nosep]
+  \item No full run has a verdict. Quick hit rates were far below the 50 \% that the gate needs, so the owner rested the idea on 2026-11-18 (item 125, catalog).
+  \item The gate text still says "reused ONNX session". A rewording was proposed to the owner (catalog).
+  \item A full run was stopped by the main session after 5 h 10 min in its untimed envelope stage. That stage ran inference on the CPU, and the owner then ordered GPU training (item 123).
+\end{itemize}
+
+\subsection*{Cost}
+Quick run only. No full run. The stopped full run used 5 h 10 min before it was stopped (item 123). Training time is \notrecorded.
+
+\subsection*{Sources}
+\begin{itemize}[nosep]
+  \src{doc/ideas/catalog.json}{idea 131 entry: abstract, gate note, hit rates}
+  \src{.ignore/owner_decisions.md}{items 36, 39, 40 (gate), 123, 124, 125 (rest)}
+  \src{playground/131_onion_anchor_gating/README.md}{idea card and formal declaration}
+\end{itemize}

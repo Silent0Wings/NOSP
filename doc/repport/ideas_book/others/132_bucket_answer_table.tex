@@ -1,0 +1,79 @@
+\ideaheader{132\string_bucket\string_answer\string_table}{Idea 132: Bucket answer table}{\verdictFail}{gradient}{table}{CPU}{speed}{One stored answer per direction and distance band, read with no network at frame time.}
+
+\subsection*{Mechanism}
+Each direction and distance band stores one answer. The answer is chosen on training views from the network of idea 56, 100 or 106. At frame time a lookup returns the stored answer, so no network runs for that frame.
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=4mm and 5mm]
+  \node[nosp/data, text width=2.9cm] (m0) {camera pose};
+  \node[nosp/cpu, text width=2.9cm, right=of m0] (m1) {bucket lookup (direction and distance)};
+  \node[nosp/cpu, text width=2.9cm, right=of m1] (m2) {stored answer};
+  \node[nosp/gpu, text width=2.9cm, right=of m2] (m3) {draw or split};
+  \draw[nosp/arrow] (m0) -- (m1);
+  \draw[nosp/arrow] (m1) -- (m2);
+  \draw[nosp/arrow] (m2) -- (m3);
+\end{tikzpicture}
+\caption{\texttt{132\_bucket\_answer\_table} at run time (steps, not a measured timeline).}
+\end{figure}
+
+\subsection*{Visual}
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=4mm and 5mm]
+  \node[nosp/data, text width=2.9cm] (s0) {camera pose};
+  \node[nosp/cpu, text width=2.9cm, right=of s0] (s1) {cell in a table};
+  \node[nosp/gpu, text width=2.9cm, right=of s1] (s2) {stored value used};
+  \draw[nosp/arrow] (s0) -- (s1);
+  \draw[nosp/arrow] (s1) -- (s2);
+\end{tikzpicture}
+\caption{Schematic: how \texttt{132\_bucket\_answer\_table} picks its answer. No picture of this idea exists in the repository.}
+\end{figure}
+
+\subsection*{Model}
+No new model is trained. The buckets store answers of the networks of ideas 56, 100 and 106. Bucket count and keying were fixed before the run. Memory is \notrecorded.
+
+\subsection*{Test gate}
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=5mm and 5mm]
+  \node[nosp/data, text width=2.9cm] (a) {every-frame network (reference); bucket table; back-face culling only (baseline)};
+  \node[nosp/cpu, text width=2.9cm, right=of a] (r) {held-out views of each network; 3 seeds; A/A control};
+  \node[nosp/box, text width=3.3cm, right=of r] (c) {task metric within 0.5 \% of the network (CI upper at most 1.005); lookup at most 10 \% of network time};
+  \node[nosp/pass, text width=1.8cm, right=of c, yshift=6mm] (p) {PASS};
+  \node[nosp/fail, text width=1.8cm, right=of c, yshift=-6mm] (f) {FAIL};
+  \draw[nosp/arrow] (a) -- (r); \draw[nosp/arrow] (r) -- (c);
+  \draw[nosp/arrow] (c) -- (p); \draw[nosp/arrow] (c) -- (f);
+\end{tikzpicture}
+\caption{\texttt{132\string_bucket\string_answer\string_table} test gate, as recorded.}
+\end{figure}
+Gate as recorded: the bucket arm task metric is within 0.5 \% of the every-frame network, with the CI upper end at most 1.005, and the lookup takes at most 10 \% of the network inference time (item 39).
+
+\subsection*{Results against the baselines}
+\begin{table}[H]\centering\small
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{3.3cm}>{\raggedright\arraybackslash}p{2.7cm}>{\raggedright\arraybackslash}p{2.6cm}>{\raggedright\arraybackslash}p{2.5cm}>{\raggedright\arraybackslash}X@{}}
+\toprule
+Arm & Meshes & Training & Inference & Result \\
+\midrule
+Idea 56 (bunny, traversal ratio) & bunny & \notrecorded & lookup & 0.09 \% worse than the network (CI upper 0.17 \%); passes with the A/A check set aside \\
+Idea 106 (light lists) & 9 meshes & \notrecorded & lookup & worst 1.2 \% slower (T500k\_2); 6 of 9 meshes over the limit; fails \\
+Idea 100 (node masks) & 9 meshes & \notrecorded & lookup & worst 2.1 \% slower (T500k\_1), CI upper 2.6 \%; all 9 meshes over; fails \\
+Decision cost & all & none & lookup & about 55 ns per frame against 147 us for the network (item 86) \\
+\bottomrule
+\end{tabularx}
+\caption{\texttt{132\_bucket\_answer\_table} against its baselines.}
+\end{table}
+
+\subsection*{Limits and disclaimer}
+\begin{itemize}[nosep]
+  \item The full run gave INCOMPLETE. The A/A check of the network CPU time spread between 33 \% and 56 \%, and 32 of 57 units missed it (items 85, 86). The catalog fail class is measurement.
+  \item The audit (item 86) set the A/A check aside and read FAIL 1/3. The idea was dropped with no re-run.
+  \item Why it lost: a bucket keeps a group if any of its training views keeps it, so the mask draws more than the per-view mask (item 86).
+  \item The owner goal (a network-optimised strip compared with live occlusion culling) was never tested by this idea. It became idea 145, which is a winner (item 88).
+\end{itemize}
+
+\subsection*{Cost}
+An earlier full run ended after 3531 s on battery power (item 82). The later full run gave INCOMPLETE with no timing numbers recorded. Training time: none.
+
+\subsection*{Sources}
+\begin{itemize}[nosep]
+  \src{doc/ideas/catalog.json}{idea 132 entry: fail class measurement, gate note}
+  \src{.ignore/owner_decisions.md}{items 39, 82, 85, 86, 88}
+  \src{playground/132_bucket_answer_table/README.md}{idea card}
+\end{itemize}

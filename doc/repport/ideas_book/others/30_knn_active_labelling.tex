@@ -1,0 +1,60 @@
+\ideaheader{30\_knn\_active\_labelling}{Idea 30: kNN active labelling}{\verdictFail}{knn}{mix}{CPU}{speed}{Spends the expensive labels only on poses where the neighbours disagree.}
+
+\subsection*{Mechanism}
+Labelling one pose costs a full sweep over 153 candidate planes. The idea scores each unlabelled pose by how much its labelled neighbours disagree (votes and outcomes), and labels the most uncertain poses first, in batches. Unlabelled poses are then served by their neighbours. No network is involved.
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=6mm and 9mm]
+  \node[nosp/data] (in) {unlabelled pool};
+  \node[nosp/cpu, right=of in] (s) {score disagreement of neighbours};
+  \node[nosp/cpu, right=of s] (l) {label the top poses (full sweep)};
+  \node[nosp/box, right=of l] (out) {labels kept vs test quality};
+  \draw[nosp/arrow] (in) -- (s); \draw[nosp/arrow] (s) -- (l); \draw[nosp/arrow] (l) -- (out);
+\end{tikzpicture}
+\caption{30 at run time (labelling step).}
+\end{figure}
+
+\subsection*{Visual}
+\begin{figure}[H]\centering
+\includegraphics[width=.42\linewidth]{doc/repport/diagrams/30_knn_active_labelling.png}
+\caption{Picture from the repository: idea 30 (kNN active labelling).}
+\end{figure}
+
+\subsection*{Model}
+No model is trained. Five pool subsets, each with three seeds for the random choice. The budget is 30 \% of the pool; the comparison arm is a fixed, evenly spaced (Fibonacci) choice at the same budget.
+
+\subsection*{Test gate}
+For at least 4 of 5 pool subsets: at a budget of 30 \%, the kNN choice keeps rho at least 0.97 on non-flat test views within 2 points of the full pool, and at least 5 points above the Fibonacci choice.
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=5mm and 7mm]
+  \node[nosp/data] (a) {5 pool subsets};
+  \node[nosp/cpu, right=of a] (b) {gap to full pool, lead over Fibonacci};
+  \node[nosp/box, right=of b] (c) {$\geq$ 4 of 5 subsets};
+  \node[nosp/fail, right=of c] (d) {FAIL 0 of 5};
+  \draw[nosp/arrow] (a) -- (b); \draw[nosp/arrow] (b) -- (c); \draw[nosp/arrow] (c) -- (d);
+\end{tikzpicture}
+\caption{30 gate.}
+\end{figure}
+Gate, as recorded: at least 4 of 5 pool subsets must pass. Result: 0 of 5.
+
+\subsection*{Results against the baselines}
+\begin{table}[H]\centering\small
+\begin{tabularx}{\linewidth}{@{}p{3.6cm}p{2.6cm}p{2.4cm}p{2.4cm}X@{}}\toprule
+Arm & Meshes & Training & Inference & Result \\\midrule
+kNN choice at 30 \% (mean of subsets) & bunny, 1000 views & none & none & gap to full pool 13.66 points (limit 2); kept share 48 \% \\
+Fibonacci choice at 30 \% (reference) & bunny, 1000 views & none & none & kNN lead over it $-5.19$ points (needs $+5$) \\\bottomrule
+\end{tabularx}
+\caption{30 against its baselines (full run, 2026-11-05).}
+\end{table}
+
+\subsection*{Limits and disclaimer}
+The choice of labels is worse than an evenly spaced choice on average. With 30 \% of labels, the kNN set misses far more of the full pool's quality than the gate allows. The labelling cost was 43.7 ms per pose on average (measured in the run). The quick run was incomplete (smoke only).
+
+\subsection*{Cost}
+Labelling cost: 43.7 ms per pose on average (\texttt{mean\_ms\_per\_label}). Run time: \notrecorded. Training: none.
+
+\subsection*{Sources}
+\begin{itemize}[nosep]
+  \src{playground/_output/30_knn_active_labelling/full/verdict.json}{FAIL 0 of 5; mean gap, lead, kept share, ms per label}
+  \src{playground/_output/30_knn_active_labelling/quick/verdict.json}{quick INCOMPLETE (smoke only)}
+  \src{playground/30_knn_active_labelling/README.md}{idea, acquisition rule, gate text, result}
+\end{itemize}

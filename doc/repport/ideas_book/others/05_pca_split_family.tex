@@ -1,0 +1,60 @@
+\ideaheader{05\_pca\_split\_family}{Idea 05: PCA split family}{\verdictFail}{splits}{inference}{CPU}{speed}{Root planes are taken along the mesh's principal axes, and a model would pick one axis and an offset.}
+
+\subsection*{Mechanism}
+The candidate planes follow the three principal axes of the mesh, with 25 offsets each. A predictor would map the pose to one axis and one offset. SAH builds below the plane. No predictor was trained in the recorded run.
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=6mm and 9mm]
+  \node[nosp/data] (in) {camera pose};
+  \node[nosp/model, right=of in] (net) {PCA axis + offset (not trained)};
+  \node[nosp/cpu, right=of net] (sah) {SAH below the plane};
+  \node[nosp/box, right=of sah] (out) {traced cost};
+  \draw[nosp/arrow] (in) -- (net); \draw[nosp/arrow] (net) -- (sah); \draw[nosp/arrow] (sah) -- (out);
+\end{tikzpicture}
+\caption{05 at run time, as designed.}
+\end{figure}
+
+\subsection*{Visual}
+\begin{figure}[H]\centering
+\includegraphics[width=.42\linewidth]{doc/repport/diagrams/05_pca_split_family.png}
+\caption{Picture from the repository: idea 05 (PCA split family).}
+\end{figure}
+
+\subsection*{Model}
+Planned: an MLP on a 10-value pose input (direction, log distance, 6D rotation), with 3 axis logits and 3 offsets. The flow stops at gate G1, so the model was not trained.
+
+\subsection*{Test gate}
+Gate G1: mean per-view PCA headroom over SAH must reach 1 \%. A trained predictor would then need mean eta of at least 0.85 on all seeds and splits.
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=5mm and 7mm]
+  \node[nosp/data] (a) {PCA oracle};
+  \node[nosp/cpu, right=of a] (b) {per-view headroom vs SAH};
+  \node[nosp/box, right=of b] (c) {mean $\geq$ 1 \%};
+  \node[nosp/fail, right=of c] (d) {FAIL};
+  \draw[nosp/arrow] (a) -- (b); \draw[nosp/arrow] (b) -- (c); \draw[nosp/arrow] (c) -- (d);
+\end{tikzpicture}
+\caption{05 gate G1.}
+\end{figure}
+Gate, as recorded: PCA headroom $\geq$ 1 \% over SAH, then a trained predictor with mean eta $\geq$ 0.85 on all 3 seeds x 2 splits. Result: G1 failed.
+
+\subsection*{Results against the baselines}
+\begin{table}[H]\centering\small
+\begin{tabularx}{\linewidth}{@{}p{3.6cm}p{2.6cm}p{2.4cm}p{2.4cm}X@{}}\toprule
+Arm & Meshes & Training & Inference & Result \\\midrule
+PCA oracle & bunny, 6000 views & none & none & mean headroom $-2.05$ \% (needs 1 \%); pooled $-3.06$ \% \\
+Axis family (reference) & bunny, 6000 views & none & none & mean $+1.23$ \% \\\bottomrule
+\end{tabularx}
+\caption{05 against its baselines (full run, 2026-11-05).}
+\end{table}
+
+\subsection*{Limits and disclaimer}
+The PCA axes are worse than SAH on average. Their headroom is negative on shells 0 to 4 (from $-2.95$ to $-0.50$ \%) and only positive on the farthest shell. The PCA oracle beats the axis oracle on 27 of 6000 views. The frame is stable (0.175), so instability is not the cause.
+
+\subsection*{Cost}
+Run time: \notrecorded. Training time: none.
+
+\subsection*{Sources}
+\begin{itemize}[nosep]
+  \src{playground/_output/05_pca_split_family/full/verdict.json}{FAIL; G1 $-2.052$ \%; stopped early; frame stability 0.175}
+  \src{playground/05_pca_split_family/README.md}{gate text, per-shell headroom, 27 of 6000 views, pipeline stages}
+  \src{doc/ideas/catalog.json}{family and one-line text}
+\end{itemize}

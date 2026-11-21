@@ -1,0 +1,65 @@
+\ideaheader{\detokenize{45_per_view_selection_temporal_coherence}}{Idea 45: Per-view selection with temporal coherence}{\verdictFail\ (stopped at the pre-check)}{gradient}{mix}{CPU}{speed}{Penalize structure switches between frames to cut flicker and rebuild cost.}
+
+\subsection*{Mechanism}
+Runs idea 46's selector along scripted camera paths, and penalizes switching structures between consecutive frames. An online hysteresis policy is compared with an offline dynamic-programming schedule that serves as the bound.
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=4mm and 5mm]
+  \node[nosp/data, text width=2.7cm] (n0) {camera path, frame by frame};
+  \node[nosp/model, text width=2.7cm, right=of n0] (n1) {idea 46 selector};
+  \node[nosp/gate, text width=2.7cm, right=of n1] (n2) {switch? (hysteresis)};
+  \node[nosp/box, text width=2.7cm, right=of n2] (n3) {structure in use};
+  \draw[nosp/arrow] (n0) -- (n1);
+  \draw[nosp/arrow] (n1) -- (n2);
+  \draw[nosp/arrow] (n2) -- (n3);
+\end{tikzpicture}
+\caption{Mechanism of \texttt{45\_per\_view\_selection\_temporal\_coherence} at run time (schematic).}
+\end{figure}
+
+\subsection*{Visual}
+\begin{figure}[H]\centering
+\includegraphics[width=.6\linewidth,height=5cm,keepaspectratio]{doc/repport/diagrams/45_per_view_selection_temporal_coherence.png}
+\caption{Existing picture from the repository (doc/repport/diagrams).}
+\end{figure}
+
+\subsection*{Model}
+Uses idea 46's selector. The run stopped at the pre-check, before the hysteresis policy or any new model was built. No model is trained here.
+
+\subsection*{Test gate}
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=4mm and 5mm]
+  \node[nosp/data, text width=2.6cm] (arm) {raw selector, hysteresis policy, offline schedule};
+  \node[nosp/gate, right=of arm, text width=1.9cm] (gate) {pre-check: raw selector switches on 5 \% or more of frames?};
+  \node[nosp/fail, right=of gate, text width=2.6cm, yshift=-5mm] (fail) {FAIL: nothing to learn};
+  \node[nosp/box, dashed, right=of gate, text width=2.6cm, yshift=7mm] (next) {held-out gate (not reached)};
+  \draw[nosp/arrow] (arm) -- (gate);
+  \draw[nosp/arrow] (gate) -- (fail) node[midway, below, font=\scriptsize] {no};
+  \draw[nosp/arrow, dashed] (gate) -- (next) node[midway, above, font=\scriptsize] {yes};
+\end{tikzpicture}
+\caption{Gate of \texttt{45\_per\_view\_selection\_temporal\_coherence} (schematic).}
+\end{figure}
+Pre-check: if the raw selector switches on fewer than 5 \% of frames, the flow ends FAIL 'nothing to learn'. The gate then asks, for every path, that hysteresis switches at most 0.5 times as often as the raw selector, at a trace cost of at most 1.005 of the raw selector.
+
+\subsection*{Results against the baselines}
+\begin{table}[H]\centering\small
+\begin{tabularx}{\linewidth}{@{}p{3.1cm}p{2.6cm}p{2.9cm}p{2.5cm}X@{}}\toprule
+\textbf{Arm} & \textbf{Scope} & \textbf{Training} & \textbf{Inference} & \textbf{Result} \\\midrule
+Raw selector switch rate, all paths & held-out frames (orbit) & idea 46 selector & ONNX, CPU & 0.245 \% of frames (need 5 \%): stopped \\
+Great circle path & held-out frames & idea 46 selector & ONNX, CPU & 0.49 \% of frames \\
+Front arc and revisit paths & held-out frames & idea 46 selector & ONNX, CPU & 0.16 \% of frames each \\
+\bottomrule\end{tabularx}
+\caption{Results against the baselines (numbers from the verdict file unless marked otherwise).}
+\end{table}
+
+\subsection*{Limits and disclaimer}
+The selector switched too rarely to have anything to remove: 0.25 \% of frames against the 5 \% pre-check, so the flow ended before any policy was built. Catalog fail class: 'idea' (the idea itself failed, not the harness).
+
+\subsection*{Cost}
+Only the pre-check ran, so no model was trained and no measured run was timed past it. Time to run: \notrecorded.
+
+\subsection*{Sources}
+\begin{itemize}[nosep]
+  \src{doc/ideas/catalog.json}{entry: fail class 'idea', abstract, gate note}
+  \src{playground/_output/45_per_view_selection_temporal_coherence/full/verdict.json}{verdict FAIL, raw switch rates}
+  \src{playground/45_per_view_selection_temporal_coherence/README.md}{status: FAIL at the pre-check, full run 2026-11-07}
+  \src{.ignore/owner_decisions.md}{line 238: FAIL confirmed as written}
+\end{itemize}

@@ -1,0 +1,67 @@
+\ideaheader{\detokenize{37_per_instance_view_bucket}}{Idea 37: Per-instance view bucket}{\verdictFail\ (provisional: the owner has not confirmed the gate)}{path}{table}{CPU}{speed}{One shared bucket of 12 view-optimized trees; each instance picks by its own angle.}
+
+\subsection*{Mechanism}
+One mesh has one immutable bucket of 12 trees, each built for one of 12 viewpoint directions. Each instance keeps a transform, a bucket reference and one variant byte. Each frame it picks a tree from its own local view direction, with hysteresis.
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=4mm and 5mm]
+  \node[nosp/data, text width=2.7cm] (n0) {instance view direction};
+  \node[nosp/cpu, text width=2.7cm, right=of n0] (n1) {pick one of 12 trees};
+  \node[nosp/box, text width=2.7cm, right=of n1] (n2) {hysteresis};
+  \node[nosp/box, text width=2.7cm, right=of n2] (n3) {traverse rays};
+  \draw[nosp/arrow] (n0) -- (n1);
+  \draw[nosp/arrow] (n1) -- (n2);
+  \draw[nosp/arrow] (n2) -- (n3);
+\end{tikzpicture}
+\caption{Mechanism of \texttt{37\_per\_instance\_view\_bucket} at run time (schematic).}
+\end{figure}
+
+\subsection*{Visual}
+\begin{figure}[H]\centering
+\includegraphics[width=.6\linewidth,height=5cm,keepaspectratio]{doc/repport/diagrams/37_per_instance_view_bucket.png}
+\caption{Existing picture from the repository (doc/repport/diagrams).}
+\end{figure}
+
+\subsection*{Model}
+No model is trained. There is no network and no inference: the 12 trees are built from the viewpoint directions.
+
+\subsection*{Test gate}
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=4mm and 5mm]
+  \node[nosp/data, text width=2.6cm] (arm) {E0 one shared SAH tree, C1 best single variant, E1 camera-selected};
+  \node[nosp/cpu, text width=2.6cm, right=of arm] (run) {held-out scenes H01 to H06};
+  \node[nosp/gate, right=of run, text width=1.6cm] (gate) {criteria};
+  \node[nosp/pass, right=of gate, text width=2.2cm, yshift=6mm] (pass) {PASS};
+  \node[nosp/fail, right=of gate, text width=2.2cm, yshift=-6mm] (fail) {FAIL};
+  \draw[nosp/arrow] (arm) -- (run);
+  \draw[nosp/arrow] (run) -- (gate);
+  \draw[nosp/arrow] (gate) -- (pass);
+  \draw[nosp/arrow] (gate) -- (fail);
+\end{tikzpicture}
+\caption{Gate of \texttt{37\_per\_instance\_view\_bucket} (schematic).}
+\end{figure}
+PASS when, on H01 to H06, E1 reduces the mean composite ray cost versus one shared SAH tree (E0) by at least 5 \% pooled, and versus the best single variant (C1) by at least 1 \% pooled, and no scene's ray or culling cost is more than 1 \% worse than E0.
+
+\subsection*{Results against the baselines}
+\begin{table}[H]\centering\small
+\begin{tabularx}{\linewidth}{@{}p{3.1cm}p{2.6cm}p{2.9cm}p{2.5cm}X@{}}\toprule
+\textbf{Arm} & \textbf{Scope} & \textbf{Training} & \textbf{Inference} & \textbf{Result} \\\midrule
+E0 one shared SAH tree & H01 to H06, pooled & build only & none & baseline \\
+C1 best single variant & H01 to H06, pooled & build only & none & reference for the 1 \% test \\
+E1 camera-selected, hysteresis & H01 to H06, pooled & 12 trees per mesh & none & 2.6 \% more ray cost than E0 (need 5 \% less); 1.95 \% less than C1 (need 1 \%): passes the C1 test only \\
+\bottomrule\end{tabularx}
+\caption{Results against the baselines (numbers from the verdict file unless marked otherwise).}
+\end{table}
+
+\subsection*{Limits and disclaimer}
+E1 fails against the shared SAH tree: its pooled ray cost is 2.6 \% higher, not lower. It passes the test against the best single variant. The verdict file's ceiling gain averages minus 0.7 \%. The owner had not confirmed this gate, so the verdict is provisional (README). The quick run also fails.
+
+\subsection*{Cost}
+Time to run: \notrecorded. Time to train: \notrecorded. Wall-clock times are not in the verdict file.
+
+\subsection*{Sources}
+\begin{itemize}[nosep]
+  \src{doc/ideas/catalog.json}{entry: family, abstract, planned gate note}
+  \src{playground/_output/37_per_instance_view_bucket/full/verdict.json}{verdict FAIL 0 of 6, pooled ray reductions}
+  \src{playground/37_per_instance_view_bucket/README.md}{status: FAIL 0 of 6 scenes; provisional, gate not confirmed}
+  \src{.ignore/owner_decisions.md}{no separate item: the verdict is recorded in the README only}
+\end{itemize}

@@ -1,0 +1,78 @@
+\ideaheader{\detokenize{64_hdc_ensemble_fresh_seeds}}{Idea 64: HDC ensembles on fresh seeds}{\verdictFail\ (confirmation of idea 24)}{hdc}{inference}{CPU}{quality}{Idea 24's seed ensembles re-run as 8 fresh ensembles, the same gate.}
+
+\subsection*{Mechanism}
+Idea 24's seed ensembles, run again as eight fresh ensembles of four models (seeds 2001 to 2032). The combining rule and the two criteria are unchanged.
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=4mm and 5mm]
+  \node[nosp/data, text width=2.7cm] (n0) {32 fresh seeds};
+  \node[nosp/model, text width=2.7cm, right=of n0] (n1) {4 models per ensemble};
+  \node[nosp/cpu, text width=2.7cm, right=of n1] (n2) {combine by idea 24's rule};
+  \node[nosp/box, text width=2.7cm, right=of n2] (n3) {per-ensemble PASS or FAIL};
+  \draw[nosp/arrow] (n0) -- (n1);
+  \draw[nosp/arrow] (n1) -- (n2);
+  \draw[nosp/arrow] (n2) -- (n3);
+\end{tikzpicture}
+\caption{Mechanism of \texttt{64\_hdc\_ensemble\_fresh\_seeds} at run time (schematic).}
+\end{figure}
+
+\subsection*{Visual}
+\begin{figure}[H]\centering
+\includegraphics[width=.6\linewidth,height=5cm,keepaspectratio]{doc/repport/diagrams/64_hdc_ensemble_fresh_seeds.png}
+\caption{Existing picture from the repository (doc/repport/diagrams).}
+\end{figure}
+
+\subsection*{Model}
+Ensembles of four models, the same as idea 24. Its configuration is not copied here: \notrecorded. Training time: \notrecorded.
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=4mm and 5mm]
+  \node[nosp/data, text width=2.7cm] (n0) {training views};
+  \node[nosp/data, text width=2.7cm, right=of n0] (n1) {labels from the measured oracle};
+  \node[nosp/model, text width=2.7cm, right=of n1] (n2) {train (idea recipe)};
+  \node[nosp/cpu, text width=2.7cm, right=of n2] (n3) {export, run on CPU};
+  \draw[nosp/arrow] (n0) -- (n1);
+  \draw[nosp/arrow] (n1) -- (n2);
+  \draw[nosp/arrow] (n2) -- (n3);
+\end{tikzpicture}
+\caption{Training of \texttt{64\_hdc\_ensemble\_fresh\_seeds} (schematic).}
+\end{figure}
+
+\subsection*{Test gate}
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=4mm and 5mm]
+  \node[nosp/data, text width=2.6cm] (arm) {eight ensembles, two splits};
+  \node[nosp/cpu, text width=2.6cm, right=of arm] (run) {interleaved and cap-holdout};
+  \node[nosp/gate, right=of run, text width=1.6cm] (gate) {criteria};
+  \node[nosp/pass, right=of gate, text width=2.2cm, yshift=6mm] (pass) {ensemble passes};
+  \node[nosp/fail, right=of gate, text width=2.2cm, yshift=-6mm] (fail) {ensemble fails};
+  \draw[nosp/arrow] (arm) -- (run);
+  \draw[nosp/arrow] (run) -- (gate);
+  \draw[nosp/arrow] (gate) -- (pass);
+  \draw[nosp/arrow] (gate) -- (fail);
+\end{tikzpicture}
+\caption{Gate of \texttt{64\_hdc\_ensemble\_fresh\_seeds} (schematic).}
+\end{figure}
+For every ensemble: the interleaved pooled eta must be at least 0.85, and the cap-holdout pooled eta must be above 0.514.
+
+\subsection*{Results against the baselines}
+\begin{table}[H]\centering\small
+\begin{tabularx}{\linewidth}{@{}p{3.1cm}p{2.6cm}p{2.9cm}p{2.5cm}X@{}}\toprule
+\textbf{Ensemble} & \textbf{Scope} & \textbf{Training} & \textbf{Inference} & \textbf{Result} \\\midrule
+E7 & interleaved, cap & 4 models & \notrecorded & interleaved 0.864 passes; cap 0.396 (need above 0.514): fails \\
+E1 to E6, E8 & interleaved, cap & 4 models & \notrecorded & all pass both checks (cap values 0.56 to 0.80) \\
+\bottomrule\end{tabularx}
+\caption{Results against the baselines (numbers from the verdict file unless marked otherwise).}
+\end{table}
+
+\subsection*{Limits and disclaimer}
+7 of 8 ensembles pass. The failing ensemble, E7, misses on the cap-holdout split. The other machine failed 3 of 4 ensembles of idea 24 (owner's record). The other machine's run stays the owner's.
+
+\subsection*{Cost}
+Time to run: \notrecorded. Time to train: \notrecorded. Wall-clock times are not in the verdict file.
+
+\subsection*{Sources}
+\begin{itemize}[nosep]
+  \src{doc/ideas/catalog.json}{entry: family, abstract, gate note (declared 2026-11-07)}
+  \src{playground/_output/64_hdc_ensemble_fresh_seeds/full/verdict.json}{verdict FAIL 7 of 8, per-ensemble eta values}
+  \src{playground/64_hdc_ensemble_fresh_seeds/README.md}{status: FAIL 7 of 8, full run 2026-11-08}
+  \src{.ignore/owner_decisions.md}{line 417: idea 64's gate, round 7 (declared before any run)}
+\end{itemize}

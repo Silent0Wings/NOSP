@@ -1,0 +1,60 @@
+\ideaheader{25\_partitioner\_gradient\_frustum\_cells\_exact\_depth}{Idea 25: Frustum cells with exact depth}{\verdictFail}{gradient}{build rule}{CPU}{speed}{Idea 12 with the depth slices fitted to the mesh's exact depth extent, not its bounding sphere.}
+
+\subsection*{Mechanism}
+The same tile-and-slice layout as idea 12. The only change: the depth slices span the mesh's exact vertex depth along the view axis, so no slice is spent on empty space. Each cell picks its own cached structure, and the restart and duplicate costs are charged as before.
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=6mm and 9mm]
+  \node[nosp/data] (in) {view: tiles x exact slices};
+  \node[nosp/cpu, right=of in] (c) {each cell picks a structure};
+  \node[nosp/cpu, right=of c] (r) {restarts and duplicates charged};
+  \node[nosp/box, right=of r] (out) {net gain vs whole view};
+  \draw[nosp/arrow] (in) -- (c); \draw[nosp/arrow] (c) -- (r); \draw[nosp/arrow] (r) -- (out);
+\end{tikzpicture}
+\caption{25 at run time.}
+\end{figure}
+
+\subsection*{Visual}
+\begin{figure}[H]\centering
+\includegraphics[width=.42\linewidth]{doc/repport/diagrams/25_partitioner_gradient_frustum_cells_exact_depth.png}
+\caption{Picture from the repository: idea 25 (frustum cells, exact depth).}
+\end{figure}
+
+\subsection*{Model}
+No model is trained. The output is a measured tournament table.
+
+\subsection*{Test gate}
+Idea 12's gate, declared before idea 12's first full run: at least one configuration and workload must reach a pooled net oracle gain of 1 \%, against a whole-view baseline on the same poses and bucket.
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=5mm and 7mm]
+  \node[nosp/data] (a) {12 settings x 2 workloads};
+  \node[nosp/cpu, right=of a] (b) {pooled net gain};
+  \node[nosp/box, right=of b] (c) {one $\geq$ 1 \%};
+  \node[nosp/fail, right=of c] (d) {FAIL 0 of 24};
+  \draw[nosp/arrow] (a) -- (b); \draw[nosp/arrow] (b) -- (c); \draw[nosp/arrow] (c) -- (d);
+\end{tikzpicture}
+\caption{25 gate 1.}
+\end{figure}
+Gate, as recorded: at least one (configuration, workload) must reach a pooled net oracle gain of at least 1 \%. Result: 0 of 24.
+
+\subsection*{Results against the baselines}
+\begin{table}[H]\centering\small
+\begin{tabularx}{\linewidth}{@{}p{3.6cm}p{2.6cm}p{2.4cm}p{2.4cm}X@{}}\toprule
+Arm & Meshes & Training & Inference & Result \\\midrule
+Best setting, ray traversal & bunny, 24 rows & none & none & pooled $-13.63$ \% (idea 12: $-14.00$ \%) \\
+Best setting, frustum culling & bunny, 24 rows & none & none & pooled $-78.55$ \% (idea 12: $-77.16$ \%) \\\bottomrule
+\end{tabularx}
+\caption{25 against its baseline (full run, 2026-11-05).}
+\end{table}
+
+\subsection*{Limits and disclaimer}
+Exact depth slices change the numbers only a little, and in both directions. Before the run, the mesh was measured to fill a median 72 \% of the bounding-sphere depth range (minimum 50 \%), so part of each depth range held no mesh; removing that space moved the best pooled result only slightly. The result is still a loss against the whole-view baseline.
+
+\subsection*{Cost}
+Collection: about 1 hour wall time on 12 threads (sum of 3388 s over the 12 settings), as the README states. Training: none.
+
+\subsection*{Sources}
+\begin{itemize}[nosep]
+  \src{playground/_output/25_partitioner_gradient_frustum_cells_exact_depth/full/verdict.json}{FAIL 0 of 24; pooled and best-level values}
+  \src{playground/25_partitioner_gradient_frustum_cells_exact_depth/README.md}{the change from idea 12; the 72 \% measurement; gate}
+  \src{playground/_output/12_partitioner_gradient_frustum_cells/full/verdict.json}{idea 12 values for comparison}
+\end{itemize}

@@ -1,0 +1,86 @@
+\ideaheader{\detokenize{95_occlusion_mesh_size_tiers}}{Idea 95: Occlusion mesh across three size tiers}{\verdictRest\ (recorded BLOCKED)}{culling}{measurement}{GPU}{speed}{Idea 93's GPU question per mesh size tier, with three merged meshes per tier.}
+
+\subsection*{Mechanism}
+Nine merged meshes are built from idea 89's objects: three per size tier (about 100k, 250k and 500k triangles). For each mesh, idea 79's network decides which groups to remove per view. The network kept mesh is then drawn on the RTX 3080 against the exact back-face kept mesh, tier by tier.
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=6mm and 8mm]
+  \node[nosp/data] (objs) {idea 89 objects};
+  \node[nosp/data, right=of objs] (merge) {merged meshes\\3 per tier};
+  \node[nosp/model, right=of merge] (net) {network masks\\per mesh};
+  \node[nosp/gpu, right=of net] (draw) {GPU draw: network\\vs back-face};
+  \node[nosp/gate, right=of draw] (gate) {per tier:\\median $<1$?};
+  \draw[nosp/arrow] (objs) -- (merge); \draw[nosp/arrow] (merge) -- (net);
+  \draw[nosp/arrow] (net) -- (draw); \draw[nosp/arrow] (draw) -- (gate);
+\end{tikzpicture}
+\caption{Idea 95 at run time.}
+\end{figure}
+
+\subsection*{Visual}
+\begin{figure}[H]\centering
+\begin{tikzpicture}[scale=.9]
+  \foreach \x/\w in {0/1.0,1.6/1.6,3.7/2.4}
+    \draw[thick, fill=nospGpu!15] (\x,0) rectangle ++(\w,1.2);
+  \node[font=\small] at (0.5,-0.4) {T100k};
+  \node[font=\small] at (2.4,-0.4) {T250k};
+  \node[font=\small] at (4.9,-0.4) {T500k};
+\end{tikzpicture}
+\caption{Schematic: three size tiers, each a block whose width grows with its triangle count (not to scale).}
+\end{figure}
+
+\subsection*{Model}
+Networks follow idea 79's recipe (hidden 128, 3 blocks, 3000 steps, batch 4096, from playground/79\_view\_culled\_imposter\_buckets/configs/buckets.json), trained once per merged mesh. Labels come from idea 85's datagen and idea 79's prepare step (owner round 49 item 4); the trained network gives the masks.
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=6mm and 8mm]
+  \node[nosp/data] (lab) {datagen and\\labels};
+  \node[nosp/gpu, right=of lab] (train) {train network};
+  \node[nosp/model, right=of train] (exp) {export masks};
+  \node[nosp/cpu, right=of exp] (run) {runtime: mask per view};
+  \draw[nosp/arrow] (lab) -- (train); \draw[nosp/arrow] (train) -- (exp); \draw[nosp/arrow] (exp) -- (run);
+\end{tikzpicture}
+\caption{Idea 95 training (per merged mesh).}
+\end{figure}
+
+\subsection*{Test gate}
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=5mm and 6mm]
+  \node[nosp/data] (arms) {network kept mesh\\vs back-face kept mesh};
+  \node[nosp/gpu, right=of arms] (runs) {3 meshes per tier,\\far cap views, worst of 3 seeds};
+  \node[nosp/model, right=of runs] (stat) {per tier: median\\and 95 \% CI};
+  \node[nosp/gate, right=of stat] (gate) {all tiers $<1$?};
+  \node[nosp/pass, above=of gate] (pass) {PASS};
+  \node[nosp/fail, below=of gate] (fail) {FAIL or BLOCKED};
+  \draw[nosp/arrow] (arms) -- (runs); \draw[nosp/arrow] (runs) -- (stat); \draw[nosp/arrow] (stat) -- (gate);
+  \draw[nosp/arrow] (gate) -- (pass); \draw[nosp/arrow] (gate) -- (fail);
+\end{tikzpicture}
+\caption{Idea 95 gate (declared 2026-11-12, owner round 46).}
+\end{figure}
+The gate: in each tier from 100k triangles up, the median over the tier's three meshes is below 1, its 95 \% upper end is below 1, and each tier has a pooled A/A control within 0.25 \% of 1 with a half-width of at most 0.5 \%. A tier with fewer than 3 kept meshes is BLOCKED. The sentence is tagged "[ambigious] [need revision]" in the decisions file (round 46 item 2).
+
+\subsection*{Results against the baselines}
+\begin{table}[H]\centering\small
+\begin{tabular}{@{}p{4.4cm}p{1.4cm}p{2.6cm}p{1.6cm}p{5cm}@{}}\toprule
+Arm & Meshes & Training & Inference & Result \\\midrule
+Exact back-face kept mesh (baseline) & 9 & none & none & reference \\
+Network kept mesh (this idea) & 9 built, 7 kept & about 21 min per run, cached & \notrecorded & BLOCKED: T250k and T500k each had 2 of 3 meshes; nothing drawn on the GPU \\
+Counted cost, network over back-face (reported) & 7 & none & none & 0.975 to 0.992 on all 7 kept meshes \\
+\bottomrule\end{tabular}
+\caption{Idea 95 against its baseline (full run 2, 2026-11-13; BLOCKED, not a verdict).}
+\end{table}
+
+\subsection*{Limits and disclaimer}
+The run stopped at its input check. Idea 89's back-face hole rule (tolerance 0.1 \%) removed T250k\_1 and T500k\_3, whose exact back-face arm leaves 0.38 to 0.40 \% holes. The gate needs three meshes per tier, so it was BLOCKED. The quick run was BLOCKED too, on the A/A control (median 1.020, half-width 2.3 \%). Owner round 47 ended the idea here; round 48 then dropped the hole rule and reran all meshes as idea 96. Crytek Sponza and Rungholt were left out (Sponza's closed share is 0.11). The plan file still says "built only, not run"; that line predates the runs recorded in the decisions file.
+
+\subsection*{Cost}
+Full run (last attempt) 1777 s (about 30 minutes, 2026-11-13). Datagen for all nine meshes: about 6 hours, cached (owner round 47 item 2). Training: about 21 minutes per run (round 47 item 3). Quick run: time not recorded. Estimate against real time: \notrecorded.
+
+\subsection*{Sources}
+\begin{itemize}[nosep]
+  \src{.ignore/owner_decisions.md}{round 46 items 1 to 5 (tiers, gate, count, scaling); round 47 items 1 to 4 (datagen, closure fix, BLOCKED at inputs)}
+  \src{playground/_output/95_occlusion_mesh_size_tiers/full/verdict.json}{INCOMPLETE; T250k and T500k each 2 of 3 meshes kept}
+  \src{playground/_output/95_occlusion_mesh_size_tiers/full/hardware_run.md}{started 03:58, 1777 s; record VALID}
+  \src{playground/_output/95_occlusion_mesh_size_tiers/quick/verdict.json}{BLOCKED; A/A median 1.0203, half-width 2.334 \%}
+  \src{playground/95_occlusion_mesh_size_tiers/configs/size_tiers.json}{tier edges 80k-150k, 200k-300k, 400k-600k; 3 meshes per tier; hole limit 0.1 \%}
+  \src{.ignore/implementation/plan_occlusion_mesh_size_tiers.md}{section 1 (merged triangle counts, closed share 0.72 to 0.94); status line "built only, not run" (older)}
+  \src{playground/95_occlusion_mesh_size_tiers/README.md}{status BLOCKED (full run 2026-11-13)}
+  \src{doc/ideas/catalog.json}{family culling; fail class gate\_rule}
+\end{itemize}

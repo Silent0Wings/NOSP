@@ -1,0 +1,109 @@
+\ideaheader{\detokenize{125_occlusion_live_cache_rebuilt}}{Idea 125: Occlusion cache with a cheap miss}{\verdictWin}{culling}{caching}{CPU+GPU}{speed}{A camera network runs only when the camera moves out of a stored zone, and it writes a draw list for one shared mesh, so the whole mesh is not rebuilt.}
+
+
+
+
+
+\paragraph{Ancestry.} Main line, from the root: 79 (view culled imposter buckets) $\to$ 99 (occlusion live onion cache) $\to$ this idea. Also builds on: 100 (occlusion node pruning), 121 (occlusion cell mask one mesh). \textit{(from \texttt{doc/ideas/lineage.json})}
+
+\subsection*{Mechanism}
+Each frame the camera position is tested against the stored balls. A hit reuses the saved list of mesh parts to draw. A miss runs a small network once, turns its answer into a keep mask over mesh cells, and writes the kept cell ranges into a multi-draw list. Only that list is changed. The mesh stays on the GPU.
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=5mm and 6mm]
+  \node[nosp/data, text width=2.4cm] (cam) {camera pose};
+  \node[nosp/cpu, text width=2.4cm, right=of cam] (test) {inside a stored ball?};
+  \node[nosp/cpu, text width=2.4cm, below=of test] (net) {miss: 5-input network once (native CPU)};
+  \node[nosp/cpu, text width=2.4cm, right=of net] (walk) {walk tree with tau to a cell mask};
+  \node[nosp/cpu, text width=2.4cm, right=of test] (list) {draw list of kept ranges (hit reuses it)};
+  \node[nosp/gpu, text width=2.4cm, right=of list] (draw) {one multi-draw on the shared mesh};
+  \draw[nosp/arrow] (cam) -- (test);
+  \draw[nosp/arrow] (test) -- node[above, font=\scriptsize] {hit} (list);
+  \draw[nosp/arrow] (test.south) -- node[right, font=\scriptsize] {miss} (net);
+  \draw[nosp/arrow] (net) -- (walk); \draw[nosp/arrow] (walk.north) -- (list.south);
+  \draw[nosp/arrow] (list) -- (draw);
+\end{tikzpicture}
+\caption{125 at run time. Hits cost one ball test; misses cost one network call and a list write.}
+\end{figure}
+
+\subsection*{Visual}
+\begin{figure}[H]\centering
+\begin{tikzpicture}[scale=.45]
+  \foreach \x in {0,...,7}{\foreach \y in {0,...,5}{
+    \pgfmathtruncatemacro{\v}{mod(\x*3+\y*5,7)}
+    \ifnum\v<3 \fill[nospWin!35] (\x,\y) rectangle ++(1,1); \else \fill[gray!10] (\x,\y) rectangle ++(1,1); \fi
+    \draw[gray!50] (\x,\y) rectangle ++(1,1);}}
+  \draw[nosp/data, thick, dashed] (3.5,2.5) circle (2.2);
+  \fill[nospData] (3.5,2.5) circle (.12);
+\end{tikzpicture}
+\caption{Schematic: cells of the mesh (green kept, grey left out) and the stored ball around a camera (blue). Inside the ball the saved list is reused.}
+\end{figure}
+
+\subsection*{Model}
+The network is idea 100's per-node classifier, retrained with idea 134's rule: a seed whose network decides nothing on its own validation views is retrained with the next listed seed (at most 3 retries). Input: 5 values (unit view direction, log distance ratio, bias). Hidden layers: 256, 256, 256. Output: one keep logit per tree node, trained with binary cross-entropy, Adam, full batch, early stop on a held-out tenth of the training views. Training data: idea 79's training split. The cut $\tau$ is set on far held-out poses. At run time the network runs in native AVX2 code on the CPU; the fastest engine that keeps the reference cells is chosen by measurement per mesh. The training device is not recorded.
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=5mm and 6mm]
+  \node[nosp/data, text width=2.4cm] (d) {training views and cell labels (idea 79 split)};
+  \node[nosp/model, text width=2.4cm, right=of d] (t) {train: 256-256-256, BCE, Adam};
+  \node[nosp/model, text width=2.4cm, right=of t] (g) {guard: keeps cells? retrain if not};
+  \node[nosp/model, text width=2.4cm, right=of g] (e) {export; set $\tau$ on far views};
+  \node[nosp/cpu, text width=2.4cm, right=of e] (r) {runtime: native CPU inference};
+  \draw[nosp/arrow] (d) -- (t); \draw[nosp/arrow] (t) -- (g); \draw[nosp/arrow] (g) -- (e); \draw[nosp/arrow] (e) -- (r);
+\end{tikzpicture}
+\caption{125 training path (from idea 134's stages).}
+\end{figure}
+
+\subsection*{Test gate}
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=5mm and 6mm]
+  \node[nosp/data, text width=2.8cm] (arms) {arms: live cached arm (3 seeds), constant mask, all cells; full mesh; A/A control};
+  \node[nosp/cpu, text width=2.8cm, right=of arms] (runs) {9 meshes, 8 camera paths each, 3 seeds, 3 size tiers};
+  \node[nosp/gate, text width=3cm, right=of runs] (crit) {per tier: median of cost / full draw $<1$ and CI upper $<1$};
+  \node[nosp/pass, text width=1.8cm, above right=3mm and 6mm of crit] (pass) {PASS};
+  \node[nosp/fail, text width=1.8cm, below right=3mm and 6mm of crit] (fail) {FAIL};
+  \draw[nosp/arrow] (arms) -- (runs); \draw[nosp/arrow] (runs) -- (crit);
+  \draw[nosp/arrow] (crit) -- (pass); \draw[nosp/arrow] (crit) -- (fail);
+\end{tikzpicture}
+\caption{125 gate. A PASS is kept but recorded as unearned when the constant mask is at least as fast as the live arm.}
+\end{figure}
+Gate, as recorded: for every size tier (T100k, T250k, T500k) on 9 meshes and 8 camera paths each, the median over meshes of (cache work + inference + mask walk + upload + GPU draw) divided by the full mesh's GPU draw is below 1, and its CI upper end is below 1. Worst of 3 seeds.
+
+\subsection*{Results against the baselines}
+\begin{table}[H]\centering\small
+\begin{tabularx}{\linewidth}{@{}lXlXX@{}}\toprule
+Arm & Meshes & Training & Inference & Result \\\midrule
+Whole mesh, GPU draw (baseline) & 9 & none & none & 1.000 \\
+Live cached arm, T100k & 9 & 1 network per seed & native CPU, on a miss & 0.8431 of full (CI upper 0.8588); 15.7 \% faster \\
+Live cached arm, T250k & 9 & as above & as above & 0.8708 of full (CI upper 0.8843); 12.9 \% faster \\
+Live cached arm, T500k & 9 & as above & as above & 0.7471 of full (CI upper 0.7580); 25.3 \% faster \\
+Constant mask (ablation, no network, no cache) & 9 & one mask from labels & none & 75 / 90 / 80 \% faster than full: faster than the live arm (unearned) \\
+A/A control (full, twice) & 9 & none & none & pooled ratio 1.0000 to 1.0002 \\
+\bottomrule\end{tabularx}
+\caption{125 against its baselines, tiers T100k, T250k, T500k in turn. Ratios are of the full mesh's GPU draw.}
+\end{table}
+Cache hit rate: 99.4 \%. Cache work (lookup, features, mask, upload) is 4.7 to 7.3 \% of the full draw.
+
+\subsection*{Limits and disclaimer}
+\begin{itemize}[nosep]
+  \item The speed win is real on this run, but the network earns nothing in it: a constant mask costs less than the live arm at every tier (item 102 of the decisions file). The verdict is kept, marked unearned.
+  \item Holes were not measured for the live arm and are not a pass or fail criterion (owner rule, decisions item 113).
+  \item Integrity was marked BROKEN at graduation: the run recorded no model hash with its predictions. The owner overrode the mark as a bookkeeping gap (decisions items 115 and 116); the result was not re-run.
+  \item One laptop, RTX 3080, camera speed 0.03 rad per frame. The slower speeds (0.015 and 0.0075) were not run.
+  \item The cache depends on the camera staying inside its balls. A fast camera gives more misses; the tested paths are the ones of idea 99.
+\end{itemize}
+
+\subsection*{Cost}
+\begin{itemize}[nosep]
+  \item Estimate before the run: about 2.2 hours (owner decisions item 40a). Measured wall time of the full run: not recorded.
+  \item Training: up to 4 trainings per seed when retries happen; the cost was not measured (idea 134 record).
+  \item Quick run: not recorded.
+\end{itemize}
+
+\subsection*{Sources}
+\begin{itemize}[nosep]
+  \src{winning_ideas/125_occlusion_live_cache_rebuilt/GRADUATION.md}{verdict PASS 3/3 on 2026-11-17; ratios and CI upper per tier; constant mask UNEARNED; integrity BROKEN and the owner override; A/A limits}
+  \src{winning_ideas/125_occlusion_live_cache_rebuilt/README.md}{arms; miss path; native CPU inference; 0.03 rad step; budget and fallback; estimate 2.2 hours}
+  \src{winning_ideas/125_occlusion_live_cache_rebuilt/configs/live_cache_rebuilt.json}{gate numbers and speeds}
+  \src{playground/134_occlusion_node_pruning_usable/README.md}{retrain rule, seeds 1337 to 1340, 2024 to 2027, 7 to 10; up to 3 retries; cost not measured}
+  \src{playground/100_occlusion_node_pruning/README.md}{5 inputs, widths 256, 256, 256, one logit per node, BCE, Adam, early stop}
+  \src{.ignore/owner_decisions.md}{items 40a, 101, 102, 113, 115, 116: result, unearned reading, holes rule, integrity override}
+\end{itemize}

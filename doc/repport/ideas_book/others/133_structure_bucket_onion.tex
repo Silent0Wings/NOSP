@@ -1,0 +1,74 @@
+\ideaheader{133\string_structure\string_bucket\string_onion}{Idea 133: Structure bucket onion}{\verdictRest}{splits}{mix}{CPU}{speed}{One mesh keeps several spatial structures; view buckets choose the structure, with a validity zone against flicker.}
+
+\subsection*{Mechanism}
+Every family of spatial structure is built once for the mesh and kept. K-means buckets on view direction and distance band each learn their best family by pooled traversal cost. An onion zone keeps the current structure until the camera leaves it, so a camera hovering at a border does not switch back and forth.
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=4mm and 5mm]
+  \node[nosp/data, text width=2.9cm] (m0) {camera pose};
+  \node[nosp/cpu, text width=2.9cm, right=of m0] (m1) {nearest view bucket};
+  \node[nosp/cpu, text width=2.9cm, right=of m1] (m2) {validity zone test};
+  \node[nosp/cpu, text width=2.9cm, right=of m2] (m3) {structure index used for the walk};
+  \draw[nosp/arrow] (m0) -- (m1);
+  \draw[nosp/arrow] (m1) -- (m2);
+  \draw[nosp/arrow] (m2) -- (m3);
+\end{tikzpicture}
+\caption{\texttt{133\_structure\_bucket\_onion} at run time (steps, not a measured timeline).}
+\end{figure}
+
+\subsection*{Visual}
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=4mm and 5mm]
+  \node[nosp/data, text width=2.9cm] (s0) {camera direction};
+  \node[nosp/cpu, text width=2.9cm, right=of s0] (s1) {direction cell};
+  \node[nosp/gpu, text width=2.9cm, right=of s1] (s2) {structure or answer stored for it};
+  \draw[nosp/arrow] (s0) -- (s1);
+  \draw[nosp/arrow] (s1) -- (s2);
+\end{tikzpicture}
+\caption{Schematic: how \texttt{133\_structure\_bucket\_onion} picks its answer. No picture of this idea exists in the repository.}
+\end{figure}
+
+\subsection*{Model}
+No neural network is trained. The buckets come from k-means, and each bucket picks its best family by pooled traversal cost. Octree and k-d tree are reported as absent from the panel (item 36).
+
+\subsection*{Test gate}
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=5mm and 5mm]
+  \node[nosp/data, text width=2.9cm] (a) {each single structure family, one at a time (the panel)};
+  \node[nosp/cpu, text width=2.9cm, right=of a] (r) {mesh categories of idea 85; held-out far views; 8 held-out paths per mesh; 3 seeds};
+  \node[nosp/box, text width=3.3cm, right=of r] (c) {median traversal cost ratio below 1 and CI upper below 1 against every single family};
+  \node[nosp/pass, text width=1.8cm, right=of c, yshift=6mm] (p) {PASS};
+  \node[nosp/fail, text width=1.8cm, right=of c, yshift=-6mm] (f) {FAIL};
+  \draw[nosp/arrow] (a) -- (r); \draw[nosp/arrow] (r) -- (c);
+  \draw[nosp/arrow] (c) -- (p); \draw[nosp/arrow] (c) -- (f);
+\end{tikzpicture}
+\caption{\texttt{133\string_structure\string_bucket\string_onion} test gate, as recorded.}
+\end{figure}
+Gate as recorded: for each mesh category and each single family, the median traversal cost of the selector divided by that family alone is below 1, with CI upper below 1 (item 39).
+
+\subsection*{Results against the baselines}
+\begin{table}[H]\centering\small
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{3.3cm}>{\raggedright\arraybackslash}p{2.7cm}>{\raggedright\arraybackslash}p{2.6cm}>{\raggedright\arraybackslash}p{2.5cm}>{\raggedright\arraybackslash}X@{}}
+\toprule
+Arm & Meshes & Training & Inference & Result \\
+\midrule
+Single families (panel) & mesh categories & none & none & \notrecorded \\
+Bucketed selector with onion & mesh categories & k-means buckets & structure index & not run \\
+\bottomrule
+\end{tabularx}
+\caption{\texttt{133\_structure\_bucket\_onion} against its baselines.}
+\end{table}
+
+\subsection*{Limits and disclaimer}
+\begin{itemize}[nosep]
+  \item Rested on 2026-11-18 with the structure-selection family ("Rest the whole family", item 138).
+  \item The reason is a measurement: a per-view structure choice has at most 0.34 \% to gain in time (idea 156, item 131).
+\end{itemize}
+
+\subsection*{Cost}
+Never run. No time recorded.
+
+\subsection*{Sources}
+\begin{itemize}[nosep]
+  \src{doc/ideas/catalog.json}{idea 133 entry: AT REST note and gate note}
+  \src{.ignore/owner_decisions.md}{items 36, 39, 131, 138}
+\end{itemize}

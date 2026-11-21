@@ -1,0 +1,66 @@
+\ideaheader{\detokenize{87_gpu_draw_culled_buckets}}{Idea 87: GPU drawing of view-culled buckets}{\verdictRest\ (INCOMPLETE, recorded BLOCKED; not re-run)}{gradient}{measurement}{GPU}{speed}{Idea 89's kept meshes are drawn on the graphics card, to see whether the network's cut saves draw time over exact back-face culling.}
+
+\subsection*{Mechanism}
+For each camera ball, the kept triangles of the network arm (exact back-face triangles plus the groups the network calls hidden) are uploaded and drawn with raylib on the RTX 3080. The same is done for the exact back-face kept mesh. GPU time comes from OpenGL timer queries. The full mesh is reported beside them.
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=6mm and 9mm]
+  \node[nosp/model] (mask) {kept mesh of each arm (idea 89)};
+  \node[nosp/cpu, right=of mask] (up) {upload to GPU};
+  \node[nosp/gpu, right=of up] (draw) {draw, timer query};
+  \node[nosp/gpu, right=of draw] (t) {GPU time};
+  \draw[nosp/arrow] (mask) -- (up); \draw[nosp/arrow] (up) -- (draw); \draw[nosp/arrow] (draw) -- (t);
+\end{tikzpicture}
+\caption{Schematic: the timed path of idea 87 for one arm of one mesh.}
+\end{figure}
+
+\subsection*{Visual}
+No picture of this idea exists in \texttt{doc/repport/diagrams/}. The schematic above is the only figure.
+
+\subsection*{Model}
+No model in this idea. The kept meshes come from the network of idea 89, which reuses idea 79's training settings (3 blocks of 128 hidden units, 3000 steps; \texttt{playground/79\_view\_culled\_imposter\_buckets/configs/buckets.json}). Training device for idea 89: \notrecorded here.
+
+\subsection*{Test gate}
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=6mm and 8mm]
+  \node[nosp/cpu] (aa) {A/A control: two uploads of the full mesh};
+  \node[nosp/gate, right=of aa] (g) {network / back-face GPU time $<$ 1, CI upper $<$ 1};
+  \node[nosp/fail, right=of g] (v) {BLOCKED: control failed on 33 of 35};
+  \draw[nosp/arrow] (aa) -- (g); \draw[nosp/arrow] (g) -- (v);
+\end{tikzpicture}
+\caption{Idea 87's gate: the control is read first and stopped the verdict.}
+\end{figure}
+Gate, as recorded in \texttt{verdict.json}: for at least 5 gated meshes of idea 89's full run, the worst of three seeds: the GPU draw time on the RTX 3080 of the network's kept mesh over the exact back-face kept mesh is below 1 with the upper end of its 95 \% CI below 1; the A/A control of two uploads of the full mesh must have a half-width of at most 0.5 \% and a ratio within 0.25 \% of 1 on every gated mesh, and the renderer must be the RTX 3080, or the verdict is INCOMPLETE.
+
+\subsection*{Results against the baselines}
+\begin{table}[H]\centering\small
+\begin{tabular}{@{}lllll@{}}\toprule
+Mesh & Network / back-face (CI upper) & A/A half-width (full mesh) & A/A ratio & Result \\\midrule
+high\_depth\_complexity & 0.977 (0.999) & 3.624 \% & 1.017 & BLOCKED \\
+elongated\_diagonal & 0.985 (\notrecorded) & 5.640 \% & 1.024 & BLOCKED \\
+lowpoly, id 9750bf60\ldots & \notrecorded & 1.892 \% & 0.995 & BLOCKED \\
+\bottomrule\end{tabular}
+\caption{Idea 87, three of the 35 meshes. The ratios are reported only; the controls failed, so no ratio is a result.}
+\end{table}
+
+\subsection*{Limits and disclaimer}
+\begin{itemize}[nosep]
+  \item INCOMPLETE, recorded BLOCKED. The A/A control failed on 33 of 35 meshes, with half-widths up to 5.6 \% against 0.5 \%. One GPU draw per timer query lasts microseconds, too short for a 0.5 \% control. The run was also under foreign load.
+  \item The owner accepted the result as BLOCKED and did not ask for a re-run (round 38, items 1 and 4). The follow-up is \texttt{gpu-draw-batched} (idea 92), which draws many times per timer query.
+  \item The discrete RTX 3080 is the gated GPU; the Radeon iGPU was reported only.
+  \item Upload time is reported, not gated.
+  \item The quick run covered one mesh and is never a verdict.
+\end{itemize}
+
+\subsection*{Cost}
+Full run: 166 s before it stopped, exit code 3 (hardware record). Time to train: none in this idea.
+
+\subsection*{Sources}
+\begin{itemize}[nosep]
+  \src{.ignore/owner_decisions.md}{round 31 items 1 to 4 (gate), round 37 items 1 and 2 (input moved to idea 89), round 38 items 1 to 4 (BLOCKED, not re-run, follow-up)}
+  \src{playground/_output/87_gpu_draw_culled_buckets/full/verdict.json}{INCOMPLETE, exit 3, 35 meshes selected; A/A failures}
+  \src{playground/_output/87_gpu_draw_culled_buckets/full/hardware_run.md}{166 s, exit 3}
+  \src{playground/_output/87_gpu_draw_culled_buckets/quick/verdict.json}{quick run, one mesh, not a verdict}
+  \src{playground/87_gpu_draw_culled_buckets/README.md}{status INCOMPLETE recorded BLOCKED, the 33 of 35 control failures}
+  \src{playground/79_view_culled_imposter_buckets/configs/buckets.json}{network settings reused by idea 89}
+  \src{doc/ideas/catalog.json}{family gradient, gate note}
+\end{itemize}

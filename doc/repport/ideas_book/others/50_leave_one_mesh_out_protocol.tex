@@ -1,0 +1,79 @@
+\ideaheader{\detokenize{50_leave_one_mesh_out_protocol}}{Idea 50: Leave-one-mesh-out protocol}{\verdictFail}{predictors}{measurement}{CPU}{none}{A reusable leave-one-mesh-out harness, first applied to idea 09 unchanged.}
+
+\subsection*{Mechanism}
+A reusable leave-one-mesh-out harness. Each fold trains on four meshes and tests on the fifth, with one row per held-out mesh compared with that mesh's own heuristic. It fixes the folds and checks that they are disjoint.
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=4mm and 5mm]
+  \node[nosp/data, text width=2.7cm] (n0) {five meshes};
+  \node[nosp/cpu, text width=2.7cm, right=of n0] (n1) {one fold per held-out mesh};
+  \node[nosp/model, text width=2.7cm, right=of n1] (n2) {idea 09 model, unchanged};
+  \node[nosp/box, text width=2.7cm, right=of n2] (n3) {one row per mesh};
+  \draw[nosp/arrow] (n0) -- (n1);
+  \draw[nosp/arrow] (n1) -- (n2);
+  \draw[nosp/arrow] (n2) -- (n3);
+\end{tikzpicture}
+\caption{Mechanism of \texttt{50\_leave\_one\_mesh\_out\_protocol} at run time (schematic).}
+\end{figure}
+
+\subsection*{Visual}
+\begin{figure}[H]\centering
+\includegraphics[width=.6\linewidth,height=5cm,keepaspectratio]{doc/repport/diagrams/50_leave_one_mesh_out_protocol.png}
+\caption{Existing picture from the repository (doc/repport/diagrams).}
+\end{figure}
+
+\subsection*{Model}
+Idea 09's recursive model, unchanged, trained per fold on 180 of each training mesh's 240 views (720 views per model), with the recipe's 60 epochs. Training time: \notrecorded.
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=4mm and 5mm]
+  \node[nosp/data, text width=2.7cm] (n0) {training views};
+  \node[nosp/data, text width=2.7cm, right=of n0] (n1) {labels from the measured oracle};
+  \node[nosp/model, text width=2.7cm, right=of n1] (n2) {train (idea recipe)};
+  \node[nosp/cpu, text width=2.7cm, right=of n2] (n3) {export, run on CPU};
+  \draw[nosp/arrow] (n0) -- (n1);
+  \draw[nosp/arrow] (n1) -- (n2);
+  \draw[nosp/arrow] (n2) -- (n3);
+\end{tikzpicture}
+\caption{Training of \texttt{50\_leave\_one\_mesh\_out\_protocol} (schematic).}
+\end{figure}
+
+\subsection*{Test gate}
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=4mm and 5mm]
+  \node[nosp/data, text width=2.6cm] (arm) {depth-2 heuristic, per held-out mesh};
+  \node[nosp/cpu, text width=2.6cm, right=of arm] (run) {5 held-out meshes x 3 seeds};
+  \node[nosp/gate, right=of run, text width=1.6cm] (gate) {criteria};
+  \node[nosp/pass, right=of gate, text width=2.2cm, yshift=6mm] (pass) {PASS};
+  \node[nosp/fail, right=of gate, text width=2.2cm, yshift=-6mm] (fail) {FAIL};
+  \draw[nosp/arrow] (arm) -- (run);
+  \draw[nosp/arrow] (run) -- (gate);
+  \draw[nosp/arrow] (gate) -- (pass);
+  \draw[nosp/arrow] (gate) -- (fail);
+\end{tikzpicture}
+\caption{Gate of \texttt{50\_leave\_one\_mesh\_out\_protocol} (schematic).}
+\end{figure}
+For every held-out mesh and seed: the pooled depth-2 model cost divided by the pooled depth-2 heuristic cost on the held-out mesh is below 1.0.
+
+\subsection*{Results against the baselines}
+\begin{table}[H]\centering\small
+\begin{tabularx}{\linewidth}{@{}p{3.1cm}p{2.6cm}p{2.9cm}p{2.5cm}X@{}}\toprule
+\textbf{Held-out mesh} & \textbf{Scope} & \textbf{Training} & \textbf{Inference} & \textbf{Result} \\\midrule
+Bunny, seeds 1337, 7, 42 & held-out mesh & 720 views per model & ONNX, CPU & 0.968, 1.250 and 1.008 of heuristic: 1 of 3 passes \\
+Elongated diagonal, seeds 1337, 7, 42 & held-out mesh & same & ONNX, CPU & 5.29, 5.65 and 5.65 of heuristic: fails all 3 \\
+High depth complexity, seed 1337 & held-out mesh & same & ONNX, CPU & 0.942 of heuristic: passes \\
+\bottomrule\end{tabularx}
+\caption{Results against the baselines (numbers from the verdict file unless marked otherwise).}
+\end{table}
+
+\subsection*{Limits and disclaimer}
+Only 3 of 15 units pass. The protocol's FAIL is the finding: idea 09's pass on its own meshes does not carry to meshes it never saw. The elongated diagonal mesh is the worst, at more than five times the heuristic cost. This is a protocol, so it has no fail class.
+
+\subsection*{Cost}
+Time to run: \notrecorded. Time to train: \notrecorded. Wall-clock times are not in the verdict file.
+
+\subsection*{Sources}
+\begin{itemize}[nosep]
+  \src{doc/ideas/catalog.json}{entry: family, abstract, gate note}
+  \src{playground/_output/50_leave_one_mesh_out_protocol/full/verdict.json}{verdict FAIL 3 of 15, per-mesh ratios}
+  \src{playground/50_leave_one_mesh_out_protocol/README.md}{status: FAIL 3 of 15 units, full run 2026-11-05}
+  \src{.ignore/owner_decisions.md}{line 238: provisional FAIL confirmed as written}
+\end{itemize}

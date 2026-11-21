@@ -1,0 +1,122 @@
+\ideaheader{\detokenize{56_classifier_vs_sah}}{Idea 56: Classifier against SAH on unseen directions}{\verdictWin}{splits}{inference}{\notrecorded{}}{speed (counted cost only)}{A small classifier picks the root of each tree, and on directions it never saw the tree costs slightly less to search than a surface-area-heuristic (SAH) tree.}
+
+
+
+
+
+\paragraph{Ancestry.} Main line, from the root: 51 (cost model distillation) $\to$ this idea. \textit{(from \texttt{doc/ideas/lineage.json})}
+
+\subsection*{Mechanism}
+For each view, the classifier gives one score to each candidate root cell. The tree uses the cell with the largest score as its root. The tool then builds the tree below it and counts its traversal cost. The baseline is an SAH tree on the same views and rays. A fixed root plane (the best constant cell) and a per-view oracle are reported beside it.
+
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=6mm and 9mm]
+  \node[nosp/data] (view) {held-out view\\(direction, distance)};
+  \node[nosp/model, right=of view] (clf) {classifier\\largest score wins};
+  \node[nosp/pass, right=of clf] (root) {root cell\\chosen};
+  \node[nosp/pass, right=of root] (cost) {counted cost\\vs SAH};
+  \draw[nosp/arrow] (view) -- (clf);
+  \draw[nosp/arrow] (clf) -- (root);
+  \draw[nosp/arrow] (root) -- (cost);
+\end{tikzpicture}
+\caption{Idea 56 at run time.}
+\end{figure}
+
+\subsection*{Visual}
+\begin{figure}[H]\centering
+\includegraphics[width=.8\linewidth]{doc/repport/diagrams/mechanism_56_classifier_vs_sah.png}
+\caption{Repository picture: the mechanism of idea 56.}
+\end{figure}
+
+\subsection*{Model}
+Model family: one hidden layer of 40 units (\texttt{configs/classifier.json}). It has 8353 parameters. Training: learning rate 0.001, 32 views per batch, 60 epochs in the full run. The device is \notrecorded{}. Epochs are fixed, and no validation view is read.
+
+Training data: 1080 directions per distance shell (six shells, 0.4 to 8), on the bunny. The gate views are new directions, chosen from the pose geometry only. Two training splits were used, each with seeds 1337, 7 and 42: a cap split (the test is the cap of directions above $y = 0.7$, 972 held-out views) and an interleaved split (648 held-out views, reported only).
+
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=6mm and 8mm]
+  \node[nosp/data] (ds) {1080 directions\\6 shells, bunny};
+  \node[nosp/box, right=of ds] (lab) {labels: counted cost\\per candidate cell};
+  \node[nosp/model, right=of lab] (train) {train 60 epochs\\3 seeds, 2 splits};
+  \node[nosp/model, right=of train] (onnx) {export, pick\\best score};
+  \node[nosp/pass, right=of onnx] (test) {score on held-out\\directions};
+  \draw[nosp/arrow] (ds) -- (lab);
+  \draw[nosp/arrow] (lab) -- (train);
+  \draw[nosp/arrow] (train) -- (onnx);
+  \draw[nosp/arrow] (onnx) -- (test);
+\end{tikzpicture}
+\caption{Idea 56 training and scoring.}
+\end{figure}
+
+\subsection*{Test gate}
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=6mm and 8mm]
+  \node[nosp/data] (dirs) {unseen directions\\(cap, 972 views)};
+  \node[nosp/model, right=of dirs] (clf) {classifier, per seed};
+  \node[nosp/box, below=of clf] (sah) {SAH tree (baseline)};
+  \node[nosp/box, above=of clf] (con) {best constant cell\\(reported)};
+  \node[nosp/box, right=of clf] (ci) {pooled costs, 95 \%\\bootstrap over directions};
+  \node[nosp/gate, right=of ci] (gate) {three criteria\\below 1?};
+  \node[nosp/pass, above right=5mm and 10mm of gate] (pass) {PASS};
+  \node[nosp/fail, below right=5mm and 10mm of gate] (fail) {FAIL};
+  \draw[nosp/arrow] (dirs) -- (clf);
+  \draw[nosp/arrow] (dirs) |- (sah);
+  \draw[nosp/arrow] (dirs) |- (con);
+  \draw[nosp/arrow] (clf) -- (ci);
+  \draw[nosp/arrow] (sah) -| (ci);
+  \draw[nosp/arrow] (con) -| (ci);
+  \draw[nosp/arrow] (ci) -- (gate);
+  \draw[nosp/arrow] (gate) -- node[above, font=\scriptsize] {yes} (pass);
+  \draw[nosp/arrow] (gate) -- node[below, font=\scriptsize] {no} (fail);
+\end{tikzpicture}
+\caption{Idea 56 gate.}
+\end{figure}
+
+Gate, as recorded (confirmed by the owner on 2026-11-06, before any full run): for every seed: on the held-out unseen directions, pooled classifier cost / pooled SAH cost $< 1$, and the upper bound of its 95 \% bootstrap CI, resampling whole directions, $< 1$, and the upper bound of the same CI on pooled classifier cost / pooled best-constant cost $< 1$.
+
+\subsection*{Results against the baselines}
+\begin{table}[H]\centering\small
+\begin{tabularx}{\linewidth}{@{}XXXXX@{}}\toprule
+Arm & Meshes & Training & Inference & Result \\\midrule
+SAH tree (baseline) & bunny, 972 unseen views & none & \notrecorded{} & cost 1.000 \\
+Classifier, seed 1337 & bunny, 972 unseen views & 60 epochs, cap split & \notrecorded{} & 0.99459; CI upper 0.99543; vs constant CI upper 0.99598: PASS \\
+Classifier, seed 7 & same & same & \notrecorded{} & 0.99641; 0.99730; 0.99782: PASS \\
+Classifier, seed 42 & same & same & \notrecorded{} & 0.99773; 0.99890; 0.99937: PASS \\
+Best constant cell (reported) & same & none & \notrecorded{} & 0.99958; CI upper 0.99983 \\
+Per-view oracle (reported) & same & none & \notrecorded{} & 0.98644 \\\midrule
+Interleaved split, classifier (reported, not gated) & bunny, 648 views & 60 epochs & \notrecorded{} & 0.98916, 0.98937, 0.98919 (seeds 1337, 7, 42) \\
+\bottomrule\end{tabularx}
+\caption{Idea 56 against its baselines. Each cell lists the pooled cost ratio against SAH. Cost is counted, not timed.}
+\end{table}
+
+In plain terms: on the unseen directions the classifier's trees cost about 0.2 to 0.5 \% less than the SAH trees. The best fixed plane gets about 0.04 \% less, so the classifier's margin over the fixed plane is small. The per-view oracle, which is not a real method, reaches about 1.4 \% less.
+
+\subsection*{Limits and disclaimer}
+\begin{itemize}[nosep]
+  \item It wins on counted cost only. Idea 58 timed the same trees on the clock, with 20 warm-up and 50 timed repeats per view. The result was FAIL 0 of 3 seeds (wall-clock ratios 0.99427 to 1.00458). The owner's record says even a perfect picker would gain only about 1.4 \% (\texttt{owner\_decisions.md}, lines 396 and 225). So no measured speed-up was found.
+  \item The re-run on fresh ray grids (idea 62) also passed, so the margin is not a leak of the labels. But on the label grid the gain is smaller than the label noise that re-jittering the rays produces (idea 56 review, 2026-11-07).
+  \item A fixed plane clears the SAH criteria almost as well. That is why the gate adds the third criterion against the best constant cell.
+  \item One mesh (the bunny). The cap directions are new directions in the same region of the mesh, not an independent test.
+  \item Integrity: the verdict-is-not-trivial check says REVIEW, because the baseline is nested. The no-fake-data check says REVIEW for one grandfathered line in an imported module.
+  \item Owner decision of 2026-11-21 (item 225): winner 56 stays as it is. The idea 58 test that stops on this winner's older-code mark stays a known failure (item 223).
+\end{itemize}
+
+\subsection*{Cost}
+\begin{itemize}[nosep]
+  \item Full run, recorded stage times: about 340 seconds in total (new dataset 249.6 s, training 44.8 s for six models, scoring 40.6 s, parity 4.5 s).
+  \item Training: 44.8 s for six classifiers on the recorded machine (AMD Ryzen 9 5900HS laptop).
+  \item No estimate against real time is recorded for the classifier in the runtime path.
+\end{itemize}
+
+\subsection*{Sources}
+\begin{itemize}[nosep]
+  \src{.ignore/owner_decisions.md}{lines 350 and 351 (gate of idea 58); line 370 (outcomes); line 396 (idea 58 FAIL 0 of 3); line 223 (known failure); line 225 (owner keeps 56; about 1.4 percent perfect-picker gain)}
+  \src{doc/ideas/catalog.json}{entry 56: family, one-line text, abstract, gate note}
+  \src{winning_ideas/56_classifier_vs_sah/GRADUATION.md}{verdict PASS 3 of 3, gate text, integrity REVIEW lines}
+  \src{winning_ideas/_output/56_classifier_vs_sah/full/verdict.json}{ratios per seed (0.99459, 0.99641, 0.99773), CI upper bounds, constant ratios, oracle 0.98644, interleaved values, 972 and 648 held-out views, 8353 parameters}
+  \src{winning_ideas/_output/56_classifier_vs_sah/full/state.json}{stage times (340 s in total)}
+  \src{winning_ideas/56_classifier_vs_sah/configs/classifier.json}{hidden 40, learning rate 0.001, batch 32 views, gate thresholds}
+  \src{winning_ideas/56_classifier_vs_sah/README.md}{design, gate, review of 2026-11-07 (label grid and re-jitter note)}
+  \src{winning_ideas/56_classifier_vs_sah/scripts/run_flow.py}{60 full epochs, 1080 directions (line 426)}
+  \src{doc/repport/diagrams/mechanism_56_classifier_vs_sah.png}{picture used in Visual}
+\end{itemize}

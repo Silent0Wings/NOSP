@@ -1,0 +1,73 @@
+\ideaheader{01\_axis\_split\_model1}{Idea 01: Axis-split Model 1}{\verdictFail}{splits}{inference}{CPU}{speed}{A small network reads the camera pose and predicts one world-axis split plane for the root of a tree.}
+
+\subsection*{Mechanism}
+From a camera pose, the network predicts which world axis (X, Y or Z) to cut and where along it. SAH builds the rest of the tree below that plane. The tree is then traced to measure its real cost against the best plane found per view.
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=6mm and 9mm]
+  \node[nosp/data] (in) {camera pose};
+  \node[nosp/model, right=of in] (net) {network: axis + offset};
+  \node[nosp/cpu, right=of net] (sah) {SAH below the plane};
+  \node[nosp/box, right=of sah] (out) {traced cost};
+  \draw[nosp/arrow] (in) -- (net); \draw[nosp/arrow] (net) -- (sah); \draw[nosp/arrow] (sah) -- (out);
+\end{tikzpicture}
+\caption{01 at run time: one predicted root plane, then the usual build.}
+\end{figure}
+
+\subsection*{Visual}
+\begin{figure}[H]\centering
+\includegraphics[width=.42\linewidth]{doc/repport/diagrams/01_axis_split_model1.png}
+\caption{Picture from the repository: idea 01 (axis-split Model 1).}
+\end{figure}
+
+\subsection*{Model}
+Residual MLP, width 128, depth 4, Fourier encoding with 6 bands, expected-cost loss, up to 100 epochs with patience 20 (\texttt{configs/model1\_generalizer.yaml}). Training data: the 6000-view bunny set (1000 directions, 6 distance shells, 64 x 64 rays), as the verdict file names it. Device for training: \notrecorded.
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=6mm and 8mm]
+  \node[nosp/data] (d) {bunny views};
+  \node[nosp/model, right=of d] (t) {train, 3 seeds x 2 splits};
+  \node[nosp/model, right=of t] (e) {export to ONNX};
+  \node[nosp/cpu, right=of e] (r) {runtime: one plane};
+  \draw[nosp/arrow] (d) -- (t); \draw[nosp/arrow] (t) -- (e); \draw[nosp/arrow] (e) -- (r);
+\end{tikzpicture}
+\caption{01 training path, as the flow runs it.}
+\end{figure}
+
+\subsection*{Test gate}
+Every seed x split run must reach a mean eta of at least 0.85 (eta is the share of the best possible gain that the model keeps; 1 is the per-view oracle, 0 is SAH).
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=5mm and 7mm]
+  \node[nosp/data] (a) {SAH and per-view oracle};
+  \node[nosp/cpu, right=of a] (b) {3 seeds x 2 splits};
+  \node[nosp/box, right=of b] (c) {eta $\geq$ 0.85 on each run};
+  \node[nosp/fail, right=of c] (d) {FAIL};
+  \draw[nosp/arrow] (a) -- (b); \draw[nosp/arrow] (b) -- (c); \draw[nosp/arrow] (c) -- (d);
+\end{tikzpicture}
+\caption{01 gate (M2).}
+\end{figure}
+Gate M2, as recorded: mean eta $\geq$ 0.85 (\texttt{nosp\_eval}) on every seed x split. Result: 0 of 6 runs pass.
+
+\subsection*{Results against the baselines}
+\begin{table}[H]\centering\small
+\begin{tabularx}{\linewidth}{@{}p{3.6cm}p{2.6cm}p{2.4cm}p{2.4cm}X@{}}\toprule
+Arm & Meshes & Training & Inference & Result \\\midrule
+Model 1, interleaved split & bunny, 6000 views & 3 seeds, 100 epochs & ONNX, CPU & eta $-0.49$; cost 1.007 x SAH (worse) \\
+Model 1, cap-holdout split & bunny, 6000 views & 3 seeds, 100 epochs & ONNX, CPU & eta $-1.07$; cost 1.014 x SAH (worse) \\
+Per-view oracle (reference) & bunny, 6000 views & none & none & 1.25 \% better than the best constant plane \\\bottomrule
+\end{tabularx}
+\caption{01 against its baselines (full run, 2026-11-05).}
+\end{table}
+
+\subsection*{Limits and disclaimer}
+The model does not beat SAH on any seed or split. The project closed the idea on 2026-10-09: six changes (three loss types, Fourier bands, a new input encoding, no early stopping) all stalled. A nearest-neighbour baseline with no trained weights reaches the same ceiling, so the labels are the limit (96 to 99 \% of views are near ties), not the model. Quick-run figures are smoke tests only.
+
+\subsection*{Cost}
+The full flow takes about 1 hour (README estimate). The quick run takes about 2 minutes (README estimate). Measured run time and training time: \notrecorded.
+
+\subsection*{Sources}
+\begin{itemize}[nosep]
+  \src{playground/_output/01_axis_split_model1/full/verdict.json}{FAIL, 0 of 6; eta and cost values; oracle gain 1.246 \%; detail}
+  \src{playground/_output/01_axis_split_model1/quick/verdict.json}{quick FAIL, 0 of 4 (smoke only)}
+  \src{playground/01_axis_split_model1/README.md}{closure 2026-10-09, the six interventions, labels as the limit, run times}
+  \src{playground/01_axis_split_model1/configs/model1_generalizer.yaml}{network width, depth, Fourier bands, loss, epochs}
+  \src{doc/ideas/catalog.json}{family and one-line text; no fail class recorded}
+\end{itemize}
