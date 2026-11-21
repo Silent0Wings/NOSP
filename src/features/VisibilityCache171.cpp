@@ -15,6 +15,9 @@
 //   - The model matrix of the draw is a uniform (the winner's mvp uniform), not an instanced attribute.
 //   - Part tables are computed from the engine's grouped mesh (the same triangles in the same order, the same float
 //     operations), not from the winner's Triangle list.
+//   - The panel's counts are read back from a per-frame copy of the counter words, a few frames late (ReadBackLagged), not
+//     per list in the frame: the per-list reads waited for the GPU about 90 times a frame. The winner's timed loop
+//     reads nothing back (its drawn-list read-backs are outside the timed loop).
 
 #include "nosp/features/VisibilityCache171.hpp"
 
@@ -93,6 +96,7 @@ layout(std430, binding = 8) writeonly buffer Logits { float logits[]; };
 uniform int partCount;   // int in the port (rlgl sets int and float uniforms)
 uniform int cmdBase;       // first command slot of this list (int in the port)
 uniform int counterSlot;   // which counter word (int in the port)
+uniform int triSlot;       // which triangle word: the counter buffer's second half (port: the panel's triangle sum)
 uniform mat4 view;
 uniform vec4 planes[6];    // inward unit planes of the frustum
 uniform vec3 eye;
@@ -293,7 +297,21 @@ void main() {
         cmds[o + 2u] = p.first;
         cmds[o + 3u] = 0u;
         cmds[o + 4u] = i;  // base instance = part id (read by the hole audit only)
+        atomicAdd(kept[uint(triSlot)], p.count / 3u);  // port: the list's triangles, for the panel (not in the winner)
     }
+}
+)GLSL";
+
+// Port only: copies the counter buffer (group counts, then triangle sums) into one ring slot of the panel's counts.
+// The copy is GPU work; the CPU reads a slot a few frames later, so no read waits for the frame it belongs to.
+constexpr const char* kCopySource = R"GLSL(#version 430
+layout(local_size_x = 64) in;
+layout(std430, binding = 0) readonly buffer Src { uint src[]; };
+layout(std430, binding = 1) writeonly buffer Dst { uint dst[]; };
+uniform int words;
+void main() {
+    uint i = gl_GlobalInvocationID.x;
+    if (i < uint(words)) dst[i] = src[i];
 }
 )GLSL";
 
@@ -519,7 +537,7 @@ std::string MeshName(const std::string& path) {
 
 struct VisibilityCache171::CullProgram {
     unsigned int id = 0;
-    int partCount = -1, cmdBase = -1, counterSlot = -1, eye = -1, fwd = -1, rig = -1, unit = -1, zcut = -1;
+    int partCount = -1, cmdBase = -1, counterSlot = -1, triSlot = -1, eye = -1, fwd = -1, rig = -1, unit = -1, zcut = -1;
 };
 
 struct VisibilityCache171::Mesh {
@@ -562,8 +580,18 @@ void VisibilityCache171::Clear() {
         if (p.second->id != 0) rlUnloadShaderProgram(p.second->id);
     }
     if (drawProgram_ != 0) rlUnloadShaderProgram(drawProgram_);
+    if (copyProgram_ != 0) rlUnloadShaderProgram(copyProgram_);
     if (commandBuffer_ != 0) rlUnloadShaderBuffer(commandBuffer_);
     if (counterBuffer_ != 0) rlUnloadShaderBuffer(counterBuffer_);
+    for (unsigned int& b : statBuffers_) {
+        if (b != 0) rlUnloadShaderBuffer(b);
+        b = 0;
+    }
+    for (auto& list : ringLists_) list.clear();
+    submitted_ = 0;
+    triBase_ = 0;
+    copyProgram_ = 0;
+    copyWords_ = -1;
     meshes_.clear();
     objects_.clear();
     placed_.clear();
@@ -580,7 +608,7 @@ void VisibilityCache171::Clear() {
 void VisibilityCache171::Unload() { Clear(); }
 
 std::size_t VisibilityCache171::ExtraBytes() const noexcept {
-    std::size_t bytes = commandBytes_ + counterBytes_;
+    std::size_t bytes = commandBytes_ + counterBytes_ * (1 + kRing); // the counters and their ring of copies
     for (const auto& m : meshes_) bytes += m->partBytes + m->weightBytes + m->embeddingBytes;
     bytes += objects_.size() * (sizeof(Object) + sizeof(std::unique_ptr<Object>));
     bytes += counters_.capacity() * sizeof(std::uint32_t);
@@ -606,6 +634,7 @@ const VisibilityCache171::CullProgram* VisibilityCache171::CullFor(const std::st
     p->partCount = rlGetLocationUniform(program, "partCount");
     p->cmdBase = rlGetLocationUniform(program, "cmdBase");
     p->counterSlot = rlGetLocationUniform(program, "counterSlot");
+    p->triSlot = rlGetLocationUniform(program, "triSlot");
     p->eye = rlGetLocationUniform(program, "eye");
     p->fwd = rlGetLocationUniform(program, "fwd");
     p->rig = rlGetLocationUniform(program, "rig");
@@ -729,12 +758,21 @@ bool VisibilityCache171::Load(const scene::WinnerScene& scene, std::string& erro
         }
         decisions_.assign(objects_.size(), Decision{});
         kept_.reserve(objects_.size());
-        counters_.assign(objects_.size() * kAnchors, 0u);
+        // Counter words: the kept parts of each (object, slot) list, then its triangles (the second half, triBase_ on).
+        triBase_ = static_cast<std::uint32_t>(objects_.size() * kAnchors);
+        counters_.assign(std::size_t{ triBase_ } * 2, 0u);
         commandBytes_ = std::size_t{ commands } * kCommandBytes;
         counterBytes_ = counters_.size() * sizeof(std::uint32_t);
         commandBuffer_ = rlLoadShaderBuffer(static_cast<unsigned int>(commandBytes_), nullptr, RL_DYNAMIC_DRAW);
         counterBuffer_ = rlLoadShaderBuffer(static_cast<unsigned int>(counterBytes_), nullptr, RL_DYNAMIC_DRAW);
-        if (commandBuffer_ == 0 || counterBuffer_ == 0) throw std::runtime_error("GPU buffer creation failed for the object caches");
+        for (unsigned int& b : statBuffers_) b = rlLoadShaderBuffer(static_cast<unsigned int>(counterBytes_), nullptr, RL_DYNAMIC_DRAW);
+        if (commandBuffer_ == 0 || counterBuffer_ == 0 || statBuffers_[0] == 0 || statBuffers_[kRing - 1] == 0) {
+            throw std::runtime_error("GPU buffer creation failed for the object caches");
+        }
+        copyProgram_ = rlLoadShaderProgramCompute(rlLoadShader(kCopySource, RL_COMPUTE_SHADER));
+        if (copyProgram_ == 0) throw std::runtime_error("the counter copy shader failed to build (see the log above)");
+        copyWords_ = rlGetLocationUniform(copyProgram_, "words");
+        for (auto& list : ringLists_) list.reserve(objects_.size());
         loaded_ = true;
         std::printf("[NOSP] 171 extra memory: %.1f MB\n", static_cast<double>(ExtraBytes()) / (1024.0 * 1024.0));
         return true;
@@ -794,6 +832,7 @@ void VisibilityCache171::DispatchNetwork(const Object& o, const Mesh& m, std::ui
     const std::uint32_t counter = o.counterBase + slot;
     const std::uint32_t zero = 0;
     rlUpdateShaderBuffer(counterBuffer_, &zero, sizeof zero, 4 * counter);
+    rlUpdateShaderBuffer(counterBuffer_, &zero, sizeof zero, 4 * (triBase_ + counter));
     rlBindShaderBuffer(commandBuffer_, 1);
     rlBindShaderBuffer(counterBuffer_, 2);
     rlBindShaderBuffer(m.partTable, 0);
@@ -803,9 +842,11 @@ void VisibilityCache171::DispatchNetwork(const Object& o, const Mesh& m, std::ui
     const int parts = static_cast<int>(m.parts);
     const int cmdBase = static_cast<int>(o.listBase + slot * m.parts);
     const int counterSlot = static_cast<int>(counter);
+    const int triSlot = static_cast<int>(triBase_ + counter);
     rlSetUniform(p.partCount, &parts, RL_SHADER_UNIFORM_INT, 1);
     rlSetUniform(p.cmdBase, &cmdBase, RL_SHADER_UNIFORM_INT, 1);
     rlSetUniform(p.counterSlot, &counterSlot, RL_SHADER_UNIFORM_INT, 1);
+    rlSetUniform(p.triSlot, &triSlot, RL_SHADER_UNIFORM_INT, 1);
     const float eye[3] = { o.eye.x, o.eye.y, o.eye.z };
     const float fwd[3] = { o.fwd.x, o.fwd.y, o.fwd.z };
     const float rig[3] = { m.rig.x, m.rig.y, m.rig.z };
@@ -815,6 +856,18 @@ void VisibilityCache171::DispatchNetwork(const Object& o, const Mesh& m, std::ui
     rlSetUniform(p.unit, &m.unit, RL_SHADER_UNIFORM_FLOAT, 1);
     rlSetUniform(p.zcut, &m.zcut, RL_SHADER_UNIFORM_FLOAT, 1);
     rlComputeShaderDispatch((m.parts + 63) / 64, 1, 1);
+}
+
+void VisibilityCache171::CopyCountersToRing(std::uint32_t slot) {
+    const int words = static_cast<int>(counters_.size());
+    rlBindShaderBuffer(counterBuffer_, 0);
+    rlBindShaderBuffer(statBuffers_[slot], 1);
+    rlEnableShader(copyProgram_);
+    rlSetUniform(copyWords_, &words, RL_SHADER_UNIFORM_INT, 1);
+    rlComputeShaderDispatch((static_cast<unsigned int>(words) + 63u) / 64u, 1, 1);
+    rlDisableShader();
+    // Storage writes of the copy must be visible to the buffer reads of ReadFrame (GL_BUFFER_UPDATE_BARRIER_BIT).
+    render::gl::api.MemoryBarrier(render::gl::kStorageBarrier | 0x00000200u);
 }
 
 void VisibilityCache171::Submit() {
@@ -829,54 +882,72 @@ void VisibilityCache171::Submit() {
     }
     if (network) render::gl::api.MemoryBarrier(render::gl::kStorageBarrier | render::gl::kCommandBarrier);
 
-    if (kept_.empty()) return;
-    rlEnableDepthTest();
-    rlEnableBackfaceCulling();
-    rlEnableShader(drawProgram_);
-    rlSetUniformMatrix(drawVp_, viewProj_);
-    const float eye[3] = { eye_.x, eye_.y, eye_.z };
-    rlSetUniform(drawEye_, eye, RL_SHADER_UNIFORM_VEC3, 1);
-    using namespace render::gl;
+    // This frame's lists (counter word and part count of each kept object), kept for the counts read back later.
+    const std::uint32_t slot = static_cast<std::uint32_t>(submitted_ % kRing);
+    std::vector<ListRef>& lists = ringLists_[slot];
+    lists.clear();
     for (const std::uint32_t k : kept_) {
         const Object& o = *objects_[k];
-        const Mesh& m = *meshes_[o.mesh];
-        const float* tint = kTints[o.mesh % 9];
-        rlSetUniformMatrix(drawModel_, placed_[k].model);
-        rlSetUniform(drawTint_, tint, RL_SHADER_UNIFORM_VEC3, 1);
-        rlEnableVertexArray(m.vao);
-        api.BindBuffer(kIndirectBuffer, commandBuffer_);
-        api.BindBuffer(kParameterBuffer, counterBuffer_);
-        const std::uint32_t slot = decisions_[k].slot;
-        const std::size_t firstCommand = o.listBase + std::size_t{ slot } * m.parts;
-        api.MultiDrawElementsIndirectCount(kTriangles, kUnsignedInt, reinterpret_cast<const void*>(std::size_t{ kCommandBytes } * firstCommand),
-                                           static_cast<GLintptr>(4) * (o.counterBase + slot), static_cast<GLsizei>(m.parts),
-                                           static_cast<GLsizei>(kCommandBytes));
+        lists.push_back(ListRef{ o.counterBase + decisions_[k].slot, meshes_[o.mesh]->parts });
     }
-    api.BindBuffer(kIndirectBuffer, 0);
-    api.BindBuffer(kParameterBuffer, 0);
-    rlDisableVertexArray();
-    rlDisableShader();
+
+    if (!kept_.empty()) {
+        rlEnableDepthTest();
+        rlEnableBackfaceCulling();
+        rlEnableShader(drawProgram_);
+        rlSetUniformMatrix(drawVp_, viewProj_);
+        const float eye[3] = { eye_.x, eye_.y, eye_.z };
+        rlSetUniform(drawEye_, eye, RL_SHADER_UNIFORM_VEC3, 1);
+        using namespace render::gl;
+        for (const std::uint32_t k : kept_) {
+            const Object& o = *objects_[k];
+            const Mesh& m = *meshes_[o.mesh];
+            const float* tint = kTints[o.mesh % 9];
+            rlSetUniformMatrix(drawModel_, placed_[k].model);
+            rlSetUniform(drawTint_, tint, RL_SHADER_UNIFORM_VEC3, 1);
+            rlEnableVertexArray(m.vao);
+            api.BindBuffer(kIndirectBuffer, commandBuffer_);
+            api.BindBuffer(kParameterBuffer, counterBuffer_);
+            const std::uint32_t listSlot = decisions_[k].slot;
+            const std::size_t firstCommand = o.listBase + std::size_t{ listSlot } * m.parts;
+            api.MultiDrawElementsIndirectCount(kTriangles, kUnsignedInt, reinterpret_cast<const void*>(std::size_t{ kCommandBytes } * firstCommand),
+                                               static_cast<GLintptr>(4) * (o.counterBase + listSlot), static_cast<GLsizei>(m.parts),
+                                               static_cast<GLsizei>(kCommandBytes));
+        }
+        api.BindBuffer(kIndirectBuffer, 0);
+        api.BindBuffer(kParameterBuffer, 0);
+        rlDisableVertexArray();
+        rlDisableShader();
+    }
+    CopyCountersToRing(slot);
+    ++submitted_;
 }
 
-VisibilityFrameCounts VisibilityCache171::ReadBack() {
+VisibilityFrameCounts VisibilityCache171::ReadFrame(std::uint64_t frame) {
     VisibilityFrameCounts c;
-    if (!loaded_) return c;
-    rlReadShaderBuffer(counterBuffer_, counters_.data(), static_cast<unsigned int>(counters_.size() * sizeof(std::uint32_t)), 0);
-    std::vector<std::uint32_t> commands;
-    for (const std::uint32_t k : kept_) {
-        const Object& o = *objects_[k];
-        const Mesh& m = *meshes_[o.mesh];
-        const std::uint32_t slot = decisions_[k].slot;
-        const std::uint32_t n = std::min(counters_[o.counterBase + slot], m.parts);
+    if (!loaded_ || frame >= submitted_) return c;
+    const std::uint32_t slot = static_cast<std::uint32_t>(frame % kRing);
+    // The slot's copy: one read of a small buffer, no per-list reads. Its lists are the ones of that frame (the ring
+    // keeps kRing frames, and ReadBackLagged asks for a frame that is still in the ring).
+    rlReadShaderBuffer(statBuffers_[slot], counters_.data(), static_cast<unsigned int>(counterBytes_), 0);
+    for (const ListRef& l : ringLists_[slot]) {
+        const std::uint32_t n = std::min(counters_[l.counter], l.parts);
         if (n == 0) continue;
         c.objectsDrawn += 1;
         c.groupsDrawn += n;
-        commands.resize(std::size_t{ 5 } * n);
-        rlReadShaderBuffer(commandBuffer_, commands.data(), static_cast<unsigned int>(kCommandBytes * n),
-                           static_cast<unsigned int>(kCommandBytes * (o.listBase + slot * m.parts)));
-        for (std::uint32_t i = 0; i < n; ++i) c.trianglesDrawn += commands[5 * i] / 3; // the command's index count
+        c.trianglesDrawn += counters_[triBase_ + l.counter]; // the list's triangles, summed by the cull shader
     }
     return c;
+}
+
+VisibilityFrameCounts VisibilityCache171::ReadBack() {
+    if (submitted_ == 0) return {};
+    return ReadFrame(submitted_ - 1); // exact: the last submitted frame (waits for it; for checks, not the timed loop)
+}
+
+VisibilityFrameCounts VisibilityCache171::ReadBackLagged() {
+    if (submitted_ <= kFrameLag) return {};
+    return ReadFrame(submitted_ - 1 - kFrameLag); // kLag frames back: the GPU has finished it, so the read does not wait
 }
 
 } // namespace nosp::features
