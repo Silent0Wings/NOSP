@@ -39,7 +39,7 @@ namespace {
 const char* kRun = "winning_ideas/_output/157_grid_classifier_offset_bins/full";
 constexpr const char* kWeightsSha = "f73004dbb588ce749da034a4bd6fa8d9d85e9169d4266d8a9a55fc8fac6c75e0";
 constexpr int kRows = 600;
-constexpr int kCountedViews = 4;
+constexpr int kCountedViews = 600;
 
 std::string Path(const std::string& rel) {
     const std::string p = nosp::render::ResolveAssetPath(rel);
@@ -215,6 +215,8 @@ int main() {
     const auto recorded = ReadRecordedCosts(std::string(Path(std::string(kRun) + "/11_predict/pred_offset_bins.csv")),
                                             Path(std::string(kRun) + "/12_eval/offset_bins_views.csv"));
     const int counted = std::min<int>(kCountedViews, static_cast<int>(recorded.size()));
+    double sumChosen = 0.0, sumSah = 0.0;
+    int costMismatch = 0;
     for (int r = 0; r < counted; ++r) {
         Camera3D cam{};
         cam.position = Vector3{ views[4 * r], views[4 * r + 1], views[4 * r + 2] };
@@ -240,10 +242,18 @@ int main() {
         const auto plane = nosp::spatial::SplitPlane::Oriented(normals[c], static_cast<float>(lo + double(tOff) * (hi - lo)));
         hits.assign(rays.size(), nosp::spatial::RayHit{});
         const auto fs = nosp::spatial::OptimalSliceEvaluator::ScoreFixedPlane(mesh.mesh.triangles, plane, rays, hits, idx, arena, cfg);
-        std::printf("view %d (id %d): counted SAH %.1f (winner %.1f), chosen plane %.1f (winner %.1f) normal %d t %.2f\n",
-                    r, recorded[r].first, sah, recorded[r].second.sah, fs.valid ? fs.composite : -1.0,
-                    recorded[r].second.pred, winnerCls[r], double(tOff));
+        const double chosenCost = fs.valid ? fs.composite : double(sah);
+        sumChosen += chosenCost;
+        sumSah += double(sah);
+        if (std::fabs(double(sah) - recorded[r].second.sah) > 1.0 || std::fabs(chosenCost - recorded[r].second.pred) > 1.0) {
+            if (costMismatch < 5)
+                std::printf("cost differs at view %d (id %d): SAH %.1f vs %.1f, chosen %.1f vs %.1f\n", r, recorded[r].first,
+                            double(sah), recorded[r].second.sah, chosenCost, recorded[r].second.pred);
+            ++costMismatch;
+        }
     }
+    std::printf("counted over %d views: chosen / AA-SAH pooled ratio %.4f (winner's record 0.9910); views whose counted costs differ from the winner's by more than 1: %d\n",
+                counted, sumChosen / sumSah, costMismatch);
     std::printf(failures == 0 ? "same answers: ok\n" : "same answers: %d FAILED\n", failures);
     return failures == 0 ? 0 : 1;
 }
