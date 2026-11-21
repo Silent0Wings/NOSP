@@ -11,7 +11,7 @@ will happen. The marker `[->current<-]` shows where the session is. Updated at e
 Status: `[ ]` waiting, `[~]` running, `[x]` done, `[!]` stopped, `(todo: ...)` = the todo.md id; `(todo: pending)` = the
 todo.md entry is still to be written at the next pause.
 
-Last update: 2026-11-20 22:15 by the machine's clock (step ended: idea 175's FULL RUN read, recorded and GRADUATED as a clean pass (items 218, 219): caches + sun table 30 % faster than the plain pipeline at every scene size; 24 winners; committed, pushed; NEXT: the page for 175, then building and running the two fixed tests.)
+Last update: 2026-11-20 22:20 by the machine's clock (step ended: the two fixed tests built and run (item 220): both pass under ctest; the fixed CLI check passes from another folder; 31 other mesh-path checks in the same file found, a follow-up; committed, pushed; a worker builds the page for winner 175.)
 
 ## 1. Running now
 
@@ -67,7 +67,7 @@ Last update: 2026-11-20 22:15 by the machine's clock (step ended: idea 175's FUL
 - [x] NEXT 2: DONE 04:56: the gate-v2 back-test moves no verdict (item 216)
 - [x] NEXT 3: DONE 04:56: three approved places corrected; two more lines asked of the owner (inbox repport-lines-128-175)
 - [x] NEXT 4: DONE 04:56: filled from the recorded tables (item 216)
-- [ ] WAITS FOR OWNER (inbox machine-free-for-175): NEXT 5: build and run the two fixed tests when the machine is free (`.ignore/audit/test_flakiness_fix_2026-11-20.md`)
+- [x] NEXT 5: DONE 22:20: both tests built and passing under ctest (item 220); follow-up collector-test-mesh-path
 - WAITS FOR OWNER: the machine for timed runs; the report exporter's one-command goal (no preference given); the snapshot sitting; the RenderDoc checklist.
 - AT REST / CLOSED today: 170, 176, 173 (measurement), the eight timed-run entries of item 213, the shared-code patches (guard report outside shared code, phase timing accepted, tie outcome held).
 - [~] untimed tasks while on hold (owner, 03:35): reconcile the 73 open todo entries; finish the failure-breakdown standard where no shared code is touched (todo: untimed-tasks-while-on-hold)
