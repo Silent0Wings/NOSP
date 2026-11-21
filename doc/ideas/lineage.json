@@ -9,9 +9,9 @@
  },
  "counts": {
   "ideas": 171,
-  "roots": 53,
-  "variant_edges": 139,
-  "builds_on_edges": 99
+  "roots": 51,
+  "variant_edges": 148,
+  "builds_on_edges": 107
  },
  "roots": [
   "01_axis_split_model1",
@@ -64,9 +64,7 @@
   "117_proximity_query_radius",
   "118_refit_or_rebuild",
   "119_reflection_probe_choice",
-  "120_frustum_early_stop",
-  "173_scene_table_gpu_bins",
-  "175_scene_combined"
+  "120_frustum_early_stop"
  ],
  "nodes": [
   {
@@ -3207,7 +3205,9 @@
    "children": [
     "147_one_mesh_table_normal_bins",
     "149_gpu_resident_visibility",
-    "159_part_lod_table"
+    "159_part_lod_table",
+    "168_scene_stored_tables",
+    "174_scene_table_gpu_bins_pass"
    ]
   },
   {
@@ -3254,7 +3254,10 @@
     "one-mesh-table-normal-bins"
    ],
    "children": [
-    "161_table_normal_bins_gpu"
+    "161_table_normal_bins_gpu",
+    "168_scene_stored_tables",
+    "173_scene_table_gpu_bins",
+    "174_scene_table_gpu_bins_pass"
    ]
   },
   {
@@ -3305,7 +3308,8 @@
     "160_gpu_visibility_onion_cache",
     "163_gpu_visibility_jumpy_camera",
     "167_scene_visibility_caches",
-    "171_scene_visibility_caches_fixed"
+    "171_scene_visibility_caches_fixed",
+    "172_onscreen_checks"
    ]
   },
   {
@@ -3384,7 +3388,9 @@
    "parents": [
     "122_occlusion_pooled_masks_async"
    ],
-   "builds_on": [],
+   "builds_on": [
+    "125_occlusion_live_cache_rebuilt"
+   ],
    "status": "FAIL",
    "plans": [
     "plan_pooled_mask_vs_whole_mesh.md"
@@ -3499,7 +3505,8 @@
    ],
    "children": [
     "165_configurable_onion_cache",
-    "167_scene_visibility_caches"
+    "167_scene_visibility_caches",
+    "172_onscreen_checks"
    ]
   },
   {
@@ -3605,7 +3612,8 @@
     "build-165-configurable-onion"
    ],
    "children": [
-    "167_scene_visibility_caches"
+    "167_scene_visibility_caches",
+    "172_onscreen_checks"
    ]
   },
   {
@@ -3658,8 +3666,7 @@
    ],
    "fail_class": "invalid",
    "children": [
-    "171_scene_visibility_caches_fixed",
-    "172_onscreen_checks"
+    "171_scene_visibility_caches_fixed"
    ]
   },
   {
@@ -3667,9 +3674,11 @@
    "number": 168,
    "family": "culling",
    "summary": "The stored tables of winners 145 and 147 used per object inside idea 166's scene: one table per mesh, looked up with the camera in the object's own frame; no network. Second group of the owner's real scene test.",
-   "parent": "166_real_scene_harness",
+   "parent": "145_table_vs_live_occlusion",
    "parent_source": "one_line",
    "parents": [
+    "145_table_vs_live_occlusion",
+    "147_one_mesh_table_normal_bins",
     "166_real_scene_harness"
    ],
    "builds_on": [
@@ -3682,7 +3691,9 @@
    "backlog": [
     "build-168-scene-tables"
    ],
-   "children": []
+   "children": [
+    "175_scene_combined"
+   ]
   },
   {
    "id": "169_scene_shadow_tables",
@@ -3694,7 +3705,10 @@
    "parents": [
     "166_real_scene_harness"
    ],
-   "builds_on": [],
+   "builds_on": [
+    "146_shadow_caster_table_frustum",
+    "162_shadow_caster_table_tuned_baseline"
+   ],
    "status": "PASS",
    "plans": [
     "plan_scene_shadow_tables.md"
@@ -3702,7 +3716,9 @@
    "backlog": [
     "build-169-one-fixed-sun"
    ],
-   "children": []
+   "children": [
+    "175_scene_combined"
+   ]
   },
   {
    "id": "171_scene_visibility_caches_fixed",
@@ -3724,19 +3740,25 @@
    "backlog": [
     "build-171-scene-fixed"
    ],
-   "children": []
+   "children": [
+    "175_scene_combined"
+   ]
   },
   {
    "id": "172_onscreen_checks",
    "number": 172,
    "family": "culling",
    "summary": "An untimed check, in a copy, of what the cache winners 149, 160 and 165 and the scene harness's baselines really put on screen, against what their lists say. Idea 167 failed because its tool drew every object from another mesh's part table, which one-mesh self-checks could not see.",
-   "parent": "167_scene_visibility_caches",
-   "parent_source": "abstract",
+   "parent": "149_gpu_resident_visibility",
+   "parent_source": "one_line",
    "parents": [
+    "149_gpu_resident_visibility",
+    "160_gpu_visibility_onion_cache",
+    "165_configurable_onion_cache"
+   ],
+   "builds_on": [
     "167_scene_visibility_caches"
    ],
-   "builds_on": [],
    "status": "not run",
    "plans": [
     "plan_onscreen_checks.md"
@@ -3751,10 +3773,14 @@
    "number": 173,
    "family": "culling",
    "summary": "An upper-limit measurement for moving winner 147's normal-bin test off the processor in the scene: the bin ranges are prepared outside the clock, to see what a GPU bin test could gain at most. In winner 168's scene run the arm with winner 147's normal bins lost badly because its bin test runs on the processor for every kept object.",
-   "parent": null,
-   "parent_source": "root",
-   "parents": [],
-   "builds_on": [],
+   "parent": "147_one_mesh_table_normal_bins",
+   "parent_source": "one_line",
+   "parents": [
+    "147_one_mesh_table_normal_bins"
+   ],
+   "builds_on": [
+    "168_scene_stored_tables"
+   ],
    "status": "INCOMPLETE",
    "plans": [
     "plan_scene_table_gpu_bins.md"
@@ -3762,21 +3788,23 @@
    "backlog": [
     "variant-147-gpu-bins"
    ],
-   "children": [
-    "174_scene_table_gpu_bins_pass"
-   ]
+   "children": []
   },
   {
    "id": "174_scene_table_gpu_bins_pass",
    "number": 174,
    "family": "culling",
    "summary": "Winner 147's normal-bin test done in one GPU compute pass per frame for all kept objects of the scene, on top of winner 145's stored table per object. In the scene, winner 147's bins lost because the bin test ran on the processor for every kept object.",
-   "parent": "173_scene_table_gpu_bins",
-   "parent_source": "abstract",
+   "parent": "147_one_mesh_table_normal_bins",
+   "parent_source": "one_line",
    "parents": [
-    "173_scene_table_gpu_bins"
+    "147_one_mesh_table_normal_bins",
+    "145_table_vs_live_occlusion"
    ],
-   "builds_on": [],
+   "builds_on": [
+    "173_scene_table_gpu_bins",
+    "168_scene_stored_tables"
+   ],
    "status": "PASS",
    "plans": [
     "plan_scene_table_gpu_bins_pass.md"
@@ -3791,9 +3819,13 @@
    "number": 175,
    "family": "culling",
    "summary": "The scene winners together in one shaded frame: the sun's shadow pass with winner 169's caster table, then the camera pass with winner 171's cache or winner 168's table, against the plain pipeline. Winners 171, 168 and 169 were each measured alone.",
-   "parent": null,
-   "parent_source": "root",
-   "parents": [],
+   "parent": "169_scene_shadow_tables",
+   "parent_source": "one_line",
+   "parents": [
+    "169_scene_shadow_tables",
+    "171_scene_visibility_caches_fixed",
+    "168_scene_stored_tables"
+   ],
    "builds_on": [],
    "status": "PASS",
    "plans": [
@@ -3815,7 +3847,9 @@
     "75_root_split_bvh_index",
     "81_root_bvh_time_wider"
    ],
-   "builds_on": [],
+   "builds_on": [
+    "169_scene_shadow_tables"
+   ],
    "status": "not run",
    "plans": [
     "plan_ray_scene_tree_winners.md"
@@ -4868,6 +4902,11 @@
    "kind": "variant"
   },
   {
+   "from": "125_occlusion_live_cache_rebuilt",
+   "to": "155_pooled_mask_vs_whole_mesh",
+   "kind": "builds_on"
+  },
+  {
    "from": "55_speed_quality_pareto_policy",
    "to": "156_structure_walk_time_check",
    "kind": "variant"
@@ -4968,6 +5007,16 @@
    "kind": "variant"
   },
   {
+   "from": "145_table_vs_live_occlusion",
+   "to": "168_scene_stored_tables",
+   "kind": "variant"
+  },
+  {
+   "from": "147_one_mesh_table_normal_bins",
+   "to": "168_scene_stored_tables",
+   "kind": "variant"
+  },
+  {
    "from": "166_real_scene_harness",
    "to": "168_scene_stored_tables",
    "kind": "variant"
@@ -4981,6 +5030,16 @@
    "from": "166_real_scene_harness",
    "to": "169_scene_shadow_tables",
    "kind": "variant"
+  },
+  {
+   "from": "146_shadow_caster_table_frustum",
+   "to": "169_scene_shadow_tables",
+   "kind": "builds_on"
+  },
+  {
+   "from": "162_shadow_caster_table_tuned_baseline",
+   "to": "169_scene_shadow_tables",
+   "kind": "builds_on"
   },
   {
    "from": "167_scene_visibility_caches",
@@ -4998,13 +5057,68 @@
    "kind": "variant"
   },
   {
+   "from": "149_gpu_resident_visibility",
+   "to": "172_onscreen_checks",
+   "kind": "variant"
+  },
+  {
+   "from": "160_gpu_visibility_onion_cache",
+   "to": "172_onscreen_checks",
+   "kind": "variant"
+  },
+  {
+   "from": "165_configurable_onion_cache",
+   "to": "172_onscreen_checks",
+   "kind": "variant"
+  },
+  {
    "from": "167_scene_visibility_caches",
    "to": "172_onscreen_checks",
+   "kind": "builds_on"
+  },
+  {
+   "from": "147_one_mesh_table_normal_bins",
+   "to": "173_scene_table_gpu_bins",
+   "kind": "variant"
+  },
+  {
+   "from": "168_scene_stored_tables",
+   "to": "173_scene_table_gpu_bins",
+   "kind": "builds_on"
+  },
+  {
+   "from": "147_one_mesh_table_normal_bins",
+   "to": "174_scene_table_gpu_bins_pass",
+   "kind": "variant"
+  },
+  {
+   "from": "145_table_vs_live_occlusion",
+   "to": "174_scene_table_gpu_bins_pass",
    "kind": "variant"
   },
   {
    "from": "173_scene_table_gpu_bins",
    "to": "174_scene_table_gpu_bins_pass",
+   "kind": "builds_on"
+  },
+  {
+   "from": "168_scene_stored_tables",
+   "to": "174_scene_table_gpu_bins_pass",
+   "kind": "builds_on"
+  },
+  {
+   "from": "169_scene_shadow_tables",
+   "to": "175_scene_combined",
+   "kind": "variant"
+  },
+  {
+   "from": "171_scene_visibility_caches_fixed",
+   "to": "175_scene_combined",
+   "kind": "variant"
+  },
+  {
+   "from": "168_scene_stored_tables",
+   "to": "175_scene_combined",
    "kind": "variant"
   },
   {
@@ -5016,6 +5130,11 @@
    "from": "81_root_bvh_time_wider",
    "to": "176_ray_scene_shadow_count",
    "kind": "variant"
+  },
+  {
+   "from": "169_scene_shadow_tables",
+   "to": "176_ray_scene_shadow_count",
+   "kind": "builds_on"
   }
  ],
  "fail_class_counts": {
