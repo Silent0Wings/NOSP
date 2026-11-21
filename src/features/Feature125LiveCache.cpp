@@ -21,6 +21,7 @@
 #include "nosp/features/LiveCache125.hpp"
 #include "nosp/features/PlainPipeline.hpp"
 #include "nosp/features/SceneFeature.hpp"
+#include "nosp/features/StoredTable168Io.hpp" // DebugLine168 and the shared debug helpers (winner 168 view)
 #include "nosp/render/MeshAsset.hpp"
 #include "nosp/render/gl/GlApi.hpp"
 
@@ -128,6 +129,58 @@ void main() {
     fragColor = vec4(vec3(0.62, 0.74, 0.90) * (0.22 + 0.78 * d), 1.0);
 }
 )";
+
+// The debug view's shaders (DrawDebug): one colour per draw from uColor; no light.
+constexpr const char* kDebugVertex = R"(#version 430
+layout(location = 0) in vec3 aPos;
+uniform mat4 uVp;
+void main() {
+    gl_Position = uVp * vec4(aPos, 1.0);
+}
+)";
+
+constexpr const char* kDebugFragment = R"(#version 430
+uniform vec4 uColor;
+out vec4 fragColor;
+void main() {
+    fragColor = uColor;
+}
+)";
+
+constexpr float kPi = 3.14159265f;
+constexpr int kFlashFrames = 15; // a miss lights the mesh for this many debug frames
+constexpr std::array<float, 3> kGreen{ 0.20f, 0.90f, 0.35f };  // answered from the cache
+constexpr std::array<float, 3> kOrange{ 1.00f, 0.55f, 0.10f }; // worked out fresh (the network ran)
+const Color kFaintDot{ 150, 160, 176, 200 };
+const Color kLitDot{ 255, 220, 40, 255 };
+const Color kBallLine{ 120, 200, 255, 150 };
+
+/// A small cross (three segments) at p, arms arm.
+void AppendCross(std::vector<DebugLine168>& lines, Vector3 p, float arm, Color c) {
+    lines.push_back(DebugLine168{ Vector3{ p.x - arm, p.y, p.z }, Vector3{ p.x + arm, p.y, p.z }, c });
+    lines.push_back(DebugLine168{ Vector3{ p.x, p.y - arm, p.z }, Vector3{ p.x, p.y + arm, p.z }, c });
+    lines.push_back(DebugLine168{ Vector3{ p.x, p.y, p.z - arm }, Vector3{ p.x, p.y, p.z + arm }, c });
+}
+
+/// A circle of radius radius about centre in the plane of the unit vectors u and v.
+void AppendRing(std::vector<DebugLine168>& lines, Vector3 centre, Vector3 u, Vector3 v, float radius, Color c) {
+    constexpr int kSegments = 36;
+    Vector3 prev = Vector3Add(centre, Vector3Scale(u, radius));
+    for (int s = 1; s <= kSegments; ++s) {
+        const float t = 2.0f * kPi * static_cast<float>(s) / static_cast<float>(kSegments);
+        const Vector3 next = Vector3Add(centre, Vector3Add(Vector3Scale(u, radius * std::cos(t)), Vector3Scale(v, radius * std::sin(t))));
+        lines.push_back(DebugLine168{ prev, next, c });
+        prev = next;
+    }
+}
+
+/// A ball as three great circles about centre.
+void AppendBall(std::vector<DebugLine168>& lines, Vector3 centre, float radius, Color c) {
+    const Vector3 x{ 1.0f, 0.0f, 0.0f }, y{ 0.0f, 1.0f, 0.0f }, z{ 0.0f, 0.0f, 1.0f };
+    AppendRing(lines, centre, x, y, radius, c);
+    AppendRing(lines, centre, y, z, radius, c);
+    AppendRing(lines, centre, z, x, radius, c);
+}
 
 constexpr const char* kLimitBefore = "Unearned: a constant mask (no network, no camera) is faster in the record; its live share shows here after the first frame.";
 
@@ -300,6 +353,8 @@ public:
             if (t.vao != 0) rlUnloadVertexArray(t.vao);
         }
         if (program_ != 0) rlUnloadShaderProgram(program_);
+        if (debugProgram_ != 0) rlUnloadShaderProgram(debugProgram_);
+        debugProgram_ = 0;
         tiers_.clear();
         cache_.reset();
         keptGroup_.clear();
@@ -328,6 +383,7 @@ public:
         const bool hit = slot >= 0;
         if (!hit) slot = Miss(t, ex, ey, ez);
         lastSlot_ = slot;
+        lastHit_ = hit;
 
         drawCounts_ = cache_->CountsOf(slot);
         drawOffsets_ = cache_->OffsetsOf(slot);
@@ -378,6 +434,7 @@ public:
         baseStats_.groupsDrawn = t.groups.size();
         baseStats_.trianglesDrawn = t.triangles;
         RefreshLimit();
+        if (debugOn_) DrawDebug(); // after the timed spans: the debug view is never timed
     }
 
     const FrameStats& Stats() const noexcept override { return stats_; }
@@ -385,7 +442,132 @@ public:
     const FrameStats* OwnBaselineStats() const noexcept override { return &baseStats_; }
     const char* OwnBaselineName() const noexcept override { return "whole mesh, same frames"; }
 
+    void SetDebugView(bool on) override { debugOn_ = on; }
+    const char* DebugLegend() const noexcept override {
+        return "Green means the picture came from the cache this frame and orange means the network ran (it flashes at the "
+               "moment of a miss); magenta ghosts are the parts the cache skips, and the balls are the cached camera positions.";
+    }
+
 private:
+    /// DEBUG VIEW: the live list tinted (green from the cache, orange when the network ran), the parts the list skips as
+    /// magenta ghosts (CPU only: the complement of the list's ranges, no read-back), the cached balls and the camera, and
+    /// the label at the rig. Leaves the state Submit leaves.
+    void DrawDebug() {
+        if (!loaded_ || !EnsureDebugProgram()) return;
+        const TierCase& t = tiers_[active_];
+        if (!lastHit_) flash_ = kFlashFrames;
+        // A miss flashes: more opaque while the flash lasts; the colour stays saturated.
+        const float f = static_cast<float>(flash_) / static_cast<float>(kFlashFrames);
+        const std::array<float, 3>& base = lastHit_ ? kGreen : kOrange;
+        float fill[4]{ base[0], base[1], base[2], (lastHit_ ? 0.30f : 0.42f) + 0.25f * f };
+        float edge[4]{ base[0], base[1], base[2], 0.95f };
+        const float ghostFill[4] = { 1.0f, 0.35f, 0.85f, 0.30f }; // translucent magenta
+        const float ghostEdge[4] = { 0.45f, 0.92f, 1.0f, 0.95f }; // light blue edges
+        if (flash_ > 0) --flash_;
+
+        rlDrawRenderBatchActive();
+        rlEnableColorBlend();
+        rlSetBlendMode(RL_BLEND_ALPHA);
+        rlEnableDepthTest();
+        rlDisableDepthMask();
+        rlEnableBackfaceCulling();
+        rlEnableShader(debugProgram_);
+        rlSetUniformMatrix(debugVp_, viewProj_);
+        rlEnableVertexArray(t.vao);
+
+        ComplementOf(t);
+        DebugPasses(ghostFill, ghostEdge, ghostCounts_.data(), ghostOffsets_.data(), static_cast<int>(ghostCounts_.size()));
+        DebugPasses(fill, edge, drawCounts_, drawOffsets_, drawRanges_);
+
+        rlDisableVertexArray();
+        rlDisableShader();
+        rlEnableDepthMask();
+
+        // The balls: the live one (its camera's answer) in colour, the other filled slots faint; the camera in yellow.
+        lines_.clear();
+        const float arm = 0.02f * static_cast<float>(t.tier->unitRadius);
+        const std::size_t slots = cache_->Slots();
+        for (std::size_t s = 0; s < slots; ++s) {
+            const live125::BallCache::BallView b = cache_->BallOf(static_cast<int>(s));
+            if (!b.used || static_cast<int>(s) == lastSlot_) continue;
+            AppendCross(lines_, Vector3{ static_cast<float>(b.x), static_cast<float>(b.y), static_cast<float>(b.z) }, arm, kFaintDot);
+        }
+        const live125::BallCache::BallView live = cache_->BallOf(lastSlot_);
+        if (live.used) {
+            const Vector3 c{ static_cast<float>(live.x), static_cast<float>(live.y), static_cast<float>(live.z) };
+            AppendBall(lines_, c, static_cast<float>(live.radius), kBallLine);
+            AppendCross(lines_, c, arm, kLitDot);
+        }
+        AppendCross(lines_, eye_, 2.0f * arm, kLitDot);
+        DrawDebugLines168(lines_, viewProj_);
+
+        const std::string slotText = std::to_string(lastSlot_) + " of " + std::to_string(slots);
+        const std::string text = lastHit_ ? "cache: hit (ball " + slotText + ")" : "miss: network ran (ball " + slotText + " filled)";
+        Vector2 at{};
+        const Vector3 rig{ t.tier->target[0], t.tier->target[1], t.tier->target[2] };
+        if (ScreenOfWorld168(viewProj_, rig, at)) DrawDebugLabel168(at, text);
+        rlEnableDepthTest();
+        rlEnableDepthMask();
+        rlEnableBackfaceCulling();
+        rlEnableColorBlend();
+        rlSetBlendMode(RL_BLEND_ALPHA);
+    }
+
+    bool EnsureDebugProgram() {
+        if (debugProgram_ != 0) return true;
+        debugProgram_ = rlLoadShaderProgram(kDebugVertex, kDebugFragment);
+        if (debugProgram_ == 0 || debugProgram_ == rlGetShaderIdDefault()) {
+            debugProgram_ = 0;
+            return false;
+        }
+        debugVp_ = rlGetLocationUniform(debugProgram_, "uVp");
+        debugColour_ = rlGetLocationUniform(debugProgram_, "uColor");
+        return true;
+    }
+
+    /// The groups the live list does not draw, as index runs (ghostCounts_, ghostOffsets_): CPU only, from the list's ranges.
+    void ComplementOf(const TierCase& t) {
+        drawnRanges_.clear();
+        for (int i = 0; i < drawRanges_; ++i) {
+            const auto begin = static_cast<std::uint32_t>(reinterpret_cast<std::uintptr_t>(drawOffsets_[i]) / sizeof(std::uint32_t));
+            drawnRanges_.emplace_back(begin, begin + static_cast<std::uint32_t>(drawCounts_[i]));
+        }
+        std::sort(drawnRanges_.begin(), drawnRanges_.end());
+        ghostCounts_.clear();
+        ghostOffsets_.clear();
+        std::uint32_t runEnd = 0;
+        bool open = false;
+        for (const live125::GroupSpan& g : t.groups) {
+            // Drawn when the last range that starts at or before the group's first index reaches past it.
+            const auto it = std::upper_bound(drawnRanges_.begin(), drawnRanges_.end(), g.firstIndex,
+                                             [](std::uint32_t v, const std::pair<std::uint32_t, std::uint32_t>& r) { return v < r.first; });
+            if (it != drawnRanges_.begin() && g.firstIndex < (it - 1)->second) {
+                open = false;
+                continue;
+            }
+            if (open && g.firstIndex == runEnd) {
+                ghostCounts_.back() += static_cast<int>(g.indexCount);
+            } else {
+                ghostCounts_.push_back(static_cast<int>(g.indexCount));
+                ghostOffsets_.push_back(reinterpret_cast<const void*>(static_cast<std::uintptr_t>(g.firstIndex) * sizeof(std::uint32_t)));
+            }
+            runEnd = g.firstIndex + g.indexCount;
+            open = true;
+        }
+    }
+
+    /// One translucent fill pass and one wire pass of the given index runs, each in its colour.
+    void DebugPasses(const float fill[4], const float edge[4], const int* counts, const void* const* offsets, int ranges) {
+        if (ranges <= 0) return;
+        for (const bool wire : { false, true }) {
+            rlSetUniform(debugColour_, wire ? edge : fill, RL_SHADER_UNIFORM_VEC4, 1);
+            if (wire) rlEnableWireMode();
+            multiDraw_(render::gl::kTriangles, counts, render::gl::kUnsignedInt, offsets, ranges);
+            rlDrawRenderBatchActive();
+            if (wire) rlDisableWireMode();
+        }
+    }
+
     // The arm's miss: the network, the walk and the mask, written into a free (or the least recently used) slot.
     int Miss(TierCase& t, double ex, double ey, double ez) {
         const int s = cache_->Victim();
@@ -581,6 +763,17 @@ private:
     const int* drawCounts_ = nullptr;
     const void* const* drawOffsets_ = nullptr;
     int drawRanges_ = 0;
+
+    // DEBUG VIEW (key G): off by default; the buffers are used only while it is on.
+    bool debugOn_ = false;
+    bool lastHit_ = false; ///< this frame's cache answer
+    int flash_ = 0;        ///< debug frames left of the miss flash
+    unsigned int debugProgram_ = 0;
+    int debugVp_ = -1, debugColour_ = -1;
+    std::vector<int> ghostCounts_;
+    std::vector<const void*> ghostOffsets_;
+    std::vector<std::pair<std::uint32_t, std::uint32_t>> drawnRanges_;
+    std::vector<DebugLine168> lines_;
 
     MultiDrawElementsFn multiDraw_ = nullptr;
     Matrix viewProj_{};

@@ -95,6 +95,26 @@ public:
     /// stall the frame in progress (the app's live panel shows GPU numbers a few frames late, as its timers do).
     [[nodiscard]] VisibilityFrameCounts ReadBackLagged();
 
+    /// DEBUG VIEW (untimed, after Submit; no network, no counters, no read-back): the kept objects' lists drawn again, as a
+    /// translucent fill and as wire edges, each object in \p colourOf(object, wire) (rgba, 0..1). Depth test on, depth
+    /// writes off. False when the GPU refuses the debug program.
+    using ColourFn = std::function<std::array<float, 4>(std::uint32_t object, bool wire)>;
+    [[nodiscard]] bool DrawDebugLists(const ColourFn& colourOf);
+
+    /// One object's facts for the debug view, as of its last Decide: its model, rig and unit (world, from the model), its
+    /// anchor eyes (world; full = filled) and its decision.
+    struct DebugObject171 {
+        Matrix model{};
+        Vector3 rigWorld{};
+        float unit = 1.0f;
+        std::array<Vector3, kAnchors> anchorWorld{};
+        std::array<bool, kAnchors> anchorFull{};
+        Decision decision{};
+    };
+    [[nodiscard]] DebugObject171 DebugOf(std::uint32_t object) const;
+    /// The view-projection of the last Decide (the rlgl matrix the draws use).
+    [[nodiscard]] const Matrix& ViewProjection() const noexcept { return viewProj_; }
+
     /// Kept object ids of the last Decide, ascending.
     [[nodiscard]] const std::vector<std::uint32_t>& Kept() const noexcept { return kept_; }
     /// The decision of object \p object (meaningful for the kept objects of the last Decide).
@@ -116,6 +136,10 @@ private:
     void CopyCountersToRing(std::uint32_t slot);
     VisibilityFrameCounts ReadFrame(std::uint64_t frame);
     void Clear();
+    /// The kept objects' draw loop (their lists, indirect): \p perObject runs after each model matrix is set (the caller's
+    /// program and VAO state are its own).
+    void DrawLists(int modelLoc, const ObjectHook& perObject);
+    [[nodiscard]] bool EnsureDebugProgram();
 
     /// One kept object's list of a frame: its counter word and its part count.
     struct ListRef {
@@ -146,6 +170,8 @@ private:
     std::size_t commandBytes_ = 0;
     unsigned int drawProgram_ = 0;
     int drawVp_ = -1, drawModel_ = -1, drawTint_ = -1, drawEye_ = -1;
+    unsigned int debugProgram_ = 0;                     ///< the debug view's shader (made on first use)
+    int debugVp_ = -1, debugModel_ = -1, debugColour_ = -1;
     Matrix viewProj_{};
     Vector3 eye_{};
     bool loaded_ = false;

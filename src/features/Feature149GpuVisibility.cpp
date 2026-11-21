@@ -4,16 +4,73 @@
 // mode, N the mesh (the interface has no key hook; these keys are read here, in Decide).
 #include "nosp/features/SceneFeature.hpp"
 #include "nosp/features/GpuVisibility149.hpp"
+#include "nosp/features/StoredTable168Io.hpp" // DebugLine168 and the shared debug helpers (winner 168's view)
 
 #include "raylib.h"
+#include "raymath.h"
+#include "rlgl.h"
 
+#include <array>
+#include <cmath>
 #include <cstdio>
 #include <cstdlib>
 #include <string>
+#include <vector>
 
 namespace nosp::features {
 
 namespace {
+
+constexpr float kPi = 3.14159265f;
+constexpr int kFlashFrames = 15;                               // a miss lights the mesh for this many debug frames
+constexpr std::array<float, 3> kGreen{ 0.20f, 0.90f, 0.35f };  // answered from the cache
+constexpr std::array<float, 3> kOrange{ 1.00f, 0.55f, 0.10f }; // worked out fresh (the network ran)
+const Color kFaintDot{ 150, 160, 176, 200 };
+const Color kLitDot{ 255, 220, 40, 255 };
+const Color kZoneLine{ 120, 200, 255, 150 };
+
+/// A small cross (three segments) at \p p, arms \p arm.
+void AppendCross(std::vector<DebugLine168>& lines, Vector3 p, float arm, Color c) {
+    lines.push_back(DebugLine168{ Vector3{ p.x - arm, p.y, p.z }, Vector3{ p.x + arm, p.y, p.z }, c });
+    lines.push_back(DebugLine168{ Vector3{ p.x, p.y - arm, p.z }, Vector3{ p.x, p.y + arm, p.z }, c });
+    lines.push_back(DebugLine168{ Vector3{ p.x, p.y, p.z - arm }, Vector3{ p.x, p.y, p.z + arm }, c });
+}
+
+/// A circle of radius \p radius about \p centre in the plane of the unit vectors \p u and \p v.
+void AppendRing(std::vector<DebugLine168>& lines, Vector3 centre, Vector3 u, Vector3 v, float radius, Color c) {
+    constexpr int kSegments = 24;
+    Vector3 prev = Vector3Add(centre, Vector3Scale(u, radius));
+    for (int s = 1; s <= kSegments; ++s) {
+        const float t = 2.0f * kPi * static_cast<float>(s) / static_cast<float>(kSegments);
+        const Vector3 next = Vector3Add(centre, Vector3Add(Vector3Scale(u, radius * std::cos(t)), Vector3Scale(v, radius * std::sin(t))));
+        lines.push_back(DebugLine168{ prev, next, c });
+        prev = next;
+    }
+}
+
+/// The zone of a stored eye as a cone about the rig: half angle \p halfDeg, cut at the two distance shells either side of
+/// the eye's distance (half a shell is 0.5 / shells octaves, the zone test of the cache), with four rays to the far rim.
+void AppendCone(std::vector<DebugLine168>& lines, Vector3 rig, Vector3 eye, float halfDeg, float shellsPerOctave, Color c) {
+    const Vector3 d = Vector3Subtract(eye, rig);
+    const float dist = Vector3Length(d);
+    if (!(dist > 1.0e-6f)) return;
+    const Vector3 axis = Vector3Scale(d, 1.0f / dist);
+    const Vector3 helper = std::fabs(axis.y) < 0.9f ? Vector3{ 0.0f, 1.0f, 0.0f } : Vector3{ 1.0f, 0.0f, 0.0f };
+    const Vector3 u = Vector3Normalize(Vector3CrossProduct(axis, helper));
+    const Vector3 v = Vector3CrossProduct(axis, u);
+    const float tanHalf = std::tan(halfDeg * kPi / 180.0f);
+    const float half = 0.5f / shellsPerOctave;
+    const float dNear = dist * std::exp2(-half), dFar = dist * std::exp2(half);
+    for (const float dk : { dNear, dFar }) {
+        AppendRing(lines, Vector3Add(rig, Vector3Scale(axis, dk)), u, v, dk * tanHalf, c);
+    }
+    const Vector3 farCentre = Vector3Add(rig, Vector3Scale(axis, dFar));
+    for (int q = 0; q < 4; ++q) {
+        const float t = 0.5f * kPi * static_cast<float>(q);
+        const Vector3 rim = Vector3Add(farCentre, Vector3Add(Vector3Scale(u, dFar * tanHalf * std::cos(t)), Vector3Scale(v, dFar * tanHalf * std::sin(t))));
+        lines.push_back(DebugLine168{ rig, rim, c });
+    }
+}
 
 class GpuVisibilityFeature final : public SceneFeature {
 public:
@@ -91,13 +148,66 @@ public:
         baseline_.groupsDrawn = core_.Parts();
         baseline_.trianglesDrawn = core_.Triangles();
         baseline_.decideUs = 0.0;
+        if (debugOn_) DrawDebug(); // after the timed span: the debug view is never timed
     }
 
     const FrameStats& Stats() const noexcept override { return stats_; }
     const FrameStats* OwnBaselineStats() const noexcept override { return &baseline_; }
     const char* OwnBaselineName() const noexcept override { return "the whole mesh, one draw"; }
 
+    void SetDebugView(bool on) override { debugOn_ = on; }
+    const char* DebugLegend() const noexcept override {
+        return "Green means the picture came from the cache this frame and orange means the network ran (it flashes at the "
+               "moment of a miss); the dots and the cone are the stored eyes of the mode's cache.";
+    }
+
 private:
+    /// DEBUG VIEW: the mesh's list tinted (fill and edges; green from the cache, orange when the network ran), then the stored
+    /// eyes, the zone and the label at the rig. Leaves the state Submit leaves.
+    void DrawDebug() {
+        if (core_.NetworkRanThisFrame()) flash_ = kFlashFrames;
+        // A miss flashes: more opaque while the flash lasts; the colour stays saturated.
+        const float f = static_cast<float>(flash_) / static_cast<float>(kFlashFrames);
+        const bool miss = core_.NetworkRanThisFrame();
+        const std::array<float, 3>& base = miss ? kOrange : kGreen;
+        float fill[4]{ base[0], base[1], base[2], (miss ? 0.42f : 0.30f) + 0.25f * f };
+        float edge[4]{ base[0], base[1], base[2], 0.95f };
+        const bool drawn = core_.DrawDebug(fill, edge);
+        if (flash_ > 0) --flash_;
+        if (!drawn) return;
+
+        const GpuVisibility149::DebugFrame149 d = core_.DebugFrame();
+        lines_.clear();
+        for (int i = 0; i < d.count; ++i) {
+            if (d.full[i]) AppendCross(lines_, d.eyes[i], 0.10f * d.unit, i == d.focus ? kLitDot : kFaintDot);
+        }
+        if (d.zoneDeg > 0.0f && d.focus >= 0 && d.full[d.focus]) {
+            AppendCone(lines_, d.rig, d.eyes[d.focus], 0.5f * d.zoneDeg, d.shellsPerOctave, kZoneLine);
+        }
+        DrawDebugLines168(lines_, d.viewProj);
+
+        std::string text;
+        if (!d.hasCache) {
+            text = "miss: network ran (V1 keeps no cache)";
+        } else if (d.netRan) {
+            text = "miss: network ran";
+        } else if (d.count > 1) {
+            text = "cache: hit (anchor " + std::to_string(d.focus + 1) + " of " + std::to_string(d.count) + ")";
+        } else if (d.zoneDeg > 0.0f) {
+            text = "cache: hit (stored zone)";
+        } else {
+            text = "cache: hit (stored cell)";
+        }
+        Vector2 at{};
+        if (ScreenOfWorld168(d.viewProj, d.rig, at)) DrawDebugLabel168(at, text);
+        rlDisableDepthTest(); // the state Submit leaves
+        rlDisableBackfaceCulling();
+    }
+
+    bool debugOn_ = false;       ///< DEBUG VIEW (key G): off by default
+    int flash_ = 0;              ///< debug frames left of the miss flash
+    std::vector<DebugLine168> lines_;
+
     static const char* ModeTag(GpuVisMode m) {
         switch (m) {
         case GpuVisMode::V1: return "V1";

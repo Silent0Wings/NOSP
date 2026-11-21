@@ -145,6 +145,16 @@ public:
     [[nodiscard]] std::size_t KeptTrianglesOf(int s) const noexcept { return keptTriangles_[static_cast<std::size_t>(s)]; }
     [[nodiscard]] std::size_t Slots() const noexcept { return slots_; }
 
+    /// DEBUG VIEW (read only): a slot's ball (its centre and radius) and whether it is in use.
+    struct BallView {
+        double x = 0.0, y = 0.0, z = 0.0, radius = 0.0;
+        bool used = false;
+    };
+    [[nodiscard]] BallView BallOf(int s) const noexcept {
+        const auto i = static_cast<std::size_t>(s);
+        return BallView{ cx_[i], cy_[i], cz_[i], radius_[i], used_[i] != 0 };
+    }
+
     /// Empties the cache (a new mesh or a new run starts with no slot).
     void Clear() noexcept {
         std::fill(used_.begin(), used_.end(), std::uint8_t{ 0 });

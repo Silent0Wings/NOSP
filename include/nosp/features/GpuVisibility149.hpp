@@ -20,6 +20,7 @@
 #include "nosp/Core.hpp"
 #include "nosp/features/SceneFeature.hpp" // ProgressFn
 
+#include <array>
 #include <cstddef>
 #include <cstdint>
 #include <memory>
@@ -62,6 +63,27 @@ public:
     /// GPU side of the decided frame: the baseline (whole mesh) and the mode, both timed; then the picture is copied to
     /// the framebuffer that is bound (the copy is not timed; every mode pays it alike).
     void Submit();
+
+    /// DEBUG VIEW facts of the decided frame (CPU only, no read-back): whether the network ran, and the mode's stored eyes
+    /// in the world: the one stored eye of V2 (the zone's eye), V3 and V4 (the cell's centre), or the four anchors of 165.
+    struct DebugFrame149 {
+        bool netRan = false;             ///< the network ran this frame (a miss; V1 runs it every frame)
+        bool hasCache = false;           ///< the mode keeps stored answers (V2, V3, V4, 165)
+        int focus = -1;                  ///< the eye that answered (hit) or was stored now (miss); -1 when none
+        int count = 0;                   ///< stored eyes in eyes[0..count)
+        std::array<Vector3, 4> eyes{};   ///< world
+        std::array<bool, 4> full{};      ///< the stored eye is set
+        float zoneDeg = 0.0f;            ///< the zone of the test (a cone of half this angle); 0 for the cell modes
+        float shellsPerOctave = 2.0f;
+        Vector3 rig{};                   ///< the mesh's rig centre, world
+        float unit = 1.0f;
+        Matrix viewProj{};               ///< the view-projection of the frame (the rlgl matrix the list was drawn with)
+    };
+    [[nodiscard]] DebugFrame149 DebugFrame() const;
+    /// DEBUG VIEW (untimed, after Submit, into the bound framebuffer; no read-back): the list the frame drew, drawn again as a
+    /// translucent fill (\p fill, rgba 0..1), then as wire edges (\p edge). Depth test off (the picture is a copy). False when
+    /// the GPU refuses the debug program.
+    [[nodiscard]] bool DrawDebug(const float fill[4], const float edge[4]);
 
     [[nodiscard]] bool NetworkRanThisFrame() const noexcept;
     [[nodiscard]] std::uint64_t NetworkRuns() const noexcept; ///< since the last cache reset (a new view)
