@@ -430,3 +430,6 @@ open points list which rules still have no guard.
   control's own noise is a FAIL, and its summary carries the line 'tie: within the control's noise'.
 - **Winner 175 (2026-11-20).** `175_scene_combined` is graduated and frozen: winners 171 and 169 together in one shaded frame, 30 % faster than the plain
   pipeline; quote it with its limit (an untuned shadow bias, the same for every arm).
+- **Screenshots of every run (owner, 2026-11-21, standing).** Every run that draws anything (quick and full runs of ideas that render, the app, idea tools) takes
+  screenshots while it runs, and the main session looks at them and confirms the picture is right (no black frame, nothing missing, nothing
+  miscoloured, the expected objects drawn) before the run's result is accepted. A result whose pictures were not checked is not accepted.
