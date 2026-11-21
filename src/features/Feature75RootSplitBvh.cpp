@@ -202,7 +202,7 @@ public:
     void Submit() override {
         if (!loaded_ || texture_.id == 0) return;
         UpdateTexture(texture_, pixels_.data());
-        rlDisableDepthTest();
+        rlDisableDepthTest(); // the picture is 2D; restored below
         const int width = rlGetFramebufferWidth();
         const int height = rlGetFramebufferHeight();
         const float side = 0.9f * static_cast<float>(std::min(width, height));
@@ -213,6 +213,7 @@ public:
         DrawTexturePro(texture_, src, dst, Vector2{ 0.0f, 0.0f }, 0.0f, WHITE);
         rlDrawRenderBatchActive(); // flush inside the timed region
         timer_.End();
+        rlEnableDepthTest(); // restore the depth test the mesh features leave on
         stats_.gpuUs = timer_.LastMicroseconds();
     }
 
@@ -281,6 +282,7 @@ private:
     void CheckAgainstWinner() {
         const auto t0 = std::chrono::steady_clock::now();
         std::size_t picksSame = 0, rejectedFlagsDiffer = 0, costSame = 0, sahSame = 0;
+        double sumPicked = 0.0, sumSah = 0.0;
         CountedScratch scratch;
         std::vector<Ray> rays;
         for (std::size_t i = 0; i < inputs_.path.size(); ++i) {
@@ -299,6 +301,8 @@ private:
             const double got = root75::CountedCost(picked, tris_, rays, scratch);
             if (std::fabs(got - expect) <= 1e-6 * std::max(1.0, std::fabs(expect))) ++costSame;
             const double sahGot = root75::CountedCost(trees_.sah, tris_, rays, scratch);
+            sumPicked += got;
+            sumSah += sahGot;
             if (std::fabs(sahGot - inputs_.sah[row]) <= 1e-6 * std::max(1.0, std::fabs(inputs_.sah[row]))) ++sahSame;
         }
         const double seconds = std::chrono::duration<double>(std::chrono::steady_clock::now() - t0).count();
@@ -306,6 +310,8 @@ private:
         std::printf("[NOSP] 75 same answers on %zu held-out views: pick %zu, rejected flag differs %zu, picked counted "
                     "cost %zu, default SAH counted cost %zu (%.2f s)\n",
                     n, picksSame, rejectedFlagsDiffer, costSame, sahSame, seconds);
+        std::printf("[NOSP] 75 counted (not time): picked / default SAH over the %zu held-out views = %.3f (sum ratio)\n",
+                    n, sumSah > 0.0 ? sumPicked / sumSah : 0.0);
     }
 
     Inputs inputs_;
