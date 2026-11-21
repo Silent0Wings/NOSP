@@ -15,10 +15,17 @@
 #include "rlgl.h"
 
 #include <algorithm>
+#include <array>
 #include <chrono>
+#include <condition_variable>
 #include <cstdint>
 #include <cstdio>
+#include <deque>
+#include <map>
+#include <mutex>
+#include <set>
 #include <string>
+#include <thread>
 #include <vector>
 
 namespace nosp::features {
@@ -59,6 +66,7 @@ constexpr double kBarCapPercent = 300.0; ///< bars stop at three times tinybvh's
 
 class StructureChoiceFeature14 final : public SceneFeature {
 public:
+    ~StructureChoiceFeature14() override { StopWorker(); }
     const char* Id() const noexcept override { return "14"; }
     const char* Title() const noexcept override { return "14 per-view structure choice"; }
     const char* Summary() const noexcept override {
@@ -121,8 +129,11 @@ public:
         stats_ = FrameStats{};
         baseline_ = FrameStats{};
         stats_.objectsTotal = baseline_.objectsTotal = 1;
+        for (std::size_t i = 0; i < OwnPathLength(); ++i) pathKeys_.push_back(KeyOf(PathCamera(i)));
+        memoryBytes_ = core_.MemoryUsage() + positionBytes_;
         if (progress) progress("structure choice: ready", 1.0f);
         loaded_ = true;
+        worker_ = std::thread([this] { WorkerLoop(); }); // counting runs here, off the render thread
         std::printf("[NOSP] 14 extra memory: %.1f MB\n", static_cast<double>(ExtraMemoryBytes()) / (1024.0 * 1024.0));
         return true;
     }
@@ -132,18 +143,47 @@ public:
         if (vao_ != 0) rlUnloadVertexArray(vao_);
         if (program_ != 0) rlUnloadShaderProgram(program_);
         positionVbo_ = vao_ = program_ = 0;
+        StopWorker();
         core_ = StructureChoice14{};
+        {
+            std::lock_guard<std::mutex> lock(mu_);
+            cache_.clear();
+            queued_.clear();
+            jobs_.clear();
+        }
+        pathKeys_.clear();
+        shown_ = spatial::StructureViewResult{};
+        status_.clear();
+        started_ = false;
+        cursor_ = 0;
+        nextIndex_ = -1;
         poses_.clear();
         positionBytes_ = 0;
+        memoryBytes_ = 0;
         triangleCount_ = 0;
         loaded_ = false;
     }
 
     bool OwnScene() const noexcept override { return true; }
     std::size_t OwnPathLength() const noexcept override { return poses_.size() / kPathStride14; }
-    bool CameraAt(std::size_t frame, Camera3D& out) const noexcept override {
-        if (frame >= OwnPathLength()) return false;
-        out = poses_[frame * kPathStride14].camera;
+    /// The frame index is not used: the shown view moves on only when the next view's count is ready, so each shown
+    /// view has its counts. The first view is counted before the first frame (at load).
+    bool CameraAt(std::size_t /*frame*/, Camera3D& out) const noexcept override {
+        if (!loaded_ || pathKeys_.empty()) return false;
+        const std::size_t n = pathKeys_.size();
+        if (!started_) {
+            started_ = true;
+            cursor_ = 0;
+            Request(pathKeys_[0], PathCamera(0), 0);
+            std::unique_lock<std::mutex> lock(mu_);
+            done_.wait(lock, [this] { return cache_.count(pathKeys_[0]) != 0; });
+        }
+        const std::size_t next = (cursor_ + 1) % n;
+        Request(pathKeys_[next], PathCamera(next), static_cast<long>(next));
+        nextIndex_ = static_cast<long>(next);
+        Entry ready;
+        if (Find(pathKeys_[next], ready)) cursor_ = next;
+        out = PathCamera(cursor_);
         return true;
     }
 
@@ -152,17 +192,28 @@ public:
 
     /// The bytes this feature keeps beyond the scene: the exported structures, the ray grid and scratch (CPU), and the
     /// bunny's vertex buffer (GPU). The plain pipeline keeps none of these.
-    std::size_t ExtraMemoryBytes() const noexcept override { return core_.MemoryUsage() + positionBytes_; }
+    std::size_t ExtraMemoryBytes() const noexcept override { return memoryBytes_; }
 
     void Decide(const Camera3D& camera, float aspect) override {
         if (!loaded_) return;
         const auto t0 = std::chrono::steady_clock::now();
         viewProj_ = PlainPipeline::ViewProjection(camera, aspect);
         eye_ = camera.position;
-        core_.Evaluate(camera);
+        // Lookup only: the worker does the counting. A view not yet counted shows the last counted one.
+        const CameraKey key = KeyOf(camera);
+        Entry found;
+        const bool ready = Find(key, found);
+        if (ready) {
+            shown_ = found.result;
+            shownCountUs_ = found.countUs;
+            shownIndex_ = found.pathIndex;
+        } else {
+            Request(key, camera, -1); // a free camera's view; path views are requested by CameraAt
+        }
+        // decideUs is the lookup on this (render) thread; the counting time of the shown view is shown separately.
         const double decideUs = std::chrono::duration<double, std::micro>(std::chrono::steady_clock::now() - t0).count();
 
-        const spatial::StructureViewResult& r = core_.Result();
+        const spatial::StructureViewResult& r = shown_;
         const spatial::EntrantCost& pick = r.costs[r.winner];
         const spatial::EntrantCost& base = r.costs[kBaselineId14];
         const bool counted = pick.status == spatial::ExportStatus::Ok && base.status == spatial::ExportStatus::Ok;
@@ -174,9 +225,27 @@ public:
             s->trianglesDrawn = triangleCount_;
         }
         stats_.countedCost = counted ? pick.composite : -1.0;
-        stats_.countedCostName = "traversal cost (counted, 64 x 64 rays, the chosen structure)";
         baseline_.countedCost = counted ? base.composite : -1.0;
-        baseline_.countedCostName = "traversal cost (counted, 64 x 64 rays, tinybvh alone)";
+        const std::size_t n = pathKeys_.size();
+        Entry nextEntry;
+        const bool nextWaiting = nextIndex_ >= 0 && !Find(pathKeys_[static_cast<std::size_t>(nextIndex_)], nextEntry);
+        if (shownIndex_ >= 0) {
+            std::snprintf(nameBuf_, sizeof(nameBuf_),
+                          "traversal cost (counted, 64 x 64 rays, the chosen structure; view %ld of %zu, counted in %.0f ms)",
+                          shownIndex_ + 1, n, shownCountUs_ / 1000.0);
+            std::snprintf(baseNameBuf_, sizeof(baseNameBuf_),
+                          "traversal cost (counted, 64 x 64 rays, tinybvh alone; view %ld of %zu)", shownIndex_ + 1, n);
+            const std::string shownText = "Showing view " + std::to_string(shownIndex_ + 1) + " of " + std::to_string(n);
+            status_ = nextWaiting ? shownText + "; counting view " + std::to_string(nextIndex_ + 1) + "..."
+                                  : shownText + ", counted in " + std::to_string(static_cast<long>(shownCountUs_ / 1000.0)) + " ms";
+        } else {
+            std::snprintf(nameBuf_, sizeof(nameBuf_), "traversal cost (counted, 64 x 64 rays, the chosen structure; free view)");
+            std::snprintf(baseNameBuf_, sizeof(baseNameBuf_), "traversal cost (counted, 64 x 64 rays, tinybvh alone; free view)");
+            status_ = ready ? "Free camera: this view counted in " + std::to_string(static_cast<long>(found.countUs / 1000.0)) + " ms"
+                            : std::string("Free camera: counting this view...");
+        }
+        stats_.countedCostName = nameBuf_;
+        baseline_.countedCostName = baseNameBuf_;
     }
 
     void Submit() override {
@@ -204,7 +273,7 @@ public:
         rlDisableBackfaceCulling();
         DrawOverlay();
         rlDrawRenderBatchActive();
-        rlEnableDepthTest();
+        rlDisableDepthTest(); // 2D (the panel is drawn after this) is not depth-tested; culling off again
         rlDisableBackfaceCulling();
     }
 
@@ -213,7 +282,7 @@ public:
 private:
     /// The per-structure bar list and the pick, in the bottom-right corner of the texture being drawn.
     void DrawOverlay() const {
-        const spatial::StructureViewResult& r = core_.Result();
+        const spatial::StructureViewResult& r = shown_;
         const spatial::EntrantCost& base = r.costs[kBaselineId14];
         if (base.status != spatial::ExportStatus::Ok || base.composite <= 0.0) return;
         const int texW = rlGetFramebufferWidth(); // the texture being drawn (BeginTextureMode sets it)
@@ -225,9 +294,9 @@ private:
         }
         const int rowH = 22;
         const int boxW = 460;
-        const int boxH = 30 + rowH * static_cast<int>(ids.size()) + 56;
+        const int boxH = 30 + rowH * static_cast<int>(ids.size()) + 74;
         const int x0 = std::max(10, texW - boxW - 20);
-        const int y0 = std::max(10, texH - boxH - 60);
+        const int y0 = std::max(10, texH - boxH - 20);
         DrawRectangle(x0, y0, std::min(boxW, texW - x0 - 10), boxH, Color{ 0, 0, 0, 170 });
 
         int y = y0 + 8;
@@ -260,15 +329,102 @@ private:
         }
         y += 22;
         DrawText("In-sample on the winner's views. Bars are capped at 300 %.", x0 + 10, y, 14, kRowColor);
+        y += 18;
+        DrawText(status_.c_str(), x0 + 10, y, 14, kRowColor);
     }
 
-    StructureChoice14 core_;
+    /// Camera -> counted result: each view is counted once (seven structures, 4096 rays each), by the worker.
+    using CameraKey = std::array<float, 10>;
+    static constexpr std::size_t kCacheLimit = 4096;
+    static CameraKey KeyOf(const Camera3D& c) {
+        return CameraKey{ c.position.x, c.position.y, c.position.z, c.target.x, c.target.y, c.target.z,
+                          c.up.x, c.up.y, c.up.z, c.fovy };
+    }
+    struct Entry {
+        spatial::StructureViewResult result{};
+        double countUs = 0.0; ///< the counting time of this view (on the worker)
+        long pathIndex = -1;  ///< index on the path, -1 for a free camera
+    };
+    struct Job {
+        CameraKey key{};
+        Camera3D camera{};
+        long pathIndex = -1;
+    };
+    Camera3D PathCamera(std::size_t i) const { return poses_[i * kPathStride14].camera; }
+
+    /// Queue a view to be counted (no-op when counted or queued). Called on the render thread.
+    void Request(const CameraKey& key, const Camera3D& camera, long pathIndex) const {
+        std::lock_guard<std::mutex> lock(mu_);
+        if (cache_.size() >= kCacheLimit || cache_.count(key) != 0 || queued_.count(key) != 0) return;
+        queued_.insert(key);
+        jobs_.push_back(Job{ key, camera, pathIndex });
+        cv_.notify_one();
+    }
+    bool Find(const CameraKey& key, Entry& out) const {
+        std::lock_guard<std::mutex> lock(mu_);
+        const auto it = cache_.find(key);
+        if (it == cache_.end()) return false;
+        out = it->second;
+        return true;
+    }
+    /// The worker: counts the queued views one at a time on its own thread (no GL calls here).
+    void WorkerLoop() {
+        std::unique_lock<std::mutex> lock(mu_);
+        for (;;) {
+            cv_.wait(lock, [this] { return stop_ || !jobs_.empty(); });
+            if (stop_) return;
+            const Job job = jobs_.front();
+            jobs_.pop_front();
+            lock.unlock();
+            const auto t0 = std::chrono::steady_clock::now();
+            core_.Evaluate(job.camera);
+            Entry e;
+            e.result = core_.Result();
+            e.countUs = std::chrono::duration<double, std::micro>(std::chrono::steady_clock::now() - t0).count();
+            e.pathIndex = job.pathIndex;
+            lock.lock();
+            if (cache_.size() < kCacheLimit) cache_.emplace(job.key, e);
+            queued_.erase(job.key);
+            done_.notify_all();
+        }
+    }
+    void StopWorker() {
+        {
+            std::lock_guard<std::mutex> lock(mu_);
+            stop_ = true;
+        }
+        cv_.notify_all();
+        if (worker_.joinable()) worker_.join();
+        std::lock_guard<std::mutex> lock(mu_);
+        stop_ = false;
+    }
+
+    StructureChoice14 core_;                ///< used by the worker only (built at load, before the worker starts)
+    spatial::StructureViewResult shown_{};  ///< the view on screen: the last counted one
+    double shownCountUs_ = 0.0;
+    long shownIndex_ = -1;
+    mutable long nextIndex_ = -1;                   ///< the next path view being counted
+    mutable std::mutex mu_;
+    mutable std::condition_variable cv_;    ///< wakes the worker
+    mutable std::condition_variable done_;  ///< wakes CameraAt while the first view is counted
+    mutable std::deque<Job> jobs_;
+    mutable std::set<CameraKey> queued_;
+    mutable std::map<CameraKey, Entry> cache_;
+    bool stop_ = false;                     ///< guarded by mu_
+    std::thread worker_;
+    std::vector<CameraKey> pathKeys_;
+    mutable bool started_ = false;          ///< CameraAt state (render thread)
+    mutable std::size_t cursor_ = 0;        ///< the path view shown (render thread)
+    std::string status_;
+    char nameBuf_[200] = {};
+    char baseNameBuf_[200] = {};
     std::vector<camera::OrbitPose> poses_;
     FrameStats stats_{};
     FrameStats baseline_{};
     Matrix viewProj_{};
     Vector3 eye_{};
     render::gl::GpuTimer timer_;
+    std::size_t memoryBytes_ = 0;
 
     unsigned int program_ = 0, vao_ = 0, positionVbo_ = 0;
     int vpLoc_ = -1, eyeLoc_ = -1;
