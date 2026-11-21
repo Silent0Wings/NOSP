@@ -24,7 +24,7 @@ Decided by `GateSpec`: **every** `network`, minimum 1 unit(s).
 
 Baseline: the every-frame network's own answer on the same held-out views.
 
-Note: Declared 2026-11-15 (owner_decisions items 39 and 40: any-view-keeps buckets for masks, CI over whole directions, no camera-path part); coded and audited, not built or run; three gaps end it INCOMPLETE (timing inputs, mask timing, mask CI); INCOMPLETE 2026-11-17 (full run, hardware record VALID): numbers unknown (owner_decisions item 85); audit (item 86): with the A/A set aside FAIL 1/3 (idea 100 2.1 % slower, idea 106 1.2 % slower than the network); DROP, no re-run.
+Note: Declared 2026-11-15 (owner_decisions items 39 and 40: any-view-keeps buckets for masks, CI over whole directions, no camera-path part); coded and audited, not built or run; three gaps end it INCOMPLETE (timing inputs, mask timing, mask CI); INCOMPLETE 2026-11-17 (full run, hardware record VALID): the verdict detail names the A/A misses (for example idea100/T100k_1/seed1337, A/A ratio 0.98833, outside 1 +- 0.0025; owner_decisions item 85); audit reading (owner_decisions item 86, not a verdict): with the A/A set aside FAIL 1/3 (idea 100 2.1 % slower, idea 106 1.2 % slower than the network); DROP, no re-run.
 
 - **Folder:** [`playground/132_bucket_answer_table/`](./)
 - **Flow:** [`scripts/run_flow.py`](./scripts/run_flow.py)

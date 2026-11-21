@@ -34,7 +34,7 @@ All ideas: [`doc/ideas/README.md`](../../doc/ideas/README.md)
 
 <!-- idea-card:end -->
 
-**Status:** built, not run. No flow, tool or test has been executed for this idea yet.
+**Status:** INCOMPLETE (full run 2026-11-11; `playground/_output/92_gpu_draw_batched/full/verdict.json`). The card above is generated from that verdict.
 
 Plan: `.ignore/implementation/plan_gpu_draw_batched.md` (gate declared 2026-11-11, owner round 41, before any code or run).
 

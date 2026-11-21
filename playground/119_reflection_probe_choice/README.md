@@ -23,7 +23,7 @@ Decided by `GateSpec`: **every** `tier`, minimum 3 unit(s).
 
 Baseline: the best constant probe (one probe sample per fragment, the probe with the lowest total training-label error), rendered in the same views against the same ground-truth reflection; the nearest-to-camera probe and the blend baseline are reported beside it.
 
-Note: PROPOSED 2026-11-13, not declared; coded by haiku workers, not built or run (owner's request of 2026-11-13). PASS 2026-11-15 (full run, hardware record VALID), earned (no unearned mark): image quality, learned probe choice / best constant probe (pooled, worst seed) 0.8968 (CI upper 0.9325) at T100k, 0.8554 (0.9038) at T250k, 0.9003 (0.9428) at T500k, i.e. 10-14 % lower image error; reported: 23-28 % lower than the nearest-to-camera probe and 37-41 % lower than the blend baseline (36.7, 41.1, 38.7 %), at the same GPU time (learned / blend 0.9999-1.0003); A/A (determinism) 1.0000.
+Note: Coded by haiku workers at the owner's request of 2026-11-13; the PROPOSED mark is removed (owner_decisions items 1 and 49). PASS 2026-11-15 (full run, hardware record VALID), earned (no unearned mark): image quality, learned probe choice / best constant probe (pooled, worst seed) 0.8968 (CI upper 0.9325) at T100k, 0.8554 (0.9038) at T250k, 0.9003 (0.9428) at T500k, i.e. 10-14 % lower image error; reported: 23-28 % lower than the nearest-to-camera probe and 37-41 % lower than the blend baseline (36.7, 41.1, 38.7 %), at the same GPU time (learned / blend 0.9999-1.0003); A/A (determinism) 1.0000.
 
 - **Folder:** [`playground/119_reflection_probe_choice/`](./)
 - **Flow:** [`scripts/run_flow.py`](./scripts/run_flow.py)
