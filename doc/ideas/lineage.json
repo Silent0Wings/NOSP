@@ -2214,7 +2214,6 @@
    "backlog": [
     "occlusion-live-onion-cache"
    ],
-   "fail_class": "implementation",
    "children": [
     "122_occlusion_pooled_masks_async",
     "125_occlusion_live_cache_rebuilt"
@@ -2308,7 +2307,7 @@
    "backlog": [
     "occlusion-ray-subtree-skip"
    ],
-   "fail_class": "model",
+   "fail_class": "idea",
    "children": [
     "115_gameplay_ray_skip"
    ]
@@ -2857,6 +2856,7 @@
    "backlog": [
     "hdc-offset-nonparametric"
    ],
+   "fail_class": "model",
    "children": []
   },
   {
@@ -2929,7 +2929,7 @@
    "backlog": [
     "bucket-answer-table"
    ],
-   "fail_class": "measurement",
+   "fail_class": "implementation",
    "children": [
     "145_table_vs_live_occlusion"
    ]
@@ -5141,10 +5141,10 @@
  "fail_class_counts": {
   "failed": 102,
   "by_class": {
-   "idea": 13,
+   "idea": 14,
    "model": 5,
    "implementation": 3,
-   "measurement": 4,
+   "measurement": 3,
    "gate_rule": 1,
    "invalid": 0
   },
