@@ -11,7 +11,7 @@ will happen. The marker `[->current<-]` shows where the session is. Updated at e
 Status: `[ ]` waiting, `[~]` running, `[x]` done, `[!]` stopped, `(todo: ...)` = the todo.md id; `(todo: pending)` = the
 todo.md entry is still to be written at the next pause.
 
-Last update: 2026-11-21 13:47 by the machine's clock (running: the integrity speed fix, the GUI category tabs, the batch-2 survey.)
+Last update: 2026-11-21 14:53 by the machine's clock (integrity limit per idea (item 238); batch 2: integration worker next.)
 
 ## 1. Running now
 
@@ -84,7 +84,7 @@ Last update: 2026-11-21 13:47 by the machine's clock (running: the integrity spe
 ### BATCH 2 2026-11-21: the remaining 19 winners in the app (todo: app-runnable-winners-b2)
 - [~] survey of the 19 winners (todo: b2-survey)
 - [ ] plan for the owner's OK (todo: b2-plan)
-- [~] integrity speed test 181 s vs 30 s: find the cause (todo: integrity-perf-slowdown) (worker running 2026-11-21)
+- [x] integrity speed test 181 s vs 30 s: find the cause (todo: integrity-perf-slowdown) (worker running 2026-11-21) DONE 14:53 (item 238)
 ### TEX BOOK 2026-11-21 (owner): ideas book, 10 Haiku writers (todo: tex-ideas-book)
 - [x] winners 09..75 (8 ideas, group W1) (todo: tex-winners-w1) DONE 09:57 (item 235)
 - [x] winners 81..160 (8, W2) (todo: tex-winners-w2) DONE 09:57 (item 235)
