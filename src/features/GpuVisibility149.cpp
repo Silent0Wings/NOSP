@@ -604,6 +604,23 @@ void main() {
 }
 )GLSL";
 
+// The debug view's shaders (GpuVisibility149::DrawDebug): one colour per draw from uColor; no light.
+constexpr const char* kDebugVertex = R"GLSL(#version 430
+layout(location = 0) in vec3 aPos;
+uniform mat4 uVp;
+void main() {
+    gl_Position = uVp * vec4(aPos, 1.0);
+}
+)GLSL";
+
+constexpr const char* kDebugFragment = R"GLSL(#version 430
+uniform vec4 uColor;
+out vec4 fragColor;
+void main() {
+    fragColor = uColor;
+}
+)GLSL";
+
 // The picture copy: one full-screen triangle into the bound framebuffer.
 constexpr const char* kBlitVertex = R"GLSL(#version 430
 out vec2 vUv;
@@ -908,6 +925,8 @@ struct GpuVisibility149::Impl {
     unsigned int drawProg = 0, copyProg = 0, blitProg = 0, pyrProg = 0, blitVao = 0, pyr = 0;
     unsigned int fbo = 0, colour = 0, depth = 0, baseFbo = 0, baseColour = 0, baseDepth = 0;
     int drawVp = -1, drawEye = -1, drawTint = -1, copyWords = -1, pyrSrcLod = -1;
+    unsigned int debugProg = 0; // DEBUG VIEW: the overlay's shader, made on first use
+    int debugVp = -1, debugColour = -1;
     std::map<std::string, CullProg> cullPrograms;
     unsigned int calibQuery = 0;
     render::gl::GpuTimer timer, baseTimer;
@@ -1086,6 +1105,22 @@ struct GpuVisibility149::Impl {
     [[nodiscard]] float Margin(const CamState& c) const {
         const float focal = std::min(c.proj[0] * static_cast<float>(kWidth), c.proj[5] * static_cast<float>(kHeight)) * 0.5f;
         return kSnapPx / focal;
+    }
+
+    /// The caller's bound framebuffer and viewport: saved before this feature binds its own targets, restored after.
+    struct CallerTarget {
+        int fb = 0;
+        int vp[4] = { 0, 0, 0, 0 };
+    };
+    CallerTarget SaveCaller() const {
+        CallerTarget c;
+        Raw().getIntegerv(kGlFramebufferBinding, &c.fb);
+        Raw().getIntegerv(kGlViewport, c.vp);
+        return c;
+    }
+    static void RestoreCaller(const CallerTarget& c) {
+        rlEnableFramebuffer(static_cast<unsigned int>(c.fb));
+        rlViewport(c.vp[0], c.vp[1], c.vp[2], c.vp[3]);
     }
 
     void BindFrame(unsigned int target) const {
@@ -1276,6 +1311,7 @@ struct GpuVisibility149::Impl {
     /// Untimed: V4's cache and stats cleared, the whole mesh drawn at this frame's camera, the pyramid built from it.
     void Prime() {
         if (!loaded) return;
+        const CallerTarget caller = SaveCaller();
         const std::vector<std::uint32_t> zeros(cacheBytes / 4 + 8, 0u);
         rlUpdateShaderBuffer(cacheBuf, zeros.data(), static_cast<unsigned int>(cacheBytes), 0);
         rlUpdateShaderBuffer(statsBuf, zeros.data(), 32, 0);
@@ -1283,12 +1319,14 @@ struct GpuVisibility149::Impl {
         ClearTarget();
         DrawWhole(cur);
         BuildPyramid();
+        RestoreCaller(caller);
         needPrime = false;
     }
 
     /// V4's cost gate (the winner's CalibrateV4): the miss frame with the network against the miss frame with the
     /// pyramid, each timed on the GPU over a 64-frame path of misses, 4 repeats (the first is dropped).
     void Calibrate() {
+        const CallerTarget caller = SaveCaller();
         for (int m = 1; m >= 0; --m) {
             double best = 0.0;
             for (int rep = 0; rep < 4; ++rep) {
@@ -1318,6 +1356,7 @@ struct GpuVisibility149::Impl {
         }
         v4Miss = calibModelNs <= calibExactNs ? 1 : 0;
         ResetCaches();
+        RestoreCaller(caller);
     }
 
     /// The panel's counts of the frame a few submits back (the GPU has finished it).
@@ -1341,6 +1380,51 @@ struct GpuVisibility149::Impl {
         trianglesLagged = triangles;
     }
 
+    /// DEBUG VIEW: the list the frame drew (the same indirect draw as DrawList), drawn again as a translucent fill, then as
+    /// wire edges. Reads nothing back; the counts and the lists are the ones the frame's picture used.
+    bool DebugDraw(const float fill[4], const float edge[4]) {
+        if (debugProg == 0) {
+            debugProg = rlLoadShaderProgram(kDebugVertex, kDebugFragment);
+            if (debugProg == 0 || debugProg == rlGetShaderIdDefault()) {
+                debugProg = 0;
+                return false;
+            }
+            debugVp = rlGetLocationUniform(debugProg, "uVp");
+            debugColour = rlGetLocationUniform(debugProg, "uColor");
+        }
+        rlDrawRenderBatchActive();
+        rlEnableColorBlend();
+        rlSetBlendMode(RL_BLEND_ALPHA);
+        rlDisableDepthTest(); // the picture is a copy: there is no depth to test against
+        rlDisableDepthMask();
+        rlDisableBackfaceCulling();
+        rlEnableShader(debugProg);
+        Matrix vp;
+        ToRlMatrix(cur.vp, vp);
+        rlSetUniformMatrix(debugVp, vp);
+        rlEnableVertexArray(vao);
+        for (const bool wire : { false, true }) {
+            rlSetUniform(debugColour, wire ? edge : fill, RL_SHADER_UNIFORM_VEC4, 1);
+            if (wire) rlEnableWireMode();
+            render::gl::api.BindBuffer(render::gl::kIndirectBuffer, cmdBuf);
+            render::gl::api.BindBuffer(render::gl::kParameterBuffer, counterBuf);
+            const std::size_t firstCommand = std::size_t{ d.listSlot } * partsCount;
+            render::gl::api.MultiDrawElementsIndirectCount(render::gl::kTriangles, render::gl::kUnsignedInt,
+                                                           reinterpret_cast<const void*>(std::size_t{ kCmdBytes } * firstCommand),
+                                                           static_cast<std::ptrdiff_t>(4) * d.listSlot, static_cast<int>(partsCount),
+                                                           static_cast<int>(kCmdBytes));
+            render::gl::api.BindBuffer(render::gl::kIndirectBuffer, 0);
+            render::gl::api.BindBuffer(render::gl::kParameterBuffer, 0);
+            rlDrawRenderBatchActive();
+            if (wire) rlDisableWireMode();
+        }
+        rlDisableVertexArray();
+        rlDisableShader();
+        rlEnableDepthMask();
+        rlDisableBackfaceCulling(); // Submit leaves culling and depth test off after its copy
+        return true;
+    }
+
     void Unload() {
         ReleaseMesh();
         cpu = MeshCpu{};
@@ -1355,6 +1439,8 @@ struct GpuVisibility149::Impl {
         if (blitProg != 0) rlUnloadShaderProgram(blitProg);
         if (copyProg != 0) rlUnloadShaderProgram(copyProg);
         if (pyrProg != 0) rlUnloadShaderProgram(pyrProg);
+        if (debugProg != 0) rlUnloadShaderProgram(debugProg);
+        debugProg = 0;
         for (auto& kv : cullPrograms) rlUnloadShaderProgram(kv.second.id);
         if (blitVao != 0) rlUnloadVertexArray(blitVao);
         for (unsigned int fb : { fbo, baseFbo }) {
@@ -1540,12 +1626,10 @@ void GpuVisibility149::Decide(const Camera3D& camera, float aspect) {
 void GpuVisibility149::Submit() {
     Impl& s = *impl_;
     if (!s.loaded) return;
+    // The caller's framebuffer and viewport, read before anything here changes them (Prime included) and restored
+    // after the picture is copied to them.
+    const Impl::CallerTarget caller = s.SaveCaller();
     if (s.needPrime) s.Prime();
-    // The caller's framebuffer and viewport, restored after the picture is copied to it.
-    int callerFb = 0;
-    int vp[4] = { 0, 0, static_cast<int>(kWidth), static_cast<int>(kHeight) };
-    Raw().getIntegerv(kGlFramebufferBinding, &callerFb);
-    Raw().getIntegerv(kGlViewport, vp);
     rlDrawRenderBatchActive();
 
     // The baseline: the whole mesh in one draw, timed in the same frame (its own framebuffer).
@@ -1563,8 +1647,7 @@ void GpuVisibility149::Submit() {
     s.ReadLagged();
 
     // The picture into the bound framebuffer (outside the timed query: every mode pays it alike).
-    rlEnableFramebuffer(static_cast<unsigned int>(callerFb));
-    rlViewport(vp[0], vp[1], vp[2], vp[3]);
+    s.RestoreCaller(caller);
     rlDisableDepthTest();
     rlDisableBackfaceCulling();
     rlEnableShader(s.blitProg);
@@ -1578,6 +1661,59 @@ void GpuVisibility149::Submit() {
 
     s.lastGpuUs = s.timer.LastMicroseconds();
     s.lastBaseUs = s.baseTimer.LastMicroseconds();
+}
+
+GpuVisibility149::DebugFrame149 GpuVisibility149::DebugFrame() const {
+    const Impl& s = *impl_;
+    DebugFrame149 f;
+    if (!s.loaded) return f;
+    const auto toRl = [](Vec3 v) { return Vector3{ v.x, v.y, v.z }; };
+    Impl::ToRlMatrix(s.cur.vp, f.viewProj);
+    f.netRan = s.netRanFrame;
+    f.rig = toRl(s.cpu.rig);
+    f.unit = s.cpu.unit;
+    f.shellsPerOctave = kShells;
+    const ZoneParams winnerZone{ kZoneWinner, kShells };
+    switch (s.mode) {
+    case GpuVisMode::V1:
+        break; // no cache: the network runs every frame
+    case GpuVisMode::V2:
+        f.hasCache = true;
+        f.count = 1;
+        f.eyes[0] = toRl(s.lastEye);
+        f.full[0] = s.haveLast;
+        f.focus = 0;
+        f.zoneDeg = kZoneWinner;
+        break;
+    case GpuVisMode::V3:
+    case GpuVisMode::V4: {
+        // The cell of the frame: its stored answer's eye is the cell centre (the cell's own zone, not a cone).
+        const std::uint32_t slot = s.mode == GpuVisMode::V3 ? s.d.listSlot : s.d.cacheSlot;
+        f.hasCache = true;
+        f.count = 1;
+        f.full[0] = s.slotFull[slot] != 0;
+        if (f.full[0]) f.eyes[0] = toRl(ZoneCentreEye(s.slotKey[slot], s.cpu.rig, s.cpu.unit, winnerZone));
+        f.focus = 0;
+        break;
+    }
+    case GpuVisMode::Onion165:
+        f.hasCache = true;
+        f.count = kOnionAnchors;
+        for (int k = 0; k < kOnionAnchors; ++k) {
+            f.eyes[k] = toRl(s.anchorEye[k]);
+            f.full[k] = s.anchorFull[k] != 0;
+        }
+        f.focus = static_cast<int>(s.d.listSlot);
+        f.zoneDeg = kZoneOnion;
+        break;
+    }
+    return f;
+}
+
+bool GpuVisibility149::DrawDebug(const float fill[4], const float edge[4]) {
+    Impl& s = *impl_;
+    if (!s.loaded) return false;
+    return s.DebugDraw(fill, edge);
 }
 
 bool GpuVisibility149::NetworkRanThisFrame() const noexcept { return impl_->netRanFrame; }

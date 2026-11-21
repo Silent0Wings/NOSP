@@ -359,6 +359,24 @@ void main() {
 }
 )GLSL";
 
+// The debug view's shaders (DrawDebugLists): one colour per draw from uColor; no light.
+constexpr const char* kDebugVertex = R"GLSL(#version 430
+layout(location = 0) in vec3 aPos;
+uniform mat4 uVp;
+uniform mat4 uModel;
+void main() {
+    gl_Position = uVp * uModel * vec4(aPos, 1.0);
+}
+)GLSL";
+
+constexpr const char* kDebugFragment = R"GLSL(#version 430
+uniform vec4 uColor;
+out vec4 fragColor;
+void main() {
+    fragColor = uColor;
+}
+)GLSL";
+
 // One tint per mesh (nine meshes; repeats past nine), as the plain pipeline.
 constexpr float kTints[9][3] = {
     { 0.90f, 0.62f, 0.40f }, { 0.55f, 0.75f, 0.95f }, { 0.65f, 0.88f, 0.55f },
@@ -580,6 +598,7 @@ void VisibilityCache171::Clear() {
         if (p.second->id != 0) rlUnloadShaderProgram(p.second->id);
     }
     if (drawProgram_ != 0) rlUnloadShaderProgram(drawProgram_);
+    if (debugProgram_ != 0) rlUnloadShaderProgram(debugProgram_);
     if (copyProgram_ != 0) rlUnloadShaderProgram(copyProgram_);
     if (commandBuffer_ != 0) rlUnloadShaderBuffer(commandBuffer_);
     if (counterBuffer_ != 0) rlUnloadShaderBuffer(counterBuffer_);
@@ -602,6 +621,8 @@ void VisibilityCache171::Clear() {
     counterBuffer_ = commandBuffer_ = drawProgram_ = 0;
     counterBytes_ = commandBytes_ = 0;
     drawVp_ = drawModel_ = drawTint_ = drawEye_ = -1;
+    debugProgram_ = 0;
+    debugVp_ = debugModel_ = debugColour_ = -1;
     loaded_ = false;
 }
 
@@ -906,28 +927,85 @@ void VisibilityCache171::SubmitWith(const DrawProgram& program, const DrawHook& 
         rlEnableShader(program.program);
         rlSetUniformMatrix(program.viewProj, viewProj_);
         if (bind) bind();
-        using namespace render::gl;
-        for (const std::uint32_t k : kept_) {
-            const Object& o = *objects_[k];
-            const Mesh& m = *meshes_[o.mesh];
-            rlSetUniformMatrix(program.model, placed_[k].model);
-            if (perObject) perObject(k);
-            rlEnableVertexArray(m.vao);
-            api.BindBuffer(kIndirectBuffer, commandBuffer_);
-            api.BindBuffer(kParameterBuffer, counterBuffer_);
-            const std::uint32_t listSlot = decisions_[k].slot;
-            const std::size_t firstCommand = o.listBase + std::size_t{ listSlot } * m.parts;
-            api.MultiDrawElementsIndirectCount(kTriangles, kUnsignedInt, reinterpret_cast<const void*>(std::size_t{ kCommandBytes } * firstCommand),
-                                               static_cast<GLintptr>(4) * (o.counterBase + listSlot), static_cast<GLsizei>(m.parts),
-                                               static_cast<GLsizei>(kCommandBytes));
-        }
-        api.BindBuffer(kIndirectBuffer, 0);
-        api.BindBuffer(kParameterBuffer, 0);
+        DrawLists(program.model, perObject);
         rlDisableVertexArray();
         rlDisableShader();
     }
     CopyCountersToRing(slot);
     ++submitted_;
+}
+
+void VisibilityCache171::DrawLists(int modelLoc, const ObjectHook& perObject) {
+    using namespace render::gl;
+    for (const std::uint32_t k : kept_) {
+        const Object& o = *objects_[k];
+        const Mesh& m = *meshes_[o.mesh];
+        rlSetUniformMatrix(modelLoc, placed_[k].model);
+        if (perObject) perObject(k);
+        rlEnableVertexArray(m.vao);
+        api.BindBuffer(kIndirectBuffer, commandBuffer_);
+        api.BindBuffer(kParameterBuffer, counterBuffer_);
+        const std::uint32_t listSlot = decisions_[k].slot;
+        const std::size_t firstCommand = o.listBase + std::size_t{ listSlot } * m.parts;
+        api.MultiDrawElementsIndirectCount(kTriangles, kUnsignedInt, reinterpret_cast<const void*>(std::size_t{ kCommandBytes } * firstCommand),
+                                           static_cast<GLintptr>(4) * (o.counterBase + listSlot), static_cast<GLsizei>(m.parts),
+                                           static_cast<GLsizei>(kCommandBytes));
+    }
+    api.BindBuffer(kIndirectBuffer, 0);
+    api.BindBuffer(kParameterBuffer, 0);
+}
+
+bool VisibilityCache171::EnsureDebugProgram() {
+    if (debugProgram_ != 0) return true;
+    debugProgram_ = rlLoadShaderProgram(kDebugVertex, kDebugFragment);
+    if (debugProgram_ == 0 || debugProgram_ == rlGetShaderIdDefault()) {
+        debugProgram_ = 0;
+        return false;
+    }
+    debugVp_ = rlGetLocationUniform(debugProgram_, "uVp");
+    debugModel_ = rlGetLocationUniform(debugProgram_, "uModel");
+    debugColour_ = rlGetLocationUniform(debugProgram_, "uColor");
+    return true;
+}
+
+bool VisibilityCache171::DrawDebugLists(const ColourFn& colourOf) {
+    if (!loaded_ || kept_.empty() || !EnsureDebugProgram()) return false;
+    rlDrawRenderBatchActive(); // the picture's own draws first
+    rlEnableColorBlend();
+    rlSetBlendMode(RL_BLEND_ALPHA);
+    rlEnableDepthTest();
+    rlDisableDepthMask();
+    rlEnableBackfaceCulling();
+    for (const bool wire : { false, true }) {
+        rlEnableShader(debugProgram_);
+        rlSetUniformMatrix(debugVp_, viewProj_);
+        if (wire) rlEnableWireMode();
+        DrawLists(debugModel_, [this, &colourOf, wire](std::uint32_t k) {
+            const std::array<float, 4> c = colourOf(k, wire);
+            rlSetUniform(debugColour_, c.data(), RL_SHADER_UNIFORM_VEC4, 1);
+        });
+        rlDrawRenderBatchActive();
+        if (wire) rlDisableWireMode();
+        rlDisableVertexArray();
+        rlDisableShader();
+    }
+    rlEnableDepthMask();
+    return true;
+}
+
+VisibilityCache171::DebugObject171 VisibilityCache171::DebugOf(std::uint32_t k) const {
+    DebugObject171 d;
+    const Object& o = *objects_[k];
+    const Mesh& m = *meshes_[o.mesh];
+    d.model = placed_[k].model;
+    d.unit = m.unit;
+    d.rigWorld = Vector3Transform(Vector3{ m.rig.x, m.rig.y, m.rig.z }, d.model);
+    for (std::uint32_t s = 0; s < kAnchors; ++s) {
+        d.anchorFull[s] = o.anchorFull[s] != 0;
+        d.anchorWorld[s] = Vector3Transform(Vector3{ o.anchorEye[s].x, o.anchorEye[s].y, o.anchorEye[s].z }, d.model);
+    }
+    d.decision = decisions_[k];
+    return d;
 }
 
 VisibilityFrameCounts VisibilityCache171::ReadFrame(std::uint64_t frame) {
