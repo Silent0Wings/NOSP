@@ -3795,7 +3795,7 @@
    "parent_source": "root",
    "parents": [],
    "builds_on": [],
-   "status": "not run",
+   "status": "PASS",
    "plans": [
     "plan_scene_combined.md"
    ],

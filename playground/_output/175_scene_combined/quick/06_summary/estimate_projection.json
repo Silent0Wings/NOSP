@@ -1,0 +1,13 @@
+{
+ "tool_sha256": "7831381190da68436fe7fe172717b956d0599ef7b21d58b35c820f195fe77868",
+ "minutes_unshrunk": 49.0,
+ "per_size_minutes": {
+  "S10": 10.7,
+  "S40": 14.8,
+  "S160": 23.4
+ },
+ "runs": 81,
+ "rounds": 20,
+ "fixed_s_per_run": 15.098,
+ "from": "this quick run's rates at S10 and its measured fixed cost per run, scaled by triangles (rough)"
+}

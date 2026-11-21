@@ -1,0 +1,4 @@
+[x149] renderer: NVIDIA GeForce RTX 3080 Laptop GPU/PCIe/SSE2 (GL 4.3)
+[x149] frame: 10 objects, 2258561 triangles, 9 meshes, sun map 4096, camera 1024
+FRAME_MS setup=13137.3 rounds=8197.6 stats=327.2
+[x149] wrote C:\Users\Gica\Github_Clones\NOSP-\playground\_output\175_scene_combined\full\04_timing\runs\S10_slow_slow_6_seed1337.csv and C:\Users\Gica\Github_Clones\NOSP-\playground\_output\175_scene_combined\full\04_timing\runs\S10_slow_slow_6_seed1337.stats.csv

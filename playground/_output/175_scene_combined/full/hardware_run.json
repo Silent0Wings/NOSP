@@ -1,0 +1,1347 @@
+{
+  "command": [
+    "cmd",
+    "/c",
+    "call",
+    "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\175_scene_combined\\run_all.bat"
+  ],
+  "started_utc": "2026-11-21T02:21:48+00:00",
+  "record_only": true,
+  "load_limit_pct": 8.0,
+  "load_sampler": "powershell",
+  "facts_before": {
+    "cpu": "AMD Ryzen 9 5900HS with Radeon Graphics",
+    "cores": 8,
+    "threads": 16,
+    "ram_gb": 31.4,
+    "os": "Microsoft Windows 11 Pro 10.0.26200",
+    "gpus": [
+      {
+        "name": "Meta Virtual Monitor",
+        "driver": "11.1.45.729"
+      },
+      {
+        "name": "NVIDIA GeForce RTX 3080 Laptop GPU",
+        "driver": "32.0.16.1088"
+      },
+      {
+        "name": "AMD Radeon(TM) Graphics",
+        "driver": "31.0.21924.61"
+      }
+    ],
+    "battery_status": 2,
+    "power_plan": "Turbo",
+    "cpu_perf_pct": 132.2,
+    "cpu_temp_c": null,
+    "nvidia": {
+      "name": "NVIDIA GeForce RTX 3080 Laptop GPU",
+      "pstate": "P0",
+      "temp_c": "34",
+      "clock_mhz": "1245 MHz",
+      "clock_max_mhz": "2100 MHz",
+      "event_reasons": "0x0000000000000001",
+      "slowdown": []
+    },
+    "load": {
+      "utc": "2026-11-21T02:21:48Z",
+      "foreign_pct": 0.3,
+      "top": [
+        {
+          "name": "claude",
+          "pid": 7924,
+          "core_pct": 1.5,
+          "cmd": "\"C:\\Program Files\\WindowsApps\\Claude_6.6395.0.0_x64__pzs8sxrjxfjjc\\app\\Claude.exe\" --type=renderer --user-data-dir=\"C:\\Users\\Gica\\AppData\\Local\\Claude-Data\\clau"
+        },
+        {
+          "name": "OVRServer_x64",
+          "pid": 9612,
+          "core_pct": 0.8,
+          "cmd": "1d4 20c"
+        },
+        {
+          "name": "claude",
+          "pid": 3836,
+          "core_pct": 0.8,
+          "cmd": "\"C:\\Program Files\\WindowsApps\\Claude_6.6395.0.0_x64__pzs8sxrjxfjjc\\app\\Claude.exe\" --type=gpu-process --gpu-recent-crash-count=0 --user-data-dir=\"C:\\Users\\Gica\\"
+        },
+        {
+          "name": "AcPowerNotification",
+          "pid": 10688,
+          "core_pct": 0.8,
+          "cmd": null
+        },
+        {
+          "name": "ArmouryCrate.UserSessionHelper",
+          "pid": 17276,
+          "core_pct": 0.8,
+          "cmd": null
+        }
+      ]
+    },
+    "collected_utc": "2026-11-21T02:21:48+00:00"
+  },
+  "checks_before": [
+    [
+      "P1 machine",
+      "PASS",
+      "amd-5900hs-laptop (AMD Ryzen 9 5900HS with Radeon Graphics)"
+    ],
+    [
+      "P2 gpu",
+      "WARN",
+      "hybrid machine (NVIDIA GeForce RTX 3080 Laptop GPU, AMD Radeon(TM) Graphics): pass --expect-gpu and check the report's renderer line"
+    ],
+    [
+      "P3 power",
+      "PASS",
+      "AC (BatteryStatus 2); plan Turbo = registry"
+    ],
+    [
+      "P4 load",
+      "PASS",
+      "foreign CPU load 0.3 % (limit 8 %, provisional); top: claude 1.5 % of a core, OVRServer_x64 0.8 % of a core, claude 0.8 % of a core"
+    ],
+    [
+      "P6 thermal",
+      "PASS",
+      "NVIDIA P0 34 C 1245 MHz of 2100 MHz, reasons 0x0000000000000001; CPU performance 132.2 % of base, CPU temperature unreadable (needs admin)"
+    ]
+  ],
+  "status": "VALID",
+  "exit": 0,
+  "wallclock": {
+    "preflight": {
+      "start_utc": "2026-11-21T02:21:39.845+00:00",
+      "end_utc": "2026-11-21T02:21:48.520+00:00",
+      "seconds": 8.675
+    },
+    "command": {
+      "start_utc": "2026-11-21T02:21:48.526+00:00",
+      "end_utc": "2026-11-21T03:12:16.396+00:00",
+      "seconds": 3027.869
+    },
+    "record_write": {
+      "start_utc": "2026-11-21T03:12:21.265+00:00",
+      "end_utc": "2026-11-21T03:12:21.267+00:00",
+      "seconds": 0.002
+    }
+  },
+  "launcher_waits": {
+    "cooldown_s": 2.0,
+    "quiet_s": 189.0
+  },
+  "gpu_readings": {
+    "source": "nvml",
+    "readings": {
+      "nvml": 25,
+      "nvidia-smi": 0,
+      "none": 0
+    }
+  },
+  "ended_utc": "2026-11-21T03:12:21+00:00",
+  "duration_s": 3032.734,
+  "command_exit": 0,
+  "launch_error": null,
+  "samples": [
+    {
+      "utc": "2026-11-21T02:23:51Z",
+      "foreign_pct": 0.2,
+      "top": [
+        {
+          "name": "OVRServer_x64",
+          "pid": 9612,
+          "core_pct": 0.8,
+          "cmd": "1d4 20c"
+        },
+        {
+          "name": "tailscale-ipn",
+          "pid": 6828,
+          "core_pct": 0.8,
+          "cmd": "\"C:\\Program Files\\Tailscale\\tailscale-ipn.exe\" "
+        },
+        {
+          "name": "ChatGPT",
+          "pid": 22036,
+          "core_pct": 0.8,
+          "cmd": "\"C:\\Program Files\\WindowsApps\\OpenAI.Codex_26.1111.2228.0_x64__2p2nqsd0c76g0\\app\\ChatGPT.exe\" "
+        },
+        {
+          "name": "AcPowerNotification",
+          "pid": 10688,
+          "core_pct": 0.8,
+          "cmd": null
+        },
+        {
+          "name": "ArmouryCrate.UserSessionHelper",
+          "pid": 17276,
+          "core_pct": 0.8,
+          "cmd": null
+        }
+      ],
+      "label": "during #1",
+      "sample_start_utc": "2026-11-21T02:23:48.535+00:00",
+      "sample_end_utc": "2026-11-21T02:23:51.991+00:00",
+      "sample_s": 3.457,
+      "gpu": {
+        "temp_c": 38.0,
+        "reasons": "0x0000000000000001",
+        "reason_bits": 1,
+        "sm_mhz": 1245.0,
+        "thermal_slowdown": false,
+        "thermal_reasons": [],
+        "other_reasons": [],
+        "utc": "2026-11-21T02:23:52+00:00",
+        "fields": "nvml",
+        "source": "nvml"
+      },
+      "paused": false
+    },
+    {
+      "utc": "2026-11-21T02:25:55Z",
+      "foreign_pct": 0.2,
+      "top": [
+        {
+          "name": "AcPowerNotification",
+          "pid": 10688,
+          "core_pct": 1.6,
+          "cmd": null
+        },
+        {
+          "name": "ChatGPT",
+          "pid": 22036,
+          "core_pct": 0.8,
+          "cmd": "\"C:\\Program Files\\WindowsApps\\OpenAI.Codex_26.1111.2228.0_x64__2p2nqsd0c76g0\\app\\ChatGPT.exe\" "
+        },
+        {
+          "name": "ArmouryCrate.UserSessionHelper",
+          "pid": 17276,
+          "core_pct": 0.8,
+          "cmd": null
+        }
+      ],
+      "label": "during #2",
+      "sample_start_utc": "2026-11-21T02:25:52.038+00:00",
+      "sample_end_utc": "2026-11-21T02:25:55.488+00:00",
+      "sample_s": 3.451,
+      "gpu": {
+        "temp_c": 36.0,
+        "reasons": "0x0000000000000001",
+        "reason_bits": 1,
+        "sm_mhz": 1245.0,
+        "thermal_slowdown": false,
+        "thermal_reasons": [],
+        "other_reasons": [],
+        "utc": "2026-11-21T02:25:55+00:00",
+        "fields": "nvml",
+        "source": "nvml"
+      },
+      "paused": false
+    },
+    {
+      "utc": "2026-11-21T02:27:58Z",
+      "foreign_pct": 2.8,
+      "top": [
+        {
+          "name": "BackgroundDownload",
+          "pid": 6824,
+          "core_pct": 41.1,
+          "cmd": "\"C:\\Program Files (x86)\\Microsoft Visual Studio\\Installer\\resources\\app\\ServiceHub\\Services\\Microsoft.VisualStudio.Setup.Service\\BackgroundDownload.exe\""
+        },
+        {
+          "name": "ArmouryCrate.UserSessionHelper",
+          "pid": 17276,
+          "core_pct": 1.6,
+          "cmd": null
+        },
+        {
+          "name": "OVRServer_x64",
+          "pid": 9612,
+          "core_pct": 0.8,
+          "cmd": "1d4 20c"
+        },
+        {
+          "name": "claude",
+          "pid": 15624,
+          "core_pct": 0.8,
+          "cmd": "\"C:\\Program Files\\WindowsApps\\Claude_6.6395.0.0_x64__pzs8sxrjxfjjc\\app\\Claude.exe\" "
+        }
+      ],
+      "label": "during #3",
+      "sample_start_utc": "2026-11-21T02:27:55.503+00:00",
+      "sample_end_utc": "2026-11-21T02:27:58.967+00:00",
+      "sample_s": 3.464,
+      "gpu": {
+        "temp_c": 43.0,
+        "reasons": "0x0000000000000001",
+        "reason_bits": 1,
+        "sm_mhz": 210.0,
+        "thermal_slowdown": false,
+        "thermal_reasons": [],
+        "other_reasons": [],
+        "utc": "2026-11-21T02:27:58+00:00",
+        "fields": "nvml",
+        "source": "nvml"
+      },
+      "paused": false
+    },
+    {
+      "utc": "2026-11-21T02:30:02Z",
+      "foreign_pct": 0.2,
+      "top": [
+        {
+          "name": "explorer",
+          "pid": 13928,
+          "core_pct": 1.5,
+          "cmd": "C:\\WINDOWS\\Explorer.EXE"
+        },
+        {
+          "name": "AMDRSSrcExt",
+          "pid": 22516,
+          "core_pct": 0.8,
+          "cmd": "\"C:\\Program Files\\AMD\\CNext\\CNext\\AMDRSSrcExt.exe\" fb28e830-7c29-4591-b2df-4e16275fa0d9 SOFTWARE\\AMD\\DVR\\Overlays"
+        },
+        {
+          "name": "claude",
+          "pid": 29628,
+          "core_pct": 0.8,
+          "cmd": "C:\\Users\\Gica\\AppData\\Local\\Claude-Data\\claude_pzs8sxrjxfjjc\\claude-code\\2.1.326\\d31a4581af92\\claude.exe --output-format stream-json --verbose --input-format st"
+        },
+        {
+          "name": "ChatGPT",
+          "pid": 22036,
+          "core_pct": 0.8,
+          "cmd": "\"C:\\Program Files\\WindowsApps\\OpenAI.Codex_26.1111.2228.0_x64__2p2nqsd0c76g0\\app\\ChatGPT.exe\" "
+        }
+      ],
+      "label": "during #4",
+      "sample_start_utc": "2026-11-21T02:29:58.969+00:00",
+      "sample_end_utc": "2026-11-21T02:30:02.434+00:00",
+      "sample_s": 3.464,
+      "gpu": {
+        "temp_c": 42.0,
+        "reasons": "0x0000000000000001",
+        "reason_bits": 1,
+        "sm_mhz": 285.0,
+        "thermal_slowdown": false,
+        "thermal_reasons": [],
+        "other_reasons": [],
+        "utc": "2026-11-21T02:30:02+00:00",
+        "fields": "nvml",
+        "source": "nvml"
+      },
+      "paused": false
+    },
+    {
+      "utc": "2026-11-21T02:32:05Z",
+      "foreign_pct": 0.4,
+      "top": [
+        {
+          "name": "claude",
+          "pid": 29628,
+          "core_pct": 1.5,
+          "cmd": "C:\\Users\\Gica\\AppData\\Local\\Claude-Data\\claude_pzs8sxrjxfjjc\\claude-code\\2.1.326\\d31a4581af92\\claude.exe --output-format stream-json --verbose --input-format st"
+        },
+        {
+          "name": "ChatGPT",
+          "pid": 18632,
+          "core_pct": 1.5,
+          "cmd": "\"C:\\Program Files\\WindowsApps\\OpenAI.Codex_26.1111.2228.0_x64__2p2nqsd0c76g0\\app\\ChatGPT.exe\" --type=utility --utility-sub-type=network.mojom.NetworkService --l"
+        },
+        {
+          "name": "explorer",
+          "pid": 13928,
+          "core_pct": 0.8,
+          "cmd": "C:\\WINDOWS\\Explorer.EXE"
+        },
+        {
+          "name": "claude",
+          "pid": 15624,
+          "core_pct": 0.8,
+          "cmd": "\"C:\\Program Files\\WindowsApps\\Claude_6.6395.0.0_x64__pzs8sxrjxfjjc\\app\\Claude.exe\" "
+        },
+        {
+          "name": "ArmouryCrate.UserSessionHelper",
+          "pid": 17276,
+          "core_pct": 0.8,
+          "cmd": null
+        }
+      ],
+      "label": "during #5",
+      "sample_start_utc": "2026-11-21T02:32:02.443+00:00",
+      "sample_end_utc": "2026-11-21T02:32:05.990+00:00",
+      "sample_s": 3.547,
+      "gpu": {
+        "temp_c": 54.0,
+        "reasons": "0x0000000000000004",
+        "reason_bits": 4,
+        "sm_mhz": 1830.0,
+        "thermal_slowdown": false,
+        "thermal_reasons": [],
+        "other_reasons": [
+          "SW power cap"
+        ],
+        "utc": "2026-11-21T02:32:05+00:00",
+        "fields": "nvml",
+        "source": "nvml"
+      },
+      "paused": false
+    },
+    {
+      "utc": "2026-11-21T02:34:09Z",
+      "foreign_pct": 0.2,
+      "top": [
+        {
+          "name": "FortiTray",
+          "pid": 14204,
+          "core_pct": 0.8,
+          "cmd": "-s FC_{73EFB30F-1CAD-4a7a-AE2E-150282B6CE25}_000008 "
+        },
+        {
+          "name": "OVRServer_x64",
+          "pid": 9612,
+          "core_pct": 0.8,
+          "cmd": "1d4 20c"
+        },
+        {
+          "name": "ArmouryCrate.UserSessionHelper",
+          "pid": 17276,
+          "core_pct": 0.8,
+          "cmd": null
+        },
+        {
+          "name": "claude",
+          "pid": 15624,
+          "core_pct": 0.8,
+          "cmd": "\"C:\\Program Files\\WindowsApps\\Claude_6.6395.0.0_x64__pzs8sxrjxfjjc\\app\\Claude.exe\" "
+        }
+      ],
+      "label": "during #6",
+      "sample_start_utc": "2026-11-21T02:34:05.993+00:00",
+      "sample_end_utc": "2026-11-21T02:34:09.405+00:00",
+      "sample_s": 3.412,
+      "gpu": {
+        "temp_c": 47.0,
+        "reasons": "0x0000000000000001",
+        "reason_bits": 1,
+        "sm_mhz": 1245.0,
+        "thermal_slowdown": false,
+        "thermal_reasons": [],
+        "other_reasons": [],
+        "utc": "2026-11-21T02:34:09+00:00",
+        "fields": "nvml",
+        "source": "nvml"
+      },
+      "paused": false
+    },
+    {
+      "utc": "2026-11-21T02:36:12Z",
+      "foreign_pct": 0.4,
+      "top": [
+        {
+          "name": "ArmouryCrate.DenoiseAI",
+          "pid": 19100,
+          "core_pct": 2.3,
+          "cmd": null
+        },
+        {
+          "name": "claude",
+          "pid": 29628,
+          "core_pct": 0.8,
+          "cmd": "C:\\Users\\Gica\\AppData\\Local\\Claude-Data\\claude_pzs8sxrjxfjjc\\claude-code\\2.1.326\\d31a4581af92\\claude.exe --output-format stream-json --verbose --input-format st"
+        },
+        {
+          "name": "explorer",
+          "pid": 13928,
+          "core_pct": 0.8,
+          "cmd": "C:\\WINDOWS\\Explorer.EXE"
+        },
+        {
+          "name": "asus_framework",
+          "pid": 27840,
+          "core_pct": 0.8,
+          "cmd": null
+        },
+        {
+          "name": "AcPowerNotification",
+          "pid": 10688,
+          "core_pct": 0.8,
+          "cmd": null
+        }
+      ],
+      "label": "during #7",
+      "sample_start_utc": "2026-11-21T02:36:09.410+00:00",
+      "sample_end_utc": "2026-11-21T02:36:12.886+00:00",
+      "sample_s": 3.476,
+      "gpu": {
+        "temp_c": 42.0,
+        "reasons": "0x0000000000000001",
+        "reason_bits": 1,
+        "sm_mhz": 210.0,
+        "thermal_slowdown": false,
+        "thermal_reasons": [],
+        "other_reasons": [],
+        "utc": "2026-11-21T02:36:12+00:00",
+        "fields": "nvml",
+        "source": "nvml"
+      },
+      "paused": false
+    },
+    {
+      "utc": "2026-11-21T02:38:16Z",
+      "foreign_pct": 0.2,
+      "top": [
+        {
+          "name": "claude",
+          "pid": 29628,
+          "core_pct": 0.8,
+          "cmd": "C:\\Users\\Gica\\AppData\\Local\\Claude-Data\\claude_pzs8sxrjxfjjc\\claude-code\\2.1.326\\d31a4581af92\\claude.exe --output-format stream-json --verbose --input-format st"
+        },
+        {
+          "name": "explorer",
+          "pid": 13928,
+          "core_pct": 0.8,
+          "cmd": "C:\\WINDOWS\\Explorer.EXE"
+        },
+        {
+          "name": "claude",
+          "pid": 15624,
+          "core_pct": 0.8,
+          "cmd": "\"C:\\Program Files\\WindowsApps\\Claude_6.6395.0.0_x64__pzs8sxrjxfjjc\\app\\Claude.exe\" "
+        },
+        {
+          "name": "AcPowerNotification",
+          "pid": 10688,
+          "core_pct": 0.8,
+          "cmd": null
+        },
+        {
+          "name": "ChatGPT",
+          "pid": 15224,
+          "core_pct": 0.8,
+          "cmd": "\"C:\\Program Files\\WindowsApps\\OpenAI.Codex_26.1111.2228.0_x64__2p2nqsd0c76g0\\app\\ChatGPT.exe\" --type=gpu-process --gpu-recent-crash-count=0 --no-pre-read-main-d"
+        }
+      ],
+      "label": "during #8",
+      "sample_start_utc": "2026-11-21T02:38:12.892+00:00",
+      "sample_end_utc": "2026-11-21T02:38:16.350+00:00",
+      "sample_s": 3.458,
+      "gpu": {
+        "temp_c": 46.0,
+        "reasons": "0x0000000000000001",
+        "reason_bits": 1,
+        "sm_mhz": 210.0,
+        "thermal_slowdown": false,
+        "thermal_reasons": [],
+        "other_reasons": [],
+        "utc": "2026-11-21T02:38:16+00:00",
+        "fields": "nvml",
+        "source": "nvml"
+      },
+      "paused": false
+    },
+    {
+      "utc": "2026-11-21T02:40:19Z",
+      "foreign_pct": 0.1,
+      "top": [
+        {
+          "name": "ArmouryCrate.UserSessionHelper",
+          "pid": 17276,
+          "core_pct": 1.6,
+          "cmd": null
+        },
+        {
+          "name": "OVRServer_x64",
+          "pid": 9612,
+          "core_pct": 0.8,
+          "cmd": "1d4 20c"
+        }
+      ],
+      "label": "during #9",
+      "sample_start_utc": "2026-11-21T02:40:16.355+00:00",
+      "sample_end_utc": "2026-11-21T02:40:19.872+00:00",
+      "sample_s": 3.517,
+      "gpu": {
+        "temp_c": 45.0,
+        "reasons": "0x0000000000000001",
+        "reason_bits": 1,
+        "sm_mhz": 210.0,
+        "thermal_slowdown": false,
+        "thermal_reasons": [],
+        "other_reasons": [],
+        "utc": "2026-11-21T02:40:19+00:00",
+        "fields": "nvml",
+        "source": "nvml"
+      },
+      "paused": false
+    },
+    {
+      "utc": "2026-11-21T02:42:23Z",
+      "foreign_pct": 0.6,
+      "top": [
+        {
+          "name": "sihost",
+          "pid": 10128,
+          "core_pct": 3.1,
+          "cmd": "sihost.exe"
+        },
+        {
+          "name": "CrossDeviceService",
+          "pid": 18508,
+          "core_pct": 1.6,
+          "cmd": "\"C:\\Program Files\\WindowsApps\\MicrosoftWindows.CrossDevice_1.26101.77.0_x64__cw5n1h2txyewy\\CrossDeviceService.exe\" -RegisterProcessAsComServer -Embedding"
+        },
+        {
+          "name": "claude",
+          "pid": 29628,
+          "core_pct": 1.6,
+          "cmd": "C:\\Users\\Gica\\AppData\\Local\\Claude-Data\\claude_pzs8sxrjxfjjc\\claude-code\\2.1.326\\d31a4581af92\\claude.exe --output-format stream-json --verbose --input-format st"
+        },
+        {
+          "name": "OneDrive.Sync.Service",
+          "pid": 16664,
+          "core_pct": 0.8,
+          "cmd": "\"C:\\Program Files\\Microsoft OneDrive\\26.212.1029.0006\\OneDrive.Sync.Service.exe\" "
+        },
+        {
+          "name": "ArmouryCrate.UserSessionHelper",
+          "pid": 17276,
+          "core_pct": 0.8,
+          "cmd": null
+        }
+      ],
+      "label": "during #10",
+      "sample_start_utc": "2026-11-21T02:42:19.884+00:00",
+      "sample_end_utc": "2026-11-21T02:42:23.424+00:00",
+      "sample_s": 3.539,
+      "gpu": {
+        "temp_c": 49.0,
+        "reasons": "0x0000000000000001",
+        "reason_bits": 1,
+        "sm_mhz": 210.0,
+        "thermal_slowdown": false,
+        "thermal_reasons": [],
+        "other_reasons": [],
+        "utc": "2026-11-21T02:42:23+00:00",
+        "fields": "nvml",
+        "source": "nvml"
+      },
+      "paused": false
+    },
+    {
+      "utc": "2026-11-21T02:44:26Z",
+      "foreign_pct": 0.3,
+      "top": [
+        {
+          "name": "syncthing",
+          "pid": 27824,
+          "core_pct": 1.5,
+          "cmd": "C:\\Users\\Gica\\AppData\\Local\\Programs\\Syncthing\\syncthing.exe --no-browser"
+        },
+        {
+          "name": "SpotifyLauncher",
+          "pid": 25372,
+          "core_pct": 0.8,
+          "cmd": "\"C:\\Program Files\\WindowsApps\\SpotifyAB.SpotifyMusic_1.309.2055.0_x64__zpdnekdrzrea0\\SpotifyLauncher.exe\" /InvokerPRAID: Spotify --session-connected-task"
+        },
+        {
+          "name": "AcPowerNotification",
+          "pid": 10688,
+          "core_pct": 0.8,
+          "cmd": null
+        },
+        {
+          "name": "RadeonSoftware",
+          "pid": 26980,
+          "core_pct": 0.8,
+          "cmd": "\"C:\\Program Files\\AMD\\CNext\\CNext\\Radeonsoftware.exe\" atlogon"
+        },
+        {
+          "name": "AMDRSSrcExt",
+          "pid": 22516,
+          "core_pct": 0.8,
+          "cmd": "\"C:\\Program Files\\AMD\\CNext\\CNext\\AMDRSSrcExt.exe\" fb28e830-7c29-4591-b2df-4e16275fa0d9 SOFTWARE\\AMD\\DVR\\Overlays"
+        }
+      ],
+      "label": "during #11",
+      "sample_start_utc": "2026-11-21T02:44:23.432+00:00",
+      "sample_end_utc": "2026-11-21T02:44:26.885+00:00",
+      "sample_s": 3.453,
+      "gpu": {
+        "temp_c": 44.0,
+        "reasons": "0x0000000000000001",
+        "reason_bits": 1,
+        "sm_mhz": 210.0,
+        "thermal_slowdown": false,
+        "thermal_reasons": [],
+        "other_reasons": [],
+        "utc": "2026-11-21T02:44:26+00:00",
+        "fields": "nvml",
+        "source": "nvml"
+      },
+      "paused": false
+    },
+    {
+      "utc": "2026-11-21T02:46:30Z",
+      "foreign_pct": 1.5,
+      "top": [
+        {
+          "name": "sihost",
+          "pid": 10128,
+          "core_pct": 18.6,
+          "cmd": "sihost.exe"
+        },
+        {
+          "name": "OVRServer_x64",
+          "pid": 9612,
+          "core_pct": 2.3,
+          "cmd": "1d4 20c"
+        },
+        {
+          "name": "ArmouryCrate.DenoiseAI",
+          "pid": 19100,
+          "core_pct": 0.8,
+          "cmd": null
+        },
+        {
+          "name": "RadeonSoftware",
+          "pid": 26980,
+          "core_pct": 0.8,
+          "cmd": "\"C:\\Program Files\\AMD\\CNext\\CNext\\Radeonsoftware.exe\" atlogon"
+        },
+        {
+          "name": "ArmouryCrate.UserSessionHelper",
+          "pid": 17276,
+          "core_pct": 0.8,
+          "cmd": null
+        }
+      ],
+      "label": "during #12",
+      "sample_start_utc": "2026-11-21T02:46:26.898+00:00",
+      "sample_end_utc": "2026-11-21T02:46:30.327+00:00",
+      "sample_s": 3.429,
+      "gpu": {
+        "temp_c": 50.0,
+        "reasons": "0x0000000000000001",
+        "reason_bits": 1,
+        "sm_mhz": 1245.0,
+        "thermal_slowdown": false,
+        "thermal_reasons": [],
+        "other_reasons": [],
+        "utc": "2026-11-21T02:46:30+00:00",
+        "fields": "nvml",
+        "source": "nvml"
+      },
+      "paused": false
+    },
+    {
+      "utc": "2026-11-21T02:48:33Z",
+      "foreign_pct": 0.2,
+      "top": [
+        {
+          "name": "PowerToys.ColorPickerUI",
+          "pid": 28328,
+          "core_pct": 0.8,
+          "cmd": "\"C:\\Users\\Gica\\AppData\\Local\\PowerToys\\PowerToys.ColorPickerUI.exe\" 16872"
+        },
+        {
+          "name": "SpotifyLauncher",
+          "pid": 25372,
+          "core_pct": 0.8,
+          "cmd": "\"C:\\Program Files\\WindowsApps\\SpotifyAB.SpotifyMusic_1.309.2055.0_x64__zpdnekdrzrea0\\SpotifyLauncher.exe\" /InvokerPRAID: Spotify --session-connected-task"
+        },
+        {
+          "name": "ArmouryCrate.UserSessionHelper",
+          "pid": 17276,
+          "core_pct": 0.8,
+          "cmd": null
+        },
+        {
+          "name": "claude",
+          "pid": 29628,
+          "core_pct": 0.8,
+          "cmd": "C:\\Users\\Gica\\AppData\\Local\\Claude-Data\\claude_pzs8sxrjxfjjc\\claude-code\\2.1.326\\d31a4581af92\\claude.exe --output-format stream-json --verbose --input-format st"
+        }
+      ],
+      "label": "during #13",
+      "sample_start_utc": "2026-11-21T02:48:30.342+00:00",
+      "sample_end_utc": "2026-11-21T02:48:33.758+00:00",
+      "sample_s": 3.416,
+      "gpu": {
+        "temp_c": 52.0,
+        "reasons": "0x0000000000000000",
+        "reason_bits": 0,
+        "sm_mhz": 1830.0,
+        "thermal_slowdown": false,
+        "thermal_reasons": [],
+        "other_reasons": [],
+        "utc": "2026-11-21T02:48:33+00:00",
+        "fields": "nvml",
+        "source": "nvml"
+      },
+      "paused": false
+    },
+    {
+      "utc": "2026-11-21T02:50:37Z",
+      "foreign_pct": 0.2,
+      "top": [
+        {
+          "name": "codex",
+          "pid": 19924,
+          "core_pct": 0.8,
+          "cmd": "\"C:\\Program Files\\WindowsApps\\OpenAI.Codex_26.1111.2228.0_x64__2p2nqsd0c76g0\\app\\resources\\codex.exe\" -c features.code_mode_host=true app-server --analytics-def"
+        },
+        {
+          "name": "PowerToys.PowerLauncher",
+          "pid": 24768,
+          "core_pct": 0.8,
+          "cmd": "\"C:\\Users\\Gica\\AppData\\Local\\PowerToys\\PowerToys.PowerLauncher.exe\"  -powerToysPid 16872 --started-from-runner"
+        },
+        {
+          "name": "ArmouryCrate.UserSessionHelper",
+          "pid": 17276,
+          "core_pct": 0.8,
+          "cmd": null
+        },
+        {
+          "name": "claude",
+          "pid": 3836,
+          "core_pct": 0.8,
+          "cmd": "\"C:\\Program Files\\WindowsApps\\Claude_6.6395.0.0_x64__pzs8sxrjxfjjc\\app\\Claude.exe\" --type=gpu-process --gpu-recent-crash-count=0 --user-data-dir=\"C:\\Users\\Gica\\"
+        }
+      ],
+      "label": "during #14",
+      "sample_start_utc": "2026-11-21T02:50:33.759+00:00",
+      "sample_end_utc": "2026-11-21T02:50:37.154+00:00",
+      "sample_s": 3.395,
+      "gpu": {
+        "temp_c": 59.0,
+        "reasons": "0x0000000000000000",
+        "reason_bits": 0,
+        "sm_mhz": 1830.0,
+        "thermal_slowdown": false,
+        "thermal_reasons": [],
+        "other_reasons": [],
+        "utc": "2026-11-21T02:50:37+00:00",
+        "fields": "nvml",
+        "source": "nvml"
+      },
+      "paused": false
+    },
+    {
+      "utc": "2026-11-21T02:52:40Z",
+      "foreign_pct": 0.3,
+      "top": [
+        {
+          "name": "ArmouryCrate.UserSessionHelper",
+          "pid": 17276,
+          "core_pct": 2.3,
+          "cmd": null
+        },
+        {
+          "name": "OVRServer_x64",
+          "pid": 9612,
+          "core_pct": 0.8,
+          "cmd": "1d4 20c"
+        },
+        {
+          "name": "CrossDeviceService",
+          "pid": 18508,
+          "core_pct": 0.8,
+          "cmd": "\"C:\\Program Files\\WindowsApps\\MicrosoftWindows.CrossDevice_1.26101.77.0_x64__cw5n1h2txyewy\\CrossDeviceService.exe\" -RegisterProcessAsComServer -Embedding"
+        },
+        {
+          "name": "ArmouryCrate.DenoiseAI",
+          "pid": 19100,
+          "core_pct": 0.8,
+          "cmd": null
+        }
+      ],
+      "label": "during #15",
+      "sample_start_utc": "2026-11-21T02:52:37.159+00:00",
+      "sample_end_utc": "2026-11-21T02:52:40.598+00:00",
+      "sample_s": 3.439,
+      "gpu": {
+        "temp_c": 58.0,
+        "reasons": "0x0000000000000000",
+        "reason_bits": 0,
+        "sm_mhz": 1830.0,
+        "thermal_slowdown": false,
+        "thermal_reasons": [],
+        "other_reasons": [],
+        "utc": "2026-11-21T02:52:40+00:00",
+        "fields": "nvml",
+        "source": "nvml"
+      },
+      "paused": false
+    },
+    {
+      "utc": "2026-11-21T02:54:43Z",
+      "foreign_pct": 0.3,
+      "top": [
+        {
+          "name": "ArmouryCrate.UserSessionHelper",
+          "pid": 17276,
+          "core_pct": 1.6,
+          "cmd": null
+        },
+        {
+          "name": "python3.9",
+          "pid": 28636,
+          "core_pct": 0.8,
+          "cmd": "C:\\Users\\Gica\\AppData\\Local\\Microsoft\\WindowsApps\\python.exe tools/runq/lanes.py C:/Users/Gica/AppData/Local/Temp/claude/a6b8ec732ca27106/ee711c67-63be-4980-a17"
+        },
+        {
+          "name": "SpotifyLauncher",
+          "pid": 25372,
+          "core_pct": 0.8,
+          "cmd": "\"C:\\Program Files\\WindowsApps\\SpotifyAB.SpotifyMusic_1.309.2055.0_x64__zpdnekdrzrea0\\SpotifyLauncher.exe\" /InvokerPRAID: Spotify --session-connected-task"
+        },
+        {
+          "name": "FortiTray",
+          "pid": 14204,
+          "core_pct": 0.8,
+          "cmd": "-s FC_{73EFB30F-1CAD-4a7a-AE2E-150282B6CE25}_000008 "
+        },
+        {
+          "name": "PowerToys.MouseWithoutBorders",
+          "pid": 8404,
+          "core_pct": 0.8,
+          "cmd": "PowerToys.MouseWithoutBorders.exe"
+        }
+      ],
+      "label": "during #16",
+      "sample_start_utc": "2026-11-21T02:54:40.609+00:00",
+      "sample_end_utc": "2026-11-21T02:54:44.081+00:00",
+      "sample_s": 3.472,
+      "gpu": {
+        "temp_c": 52.0,
+        "reasons": "0x0000000000000001",
+        "reason_bits": 1,
+        "sm_mhz": 375.0,
+        "thermal_slowdown": false,
+        "thermal_reasons": [],
+        "other_reasons": [],
+        "utc": "2026-11-21T02:54:44+00:00",
+        "fields": "nvml",
+        "source": "nvml"
+      },
+      "paused": false
+    },
+    {
+      "utc": "2026-11-21T02:56:47Z",
+      "foreign_pct": 0.5,
+      "top": [
+        {
+          "name": "nvcontainer",
+          "pid": 13344,
+          "core_pct": 3.1,
+          "cmd": "\"C:\\Program Files\\NVIDIA Corporation\\NvContainer\\nvcontainer.exe\" -f \"C:\\ProgramData\\NVIDIA Corporation\\NVIDIA App\\NvContainer\\NvContainerUser%d.log\" -d \"C:\\Pro"
+        },
+        {
+          "name": "ArmouryCrate.UserSessionHelper",
+          "pid": 17276,
+          "core_pct": 3.1,
+          "cmd": null
+        },
+        {
+          "name": "claude",
+          "pid": 29628,
+          "core_pct": 1.6,
+          "cmd": "C:\\Users\\Gica\\AppData\\Local\\Claude-Data\\claude_pzs8sxrjxfjjc\\claude-code\\2.1.326\\d31a4581af92\\claude.exe --output-format stream-json --verbose --input-format st"
+        },
+        {
+          "name": "claude",
+          "pid": 7924,
+          "core_pct": 0.8,
+          "cmd": "\"C:\\Program Files\\WindowsApps\\Claude_6.6395.0.0_x64__pzs8sxrjxfjjc\\app\\Claude.exe\" --type=renderer --user-data-dir=\"C:\\Users\\Gica\\AppData\\Local\\Claude-Data\\clau"
+        }
+      ],
+      "label": "during #17",
+      "sample_start_utc": "2026-11-21T02:56:44.095+00:00",
+      "sample_end_utc": "2026-11-21T02:56:47.538+00:00",
+      "sample_s": 3.443,
+      "gpu": {
+        "temp_c": 62.0,
+        "reasons": "0x0000000000000000",
+        "reason_bits": 0,
+        "sm_mhz": 1830.0,
+        "thermal_slowdown": false,
+        "thermal_reasons": [],
+        "other_reasons": [],
+        "utc": "2026-11-21T02:56:47+00:00",
+        "fields": "nvml",
+        "source": "nvml"
+      },
+      "paused": false
+    },
+    {
+      "utc": "2026-11-21T02:58:50Z",
+      "foreign_pct": 0,
+      "top": [],
+      "label": "during #18",
+      "sample_start_utc": "2026-11-21T02:58:47.552+00:00",
+      "sample_end_utc": "2026-11-21T02:58:51.020+00:00",
+      "sample_s": 3.467,
+      "gpu": {
+        "temp_c": 45.0,
+        "reasons": "0x0000000000000001",
+        "reason_bits": 1,
+        "sm_mhz": 210.0,
+        "thermal_slowdown": false,
+        "thermal_reasons": [],
+        "other_reasons": [],
+        "utc": "2026-11-21T02:58:51+00:00",
+        "fields": "nvml",
+        "source": "nvml"
+      },
+      "paused": false
+    },
+    {
+      "utc": "2026-11-21T03:00:54Z",
+      "foreign_pct": 0.2,
+      "top": [
+        {
+          "name": "ArmouryCrate.DenoiseAI",
+          "pid": 19100,
+          "core_pct": 1.6,
+          "cmd": null
+        },
+        {
+          "name": "PowerToys.MouseWithoutBorders",
+          "pid": 8404,
+          "core_pct": 0.8,
+          "cmd": "PowerToys.MouseWithoutBorders.exe"
+        },
+        {
+          "name": "claude",
+          "pid": 15624,
+          "core_pct": 0.8,
+          "cmd": "\"C:\\Program Files\\WindowsApps\\Claude_6.6395.0.0_x64__pzs8sxrjxfjjc\\app\\Claude.exe\" "
+        }
+      ],
+      "label": "during #19",
+      "sample_start_utc": "2026-11-21T03:00:51.025+00:00",
+      "sample_end_utc": "2026-11-21T03:00:54.478+00:00",
+      "sample_s": 3.453,
+      "gpu": {
+        "temp_c": 61.0,
+        "reasons": "0x0000000000000000",
+        "reason_bits": 0,
+        "sm_mhz": 1830.0,
+        "thermal_slowdown": false,
+        "thermal_reasons": [],
+        "other_reasons": [],
+        "utc": "2026-11-21T03:00:54+00:00",
+        "fields": "nvml",
+        "source": "nvml"
+      },
+      "paused": false
+    },
+    {
+      "utc": "2026-11-21T03:02:57Z",
+      "foreign_pct": 0.5,
+      "top": [
+        {
+          "name": "syncthing",
+          "pid": 27824,
+          "core_pct": 1.6,
+          "cmd": "C:\\Users\\Gica\\AppData\\Local\\Programs\\Syncthing\\syncthing.exe --no-browser"
+        },
+        {
+          "name": "AcPowerNotification",
+          "pid": 10688,
+          "core_pct": 1.6,
+          "cmd": null
+        },
+        {
+          "name": "OVRServer_x64",
+          "pid": 9612,
+          "core_pct": 0.8,
+          "cmd": "1d4 20c"
+        },
+        {
+          "name": "ArmouryCrate.UserSessionHelper",
+          "pid": 17276,
+          "core_pct": 0.8,
+          "cmd": null
+        },
+        {
+          "name": "RadeonSoftware",
+          "pid": 26980,
+          "core_pct": 0.8,
+          "cmd": "\"C:\\Program Files\\AMD\\CNext\\CNext\\Radeonsoftware.exe\" atlogon"
+        }
+      ],
+      "label": "during #20",
+      "sample_start_utc": "2026-11-21T03:02:54.479+00:00",
+      "sample_end_utc": "2026-11-21T03:02:57.930+00:00",
+      "sample_s": 3.451,
+      "gpu": {
+        "temp_c": 61.0,
+        "reasons": "0x0000000000000000",
+        "reason_bits": 0,
+        "sm_mhz": 1830.0,
+        "thermal_slowdown": false,
+        "thermal_reasons": [],
+        "other_reasons": [],
+        "utc": "2026-11-21T03:02:57+00:00",
+        "fields": "nvml",
+        "source": "nvml"
+      },
+      "paused": false
+    },
+    {
+      "utc": "2026-11-21T03:05:01Z",
+      "foreign_pct": 0.4,
+      "top": [
+        {
+          "name": "explorer",
+          "pid": 13928,
+          "core_pct": 2.3,
+          "cmd": "C:\\WINDOWS\\Explorer.EXE"
+        },
+        {
+          "name": "PowerToys.MouseWithoutBorders",
+          "pid": 8404,
+          "core_pct": 1.6,
+          "cmd": "PowerToys.MouseWithoutBorders.exe"
+        },
+        {
+          "name": "syncthing",
+          "pid": 27824,
+          "core_pct": 0.8,
+          "cmd": "C:\\Users\\Gica\\AppData\\Local\\Programs\\Syncthing\\syncthing.exe --no-browser"
+        },
+        {
+          "name": "SpotifyLauncher",
+          "pid": 25372,
+          "core_pct": 0.8,
+          "cmd": "\"C:\\Program Files\\WindowsApps\\SpotifyAB.SpotifyMusic_1.309.2055.0_x64__zpdnekdrzrea0\\SpotifyLauncher.exe\" /InvokerPRAID: Spotify --session-connected-task"
+        },
+        {
+          "name": "claude",
+          "pid": 7924,
+          "core_pct": 0.8,
+          "cmd": "\"C:\\Program Files\\WindowsApps\\Claude_6.6395.0.0_x64__pzs8sxrjxfjjc\\app\\Claude.exe\" --type=renderer --user-data-dir=\"C:\\Users\\Gica\\AppData\\Local\\Claude-Data\\clau"
+        }
+      ],
+      "label": "during #21",
+      "sample_start_utc": "2026-11-21T03:04:57.937+00:00",
+      "sample_end_utc": "2026-11-21T03:05:01.490+00:00",
+      "sample_s": 3.553,
+      "gpu": {
+        "temp_c": 46.0,
+        "reasons": "0x0000000000000001",
+        "reason_bits": 1,
+        "sm_mhz": 210.0,
+        "thermal_slowdown": false,
+        "thermal_reasons": [],
+        "other_reasons": [],
+        "utc": "2026-11-21T03:05:01+00:00",
+        "fields": "nvml",
+        "source": "nvml"
+      },
+      "paused": false
+    },
+    {
+      "utc": "2026-11-21T03:07:04Z",
+      "foreign_pct": 0.2,
+      "top": [
+        {
+          "name": "explorer",
+          "pid": 13928,
+          "core_pct": 0.8,
+          "cmd": "C:\\WINDOWS\\Explorer.EXE"
+        },
+        {
+          "name": "OVRServer_x64",
+          "pid": 9612,
+          "core_pct": 0.8,
+          "cmd": "1d4 20c"
+        },
+        {
+          "name": "ArmouryCrate.UserSessionHelper",
+          "pid": 17276,
+          "core_pct": 0.8,
+          "cmd": null
+        },
+        {
+          "name": "claude",
+          "pid": 29628,
+          "core_pct": 0.8,
+          "cmd": "C:\\Users\\Gica\\AppData\\Local\\Claude-Data\\claude_pzs8sxrjxfjjc\\claude-code\\2.1.326\\d31a4581af92\\claude.exe --output-format stream-json --verbose --input-format st"
+        }
+      ],
+      "label": "during #22",
+      "sample_start_utc": "2026-11-21T03:07:01.492+00:00",
+      "sample_end_utc": "2026-11-21T03:07:04.921+00:00",
+      "sample_s": 3.429,
+      "gpu": {
+        "temp_c": 62.0,
+        "reasons": "0x0000000000000000",
+        "reason_bits": 0,
+        "sm_mhz": 1830.0,
+        "thermal_slowdown": false,
+        "thermal_reasons": [],
+        "other_reasons": [],
+        "utc": "2026-11-21T03:07:04+00:00",
+        "fields": "nvml",
+        "source": "nvml"
+      },
+      "paused": false
+    },
+    {
+      "utc": "2026-11-21T03:09:08Z",
+      "foreign_pct": 0.1,
+      "top": [
+        {
+          "name": "claude",
+          "pid": 29628,
+          "core_pct": 1.6,
+          "cmd": "C:\\Users\\Gica\\AppData\\Local\\Claude-Data\\claude_pzs8sxrjxfjjc\\claude-code\\2.1.326\\d31a4581af92\\claude.exe --output-format stream-json --verbose --input-format st"
+        },
+        {
+          "name": "ArmouryCrate.UserSessionHelper",
+          "pid": 17276,
+          "core_pct": 0.8,
+          "cmd": null
+        }
+      ],
+      "label": "during #23",
+      "sample_start_utc": "2026-11-21T03:09:04.930+00:00",
+      "sample_end_utc": "2026-11-21T03:09:08.388+00:00",
+      "sample_s": 3.459,
+      "gpu": {
+        "temp_c": 55.0,
+        "reasons": "0x0000000000000000",
+        "reason_bits": 0,
+        "sm_mhz": 1830.0,
+        "thermal_slowdown": false,
+        "thermal_reasons": [],
+        "other_reasons": [],
+        "utc": "2026-11-21T03:09:08+00:00",
+        "fields": "nvml",
+        "source": "nvml"
+      },
+      "paused": false
+    },
+    {
+      "utc": "2026-11-21T03:11:11Z",
+      "foreign_pct": 0.2,
+      "top": [
+        {
+          "name": "claude",
+          "pid": 29628,
+          "core_pct": 2.3,
+          "cmd": "C:\\Users\\Gica\\AppData\\Local\\Claude-Data\\claude_pzs8sxrjxfjjc\\claude-code\\2.1.326\\d31a4581af92\\claude.exe --output-format stream-json --verbose --input-format st"
+        },
+        {
+          "name": "OVRServer_x64",
+          "pid": 9612,
+          "core_pct": 0.8,
+          "cmd": "1d4 20c"
+        },
+        {
+          "name": "ArmouryCrate.DenoiseAI",
+          "pid": 19100,
+          "core_pct": 0.8,
+          "cmd": null
+        }
+      ],
+      "label": "during #24",
+      "sample_start_utc": "2026-11-21T03:11:08.397+00:00",
+      "sample_end_utc": "2026-11-21T03:11:11.853+00:00",
+      "sample_s": 3.456,
+      "gpu": {
+        "temp_c": 53.0,
+        "reasons": "0x0000000000000001",
+        "reason_bits": 1,
+        "sm_mhz": 1245.0,
+        "thermal_slowdown": false,
+        "thermal_reasons": [],
+        "other_reasons": [],
+        "utc": "2026-11-21T03:11:11+00:00",
+        "fields": "nvml",
+        "source": "nvml"
+      },
+      "paused": false
+    },
+    {
+      "utc": "2026-11-21T03:12:20Z",
+      "foreign_pct": 0.2,
+      "top": [
+        {
+          "name": "explorer",
+          "pid": 13928,
+          "core_pct": 1.5,
+          "cmd": "C:\\WINDOWS\\Explorer.EXE"
+        },
+        {
+          "name": "claude",
+          "pid": 29628,
+          "core_pct": 1.5,
+          "cmd": "C:\\Users\\Gica\\AppData\\Local\\Claude-Data\\claude_pzs8sxrjxfjjc\\claude-code\\2.1.326\\d31a4581af92\\claude.exe --output-format stream-json --verbose --input-format st"
+        },
+        {
+          "name": "claude",
+          "pid": 3836,
+          "core_pct": 0.8,
+          "cmd": "\"C:\\Program Files\\WindowsApps\\Claude_6.6395.0.0_x64__pzs8sxrjxfjjc\\app\\Claude.exe\" --type=gpu-process --gpu-recent-crash-count=0 --user-data-dir=\"C:\\Users\\Gica\\"
+        }
+      ],
+      "label": "end",
+      "sample_start_utc": "2026-11-21T03:12:17.198+00:00",
+      "sample_end_utc": "2026-11-21T03:12:20.572+00:00",
+      "sample_s": 3.374,
+      "gpu": {
+        "temp_c": 54.0,
+        "reasons": "0x0000000000000001",
+        "reason_bits": 1,
+        "sm_mhz": 1245.0,
+        "thermal_slowdown": false,
+        "thermal_reasons": [],
+        "other_reasons": [],
+        "utc": "2026-11-21T03:12:21+00:00",
+        "fields": "nvml",
+        "source": "nvml"
+      },
+      "paused": false
+    }
+  ],
+  "sample_errors": [],
+  "check_during": [
+    "P4 load (during)",
+    "PASS",
+    "foreign load during #1 0.2 % / during #2 0.2 % / during #3 2.8 % / during #4 0.2 % / during #5 0.4 % / during #6 0.2 % / during #7 0.4 % / during #8 0.2 % / during #9 0.1 % / during #10 0.6 % / during #11 0.3 % / during #12 1.5 % / during #13 0.2 % / during #14 0.2 % / during #15 0.3 % / during #16 0.3 % / during #17 0.5 % / during #18 0 % / during #19 0.2 % / during #20 0.5 % / during #21 0.4 % / during #22 0.2 % / during #23 0.1 % / during #24 0.2 % / end 0.2 % (limit 8 %)"
+  ],
+  "nvidia_after": {
+    "name": "NVIDIA GeForce RTX 3080 Laptop GPU",
+    "pstate": "P0",
+    "temp_c": "51",
+    "clock_mhz": "1245 MHz",
+    "clock_max_mhz": "2100 MHz",
+    "event_reasons": "0x0000000000000001",
+    "slowdown": []
+  },
+  "check_after": [
+    "P6 thermal (after run)",
+    "PASS",
+    "NVIDIA P0 51 C 1245 MHz of 2100 MHz, reasons 0x0000000000000001"
+  ],
+  "thermal": {
+    "guard": true,
+    "limit_c": 78.0,
+    "resume_c": 47.0,
+    "poll_s": 60.0,
+    "log": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\175_scene_combined\\full\\hardware_run.thermal.jsonl",
+    "pauses": [],
+    "paused_s": 0,
+    "samples_paused": []
+  },
+  "pin": {
+    "child_affinity_mask": "0x30",
+    "child_priority": "HIGH on the launched process only (job priority limit refused: WinError 1314, no privilege)",
+    "wrapper_affinity_mask": "0xffcf",
+    "wrapper_affinity_before": "0xffff"
+  }
+}

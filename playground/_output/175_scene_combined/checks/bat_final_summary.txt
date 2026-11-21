@@ -1,0 +1,47 @@
+== selfcheck exit=0
+[x149] self-check ok (NVIDIA GeForce RTX 3080 Laptop GPU/PCIe/SSE2, GL 4.3)
+== sun_selfcheck exit=0
+[x149] self-check ok (NVIDIA GeForce RTX 3080 Laptop GPU/PCIe/SSE2, GL 4.3)
+== sun_shadow_selfcheck exit=0
+[x149] SHADOW_ORDER_CHECK objects=10 meshes=9 res=4096 side=37.2957 covered_texels=378178 differing_texels=0
+== sun_shadow_pixels_selfcheck exit=0
+[x149] SHADOW_CHECK arm=shadow_all sun=222.3910,51.3306 differing_texels_pct=0.0000 wrongly_dropped_groups_pct=0.0000
+[x149] SHADOW_CHECK arm=grp_frustum_tuned sun=222.3910,51.3306 differing_texels_pct=0.0000 wrongly_dropped_groups_pct=0.0000
+[x149] SHADOW_CHECK arm=t_sun sun=222.3910,51.3306 differing_texels_pct=0.0000 wrongly_dropped_groups_pct=0.0000
+[x149] SHADOW_CHECK arm=shadow_all sun=169.2327,59.1306 differing_texels_pct=0.0000 wrongly_dropped_groups_pct=0.0000
+[x149] SHADOW_CHECK arm=grp_frustum_tuned sun=169.2327,59.1306 differing_texels_pct=0.0000 wrongly_dropped_groups_pct=0.0000
+[x149] SHADOW_CHECK arm=t_sun sun=169.2327,59.1306 differing_texels_pct=0.0000 wrongly_dropped_groups_pct=0.0000
+[x149] SHADOW_CHECK arm=shadow_all sun=116.5798,36.0340 differing_texels_pct=0.0000 wrongly_dropped_groups_pct=0.0000
+[x149] SHADOW_CHECK arm=grp_frustum_tuned sun=116.5798,36.0340 differing_texels_pct=0.0000 wrongly_dropped_groups_pct=0.0000
+[x149] SHADOW_CHECK arm=t_sun sun=116.5798,36.0340 differing_texels_pct=0.0000 wrongly_dropped_groups_pct=0.0000
+== sun_mixed_selfcheck exit=0
+[x149] MIXED_CHECK differing=0 objects=10 meshes=9 inject=0 count_mismatch=0
+== sun_mixed_inject exit=0
+[x149] MIXED_CHECK differing=10 objects=10 meshes=9 inject=1 count_mismatch=0
+== scene_mixed171 exit=0
+MIXED_CHECK_ARM arm=v3 differing=0
+MIXED_CHECK_ARM arm=v2 differing=0
+MIXED_CHECK_ARM arm=onion4 differing=0
+MIXED_CHECK differing=0 object_frames=1140 objects=6 arms=v3,v2,onion4 frames=64 min_frames=32
+== tab_selfcheck exit=0
+[x149] self-check ok (NVIDIA GeForce RTX 3080 Laptop GPU/PCIe/SSE2, GL 4.3)
+== tab_table_selfcheck exit=2
+[x149] distance rule: 100000 seeded distances, 0 differing bands, 91929 beyond 8 R
+== tab_rows_selfcheck exit=0
+[x149] table rows self-check: meshes 9, rows 2592, differing rows 0, differing GPU uploads 0, objects 10, objects whose all-keep draw differs from their triangles 0, failures 0
+== tab_bins_selfcheck exit=0
+[x149] table bins self-check: meshes 9, eyes per mesh 2000 (rows per eye 2), blocks differing 0, GPU uploads differing 0, eye tests 36000, range lists differing from the scalar re-implementation 0, front-facing triangles tested 957031792, dropped 0, failures 0
+== tab_part_selfcheck exit=0
+[x149] scene part self-check t145: cases 20000, differing keys 0, differing rows 0, float-path key differences 0 (diagnostic), keys by band 0/1/2 = 3235/1643/15122
+== tab_mixed exit=0
+MIXED_CHECK differing=0 draws=376 not_drawn=0 frames=32 meshes=9 placed_meshes=9 objects=10 arms=t145,t147 inject_other_mesh=0
+== tab_mixed_inject exit=1
+MIXED_CHECK differing=188 draws=376 not_drawn=0 frames=32 meshes=9 placed_meshes=9 objects=10 arms=t145,t147 inject_other_mesh=1
+== tab_drawn_pixels exit=0
+PIXEL_CHECK hidden_groups_pct=2.5318 hidden_pixels_pct=5.2084 arm=t145 frames=32 visible_groups=123312 hidden_groups=3122 visible_pixels=1757409 hidden_pixels=91533 table_hidden_groups=3122 offlist_groups=0 arm_pixels=1757389 arm_only_pixels=0
+PIXEL_CHECK hidden_groups_pct=2.5318 hidden_pixels_pct=5.2084 arm=t147 frames=32 visible_groups=123312 hidden_groups=3122 visible_pixels=1757409 hidden_pixels=91533 table_hidden_groups=3122 offlist_groups=0 arm_pixels=1757389 arm_only_pixels=0
+== shading_selfcheck exit=0
+[x149] SHADING_CHECK frustum_vs_all_differing_pixels=0 shadow_live_pixels=638212 sunmap_differing_texels=0
+[x149] SHADING_DETAIL objects=10 frames=16 res=1024 sun_res=4096 sun_covered_texels=378178 kept_objects=92 kept_triangles=22082756 all_triangles=36136976 bias=0.0010
+[x149] shading self-check ok
+battery final done

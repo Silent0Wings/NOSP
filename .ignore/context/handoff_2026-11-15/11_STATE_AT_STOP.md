@@ -109,3 +109,5 @@ Idea 173's full run (2026-11-19): INCOMPLETE 3/3 (usable); oracle_vs_t145_median
 Idea 169's full run (2026-11-19): PASS 3/3; aa_abs_error_max 0.0018, aa_halfwidth_max 0.0034, S10_med_shadow_all 0.7148, S10_med_grp_frustum_tuned 0.5667, S40_med_shadow_all 0.7330, S40_med_grp_frustum_tuned 0.5802; hardware record VALID (owner_decisions item 197).
 
 Idea 174's full run (2026-11-20): PASS 3/3; aa_abs_error_max 0.0021, aa_halfwidth_max 0.0032, gate_units_passed 3, gpu_vs_draw_all_median_S10 0.5857, gpu_vs_obj_frustum_median_S10 0.8995, gpu_vs_draw_all_median_S40 0.4252; hardware record VALID (owner_decisions item 202).
+
+Idea 175's full run (2026-11-20): PASS 2/2; aa_abs_error_max 0.000356, aa_halfwidth_max 0.000696, comb_a_med_plain 0.6998, comb_a_med_all_all 0.6065, comb_b_med_plain 0.7629, comb_b_med_all_all 0.6516; hardware record VALID (owner_decisions item 218).

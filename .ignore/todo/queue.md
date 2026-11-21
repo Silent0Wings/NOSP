@@ -11,7 +11,7 @@ will happen. The marker `[->current<-]` shows where the session is. Updated at e
 Status: `[ ]` waiting, `[~]` running, `[x]` done, `[!]` stopped, `(todo: ...)` = the todo.md id; `(todo: pending)` = the
 todo.md entry is still to be written at the next pause.
 
-Last update: 2026-11-20 21:18 by the machine's clock (step ended: idea 175's quick run read (item 217): control steady; caches + sun table 30 % below the plain pipeline at 10 objects (never a result); committed, pushed; FULL RUN starts now, ESTIMATE 75 MINUTES (the flow projects 49), stopped at 112.5.)
+Last update: 2026-11-20 22:15 by the machine's clock (step ended: idea 175's FULL RUN read, recorded and GRADUATED as a clean pass (items 218, 219): caches + sun table 30 % faster than the plain pipeline at every scene size; 24 winners; committed, pushed; NEXT: the page for 175, then building and running the two fixed tests.)
 
 ## 1. Running now
 
@@ -62,7 +62,8 @@ Last update: 2026-11-20 21:18 by the machine's clock (step ended: idea 175's qui
 ### RESUME 2026-11-20 (session ended 04:54; read first)
 - STATE: 23 winners (newest: 171, 168, 169, 174); nothing running; committed and pushed; closing checks passed earlier today.
 - [x] 175 QUICK RUN 21:14-21:17 read (item 217): control steady; hardware valid
-- [~] **[->current<-]** RUNNING: idea 175 FULL RUN started about 21:18; ESTIMATE 75 MINUTES (81 runs; the flow projects 49); stopped at 112.5 min; a clean pass graduates (todo: after-scene-combine)
+- [x] 175 FULL RUN 21:21-22:12 (50.8 min; estimate 75): PASS 2/2, valid, CLEAN, GRADUATED (item 219)
+- [~] **[->current<-]** NEXT: page for winner 175 (todo: page-175); then build and run the two fixed tests (`.ignore/audit/test_flakiness_fix_2026-11-20.md`)
 - [x] NEXT 2: DONE 04:56: the gate-v2 back-test moves no verdict (item 216)
 - [x] NEXT 3: DONE 04:56: three approved places corrected; two more lines asked of the owner (inbox repport-lines-128-175)
 - [x] NEXT 4: DONE 04:56: filled from the recorded tables (item 216)

@@ -1,0 +1,3 @@
+FRAME_MIXED arm=comb_a camera_differing=188 casters_differing=0 object_frames=320
+FRAME_MIXED_TOTAL camera_differing=188 casters_differing=0 inject_cam=1 inject_sun=0 inject_skipped=0 frames=32 arms=1
+[x149] renderer: NVIDIA GeForce RTX 3080 Laptop GPU/PCIe/SSE2 (GL 4.3)

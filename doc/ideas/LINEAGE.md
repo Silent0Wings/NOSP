@@ -223,7 +223,7 @@ graph LR
   n172["172 onscreen checks"]:::notrun
   n173["173 scene table gpu bins"]:::blocked
   n174["174 scene table gpu bins pass"]:::pass
-  n175["175 scene combined"]:::notrun
+  n175["175 scene combined"]:::pass
   n176["176 ray scene shadow count"]:::notrun
   n1 --> n18
   n18 --> n19
@@ -539,7 +539,7 @@ graph LR
 | 172 onscreen checks | culling | not run | 167 | - | An untimed check, in a copy, of what the cache winners 149, 160 and 165 and the scene harness's baselines really put on screen, against what their lists say. Idea 167 failed because its tool drew every object from another mesh's part table, which one-mesh self-checks could not see. |
 | 173 scene table gpu bins | culling | INCOMPLETE | root | 174 | An upper-limit measurement for moving winner 147's normal-bin test off the processor in the scene: the bin ranges are prepared outside the clock, to see what a GPU bin test could gain at most. In winner 168's scene run the arm with winner 147's normal bins lost badly because its bin test runs on the processor for every kept object. |
 | 174 scene table gpu bins pass | culling | PASS | 173 | - | Winner 147's normal-bin test done in one GPU compute pass per frame for all kept objects of the scene, on top of winner 145's stored table per object. In the scene, winner 147's bins lost because the bin test ran on the processor for every kept object. |
-| 175 scene combined | culling | not run | root | - | The scene winners together in one shaded frame: the sun's shadow pass with winner 169's caster table, then the camera pass with winner 171's cache or winner 168's table, against the plain pipeline. Winners 171, 168 and 169 were each measured alone. |
+| 175 scene combined | culling | PASS | root | - | The scene winners together in one shaded frame: the sun's shadow pass with winner 169's caster table, then the camera pass with winner 171's cache or winner 168's table, against the plain pipeline. Winners 171, 168 and 169 were each measured alone. |
 | 176 ray scene shadow count | culling | not run | 75, 81 | - | A count, without timing, of box tests for sun shadow rays through a two-level tree in the scene: the per-view root split of ideas 75 and 81 against the default tree, the plain tree and the best fixed tree per mesh. The tree winners 75 and 81 were never measured in the owner's scene, because a drawn scene uses no search tree. |
 
 ## Failures by class

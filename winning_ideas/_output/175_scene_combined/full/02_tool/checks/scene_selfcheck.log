@@ -1,0 +1,4 @@
+[x149] renderer: NVIDIA GeForce RTX 3080 Laptop GPU/PCIe/SSE2 (GL 4.3)
+[x149] one object: whole-mesh arm 6 primitives, scene arm 6 (triangles 6)
+[x149] frustum: 200 poses x 40 boxes, kept 1096, differences from the reference 0, boxes with an inside sample dropped 0 (boxes with an inside sample 1008)
+[x149] scene self-check ok

@@ -1,0 +1,2 @@
+[x149] SHADING_CHECK frustum_vs_all_differing_pixels=0 shadow_live_pixels=638212 sunmap_differing_texels=0
+[x149] SHADING_DETAIL objects=10 frames=16 res=1024 sun_res=4096 sun_covered_texels=378178 kept_objects=92 kept_triangles=22082756 all_triangles=36136976 bias=0.0010

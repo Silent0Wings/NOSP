@@ -1,0 +1,192 @@
+{
+ "selfcheck": "ok",
+ "scene_selfcheck": "ok",
+ "shadow_order": {
+  "S10": "[x149] SHADOW_ORDER_CHECK objects=10 meshes=9 res=4096 side=37.2957 covered_texels=378178 differing_texels=0",
+  "S40": "[x149] SHADOW_ORDER_CHECK objects=40 meshes=9 res=4096 side=79.1778 covered_texels=334373 differing_texels=0",
+  "S160": "[x149] SHADOW_ORDER_CHECK objects=160 meshes=9 res=4096 side=160.2541 covered_texels=344214 differing_texels=0"
+ },
+ "shadow_pixels": {
+  "S10": 9,
+  "S40": 9,
+  "S160": 9
+ },
+ "sun_selfcheck": "ok",
+ "sun_mixed": "[x149] MIXED_CHECK differing=0 objects=10 meshes=9 inject=0 count_mismatch=0",
+ "sun_mixed_tooth": "[x149] MIXED_CHECK differing=10 objects=10 meshes=9 inject=1 count_mismatch=0",
+ "tab_selfcheck": "ok",
+ "tab_table": "[x149] table self-check: keys 288, groups 1464, views 108, failures 0",
+ "tab_rows": "[x149] table rows self-check: meshes 9, rows 2592, differing rows 0, differing GPU uploads 0, objects 10, objects whose all-keep draw differs from their triangles 0, failures 0",
+ "tab_bins": "[x149] table bins self-check: meshes 9, eyes per mesh 2000 (rows per eye 2), blocks differing 0, GPU uploads differing 0, eye tests 36000, range lists differing from the scalar re-implementation 0, front-facing triangles tested 957031792, dropped 0, failures 0",
+ "tab_part": "[x149] scene part self-check t145: cases 20000, differing keys 0, differing rows 0, float-path key differences 0 (diagnostic), keys by band 0/1/2 = 3163/1618/15219",
+ "tab_mixed": "MIXED_CHECK differing=0 draws=376 not_drawn=0 frames=32 meshes=9 placed_meshes=9 objects=10 arms=t145,t147 inject_other_mesh=0",
+ "tab_mixed_tooth": "MIXED_CHECK differing=188 draws=376 not_drawn=0 frames=32 meshes=9 placed_meshes=9 objects=10 arms=t145,t147 inject_other_mesh=1",
+ "tab_pixels_reported": [],
+ "scene_mixed_171": "MIXED_CHECK differing=0 object_frames=2163 objects=6 arms=v3,v2,onion4 frames=128 min_frames=32",
+ "frame_mixed": {
+  "plain": {
+   "camera_differing": 0,
+   "casters_differing": 0,
+   "object_frames": 320
+  },
+  "plain_b": {
+   "camera_differing": 0,
+   "casters_differing": 0,
+   "object_frames": 320
+  },
+  "all_all": {
+   "camera_differing": 0,
+   "casters_differing": 0,
+   "object_frames": 320
+  },
+  "comb_a": {
+   "camera_differing": 0,
+   "casters_differing": 0,
+   "object_frames": 320
+  },
+  "comb_b": {
+   "camera_differing": 0,
+   "casters_differing": 0,
+   "object_frames": 320
+  },
+  "only_171": {
+   "camera_differing": 0,
+   "casters_differing": 0,
+   "object_frames": 320
+  },
+  "only_168": {
+   "camera_differing": 0,
+   "casters_differing": 0,
+   "object_frames": 320
+  },
+  "only_169": {
+   "camera_differing": 0,
+   "casters_differing": 0,
+   "object_frames": 320
+  }
+ },
+ "frame_mixed_tooth_cam": {
+  "camera_differing": 188,
+  "casters_differing": 0,
+  "object_frames": 320
+ },
+ "frame_mixed_tooth_sun": {
+  "comb_a": {
+   "camera_differing": 0,
+   "casters_differing": 320,
+   "object_frames": 320
+  },
+  "only_169": {
+   "camera_differing": 0,
+   "casters_differing": 320,
+   "object_frames": 320
+  }
+ },
+ "frame_pixels": {
+  "all_all": {
+   "sun_texels_differing_pct": 0.0,
+   "image_differing_pct": 0.0,
+   "hidden_parts_pct": 0.0,
+   "hidden_pixels_pct": 0.0
+  },
+  "plain": {
+   "sun_texels_differing_pct": 0.0,
+   "image_differing_pct": 0.0,
+   "hidden_parts_pct": 0.0,
+   "hidden_pixels_pct": 0.0
+  },
+  "plain_b": {
+   "sun_texels_differing_pct": 0.0,
+   "image_differing_pct": 0.0,
+   "hidden_parts_pct": 0.0,
+   "hidden_pixels_pct": 0.0
+  },
+  "comb_a": {
+   "sun_texels_differing_pct": 0.0,
+   "image_differing_pct": 0.004,
+   "hidden_parts_pct": 1.2054,
+   "hidden_pixels_pct": 0.089
+  },
+  "comb_b": {
+   "sun_texels_differing_pct": 0.0,
+   "image_differing_pct": 0.1755,
+   "hidden_parts_pct": 2.5315,
+   "hidden_pixels_pct": 5.2068
+  },
+  "only_171": {
+   "sun_texels_differing_pct": 0.0,
+   "image_differing_pct": 0.004,
+   "hidden_parts_pct": 1.2054,
+   "hidden_pixels_pct": 0.089
+  },
+  "only_168": {
+   "sun_texels_differing_pct": 0.0,
+   "image_differing_pct": 0.1755,
+   "hidden_parts_pct": 2.5315,
+   "hidden_pixels_pct": 5.2068
+  },
+  "only_169": {
+   "sun_texels_differing_pct": 0.0,
+   "image_differing_pct": 0.0,
+   "hidden_parts_pct": 0.0,
+   "hidden_pixels_pct": 0.0
+  }
+ },
+ "frame_pixels_unmapped": [
+  "FRAME_CHECK_UNMAPPED commands=0 frames=32"
+ ],
+ "independence": {
+  "differing": 0,
+  "offscreen_casters_drawn": 1356,
+  "offscreen_casters_missing": 0,
+  "sun_map_differing_texels": 0,
+  "frames": 32
+ },
+ "shading": {
+  "frustum_vs_all_differing_pixels": 0,
+  "shadow_live_pixels": 638212,
+  "sunmap_differing_texels": 0
+ },
+ "bias_reported": [
+  {
+   "set": "facing",
+   "bias": 0.0001,
+   "acne_pct": 47.8629,
+   "peter_pct": 0.0
+  },
+  {
+   "set": "facing",
+   "bias": 0.0005,
+   "acne_pct": 29.6887,
+   "peter_pct": 36.2428
+  },
+  {
+   "set": "facing",
+   "bias": 0.001,
+   "acne_pct": 24.3807,
+   "peter_pct": 46.8281
+  },
+  {
+   "set": "facing",
+   "bias": 0.002,
+   "acne_pct": 18.9798,
+   "peter_pct": 57.5984
+  },
+  {
+   "set": "facing",
+   "bias": 0.004,
+   "acne_pct": 15.0858,
+   "peter_pct": 65.3638
+  },
+  {
+   "set": "facing",
+   "bias": 0.02,
+   "acne_pct": 0.0,
+   "peter_pct": 95.4479
+  }
+ ],
+ "check_errors": [],
+ "tool": "build-variants/x175/bin/nosp_x175_scene_combined.exe",
+ "tool_sha256": "7831381190da68436fe7fe172717b956d0599ef7b21d58b35c820f195fe77868",
+ "renderer": "RTX 3080"
+}

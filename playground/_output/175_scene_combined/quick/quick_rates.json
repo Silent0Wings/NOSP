@@ -1,0 +1,19 @@
+{
+ "frame_ns": {
+  "plain": 470786.828125,
+  "plain_b": 470186.453125,
+  "all_all": 556334.03125,
+  "comb_a": 325941.15625,
+  "comb_b": 359003.625,
+  "only_171": 413055.453125,
+  "only_168": 447746.65625,
+  "only_169": 380641.859375
+ },
+ "fixed_s_per_run": 15.0978,
+ "tool_sha256": "7831381190da68436fe7fe172717b956d0599ef7b21d58b35c820f195fe77868",
+ "source": "C:/Users/Gica/Github_Clones/NOSP-/playground/_output/175_scene_combined/quick",
+ "sizes": [
+  "S10"
+ ],
+ "note": "measured in the quick run at S10"
+}
