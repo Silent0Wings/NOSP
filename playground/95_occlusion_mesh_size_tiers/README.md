@@ -23,7 +23,7 @@ Decided by `GateSpec`: **every** `tier`, minimum 3 unit(s).
 
 Baseline: the exact back-face kept mesh of the same entry, drawn in the same rounds on the same cap views, with the two draws of one mesh never back to back, each timer query holding N = 512 draws (idea 92's tool).
 
-Note: Declared by the owner on 2026-11-12 (owner_decisions.md, round 46, multiple choice) before any code or run; tiers scaled to the laptop's 8 GB GPU (item 5). Idea 93's figures on its largest meshes were seen before this gate. Full run 2026-11-12/13 BLOCKED (INCOMPLETE at inputs): idea 89's hole rule demoted 2 of the 9 merged meshes (T250k_1 and T500k_3: their exact back-face arm leaves 0.38-0.40 % holes, above 0.1 %), so T250k and T500k have 2 of 3 meshes; nothing was drawn on the GPU.
+Note: Declared by the owner on 2026-11-12 (owner_decisions.md, round 46, multiple choice) before any code or run; tiers scaled to the laptop's 8 GB GPU (item 5). Idea 93's figures on its largest meshes were seen before this gate. Full run 2026-11-12/13 BLOCKED (INCOMPLETE at inputs): idea 89's hole rule demoted 2 of the 9 merged meshes (T250k_1 and T500k_3: their exact back-face arm leaves 0.38-0.40 % holes, above 0.1 %), so T250k and T500k have 2 of 3 meshes; nothing was drawn on the GPU. Run file: INCOMPLETE (exit 3); recorded as BLOCKED (owner, 2026-11-21: the run file's word is used, decisions item 243).
 
 - **Folder:** [`playground/95_occlusion_mesh_size_tiers/`](./)
 - **Flow:** [`scripts/run_flow.py`](./scripts/run_flow.py)
