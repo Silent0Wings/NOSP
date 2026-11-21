@@ -32,6 +32,7 @@
 #include "nosp/spatial/HierarchicalLabeler.hpp"
 #include "nosp/spatial/MeshSplitter.hpp"
 #include "nosp/spatial/OptimalSliceEvaluator.hpp"
+#include "nosp/spatial/SplitConstrainedBuilder.hpp"
 #include "raymath.h"
 #include "rlgl.h"
 
@@ -49,6 +50,8 @@
 #include <vector>
 
 namespace nosp::features {
+
+bool CheckHybrid47AgainstWinner(std::string& report); // defined below, after the anonymous namespace
 
 namespace {
 
@@ -470,6 +473,56 @@ void ExpandBox(BoundingBox& into, const BoundingBox& b) {
            static_cast<float>(rays.size());
 }
 
+// ---- the recorded measure of idea 47 (nosp_pred_eval tree mode) ------------------------------------------------------------
+
+using PlaneTable = std::array<spatial::SplitConstrainedBuilder::PlaneNode, 15>; ///< preorder slots of a depth-3 table
+
+[[nodiscard]] double TraceTree(const spatial::FlatBVH& bvh, std::span<const Triangle> tris, std::span<const Ray> rays,
+                               const SceneData& scene) {
+    camera::ViewpointProfilerConfig cfg;
+    cfg.ct = scene.header.ct;
+    cfg.ci = scene.header.ci;
+    return camera::ViewpointMetricProfiler::ProfileViewpoint(bvh, tris, rays, cfg).primaryCost;
+}
+
+/// The recorded 47 measure: the chosen tree is the fixed root, the network's two depth-1 splits forced in the builder's
+/// preorder table (the lower child of the root in slot 1, the upper one in slot 8; a forced node's children are left to
+/// SAH), and SAH below every node. The baseline is the SAH tree. Both are traced on the same rays with the frozen cost.
+void MeasureRecorded47(const SceneData& scene, const Expansion& model, std::span<const Ray> rays, double& chosen,
+                       double& baseline) {
+    const std::span<const Triangle> tris(scene.centred);
+    spatial::BuildConfig cfg{};
+    spatial::BuildArena arena;
+    arena.Reserve(static_cast<std::uint32_t>(tris.size()));
+
+    PlaneTable planes{};
+    if (!model.levelMajor.empty() && model.levelMajor[0].axis >= 0) {
+        planes[0].axis = model.levelMajor[0].axis;
+        planes[0].t = model.levelMajor[0].t;
+        planes[0].present = true;
+    }
+    if (model.rows.size() >= 3 && planes[0].present) {
+        const int axis = planes[0].axis;
+        for (std::size_t c = 1; c <= 2; ++c) {
+            const BuiltNode& child = model.rows[c];
+            if (child.slot >= model.levelMajor.size()) continue;
+            const NodeSplit split = model.levelMajor[child.slot];
+            if (split.axis < 0 || split.axis > 2) continue;
+            const float centre = (CoordOf(child.bounds.min, axis) + CoordOf(child.bounds.max, axis)) * 0.5f;
+            const float sibling = (CoordOf(model.rows[3 - c].bounds.min, axis) + CoordOf(model.rows[3 - c].bounds.max, axis)) * 0.5f;
+            const bool lower = centre < sibling;
+            PlaneTable::value_type& slot = planes[lower ? 1 : 8];
+            slot.axis = split.axis;
+            slot.t = split.t;
+            slot.present = true;
+        }
+    }
+    const spatial::FlatBVH chosenBvh = spatial::SplitConstrainedBuilder::BuildWithSplitTree(tris, planes, cfg, arena);
+    chosen = TraceTree(chosenBvh, tris, rays, scene);
+    const spatial::FlatBVH sahBvh = spatial::SplitConstrainedBuilder::BuildDefaultSAH(tris, cfg, arena);
+    baseline = TraceTree(sahBvh, tris, rays, scene);
+}
+
 // ---- the decision of one view -------------------------------------------------------------------------------------------
 
 /// The trees of one camera: the model's (09 or 47) and the baseline's (heuristic or SAH), both depth 2.
@@ -603,7 +656,7 @@ public:
             return false;
         }
         baselineName_ = mode_ == NodeWiseMode::Node09 ? "longest-axis tree, depth 2 (counted)"
-                                                      : "binned SAH tree, depth 2 (counted)";
+                                                      : "SAH tree, all levels (counted, recorded measure)";
         stats_ = FrameStats{};
         stats_.objectsTotal = 1;
         stats_.trianglesDrawn = scene_.centred.size();
@@ -614,6 +667,16 @@ public:
         if (const char* check = std::getenv("NOSP_NODEWISE_CHECK"); check != nullptr && mode_ == NodeWiseMode::Node09) {
             std::string report;
             const bool ok = CheckNodeWise09AgainstWinner(report);
+            std::printf("%s", report.c_str());
+            if (!ok) {
+                error = "the same-answers check failed (see the report above)";
+                Unload();
+                return false;
+            }
+        }
+        if (const char* check = std::getenv("NOSP_NODEWISE_CHECK"); check != nullptr && mode_ == NodeWiseMode::Hybrid47) {
+            std::string report;
+            const bool ok = CheckHybrid47AgainstWinner(report);
             std::printf("%s", report.c_str());
             if (!ok) {
                 error = "the same-answers check failed (see the report above)";
@@ -667,10 +730,17 @@ public:
         // The counted costs: the same kernel and rays as the winners' measure. Not part of the decision time.
         const float ct = scene_.header.ct;
         const float ci = scene_.header.ci;
-        const float modelCost = neural::RecursiveTreeCost(scene_.centred, scene_.bounds, trees.modelTree, rays_, ct, ci);
-        const float baseCost = neural::RecursiveTreeCost(scene_.centred, scene_.bounds, trees.baselineTree, rays_, ct, ci);
+        double modelCost = 0.0;
+        double baseCost = 0.0;
+        if (mode_ == NodeWiseMode::Hybrid47) {
+            MeasureRecorded47(scene_, trees.model, rays_, modelCost, baseCost);
+            stats_.countedCostName = "traversal cost (counted, recorded measure: fixed root + net, SAH below, 64 x 64 rays)";
+        } else {
+            modelCost = neural::RecursiveTreeCost(scene_.centred, scene_.bounds, trees.modelTree, rays_, ct, ci);
+            baseCost = neural::RecursiveTreeCost(scene_.centred, scene_.bounds, trees.baselineTree, rays_, ct, ci);
+            stats_.countedCostName = "traversal cost (counted, depth 2, 64 x 64 rays)";
+        }
         stats_.countedCost = modelCost;
-        stats_.countedCostName = "traversal cost (counted, depth 2, 64 x 64 rays)";
         baseline_.countedCost = baseCost;
         baseline_.countedCostName = baselineName_;
 
@@ -908,6 +978,72 @@ bool CheckNodeWise09AgainstWinner(std::string& report) {
     out << "same-answers 09 (seed 1337): views checked " << checked << ", cost differences " << mismatches
         << ", worst relative difference " << worst << ", footprint lane computed vs record differs on " << footprintDiff
         << " views\n";
+    report = out.str();
+    return checked > 0 && mismatches == 0;
+}
+
+bool CheckHybrid47AgainstWinner(std::string& report) {
+    // The winner's own per-view costs for the held-out views of seed 1337 (09_parity/seed1337_H1.csv): the SAH tree's
+    // rebuilt cost (sah_cost_rebuilt) and the H1 tree's measured cost (pred_cost), both nosp_pred_eval's measure.
+    constexpr const char* kCsv47 = "winning_ideas/_output/47_hybrid_global_local_split/full/08_score_arms/seed1337_H1_views.csv";
+    std::ostringstream out;
+    SceneData scene;
+    std::string error;
+    if (!LoadScene(kHier09, scene, error)) {
+        report = "same-answers check 47: " + error + "\n";
+        return false;
+    }
+    const std::string modelPath = render::ResolveAssetPath(kModel47);
+    const std::string csvPath = render::ResolveAssetPath(kCsv47);
+    std::string csvText;
+    if (modelPath.empty() || csvPath.empty() || !ReadText(csvPath, csvText)) {
+        report = "same-answers check 47: missing input (the 47 network or its parity csv)\n";
+        return false;
+    }
+    ModelRuntime model;
+    if (!model.Load(modelPath, error)) {
+        report = "same-answers check 47: " + error + "\n";
+        return false;
+    }
+    std::size_t checked = 0, mismatches = 0;
+    double worst = 0.0;
+    std::istringstream lines(csvText);
+    std::string line;
+    while (std::getline(lines, line)) {
+        if (!line.empty() && line.back() == '') line.pop_back();
+        if (line.empty() || line[0] == '#' || line.rfind("view_id", 0) == 0) continue;
+        std::vector<std::string> f;
+        std::istringstream cells(line);
+        for (std::string cell; std::getline(cells, cell, ',');) f.push_back(cell);
+        if (f.size() < 6) continue;
+        const std::size_t v = static_cast<std::size_t>(std::strtoul(f[0].c_str(), nullptr, 10));
+        const double sahRecorded = std::strtod(f[3].c_str(), nullptr);
+        const double predRecorded = std::strtod(f[5].c_str(), nullptr);
+        if (v >= scene.views.size()) continue;
+        const Camera3D centred = ShiftCamera(CameraFromPoseRecord(scene.views[v].pose), scene.toOrigin);
+        std::vector<Ray> rays;
+        nosp::camera::ViewpointMetricProfiler::GenerateRayGrid(centred, kRays, kAspect, rays, 0);
+        ViewTrees trees;
+        if (!BuildViewTrees(scene, model, NodeWiseMode::Hybrid47, centred, rays, scene.views[v].label.footprint, trees)) {
+            ++mismatches;
+            out << "view " << v << ": the model step failed\n";
+            continue;
+        }
+        double chosen = 0.0, baseline = 0.0;
+        MeasureRecorded47(scene, trees.model, rays, chosen, baseline);
+        const auto close = [&](double a, double b) {
+            const double diff = std::fabs(a - b);
+            worst = std::max(worst, diff / std::max(1.0, std::fabs(b)));
+            return diff <= 1e-5 * std::max(1.0, std::fabs(b));
+        };
+        const bool same = close(chosen, predRecorded) && close(baseline, sahRecorded);
+        ++checked;
+        if (!same) ++mismatches;
+        out << "view " << v << ": H1 " << chosen << " (winner " << predRecorded << "), SAH " << baseline << " (winner "
+            << sahRecorded << ")" << (same ? "" : "  DIFFERENT") << "\n";
+    }
+    out << "same-answers 47 (seed 1337 H1 csv): views checked " << checked << ", cost differences " << mismatches
+        << ", worst relative difference " << worst << "\n";
     report = out.str();
     return checked > 0 && mismatches == 0;
 }
