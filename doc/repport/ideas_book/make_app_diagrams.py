@@ -16,7 +16,20 @@ REPO = BOOK.parents[2]
 OUT = REPO / "assets" / "ideas"
 BS = chr(92)
 WINNERS = {"168": "168_scene_stored_tables", "171": "171_scene_visibility_caches_fixed",
-           "169": "169_scene_shadow_tables", "175": "175_scene_combined", "174": "174_scene_table_gpu_bins_pass"}
+           "169": "169_scene_shadow_tables", "175": "175_scene_combined", "174": "174_scene_table_gpu_bins_pass",
+           # batch 2 (2026-11-21)
+           "145": "145_table_vs_live_occlusion",
+           "149": "149_gpu_resident_visibility",
+           "125": "125_occlusion_live_cache_rebuilt",
+           "146": "146_shadow_caster_table_frustum",
+           "164": "164_tiled_lights_wide_pose_table",
+           "09": "09_recursive_node_wise_predictor",
+           "47": "47_hybrid_global_local_split",
+           "56": "56_classifier_vs_sah",
+           "75": "75_root_split_bvh_index",
+           "157": "157_grid_classifier_offset_bins",
+           "14": "14_per_view_structure_selection",
+           }
 PLAIN = (BS + "begin{tikzpicture}[node distance=6mm and 10mm]\n"
          "  " + BS + "node[nosp/data] (in) {camera};\n"
          "  " + BS + "node[nosp/cpu, right=of in] (f) {each object:" + BS + BS + "box in the view?};\n"
