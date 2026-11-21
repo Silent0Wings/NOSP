@@ -367,10 +367,12 @@ int RunWinners(const std::string& sceneName, const std::string& pathName, const 
         const char* baseName = "plain";
         const nosp::features::FrameStats& bs = DirectBaseline(*feature, plain.get(), baseName);
         Color verdictColor = GRAY;
-        const std::string verdict = LiveVerdict(plain != nullptr, st, bs, baseName, verdictColor);
+        const std::string verdict = LiveVerdict(plain != nullptr || feature->OwnBaselineStats() != nullptr, st, bs, baseName, verdictColor);
         const std::size_t memoryBytes = feature->ExtraMemoryBytes();
         const nosp::features::RecordedResult rec = nosp::features::RecordedFor(feature->Id());
-        const std::string sceneLine = TextFormat("Scene %s (scene winners' nine meshes) | path %s", sceneName.c_str(), pathName.c_str());
+        const std::string sceneLine = ownScene
+            ? std::string(TextFormat("Its own scene | its own recorded path (%zu frames)", ownFrames))
+            : std::string(TextFormat("Scene %s (scene winners' nine meshes) | path %s", sceneName.c_str(), pathName.c_str()));
         const std::string cameraLine = TextFormat("Camera: %s | load %.1f s", freeCamera ? "free" : TextFormat("path frame %zu", pathFrame), scene.loadMs / 1000.0);
         std::vector<nosp::ui::TextRow> panelRows = {
             { sceneLine, 16, RAYWHITE },
@@ -386,6 +388,14 @@ int RunWinners(const std::string& sceneName, const std::string& pathName, const 
         panelRows.push_back({ TextFormat("Memory: %.1f MB beyond the scene (the plain pipeline keeps 0)", static_cast<double>(memoryBytes) / (1024.0 * 1024.0)), 15, LIGHTGRAY });
         panelRows.push_back({ TextFormat("Chosen: decide %.1f us | GPU %s", st.decideUs, GpuTimeText(st).c_str()), 16, SKYBLUE });
         panelRows.push_back({ TextFormat("        kept %zu of %zu objects | %zu groups drawn | triangles %llu of %zu", st.objectsKept, st.objectsTotal, st.groupsDrawn, static_cast<unsigned long long>(st.trianglesDrawn), sceneTris), 16, SKYBLUE });
+        // Counted winners (ray tracing, structure choice): their gain is a counted cost, never a time.
+        if (st.countedCost >= 0.0 && bs.countedCost > 0.0) {
+            const double r = st.countedCost / bs.countedCost;
+            panelRows.push_back({ TextFormat("Counted %s: chosen %.0f vs %s %.0f: %.1f %% %s (counted, not time)",
+                                             st.countedCostName != nullptr ? st.countedCostName : "cost", st.countedCost, baseName,
+                                             bs.countedCost, std::abs(1.0 - r) * 100.0, r <= 1.0 ? "less" : "more"),
+                                  16, r <= 1.0 ? GREEN : kSlowerColor });
+        }
         panelRows.push_back({ verdict, 18, verdictColor });
         panelRows.push_back({ TextFormat("Renderer: %s | FPS %i", gpuName.c_str(), GetFPS()), 14, LIGHTGRAY });
         panelRows.push_back({ cameraLine, 14, GREEN });
@@ -400,7 +410,7 @@ int RunWinners(const std::string& sceneName, const std::string& pathName, const 
         const char* baseName = "plain";
         const nosp::features::FrameStats& bs = DirectBaseline(*feature, plain.get(), baseName);
         Color verdictColor = GRAY;
-        const std::string verdict = LiveVerdict(plain != nullptr, st, bs, baseName, verdictColor);
+        const std::string verdict = LiveVerdict(plain != nullptr || feature->OwnBaselineStats() != nullptr, st, bs, baseName, verdictColor);
         std::printf("[NOSP] smoke: winners scene %s, feature %s, path %s, last frame kept %zu of %zu objects, %zu groups, %llu "
                     "triangles, decide %.1f us, GPU %s | memory %.1f MB beyond the scene | baseline %s: GPU %s | %s\n",
                     sceneName.c_str(), feature->Id(), pathName.c_str(), st.objectsKept, st.objectsTotal, st.groupsDrawn,
