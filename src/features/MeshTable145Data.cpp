@@ -5,9 +5,11 @@
 #include "nosp/scene/MeshGroups.hpp"
 
 #include <algorithm>
+#include <cmath>
 #include <array>
 #include <cstdio>
 #include <cstdlib>
+#include <cstring>
 #include <fstream>
 #include <numeric>
 #include <sstream>
@@ -223,10 +225,26 @@ bool LoadMeshTableSet145(MeshTableSet145& out, std::string& error, const Progres
 }
 
 std::uint32_t KeyOfEye145(const StoredMesh168& m, Vector3 eye, bool& beyond) {
+    // Winner 132's export (export_masks.py, _nearest): the shell is the nearest of the mesh's own host distances, in
+    // absolute units. The host draws at 2, 4 and 8 unit radii (96's state: distances = 2, 4, 8 x unit_radius), so the
+    // shell is 0, 1 or 2 and its band is the same index (kBandOfShell). Nearest with ties low.
     const double rel[3] = { static_cast<double>(eye.x) - static_cast<double>(m.spec.rig.x),
                             static_cast<double>(eye.y) - static_cast<double>(m.spec.rig.y),
                             static_cast<double>(eye.z) - static_cast<double>(m.spec.rig.z) };
-    return StoredKeyOfEye168(rel, m.spec.unit, beyond);
+    const double unit = static_cast<double>(m.spec.unit);
+    const double dist = std::sqrt(rel[0] * rel[0] + rel[1] * rel[1] + rel[2] * rel[2]);
+    static constexpr double kHostScale[3] = { 2.0, 4.0, 8.0 };
+    int shell = 0;
+    double best = std::fabs(dist - kHostScale[0] * unit);
+    for (int s = 1; s < 3; ++s) {
+        const double gap = std::fabs(dist - kHostScale[s] * unit);
+        if (gap < best) {
+            best = gap;
+            shell = s;
+        }
+    }
+    beyond = dist / unit > kHostScale[2];
+    return StoredKeyOfShell168(rel[0], rel[1], rel[2], shell);
 }
 
 bool CheckMeshTable145Answers(const MeshTableSet145& set, std::string& report) {

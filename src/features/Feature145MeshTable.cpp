@@ -127,6 +127,16 @@ public:
             Unload();
             return false;
         }
+        // DIAG: NOSP_MESH145_VARIANT=147 starts on 147 (the T key switches as before).
+        if (const char* startVariant = std::getenv("NOSP_MESH145_VARIANT"); startVariant != nullptr && std::strcmp(startVariant, "147") == 0) {
+            variant147_ = true;
+            title_ = TitleText();
+        }
+        // DIAG: NOSP_MESH145_MESH=k starts on mesh k (0..8) for the 600-frame runs (the key M cycles as before).
+        if (const char* startMesh = std::getenv("NOSP_MESH145_MESH"); startMesh != nullptr) {
+            const std::size_t k = static_cast<std::size_t>(std::strtoul(startMesh, nullptr, 10));
+            if (k < set_.meshes.size() && k != 0) SelectMesh(k);
+        }
         std::printf("[NOSP] 145/147 extra memory: %.1f MB\n", static_cast<double>(ExtraMemoryBytes()) / kMiB);
 
         // The same-answers check, run on request (CPU only): NOSP_MESH145_SELFCHECK=1.
@@ -197,6 +207,7 @@ public:
 
     void Submit() override {
         if (!loaded_) return;
+        const auto submitT0 = std::chrono::steady_clock::now();
         using namespace render::gl;
         rlDrawRenderBatchActive(); // raylib's own batch first, so the order of draws stays as written
 
@@ -224,6 +235,17 @@ public:
         }
         timer_.End();
         stats_.gpuUs = timer_.LastMicroseconds();
+        // DIAG (600-frame summary): CPU time of this Submit and the commands sent, averaged over 600 frames.
+        submitCpuUs_ += std::chrono::duration<double, std::micro>(std::chrono::steady_clock::now() - submitT0).count();
+        submitCommands_ += commands_.size();
+        if (++submitFrames_ % 600 == 0) {
+            std::printf("[NOSP] 145 diag over 600 frames, mesh %s, %s: CPU submit %.1f us, commands %.1f, triangles %.0f, GPU chosen (last) %.0f us\n",
+                        set_.meshes[mesh_].name.c_str(), variant147_ ? "147" : "145", submitCpuUs_ / 600.0,
+                        static_cast<double>(submitCommands_) / 600.0, static_cast<double>(stats_.trianglesDrawn),
+                        stats_.gpuUs);
+            submitCpuUs_ = 0.0;
+            submitCommands_ = 0;
+        }
     }
 
     const FrameStats& Stats() const noexcept override { return stats_; }
@@ -315,6 +337,9 @@ private:
     std::string title_ = "145 table vs whole mesh";
     FrameStats stats_{};
     FrameStats baseStats_{};
+    double submitCpuUs_ = 0.0;        // DIAG
+    std::size_t submitCommands_ = 0;  // DIAG
+    std::size_t submitFrames_ = 0;    // DIAG
     render::gl::GpuTimer timer_;
     render::gl::GpuTimer baseTimer_;
 
