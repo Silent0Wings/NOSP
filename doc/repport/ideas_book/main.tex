@@ -1,0 +1,27 @@
+% NOSP ideas book (owner, 2026-11-21, todo tex-ideas-book). Build from this folder:
+%   latexmk -pdf -interaction=nonstopmode main.tex
+\documentclass[11pt]{article}
+\input{preamble.tex}
+
+\title{NOSP: every idea, how it was tested, and what it gave}
+\author{NOSP- idea review}
+\date{\today}
+
+\begin{document}
+\maketitle
+\tableofcontents
+\clearpage
+
+\part{How the ideas were tested}
+\input{process.tex}
+
+\part{Hardware, training and libraries}
+\input{hardware.tex}
+
+\part{Winning ideas}
+\input{winners/index.tex}
+
+\part{Ideas that did not win}
+\input{others/index.tex}
+
+\end{document}

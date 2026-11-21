@@ -9,6 +9,7 @@
 #include "nosp/render/FrustumExtractor.hpp"
 #include "nosp/render/InstancedRenderer.hpp"
 #include "nosp/render/MeshAsset.hpp"
+#include "nosp/render/gl/GlApi.hpp"
 #include <algorithm>
 #include <chrono>
 #include <cmath>
@@ -204,6 +205,16 @@ int main(int argc, char** argv) {
         std::printf("[NOSP] RenderDoc API not attached (no-op mode).\n");
     }
 
+    // OpenGL 4.3 calls rlgl lacks (runnable winners, plan_app_runnable_winners.md step 1). The bunny
+    // viewer does not need them; a failure is shown on the panel, not fatal.
+    std::string glError;
+    const bool glReady = nosp::render::gl::Load(glError);
+    if (glReady) {
+        std::printf("[NOSP] OpenGL 4.3 helpers loaded (indirect draws, barriers, GPU timers).\n");
+    } else {
+        std::printf("[NOSP] OpenGL 4.3 helpers unavailable: %s\n", glError.c_str());
+    }
+
     // Backend names come from the registry, never from literals here.
     const auto factories = nosp::benchmark::RegisterDefaultBackends();
     AppShellState state;
@@ -363,7 +374,8 @@ int main(int argc, char** argv) {
                                 state.animate ? "on" : "off"), 35, 148, 14, GREEN);
             DrawText(TextFormat("Re-inference: %zu fired / %zu skipped (hysteresis)", gate.FireCount(), gate.SkipCount()), 35, 170, 14, YELLOW);
             DrawText(TextFormat("Window: %ix%i (aspect %.3f)", state.width, state.height, state.aspect), 35, 192, 14, LIGHTGRAY);
-            DrawText("Shown, not recorded: the app is a viewer, not a timed run.", 35, 214, 12, GRAY);
+            DrawText(TextFormat("Shown, not recorded: the app is a viewer, not a timed run. | OpenGL 4.3 helpers: %s",
+                                glReady ? "ready" : "unavailable"), 35, 214, 12, glReady ? GRAY : RED);
             int y = 240;
             for (const KeyBinding& binding : KeyTable()) {
                 DrawText(TextFormat("[%s] %s", binding.keyLabel, binding.description), 35, y, 12, GRAY);

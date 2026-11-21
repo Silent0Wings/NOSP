@@ -1,0 +1,82 @@
+% NOSP ideas book: shared preamble (owner, 2026-11-21, todo tex-ideas-book).
+% Every idea file uses the same nine parts, in this order (see template_idea.tex):
+%   \ideaheader  -> what it is, verdict, method, level, gain
+%   Mechanism    -> TikZ diagram of what happens at run time
+%   Visual       -> an existing picture from the repository, or a TikZ schematic marked as such
+%   Model        -> model configuration and a TikZ training diagram (or "no model")
+%   Test gate    -> TikZ diagram of the gate (arms, baseline, criteria, seeds)
+%   Results      -> table against the baselines (meshes, training, inference, numbers)
+%   Limits       -> where it wins and where it does not; disclaimers
+%   Cost         -> time to run, time to train, estimates
+%   Sources      -> the files every number came from
+% RULE: every number comes from a repository file named in Sources; a number that is not recorded
+% is written "not recorded", never estimated.
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[margin=2cm]{geometry}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{float}
+\usepackage{xcolor}
+\usepackage{enumitem}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,shapes.geometric,shapes.misc,fit,calc,backgrounds}
+\usepackage[hidelinks]{hyperref}
+
+\graphicspath{{../}{../diagrams/}{../../../}}
+
+% Colours used by every diagram
+\definecolor{nospWin}{HTML}{2E7D32}
+\definecolor{nospFail}{HTML}{C62828}
+\definecolor{nospRest}{HTML}{757575}
+\definecolor{nospData}{HTML}{1565C0}
+\definecolor{nospModel}{HTML}{6A1B9A}
+\definecolor{nospGpu}{HTML}{EF6C00}
+\definecolor{nospCpu}{HTML}{00838F}
+
+% TikZ styles used by every diagram (use these names, do not invent new colours)
+\tikzset{
+  nosp/box/.style={draw, rounded corners=2pt, align=center, minimum height=8mm, inner sep=4pt, font=\small},
+  nosp/data/.style={nosp/box, fill=nospData!12, draw=nospData},
+  nosp/model/.style={nosp/box, fill=nospModel!12, draw=nospModel},
+  nosp/cpu/.style={nosp/box, fill=nospCpu!12, draw=nospCpu},
+  nosp/gpu/.style={nosp/box, fill=nospGpu!12, draw=nospGpu},
+  nosp/gate/.style={draw, diamond, aspect=2, align=center, font=\small, inner sep=1pt, fill=yellow!10},
+  nosp/pass/.style={nosp/box, fill=nospWin!15, draw=nospWin},
+  nosp/fail/.style={nosp/box, fill=nospFail!12, draw=nospFail},
+  nosp/arrow/.style={-{Stealth[length=2.5mm]}, thick},
+}
+
+% Verdict tags
+\newcommand{\verdictWin}{\textcolor{nospWin}{\textbf{WIN}}}
+\newcommand{\verdictFail}{\textcolor{nospFail}{\textbf{FAIL}}}
+\newcommand{\verdictRest}{\textcolor{nospRest}{\textbf{AT REST}}}
+\newcommand{\verdictInvalid}{\textcolor{nospFail}{\textbf{INVALID}}}
+\newcommand{\verdictNotRun}{\textcolor{nospRest}{\textbf{NOT RUN}}}
+\newcommand{\notrecorded}{\textit{not recorded}}
+
+% \ideaheader{id}{title}{verdict macro}{family}{method}{level}{gain}{one line}
+%   method: inference / caching / table / mix / build rule / measurement
+%   level:  CPU / GPU / CPU+GPU
+%   gain:   speed / memory / quality / build time / none
+\newcommand{\ideaheader}[8]{%
+  \section{#2}\label{idea:#1}
+  \noindent\begin{tabularx}{\linewidth}{@{}lX@{}}
+    \toprule
+    Idea & \texttt{#1} \\
+    Verdict & #3 \\
+    Family & #4 \\
+    Method & #5 \\
+    Level & #6 \\
+    Gain & #7 \\
+    \bottomrule
+  \end{tabularx}\par\medskip
+  \noindent\textit{#8}\par\medskip
+}
+
+% A source line: \src{path}{what it gave}
+\newcommand{\src}[2]{\item \texttt{\detokenize{#1}}: #2}
