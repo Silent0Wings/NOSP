@@ -158,7 +158,8 @@ void GuiApp::FrameRunning() {
     Color verdictColor = GRAY;
     if (!plain_ && chosen_->OwnBaselineStats() == nullptr) {
         verdict = "The chosen method is the plain pipeline itself: nothing to compare.";
-    } else if (cs.gpuUs <= 0.0 || bs.gpuUs <= 0.0) {
+    } else if (!(cs.gpuUs < 0.0 && bs.gpuUs < 0.0 && cs.decideUs > 0.0 && bs.decideUs > 0.0) &&
+               (cs.gpuUs <= 0.0 || bs.gpuUs <= 0.0)) {
         verdict = "GPU timing pending: the timer reads a few frames late.";
     } else if (runFrames_ < 120) {
         // The first ~2 s are warm-up (driver, caches filling, shader compiles): averaging them in made the
@@ -168,16 +169,21 @@ void GuiApp::FrameRunning() {
     } else {
         // Exponential average with a time constant of about 120 frames (~2 s at 60 fps).
         constexpr double kAlpha = 1.0 / 120.0;
-        avgChosenGpuUs_ = avgChosenGpuUs_ < 0.0 ? cs.gpuUs : avgChosenGpuUs_ + kAlpha * (cs.gpuUs - avgChosenGpuUs_);
-        avgBaseGpuUs_ = avgBaseGpuUs_ < 0.0 ? bs.gpuUs : avgBaseGpuUs_ + kAlpha * (bs.gpuUs - avgBaseGpuUs_);
+        // A CPU-only feature (164: the tile light lists) has no GPU time on either side: compare CPU time.
+        const bool cpuOnly = cs.gpuUs < 0.0 && bs.gpuUs < 0.0;
+        const double chosenUs = cpuOnly ? cs.decideUs : cs.gpuUs;
+        const double baseUs = cpuOnly ? bs.decideUs : bs.gpuUs;
+        const char* where = cpuOnly ? "on the CPU" : "on the GPU";
+        avgChosenGpuUs_ = avgChosenGpuUs_ < 0.0 ? chosenUs : avgChosenGpuUs_ + kAlpha * (chosenUs - avgChosenGpuUs_);
+        avgBaseGpuUs_ = avgBaseGpuUs_ < 0.0 ? baseUs : avgBaseGpuUs_ + kAlpha * (baseUs - avgBaseGpuUs_);
         const double ratio = avgChosenGpuUs_ / avgBaseGpuUs_;
         if (ratio <= 1.0) {
-            verdict = TextFormat("Live, averaged over ~2 s: chosen %.0f us vs %s %.0f us on the GPU: %.0f %% faster (not recorded)",
-                                 avgChosenGpuUs_, baseName, avgBaseGpuUs_, (1.0 - ratio) * 100.0);
+            verdict = TextFormat("Live, averaged over ~2 s: chosen %.0f us vs %s %.0f us %s: %.0f %% faster (not recorded)",
+                                 avgChosenGpuUs_, baseName, avgBaseGpuUs_, where, (1.0 - ratio) * 100.0);
             verdictColor = GREEN;
         } else {
-            verdict = TextFormat("Live, averaged over ~2 s: chosen %.0f us vs %s %.0f us on the GPU: %.0f %% slower (not recorded)",
-                                 avgChosenGpuUs_, baseName, avgBaseGpuUs_, (ratio - 1.0) * 100.0);
+            verdict = TextFormat("Live, averaged over ~2 s: chosen %.0f us vs %s %.0f us %s: %.0f %% slower (not recorded)",
+                                 avgChosenGpuUs_, baseName, avgBaseGpuUs_, where, (ratio - 1.0) * 100.0);
             verdictColor = kSlower;
         }
     }
