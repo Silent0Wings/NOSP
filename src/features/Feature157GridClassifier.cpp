@@ -277,7 +277,8 @@ public:
             const double d = lo_[c] + double(t) * (hi_[c] - lo_[c]);
             choice_.plane = SplitPlane::Oriented(normals_[c], static_cast<float>(d));
         }
-        viewProj_ = PlainPipeline::ViewProjection(camera, aspect);
+        camera_ = camera;
+        aspect_ = aspect;
         eye_ = camera.position;
         stats_.decideUs = std::chrono::duration<double, std::micro>(std::chrono::steady_clock::now() - t0).count();
         stats_.objectsKept = 1;
@@ -296,10 +297,11 @@ public:
     void Submit() override {
         if (!loaded_) return;
         using namespace render::gl;
+        viewProj_ = PlainPipeline::ViewProjection(camera_, aspect_); // not part of the decision: drawing only
         rlDrawRenderBatchActive(); // raylib's own batch first, so the order of draws stays as written
         timer_.Begin();
         rlEnableDepthTest();
-        rlEnableBackfaceCulling();
+        rlDisableBackfaceCulling(); // the bunny's file has no consistent winding: draw both faces
         rlEnableShader(program_);
         rlSetUniformMatrix(vpLoc_, viewProj_);
         const float eye[3] = { eye_.x, eye_.y, eye_.z };
@@ -310,14 +312,25 @@ public:
         rlDrawVertexArray(0, static_cast<int>(tris_.size() * 3));
         rlDisableVertexArray();
         rlDisableShader();
-        rlDisableBackfaceCulling();
 
+        // The planes go through raylib's default shader: its matrices are set to this view's, then restored.
+        rlDrawRenderBatchActive();
+        const Matrix savedProjection = rlGetMatrixProjection();
+        const Matrix savedModelview = rlGetMatrixModelview();
+        rlSetMatrixProjection(MatrixIdentity());
+        rlSetMatrixModelview(viewProj_);
         rlEnableColorBlend();
         rlDisableDepthMask();
+        rlDisableDepthTest(); // the planes cut through the bunny: draw them over it, translucent
         const Vector3 centre{ float(scene_.centroid[0]), float(scene_.centroid[1]), float(scene_.centroid[2]) };
         if (choice_.valid) DrawPlaneSquare157(choice_.plane, centre, radius_, 255, 150, 40);
         if (baseValid_) DrawPlaneSquare157(aaPlane_, centre, radius_, 60, 200, 255);
         rlEnableDepthMask();
+        rlDrawRenderBatchActive();
+        rlSetMatrixProjection(savedProjection);
+        rlSetMatrixModelview(savedModelview);
+        rlEnableDepthTest(); // raylib's default
+        rlEnableBackfaceCulling(); // raylib's default state: the planes were drawn double-sided, restore it
         timer_.End();
         stats_.gpuUs = timer_.LastMicroseconds();
     }
@@ -467,6 +480,8 @@ private:
 
     FrameStats stats_{};
     FrameStats baselineStats_{};
+    Camera3D camera_{};
+    float aspect_ = 1.0f;
     Matrix viewProj_{};
     Vector3 eye_{};
     render::gl::GpuTimer timer_;
