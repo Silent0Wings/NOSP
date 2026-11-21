@@ -184,6 +184,7 @@ public:
         using namespace render::gl;
         rlDrawRenderBatchActive(); // raylib's own batch first, so the order of draws stays as written
         timer_.Begin();
+        // Raylib's own state is restored after the draw: depth test stays on (its default), culling is off again.
         rlEnableDepthTest();
         rlEnableBackfaceCulling();
         rlEnableShader(program_);
@@ -198,9 +199,13 @@ public:
         stats_.gpuUs = timer_.LastMicroseconds();
 
         // The overlay goes into this texture after the bunny (2D, raylib's batch; the texture is flipped by the GUI).
+        // Its quads are flushed with depth test off, then the state is put back as raylib left it.
         rlDisableDepthTest();
         rlDisableBackfaceCulling();
         DrawOverlay();
+        rlDrawRenderBatchActive();
+        rlEnableDepthTest();
+        rlDisableBackfaceCulling();
     }
 
     const FrameStats& Stats() const noexcept override { return stats_; }

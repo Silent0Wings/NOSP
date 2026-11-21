@@ -21,6 +21,7 @@ using namespace nosp::features;
 
 int main(int argc, char** argv) {
     const bool all = argc > 1 && std::strcmp(argv[1], "all") == 0;
+    const bool path = argc > 1 && std::strcmp(argv[1], "path") == 0; // the app's path: every kPathStride14-th view
     std::string error;
 
     std::vector<spatial::Triangle> tris;
@@ -74,6 +75,8 @@ int main(int argc, char** argv) {
     std::vector<std::size_t> frames;
     if (all) {
         for (std::size_t v = 0; v < ds.views.size(); ++v) frames.push_back(v);
+    } else if (path) {
+        for (std::size_t v = 0; v < ds.views.size(); v += kPathStride14) frames.push_back(v);
     } else {
         for (std::size_t v = 0; v < ds.views.size(); v += 750) frames.push_back(v);
     }
@@ -118,9 +121,9 @@ int main(int argc, char** argv) {
     std::printf("checked %zu views: winner same %zu, tie mask same %zu, margin same %zu, every counted cost same %zu "
                 "(%zu structure costs compared exactly)\n",
                 n, winnerMatches, tieMatches, marginMatches, costMatches, costChecked);
-    if (all) {
+    if (all || path) {
         // The full sidecar's in-sample numbers, as the panel reports them (from the recorded per-view results).
-        std::printf("full sidecar: view-dependence index %.4f, per-view pick %.3f %% below tinybvh alone (mean counted cost)\n",
+        std::printf("checked views: view-dependence index %.4f, per-view pick %.3f %% below tinybvh alone (mean counted cost)\n",
                     static_cast<double>(notBest) / static_cast<double>(n), 100.0 * (1.0 - sumPick / sumBase));
     }
     const bool ok = winnerMatches == n && tieMatches == n && marginMatches == n && costMatches == n;
