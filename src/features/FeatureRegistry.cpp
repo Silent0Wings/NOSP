@@ -1,4 +1,4 @@
-// The registry of runnable scene features and the "not built yet" placeholder. See SceneFeature.hpp.
+// The registry of runnable scene features and the "not built yet" entry. See SceneFeature.hpp.
 #include "nosp/features/SceneFeature.hpp"
 
 namespace nosp::features {
@@ -84,7 +84,7 @@ std::vector<FeatureInfo> FeatureList() {
     std::vector<FeatureInfo> out;
     for (const Entry& e : kEntries) {
         const auto f = e.make();
-        // A placeholder says so in its summary; a built feature has its own.
+        // A not-built entry says so in its summary; a built feature has its own.
         const bool built = std::string_view(f->Summary()) != "Not built yet.";
         out.push_back(FeatureInfo{ f->Id(), f->Title(), f->Summary(), built });
     }
