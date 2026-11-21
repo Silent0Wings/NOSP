@@ -44,6 +44,31 @@ constexpr Entry kEntries[] = {
 
 } // namespace
 
+RecordedResult RecordedFor(std::string_view id) noexcept {
+    // From .ignore/owner_decisions.md (the item is named in each sentence); never measured here.
+    if (id == "plain") return { "the baseline", "Every winner below is compared to it." };
+    if (id == "168")
+        return { "speed",
+                 "Recorded: 18 % faster than per-object frustum culling (16 % at the careful end), 47 % faster than "
+                 "drawing everything (item 185)." };
+    if (id == "171")
+        return { "speed",
+                 "Recorded: 35 % faster than per-object frustum culling at the worst size (12 % at the careful "
+                 "end), 54 to 58 % faster than drawing everything (item 182)." };
+    if (id == "169")
+        return { "speed (shadow pass)",
+                 "Recorded: the shadow pass 27 to 29 % faster than drawing all casters (item 198)." };
+    if (id == "175")
+        return { "speed (whole shaded frame)",
+                 "Recorded: the whole frame 30 % faster than the plain pipeline (27 % at the careful end), 12 to 15 % "
+                 "faster than 169 alone (items 219, 221)." };
+    if (id == "174")
+        return { "speed, large scenes only",
+                 "Recorded: 10 / 22 / 24 % faster than per-object frustum culling at 10 / 40 / 160 objects; against "
+                 "168 alone 12 % slower at 10, level at 40, 5 % faster at 160 (items 203, 204)." };
+    return {};
+}
+
 std::unique_ptr<SceneFeature> MakeNotBuiltFeature(const char* id, const char* title, const char* step) {
     return std::make_unique<NotBuiltFeature>(id, title, step);
 }

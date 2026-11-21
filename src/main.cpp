@@ -190,6 +190,40 @@ std::string GpuRendererName() {
     return s != nullptr ? std::string(reinterpret_cast<const char*>(s)) : std::string("unknown");
 }
 
+// The live comparison of the direct mode, as the GUI's running screen (GuiRunning.cpp) shows it: the GPU times of the
+// last frames (a few frames late), never recorded. Red when the chosen method is slower.
+constexpr Color kSlowerColor{ 240, 120, 110, 255 };
+
+std::string GpuTimeText(const nosp::features::FrameStats& s) {
+    return s.gpuUs > 0.0 ? std::string(TextFormat("%.0f us", s.gpuUs)) : std::string("pending");
+}
+
+// The baseline the panel compares with: the chosen feature's own baseline when it has one (169: all casters), else the
+// plain pipeline (its off-screen twin, or the chosen feature itself when it is the plain pipeline).
+const nosp::features::FrameStats& DirectBaseline(const nosp::features::SceneFeature& chosen,
+                                                 const nosp::features::SceneFeature* plain, const char*& name) {
+    if (const nosp::features::FrameStats* own = chosen.OwnBaselineStats(); own != nullptr) {
+        name = chosen.OwnBaselineName() != nullptr ? chosen.OwnBaselineName() : "own baseline";
+        return *own;
+    }
+    name = "plain";
+    return plain != nullptr ? plain->Stats() : chosen.Stats();
+}
+
+std::string LiveVerdict(bool hasBaseline, const nosp::features::FrameStats& cs, const nosp::features::FrameStats& bs,
+                        const char* baseName, Color& color) {
+    color = GRAY;
+    if (!hasBaseline) return "The chosen method is the plain pipeline itself: nothing to compare.";
+    if (cs.gpuUs <= 0.0 || bs.gpuUs <= 0.0) return "GPU timing pending: the timer reads a few frames late.";
+    const double ratio = cs.gpuUs / bs.gpuUs;
+    if (ratio <= 1.0) {
+        color = GREEN;
+        return std::string(TextFormat("Live: chosen is %.0f %% faster than %s on the GPU (not recorded)", (1.0 - ratio) * 100.0, baseName));
+    }
+    color = kSlowerColor;
+    return std::string(TextFormat("Live: chosen is %.0f %% slower than %s on the GPU (not recorded)", (ratio - 1.0) * 100.0, baseName));
+}
+
 // --winners S10|S40|S160 [--path mix_1]: the real nine-mesh scene of the scene winners, drawn with
 // the plain pipeline (their obj_frustum baseline). The camera follows the recorded path, looping;
 // [C] toggles a free camera. plan_app_runnable_winners.md step 2 (the menu is step 2b).
@@ -242,12 +276,24 @@ int RunWinners(const std::string& sceneName, const std::string& pathName, const 
     std::printf("[NOSP] scene %s: %zu objects, %zu triangles; meshes loaded in %.0f ms, GPU upload %.0f ms; path %s "
                 "(%zu frames)\n", sceneName.c_str(), scene.file.objects.size(), sceneTris, scene.loadMs, uploadMs,
                 pathName.c_str(), path.size());
+    // The baseline the panel compares with live: the plain pipeline, its own instance, drawn each frame on the same
+    // camera into an off-screen texture (not shown). Not loaded when the chosen feature is the plain pipeline.
+    std::unique_ptr<nosp::features::SceneFeature> plain;
+    if (featureId != "plain") {
+        plain = nosp::features::MakeFeature("plain");
+        if (!plain || !plain->Load(scene, error, progress)) {
+            std::fprintf(stderr, "[NOSP] plain baseline: %s\n", error.c_str());
+            return 4;
+        }
+    }
     const std::string gpuName = GpuRendererName();
 
     Camera3D camera = nosp::features::PlainPipeline::PathCamera(path[0]);
     bool freeCamera = false;
     std::size_t pathFrame = 0;
     int frame = 0;
+    RenderTexture2D plainTarget{};
+    int plainW = 0, plainH = 0;
     while (!WindowShouldClose()) {
         if (IsKeyPressed(KEY_C)) freeCamera = !freeCamera;
         if (freeCamera) {
@@ -256,32 +302,58 @@ int RunWinners(const std::string& sceneName, const std::string& pathName, const 
             camera = nosp::features::PlainPipeline::PathCamera(path[pathFrame]);
             pathFrame = (pathFrame + 1) % path.size();
         }
-        const float aspect = static_cast<float>(GetScreenWidth()) / static_cast<float>(std::max(1, GetScreenHeight()));
+        const int screenW = std::max(1, GetScreenWidth());
+        const int screenH = std::max(1, GetScreenHeight());
+        const float aspect = static_cast<float>(screenW) / static_cast<float>(screenH);
 
+        // Both decide the same camera; the baseline draws into its texture first (its own GPU timer).
         feature->Decide(camera, aspect);
+        if (plain) {
+            plain->Decide(camera, aspect);
+            if (plainTarget.id == 0 || screenW != plainW || screenH != plainH) {
+                if (plainTarget.id != 0) UnloadRenderTexture(plainTarget);
+                plainTarget = LoadRenderTexture(screenW, screenH);
+                plainW = screenW;
+                plainH = screenH;
+            }
+            BeginTextureMode(plainTarget);
+            ClearBackground(Color{ 18, 20, 24, 255 });
+            plain->Submit();
+            EndTextureMode();
+        }
+
         BeginDrawing();
         ClearBackground(Color{ 18, 20, 24, 255 });
         feature->Submit();
 
+        // The panel: the same lines as the GUI's running screen; its width comes from its longest line.
         const auto& st = feature->Stats();
-        // The panel is sized from its longest line (nothing runs past the edge); the Limit has its own line.
+        const char* baseName = "plain";
+        const nosp::features::FrameStats& bs = DirectBaseline(*feature, plain.get(), baseName);
+        Color verdictColor = GRAY;
+        const std::string verdict = LiveVerdict(plain != nullptr, st, bs, baseName, verdictColor);
+        const std::size_t memoryBytes = feature->ExtraMemoryBytes();
+        const nosp::features::RecordedResult rec = nosp::features::RecordedFor(feature->Id());
         const std::string sceneLine = TextFormat("Scene %s (scene winners' nine meshes) | path %s", sceneName.c_str(), pathName.c_str());
-        const std::string pipelineLine = TextFormat("Pipeline: %s", feature->Title());
-        const std::string limitLine = feature->Limit();
-        const std::string triangleLine = TextFormat("Triangles drawn: %llu of %zu", static_cast<unsigned long long>(st.trianglesDrawn), sceneTris);
-        const std::string gpuLine = st.gpuUs >= 0.0 ? TextFormat("CPU decide: %.1f us | GPU: %.0f us", st.decideUs, st.gpuUs)
-                                                    : TextFormat("CPU decide: %.1f us | GPU: pending", st.decideUs);
+        const std::string cameraLine = TextFormat("Camera: %s | load %.1f s", freeCamera ? "free" : TextFormat("path frame %zu", pathFrame), scene.loadMs / 1000.0);
         std::vector<nosp::ui::TextRow> panelRows = {
             { sceneLine, 16, RAYWHITE },
-            { pipelineLine, 14, ORANGE },
-            { limitLine, 14, ORANGE },
-            { TextFormat("Objects kept: %zu of %zu | groups drawn: %zu", st.objectsKept, st.objectsTotal, st.groupsDrawn), 14, WHITE },
-            { triangleLine, 14, WHITE },
-            { gpuLine, 14, SKYBLUE },
-            { TextFormat("Renderer: %s | FPS %i", gpuName.c_str(), GetFPS()), 14, LIGHTGRAY },
-            { TextFormat("Camera: %s | load %.1f s", freeCamera ? "free" : TextFormat("path frame %zu", pathFrame), scene.loadMs / 1000.0), 14, GREEN },
-            { "[C] free / path camera   [Esc] quit   Shown, not recorded.", 12, GRAY },
+            { TextFormat("Chosen: %s", feature->Title()), 18, ORANGE },
         };
+        if (rec.winsOn[0] != '\0') {
+            panelRows.push_back({ TextFormat("Wins on: %s", rec.winsOn), 16, GREEN });
+            panelRows.push_back({ rec.recorded, 15, LIGHTGRAY });
+        }
+        panelRows.push_back({ TextFormat("Limit: %s", feature->Limit()), 15, GRAY });
+        panelRows.push_back({ TextFormat("Baseline (%s): decide %.1f us | GPU %s", baseName, bs.decideUs, GpuTimeText(bs).c_str()), 16, LIGHTGRAY });
+        panelRows.push_back({ TextFormat("        kept %zu of %zu objects | %zu groups drawn", bs.objectsKept, bs.objectsTotal, bs.groupsDrawn), 16, LIGHTGRAY });
+        panelRows.push_back({ TextFormat("Memory: %.1f MB beyond the scene (the plain pipeline keeps 0)", static_cast<double>(memoryBytes) / (1024.0 * 1024.0)), 15, LIGHTGRAY });
+        panelRows.push_back({ TextFormat("Chosen: decide %.1f us | GPU %s", st.decideUs, GpuTimeText(st).c_str()), 16, SKYBLUE });
+        panelRows.push_back({ TextFormat("        kept %zu of %zu objects | %zu groups drawn | triangles %llu of %zu", st.objectsKept, st.objectsTotal, st.groupsDrawn, static_cast<unsigned long long>(st.trianglesDrawn), sceneTris), 16, SKYBLUE });
+        panelRows.push_back({ verdict, 18, verdictColor });
+        panelRows.push_back({ TextFormat("Renderer: %s | FPS %i", gpuName.c_str(), GetFPS()), 14, LIGHTGRAY });
+        panelRows.push_back({ cameraLine, 14, GREEN });
+        panelRows.push_back({ "[C] free / path camera   [Esc] quit   Shown, not recorded.", 12, GRAY });
         nosp::ui::DrawTextPanel(20, 20, GetScreenWidth() - 40, panelRows);
         EndDrawing();
 
@@ -289,11 +361,19 @@ int RunWinners(const std::string& sceneName, const std::string& pathName, const 
     }
     if (smokeFrames > 0) {
         const auto& st = feature->Stats();
+        const char* baseName = "plain";
+        const nosp::features::FrameStats& bs = DirectBaseline(*feature, plain.get(), baseName);
+        Color verdictColor = GRAY;
+        const std::string verdict = LiveVerdict(plain != nullptr, st, bs, baseName, verdictColor);
         std::printf("[NOSP] smoke: winners scene %s, feature %s, path %s, last frame kept %zu of %zu objects, %zu groups, %llu "
-                    "triangles, decide %.1f us, GPU %.0f us\n", sceneName.c_str(), feature->Id(), pathName.c_str(), st.objectsKept,
-                    st.objectsTotal, st.groupsDrawn, static_cast<unsigned long long>(st.trianglesDrawn), st.decideUs,
-                    st.gpuUs);
+                    "triangles, decide %.1f us, GPU %s | memory %.1f MB beyond the scene | baseline %s: GPU %s | %s\n",
+                    sceneName.c_str(), feature->Id(), pathName.c_str(), st.objectsKept, st.objectsTotal, st.groupsDrawn,
+                    static_cast<unsigned long long>(st.trianglesDrawn), st.decideUs, GpuTimeText(st).c_str(),
+                    static_cast<double>(feature->ExtraMemoryBytes()) / (1024.0 * 1024.0), baseName, GpuTimeText(bs).c_str(),
+                    verdict.c_str());
     }
+    if (plainTarget.id != 0) UnloadRenderTexture(plainTarget);
+    if (plain) plain->Unload();
     feature->Unload();
     return 0;
 }

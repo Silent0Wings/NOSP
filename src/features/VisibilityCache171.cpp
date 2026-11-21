@@ -32,6 +32,8 @@
 #include <algorithm>
 #include <array>
 #include <cmath>
+#include <cstdint>
+#include <cstdio>
 #include <cstring>
 #include <fstream>
 #include <iterator>
@@ -525,6 +527,7 @@ struct VisibilityCache171::Mesh {
     std::uint32_t parts = 0;
     unsigned int vao = 0, positions = 0, indices = 0;   // the draw
     unsigned int partTable = 0, weights = 0, embeddings = 0; // the network's cull (read only)
+    std::size_t partBytes = 0, weightBytes = 0, embeddingBytes = 0; // their sizes as allocated
     V3 rig;
     float unit = 1.0f;
     float zcut = 0.0f;
@@ -569,11 +572,22 @@ void VisibilityCache171::Clear() {
     cullPrograms_.clear();
     counters_.clear();
     counterBuffer_ = commandBuffer_ = drawProgram_ = 0;
+    counterBytes_ = commandBytes_ = 0;
     drawVp_ = drawModel_ = drawTint_ = drawEye_ = -1;
     loaded_ = false;
 }
 
 void VisibilityCache171::Unload() { Clear(); }
+
+std::size_t VisibilityCache171::ExtraBytes() const noexcept {
+    std::size_t bytes = commandBytes_ + counterBytes_;
+    for (const auto& m : meshes_) bytes += m->partBytes + m->weightBytes + m->embeddingBytes;
+    bytes += objects_.size() * (sizeof(Object) + sizeof(std::unique_ptr<Object>));
+    bytes += counters_.capacity() * sizeof(std::uint32_t);
+    bytes += decisions_.capacity() * sizeof(Decision);
+    bytes += kept_.capacity() * sizeof(std::uint32_t);
+    return bytes;
+}
 
 /// The cull program for one set of network sizes: cull.comp with the defines after its #version line; compiled once.
 const VisibilityCache171::CullProgram* VisibilityCache171::CullFor(const std::string& defines, std::string& error) {
@@ -659,9 +673,12 @@ bool VisibilityCache171::Load(const scene::WinnerScene& scene, std::string& erro
             m->zcut = Zcut(net.hideThreshold);
 
             const std::vector<PartGpu> table = ComputeParts(sm.grouped);
-            m->partTable = rlLoadShaderBuffer(static_cast<unsigned int>(table.size() * sizeof(PartGpu)), table.data(), RL_STATIC_DRAW);
-            m->weights = rlLoadShaderBuffer(static_cast<unsigned int>(net.w.size() * sizeof(float)), net.w.data(), RL_STATIC_DRAW);
-            m->embeddings = rlLoadShaderBuffer(static_cast<unsigned int>(net.e.size() * sizeof(float)), net.e.data(), RL_STATIC_DRAW);
+            m->partBytes = table.size() * sizeof(PartGpu);
+            m->weightBytes = net.w.size() * sizeof(float);
+            m->embeddingBytes = net.e.size() * sizeof(float);
+            m->partTable = rlLoadShaderBuffer(static_cast<unsigned int>(m->partBytes), table.data(), RL_STATIC_DRAW);
+            m->weights = rlLoadShaderBuffer(static_cast<unsigned int>(m->weightBytes), net.w.data(), RL_STATIC_DRAW);
+            m->embeddings = rlLoadShaderBuffer(static_cast<unsigned int>(m->embeddingBytes), net.e.data(), RL_STATIC_DRAW);
 
             m->vao = rlLoadVertexArray();
             rlEnableVertexArray(m->vao);
@@ -713,10 +730,13 @@ bool VisibilityCache171::Load(const scene::WinnerScene& scene, std::string& erro
         decisions_.assign(objects_.size(), Decision{});
         kept_.reserve(objects_.size());
         counters_.assign(objects_.size() * kAnchors, 0u);
-        commandBuffer_ = rlLoadShaderBuffer(commands * kCommandBytes, nullptr, RL_DYNAMIC_DRAW);
-        counterBuffer_ = rlLoadShaderBuffer(static_cast<unsigned int>(counters_.size() * sizeof(std::uint32_t)), nullptr, RL_DYNAMIC_DRAW);
+        commandBytes_ = std::size_t{ commands } * kCommandBytes;
+        counterBytes_ = counters_.size() * sizeof(std::uint32_t);
+        commandBuffer_ = rlLoadShaderBuffer(static_cast<unsigned int>(commandBytes_), nullptr, RL_DYNAMIC_DRAW);
+        counterBuffer_ = rlLoadShaderBuffer(static_cast<unsigned int>(counterBytes_), nullptr, RL_DYNAMIC_DRAW);
         if (commandBuffer_ == 0 || counterBuffer_ == 0) throw std::runtime_error("GPU buffer creation failed for the object caches");
         loaded_ = true;
+        std::printf("[NOSP] 171 extra memory: %.1f MB\n", static_cast<double>(ExtraBytes()) / (1024.0 * 1024.0));
         return true;
     } catch (const std::exception& e) {
         error = e.what();

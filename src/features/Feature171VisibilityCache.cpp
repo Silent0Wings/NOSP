@@ -31,6 +31,8 @@ public:
     }
     void Unload() override { cache_.Unload(); }
 
+    std::size_t ExtraMemoryBytes() const noexcept override { return cache_.ExtraBytes(); }
+
     void Decide(const Camera3D& camera, float aspect) override {
         const auto t0 = std::chrono::steady_clock::now();
         cache_.Decide(camera, aspect);
