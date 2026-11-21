@@ -1,0 +1,59 @@
+\ideaheader{08\_depth\_and\_plane\_predictor}{Idea 08: Depth and plane predictor (Model 3)}{\verdictFail}{predictors}{inference}{CPU}{speed}{Predicts a depth budget and a split plane at every node of that budget, for each camera view.}
+
+\subsection*{Mechanism}
+For each view, a model would choose the split depth (0 to 3 levels) and then a plane at each node. The model was never trained. The first step measures whether a per-view depth choice gains anything over the best fixed depth.
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=6mm and 9mm]
+  \node[nosp/data] (in) {camera pose};
+  \node[nosp/model, right=of in] (net) {depth budget + plane per node (not trained)};
+  \node[nosp/cpu, right=of net] (sah) {forced splits, then build};
+  \node[nosp/box, right=of sah] (out) {traced cost};
+  \draw[nosp/arrow] (in) -- (net); \draw[nosp/arrow] (net) -- (sah); \draw[nosp/arrow] (sah) -- (out);
+\end{tikzpicture}
+\caption{08 at run time, as designed.}
+\end{figure}
+
+\subsection*{Visual}
+\begin{figure}[H]\centering
+\includegraphics[width=.42\linewidth]{doc/repport/diagrams/08_depth_and_plane_predictor.png}
+\caption{Picture from the repository: idea 08 (depth and plane predictor).}
+\end{figure}
+
+\subsection*{Model}
+Planned: a model with a depth head and plane heads. No model is trained. The flow stops at gate G1.
+
+\subsection*{Test gate}
+G1, before any training: the per-view depth choice must gain at least 1.0 \% over the best fixed depth on at least 2 distance shells, for some penalty value. G2 (after training) was never reached.
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=5mm and 7mm]
+  \node[nosp/data] (a) {depth choice per view};
+  \node[nosp/cpu, right=of a] (b) {gain vs best fixed depth};
+  \node[nosp/box, right=of b] (c) {$\geq$ 1 \% on $\geq$ 2 shells};
+  \node[nosp/fail, right=of c] (d) {FAIL: 0 shells};
+  \draw[nosp/arrow] (a) -- (b); \draw[nosp/arrow] (b) -- (c); \draw[nosp/arrow] (c) -- (d);
+\end{tikzpicture}
+\caption{08 gate G1.}
+\end{figure}
+
+\subsection*{Results against the baselines}
+\begin{table}[H]\centering\small
+\begin{tabularx}{\linewidth}{@{}p{3.6cm}p{2.6cm}p{2.4cm}p{2.4cm}X@{}}\toprule
+Arm & Meshes & Training & Inference & Result \\\midrule
+Per-view depth choice, pooled & bunny, 6000 views & none & none & 0.318 \% over the best fixed depth (depth 3); 0 shells pass (needs 2) \\
+Quick run (smoke only) & bunny, 48 views & none & none & 0.658 \%; not a result \\\bottomrule
+\end{tabularx}
+\caption{08 against its baseline (full run, 2026-11-05).}
+\end{table}
+
+\subsection*{Limits and disclaimer}
+The verdict is NOTHING TO LEARN: a constant depth already does nearly as well. An earlier FAIL (2026-10-09) reported gains of 0.24 \% and 0.06 \%; it was withdrawn, because a bug in the labels caused it. The corrected labels were checked on a 48-view probe. The owner closed the idea at G1: Model 3 was never trained.
+
+\subsection*{Cost}
+Run time: \notrecorded. Training: none.
+
+\subsection*{Sources}
+\begin{itemize}[nosep]
+  \src{playground/_output/08_depth_and_plane_predictor/full/verdict.json}{FAIL; G1 stop; $0.318$ \% pooled; best fixed depth 3}
+  \src{playground/08_depth_and_plane_predictor/README.md}{gate G1 and G2 text, the withdrawn 2026-10-09 result, smoke numbers}
+  \src{.ignore/owner_decisions.md}{line 61 (idea stays at G1, Model 3 never trained)}
+\end{itemize}

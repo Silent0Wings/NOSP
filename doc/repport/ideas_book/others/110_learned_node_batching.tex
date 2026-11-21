@@ -1,0 +1,72 @@
+\ideaheader{\detokenize{110_learned_node_batching}}{Idea 110: Learned node batching}{\verdictRest}{culling}{inference}{\notrecorded}{speed}{A network reads the exact camera position and decides, per tree node, whether the node is drawn as one batch from that view.}
+
+\subsection*{Mechanism}
+Each draw call costs CPU time and a GPU state change. A network reads the exact camera position and predicts for each node whether it should be drawn as one batch from there, so batch sizes follow the view.
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=4mm and 5mm]
+  \node[nosp/data, text width=2.5cm] (n0) {camera position};
+  \node[nosp/cpu, text width=2.5cm, right=of n0] (n1) {network per node (CPU)};
+  \node[nosp/data, text width=2.5cm, right=of n1] (n2) {batch cut per node};
+  \node[nosp/gpu, text width=2.5cm, right=of n2] (n3) {batched draws};
+  \node[nosp/pass, text width=2.5cm, right=of n3] (n4) {frame};
+  \draw[nosp/arrow] (n0) -- (n1);
+  \draw[nosp/arrow] (n1) -- (n2);
+  \draw[nosp/arrow] (n2) -- (n3);
+  \draw[nosp/arrow] (n3) -- (n4);
+\end{tikzpicture}
+\caption{Schematic: 110\_learned\_node\_batching at run time.}
+\end{figure}
+
+\subsection*{Visual}
+No picture of this idea exists in \texttt{doc/repport/diagrams/} or in \texttt{.ignore/benchmark\_results/}, so the sketch below is a schematic.
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=3mm]
+  \node[nosp/box, text width=10cm] (b) {Fixed rule: one fixed batch depth for the tree};
+  \node[nosp/model, text width=10cm, below=of b] (a) {Learned rule: batch size per node from the view};
+\end{tikzpicture}
+\caption{Schematic: the fixed rule against the learned rule for this idea.}
+\end{figure}
+
+\subsection*{Model}
+No model is trained: the run was blocked before any run. Layers and data: \notrecorded.
+No model is trained.
+
+\subsection*{Test gate}
+Gate, as recorded: proposed on 2026-11-13 and never declared; blocked on 2026-11-14 before any run, on the owner's choice after a third audit.
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=5mm and 6mm]
+  \node[nosp/data, text width=3.3cm] (arms) {not declared};
+  \node[nosp/model, text width=3.3cm, right=of arms] (runs) {none run};
+  \node[nosp/gate, text width=2.8cm, right=of runs] (crit) {none};
+  \node[nosp/pass, text width=2.4cm, below right=of crit] (pass) {no verdict};
+  \node[nosp/fail, text width=2.4cm, above right=of crit] (fail) {BLOCKED before any run};
+  \draw[nosp/arrow] (arms) -- (runs);
+  \draw[nosp/arrow] (runs) -- (crit);
+  \draw[nosp/arrow] (crit) -- (pass);
+  \draw[nosp/arrow] (crit) -- (fail);
+\end{tikzpicture}
+\caption{Schematic: arms, runs, criterion and outcome of the gate of 110\_learned\_node\_batching.}
+\end{figure}
+
+\subsection*{Results against the baselines}
+\begin{table}[H]\centering\small\raggedright
+\begin{tabular}{@{}p{3.1cm}p{2.3cm}p{2.7cm}p{3.1cm}p{5.2cm}@{}}
+\toprule
+Arm & Meshes & Training & Inference & Result \\ \midrule
+No timed arm & none & none & none & \notrecorded \\
+\bottomrule
+\end{tabular}
+\caption{110\_learned\_node\_batching against its baselines, as recorded (ratio to the baseline; below 1 is faster).}
+\end{table}
+
+\subsection*{Limits and disclaimer}
+BLOCKED, no run. The third audit found that it needs redesign: at a realistic draw-call cost the root cut (one batch for the whole mesh) is best on most meshes, so the network has little or nothing to choose, and a run would most likely end an honest FAIL. The owner chose to record BLOCKED instead of a fourth pass (round 51, line 868; catalog gate note).
+
+\subsection*{Cost}
+No run. Run and training times: \notrecorded.
+
+\subsection*{Sources}
+\begin{itemize}[nosep]
+  \src{doc/ideas/catalog.json}{entry: family, one\_line, gate\_note, fail\_class (where present)}
+  \src{.ignore/owner_decisions.md}{round 51 header (line 868)}
+\end{itemize}

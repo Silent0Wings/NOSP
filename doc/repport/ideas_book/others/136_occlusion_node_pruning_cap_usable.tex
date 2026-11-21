@@ -1,0 +1,89 @@
+\ideaheader{136\string_occlusion\string_node\string_pruning\string_cap\string_usable}{Idea 136: Node pruning with a held-out cap test}{\textcolor{nospWin}{\textbf{PASS, NOT GRADUATED}}}{culling}{mix}{GPU}{speed}{Ideas 134 and 135 plus the held-out far cap views; the seed that kept every node was retrained and a new seed was kept.}
+
+\subsection*{Mechanism}
+A seed is kept only when the network passes three tests: the validation views, the far training views and the held-out far cap views. The held-out views now help choose a network. Idea 100 gate and output layout are unchanged.
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=4mm and 5mm]
+  \node[nosp/data, text width=2.9cm] (m0) {scene tree nodes};
+  \node[nosp/model, text width=2.9cm, right=of m0] (m1) {network keeps or drops nodes};
+  \node[nosp/gpu, text width=2.9cm, right=of m1] (m2) {exact back-face culling at the camera};
+  \node[nosp/gpu, text width=2.9cm, right=of m2] (m3) {draw kept groups};
+  \draw[nosp/arrow] (m0) -- (m1);
+  \draw[nosp/arrow] (m1) -- (m2);
+  \draw[nosp/arrow] (m2) -- (m3);
+\end{tikzpicture}
+\caption{\texttt{136\_occlusion\_node\_pruning\_cap\_usable} at run time (steps, not a measured timeline).}
+\end{figure}
+
+\subsection*{Visual}
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=4mm and 5mm]
+  \node[nosp/data, text width=2.9cm] (s0) {camera pose};
+  \node[nosp/cpu, text width=2.9cm, right=of s0] (s1) {list of parts or instances};
+  \node[nosp/gpu, text width=2.9cm, right=of s1] (s2) {parts kept for the view};
+  \draw[nosp/arrow] (s0) -- (s1);
+  \draw[nosp/arrow] (s1) -- (s2);
+\end{tikzpicture}
+\caption{Schematic: how \texttt{136\_occlusion\_node\_pruning\_cap\_usable} picks its answer. No picture of this idea exists in the repository.}
+\end{figure}
+
+\subsection*{Model}
+Idea 100's network, architecture \notrecorded here. Three tests per seed, at most 3 retries, logged. Training runs on the GPU.
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=4mm and 5mm]
+  \node[nosp/data, text width=2.9cm] (t0) {training poses};
+  \node[nosp/model, text width=2.9cm, right=of t0] (t1) {labels from idea 100 stages};
+  \node[nosp/gpu, text width=2.9cm, right=of t1] (t2) {train network (retry if it decides nothing)};
+  \node[nosp/gpu, text width=2.9cm, right=of t2] (t3) {export and run on GPU};
+  \draw[nosp/arrow] (t0) -- (t1);
+  \draw[nosp/arrow] (t1) -- (t2);
+  \draw[nosp/arrow] (t2) -- (t3);
+\end{tikzpicture}
+\caption{Training diagram of \texttt{136\_occlusion\_node\_pruning\_cap\_usable} (labels and steps as recorded).}
+\end{figure}
+
+\subsection*{Test gate}
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=5mm and 5mm]
+  \node[nosp/data, text width=2.9cm] (a) {exact back-face culling (baseline); node-pruning network (learned)};
+  \node[nosp/cpu, text width=2.9cm, right=of a] (r) {3 size tiers; 9 merged meshes; held-out far cap views; 3 seeds; GPU timer; A/A control};
+  \node[nosp/box, text width=3.3cm, right=of r] (c) {median GPU time ratio below 1 and CI upper below 1; A/A half-width at most 0.5 \%};
+  \node[nosp/pass, text width=1.8cm, right=of c, yshift=6mm] (p) {PASS};
+  \node[nosp/fail, text width=1.8cm, right=of c, yshift=-6mm] (f) {FAIL};
+  \draw[nosp/arrow] (a) -- (r); \draw[nosp/arrow] (r) -- (c);
+  \draw[nosp/arrow] (c) -- (p); \draw[nosp/arrow] (c) -- (f);
+\end{tikzpicture}
+\caption{\texttt{136\string_occlusion\string_node\string_pruning\string_cap\string_usable} test gate, as recorded.}
+\end{figure}
+Gate as recorded (idea 100, unchanged): per tier, the pruned mesh GPU time divided by exact back-face culling is below 1 with CI upper below 1, and the A/A control is within 0.25 \% of 1.
+
+\subsection*{Results against the baselines}
+\begin{table}[H]\centering\small
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{3.3cm}>{\raggedright\arraybackslash}p{2.7cm}>{\raggedright\arraybackslash}p{2.6cm}>{\raggedright\arraybackslash}p{2.5cm}>{\raggedright\arraybackslash}X@{}}
+\toprule
+Arm & Meshes & Training & Inference & Result \\
+\midrule
+Node pruning, tier T100k & 9 merged meshes & idea 100 network, three tests, seed 1340 kept & GPU, timed & ratio 0.9691 (CI upper 0.9725); PASS; A/A 0.9996-1.0003 \\
+Node pruning, tier T250k & 9 merged meshes & same & GPU, timed & ratio 0.9009 (CI upper 0.9037); PASS \\
+Node pruning, tier T500k & 9 merged meshes & same & GPU, timed & ratio 0.8193 (CI upper 0.8302); PASS \\
+\bottomrule
+\end{tabularx}
+\caption{\texttt{136\_occlusion\_node\_pruning\_cap\_usable} against its baselines.}
+\end{table}
+
+\subsection*{Limits and disclaimer}
+\begin{itemize}[nosep]
+  \item The held-out far cap test fired on T100k\_1 seed 1337. The retry kept train seed 1340 after 3 retries (item 57).
+  \item Downstream: idea 114 was then blocked by its flip floor on these networks (item 58).
+  \item Not graduated.
+\end{itemize}
+
+\subsection*{Cost}
+Full run. The run time is \notrecorded. Training time is \notrecorded.
+
+\subsection*{Sources}
+\begin{itemize}[nosep]
+  \src{doc/ideas/catalog.json}{idea 136 entry: abstract, gate note}
+  \src{.ignore/owner_decisions.md}{items 56, 57, 58}
+  \src{playground/136_occlusion_node_pruning_cap_usable/README.md}{idea card}
+\end{itemize}

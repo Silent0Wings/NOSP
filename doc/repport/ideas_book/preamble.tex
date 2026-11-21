@@ -16,6 +16,8 @@
 \usepackage{lmodern}
 \usepackage[margin=2cm]{geometry}
 \usepackage{graphicx}
+\usepackage{amsmath}
+\usepackage{rotating}
 \usepackage{booktabs}
 \usepackage{longtable}
 \usepackage{tabularx}
@@ -57,6 +59,8 @@
 \newcommand{\verdictRest}{\textcolor{nospRest}{\textbf{AT REST}}}
 \newcommand{\verdictInvalid}{\textcolor{nospFail}{\textbf{INVALID}}}
 \newcommand{\verdictNotRun}{\textcolor{nospRest}{\textbf{NOT RUN}}}
+\newcommand{\verdictPassNotGraduated}{\textcolor{nospWin!70!black}{\textbf{PASS, not graduated}}}
+\newcommand{\verdictMeasurement}{\textcolor{nospRest}{\textbf{MEASUREMENT}}}
 \newcommand{\notrecorded}{\textit{not recorded}}
 
 % \ideaheader{id}{title}{verdict macro}{family}{method}{level}{gain}{one line}
@@ -64,7 +68,7 @@
 %   level:  CPU / GPU / CPU+GPU
 %   gain:   speed / memory / quality / build time / none
 \newcommand{\ideaheader}[8]{%
-  \section{#2}\label{idea:#1}
+  \section*{#2}\addcontentsline{toc}{section}{#2}% unnumbered: the title carries the idea number; no \label: the writers pass the id as \detokenize{..}, with \_ or with \string_, and only \texttt below must print it
   \noindent\begin{tabularx}{\linewidth}{@{}lX@{}}
     \toprule
     Idea & \texttt{#1} \\

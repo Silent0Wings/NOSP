@@ -1,0 +1,74 @@
+\ideaheader{161\string_table\string_normal\string_bins\string_gpu}{Idea 161: Table with normal bins, all on the GPU}{\verdictRest}{culling}{table}{GPU}{speed}{Idea 147's table with normal bins, with the row lookup, bin test and draw commands all on the GPU; the CPU only starts the frame.}
+
+\subsection*{Mechanism}
+Idea 147 passed against the whole mesh, but its per-frame normal-bin test ran on the CPU. This variant would move the lookup, the bin test and the draw commands into one compute pass. No network runs at run time.
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=4mm and 5mm]
+  \node[nosp/data, text width=2.9cm] (m0) {camera pose};
+  \node[nosp/gpu, text width=2.9cm, right=of m0] (m1) {one compute pass: row lookup, bin test, draw commands};
+  \node[nosp/gpu, text width=2.9cm, right=of m1] (m2) {indirect draw};
+  \node[nosp/gpu, text width=2.9cm, right=of m2] (m3) {frame};
+  \draw[nosp/arrow] (m0) -- (m1);
+  \draw[nosp/arrow] (m1) -- (m2);
+  \draw[nosp/arrow] (m2) -- (m3);
+\end{tikzpicture}
+\caption{\texttt{161\_table\_normal\_bins\_gpu} at run time (steps, not a measured timeline).}
+\end{figure}
+
+\subsection*{Visual}
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=4mm and 5mm]
+  \node[nosp/data, text width=2.9cm] (s0) {camera pose};
+  \node[nosp/cpu, text width=2.9cm, right=of s0] (s1) {cell in a table};
+  \node[nosp/gpu, text width=2.9cm, right=of s1] (s2) {stored value used};
+  \draw[nosp/arrow] (s0) -- (s1);
+  \draw[nosp/arrow] (s1) -- (s2);
+\end{tikzpicture}
+\caption{Schematic: how \texttt{161\_table\_normal\_bins\_gpu} picks its answer. No picture of this idea exists in the repository.}
+\end{figure}
+
+\subsection*{Model}
+No network. The table is filled ahead of time, as in idea 145.
+
+\subsection*{Test gate}
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=5mm and 5mm]
+  \node[nosp/data, text width=2.9cm] (a) {winner 145 plain table (reference); idea 147 CPU bins (reported); this variant};
+  \node[nosp/cpu, text width=2.9cm, right=of a] (r) {not built or run};
+  \node[nosp/box, text width=3.3cm, right=of r] (c) {the owner standard gate (planned)};
+  \node[nosp/pass, text width=1.8cm, right=of c, yshift=6mm] (p) {PASS};
+  \node[nosp/fail, text width=1.8cm, right=of c, yshift=-6mm] (f) {FAIL};
+  \draw[nosp/arrow] (a) -- (r); \draw[nosp/arrow] (r) -- (c);
+  \draw[nosp/arrow] (c) -- (p); \draw[nosp/arrow] (c) -- (f);
+\end{tikzpicture}
+\caption{\texttt{161\string_table\string_normal\string_bins\string_gpu} test gate, as recorded.}
+\end{figure}
+Gate as planned (catalog): the standard gate, with winner 145 plain table and idea 147 CPU-bins arm reported beside it.
+
+\subsection*{Results against the baselines}
+\begin{table}[H]\centering\small
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{3.3cm}>{\raggedright\arraybackslash}p{2.7cm}>{\raggedright\arraybackslash}p{2.6cm}>{\raggedright\arraybackslash}p{2.5cm}>{\raggedright\arraybackslash}X@{}}
+\toprule
+Arm & Meshes & Training & Inference & Result \\
+\midrule
+This variant & not run & table & none & \notrecorded \\
+\bottomrule
+\end{tabularx}
+\caption{\texttt{161\_table\_normal\_bins\_gpu} against its baselines.}
+\end{table}
+
+\subsection*{Limits and disclaimer}
+\begin{itemize}[nosep]
+  \item AT REST (owner, 2026-11-18): the pre-check showed no room. One GPU compute pass costs about 6 us, against 1 to 3 us of CPU work removed (catalog).
+  \item An index-only record was then ordered (a new variant to build later). Nothing was built or run.
+  \item The related scene question was answered by winner 174 (item 204).
+\end{itemize}
+
+\subsection*{Cost}
+None. Not built or run.
+
+\subsection*{Sources}
+\begin{itemize}[nosep]
+  \src{doc/ideas/catalog.json}{idea 161 entry: AT REST note and index note}
+  \src{.ignore/owner_decisions.md}{items 138, 204}
+\end{itemize}

@@ -1,0 +1,79 @@
+\ideaheader{\detokenize{63_hdc_3bands_fresh_seeds}}{Idea 63: HDC 3 bands on fresh seeds}{\verdictFail\ (confirmation of idea 23)}{hdc}{inference}{CPU}{quality}{Idea 23 re-run on 8 more fresh seeds, the same gate.}
+
+\subsection*{Mechanism}
+Idea 23's flow, run again with eight new seeds (1101 to 1808) and nothing else changed. Each seed gets two checks: an interleaved eta and a cap-holdout eta.
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=4mm and 5mm]
+  \node[nosp/data, text width=2.7cm] (n0) {eight new seeds};
+  \node[nosp/model, text width=2.7cm, right=of n0] (n1) {idea 23 model (3 bands)};
+  \node[nosp/cpu, text width=2.7cm, right=of n1] (n2) {interleaved and cap-holdout eta};
+  \node[nosp/box, text width=2.7cm, right=of n2] (n3) {per-seed PASS or FAIL};
+  \draw[nosp/arrow] (n0) -- (n1);
+  \draw[nosp/arrow] (n1) -- (n2);
+  \draw[nosp/arrow] (n2) -- (n3);
+\end{tikzpicture}
+\caption{Mechanism of \texttt{63\_hdc\_3bands\_fresh\_seeds} at run time (schematic).}
+\end{figure}
+
+\subsection*{Visual}
+\begin{figure}[H]\centering
+\includegraphics[width=.6\linewidth,height=5cm,keepaspectratio]{doc/repport/diagrams/63_hdc_3bands_fresh_seeds.png}
+\caption{Existing picture from the repository (doc/repport/diagrams).}
+\end{figure}
+
+\subsection*{Model}
+Idea 23's model, unchanged. Its configuration is in idea 23's own README and is not copied here: \notrecorded. Training time: \notrecorded.
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=4mm and 5mm]
+  \node[nosp/data, text width=2.7cm] (n0) {training views};
+  \node[nosp/data, text width=2.7cm, right=of n0] (n1) {labels from the measured oracle};
+  \node[nosp/model, text width=2.7cm, right=of n1] (n2) {train (idea recipe)};
+  \node[nosp/cpu, text width=2.7cm, right=of n2] (n3) {export, run on CPU};
+  \draw[nosp/arrow] (n0) -- (n1);
+  \draw[nosp/arrow] (n1) -- (n2);
+  \draw[nosp/arrow] (n2) -- (n3);
+\end{tikzpicture}
+\caption{Training of \texttt{63\_hdc\_3bands\_fresh\_seeds} (schematic).}
+\end{figure}
+
+\subsection*{Test gate}
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=4mm and 5mm]
+  \node[nosp/data, text width=2.6cm] (arm) {eight seeds, two splits};
+  \node[nosp/cpu, text width=2.6cm, right=of arm] (run) {interleaved and cap-holdout};
+  \node[nosp/gate, right=of run, text width=1.6cm] (gate) {criteria};
+  \node[nosp/pass, right=of gate, text width=2.2cm, yshift=6mm] (pass) {seed passes};
+  \node[nosp/fail, right=of gate, text width=2.2cm, yshift=-6mm] (fail) {seed fails};
+  \draw[nosp/arrow] (arm) -- (run);
+  \draw[nosp/arrow] (run) -- (gate);
+  \draw[nosp/arrow] (gate) -- (pass);
+  \draw[nosp/arrow] (gate) -- (fail);
+\end{tikzpicture}
+\caption{Gate of \texttt{63\_hdc\_3bands\_fresh\_seeds} (schematic).}
+\end{figure}
+For every seed: the interleaved pooled eta must be at least 0.85 (nosp\_eval), and the cap-holdout pooled eta must be above 0.514.
+
+\subsection*{Results against the baselines}
+\begin{table}[H]\centering\small
+\begin{tabularx}{\linewidth}{@{}p{3.1cm}p{2.6cm}p{2.9cm}p{2.5cm}X@{}}\toprule
+\textbf{Seed} & \textbf{Scope} & \textbf{Training} & \textbf{Inference} & \textbf{Result} \\\midrule
+1303 & interleaved, cap & idea 23 recipe & \notrecorded & interleaved 0.836 (need 0.85): fails; cap 0.555 passes \\
+1606 & interleaved, cap & idea 23 recipe & \notrecorded & cap minus 0.365 (need above 0.514): fails; interleaved 0.863 passes \\
+Other 6 seeds (1101, 1202, 1404, 1505, 1707, 1808) & interleaved, cap & idea 23 recipe & \notrecorded & all pass both checks \\
+\bottomrule\end{tabularx}
+\caption{Results against the baselines (numbers from the verdict file unless marked otherwise).}
+\end{table}
+
+\subsection*{Limits and disclaimer}
+6 of 8 seeds pass. Seed 1606 fails the cap split, which swings with floating-point rounding (catalog); seed 1303 fails the interleaved check. Idea 23 itself passed 8 of 8 on this machine, which the catalog puts at about a one-in-three draw. The owner's record of the other machine's run stays with the owner.
+
+\subsection*{Cost}
+Time to run: \notrecorded. Time to train: \notrecorded. Wall-clock times are not in the verdict file.
+
+\subsection*{Sources}
+\begin{itemize}[nosep]
+  \src{doc/ideas/catalog.json}{entry: family, abstract, gate note (declared 2026-11-07)}
+  \src{playground/_output/63_hdc_3bands_fresh_seeds/full/verdict.json}{verdict FAIL 6 of 8, per-seed eta values}
+  \src{playground/63_hdc_3bands_fresh_seeds/README.md}{status: FAIL 6 of 8, full run 2026-11-08; seeds 1303 and 1606}
+  \src{.ignore/owner_decisions.md}{line 416: idea 63's gate, round 7 (declared before any run)}
+\end{itemize}

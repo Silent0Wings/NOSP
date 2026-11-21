@@ -1,0 +1,89 @@
+\ideaheader{\detokenize{105_occlusion_streaming_prefetch}}{Idea 105: Occlusion streaming prefetch}{\verdictRest}{culling}{inference}{\notrecorded}{speed}{A network reads the camera position and motion and loads the scene nodes it predicts will be needed soon, before they come into view.}
+
+\subsection*{Mechanism}
+A scene larger than GPU memory keeps only some nodes resident. From camera position and motion, the network predicts which nodes the next frames need, and they are loaded ahead so that frames do not stall on uploads.
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=4mm and 5mm]
+  \node[nosp/data, text width=2.5cm] (n0) {camera position and motion};
+  \node[nosp/cpu, text width=2.5cm, right=of n0] (n1) {network: nodes needed soon (CPU)};
+  \node[nosp/gpu, text width=2.5cm, right=of n1] (n2) {prefetch load};
+  \node[nosp/data, text width=2.5cm, right=of n2] (n3) {resident pool};
+  \node[nosp/pass, text width=2.5cm, right=of n3] (n4) {frame draws};
+  \draw[nosp/arrow] (n0) -- (n1);
+  \draw[nosp/arrow] (n1) -- (n2);
+  \draw[nosp/arrow] (n2) -- (n3);
+  \draw[nosp/arrow] (n3) -- (n4);
+\end{tikzpicture}
+\caption{Schematic: 105\_occlusion\_streaming\_prefetch at run time.}
+\end{figure}
+
+\subsection*{Visual}
+No picture of this idea exists in \texttt{doc/repport/diagrams/} or in \texttt{.ignore/benchmark\_results/}, so the sketch below is a schematic.
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=3mm]
+  \node[nosp/box, text width=10cm] (b) {Fixed rule: nodes load when they come into view and stall the frame};
+  \node[nosp/model, text width=10cm, below=of b] (a) {Learned rule: nodes load ahead of the frames that need them};
+\end{tikzpicture}
+\caption{Schematic: the fixed rule against the learned rule for this idea.}
+\end{figure}
+
+\subsection*{Model}
+Network details: \notrecorded. It reads the camera position and motion (abstract).
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=4mm and 5mm]
+  \node[nosp/data, text width=2.5cm] (n0) {training camera paths};
+  \node[nosp/data, text width=2.5cm, right=of n0] (n1) {labels: nodes needed next};
+  \node[nosp/model, text width=2.5cm, right=of n1] (n2) {train network};
+  \node[nosp/model, text width=2.5cm, right=of n2] (n3) {export};
+  \node[nosp/cpu, text width=2.5cm, right=of n3] (n4) {runtime, per frame};
+  \draw[nosp/arrow] (n0) -- (n1);
+  \draw[nosp/arrow] (n1) -- (n2);
+  \draw[nosp/arrow] (n2) -- (n3);
+  \draw[nosp/arrow] (n3) -- (n4);
+\end{tikzpicture}
+\caption{Schematic: training and run-time path of 105\_occlusion\_streaming\_prefetch.}
+\end{figure}
+
+\subsection*{Test gate}
+Gate, as recorded: learned prefetch against load on demand, critical-path upload time, on each size tier; the pooled A/A control must hold.
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=5mm and 6mm]
+  \node[nosp/data, text width=3.3cm] (arms) {learned prefetch; load on demand; random};
+  \node[nosp/model, text width=3.3cm, right=of arms] (runs) {9 merged meshes; 3 tiers};
+  \node[nosp/gate, text width=2.8cm, right=of runs] (crit) {A/A control holds};
+  \node[nosp/pass, text width=2.4cm, below right=of crit] (pass) {PASS (not reached)};
+  \node[nosp/fail, text width=2.4cm, above right=of crit] (fail) {BLOCKED: A/A failed};
+  \draw[nosp/arrow] (arms) -- (runs);
+  \draw[nosp/arrow] (runs) -- (crit);
+  \draw[nosp/arrow] (crit) -- (pass);
+  \draw[nosp/arrow] (crit) -- (fail);
+\end{tikzpicture}
+\caption{Schematic: arms, runs, criterion and outcome of the gate of 105\_occlusion\_streaming\_prefetch.}
+\end{figure}
+
+\subsection*{Results against the baselines}
+\begin{table}[H]\centering\small\raggedright
+\begin{tabular}{@{}p{3.1cm}p{2.3cm}p{2.7cm}p{3.1cm}p{5.2cm}@{}}
+\toprule
+Arm & Meshes & Training & Inference & Result \\ \midrule
+Load on demand (baseline) & 9 merged meshes & none & none & 1.000 (reference) \\
+Learned prefetch, run 1 & 9 merged meshes & \notrecorded & CPU network & 1.4955 (CI 2.3497) T100k; 1.9189 (2.4150) T250k; 1.7532 (2.7153) T500k \\
+Learned prefetch, re-run & 9 merged meshes & \notrecorded & CPU network & 1.4953 (2.3473); 1.9202 (2.4138); 1.7501 (2.7150) \\
+Random prefetch (control) & 9 merged meshes & none & none & 4.6-6.4 \\
+Pooled A/A control & 9 merged meshes & none & none & run 1: 1.0037 (half-width 0.642 \%) T100k, 1.0035 (0.310 \%) T500k; re-run: 1.0051 (0.463 \%) T250k \\
+\bottomrule
+\end{tabular}
+\caption{105\_occlusion\_streaming\_prefetch against its baselines, as recorded (ratio to the baseline; below 1 is faster).}
+\end{table}
+
+\subsection*{Limits and disclaimer}
+BLOCKED, no verdict: the A/A control failed in the first run (T100k and T500k) and in the one allowed re-run (T250k). The reported numbers show the learned prefetch 50 to 90 \% slower than load on demand on both runs. At a 50 \% budget it evicts nodes that the next frames need (item 10). Hardware record INVALID in the first run (foreign load); the re-run was VALID.
+
+\subsection*{Cost}
+Run times: \notrecorded.
+
+\subsection*{Sources}
+\begin{itemize}[nosep]
+  \src{doc/ideas/catalog.json}{entry: family, one\_line, gate\_note, fail\_class (where present)}
+  \src{.ignore/owner_decisions.md}{items 10, 11; line 870 (round 50 start)}
+\end{itemize}

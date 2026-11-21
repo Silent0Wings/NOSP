@@ -1,0 +1,93 @@
+\ideaheader{\detokenize{74_averaged_soft_classifier}}{Idea 74: Averaged soft classifier}{\verdictFail}{gradient}{mix}{CPU}{quality (counted)}{Idea 56's classifier is retrained on costs averaged over several ray grids, with soft targets.}
+
+\subsection*{Mechanism}
+For each view, the plane costs are averaged over four jittered ray grids, so one lucky ray grid cannot decide a cell. A soft target is built from the averaged costs. At run time a small network reads the view's pose and gives one plane; the plane's cost is then compared with SAH on the same rays.
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=7mm and 8mm]
+  \node[nosp/data] (in) {pose: direction,\\radius, rot6d};
+  \node[nosp/model] (net) {small MLP(10 inputs)};
+  \node[nosp/gate, right=of net] (g) {cell rejected\\in data?};
+  \node[nosp/cpu, above right=5mm and 10mm of g] (a) {mask it, pick next};
+  \node[nosp/model, below right=5mm and 10mm of g] (b) {plane = argmax};
+  \node[nosp/box, right=of b] (out) {cost vs\\SAH};
+  \draw[nosp/arrow] (in) -- (net); \draw[nosp/arrow] (net) -- (g);
+  \draw[nosp/arrow] (g) -- node[above, font=\scriptsize]{yes} (a);
+  \draw[nosp/arrow] (g) -- node[below, font=\scriptsize]{no} (b);
+  \draw[nosp/arrow] (a) -| (out); \draw[nosp/arrow] (b) -- (out);
+\end{tikzpicture}
+\caption{Idea 74 at run time: one network pass per view, rejected cells masked.}
+\end{figure}
+
+\subsection*{Visual}
+\begin{figure}[H]\centering
+\includegraphics[width=.7\linewidth]{doc/repport/diagrams/74_averaged_soft_classifier.png}
+\caption{Repository diagram for idea 74.}
+\end{figure}
+
+\subsection*{Model}
+One MLP per mesh: 10 inputs (unit direction, log radius, six rot6d values), two hidden layers of 40, 153 outputs (one per axis cell), plus a constant prior. Trained with 8000 Adam steps, weight decay 1e-4, and a view weight of SAH cost over the training mean. The soft-target temperature tau is picked from 0.003, 0.01 and 0.03 on the inner cap. Seeds 1337, 7 and 42. Training device: \notrecorded. At run time the net runs as ONNX Runtime on one CPU thread, called from Python (decisions, item 117).
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=6mm and 9mm]
+  \node[nosp/data] (a) {4 jittered ray grids\\averaged cost per plane};
+  \node[nosp/cpu, right=of a] (b) {soft target(tau from inner cap)};
+  \node[nosp/model, right=of b] (c) {MLP 10-40-40-153\\8000 steps, 3 seeds};
+  \node[nosp/model, right=of c] (d) {ONNX export};
+  \draw[nosp/arrow] (a) -- (b); \draw[nosp/arrow] (b) -- (c); \draw[nosp/arrow] (c) -- (d);
+\end{tikzpicture}
+\caption{Idea 74 training (schematic of its flow stages).}
+\end{figure}
+
+\subsection*{Test gate}
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=6mm and 9mm]
+  \node[nosp/data] (a) {9 meshes, 3 seeds};
+  \node[nosp/box, right=of a] (b) {cap\_holdout, worst seed,\\pooled ratio + CI upper};
+  \node[nosp/box, right=of b] (c) {beats more than half\\of the panel};
+  \node[nosp/gate, right=of c] (g) {all three tests\\on every mesh?};
+  \node[nosp/fail, above right=3mm and 8mm of g] (f) {FAIL 8/9};
+  \draw[nosp/arrow] (a) -- (b); \draw[nosp/arrow] (b) -- (c); \draw[nosp/arrow] (c) -- (g);
+  \draw[nosp/arrow] (g) -- node[above, font=\scriptsize]{no} (f);
+\end{tikzpicture}
+\caption{Idea 74 gate (round 14 bar, owner round 15).}
+\end{figure}
+Gate (owner, round 15, item 1): for every mesh, at least 8 meshes, taking the worst of 3 seeds: pooled cost / pooled default SAH cost $<$ 1, the upper end of its 95 \% CI $<$ 1, and below more than half of the panel on that mesh.
+
+\subsection*{Results against the baselines}
+\begin{table}[H]\centering\small
+\begin{tabular}{@{}lllll@{}}\toprule
+Mesh & Worst seed / SAH & CI upper & Panel beaten & Gate \\\midrule
+high\_depth\_complexity & 0.9105 & 0.9237 & 8 of 8 & pass \\
+elongated\_diagonal & 0.9945 & 0.9966 & 6 of 8 & pass \\
+ellipsoid\_cluster & 0.9518 & 0.9537 & 8 of 8 & pass \\
+curved\_torus & 1.0037 & 1.0072 & 5 of 8 & fail \\
+suzane\_lvl\_1 & 0.9465 & 0.9529 & 7 of 8 & pass \\
+bunny & 0.9951 & 0.9968 & 6 of 8 & pass \\
+dragon\_res4 & 0.9733 & 0.9789 & 8 of 8 & pass \\
+dragon\_res3 & 0.9853 & 0.9885 & 8 of 8 & pass \\
+crytek\_sponza & 0.9192 & 0.9229 & 6 of 8 & pass \\
+\bottomrule\end{tabular}
+\caption{Idea 74 on unseen directions, against SAH (= 1.00). Best constant plane on curved\_torus: 1.0001, which is not below SAH either.}
+\end{table}
+
+\subsection*{Limits and disclaimer}
+\textbf{Verdict: FAIL 8/9.} Only curved\_torus fails: its worst seed is 0.37 \% over SAH, and its CI upper end is 0.72 \% over.
+\begin{itemize}[nosep]
+  \item Cause (failure audit, decisions item 117): no headroom. A perfect picker is only about 0.4 \% cheaper than SAH on that mesh.
+  \item Averaging the labels barely changed the picks on the cap (decisions item 68): label noise was not the limit.
+  \item The SAH fallback fired 0 times. Tau sits at the bottom of its grid on 5 of 9 meshes.
+  \item It fails under both forms of the later gate-v2 back-test (decisions item 216).
+  \item Counted cost only. Inference is not timed; the net runs as ONNX Runtime on one CPU thread, outside the gate (decisions, item 117).
+\end{itemize}
+
+\subsection*{Cost}
+Full run (state file): build 2 s; measurement of costs 836 s; training 2096 s (about 35 min); scoring 209 s; total 3143 s (about 52 min). Quick run: 223 s (about 4 min). Device: \notrecorded.
+
+\subsection*{Sources}
+\begin{itemize}[nosep]
+  \src{.ignore/owner_decisions.md}{round 15, item 1 (gate) and item 4 (note); item 68 (gate-v2 findings on averaged labels); item 117 (no\_headroom audit, ONNX on CPU, 1224 views, 153 classes); item 216 (fails under both forms)}
+  \src{playground/_output/74_averaged_soft_classifier/full/verdict.json}{verdict FAIL, passed 8 of 9}
+  \src{playground/_output/74_averaged_soft_classifier/full/05_summary/gate_summary.md}{worst-seed table, panel ranks, beside-gate arms}
+  \src{playground/_output/74_averaged_soft_classifier/full/state.json}{stage seconds}
+  \src{playground/74_averaged_soft_classifier/README.md}{method, training settings}
+  \src{playground/74_averaged_soft_classifier/configs/classifier.json}{quick settings}
+\end{itemize}

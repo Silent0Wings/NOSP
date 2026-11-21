@@ -1,0 +1,60 @@
+\ideaheader{07\_asymmetric\_split\_depth}{Idea 07: Asymmetric split depth}{\verdictFail}{splits}{build rule}{CPU}{speed}{Measures whether the near side and the far side of the camera should be refined to different depths.}
+
+\subsection*{Mechanism}
+A sweep builds trees where the near side and the far side get different split depths (or different SAH granularity), at the same plane or node budget as a symmetric tree. Each tree is scored by the frozen metric. No model is involved: the question is whether an asymmetric budget ever beats the best symmetric one.
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=6mm and 9mm]
+  \node[nosp/data] (in) {budgets (near, far)};
+  \node[nosp/cpu, right=of in] (b) {build trees};
+  \node[nosp/cpu, right=of b] (s) {score, frozen metric};
+  \node[nosp/box, right=of s] (out) {asymmetric vs symmetric};
+  \draw[nosp/arrow] (in) -- (b); \draw[nosp/arrow] (b) -- (s); \draw[nosp/arrow] (s) -- (out);
+\end{tikzpicture}
+\caption{07 at run time.}
+\end{figure}
+
+\subsection*{Visual}
+\begin{figure}[H]\centering
+\includegraphics[width=.42\linewidth]{doc/repport/diagrams/07_asymmetric_split_depth.png}
+\caption{Picture from the repository: idea 07 (asymmetric split depth).}
+\end{figure}
+
+\subsection*{Model}
+No model is trained. The plan puts model training out of scope. A budget model was considered and closed with this idea (owner decision, 2026-11-05).
+
+\subsection*{Test gate}
+Gate, computed by the sweep tool: at equal budget, some asymmetric setting must beat the best symmetric setting by at least 1.0 \% mean cost against SAH on at least 2 of 6 shells, on the bunny and on at least one other mesh.
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=5mm and 7mm]
+  \node[nosp/data] (a) {3 meshes, 6 shells};
+  \node[nosp/cpu, right=of a] (b) {sweep, equal budget};
+  \node[nosp/box, right=of b] (c) {$\geq$ 1 \% on $\geq$ 2 shells (bunny)};
+  \node[nosp/fail, right=of c] (d) {FAIL 0 of 3};
+  \draw[nosp/arrow] (a) -- (b); \draw[nosp/arrow] (b) -- (c); \draw[nosp/arrow] (c) -- (d);
+\end{tikzpicture}
+\caption{07 gate.}
+\end{figure}
+
+\subsection*{Results against the baselines}
+\begin{table}[H]\centering\small
+\begin{tabularx}{\linewidth}{@{}p{3.6cm}p{2.6cm}p{2.4cm}p{2.4cm}X@{}}\toprule
+Arm & Meshes & Training & Inference & Result \\\midrule
+Best asymmetric vs symmetric, bunny & bunny, 6 shells & none & none & 0.685 \% gain; 0 shells pass (needs 2) \\
+Same, elongated diagonal & elongated diagonal & none & none & 0.892 \% gain; 0 shells pass \\
+Same, high depth complexity & high depth complexity & none & none & 0.146 \% gain; 0 shells pass \\\bottomrule
+\end{tabularx}
+\caption{07 against its baselines (full run, 2026-11-06).}
+\end{table}
+
+\subsection*{Limits and disclaimer}
+The required mesh (the bunny) failed, so the idea is FAIL. Gains are below 1 \% on every mesh. Earlier verdicts of this idea used simulated costs and were voided as fake data (the rule against fake data); only the rebuilt sweep counts. The build-time increase that the plan asks to report beside the gain is not recorded in the verdict file.
+
+\subsection*{Cost}
+Run time: \notrecorded. Build time increase: \notrecorded. Training: none.
+
+\subsection*{Sources}
+\begin{itemize}[nosep]
+  \src{playground/_output/07_asymmetric_split_depth/full/verdict.json}{FAIL; 0 of 3; gains and passing shells per mesh}
+  \src{playground/07_asymmetric_split_depth/README.md}{gate text, voiding of the earlier verdicts, hand-off to idea 08}
+  \src{.ignore/owner_decisions.md}{lines 57 and 294 (closed: best gain under 1 \%, no useful label; FAIL stands)}
+\end{itemize}

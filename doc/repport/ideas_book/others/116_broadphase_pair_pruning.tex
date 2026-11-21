@@ -1,0 +1,90 @@
+\ideaheader{\detokenize{116_broadphase_pair_pruning}}{Idea 116: Broad phase pair pruning}{\verdictFail}{culling}{inference}{CPU}{speed}{A network reads recent body motion per tree region and leaves out regions with no overlapping pair next frame, so the sweep tests fewer pairs.}
+
+\subsection*{Mechanism}
+A collision broad phase finds pairs of bodies whose boxes overlap. The usual sort-and-sweep tests many pairs each frame. A network reads recent motion per tree region and leaves out regions that are unlikely to hold an overlap next frame.
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=4mm and 5mm]
+  \node[nosp/data, text width=2.5cm] (n0) {body motion per region};
+  \node[nosp/cpu, text width=2.5cm, right=of n0] (n1) {network per region (CPU)};
+  \node[nosp/data, text width=2.5cm, right=of n1] (n2) {active regions};
+  \node[nosp/cpu, text width=2.5cm, right=of n2] (n3) {sort and sweep, active bodies (CPU)};
+  \node[nosp/pass, text width=2.5cm, right=of n3] (n4) {overlap pairs};
+  \draw[nosp/arrow] (n0) -- (n1);
+  \draw[nosp/arrow] (n1) -- (n2);
+  \draw[nosp/arrow] (n2) -- (n3);
+  \draw[nosp/arrow] (n3) -- (n4);
+\end{tikzpicture}
+\caption{Schematic: 116\_broadphase\_pair\_pruning at run time.}
+\end{figure}
+
+\subsection*{Visual}
+No picture of this idea exists in \texttt{doc/repport/diagrams/} or in \texttt{.ignore/benchmark\_results/}, so the sketch below is a schematic.
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=3mm]
+  \node[nosp/box, text width=10cm] (b) {Fixed rule: sweep over all bodies};
+  \node[nosp/model, text width=10cm, below=of b] (a) {Learned rule: sweep over bodies in active regions};
+\end{tikzpicture}
+\caption{Schematic: the fixed rule against the learned rule for this idea.}
+\end{figure}
+
+\subsection*{Model}
+One network per region on recent motion. Layers and training size: \notrecorded.
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=4mm and 5mm]
+  \node[nosp/data, text width=2.5cm] (n0) {recent motion per region};
+  \node[nosp/data, text width=2.5cm, right=of n0] (n1) {labels: overlap next frame};
+  \node[nosp/model, text width=2.5cm, right=of n1] (n2) {train network};
+  \node[nosp/model, text width=2.5cm, right=of n2] (n3) {export};
+  \node[nosp/cpu, text width=2.5cm, right=of n3] (n4) {runtime, per frame};
+  \draw[nosp/arrow] (n0) -- (n1);
+  \draw[nosp/arrow] (n1) -- (n2);
+  \draw[nosp/arrow] (n2) -- (n3);
+  \draw[nosp/arrow] (n3) -- (n4);
+\end{tikzpicture}
+\caption{Schematic: training and run-time path of 116\_broadphase\_pair\_pruning.}
+\end{figure}
+
+\subsection*{Test gate}
+Gate, as recorded: learned pruning against sort-and-sweep on the CPU, on held-out body motion, with three hole-budget steps; each tier must pass.
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=5mm and 6mm]
+  \node[nosp/data, text width=3.3cm] (arms) {learned pruning; sort and sweep};
+  \node[nosp/model, text width=3.3cm, right=of arms] (runs) {9 merged meshes; 16 test scenes};
+  \node[nosp/gate, text width=2.8cm, right=of runs] (crit) {each tier below 1; holes reported};
+  \node[nosp/pass, text width=2.4cm, below right=of crit] (pass) {PASS: 3 of 3 tiers};
+  \node[nosp/fail, text width=2.4cm, above right=of crit] (fail) {FAIL: 0 of 3 tiers};
+  \draw[nosp/arrow] (arms) -- (runs);
+  \draw[nosp/arrow] (runs) -- (crit);
+  \draw[nosp/arrow] (crit) -- (pass);
+  \draw[nosp/arrow] (crit) -- (fail);
+\end{tikzpicture}
+\caption{Schematic: arms, runs, criterion and outcome of the gate of 116\_broadphase\_pair\_pruning.}
+\end{figure}
+
+\subsection*{Results against the baselines}
+\begin{table}[H]\centering\small\raggedright
+\begin{tabular}{@{}p{3.1cm}p{2.3cm}p{2.7cm}p{3.1cm}p{5.2cm}@{}}
+\toprule
+Arm & Meshes & Training & Inference & Result \\ \midrule
+Sort and sweep (baseline) & 9 merged meshes & none & none & 1.000 (reference) \\
+Learned pruning & 9 merged meshes & \notrecorded & CPU & 1.5702 (CI 1.5815) T100k; 1.6444 (1.6573) T250k; 1.7212 (1.7320) T500k \\
+Constant (ablation) & 9 merged meshes & none & none & 1.75-1.78 \\
+Distance rule (ablation) & 9 merged meshes & none & none & 1.42-1.61 \\
+Pooled A/A control & 9 merged meshes & none & none & 0.9990-1.0001; half-width 0.14-0.17 \% \\
+\bottomrule
+\end{tabular}
+\caption{116\_broadphase\_pair\_pruning against its baselines, as recorded (ratio to the baseline; below 1 is faster).}
+\end{table}
+
+\subsection*{Limits and disclaimer}
+FAIL: 57 to 72 \% slower. The network halves the candidate pairs (0.45 to 0.62 of the sweep's), but its per-region bookkeeping costs more. All three hole-budget steps fail on the test split (item 45). One load sample of 9.3 \% marked the record INVALID; the A/A passed in every tier.
+
+\subsection*{Cost}
+Run times: \notrecorded.
+
+\subsection*{Sources}
+\begin{itemize}[nosep]
+  \src{doc/ideas/catalog.json}{entry: family, one\_line, gate\_note, fail\_class (where present)}
+  \src{.ignore/owner_decisions.md}{items 45; line 960 (item 45)}
+  \src{playground/116_broadphase_pair_pruning/README.md}{held-out body motion, 16 test scenes}
+\end{itemize}

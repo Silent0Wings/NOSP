@@ -1,0 +1,78 @@
+\ideaheader{166\string_real\string_scene\string_harness}{Idea 166: Real scene harness}{\textcolor{nospWin}{\textbf{MEASUREMENT, USABLE}}}{culling}{measurement}{GPU}{none}{A scene of 10, 40 and 160 instanced objects with walk-through camera paths and per-object culling baselines.}
+
+\subsection*{Mechanism}
+Copies of nine merged meshes are placed as instances at different distances, in three sizes. The camera paths mix slow moves, turns and a few jumps. The baselines are the ones a scene needs. The tool gates no winner; it says which baseline is strongest per scene size.
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=4mm and 5mm]
+  \node[nosp/data, text width=2.9cm] (m0) {scene: objects placed by a seeded rule};
+  \node[nosp/data, text width=2.9cm, right=of m0] (m1) {camera path (walk-through, slow, fast, in place)};
+  \node[nosp/gpu, text width=2.9cm, right=of m1] (m2) {baselines: draw all; per-object frustum; frustum plus depth pyramid};
+  \node[nosp/gpu, text width=2.9cm, right=of m2] (m3) {frame time per path};
+  \draw[nosp/arrow] (m0) -- (m1);
+  \draw[nosp/arrow] (m1) -- (m2);
+  \draw[nosp/arrow] (m2) -- (m3);
+\end{tikzpicture}
+\caption{\texttt{166\_real\_scene\_harness} at run time (steps, not a measured timeline).}
+\end{figure}
+
+\subsection*{Visual}
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=4mm and 5mm]
+  \node[nosp/data, text width=2.9cm] (s0) {one view};
+  \node[nosp/cpu, text width=2.9cm, right=of s0] (s1) {same walk, counters off};
+  \node[nosp/gpu, text width=2.9cm, right=of s1] (s2) {time set beside counted work};
+  \draw[nosp/arrow] (s0) -- (s1);
+  \draw[nosp/arrow] (s1) -- (s2);
+\end{tikzpicture}
+\caption{Schematic: how \texttt{166\_real\_scene\_harness} picks its answer. No picture of this idea exists in the repository.}
+\end{figure}
+
+\subsection*{Model}
+No model is trained.
+
+\subsection*{Test gate}
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=5mm and 5mm]
+  \node[nosp/data, text width=2.9cm] (a) {draw everything; per-object frustum culling; frustum plus depth pyramid (timed twice, the second as control)};
+  \node[nosp/cpu, text width=2.9cm, right=of a] (r) {3 scene sizes (2.26, 9.17 and 38.1 million triangles); 9 camera paths; control};
+  \node[nosp/box, text width=3.3cm, right=of r] (c) {usable timing only: aa error at most 0.0025, half-width at most 0.005, every row present};
+  \node[nosp/pass, text width=1.8cm, right=of c, yshift=6mm] (p) {PASS};
+  \node[nosp/fail, text width=1.8cm, right=of c, yshift=-6mm] (f) {FAIL};
+  \draw[nosp/arrow] (a) -- (r); \draw[nosp/arrow] (r) -- (c);
+  \draw[nosp/arrow] (c) -- (p); \draw[nosp/arrow] (c) -- (f);
+\end{tikzpicture}
+\caption{\texttt{166\string_real\string_scene\string_harness} test gate, as recorded.}
+\end{figure}
+Gate as declared: a measurement only. It says whether the timing is usable (control steady, every row present).
+
+\subsection*{Results against the baselines}
+\begin{table}[H]\centering\small
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{3.3cm}>{\raggedright\arraybackslash}p{2.7cm}>{\raggedright\arraybackslash}p{2.6cm}>{\raggedright\arraybackslash}p{2.5cm}>{\raggedright\arraybackslash}X@{}}
+\toprule
+Arm & Meshes & Training & Inference & Result \\
+\midrule
+Draw everything & 10 objects & none & none & 217 us \\
+Per-object frustum culling & 10 objects & none & none & 132 us (39.8 \% faster); strongest baseline \\
+Frustum plus depth pyramid & 10 objects & none & none & 197 us (9.6 \% faster than draw everything) \\
+Draw everything / frustum / pyramid & 40 objects & none & none & 885 / 477 (46.5 \% faster) / 541 us \\
+Draw everything / frustum / pyramid & 160 objects & none & none & 3,420 / 1,222 (64.8 \% faster) / 1,292 us \\
+\bottomrule
+\end{tabularx}
+\caption{\texttt{166\_real\_scene\_harness} against its baselines.}
+\end{table}
+
+\subsection*{Limits and disclaimer}
+\begin{itemize}[nosep]
+  \item The strongest baseline at every size is per-object frustum culling. The pyramid arm adds 65 to 70 us.
+  \item Its objects-drawn column equals the frustum column. This may mean that occlusion never triggers in this layout, or that the column counts the frustum-kept objects. This was not verified (item 167).
+  \item An on-screen check of these baselines was done later in a copy (idea 172).
+\end{itemize}
+
+\subsection*{Cost}
+Full run took about 13 minutes (item 167). Its estimate is not recorded.
+
+\subsection*{Sources}
+\begin{itemize}[nosep]
+  \src{doc/ideas/catalog.json}{idea 166 entry: measurement note}
+  \src{.ignore/owner_decisions.md}{items 166, 167, 189}
+\end{itemize}

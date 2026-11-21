@@ -1,0 +1,73 @@
+\ideaheader{\detokenize{127_onion_inference_hysteresis}}{Idea 127: Onion inference hysteresis}{\verdictRest}{knn}{caching}{\notrecorded}{speed}{The onion keeps the last network answer while the camera stays inside a validity envelope, and runs the network again only when the camera leaves it.}
+
+\subsection*{Mechanism}
+The onion keeps the answer of a network while the camera moves inside a per-direction validity envelope calibrated on training paths. The network runs again only when the camera leaves the envelope.
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=4mm and 5mm]
+  \node[nosp/data, text width=2.5cm] (n0) {camera position};
+  \node[nosp/gate, text width=2.5cm, right=of n0] (n1) {inside the envelope?};
+  \node[nosp/data, text width=2.5cm, right=of n1] (n2) {reuse last answer};
+  \node[nosp/cpu, text width=2.5cm, right=of n2] (n3) {network runs again (CPU)};
+  \node[nosp/pass, text width=2.5cm, right=of n3] (n4) {answer used};
+  \draw[nosp/arrow] (n0) -- (n1);
+  \draw[nosp/arrow] (n1) -- (n2);
+  \draw[nosp/arrow] (n2) -- (n3);
+  \draw[nosp/arrow] (n3) -- (n4);
+\end{tikzpicture}
+\caption{Schematic: 127\_onion\_inference\_hysteresis at run time.}
+\end{figure}
+
+\subsection*{Visual}
+No picture of this idea exists in \texttt{doc/repport/diagrams/} or in \texttt{.ignore/benchmark\_results/}, so the sketch below is a schematic.
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=3mm]
+  \node[nosp/box, text width=10cm] (b) {Fixed rule: network answer on every frame};
+  \node[nosp/model, text width=10cm, below=of b] (a) {Learned rule: reused answer inside the envelope};
+\end{tikzpicture}
+\caption{Schematic: the fixed rule against the learned rule for this idea.}
+\end{figure}
+
+\subsection*{Model}
+No model is trained here: the idea reads idea 136's retrained networks where the gate names idea 100's (item 64). Layers and data: \notrecorded.
+No model is trained.
+
+\subsection*{Test gate}
+Gate, as recorded: envelope reuse against the every-frame network, end to end, with the calibrated reuse envelope; the run ended INCOMPLETE.
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=5mm and 6mm]
+  \node[nosp/data, text width=3.3cm] (arms) {envelope reuse; every-frame network};
+  \node[nosp/model, text width=3.3cm, right=of arms] (runs) {9 meshes};
+  \node[nosp/gate, text width=2.8cm, right=of runs] (crit) {reuse envelope not degenerate};
+  \node[nosp/pass, text width=2.4cm, below right=of crit] (pass) {PASS (not reached)};
+  \node[nosp/fail, text width=2.4cm, above right=of crit] (fail) {INCOMPLETE};
+  \draw[nosp/arrow] (arms) -- (runs);
+  \draw[nosp/arrow] (runs) -- (crit);
+  \draw[nosp/arrow] (crit) -- (pass);
+  \draw[nosp/arrow] (crit) -- (fail);
+\end{tikzpicture}
+\caption{Schematic: arms, runs, criterion and outcome of the gate of 127\_onion\_inference\_hysteresis.}
+\end{figure}
+
+\subsection*{Results against the baselines}
+\begin{table}[H]\centering\small\raggedright
+\begin{tabular}{@{}p{3.1cm}p{2.3cm}p{2.7cm}p{3.1cm}p{5.2cm}@{}}
+\toprule
+Arm & Meshes & Training & Inference & Result \\ \midrule
+Every-frame network (baseline) & 9 meshes & none & CPU & not timed \\
+Envelope reuse & 9 meshes & \notrecorded & CPU, when outside the envelope & INCOMPLETE: degenerate envelopes, node\_100 T100k\_3 seed 1337 never reuses; numbers unknown \\
+\bottomrule
+\end{tabular}
+\caption{127\_onion\_inference\_hysteresis against its baselines, as recorded (ratio to the baseline; below 1 is faster).}
+\end{table}
+
+\subsection*{Limits and disclaimer}
+INCOMPLETE on 2026-11-17: degenerate envelopes, so timing did not run (item 92). The audit (item 93) found the cause in no headroom: the network's answer changes on nearly every frame (about 0.5 \% of groups per frame, against a 0.1 \% tolerance), so the calibrated reuse envelope is zero. Decision DROP, no re-run. The run was also cut off when the laptop battery drained (item 82). Catalog fail class: idea.
+
+\subsection*{Cost}
+Run times: \notrecorded.
+
+\subsection*{Sources}
+\begin{itemize}[nosep]
+  \src{doc/ideas/catalog.json}{entry: family, one\_line, gate\_note, fail\_class (where present)}
+  \src{.ignore/owner_decisions.md}{items 36, 64, 82, 92, 93; line 1052 (item 92); line 1054 (item 93)}
+\end{itemize}

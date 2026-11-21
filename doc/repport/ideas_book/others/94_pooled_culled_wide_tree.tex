@@ -1,0 +1,75 @@
+\ideaheader{\detokenize{94_pooled_culled_wide_tree}}{Idea 94: Pooled 8-wide tree over culled kept meshes}{\textcolor{nospWin}{\textbf{PASS}}, not graduated}{culling}{measurement}{CPU}{speed}{Idea 91's 8-wide tree question re-timed fresh, decided by one pooled statistic over 35 meshes.}
+
+\subsection*{Mechanism}
+For each far cap view, the network kept triangles of idea 89 are built into one 8-wide CPU tree (tinybvh BVH8\_CPU), and the same rays are traced against one 8-wide tree over the full mesh. Each mesh gives a ratio of traversal times (worst of 3 seeds). The 35 ratios are pooled into one median, and a bootstrap over whole camera directions gives its 95 \% interval.
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=6mm and 8mm]
+  \node[nosp/model] (net) {network kept triangles\\35 meshes};
+  \node[nosp/cpu, right=of net] (t1) {8-wide tree,\\traverse rays};
+  \node[nosp/data, below=of net] (full) {full mesh};
+  \node[nosp/cpu, right=of full] (t2) {8-wide tree,\\same rays};
+  \node[nosp/cpu, right=of t1, xshift=10mm] (pool) {ratio per mesh,\\pooled median};
+  \draw[nosp/arrow] (net) -- (t1); \draw[nosp/arrow] (full) -- (t2);
+  \draw[nosp/arrow] (t1) -- (pool); \draw[nosp/arrow] (t2) -- (pool);
+\end{tikzpicture}
+\caption{Idea 94 at run time.}
+\end{figure}
+
+\subsection*{Visual}
+\begin{figure}[H]\centering
+\begin{tikzpicture}[scale=.9]
+  \draw[thick] (0,0) rectangle (4,2.4);
+  \foreach \x/\y in {0.4/0.5,1.2/1.3,2.2/0.6,3.0/1.6,1.8/1.9}
+    \fill[nospCpu] (\x,\y) rectangle ++(0.35,0.35);
+  \node[font=\small] at (2,-0.4) {kept triangles inside the full mesh box};
+\end{tikzpicture}
+\caption{Schematic: the kept triangles of one view, inside the full mesh's box.}
+\end{figure}
+
+\subsection*{Model}
+No model is trained here. The kept triangles are idea 89's network arm (idea 79's recipe). No training diagram.
+
+\subsection*{Test gate}
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=5mm and 6mm]
+  \node[nosp/data] (arms) {network kept tree\\vs full-mesh tree};
+  \node[nosp/cpu, right=of arms] (runs) {35 meshes, cap views,\\worst of 3 seeds};
+  \node[nosp/model, right=of runs] (stat) {pooled median,\\CI over directions};
+  \node[nosp/gate, right=of stat] (gate) {median $<1$, CI $<1$,\\A/A within limits?};
+  \node[nosp/pass, above=of gate] (pass) {PASS};
+  \node[nosp/fail, below=of gate] (fail) {FAIL or INCOMPLETE};
+  \draw[nosp/arrow] (arms) -- (runs); \draw[nosp/arrow] (runs) -- (stat); \draw[nosp/arrow] (stat) -- (gate);
+  \draw[nosp/arrow] (gate) -- (pass); \draw[nosp/arrow] (gate) -- (fail);
+\end{tikzpicture}
+\caption{Idea 94 gate (declared 2026-11-12, owner round 44, before any code or run).}
+\end{figure}
+The gate: the pooled median of the network over full-mesh traversal time is below 1, and the upper end of its 95 \% interval is below 1. The pooled A/A control must be within 0.25 \% of 1, with a half-width of at most 0.5 \%, or the verdict is INCOMPLETE.
+
+\subsection*{Results against the baselines}
+\begin{table}[H]\centering\small
+\begin{tabular}{@{}p{4.4cm}p{1.4cm}p{2.6cm}p{1.6cm}p{5cm}@{}}\toprule
+Arm & Meshes & Training & Inference & Result \\\midrule
+8-wide tree over full mesh (baseline) & 35 & none & none & reference \\
+Network kept tree, 8-wide (this idea) & 35 & idea 89 network & none on the timed path & median 0.65 \% faster; upper end of 95 \% interval 0.5 \% faster; PASS \\
+Back-face kept tree, 8-wide (reported) & 35 & none & none & median 0.996 of the full tree \\
+Pooled A/A control (two full trees) & 35 & none & none & 1.0000; half-width 0.033 \% \\
+\bottomrule\end{tabular}
+\caption{Idea 94 against its baseline (full run, 2026-11-12, hardware record VALID).}
+\end{table}
+Per mesh, the network kept tree was below the full tree on 29 of 35 meshes (ratio 0.970 to 1.008).
+
+\subsection*{Limits and disclaimer}
+The gate was passed on a full run on a quiet machine, with the pooled control holding. The gain is small: below 1 \% at the median. Idea 91's median was seen before this gate, so this is a confirmation (owner round 44 item 3). The quick run file also reads PASS, but it covers one mesh and is a smoke test only. Nothing has graduated; that is the owner's decision (round 44 item 6). Holes are reported only (owner round 45).
+
+\subsection*{Cost}
+Full run 258 s (about 4 minutes, 2026-11-12). Quick run: time not recorded. Training: none. Estimate against real time: \notrecorded.
+
+\subsection*{Sources}
+\begin{itemize}[nosep]
+  \src{.ignore/owner_decisions.md}{round 44 items 3 to 6 (gate, pooled A/A, result PASS, median 0.9935, CI upper 0.9948, A/A 1.0000, nothing graduates); round 45 (holes not a caveat)}
+  \src{playground/_output/94_pooled_culled_wide_tree/full/verdict.json}{PASS 1/1; median and CI key values}
+  \src{playground/_output/94_pooled_culled_wide_tree/full/hardware_run.md}{VALID; 258 s}
+  \src{playground/_output/94_pooled_culled_wide_tree/quick/verdict.json}{PASS 1/1 on one mesh (smoke test)}
+  \src{playground/94_pooled_culled_wide_tree/README.md}{status PASS; 29 of 35 meshes below 1 (0.970 to 1.008); back-face over full 0.996}
+  \src{doc/ideas/catalog.json}{family culling; abstract}
+\end{itemize}

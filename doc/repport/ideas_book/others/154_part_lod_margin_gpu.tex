@@ -1,0 +1,87 @@
+\ideaheader{154\string_part\string_lod\string_margin\string_gpu}{Idea 154: Part level of detail with margin labels on the GPU}{\verdictRest}{culling}{inference}{GPU}{speed}{Part level of detail chosen by a network on the GPU, with margin labels that never drop a visible part.}
+
+\subsection*{Mechanism}
+Idea 124 failed one tier: its levels fell under the 40 dB picture floor on many views. This variant fits labels to a 43 to 46 dB margin, never drops a part that a pose can see, and biases to the finer level when unsure. The network runs in a compute pass whose levels feed indirect draws.
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=4mm and 5mm]
+  \node[nosp/data, text width=2.9cm] (m0) {camera pose};
+  \node[nosp/model, text width=2.9cm, right=of m0] (m1) {compute pass: network picks a level per part};
+  \node[nosp/gpu, text width=2.9cm, right=of m1] (m2) {select levels; never drop a visible part};
+  \node[nosp/gpu, text width=2.9cm, right=of m2] (m3) {indirect draw of the chosen levels};
+  \draw[nosp/arrow] (m0) -- (m1);
+  \draw[nosp/arrow] (m1) -- (m2);
+  \draw[nosp/arrow] (m2) -- (m3);
+\end{tikzpicture}
+\caption{\texttt{154\_part\_lod\_margin\_gpu} at run time (steps, not a measured timeline).}
+\end{figure}
+
+\subsection*{Visual}
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=4mm and 5mm]
+  \node[nosp/data, text width=2.9cm] (s0) {camera pose};
+  \node[nosp/cpu, text width=2.9cm, right=of s0] (s1) {list of parts or instances};
+  \node[nosp/gpu, text width=2.9cm, right=of s1] (s2) {parts kept for the view};
+  \draw[nosp/arrow] (s0) -- (s1);
+  \draw[nosp/arrow] (s1) -- (s2);
+\end{tikzpicture}
+\caption{Schematic: how \texttt{154\_part\_lod\_margin\_gpu} picks its answer. No picture of this idea exists in the repository.}
+\end{figure}
+
+\subsection*{Model}
+A level network trained on margin labels, with 3.7 times the poses of idea 124. Architecture \notrecorded in the record. Training on the GPU.
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=4mm and 5mm]
+  \node[nosp/data, text width=2.9cm] (t0) {poses (3.7 times idea 124)};
+  \node[nosp/model, text width=2.9cm, right=of t0] (t1) {margin labels 43 to 46 dB};
+  \node[nosp/gpu, text width=2.9cm, right=of t1] (t2) {train on GPU};
+  \node[nosp/gpu, text width=2.9cm, right=of t2] (t3) {compute pass on GPU};
+  \draw[nosp/arrow] (t0) -- (t1);
+  \draw[nosp/arrow] (t1) -- (t2);
+  \draw[nosp/arrow] (t2) -- (t3);
+\end{tikzpicture}
+\caption{Training diagram of \texttt{154\_part\_lod\_margin\_gpu} (labels and steps as recorded).}
+\end{figure}
+
+\subsection*{Test gate}
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=5mm and 5mm]
+  \node[nosp/data, text width=2.9cm] (a) {distance rule on the GPU (baseline); whole mesh (reported); best-case labels (drawn first); network arm};
+  \node[nosp/cpu, text width=2.9cm, right=of a] (r) {per tier, worst of 3 seeds; quick run on T100k\_1};
+  \node[nosp/box, text width=3.3cm, right=of r] (c) {network frame time below the distance rule with CI upper below 1, and below the whole mesh (proposed gate)};
+  \node[nosp/pass, text width=1.8cm, right=of c, yshift=6mm] (p) {PASS};
+  \node[nosp/fail, text width=1.8cm, right=of c, yshift=-6mm] (f) {FAIL};
+  \draw[nosp/arrow] (a) -- (r); \draw[nosp/arrow] (r) -- (c);
+  \draw[nosp/arrow] (c) -- (p); \draw[nosp/arrow] (c) -- (f);
+\end{tikzpicture}
+\caption{\texttt{154\string_part\string_lod\string_margin\string_gpu} test gate, as recorded.}
+\end{figure}
+Gate as proposed (owner to confirm): per tier, the worst-seed network frame time (GPU inference, level select and indirect draw) divided by the distance rule is below 1, with CI upper below 1, and below the whole mesh. A view under 40 dB is charged the whole mesh time.
+
+\subsection*{Results against the baselines}
+\begin{table}[H]\centering\small
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{3.3cm}>{\raggedright\arraybackslash}p{2.7cm}>{\raggedright\arraybackslash}p{2.6cm}>{\raggedright\arraybackslash}p{2.5cm}>{\raggedright\arraybackslash}X@{}}
+\toprule
+Arm & Meshes & Training & Inference & Result \\
+\midrule
+Network arm, quick run & T100k\_1 & margin labels & GPU compute & 7 times slower than the distance rule (one decision 170 us) \\
+Best-case labels (reported) & T100k\_1 & margin labels & none & 27 \% faster than the distance rule \\
+\bottomrule
+\end{tabularx}
+\caption{\texttt{154\_part\_lod\_margin\_gpu} against its baselines.}
+\end{table}
+
+\subsection*{Limits and disclaimer}
+\begin{itemize}[nosep]
+  \item AT REST (owner, 2026-11-18). A table variant was built as idea 159 instead.
+  \item Room per frame left for inference was 8, 28 and 40 us at T100k, T250k and T500k (catalog).
+\end{itemize}
+
+\subsection*{Cost}
+Quick run only. The full run was estimated at 3.8 h (catalog). Training time is \notrecorded.
+
+\subsection*{Sources}
+\begin{itemize}[nosep]
+  \src{doc/ideas/catalog.json}{idea 154 entry: gate note, room note, full-run estimate}
+  \src{.ignore/owner_decisions.md}{items 124, 129 (c)}
+  \src{playground/154_part_lod_margin_gpu/README.md}{idea card}
+\end{itemize}

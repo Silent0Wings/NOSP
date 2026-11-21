@@ -1,0 +1,90 @@
+\ideaheader{\detokenize{111_instance_culling}}{Idea 111: Instance culling}{\textcolor{nospWin}{\textbf{PASS}} \textit{(unearned, not graduated)}}{culling}{inference}{CPU (cull pass)}{speed}{A small network reads the camera position and says, per instance, surely in view or surely out of view; only unsure instances get a bounding-sphere test.}
+
+\subsection*{Mechanism}
+When one mesh is drawn many times, the engine usually runs a bounding-sphere test on every instance each frame. A small network reads the camera position and sorts each instance as surely in view, surely out of view, or unsure. Only unsure instances are tested.
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=4mm and 5mm]
+  \node[nosp/data, text width=2.5cm] (n0) {camera position};
+  \node[nosp/cpu, text width=2.5cm, right=of n0] (n1) {network per instance (CPU)};
+  \node[nosp/gate, text width=2.5cm, right=of n1] (n2) {unsure instances only};
+  \node[nosp/cpu, text width=2.5cm, right=of n2] (n3) {bounding-sphere test (CPU)};
+  \node[nosp/gpu, text width=2.5cm, right=of n3] (n4) {instanced draw};
+  \draw[nosp/arrow] (n0) -- (n1);
+  \draw[nosp/arrow] (n1) -- (n2);
+  \draw[nosp/arrow] (n2) -- (n3);
+  \draw[nosp/arrow] (n3) -- (n4);
+\end{tikzpicture}
+\caption{Schematic: 111\_instance\_culling at run time.}
+\end{figure}
+
+\subsection*{Visual}
+No picture of this idea exists in \texttt{doc/repport/diagrams/} or in \texttt{.ignore/benchmark\_results/}, so the sketch below is a schematic.
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=3mm]
+  \node[nosp/box, text width=10cm] (b) {Fixed rule: sphere test on every instance};
+  \node[nosp/model, text width=10cm, below=of b] (a) {Learned rule: sphere test only on unsure instances};
+\end{tikzpicture}
+\caption{Schematic: the fixed rule against the learned rule for this idea.}
+\end{figure}
+
+\subsection*{Model}
+A small network reads the camera position and gives each instance a visible or hidden answer. Layers and training size: \notrecorded. The scene has 1024 instances placed from the mesh's own bounds (playground README).
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=4mm and 5mm]
+  \node[nosp/data, text width=2.5cm] (n0) {training camera poses};
+  \node[nosp/data, text width=2.5cm, right=of n0] (n1) {labels: visible instances};
+  \node[nosp/model, text width=2.5cm, right=of n1] (n2) {train network};
+  \node[nosp/model, text width=2.5cm, right=of n2] (n3) {export};
+  \node[nosp/cpu, text width=2.5cm, right=of n3] (n4) {runtime, per instance};
+  \draw[nosp/arrow] (n0) -- (n1);
+  \draw[nosp/arrow] (n1) -- (n2);
+  \draw[nosp/arrow] (n2) -- (n3);
+  \draw[nosp/arrow] (n3) -- (n4);
+\end{tikzpicture}
+\caption{Schematic: training and run-time path of 111\_instance\_culling.}
+\end{figure}
+
+\subsection*{Test gate}
+Gate, as recorded: the cull pass with learned answers against the bounding-sphere cull, CPU time, on each size tier, worst of 3 seeds, with a pooled A/A control.
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=5mm and 6mm]
+  \node[nosp/data, text width=3.3cm] (arms) {learned cull; sphere cull};
+  \node[nosp/model, text width=3.3cm, right=of arms] (runs) {9 merged meshes; 1024 instances; 3 tiers};
+  \node[nosp/gate, text width=2.8cm, right=of runs] (crit) {each tier below 1 with CI};
+  \node[nosp/pass, text width=2.4cm, below right=of crit] (pass) {PASS by the gate};
+  \node[nosp/fail, text width=2.4cm, above right=of crit] (fail) {FAIL otherwise};
+  \draw[nosp/arrow] (arms) -- (runs);
+  \draw[nosp/arrow] (runs) -- (crit);
+  \draw[nosp/arrow] (crit) -- (pass);
+  \draw[nosp/arrow] (crit) -- (fail);
+\end{tikzpicture}
+\caption{Schematic: arms, runs, criterion and outcome of the gate of 111\_instance\_culling.}
+\end{figure}
+
+\subsection*{Results against the baselines}
+\begin{table}[H]\centering\small\raggedright
+\begin{tabular}{@{}p{3.1cm}p{2.3cm}p{2.7cm}p{3.1cm}p{5.2cm}@{}}
+\toprule
+Arm & Meshes & Training & Inference & Result \\ \midrule
+Bounding-sphere cull (baseline) & 9 merged meshes & none & none & 1.000 (reference) \\
+Learned cull & 9 merged meshes & \notrecorded & CPU; about 4.3 ms per pass over the views & 0.3878 (CI 0.3933) T100k; 0.3878 (0.3926) T250k; 0.3924 (0.3967) T500k \\
+Constant answer (ablation) & 9 merged meshes & none & none & 1.32-1.36 \\
+Distance rule (ablation) & 9 merged meshes & none & none & 1.32-1.35 \\
+Pooled A/A control & 9 merged meshes & none & none & 0.9994-1.0000; half-width 0.05-0.09 \% \\
+\bottomrule
+\end{tabular}
+\caption{111\_instance\_culling against its baselines, as recorded (ratio to the baseline; below 1 is faster).}
+\end{table}
+
+\subsection*{Limits and disclaimer}
+PASS: the cull pass is about 61 \% faster and beats both ablations, but the mark is unearned as a saving. The network's inference costs about 4.3 ms per pass, against a cull-time gap of about 0.31 ms, so end to end it is a net loss (item 34). The gate times the cull pass only, as declared. Wrong drops (visible instances dropped) 1.4 \%. A later table variant, idea 139, reports a 51 \% faster cull with decision cost counted and 0.46-0.55 \% wrong drops (item 96). Not graduated.
+
+\subsection*{Cost}
+Run times: \notrecorded. Inference: about 4.3 ms per pass (item 34).
+
+\subsection*{Sources}
+\begin{itemize}[nosep]
+  \src{doc/ideas/catalog.json}{entry: family, one\_line, gate\_note, fail\_class (where present)}
+  \src{.ignore/owner_decisions.md}{items 34, 96; line 1060 (item 96)}
+  \src{playground/111_instance_culling/README.md}{split scene of 1024 instances}
+\end{itemize}

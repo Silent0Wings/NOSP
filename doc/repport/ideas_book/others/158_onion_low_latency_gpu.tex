@@ -1,0 +1,75 @@
+\ideaheader{158\string_onion\string_low\string_latency\string_gpu}{Idea 158: Onion as a low-latency layer on the GPU}{\verdictRest}{culling}{caching}{GPU}{speed}{The onion as a low-latency layer on the GPU: pre-measured anchors, stored masks, and the network all on the GPU.}
+
+\subsection*{Mechanism}
+Anchors, validity zones and stored masks live in GPU buffers. A hit reuses the stored mask with no network. A miss never blocks the frame: the previous or fixed mask is drawn while a compute pass fills the entry. The next anchor is prefetched along the camera motion.
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=4mm and 5mm]
+  \node[nosp/data, text width=2.9cm] (m0) {camera pose};
+  \node[nosp/gpu, text width=2.9cm, right=of m0] (m1) {anchor and zone test on GPU};
+  \node[nosp/model, text width=2.9cm, right=of m1] (m2) {hit: stored mask drawn; miss: fixed mask drawn while a compute pass fills the entry};
+  \node[nosp/gpu, text width=2.9cm, right=of m2] (m3) {next anchor prefetched along the path};
+  \draw[nosp/arrow] (m0) -- (m1);
+  \draw[nosp/arrow] (m1) -- (m2);
+  \draw[nosp/arrow] (m2) -- (m3);
+\end{tikzpicture}
+\caption{\texttt{158\_onion\_low\_latency\_gpu} at run time (steps, not a measured timeline).}
+\end{figure}
+
+\subsection*{Visual}
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=4mm and 5mm]
+  \node[nosp/data, text width=2.9cm] (s0) {camera pose};
+  \node[nosp/cpu, text width=2.9cm, right=of s0] (s1) {nearest anchor and its zone};
+  \node[nosp/gpu, text width=2.9cm, right=of s1] (s2) {stored answer or network};
+  \draw[nosp/arrow] (s0) -- (s1);
+  \draw[nosp/arrow] (s1) -- (s2);
+\end{tikzpicture}
+\caption{Schematic: how \texttt{158\_onion\_low\_latency\_gpu} picks its answer. No picture of this idea exists in the repository.}
+\end{figure}
+
+\subsection*{Model}
+The network of ideas 125 and 131 is read by this idea; its architecture and training are \notrecorded in the record.
+
+\subsection*{Test gate}
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=5mm and 5mm]
+  \node[nosp/data, text width=2.9cm] (a) {whole mesh; fixed mask; network every frame; live cache on GPU (125 re-implemented); anchored onion with and without prefetch};
+  \node[nosp/cpu, text width=2.9cm, right=of a] (r) {quick run on T100k\_1 (valid record); full run not run};
+  \node[nosp/box, text width=3.3cm, right=of r] (c) {onion frame time below the whole mesh and below the fixed mask, CI upper below 1 (proposed gate)};
+  \node[nosp/pass, text width=1.8cm, right=of c, yshift=6mm] (p) {PASS};
+  \node[nosp/fail, text width=1.8cm, right=of c, yshift=-6mm] (f) {FAIL};
+  \draw[nosp/arrow] (a) -- (r); \draw[nosp/arrow] (r) -- (c);
+  \draw[nosp/arrow] (c) -- (p); \draw[nosp/arrow] (c) -- (f);
+\end{tikzpicture}
+\caption{\texttt{158\string_onion\string_low\string_latency\string_gpu} test gate, as recorded.}
+\end{figure}
+Gate as proposed (owner to confirm): per tier, worst of 3 seeds, the onion frame time is below the whole mesh and below the fixed mask, with CI upper below 1.
+
+\subsection*{Results against the baselines}
+\begin{table}[H]\centering\small
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{3.3cm}>{\raggedright\arraybackslash}p{2.7cm}>{\raggedright\arraybackslash}p{2.6cm}>{\raggedright\arraybackslash}p{2.5cm}>{\raggedright\arraybackslash}X@{}}
+\toprule
+Arm & Meshes & Training & Inference & Result \\
+\midrule
+Onion, quick run & T100k\_1 & idea 125 and 131 networks & GPU & 6.2 times slower than the whole mesh; 8.6 times slower than the fixed mask; no cache hits \\
+\bottomrule
+\end{tabularx}
+\caption{\texttt{158\_onion\_low\_latency\_gpu} against its baselines.}
+\end{table}
+
+\subsection*{Limits and disclaimer}
+\begin{itemize}[nosep]
+  \item AT REST by the no-room rule (catalog). No full run.
+  \item The flow ran end to end only after a triangle-to-group map was taken from idea 109 files (catalog).
+  \item Item 129 asked for the completed flow and the adaptive onion; the record here shows the quick run only.
+\end{itemize}
+
+\subsection*{Cost}
+Quick run only. The full run time is \notrecorded.
+
+\subsection*{Sources}
+\begin{itemize}[nosep]
+  \src{doc/ideas/catalog.json}{idea 158 entry: gate note, quick-run result}
+  \src{.ignore/owner_decisions.md}{items 124, 129 (c)}
+  \src{playground/158_onion_low_latency_gpu/README.md}{idea card}
+\end{itemize}

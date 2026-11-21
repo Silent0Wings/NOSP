@@ -1,0 +1,75 @@
+\ideaheader{\detokenize{96_occlusion_size_tiers_all_meshes}}{Idea 96: Size tiers with every mesh drawn}{\textcolor{nospWin}{\textbf{PASS}}, not graduated}{culling}{mix}{GPU}{speed}{Idea 95's three size tiers with all nine merged meshes drawn, and the back-face hole rule dropped.}
+
+\subsection*{Mechanism}
+Idea 95's finished networks and masks are reused, so only the GPU timing runs. Every merged mesh with a closed share of at least 50 \% is drawn. The network kept mesh and the exact back-face kept mesh are timed on the RTX 3080 in alternating rounds, and their ratio is pooled per tier. Holes are measured and reported, not used as a test.
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=6mm and 8mm]
+  \node[nosp/model] (masks) {idea 95 masks\\and networks};
+  \node[nosp/data, right=of masks] (nine) {9 merged meshes\\all drawn};
+  \node[nosp/gpu, right=of nine] (draw) {GPU time:\\network vs back-face};
+  \node[nosp/cpu, right=of draw] (hole) {holes: reported\\only};
+  \node[nosp/gate, below=of draw] (gate) {per tier: median\\and CI $<1$?};
+  \draw[nosp/arrow] (masks) -- (nine); \draw[nosp/arrow] (nine) -- (draw);
+  \draw[nosp/arrow] (draw) -- (hole); \draw[nosp/arrow] (draw) -- (gate);
+\end{tikzpicture}
+\caption{Idea 96 at run time.}
+\end{figure}
+
+\subsection*{Visual}
+\begin{figure}[H]\centering
+\begin{tikzpicture}[scale=.9]
+  \foreach \x in {0,1,2}
+    \foreach \y in {0,1,2}
+      \draw[thick, fill=nospGpu!20] (\x*1.1,\y*1.1) rectangle ++(0.8,0.8);
+  \node[font=\small] at (1.6,-0.6) {3 x 3 merged meshes, one tier per row};
+\end{tikzpicture}
+\caption{Schematic: nine merged meshes in three tiers of three (not to scale).}
+\end{figure}
+
+\subsection*{Model}
+No model is trained here. The networks and masks are idea 95's (idea 79's recipe), reused unchanged. No training diagram.
+
+\subsection*{Test gate}
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=5mm and 6mm]
+  \node[nosp/data] (arms) {network kept mesh\\vs back-face kept mesh};
+  \node[nosp/gpu, right=of arms] (runs) {9 meshes, 3 tiers,\\far cap views, 3 seeds};
+  \node[nosp/model, right=of runs] (stat) {per tier: median,\\CI, A/A control};
+  \node[nosp/gate, right=of stat] (gate) {all tiers $<1$?};
+  \node[nosp/pass, above=of gate] (pass) {PASS: 3 of 3};
+  \node[nosp/fail, below=of gate] (fail) {FAIL or BLOCKED};
+  \draw[nosp/arrow] (arms) -- (runs); \draw[nosp/arrow] (runs) -- (stat); \draw[nosp/arrow] (stat) -- (gate);
+  \draw[nosp/arrow] (gate) -- (pass); \draw[nosp/arrow] (gate) -- (fail);
+\end{tikzpicture}
+\caption{Idea 96 gate (declared 2026-11-13, owner round 48).}
+\end{figure}
+The gate: in every tier, the pooled median of the network over back-face GPU time is below 1, its 95 \% upper end is below 1, and the tier's pooled A/A control is within 0.25 \% of 1 with a half-width of at most 0.5 \%.
+
+\subsection*{Results against the baselines}
+\begin{table}[H]\centering\small
+\begin{tabular}{@{}p{4.4cm}p{1.6cm}p{2.6cm}p{1.6cm}p{5cm}@{}}\toprule
+Tier (merged triangles) & Arm & Training & Inference & Result \\\midrule
+T100k (86k to 120k) & network vs back-face & idea 95 network & \notrecorded & median 0.479 (CI upper 0.486): 52 \% faster; PASS \\
+T250k (202k to 211k) & network vs back-face & idea 95 network & \notrecorded & median 0.690 (CI upper 0.700): 31 \% faster; PASS \\
+T500k (402k to 440k) & network vs back-face & idea 95 network & \notrecorded & median 0.664 (CI upper 0.670): 34 \% faster; PASS \\
+\bottomrule\end{tabular}
+\caption{Idea 96 against its baseline (full run, 2026-11-13, hardware record VALID). Triangle ranges from idea 95's plan, section 1.}
+\end{table}
+The pooled A/A control was 0.9998 to 1.0001, with a half-width of at most 0.06 \%. The worst-view hole share of the network arm was 1.0 to 3.1 \% (reported only).
+
+\subsection*{Limits and disclaimer}
+The gate passed on a valid hardware record, with the controls holding. The meshes are merged groups of Objaverse objects placed on a grid, not single real models; idea 98 tests one real model. Holes are reported, never gated (owner round 48 item 1, tagged "[ambigious] [need revision]"). Each tier has only three meshes. The quick run was BLOCKED on its A/A control (median 1.009, half-width 2.8 \%); a quick run is not a verdict. Nothing has graduated (owner's decision).
+
+\subsection*{Cost}
+Full run 3111 s (about 52 minutes, 2026-11-13). Quick run: time not recorded. Training: none in this run (reuses idea 95). Estimate against real time: \notrecorded.
+
+\subsection*{Sources}
+\begin{itemize}[nosep]
+  \src{.ignore/owner_decisions.md}{round 48 items 1 to 3 (no hole rule, build and run, result PASS); round 49 item 1 (holes reported only)}
+  \src{playground/_output/96_occlusion_size_tiers_all_meshes/full/verdict.json}{PASS 3/3; median and CI key values per tier}
+  \src{playground/_output/96_occlusion_size_tiers_all_meshes/full/hardware_run.md}{VALID; 3111 s}
+  \src{playground/_output/96_occlusion_size_tiers_all_meshes/quick/verdict.json}{BLOCKED; A/A median 1.0092, half-width 2.820 \%}
+  \src{.ignore/implementation/plan_occlusion_mesh_size_tiers.md}{section 1 (merged triangle ranges per tier)}
+  \src{playground/96_occlusion_size_tiers_all_meshes/README.md}{status PASS}
+  \src{doc/ideas/catalog.json}{family culling; abstract}
+\end{itemize}

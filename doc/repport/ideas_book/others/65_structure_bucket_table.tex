@@ -1,0 +1,68 @@
+\ideaheader{\detokenize{65_structure_bucket_table}}{Idea 65: Structure bucket table}{\verdictFail}{gradient}{table}{CPU}{speed}{A table of view directions picks a whole structure per view, merging ideas 14 and 57, on the bunny and two dragons.}
+
+\subsection*{Mechanism}
+On the training views, each of 96 view-direction cells keeps the structure with the lowest total cost, among seven entrants. At run time a view's direction selects the cell's structure. No model is run and no tree is rebuilt per view.
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=4mm and 5mm]
+  \node[nosp/data, text width=2.7cm] (n0) {view direction};
+  \node[nosp/cpu, text width=2.7cm, right=of n0] (n1) {96-cell table lookup};
+  \node[nosp/box, text width=2.7cm, right=of n1] (n2) {structure of the cell};
+  \node[nosp/box, text width=2.7cm, right=of n2] (n3) {traverse rays};
+  \draw[nosp/arrow] (n0) -- (n1);
+  \draw[nosp/arrow] (n1) -- (n2);
+  \draw[nosp/arrow] (n2) -- (n3);
+\end{tikzpicture}
+\caption{Mechanism of \texttt{65\_structure\_bucket\_table} at run time (schematic).}
+\end{figure}
+
+\subsection*{Visual}
+\begin{figure}[H]\centering
+\includegraphics[width=.6\linewidth,height=5cm,keepaspectratio]{doc/repport/diagrams/65_structure_bucket_table.png}
+\caption{Existing picture from the repository (doc/repport/diagrams).}
+\end{figure}
+
+\subsection*{Model}
+No model is trained: a 96-cell direction table in numpy, with one index per view. The entrants are idea 55's seven structures.
+
+\subsection*{Test gate}
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=4mm and 5mm]
+  \node[nosp/data, text width=2.6cm] (arm) {table, best single structure, SAH, oracle};
+  \node[nosp/cpu, text width=2.6cm, right=of arm] (run) {bunny, dragon\_res4, dragon\_res3, 2 splits};
+  \node[nosp/gate, right=of run, text width=1.6cm] (gate) {criteria};
+  \node[nosp/pass, right=of gate, text width=2.2cm, yshift=6mm] (pass) {PASS};
+  \node[nosp/fail, right=of gate, text width=2.2cm, yshift=-6mm] (fail) {FAIL};
+  \draw[nosp/arrow] (arm) -- (run);
+  \draw[nosp/arrow] (run) -- (gate);
+  \draw[nosp/arrow] (gate) -- (pass);
+  \draw[nosp/arrow] (gate) -- (fail);
+\end{tikzpicture}
+\caption{Gate of \texttt{65\_structure\_bucket\_table} (schematic).}
+\end{figure}
+For every mesh (bunny, dragon\_res4, dragon\_res3) and every split (interleaved and cap-holdout): the table's pooled cost divided by the best single structure's pooled cost on held-out views is at most 0.97.
+
+\subsection*{Results against the baselines}
+\begin{table}[H]\centering\small
+\begin{tabularx}{\linewidth}{@{}p{3.1cm}p{2.6cm}p{2.9cm}p{2.5cm}X@{}}\toprule
+\textbf{Mesh and split} & \textbf{Scope} & \textbf{Training} & \textbf{Inference} & \textbf{Result} \\\midrule
+Bunny, interleaved & held-out & table fit & none & 0.948 of best single (upper bound 0.959): passes \\
+Bunny, cap-holdout & held-out & table fit & none & 0.859 of best single (upper bound 0.866): passes \\
+dragon\_res4, interleaved / cap & held-out & table fit & none & 0.971 and 0.997: fails both \\
+dragon\_res3, interleaved / cap & held-out & table fit & none & 0.996 and 0.995: fails both \\
+\bottomrule\end{tabularx}
+\caption{Results against the baselines (numbers from the verdict file unless marked otherwise).}
+\end{table}
+
+\subsection*{Limits and disclaimer}
+The bunny passes both splits; both dragons fail the 0.97 bar on both splits, by 0.1 to 2.6 points. The oracle room on the dragons was only 0.3 to 1.0 \% (audit), so the table was already at the ceiling. Counted by the gate, the bunny pass is 18 \% slower when priced with idea 55's measured times (audit). Decision: DROP, no headroom (item 117).
+
+\subsection*{Cost}
+Time to run: \notrecorded. Time to train: \notrecorded. Wall-clock times are not in the verdict file.
+
+\subsection*{Sources}
+\begin{itemize}[nosep]
+  \src{doc/ideas/catalog.json}{entry: family, abstract, gate note (declared 2026-11-08)}
+  \src{playground/_output/65_structure_bucket_table/full/verdict.json}{verdict FAIL 2 of 6, ratios and upper bounds}
+  \src{playground/65_structure_bucket_table/README.md}{status: FAIL 2 of 6 units, full run 2026-11-08}
+  \src{.ignore/owner_decisions.md}{round 10 (line 439); item 117: audit, DROP}
+\end{itemize}

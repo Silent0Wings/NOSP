@@ -1,0 +1,73 @@
+\ideaheader{\detokenize{71_structure_kmeans_swap}}{Idea 71: Structure swap by k-means}{\verdictFail}{gradient}{table}{CPU}{speed (not shown)}{K-means on camera position picks one of several prebuilt tree structures for each view, with no model and no ray trace.}
+
+\subsection*{Mechanism}
+Each view is keyed by its direction and log distance. K-means assigns it to one of 64 clusters. The cluster's stored structure (the one with the lowest cost in that cluster) is used for the view, so there is one swap per view. The cost is read from recorded per-view costs, not from a new trace.
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=7mm and 8mm]
+  \node[nosp/data] (in) {view: direction\\+ log distance};
+  \node[nosp/cpu, right=of in] (km) {nearest of 64\\k-means centres};
+  \node[nosp/cpu, right=of km] (sw) {swap to the cluster's\\structure};
+  \node[nosp/box, right=of sw] (out) {recorded cost\\vs best single};
+  \draw[nosp/arrow] (in) -- (km); \draw[nosp/arrow] (km) -- (sw); \draw[nosp/arrow] (sw) -- (out);
+\end{tikzpicture}
+\caption{Idea 71 at run time: a nearest-centre lookup and one structure swap per view.}
+\end{figure}
+
+\subsection*{Visual}
+\begin{figure}[H]\centering
+\includegraphics[width=.7\linewidth]{doc/repport/diagrams/71_structure_kmeans_swap.png}
+\caption{Repository diagram for idea 71.}
+\end{figure}
+
+\subsection*{Model}
+No model is trained. The eight structures are the default SAH tree (leaf 4, depth 48) and idea 65's seven entrants: bruteforce, bvh-index, tinybvh, flatbvh-sah, uniform-grid, rtree and pca-oriented (owner decisions, round 10, item 5). K-means has 64 clusters, 25 rounds, starting centres from seeds 1, 2 and 3, fitted on the training views only. An empty cluster keeps the best single structure. Input: 6000 recorded views per mesh.
+
+\subsection*{Test gate}
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=6mm and 9mm]
+  \node[nosp/data] (a) {bunny, dragon\_res4,\\dragon\_res3};
+  \node[nosp/box, right=of a] (b) {cap\_holdout, worst of\\3 k-means seeds};
+  \node[nosp/box, right=of b] (c) {k-means / best single,\\ratio and CI upper};
+  \node[nosp/gate, right=of c] (g) {both $<$ 1\\on every mesh?};
+  \node[nosp/fail, above right=3mm and 8mm of g] (f) {FAIL 1/3};
+  \draw[nosp/arrow] (a) -- (b); \draw[nosp/arrow] (b) -- (c); \draw[nosp/arrow] (c) -- (g);
+  \draw[nosp/arrow] (g) -- node[above, font=\scriptsize]{no} (f);
+\end{tikzpicture}
+\caption{Idea 71 gate: the swap must beat the best single structure on every mesh.}
+\end{figure}
+Gate (owner, round 12, item 1): for every mesh, taking the worst of 3 k-means seeds, on cap\_holdout: pooled k-means-pick cost / pooled best-single cost $<$ 1, and the upper bound of its 95 \% bootstrap CI $<$ 1.
+
+\subsection*{Results against the baselines}
+Worst seed on cap\_holdout. Best single structure: bunny uniform-grid; both dragons default SAH.
+\begin{table}[H]\centering\small
+\begin{tabular}{@{}llllll@{}}\toprule
+Mesh & Best single & k-means / best single (CI upper) & k-means / default SAH & Result \\\midrule
+bunny & uniform-grid & 0.88587 (0.89751) & 1.02021 & pass \\
+dragon\_res4 & default SAH & 1.03266 (1.04569) & 1.03266 & fail \\
+dragon\_res3 & default SAH & 1.00000 (1.00000) & 1.00000 & fail (no gain) \\
+\bottomrule\end{tabular}
+\caption{Idea 71 against its own best single structure. Per-view ceiling against the best single: bunny 0.858, dragon\_res4 0.999, dragon\_res3 0.99993.}
+\end{table}
+
+\subsection*{Limits and disclaimer}
+\textbf{Verdict: FAIL 1/3.} Reasons from the record:
+\begin{itemize}[nosep]
+  \item Dragon\_res4 is 3.3 \% more expensive than its best single structure (1.03266), and its CI upper end is 4.6 \% over.
+  \item Dragon\_res3 ties exactly: on every unseen cap view the swap picks the default SAH, so the ratio is 1.00000, not below 1.
+  \item The bunny pass is against uniform-grid, which costs 1.15 times the default SAH. Against the default SAH, k-means costs 1.004 to 1.020 times as much. It is not a real gain.
+  \item The owner knew before the build that the dragon views have almost no room (ceiling 0.999 and 1.000 of SAH; round 12, item 4).
+  \item Counted cost only. A time reading was specified for the bunny only and is not used in the verdict.
+\end{itemize}
+
+\subsection*{Cost}
+Full run (state file): inputs 0.4 s, scoring 6 s; no training. Quick run: about 1 s of stage time.
+
+\subsection*{Sources}
+\begin{itemize}[nosep]
+  \src{.ignore/owner_decisions.md}{round 12, items 1 to 4 (gate, cost, structures, known ceiling); round 10, item 5 (the seven entrants)}
+  \src{playground/_output/71_structure_kmeans_swap/full/verdict.json}{verdict FAIL, passed 1 of 3}
+  \src{playground/_output/71_structure_kmeans_swap/full/03_summary/gate_summary.md}{worst-seed rows, per-seed values, picks by share, ceilings}
+  \src{playground/_output/71_structure_kmeans_swap/full/state.json}{stage seconds}
+  \src{playground/71_structure_kmeans_swap/README.md}{method, quick-run note, ceiling reading}
+  \src{.ignore/todo/todo.md}{result line of 2026-11-08 (FAIL 1/3)}
+\end{itemize}

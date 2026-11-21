@@ -1,0 +1,76 @@
+\ideaheader{155\string_pooled\string_mask\string_vs\string_whole\string_mesh}{Idea 155: Pooled region mask against the whole mesh}{\verdictFail}{culling}{table}{GPU}{speed}{One pooled visibility mask per camera region, built ahead of time, with no network at run time.}
+
+\subsection*{Mechanism}
+The region masks are built ahead of time. At run time the camera region picks one stored mask, and only its parts are drawn. The network work of the build runs on the GPU.
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=4mm and 5mm]
+  \node[nosp/data, text width=2.9cm] (m0) {camera pose};
+  \node[nosp/cpu, text width=2.9cm, right=of m0] (m1) {camera region};
+  \node[nosp/cpu, text width=2.9cm, right=of m1] (m2) {stored pooled mask};
+  \node[nosp/gpu, text width=2.9cm, right=of m2] (m3) {draw the mask parts};
+  \draw[nosp/arrow] (m0) -- (m1);
+  \draw[nosp/arrow] (m1) -- (m2);
+  \draw[nosp/arrow] (m2) -- (m3);
+\end{tikzpicture}
+\caption{\texttt{155\_pooled\_mask\_vs\_whole\_mesh} at run time (steps, not a measured timeline).}
+\end{figure}
+
+\subsection*{Visual}
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=4mm and 5mm]
+  \node[nosp/data, text width=2.9cm] (s0) {camera pose};
+  \node[nosp/cpu, text width=2.9cm, right=of s0] (s1) {cell in a table};
+  \node[nosp/gpu, text width=2.9cm, right=of s1] (s2) {stored value used};
+  \draw[nosp/arrow] (s0) -- (s1);
+  \draw[nosp/arrow] (s1) -- (s2);
+\end{tikzpicture}
+\caption{Schematic: how \texttt{155\_pooled\_mask\_vs\_whole\_mesh} picks its answer. No picture of this idea exists in the repository.}
+\end{figure}
+
+\subsection*{Model}
+No model runs at run time. The masks come from the build of idea 122 (its network work on the GPU).
+
+\subsection*{Test gate}
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=5mm and 5mm]
+  \node[nosp/data, text width=2.9cm] (a) {whole mesh with hardware back-face culling (baseline); live GPU back-face and frustum cull (reported); winner 125 fixed mask (reported)};
+  \node[nosp/cpu, text width=2.9cm, right=of a] (r) {3 size tiers; 9 meshes; 3 seeds; A/A control};
+  \node[nosp/box, text width=3.3cm, right=of r] (c) {below the whole mesh, below the fixed mask and below the GPU cull, at every tier (standard gate)};
+  \node[nosp/pass, text width=1.8cm, right=of c, yshift=6mm] (p) {PASS};
+  \node[nosp/fail, text width=1.8cm, right=of c, yshift=-6mm] (f) {FAIL};
+  \draw[nosp/arrow] (a) -- (r); \draw[nosp/arrow] (r) -- (c);
+  \draw[nosp/arrow] (c) -- (p); \draw[nosp/arrow] (c) -- (f);
+\end{tikzpicture}
+\caption{\texttt{155\string_pooled\string_mask\string_vs\string_whole\string_mesh} test gate, as recorded.}
+\end{figure}
+Gate as declared (owner, item 138): below the whole mesh at every size, worst of 3 seeds, CI upper below 1; with the fixed mask and the GPU cull also required by the full run.
+
+\subsection*{Results against the baselines}
+\begin{table}[H]\centering\small
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{3.3cm}>{\raggedright\arraybackslash}p{2.7cm}>{\raggedright\arraybackslash}p{2.6cm}>{\raggedright\arraybackslash}p{2.5cm}>{\raggedright\arraybackslash}X@{}}
+\toprule
+Arm & Meshes & Training & Inference & Result \\
+\midrule
+Pooled mask vs whole mesh & 9 meshes & build only & none at run time & 0.8506 (T100k), 0.8612 (T250k), 0.7362 (T500k); CI upper 0.8575, 0.8738, 0.7435 \\
+Pooled mask vs fixed mask (winner 125) & 9 meshes & build only & none & 3.33 (T100k), 8.64 (T250k), 4.29 (T500k) times slower; FAIL \\
+Pooled mask vs GPU cull & 9 meshes & build only & none & 0.4178 (T100k), 0.5866 (T250k), 0.7130 (T500k) \\
+\bottomrule
+\end{tabularx}
+\caption{\texttt{155\_pooled\_mask\_vs\_whole\_mesh} against its baselines.}
+\end{table}
+
+\subsection*{Limits and disclaimer}
+\begin{itemize}[nosep]
+  \item FAIL 0/3. The mask is 14 \% to 26 \% faster than the whole mesh over all nine meshes, but 3 to 9 times slower than winner 125 fixed mask (item 160).
+  \item The owner then said "let it finish, record as is" and the idea was put at rest (items 158 and 160).
+  \item A quick run on one mesh had shown 51 \% against the whole mesh. That number was not the nine-mesh result.
+\end{itemize}
+
+\subsection*{Cost}
+Full run took 95 minutes against an estimate of 140 minutes (item 160).
+
+\subsection*{Sources}
+\begin{itemize}[nosep]
+  \src{doc/ideas/catalog.json}{idea 155 entry: gate note with full figures}
+  \src{.ignore/owner_decisions.md}{items 158, 159 (d), 160}
+\end{itemize}

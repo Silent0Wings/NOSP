@@ -1,0 +1,60 @@
+\ideaheader{28\_knn\_warm\_start\_split\_search}{Idea 28: kNN warm-start split search}{\verdictFail}{knn}{caching}{CPU}{speed}{Nearby labelled poses narrow the split search: only a small window of candidate planes is scored.}
+
+\subsection*{Mechanism}
+For a new pose, the three nearest labelled poses are found. Their winning planes, widened by plus or minus W offsets on the same axis, form a small candidate window. The exact evaluator scores only that window, so the search is shorter. No network is involved.
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=6mm and 9mm]
+  \node[nosp/data] (in) {new camera pose};
+  \node[nosp/cpu, right=of in] (nn) {3 nearest labelled poses};
+  \node[nosp/cpu, right=of nn] (w) {window of candidate planes (W)};
+  \node[nosp/box, right=of w] (out) {best plane in window};
+  \draw[nosp/arrow] (in) -- (nn); \draw[nosp/arrow] (nn) -- (w); \draw[nosp/arrow] (w) -- (out);
+\end{tikzpicture}
+\caption{28 at run time.}
+\end{figure}
+
+\subsection*{Visual}
+\begin{figure}[H]\centering
+\includegraphics[width=.42\linewidth]{doc/repport/diagrams/28_knn_warm_start_split_search.png}
+\caption{Picture from the repository: idea 28 (kNN warm-start split search).}
+\end{figure}
+
+\subsection*{Model}
+No model is trained. The window width W was frozen on the training data, before any held-out result was read: W = 10, the smallest value that reached 95 \% on every seed in leave-one-out tests. The freeze did not reach its own target (\texttt{reached: False}).
+
+\subsection*{Test gate}
+For every seed and split: the window keeps at most 15 \% of candidates on average, keeps the rank correlation (rho) at least 0.97 on at least 95 \% of non-flat held-out poses, beats the global top-m choice by at least 10 points, and runs at least 4 times faster than the full sweep.
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=5mm and 7mm]
+  \node[nosp/data] (a) {6 units (3 seeds x 2 splits)};
+  \node[nosp/cpu, right=of a] (b) {4 criteria per unit};
+  \node[nosp/box, right=of b] (c) {all four on every unit};
+  \node[nosp/fail, right=of c] (d) {FAIL 0 of 6};
+  \draw[nosp/arrow] (a) -- (b); \draw[nosp/arrow] (b) -- (c); \draw[nosp/arrow] (c) -- (d);
+\end{tikzpicture}
+\caption{28 gate.}
+\end{figure}
+Gate, as recorded: every seed x split must pass all four criteria. Result: 0 of 6 units.
+
+\subsection*{Results against the baselines}
+\begin{table}[H]\centering\small
+\begin{tabularx}{\linewidth}{@{}p{3.6cm}p{2.6cm}p{2.4cm}p{2.4cm}X@{}}\toprule
+Arm & Meshes & Training & Inference & Result \\\midrule
+Window, k = 3, W = 10 (mean of 3 seeds) & bunny, 1000 views & none & none & 23.1 \% of candidates scored (limit 15 \%); 90.8 \% of non-flat poses keep rho $\geq$ 0.97 (limit 95 \%) \\
+Global top-m at the same budget & bunny & none & none & 82.6 \% (reference) \\\bottomrule
+\end{tabularx}
+\caption{28 against its baselines (full run, 2026-11-05; per-unit detail in the summary file).}
+\end{table}
+
+\subsection*{Limits and disclaimer}
+The window scores too many candidates to meet the 15 \% limit, and the frozen W did not reach its own target. The gate was proposed by the agent and the owner's confirmation was pending when the run was made. Smoke runs prove the wiring only.
+
+\subsection*{Cost}
+Run time: \notrecorded. Training: none.
+
+\subsection*{Sources}
+\begin{itemize}[nosep]
+  \src{playground/_output/28_knn_warm_start_split_search/full/verdict.json}{FAIL 0 of 6; frozen W 10}
+  \src{playground/_output/28_knn_warm_start_split_search/full/06_gate/reports/warm_start_summary.md}{Pareto table (k = 3, W = 10: 23.1 \%, 90.8 \%); freeze not reached}
+  \src{playground/28_knn_warm_start_split_search/README.md}{gate, stages, pending owner confirmation}
+\end{itemize}

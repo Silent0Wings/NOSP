@@ -1,0 +1,75 @@
+\ideaheader{172\string_onscreen\string_checks}{Idea 172: On-screen check of winners and harness baselines}{\textcolor{nospWin}{\textbf{CHECK, PASS}}}{culling}{measurement}{GPU}{none}{An untimed check, in a copy, of which parts the cache winners and the harness baselines really put on screen.}
+
+\subsection*{Mechanism}
+The check copies the winners code into a new folder. It compares the parts that appear on screen, from each arm real draw call, with the arm list and with an exact reference. It times nothing and gates nothing. The winners were read, not run, and not changed.
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=4mm and 5mm]
+  \node[nosp/data, text width=2.9cm] (m0) {copy of the winner or harness code};
+  \node[nosp/gpu, text width=2.9cm, right=of m0] (m1) {draw calls, frame by frame};
+  \node[nosp/cpu, text width=2.9cm, right=of m1] (m2) {parts on screen compared with the list and the exact reference};
+  \node[nosp/cpu, text width=2.9cm, right=of m2] (m3) {report per frame};
+  \draw[nosp/arrow] (m0) -- (m1);
+  \draw[nosp/arrow] (m1) -- (m2);
+  \draw[nosp/arrow] (m2) -- (m3);
+\end{tikzpicture}
+\caption{\texttt{172\_onscreen\_checks} at run time (steps, not a measured timeline).}
+\end{figure}
+
+\subsection*{Visual}
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=4mm and 5mm]
+  \node[nosp/data, text width=2.9cm] (s0) {one view};
+  \node[nosp/cpu, text width=2.9cm, right=of s0] (s1) {same walk, counters off};
+  \node[nosp/gpu, text width=2.9cm, right=of s1] (s2) {time set beside counted work};
+  \draw[nosp/arrow] (s0) -- (s1);
+  \draw[nosp/arrow] (s1) -- (s2);
+\end{tikzpicture}
+\caption{Schematic: how \texttt{172\_onscreen\_checks} picks its answer. No picture of this idea exists in the repository.}
+\end{figure}
+
+\subsection*{Model}
+No model is trained.
+
+\subsection*{Test gate}
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=5mm and 5mm]
+  \node[nosp/data, text width=2.9cm] (a) {winners 149, 160, 165 (three arms each); scene harness baselines};
+  \node[nosp/cpu, text width=2.9cm, right=of a] (r) {3 meshes, 128 frames; 10 objects, 3 paths, 128 frames for the harness};
+  \node[nosp/box, text width=3.3cm, right=of r] (c) {check only: no gate, nothing timed};
+  \node[nosp/pass, text width=1.8cm, right=of c, yshift=6mm] (p) {PASS};
+  \node[nosp/fail, text width=1.8cm, right=of c, yshift=-6mm] (f) {FAIL};
+  \draw[nosp/arrow] (a) -- (r); \draw[nosp/arrow] (r) -- (c);
+  \draw[nosp/arrow] (c) -- (p); \draw[nosp/arrow] (c) -- (f);
+\end{tikzpicture}
+\caption{\texttt{172\string_onscreen\string_checks} test gate, as recorded.}
+\end{figure}
+Gate as declared (item 184): check only, no gate, nothing timed.
+
+\subsection*{Results against the baselines}
+\begin{table}[H]\centering\small
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{3.3cm}>{\raggedright\arraybackslash}p{2.7cm}>{\raggedright\arraybackslash}p{2.6cm}>{\raggedright\arraybackslash}p{2.5cm}>{\raggedright\arraybackslash}X@{}}
+\toprule
+Arm & Meshes & Training & Inference & Result \\
+\midrule
+Winners 149, 160, 165 & 3 meshes, 1,152 frames & none & none & 0 frames differ out of 1,152; a shifted list is caught in 128 of 128 frames \\
+Wrongly hidden parts (winners) & 3 meshes & none & none & 0.5 \% to 1.2 \% of parts; 0.01 \% to 0.04 \% of pixels \\
+Harness baselines & 10 objects & none & none & 0 objects drawn with a wrong mesh; frustum picture equals draw everything; a swapped binding is caught (265 objects) \\
+\bottomrule
+\end{tabularx}
+\caption{\texttt{172\_onscreen\_checks} against its baselines.}
+\end{table}
+
+\subsection*{Limits and disclaimer}
+\begin{itemize}[nosep]
+  \item The depth-pyramid arm removed no object in these windows, so its drops were not tested (item 189).
+  \item This check does not time anything, so it does not say which cache is faster.
+\end{itemize}
+
+\subsection*{Cost}
+Not recorded. Check only.
+
+\subsection*{Sources}
+\begin{itemize}[nosep]
+  \src{doc/ideas/catalog.json}{idea 172 entry: check note}
+  \src{.ignore/owner_decisions.md}{items 184, 188, 189}
+\end{itemize}

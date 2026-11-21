@@ -1,0 +1,68 @@
+\ideaheader{\detokenize{57_bucket_table_vs_sah}}{Idea 57: Bucket table against SAH}{\verdictFail}{path}{table}{CPU}{speed}{The bunny bucket-table lead, rerun untuned on three meshes it never saw and gated against SAH and the best single tree.}
+
+\subsection*{Mechanism}
+The bunny's bucket-table lead caches a few axis-plane trees and switches between them by camera direction. It is a table lookup, with no inference and no rebuild. Each frame's live tree is traced against SAH on the same rays.
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=4mm and 5mm]
+  \node[nosp/data, text width=2.7cm] (n0) {camera direction};
+  \node[nosp/cpu, text width=2.7cm, right=of n0] (n1) {table lookup of a bucket};
+  \node[nosp/box, text width=2.7cm, right=of n1] (n2) {cached tree in use};
+  \node[nosp/box, text width=2.7cm, right=of n2] (n3) {traced against SAH};
+  \draw[nosp/arrow] (n0) -- (n1);
+  \draw[nosp/arrow] (n1) -- (n2);
+  \draw[nosp/arrow] (n2) -- (n3);
+\end{tikzpicture}
+\caption{Mechanism of \texttt{57\_bucket\_table\_vs\_sah} at run time (schematic).}
+\end{figure}
+
+\subsection*{Visual}
+\begin{figure}[H]\centering
+\includegraphics[width=.6\linewidth,height=5cm,keepaspectratio]{doc/repport/diagrams/57_bucket_table_vs_sah.png}
+\caption{Existing picture from the repository (doc/repport/diagrams).}
+\end{figure}
+
+\subsection*{Model}
+No model is trained.
+
+\subsection*{Test gate}
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=4mm and 5mm]
+  \node[nosp/data, text width=2.6cm] (arm) {bucket table, SAH, best single tree};
+  \node[nosp/cpu, text width=2.6cm, right=of arm] (run) {6 replay paths per unseen mesh};
+  \node[nosp/gate, right=of run, text width=1.6cm] (gate) {criteria};
+  \node[nosp/pass, right=of gate, text width=2.2cm, yshift=6mm] (pass) {PASS};
+  \node[nosp/fail, right=of gate, text width=2.2cm, yshift=-6mm] (fail) {FAIL};
+  \draw[nosp/arrow] (arm) -- (run);
+  \draw[nosp/arrow] (run) -- (gate);
+  \draw[nosp/arrow] (gate) -- (pass);
+  \draw[nosp/arrow] (gate) -- (fail);
+\end{tikzpicture}
+\caption{Gate of \texttt{57\_bucket\_table\_vs\_sah} (schematic).}
+\end{figure}
+For each mesh the lead never saw (dragon\_res4, dragon\_res3, suzane\_lvl\_1): over the six replay paths, the bucket cost divided by SAH is below 1 with its 95 \% block-bootstrap upper bound also below 1, and the same upper bound on the bucket cost divided by the best single tree is below 1. The bunny is reported only.
+
+\subsection*{Results against the baselines}
+\begin{table}[H]\centering\small
+\begin{tabularx}{\linewidth}{@{}p{3.1cm}p{2.6cm}p{2.9cm}p{2.5cm}X@{}}\toprule
+\textbf{Mesh} & \textbf{Scope} & \textbf{Training} & \textbf{Inference} & \textbf{Result} \\\midrule
+dragon\_res4 & 6 replay paths & none & none & 0.983 of SAH (upper bound 0.985); passes \\
+dragon\_res3 & 6 replay paths & none & none & 0.991 of SAH (upper bound 0.992); passes \\
+suzane\_lvl\_1 & 6 replay paths & none & none & 0.990 of SAH (upper bound 0.992); against the best single tree the upper bound is 1.003: fails \\
+bunny (reported only) & 6 replay paths & none & none & 0.993 of SAH; not gated \\
+\bottomrule\end{tabularx}
+\caption{Results against the baselines (numbers from the verdict file unless marked otherwise).}
+\end{table}
+
+\subsection*{Limits and disclaimer}
+The lead passes two of three unseen meshes. On suzane the bucket is 0.16 \% worse than the best single tree at the point estimate (1.00164, decisions file). The owner closed the cached-partition-bucket lead on this FAIL (line 352). The fail class is not recorded.
+
+\subsection*{Cost}
+Time to run: \notrecorded. Time to train: \notrecorded. Wall-clock times are not in the verdict file.
+
+\subsection*{Sources}
+\begin{itemize}[nosep]
+  \src{doc/ideas/catalog.json}{entry: family, abstract, gate note (owner 2026-11-06)}
+  \src{playground/_output/57_bucket_table_vs_sah/full/verdict.json}{verdict FAIL 2 of 3, per-mesh ratios and upper bounds}
+  \src{playground/57_bucket_table_vs_sah/README.md}{status: FAIL 2 of 3 units, full run 2026-11-06}
+  \src{.ignore/owner_decisions.md}{lines 337 and 352: suzane 1.00164; lead closed}
+\end{itemize}

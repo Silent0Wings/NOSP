@@ -1,0 +1,65 @@
+\ideaheader{\detokenize{39_recursive_node_wise_adaptive_depth}}{Idea 39: Recursive node-wise with adaptive depth}{\verdictFail\ (stopped at the pre-check)}{predictors}{build rule}{CPU}{speed}{Idea 09 plus a learned stop decision at each node, under a node budget.}
+
+\subsection*{Mechanism}
+Idea 09's recursive predictor gets a learned stop decision at each node, under a node budget. Depth can then differ across the tree and across views, with the same total node count as a fixed-depth tree.
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=4mm and 5mm]
+  \node[nosp/data, text width=2.7cm] (n0) {node and remaining budget};
+  \node[nosp/model, text width=2.7cm, right=of n0] (n1) {split or stop?};
+  \node[nosp/cpu, text width=2.7cm, right=of n1] (n2) {build child nodes};
+  \node[nosp/box, text width=2.7cm, right=of n2] (n3) {tree, traced on held-out views};
+  \draw[nosp/arrow] (n0) -- (n1);
+  \draw[nosp/arrow] (n1) -- (n2);
+  \draw[nosp/arrow] (n2) -- (n3);
+\end{tikzpicture}
+\caption{Mechanism of \texttt{39\_recursive\_node\_wise\_adaptive\_depth} at run time (schematic).}
+\end{figure}
+
+\subsection*{Visual}
+\begin{figure}[H]\centering
+\includegraphics[width=.6\linewidth,height=5cm,keepaspectratio]{doc/repport/diagrams/39_recursive_node_wise_adaptive_depth.png}
+\caption{Existing picture from the repository (doc/repport/diagrams).}
+\end{figure}
+
+\subsection*{Model}
+Planned, not trained. The pre-check stopped the run before any stop model was trained. No model is trained.
+
+\subsection*{Test gate}
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=4mm and 5mm]
+  \node[nosp/data, text width=2.6cm] (arm) {oracle stop policy, fixed depth at equal node count};
+  \node[nosp/gate, right=of arm, text width=1.9cm] (gate) {pre-check: oracle gain 2 \% at cap 15?};
+  \node[nosp/fail, right=of gate, text width=2.6cm, yshift=-5mm] (fail) {FAIL: nothing to learn};
+  \node[nosp/box, dashed, right=of gate, text width=2.6cm, yshift=7mm] (next) {held-out gate (not reached)};
+  \draw[nosp/arrow] (arm) -- (gate);
+  \draw[nosp/arrow] (gate) -- (fail) node[midway, below, font=\scriptsize] {no};
+  \draw[nosp/arrow, dashed] (gate) -- (next) node[midway, above, font=\scriptsize] {yes};
+\end{tikzpicture}
+\caption{Gate of \texttt{39\_recursive\_node\_wise\_adaptive\_depth} (schematic).}
+\end{figure}
+Pre-check: the oracle stop policy must gain at least 2 \% at a node cap of 15 on training views. The gate then asks, for every seed, that the adaptive-depth cost be at most 0.98 of the fixed-depth cost at equal total node count on held-out views.
+
+\subsection*{Results against the baselines}
+\begin{table}[H]\centering\small
+\begin{tabularx}{\linewidth}{@{}p{3.1cm}p{2.6cm}p{2.9cm}p{2.5cm}X@{}}\toprule
+\textbf{Arm} & \textbf{Scope} & \textbf{Training} & \textbf{Inference} & \textbf{Result} \\\midrule
+Oracle stop policy, cap 7 & training views & none & none & 0.38 \% gain \\
+Oracle stop policy, cap 15 & training views & none & none & 0.566 \% gain (need 2 \%): stopped \\
+Adaptive depth (learned stop) & held-out views & not trained & not run & not reached \\
+\bottomrule\end{tabularx}
+\caption{Results against the baselines (numbers from the verdict file unless marked otherwise).}
+\end{table}
+
+\subsection*{Limits and disclaimer}
+The oracle gain at cap 15 was 0.57 \%, against 2 \% needed. Going from depth 1 to depth 2 improved all 180 views, so stopping early rarely helps at shallow depth (README). The integrity check flags 240 views, below the 256 the rule asks for. The fail class is not recorded.
+
+\subsection*{Cost}
+Only the pre-check ran, so no model was trained and no measured run was timed past it. Time to run: \notrecorded.
+
+\subsection*{Sources}
+\begin{itemize}[nosep]
+  \src{doc/ideas/catalog.json}{entry: family, abstract, gate note}
+  \src{playground/_output/39_recursive_node_wise_adaptive_depth/full/verdict.json}{verdict FAIL, pre-check oracle gains 0.38 \% and 0.57 \%}
+  \src{playground/39_recursive_node_wise_adaptive_depth/README.md}{status: FAIL at the pre-check, full run 2026-11-05; integrity flag}
+  \src{.ignore/owner_decisions.md}{line 238: provisional FAIL confirmed as written}
+\end{itemize}

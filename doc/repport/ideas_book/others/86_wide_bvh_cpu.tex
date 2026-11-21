@@ -1,0 +1,73 @@
+\ideaheader{\detokenize{86_wide_bvh_cpu}}{Idea 86: Wide 8-way BVH on the CPU}{\textcolor{nospWin}{\textbf{PASS 9/9}} \textit{(not graduated)}}{gradient}{build rule}{CPU}{speed}{tinybvh's 8-wide CPU tree is timed against our default SAH tree on nine meshes, in one thread.}
+
+\subsection*{Mechanism}
+A bounding volume hierarchy (BVH) is a tree of boxes around the triangles; a ray walks the tree and tests only the boxes it hits. The default SAH tree is binary. tinybvh's BVH8\_CPU is 8-wide: each node holds eight children, so a ray meets fewer nodes. The idea times the two traversals on the same views and rays, each from its own tree object.
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=6mm and 9mm]
+  \node[nosp/data] (rays) {64 x 64 rays per view};
+  \node[nosp/cpu, right=of rays] (sah) {binary SAH tree (default)};
+  \node[nosp/cpu, below=of sah] (wide) {8-wide tinybvh tree};
+  \node[nosp/pass, right=of sah] (t) {traversal time, one thread};
+  \draw[nosp/arrow] (rays) -- (sah); \draw[nosp/arrow] (rays) -- (wide);
+  \draw[nosp/arrow] (sah) -- (t); \draw[nosp/arrow] (wide) -- (t);
+\end{tikzpicture}
+\caption{Schematic: idea 86 times two trees on the same rays.}
+\end{figure}
+
+\subsection*{Visual}
+No picture of this idea exists in \texttt{doc/repport/diagrams/}. The schematic above is the only figure.
+
+\subsection*{Model}
+No model. No network, no lookup and no training. The tree is built once per mesh. Training: none. Device: CPU, AVX2.
+
+\subsection*{Test gate}
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=6mm and 8mm]
+  \node[nosp/cpu] (a) {9 meshes, 216 cap views};
+  \node[nosp/cpu, right=of a] (aa) {A/A control: half-width $\le$ 0.5 \%};
+  \node[nosp/gate, right=of aa] (g) {BVH8 / SAH $<$ 1, CI upper $<$ 1};
+  \node[nosp/pass, right=of g] (v) {PASS 9/9};
+  \draw[nosp/arrow] (a) -- (aa); \draw[nosp/arrow] (aa) -- (g); \draw[nosp/arrow] (g) -- (v);
+\end{tikzpicture}
+\caption{Idea 86's gate: every mesh must pass.}
+\end{figure}
+Gate, as recorded in \texttt{verdict.json}: for every one of the nine meshes, the pooled median traversal time of BVH8\_CPU over the default SAH tree is below 1 with the upper end of its 95 \% CI below 1; the A/A control of two separate copies of the SAH tree must have a half-width of at most 0.5 \% and a ratio within 0.25 \% of 1 on every mesh.
+
+\subsection*{Results against the baselines}
+\begin{table}[H]\centering\small
+\begin{tabular}{@{}lllll@{}}\toprule
+Mesh & BVH8 / SAH (CI upper) & Time saved vs SAH & A/A half-width & Result \\\midrule
+crytek\_sponza & 0.232 (0.234) & 77 \% & 0.167 \% & pass \\
+elongated\_diagonal & 0.398 (0.403) & 60 \% & 0.061 \% & pass \\
+high\_depth\_complexity & 0.372 (0.373) & 63 \% & 0.076 \% & pass \\
+ellipsoid\_cluster & 0.348 (0.350) & 65 \% & 0.077 \% & pass \\
+curved\_torus & 0.342 (0.344) & 66 \% & 0.098 \% & pass \\
+suzane\_lvl\_1 & 0.301 (0.303) & 70 \% & 0.125 \% & pass \\
+bunny & 0.296 (0.298) & 70 \% & 0.171 \% & pass \\
+dragon\_res4 & 0.307 (0.309) & 69 \% & 0.119 \% & pass \\
+dragon\_res3 & 0.316 (0.319) & 68 \% & 0.265 \% & pass \\
+\bottomrule\end{tabular}
+\caption{Idea 86 against the default SAH tree. Below 1 is faster. BVH8 takes 60 \% to 77 \% less time on all nine meshes.}
+\end{table}
+
+\subsection*{Limits and disclaimer}
+\begin{itemize}[nosep]
+  \item PASS 9/9, but not graduated: no owner decision to graduate it is recorded, and \texttt{winning\_ideas/} does not hold it.
+  \item Part of the gain is the code, not the wide layout. tinybvh's own binary tree, traced by its own code, is 28 \% to 47 \% faster than our SAH tree (reported). With the code held fixed, the wide layout takes 42 \% to 75 \% of the binary tree's time.
+  \item Correctness: BVH8\_CPU's triangle test is not watertight on shared edges. One ray in about 4.4 million differed on suzane\_lvl\_1 and stopped the first run. The owner's round 33 allows at most 1 in 10,000 differing rays per arm and mesh, each counted and reported; the summary reports them.
+  \item Memory: the BVH8 tree is about 5 times the size of the SAH tree on bunny (0.82 MB against 0.15 MB).
+  \item One laptop, one thread, AVX2 on a Ryzen 9 5900HS. Each renderer traces each tree once per frame, which this flow does not measure.
+\end{itemize}
+
+\subsection*{Cost}
+Full run: 306 s (about 5 min), exit code 0 (hardware record; foreign load 0.3 to 0.9 \%). Quick run times the bunny only. Time to train: none.
+
+\subsection*{Sources}
+\begin{itemize}[nosep]
+  \src{.ignore/owner_decisions.md}{round 28 items 1 to 4 (gate, fairness, rays), round 33 items 1 and 2 (differing-ray rule and repeat), round 34 item 1 (step 2 items)}
+  \src{playground/_output/86_wide_bvh_cpu/full/verdict.json}{PASS, 9/9}
+  \src{playground/_output/86_wide_bvh_cpu/full/04_summary/gate_summary.md}{gated ratios, reported ratios, tree bytes and build times, differing rays}
+  \src{playground/_output/86_wide_bvh_cpu/full/hardware_run.md}{306 s, exit 0, load}
+  \src{playground/86_wide_bvh_cpu/README.md}{status PASS 9/9, the five timed arms, correctness check}
+  \src{doc/ideas/catalog.json}{family gradient, gate note}
+\end{itemize}

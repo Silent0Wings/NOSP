@@ -1,0 +1,60 @@
+\ideaheader{12\_partitioner\_gradient\_frustum\_cells}{Idea 12: Partitioner gradient: frustum cells}{\verdictFail}{gradient}{build rule}{CPU}{speed}{The screen is cut into tiles and the view depth into slices; each cell picks its own cached structure.}
+
+\subsection*{Mechanism}
+The current view is cut into T x T screen tiles and S depth slices (T in {2, 4}, S in {2, 3, 4}, uniform or log spacing: 12 settings). Each cell queries one global bucket of structures and may pick its own. Rays that cross into a later slice restart at the root, and objects seen in several cells are tested in each. Those costs are charged.
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=6mm and 9mm]
+  \node[nosp/data] (in) {view: tiles x slices};
+  \node[nosp/cpu, right=of in] (c) {each cell picks a structure};
+  \node[nosp/cpu, right=of c] (r) {restarts and duplicates charged};
+  \node[nosp/box, right=of r] (out) {net gain vs whole view};
+  \draw[nosp/arrow] (in) -- (c); \draw[nosp/arrow] (c) -- (r); \draw[nosp/arrow] (r) -- (out);
+\end{tikzpicture}
+\caption{12 at run time.}
+\end{figure}
+
+\subsection*{Visual}
+\begin{figure}[H]\centering
+\includegraphics[width=.42\linewidth]{doc/repport/diagrams/12_partitioner_gradient_frustum_cells.png}
+\caption{Picture from the repository: idea 12 (partitioner gradient, frustum cells).}
+\end{figure}
+
+\subsection*{Model}
+No model is trained. The output is a measured tournament table.
+
+\subsection*{Test gate}
+Gate 1 (variant C): every configuration and workload must have rows, and at least one must reach a pooled net oracle gain of 1 \%, with the global best taken from a whole-view baseline on the same poses and bucket.
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=5mm and 7mm]
+  \node[nosp/data] (a) {12 settings x 2 workloads};
+  \node[nosp/cpu, right=of a] (b) {pooled net gain};
+  \node[nosp/box, right=of b] (c) {one $\geq$ 1 \%};
+  \node[nosp/fail, right=of c] (d) {FAIL 0 of 24};
+  \draw[nosp/arrow] (a) -- (b); \draw[nosp/arrow] (b) -- (c); \draw[nosp/arrow] (c) -- (d);
+\end{tikzpicture}
+\caption{12 gate 1.}
+\end{figure}
+Gate, as recorded: at least one (configuration, workload) must reach a pooled net oracle gain of at least 1 \%. Result: 0 of 24.
+
+\subsection*{Results against the baselines}
+\begin{table}[H]\centering\small
+\begin{tabularx}{\linewidth}{@{}p{3.6cm}p{2.6cm}p{2.4cm}p{2.4cm}X@{}}\toprule
+Arm & Meshes & Training & Inference & Result \\\midrule
+Best setting, ray traversal & bunny, 24 rows & none & none & pooled $-14.00$ \% (best level $-8.20$ \%) \\
+Best setting, frustum culling & bunny, 24 rows & none & none & pooled $-77.16$ \% (best level $-45.06$ \%) \\\bottomrule
+\end{tabularx}
+\caption{12 against its baseline (full run, 2026-11-05).}
+\end{table}
+
+\subsection*{Limits and disclaimer}
+Every setting loses to the whole-view baseline once restarts and duplicates are charged. The cost of splitting the view is larger than the gain from choosing per cell. The quick run agrees (0 of 24). Idea 25 tests the same layout with exact depth slices.
+
+\subsection*{Cost}
+Collection: about 1 hour wall time on 12 threads (sum of 3388 s over the 12 settings), as the README states. Training: none.
+
+\subsection*{Sources}
+\begin{itemize}[nosep]
+  \src{playground/_output/12_partitioner_gradient_frustum_cells/full/verdict.json}{FAIL; 0 of 24; best pooled and best level values}
+  \src{playground/12_partitioner_gradient_frustum_cells/README.md}{gate text, layout, run time}
+  \src{playground/_output/12_partitioner_gradient_frustum_cells/quick/verdict.json}{quick FAIL 0 of 24 (smoke only)}
+\end{itemize}

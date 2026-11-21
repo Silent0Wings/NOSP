@@ -1,0 +1,103 @@
+\ideaheader{\detokenize{147_one_mesh_table_normal_bins}}{Idea 147: One mesh, a stored table, and normal bins}{\verdictWin}{culling}{table}{CPU+GPU}{speed}{The stored table of idea 145 is combined with a per-frame skip of triangle bins that face away from the camera, and the whole frame is faster than drawing the whole mesh.}
+
+
+
+
+
+\paragraph{Ancestry.} Main line, from the root: 79 (view culled imposter buckets) $\to$ 87 (gpu draw culled buckets) $\to$ 92 (gpu draw batched) $\to$ 93 (pooled gpu draw) $\to$ 95 (occlusion mesh size tiers) $\to$ 96 (occlusion size tiers all meshes) $\to$ 121 (occlusion cell mask one mesh) $\to$ this idea. Parents (it merges several lines): 121 (occlusion cell mask one mesh), \textbf{145} (table vs live occlusion, \textbf{winner}); the line above follows the first. Also builds on: 132 (bucket answer table). \textit{(from \texttt{doc/ideas/lineage.json})}
+
+\subsection*{Mechanism}
+The table gives the groups to draw for the camera's bucket, as in idea 145. Inside each kept group, triangles were sorted at build time into normal bins. Each frame the code tests each group's normal cone against the camera (four at a time with SSE2), then tests the mixed groups bin by bin, merges the kept ranges and draws them in one multi-draw call on a resident index buffer. Bins that face wholly away are skipped.
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=5mm and 6mm]
+  \node[nosp/data, text width=2.3cm] (cam) {camera pose};
+  \node[nosp/cpu, text width=2.4cm, right=of cam] (tab) {table lookup for the bucket (idea 145)};
+  \node[nosp/cpu, text width=2.5cm, right=of tab] (bin) {cone test per group, then per bin in mixed groups};
+  \node[nosp/cpu, text width=2.3cm, right=of bin] (rng) {merge kept ranges};
+  \node[nosp/gpu, text width=2.5cm, right=of rng] (dr) {one multi-draw on a resident index buffer};
+  \draw[nosp/arrow] (cam) -- (tab); \draw[nosp/arrow] (tab) -- (bin);
+  \draw[nosp/arrow] (bin) -- (rng); \draw[nosp/arrow] (rng) -- (dr);
+\end{tikzpicture}
+\caption{147 at run time. The bin tests and range building run every frame inside the timed region.}
+\end{figure}
+
+\subsection*{Visual}
+\begin{figure}[H]\centering
+\begin{tikzpicture}[scale=.5]
+  \foreach \i in {0,...,5}{
+    \pgfmathtruncatemacro{\k}{mod(\i,2)}
+    \ifnum\k=0 \fill[gray!20] (\i*1.4,0) rectangle ++(1.4,2.5); \else \fill[nospWin!40] (\i*1.4,0) rectangle ++(1.4,2.5); \fi
+    \draw[gray!60] (\i*1.4,0) rectangle ++(1.4,2.5);}
+  \draw[nosp/arrow] (4.2,4.2) -- (4.2,2.8);
+  \node[font=\scriptsize] at (4.2,4.6) {camera side};
+  \node[font=\scriptsize] at (4.2,-0.6) {6 normal bins of one group (grey: wholly facing away, skipped)};
+\end{tikzpicture}
+\caption{Schematic: six normal bins of one group. Grey bins are skipped each frame when their whole normal cone faces away from the camera.}
+\end{figure}
+
+\subsection*{Model}
+No model is trained. The table is idea 145's (288 buckets, any-view-keeps masks from idea 100's network, read from its earlier run). Each group's triangles are sorted into 6 normal bins at build time. The bin rule is conservative: a bin is skipped only if its whole normal cone faces away for every point. The bin test is exact against per-triangle tests on the recorded eyes.
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=5mm and 6mm]
+  \node[nosp/model, text width=2.4cm] (t) {idea 145 table (288 buckets)};
+  \node[nosp/model, text width=2.4cm, right=of t] (b) {6 normal bins per group, built once};
+  \node[nosp/cpu, text width=2.6cm, right=of b] (r) {runtime: cone and bin tests each frame};
+  \draw[nosp/arrow] (t) -- (b); \draw[nosp/arrow] (b) -- (r);
+\end{tikzpicture}
+\caption{147 build path. Nothing is trained; the bins are a geometric sort of the triangles.}
+\end{figure}
+
+\subsection*{Test gate}
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=5mm and 6mm]
+  \node[nosp/data, text width=2.8cm] (arms) {arms: table with normal bins (3 seeds); whole mesh with hardware back-face culling; A/A control};
+  \node[nosp/cpu, text width=2.8cm, right=of arms] (runs) {9 meshes, 108 far cap views, 3 seeds, worst seed, depth clear per draw};
+  \node[nosp/gate, text width=3cm, right=of runs] (crit) {per tier: median and CI upper of bins / whole mesh $<1$};
+  \node[nosp/pass, text width=1.8cm, above right=3mm and 6mm of crit] (pass) {PASS};
+  \node[nosp/fail, text width=1.8cm, below right=3mm and 6mm of crit] (fail) {FAIL};
+  \draw[nosp/arrow] (arms) -- (runs); \draw[nosp/arrow] (runs) -- (crit);
+  \draw[nosp/arrow] (crit) -- (pass); \draw[nosp/arrow] (crit) -- (fail);
+\end{tikzpicture}
+\caption{147 gate. Holes and the summed-time reading are reported beside the gate, not gated.}
+\end{figure}
+Gate, as recorded: for every size tier, the median over meshes of the pooled frame cost of the bin arm divided by the whole mesh's cost is below 1, and the upper CI end is below 1. The frame cost is the longer of GPU time and render-thread time, plus the recorded lookup time.
+
+\subsection*{Results against the baselines}
+\begin{table}[H]\centering\small
+\begin{tabularx}{\linewidth}{@{}lXlXX@{}}\toprule
+Arm & Meshes & Training & Inference & Result \\\midrule
+Whole mesh, hardware back-face culling (baseline) & 9 & none & none & reference \\
+Table with normal bins, T100k (gated) & 9 & none & none & 18.2 \% faster; CI upper 0.8318 of whole \\
+Table with normal bins, T250k (gated) & 9 & as above & none & 22.4 \% faster; CI upper 0.7877 of whole \\
+Table with normal bins, T500k (gated) & 9 & as above & none & 33.4 \% faster; CI upper 0.6710 of whole \\
+Summed-time reading (GPU and host added, reported) & 9 & none & none & 51.8 / 47.9 / 29.3 \% slower than whole mesh \\
+Idea 145 plain table (sibling) & 9 & none & none & 0.5 \% faster than this at T100k; 7.4 \% and 4.3 \% slower at T250k and T500k \\
+A/A control (whole mesh, twice) & 9 & none & none & within 0.25 \% of 1; half-width 0.02 to 0.03 \% \\
+\bottomrule\end{tabularx}
+\caption{147 against its baselines, tiers T100k, T250k, T500k in turn. Percentages from the graduation record.}
+\end{table}
+
+\subsection*{Limits and disclaimer}
+\begin{itemize}[nosep]
+  \item The gate uses the frame rule of idea 145 (longer of GPU and render-thread time). With GPU and host time added, this variant is slower than the whole mesh at all three tiers. The owner ruled that the frame rule decides, and the summed number is reported.
+  \item The plain table of idea 145 is as fast or faster than this variant at T100k. The bins pay off only on the larger tiers.
+  \item The whole mesh costs 11 to 65 microseconds per frame, so the per-frame bin test could become the limit on fast hardware (open risk at build time).
+  \item Integrity was marked REVIEW: the flow wrote 108 views per mesh, the default check asks for 256. A read-only audit recomputed the gated numbers from the stored rows and found no fake data.
+  \item Holes are reported, not gated.
+  \item One laptop, RTX 3080.
+\end{itemize}
+
+\subsection*{Cost}
+\begin{itemize}[nosep]
+  \item Full run estimate: 1 to 1.5 hours (README). Measured wall time: not recorded.
+  \item Quick run: one mesh, one seed, 12 views, about 1 to 2 minutes (estimate, README).
+  \item Training: none.
+\end{itemize}
+
+\subsection*{Sources}
+\begin{itemize}[nosep]
+  \src{winning_ideas/147_one_mesh_table_normal_bins/GRADUATION.md}{verdict PASS 3/3 on 2026-11-18; gated ratios and CI upper; summed-time reading; sibling 145 comparison; REVIEW integrity; frame rule; gate text}
+  \src{winning_ideas/147_one_mesh_table_normal_bins/README.md}{bins per group; conservative bin rule; per-frame work; estimate 1 to 1.5 hours; quick-run time; open risk 11 to 65 microseconds}
+  \src{winning_ideas/145_table_vs_live_occlusion/README.md}{the table arm and frame rule used by 147}
+  \src{.ignore/owner_decisions.md}{items 128 (result), 138 (audit first, then graduate), 143 (audit: summed time, 2026-11-18)}
+\end{itemize}

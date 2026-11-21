@@ -1,0 +1,124 @@
+\ideaheader{\detokenize{09_recursive_node_wise_predictor}}{Idea 09: Recursive node-wise predictor}{\verdictWin}{predictors}{inference}{\notrecorded{} (ONNX Runtime)}{speed (counted traversal cost)}{A small shared model predicts each node's split, one tree level at a time, and the tree it builds costs less to search than a simple rule.}
+
+
+
+
+
+\paragraph{Ancestry.} A root idea (no parent). \textit{(from \texttt{doc/ideas/lineage.json})}
+
+\subsection*{Mechanism}
+The model reads the camera features and the features of one node. It predicts the split axis, the split position and whether the node is a leaf. The same step runs once per tree level, on all nodes of that level together. The step is unrolled to four levels, so the exported graph has a fixed shape and gives the same output every time.
+
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=7mm and 9mm]
+  \node[nosp/data] (cam) {camera features\\(12 values)};
+  \node[nosp/data, below=of cam] (node) {node features\\(24 values)};
+  \node[nosp/model, right=of cam] (step) {shared step\\(once per level)};
+  \node[nosp/model, right=of step] (split) {axis, position and\\leaf flag per node};
+  \node[nosp/pass, right=of split] (tree) {tree, depth 2\\(counted cost)};
+  \draw[nosp/arrow] (cam) -- (step);
+  \draw[nosp/arrow] (node) -- (step);
+  \draw[nosp/arrow] (step) -- (split);
+  \draw[nosp/arrow] (split) -- (tree);
+\end{tikzpicture}
+\caption{Idea 09 at run time: one shared step per tree level.}
+\end{figure}
+
+\subsection*{Visual}
+\begin{figure}[H]\centering
+\includegraphics[width=.8\linewidth]{doc/repport/diagrams/mechanism_09_recursive_node_wise_predictor.png}
+\caption{Repository picture: the mechanism of idea 09.}
+\end{figure}
+
+\subsection*{Model}
+Model family: one shared node network, hidden size 64, exported to ONNX with opset 17. It has 11013 parameters (the same network in the full run and in the confirmation). Inputs: 24 node features and 12 camera features. Outputs: the split axis, the split position and a leaf flag for each node. The exported graph covers four levels, with a batch of 15 nodes.
+
+Training: 240 generated views of the Stanford bunny in the full run, with 60 views held out for testing per seed. Seeds 1337, 42 and 7. 120 epochs. Device: cpu, as written in each run record. The labels come from the repository's recursive labeler (a label tree of depth 3). The learning rate is \notrecorded{} in this write-up.
+
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=6mm and 8mm]
+  \node[nosp/data] (orbit) {bunny views\\(240, 64 rays)};
+  \node[nosp/data, right=of orbit] (lab) {labeler's split\\per node};
+  \node[nosp/model, right=of lab] (train) {train 120 epochs\\3 seeds};
+  \node[nosp/model, right=of train] (onnx) {ONNX export\\4 levels, opset 17};
+  \node[nosp/pass, right=of onnx] (run) {run time\\depth 2 tree};
+  \draw[nosp/arrow] (orbit) -- (lab);
+  \draw[nosp/arrow] (lab) -- (train);
+  \draw[nosp/arrow] (train) -- (onnx);
+  \draw[nosp/arrow] (onnx) -- (run);
+\end{tikzpicture}
+\caption{Idea 09 training and export.}
+\end{figure}
+
+\subsection*{Test gate}
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=6mm and 8mm]
+  \node[nosp/data] (views) {held-out views\\(60 per seed)};
+  \node[nosp/model, right=of views] (arm) {model, depth 2\\(3 seeds)};
+  \node[nosp/box, below=of arm] (base) {heuristic, depth 2\\(longest axis, $t=0.5$)};
+  \node[nosp/box, right=of arm] (ratio) {pooled cost ratio\\per seed};
+  \node[nosp/gate, right=of ratio] (gate) {ratio $<$ 1 for\\every seed?};
+  \node[nosp/pass, above right=5mm and 10mm of gate] (pass) {PASS};
+  \node[nosp/fail, below right=5mm and 10mm of gate] (fail) {FAIL};
+  \draw[nosp/arrow] (views) -- (arm);
+  \draw[nosp/arrow] (views) |- (base);
+  \draw[nosp/arrow] (arm) -- (ratio);
+  \draw[nosp/arrow] (base) -| (ratio);
+  \draw[nosp/arrow] (ratio) -- (gate);
+  \draw[nosp/arrow] (gate) -- node[above, font=\scriptsize] {yes} (pass);
+  \draw[nosp/arrow] (gate) -- node[below, font=\scriptsize] {no} (fail);
+\end{tikzpicture}
+\caption{Idea 09 gate.}
+\end{figure}
+
+Gate, as recorded: for every seed, pooled depth-2 model cost / pooled depth-2 heuristic cost (longest axis, $t = 0.5$) on the held-out views $< 1.0$.
+
+\subsection*{Results against the baselines}
+\begin{table}[H]\centering\small
+\begin{tabularx}{\linewidth}{@{}XXXXX@{}}\toprule
+Arm & Meshes & Training & Inference & Result \\\midrule
+Heuristic, depth 2 (baseline) & bunny, 240 views & none & none & cost 1.000 \\
+Model, seed 1337 & bunny, 60 held out & 120 epochs, cpu & p99 304 microseconds at depth 4 (one run, on AC power) & 0.9367: PASS \\
+Model, seed 42 & bunny, 60 held out & 120 epochs, cpu & & 0.9344: PASS \\
+Model, seed 7 & bunny, 60 held out & 120 epochs, cpu & & 0.9322: PASS \\
+Labeler's own trees, depth 2 (reported) & bunny, 60 held out & none & none & model / labeler: 0.9556, 0.9532, 0.9509 \\
+Depth 2 against depth 1 (reported) & bunny & -- & -- & 0.5771 (not gated) \\\midrule
+Confirmation, idea 59: model & bunny, 1024 views, 256 held out & 120 epochs, cpu & p99 382.5 microseconds at depth 4 (not gated) & 0.9394, 0.9386, 0.9325: PASS \\
+\bottomrule\end{tabularx}
+\caption{Idea 09 against its baselines. Seeds 1337, 42 and 7. Cost is the repository's counted traversal cost, not a timed run.}
+\end{table}
+
+In plain terms: in the full run the model's trees cost about 6.3 to 6.8 \% less than the heuristic trees. In the confirmation they cost about 6.1 to 6.8 \% less.
+
+\subsection*{Limits and disclaimer}
+\begin{itemize}[nosep]
+  \item It wins on counted traversal cost only. Build cost and memory are not part of the gate.
+  \item The baseline is weak: the longest-axis midpoint rule. Against the labeler's own trees the model is about 4.4 to 4.9 \% cheaper, and that comparison is reported, not gated.
+  \item One mesh (the bunny) and one orbit of views. No other mesh was part of this gate.
+  \item The latency budget at depth 4 (200 microseconds) was not met: 304 microseconds in the full run and 382.5 microseconds in the confirmation. The owner decided on the budget as a report only, so it blocks nothing (\texttt{owner\_decisions.md}, item 121).
+  \item The first full run had 240 views, which the integrity check flagged as fewer than 256. The confirmation with 1024 views and 256 held out (idea 59) passed the same gate.
+\end{itemize}
+
+\subsection*{Cost}
+\begin{itemize}[nosep]
+  \item Full run, recorded stage times: about 156 seconds in total (hierarchy generation 22.4 s, training 131.0 s for three seeds, depth evaluation 2.8 s). The ray dataset came from the cache (0.0 s).
+  \item Confirmation, idea 59: about 1085 seconds (dataset 279.1 s, labels 113.8 s, training 680.9 s, evaluation 11.0 s).
+  \item Time to train: 131 s (240 views) and 681 s (1024 views), both on the recorded machine (AMD Ryzen 9 5900HS laptop).
+  \item No estimate against real time is recorded.
+\end{itemize}
+
+\subsection*{Sources}
+\begin{itemize}[nosep]
+  \src{.ignore/owner_decisions.md}{item 121 (latency budget is report only); lines 303 and 310 (idea 09 PASS 3/3, 0.9322 to 0.9367); line 1104 (11013 parameters)}
+  \src{doc/ideas/catalog.json}{entry 09: family, one-line text, abstract}
+  \src{winning_ideas/09_recursive_node_wise_predictor/GRADUATION.md}{verdict PASS 3/3, gate text, 240 views, confirmed by idea 59}
+  \src{winning_ideas/_output/09_recursive_node_wise_predictor/full/verdict.json}{per-seed ratios 0.93673, 0.93441, 0.93216; ratio to label tree; depth 2 / depth 1 0.5771; p99 304.0 microseconds; 60 held out per seed}
+  \src{winning_ideas/_output/09_recursive_node_wise_predictor/full/state.json}{stage times (156 s in total)}
+  \src{winning_ideas/09_recursive_node_wise_predictor/configs/flow.yaml}{hidden 64, 24 and 12 features, 4 levels, max nodes 15, opset 17}
+  \src{winning_ideas/09_recursive_node_wise_predictor/README.md}{gate text; the 2026-10-18 figures and the 988.9 microsecond latency are older and were not used}
+  \src{winning_ideas/59_recursive_node_wise_confirm/full/verdict.json}{ratios 0.93939, 0.93856, 0.93248; label ratios; p99 382.5 microseconds; 256 held out}
+  \src{winning_ideas/_output/59_recursive_node_wise_confirm/full/04_train/seed1337/run.json}{device cpu, 120 epochs}
+  \src{winning_ideas/_output/59_recursive_node_wise_confirm/full/04_train/seed1337/metrics.json}{11013 parameters, 4 levels, max nodes 15, 215.8 s training for seed 1337}
+  \src{winning_ideas/47_hybrid_global_local_split/README.md}{idea 09's model alone scores about 1.03 times SAH through nosp\_pred\_eval}
+  \src{doc/repport/diagrams/mechanism_09_recursive_node_wise_predictor.png}{picture used in Visual}
+\end{itemize}

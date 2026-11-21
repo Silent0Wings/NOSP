@@ -1,0 +1,62 @@
+\ideaheader{27\_svm\_curved\_occlusion\_split}{Idea 27: Curved occlusion split (kernel SVM)}{\verdictFail}{culling}{inference}{CPU+GPU}{speed}{A curved surface, instead of a flat near-and-far cut, decides which objects are drawn.}
+
+\subsection*{Mechanism}
+A plane cannot follow the concave visibility edge of a shape. A kernel SVM (approximated with random Fourier features and a linear depth term) gives a curved surface. For a camera position, objects with a score at or above a threshold are drawn; the rest are skipped. With zero curvature the surface is exactly idea 19's flat cut.
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=6mm and 9mm]
+  \node[nosp/data] (in) {camera position};
+  \node[nosp/model, right=of in] (net) {curved score f(x, p) (not trained)};
+  \node[nosp/gpu, right=of net] (dr) {draw if f $\geq$ tau};
+  \node[nosp/box, right=of dr] (out) {skipped share, missed share};
+  \draw[nosp/arrow] (in) -- (net); \draw[nosp/arrow] (net) -- (dr); \draw[nosp/arrow] (dr) -- (out);
+\end{tikzpicture}
+\caption{27 at run time, as designed.}
+\end{figure}
+
+\subsection*{Visual}
+\begin{figure}[H]\centering
+\includegraphics[width=.42\linewidth]{doc/repport/diagrams/27_svm_curved_occlusion_split.png}
+\caption{Picture from the repository: idea 27 (curved occlusion split).}
+\end{figure}
+
+\subsection*{Model}
+Planned: the kernel-approximated surface, trained in stages 03 to 05. No model is trained in the full run: the audit stage stopped the flow before training.
+
+\subsection*{Test gate}
+G1c (audit, before training): on every mesh (bunny and dragon), the curved fit must beat the planar depth oracle by at least 10 points of median share at a budget of 0.25 \% missed, with the miss tails within limits and a median share of at least 15 \%.
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=5mm and 7mm]
+  \node[nosp/data] (a) {bunny, dragon};
+  \node[nosp/cpu, right=of a] (b) {curved vs planar oracle};
+  \node[nosp/box, right=of b] (c) {$\geq$ 10 points on each};
+  \node[nosp/fail, right=of c] (d) {FAIL: bunny 6.9 points};
+  \draw[nosp/arrow] (a) -- (b); \draw[nosp/arrow] (b) -- (c); \draw[nosp/arrow] (c) -- (d);
+\end{tikzpicture}
+\caption{27 gate G1c.}
+\end{figure}
+Gate, as recorded: G1c on every mesh; otherwise FAIL (nothing to learn over a plane). Result: 1 of 2 meshes pass; the bunny fails.
+
+\subsection*{Results against the baselines}
+\begin{table}[H]\centering\small
+\begin{tabularx}{\linewidth}{@{}p{3.6cm}p{2.6cm}p{2.4cm}p{2.4cm}X@{}}\toprule
+Arm & Meshes & Training & Inference & Result \\\midrule
+Curved fit vs planar oracle & bunny & none & none & 6.93 points (needs 10) \\
+Curved fit vs planar oracle & dragon (res 4) & none & none & 21.09 points (passes) \\
+Quick run, same gate & bunny; dragon & none & none & 1.64 and 14.23 points (smoke only) \\\bottomrule
+\end{tabularx}
+\caption{27 against its baselines (full run, 2026-11-05).}
+\end{table}
+
+\subsection*{Limits and disclaimer}
+On the bunny the curve gains 6.9 points over the flat cut, short of the 10 required. The dragon passes, but the gate needs every mesh. The owner decided that the idea will not run again, and its verdict stays valid (round 7 decisions). The gate values were marked as proposed until the first smoke run; the owner later confirmed the FAIL.
+
+\subsection*{Cost}
+Run time: \notrecorded. Training: none.
+
+\subsection*{Sources}
+\begin{itemize}[nosep]
+  \src{playground/_output/27_svm_curved_occlusion_split/full/verdict.json}{FAIL; G1c bunny 6.93 points, dragon 21.09 points}
+  \src{playground/_output/27_svm_curved_occlusion_split/quick/verdict.json}{quick FAIL 0 of 4 (smoke only)}
+  \src{playground/27_svm_curved_occlusion_split/README.md}{the gate, stages and PROPOSED marks}
+  \src{.ignore/owner_decisions.md}{lines 159 and 161 (will not run again; FAIL confirmed)}
+\end{itemize}

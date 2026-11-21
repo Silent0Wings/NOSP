@@ -1,0 +1,71 @@
+\ideaheader{18\_axis\_split\_model1\_hdc}{Idea 18: Axis-split Model 1 on the high-depth mesh}{\verdictFail}{hdc}{inference}{CPU}{speed}{Idea 01 unchanged, run on a mesh with high depth complexity instead of the bunny.}
+
+\subsection*{Mechanism}
+The same network as idea 01 predicts one root axis split from the camera pose. Only the mesh changes. SAH builds the rest, and the tree is traced against the best plane per view.
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=6mm and 9mm]
+  \node[nosp/data] (in) {camera pose};
+  \node[nosp/model, right=of in] (net) {network: axis + offset};
+  \node[nosp/cpu, right=of net] (sah) {SAH below the plane};
+  \node[nosp/box, right=of sah] (out) {traced cost};
+  \draw[nosp/arrow] (in) -- (net); \draw[nosp/arrow] (net) -- (sah); \draw[nosp/arrow] (sah) -- (out);
+\end{tikzpicture}
+\caption{18 at run time (as idea 01).}
+\end{figure}
+
+\subsection*{Visual}
+\begin{figure}[H]\centering
+\includegraphics[width=.42\linewidth]{doc/repport/diagrams/18_axis_split_model1_hdc.png}
+\caption{Picture from the repository: idea 18 (axis-split Model 1, high-depth mesh).}
+\end{figure}
+
+\subsection*{Model}
+Residual MLP, width 128, depth 4, Fourier encoding with 6 bands, expected-cost loss, 100 epochs with patience 20 (the same settings as idea 01). Data: the high-depth-complexity set, 1000 directions x 6 shells, 64 x 64 rays (6000 views, seed 1337). The config file names a different 5000-record file; the README names the 6000-view set and is followed here. Device: \notrecorded.
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=6mm and 8mm]
+  \node[nosp/data] (d) {high-depth views};
+  \node[nosp/model, right=of d] (t) {train, 3 seeds x 2 splits};
+  \node[nosp/model, right=of t] (e) {ONNX export};
+  \node[nosp/cpu, right=of e] (r) {runtime: one plane};
+  \draw[nosp/arrow] (d) -- (t); \draw[nosp/arrow] (t) -- (e); \draw[nosp/arrow] (e) -- (r);
+\end{tikzpicture}
+\caption{18 training path.}
+\end{figure}
+
+\subsection*{Test gate}
+Identical to idea 01: mean eta at least 0.85 on every seed x split (6 runs).
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=5mm and 7mm]
+  \node[nosp/data] (a) {SAH and oracle};
+  \node[nosp/cpu, right=of a] (b) {3 seeds x 2 splits};
+  \node[nosp/box, right=of b] (c) {eta $\geq$ 0.85 each};
+  \node[nosp/fail, right=of c] (d) {FAIL 3 of 6};
+  \draw[nosp/arrow] (a) -- (b); \draw[nosp/arrow] (b) -- (c); \draw[nosp/arrow] (c) -- (d);
+\end{tikzpicture}
+\caption{18 gate (M2).}
+\end{figure}
+Gate, as recorded: mean eta $\geq$ 0.85 (\texttt{nosp\_eval}) on every seed x split. Result: 3 of 6 runs pass.
+
+\subsection*{Results against the baselines}
+\begin{table}[H]\centering\small
+\begin{tabularx}{\linewidth}{@{}p{3.6cm}p{2.6cm}p{2.4cm}p{2.4cm}X@{}}\toprule
+Arm & Meshes & Training & Inference & Result \\\midrule
+Model, interleaved split & high depth complexity & 3 seeds & ONNX, CPU & pooled eta 0.882; cost 0.953 x SAH \\
+Model, cap-holdout split & high depth complexity & 3 seeds & ONNX, CPU & pooled eta 0.371; cost 0.944 x SAH (needs eta above 0.514) \\
+Per-view oracle (reference) & high depth complexity & none & none & 3.35 \% better than the best constant plane \\\bottomrule
+\end{tabularx}
+\caption{18 against its baselines (full run, 2026-11-05).}
+\end{table}
+
+\subsection*{Limits and disclaimer}
+On this mesh the model does well on views it has seen (interleaved split) and poorly on unseen view regions (cap-holdout). That gap started the series of ideas 19 to 24, which change the Fourier bands and the seeds. The gain over SAH is real on interleaved views, so the failure is about generalization to new views.
+
+\subsection*{Cost}
+Run time: \notrecorded. Training time: \notrecorded.
+
+\subsection*{Sources}
+\begin{itemize}[nosep]
+  \src{playground/_output/18_axis_split_model1_hdc/full/verdict.json}{FAIL 3 of 6; pooled eta and cost ratios; oracle gain 3.35 \%}
+  \src{playground/18_axis_split_model1_hdc/README.md}{dataset, gate identical to idea 01, outcome}
+  \src{playground/18_axis_split_model1_hdc/configs/model1_generalizer.yaml}{network width, depth, Fourier bands, epochs; dataset line differs (5000-record file)}
+\end{itemize}

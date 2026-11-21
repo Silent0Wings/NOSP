@@ -1,0 +1,73 @@
+\ideaheader{143\string_structure\string_table\string_more\string_meshes}{Idea 143: Structure table on more meshes}{\verdictRest}{gradient}{table}{CPU}{speed}{Idea 65's structure table, sized by pose density and run on more meshes, with a gate that reports the headroom.}
+
+\subsection*{Mechanism}
+Idea 65 chose an acceleration structure from a table over view-direction cells, on a few meshes. This variant reads a panel of meshes recorded in idea 72, sizes the cells by pose density, and reports each unit's headroom next to the gate.
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=4mm and 5mm]
+  \node[nosp/data, text width=2.9cm] (m0) {camera view direction};
+  \node[nosp/cpu, text width=2.9cm, right=of m0] (m1) {direction cell sized by density};
+  \node[nosp/cpu, text width=2.9cm, right=of m1] (m2) {stored structure for the cell};
+  \node[nosp/cpu, text width=2.9cm, right=of m2] (m3) {structure walk};
+  \draw[nosp/arrow] (m0) -- (m1);
+  \draw[nosp/arrow] (m1) -- (m2);
+  \draw[nosp/arrow] (m2) -- (m3);
+\end{tikzpicture}
+\caption{\texttt{143\_structure\_table\_more\_meshes} at run time (steps, not a measured timeline).}
+\end{figure}
+
+\subsection*{Visual}
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=4mm and 5mm]
+  \node[nosp/data, text width=2.9cm] (s0) {camera direction};
+  \node[nosp/cpu, text width=2.9cm, right=of s0] (s1) {direction cell};
+  \node[nosp/gpu, text width=2.9cm, right=of s1] (s2) {structure or answer stored for it};
+  \draw[nosp/arrow] (s0) -- (s1);
+  \draw[nosp/arrow] (s1) -- (s2);
+\end{tikzpicture}
+\caption{Schematic: how \texttt{143\_structure\_table\_more\_meshes} picks its answer. No picture of this idea exists in the repository.}
+\end{figure}
+
+\subsection*{Model}
+No network. The table is over view-direction cells. Its input is the recorded panel of idea 72.
+
+\subsection*{Test gate}
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=5mm and 5mm]
+  \node[nosp/data, text width=2.9cm] (a) {table arm; best single structure (reference)};
+  \node[nosp/cpu, text width=2.9cm, right=of a] (r) {recorded panel of meshes (idea 72); held views};
+  \node[nosp/box, text width=3.3cm, right=of r] (c) {units with headroom must win; units without headroom must not lose (ratio at most 1.0)};
+  \node[nosp/pass, text width=1.8cm, right=of c, yshift=6mm] (p) {PASS};
+  \node[nosp/fail, text width=1.8cm, right=of c, yshift=-6mm] (f) {FAIL};
+  \draw[nosp/arrow] (a) -- (r); \draw[nosp/arrow] (r) -- (c);
+  \draw[nosp/arrow] (c) -- (p); \draw[nosp/arrow] (c) -- (f);
+\end{tikzpicture}
+\caption{\texttt{143\string_structure\string_table\string_more\string_meshes} test gate, as recorded.}
+\end{figure}
+Gate as declared (item 64): units with headroom must win as declared, and units without headroom and the unseen region must do no harm (ratio at most 1.0).
+
+\subsection*{Results against the baselines}
+\begin{table}[H]\centering\small
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{3.3cm}>{\raggedright\arraybackslash}p{2.7cm}>{\raggedright\arraybackslash}p{2.6cm}>{\raggedright\arraybackslash}p{2.5cm}>{\raggedright\arraybackslash}X@{}}
+\toprule
+Arm & Meshes & Training & Inference & Result \\
+\midrule
+Structure table & panel of meshes & recorded panel & table lookup & \notrecorded \\
+\bottomrule
+\end{tabularx}
+\caption{\texttt{143\_structure\_table\_more\_meshes} against its baselines.}
+\end{table}
+
+\subsection*{Limits and disclaimer}
+\begin{itemize}[nosep]
+  \item Never run. It was held until the structure-time check (catalog).
+  \item Rested on 2026-11-18 with the structure family ("Rest the whole family", item 138). A per-view structure choice has at most 0.34 \% to gain in time (idea 156).
+\end{itemize}
+
+\subsection*{Cost}
+Never run. No time recorded.
+
+\subsection*{Sources}
+\begin{itemize}[nosep]
+  \src{doc/ideas/catalog.json}{idea 143 entry: AT REST note}
+  \src{.ignore/owner_decisions.md}{items 64, 80, 131, 138}
+\end{itemize}

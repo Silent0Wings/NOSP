@@ -1,0 +1,62 @@
+\ideaheader{32\_onion\_knn\_prototype\_solver}{Idea 32: Onion kNN prototype solver}{\verdictFail}{knn}{caching}{CPU}{speed}{A lossless cache of prototype poses in front of the network, so many views skip the inference.}
+
+\subsection*{Mechanism}
+The labelled training poses are condensed into a small set of prototypes. A new pose that is close to a prototype takes its answer from the cache, and the network runs only on the other views. The condensed set is built so that every training pose is still served (the lossless invariant).
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=6mm and 9mm]
+  \node[nosp/data] (in) {new camera pose};
+  \node[nosp/cpu, right=of in] (c) {prototype cache lookup};
+  \node[nosp/gate, right=of c] (g) {hit?};
+  \node[nosp/pass, right=of g] (hit) {use cached plane};
+  \node[nosp/model, below=of hit] (net) {network (miss)};
+  \draw[nosp/arrow] (in) -- (c); \draw[nosp/arrow] (c) -- (g); \draw[nosp/arrow] (g) -- (hit); \draw[nosp/arrow] (g) |- (net);
+\end{tikzpicture}
+\caption{32 at run time.}
+\end{figure}
+
+\subsection*{Visual}
+\begin{figure}[H]\centering
+\includegraphics[width=.42\linewidth]{doc/repport/diagrams/32_onion_knn_prototype_solver.png}
+\caption{Picture from the repository: idea 32 (onion kNN prototype solver).}
+\end{figure}
+
+\subsection*{Model}
+No model is trained in this idea. The condensed cache is built from the labelled poses (k = 3, 5, 8; order seeds 0 to 4 in the full run). Seeds 1337, 2027 and 4242 on a three-shell bunny set.
+
+\subsection*{Test gate}
+For every seed and split: the lossless invariant holds on all training poses; hits keep rho at least 0.97 on at least 97 \% of non-flat test views, with at least 35 \% of non-flat views hit; and on each of four scripted paths, at least 10 points more inferences are skipped than with the radius-map gate.
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=5mm and 7mm]
+  \node[nosp/data] (a) {6 units};
+  \node[nosp/cpu, right=of a] (b) {invariant, precision, hit rate, paths};
+  \node[nosp/box, right=of b] (c) {all five criteria};
+  \node[nosp/fail, right=of c] (d) {FAIL 0 of 6};
+  \draw[nosp/arrow] (a) -- (b); \draw[nosp/arrow] (b) -- (c); \draw[nosp/arrow] (c) -- (d);
+\end{tikzpicture}
+\caption{32 gate.}
+\end{figure}
+Gate, as recorded: every seed x split must pass all five criteria, with the path reading confirmed by the owner (every path, every unit). Result: 0 of 6 units.
+
+\subsection*{Results against the baselines}
+\begin{table}[H]\centering\small
+\begin{tabularx}{\linewidth}{@{}p{3.6cm}p{2.6cm}p{2.4cm}p{2.4cm}X@{}}\toprule
+Arm & Meshes & Training & Inference & Result \\\midrule
+Prototype cache (gate k = 5, worst unit) & bunny, 1000 views & none & none & hit rate on non-flat views 0.0 (needs 0.35) \\
+Worst path skip gain vs radius map & bunny, 4 paths & none & none & $-80.33$ points (needs 10) \\
+Reduction ratio at gate k & bunny & none & none & 0.55 (mean of units); parity mismatches 0 \\\bottomrule
+\end{tabularx}
+\caption{32 against its baselines (full run, 2026-11-05).}
+\end{table}
+
+\subsection*{Limits and disclaimer}
+On the worst unit, the cache hits no non-flat test view, so it saves nothing there. The parity check found no mismatch between the tool and its Python check, so the failure is in how many views the cache serves. The radius-map baseline ran, so the result is FAIL and not INCOMPLETE. The owner confirmed the two readings of the path sentence on 2026-11-10.
+
+\subsection*{Cost}
+Radius-map check: about 10 s per unit in the full run (README). Training: none.
+
+\subsection*{Sources}
+\begin{itemize}[nosep]
+  \src{playground/_output/32_onion_knn_prototype_solver/full/verdict.json}{FAIL 0 of 6; min hit rate 0.0; path gain $-80.33$ points; reduction 0.55}
+  \src{playground/32_onion_knn_prototype_solver/README.md}{gate, readings confirmed 2026-11-10, radius-map step, timing}
+  \src{playground/_output/32_onion_knn_prototype_solver/quick/verdict.json}{quick FAIL 0 of 2 (smoke only)}
+\end{itemize}

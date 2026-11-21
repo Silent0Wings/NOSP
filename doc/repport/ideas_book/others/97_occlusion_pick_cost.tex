@@ -1,0 +1,73 @@
+\ideaheader{\detokenize{97_occlusion_pick_cost}}{Idea 97: Per-view pick cost in the size tiers}{\textcolor{nospWin}{\textbf{PASS}}, not graduated}{culling}{mix}{CPU+GPU}{speed}{Idea 96's GPU gain with the CPU cost of picking each view's kept mesh counted.}
+
+\subsection*{Mechanism}
+For each camera view, the CPU finds the view's entry (the ball of camera positions it belongs to) and binds its kept mesh. That pick is timed in a small single-thread C++ tool. The pick time is added to the GPU draw time of the network kept mesh (idea 96's pinned rows) and compared with the full mesh's GPU draw time.
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=6mm and 8mm]
+  \node[nosp/data] (pose) {camera pose};
+  \node[nosp/cpu, right=of pose] (find) {find entry(CPU)};
+  \node[nosp/cpu, right=of find] (bind) {bind kept mesh(CPU)};
+  \node[nosp/gpu, right=of bind] (draw) {GPU draw of\\kept mesh};
+  \node[nosp/gate, right=of draw] (gate) {pick + draw\\vs full draw};
+  \draw[nosp/arrow] (pose) -- (find); \draw[nosp/arrow] (find) -- (bind);
+  \draw[nosp/arrow] (bind) -- (draw); \draw[nosp/arrow] (draw) -- (gate);
+\end{tikzpicture}
+\caption{Idea 97 at run time (pick counted, GPU draw from idea 96).}
+\end{figure}
+
+\subsection*{Visual}
+\begin{figure}[H]\centering
+\begin{tikzpicture}[scale=.9]
+  \draw[thick] (0,0) rectangle (4,0.8);
+  \fill[nospCpu] (0,0) rectangle (0.1,0.8);
+  \node[font=\small] at (2,-0.4) {pick: about 0.2 microseconds of the full draw's time};
+\end{tikzpicture}
+\caption{Schematic: a very short pick bar next to a long draw bar (not to scale).}
+\end{figure}
+
+\subsection*{Model}
+No model is trained here. The masks are idea 95's, and the networks are those of idea 96. No training diagram.
+
+\subsection*{Test gate}
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=5mm and 6mm]
+  \node[nosp/data] (arms) {pick + network draw\\vs full draw};
+  \node[nosp/cpu, right=of arms] (runs) {9 meshes, 3 tiers,\\512 picks per sample};
+  \node[nosp/model, right=of runs] (stat) {per tier: median,\\CI, A/A control};
+  \node[nosp/gate, right=of stat] (gate) {all tiers $<1$?};
+  \node[nosp/pass, above=of gate] (pass) {PASS: 3 of 3};
+  \node[nosp/fail, below=of gate] (fail) {FAIL or BLOCKED};
+  \draw[nosp/arrow] (arms) -- (runs); \draw[nosp/arrow] (runs) -- (stat); \draw[nosp/arrow] (stat) -- (gate);
+  \draw[nosp/arrow] (gate) -- (pass); \draw[nosp/arrow] (gate) -- (fail);
+\end{tikzpicture}
+\caption{Idea 97 gate (declared 2026-11-13, owner round 49).}
+\end{figure}
+The gate: in each tier, the median over the tier's meshes of (pick time + network GPU draw) divided by the full mesh's GPU draw is below 1, with its 95 \% upper end below 1 and a pooled A/A control within 0.25 \% of 1 (half-width at most 0.5 \%).
+
+\subsection*{Results against the baselines}
+\begin{table}[H]\centering\small
+\begin{tabular}{@{}p{4.4cm}p{1.6cm}p{2.6cm}p{1.6cm}p{5cm}@{}}\toprule
+Tier & Arm & Training & Inference & Result \\\midrule
+T100k & pick + network draw vs full draw & none (idea 96's draws) & none & median 0.414 (CI upper 0.418): 59 \% faster; PASS \\
+T250k & pick + network draw vs full draw & none (idea 96's draws) & none & median 0.552 (CI upper 0.559): 45 \% faster; PASS \\
+T500k & pick + network draw vs full draw & none (idea 96's draws) & none & median 0.548 (CI upper 0.552): 45 \% faster; PASS \\
+\bottomrule\end{tabular}
+\caption{Idea 97 against its baseline (full run, 2026-11-13, hardware record VALID).}
+\end{table}
+The pick costs about 0.2 microseconds per view, 0.2 to 1.0 \% of the full mesh's draw. Against the back-face arm (with its pick), the pooled ratio was 0.48 to 0.69 (reported, not gated), which is 31 to 52 \% faster. The pooled A/A control was within 0.02 \% of 1 (half-width at most 0.06 \%).
+
+\subsection*{Limits and disclaimer}
+The GPU draw times are idea 96's pinned rows, not timed again; only the pick is timed fresh (owner round 49 item 5, tagged "[ambigious] [need revision]"). The denominator is the full mesh's GPU time alone, as written: a conservative choice, because every arm also pays a pick in the tool. Holes are reported only. The quick run was BLOCKED on its A/A control (median 1.008, half-width 2.6 \%). Nothing has graduated (owner's decision).
+
+\subsection*{Cost}
+Full run 65 s (2026-11-13). Quick run: time not recorded. Training: none. Estimate against real time: \notrecorded.
+
+\subsection*{Sources}
+\begin{itemize}[nosep]
+  \src{.ignore/owner_decisions.md}{round 49 items 1, 2, 4, 5, 7 (gate, pick method, inherited rules, result PASS)}
+  \src{playground/_output/97_occlusion_pick_cost/full/verdict.json}{PASS 3/3; median and CI key values per tier}
+  \src{playground/_output/97_occlusion_pick_cost/full/hardware_run.md}{VALID; 65 s}
+  \src{playground/_output/97_occlusion_pick_cost/quick/verdict.json}{BLOCKED; A/A median 1.0084, half-width 2.601 \%}
+  \src{playground/97_occlusion_pick_cost/README.md}{status PASS; pick about 0.2 microseconds per view}
+  \src{doc/ideas/catalog.json}{family culling; abstract}
+\end{itemize}

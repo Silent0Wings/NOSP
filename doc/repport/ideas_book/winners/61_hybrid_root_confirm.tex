@@ -1,0 +1,120 @@
+\ideaheader{\detokenize{61_hybrid_root_confirm}}{Idea 61: Hybrid root, confirmation}{\verdictWin}{predictors}{mix}{CPU}{speed (counted traversal cost)}{The test of idea 47 run again with 1024 generated views, 256 held out, and the control trained for 120 epochs.}
+
+
+
+
+
+\paragraph{Ancestry.} Main line, from the root: \textbf{9} (recursive node wise predictor, \textbf{winner}) $\to$ \textbf{47} (hybrid global local split, \textbf{winner}) $\to$ this idea. Also builds on: \textbf{9} (recursive node wise predictor, \textbf{winner}). \textit{(from \texttt{doc/ideas/lineage.json})}
+
+\subsection*{Mechanism}
+This is idea 47's flow, copied and changed only in the number of views and in the control's epochs. One axis plane is chosen once, on the training views, as the root for every view. Below it, the node-wise model of idea 09 picks the splits. The tree is counted with the traversal cost.
+
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=6mm and 9mm]
+  \node[nosp/data] (cam) {camera pose\\(view)};
+  \node[nosp/data, below=of cam] (root) {fixed root plane\\(axis 1, $t = 0.44$)};
+  \node[nosp/model, right=of cam] (below) {node-wise model\\below the root};
+  \node[nosp/pass, right=of below] (tree) {tree, depth 2\\(counted cost)};
+  \draw[nosp/arrow] (cam) -- (below);
+  \draw[nosp/arrow] (root) -- (below);
+  \draw[nosp/arrow] (below) -- (tree);
+\end{tikzpicture}
+\caption{Idea 61 at run time. The root is the same for all views.}
+\end{figure}
+
+\subsection*{Visual}
+\begin{figure}[H]\centering
+\includegraphics[width=.8\linewidth]{doc/repport/diagrams/mechanism_61_hybrid_root_confirm.png}
+\caption{Repository picture: the mechanism of idea 61.}
+\end{figure}
+
+\subsection*{Model}
+Two networks, both with idea 09's recipe: H0, the fully node-wise control trained on all labels for 120 epochs, and H1, the gate arm trained only on the labels below the fixed root. Both have 11013 parameters, hidden size 64, four exported levels, a batch of 15 nodes, a learning rate of 0.001, and 120 epochs. Device: cpu, as written in each run record. Inference runs on the ONNX Runtime CPU provider.
+
+Training data: 1024 generated views of the bunny, 256 held out per seed (seeds 1337, 42 and 7). The fixed root (candidate 73, axis 1, $t = 0.44$) was chosen on the training views only.
+
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=6mm and 8mm]
+  \node[nosp/data] (orbit) {bunny views\\(1024, 256 held out)};
+  \node[nosp/data, right=of orbit] (lab) {labels: fixed root\\and below it};
+  \node[nosp/model, right=of lab] (train) {train H0 and H1\\120 epochs, 3 seeds};
+  \node[nosp/model, right=of train] (onnx) {ONNX export\\4 levels};
+  \node[nosp/pass, right=of onnx] (run) {rollout and\\counted cost};
+  \draw[nosp/arrow] (orbit) -- (lab);
+  \draw[nosp/arrow] (lab) -- (train);
+  \draw[nosp/arrow] (train) -- (onnx);
+  \draw[nosp/arrow] (onnx) -- (run);
+\end{tikzpicture}
+\caption{Idea 61 training and export.}
+\end{figure}
+
+\subsection*{Test gate}
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=6mm and 8mm]
+  \node[nosp/data] (views) {held-out views\\(256 per seed)};
+  \node[nosp/model, right=of views] (h1) {H1 (gate arm)};
+  \node[nosp/box, below=of h1] (h0) {H0, fully node-wise};
+  \node[nosp/box, above=of h1] (heur) {heuristic, depth 2};
+  \node[nosp/box, right=of h1] (ratio) {two pooled ratios\\per seed};
+  \node[nosp/gate, right=of ratio] (gate) {H1/H0 $\le$ 1 and\\H1/heuristic $<$ 1?};
+  \node[nosp/pass, above right=5mm and 10mm of gate] (pass) {PASS};
+  \node[nosp/fail, below right=5mm and 10mm of gate] (fail) {FAIL};
+  \draw[nosp/arrow] (views) -- (h1);
+  \draw[nosp/arrow] (views) |- (h0);
+  \draw[nosp/arrow] (views) |- (heur);
+  \draw[nosp/arrow] (h1) -- (ratio);
+  \draw[nosp/arrow] (h0) -| (ratio);
+  \draw[nosp/arrow] (heur) -| (ratio);
+  \draw[nosp/arrow] (ratio) -- (gate);
+  \draw[nosp/arrow] (gate) -- node[above, font=\scriptsize] {yes} (pass);
+  \draw[nosp/arrow] (gate) -- node[below, font=\scriptsize] {no} (fail);
+\end{tikzpicture}
+\caption{Idea 61 gate, the same criteria as idea 47.}
+\end{figure}
+
+Gate, as recorded (declared before any run, owner round 7, item 3): for every seed: pooled H1 (fixed root + node-wise below) cost / pooled H0 (fully node-wise) cost on the held-out views $\le 1.0$, and pooled H1 cost / pooled depth-2 heuristic cost $< 1.0$.
+
+\subsection*{Results against the baselines}
+\begin{table}[H]\centering\small
+\begin{tabularx}{\linewidth}{@{}XXXXX@{}}\toprule
+Arm & Meshes & Training & Inference & Result \\\midrule
+H0, fully node-wise (control, 120 epochs) & bunny, 256 held out & 120 epochs, cpu & \notrecorded{} & baseline \\
+H1, gate arm: H1 / H0 & bunny, 256 held out & 120 epochs, cpu & \notrecorded{} & 0.98987, 0.99177, 0.99081: PASS \\
+H1 / heuristic & bunny, 256 held out & 120 epochs, cpu & \notrecorded{} & 0.98103, 0.98193, 0.98197: PASS \\
+H1 against SAH (reported) & bunny, 256 held out & 120 epochs, cpu & \notrecorded{} & 1.0102, 1.0111, 1.0112 \\
+H2, oracle root with H0 model, against H0 (reported) & bunny, 256 held out & 120 epochs, cpu & \notrecorded{} & 0.98311, 0.98632, 0.98357 \\
+\bottomrule\end{tabularx}
+\caption{Idea 61 against its baselines. Each cell lists seeds 1337, 7 and 42 in that order. Cost is counted, not timed.}
+\end{table}
+
+In plain terms: the fixed-root hybrid costs about 0.8 to 1.0 \% less than the fully node-wise control, and about 1.8 to 1.9 \% less than the heuristic. It costs about 1.0 to 1.1 \% more than SAH.
+
+\subsection*{Limits and disclaimer}
+\begin{itemize}[nosep]
+  \item The hybrid still loses to a plain SAH tree, by about 1 \%. The idea is recorded as not adopted.
+  \item The gain over the control is small, under 1 \%.
+  \item One fixed root for one mesh (the bunny). Other meshes were not tested.
+  \item The costs come from the tree-mode evaluator (\texttt{nosp\_pred\_eval}), not the evaluator that idea 09 uses.
+  \item The root was chosen on training views, and the held-out views were not read for it.
+  \item Device for training: cpu, as written in the run records.
+\end{itemize}
+
+\subsection*{Cost}
+\begin{itemize}[nosep]
+  \item Recorded stage times: about 1712 seconds in total (dataset 40.4 s, labels 110.2 s, control training 668.8 s, labels below the root 77.3 s, H1 training 778.9 s, scoring 24.0 s, parity 9.8 s).
+  \item No estimate against real time is recorded.
+\end{itemize}
+
+\subsection*{Sources}
+\begin{itemize}[nosep]
+  \src{.ignore/owner_decisions.md}{lines 412 to 414 (round 7 gates, items 1 to 3); line 241 (idea 47, earlier run)}
+  \src{doc/ideas/catalog.json}{entry 61: family, one-line text, abstract, gate note}
+  \src{winning_ideas/61_hybrid_root_confirm/GRADUATION.md}{verdict PASS 3 of 3, confirms idea 47, gate text}
+  \src{winning_ideas/_output/61_hybrid_root_confirm/full/verdict.json}{H1 / H0, H1 / heuristic, H1 / SAH, H2 / SAH and H2 / H0 per seed; fixed root axis 1, $t = 0.44$}
+  \src{winning_ideas/_output/61_hybrid_root_confirm/full/state.json}{stage times (1712 s in total)}
+  \src{winning_ideas/61_hybrid_root_confirm/configs/hybrid.json}{levels 2 for every arm, label depth 3, gate arm H1}
+  \src{winning_ideas/_output/61_hybrid_root_confirm/full/06_train_below_root/seed1337/run.json}{device cpu, 120 epochs, learning rate 0.001}
+  \src{winning_ideas/_output/61_hybrid_root_confirm/full/06_train_below_root/seed1337/metrics.json}{11013 parameters, 256 held-out views}
+  \src{winning_ideas/61_hybrid_root_confirm/README.md}{results and the review note on the 60-epoch control of idea 47}
+  \src{doc/repport/diagrams/mechanism_61_hybrid_root_confirm.png}{picture used in Visual}
+\end{itemize}

@@ -1,0 +1,632 @@
+% Process of the NOSP ideas book (group P). Written 2026-11-21 from the repository files named in the text.
+% Input inside a \part: sections only. Uses preamble.tex styles and colours.
+\tikzset{gnode/.style={circle, inner sep=0pt, minimum size=0.6cm, text=white, font=\tiny}}
+\tikzset{gedge/.style={draw=nospRest!70, line width=0.35pt}}
+\tikzset{rest/.style={nosp/box, fill=nospRest!12, draw=nospRest}}
+
+\section{The scientific process}
+\label{sec:process}
+
+This part explains how the ideas were run. Each idea is a question with a fixed test. The
+test is declared before the first result, run on a measured machine, and judged by a rule
+written beforehand. Ideas that pass the rule are frozen as winners. Ideas that fail stay in the
+record. Every step below is taken from \texttt{playground/\allowbreak{}PLAYGROUND\_\allowbreak{}RULES.md} and from the run
+queue in \texttt{tools/\allowbreak{}runq/\allowbreak{}}. The owner decides at the points marked in purple.
+
+{\small\noindent Sources for this part: \texttt{playground/\allowbreak{}PLAYGROUND\_\allowbreak{}RULES.md} (sections 2 to 17),
+\texttt{doc/\allowbreak{}ideas/\allowbreak{}catalog.json}, \texttt{doc/\allowbreak{}ideas/\allowbreak{}lineage.json}, \texttt{doc/\allowbreak{}ideas/\allowbreak{}LINEAGE.md},
+\texttt{tools/\allowbreak{}runq/\allowbreak{}lanes.py}, \texttt{tools/\allowbreak{}runq/\allowbreak{}record\_\allowbreak{}verdict.py},
+\texttt{tools/\allowbreak{}runq/\allowbreak{}graduate\_\allowbreak{}if\_\allowbreak{}clean.py}, \texttt{tools/\allowbreak{}runq/\allowbreak{}pictures.py},
+\texttt{tools/\allowbreak{}bench/\allowbreak{}run\_\allowbreak{}measured.py}, \texttt{playground/\allowbreak{}\_\allowbreak{}shared/\allowbreak{}thermal.py} and
+\texttt{.ignore/\allowbreak{}owner\_\allowbreak{}decisions.md} (items 122, 138, 176, 211, 227, 228).}
+
+\subsection{The life cycle of one idea}
+\label{sec:lifecycle}
+
+Colours: blue is a written artefact, cyan is work on the CPU, orange is the measured window on
+the GPU, yellow is a gate decision, green is a graduated winner, red is a fail or a thrown-out
+run, grey is an idea left at rest, and purple is a decision that belongs to the owner.
+
+\begin{center}
+\scalebox{0.9}{\begin{tikzpicture}[node distance=6mm and 5mm, every node/.style={font=\small}]
+  \node[nosp/data, text width=2.8cm] (idea) {1. Idea\\ plan file, backlog entry, catalog entry};
+  \node[nosp/model, right=of idea, text width=2.8cm] (plan) {2. Plan and gate\\ gate written before any result; owner declares it};
+  \node[nosp/cpu, right=of plan, text width=2.8cm] (pre) {3. Pre-check\\ room in \%; every network stage and its device listed};
+  \node[nosp/cpu, right=of pre, text width=2.8cm] (build) {4. Build and self-checks\\ build, pinned tool hash, tests, integrity check};
+  \node[nosp/cpu, below=of build, text width=2.8cm] (quick) {5. Quick run and audit\\ wiring, time per stage, control, pictures};
+  \node[nosp/model, left=of quick, text width=2.8cm] (est) {6. Written estimate\\ \texttt{--estimate-min N} in the queue file};
+  \node[nosp/gpu, left=of est, text width=3.0cm] (full) {7. Full run, measured\\ cooldown, quiet check, pinned cores, load limit};
+  \node[nosp/gate, below=of full, text width=2.6cm] (verdict) {8. Verdict\\ worst seed and control against the gate};
+  \node[nosp/fail, left=of verdict, text width=2.6cm] (fail) {FAIL\\ kept in the record, class in the catalog};
+  \node[nosp/gate, right=of verdict, text width=2.6cm] (clean) {9. Clean PASS?\\ \texttt{graduate\_\allowbreak{}if\_\allowbreak{}clean.py}};
+  \node[nosp/pass, right=1.0cm of clean, text width=2.6cm] (grad) {Graduated\\ \texttt{winning\_\allowbreak{}ideas/\allowbreak{}}, frozen};
+  \node[nosp/model, below=of clean, text width=2.6cm] (park) {Not clean: owner decides\\ reported first};
+  \node[nosp/fail, below=of verdict, text width=2.6cm] (inv) {INVALID record or integrity BROKEN\\ thrown out, not re-run};
+  \node[rest, below=of fail, text width=2.6cm] (rest) {At rest\\ stopped or parked by the owner};
+
+  \draw[nosp/arrow] (idea) -- (plan);
+  \draw[nosp/arrow] (plan) -- (pre);
+  \draw[nosp/arrow] (pre) -- (build);
+  \draw[nosp/arrow] (build) -- (quick);
+  \draw[nosp/arrow] (quick) -- (est);
+  \draw[nosp/arrow] (est) -- (full);
+  \draw[nosp/arrow] (full) -- (verdict);
+  \draw[nosp/arrow] (verdict) -- node[font=\scriptsize, above, fill=white, inner sep=1pt] {fail} (fail);
+  \draw[nosp/arrow] (verdict) -- node[font=\scriptsize, above, fill=white, inner sep=1pt] {pass} (clean);
+  \draw[nosp/arrow] (verdict) -- node[font=\scriptsize, left, fill=white, inner sep=1pt] {invalid} (inv);
+  \draw[nosp/arrow] (clean) -- node[font=\scriptsize, above, fill=white, inner sep=1pt] {clean} (grad);
+  \draw[nosp/arrow] (clean) -- node[font=\scriptsize, right, fill=white, inner sep=1pt] {not clean} (park);
+  \draw[nosp/arrow] (fail) -- (rest);
+\end{tikzpicture}}
+\end{center}
+
+\noindent The steps in words:
+\begin{enumerate}[leftmargin=*, itemsep=2pt]
+  \item \textbf{Idea.} A plan file in \texttt{.ignore/\allowbreak{}implementation/\allowbreak{}}, a backlog entry and a folder
+    \texttt{playground/\allowbreak{}NN\_\allowbreak{}name/\allowbreak{}} are made. The catalog gets an abstract, a family and a one-line
+    description (\texttt{LINEAGE.md}, section ``How an idea splits'').
+  \item \textbf{Plan and gate.} The gate is written in the idea's README and configs before any
+    result. It does not move to fit a result (rule 4). A gate that is not the standard gate is
+    declared by the owner (decisions 138 (f) and (g)).
+  \item \textbf{Pre-check.} The pre-check states the room to win in \%. Under about 2 \% the idea is
+    not queued (rule 14). Every stage that runs a network is listed with its device and a time
+    estimate. A stage over about 30 minutes is fixed before the run.
+  \item \textbf{Build and self-checks.} The tool is built, its hash is pinned in the config, tests
+    run, and \texttt{check\_\allowbreak{}integrity.bat} checks the code (rules 9 and 10). A multi-mesh tool
+    needs a self-check on at least two meshes and a check of the pixels each arm draws (rule 17).
+  \item \textbf{Quick run and audit.} The quick run proves the wiring, gives the time per stage,
+    the full-run estimate and a steady control of about 36 views. It is a smoke test, never a
+    verdict (rules 5 and 14). Drawing ideas also get pictures (see the rules table below).
+  \item \textbf{Written estimate.} The full-run estimate is written into \texttt{queue.md} as
+    \texttt{--estimate-min N}. The queue refuses a run over 180 minutes and stops a run at 150 \%
+    of its estimate (\texttt{lanes.py}).
+  \item \textbf{Full run.} It runs in lane A of \texttt{lanes.py}, one idea at a time. Before it
+    starts, the GPU must be below 47 \,$^{\circ}$C (the cooldown ends there, or after 50 minutes),
+    and a quiet check runs. \texttt{run\_\allowbreak{}measured.py} runs the preflight, samples the foreign CPU
+    load, can pin the timed command to chosen cores with \texttt{--pin-cores}, and can pause for heat
+    with \texttt{--thermal-guard}. The guard pauses at 78 \,$^{\circ}$C and resumes below 47
+    \,$^{\circ}$C, only between stages or meshes, never inside a timed block.
+  \item \textbf{Verdict.} \texttt{record\_\allowbreak{}verdict.py} writes the verdict and the numbers from the
+    files of the run only. The verdict is the worst result over the seeds and the controls, against
+    the gate as declared. An invalid hardware record never yields a clean PASS.
+  \item \textbf{Graduation.} A clean PASS graduates at once and the owner is told afterwards
+    (rule 11). A PASS that is not clean is parked and shown to the owner first.
+\end{enumerate}
+
+\noindent\textbf{Owner points.} The owner declares a gate, decides a family's rest, accepts a
+CPU network path, decides a result that is not clean, and answers any question that touches a
+winner (rule 13: no answer is not a yes). Questions are asked as multiple choice, with the
+recommended option first (rule 15).
+
+\subsection{Rules that protect the results}
+\label{sec:rules}
+
+Each rule below was written down before it was needed, or after a fault that the rule now
+prevents. The source column names the file.
+
+\renewcommand{\arraystretch}{1.15}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{3.7cm}>{\raggedright\arraybackslash}p{7.6cm}>{\raggedright\arraybackslash}p{4.6cm}@{}}
+\toprule
+Rule & What it means & Source \\
+\midrule
+\endhead
+Gate before results & The pass rule is declared before the first full run and is not changed to fit a result. A gate marked PROPOSED is not declared, and \texttt{graduate\_\allowbreak{}if\_\allowbreak{}clean.py} refuses it. & PLAYGROUND\_RULES 4, 15; catalog \texttt{gate\_\allowbreak{}note} \\
+Worst seed and controls & The verdict is the worst of the seeds, and the control (A/A, the same arm against itself) must stay inside its limit. The standard gate uses 3 seeds, a confidence range whose upper end is below 1, and 108 held-out views per mesh. & PLAYGROUND\_RULES 16, 17 (views per verdict, 2026-11-19) \\
+Strong baseline & The baseline is the strongest reasonable one, timed the same way and on the same device path. A weak baseline makes a pass unearned. & PLAYGROUND\_RULES 15 \\
+Every cost inside the gate & Inference, lookup, cache upkeep, hand-off and draw are inside the timed number. & PLAYGROUND\_RULES 15 \\
+Holes reported only & Parts wrongly hidden are counted and reported, never a pass or fail criterion. & PLAYGROUND\_RULES 15, 16 \\
+Quick is not a verdict & A quick run proves the wiring. Only full-run results go into READMEs and the todo list. & PLAYGROUND\_RULES 5 \\
+No fake data & Every number reaching a gate is measured by the real tools or the real model. Invented costs and simulated outputs are forbidden. & PLAYGROUND\_RULES 9 \\
+Integrity before a verdict & A verdict counts only when \texttt{check\_\allowbreak{}integrity} is not BROKEN (no fake data, launcher, exit codes, legitimate verdict). & PLAYGROUND\_RULES 10 \\
+Estimate and stop & A full run is estimated at 3 hours at most, and is stopped at 150 \% of its estimate and recorded as parked, not as a fail. & PLAYGROUND\_RULES 16, 17; \texttt{lanes.py} \\
+GPU for network work & Training and network inference that is used on the GPU run on the GPU. A CPU network path needs the owner's confirmed reason. & PLAYGROUND\_RULES 14; decisions 123, 124 \\
+Load limit & A load sample over the limit (default 8 \%) makes the hardware record INVALID. An invalid pass is re-timed once quietly; if the new record is valid the pass counts, otherwise it waits for the owner. & \texttt{tools/\allowbreak{}bench/\allowbreak{}run\_\allowbreak{}measured.py}, \texttt{preflight.py}; PLAYGROUND\_RULES 17 \\
+Thermal guard and cooldown & A run starts only when the GPU is below 47 \,$^{\circ}$C. The guard pauses at 78 \,$^{\circ}$C and resumes below 47 \,$^{\circ}$C. Pauses never fall inside a timed block. & \texttt{lanes.py} (cooldown); \texttt{playground/\allowbreak{}\_\allowbreak{}shared/\allowbreak{}thermal.py} \\
+Pinned cores & The timed command runs on chosen cores in a job object at high priority, with the wrapper and the sampler on other cores. & \texttt{run\_\allowbreak{}measured.py} (\texttt{--pin-cores}); decision 64 \\
+Screenshots of every run & Every run that draws anything takes pictures during the run, and the main session looks at them and confirms the picture before the result is accepted. A result whose pictures are not checked is not accepted. Built into the queue on 2026-11-21. & Decisions 227, 228; \texttt{tools/\allowbreak{}runq/\allowbreak{}pictures.py} \\
+Reported arms & No real arm may be faster than the gated one for a clean pass. A faster sibling that is a winner is a note. & PLAYGROUND\_RULES 17; \texttt{graduate\_\allowbreak{}if\_\allowbreak{}clean.py} \\
+Invalid runs thrown out & A run found faulty is never graduated and never quoted. Its folder and outputs stay. Idea 167 is the case: its tool did not bind each object's own part table, so its arms drew another mesh's list. Its figures are INVALID; the fixed successor is idea 171. & Decision 176; catalog note of 167 \\
+Verdicts are final & A FAIL or PASS is final for its node. It is not re-gated. What a verdict teaches becomes a new child idea with a new number. & \texttt{LINEAGE.md} (life of a node) \\
+Winners are frozen & Nothing under \texttt{winning\_\allowbreak{}ideas/\allowbreak{}} is edited, rebuilt, re-pinned or re-run. A change needs the owner's answer to a multiple-choice question; no answer is not a yes. Improvements are new variants. & PLAYGROUND\_RULES 11, 13 \\
+Measurement only & Some ideas measure and do not pass or fail (for example the jumpy-camera test of idea 163). They carry no gate. & PLAYGROUND\_RULES 17; catalog \texttt{gate\_\allowbreak{}note} of idea 163 \\
+\bottomrule
+\end{longtable}
+
+\noindent Notes on the rules. The screenshot rule dates from the owner's words of 2026-11-21
+(decision 227): ``you need constant screenshoting for each run, and you read the image and confirm
+that all is good''. The check is now built into \texttt{record\_\allowbreak{}verdict.py} and
+\texttt{graduate\_\allowbreak{}if\_\allowbreak{}clean.py}: they refuse a drawing idea's verdict until \texttt{pictures.py confirm}
+is written, from 11:00 UTC on 2026-11-21. Older verdicts are not changed. The failure classes in
+the catalog (\texttt{fail\_\allowbreak{}class}) were added by decision 211 to 12 ideas; 23 further proposals were
+not applied.
+
+\section{The graph of the ideas}
+\label{sec:graph}
+
+The 171 ideas form 7 families and a lineage. A variant names its parent in the first words of its
+catalog line. An idea can have more than one parent. An idea that names no earlier idea is a root.
+In \texttt{lineage.json} there are 53 roots, 139 variant links, and 99 builds-on links (an idea that
+reuses an earlier idea's network or code, but is not its variant). The builds-on links are not
+drawn below.
+
+No picture of the lineage graph exists in the repository as a PNG or PDF. The only files are
+\texttt{doc/\allowbreak{}ideas/\allowbreak{}lineage.puml} and \texttt{doc/\allowbreak{}ideas/\allowbreak{}LINEAGE.md}. The figures below are drawn from
+\texttt{doc/\allowbreak{}ideas/\allowbreak{}lineage.json} and \texttt{catalog.json}. Each circle is one idea, labelled with its
+number. A line joins a parent to a variant of the same family. Parents in another family are not
+drawn; they are counted in the cross-family table.
+
+\subsection{Overview of the families}
+\label{sec:overview}
+
+\begin{center}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{5.2cm}rrrr@{}}
+\toprule
+Family & Ideas & Win & Fail & Other \\
+\midrule
+Root splits and split families & 13 & 2 & 9 & 2 \\
+View-conditioned predictors & 23 & 5 & 17 & 1 \\
+Model 1 on the high-depth-complexity mesh & 10 & 0 & 8 & 2 \\
+Partitioner gradient and structure selection & 39 & 3 & 22 & 14 \\
+kNN and the onion & 9 & 0 & 7 & 2 \\
+Paths and scene-start buckets & 6 & 0 & 5 & 1 \\
+Occlusion and culling & 71 & 14 & 15 & 42 \\
+\midrule
+All families & 171 & 24 & 83 & 64 \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\noindent Colour key for the figures: \textcolor{nospWin}{green} = win (graduated, in
+\texttt{winning\_\allowbreak{}ideas/\allowbreak{}}); \textcolor{nospFail}{red} = fail (the full run failed its gate);
+\textcolor{nospRest}{grey} = other (a pass that did not graduate, a run that was blocked, incomplete
+or not run; see the verdict counts below).
+
+\begin{center}\begin{tikzpicture}[x=1cm,y=1cm]
+  \node[anchor=west, font=\small] at (0,-0.00) {Root splits};
+  \fill[nospWin] (5.400,-0.25) rectangle (5.580,0.25);
+  \fill[nospFail] (5.580,-0.25) rectangle (6.390,0.25);
+  \fill[nospRest] (6.390,-0.25) rectangle (6.570,0.25);
+  \node[anchor=west, font=\small] at (6.720,-0.00) {13 ideas: 2 win, 9 fail, 2 other};
+  \node[anchor=west, font=\small] at (0,-0.85) {View predictors};
+  \fill[nospWin] (5.400,-1.10) rectangle (5.850,-0.60);
+  \fill[nospFail] (5.850,-1.10) rectangle (7.380,-0.60);
+  \fill[nospRest] (7.380,-1.10) rectangle (7.470,-0.60);
+  \node[anchor=west, font=\small] at (7.620,-0.85) {23 ideas: 5 win, 17 fail, 1 other};
+  \node[anchor=west, font=\small] at (0,-1.70) {Model 1, high-depth mesh};
+  \fill[nospFail] (5.400,-1.95) rectangle (6.120,-1.45);
+  \fill[nospRest] (6.120,-1.95) rectangle (6.300,-1.45);
+  \node[anchor=west, font=\small] at (6.450,-1.70) {10 ideas: 0 win, 8 fail, 2 other};
+  \node[anchor=west, font=\small] at (0,-2.55) {Partitioner, structure};
+  \fill[nospWin] (5.400,-2.80) rectangle (5.670,-2.30);
+  \fill[nospFail] (5.670,-2.80) rectangle (7.650,-2.30);
+  \fill[nospRest] (7.650,-2.80) rectangle (8.910,-2.30);
+  \node[anchor=west, font=\small] at (9.060,-2.55) {39 ideas: 3 win, 22 fail, 14 other};
+  \node[anchor=west, font=\small] at (0,-3.40) {kNN and the onion};
+  \fill[nospFail] (5.400,-3.65) rectangle (6.030,-3.15);
+  \fill[nospRest] (6.030,-3.65) rectangle (6.210,-3.15);
+  \node[anchor=west, font=\small] at (6.360,-3.40) {9 ideas: 0 win, 7 fail, 2 other};
+  \node[anchor=west, font=\small] at (0,-4.25) {Paths and buckets};
+  \fill[nospFail] (5.400,-4.50) rectangle (5.850,-4.00);
+  \fill[nospRest] (5.850,-4.50) rectangle (5.940,-4.00);
+  \node[anchor=west, font=\small] at (6.090,-4.25) {6 ideas: 0 win, 5 fail, 1 other};
+  \node[anchor=west, font=\small] at (0,-5.10) {Occlusion and culling};
+  \fill[nospWin] (5.400,-5.35) rectangle (6.660,-4.85);
+  \fill[nospFail] (6.660,-5.35) rectangle (8.010,-4.85);
+  \fill[nospRest] (8.010,-5.35) rectangle (11.790,-4.85);
+  \node[anchor=west, font=\small] at (11.940,-5.10) {71 ideas: 14 win, 15 fail, 42 other};
+\end{tikzpicture}\end{center}
+\subsection{Links between families}
+Parents in another family (lineage links that cross a family line).
+
+\begin{center}
+\begin{tabularx}{0.75\linewidth}{@{}>{\raggedright\arraybackslash}p{5cm}>{\raggedright\arraybackslash}p{5cm}r@{}}
+\toprule
+Parent family & Child family & Links \\
+\midrule
+Partitioner gradient and structure selection & Occlusion and culling & 6 \\
+Partitioner gradient and structure selection & Root splits and split families & 2 \\
+kNN and the onion & Partitioner gradient and structure selection & 2 \\
+Paths and scene-start buckets & Partitioner gradient and structure selection & 2 \\
+Occlusion and culling & Partitioner gradient and structure selection & 1 \\
+Partitioner gradient and structure selection & View-conditioned predictors & 1 \\
+kNN and the onion & Occlusion and culling & 1 \\
+Paths and scene-start buckets & Occlusion and culling & 1 \\
+View-conditioned predictors & Partitioner gradient and structure selection & 1 \\
+View-conditioned predictors & kNN and the onion & 1 \\
+Root splits and split families & Partitioner gradient and structure selection & 1 \\
+Root splits and split families & Model 1 on the high-depth-complexity mesh & 1 \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\subsection{The family graphs}
+\label{sec:families}
+
+\subsubsection{Root splits and split families (13 ideas)}
+Which plane should split the root for a given view, and does a richer family of planes leave anything to learn?
+
+Win 2, fail 9, other 2. Generations shown: 2.
+
+\begin{center}\begin{tikzpicture}[x=1cm,y=1cm]
+  \draw[gedge] (4.500,-0.000) -- (-2.250,-1.250);
+  \draw[gedge] (4.500,-0.000) -- (-0.750,-1.250);
+  \draw[gedge] (4.500,-0.000) -- (0.750,-1.250);
+  \draw[gedge] (4.500,-0.000) -- (2.250,-1.250);
+  \node[gnode, fill=nospFail] at (-6.000,-0.000) {\tiny 1};
+  \node[gnode, fill=nospFail] at (-4.500,-0.000) {\tiny 2};
+  \node[gnode, fill=nospFail] at (-3.000,-0.000) {\tiny 3};
+  \node[gnode, fill=nospFail] at (-1.500,-0.000) {\tiny 4};
+  \node[gnode, fill=nospFail] at (0.000,-0.000) {\tiny 5};
+  \node[gnode, fill=nospFail] at (1.500,-0.000) {\tiny 6};
+  \node[gnode, fill=nospFail] at (3.000,-0.000) {\tiny 7};
+  \node[gnode, fill=nospWin] at (4.500,-0.000) {\tiny 56};
+  \node[gnode, fill=nospFail] at (-2.250,-1.250) {\tiny 58};
+  \node[gnode, fill=nospWin] at (-0.750,-1.250) {\tiny 62};
+  \node[gnode, fill=nospFail] at (0.750,-1.250) {\tiny 66};
+  \node[gnode, fill=nospRest] at (2.250,-1.250) {\tiny 69};
+  \node[gnode, fill=nospRest] at (6.000,-0.000) {\tiny 133};
+  \node[font=\scriptsize, anchor=west] at (-8.000,-2.150) {\textcolor{nospWin}{$\bullet$} win \quad \textcolor{nospFail}{$\bullet$} fail \quad \textcolor{nospRest}{$\bullet$} other};
+\end{tikzpicture}\end{center}
+
+\subsubsection{View-conditioned predictors (23 ideas)}
+Models that map a camera pose to partition parameters, from depth budgets to whole-tree recursion.
+
+Win 5, fail 17, other 1. Generations shown: 3.
+
+\begin{center}\begin{tikzpicture}[x=1cm,y=1cm]
+  \draw[gedge] (-1.714,-0.000) -- (-7.429,-1.250);
+  \draw[gedge] (-1.714,-0.000) -- (-6.286,-1.250);
+  \draw[gedge] (-1.714,-0.000) -- (-5.143,-1.250);
+  \draw[gedge] (-1.714,-0.000) -- (-4.000,-1.250);
+  \draw[gedge] (-1.714,-0.000) -- (-2.857,-1.250);
+  \draw[gedge] (-1.714,-0.000) -- (-1.714,-1.250);
+  \draw[gedge] (-1.714,-0.000) -- (-0.571,-1.250);
+  \draw[gedge] (-1.714,-0.000) -- (0.571,-1.250);
+  \draw[gedge] (-1.714,-0.000) -- (1.714,-1.250);
+  \draw[gedge] (-1.714,-0.000) -- (2.857,-1.250);
+  \draw[gedge] (-1.714,-0.000) -- (4.000,-1.250);
+  \draw[gedge] (-2.857,-1.250) -- (-1.143,-2.500);
+  \draw[gedge] (-1.714,-1.250) -- (0.000,-2.500);
+  \draw[gedge] (-1.714,-0.000) -- (5.143,-1.250);
+  \draw[gedge] (-1.714,-0.000) -- (6.286,-1.250);
+  \draw[gedge] (0.571,-0.000) -- (7.429,-1.250);
+  \draw[gedge] (7.429,-1.250) -- (1.143,-2.500);
+  \node[gnode, fill=nospFail] at (-2.857,-0.000) {\tiny 8};
+  \node[gnode, fill=nospWin] at (-1.714,-0.000) {\tiny 9};
+  \node[gnode, fill=nospFail] at (-0.571,-0.000) {\tiny 15};
+  \node[gnode, fill=nospFail] at (0.571,-0.000) {\tiny 16};
+  \node[gnode, fill=nospFail] at (1.714,-0.000) {\tiny 17};
+  \node[gnode, fill=nospFail] at (-7.429,-1.250) {\tiny 38};
+  \node[gnode, fill=nospFail] at (-6.286,-1.250) {\tiny 39};
+  \node[gnode, fill=nospFail] at (-5.143,-1.250) {\tiny 41};
+  \node[gnode, fill=nospFail] at (-4.000,-1.250) {\tiny 42};
+  \node[gnode, fill=nospRest] at (-2.857,-1.250) {\tiny 43};
+  \node[gnode, fill=nospWin] at (-1.714,-1.250) {\tiny 47};
+  \node[gnode, fill=nospFail] at (-0.571,-1.250) {\tiny 48};
+  \node[gnode, fill=nospFail] at (0.571,-1.250) {\tiny 49};
+  \node[gnode, fill=nospFail] at (1.714,-1.250) {\tiny 50};
+  \node[gnode, fill=nospFail] at (2.857,-1.250) {\tiny 54};
+  \node[gnode, fill=nospWin] at (4.000,-1.250) {\tiny 59};
+  \node[gnode, fill=nospFail] at (-1.143,-2.500) {\tiny 60};
+  \node[gnode, fill=nospWin] at (0.000,-2.500) {\tiny 61};
+  \node[gnode, fill=nospFail] at (5.143,-1.250) {\tiny 67};
+  \node[gnode, fill=nospFail] at (6.286,-1.250) {\tiny 68};
+  \node[gnode, fill=nospFail] at (7.429,-1.250) {\tiny 130};
+  \node[gnode, fill=nospFail] at (2.857,-0.000) {\tiny 156};
+  \node[gnode, fill=nospWin] at (1.143,-2.500) {\tiny 157};
+  \node[font=\scriptsize, anchor=west] at (-8.000,-3.400) {\textcolor{nospWin}{$\bullet$} win \quad \textcolor{nospFail}{$\bullet$} fail \quad \textcolor{nospRest}{$\bullet$} other};
+\end{tikzpicture}\end{center}
+
+\subsubsection{Model 1 on the high-depth-complexity mesh (10 ideas)}
+Idea 01's model moved to the mesh with the most measured per-view root-split headroom, then varied one setting at a time.
+
+Win 0, fail 8, other 2. Generations shown: 5.
+
+\begin{center}\begin{tikzpicture}[x=1cm,y=1cm]
+  \draw[gedge] (0.000,-0.000) -- (0.000,-1.250);
+  \draw[gedge] (0.000,-0.000) -- (-0.750,-2.500);
+  \draw[gedge] (0.000,-1.250) -- (-0.750,-2.500);
+  \draw[gedge] (0.000,-1.250) -- (0.750,-2.500);
+  \draw[gedge] (-0.750,-2.500) -- (-2.250,-3.750);
+  \draw[gedge] (0.750,-2.500) -- (-0.750,-3.750);
+  \draw[gedge] (0.750,-2.500) -- (0.750,-3.750);
+  \draw[gedge] (-0.750,-3.750) -- (-0.750,-5.000);
+  \draw[gedge] (0.750,-3.750) -- (0.750,-5.000);
+  \draw[gedge] (0.750,-2.500) -- (2.250,-3.750);
+  \node[gnode, fill=nospFail] at (0.000,-0.000) {\tiny 18};
+  \node[gnode, fill=nospFail] at (0.000,-1.250) {\tiny 19};
+  \node[gnode, fill=nospFail] at (-0.750,-2.500) {\tiny 20};
+  \node[gnode, fill=nospFail] at (0.750,-2.500) {\tiny 21};
+  \node[gnode, fill=nospFail] at (-2.250,-3.750) {\tiny 22};
+  \node[gnode, fill=nospRest] at (-0.750,-3.750) {\tiny 23};
+  \node[gnode, fill=nospRest] at (0.750,-3.750) {\tiny 24};
+  \node[gnode, fill=nospFail] at (-0.750,-5.000) {\tiny 63};
+  \node[gnode, fill=nospFail] at (0.750,-5.000) {\tiny 64};
+  \node[gnode, fill=nospFail] at (2.250,-3.750) {\tiny 129};
+  \node[font=\scriptsize, anchor=west] at (-8.000,-5.900) {\textcolor{nospWin}{$\bullet$} win \quad \textcolor{nospFail}{$\bullet$} fail \quad \textcolor{nospRest}{$\bullet$} other};
+\end{tikzpicture}\end{center}
+
+\subsubsection{Partitioner gradient and structure selection (39 ideas)}
+Which whole partitioning structure is cheapest per view or per cell, after the cost of switching is charged?
+
+Win 3, fail 22, other 14. Generations shown: 4.
+
+\begin{center}\begin{tikzpicture}[x=1cm,y=1cm]
+  \draw[gedge] (-5.778,-0.000) -- (-6.222,-1.250);
+  \draw[gedge] (-4.000,-0.000) -- (-5.333,-1.250);
+  \draw[gedge] (-4.000,-0.000) -- (-4.444,-1.250);
+  \draw[gedge] (5.778,-0.000) -- (0.000,-1.250);
+  \draw[gedge] (5.778,-0.000) -- (0.889,-1.250);
+  \draw[gedge] (5.778,-0.000) -- (1.778,-1.250);
+  \draw[gedge] (5.778,-0.000) -- (2.667,-1.250);
+  \draw[gedge] (1.778,-1.250) -- (0.889,-2.500);
+  \draw[gedge] (5.778,-0.000) -- (3.556,-1.250);
+  \draw[gedge] (5.778,-0.000) -- (0.000,-3.750);
+  \draw[gedge] (0.889,-2.500) -- (0.000,-3.750);
+  \draw[gedge] (5.778,-0.000) -- (4.444,-1.250);
+  \draw[gedge] (3.111,-0.000) -- (-1.778,-1.250);
+  \draw[gedge] (4.444,-1.250) -- (1.778,-2.500);
+  \draw[gedge] (5.778,-0.000) -- (5.333,-1.250);
+  \draw[gedge] (7.556,-0.000) -- (6.222,-1.250);
+  \draw[gedge] (2.222,-0.000) -- (0.000,-2.500);
+  \draw[gedge] (-4.444,-1.250) -- (0.000,-2.500);
+  \draw[gedge] (4.000,-0.000) -- (-0.889,-1.250);
+  \draw[gedge] (-3.111,-0.000) -- (-3.556,-1.250);
+  \draw[gedge] (-5.333,-1.250) -- (-1.778,-2.500);
+  \draw[gedge] (-4.444,-1.250) -- (-0.889,-2.500);
+  \draw[gedge] (2.222,-0.000) -- (-2.667,-1.250);
+  \node[gnode, fill=nospFail] at (-7.556,-0.000) {\tiny 10};
+  \node[gnode, fill=nospFail] at (-6.667,-0.000) {\tiny 11};
+  \node[gnode, fill=nospFail] at (-5.778,-0.000) {\tiny 12};
+  \node[gnode, fill=nospFail] at (-4.889,-0.000) {\tiny 13};
+  \node[gnode, fill=nospWin] at (-4.000,-0.000) {\tiny 14};
+  \node[gnode, fill=nospFail] at (-6.222,-1.250) {\tiny 25};
+  \node[gnode, fill=nospFail] at (-3.111,-0.000) {\tiny 40};
+  \node[gnode, fill=nospFail] at (-2.222,-0.000) {\tiny 44};
+  \node[gnode, fill=nospFail] at (-1.333,-0.000) {\tiny 45};
+  \node[gnode, fill=nospFail] at (-5.333,-1.250) {\tiny 46};
+  \node[gnode, fill=nospFail] at (-0.444,-0.000) {\tiny 51};
+  \node[gnode, fill=nospFail] at (0.444,-0.000) {\tiny 52};
+  \node[gnode, fill=nospFail] at (1.333,-0.000) {\tiny 55};
+  \node[gnode, fill=nospFail] at (-4.444,-1.250) {\tiny 65};
+  \node[gnode, fill=nospFail] at (2.222,-0.000) {\tiny 71};
+  \node[gnode, fill=nospRest] at (3.111,-0.000) {\tiny 72};
+  \node[gnode, fill=nospFail] at (4.000,-0.000) {\tiny 73};
+  \node[gnode, fill=nospFail] at (4.889,-0.000) {\tiny 74};
+  \node[gnode, fill=nospWin] at (5.778,-0.000) {\tiny 75};
+  \node[gnode, fill=nospFail] at (6.667,-0.000) {\tiny 76};
+  \node[gnode, fill=nospRest] at (0.000,-1.250) {\tiny 77};
+  \node[gnode, fill=nospFail] at (0.889,-1.250) {\tiny 78};
+  \node[gnode, fill=nospRest] at (1.778,-1.250) {\tiny 80};
+  \node[gnode, fill=nospWin] at (2.667,-1.250) {\tiny 81};
+  \node[gnode, fill=nospFail] at (0.889,-2.500) {\tiny 82};
+  \node[gnode, fill=nospRest] at (3.556,-1.250) {\tiny 83};
+  \node[gnode, fill=nospRest] at (0.000,-3.750) {\tiny 84};
+  \node[gnode, fill=nospRest] at (4.444,-1.250) {\tiny 85};
+  \node[gnode, fill=nospRest] at (-1.778,-1.250) {\tiny 86};
+  \node[gnode, fill=nospRest] at (7.556,-0.000) {\tiny 87};
+  \node[gnode, fill=nospFail] at (1.778,-2.500) {\tiny 88};
+  \node[gnode, fill=nospRest] at (5.333,-1.250) {\tiny 90};
+  \node[gnode, fill=nospRest] at (6.222,-1.250) {\tiny 92};
+  \node[gnode, fill=nospRest] at (0.000,-2.500) {\tiny 128};
+  \node[gnode, fill=nospRest] at (-0.889,-1.250) {\tiny 132};
+  \node[gnode, fill=nospFail] at (-3.556,-1.250) {\tiny 141};
+  \node[gnode, fill=nospRest] at (-1.778,-2.500) {\tiny 142};
+  \node[gnode, fill=nospRest] at (-0.889,-2.500) {\tiny 143};
+  \node[gnode, fill=nospFail] at (-2.667,-1.250) {\tiny 144};
+  \node[font=\scriptsize, anchor=west] at (-8.000,-4.650) {\textcolor{nospWin}{$\bullet$} win \quad \textcolor{nospFail}{$\bullet$} fail \quad \textcolor{nospRest}{$\bullet$} other};
+\end{tikzpicture}\end{center}
+
+\subsubsection{kNN and the onion (9 ideas)}
+Non-neural use of measured neighbours: as a planner, a validity signal, a labelling budget, a cross-mesh transfer, or a plane cache.
+
+Win 0, fail 7, other 2. Generations shown: 2.
+
+\begin{center}\begin{tikzpicture}[x=1cm,y=1cm]
+  \draw[gedge] (2.250,-0.000) -- (-1.500,-1.250);
+  \draw[gedge] (2.250,-0.000) -- (0.000,-1.250);
+  \draw[gedge] (2.250,-0.000) -- (1.500,-1.250);
+  \node[gnode, fill=nospFail] at (-3.750,-0.000) {\tiny 28};
+  \node[gnode, fill=nospFail] at (-2.250,-0.000) {\tiny 29};
+  \node[gnode, fill=nospFail] at (-0.750,-0.000) {\tiny 30};
+  \node[gnode, fill=nospFail] at (0.750,-0.000) {\tiny 31};
+  \node[gnode, fill=nospFail] at (2.250,-0.000) {\tiny 32};
+  \node[gnode, fill=nospFail] at (-1.500,-1.250) {\tiny 36};
+  \node[gnode, fill=nospFail] at (3.750,-0.000) {\tiny 70};
+  \node[gnode, fill=nospRest] at (0.000,-1.250) {\tiny 127};
+  \node[gnode, fill=nospRest] at (1.500,-1.250) {\tiny 131};
+  \node[font=\scriptsize, anchor=west] at (-8.000,-2.150) {\textcolor{nospWin}{$\bullet$} win \quad \textcolor{nospFail}{$\bullet$} fail \quad \textcolor{nospRest}{$\bullet$} other};
+\end{tikzpicture}\end{center}
+
+\subsubsection{Paths and scene-start buckets (6 ideas)}
+Cached sets of trees chosen along a known path or once at scene start, with little or no per-frame inference.
+
+Win 0, fail 5, other 1. Generations shown: 2.
+
+\begin{center}\begin{tikzpicture}[x=1cm,y=1cm]
+  \draw[gedge] (-0.750,-0.000) -- (0.750,-1.250);
+  \draw[gedge] (-2.250,-0.000) -- (-0.750,-1.250);
+  \node[gnode, fill=nospFail] at (-2.250,-0.000) {\tiny 26};
+  \node[gnode, fill=nospFail] at (-0.750,-0.000) {\tiny 34};
+  \node[gnode, fill=nospRest] at (0.750,-1.250) {\tiny 35};
+  \node[gnode, fill=nospFail] at (0.750,-0.000) {\tiny 37};
+  \node[gnode, fill=nospFail] at (-0.750,-1.250) {\tiny 53};
+  \node[gnode, fill=nospFail] at (2.250,-0.000) {\tiny 57};
+  \node[font=\scriptsize, anchor=west] at (-8.000,-2.150) {\textcolor{nospWin}{$\bullet$} win \quad \textcolor{nospFail}{$\bullet$} fail \quad \textcolor{nospRest}{$\bullet$} other};
+\end{tikzpicture}\end{center}
+
+\subsubsection{Occlusion and culling (71 ideas)}
+Skipping work behind visible content, with curved surfaces or a pose-to-depth-cutoff predictor.
+
+Win 14, fail 15, other 42. Generations shown: 8.
+
+\begin{center}\begin{tikzpicture}[x=1cm,y=1cm]
+  \draw[gedge] (-6.400,-0.000) -- (-2.880,-1.250);
+  \draw[gedge] (-2.880,-1.250) -- (-3.200,-2.500);
+  \draw[gedge] (-3.200,-2.500) -- (-4.160,-3.750);
+  \draw[gedge] (-5.760,-0.000) -- (-0.960,-1.250);
+  \draw[gedge] (-0.960,-1.250) -- (-1.280,-2.500);
+  \draw[gedge] (-2.880,-1.250) -- (-1.280,-2.500);
+  \draw[gedge] (-1.280,-2.500) -- (-1.600,-3.750);
+  \draw[gedge] (-1.280,-2.500) -- (-0.320,-3.750);
+  \draw[gedge] (-0.960,-1.250) -- (-0.320,-3.750);
+  \draw[gedge] (-6.400,-0.000) -- (-2.240,-1.250);
+  \draw[gedge] (-6.400,-0.000) -- (-1.600,-1.250);
+  \draw[gedge] (-3.200,-2.500) -- (-3.520,-3.750);
+  \draw[gedge] (-1.600,-1.250) -- (-0.640,-2.500);
+  \draw[gedge] (-3.520,-3.750) -- (-1.600,-5.000);
+  \draw[gedge] (-1.280,-2.500) -- (-0.960,-3.750);
+  \draw[gedge] (-2.240,-1.250) -- (-2.560,-2.500);
+  \draw[gedge] (-1.600,-1.250) -- (0.000,-2.500);
+  \draw[gedge] (-4.480,-0.000) -- (-0.320,-1.250);
+  \draw[gedge] (-2.240,-1.250) -- (-1.920,-2.500);
+  \draw[gedge] (-0.960,-3.750) -- (-0.960,-5.000);
+  \draw[gedge] (-1.600,-1.250) -- (0.640,-2.500);
+  \draw[gedge] (0.640,-2.500) -- (0.320,-3.750);
+  \draw[gedge] (-1.600,-1.250) -- (0.320,-3.750);
+  \draw[gedge] (0.320,-3.750) -- (-0.320,-5.000);
+  \draw[gedge] (-1.600,-1.250) -- (-0.320,-5.000);
+  \draw[gedge] (0.000,-0.000) -- (2.240,-1.250);
+  \draw[gedge] (-2.560,-0.000) -- (0.320,-1.250);
+  \draw[gedge] (-1.280,-0.000) -- (0.960,-1.250);
+  \draw[gedge] (-0.960,-3.750) -- (1.600,-5.000);
+  \draw[gedge] (5.760,-0.000) -- (1.600,-5.000);
+  \draw[gedge] (0.320,-1.250) -- (2.560,-2.500);
+  \draw[gedge] (0.000,-2.500) -- (0.960,-3.750);
+  \draw[gedge] (-1.920,-2.500) -- (0.960,-3.750);
+  \draw[gedge] (5.760,-0.000) -- (0.960,-3.750);
+  \draw[gedge] (-1.280,-0.000) -- (1.600,-1.250);
+  \draw[gedge] (0.320,-1.250) -- (2.880,-3.750);
+  \draw[gedge] (2.560,-2.500) -- (2.880,-3.750);
+  \draw[gedge] (-0.320,-1.250) -- (1.920,-2.500);
+  \draw[gedge] (-2.560,-2.500) -- (-2.880,-3.750);
+  \draw[gedge] (-1.920,-2.500) -- (-2.240,-3.750);
+  \draw[gedge] (1.920,-2.500) -- (4.160,-3.750);
+  \draw[gedge] (5.760,-0.000) -- (4.160,-3.750);
+  \draw[gedge] (0.960,-3.750) -- (0.320,-5.000);
+  \draw[gedge] (1.600,-5.000) -- (0.320,-6.250);
+  \draw[gedge] (0.960,-1.250) -- (3.200,-2.500);
+  \draw[gedge] (0.960,-3.750) -- (0.960,-5.000);
+  \draw[gedge] (2.560,-2.500) -- (3.520,-3.750);
+  \draw[gedge] (0.320,-5.000) -- (-0.320,-6.250);
+  \draw[gedge] (-0.960,-1.250) -- (1.280,-2.500);
+  \draw[gedge] (1.280,-2.500) -- (0.000,-7.500);
+  \draw[gedge] (0.960,-3.750) -- (0.000,-7.500);
+  \draw[gedge] (0.320,-5.000) -- (0.000,-7.500);
+  \draw[gedge] (-0.320,-6.250) -- (0.000,-7.500);
+  \draw[gedge] (1.280,-2.500) -- (1.600,-3.750);
+  \draw[gedge] (1.280,-2.500) -- (2.240,-3.750);
+  \draw[gedge] (0.000,-7.500) -- (0.320,-8.750);
+  \draw[gedge] (0.960,-3.750) -- (0.320,-8.750);
+  \draw[gedge] (1.280,-2.500) -- (0.320,-8.750);
+  \draw[gedge] (0.000,-7.500) -- (-0.320,-8.750);
+  \draw[gedge] (6.400,-0.000) -- (2.880,-1.250);
+  \node[gnode, fill=nospFail] at (-7.680,-0.000) {\tiny 27};
+  \node[gnode, fill=nospFail] at (-7.040,-0.000) {\tiny 33};
+  \node[gnode, fill=nospRest] at (-6.400,-0.000) {\tiny 79};
+  \node[gnode, fill=nospFail] at (-2.880,-1.250) {\tiny 89};
+  \node[gnode, fill=nospRest] at (-3.200,-2.500) {\tiny 91};
+  \node[gnode, fill=nospRest] at (-5.760,-0.000) {\tiny 93};
+  \node[gnode, fill=nospRest] at (-4.160,-3.750) {\tiny 94};
+  \node[gnode, fill=nospRest] at (-0.960,-1.250) {\tiny 95};
+  \node[gnode, fill=nospRest] at (-1.280,-2.500) {\tiny 96};
+  \node[gnode, fill=nospRest] at (-1.600,-3.750) {\tiny 97};
+  \node[gnode, fill=nospRest] at (-0.320,-3.750) {\tiny 98};
+  \node[gnode, fill=nospFail] at (-2.240,-1.250) {\tiny 99};
+  \node[gnode, fill=nospRest] at (-1.600,-1.250) {\tiny 100};
+  \node[gnode, fill=nospRest] at (-5.120,-0.000) {\tiny 101};
+  \node[gnode, fill=nospFail] at (-4.480,-0.000) {\tiny 102};
+  \node[gnode, fill=nospRest] at (-3.520,-3.750) {\tiny 103};
+  \node[gnode, fill=nospFail] at (-3.840,-0.000) {\tiny 104};
+  \node[gnode, fill=nospRest] at (-3.200,-0.000) {\tiny 105};
+  \node[gnode, fill=nospRest] at (-2.560,-0.000) {\tiny 106};
+  \node[gnode, fill=nospRest] at (-1.920,-0.000) {\tiny 107};
+  \node[gnode, fill=nospRest] at (-0.640,-2.500) {\tiny 108};
+  \node[gnode, fill=nospFail] at (-1.280,-0.000) {\tiny 109};
+  \node[gnode, fill=nospRest] at (-0.640,-0.000) {\tiny 110};
+  \node[gnode, fill=nospRest] at (0.000,-0.000) {\tiny 111};
+  \node[gnode, fill=nospFail] at (0.640,-0.000) {\tiny 112};
+  \node[gnode, fill=nospRest] at (1.280,-0.000) {\tiny 113};
+  \node[gnode, fill=nospRest] at (1.920,-0.000) {\tiny 114};
+  \node[gnode, fill=nospRest] at (-1.600,-5.000) {\tiny 115};
+  \node[gnode, fill=nospFail] at (2.560,-0.000) {\tiny 116};
+  \node[gnode, fill=nospRest] at (3.200,-0.000) {\tiny 117};
+  \node[gnode, fill=nospRest] at (3.840,-0.000) {\tiny 118};
+  \node[gnode, fill=nospRest] at (4.480,-0.000) {\tiny 119};
+  \node[gnode, fill=nospFail] at (5.120,-0.000) {\tiny 120};
+  \node[gnode, fill=nospFail] at (-0.960,-3.750) {\tiny 121};
+  \node[gnode, fill=nospFail] at (-2.560,-2.500) {\tiny 122};
+  \node[gnode, fill=nospRest] at (0.000,-2.500) {\tiny 123};
+  \node[gnode, fill=nospFail] at (-0.320,-1.250) {\tiny 124};
+  \node[gnode, fill=nospWin] at (-1.920,-2.500) {\tiny 125};
+  \node[gnode, fill=nospRest] at (-0.960,-5.000) {\tiny 126};
+  \node[gnode, fill=nospRest] at (0.640,-2.500) {\tiny 134};
+  \node[gnode, fill=nospRest] at (0.320,-3.750) {\tiny 135};
+  \node[gnode, fill=nospRest] at (-0.320,-5.000) {\tiny 136};
+  \node[gnode, fill=nospRest] at (2.240,-1.250) {\tiny 139};
+  \node[gnode, fill=nospRest] at (0.320,-1.250) {\tiny 140};
+  \node[gnode, fill=nospWin] at (5.760,-0.000) {\tiny 145};
+  \node[gnode, fill=nospWin] at (0.960,-1.250) {\tiny 146};
+  \node[gnode, fill=nospWin] at (1.600,-5.000) {\tiny 147};
+  \node[gnode, fill=nospRest] at (2.560,-2.500) {\tiny 148};
+  \node[gnode, fill=nospWin] at (0.960,-3.750) {\tiny 149};
+  \node[gnode, fill=nospRest] at (1.600,-1.250) {\tiny 150};
+  \node[gnode, fill=nospRest] at (2.880,-3.750) {\tiny 153};
+  \node[gnode, fill=nospRest] at (1.920,-2.500) {\tiny 154};
+  \node[gnode, fill=nospFail] at (-2.880,-3.750) {\tiny 155};
+  \node[gnode, fill=nospRest] at (-2.240,-3.750) {\tiny 158};
+  \node[gnode, fill=nospFail] at (4.160,-3.750) {\tiny 159};
+  \node[gnode, fill=nospWin] at (0.320,-5.000) {\tiny 160};
+  \node[gnode, fill=nospRest] at (0.320,-6.250) {\tiny 161};
+  \node[gnode, fill=nospWin] at (3.200,-2.500) {\tiny 162};
+  \node[gnode, fill=nospRest] at (0.960,-5.000) {\tiny 163};
+  \node[gnode, fill=nospWin] at (3.520,-3.750) {\tiny 164};
+  \node[gnode, fill=nospWin] at (-0.320,-6.250) {\tiny 165};
+  \node[gnode, fill=nospRest] at (1.280,-2.500) {\tiny 166};
+  \node[gnode, fill=nospRest] at (0.000,-7.500) {\tiny 167};
+  \node[gnode, fill=nospWin] at (1.600,-3.750) {\tiny 168};
+  \node[gnode, fill=nospWin] at (2.240,-3.750) {\tiny 169};
+  \node[gnode, fill=nospWin] at (0.320,-8.750) {\tiny 171};
+  \node[gnode, fill=nospRest] at (-0.320,-8.750) {\tiny 172};
+  \node[gnode, fill=nospRest] at (6.400,-0.000) {\tiny 173};
+  \node[gnode, fill=nospWin] at (2.880,-1.250) {\tiny 174};
+  \node[gnode, fill=nospWin] at (7.040,-0.000) {\tiny 175};
+  \node[gnode, fill=nospRest] at (7.680,-0.000) {\tiny 176};
+  \node[font=\scriptsize, anchor=west] at (-8.000,-9.650) {\textcolor{nospWin}{$\bullet$} win \quad \textcolor{nospFail}{$\bullet$} fail \quad \textcolor{nospRest}{$\bullet$} other};
+\end{tikzpicture}\end{center}
+
+\subsection{Counts by verdict}
+\label{sec:counts}
+
+How the counts were made. \emph{Win} is the catalog field \texttt{graduated} (24 ideas, all
+listed in \texttt{winning\_\allowbreak{}ideas/\allowbreak{}}). \emph{Fail} is the lineage status \texttt{FAIL} of a
+non-graduated idea (83). The other 64 ideas are split by their lineage status. The status is in
+\texttt{lineage.json} and was checked against the \texttt{verdict.json} file of each idea.
+
+\begin{center}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{6.2cm}Xr@{}}
+\toprule
+Verdict word (brief) & Lineage status and meaning & Ideas \\
+\midrule
+\verdictWin & graduated; PASS in the record & 24 \\
+\verdictFail & FAIL: the full run ran and failed its gate & 83 \\
+PASS, not graduated & PASS in the record, not in \texttt{winning\_\allowbreak{}ideas/\allowbreak{}} (waits for the owner or is frozen; the figure includes idea 167) & 30 \\
+\verdictInvalid & idea 167 only: its PASS is INVALID (decision 176), counted inside the PASS line above & 1 \\
+\verdictRest / \verdictNotRun & status \texttt{not run}: never run, or at rest by the owner (133, 143, 161) & 13 \\
+\verdictRest & status \texttt{BLOCKED}: stopped before a verdict by a guard or a review finding (for example idea 113: the budget guard stopped its schedule stage) & 16 \\
+\verdictRest & status \texttt{INCOMPLETE}: the flow ended before a gate decision & 5 \\
+\midrule
+Total & & 171 \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\noindent Cross-checks. The \texttt{verdict.json} files give 24 PASS graduated, 30 other PASS,
+83 FAIL, 19 INCOMPLETE and 15 with no file. The last two groups together (34) match the lineage
+statuses \texttt{BLOCKED} (16), \texttt{INCOMPLETE} (5) and \texttt{not run} (13). Idea 129 has a
+FAIL verdict file and is at rest by owner decision 138 (d); it is counted as FAIL.
+
+\noindent Failure classes. The catalog field \texttt{fail\_\allowbreak{}class} is set on 26 ideas: idea 11,
+model 6, measurement 4, implementation 3, gate rule 1 and invalid 1 (167). The other 145 ideas have
+no class. The classes are the owner's categories of decision 211.
+

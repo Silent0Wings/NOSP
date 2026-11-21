@@ -1,0 +1,78 @@
+\ideaheader{\detokenize{76_fair_knn_lookup}}{Idea 76: Fair nearest-neighbour lookup}{\verdictFail}{gradient}{table}{CPU}{speed (not shown)}{A nearest-neighbour lookup over cost vectors, averaged by distance and compared with the classifier, with no model.}
+
+\subsection*{Mechanism}
+A view is keyed by its unit direction plus beta times the log of its distance. The k nearest fit views (k between 1 and 15, set per mesh) each give their cost vector (cost divided by SAH). The vectors are averaged with weights 1 / (distance + eps), shrunk toward each plane's pooled constant by lam, and the plane with the lowest average wins.
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=7mm and 8mm]
+  \node[nosp/data] (in) {view key:\\direction + beta log r};
+  \node[nosp/cpu, right=of in] (nn) {k nearest fit views(brute force)};
+  \node[nosp/cpu, right=of nn] (av) {distance-weighted average\\+ shrink by lam};
+  \node[nosp/cpu, right=of av] (am) {argmin = plane};
+  \node[nosp/box, right=of am] (out) {cost vs\\SAH};
+  \draw[nosp/arrow] (in) -- (nn); \draw[nosp/arrow] (nn) -- (av);
+  \draw[nosp/arrow] (av) -- (am); \draw[nosp/arrow] (am) -- (out);
+\end{tikzpicture}
+\caption{Idea 76 at run time: one lookup per view, no model.}
+\end{figure}
+
+\subsection*{Visual}
+\begin{figure}[H]\centering
+\includegraphics[width=.7\linewidth]{doc/repport/diagrams/76_fair_knn_lookup.png}
+\caption{Repository diagram for idea 76.}
+\end{figure}
+
+\subsection*{Model}
+No model is trained. The lookup keeps all fit views (all non-cap views). Settings are picked on the inner cap from k in {1, 3, 5, 9, 15}, beta in {0.5, 1, 2, same shell}, and lam in {0, 0.5, 2, 8}. Each mesh gets its own settings (table below). Fit views: 1224 per mesh (decisions, item 117).
+
+\subsection*{Test gate}
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=6mm and 9mm]
+  \node[nosp/data] (a) {9 meshes};
+  \node[nosp/box, right=of a] (b) {cap\_holdout, pooled\\ratio + CI upper};
+  \node[nosp/box, right=of b] (c) {beats more than half\\of the panel};
+  \node[nosp/gate, right=of c] (g) {all three tests\\on every mesh?};
+  \node[nosp/fail, above right=3mm and 8mm of g] (f) {FAIL 8/9};
+  \draw[nosp/arrow] (a) -- (b); \draw[nosp/arrow] (b) -- (c); \draw[nosp/arrow] (c) -- (g);
+  \draw[nosp/arrow] (g) -- node[above, font=\scriptsize]{no} (f);
+\end{tikzpicture}
+\caption{Idea 76 gate: the same bar as idea 74.}
+\end{figure}
+Gate (owner, round 15, item 1): for every mesh, at least 8 meshes, on cap\_holdout: pooled cost / pooled default SAH cost $<$ 1, the upper end of its 95 \% CI $<$ 1, and below more than half of the panel. The arm is deterministic, so each mesh has one row.
+
+\subsection*{Results against the baselines}
+\begin{table}[H]\centering\small
+\begin{tabular}{@{}lllllll@{}}\toprule
+Mesh & k & beta & lam & Lookup / SAH & CI upper & Gate \\\midrule
+high\_depth\_complexity & 15 & 1 & 0.0 & 0.9694 & 0.9750 & pass \\
+elongated\_diagonal & 5 & 0.5 & 0.5 & 0.9950 & 0.9970 & pass \\
+ellipsoid\_cluster & 5 & 1 & 2.0 & 0.9547 & 0.9576 & pass \\
+curved\_torus & 1 & 0.5 & 2.0 & 1.0020 & 1.0052 & fail \\
+suzane\_lvl\_1 & 3 & 0.5 & 0.0 & 0.9477 & 0.9543 & pass \\
+bunny & 5 & 1 & 2.0 & 0.9949 & 0.9964 & pass \\
+dragon\_res4 & 3 & 1 & 2.0 & 0.9722 & 0.9779 & pass \\
+dragon\_res3 & 3 & 1 & 0.0 & 0.9868 & 0.9900 & pass \\
+crytek\_sponza & 1 & 0.5 & 0.0 & 0.9179 & 0.9213 & pass \\
+\bottomrule\end{tabular}
+\caption{Idea 76 on unseen directions, against SAH (= 1.00). Oracle on curved\_torus: 0.9959; best constant: 1.0001.}
+\end{table}
+
+\subsection*{Limits and disclaimer}
+\textbf{Verdict: FAIL 8/9.} Only curved\_torus fails: 0.20 \% over SAH, CI upper 0.52 \% over.
+\begin{itemize}[nosep]
+  \item Cause (decisions item 117): no headroom. The oracle room on that mesh is 0.41 \%, and there is no SAH fallback.
+  \item The curved\_torus ratio sits exactly on the post-hoc 1.002 margin that the owner later added (items 68 and 69). The margin form cannot decide the verdict alone.
+  \item It fails under both forms of the gate-v2 back-test (item 216).
+  \item Counted cost only. The lookup is brute force in NumPy and is not timed.
+\end{itemize}
+
+\subsection*{Cost}
+Full run (state file): tuning 9 s; scoring 81 s; total 90 s (about 1.5 min). Quick run: 16 s. No training.
+
+\subsection*{Sources}
+\begin{itemize}[nosep]
+  \src{.ignore/owner_decisions.md}{round 15, item 1 (gate); item 68 and 69 (post-hoc margin, 76 at 1.0020); item 117 (no\_headroom, 1224 fit views, no SAH fallback); item 216 (fails under both forms)}
+  \src{playground/_output/76_fair_knn_lookup/full/verdict.json}{verdict FAIL, passed 8 of 9}
+  \src{playground/_output/76_fair_knn_lookup/full/03_summary/gate_summary.md}{gate table with k, beta, lam, CI bounds; reported columns}
+  \src{playground/_output/76_fair_knn_lookup/full/state.json}{stage seconds}
+  \src{playground/76_fair_knn_lookup/README.md}{method and grids}
+\end{itemize}

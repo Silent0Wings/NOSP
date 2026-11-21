@@ -1,0 +1,76 @@
+\ideaheader{167\string_scene\string_visibility\string_caches}{Idea 167: Scene visibility caches (invalid)}{\verdictInvalid}{culling}{caching}{GPU}{speed}{Three visibility caches from winners 149, 160 and 165 in the scene harness. The first run was invalid because of a tool fault.}
+
+\subsection*{Mechanism}
+Each object decides its visible parts with the camera moved into its own frame. The networks and tables of idea 149 are shared and read only. A miss runs the network on the GPU.
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=4mm and 5mm]
+  \node[nosp/data, text width=2.9cm] (m0) {object in its own camera frame};
+  \node[nosp/gpu, text width=2.9cm, right=of m0] (m1) {cache: table (V3), onion (V2) or tuned onion};
+  \node[nosp/model, text width=2.9cm, right=of m1] (m2) {network on a miss};
+  \node[nosp/gpu, text width=2.9cm, right=of m2] (m3) {per-object cull pass and draw};
+  \draw[nosp/arrow] (m0) -- (m1);
+  \draw[nosp/arrow] (m1) -- (m2);
+  \draw[nosp/arrow] (m2) -- (m3);
+\end{tikzpicture}
+\caption{\texttt{167\_scene\_visibility\_caches} at run time (steps, not a measured timeline).}
+\end{figure}
+
+\subsection*{Visual}
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=4mm and 5mm]
+  \node[nosp/data, text width=2.9cm] (s0) {camera pose};
+  \node[nosp/cpu, text width=2.9cm, right=of s0] (s1) {list of parts or instances};
+  \node[nosp/gpu, text width=2.9cm, right=of s1] (s2) {parts kept for the view};
+  \draw[nosp/arrow] (s0) -- (s1);
+  \draw[nosp/arrow] (s1) -- (s2);
+\end{tikzpicture}
+\caption{Schematic: how \texttt{167\_scene\_visibility\_caches} picks its answer. No picture of this idea exists in the repository.}
+\end{figure}
+
+\subsection*{Model}
+The networks and tables of idea 149 are read, not retrained (catalog).
+
+\subsection*{Test gate}
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=5mm and 5mm]
+  \node[nosp/data, text width=2.9cm] (a) {draw everything; per-object frustum culling (baselines); three cache arms};
+  \node[nosp/cpu, text width=2.9cm, right=of a] (r) {3 scene sizes; walk-through and other paths; 3 seeds};
+  \node[nosp/box, text width=3.3cm, right=of r] (c) {each cache arm below both baselines at every size, CI upper below 1 (its gate, not used)};
+  \node[nosp/pass, text width=1.8cm, right=of c, yshift=6mm] (p) {PASS};
+  \node[nosp/fail, text width=1.8cm, right=of c, yshift=-6mm] (f) {FAIL};
+  \draw[nosp/arrow] (a) -- (r); \draw[nosp/arrow] (r) -- (c);
+  \draw[nosp/arrow] (c) -- (p); \draw[nosp/arrow] (c) -- (f);
+\end{tikzpicture}
+\caption{\texttt{167\string_scene\string_visibility\string_caches} test gate, as recorded.}
+\end{figure}
+Gate as declared (items 159 and 161 to 167): per arm, whole frame time below per-object frustum culling and below draw everything at every size. Its result is not used.
+
+\subsection*{Results against the baselines}
+\begin{table}[H]\centering\small
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{3.3cm}>{\raggedright\arraybackslash}p{2.7cm}>{\raggedright\arraybackslash}p{2.6cm}>{\raggedright\arraybackslash}p{2.5cm}>{\raggedright\arraybackslash}X@{}}
+\toprule
+Arm & Meshes & Training & Inference & Result \\
+\midrule
+Cache arms & 10, 40, 160 objects & idea 149 networks (read) & cache, network on miss & not used: the timing is invalid \\
+Baselines & 10, 40, 160 objects & none & none & unaffected by the fault (item 176) \\
+\bottomrule
+\end{tabularx}
+\caption{\texttt{167\_scene\_visibility\_caches} against its baselines.}
+\end{table}
+
+\subsection*{Limits and disclaimer}
+\begin{itemize}[nosep]
+  \item INVALID (item 176). The per-part cull pass did not bind the object own part table. Every cache arm built each object draw list from another mesh part table.
+  \item The self-checks could not see the fault, because they used one mesh. The winners 149, 160 and 165 are not affected (checked in their source).
+  \item The corrected tool is idea 171, with the same gate and the same networks (item 177). Idea 171 is a winner (item 182).
+  \item The reported hole figures are under audit and are not used here (items 174, 175).
+\end{itemize}
+
+\subsection*{Cost}
+The invalid full run took 12.4 minutes against an estimate of 25 (item 171). Its figures are not results.
+
+\subsection*{Sources}
+\begin{itemize}[nosep]
+  \src{doc/ideas/catalog.json}{idea 167 entry: INVALID note and gate note}
+  \src{.ignore/owner_decisions.md}{items 170, 171, 172, 176, 177}
+\end{itemize}

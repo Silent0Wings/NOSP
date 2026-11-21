@@ -1,0 +1,77 @@
+\ideaheader{159\string_part\string_lod\string_table}{Idea 159: Part level of detail from a table}{\verdictFail}{culling}{table}{GPU}{speed}{Part level of detail read from a table by camera region, with no network at run time.}
+
+\subsection*{Mechanism}
+A 108-row table is built ahead of time from fitted labels. Each row holds, per part, the finest level that any label pose asks for. A part that any training pose sees is never dropped. At run time a CPU lookup picks the row and the GPU draws its levels.
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=4mm and 5mm]
+  \node[nosp/data, text width=2.9cm] (m0) {camera pose};
+  \node[nosp/cpu, text width=2.9cm, right=of m0] (m1) {row lookup (36 directions by 3 distance bands)};
+  \node[nosp/cpu, text width=2.9cm, right=of m1] (m2) {level per part: full, half, a fifth, dropped};
+  \node[nosp/gpu, text width=2.9cm, right=of m2] (m3) {indirect draws of the row levels};
+  \draw[nosp/arrow] (m0) -- (m1);
+  \draw[nosp/arrow] (m1) -- (m2);
+  \draw[nosp/arrow] (m2) -- (m3);
+\end{tikzpicture}
+\caption{\texttt{159\_part\_lod\_table} at run time (steps, not a measured timeline).}
+\end{figure}
+
+\subsection*{Visual}
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=4mm and 5mm]
+  \node[nosp/data, text width=2.9cm] (s0) {camera pose};
+  \node[nosp/cpu, text width=2.9cm, right=of s0] (s1) {cell in a table};
+  \node[nosp/gpu, text width=2.9cm, right=of s1] (s2) {stored value used};
+  \draw[nosp/arrow] (s0) -- (s1);
+  \draw[nosp/arrow] (s1) -- (s2);
+\end{tikzpicture}
+\caption{Schematic: how \texttt{159\_part\_lod\_table} picks its answer. No picture of this idea exists in the repository.}
+\end{figure}
+
+\subsection*{Model}
+No network. The table of 108 rows is filled from the fitted labels of idea 154.
+
+\subsection*{Test gate}
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=5mm and 5mm]
+  \node[nosp/data, text width=2.9cm] (a) {whole mesh (reported); distance rule on the GPU (baseline); table arm; best-case labels (reported)};
+  \node[nosp/cpu, text width=2.9cm, right=of a] (r) {3 size tiers; held-out views including the top; 12 timing rounds (owner, item 159 e); 40 dB floor at most 10 \% of views};
+  \node[nosp/box, text width=3.3cm, right=of r] (c) {frame time below the distance rule at every size; worst of 3 seeds; CI upper below 1; at most 10 \% of views under 40 dB};
+  \node[nosp/pass, text width=1.8cm, right=of c, yshift=6mm] (p) {PASS};
+  \node[nosp/fail, text width=1.8cm, right=of c, yshift=-6mm] (f) {FAIL};
+  \draw[nosp/arrow] (a) -- (r); \draw[nosp/arrow] (r) -- (c);
+  \draw[nosp/arrow] (c) -- (p); \draw[nosp/arrow] (c) -- (f);
+\end{tikzpicture}
+\caption{\texttt{159\string_part\string_lod\string_table} test gate, as recorded.}
+\end{figure}
+Gate as declared (owner, items 138 and 159): frame time below the distance rule at every mesh size, worst of 3 seeds, CI upper below 1, and no more than 10 \% of views under the 40 dB floor.
+
+\subsection*{Results against the baselines}
+\begin{table}[H]\centering\small
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{3.3cm}>{\raggedright\arraybackslash}p{2.7cm}>{\raggedright\arraybackslash}p{2.6cm}>{\raggedright\arraybackslash}p{2.5cm}>{\raggedright\arraybackslash}X@{}}
+\toprule
+Arm & Meshes & Training & Inference & Result \\
+\midrule
+Best-case labels vs distance rule & T100k / T250k / T500k & labels & none & 0.7267 / 0.7848 / 0.8668 (27 \%, 22 \%, 13 \% faster) \\
+Share of best-case views under 40 dB & held-out views & labels & none & 25.5 \% / 55.1 \% / 46.6 \% (limit 10 \%); FAIL \\
+Indicative frame times, T100k\_1 (microseconds) & 1 mesh & none & none & whole mesh 21.6; distance rule 31.1; table 22.9 (not a verdict) \\
+\bottomrule
+\end{tabularx}
+\caption{\texttt{159\_part\_lod\_table} against its baselines.}
+\end{table}
+
+\subsection*{Limits and disclaimer}
+\begin{itemize}[nosep]
+  \item Fails on picture quality before the timing. Even the best possible labels leave too many views under the floor (item 161).
+  \item The table draws 72 \% fewer triangles than the whole mesh, but the draw gets only about 2 us cheaper. The 3.3 us GPU pass that picks the draws eats that gain (item 163).
+  \item Even the best case is at most 11 \% faster than the whole mesh (item 163).
+  \item Fail class: idea (catalog). The run stopped early by its own guard.
+\end{itemize}
+
+\subsection*{Cost}
+Stopped after 82 minutes against an estimate of 175 minutes (item 162). The planned full run was about 4.8 h at 20 rounds, or about 2.7 h at 10 rounds (catalog).
+
+\subsection*{Sources}
+\begin{itemize}[nosep]
+  \src{doc/ideas/catalog.json}{idea 159 entry: gate note, fail class, timing plan}
+  \src{.ignore/owner_decisions.md}{items 138 (f), 159 (e), 161, 162, 163}
+\end{itemize}

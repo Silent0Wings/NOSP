@@ -1,0 +1,78 @@
+\ideaheader{141\string_selection\string_calibrated\string_fallback}{Idea 141: Per-view structure selection with calibrated fallback}{\verdictFail}{gradient}{mix}{CPU}{speed}{Chooses an acceleration structure per view, with a fallback to the best single structure and the decision time counted.}
+
+\subsection*{Mechanism}
+Idea 40 picked a structure per view with a kNN fallback. This variant calibrates when the selector may serve. Otherwise it falls back to the best single structure of the training views. The decision is timed natively in C++.
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=4mm and 5mm]
+  \node[nosp/data, text width=2.9cm] (m0) {camera view};
+  \node[nosp/model, text width=2.9cm, right=of m0] (m1) {selector picks a structure, or falls back};
+  \node[nosp/cpu, text width=2.9cm, right=of m1] (m2) {walk with the chosen structure};
+  \node[nosp/gpu, text width=2.9cm, right=of m2] (m3) {draw};
+  \draw[nosp/arrow] (m0) -- (m1);
+  \draw[nosp/arrow] (m1) -- (m2);
+  \draw[nosp/arrow] (m2) -- (m3);
+\end{tikzpicture}
+\caption{\texttt{141\_selection\_calibrated\_fallback} at run time (steps, not a measured timeline).}
+\end{figure}
+
+\subsection*{Visual}
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=4mm and 5mm]
+  \node[nosp/data, text width=2.9cm] (s0) {camera direction};
+  \node[nosp/cpu, text width=2.9cm, right=of s0] (s1) {direction cell};
+  \node[nosp/gpu, text width=2.9cm, right=of s1] (s2) {structure or answer stored for it};
+  \draw[nosp/arrow] (s0) -- (s1);
+  \draw[nosp/arrow] (s1) -- (s2);
+\end{tikzpicture}
+\caption{Schematic: how \texttt{141\_selection\_calibrated\_fallback} picks its answer. No picture of this idea exists in the repository.}
+\end{figure}
+
+\subsection*{Model}
+The selector is idea 46's, trained with a regret loss; this idea reuses it. Training details are in idea 46. The fallback is the best single structure of the training views.
+
+\subsection*{Test gate}
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=5mm and 5mm]
+  \node[nosp/data, text width=2.9cm] (a) {best single structure of the training views (reference); selector with fallback};
+  \node[nosp/cpu, text width=2.9cm, right=of a] (r) {6 units: 3 seeds by 2 splits (interleaved and cap holdout); held-out views};
+  \node[nosp/box, text width=3.3cm, right=of r] (c) {for every seed and split: excess over the best single structure at most 0, and excess over the selector at most 0};
+  \node[nosp/pass, text width=1.8cm, right=of c, yshift=6mm] (p) {PASS};
+  \node[nosp/fail, text width=1.8cm, right=of c, yshift=-6mm] (f) {FAIL};
+  \draw[nosp/arrow] (a) -- (r); \draw[nosp/arrow] (r) -- (c);
+  \draw[nosp/arrow] (c) -- (p); \draw[nosp/arrow] (c) -- (f);
+\end{tikzpicture}
+\caption{\texttt{141\string_selection\string_calibrated\string_fallback} test gate, as recorded.}
+\end{figure}
+Gate as recorded (owner, item 64): on every seed and split, the excess over the best single structure is at most 0 and the excess over the selector is at most 0.
+
+\subsection*{Results against the baselines}
+\begin{table}[H]\centering\small
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{3.3cm}>{\raggedright\arraybackslash}p{2.7cm}>{\raggedright\arraybackslash}p{2.6cm}>{\raggedright\arraybackslash}p{2.5cm}>{\raggedright\arraybackslash}X@{}}
+\toprule
+Arm & Meshes & Training & Inference & Result \\
+\midrule
+Selector with fallback, 6 units & 6 units & idea 46 selector & selector or fallback & 4 of 6 pass; FAIL \\
+Ratio to best single, interleaved, seed 1337 & 1 unit & idea 46 selector & selector & 0.9435 (counted) \\
+Cap holdout, seed 1337 & 1 unit & idea 46 selector & selector & 1.00684 against limit 1.005; fails \\
+Cap holdout, seed 7 & 1 unit & idea 46 selector & selector & 1.00050 against limit 1.0; fails \\
+\bottomrule
+\end{tabularx}
+\caption{\texttt{141\_selection\_calibrated\_fallback} against its baselines.}
+\end{table}
+
+\subsection*{Limits and disclaimer}
+\begin{itemize}[nosep]
+  \item The counted gain (about 5.7 \%) was about 0.2 \% in time when priced with idea 55 per-structure times (item 80).
+  \item The fallback floor (uniform grid) was 16.4 \% worse than tinybvh on the cap view set, so it is unsafe (item 80).
+  \item Fail class: idea. There is no room in time even if built perfectly (catalog). The structure family was rested on 2026-11-18 (item 138).
+\end{itemize}
+
+\subsection*{Cost}
+Full run. The run time is \notrecorded.
+
+\subsection*{Sources}
+\begin{itemize}[nosep]
+  \src{doc/ideas/catalog.json}{idea 141 entry: fail class idea, gate note}
+  \src{.ignore/owner_decisions.md}{items 64, 78, 80, 138}
+  \src{playground/141_selection_calibrated_fallback/README.md}{idea card}
+\end{itemize}

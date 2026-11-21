@@ -1,0 +1,75 @@
+\ideaheader{153\string_tiled\string_lights\string_gpu\string_network}{Idea 153: Tiled light lists with a GPU network}{\verdictRest}{culling}{inference}{GPU}{speed}{Tiled light lists from a network run on the GPU in one compute pass for all tiles; the lists stay on the GPU.}
+
+\subsection*{Mechanism}
+Per-tile light lists are predicted by a network in one compute pass, with the 256 tiles as one batch. A pre-check stops the flow before training when the room is under 2 \%.
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=4mm and 5mm]
+  \node[nosp/data, text width=2.9cm] (m0) {light set};
+  \node[nosp/model, text width=2.9cm, right=of m0] (m1) {compute pass: network predicts lights for 256 tiles};
+  \node[nosp/gpu, text width=2.9cm, right=of m1] (m2) {lists stay on the GPU};
+  \node[nosp/gpu, text width=2.9cm, right=of m2] (m3) {lit draw};
+  \draw[nosp/arrow] (m0) -- (m1);
+  \draw[nosp/arrow] (m1) -- (m2);
+  \draw[nosp/arrow] (m2) -- (m3);
+\end{tikzpicture}
+\caption{\texttt{153\_tiled\_lights\_gpu\_network} at run time (steps, not a measured timeline).}
+\end{figure}
+
+\subsection*{Visual}
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=4mm and 5mm]
+  \node[nosp/data, text width=2.9cm] (s0) {camera pose};
+  \node[nosp/cpu, text width=2.9cm, right=of s0] (s1) {list of parts or instances};
+  \node[nosp/gpu, text width=2.9cm, right=of s1] (s2) {parts kept for the view};
+  \draw[nosp/arrow] (s0) -- (s1);
+  \draw[nosp/arrow] (s1) -- (s2);
+\end{tikzpicture}
+\caption{Schematic: how \texttt{153\_tiled\_lights\_gpu\_network} picks its answer. No picture of this idea exists in the repository.}
+\end{figure}
+
+\subsection*{Model}
+A per-tile light network. Its size is \notrecorded in the record. Pre-check: about 1.10 million multiply-adds per frame, against 0.39 million for the exact test and 13 thousand for the binned one (catalog).
+
+\subsection*{Test gate}
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=5mm and 5mm]
+  \node[nosp/data, text width=2.9cm] (a) {exact tile-light test on the GPU (baseline); binned assignment (idea 148) on the GPU (baseline); network arm};
+  \node[nosp/cpu, text width=2.9cm, right=of a] (r) {per tier; 3 seeds; pre-check first};
+  \node[nosp/box, text width=3.3cm, right=of r] (c) {whole wall time of the network arm below both GPU baselines, CI upper below 1 (proposed gate)};
+  \node[nosp/pass, text width=1.8cm, right=of c, yshift=6mm] (p) {PASS};
+  \node[nosp/fail, text width=1.8cm, right=of c, yshift=-6mm] (f) {FAIL};
+  \draw[nosp/arrow] (a) -- (r); \draw[nosp/arrow] (r) -- (c);
+  \draw[nosp/arrow] (c) -- (p); \draw[nosp/arrow] (c) -- (f);
+\end{tikzpicture}
+\caption{\texttt{153\string_tiled\string_lights\string_gpu\string_network} test gate, as recorded.}
+\end{figure}
+Gate as proposed (owner to confirm): per tier, the network arm whole wall time, worst of 3 seeds, is below both the binned GPU pass and the exact GPU pass, with CI upper below 1.
+
+\subsection*{Results against the baselines}
+\begin{table}[H]\centering\small
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{3.3cm}>{\raggedright\arraybackslash}p{2.7cm}>{\raggedright\arraybackslash}p{2.6cm}>{\raggedright\arraybackslash}p{2.5cm}>{\raggedright\arraybackslash}X@{}}
+\toprule
+Arm & Meshes & Training & Inference & Result \\
+\midrule
+Network arm & pre-check only & not trained & GPU compute & no run \\
+Exact test, per frame & pre-check & none & arithmetic & 0.39 million multiply-adds \\
+Binned assignment, per frame & pre-check & none & arithmetic & 13 thousand multiply-adds \\
+\bottomrule
+\end{tabularx}
+\caption{\texttt{153\_tiled\_lights\_gpu\_network} against its baselines.}
+\end{table}
+
+\subsection*{Limits and disclaimer}
+\begin{itemize}[nosep]
+  \item No room. The network needs about 2.8 times the exact test work on the GPU and about 84 times the binned baseline work (item 125).
+  \item AT REST, with no variants (item 125). Idea 148 is the form that runs.
+\end{itemize}
+
+\subsection*{Cost}
+Pre-check only. No run time.
+
+\subsection*{Sources}
+\begin{itemize}[nosep]
+  \src{doc/ideas/catalog.json}{idea 153 entry: gate note, room note}
+  \src{.ignore/owner_decisions.md}{items 125 (a), 129 (c)}
+\end{itemize}

@@ -1,0 +1,60 @@
+\ideaheader{13\_partitioner\_gradient\_algorithm\_depth}{Idea 13: Partitioner gradient: algorithm and depth}{\verdictFail}{gradient}{inference}{CPU}{speed}{A second phase that would predict the best pair of structure type and build depth for each view.}
+
+\subsection*{Mechanism}
+Phase 1 keeps each structure at one build depth. Phase 2 would label the pair (structure, depth) per view, and a model would pick that pair at run time. The run stopped at a pre-check (Gate D) that asks whether depth matters at all. The model and the pair switching were never built.
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=6mm and 9mm]
+  \node[nosp/data] (in) {camera pose};
+  \node[nosp/model, right=of in] (net) {predict (structure, depth) (not built)};
+  \node[nosp/cpu, right=of net] (s) {build and trace the pair};
+  \node[nosp/box, right=of s] (out) {realized cost};
+  \draw[nosp/arrow] (in) -- (net); \draw[nosp/arrow] (net) -- (s); \draw[nosp/arrow] (s) -- (out);
+\end{tikzpicture}
+\caption{13 at run time, as designed.}
+\end{figure}
+
+\subsection*{Visual}
+\begin{figure}[H]\centering
+\includegraphics[width=.42\linewidth]{doc/repport/diagrams/13_partitioner_gradient_algorithm_depth.png}
+\caption{Picture from the repository: idea 13 (partitioner gradient, algorithm and depth).}
+\end{figure}
+
+\subsection*{Model}
+No model is trained. Gate D stops the flow before training, as designed: the fixed best rungs per structure are enough when depth does not gain 1 \%.
+
+\subsection*{Test gate}
+Gate D (pre-check): depth is worth learning only if 1 - C(a)/C(b) is at least 1 \% on at least 2 depth levels of a workload. The phase-2 gate (Model 5, at least 0.5 \% below two baselines on every seed and split) was declared but not reached.
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=5mm and 7mm]
+  \node[nosp/data] (a) {2 workloads, 6 levels};
+  \node[nosp/cpu, right=of a] (b) {gain per level};
+  \node[nosp/box, right=of b] (c) {$\geq$ 2 levels at 1 \%};
+  \node[nosp/fail, right=of c] (d) {FAIL: ray 0 of 6, cull 1 of 6};
+  \draw[nosp/arrow] (a) -- (b); \draw[nosp/arrow] (b) -- (c); \draw[nosp/arrow] (c) -- (d);
+\end{tikzpicture}
+\caption{13 gate D.}
+\end{figure}
+
+\subsection*{Results against the baselines}
+\begin{table}[H]\centering\small
+\begin{tabularx}{\linewidth}{@{}p{3.6cm}p{2.6cm}p{2.4cm}p{2.4cm}X@{}}\toprule
+Arm & Meshes & Training & Inference & Result \\\midrule
+Ray traversal, best fixed rungs vs SAH & bunny, 6 levels & none & none & 0.000 \%; 0 of 6 levels reach 1 \% \\
+Frustum culling, best fixed rungs vs SAH & bunny, 6 levels & none & none & 23.46 \%; 1 of 6 levels reach 1 \% (best 6.35 \%, pooled 1.06 \%) \\
+Pair oracle vs SAH, frustum culling & bunny, 6 levels & none & none & 24.27 \% (not a model: the ceiling) \\\bottomrule
+\end{tabularx}
+\caption{13 against its baselines (full run, 2026-11-05).}
+\end{table}
+
+\subsection*{Limits and disclaimer}
+For ray traversal, depth gains nothing. For culling, depth gains about 1 \% pooled, and the best fixed rungs already get most of the pair oracle's gain. The boundary rule would need a ladder the tool cannot extend, so the flow cannot be finished as planned. The gate was written by an agent and accepted by the owner. The quick run ended INCOMPLETE for the boundary reason.
+
+\subsection*{Cost}
+Pair collection and Gate D: about 3 minutes on 16 threads (README). Training: none.
+
+\subsection*{Sources}
+\begin{itemize}[nosep]
+  \src{playground/_output/13_partitioner_gradient_algorithm_depth/full/verdict.json}{FAIL (stopped at Gate D); the per-workload numbers}
+  \src{playground/13_partitioner_gradient_algorithm_depth/README.md}{gate text, Gate D rules, unbuilt stages, run time}
+  \src{playground/_output/13_partitioner_gradient_algorithm_depth/quick/verdict.json}{quick INCOMPLETE (boundary rule; smoke only)}
+\end{itemize}

@@ -1,0 +1,67 @@
+\ideaheader{\detokenize{82_root_bvh_time_robust}}{Idea 82: Root BVH timing under other seeds and ray counts}{\verdictFail\ (17 of 20 configurations)}{gradient}{measurement}{CPU}{speed}{Idea 80's timing is repeated under other arm orders and at 32 and 128 rays per side, to see whether the result depends on one seed or one ray count.}
+
+\subsection*{Mechanism}
+The same per-view pick as idea 80 (a k-nearest-neighbour lookup over 153 joined trees, with plain bvh-index as fallback) is timed in shuffled arm orders. Three extra order seeds run at 64 rays per side, and one seed runs at 32 and at 128 rays per side. Each configuration is scored against the default SAH tree and plain bvh-index.
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=6mm and 9mm]
+  \node[nosp/data] (cfg) {20 configurations};
+  \node[nosp/cpu, right=of cfg] (order) {shuffled arm order (seeds)};
+  \node[nosp/cpu, right=of order] (rays) {rays per side: 32, 64, 128};
+  \node[nosp/gate, right=of rays] (score) {score vs SAH and plain};
+  \draw[nosp/arrow] (cfg) -- (order); \draw[nosp/arrow] (order) -- (rays); \draw[nosp/arrow] (rays) -- (score);
+\end{tikzpicture}
+\caption{Schematic: the sweep of idea 82 (order seeds and ray densities).}
+\end{figure}
+
+\subsection*{Visual}
+No picture of this idea exists in \texttt{doc/repport/diagrams/}. The schematic above is the only figure.
+
+\subsection*{Model}
+No neural network. The same k-nearest-neighbour lookup as idea 80, picks taken from 64-ray costs at every density. Training: none. Device: CPU.
+
+\subsection*{Test gate}
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=6mm and 8mm]
+  \node[nosp/data] (u) {20 units};
+  \node[nosp/cpu, right=of u] (aa) {A/A control in each unit};
+  \node[nosp/gate, right=of aa] (g) {ratio and CI upper $<$ 1 vs SAH and plain};
+  \node[nosp/pass, right=of g] (p) {17 pass};
+  \node[nosp/fail, below=of p] (f) {3 fail (all at 32 rays)};
+  \draw[nosp/arrow] (u) -- (aa); \draw[nosp/arrow] (aa) -- (g); \draw[nosp/arrow] (g) -- (p); \draw[nosp/arrow] (g) -- (f);
+\end{tikzpicture}
+\caption{Idea 82's gate: every configuration must pass; three did not.}
+\end{figure}
+Gate, as recorded in \texttt{verdict.json}: for every one of the 20 configurations, the pick over the default SAH tree and over plain bvh-index is below 1 with the upper end of its 95 \% CI below 1; the A/A control must hold in every configuration.
+
+\subsection*{Results against the baselines}
+\begin{table}[H]\centering\small
+\begin{tabular}{@{}lllll@{}}\toprule
+Configuration & Pick / SAH (CI upper) & Pick / plain (CI upper) & A/A half-width & Result \\\midrule
+bunny, 32 rays & 0.999 (1.002) & 0.985 (0.989) & 0.110 \% & FAIL \\
+dragon\_res4, 32 rays & 0.997 (1.001) & 0.991 (0.994) & 0.124 \% & FAIL \\
+dragon\_res3, 32 rays & 1.000 (1.004) & 0.999 (1.002) & 0.223 \% & FAIL \\
+bunny, 128 rays & 0.978 (0.979) & 0.982 (0.986) & 0.132 \% & pass \\
+crytek\_sponza, 32 rays & 0.815 (0.819) & 0.965 (0.969) & 0.085 \% & pass \\
+\bottomrule\end{tabular}
+\caption{Idea 82, selected rows of 20. The failing rows are the 32-ray runs, where the pick is no faster than the SAH tree within the CI.}
+\end{table}
+
+\subsection*{Limits and disclaimer}
+\begin{itemize}[nosep]
+  \item FAIL 17/20. The gate is every configuration, and three 32-ray configurations miss it. The verdict stands, whatever idea 84 later found (owner, round 23, item 4).
+  \item At 64 and 128 rays and under all three other order seeds, the pick stays about 2 \% to 19 \% faster than SAH.
+  \item Idea 84 reran the 32-ray case with every tree timed as two copies and passed; its own result does not change idea 82's verdict.
+  \item Single thread, one laptop; traversal time only.
+\end{itemize}
+
+\subsection*{Cost}
+Full run: about 24 minutes (23:21 to 23:45 local, README). Quick run: one unit, not a verdict. Time to train: none.
+
+\subsection*{Sources}
+\begin{itemize}[nosep]
+  \src{.ignore/owner_decisions.md}{round 21 items 1 and 2 (sweep gate of idea 82), round 23 items 4 and 5 (FAIL 17/20 stands)}
+  \src{playground/_output/82_root_bvh_time_robust/full/verdict.json}{FAIL, 17 of 20, exit 4}
+  \src{playground/_output/82_root_bvh_time_robust/full/05_summary/gate_summary.md}{the 20-row table of ratios, CI uppers, A/A half-widths and the counted pick}
+  \src{playground/82_root_bvh_time_robust/README.md}{status FAIL 17/20, run window 23:21 to 23:45 local}
+  \src{doc/ideas/catalog.json}{family gradient}
+\end{itemize}

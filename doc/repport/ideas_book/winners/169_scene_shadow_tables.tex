@@ -1,0 +1,97 @@
+\ideaheader{\detokenize{169_scene_shadow_tables}}{Idea 169: Scene shadow tables for one fixed sun}{\verdictWin}{Culling (shadow casters in a scene)}{table}{CPU+GPU}{speed}{Each object draws into the sun's shadow map only the groups its stored row lists for the sun's direction, in the object's own frame. The sun is fixed; a moving sun is reported only.}
+
+
+
+
+
+\paragraph{Ancestry.} Main line, from the root: 79 (view culled imposter buckets) $\to$ 87 (gpu draw culled buckets) $\to$ 92 (gpu draw batched) $\to$ 93 (pooled gpu draw) $\to$ 95 (occlusion mesh size tiers) $\to$ 166 (real scene harness) $\to$ this idea. Also builds on: \textbf{146} (shadow caster table frustum, \textbf{winner}), \textbf{162} (shadow caster table tuned baseline, \textbf{winner}). \textit{(from \texttt{doc/ideas/lineage.json})}
+
+\subsection*{Mechanism}
+The scene holds 10, 40 or 160 objects. Each object looks up its row for the sun's direction, written in the object's own mesh frame, and draws only the casters that row keeps into the sun's depth-only shadow map (4096 texels, orthographic over the scene box, back-face culling on). Every decision is inside the timed number: the host lookup and the hand-off of the draw commands, plus the GPU pass.
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=5mm and 7mm]
+  \node[nosp/data, text width=2.4cm] (a) {sun direction};
+  \node[nosp/cpu, right=of a, text width=3.0cm] (b) {per object: sun direction in its frame, row lookup};
+  \node[nosp/cpu, right=of b, text width=2.4cm] (c) {hand-off of draw commands};
+  \node[nosp/gpu, right=of c, text width=2.8cm] (d) {depth-only pass into the 4096 shadow map};
+  \draw[nosp/arrow] (a) -- (b); \draw[nosp/arrow] (b) -- (c); \draw[nosp/arrow] (c) -- (d);
+\end{tikzpicture}
+\caption{169 at run time: the shadow pass only, with each object's decision counted.}
+\end{figure}
+
+\subsection*{Visual}
+\begin{figure}[H]\centering
+\begin{tikzpicture}[scale=.8]
+  \draw[nospRest, thick] (0,0) rectangle (3,1.2);
+  \fill[nospData!25] (0.3,0.3) rectangle (1.2,0.9);
+  \fill[nospData!25] (1.5,0.3) rectangle (2.7,0.9);
+  \draw[nosp/arrow, nospGpu] (-1.5,2.4) -- (0.6,1.4);
+  \node[anchor=west] at (-1.4,2.7) {\small sun};
+  \node[nosp/box, anchor=west, text width=3.4cm] at (3.6,0.6) {the object's shadow on the ground (dark area), cast only by the kept parts};
+\end{tikzpicture}
+\caption{Schematic: one object under a far sun. Its row keeps only the parts that can cast shadow in that direction.}
+\end{figure}
+
+\subsection*{Model}
+No model is trained. Each mesh has one stored shadow table (\texttt{X169SUN1}): 16 x 16 octahedral cells of the sun direction in the mesh frame, with 6 x 6 sub-samples per cell and one cell of margin. The nine tables were filled on the GPU, untimed, and are pinned by hash. The tables come from idea 146/162's approach, refilled for a far sun. Shadow map: 4096 texels. Three seeded suns (seeds 1337, 2024 and 7). The tables are valid for a far sun over the scene, not for a near light.
+
+\subsection*{Test gate}
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=4mm and 6mm]
+  \node[nosp/data, text width=9cm] (arms) {Arms: t\_sun (table, gated); tuned per-group light-frustum test (baseline); draw all casters (baseline); A/A twin of the tuned test};
+  \node[nosp/gpu, below=of arms, text width=9cm] (runs) {Measured runs: one fixed sun per seed (3 suns), 10, 40 and 160 objects, timed rounds, walk-through mix};
+  \node[nosp/model, below=of runs, text width=9cm] (crit) {Criteria per size: median and 95 \% CI upper of the shadow pass against each baseline, worst of the 3 suns};
+  \node[nosp/gate, below=of crit, text width=3.2cm] (gate) {Gate};
+  \node[nosp/pass, below left=6mm and 12mm of gate, text width=2.4cm] (pass) {PASS};
+  \node[nosp/fail, below right=6mm and 12mm of gate, text width=2.4cm] (fail) {FAIL};
+  \draw[nosp/arrow] (arms) -- (runs); \draw[nosp/arrow] (runs) -- (crit); \draw[nosp/arrow] (crit) -- (gate);
+  \draw[nosp/arrow] (gate) -- (pass); \draw[nosp/arrow] (gate) -- (fail);
+\end{tikzpicture}
+\caption{169 gate. Recorded: med\_shadow\_all $<$ 1, hi\_shadow\_all $<$ 1, med\_grp\_frustum\_tuned $<$ 1, hi\_grp\_frustum\_tuned $<$ 1 at every size (3 of 3). Wrongly dropped casters are reported only.}
+\end{figure}
+
+\subsection*{Results against the baselines}
+Gate result: PASS 3 of 3 sizes (repeat full run, 2026-11-19, hardware record VALID). Shadow pass per frame, microseconds, at the worst sun:
+\begin{table}[H]\centering\small
+\begin{tabular}{@{}lccc@{}}\toprule
+Arm & 10 objects & 40 objects & 160 objects \\\midrule
+Draw all casters (baseline) & 309 & 1,256 & 5,225 \\
+Tuned per-group test (baseline) & 390 & 1,587 & 6,608 \\
+t\_sun, stored table (winner) & 218 & 911 & 3,798 \\
+\bottomrule\end{tabular}
+\caption{169 frame times, shadow pass. Training: none. Inference: none (no network).}
+\end{table}
+\begin{table}[H]\centering\small
+\begin{tabular}{@{}lp{7cm}@{}}\toprule
+Measure & Result \\\midrule
+t\_sun vs draw all casters & 27 to 29\,\% faster at 10, 40 and 160 objects \\
+t\_sun vs tuned per-group test & 42 to 43\,\% faster at 10, 40 and 160 objects \\
+Median ratios, earlier full PASS run (item 197; S10 / S40) &0.7148 / 0.7330 vs draw all; 0.5667 / 0.5802 vs tuned \\
+Dropped casters that were needed & 0 (0.0011\,\% at 160 objects, reported) \\
+Triangles drawn by the table arm & 65 to 66\,\% of all \\
+Moving sun (0.1 and 1.0 degrees per frame, reported) & beats both baselines in all six cells, by about 27 to 29\,\% and 42 to 44\,\% \\
+A/A control & within 0.18\,\% of 1 at every size; half-width at most 0.34\,\% \\
+\bottomrule\end{tabular}
+\caption{169 figures, as recorded.}
+\end{table}
+
+\subsection*{Limits and disclaimer}
+\begin{itemize}
+  \item With a fixed sun an object's row never changes between frames. So the gated arm is one stored list of casters per object. The lookup only does work in the moving-sun rows, which are reported only.
+  \item The tuned per-group test is the weaker baseline: it is 26\,\% slower than drawing every caster, because a sun that covers the scene keeps every group. The binding comparison is against draw all casters (27 to 29\,\%).
+  \item The gain is what a per-object list saves in the shadow pass. A renderer that already culls shadow casters by another exact method is not measured.
+  \item Only one scene and one sun direction set (three seeded suns). Near lights are not covered by these tables.
+  \item The first full run (22:52, INCOMPLETE: a sample of 8 frames at 160 objects) was replaced by the repeat run. Its reading is item 196.
+\end{itemize}
+
+\subsection*{Cost}
+Time to run: repeat full run 7.9 minutes, against a written estimate of 15 minutes (item 198). Quick run: \notrecorded. Time to fill the nine sun tables: 47 minutes in total on the GPU, untimed (item 191). Time to train: none.
+
+\subsection*{Sources}
+\begin{itemize}[nosep]
+  \src{.ignore/owner_decisions.md}{items 159 (o), 184 (2) (one fixed sun gated, a moving sun reported), 187 (the stored tables are not valid for a far sun; owner: refill for a sun; tuned per-group test as the strongest baseline), 191 (sun tables filled on the GPU, 47 minutes), 196 (readings), 197 (result, PASS 3 of 3, the four medians), 198 (repeat run: 27 to 29\,\% and 42 to 43\,\%, conditions 1 to 3, moving sun, graduated), 199 (wrongly dropped casters 0.0011\,\% at 160 objects)}
+  \src{doc/ideas/catalog.json}{entry 169: family, abstract, gate note}
+  \src{winning_ideas/169_scene_shadow_tables/README.md}{the sun table, shadow map size, arms, gate, moving-sun rule}
+  \src{winning_ideas/169_scene_shadow_tables/GRADUATION.md}{verdict and graduation}
+  \src{winning_ideas/169\_scene\_shadow\_tables/configs/scene\_shadow\_tables.json}{scene settings, suns, pins}
+\end{itemize}

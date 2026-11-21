@@ -1,0 +1,107 @@
+\ideaheader{\detokenize{146_shadow_caster_table_frustum}}{Idea 146: Shadow casters from a light-pose table and the light frustum}{\verdictWin}{culling}{table}{CPU+GPU}{speed}{For each light position, a stored list says which mesh groups can cast shadow; the list is cut again by the light's view frustum, which makes the shadow pass faster than the usual frustum test.}
+
+
+
+
+
+\paragraph{Ancestry.} Main line, from the root: 109 (shadow caster culling) $\to$ this idea. \textit{(from \texttt{doc/ideas/lineage.json})}
+
+\subsection*{Mechanism}
+A light's position picks one cell of a table: a distance shell and a 16 by 16 grid over its direction. The cell lists the groups that cast a shadow from any training light pose in that cell. Each frame the listed groups' boxes are tested against the light's view frustum; the survivors are merged into ranges and drawn in one depth-only multi-draw. A light outside the table, or in a sparse cell, uses the plain frustum test alone.
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=5mm and 6mm]
+  \node[nosp/data, text width=2.3cm] (l) {light position};
+  \node[nosp/cpu, text width=2.5cm, right=of l] (c) {cell: distance shell and direction grid};
+  \node[nosp/cpu, text width=2.5cm, right=of c] (t) {test listed boxes against the light frustum};
+  \node[nosp/cpu, text width=2.3cm, right=of t] (m) {merge kept groups into ranges};
+  \node[nosp/gpu, text width=2.5cm, right=of m] (d) {one depth-only multi-draw};
+  \draw[nosp/arrow] (l) -- (c); \draw[nosp/arrow] (c) -- (t);
+  \draw[nosp/arrow] (t) -- (m); \draw[nosp/arrow] (m) -- (d);
+\end{tikzpicture}
+\caption{146 at run time, for one light pose. Decision and hand-off time are both counted.}
+\end{figure}
+
+\subsection*{Visual}
+\begin{figure}[H]\centering
+\begin{tikzpicture}[scale=.36]
+  \foreach \x in {0,...,15}{\foreach \y in {0,...,15}{
+    \pgfmathtruncatemacro{\k}{mod(\x*5+\y*3,9)}
+    \ifnum\k<2 \fill[nospData!25] (\x,\y) rectangle ++(1,1); \fi
+    \draw[gray!40] (\x,\y) rectangle ++(1,1);}}
+  \fill[nospWin!60] (7,9) rectangle ++(1,1);
+  \draw[nosp/arrow] (7.5,10.5) -- (7.5,18.5);
+  \node[font=\scriptsize] at (8,-1.2) {16 by 16 direction grid of one distance shell};
+  \node[font=\scriptsize, nospWin] at (12.2,9.5) {one cell};
+\end{tikzpicture}
+\caption{Schematic: direction grid of one distance shell. The highlighted cell is looked up for a light; blue cells mark cells that list extra groups.}
+\end{figure}
+
+\subsection*{Model}
+No neural network. The table is built from light poses. Each seed draws 8192 training light poses (4096 directions per shell, against 512 in idea 109), about 16 per cell. A cell with fewer than 4 training poses stays empty and takes the plain test. Shell bins are set by the light's distance from the rig centre over the mesh's bounding radius; the direction grid is octahedral, 16 by 16. Training is not a fit: the table is a union of the groups that cast a shadow for each training pose.
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=5mm and 6mm]
+  \node[nosp/data, text width=2.4cm] (p) {8192 training light poses per seed};
+  \node[nosp/model, text width=2.6cm, right=of p] (u) {union of shadow-casting groups per cell};
+  \node[nosp/model, text width=2.4cm, right=of u] (s) {cells with fewer than 4 poses left empty};
+  \node[nosp/cpu, text width=2.4cm, right=of s] (r) {runtime lookup, no model};
+  \draw[nosp/arrow] (p) -- (u); \draw[nosp/arrow] (u) -- (s); \draw[nosp/arrow] (s) -- (r);
+\end{tikzpicture}
+\caption{146 table path: a union over training poses, not a learned model.}
+\end{figure}
+
+\subsection*{Test gate}
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=5mm and 6mm]
+  \node[nosp/data, text width=2.8cm] (arms) {arms: pose table (3 seeds); flat light-frustum test; box-tree light-frustum test; whole mesh};
+  \node[nosp/cpu, text width=2.8cm, right=of arms] (runs) {9 meshes, 3 tiers, 64 held-out light directions at two shells, same rounds};
+  \node[nosp/gate, text width=3cm, right=of runs] (crit) {per tier: ratio and CI upper $<1$ against both light-frustum baselines};
+  \node[nosp/pass, text width=1.8cm, above right=3mm and 6mm of crit] (pass) {PASS};
+  \node[nosp/fail, text width=1.8cm, below right=3mm and 6mm of crit] (fail) {FAIL};
+  \draw[nosp/arrow] (arms) -- (runs); \draw[nosp/arrow] (runs) -- (crit);
+  \draw[nosp/arrow] (crit) -- (pass); \draw[nosp/arrow] (crit) -- (fail);
+\end{tikzpicture}
+\caption{146 gate. Holes (light-visible groups the table drops) are reported, never gated.}
+\end{figure}
+Gate, as recorded: for every size tier where a mesh applies, the table must beat both the flat light-frustum test and the box-tree light-frustum test, each with the median and the upper CI end below 1, on 9 meshes and 3 seeds, with every decision and hand-off cost counted.
+
+\subsection*{Results against the baselines}
+\begin{table}[H]\centering\small
+\begin{tabularx}{\linewidth}{@{}lXlXX@{}}\toprule
+Arm & Meshes & Training & Inference & Result \\\midrule
+Flat light-frustum test (baseline) & 9 & none & none & reference \\
+Box-tree light-frustum test (baseline) & 9 & box tree per mesh & none & the table is 67.3 / 70.8 / 81.0 \% faster (T100k / T250k / T500k) \\
+Pose table, T100k (gated) & 9 & 8192 poses per seed & none & 48.7 \% faster than flat; CI upper 0.5478 of flat \\
+Pose table, T250k (gated) & 9 & as above & none & 50.7 \% faster than flat; CI upper 0.5195 \\
+Pose table, T500k (gated) & 9 & as above & none & 54.7 \% faster than flat; CI upper 0.4672 \\
+Whole mesh (reported) & 9 & none & none & the table is 40.9 / 43.8 / 51.7 \% faster \\
+One-cell table (reported) & 9 & one cell & none & at least as fast as the table on no tier \\
+A/A control (whole mesh, twice) & 9 & none & none & ratio 1.0000 to 1.0001 \\
+\bottomrule\end{tabularx}
+\caption{146 against its baselines. Percentages are of frame time (decision and hand-off included), from the graduation record.}
+\end{table}
+Holes: 0.2 to 0.8 \% of the light-visible groups (reported only).
+
+\subsection*{Limits and disclaimer}
+\begin{itemize}[nosep]
+  \item The flat and box-tree baselines are plain loops. The owner's notes say a tuned flat loop may be 2.3 to 3 times faster (indicative). If the baseline were that much faster, the remaining win is estimated at 37 \% and 27 \% at T100k, 36 \% and 26 \% at T250k, 45 \% and 36 \% at T500k (decisions item 143, estimate only). A tuned baseline is idea 162, not this one.
+  \item The owner's reading gives the GPU pass alone a 39 to 55 \% gain (decisions item 143); the rest of the frame cost is the CPU decision and hand-off.
+  \item Tested only on 64 held-out light directions at two distance shells. A light outside the table takes the plain test.
+  \item The one-cell table and the oracle show no real method faster than the pose table (the oracle is not deployable).
+  \item Integrity was marked REVIEW: six stage folders from an older flow remain in the output and must be deleted by hand.
+  \item One laptop, RTX 3080.
+\end{itemize}
+
+\subsection*{Cost}
+\begin{itemize}[nosep]
+  \item Labels stage: estimated about 42 minutes on the GPU (one pose per pass). Full run: planned at about 1 hour (catalog). Measured wall time: not recorded.
+  \item Table building happens once per mesh and seed; its time is not recorded.
+  \item Quick run: a wiring check only; time not recorded.
+\end{itemize}
+
+\subsection*{Sources}
+\begin{itemize}[nosep]
+  \src{winning_ideas/146_shadow_caster_table_frustum/GRADUATION.md}{verdict PASS 3/3 on 2026-11-18; all ratios and CI upper ends; percentages of frame time; holes 0.2 to 0.8 \%; hand-off counted; one-cell table; REVIEW integrity}
+  \src{winning_ideas/146_shadow_caster_table_frustum/README.md}{table cells, 16 by 16 grid, 8192 poses per seed, fewer than 4 poses empty, miss rule; held-out light poses; estimate of about 1 hour}
+  \src{doc/ideas/catalog.json}{abstract: 8192 poses, 512 in idea 109; labels stage about 42 minutes; full run about 1 hour}
+  \src{.ignore/owner_decisions.md}{items 115 (order), 136 (result and graduation), 143 (baseline weakness and estimated remaining win)}
+\end{itemize}

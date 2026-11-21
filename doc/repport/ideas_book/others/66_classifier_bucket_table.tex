@@ -1,0 +1,79 @@
+\ideaheader{\detokenize{66_classifier_bucket_table}}{Idea 66: Classifier bucket table}{\verdictFail}{splits}{table}{CPU}{speed}{Store idea 56's classifier picks in a table of view directions, so no model runs at view time.}
+
+\subsection*{Mechanism}
+Fills a table of 96 view-direction cells from the classifier's picks on the training views, and looks the plane up at run time instead of running the model. No model runs at view time.
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=4mm and 5mm]
+  \node[nosp/data, text width=2.7cm] (n0) {view direction};
+  \node[nosp/cpu, text width=2.7cm, right=of n0] (n1) {96-cell table lookup};
+  \node[nosp/box, text width=2.7cm, right=of n1] (n2) {stored plane};
+  \node[nosp/box, text width=2.7cm, right=of n2] (n3) {traverse rays};
+  \draw[nosp/arrow] (n0) -- (n1);
+  \draw[nosp/arrow] (n1) -- (n2);
+  \draw[nosp/arrow] (n2) -- (n3);
+\end{tikzpicture}
+\caption{Mechanism of \texttt{66\_classifier\_bucket\_table} at run time (schematic).}
+\end{figure}
+
+\subsection*{Visual}
+\begin{figure}[H]\centering
+\includegraphics[width=.6\linewidth,height=5cm,keepaspectratio]{doc/repport/diagrams/66_classifier_bucket_table.png}
+\caption{Existing picture from the repository (doc/repport/diagrams).}
+\end{figure}
+
+\subsection*{Model}
+Idea 51 and 56's MLP (8353 parameters), trained offline, run in Python through ONNX Runtime. Its picks fill the table, and the model is not used at view time.
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=4mm and 5mm]
+  \node[nosp/data, text width=2.7cm] (n0) {training views};
+  \node[nosp/data, text width=2.7cm, right=of n0] (n1) {labels from the measured oracle};
+  \node[nosp/model, text width=2.7cm, right=of n1] (n2) {train (idea recipe)};
+  \node[nosp/cpu, text width=2.7cm, right=of n2] (n3) {export, run on CPU};
+  \draw[nosp/arrow] (n0) -- (n1);
+  \draw[nosp/arrow] (n1) -- (n2);
+  \draw[nosp/arrow] (n2) -- (n3);
+\end{tikzpicture}
+\caption{Training of \texttt{66\_classifier\_bucket\_table} (schematic).}
+\end{figure}
+
+\subsection*{Test gate}
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=4mm and 5mm]
+  \node[nosp/data, text width=2.6cm] (arm) {table, SAH, classifier};
+  \node[nosp/cpu, text width=2.6cm, right=of arm] (run) {bunny, dragon\_res4, dragon\_res3, worst of 3 seeds};
+  \node[nosp/gate, right=of run, text width=1.6cm] (gate) {criteria};
+  \node[nosp/pass, right=of gate, text width=2.2cm, yshift=6mm] (pass) {PASS};
+  \node[nosp/fail, right=of gate, text width=2.2cm, yshift=-6mm] (fail) {FAIL};
+  \draw[nosp/arrow] (arm) -- (run);
+  \draw[nosp/arrow] (run) -- (gate);
+  \draw[nosp/arrow] (gate) -- (pass);
+  \draw[nosp/arrow] (gate) -- (fail);
+\end{tikzpicture}
+\caption{Gate of \texttt{66\_classifier\_bucket\_table} (schematic).}
+\end{figure}
+For every mesh, taking the worst of 3 training seeds, on the unseen directions (cap-holdout): the table's pooled cost divided by SAH's is below 1, and its 95 \% upper bound, resampling whole directions, is below 1.
+
+\subsection*{Results against the baselines}
+\begin{table}[H]\centering\small
+\begin{tabularx}{\linewidth}{@{}p{3.1cm}p{2.6cm}p{2.9cm}p{2.5cm}X@{}}\toprule
+\textbf{Mesh} & \textbf{Scope} & \textbf{Training} & \textbf{Inference} & \textbf{Result} \\\midrule
+Bunny, worst seed & cap-holdout, 972 views & classifier picks, table & none & 0.9989 of SAH; upper bound 1.0001: fails by 0.01 \% \\
+dragon\_res4, worst seed & cap-holdout, 900 views & classifier picks, table & none & 0.972 of SAH; upper bound 0.975: passes \\
+dragon\_res3, worst seed & cap-holdout, 900 views & classifier picks, table & none & 0.990 of SAH; upper bound 0.992: passes \\
+\bottomrule\end{tabularx}
+\caption{Results against the baselines (numbers from the verdict file unless marked otherwise).}
+\end{table}
+
+\subsection*{Limits and disclaimer}
+Bunny misses the upper bound by 0.007 \% (audit). 10 to 12 of the 96 cells are empty in every seed and are filled by copying. The table fit keeps the pick with the largest summed SAH cost, not the lowest measured cost (audit). The oracle ceiling was 1.36 \% under SAH. Decision: DROP, no headroom (item 117).
+
+\subsection*{Cost}
+Time to run: \notrecorded. Time to train: \notrecorded. Wall-clock times are not in the verdict file.
+
+\subsection*{Sources}
+\begin{itemize}[nosep]
+  \src{doc/ideas/catalog.json}{entry: family, abstract, gate note (declared 2026-11-08)}
+  \src{playground/_output/66_classifier_bucket_table/full/verdict.json}{verdict FAIL 2 of 3, per-mesh values and empty cells}
+  \src{playground/66_classifier_bucket_table/README.md}{status: FAIL 2 of 3 units, full run 2026-11-08}
+  \src{.ignore/owner_decisions.md}{round 11 (line 450); item 117: audit, DROP}
+\end{itemize}

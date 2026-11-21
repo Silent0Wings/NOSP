@@ -1,0 +1,71 @@
+\ideaheader{15\_model2\_learned\_lut}{Idea 15: Model 2: learned lookup table}{\verdictFail}{predictors}{table}{CPU}{speed}{Memorizes one known camera trajectory as a small network, which is then run as a lookup.}
+
+\subsection*{Mechanism}
+For a fixed set of camera poses (one trajectory), a small network memorizes the best split for each pose, so it works as a lookup table at run time. The run time cost is one network call per view. The probe that tests poses off the trajectory decides the verdict.
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=6mm and 9mm]
+  \node[nosp/data] (in) {camera pose on the trajectory};
+  \node[nosp/model, right=of in] (net) {memorized table (network)};
+  \node[nosp/cpu, right=of net] (sah) {axis and offset, then build};
+  \node[nosp/box, right=of sah] (out) {traced cost};
+  \draw[nosp/arrow] (in) -- (net); \draw[nosp/arrow] (net) -- (sah); \draw[nosp/arrow] (sah) -- (out);
+\end{tikzpicture}
+\caption{15 at run time.}
+\end{figure}
+
+\subsection*{Visual}
+\begin{figure}[H]\centering
+\includegraphics[width=.42\linewidth]{doc/repport/diagrams/15_model2_learned_lut.png}
+\caption{Picture from the repository: idea 15 (Model 2, learned lookup table).}
+\end{figure}
+
+\subsection*{Model}
+A memorizing network with an axis output and an offset output, trained until accuracy is above 99.5 \% and offset error at most 0.005 (the trainer stops at the first epoch that reaches both; full run: 98 epochs, seed 1337). Training views: an azimuth sort of the views, not a real camera path. Export: ONNX, 0.0048 MB.
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=6mm and 8mm]
+  \node[nosp/data] (d) {trajectory views};
+  \node[nosp/model, right=of d] (t) {train to memorize};
+  \node[nosp/model, right=of t] (e) {ONNX export};
+  \node[nosp/cpu, right=of e] (r) {runtime lookup};
+  \draw[nosp/arrow] (d) -- (t); \draw[nosp/arrow] (t) -- (e); \draw[nosp/arrow] (e) -- (r);
+\end{tikzpicture}
+\caption{15 training path.}
+\end{figure}
+
+\subsection*{Test gate}
+Five criteria (axis accuracy, offset error, file size, latency, and an off-trajectory probe). The probe must show mean efficiency at most 1.20 and a positive eta on every shell inside the trust region.
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=5mm and 7mm]
+  \node[nosp/data] (a) {trained table};
+  \node[nosp/cpu, right=of a] (b) {5 criteria measured};
+  \node[nosp/box, right=of b] (c) {4 of 5 clear};
+  \node[nosp/fail, right=of c] (d) {FAIL: probe};
+  \draw[nosp/arrow] (a) -- (b); \draw[nosp/arrow] (b) -- (c); \draw[nosp/arrow] (c) -- (d);
+\end{tikzpicture}
+\caption{15 gate.}
+\end{figure}
+Gate, as recorded: axis accuracy above 99.5 \%, offset MAE below 0.005, ONNX below 2 MB, latency below 0.02 ms, and a passing off-trajectory probe. Result: 4 of 5 clear; the probe did not pass.
+
+\subsection*{Results against the baselines}
+\begin{table}[H]\centering\small
+\begin{tabularx}{\linewidth}{@{}p{3.6cm}p{2.6cm}p{2.4cm}p{2.4cm}X@{}}\toprule
+Arm & Meshes & Training & Inference & Result \\\midrule
+Memorized table, trajectory & bunny, trajectory views & 98 epochs & ONNX, CPU & accuracy 100 \%; offset MAE 0.00494; size 0.0048 MB \\
+Latency & same & none & CPU, 5 runs & best 0.0152 ms; mean 0.0205 ms (3 of 5 runs above 0.02 ms) \\
+Off-trajectory probe & same & none & none & not passed (probe anchor efficiency 1.0045) \\\bottomrule
+\end{tabularx}
+\caption{15 against its baseline (full run, 2026-11-05).}
+\end{table}
+
+\subsection*{Limits and disclaimer}
+The verdict covers the azimuth-sorted input only. It says nothing about a real camera path (owner decision, 2026-11-05). The latency criterion keeps the best of 5 runs; the owner notes that the mean of the 5 runs is above the limit. An earlier PASS was withdrawn on 2026-10-10 as fake data (the probe was not measured). The owner kept the FAIL verdict with the caveat in the README.
+
+\subsection*{Cost}
+Run time: \notrecorded. Training: 98 epochs (verdict file); time \notrecorded.
+
+\subsection*{Sources}
+\begin{itemize}[nosep]
+  \src{playground/_output/15_model2_learned_lut/full/verdict.json}{FAIL; 4 of 5; accuracy, MAE, probe values}
+  \src{playground/15_model2_learned_lut/README.md}{gate, latency runs, owner note on the best of 5 runs, withdrawn verdict}
+  \src{.ignore/owner_decisions.md}{line 112 (verdict stands with a caveat)}
+\end{itemize}

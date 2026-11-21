@@ -1,0 +1,78 @@
+\ideaheader{163\string_gpu\string_visibility\string_jumpy\string_camera}{Idea 163: GPU visibility under a jumpy camera}{\textcolor{nospWin}{\textbf{MEASUREMENT, USABLE}}}{culling}{measurement}{GPU}{none}{How the gain of the visibility caches of ideas 149 and 160 shrinks with a jumpy or fast camera: a measurement, with no pass or fail.}
+
+\subsection*{Mechanism}
+The same two caches are timed under six camera settings: turns of 0.125, 0.5 and 2 degrees per frame, and teleports every 16 or 4 frames. The networks of idea 149 are read and not retrained.
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=4mm and 5mm]
+  \node[nosp/data, text width=2.9cm] (m0) {camera path: six settings (turn speed, teleports)};
+  \node[nosp/gpu, text width=2.9cm, right=of m0] (m1) {cache: onion (V2) or table (V3)};
+  \node[nosp/model, text width=2.9cm, right=of m1] (m2) {network runs on a miss};
+  \node[nosp/gpu, text width=2.9cm, right=of m2] (m3) {frame time and run count};
+  \draw[nosp/arrow] (m0) -- (m1);
+  \draw[nosp/arrow] (m1) -- (m2);
+  \draw[nosp/arrow] (m2) -- (m3);
+\end{tikzpicture}
+\caption{\texttt{163\_gpu\_visibility\_jumpy\_camera} at run time (steps, not a measured timeline).}
+\end{figure}
+
+\subsection*{Visual}
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=4mm and 5mm]
+  \node[nosp/data, text width=2.9cm] (s0) {one view};
+  \node[nosp/cpu, text width=2.9cm, right=of s0] (s1) {same walk, counters off};
+  \node[nosp/gpu, text width=2.9cm, right=of s1] (s2) {time set beside counted work};
+  \draw[nosp/arrow] (s0) -- (s1);
+  \draw[nosp/arrow] (s1) -- (s2);
+\end{tikzpicture}
+\caption{Schematic: how \texttt{163\_gpu\_visibility\_jumpy\_camera} picks its answer. No picture of this idea exists in the repository.}
+\end{figure}
+
+\subsection*{Model}
+No model is trained. The networks of idea 149 are read, not retrained.
+
+\subsection*{Test gate}
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=5mm and 5mm]
+  \node[nosp/data, text width=2.9cm] (a) {whole mesh (baseline); V2 onion cache; V3 table cache};
+  \node[nosp/cpu, text width=2.9cm, right=of a] (r) {3 size tiers; six camera settings; 3 seeds; control and row checks only};
+  \node[nosp/box, text width=3.3cm, right=of r] (c) {usable timing only: A/A within 0.25 \% of 1, half-width at most 0.5 \%, every row present (no cache verdict)};
+  \node[nosp/pass, text width=1.8cm, right=of c, yshift=6mm] (p) {PASS};
+  \node[nosp/fail, text width=1.8cm, right=of c, yshift=-6mm] (f) {FAIL};
+  \draw[nosp/arrow] (a) -- (r); \draw[nosp/arrow] (r) -- (c);
+  \draw[nosp/arrow] (c) -- (p); \draw[nosp/arrow] (c) -- (f);
+\end{tikzpicture}
+\caption{\texttt{163\string_gpu\string_visibility\string_jumpy\string_camera} test gate, as recorded.}
+\end{figure}
+Gate as declared (owner, items 138 and 139): a measurement only. It says whether the timing is usable (A/A control steady, every row present). It gives no pass or fail to a cache.
+
+\subsection*{Results against the baselines}
+\begin{table}[H]\centering\small
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{3.3cm}>{\raggedright\arraybackslash}p{2.7cm}>{\raggedright\arraybackslash}p{2.6cm}>{\raggedright\arraybackslash}p{2.5cm}>{\raggedright\arraybackslash}X@{}}
+\toprule
+Arm & Meshes & Training & Inference & Result \\
+\midrule
+V3 table, slow turn (0.125 per frame) & T100k / T250k / T500k & idea 149 networks & lookup, network on miss & +31.0 \% / +37.2 \% / +46.4 \% faster than the whole mesh \\
+V3 table, 0.5 per frame & T100k / T250k / T500k & idea 149 networks & lookup, network on miss & -22.8 \% / +13.4 \% / +31.7 \% \\
+V3 table, 2 per frame & T100k & idea 149 networks & lookup, network on miss & -148.3 \% (slower than the whole mesh) \\
+A/A control & all tiers & none & none & error 0.0014 / 0.0012 / 0.000438 (limit 0.0025) \\
+\bottomrule
+\end{tabularx}
+\caption{\texttt{163\_gpu\_visibility\_jumpy\_camera} against its baselines.}
+\end{table}
+
+\subsection*{Limits and disclaimer}
+\begin{itemize}[nosep]
+  \item A measurement: the numbers show how the gain shrinks, but there is no pass or fail.
+  \item The pre-check by simulation predicted a gain that the timing did not always match (catalog).
+  \item The full table of six settings and the teleport rows is in the summary file (Sources).
+\end{itemize}
+
+\subsection*{Cost}
+Full run. The run time is \notrecorded.
+
+\subsection*{Sources}
+\begin{itemize}[nosep]
+  \src{doc/ideas/catalog.json}{idea 163 entry: measurement note}
+  \src{.ignore/owner_decisions.md}{items 138, 139, 147}
+  \src{playground/_output/163_gpu_visibility_jumpy_camera/full/07_summary/gate_summary.md}{gains by setting and tier, A/A rows}
+\end{itemize}

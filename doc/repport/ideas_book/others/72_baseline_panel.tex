@@ -1,0 +1,82 @@
+\ideaheader{\detokenize{72_baseline_panel}}{Idea 72: Baseline panel of partitioners}{\verdictRest}{gradient}{measurement}{CPU}{none (measurement)}{Counts a panel of partitioners on the same views and rays, so later gates can compare against more than one SAH tree.}
+
+\subsection*{Mechanism}
+Poses and rays are generated once per mesh. Each partitioner in the panel builds its tree, and the counted cost of every view is recorded. The default SAH tree is counted as a check: its cost must match the dataset's recorded cost. No ray is timed.
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=7mm and 8mm]
+  \node[nosp/data] (in) {mesh + poses\\+ rays};
+  \node[nosp/cpu, right=of in] (pan) {build each panel\\member};
+  \node[nosp/cpu, right=of pan] (cnt) {count cost per view(no timing)};
+  \node[nosp/gate, right=of cnt] (g) {SAH matches\\recorded?};
+  \node[nosp/pass, above right=5mm and 10mm of g] (ok) {table written};
+  \node[nosp/fail, below right=5mm and 10mm of g] (no) {mesh not counted};
+  \draw[nosp/arrow] (in) -- (pan); \draw[nosp/arrow] (pan) -- (cnt); \draw[nosp/arrow] (cnt) -- (g);
+  \draw[nosp/arrow] (g) -- node[above, font=\scriptsize]{yes} (ok);
+  \draw[nosp/arrow] (g) -- node[below, font=\scriptsize]{no} (no);
+\end{tikzpicture}
+\caption{Idea 72 at run time: each mesh is counted by the whole panel on the same rays.}
+\end{figure}
+
+\subsection*{Visual}
+\begin{figure}[H]\centering
+\includegraphics[width=.7\linewidth]{doc/repport/diagrams/72_baseline_panel.png}
+\caption{Repository diagram for idea 72.}
+\end{figure}
+
+\subsection*{Model}
+No model is trained. The panel is the default SAH tree (leaf 4, depth 48), flatbvh-sah, tinybvh, bvh-index, uniform-grid, rtree, pca-oriented and LBVH. Octree and kdtree are listed by the owner but are not measured: the counting tool cannot export them (see Limits). Input: 240 directions by 6 distance shells, seed 1337, 64 by 64 rays.
+
+\subsection*{Test gate}
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=6mm and 9mm]
+  \node[nosp/data] (a) {9 meshes measured};
+  \node[nosp/box, right=of a] (b) {every member counted;\\SAH reproduces sahCost};
+  \node[nosp/box, right=of b] (c) {LBVH tool equals\\structsel to 1e-6};
+  \node[nosp/gate, right=of c] (g) {at least 8 meshes\\pass?};
+  \node[nosp/pass, above right=3mm and 8mm of g] (p) {PASS 9/9};
+  \draw[nosp/arrow] (a) -- (b); \draw[nosp/arrow] (b) -- (c); \draw[nosp/arrow] (c) -- (g);
+  \draw[nosp/arrow] (g) -- node[above, font=\scriptsize]{yes} (p);
+\end{tikzpicture}
+\caption{Idea 72 gate: a measurement check, not a performance claim.}
+\end{figure}
+Gate (owner, round 13, item 2): for every mesh measured, at least 8 meshes: every countable member has a counted cost on every view; the default SAH tree reproduces the recorded sahCost (pooled ratio within 0.001 of 1, worst view within 0.01 of 1); and the LBVH tool equals the structure selector within 1e-6.
+
+\subsection*{Results against the baselines}
+Pooled counted cost of each mesh's best member, against the default SAH tree (= 1.000). Best member is reported, never gated.
+\begin{table}[H]\centering\small
+\begin{tabular}{@{}lllll@{}}\toprule
+Mesh & Triangles & Best member & Best / default SAH & Gate \\\midrule
+high\_depth\_complexity & 192 & default SAH & 1.000000 & pass \\
+elongated\_diagonal & 260 & tinybvh & 0.970881 & pass \\
+ellipsoid\_cluster & 720 & tinybvh & 0.986321 & pass \\
+curved\_torus & 768 & uniform-grid & 0.946575 & pass \\
+suzane\_lvl\_1 & 1968 & bvh-index & 0.973324 & pass \\
+bunny & 4968 & bvh-index & 0.987654 & pass \\
+dragon\_res4 & 11102 & bvh-index & 0.984205 & pass \\
+dragon\_res3 & 47794 & bvh-index & 0.983474 & pass \\
+crytek\_sponza & 262000 & uniform-grid & 0.472490 & pass \\
+\bottomrule\end{tabular}
+\caption{Idea 72 panel, 9 meshes. The default SAH reproduces the recorded cost (pooled error 6e-9 on the smallest mesh). Counted cost only.}
+\end{table}
+
+\subsection*{Limits and disclaimer}
+\textbf{Verdict word: AT REST.} The flow's verdict is PASS 9/9, but this is a measurement check, not a method, and it is not graduated. No macro for a passing measurement exists, so the at-rest tag is used; the PASS stands as recorded.
+\begin{itemize}[nosep]
+  \item Counted cost only. No member is timed (the timing tool has no mesh option). Ratios are not speed.
+  \item Rungholt was skipped: projected time 117178 s against the 7200 s limit.
+  \item Octree and kdtree are not measured. The tool records them as uncounted: an octree would need invented children, and a kd-tree node region is not a primitive bound, so its rays would be wrong.
+  \item Panel ratios are a check for later gates; no member is claimed faster.
+\end{itemize}
+
+\subsection*{Cost}
+Full run (state file): measurement 6126 s (about 102 min); crytek\_sponza alone 4583 s; dragon\_res3 1055 s; build 2.5 s. Quick run: about 4 s.
+
+\subsection*{Sources}
+\begin{itemize}[nosep]
+  \src{.ignore/owner_decisions.md}{round 13 items 1 to 4 (re-run, gate, panel, choices); round 14 (win bar for later ideas)}
+  \src{playground/_output/72_baseline_panel/full/verdict.json}{verdict PASS 9 of 9}
+  \src{playground/_output/72_baseline_panel/full/03_score/panel_table.md}{per-mesh panel ratios and best member}
+  \src{playground/_output/72_baseline_panel/full/04_summary/gate_summary.md}{gate table, skipped mesh, not-measured members}
+  \src{playground/_output/72_baseline_panel/full/state.json}{stage seconds}
+  \src{playground/72_baseline_panel/README.md}{method and what it does not say}
+\end{itemize}

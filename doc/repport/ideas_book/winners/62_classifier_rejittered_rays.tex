@@ -1,0 +1,110 @@
+\ideaheader{\detokenize{62_classifier_rejittered_rays}}{Idea 62: Classifier picks on re-jittered rays}{\verdictWin}{splits}{measurement}{CPU}{speed (counted cost only)}{The classifier of idea 56 is not retrained; its picks are counted on four new sets of rays that no label was computed on.}
+
+
+
+
+
+\paragraph{Ancestry.} Main line, from the root: 51 (cost model distillation) $\to$ \textbf{56} (classifier vs sah, \textbf{winner}) $\to$ this idea. \textit{(from \texttt{doc/ideas/lineage.json})}
+
+\subsection*{Mechanism}
+Idea 56's recorded models are read and run again, and they must reproduce idea 56's picks. Then each pick is turned into a tree and counted on four jitter seeds (1, 2, 3 and 4). A jitter moves the rays a little, so the rays are new. The classifier tree, the SAH tree and the best constant tree are all counted on the same rays, and the pooled costs are compared.
+
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=6mm and 9mm]
+  \node[nosp/model] (clf) {idea 56 classifier\\(read, not retrained)};
+  \node[nosp/data, below=of clf] (rays) {new rays\\(jitter seeds 1 to 4)};
+  \node[nosp/cpu, right=of clf] (picks) {picks reproduced\\(jitter 0 check)};
+  \node[nosp/cpu, right=of picks] (count) {counted cost on\\new rays, 3 trees};
+  \node[nosp/pass, right=of count] (out) {pooled ratios and\\bootstrap CI};
+  \draw[nosp/arrow] (clf) -- (picks);
+  \draw[nosp/arrow] (picks) -- (count);
+  \draw[nosp/arrow] (rays) -| (count);
+  \draw[nosp/arrow] (count) -- (out);
+\end{tikzpicture}
+\caption{Idea 62 at run time.}
+\end{figure}
+
+\subsection*{Visual}
+\begin{figure}[H]\centering
+\includegraphics[width=.8\linewidth]{doc/repport/diagrams/mechanism_62_classifier_rejittered_rays.png}
+\caption{Repository picture: the mechanism of idea 62.}
+\end{figure}
+
+\subsection*{Model}
+No new model is trained. The models are idea 56's: a hidden layer of 40 units, 8353 parameters, learning rate 0.001, 60 epochs, for seeds 1337, 7 and 42 on the cap split. Idea 62 reads them and counts their picks. Jitter 0, which is idea 56's own label grid, is counted only to show that the trees match idea 56's.
+
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=6mm and 8mm]
+  \node[nosp/data] (gate) {gate views\\(cap, 972 views)};
+  \node[nosp/model, right=of gate] (pick) {idea 56 picks\\(3 seeds)};
+  \node[nosp/box, right=of pick] (trees) {trees: classifier,\\SAH, constant cell};
+  \node[nosp/pass, right=of trees] (score) {counted on\\jitter 1 to 4};
+  \draw[nosp/arrow] (gate) -- (pick);
+  \draw[nosp/arrow] (pick) -- (trees);
+  \draw[nosp/arrow] (trees) -- (score);
+\end{tikzpicture}
+\caption{Idea 62 data flow. There is no training step.}
+\end{figure}
+
+\subsection*{Test gate}
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=6mm and 8mm]
+  \node[nosp/data] (views) {972 gate views\\(1080 directions)};
+  \node[nosp/box, right=of views] (jit) {jitter seeds 1 to 4\\pooled};
+  \node[nosp/box, right=of jit] (ci) {95 \% bootstrap CI\\over directions};
+  \node[nosp/gate, right=of ci] (gate) {three criteria\\below 1?};
+  \node[nosp/pass, above right=5mm and 10mm of gate] (pass) {PASS};
+  \node[nosp/fail, below right=5mm and 10mm of gate] (fail) {FAIL};
+  \draw[nosp/arrow] (views) -- (jit);
+  \draw[nosp/arrow] (jit) -- (ci);
+  \draw[nosp/arrow] (ci) -- (gate);
+  \draw[nosp/arrow] (gate) -- node[above, font=\scriptsize] {yes} (pass);
+  \draw[nosp/arrow] (gate) -- node[below, font=\scriptsize] {no} (fail);
+\end{tikzpicture}
+\caption{Idea 62 gate, the same criteria as idea 56.}
+\end{figure}
+
+Gate, as recorded (declared before any code or run, owner round 7, item 4): for every seed of idea 56's cap split, on ray grids with jitter seeds 1 to 4 pooled: pooled classifier cost / pooled SAH cost $< 1$, the upper bound of its 95 \% bootstrap CI $< 1$, and the upper bound of the same CI on pooled classifier cost / pooled best-constant cost $< 1$.
+
+\subsection*{Results against the baselines}
+\begin{table}[H]\centering\small
+\begin{tabularx}{\linewidth}{@{}XXXXX@{}}\toprule
+Arm & Meshes & Training & Inference & Result \\\midrule
+Classifier / SAH, seed 1337 & bunny, 972 views, jitter 1 to 4 & none (idea 56's model) & \notrecorded{} & 0.99467; CI upper 0.99549: PASS \\
+Classifier / SAH, seed 7 & same & none & \notrecorded{} & 0.99637; CI upper 0.99723: PASS \\
+Classifier / SAH, seed 42 & same & none & \notrecorded{} & 0.99777; CI upper 0.99893: PASS \\
+Classifier / best constant, CI upper & same & none & \notrecorded{} & 0.99605, 0.99777, 0.99943 (seeds 1337, 7, 42): PASS \\
+Same trees on idea 56's label grid (jitter 0, reference) & bunny & none & \notrecorded{} & 0.99459, 0.99641, 0.99773 \\
+\bottomrule\end{tabularx}
+\caption{Idea 62 against its baselines. Cost is counted, not timed.}
+\end{table}
+
+In plain terms: on the new rays the classifier's trees cost about 0.2 to 0.5 \% less than the SAH trees, the same margin that idea 56 found on its own rays.
+
+\subsection*{Limits and disclaimer}
+\begin{itemize}[nosep]
+  \item Counted cost only. Idea 58 timed idea 56's trees on the clock and found no speed-up (FAIL 0 of 3). So this result does not show a faster search.
+  \item The margin is small. For seed 42 the constant-cell criterion holds by only about 0.0006 (the idea 56 review of 2026-11-07).
+  \item One mesh (the bunny). The gate views are the cap directions of idea 56.
+  \item The integrity check of idea 56 is cited in the GRADUATION record as REVIEW for one grandfathered line, and this idea's verdict-is-not-trivial check is not recorded.
+\end{itemize}
+
+\subsection*{Cost}
+\begin{itemize}[nosep]
+  \item Recorded stage times: about 170 seconds in total (scoring 168.6 s, inputs 0.3 s, inference 0.1 s, summary 0.5 s).
+  \item Training: none.
+  \item No estimate against real time is recorded.
+\end{itemize}
+
+\subsection*{Sources}
+\begin{itemize}[nosep]
+  \src{.ignore/owner_decisions.md}{lines 414 and 396 (round 7 gate, item 4; idea 58 FAIL 0 of 3)}
+  \src{doc/ideas/catalog.json}{entry 62: family, one-line text, abstract, gate note}
+  \src{winning_ideas/62_classifier_rejittered_rays/GRADUATION.md}{verdict PASS 3 of 3, confirms idea 56, gate text}
+  \src{winning_ideas/_output/62_classifier_rejittered_rays/full/verdict.json}{re-jittered ratios, CI upper bounds, constant ratios, 972 gate views, 1080 directions}
+  \src{winning_ideas/_output/62_classifier_rejittered_rays/full/state.json}{stage times (170 s in total)}
+  \src{winning_ideas/62_classifier_rejittered_rays/configs/rejitter.json}{seeds, jitter seeds 1 to 4, thresholds, bootstrap settings}
+  \src{winning_ideas/62_classifier_rejittered_rays/README.md}{results, the 2026-11-07 review of idea 56}
+  \src{winning_ideas/56_classifier_vs_sah/README.md}{the review note that the gain is smaller than the re-jitter label regret; seed 42 margin}
+  \src{doc/repport/diagrams/mechanism_62_classifier_rejittered_rays.png}{picture used in Visual}
+\end{itemize}

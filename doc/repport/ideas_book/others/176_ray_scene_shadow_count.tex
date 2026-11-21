@@ -1,0 +1,76 @@
+\ideaheader{176\string_ray\string_scene\string_shadow\string_count}{Idea 176: Shadow rays in the scene: a count}{\verdictRest}{culling}{measurement}{CPU}{none}{A count, without timing, of box tests for sun shadow rays through a two-level tree in the scene.}
+
+\subsection*{Mechanism}
+The tree winners 75 and 81 were never measured in the scene. Shadow rays are fired toward the three fixed suns of winner 169 through a two-level tree. The root-split rule is picked once per object for the sun direction. Only box tests are counted; nothing is timed or gated.
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=4mm and 5mm]
+  \node[nosp/data, text width=2.9cm] (m0) {sun rays from object surfaces and ground (60 \% and 40 \%)};
+  \node[nosp/cpu, text width=2.9cm, right=of m0] (m1) {two-level tree: object boxes, then one tree per object};
+  \node[nosp/cpu, text width=2.9cm, right=of m1] (m2) {count box tests per ray};
+  \node[nosp/cpu, text width=2.9cm, right=of m2] (m3) {compare tree choices};
+  \draw[nosp/arrow] (m0) -- (m1);
+  \draw[nosp/arrow] (m1) -- (m2);
+  \draw[nosp/arrow] (m2) -- (m3);
+\end{tikzpicture}
+\caption{\texttt{176\_ray\_scene\_shadow\_count} at run time (steps, not a measured timeline).}
+\end{figure}
+
+\subsection*{Visual}
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=4mm and 5mm]
+  \node[nosp/data, text width=2.9cm] (s0) {one view};
+  \node[nosp/cpu, text width=2.9cm, right=of s0] (s1) {same walk, counters off};
+  \node[nosp/gpu, text width=2.9cm, right=of s1] (s2) {time set beside counted work};
+  \draw[nosp/arrow] (s0) -- (s1);
+  \draw[nosp/arrow] (s1) -- (s2);
+\end{tikzpicture}
+\caption{Schematic: how \texttt{176\_ray\_scene\_shadow\_count} picks its answer. No picture of this idea exists in the repository.}
+\end{figure}
+
+\subsection*{Model}
+No model is trained.
+
+\subsection*{Test gate}
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=5mm and 5mm]
+  \node[nosp/data, text width=2.9cm] (a) {default SAH tree; plain bvh-index tree; best fixed tree per mesh; root-split rule of ideas 75 and 81};
+  \node[nosp/cpu, text width=2.9cm, right=of a] (r) {60,000 rays per scene size and sun; 3 sizes; 3 suns (9 cases)};
+  \node[nosp/box, text width=3.3cm, right=of r] (c) {count only: the root-split rule must gain at least 2 \% over the strongest baseline (the best fixed tree)};
+  \node[nosp/pass, text width=1.8cm, right=of c, yshift=6mm] (p) {PASS};
+  \node[nosp/fail, text width=1.8cm, right=of c, yshift=-6mm] (f) {FAIL};
+  \draw[nosp/arrow] (a) -- (r); \draw[nosp/arrow] (r) -- (c);
+  \draw[nosp/arrow] (c) -- (p); \draw[nosp/arrow] (c) -- (f);
+\end{tikzpicture}
+\caption{\texttt{176\string_ray\string_scene\string_shadow\string_count} test gate, as recorded.}
+\end{figure}
+Gate as answered by the owner (item 206): a count only, nothing timed, rests unless the gain against the strongest baseline reaches the 2 \% line.
+
+\subsection*{Results against the baselines}
+\begin{table}[H]\centering\small
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{3.3cm}>{\raggedright\arraybackslash}p{2.7cm}>{\raggedright\arraybackslash}p{2.6cm}>{\raggedright\arraybackslash}p{2.5cm}>{\raggedright\arraybackslash}X@{}}
+\toprule
+Arm & Meshes & Training & Inference & Result \\
+\midrule
+Root-split rule vs default tree & 9 cases pooled & none & box tests per ray & 4.61 \% cheaper (range 4.53 to 4.69) \\
+Root-split rule vs plain bvh-index tree & 9 cases pooled & none & box tests per ray & 0.45 \% cheaper (range 0.41 to 0.48) \\
+Root-split rule vs best fixed tree per mesh & 9 cases pooled & none & box tests per ray & 0.23 \% more expensive (range 0.17 to 0.29); loses in 8 of 9 cases \\
+\bottomrule
+\end{tabularx}
+\caption{\texttt{176\_ray\_scene\_shadow\_count} against its baselines.}
+\end{table}
+
+\subsection*{Limits and disclaimer}
+\begin{itemize}[nosep]
+  \item Under the 2 \% line: the topic rests (items 207, 208).
+  \item The first count used random draws. The lint rule forbids this, so the draws were replaced by hash-seeded draws and the whole count was re-run (item 208). The figures above are the re-count.
+  \item Idea 75 own counts were reproduced with zero difference (item 207).
+\end{itemize}
+
+\subsection*{Cost}
+Count only. The run time is \notrecorded.
+
+\subsection*{Sources}
+\begin{itemize}[nosep]
+  \src{doc/ideas/catalog.json}{idea 176 entry: count note, rest note}
+  \src{.ignore/owner_decisions.md}{items 206, 207, 208}
+\end{itemize}

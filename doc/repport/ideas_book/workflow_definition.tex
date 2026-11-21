@@ -1,0 +1,67 @@
+% The name and formal definition of the NOSP workflow (owner, 2026-11-21), with the graph of all ideas.
+% Graph: figures/idea_graph.pdf, drawn by make_idea_graph.py from doc/ideas/lineage.json and catalog.json.
+\section{The workflow: gated branching design-space exploration}
+
+\paragraph{Name.} The project's workflow is \textbf{gated branching design-space exploration}: a form of
+\emph{divergent, branching ideation with iterative refinement} in which every branch is a testable
+hypothesis with a pass mark fixed before it is measured. Three standard ideas meet in it:
+\begin{itemize}[nosep]
+  \item \textbf{Branching exploration (an idea tree):} each idea can be the parent of variants, and a variant
+        can be the parent of further variants ($A \to A_1, A_2, \ldots \to A_{2,1}, \ldots$).
+  \item \textbf{Design-space exploration / morphological analysis:} a variant changes identifiable
+        dimensions of its parent (the model, the data, the data structure, CPU or GPU, the cache, the
+        table) and is judged against objectives (frame time, memory, quality).
+  \item \textbf{Hypothesis testing in the scientific method:} each idea states a claim and a gate before
+        it runs; the measured result decides, and the evidence chooses where to branch next.
+\end{itemize}
+
+\paragraph{Formal definition.} Let $\mathcal{I}$ be the set of ideas, numbered in the order they were
+proposed. Each idea $i \in \mathcal{I}$ is a tuple
+\[ i = (h_i,\; A_i,\; B_i,\; g_i,\; P_i) \]
+where $h_i$ is its hypothesis (``this method is faster than that baseline''), $A_i$ its arms (the
+variants it measures), $B_i$ its baselines, $g_i$ its gate (a pass rule over measured results, fixed
+before any measured run), and $P_i$ its measurement protocol (meshes, views or camera paths, seeds,
+repetitions, controls, pinned cores, thermal guard).
+
+\emph{Lineage.} The lineage graph is $G = (\mathcal{I},\, E_v \cup E_b)$ with
+\[ E_v = \{(p(j), j)\} \quad\text{(``$j$ is a variant of its main parent $p(j)$'')}, \qquad
+   E_b = \{(k, j) : j \text{ reuses } k\} \quad\text{(``builds on'')}. \]
+Every edge points from an earlier idea to a later one, so $G$ is acyclic; an idea without a parent is a
+root. $E_v$ alone is a forest: the idea trees.
+
+\emph{Evaluation.} An idea that runs gets a verdict
+\[ v(i) = g_i\!\left(M_{P_i}(A_i, B_i)\right) \in \{\textsc{pass}, \textsc{fail}\}, \]
+where $M_{P_i}$ is the measurement under protocol $P_i$ (worst of the seeds, controls inside their
+bounds, hardware record valid). An idea that does not reach a verdict ends in one of the states
+\textsc{at rest} (stopped by a pre-check or the owner), \textsc{blocked}, \textsc{incomplete},
+\textsc{not run}, or \textsc{invalid} (a run thrown out because a fault was found, e.g.\ idea 167).
+
+\emph{Selection.} The winners are
+\[ W = \{\, i : v(i) = \textsc{pass},\ \text{the pass is clean (or the owner decides)} \,\}, \]
+and a winner is \emph{frozen}: copied to \texttt{winning\_ideas/} and never changed again; a change is
+a new variant. Nothing is deleted: failed and resting ideas stay in the record with their reasons.
+
+\emph{Iteration.} The process repeats: from the evidence (winners, near misses, failure classes) a new
+idea $j$ is proposed with a parent $p(j)$, a changed dimension, and its own gate; it is built,
+self-checked, run quick, estimated, run full, and judged. Branches that keep failing are put at rest.
+
+\paragraph{The rules that make it a test, not a search for a good-looking number.}
+(1) The gate is written before the measured run and is not changed after it. (2) Every arm is compared
+with the strongest simple baseline, on the same protocol. (3) The verdict uses the worst seed. (4) A run
+with an invalid hardware record, an unsteady control or a found fault is not used. (5) A winner is frozen;
+an improvement is a new idea. (6) Every run that draws gets its pictures checked (since 2026-11-21).
+
+\paragraph{The graph of the ideas.} Figure~\ref{fig:idea-graph} shows all 171 ideas: one lane per family,
+left to right in the order they were proposed. It has 51 roots, 148 ``variant of'' edges and 107
+``builds on'' edges (counts from \texttt{doc/ideas/lineage.json}); 24 ideas won, 83 failed their gate
+and 64 ended otherwise.
+
+\begin{sidewaysfigure}
+  \centering
+  \includegraphics[width=\textheight,height=.85\textwidth,keepaspectratio]{figures/idea_graph.pdf}
+  \caption{All NOSP ideas. Gold star: winner. Red: failed its gate. Grey: passed but not graduated,
+  at rest, blocked, incomplete, not run or invalid. Solid arrow: variant of its main parent; dotted:
+  builds on. Drawn by \texttt{doc/repport/ideas\_book/make\_idea\_graph.py} from
+  \texttt{doc/ideas/lineage.json} and \texttt{doc/ideas/catalog.json}.}
+  \label{fig:idea-graph}
+\end{sidewaysfigure}

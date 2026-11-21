@@ -1,0 +1,87 @@
+\ideaheader{\detokenize{101_occlusion_query_skip}}{Idea 101: Occlusion query skip}{\textcolor{nospWin}{\textbf{PASS}} \textit{(unearned, not graduated)}}{culling}{inference}{GPU}{speed}{A network reads the camera position and says which tree nodes are surely visible or surely hidden; only the unsure nodes get a GPU occlusion query.}
+
+\subsection*{Mechanism}
+Engines test tree nodes with GPU occlusion queries, which cost time and stall the pipeline. Here a network answers from the camera position alone. Nodes it calls sure skip the query, and only unsure nodes are queried.
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=4mm and 5mm]
+  \node[nosp/data, text width=2.5cm] (n0) {camera position};
+  \node[nosp/cpu, text width=2.5cm, right=of n0] (n1) {network: sure or unsure};
+  \node[nosp/gate, text width=2.5cm, right=of n1] (n2) {unsure nodes only};
+  \node[nosp/gpu, text width=2.5cm, right=of n2] (n3) {occlusion query (GPU)};
+  \node[nosp/gpu, text width=2.5cm, right=of n3] (n4) {draw};
+  \draw[nosp/arrow] (n0) -- (n1);
+  \draw[nosp/arrow] (n1) -- (n2);
+  \draw[nosp/arrow] (n2) -- (n3);
+  \draw[nosp/arrow] (n3) -- (n4);
+\end{tikzpicture}
+\caption{Schematic: 101\_occlusion\_query\_skip at run time.}
+\end{figure}
+
+\subsection*{Visual}
+No picture of this idea exists in \texttt{doc/repport/diagrams/} or in \texttt{.ignore/benchmark\_results/}, so the sketch below is a schematic.
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=3mm]
+  \node[nosp/box, text width=10cm] (b) {Fixed rule: every tree node gets a query};
+  \node[nosp/model, text width=10cm, below=of b] (a) {Learned rule: only unsure nodes get a query};
+\end{tikzpicture}
+\caption{Schematic: the fixed rule against the learned rule for this idea.}
+\end{figure}
+
+\subsection*{Model}
+Layers, data and training: \notrecorded. The network reads the camera position only (abstract).
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=4mm and 5mm]
+  \node[nosp/data, text width=2.5cm] (n0) {training poses};
+  \node[nosp/data, text width=2.5cm, right=of n0] (n1) {labels: visible or hidden};
+  \node[nosp/model, text width=2.5cm, right=of n1] (n2) {train network};
+  \node[nosp/model, text width=2.5cm, right=of n2] (n3) {export};
+  \node[nosp/cpu, text width=2.5cm, right=of n3] (n4) {runtime, per view};
+  \draw[nosp/arrow] (n0) -- (n1);
+  \draw[nosp/arrow] (n1) -- (n2);
+  \draw[nosp/arrow] (n2) -- (n3);
+  \draw[nosp/arrow] (n3) -- (n4);
+\end{tikzpicture}
+\caption{Schematic: training and run-time path of 101\_occlusion\_query\_skip.}
+\end{figure}
+
+\subsection*{Test gate}
+Gate, as recorded: learned skip against query every node, GPU time, in each size tier with a pooled A/A control; the gate was passed.
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=5mm and 6mm]
+  \node[nosp/data, text width=3.3cm] (arms) {learned skip; query every node};
+  \node[nosp/model, text width=3.3cm, right=of arms] (runs) {9 merged meshes; 3 tiers};
+  \node[nosp/gate, text width=2.8cm, right=of runs] (crit) {pass ratio below 1 with CI};
+  \node[nosp/pass, text width=2.4cm, below right=of crit] (pass) {PASS by the gate};
+  \node[nosp/fail, text width=2.4cm, above right=of crit] (fail) {FAIL otherwise};
+  \draw[nosp/arrow] (arms) -- (runs);
+  \draw[nosp/arrow] (runs) -- (crit);
+  \draw[nosp/arrow] (crit) -- (pass);
+  \draw[nosp/arrow] (crit) -- (fail);
+\end{tikzpicture}
+\caption{Schematic: arms, runs, criterion and outcome of the gate of 101\_occlusion\_query\_skip.}
+\end{figure}
+
+\subsection*{Results against the baselines}
+\begin{table}[H]\centering\small\raggedright
+\begin{tabular}{@{}p{3.1cm}p{2.3cm}p{2.7cm}p{3.1cm}p{5.2cm}@{}}
+\toprule
+Arm & Meshes & Training & Inference & Result \\ \midrule
+Query every node (baseline) & 9 merged meshes & none & none & 1.000 (reference) \\
+Learned skip & 9 merged meshes & \notrecorded & CPU network; 0 queries issued & 0.4506 (CI upper 0.4560) T100k; 0.4958 (0.5022) T250k; 0.5662 (0.5731) T500k \\
+Pooled A/A control & 9 merged meshes & none & none & 0.9990-0.9997 \\
+\bottomrule
+\end{tabular}
+\caption{101\_occlusion\_query\_skip against its baselines, as recorded (ratio to the baseline; below 1 is faster).}
+\end{table}
+
+\subsection*{Limits and disclaimer}
+The PASS is unearned. The learned arm issued 0 queries and drew 100 \% of the triangles on every mesh: the tool keeps a node above the high threshold with its whole subtree unqueried, and the root is above it on every view. The PASS therefore shows that drawing everything beats querying every node on these meshes, not that the network helps (item 6). A corrected test is a new backlog entry. Hardware record VALID.
+
+\subsection*{Cost}
+Run times: \notrecorded. Training time: \notrecorded.
+
+\subsection*{Sources}
+\begin{itemize}[nosep]
+  \src{doc/ideas/catalog.json}{entry: family, one\_line, gate\_note, fail\_class (where present)}
+  \src{.ignore/owner_decisions.md}{items 6, 81 (quick-run pin bug, line 1030)}
+\end{itemize}

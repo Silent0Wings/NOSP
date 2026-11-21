@@ -1,0 +1,90 @@
+\ideaheader{139\string_instance\string_culling\string_table}{Idea 139: Instance culling with a camera-cell table}{\textcolor{nospWin}{\textbf{PASS, NOT GRADUATED}}}{culling}{inference}{CPU}{speed}{Idea 111's instance culling with its network replaced by a table over camera cells, with the lookup timed inside the cull pass.}
+
+\subsection*{Mechanism}
+The network's keep probability is read from a table built ahead of time over camera cells. The lookup starts from the camera position and is inside the timed region. When the cell is empty, unsure or out of range, every instance is tested.
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=4mm and 5mm]
+  \node[nosp/data, text width=2.9cm] (m0) {camera pose};
+  \node[nosp/cpu, text width=2.9cm, right=of m0] (m1) {camera cell (direction and distance)};
+  \node[nosp/cpu, text width=2.9cm, right=of m1] (m2) {table keep probability; fallback test if unsure};
+  \node[nosp/cpu, text width=2.9cm, right=of m2] (m3) {cull pass keeps or drops instances};
+  \draw[nosp/arrow] (m0) -- (m1);
+  \draw[nosp/arrow] (m1) -- (m2);
+  \draw[nosp/arrow] (m2) -- (m3);
+\end{tikzpicture}
+\caption{\texttt{139\_instance\_culling\_table} at run time (steps, not a measured timeline).}
+\end{figure}
+
+\subsection*{Visual}
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=4mm and 5mm]
+  \node[nosp/data, text width=2.9cm] (s0) {camera pose};
+  \node[nosp/cpu, text width=2.9cm, right=of s0] (s1) {cell in a table};
+  \node[nosp/gpu, text width=2.9cm, right=of s1] (s2) {stored value used};
+  \draw[nosp/arrow] (s0) -- (s1);
+  \draw[nosp/arrow] (s1) -- (s2);
+\end{tikzpicture}
+\caption{Schematic: how \texttt{139\_instance\_culling\_table} picks its answer. No picture of this idea exists in the repository.}
+\end{figure}
+
+\subsection*{Model}
+Table over camera cells (direction and distance shell), built from idea 111's network keep probability on idea 79's training poses. Table size is \notrecorded. Idea 111's network is timed beside it in C++.
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=4mm and 5mm]
+  \node[nosp/data, text width=2.9cm] (t0) {training poses (idea 79)};
+  \node[nosp/model, text width=2.9cm, right=of t0] (t1) {keep probability from idea 111 network};
+  \node[nosp/gpu, text width=2.9cm, right=of t1] (t2) {table over camera cells};
+  \node[nosp/gpu, text width=2.9cm, right=of t2] (t3) {runtime lookup};
+  \draw[nosp/arrow] (t0) -- (t1);
+  \draw[nosp/arrow] (t1) -- (t2);
+  \draw[nosp/arrow] (t2) -- (t3);
+\end{tikzpicture}
+\caption{Training diagram of \texttt{139\_instance\_culling\_table} (labels and steps as recorded).}
+\end{figure}
+
+\subsection*{Test gate}
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=5mm and 5mm]
+  \node[nosp/data, text width=2.9cm] (a) {table arm (gated); CPU bounding-sphere test (baseline); geometry-filled table; training-views-only table (reported)};
+  \node[nosp/cpu, text width=2.9cm, right=of a] (r) {3 size tiers; 9 meshes, 1024 instances each; held-out far cap views; 3 seeds};
+  \node[nosp/box, text width=3.3cm, right=of r] (c) {median cull time ratio to baseline below 1 and CI upper below 1 in every tier};
+  \node[nosp/pass, text width=1.8cm, right=of c, yshift=6mm] (p) {PASS};
+  \node[nosp/fail, text width=1.8cm, right=of c, yshift=-6mm] (f) {FAIL};
+  \draw[nosp/arrow] (a) -- (r); \draw[nosp/arrow] (r) -- (c);
+  \draw[nosp/arrow] (c) -- (p); \draw[nosp/arrow] (c) -- (f);
+\end{tikzpicture}
+\caption{\texttt{139\string_instance\string_culling\string_table} test gate, as recorded.}
+\end{figure}
+Gate as recorded: per tier, the median over meshes of the table cull pass time over the baseline cull pass is below 1 with CI upper below 1 (owner reading A, item 64).
+
+\subsection*{Results against the baselines}
+\begin{table}[H]\centering\small
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{3.3cm}>{\raggedright\arraybackslash}p{2.7cm}>{\raggedright\arraybackslash}p{2.6cm}>{\raggedright\arraybackslash}p{2.5cm}>{\raggedright\arraybackslash}X@{}}
+\toprule
+Arm & Meshes & Training & Inference & Result \\
+\midrule
+Table arm, T100k & 9 meshes & training poses & cell lookup, in timed pass & ratio 0.4904 (CI upper 0.4971); wrong drops 0.46 \% to 0.55 \%; PASS \\
+Table arm, T250k & 9 meshes & training poses & cell lookup & ratio 0.4870 (CI upper 0.4940); PASS \\
+Table arm, T500k & 9 meshes & training poses & cell lookup & ratio 0.4925 (CI upper 0.4979); PASS \\
+Geometry-filled table (reported) & 9 meshes & geometry & cell lookup & ratio 0.4606 to 0.4623; 0.1 \% wrong drops \\
+\bottomrule
+\end{tabularx}
+\caption{\texttt{139\_instance\_culling\_table} against its baselines.}
+\end{table}
+
+\subsection*{Limits and disclaimer}
+\begin{itemize}[nosep]
+  \item PASS by the rule, not a win for the network. A table filled from the geometry is faster and drops fewer wrong instances (item 96).
+  \item The gate compares against a CPU baseline, so the saving is for the cull pass only.
+  \item Not graduated.
+\end{itemize}
+
+\subsection*{Cost}
+Full run. The run time is \notrecorded. Training time is \notrecorded.
+
+\subsection*{Sources}
+\begin{itemize}[nosep]
+  \src{doc/ideas/catalog.json}{idea 139 entry: abstract, gate note}
+  \src{.ignore/owner_decisions.md}{items 64, 94, 96}
+  \src{playground/139_instance_culling_table/README.md}{idea card and formal declaration}
+\end{itemize}

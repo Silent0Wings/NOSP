@@ -1,0 +1,89 @@
+\ideaheader{\detokenize{104_occlusion_draw_order}}{Idea 104: Occlusion draw order}{\verdictFail}{culling}{inference}{GPU}{speed}{A network ranks tree nodes by how much they hide from the camera, and the groups are drawn in that order so the depth test rejects more pixels early.}
+
+\subsection*{Mechanism}
+With the depth test on, pixels behind what is already drawn are rejected before shading. A network reads the camera position, scores each tree node by how much it hides, and the groups are drawn in that order.
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=4mm and 5mm]
+  \node[nosp/data, text width=2.5cm] (n0) {camera position};
+  \node[nosp/cpu, text width=2.5cm, right=of n0] (n1) {network score per node (CPU)};
+  \node[nosp/cpu, text width=2.5cm, right=of n1] (n2) {sort: biggest occluders first};
+  \node[nosp/gpu, text width=2.5cm, right=of n2] (n3) {draw with depth test};
+  \node[nosp/pass, text width=2.5cm, right=of n3] (n4) {shaded pixels};
+  \draw[nosp/arrow] (n0) -- (n1);
+  \draw[nosp/arrow] (n1) -- (n2);
+  \draw[nosp/arrow] (n2) -- (n3);
+  \draw[nosp/arrow] (n3) -- (n4);
+\end{tikzpicture}
+\caption{Schematic: 104\_occlusion\_draw\_order at run time.}
+\end{figure}
+
+\subsection*{Visual}
+No picture of this idea exists in \texttt{doc/repport/diagrams/} or in \texttt{.ignore/benchmark\_results/}, so the sketch below is a schematic.
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=3mm]
+  \node[nosp/box, text width=10cm] (b) {Fixed rule: groups drawn front to back by distance};
+  \node[nosp/model, text width=10cm, below=of b] (a) {Learned rule: groups drawn in the learned order};
+\end{tikzpicture}
+\caption{Schematic: the fixed rule against the learned rule for this idea.}
+\end{figure}
+
+\subsection*{Model}
+An MLP on the camera features, trained with MSE on log1p of the pixel count per node. One network per seed (1337, 2024, 7), exported to ONNX with input camera and output score (playground README). Training size and epochs: \notrecorded.
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=4mm and 5mm]
+  \node[nosp/data, text width=2.5cm] (n0) {training views with pixel counts per node};
+  \node[nosp/model, text width=2.5cm, right=of n0] (n1) {MSE on log1p(pixels)};
+  \node[nosp/model, text width=2.5cm, right=of n1] (n2) {one network per seed};
+  \node[nosp/model, text width=2.5cm, right=of n2] (n3) {export to ONNX};
+  \node[nosp/cpu, text width=2.5cm, right=of n3] (n4) {runtime score per node};
+  \draw[nosp/arrow] (n0) -- (n1);
+  \draw[nosp/arrow] (n1) -- (n2);
+  \draw[nosp/arrow] (n2) -- (n3);
+  \draw[nosp/arrow] (n3) -- (n4);
+\end{tikzpicture}
+\caption{Schematic: training and run-time path of 104\_occlusion\_draw\_order.}
+\end{figure}
+
+\subsection*{Test gate}
+Gate, as recorded: the learned order against front-to-back order, GPU time, on each size tier, with a pooled A/A control; every tier must pass.
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=5mm and 6mm]
+  \node[nosp/data, text width=3.3cm] (arms) {learned order; front-to-back};
+  \node[nosp/model, text width=3.3cm, right=of arms] (runs) {9 merged meshes; far cap views; worst of 3 seeds};
+  \node[nosp/gate, text width=2.8cm, right=of runs] (crit) {each tier below 1 with CI};
+  \node[nosp/pass, text width=2.4cm, below right=of crit] (pass) {PASS: 3 of 3 tiers};
+  \node[nosp/fail, text width=2.4cm, above right=of crit] (fail) {FAIL: 0 of 3 tiers};
+  \draw[nosp/arrow] (arms) -- (runs);
+  \draw[nosp/arrow] (runs) -- (crit);
+  \draw[nosp/arrow] (crit) -- (pass);
+  \draw[nosp/arrow] (crit) -- (fail);
+\end{tikzpicture}
+\caption{Schematic: arms, runs, criterion and outcome of the gate of 104\_occlusion\_draw\_order.}
+\end{figure}
+
+\subsection*{Results against the baselines}
+\begin{table}[H]\centering\small\raggedright
+\begin{tabular}{@{}p{3.1cm}p{2.3cm}p{2.7cm}p{3.1cm}p{5.2cm}@{}}
+\toprule
+Arm & Meshes & Training & Inference & Result \\ \midrule
+Front-to-back (baseline) & 9 merged meshes & none & none & 1.000 (reference) \\
+Learned order & 9 merged meshes & MLP per seed & CPU per view & 1.0001 (CI 0.9998-1.0005) T100k; 1.0005 (1.0000-1.0009) T250k; 1.0005 (1.0002-1.0010) T500k \\
+Constant order (reported) & 9 merged meshes & none & none & 0.9995-1.0003 \\
+Overdraw & 9 merged meshes & none & none & learned 1.32-1.55; front-to-back 1.25-1.48 \\
+\bottomrule
+\end{tabular}
+\caption{104\_occlusion\_draw\_order against its baselines, as recorded (ratio to the baseline; below 1 is faster).}
+\end{table}
+
+\subsection*{Limits and disclaimer}
+FAIL on all tiers, in the first run and in re-time 2. The learned orders drew more overdraw than front-to-back on every mesh, so the network learned nothing better than sorting by distance. Hardware record: INVALID in the first run (the run's own training process at sample 1) and in re-time 2 (a git process); VALID in re-time 3 with the same verdict (items 9, 20, 22). Reporting bug, not gated: the clear-share column is wrong; a clear costs 0.5-3 \%.
+
+\subsection*{Cost}
+Run times: \notrecorded. Training time: \notrecorded.
+
+\subsection*{Sources}
+\begin{itemize}[nosep]
+  \src{doc/ideas/catalog.json}{entry: family, one\_line, gate\_note, fail\_class (where present)}
+  \src{.ignore/owner_decisions.md}{items 9, 11, 12, 20, 22}
+  \src{playground/104_occlusion_draw_order/README.md}{training script, MSE on log1p(pixels), three seeds, ONNX export}
+\end{itemize}

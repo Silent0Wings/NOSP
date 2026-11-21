@@ -1,0 +1,88 @@
+\ideaheader{\detokenize{119_reflection_probe_choice}}{Idea 119: Reflection probe choice}{\textcolor{nospWin}{\textbf{PASS}} \textit{(earned, not graduated)}}{culling}{inference}{GPU}{quality}{A network reads the camera position and picks one reflection probe per region, so each fragment takes one probe fetch instead of two.}
+
+\subsection*{Mechanism}
+Where two probes overlap, the usual rule blends two samples per fragment. A network reads the exact camera position and picks one probe per region, so each fragment takes one fetch.
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=4mm and 5mm]
+  \node[nosp/data, text width=2.5cm] (n0) {camera position};
+  \node[nosp/cpu, text width=2.5cm, right=of n0] (n1) {network picks one probe per region (CPU)};
+  \node[nosp/gpu, text width=2.5cm, right=of n1] (n2) {one probe fetch per fragment (GPU)};
+  \node[nosp/pass, text width=2.5cm, right=of n2] (n3) {reflection image};
+  \draw[nosp/arrow] (n0) -- (n1);
+  \draw[nosp/arrow] (n1) -- (n2);
+  \draw[nosp/arrow] (n2) -- (n3);
+\end{tikzpicture}
+\caption{Schematic: 119\_reflection\_probe\_choice at run time.}
+\end{figure}
+
+\subsection*{Visual}
+No picture of this idea exists in \texttt{doc/repport/diagrams/} or in \texttt{.ignore/benchmark\_results/}, so the sketch below is a schematic.
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=3mm]
+  \node[nosp/box, text width=10cm] (b) {Fixed rule: two probe samples blended in overlap regions};
+  \node[nosp/model, text width=10cm, below=of b] (a) {Learned rule: one probe chosen per region};
+\end{tikzpicture}
+\caption{Schematic: the fixed rule against the learned rule for this idea.}
+\end{figure}
+
+\subsection*{Model}
+Five camera inputs, the same as idea 100; an MLP trained with cross-entropy, three seeds; it picks one probe per view (playground README). Layers, data size and epochs: \notrecorded.
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=4mm and 5mm]
+  \node[nosp/data, text width=2.5cm] (n0) {training views on far cap shells};
+  \node[nosp/data, text width=2.5cm, right=of n0] (n1) {labels: best probe};
+  \node[nosp/model, text width=2.5cm, right=of n1] (n2) {train MLP, three seeds};
+  \node[nosp/model, text width=2.5cm, right=of n2] (n3) {export};
+  \node[nosp/cpu, text width=2.5cm, right=of n3] (n4) {runtime, per view};
+  \draw[nosp/arrow] (n0) -- (n1);
+  \draw[nosp/arrow] (n1) -- (n2);
+  \draw[nosp/arrow] (n2) -- (n3);
+  \draw[nosp/arrow] (n3) -- (n4);
+\end{tikzpicture}
+\caption{Schematic: training and run-time path of 119\_reflection\_probe\_choice.}
+\end{figure}
+
+\subsection*{Test gate}
+Gate, as recorded: learned probe choice against the best constant probe, image error, pooled and worst seed, on each size tier; GPU time against the blend must be the same.
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=5mm and 6mm]
+  \node[nosp/data, text width=3.3cm] (arms) {learned probe; best constant probe};
+  \node[nosp/model, text width=3.3cm, right=of arms] (runs) {9 merged meshes; 3 tiers; 3 seeds};
+  \node[nosp/gate, text width=2.8cm, right=of runs] (crit) {image error below 1 with CI};
+  \node[nosp/pass, text width=2.4cm, below right=of crit] (pass) {PASS: earned};
+  \node[nosp/fail, text width=2.4cm, above right=of crit] (fail) {FAIL otherwise};
+  \draw[nosp/arrow] (arms) -- (runs);
+  \draw[nosp/arrow] (runs) -- (crit);
+  \draw[nosp/arrow] (crit) -- (pass);
+  \draw[nosp/arrow] (crit) -- (fail);
+\end{tikzpicture}
+\caption{Schematic: arms, runs, criterion and outcome of the gate of 119\_reflection\_probe\_choice.}
+\end{figure}
+
+\subsection*{Results against the baselines}
+\begin{table}[H]\centering\small\raggedright
+\begin{tabular}{@{}p{3.1cm}p{2.3cm}p{2.7cm}p{3.1cm}p{5.2cm}@{}}
+\toprule
+Arm & Meshes & Training & Inference & Result \\ \midrule
+Blend of two probes (baseline) & 9 merged meshes & none & none & 1.000 (reference) \\
+Best constant probe (gate) & 9 merged meshes & none & none & learned / constant 0.8968 (CI 0.9325) T100k; 0.8554 (0.9038) T250k; 0.9003 (0.9428) T500k \\
+Nearest-to-camera probe (reported) & 9 merged meshes & none & none & learned 23-28 \% lower error \\
+Blend (reported) & 9 merged meshes & none & none & learned 37-41 \% lower error; GPU time 0.9999-1.0003 \\
+A/A, determinism & 9 merged meshes & none & none & 1.0000 \\
+\bottomrule
+\end{tabular}
+\caption{119\_reflection\_probe\_choice against its baselines, as recorded (ratio to the baseline; below 1 is faster).}
+\end{table}
+
+\subsection*{Limits and disclaimer}
+PASS, earned: no unearned mark, counted on image error at the same GPU time. Not graduated. The metric is image error against a reference, not a speed saving (item 49).
+
+\subsection*{Cost}
+Run times: \notrecorded. Training time: \notrecorded.
+
+\subsection*{Sources}
+\begin{itemize}[nosep]
+  \src{doc/ideas/catalog.json}{entry: family, one\_line, gate\_note, fail\_class (where present)}
+  \src{.ignore/owner_decisions.md}{items 49; line 968 (item 49)}
+  \src{playground/119_reflection_probe_choice/README.md}{five camera inputs, MLP, cross-entropy, three seeds}
+\end{itemize}

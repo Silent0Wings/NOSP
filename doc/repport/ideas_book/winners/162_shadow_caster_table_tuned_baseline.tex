@@ -1,0 +1,88 @@
+\ideaheader{\detokenize{162_shadow_caster_table_tuned_baseline}}{Idea 162: Shadow caster table against a tuned baseline}{\verdictWin}{Culling (light visibility)}{table}{CPU+GPU}{speed}{Idea 146's light-pose table is compared with a faster flat light test, and it still draws less per frame.}
+
+
+
+
+
+\paragraph{Ancestry.} Main line, from the root: 109 (shadow caster culling) $\to$ \textbf{146} (shadow caster table frustum, \textbf{winner}) $\to$ this idea. \textit{(from \texttt{doc/ideas/lineage.json})}
+
+\subsection*{Mechanism}
+A light is placed at one pose. The table key is the light's position in the mesh's own frame: a distance band and a direction cell. Each cell lists the groups that can own a shadow texel for some training light in that cell. Only the listed groups are tested against the light frustum, with the tuned test (structure-of-arrays boxes, AVX2). The kept groups go into one depth-only pass. If the cell is empty, or the pose falls outside the table, the tuned test runs over every group.
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=5mm and 7mm]
+  \node[nosp/data, text width=2.6cm] (a) {light pose};
+  \node[nosp/cpu, right=of a, text width=2.9cm] (b) {cell lookup in the table};
+  \node[nosp/cpu, right=of b, text width=3.0cm] (c) {tuned test on the listed groups};
+  \node[nosp/gpu, right=of c, text width=2.6cm] (d) {one depth-only pass};
+  \draw[nosp/arrow] (a) -- (b); \draw[nosp/arrow] (b) -- (c); \draw[nosp/arrow] (c) -- (d);
+\end{tikzpicture}
+\caption{162 at run time: the table answers which groups the light can see; the tuned test checks them.}
+\end{figure}
+
+\subsection*{Visual}
+\begin{figure}[H]\centering
+\begin{tikzpicture}[scale=.9]
+  \foreach \i in {0,...,3}{\foreach \j in {0,...,3}{\draw[gray!60] (\i,\j) rectangle (\i+1,\j+1);}}
+  \fill[nospWin!35] (2,1) rectangle (3,2);
+  \draw[nosp/arrow] (3.5,1.5) -- (5,1.5);
+  \node[nosp/box, anchor=west, text width=3.6cm] at (5,1.5) {groups listed for this cell only};
+\end{tikzpicture}
+\caption{Schematic: the light's cell (shaded) selects a short list of groups; only those are tested.}
+\end{figure}
+
+\subsection*{Model}
+No model is trained. The table is filled from the training light poses and labels that idea 146 produced (read and pinned by hash). Configuration (\texttt{configs/shadow\_table.json}): 4096 training directions per light shell and 8192 training poses per seed; two distance bins (1.0 to 1.5 and 1.5 to 2.0 times the mesh radius); a 16 x 16 octahedral direction grid per bin; at least 4 poses per filled cell; the miss path is the tuned test over every group. Held-out light poses: 64 directions per shell, seed 20261114, field of view 30 degrees. Seeds 4242, 9001 and 31337. Device: RTX 3080. Table size: \notrecorded.
+
+\subsection*{Test gate}
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=4mm and 6mm]
+  \node[nosp/data, text width=9cm] (arms) {Arms: light table (gated); tuned flat light-frustum test; whole-mesh draw; A/A twin of the tuned test};
+  \node[nosp/gpu, below=of arms, text width=9cm] (runs) {Measured runs: 9 merged meshes x 3 seeds x 3 size tiers (T100k, T250k, T500k), held-out light poses};
+  \node[nosp/model, below=of runs, text width=9cm] (crit) {Criteria per tier: median and 95 \% CI upper of the ratio, against each baseline};
+  \node[nosp/gate, below=of crit, text width=3.2cm] (gate) {Gate};
+  \node[nosp/pass, below left=6mm and 12mm of gate, text width=2.4cm] (pass) {PASS};
+  \node[nosp/fail, below right=6mm and 12mm of gate, text width=2.4cm] (fail) {FAIL};
+  \draw[nosp/arrow] (arms) -- (runs); \draw[nosp/arrow] (runs) -- (crit); \draw[nosp/arrow] (crit) -- (gate);
+  \draw[nosp/arrow] (gate) -- (pass); \draw[nosp/arrow] (gate) -- (fail);
+\end{tikzpicture}
+\caption{162 gate. Gate text as recorded (GateSpec): every tier must satisfy median\_ratio\_vs\_frustum\_tuned $<$ 1, ci\_upper\_vs\_frustum\_tuned $<$ 1, median\_ratio\_vs\_full $<$ 1 and ci\_upper\_vs\_full $<$ 1 (3 of 3 tiers). Holes are reported only.}
+\end{figure}
+
+\subsection*{Results against the baselines}
+Gate result: PASS 3 of 3 tiers (full run, 2026-11-19, hardware record VALID). Each row is the table arm's frame cost (GPU pass, CPU decision and hand-off) against one baseline. ``Faster by'' is 1 minus the median ratio.
+\begin{table}[H]\centering\small
+\begin{tabular}{@{}lccc@{}}\toprule
+Comparison & T100k & T250k & T500k \\\midrule
+vs tuned flat light-frustum test: median ratio & 0.6726 & 0.6132 & 0.5368 \\
+\quad faster by & 32.7\,\% & 38.7\,\% & 46.3\,\% \\
+\quad CI upper end of the ratio & 0.7066 & 0.6414 & 0.5536 \\
+vs whole-mesh draw: median ratio & 0.5419 & 0.4936 & 0.4167 \\
+\quad faster by & 45.8\,\% & 50.6\,\% & 58.3\,\% \\
+\quad CI upper end of the ratio & 0.5681 & 0.5235 & 0.4387 \\
+A/A control (tuned test twice): ratio & 0.9994 to 1.0000 & & \\
+\bottomrule\end{tabular}
+\caption{162 against its baselines. Meshes: 9 merged meshes, worst of 3 seeds. Training: none (labels read from idea 146). Inference: none (no network).}
+\end{table}
+Reported beside the gate, not gated: the scalar flat test of idea 146 is 37 to 40\,\% slower than the tuned test; the tuned test is 14 to 22\,\% faster than the whole-mesh draw; idea 146's box tree is 130 to 226\,\% slower than the tuned test; the per-pose best case (not a method) is 48 to 60\,\% cheaper than the tuned test. No reported arm is faster than the table.
+
+\subsection*{Limits and disclaimer}
+\begin{itemize}
+  \item Idea 146 reported 49 to 55\,\% against its own scalar loop. Against the tuned baseline the same table wins by 33 to 46\,\% (item 148). The tuned number is the honest one.
+  \item Light poses are synthetic, on two distance shells. The table covers those shells only.
+  \item The training labels come from idea 146's run (same meshes and poses, checked by hash).
+  \item The tuned test can differ from idea 146's test by a rounding step on a box lying exactly on a plane. The count is reported only.
+  \item Only the RTX 3080 was used. Light-visible groups the table drops on held-out poses (holes) are reported only; their figures are \notrecorded{} in the decisions file.
+  \item Frame cost is for shadow casting only. Shading and the rest of the frame are not in this number.
+\end{itemize}
+
+\subsection*{Cost}
+Time to run: \notrecorded{} (the full run's duration is not in the decisions file). Time to train: none. Table build time: \notrecorded.
+
+\subsection*{Sources}
+\begin{itemize}[nosep]
+  \src{.ignore/owner_decisions.md}{items 138, 140, 143 (gate authorisation); 146 (result, PASS 3 of 3 with the four criteria and the A/A values); 148 (reading: the table is 32.7 to 46.3\% faster than the tuned test, 45.8 to 58.3\% faster than the whole mesh; 146's 49 to 55\% was against a weak loop; graduated)}
+  \src{doc/ideas/catalog.json}{entry 162: family, abstract, gate note}
+  \src{winning_ideas/162_shadow_caster_table_tuned_baseline/README.md}{declared gate sentence, arms, stages, limits}
+  \src{winning_ideas/162_shadow_caster_table_tuned_baseline/GRADUATION.md}{verdict PASS 3/3, the four ratios, reported arms (37 to 40\%, 130 to 226\%, 48 to 60\%), A/A range}
+  \src{winning_ideas/162_shadow_caster_table_tuned_baseline/configs/shadow\_table.json}{4096 and 8192 training counts, two shells, 16 x 16 grid, 4 poses per cell, 64 held-out directions, seeds, draws and repeats}
+\end{itemize}

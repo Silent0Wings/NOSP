@@ -1,0 +1,98 @@
+\ideaheader{\detokenize{175_scene_combined}}{Idea 175: Scene winners combined in one shaded frame}{\verdictWin}{Culling (scene of many objects, shadows and camera)}{mix}{CPU+GPU}{speed}{The sun's shadow pass and the camera pass both use stored lists, in one frame that is really shaded. The whole is faster than any of its winners applied alone.}
+
+
+
+
+
+\paragraph{Ancestry.} Main line, from the root: 79 (view culled imposter buckets) $\to$ 87 (gpu draw culled buckets) $\to$ 92 (gpu draw batched) $\to$ 93 (pooled gpu draw) $\to$ 95 (occlusion mesh size tiers) $\to$ 166 (real scene harness) $\to$ \textbf{169} (scene shadow tables, \textbf{winner}) $\to$ this idea. Parents (it merges several lines): \textbf{169} (scene shadow tables, \textbf{winner}), \textbf{171} (scene visibility caches fixed, \textbf{winner}), \textbf{168} (scene stored tables, \textbf{winner}); the line above follows the first. \textit{(from \texttt{doc/ideas/lineage.json})}
+
+\subsection*{Mechanism}
+One frame of the owner's scene runs in two passes that share one GL context. Pass 1, the sun's shadow pass: each object draws only the casters its sun row lists (idea 169). Pass 2, the camera pass: each object draws the parts that its cache keeps (idea 171, arm A) or its stored table keeps (idea 168, arm B), and samples the sun's shadow map. The camera's list and the sun's list are independent: a part the camera does not see can still cast a shadow into view.
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=5mm and 7mm]
+  \node[nosp/cpu, text width=2.6cm] (a) {sun rows: which casters};
+  \node[nosp/gpu, right=of a, text width=2.6cm] (b) {shadow pass into the sun map};
+  \node[nosp/cpu, right=of b, text width=2.6cm] (c) {camera rows: which parts};
+  \node[nosp/gpu, right=of c, text width=3.0cm] (d) {shaded camera pass, samples the sun map};
+  \draw[nosp/arrow] (a) -- (b); \draw[nosp/arrow] (b) -- (c); \draw[nosp/arrow] (c) -- (d);
+\end{tikzpicture}
+\caption{175 at run time: both passes, every decision counted.}
+\end{figure}
+
+\subsection*{Visual}
+\begin{figure}[H]\centering
+\begin{tikzpicture}[scale=.8]
+  \draw[nospRest, thick] (0,0) rectangle (2.6,0.9);
+  \fill[nospData!25] (0.3,0.2) rectangle (1.0,0.7);
+  \draw[nosp/arrow, nospGpu] (-1.2,1.9) -- (0.5,0.95);
+  \node[anchor=west] at (-1.1,2.2) {\small sun};
+  \draw[nosp/arrow] (3.1,0.45) -- (4.3,0.45);
+  \node[nosp/box, anchor=west, text width=3.4cm] at (4.3,0.45) {shaded object: lit, with a shadow from the kept casters};
+\end{tikzpicture}
+\caption{Schematic: one object, lit by the sun, with a shadow cast from only the parts its sun row keeps.}
+\end{figure}
+
+\subsection*{Model}
+No model is trained here. The sun tables are idea 169's nine files (pinned). The camera caches are idea 171's, which read idea 149's networks as they are. The shading is simple: diffuse light plus one shadow-map lookup, the same for every arm. The shadow map is 4096 texels; the camera pass is 1024 x 1024. The shadow bias is a constant of 0.0010 and was not tuned (see Limits).
+
+\subsection*{Test gate}
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=4mm and 6mm]
+  \node[nosp/data, text width=9cm] (arms) {Arms: comb\_a (caches + sun table); comb\_b (stored table + sun table); baselines: plain (frustum camera pass, all casters) and draw everything in both passes; A/A twin of plain};
+  \node[nosp/gpu, below=of arms, text width=9cm] (runs) {Measured runs: walk-through mix (four paths), one fixed sun per seed, 10, 40 and 160 objects, seeds 1337, 2024 and 7};
+  \node[nosp/model, below=of runs, text width=9cm] (crit) {Criteria per combined arm and size: median and 95 \% CI upper of the whole frame (both passes), against plain and against draw everything};
+  \node[nosp/gate, below=of crit, text width=3.2cm] (gate) {Gate};
+  \node[nosp/pass, below left=6mm and 12mm of gate, text width=2.4cm] (pass) {PASS};
+  \node[nosp/fail, below right=6mm and 12mm of gate, text width=2.4cm] (fail) {FAIL};
+  \draw[nosp/arrow] (arms) -- (runs); \draw[nosp/arrow] (runs) -- (crit); \draw[nosp/arrow] (crit) -- (gate);
+  \draw[nosp/arrow] (gate) -- (pass); \draw[nosp/arrow] (gate) -- (fail);
+\end{tikzpicture}
+\caption{175 gate. Recorded: at least one combined arm must satisfy med\_plain $<$ 1, hi\_plain $<$ 1, med\_all\_all $<$ 1 and hi\_all\_all $<$ 1 (2 of 2 arms pass). Wrongly hidden parts and dropped casters are reported only.}
+\end{figure}
+
+\subsection*{Results against the baselines}
+Gate result: PASS 2 of 2 combined arms (full run, 2026-11-20, hardware record VALID). Whole shaded frame, microseconds (shadow pass plus camera pass):
+\begin{table}[H]\centering\small
+\begin{tabular}{@{}lccc@{}}\toprule
+Arm & 10 objects & 40 objects & 160 objects \\\midrule
+Plain pipeline (baseline) & 482 & 1,763 & 6,531 \\
+comb\_a: caches + sun table & 337 & 1,211 & 4,524 \\
+comb\_b: stored table + sun table & 366 & 1,325 & 4,884 \\
+\bottomrule\end{tabular}
+\caption{175 frame times. Training: none. Inference: none (no network in this idea).}
+\end{table}
+\begin{table}[H]\centering\small
+\begin{tabular}{@{}lp{7.2cm}@{}}\toprule
+Measure & Result \\\midrule
+comb\_a vs plain (worst size) & 30\,\% faster (careful end of the range 27\,\%); median ratio 0.6998 \\
+comb\_b vs plain (worst size) & 24\,\% faster (careful end 23\,\%); median ratio 0.7629 \\
+comb\_a vs draw everything (both passes) & 39\,\% faster (median ratio 0.6065) \\
+comb\_b vs draw everything (both passes) & 35\,\% faster (median ratio 0.6516) \\
+comb\_a vs its single winners, at every size & 12 to 15\,\% faster than idea 169's sun table alone (11.8\,\% at 160 objects; 14.7 and 15.1\,\% at 10 and 40); 20 to 23\,\% faster than idea 171's caches alone; 25 to 28\,\% faster than idea 168's table alone \\
+Slow camera paths & comb\_a 27\,\% faster than plain; comb\_b 26\,\% faster \\
+A/A control & aa\_abs\_error\_max 0.000356; half-width 0.000696 \\
+\bottomrule\end{tabular}
+\caption{175 figures, as recorded. The single-winner comparisons use item 221's correction.}
+\end{table}
+Reported, not criteria: wrongly hidden visible pixels 0.09\,\% (comb\_a) and 5.2\,\% (comb\_b, the stored tables of idea 168). The shadow maps are exact, and the camera's list does not change the sun's list: 1,356 off-screen casters are still drawn into the shadow map.
+
+\subsection*{Limits and disclaimer}
+\begin{itemize}
+  \item The shadow bias is a constant (0.0010) and is untuned. No tried value from 0.0005 to 0.004 gives a clean picture: self-shadowing covers about a quarter of the sun-facing pixels (about 24\,\% in the bias check), and the bias loses shadow on about 47\,\% of shadow pixels. The cause was not tested. The bias is the same for every arm, so it does not change which arm is faster, but the picture is not a finished renderer's.
+  \item The sun is fixed. The gate and the numbers are for one sun per seed.
+  \item The shaded frame is a stand-in for a finished renderer: diffuse light and one shadow lookup.
+  \item comb\_b's stored tables hide 5.2\,\% of visible pixels. comb\_a hides 0.09\,\%. Both are reported.
+  \item The whole is more than its best part: comb\_a beats each single winner, measured in this same frame. The earlier figure of ``about 15 \% at every size'' was corrected in item 221.
+\end{itemize}
+
+\subsection*{Cost}
+Time to run: full run 50.8 minutes (81 runs), against a written estimate of 75 minutes (item 219). The quick run was a check and is not a result. Time to train: none.
+
+\subsection*{Sources}
+\begin{itemize}[nosep]
+  \src{.ignore/owner_decisions.md}{items 184 (9) (combine the scene winners), 199 (the two arms: caches with the sun table; stored table with the sun table; sample the shadow map), 201 and 205 (checks; the bias limit, 0.0010, about a quarter of sun-facing pixels, about 24\,\%), 217 (quick run, not a result), 218 (result, PASS 2 of 2, the medians), 219 (graduation: frame times, percentages, independence, limit), 221 (correction: 12 to 15\,\% faster than the sun table alone)}
+  \src{doc/ideas/catalog.json}{entry 175: family, abstract, gate note}
+  \src{winning_ideas/175_scene_combined/README.md}{the two passes, the arms, the gate, the shading, the bias limit}
+  \src{winning_ideas/175_scene_combined/GRADUATION.md}{verdict and graduation}
+  \src{winning_ideas/175\_scene\_combined/configs/scene\_combined.json}{pins (74 files, 54 table files), tool and settings}
+\end{itemize}

@@ -1,0 +1,78 @@
+\ideaheader{\detokenize{78_root_bvh_wider_meshes}}{Idea 78: Root split on a wider mesh set}{\verdictFail}{gradient}{table}{CPU}{speed (counted)}{Idea 75's root split is re-tested on 25 meshes: 24 Objaverse meshes and one generated uneven-detail scene.}
+
+\subsection*{Mechanism}
+Each mesh gets the same recipe as idea 75: two bvh-index subtrees joined under a root split, one of 153 axis planes, picked per view by a lookup. The pick is priced by counted cost against the default SAH tree, plain bvh-index and the better of two fixed-plane arms, on the same views and rays.
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=7mm and 8mm]
+  \node[nosp/data] (in) {25 meshes\\240 views, 64 rays};
+  \node[nosp/cpu, right=of in] (pk) {kNN pick of a root\\split per view};
+  \node[nosp/cpu, right=of pk] (cnt) {counted cost(no timing)};
+  \node[nosp/gate, right=of cnt] (g) {beats 4 tests\\on each mesh?};
+  \node[nosp/pass, above right=5mm and 10mm of g] (ok) {mesh passes};
+  \node[nosp/fail, below right=5mm and 10mm of g] (no) {mesh fails};
+  \draw[nosp/arrow] (in) -- (pk); \draw[nosp/arrow] (pk) -- (cnt); \draw[nosp/arrow] (cnt) -- (g);
+  \draw[nosp/arrow] (g) -- node[above, font=\scriptsize]{yes} (ok);
+  \draw[nosp/arrow] (g) -- node[below, font=\scriptsize]{no} (no);
+\end{tikzpicture}
+\caption{Idea 78 at run time: the same root-split recipe on every mesh, counted and gated mesh by mesh.}
+\end{figure}
+
+\subsection*{Visual}
+\begin{figure}[H]\centering
+\includegraphics[width=.7\linewidth]{doc/repport/diagrams/78_root_bvh_wider_meshes.png}
+\caption{Repository diagram for idea 78.}
+\end{figure}
+
+\subsection*{Model}
+No model is trained. The pick is the kNN lookup of idea 75 over 153 candidate root planes. The 24 Objaverse 1.0 meshes are CC0 or CC-BY (four per category, six categories); their files are not committed. The uneven-detail scene is generated from the bunny inside a floor of 20 by 20 quads with four walls; it has 808 triangles plus the bunny's faces.
+
+\subsection*{Test gate}
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=6mm and 9mm]
+  \node[nosp/data] (a) {25 meshes measured};
+  \node[nosp/box, right=of a] (b) {pick / SAH, CI upper,\\pick / bvh-index, pick / best fixed};
+  \node[nosp/box, right=of b] (c) {beats more than half\\of the panel};
+  \node[nosp/gate, right=of c] (g) {all tests on\\at least 20 meshes?};
+  \node[nosp/fail, above right=3mm and 8mm of g] (f) {FAIL 20/25};
+  \draw[nosp/arrow] (a) -- (b); \draw[nosp/arrow] (b) -- (c); \draw[nosp/arrow] (c) -- (g);
+  \draw[nosp/arrow] (g) -- node[above, font=\scriptsize]{no} (f);
+\end{tikzpicture}
+\caption{Idea 78 gate: at least 20 of 25 meshes must pass every test.}
+\end{figure}
+Gate (owner, round 17, item 2): for every mesh measured, at least 20 meshes, on cap\_holdout: pooled cost / pooled default SAH cost $<$ 1, the upper end of its 95 \% CI $<$ 1, below more than half of the measured panel, and below both bvh-index and the better fixed-plane arm.
+
+\subsection*{Results against the baselines}
+Five meshes fail. The other 20 pass.
+\begin{table}[H]\centering\small
+\begin{tabular}{@{}lllll@{}}\toprule
+Mesh (short name) & Pick / SAH & Pick / bvh-index & Pick / best fixed & Why it fails \\\midrule
+lowpoly\_100ca\ldots & 1.002303 & 0.813434 & 1.002398 & not below SAH; not below best fixed \\
+lowpoly\_08f9\ldots & 0.973102 & 0.997633 & 1.001073 & not below best fixed \\
+thin\_de99\ldots & 0.889679 & 0.898937 & 1.001286 & not below best fixed \\
+uneven\_detail\_scene & 0.933051 & 1.000000 & 1.000000 & ties bvh-index; not below 1 \\
+interior\_64566\ldots & 0.940348 & 0.974769 & 1.002884 & not below best fixed \\
+\bottomrule\end{tabular}
+\caption{Idea 78, the five failing meshes (full names in the state file). Counted cost against SAH, plain bvh-index, and the best fixed plane (= 1.00 is a tie).}
+\end{table}
+
+\subsection*{Limits and disclaimer}
+\textbf{Verdict: FAIL 20/25.} Reasons from the record:
+\begin{itemize}[nosep]
+  \item Four meshes lose to the best fixed plane by 0.11 \% to 0.29 \%. One loses to SAH by 0.23 \%.
+  \item The uneven-detail scene is 6.7 \% cheaper than SAH, but it ties plain bvh-index exactly, so it is not a gain over the simpler tree.
+  \item Counted cost only; nothing is timed. Idea 77 is the timing of the same pick on four meshes, and it is not graduated (decisions, round 18).
+  \item The owner asked that any claim matches the meshes where the idea wins (round 18 addendum, decisions file). No claim is made here.
+\end{itemize}
+
+\subsection*{Cost}
+Full run (state file): measurement 14222 s (about 4 hours; the flow's limit per mesh was 2 hours); scoring 70 s; total 14292 s (about 4 hours). Quick run: 155 s (about 2.5 min).
+
+\subsection*{Sources}
+\begin{itemize}[nosep]
+  \src{.ignore/owner_decisions.md}{round 17, items 2 to 4 (gate, meshes, choices); round 18, item 1 (FAIL 20/25 and idea 75 not graduated)}
+  \src{playground/_output/78_root_bvh_wider_meshes/full/verdict.json}{verdict FAIL, passed 20 of 25}
+  \src{playground/_output/78_root_bvh_wider_meshes/full/05_summary/gate_summary.md}{per-mesh gate table, five failing rows}
+  \src{playground/_output/78_root_bvh_wider_meshes/full/state.json}{stage seconds}
+  \src{playground/78_root_bvh_wider_meshes/README.md}{method, scene generation, mesh licences}
+  \src{doc/ideas/catalog.json}{gate note (meshes CC0 or CC-BY, not committed)}
+\end{itemize}
