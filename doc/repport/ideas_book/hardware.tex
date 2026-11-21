@@ -165,7 +165,7 @@ Training is always on the GPU. Inference is on the CPU or the GPU, as Section~\r
 \label{hw:libs}
 
 The table below comes from \path{external/dependency.md}. Its header says it was last checked on 2026-11-09,
-but the raylib entry was updated on 2026-11-21. Where the file gives no licence, the table says
+but the raylib entry was updated and the raygui entry added on 2026-11-21. Where the file gives no licence, the table says
 \notrecorded.
 
 \subsection*{C++ libraries in external}
@@ -181,6 +181,7 @@ but the raylib entry was updated on 2026-11-21. Where the file gives no licence,
   tinybvh & commit \texttt{53076ad6} & MIT & \texttt{tinybvh} backend \\
   nlohmann/json & v3.11.3 & MIT & JSON parsing \\
   ONNX Runtime (C++) & v1.30.0, Windows x64 prebuilt & MIT & C++ inference \\
+  raygui & tag 5.0 (commit \texttt{020a61be}), single header & zlib & the GUI of \texttt{nosp\_app} (added 2026-11-21) \\
   \bottomrule
 \end{tabularx}\par\medskip
 
@@ -269,14 +270,14 @@ idea catalog and writes the book.
   % Engine
   \node[font=\small\bfseries, anchor=west] at (-2.7,2.1) {Engine (C++20)};
   \node[nosp/cpu, text width=3.3cm] (core) at (2.8,1.0) {\texttt{nosp\_core}: spatial, neural, camera, benchmark code};
-  \node[nosp/gpu, text width=3.3cm] (app) at (6.7,1.0) {\texttt{nosp\_app}: raylib, rlgl, OpenGL 4.3, \path{GlApi.cpp}};
+  \node[nosp/gpu, text width=3.3cm] (app) at (6.7,1.0) {\texttt{nosp\_app}: GUI (raygui 5.0), runnable winners, raylib, rlgl, OpenGL 4.3, \path{GlApi.cpp}};
   \node[nosp/cpu, text width=3.3cm] (spatial) at (10.6,1.0) {Spatial libraries: OrthoTree, bvh, spatial hash, Indexicon, tinybvh};
   \node[nosp/cpu, text width=3.3cm] (onnx) at (14.5,1.0) {ONNX Runtime 1.30.0 C++, nlohmann/json};
   % Hardware (bottom)
   \node[font=\small\bfseries, anchor=west] at (-2.7,-0.7) {Hardware and system};
   \node[nosp/box, text width=3.3cm] (cpuhw) at (2.8,-1.8) {AMD Ryzen 9 5900HS, 31.4 GB RAM};
   \node[nosp/gpu, text width=3.3cm] (rtx) at (6.7,-1.8) {NVIDIA RTX 3080 Laptop, 8 GB, CUDA};
-  \node[nosp/box, text width=3.3cm] (igpu) at (10.6,-1.8) {AMD Radeon iGPU (default for OpenGL)};
+  \node[nosp/box, text width=3.3cm] (igpu) at (10.6,-1.8) {AMD Radeon iGPU (the driver's default for OpenGL; \texttt{nosp\_app} asks for the RTX 3080)};
   \node[nosp/box, text width=3.3cm] (win) at (14.5,-1.8) {Windows 11 Pro 10.0.26200};
   % links
   \draw[nosp/arrow] (runq.south) -- ++(0,-0.3) -| (app.north);
@@ -290,6 +291,48 @@ Grey: documentation and the machine. Arrows show the main calls: the run queue s
 measured-run tool starts the engine, and the training tools export the ONNX file that the engine loads.}
 \end{figure}
 
+\subsection{The app: the winners, runnable (since 2026-11-21)}
+\label{hw:app}
+
+Since 2026-11-21 the project's phase is runnable versions of the winners in the main app; \path{playground/}
+and \path{winning_ideas/} stay as they are, as the record (decisions items 230 to 235). The app
+\texttt{nosp\_app} has four layers of its own on top of raylib:
+
+\begin{figure}[!htbp]
+\centering
+\begin{tikzpicture}[node distance=5mm and 6mm]
+  \node[nosp/box, text width=11.5cm] (gui) {\textbf{GUI} (\path{src/ui/}, raygui 5.0): entry menu with a Diagram button per idea
+    $\to$ scene options (10 / 40 / 160 objects, recorded camera path or free) $\to$ loading screen with progress
+    $\to$ running scene: the chosen method and its baseline side by side, live; Esc back to the menu};
+  \node[nosp/cpu, text width=11.5cm, below=of gui] (feat) {\textbf{Feature layer} (\path{include/nosp/features/SceneFeature.hpp}, one
+    registry): every method has Load, Decide (CPU), Submit (GPU), its stats, its own baseline when it is not the
+    plain pipeline, the memory it keeps, and its recorded result. Methods: plain (baseline), 168 stored tables,
+    171 visibility caches, 169 sun shadow table, 175 combined, 174 GPU bins};
+  \node[nosp/data, text width=11.5cm, below=of feat] (scene) {\textbf{Scene} (\path{src/scene/}): reads the exact scene and camera-path files the scene
+    winners were measured on (10 / 40 / 160 objects of nine meshes, checked by sha256) and builds idea 79's groups
+    (a test shows them identical to idea 79's)};
+  \node[nosp/gpu, text width=11.5cm, below=of scene] (gl) {\textbf{raylib / rlgl at OpenGL 4.3} for windows, shaders, compute, buffers, framebuffers;
+    \path{src/render/gl/GlApi.cpp} only for the calls rlgl lacks (indirect multi-draw, memory barrier, GPU timers,
+    texture compare mode)};
+  \draw[nosp/arrow] (gui) -- (feat); \draw[nosp/arrow] (feat) -- (scene); \draw[nosp/arrow] (scene) -- (gl);
+\end{tikzpicture}
+\caption{Schematic: the app's layers. Each winner is ported into the engine (its logic copied, never linked to
+\texttt{winning\_ideas/}) and checked to make the same decisions as the winner on recorded camera frames.}
+\end{figure}
+
+\begin{itemize}[leftmargin=*]
+  \item \textbf{CPU or GPU, as the winners did.} Each method's Decide runs on the CPU (frustum tests, table keys,
+  cache lookups); the draws, the network of 171 and the bin test of 174 run on the GPU. Nothing is trained in the app.
+  \item \textbf{The GPU.} The app exports the hybrid-graphics hints (\texttt{NvOptimusEnablement} for NVIDIA and
+  \texttt{AmdPower\allowbreak Xpress\allowbreak Request\allowbreak High\allowbreak Performance} for AMD) so it runs on the RTX 3080, not the AMD chip; the owner also set
+  the Windows graphics preference for it to High performance (2026-11-21).
+  \item \textbf{Live numbers are shown, never recorded.} The panel shows the chosen method's and its baseline's CPU
+  and GPU times, the live percentage, the extra memory, and the recorded result from the decisions file. The
+  recorded results stay the reference.
+  \item \textbf{Pictures.} Every run of the app that draws gets screenshots, which are opened and checked
+  (\path{tools/runq/pictures.py}; owner's rule of 2026-11-21).
+\end{itemize}
+
 \paragraph{Notes.}
 The engine's ONNX Runtime is found in \path{external/onnxruntime}. The CMake file also warns that a copy in
 \path{C:\Windows\System32} (version 1.17.1) can win over it; the build copies the right DLL next to the test
@@ -301,6 +344,9 @@ tools (Tracy, Google Benchmark, RenderDoc) are not part of the default build.
 \begin{itemize}[leftmargin=*]
   \src{external/dependency.md}{sections 1 to 7: every library pin, licence, build tool, Python environment,
   mesh and binary; the raylib entry of 2026-11-21 (OpenGL 4.3); RenderDoc 1.47 (optional).}
+  \src{include/nosp/features/SceneFeature.hpp}{the feature interface and registry of the runnable winners; \path{src/ui/} the GUI; \path{src/scene/} the scene and groups.}
+  \src{external/raygui/raygui.h}{raygui 5.0, the GUI of the app.}
+  \src{.ignore/implementation/plan_app_runnable_winners.md}{the plan of the runnable winners and the GUI flow (decisions items 230 to 235).}
   \src{CMakeLists.txt}{C++20; \texttt{OPENGL\_VERSION 4.3}; raylib commit; ONNX Runtime detection and the System32 DLL note; Tracy and benchmark options.}
   \src{playground/PLAYGROUND_RULES.md}{sections 11 and 17 (validity, INVALID hardware, the battery and GitHub Desktop rules); section 14 (training on the GPU, inference device rule); section 15 (the owner's power plan and GPU settings).}
   \src{.ignore/owner_decisions.md}{items 28, 29, 32 (cooldown, reads, rest), 59, 73, 74 (power plan and firmware mode), 61, 62 (thread counts, CUDA build), 64 (pinned cores, thermal guard), 72 (6 GB limit, stable start off), 82 (battery), 123 and 124 (training and inference devices); line 819 (8 GB memory of the RTX 3080).}
