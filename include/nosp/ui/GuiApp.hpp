@@ -1,0 +1,156 @@
+// The app's GUI (owner, item 232; plan_app_runnable_winners.md, "Added"): entry menu -> scene options -> loading
+// screen -> running scene with a live side-by-side panel; Esc returns to the menu. Drawn with raygui
+// (external/raygui). Everything runs on the main thread (GL included), except the scene's file reading, which
+// LoadWinnerScene does on its own worker threads while the loading screen waits. Numbers are shown, never recorded.
+#pragma once
+
+#include "nosp/features/SceneFeature.hpp"
+#include "nosp/scene/WinnerScene.hpp"
+#include "raylib.h"
+
+#include <array>
+#include <cstddef>
+#include <functional>
+#include <future>
+#include <memory>
+#include <string>
+#include <vector>
+
+namespace nosp::ui {
+
+/// The recorded camera paths of the winners' scenes (idea 166's files): mix_1..mix_4, slow_5, slow_6, fast_7,
+/// fast_8, inplace_9. One choice after them is the free camera.
+inline constexpr int kPathCount = 9;
+
+/// The GUI's own command-line options: --gui-smoke N [--gui-smoke-view full|split].
+struct GuiOptions {
+    int smokeFrames = 0;      ///< > 0: the app makes the menu's choices (smokeFeature, S10, mix_1), runs N frames, exits 0
+    bool smokeSplit = false;  ///< the smoke run starts in the split view
+    std::string smokeFeature = "plain"; ///< --gui-smoke-feature ID
+    std::string smokeDiagram;           ///< --gui-smoke-diagram ID: the menu opens that diagram (held 10 s), then exits 0
+    bool smokeKeyD = false;             ///< --gui-smoke-key-d: the running screen opens its diagram at frame 30 (held 10 s)
+};
+
+/// The bunny/dragon viewer, run from the menu in the same window. Returns when Esc is pressed: its exit code.
+using BunnyViewerFn = std::function<int()>;
+
+/// Word-wrapped lines of `text` that fit `maxWidth` pixels at `size` pixels.
+std::vector<std::string> WrapText(const std::string& text, int maxWidth, int size);
+
+/// Word-wrapped text at (x, y), size in pixels; returns the height it took.
+int DrawWrapped(const std::string& text, int x, int y, int maxWidth, int size, Color color);
+
+/// One line of a text panel.
+struct TextRow {
+    std::string text;
+    int size = 16;
+    Color color{ 255, 255, 255, 255 };
+};
+
+/// A panel at (x, y) holding `rows`: its width is the longest row (plus padding), never more than `maxWidth`;
+/// longer rows wrap. Returns the panel's height.
+int DrawTextPanel(int x, int y, int maxWidth, const std::vector<TextRow>& rows);
+
+class GuiApp {
+public:
+    GuiApp(GuiOptions options, bool glReady, std::string glError, BunnyViewerFn bunnyViewer);
+    ~GuiApp();
+    GuiApp(const GuiApp&) = delete;
+    GuiApp& operator=(const GuiApp&) = delete;
+
+    /// Runs until the window closes, Quit is chosen, or the smoke run is done. Returns the exit code.
+    [[nodiscard]] int Run();
+
+private:
+    enum class Screen { Menu, Options, Loading, Running };
+    enum class Stage { WaitScene, LoadChosen, LoadPlain, ReadPath };
+    struct SceneLoad {
+        bool ok = false;
+        std::string error;
+        scene::WinnerScene scene;
+    };
+
+    // GuiApp.cpp: menu, options, loading
+    void FrameMenu(bool& runBunny);
+    void FrameOptions();
+    void EnterOptions(std::size_t featureIndex);
+    void RefreshPathChoices();
+    void FrameLoading();
+    void StartLoading();
+    void StepLoading();
+    void FailLoading(const std::string& error);
+    features::ProgressFn ProgressFor(float base, float span);
+    bool DrawLoadingScreen(); // true when its Back button is pressed
+    void EnterRunning();
+    void ReleaseLoaded();
+
+    // mechanism diagrams (GuiApp.cpp): assets/ideas/<id>_mechanism.png, one per feature entry
+    void LoadDiagrams();
+    bool HasDiagram(std::size_t index) const;
+    void OpenDiagram(std::size_t index);
+    void UpdateDiagram(); ///< closes it when its time is up or the mouse is pressed
+    void DrawDiagram();   ///< the overlay, fading out over its last 0.3 s
+
+    // GuiRunning.cpp: the running screen
+    void FrameRunning();
+    void EnsureTargets(int width, int height);
+    void UnloadTargets();
+    void SubmitTo(RenderTexture2D& target, features::SceneFeature& feature);
+    const features::FrameStats& PlainStats() const;
+    RenderTexture2D& PlainTarget();
+
+    GuiOptions options_;
+    bool glReady_ = false;
+    std::string glError_;
+    BunnyViewerFn bunny_;
+    std::vector<features::FeatureInfo> features_;
+    std::string menuNote_;
+    Screen screen_ = Screen::Menu;
+    bool quit_ = false;
+    bool smokeDone_ = false;
+
+    // the options
+    std::size_t feature_ = 0; ///< index into features_
+    int sceneIndex_ = 0;      ///< S10, S40, S160
+    int cameraIndex_ = 0;     ///< 0..kPathCount-1 the recorded paths, kPathCount the free camera
+    std::array<bool, kPathCount + 1> pathAvailable_{};
+
+    // loading
+    std::string sceneName_;
+    std::string pathName_;
+    bool freeCamera_ = false;
+    std::future<SceneLoad> sceneFuture_;
+    Stage stage_ = Stage::WaitScene;
+    bool failed_ = false;
+    bool cancel_ = false;
+    std::string loadError_;
+    std::string loadLabel_;
+    float loadFraction_ = 0.0f;
+    double loadStartS_ = 0.0;
+
+    // loaded: the scene, the chosen method, the plain pipeline (null when the chosen one is the plain pipeline)
+    scene::WinnerScene scene_;
+    std::unique_ptr<features::SceneFeature> chosen_;
+    std::unique_ptr<features::SceneFeature> plain_;
+    std::vector<scene::PathFrame> path_;
+    Camera3D camera_{};
+    std::size_t pathFrame_ = 0;
+
+    // running
+    bool showPlain_ = false; ///< S: the full view shows the plain pipeline
+    bool split_ = false;     ///< V: plain on the left, chosen on the right
+    RenderTexture2D targetChosen_{};
+    RenderTexture2D targetPlain_{};
+    int targetW_ = 0;
+    int targetH_ = 0;
+    int runFrames_ = 0;
+
+    // mechanism diagrams: one texture per features_ entry (id 0 when its PNG is missing)
+    std::vector<Texture2D> diagrams_;
+    int diagramIndex_ = -1; ///< the features_ entry shown, -1 for none
+    double diagramUntil_ = 0.0;
+    double diagramHold_ = 2.0;
+    bool diagramSmoke_ = false;
+};
+
+} // namespace nosp::ui

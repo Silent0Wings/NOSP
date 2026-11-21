@@ -1,0 +1,170 @@
+// The running screen of the GUI (plan_app_runnable_winners.md, "Added"). The chosen method and the plain pipeline
+// each decide and draw the same camera into their own render texture, each with its own GPU timer. The chosen one
+// is shown full screen; S swaps it for the plain one; V splits the window, plain on the left, chosen on the right.
+#include "nosp/ui/GuiApp.hpp"
+
+#include "nosp/features/PlainPipeline.hpp"
+#include "raylib.h"
+
+#include <algorithm>
+#include <cstdio>
+#include <string>
+
+namespace nosp::ui {
+
+namespace {
+
+constexpr Color kBackground{ 18, 20, 24, 255 };
+constexpr Color kSlower{ 240, 120, 110, 255 };
+
+std::string GpuText(const features::FrameStats& s) {
+    return s.gpuUs > 0.0 ? std::string(TextFormat("%.0f us", s.gpuUs)) : std::string("pending");
+}
+
+} // namespace
+
+const features::FrameStats& GuiApp::PlainStats() const { return plain_ ? plain_->Stats() : chosen_->Stats(); }
+
+RenderTexture2D& GuiApp::PlainTarget() { return plain_ ? targetPlain_ : targetChosen_; }
+
+void GuiApp::EnsureTargets(int width, int height) {
+    const bool plainReady = !plain_ || targetPlain_.id != 0;
+    if (targetChosen_.id != 0 && plainReady && width == targetW_ && height == targetH_) return;
+    UnloadTargets();
+    targetChosen_ = LoadRenderTexture(width, height);
+    if (plain_) targetPlain_ = LoadRenderTexture(width, height);
+    targetW_ = width;
+    targetH_ = height;
+}
+
+void GuiApp::UnloadTargets() {
+    if (targetChosen_.id != 0) UnloadRenderTexture(targetChosen_);
+    if (targetPlain_.id != 0) UnloadRenderTexture(targetPlain_);
+    targetChosen_ = RenderTexture2D{};
+    targetPlain_ = RenderTexture2D{};
+    targetW_ = 0;
+    targetH_ = 0;
+}
+
+void GuiApp::SubmitTo(RenderTexture2D& target, features::SceneFeature& feature) {
+    BeginTextureMode(target);
+    ClearBackground(kBackground);
+    feature.Submit();
+    EndTextureMode();
+}
+
+void GuiApp::FrameRunning() {
+    if (IsKeyPressed(KEY_ESCAPE)) {
+        if (diagramIndex_ >= 0) {
+            diagramIndex_ = -1; // Esc closes an open diagram first
+        } else {
+            ReleaseLoaded();
+            screen_ = Screen::Menu;
+            return;
+        }
+    }
+    if (IsKeyPressed(KEY_S)) showPlain_ = !showPlain_;
+    if (IsKeyPressed(KEY_V)) split_ = !split_;
+    UpdateDiagram();
+    // [D]: the running method's mechanism diagram for 2 s (--gui-smoke-key-d presses it at frame 30).
+    const std::size_t runningIndex = feature_;
+    const bool smokeKey = options_.smokeKeyD && runFrames_ == 30;
+    if ((IsKeyPressed(KEY_D) || smokeKey) && HasDiagram(runningIndex)) {
+        OpenDiagram(runningIndex);
+    }
+
+    if (freeCamera_) {
+        UpdateCamera(&camera_, CAMERA_FREE);
+    } else {
+        camera_ = features::PlainPipeline::PathCamera(path_[pathFrame_]);
+        pathFrame_ = (pathFrame_ + 1) % path_.size();
+    }
+
+    // Each half of the window is its own view: its size gives the aspect the camera is projected with.
+    const int screenW = GetScreenWidth();
+    const int screenH = GetScreenHeight();
+    const int texW = std::max(1, split_ ? screenW / 2 : screenW);
+    const int texH = std::max(1, screenH);
+    EnsureTargets(texW, texH);
+    const float aspect = static_cast<float>(texW) / static_cast<float>(texH);
+
+    // Both methods decide the same camera and draw into their own textures (their own GPU timers).
+    chosen_->Decide(camera_, aspect);
+    SubmitTo(targetChosen_, *chosen_);
+    if (plain_) {
+        plain_->Decide(camera_, aspect);
+        SubmitTo(targetPlain_, *plain_);
+    }
+
+    const features::FrameStats& cs = chosen_->Stats();
+    const features::FrameStats& ps = PlainStats();
+
+    BeginDrawing();
+    ClearBackground(kBackground);
+    const float w = static_cast<float>(texW);
+    const float h = static_cast<float>(texH);
+    if (split_) {
+        // Textures are drawn flipped (negative source height): raylib's render textures are upside down.
+        DrawTextureRec(PlainTarget().texture, Rectangle{ 0.0f, 0.0f, w, -h }, Vector2{ 0.0f, 0.0f }, WHITE);
+        DrawTextureRec(targetChosen_.texture, Rectangle{ 0.0f, 0.0f, w, -h }, Vector2{ w, 0.0f }, WHITE);
+        DrawRectangle(texW - 1, 0, 2, texH, WHITE);
+        DrawText("PLAIN (baseline)", 20, texH - 34, 20, RAYWHITE);
+        DrawText(TextFormat("CHOSEN: %s", chosen_->Title()), texW + 20, texH - 34, 20, ORANGE);
+    } else {
+        const RenderTexture2D& shown = showPlain_ ? PlainTarget() : targetChosen_;
+        DrawTextureRec(shown.texture, Rectangle{ 0.0f, 0.0f, w, -h }, Vector2{ 0.0f, 0.0f }, WHITE);
+        DrawText(showPlain_ ? "PLAIN (baseline)" : TextFormat("CHOSEN: %s", chosen_->Title()), 20, texH - 34, 20,
+                 RAYWHITE);
+    }
+
+    // The live panel: numbers measured this frame (CPU) and a few frames back (GPU), never recorded. Its width
+    // comes from its longest line (DrawTextPanel), so nothing runs past the edge.
+    const std::size_t shownFrame = (pathFrame_ + path_.size() - 1) % path_.size();
+    const std::string cameraText = freeCamera_
+                                       ? std::string("free camera")
+                                       : std::string(TextFormat("recorded path %s, frame %zu of %zu", pathName_.c_str(),
+                                                                shownFrame + 1, path_.size()));
+    std::vector<TextRow> rows;
+    rows.push_back(TextRow{ std::string(TextFormat("Scene %s | camera: %s", sceneName_.c_str(), cameraText.c_str())), 16, RAYWHITE });
+    rows.push_back(TextRow{ std::string(TextFormat("Chosen: %s", chosen_->Title())), 18, ORANGE });
+    rows.push_back(TextRow{ chosen_->Limit(), 15, GRAY });
+    rows.push_back(TextRow{ std::string(TextFormat("Plain:  decide %.1f us | GPU %s", ps.decideUs, GpuText(ps).c_str())), 16, LIGHTGRAY });
+    rows.push_back(TextRow{ std::string(TextFormat("        kept %zu of %zu objects | %zu groups drawn", ps.objectsKept, ps.objectsTotal, ps.groupsDrawn)), 16, LIGHTGRAY });
+    rows.push_back(TextRow{ std::string(TextFormat("Chosen: decide %.1f us | GPU %s", cs.decideUs, GpuText(cs).c_str())), 16, SKYBLUE });
+    rows.push_back(TextRow{ std::string(TextFormat("        kept %zu of %zu objects | %zu groups drawn", cs.objectsKept, cs.objectsTotal, cs.groupsDrawn)), 16, SKYBLUE });
+
+    std::string verdict;
+    Color verdictColor = GRAY;
+    if (!plain_) {
+        verdict = "The chosen method is the plain pipeline itself: nothing to compare.";
+    } else if (cs.gpuUs <= 0.0 || ps.gpuUs <= 0.0) {
+        verdict = "GPU timing pending: the timer reads a few frames late.";
+    } else {
+        const double ratio = cs.gpuUs / ps.gpuUs;
+        if (ratio <= 1.0) {
+            verdict = TextFormat("chosen is %.0f %% faster than plain on the GPU, live, not recorded", (1.0 - ratio) * 100.0);
+            verdictColor = GREEN;
+        } else {
+            verdict = TextFormat("chosen is %.0f %% slower than plain on the GPU, live, not recorded", (ratio - 1.0) * 100.0);
+            verdictColor = kSlower;
+        }
+    }
+    rows.push_back(TextRow{ verdict, 18, verdictColor });
+    rows.push_back(TextRow{ "[S] plain / chosen   [V] split view   [Esc] menu   Shown, not recorded.", 14, GRAY });
+    DrawTextPanel(20, 20, std::max(200, screenW - 40), rows);
+    DrawDiagram();
+
+    EndDrawing();
+
+    if (options_.smokeFrames > 0 && ++runFrames_ >= options_.smokeFrames) {
+        std::printf("[NOSP] gui smoke: %d frames, %s view, scene %s, camera %s | chosen %s: decide %.1f us, GPU %s, "
+                    "kept %zu of %zu, %zu groups | plain: decide %.1f us, GPU %s, kept %zu of %zu, %zu groups\n",
+                    runFrames_, split_ ? "split" : "full", sceneName_.c_str(), freeCamera_ ? "free" : pathName_.c_str(),
+                    chosen_->Id(), cs.decideUs, GpuText(cs).c_str(), cs.objectsKept, cs.objectsTotal, cs.groupsDrawn,
+                    ps.decideUs, GpuText(ps).c_str(), ps.objectsKept, ps.objectsTotal, ps.groupsDrawn);
+        smokeDone_ = true;
+        quit_ = true;
+    }
+}
+
+} // namespace nosp::ui
