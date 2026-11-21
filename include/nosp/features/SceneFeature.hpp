@@ -71,6 +71,15 @@ public:
     [[nodiscard]] virtual std::size_t OwnPathLength() const noexcept { return 0; }
     /// The camera of frame \p frame of its own path; false when it has none.
     [[nodiscard]] virtual bool CameraAt(std::size_t /*frame*/, Camera3D& /*out*/) const noexcept { return false; }
+
+    /// DEBUG VIEW (owner, 2026-11-21; key G, off by default): draw the decision being made on the fly, in the
+    /// style of the .dsh/artifacts pages: skipped parts as grey ghosts, cache answers coloured fresh (computed this
+    /// frame) / cached (reused) / skipped, the table cell the camera falls in lit, shadow casters kept vs skipped.
+    /// Only what helps a viewer see the decision; drawn inside Submit, after the normal picture, never timed.
+    virtual void SetDebugView(bool /*on*/) {}
+    /// One plain sentence explaining the debug colours (shown on the panel when the view is on); nullptr when
+    /// the feature has no debug view.
+    [[nodiscard]] virtual const char* DebugLegend() const noexcept { return nullptr; }
 };
 
 /// What a winner wins on, as recorded (the decisions file), for the panels. Empty strings for unknown ids.

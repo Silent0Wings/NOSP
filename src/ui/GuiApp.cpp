@@ -713,6 +713,7 @@ void GuiApp::EnterRunning() {
     runFrames_ = 0;
     avgChosenGpuUs_ = -1.0;
     avgBaseGpuUs_ = -1.0;
+    debugView_ = false;
     split_ = options_.smokeSplit && plain_ != nullptr; // no plain pipeline (own scene): no split
     showPlain_ = false;
 }

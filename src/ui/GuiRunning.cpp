@@ -66,6 +66,10 @@ void GuiApp::FrameRunning() {
     }
     // S and V need the plain pipeline (an own-scene method has none, so they do nothing there).
     if (IsKeyPressed(KEY_S) && plain_) showPlain_ = !showPlain_;
+    if (IsKeyPressed(KEY_G) && chosen_->DebugLegend() != nullptr) {
+        debugView_ = !debugView_;
+        chosen_->SetDebugView(debugView_);
+    }
     if (IsKeyPressed(KEY_V) && plain_) split_ = !split_;
     UpdateDiagram();
     // [D]: the running method's mechanism diagram for 2 s (--gui-smoke-key-d presses it at frame 30).
@@ -141,6 +145,8 @@ void GuiApp::FrameRunning() {
         rows.push_back(TextRow{ rec.recorded, 15, LIGHTGRAY });
     }
     rows.push_back(TextRow{ std::string(TextFormat("Limit: %s", chosen_->Limit())), 15, GRAY });
+    if (debugView_ && chosen_->DebugLegend() != nullptr)
+        rows.push_back(TextRow{ std::string(TextFormat("Debug view: %s", chosen_->DebugLegend())), 15, YELLOW });
     // The baseline it is compared with live: its own recorded baseline when it has one (169: all casters),
     // else the plain pipeline.
     const features::FrameStats* own = chosen_->OwnBaselineStats();
@@ -200,7 +206,9 @@ void GuiApp::FrameRunning() {
                                 16, r <= 1.0 ? GREEN : kSlower });
     }
     rows.push_back(TextRow{ verdict, 18, verdictColor });
-    rows.push_back(TextRow{ "[S] plain / chosen   [V] split view   [Esc] menu   Shown, not recorded.", 14, GRAY });
+    rows.push_back(TextRow{ chosen_->DebugLegend() != nullptr
+                                ? "[G] show the decision   [S] plain / chosen   [V] split view   [Esc] menu   Shown, not recorded."
+                                : "[S] plain / chosen   [V] split view   [Esc] menu   Shown, not recorded.", 14, GRAY });
     DrawTextPanel(20, 20, std::max(200, screenW - 40), rows);
     DrawDiagram();
 

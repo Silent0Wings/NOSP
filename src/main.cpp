@@ -335,12 +335,23 @@ int RunWinners(const std::string& sceneName, const std::string& pathName, const 
     const std::size_t pathLength = ownScene ? std::max<std::size_t>(ownFrames, 1) : path.size();
     Camera3D camera = cameraOfFrame(0);
     bool freeCamera = ownScene && ownFrames == 0;
+    bool debugView = false; // G: the feature's debug view (SceneFeature::SetDebugView), off by default
+    for (int i = 1; i < __argc; ++i) {
+        if (std::strcmp(__argv[i], "--debug-view") == 0 && feature->DebugLegend() != nullptr) {
+            debugView = true; // --debug-view: start with it on (for pictures of the debug view)
+            feature->SetDebugView(true);
+        }
+    }
     std::size_t pathFrame = 0;
     int frame = 0;
     RenderTexture2D plainTarget{};
     int plainW = 0, plainH = 0;
     while (!WindowShouldClose()) {
         if (IsKeyPressed(KEY_C)) freeCamera = !freeCamera;
+        if (IsKeyPressed(KEY_G) && feature->DebugLegend() != nullptr) {
+            debugView = !debugView;
+            feature->SetDebugView(debugView);
+        }
         if (freeCamera) {
             UpdateCamera(&camera, CAMERA_FREE);
         } else {
@@ -392,6 +403,8 @@ int RunWinners(const std::string& sceneName, const std::string& pathName, const 
             panelRows.push_back({ rec.recorded, 15, LIGHTGRAY });
         }
         panelRows.push_back({ TextFormat("Limit: %s", feature->Limit()), 15, GRAY });
+        if (debugView && feature->DebugLegend() != nullptr)
+            panelRows.push_back({ TextFormat("Debug view: %s", feature->DebugLegend()), 15, YELLOW });
         panelRows.push_back({ TextFormat("Baseline (%s): decide %.1f us | GPU %s", baseName, bs.decideUs, GpuTimeText(bs).c_str()), 16, LIGHTGRAY });
         panelRows.push_back({ TextFormat("        kept %zu of %zu objects | %zu groups drawn", bs.objectsKept, bs.objectsTotal, bs.groupsDrawn), 16, LIGHTGRAY });
         panelRows.push_back({ TextFormat("Memory: %.1f MB beyond the scene (the plain pipeline keeps 0)", static_cast<double>(memoryBytes) / (1024.0 * 1024.0)), 15, LIGHTGRAY });
@@ -411,7 +424,8 @@ int RunWinners(const std::string& sceneName, const std::string& pathName, const 
         panelRows.push_back({ verdict, 18, verdictColor });
         panelRows.push_back({ TextFormat("Renderer: %s | FPS %i", gpuName.c_str(), GetFPS()), 14, LIGHTGRAY });
         panelRows.push_back({ cameraLine, 14, GREEN });
-        panelRows.push_back({ "[C] free / path camera   [Esc] quit   Shown, not recorded.", 12, GRAY });
+        panelRows.push_back({ feature->DebugLegend() != nullptr ? "[G] show the decision   [C] free / path camera   [Esc] quit   Shown, not recorded."
+                                                                : "[C] free / path camera   [Esc] quit   Shown, not recorded.", 12, GRAY });
         nosp::ui::DrawTextPanel(20, 20, GetScreenWidth() - 40, panelRows);
         EndDrawing();
 
