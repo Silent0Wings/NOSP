@@ -1,7 +1,8 @@
 # Brief for the runnable-winners workers (owner, 2026-11-21; plan_app_runnable_winners.md)
 
-You port ONE scene winner (or the GUI) into the engine as a runnable feature of `nosp_app`. You work in
-your own git worktree (your current directory). Read first, in this order:
+You port ONE scene winner (or the GUI) into the engine as a runnable feature of `nosp_app`. You work in the
+MAIN checkout `C:\Users\Gica\Github_Clones\NOSP-` (no worktree: a copy is 8.6 GB and the disk is nearly
+full), at the same time as three other workers, each on its own files. Read first, in this order:
 
 1. `.ignore/implementation/plan_app_runnable_winners.md` (the plan; the "Added" section: the GUI).
 2. `include/nosp/features/SceneFeature.hpp` (THE interface every feature implements) and
@@ -35,19 +36,23 @@ your own git worktree (your current directory). Read first, in this order:
   a clear error in Load, never a stand-in.
 - **GPU work on the GPU, CPU work on the CPU, as the winner did.** No training. No timed runs. No
   `tools/runq` runs.
-- **Builds:** your worktree has no build folder. Configure once:
+- **Shared folder:** other workers edit their own files in the same folder at the same time. Never touch,
+  revert, format or "fix" a file that is not yours, even if it breaks your build: if your build fails in
+  another worker's file, wait 2 minutes and build again (up to 10 times), then report it. Never run
+  `git checkout`, `git stash`, `git reset`, `git clean` or any command that changes other files.
+- **Builds:** use your OWN build folder `build-<step>` (e.g. `build-s3`), never `build/`. Configure once:
   write a .bat (with Python, to avoid shell escaping) that calls
   `"C:\Program Files\Microsoft Visual Studio\2022\Community\VC\Auxiliary\Build\vcvars64.bat"`, then
-  `cmake -S . -B build-w -G Ninja -DCMAKE_BUILD_TYPE=Release -DFETCHCONTENT_SOURCE_DIR_RAYLIB=C:/Users/Gica/Github_Clones/NOSP-/build/_deps/raylib-src`
-  then `cmake --build build-w --target nosp_app -j 4` (only that target; -j 4 so the owner's machine stays
+  `cmake -S . -B build-<step> -G Ninja -DCMAKE_BUILD_TYPE=Release -DFETCHCONTENT_SOURCE_DIR_RAYLIB=C:/Users/Gica/Github_Clones/NOSP-/build/_deps/raylib-src`
+  then `cmake --build build-<step> --target nosp_app -j 4` (only that target; -j 4 so the owner's machine stays
   usable). Re-run only the build line after edits.
 - **Pictures (owner's rule: every run that draws gets screenshots, read and checked):**
-  `python tools/runq/pictures.py grab --exe build-w/bin/nosp_app.exe --args-json "[\"--winners\",\"S40\",\"--feature\",\"<ID>\"]" --out .ignore/benchmark_results/app_feature_<ID>/S40 --count 2 --wait 120 --prefix w`
+  `python tools/runq/pictures.py grab --exe build-<step>/bin/nosp_app.exe --args-json "[\"--winners\",\"S40\",\"--feature\",\"<ID>\"]" --out .ignore/benchmark_results/app_feature_<ID>/S40 --count 2 --wait 120 --prefix w`
   for S10, S40, S160; OPEN every PNG (Read tool) and check: the scene draws, nothing black, the panel numbers
   are plausible, and compare with the plain feature (`--feature plain`): the same view, fewer groups drawn.
   Keep app windows short (`--smoke 120` for smoke runs); the owner is working on the machine.
-- Never search the whole drive. Stop every background shell you start. Do not commit, push or merge (the
-  main session merges your worktree branch).
+- Never search the whole drive. Stop every background shell you start. Do not commit or push (the main session
+  commits). Leave your build folder; the main session removes it.
 
 ## Report (under 350 words)
 

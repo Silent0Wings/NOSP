@@ -19,6 +19,7 @@ Pinned in `scripts/setup/setup_dependencies.ps1`.
 | tinybvh | https://github.com/jbikker/tinybvh | `external/tinybvh` | `53076ad6` (see `external/tinybvh/VENDOR.md`) | MIT | `tinybvh` backend |
 | nlohmann/json | https://github.com/nlohmann/json | `external/nlohmann/json.hpp` | v3.11.3, sha256 `9bea4c8066ef4a1c206b2be5a36302f8926f7fdc6087af5d20b417d0cf103ea6` | MIT | JSON parsing |
 | ONNX Runtime | https://github.com/microsoft/onnxruntime | `external/onnxruntime` | v1.30.0, win-x64 prebuilt | MIT | C++ inference |
+| raygui | https://github.com/raysan5/raygui | `external/raygui/raygui.h` | tag `5.0` (commit `020a61be`), single header | zlib | GUI of nosp_app |
 
 ## 2. C++ libraries fetched by CMake
 

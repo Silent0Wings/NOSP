@@ -12,6 +12,7 @@
 #include "nosp/render/gl/GlApi.hpp"
 #include "nosp/features/PlainPipeline.hpp"
 #include "nosp/features/SceneFeature.hpp"
+#include "nosp/ui/GuiApp.hpp"
 #include "nosp/scene/WinnerScene.hpp"
 #include "rlgl.h"
 #include <algorithm>
@@ -263,21 +264,25 @@ int RunWinners(const std::string& sceneName, const std::string& pathName, const 
         feature->Submit();
 
         const auto& st = feature->Stats();
-        DrawRectangle(20, 20, 600, 200, Color{ 28, 32, 40, 230 });
-        DrawRectangleLines(20, 20, 600, 200, Color{ 60, 68, 85, 255 });
-        DrawText(TextFormat("Scene %s (scene winners' nine meshes) | path %s", sceneName.c_str(), pathName.c_str()), 35,
-                 32, 16, RAYWHITE);
-        DrawText(TextFormat("Pipeline: %s | %s", feature->Title(), feature->Limit()), 35, 56, 14, ORANGE);
-        DrawText(TextFormat("Objects kept: %zu of %zu | groups drawn: %zu", st.objectsKept, st.objectsTotal,
-                            st.groupsDrawn), 35, 78, 14, WHITE);
-        DrawText(TextFormat("Triangles drawn: %llu of %zu", static_cast<unsigned long long>(st.trianglesDrawn),
-                            sceneTris), 35, 100, 14, WHITE);
-        DrawText(TextFormat("CPU decide: %.1f us | GPU: %s", st.decideUs,
-                            st.gpuUs >= 0.0 ? TextFormat("%.0f us", st.gpuUs) : "pending"), 35, 122, 14, SKYBLUE);
-        DrawText(TextFormat("Renderer: %s | FPS %i", gpuName.c_str(), GetFPS()), 35, 144, 14, LIGHTGRAY);
-        DrawText(TextFormat("Camera: %s | load %.1f s", freeCamera ? "free" : TextFormat("path frame %zu", pathFrame),
-                            scene.loadMs / 1000.0), 35, 166, 14, GREEN);
-        DrawText("[C] free / path camera   [Esc] quit   Shown, not recorded.", 35, 192, 12, GRAY);
+        // The panel is sized from its longest line (nothing runs past the edge); the Limit has its own line.
+        const std::string sceneLine = TextFormat("Scene %s (scene winners' nine meshes) | path %s", sceneName.c_str(), pathName.c_str());
+        const std::string pipelineLine = TextFormat("Pipeline: %s", feature->Title());
+        const std::string limitLine = feature->Limit();
+        const std::string triangleLine = TextFormat("Triangles drawn: %llu of %zu", static_cast<unsigned long long>(st.trianglesDrawn), sceneTris);
+        const std::string gpuLine = st.gpuUs >= 0.0 ? TextFormat("CPU decide: %.1f us | GPU: %.0f us", st.decideUs, st.gpuUs)
+                                                    : TextFormat("CPU decide: %.1f us | GPU: pending", st.decideUs);
+        std::vector<nosp::ui::TextRow> panelRows = {
+            { sceneLine, 16, RAYWHITE },
+            { pipelineLine, 14, ORANGE },
+            { limitLine, 14, ORANGE },
+            { TextFormat("Objects kept: %zu of %zu | groups drawn: %zu", st.objectsKept, st.objectsTotal, st.groupsDrawn), 14, WHITE },
+            { triangleLine, 14, WHITE },
+            { gpuLine, 14, SKYBLUE },
+            { TextFormat("Renderer: %s | FPS %i", gpuName.c_str(), GetFPS()), 14, LIGHTGRAY },
+            { TextFormat("Camera: %s | load %.1f s", freeCamera ? "free" : TextFormat("path frame %zu", pathFrame), scene.loadMs / 1000.0), 14, GREEN },
+            { "[C] free / path camera   [Esc] quit   Shown, not recorded.", 12, GRAY },
+        };
+        nosp::ui::DrawTextPanel(20, 20, GetScreenWidth() - 40, panelRows);
         EndDrawing();
 
         if (smokeFrames > 0 && ++frame >= smokeFrames) break;
@@ -292,59 +297,12 @@ int RunWinners(const std::string& sceneName, const std::string& pathName, const 
     feature->Unload();
     return 0;
 }
-} // namespace
-
-int main(int argc, char** argv) {
+// The bunny/dragon search-method viewer: the app's first viewer, unchanged (--scenario, --backend, --smoke).
+// With escReturns (the GUI's menu entry) Esc leaves it and the menu comes back; otherwise the window's close
+// ends it. Returns the exit code; the caller shuts the RenderDoc hook down and closes the window.
+int RunBunnyViewer(const std::string& sceneId, const std::string& backendName, int smokeFrames, bool glReady,
+                   nosp::benchmark::RenderDocHook& rdocHook, bool escReturns) {
     using namespace nosp::render;
-
-    int smokeFrames = 0; // --smoke N: draw N frames, then exit 0 (headless-friendly CI gate)
-    std::string sceneId; // --scenario ID: start on this scene (default: the first)
-    std::string backendName; // --backend NAME: start on this registry backend (default: the first)
-    std::string winnersScene; // --winners S10|S40|S160: the scene winners' scene, plain pipeline
-    std::string winnersPath = "mix_1"; // --path NAME: its recorded camera path
-    std::string featureId = "plain"; // --feature ID: plain, 168, 171, 169, 175, 174 (SceneFeature.hpp)
-    for (int i = 1; i + 1 < argc; ++i) {
-        if (std::strcmp(argv[i], "--smoke") == 0) smokeFrames = std::atoi(argv[i + 1]);
-        if (std::strcmp(argv[i], "--scenario") == 0) sceneId = argv[i + 1];
-        if (std::strcmp(argv[i], "--backend") == 0) backendName = argv[i + 1];
-        if (std::strcmp(argv[i], "--winners") == 0) winnersScene = argv[i + 1];
-        if (std::strcmp(argv[i], "--path") == 0) winnersPath = argv[i + 1];
-        if (std::strcmp(argv[i], "--feature") == 0) featureId = argv[i + 1];
-    }
-
-    constexpr int screenWidth = 1280;
-    constexpr int screenHeight = 720;
-
-    SetConfigFlags(FLAG_MSAA_4X_HINT | FLAG_WINDOW_RESIZABLE);
-    InitWindow(screenWidth, screenHeight, "NOSP - Neural Optimal Spatial Partitioning (Raylib)");
-    SetTargetFPS(60);
-
-    // Initialize RenderDoc hook (Programmatic & Hotkey GPU frame captures)
-    nosp::benchmark::RenderDocHook rdocHook;
-    const bool rdocAvailable = rdocHook.Initialize(".ignore/benchmark_results/captures/default_scenario");
-    if (rdocAvailable) {
-        std::printf("[NOSP] RenderDoc API connected. Press [F9] to capture frame.\n");
-    } else {
-        std::printf("[NOSP] RenderDoc API not attached (no-op mode).\n");
-    }
-
-    // OpenGL 4.3 calls rlgl lacks (runnable winners, plan_app_runnable_winners.md step 1). The bunny
-    // viewer does not need them; a failure is shown on the panel, not fatal.
-    std::string glError;
-    const bool glReady = nosp::render::gl::Load(glError);
-    if (glReady) {
-        std::printf("[NOSP] OpenGL 4.3 helpers loaded (indirect draws, barriers, GPU timers).\n");
-    } else {
-        std::printf("[NOSP] OpenGL 4.3 helpers unavailable: %s\n", glError.c_str());
-    }
-
-    if (!winnersScene.empty()) {
-        const int rc = RunWinners(winnersScene, winnersPath, featureId, smokeFrames, glReady, glError);
-        rdocHook.Shutdown();
-        CloseWindow();
-        if (rc == 0 && smokeFrames > 0) std::printf("SMOKE OK\n");
-        return rc;
-    }
 
     // Backend names come from the registry, never from literals here.
     const auto factories = nosp::benchmark::RegisterDefaultBackends();
@@ -364,7 +322,6 @@ int main(int argc, char** argv) {
             std::fprintf(stderr, "[NOSP] unknown --backend %s; known:", backendName.c_str());
             for (const auto& f : factories) std::fprintf(stderr, " %s", f.name.c_str());
             std::fprintf(stderr, "\n");
-            CloseWindow();
             return 2;
         }
     }
@@ -377,7 +334,6 @@ int main(int argc, char** argv) {
             std::fprintf(stderr, "[NOSP] unknown --scenario %s; known:", sceneId.c_str());
             for (const auto& s : scenes) std::fprintf(stderr, " %s", s.id.c_str());
             std::fprintf(stderr, "\n");
-            CloseWindow();
             return 2;
         }
         sceneIndex = static_cast<std::size_t>(it - scenes.begin());
@@ -385,7 +341,6 @@ int main(int argc, char** argv) {
 
     LoadedScene scene;
     if (!LoadScene(scenes[sceneIndex], factories, scene)) {
-        CloseWindow();
         return 3;
     }
 
@@ -394,7 +349,6 @@ int main(int argc, char** argv) {
     if (!renderer.InitializeGpuResources()) {
         std::fprintf(stderr, "[NOSP] instancing shader failed to load\n");
         scene.Unload();
-        CloseWindow();
         return 4;
     }
 
@@ -407,6 +361,7 @@ int main(int argc, char** argv) {
     int frame = 0;
 
     while (!WindowShouldClose()) {
+        if (escReturns && IsKeyPressed(KEY_ESCAPE)) break; // the GUI's menu entry
         // Keys: one table (AppShellState KeyTable) is both bound and drawn below; [N] is the app's own.
         for (const KeyBinding& binding : KeyTable()) {
             if (IsKeyPressed(binding.key)) state.Apply(binding.action);
@@ -527,8 +482,96 @@ int main(int argc, char** argv) {
     }
     renderer.UnloadGpuResources();
     scene.Unload();
+    return 0;
+}
+} // namespace
+
+int main(int argc, char** argv) {
+    using namespace nosp::render;
+
+    int smokeFrames = 0; // --smoke N: draw N frames, then exit 0 (headless-friendly CI gate)
+    std::string sceneId; // --scenario ID: start on this scene (default: the first)
+    std::string backendName; // --backend NAME: start on this registry backend (default: the first)
+    std::string winnersScene; // --winners S10|S40|S160: the scene winners' scene, plain pipeline
+    std::string winnersPath = "mix_1"; // --path NAME: its recorded camera path
+    std::string featureId = "plain"; // --feature ID: plain, 168, 171, 169, 175, 174 (SceneFeature.hpp)
+    int guiSmokeFrames = 0; // --gui-smoke N: the GUI makes the menu choices itself (plain, S10, mix_1)
+    bool guiSmokeSplit = false; // --gui-smoke-view full|split
+    std::string guiSmokeFeature = "plain"; // --gui-smoke-feature ID: the method the smoke run shows
+    std::string guiSmokeDiagram; // --gui-smoke-diagram ID: the menu shows that mechanism diagram, held, then exit
+    for (int i = 1; i + 1 < argc; ++i) {
+        if (std::strcmp(argv[i], "--smoke") == 0) smokeFrames = std::atoi(argv[i + 1]);
+        if (std::strcmp(argv[i], "--scenario") == 0) sceneId = argv[i + 1];
+        if (std::strcmp(argv[i], "--backend") == 0) backendName = argv[i + 1];
+        if (std::strcmp(argv[i], "--winners") == 0) winnersScene = argv[i + 1];
+        if (std::strcmp(argv[i], "--path") == 0) winnersPath = argv[i + 1];
+        if (std::strcmp(argv[i], "--feature") == 0) featureId = argv[i + 1];
+        if (std::strcmp(argv[i], "--gui-smoke") == 0) guiSmokeFrames = std::atoi(argv[i + 1]);
+        if (std::strcmp(argv[i], "--gui-smoke-view") == 0) guiSmokeSplit = std::strcmp(argv[i + 1], "split") == 0;
+        if (std::strcmp(argv[i], "--gui-smoke-feature") == 0) guiSmokeFeature = argv[i + 1];
+        if (std::strcmp(argv[i], "--gui-smoke-diagram") == 0) guiSmokeDiagram = argv[i + 1];
+    }
+
+    constexpr int screenWidth = 1280;
+    constexpr int screenHeight = 720;
+
+    SetConfigFlags(FLAG_MSAA_4X_HINT | FLAG_WINDOW_RESIZABLE);
+    InitWindow(screenWidth, screenHeight, "NOSP - Neural Optimal Spatial Partitioning (Raylib)");
+    SetTargetFPS(60);
+
+    // Initialize RenderDoc hook (Programmatic & Hotkey GPU frame captures)
+    nosp::benchmark::RenderDocHook rdocHook;
+    const bool rdocAvailable = rdocHook.Initialize(".ignore/benchmark_results/captures/default_scenario");
+    if (rdocAvailable) {
+        std::printf("[NOSP] RenderDoc API connected. Press [F9] to capture frame.\n");
+    } else {
+        std::printf("[NOSP] RenderDoc API not attached (no-op mode).\n");
+    }
+
+    // OpenGL 4.3 calls rlgl lacks (runnable winners, plan_app_runnable_winners.md step 1). The bunny
+    // viewer does not need them; a failure is shown on the panel, not fatal.
+    std::string glError;
+    const bool glReady = nosp::render::gl::Load(glError);
+    if (glReady) {
+        std::printf("[NOSP] OpenGL 4.3 helpers loaded (indirect draws, barriers, GPU timers).\n");
+    } else {
+        std::printf("[NOSP] OpenGL 4.3 helpers unavailable: %s\n", glError.c_str());
+    }
+
+    // No options: the GUI (plan_app_runnable_winners.md, "Added"). The options above keep their own modes.
+    const bool guiFlag = std::any_of(argv + 1, argv + argc, [](const char* a) { return std::strcmp(a, "--gui") == 0; });
+    const bool guiSmokeKeyD = std::any_of(argv + 1, argv + argc, [](const char* a) { return std::strcmp(a, "--gui-smoke-key-d") == 0; });
+    if (argc == 1 || guiFlag || guiSmokeFrames > 0 || !guiSmokeDiagram.empty()) {
+        SetExitKey(KEY_NULL); // Esc is the GUI's way back, not the window's quit key
+        int rc = 0;
+        {
+            nosp::ui::GuiOptions options;
+            options.smokeFrames = guiSmokeFrames;
+            options.smokeSplit = guiSmokeSplit;
+            options.smokeFeature = guiSmokeFeature;
+            options.smokeDiagram = guiSmokeDiagram;
+            options.smokeKeyD = guiSmokeKeyD;
+            nosp::ui::GuiApp app(options, glReady, glError,
+                                 [&]() { return RunBunnyViewer("", "", 0, glReady, rdocHook, true); });
+            rc = app.Run();
+        }
+        rdocHook.Shutdown();
+        CloseWindow();
+        if (rc == 0 && (guiSmokeFrames > 0 || !guiSmokeDiagram.empty())) std::printf("SMOKE OK\n");
+        return rc;
+    }
+
+    if (!winnersScene.empty()) {
+        const int rc = RunWinners(winnersScene, winnersPath, featureId, smokeFrames, glReady, glError);
+        rdocHook.Shutdown();
+        CloseWindow();
+        if (rc == 0 && smokeFrames > 0) std::printf("SMOKE OK\n");
+        return rc;
+    }
+
+    const int rc = RunBunnyViewer(sceneId, backendName, smokeFrames, glReady, rdocHook, false);
     rdocHook.Shutdown();
     CloseWindow();
-    if (smokeFrames > 0) std::printf("SMOKE OK\n");
-    return 0;
+    if (rc == 0 && smokeFrames > 0) std::printf("SMOKE OK\n");
+    return rc;
 }
