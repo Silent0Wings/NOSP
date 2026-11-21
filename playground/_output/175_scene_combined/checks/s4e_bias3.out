@@ -1,0 +1,16 @@
+BIAS_CHECK set=facing bias=0.0001 acne_pct=47.8629 peter_pct=0.0000
+BIAS_CHECK set=facing bias=0.0005 acne_pct=29.6887 peter_pct=36.2428
+BIAS_CHECK set=facing bias=0.0010 acne_pct=24.3807 peter_pct=46.8281
+BIAS_CHECK set=facing bias=0.0020 acne_pct=18.9798 peter_pct=57.5984
+BIAS_CHECK set=facing bias=0.0040 acne_pct=15.0858 peter_pct=65.3638
+BIAS_CHECK set=facing bias=0.0200 acne_pct=0.0000 peter_pct=95.4479
+BIAS_CHECK set=facing lit_pixels=180971 shadow_pixels=90749
+BIAS_CHECK set=nl_above_0.3 bias=0.0001 acne_pct=37.8841 peter_pct=0.0000
+BIAS_CHECK set=nl_above_0.3 bias=0.0005 acne_pct=17.0915 peter_pct=51.3195
+BIAS_CHECK set=nl_above_0.3 bias=0.0010 acne_pct=15.5173 peter_pct=55.2050
+BIAS_CHECK set=nl_above_0.3 bias=0.0020 acne_pct=13.9022 peter_pct=59.1912
+BIAS_CHECK set=nl_above_0.3 bias=0.0040 acne_pct=10.6955 peter_pct=67.1061
+BIAS_CHECK set=nl_above_0.3 bias=0.0200 acne_pct=0.0000 peter_pct=93.5043
+BIAS_CHECK set=nl_above_0.3 lit_pixels=102782 shadow_pixels=41643
+BIAS_CHECK frames=16 default=0.0010
+BIAS_CHOSEN none (no candidate has acne and peter-panning both under 0.5 %)

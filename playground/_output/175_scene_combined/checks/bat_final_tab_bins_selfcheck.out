@@ -1,0 +1,1 @@
+[x149] table bins self-check: meshes 9, eyes per mesh 2000 (rows per eye 2), blocks differing 0, GPU uploads differing 0, eye tests 36000, range lists differing from the scalar re-implementation 0, front-facing triangles tested 957031792, dropped 0, failures 0

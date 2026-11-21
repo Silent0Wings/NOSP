@@ -1,0 +1,9 @@
+FRAME_CHECK arm=all_all sun_texels_differing_pct=0.0000 image_differing_pct=0.0000 hidden_parts_pct=0.0000 hidden_pixels_pct=0.0000
+FRAME_CHECK arm=plain sun_texels_differing_pct=0.0000 image_differing_pct=0.0000 hidden_parts_pct=0.0000 hidden_pixels_pct=0.0000
+FRAME_CHECK arm=plain_b sun_texels_differing_pct=0.0000 image_differing_pct=0.0000 hidden_parts_pct=0.0000 hidden_pixels_pct=0.0000
+FRAME_CHECK arm=comb_a sun_texels_differing_pct=0.0000 image_differing_pct=0.0040 hidden_parts_pct=1.2054 hidden_pixels_pct=0.0890
+FRAME_CHECK arm=comb_b sun_texels_differing_pct=0.0000 image_differing_pct=0.1760 hidden_parts_pct=2.5315 hidden_pixels_pct=5.2068
+FRAME_CHECK arm=only_171 sun_texels_differing_pct=0.0000 image_differing_pct=0.0040 hidden_parts_pct=1.2054 hidden_pixels_pct=0.0890
+FRAME_CHECK arm=only_168 sun_texels_differing_pct=0.0000 image_differing_pct=0.1760 hidden_parts_pct=2.5315 hidden_pixels_pct=5.2068
+FRAME_CHECK arm=only_169 sun_texels_differing_pct=0.0000 image_differing_pct=0.0000 hidden_parts_pct=0.0000 hidden_pixels_pct=0.0000
+FRAME_CHECK_UNMAPPED commands=0 frames=32

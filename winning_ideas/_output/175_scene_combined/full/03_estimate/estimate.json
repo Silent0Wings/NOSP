@@ -1,0 +1,25 @@
+{
+ "minutes": 49.0,
+ "per_size_minutes": {
+  "S10": 10.7,
+  "S40": 14.8,
+  "S160": 23.4
+ },
+ "runs": 81,
+ "rounds": 20,
+ "limit_minutes": 180.0,
+ "target_minutes": 150.0,
+ "shrink_notes": [],
+ "fixed_s_per_run": 15.0978,
+ "quick_rates_frame_ns": {
+  "plain": 470786.828125,
+  "plain_b": 470186.453125,
+  "all_all": 556334.03125,
+  "comb_a": 325941.15625,
+  "comb_b": 359003.625,
+  "only_171": 413055.453125,
+  "only_168": 447746.65625,
+  "only_169": 380641.859375
+ },
+ "basis": "the quick run's measured rates at S10, scaled by each size's triangle total; the fixed cost per run measured in the quick run (process, scene load, stats pass)"
+}

@@ -1,0 +1,4 @@
+INDEPENDENCE_ARM arm=comb_a differing=0 sun_map_differing_texels=0
+INDEPENDENCE_ARM arm=comb_b differing=0 sun_map_differing_texels=0
+INDEPENDENCE_ARM arm=only_169 differing=0 sun_map_differing_texels=0
+INDEPENDENCE_CHECK differing=0 offscreen_casters_drawn=1356 offscreen_casters_missing=0 sun_map_differing_texels=0 frames=32

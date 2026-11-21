@@ -1,0 +1,2097 @@
+{
+  "fingerprint": "bfb5890f48458759",
+  "config_fingerprint": "cb77dc3d48e17ec1",
+  "stages": {
+    "source": {
+      "outputs": {
+        "sizes": {
+          "S10": {
+            "objects": 10,
+            "triangles": 2258561,
+            "layout_sha256": "bd3af5f6297a6193790c429d2b19474aebd116f4ea49cb63fa84b0c920fccfdd"
+          },
+          "S40": {
+            "objects": 40,
+            "triangles": 9174383,
+            "layout_sha256": "4c9a7bb31dbf8f5ea175b6395cb38dd63af799ac7255d05b8be4daadc8be89fb"
+          },
+          "S160": {
+            "objects": 160,
+            "triangles": 38146919,
+            "layout_sha256": "c15597dfd5deff365c915ff9dfbee7d4b70234ba88de0bc9504e0968aa894682"
+          }
+        },
+        "scene_files": {
+          "S10": {
+            "scene": "01_source/S10.scene.txt",
+            "paths": {
+              "mix_1": "01_source/S10.mix_1.path.txt",
+              "mix_2": "01_source/S10.mix_2.path.txt",
+              "mix_3": "01_source/S10.mix_3.path.txt",
+              "mix_4": "01_source/S10.mix_4.path.txt",
+              "slow_5": "01_source/S10.slow_5.path.txt",
+              "slow_6": "01_source/S10.slow_6.path.txt",
+              "fast_7": "01_source/S10.fast_7.path.txt",
+              "fast_8": "01_source/S10.fast_8.path.txt",
+              "inplace_9": "01_source/S10.inplace_9.path.txt"
+            }
+          },
+          "S40": {
+            "scene": "01_source/S40.scene.txt",
+            "paths": {
+              "mix_1": "01_source/S40.mix_1.path.txt",
+              "mix_2": "01_source/S40.mix_2.path.txt",
+              "mix_3": "01_source/S40.mix_3.path.txt",
+              "mix_4": "01_source/S40.mix_4.path.txt",
+              "slow_5": "01_source/S40.slow_5.path.txt",
+              "slow_6": "01_source/S40.slow_6.path.txt",
+              "fast_7": "01_source/S40.fast_7.path.txt",
+              "fast_8": "01_source/S40.fast_8.path.txt",
+              "inplace_9": "01_source/S40.inplace_9.path.txt"
+            }
+          },
+          "S160": {
+            "scene": "01_source/S160.scene.txt",
+            "paths": {
+              "mix_1": "01_source/S160.mix_1.path.txt",
+              "mix_2": "01_source/S160.mix_2.path.txt",
+              "mix_3": "01_source/S160.mix_3.path.txt",
+              "mix_4": "01_source/S160.mix_4.path.txt",
+              "slow_5": "01_source/S160.slow_5.path.txt",
+              "slow_6": "01_source/S160.slow_6.path.txt",
+              "fast_7": "01_source/S160.fast_7.path.txt",
+              "fast_8": "01_source/S160.fast_8.path.txt",
+              "inplace_9": "01_source/S160.inplace_9.path.txt"
+            }
+          }
+        },
+        "path_speed_deg": {
+          "S10": {
+            "mix_1": 1.5791,
+            "mix_2": 1.7386,
+            "mix_3": 1.4909,
+            "mix_4": 1.9699,
+            "slow_5": 0.1224,
+            "slow_6": 0.2083,
+            "fast_7": 6.1216,
+            "fast_8": 7.2154,
+            "inplace_9": 0.2132
+          },
+          "S40": {
+            "mix_1": 1.0828,
+            "mix_2": 1.4255,
+            "mix_3": 0.9728,
+            "mix_4": 1.4018,
+            "slow_5": 0.0938,
+            "slow_6": 0.1586,
+            "fast_7": 6.7119,
+            "fast_8": 6.1307,
+            "inplace_9": 0.0939
+          },
+          "S160": {
+            "mix_1": 1.5824,
+            "mix_2": 1.6278,
+            "mix_3": 1.5515,
+            "mix_4": 1.6285,
+            "slow_5": 0.0272,
+            "slow_6": 0.259,
+            "fast_7": 6.5081,
+            "fast_8": 6.619,
+            "inplace_9": 0.0364
+          }
+        },
+        "meshes171": {
+          "1337": "01_source/meshes_seed1337.txt",
+          "2024": "01_source/meshes_seed2024.txt",
+          "7": "01_source/meshes_seed7.txt"
+        },
+        "meshes168": {
+          "1337": "01_source/meshes168_seed1337.txt",
+          "2024": "01_source/meshes168_seed2024.txt",
+          "7": "01_source/meshes168_seed7.txt"
+        },
+        "meshes169": "01_source/meshes_sun_tables.txt",
+        "suns": {
+          "1337": "222.3910,51.3306",
+          "2024": "169.2327,59.1306",
+          "7": "116.5798,36.0340"
+        },
+        "exported_tables": 54,
+        "pins_checked": 74
+      },
+      "seconds": 2.0,
+      "metrics": {},
+      "code_sha256": "3be0e9b4a2adb3d333bcb5cc4466766ddd7da2a06926b085731b54a87066028f",
+      "resume_sha256": "9f171acb957dbe5cea72eadffbca188ff046c7e8f59f0956c2766f8f0c15ea51",
+      "finished_utc": "2026-11-21T02:21:53+00:00",
+      "binaries": [],
+      "paused_s": 0.0
+    },
+    "tool": {
+      "outputs": {
+        "checks": "02_tool/check_lines.json",
+        "errors": [],
+        "frame_pixels": {
+          "all_all": {
+            "sun_texels_differing_pct": 0.0,
+            "image_differing_pct": 0.0,
+            "hidden_parts_pct": 0.0,
+            "hidden_pixels_pct": 0.0
+          },
+          "plain": {
+            "sun_texels_differing_pct": 0.0,
+            "image_differing_pct": 0.0,
+            "hidden_parts_pct": 0.0,
+            "hidden_pixels_pct": 0.0
+          },
+          "plain_b": {
+            "sun_texels_differing_pct": 0.0,
+            "image_differing_pct": 0.0,
+            "hidden_parts_pct": 0.0,
+            "hidden_pixels_pct": 0.0
+          },
+          "comb_a": {
+            "sun_texels_differing_pct": 0.0,
+            "image_differing_pct": 0.004,
+            "hidden_parts_pct": 1.2054,
+            "hidden_pixels_pct": 0.089
+          },
+          "comb_b": {
+            "sun_texels_differing_pct": 0.0,
+            "image_differing_pct": 0.1755,
+            "hidden_parts_pct": 2.5315,
+            "hidden_pixels_pct": 5.2068
+          },
+          "only_171": {
+            "sun_texels_differing_pct": 0.0,
+            "image_differing_pct": 0.004,
+            "hidden_parts_pct": 1.2054,
+            "hidden_pixels_pct": 0.089
+          },
+          "only_168": {
+            "sun_texels_differing_pct": 0.0,
+            "image_differing_pct": 0.1755,
+            "hidden_parts_pct": 2.5315,
+            "hidden_pixels_pct": 5.2068
+          },
+          "only_169": {
+            "sun_texels_differing_pct": 0.0,
+            "image_differing_pct": 0.0,
+            "hidden_parts_pct": 0.0,
+            "hidden_pixels_pct": 0.0
+          }
+        },
+        "independence": {
+          "differing": 0,
+          "offscreen_casters_drawn": 1356,
+          "offscreen_casters_missing": 0,
+          "sun_map_differing_texels": 0,
+          "frames": 32
+        },
+        "shading": {
+          "frustum_vs_all_differing_pixels": 0,
+          "shadow_live_pixels": 638212,
+          "sunmap_differing_texels": 0
+        },
+        "bias": [
+          {
+            "set": "facing",
+            "bias": 0.0001,
+            "acne_pct": 47.8629,
+            "peter_pct": 0.0
+          },
+          {
+            "set": "facing",
+            "bias": 0.0005,
+            "acne_pct": 29.6887,
+            "peter_pct": 36.2428
+          },
+          {
+            "set": "facing",
+            "bias": 0.001,
+            "acne_pct": 24.3807,
+            "peter_pct": 46.8281
+          },
+          {
+            "set": "facing",
+            "bias": 0.002,
+            "acne_pct": 18.9798,
+            "peter_pct": 57.5984
+          },
+          {
+            "set": "facing",
+            "bias": 0.004,
+            "acne_pct": 15.0858,
+            "peter_pct": 65.3638
+          },
+          {
+            "set": "facing",
+            "bias": 0.02,
+            "acne_pct": 0.0,
+            "peter_pct": 95.4479
+          }
+        ],
+        "frame_mixed": {
+          "plain": {
+            "camera_differing": 0,
+            "casters_differing": 0,
+            "object_frames": 320
+          },
+          "plain_b": {
+            "camera_differing": 0,
+            "casters_differing": 0,
+            "object_frames": 320
+          },
+          "all_all": {
+            "camera_differing": 0,
+            "casters_differing": 0,
+            "object_frames": 320
+          },
+          "comb_a": {
+            "camera_differing": 0,
+            "casters_differing": 0,
+            "object_frames": 320
+          },
+          "comb_b": {
+            "camera_differing": 0,
+            "casters_differing": 0,
+            "object_frames": 320
+          },
+          "only_171": {
+            "camera_differing": 0,
+            "casters_differing": 0,
+            "object_frames": 320
+          },
+          "only_168": {
+            "camera_differing": 0,
+            "casters_differing": 0,
+            "object_frames": 320
+          },
+          "only_169": {
+            "camera_differing": 0,
+            "casters_differing": 0,
+            "object_frames": 320
+          }
+        },
+        "check_seed": 1337,
+        "check_sun": "222.3910,51.3306"
+      },
+      "seconds": 235.5,
+      "metrics": {},
+      "code_sha256": "3be0e9b4a2adb3d333bcb5cc4466766ddd7da2a06926b085731b54a87066028f",
+      "resume_sha256": "9f171acb957dbe5cea72eadffbca188ff046c7e8f59f0956c2766f8f0c15ea51",
+      "finished_utc": "2026-11-21T02:25:49+00:00",
+      "binaries": [
+        {
+          "path": "build-variants/x175/bin/nosp_x175_scene_combined.exe",
+          "sha256": "7831381190da68436fe7fe172717b956d0599ef7b21d58b35c820f195fe77868",
+          "stage": "tool"
+        }
+      ],
+      "paused_s": 0.0
+    },
+    "estimate": {
+      "outputs": {
+        "plan": {
+          "sizes": {
+            "S10": {
+              "frames": 128,
+              "triangles": 2258561
+            },
+            "S40": {
+              "frames": 64,
+              "triangles": 9174383
+            },
+            "S160": {
+              "frames": 32,
+              "triangles": 38146919
+            }
+          },
+          "runs": [
+            [
+              "S10",
+              "walk_through",
+              "mix_1",
+              1337
+            ],
+            [
+              "S10",
+              "walk_through",
+              "mix_1",
+              2024
+            ],
+            [
+              "S10",
+              "walk_through",
+              "mix_1",
+              7
+            ],
+            [
+              "S10",
+              "walk_through",
+              "mix_2",
+              1337
+            ],
+            [
+              "S10",
+              "walk_through",
+              "mix_2",
+              2024
+            ],
+            [
+              "S10",
+              "walk_through",
+              "mix_2",
+              7
+            ],
+            [
+              "S10",
+              "walk_through",
+              "mix_3",
+              1337
+            ],
+            [
+              "S10",
+              "walk_through",
+              "mix_3",
+              2024
+            ],
+            [
+              "S10",
+              "walk_through",
+              "mix_3",
+              7
+            ],
+            [
+              "S10",
+              "walk_through",
+              "mix_4",
+              1337
+            ],
+            [
+              "S10",
+              "walk_through",
+              "mix_4",
+              2024
+            ],
+            [
+              "S10",
+              "walk_through",
+              "mix_4",
+              7
+            ],
+            [
+              "S10",
+              "slow",
+              "slow_5",
+              1337
+            ],
+            [
+              "S10",
+              "slow",
+              "slow_5",
+              2024
+            ],
+            [
+              "S10",
+              "slow",
+              "slow_5",
+              7
+            ],
+            [
+              "S10",
+              "slow",
+              "slow_6",
+              1337
+            ],
+            [
+              "S10",
+              "slow",
+              "slow_6",
+              2024
+            ],
+            [
+              "S10",
+              "slow",
+              "slow_6",
+              7
+            ],
+            [
+              "S10",
+              "fast",
+              "fast_7",
+              1337
+            ],
+            [
+              "S10",
+              "fast",
+              "fast_7",
+              2024
+            ],
+            [
+              "S10",
+              "fast",
+              "fast_7",
+              7
+            ],
+            [
+              "S10",
+              "fast",
+              "fast_8",
+              1337
+            ],
+            [
+              "S10",
+              "fast",
+              "fast_8",
+              2024
+            ],
+            [
+              "S10",
+              "fast",
+              "fast_8",
+              7
+            ],
+            [
+              "S10",
+              "in_place",
+              "inplace_9",
+              1337
+            ],
+            [
+              "S10",
+              "in_place",
+              "inplace_9",
+              2024
+            ],
+            [
+              "S10",
+              "in_place",
+              "inplace_9",
+              7
+            ],
+            [
+              "S40",
+              "walk_through",
+              "mix_1",
+              1337
+            ],
+            [
+              "S40",
+              "walk_through",
+              "mix_1",
+              2024
+            ],
+            [
+              "S40",
+              "walk_through",
+              "mix_1",
+              7
+            ],
+            [
+              "S40",
+              "walk_through",
+              "mix_2",
+              1337
+            ],
+            [
+              "S40",
+              "walk_through",
+              "mix_2",
+              2024
+            ],
+            [
+              "S40",
+              "walk_through",
+              "mix_2",
+              7
+            ],
+            [
+              "S40",
+              "walk_through",
+              "mix_3",
+              1337
+            ],
+            [
+              "S40",
+              "walk_through",
+              "mix_3",
+              2024
+            ],
+            [
+              "S40",
+              "walk_through",
+              "mix_3",
+              7
+            ],
+            [
+              "S40",
+              "walk_through",
+              "mix_4",
+              1337
+            ],
+            [
+              "S40",
+              "walk_through",
+              "mix_4",
+              2024
+            ],
+            [
+              "S40",
+              "walk_through",
+              "mix_4",
+              7
+            ],
+            [
+              "S40",
+              "slow",
+              "slow_5",
+              1337
+            ],
+            [
+              "S40",
+              "slow",
+              "slow_5",
+              2024
+            ],
+            [
+              "S40",
+              "slow",
+              "slow_5",
+              7
+            ],
+            [
+              "S40",
+              "slow",
+              "slow_6",
+              1337
+            ],
+            [
+              "S40",
+              "slow",
+              "slow_6",
+              2024
+            ],
+            [
+              "S40",
+              "slow",
+              "slow_6",
+              7
+            ],
+            [
+              "S40",
+              "fast",
+              "fast_7",
+              1337
+            ],
+            [
+              "S40",
+              "fast",
+              "fast_7",
+              2024
+            ],
+            [
+              "S40",
+              "fast",
+              "fast_7",
+              7
+            ],
+            [
+              "S40",
+              "fast",
+              "fast_8",
+              1337
+            ],
+            [
+              "S40",
+              "fast",
+              "fast_8",
+              2024
+            ],
+            [
+              "S40",
+              "fast",
+              "fast_8",
+              7
+            ],
+            [
+              "S40",
+              "in_place",
+              "inplace_9",
+              1337
+            ],
+            [
+              "S40",
+              "in_place",
+              "inplace_9",
+              2024
+            ],
+            [
+              "S40",
+              "in_place",
+              "inplace_9",
+              7
+            ],
+            [
+              "S160",
+              "walk_through",
+              "mix_1",
+              1337
+            ],
+            [
+              "S160",
+              "walk_through",
+              "mix_1",
+              2024
+            ],
+            [
+              "S160",
+              "walk_through",
+              "mix_1",
+              7
+            ],
+            [
+              "S160",
+              "walk_through",
+              "mix_2",
+              1337
+            ],
+            [
+              "S160",
+              "walk_through",
+              "mix_2",
+              2024
+            ],
+            [
+              "S160",
+              "walk_through",
+              "mix_2",
+              7
+            ],
+            [
+              "S160",
+              "walk_through",
+              "mix_3",
+              1337
+            ],
+            [
+              "S160",
+              "walk_through",
+              "mix_3",
+              2024
+            ],
+            [
+              "S160",
+              "walk_through",
+              "mix_3",
+              7
+            ],
+            [
+              "S160",
+              "walk_through",
+              "mix_4",
+              1337
+            ],
+            [
+              "S160",
+              "walk_through",
+              "mix_4",
+              2024
+            ],
+            [
+              "S160",
+              "walk_through",
+              "mix_4",
+              7
+            ],
+            [
+              "S160",
+              "slow",
+              "slow_5",
+              1337
+            ],
+            [
+              "S160",
+              "slow",
+              "slow_5",
+              2024
+            ],
+            [
+              "S160",
+              "slow",
+              "slow_5",
+              7
+            ],
+            [
+              "S160",
+              "slow",
+              "slow_6",
+              1337
+            ],
+            [
+              "S160",
+              "slow",
+              "slow_6",
+              2024
+            ],
+            [
+              "S160",
+              "slow",
+              "slow_6",
+              7
+            ],
+            [
+              "S160",
+              "fast",
+              "fast_7",
+              1337
+            ],
+            [
+              "S160",
+              "fast",
+              "fast_7",
+              2024
+            ],
+            [
+              "S160",
+              "fast",
+              "fast_7",
+              7
+            ],
+            [
+              "S160",
+              "fast",
+              "fast_8",
+              1337
+            ],
+            [
+              "S160",
+              "fast",
+              "fast_8",
+              2024
+            ],
+            [
+              "S160",
+              "fast",
+              "fast_8",
+              7
+            ],
+            [
+              "S160",
+              "in_place",
+              "inplace_9",
+              1337
+            ],
+            [
+              "S160",
+              "in_place",
+              "inplace_9",
+              2024
+            ],
+            [
+              "S160",
+              "in_place",
+              "inplace_9",
+              7
+            ]
+          ],
+          "arms": [
+            "plain",
+            "plain_b",
+            "all_all",
+            "comb_a",
+            "comb_b",
+            "only_171",
+            "only_168",
+            "only_169"
+          ],
+          "rounds": 20,
+          "warmup": 5,
+          "fixed_s": 15.0978
+        },
+        "estimate": "03_estimate/estimate.json",
+        "estimate_minutes": 48.99056138314303,
+        "shrink_notes": []
+      },
+      "seconds": 0.0,
+      "metrics": {},
+      "code_sha256": "3be0e9b4a2adb3d333bcb5cc4466766ddd7da2a06926b085731b54a87066028f",
+      "resume_sha256": "9f171acb957dbe5cea72eadffbca188ff046c7e8f59f0956c2766f8f0c15ea51",
+      "finished_utc": "2026-11-21T02:25:49+00:00",
+      "binaries": [],
+      "paused_s": 0.0
+    },
+    "timing": {
+      "outputs": {
+        "runs": {
+          "S10_walk_through_mix_1_seed1337": {
+            "csv": "04_timing/runs/S10_walk_through_mix_1_seed1337.csv",
+            "stats": "04_timing/runs/S10_walk_through_mix_1_seed1337.stats.csv",
+            "log": "04_timing/logs/S10_walk_through_mix_1_seed1337.log",
+            "size": "S10",
+            "set": "walk_through",
+            "path": "mix_1",
+            "seed": 1337,
+            "frame_ms": {
+              "setup_ms": 12947.5,
+              "rounds_ms": 8897.2,
+              "stats_ms": 353.9
+            },
+            "wall_s": 23.934
+          },
+          "S10_walk_through_mix_1_seed2024": {
+            "csv": "04_timing/runs/S10_walk_through_mix_1_seed2024.csv",
+            "stats": "04_timing/runs/S10_walk_through_mix_1_seed2024.stats.csv",
+            "log": "04_timing/logs/S10_walk_through_mix_1_seed2024.log",
+            "size": "S10",
+            "set": "walk_through",
+            "path": "mix_1",
+            "seed": 2024,
+            "frame_ms": {
+              "setup_ms": 12936.6,
+              "rounds_ms": 9002.6,
+              "stats_ms": 351.1
+            },
+            "wall_s": 23.208
+          },
+          "S10_walk_through_mix_1_seed7": {
+            "csv": "04_timing/runs/S10_walk_through_mix_1_seed7.csv",
+            "stats": "04_timing/runs/S10_walk_through_mix_1_seed7.stats.csv",
+            "log": "04_timing/logs/S10_walk_through_mix_1_seed7.log",
+            "size": "S10",
+            "set": "walk_through",
+            "path": "mix_1",
+            "seed": 7,
+            "frame_ms": {
+              "setup_ms": 12895.4,
+              "rounds_ms": 8910.4,
+              "stats_ms": 349.1
+            },
+            "wall_s": 23.931
+          },
+          "S10_walk_through_mix_2_seed1337": {
+            "csv": "04_timing/runs/S10_walk_through_mix_2_seed1337.csv",
+            "stats": "04_timing/runs/S10_walk_through_mix_2_seed1337.stats.csv",
+            "log": "04_timing/logs/S10_walk_through_mix_2_seed1337.log",
+            "size": "S10",
+            "set": "walk_through",
+            "path": "mix_2",
+            "seed": 1337,
+            "frame_ms": {
+              "setup_ms": 12938.6,
+              "rounds_ms": 9449.2,
+              "stats_ms": 369.5
+            },
+            "wall_s": 24.486
+          },
+          "S10_walk_through_mix_2_seed2024": {
+            "csv": "04_timing/runs/S10_walk_through_mix_2_seed2024.csv",
+            "stats": "04_timing/runs/S10_walk_through_mix_2_seed2024.stats.csv",
+            "log": "04_timing/logs/S10_walk_through_mix_2_seed2024.log",
+            "size": "S10",
+            "set": "walk_through",
+            "path": "mix_2",
+            "seed": 2024,
+            "frame_ms": {
+              "setup_ms": 13238.7,
+              "rounds_ms": 9519.9,
+              "stats_ms": 373.9
+            },
+            "wall_s": 24.067
+          },
+          "S10_walk_through_mix_2_seed7": {
+            "csv": "04_timing/runs/S10_walk_through_mix_2_seed7.csv",
+            "stats": "04_timing/runs/S10_walk_through_mix_2_seed7.stats.csv",
+            "log": "04_timing/logs/S10_walk_through_mix_2_seed7.log",
+            "size": "S10",
+            "set": "walk_through",
+            "path": "mix_2",
+            "seed": 7,
+            "frame_ms": {
+              "setup_ms": 13383.7,
+              "rounds_ms": 9558.3,
+              "stats_ms": 366.4
+            },
+            "wall_s": 24.27
+          },
+          "S10_walk_through_mix_3_seed1337": {
+            "csv": "04_timing/runs/S10_walk_through_mix_3_seed1337.csv",
+            "stats": "04_timing/runs/S10_walk_through_mix_3_seed1337.stats.csv",
+            "log": "04_timing/logs/S10_walk_through_mix_3_seed1337.log",
+            "size": "S10",
+            "set": "walk_through",
+            "path": "mix_3",
+            "seed": 1337,
+            "frame_ms": {
+              "setup_ms": 13289.3,
+              "rounds_ms": 9405.4,
+              "stats_ms": 347.6
+            },
+            "wall_s": 23.975
+          },
+          "S10_walk_through_mix_3_seed2024": {
+            "csv": "04_timing/runs/S10_walk_through_mix_3_seed2024.csv",
+            "stats": "04_timing/runs/S10_walk_through_mix_3_seed2024.stats.csv",
+            "log": "04_timing/logs/S10_walk_through_mix_3_seed2024.log",
+            "size": "S10",
+            "set": "walk_through",
+            "path": "mix_3",
+            "seed": 2024,
+            "frame_ms": {
+              "setup_ms": 13286.3,
+              "rounds_ms": 9469.9,
+              "stats_ms": 349.2
+            },
+            "wall_s": 24.846
+          },
+          "S10_walk_through_mix_3_seed7": {
+            "csv": "04_timing/runs/S10_walk_through_mix_3_seed7.csv",
+            "stats": "04_timing/runs/S10_walk_through_mix_3_seed7.stats.csv",
+            "log": "04_timing/logs/S10_walk_through_mix_3_seed7.log",
+            "size": "S10",
+            "set": "walk_through",
+            "path": "mix_3",
+            "seed": 7,
+            "frame_ms": {
+              "setup_ms": 13003.4,
+              "rounds_ms": 9401.2,
+              "stats_ms": 344.8
+            },
+            "wall_s": 23.687
+          },
+          "S10_walk_through_mix_4_seed1337": {
+            "csv": "04_timing/runs/S10_walk_through_mix_4_seed1337.csv",
+            "stats": "04_timing/runs/S10_walk_through_mix_4_seed1337.stats.csv",
+            "log": "04_timing/logs/S10_walk_through_mix_4_seed1337.log",
+            "size": "S10",
+            "set": "walk_through",
+            "path": "mix_4",
+            "seed": 1337,
+            "frame_ms": {
+              "setup_ms": 13052.1,
+              "rounds_ms": 9665.7,
+              "stats_ms": 401.4
+            },
+            "wall_s": 24.063
+          },
+          "S10_walk_through_mix_4_seed2024": {
+            "csv": "04_timing/runs/S10_walk_through_mix_4_seed2024.csv",
+            "stats": "04_timing/runs/S10_walk_through_mix_4_seed2024.stats.csv",
+            "log": "04_timing/logs/S10_walk_through_mix_4_seed2024.log",
+            "size": "S10",
+            "set": "walk_through",
+            "path": "mix_4",
+            "seed": 2024,
+            "frame_ms": {
+              "setup_ms": 13052.0,
+              "rounds_ms": 9590.3,
+              "stats_ms": 404.1
+            },
+            "wall_s": 24.83
+          },
+          "S10_walk_through_mix_4_seed7": {
+            "csv": "04_timing/runs/S10_walk_through_mix_4_seed7.csv",
+            "stats": "04_timing/runs/S10_walk_through_mix_4_seed7.stats.csv",
+            "log": "04_timing/logs/S10_walk_through_mix_4_seed7.log",
+            "size": "S10",
+            "set": "walk_through",
+            "path": "mix_4",
+            "seed": 7,
+            "frame_ms": {
+              "setup_ms": 12980.4,
+              "rounds_ms": 9401.6,
+              "stats_ms": 400.0
+            },
+            "wall_s": 23.713
+          },
+          "S10_slow_slow_5_seed1337": {
+            "csv": "04_timing/runs/S10_slow_slow_5_seed1337.csv",
+            "stats": "04_timing/runs/S10_slow_slow_5_seed1337.stats.csv",
+            "log": "04_timing/logs/S10_slow_slow_5_seed1337.log",
+            "size": "S10",
+            "set": "slow",
+            "path": "slow_5",
+            "seed": 1337,
+            "frame_ms": {
+              "setup_ms": 13002.7,
+              "rounds_ms": 8440.4,
+              "stats_ms": 323.1
+            },
+            "wall_s": 22.661
+          },
+          "S10_slow_slow_5_seed2024": {
+            "csv": "04_timing/runs/S10_slow_slow_5_seed2024.csv",
+            "stats": "04_timing/runs/S10_slow_slow_5_seed2024.stats.csv",
+            "log": "04_timing/logs/S10_slow_slow_5_seed2024.log",
+            "size": "S10",
+            "set": "slow",
+            "path": "slow_5",
+            "seed": 2024,
+            "frame_ms": {
+              "setup_ms": 12985.7,
+              "rounds_ms": 8420.2,
+              "stats_ms": 324.2
+            },
+            "wall_s": 22.64
+          },
+          "S10_slow_slow_5_seed7": {
+            "csv": "04_timing/runs/S10_slow_slow_5_seed7.csv",
+            "stats": "04_timing/runs/S10_slow_slow_5_seed7.stats.csv",
+            "log": "04_timing/logs/S10_slow_slow_5_seed7.log",
+            "size": "S10",
+            "set": "slow",
+            "path": "slow_5",
+            "seed": 7,
+            "frame_ms": {
+              "setup_ms": 12995.6,
+              "rounds_ms": 8494.6,
+              "stats_ms": 321.9
+            },
+            "wall_s": 22.715
+          },
+          "S10_slow_slow_6_seed1337": {
+            "csv": "04_timing/runs/S10_slow_slow_6_seed1337.csv",
+            "stats": "04_timing/runs/S10_slow_slow_6_seed1337.stats.csv",
+            "log": "04_timing/logs/S10_slow_slow_6_seed1337.log",
+            "size": "S10",
+            "set": "slow",
+            "path": "slow_6",
+            "seed": 1337,
+            "frame_ms": {
+              "setup_ms": 13137.3,
+              "rounds_ms": 8197.6,
+              "stats_ms": 327.2
+            },
+            "wall_s": 22.585
+          },
+          "S10_slow_slow_6_seed2024": {
+            "csv": "04_timing/runs/S10_slow_slow_6_seed2024.csv",
+            "stats": "04_timing/runs/S10_slow_slow_6_seed2024.stats.csv",
+            "log": "04_timing/logs/S10_slow_slow_6_seed2024.log",
+            "size": "S10",
+            "set": "slow",
+            "path": "slow_6",
+            "seed": 2024,
+            "frame_ms": {
+              "setup_ms": 13334.7,
+              "rounds_ms": 8281.6,
+              "stats_ms": 332.4
+            },
+            "wall_s": 22.894
+          },
+          "S10_slow_slow_6_seed7": {
+            "csv": "04_timing/runs/S10_slow_slow_6_seed7.csv",
+            "stats": "04_timing/runs/S10_slow_slow_6_seed7.stats.csv",
+            "log": "04_timing/logs/S10_slow_slow_6_seed7.log",
+            "size": "S10",
+            "set": "slow",
+            "path": "slow_6",
+            "seed": 7,
+            "frame_ms": {
+              "setup_ms": 13090.4,
+              "rounds_ms": 8114.1,
+              "stats_ms": 327.6
+            },
+            "wall_s": 22.484
+          },
+          "S10_fast_fast_7_seed1337": {
+            "csv": "04_timing/runs/S10_fast_fast_7_seed1337.csv",
+            "stats": "04_timing/runs/S10_fast_fast_7_seed1337.stats.csv",
+            "log": "04_timing/logs/S10_fast_fast_7_seed1337.log",
+            "size": "S10",
+            "set": "fast",
+            "path": "fast_7",
+            "seed": 1337,
+            "frame_ms": {
+              "setup_ms": 12978.2,
+              "rounds_ms": 9477.9,
+              "stats_ms": 370.8
+            },
+            "wall_s": 24.566
+          },
+          "S10_fast_fast_7_seed2024": {
+            "csv": "04_timing/runs/S10_fast_fast_7_seed2024.csv",
+            "stats": "04_timing/runs/S10_fast_fast_7_seed2024.stats.csv",
+            "log": "04_timing/logs/S10_fast_fast_7_seed2024.log",
+            "size": "S10",
+            "set": "fast",
+            "path": "fast_7",
+            "seed": 2024,
+            "frame_ms": {
+              "setup_ms": 13046.1,
+              "rounds_ms": 9496.9,
+              "stats_ms": 373.0
+            },
+            "wall_s": 23.838
+          },
+          "S10_fast_fast_7_seed7": {
+            "csv": "04_timing/runs/S10_fast_fast_7_seed7.csv",
+            "stats": "04_timing/runs/S10_fast_fast_7_seed7.stats.csv",
+            "log": "04_timing/logs/S10_fast_fast_7_seed7.log",
+            "size": "S10",
+            "set": "fast",
+            "path": "fast_7",
+            "seed": 7,
+            "frame_ms": {
+              "setup_ms": 13036.4,
+              "rounds_ms": 9394.4,
+              "stats_ms": 372.4
+            },
+            "wall_s": 23.738
+          },
+          "S10_fast_fast_8_seed1337": {
+            "csv": "04_timing/runs/S10_fast_fast_8_seed1337.csv",
+            "stats": "04_timing/runs/S10_fast_fast_8_seed1337.stats.csv",
+            "log": "04_timing/logs/S10_fast_fast_8_seed1337.log",
+            "size": "S10",
+            "set": "fast",
+            "path": "fast_8",
+            "seed": 1337,
+            "frame_ms": {
+              "setup_ms": 13042.1,
+              "rounds_ms": 9685.8,
+              "stats_ms": 367.7
+            },
+            "wall_s": 24.067
+          },
+          "S10_fast_fast_8_seed2024": {
+            "csv": "04_timing/runs/S10_fast_fast_8_seed2024.csv",
+            "stats": "04_timing/runs/S10_fast_fast_8_seed2024.stats.csv",
+            "log": "04_timing/logs/S10_fast_fast_8_seed2024.log",
+            "size": "S10",
+            "set": "fast",
+            "path": "fast_8",
+            "seed": 2024,
+            "frame_ms": {
+              "setup_ms": 12961.8,
+              "rounds_ms": 9763.3,
+              "stats_ms": 372.3
+            },
+            "wall_s": 24.063
+          },
+          "S10_fast_fast_8_seed7": {
+            "csv": "04_timing/runs/S10_fast_fast_8_seed7.csv",
+            "stats": "04_timing/runs/S10_fast_fast_8_seed7.stats.csv",
+            "log": "04_timing/logs/S10_fast_fast_8_seed7.log",
+            "size": "S10",
+            "set": "fast",
+            "path": "fast_8",
+            "seed": 7,
+            "frame_ms": {
+              "setup_ms": 12990.9,
+              "rounds_ms": 9601.0,
+              "stats_ms": 365.8
+            },
+            "wall_s": 23.878
+          },
+          "S10_in_place_inplace_9_seed1337": {
+            "csv": "04_timing/runs/S10_in_place_inplace_9_seed1337.csv",
+            "stats": "04_timing/runs/S10_in_place_inplace_9_seed1337.stats.csv",
+            "log": "04_timing/logs/S10_in_place_inplace_9_seed1337.log",
+            "size": "S10",
+            "set": "in_place",
+            "path": "inplace_9",
+            "seed": 1337,
+            "frame_ms": {
+              "setup_ms": 13018.2,
+              "rounds_ms": 8370.7,
+              "stats_ms": 272.2
+            },
+            "wall_s": 22.582
+          },
+          "S10_in_place_inplace_9_seed2024": {
+            "csv": "04_timing/runs/S10_in_place_inplace_9_seed2024.csv",
+            "stats": "04_timing/runs/S10_in_place_inplace_9_seed2024.stats.csv",
+            "log": "04_timing/logs/S10_in_place_inplace_9_seed2024.log",
+            "size": "S10",
+            "set": "in_place",
+            "path": "inplace_9",
+            "seed": 2024,
+            "frame_ms": {
+              "setup_ms": 12993.8,
+              "rounds_ms": 8418.0,
+              "stats_ms": 273.1
+            },
+            "wall_s": 22.649
+          },
+          "S10_in_place_inplace_9_seed7": {
+            "csv": "04_timing/runs/S10_in_place_inplace_9_seed7.csv",
+            "stats": "04_timing/runs/S10_in_place_inplace_9_seed7.stats.csv",
+            "log": "04_timing/logs/S10_in_place_inplace_9_seed7.log",
+            "size": "S10",
+            "set": "in_place",
+            "path": "inplace_9",
+            "seed": 7,
+            "frame_ms": {
+              "setup_ms": 13090.3,
+              "rounds_ms": 8186.5,
+              "stats_ms": 271.6
+            },
+            "wall_s": 22.492
+          },
+          "S40_walk_through_mix_1_seed1337": {
+            "csv": "04_timing/runs/S40_walk_through_mix_1_seed1337.csv",
+            "stats": "04_timing/runs/S40_walk_through_mix_1_seed1337.stats.csv",
+            "log": "04_timing/logs/S40_walk_through_mix_1_seed1337.log",
+            "size": "S40",
+            "set": "walk_through",
+            "path": "mix_1",
+            "seed": 1337,
+            "frame_ms": {
+              "setup_ms": 13031.7,
+              "rounds_ms": 18174.8,
+              "stats_ms": 725.0
+            },
+            "wall_s": 32.977
+          },
+          "S40_walk_through_mix_1_seed2024": {
+            "csv": "04_timing/runs/S40_walk_through_mix_1_seed2024.csv",
+            "stats": "04_timing/runs/S40_walk_through_mix_1_seed2024.stats.csv",
+            "log": "04_timing/logs/S40_walk_through_mix_1_seed2024.log",
+            "size": "S40",
+            "set": "walk_through",
+            "path": "mix_1",
+            "seed": 2024,
+            "frame_ms": {
+              "setup_ms": 13024.4,
+              "rounds_ms": 18167.0,
+              "stats_ms": 727.0
+            },
+            "wall_s": 32.992
+          },
+          "S40_walk_through_mix_1_seed7": {
+            "csv": "04_timing/runs/S40_walk_through_mix_1_seed7.csv",
+            "stats": "04_timing/runs/S40_walk_through_mix_1_seed7.stats.csv",
+            "log": "04_timing/logs/S40_walk_through_mix_1_seed7.log",
+            "size": "S40",
+            "set": "walk_through",
+            "path": "mix_1",
+            "seed": 7,
+            "frame_ms": {
+              "setup_ms": 13065.0,
+              "rounds_ms": 17976.2,
+              "stats_ms": 721.5
+            },
+            "wall_s": 32.823
+          },
+          "S40_walk_through_mix_2_seed1337": {
+            "csv": "04_timing/runs/S40_walk_through_mix_2_seed1337.csv",
+            "stats": "04_timing/runs/S40_walk_through_mix_2_seed1337.stats.csv",
+            "log": "04_timing/logs/S40_walk_through_mix_2_seed1337.log",
+            "size": "S40",
+            "set": "walk_through",
+            "path": "mix_2",
+            "seed": 1337,
+            "frame_ms": {
+              "setup_ms": 13147.1,
+              "rounds_ms": 17167.8,
+              "stats_ms": 610.2
+            },
+            "wall_s": 31.944
+          },
+          "S40_walk_through_mix_2_seed2024": {
+            "csv": "04_timing/runs/S40_walk_through_mix_2_seed2024.csv",
+            "stats": "04_timing/runs/S40_walk_through_mix_2_seed2024.stats.csv",
+            "log": "04_timing/logs/S40_walk_through_mix_2_seed2024.log",
+            "size": "S40",
+            "set": "walk_through",
+            "path": "mix_2",
+            "seed": 2024,
+            "frame_ms": {
+              "setup_ms": 13014.5,
+              "rounds_ms": 17393.2,
+              "stats_ms": 611.0
+            },
+            "wall_s": 32.075
+          },
+          "S40_walk_through_mix_2_seed7": {
+            "csv": "04_timing/runs/S40_walk_through_mix_2_seed7.csv",
+            "stats": "04_timing/runs/S40_walk_through_mix_2_seed7.stats.csv",
+            "log": "04_timing/logs/S40_walk_through_mix_2_seed7.log",
+            "size": "S40",
+            "set": "walk_through",
+            "path": "mix_2",
+            "seed": 7,
+            "frame_ms": {
+              "setup_ms": 13022.4,
+              "rounds_ms": 17146.7,
+              "stats_ms": 607.0
+            },
+            "wall_s": 31.784
+          },
+          "S40_walk_through_mix_3_seed1337": {
+            "csv": "04_timing/runs/S40_walk_through_mix_3_seed1337.csv",
+            "stats": "04_timing/runs/S40_walk_through_mix_3_seed1337.stats.csv",
+            "log": "04_timing/logs/S40_walk_through_mix_3_seed1337.log",
+            "size": "S40",
+            "set": "walk_through",
+            "path": "mix_3",
+            "seed": 1337,
+            "frame_ms": {
+              "setup_ms": 13053.6,
+              "rounds_ms": 16413.0,
+              "stats_ms": 684.2
+            },
+            "wall_s": 31.199
+          },
+          "S40_walk_through_mix_3_seed2024": {
+            "csv": "04_timing/runs/S40_walk_through_mix_3_seed2024.csv",
+            "stats": "04_timing/runs/S40_walk_through_mix_3_seed2024.stats.csv",
+            "log": "04_timing/logs/S40_walk_through_mix_3_seed2024.log",
+            "size": "S40",
+            "set": "walk_through",
+            "path": "mix_3",
+            "seed": 2024,
+            "frame_ms": {
+              "setup_ms": 13214.9,
+              "rounds_ms": 16399.4,
+              "stats_ms": 685.5
+            },
+            "wall_s": 31.45
+          },
+          "S40_walk_through_mix_3_seed7": {
+            "csv": "04_timing/runs/S40_walk_through_mix_3_seed7.csv",
+            "stats": "04_timing/runs/S40_walk_through_mix_3_seed7.stats.csv",
+            "log": "04_timing/logs/S40_walk_through_mix_3_seed7.log",
+            "size": "S40",
+            "set": "walk_through",
+            "path": "mix_3",
+            "seed": 7,
+            "frame_ms": {
+              "setup_ms": 13134.3,
+              "rounds_ms": 16393.3,
+              "stats_ms": 680.0
+            },
+            "wall_s": 31.234
+          },
+          "S40_walk_through_mix_4_seed1337": {
+            "csv": "04_timing/runs/S40_walk_through_mix_4_seed1337.csv",
+            "stats": "04_timing/runs/S40_walk_through_mix_4_seed1337.stats.csv",
+            "log": "04_timing/logs/S40_walk_through_mix_4_seed1337.log",
+            "size": "S40",
+            "set": "walk_through",
+            "path": "mix_4",
+            "seed": 1337,
+            "frame_ms": {
+              "setup_ms": 13098.5,
+              "rounds_ms": 16126.9,
+              "stats_ms": 703.5
+            },
+            "wall_s": 30.962
+          },
+          "S40_walk_through_mix_4_seed2024": {
+            "csv": "04_timing/runs/S40_walk_through_mix_4_seed2024.csv",
+            "stats": "04_timing/runs/S40_walk_through_mix_4_seed2024.stats.csv",
+            "log": "04_timing/logs/S40_walk_through_mix_4_seed2024.log",
+            "size": "S40",
+            "set": "walk_through",
+            "path": "mix_4",
+            "seed": 2024,
+            "frame_ms": {
+              "setup_ms": 13371.6,
+              "rounds_ms": 16087.6,
+              "stats_ms": 704.7
+            },
+            "wall_s": 31.204
+          },
+          "S40_walk_through_mix_4_seed7": {
+            "csv": "04_timing/runs/S40_walk_through_mix_4_seed7.csv",
+            "stats": "04_timing/runs/S40_walk_through_mix_4_seed7.stats.csv",
+            "log": "04_timing/logs/S40_walk_through_mix_4_seed7.log",
+            "size": "S40",
+            "set": "walk_through",
+            "path": "mix_4",
+            "seed": 7,
+            "frame_ms": {
+              "setup_ms": 13222.0,
+              "rounds_ms": 15894.6,
+              "stats_ms": 699.6
+            },
+            "wall_s": 30.862
+          },
+          "S40_slow_slow_5_seed1337": {
+            "csv": "04_timing/runs/S40_slow_slow_5_seed1337.csv",
+            "stats": "04_timing/runs/S40_slow_slow_5_seed1337.stats.csv",
+            "log": "04_timing/logs/S40_slow_slow_5_seed1337.log",
+            "size": "S40",
+            "set": "slow",
+            "path": "slow_5",
+            "seed": 1337,
+            "frame_ms": {
+              "setup_ms": 13167.0,
+              "rounds_ms": 15674.1,
+              "stats_ms": 521.9
+            },
+            "wall_s": 30.344
+          },
+          "S40_slow_slow_5_seed2024": {
+            "csv": "04_timing/runs/S40_slow_slow_5_seed2024.csv",
+            "stats": "04_timing/runs/S40_slow_slow_5_seed2024.stats.csv",
+            "log": "04_timing/logs/S40_slow_slow_5_seed2024.log",
+            "size": "S40",
+            "set": "slow",
+            "path": "slow_5",
+            "seed": 2024,
+            "frame_ms": {
+              "setup_ms": 13028.4,
+              "rounds_ms": 15678.5,
+              "stats_ms": 520.9
+            },
+            "wall_s": 30.179
+          },
+          "S40_slow_slow_5_seed7": {
+            "csv": "04_timing/runs/S40_slow_slow_5_seed7.csv",
+            "stats": "04_timing/runs/S40_slow_slow_5_seed7.stats.csv",
+            "log": "04_timing/logs/S40_slow_slow_5_seed7.log",
+            "size": "S40",
+            "set": "slow",
+            "path": "slow_5",
+            "seed": 7,
+            "frame_ms": {
+              "setup_ms": 13093.6,
+              "rounds_ms": 15688.2,
+              "stats_ms": 516.8
+            },
+            "wall_s": 30.261
+          },
+          "S40_slow_slow_6_seed1337": {
+            "csv": "04_timing/runs/S40_slow_slow_6_seed1337.csv",
+            "stats": "04_timing/runs/S40_slow_slow_6_seed1337.stats.csv",
+            "log": "04_timing/logs/S40_slow_slow_6_seed1337.log",
+            "size": "S40",
+            "set": "slow",
+            "path": "slow_6",
+            "seed": 1337,
+            "frame_ms": {
+              "setup_ms": 13157.0,
+              "rounds_ms": 16931.7,
+              "stats_ms": 613.8
+            },
+            "wall_s": 31.724
+          },
+          "S40_slow_slow_6_seed2024": {
+            "csv": "04_timing/runs/S40_slow_slow_6_seed2024.csv",
+            "stats": "04_timing/runs/S40_slow_slow_6_seed2024.stats.csv",
+            "log": "04_timing/logs/S40_slow_slow_6_seed2024.log",
+            "size": "S40",
+            "set": "slow",
+            "path": "slow_6",
+            "seed": 2024,
+            "frame_ms": {
+              "setup_ms": 14052.2,
+              "rounds_ms": 16903.1,
+              "stats_ms": 603.3
+            },
+            "wall_s": 33.452
+          },
+          "S40_slow_slow_6_seed7": {
+            "csv": "04_timing/runs/S40_slow_slow_6_seed7.csv",
+            "stats": "04_timing/runs/S40_slow_slow_6_seed7.stats.csv",
+            "log": "04_timing/logs/S40_slow_slow_6_seed7.log",
+            "size": "S40",
+            "set": "slow",
+            "path": "slow_6",
+            "seed": 7,
+            "frame_ms": {
+              "setup_ms": 13056.8,
+              "rounds_ms": 16787.3,
+              "stats_ms": 599.1
+            },
+            "wall_s": 31.449
+          },
+          "S40_fast_fast_7_seed1337": {
+            "csv": "04_timing/runs/S40_fast_fast_7_seed1337.csv",
+            "stats": "04_timing/runs/S40_fast_fast_7_seed1337.stats.csv",
+            "log": "04_timing/logs/S40_fast_fast_7_seed1337.log",
+            "size": "S40",
+            "set": "fast",
+            "path": "fast_7",
+            "seed": 1337,
+            "frame_ms": {
+              "setup_ms": 13063.5,
+              "rounds_ms": 16550.0,
+              "stats_ms": 652.3
+            },
+            "wall_s": 31.37
+          },
+          "S40_fast_fast_7_seed2024": {
+            "csv": "04_timing/runs/S40_fast_fast_7_seed2024.csv",
+            "stats": "04_timing/runs/S40_fast_fast_7_seed2024.stats.csv",
+            "log": "04_timing/logs/S40_fast_fast_7_seed2024.log",
+            "size": "S40",
+            "set": "fast",
+            "path": "fast_7",
+            "seed": 2024,
+            "frame_ms": {
+              "setup_ms": 13098.6,
+              "rounds_ms": 16459.3,
+              "stats_ms": 652.8
+            },
+            "wall_s": 32.115
+          },
+          "S40_fast_fast_7_seed7": {
+            "csv": "04_timing/runs/S40_fast_fast_7_seed7.csv",
+            "stats": "04_timing/runs/S40_fast_fast_7_seed7.stats.csv",
+            "log": "04_timing/logs/S40_fast_fast_7_seed7.log",
+            "size": "S40",
+            "set": "fast",
+            "path": "fast_7",
+            "seed": 7,
+            "frame_ms": {
+              "setup_ms": 13074.7,
+              "rounds_ms": 16304.2,
+              "stats_ms": 646.6
+            },
+            "wall_s": 31.059
+          },
+          "S40_fast_fast_8_seed1337": {
+            "csv": "04_timing/runs/S40_fast_fast_8_seed1337.csv",
+            "stats": "04_timing/runs/S40_fast_fast_8_seed1337.stats.csv",
+            "log": "04_timing/logs/S40_fast_fast_8_seed1337.log",
+            "size": "S40",
+            "set": "fast",
+            "path": "fast_8",
+            "seed": 1337,
+            "frame_ms": {
+              "setup_ms": 13071.4,
+              "rounds_ms": 16934.1,
+              "stats_ms": 694.7
+            },
+            "wall_s": 31.749
+          },
+          "S40_fast_fast_8_seed2024": {
+            "csv": "04_timing/runs/S40_fast_fast_8_seed2024.csv",
+            "stats": "04_timing/runs/S40_fast_fast_8_seed2024.stats.csv",
+            "log": "04_timing/logs/S40_fast_fast_8_seed2024.log",
+            "size": "S40",
+            "set": "fast",
+            "path": "fast_8",
+            "seed": 2024,
+            "frame_ms": {
+              "setup_ms": 12987.6,
+              "rounds_ms": 16939.4,
+              "stats_ms": 698.1
+            },
+            "wall_s": 31.686
+          },
+          "S40_fast_fast_8_seed7": {
+            "csv": "04_timing/runs/S40_fast_fast_8_seed7.csv",
+            "stats": "04_timing/runs/S40_fast_fast_8_seed7.stats.csv",
+            "log": "04_timing/logs/S40_fast_fast_8_seed7.log",
+            "size": "S40",
+            "set": "fast",
+            "path": "fast_8",
+            "seed": 7,
+            "frame_ms": {
+              "setup_ms": 13035.5,
+              "rounds_ms": 16848.9,
+              "stats_ms": 692.2
+            },
+            "wall_s": 31.633
+          },
+          "S40_in_place_inplace_9_seed1337": {
+            "csv": "04_timing/runs/S40_in_place_inplace_9_seed1337.csv",
+            "stats": "04_timing/runs/S40_in_place_inplace_9_seed1337.stats.csv",
+            "log": "04_timing/logs/S40_in_place_inplace_9_seed1337.log",
+            "size": "S40",
+            "set": "in_place",
+            "path": "inplace_9",
+            "seed": 1337,
+            "frame_ms": {
+              "setup_ms": 12997.3,
+              "rounds_ms": 16700.1,
+              "stats_ms": 614.6
+            },
+            "wall_s": 31.331
+          },
+          "S40_in_place_inplace_9_seed2024": {
+            "csv": "04_timing/runs/S40_in_place_inplace_9_seed2024.csv",
+            "stats": "04_timing/runs/S40_in_place_inplace_9_seed2024.stats.csv",
+            "log": "04_timing/logs/S40_in_place_inplace_9_seed2024.log",
+            "size": "S40",
+            "set": "in_place",
+            "path": "inplace_9",
+            "seed": 2024,
+            "frame_ms": {
+              "setup_ms": 13076.2,
+              "rounds_ms": 16675.3,
+              "stats_ms": 613.1
+            },
+            "wall_s": 31.413
+          },
+          "S40_in_place_inplace_9_seed7": {
+            "csv": "04_timing/runs/S40_in_place_inplace_9_seed7.csv",
+            "stats": "04_timing/runs/S40_in_place_inplace_9_seed7.stats.csv",
+            "log": "04_timing/logs/S40_in_place_inplace_9_seed7.log",
+            "size": "S40",
+            "set": "in_place",
+            "path": "inplace_9",
+            "seed": 7,
+            "frame_ms": {
+              "setup_ms": 13050.2,
+              "rounds_ms": 16556.2,
+              "stats_ms": 610.3
+            },
+            "wall_s": 31.225
+          },
+          "S160_walk_through_mix_1_seed1337": {
+            "csv": "04_timing/runs/S160_walk_through_mix_1_seed1337.csv",
+            "stats": "04_timing/runs/S160_walk_through_mix_1_seed1337.stats.csv",
+            "log": "04_timing/logs/S160_walk_through_mix_1_seed1337.log",
+            "size": "S160",
+            "set": "walk_through",
+            "path": "mix_1",
+            "seed": 1337,
+            "frame_ms": {
+              "setup_ms": 13270.0,
+              "rounds_ms": 33359.5,
+              "stats_ms": 1287.4
+            },
+            "wall_s": 49.138
+          },
+          "S160_walk_through_mix_1_seed2024": {
+            "csv": "04_timing/runs/S160_walk_through_mix_1_seed2024.csv",
+            "stats": "04_timing/runs/S160_walk_through_mix_1_seed2024.stats.csv",
+            "log": "04_timing/logs/S160_walk_through_mix_1_seed2024.log",
+            "size": "S160",
+            "set": "walk_through",
+            "path": "mix_1",
+            "seed": 2024,
+            "frame_ms": {
+              "setup_ms": 13231.4,
+              "rounds_ms": 33519.7,
+              "stats_ms": 1291.9
+            },
+            "wall_s": 49.295
+          },
+          "S160_walk_through_mix_1_seed7": {
+            "csv": "04_timing/runs/S160_walk_through_mix_1_seed7.csv",
+            "stats": "04_timing/runs/S160_walk_through_mix_1_seed7.stats.csv",
+            "log": "04_timing/logs/S160_walk_through_mix_1_seed7.log",
+            "size": "S160",
+            "set": "walk_through",
+            "path": "mix_1",
+            "seed": 7,
+            "frame_ms": {
+              "setup_ms": 13103.5,
+              "rounds_ms": 33381.0,
+              "stats_ms": 1286.3
+            },
+            "wall_s": 49.008
+          },
+          "S160_walk_through_mix_2_seed1337": {
+            "csv": "04_timing/runs/S160_walk_through_mix_2_seed1337.csv",
+            "stats": "04_timing/runs/S160_walk_through_mix_2_seed1337.stats.csv",
+            "log": "04_timing/logs/S160_walk_through_mix_2_seed1337.log",
+            "size": "S160",
+            "set": "walk_through",
+            "path": "mix_2",
+            "seed": 1337,
+            "frame_ms": {
+              "setup_ms": 13036.6,
+              "rounds_ms": 31057.3,
+              "stats_ms": 1304.4
+            },
+            "wall_s": 47.435
+          },
+          "S160_walk_through_mix_2_seed2024": {
+            "csv": "04_timing/runs/S160_walk_through_mix_2_seed2024.csv",
+            "stats": "04_timing/runs/S160_walk_through_mix_2_seed2024.stats.csv",
+            "log": "04_timing/logs/S160_walk_through_mix_2_seed2024.log",
+            "size": "S160",
+            "set": "walk_through",
+            "path": "mix_2",
+            "seed": 2024,
+            "frame_ms": {
+              "setup_ms": 13062.3,
+              "rounds_ms": 31104.0,
+              "stats_ms": 1307.7
+            },
+            "wall_s": 46.689
+          },
+          "S160_walk_through_mix_2_seed7": {
+            "csv": "04_timing/runs/S160_walk_through_mix_2_seed7.csv",
+            "stats": "04_timing/runs/S160_walk_through_mix_2_seed7.stats.csv",
+            "log": "04_timing/logs/S160_walk_through_mix_2_seed7.log",
+            "size": "S160",
+            "set": "walk_through",
+            "path": "mix_2",
+            "seed": 7,
+            "frame_ms": {
+              "setup_ms": 13264.0,
+              "rounds_ms": 31005.0,
+              "stats_ms": 1308.9
+            },
+            "wall_s": 46.839
+          },
+          "S160_walk_through_mix_3_seed1337": {
+            "csv": "04_timing/runs/S160_walk_through_mix_3_seed1337.csv",
+            "stats": "04_timing/runs/S160_walk_through_mix_3_seed1337.stats.csv",
+            "log": "04_timing/logs/S160_walk_through_mix_3_seed1337.log",
+            "size": "S160",
+            "set": "walk_through",
+            "path": "mix_3",
+            "seed": 1337,
+            "frame_ms": {
+              "setup_ms": 13186.1,
+              "rounds_ms": 32086.5,
+              "stats_ms": 1272.3
+            },
+            "wall_s": 48.719
+          },
+          "S160_walk_through_mix_3_seed2024": {
+            "csv": "04_timing/runs/S160_walk_through_mix_3_seed2024.csv",
+            "stats": "04_timing/runs/S160_walk_through_mix_3_seed2024.stats.csv",
+            "log": "04_timing/logs/S160_walk_through_mix_3_seed2024.log",
+            "size": "S160",
+            "set": "walk_through",
+            "path": "mix_3",
+            "seed": 2024,
+            "frame_ms": {
+              "setup_ms": 13137.2,
+              "rounds_ms": 32170.0,
+              "stats_ms": 1276.4
+            },
+            "wall_s": 47.884
+          },
+          "S160_walk_through_mix_3_seed7": {
+            "csv": "04_timing/runs/S160_walk_through_mix_3_seed7.csv",
+            "stats": "04_timing/runs/S160_walk_through_mix_3_seed7.stats.csv",
+            "log": "04_timing/logs/S160_walk_through_mix_3_seed7.log",
+            "size": "S160",
+            "set": "walk_through",
+            "path": "mix_3",
+            "seed": 7,
+            "frame_ms": {
+              "setup_ms": 13200.5,
+              "rounds_ms": 31810.6,
+              "stats_ms": 1271.4
+            },
+            "wall_s": 47.564
+          },
+          "S160_walk_through_mix_4_seed1337": {
+            "csv": "04_timing/runs/S160_walk_through_mix_4_seed1337.csv",
+            "stats": "04_timing/runs/S160_walk_through_mix_4_seed1337.stats.csv",
+            "log": "04_timing/logs/S160_walk_through_mix_4_seed1337.log",
+            "size": "S160",
+            "set": "walk_through",
+            "path": "mix_4",
+            "seed": 1337,
+            "frame_ms": {
+              "setup_ms": 13136.1,
+              "rounds_ms": 32430.8,
+              "stats_ms": 1297.3
+            },
+            "wall_s": 48.068
+          },
+          "S160_walk_through_mix_4_seed2024": {
+            "csv": "04_timing/runs/S160_walk_through_mix_4_seed2024.csv",
+            "stats": "04_timing/runs/S160_walk_through_mix_4_seed2024.stats.csv",
+            "log": "04_timing/logs/S160_walk_through_mix_4_seed2024.log",
+            "size": "S160",
+            "set": "walk_through",
+            "path": "mix_4",
+            "seed": 2024,
+            "frame_ms": {
+              "setup_ms": 13178.3,
+              "rounds_ms": 32662.4,
+              "stats_ms": 1384.2
+            },
+            "wall_s": 48.435
+          },
+          "S160_walk_through_mix_4_seed7": {
+            "csv": "04_timing/runs/S160_walk_through_mix_4_seed7.csv",
+            "stats": "04_timing/runs/S160_walk_through_mix_4_seed7.stats.csv",
+            "log": "04_timing/logs/S160_walk_through_mix_4_seed7.log",
+            "size": "S160",
+            "set": "walk_through",
+            "path": "mix_4",
+            "seed": 7,
+            "frame_ms": {
+              "setup_ms": 14480.0,
+              "rounds_ms": 32470.1,
+              "stats_ms": 1304.4
+            },
+            "wall_s": 49.494
+          },
+          "S160_slow_slow_5_seed1337": {
+            "csv": "04_timing/runs/S160_slow_slow_5_seed1337.csv",
+            "stats": "04_timing/runs/S160_slow_slow_5_seed1337.stats.csv",
+            "log": "04_timing/logs/S160_slow_slow_5_seed1337.log",
+            "size": "S160",
+            "set": "slow",
+            "path": "slow_5",
+            "seed": 1337,
+            "frame_ms": {
+              "setup_ms": 13281.8,
+              "rounds_ms": 28678.5,
+              "stats_ms": 956.9
+            },
+            "wall_s": 45.057
+          },
+          "S160_slow_slow_5_seed2024": {
+            "csv": "04_timing/runs/S160_slow_slow_5_seed2024.csv",
+            "stats": "04_timing/runs/S160_slow_slow_5_seed2024.stats.csv",
+            "log": "04_timing/logs/S160_slow_slow_5_seed2024.log",
+            "size": "S160",
+            "set": "slow",
+            "path": "slow_5",
+            "seed": 2024,
+            "frame_ms": {
+              "setup_ms": 13113.0,
+              "rounds_ms": 28632.3,
+              "stats_ms": 958.2
+            },
+            "wall_s": 44.01
+          },
+          "S160_slow_slow_5_seed7": {
+            "csv": "04_timing/runs/S160_slow_slow_5_seed7.csv",
+            "stats": "04_timing/runs/S160_slow_slow_5_seed7.stats.csv",
+            "log": "04_timing/logs/S160_slow_slow_5_seed7.log",
+            "size": "S160",
+            "set": "slow",
+            "path": "slow_5",
+            "seed": 7,
+            "frame_ms": {
+              "setup_ms": 13158.5,
+              "rounds_ms": 28609.2,
+              "stats_ms": 954.1
+            },
+            "wall_s": 44.062
+          },
+          "S160_slow_slow_6_seed1337": {
+            "csv": "04_timing/runs/S160_slow_slow_6_seed1337.csv",
+            "stats": "04_timing/runs/S160_slow_slow_6_seed1337.stats.csv",
+            "log": "04_timing/logs/S160_slow_slow_6_seed1337.log",
+            "size": "S160",
+            "set": "slow",
+            "path": "slow_6",
+            "seed": 1337,
+            "frame_ms": {
+              "setup_ms": 13120.1,
+              "rounds_ms": 30974.4,
+              "stats_ms": 1119.2
+            },
+            "wall_s": 47.223
+          },
+          "S160_slow_slow_6_seed2024": {
+            "csv": "04_timing/runs/S160_slow_slow_6_seed2024.csv",
+            "stats": "04_timing/runs/S160_slow_slow_6_seed2024.stats.csv",
+            "log": "04_timing/logs/S160_slow_slow_6_seed2024.log",
+            "size": "S160",
+            "set": "slow",
+            "path": "slow_6",
+            "seed": 2024,
+            "frame_ms": {
+              "setup_ms": 13092.6,
+              "rounds_ms": 31084.9,
+              "stats_ms": 1126.1
+            },
+            "wall_s": 46.49
+          },
+          "S160_slow_slow_6_seed7": {
+            "csv": "04_timing/runs/S160_slow_slow_6_seed7.csv",
+            "stats": "04_timing/runs/S160_slow_slow_6_seed7.stats.csv",
+            "log": "04_timing/logs/S160_slow_slow_6_seed7.log",
+            "size": "S160",
+            "set": "slow",
+            "path": "slow_6",
+            "seed": 7,
+            "frame_ms": {
+              "setup_ms": 13055.2,
+              "rounds_ms": 30885.7,
+              "stats_ms": 1120.2
+            },
+            "wall_s": 46.224
+          },
+          "S160_fast_fast_7_seed1337": {
+            "csv": "04_timing/runs/S160_fast_fast_7_seed1337.csv",
+            "stats": "04_timing/runs/S160_fast_fast_7_seed1337.stats.csv",
+            "log": "04_timing/logs/S160_fast_fast_7_seed1337.log",
+            "size": "S160",
+            "set": "fast",
+            "path": "fast_7",
+            "seed": 1337,
+            "frame_ms": {
+              "setup_ms": 13311.4,
+              "rounds_ms": 32568.3,
+              "stats_ms": 1127.9
+            },
+            "wall_s": 48.169
+          },
+          "S160_fast_fast_7_seed2024": {
+            "csv": "04_timing/runs/S160_fast_fast_7_seed2024.csv",
+            "stats": "04_timing/runs/S160_fast_fast_7_seed2024.stats.csv",
+            "log": "04_timing/logs/S160_fast_fast_7_seed2024.log",
+            "size": "S160",
+            "set": "fast",
+            "path": "fast_7",
+            "seed": 2024,
+            "frame_ms": {
+              "setup_ms": 13273.5,
+              "rounds_ms": 32735.7,
+              "stats_ms": 1130.4
+            },
+            "wall_s": 48.309
+          },
+          "S160_fast_fast_7_seed7": {
+            "csv": "04_timing/runs/S160_fast_fast_7_seed7.csv",
+            "stats": "04_timing/runs/S160_fast_fast_7_seed7.stats.csv",
+            "log": "04_timing/logs/S160_fast_fast_7_seed7.log",
+            "size": "S160",
+            "set": "fast",
+            "path": "fast_7",
+            "seed": 7,
+            "frame_ms": {
+              "setup_ms": 13093.5,
+              "rounds_ms": 32497.9,
+              "stats_ms": 1128.2
+            },
+            "wall_s": 48.726
+          },
+          "S160_fast_fast_8_seed1337": {
+            "csv": "04_timing/runs/S160_fast_fast_8_seed1337.csv",
+            "stats": "04_timing/runs/S160_fast_fast_8_seed1337.stats.csv",
+            "log": "04_timing/logs/S160_fast_fast_8_seed1337.log",
+            "size": "S160",
+            "set": "fast",
+            "path": "fast_8",
+            "seed": 1337,
+            "frame_ms": {
+              "setup_ms": 13114.8,
+              "rounds_ms": 30803.7,
+              "stats_ms": 1171.3
+            },
+            "wall_s": 47.092
+          },
+          "S160_fast_fast_8_seed2024": {
+            "csv": "04_timing/runs/S160_fast_fast_8_seed2024.csv",
+            "stats": "04_timing/runs/S160_fast_fast_8_seed2024.stats.csv",
+            "log": "04_timing/logs/S160_fast_fast_8_seed2024.log",
+            "size": "S160",
+            "set": "fast",
+            "path": "fast_8",
+            "seed": 2024,
+            "frame_ms": {
+              "setup_ms": 13086.3,
+              "rounds_ms": 31012.2,
+              "stats_ms": 1172.6
+            },
+            "wall_s": 46.468
+          },
+          "S160_fast_fast_8_seed7": {
+            "csv": "04_timing/runs/S160_fast_fast_8_seed7.csv",
+            "stats": "04_timing/runs/S160_fast_fast_8_seed7.stats.csv",
+            "log": "04_timing/logs/S160_fast_fast_8_seed7.log",
+            "size": "S160",
+            "set": "fast",
+            "path": "fast_8",
+            "seed": 7,
+            "frame_ms": {
+              "setup_ms": 13087.7,
+              "rounds_ms": 30777.7,
+              "stats_ms": 1168.8
+            },
+            "wall_s": 46.206
+          },
+          "S160_in_place_inplace_9_seed1337": {
+            "csv": "04_timing/runs/S160_in_place_inplace_9_seed1337.csv",
+            "stats": "04_timing/runs/S160_in_place_inplace_9_seed1337.stats.csv",
+            "log": "04_timing/logs/S160_in_place_inplace_9_seed1337.log",
+            "size": "S160",
+            "set": "in_place",
+            "path": "inplace_9",
+            "seed": 1337,
+            "frame_ms": {
+              "setup_ms": 13168.1,
+              "rounds_ms": 31047.7,
+              "stats_ms": 1059.5
+            },
+            "wall_s": 46.603
+          },
+          "S160_in_place_inplace_9_seed2024": {
+            "csv": "04_timing/runs/S160_in_place_inplace_9_seed2024.csv",
+            "stats": "04_timing/runs/S160_in_place_inplace_9_seed2024.stats.csv",
+            "log": "04_timing/logs/S160_in_place_inplace_9_seed2024.log",
+            "size": "S160",
+            "set": "in_place",
+            "path": "inplace_9",
+            "seed": 2024,
+            "frame_ms": {
+              "setup_ms": 13120.0,
+              "rounds_ms": 31181.4,
+              "stats_ms": 1061.3
+            },
+            "wall_s": 46.669
+          },
+          "S160_in_place_inplace_9_seed7": {
+            "csv": "04_timing/runs/S160_in_place_inplace_9_seed7.csv",
+            "stats": "04_timing/runs/S160_in_place_inplace_9_seed7.stats.csv",
+            "log": "04_timing/logs/S160_in_place_inplace_9_seed7.log",
+            "size": "S160",
+            "set": "in_place",
+            "path": "inplace_9",
+            "seed": 7,
+            "frame_ms": {
+              "setup_ms": 13120.0,
+              "rounds_ms": 31062.0,
+              "stats_ms": 1058.7
+            },
+            "wall_s": 47.414
+          }
+        },
+        "guard_report": "04_timing/guard_report.json"
+      },
+      "seconds": 2766.8,
+      "metrics": {},
+      "code_sha256": "3be0e9b4a2adb3d333bcb5cc4466766ddd7da2a06926b085731b54a87066028f",
+      "resume_sha256": "9f171acb957dbe5cea72eadffbca188ff046c7e8f59f0956c2766f8f0c15ea51",
+      "finished_utc": "2026-11-21T03:11:56+00:00",
+      "binaries": [
+        {
+          "path": "build-variants/x175/bin/nosp_x175_scene_combined.exe",
+          "sha256": "7831381190da68436fe7fe172717b956d0599ef7b21d58b35c820f195fe77868",
+          "stage": "timing"
+        }
+      ],
+      "paused_s": 0.0
+    },
+    "score": {
+      "outputs": {
+        "scores": "05_score/scores.json"
+      },
+      "seconds": 6.0,
+      "metrics": {},
+      "code_sha256": "3be0e9b4a2adb3d333bcb5cc4466766ddd7da2a06926b085731b54a87066028f",
+      "resume_sha256": "9f171acb957dbe5cea72eadffbca188ff046c7e8f59f0956c2766f8f0c15ea51",
+      "finished_utc": "2026-11-21T03:12:02+00:00",
+      "binaries": [],
+      "paused_s": 0.0
+    },
+    "summary": {
+      "outputs": {
+        "_decision": {
+          "verdict": "PASS",
+          "passed": 2,
+          "total": 2,
+          "report": "06_summary/gate_summary.md",
+          "detail": "at least one combined arm must satisfy med_plain < 1 and hi_plain < 1 and med_all_all < 1 and hi_all_all < 1: 2/2 pass; DECLARED by the owner's answers (owner_decisions items 159 (o), 184 (9), 199): each combined arm is its own verdict unit; an arm passes when, at S10, S40 and S160, its whole frame time is below plain AND below all_all on the walk-through mix with a fixed sun, worst of the 3 seeds. Holes are reported only."
+        }
+      },
+      "seconds": 0.0,
+      "metrics": {
+        "aa_abs_error_max": 0.000356,
+        "aa_halfwidth_max": 0.000696,
+        "comb_a_med_plain": 0.69983,
+        "comb_a_med_all_all": 0.60649,
+        "comb_b_med_plain": 0.76288,
+        "comb_b_med_all_all": 0.65161
+      },
+      "code_sha256": "3be0e9b4a2adb3d333bcb5cc4466766ddd7da2a06926b085731b54a87066028f",
+      "resume_sha256": "9f171acb957dbe5cea72eadffbca188ff046c7e8f59f0956c2766f8f0c15ea51",
+      "finished_utc": "2026-11-21T03:12:04+00:00",
+      "binaries": [],
+      "paused_s": 0.0
+    }
+  }
+}

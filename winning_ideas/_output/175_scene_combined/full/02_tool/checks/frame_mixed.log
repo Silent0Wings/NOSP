@@ -1,0 +1,10 @@
+FRAME_MIXED arm=plain camera_differing=0 casters_differing=0 object_frames=320
+FRAME_MIXED arm=plain_b camera_differing=0 casters_differing=0 object_frames=320
+FRAME_MIXED arm=all_all camera_differing=0 casters_differing=0 object_frames=320
+FRAME_MIXED arm=comb_a camera_differing=0 casters_differing=0 object_frames=320
+FRAME_MIXED arm=comb_b camera_differing=0 casters_differing=0 object_frames=320
+FRAME_MIXED arm=only_171 camera_differing=0 casters_differing=0 object_frames=320
+FRAME_MIXED arm=only_168 camera_differing=0 casters_differing=0 object_frames=320
+FRAME_MIXED arm=only_169 camera_differing=0 casters_differing=0 object_frames=320
+FRAME_MIXED_TOTAL camera_differing=0 casters_differing=0 inject_cam=0 inject_sun=0 inject_skipped=0 frames=32 arms=8
+[x149] renderer: NVIDIA GeForce RTX 3080 Laptop GPU/PCIe/SSE2 (GL 4.3)

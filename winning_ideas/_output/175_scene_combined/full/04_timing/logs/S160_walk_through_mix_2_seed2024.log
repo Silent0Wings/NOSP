@@ -1,0 +1,4 @@
+[x149] renderer: NVIDIA GeForce RTX 3080 Laptop GPU/PCIe/SSE2 (GL 4.3)
+[x149] frame: 160 objects, 38146919 triangles, 9 meshes, sun map 4096, camera 1024
+FRAME_MS setup=13062.3 rounds=31104.0 stats=1307.7
+[x149] wrote C:\Users\Gica\Github_Clones\NOSP-\playground\_output\175_scene_combined\full\04_timing\runs\S160_walk_through_mix_2_seed2024.csv and C:\Users\Gica\Github_Clones\NOSP-\playground\_output\175_scene_combined\full\04_timing\runs\S160_walk_through_mix_2_seed2024.stats.csv

@@ -428,3 +428,5 @@ open points list which rules still have no guard.
 - **Ties (owner, 2026-11-20).** The 'no measurable difference' outcome is ON HOLD: its shared-code patch (`.ignore/patches/tie_outcome_2026-11-20/`) is prepared and not
   applied, because it would mark 36 recorded verdicts, four winners among them, as from older code. Until the owner says otherwise a result whose range spans 1 inside the
   control's own noise is a FAIL, and its summary carries the line 'tie: within the control's noise'.
+- **Winner 175 (2026-11-20).** `175_scene_combined` is graduated and frozen: winners 171 and 169 together in one shaded frame, 30 % faster than the plain
+  pipeline; quote it with its limit (an untuned shadow bias, the same for every arm).

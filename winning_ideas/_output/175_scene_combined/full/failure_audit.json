@@ -1,0 +1,102 @@
+{
+ "idea": "175_scene_combined",
+ "mode": "full",
+ "verdict": "PASS",
+ "passed": 2,
+ "total": 2,
+ "detail": "at least one combined arm must satisfy med_plain < 1 and hi_plain < 1 and med_all_all < 1 and hi_all_all < 1: 2/2 pass; DECLARED by the owner's answers (owner_decisions items 159 (o), 184 (9), 199): each combined arm is its own verdict unit; an arm passes when, at S10, S40 and S160, its whole frame time is below plain AND below all_all on the walk-through mix with a fixed sun, worst of the 3 seeds. Holes are reported only.",
+ "stage_seconds": [
+  {
+   "stage": "source",
+   "seconds": 2.0,
+   "category": "data / inputs"
+  },
+  {
+   "stage": "tool",
+   "seconds": 235.5,
+   "category": "build / structure / search"
+  },
+  {
+   "stage": "estimate",
+   "seconds": 0.0,
+   "category": "other"
+  },
+  {
+   "stage": "timing",
+   "seconds": 2766.8,
+   "category": "timed work (draw / traversal / decision)"
+  },
+  {
+   "stage": "score",
+   "seconds": 6.0,
+   "category": "scoring / report"
+  },
+  {
+   "stage": "summary",
+   "seconds": 0.0,
+   "category": "scoring / report"
+  }
+ ],
+ "seconds_by_category": {
+  "data / inputs": 2.0,
+  "build / structure / search": 235.5,
+  "other": 0.0,
+  "timed work (draw / traversal / decision)": 2766.8,
+  "scoring / report": 6.0
+ },
+ "seconds_total": 3010.3,
+ "flags": [],
+ "cause_first_guess": [],
+ "needs_agent_audit": false,
+ "causes_vocabulary": [
+  "inference",
+  "search",
+  "traversal",
+  "complexity",
+  "training_data",
+  "gate_baseline",
+  "harness_bug",
+  "no_headroom",
+  "external",
+  "other"
+ ],
+ "breakdown": {
+  "schema": 1,
+  "unit": "per_frame",
+  "budget_us": {
+   "decision_inference": null,
+   "feature_building": null,
+   "search": null,
+   "traversal": 3.8203125,
+   "draw": 6527.488,
+   "fallback": null,
+   "scoring": null
+  },
+  "budget_share": {
+   "decision_inference": null,
+   "feature_building": null,
+   "search": null,
+   "traversal": 0.0005849230073381259,
+   "draw": 0.9994150769926619,
+   "fallback": null,
+   "scoring": null
+  },
+  "budget_total_us": 6531.3083125,
+  "not_measured": [
+   "decision_inference",
+   "feature_building",
+   "search",
+   "fallback",
+   "scoring"
+  ],
+  "oracle_gap": null,
+  "path_shares": {
+   "walk_through": 0.4444444444444444,
+   "slow": 0.2222222222222222,
+   "fast": 0.2222222222222222,
+   "in_place": 0.1111111111111111
+  },
+  "notes": "plain at S160, walk-through mix: draw = max(GPU, submit) per frame, traversal = the host's per-object frustum test and the sun pass's row lookups; medians over runs; path shares by path count"
+ },
+ "breakdown_first_guess": "draw"
+}

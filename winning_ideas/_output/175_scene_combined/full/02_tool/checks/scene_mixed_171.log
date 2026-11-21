@@ -1,0 +1,6 @@
+[x149] renderer: NVIDIA GeForce RTX 3080 Laptop GPU/PCIe/SSE2 (GL 4.3)
+[x149] mixed check: 10 objects in the scene, 6 compared (kept in >= 32 frames), 128 frames
+MIXED_CHECK_ARM arm=v3 differing=0
+MIXED_CHECK_ARM arm=v2 differing=0
+MIXED_CHECK_ARM arm=onion4 differing=0
+MIXED_CHECK differing=0 object_frames=2163 objects=6 arms=v3,v2,onion4 frames=128 min_frames=32

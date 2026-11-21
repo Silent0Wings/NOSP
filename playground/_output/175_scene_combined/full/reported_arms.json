@@ -1,0 +1,85 @@
+{
+  "schema": 1,
+  "gated": "comb_a",
+  "written_by": "flow",
+  "evidence": "full run: every arm timed on the gate's walk-through mix, ratio against comb_a",
+  "arms": [
+    {
+      "name": "plain",
+      "ratio_vs_gated": {
+        "S10": 1.4426118182700467,
+        "S40": 1.4697272500981318,
+        "S160": 1.4594930332517737
+      },
+      "real_method": true,
+      "winner": null,
+      "note": "baseline of the gate"
+    },
+    {
+      "name": "plain_b",
+      "ratio_vs_gated": {
+        "S10": 1.4426365743775498,
+        "S40": 1.4700137184091067,
+        "S160": 1.4591220127016329
+      },
+      "real_method": false,
+      "winner": null,
+      "note": "A/A twin of plain: not a method"
+    },
+    {
+      "name": "all_all",
+      "ratio_vs_gated": {
+        "S10": 1.6814816305917302,
+        "S40": 1.786256899822256,
+        "S160": 1.9164749664967358
+      },
+      "real_method": true,
+      "winner": null,
+      "note": "baseline of the gate"
+    },
+    {
+      "name": "comb_b",
+      "ratio_vs_gated": {
+        "S10": 1.0904350987910503,
+        "S40": 1.1000536134839762,
+        "S160": 1.0852447380291181
+      },
+      "real_method": true,
+      "winner": null,
+      "note": "median over the walk-through mix's paths and seeds, per size; ratio of this arm to the gated arm"
+    },
+    {
+      "name": "only_171",
+      "ratio_vs_gated": {
+        "S10": 1.2707324531891926,
+        "S40": 1.2841850495957394,
+        "S160": 1.315642716182706
+      },
+      "real_method": true,
+      "winner": "171_scene_visibility_caches_fixed",
+      "note": "median over the walk-through mix's paths and seeds, per size; ratio of this arm to the gated arm"
+    },
+    {
+      "name": "only_168",
+      "ratio_vs_gated": {
+        "S10": 1.3633604568274704,
+        "S40": 1.395478304985191,
+        "S160": 1.408392052357175
+      },
+      "real_method": true,
+      "winner": "168_scene_stored_tables",
+      "note": "median over the walk-through mix's paths and seeds, per size; ratio of this arm to the gated arm"
+    },
+    {
+      "name": "only_169",
+      "ratio_vs_gated": {
+        "S10": 1.1749226924149476,
+        "S40": 1.1807618806851286,
+        "S160": 1.1350718720072959
+      },
+      "real_method": true,
+      "winner": "169_scene_shadow_tables",
+      "note": "median over the walk-through mix's paths and seeds, per size; ratio of this arm to the gated arm"
+    }
+  ]
+}

@@ -1,0 +1,43 @@
+{
+ "copied_from_171": {
+  "src/nosp_x171_scene_visibility_caches_fixed.cpp -> src/nosp_x175_scene_combined.cpp (edited, see own_files)": "f92a1f8d050f50fa7dc242a0ece0cf3956a5c129c71ef6d1152464571fdcf5c7",
+  "shaders/cull.comp": "b86bfef1319b84b425ce466a0b0b037e3d5047c9198c4304ae86025973520c2e",
+  "shaders/misc.glsl (before the step 2 edit)": "0e0316f6d384ee14e3b5d9001a056171904e6e394921ae9f254b1dc5ab4f889f"
+ },
+ "copied_from_169": {
+  "src/nosp_x169_scene_shadow_tables.cpp lines 81-2476 -> src/x169_body.inc": "73806d4db6d4145e3f6688fe5d4f32f5e804311aa6bfb0d570376caccf181f88",
+  "src/x149_gl.hpp (used for the whole tool, replaces 171 copy)": "dbe696c4dec276977024792d2ccfadb93cc8933a45c0f6253996a295e363aef4",
+  "src/x149_gl.cpp (used for the whole tool, replaces 171 copy)": "c606508e4061b10e5d4508e235d0bd0d04ba1af9a52528456c452d65994fab41",
+  "shaders/sun169/cull.comp": "d85d790f364b4cda13540e94abbf7f180c7a9834efb2f53f8cf3782dac5a406b",
+  "shaders/sun169/misc.glsl": "42d14573476357e285e5540e1c64071cdb258867154e2a5715d8f77102879ca3"
+ },
+ "copied_from_168": {
+  "src/nosp_x168_scene_stored_tables.cpp lines 75-2863 -> src/x168_body.inc": "a2dc9c4e8dd1d56753041c8bbbf4409d8effe5c5ebde03152f20129849387661",
+  "src/x149_math.hpp (same as 171 copy)": "4b67a5f4bd4d0baba26708ab04d8e6b8736889bb7a49dac1d7f4ba9d356784ca"
+ },
+ "own_files": {
+  "playground/175_scene_combined/cpp/src/nosp_x175_scene_combined.cpp": "2959248f57ce3c644717e9db9866b02fd09e387b8763c9bee8c7bd0bdac3c953",
+  "playground/175_scene_combined/cpp/src/x169_body.inc": "3779e36f38a7b45ee7373c87d4c78c63593ba14c44468fec763f7e97eeba6cdd",
+  "playground/175_scene_combined/cpp/src/x168_body.inc": "0bee6eff461b7cc4879e200e27fc5470146966a097101eeebcfeb891cec2b442",
+  "playground/175_scene_combined/cpp/CMakeLists.txt": "b3cdb84eba25393ccdcd863e4cc65be0b23788b9d40788f6df7df867372e30e8",
+  "playground/175_scene_combined/cpp/build_tool.bat": "92d28bc8e23e821f0e3bbb2a9ad0612c12ec323043c52158a824d314aa799556",
+  "playground/175_scene_combined/cpp/src/x175_frame.inc": "9659b606a53a7180911bfce16d81bec6c4fe23e77d63d61349b1101875a6a4c1",
+  "playground/175_scene_combined/cpp/shaders/misc.glsl": "5fa10c949633a41300082853e147c25a6a404abf275556fedcefb353e8009c87"
+ },
+ "inputs_read_only": {
+  "169 meshes_sun_tables.txt": "d49ae63d19649e5b0a350c8e2b99978d7025c6541b85e8673b0d92eac33fc03b",
+  "169 S10.scene.txt": "85e56fb849f86337b8bb9b37dd5fa0027dc00f67ccd282aba66e06ee50126b77",
+  "169 S10.mix_1.path.txt": "376fddad9c6ffa65ed739d196c75d31c5efceb9c564dc89985865669f2715dea",
+  "168 meshes_seed1337.txt": "8f55ccbc228dc9defe56bdefb5bfabc6e10b2a202b2fa5ff511674deffc0cc37",
+  "168 S10.scene.txt": "85e56fb849f86337b8bb9b37dd5fa0027dc00f67ccd282aba66e06ee50126b77",
+  "168 S10.mix_1.path.txt": "376fddad9c6ffa65ed739d196c75d31c5efceb9c564dc89985865669f2715dea",
+  "168 tables/T100k_1_seed1337.tbl": "f67b766c503007c3d3d2e39623e12e6e94ee20804c9db708cf60d76e69f65aaf",
+  "168 tables/T100k_1_seed1337_views.csv": "9b2aee4657c5470c3506a726860fbc618249cc0970d11355fa364697248b6f0a",
+  "171 S10.scene.txt": "85e56fb849f86337b8bb9b37dd5fa0027dc00f67ccd282aba66e06ee50126b77",
+  "171 meshes_seed1337.txt": "77a2e66a4e714023997eea24c315eacd9ea8669c5bb9c9f381f74116070e4c6c",
+  "171 S10.mix_1.path.txt": "376fddad9c6ffa65ed739d196c75d31c5efceb9c564dc89985865669f2715dea"
+ },
+ "tool_binary": {
+  "build-variants/x175/bin/nosp_x175_scene_combined.exe": "7831381190da68436fe7fe172717b956d0599ef7b21d58b35c820f195fe77868"
+ }
+}

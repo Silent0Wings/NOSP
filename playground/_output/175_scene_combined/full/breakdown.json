@@ -1,0 +1,38 @@
+{
+ "schema": 1,
+ "unit": "per_frame",
+ "budget_us": {
+  "decision_inference": null,
+  "feature_building": null,
+  "search": null,
+  "traversal": 3.8203125,
+  "draw": 6527.488,
+  "fallback": null,
+  "scoring": null
+ },
+ "budget_share": {
+  "decision_inference": null,
+  "feature_building": null,
+  "search": null,
+  "traversal": 0.0005849230073381259,
+  "draw": 0.9994150769926619,
+  "fallback": null,
+  "scoring": null
+ },
+ "budget_total_us": 6531.3083125,
+ "not_measured": [
+  "decision_inference",
+  "feature_building",
+  "search",
+  "fallback",
+  "scoring"
+ ],
+ "oracle_gap": null,
+ "path_shares": {
+  "walk_through": 0.4444444444444444,
+  "slow": 0.2222222222222222,
+  "fast": 0.2222222222222222,
+  "in_place": 0.1111111111111111
+ },
+ "notes": "plain at S160, walk-through mix: draw = max(GPU, submit) per frame, traversal = the host's per-object frustum test and the sun pass's row lookups; medians over runs; path shares by path count"
+}

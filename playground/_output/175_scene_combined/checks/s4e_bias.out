@@ -1,0 +1,8 @@
+BIAS_CHECK bias=0.0001 acne_pct=83.7501 peter_pct=0.0000
+BIAS_CHECK bias=0.0005 acne_pct=75.6746 peter_pct=8.3089
+BIAS_CHECK bias=0.0010 acne_pct=70.3756 peter_pct=13.7610
+BIAS_CHECK bias=0.0020 acne_pct=62.1323 peter_pct=22.2427
+BIAS_CHECK bias=0.0040 acne_pct=49.8152 peter_pct=34.9159
+BIAS_CHECK bias=0.0200 acne_pct=0.0000 peter_pct=86.1711
+BIAS_CHECK lit_big_pixels=762545 shadow_small_pixels=741121 frames=16 default=0.0010
+BIAS_CHOSEN none

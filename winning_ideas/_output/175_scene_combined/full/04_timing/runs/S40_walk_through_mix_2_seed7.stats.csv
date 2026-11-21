@@ -1,0 +1,11 @@
+# tool=nosp_x175_scene_combined mode=frame stats (untimed)
+# frames_per_sample=64
+arm,frames,shadow_objects_per_frame,shadow_groups_per_frame,shadow_triangles_per_frame,camera_objects_per_frame,camera_parts_per_frame,camera_triangles_per_frame,network_runs_per_frame,cache_hit_rate,table_rows_beyond_last_band_per_frame
+plain,64,40,144169,9174383,13.0625,44469.34375,2828825.67188,-1,-1,-1
+plain_b,64,40,144169,9174383,13.0625,44469.34375,2828825.67188,-1,-1,-1
+all_all,64,40,144169,9174383,40,144169,9174383,-1,-1,-1
+comb_a,64,40,94688,6026529,13.0625,16737.875,1065734.29688,0.75,0.942583732057,-1
+comb_b,64,40,94688,6026529,13.0625,30950.53125,1968585.60938,-1,-1,4.484375
+only_171,64,40,144169,9174383,13.0625,16737.875,1065734.29688,0.75,0.942583732057,-1
+only_168,64,40,144169,9174383,13.0625,30950.53125,1968585.60938,-1,-1,4.484375
+only_169,64,40,94688,6026529,13.0625,44469.34375,2828825.67188,-1,-1,-1

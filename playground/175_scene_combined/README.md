@@ -4,7 +4,7 @@
 
 **Abstract:** Winners 171, 168 and 169 were each measured alone. This idea runs them together in one frame of the owner's scene: the sun's shadow pass draws only the casters each object's sun table lists, and the camera pass draws only the parts the per-object cache (arm A) or stored table (arm B) keeps, while sampling the shadow map, so the frame is really shaded and every arm pays the same shading cost. The baseline is the plain pipeline: per-object frustum culling in the camera pass and all casters in the shadow pass. The camera's list and the sun's list stay independent: a part the camera does not see can still cast a shadow into view. Each single winner applied alone is reported beside the gate. No winner is changed.
 
-**Current status:** **Not run**: the flow exists, and it has no full or quick verdict.
+**Current status:** **PASS** (2/2 units, full run 2026-11-21).
 
 **Integrity check (2026-11-09):** not checked
 
@@ -25,9 +25,10 @@ Decided by `GateSpec`: **any** `combined arm`, minimum 2 unit(s).
 
 Baseline: plain (per-object frustum culling in the camera pass, all casters in the sun pass) and all_all (everything in both passes): same tool, same frame loop, same device path, every cost of the combined frame inside.
 
-Note: Gate from the owner's answers (owner_decisions items 184 (9), 199): each combined arm's whole frame (shadow pass plus shaded camera pass, every cost inside) below the plain pipeline AND below draw-everything in both passes at S10, S40 and S160 on the walk-through mix with a fixed sun, worst of 3 seeds, CI upper below 1; wrongly hidden parts and dropped casters reported only. BUILT 2026-11-20 by five workers, checked by the main session (56 tests, integrity OK, tool hash equal to the pin, 128 pins). Checks at 10 objects: different meshes together 0 differing for all eight arms (teeth 188 and 320); the plain arms' shadow map and picture exact; the caster list independent of the camera (0 differing; 1,356 off-screen object-frames still drawn into the shadow map); wrongly hidden pixels 0.09 % (caches arm) and 5.2 % (tables arm), reported. LIMIT: the shadow bias is a constant and untuned (self-shadowing on about a quarter of sun-facing pixels), the same for every arm. NOT RUN.
+Note: Gate from the owner's answers (owner_decisions items 184 (9), 199): each combined arm's whole frame (shadow pass plus shaded camera pass, every cost inside) below the plain pipeline AND below draw-everything in both passes at S10, S40 and S160 on the walk-through mix with a fixed sun, worst of 3 seeds, CI upper below 1; wrongly hidden parts and dropped casters reported only. BUILT 2026-11-20 by five workers, checked by the main session (56 tests, integrity OK, tool hash equal to the pin, 128 pins). Checks at 10 objects: different meshes together 0 differing for all eight arms (teeth 188 and 320); the plain arms' shadow map and picture exact; the caster list independent of the camera (0 differing; 1,356 off-screen object-frames still drawn into the shadow map); wrongly hidden pixels 0.09 % (caches arm) and 5.2 % (tables arm), reported. LIMIT: the shadow bias is a constant and untuned (self-shadowing on about a quarter of sun-facing pixels), the same for every arm. NOT RUN; PASS 2026-11-20 (full run, hardware record VALID), 2/2: aa_abs_error_max 0.000356, aa_halfwidth_max 0.000696, comb_a_med_plain 0.6998, comb_a_med_all_all 0.6065, comb_b_med_plain 0.7629, comb_b_med_all_all 0.6516 (owner_decisions item 218).
 
 - **Folder:** [`playground/175_scene_combined/`](./)
+- **Graduated:** [`winning_ideas/175_scene_combined/`](../../winning_ideas/175_scene_combined/GRADUATION.md), a frozen copy with its full-run data
 - **Flow:** [`scripts/run_flow.py`](./scripts/run_flow.py)
 - **Plan:** [`plan_scene_combined.md`](../../.ignore/implementation/plan_scene_combined.md)
 - **Backlog:** `after-scene-combine` in `.ignore/todo/todo.md`
