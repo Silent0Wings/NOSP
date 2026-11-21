@@ -121,3 +121,5 @@ Winner records touched: none under `winning_ideas/`. The playground READMEs for 
 Files changed (tracked): `doc/ideas/catalog.json`, `doc/ideas/LINEAGE.md`, `doc/ideas/lineage.json` (regenerated), `.ignore/HARDWARE_ENVIRONMENT_WARNING.md`, and the README files of playground ideas 14, 89, 92, 106, 108, 111, 119, 121, 132, 164, 165 (regenerated card lines unchanged).
 
 Main session, 2026-11-21: REVERTED four of the applied edits because they touched a frozen idea (108) or a winner's playground folder (14, 164, 165): the goal's never-touch rule and the owner's 'Leave the winner as is'. Rows 14, 22, 23 and 108's part of rows 24-27 stay corrected only where they live outside those folders (the catalog); the stale README sentences of 14, 164, 165 and 108 remain, recorded here.
+
+Main session, 2026-11-21: 108's catalog note was also RESTORED (the docs generator copies catalog notes into the idea README's card, so changing 108's note changed the frozen idea's README). 108 keeps its old 'PROPOSED ... not built or run' sentence before the later PASS, recorded here.

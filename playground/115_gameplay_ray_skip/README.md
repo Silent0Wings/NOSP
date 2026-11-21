@@ -23,7 +23,7 @@ Decided by `GateSpec`: **every** `tier`, minimum 3 unit(s).
 
 Baseline: the usual closest-hit BVH walk over the full mesh with no node skipped (the same code path as the learned arm, the same queries and the same timed rounds).
 
-Note: PROPOSED 2026-11-13, not declared; coded by haiku workers, not built or run (owner's request of 2026-11-13). BLOCKED 2026-11-15 (full run; stopped before timing by the output-only guard added inside the idea): idea 103's seed-1337 network on T100k_1 gives the same removal on every view and removes nothing (idea 100's degenerate seed-1337 network, which idea 103 reads). Re-run once idea 103 is re-run on idea 134's networks; INCOMPLETE 2026-11-16 (full run, hardware record PREFLIGHT FAIL (P3 power), ran anyway): numbers unknown (owner_decisions item 77).
+Note: PROPOSED 2026-11-13, not declared; coded by haiku workers, not built or run (owner's request of 2026-11-13). BLOCKED 2026-11-15 (full run; stopped before timing by the output-only guard added inside the idea): idea 103's seed-1337 network on T100k_1 gives the same removal on every view and removes nothing (idea 100's degenerate seed-1337 network, which idea 103 reads). Re-run once idea 103 is re-run on idea 134's networks; INCOMPLETE 2026-11-16 (full run, hardware record PREFLIGHT FAIL (P3 power), ran anyway): numbers unknown (owner_decisions item 77). Run file: INCOMPLETE (exit 3); recorded as BLOCKED (owner, 2026-11-21: the run file's word is used, decisions item 243).
 
 - **Folder:** [`playground/115_gameplay_ray_skip/`](./)
 - **Flow:** [`scripts/run_flow.py`](./scripts/run_flow.py)
