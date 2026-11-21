@@ -1,0 +1,171 @@
+% The winners, runnable in the app (owner decision item 240, 2026-11-21, todo book-app-chapter).
+% Every number comes from the sources listed at the end of this chapter.
+
+\section*{The winners, runnable in the app}\addcontentsline{toc}{section}{The winners, runnable in the app}
+
+\subsection*{What the app is, and why}
+
+The app is a demo. A user picks a category tab, then a winning idea, then a scene. The app loads the scene and runs the winner's logic next to its baseline, the plain method the winner was measured against. The user can see the logic run.
+
+Two owner decisions set the rules (\texttt{owner\_decisions.md}, items 230 and 240):
+\begin{itemize}
+  \item Each winner is ported into the engine as a clean feature. The logic is copied. The winner's own folder (\texttt{winning\_ideas/}) and its playground folder (\texttt{playground/}) are never edited.
+  \item The app's live numbers are illustrative. They are shown on the panel and never recorded. A winner is proven by its playground run, not by the app. Gaps between an app number and the record are noted here, not chased.
+\end{itemize}
+
+The app holds 17 entries in six tabs. Every entry is a winner or its confirmation, plus the plain baseline. Each one was checked for same answers: on fixed camera paths, the ported feature makes the same decisions as the winner's own program. The table below gives the result of that check, the live number from the app, the recorded result, and what is still open.
+
+The scenes are the winners' scenes. The shared scene has 10, 40 or 160 objects, each one of nine meshes of 86,000 to 440,000 triangles (item 234). The app runs on OpenGL 4.3 (item 233), on an RTX 3080.
+
+\subsection*{How the app is built}
+
+The app has four layers. Each layer calls the one below it (Figure \ref{fig:app_layers}).
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[node distance=4mm]
+  \node[nosp/data, minimum width=13cm, minimum height=9mm] (gui) {GUI (\texttt{src/ui}): menus, loading screen, live panel (raygui 5.0)};
+  \node[nosp/model, minimum width=13cm, minimum height=9mm, below=of gui] (feat) {Feature layer (\texttt{src/features}): one class per winner, with \texttt{Load}, \texttt{Decide} (CPU) and \texttt{Submit} (GPU)};
+  \node[nosp/cpu, minimum width=13cm, minimum height=9mm, below=of feat] (scene) {Scene (\texttt{src/scene}): nine meshes, their groups, the seeded layout, the camera paths};
+  \node[nosp/gpu, minimum width=13cm, minimum height=9mm, below=of scene] (gl) {Render: raylib on OpenGL 4.3, with the GL helpers (\texttt{src/render/gl}) for the calls raylib lacks};
+  \draw[nosp/arrow] (gui) -- (feat);
+  \draw[nosp/arrow] (feat) -- (scene);
+  \draw[nosp/arrow] (scene) -- (gl);
+\end{tikzpicture}
+\caption{Schematic: the four layers of the app. The GUI picks a feature through one interface; the feature reads the scene and draws through the render layer.}
+\label{fig:app_layers}
+\end{figure}
+
+Each feature has the same three steps (\texttt{SceneFeature.hpp}). \texttt{Load} reads the inputs the winner needs (tables, networks, GPU buffers). \texttt{Decide} works out what to draw this frame on the CPU, and is timed. \texttt{Submit} issues the draw calls on the GPU, and is timed with GPU timer queries. A feature that is not compared with the plain pipeline names its own baseline, and that baseline is measured in the same frame.
+
+\subsection*{The flow of the app}
+
+The user moves through four screens (Figure \ref{fig:app_flow}). The menu has one tab per category. Inside a tab, each method has a button for its diagram and a one-line meaning. Esc goes back one screen, and inside a scene it returns to the menu.
+
+\begin{figure}[H]
+\centering
+\resizebox{\linewidth}{!}{%
+\begin{tikzpicture}[node distance=5mm and 5mm]
+  \node[nosp/box, minimum width=2.7cm, minimum height=12mm] (tabs) {Category tab\\(six tabs)};
+  \node[nosp/box, minimum width=2.7cm, minimum height=12mm, right=of tabs] (list) {Method list\\(Up/Down, Enter)};
+  \node[nosp/box, minimum width=2.7cm, minimum height=12mm, right=of list] (opts) {Scene options: 10, 40 or 160 objects; path or free camera};
+  \node[nosp/box, minimum width=2.7cm, minimum height=12mm, right=of opts] (load) {Loading screen: progress bar, Esc cancels};
+  \node[nosp/pass, minimum width=2.7cm, minimum height=12mm, right=of load] (run) {Running scene with the live panel};
+  \draw[nosp/arrow] (tabs) -- (list);
+  \draw[nosp/arrow] (list) -- (opts);
+  \draw[nosp/arrow] (opts) -- (load);
+  \draw[nosp/arrow] (load) -- (run);
+  \node[nosp/box, font=\footnotesize, below=8mm of list, minimum width=4.2cm] (own) {Own-scene winners skip the options and load their own scene and path};
+  \draw[nosp/arrow, dashed] (list.south) -- (own.north);
+  \draw[nosp/arrow, dashed] (own.east) -| (load.south);
+  \draw[nosp/arrow, dashed] (run.north) -- ++(0,0.9) -| (tabs.north) node[pos=0.25, above, font=\footnotesize] {Esc: back to the menu};
+\end{tikzpicture}}
+\caption{Schematic: the GUI flow from the category tab to the running scene. The dashed lines are the two shortcuts: own-scene winners skip the scene options, and Esc goes back.}
+\label{fig:app_flow}
+\end{figure}
+
+The running scene shows the chosen winner's picture, the baseline's picture, or both side by side. The panel gives, in plain sentences: what the winner wins on, the recorded result (for comparison only), the limit, the baseline's live cost, the winner's live cost, the extra memory, and the counts of parts kept and drawn. The live average skips the first 120 frames. The driver, the caches and the shader builds make those frames slow, and early frames made methods look slower (\texttt{GuiRunning.cpp}, item 239).
+
+\subsection*{The 17 entries}
+
+Table \ref{tab:app_entries} lists every entry in menu order. ``Same answers'' is the check against the winner's own program. ``Live'' is the app's number, averaged in the running scene. It is illustrative (item 240). ``Record'' is the result in the decisions file, the same figure the panel quotes.
+
+{\footnotesize\setlength{\tabcolsep}{4pt}
+\begin{longtable}{@{}p{1.6cm}p{2.2cm}p{3.3cm}p{3.0cm}p{3.0cm}p{2.4cm}@{}}
+\caption{The 17 entries of the app: what each shows, the same-answers check, the live number against the record, and the open notes.\label{tab:app_entries}} \\
+\toprule
+Tab & Entry & What it shows & Same answers (check) & Live, illustrative, vs record & Open note \\
+\midrule
+\endfirsthead
+\toprule
+Tab & Entry & What it shows & Same answers (check) & Live, illustrative, vs record & Open note \\
+\midrule
+\endhead
+\midrule
+\multicolumn{6}{r}{\textit{continued on the next page}} \\
+\endfoot
+\bottomrule
+\endlastfoot
+Hidden parts & plain & The baseline: per-object frustum culling; every group of a visible object is drawn. & Not applicable: the reference. & Not applicable. & None. \\
+Hidden parts & 168 stored tables & Each object looks up a prebuilt row by the camera's direction and distance. & 972 table checks, none differ; 4 frames against the winner's logic. & 29\,\% faster than plain at 160 objects; record 18\,\%. & None. \\
+Hidden parts & 171 visibility caches & Each object keeps the parts it drew from a few recent camera positions. & 300 frames; every value equal to the winner's own program. & 67\,\% faster than plain at 160 objects; record 35\,\%. & GPU wait bug, fixed (see Lessons). \\
+Hidden parts & 174 stored table and GPU bins & The stored table, then the bin test of every kept object in one GPU pass. & 4 frames; a CPU copy of the GPU bin rule against the winner's host test. & 39\,\% faster (one frame); record 24\,\% at 160 objects. & The GPU result is not read back, so the check covers the CPU copy only. Pays only in large scenes. \\
+Hidden parts & 145 + 147 one-mesh stored table & Within one mesh, a table tells which groups to draw for the camera's position. & 0 of 972 views differ, after a fix to the distance-band key. & 23 to 43\,\% faster than the whole mesh; record 15.5 to 28.6\,\%. & Holes: a few visible groups are removed by the table. Accepted by the owner. \\
+Hidden parts & 149 + 160 + 165 GPU visibility cache, one mesh & A cache of visible parts for one mesh, filled on the GPU when the camera moves. & 0 of 158,112 parts differ. & 22\,\% and 44\,\% faster at T250k and T500k; 13\,\% slower at T100k. Record: 36.5, 37.2 and 51.8\,\% faster at T100k, T250k and T500k. & Open at T100k: a fixed cost per frame (the app draws the whole mesh in 39\,\textmu s; the winner in 12\,\textmu s). Not chased. \\
+Hidden parts & 125 occlusion cache with a cheap miss & A cache of the parts found hidden, with a cheap test on a miss. & 1,920 frames. The test is weak: this tier barely prunes. & Not recorded in the decisions file. Record: 13 to 25\,\% faster than the whole mesh, counting the CPU work. & Unearned: a constant mask is faster still. \\
+Shadows & 169 sun shadow table & Each object looks up its row for the sun's direction; only casting groups go into the shadow map. & All objects at 10, 40 and 160 objects; 0 differ (independent reference). & Shadow pass 22 to 28\,\% faster than drawing all casters; record 27 to 29\,\%. & Fixed sun only. \\
+Shadows & 146 + 162 shadow-caster table, one light & A table of casting parts for one light, per pose. & 0 of 9 $\times$ 128 poses differ; 4 arms checked. & 17 to 20\,\% faster than the tuned test; record 32.7 to 46.3\,\% (162). & None noted. \\
+Whole frame & 175 combined & The sun pass of 169 and the camera pass of 171, shaded with the shadow map. & 301 frames: the casters match 169; the parts match 171. & 43\,\% faster than the plain shaded frame; record 30\,\%. & Shadow bias is not tuned. \\
+Lights & 164 tiled lights, wide pose table & Which lights touch each screen tile, from a table built at load. & 108 views match. & 71\,\% faster on the CPU than the binned build; record 42 to 44\,\%. & The table takes 32 s to build at load. Its lists hold 3.6 to 3.8 times the exact pairs, so the gain is unearned. \\
+Ray tracing & 09 + 59 recursive node-wise split predictor & A learned tree picks each split. & 60 views match. & Counted cost 0.938; record 0.932 to 0.939. Counted, not timed. & Its inference missed the 200\,\textmu s budget. \\
+Ray tracing & 47 + 61 hybrid global-local split & A split that mixes a global and a local choice. & The SAH baseline matches. The chosen tree does not: 60 of 60 views differ slightly. & Pooled counted ratio over 60 views: the app 1.0053, the winner 1.0111 (decisions file; record: about 1\,\% more than SAH. & \textbf{Open.} The tree differs from the winner's. Not chased. \\
+Ray tracing & 56 + 62 split classifier against SAH & A learned split classifier, checked against the best standard split (SAH). & 972 picks $\times$ 3 seeds match. & Counted cost 0.99459; record 0.9946. Counted, not timed. & Blending was left off, which broke the GUI font; fixed. \\
+Ray tracing & 75 + 81 root split over the BVH & A learned choice at the root of a BVH (a tree of boxes). & 216 of 216 picks match. & Counted cost 0.974 (bunny); record 0.9743. Counted, not timed. & The timed walk left out the nearest-neighbour lookup and 153 prebuilt trees. \\
+Ray tracing & 157 grid classifier, offset bins & A grid of bins that decides the split for each view. & 600 of 600 path views match. & Counted cost 0.9910; record 0.9\,\% below SAH. Counted, not timed. & Decide time is 6 to 9\,\textmu s in the app; 1.3 to 1.5\,\textmu s in its own harness. \\
+Structure choice & 14 per-view structure choice & Each view traces its ray grid through every structure and keeps the cheapest. & 600 of 600 path views match; 4,200 costs match. & Counted work 5.76\,\% less than tinybvh alone; record 5.69\,\% (in-sample). & Decide takes 97 to 300 ms a frame in the app (seven counted structures). \\
+\end{longtable}}
+
+Seven confirmations ride with their parent unit: 147 with 145, 160 and 165 with 149, 162 with 146, 59 with 09, 61 with 47, 62 with 56 and 81 with 75 (\texttt{FeatureRegistry.cpp}).
+
+The app's live figures run under other conditions (a 16:9 view, one frame at a time), so they are shown and never recorded (item 236). Where a live number and the record disagree, the record stands. The open rows are shown, not fixed, as the owner decided (item 240).
+
+\subsection*{Pictures from the app}
+
+The six pictures below come from the app's own runs (\texttt{.ignore/benchmark\_results/}). Each is a running frame, not a loading screen. The live panels say ``shown, not recorded''.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=.8\linewidth]{.ignore/benchmark_results/app_feature_171/S160/w01.png}
+\caption{171 visibility caches at 160 objects, path mix\_1. The panel keeps 85 of 160 objects. The GPU timing reads ``pending'' in this first frame.}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=.8\linewidth]{.ignore/benchmark_results/app_feature_175/S160/w01.png}
+\caption{175 combined at 160 objects, shaded with the shadow map. The baseline is the plain shaded frame, drawing all casters.}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=.8\linewidth]{.ignore/benchmark_results/app_feature_169/S40/w01.png}
+\caption{169 sun shadow table at 40 objects, path mix\_1. The panel keeps 39 of 40 objects; the decide and GPU times are shown and not recorded.}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=.8\linewidth]{.ignore/benchmark_results/app_feature_149/S10/w01.png}
+\caption{149 GPU visibility, V3 cell table on T100k\_1. The live comparison is still warming up (1 of 120 frames).}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=.8\linewidth]{.ignore/benchmark_results/app_feature_164/S10/w01.png}
+\caption{164 tiled lights on its own scene. The live comparison is still warming up (2 of 120 frames). The tile grid shows which lights touch each tile.}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=.8\linewidth]{.ignore/benchmark_results/app_feature_75/S10/w01.png}
+\caption{75 root split over the BVH on the bunny's own scene. The counted line compares it with the default SAH tree on the same rays.}
+\end{figure}
+
+\subsection*{Lessons}
+
+\begin{itemize}
+  \item \textbf{Parallel build collisions.} Ten workers building in parallel could not link: each build saw the others' half-written files. One integration worker made the tree compile, and the units were then checked one at a time (item 239). Separate worktrees of 8.6 GB each filled the disk twice (item 236).
+  \item \textbf{The GPU-wait bug in 171.} Feature 171 read every kept object's draw list back to the CPU each frame. The CPU then waited for the GPU. At 160 objects that made it 79\,\% slower than plain. After the fix it is 67\,\% faster (item 236).
+  \item \textbf{The warm-up in the live average.} The first frames are slow for reasons that have nothing to do with the method. Averaging them in made the methods look slower. The app now skips 120 frames (item 239).
+  \item \textbf{Blending left off by 56.} Feature 56 left blending off, and the GUI's font broke. The fix restores the state (item 239).
+  \item \textbf{The distance-band key of 145.} The first key used the wrong distance band, so 145 did not match its winner. After the fix, 0 of 972 views differ (item 239).
+\end{itemize}
+
+\subsection*{Sources}
+
+\begin{itemize}
+  \src{.ignore/owner_decisions.md}{items 230 to 240: the phase, the plan, the GUI, steps 1 to 8, batch 2, and the rule that the app is a demo; every live and recorded number in the table}
+  \src{.ignore/implementation/plan_app_runnable_winners.md}{the first batch, the scene, the OpenGL plan, the flow, and the rule that winners are copied, not edited}
+  \src{src/features/FeatureRegistry.cpp}{the six tabs, the 17 entries in menu order, the categories, and the recorded sentences of each panel}
+  \src{include/nosp/features/SceneFeature.hpp}{the feature interface (\texttt{Load}, \texttt{Decide}, \texttt{Submit}), the live baseline, the own-scene flag}
+  \src{src/ui/GuiRunning.cpp}{the 120-frame warm-up and the averaged live comparison}
+  \src{.ignore/benchmark_results/app_feature_171/S160/w01.png, app_feature_175/S160/w01.png, app_feature_169/S40/w01.png, app_feature_149/S10/w01.png, app_feature_164/S10/w01.png, app_feature_75/S10/w01.png}{the six app pictures (171, 175, 169, 149, 164, 75); each was opened and checked to be a running frame}
+\end{itemize}
