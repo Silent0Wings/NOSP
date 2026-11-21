@@ -50,7 +50,24 @@ public:
     virtual void Submit() = 0;
 
     [[nodiscard]] virtual const FrameStats& Stats() const noexcept = 0;
+
+    /// A feature whose recorded baseline is not the plain pipeline (169: drawing every caster into the sun map)
+    /// returns that baseline's live numbers, measured in the same frame, and its name; the GUI then compares
+    /// with it. nullptr: compare with the plain pipeline.
+    [[nodiscard]] virtual const FrameStats* OwnBaselineStats() const noexcept { return nullptr; }
+    [[nodiscard]] virtual const char* OwnBaselineName() const noexcept { return nullptr; }
+
+    /// Bytes this feature keeps beyond the scene itself (its tables, caches, networks, extra GPU buffers and
+    /// maps), CPU and GPU together. 0 for the plain pipeline.
+    [[nodiscard]] virtual std::size_t ExtraMemoryBytes() const noexcept { return 0; }
 };
+
+/// What a winner wins on, as recorded (the decisions file), for the panels. Empty strings for unknown ids.
+struct RecordedResult {
+    const char* winsOn = "";   ///< gain category: "speed", "speed, large scenes only", ...
+    const char* recorded = ""; ///< the recorded result in one plain sentence, with its decisions item
+};
+[[nodiscard]] RecordedResult RecordedFor(std::string_view id) noexcept;
 
 /// One menu entry. `built` is false for a winner whose step is not done yet (its factory returns a
 /// feature whose Load fails with "not built yet").

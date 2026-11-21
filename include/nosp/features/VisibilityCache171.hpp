@@ -75,6 +75,10 @@ public:
     [[nodiscard]] const Decision& DecisionOf(std::uint32_t object) const noexcept { return decisions_[object]; }
     [[nodiscard]] std::size_t ObjectCount() const noexcept { return objects_.size(); }
     [[nodiscard]] bool Loaded() const noexcept { return loaded_; }
+    /// The bytes kept beyond the scene: the networks' weights and embeddings and the part tables (GPU, as allocated),
+    /// the command and counter buffers (GPU, as allocated), and the object caches and lists (CPU, as allocated).
+    /// The shared geometry is not counted (the plain pipeline uploads the same buffers).
+    [[nodiscard]] std::size_t ExtraBytes() const noexcept;
 
 private:
     struct CullProgram; // the network's cull compute program for one set of network sizes
@@ -95,6 +99,8 @@ private:
 
     unsigned int counterBuffer_ = 0; ///< one counter word per (object, slot): the kept parts of that list
     unsigned int commandBuffer_ = 0; ///< every object's lists: 5 words per command, slot after slot
+    std::size_t counterBytes_ = 0;   ///< the two buffers' sizes as allocated
+    std::size_t commandBytes_ = 0;
     unsigned int drawProgram_ = 0;
     int drawVp_ = -1, drawModel_ = -1, drawTint_ = -1, drawEye_ = -1;
     Matrix viewProj_{};

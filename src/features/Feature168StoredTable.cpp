@@ -14,11 +14,15 @@
 
 #include <algorithm>
 #include <chrono>
+#include <cstdint>
+#include <cstdio>
 #include <cstring>
 
 namespace nosp::features {
 
 namespace {
+
+constexpr double kMiB = 1024.0 * 1024.0;
 
 // Instanced per-object data: model matrix (column-major) and tint. 80 bytes.
 constexpr int kInstanceFloats = 20;
@@ -148,8 +152,8 @@ public:
         rlDisableVertexArray();
         render::gl::api.BindBuffer(render::gl::kElementBuffer, 0);
 
-        commandBuffer_ = rlLoadShaderBuffer(static_cast<unsigned int>(std::max<std::size_t>(commandCapacity, 1) * sizeof(StoredDraw168)),
-                                            nullptr, RL_DYNAMIC_DRAW);
+        commandBytes_ = std::max<std::size_t>(commandCapacity, 1) * sizeof(StoredDraw168);
+        commandBuffer_ = rlLoadShaderBuffer(static_cast<unsigned int>(commandBytes_), nullptr, RL_DYNAMIC_DRAW);
         if (vao_ == 0 || positionVbo_ == 0 || instanceVbo_ == 0 || ebo_ == 0 || commandBuffer_ == 0) {
             error = "GPU buffer creation failed";
             Unload();
@@ -162,6 +166,7 @@ public:
         stats_.objectsTotal = objects_.size();
         if (progress) progress("stored tables: ready", 1.0f);
         loaded_ = true;
+        std::printf("[NOSP] 168 extra memory: %.1f MB\n", static_cast<double>(ExtraMemoryBytes()) / kMiB);
         return true;
     }
 
@@ -176,7 +181,26 @@ public:
         objects_.clear();
         set_ = StoredTableSet168{};
         decision_ = StoredDecision168{};
+        commandBytes_ = 0;
         loaded_ = false;
+    }
+
+    /// The bytes this feature keeps beyond the scene: the stored tables and their row runs (CPU), the per-frame draw
+    /// and key lists (CPU, as allocated), and the command buffer (GPU, as allocated). The shared geometry and the
+    /// per-object matrices are not counted: the plain pipeline uploads the same buffers.
+    std::size_t ExtraMemoryBytes() const noexcept override {
+        std::size_t bytes = commandBytes_;
+        for (const StoredMesh168& m : set_.meshes) {
+            bytes += m.table.rows.capacity() + m.table.constant.capacity();
+            bytes += m.rowRunBegin.capacity() * sizeof(std::uint32_t);
+            bytes += m.runs.capacity() * sizeof(StoredRun168);
+            bytes += m.rowGroups.capacity() * sizeof(std::uint32_t);
+            bytes += m.rowTriangles.capacity() * sizeof(std::uint64_t);
+        }
+        bytes += decision_.draws.capacity() * sizeof(StoredDraw168);
+        bytes += decision_.kept.capacity() * sizeof(std::uint32_t);
+        bytes += decision_.keys.capacity() * sizeof(std::uint32_t);
+        return bytes;
     }
 
     void Decide(const Camera3D& camera, float aspect) override {
@@ -229,6 +253,7 @@ private:
     render::gl::GpuTimer timer_;
 
     unsigned int program_ = 0, vao_ = 0, positionVbo_ = 0, instanceVbo_ = 0, ebo_ = 0, commandBuffer_ = 0;
+    std::size_t commandBytes_ = 0; ///< the command buffer's size as allocated
     int vpLoc_ = -1, eyeLoc_ = -1;
     bool loaded_ = false;
 };

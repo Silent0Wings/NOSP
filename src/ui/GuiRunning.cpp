@@ -127,9 +127,23 @@ void GuiApp::FrameRunning() {
     std::vector<TextRow> rows;
     rows.push_back(TextRow{ std::string(TextFormat("Scene %s | camera: %s", sceneName_.c_str(), cameraText.c_str())), 16, RAYWHITE });
     rows.push_back(TextRow{ std::string(TextFormat("Chosen: %s", chosen_->Title())), 18, ORANGE });
-    rows.push_back(TextRow{ chosen_->Limit(), 15, GRAY });
-    rows.push_back(TextRow{ std::string(TextFormat("Plain:  decide %.1f us | GPU %s", ps.decideUs, GpuText(ps).c_str())), 16, LIGHTGRAY });
-    rows.push_back(TextRow{ std::string(TextFormat("        kept %zu of %zu objects | %zu groups drawn", ps.objectsKept, ps.objectsTotal, ps.groupsDrawn)), 16, LIGHTGRAY });
+    // What it wins on, as recorded (decisions file), then its limit.
+    const features::RecordedResult rec = features::RecordedFor(chosen_->Id());
+    if (rec.winsOn[0] != '\0') {
+        rows.push_back(TextRow{ std::string(TextFormat("Wins on: %s", rec.winsOn)), 16, GREEN });
+        rows.push_back(TextRow{ rec.recorded, 15, LIGHTGRAY });
+    }
+    rows.push_back(TextRow{ std::string(TextFormat("Limit: %s", chosen_->Limit())), 15, GRAY });
+    // The baseline it is compared with live: its own recorded baseline when it has one (169: all casters),
+    // else the plain pipeline.
+    const features::FrameStats* own = chosen_->OwnBaselineStats();
+    const features::FrameStats& bs = own != nullptr ? *own : ps;
+    const char* baseName = own != nullptr && chosen_->OwnBaselineName() != nullptr ? chosen_->OwnBaselineName() : "plain";
+    rows.push_back(TextRow{ std::string(TextFormat("Baseline (%s): decide %.1f us | GPU %s", baseName, bs.decideUs, GpuText(bs).c_str())), 16, LIGHTGRAY });
+    rows.push_back(TextRow{ std::string(TextFormat("        kept %zu of %zu objects | %zu groups drawn", bs.objectsKept, bs.objectsTotal, bs.groupsDrawn)), 16, LIGHTGRAY });
+    const double extraMb = static_cast<double>(chosen_->ExtraMemoryBytes()) / (1024.0 * 1024.0);
+    rows.push_back(TextRow{ std::string(TextFormat("Memory: the chosen method keeps %.1f MB beyond the scene (tables, caches, "
+                                                   "networks, extra maps); the plain pipeline keeps 0.", extraMb)), 15, LIGHTGRAY });
     rows.push_back(TextRow{ std::string(TextFormat("Chosen: decide %.1f us | GPU %s", cs.decideUs, GpuText(cs).c_str())), 16, SKYBLUE });
     rows.push_back(TextRow{ std::string(TextFormat("        kept %zu of %zu objects | %zu groups drawn", cs.objectsKept, cs.objectsTotal, cs.groupsDrawn)), 16, SKYBLUE });
 
@@ -137,15 +151,15 @@ void GuiApp::FrameRunning() {
     Color verdictColor = GRAY;
     if (!plain_) {
         verdict = "The chosen method is the plain pipeline itself: nothing to compare.";
-    } else if (cs.gpuUs <= 0.0 || ps.gpuUs <= 0.0) {
+    } else if (cs.gpuUs <= 0.0 || bs.gpuUs <= 0.0) {
         verdict = "GPU timing pending: the timer reads a few frames late.";
     } else {
-        const double ratio = cs.gpuUs / ps.gpuUs;
+        const double ratio = cs.gpuUs / bs.gpuUs;
         if (ratio <= 1.0) {
-            verdict = TextFormat("chosen is %.0f %% faster than plain on the GPU, live, not recorded", (1.0 - ratio) * 100.0);
+            verdict = TextFormat("Live: chosen is %.0f %% faster than %s on the GPU (not recorded)", (1.0 - ratio) * 100.0, baseName);
             verdictColor = GREEN;
         } else {
-            verdict = TextFormat("chosen is %.0f %% slower than plain on the GPU, live, not recorded", (ratio - 1.0) * 100.0);
+            verdict = TextFormat("Live: chosen is %.0f %% slower than %s on the GPU (not recorded)", (ratio - 1.0) * 100.0, baseName);
             verdictColor = kSlower;
         }
     }
