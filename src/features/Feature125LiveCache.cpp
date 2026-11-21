@@ -534,8 +534,8 @@ private:
         for (std::size_t i = 0; i < kFramesPerTier; ++i) {
             long long frame = 0, pathId = 0;
             double x = 0.0, y = 0.0, z = 0.0;
-            if (std::sscanf(path[i + 1].c_str(), "%lld,%lld,%lf,%lf,%lf", &frame, &pathId, &x, &y, &z) != 5 ||
-                frame != static_cast<long long>(i)) {
+            // The file's frame column restarts at 0 for each of its 8 paths; rows are read in file order, as the winner does.
+            if (std::sscanf(path[i + 1].c_str(), "%lld,%lld,%lf,%lf,%lf", &frame, &pathId, &x, &y, &z) != 5) {
                 error = std::string(tier.name) + ": bad camera path line " + std::to_string(i + 2);
                 return false;
             }
