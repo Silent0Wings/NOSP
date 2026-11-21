@@ -344,7 +344,8 @@ public:
         rlEnableVertexAttribute(0);
         rlDisableVertexArray();
 
-        if (!CreateDepthMap(chosenFbo_, chosenTex_) || !CreateDepthMap(tunedFbo_, tunedTex_)) {
+        if (!CreateDepthMap(chosenFbo_, chosenTex_) || !CreateDepthMap(tunedFbo_, tunedTex_) ||
+            !CreateDepthMap(scalarFbo_, scalarTex_)) {
             return Fail(error, "the shadow maps could not be created");
         }
 
@@ -384,6 +385,9 @@ public:
         if (tunedFbo_ != 0) rlUnloadFramebuffer(tunedFbo_);
         if (chosenTex_ != 0) rlUnloadTexture(chosenTex_);
         if (tunedTex_ != 0) rlUnloadTexture(tunedTex_);
+        if (scalarFbo_ != 0) rlUnloadFramebuffer(scalarFbo_);
+        if (scalarTex_ != 0) rlUnloadTexture(scalarTex_);
+        scalarFbo_ = scalarTex_ = 0;
         if (depthProgram_ != 0) rlUnloadShaderProgram(depthProgram_);
         if (program_ != 0) rlUnloadShaderProgram(program_);
         if (groundProgram_ != 0) rlUnloadShaderProgram(groundProgram_);
@@ -455,8 +459,11 @@ public:
         // The chosen map (the table's ranges) and the tuned map (the baseline's ranges): depth only.
         DrawDepth(chosenFbo_, run, chosenFirst_.data(), chosenCount_.data(), chosenRanges_, chosenTimer_);
         DrawDepth(tunedFbo_, run, tunedFirst_.data(), tunedCount_.data(), tunedRanges_, tunedTimer_);
+        DrawDepth(scalarFbo_, run, scalarFirst_.data(), scalarCount_.data(), scalarRanges_, scalarTimer_);
         stats_.gpuUs = chosenTimer_.LastMicroseconds();
         baselineStats_.gpuUs = tunedTimer_.LastMicroseconds();
+        scalarStats_.gpuUs = scalarTimer_.LastMicroseconds();
+        LiveAverages();
 
         // The camera pass, shaded with the chosen map.
         const float bias = kBias;
@@ -506,7 +513,7 @@ public:
     const FrameStats& ScalarBaselineStats() const noexcept { return scalarStats_; }
 
     std::size_t ExtraMemoryBytes() const noexcept override {
-        std::size_t bytes = 2u * static_cast<std::size_t>(kShadowRes) * kShadowRes * 4u; // the two depth maps
+        std::size_t bytes = 3u * static_cast<std::size_t>(kShadowRes) * kShadowRes * 4u; // the three depth maps
         for (const MeshRun& run : meshes_) {
             bytes += run.table.edges.size() * 4 + run.table.poses.size() * 4 + run.table.offsets.size() * 4 +
                      run.table.indices.size() * 4;
@@ -602,12 +609,34 @@ private:
     FrameStats scalarStats_{};
     unsigned depthProgram_ = 0, program_ = 0, groundProgram_ = 0;
     unsigned groundVao_ = 0, groundVbo_ = 0;
-    unsigned chosenFbo_ = 0, chosenTex_ = 0, tunedFbo_ = 0, tunedTex_ = 0;
+    unsigned chosenFbo_ = 0, chosenTex_ = 0, tunedFbo_ = 0, tunedTex_ = 0, scalarFbo_ = 0, scalarTex_ = 0;
     int depthVpLoc_ = -1, vpLoc_ = -1, lightVpLoc_ = -1, lightDirLoc_ = -1, biasLoc_ = -1, mapLoc_ = -1;
     int groundVpLoc_ = -1, groundLightVpLoc_ = -1, groundLoLoc_ = -1, groundHiLoc_ = -1, groundLightDirLoc_ = -1,
         groundBiasLoc_ = -1, groundMapLoc_ = -1;
-    render::gl::GpuTimer chosenTimer_, tunedTimer_;
+    render::gl::GpuTimer chosenTimer_, tunedTimer_, scalarTimer_;
+    std::size_t submits_ = 0;
+    double avgGpu_[3] = { -1.0, -1.0, -1.0 };
+    double avgDec_[3] = { -1.0, -1.0, -1.0 };
     bool loaded_ = false;
+
+    // The live comparison, printed to the console every 120 frames after a 120-frame warm-up: exponential averages with a
+    // time constant of 120 frames (the app's panel uses the same), of the GPU time of each pass and the CPU decide time.
+    void LiveAverages() {
+        ++submits_;
+        if (submits_ <= 120) return;
+        constexpr double kAlpha = 1.0 / 120.0;
+        const double gpu[3] = { stats_.gpuUs, baselineStats_.gpuUs, scalarStats_.gpuUs };
+        const double dec[3] = { stats_.decideUs, baselineStats_.decideUs, scalarStats_.decideUs };
+        for (int k = 0; k < 3; ++k) {
+            if (gpu[k] > 0.0) avgGpu_[k] = avgGpu_[k] < 0.0 ? gpu[k] : avgGpu_[k] + kAlpha * (gpu[k] - avgGpu_[k]);
+            avgDec_[k] = avgDec_[k] < 0.0 ? dec[k] : avgDec_[k] + kAlpha * (dec[k] - avgDec_[k]);
+        }
+        if (submits_ % 120 == 0) {
+            std::printf("[NOSP] 146 live frame %zu: GPU chosen %.1f us | tuned 162 %.1f us | scalar 146 %.1f us; "
+                        "decide chosen %.2f us | tuned %.2f us | scalar %.2f us\n",
+                        submits_, avgGpu_[0], avgGpu_[1], avgGpu_[2], avgDec_[0], avgDec_[1], avgDec_[2]);
+        }
+    }
 
     void RunSameAnswers() {
         std::vector<caster146::CheckMesh> checks;
@@ -619,7 +648,10 @@ private:
             c.table = &run.table;
             c.soa = &run.soa;
             c.eyes = &run.eyes;
-            c.keepDir = render::ResolveAssetPath(std::string(kKeepDir) + "/" + run.name);
+            // ResolveAssetPath returns files only: resolve the recorded flat rows, then keep their folder.
+            const std::string flatFile = render::ResolveAssetPath(std::string(kKeepDir) + "/" + run.name + "/run_keep_frustum.bin");
+            const std::size_t slash = flatFile.find_last_of("/\\");
+            c.keepDir = slash == std::string::npos ? std::string() : flatFile.substr(0, slash);
             checks.push_back(c);
         }
         const long long bad = caster146::SameAnswersCheck146(checks, kernel_);

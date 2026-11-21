@@ -8,6 +8,7 @@
 
 #include <algorithm>
 #include <cstdio>
+#include <cmath>
 #include <string>
 
 namespace nosp::ui {
@@ -179,6 +180,15 @@ void GuiApp::FrameRunning() {
                                  avgChosenGpuUs_, baseName, avgBaseGpuUs_, (ratio - 1.0) * 100.0);
             verdictColor = kSlower;
         }
+    }
+    // Counted winners (ray tracing, structure choice): their gain is a counted cost, never a time.
+    if (cs.countedCost >= 0.0 && bs.countedCost > 0.0) {
+        const double r = cs.countedCost / bs.countedCost;
+        rows.push_back(TextRow{ std::string(TextFormat("Counted %s: chosen %.0f vs %s %.0f: %.1f %% %s (counted, not time)",
+                                                       cs.countedCostName != nullptr ? cs.countedCostName : "cost",
+                                                       cs.countedCost, baseName, bs.countedCost, std::abs(1.0 - r) * 100.0,
+                                                       r <= 1.0 ? "less" : "more")),
+                                16, r <= 1.0 ? GREEN : kSlower });
     }
     rows.push_back(TextRow{ verdict, 18, verdictColor });
     rows.push_back(TextRow{ "[S] plain / chosen   [V] split view   [Esc] menu   Shown, not recorded.", 14, GRAY });
