@@ -11,7 +11,7 @@ will happen. The marker `[->current<-]` shows where the session is. Updated at e
 Status: `[ ]` waiting, `[~]` running, `[x]` done, `[!]` stopped, `(todo: ...)` = the todo.md id; `(todo: pending)` = the
 todo.md entry is still to be written at the next pause.
 
-Last update: 2026-11-20 20:46 by the machine's clock (the owner said "Yes, run 175": idea 175's QUICK RUN starts now (never a result); then audit, estimate here, full run.)
+Last update: 2026-11-20 21:18 by the machine's clock (step ended: idea 175's quick run read (item 217): control steady; caches + sun table 30 % below the plain pipeline at 10 objects (never a result); committed, pushed; FULL RUN starts now, ESTIMATE 75 MINUTES (the flow projects 49), stopped at 112.5.)
 
 ## 1. Running now
 
@@ -61,7 +61,8 @@ Last update: 2026-11-20 20:46 by the machine's clock (the owner said "Yes, run 1
 - [x] 174 FULL RUN 00:25-00:38 (13.5 min; estimate 20): PASS 3/3, valid; graduation ASKED OF THE OWNER (slower than winner 168's table at 10 objects) (item 203) -> GRADUATED 00:47 on the owner's answer, conditional win (item 204)
 ### RESUME 2026-11-20 (session ended 04:54; read first)
 - STATE: 23 winners (newest: 171, 168, 169, 174); nothing running; committed and pushed; closing checks passed earlier today.
-- [~] **[->current<-]** RUNNING: idea 175 QUICK RUN started 20:46 on the owner's word ("Yes, run 175") (todo: after-scene-combine)
+- [x] 175 QUICK RUN 21:14-21:17 read (item 217): control steady; hardware valid
+- [~] **[->current<-]** RUNNING: idea 175 FULL RUN started about 21:18; ESTIMATE 75 MINUTES (81 runs; the flow projects 49); stopped at 112.5 min; a clean pass graduates (todo: after-scene-combine)
 - [x] NEXT 2: DONE 04:56: the gate-v2 back-test moves no verdict (item 216)
 - [x] NEXT 3: DONE 04:56: three approved places corrected; two more lines asked of the owner (inbox repport-lines-128-175)
 - [x] NEXT 4: DONE 04:56: filled from the recorded tables (item 216)
