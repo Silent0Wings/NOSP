@@ -9,6 +9,10 @@
 //   - a miss stores the eye in the ring's next slot and runs idea 149's network (seed 1337, the mesh's own file) in
 //     the cull compute shader: one dispatch for this object, which writes the slot's indirect commands.
 // On the GPU: one indirect multi-draw per kept object of its slot's list (the count comes from the counter buffer).
+// The panel's counts (parts and triangles of the lists drawn): the cull also adds each kept part's triangles to a second
+// counter word (a port addition, not in the winner; the decisions do not depend on it). Each frame's counter words are
+// copied to a ring of buffers on the GPU, and ReadBackLagged reads one of them a few frames later, so no read waits for
+// the frame in progress (a per-list read-back drained the GPU about 90 times a frame and cost 4 ms at 160 objects).
 //
 // The cache starts empty at Load and fills while the camera moves, as the winner does.
 // Inputs (read only; checked by sha256 at Load; a missing or different file is an error, never a stand-in):
@@ -20,6 +24,7 @@
 #include "nosp/features/SceneFeature.hpp" // ProgressFn
 #include "nosp/scene/WinnerScene.hpp"
 
+#include <array>
 #include <cstddef>
 #include <cstdint>
 #include <map>
@@ -66,8 +71,12 @@ public:
     void Decide(const Camera3D& camera, float aspect);
     /// GPU part: for every kept object, its network dispatch on a miss, then its indirect multi-draw.
     void Submit();
-    /// Untimed read-back of the last submitted frame: the lists the kept objects drew.
+    /// Read-back of the last submitted frame's counts (the lists the kept objects drew). It waits for that frame on the
+    /// GPU, so it is for checks, never the timed loop.
     [[nodiscard]] VisibilityFrameCounts ReadBack();
+    /// The same counts kFrameLag frames back, for the panel: the GPU has finished that frame, so the read does not
+    /// stall the frame in progress (the app's live panel shows GPU numbers a few frames late, as its timers do).
+    [[nodiscard]] VisibilityFrameCounts ReadBackLagged();
 
     /// Kept object ids of the last Decide, ascending.
     [[nodiscard]] const std::vector<std::uint32_t>& Kept() const noexcept { return kept_; }
@@ -87,7 +96,18 @@ private:
 
     const CullProgram* CullFor(const std::string& defines, std::string& error);
     void DispatchNetwork(const Object& o, const Mesh& m, std::uint32_t slot);
+    void CopyCountersToRing(std::uint32_t slot);
+    VisibilityFrameCounts ReadFrame(std::uint64_t frame);
     void Clear();
+
+    /// One kept object's list of a frame: its counter word and its part count.
+    struct ListRef {
+        std::uint32_t counter = 0;
+        std::uint32_t parts = 0;
+    };
+    static constexpr std::uint32_t kRing = 4;          ///< frames of counts kept in the ring (one copy buffer each)
+    static constexpr std::uint64_t kFrameLag = 3;      ///< ReadBackLagged reads the frame this many submits back (< kRing)
+    static_assert(kFrameLag < kRing, "the lagged frame must still be in the ring");
 
     std::vector<std::unique_ptr<Mesh>> meshes_;
     std::vector<std::unique_ptr<Object>> objects_;
@@ -95,7 +115,13 @@ private:
     std::vector<std::uint32_t> kept_;
     std::vector<Decision> decisions_;
     std::map<std::string, std::unique_ptr<CullProgram>> cullPrograms_;
-    std::vector<std::uint32_t> counters_;     ///< read-back scratch
+    std::vector<std::uint32_t> counters_;     ///< read-back scratch (the counter words, both halves)
+    std::array<std::vector<ListRef>, kRing> ringLists_; ///< per ring slot: the lists that frame kept
+    std::array<unsigned int, kRing> statBuffers_{};     ///< per ring slot: a copy of the counter buffer
+    std::uint64_t submitted_ = 0;                       ///< frames submitted so far
+    std::uint32_t triBase_ = 0;                         ///< first triangle word of the counter buffer
+    unsigned int copyProgram_ = 0;
+    int copyWords_ = -1;
 
     unsigned int counterBuffer_ = 0; ///< one counter word per (object, slot): the kept parts of that list
     unsigned int commandBuffer_ = 0; ///< every object's lists: 5 words per command, slot after slot

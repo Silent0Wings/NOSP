@@ -46,8 +46,8 @@ public:
         cache_.Submit();
         timer_.End();
         stats_.gpuUs = timer_.LastMicroseconds();
-        // Untimed: the counts of this frame, read back after the timer (this waits for the GPU; the app shows them).
-        const VisibilityFrameCounts counts = cache_.ReadBack();
+        // The panel's counts: three frames back (the GPU has finished them, so this read does not stall the frame).
+        const VisibilityFrameCounts counts = cache_.ReadBackLagged();
         stats_.groupsDrawn = static_cast<std::size_t>(counts.groupsDrawn);
         stats_.trianglesDrawn = counts.trianglesDrawn;
     }
