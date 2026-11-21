@@ -35,6 +35,12 @@ struct FrameStats {
     std::uint64_t trianglesDrawn = 0;
     double decideUs = 0.0; ///< CPU, steady_clock
     double gpuUs = -1.0;   ///< GPU timer query, a few frames old; negative until one finished
+    /// Batch 2: winners measured by a COUNTED cost, not by time (the ray-tracing splits 09/47/56/75/157, the
+    /// structure choice 14): the counted traversal cost of this view (e.g. the SAH-weighted node and triangle
+    /// tests of the view's rays), negative when the feature has none. The panels compare it with the baseline's
+    /// counted cost and never call it a speed.
+    double countedCost = -1.0;
+    const char* countedCostName = nullptr; ///< e.g. "traversal cost (counted, 64 x 64 rays)"
 };
 
 class PlainPipeline {

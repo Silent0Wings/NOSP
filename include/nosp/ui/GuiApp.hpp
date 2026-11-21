@@ -29,6 +29,7 @@ struct GuiOptions {
     std::string smokeFeature = "plain"; ///< --gui-smoke-feature ID
     std::string smokeDiagram;           ///< --gui-smoke-diagram ID: the menu opens that diagram (held 10 s), then exits 0
     bool smokeKeyD = false;             ///< --gui-smoke-key-d: the running screen opens its diagram at frame 30 (held 10 s)
+    std::string smokeTab;               ///< --gui-smoke-tab KEY: the menu opens on that category, held 5 s, then exits 0
 };
 
 /// The bunny/dragon viewer, run from the menu in the same window. Returns when Esc is pressed: its exit code.
@@ -109,11 +110,19 @@ private:
     bool quit_ = false;
     bool smokeDone_ = false;
 
+    // the entry menu: the selected category (tab), and the keyboard's entry within it
+    int tab_ = 0;
+    std::size_t entrySel_ = 0;
+    std::size_t entryTop_ = 0;  ///< the first entry shown (the list scrolls)
+    bool tabSmoke_ = false;     ///< --gui-smoke-tab: the menu holds its tab for the grab, then the run ends
+    double tabSmokeStartS_ = 0.0;
+
     // the options
     std::size_t feature_ = 0; ///< index into features_
     int sceneIndex_ = 0;      ///< S10, S40, S160
     int cameraIndex_ = 0;     ///< 0..kPathCount-1 the recorded paths, kPathCount the free camera
     std::array<bool, kPathCount + 1> pathAvailable_{};
+    std::size_t ownFrames_ = 0; ///< an own-scene method's path length (0: free camera only)
 
     // loading
     std::string sceneName_;
@@ -133,6 +142,8 @@ private:
     std::unique_ptr<features::SceneFeature> chosen_;
     std::unique_ptr<features::SceneFeature> plain_;
     std::vector<scene::PathFrame> path_;
+    bool ownPath_ = false;       ///< the own-scene method's own path (its CameraAt), not path_
+    std::size_t pathSize_ = 0;   ///< frames of the path in use (path_ or the own path)
     Camera3D camera_{};
     std::size_t pathFrame_ = 0;
 

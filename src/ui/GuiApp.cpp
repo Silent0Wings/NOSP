@@ -7,6 +7,7 @@
 #include "nosp/ui/Raygui.hpp"
 
 #include <algorithm>
+#include <array>
 #include <chrono>
 #include <cmath>
 #include <cstdio>
@@ -26,6 +27,108 @@ constexpr const char* kPathNames[kPathCount] = { "mix_1", "mix_2", "mix_3", "mix
 
 Rectangle Slot(int x, int y, int w, int h) {
     return Rectangle{ static_cast<float>(x), static_cast<float>(y), static_cast<float>(w), static_cast<float>(h) };
+}
+
+// The entry menu's categories: the tab names are the registry's FeatureInfo::category, so a feature appears under
+// the tab it names. The viewer is the last tab and holds only the bunny viewer (it is not a feature).
+struct Category {
+    const char* key;         ///< the name --gui-smoke-tab takes
+    const char* label;       ///< the tab's text, equal to FeatureInfo::category
+    const char* description; ///< the one line under the tabs
+};
+constexpr int kCategoryCount = 7;
+constexpr int kCategoryViewer = 6;
+constexpr Category kCategories[kCategoryCount] = {
+    { "hidden", "Hidden parts", "Skip what the camera cannot see. Plain is the baseline, which skips nothing." },
+    { "shadows", "Shadows", "Which parts cast into the sun's shadow map. Its baseline casts all of them, shown inside the scene." },
+    { "frame", "Whole frame", "Shadows and hidden parts together, shaded." },
+    { "lights", "Lights", "Which lights touch each screen tile." },
+    { "rays", "Ray tracing", "Learned splits of the search tree." },
+    { "structure", "Structure choice", "The cheapest search structure per view." },
+    { "viewer", "Viewer", "The first viewer: the spatial search methods on a bunny or dragon field. Shown, not recorded." },
+};
+constexpr int kBunnyEntry = -1; ///< the viewer's one entry (it is not a feature)
+constexpr const char* kBunnyTitle = "Bunny/dragon search-method viewer";
+constexpr const char* kBunnySummary = "The first viewer: the spatial search methods on a bunny or dragon field.";
+constexpr std::size_t kNone = static_cast<std::size_t>(-1);
+constexpr int kTabTop = 100;      ///< the tab row's top
+constexpr int kEntryRow = 54;     ///< one entry per row (its button is 46 high)
+constexpr double kTabHoldS = 5.0; ///< --gui-smoke-tab holds the menu this long
+
+int CategoryByKey(const std::string& key) {
+    for (int i = 0; i < kCategoryCount; ++i) {
+        if (key == kCategories[i].key) return i;
+    }
+    return -1;
+}
+
+/// The entries of a category: indices into the feature list, or kBunnyEntry for the viewer.
+std::vector<int> EntriesOf(const std::vector<features::FeatureInfo>& features, int category) {
+    std::vector<int> out;
+    if (category == kCategoryViewer) {
+        out.push_back(kBunnyEntry);
+        return out;
+    }
+    for (std::size_t i = 0; i < features.size(); ++i) {
+        if (features[i].category == kCategories[category].label) out.push_back(static_cast<int>(i));
+    }
+    return out;
+}
+
+/// An entry can be picked when its feature is built (a not-built one is greyed); the viewer always can.
+bool EntryReady(const std::vector<features::FeatureInfo>& features, int entry) {
+    return entry == kBunnyEntry || features[static_cast<std::size_t>(entry)].built;
+}
+
+/// The tab row: one row when every tab fits at 18, 16 or 14 px; else two rows (the first four, then the rest).
+struct TabLayout {
+    std::array<Rectangle, kCategoryCount> rect{};
+    int size = 18;
+    int bottom = 0; ///< y under the last row
+};
+
+TabLayout LayoutTabs(int width, int top) {
+    constexpr int kGap = 6;
+    constexpr int kPad = 14;
+    constexpr int kRowH = 40;
+    constexpr int kLeft = 40;
+    const int avail = width - 2 * kLeft;
+    const auto tabWidth = [](int i, int size) { return MeasureText(kCategories[i].label, size) + 2 * kPad; };
+    const auto rowWidth = [&](int first, int last, int size) {
+        int w = (last - first - 1) * kGap;
+        for (int i = first; i < last; ++i) w += tabWidth(i, size);
+        return w;
+    };
+    TabLayout out;
+    const auto place = [&](int first, int last, int size, int y) {
+        int x = kLeft;
+        for (int i = first; i < last; ++i) {
+            const int w = tabWidth(i, size);
+            out.rect[static_cast<std::size_t>(i)] = Rectangle{ static_cast<float>(x), static_cast<float>(y),
+                                                                static_cast<float>(w), static_cast<float>(kRowH) };
+            x += w + kGap;
+        }
+    };
+    for (const int size : { 18, 16, 14 }) {
+        if (rowWidth(0, kCategoryCount, size) <= avail) {
+            out.size = size;
+            place(0, kCategoryCount, size, top);
+            out.bottom = top + kRowH;
+            return out;
+        }
+    }
+    const int split = (kCategoryCount + 1) / 2;
+    out.size = 14;
+    for (const int size : { 16, 14 }) {
+        if (rowWidth(0, split, size) <= avail && rowWidth(split, kCategoryCount, size) <= avail) {
+            out.size = size;
+            break;
+        }
+    }
+    place(0, split, out.size, top);
+    place(split, kCategoryCount, out.size, top + kRowH + 6);
+    out.bottom = top + 2 * kRowH + 6;
+    return out;
 }
 
 } // namespace
@@ -169,13 +272,27 @@ int GuiApp::Run() {
         }
         EnterOptions(static_cast<std::size_t>(picked - features_.begin()));
         sceneIndex_ = 0;
-        RefreshPathChoices();
         cameraIndex_ = 0;
+        RefreshPathChoices(); // the own path, when there is none, falls back to the free camera
         std::printf("[NOSP] gui smoke: menu -> %s -> S10 -> mix_1, %d frames, %s view\n", options_.smokeFeature.c_str(),
                     options_.smokeFrames, options_.smokeSplit ? "split" : "full");
         StartLoading();
     }
-    const bool runSmoke = smoke || diagramSmoke_;
+    if (!options_.smokeTab.empty()) {
+        // --gui-smoke-tab KEY: the menu opens on that category, held for the grab, then the run ends.
+        const int c = CategoryByKey(options_.smokeTab);
+        if (c < 0) {
+            std::fprintf(stderr, "[NOSP] gui: unknown --gui-smoke-tab %s (hidden, shadows, frame, lights, rays, "
+                                 "structure, viewer)\n", options_.smokeTab.c_str());
+            return 2;
+        }
+        tab_ = c;
+        entrySel_ = 0;
+        entryTop_ = 0;
+        tabSmoke_ = true;
+        tabSmokeStartS_ = GetTime();
+    }
+    const bool runSmoke = smoke || diagramSmoke_ || tabSmoke_;
     while (!quit_ && !WindowShouldClose()) {
         switch (screen_) {
             case Screen::Menu: {
@@ -192,6 +309,7 @@ int GuiApp::Run() {
             case Screen::Running: FrameRunning(); break;
         }
         if (diagramSmoke_ && diagramIndex_ < 0) smokeDone_ = true;
+        if (tabSmoke_ && GetTime() - tabSmokeStartS_ >= kTabHoldS) smokeDone_ = true;
         if (runSmoke && (failed_ || smokeDone_)) break;
     }
     if (!runSmoke || smokeDone_) return 0;
@@ -205,53 +323,140 @@ void GuiApp::FrameMenu(bool& runBunny) {
         else quit_ = true;
     }
     UpdateDiagram();
-    // While a diagram is open the buttons under it are not drawn, so no click reaches them.
+    // While a diagram is open the buttons under it are not drawn, so no click or key reaches them.
     const bool overlay = diagramIndex_ >= 0;
+    const int screenW = GetScreenWidth();
+    const int screenH = GetScreenHeight();
+    const TabLayout tabs = LayoutTabs(screenW, kTabTop);
+    const int listTop = tabs.bottom + 46;
+    const int quitY = screenH - 100;
+    const int listBottom = quitY - 12;
+    const std::size_t visibleRows = static_cast<std::size_t>(std::max(1, (listBottom - listTop) / kEntryRow));
+
+    const auto selectCategory = [this](int c) {
+        if (c == tab_) return;
+        tab_ = c;
+        entrySel_ = 0;
+        entryTop_ = 0;
+    };
+    // Keyboard and mouse on the tabs: Left/Right (or Tab, Shift+Tab) change the category.
+    if (!overlay) {
+        const bool shift = IsKeyDown(KEY_LEFT_SHIFT) || IsKeyDown(KEY_RIGHT_SHIFT);
+        if (IsKeyPressed(KEY_RIGHT) || (IsKeyPressed(KEY_TAB) && !shift)) selectCategory((tab_ + 1) % kCategoryCount);
+        if (IsKeyPressed(KEY_LEFT) || (IsKeyPressed(KEY_TAB) && shift)) {
+            selectCategory((tab_ + kCategoryCount - 1) % kCategoryCount);
+        }
+        if (IsMouseButtonPressed(MOUSE_BUTTON_LEFT)) {
+            for (int c = 0; c < kCategoryCount; ++c) {
+                if (CheckCollisionPointRec(GetMousePosition(), tabs.rect[static_cast<std::size_t>(c)])) selectCategory(c);
+            }
+        }
+    }
+
+    // The entries of the selected category, and the keyboard's and wheel's place in them (scrolled into view).
+    const std::vector<int> entries = EntriesOf(features_, tab_);
+    const std::size_t count = entries.size();
+    if (!overlay && count > 0) {
+        if (IsKeyPressed(KEY_DOWN)) entrySel_ = (entrySel_ + 1) % count;
+        if (IsKeyPressed(KEY_UP)) entrySel_ = (entrySel_ + count - 1) % count;
+        const float wheel = GetMouseWheelMove();
+        if (wheel < 0.0f && entryTop_ + visibleRows < count) ++entryTop_;
+        if (wheel > 0.0f && entryTop_ > 0) --entryTop_;
+    }
+    if (entrySel_ >= count) entrySel_ = 0;
+    if (entrySel_ < entryTop_) entryTop_ = entrySel_;
+    if (entrySel_ >= entryTop_ + visibleRows) entryTop_ = entrySel_ + 1 - visibleRows;
+    if (count <= visibleRows) entryTop_ = 0;
+    else if (entryTop_ + visibleRows > count) entryTop_ = count - visibleRows;
+
+    std::size_t picked = kNone;
+    if (!overlay && count > 0 && (IsKeyPressed(KEY_ENTER) || IsKeyPressed(KEY_KP_ENTER)) &&
+        EntryReady(features_, entries[entrySel_])) {
+        picked = entrySel_;
+    }
+
     BeginDrawing();
     ClearBackground(kBackground);
     DrawText("NOSP: the scene winners, runnable", 40, 26, 30, RAYWHITE);
-    DrawText("Pick a method. Inside a scene, Esc returns here. Here, Esc quits.", 40, 68, 16, GRAY);
+    DrawText("Pick a category, then a method. Inside a scene, Esc returns here. Here, Esc quits.", 40, 68, 16, GRAY);
 
-    constexpr int kTop = 110;
-    constexpr int kRow = 62;
-    for (std::size_t i = 0; i < features_.size(); ++i) {
-        const features::FeatureInfo& f = features_[i];
-        const int y = kTop + static_cast<int>(i) * kRow;
-        if (!overlay) {
-            GuiSetState(f.built ? STATE_NORMAL : STATE_DISABLED);
-            if (GuiButton(Slot(40, y, 420, 46), f.title.c_str()) && f.built) EnterOptions(i);
-            GuiSetState(HasDiagram(i) ? STATE_NORMAL : STATE_DISABLED);
-            if (GuiButton(Slot(470, y, 110, 46), "Diagram") && HasDiagram(i)) OpenDiagram(i);
-            GuiSetState(STATE_NORMAL);
+    // The tab row: exactly one tab is selected (highlighted); hovering lights the others.
+    const Vector2 mouse = GetMousePosition();
+    for (int c = 0; c < kCategoryCount; ++c) {
+        const Rectangle r = tabs.rect[static_cast<std::size_t>(c)];
+        const bool selected = c == tab_;
+        const bool hover = !overlay && CheckCollisionPointRec(mouse, r);
+        DrawRectangleRec(r, selected ? Color{ 58, 110, 176, 255 } : hover ? Color{ 44, 50, 62, 255 } : Color{ 28, 32, 40, 255 });
+        DrawRectangleLinesEx(r, 1.0f, selected ? Color{ 130, 180, 240, 255 } : Color{ 60, 68, 85, 255 });
+        const int textW = MeasureText(kCategories[c].label, tabs.size);
+        DrawText(kCategories[c].label, static_cast<int>(r.x) + (static_cast<int>(r.width) - textW) / 2,
+                 static_cast<int>(r.y) + (static_cast<int>(r.height) - tabs.size) / 2, tabs.size,
+                 selected ? RAYWHITE : LIGHTGRAY);
+    }
+    DrawWrapped(kCategories[tab_].description, 40, tabs.bottom + 10, screenW - 80, 18, RAYWHITE);
+
+    if (count == 0) DrawText("No method in this category yet.", 40, listTop + 4, 18, GRAY);
+    const std::size_t last = std::min(count, entryTop_ + visibleRows);
+    for (std::size_t k = entryTop_; k < last; ++k) {
+        const int e = entries[k];
+        const int y = listTop + static_cast<int>(k - entryTop_) * kEntryRow;
+        const bool bunny = e == kBunnyEntry;
+        const bool enabled = EntryReady(features_, e);
+        const std::string title = bunny ? std::string(kBunnyTitle) : features_[static_cast<std::size_t>(e)].title;
+        const std::string summary = bunny ? std::string(kBunnySummary) : features_[static_cast<std::size_t>(e)].summary;
+        if (!overlay && k == entrySel_) DrawRectangleLinesEx(Rectangle{ 36.0f, y - 4.0f, 428.0f, 54.0f }, 2.0f, ORANGE);
+        GuiSetState(enabled ? STATE_NORMAL : STATE_DISABLED);
+        if (!overlay && GuiButton(Slot(40, y, 420, 46), title.c_str())) {
+            entrySel_ = k;
+            if (enabled) picked = k;
         }
-        DrawWrapped(f.summary, 600, y + 4, 640, 16, f.built ? RAYWHITE : GRAY);
+        if (!bunny) {
+            const std::size_t fi = static_cast<std::size_t>(e);
+            GuiSetState(HasDiagram(fi) ? STATE_NORMAL : STATE_DISABLED);
+            if (!overlay && GuiButton(Slot(470, y, 110, 46), "Diagram") && HasDiagram(fi)) OpenDiagram(fi);
+        }
+        GuiSetState(STATE_NORMAL);
+        DrawWrapped(summary, 600, y + 1, 640, 14, enabled ? RAYWHITE : GRAY); // up to three lines in one row
     }
-    const int bunnyY = kTop + static_cast<int>(features_.size()) * kRow;
-    if (!overlay && GuiButton(Slot(40, bunnyY, 420, 46), "Bunny/dragon search-method viewer")) runBunny = true;
-    DrawWrapped("The first viewer: the spatial search methods on a bunny or dragon field. Shown, not recorded.", 600,
-                bunnyY + 4, 640, 16, RAYWHITE);
-    const int quitY = bunnyY + kRow;
-    if (!overlay && GuiButton(Slot(40, quitY, 180, 46), "Quit")) quit_ = true;
 
-    if (!menuNote_.empty()) DrawText(menuNote_.c_str(), 40, quitY + 60, 16, ORANGE);
+    if (!overlay && GuiButton(Slot(40, quitY, 180, 46), "Quit")) quit_ = true;
+    if (!menuNote_.empty()) DrawText(menuNote_.c_str(), 240, quitY + 4, 16, ORANGE);
     if (!glReady_) {
-        DrawText(TextFormat("OpenGL 4.3 helpers unavailable, the scene winners cannot load: %s", glError_.c_str()), 40,
-                 quitY + 84, 16, kRed);
+        DrawText(TextFormat("OpenGL 4.3 helpers unavailable, the scene winners cannot load: %s", glError_.c_str()), 240,
+                 quitY + 26, 16, kRed);
     }
+    DrawText("Left/Right or Tab: category   Up/Down: method   Enter: pick   Esc: quit", 40, screenH - 34, 16, GRAY);
     DrawDiagram();
     EndDrawing();
+
+    if (picked != kNone) {
+        const int e = entries[picked];
+        if (e == kBunnyEntry) runBunny = true;
+        else EnterOptions(static_cast<std::size_t>(e));
+    }
 }
 
 void GuiApp::EnterOptions(std::size_t featureIndex) {
     feature_ = featureIndex;
+    ownFrames_ = 0;
+    if (features_[feature_].ownScene) {
+        // Its own path length comes from a fresh, unloaded feature: no scene is read for it here.
+        if (const auto probe = features::MakeFeature(features_[feature_].id)) ownFrames_ = probe->OwnPathLength();
+    }
     RefreshPathChoices();
     screen_ = Screen::Options;
 }
 
 void GuiApp::RefreshPathChoices() {
+    const bool own = features_[feature_].ownScene;
     for (int i = 0; i < kPathCount; ++i) {
-        const std::string path = scene::CameraPathFilePath(kSceneNames[sceneIndex_], kPathNames[i]);
-        pathAvailable_[static_cast<std::size_t>(i)] = !render::ResolveAssetPath(path).empty();
+        const auto idx = static_cast<std::size_t>(i);
+        if (own) {
+            pathAvailable_[idx] = i == 0 && ownFrames_ > 0; // its own recorded path is entry 0
+        } else {
+            const std::string path = scene::CameraPathFilePath(kSceneNames[sceneIndex_], kPathNames[i]);
+            pathAvailable_[idx] = !render::ResolveAssetPath(path).empty();
+        }
     }
     pathAvailable_[kPathCount] = true;
     if (!pathAvailable_[static_cast<std::size_t>(cameraIndex_)]) cameraIndex_ = kPathCount;
@@ -265,31 +470,41 @@ void GuiApp::FrameOptions() {
     bool start = false;
     bool back = false;
     const features::FeatureInfo& method = features_[feature_];
+    const bool own = method.ownScene;
 
     BeginDrawing();
     ClearBackground(kBackground);
     DrawText("Scene options", 40, 26, 30, RAYWHITE);
     DrawText(TextFormat("Method: %s", method.title.c_str()), 40, 66, 18, ORANGE);
 
-    GuiGroupBox(Slot(40, 104, 240, 180), "Scene size");
-    for (int i = 0; i < kSceneCount; ++i) {
-        bool on = sceneIndex_ == i;
-        GuiToggle(Slot(60, 140 + i * 44, 200, 34), kSceneNames[i], &on);
-        if (on && sceneIndex_ != i) {
-            sceneIndex_ = i;
-            RefreshPathChoices();
+    if (own) {
+        DrawWrapped("This method loads its own scene (its own mesh or ray set): the scene size does not apply.", 40, 104,
+                    240, 18, GRAY);
+    } else {
+        GuiGroupBox(Slot(40, 104, 240, 180), "Scene size");
+        for (int i = 0; i < kSceneCount; ++i) {
+            bool on = sceneIndex_ == i;
+            GuiToggle(Slot(60, 140 + i * 44, 200, 34), kSceneNames[i], &on);
+            if (on && sceneIndex_ != i) {
+                sceneIndex_ = i;
+                RefreshPathChoices();
+            }
         }
     }
 
     GuiGroupBox(Slot(300, 104, 380, 480), "Camera");
     for (int i = 0; i <= kPathCount; ++i) {
         const bool isFree = i == kPathCount;
+        if (own && !isFree && i != 0) continue; // an own-scene method has its own path (0) or the free camera
+        const int row = own && isFree ? 1 : i;
         const bool available = pathAvailable_[static_cast<std::size_t>(i)];
-        const std::string text = isFree ? std::string("Free camera (WASD and mouse)")
-                                        : std::string("Recorded path ") + kPathNames[i];
+        std::string text;
+        if (isFree) text = "Free camera (WASD and mouse)";
+        else if (own) text = std::string(TextFormat("Its own recorded path (%zu frames)", ownFrames_));
+        else text = std::string("Recorded path ") + kPathNames[i];
         bool on = cameraIndex_ == i;
         GuiSetState(available ? STATE_NORMAL : STATE_DISABLED);
-        GuiToggle(Slot(320, 140 + i * 42, 340, 34), text.c_str(), &on);
+        GuiToggle(Slot(320, 140 + row * 42, 340, 34), text.c_str(), &on);
         GuiSetState(STATE_NORMAL);
         if (on && available && cameraIndex_ != i) cameraIndex_ = i;
     }
@@ -307,15 +522,29 @@ void GuiApp::FrameOptions() {
 }
 
 void GuiApp::StartLoading() {
-    sceneName_ = kSceneNames[sceneIndex_];
+    const bool own = features_[feature_].ownScene;
+    sceneName_ = own ? std::string("own") : std::string(kSceneNames[sceneIndex_]);
     freeCamera_ = cameraIndex_ == kPathCount;
-    pathName_ = freeCamera_ ? std::string("mix_1") : std::string(kPathNames[cameraIndex_]); // free: start on mix_1
+    ownPath_ = own && cameraIndex_ == 0;
+    if (ownPath_) {
+        pathName_ = "own";
+    } else {
+        pathName_ = freeCamera_ ? std::string("mix_1") : std::string(kPathNames[cameraIndex_]); // free: start on mix_1
+    }
     failed_ = false;
     cancel_ = false;
     loadError_.clear();
-    loadLabel_ = "Reading the scene: nine meshes, checksums, groups and the GPU layout";
     loadFraction_ = 0.0f;
     loadStartS_ = GetTime();
+    if (own) {
+        // An own-scene method loads its own scene inside Load: the nine-mesh scene is not read.
+        loadLabel_ = "Starting";
+        scene_ = scene::WinnerScene{};
+        stage_ = Stage::LoadChosen;
+        screen_ = Screen::Loading;
+        return;
+    }
+    loadLabel_ = "Reading the scene: nine meshes, checksums, groups and the GPU layout";
     stage_ = Stage::WaitScene;
     sceneFuture_ = std::async(std::launch::async, [name = sceneName_]() -> SceneLoad {
         SceneLoad result;
@@ -396,7 +625,8 @@ void GuiApp::StepLoading() {
                 FailLoading(error);
                 return;
             }
-            stage_ = method.id == "plain" ? Stage::ReadPath : Stage::LoadPlain;
+            // The plain pipeline needs the nine-mesh scene: an own-scene method has no plain baseline here.
+            stage_ = (method.id == "plain" || method.ownScene) ? Stage::ReadPath : Stage::LoadPlain;
             return;
         }
         case Stage::LoadPlain: {
@@ -410,12 +640,28 @@ void GuiApp::StepLoading() {
             return;
         }
         case Stage::ReadPath: {
-            if (!scene::ReadCameraPath(scene::CameraPathFilePath(sceneName_, pathName_), path_, error) || path_.empty()) {
-                FailLoading(error.empty() ? std::string("the camera path has no frames") : error);
-                return;
-            }
             pathFrame_ = 0;
-            camera_ = features::PlainPipeline::PathCamera(path_[0]);
+            if (method.ownScene) {
+                if (ownPath_) {
+                    pathSize_ = chosen_->OwnPathLength();
+                    if (pathSize_ == 0 || !chosen_->CameraAt(0, camera_)) {
+                        FailLoading("the method has no camera path of its own");
+                        return;
+                    }
+                } else {
+                    // The free camera, from a fixed start (the method has no path to start from).
+                    pathSize_ = 0;
+                    camera_ = Camera3D{ Vector3{ 0.0f, 10.0f, 20.0f }, Vector3{ 0.0f, 0.0f, 0.0f },
+                                        Vector3{ 0.0f, 1.0f, 0.0f }, 60.0f, CAMERA_PERSPECTIVE };
+                }
+            } else {
+                if (!scene::ReadCameraPath(scene::CameraPathFilePath(sceneName_, pathName_), path_, error) || path_.empty()) {
+                    FailLoading(error.empty() ? std::string("the camera path has no frames") : error);
+                    return;
+                }
+                pathSize_ = path_.size();
+                camera_ = features::PlainPipeline::PathCamera(path_[0]);
+            }
             loadFraction_ = 1.0f;
             loadLabel_ = "Ready";
             EnterRunning();
@@ -434,7 +680,10 @@ void GuiApp::FailLoading(const std::string& error) {
 bool GuiApp::DrawLoadingScreen() {
     BeginDrawing();
     ClearBackground(kBackground);
-    DrawText(("Loading scene " + sceneName_ + " with " + features_[feature_].title).c_str(), 40, 26, 26, RAYWHITE);
+    const std::string heading = features_[feature_].ownScene
+                                    ? "Loading " + features_[feature_].title
+                                    : "Loading scene " + sceneName_ + " with " + features_[feature_].title;
+    DrawText(heading.c_str(), 40, 26, 26, RAYWHITE);
     DrawText(TextFormat("Elapsed %.1f s", GetTime() - loadStartS_), 40, 62, 16, GRAY);
     float value = std::clamp(loadFraction_, 0.0f, 1.0f);
     GuiProgressBar(Slot(40, 110, 880, 28), "", "", &value, 0.0f, 1.0f);
@@ -457,7 +706,7 @@ void GuiApp::EnterRunning() {
     runFrames_ = 0;
     avgChosenGpuUs_ = -1.0;
     avgBaseGpuUs_ = -1.0;
-    split_ = options_.smokeSplit;
+    split_ = options_.smokeSplit && plain_ != nullptr; // no plain pipeline (own scene): no split
     showPlain_ = false;
 }
 
@@ -468,6 +717,8 @@ void GuiApp::ReleaseLoaded() {
     plain_.reset();
     scene_ = scene::WinnerScene{};
     path_.clear();
+    ownPath_ = false;
+    pathSize_ = 0;
     UnloadTargets();
     failed_ = false;
 }
