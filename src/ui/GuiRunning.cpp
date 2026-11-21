@@ -159,6 +159,11 @@ void GuiApp::FrameRunning() {
         verdict = "The chosen method is the plain pipeline itself: nothing to compare.";
     } else if (cs.gpuUs <= 0.0 || bs.gpuUs <= 0.0) {
         verdict = "GPU timing pending: the timer reads a few frames late.";
+    } else if (runFrames_ < 120) {
+        // The first ~2 s are warm-up (driver, caches filling, shader compiles): averaging them in made the
+        // first seconds read slower than the method is (found on 145: 138 vs 28 us at frame 30, 24 % faster
+        // at frame 600).
+        verdict = TextFormat("Live comparison warming up (%d of 120 frames)...", runFrames_);
     } else {
         // Exponential average with a time constant of about 120 frames (~2 s at 60 fps).
         constexpr double kAlpha = 1.0 / 120.0;
@@ -182,7 +187,8 @@ void GuiApp::FrameRunning() {
 
     EndDrawing();
 
-    if (options_.smokeFrames > 0 && ++runFrames_ >= options_.smokeFrames) {
+    ++runFrames_; // every frame (the live comparison's warm-up counts it too, not only smoke runs)
+    if (options_.smokeFrames > 0 && runFrames_ >= options_.smokeFrames) {
         std::printf("[NOSP] gui smoke: %d frames, %s view, scene %s, camera %s | chosen %s: decide %.1f us, GPU %s, "
                     "kept %zu of %zu, %zu groups | plain: decide %.1f us, GPU %s, kept %zu of %zu, %zu groups\n",
                     runFrames_, split_ ? "split" : "full", sceneName_.c_str(), freeCamera_ ? "free" : pathName_.c_str(),

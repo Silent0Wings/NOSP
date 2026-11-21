@@ -220,6 +220,13 @@ std::string LiveVerdict(bool hasBaseline, const nosp::features::FrameStats& cs, 
     // feature per process, so one running average per process is enough.
     static double avgChosen = -1.0;
     static double avgBase = -1.0;
+    // The first ~2 s are warm-up and read slower than the method is (145: 138 vs 28 us at frame 30, 24 %
+    // faster at frame 600): skip 120 frames before averaging.
+    static int warm = 0;
+    if (warm < 120) {
+        ++warm;
+        return std::string(TextFormat("Live comparison warming up (%d of 120 frames)...", warm));
+    }
     constexpr double kAlpha = 1.0 / 120.0;
     avgChosen = avgChosen < 0.0 ? cs.gpuUs : avgChosen + kAlpha * (cs.gpuUs - avgChosen);
     avgBase = avgBase < 0.0 ? bs.gpuUs : avgBase + kAlpha * (bs.gpuUs - avgBase);
