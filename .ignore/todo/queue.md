@@ -11,7 +11,7 @@ will happen. The marker `[->current<-]` shows where the session is. Updated at e
 Status: `[ ]` waiting, `[~]` running, `[x]` done, `[!]` stopped, `(todo: ...)` = the todo.md id; `(todo: pending)` = the
 todo.md entry is still to be written at the next pause.
 
-Last update: 2026-11-21 13:13 by the machine's clock (full suite 401/404 after the runnable winners (item 237); nothing running.)
+Last update: 2026-11-21 13:47 by the machine's clock (running: the integrity speed fix, the GUI category tabs, the batch-2 survey.)
 
 ## 1. Running now
 
@@ -80,7 +80,11 @@ Last update: 2026-11-21 13:13 by the machine's clock (full suite 401/404 after t
 - [x] step 6: 175 combined (todo: winners-s6-175) DONE 11:29 (item 236)
 - [x] step 7: 174 GPU bins (todo: winners-s7-174) DONE 11:29 (item 236)
 - [x] step 8: record, todo/queue ticked (todo: winners-s8-record) DONE 11:29 (item 236)
-- [ ] integrity speed test 181 s vs 30 s: find the cause (todo: integrity-perf-slowdown)
+- [~] GUI category tabs (Haiku worker) (todo: gui-category-tabs)
+### BATCH 2 2026-11-21: the remaining 19 winners in the app (todo: app-runnable-winners-b2)
+- [~] survey of the 19 winners (todo: b2-survey)
+- [ ] plan for the owner's OK (todo: b2-plan)
+- [~] integrity speed test 181 s vs 30 s: find the cause (todo: integrity-perf-slowdown) (worker running 2026-11-21)
 ### TEX BOOK 2026-11-21 (owner): ideas book, 10 Haiku writers (todo: tex-ideas-book)
 - [x] winners 09..75 (8 ideas, group W1) (todo: tex-winners-w1) DONE 09:57 (item 235)
 - [x] winners 81..160 (8, W2) (todo: tex-winners-w2) DONE 09:57 (item 235)
