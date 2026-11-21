@@ -11,7 +11,7 @@ will happen. The marker `[->current<-]` shows where the session is. Updated at e
 Status: `[ ]` waiting, `[~]` running, `[x]` done, `[!]` stopped, `(todo: ...)` = the todo.md id; `(todo: pending)` = the
 todo.md entry is still to be written at the next pause.
 
-Last update: 2026-11-21 14:53 by the machine's clock (integrity limit per idea (item 238); batch 2: integration worker next.)
+Last update: 2026-11-21 16:12 by the machine's clock (batch 2 done: all 24 winners run in the app (item 239); nothing running.)
 
 ## 1. Running now
 
@@ -80,10 +80,10 @@ Last update: 2026-11-21 14:53 by the machine's clock (integrity limit per idea (
 - [x] step 6: 175 combined (todo: winners-s6-175) DONE 11:29 (item 236)
 - [x] step 7: 174 GPU bins (todo: winners-s7-174) DONE 11:29 (item 236)
 - [x] step 8: record, todo/queue ticked (todo: winners-s8-record) DONE 11:29 (item 236)
-- [~] GUI category tabs (Haiku worker) (todo: gui-category-tabs)
+- [x] GUI category tabs (Haiku worker) (todo: gui-category-tabs) DONE 16:12 (item 239)
 ### BATCH 2 2026-11-21: the remaining 19 winners in the app (todo: app-runnable-winners-b2)
-- [~] survey of the 19 winners (todo: b2-survey)
-- [ ] plan for the owner's OK (todo: b2-plan)
+- [x] survey of the 19 winners (todo: b2-survey) DONE 16:12 (item 239)
+- [x] plan for the owner's OK (todo: b2-plan) DONE 16:12 (item 239)
 - [x] integrity speed test 181 s vs 30 s: find the cause (todo: integrity-perf-slowdown) (worker running 2026-11-21) DONE 14:53 (item 238)
 ### TEX BOOK 2026-11-21 (owner): ideas book, 10 Haiku writers (todo: tex-ideas-book)
 - [x] winners 09..75 (8 ideas, group W1) (todo: tex-winners-w1) DONE 09:57 (item 235)
