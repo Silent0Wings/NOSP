@@ -1,0 +1,45 @@
+BruteForce inject result <Result: 'Success'> ident 38920
+BruteForce window 5311046
+BruteForce F9 in-app hook messages: []
+BruteForce capture C:\Users\Gica\Github_Clones\NOSP-\.ignore\benchmark_results\renderdoc_2026-11-21\default_scenario_BruteForce_frame319.rdc frame 319 copied ['CaptureCopied']
+{"backend": "BruteForce", "tab_presses": 0, "inapp_hook_captures": [], "file": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\.ignore\\benchmark_results\\renderdoc_2026-11-21\\default_scenario_BruteForce_frame319.rdc", "frame": 319, "copied": ["CaptureCopied"], "replay": {"driver": "OpenGL", "actions_total": 6, "draw_calls": 4, "instances_sum": 4, "instanced_draws": 0, "indexed_draws": 2, "indirect_draws": 0, "clears": 1, "indices_sum": 2060, "draws": [["glDrawArrays()", 132, 1, false], ["glDrawElements()", 6, 1, true], ["glDrawArrays()", 8, 1, false], ["glDrawElements()", 1914, 1, true]]}, "seconds": 26.3}
+UniformGrid inject result <Result: 'Success'> ident 38920
+UniformGrid window 2165336
+UniformGrid F9 in-app hook messages: []
+UniformGrid capture C:\Users\Gica\Github_Clones\NOSP-\.ignore\benchmark_results\renderdoc_2026-11-21\default_scenario_UniformGrid_frame382.rdc frame 382 copied ['CaptureCopied']
+{"backend": "UniformGrid", "tab_presses": 1, "inapp_hook_captures": [], "file": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\.ignore\\benchmark_results\\renderdoc_2026-11-21\\default_scenario_UniformGrid_frame382.rdc", "frame": 382, "copied": ["CaptureCopied"], "replay": {"driver": "OpenGL", "actions_total": 6, "draw_calls": 4, "instances_sum": 4, "instanced_draws": 0, "indexed_draws": 2, "indirect_draws": 0, "clears": 1, "indices_sum": 2066, "draws": [["glDrawArrays()", 132, 1, false], ["glDrawElements()", 6, 1, true], ["glDrawArrays()", 8, 1, false], ["glDrawElements()", 1920, 1, true]]}, "seconds": 23.3}
+Octree inject result <Result: 'Success'> ident 38920
+Octree window 789090
+Octree F9 in-app hook messages: []
+Octree capture C:\Users\Gica\Github_Clones\NOSP-\.ignore\benchmark_results\renderdoc_2026-11-21\default_scenario_Octree_frame407.rdc frame 407 copied ['CaptureCopied']
+{"backend": "Octree", "tab_presses": 2, "inapp_hook_captures": [], "file": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\.ignore\\benchmark_results\\renderdoc_2026-11-21\\default_scenario_Octree_frame407.rdc", "frame": 407, "copied": ["CaptureCopied"], "replay": {"driver": "OpenGL", "actions_total": 6, "draw_calls": 4, "instances_sum": 4, "instanced_draws": 0, "indexed_draws": 2, "indirect_draws": 0, "clears": 1, "indices_sum": 2036, "draws": [["glDrawArrays()", 132, 1, false], ["glDrawElements()", 6, 1, true], ["glDrawArrays()", 8, 1, false], ["glDrawElements()", 1890, 1, true]]}, "seconds": 22.4}
+BVH inject result <Result: 'Success'> ident 38920
+BVH window 24775212
+BVH F9 in-app hook messages: []
+BVH capture C:\Users\Gica\Github_Clones\NOSP-\.ignore\benchmark_results\renderdoc_2026-11-21\default_scenario_BVH_frame429.rdc frame 429 copied ['CaptureCopied']
+{"backend": "BVH", "tab_presses": 3, "inapp_hook_captures": [], "file": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\.ignore\\benchmark_results\\renderdoc_2026-11-21\\default_scenario_BVH_frame429.rdc", "frame": 429, "copied": ["CaptureCopied"], "replay": {"driver": "OpenGL", "actions_total": 6, "draw_calls": 4, "instances_sum": 4, "instanced_draws": 0, "indexed_draws": 2, "indirect_draws": 0, "clears": 1, "indices_sum": 2018, "draws": [["glDrawArrays()", 132, 1, false], ["glDrawElements()", 6, 1, true], ["glDrawArrays()", 8, 1, false], ["glDrawElements()", 1872, 1, true]]}, "seconds": 22.8}
+PCAOriented inject result <Result: 'Success'> ident 38920
+PCAOriented window 3541576
+PCAOriented F9 in-app hook messages: []
+PCAOriented capture C:\Users\Gica\Github_Clones\NOSP-\.ignore\benchmark_results\renderdoc_2026-11-21\default_scenario_PCAOriented_frame451.rdc frame 451 copied ['CaptureCopied']
+{"backend": "PCAOriented", "tab_presses": 4, "inapp_hook_captures": [], "file": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\.ignore\\benchmark_results\\renderdoc_2026-11-21\\default_scenario_PCAOriented_frame451.rdc", "frame": 451, "copied": ["CaptureCopied"], "replay": {"driver": "OpenGL", "actions_total": 6, "draw_calls": 4, "instances_sum": 4, "instanced_draws": 0, "indexed_draws": 2, "indirect_draws": 0, "clears": 1, "indices_sum": 2066, "draws": [["glDrawArrays()", 132, 1, false], ["glDrawElements()", 6, 1, true], ["glDrawArrays()", 8, 1, false], ["glDrawElements()", 1920, 1, true]]}, "seconds": 23.1}
+DominantAxis inject result <Result: 'Success'> ident 38920
+DominantAxis window 2558552
+DominantAxis F9 in-app hook messages: []
+DominantAxis capture C:\Users\Gica\Github_Clones\NOSP-\.ignore\benchmark_results\renderdoc_2026-11-21\default_scenario_DominantAxis_frame473.rdc frame 473 copied ['CaptureCopied']
+{"backend": "DominantAxis", "tab_presses": 5, "inapp_hook_captures": [], "file": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\.ignore\\benchmark_results\\renderdoc_2026-11-21\\default_scenario_DominantAxis_frame473.rdc", "frame": 473, "copied": ["CaptureCopied"], "replay": {"driver": "OpenGL", "actions_total": 6, "draw_calls": 4, "instances_sum": 4, "instanced_draws": 0, "indexed_draws": 2, "indirect_draws": 0, "clears": 1, "indices_sum": 2072, "draws": [["glDrawArrays()", 132, 1, false], ["glDrawElements()", 6, 1, true], ["glDrawArrays()", 8, 1, false], ["glDrawElements()", 1926, 1, true]]}, "seconds": 23.5}
+IndexiconKDTree inject result <Result: 'Success'> ident 38920
+IndexiconKDTree window 6030124
+IndexiconKDTree F9 in-app hook messages: []
+IndexiconKDTree capture C:\Users\Gica\Github_Clones\NOSP-\.ignore\benchmark_results\renderdoc_2026-11-21\default_scenario_IndexiconKDTree_frame495.rdc frame 495 copied ['CaptureCopied']
+{"backend": "IndexiconKDTree", "tab_presses": 6, "inapp_hook_captures": [], "file": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\.ignore\\benchmark_results\\renderdoc_2026-11-21\\default_scenario_IndexiconKDTree_frame495.rdc", "frame": 495, "copied": ["CaptureCopied"], "replay": {"driver": "OpenGL", "actions_total": 6, "draw_calls": 4, "instances_sum": 4, "instanced_draws": 0, "indexed_draws": 2, "indirect_draws": 0, "clears": 1, "indices_sum": 2096, "draws": [["glDrawArrays()", 132, 1, false], ["glDrawElements()", 6, 1, true], ["glDrawArrays()", 8, 1, false], ["glDrawElements()", 1950, 1, true]]}, "seconds": 24.0}
+IndexiconQuadtree inject result <Result: 'Success'> ident 38920
+IndexiconQuadtree window 2755122
+IndexiconQuadtree F9 in-app hook messages: []
+IndexiconQuadtree capture C:\Users\Gica\Github_Clones\NOSP-\.ignore\benchmark_results\renderdoc_2026-11-21\default_scenario_IndexiconQuadtree_frame502.rdc frame 502 copied ['CaptureCopied']
+{"backend": "IndexiconQuadtree", "tab_presses": 7, "inapp_hook_captures": [], "file": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\.ignore\\benchmark_results\\renderdoc_2026-11-21\\default_scenario_IndexiconQuadtree_frame502.rdc", "frame": 502, "copied": ["CaptureCopied"], "replay": {"driver": "OpenGL", "actions_total": 6, "draw_calls": 4, "instances_sum": 4, "instanced_draws": 0, "indexed_draws": 2, "indirect_draws": 0, "clears": 1, "indices_sum": 2108, "draws": [["glDrawArrays()", 132, 1, false], ["glDrawElements()", 6, 1, true], ["glDrawArrays()", 8, 1, false], ["glDrawElements()", 1962, 1, true]]}, "seconds": 24.5}
+IndexiconRTreeMBR inject result <Result: 'Success'> ident 38920
+IndexiconRTreeMBR window 330362
+IndexiconRTreeMBR F9 in-app hook messages: []
+IndexiconRTreeMBR capture C:\Users\Gica\Github_Clones\NOSP-\.ignore\benchmark_results\renderdoc_2026-11-21\default_scenario_IndexiconRTreeMBR_frame542.rdc frame 542 copied ['CaptureCopied']
+{"backend": "IndexiconRTreeMBR", "tab_presses": 8, "inapp_hook_captures": [], "file": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\.ignore\\benchmark_results\\renderdoc_2026-11-21\\default_scenario_IndexiconRTreeMBR_frame542.rdc", "frame": 542, "copied": ["CaptureCopied"], "replay": {"driver": "OpenGL", "actions_total": 6, "draw_calls": 4, "instances_sum": 4, "instanced_draws": 0, "indexed_draws": 2, "indirect_draws": 0, "clears": 1, "indices_sum": 2108, "draws": [["glDrawArrays()", 132, 1, false], ["glDrawElements()", 6, 1, true], ["glDrawArrays()", 8, 1, false], ["glDrawElements()", 1962, 1, true]]}, "seconds": 24.6}

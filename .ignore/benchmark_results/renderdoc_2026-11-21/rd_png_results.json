@@ -1,0 +1,101 @@
+{
+ "default_scenario_BVH_frame429.rdc": {
+  "n_targets": 8,
+  "rid": "ResourceId::1000000000000000223",
+  "size": [
+   1280,
+   720,
+   "R8G8B8A8_SRGB"
+  ],
+  "png": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\.ignore\\benchmark_results\\renderdoc_2026-11-21\\default_scenario_BVH_frame429.png",
+  "png_bytes": 117976
+ },
+ "default_scenario_BruteForce_frame319.rdc": {
+  "n_targets": 8,
+  "rid": "ResourceId::1000000000000000270",
+  "size": [
+   1280,
+   720,
+   "R8G8B8A8_SRGB"
+  ],
+  "png": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\.ignore\\benchmark_results\\renderdoc_2026-11-21\\default_scenario_BruteForce_frame319.png",
+  "png_bytes": 118106
+ },
+ "default_scenario_DominantAxis_frame473.rdc": {
+  "n_targets": 8,
+  "rid": "ResourceId::1000000000000000317",
+  "size": [
+   1280,
+   720,
+   "R8G8B8A8_SRGB"
+  ],
+  "png": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\.ignore\\benchmark_results\\renderdoc_2026-11-21\\default_scenario_DominantAxis_frame473.png",
+  "png_bytes": 92343
+ },
+ "default_scenario_IndexiconKDTree_frame495.rdc": {
+  "n_targets": 8,
+  "rid": "ResourceId::1000000000000000364",
+  "size": [
+   1280,
+   720,
+   "R8G8B8A8_SRGB"
+  ],
+  "png": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\.ignore\\benchmark_results\\renderdoc_2026-11-21\\default_scenario_IndexiconKDTree_frame495.png",
+  "png_bytes": 108837
+ },
+ "default_scenario_IndexiconQuadtree_frame502.rdc": {
+  "n_targets": 8,
+  "rid": "ResourceId::1000000000000000411",
+  "size": [
+   1280,
+   720,
+   "R8G8B8A8_SRGB"
+  ],
+  "png": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\.ignore\\benchmark_results\\renderdoc_2026-11-21\\default_scenario_IndexiconQuadtree_frame502.png",
+  "png_bytes": 123668
+ },
+ "default_scenario_IndexiconRTreeMBR_frame542.rdc": {
+  "n_targets": 8,
+  "rid": "ResourceId::1000000000000000458",
+  "size": [
+   1280,
+   720,
+   "R8G8B8A8_SRGB"
+  ],
+  "png": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\.ignore\\benchmark_results\\renderdoc_2026-11-21\\default_scenario_IndexiconRTreeMBR_frame542.png",
+  "png_bytes": 122621
+ },
+ "default_scenario_Octree_frame407.rdc": {
+  "n_targets": 8,
+  "rid": "ResourceId::1000000000000000505",
+  "size": [
+   1280,
+   720,
+   "R8G8B8A8_SRGB"
+  ],
+  "png": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\.ignore\\benchmark_results\\renderdoc_2026-11-21\\default_scenario_Octree_frame407.png",
+  "png_bytes": 121943
+ },
+ "default_scenario_PCAOriented_frame451.rdc": {
+  "n_targets": 8,
+  "rid": "ResourceId::1000000000000000552",
+  "size": [
+   1280,
+   720,
+   "R8G8B8A8_SRGB"
+  ],
+  "png": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\.ignore\\benchmark_results\\renderdoc_2026-11-21\\default_scenario_PCAOriented_frame451.png",
+  "png_bytes": 107619
+ },
+ "default_scenario_UniformGrid_frame382.rdc": {
+  "n_targets": 8,
+  "rid": "ResourceId::1000000000000000599",
+  "size": [
+   1280,
+   720,
+   "R8G8B8A8_SRGB"
+  ],
+  "png": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\.ignore\\benchmark_results\\renderdoc_2026-11-21\\default_scenario_UniformGrid_frame382.png",
+  "png_bytes": 124624
+ }
+}

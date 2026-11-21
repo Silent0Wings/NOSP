@@ -1,0 +1,50 @@
+[
+ {
+  "backend": "BruteForce",
+  "tab_presses": 0,
+  "inapp_hook_captures": [],
+  "file": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\.ignore\\benchmark_results\\renderdoc_2026-11-21\\default_scenario_BruteForce_frame319.rdc",
+  "frame": 319,
+  "copied": [
+   "CaptureCopied"
+  ],
+  "replay": {
+   "driver": "OpenGL",
+   "actions_total": 6,
+   "draw_calls": 4,
+   "instances_sum": 4,
+   "instanced_draws": 0,
+   "indexed_draws": 2,
+   "indirect_draws": 0,
+   "clears": 1,
+   "indices_sum": 2060,
+   "draws": [
+    [
+     "glDrawArrays()",
+     132,
+     1,
+     false
+    ],
+    [
+     "glDrawElements()",
+     6,
+     1,
+     true
+    ],
+    [
+     "glDrawArrays()",
+     8,
+     1,
+     false
+    ],
+    [
+     "glDrawElements()",
+     1914,
+     1,
+     true
+    ]
+   ]
+  },
+  "seconds": 26.3
+ }
+]
