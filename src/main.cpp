@@ -387,7 +387,10 @@ int RunWinners(const std::string& sceneName, const std::string& pathName, const 
         panelRows.push_back({ TextFormat("        kept %zu of %zu objects | %zu groups drawn", bs.objectsKept, bs.objectsTotal, bs.groupsDrawn), 16, LIGHTGRAY });
         panelRows.push_back({ TextFormat("Memory: %.1f MB beyond the scene (the plain pipeline keeps 0)", static_cast<double>(memoryBytes) / (1024.0 * 1024.0)), 15, LIGHTGRAY });
         panelRows.push_back({ TextFormat("Chosen: decide %.1f us | GPU %s", st.decideUs, GpuTimeText(st).c_str()), 16, SKYBLUE });
-        panelRows.push_back({ TextFormat("        kept %zu of %zu objects | %zu groups drawn | triangles %llu of %zu", st.objectsKept, st.objectsTotal, st.groupsDrawn, static_cast<unsigned long long>(st.trianglesDrawn), sceneTris), 16, SKYBLUE });
+        panelRows.push_back({ sceneTris > 0
+                                  ? std::string(TextFormat("        kept %zu of %zu objects | %zu groups drawn | triangles %llu of %zu", st.objectsKept, st.objectsTotal, st.groupsDrawn, static_cast<unsigned long long>(st.trianglesDrawn), sceneTris))
+                                  : std::string(TextFormat("        kept %zu of %zu objects | %zu groups drawn | triangles %llu", st.objectsKept, st.objectsTotal, st.groupsDrawn, static_cast<unsigned long long>(st.trianglesDrawn))),
+                              16, SKYBLUE });
         // Counted winners (ray tracing, structure choice): their gain is a counted cost, never a time.
         if (st.countedCost >= 0.0 && bs.countedCost > 0.0) {
             const double r = st.countedCost / bs.countedCost;

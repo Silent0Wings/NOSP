@@ -83,7 +83,7 @@ void main() {
 constexpr const char* kMeshFs = R"(#version 430
 in vec3 vWorld;
 in vec4 vLight;
-uniform sampler2DShadow uMap;
+uniform sampler2D uMap; // the light's depth map, compared here (no shadow sampler: its compare mode is not relied on)
 uniform vec3 uLightDir; // unit, from the scene towards the light
 uniform float uBias;
 out vec4 fragColor;
@@ -92,7 +92,7 @@ void main() {
     float lit = 1.0;
     vec3 p = vLight.xyz / vLight.w * 0.5 + 0.5;
     if (all(greaterThanEqual(p.xy, vec2(0.0))) && all(lessThanEqual(p.xy, vec2(1.0))))
-        lit = texture(uMap, vec3(p.xy, p.z - uBias));
+        lit = (p.z - uBias <= texture(uMap, p.xy).r) ? 1.0 : 0.0;
     float lambert = abs(dot(n, uLightDir));
     fragColor = vec4(vec3(0.72, 0.70, 0.66) * (0.25 + 0.75 * lambert * lit), 1.0);
 }
@@ -117,7 +117,7 @@ void main() {
 constexpr const char* kGroundFs = R"(#version 430
 in vec3 vWorld;
 in vec4 vLight;
-uniform sampler2DShadow uMap;
+uniform sampler2D uMap;
 uniform vec3 uLightDir;
 uniform float uBias;
 out vec4 fragColor;
@@ -125,9 +125,23 @@ void main() {
     float lit = 1.0;
     vec3 p = vLight.xyz / vLight.w * 0.5 + 0.5;
     if (all(greaterThanEqual(p.xy, vec2(0.0))) && all(lessThanEqual(p.xy, vec2(1.0))))
-        lit = texture(uMap, vec3(p.xy, p.z - uBias));
+        lit = (p.z - uBias <= texture(uMap, p.xy).r) ? 1.0 : 0.0;
     float lambert = abs(uLightDir.y);
     fragColor = vec4(vec3(0.62, 0.62, 0.66) * (0.25 + 0.75 * lambert * lit), 1.0);
+}
+)";
+
+// Debug (NOSP_146_SHOW_DEPTH set): the chosen map itself, as grey (the depth value read with a plain sampler).
+constexpr const char* kMeshFsDepth = R"(#version 430
+in vec3 vWorld;
+in vec4 vLight;
+uniform sampler2D uMap;
+out vec4 fragColor;
+void main() {
+    vec3 p = vLight.xyz / vLight.w * 0.5 + 0.5;
+    float d = texture(uMap, p.xy).r;
+    // grey 0.5 = the same depth; white = this point is behind what the light sees (shadowed)
+    fragColor = vec4(vec3(clamp((p.z - d) * 200.0 + 0.5, 0.0, 1.0)), 1.0);
 }
 )";
 
@@ -228,7 +242,7 @@ public:
         if (meshes_.empty() || frame >= kPathLength) return false;
         const MeshRun& run = meshes_[frame / kPoses];
         const Vector3 target{ run.rig[0], run.rig[1], run.rig[2] };
-        const Vector3 dir = Vector3Normalize(Vector3{ 0.55f, 0.42f, 0.72f });
+        const Vector3 dir = Vector3Normalize(Vector3{ 0.45f, 0.80f, 0.55f }); // from above, so the ground shadow shows
         out = Camera3D{};
         out.position = Vector3Add(target, Vector3Scale(dir, kCameraDistance * run.radius));
         out.target = target;
@@ -313,8 +327,9 @@ public:
         if (progress) progress("146: shaders and shadow maps", 0.95f);
 
         if (!CompileProgram(depthProgram_, kDepthVs, kDepthFs, "depth", error)) return false;
-        if (!CompileProgram(program_, kMeshVs, kMeshFs, "camera", error)) return false;
-        if (!CompileProgram(groundProgram_, kGroundVs, kGroundFs, "ground", error)) return false;
+        const bool showDepth = std::getenv("NOSP_146_SHOW_DEPTH") != nullptr;
+        if (!CompileProgram(program_, kMeshVs, showDepth ? kMeshFsDepth : kMeshFs, "camera", error)) return false;
+        if (!CompileProgram(groundProgram_, kGroundVs, showDepth ? kMeshFsDepth : kGroundFs, "ground", error)) return false;
         depthVpLoc_ = rlGetLocationUniform(depthProgram_, "uVp");
         vpLoc_ = rlGetLocationUniform(program_, "uVp");
         lightVpLoc_ = rlGetLocationUniform(program_, "uLightVp");
@@ -473,8 +488,10 @@ public:
         rlActiveTextureSlot(1);
         rlEnableTexture(chosenTex_);
 
-        const float lo[3] = { run.lo[0], run.lo[1], run.lo[2] };
-        const float hi[3] = { run.hi[0], run.hi[1], run.hi[2] };
+        // The ground: the mesh's footprint plus a margin of 0.8 radii, at the mesh's lowest floor, so the shadow lies on it.
+        const float margin = 0.8f * run.radius;
+        const float lo[3] = { run.lo[0] - margin, run.lo[1], run.lo[2] - margin };
+        const float hi[3] = { run.hi[0] + margin, run.lo[1], run.hi[2] + margin };
         rlEnableShader(groundProgram_);
         rlSetUniformMatrix(groundVpLoc_, viewProj_);
         rlSetUniformMatrix(groundLightVpLoc_, lightVp_);
