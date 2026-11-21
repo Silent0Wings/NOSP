@@ -11,7 +11,7 @@ will happen. The marker `[->current<-]` shows where the session is. Updated at e
 Status: `[ ]` waiting, `[~]` running, `[x]` done, `[!]` stopped, `(todo: ...)` = the todo.md id; `(todo: pending)` = the
 todo.md entry is still to be written at the next pause.
 
-Last update: 2026-11-21 16:38 by the machine's clock (item 241: tests, reconciliation list, app chapter done; nothing running.)
+Last update: 2026-11-21 18:05 by the machine's clock (visual debug view done (item 244); nothing running.)
 
 ## 1. Running now
 
@@ -87,6 +87,7 @@ Last update: 2026-11-21 16:38 by the machine's clock (item 241: tests, reconcili
 - [x] reconciliation list of disagreeing records (todo: records-reconciliation) DONE 16:38 (item 241)
 - [x] same-answers checks as ctest targets (todo: same-answers-ctest) DONE 16:38 (item 241)
 - [x] app chapter in the ideas book (todo: book-app-chapter) DONE 16:38 (item 241)
+- [x] visual debug view, key G, table / cache / shadow winners DONE 18:05 (item 244) (todo: app-debug-view)
 - [x] integrity speed test 181 s vs 30 s: find the cause (todo: integrity-perf-slowdown) (worker running 2026-11-21) DONE 14:53 (item 238)
 ### TEX BOOK 2026-11-21 (owner): ideas book, 10 Haiku writers (todo: tex-ideas-book)
 - [x] winners 09..75 (8 ideas, group W1) (todo: tex-winners-w1) DONE 09:57 (item 235)

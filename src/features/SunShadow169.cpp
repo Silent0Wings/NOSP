@@ -1,8 +1,10 @@
 // Winner 169's sun table and sun shadow pass as engine code. See include/nosp/features/SunShadow169.hpp.
 #include "nosp/features/SunShadow169.hpp"
 
+#include "nosp/features/StoredTable168Io.hpp" // DebugLine168, ScreenOfWorld168, DrawDebugLines168, DrawDebugLabel168, kGhostFragment168
 #include "nosp/render/MeshAsset.hpp"          // ResolveAssetPath
 #include "nosp/spatial/DatasetProvenance.hpp" // ComputeSha256Hex
+#include "raylib.h"
 #include "raymath.h"
 #include "rlgl.h"
 
@@ -641,5 +643,307 @@ void SunShadowPass::RenderShadowMap() {
     timer_.End();
     stats_.gpuUs = timer_.LastMicroseconds();
 }
+
+// ---- debug view (see the header) -----------------------------------------------------------------------------------
+
+namespace debug {
+
+namespace {
+
+constexpr int kInsetPixels = 256;
+constexpr int kInsetMargin = 14;
+constexpr int kLabelSize = 18;
+constexpr unsigned kGlViewport = 0x0BA2;
+constexpr unsigned kGlDepthTest = 0x0B71;
+constexpr unsigned kGlCullFace = 0x0B44;
+constexpr unsigned kGlBlend = 0x0BE2;
+
+// The caster lists as one whole-mesh command each (baseInstance = the object, so its model matrix comes from the instances).
+constexpr const char* kCasterVertex = R"(#version 430
+layout(location = 0) in vec3 aPos;
+layout(location = 1) in vec4 aM0;
+layout(location = 2) in vec4 aM1;
+layout(location = 3) in vec4 aM2;
+layout(location = 4) in vec4 aM3;
+uniform mat4 uVp;
+void main() {
+    gl_Position = uVp * (mat4(aM0, aM1, aM2, aM3) * vec4(aPos, 1.0));
+}
+)";
+
+// The inset: a unit quad placed by the NDC rectangle uRect, the map read with its compare mode at 16 levels.
+constexpr const char* kInsetVertex = R"(#version 430
+layout(location = 0) in vec2 aUnit;
+uniform vec4 uRect; // NDC: x0, y0, x1, y1
+out vec2 vUv;
+void main() {
+    vUv = aUnit;
+    gl_Position = vec4(mix(uRect.xy, uRect.zw, aUnit), 0.0, 1.0);
+}
+)";
+
+constexpr const char* kInsetFragment = R"(#version 430
+in vec2 vUv;
+uniform sampler2DShadow uMap;
+uniform vec2 uRange; // the depth levels run from uRange.x to uRange.y
+out vec4 fragColor;
+void main() {
+    // The compare passes where the reference is at most the stored depth: the count over 16 levels is the depth, quantised.
+    float levels = 0.0;
+    for (int k = 1; k <= 16; ++k) levels += texture(uMap, vec3(vUv, mix(uRange.x, uRange.y, float(k) / 17.0)));
+    float g = levels / 16.0;
+    fragColor = vec4(g * 0.92 + 0.04, g * 0.94 + 0.04, g * 0.97 + 0.03, 1.0);
+}
+)";
+
+} // namespace
+
+CallerState SaveCaller() noexcept {
+    CallerState s;
+    s.fbo = rlGetActiveFramebuffer();
+    using GetIntegervFn = void (*)(unsigned int, int*);
+    using IsEnabledFn = unsigned char (*)(unsigned int);
+    static const auto getIntegerv = reinterpret_cast<GetIntegervFn>(rlGetProcAddress("glGetIntegerv"));
+    static const auto isEnabled = reinterpret_cast<IsEnabledFn>(rlGetProcAddress("glIsEnabled"));
+    s.viewport[0] = 0;
+    s.viewport[1] = 0;
+    s.viewport[2] = GetScreenWidth();
+    s.viewport[3] = GetScreenHeight();
+    if (getIntegerv != nullptr) getIntegerv(kGlViewport, s.viewport);
+    if (isEnabled != nullptr) {
+        s.depthTest = isEnabled(kGlDepthTest) != 0;
+        s.cullFace = isEnabled(kGlCullFace) != 0;
+        s.blend = isEnabled(kGlBlend) != 0;
+    }
+    s.projection = rlGetMatrixProjection();
+    s.modelview = rlGetMatrixModelview();
+    return s;
+}
+
+void RestoreCaller(const CallerState& s) noexcept {
+    rlDrawRenderBatchActive();
+    rlEnableFramebuffer(s.fbo);
+    rlViewport(s.viewport[0], s.viewport[1], s.viewport[2], s.viewport[3]);
+    rlSetMatrixProjection(s.projection);
+    rlSetMatrixModelview(s.modelview);
+    if (s.depthTest) rlEnableDepthTest(); else rlDisableDepthTest();
+    if (s.cullFace) rlEnableBackfaceCulling(); else rlDisableBackfaceCulling();
+    if (s.blend) rlEnableColorBlend(); else rlDisableColorBlend();
+}
+
+void DrawTinted(unsigned program, int colorLoc, const Tint& tint, const std::function<void()>& draw) {
+    rlDrawRenderBatchActive();
+    rlEnableColorBlend();
+    rlSetBlendMode(RL_BLEND_ALPHA);
+    rlEnableDepthTest();
+    rlDisableDepthMask();
+    rlDisableBackfaceCulling();
+    rlEnableShader(program);
+    rlSetUniform(colorLoc, tint.fill, RL_SHADER_UNIFORM_VEC4, 1);
+    draw();
+    rlDrawRenderBatchActive();
+    rlEnableWireMode();
+    rlSetUniform(colorLoc, tint.edge, RL_SHADER_UNIFORM_VEC4, 1);
+    draw();
+    rlDrawRenderBatchActive();
+    rlDisableWireMode();
+    rlDisableShader();
+    rlEnableBackfaceCulling();
+    rlEnableDepthMask();
+}
+
+void DrawDirectionArrow(Vector3 centre, Vector3 direction, float length, const Matrix& viewProj, const char* label) {
+    const Vector3 d = Vector3Normalize(direction);
+    const Vector3 tip = Vector3Add(centre, Vector3Scale(d, length));
+    // A head of two short strokes in each of two directions across the arrow.
+    const Vector3 across = std::fabs(d.y) < 0.9f ? Vector3{ 0.0f, 1.0f, 0.0f } : Vector3{ 1.0f, 0.0f, 0.0f };
+    const Vector3 s = Vector3Normalize(Vector3CrossProduct(d, across));
+    const Vector3 t = Vector3CrossProduct(s, d);
+    const float head = 0.15f * length;
+    const Vector3 back = Vector3Subtract(tip, Vector3Scale(d, head));
+    const Color yellow{ 255, 220, 40, 255 };
+    std::vector<DebugLine168> lines;
+    lines.push_back(DebugLine168{ centre, tip, yellow });
+    for (const Vector3 side : { s, t }) {
+        const Vector3 offset = Vector3Scale(side, 0.5f * head);
+        lines.push_back(DebugLine168{ tip, Vector3Add(back, offset), yellow });
+        lines.push_back(DebugLine168{ tip, Vector3Subtract(back, offset), yellow });
+    }
+    DrawDebugLines168(lines, viewProj);
+    Vector2 at{};
+    if (ScreenOfWorld168(viewProj, tip, at)) DrawDebugLabel168(at, label);
+}
+
+void Inset::Unload() {
+    if (vbo_ != 0) rlUnloadVertexBuffer(vbo_);
+    if (vao_ != 0) rlUnloadVertexArray(vao_);
+    if (program_ != 0) rlUnloadShaderProgram(program_);
+    vbo_ = vao_ = program_ = 0;
+    rectLoc_ = -1;
+    failed_ = false;
+}
+
+void Inset::Draw(unsigned depthTexture, const CallerState& caller, const std::string& label, float depthLo, float depthHi) {
+    if (failed_ || depthTexture == 0) return;
+    if (program_ == 0) {
+        program_ = rlLoadShaderProgram(kInsetVertex, kInsetFragment);
+        if (program_ == 0 || program_ == rlGetShaderIdDefault()) {
+            program_ = 0;
+            failed_ = true;
+            return;
+        }
+        rectLoc_ = rlGetLocationUniform(program_, "uRect");
+        rangeLoc_ = rlGetLocationUniform(program_, "uRange");
+        const int unit = 1; // the map is sampled from texture unit 1, as the features' shaders do
+        rlEnableShader(program_);
+        rlSetUniform(rlGetLocationUniform(program_, "uMap"), &unit, RL_SHADER_UNIFORM_INT, 1);
+        rlDisableShader();
+        const float unitQuad[12] = { 0, 0, 1, 0, 1, 1, 0, 0, 1, 1, 0, 1 };
+        vao_ = rlLoadVertexArray();
+        rlEnableVertexArray(vao_);
+        vbo_ = rlLoadVertexBuffer(unitQuad, sizeof(unitQuad), false);
+        rlSetVertexAttribute(0, 2, RL_FLOAT, false, 8, 0);
+        rlEnableVertexAttribute(0);
+        rlDisableVertexArray();
+        if (vao_ == 0 || vbo_ == 0) {
+            failed_ = true;
+            return;
+        }
+    }
+    const int width = caller.viewport[2], height = caller.viewport[3];
+    if (width <= 0 || height <= 0) return;
+    const int x = width - kInsetMargin - kInsetPixels; // top-left, pixels, top origin
+    const int y = height - kInsetMargin - kInsetPixels;
+    if (x < 0 || y < 0) return;
+    const float rect[4] = { 2.0f * static_cast<float>(x) / static_cast<float>(width) - 1.0f,
+                            1.0f - 2.0f * static_cast<float>(y + kInsetPixels) / static_cast<float>(height),
+                            2.0f * static_cast<float>(x + kInsetPixels) / static_cast<float>(width) - 1.0f,
+                            1.0f - 2.0f * static_cast<float>(y) / static_cast<float>(height) };
+
+    rlDrawRenderBatchActive();
+    rlDisableDepthTest();
+    rlDisableBackfaceCulling();
+    rlDisableColorBlend();
+    rlActiveTextureSlot(1);
+    rlEnableTexture(depthTexture);
+    const float range[2] = { depthLo, depthHi };
+    rlEnableShader(program_);
+    rlSetUniform(rectLoc_, rect, RL_SHADER_UNIFORM_VEC4, 1);
+    rlSetUniform(rangeLoc_, range, RL_SHADER_UNIFORM_VEC2, 1);
+    rlEnableVertexArray(vao_);
+    rlDrawVertexArray(0, 6);
+    rlDisableVertexArray();
+    rlDisableShader();
+    rlActiveTextureSlot(1);
+    rlDisableTexture();
+    rlActiveTextureSlot(0);
+
+    // The frame and the label above the inset (raylib's 2D drawing, the depth test off, alpha blending on for the glyphs).
+    rlEnableColorBlend();
+    rlSetBlendMode(RL_BLEND_ALPHA);
+    DrawRectangleLines(x - 1, y - 1, kInsetPixels + 2, kInsetPixels + 2, Color{ 255, 220, 40, 255 });
+    const int textWidth = MeasureText(label.c_str(), kLabelSize);
+    const int labelX = std::max(4, x + kInsetPixels - textWidth - 8);
+    const int labelY = std::max(4, y - kLabelSize - 14);
+    DrawRectangle(labelX - 4, labelY - 3, textWidth + 8, kLabelSize + 8, Color{ 0, 0, 0, 185 });
+    DrawText(label.c_str(), labelX, labelY, kLabelSize, Color{ 255, 220, 40, 255 });
+    rlDrawRenderBatchActive();
+}
+
+bool CasterDebug::Load(const SunShadowPass& pass) {
+    Unload();
+    program_ = rlLoadShaderProgram(kCasterVertex, kGhostFragment168);
+    if (program_ == 0 || program_ == rlGetShaderIdDefault()) {
+        program_ = 0;
+        return false;
+    }
+    vpLoc_ = rlGetLocationUniform(program_, "uVp");
+    colorLoc_ = rlGetLocationUniform(program_, "uColor");
+    // Worst case per object: its mesh's largest row (warm), and one gap more than that (skipped).
+    const SunRowSet& rows = pass.Rows();
+    std::vector<std::uint32_t> largest(pass.Meshes().size(), 0);
+    for (std::size_t mesh = 0; mesh < largest.size(); ++mesh) {
+        for (int cell = 0; cell < kOctaCells; ++cell) {
+            largest[mesh] = std::max(largest[mesh], rows.rowCount[mesh * kOctaCells + static_cast<std::size_t>(cell)]);
+        }
+    }
+    for (const scene::SceneObject& o : pass.Objects()) {
+        warmCapacity_ += largest[o.mesh];
+        skipCapacity_ += static_cast<std::size_t>(largest[o.mesh]) + 1;
+    }
+    warmBuffer_ = rlLoadShaderBuffer(static_cast<unsigned int>(std::max<std::size_t>(warmCapacity_, 1) * sizeof(DrawCommand)),
+                                     nullptr, RL_DYNAMIC_DRAW);
+    skipBuffer_ = rlLoadShaderBuffer(static_cast<unsigned int>(std::max<std::size_t>(skipCapacity_, 1) * sizeof(DrawCommand)),
+                                     nullptr, RL_DYNAMIC_DRAW);
+    if (warmBuffer_ == 0 || skipBuffer_ == 0) {
+        Unload();
+        return false;
+    }
+    warm_.reserve(warmCapacity_);
+    skipped_.reserve(skipCapacity_);
+    return true;
+}
+
+void CasterDebug::Unload() {
+    if (warmBuffer_ != 0) rlUnloadShaderBuffer(warmBuffer_);
+    if (skipBuffer_ != 0) rlUnloadShaderBuffer(skipBuffer_);
+    if (program_ != 0) rlUnloadShaderProgram(program_);
+    warmBuffer_ = skipBuffer_ = program_ = 0;
+    warmCapacity_ = skipCapacity_ = 0;
+    warm_.clear();
+    skipped_.clear();
+}
+
+void CasterDebug::Draw(const SunShadowPass& pass, const std::vector<std::uint32_t>& objects, const Matrix& viewProj) {
+    if (program_ == 0 || !pass.Loaded()) return;
+    using namespace render::gl;
+    const std::vector<scene::SceneObject>& all = pass.Objects();
+    const std::vector<MeshRange>& meshes = pass.Meshes();
+    const SunRowSet& rows = pass.Rows();
+    const std::vector<std::uint32_t>& cells = pass.CellOfObject();
+    warm_.clear();
+    skipped_.clear();
+    for (const std::uint32_t id : objects) {
+        const scene::SceneObject& o = all[id];
+        const MeshRange& m = meshes[o.mesh];
+        const std::size_t row = static_cast<std::size_t>(o.mesh) * kOctaCells + cells[id];
+        const std::uint32_t first = rows.rowBase[row], end = first + rows.rowCount[row];
+        std::uint32_t cursor = 0; // the mesh's index units, relative to its first index
+        for (std::uint32_t c = first; c < end; ++c) {
+            const DrawCommand& d = rows.commands[c];
+            warm_.push_back(DrawCommand{ d.count, 1, d.firstIndex, d.baseVertex, id });
+            const std::uint32_t rel = d.firstIndex - m.firstIndex;
+            if (rel > cursor) skipped_.push_back(DrawCommand{ rel - cursor, 1, m.firstIndex + cursor, m.baseVertex, id });
+            cursor = rel + d.count;
+        }
+        if (m.indexCount > cursor) {
+            skipped_.push_back(DrawCommand{ m.indexCount - cursor, 1, m.firstIndex + cursor, m.baseVertex, id });
+        }
+    }
+    if (warm_.size() > warmCapacity_) warm_.resize(warmCapacity_);
+    if (skipped_.size() > skipCapacity_) skipped_.resize(skipCapacity_);
+
+    const unsigned vao = pass.Vao();
+    const auto issue = [&](unsigned buffer, std::size_t count) {
+        rlSetUniformMatrix(vpLoc_, viewProj);
+        rlEnableVertexArray(vao);
+        api.BindBuffer(kIndirectBuffer, buffer);
+        api.MultiDrawElementsIndirect(kTriangles, kUnsignedInt, nullptr, static_cast<GLsizei>(count),
+                                      static_cast<GLsizei>(sizeof(DrawCommand)));
+        api.BindBuffer(kIndirectBuffer, 0);
+        rlDisableVertexArray();
+    };
+    if (!warm_.empty()) {
+        rlUpdateShaderBuffer(warmBuffer_, warm_.data(), static_cast<unsigned int>(warm_.size() * sizeof(DrawCommand)), 0);
+        DrawTinted(program_, colorLoc_, kKeptTint, [&] { issue(warmBuffer_, warm_.size()); });
+    }
+    if (!skipped_.empty()) {
+        rlUpdateShaderBuffer(skipBuffer_, skipped_.data(), static_cast<unsigned int>(skipped_.size() * sizeof(DrawCommand)), 0);
+        DrawTinted(program_, colorLoc_, kSkippedTint, [&] { issue(skipBuffer_, skipped_.size()); });
+    }
+    rlDisableShader();
+}
+
+} // namespace debug
 
 } // namespace nosp::features::sun169

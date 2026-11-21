@@ -22,6 +22,7 @@
 #include <array>
 #include <cstddef>
 #include <cstdint>
+#include <functional>
 #include <string>
 #include <vector>
 
@@ -173,6 +174,72 @@ private:
     int mvpLoc_ = -1;
     bool loaded_ = false;
 };
+
+// ---- debug view (owner, 2026-11-21; key G): shared by 169, 146 and 175 ------------------------------------------------
+// Drawn in Submit after the picture and outside the GPU timer spans. Its lists come from the CPU (the rows and the cells of
+// the last Decide), never from a read-back. Warm yellow-orange = the groups the sun table keeps (drawn into the map),
+// magenta ghosts = the groups it skips (the look of winner 168's ghosts).
+namespace debug {
+
+/// The caller's framebuffer, viewport, the three states the debug draws change, and the matrices. Saved at the start of a
+/// Submit, restored at its end.
+struct CallerState {
+    unsigned fbo = 0;
+    int viewport[4] = { 0, 0, 0, 0 };
+    bool depthTest = false, cullFace = false, blend = false;
+    Matrix projection{}, modelview{};
+};
+[[nodiscard]] CallerState SaveCaller() noexcept;
+void RestoreCaller(const CallerState& saved) noexcept;
+
+/// The colours of a tinted pass: a translucent fill and the wire edges (rgba, 0..1).
+struct Tint {
+    float fill[4] = { 0, 0, 0, 0 };
+    float edge[4] = { 0, 0, 0, 0 };
+};
+inline constexpr Tint kKeptTint{ { 1.00f, 0.72f, 0.18f, 0.40f }, { 1.00f, 0.86f, 0.30f, 0.95f } }; ///< warm: kept
+inline constexpr Tint kSkippedTint{ { 1.00f, 0.35f, 0.85f, 0.45f }, { 0.45f, 0.92f, 1.00f, 0.95f } }; ///< magenta ghost
+
+/// Two passes of one ghost shader (its colour is the uniform \p colorLoc): the translucent fill, then the wire edges. \p draw
+/// issues the draws and sets their uniforms. Depth test on, depth writes off; leaves culling and depth writes on.
+void DrawTinted(unsigned program, int colorLoc, const Tint& tint, const std::function<void()>& draw);
+
+/// An arrow from \p centre along \p direction (unit or not), \p length long, with \p label at its tip (the 168 label style).
+void DrawDirectionArrow(Vector3 centre, Vector3 direction, float length, const Matrix& viewProj, const char* label);
+
+/// The shadow map as an inset of 256 x 256 pixels in the bottom-right corner of the caller's target, with \p label above it.
+/// The depth is read with the map's compare mode at 16 levels between \p depthLo and \p depthHi (the depth-buffer range the
+/// map's objects occupy: 0 .. 1 for the sun's orthographic map, about 0.9 .. 1 for a perspective light). White = nothing there.
+class Inset {
+public:
+    void Unload();
+    void Draw(unsigned depthTexture, const CallerState& caller, const std::string& label, float depthLo, float depthHi);
+
+private:
+    unsigned program_ = 0, vao_ = 0, vbo_ = 0;
+    int rectLoc_ = -1, rangeLoc_ = -1;
+    bool failed_ = false;
+};
+
+/// The sun table's casters for the debug view: for each object, the groups its row keeps (warm, as whole-mesh index ranges
+/// with its own model matrix) and the gaps the row leaves out (magenta ghosts). Built from the pass's rows on the CPU.
+class CasterDebug {
+public:
+    /// The ghost shader and the two command buffers, sized for every object at its largest row. False when the GPU refuses.
+    [[nodiscard]] bool Load(const SunShadowPass& pass);
+    void Unload();
+    [[nodiscard]] bool Loaded() const noexcept { return program_ != 0; }
+    /// Draws the casters of \p objects (ids of the pass's objects) in the view-projection \p viewProj, after the picture.
+    void Draw(const SunShadowPass& pass, const std::vector<std::uint32_t>& objects, const Matrix& viewProj);
+
+private:
+    unsigned program_ = 0, warmBuffer_ = 0, skipBuffer_ = 0;
+    int vpLoc_ = -1, colorLoc_ = -1;
+    std::size_t warmCapacity_ = 0, skipCapacity_ = 0;
+    std::vector<DrawCommand> warm_, skipped_;
+};
+
+} // namespace debug
 
 } // namespace nosp::features::sun169
 

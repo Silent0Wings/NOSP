@@ -18,6 +18,8 @@
 
 #include "nosp/features/CasterTable146.hpp"
 #include "nosp/features/PlainPipeline.hpp"
+#include "nosp/features/StoredTable168Io.hpp" // kGhostFragment168, ScreenOfWorld168, DrawDebugLabel168 (shared debug helpers)
+#include "nosp/features/SunShadow169.hpp"     // the shared debug view: SaveCaller, DrawTinted, DrawDirectionArrow, Inset
 #include "nosp/render/MeshAsset.hpp"
 #include "nosp/render/gl/GlApi.hpp"
 #include "raymath.h"
@@ -32,6 +34,9 @@
 #include <cstring>
 #include <fstream>
 #include <iterator>
+#include <string>
+#include <utility>
+#include <vector>
 
 namespace nosp::features {
 
@@ -142,6 +147,15 @@ void main() {
     float d = texture(uMap, p.xy).r;
     // grey 0.5 = the same depth; white = this point is behind what the light sees (shadowed)
     fragColor = vec4(vec3(clamp((p.z - d) * 200.0 + 0.5, 0.0, 1.0)), 1.0);
+}
+)";
+
+// DEBUG VIEW: the mesh's positions with the view-projection only (the ghost shader's colour comes from its uniform).
+constexpr const char* kDebugVs = R"(#version 430
+layout(location = 0) in vec3 aPos;
+uniform mat4 uVp;
+void main() {
+    gl_Position = uVp * vec4(aPos, 1.0);
 }
 )";
 
@@ -389,6 +403,9 @@ public:
     }
 
     void Unload() override {
+        inset_.Unload();
+        if (ghostProgram_ != 0) rlUnloadShaderProgram(ghostProgram_);
+        ghostProgram_ = 0;
         for (MeshRun& run : meshes_) {
             if (run.vbo != 0) rlUnloadVertexBuffer(run.vbo);
             if (run.vao != 0) rlUnloadVertexArray(run.vao);
@@ -437,6 +454,7 @@ public:
         bool hit = false;
         auto t0 = Clock::now();
         chosenRanges_ = caster146::PickTable(scene, run.table, eye, chosenFirst_.data(), chosenCount_.data(), cell, hit);
+        cell_ = cell;
         auto t1 = Clock::now();
         tunedRanges_ = caster146::PickFrustumTuned(scene, run.soa, scratch_, kernel_, eye, tunedFirst_.data(), tunedCount_.data());
         auto t2 = Clock::now();
@@ -468,6 +486,7 @@ public:
     void Submit() override {
         if (!loaded_) return;
         using namespace render::gl;
+        const sun169::debug::CallerState caller = sun169::debug::SaveCaller();
         const MeshRun& run = meshes_[current_];
         rlDrawRenderBatchActive(); // raylib's own batch first, so the order of draws stays as written
 
@@ -519,9 +538,19 @@ public:
         rlActiveTextureSlot(1);
         rlDisableTexture();
         rlActiveTextureSlot(0);
+
+        if (debugOn_) { // after the timed spans: the debug view is never timed
+            DrawDebug(caller);
+            sun169::debug::RestoreCaller(caller);
+        }
     }
 
     const FrameStats& Stats() const noexcept override { return stats_; }
+    void SetDebugView(bool on) override { debugOn_ = on; }
+    const char* DebugLegend() const noexcept override {
+        return "yellow-orange shows the groups the light's table keeps (drawn into its shadow map), magenta ghosts are the "
+               "groups it skips, and the inset is that shadow map.";
+    }
     /// 162's tuned flat test: the same groups as the table's test would keep without the table, decided and drawn live.
     const FrameStats* OwnBaselineStats() const noexcept override { return &baselineStats_; }
     const char* OwnBaselineName() const noexcept override { return "tuned AVX2 flat test (162)"; }
@@ -589,6 +618,74 @@ private:
         return true;
     }
 
+    /// DEBUG VIEW: the chosen ranges warm, the rest of the mesh as magenta ghosts (the same vertex ranges, the complement),
+    /// the light's arrow from the rig, the pose's cell as a label at the rig, and the shadow map inset.
+    void DrawDebug(const sun169::debug::CallerState& caller) {
+        const MeshRun& run = meshes_[current_];
+        if (ghostProgram_ == 0) {
+            ghostProgram_ = rlLoadShaderProgram(kDebugVs, kGhostFragment168);
+            if (ghostProgram_ == 0 || ghostProgram_ == rlGetShaderIdDefault()) {
+                ghostProgram_ = 0;
+                return;
+            }
+            ghostVpLoc_ = rlGetLocationUniform(ghostProgram_, "uVp");
+            ghostColourLoc_ = rlGetLocationUniform(ghostProgram_, "uColor");
+        }
+        // The complement of the chosen ranges within the mesh's vertices (sorted by their first vertex).
+        std::vector<std::pair<int, int>> chosen;
+        chosen.reserve(static_cast<std::size_t>(chosenRanges_));
+        for (int r = 0; r < chosenRanges_; ++r) chosen.emplace_back(chosenFirst_[r], chosenCount_[r]);
+        std::sort(chosen.begin(), chosen.end());
+        skipFirst_.clear();
+        skipCount_.clear();
+        int cursor = 0;
+        for (const auto& [first, count] : chosen) {
+            if (first > cursor) {
+                skipFirst_.push_back(cursor);
+                skipCount_.push_back(first - cursor);
+            }
+            cursor = std::max(cursor, first + count);
+        }
+        if (run.vertexCount > cursor) {
+            skipFirst_.push_back(cursor);
+            skipCount_.push_back(run.vertexCount - cursor);
+        }
+
+        const auto issue = [&](const int* first, const int* count, int n) {
+            rlSetUniformMatrix(ghostVpLoc_, viewProj_);
+            rlEnableVertexArray(run.vao);
+            if (n > 0) gMultiDrawArrays(kTriangles, first, count, n);
+            rlDisableVertexArray();
+        };
+        sun169::debug::DrawTinted(ghostProgram_, ghostColourLoc_, sun169::debug::kKeptTint,
+                                  [&] { issue(chosenFirst_.data(), chosenCount_.data(), chosenRanges_); });
+        sun169::debug::DrawTinted(ghostProgram_, ghostColourLoc_, sun169::debug::kSkippedTint,
+                                  [&] { issue(skipFirst_.data(), skipCount_.data(), static_cast<int>(skipFirst_.size())); });
+
+        const Vector3 rig{ run.rig[0], run.rig[1], run.rig[2] };
+        sun169::debug::DrawDirectionArrow(rig, lightDir_, 0.6f * run.radius, viewProj_, "light");
+
+        // The pose's cell: the shell and the octahedral cell (iu, iv) of the light's position, or a miss.
+        const int n = static_cast<int>(run.table.dirBins);
+        std::string where;
+        if (cell_ < 0 || n <= 0) {
+            where = "light pose: outside the table (the scalar test ran)";
+        } else {
+            const int perShell = n * n;
+            const int shell = cell_ / perShell, octa = cell_ % perShell;
+            where = "light pose: shell " + std::to_string(shell + 1) + " of " + std::to_string(run.table.shellBins) +
+                    ", octahedral cell (" + std::to_string(octa % n) + ", " + std::to_string(octa / n) + ") of " +
+                    std::to_string(n) + " x " + std::to_string(n);
+        }
+        // The inset first, so the label at the rig is not covered by it. The light's depth sits near 1 (perspective).
+        const std::string label = "light's shadow map: " + std::to_string(stats_.groupsDrawn) + " casters kept of " +
+                                  std::to_string(run.mesh.groups);
+        inset_.Draw(chosenTex_, caller, label, 0.90f, 1.0f);
+
+        Vector2 at{};
+        if (ScreenOfWorld168(viewProj_, rig, at)) DrawDebugLabel168(at, where);
+    }
+
     // Depth only: the ranges of the mesh into the map, one multi-draw. Timed with the GPU timer.
     void DrawDepth(unsigned fbo, const MeshRun& run, const int* first, const int* count, int n, render::gl::GpuTimer& timer) {
         timer.Begin();
@@ -609,6 +706,14 @@ private:
         rlViewport(0, 0, rlGetFramebufferWidth(), rlGetFramebufferHeight());
         timer.End();
     }
+
+    // DEBUG VIEW (key G): off by default; its shader and lists are used only while it is on.
+    bool debugOn_ = false;
+    unsigned ghostProgram_ = 0;
+    int ghostVpLoc_ = -1, ghostColourLoc_ = -1;
+    int cell_ = -1; ///< the light pose's table cell in the last Decide (-1: a miss)
+    std::vector<int> skipFirst_, skipCount_;
+    sun169::debug::Inset inset_;
 
     std::vector<MeshRun> meshes_;
     TunedScratch scratch_;

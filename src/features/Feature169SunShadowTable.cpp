@@ -12,6 +12,7 @@
 #include "nosp/features/SceneFeature.hpp"
 
 #include "nosp/features/PlainPipeline.hpp"
+#include "nosp/features/StoredTable168Io.hpp" // NearestToCentre168, ScreenOfWorld168, DrawDebugLabel168 (the shared debug helpers)
 #include "nosp/features/SunShadow169.hpp"
 #include "nosp/render/FrustumExtractor.hpp"
 #include "raymath.h"
@@ -172,6 +173,8 @@ public:
     }
 
     void Unload() override {
+        casterDebug_.Unload();
+        inset_.Unload();
         if (commandBuffer_ != 0) rlUnloadShaderBuffer(commandBuffer_);
         if (program_ != 0) rlUnloadShaderProgram(program_);
         if (groundProgram_ != 0) rlUnloadShaderProgram(groundProgram_);
@@ -216,6 +219,7 @@ public:
     void Submit() override {
         if (!loaded_) return;
         using namespace render::gl;
+        const sun169::debug::CallerState caller = sun169::debug::SaveCaller();
         rlDrawRenderBatchActive(); // raylib's own batch first, so the order of draws stays as written
         shadow_.RenderShadowMap();          // t_sun's sun map (the one the picture uses)
         shadow_.RenderBaselineShadowMap();  // shadow_all's map (the baseline; not used for shading)
@@ -265,9 +269,19 @@ public:
         rlActiveTextureSlot(1);
         rlDisableTexture();
         rlActiveTextureSlot(0);
+
+        if (debugOn_) { // after the timed spans: the debug view is never timed
+            DrawDebug(caller);
+            sun169::debug::RestoreCaller(caller);
+        }
     }
 
     const FrameStats& Stats() const noexcept override { return stats_; }
+    void SetDebugView(bool on) override { debugOn_ = on; }
+    const char* DebugLegend() const noexcept override {
+        return "yellow-orange shows the groups the sun table keeps (drawn into the shadow map), magenta ghosts are the groups "
+               "it skips, and the inset is the shadow map itself.";
+    }
     /// The baseline the GUI compares with is shadow_all (every caster into the sun map), shadow pass against shadow pass.
     const FrameStats* OwnBaselineStats() const noexcept override { return &baselineStats_; }
     const char* OwnBaselineName() const noexcept override { return "all casters (shadow pass)"; }
@@ -279,7 +293,46 @@ public:
     const FrameStats& BaselineStats() const noexcept { return baselineStats_; }
 
 private:
+    /// DEBUG VIEW: the kept objects' casters (warm) and skipped groups (ghosts), the sun direction from the scene's centre,
+    /// the label of the object nearest the centre, and the shadow map inset. Built on the first frame it is on.
+    void DrawDebug(const sun169::debug::CallerState& caller) {
+        if (!casterDebug_.Loaded() && !casterDebug_.Load(shadow_)) return;
+        casterDebug_.Draw(shadow_, kept_, viewProj_);
+
+        const Vector3 lo = shadow_.SceneLo(), hi = shadow_.SceneHi();
+        const Vector3 centre{ 0.5f * (lo.x + hi.x), 0.5f * (lo.y + hi.y), 0.5f * (lo.z + hi.z) };
+        const float extent = std::max({ hi.x - lo.x, hi.y - lo.y, hi.z - lo.z });
+        sun169::debug::DrawDirectionArrow(centre, shadow_.TowardsSun(), 0.6f * extent, viewProj_, "sun");
+
+        // The kept object nearest the screen centre: how many of its groups its row casts.
+        const std::string label = "sun's shadow map: " + std::to_string(shadow_.CasterStats().casterGroups) +
+                                  " casters kept of " + std::to_string(shadow_.BaselineStats().casterGroups);
+        inset_.Draw(shadow_.DepthTexture(), caller, label, 0.0f, 1.0f);
+
+        // The label last, so the inset does not cover it.
+        worldRigs_.clear();
+        for (const std::uint32_t id : kept_) {
+            const Matrix& m = shadow_.Objects()[id].model;
+            worldRigs_.push_back(Vector3{ m.m12, m.m13, m.m14 });
+        }
+        std::size_t pick = 0;
+        Vector2 at{};
+        if (NearestToCentre168(viewProj_, worldRigs_, pick) && ScreenOfWorld168(viewProj_, worldRigs_[pick], at)) {
+            const std::uint32_t id = kept_[pick];
+            const scene::SceneObject& o = shadow_.Objects()[id];
+            const std::size_t row = static_cast<std::size_t>(o.mesh) * sun169::kOctaCells + shadow_.CellOfObject()[id];
+            const std::string text = "this object: " + std::to_string(shadow_.Rows().rowGroups[row]) + " of " +
+                                     std::to_string(shadow_.Scene()->meshes[o.mesh].groupCount) +
+                                     " groups cast into the sun map";
+            DrawDebugLabel168(at, text);
+        }
+    }
+
     sun169::SunShadowPass shadow_;
+    sun169::debug::CasterDebug casterDebug_;
+    sun169::debug::Inset inset_;
+    bool debugOn_ = false; ///< G: the debug view (SetDebugView)
+    std::vector<Vector3> worldRigs_;
     std::vector<sun169::DrawCommand> commands_;
     std::vector<std::uint32_t> kept_;
     Matrix viewProj_{};

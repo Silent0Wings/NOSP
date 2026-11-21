@@ -20,6 +20,7 @@
 
 #include "nosp/features/Combined175.hpp"
 #include "nosp/features/PlainPipeline.hpp"
+#include "nosp/features/StoredTable168Io.hpp" // NearestToCentre168, ScreenOfWorld168, DrawDebugLabel168 (shared debug helpers)
 #include "nosp/features/SunShadow169.hpp"
 #include "nosp/features/VisibilityCache171.hpp"
 #include "nosp/render/FrustumExtractor.hpp"
@@ -28,8 +29,11 @@
 #include "rlgl.h"
 
 #include <algorithm>
+#include <array>
 #include <chrono>
 #include <cstring>
+#include <string>
+#include <vector>
 
 namespace nosp::features {
 
@@ -314,6 +318,8 @@ public:
     }
 
     void Unload() override {
+        casterDebug_.Unload();
+        inset_.Unload();
         cache_.Unload();
         sun_.Unload();
         for (const unsigned program : { baseDepthProgram_, baseProgram_, groundProgram_, cacheProgram_ }) {
@@ -381,6 +387,7 @@ public:
     void Submit() override {
         if (!loaded_) return;
         using namespace render::gl;
+        const sun169::debug::CallerState caller = sun169::debug::SaveCaller();
         rlDrawRenderBatchActive(); // raylib's own batch first, so the order of draws stays as written
 
         // The combined frame. 1: the sun pass (169's casters into the sun map; timed inside the sun pass).
@@ -422,13 +429,18 @@ public:
         baseCameraTimer_.End();
         baseStats_.gpuUs = Sum(baseShadowTimer_.LastMicroseconds(), baseCameraTimer_.LastMicroseconds());
 
-        // Back to the window: the picture of the feature stays in the default framebuffer.
-        rlEnableFramebuffer(0);
-        rlViewport(0, 0, rlGetFramebufferWidth(), rlGetFramebufferHeight());
+        // Back to what the caller bound (the window, or the GUI's render texture), with the debug view drawn there first.
+        if (debugOn_) DrawDebug(caller); // after the timed spans: the debug view is never timed
+        sun169::debug::RestoreCaller(caller);
         rlActiveTextureSlot(0);
     }
 
     const FrameStats& Stats() const noexcept override { return stats_; }
+    void SetDebugView(bool on) override { debugOn_ = on; }
+    const char* DebugLegend() const noexcept override {
+        return "yellow-orange shows the sun table's kept casters, magenta ghosts the groups it skips, and green or orange "
+               "objects were answered from the cache or worked out fresh; the inset is the sun's shadow map.";
+    }
 
     CombinedParts175 Parts() const noexcept {
         CombinedParts175 p;
@@ -462,6 +474,56 @@ public:
 
 private:
     static double Sum(double a, double b) noexcept { return a < 0.0 || b < 0.0 ? -1.0 : a + b; }
+
+    /// The cache's colour of object \p k: green when answered from the cache, orange when the network ran this frame.
+    std::array<float, 4> CacheColour(std::uint32_t k, bool wire) const {
+        const bool miss = cache_.DecisionOf(k).miss;
+        const std::array<float, 3> base = miss ? std::array<float, 3>{ 1.00f, 0.55f, 0.10f } : std::array<float, 3>{ 0.20f, 0.90f, 0.35f };
+        return { base[0], base[1], base[2], wire ? 0.95f : (miss ? 0.42f : 0.30f) };
+    }
+
+    /// DEBUG VIEW: the sun table's casters of the camera's kept objects (warm and ghosts), the cache's tint of those objects,
+    /// the sun's arrow from the scene's centre, the label of the object nearest the centre, and the sun's map as an inset.
+    void DrawDebug(const sun169::debug::CallerState& caller) {
+        if (!cache_.Loaded()) return;
+        if (!casterDebug_.Loaded() && !casterDebug_.Load(sun_)) return;
+        const std::vector<std::uint32_t>& kept = cache_.Kept();
+        // The cache's tint first (per object, its wire edges are dense), the sun's casters on top (per group).
+        (void)cache_.DrawDebugLists([this](std::uint32_t k, bool wire) { return CacheColour(k, wire); });
+        casterDebug_.Draw(sun_, kept, viewProj_);
+
+        const Vector3 lo = sun_.SceneLo(), hi = sun_.SceneHi();
+        const Vector3 centre{ 0.5f * (lo.x + hi.x), 0.5f * (lo.y + hi.y), 0.5f * (lo.z + hi.z) };
+        const float extent = std::max({ hi.x - lo.x, hi.y - lo.y, hi.z - lo.z });
+        sun169::debug::DrawDirectionArrow(centre, sun_.TowardsSun(), 0.6f * extent, viewProj_, "sun");
+
+        const std::string label = "sun's shadow map: " + std::to_string(sun_.CasterStats().casterGroups) +
+                                  " casters kept of " + std::to_string(sun_.BaselineStats().casterGroups);
+        inset_.Draw(sun_.DepthTexture(), caller, label, 0.0f, 1.0f);
+
+        // The label last, so the inset does not cover it.
+        worldRigs_.clear();
+        for (const std::uint32_t id : kept) {
+            const Matrix& m = sun_.Objects()[id].model;
+            worldRigs_.push_back(Vector3{ m.m12, m.m13, m.m14 });
+        }
+        std::size_t pick = 0;
+        Vector2 at{};
+        if (NearestToCentre168(viewProj_, worldRigs_, pick) && ScreenOfWorld168(viewProj_, worldRigs_[pick], at)) {
+            const std::uint32_t id = kept[pick];
+            const scene::SceneObject& o = sun_.Objects()[id];
+            const std::size_t row = static_cast<std::size_t>(o.mesh) * sun169::kOctaCells + sun_.CellOfObject()[id];
+            const std::string text = "this object: casts " + std::to_string(sun_.Rows().rowGroups[row]) + " of " +
+                                     std::to_string(sun_.Scene()->meshes[o.mesh].groupCount) + " groups; camera: " +
+                                     (cache_.DecisionOf(id).miss ? std::string("cache miss, network ran") : std::string("cache hit"));
+            DrawDebugLabel168(at, text);
+        }
+    }
+
+    sun169::debug::CasterDebug casterDebug_;
+    sun169::debug::Inset inset_;
+    bool debugOn_ = false; ///< G: the debug view (SetDebugView)
+    std::vector<Vector3> worldRigs_;
 
     /// The ground in the camera pass, with the given sun map.
     void DrawGround(unsigned sunTex, const Matrix& vp, const Matrix& sunVp) {
