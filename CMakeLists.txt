@@ -323,6 +323,8 @@ file(GLOB_RECURSE NOSP_CORE_SOURCES CONFIGURE_DEPENDS
     "${CMAKE_CURRENT_SOURCE_DIR}/src/neural/*.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/src/render/*.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/src/benchmark/*.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/src/scene/*.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/src/features/*.cpp"
 )
 
 # Every entry point living under a core-glob directory, listed explicitly
@@ -3081,6 +3083,24 @@ if(NOSP_BUILD_TESTS AND EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/tests/render/test_in
     add_executable(nosp_instanced_100k_backends_tests tests/render/test_instanced_100k_backends.cpp)
     target_link_libraries(nosp_instanced_100k_backends_tests PRIVATE nosp_core)
     add_test(NAME instanced_100k_backends COMMAND nosp_instanced_100k_backends_tests)
+endif()
+
+# -----------------------------------------------------------------------------
+# Runnable winners, step 2 (plan_app_runnable_winners.md): the scene winners' scene, the engine port of
+# idea 79's group builder checked against idea 79's original source (compiled into THIS test only, read
+# only; the engine never depends on playground/), and the plain pipeline's frustum vs idea 171's.
+# -----------------------------------------------------------------------------
+set(_nosp_x79_src "${CMAKE_CURRENT_SOURCE_DIR}/playground/79_view_culled_imposter_buckets/cpp/src")
+if(NOSP_BUILD_TESTS AND EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/tests/scene/test_winner_scene.cpp"
+   AND EXISTS "${_nosp_x79_src}/x79_groups.cpp")
+    add_executable(nosp_winner_scene_tests
+        tests/scene/test_winner_scene.cpp
+        ${_nosp_x79_src}/x79_topology.cpp
+        ${_nosp_x79_src}/x79_groups.cpp
+    )
+    target_include_directories(nosp_winner_scene_tests PRIVATE ${_nosp_x79_src})
+    target_link_libraries(nosp_winner_scene_tests PRIVATE nosp_core)
+    add_test(NAME winner_scene COMMAND nosp_winner_scene_tests)
 endif()
 
 # -----------------------------------------------------------------------------

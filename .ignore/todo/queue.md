@@ -11,7 +11,7 @@ will happen. The marker `[->current<-]` shows where the session is. Updated at e
 Status: `[ ]` waiting, `[~]` running, `[x]` done, `[!]` stopped, `(todo: ...)` = the todo.md id; `(todo: pending)` = the
 todo.md entry is still to be written at the next pause.
 
-Last update: 2026-11-21 09:24 by the machine's clock (step 1 done (item 233); 10 ideas-book writers running; next: step 2, the scene.)
+Last update: 2026-11-21 09:39 by the machine's clock (step 2 done (item 234); ideas-book writers finishing; next: step 2b, the GUI.)
 
 ## 1. Running now
 
@@ -72,8 +72,8 @@ Last update: 2026-11-21 09:24 by the machine's clock (step 1 done (item 233); 10
 ### PHASE 2026-11-21: runnable winners in the app (item 230)
 - [x] plan approved 08:34 (item 231) (todo: app-runnable-winners)
 - [x] step 1 DONE 09:24: engine OpenGL 4.3 + GL helpers; suite 401/403 (item 233) (todo: winners-s1-gl43)
-- [~] **[->current<-]** step 2: scene (nine meshes, groups, layout, camera paths) + plain pipeline; pictures (todo: winners-s2-scene)
-- [ ] step 2b: GUI with raygui: entry menu -> scene options -> loading screen -> running scene, Esc back (item 232) (todo: winners-s2b-gui)
+- [x] step 2 DONE 09:39: the winners' scene + plain pipeline, groups identical to idea 79's (item 234) (todo: winners-s2-scene)
+- [~] **[->current<-]** step 2b: GUI with raygui: entry menu -> scene options -> loading screen -> running scene, Esc back (item 232) (todo: winners-s2b-gui)
 - [ ] step 3: 168 stored tables + side-by-side panel (todo: winners-s3-168)
 - [ ] step 4: 171 visibility caches (todo: winners-s4-171)
 - [ ] step 5: 169 sun shadow table + shading (todo: winners-s5-169)

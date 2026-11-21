@@ -49,8 +49,8 @@
   - [ ] **tex-book-check** main session: spot-check numbers against sources, compile main.tex, read the PDF pages, commit (queue line by the same id)
 - [ ] 🔥 **HIGH PRIORITY** 🆕 **app-runnable-winners** (owner, 2026-11-21 08:24, item 230; NEW PHASE): port the winning ideas into the engine as runnable features of `nosp_app`; playground/ and winning_ideas/ untouched. First batch: scene winners 171 (visibility caches), 168 (stored tables), 169 (sun shadow table), 174 (GPU bins, pays in large scenes), 175 (171+169 combined). Each shown beside its baseline (plain per-object frustum culling) live on the same scene; pictures checked. Plan first, owner's OK, then build.
   - [x] **winners-s1-gl43** (DONE 2026-11-21 09:24, item 233) engine OpenGL 4.3 + GL plumbing in src/render/gl; full suite (plan_app_runnable_winners.md; queue line by the same id)
-  - [ ] [currently being worked on , avoid edits ] **winners-s2-scene** scene (nine meshes, groups, layout, camera paths) + plain pipeline; pictures (plan_app_runnable_winners.md; queue line by the same id)
-  - [ ] **winners-s2b-gui** GUI with raygui: entry menu -> scene options -> loading screen -> running scene, Esc back (item 232) (plan_app_runnable_winners.md; queue line by the same id)
+  - [x] **winners-s2-scene** (DONE 2026-11-21 09:39, item 234) scene (nine meshes, groups, layout, camera paths) + plain pipeline; pictures (plan_app_runnable_winners.md; queue line by the same id)
+  - [ ] [currently being worked on , avoid edits ] **winners-s2b-gui** GUI with raygui: entry menu -> scene options -> loading screen -> running scene, Esc back (item 232) (plan_app_runnable_winners.md; queue line by the same id)
   - [ ] **winners-s3-168** 168 stored tables + side-by-side panel (plan_app_runnable_winners.md; queue line by the same id)
   - [ ] **winners-s4-171** 171 visibility caches (plan_app_runnable_winners.md; queue line by the same id)
   - [ ] **winners-s5-169** 169 sun shadow table + shading (plan_app_runnable_winners.md; queue line by the same id)
