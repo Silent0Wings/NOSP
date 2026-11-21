@@ -608,6 +608,7 @@ public:
         stats_.objectsTotal = 1;
         stats_.trianglesDrawn = scene_.centred.size();
         baseline_ = FrameStats{};
+        trace_ = std::getenv("NOSP_NODEWISE_TRACE") != nullptr;
         loaded_ = true;
 
         if (const char* check = std::getenv("NOSP_NODEWISE_CHECK"); check != nullptr && mode_ == NodeWiseMode::Node09) {
@@ -682,6 +683,7 @@ public:
             boxes_.push_back(BoxDraw{ node.bounds, node.depth });
             if (!parent[r]) ++leaves;
         }
+        if (trace_) std::printf("[NOSP] %s counted: model %.0f, baseline %.0f, ratio %.4f, leaves %zu\n", Id(), static_cast<double>(modelCost), static_cast<double>(baseCost), baseCost > 0.0f ? static_cast<double>(modelCost / baseCost) : 0.0, leaves);
         stats_.objectsKept = 1;
         stats_.objectsTotal = 1;
         stats_.groupsDrawn = leaves;
@@ -782,6 +784,7 @@ private:
     int vertexCount_ = 0;
     int vpLoc_ = -1, eyeLoc_ = -1;
     bool loaded_ = false;
+    bool trace_ = false; ///< NOSP_NODEWISE_TRACE: print each frame's counted costs (not a result)
 };
 
 // ---- the same-answers check against winner 09's recorded per-view costs ---------------------------------------------
