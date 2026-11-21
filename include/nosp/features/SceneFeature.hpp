@@ -91,7 +91,7 @@ struct FeatureInfo {
 [[nodiscard]] std::unique_ptr<SceneFeature> MakeCombined175();        // Feature175Combined.cpp
 [[nodiscard]] std::unique_ptr<SceneFeature> MakeGpuBins174();         // Feature174GpuBins.cpp
 
-/// A placeholder for a winner whose step is not built yet: Load fails with "not built yet (step N)".
+/// A "not built yet" entry for a winner whose step is not built yet: Load fails with "not built yet (step N)".
 [[nodiscard]] std::unique_ptr<SceneFeature> MakeNotBuiltFeature(const char* id, const char* title, const char* step);
 
 } // namespace nosp::features

@@ -11,7 +11,7 @@ will happen. The marker `[->current<-]` shows where the session is. Updated at e
 Status: `[ ]` waiting, `[~]` running, `[x]` done, `[!]` stopped, `(todo: ...)` = the todo.md id; `(todo: pending)` = the
 todo.md entry is still to be written at the next pause.
 
-Last update: 2026-11-21 11:29 by the machine's clock (the five scene winners run in the app with the GUI (item 236); nothing running.)
+Last update: 2026-11-21 13:13 by the machine's clock (full suite 401/404 after the runnable winners (item 237); nothing running.)
 
 ## 1. Running now
 
