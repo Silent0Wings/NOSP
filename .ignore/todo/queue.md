@@ -11,7 +11,7 @@ will happen. The marker `[->current<-]` shows where the session is. Updated at e
 Status: `[ ]` waiting, `[~]` running, `[x]` done, `[!]` stopped, `(todo: ...)` = the todo.md id; `(todo: pending)` = the
 todo.md entry is still to be written at the next pause.
 
-Last update: 2026-11-21 08:24 by the machine's clock (step ended: NEW PHASE set by the owner, runnable winners in the app (item 230); nothing running.)
+Last update: 2026-11-21 08:34 by the machine's clock (step ended: the runnable-winners plan approved (item 231); NOW: step 1, OpenGL 4.3 + GL plumbing.)
 
 ## 1. Running now
 
@@ -65,12 +65,20 @@ Last update: 2026-11-21 08:24 by the machine's clock (step ended: NEW PHASE set 
 - [x] 175 FULL RUN 21:21-22:12 (50.8 min; estimate 75): PASS 2/2, valid, CLEAN, GRADUATED (item 219)
 - [x] page for winner 175 DONE 22:24 (item 221)
 - [x] collector test mesh paths DONE 22:42 (item 222)
-- **[->current<-]** GOAL DONE 23:07. Nothing running. The owner's two hands-on items are parked on `.ignore/todo/owner_checklist.md`. Known: idea 58's test fails on winner 56's 'older code' mark (owner: leave it, 58 at rest).
+- GOAL DONE 23:07. Nothing running. The owner's two hands-on items are parked on `.ignore/todo/owner_checklist.md`. Known: idea 58's test fails on winner 56's 'older code' mark (owner: leave it, 58 at rest).
 - [x] DONE 06:19: screenshot check built into the run queue (item 228) (todo: screenshots-every-run)
 - [x] DONE 06:46: real meshes in the demo app; RenderDoc re-done on the real scene, pictures checked (item 229) (todo: app-real-meshes)
 - [x] CLOSED 08:24: scene tools save their own frames, superseded (item 230) (todo: tools-save-own-frames)
 ### PHASE 2026-11-21: runnable winners in the app (item 230)
-- [ ] NEXT: plan the first batch (scene winners 171, 168, 169, 174, 175 ported into the engine, beside the baseline) for the owner's OK (todo: app-runnable-winners)
+- [x] plan approved 08:34 (item 231) (todo: app-runnable-winners)
+- [~] **[->current<-]** step 1: engine OpenGL 4.3 + GL plumbing in src/render/gl; full suite (todo: app-runnable-winners)
+- [ ] step 2: scene (nine meshes, groups, layout, camera paths) + plain pipeline; pictures
+- [ ] step 3: 168 stored tables + side-by-side panel
+- [ ] step 4: 171 visibility caches
+- [ ] step 5: 169 sun shadow table + shading
+- [ ] step 6: 175 combined
+- [ ] step 7: 174 GPU bins
+- [ ] step 8: record, todo/queue ticked
 - WAITS FOR OWNER: the snapshot review sitting (his hands-on item; parked on `.ignore/todo/owner_checklist.md`, item 224)
 - [x] RenderDoc checklist DONE 2026-11-21 05:49 (item 226); the in-app hook fix waits for the owner's OK (todo: renderdoc-hook-api-table)
 - AT REST: idea 58's test `cwc_flow_py` fails on winner 56's 'older code' mark; owner: "Leave it, 58 is at rest" (item 223); a known failure of the full suite, not of the goal's closing checks
