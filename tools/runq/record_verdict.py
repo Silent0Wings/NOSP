@@ -666,10 +666,21 @@ def main(argv: Optional[List[str]] = None) -> int:
     ap.add_argument("--dry-run", action="store_true", help="print the entries, write nothing")
     ap.add_argument("--mode", default="full", choices=["full", "quick"])
     ap.add_argument("--no-docs", action="store_true", help="do not run tools/docs/build_ideas_docs.py")
+    ap.add_argument("--no-pictures-reason", metavar="WHY",
+                    help="main session only: record despite unchecked or missing run pictures; written into pictures.json")
     ap.add_argument("--repo", type=Path, default=REPO)
     ap.add_argument("--handoff", type=Path, action="append", help="handoff folder (repeatable; default: both copies)")
     a = ap.parse_args(argv)
     idea = Path(a.idea).name
+    if not a.dry_run:
+        # owner rule 2026-11-21: a result whose pictures were not checked is not accepted (pictures.py)
+        import pictures
+        g = pictures.gate(a.repo, idea, a.mode, a.no_pictures_reason)
+        print(g.text)
+        if not g.ok:
+            return 4
+        if g.override_used:
+            pictures.record_override(a.repo, idea, a.mode, a.no_pictures_reason)
     try:
         results, run, item = record(a.repo, idea, a.mode, a.handoff, a.dry_run)
     except FileNotFoundError as e:
