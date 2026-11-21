@@ -14,6 +14,8 @@ Checks, each printed as PASS / FAIL / NOTE with its evidence:
              which is NOT clean
   gate       declared by the owner: a configs/*.json "gate.declared" true, or a gate_status / gate text with
              DECLARED or declared; and no PROPOSED anywhere
+  pictures   the run's pictures.json is checked and ok (owner rule 2026-11-21; runs ended before the cut-over and
+             non-rendering ideas pass; --no-pictures-reason WHY overrides and is recorded)
   graduated  not graduated yet: no winning_ideas/<idea>, no playground GRADUATED.md, no "graduated" in the catalog
 
 Output ends with CLEAN, or with NOT CLEAN: park for the owner (exit 4; the FAIL lines are the reasons).
@@ -32,6 +34,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Callable, Dict, List, Optional
 
+import pictures
 from reported_arms import decide, read_reported_arms, sibling_notes, validate
 
 REPO = Path(__file__).resolve().parents[2]
@@ -45,6 +48,7 @@ class Check:
     ok: bool
     evidence: str
     note: bool = False      # printed as NOTE (a pass that the owner should see)
+    override: bool = False  # passed only by --no-pictures-reason
 
     def line(self) -> str:
         level = "NOTE" if (self.ok and self.note) else ("PASS" if self.ok else "FAIL")
@@ -165,7 +169,14 @@ def check_graduated(repo: Path, idea: str) -> Check:
     return Check("graduated", True, "not graduated yet")
 
 
-def evaluate(repo: Path, idea: str, integrity: Callable[[Path, str], str] = integrity_summary) -> List[Check]:
+def check_pictures(repo: Path, idea: str, override: Optional[str]) -> Check:
+    """The owner's screenshot rule (2026-11-21): the full run's pictures are checked and ok (tools/runq/pictures.py)."""
+    g = pictures.gate(repo, idea, "full", override)
+    return Check("pictures", g.ok, g.text, note=g.override_used, override=g.override_used)
+
+
+def evaluate(repo: Path, idea: str, integrity: Callable[[Path, str], str] = integrity_summary,
+             no_pictures_reason: Optional[str] = None) -> List[Check]:
     idea_dir = repo / "playground" / idea
     if not idea_dir.is_dir():
         raise OSError(f"no such playground folder: {idea_dir}")
@@ -187,6 +198,7 @@ def evaluate(repo: Path, idea: str, integrity: Callable[[Path, str], str] = inte
         check_arms(run, repo, verdict),
         gate_declared(configs, verdict),
         check_graduated(repo, idea),
+        check_pictures(repo, idea, no_pictures_reason),
     ]
 
 
@@ -211,11 +223,13 @@ def main(argv: Optional[List[str]] = None, repo: Path = REPO,
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("idea", help="idea folder name, e.g. 157_grid_classifier_offset_bins")
     ap.add_argument("--apply", action="store_true", help="graduate when every check is clean (otherwise write nothing)")
+    ap.add_argument("--no-pictures-reason", metavar="WHY",
+                    help="main session only: graduate although the run pictures are unchecked; written into pictures.json")
     ap.add_argument("--repo", type=Path, default=repo)
     a = ap.parse_args(argv)
     idea = Path(a.idea).name
     try:
-        checks = evaluate(a.repo, idea, integrity)
+        checks = evaluate(a.repo, idea, integrity, a.no_pictures_reason)
     except (OSError, ValueError) as e:
         print(f"graduate_if_clean: {e}")
         return 2
@@ -227,6 +241,8 @@ def main(argv: Optional[List[str]] = None, repo: Path = REPO,
     if not a.apply:
         print("CLEAN (not applied: run with --apply to graduate)")
         return 0
+    if any(c.override for c in checks):
+        pictures.record_override(a.repo, idea, "full", a.no_pictures_reason)
     verdict = load_json(a.repo / "playground" / "_output" / idea / "full" / "verdict.json") or {}
     evidence = one_line(f"full run {verdict.get('verdict')} {verdict.get('passed')}/{verdict.get('total')}: "
                         f"{verdict.get('detail')}")

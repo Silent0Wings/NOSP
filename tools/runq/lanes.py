@@ -43,6 +43,11 @@ Measured-window guards (owner, 2026-11-18):
     After a full-run PASS, graduate_if_clean.py <idea> is checked and logged (`GRADUATE CHECK <idea>: clean` or
     `not clean: <reasons>`); --auto-graduate lets it apply a clean one. The default applies nothing.
 
+Pictures (owner rule 2026-11-21, tools/runq/pictures.py): after the window of every quick and full run of a rendering
+idea, an untimed pass takes pictures of its tool (window grab, else RenderDoc back buffer, else none with a reason) and
+logs `PICTURES <idea> <mode>: N taken, unchecked` plus the PNG paths. The main session opens them and runs
+`pictures.py confirm`; record_verdict.py and graduate_if_clean.py refuse until then. --no-pictures turns the pass off.
+
 Run limits (PLAYGROUND_RULES sections 16 and 17): a full run is estimated at most --max-full-min (180) minutes and
 the estimate is known before it starts, else it is refused (REFUSE, the idea is blocked, exit 1). The estimate is the
 queue line's --estimate-min N and nothing else; the quick run's estimate file is logged as information only (ESTIMATE
@@ -73,6 +78,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Callable, Dict, Iterator, List, Optional, Tuple
 
+import pictures as PIC
 import timed_lock as TL
 
 REPO = Path(__file__).resolve().parents[2]
@@ -466,6 +472,8 @@ class Config:
     max_full_min: float = MAX_FULL_MIN
     overrun_factor: float = OVERRUN_FACTOR
     box_tick_s: float = 5.0            # how often a running box is checked (heartbeat, stall, overrun)
+    # owner rule 2026-11-21: screenshots of every run, an UNTIMED pass right after the measured window
+    pictures: bool = True
 
 
 def boxes_for(item: QueueItem, cfg: Config) -> Tuple[List[Box], List[Box]]:
@@ -658,6 +666,10 @@ class System:
                 raise
             return p.returncode
 
+    def take_pictures(self, idea: str, mode: str, cfg: Config) -> "PIC.Outcome":
+        """The untimed pictures pass of a finished run (tools/runq/pictures.py)."""
+        return PIC.capture_for_run(cfg.repo, idea, mode)
+
     def capture(self, cmd: List[str], cfg: Config) -> Tuple[int, str]:
         # PYTHONIOENCODING: the child prints emoji (todo entries); the Windows console default cp1252 crashed
         # record_verdict.py --dry-run (idea 130, 2026-11-17).
@@ -687,6 +699,7 @@ class Lanes:
         self.lines: List[str] = []
         self.hardware_invalid: List[Tuple[str, str, str]] = []   # (idea, mode, reason) for the end-of-queue SUMMARY
         self.overruns: List[Tuple[str, Optional[float]]] = []    # (idea, estimate) of full runs stopped on overrun
+        self.unchecked: List[Tuple[str, str, str]] = []          # (idea, mode, run dir) pictures the main session must open
 
     # logging --------------------------------------------------------------------------------------------------
     def log(self, msg: str) -> None:
@@ -1143,6 +1156,35 @@ class Lanes:
         if mode == "full":
             self.log(f"NOT CLEAN {idea} full: its hardware record is INVALID, so it does not graduate")
 
+    def pictures_pass(self, idea: str, mode: str) -> None:
+        """Owner rule 2026-11-21: pictures of the run just measured. Called only AFTER the window ended (the timed
+        lock is released) and while lane A is idle: it is untimed work and never runs inside a measured window."""
+        if not self.cfg.pictures:
+            return
+        if self.plan:
+            self.log(f"WOULD TAKE PICTURES {idea} {mode} (untimed, after the window, only for a rendering idea)")
+            return
+        self.event("pictures_start", idea=idea, mode=mode)
+        try:
+            out = self.sys.take_pictures(idea, mode, self.cfg)
+        except Exception as e:      # a picture failure never stops the queue; the gate then refuses the record
+            self.log(f"PICTURES {idea}: none (error: {e})")
+            return
+        finally:
+            self.event("pictures_end", idea=idea, mode=mode)
+        run_dir = self.cfg.repo / "playground" / "_output" / idea / mode
+        if not out.renders:
+            self.log(f"PICTURES {idea} {mode}: not a rendering idea ({out.rule})")
+        elif out.files:
+            self.log(f"PICTURES {idea} {out.mode}: {len(out.files)} taken, unchecked (open them, then: python "
+                     f"tools/runq/pictures.py confirm {run_dir} --note \"what was seen\")")
+            for f in out.files:
+                self.log(f"PICTURES   {f}")
+            self.unchecked.append((idea, mode, str(run_dir)))
+        else:
+            self.log(f"PICTURES {idea}: none ({out.reason or 'no reason'})")
+            self.unchecked.append((idea, mode, str(run_dir)))
+
     def graduate_check(self, idea: str) -> None:
         """After a full-run PASS: tools/runq/graduate_if_clean.py decides from the files. It applies (graduates) only
         with --auto-graduate; by default it writes nothing and only logs the outcome."""
@@ -1219,6 +1261,8 @@ class Lanes:
                 self.event("window_end", a)
                 self.log(f"WINDOW END {it.idea} {a.name}")
                 self.hardware_check(it.idea, a.kind, t_window)
+                if a.exit != OVERRUN_EXIT:
+                    self.pictures_pass(it.idea, a.kind)
                 self.last_heavy_end = self.sys.now()
                 self.cool_clock = self.last_heavy_end     # lane A cools from here; heavy lane B goes first
                 if a.kind == "full" and a.exit == OVERRUN_EXIT:
@@ -1237,6 +1281,8 @@ class Lanes:
             self.run_box(b)
         for idea, why in self.blocked.items():
             self.log(f"SUMMARY blocked {idea}: {why}")
+        for idea, mode, rundir in self.unchecked:
+            self.log(f"SUMMARY pictures unchecked {idea} {mode}: open them and run pictures.py confirm {rundir}")
         for idea, mode, why in self.hardware_invalid:
             self.log(f"SUMMARY hardware INVALID {idea} {mode}: {why}")
         for idea, est in self.overruns:
@@ -1280,6 +1326,8 @@ def main(argv: Optional[List[str]] = None) -> int:
                     help="a full run estimated over this many minutes is refused (default 180)")
     ap.add_argument("--overrun-factor", type=float, default=OVERRUN_FACTOR,
                     help="a full run is stopped at this multiple of its estimate (default 1.5)")
+    ap.add_argument("--no-pictures", action="store_true",
+                    help="skip the untimed pictures pass after each measured window (owner rule 2026-11-21: normally on)")
     ap.add_argument("--no-run-limits", action="store_true",
                     help="owner use only: no full-run estimate check, no refusal, no overrun stop (logged loudly)")
     a = ap.parse_args(argv)
@@ -1299,7 +1347,7 @@ def main(argv: Optional[List[str]] = None) -> int:
                  stable_slope_c_per_min=a.stable_slope, stable_window_s=a.stable_window_min * 60,
                  audit_pause=not a.no_audit_pause, audit_pending=a.log.parent / "AUDIT_PENDING.json",
                  allow_cpu_network=tuple(a.allow_cpu_network), auto_graduate=a.auto_graduate,
-                 run_limits=not a.no_run_limits, max_full_min=a.max_full_min, overrun_factor=a.overrun_factor)
+                 pictures=not a.no_pictures, run_limits=not a.no_run_limits, max_full_min=a.max_full_min, overrun_factor=a.overrun_factor)
     return Lanes(items, cfg, plan=a.plan).run()
 
 
