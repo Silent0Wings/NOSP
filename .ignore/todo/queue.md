@@ -11,7 +11,7 @@ will happen. The marker `[->current<-]` shows where the session is. Updated at e
 Status: `[ ]` waiting, `[~]` running, `[x]` done, `[!]` stopped, `(todo: ...)` = the todo.md id; `(todo: pending)` = the
 todo.md entry is still to be written at the next pause.
 
-Last update: 2026-11-21 08:34 by the machine's clock (step ended: the runnable-winners plan approved (item 231); NOW: step 1, OpenGL 4.3 + GL plumbing.)
+Last update: 2026-11-21 08:40 by the machine's clock (step 1 running: full build + suite on OpenGL 4.3; owner set the GUI flow (item 232).)
 
 ## 1. Running now
 
@@ -73,6 +73,7 @@ Last update: 2026-11-21 08:34 by the machine's clock (step ended: the runnable-w
 - [x] plan approved 08:34 (item 231) (todo: app-runnable-winners)
 - [~] **[->current<-]** step 1: engine OpenGL 4.3 + GL plumbing in src/render/gl; full suite (todo: app-runnable-winners)
 - [ ] step 2: scene (nine meshes, groups, layout, camera paths) + plain pipeline; pictures
+- [ ] step 2b: GUI with raygui: entry menu -> scene options -> loading screen -> running scene, Esc back (item 232)
 - [ ] step 3: 168 stored tables + side-by-side panel
 - [ ] step 4: 171 visibility caches
 - [ ] step 5: 169 sun shadow table + shading

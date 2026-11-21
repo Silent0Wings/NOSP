@@ -98,3 +98,14 @@ The heavy parts are 171 (network on the GPU) and the scene port.
    tools did).
 2. The meshes read from `playground/_output/95...` where they are (recommended), or copied into a tracked asset folder
    (126 MB in git).
+
+## Added 2026-11-21 08:40: the app is the project's GUI (owner, item 232)
+
+Owner: "this will be a gui of the project to see the wining idea in real scene scenario ? entry menu ->[picked menu] -> load scene".
+- Entry menu: plain pipeline, 168, 171, 169, 175, 174 (each with its one-line meaning), and the bunny/dragon viewer.
+- Options screen: scene size 10 / 40 / 160, camera (a recorded walk-through path or free).
+- Loading screen: what is loaded (meshes, groups, tables, networks) with a progress bar; a missing input is shown there, not a crash.
+- Running scene with the live side-by-side panel; Esc back to the menu.
+- Drawn with raygui (raylib's single-header GUI), added to external/dependency.md.
+- Order: the menu is step 2b, right after the scene and the plain pipeline; each winner (steps 3-7) is then one more menu entry.
+- The bunny viewer's start options (--scenario, --backend, --smoke) stay, for the screenshot check and tests.
