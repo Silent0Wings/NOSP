@@ -42,6 +42,22 @@ namespace fs = std::filesystem;
 // argv[0] of this test binary, set by main(); used to find nosp_datagen next to it.
 std::string g_selfPath;
 
+// Repository root, found from this source file's location (tests/spatial/<file>),
+// so data files (external/3d/bunny.obj.txt, src/...) do not depend on the current
+// directory. Empty if that guess is wrong (e.g. __FILE__ is not absolute and the
+// sources moved): callers then fall back to the old walk-up from the current directory.
+const std::string& RepoRootDir() {
+    static const std::string root = [] {
+        std::error_code ec;
+        const fs::path src = fs::absolute(fs::path(__FILE__), ec);
+        if (ec) return std::string();
+        const fs::path cand = src.parent_path().parent_path().parent_path();
+        if (nosp::render::ResolveBunnyAssetPath(cand.string()).empty()) return std::string();
+        return cand.string();
+    }();
+    return root;
+}
+
 using nosp::spatial::BatchDataCollector;
 using nosp::spatial::CollectStats;
 using nosp::spatial::DatasetFile;
@@ -616,7 +632,14 @@ void TestCliSmoke() {
     // ENTIRE command in one more pair so cmd strips only the outer pair.
     // (This is why the suite passed from the repo root — where the bare name
     // was skipped — but failed under ctest's build-dir cwd.)
-    auto shellCmd = [&](const std::string& inner) { return "\"" + inner + "\""; };
+    // The CLI finds its default mesh by walking up from its working directory, so
+    // start it in the repository root (when known): independent of where this
+    // test was started. Commands that do their own `cd` simply override it.
+    auto shellCmd = [&](const std::string& inner) {
+        const std::string cd = RepoRootDir().empty() ? std::string()
+                                                     : "cd /d " + quote(RepoRootDir()) + " && ";
+        return "\"" + cd + inner + "\"";
+    };
 
     // Happy path: --views 4 --threads 2 --out <temp> -> exit 0, schema-valid.
     const fs::path out = TempPath("nosp_bdc_t7.nospds");
@@ -715,7 +738,7 @@ void TestCliSmoke() {
     // so a temp tree holding a one-byte-flipped external/3d/bunny.obj.txt is
     // what the CLI finds first. It must refuse (exit 2) and write nothing.
     {
-        const std::string realBunny = nosp::render::ResolveBunnyAssetPath();
+        const std::string realBunny = nosp::render::ResolveBunnyAssetPath(RepoRootDir());
         CHECK(!realBunny.empty());
         if (!realBunny.empty()) {
             const fs::path root = TempPath("nosp_bdc_tampered_root");
@@ -739,7 +762,7 @@ void TestCliSmoke() {
 
     // --- cli_has_no_synthetic_path (HTP G) ------------------------------------
     {
-        const std::string src = nosp::render::ResolveAssetPath("src/spatial/DatagenMain.cpp");
+        const std::string src = nosp::render::ResolveAssetPath("src/spatial/DatagenMain.cpp", RepoRootDir());
         CHECK(!src.empty());
         const std::vector<char> bytes = ReadBytes(src);
         const std::string text(bytes.begin(), bytes.end());
@@ -756,14 +779,14 @@ void TestCliSmoke() {
 /// Empty if the asset is missing -- callers CHECK that, so a missing asset
 /// FAILS these tests rather than skipping them.
 std::vector<Triangle> LoadBunnyTriangles() {
-    const nosp::render::MeshLoadResult r = nosp::render::LoadBunnyMesh();
+    const nosp::render::MeshLoadResult r = nosp::render::LoadBunnyMesh(RepoRootDir());
     if (!r.ok) return {};
     return r.mesh.triangles;
 }
 
 DatasetGenConfig MakeBunnyConfig(const fs::path& out, std::uint32_t views) {
     DatasetGenConfig cfg = MakeConfig(out, views);
-    cfg.meshPath = nosp::render::ResolveBunnyAssetPath();
+    cfg.meshPath = nosp::render::ResolveBunnyAssetPath(RepoRootDir());
     std::string sha;
     if (!cfg.meshPath.empty()) (void)nosp::spatial::ComputeFileSha256Hex(cfg.meshPath, sha);
     cfg.meshSha256 = sha;
