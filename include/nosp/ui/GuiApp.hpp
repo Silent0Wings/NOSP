@@ -30,6 +30,7 @@ struct GuiOptions {
     std::string smokeDiagram;           ///< --gui-smoke-diagram ID: the menu opens that diagram (held 10 s), then exits 0
     bool smokeKeyD = false;             ///< --gui-smoke-key-d: the running screen opens its diagram at frame 30 (held 10 s)
     std::string smokeTab;               ///< --gui-smoke-tab KEY: the menu opens on that category, held 5 s, then exits 0
+    bool startDebugView = false;        ///< --debug-view: the running screen starts with the debug view on (G still toggles)
 };
 
 /// The bunny/dragon viewer, run from the menu in the same window. Returns when Esc is pressed: its exit code.

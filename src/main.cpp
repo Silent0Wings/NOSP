@@ -706,6 +706,7 @@ int main(int argc, char** argv) {
             options.smokeDiagram = guiSmokeDiagram;
             options.smokeTab = guiSmokeTab;
             options.smokeKeyD = guiSmokeKeyD;
+            options.startDebugView = std::any_of(argv + 1, argv + argc, [](const char* a) { return std::strcmp(a, "--debug-view") == 0; });
             nosp::ui::GuiApp app(options, glReady, glError,
                                  [&]() { return RunBunnyViewer("", "", 0, glReady, rdocHook, true); });
             rc = app.Run();
