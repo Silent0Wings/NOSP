@@ -141,7 +141,7 @@ These are observations from reading verdicts, READMEs and flow code. Nothing was
 ### Benchmark & Telemetry
 - [x] **metrics-telemetry-collector**: Google Benchmark headless suite (`src/benchmark/BenchmarkMain.cpp`, `include/nosp/benchmark/MetricsCollector.hpp`)
 - [x] **benchmark-scenario-suite**: Matrix of scenes × scales × trajectories (`include/nosp/benchmark/Scenario.hpp`, `src/benchmark/Scenario.cpp`)
-- [ ] **renderdoc-capture-validation**: In-engine RenderDoc API integration (`include/nosp/benchmark/RenderDocHook.hpp`, `src/benchmark/RenderDocHook.cpp`) (REOPENED 2026-11-04: mirror of todo.md: no capture exists, so the claim is unverified. Hook code exists)
+- [x] **renderdoc-capture-validation** (CLOSED 2026-11-20: parked on the owner's personal checklist, item 224; mirrors .ignore/todo/todo.md): In-engine RenderDoc API integration (`include/nosp/benchmark/RenderDocHook.hpp`, `src/benchmark/RenderDocHook.cpp`) (REOPENED 2026-11-04: mirror of todo.md: no capture exists, so the claim is unverified. Hook code exists)
 - [x] **performance-acceptance-gate**: Automated CI/CD gate enforcing performance thresholds (`include/nosp/benchmark/AcceptanceGate.hpp`, `src/benchmark/AcceptanceGate.cpp`)
 
 ### Raylib Engine Integration & Runtime

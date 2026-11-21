@@ -143,3 +143,5 @@ main session (no console errors, phone width); the switches and sliders were tri
 - The owner answered the last four questions (decisions item 223): `.dsh` allowed in the root lint's list; idea 58's test left as a known failure (58 is at rest, winner 56 untouched); the report exporter closed as built; the two remaining onion-claim lines of the project report corrected.
 - Closing checks pass: docs, idea graph, winners test, all 111 lints; the root tidiness lint now passes too. Full suite: one known failure (idea 58's test, by the owner's choice).
 - Waiting for the owner only: the snapshot sitting and the RenderDoc checklist, his own hands-on items.
+
+- 23:07: the owner parked the snapshot sitting and the RenderDoc checklist on his personal checklist (item 224). The goal is complete.
