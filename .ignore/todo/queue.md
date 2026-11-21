@@ -11,7 +11,7 @@ will happen. The marker `[->current<-]` shows where the session is. Updated at e
 Status: `[ ]` waiting, `[~]` running, `[x]` done, `[!]` stopped, `(todo: ...)` = the todo.md id; `(todo: pending)` = the
 todo.md entry is still to be written at the next pause.
 
-Last update: 2026-11-21 08:21 by the machine's clock (step ended: owner queued 'scene tools save their own frames' (todo: tools-save-own-frames); nothing running.)
+Last update: 2026-11-21 08:24 by the machine's clock (step ended: NEW PHASE set by the owner, runnable winners in the app (item 230); nothing running.)
 
 ## 1. Running now
 
@@ -68,7 +68,9 @@ Last update: 2026-11-21 08:21 by the machine's clock (step ended: owner queued '
 - **[->current<-]** GOAL DONE 23:07. Nothing running. The owner's two hands-on items are parked on `.ignore/todo/owner_checklist.md`. Known: idea 58's test fails on winner 56's 'older code' mark (owner: leave it, 58 at rest).
 - [x] DONE 06:19: screenshot check built into the run queue (item 228) (todo: screenshots-every-run)
 - [x] DONE 06:46: real meshes in the demo app; RenderDoc re-done on the real scene, pictures checked (item 229) (todo: app-real-meshes)
-- [ ] NEXT: scene tools save their own frames for the screenshot check: plan, owner's OK if shared code, build, pictures checked (todo: tools-save-own-frames)
+- [x] CLOSED 08:24: scene tools save their own frames, superseded (item 230) (todo: tools-save-own-frames)
+### PHASE 2026-11-21: runnable winners in the app (item 230)
+- [ ] NEXT: plan the first batch (scene winners 171, 168, 169, 174, 175 ported into the engine, beside the baseline) for the owner's OK (todo: app-runnable-winners)
 - WAITS FOR OWNER: the snapshot review sitting (his hands-on item; parked on `.ignore/todo/owner_checklist.md`, item 224)
 - [x] RenderDoc checklist DONE 2026-11-21 05:49 (item 226); the in-app hook fix waits for the owner's OK (todo: renderdoc-hook-api-table)
 - AT REST: idea 58's test `cwc_flow_py` fails on winner 56's 'older code' mark; owner: "Leave it, 58 is at rest" (item 223); a known failure of the full suite, not of the goal's closing checks
