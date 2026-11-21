@@ -11,6 +11,7 @@
 #include "nosp/render/MeshAsset.hpp"
 #include "nosp/render/gl/GlApi.hpp"
 #include "nosp/features/PlainPipeline.hpp"
+#include "nosp/features/SceneFeature.hpp"
 #include "nosp/scene/WinnerScene.hpp"
 #include "rlgl.h"
 #include <algorithm>
@@ -191,8 +192,8 @@ std::string GpuRendererName() {
 // --winners S10|S40|S160 [--path mix_1]: the real nine-mesh scene of the scene winners, drawn with
 // the plain pipeline (their obj_frustum baseline). The camera follows the recorded path, looping;
 // [C] toggles a free camera. plan_app_runnable_winners.md step 2 (the menu is step 2b).
-int RunWinners(const std::string& sceneName, const std::string& pathName, int smokeFrames, bool glReady,
-               const std::string& glError) {
+int RunWinners(const std::string& sceneName, const std::string& pathName, const std::string& featureId, int smokeFrames,
+               bool glReady, const std::string& glError) {
     if (!glReady) {
         std::fprintf(stderr, "[NOSP] --winners needs the OpenGL 4.3 helpers: %s\n", glError.c_str());
         return 5;
@@ -221,9 +222,19 @@ int RunWinners(const std::string& sceneName, const std::string& pathName, int sm
                     m.grouped.TriangleCount(), m.groupCount, m.loadMs);
     }
     const auto u0 = std::chrono::steady_clock::now();
-    nosp::features::PlainPipeline plain;
-    if (!plain.Load(scene, error)) {
-        std::fprintf(stderr, "[NOSP] plain pipeline: %s\n", error.c_str());
+    // --feature ID: the runnable winner to draw (plain = the baseline); see SceneFeature.hpp.
+    std::unique_ptr<nosp::features::SceneFeature> feature = nosp::features::MakeFeature(featureId);
+    if (!feature) {
+        std::fprintf(stderr, "[NOSP] unknown --feature %s; known:", featureId.c_str());
+        for (const auto& f : nosp::features::FeatureList()) std::fprintf(stderr, " %s", f.id.c_str());
+        std::fprintf(stderr, "\n");
+        return 2;
+    }
+    const auto progress = [](std::string_view label, float fraction) {
+        std::printf("[NOSP] loading: %.*s (%.0f %%)\n", static_cast<int>(label.size()), label.data(), fraction * 100.0f);
+    };
+    if (!feature->Load(scene, error, progress)) {
+        std::fprintf(stderr, "[NOSP] %s: %s\n", feature->Title(), error.c_str());
         return 4;
     }
     const double uploadMs = std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - u0).count();
@@ -246,17 +257,17 @@ int RunWinners(const std::string& sceneName, const std::string& pathName, int sm
         }
         const float aspect = static_cast<float>(GetScreenWidth()) / static_cast<float>(std::max(1, GetScreenHeight()));
 
-        plain.Decide(camera, aspect);
+        feature->Decide(camera, aspect);
         BeginDrawing();
         ClearBackground(Color{ 18, 20, 24, 255 });
-        plain.Submit();
+        feature->Submit();
 
-        const auto& st = plain.Stats();
+        const auto& st = feature->Stats();
         DrawRectangle(20, 20, 600, 200, Color{ 28, 32, 40, 230 });
         DrawRectangleLines(20, 20, 600, 200, Color{ 60, 68, 85, 255 });
         DrawText(TextFormat("Scene %s (scene winners' nine meshes) | path %s", sceneName.c_str(), pathName.c_str()), 35,
                  32, 16, RAYWHITE);
-        DrawText(TextFormat("Pipeline: %s", nosp::features::PlainPipeline::Name()), 35, 56, 14, ORANGE);
+        DrawText(TextFormat("Pipeline: %s | %s", feature->Title(), feature->Limit()), 35, 56, 14, ORANGE);
         DrawText(TextFormat("Objects kept: %zu of %zu | groups drawn: %zu", st.objectsKept, st.objectsTotal,
                             st.groupsDrawn), 35, 78, 14, WHITE);
         DrawText(TextFormat("Triangles drawn: %llu of %zu", static_cast<unsigned long long>(st.trianglesDrawn),
@@ -272,13 +283,13 @@ int RunWinners(const std::string& sceneName, const std::string& pathName, int sm
         if (smokeFrames > 0 && ++frame >= smokeFrames) break;
     }
     if (smokeFrames > 0) {
-        const auto& st = plain.Stats();
-        std::printf("[NOSP] smoke: winners scene %s, path %s, last frame kept %zu of %zu objects, %zu groups, %llu "
-                    "triangles, decide %.1f us, GPU %.0f us\n", sceneName.c_str(), pathName.c_str(), st.objectsKept,
+        const auto& st = feature->Stats();
+        std::printf("[NOSP] smoke: winners scene %s, feature %s, path %s, last frame kept %zu of %zu objects, %zu groups, %llu "
+                    "triangles, decide %.1f us, GPU %.0f us\n", sceneName.c_str(), feature->Id(), pathName.c_str(), st.objectsKept,
                     st.objectsTotal, st.groupsDrawn, static_cast<unsigned long long>(st.trianglesDrawn), st.decideUs,
                     st.gpuUs);
     }
-    plain.Unload();
+    feature->Unload();
     return 0;
 }
 } // namespace
@@ -291,12 +302,14 @@ int main(int argc, char** argv) {
     std::string backendName; // --backend NAME: start on this registry backend (default: the first)
     std::string winnersScene; // --winners S10|S40|S160: the scene winners' scene, plain pipeline
     std::string winnersPath = "mix_1"; // --path NAME: its recorded camera path
+    std::string featureId = "plain"; // --feature ID: plain, 168, 171, 169, 175, 174 (SceneFeature.hpp)
     for (int i = 1; i + 1 < argc; ++i) {
         if (std::strcmp(argv[i], "--smoke") == 0) smokeFrames = std::atoi(argv[i + 1]);
         if (std::strcmp(argv[i], "--scenario") == 0) sceneId = argv[i + 1];
         if (std::strcmp(argv[i], "--backend") == 0) backendName = argv[i + 1];
         if (std::strcmp(argv[i], "--winners") == 0) winnersScene = argv[i + 1];
         if (std::strcmp(argv[i], "--path") == 0) winnersPath = argv[i + 1];
+        if (std::strcmp(argv[i], "--feature") == 0) featureId = argv[i + 1];
     }
 
     constexpr int screenWidth = 1280;
@@ -326,7 +339,7 @@ int main(int argc, char** argv) {
     }
 
     if (!winnersScene.empty()) {
-        const int rc = RunWinners(winnersScene, winnersPath, smokeFrames, glReady, glError);
+        const int rc = RunWinners(winnersScene, winnersPath, featureId, smokeFrames, glReady, glError);
         rdocHook.Shutdown();
         CloseWindow();
         if (rc == 0 && smokeFrames > 0) std::printf("SMOKE OK\n");
