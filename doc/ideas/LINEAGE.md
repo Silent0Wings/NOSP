@@ -555,10 +555,10 @@ graph LR
 
 | class | failed ideas |
 |---|---:|
-| idea | 13 |
+| idea | 14 |
 | model | 5 |
 | implementation | 3 |
-| measurement | 4 |
+| measurement | 3 |
 | gate_rule | 1 |
 | invalid | 0 |
 | unclassified | 76 |
