@@ -3,8 +3,8 @@
 // One frame, in two passes that share the GL context (idea 175's comb_a, as the winner's frame):
 //   1. the sun's shadow pass: 169's caster table (sun169::SunShadowPass, seed 1337's sun) draws each object's row of
 //      casters into the 4096 sun map (depth only);
-//   2. the camera pass: 171's visibility cache (ShadedCache175, a copy of 171's cache with the shaded draw) draws the
-//      parts its cache keeps for each object, shaded with the sun map: diffuse 0.15 + 0.85 * lambert * lit, one
+//   2. the camera pass: 171's visibility cache (VisibilityCache171, drawn with this file's shaded program through
+//      SubmitWith) draws the parts its cache keeps for each object, shaded with the sun map: diffuse 0.15 + 0.85 * lambert * lit, one
 //      sampler2DShadow lookup, constant bias 0.0010 (untuned, the same for every arm).
 // A ground plane under the scene receives the shadows (as 169's ground; it casts nothing) in both frames.
 //
@@ -20,8 +20,8 @@
 
 #include "nosp/features/Combined175.hpp"
 #include "nosp/features/PlainPipeline.hpp"
-#include "nosp/features/ShadedCache175.hpp"
 #include "nosp/features/SunShadow169.hpp"
+#include "nosp/features/VisibilityCache171.hpp"
 #include "nosp/render/FrustumExtractor.hpp"
 #include "nosp/render/gl/GlApi.hpp"
 #include "raymath.h"
@@ -38,7 +38,7 @@ namespace {
 constexpr int kInstanceFloats = 20; ///< the sun pass's instance record: model (16) and tint (4), as 169's buffer
 
 // The shadow lookup and shading of the winner's shade program (misc.glsl SHADE_FRAG), shared by the baseline's camera
-// pass. The cache's camera pass has the same fragment in ShadedCache175.cpp.
+// pass. The cache's camera pass draws with the same shading (kCacheVertex / kCacheFragment below).
 constexpr const char* kShadeFragment = R"(#version 430
 in vec3 vWorld;
 in vec4 vSun;
@@ -93,6 +93,42 @@ constexpr const char* kDepthFragment = R"(#version 430
 void main() {
 }
 )";
+
+// The camera pass's draw of the cache's kept lists (the winner's shade program, misc.glsl SHADE_VERT / SHADE_FRAG): the
+// model as a uniform, one lookup into the sun map (sampler2DShadow, constant bias), diffuse 0.15 + 0.85 * lambert * lit.
+constexpr const char* kCacheVertex = R"GLSL(#version 430
+layout(location = 0) in vec3 aPos;
+uniform mat4 uVp;
+uniform mat4 uModel;
+uniform mat4 uSunVp;
+out vec3 vWorld;
+out vec4 vSun;
+void main() {
+    vec4 w = uModel * vec4(aPos, 1.0);
+    vWorld = w.xyz;
+    vSun = uSunVp * w;
+    gl_Position = uVp * w;
+}
+)GLSL";
+
+constexpr const char* kCacheFragment = R"GLSL(#version 430
+in vec3 vWorld;
+in vec4 vSun;
+uniform sampler2DShadow uSunMap;
+uniform vec3 uSunDir;   // unit, towards the sun
+uniform float uBias;    // constant depth bias, depth-buffer units
+out vec4 fragColor;
+void main() {
+    vec3 n = normalize(cross(dFdx(vWorld), dFdy(vWorld)));
+    float lit = 1.0;
+    vec3 p = vSun.xyz / vSun.w * 0.5 + 0.5;
+    // Outside the sun map nothing shadows the point.
+    if (all(greaterThanEqual(p.xy, vec2(0.0))) && all(lessThanEqual(p.xy, vec2(1.0))))
+        lit = texture(uSunMap, vec3(p.xy, p.z - uBias));
+    float lambert = abs(dot(n, uSunDir));
+    fragColor = vec4(vec3(0.15 + 0.85 * lambert * lit), 1.0);
+}
+)GLSL";
 
 // The ground: a horizontal quad under the scene. Same light and the same shadow lookup; its normal is up.
 constexpr const char* kGroundVertex = R"(#version 430
@@ -183,13 +219,20 @@ public:
         baseDepthProgram_ = rlLoadShaderProgram(kBaseDepthVertex, kDepthFragment);
         baseProgram_ = rlLoadShaderProgram(kBaseVertex, kShadeFragment);
         groundProgram_ = rlLoadShaderProgram(kGroundVertex, kGroundFragment);
-        for (const unsigned program : { baseDepthProgram_, baseProgram_, groundProgram_ }) {
+        cacheProgram_ = rlLoadShaderProgram(kCacheVertex, kCacheFragment);
+        for (const unsigned program : { baseDepthProgram_, baseProgram_, groundProgram_, cacheProgram_ }) {
             if (program == 0 || program == rlGetShaderIdDefault()) {
                 error = "a shader of feature 175 failed to build (see the log above)";
                 Unload();
                 return false;
             }
         }
+        cacheVp_ = rlGetLocationUniform(cacheProgram_, "uVp");
+        cacheModel_ = rlGetLocationUniform(cacheProgram_, "uModel");
+        cacheSunVp_ = rlGetLocationUniform(cacheProgram_, "uSunVp");
+        cacheSunDir_ = rlGetLocationUniform(cacheProgram_, "uSunDir");
+        cacheBias_ = rlGetLocationUniform(cacheProgram_, "uBias");
+        cacheSunMap_ = rlGetLocationUniform(cacheProgram_, "uSunMap");
         baseDepthSunVp_ = rlGetLocationUniform(baseDepthProgram_, "uSunVp");
         baseVp_ = rlGetLocationUniform(baseProgram_, "uVp");
         baseSunVp_ = rlGetLocationUniform(baseProgram_, "uSunVp");
@@ -203,7 +246,8 @@ public:
         groundSunMap_ = rlGetLocationUniform(groundProgram_, "uSunMap");
         // The sun maps are sampled from texture unit 1 (unit 0 stays free for raylib).
         const int unit = 1;
-        for (const auto& [program, loc] : { std::pair{ baseProgram_, baseSunMap_ }, std::pair{ groundProgram_, groundSunMap_ } }) {
+        for (const auto& [program, loc] : { std::pair{ baseProgram_, baseSunMap_ }, std::pair{ groundProgram_, groundSunMap_ },
+                                            std::pair{ cacheProgram_, cacheSunMap_ } }) {
             rlEnableShader(program);
             rlSetUniform(loc, &unit, RL_SHADER_UNIFORM_INT, 1);
         }
@@ -272,7 +316,7 @@ public:
     void Unload() override {
         cache_.Unload();
         sun_.Unload();
-        for (const unsigned program : { baseDepthProgram_, baseProgram_, groundProgram_ }) {
+        for (const unsigned program : { baseDepthProgram_, baseProgram_, groundProgram_, cacheProgram_ }) {
             if (program != 0) rlUnloadShaderProgram(program);
         }
         if (baseShadowCommands_ != 0) rlUnloadShaderBuffer(baseShadowCommands_);
@@ -284,7 +328,7 @@ public:
         if (baseColFbo_ != 0) rlUnloadFramebuffer(baseColFbo_);
         if (baseColTex_ != 0) rlUnloadTexture(baseColTex_);
         if (baseDepthTex_ != 0) rlUnloadTexture(baseDepthTex_);
-        baseDepthProgram_ = baseProgram_ = groundProgram_ = 0;
+        baseDepthProgram_ = baseProgram_ = groundProgram_ = cacheProgram_ = 0;
         baseShadowCommands_ = baseCameraCommands_ = groundVbo_ = groundVao_ = 0;
         baseSunFbo_ = baseSunTex_ = baseColFbo_ = baseColTex_ = baseDepthTex_ = 0;
         commands_.clear();
@@ -345,15 +389,24 @@ public:
         // 2: the camera pass (ground, then the cache's kept parts), timed by its own query.
         const Matrix sunVp = sun169::ToMatrix(sun_.SunVp());
         const float bias = sun169::kShadowBias;
-        const ShadowInput input{ sun_.DepthTexture(), sunVp, sun_.TowardsSun(), bias };
+        const float sunDir[3] = { sun_.TowardsSun().x, sun_.TowardsSun().y, sun_.TowardsSun().z };
         cameraTimer_.Begin();
         rlEnableDepthTest();
         rlEnableBackfaceCulling();
         DrawGround(sun_.DepthTexture(), viewProj_, sunVp);
-        cache_.Submit(input);
+        rlActiveTextureSlot(1);
+        rlEnableTexture(sun_.DepthTexture());
+        cache_.SubmitWith(VisibilityCache171::DrawProgram{ cacheProgram_, cacheVp_, cacheModel_ }, [&] {
+            rlSetUniformMatrix(cacheSunVp_, sunVp);
+            rlSetUniform(cacheSunDir_, sunDir, RL_SHADER_UNIFORM_VEC3, 1);
+            rlSetUniform(cacheBias_, &bias, RL_SHADER_UNIFORM_FLOAT, 1);
+        });
+        rlActiveTextureSlot(1);
+        rlDisableTexture();
+        rlActiveTextureSlot(0);
         cameraTimer_.End();
-        // Untimed: the counts of this frame (reading back waits for the GPU; the panel shows them).
-        const ShadedFrameCounts counts = cache_.ReadBack();
+        // The panel's counts: a few frames back (the GPU has finished them, so the read does not stall the frame).
+        const VisibilityFrameCounts counts = cache_.ReadBackLagged();
         camGroups_ = counts.groupsDrawn;
         camTriangles_ = counts.trianglesDrawn;
         stats_.groupsDrawn = static_cast<std::size_t>(counts.groupsDrawn) + sun_.CasterStats().casterGroups;
@@ -490,7 +543,7 @@ private:
     }
 
     sun169::SunShadowPass sun_;     // the combined sun pass (169's casters), the scene's objects and the sun
-    ShadedCache175 cache_;          // the combined camera pass (171's cache, shaded)
+    VisibilityCache171 cache_;      // the combined camera pass (171's cache, drawn shaded)
     render::gl::GpuTimer cameraTimer_, baseShadowTimer_, baseCameraTimer_;
     FrameStats stats_{};
     FrameStats baseStats_{};
@@ -504,7 +557,8 @@ private:
     std::uint64_t camGroups_ = 0, camTriangles_ = 0; ///< the camera pass's parts of the last Submit (read back)
     int width_ = 0, height_ = 0;
 
-    unsigned baseDepthProgram_ = 0, baseProgram_ = 0, groundProgram_ = 0;
+    unsigned baseDepthProgram_ = 0, baseProgram_ = 0, groundProgram_ = 0, cacheProgram_ = 0;
+    int cacheVp_ = -1, cacheModel_ = -1, cacheSunVp_ = -1, cacheSunDir_ = -1, cacheBias_ = -1, cacheSunMap_ = -1;
     unsigned baseShadowCommands_ = 0, baseCameraCommands_ = 0, groundVao_ = 0, groundVbo_ = 0;
     unsigned baseSunFbo_ = 0, baseSunTex_ = 0, baseColFbo_ = 0, baseColTex_ = 0, baseDepthTex_ = 0;
     int baseDepthSunVp_ = -1, baseVp_ = -1, baseSunVp_ = -1, baseSunDir_ = -1, baseBias_ = -1, baseSunMap_ = -1;
