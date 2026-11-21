@@ -13,7 +13,7 @@ PLAYGROUND_RULES.md rule 10).
    have a safe launcher; idea 11 decides through a GateSpec that matches its gate.
 4. I2: a toy pipeline resumes unchanged stages and re-runs every stage after a
    code edit (the stale-resume fix).
-5. P1: the static set over every idea finishes in < 30 s.
+5. P1: the static set over every idea finishes in < 1.5 s per idea (owner, 2026-11-21; was < 30 s for the whole run).
 Exit 0 = all pass, 1 = any failure.
 """
 from __future__ import annotations
@@ -228,9 +228,15 @@ def perf() -> None:
     for d in integrity.ideas():
         integrity.check_idea(d, static_only=True)
     secs = time.time() - t0
-    what = f"P1: static checks over {len(integrity.ideas())} ideas in {secs:.1f} s (< 30 s)"
+    # Budget per idea (owner, 2026-11-21, decisions item 238): the old whole-run bound of 30 s was set for
+    # 17 ideas; the checker starts one describe-gate process per idea and re-reads the shared modules per idea,
+    # so the run grows with the idea count (171 ideas: about 180 s, measured). The bound now scales with the
+    # count and still catches a real slowdown of one check: 1.5 s per idea (today about 1.05 s per idea).
+    n = len(integrity.ideas())
+    budget = 1.5 * n
+    what = f"P1: static checks over {n} ideas in {secs:.1f} s ({secs / max(n, 1):.2f} s per idea; < 1.5 s per idea = {budget:.0f} s)"
     if PERF_MODE:
-        expect(secs < 30.0, what)
+        expect(secs < budget, what)
     else:
         # Under `ctest -j8` this measured 33.0 s once in 10 sweeps (2026-10-15):
         # a wall-clock bound in the correctness suite. Asserted only under --perf.
