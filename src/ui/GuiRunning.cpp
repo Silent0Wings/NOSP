@@ -154,12 +154,18 @@ void GuiApp::FrameRunning() {
     } else if (cs.gpuUs <= 0.0 || bs.gpuUs <= 0.0) {
         verdict = "GPU timing pending: the timer reads a few frames late.";
     } else {
-        const double ratio = cs.gpuUs / bs.gpuUs;
+        // Exponential average with a time constant of about 120 frames (~2 s at 60 fps).
+        constexpr double kAlpha = 1.0 / 120.0;
+        avgChosenGpuUs_ = avgChosenGpuUs_ < 0.0 ? cs.gpuUs : avgChosenGpuUs_ + kAlpha * (cs.gpuUs - avgChosenGpuUs_);
+        avgBaseGpuUs_ = avgBaseGpuUs_ < 0.0 ? bs.gpuUs : avgBaseGpuUs_ + kAlpha * (bs.gpuUs - avgBaseGpuUs_);
+        const double ratio = avgChosenGpuUs_ / avgBaseGpuUs_;
         if (ratio <= 1.0) {
-            verdict = TextFormat("Live: chosen is %.0f %% faster than %s on the GPU (not recorded)", (1.0 - ratio) * 100.0, baseName);
+            verdict = TextFormat("Live, averaged over ~2 s: chosen %.0f us vs %s %.0f us on the GPU: %.0f %% faster (not recorded)",
+                                 avgChosenGpuUs_, baseName, avgBaseGpuUs_, (1.0 - ratio) * 100.0);
             verdictColor = GREEN;
         } else {
-            verdict = TextFormat("Live: chosen is %.0f %% slower than %s on the GPU (not recorded)", (ratio - 1.0) * 100.0, baseName);
+            verdict = TextFormat("Live, averaged over ~2 s: chosen %.0f us vs %s %.0f us on the GPU: %.0f %% slower (not recorded)",
+                                 avgChosenGpuUs_, baseName, avgBaseGpuUs_, (ratio - 1.0) * 100.0);
             verdictColor = kSlower;
         }
     }

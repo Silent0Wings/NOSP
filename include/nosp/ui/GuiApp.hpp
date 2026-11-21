@@ -144,6 +144,10 @@ private:
     int targetW_ = 0;
     int targetH_ = 0;
     int runFrames_ = 0;
+    /// The live comparison averages the GPU times over the last ~2 s (120 frames at 60 fps): one frame's GPU
+    /// timer is noisy and a cache-miss frame of 171 can read several times slower than its average.
+    double avgChosenGpuUs_ = -1.0;
+    double avgBaseGpuUs_ = -1.0;
 
     // mechanism diagrams: one texture per features_ entry (id 0 when its PNG is missing)
     std::vector<Texture2D> diagrams_;

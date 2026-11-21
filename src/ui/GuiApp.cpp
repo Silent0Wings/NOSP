@@ -455,6 +455,8 @@ bool GuiApp::DrawLoadingScreen() {
 void GuiApp::EnterRunning() {
     screen_ = Screen::Running;
     runFrames_ = 0;
+    avgChosenGpuUs_ = -1.0;
+    avgBaseGpuUs_ = -1.0;
     split_ = options_.smokeSplit;
     showPlain_ = false;
 }
