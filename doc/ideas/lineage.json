@@ -2546,7 +2546,7 @@
    "backlog": [
     "gameplay-ray-skip"
    ],
-   "fail_class": "model",
+   "fail_class": "idea",
    "children": []
   },
   {
@@ -2664,6 +2664,7 @@
    "backlog": [
     "occlusion-cell-mask-one-mesh"
    ],
+   "fail_class": "idea",
    "children": [
     "126_free_view_predictive_masks",
     "147_one_mesh_table_normal_bins"
@@ -5140,13 +5141,13 @@
  "fail_class_counts": {
   "failed": 102,
   "by_class": {
-   "idea": 11,
-   "model": 6,
+   "idea": 13,
+   "model": 5,
    "implementation": 3,
    "measurement": 4,
    "gate_rule": 1,
    "invalid": 0
   },
-  "unclassified": 77
+  "unclassified": 76
  }
 }

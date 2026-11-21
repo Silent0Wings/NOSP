@@ -75,3 +75,49 @@ Notes on reading the table:
 - Todo entries were checked only for 69 (`todo.md:649`) and for this task (`todo.md:50`).
 - Idea 99: no decision item names its cause or class.
 - `.ignore/audit/gate_v2_backtest_2026-11-20.json` was read at the one row cited; its logic was not checked.
+
+## Applied 2026-11-21
+
+Owner approval: "Apply the corrections" (multiple choice, 2026-11-21). Rule: text records only. No run output (`playground/_output/`), no winner (`winning_ideas/`), no decisions file, no engine code, `tools/runq` or `playground/_shared` was edited. Nothing committed. Lint after the edits: `tests/lint` 111 passed.
+
+Note on generated text: `playground/<id>/README.md` line 7 (the "Current status" card) and `doc/ideas/lineage.json` status are rebuilt from each run's `verdict.json` by `tools/docs/build_ideas_docs.py` and `tools/docs/build_idea_lineage.py`. A hand edit to them would be overwritten, so those rows are skipped below.
+
+Per row:
+
+1. 167 verdict: skipped. The verdict is a run output; the lineage status is derived from it. Catalog `fail_class` already says invalid, and the catalog note says "VERDICT INVALID (owner_decisions item 176)".
+2. 167 README line 7: skipped. Line 7 is in the generated card (from `verdict.json`, still PASS). Line 28 already says INVALID, and the card shows the catalog note "VERDICT INVALID".
+3. 69 classifier onion cache: skipped. The correction is to decisions item 69 (the decisions file is not editable).
+4. 142 selection regret: skipped. Verdict and lineage are run-derived; the card is generated. Catalog note already says NOT VALID (item 75).
+5. 149 V2 speed: skipped. The correction is a note on decisions item 142 (decisions file).
+6. 168 item 185: skipped. The correction is in decisions item 185 (decisions file).
+7. 132 catalog note: done. "numbers unknown" replaced with the A/A misses named in the verdict; "FAIL 1/3" labelled an audit reading (item 86), not a verdict.
+8. 132 fail class: skipped. Owner's choice (keep "measurement" with harness_bug as cause, or change the class).
+9. 129 status: skipped. Catalog already says "AT REST 2026-11-18 ... after its FAIL 0/2".
+10. 129 fail class: skipped. No class set; the owner decides REITERATE or DROP first (item 130).
+11. 99 fail class: skipped. Owner to confirm the class.
+12. 89 hardware record: done. Flag added to the catalog gate note (shown in the card): hardware record of the 2026-11-11 full run INVALID (PREFLIGHT FAIL, P4 load, ran anyway); decisions have no item on this result.
+13. 47 hybrid split (decisions line 241): skipped (decisions file).
+14. 14 README results: done for `playground/14_.../README.md` line 106 only. It is marked superseded by the 2026-11-07 run (global best `tinybvh`). The winner copy (`winning_ideas/14...`) is frozen and not touched.
+15. 92 README status: done. Line 37 now gives the 2026-11-11 result (INCOMPLETE, from `verdict.json`).
+16. 95 label: skipped. Owner's choice: BLOCKED or INCOMPLETE.
+17. 103 label: skipped. Same owner choice as row 16.
+18. 115 label: skipped. Same owner choice as row 16.
+19. 115 fail class: done. "model" changed to "idea" (decisions item 80: no_headroom).
+20. 103 fail class: skipped. The decisions item says "same reason" only; owner to confirm.
+21. 121 fail class and note: done. `fail_class` "idea" added (decisions item 99: no_headroom); the superseded BLOCKED 2026-11-14 sentence removed from the gate note.
+22. 164 README status: done for `playground/164_.../README.md` line 41 and the stale "no full run" sentence after it. The winner copy is not touched.
+23. 165 README status: done for `playground/165_.../README.md` line 41.
+24. 106 gate note: done. "PROPOSED" mark replaced by the decisions reference (items 1 and 30).
+25. 108 gate note: done (items 1 and 31). "PASS, UNEARNED" kept.
+26. 111 gate note: done (items 1 and 34). "UNEARNED AS A SAVING" kept.
+27. 119 gate note: done (items 1 and 49).
+28. Cooldown interval (item 28): skipped (decisions file).
+29. Ryzen load limit: done. `.ignore/HARDWARE_ENVIRONMENT_WARNING.md` line 65 now gives 8 % for the Ryzen 5900HS laptop and 15 % for the Intel 155U laptop, still provisional.
+30. Power plan (item 59): skipped (decisions file).
+31. Torch pin: skipped. `tools/training/requirements.lock` is an environment pin outside the record set; owner or main session to decide.
+
+Winner records touched: none under `winning_ideas/`. The playground READMEs for winners 14, 164 and 165 were edited (rows 14, 22, 23); the winner copies were not.
+
+Files changed (tracked): `doc/ideas/catalog.json`, `doc/ideas/LINEAGE.md`, `doc/ideas/lineage.json` (regenerated), `.ignore/HARDWARE_ENVIRONMENT_WARNING.md`, and the README files of playground ideas 14, 89, 92, 106, 108, 111, 119, 121, 132, 164, 165 (regenerated card lines unchanged).
+
+Main session, 2026-11-21: REVERTED four of the applied edits because they touched a frozen idea (108) or a winner's playground folder (14, 164, 165): the goal's never-touch rule and the owner's 'Leave the winner as is'. Rows 14, 22, 23 and 108's part of rows 24-27 stay corrected only where they live outside those folders (the catalog); the stale README sentences of 14, 164, 165 and 108 remain, recorded here.

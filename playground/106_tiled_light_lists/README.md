@@ -23,7 +23,7 @@ Decided by `GateSpec`: **every** `tier`, minimum 3 unit(s).
 
 Baseline: the exact per-tile frustum test of every light (the usual tiled light culling pass, CPU, single thread), on the same tile frusta and the same held-out views of each mesh.
 
-Note: PROPOSED 2026-11-13, not declared; coded by haiku workers, not built or run (owner's request of 2026-11-13). PASS 2026-11-14 (full run, hardware record VALID, RTX 3080): pooled learned / exact build (worst seed) 0.3835 (CI upper 0.3846) at T100k, 0.4030 (0.4044) at T250k, 0.4094 (0.4115) at T500k, i.e. 59-62 % faster than the exact tile-light list build; earned: the constant table and the distance rule are both 1.24 x the exact build; pooled A/A 0.9999-1.0003, half-width 0.062-0.070 %. The learned lists test about 11 % of the 32 768 light-tile pairs and miss 0.4-1.8 % of the exactly kept pairs (1.0-4.6 per view of about 240; holes reported only, never a criterion).
+Note: Coded by haiku workers at the owner's request of 2026-11-13; the PROPOSED mark is removed (owner_decisions items 1 and 30). PASS 2026-11-14 (full run, hardware record VALID, RTX 3080): pooled learned / exact build (worst seed) 0.3835 (CI upper 0.3846) at T100k, 0.4030 (0.4044) at T250k, 0.4094 (0.4115) at T500k, i.e. 59-62 % faster than the exact tile-light list build; earned: the constant table and the distance rule are both 1.24 x the exact build; pooled A/A 0.9999-1.0003, half-width 0.062-0.070 %. The learned lists test about 11 % of the 32 768 light-tile pairs and miss 0.4-1.8 % of the exactly kept pairs (1.0-4.6 per view of about 240; holes reported only, never a criterion).
 
 - **Folder:** [`playground/106_tiled_light_lists/`](./)
 - **Flow:** [`scripts/run_flow.py`](./scripts/run_flow.py)

@@ -62,7 +62,7 @@ powercfg /getactivescheme
 
 ## 3. "Good enough" hardware (CONFIRMED by the owner 2026-10-11; P4 PROVISIONAL)
 
-Confirmed. One exception: the **P4 load limit (15 % foreign CPU load, per machine in `machines.json`) stays provisional** until a few clean baseline runs show what an idle machine reads; tune it in the registry, not in code.
+Confirmed. One exception: the **P4 load limit (per machine in `machines.json`: 8 % foreign CPU load on the Ryzen 5900HS laptop, 15 % on the Intel 155U laptop; the Ryzen value is from owner_decisions round 1) stays provisional** until a few clean baseline runs show what an idle machine reads; tune it in the registry, not in code.
 
 - **Thermal / power state** (P6): recorded before and after every wrapped run. An active NVIDIA power or thermal slowdown is a WARN, not a FAIL. Note that the laptop RTX 3080 reports "SW power cap" even at idle (P3, 60 C), so treat P6 as context unless the GPU is actually loaded. The CPU temperature needs admin rights and is recorded as unreadable otherwise.
 

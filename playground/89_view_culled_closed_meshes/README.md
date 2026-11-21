@@ -27,7 +27,7 @@ Decided by `GateSpec`: **every** `mesh`, minimum 5 unit(s).
 
 Baseline: the default SAH tree (ratio_vs_sah); plain bvh-index on the same cap views and rays (ratio_vs_bvh_index); the better of the two fixed-plane arms, each chosen on training views (ratio_vs_best_fixed: the best constant over SAH trees and the best static root over bvh-index); the exact back-face arm (ratio_vs_backface); the panel figures of idea 72's meshes are reported, never gated.
 
-Note: Declared by the owner on 2026-11-10 (owner_decisions.md, round 35) before any code or run. Counted cost only; CPU-bound, never beside a timing run.
+Note: Declared by the owner on 2026-11-10 (owner_decisions.md, round 35) before any code or run. Counted cost only; CPU-bound, never beside a timing run. Hardware record of the 2026-11-11 full run is INVALID (hardware_run.md: PREFLIGHT FAIL, P4 load, ran anyway); owner_decisions has no item on this result.
 
 - **Folder:** [`playground/89_view_culled_closed_meshes/`](./)
 - **Flow:** [`scripts/run_flow.py`](./scripts/run_flow.py)
