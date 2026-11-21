@@ -214,7 +214,13 @@ std::string LiveVerdict(bool hasBaseline, const nosp::features::FrameStats& cs, 
                         const char* baseName, Color& color) {
     color = GRAY;
     if (!hasBaseline) return "The chosen method is the plain pipeline itself: nothing to compare.";
-    if (cs.gpuUs <= 0.0 || bs.gpuUs <= 0.0) return "GPU timing pending: the timer reads a few frames late.";
+    // A CPU-only feature (164: the tile light lists are built on the CPU) has no GPU time on either side: compare
+    // the CPU time (decide) instead, and say so.
+    const bool cpuOnly = cs.gpuUs < 0.0 && bs.gpuUs < 0.0 && cs.decideUs > 0.0 && bs.decideUs > 0.0;
+    const double chosenUs = cpuOnly ? cs.decideUs : cs.gpuUs;
+    const double baseUs = cpuOnly ? bs.decideUs : bs.gpuUs;
+    const char* where = cpuOnly ? "on the CPU" : "on the GPU";
+    if (chosenUs <= 0.0 || baseUs <= 0.0) return "GPU timing pending: the timer reads a few frames late.";
     // Averaged over ~2 s (exponential, time constant 120 frames): one frame's GPU timer is noisy, and a
     // cache-miss frame of 171 can read several times slower than its average. The direct mode runs one
     // feature per process, so one running average per process is enough.
@@ -228,17 +234,17 @@ std::string LiveVerdict(bool hasBaseline, const nosp::features::FrameStats& cs, 
         return std::string(TextFormat("Live comparison warming up (%d of 120 frames)...", warm));
     }
     constexpr double kAlpha = 1.0 / 120.0;
-    avgChosen = avgChosen < 0.0 ? cs.gpuUs : avgChosen + kAlpha * (cs.gpuUs - avgChosen);
-    avgBase = avgBase < 0.0 ? bs.gpuUs : avgBase + kAlpha * (bs.gpuUs - avgBase);
+    avgChosen = avgChosen < 0.0 ? chosenUs : avgChosen + kAlpha * (chosenUs - avgChosen);
+    avgBase = avgBase < 0.0 ? baseUs : avgBase + kAlpha * (baseUs - avgBase);
     const double ratio = avgChosen / avgBase;
     if (ratio <= 1.0) {
         color = GREEN;
-        return std::string(TextFormat("Live, averaged over ~2 s: chosen %.0f us vs %s %.0f us on the GPU: %.0f %% faster (not recorded)",
-                                      avgChosen, baseName, avgBase, (1.0 - ratio) * 100.0));
+        return std::string(TextFormat("Live, averaged over ~2 s: chosen %.0f us vs %s %.0f us %s: %.0f %% faster (not recorded)",
+                                      avgChosen, baseName, avgBase, where, (1.0 - ratio) * 100.0));
     }
     color = kSlowerColor;
-    return std::string(TextFormat("Live, averaged over ~2 s: chosen %.0f us vs %s %.0f us on the GPU: %.0f %% slower (not recorded)",
-                                  avgChosen, baseName, avgBase, (ratio - 1.0) * 100.0));
+    return std::string(TextFormat("Live, averaged over ~2 s: chosen %.0f us vs %s %.0f us %s: %.0f %% slower (not recorded)",
+                                  avgChosen, baseName, avgBase, where, (ratio - 1.0) * 100.0));
 }
 
 // --winners S10|S40|S160 [--path mix_1]: the real nine-mesh scene of the scene winners, drawn with

@@ -452,7 +452,10 @@ void GuiApp::RefreshPathChoices() {
     for (int i = 0; i < kPathCount; ++i) {
         const auto idx = static_cast<std::size_t>(i);
         if (own) {
-            pathAvailable_[idx] = i == 0 && ownFrames_ > 0; // its own recorded path is entry 0
+            // Its own recorded path is entry 0. Most features learn their path's length only in Load, so an
+            // unloaded probe reports 0: offer the entry anyway; after the load, a feature with no path falls back
+            // to the free camera (164's table covers only its own 45-degree path: the free camera missed it).
+            pathAvailable_[idx] = i == 0;
         } else {
             const std::string path = scene::CameraPathFilePath(kSceneNames[sceneIndex_], kPathNames[i]);
             pathAvailable_[idx] = !render::ResolveAssetPath(path).empty();
@@ -645,8 +648,12 @@ void GuiApp::StepLoading() {
                 if (ownPath_) {
                     pathSize_ = chosen_->OwnPathLength();
                     if (pathSize_ == 0 || !chosen_->CameraAt(0, camera_)) {
-                        FailLoading("the method has no camera path of its own");
-                        return;
+                        // No path of its own after all: the free camera, as if it had been picked.
+                        ownPath_ = false;
+                        freeCamera_ = true;
+                        pathSize_ = 0;
+                        camera_ = Camera3D{ Vector3{ 0.0f, 10.0f, 20.0f }, Vector3{ 0.0f, 0.0f, 0.0f },
+                                            Vector3{ 0.0f, 1.0f, 0.0f }, 60.0f, CAMERA_PERSPECTIVE };
                     }
                 } else {
                     // The free camera, from a fixed start (the method has no path to start from).
