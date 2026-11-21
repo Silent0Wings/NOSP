@@ -27,6 +27,7 @@
 #include <array>
 #include <cstddef>
 #include <cstdint>
+#include <functional>
 #include <map>
 #include <memory>
 #include <string>
@@ -69,8 +70,24 @@ public:
 
     /// CPU part: the frustum test of every object (\p aspect as the plain pipeline), then each kept object's decision.
     void Decide(const Camera3D& camera, float aspect);
-    /// GPU part: for every kept object, its network dispatch on a miss, then its indirect multi-draw.
+    /// The caller's program for the kept lists (SubmitWith): the caller's shader and its two matrix uniforms. The lists'
+    /// vertex input is the position at attribute 0, as the cache's own draw.
+    struct DrawProgram {
+        unsigned int program = 0;
+        int viewProj = -1; ///< mat4 uniform: the view-projection, set once per frame
+        int model = -1;    ///< mat4 uniform: the object's model matrix, set before its draw
+    };
+    using DrawHook = std::function<void()>;
+    using ObjectHook = std::function<void(std::uint32_t object)>;
+
+    /// GPU part: for every kept object, its network dispatch on a miss, then its indirect multi-draw (the cache's own
+    /// program: flat tint, light from the eye).
     void Submit();
+    /// The same frame with the caller's program. \p bind runs once after the program is bound and the view-projection is
+    /// set: the caller's own uniforms (the caller binds and unbinds its textures around the call). \p perObject, if set,
+    /// runs before each kept object's draw, after its model matrix is set. The misses, the lists and the counts are as
+    /// Submit's.
+    void SubmitWith(const DrawProgram& program, const DrawHook& bind, const ObjectHook& perObject = {});
     /// Read-back of the last submitted frame's counts (the lists the kept objects drew). It waits for that frame on the
     /// GPU, so it is for checks, never the timed loop.
     [[nodiscard]] VisibilityFrameCounts ReadBack();

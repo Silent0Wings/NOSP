@@ -871,6 +871,15 @@ void VisibilityCache171::CopyCountersToRing(std::uint32_t slot) {
 }
 
 void VisibilityCache171::Submit() {
+    const DrawProgram own{ drawProgram_, drawVp_, drawModel_ };
+    const float eye[3] = { eye_.x, eye_.y, eye_.z };
+    SubmitWith(
+        own,
+        [this, eye] { rlSetUniform(drawEye_, eye, RL_SHADER_UNIFORM_VEC3, 1); },
+        [this](std::uint32_t k) { rlSetUniform(drawTint_, kTints[objects_[k]->mesh % 9], RL_SHADER_UNIFORM_VEC3, 1); });
+}
+
+void VisibilityCache171::SubmitWith(const DrawProgram& program, const DrawHook& bind, const ObjectHook& perObject) {
     if (!loaded_) return;
     rlDrawRenderBatchActive(); // raylib's own batch first, so the order of draws stays as written
     bool network = false;
@@ -894,17 +903,15 @@ void VisibilityCache171::Submit() {
     if (!kept_.empty()) {
         rlEnableDepthTest();
         rlEnableBackfaceCulling();
-        rlEnableShader(drawProgram_);
-        rlSetUniformMatrix(drawVp_, viewProj_);
-        const float eye[3] = { eye_.x, eye_.y, eye_.z };
-        rlSetUniform(drawEye_, eye, RL_SHADER_UNIFORM_VEC3, 1);
+        rlEnableShader(program.program);
+        rlSetUniformMatrix(program.viewProj, viewProj_);
+        if (bind) bind();
         using namespace render::gl;
         for (const std::uint32_t k : kept_) {
             const Object& o = *objects_[k];
             const Mesh& m = *meshes_[o.mesh];
-            const float* tint = kTints[o.mesh % 9];
-            rlSetUniformMatrix(drawModel_, placed_[k].model);
-            rlSetUniform(drawTint_, tint, RL_SHADER_UNIFORM_VEC3, 1);
+            rlSetUniformMatrix(program.model, placed_[k].model);
+            if (perObject) perObject(k);
             rlEnableVertexArray(m.vao);
             api.BindBuffer(kIndirectBuffer, commandBuffer_);
             api.BindBuffer(kParameterBuffer, counterBuffer_);
