@@ -158,6 +158,9 @@ void GuiApp::FrameRunning() {
     Color verdictColor = GRAY;
     if (!plain_ && chosen_->OwnBaselineStats() == nullptr) {
         verdict = "The chosen method is the plain pipeline itself: nothing to compare.";
+    } else if (cs.countedCost >= 0.0 && bs.countedCost > 0.0) {
+        // A counted winner (ray tracing, structure choice) wins on a counted cost, never on time.
+        verdict = "Its recorded gain is a counted cost, not time: see the 'Counted' line (no time verdict).";
     } else if (!(cs.gpuUs < 0.0 && bs.gpuUs < 0.0 && cs.decideUs > 0.0 && bs.decideUs > 0.0) &&
                (cs.gpuUs <= 0.0 || bs.gpuUs <= 0.0)) {
         verdict = "GPU timing pending: the timer reads a few frames late.";
