@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NOSP · winner 175 · sun table and camera cache together</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div id="app">
+  <main class="side" id="side">
+    <div class="side-head">
+      <span class="tag">Winner 175 · both passes of one frame</span>
+      <button type="button" class="btn-small" id="themeBtn" title="Switch between the dark and the light theme (remembered).">Light</button>
+    </div>
+    <h1>One frame has a sun pass and a camera pass; skipping the parts the sun cannot see in the first and the parts the camera cannot see in the second is faster than either saving alone.</h1>
+
+    <section class="headlines" id="headlines" aria-label="Headline results of winner 175"></section>
+
+    <section class="tour" aria-live="polite">
+      <div class="tour-steps" id="stepDots" aria-hidden="true">
+        <span class="tour-dot on">1</span><span class="tour-dot">2</span><span class="tour-dot">3</span><span class="tour-dot">4</span>
+      </div>
+      <h2 id="stepTitle"></h2>
+      <p id="stepText"></p>
+      <p class="tour-try">Use the four-way switch below the scene, press Play or drag the Walk slider, and turn the sun. Drag the view to turn it.</p>
+      <div class="tour-nav">
+        <button type="button" class="btn-big" id="backBtn" title="Previous step of the guide.">← Back</button>
+        <button type="button" class="btn-big btn-primary" id="nextBtn" title="Next step of the guide.">Next →</button>
+      </div>
+    </section>
+
+    <p class="same-shadow">Look at the shadows on the ground: they look the same in every switch position. That is the point, the saving does not change the picture.</p>
+
+    <section class="meter" aria-labelledby="meter-title">
+      <h2 id="meter-title">Recorded frame time, <span id="meterSize">10</span> objects</h2>
+      <p class="meter-note">Shorter bar = faster frame. The bars are recorded times of the real tool (the walk-through with a fixed sun), not measured in this scene. The scene is an illustration. The chosen arm is highlighted; the last bar has no switch position.</p>
+      <div id="meterRows"></div>
+    </section>
+
+    <details class="details" id="details">
+      <summary title="Open or close the tables, the gate and the limits.">Details: tables, gate and limits</summary>
+      <div id="detailsBody"></div>
+    </details>
+
+    <nav class="nav-links" aria-label="Related pages">
+      <a href="../nosp-171-168-real-scene/index.html">Winner 171 alone: the camera cache</a>
+      <a href="../nosp-169-scene-shadow-tables/index.html">Winner 169 alone: the sun table</a>
+      <a href="../nosp-scene-test-overview/index.html">Scene tests overview</a>
+    </nav>
+
+    <p class="illus">The 3D scene is an illustration. The numbers are the recorded measurements.</p>
+  </main>
+
+  <div class="stage" id="stage">
+    <canvas id="renderCanvas" touch-action="none"></canvas>
+
+    <div class="hud" id="hud">
+      <div class="hud-tag">Illustration</div>
+      <div class="pass-title">Sun pass (shadow map)</div>
+      <div class="hud-count"><span class="hud-label">Parts</span> <strong id="hudShadowDrawn">-</strong> <span class="hud-of">of <span id="hudShadowOf">-</span> drawn, skipped <span id="hudShadowSkipped">-</span></span></div>
+      <div class="hud-bar"><span id="hudBarShadow"></span></div>
+      <div class="hud-of" id="hudRow">-</div>
+      <div class="pass-title">Camera pass</div>
+      <div class="hud-count"><span class="hud-label">Objects</span> <strong id="hudObjects">-</strong> <span class="hud-of">of <span id="hudObjectsOf">-</span> drawn</span></div>
+      <div class="hud-count"><span class="hud-label">Parts</span> <strong id="hudCamDrawn">-</strong> <span class="hud-of">of <span id="hudCamOf">-</span> drawn</span></div>
+      <div class="hud-bar"><span id="hudBarCamera"></span></div>
+      <div class="hud-of">Skipped by the frustum: <span id="hudSkipFrustum">-</span>, by the cache: <span id="hudSkipCache">-</span></div>
+      <div class="hud-of" id="hudCacheRow">Cache this frame: <strong id="hudHits">-</strong> hits, <strong id="hudMisses">-</strong> misses</div>
+      <div class="legend" aria-label="Colours of the parts">
+        <div><span class="sw sw-drawn"></span>Blue: drawn in both passes</div>
+        <div><span class="sw sw-sunskip"></span>Amber: skipped in the sun pass</div>
+        <div><span class="sw sw-camskip"></span>Grey: skipped in the camera pass</div>
+        <div><span class="sw sw-both"></span>Purple: skipped in both</div>
+      </div>
+    </div>
+
+    <div class="dock" id="dock">
+      <div class="dock-slide">
+        <label class="slide-label" for="sunAz">Sun</label>
+        <input type="range" id="sunAz" min="0" max="359" value="215" title="Turn the sun around the grid.">
+      </div>
+      <div class="dock-slide">
+        <label class="slide-label" for="walkSlider">Walk</label>
+        <input type="range" id="walkSlider" min="0" max="1000" value="0" title="Move the camera along the walk. Pauses Play.">
+      </div>
+      <div class="dock-row">
+        <button type="button" class="btn-big" id="playBtn" aria-pressed="false" title="Walk through the objects by itself; press again to pause.">Play</button>
+        <button type="button" class="btn-big" id="restartBtn" title="Back to the start of the walk and an empty cache.">Restart</button>
+      </div>
+      <div class="dock-row">
+        <div class="switch four" role="group" aria-label="What each pass skips">
+          <button type="button" data-mode="plain" aria-pressed="true" title="Every part into the shadow map; the camera skips only objects outside the view.">Plain</button>
+          <button type="button" data-mode="sun" aria-pressed="false" title="Only the parts the sun can see go into the shadow map.">Sun table only</button>
+          <button type="button" data-mode="cache" aria-pressed="false" title="The camera also skips the parts the stored answer says are hidden.">Cache only</button>
+          <button type="button" data-mode="both" aria-pressed="false" title="Sun table in the sun pass and cache in the camera pass.">Both</button>
+        </div>
+      </div>
+      <div class="dock-row">
+        <div class="switch small" role="group" aria-label="Number of objects">
+          <button type="button" data-count="10" aria-pressed="true" title="10 objects.">10 objects</button>
+          <button type="button" data-count="40" aria-pressed="false" title="40 objects.">40 objects</button>
+          <button type="button" data-count="160" aria-pressed="false" title="160 objects.">160 objects</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<script type="module" src="js/main.js"></script>
+<script src="../common/nav.js" defer></script>
+</body>
+</html>

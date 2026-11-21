@@ -454,7 +454,7 @@ onion pre-check, the table variant of 154 (pre-check), completing 158, the run-q
 
 **Idea 175, the scene winners in one shaded frame: full run PASS 2 of 2, clean, GRADUATED** (valid record; 51 minutes against an estimate of 75). 24 winners now.
 - Caches + sun table: the whole frame is 30 % faster than the plain pipeline at 10, 40 and 160 objects; stored table + sun table: 24 % faster.
-- Together they beat each winner alone: 15 % faster than the sun table alone, 20 to 23 % faster than the caches alone.
+- Together they beat each winner alone: 12 to 15 % faster than the sun table alone, 20 to 23 % faster than the caches alone (corrected, item 221).
 - Limit: the shadow bias is untuned (the same for every arm).
 
 **Running now:** nothing. Next: the page for 175, then building and running the two fixed tests.
