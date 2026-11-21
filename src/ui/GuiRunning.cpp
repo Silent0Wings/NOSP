@@ -63,8 +63,9 @@ void GuiApp::FrameRunning() {
             return;
         }
     }
-    if (IsKeyPressed(KEY_S)) showPlain_ = !showPlain_;
-    if (IsKeyPressed(KEY_V)) split_ = !split_;
+    // S and V need the plain pipeline (an own-scene method has none, so they do nothing there).
+    if (IsKeyPressed(KEY_S) && plain_) showPlain_ = !showPlain_;
+    if (IsKeyPressed(KEY_V) && plain_) split_ = !split_;
     UpdateDiagram();
     // [D]: the running method's mechanism diagram for 2 s (--gui-smoke-key-d presses it at frame 30).
     const std::size_t runningIndex = feature_;
@@ -75,6 +76,8 @@ void GuiApp::FrameRunning() {
 
     if (freeCamera_) {
         UpdateCamera(&camera_, CAMERA_FREE);
+    } else if (ownPath_) {
+        if (chosen_->CameraAt(pathFrame_, camera_)) pathFrame_ = (pathFrame_ + 1) % pathSize_;
     } else {
         camera_ = features::PlainPipeline::PathCamera(path_[pathFrame_]);
         pathFrame_ = (pathFrame_ + 1) % path_.size();
@@ -119,11 +122,14 @@ void GuiApp::FrameRunning() {
 
     // The live panel: numbers measured this frame (CPU) and a few frames back (GPU), never recorded. Its width
     // comes from its longest line (DrawTextPanel), so nothing runs past the edge.
-    const std::size_t shownFrame = (pathFrame_ + path_.size() - 1) % path_.size();
-    const std::string cameraText = freeCamera_
-                                       ? std::string("free camera")
-                                       : std::string(TextFormat("recorded path %s, frame %zu of %zu", pathName_.c_str(),
-                                                                shownFrame + 1, path_.size()));
+    const std::size_t frames = std::max<std::size_t>(pathSize_, 1);
+    const std::size_t shownFrame = (pathFrame_ + frames - 1) % frames;
+    std::string cameraText = "free camera";
+    if (ownPath_) {
+        cameraText = std::string(TextFormat("its own path, frame %zu of %zu", shownFrame + 1, frames));
+    } else if (!freeCamera_) {
+        cameraText = std::string(TextFormat("recorded path %s, frame %zu of %zu", pathName_.c_str(), shownFrame + 1, frames));
+    }
     std::vector<TextRow> rows;
     rows.push_back(TextRow{ std::string(TextFormat("Scene %s | camera: %s", sceneName_.c_str(), cameraText.c_str())), 16, RAYWHITE });
     rows.push_back(TextRow{ std::string(TextFormat("Chosen: %s", chosen_->Title())), 18, ORANGE });
@@ -149,7 +155,7 @@ void GuiApp::FrameRunning() {
 
     std::string verdict;
     Color verdictColor = GRAY;
-    if (!plain_) {
+    if (!plain_ && chosen_->OwnBaselineStats() == nullptr) {
         verdict = "The chosen method is the plain pipeline itself: nothing to compare.";
     } else if (cs.gpuUs <= 0.0 || bs.gpuUs <= 0.0) {
         verdict = "GPU timing pending: the timer reads a few frames late.";
