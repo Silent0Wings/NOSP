@@ -32,14 +32,29 @@ using Factory = std::unique_ptr<SceneFeature> (*)();
 struct Entry {
     const char* id;
     Factory make;
+    const char* category; ///< the GUI tab
 };
+// Menu order inside each tab follows this list. Batch 2 (owner, 2026-11-21): one unit per missing winner,
+// a confirmation shown by its parent's unit (59 by 09, 61 by 47, 62 by 56, 81 by 75, 160 and 165 by 149,
+// 147 by 145, 162 by 146).
 constexpr Entry kEntries[] = {
-    { "plain", &MakePlainFeature },
-    { "168", &MakeStoredTable168 },
-    { "171", &MakeVisibilityCache171 },
-    { "169", &MakeSunShadowTable169 },
-    { "175", &MakeCombined175 },
-    { "174", &MakeGpuBins174 },
+    { "plain", &MakePlainFeature, "Hidden parts" },
+    { "168", &MakeStoredTable168, "Hidden parts" },
+    { "171", &MakeVisibilityCache171, "Hidden parts" },
+    { "174", &MakeGpuBins174, "Hidden parts" },
+    { "145", &MakeMeshTable145, "Hidden parts" },
+    { "149", &MakeGpuVisibility149, "Hidden parts" },
+    { "125", &MakeLiveCache125, "Hidden parts" },
+    { "169", &MakeSunShadowTable169, "Shadows" },
+    { "146", &MakeCasterTable146, "Shadows" },
+    { "175", &MakeCombined175, "Whole frame" },
+    { "164", &MakeTiledLights164, "Lights" },
+    { "09", &MakeNodeWisePredictor09, "Ray tracing" },
+    { "47", &MakeHybridSplit47, "Ray tracing" },
+    { "56", &MakeSplitClassifier56, "Ray tracing" },
+    { "75", &MakeRootSplitBvh75, "Ray tracing" },
+    { "157", &MakeGridClassifier157, "Ray tracing" },
+    { "14", &MakeStructureChoice14, "Structure choice" },
 };
 
 } // namespace
@@ -86,7 +101,7 @@ std::vector<FeatureInfo> FeatureList() {
         const auto f = e.make();
         // A not-built entry says so in its summary; a built feature has its own.
         const bool built = std::string_view(f->Summary()) != "Not built yet.";
-        out.push_back(FeatureInfo{ f->Id(), f->Title(), f->Summary(), built });
+        out.push_back(FeatureInfo{ f->Id(), f->Title(), f->Summary(), built, e.category, f->OwnScene() });
     }
     return out;
 }

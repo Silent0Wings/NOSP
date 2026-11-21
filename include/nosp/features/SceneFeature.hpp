@@ -60,6 +60,17 @@ public:
     /// Bytes this feature keeps beyond the scene itself (its tables, caches, networks, extra GPU buffers and
     /// maps), CPU and GPU together. 0 for the plain pipeline.
     [[nodiscard]] virtual std::size_t ExtraMemoryBytes() const noexcept { return 0; }
+
+    /// OWN SCENE (batch 2): a feature that is not shown on the scene winners' nine-mesh scene (one mesh, a ray
+    /// set, a light grid) returns true, loads its own scene inside Load (the WinnerScene passed in is then
+    /// empty and ignored), and gives the camera of each frame of its own recorded path through CameraAt. The
+    /// app then skips the 10 / 40 / 160 scene options. Its baseline, when not plain, comes through
+    /// OwnBaselineStats as above (the plain pipeline needs the nine-mesh scene).
+    [[nodiscard]] virtual bool OwnScene() const noexcept { return false; }
+    /// Frames of its own camera path (0: free camera only).
+    [[nodiscard]] virtual std::size_t OwnPathLength() const noexcept { return 0; }
+    /// The camera of frame \p frame of its own path; false when it has none.
+    [[nodiscard]] virtual bool CameraAt(std::size_t /*frame*/, Camera3D& /*out*/) const noexcept { return false; }
 };
 
 /// What a winner wins on, as recorded (the decisions file), for the panels. Empty strings for unknown ids.
@@ -76,6 +87,8 @@ struct FeatureInfo {
     std::string title;
     std::string summary;
     bool built = false;
+    std::string category; ///< the GUI tab: "Hidden parts", "Shadows", "Whole frame", "Lights", "Ray tracing", "Structure choice"
+    bool ownScene = false; ///< SceneFeature::OwnScene()
 };
 
 /// Every entry, in menu order: plain, 168, 171, 169, 175, 174.
@@ -90,6 +103,18 @@ struct FeatureInfo {
 [[nodiscard]] std::unique_ptr<SceneFeature> MakeSunShadowTable169();  // Feature169SunShadowTable.cpp
 [[nodiscard]] std::unique_ptr<SceneFeature> MakeCombined175();        // Feature175Combined.cpp
 [[nodiscard]] std::unique_ptr<SceneFeature> MakeGpuBins174();         // Feature174GpuBins.cpp
+// Batch 2 (owner, 2026-11-21): each unit fills only its own file.
+[[nodiscard]] std::unique_ptr<SceneFeature> MakeMeshTable145();        // Feature145MeshTable.cpp (145 + 147)
+[[nodiscard]] std::unique_ptr<SceneFeature> MakeGpuVisibility149();    // Feature149GpuVisibility.cpp (149 + 160 + 165)
+[[nodiscard]] std::unique_ptr<SceneFeature> MakeLiveCache125();        // Feature125LiveCache.cpp
+[[nodiscard]] std::unique_ptr<SceneFeature> MakeCasterTable146();      // Feature146CasterTable.cpp (146 + 162)
+[[nodiscard]] std::unique_ptr<SceneFeature> MakeTiledLights164();      // Feature164TiledLights.cpp
+[[nodiscard]] std::unique_ptr<SceneFeature> MakeNodeWisePredictor09(); // Feature09NodeWise.cpp (09 + 59)
+[[nodiscard]] std::unique_ptr<SceneFeature> MakeHybridSplit47();       // Feature47HybridSplit.cpp (47 + 61)
+[[nodiscard]] std::unique_ptr<SceneFeature> MakeSplitClassifier56();   // Feature56SplitClassifier.cpp (56 + 62)
+[[nodiscard]] std::unique_ptr<SceneFeature> MakeRootSplitBvh75();      // Feature75RootSplitBvh.cpp (75 + 81)
+[[nodiscard]] std::unique_ptr<SceneFeature> MakeGridClassifier157();   // Feature157GridClassifier.cpp
+[[nodiscard]] std::unique_ptr<SceneFeature> MakeStructureChoice14();   // Feature14StructureChoice.cpp
 
 /// A "not built yet" entry for a winner whose step is not built yet: Load fails with "not built yet (step N)".
 [[nodiscard]] std::unique_ptr<SceneFeature> MakeNotBuiltFeature(const char* id, const char* title, const char* step);
