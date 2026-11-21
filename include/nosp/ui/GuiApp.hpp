@@ -159,6 +159,7 @@ private:
     /// timer is noisy and a cache-miss frame of 171 can read several times slower than its average.
     double avgChosenGpuUs_ = -1.0;
     double avgBaseGpuUs_ = -1.0;
+    bool debugView_ = false; ///< G: the chosen method's debug view (SceneFeature::SetDebugView), off by default
 
     // mechanism diagrams: one texture per features_ entry (id 0 when its PNG is missing)
     std::vector<Texture2D> diagrams_;
