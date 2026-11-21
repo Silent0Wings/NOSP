@@ -27,6 +27,8 @@ Pinned in the root `CMakeLists.txt`.
 | Library | Source | Pin | Enabled by |
 |---|---|---|---|
 | raylib | https://github.com/raysan5/raylib | `debc1f6b1f86ca12119824f15974758d2d875394` (6.5-dev) | always |
+
+raylib is built for **OpenGL 4.3** (`OPENGL_VERSION 4.3` in the root `CMakeLists.txt`; owner, 2026-11-21, decisions item 231; before: raylib's default, OpenGL 3.3). The runnable winners in `nosp_app` need compute shaders, shader storage buffers and indirect draws, which rlgl exposes only with 4.3. The few GL calls rlgl lacks (indirect multi-draw, memory barrier, GPU timers, texture compare mode) are loaded in `src/render/gl/GlApi.cpp`. Needs a GPU and driver with OpenGL 4.3 or newer.
 | Google Benchmark | https://github.com/google/benchmark | v1.8.3 | `NOSP_BUILD_BENCHMARKS=ON` |
 | Tracy | https://github.com/wolfpld/tracy | v0.11.1 | `NOSP_ENABLE_TRACY=ON` |
 

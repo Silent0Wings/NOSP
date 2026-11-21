@@ -1,0 +1,51 @@
+% TEMPLATE for one idea (copy, rename to <idea_id>.tex, fill every part; delete these comment lines).
+% Keep the nine parts and their order. Plain, short sentences. Every number from a file listed under Sources.
+\ideaheader{IDEA_ID}{IDEA TITLE}{\verdictWin}{FAMILY}{table}{GPU}{speed}{One plain sentence: what the idea does.}
+
+\subsection*{Mechanism}
+% 2-4 sentences, then a TikZ diagram of what happens at run time (inputs -> steps -> output).
+% Use the nosp/... styles from preamble.tex; mark CPU steps nosp/cpu and GPU steps nosp/gpu.
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=6mm and 10mm]
+  \node[nosp/data] (in) {camera pose};
+  \node[nosp/cpu, right=of in] (step) {lookup};
+  \node[nosp/gpu, right=of step] (out) {draw};
+  \draw[nosp/arrow] (in) -- (step); \draw[nosp/arrow] (step) -- (out);
+\end{tikzpicture}
+\caption{IDEA_ID at run time.}
+\end{figure}
+
+\subsection*{Visual}
+% An existing picture: doc/repport/diagrams/<id>.png or mechanism_<id>.png, a run picture, or a page
+% screenshot. Path relative to the repository root, e.g. \includegraphics[width=.8\linewidth]{doc/repport/diagrams/01_axis_split_model1.png}
+% If none exists: a TikZ sketch with the caption starting "Schematic:".
+
+\subsection*{Model}
+% Model family and configuration (e.g. "MLP 5-256-256-256-2, ReLU", "kNN k=8", "lookup table 288 x 64",
+% "no model"). Training data size, epochs, device. Then a TikZ training diagram (data -> labels -> train
+% -> export -> runtime), or the sentence "No model is trained." and no diagram.
+
+\subsection*{Test gate}
+% TikZ diagram: arms and baselines -> measured runs (seeds, meshes, views) -> criteria -> PASS / FAIL.
+% Then the gate in one sentence, exactly as recorded.
+
+\subsection*{Results against the baselines}
+\begin{table}[H]\centering\small
+\begin{tabular}{@{}lllll@{}}\toprule
+Arm & Meshes & Training & Inference & Result \\\midrule
+baseline name & \notrecorded & none & none & \notrecorded \\
+\bottomrule\end{tabular}
+\caption{IDEA_ID against its baselines.}
+\end{table}
+
+\subsection*{Limits and disclaimer}
+% Where it wins and where it does not (conditions, sizes, meshes); known faults (e.g. wrongly hidden
+% pixels, holes); what was not tested.
+
+\subsection*{Cost}
+% Time to run (quick and full run), time to train, estimates against the real time. "not recorded" when absent.
+
+\subsection*{Sources}
+\begin{itemize}[nosep]
+  \src{.ignore/owner_decisions.md}{items NNN}
+\end{itemize}

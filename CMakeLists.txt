@@ -169,6 +169,10 @@ include_directories(SYSTEM
 # -----------------------------------------------------------------------------
 # Raylib Dependency
 # -----------------------------------------------------------------------------
+# OpenGL 4.3 (owner, 2026-11-21, owner_decisions item 231): the runnable winners in nosp_app need
+# compute shaders, shader storage buffers and indirect draws, which raylib's rlgl only exposes with
+# GRAPHICS_API_OPENGL_43. Every engine target shares this raylib build.
+set(OPENGL_VERSION "4.3" CACHE STRING "raylib OpenGL version (the runnable winners need 4.3)" FORCE)
 if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/external/raylib/CMakeLists.txt")
     message(STATUS "NOSP: Using local Raylib source in external/raylib")
     set(BUILD_EXAMPLES OFF CACHE BOOL "" FORCE)
