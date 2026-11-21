@@ -108,6 +108,7 @@ public:
         }
         commandBytes_ = capacity * sizeof(StoredDraw168);
         commandBuffer_ = rlLoadShaderBuffer(static_cast<unsigned int>(commandBytes_), nullptr, RL_DYNAMIC_DRAW);
+        debugCapacity_ = capacity + 2; // DEBUG VIEW: a ghost is a gap of the drawn ranges, at most one more than they are
         const StoredDraw168 whole{};
         baseCommand_ = rlLoadShaderBuffer(sizeof(StoredDraw168), &whole, RL_STATIC_DRAW);
         if (commandBuffer_ == 0 || baseCommand_ == 0) {
@@ -150,6 +151,9 @@ public:
     }
 
     void Unload() override {
+        if (debugCommands_ != 0) rlUnloadShaderBuffer(debugCommands_);
+        if (ghostProgram_ != 0) rlUnloadShaderProgram(ghostProgram_);
+        debugCommands_ = ghostProgram_ = 0;
         if (commandBuffer_ != 0) rlUnloadShaderBuffer(commandBuffer_);
         if (baseCommand_ != 0) rlUnloadShaderBuffer(baseCommand_);
         FreeMeshBuffers();
@@ -186,6 +190,7 @@ public:
         const StoredMesh168& sm = set_.tables.meshes[mesh_];
         bool beyond = false;
         const std::uint32_t key = KeyOfEye145(sm, eye_, beyond); // the table's answer for the eye (winner 145's lookup)
+        lastKey_ = key;
         const std::uint8_t* keep = sm.table.Row(key);
         if (!variant147_) {
             runs_.assign(sm.runs.begin() + sm.rowRunBegin[key], sm.runs.begin() + sm.rowRunBegin[key + 1]);
@@ -246,9 +251,16 @@ public:
             submitCpuUs_ = 0.0;
             submitCommands_ = 0;
         }
+        if (debugOn_) DrawDebug(); // after the timed spans and the DIAG: the debug view is never timed
     }
 
     const FrameStats& Stats() const noexcept override { return stats_; }
+
+    void SetDebugView(bool on) override { debugOn_ = on; }
+    const char* DebugLegend() const noexcept override {
+        return "magenta ghosts are the groups the table skips for this mesh; the yellow glyph shows the camera's cell and "
+               "distance band (row R of the table).";
+    }
 
     bool OwnScene() const noexcept override { return true; }
     std::size_t OwnPathLength() const noexcept override { return loaded_ ? kViewCount145 : 0; }
@@ -262,6 +274,70 @@ public:
     const char* OwnBaselineName() const noexcept override { return "the whole mesh (one draw, back faces culled)"; }
 
 private:
+    /// Makes the ghosts' shader and command buffer (on the first frame of the debug view). False when the GPU refuses.
+    bool EnsureDebugGpu() {
+        if (ghostProgram_ != 0 && debugCommands_ != 0) return true;
+        ghostProgram_ = rlLoadShaderProgram(kVertexShader, kGhostFragment168);
+        if (ghostProgram_ == 0 || ghostProgram_ == rlGetShaderIdDefault()) {
+            ghostProgram_ = 0;
+            return false;
+        }
+        ghostVpLoc_ = rlGetLocationUniform(ghostProgram_, "uVp");
+        ghostColorLoc_ = rlGetLocationUniform(ghostProgram_, "uColor");
+        debugCommands_ = rlLoadShaderBuffer(static_cast<unsigned int>(debugCapacity_ * sizeof(StoredDraw168)), nullptr, RL_DYNAMIC_DRAW);
+        return debugCommands_ != 0;
+    }
+
+    /// DEBUG VIEW: the groups the frame does not draw (the gaps of its ranges: the table's skipped groups, and for 147 also
+    /// the back-facing bins) as translucent ghosts over the picture, then the cell glyph and the label. Leaves Submit's state.
+    void DrawDebug() {
+        if (!loaded_ || vao_ == 0 || !EnsureDebugGpu()) return;
+        using namespace render::gl;
+        rlDrawRenderBatchActive();
+
+        const std::uint32_t total = variant147_ ? static_cast<std::uint32_t>(binnedIndexCount_)
+                                                : static_cast<std::uint32_t>(set_.scene.meshes[mesh_].grouped.indices.size());
+        drawnRuns_.assign(runs_.begin(), runs_.end());
+        std::sort(drawnRuns_.begin(), drawnRuns_.end(),
+                  [](const StoredRun168& a, const StoredRun168& b) { return a.firstIndex < b.firstIndex; });
+        ComplementRanges168(total, drawnRuns_, gaps_);
+        ghostDraws_.clear();
+        for (const StoredRun168& g : gaps_) ghostDraws_.push_back(StoredDraw168{ g.count, 1u, g.firstIndex, 0, 0u });
+        if (ghostDraws_.size() > debugCapacity_) ghostDraws_.resize(debugCapacity_);
+        if (!ghostDraws_.empty()) {
+            rlUpdateShaderBuffer(debugCommands_, ghostDraws_.data(),
+                                 static_cast<unsigned int>(ghostDraws_.size() * sizeof(StoredDraw168)), 0);
+            DrawGhostPasses168(ghostProgram_, ghostColorLoc_, [&] {
+                rlSetUniformMatrix(ghostVpLoc_, viewProj_);
+                rlEnableVertexArray(vao_);
+                api.BindBuffer(kElementBuffer, variant147_ ? ebo_[1] : ebo_[0]);
+                api.BindBuffer(kIndirectBuffer, debugCommands_);
+                api.MultiDrawElementsIndirect(kTriangles, kUnsignedInt, nullptr, static_cast<GLsizei>(ghostDraws_.size()),
+                                              static_cast<GLsizei>(sizeof(StoredDraw168)));
+                api.BindBuffer(kIndirectBuffer, 0);
+                rlDisableVertexArray();
+            });
+        }
+
+        // The glyph and the label: the mesh is at the identity transform, so its rig is in world space.
+        const StoredMesh168& sm = set_.tables.meshes[mesh_];
+        lines_.clear();
+        AppendCellGlyph168(lines_, MatrixIdentity(), sm.spec.rig, sm.spec.unit, lastKey_);
+        DrawDebugLines168(lines_, viewProj_);
+        Vector2 at{};
+        if (ScreenOfWorld168(viewProj_, sm.spec.rig, at)) {
+            const std::string text = "cell " + std::to_string(lastKey_ / kStoredBands168) + ", band " +
+                                     std::to_string(lastKey_ % kStoredBands168) + ", row " + std::to_string(lastKey_) + ": keeps " +
+                                     std::to_string(sm.rowGroups[lastKey_]) + " of " + std::to_string(sm.table.groups) + " groups";
+            DrawDebugLabel168(at, text);
+        }
+        rlEnableDepthTest();
+        rlEnableDepthMask();
+        rlEnableBackfaceCulling();
+        rlEnableColorBlend();
+        rlSetBlendMode(RL_BLEND_ALPHA);
+    }
+
     std::string TitleText() const {
         const char* name = loaded_ ? set_.meshes[mesh_].name.c_str() : "";
         return std::string(variant147_ ? "147 table + normal bins" : "145 table vs whole mesh") + (loaded_ ? ": " : "") + name;
@@ -356,6 +432,16 @@ private:
     std::size_t binnedIndexCount_ = 0;
     int vpLoc_ = -1, eyeLoc_ = -1, tintLoc_ = -1;
     bool loaded_ = false;
+
+    // DEBUG VIEW (key G): the GPU parts are made on the first frame it is on; never timed.
+    bool debugOn_ = false;
+    std::uint32_t lastKey_ = 0; ///< the table key of the eye in the last Decide
+    unsigned int ghostProgram_ = 0, debugCommands_ = 0;
+    int ghostVpLoc_ = -1, ghostColorLoc_ = -1;
+    std::size_t debugCapacity_ = 0; ///< ghost commands the buffer holds
+    std::vector<StoredRun168> drawnRuns_, gaps_;
+    std::vector<StoredDraw168> ghostDraws_;
+    std::vector<DebugLine168> lines_;
 };
 
 } // namespace

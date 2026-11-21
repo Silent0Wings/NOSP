@@ -17,6 +17,8 @@
 #include <cstdint>
 #include <cstdio>
 #include <cstring>
+#include <cfloat>
+#include <string>
 
 namespace nosp::features {
 
@@ -154,6 +156,10 @@ public:
 
         commandBytes_ = std::max<std::size_t>(commandCapacity, 1) * sizeof(StoredDraw168);
         commandBuffer_ = rlLoadShaderBuffer(static_cast<unsigned int>(commandBytes_), nullptr, RL_DYNAMIC_DRAW);
+        // DEBUG VIEW: a ghost is a gap of a row's runs, at most one more than the runs, so this bounds the ghost commands.
+        debugCapacity_ = commandCapacity + objects_.size();
+        meshIndexCount_.clear();
+        for (const auto& m : scene.meshes) meshIndexCount_.push_back(static_cast<std::uint32_t>(m.grouped.indices.size()));
         if (vao_ == 0 || positionVbo_ == 0 || instanceVbo_ == 0 || ebo_ == 0 || commandBuffer_ == 0) {
             error = "GPU buffer creation failed";
             Unload();
@@ -171,6 +177,10 @@ public:
     }
 
     void Unload() override {
+        if (debugCommands_ != 0) rlUnloadShaderBuffer(debugCommands_);
+        if (ghostProgram_ != 0) rlUnloadShaderProgram(ghostProgram_);
+        debugCommands_ = ghostProgram_ = 0;
+        meshIndexCount_.clear();
         if (commandBuffer_ != 0) rlUnloadShaderBuffer(commandBuffer_);
         if (ebo_ != 0) rlUnloadVertexBuffer(ebo_);
         if (instanceVbo_ != 0) rlUnloadVertexBuffer(instanceVbo_);
@@ -239,11 +249,95 @@ public:
         }
         timer_.End();
         stats_.gpuUs = timer_.LastMicroseconds();
+        if (debugOn_) DrawDebug(); // after the timed span: the debug view is never timed
     }
 
     const FrameStats& Stats() const noexcept override { return stats_; }
 
+    void SetDebugView(bool on) override { debugOn_ = on; }
+    const char* DebugLegend() const noexcept override {
+        return "magenta ghosts are the groups the table skips for each object; the yellow glyph shows the camera's cell and "
+               "distance band (row R of the table).";
+    }
+
 private:
+    /// Makes the ghosts' shader and command buffer (on the first frame of the debug view). False when the GPU refuses.
+    bool EnsureDebugGpu() {
+        if (ghostProgram_ != 0 && debugCommands_ != 0) return true;
+        ghostProgram_ = rlLoadShaderProgram(kVertexShader, kGhostFragment168);
+        if (ghostProgram_ == 0 || ghostProgram_ == rlGetShaderIdDefault()) {
+            ghostProgram_ = 0;
+            return false;
+        }
+        ghostVpLoc_ = rlGetLocationUniform(ghostProgram_, "uVp");
+        ghostColorLoc_ = rlGetLocationUniform(ghostProgram_, "uColor");
+        debugCommands_ = rlLoadShaderBuffer(static_cast<unsigned int>(std::max<std::size_t>(debugCapacity_, 1) * sizeof(StoredDraw168)),
+                                            nullptr, RL_DYNAMIC_DRAW);
+        return debugCommands_ != 0;
+    }
+
+    /// DEBUG VIEW: each kept object's skipped groups (the gaps of its row's runs) drawn as translucent ghosts over the picture,
+    /// then the cell glyph and the label of the nearest kept object. Leaves the state Submit leaves.
+    void DrawDebug() {
+        if (!loaded_ || decision_.kept.empty() || !EnsureDebugGpu()) return;
+        using namespace render::gl;
+        rlDrawRenderBatchActive();
+
+        ghostDraws_.clear();
+        for (const std::uint32_t id : decision_.kept) {
+            const scene::SceneObject& o = objects_[id];
+            const StoredMesh168& m = set_.meshes[o.mesh];
+            const std::uint32_t key = decision_.keys[id];
+            drawnRuns_.assign(m.runs.begin() + m.rowRunBegin[key], m.runs.begin() + m.rowRunBegin[key + 1]);
+            ComplementRanges168(meshIndexCount_[o.mesh], drawnRuns_, gaps_);
+            for (const StoredRun168& g : gaps_) {
+                ghostDraws_.push_back(StoredDraw168{ g.count, 1u, m.indexFirst + g.firstIndex, m.baseVertex, id });
+            }
+        }
+        if (ghostDraws_.size() > debugCapacity_) ghostDraws_.resize(debugCapacity_);
+        if (!ghostDraws_.empty()) {
+            rlUpdateShaderBuffer(debugCommands_, ghostDraws_.data(),
+                                 static_cast<unsigned int>(ghostDraws_.size() * sizeof(StoredDraw168)), 0);
+            DrawGhostPasses168(ghostProgram_, ghostColorLoc_, [&] {
+                rlSetUniformMatrix(ghostVpLoc_, viewProj_);
+                rlEnableVertexArray(vao_);
+                api.BindBuffer(kIndirectBuffer, debugCommands_);
+                api.MultiDrawElementsIndirect(kTriangles, kUnsignedInt, nullptr, static_cast<GLsizei>(ghostDraws_.size()),
+                                              static_cast<GLsizei>(sizeof(StoredDraw168)));
+                api.BindBuffer(kIndirectBuffer, 0);
+                rlDisableVertexArray();
+            });
+        }
+
+        // The kept object nearest the screen centre (in front of the eye): its glyph and its label.
+        worldRigs_.clear();
+        for (const std::uint32_t id : decision_.kept) {
+            const scene::SceneObject& o = objects_[id];
+            worldRigs_.push_back(Vector3Transform(set_.meshes[o.mesh].spec.rig, o.model));
+        }
+        std::size_t pick = 0;
+        if (!NearestToCentre168(viewProj_, worldRigs_, pick)) return;
+        const std::uint32_t nearest = decision_.kept[pick];
+        const scene::SceneObject& o = objects_[nearest];
+        const StoredMesh168& m = set_.meshes[o.mesh];
+        const std::uint32_t key = decision_.keys[nearest];
+        lines_.clear();
+        AppendCellGlyph168(lines_, o.model, m.spec.rig, m.spec.unit, key);
+        DrawDebugLines168(lines_, viewProj_);
+        Vector2 at{};
+        if (ScreenOfWorld168(viewProj_, Vector3Transform(m.spec.rig, o.model), at)) {
+            const std::string text = "cell " + std::to_string(key / kStoredBands168) + ", band " +
+                                     std::to_string(key % kStoredBands168) + ", row " + std::to_string(key) + ": keeps " +
+                                     std::to_string(m.rowGroups[key]) + " of " + std::to_string(m.table.groups) + " groups";
+            DrawDebugLabel168(at, text);
+        }
+        rlEnableDepthTest();
+        rlEnableDepthMask();
+        rlEnableBackfaceCulling();
+        rlEnableColorBlend();
+        rlSetBlendMode(RL_BLEND_ALPHA);
+    }
+
     StoredTableSet168 set_;
     std::vector<scene::SceneObject> objects_;
     StoredDecision168 decision_;
@@ -256,6 +350,17 @@ private:
     std::size_t commandBytes_ = 0; ///< the command buffer's size as allocated
     int vpLoc_ = -1, eyeLoc_ = -1;
     bool loaded_ = false;
+
+    // DEBUG VIEW (key G): the GPU parts are made on the first frame it is on; never timed.
+    bool debugOn_ = false;
+    unsigned int ghostProgram_ = 0, debugCommands_ = 0;
+    int ghostVpLoc_ = -1, ghostColorLoc_ = -1;
+    std::size_t debugCapacity_ = 0;             ///< ghost commands the buffer holds
+    std::vector<std::uint32_t> meshIndexCount_; ///< per mesh: its indices (its own index units)
+    std::vector<StoredDraw168> ghostDraws_;
+    std::vector<StoredRun168> drawnRuns_, gaps_;
+    std::vector<DebugLine168> lines_;
+    std::vector<Vector3> worldRigs_;
 };
 
 } // namespace

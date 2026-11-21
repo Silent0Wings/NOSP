@@ -49,6 +49,8 @@ struct GpuBinMesh174 {
     std::vector<std::uint32_t> rowGroups;   ///< per key: the groups the row lists (before the bin test)
     std::vector<std::uint64_t> rowTriangles; ///< per key: the triangles the row lists (before the bin test)
     std::uint32_t maxRowCount = 0;       ///< the largest rowCount over the keys
+    std::uint32_t binFirst = 0;          ///< the mesh's first index in GpuBinTables174::binIndices (all its triangles)
+    std::uint32_t binCount = 0;          ///< the mesh's indices there (3 per triangle)
 };
 
 /// The bin test's tables for a scene: built once at load, read only afterwards.
@@ -76,6 +78,10 @@ struct GpuBinRecord174 {
     std::uint32_t coneBase = 0;                 ///< the cones of its mesh
 };
 static_assert(sizeof(GpuBinRecord174) == 32, "the pass reads 32-byte records");
+
+/// DEBUG VIEW (CPU, never timed): the ranges of the binned indices the pass draws for object \p o, seen from \p eye
+/// (the same bin test as the pass), sorted by first index; \p visible is cleared first. Empty for an object with no row entries.
+void DebugVisibleRanges174(const GpuBinTables174& t, const scene::SceneObject& o, Vector3 eye, std::vector<StoredRun168>& visible);
 
 /// The decision of one frame (vectors keep their capacity between frames).
 struct GpuBinDecision174 {

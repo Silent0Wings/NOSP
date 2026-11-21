@@ -282,6 +282,8 @@ bool BuildGpuBinTables174(const scene::WinnerScene& scene, const StoredTableSet1
 
         // The mesh's binned index buffer: its triangles in binned order, with absolute vertex ids (the shared buffers).
         const std::uint32_t binBase = static_cast<std::uint32_t>(out.binIndices.size());
+        m.binFirst = binBase;
+        m.binCount = static_cast<std::uint32_t>(order.size() * 3);
         for (const std::uint32_t t : order) {
             for (int c = 0; c < 3; ++c) {
                 out.binIndices.push_back(g.indices[3 * std::size_t{ t } + c] + static_cast<std::uint32_t>(sr.baseVertex));
@@ -361,6 +363,33 @@ void DecideGpuBins174(const GpuBinTables174& t, std::span<const scene::SceneObje
         out.count[id] = n;
         out.items += n;
     }
+}
+
+void DebugVisibleRanges174(const GpuBinTables174& t, const scene::SceneObject& o, Vector3 eye, std::vector<StoredRun168>& visible) {
+    visible.clear();
+    const GpuBinMesh174& m = t.meshes[o.mesh];
+    bool beyond = false;
+    Vector3 eyeObject{};
+    const std::uint32_t key = KeyOfObjectEye(o, eye, m, beyond, eyeObject);
+    const GpuBinEntry174* ent = t.entries.data() + m.rowBase[key];
+    for (std::uint32_t e = 0; e < m.rowCount[key]; ++e) {
+        // The pass's test (misc.glsl BINS_COMP): a tail is always drawn; a group back-facing for the eye is not; a mixed
+        // group's bin is not when it is back-facing (a single-bin group has no bin test).
+        const GpuBinEntry174& en = ent[e];
+        bool shown = true;
+        if ((en.flags & 1u) == 0u) {
+            const std::uint8_t gcls = ConeSide(ConeAt(t.cones, m.coneBase + en.group), eyeObject.x, eyeObject.y, eyeObject.z);
+            if (gcls == kSideBack) {
+                shown = false;
+            } else if (gcls == kSideMixed && (en.flags & 2u) == 0u &&
+                       ConeSide(ConeAt(t.cones, m.coneBase + en.bin), eyeObject.x, eyeObject.y, eyeObject.z) == kSideBack) {
+                shown = false;
+            }
+        }
+        if (shown) visible.push_back(StoredRun168{ en.first, en.count });
+    }
+    std::sort(visible.begin(), visible.end(),
+              [](const StoredRun168& a, const StoredRun168& b) { return a.firstIndex < b.firstIndex; });
 }
 
 bool CheckGpuBinAnswers174(const scene::WinnerScene& scene, const StoredTableSet168& set, const GpuBinTables174& t,

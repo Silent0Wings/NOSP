@@ -1,5 +1,6 @@
 // Winner 168's stored tables, read only (plan_app_runnable_winners.md, step 3). Shared by winner 174, which
-// reads the same tables, so nothing in here draws or needs a GL context.
+// reads the same tables, so the tables part draws nothing and needs no GL context (the debug view's helpers at the
+// end draw with rlgl, and only when the owner turns the debug view on).
 //
 // The table arm t145 of winner 168 (winning_ideas/168_scene_stored_tables/cpp/src/nosp_x168_scene_stored_tables.cpp,
 // lines ~1035-1120 and ~1749-1789): each mesh has one stored table per seed, idea 132's answers for 288 keys
@@ -21,6 +22,7 @@
 
 #include <cstddef>
 #include <cstdint>
+#include <functional>
 #include <span>
 #include <string>
 #include <vector>
@@ -133,6 +135,56 @@ struct StoredDecision168 {
 /// each kept object its eye in its own frame (R^T (eye - t)), its key relative to its mesh's rig, and its row's runs.
 void DecideStored168(const StoredTableSet168& set, std::span<const scene::SceneObject> objects,
                      const math::Frustum& frustum, Vector3 eye, StoredDecision168& out);
+
+// ---- debug view (owner, 2026-11-21; key G): what the features draw on top of the picture, never timed ---------------
+// The features draw their ghosts (the parts the table skips) with their own shaders; the helpers below are the shared
+// parts: the cell glyph, the complement of a draw list, the lines and the label (rlgl, after the normal picture).
+
+/// Ghost fragment: one colour from the uniform uColor (the vertex shaders of the features are unchanged).
+inline constexpr const char* kGhostFragment168 = R"(#version 430
+uniform vec4 uColor;
+out vec4 fragColor;
+void main() {
+    fragColor = uColor;
+}
+)";
+
+/// Draws the ghosts in two passes with the same shader and state: a translucent magenta fill, then light-blue wire edges.
+/// \p program is the ghost shader (its uniform \p colorLoc is set per pass); \p draw issues the draws (its own uniforms,
+/// vertex array and command buffer). Leaves the state Submit leaves (blending on, depth mask and culling on).
+void DrawGhostPasses168(unsigned int program, int colorLoc, const std::function<void()>& draw);
+
+/// The index of the point nearest the centre of the bound target among those in front of the eye, preferring points below
+/// the top band where the debug panel sits (when there are any there). False when no point is in front of the eye.
+[[nodiscard]] bool NearestToCentre168(const Matrix& viewProj, std::span<const Vector3> points, std::size_t& index) noexcept;
+
+/// The unit direction of the centre of each of the 96 cells (index = StoredCell168), in the mesh's own frame.
+[[nodiscard]] const std::vector<Vector3>& StoredCellCentres168();
+
+/// The index ranges of [0, total) that the sorted, non-overlapping \p drawn ranges leave out (into \p gaps, cleared first).
+void ComplementRanges168(std::uint32_t total, std::span<const StoredRun168> drawn, std::vector<StoredRun168>& gaps);
+
+/// One debug line: two world points and a colour (rgba).
+struct DebugLine168 {
+    Vector3 a{};
+    Vector3 b{};
+    Color color{};
+};
+
+/// The cell glyph of an object: its 96 cells x 3 distance bands as small crosses on three shells around the rig (in the
+/// mesh's frame, scale \p unit; band 0 innermost), the shells as faint circles, the cell and band of \p key lit in yellow
+/// with a line from the rig to it. The points go through \p model into the world.
+void AppendCellGlyph168(std::vector<DebugLine168>& lines, const Matrix& model, Vector3 rig, float unit, std::uint32_t key);
+
+/// Screen pixels (top-left origin, of the bound viewport) of a world point under \p viewProj; false when it is behind the eye.
+[[nodiscard]] bool ScreenOfWorld168(const Matrix& viewProj, Vector3 p, Vector2& out) noexcept;
+
+/// Draws the lines over the bound target with \p viewProj: the depth test off, alpha blending on, and the projection and
+/// modelview matrices restored afterwards (the caller restores its own state).
+void DrawDebugLines168(std::span<const DebugLine168> lines, const Matrix& viewProj);
+
+/// A one-line label at \p at (pixels, top-left origin) on a dark strip, yellow text (the depth test off).
+void DrawDebugLabel168(Vector2 at, const std::string& text);
 
 // ---- checks (CPU only; the app does not run them) ----------------------------------------------------------------
 
