@@ -15,8 +15,8 @@
   \cardrow{Intended use}{Checking that idea 56's gain is not a leak of the labels' ray grid.}
   \cardrow{Out of scope}{Real-time speed (idea 58); meshes other than the bunny; any new training.}
   \cardrow{Baseline}{A SAH tree and the best constant cell tree, counted on the same new rays. Jitter 0 (idea 56's grid) is counted only as a reference.}
-  \cardrow{Comparison protocol}{Bunny, 972 gate views (cap directions of idea 56), 3 seeds (1337, 7, 42), jitter seeds 1 to 4 pooled, 95 \% bootstrap CI over directions. Cost is counted, not timed; hardware: \notrecorded{}.}
-  \cardrow{Trained where}{Nothing is trained. The models are idea 56's. Training device: \notrecorded{}.}
+  \cardrow{Comparison protocol}{Bunny, 972 gate views (cap directions of idea 56), 3 seeds (1337, 7, 42), jitter seeds 1 to 4 pooled, 95 \% bootstrap CI over directions. Cost is counted, not timed; hardware: one laptop, AMD Ryzen 9 5900HS and RTX 3080 Laptop GPU (run verdict.json).}
+  \cardrow{Trained where}{Nothing is trained. The models are idea 56's. Training device: \notrecorded{} (idea 51's trainer has no GPU path, but no record states the device).}
   \cardrow{Inferred where}{Idea 56's graphs run on the gate views (stage time 0.1 s in the recorded run) to reproduce its picks. ONNX Runtime from Python on the CPU, 1 thread, about 16 microseconds per pick (inference audit, 2026-11-16). Tree cost is counted offline; the lookup's own time is not in the gated number.}
   \cardrow{Train--run mismatch}{The models were trained on idea 56's ray grid; the gate uses four new ray grids. The gate views are still the same cap directions of one mesh.}
   \cardrow{Ablation evidence}{Same trees on idea 56's label grid (jitter 0): 0.99459 / 0.99641 / 0.99773. No other ablation recorded.}

@@ -16,7 +16,7 @@
   \cardrow{Out of scope}{Small scenes (12 \% slower than winner 168's table at 10 objects); scene types other than the owner's scene (idea 166); shading.}
   \cardrow{Baseline}{Per-object frustum culling and draw everything. Reported beside the gate: winner 168's table alone, host bins (idea 147), and idea 173's upper limit.}
   \cardrow{Comparison protocol}{10, 40 and 160 objects of 9 merged meshes; walk-through mix; seeds 1337, 2024, 7, worst seed; 95 \% bootstrap CI; one laptop, RTX 3080; hardware record VALID.}
-  \cardrow{Trained where}{Nothing is trained in 174; no network is used. The stored tables are winner 168's (idea 145's table); the device they were trained on is \notrecorded{} in this chapter's sources.}
+  \cardrow{Trained where}{Nothing is trained in 174; no network is used. The stored tables are winner 168's (idea 145's table); they were filled on the CPU (idea 100's network through ONNX Runtime's CPU provider, then a NumPy union; idea 132's export\_masks.py).}
   \cardrow{Inferred where}{No network at run time. Host work (frustum test, keys, record upload) runs on the CPU every frame. The bin test is one GPU compute shader pass per frame; its cost is inside the gated frame time.}
   \cardrow{Train--run mismatch}{None recorded for 174 itself; its tables come from winner 168.}
   \cardrow{Ablation evidence}{Against winner 168's table alone and idea 173's upper limit (this arm is 6 to 25 \% behind it). No other ablation recorded.}
