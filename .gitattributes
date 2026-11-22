@@ -19,3 +19,6 @@ assets/canonical/bunny.obj.txt -text
 *.mask binary
 *.nospds binary
 *.nospvis binary
+
+# Same-answers reference files (169, 171): compared line by line; keep them LF on every checkout
+tests/features/data/*.txt text eol=lf
