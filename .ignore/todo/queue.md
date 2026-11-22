@@ -94,6 +94,8 @@ Last update: 2026-11-21 18:05 by the machine's clock (visual debug view done (it
 - [x] artifacts publish grade: design audit and rework of every .dsh/artifacts page toward a Vercel-worthy version, owner deploys DONE 21:10 (items 246, 247) (todo: artifacts-publish-grade)
 - [x] STAR paragraph and winner card in each of the 24 winner chapters DONE 22:00, unknowns 'not recorded' (item 248) (todo: book-winner-cards)
 - [x] the real 56 network live on its page, 972/972 recorded picks reproduced in the browser DONE 12:40 (item 249) (todo: page-56-live-network)
+- [x] real models live on the 149, 75 and 47 pages, all recorded decisions reproduced DONE 14:00 (item 250) (todo: pages-more-live-models)
+- [x] winner card not-recorded fields filled from the records, 4 left DONE 13:10 (item 250) (todo: cards-not-recorded-fill)
 - [x] integrity speed test 181 s vs 30 s: find the cause (todo: integrity-perf-slowdown) (worker running 2026-11-21) DONE 14:53 (item 238)
 ### TEX BOOK 2026-11-21 (owner): ideas book, 10 Haiku writers (todo: tex-ideas-book)
 - [x] winners 09..75 (8 ideas, group W1) (todo: tex-winners-w1) DONE 09:57 (item 235)
