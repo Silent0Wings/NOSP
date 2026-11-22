@@ -416,7 +416,22 @@ void GuiApp::FrameMenu(bool& runBunny) {
             if (!overlay && GuiButton(Slot(470, y, 110, 46), "Diagram") && HasDiagram(fi)) OpenDiagram(fi);
         }
         GuiSetState(STATE_NORMAL);
-        DrawWrapped(summary, 600, y + 1, 640, 14, enabled ? RAYWHITE : GRAY); // up to three lines in one row
+        // Two lines at 14 px fit one row (kEntryRow); a third line needs 12 px; still too long: three lines and "...".
+        {
+            int size = 14;
+            std::vector<std::string> lines = WrapText(summary, 640, size);
+            if (lines.size() > 2) {
+                size = 12;
+                lines = WrapText(summary, 640, size);
+            }
+            if (lines.size() > 3) {
+                lines.resize(3);
+                lines[2] += "...";
+            }
+            const Color c = enabled ? RAYWHITE : GRAY;
+            for (std::size_t li = 0; li < lines.size(); ++li)
+                DrawText(lines[li].c_str(), 600, y + 1 + static_cast<int>(li) * (size + 3), size, c);
+        }
     }
 
     if (!overlay && GuiButton(Slot(40, quitY, 180, 46), "Quit")) quit_ = true;
