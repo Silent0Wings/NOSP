@@ -6,6 +6,23 @@
 
 \paragraph{Ancestry.} Main line, from the root: 79 (view culled imposter buckets) $\to$ 87 (gpu draw culled buckets) $\to$ 92 (gpu draw batched) $\to$ 93 (pooled gpu draw) $\to$ 95 (occlusion mesh size tiers) $\to$ 166 (real scene harness) $\to$ this idea. Also builds on: \textbf{146} (shadow caster table frustum, \textbf{winner}), \textbf{162} (shadow caster table tuned baseline, \textbf{winner}). \textit{(from \texttt{doc/ideas/lineage.json})}
 
+\starsummary{Winners 146 and 162 used a shadow-caster table for one object and a nearby light. Their stored tables were not valid for a far sun (item 187), and a scene has many objects.}{With a fixed sun, the shadow pass must be faster than the tuned per-group test and faster than drawing all casters at 10, 40 and 160 objects, worst of 3 suns, CI upper below 1.}{Each mesh has a stored table of 16 x 16 cells of the sun direction in the mesh frame, refilled for a far sun. Each object looks up its row and draws only the casters it lists into the 4096-texel sun shadow map.}{At the worst sun it is 27 to 29 \% faster than drawing all casters (218 / 911 / 3,798 against 309 / 1,256 / 5,225 microseconds at 10 / 40 / 160 objects) and 42 to 43 \% faster than the tuned test. With a fixed sun the row never changes, so the gain is a stored caster list per object.}
+
+\begin{winnercard}
+  \cardrow{Objective}{Shadow-pass time per frame: the longer of GPU and submit time, plus the host's decision. Lower is better.}
+  \cardrow{Task}{Input: a scene of 10, 40 or 160 objects and one sun direction. Output: the casters each object draws into the sun's shadow map.}
+  \cardrow{Success criterion}{At every size, median and CI upper below 1 against draw all casters and against the tuned per-group test (3 of 3). Wrongly dropped casters reported only.}
+  \cardrow{Intended use}{One fixed far sun over a scene of the tested meshes.}
+  \cardrow{Out of scope}{Near lights; a moving sun (reported only); renderers that already cull shadow casters by another exact method.}
+  \cardrow{Baseline}{Draw all casters and idea 162's tuned per-group light-frustum test (AVX2), same tool and device path, every cost inside the timed frame.}
+  \cardrow{Comparison protocol}{One fixed sun per seed (seeds 1337, 2024 and 7), 10, 40 and 160 objects, walk-through mix, worst of 3 suns, 95 \% CI, A/A twin of the tuned test; RTX 3080, hardware record VALID.}
+  \cardrow{Trained where}{Nothing is trained. The nine sun tables were filled on the GPU, untimed (47 minutes in total), and pinned by hash.}
+  \cardrow{Inferred where}{No network. Per object per frame: the row lookup and the hand-off of draw commands run on the host; the depth-only pass runs on the GPU. Both are inside the gated number.}
+  \cardrow{Train--run mismatch}{Tables are valid for a far sun over the scene, not for a near light. Wrongly dropped casters: 0.0011 \% at 160 objects (reported).}
+  \cardrow{Ablation evidence}{No ablation recorded. Reported condition: with a moving sun (0.1 and 1.0 degrees per frame) it still beats both baselines in all six cells.}
+  \cardrow{Reproduce}{\texttt{playground\textbackslash 169\_scene\_shadow\_tables\textbackslash cpp\textbackslash build\_tool.bat}, then \texttt{playground\textbackslash run\_measured.bat playground\textbackslash 169\_scene\_shadow\_tables} (full run); setup and all steps in \texttt{doc/ideas/RUNBOOK.md}.}
+\end{winnercard}
+
 \subsection*{Mechanism}
 The scene holds 10, 40 or 160 objects. Each object looks up its row for the sun's direction, written in the object's own mesh frame, and draws only the casters that row keeps into the sun's depth-only shadow map (4096 texels, orthographic over the scene box, back-face culling on). Every decision is inside the timed number: the host lookup and the hand-off of the draw commands, plus the GPU pass.
 \begin{figure}[H]\centering

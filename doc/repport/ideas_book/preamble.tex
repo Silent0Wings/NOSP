@@ -82,5 +82,25 @@
   \noindent\textit{#8}\par\medskip
 }
 
+% STAR summary (owner, 2026-11-21, item 248): one short paragraph per winner, measured result in R.
+% \starsummary{Situation}{Task}{Action}{Result}
+\newcommand{\starsummary}[4]{%
+  \subsection*{In short (STAR)}
+  \noindent\textbf{Situation.} #1\par\smallskip
+  \noindent\textbf{Task.} #2\par\smallskip
+  \noindent\textbf{Action.} #3\par\smallskip
+  \noindent\textbf{Result.} #4\par\medskip
+}
+
+% Winner card (item 248): the model-card fields, filled only from the records; a missing field is \notrecorded{}.
+% \begin{winnercard} \cardrow{Field}{Value} ... \end{winnercard}
+\newenvironment{winnercard}{%
+  \subsection*{Winner card}
+  \noindent\small\tabularx{\linewidth}{@{}>{\bfseries\raggedright\arraybackslash}p{3.3cm}>{\raggedright\arraybackslash}X@{}}\toprule
+}{%
+  \bottomrule\endtabularx\normalsize\par\medskip
+}
+\newcommand{\cardrow}[2]{#1 & #2 \\ \addlinespace[2pt]}
+
 % A source line: \src{path}{what it gave}
 \newcommand{\src}[2]{\item \texttt{\detokenize{#1}}: #2}

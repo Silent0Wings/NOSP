@@ -6,6 +6,23 @@
 
 \paragraph{Ancestry.} A root idea (no parent). \textit{(from \texttt{doc/ideas/lineage.json})}
 
+\starsummary{The default SAH tree is the usual choice, and plain bvh-index already beats it on most meshes, but one tree is used for every view.}{On every mesh measured (at least 8), on unseen cap directions: pooled cost / default SAH $<1$ with the CI upper end $<1$, and cost below more than half of the panel members.}{Two bvh-index subtrees are built on either side of each of 153 axis planes and joined under a root. A nearest-neighbour lookup, tuned on training views, picks one root per view; a rejected pick falls back to the plain bvh-index tree.}{On 9 meshes the gated tree costs 0.845 to 0.985 of SAH (about 1.5 to 15.5 \% less), CI upper ends 0.849 to 0.989; against plain bvh-index it costs 0.2 to 7.2 \% less. PASS 9 of 9. Cost is counted, not timed; the lookup, the 153 prebuilt trees and their memory are not charged, and much of the gain comes from bvh-index itself.}
+
+\begin{winnercard}
+  \cardrow{Objective}{Counted search cost per view of the joined tree the lookup picks, compared with the default SAH tree. Lower is better.}
+  \cardrow{Task}{Input: a view of a mesh and the counted costs of 153 joined trees. Output: one root plane per view.}
+  \cardrow{Success criterion}{Per mesh (at least 8): pooled cost / default SAH $<1$, 95 \% bootstrap CI upper end $<1$, and cost below more than half of the panel members.}
+  \cardrow{Intended use}{Single static meshes, seen from new directions in the cap region the lookup was tuned on.}
+  \cardrow{Out of scope}{Real-time speed (not timed here); scene types beyond single objects (idea 88 was FAIL 0 of 3); Sponza interior views.}
+  \cardrow{Baseline}{The default SAH tree, and plain bvh-index on the same views. A panel of other members is also compared.}
+  \cardrow{Comparison protocol}{9 meshes (192 to 262000 triangles), 1440 views per mesh, 64 by 64 rays, jitter 0, cap rows held out (216 for the bunny); statistic: pooled counted cost ratio with a 95 \% bootstrap CI over whole directions; seeds: \notrecorded{}; hardware: \notrecorded{}.}
+  \cardrow{Trained where}{No neural network. A nearest-neighbour lookup (k, beta, lam) is tuned per mesh on training rows (1224 for the bunny). Device: \notrecorded{}.}
+  \cardrow{Inferred where}{The lookup picks a root per view; it runs in numpy on the CPU, about 90 microseconds per view (3 to 5 in C++, idea 83) (inference audit, 2026-11-16). Its cost is not charged in the gated number; the 153 trees are built once, offline.}
+  \cardrow{Train--run mismatch}{Tuned on training directions, tested on held-out cap directions of the same mesh; Sponza views are exterior only; the lookup rejected up to about 48 \% of picks on the curved torus.}
+  \cardrow{Ablation evidence}{Plain bvh-index against SAH, 0.883 to 0.997 on the nine meshes, so the idea's own gain over it is 0.2 to 7.2 \%. Ideas 80 and 81 timed the gain; idea 82 failed at other seeds with 32 rays.}
+  \cardrow{Reproduce}{\texttt{playground\textbackslash 75\_root\_split\_bvh\_index\textbackslash cpp\textbackslash build\_tool.bat}, then \texttt{playground\textbackslash run\_measured.bat playground\textbackslash 75\_root\_split\_bvh\_index} (full run); setup and all steps in \texttt{doc/ideas/RUNBOOK.md}.}
+\end{winnercard}
+
 \subsection*{Mechanism}
 Two bvh-index subtrees are built on either side of each of the 153 axis planes and joined under a root. Every joined tree is counted on every view. A nearest-neighbour lookup, trained on the joined-tree costs of the training views, then picks one root per view. If the pick was rejected, the plain bvh-index tree is used.
 

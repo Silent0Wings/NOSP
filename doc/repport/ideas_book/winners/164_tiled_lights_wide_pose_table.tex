@@ -6,6 +6,23 @@
 
 \paragraph{Ancestry.} Main line, from the root: 106 (tiled light lists) $\to$ 140 (tiled light lists counted) $\to$ 148 (tiled lights binned baseline) $\to$ this idea. \textit{(from \texttt{doc/ideas/lineage.json})}
 
+\starsummary{The per-tile light lists were rebuilt from scratch for each view (the binned build of idea 148), and idea 148's narrow table had a range cap and left the pole cells unfilled.}{Beat the binned build and a plain no-tiling arm, per size tier, with the CI upper below 1 against each, no missed light-tile pair, and the table serving at least half the views.}{The screen is cut into 64-pixel tiles. A stored table keyed by the camera pose gives conservative per-tile light lists, which are copied out on a hit. On a miss the lists are built from scratch.}{On 9 meshes and 3 seeds (worst seed), it is 43.8 / 42.5 / 42.0 \% faster than the binned build and 87.0 / 86.7 / 86.5 \% faster than the plain arm at T100k / T250k / T500k, with 0 missed pairs and 98.5 / 98.5 / 97.8 \% of views served. The lists hold 3.6 to 3.8 times the exact pairs, so the flow marks the pass UNEARNED.}
+
+\begin{winnercard}
+  \cardrow{Objective}{Whole frame cost per view: key, copy or build of the lists, the per-tile light loop, and the upload to the GPU. Lower is better.}
+  \cardrow{Task}{Input: the camera pose and 128 point lights. Output: the per-tile light lists, with no light-tile pair missed.}
+  \cardrow{Success criterion}{Per tier: median and CI upper of the ratio below 1 against the binned build and the plain arm; missed light-tile pairs $\le$ 0; table serves at least half the views.}
+  \cardrow{Intended use}{Many point lights over a mesh, seen from the far cap views it was tested on.}
+  \cardrow{Out of scope}{The renderer's real shading (the per-tile loop is a stand-in); views the table does not fill (pole cells and about 1.5 to 2.2 \% of views go to the binned build); a proof for every pose.}
+  \cardrow{Baseline}{The binned tile light-list build (single thread, AVX2) with the same loop and upload; and the plain arm in which every tile tests every light.}
+  \cardrow{Comparison protocol}{9 merged meshes, 108 held-out views each, 3 seeds, worst seed per mesh, 3 size tiers, same rounds, binned A/A twin; RTX 3080, hardware record VALID.}
+  \cardrow{Trained where}{Nothing is trained. The table is a stored set of conservative lists; its fill device is \notrecorded{}.}
+  \cardrow{Inferred where}{No network. Per view: the key and the list copy (or the binned build) run on the CPU, with an AVX2 build path; the grid and light list are uploaded to the GPU. Every cost is inside the timed number.}
+  \cardrow{Train--run mismatch}{The table is filled on a pose grid and checked on held-out views, not proved for every pose. The gated sample reuses one view's cell, so the cache is warm.}
+  \cardrow{Ablation evidence}{Reported layouts: 16 x 4 x 4 is 6 to 9 \% slower than the wide table; idea 148's narrow layout is 49 to 53 \% slower.}
+  \cardrow{Reproduce}{\texttt{playground\textbackslash 164\_tiled\_lights\_wide\_pose\_table\textbackslash cpp\textbackslash build\_tool.bat}, then \texttt{playground\textbackslash run\_measured.bat playground\textbackslash 164\_tiled\_lights\_wide\_pose\_table} (full run); setup and all steps in \texttt{doc/ideas/RUNBOOK.md}.}
+\end{winnercard}
+
 \subsection*{Mechanism}
 The screen is cut into tiles, and each tile keeps a list of the lights that touch it. The table is keyed by the camera pose. On a hit, the stored conservative lists are copied out. On a miss, the list is built from scratch (the binned build). Every arm then runs the same per-tile light loop and uploads the tile grid and the light index list to the GPU. The plain arm skips all of this and lets every tile test every light.
 \begin{figure}[H]\centering

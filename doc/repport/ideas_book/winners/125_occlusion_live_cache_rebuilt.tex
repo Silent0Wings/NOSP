@@ -6,6 +6,23 @@
 
 \paragraph{Ancestry.} Main line, from the root: 79 (view culled imposter buckets) $\to$ 99 (occlusion live onion cache) $\to$ this idea. Also builds on: 100 (occlusion node pruning), 121 (occlusion cell mask one mesh). \textit{(from \texttt{doc/ideas/lineage.json})}
 
+\starsummary{Idea 99's live cache saved work while the camera stayed in a stored zone, but a cache miss rebuilt the mesh, which was expensive.}{Beat drawing the whole mesh on the GPU at every size tier, with cache work, inference, mask walk, upload and draw all counted.}{The camera is tested against stored balls. A hit reuses the saved draw list. A miss runs a small network once, turns its answer into a keep mask over mesh cells and writes the kept ranges into one multi-draw list on a mesh that stays on the GPU.}{On 9 meshes, worst of 3 seeds, it costs 0.8431 / 0.8708 / 0.7471 of the whole mesh at T100k / T250k / T500k (15.7 / 12.9 / 25.3 \% faster; CI upper 0.8588 / 0.8843 / 0.7580). The hit rate is 99.4 \%. A constant mask with no network is faster still, so the verdict is unearned.}
+
+\begin{winnercard}
+  \cardrow{Objective}{Cost per camera path: cache work, inference, mask walk, upload and GPU draw, as a ratio of the whole mesh's GPU draw. Lower is better.}
+  \cardrow{Task}{Input: the camera pose each frame. Output: the draw list of kept cell ranges for one shared mesh.}
+  \cardrow{Success criterion}{Per tier: median over meshes of cost / full draw $<1$ and its CI upper end $<1$ (worst of 3 seeds). Unearned if the constant mask is at least as fast.}
+  \cardrow{Intended use}{One shared mesh seen along a camera path that stays mostly inside stored balls.}
+  \cardrow{Out of scope}{Fast cameras (more misses); camera speeds 0.015 and 0.0075 rad per frame (not run); holes (reported only).}
+  \cardrow{Baseline}{The whole mesh drawn on the GPU.}
+  \cardrow{Comparison protocol}{9 meshes, 8 camera paths each, 3 seeds, tiers T100k / T250k / T500k, camera step 0.03 rad per frame; statistic: median over meshes with CI, worst seed; one laptop, RTX 3080.}
+  \cardrow{Trained where}{Idea 100's per-node classifier retrained with idea 134's rule, on idea 79's training split; up to 4 trainings per seed when retries happen. Device: \notrecorded{}.}
+  \cardrow{Inferred where}{Yes, on a miss only: a 5-input network (256, 256, 256) in native AVX2 code on the CPU, followed by a tree walk. A hit costs one ball test; the draw is one GPU multi-draw. All of this is inside the gated number.}
+  \cardrow{Train--run mismatch}{The cut $\tau$ is set on far held-out poses; no other mismatch is recorded.}
+  \cardrow{Ablation evidence}{Constant mask (no network, no cache): 75 / 90 / 80 \% faster than the whole mesh, faster than the live arm at every tier (unearned).}
+  \cardrow{Reproduce}{\texttt{playground\textbackslash 125\_occlusion\_live\_cache\_rebuilt\textbackslash cpp\textbackslash build\_tool.bat}, then \texttt{playground\textbackslash run\_measured.bat playground\textbackslash 125\_occlusion\_live\_cache\_rebuilt} (full run); setup and all steps in \texttt{doc/ideas/RUNBOOK.md}.}
+\end{winnercard}
+
 \subsection*{Mechanism}
 Each frame the camera position is tested against the stored balls. A hit reuses the saved list of mesh parts to draw. A miss runs a small network once, turns its answer into a keep mask over mesh cells, and writes the kept cell ranges into a multi-draw list. Only that list is changed. The mesh stays on the GPU.
 \begin{figure}[H]\centering

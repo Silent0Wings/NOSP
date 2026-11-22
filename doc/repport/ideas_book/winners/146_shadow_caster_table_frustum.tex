@@ -6,6 +6,23 @@
 
 \paragraph{Ancestry.} Main line, from the root: 109 (shadow caster culling) $\to$ this idea. \textit{(from \texttt{doc/ideas/lineage.json})}
 
+\starsummary{A shadow pass must decide which mesh groups can cast a shadow from the light. The usual way tests every group's box against the light's frustum each frame, which costs CPU time. Idea 109's earlier table used 512 directions per shell.}{Beat both the flat light-frustum test and the box-tree light-frustum test on every size tier, with the median and the upper end of the 95 \% CI below 1, and with every decision and hand-off cost counted.}{The light's position picks a table cell (distance shell and a 16 by 16 direction grid) that lists the groups that cast a shadow. Only those boxes are tested against the light frustum, merged into ranges and drawn in one depth-only multi-draw.}{On 9 meshes, 64 held-out light directions at two shells and 3 seeds (worst seed), it is 48.7 / 50.7 / 54.7 \% faster than the flat test at T100k / T250k / T500k, and 67.3 / 70.8 / 81.0 \% faster than the box tree. Both baselines are plain loops; a tuned flat loop may be 2.3 to 3 times faster, which would cut the win.}
+
+\begin{winnercard}
+  \cardrow{Objective}{Frame cost of the shadow pass per light pose: GPU time of the depth-only pass plus the CPU decision and hand-off time. Lower is better.}
+  \cardrow{Task}{Input: the light's position (field of view 30 degrees). Output: the mesh groups to draw in the shadow pass, as merged ranges.}
+  \cardrow{Success criterion}{Per tier, the table's ratio and the upper end of its 95 \% bootstrap CI are below 1 against both the flat and the box-tree frustum test; A/A control within 0.25 \% of 1 (CI half-width at most 0.5 \%), else INCOMPLETE.}
+  \cardrow{Intended use}{Shadow-map pass of a static mesh lit from a point near the training light positions.}
+  \cardrow{Out of scope}{A light outside the table or in a sparse cell (it takes the plain frustum test); a tuned baseline (idea 162); lights other than the two tested distance shells.}
+  \cardrow{Baseline}{Two baselines: a flat loop over every group's box tested against the light frustum, and the same test walked over a box tree built once per mesh. Reported beside them: the whole mesh and a one-cell table. A/A control: the whole mesh twice.}
+  \cardrow{Comparison protocol}{9 merged meshes, 3 size tiers, 64 held-out light directions at two distance shells, 3 seeds, worst seed, 10000 bootstrap resamples, same rounds; one laptop, RTX 3080 Laptop GPU; hardware record VALID.}
+  \cardrow{Trained where}{Nothing is trained: the table is the union of shadow-casting groups over 8192 training light poses per seed (labels on the GPU, one pose per pass). Device of the table build itself: \notrecorded{}.}
+  \cardrow{Inferred where}{No network. The cell lookup, box tests against the light frustum and range merging run on the CPU for each light pose; the depth-only multi-draw runs on the GPU. All of it is inside the gated frame cost.}
+  \cardrow{Train--run mismatch}{The table is built from training light poses; the gate uses 64 held-out light directions. Holes (light-visible groups the table drops): 0.2 to 0.8 \% (reported only). Cells with fewer than 4 training poses stay empty.}
+  \cardrow{Ablation evidence}{One-cell table: at least as fast as the pose table on no tier. The oracle shows no real method faster than the pose table. No other ablation recorded.}
+  \cardrow{Reproduce}{\texttt{playground\textbackslash 146\_shadow\_caster\_table\_frustum\textbackslash cpp\textbackslash build\_tool.bat}, then \texttt{playground\textbackslash run\_measured.bat playground\textbackslash 146\_shadow\_caster\_table\_frustum} (full run); setup and all steps in \texttt{doc/ideas/RUNBOOK.md}.}
+\end{winnercard}
+
 \subsection*{Mechanism}
 A light's position picks one cell of a table: a distance shell and a 16 by 16 grid over its direction. The cell lists the groups that cast a shadow from any training light pose in that cell. Each frame the listed groups' boxes are tested against the light's view frustum; the survivors are merged into ranges and drawn in one depth-only multi-draw. A light outside the table, or in a sparse cell, uses the plain frustum test alone.
 \begin{figure}[H]\centering

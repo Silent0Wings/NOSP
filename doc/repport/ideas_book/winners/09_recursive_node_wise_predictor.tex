@@ -6,6 +6,23 @@
 
 \paragraph{Ancestry.} A root idea (no parent). \textit{(from \texttt{doc/ideas/lineage.json})}
 
+\starsummary{Splitting the scene for a camera view was done by a simple rule: split the longest axis at its middle. That rule builds a tree that costs more to search than it needs to.}{Build a tree that costs less to search than the simple rule's tree, on views held out from training, for every seed, with the traversal cost counted.}{One small shared network reads the camera features and the features of one node. It predicts the split axis, the split position and a leaf flag. The same step runs once per tree level, unrolled to four levels so the exported graph has a fixed shape.}{On the bunny, with 60 held-out views per seed, the model's depth-2 trees cost 0.9367 / 0.9344 / 0.9322 of the heuristic's (about 6.3 to 6.8 \% less), all PASS. The baseline is weak: against the labeler's own trees the model costs 0.9556 / 0.9532 / 0.9509, and idea 47's note says it is about 3 \% worse than a plain SAH tree. The 200 microsecond depth-4 latency budget was not met (p99 304 microseconds), reported only.}
+
+\begin{winnercard}
+  \cardrow{Objective}{Counted traversal cost of the depth-2 tree for each held-out view, pooled per seed. Lower is better.}
+  \cardrow{Task}{Input: the camera features (12 values) and the features of one node (24 values). Output: the split axis, the split position and a leaf flag for each node.}
+  \cardrow{Success criterion}{For every seed, pooled depth-2 model cost / pooled depth-2 heuristic cost (longest axis, $t = 0.5$) $<1.0$.}
+  \cardrow{Intended use}{Predicting a partition tree for a view of the one mesh it was trained on (the bunny), judged on counted traversal cost.}
+  \cardrow{Out of scope}{Other meshes; build cost and memory; a comparison with a plain SAH tree (the model is not better there); the depth-4 latency budget, which is report only.}
+  \cardrow{Baseline}{Heuristic tree, depth 2: split the longest axis at $t = 0.5$. Reported beside it: the labeler's own depth-2 trees.}
+  \cardrow{Comparison protocol}{Stanford bunny, 240 generated views, 60 held out per seed; seeds 1337, 42 and 7; pooled cost ratio per seed; cost is counted, not timed; one laptop (AMD Ryzen 9 5900HS, RTX 3080 Laptop GPU).}
+  \cardrow{Trained where}{240 bunny views, labels from the repository's recursive labeler (a label tree of depth 3), 120 epochs, 3 seeds. Device: cpu, as written in each run record.}
+  \cardrow{Inferred where}{The network runs on ONNX Runtime, once per tree level, to build each view's tree; on the CPU, 1 thread, one view per call (inference audit, 2026-11-16). The gated number is counted traversal cost, so inference time is not inside it; the depth-4 latency (p99 304 microseconds, one run) is reported, not gated.}
+  \cardrow{Train--run mismatch}{Labels come from a depth-3 label tree and the graph has 4 levels, but the gate scores depth-2 trees. Training and test views are from the same bunny orbit.}
+  \cardrow{Ablation evidence}{Reported, not gated: depth 2 against depth 1 is 0.5771; model against the labeler's own trees is 0.9556 / 0.9532 / 0.9509. No other ablation recorded.}
+  \cardrow{Reproduce}{No build tool; \texttt{playground\textbackslash 09\_recursive\_node\_wise\_predictor\textbackslash run\_all.bat} (full run); setup and all steps in \texttt{doc/ideas/RUNBOOK.md}.}
+\end{winnercard}
+
 \subsection*{Mechanism}
 The model reads the camera features and the features of one node. It predicts the split axis, the split position and whether the node is a leaf. The same step runs once per tree level, on all nodes of that level together. The step is unrolled to four levels, so the exported graph has a fixed shape and gives the same output every time.
 
