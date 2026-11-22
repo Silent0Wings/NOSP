@@ -26,6 +26,8 @@ export function createReadout(container) {
     ['bucket', 'Camera bucket'],
     ['sah', 'SAH split'],
     ['cls', 'Classifier split'],
+    ['view', 'Recorded view'],
+    ['rec', 'Recorded pick, tree cost'],
     ['sahSides', 'SAH triangles low / high'],
     ['clsSides', 'Classifier triangles low / high'],
     ['range', 'Recorded cost / SAH (gated)'],
@@ -60,7 +62,7 @@ export function createReadout(container) {
   root.appendChild(legend)
 
   root.appendChild(
-    el('p', 'readout-caveat', 'Illustration: boxes and planes are not recorded results.')
+    el('p', 'readout-caveat', 'The classifier cut is the real pick of the network once it has loaded; the SAH cut and the boxes are illustrations.')
   )
   container.appendChild(root)
 
@@ -68,6 +70,8 @@ export function createReadout(container) {
     rows.bucket.textContent = d.bucket
     rows.sah.textContent = d.sah
     rows.cls.textContent = d.cls
+    rows.view.textContent = d.view || '—'
+    rows.rec.textContent = d.rec || '—'
     rows.sahSides.textContent = d.sahCount.low + ' / ' + d.sahCount.high
     rows.clsSides.textContent = d.clsCount.low + ' / ' + d.clsCount.high
   }

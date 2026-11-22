@@ -1,6 +1,6 @@
 // Geometry only. Nothing here is a recorded result. The camera buckets and the two planes are
-// ILLUSTRATIONS: the recorded picks are one lattice cell id per held-out view (config/dataset.js,
-// PICKS56), and the summaries do not map a cell id to a plane, so this page does not draw one.
+// ILLUSTRATIONS, used until the real network (network/live.js) has loaded, or if it cannot load. Once it has,
+// the classifier cut is the network's own pick: cell id -> axis = id / 51, cut at (id % 51) / 50 of the box.
 
 // Six view buckets from the camera direction (illustration; same bucketing as the idea 75 page).
 export const BUCKETS = [

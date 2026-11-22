@@ -33,7 +33,13 @@
     </div>
     <!-- Written in the page itself, so it is readable even if the 3D scene does not start. -->
     <h1>A small classifier picks how to split a mesh for each viewing direction, and it costs a little less than the standard rule, SAH.</h1>
-    <p class="net-line"><strong>A small network is used:</strong> it picks one cell for each view (about 8k parameters). In the recorded run it ran offline, one view per call.</p>
+    <p class="net-line"><strong>A small network is used, and it runs here in your browser:</strong> it picks one cut for each view (about 8k parameters). In the recorded run it ran offline, one view per call.</p>
+    <section class="live-net" id="liveNet" aria-live="polite">
+      <h2>The real network, live</h2>
+      <p id="liveStatus">Loading the recorded model and ONNX Runtime Web…</p>
+      <p class="live-view" id="liveView"></p>
+      <p class="details-note">Each recorded view has its own camera rotation, and the network needs it, so the page runs the network on the recorded view nearest your camera. Its timing in your browser is not the recorded timing.</p>
+    </section>
     <div id="panelHost"></div>
     <p class="status-line" id="statusHost"></p>
   </main>

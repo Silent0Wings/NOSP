@@ -17,6 +17,7 @@ import {
 import { createResultsPanel } from '../ui/resultsPanel.js'
 import { createReadout, createStatusBar } from '../ui/readout.js'
 import { initTheme, bindThemeButton, onTheme, currentTheme, SCENE } from '../ui/theme.js'
+import { createLiveNetwork } from '../network/live.js'
 
 // The four cell boxes: which split and which side each one is (used by the click inspector).
 const CELL_INFO = {
@@ -102,6 +103,43 @@ async function main() {
   let lastCut = null
   const cellsBtn = document.getElementById('cellsBtn')
 
+  // The real network (network/live.js). Until it has loaded, or if it cannot load, the cut stays the illustration.
+  let liveNet = null
+  let livePick = null
+  let liveView = -1
+  let liveBusy = false
+  let liveApplied = null
+  const liveStatus = document.getElementById('liveStatus')
+  const liveViewLine = document.getElementById('liveView')
+  const AXES = ['X', 'Y', 'Z']
+  function pct(t) {
+    return Math.round(t * 100) + ' %'
+  }
+  function describeLive(p) {
+    const where = p.held
+      ? 'view ' + p.view + ', held out (never seen in training)'
+      : 'view ' + p.view + ', a training view (seen in training)'
+    let text = 'Network pick for ' + where + ': cut ' + AXES[p.axis] + ' at ' + pct(p.t) + ' of the box (cell ' + p.id + '), in ' + p.ms.toFixed(1) + ' ms.'
+    if (p.held) {
+      text += p.recordedPick === p.id ? ' The recorded run picked the same cell.' : ' The recorded run picked cell ' + p.recordedPick + '.'
+      text += ' Recorded tree cost: ' + (p.costs.cls / p.costs.sah).toFixed(4) + ' of SAH (the best cell: ' + (p.costs.best / p.costs.sah).toFixed(4) + ').'
+    } else {
+      text += ' No recorded pick for training views.'
+    }
+    return text
+  }
+  createLiveNetwork()
+    .then(async (net) => {
+      const check = await net.checkRecorded()
+      liveNet = net
+      liveStatus.innerHTML = '<strong>' + check.same + ' of ' + check.total + '</strong> held-out picks made here match the recorded run (the ' + net.meta.split.replace('_', ' ') + ' model, seed ' + net.meta.seed + '; ' + check.ms.toFixed(0) + ' ms for all ' + check.total + ' in your browser).'
+      console.info('[live56] ONNX Runtime Web from ' + net.source + '; ' + check.same + '/' + check.total + ' recorded picks reproduced')
+    })
+    .catch((error) => {
+      console.warn('[live56] ' + (error && error.message ? error.message : error))
+      liveStatus.textContent = 'The live network could not load here (' + (error && error.message ? error.message : error) + '). The cut shown is the illustration.'
+    })
+
   // Shows what the current stage asks for. Stage 1: mesh only. 2: both cuts and their cells.
   // 3: classifier cells highlighted, SAH dimmed. 4: classifier cells only (the result side).
   function applyStage() {
@@ -149,12 +187,28 @@ async function main() {
   function refresh() {
     const cam = scene.activeCamera
     const id = bucketForDirection(cam.position.subtract(cam.target).asArray())
-    if (id === bucket && shift === shiftApplied) return
+    if (liveNet && !liveBusy) {
+      const near = liveNet.nearestView(cam.position.asArray())
+      if (near.view !== liveView) {
+        liveBusy = true
+        liveView = near.view
+        liveNet.pickFor(near.view).then((p) => {
+          livePick = p
+          liveBusy = false
+          liveViewLine.textContent = describeLive(p) + ' (' + near.angleDeg.toFixed(1) + '° from your camera)'
+        }, (error) => {
+          liveBusy = false
+          console.warn('[live56] ' + error)
+        })
+      }
+    }
+    if (id === bucket && shift === shiftApplied && livePick === liveApplied) return
     bucket = id
     shiftApplied = shift
+    liveApplied = livePick
 
-    const cls = classifierIllustration(id, bounds)
-    cls.t = clamp(cls.t + shift, 0.05, 0.95)
+    const cls = livePick ? { axis: livePick.axis, t: livePick.t } : classifierIllustration(id, bounds)
+    cls.t = clamp(cls.t + shift, livePick ? 0 : 0.05, livePick ? 1 : 0.95)
     cls.plane = bounds.min[cls.axis] + cls.t * ext[cls.axis]
 
     if (clsMesh) clsMesh.dispose()
@@ -178,7 +232,9 @@ async function main() {
     readout.update({
       bucket: BUCKETS[id].label,
       sah: ['X', 'Y', 'Z'][sah.axis] + ' at 50 % (illustration)',
-      cls: describePlane(cls) + ' (illustration)',
+      cls: describePlane(cls) + (livePick ? (shift ? ' (network pick, moved by your shift)' : ' (network pick)') : ' (illustration)'),
+      view: livePick ? livePick.view + (livePick.held ? ' (held out)' : ' (training)') : '',
+      rec: livePick && livePick.held ? 'cell ' + livePick.recordedPick + ', ' + (livePick.costs.cls / livePick.costs.sah).toFixed(4) + ' of SAH' : livePick ? 'none (training view)' : '',
       sahCount: sahCount,
       clsCount: clsCount
     })
