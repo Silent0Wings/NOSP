@@ -16,7 +16,7 @@
   \cardrow{Out of scope}{Shading (not in the scene tool); the t147 bins arm; other path sets (reported only); wrongly hidden groups and pixels (reported only).}
   \cardrow{Baseline}{Per-object frustum culling (the stronger baseline) and draw everything, same tool and device path, every cost of the table arm inside the frame.}
   \cardrow{Comparison protocol}{Walk-through mix (paths mix\_1 to mix\_4), 10, 40 and 160 objects, seeds 1337, 2024 and 7, worst seed, 20 rounds with 5 warm-up, A/A twin of the frustum arm; RTX 3080, hardware record VALID.}
-  \cardrow{Trained where}{Nothing is trained. The 27 tables (9 meshes, 3 seeds) are idea 145's; their fill device is \notrecorded{}.}
+  \cardrow{Trained where}{Nothing is trained. The 27 tables (9 meshes, 3 seeds) are idea 145's; they were filled on the CPU: idea 100's network through ONNX Runtime's CPU provider, then a NumPy union per bucket (idea 132's export\_masks.py).}
   \cardrow{Inferred where}{No network. Per object per frame: the table lookup and range merge run on the host; the draws run on the GPU; nothing is read back in the timed path. These costs are inside the gated number.}
   \cardrow{Train--run mismatch}{The tables were filled for other views than the scene's walk-through, so their own hides show on screen (5.2, 4.1 and 1.7 \% of pixels at 10, 40 and 160 objects).}
   \cardrow{Ablation evidence}{Sibling arm: t147 (table with normal bins) is 62 to 99 \% slower than frustum culling and fails, against t145 passing. No other ablation recorded.}

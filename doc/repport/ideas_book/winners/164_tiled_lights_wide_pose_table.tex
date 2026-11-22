@@ -16,7 +16,7 @@
   \cardrow{Out of scope}{The renderer's real shading (the per-tile loop is a stand-in); views the table does not fill (pole cells and about 1.5 to 2.2 \% of views go to the binned build); a proof for every pose.}
   \cardrow{Baseline}{The binned tile light-list build (single thread, AVX2) with the same loop and upload; and the plain arm in which every tile tests every light.}
   \cardrow{Comparison protocol}{9 merged meshes, 108 held-out views each, 3 seeds, worst seed per mesh, 3 size tiers, same rounds, binned A/A twin; RTX 3080, hardware record VALID.}
-  \cardrow{Trained where}{Nothing is trained. The table is a stored set of conservative lists; its fill device is \notrecorded{}.}
+  \cardrow{Trained where}{Nothing is trained. The table is a stored set of conservative lists; it is filled by the C++ tool with its SIMD path on (stats file: simd=1), 31.9 s for the wide layout on T100k\_1; no GPU call is in the fill code. No record says 'CPU' in words.}
   \cardrow{Inferred where}{No network. Per view: the key and the list copy (or the binned build) run on the CPU, with an AVX2 build path; the grid and light list are uploaded to the GPU. Every cost is inside the timed number.}
   \cardrow{Train--run mismatch}{The table is filled on a pose grid and checked on held-out views, not proved for every pose. The gated sample reuses one view's cell, so the cache is warm.}
   \cardrow{Ablation evidence}{Reported layouts: 16 x 4 x 4 is 6 to 9 \% slower than the wide table; idea 148's narrow layout is 49 to 53 \% slower.}

@@ -16,9 +16,9 @@
   \cardrow{Out of scope}{Scenes with several objects occluding each other; depth-pyramid culling (box queries were used); holes as a criterion (reported only).}
   \cardrow{Baseline}{Live GPU occlusion culling (one query per group or per 16 groups, the faster per mesh). The whole mesh with back-face culling is reported beside it.}
   \cardrow{Comparison protocol}{9 meshes, 108 far cap views per mesh, 3 seeds, same rounds, back-face culling on both sides; statistic: median over meshes with 95 \% bootstrap CI; one laptop, RTX 3080.}
-  \cardrow{Trained where}{Nothing is trained for 145. The table reads masks from idea 100's network, trained earlier; device: \notrecorded{}.}
+  \cardrow{Trained where}{Nothing is trained for 145. The table reads masks from idea 100's network, trained earlier on the CPU (torch 2.8.0+cpu in idea 100's state.json).}
   \cardrow{Inferred where}{No network at run time. A table lookup (about 55 ns) on the CPU and one GPU multi-draw per frame, every frame, inside the gated frame cost.}
-  \cardrow{Train--run mismatch}{\notrecorded{}}
+  \cardrow{Train--run mismatch}{None by design: the table's rows are fitted on each bucket's training views only, and every gated view is an unseen direction (y $>$ 0.7) (idea 132's README).}
   \cardrow{Ablation evidence}{Whole mesh with back-face culling only: 98.7 to 98.8 \% faster than live. Every-frame network (reported): 91.5 to 92.7 \% faster than live, but about 3 to 13 times the whole mesh's cost.}
   \cardrow{Reproduce}{\texttt{playground\textbackslash 145\_table\_vs\_live\_occlusion\textbackslash cpp\textbackslash build\_tool.bat}, then \texttt{playground\textbackslash run\_measured.bat playground\textbackslash 145\_table\_vs\_live\_occlusion} (full run); setup and all steps in \texttt{doc/ideas/RUNBOOK.md}.}
 \end{winnercard}

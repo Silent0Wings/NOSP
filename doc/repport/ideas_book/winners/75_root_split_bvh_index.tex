@@ -15,8 +15,8 @@
   \cardrow{Intended use}{Single static meshes, seen from new directions in the cap region the lookup was tuned on.}
   \cardrow{Out of scope}{Real-time speed (not timed here); scene types beyond single objects (idea 88 was FAIL 0 of 3); Sponza interior views.}
   \cardrow{Baseline}{The default SAH tree, and plain bvh-index on the same views. A panel of other members is also compared.}
-  \cardrow{Comparison protocol}{9 meshes (192 to 262000 triangles), 1440 views per mesh, 64 by 64 rays, jitter 0, cap rows held out (216 for the bunny); statistic: pooled counted cost ratio with a 95 \% bootstrap CI over whole directions; seeds: \notrecorded{}; hardware: \notrecorded{}.}
-  \cardrow{Trained where}{No neural network. A nearest-neighbour lookup (k, beta, lam) is tuned per mesh on training rows (1224 for the bunny). Device: \notrecorded{}.}
+  \cardrow{Comparison protocol}{9 meshes (192 to 262000 triangles), 1440 views per mesh, 64 by 64 rays, jitter 0, cap rows held out (216 for the bunny); statistic: pooled counted cost ratio with a 95 \% bootstrap CI over whole directions; no seeds (README: 'This idea has no seeds'); hardware: one laptop, AMD Ryzen 9 5900HS and RTX 3080 Laptop GPU (run verdict.json).}
+  \cardrow{Trained where}{No neural network. A nearest-neighbour lookup (k, beta, lam) is tuned per mesh on training rows (1224 for the bunny). Device: the CPU; the lookup is NumPy only (knn\_core.py), as the GPU sweep of 2026-11-18 records.}
   \cardrow{Inferred where}{The lookup picks a root per view; it runs in numpy on the CPU, about 90 microseconds per view (3 to 5 in C++, idea 83) (inference audit, 2026-11-16). Its cost is not charged in the gated number; the 153 trees are built once, offline.}
   \cardrow{Train--run mismatch}{Tuned on training directions, tested on held-out cap directions of the same mesh; Sponza views are exterior only; the lookup rejected up to about 48 \% of picks on the curved torus.}
   \cardrow{Ablation evidence}{Plain bvh-index against SAH, 0.883 to 0.997 on the nine meshes, so the idea's own gain over it is 0.2 to 7.2 \%. Ideas 80 and 81 timed the gain; idea 82 failed at other seeds with 32 rays.}
