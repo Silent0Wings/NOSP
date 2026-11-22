@@ -93,6 +93,7 @@ Last update: 2026-11-21 18:05 by the machine's clock (visual debug view done (it
 - [x] generated runbook of every idea, with its drift lint DONE 19:55 (item 245) (todo: ideas-runbook)
 - [x] artifacts publish grade: design audit and rework of every .dsh/artifacts page toward a Vercel-worthy version, owner deploys DONE 21:10 (items 246, 247) (todo: artifacts-publish-grade)
 - [x] STAR paragraph and winner card in each of the 24 winner chapters DONE 22:00, unknowns 'not recorded' (item 248) (todo: book-winner-cards)
+- [x] the real 56 network live on its page, 972/972 recorded picks reproduced in the browser DONE 12:40 (item 249) (todo: page-56-live-network)
 - [x] integrity speed test 181 s vs 30 s: find the cause (todo: integrity-perf-slowdown) (worker running 2026-11-21) DONE 14:53 (item 238)
 ### TEX BOOK 2026-11-21 (owner): ideas book, 10 Haiku writers (todo: tex-ideas-book)
 - [x] winners 09..75 (8 ideas, group W1) (todo: tex-winners-w1) DONE 09:57 (item 235)
