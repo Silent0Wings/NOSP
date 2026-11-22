@@ -111,7 +111,7 @@ The app's live figures run under other conditions (a 16:9 view, one frame at a t
 
 \subsection*{Pictures from the app}
 
-The six pictures below come from the app's own runs (\texttt{.ignore/benchmark\_results/}). Each is a running frame, not a loading screen. The live panels say ``shown, not recorded''.
+The eight pictures below come from the app's own runs (\texttt{.ignore/benchmark\_results/}). Each is a running frame, not a loading screen. The live panels say ``shown, not recorded''.
 
 \begin{figure}[H]
 \centering
@@ -133,14 +133,26 @@ The six pictures below come from the app's own runs (\texttt{.ignore/benchmark\_
 
 \begin{figure}[H]
 \centering
-\includegraphics[width=.8\linewidth]{.ignore/benchmark_results/app_feature_149/S10/w01.png}
-\caption{149 GPU visibility, V3 cell table on T100k\_1. The live comparison is still warming up (1 of 120 frames).}
+\includegraphics[width=.8\linewidth]{.ignore/benchmark_results/app_feature_149/book_v2/b02.png}
+\caption{149 GPU visibility, V3 cell table on T100k\_1, path frame 306. The network keeps 611 of 1464 groups; the live line, averaged over about 2\,s, reads 13\,\% faster than the whole mesh (shown, not recorded; the record is 36.5\,\%).}
 \end{figure}
 
 \begin{figure}[H]
 \centering
-\includegraphics[width=.8\linewidth]{.ignore/benchmark_results/app_feature_164/S10/w01.png}
-\caption{164 tiled lights on its own scene. The live comparison is still warming up (2 of 120 frames). The tile grid shows which lights touch each tile.}
+\includegraphics[width=.8\linewidth]{.ignore/benchmark_results/app_feature_145/book_v2/b04.png}
+\caption{145 one-mesh stored table on T100k\_1, path frame 48. The path frames sit two to eight mesh radii away, so the mesh is small. The live line reads 43\,\% faster than the whole mesh (shown, not recorded; the record is 15.5 to 28.6\,\%).}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=.8\linewidth]{.ignore/benchmark_results/app_feature_14/book_v2/b02.png}
+\caption{14 per-view structure choice, view 16 of 600. The bars give each structure's counted traversal cost against tinybvh alone; the pick here is the uniform grid, 22.2\,\% below. Counted work, not time, and in-sample, as recorded.}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=.8\linewidth]{.ignore/benchmark_results/app_feature_164/book_v2/b02.png}
+\caption{164 tiled lights on its own scene, path frame 91. The tile grid shows which lights touch each tile. Its gain is the list build on the CPU, so the panel gives a counted line (light-tile pairs) and no time verdict.}
 \end{figure}
 
 \begin{figure}[H]
