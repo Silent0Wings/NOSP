@@ -3113,8 +3113,8 @@ endif()
 #       success line, fails on its failure line (or on a missing line). 75 has no pass/fail of its own, so
 #       tests/features/check_75_same_answers.cmake reads its numbers back.
 # Not registered: 125 (NOSP_LIVE125_DECISIONS only writes a decisions log; it has no same-answers check).
-# Weak: 169 and 171 print their numbers and have no pass/fail of their own (their references are not in the repo
-# at test time); they run as smoke tests (exit 0 = the check ran through), not as a same-answers proof.
+# 169 and 171 compare their decisions with tracked references in tests/features/data/ (ref_169_s40_seed1337.txt,
+# ref_171_s40_mix1.txt; NOSP_REF_169 / NOSP_REF_171 override the path): exit 1 on any difference.
 # -----------------------------------------------------------------------------
 if(NOSP_BUILD_TESTS)
     set(_nosp_wf "${CMAKE_CURRENT_SOURCE_DIR}/tests/features")
@@ -3150,7 +3150,7 @@ if(NOSP_BUILD_TESTS)
         "${CMAKE_BINARY_DIR}/tests/winners_169_sun_shadow_S40.txt")
     set_tests_properties(winners_169_sun_shadow PROPERTIES LABELS "winners" TIMEOUT 600
         WORKING_DIRECTORY "${CMAKE_SOURCE_DIR}")
-    add_test(NAME winners_171_visibility_cache COMMAND nosp_check_171 S40 mix_1 1 101 201 301)
+    add_test(NAME winners_171_visibility_cache COMMAND nosp_check_171 S40 mix_1 32)
     set_tests_properties(winners_171_visibility_cache PROPERTIES LABELS "winners;gpu" TIMEOUT 900
         WORKING_DIRECTORY "${CMAKE_SOURCE_DIR}")
 
