@@ -6,6 +6,23 @@
 
 \paragraph{Ancestry.} Main line, from the root: 79 (view culled imposter buckets) $\to$ 100 (occlusion node pruning) $\to$ 123 (occlusion gpu driven culling) $\to$ \textbf{149} (gpu resident visibility, \textbf{winner}) $\to$ this idea. \textit{(from \texttt{doc/ideas/lineage.json})}
 
+\starsummary{Idea 149 judged its four variants as a best-of-four, and V3 won. The owner split the decision: V2, the network with a stored list kept while the camera stays in a zone, had to be judged on its own.}{Per tier, V2's whole frame time (GPU time plus host decision) must be below the three live GPU culls and below the whole mesh, with the upper end of the 95 \% CI below 1 against each. A faster reported variant is named as a not-clean pass.}{The host tests whether the camera is still inside the stored 2-degree zone. If so, the last visible list is drawn again with no new work. If not, the network runs on the GPU, stores a new list and draws it.}{On 9 meshes, 108 views each and 3 seeds (worst seed), V2 is 77.3 / 64.1 / 62.3 \% faster than the live culls and 15.4 / 28.9 / 44.5 \% faster than the whole mesh at T100k / T250k / T500k. It is not a clean pass: V3 is faster at every size, and the gain at T100k is small.}
+
+\begin{winnercard}
+  \cardrow{Objective}{Whole frame time per view, host zone test and decision included. Lower is better.}
+  \cardrow{Task}{Input: the camera pose. Output: the list of parts to draw (reused or newly computed on the GPU).}
+  \cardrow{Success criterion}{Per tier, V2's median ratio and the upper end of its 95 \% bootstrap CI are below 1 against the live culls and against the whole mesh, worst of 3 seeds; A/A control within 0.25 \% of 1 (CI half-width at most 0.5 \%), else INCOMPLETE.}
+  \cardrow{Intended use}{One large static mesh seen from far views by a slow camera.}
+  \cardrow{Out of scope}{Fast camera paths (not tested in this idea; idea 149's chapter records the slow-camera limit); moving meshes; a claim that V2 is the best variant (V3 is faster).}
+  \cardrow{Baseline}{The three live GPU culls and the whole-mesh draw, on the same camera paths and rounds. A/A control: the live culls run twice.}
+  \cardrow{Comparison protocol}{9 merged meshes, 108 far views per mesh walked as camera paths, 3 seeds, worst seed, 10000 bootstrap resamples; one laptop, RTX 3080 Laptop GPU; hardware record VALID.}
+  \cardrow{Trained where}{The network of idea 149, one per mesh and seed, 1024 training poses per seed, 12 epochs. Device: the GPU, as idea 149's README says.}
+  \cardrow{Inferred where}{The zone test and decision run on the host every frame. The network runs as an FP32 compute shader on the GPU only when the camera leaves the zone (cache hit rate about 90 \%). All of it is inside the gated frame time.}
+  \cardrow{Train--run mismatch}{The cut is set on training poses; the gate uses held-out far views. Holes: about 0.9 \% of visible parts (reported only).}
+  \cardrow{Ablation evidence}{V1, V3 and V4 are reported beside V2; V3 is faster than V2 at every size. Zone sensitivity at 1 and 4 degrees was recorded by the flow; its results are not read for this book.}
+  \cardrow{Reproduce}{\texttt{playground\textbackslash run\_measured.bat playground\textbackslash 160\_gpu\_visibility\_onion\_cache} (full run); setup and all steps in \texttt{doc/ideas/RUNBOOK.md}.}
+\end{winnercard}
+
 \subsection*{Mechanism}
 This is the second variant of idea 149 judged on its own. The host checks whether the camera is still inside the stored zone (2 degrees). Inside the zone the last visible list is drawn again with no new work. When the camera leaves the zone, the GPU compute shader runs the network, stores a new list and draws it. The host's zone test and decision are inside the timed frame.
 \begin{figure}[H]\centering

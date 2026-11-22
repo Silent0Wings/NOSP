@@ -6,6 +6,23 @@
 
 \paragraph{Ancestry.} Main line, from the root: 79 (view culled imposter buckets) $\to$ 87 (gpu draw culled buckets) $\to$ 92 (gpu draw batched) $\to$ 93 (pooled gpu draw) $\to$ 95 (occlusion mesh size tiers) $\to$ 96 (occlusion size tiers all meshes) $\to$ 121 (occlusion cell mask one mesh) $\to$ this idea. Parents (it merges several lines): 121 (occlusion cell mask one mesh), \textbf{145} (table vs live occlusion, \textbf{winner}); the line above follows the first. Also builds on: 132 (bucket answer table). \textit{(from \texttt{doc/ideas/lineage.json})}
 
+\starsummary{Drawing a large mesh sends every triangle to the GPU, including the ones that face away from the camera. Idea 121's exact CPU back-face mask was too slow once its build and upload were counted.}{Make the frame faster than drawing the whole mesh with the GPU's own back-face culling, on every size tier, with every per-frame cost counted.}{Idea 145's stored table picks the groups for the camera's region. Inside each kept group, triangles are pre-sorted into 6 normal bins, and bins that wholly face away are skipped each frame. The kept ranges go to the GPU in one multi-draw.}{On 9 meshes, 108 views each and 3 seeds (worst seed), it is 18.2 / 22.4 / 33.4 \% faster than the whole mesh at T100k / T250k / T500k under the frame rule; CI upper ends 0.832 / 0.788 / 0.671. With GPU and host time added it is 29 to 52 \% slower, and at T100k the plain 145 table is as fast.}
+
+\begin{winnercard}
+  \cardrow{Objective}{Frame cost per view: the longer of GPU time and render-thread time, plus the recorded lookup time (frame rule of idea 145). Lower is better.}
+  \cardrow{Task}{Input: the camera pose and one mesh pre-split into groups and normal bins. Output: the triangle ranges to draw this frame.}
+  \cardrow{Success criterion}{Per tier, median over meshes of (bins / whole mesh) $<1$ and the upper end of its 95 \% bootstrap CI $<1$; A/A control within 0.25 \% of 1, else INCOMPLETE.}
+  \cardrow{Intended use}{One large static mesh seen from outside, from the far cap views it was tested on.}
+  \cardrow{Out of scope}{Moving or deforming meshes; close views inside the mesh; scenes of many objects (see 168, 171); time budgets that add GPU and host time instead of taking the longer.}
+  \cardrow{Baseline}{The whole mesh in one draw call with the GPU's hardware back-face culling. Reported beside it: idea 145's plain table and idea 121's CPU back-face arm.}
+  \cardrow{Comparison protocol}{9 merged meshes (idea 96), 108 held-out far cap views per mesh, 3 seeds, worst seed, depth clear per draw, 10000 bootstrap resamples; one laptop, RTX 3080 Laptop GPU; hardware record VALID.}
+  \cardrow{Trained where}{Nothing is trained for 147. The table is idea 145's (masks from idea 100's network, trained earlier); the 6 bins per group are a geometric sort at build time on the CPU.}
+  \cardrow{Inferred where}{No network at run time. The table lookup (about 55 ns) and the cone and bin tests (SSE2) run on the CPU every frame; the draw is one GPU multi-draw on a resident index buffer.}
+  \cardrow{Train--run mismatch}{None for 147 itself. The table's masks were built on idea 96's training views; the gate uses held-out far cap views.}
+  \cardrow{Ablation evidence}{Against the plain 145 table (no bins): bins help at T250k and T500k (7.4 and 4.3 \%), not at T100k (0.5 \% slower). No other ablation recorded.}
+  \cardrow{Reproduce}{\texttt{playground\textbackslash 147\_one\_mesh\_table\_normal\_bins\textbackslash cpp\textbackslash build\_tool.bat}, then \texttt{playground\textbackslash run\_measured.bat playground\textbackslash 147\_one\_mesh\_table\_normal\_bins} (full run); setup and all steps in \texttt{doc/ideas/RUNBOOK.md}.}
+\end{winnercard}
+
 \subsection*{Mechanism}
 The table gives the groups to draw for the camera's bucket, as in idea 145. Inside each kept group, triangles were sorted at build time into normal bins. Each frame the code tests each group's normal cone against the camera (four at a time with SSE2), then tests the mixed groups bin by bin, merges the kept ranges and draws them in one multi-draw call on a resident index buffer. Bins that face wholly away are skipped.
 \begin{figure}[H]\centering

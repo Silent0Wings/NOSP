@@ -6,6 +6,23 @@
 
 \paragraph{Ancestry.} Main line, from the root: 79 (view culled imposter buckets) $\to$ 87 (gpu draw culled buckets) $\to$ 92 (gpu draw batched) $\to$ 93 (pooled gpu draw) $\to$ 95 (occlusion mesh size tiers) $\to$ 166 (real scene harness) $\to$ 167 (scene visibility caches) $\to$ this idea. Parents (it merges several lines): 167 (scene visibility caches), \textbf{149} (gpu resident visibility, \textbf{winner}), 166 (real scene harness); the line above follows the first. \textit{(from \texttt{doc/ideas/lineage.json})}
 
+\starsummary{Idea 167 tried three per-mesh visibility caches in a scene of many objects, but its cull pass read another mesh's part table for every object, so its PASS is invalid.}{Rerun with the fault fixed: for each cache arm, make the whole frame faster than per-object frustum culling and than drawing everything, with every cache decision counted.}{Each object moves the camera into its own frame, then a host zone test and cell lookup decide if its stored list can be reused. On a miss, idea 149's network runs on the GPU inside the cull pass; the kept parts are drawn.}{On 9 meshes, 10 / 40 / 160 objects, 3 seeds (worst seed), the arms are 33 / 31 / 35 \% faster than per-object frustum culling (v3 / v2 / onion4; careful ends 9 / 13 / 12 \%) and 54 to 58 \% faster than drawing everything; PASS 3 of 3. The gain varies a lot between paths, and wrongly hidden parts are 0.4 to 6.7 \%.}
+
+\begin{winnercard}
+  \cardrow{Objective}{Whole frame time of the scene, every cache decision inside; lower is better.}
+  \cardrow{Task}{Input: the camera pose and, per object, its mesh's stored answers and network. Output: the parts each object draws this frame.}
+  \cardrow{Success criterion}{Per cache arm and size: median and 95 \% CI upper of the frame against per-object frustum culling and against draw everything both $<1$; A/A twin within 0.25 \% of 1, else INCOMPLETE.}
+  \cardrow{Intended use}{A scene of many instanced objects seen on a walk-through camera path, on the RTX 3080 tested.}
+  \cardrow{Out of scope}{Moving or deforming objects; other GPUs; scene types other than the owner's scene (idea 166); retraining the networks.}
+  \cardrow{Baseline}{Per-object frustum culling (the strongest baseline) and draw everything; an A/A twin of the frustum arm.}
+  \cardrow{Comparison protocol}{10, 40 and 160 objects of 9 merged meshes; walk-through mix; seeds 1337, 2024, 7, worst seed; 95 \% bootstrap CI; one laptop, RTX 3080; hardware record VALID.}
+  \cardrow{Trained where}{Nothing is trained in 171. The networks are idea 149's (27 files: 9 meshes, 3 seeds), and idea 149's record says its training runs on the GPU (\texttt{gpu\_train.py}).}
+  \cardrow{Inferred where}{Idea 149's network runs on the GPU, in the per-object cull compute pass, on a cache miss only. No CPU inference, no ONNX Runtime. The zone test and cell lookup run on the host every frame; all of it is inside the gated frame time.}
+  \cardrow{Train--run mismatch}{None for 171 itself: it reads idea 149's networks as they are, with no retraining.}
+  \cardrow{Ablation evidence}{All three cache arms (v3, v2, onion4) are reported side by side against both baselines. No other ablation recorded.}
+  \cardrow{Reproduce}{\texttt{playground\textbackslash 171\_scene\_visibility\_caches\_fixed\textbackslash cpp\textbackslash build\_tool.bat}, then \texttt{playground\textbackslash run\_measured.bat playground\textbackslash 171\_scene\_visibility\_caches\_fixed} (full run); setup and all steps in \texttt{doc/ideas/RUNBOOK.md}.}
+\end{winnercard}
+
 \subsection*{Mechanism}
 Each object of the scene decides its visible parts with the camera moved into its own frame. Three cache arms are tested: v3 (idea 149's table by camera cell), v2 (idea 160's onion cache) and onion4 (idea 165's tuned onion). For each object, a host zone test and cell lookup decide whether the stored answer can be reused. On a miss, the mesh's network runs on the GPU inside the per-object cull pass, and the kept parts are drawn. Every host decision is counted in the frame time.
 \begin{figure}[H]\centering

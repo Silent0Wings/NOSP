@@ -6,6 +6,23 @@
 
 \paragraph{Ancestry.} Main line, from the root: 51 (cost model distillation) $\to$ \textbf{56} (classifier vs sah, \textbf{winner}) $\to$ this idea. \textit{(from \texttt{doc/ideas/lineage.json})}
 
+\starsummary{Idea 56's classifier won on the ray grid its labels were computed on, so its small margin could have been a leak of those labels.}{Keep the margin on new rays: for every seed, classifier / SAH cost $<1$ with CI upper end $<1$, and classifier / best constant cell CI upper end $<1$, with nothing retrained.}{Idea 56's recorded models are read and must reproduce its picks. Each pick is turned into a tree and counted on four new ray sets (jitter seeds 1 to 4), beside the SAH tree and the best constant tree.}{On the bunny, 972 views, jitter 1 to 4 pooled, classifier / SAH is 0.99467 / 0.99637 / 0.99777 (seeds 1337, 7, 42), about 0.2 to 0.5 \% less, as in idea 56; CI upper ends 0.99549 / 0.99723 / 0.99893. For seed 42 the constant-cell criterion holds by only about 0.0006. Cost is counted, not timed; idea 58 found no speed-up on the clock.}
+
+\begin{winnercard}
+  \cardrow{Objective}{Counted search cost of idea 56's picked trees on new rays, compared with SAH. Lower is better.}
+  \cardrow{Task}{Input: idea 56's recorded classifier picks and four new ray grids (jitter seeds 1 to 4). Output: pooled counted cost ratios with a bootstrap CI.}
+  \cardrow{Success criterion}{For every seed: classifier / SAH pooled cost $<1$, its CI upper end $<1$, and classifier / best constant CI upper end $<1$.}
+  \cardrow{Intended use}{Checking that idea 56's gain is not a leak of the labels' ray grid.}
+  \cardrow{Out of scope}{Real-time speed (idea 58); meshes other than the bunny; any new training.}
+  \cardrow{Baseline}{A SAH tree and the best constant cell tree, counted on the same new rays. Jitter 0 (idea 56's grid) is counted only as a reference.}
+  \cardrow{Comparison protocol}{Bunny, 972 gate views (cap directions of idea 56), 3 seeds (1337, 7, 42), jitter seeds 1 to 4 pooled, 95 \% bootstrap CI over directions. Cost is counted, not timed; hardware: \notrecorded{}.}
+  \cardrow{Trained where}{Nothing is trained. The models are idea 56's. Training device: \notrecorded{}.}
+  \cardrow{Inferred where}{Idea 56's graphs run on the gate views (stage time 0.1 s in the recorded run) to reproduce its picks. ONNX Runtime from Python on the CPU, 1 thread, about 16 microseconds per pick (inference audit, 2026-11-16). Tree cost is counted offline; the lookup's own time is not in the gated number.}
+  \cardrow{Train--run mismatch}{The models were trained on idea 56's ray grid; the gate uses four new ray grids. The gate views are still the same cap directions of one mesh.}
+  \cardrow{Ablation evidence}{Same trees on idea 56's label grid (jitter 0): 0.99459 / 0.99641 / 0.99773. No other ablation recorded.}
+  \cardrow{Reproduce}{\texttt{playground\textbackslash 62\_classifier\_rejittered\_rays\textbackslash run\_all.bat} (full run); setup and all steps in \texttt{doc/ideas/RUNBOOK.md}.}
+\end{winnercard}
+
 \subsection*{Mechanism}
 Idea 56's recorded models are read and run again, and they must reproduce idea 56's picks. Then each pick is turned into a tree and counted on four jitter seeds (1, 2, 3 and 4). A jitter moves the rays a little, so the rays are new. The classifier tree, the SAH tree and the best constant tree are all counted on the same rays, and the pooled costs are compared.
 

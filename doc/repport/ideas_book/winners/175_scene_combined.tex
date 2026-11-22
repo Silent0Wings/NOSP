@@ -6,6 +6,23 @@
 
 \paragraph{Ancestry.} Main line, from the root: 79 (view culled imposter buckets) $\to$ 87 (gpu draw culled buckets) $\to$ 92 (gpu draw batched) $\to$ 93 (pooled gpu draw) $\to$ 95 (occlusion mesh size tiers) $\to$ 166 (real scene harness) $\to$ \textbf{169} (scene shadow tables, \textbf{winner}) $\to$ this idea. Parents (it merges several lines): \textbf{169} (scene shadow tables, \textbf{winner}), \textbf{171} (scene visibility caches fixed, \textbf{winner}), \textbf{168} (scene stored tables, \textbf{winner}); the line above follows the first. \textit{(from \texttt{doc/ideas/lineage.json})}
 
+\starsummary{Winners 169 (sun shadow tables), 171 (caches) and 168 (stored tables) had each been shown alone. It was not known whether one real shaded frame gains from using them together.}{Make the whole shaded frame (shadow pass plus camera pass) faster than the plain pipeline and than drawing everything in both passes, with every decision counted.}{The sun pass draws only the casters its stored sun row lists. The camera pass draws the parts the caches (arm A) or the stored table (arm B) keep, and samples the shadow map. The two lists are independent.}{On 9 meshes, 10 / 40 / 160 objects, 3 seeds (worst seed), the caches arm is 30 \% faster than the plain pipeline (careful end 27 \%) and 39 \% faster than drawing everything; the stored-table arm is 24 \% and 35 \%. Arm B hides 5.2 \% of visible pixels, and the shadow bias is untuned.}
+
+\begin{winnercard}
+  \cardrow{Objective}{Whole shaded frame time in microseconds (shadow pass plus camera pass); lower is better.}
+  \cardrow{Task}{Input: the camera pose and one fixed sun. Output: one shaded frame with a shadow map.}
+  \cardrow{Success criterion}{Per combined arm and size: median and 95 \% CI upper of the frame against plain and against draw everything both $<1$; at least one arm must pass; A/A control within 0.25 \% of 1.}
+  \cardrow{Intended use}{The owner's scene of many objects with one fixed sun, on the RTX 3080 tested.}
+  \cardrow{Out of scope}{A moving sun; a finished renderer's shading (diffuse plus one shadow lookup only); a tuned shadow bias; other scene types.}
+  \cardrow{Baseline}{Plain (per-object frustum camera pass, all casters in the sun pass) and draw everything in both passes; an A/A twin of plain.}
+  \cardrow{Comparison protocol}{10, 40 and 160 objects of 9 merged meshes; walk-through mix of four paths; one fixed sun per seed; seeds 1337, 2024, 7, worst seed; 95 \% bootstrap CI; one laptop, RTX 3080; hardware record VALID.}
+  \cardrow{Trained where}{Nothing is trained in 175. It reads idea 169's sun tables and idea 171's caches, which use idea 149's networks (idea 149's record says its training runs on the GPU).}
+  \cardrow{Inferred where}{The caches arm runs idea 149's network on the GPU on a cache miss; the stored-table arm and the sun rows are lookups. Decisions run on the host every frame and both passes on the GPU; all of it is inside the gated frame time.}
+  \cardrow{Train--run mismatch}{None recorded for 175 itself; it reuses its parents as they are.}
+  \cardrow{Ablation evidence}{Single winners against the combination, in this same frame: comb\_a is 12 to 15 \% faster than idea 169's sun table alone, 20 to 23 \% than idea 171's caches alone and 25 to 28 \% than idea 168's table alone. comb\_a and comb\_b are compared.}
+  \cardrow{Reproduce}{\texttt{playground\textbackslash 175\_scene\_combined\textbackslash cpp\textbackslash build\_tool.bat}, then \texttt{playground\textbackslash run\_measured.bat playground\textbackslash 175\_scene\_combined} (full run); setup and all steps in \texttt{doc/ideas/RUNBOOK.md}.}
+\end{winnercard}
+
 \subsection*{Mechanism}
 One frame of the owner's scene runs in two passes that share one GL context. Pass 1, the sun's shadow pass: each object draws only the casters its sun row lists (idea 169). Pass 2, the camera pass: each object draws the parts that its cache keeps (idea 171, arm A) or its stored table keeps (idea 168, arm B), and samples the sun's shadow map. The camera's list and the sun's list are independent: a part the camera does not see can still cast a shadow into view.
 \begin{figure}[H]\centering

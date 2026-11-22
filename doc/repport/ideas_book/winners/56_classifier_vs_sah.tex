@@ -6,6 +6,23 @@
 
 \paragraph{Ancestry.} Main line, from the root: 51 (cost model distillation) $\to$ this idea. \textit{(from \texttt{doc/ideas/lineage.json})}
 
+\starsummary{Idea 51's gate tested a surrogate, so nothing decided the plain classifier it reported as a control. A tree built with the usual surface-area-heuristic (SAH) rule costs a fixed amount to search, whatever the view.}{Beat the SAH tree on directions the classifier never saw: pooled cost ratio below 1 with its 95 \% CI upper end below 1, and also below the best fixed root cell, for every seed.}{A small classifier scores each candidate root cell for the view, and the best score becomes the root. The tool builds the tree below it and counts its cost on the same rays as the SAH tree.}{On the bunny, 972 unseen directions, the classifier costs 0.99459 / 0.99641 / 0.99773 of SAH (seeds 1337, 7, 42), about 0.2 to 0.5 \% less; CI upper ends 0.99543 / 0.99730 / 0.99890. The best fixed cell gets 0.99958, and the per-view oracle 0.98644. Cost is counted, not timed; idea 58 timed the same trees and found no speed-up (FAIL 0 of 3).}
+
+\begin{winnercard}
+  \cardrow{Objective}{Counted search cost of the tree built from the classifier's root pick, compared with a SAH tree on the same views and rays. Lower is better.}
+  \cardrow{Task}{Input: a held-out view (direction and distance) of the bunny. Output: the root cell with the largest score, from which the tree is built.}
+  \cardrow{Success criterion}{For every seed: classifier / SAH pooled cost $<1$ with its 95 \% bootstrap CI upper end $<1$, and classifier / best constant cell CI upper end $<1$.}
+  \cardrow{Intended use}{Picking the root of a tree for new directions near the region of the mesh the classifier was trained on.}
+  \cardrow{Out of scope}{Real-time speed (not shown by idea 58); meshes other than the bunny; interleaved-split views (reported only, not gated).}
+  \cardrow{Baseline}{A SAH tree on the same views and rays. Reported beside it: the best constant root cell and the per-view oracle.}
+  \cardrow{Comparison protocol}{Bunny, cap split: 972 held-out views (directions above $y = 0.7$); 3 seeds (1337, 7, 42); statistic: pooled counted cost ratio, 95 \% bootstrap CI resampling whole directions. Cost is counted, not timed; hardware for the stage times: AMD Ryzen 9 5900HS laptop.}
+  \cardrow{Trained where}{1080 directions per distance shell, six shells, on the bunny; 60 epochs, 6 models took 44.8 s. Device: \notrecorded{}.}
+  \cardrow{Inferred where}{The classifier scores the candidate cells once per view. ONNX Runtime from Python on the CPU, 1 thread, about 16 microseconds per pick, 2.5 to 2.9 \% of the traversal (inference audit, 2026-11-16). Its own run time is not in the gated number, which counts tree cost only.}
+  \cardrow{Train--run mismatch}{The gate views are new directions in the same region of the same mesh, not an independent test. The training labels come from one ray grid (idea 62 re-tested on new rays).}
+  \cardrow{Ablation evidence}{Reported beside the classifier: best constant cell 0.99958, per-view oracle 0.98644, interleaved split 0.98916 / 0.98937 / 0.98919. No other ablation recorded.}
+  \cardrow{Reproduce}{\texttt{playground\textbackslash 56\_classifier\_vs\_sah\textbackslash run\_all.bat} (full run); setup and all steps in \texttt{doc/ideas/RUNBOOK.md}.}
+\end{winnercard}
+
 \subsection*{Mechanism}
 For each view, the classifier gives one score to each candidate root cell. The tree uses the cell with the largest score as its root. The tool then builds the tree below it and counts its traversal cost. The baseline is an SAH tree on the same views and rays. A fixed root plane (the best constant cell) and a per-view oracle are reported beside it.
 

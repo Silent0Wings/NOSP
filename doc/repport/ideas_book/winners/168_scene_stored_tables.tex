@@ -6,6 +6,23 @@
 
 \paragraph{Ancestry.} Main line, from the root: 57 (bucket table vs sah) $\to$ 73 (direction distance table) $\to$ 132 (bucket answer table) $\to$ \textbf{145} (table vs live occlusion, \textbf{winner}) $\to$ this idea. Parents (it merges several lines): \textbf{145} (table vs live occlusion, \textbf{winner}), \textbf{147} (one mesh table normal bins, \textbf{winner}), 166 (real scene harness); the line above follows the first. Also builds on: 167 (scene visibility caches). \textit{(from \texttt{doc/ideas/lineage.json})}
 
+\starsummary{Idea 145 and idea 147 stored tables were gated on one mesh. A real scene holds many objects, each seen from its own direction, and the host lookup is paid once per object.}{Per table arm, whole frame time below per-object frustum culling and below draw everything at 10, 40 and 160 objects, worst of 3 seeds, CI upper below 1.}{For each object that survives frustum culling, the camera is moved into the object's frame and its direction and distance pick a row of its mesh's table. Only the groups the row lists are drawn. The t147 arm adds idea 147's normal bins inside each kept group.}{On the walk-through mix, t145 takes 120 / 364 / 1,216 microseconds against 149 / 459 / 1,507 for frustum culling and 229 / 886 / 3,461 for draw everything at 10 / 40 / 160 objects: 18 \% faster than frustum culling in the worst size and 47 \% faster than draw everything. The t147 arm fails (62 to 99 \% slower), and the tables' own hides reach 5.2 \% of pixels.}
+
+\begin{winnercard}
+  \cardrow{Objective}{Whole frame time per walk-through frame, host lookup and decision included. Lower is better.}
+  \cardrow{Task}{Input: a scene of 10, 40 or 160 objects and the camera path. Output: the groups to draw for each object.}
+  \cardrow{Success criterion}{An arm passes when at S10, S40 and S160 its frame time is below frustum culling and below draw everything (median below 1 and CI upper below 1). Overall PASS needs one table arm to pass.}
+  \cardrow{Intended use}{Scenes of many objects of the nine tested meshes, on the walk-through mix of paths.}
+  \cardrow{Out of scope}{Shading (not in the scene tool); the t147 bins arm; other path sets (reported only); wrongly hidden groups and pixels (reported only).}
+  \cardrow{Baseline}{Per-object frustum culling (the stronger baseline) and draw everything, same tool and device path, every cost of the table arm inside the frame.}
+  \cardrow{Comparison protocol}{Walk-through mix (paths mix\_1 to mix\_4), 10, 40 and 160 objects, seeds 1337, 2024 and 7, worst seed, 20 rounds with 5 warm-up, A/A twin of the frustum arm; RTX 3080, hardware record VALID.}
+  \cardrow{Trained where}{Nothing is trained. The 27 tables (9 meshes, 3 seeds) are idea 145's; their fill device is \notrecorded{}.}
+  \cardrow{Inferred where}{No network. Per object per frame: the table lookup and range merge run on the host; the draws run on the GPU; nothing is read back in the timed path. These costs are inside the gated number.}
+  \cardrow{Train--run mismatch}{The tables were filled for other views than the scene's walk-through, so their own hides show on screen (5.2, 4.1 and 1.7 \% of pixels at 10, 40 and 160 objects).}
+  \cardrow{Ablation evidence}{Sibling arm: t147 (table with normal bins) is 62 to 99 \% slower than frustum culling and fails, against t145 passing. No other ablation recorded.}
+  \cardrow{Reproduce}{\texttt{playground\textbackslash 168\_scene\_stored\_tables\textbackslash cpp\textbackslash build\_tool.bat}, then \texttt{playground\textbackslash run\_measured.bat playground\textbackslash 168\_scene\_stored\_tables} (full run); setup and all steps in \texttt{doc/ideas/RUNBOOK.md}.}
+\end{winnercard}
+
 \subsection*{Mechanism}
 The scene holds 10, 40 or 160 objects of nine meshes. For each object that survives per-object frustum culling, the camera is moved into the object's own frame. The direction and distance give a key into the object's table row (96 cube cells times 3 distance bands). The row lists runs of groups to draw, and only those groups are drawn. Lookup and range merge run on the host, and the draws run on the GPU. Nothing is read back in the timed path.
 \begin{figure}[H]\centering

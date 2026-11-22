@@ -6,6 +6,23 @@
 
 \paragraph{Ancestry.} Main line, from the root: 16 (view conditioned parameter predictor) $\to$ 130 (view param grid classifier) $\to$ this idea. \textit{(from \texttt{doc/ideas/lineage.json})}
 
+\starsummary{Each view rebuild of the tree needs a split plane, and the standard search for it costs time. Idea 130's grid classifier chose the plane from a grid; this idea gives the offset as 21 by 25 bins.}{Make the split cost no higher than AA-SAH and than the PCA family on every seed, with the upper ends of both 95 \% ranges below 1, and the decision under 100 \,$\mu$s on average (p99 under 20 \,$\mu$s).}{A small network scores 21 normals and 21 by 25 offset bins from 30 features built natively from the camera pose. The best normal and bin are decoded into a split plane that the CPU tree builder uses once per view rebuild.}{On the bunny, worst of 3 seeds, the split costs 0.9 \% less than AA-SAH (CI upper 0.9934) and 3.9 \% less than PCA (CI upper 0.9632). The decision takes 1.27 to 1.51 \,$\mu$s on average. The gain is counted split cost, not frame time, and only one mesh was tested.}
+
+\begin{winnercard}
+  \cardrow{Objective}{Split cost of the tree for each view: lower than AA-SAH and the PCA family, with a fast decision.}
+  \cardrow{Task}{Input: the camera pose (30 features). Output: a split normal and an offset bin, decoded into a split plane.}
+  \cardrow{Success criterion}{Per seed: pooled cost ratio at most 1 against AA-SAH and PCA, CI upper ends below 1, decision mean below 100 \,$\mu$s and p99 below 20 \,$\mu$s. A PASS is unearned if the most-common-class ablation matches it.}
+  \cardrow{Intended use}{Choosing the split plane of a tree rebuilt per view, for the bunny.}
+  \cardrow{Out of scope}{Other meshes (not tested); frame time (not measured); running the decision on the GPU.}
+  \cardrow{Baseline}{AA-SAH tree cost and the PCA family with the best offset per view.}
+  \cardrow{Comparison protocol}{Bunny, held-out views, seeds 1337, 2024 and 7, worst seed; statistic: pooled cost ratio with 95 \% CI; one laptop, RTX 3080 Laptop GPU.}
+  \cardrow{Trained where}{Training data: measured costs of all 21 by 25 candidates per view (6.48 million rows for the three seeds), 100 epochs per seed. Device: GPU (RTX 3080 Laptop).}
+  \cardrow{Inferred where}{Yes: the network runs on the CPU, native AVX2 code (scalar fallback), one thread, once per view rebuild. Its time (mean 1.27 to 1.51 \,$\mu$s) is gated as the decision time, but it is not part of the cost ratio.}
+  \cardrow{Train--run mismatch}{The gate uses held-out views of the same mesh; no other mismatch is recorded.}
+  \cardrow{Ablation evidence}{Plain 21 by 25 grid (ablation, same views): the network beats it on every seed. The gap to the exhaustive oracle is 0.24 \% (worst seed).}
+  \cardrow{Reproduce}{\texttt{playground\textbackslash 157\_grid\_classifier\_offset\_bins\textbackslash cpp\textbackslash build\_tool.bat}, then \texttt{playground\textbackslash 157\_grid\_classifier\_offset\_bins\textbackslash run\_all.bat} (full run); setup and all steps in \texttt{doc/ideas/RUNBOOK.md}.}
+\end{winnercard}
+
 \subsection*{Mechanism}
 For each view, the code builds 30 features from the camera pose natively, runs a small network on the CPU that scores 21 normals and 21 by 25 offset bins, and decodes the best normal and bin into a split plane. The CPU tree builder then uses that plane once per view rebuild. The decision is not used by the GPU, so it runs on the CPU.
 \begin{figure}[H]\centering

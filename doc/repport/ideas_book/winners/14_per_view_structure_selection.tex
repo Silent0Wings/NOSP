@@ -6,6 +6,23 @@
 
 \paragraph{Ancestry.} A root idea (no parent). \textit{(from \texttt{doc/ideas/lineage.json})}
 
+\starsummary{Studies usually pick one partitioning structure for all views. It was not known how often the cheapest structure changes with the view.}{Run every structure through the same counted test on every view and report how view-dependent the winner is. The gate asks for coverage (at least 7 of 10 structures counted) and a written report, not for a win.}{For every view, the same ray grid is traced through every exported tree with one counted kernel. The cheapest structure is recorded per view. The study then reports the share of views whose winner is not the single best structure.}{On the bunny, 6000 views, the view-dependence index is 0.3955 and picking the best structure per view costs 5.693 \% less than the best single structure (tinybvh, 5.9 \% less than the flatbvh-sah baseline). The gain is in-sample, in counted units and nothing is timed; one mesh only.}
+
+\begin{winnercard}
+  \cardrow{Objective}{Counted cost per view of each partitioning structure, and how often the cheapest one changes with the view (view-dependence index). Lower cost is better.}
+  \cardrow{Task}{Input: a view (camera pose) and an exported tree for each structure. Output: the counted cost per view and structure, the cheapest structure per view, and the index.}
+  \cardrow{Success criterion}{G1: at least 7 of the 10 applicable entrants have status Ok; G2: the report is written with the index. The index value is a finding, not a pass or fail.}
+  \cardrow{Intended use}{A measurement study of how view-dependent the best structure is on one mesh.}
+  \cardrow{Out of scope}{Claims about real time (nothing is timed); other meshes; benchmarking the vendored libraries (they are traced by the common kernel); a structure-class predictor (a later step, not built).}
+  \cardrow{Baseline}{The entrant \texttt{flatbvh-sah} (a surface-area-heuristic tree); the best single structure overall is also reported.}
+  \cardrow{Comparison protocol}{Stanford bunny, 6000 views (1000 directions, 6 shells), 64 by 64 rays per view, traversal cost 1 and intersection cost 1.2; statistic: mean counted cost and paired ratios; seeds: \notrecorded{}; hardware: \notrecorded{}.}
+  \cardrow{Trained where}{Nothing is trained.}
+  \cardrow{Inferred where}{No network runs. One counted kernel traces the exported trees offline on the CPU; its cost is counted in proxy units and nothing is timed, so inference time is not part of any number.}
+  \cardrow{Train--run mismatch}{None, nothing is trained. The winners are chosen and scored on the same grid, so the per-view gain is in-sample.}
+  \cardrow{Ablation evidence}{No ablation recorded; the entrant table compares structures, not parts of the idea.}
+  \cardrow{Reproduce}{\texttt{playground\textbackslash 14\_per\_view\_structure\_selection\textbackslash run\_all.bat} (full run); setup and all steps in \texttt{doc/ideas/RUNBOOK.md}.}
+\end{winnercard}
+
 \subsection*{Mechanism}
 For every view, the same ray grid is traced through every partitioning structure with one counted kernel. Each structure is an exported tree. The cheapest structure is recorded per view. The study then measures a view-dependence index: the share of views whose winner is not the single best structure overall.
 

@@ -6,6 +6,23 @@
 
 \paragraph{Ancestry.} Main line, from the root: 57 (bucket table vs sah) $\to$ 73 (direction distance table) $\to$ 132 (bucket answer table) $\to$ this idea. Also builds on: 96 (occlusion size tiers all meshes), 100 (occlusion node pruning). \textit{(from \texttt{doc/ideas/lineage.json})}
 
+\starsummary{Live GPU occlusion culling asks the GPU every frame which groups are hidden. Idea 132 had built a bucket table of hidden groups, but it had not been compared with live culling on a whole frame.}{Make the whole frame cheaper than the live culls on every size tier, with back-face culling on both sides and the A/A control within 0.25 \% of 1.}{For each of 288 camera buckets the table keeps the groups some training view keeps. Each frame a lookup of about 55 ns finds the bucket and the kept groups are drawn as merged ranges in one multi-draw call.}{On 9 meshes, 3 seeds, the table is 98.9 / 99.0 / 99.0 \% faster than live culling and 17.9 / 15.5 / 28.6 \% faster than the whole mesh at T100k / T250k / T500k. The live culler is a weak baseline, so the whole-mesh figure is the honest one. It misses 0 to 1.3 visible groups per view; one mesh at a time.}
+
+\begin{winnercard}
+  \cardrow{Objective}{Whole-frame cost per view of the table against live GPU occlusion culling. Lower is better.}
+  \cardrow{Task}{Input: the camera pose. Output: the merged index ranges of the groups to draw this frame.}
+  \cardrow{Success criterion}{Per tier: median over meshes of table / live $<1$ and the upper end of its 95 \% bootstrap CI $<1$; A/A control within 0.25 \% of 1.}
+  \cardrow{Intended use}{One static mesh drawn on its own, as an alternative to live occlusion queries.}
+  \cardrow{Out of scope}{Scenes with several objects occluding each other; depth-pyramid culling (box queries were used); holes as a criterion (reported only).}
+  \cardrow{Baseline}{Live GPU occlusion culling (one query per group or per 16 groups, the faster per mesh). The whole mesh with back-face culling is reported beside it.}
+  \cardrow{Comparison protocol}{9 meshes, 108 far cap views per mesh, 3 seeds, same rounds, back-face culling on both sides; statistic: median over meshes with 95 \% bootstrap CI; one laptop, RTX 3080.}
+  \cardrow{Trained where}{Nothing is trained for 145. The table reads masks from idea 100's network, trained earlier; device: \notrecorded{}.}
+  \cardrow{Inferred where}{No network at run time. A table lookup (about 55 ns) on the CPU and one GPU multi-draw per frame, every frame, inside the gated frame cost.}
+  \cardrow{Train--run mismatch}{\notrecorded{}}
+  \cardrow{Ablation evidence}{Whole mesh with back-face culling only: 98.7 to 98.8 \% faster than live. Every-frame network (reported): 91.5 to 92.7 \% faster than live, but about 3 to 13 times the whole mesh's cost.}
+  \cardrow{Reproduce}{\texttt{playground\textbackslash 145\_table\_vs\_live\_occlusion\textbackslash cpp\textbackslash build\_tool.bat}, then \texttt{playground\textbackslash run\_measured.bat playground\textbackslash 145\_table\_vs\_live\_occlusion} (full run); setup and all steps in \texttt{doc/ideas/RUNBOOK.md}.}
+\end{winnercard}
+
 \subsection*{Mechanism}
 The table stores, for each of 288 camera buckets, the mesh groups that some training view keeps. Each frame the camera's bucket is found by a lookup of about 55 ns. The kept groups are drawn as merged index ranges of one resident buffer, in one multi-draw call. The live arm instead asks the GPU, every frame, which groups are hidden, and draws only the others.
 \begin{figure}[H]\centering

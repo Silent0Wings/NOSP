@@ -6,6 +6,23 @@
 
 \paragraph{Ancestry.} Main line, from the root: 109 (shadow caster culling) $\to$ \textbf{146} (shadow caster table frustum, \textbf{winner}) $\to$ this idea. \textit{(from \texttt{doc/ideas/lineage.json})}
 
+\starsummary{Idea 146's light table beat a flat light-frustum test by 49 to 55 \%, but a read-only audit found that test weak: a scalar, branchy loop at about 5.4 ns per box.}{Beat a tuned flat test (AVX2) and the whole-mesh draw, per size tier, worst of 3 seeds, with the upper end of the 95 \% CI below 1 against each.}{The light's position in the mesh's frame picks a cell of the stored table. Only the groups listed for that cell are tested against the light frustum, with the tuned test, and the kept groups go into one depth-only pass. If the cell is empty or the pose is outside the table, the tuned test runs over every group.}{On 9 meshes and 3 seeds (worst seed), it is 32.7 / 38.7 / 46.3 \% faster than the tuned test and 45.8 / 50.6 / 58.3 \% faster than the whole mesh at T100k / T250k / T500k (CI upper ends 0.7066 / 0.6414 / 0.5536 and 0.5681 / 0.5235 / 0.4387). It covers only two synthetic light shells, and only the shadow pass is counted.}
+
+\begin{winnercard}
+  \cardrow{Objective}{Frame cost of the shadow pass per light pose: GPU pass plus CPU decision and hand-off. Lower is better.}
+  \cardrow{Task}{Input: a light pose and the mesh's groups. Output: the groups to draw into one depth-only shadow pass.}
+  \cardrow{Success criterion}{Per tier: median and 95 \% CI upper of the ratio below 1 against the tuned flat test and against the whole-mesh draw (3 of 3 tiers). Holes reported only.}
+  \cardrow{Intended use}{One mesh lit by a nearby light, at the two distance shells it was tested on.}
+  \cardrow{Out of scope}{Light poses off those shells; shading and the rest of the frame; scenes of many objects (see 169); a far sun.}
+  \cardrow{Baseline}{Two baselines: the tuned flat light-frustum test (structure-of-arrays boxes, AVX2) and the whole-mesh draw. Reported beside them: idea 146's scalar test and box tree.}
+  \cardrow{Comparison protocol}{9 merged meshes, 3 size tiers, held-out light poses (64 directions per shell, seed 20261114, field of view 30 degrees), seeds 4242, 9001 and 31337, worst seed, 95 \% CI, A/A control of the tuned test twice; RTX 3080, hardware record VALID.}
+  \cardrow{Trained where}{Nothing is trained. The table is filled from the training light poses and labels of idea 146 (read, pinned by hash). Fill device: Device: RTX 3080, as written in the chapter's Model section.}
+  \cardrow{Inferred where}{No network. Per light pose: the table lookup and the tuned AVX2 test run on the CPU; the depth-only pass runs on the GPU. Decision and hand-off cost is inside the gated number.}
+  \cardrow{Train--run mismatch}{Table cells come from training light poses; the gate uses held-out poses. The table covers two distance shells only.}
+  \cardrow{Ablation evidence}{Reported beside the gate: idea 146's scalar test is 37 to 40 \% slower than the tuned test; its box tree is 130 to 226 \% slower. No other ablation recorded.}
+  \cardrow{Reproduce}{\texttt{playground\textbackslash 162\_shadow\_caster\_table\_tuned\_baseline\textbackslash cpp\textbackslash build\_tool.bat}, then \texttt{playground\textbackslash run\_measured.bat playground\textbackslash 162\_shadow\_caster\_table\_tuned\_baseline} (full run); setup and all steps in \texttt{doc/ideas/RUNBOOK.md}.}
+\end{winnercard}
+
 \subsection*{Mechanism}
 A light is placed at one pose. The table key is the light's position in the mesh's own frame: a distance band and a direction cell. Each cell lists the groups that can own a shadow texel for some training light in that cell. Only the listed groups are tested against the light frustum, with the tuned test (structure-of-arrays boxes, AVX2). The kept groups go into one depth-only pass. If the cell is empty, or the pose falls outside the table, the tuned test runs over every group.
 \begin{figure}[H]\centering
