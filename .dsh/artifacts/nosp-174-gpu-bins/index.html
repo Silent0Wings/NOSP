@@ -4,6 +4,13 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>NOSP · idea 174 · bins in one GPU pass</title>
+<meta name="description" content="Idea 174 of NOSP: sorting triangles by the way they face lets one pass on the graphics card skip the ones that face away. An interactive 3D guide with the recorded frame times.">
+<meta name="theme-color" content="#0b0c10">
+<meta property="og:title" content="NOSP · idea 174 · bins in one GPU pass">
+<meta property="og:description" content="Sorting triangles by the way they face lets one pass on the graphics card skip the ones that face away. It pays only in large scenes.">
+<meta property="og:type" content="website">
+<link rel="icon" href="../common/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../common/nosp.css">
 <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
@@ -15,12 +22,12 @@
     </div>
     <h1>Sorting each group's triangles by the way they face lets one pass on the graphics card skip the ones that face away.</h1>
     <p class="cond">It pays only in large scenes.</p>
-    <p class="caveat-line">At 160 objects it is about 5 % faster than the stored table alone; at 10 objects it is 12 % slower.</p>
+    <p class="caveat">At 160 objects it is about 5 % faster than the stored table alone; at 10 objects it is 12 % slower.</p>
 
     <section class="headlines" id="headlines" aria-label="Headline results of winner 174"></section>
 
     <section class="tour" aria-live="polite">
-      <div class="tour-steps" aria-hidden="true">
+      <div class="tour-steps" id="stepDots" aria-hidden="true">
         <span class="tour-dot on">1</span><span class="tour-dot">2</span><span class="tour-dot">3</span>
       </div>
       <h2 id="stepTitle"></h2>
@@ -39,12 +46,12 @@
         <button type="button" data-size="40" aria-pressed="false" title="40 objects.">40 objects</button>
         <button type="button" data-size="160" aria-pressed="false" title="160 objects.">160 objects</button>
       </div>
-      <div class="switch method-switch" role="group" aria-label="Which method the picture and the meter show" style="margin-top:8px">
+      <div class="switch method-switch" role="group" aria-label="Which method the picture and the meter show">
         <button type="button" data-method="table" aria-pressed="true" title="Only the groups the stored table keeps are drawn; no bin test.">Table alone</button>
         <button type="button" data-method="processor" aria-pressed="false" title="The bin test on the processor (the failed arm of the scene test).">Bins on the processor</button>
         <button type="button" data-method="gpu" aria-pressed="false" title="The bin test in one compute pass on the graphics card, every frame.">Bins in one GPU pass</button>
       </div>
-      <div class="meter" id="meter" role="group" aria-label="Recorded frame times at the chosen size" style="margin-top:12px"></div>
+      <div class="meter" id="meter" role="group" aria-label="Recorded frame times at the chosen size"></div>
       <p class="meter-note">Bars: recorded median frame time. The dashed line: the upper limit, a bound that knows the camera path in advance, not a method.</p>
       <p class="method-line" id="methodLine"></p>
     </section>
@@ -59,7 +66,7 @@
   </main>
 
   <div class="stage" id="stage">
-    <canvas id="renderCanvas" touch-action="none"></canvas>
+    <canvas id="renderCanvas" role="img" aria-label="3D scene of faceted balls, one per object, each coloured by the way its bins face."></canvas>
 
     <div class="hud" id="hud">
       <div class="hud-tag">Illustration</div>
@@ -78,7 +85,7 @@
       <div class="dock-slide">
         <button type="button" class="btn-big" id="playBtn" aria-pressed="false" title="Turn the camera around the objects by itself; press again to pause.">Play</button>
         <label class="slide-label" for="camSlider">Turn</label>
-        <input type="range" id="camSlider" min="0" max="1000" value="0" title="Turn the camera around the objects.">
+        <input type="range" id="camSlider" min="0" max="1000" value="0" aria-label="Turn the camera around the objects" title="Turn the camera around the objects.">
       </div>
       <div class="dock-hint" id="dockHint"></div>
     </div>

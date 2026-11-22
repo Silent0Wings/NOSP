@@ -1,182 +1,72 @@
-:root {
-  --bg: #0b0c10;
-  --surface: #14161d;
-  --surface-2: #1b1e27;
-  --border: #262a36;
-  --text: #eef1f7;
-  --muted: #9aa3b5;
-  --accent: #7fb2ff;
-  --pass: #58d68d;
-  --gate: #ffb454;
-  --radius: 12px;
-}
+/* Idea 09: only what is particular to this page. The shell, tokens, buttons, guide, caveat, details and HUD
+   come from ../common/nosp.css (linked first). */
 
-* { box-sizing: border-box; }
-
-html, body {
-  margin: 0;
-  height: 100%;
-  background: var(--bg);
-  color: var(--text);
-  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-  -webkit-font-smoothing: antialiased;
-}
-
-#app {
-  display: grid;
-  grid-template-columns: minmax(300px, 380px) 1fr;
-  grid-template-rows: 1fr auto;
-  grid-template-areas: 'panel stage' 'status status';
-  height: 100vh;
-  width: 100%;
-}
-
-.b3d-panel-wrap {
-  grid-area: panel;
-  position: relative;
-  overflow: hidden;
-  border-right: 1px solid var(--border);
-  background: var(--surface);
-}
-
-.b3d-stage {
-  grid-area: stage;
-  position: relative;
-  overflow: hidden;
-  background: radial-gradient(120% 120% at 60% 20%, #131722 0%, #0b0c10 70%);
-}
-
-#renderCanvas {
-  width: 100%;
-  height: 100%;
-  display: block;
-  outline: none;
-  touch-action: none;
-}
-
-.b3d-panel {
-  height: 100%;
-  overflow-y: auto;
-  padding: 16px;
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-}
-
-.b3d-panel-head { display: flex; flex-direction: column; gap: 4px; }
-.b3d-title { font-size: 15px; font-weight: 650; margin: 0; letter-spacing: 0.01em; }
-.b3d-sub { font-size: 11.5px; line-height: 1.45; color: var(--muted); margin: 0; }
-.b3d-h3 { font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); margin: 0 0 6px; }
-
+.b3d-panel { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+.b3d-panel-head { display: flex; flex-direction: column; gap: 10px; }
+.b3d-panel h1 { margin: 0; }
+.b3d-h3 { font-size: var(--fs-md); font-weight: 700; margin: 0; }
+.b3d-note-block { margin: 0; font-size: var(--fs-sm); color: var(--muted); }
 .b3d-controls { display: flex; gap: 8px; }
-.b3d-btn {
-  flex: 1;
-  font: inherit;
-  font-size: 12px;
-  padding: 8px 10px;
-  border-radius: 9px;
-  border: 1px solid var(--border);
-  background: var(--surface-2);
-  color: var(--text);
-  cursor: pointer;
-  transition: background 0.15s ease, border-color 0.15s ease;
-}
-.b3d-btn:hover { background: #222733; border-color: #333a4a; }
-.b3d-btn-ghost { background: transparent; color: var(--muted); }
+.b3d-controls .btn-big { flex: 1; padding-left: 8px; padding-right: 8px; }
 
-.b3d-rows { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px; }
-.b3d-row {
-  display: grid;
-  grid-template-columns: minmax(110px, 1.2fr) 1fr 44px;
-  align-items: center;
-  gap: 8px;
-  padding: 5px 8px;
-  border-radius: 8px;
-  cursor: pointer;
-  font-size: 11.5px;
-  color: var(--muted);
-}
-.b3d-row:hover { background: rgba(127, 178, 255, 0.07); }
-.b3d-row:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
-.b3d-row-selected { background: rgba(127, 178, 255, 0.14); color: var(--text); }
-.b3d-row-timed .b3d-row-name::after { content: ' ·time'; color: #6f7a8f; font-size: 10px; }
-.b3d-row-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.b3d-track { position: relative; height: 7px; border-radius: 4px; background: #1f232e; overflow: hidden; }
-.b3d-fill { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 4px; background: linear-gradient(90deg, #2f6b4f, var(--pass)); }
-.b3d-gate { position: absolute; top: 0; bottom: 0; width: 1px; background: var(--gate); }
-.b3d-row-value { text-align: right; font-variant-numeric: tabular-nums; }
+/* Verdict and what it is. */
+.b3d-conclusion { display: flex; flex-direction: column; gap: 6px; padding: 12px 14px; border-radius: var(--radius); border: 1px solid var(--good); background: var(--surface-2); }
+.b3d-conclusion-label { font-size: var(--fs-xs); font-weight: 700; color: var(--muted); }
+.b3d-conclusion-line { margin: 0; display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; font-size: var(--fs-md); font-weight: 600; }
+.b3d-badge { font-size: var(--fs-xs); font-weight: 700; padding: 2px 8px; border-radius: 6px; background: var(--good); color: var(--on-good); }
+.b3d-badge-fail { background: var(--warn); color: var(--on-good); }
+.b3d-whatis { display: flex; flex-direction: column; gap: 4px; }
+.b3d-whatis .caveat { margin: 4px 0 0; }
 
-.b3d-footer { display: flex; flex-wrap: wrap; gap: 6px 12px; font-size: 11px; color: var(--muted); }
-.b3d-stat { color: var(--text); font-variant-numeric: tabular-nums; }
-.b3d-note { flex-basis: 100%; color: #6f7a8f; font-size: 10.5px; }
+/* The guide: stage buttons and the caption under them. */
+.b3d-stage-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 10px; }
+.b3d-stage-row .btn-big { padding-left: 12px; padding-right: 12px; }
+.b3d-stage-nums { display: flex; flex: 1 1 150px; gap: 8px; justify-content: center; }
+.tour-dot[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
+.b3d-stage-caption { display: flex; flex-direction: column; gap: 4px; font-size: var(--fs-md); }
+.b3d-stage-name { font-weight: 700; }
+.b3d-stage-focus { outline: 2px solid var(--good); outline-offset: 4px; border-radius: 8px; }
+.b3d-tag { align-self: flex-start; font-size: var(--fs-xs); font-weight: 600; padding: 2px 8px; border-radius: 6px; border: 1px solid var(--border); color: var(--muted); }
+.b3d-tag-measured { color: var(--good); border-color: var(--good); }
+.b3d-tag-illus { color: var(--warn); border-color: var(--warn); }
 
-.b3d-section { border-top: 1px solid var(--border); padding-top: 10px; }
+/* Folded sections. */
+.b3d-section { padding-top: 8px; }
+.b3d-summary > span { display: block; }
+.b3d-summary-text { font-size: var(--fs-xs); font-weight: 400; color: var(--muted); }
+.b3d-block { display: flex; flex-direction: column; gap: 8px; padding-top: 8px; }
+.b3d-verdict { margin: 0; font-size: var(--fs-sm); font-weight: 700; color: var(--good); }
+.b3d-verdict-fail { color: var(--warn); }
+.b3d-over { color: var(--warn); }
+.b3d-kv { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 10px; margin: 0; font-size: var(--fs-sm); }
+.b3d-kv dt { color: var(--muted); overflow-wrap: anywhere; }
+.b3d-kv dd { margin: 0; text-align: right; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.b3d-legend-row { display: flex; flex-wrap: wrap; gap: 6px 12px; }
+.b3d-legend-item { display: inline-flex; align-items: center; font-size: var(--fs-xs); color: var(--muted); }
+.b3d-swatch { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 6px; }
+.b3d-chart { width: 100%; }
+.b3d-chart svg { display: block; width: 100%; height: auto; }
 .b3d-buckets { display: flex; flex-wrap: wrap; gap: 6px; }
-.b3d-pill {
-  font-size: 10.5px;
-  padding: 3px 8px;
-  border-radius: 999px;
-  border: 1px solid var(--border);
-  color: var(--muted);
-}
-.b3d-pill-active { background: rgba(127, 178, 255, 0.16); border-color: var(--accent); color: var(--text); }
+.b3d-pill { font-size: var(--fs-xs); padding: 3px 8px; border-radius: 999px; border: 1px solid var(--border); color: var(--muted); }
+.b3d-pill-active { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.b3d-limits { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 4px; font-size: var(--fs-sm); color: var(--muted); }
 
-.b3d-readout {
-  position: absolute;
-  top: 14px;
-  right: 14px;
-  width: 218px;
-  padding: 12px 14px;
-  border-radius: var(--radius);
-  background: rgba(20, 22, 29, 0.82);
-  border: 1px solid var(--border);
-  backdrop-filter: blur(10px);
-  font-size: 11.5px;
-}
-.b3d-readout-title { font-weight: 650; font-size: 12px; margin-bottom: 8px; }
-.b3d-kv { display: grid; grid-template-columns: 1fr auto; gap: 4px 10px; margin: 0; }
-.b3d-kv dt { color: var(--muted); margin: 0; }
-.b3d-kv dd { margin: 0; text-align: right; font-variant-numeric: tabular-nums; }
-.b3d-caveat { margin: 10px 0 0; font-size: 10.5px; line-height: 1.45; color: var(--gate); }
-.b3d-legend { display: flex; flex-direction: column; gap: 3px; margin-top: 10px; font-size: 10px; color: #6f7a8f; }
+/* Over the scene: the trace (a HUD, top right). */
+.b3d-trace { font-size: var(--fs-xs); max-height: calc(100% - 28px); overflow-y: auto; }
+.b3d-trace-head { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+.b3d-readout-title { font-weight: 700; font-size: var(--fs-sm); }
+.b3d-trace .b3d-kv { font-size: var(--fs-xs); }
+.b3d-trace-levels { display: flex; flex-direction: column; gap: 4px; margin-top: 8px; color: var(--muted); }
+.b3d-level { font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.b3d-pick { margin-top: 10px; padding-top: 8px; border-top: 1px solid var(--border); }
+.b3d-pick[hidden] { display: none; }
+.b3d-pick-title { font-weight: 700; margin-bottom: 4px; }
+.b3d-trace .caveat { margin: 10px 0 0; font-size: var(--fs-xs); }
 
-.b3d-status {
-  grid-area: status;
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  padding: 6px 14px;
-  border-top: 1px solid var(--border);
-  background: var(--surface);
-  font-size: 10.5px;
-  color: var(--muted);
-}
+/* The status line under the guide (engine and hint). */
+.b3d-status { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; margin-top: 16px; padding-top: 10px; border-top: 1px solid var(--border); font-size: var(--fs-xs); color: var(--muted); }
 .b3d-status-hint { margin-left: auto; }
 
-.b3d-error {
-  position: absolute;
-  inset: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 32px;
-  text-align: center;
-  font-size: 13px;
-  line-height: 1.5;
-  color: #ff9c9c;
-  background: var(--bg);
-}
-
-@media (max-width: 860px) {
-  #app {
-    grid-template-columns: 1fr;
-    grid-template-rows: 46vh 1fr auto;
-    grid-template-areas: 'stage' 'panel' 'status';
-  }
-  .b3d-panel-wrap { border-right: none; border-top: 1px solid var(--border); }
-  .b3d-readout { width: 168px; font-size: 11px; }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  * { transition: none !important; }
+@media (max-width: 900px) {
+  .b3d-trace > .b3d-trace-levels, .b3d-trace .caveat { display: none; }
 }

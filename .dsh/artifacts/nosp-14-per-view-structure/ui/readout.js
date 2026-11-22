@@ -14,7 +14,7 @@ function el(tag, cls, text) {
 // Overlay on the 3-D stage. It reports the live camera direction, the nearest recorded pose,
 // and says plainly what the recorded data can and cannot answer for that one view.
 export function createReadout(container) {
-  const root = el('aside', 'b3d-readout')
+  const root = el('aside', 'hud b3d-readout')
   root.appendChild(el('div', 'b3d-readout-title', 'This view'))
 
   const rows = {}
@@ -40,7 +40,7 @@ export function createReadout(container) {
     el(
       'p',
       'b3d-caveat',
-      'Measured for the nearest recorded view (winner and costs from config/winners.js). SAH tree = flatbvh-sah.'
+      'Measured for the nearest recorded view. SAH tree = flatbvh-sah, the usual reference tree.'
     )
   )
 

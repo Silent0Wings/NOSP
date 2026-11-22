@@ -52,10 +52,24 @@ export function createViewPanel(container, { onTheme, onReset, onCells, onDetail
 
   // Fixed header: the conclusion, then what the idea is. Not collapsible.
   const head = el('div', 'b3d-panel-head')
-  head.appendChild(el('h2', 'b3d-title', 'Idea 14 · per-view structure selection'))
+  const sideHead = el('div', 'side-head')
+  sideHead.appendChild(el('span', 'tag', 'Idea 14 · per-view structure'))
+  const themeBtn = el('button', 'btn-small')
+  themeBtn.type = 'button'
+  themeBtn.addEventListener('click', () => onTheme())
+  sideHead.appendChild(themeBtn)
+  head.appendChild(sideHead)
+  head.appendChild(
+    el(
+      'h1',
+      '',
+      'The cheapest way to organise a mesh for ray tracing changes with the camera view, and picking one per view cuts the mean cost by ' +
+        fmt(RUN.oracleGainPct, 1) + ' % (in sample).'
+    )
+  )
 
   const conclusion = el('div', 'b3d-conclusion')
-  conclusion.appendChild(el('span', 'b3d-summary-title', 'Conclusion'))
+  conclusion.appendChild(el('span', 'tag', 'Conclusion'))
   const badgeClass =
     RUN.verdict === 'PASS' ? 'b3d-badge' : RUN.verdict === 'FAIL' ? 'b3d-badge b3d-badge-err' : 'b3d-badge b3d-badge-gate'
   conclusion.appendChild(el('span', badgeClass, RUN.verdict + ' · ' + RUN.passed + ' of ' + RUN.total + ' gate rows'))
@@ -63,7 +77,7 @@ export function createViewPanel(container, { onTheme, onReset, onCells, onDetail
     el(
       'p',
       'b3d-conclusion-line',
-      'A per-view pick cuts mean cost ' + fmt(RUN.oracleGainPct, 1) + ' % against the best single structure (in sample).'
+      'Picking the best structure for each view, instead of one structure for all, cuts the mean cost by ' + fmt(RUN.oracleGainPct, 1) + ' % (in sample: measured on the same views it was chosen from).'
     )
   )
   head.appendChild(conclusion)
@@ -72,32 +86,30 @@ export function createViewPanel(container, { onTheme, onReset, onCells, onDetail
   what.appendChild(el('strong', '', 'What it is. '))
   what.appendChild(
     document.createTextNode(
-      'Idea 14 asks whether the best spatial structure for tracing rays changes with the camera view. ' +
-        'It measures the cheapest structure for each of the ' + RUN.poses.toLocaleString('en-US') +
-        ' recorded views of the bunny. Orbit the bunny to see the winner change.'
+      'The question: does the best way to organise the mesh for tracing rays change with where the camera looks from? ' +
+        'Each of the ' + RUN.poses.toLocaleString('en-US') +
+        ' recorded views of the bunny has its own cheapest structure. There is no network here. Orbit the bunny to see the winner change.'
     )
   )
   head.appendChild(what)
 
   const toolbar = el('div', 'b3d-toolbar')
-  const themeBtn = el('button', 'b3d-btn')
-  themeBtn.type = 'button'
-  themeBtn.addEventListener('click', () => onTheme())
-  const resetBtn = el('button', 'b3d-btn b3d-btn-ghost', 'Reset view')
+  const resetBtn = el('button', 'btn-big', 'Reset view')
   resetBtn.type = 'button'
   resetBtn.addEventListener('click', () => onReset())
-  toolbar.appendChild(themeBtn)
   toolbar.appendChild(resetBtn)
   head.appendChild(toolbar)
   root.appendChild(head)
 
   // Stage stepper: walks the pipeline on the 3-D scene, one stage at a time.
-  const stepper = el('div', 'b3d-stepper')
+  const stepper = el('section', 'b3d-stepper')
+  stepper.setAttribute('aria-live', 'polite')
+  stepper.setAttribute('aria-label', 'Guide: pipeline stages')
   const stageRow = el('div', 'b3d-stage-row')
   stageRow.setAttribute('role', 'group')
   stageRow.setAttribute('aria-label', 'Pipeline stage')
   const stageBtns = STAGE_NAMES.map((name, i) => {
-    const b = el('button', 'b3d-btn b3d-stage-btn', String(i + 1))
+    const b = el('button', 'btn-big b3d-stage-btn', String(i + 1))
     b.type = 'button'
     b.title = name
     b.setAttribute('aria-label', 'Stage ' + (i + 1) + ', ' + name)
@@ -109,11 +121,11 @@ export function createViewPanel(container, { onTheme, onReset, onCells, onDetail
     return b
   })
   const nav = el('div', 'b3d-stage-nav')
-  const prevBtn = el('button', 'b3d-btn b3d-btn-ghost', 'Prev')
+  const prevBtn = el('button', 'btn-big', 'Prev')
   prevBtn.type = 'button'
-  const playBtn = el('button', 'b3d-btn', 'Play')
+  const playBtn = el('button', 'btn-big', 'Play')
   playBtn.type = 'button'
-  const nextBtn = el('button', 'b3d-btn b3d-btn-ghost', 'Next')
+  const nextBtn = el('button', 'btn-big', 'Next')
   nextBtn.type = 'button'
   prevBtn.addEventListener('click', () => {
     stop()
@@ -138,14 +150,14 @@ export function createViewPanel(container, { onTheme, onReset, onCells, onDetail
   const stats = el('div', 'b3d-stats')
   stats.appendChild(statCard('View-dependence index', fmt(RUN.viewDependenceIndex, 4), 'share of views whose winner is not the global best'))
   stats.appendChild(statCard('Oracle gain', fmt(RUN.oracleGainPct, 3) + ' %', 'mean cost cut if each view picks its own winner'))
-  stats.appendChild(statCard('Applicable entrants Ok', RUN.applicableOk + ' / ' + RUN.gateApplicable, 'the gate needs at least ' + RUN.gateMinOk))
+  stats.appendChild(statCard('Applicable entrants Ok', RUN.applicableOk + ' / ' + RUN.gateApplicable, 'entrants are the competing structures; the gate needs at least ' + RUN.gateMinOk))
   root.appendChild(stats)
 
   // Winner colours: counted from the recorded per-view winners (config/winners.js).
   const counts = new Map()
   for (const w of WINNERS) counts.set(w, (counts.get(w) || 0) + 1)
-  const colours = section('Winner colours (measured)', 'one dot = one recorded view', true)
-  colours.body.appendChild(el('p', 'b3d-note', 'Dot colour = the cheapest structure for that view. Counted from ' + WINNERS.length.toLocaleString('en-US') + ' recorded winners.'))
+  const colours = section('Winner colours (measured)', 'one dot = one recorded view', false)
+  colours.body.appendChild(el('p', 'b3d-note', 'Each dot in the scene is one recorded view; its colour is the cheapest structure for that view. Counted from ' + WINNERS.length.toLocaleString('en-US') + ' recorded winners.'))
   const legend = el('ul', 'b3d-swatches')
   for (const [id, n] of [...counts.entries()].sort((a, b) => b[1] - a[1])) {
     const li = el('li', 'b3d-swatch-row')
@@ -253,7 +265,9 @@ export function createViewPanel(container, { onTheme, onReset, onCells, onDetail
     tr.appendChild(el('td', '', g.mean.toFixed(1)))
     table.appendChild(tr)
   }
-  grid.body.appendChild(table)
+  const tableWrap = el('div', 'tbl-wrap')
+  tableWrap.appendChild(table)
+  grid.body.appendChild(tableWrap)
   root.appendChild(grid.node)
 
   // Everything long and cautionary sits in one collapsed block at the bottom.
@@ -332,7 +346,6 @@ export function createViewPanel(container, { onTheme, onReset, onCells, onDetail
   return {
     setTheme(theme) {
       themeBtn.textContent = theme === 'dark' ? '☀ Light' : '☾ Dark'
-      themeBtn.setAttribute('aria-pressed', theme === 'light' ? 'true' : 'false')
       themeBtn.setAttribute('aria-label', 'Switch to ' + (theme === 'dark' ? 'light' : 'dark') + ' theme')
     },
     setCellsInfo(text) {

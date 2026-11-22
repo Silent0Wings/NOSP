@@ -10,7 +10,8 @@ const STAGES = [
 ]
 
 const WHAT =
-  'The idea replaces the default cut rule of a ray-tracing tree (SAH, the surface-area heuristic) with a small classifier that picks a cell for each view direction. ' +
+  'A ray-tracing tree cuts the scene into boxes so that rays can skip most of it. The usual rule for choosing the cuts is SAH (the surface-area heuristic). ' +
+  'This idea replaces it with a small classifier that picks a cell for each view direction. ' +
   'The test counts its cost against SAH on directions it never trained on; idea 62 repeats the check with re-jittered rays.'
 
 const LIMITS = [
@@ -25,9 +26,10 @@ const LIMITS = [
 const gatedVs = RUN56.gated.perSeed.map((s) => s.vsSah)
 const cheaperLo = ((1 - Math.max(...gatedVs)) * 100).toFixed(1)
 const cheaperHi = ((1 - Math.min(...gatedVs)) * 100).toFixed(1)
-const HEADLINE =
-  RUN56.passed + '/' + RUN56.total + ' seeds pass: ' + cheaperLo + '-' + cheaperHi +
-  ' % cheaper than SAH on unseen directions (ratio ' + Math.min(...gatedVs).toFixed(5) + ' to ' + Math.max(...gatedVs).toFixed(5) + ').'
+const HEADLINE_NUM = cheaperLo + '-' + cheaperHi + ' %'
+const HEADLINE_TEXT =
+  'cheaper than SAH on unseen directions, recorded: ' + RUN56.passed + '/' + RUN56.total + ' seeds pass (ratio ' +
+  Math.min(...gatedVs).toFixed(5) + ' to ' + Math.max(...gatedVs).toFixed(5) + ').'
 
 function el(tag, cls, text) {
   const n = document.createElement(tag)
@@ -37,7 +39,7 @@ function el(tag, cls, text) {
 }
 
 function button(text, pressed, onClick, label) {
-  const b = el('button', 'b3d-btn r-pill' + (pressed ? ' r-tab-on' : ''), text)
+  const b = el('button', 'btn-small', text)
   b.type = 'button'
   b.setAttribute('aria-pressed', String(!!pressed))
   if (label) b.setAttribute('aria-label', label)
@@ -71,8 +73,8 @@ function section(id, title, summary, nodes) {
 
 // rows: arrays of strings, or { text, cls } objects
 function table(headers, rows) {
-  const wrap = el('div', 'r-scroll')
-  const t = el('table', 'r-table')
+  const wrap = el('div', 'tbl-wrap')
+  const t = el('table', 'tbl')
   const head = el('tr')
   for (const h of headers) head.appendChild(el('th', '', h))
   t.appendChild(head)
@@ -92,56 +94,77 @@ function table(headers, rows) {
 // Returns { setStage, setInspector, render }.
 export function createResultsPanel(container, ctl) {
   const state = { split: 'gated', seed: RUN56.seeds[0], stage: 1 }
-  const root = el('div', 'b3d-panel r-panel')
+  const root = el('div', 'panel-body r-panel')
   root.dataset.stage = '1'
   container.appendChild(root)
 
-  // Fixed top: the verdict and what the idea is. Not collapsible, stays at the top while the panel scrolls.
-  const head = el('div', 'r-head')
-  head.appendChild(el('h2', 'b3d-title', 'Idea 56 · classifier vs SAH'))
-  const concl = el('div', 'r-concl')
-  concl.appendChild(el('div', 'b3d-h3', 'Conclusion'))
-  const crow = el('div', 'r-concl-row')
-  const badgeCls = RUN56.verdict === 'PASS' ? 'pass' : RUN56.verdict === 'FAIL' ? 'fail' : 'gate'
-  crow.appendChild(el('span', 'r-badge r-badge-' + badgeCls, RUN56.verdict))
-  crow.appendChild(el('p', 'r-concl-text', HEADLINE))
-  concl.appendChild(crow)
-  head.appendChild(concl)
-  const what = el('div', 'r-what')
-  what.appendChild(el('div', 'b3d-h3', 'What it is'))
-  what.appendChild(el('p', 'b3d-sub', WHAT))
-  head.appendChild(what)
-  root.appendChild(head)
-
-  // Stage stepper and the try-it controls. Built once; render() only redraws the sections below.
-  const stageBox = el('div', 'r-stagebox')
+  // The guide: the four pipeline stages. Dots, caption, Back / Next, Play. Arrow keys step while focus is inside it.
+  const stageBox = el('section', 'tour r-stagebox')
   stageBox.tabIndex = 0
-  stageBox.setAttribute('aria-label', 'Pipeline stages. Left and right arrow keys step through them.')
-  stageBox.appendChild(el('div', 'b3d-h3', 'Stages'))
+  stageBox.setAttribute('aria-live', 'polite')
+  stageBox.setAttribute('aria-label', 'Guide: pipeline stages. Left and right arrow keys step through them.')
 
-  const stepRow = el('div', 'b3d-controls r-steps')
-  const prevBtn = button('‹ Prev', false, () => manual(state.stage - 1), 'previous stage')
-  const stepBtns = STAGES.map((s, k) => button(String(k + 1), false, () => manual(k + 1), 'stage ' + (k + 1) + ': ' + s.name))
-  const nextBtn = button('Next ›', false, () => manual(state.stage + 1), 'next stage')
-  stepRow.append(prevBtn, ...stepBtns, nextBtn)
-  const playRow = el('div', 'b3d-controls')
-  const playBtn = button('Play', false, () => togglePlay(), 'play stages every 2.5 seconds')
-  playBtn.style.flex = '0 0 auto'
-  playRow.appendChild(playBtn)
+  const dotRow = el('div', 'tour-steps')
+  const stepBtns = STAGES.map((s, k) => {
+    const b = el('button', 'tour-dot', String(k + 1))
+    b.type = 'button'
+    b.setAttribute('aria-pressed', 'false')
+    b.setAttribute('aria-label', 'Stage ' + (k + 1) + ': ' + s.name)
+    b.addEventListener('click', () => manual(k + 1))
+    dotRow.appendChild(b)
+    return b
+  })
+  const capTitle = el('h2', '')
+  const capText = el('p', '')
+  const capTag = el('p', 'tour-try')
 
-  const capTitle = el('p', 'r-stage-title')
-  const capText = el('p', 'r-stage-cap')
-  const capTag = el('p', 'r-tag')
-  stageBox.append(stepRow, playRow, capTitle, capText, capTag)
+  const prevBtn = el('button', 'btn-big', '‹ Back')
+  prevBtn.type = 'button'
+  prevBtn.setAttribute('aria-label', 'previous stage')
+  prevBtn.addEventListener('click', () => manual(state.stage - 1))
+  const nextBtn = el('button', 'btn-big btn-primary', 'Next ›')
+  nextBtn.type = 'button'
+  nextBtn.setAttribute('aria-label', 'next stage')
+  nextBtn.addEventListener('click', () => manual(state.stage + 1))
+  const navRow = el('div', 'tour-nav')
+  navRow.append(prevBtn, nextBtn)
 
-  const tryHead = el('div', 'b3d-h3', 'Try it')
-  tryHead.style.marginTop = '4px'
-  stageBox.appendChild(tryHead)
+  const playBtn = el('button', 'btn-big tour-play', 'Play')
+  playBtn.type = 'button'
+  playBtn.setAttribute('aria-pressed', 'false')
+  playBtn.setAttribute('aria-label', 'play the stages, one every 2.5 seconds')
+  playBtn.addEventListener('click', () => togglePlay())
+
+  stageBox.append(dotRow, capTitle, capText, capTag, navRow, playBtn)
+  root.appendChild(stageBox)
+
+  // The headline: the recorded result, with its verdict.
+  const headline = el('div', 'headline')
+  headline.appendChild(el('div', 'headline-num', HEADLINE_NUM))
+  headline.appendChild(el('div', 'headline-text', HEADLINE_TEXT))
+  root.appendChild(headline)
+  const chips = el('div', 'chips')
+  const badgeCls = RUN56.verdict === 'PASS' ? '' : ' chip-bad'
+  const verdictChip = el('span', 'chip' + badgeCls)
+  verdictChip.appendChild(el('b', '', RUN56.verdict))
+  verdictChip.appendChild(document.createTextNode(' verdict, ' + RUN56.passed + '/' + RUN56.total + ' seeds'))
+  chips.appendChild(verdictChip)
+  root.appendChild(chips)
+  root.appendChild(
+    el('p', 'caveat', 'Cost here is a counted proxy, not wall time (idea 58 found no wall-clock gain). The boxes and planes in the scene are an illustration; the numbers are the recorded measurements.')
+  )
+
+  // Try it: shift the classifier cut, click a box.
+  const tryBox = el('section', 'try')
+  tryBox.appendChild(el('h2', 'side-h', 'Try it'))
   const shiftRow = el('div', 'r-shift')
   const shiftTop = el('div', 'r-shift-top')
   const shiftOut = el('span', 'r-muted', '0 %')
-  shiftTop.append(el('span', '', 'Classifier cut shift (illustration only)'), shiftOut)
+  const shiftLabel = el('label', '', 'Classifier cut shift (illustration only)')
+  shiftLabel.htmlFor = 'shiftRange'
+  shiftTop.append(shiftLabel, shiftOut)
   const shiftIn = el('input', 'r-range')
+  shiftIn.id = 'shiftRange'
   shiftIn.type = 'range'
   shiftIn.min = '-20'
   shiftIn.max = '20'
@@ -154,12 +177,22 @@ export function createResultsPanel(container, ctl) {
     ctl.onShift(v / 100)
   })
   shiftRow.append(shiftTop, shiftIn)
-  stageBox.appendChild(shiftRow)
+  tryBox.appendChild(shiftRow)
   const insp = el('p', 'r-insp', 'Click a translucent box in the scene (from stage 2 on, with Show cells on) to read its triangle count.')
-  stageBox.appendChild(insp)
+  insp.setAttribute('aria-live', 'polite')
+  tryBox.appendChild(insp)
+  root.appendChild(tryBox)
 
+  // Everything else is folded away in one Details block.
+  const details = el('details', 'details')
+  details.appendChild(el('summary', '', 'Details: what it is, graph, numbers, limits'))
+  const what = el('div', 'r-what')
+  what.appendChild(el('h4', '', 'What it is'))
+  what.appendChild(el('p', 'details-lead', WHAT))
+  details.appendChild(what)
   const body = el('div', 'r-body')
-  root.append(stageBox, body)
+  details.appendChild(body)
+  root.appendChild(details)
 
   function current() {
     return state.split === 'gated' ? RUN56.gated : RUN56.reported
@@ -175,10 +208,10 @@ export function createResultsPanel(container, ctl) {
     root.dataset.stage = String(state.stage)
     stepBtns.forEach((b, k) => {
       const on = k + 1 === state.stage
-      b.classList.toggle('r-tab-on', on)
+      b.classList.toggle('on', on)
       b.setAttribute('aria-pressed', String(on))
     })
-    capTitle.textContent = state.stage + ' · ' + s.name
+    capTitle.textContent = 'Stage ' + state.stage + ' of ' + STAGES.length + ' · ' + s.name
     capText.textContent = s.caption
     capTag.textContent = s.tag
     prevBtn.disabled = state.stage === 1
@@ -199,6 +232,7 @@ export function createResultsPanel(container, ctl) {
     if (next === 4) {
       openState.set('graph', true)
       openState.set('results', true)
+      details.open = true
     }
     paintStage()
     ctl.onStage(next)
@@ -262,7 +296,7 @@ export function createResultsPanel(container, ctl) {
       )
     )
 
-    const tabs = el('div', 'b3d-controls')
+    const tabs = el('div', 'r-tabs')
     tabs.appendChild(button('Gated · unseen', state.split === 'gated', () => { state.split = 'gated'; render() }))
     tabs.appendChild(button('Reported · interleaved', state.split === 'reported', () => { state.split = 'reported'; render() }))
     const rows = sd.perSeed.map((s) => {

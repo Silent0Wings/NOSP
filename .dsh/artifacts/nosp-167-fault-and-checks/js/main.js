@@ -174,7 +174,6 @@ function wire() {
   $('nextBtn').addEventListener('click', () => goStep(state.step + 1))
   document.querySelectorAll('#stepDots .tour-dot').forEach((d, i) => {
     d.addEventListener('click', () => goStep(i))
-    d.style.cursor = 'pointer'
   })
   document.querySelectorAll('[data-list]').forEach((b) =>
     b.addEventListener('click', () => {

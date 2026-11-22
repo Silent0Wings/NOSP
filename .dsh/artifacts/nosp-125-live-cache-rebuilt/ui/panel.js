@@ -6,7 +6,7 @@ import { el, button, fasterText, pct, micro, count } from './dom.js'
 // info: { frames, misses, mesh, triangles, groups, bunnyTris, bunnyCells, agree }
 
 function kv(pairs) {
-  const dl = el('dl', 'b3d-kv')
+  const dl = el('dl', 'kv')
   for (const [k, v] of pairs) {
     dl.appendChild(el('dt', '', k))
     dl.appendChild(el('dd', '', v))
@@ -15,36 +15,38 @@ function kv(pairs) {
 }
 
 function list(items) {
-  const ul = el('ul', 'b3d-list')
+  const ul = el('ul', 'plain-list')
   for (const text of items) ul.appendChild(el('li', '', text))
   return ul
 }
 
 function table(headers, rows, onRow) {
-  const t = el('table', 'b3d-table')
+  const wrap = el('div', 'tbl-wrap')
+  const t = el('table', 'tbl')
+  wrap.appendChild(t)
   const head = el('tr', '')
   for (const h of headers) head.appendChild(el('th', '', h))
   t.appendChild(head)
   rows.forEach((cells, i) => {
-    const tr = el('tr', onRow && onRow(i) ? 'b3d-table-on' : '')
+    const tr = el('tr', onRow && onRow(i) ? 'row-on' : '')
     for (const c of cells) tr.appendChild(el('td', '', c))
     t.appendChild(tr)
   })
-  return t
+  return wrap
 }
 
-// Two large buttons that act as one switch.
+// Two large buttons that act as one switch (shared .switch). The group is named for screen readers.
 function switchRow(label, options, onPick) {
-  const box = el('div', 'b3d-switch')
-  box.appendChild(el('span', 'b3d-switch-label', label))
-  const row = el('div', 'b3d-switch-row')
+  const box = el('div', 'switch')
+  box.setAttribute('role', 'group')
+  box.setAttribute('aria-label', label)
   const buttons = {}
   for (const o of options) {
     const b = button(o.label, o.title, () => onPick(o.key))
+    b.className = ''
     buttons[o.key] = b
-    row.appendChild(b)
+    box.appendChild(b)
   }
-  box.appendChild(row)
   return {
     node: box,
     set(key) {
@@ -53,8 +55,8 @@ function switchRow(label, options, onPick) {
   }
 }
 
-export function createPanel(container, handlers, info) {
-  const root = el('div', 'b3d-panel-body')
+export function createPanel(container, handlers, info, dockHost) {
+  const root = el('div', 'panel-body')
 
   const gains = TIERS.map((t) => (1 - t.ratio) * 100)
   const lo = Math.min(...gains).toFixed(0)
@@ -63,10 +65,6 @@ export function createPanel(container, handlers, info) {
   const missShare = pct(missCount / info.frames)
 
   // The one headline number.
-  const headline = el('div', 'b3d-headline')
-  headline.appendChild(el('span', 'b3d-headline-number', lo + '-' + hi + ' %'))
-  headline.appendChild(el('span', 'b3d-headline-text', 'faster than drawing the whole mesh'))
-  root.appendChild(headline)
 
   // The tour: three steps, each one sets the scene (js/main.js `setStep`).
   const STEPS = [
@@ -87,35 +85,54 @@ export function createPanel(container, handlers, info) {
     }
   ]
 
-  const tour = el('section', 'b3d-tour')
-  const tourStep = el('div', 'b3d-tour-step', '')
-  const tourTitle = el('h2', 'b3d-tour-title', '')
-  const tourText = el('p', 'b3d-tour-text', '')
-  const tourLook = el('p', 'b3d-tour-look', '')
-  const tourRow = el('div', 'b3d-tour-row')
+  const tour = el('section', 'tour')
+  tour.setAttribute('aria-live', 'polite')
+  tour.setAttribute('aria-label', 'Guide')
+  const tourDots = el('div', 'tour-steps')
+  const dots = STEPS.map((s, k) => {
+    const d = el('button', 'tour-dot', String(k + 1))
+    d.type = 'button'
+    d.title = 'Go to step ' + (k + 1) + ': ' + s.title
+    d.setAttribute('aria-label', 'Step ' + (k + 1) + ' of ' + STEPS.length + ': ' + s.title)
+    d.addEventListener('click', () => handlers.onStep(k - current))
+    tourDots.appendChild(d)
+    return d
+  })
+  const tourTitle = el('h2', '', '')
+  const tourText = el('p', '', '')
+  const tourLook = el('p', 'tour-try', '')
+  const tourRow = el('div', 'tour-nav')
   const backBtn = button('← Back', 'Previous step of the tour (Left arrow key).', () => handlers.onStep(-1))
   const nextBtn = button('Next →', 'Next step of the tour (Right arrow key).', () => handlers.onStep(1))
-  backBtn.classList.add('b3d-big')
-  nextBtn.classList.add('b3d-big', 'b3d-primary')
+  backBtn.className = 'btn-big'
+  nextBtn.className = 'btn-big btn-primary'
   tourRow.appendChild(backBtn)
   tourRow.appendChild(nextBtn)
-  tour.appendChild(tourStep)
+  tour.appendChild(tourDots)
   tour.appendChild(tourTitle)
   tour.appendChild(tourText)
   tour.appendChild(tourLook)
   tour.appendChild(tourRow)
   root.appendChild(tour)
+  let current = 0
 
-  // The viewer drives: one slider along the recorded camera path, one play button, two switches.
-  const drive = el('section', 'b3d-drive')
-  const sliderLabel = el('label', 'b3d-drive-label', 'Move the camera')
-  sliderLabel.htmlFor = 'b3dFrame'
-  drive.appendChild(sliderLabel)
-  const sliderRow = el('div', 'b3d-slider-row')
+  // The one headline number, under the guide.
+  const headline = el('div', 'headline')
+  headline.appendChild(el('div', 'headline-num', lo + '-' + hi + ' %'))
+  headline.appendChild(el('div', 'headline-text', 'faster than drawing the whole mesh, recorded, every cost counted (details below).'))
+  root.appendChild(headline)
+  root.appendChild(
+    el('p', 'caveat', 'A fixed mask is faster still (see Details). The bunny is a stand-in mesh; the camera path, the hits and the misses are from the recorded run.')
+  )
+
+  // The viewer drives. Over the scene (the dock): the slider along the recorded camera path, play, and what is drawn.
   const playBtn = button('▶ Play', 'Fly the camera along its recorded path, or pause it (Space).', () => handlers.onPlay())
-  playBtn.classList.add('b3d-play')
-  const sliderBox = el('div', 'b3d-slider-box')
-  const slider = el('input', 'b3d-slider')
+  playBtn.className = 'btn-big'
+  playBtn.setAttribute('aria-pressed', 'false')
+  const sliderLabel = el('label', 'slide-label', 'Move the camera')
+  sliderLabel.htmlFor = 'b3dFrame'
+  const sliderBox = el('div', 'slider-box')
+  const slider = el('input', '')
   slider.id = 'b3dFrame'
   slider.type = 'range'
   slider.min = '0'
@@ -123,20 +140,21 @@ export function createPanel(container, handlers, info) {
   slider.step = '1'
   slider.value = '0'
   slider.title = 'Drag to move the camera along its recorded path.'
+  slider.setAttribute('aria-label', 'Move the camera along the recorded path')
   slider.addEventListener('input', () => handlers.onSeek(Number(slider.value)))
   sliderBox.appendChild(slider)
   // Orange marks: where the recorded misses are (the frames on which the network ran).
-  const ticks = el('div', 'b3d-ticks')
+  const ticks = el('div', 'ticks')
   for (const g of info.misses) {
-    const t = el('span', 'b3d-tick-miss')
+    const t = el('span', 'tick-miss')
     t.style.left = ((g / (info.frames - 1)) * 100).toFixed(3) + '%'
     ticks.appendChild(t)
   }
   sliderBox.appendChild(ticks)
-  sliderRow.appendChild(playBtn)
-  sliderRow.appendChild(sliderBox)
-  drive.appendChild(sliderRow)
-  drive.appendChild(el('p', 'b3d-hint', 'Orange marks: the network ran here. Drag the 3D view to look around.'))
+  const slideRow = el('div', 'dock-slide')
+  slideRow.appendChild(playBtn)
+  slideRow.appendChild(sliderLabel)
+  slideRow.appendChild(sliderBox)
 
   const armSwitch = switchRow(
     'Draw with',
@@ -146,7 +164,16 @@ export function createPanel(container, handlers, info) {
     ],
     (key) => handlers.onArm(key)
   )
-  drive.appendChild(armSwitch.node)
+  const dockRow = el('div', 'dock-row')
+  dockRow.appendChild(armSwitch.node)
+  const dockHint = el('div', 'dock-hint', 'Orange marks: the network ran here. Drag the 3D view to look around.')
+  dockHost.appendChild(slideRow)
+  dockHost.appendChild(dockRow)
+  dockHost.appendChild(dockHint)
+
+  // In the guide: where to look from, and what the colours in the scene mean.
+  const look = el('section', 'look')
+  look.appendChild(el('h2', 'side-h', 'Look around'))
   const viewSwitch = switchRow(
     'Look from',
     [
@@ -155,42 +182,44 @@ export function createPanel(container, handlers, info) {
     ],
     (key) => handlers.onView(key)
   )
-  drive.appendChild(viewSwitch.node)
-  root.appendChild(drive)
+  look.appendChild(viewSwitch.node)
+  const legendHost = el('div', 'legend')
+  look.appendChild(legendHost)
+  root.appendChild(look)
 
   // The three kinds of caching, side by side.
-  const kinds = el('section', 'b3d-kinds')
-  kinds.appendChild(el('h2', 'b3d-h2', 'Three kinds of caching'))
+  const kinds = el('section', 'kinds')
+  kinds.appendChild(el('h2', 'side-h', 'Three kinds of caching'))
   const KINDS = [
     { name: 'Table (idea 145)', text: 'Filled before the run. Never a network at run time.', link: '../nosp-145-table-vs-live-occlusion/index.html' },
     { name: 'Live cache (idea 125, this page)', text: 'Filled on a miss, while running. Network only on a miss.', here: true },
     { name: 'Onion', text: 'Stored answers, each with a safe zone. The balls on this page are that safe zone.' }
   ]
   for (const k of KINDS) {
-    const card = el('div', 'b3d-kind' + (k.here ? ' b3d-kind-here' : ''))
+    const card = el('div', 'kind' + (k.here ? ' kind-here' : ''))
     if (k.link) {
-      const a = el('a', 'b3d-kind-name', k.name)
+      const a = el('a', 'kind-name', k.name)
       a.href = k.link
       a.title = 'Open the page of idea 145.'
       card.appendChild(a)
     } else {
-      card.appendChild(el('span', 'b3d-kind-name', k.name))
+      card.appendChild(el('span', 'kind-name', k.name))
     }
-    card.appendChild(el('span', 'b3d-kind-text', k.text))
+    card.appendChild(el('span', 'kind-text', k.text))
     kinds.appendChild(card)
   }
   root.appendChild(kinds)
 
   // Everything else is folded away.
-  const details = el('details', 'b3d-details')
-  const summary = el('summary', 'b3d-details-summary', 'Details: numbers, limits, sources')
+  const details = el('details', 'details')
+  const summary = el('summary', '', 'Details: numbers, limits, sources')
   summary.title = 'Open or close the tables, the limits and the source files.'
   details.appendChild(summary)
-  const body = el('div', 'b3d-details-body')
+  const body = el('div', 'details-body')
   details.appendChild(body)
 
   const fixed = TIERS.map((t) => (1 - t.constant) * 100)
-  body.appendChild(el('h3', 'b3d-h3', 'Read this first'))
+  body.appendChild(el('h4', '', 'Read this first'))
   body.appendChild(
     list([
       'A fixed mask (one mask for every camera, no cache, no network) is faster still: ' + Math.min(...fixed).toFixed(0) + '-' + Math.max(...fixed).toFixed(0) + ' % faster than the whole mesh, in the same run. The run marks this PASS "unearned" for that reason; the owner reads it as a speed win against the whole mesh.',
@@ -198,7 +227,7 @@ export function createPanel(container, handlers, info) {
     ])
   )
 
-  body.appendChild(el('h3', 'b3d-h3', 'Per mesh size'))
+  body.appendChild(el('h4', '', 'Per mesh size'))
   body.appendChild(
     table(
       ['Size', 'Ours', 'Likely range', 'Fixed mask'],
@@ -213,7 +242,7 @@ export function createPanel(container, handlers, info) {
   body.appendChild(
     el(
       'p',
-      'b3d-note',
+      'details-note',
       RUN.verdict + ' ' + RUN.passed + '/' + RUN.total + ' sizes, full run finished ' + RUN.finished.slice(0, 10) + ', graduated ' + RUN.graduated + '. ' +
         'All against drawing the whole mesh; "likely range" is the 95 % range. ' +
         SHAPE.meshes + ' meshes (3 per size), ' + SHAPE.pathsPerMesh + ' camera paths of ' + SHAPE.framesPerPath + ' frames each, ' + SHAPE.seeds + ' network seeds (the worst is taken), ' + RUN.gpu + '. ' +
@@ -221,7 +250,7 @@ export function createPanel(container, handlers, info) {
     )
   )
 
-  body.appendChild(el('h3', 'b3d-h3', 'Per mesh'))
+  body.appendChild(el('h4', '', 'Per mesh'))
   body.appendChild(
     table(
       ['Mesh', 'Triangles', 'Hits', 'Network, one miss', 'Result'],
@@ -229,10 +258,10 @@ export function createPanel(container, handlers, info) {
       (i) => MESHES[i].mesh === info.mesh
     )
   )
-  body.appendChild(el('p', 'b3d-note', 'Result = worst of 3 seeds, every cost counted. The highlighted mesh is the one replayed in the scene.'))
+  body.appendChild(el('p', 'details-note', 'Result = worst of 3 seeds, every cost counted. The highlighted mesh is the one replayed in the scene.'))
 
   const shown = MESHES.find((m) => m.mesh === info.mesh)
-  body.appendChild(el('h3', 'b3d-h3', 'How the network runs'))
+  body.appendChild(el('h4', '', 'How the network runs'))
   body.appendChild(
     kv([
       ['When', 'on a cache miss only'],
@@ -244,15 +273,15 @@ export function createPanel(container, handlers, info) {
     ])
   )
 
-  body.appendChild(el('h3', 'b3d-h3', 'What is in the frame cost'))
+  body.appendChild(el('h4', '', 'What is in the frame cost'))
   body.appendChild(list(COUNTED))
-  body.appendChild(el('h3', 'b3d-h3', 'Not in it'))
+  body.appendChild(el('h4', '', 'Not in it'))
   body.appendChild(list(NOT_COUNTED))
 
-  body.appendChild(el('h3', 'b3d-h3', 'Limits'))
+  body.appendChild(el('h4', '', 'Limits'))
   body.appendChild(list(CAVEATS))
 
-  body.appendChild(el('h3', 'b3d-h3', 'Recorded and illustration'))
+  body.appendChild(el('h4', '', 'Recorded and illustration'))
   body.appendChild(
     list([
       'Recorded: the camera path, the hit or miss of every frame, the share of triangles drawn (mesh ' + info.mesh + ', ' + count(info.triangles) + ' triangles in ' + count(info.groups) + ' groups, network seed 7). The balls use the run’s own rule; replayed on this page it gives the recorded hit or miss on ' + count(info.agree) + ' of ' + count(info.frames) + ' frames.',
@@ -260,11 +289,11 @@ export function createPanel(container, handlers, info) {
     ])
   )
 
-  body.appendChild(el('h3', 'b3d-h3', 'Files'))
-  const files = el('ul', 'b3d-list')
+  body.appendChild(el('h4', '', 'Files'))
+  const files = el('ul', 'plain-list')
   for (const [path, whatFor] of SOURCES) {
     const li = el('li', '')
-    li.appendChild(el('code', 'b3d-code', path))
+    li.appendChild(el('code', 'code', path))
     li.appendChild(document.createTextNode(': ' + whatFor))
     files.appendChild(li)
   }
@@ -276,13 +305,18 @@ export function createPanel(container, handlers, info) {
   return {
     setStep(i) {
       const s = STEPS[i]
-      tourStep.textContent = 'Step ' + (i + 1) + ' of ' + STEPS.length
-      tourTitle.textContent = s.title
+      current = i
+      tourTitle.textContent = 'Step ' + (i + 1) + ' of ' + STEPS.length + ' · ' + s.title
       tourText.textContent = s.text
       tourLook.textContent = s.look
       backBtn.disabled = i === 0
       nextBtn.disabled = i === STEPS.length - 1
-      headline.classList.toggle('b3d-headline-on', i === STEPS.length - 1)
+      dots.forEach((d, k) => {
+        d.classList.toggle('on', k === i)
+        if (k === i) d.setAttribute('aria-current', 'step')
+        else d.removeAttribute('aria-current')
+      })
+      headline.classList.toggle('on', i === STEPS.length - 1)
     },
     setArm: (key) => armSwitch.set(key),
     setView: (mode) => viewSwitch.set(mode),
@@ -293,9 +327,13 @@ export function createPanel(container, handlers, info) {
       playBtn.textContent = on ? '❚❚ Pause' : '▶ Play'
       playBtn.setAttribute('aria-pressed', on ? 'true' : 'false')
     },
+    legendHost,
     steps: STEPS.length,
     dispose() {
       root.remove()
+      slideRow.remove()
+      dockRow.remove()
+      dockHint.remove()
     }
   }
 }

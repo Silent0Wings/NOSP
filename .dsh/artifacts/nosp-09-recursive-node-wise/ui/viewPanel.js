@@ -26,7 +26,7 @@ function kvRow(dl, label, value, cls) {
 
 // Collapsible section: <details> with a title and a one-line summary.
 function section(title, summary, open) {
-  const node = el('details', 'b3d-section')
+  const node = el('details', 'details b3d-section')
   if (open) node.open = true
   const head = el('summary', 'b3d-summary')
   head.appendChild(el('span', 'b3d-h3', title))
@@ -40,7 +40,7 @@ function section(title, summary, open) {
 // Plain-words description per run. Numbers come from config/dataset.js, never typed here.
 const WHAT = {
   '09': () =>
-    'A small trained model picks the split axis and position for each node of a spatial tree, then repeats the step on each child. The aim is less ray-traversal cost than a simple longest-axis midpoint rule.',
+    'A small trained model decides where to cut the scene into boxes: for each box it picks the direction and place of the cut, then repeats on the two halves. The aim is less ray-traversal cost than a simple rule that always cuts the longest side in the middle.',
   '59': (info) =>
     'The same model and gate as idea 09, re-run on ' + info.views + ' views to check that the result holds at a larger scale.'
 }
@@ -56,16 +56,16 @@ function headline(info) {
 
 // The four stages of the pipeline. Each one changes what the stage shows (see main.js applyStage).
 const STAGES = [
-  { name: 'Input', measured: true, caption: () => 'The bunny mesh alone. No splits yet.' },
+  { name: 'Input', measured: true, caption: () => 'The bunny mesh alone. No cuts yet.' },
   {
     name: 'Structure',
     measured: false,
-    caption: (info, depth) => 'Depth ' + depth + ': the split planes and the ' + Math.pow(2, depth) + ' cells they make.'
+    caption: (info, depth) => 'Depth ' + depth + ': the cut planes and the ' + Math.pow(2, depth) + ' boxes (cells) they make.'
   },
   {
     name: 'Decision',
     measured: false,
-    caption: () => 'Each node gets an axis and a plane. Far cells are dimmed; blue cells face the camera.'
+    caption: () => 'Each box gets a cut direction and a cut place. Far cells are dimmed; blue cells face the camera.'
   },
   {
     name: 'Result',
@@ -115,7 +115,7 @@ function buildChart(current) {
     const bar = svgEl(
       'rect',
       { x: LEFT, y: y + 5, width: Math.max(0, x(r.value) - LEFT), height: ROW - 10, rx: 3 },
-      r.kind === 'gate' ? 'fill:var(--pass)' : 'fill:var(--accent)'
+      r.kind === 'gate' ? 'fill:var(--good)' : 'fill:var(--accent)'
     )
     const val = svgEl('text', { x: x(r.value) + 4, y: y + ROW / 2 + 4 }, 'font-size:10px;fill:var(--text)')
     val.textContent = r.value.toFixed(4)
@@ -127,8 +127,8 @@ function buildChart(current) {
 
   // Gate line at 1.0.
   const gx = x(1.0)
-  svg.appendChild(svgEl('line', { x1: gx, x2: gx, y1: TOP - 4, y2: bottom + 2 }, 'stroke:var(--gate);stroke-width:1.5;stroke-dasharray:4 3'))
-  const gateLabel = svgEl('text', { x: gx, y: TOP - 6, 'text-anchor': 'middle' }, 'font-size:10px;fill:var(--gate)')
+  svg.appendChild(svgEl('line', { x1: gx, x2: gx, y1: TOP - 4, y2: bottom + 2 }, 'stroke:var(--warn);stroke-width:1.5;stroke-dasharray:4 3'))
+  const gateLabel = svgEl('text', { x: gx, y: TOP - 6, 'text-anchor': 'middle' }, 'font-size:11px;fill:var(--warn)')
   gateLabel.textContent = 'gate 1.0'
   svg.appendChild(gateLabel)
 
@@ -162,9 +162,10 @@ export function createViewPanel(container, cb) {
 
   // Fixed top: title and theme, then the conclusion and what it is. Not collapsible.
   const head = el('div', 'b3d-panel-head')
-  const titleRow = el('div', 'b3d-title-row')
-  titleRow.appendChild(el('h2', 'b3d-title', 'Recursive node-wise predictor'))
-  const themeBtn = el('button', 'b3d-btn b3d-theme-btn')
+  const titleRow = el('div', 'side-head')
+  titleRow.appendChild(el('span', 'tag', 'Idea 09 · recursive node-wise'))
+  const themeBtn = el('button', 'btn-small')
+  themeBtn.title = 'Switch between the dark and the light theme (remembered).'
   themeBtn.type = 'button'
   const themeIcon = el('span', 'b3d-icon', '')
   themeIcon.setAttribute('aria-hidden', 'true')
@@ -173,6 +174,9 @@ export function createViewPanel(container, cb) {
   themeBtn.addEventListener('click', () => setTheme(state.theme === 'light' ? 'dark' : 'light', true))
   titleRow.appendChild(themeBtn)
   head.appendChild(titleRow)
+  head.appendChild(
+    el('h1', '', 'A small trained model decides where to cut the 3D scene into boxes, so rays have less work than with a simple cutting rule.')
+  )
 
   const conclusion = el('div', 'b3d-conclusion')
   conclusion.appendChild(el('div', 'b3d-conclusion-label', 'Conclusion'))
@@ -188,19 +192,29 @@ export function createViewPanel(container, cb) {
   whatBox.appendChild(el('div', 'b3d-conclusion-label', 'What it is'))
   const whatText = el('p', 'b3d-note-block', '')
   whatBox.appendChild(whatText)
+  whatBox.appendChild(
+    el(
+      'p',
+      'caveat',
+      'Traversal cost is the work a ray needs to find what it hits. A seed is one repeat of the test with a different split of views. The gate is the pass line: the ratio must stay below 1.0.'
+    )
+  )
   head.appendChild(whatBox)
   root.appendChild(head)
 
   // Stage stepper: 1 2 3 4, Prev / Next, Play, and the arrow keys.
-  const stepper = el('div', 'b3d-stepper')
+  const stepper = el('section', 'tour b3d-stepper')
   const stepRow = el('div', 'b3d-stage-row')
-  const prevBtn = el('button', 'b3d-btn b3d-btn-small b3d-btn-ghost', '‹ Prev')
+  const prevBtn = el('button', 'btn-big', '‹ Prev')
+  prevBtn.title = 'Previous stage (or the Left arrow key).'
   prevBtn.type = 'button'
   prevBtn.addEventListener('click', () => stepBy(-1))
   const numsHost = el('div', 'b3d-stage-nums')
+  numsHost.setAttribute('role', 'group')
+  numsHost.setAttribute('aria-label', 'Stage of the guide')
   const stageBtns = []
   for (let i = 1; i <= STAGE_COUNT; i++) {
-    const btn = el('button', 'b3d-btn b3d-stage-num', String(i))
+    const btn = el('button', 'tour-dot', String(i))
     btn.type = 'button'
     btn.setAttribute('aria-label', 'Stage ' + i)
     btn.setAttribute('aria-pressed', 'false')
@@ -208,12 +222,13 @@ export function createViewPanel(container, cb) {
     numsHost.appendChild(btn)
     stageBtns.push(btn)
   }
-  const nextBtn = el('button', 'b3d-btn b3d-btn-small b3d-btn-ghost', 'Next ›')
+  const nextBtn = el('button', 'btn-big', 'Next ›')
+  nextBtn.title = 'Next stage (or the Right arrow key).'
   nextBtn.type = 'button'
   nextBtn.addEventListener('click', () => stepBy(1))
-  const playBtn = el('button', 'b3d-btn b3d-btn-small', '▶ Play')
+  const playBtn = el('button', 'btn-big', '▶ Play')
   playBtn.type = 'button'
-  playBtn.setAttribute('aria-pressed', 'false')
+  playBtn.title = 'Step through the stages by itself; press again to stop.'
   playBtn.addEventListener('click', () => setPlaying(!timer))
   stepRow.appendChild(prevBtn)
   stepRow.appendChild(numsHost)
@@ -222,6 +237,7 @@ export function createViewPanel(container, cb) {
   stepper.appendChild(stepRow)
 
   const caption = el('div', 'b3d-stage-caption')
+  caption.setAttribute('aria-live', 'polite')
   const stageTag = el('span', 'b3d-tag', '')
   const stageLine = el('div', '')
   const stageName = el('span', 'b3d-stage-name', '')
@@ -235,9 +251,11 @@ export function createViewPanel(container, cb) {
 
   // Run choice.
   const runGroup = el('div', 'b3d-controls')
+  runGroup.setAttribute('role', 'group')
+  runGroup.setAttribute('aria-label', 'Recorded run')
   const runBtns = {}
   for (const key of Object.keys(IDEAS)) {
-    const btn = el('button', 'b3d-btn', 'Idea ' + key + ' · ' + IDEAS[key].views + ' views')
+    const btn = el('button', 'btn-big', 'Idea ' + key + ' · ' + IDEAS[key].views + ' views')
     btn.type = 'button'
     btn.setAttribute('aria-pressed', 'false')
     btn.addEventListener('click', () => setRun(key, true))
@@ -248,9 +266,11 @@ export function createViewPanel(container, cb) {
 
   // Depth choice.
   const depthGroup = el('div', 'b3d-controls')
+  depthGroup.setAttribute('role', 'group')
+  depthGroup.setAttribute('aria-label', 'Split depth')
   const depthBtns = {}
   for (const d of [1, 2, 3]) {
-    const btn = el('button', 'b3d-btn', d === 2 ? 'Depth 2 · gated' : 'Depth ' + d)
+    const btn = el('button', 'btn-big', d === 2 ? 'Depth 2 · gated' : 'Depth ' + d)
     btn.type = 'button'
     btn.setAttribute('aria-pressed', 'false')
     btn.addEventListener('click', () => setDepth(d, true))
@@ -262,12 +282,14 @@ export function createViewPanel(container, cb) {
 
   // Show cells and reset view.
   const viewGroup = el('div', 'b3d-controls')
-  const cellsBtn = el('button', 'b3d-btn', 'Show cells')
+  viewGroup.setAttribute('role', 'group')
+  viewGroup.setAttribute('aria-label', 'Scene controls')
+  const cellsBtn = el('button', 'btn-big', 'Show cells')
   cellsBtn.type = 'button'
   cellsBtn.setAttribute('aria-pressed', 'false')
   cellsBtn.addEventListener('click', () => setCells(!state.cells, true))
   viewGroup.appendChild(cellsBtn)
-  const resetBtn = el('button', 'b3d-btn b3d-btn-ghost', 'Reset view')
+  const resetBtn = el('button', 'btn-big', 'Reset view')
   resetBtn.type = 'button'
   resetBtn.addEventListener('click', () => cb.onReset && cb.onReset())
   viewGroup.appendChild(resetBtn)
@@ -295,12 +317,12 @@ export function createViewPanel(container, cb) {
   root.appendChild(cellsSec.node)
 
   // Section: recorded results (measured).
-  const resultsSec = section('Recorded results', 'measured · full runs', true)
+  const resultsSec = section('Recorded results', 'measured · full runs', false)
   const body = resultsSec.inner
   root.appendChild(resultsSec.node)
 
   // Section: graph (measured).
-  const graphSec = section('Graph', 'measured ratios vs the 1.0 gate', true)
+  const graphSec = section('Graph', 'measured ratios vs the 1.0 gate', false)
   const chartHost = el('div', 'b3d-chart')
   graphSec.inner.appendChild(chartHost)
   graphSec.inner.appendChild(
@@ -383,7 +405,6 @@ export function createViewPanel(container, cb) {
       timer = null
     }
     playBtn.textContent = timer ? '❚❚ Pause' : '▶ Play'
-    playBtn.setAttribute('aria-pressed', String(!!timer))
   }
 
   function renderStage() {
@@ -395,6 +416,7 @@ export function createViewPanel(container, cb) {
     stageName.textContent = state.stage + ' · ' + s.name + '.'
     stageText.textContent = ' ' + s.caption(info, state.depth)
     graphSec.node.classList.toggle('b3d-stage-focus', state.stage === STAGE_COUNT)
+    if (state.stage === STAGE_COUNT) graphSec.node.open = true
   }
 
   // Run choice: header, results, limits and caption all follow the run.

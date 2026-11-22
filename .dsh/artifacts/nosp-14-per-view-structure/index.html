@@ -1,20 +1,29 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="dark">
+<html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>NOSP · idea 14 · per-view structure</title>
+<meta name="description" content="Idea 14: the cheapest way to organise a mesh for ray tracing changes with the camera view. Orbit the bunny and see the recorded winner per view.">
+<meta name="theme-color" content="#0b0c10">
+<meta property="og:title" content="NOSP · idea 14 · per-view structure">
+<meta property="og:description" content="The cheapest way to organise a mesh for ray tracing changes with the camera view. Orbit the bunny and see the recorded winner per view.">
+<meta property="og:type" content="website">
+<link rel="icon" href="../common/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../common/nosp.css">
 <link rel="stylesheet" href="css/style.css">
 <link rel="stylesheet" href="css/table.css">
 </head>
 <body>
 <div id="app">
-  <div class="b3d-panel-wrap" id="panelHost"></div>
-  <div class="b3d-stage" id="stage">
-    <canvas id="renderCanvas" touch-action="none"></canvas>
+  <main class="side" id="side">
+    <div id="panelHost"></div>
+    <div id="statusHost"></div>
+  </main>
+  <div class="stage" id="stage">
+    <canvas id="renderCanvas" role="img" aria-label="The bunny mesh with the recorded view directions as dots. Drag to orbit, scroll to zoom." touch-action="none"></canvas>
     <div id="chartHost" class="b3d-chart-host"></div>
   </div>
-  <div id="statusHost"></div>
 </div>
 <script type="module" src="app.js"></script>
 <script src="../common/nav.js" defer></script>

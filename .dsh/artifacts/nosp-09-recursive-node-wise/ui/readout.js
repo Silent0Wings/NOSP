@@ -10,7 +10,8 @@ function el(tag, cls, text) {
 
 // Stage overlay: the split trace for the current view. Labelled as illustration on the page.
 export function createReadout(container) {
-  const root = el('aside', 'b3d-readout b3d-trace')
+  const root = el('aside', 'hud b3d-readout b3d-trace')
+  root.setAttribute('aria-label', 'Recursion trace')
   const head = el('div', 'b3d-trace-head')
   head.appendChild(el('div', 'b3d-readout-title', 'Recursion trace'))
   head.appendChild(el('span', 'b3d-tag b3d-tag-illus', 'illustration'))
@@ -42,7 +43,7 @@ export function createReadout(container) {
   pickBox.appendChild(pickHost)
   root.appendChild(pickBox)
 
-  root.appendChild(el('p', 'b3d-caveat', 'Stand-in splits, not the trained model. The recorded numbers are on the left.'))
+  root.appendChild(el('p', 'caveat', 'Stand-in splits, not the trained model. The recorded numbers are on the left.'))
 
   container.appendChild(root)
 

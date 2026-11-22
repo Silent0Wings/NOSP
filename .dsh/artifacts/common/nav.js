@@ -138,6 +138,22 @@
     var parts = location.pathname.split('/').filter(Boolean)
     var info = RUNS[parts[parts.length - 2]]
     if (!info) return
+    var rowsIn = [['Model', info.model], ['Runs with', info.runtime], ['When', info.when], ['Inference in the result?', info.counted]]
+    // Guided pages (common/nosp.css shell): a folded section in the guide column, never a card over the text.
+    var side = document.querySelector('main.side')
+    if (side) {
+      var det = document.createElement('details')
+      det.id = 'nosp-runs'
+      det.className = 'details'
+      var inner = '<summary>How it runs</summary><dl class="sources">'
+      for (var k = 0; k < rowsIn.length; k++) inner += '<dt>' + rowsIn[k][0] + '</dt><dd>' + rowsIn[k][1] + '</dd>'
+      inner += '</dl><p class="details-note">From the inference audit, 2026-11-16.</p>'
+      det.innerHTML = inner
+      var before = side.querySelector('details.details, .details')
+      if (before) side.insertBefore(det, before)
+      else side.appendChild(det)
+      return
+    }
     var box = document.createElement('aside')
     box.id = 'nosp-runs'
     box.setAttribute('aria-label', 'How it runs')

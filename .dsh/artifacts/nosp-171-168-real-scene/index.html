@@ -3,7 +3,14 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>NOSP · winners 171, 168 and 174 · a real scene</title>
+<title>NOSP · idea 171 · skip hidden parts</title>
+<meta name="description" content="Winners 171, 168 and 174 of NOSP: in a scene with many objects, stored answers let the camera skip parts that other parts hide. An interactive 3D guide with the recorded numbers.">
+<meta name="theme-color" content="#0b0c10">
+<meta property="og:title" content="NOSP · idea 171 · skip hidden parts">
+<meta property="og:description" content="In a scene with many objects, stored answers let the camera skip the parts that other parts hide, so each frame draws less.">
+<meta property="og:type" content="website">
+<link rel="icon" href="../common/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../common/nosp.css">
 <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
@@ -13,7 +20,8 @@
       <span class="tag">Winners 171, 168 and 174 · many objects</span>
       <button type="button" class="btn-small" id="themeBtn" title="Switch between the dark and the light theme (remembered).">Light</button>
     </div>
-    <h1>With many objects in view, the camera skips what it cannot see, and a stored answer per object also skips the parts that other parts hide.</h1>
+    <h1>In a scene with many objects, the camera skips what it cannot see, and a stored answer for each object also skips the parts that other parts hide.</h1>
+    <p class="net-line"><strong>A small network runs only on a new view.</strong> This page counts those runs; it does not run the network.</p>
 
     <section class="headlines" id="headlines" aria-label="Headline results of winner 171"></section>
 
@@ -49,20 +57,20 @@
   </main>
 
   <div class="stage" id="stage">
-    <canvas id="renderCanvas" touch-action="none"></canvas>
+    <canvas id="renderCanvas" role="img" aria-label="3D scene of boxes made of parts. Blue parts are drawn, grey parts are skipped outside the view, amber parts are skipped by the stored answer."></canvas>
 
     <div class="hud" id="hud">
       <div class="hud-tag">Illustration</div>
       <div class="hud-count"><span class="hud-label">Objects</span> <strong id="hudObjects">-</strong> <span class="hud-of">of <span id="hudObjectsOf">-</span> drawn</span></div>
       <div class="hud-count"><span class="hud-label">Parts</span> <strong id="hudParts">-</strong> <span class="hud-of">of <span id="hudPartsOf">-</span> drawn</span></div>
       <div class="hud-bar"><span id="hudBar"></span></div>
-      <div class="hud-count"><span class="hud-label">Grey</span> <span class="hud-of">parts skipped by the frustum</span> <strong id="hudSkipFrustum">-</strong></div>
+      <div class="hud-count"><span class="hud-label">Grey</span> <span class="hud-of">parts skipped: outside the camera view</span> <strong id="hudSkipFrustum">-</strong></div>
       <div class="hud-count"><span class="hud-label">Amber</span> <span class="hud-of">parts skipped by the cache</span> <strong id="hudSkipCache">-</strong></div>
       <div class="hud-row" id="hudCacheRow">Cache this frame: <strong id="hudHits">-</strong> hits, <strong id="hudMisses">-</strong> misses</div>
       <div class="hud-count" id="hudRunsRow"><span class="hud-label">Misses</span> <span class="hud-of">since the start (network runs)</span> <strong id="hudRuns">-</strong></div>
       <div class="legend" aria-label="Colours of the parts">
         <div><span class="sw sw-drawn"></span>Blue: drawn</div>
-        <div><span class="sw sw-frustum"></span>Grey: skipped by the frustum</div>
+        <div><span class="sw sw-frustum"></span>Grey: skipped, outside the camera view</div>
         <div><span class="sw sw-cache"></span>Amber: skipped by the cache</div>
       </div>
     </div>
@@ -70,7 +78,7 @@
     <div class="dock" id="dock">
       <div class="dock-slide">
         <label class="slide-label" for="walkSlider">Walk</label>
-        <input type="range" id="walkSlider" min="0" max="1000" value="0" title="Move the camera along the walk. Pauses Play.">
+        <input type="range" id="walkSlider" min="0" max="1000" value="0" aria-label="Walk: move the camera along the path" title="Move the camera along the walk. Pauses Play.">
       </div>
       <div class="dock-row">
         <button type="button" class="btn-big" id="playBtn" aria-pressed="false" title="Walk through the objects by itself; press again to pause.">Play</button>

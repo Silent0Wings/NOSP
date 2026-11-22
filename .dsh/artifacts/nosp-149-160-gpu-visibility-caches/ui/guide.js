@@ -67,7 +67,7 @@ export function createGuide(handlers) {
 
   const dots = $('tourDots')
   STEPS.forEach((s, i) => {
-    const b = el('button', { type: 'button', class: 'tour-dot', title: 'Go to step ' + (i + 1) + ': ' + s.title }, String(i + 1))
+    const b = el('button', { type: 'button', class: 'tour-dot', 'aria-label': 'Step ' + (i + 1) + ': ' + s.title, title: 'Go to step ' + (i + 1) + ': ' + s.title }, String(i + 1))
     b.addEventListener('click', () => handlers.onStep(i))
     dots.appendChild(b)
   })

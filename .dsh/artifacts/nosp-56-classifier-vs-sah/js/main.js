@@ -32,12 +32,13 @@ function clamp(v, lo, hi) {
 }
 
 function showError(message) {
-  const app = document.getElementById('app')
-  if (!app) return
+  const host = document.getElementById('stage')
+  if (!host) return
   const box = document.createElement('div')
-  box.className = 'b3d-error'
+  box.className = 'scene-error'
+  box.setAttribute('role', 'alert')
   box.textContent = message
-  app.appendChild(box)
+  host.appendChild(box)
 }
 
 async function main() {

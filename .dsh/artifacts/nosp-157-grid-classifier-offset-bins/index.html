@@ -3,7 +3,14 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>NOSP · idea 157 · a grid classifier for the cut</title>
+<title>NOSP · idea 157 · grid classifier for the cut</title>
+<meta name="description" content="Idea 157, a NOSP winner: a small network picks the cut that splits a scene in two from a short list of directions and positions. An interactive 3D guide with the recorded numbers.">
+<meta name="theme-color" content="#0b0c10">
+<meta property="og:title" content="NOSP · idea 157 · grid classifier for the cut">
+<meta property="og:description" content="A small network picks the cut that splits a scene in two from a short list of directions and positions, and the cut costs less than the usual rule.">
+<meta property="og:type" content="website">
+<link rel="icon" href="../common/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../common/nosp.css">
 <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
@@ -13,7 +20,7 @@
       <span class="tag">Idea 157 · grid classifier</span>
       <button type="button" class="btn-small" id="themeBtn" title="Switch between the dark and the light theme (remembered).">Light</button>
     </div>
-    <h1>When a scene is cut in two to build a search tree, this idea picks the cut from a short list of directions and positions, and the cut costs less than the usual rule.</h1>
+    <h1>To build a search tree, a scene is cut in two; this idea picks the cut from a short list of directions and positions, and the cut costs less than the usual rule.</h1>
     <p class="net-line" id="netLine"><strong>Network at run time: yes, on the processor, once per view update.</strong> Average decision time: <span id="netValue">-</span>.</p>
 
     <section class="tour" aria-live="polite">

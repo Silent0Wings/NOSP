@@ -3,7 +3,14 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>NOSP · 167 invalid, 171 corrected · a lesson</title>
+<title>NOSP · idea 167 · a fault and its checks</title>
+<meta name="description" content="Idea 167 was thrown out because its picture was wrong; this lesson shows the fault, how it was caught, and the corrected idea 171.">
+<meta name="theme-color" content="#0b0c10">
+<meta property="og:title" content="NOSP · idea 167 · a fault and its checks">
+<meta property="og:description" content="A passing result was thrown out because the picture was wrong. How the fault was caught, and the corrected idea 171.">
+<meta property="og:type" content="website">
+<link rel="icon" href="../common/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../common/nosp.css">
 <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
@@ -13,7 +20,7 @@
       <span class="tag">Lesson · idea 167 invalid, idea 171 corrected</span>
       <button type="button" class="btn-small" id="themeBtn" title="Switch between the dark and the light theme (remembered).">Light</button>
     </div>
-    <h1>A passing result was thrown out because the picture was wrong, and here is how it was caught.</h1>
+    <h1>A result that passed its speed test was thrown out because the picture it drew was wrong, and here is how that was caught.</h1>
 
     <p class="status"><strong>167: invalid (a tool fault). 171: the corrected version, a winner.</strong></p>
 
@@ -28,9 +35,9 @@
       </div>
     </section>
 
-    <section class="tour" aria-live="polite">
+    <section class="tour" aria-live="polite" aria-label="Guide">
       <div class="tour-steps" id="stepDots">
-        <span class="tour-dot on">1</span><span class="tour-dot">2</span><span class="tour-dot">3</span>
+        <button type="button" class="tour-dot on" aria-label="Go to step 1">1</button><button type="button" class="tour-dot" aria-label="Go to step 2">2</button><button type="button" class="tour-dot" aria-label="Go to step 3">3</button>
       </div>
       <h2 id="stepTitle"></h2>
       <p id="stepText"></p>

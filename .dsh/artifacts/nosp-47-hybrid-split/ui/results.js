@@ -39,6 +39,11 @@ const STAGE_INFO = [
 
 const SAH_LINE = 'SAH = 1.000'
 
+const H1_TEXT =
+  'One shared cut splits the 3D bunny in two, then a small trained model cuts each half, so rays do less work than with a simple cutting rule.'
+const WORDS_TEXT =
+  'SAH is the usual cost-based way to cut a scene into boxes. H0, H1 and H2 are three ways to choose the cuts (see the graph). Held-out views are test views the model never trained on. A seed is one repeat of the test.'
+
 function el(tag, cls, text) {
   const node = document.createElement(tag)
   if (cls) node.className = cls
@@ -83,11 +88,13 @@ function conclusionLine(run, runs) {
   return run.verdict + ': H1 is ' + heur + ' and ' + node + ', on ' + seeds + '.'
 }
 
-function segmented(options, onPick) {
-  const wrap = el('div', 'b3d-seg')
+function segmented(options, onPick, groupLabel) {
+  const wrap = el('div', 'switch')
+  wrap.setAttribute('role', 'group')
+  wrap.setAttribute('aria-label', groupLabel)
   const buttons = new Map()
   for (const [key, label] of options) {
-    const b = button(label, 'b3d-btn', () => onPick(key))
+    const b = button(label, '', () => onPick(key))
     b.setAttribute('aria-pressed', 'false')
     wrap.appendChild(b)
     buttons.set(key, b)
@@ -98,8 +105,8 @@ function segmented(options, onPick) {
   return { node: wrap, mark }
 }
 
-function section(title, summary, nodes, open = true) {
-  const d = el('details', 'b3d-section')
+function section(title, summary, nodes, open = false) {
+  const d = el('details', 'details b3d-section')
   d.open = open
   const s = el('summary', 'b3d-sum')
   s.appendChild(el('span', 'b3d-sum-title', title))
@@ -206,16 +213,14 @@ export function createResults(container, handlers) {
   let currentStage = 2
 
   // Header: title and theme switch.
-  const head = el('div', 'b3d-panel-head')
-  const headRow = el('div', 'b3d-head-row')
-  const titleCol = el('div', 'b3d-head-col')
-  titleCol.appendChild(el('h2', 'b3d-title', 'Hybrid global / local split'))
-  const themeBtn = button('Dark / Light', 'b3d-btn b3d-theme', () => handlers.onTheme())
+  const head = el('div', 'side-head')
+  head.appendChild(el('span', 'tag', 'Ideas 47 and 61 · hybrid split'))
+  const themeBtn = button('Dark / Light', 'btn-small', () => handlers.onTheme())
   themeBtn.setAttribute('aria-pressed', 'false')
-  headRow.appendChild(titleCol)
-  headRow.appendChild(themeBtn)
-  head.appendChild(headRow)
+  themeBtn.title = 'Switch between the dark and the light theme (remembered).'
+  head.appendChild(themeBtn)
   root.appendChild(head)
+  root.appendChild(el('h1', '', H1_TEXT))
 
   // Always visible: the verdict, then one line with the measured headline.
   const conclusion = el('div', 'b3d-conclusion')
@@ -233,6 +238,7 @@ export function createResults(container, handlers) {
   const what = el('div', 'b3d-what')
   what.appendChild(el('span', 'b3d-sum-title', 'What it is'))
   what.appendChild(el('p', 'b3d-what-text', WHAT_IT_IS))
+  what.appendChild(el('p', 'caveat', WORDS_TEXT))
   root.appendChild(what)
 
   // Stage stepper: walks the pipeline on the 3-D scene, one stage per step.
@@ -242,7 +248,6 @@ export function createResults(container, handlers) {
       timer = null
     }
     playBtn.textContent = 'Play'
-    playBtn.setAttribute('aria-pressed', 'false')
   }
 
   function goTo(stage) {
@@ -262,7 +267,6 @@ export function createResults(container, handlers) {
     }
     if (currentStage >= 4) goTo(1)
     playBtn.textContent = 'Pause'
-    playBtn.setAttribute('aria-pressed', 'true')
     timer = setInterval(() => {
       if (currentStage >= 4) {
         stopPlay()
@@ -287,7 +291,7 @@ export function createResults(container, handlers) {
   }
   document.addEventListener('keydown', onKey)
 
-  const stepper = el('div', 'b3d-stepper')
+  const stepper = el('section', 'tour b3d-stepper')
   stepper.appendChild(el('span', 'b3d-sum-title', 'Stages'))
   const stageSeg = segmented(
     [
@@ -299,26 +303,32 @@ export function createResults(container, handlers) {
     (k) => {
       stopPlay()
       goTo(Number(k))
-    }
+    },
+    'Stage of the guide'
   )
   stepper.appendChild(stageSeg.node)
-  const prevBtn = button('Prev', 'b3d-btn b3d-btn-ghost', () => step(-1))
-  const playBtn = button('Play', 'b3d-btn', togglePlay)
-  playBtn.setAttribute('aria-pressed', 'false')
-  const nextBtn = button('Next', 'b3d-btn b3d-btn-ghost', () => step(1))
+  const prevBtn = button('Prev', 'btn-big', () => step(-1))
+  prevBtn.title = 'Previous stage (or the Left arrow key).'
+  const playBtn = button('Play', 'btn-big', togglePlay)
+  playBtn.title = 'Step through the stages by itself; press again to stop.'
+  const nextBtn = button('Next', 'btn-big', () => step(1))
+  nextBtn.title = 'Next stage (or the Right arrow key).'
   const nav = el('div', 'b3d-stage-nav')
   nav.appendChild(prevBtn)
   nav.appendChild(playBtn)
   nav.appendChild(nextBtn)
   stepper.appendChild(nav)
+  const stageLive = el('div', 'b3d-stage-live')
+  stageLive.setAttribute('aria-live', 'polite')
   const stageHead = el('div', 'b3d-stage-head')
   const stageName = el('span', 'b3d-stage-name', '')
   const stageTag = el('span', 'b3d-stage-tag', '')
   stageHead.appendChild(stageName)
   stageHead.appendChild(stageTag)
   const stageCap = el('p', 'b3d-stage-cap', '')
-  stepper.appendChild(stageHead)
-  stepper.appendChild(stageCap)
+  stageLive.appendChild(stageHead)
+  stageLive.appendChild(stageCap)
+  stepper.appendChild(stageLive)
   root.appendChild(stepper)
 
   // Scene controls.
@@ -327,13 +337,16 @@ export function createResults(container, handlers) {
       ['global', 'Global root split'],
       ['local', 'Local splits below root']
     ],
-    (m) => handlers.onMode(m)
+    (m) => handlers.onMode(m),
+    'What the scene shows'
   )
 
-  const cellsBtn = button('Show cells', 'b3d-btn', () => handlers.onCells(cellsBtn.getAttribute('aria-pressed') !== 'true'))
+  const cellsBtn = button('Show cells', 'btn-big', () => handlers.onCells(cellsBtn.getAttribute('aria-pressed') !== 'true'))
   cellsBtn.setAttribute('aria-pressed', 'true')
-  const resetBtn = button('Reset view', 'b3d-btn b3d-btn-ghost', () => handlers.onReset())
+  const resetBtn = button('Reset view', 'btn-big', () => handlers.onReset())
   const toolRow = el('div', 'b3d-controls')
+  toolRow.setAttribute('role', 'group')
+  toolRow.setAttribute('aria-label', 'Scene controls')
   toolRow.appendChild(cellsBtn)
   toolRow.appendChild(resetBtn)
 
@@ -355,22 +368,25 @@ export function createResults(container, handlers) {
   sliderBox.appendChild(slider)
   sliderBox.appendChild(sliderNote)
 
-  root.appendChild(section('Scene', 'cuts, cells, cut position', [modeSeg.node, toolRow, sliderBox]))
+  root.appendChild(section('Scene', 'cuts, cells, cut position', [modeSeg.node, toolRow, sliderBox], true))
 
   const ideaSeg = segmented(
     IDEAS.map((i) => [i.id, 'Idea ' + i.id]),
-    (id) => handlers.onIdea(id)
+    (id) => handlers.onIdea(id),
+    'Recorded idea'
   )
   const seedSeg = segmented(
     SEEDS.map((s) => [String(s), 'seed ' + s]),
-    (s) => handlers.onSeed(Number(s))
+    (s) => handlers.onSeed(Number(s)),
+    'Seed of the recorded run'
   )
-  root.appendChild(section('Recorded run', 'idea and seed', [ideaSeg.node, seedSeg.node]))
+  root.appendChild(section('Recorded run', 'idea and seed', [ideaSeg.node, seedSeg.node], true))
 
   const chartsBox = el('div', 'b3d-group')
   chartsBox.appendChild(chartBlock(IDEAS[0]))
   chartsBox.appendChild(chartBlock(IDEAS[1]))
-  root.appendChild(section('Graph: cost vs SAH per seed (measured)', 'idea 47 and idea 61', [chartsBox]))
+  const graphSec = section('Graph: cost vs SAH per seed (measured)', 'idea 47 and idea 61', [chartsBox])
+  root.appendChild(graphSec)
 
   const armsBox = el('div', 'b3d-group')
   const gateBox = el('div', 'b3d-group')
@@ -378,9 +394,9 @@ export function createResults(container, handlers) {
   const noteBox = el('div', 'b3d-group')
   root.appendChild(section('Arms vs default SAH', 'selected run and seed', [armsBox]))
   root.appendChild(section('Gate: every seed must pass', 'two checks per seed', [gateBox]))
-  root.appendChild(section('Fixed root and checks', 'recorded', [rootBox], false))
+  root.appendChild(section('Fixed root and checks', 'recorded', [rootBox]))
 
-  noteBox.appendChild(el('p', 'b3d-caveat', SHARED.sahNote))
+  noteBox.appendChild(el('p', 'caveat', SHARED.sahNote))
   noteBox.appendChild(
     line('Costs are nosp_pred_eval counts: predicted levels, then SAH below them. They are counted traversal cost, not measured time.')
   )
@@ -393,7 +409,7 @@ export function createResults(container, handlers) {
       'Confirmed by idea 61. It repeats this flow on 1024 generated views with 256 held out, where idea 47 held out 60, and trains the fully node-wise control for 120 epochs, not 60. Every seed still passes: H1 is 1.8-1.9 % cheaper than the longest-axis rule and 0.8-1.0 % cheaper than the fully node-wise control.'
     )
   )
-  root.appendChild(section('Limits of this page', 'SAH, counts, illustration', [noteBox], false))
+  root.appendChild(section('Limits of this page', 'SAH, counts, illustration', [noteBox]))
 
   const footer = el('div', 'b3d-footer')
   footer.appendChild(el('span', 'b3d-note', 'Idea 47: 240-view dataset, 60 held out. Idea 61: 1024 views, 256 held out.'))
@@ -419,6 +435,7 @@ export function createResults(container, handlers) {
     cellsBtn.setAttribute('aria-pressed', String(!!state.cells))
     setTheme(state.theme)
     root.classList.toggle('b3d-stage-result', state.stage === 4)
+    if (state.stage === 4) graphSec.open = true
 
     // Conclusion: verdict and headline from the recorded runs.
     verdictNode.textContent = run.verdict

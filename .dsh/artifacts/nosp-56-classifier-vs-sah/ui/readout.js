@@ -17,8 +17,8 @@ const gatedCiUpper = Math.max(...gatedSeeds.map((s) => s.vsSahCi[1]))
 // Top-right overlay: camera bucket, both splits, and the triangle count on each side of each split.
 export function createReadout(container) {
   // A compact, collapsible corner card. Open by default on wide screens, closed on phone width.
-  const root = el('details', 'b3d-readout')
-  root.open = window.innerWidth > 860
+  const root = el('details', 'hud readout')
+  root.open = window.innerWidth > 900
   root.appendChild(el('summary', '', 'Live view'))
 
   const rows = {}
@@ -31,7 +31,7 @@ export function createReadout(container) {
     ['range', 'Recorded cost / SAH (gated)'],
     ['ci', 'Worst CI upper']
   ]
-  const dl = el('dl', 'b3d-kv')
+  const dl = el('dl', 'kv')
   for (const [key, label] of fields) {
     dl.appendChild(el('dt', '', label))
     const dd = el('dd', '', '—')
@@ -42,7 +42,7 @@ export function createReadout(container) {
   rows.range.textContent = gatedLow.toFixed(5) + ' to ' + gatedHigh.toFixed(5)
   rows.ci.textContent = gatedCiUpper.toFixed(5)
 
-  const legend = el('div', 'b3d-legend')
+  const legend = el('div', 'legend')
   const items = [
     ['SAH low', CELL_COLORS.sah[0]],
     ['SAH high', CELL_COLORS.sah[1]],
@@ -50,8 +50,8 @@ export function createReadout(container) {
     ['Classifier high', CELL_COLORS.cls[1]]
   ]
   for (const [label, hex] of items) {
-    const item = el('span', 'b3d-legend-item')
-    const sw = el('span', 'b3d-legend-sw')
+    const item = el('span', 'legend-item')
+    const sw = el('span', 'legend-sw')
     sw.style.background = hex
     item.appendChild(sw)
     item.appendChild(document.createTextNode(label))
@@ -60,7 +60,7 @@ export function createReadout(container) {
   root.appendChild(legend)
 
   root.appendChild(
-    el('p', 'b3d-caveat', 'Illustration: boxes and planes are not recorded results.')
+    el('p', 'readout-caveat', 'Illustration: boxes and planes are not recorded results.')
   )
   container.appendChild(root)
 
@@ -80,14 +80,14 @@ export function createReadout(container) {
   }
 }
 
+// The small line at the foot of the guide: engine, frame rate and what the mouse does.
 export function createStatusBar(container) {
-  const root = el('div', 'b3d-status')
-  const engineNode = el('span', 'b3d-status-item', 'engine —')
-  const fpsNode = el('span', 'b3d-status-item', '— fps')
-  root.appendChild(engineNode)
-  root.appendChild(fpsNode)
-  root.appendChild(el('span', 'b3d-status-hint', 'drag to orbit · scroll to zoom · Reset view in the top bar'))
-  container.appendChild(root)
+  const engineNode = el('span', 'status-item', 'engine —')
+  const fpsNode = el('span', 'status-item', '— fps')
+  const hint = el('span', 'status-hint', 'drag to orbit · scroll to zoom · Reset view under the scene')
+  container.appendChild(engineNode)
+  container.appendChild(fpsNode)
+  container.appendChild(hint)
 
   let frames = 0
   let last = performance.now()
@@ -108,7 +108,9 @@ export function createStatusBar(container) {
     },
     tick,
     dispose() {
-      root.remove()
+      engineNode.remove()
+      fpsNode.remove()
+      hint.remove()
     }
   }
 }

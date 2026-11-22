@@ -3,300 +3,320 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>NOSP · examples hub</title>
+<title>NOSP · the winning ideas</title>
+<meta name="description" content="NOSP tested 171 ideas for skipping rendering work a frame does not need; 24 won against a plain baseline. Each winner has an interactive 3D page with its recorded numbers.">
+<meta name="theme-color" content="#0b0c10">
+<meta property="og:title" content="NOSP · the winning ideas">
+<meta property="og:description" content="171 ideas for skipping rendering work were tested against plain baselines; 24 won. Interactive 3D pages with the recorded numbers.">
+<meta property="og:type" content="website">
+<link rel="icon" href="common/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="common/nosp.css">
 <style>
-:root {
-  --bg: #0b0c10;
-  --surface: #14161d;
-  --surface-2: #1b1e27;
-  --border: #262a36;
-  --text: #eef1f7;
-  --muted: #9aa3b5;
-  --accent: #7fb2ff;
-  --radius: 12px;
-  --muted-2: #8590a4;
-  --hover: #222733;
-  --btn-border: #333a4a;
-  color-scheme: dark;
-}
+/* The landing page: a single column, not the guided two-column shell. */
+html, body { height: auto; }
+.wrap { max-width: 1040px; margin: 0 auto; padding: 28px 16px 56px; }
 
-:root[data-theme="light"] {
-  --bg: #f4f6fa;
-  --surface: #ffffff;
-  --surface-2: #eef1f7;
-  --border: #d3d9e4;
-  --text: #141823;
-  --muted: #4a5366;
-  --accent: #1f5fbf;
-  --muted-2: #5b6478;
-  --hover: #e6ebf3;
-  --btn-border: #b9c2d3;
-  color-scheme: light;
-}
+.top { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 28px; }
+.brand { display: flex; align-items: center; gap: 10px; font-weight: 700; letter-spacing: 0.04em; }
+.brand img { width: 28px; height: 28px; }
 
-* { box-sizing: border-box; }
-
-html, body {
-  margin: 0;
-  min-height: 100%;
-  background: var(--bg);
-  color: var(--text);
-  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-  -webkit-font-smoothing: antialiased;
-}
-
-main {
-  max-width: 880px;
-  margin: 0 auto;
-  padding: 32px 16px 48px;
-}
-
-h1 { font-size: 20px; font-weight: 650; margin: 0 0 6px; letter-spacing: 0.01em; }
-.top { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
-.theme-btn {
-  font: inherit;
-  font-size: 12px;
-  padding: 7px 12px;
-  border-radius: 9px;
-  border: 1px solid var(--btn-border);
-  background: var(--surface-2);
-  color: var(--text);
-  cursor: pointer;
-}
-.theme-btn:hover { background: var(--hover); }
-.theme-btn:focus-visible, ul.examples a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-.theme-btn[aria-pressed="true"] { border-color: var(--accent); }
-.lede { font-size: 13px; line-height: 1.5; color: var(--muted); margin: 0 0 24px; }
-
-ul.examples { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
-
-ul.examples li {
-  display: grid;
-  grid-template-columns: minmax(200px, 300px) 1fr;
-  gap: 4px 16px;
-  align-items: baseline;
-  padding: 14px 16px;
-  border: 1px solid var(--border);
+.hero { margin-bottom: 36px; }
+.hero h1 { margin: 0 0 12px; font-size: clamp(26px, 4.2vw, 40px); font-weight: 800; max-width: 22ch; }
+.hero .lead { margin: 0 0 20px; font-size: 17px; color: var(--muted); max-width: 62ch; }
+.stats { display: flex; flex-wrap: wrap; gap: 10px; }
+.stat {
+  min-width: 140px;
+  padding: 12px 16px;
   border-radius: var(--radius);
+  border: 1px solid var(--border);
   background: var(--surface);
 }
+.stat b { display: block; font-size: 28px; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.stat span { font-size: var(--fs-sm); color: var(--muted); }
+.stat.win b { color: var(--good); }
 
-ul.examples a {
-  color: var(--accent);
-  text-decoration: none;
-  font-size: 13.5px;
-  font-weight: 600;
-  overflow-wrap: anywhere;
+.how { margin: 0 0 40px; padding: 18px 20px; border-radius: var(--radius); border: 1px solid var(--border); background: var(--surface); }
+.how h2 { margin: 0 0 12px; font-size: var(--fs-lg); }
+.how ol { margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; counter-reset: s; }
+.how li { counter-increment: s; font-size: var(--fs-sm); color: var(--muted); }
+.how li::before {
+  content: counter(s);
+  display: inline-grid; place-items: center;
+  width: 24px; height: 24px; margin-bottom: 6px;
+  border-radius: 50%; background: var(--accent); color: var(--on-accent);
+  font-weight: 700; font-size: 13px;
 }
-ul.examples a:hover { text-decoration: underline; }
-ul.examples a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
+.how li strong { display: block; color: var(--text); font-size: 15px; margin-bottom: 2px; }
 
-.ideas {
-  display: inline-block;
-  margin-left: 8px;
-  padding: 1px 8px;
-  border-radius: 999px;
-  border: 1px solid var(--border);
-  background: var(--surface-2);
-  color: var(--muted);
-  font-size: 11px;
-  font-weight: 500;
-  white-space: nowrap;
+nav.cats { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 18px; position: sticky; top: 0; z-index: 5; padding: 10px 0; background: var(--bg); }
+nav.cats a {
+  padding: 6px 14px; border-radius: 999px; border: 1px solid var(--border); background: var(--surface);
+  color: var(--text); text-decoration: none; font-size: var(--fs-sm); font-weight: 600;
 }
+nav.cats a:hover { border-color: var(--accent); }
 
-.what { font-size: 12.5px; line-height: 1.5; color: var(--muted); }
+section.cat { margin-bottom: 34px; scroll-margin-top: 64px; }
+section.cat > h2 { margin: 0 0 4px; font-size: 22px; }
+section.cat > p { margin: 0 0 14px; color: var(--muted); font-size: 15px; }
 
-@media (max-width: 640px) {
-  ul.examples li { grid-template-columns: 1fr; }
+.cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 12px; }
+a.card {
+  display: flex; flex-direction: column; gap: 8px;
+  padding: 16px; border-radius: var(--radius); border: 1px solid var(--border); background: var(--surface);
+  color: var(--text); text-decoration: none;
+  transition: border-color 0.15s, transform 0.15s;
 }
+a.card:hover { border-color: var(--accent); transform: translateY(-2px); }
+.card .ids { font-size: var(--fs-xs); font-weight: 600; color: var(--muted); letter-spacing: 0.02em; }
+.card h3 { margin: 0; font-size: 17px; }
+.card p { margin: 0; font-size: 14px; color: var(--muted); }
+.card .num { margin-top: auto; padding-top: 6px; font-size: 14px; }
+.card .num b { color: var(--good); font-size: 20px; font-variant-numeric: tabular-nums; margin-right: 4px; }
+.card .num.counted b { color: var(--accent); }
+.card .cond { display: inline-block; margin-top: 2px; font-size: var(--fs-xs); color: var(--muted); }
 
-@media (prefers-reduced-motion: reduce) {
-  * { transition: none !important; }
+.context .cards a.card { background: var(--surface-2); }
+
+footer { margin-top: 44px; padding-top: 18px; border-top: 1px solid var(--border); font-size: var(--fs-sm); color: var(--muted); }
+footer p { margin: 0 0 6px; max-width: 75ch; }
+
+@media (max-width: 760px) {
+  .how ol { grid-template-columns: 1fr 1fr; }
+}
+@media (max-width: 420px) {
+  .how ol { grid-template-columns: 1fr; }
+  .cards { grid-template-columns: 1fr; }
+  .stats { flex-wrap: nowrap; gap: 8px; }
+  .stat { min-width: 0; flex: 1 1 0; padding: 10px 12px; }
+  .stat b { font-size: 24px; }
 }
 </style>
 </head>
 <body>
-<main>
-  <div class="top">
-    <h1>NOSP examples</h1>
-    <button type="button" class="theme-btn" id="themeBtn" aria-pressed="false">Dark / Light</button>
-  </div>
-  <p class="lede">One page per example. Each link opens that example's own page; the ideas it covers are in the tag.</p>
+<div class="wrap">
+  <header class="top">
+    <div class="brand"><img src="common/favicon.svg" alt="">NOSP</div>
+    <button type="button" class="btn-small" id="themeBtn" title="Switch between the dark and the light theme (remembered).">Light</button>
+  </header>
 
-  <ul class="examples">
-    <li>
-      <div>
-        <a href="nosp-winning-ideas/index.html">nosp-winning-ideas/</a><span class="ideas">ideas 75 + 81</span>
-      </div>
-      <div class="what">Per view, a root split is picked by nearest-neighbour lookup over about 153 axis-plane joined trees; the bunny page shows the recorded per-view data.</div>
-    </li>
-    <li>
-      <div>
-        <a href="nosp-09-recursive-node-wise/index.html">nosp-09-recursive-node-wise/</a><span class="ideas">ideas 09 + 59</span>
-      </div>
-      <div class="what">Recursive node-wise predictor.</div>
-    </li>
-    <li>
-      <div>
-        <a href="nosp-14-per-view-structure/index.html">nosp-14-per-view-structure/</a><span class="ideas">idea 14</span>
-      </div>
-      <div class="what">Per-view structure selection.</div>
-    </li>
-    <li>
-      <div>
-        <a href="nosp-47-hybrid-split/index.html">nosp-47-hybrid-split/</a><span class="ideas">ideas 47 + 61</span>
-      </div>
-      <div class="what">Hybrid global/local split.</div>
-    </li>
-    <li>
-      <div>
-        <a href="nosp-56-classifier-vs-sah/index.html">nosp-56-classifier-vs-sah/</a><span class="ideas">ideas 56 + 62</span>
-      </div>
-      <div class="what">Classifier vs SAH.</div>
-    </li>
-    <li>
-      <div>
-        <a href="nosp-106-tiled-light-lists/index.html">nosp-106-tiled-light-lists/</a><span class="ideas">idea 106</span>
-      </div>
-      <div class="what">Tiled light lists (PASS earned, 59-62 % faster).</div>
-    </li>
-    <li>
-      <div>
-        <a href="nosp-119-reflection-probes/index.html">nosp-119-reflection-probes/</a><span class="ideas">idea 119</span>
-      </div>
-      <div class="what">Reflection probe choice (PASS earned, 10-14 % lower image error).</div>
-    </li>
-    <li>
-      <div>
-        <a href="nosp-125-live-cache-rebuilt/index.html">nosp-125-live-cache-rebuilt/</a><span class="ideas">idea 125</span>
-      </div>
-      <div class="what">Live occlusion mask cache (PASS, graduated; 13-25 % faster than the whole mesh, every cost counted).</div>
-    </li>
-    <li>
-      <div>
-        <a href="nosp-134-136-node-pruning/index.html">nosp-134-136-node-pruning/</a><span class="ideas">ideas 134 + 135 + 136</span>
-      </div>
-      <div class="what">Occlusion node pruning (PASS 3/3 each; about 3 %, 10 % and 18 % less GPU time than back-face culling).</div>
-    </li>
-    <li>
-      <div>
-        <a href="nosp-145-table-vs-live-occlusion/index.html">nosp-145-table-vs-live-occlusion/</a><span class="ideas">idea 145</span>
-      </div>
-      <div class="what">Table of hidden groups vs live occlusion culling (PASS, graduated; 99 % faster than live culling, 16-29 % faster than the whole mesh).</div>
-    </li>
-    <li>
-      <div>
-        <a href="nosp-146-shadow-caster-table/index.html">nosp-146-shadow-caster-table/</a><span class="ideas">idea 146</span>
-      </div>
-      <div class="what">Shadow caster table with the light frustum (PASS, graduated; 49-55 % faster than plain light-frustum culling, 67-81 % faster than box-tree culling).</div>
-    </li>
-    <li>
-      <div>
-        <a href="nosp-149-160-gpu-visibility-caches/index.html">nosp-149-160-gpu-visibility-caches/</a><span class="ideas">ideas 149 + 160 + 165</span>
-      </div>
-      <div class="what">GPU visibility caches: network every frame, onion cache, table + network on a miss, tuned onion (table 37-52 % faster and tuned onion 40-52 % faster than the whole mesh; hardware records of the tuned run not yet final).</div>
-    </li>
-    <li>
-      <div>
-        <a href="nosp-147-table-normal-bins/index.html">nosp-147-table-normal-bins/</a><span class="ideas">idea 147</span>
-      </div>
-      <div class="what">Stored table plus normal bins for one mesh (PASS, graduated; 18-33 % faster than the whole mesh).</div>
-    </li>
-    <li>
-      <div>
-        <a href="nosp-157-grid-classifier-offset-bins/index.html">nosp-157-grid-classifier-offset-bins/</a><span class="ideas">idea 157</span>
-      </div>
-      <div class="what">Grid classifier that picks the cut for a search tree (PASS on 3 seeds, graduated; cut cost 0.9 % below the standard rule, decision in 1.5 millionths of a second).</div>
-    </li>
-    <li>
-      <div>
-        <a href="nosp-162-shadow-table-tuned-baseline/index.html">nosp-162-shadow-table-tuned-baseline/</a><span class="ideas">idea 162</span>
-      </div>
-      <div class="what">Shadow caster table against a tuned light-frustum test (PASS, graduated; 33-46 % faster than the tuned test, 46-58 % faster than the whole mesh).</div>
-    </li>
-    <li>
-      <div>
-        <a href="nosp-164-tiled-lights-pose-table/index.html">nosp-164-tiled-lights-pose-table/</a><span class="ideas">idea 164</span>
-      </div>
-      <div class="what">Tiled light lists read from a table by camera pose (PASS, graduated on the owner's decision; 42-44 % faster than binned lists; its lists are looser than exact ones).</div>
-    </li>
-    <li>
-      <div>
-        <a href="nosp-165-configurable-onion-cache/index.html">nosp-165-configurable-onion-cache/</a><span class="ideas">idea 165</span>
-      </div>
-      <div class="what">Configurable onion cache: several stored answers with a zone around each (PASS, graduated on the owner's decision; 40-52 % faster than the whole mesh; holds for a slow camera).</div>
-    </li>
-    <li>
-      <div>
-        <a href="nosp-75-root-split-bvh/index.html">nosp-75-root-split-bvh/</a><span class="ideas">idea 75</span>
-      </div>
-      <div class="what">A first split of the search tree picked for each view (PASS 9 of 9 on counted cost; 2-7 % gain over the plain tree at the median; held in time by ideas 80 and 81).</div>
-    </li>
-    <li>
-      <div>
-        <a href="nosp-81-root-bvh-time-wider/index.html">nosp-81-root-bvh-time-wider/</a><span class="ideas">idea 81</span>
-      </div>
-      <div class="what">The per-view first cut timed on 26 meshes (PASS 26 of 26; 2-16 % faster than the default tree at the median, by scene type).</div>
-    </li>
-    <li>
-      <div>
-        <a href="nosp-171-168-real-scene/index.html">nosp-171-168-real-scene/</a><span class="ideas">ideas 171 + 168 + 174</span>
-      </div>
-      <div class="what">The winners in a real scene of 10 to 160 objects: stored visibility answers per object (PASS, graduated; 31-35 % faster than per-object frustum culling, 9-13 % at the careful end) and a stored table per object (PASS, graduated; 18 % faster).</div>
-    </li>
-    <li>
-      <div>
-        <a href="nosp-169-scene-shadow-tables/index.html">nosp-169-scene-shadow-tables/</a><span class="ideas">idea 169</span>
-      </div>
-      <div class="what">Shadow caster lists per object under one far sun in a scene of 10 to 160 objects (PASS, graduated; the shadow pass is 27-29 % faster than drawing all casters; with a fixed sun each object keeps one stored list).</div>
-    </li>
-    <li>
-      <div>
-        <a href="nosp-scene-test-overview/index.html">nosp-scene-test-overview/</a><span class="ideas">the scene test</span>
-      </div>
-      <div class="what">Overview of the whole real-scene test: every line with its status and its number with its condition (four winners, one failed arm, one invalid pass, one topic at rest, one built and not run).</div>
-    </li>
-    <li>
-      <div>
-        <a href="nosp-166-scene-harness/index.html">nosp-166-scene-harness/</a><span class="ideas">idea 166</span>
-      </div>
-      <div class="what">The test scene itself and its baselines (a measurement): per-object frustum culling is the baseline every winner had to beat, 40-65 % faster than drawing everything.</div>
-    </li>
-    <li>
-      <div>
-        <a href="nosp-174-gpu-bins/index.html">nosp-174-gpu-bins/</a><span class="ideas">ideas 173 + 174</span>
-      </div>
-      <div class="what">Bins sorted by facing direction, tested in one GPU pass (PASS, graduated on the owner's decision as a conditional win: it pays only in large scenes).</div>
-    </li>
-    <li>
-      <div>
-        <a href="nosp-167-fault-and-checks/index.html">nosp-167-fault-and-checks/</a><span class="ideas">ideas 167 + 172</span>
-      </div>
-      <div class="what">A lesson: idea 167's pass was thrown out as invalid (every object was drawn from another mesh's part table), and the two checks that now guard against it.</div>
-    </li>
-    <li>
-      <div>
-        <a href="nosp-163-jumpy-camera/index.html">nosp-163-jumpy-camera/</a><span class="ideas">idea 163</span>
-      </div>
-      <div class="what">A measurement: how fast the camera may turn before a visibility cache stops paying (break-even about 0.3 to 1.8 degrees per frame, by mesh size).</div>
-    </li>
-    <li>
-      <div>
-        <a href="nosp-176-rays-in-the-scene/index.html">nosp-176-rays-in-the-scene/</a><span class="ideas">ideas 170 + 176</span>
-      </div>
-      <div class="what">At rest: shadow rays counted through the scene; the tree winners' rule gains nothing against the best fixed tree per mesh (a count, nothing timed).</div>
-    </li>
-    <li>
-      <div>
-        <a href="nosp-175-scene-combined/index.html">nosp-175-scene-combined/</a><span class="ideas">idea 175</span>
-      </div>
-      <div class="what">The scene winners together in one shaded frame (PASS, graduated): the sun table in the shadow pass and the cache in the camera pass, 30 % faster than the plain pipeline, faster than either alone.</div>
-    </li>
-  </ul>
-</main>
+  <section class="hero">
+    <h1>Shortcuts that let a renderer skip work a frame does not need.</h1>
+    <p class="lead">Each idea here learns or stores an answer ahead of time, such as which parts of a mesh the camera cannot see or which objects cast a shadow, so the frame does less work. Every idea was measured against a plain baseline. Only the winners are shown, each on its own interactive 3D page.</p>
+    <div class="stats" aria-label="The ideas in numbers">
+      <div class="stat"><b>171</b><span>ideas tested</span></div>
+      <div class="stat win"><b>24</b><span>won against their baseline</span></div>
+      <div class="stat"><b>6</b><span>kinds of work skipped</span></div>
+    </div>
+  </section>
+
+  <section class="how" aria-labelledby="howTitle">
+    <h2 id="howTitle">How each idea was tested</h2>
+    <ol>
+      <li><strong>A rule, written first</strong>What counts as a win, against which baseline, decided before any run.</li>
+      <li><strong>A quick run</strong>Checks the wiring and estimates the full run's time. Never a verdict.</li>
+      <li><strong>A full measured run</strong>Same machine, same scenes, the baseline in the same frame, every cost counted.</li>
+      <li><strong>The verdict</strong>Pass, fail or incomplete by the rule. Passing ideas were kept frozen as a record.</li>
+    </ol>
+  </section>
+
+  <nav class="cats" aria-label="Kinds of work skipped">
+    <a href="#hidden">Hidden parts</a>
+    <a href="#shadows">Shadows</a>
+    <a href="#frame">Whole frame</a>
+    <a href="#lights">Lights</a>
+    <a href="#rays">Ray tracing</a>
+    <a href="#structure">Structure choice</a>
+    <a href="#context">How the scene test worked</a>
+  </nav>
+
+  <section class="cat" id="hidden" aria-labelledby="hiddenTitle">
+    <h2 id="hiddenTitle">Hidden parts</h2>
+    <p>Skip the parts of a mesh the camera cannot see. The baseline draws everything in view.</p>
+    <div class="cards">
+      <a class="card" href="nosp-145-table-vs-live-occlusion/index.html">
+        <span class="ids">Idea 145</span>
+        <h3>A table of hidden groups</h3>
+        <p>For each camera direction and distance, a stored table lists the groups of the mesh to draw.</p>
+        <span class="num"><b>16–29 %</b>faster than the whole mesh<span class="cond">Recorded; a few visible groups are dropped, accepted by the owner.</span></span>
+      </a>
+      <a class="card" href="nosp-147-table-normal-bins/index.html">
+        <span class="ids">Idea 147</span>
+        <h3>A table and normal bins</h3>
+        <p>The table plus bins sorted by facing direction tell the GPU which triangles to skip.</p>
+        <span class="num"><b>18–33 %</b>faster than the whole mesh<span class="cond">Recorded, under the frame rule.</span></span>
+      </a>
+      <a class="card" href="nosp-125-live-cache-rebuilt/index.html">
+        <span class="ids">Idea 125</span>
+        <h3>A live visibility cache</h3>
+        <p>Each camera position keeps the parts it drew; a new position asks a small network.</p>
+        <span class="num"><b>13–25 %</b>faster than the whole mesh<span class="cond">Recorded, every cost counted.</span></span>
+      </a>
+      <a class="card" href="nosp-149-160-gpu-visibility-caches/index.html">
+        <span class="ids">Ideas 149 + 160</span>
+        <h3>GPU visibility caches</h3>
+        <p>A network picks the visible parts on the GPU; a stored answer is reused per camera cell or zone.</p>
+        <span class="num"><b>37–52 %</b>faster than the whole mesh<span class="cond">Recorded, the cell table.</span></span>
+      </a>
+      <a class="card" href="nosp-165-configurable-onion-cache/index.html">
+        <span class="ids">Idea 165</span>
+        <h3>An onion cache</h3>
+        <p>Several stored answers, each with a zone around it, reused while the camera stays near.</p>
+        <span class="num"><b>40–52 %</b>faster than the whole mesh<span class="cond">Recorded; holds for a slow camera only.</span></span>
+      </a>
+      <a class="card" href="nosp-171-168-real-scene/index.html">
+        <span class="ids">Ideas 171 + 168</span>
+        <h3>In a real scene of 10 to 160 objects</h3>
+        <p>Each object keeps stored visibility answers, or reads a stored table for the camera's view.</p>
+        <span class="num"><b>31–35 %</b>faster than per-object culling<span class="cond">Recorded (171); the stored table (168) 18 %.</span></span>
+      </a>
+      <a class="card" href="nosp-174-gpu-bins/index.html">
+        <span class="ids">Idea 174</span>
+        <h3>Bins tested in one GPU pass</h3>
+        <p>The table first, then the facing bins of every kept object tested together on the GPU.</p>
+        <span class="num"><b>Large scenes</b>only<span class="cond">A conditional win: it pays only when the scene is large.</span></span>
+      </a>
+    </div>
+  </section>
+
+  <section class="cat" id="shadows" aria-labelledby="shadowsTitle">
+    <h2 id="shadowsTitle">Shadows</h2>
+    <p>Skip the objects that cast no shadow the camera can see. The baseline draws every caster into the shadow map.</p>
+    <div class="cards">
+      <a class="card" href="nosp-146-shadow-caster-table/index.html">
+        <span class="ids">Idea 146</span>
+        <h3>A shadow caster table</h3>
+        <p>A stored table, looked up with the light, lists the casters that matter.</p>
+        <span class="num"><b>49–55 %</b>faster than light-frustum culling<span class="cond">Recorded.</span></span>
+      </a>
+      <a class="card" href="nosp-162-shadow-table-tuned-baseline/index.html">
+        <span class="ids">Idea 162</span>
+        <h3>The same table against a tuned test</h3>
+        <p>The caster table checked against a carefully tuned light-frustum test.</p>
+        <span class="num"><b>33–46 %</b>faster than the tuned test<span class="cond">Recorded.</span></span>
+      </a>
+      <a class="card" href="nosp-169-scene-shadow-tables/index.html">
+        <span class="ids">Idea 169</span>
+        <h3>Shadow lists under one sun</h3>
+        <p>In a scene of 10 to 160 objects, each object keeps one stored caster list for a fixed sun.</p>
+        <span class="num"><b>27–29 %</b>faster shadow pass<span class="cond">Recorded, against drawing all casters.</span></span>
+      </a>
+    </div>
+  </section>
+
+  <section class="cat" id="frame" aria-labelledby="frameTitle">
+    <h2 id="frameTitle">Whole frame</h2>
+    <p>The scene winners working together in one shaded frame.</p>
+    <div class="cards">
+      <a class="card" href="nosp-175-scene-combined/index.html">
+        <span class="ids">Idea 175</span>
+        <h3>The winners combined</h3>
+        <p>The sun table in the shadow pass and the visibility cache in the camera pass, at once.</p>
+        <span class="num"><b>30 %</b>faster than the plain pipeline<span class="cond">Recorded; faster than either alone.</span></span>
+      </a>
+    </div>
+  </section>
+
+  <section class="cat" id="lights" aria-labelledby="lightsTitle">
+    <h2 id="lightsTitle">Lights</h2>
+    <p>Skip building the list of lights that touch each screen tile from scratch.</p>
+    <div class="cards">
+      <a class="card" href="nosp-164-tiled-lights-pose-table/index.html">
+        <span class="ids">Idea 164</span>
+        <h3>Light lists from a pose table</h3>
+        <p>The lights per screen tile are read from a table by camera pose instead of being binned.</p>
+        <span class="num"><b>42–44 %</b>faster list build<span class="cond">Recorded on the CPU; its lists are looser than exact ones.</span></span>
+      </a>
+    </div>
+  </section>
+
+  <section class="cat" id="rays" aria-labelledby="raysTitle">
+    <h2 id="raysTitle">Ray tracing</h2>
+    <p>Pick better splits for the search tree that rays walk through, so each ray does less work.</p>
+    <div class="cards">
+      <a class="card" href="nosp-09-recursive-node-wise/index.html">
+        <span class="ids">Ideas 09 + 59</span>
+        <h3>A split predicted at every node</h3>
+        <p>One shared network predicts each node's split, level by level.</p>
+        <span class="num counted"><b>Counted</b>ray work, not time<span class="cond">Recorded as counted traversal cost.</span></span>
+      </a>
+      <a class="card" href="nosp-47-hybrid-split/index.html">
+        <span class="ids">Ideas 47 + 61</span>
+        <h3>A fixed root, learned splits below</h3>
+        <p>One root split for every view; the network chooses the splits under it.</p>
+        <span class="num counted"><b>Counted</b>ray work, not time<span class="cond">Recorded as counted traversal cost.</span></span>
+      </a>
+      <a class="card" href="nosp-56-classifier-vs-sah/index.html">
+        <span class="ids">Ideas 56 + 62</span>
+        <h3>A classifier against the standard rule</h3>
+        <p>A small network picks the root split per view; the standard rule builds the rest.</p>
+        <span class="num counted"><b>Counted</b>ray work, not time<span class="cond">Recorded as counted traversal cost.</span></span>
+      </a>
+      <a class="card" href="nosp-75-root-split-bvh/index.html">
+        <span class="ids">Idea 75</span>
+        <h3>A first split per view</h3>
+        <p>Each view picks one of about 153 root splits by a nearest-neighbour lookup.</p>
+        <span class="num counted"><b>2–7 %</b>less ray work at the median<span class="cond">Recorded, 9 of 9, counted cost.</span></span>
+      </a>
+      <a class="card" href="nosp-81-root-bvh-time-wider/index.html">
+        <span class="ids">Idea 81</span>
+        <h3>The first split, timed on 26 meshes</h3>
+        <p>The same per-view first cut, measured in time across 26 meshes.</p>
+        <span class="num"><b>2–16 %</b>faster at the median<span class="cond">Recorded, 26 of 26, by scene type.</span></span>
+      </a>
+      <a class="card" href="nosp-157-grid-classifier-offset-bins/index.html">
+        <span class="ids">Idea 157</span>
+        <h3>A grid classifier picks the cut</h3>
+        <p>A small network picks one split plane for the root from 21 directions and 25 offsets.</p>
+        <span class="num counted"><b>0.9 %</b>below the standard rule<span class="cond">Recorded cut cost; decided in 1.5 millionths of a second.</span></span>
+      </a>
+    </div>
+  </section>
+
+  <section class="cat" id="structure" aria-labelledby="structureTitle">
+    <h2 id="structureTitle">Structure choice</h2>
+    <p>Pick, per view, which kind of search structure to use.</p>
+    <div class="cards">
+      <a class="card" href="nosp-14-per-view-structure/index.html">
+        <span class="ids">Idea 14</span>
+        <h3>The cheapest structure per view</h3>
+        <p>For each view, the structure with the least counted work is chosen from seven kinds.</p>
+        <span class="num counted"><b>5.7 %</b>less counted work<span class="cond">Recorded, in-sample; timed checks found no time gain.</span></span>
+      </a>
+    </div>
+  </section>
+
+  <section class="cat context" id="context" aria-labelledby="contextTitle">
+    <h2 id="contextTitle">How the scene test worked</h2>
+    <p>The test scene behind the scene winners, its baseline, and a lesson from a result that was thrown out.</p>
+    <div class="cards">
+      <a class="card" href="nosp-scene-test-overview/index.html">
+        <span class="ids">Overview</span>
+        <h3>The whole scene test</h3>
+        <p>Every line of the test with its status and its number, each with its condition.</p>
+      </a>
+      <a class="card" href="nosp-166-scene-harness/index.html">
+        <span class="ids">Idea 166</span>
+        <h3>The test scene and its baseline</h3>
+        <p>Per-object frustum culling, the baseline every scene winner had to beat.</p>
+        <span class="num"><b>40–65 %</b>faster than drawing everything<span class="cond">A measurement, not a winner.</span></span>
+      </a>
+      <a class="card" href="nosp-167-fault-and-checks/index.html">
+        <span class="ids">Ideas 167 + 172</span>
+        <h3>A pass thrown out, and the checks it led to</h3>
+        <p>Every object was drawn from another mesh's table; two checks now guard against it.</p>
+      </a>
+    </div>
+  </section>
+
+  <footer>
+    <p>The 3D scenes are illustrations. The numbers are the recorded measurements from the full runs, on one laptop (an RTX 3080 Laptop GPU); they are shown, not re-measured here.</p>
+    <p>Some winners are shown together on one page (for example 59 with 09, and 168 with 171). The record of every idea, winning or not, is kept in the project.</p>
+  </footer>
+</div>
 <script>
 (function () {
   var KEY = 'nosp-theme';
+  var btn = document.getElementById('themeBtn');
   function read() {
     try {
       var s = localStorage.getItem(KEY);
@@ -306,11 +326,11 @@ ul.examples a:focus-visible { outline: 2px solid var(--accent); outline-offset: 
   }
   function apply(t, save) {
     document.documentElement.dataset.theme = t;
-    document.getElementById('themeBtn').setAttribute('aria-pressed', String(t === 'light'));
+    btn.textContent = t === 'dark' ? 'Light' : 'Dark';
     if (save) { try { localStorage.setItem(KEY, t); } catch (e) { /* not remembered */ } }
   }
   apply(read(), false);
-  document.getElementById('themeBtn').addEventListener('click', function () {
+  btn.addEventListener('click', function () {
     apply(document.documentElement.dataset.theme === 'light' ? 'dark' : 'light', true);
   });
 })();

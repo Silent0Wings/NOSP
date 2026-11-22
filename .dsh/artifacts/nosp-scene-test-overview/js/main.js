@@ -47,7 +47,8 @@ function setupTheme() {
       return null
     }
   })()
-  if (stored) document.documentElement.dataset.theme = stored
+  // Resolve the system preference once, so the shared css (which reads data-theme) and the scene agree.
+  document.documentElement.dataset.theme = stored || currentTheme()
   const label = () => (currentTheme() === 'dark' ? 'Light' : 'Dark')
   btn.textContent = label()
   btn.addEventListener('click', () => {

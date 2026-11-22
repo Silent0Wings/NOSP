@@ -1,250 +1,110 @@
-/* Theme tokens. Dark is the default; [data-theme="light"] overrides. Contrast of text on surfaces >= 4.5:1. */
-:root {
-  --bg: #0b0c10;
-  --surface: #14161d;
-  --surface-2: #1b1e27;
-  --border: #262a36;
-  --text: #eef1f7;
-  --muted: #9aa3b5;
-  --faint: #8189a0;
-  --accent: #7fb2ff;
-  --pass: #58d68d;
-  --gate: #ffb454;
-  --err: #ff9c9c;
-  --stage-a: #131722;
-  --stage-b: #0b0c10;
-  --hover: #222733;
-  --bar-track: #1f232e;
-  --overlay: rgba(20, 22, 29, 0.85);
-  --radius: 12px;
-  color-scheme: dark;
-}
+/* Idea 14: only what is particular to this page (the panel's own widgets). The shell, tokens, buttons, details,
+   HUD and error panel come from ../common/nosp.css (linked first). Page-built widgets use b3d-* class names. */
 
-:root[data-theme="light"] {
-  --bg: #f4f6fa;
-  --surface: #ffffff;
-  --surface-2: #eef1f7;
-  --border: #d5dae5;
-  --text: #161a22;
-  --muted: #4a5368;
-  --faint: #5b6478;
-  --accent: #1f5fd1;
-  --pass: #1d7a4b;
-  --gate: #9a5b00;
-  --err: #b42318;
-  --stage-a: #ffffff;
-  --stage-b: #e6eaf2;
-  --hover: #e4e9f2;
-  --bar-track: #dde2ec;
-  --overlay: rgba(255, 255, 255, 0.92);
-  color-scheme: light;
-}
-
-* { box-sizing: border-box; }
-
-html, body {
-  margin: 0;
-  height: 100%;
-  background: var(--bg);
-  color: var(--text);
-  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-  -webkit-font-smoothing: antialiased;
-  overflow-x: hidden;
-}
-
-#app {
-  display: grid;
-  grid-template-columns: minmax(300px, 380px) 1fr;
-  grid-template-rows: 1fr auto;
-  grid-template-areas: 'panel stage' 'status status';
-  height: 100vh;
-  width: 100%;
-}
-
-.b3d-panel-wrap {
-  grid-area: panel;
-  position: relative;
-  overflow: hidden;
-  border-right: 1px solid var(--border);
-  background: var(--surface);
-}
-
-.b3d-stage {
-  grid-area: stage;
-  position: relative;
-  overflow: hidden;
-  background: radial-gradient(120% 120% at 60% 20%, var(--stage-a) 0%, var(--stage-b) 70%);
-}
-
-#renderCanvas {
-  width: 100%;
-  height: 100%;
-  display: block;
-  outline: none;
-  touch-action: none;
-}
-
-.b3d-panel {
-  height: 100%;
-  overflow-y: auto;
-  overflow-x: hidden;
-  padding: 16px;
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-}
-
-.b3d-panel-head { display: flex; flex-direction: column; gap: 6px; }
-.b3d-title { font-size: 15px; font-weight: 650; margin: 0; letter-spacing: 0.01em; }
-.b3d-sub { font-size: 11.5px; line-height: 1.45; color: var(--muted); margin: 0; }
+.b3d-panel { display: flex; flex-direction: column; gap: 14px; }
+.b3d-panel-head { display: flex; flex-direction: column; gap: 10px; }
+.b3d-panel h1 { margin: 0; }
 .b3d-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
-.b3d-verdict {
-  font-size: 11px;
-  padding: 3px 9px;
-  border-radius: 999px;
-  border: 1px solid var(--pass);
-  color: var(--pass);
-  margin-right: auto;
-}
-
-.b3d-btn {
-  font: inherit;
-  font-size: 12px;
-  padding: 7px 11px;
-  border-radius: 9px;
-  border: 1px solid var(--border);
-  background: var(--surface-2);
-  color: var(--text);
-  cursor: pointer;
-  transition: background 0.15s ease, border-color 0.15s ease;
-}
-.b3d-btn:hover { background: var(--hover); border-color: var(--accent); }
-.b3d-btn:focus-visible,
-.b3d-switch input:focus-visible,
-.b3d-summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-.b3d-btn-ghost { background: transparent; color: var(--muted); }
-.b3d-btn[aria-pressed="true"] { border-color: var(--accent); color: var(--accent); }
 
 .b3d-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .b3d-stat-card {
-  display: flex;
-  flex-direction: column;
-  gap: 3px;
-  padding: 9px 10px;
-  border-radius: 9px;
-  background: var(--surface-2);
-  border: 1px solid var(--border);
+  display: flex; flex-direction: column; gap: 3px; padding: 9px 10px;
+  border-radius: var(--radius-sm); background: var(--surface-2); border: 1px solid var(--border);
 }
 .b3d-stat-card:first-child { grid-column: 1 / -1; }
-.b3d-stat-label { font-size: 10.5px; color: var(--muted); }
-.b3d-stat-value { font-size: 16px; font-weight: 650; font-variant-numeric: tabular-nums; }
-.b3d-stat-note { font-size: 10px; color: var(--faint); line-height: 1.35; }
+.b3d-stat-label { font-size: var(--fs-xs); color: var(--muted); }
+.b3d-stat-value { font-size: var(--fs-lg); font-weight: 650; font-variant-numeric: tabular-nums; }
+.b3d-stat-note { font-size: var(--fs-xs); color: var(--muted); line-height: 1.35; }
 
 .b3d-section { border-top: 1px solid var(--border); padding-top: 8px; }
 .b3d-summary {
-  cursor: pointer;
-  list-style: none;
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  padding: 4px 2px;
-  border-radius: 6px;
+  cursor: pointer; list-style: none; display: flex; flex-direction: column; gap: 2px;
+  padding: 6px 2px; min-height: 44px; border-radius: 6px;
 }
 .b3d-summary::-webkit-details-marker { display: none; }
 .b3d-summary::before { content: '\25B8'; float: right; color: var(--muted); transition: transform 0.15s ease; }
 .b3d-section[open] > .b3d-summary::before { transform: rotate(90deg); }
 .b3d-summary:hover .b3d-summary-title { color: var(--accent); }
-.b3d-summary-title { font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); }
-.b3d-summary-line { font-size: 11px; color: var(--faint); }
+.b3d-summary-title { font-size: var(--fs-sm); font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: var(--muted); }
+.b3d-summary-line { font-size: var(--fs-sm); color: var(--muted); }
 .b3d-section-body { display: flex; flex-direction: column; gap: 8px; padding: 6px 0 2px; }
-.b3d-note { margin: 0; font-size: 10.5px; line-height: 1.45; color: var(--muted); }
+.b3d-note { margin: 0; font-size: var(--fs-sm); line-height: 1.45; color: var(--muted); }
 
 .b3d-swatches { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
-.b3d-swatch-row { display: grid; grid-template-columns: 12px 1fr auto; gap: 8px; align-items: center; font-size: 11.5px; color: var(--muted); }
+.b3d-swatch-row { display: grid; grid-template-columns: 12px minmax(0, 1fr) auto; gap: 8px; align-items: center; font-size: var(--fs-sm); color: var(--muted); }
 .b3d-swatch { width: 12px; height: 12px; border-radius: 3px; border: 1px solid var(--border); }
-.b3d-swatch-name { color: var(--text); }
+.b3d-swatch-name { color: var(--text); overflow-wrap: anywhere; }
 .b3d-swatch-n { font-variant-numeric: tabular-nums; }
 
-.b3d-switch { display: flex; align-items: center; gap: 8px; font-size: 12px; cursor: pointer; color: var(--text); }
-.b3d-switch input { width: 34px; height: 18px; accent-color: var(--accent); cursor: pointer; }
-.b3d-ramp { display: grid; grid-template-columns: auto 1fr auto; gap: 8px; align-items: center; font-size: 10px; color: var(--faint); }
-.b3d-ramp-bar { height: 7px; border-radius: 4px; background: linear-gradient(90deg, #3a6ea5, #ffb454); }
+.b3d-switch { display: flex; align-items: center; gap: 10px; min-height: 44px; font-size: var(--fs-md); cursor: pointer; }
+.b3d-switch input { width: 34px; height: 22px; accent-color: var(--accent); cursor: pointer; }
+.b3d-ramp { display: grid; grid-template-columns: auto 1fr auto; gap: 8px; align-items: center; font-size: var(--fs-xs); color: var(--muted); }
+.b3d-ramp-bar { height: 7px; border-radius: 4px; background: linear-gradient(90deg, var(--accent), var(--warn)); }
 
 .b3d-rows { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px; }
 .b3d-row {
-  display: grid;
-  grid-template-columns: minmax(110px, 1.2fr) 1fr 44px;
-  align-items: center;
-  gap: 8px;
-  padding: 5px 8px;
-  border-radius: 8px;
-  font-size: 11.5px;
-  color: var(--muted);
+  display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr) 48px; align-items: center; gap: 8px;
+  padding: 5px 8px; border-radius: var(--radius-sm); font-size: var(--fs-sm); color: var(--muted);
 }
-.b3d-row:hover { background: var(--hover); }
-.b3d-row-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.b3d-track { position: relative; height: 7px; border-radius: 4px; background: var(--bar-track); overflow: hidden; }
-.b3d-fill { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 4px; background: linear-gradient(90deg, var(--accent), var(--pass)); }
+.b3d-row:hover { background: var(--surface-2); }
+.b3d-row-name { overflow-wrap: anywhere; }
+.b3d-track { position: relative; height: 7px; border-radius: 4px; background: var(--surface-2); border: 1px solid var(--border); overflow: hidden; }
+.b3d-fill { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 4px; background: linear-gradient(90deg, var(--accent), var(--good)); }
 .b3d-row-value { text-align: right; font-variant-numeric: tabular-nums; }
+.b3d-row-off { opacity: 0.75; }
+.b3d-row-off-text { font-size: var(--fs-xs); color: var(--muted); grid-column: 2 / 3; }
+.b3d-row-hl .b3d-row-name { color: var(--text); font-weight: 650; }
+.b3d-row-hl .b3d-fill { background: linear-gradient(90deg, var(--good), var(--accent)); }
 
-.b3d-readout {
-  position: absolute;
-  top: 14px;
-  right: 14px;
-  width: 232px;
-  padding: 12px 14px;
-  border-radius: var(--radius);
-  background: var(--overlay);
-  border: 1px solid var(--border);
-  backdrop-filter: blur(10px);
-  font-size: 11.5px;
+.b3d-caveats { margin: 0; padding-left: 18px; font-size: var(--fs-sm); line-height: 1.5; color: var(--muted); display: flex; flex-direction: column; gap: 4px; }
+
+/* Conclusion box, stage stepper, slider, inspector. */
+.b3d-conclusion {
+  display: flex; flex-direction: column; gap: 6px; padding: 10px 12px;
+  border-radius: var(--radius); border: 1px solid var(--good); background: var(--surface-2);
 }
-.b3d-readout-title { font-weight: 650; font-size: 12px; margin-bottom: 8px; }
-.b3d-kv { display: grid; grid-template-columns: 1fr auto; gap: 4px 10px; margin: 0; }
+.b3d-badge {
+  align-self: flex-start; font-size: var(--fs-sm); font-weight: 650; padding: 2px 9px; border-radius: 999px;
+  border: 1px solid var(--good); color: var(--good);
+}
+.b3d-badge-gate { border-color: var(--skip); color: var(--skip); }
+.b3d-badge-err { border-color: var(--warn); color: var(--warn); }
+.b3d-conclusion-line { margin: 0; font-size: var(--fs-md); font-weight: 600; line-height: 1.4; }
+.b3d-what { margin: 0; font-size: var(--fs-md); color: var(--muted); }
+.b3d-what strong { color: var(--text); font-weight: 650; }
+
+.b3d-stepper { display: flex; flex-direction: column; gap: 8px; padding: 12px 14px; border-radius: var(--radius); border: 2px solid var(--accent); background: var(--surface-2); }
+.b3d-stage-row, .b3d-stage-nav { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.b3d-stage-btn { min-width: 46px; }
+.b3d-stage-title { font-size: var(--fs-md); font-weight: 650; }
+.b3d-stage-caption { margin: 0; font-size: var(--fs-md); line-height: 1.4; }
+
+.b3d-slider { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 8px; font-size: var(--fs-md); }
+.b3d-slider input { width: 100%; height: 30px; accent-color: var(--accent); cursor: pointer; }
+.b3d-slider-value { font-variant-numeric: tabular-nums; min-width: 1ch; }
+.b3d-inspector {
+  margin: 0; padding: 6px 8px; border-radius: var(--radius-sm); border: 1px solid var(--border);
+  background: var(--surface-2); font-size: var(--fs-sm); line-height: 1.45;
+}
+
+/* Over the scene: the readout is a shared .hud (top right); the chart is at the bottom left (table.css). */
+.b3d-readout-title { font-weight: 650; font-size: var(--fs-sm); margin-bottom: 8px; }
+.b3d-kv { display: grid; grid-template-columns: 1fr auto; gap: 4px 10px; margin: 0; font-size: var(--fs-sm); }
 .b3d-kv dt { color: var(--muted); margin: 0; }
 .b3d-kv dd { margin: 0; text-align: right; font-variant-numeric: tabular-nums; }
-.b3d-caveat { margin: 10px 0 0; font-size: 10.5px; line-height: 1.45; color: var(--gate); }
-.b3d-legend { display: flex; flex-direction: column; gap: 3px; margin-top: 10px; font-size: 10px; color: var(--faint); }
-.b3d-legend-title { display: block; font-size: 10.5px; color: var(--text); margin-bottom: 2px; }
+.b3d-caveat { margin: 10px 0 0; font-size: var(--fs-xs); line-height: 1.45; color: var(--muted); }
+.b3d-legend { display: flex; flex-direction: column; gap: 3px; margin-top: 10px; font-size: var(--fs-xs); color: var(--muted); }
+.b3d-legend-title { display: block; color: var(--text); margin-bottom: 2px; }
 
+/* The fps line at the foot of the guide. */
 .b3d-status {
-  grid-area: status;
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  padding: 6px 14px;
-  border-top: 1px solid var(--border);
-  background: var(--surface);
-  font-size: 10.5px;
-  color: var(--muted);
-}
-.b3d-status-hint { margin-left: auto; }
-
-.b3d-error {
-  position: absolute;
-  inset: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 32px;
-  text-align: center;
-  font-size: 13px;
-  line-height: 1.5;
-  color: var(--err);
-  background: var(--bg);
+  display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; margin-top: 16px; padding-top: 10px;
+  border-top: 1px solid var(--border); font-size: var(--fs-xs); color: var(--muted);
 }
 
-@media (max-width: 860px) {
-  #app {
-    grid-template-columns: 1fr;
-    grid-template-rows: 46vh 1fr auto;
-    grid-template-areas: 'stage' 'panel' 'status';
-  }
-  .b3d-panel-wrap { border-right: none; border-top: 1px solid var(--border); }
-  .b3d-readout { width: 176px; font-size: 11px; }
-  .b3d-status-hint { display: none; }
+@media (max-width: 900px) {
+  .b3d-caveat, .b3d-legend { display: none; }
 }
-
-@media (prefers-reduced-motion: reduce) {
-  * { transition: none !important; }
+@media (max-width: 420px) {
+  .b3d-kv { font-size: 12.5px; gap: 2px 6px; }
 }

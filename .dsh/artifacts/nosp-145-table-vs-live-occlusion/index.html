@@ -3,7 +3,14 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>NOSP · idea 145 · a table instead of live occlusion culling</title>
+<title>NOSP · idea 145 · table instead of live culling</title>
+<meta name="description" content="Idea 145, a NOSP winner: a table filled in before the run tells the GPU which parts of a mesh to draw, instead of working it out live. An interactive 3D guide with the recorded numbers.">
+<meta name="theme-color" content="#0b0c10">
+<meta property="og:title" content="NOSP · idea 145 · table instead of live culling">
+<meta property="og:description" content="A table filled in before the run tells the GPU which parts of a mesh to draw from where the camera is, so hidden parts are skipped.">
+<meta property="og:type" content="website">
+<link rel="icon" href="../common/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../common/nosp.css">
 <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
@@ -13,7 +20,7 @@
       <span class="tag">Idea 145 · cached answers</span>
       <button type="button" class="btn-small" id="themeBtn" title="Switch between the dark and the light theme (remembered).">Light</button>
     </div>
-    <h1>A table tells the GPU which parts of the mesh to draw from where the camera is, so hidden parts are skipped.</h1>
+    <h1>A table filled in before the run tells the GPU which parts of the mesh to draw from where the camera is, so hidden parts are skipped.</h1>
     <p class="net-line" id="netLine"><strong>Network at run time: none.</strong> The network filled the table before the run.</p>
 
     <div class="two-part" id="twoPart" aria-label="When the network works and what happens each frame">
@@ -87,7 +94,7 @@
   </main>
 
   <div class="stage" id="stage">
-    <canvas id="renderCanvas" touch-action="none"></canvas>
+    <canvas id="renderCanvas" role="img" aria-label="3D scene: a mesh with the parts the table keeps highlighted"></canvas>
 
     <div class="hud" id="hud">
       <div class="hud-count"><span id="hudDrawn">-</span> <span class="hud-of" id="hudOf"></span></div>
@@ -101,7 +108,7 @@
       <div class="dock-slide">
         <button type="button" class="btn-big" id="playBtn" title="Move the camera by itself along its path.">Play</button>
         <label class="slide-label" for="camSlider">Move the camera</label>
-        <input type="range" id="camSlider" min="0" max="1000" value="350" title="Move the run's camera over the mesh. Parts change when it enters a new region.">
+        <input type="range" id="camSlider" min="0" max="1000" value="350" aria-label="Move the camera" title="Move the run's camera over the mesh. Parts change when it enters a new region.">
       </div>
       <div class="dock-row">
         <div class="switch" role="group" aria-label="What is drawn">

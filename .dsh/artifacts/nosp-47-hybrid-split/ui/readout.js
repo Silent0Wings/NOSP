@@ -9,7 +9,8 @@ function el(tag, cls, text) {
 
 // Overlay in the stage: what is drawn now and the colour key. Labelled as illustration.
 export function createReadout(stage) {
-  const root = el('aside', 'b3d-readout')
+  const root = el('aside', 'hud b3d-readout')
+  root.setAttribute('aria-label', 'Live scene readout')
   root.appendChild(el('div', 'b3d-readout-title', 'Live scene'))
   const rows = {}
   const fields = [
@@ -30,10 +31,10 @@ export function createReadout(stage) {
     rows[key] = dd
   }
   root.appendChild(dl)
-  root.appendChild(el('p', 'b3d-caveat', 'Local cuts are illustrative. The numbers are in the panel.'))
+  root.appendChild(el('p', 'caveat', 'Local cuts are illustrative. The numbers are in the panel.'))
   stage.appendChild(root)
 
-  const legend = el('div', 'b3d-stage-legend')
+  const legend = el('div', 'dock b3d-stage-legend')
   const items = [
     [CONFIG.colors.global, 'fixed root plane, same for every view'],
     [CONFIG.colors.near, 'root cell, low side (opacity = triangle share)'],

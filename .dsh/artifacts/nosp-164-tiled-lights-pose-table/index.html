@@ -4,6 +4,12 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>NOSP · idea 164 · tiled light lists from a table</title>
+<meta name="description" content="Idea 164, a NOSP winner: a stored table gives each camera pose its list of lights per screen tile, so the lists are not rebuilt for every view.">
+<meta name="theme-color" content="#0b0c10">
+<meta property="og:title" content="NOSP · idea 164 · tiled light lists from a table">
+<meta property="og:description" content="A stored table gives each camera pose its list of lights per screen tile, so the lists are not rebuilt for every view.">
+<meta property="og:type" content="website">
+<link rel="icon" href="../common/favicon.svg" type="image/svg+xml">
 <script>
 // Set the theme before first paint: stored choice first, else prefers-color-scheme.
 (function () {
@@ -15,6 +21,7 @@
   document.documentElement.dataset.theme = t;
 })();
 </script>
+<link rel="stylesheet" href="../common/nosp.css">
 <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
@@ -24,10 +31,10 @@
       <span class="tag">Idea 164 · tiled light lists</span>
       <button type="button" class="btn-small" id="themeBtn" title="Switch between the dark and the light theme (remembered).">Light</button>
     </div>
-    <h1>A table of light lists, read by camera pose, replaces building the lists for every view, and the lists still hold every light that reaches a tile.</h1>
+    <h1>A stored table hands each camera view its list of lights per screen tile, so the lists are not rebuilt every frame and no light that reaches a tile is lost.</h1>
     <p class="net-line"><strong>Network at run time: none.</strong> The table is built before the run. This page is an illustration; the numbers are recorded measurements.</p>
 
-    <section class="tour" aria-live="polite">
+    <section class="tour" aria-live="polite" aria-label="Guide">
       <div class="tour-steps" id="tourDots"></div>
       <h2 id="tourTitle"></h2>
       <p id="tourText"></p>
@@ -56,7 +63,7 @@
       <div class="hud-count"><span class="hud-label">Checks</span> <span id="hudPct">-</span> <span class="hud-of">of the checks with no tiling</span></div>
       <div class="hud-bar"><span id="hudFill"></span></div>
       <div class="hud-note" id="hudNote"></div>
-      <div class="tile-map" id="tileMap" aria-label="The screen cut into tiles. A darker tile has more lights in its list. Click a tile to see its lights."></div>
+      <div class="tile-map" id="tileMap" role="group" aria-label="The screen cut into tiles. A darker tile has more lights in its list. Click a tile to see its lights."></div>
       <div class="hud-note" id="tileNote"></div>
       <div class="legend" aria-label="Colours of the lights">
         <div><span class="sw sw-hot"></span>Lit: on the selected tile's list</div>
@@ -68,11 +75,11 @@
     <div class="dock" id="dock">
       <div class="dock-slide two">
         <label class="slide-label" for="yawSlider">Turn</label>
-        <input type="range" id="yawSlider" min="-40" max="40" value="0" title="Turn the view left or right. The table covers turns up to 30 degrees.">
+        <input type="range" id="yawSlider" aria-label="Turn the view" min="-40" max="40" value="0" title="Turn the view left or right. The table covers turns up to 30 degrees.">
       </div>
       <div class="dock-slide two">
         <label class="slide-label" for="pitchSlider">Tilt</label>
-        <input type="range" id="pitchSlider" min="-12" max="12" value="0" title="Tilt the view up or down.">
+        <input type="range" id="pitchSlider" aria-label="Tilt the view" min="-12" max="12" value="0" title="Tilt the view up or down.">
       </div>
       <div class="dock-row">
         <button type="button" class="btn-big" id="playBtn" aria-pressed="false" title="Turn the view back and forth by itself.">Play</button>

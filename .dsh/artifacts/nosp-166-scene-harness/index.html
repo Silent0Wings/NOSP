@@ -3,7 +3,14 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>NOSP · the real scene harness · idea 166</title>
+<title>NOSP · idea 166 · the test scene</title>
+<meta name="description" content="Idea 166, a NOSP measurement: the shared test scene of 10, 40 or 160 heavy 3D meshes walked by a camera, used to time every winner against the same baselines.">
+<meta name="theme-color" content="#0b0c10">
+<meta property="og:title" content="NOSP · idea 166 · the test scene">
+<meta property="og:description" content="The shared test scene of 10, 40 or 160 heavy 3D meshes walked by a camera, used to time every winner against the same baselines.">
+<meta property="og:type" content="website">
+<link rel="icon" href="../common/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../common/nosp.css">
 <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
@@ -13,7 +20,7 @@
       <span class="tag">Idea 166 · the test scene · a measurement</span>
       <button type="button" class="btn-small" id="themeBtn" title="Switch between the dark and the light theme (remembered).">Light</button>
     </div>
-    <h1>The owner's test scene is 10, 40 or 160 copies of nine heavy meshes walked by a camera, and every winner had to beat per-object frustum culling, the strongest baseline at every size.</h1>
+    <h1>The test scene is 10, 40 or 160 copies of nine heavy meshes walked by a camera, and every winner had to beat the simple trick of skipping objects outside the camera's view.</h1>
 
     <p class="status"><strong>A measurement, not a win.</strong> It decides no winner. Its timing passed the check that it is steady at all three sizes.</p>
 
@@ -21,7 +28,7 @@
 
     <p class="see-also">The winners on this scene: <a href="../nosp-171-168-real-scene/index.html">winners 171, 168 and 174</a> · <a href="../nosp-169-scene-shadow-tables/index.html">winner 169 (shadow tables)</a>.</p>
 
-    <section class="tour" aria-live="polite">
+    <section class="tour" aria-live="polite" aria-label="Guide">
       <div class="tour-steps" id="stepDots" aria-hidden="true">
         <span class="tour-dot on">1</span><span class="tour-dot">2</span><span class="tour-dot">3</span>
       </div>
@@ -39,7 +46,7 @@
       <div id="detailsBody"></div>
     </details>
 
-    <p class="illus">The 3D scene is an illustration: boxes on a grid, with a simple walk and a simple test. The numbers are the recorded measurements.</p>
+    <p class="illus">Frustum culling means skipping the objects outside the camera's view. The 3D scene is an illustration: boxes on a grid, with a simple walk and a simple test. The numbers are the recorded measurements.</p>
   </main>
 
   <div class="stage" id="stage">
@@ -61,7 +68,7 @@
     <div class="dock" id="dock">
       <div class="dock-slide">
         <label class="slide-label" for="walkSlider">Walk</label>
-        <input type="range" id="walkSlider" min="0" max="1000" value="0" title="Move the camera along the walk. Pauses Play.">
+        <input type="range" id="walkSlider" aria-label="Walk position" min="0" max="1000" value="0" title="Move the camera along the walk. Pauses Play.">
       </div>
       <div class="dock-row">
         <button type="button" class="btn-big" id="playBtn" aria-pressed="false" title="Walk through the objects by itself; press again to pause.">Play</button>

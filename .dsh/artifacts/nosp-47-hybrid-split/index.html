@@ -3,14 +3,23 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>NOSP · winning ideas 47 and 61 · hybrid split</title>
+<title>NOSP · idea 47 · hybrid split</title>
+<meta name="description" content="Ideas 47 and 61, NOSP winners: one shared cut splits the bunny in two and a trained model cuts each half, so rays do less work than with a simple rule. An interactive 3D guide with the recorded numbers.">
+<meta name="theme-color" content="#0b0c10">
+<meta property="og:title" content="NOSP · idea 47 · hybrid split">
+<meta property="og:description" content="One shared cut splits the 3D bunny in two and a small trained model cuts each half, so rays do less work than with a simple cutting rule.">
+<meta property="og:type" content="website">
+<link rel="icon" href="../common/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../common/nosp.css">
 <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
 <div id="app">
-  <div class="b3d-panel-wrap" id="panelHost"></div>
-  <div class="b3d-stage" id="stage"><canvas id="renderCanvas" touch-action="none"></canvas></div>
-  <div id="statusHost"></div>
+  <main class="side">
+    <div id="panelHost"></div>
+    <div id="statusHost"></div>
+  </main>
+  <div class="stage" id="stage"><canvas id="renderCanvas" touch-action="none" role="img" aria-label="3D bunny mesh with its split planes and cells. Drag to orbit, scroll to zoom."></canvas></div>
 </div>
 <script type="module" src="js/main.js"></script>
 <script src="../common/nav.js" defer></script>

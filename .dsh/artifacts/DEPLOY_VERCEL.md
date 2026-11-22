@@ -39,13 +39,16 @@ Then set Root Directory to `site` in Vercel. `site/vercel.json` comes along with
 
 ## What becomes public
 
-Everything in `.dsh/artifacts/` is served, including:
+Everything in `.dsh/artifacts/` is served except what `.vercelignore` lists (this file, `serve.bat` and
+`nosp-winning-ideas/verify-imports.mjs`):
 
-- All example pages, `common/`, `css/`, `js/`, `config/`, `world/`, `systems/`, `ui/`, `data/` folders.
-- `DEPLOY_VERCEL.md` (this file).
-- `serve.bat` (local launcher, harmless).
-- `nosp-winning-ideas/verify-imports.mjs` (dev check script, harmless).
-- `vercel.json` (config).
+- The landing page `index.html`, `404.html`, every example page and its `css/`, `js/`, `config/`, `world/`,
+  `systems/`, `ui/`, `data/` folders.
+- `common/` (the shared design system `nosp.css`, the icon `favicon.svg`, `nav.js`).
+- `vercel.json` (config, with basic security headers).
+
+The landing page lists the winners and three context pages. The pages of 106, 119, 134-136, 163, 176 and the older
+`nosp-winning-ideas/` viewer are still served at their own address but not linked from it.
 
 Privacy cleanup, done 2026-11-18 before any publishing:
 

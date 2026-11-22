@@ -4,6 +4,12 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>NOSP · idea 56 · classifier vs SAH</title>
+<meta name="description" content="Idea 56, a NOSP winner: a small classifier picks how to split a mesh for each viewing direction and costs a little less than the standard rule, SAH. An interactive 3D guide with the recorded numbers.">
+<meta name="theme-color" content="#0b0c10">
+<meta property="og:title" content="NOSP · idea 56 · classifier vs SAH">
+<meta property="og:description" content="A small classifier picks how to split a mesh for each viewing direction and costs a little less than the standard rule, SAH, on directions it never saw.">
+<meta property="og:type" content="website">
+<link rel="icon" href="../common/favicon.svg" type="image/svg+xml">
 <script>
 (function () {
   var t = 'dark';
@@ -15,24 +21,33 @@
   document.documentElement.dataset.theme = t;
 })();
 </script>
+<link rel="stylesheet" href="../common/nosp.css">
 <link rel="stylesheet" href="css/app.css">
 </head>
 <body>
 <div id="app">
-  <div class="b3d-panel-wrap">
-    <div class="b3d-topbar">
-      <button type="button" class="b3d-btn" id="themeBtn">Light</button>
-      <button type="button" class="b3d-btn b3d-btn-ghost" id="resetBtn">Reset view</button>
+  <main class="side" id="side">
+    <div class="side-head">
+      <span class="tag">Idea 56 · classifier vs SAH</span>
+      <button type="button" class="btn-small" id="themeBtn" aria-pressed="false" title="Switch between the dark and the light theme (remembered).">Light</button>
     </div>
+    <!-- Written in the page itself, so it is readable even if the 3D scene does not start. -->
+    <h1>A small classifier picks how to split a mesh for each viewing direction, and it costs a little less than the standard rule, SAH.</h1>
+    <p class="net-line"><strong>A small network is used:</strong> it picks one cell for each view (about 8k parameters). In the recorded run it ran offline, one view per call.</p>
     <div id="panelHost"></div>
-  </div>
-  <div class="b3d-stage" id="stage">
-    <canvas id="renderCanvas" touch-action="none"></canvas>
-    <div class="b3d-overlay-btns">
-      <button type="button" class="b3d-btn" id="cellsBtn" aria-pressed="false">Show cells</button>
+    <p class="status-line" id="statusHost"></p>
+  </main>
+
+  <div class="stage" id="stage">
+    <canvas id="renderCanvas" touch-action="none" role="img" aria-label="3D scene: the bunny mesh with the SAH cut, the classifier cut and the boxes they make"></canvas>
+    <div class="dock" id="dock">
+      <div class="dock-row">
+        <button type="button" class="btn-big" id="cellsBtn" aria-pressed="false">Show cells</button>
+        <button type="button" class="btn-big" id="resetBtn">Reset view</button>
+      </div>
+      <div class="dock-hint">Drag to orbit, scroll to zoom. Click a box to read its triangle count.</div>
     </div>
   </div>
-  <div id="statusHost"></div>
 </div>
 <script type="module" src="js/main.js"></script>
 <script src="../common/nav.js" defer></script>

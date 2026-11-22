@@ -3,7 +3,14 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Scene shadow tables</title>
+<title>NOSP · idea 169 · scene shadow tables</title>
+<meta name="description" content="Under one distant sun, each object keeps a short list of the parts the sun can see, so only those parts make shadows.">
+<meta name="theme-color" content="#0b0c10">
+<meta property="og:title" content="NOSP · idea 169 · scene shadow tables">
+<meta property="og:description" content="Under one distant sun, each object keeps a short list of the parts the sun can see, so only those parts make shadows.">
+<meta property="og:type" content="website">
+<link rel="icon" href="../common/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../common/nosp.css">
 <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
@@ -13,7 +20,7 @@
       <span class="tag">Winner 169 · one far sun, many objects</span>
       <button type="button" class="btn-small" id="themeBtn" title="Switch between the dark and the light theme (remembered).">Light</button>
     </div>
-    <h1>Under one far sun, each object keeps a short list of the parts the sun can see, and only those are drawn into the shadow map.</h1>
+    <h1>Under one distant sun, each object keeps a short list of the parts the sun can see, so only those parts are used to make its shadows.</h1>
 
     <section class="headlines" id="headlines" aria-label="Headline results of winner 169"></section>
 
@@ -35,7 +42,7 @@
       <div id="detailsBody"></div>
     </details>
 
-    <p class="illus">The 3D scene is an illustration. The numbers are the recorded measurements of the idea's own tool.</p>
+    <p class="illus">The shadow map is the picture the graphics card makes of what the sun sees, to place shadows. The 3D scene is an illustration. The numbers are the recorded measurements of the idea's own tool.</p>
   </main>
 
   <div class="stage" id="stage">
@@ -60,11 +67,11 @@
     <div class="dock" id="dock">
       <div class="dock-slide">
         <label class="slide-label" for="sunAz">Direction</label>
-        <input type="range" id="sunAz" min="0" max="359" value="215" title="Turn the sun around the grid. Pauses the slow day.">
+        <input type="range" id="sunAz" aria-label="Sun direction, in degrees" min="0" max="359" value="215" title="Turn the sun around the grid. Pauses the slow day.">
       </div>
       <div class="dock-slide">
         <label class="slide-label" for="sunEl">Height</label>
-        <input type="range" id="sunEl" min="10" max="85" value="45" title="Raise or lower the sun. Pauses the slow day.">
+        <input type="range" id="sunEl" aria-label="Sun height, in degrees" min="10" max="85" value="45" title="Raise or lower the sun. Pauses the slow day.">
       </div>
       <div class="dock-row">
         <button type="button" class="btn-big" id="playBtn" aria-pressed="false" title="The sun turns slowly by itself; press again to pause.">Slow day</button>

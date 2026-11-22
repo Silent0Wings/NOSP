@@ -3,7 +3,14 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>NOSP · idea 75 · a root split for each view</title>
+<title>NOSP · idea 75 · root split for each view</title>
+<meta name="description" content="Idea 75, a NOSP winner: for each view, pick where a search tree makes its first cut so rays test fewer boxes. An interactive 3D guide with the recorded numbers.">
+<meta name="theme-color" content="#0b0c10">
+<meta property="og:title" content="NOSP · idea 75 · root split for each view">
+<meta property="og:description" content="Pick the first cut of a search tree for each view, so the rays test fewer boxes. Counted, not timed.">
+<meta property="og:type" content="website">
+<link rel="icon" href="../common/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../common/nosp.css">
 <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
@@ -13,7 +20,7 @@
       <span class="tag">Idea 75 · root split</span>
       <button type="button" class="btn-small" id="themeBtn" title="Switch between the dark and the light theme (remembered).">Light</button>
     </div>
-    <h1>For each view, pick the first split of a search tree so the rays test the fewest boxes.</h1>
+    <h1>For each view, choose where to make the first cut of a search tree, so the rays have fewer boxes to test.</h1>
     <p class="net-line" id="netLine"><strong>Network at run time: none.</strong> Counted, not timed. The scene is an illustration.</p>
 
     <section class="tour" aria-live="polite">
@@ -39,7 +46,7 @@
   </main>
 
   <div class="stage" id="stage">
-    <canvas id="renderCanvas" touch-action="none"></canvas>
+    <canvas id="renderCanvas" role="img" aria-label="3D scene: blocks cut in two by a wall, with rays coming from one side"></canvas>
 
     <div class="hud" id="hud">
       <div class="hud-count"><span class="hud-label">Tests</span> <span id="hudTests">-</span> <span class="hud-of">box tests (demo count)</span></div>
@@ -47,7 +54,7 @@
       <div class="hud-count"><span class="hud-label">Skipped</span> <span id="hudSkipped">-</span> <span class="hud-of">of <span id="hudTotal">-</span> blocks</span></div>
       <div class="hud-compare" id="hudCompare"></div>
       <div class="hud-note" id="hudNote"></div>
-      <div class="legend" aria-label="Colours of the blocks">
+      <div class="legend" role="group" aria-label="Colours of the blocks">
         <div><span class="sw sw-a"></span>Blue: first half, entered by a ray</div>
         <div><span class="sw sw-b"></span>Amber: second half, entered by a ray</div>
         <div><span class="sw sw-skip"></span>Grey: no ray enters this half, never tested</div>

@@ -3,7 +3,14 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>NOSP · idea 81 · a faster first cut for the search tree</title>
+<title>NOSP · idea 81 · faster first cut, timed</title>
+<meta name="description" content="Idea 81, a NOSP winner: choosing the first cut of a search tree for each view made the search take less time than the default tree on all 26 test meshes.">
+<meta name="theme-color" content="#0b0c10">
+<meta property="og:title" content="NOSP · idea 81 · faster first cut, timed">
+<meta property="og:description" content="Choosing the first cut of a search tree for each view made the search faster than the default tree on 26 of 26 test meshes.">
+<meta property="og:type" content="website">
+<link rel="icon" href="../common/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../common/nosp.css">
 <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
@@ -13,7 +20,7 @@
       <span class="tag">Idea 81 · root cut timing</span>
       <button type="button" class="btn-small" id="themeBtn" title="Switch between the dark and the light theme (remembered).">Light</button>
     </div>
-    <h1>For each view, this idea picks a better first cut for a search tree, and on 26 of 26 test meshes the search took less time than with the default tree.</h1>
+    <h1>Choosing the first cut of a search tree for each view made the search take less time than the default tree on 26 of 26 test meshes.</h1>
     <p class="net-line" id="netLine"><strong>Run time: a lookup for each view, no neural network.</strong> The trees are built before the run.</p>
 
     <section class="tour" aria-live="polite">
@@ -93,7 +100,7 @@
   </main>
 
   <div class="stage" id="stage">
-    <canvas id="renderCanvas" touch-action="none"></canvas>
+    <canvas id="renderCanvas" role="img" aria-label="3D scene: boxes on both sides of a cut, with the crossed boxes in amber"></canvas>
 
     <div class="hud" id="hud">
       <div class="hud-title">Boxes on each side of the cut</div>
@@ -101,20 +108,20 @@
       <div class="hud-count"><span class="sw sw-front"></span><span class="hud-label">Near side</span> <span id="hudNear">-</span></div>
       <div class="hud-count"><span class="sw sw-cross"></span><span class="hud-label">Crossed</span> <span id="hudCrossed">-</span></div>
       <div class="hud-count"><span class="sw sw-behind"></span><span class="hud-label">Far side</span> <span id="hudFar">-</span></div>
-      <div class="hud-bar" id="hudBar" aria-hidden="true"><span></span><span></span><span></span></div>
+      <div class="hud-bar" id="hudBar" role="presentation"><span></span><span></span><span></span></div>
       <div class="hud-note">Few crossed boxes and an even split are a common sign of a cheap cut. This is an illustration; the timings are in Details.</div>
     </div>
 
     <div class="dock" id="dock">
       <div class="dock-slide">
         <label class="slide-label" for="candSlider">Candidate cut</label>
-        <input type="range" id="candSlider" min="1" max="20" value="10" title="Move the cut to one of the 20 candidate cuts.">
+        <input type="range" id="candSlider" min="1" max="20" value="10" aria-label="Candidate cut" title="Move the cut to one of the 20 candidate cuts.">
         <span class="slide-out" id="candOut"></span>
       </div>
       <div class="dock-row">
         <div class="switch" role="group" aria-label="Which cut is shown">
-          <button type="button" class="btn-big" id="btnDefault" aria-pressed="false" title="Show the default cut the standard tree would use.">Default cut</button>
-          <button type="button" class="btn-big" id="btnPicked" aria-pressed="false" title="Show the cut the stand-in rule picks.">Picked cut</button>
+          <button type="button" id="btnDefault" aria-pressed="false" title="Show the default cut the standard tree would use.">Default cut</button>
+          <button type="button" id="btnPicked" aria-pressed="false" title="Show the cut the stand-in rule picks.">Picked cut</button>
         </div>
         <button type="button" class="btn-big" id="btnNext" title="Move to the next candidate cut.">Next cut</button>
       </div>

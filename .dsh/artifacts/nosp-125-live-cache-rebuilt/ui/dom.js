@@ -7,7 +7,7 @@ export function el(tag, cls, text) {
 }
 
 export function button(text, title, onClick) {
-  const b = el('button', 'b3d-btn', text)
+  const b = el('button', '', text)
   b.type = 'button'
   b.title = title
   b.addEventListener('click', onClick)

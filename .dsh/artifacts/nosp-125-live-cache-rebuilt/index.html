@@ -4,26 +4,33 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>NOSP · idea 125 · live cache</title>
+<meta name="description" content="Idea 125, a NOSP winner: a live cache remembers which parts of a mesh are hidden from where the camera is, and skips drawing them. An interactive 3D guide with the recorded numbers.">
+<meta name="theme-color" content="#0b0c10">
+<meta property="og:title" content="NOSP · idea 125 · live cache">
+<meta property="og:description" content="A live cache remembers which parts of a mesh the camera cannot see and skips drawing them; the network runs only on a cache miss.">
+<meta property="og:type" content="website">
+<link rel="icon" href="../common/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../common/nosp.css">
 <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
 <div id="app">
-  <div class="b3d-panel-wrap">
-    <div class="b3d-panel">
-      <!-- Written in the page itself, so it is readable even if the 3D scene does not start. -->
-      <header class="b3d-head">
-        <a id="nosp-back" class="b3d-back" href="../index.html" title="Back to the list of example pages.">&larr; All examples</a>
-        <h1 class="b3d-title">Idea 125 · live cache</h1>
-        <p class="b3d-lead">We remember which parts of a mesh are hidden from where the camera is, and skip drawing them.</p>
-        <p class="b3d-net"><strong>Network at run time:</strong> only on a cache miss, about 0.6 % of frames. The cache is filled while running.</p>
-      </header>
-      <div id="panelHost"></div>
+  <main class="side" id="side">
+    <div class="side-head">
+      <span class="tag">Idea 125 · live cache</span>
+      <button type="button" class="btn-small" id="themeBtn" aria-pressed="false" title="Switch between the dark and the light theme (remembered).">Light</button>
     </div>
+    <!-- Written in the page itself, so it is readable even if the 3D scene does not start. -->
+    <h1>We remember which parts of a mesh the camera cannot see, and skip drawing them.</h1>
+    <p class="net-line"><strong>Network at run time:</strong> only on a cache miss, about 0.6 % of frames. The cache is filled while running.</p>
+    <div id="panelHost"></div>
+    <p class="status-line" id="statusHost"></p>
+  </main>
+
+  <div class="stage" id="stage">
+    <canvas id="renderCanvas" touch-action="none" role="img" aria-label="3D scene: a stand-in mesh, the recorded camera path and the stored cache balls"></canvas>
+    <div class="dock" id="dockHost"></div>
   </div>
-  <div class="b3d-stage" id="stage">
-    <canvas id="renderCanvas" touch-action="none"></canvas>
-  </div>
-  <div id="statusHost"></div>
 </div>
 <script type="module" src="js/main.js"></script>
 <script src="../common/nav.js" defer></script>

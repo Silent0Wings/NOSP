@@ -17,7 +17,7 @@ import { initialTheme, applyTheme } from './ui/theme.js'
 
 function showError(message) {
   const node = document.createElement('div')
-  node.className = 'b3d-error'
+  node.className = 'scene-error'
   node.textContent = message
   document.getElementById('stage').appendChild(node)
 }

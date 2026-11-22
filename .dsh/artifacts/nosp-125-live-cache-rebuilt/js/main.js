@@ -26,7 +26,7 @@ const TOUR = [
 function fail(message) {
   const box = document.getElementById('stage')
   const note = document.createElement('div')
-  note.className = 'b3d-error'
+  note.className = 'scene-error'
   note.textContent = message
   box.appendChild(note)
 }
@@ -36,6 +36,8 @@ async function main() {
   const panelHost = document.getElementById('panelHost')
   const stage = document.getElementById('stage')
   const statusHost = document.getElementById('statusHost')
+  const dockHost = document.getElementById('dockHost')
+  const themeBtn = document.getElementById('themeBtn')
 
   let theme = initialTheme()
   applyTheme(theme)
@@ -57,8 +59,8 @@ async function main() {
   let hold = 0
   let scene3d = null // set once the 3D scene exists; the panel and the counter work without it
 
-  const readout = createReadout(stage)
-  const status = createStatusBar(statusHost, () => setTheme(theme === 'dark' ? 'light' : 'dark'))
+  let readout = null // built right after the panel, which holds the legend's place
+  const status = createStatusBar(statusHost, themeBtn, () => setTheme(theme === 'dark' ? 'light' : 'dark'))
   status.setTheme(theme)
 
   // quiet: no MISS flash (used by playback, which stops on each miss anyway, and by the tour steps).
@@ -159,8 +161,10 @@ async function main() {
       groups: PATH.groups,
       bunnyTris: cellSet.triCount,
       bunnyCells: cellSet.cells.length
-    }
+    },
+    dockHost
   )
+  readout = createReadout(stage, panel.legendHost)
 
   // The tour text, the lamps and the counter work from here on, even if the 3D scene fails to start.
   setStep(0)

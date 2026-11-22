@@ -3,7 +3,14 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>NOSP · winner 175 · sun table and camera cache together</title>
+<title>NOSP · idea 175 · sun table and camera cache</title>
+<meta name="description" content="Winner 175 of NOSP: skipping the parts the sun cannot see and the parts the camera cannot see in one frame is faster than either saving alone. An interactive 3D guide with the recorded numbers.">
+<meta name="theme-color" content="#0b0c10">
+<meta property="og:title" content="NOSP · idea 175 · sun table and camera cache">
+<meta property="og:description" content="Skipping the parts the sun cannot see and the parts the camera cannot see in one frame is faster than either saving alone.">
+<meta property="og:type" content="website">
+<link rel="icon" href="../common/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../common/nosp.css">
 <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
@@ -13,7 +20,7 @@
       <span class="tag">Winner 175 · both passes of one frame</span>
       <button type="button" class="btn-small" id="themeBtn" title="Switch between the dark and the light theme (remembered).">Light</button>
     </div>
-    <h1>One frame has a sun pass and a camera pass; skipping the parts the sun cannot see in the first and the parts the camera cannot see in the second is faster than either saving alone.</h1>
+    <h1>Each frame is drawn twice, once for the sun's shadows and once for the camera. Skipping the parts each one cannot see is faster than either saving alone.</h1>
 
     <section class="headlines" id="headlines" aria-label="Headline results of winner 175"></section>
 
@@ -53,7 +60,7 @@
   </main>
 
   <div class="stage" id="stage">
-    <canvas id="renderCanvas" touch-action="none"></canvas>
+    <canvas id="renderCanvas" role="img" aria-label="3D scene of boxes made of parts on a ground with shadows. Blue parts are drawn in both passes, amber parts are skipped in the sun pass, grey in the camera pass, purple in both."></canvas>
 
     <div class="hud" id="hud">
       <div class="hud-tag">Illustration</div>
@@ -65,7 +72,7 @@
       <div class="hud-count"><span class="hud-label">Objects</span> <strong id="hudObjects">-</strong> <span class="hud-of">of <span id="hudObjectsOf">-</span> drawn</span></div>
       <div class="hud-count"><span class="hud-label">Parts</span> <strong id="hudCamDrawn">-</strong> <span class="hud-of">of <span id="hudCamOf">-</span> drawn</span></div>
       <div class="hud-bar"><span id="hudBarCamera"></span></div>
-      <div class="hud-of">Skipped by the frustum: <span id="hudSkipFrustum">-</span>, by the cache: <span id="hudSkipCache">-</span></div>
+      <div class="hud-of">Skipped outside the camera view: <span id="hudSkipFrustum">-</span>, by the cache: <span id="hudSkipCache">-</span></div>
       <div class="hud-of" id="hudCacheRow">Cache this frame: <strong id="hudHits">-</strong> hits, <strong id="hudMisses">-</strong> misses</div>
       <div class="legend" aria-label="Colours of the parts">
         <div><span class="sw sw-drawn"></span>Blue: drawn in both passes</div>
@@ -78,11 +85,11 @@
     <div class="dock" id="dock">
       <div class="dock-slide">
         <label class="slide-label" for="sunAz">Sun</label>
-        <input type="range" id="sunAz" min="0" max="359" value="215" title="Turn the sun around the grid.">
+        <input type="range" id="sunAz" min="0" max="359" value="215" aria-label="Sun: turn the sun around the grid" title="Turn the sun around the grid.">
       </div>
       <div class="dock-slide">
         <label class="slide-label" for="walkSlider">Walk</label>
-        <input type="range" id="walkSlider" min="0" max="1000" value="0" title="Move the camera along the walk. Pauses Play.">
+        <input type="range" id="walkSlider" min="0" max="1000" value="0" aria-label="Walk: move the camera along the path" title="Move the camera along the walk. Pauses Play.">
       </div>
       <div class="dock-row">
         <button type="button" class="btn-big" id="playBtn" aria-pressed="false" title="Walk through the objects by itself; press again to pause.">Play</button>
