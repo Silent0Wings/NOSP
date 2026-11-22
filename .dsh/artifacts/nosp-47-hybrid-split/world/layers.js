@@ -87,16 +87,19 @@ export function createLayers(scene) {
     meshes.length = 0
   }
 
-  // mode: 'global' shows the fixed root cut; 'local' adds a below-root cut in each cell.
+  // mode: 'global' shows the fixed root cut; 'local' adds a below-root cut in each cell: the network's (liveCuts) or, without them, the stand-in.
   // showCells: when false, only the root plane is drawn.
   // shares: { low, high } fractions of the bunny's triangles on each side of the root plane.
-  function show({ mode, showCells, rootSplit, viewDir, shares }) {
+  function show({ mode, showCells, rootSplit, viewDir, shares, liveCuts }) {
     clear()
     planeOn(rootSplit.axis, rootSplit.plane, rootSplit.bounds, CONFIG.colors.global, mode === 'global' ? 0.3 : 0.14)
     if (!showCells) return
     wireBox(rootSplit.low, CONFIG.colors.near, 0.06 + 0.34 * shares.low, 'low')
     wireBox(rootSplit.high, CONFIG.colors.far, 0.06 + 0.34 * shares.high, 'high')
-    if (mode === 'local') {
+    if (mode === 'local' && liveCuts) {
+      // The real network's cuts, each inside the box of its node (the walker's tight box).
+      for (const cut of liveCuts) if (cut.axis >= 0) planeOn(cut.axis, cut.plane, cut.box, CONFIG.colors.local, 0.34)
+    } else if (mode === 'local') {
       for (const child of [rootSplit.low, rootSplit.high]) {
         const cut = localSplit(child, viewDir)
         planeOn(cut.axis, cut.plane, child, CONFIG.colors.local, 0.34)

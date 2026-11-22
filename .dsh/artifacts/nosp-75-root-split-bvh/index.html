@@ -23,6 +23,12 @@
     <h1>For each view, choose where to make the first cut of a search tree, so the rays have fewer boxes to test.</h1>
     <p class="net-line" id="netLine"><strong>Network at run time: none.</strong> Counted, not timed. The scene is an illustration.</p>
 
+    <section class="live-net" id="liveNet" aria-live="polite">
+      <h2>The real lookup, live</h2>
+      <p id="liveStatus">Loading the recorded tables of the bunny run...</p>
+      <p class="live-view" id="liveView">Press "Recorded bunny" under the scene, then turn the bunny: the page finds the recorded view nearest your camera and draws the root plane the recorded rule picks for it.</p>
+    </section>
+
     <section class="tour" aria-live="polite">
       <div class="tour-steps" id="tourDots"></div>
       <h2 id="tourTitle"></h2>
@@ -77,6 +83,7 @@
           <button type="button" id="modeMiddle" aria-pressed="true" title="Cut the scene at its middle, as the default tree does.">Middle split</button>
           <button type="button" id="modePicked" aria-pressed="false" title="Try 14 planes for these rays and keep the one with the fewest tests.">Picked for this view</button>
         </div>
+        <button type="button" class="btn-big" id="bunnyBtn" aria-pressed="false" disabled title="Swap the blocks for the recorded bunny and its real root plane, from the recorded run.">Recorded bunny</button>
       </div>
       <div class="dock-hint" id="dockHint"></div>
     </div>

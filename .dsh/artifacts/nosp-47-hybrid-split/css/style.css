@@ -99,3 +99,8 @@
   .b3d-stage-legend { grid-template-columns: 1fr 1fr; font-size: 11px; }
   .b3d-arm { grid-template-columns: minmax(0, 1fr) minmax(0, 0.8fr) 60px; }
 }
+
+/* The live network block (network/live47.js). */
+.live-net { margin: 0 0 14px; padding: 12px 14px; border-radius: var(--radius); border: 1px solid var(--accent); background: var(--surface-2); }
+.live-net p { margin: 6px 0 0; font-size: var(--fs-sm, 14px); }
+.live-view { font-variant-numeric: tabular-nums; }

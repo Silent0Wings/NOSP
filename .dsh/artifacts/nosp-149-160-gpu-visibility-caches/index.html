@@ -22,6 +22,14 @@
     </div>
     <h1>A small network (a learned program) decides which parts of the model to draw, and its last answer is reused while the camera barely moves.</h1>
     <p class="net-line" id="netLine"><strong>Network at run time: on the graphics card, only on a cache or table miss.</strong> Its answer stays on the graphics card.</p>
+    <section class="live-net" aria-live="polite">
+      <h2>The real network, live</h2>
+      <p>The scene below is an illustration. This button swaps in the real thing: the 1464 parts of a 92,507-triangle test mesh, and the network trained in the recorded run (seed 1337), deciding for your camera which parts to draw.</p>
+      <button type="button" class="btn-big" id="realBtn" aria-pressed="false">Show the real network</button>
+      <p id="realStatus" class="details-note">At first use it re-runs the 108 recorded held-out views and compares every decision with the recorded GPU run.</p>
+      <p id="realLine"></p>
+      <p class="details-note">Drag the scene to orbit and scroll to zoom: the camera starts at the first recorded view, far from the mesh, as in the run. Runs in plain JavaScript in your browser; its timing here is not the recorded GPU timing. The caches (V2, V3) are not part of this view.</p>
+    </section>
 
     <section class="tour" aria-live="polite">
       <div class="tour-steps" id="tourDots"></div>

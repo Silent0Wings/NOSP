@@ -17,6 +17,7 @@ import {
 } from '../systems/splits.js'
 import { createResults } from '../ui/results.js'
 import { createReadout, createStatusBar } from '../ui/readout.js'
+import { createLiveNetwork } from '../network/live47.js'
 
 // The bunny sits 0.02 above the origin (world/bunny.js), so the bounds are lifted to match.
 const MESH_LIFT = 0.02
@@ -97,7 +98,8 @@ async function main() {
     theme: document.documentElement.dataset.theme,
     stage: 2,
     rootT: IDEAS[0].fixedRootT,
-    pick: null
+    pick: null,
+    liveOn: false
   }
   applyTheme(scene, ground, state.theme)
 
@@ -131,12 +133,45 @@ async function main() {
     return normalize(cam.position.subtract(cam.target).asArray())
   }
 
+  // The real network (network/live47.js). Until it has loaded, or if it cannot load, the below-root cuts stay the stand-in.
+  // It was recorded for idea 47 at the recorded root, so it is used only for that run and that root.
+  let liveNet = null
+  let liveSplits = null
+  let liveView = -1
+  let liveAngle = 0
+  let liveBusy = false
+  const liveCuts = () => (liveActive() ? liveSplits.nodes : null)
+  function liveActive() {
+    return !!(liveNet && liveSplits && state.idea === IDEAS[0].id && Math.abs(state.rootT - IDEAS[0].fixedRootT) < 1e-9)
+  }
+
+  function liveLine() {
+    if (!liveNet || !liveSplits) return ''
+    const where = 'recorded held-out view ' + liveSplits.viewId + ' (' + liveAngle.toFixed(1) + ' degrees from your camera)'
+    if (!liveActive()) {
+      return 'The network was recorded for idea 47 at its recorded root, so the cuts shown now are the stand-in, not the network.'
+    }
+    const parts = liveSplits.nodes.map((n) =>
+      n.axis < 0 ? n.side + ' cell: no cut' : n.side + ' cell: ' + AXIS_NAMES[n.axis] + ' at t = ' + n.t.toFixed(3)
+    )
+    return 'Network cuts for ' + where + ': ' + parts.join(' · ') + '. Run in your browser in ' + liveSplits.ms.toFixed(1) +
+      ' ms. ' + (liveSplits.sameAsRecorded ? 'The recorded run made the same cuts.' : 'The recorded run made different cuts.')
+  }
+
+  function pushLive(status) {
+    state.liveOn = liveActive()
+    results.setLive({ status, line: liveLine() })
+  }
+
   let lastDir = null
   function localLabel(dir) {
+    if (liveActive()) {
+      return liveSplits.nodes.map((n) => n.side + ' cell ' + (n.axis < 0 ? 'no cut' : AXIS_NAMES[n.axis])).join(' · ') + ' (network)'
+    }
     const cut = currentRoot()
     const a = localSplit(cut.low, dir).axis
     const b = localSplit(cut.high, dir).axis
-    return 'low cell ' + AXIS_NAMES[a] + ' · high cell ' + AXIS_NAMES[b]
+    return 'low cell ' + AXIS_NAMES[a] + ' · high cell ' + AXIS_NAMES[b] + ' (stand-in)'
   }
 
   // Stage 1 shows the mesh alone. Stages 2 and 4 show the root cut and cells. Stage 3 shows the
@@ -151,7 +186,8 @@ async function main() {
       showCells: state.cells,
       rootSplit: currentRoot(),
       viewDir: dir,
-      shares: currentShares()
+      shares: currentShares(),
+      liveCuts: liveCuts()
     })
   }
 
@@ -179,6 +215,9 @@ async function main() {
         : 'cells hidden',
       side: sideLabel(dir),
       local: state.mode === 'local' && state.cells ? localLabel(dir) : 'off',
+      caveat: liveActive()
+        ? "The below-root cuts are the real network's, run on the recorded held-out view nearest your camera."
+        : null,
       pick: state.pick || 'click a cell in the scene',
       run: run.shortTitle + ' · seed ' + state.seed
     })
@@ -190,9 +229,36 @@ async function main() {
     const dir = viewDir()
     const moved = !lastDir || dot(dir, lastDir) < 0.9995
     if (!force && !moved) return
+    updateLive()
+    if (force) {
+      pushLive(null)
+      results.setState(state)
+    }
     if (force || state.mode === 'local') drawScene(dir)
     lastDir = dir
     pushReadout(dir)
+  }
+
+  // The recorded view nearest the camera; its cuts come from the network asynchronously, then the scene is redrawn.
+  function updateLive() {
+    if (!liveNet || liveBusy) return
+    const cam = scene.activeCamera
+    const near = liveNet.nearestView(cam.position.asArray())
+    if (near.view === liveView) return
+    liveBusy = true
+    liveNet
+      .splitsFor(near.view)
+      .then((s) => {
+        liveView = near.view
+        liveSplits = s
+        liveAngle = near.angleDeg
+        liveBusy = false
+        refresh(true)
+      })
+      .catch((error) => {
+        liveBusy = false
+        console.warn('[live47] ' + (error && error.message ? error.message : error))
+      })
   }
 
   const results = createResults(panelWrap, {
@@ -250,6 +316,24 @@ async function main() {
     }
   })
   results.setState(state)
+
+  createLiveNetwork()
+    .then(async (net) => {
+      const check = await net.checkRecorded()
+      liveNet = net
+      const m = net.meta
+      pushLive(
+        check.same + ' of ' + check.total + ' network cuts made here match the recorded run (idea 47, arm H1, seed ' + m.seed +
+          '; ' + check.ms.toFixed(0) + ' ms for all ' + check.total + ' in your browser; largest difference in t ' + check.worstT.toExponential(1) + ').'
+      )
+      console.info('[live47] ONNX Runtime Web from ' + net.source + '; ' + check.same + '/' + check.total + ' recorded cuts reproduced')
+      updateLive()
+    })
+    .catch((error) => {
+      const detail = error && error.message ? error.message : String(error)
+      console.warn('[live47] ' + detail)
+      results.setLive({ status: 'The live network could not load here (' + detail + '). The below-root cuts shown are the stand-in.', line: '' })
+    })
 
   // Click a cell to show its numbers. Only cells are picked; the bunny and the planes are skipped.
   scene.onPointerObservable.add((info) => {

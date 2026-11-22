@@ -64,7 +64,7 @@ export const STEPS = [
     title: 'The recorded result',
     text:
       'Over nine meshes, the picked root costs 2 % to 7 % less than plain bvh-index at the median. It passed the gate on every mesh: cheaper than the default tree, and cheaper than at least 7 of the 8 panel members. These are counted costs, not timings.',
-    tryIt: 'Open Details for the numbers and the limits.',
+    tryIt: 'Open Details for the numbers and the limits. Press "Recorded bunny" under the scene to see the real lookup on the bunny.',
     mode: 'picked'
   }
 ]

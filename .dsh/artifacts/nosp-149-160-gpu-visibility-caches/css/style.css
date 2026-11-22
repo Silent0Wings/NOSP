@@ -65,3 +65,10 @@
   .hud-caption, .hud-count { display: none; }
   #variantSel { min-height: 44px; font-size: 15px; }
 }
+
+/* The real network block (network/real149view.js). */
+.live-net { margin: 0 0 14px; padding: 12px 14px; border-radius: var(--radius); border: 1px solid var(--accent); background: var(--surface-2); }
+.live-net h2 { margin: 0 0 6px; font-size: 16px; }
+.live-net p { margin: 6px 0; font-size: 14px; }
+.live-net strong { color: var(--good); }
+.live-net .btn-big { width: 100%; }

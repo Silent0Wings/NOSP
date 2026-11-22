@@ -45,3 +45,15 @@
   .switch { flex: 1 1 100%; }
   .dock-row .btn-big { flex: 1 1 100%; }
 }
+
+/* The live lookup block (network/live75.js). */
+.live-net { margin: 0 0 14px; padding: 12px 14px; border-radius: var(--radius); border: 1px solid var(--accent); background: var(--surface-2); }
+.live-net h2 { margin: 0 0 6px; font-size: 16px; }
+.live-net p { margin: 0 0 6px; font-size: 14px; overflow-wrap: anywhere; }
+.live-net strong { color: var(--good); }
+.live-view { font-variant-numeric: tabular-nums; }
+/* Bunny mode: the block demo's counters, legend and sliders are hidden. */
+#app.bunny-mode .hud,
+#app.bunny-mode .dock-slide,
+#app.bunny-mode .switch,
+#app.bunny-mode #playBtn { display: none; }

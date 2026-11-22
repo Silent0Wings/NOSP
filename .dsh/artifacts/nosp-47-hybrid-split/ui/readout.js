@@ -19,7 +19,7 @@ export function createReadout(stage) {
     ['root', 'Root cut'],
     ['cells', 'Cell triangles (computed)'],
     ['side', 'Camera side'],
-    ['local', 'Local cut axes (illustration)'],
+    ['local', 'Below-root cuts'],
     ['pick', 'Picked cell (click one)'],
     ['run', 'Run']
   ]
@@ -31,7 +31,8 @@ export function createReadout(stage) {
     rows[key] = dd
   }
   root.appendChild(dl)
-  root.appendChild(el('p', 'caveat', 'Local cuts are illustrative. The numbers are in the panel.'))
+  const caveat = el('p', 'caveat', "Below-root cuts are the real network's once it has loaded, else a stand-in. The numbers are in the panel.")
+  root.appendChild(caveat)
   stage.appendChild(root)
 
   const legend = el('div', 'dock b3d-stage-legend')
@@ -39,7 +40,7 @@ export function createReadout(stage) {
     [CONFIG.colors.global, 'fixed root plane, same for every view'],
     [CONFIG.colors.near, 'root cell, low side (opacity = triangle share)'],
     [CONFIG.colors.far, 'root cell, high side (opacity = triangle share)'],
-    [CONFIG.colors.local, 'below-root cut, illustration (local mode)']
+    [CONFIG.colors.local, "below-root cut (local mode): the network's, a stand-in until it loads"]
   ]
   for (const [hex, text] of items) {
     const item = el('span')
@@ -52,6 +53,7 @@ export function createReadout(stage) {
   stage.appendChild(legend)
 
   function update(data) {
+    if (data.caveat) caveat.textContent = data.caveat
     rows.mode.textContent = data.mode === 'global' ? 'global root split' : 'local splits below root'
     rows.stage.textContent = data.stage
     rows.pick.textContent = data.pick || '—'

@@ -18,7 +18,9 @@ export const HOW = [
   'Each joined tree is counted on idea 72\'s views: 64 x 64 rays, no jitter, the same rays for every tree.',
   'The pick per view is a nearest-neighbour lookup trained on the joined-tree costs (idea 76\'s method).',
   'Parity check: plain bvh-index matches idea 72\'s counted cost within 1e-6, or the run stops.',
-  'The gate was declared by the owner on 2026-11-09 before any code or run. Counted cost only.'
+  'The gate was declared by the owner on 2026-11-09 before any code or run. Counted cost only.',
+  'The Recorded bunny view runs the recorded lookup itself in your browser, on the recorded bunny tables (1,224 training views, 216 held-out views). At load the page re-makes all 216 held-out picks and compares them with the picks the recorded Python code makes; it shows the count.',
+  'It runs the lookup on the recorded view nearest your camera, not on your exact camera: the lookup needs the key of a recorded view. Costs shown there are recorded values; the pick is computed live.'
 ]
 
 export const CAVEATS = [
@@ -27,11 +29,13 @@ export const CAVEATS = [
   'Not charged: the lookup\'s inference, the rebuild (153 trees per mesh, built once offline), and the memory (up to 153 trees per mesh).',
   'Scene types do not gain more than single objects on new meshes: idea 88 passed 0 of 3.',
   'Sponza views are exterior only. Panel comparison is on jitter 0.',
-  'The page\'s demo tries 14 planes by brute force; the recorded run tried 153 planes with a lookup.'
+  'The page\'s demo tries 14 planes by brute force; the recorded run tried 153 planes with a lookup.',
+  'The recorded run stored no per-view picks, so the 216 reference picks were recomputed with the recorded code and checked against the recorded bunny numbers before the page data was written. The bunny is the only mesh live here.'
 ]
 
 export const SOURCES = [
   'winning_ideas/75_root_split_bvh_index/README.md',
   'winning_ideas/75_root_split_bvh_index/GRADUATION.md',
-  'doc/ideas/catalog.json (entry 75_root_split_bvh_index)'
+  'doc/ideas/catalog.json (entry 75_root_split_bvh_index)',
+  'tools/docs/build_page75_lookup.py (writes network/lookup75.js)'
 ]

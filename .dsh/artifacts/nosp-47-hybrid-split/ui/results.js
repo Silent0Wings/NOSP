@@ -26,7 +26,7 @@ const STAGE_INFO = [
     kind: 'recorded'
   },
   {
-    caption: 'Each side gets a cut below the root that follows the camera view. A stand-in rule, not the trained model.',
+    caption: 'Each side gets a cut below the root that follows the camera view. A stand-in rule until the real network has loaded.',
     tag: 'illustration',
     kind: 'illus'
   },
@@ -36,6 +36,14 @@ const STAGE_INFO = [
     kind: 'measured'
   }
 ]
+
+// Stage 3 when the real network's cuts are drawn (main.js decides: idea 47 at its recorded root, network loaded).
+const LIVE_STAGE = {
+  caption:
+    'Each side gets a cut below the root from the real trained network, run in your browser on the recorded held-out view nearest your camera.',
+  tag: 'live network',
+  kind: 'recorded'
+}
 
 const SAH_LINE = 'SAH = 1.000'
 
@@ -241,6 +249,23 @@ export function createResults(container, handlers) {
   what.appendChild(el('p', 'caveat', WORDS_TEXT))
   root.appendChild(what)
 
+  // The real network, live (network/live47.js): what was checked against the recorded run, and the cuts for the nearest view.
+  const liveBox = el('section', 'live-net')
+  liveBox.setAttribute('aria-live', 'polite')
+  liveBox.appendChild(el('span', 'b3d-sum-title', 'The real network, live'))
+  const liveStatus = el('p', '', 'Loading the recorded model and ONNX Runtime Web...')
+  const liveLineNode = el('p', 'live-view', '')
+  liveBox.appendChild(liveStatus)
+  liveBox.appendChild(liveLineNode)
+  liveBox.appendChild(
+    el(
+      'p',
+      'caveat',
+      'This is idea 47\'s own trained network (the one that picks the cuts below the fixed root, seed 1337). A node\'s inputs need its own triangles, which the recorded run built with its C++ walker, so the page runs the network on the recorded held-out view nearest your camera, not on a camera it has never seen. Time in your browser is not the recorded time. Idea 61 repeats this flow with its own networks, which are not loaded here: with idea 61 selected, or a moved root, the cuts stay the stand-in.'
+    )
+  )
+  root.appendChild(liveBox)
+
   // Stage stepper: walks the pipeline on the 3-D scene, one stage per step.
   function stopPlay() {
     if (timer !== null) {
@@ -402,7 +427,7 @@ export function createResults(container, handlers) {
   )
   noteBox.appendChild(line(SHARED.thresholdsNote))
   noteBox.appendChild(
-    line('Only the root cut and the triangle shares come from the mesh. The local cuts and a moved root slider are illustrations, not the trained model\'s splits.')
+    line('The root cut and the triangle shares come from the mesh and the record. The below-root cuts are the real network\'s once it has loaded, for idea 47 at its recorded root; a moved root slider, idea 61 or a network that cannot load leave the stand-in rule, which is an illustration.')
   )
   noteBox.appendChild(
     line(
@@ -444,7 +469,7 @@ export function createResults(container, handlers) {
     concSah.textContent = 'Plain SAH is still cheaper: H1 costs ' + rangeText(runs.map((r) => r.h1VsSah)) + ' more (not part of the gate).'
 
     // Stage stepper.
-    const info = STAGE_INFO[state.stage - 1]
+    const info = state.stage === 3 && state.liveOn ? LIVE_STAGE : STAGE_INFO[state.stage - 1]
     stageName.textContent = state.stage + ' · ' + STAGE_NAMES[state.stage - 1]
     stageTag.textContent = info.tag
     stageTag.className = 'b3d-stage-tag b3d-stage-tag-' + info.kind
@@ -526,5 +551,10 @@ export function createResults(container, handlers) {
     root.remove()
   }
 
-  return { setState, setTheme, dispose }
+  function setLive(info) {
+    if (info.status) liveStatus.textContent = info.status
+    liveLineNode.textContent = info.line || ''
+  }
+
+  return { setState, setTheme, setLive, dispose }
 }

@@ -7,6 +7,7 @@ import { buildParts } from '../world/mesh.js'
 import { cameraPos, visibleParts } from '../world/visibility.js'
 import { EveryFrame, Onion, TunedOnion, Table } from '../cache/caches.js'
 import { createGuide } from '../ui/guide.js'
+import { attachReal149 } from '../network/real149view.js'
 
 // What each part is drawn as: 0 skipped, 1 drawn from a stored answer, 2 drawn from a fresh answer this frame.
 const SKIPPED = 0
@@ -161,6 +162,7 @@ async function main() {
 
   // One frame: move the camera, ask the current variant, colour the parts, update the read-out.
   function frame() {
+    if (real && real.isOn()) return
     if (state.playing && state.speed > 0) camera.alpha += state.speed * RAD
     const pose = { a: wrapDeg(camera.alpha * DEG), b: camera.beta * DEG }
 
@@ -264,6 +266,27 @@ async function main() {
   guide.setTheme(theme)
   applyColors()
   resetVariant(STEPS[0].variant)
+
+  // The real network view (network/real149view.js): hides the illustration while it is on.
+  const real = attachReal149({
+    scene,
+    camera,
+    onEnter: () => {
+      state.playing = false
+      guide.setPlay(false)
+      for (const b of blocks) b.setEnabled(false)
+      ground.setEnabled(false)
+      for (const c of cones) c.setEnabled(false)
+      for (const el of document.querySelectorAll('.stage .hud, .stage .dock')) el.hidden = true
+    },
+    onLeave: () => {
+      for (const b of blocks) b.setEnabled(true)
+      ground.setEnabled(true)
+      for (const c of cones) c.setEnabled(true)
+      for (const el of document.querySelectorAll('.stage .hud, .stage .dock')) el.hidden = false
+      shown.fill(-1)
+    }
+  })
 
   scene.onBeforeRenderObservable.add(frame)
 
