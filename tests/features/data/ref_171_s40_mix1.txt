@@ -1,0 +1,6 @@
+# Reference for winners_171_visibility_cache (tests/features/SameAnswers171.cpp): winner 171's onion4 arm, scene S40, path mix_1.
+# Copied from the winner's own --mode scene stats file (read only): playground/_output/171_scene_visibility_caches_fixed/full/04_timing/runs/S40_walk_through_mix_1_seed1337.stats.csv
+# sha256 of that file: 58133965a714f2f598ff98dd758c73f32a548e3318037f4049c362b47793c0bd
+# Its frames_per_sample is 32: the only checkpoint the winner recorded for this scene and path (the owner's 1/101/201/301 have no recorded stats file).
+# Values as the stats file prints them (six significant digits). Row: frames k, then means per frame for kept objects, objects drawn, parts, triangles, network runs.
+frames 32 kept 28.7188 drawn 28.7188 parts 32973.3 tris 2.10003e+06 runs 1
