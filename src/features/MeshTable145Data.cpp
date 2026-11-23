@@ -1,8 +1,10 @@
 // Inputs of the one-mesh feature (see MeshTable145Data.hpp). Read only; every failing input is an error.
 #include "nosp/features/MeshTable145Data.hpp"
 
+#include "nosp/features/DataRoot.hpp"
 #include "nosp/render/MeshAsset.hpp"
 #include "nosp/scene/MeshGroups.hpp"
+#include "nosp/spatial/DatasetProvenance.hpp"
 
 #include <algorithm>
 #include <cmath>
@@ -31,29 +33,34 @@ bool ReadWhole(const std::string& path, std::string& out, std::string& error) {
     return true;
 }
 
-/// Winner 132's view rows (the path's rows in the poses file), 108 of them.
-bool ReadViewRows(std::vector<std::uint32_t>& rows, std::string& error) {
-    const std::string path = render::ResolveAssetPath(kViewRows145);
+/// Winner 132's view rows (the path's rows in the poses file), 108 of them; a session's file holds as many as its held-out far
+/// views (expected 0 = any count above zero).
+bool ReadViewRowsFrom(const std::string& rel, std::size_t expected, std::vector<std::uint32_t>& rows, std::string& error) {
+    const std::string path = render::ResolveAssetPath(rel);
     std::string text;
     if (path.empty() || !ReadWhole(path, text, error)) {
-        if (path.empty()) error = std::string("missing input: ") + kViewRows145;
+        if (path.empty()) error = "missing input: " + rel;
         return false;
     }
     std::istringstream in(text);
     std::uint32_t r = 0;
     rows.clear();
     while (in >> r) rows.push_back(r);
-    if (rows.size() != kViewCount145) {
-        error = std::string(kViewRows145) + " has " + std::to_string(rows.size()) + " rows, expected 108";
+    if (expected != 0 ? rows.size() != expected : rows.empty()) {
+        error = rel + " has " + std::to_string(rows.size()) + " rows" +
+                (expected != 0 ? ", expected " + std::to_string(expected) : std::string());
         return false;
     }
     return true;
 }
 
+bool ReadViewRows(std::vector<std::uint32_t>& rows, std::string& error) {
+    return ReadViewRowsFrom(kViewRows145, kViewCount145, rows, error);
+}
+
 /// The poses of one mesh (idea 95's poses.csv: index, eye, target, up, fovy, ...), the cameras of \p rows.
-bool ReadPathCameras(const std::string& meshName, const std::vector<std::uint32_t>& rows, std::vector<Camera3D>& out,
-                     std::string& error) {
-    const std::string rel = std::string(kPoseDir145) + "/" + meshName + "/poses.csv";
+bool ReadPathCamerasFrom(const std::string& rel, const std::vector<std::uint32_t>& rows, std::vector<Camera3D>& out,
+                         std::string& error) {
     const std::string path = render::ResolveAssetPath(rel);
     std::string text;
     if (path.empty()) {
@@ -103,10 +110,15 @@ bool ReadPathCameras(const std::string& meshName, const std::vector<std::uint32_
     return true;
 }
 
-/// One mesh: the OBJ (idea 95's merged mesh), its groups at max 64 and the winners' draw layout, and its bin layout.
-bool LoadMesh145(const std::string& meshName, scene::SceneMesh& sm, BinLayout147& bins, std::uint64_t& triangles,
-                 std::string& error) {
-    const std::string rel = std::string(kMeshDir145) + "/" + meshName;
+bool ReadPathCameras(const std::string& meshName, const std::vector<std::uint32_t>& rows, std::vector<Camera3D>& out,
+                     std::string& error) {
+    return ReadPathCamerasFrom(std::string(kPoseDir145) + "/" + meshName + "/poses.csv", rows, out, error);
+}
+
+/// One mesh: the OBJ (idea 95's merged mesh, or a session's mesh.obj when rel is its path), its groups at max 64 and the
+/// winners' draw layout, and its bin layout.
+bool LoadMeshAt145(const std::string& rel, const std::string& meshName, scene::SceneMesh& sm, BinLayout147& bins,
+                   std::uint64_t& triangles, std::string& error) {
     const std::string path = render::ResolveAssetPath(rel);
     if (path.empty()) {
         error = "missing input: " + rel + " (idea 95's merged meshes, untracked; regenerate them with idea 95's flow)";
@@ -155,6 +167,83 @@ bool LoadMesh145(const std::string& meshName, scene::SceneMesh& sm, BinLayout147
     return true;
 }
 
+bool LoadMesh145(const std::string& meshName, scene::SceneMesh& sm, BinLayout147& bins, std::uint64_t& triangles,
+                 std::string& error) {
+    return LoadMeshAt145(std::string(kMeshDir145) + "/" + meshName, meshName, sm, bins, triangles, error);
+}
+
+/// The CPU bytes and the most runs of any row, once the set's tables are read (both ways in).
+void Finish145(MeshTableSet145& out) {
+    for (std::size_t k = 0; k < out.meshes.size(); ++k) {
+        const StoredMesh168& m = out.tables.meshes[k];
+        std::uint32_t most = 0;
+        for (std::uint32_t key = 0; key < m.table.keys; ++key) {
+            most = std::max<std::uint32_t>(most, m.rowRunBegin[key + 1] - m.rowRunBegin[key]);
+        }
+        out.meshes[k].maxRuns = most;
+        out.bytes += m.table.rows.capacity() + m.table.constant.capacity() + m.rowRunBegin.capacity() * sizeof(std::uint32_t) +
+                     m.runs.capacity() * sizeof(StoredRun168) + m.rowGroups.capacity() * sizeof(std::uint32_t) +
+                     m.rowTriangles.capacity() * sizeof(std::uint64_t);
+        out.bytes += out.meshes[k].bins.bytes + out.meshes[k].views.capacity() * sizeof(Camera3D);
+    }
+}
+
+/// Interactive mode (item 260): the session's one mesh, its table and its held-out far views (tools/sessions/ideas/x145.py).
+bool LoadSessionSet145(MeshTableSet145& out, std::string& error, const ProgressFn& progress) {
+    const dataroot::Session& ses = dataroot::ActiveSession();
+    const std::string name = ses.meshName;
+    const std::string folder = "/" + name;
+    std::string sha, shaErr;
+    const std::string want = dataroot::ExpectedMeshSha256("145", "");
+    if (!spatial::ComputeFileSha256Hex(ses.meshPath, sha, &shaErr) || (!want.empty() && sha != want)) {
+        error = "your session's mesh does not match its session.json hash: " + ses.meshPath;
+        return false;
+    }
+    const std::string metaPath = dataroot::ResolveIdeaPath("145", "05_table" + folder + "/table_meta.txt");
+    const std::string tablePath = dataroot::ResolveIdeaPath("145", "05_table" + folder + "/table_seed1337.tbl");
+    const std::string rowsPath = dataroot::ResolveIdeaPath("145", "05_table" + folder + "/view_rows.txt");
+    const std::string posesPath = dataroot::ResolveIdeaPath("145", "05_costs" + folder + "/poses.csv");
+    std::string metaText;
+    if (!ReadWhole(metaPath, metaText, error)) return false;
+    StoredMeshSpec168 spec;
+    double rx = 0, ry = 0, rz = 0, unit = 0;
+    unsigned maxGroup = 0;
+    if (std::sscanf(metaText.c_str(), "%lf %lf %lf %lf %u", &rx, &ry, &rz, &unit, &maxGroup) != 5 || !(unit > 0.0)) {
+        error = metaPath + " must hold: rig x y z, unit radius, max group";
+        return false;
+    }
+    spec.meshName = "mesh.obj";
+    spec.maxGroup = maxGroup;
+    spec.rig = Vector3{ static_cast<float>(rx), static_cast<float>(ry), static_cast<float>(rz) };
+    spec.unit = static_cast<float>(unit);
+    spec.tableFile = tablePath;
+
+    std::vector<std::uint32_t> rows;
+    if (!ReadViewRowsFrom(rowsPath, 0, rows, error)) return false;
+
+    out.scene.name = "one mesh (145), your session";
+    out.scene.file.meshPaths.assign(1, ses.meshPath);
+    out.scene.meshes.resize(1);
+    out.meshes.resize(1);
+    if (progress) progress("your session: " + name, 0.1f);
+    std::uint64_t triangles = 0;
+    BinLayout147 bins;
+    if (!LoadMeshAt145(ses.meshPath, "mesh.obj", out.scene.meshes[0], bins, triangles, error)) return false;
+    MeshCase145& mc = out.meshes[0];
+    mc.name = name;
+    mc.tier = "session";
+    mc.bins = std::move(bins);
+    mc.groups = out.scene.meshes[0].groupCount;
+    mc.triangles = triangles;
+    if (!ReadPathCamerasFrom(posesPath, rows, mc.views, error)) return false;
+
+    if (progress) progress("your session: the table", 0.7f);
+    if (!LoadStoredTableSetOf168(out.scene, std::vector<StoredMeshSpec168>{ spec }, out.tables, error)) return false;
+    Finish145(out);
+    if (progress) progress("your session: ready", 1.0f);
+    return true;
+}
+
 /// Winner 145's per-view table answer for one mesh (views x groups, 1 = draw the group), seed 1337.
 bool ReadWinnerRows(const std::string& meshName, std::size_t groups, std::vector<std::uint8_t>& rows, std::string& error) {
     const std::string rel = std::string(kWinnerMasks145) + "/" + meshName + "/table_seed1337.bin";
@@ -177,6 +266,7 @@ bool ReadWinnerRows(const std::string& meshName, std::size_t groups, std::vector
 
 bool LoadMeshTableSet145(MeshTableSet145& out, std::string& error, const ProgressFn& progress) {
     out = MeshTableSet145{};
+    if (dataroot::ActiveFor("145")) return LoadSessionSet145(out, error, progress);
     std::vector<StoredMeshSpec168> specs;
     if (!ReadStoredMeshTable168(kStoredMeshTable168, specs, error)) return false;
     if (specs.size() != kMeshCount145) {
@@ -208,18 +298,7 @@ bool LoadMeshTableSet145(MeshTableSet145& out, std::string& error, const Progres
 
     if (progress) progress("stored tables: reading the seed 1337 tables", 0.7f);
     if (!LoadStoredTableSet168(out.scene, kStoredMeshTable168, out.tables, error)) return false;
-    for (std::size_t k = 0; k < kMeshCount145; ++k) {
-        const StoredMesh168& m = out.tables.meshes[k];
-        std::uint32_t most = 0;
-        for (std::uint32_t key = 0; key < m.table.keys; ++key) {
-            most = std::max<std::uint32_t>(most, m.rowRunBegin[key + 1] - m.rowRunBegin[key]);
-        }
-        out.meshes[k].maxRuns = most;
-        out.bytes += m.table.rows.capacity() + m.table.constant.capacity() + m.rowRunBegin.capacity() * sizeof(std::uint32_t) +
-                     m.runs.capacity() * sizeof(StoredRun168) + m.rowGroups.capacity() * sizeof(std::uint32_t) +
-                     m.rowTriangles.capacity() * sizeof(std::uint64_t);
-        out.bytes += out.meshes[k].bins.bytes + out.meshes[k].views.capacity() * sizeof(Camera3D);
-    }
+    Finish145(out);
     if (progress) progress("meshes and tables: ready", 1.0f);
     return true;
 }

@@ -51,6 +51,18 @@ EXPECTED_FILES["146"] = ["02_groups/groups_group_of.bin", "02_groups/groups_boxe
                          "03_poses/heldout_lights.csv", "03_poses/train_lights.csv", "04_labels/heldout_visible.bin",
                          "04_labels/train_visible.bin", "05_table/table_seed4242.bin", "05_table/table.json"]
 EXPECTED_FILES["162"] = EXPECTED_FILES["146"]
+EXPECTED_FILES["145"] = ["01_rig/curved_torus/rig.json", "05_costs/curved_torus/poses.csv", "07_prepare/curved_torus/groups.csv",
+                         "07_prepare/curved_torus/topology.json", "03_tree/curved_torus/tree.npz", "04_labels/curved_torus/train_rows.txt",
+                         "04_labels/curved_torus/labels_train_visible.bin", "04_labels/curved_torus/labels_cap_visible.bin",
+                         "05_train/curved_torus/node_net_seed1337.onnx", "05_train/curved_torus/train.json",
+                         "05_table/curved_torus/table_seed1337.tbl", "05_table/curved_torus/table_meta.txt",
+                         "05_table/curved_torus/view_rows.txt", "05_table/curved_torus/table.json"]
+EXPECTED_FILES["147"] = EXPECTED_FILES["145"] + ["05_table/curved_torus/bins.json"]
+EXPECTED_FILES["125"] = [f for f in EXPECTED_FILES["145"] if "05_table" not in f] + [
+    "05_tree/curved_torus/tree.csv", "05_tree/curved_torus/removable.bin", "05_tree/curved_torus/constant_mask.bin",
+    "05_tree/curved_torus/tier.json", "06_weights/curved_torus/seed1337/weights_i8.bin",
+    "06_weights/curved_torus/seed1337/weights_f16.bin", "06_weights/curved_torus/seed1337/weights_f32.bin",
+    "07_paths/speed_0/curved_torus/camera_paths.csv"]
 EXPECTED_FILES["160"] = EXPECTED_FILES["149"] + ["07_onion/curved_torus/onion.json"]
 EXPECTED_FILES["165"] = EXPECTED_FILES["160"]
 EXPECTED_FILES["62"] = EXPECTED_FILES["56"] + ["01_dataset/dataset.nospds.provenance.json", "05_rejitter/rejitter.json",
@@ -411,6 +423,65 @@ def test_quick_ideas_146_and_162() -> None:
         sa = check_done_session("162", alone)
         assert list(sa["stage_seconds"]) == ["groups", "poses", "labels", "table"], sa["stages"]
         assert (alone / "05_table/table_seed4242.bin").read_bytes() == (out / "05_table/table_seed4242.bin").read_bytes(),             "162's own table differs from 146's"
+    with_temp(body)
+
+
+def test_quick_ideas_145_147_and_125() -> None:
+    """One chain, three ideas: 145 builds the network and the table; 147 and 125 reuse that session; 125 alone trains its own."""
+    def body(root: Path) -> None:
+        import struct
+
+        import numpy as np
+
+        out = root / "sessions" / "20260101-000000_145_curved_torus"
+        seconds = run_session("145", out)
+        session = check_done_session("145", out)
+        assert list(session["stage_seconds"]) == ["poses", "groups", "labels", "train", "table"], session["stages"]
+        m = out / "05_table" / "curved_torus"
+        n_groups = len((out / "07_prepare/curved_torus/groups.csv").read_text(encoding="utf-8").strip().splitlines()) - 1
+        raw = (m / "table_seed1337.tbl").read_bytes()
+        magic, keys, groups = struct.unpack_from("<3i", raw, 0)
+        assert (magic, keys, groups) == (0x38363154, 288, n_groups), (magic, keys, groups, n_groups)
+        assert len(raw) == 12 + keys * groups + groups
+        rows = np.frombuffer(raw, np.uint8, keys * groups, 12)
+        assert set(np.unique(rows).tolist()) <= {0, 1} and rows.any() and not rows.all(), "the table keeps all or none of the groups"
+        report = json.loads((m / "table.json").read_text(encoding="utf-8"))
+        assert report["groups"] == n_groups and report["buckets"] == 288 and report["heldout_views"] > 0, report
+        assert report["hole_share_heldout"] < 0.05 and 0.0 < report["kept_share_heldout"] < 1.0, report
+        train = json.loads((out / "05_train/curved_torus/train.json").read_text(encoding="utf-8"))
+        assert train["device"] == "cuda" and train["attempts"][-1]["degenerate"] == "", train
+        # the held-out views are the cap rule's: unit direction y > 0.7, at the three far shells
+        view_rows = [int(v) for v in (m / "view_rows.txt").read_text(encoding="utf-8").split()]
+        poses = np.loadtxt(out / "05_costs/curved_torus/poses.csv", delimiter=",", skiprows=2)
+        assert len(view_rows) == report["heldout_views"] and len(view_rows) % 3 == 0
+        d = poses[:, 1:4] - poses[:, 1:4].mean(axis=0)
+        d /= np.linalg.norm(d, axis=1, keepdims=True)
+        assert all(d[r, 1] > 0.7 for r in view_rows) and {r // 60 for r in view_rows} == {3, 4, 5}
+        print(f"  idea 145 quick: {seconds:.1f} s, stages {session['stage_seconds']}; {session['summary'][0]}")
+        # 147 and 125 reuse the 145 session (one chain, three ideas)
+        out147 = root / "s147"
+        run_session("147", out147, "--sessions-dir", str(out.parent))
+        s147 = check_done_session("147", out147)
+        assert list(s147["stage_seconds"]) == ["reuse", "bins"] and s147["settings"]["base_session"] == out.name, s147["stages"]
+        assert (out147 / "05_table/curved_torus/table_seed1337.tbl").read_bytes() == raw
+        out125 = root / "s125"
+        run_session("125", out125, "--sessions-dir", str(out.parent))
+        s125 = check_done_session("125", out125)
+        assert list(s125["stage_seconds"]) == ["reuse", "tree", "paths", "weights"], s125["stages"]
+        assert (out125 / "05_train/curved_torus/node_net_seed1337.onnx").read_bytes() == (out / "05_train/curved_torus/node_net_seed1337.onnx").read_bytes()
+        t125 = out125 / "05_tree" / "curved_torus"
+        tier = json.loads((t125 / "tier.json").read_text(encoding="utf-8"))
+        assert tier["weights"] in ("weights_i8.bin", "weights_f16.bin", "weights_f32.bin") and tier["tau"] == train["tau"], tier
+        assert (out125 / "06_weights/curved_torus/seed1337" / tier["weights"]).read_bytes()[:8] == b"X125MLP1"
+        assert (t125 / "removable.bin").stat().st_size == (t125 / "constant_mask.bin").stat().st_size == n_groups
+        assert len((t125 / "tree.csv").read_text(encoding="utf-8").strip().splitlines()) == 1 + 2 * n_groups - 1
+        assert len((out125 / "07_paths/speed_0/curved_torus/camera_paths.csv").read_text(encoding="utf-8").strip().splitlines()) == 1 + 8 * 240
+        # 125 with no 145 session trains the network itself (and makes no table)
+        alone = root / "s125_alone"
+        run_session("125", alone, "--sessions-dir", str(empty_sessions(root)))
+        sa = check_done_session("125", alone)
+        assert list(sa["stage_seconds"]) == ["poses", "groups", "labels", "train", "tree", "paths", "weights"], sa["stages"]
+        assert not (alone / "05_table").exists()
     with_temp(body)
 
 

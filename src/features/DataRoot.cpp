@@ -20,6 +20,7 @@ std::string_view FeatureOf(std::string_view idea) noexcept {
     if (idea == "61") return "47";
     if (idea == "160" || idea == "165") return "149";
     if (idea == "162") return "146"; // 162 reads 146's table
+    if (idea == "147") return "145"; // 147 draws 145's table with normal bins (one feature)
     if (idea == "62") return "56";
     if (idea == "81") return "75";
     return idea;

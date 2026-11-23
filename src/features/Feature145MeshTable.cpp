@@ -8,6 +8,7 @@
 // Keys: M = next mesh, T = switch 145 <-> 147. The camera path is the winner's 108 views of the current mesh.
 #include "nosp/features/SceneFeature.hpp"
 
+#include "nosp/features/DataRoot.hpp"
 #include "nosp/features/MeshBins147.hpp"
 #include "nosp/features/MeshTable145Data.hpp"
 #include "nosp/features/PlainPipeline.hpp"
@@ -67,6 +68,12 @@ public:
     const char* Id() const noexcept override { return "145"; }
     const char* Title() const noexcept override { return title_.c_str(); }
     const char* Summary() const noexcept override {
+        if (dataroot::ActiveFor("145")) {
+            return variant147_ ? "As 145, and inside each kept group the triangles whose normal bins face away from the camera are "
+                                 "skipped, tested on the CPU each frame. Press T to switch back to 145. Your mesh, your table."
+                               : "A 288-bucket table gives the groups to draw for the camera's direction and distance, and they go "
+                                 "to the GPU as one multi-draw. Press T to switch to 147. Your mesh, your table.";
+        }
         return variant147_
                    ? "As 145, and inside each kept group the triangles whose normal bins face away from the camera are skipped, "
                      "tested on the CPU each frame. Press M for the next mesh, T to switch back to 145."
@@ -128,8 +135,11 @@ public:
             Unload();
             return false;
         }
-        // DIAG: NOSP_MESH145_VARIANT=147 starts on 147 (the T key switches as before).
-        if (const char* startVariant = std::getenv("NOSP_MESH145_VARIANT"); startVariant != nullptr && std::strcmp(startVariant, "147") == 0) {
+        // DIAG: NOSP_MESH145_VARIANT=147 starts on 147 (the T key switches as before). A 147 session starts on 147.
+        const bool session = dataroot::ActiveFor("145");
+        const char* startVariant = std::getenv("NOSP_MESH145_VARIANT");
+        if ((startVariant != nullptr && std::strcmp(startVariant, "147") == 0) ||
+            (session && dataroot::ActiveSession().idea == "147")) {
             variant147_ = true;
             title_ = TitleText();
         }
@@ -141,7 +151,8 @@ public:
         std::printf("[NOSP] 145/147 extra memory: %.1f MB\n", static_cast<double>(ExtraMemoryBytes()) / kMiB);
 
         // The same-answers check, run on request (CPU only): NOSP_MESH145_SELFCHECK=1.
-        if (const char* flag = std::getenv("NOSP_MESH145_SELFCHECK"); flag != nullptr && flag[0] == '1') {
+        // (The recorded winners' answers exist for the nine tier meshes only, so a session has no such check.)
+        if (const char* flag = std::getenv("NOSP_MESH145_SELFCHECK"); flag != nullptr && flag[0] == '1' && !session) {
             std::string report;
             const bool same = CheckMeshTable145Answers(set_, report);
             std::printf("%s[NOSP] 145/147 same answers: %s\n", report.c_str(), same ? "PASS" : "DIFFER");
@@ -178,7 +189,7 @@ public:
 
     void Decide(const Camera3D& camera, float aspect) override {
         if (!loaded_) return;
-        if (IsKeyPressed(KEY_M) && !SelectMesh((mesh_ + 1) % set_.meshes.size())) return;
+        if (set_.meshes.size() > 1 && IsKeyPressed(KEY_M) && !SelectMesh((mesh_ + 1) % set_.meshes.size())) return;
         if (IsKeyPressed(KEY_T)) {
             variant147_ = !variant147_;
             title_ = TitleText();
@@ -263,9 +274,9 @@ public:
     }
 
     bool OwnScene() const noexcept override { return true; }
-    std::size_t OwnPathLength() const noexcept override { return loaded_ ? kViewCount145 : 0; }
+    std::size_t OwnPathLength() const noexcept override { return loaded_ ? set_.meshes[mesh_].views.size() : 0; }
     bool CameraAt(std::size_t frame, Camera3D& out) const noexcept override {
-        if (!loaded_ || frame >= kViewCount145) return false;
+        if (!loaded_ || frame >= set_.meshes[mesh_].views.size()) return false;
         out = set_.meshes[mesh_].views[frame];
         return true;
     }
