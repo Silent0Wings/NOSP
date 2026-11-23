@@ -60,7 +60,8 @@ The scene holds 10, 40 or 160 objects. Each object looks up its row for the sun'
 \end{figure}
 
 \subsection*{Model}
-No model is trained. Each mesh has one stored shadow table (\texttt{X169SUN1}): 16 x 16 octahedral cells of the sun direction in the mesh frame, with 6 x 6 sub-samples per cell and one cell of margin. The nine tables were filled on the GPU, untimed, and are pinned by hash. The tables come from idea 146/162's approach, refilled for a far sun. Shadow map: 4096 texels. Three seeded suns (seeds 1337, 2024 and 7). The tables are valid for a far sun over the scene, not for a near light.
+No model is trained. Each mesh has one stored shadow table (\texttt{X169SUN1}) of octahedral cells of the sun direction in the mesh frame (card below). The nine tables were filled on the GPU, untimed, and are pinned by hash. The tables come from idea 146/162's approach, refilled for a far sun. The tables are valid for a far sun over the scene, not for a near light.
+\nospspec{Stored shadow table of 169 (\texttt{X169SUN1})}{octahedral cells of the sun direction/16 x 16, sub-samples per cell/6 x 6, margin (cells)/1, shadow map (texels)/4096, seeded suns (seeds)/1337 and 2024 and 7}
 
 \subsection*{Test gate}
 \begin{figure}[H]\centering
@@ -89,8 +90,11 @@ Gate result: PASS 3 of 3 sizes (repeat full run, 2026-11-19, hardware record VAL
 \end{axis}\end{tikzpicture}
 \caption{169 shadow pass per frame at the worst sun. The winner t\_sun is the shortest bar at every size.}
 \end{figure}
-\begin{nospchart}[nosp ratio, height=4.4cm, xmin=0, xmax=1.0, enlarge x limits={upper, value=0.25}, xtick={0,0.2,0.4,0.6,0.8}]{median ratio to the baseline (below 1 is faster)}{vs draw all S10,vs draw all S40,vs tuned S10,vs tuned S40}{Median ratios of the earlier full PASS run (item 197) at 10 and 40 objects.}
-  \addplot[nosp better] coordinates {(0.7148,vs draw all S10) (0.7330,vs draw all S40) (0.5667,vs tuned S10) (0.5802,vs tuned S40)};
+\begin{nospchart}[nosp ratio, height=4.4cm, xmax=1.0, enlarge x limits={upper, value=0.25}, xtick={0,0.2,0.4,0.6,0.8}]{median ratio to the baseline (below 1 is faster)}{vs draw all S10,vs draw all S40,vs tuned S10,vs tuned S40}{Median ratios of the earlier full PASS run (item 197) at 10 and 40 objects.}
+  \nospratio{vs draw all S10}{0.7148}{nospWin}
+  \nospratio{vs draw all S40}{0.7330}{nospWin}
+  \nospratio{vs tuned S10}{0.5667}{nospWin}
+  \nospratio{vs tuned S40}{0.5802}{nospWin}
 \end{nospchart}
 \begin{table}[H]\centering\small
 \begin{tabular}{@{}lccc@{}}\toprule

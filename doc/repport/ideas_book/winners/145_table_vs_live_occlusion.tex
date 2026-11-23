@@ -110,16 +110,21 @@ A/A control (whole mesh, twice) & 9 & none & none & ratio 0.9998 to 1.0001 \\
 \bottomrule\end{tabularx}
 \caption{145 against its baselines. Percentages are of frame time; ``faster by 99 \%'' is recorded as a ratio of 0.0105 to 0.0097 of live cost.}
 \end{table}
-The CI upper ends against live are 0.0111, 0.0107 and 0.0103.
+
+\nospspec{CI upper ends against live (gate: below 1)}{T100k/0.0111, T250k/0.0107, T500k/0.0103}
 
 \subsection*{Limits and disclaimer}
 \begin{itemize}[nosep]
-  \item Holes: the table misses 0 to 1.3 visible groups per view (of 1372 to 6889 groups). The owner accepted them (decisions item 104); holes are not a pass or fail criterion (item 113).
+  \item Holes: the table misses a few visible groups per view (card below). The owner accepted them (decisions item 104); holes are not a pass or fail criterion (item 113).
   \item The live culler is a weak baseline: the whole mesh with back-face culling alone is also about 99 \% faster than it. The honest number is the table against the whole mesh: 15.5 to 28.6 \% faster.
   \item One isolated mesh per view, box occlusion queries (not a depth pyramid), one laptop with an RTX 3080.
   \item The every-frame network is slower than the whole mesh; only the table wins.
   \item Integrity was marked BROKEN at graduation: no model hash was recorded with the predictions. The owner overrode it as a bookkeeping gap (decisions items 115 and 116).
 \end{itemize}
+
+
+
+\nospspec{Holes of the table}{visible groups missed per view/0 to 1.3, groups per mesh/1372 to 6889}
 
 \subsection*{Cost}
 \begin{itemize}[nosep]

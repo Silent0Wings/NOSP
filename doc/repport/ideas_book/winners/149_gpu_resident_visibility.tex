@@ -64,7 +64,9 @@ The camera's position is checked on the host (zone test and cell lookup, counted
 \end{figure}
 
 \subsection*{Model}
-One small network per mesh and seed, trained on the GPU. Inputs: 15 geometric values per camera and part (computed by the same code in the shader), plus a learned per-part embedding of 8 values. Hidden layers: 24 and 16 units. Output: one visible-or-hidden logit per part. Training: 1024 random training poses per seed (96 in quick runs), pose seed 20261491, 12 epochs (20 in quick runs), 32 poses per step, learning rate 0.003, 10 \% held out. A wrongly hidden part costs four times more. The hide cut is set after training so that at most 1 \% of visible part-views are wrongly hidden on the training poses. Run time: FP32 compute shader, weights in a GPU buffer; no ONNX Runtime call.
+One small network per mesh and seed, trained on the GPU. Inputs: 15 geometric values per camera and part (computed by the same code in the shader), plus a learned per-part embedding of 8 values. Hidden layers: 24 and 16 units. Output: one visible-or-hidden logit per part. Training settings are in the card below. A wrongly hidden part costs four times more. The hide cut is set after training so that at most 1 \% of visible part-views are wrongly hidden on the training poses. Run time: FP32 compute shader, weights in a GPU buffer; no ONNX Runtime call.
+
+\nospspec{Training settings}{random training poses per seed/1024 (96 in quick runs), pose seed/20261491, epochs/12 (20 in quick runs), poses per step/32, learning rate/0.003, held out/10 \%}
 \begin{figure}[H]\centering
 \begin{tikzpicture}[node distance=5mm and 6mm]
   \node[nosp/data, text width=2.4cm] (p) {1024 training poses, labels from the tool's part ids};
@@ -99,6 +101,9 @@ Gate, as declared by the owner on 2026-11-18: the verdict is on the best of V1 t
   \addplot[nosp better] coordinates {(36.5,V3 T100k) (37.2,V3 T250k) (51.8,V3 T500k)};
   \addplot[nosp reported] coordinates {(15.8,V2 T100k) (29.9,V2 T250k) (44.8,V2 T500k)};
 \end{nospchart}
+\begin{nospchart}[nosp gain, xmin=0, height=5.9cm]{\% faster than the whole mesh}{Decisions T100k,Decisions T250k,Decisions T500k,Graduation T100k,Graduation T250k,Graduation T500k}{V2 in the two records: the decisions file (used in the table) and the graduation record.}
+  \addplot[nosp reported] coordinates {(15.8,Decisions T100k) (29.9,Decisions T250k) (44.8,Decisions T500k) (15.5,Graduation T100k) (29.9,Graduation T250k) (45.0,Graduation T500k)};
+\end{nospchart}
 \begin{nospchart}[nosp base=3.2cm, xmin=0]{camera speed in degrees per frame above which V3 is slower than the whole mesh (idea 163)}{T100k,T250k,T500k}{The speed limit of V3: below it V3 wins, above it the whole mesh is faster.}
   \addplot[nosp neutral] coordinates {(0.3,T100k) (0.7,T250k) (1.8,T500k)};
 \end{nospchart}
@@ -124,9 +129,9 @@ Holes: about 1 \% of visible parts (reported only).
 \subsection*{Limits and disclaimer}
 \begin{itemize}[nosep]
   \item The gain holds for a slow camera only; idea 163 measured where V3 stops winning (speed chart in the results).
-  \item The V2 figures differ slightly between records: the decisions file gives 15.8 / 29.9 / 44.8 \% and the graduation record gives 15.5 / 29.9 / 45.0 \%. The table uses the decisions file.
+  \item The V2 figures differ slightly between the decisions file and the graduation record (chart in the results). The table uses the decisions file.
   \item The verdict is on the best of four, chosen on the same data. The other three are shown beside it, so the choice is visible.
-  \item The 2026-11-18 middle-setting run was invalid (foreign load on the machine). Its output is kept; the record used for graduation is the 2026-11-19 run on a quiet machine, which gave the same numbers within about 1 \%.
+  \item The 2026-11-18 middle-setting run was invalid (foreign load on the machine). Its output is kept; the record used for graduation is the later run on a quiet machine (see Cost), which gave the same numbers within about 1 \%.
   \item The host zone test and cell lookup run on the CPU, inside the timed frame. Moving them to the GPU is the next step and is not done.
   \item Integrity was marked REVIEW: the flow does not write its view count into the verdict (108 views were used).
   \item Pre-check: on 80 seconds of indicative runs, only a stored list beats the whole mesh; the live culls cost more than the whole mesh on every tier.
@@ -137,8 +142,13 @@ Holes: about 1 \% of visible parts (reported only).
 \begin{itemize}[nosep]
   \item Middle timing setting, the graduation run: 2026-11-19, 08:19 to 09:49 (about 1 hour 30 minutes), on a quiet machine.
   \item Fast timing setting: 2026-11-18; wall time not recorded.
-  \item Training time: 54 networks (9 meshes, 3 seeds, 2 kinds), each 1.0 to 2.7 s on the RTX 3080 Laptop GPU (device cuda), 77.5 s in all; the training stage took 81.0 s (state.json, stages.train). The run-time limits were 30 minutes per network and 120 minutes in total (config).
+  \item Training time: on the RTX 3080 Laptop GPU (device cuda); counts and limits in the card and times in the chart below (state.json, stages.train; limits from config).
 \end{itemize}
+\nospspec{Training run}{networks/54, meshes/9, seeds/3, kinds/2, run-time limit per network/30 minutes, run-time limit in total/120 minutes}
+\begin{nospchart}[nosp base=3.4cm, xmin=0]{seconds}{Each network,All 54 networks,Training stage}{Training time on the GPU: the range of one network, the sum over the 54 networks, and the whole training stage.}
+  \nosprange{Each network}{1.0}{2.7}{nospPurple}
+  \addplot[nosp neutral] coordinates {(77.5,All 54 networks) (81.0,Training stage)};
+\end{nospchart}
 
 \subsection*{Sources}
 \begin{itemize}[nosep]
@@ -147,3 +157,4 @@ Holes: about 1 \% of visible parts (reported only).
   \src{winning_ideas/149_gpu_resident_visibility/configs/gpu_resident_visibility.json}{training block: 1024 poses, pose seed 20261491, hidden 24 and 16, embedding 8, 12 epochs (20 quick), learning rate 0.003, 32 poses per step, wrong-hidden weight 4.0, held fraction 0.1, at most 1 \% wrongly hidden; seeds 1337, 2024, 7; 64 frames}
   \src{.ignore/owner_decisions.md}{items 124 and 125 (GPU inference rule), 134 (fast result), 137 (reading), 141 and 142 (invalid middle run; V2 figures), 129 (best-of-four gate)}
 \end{itemize}
+

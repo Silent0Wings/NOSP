@@ -60,7 +60,8 @@ One frame of the owner's scene runs in two passes that share one GL context. Pas
 \end{figure}
 
 \subsection*{Model}
-No model is trained here. The sun tables are idea 169's nine files (pinned). The camera caches are idea 171's, which read idea 149's networks as they are. The shading is simple: diffuse light plus one shadow-map lookup, the same for every arm. The shadow map is 4096 texels; the camera pass is 1024 x 1024. The shadow bias is a constant of 0.0010 and was not tuned (see Limits).
+No model is trained here. The sun tables are idea 169's nine files (pinned). The camera caches are idea 171's, which read idea 149's networks as they are. The shading is simple: diffuse light plus one shadow-map lookup, the same for every arm. The shadow bias is a constant and was not tuned (see Limits).
+\nospspec{Shading settings of 175}{shadow map (texels)/4096, camera pass (pixels)/1024 x 1024, shadow bias (constant)/0.0010}
 
 \subsection*{Test gate}
 \begin{figure}[H]\centering
@@ -86,7 +87,7 @@ Gate result: PASS 2 of 2 combined arms (full run, 2026-11-20, hardware record VA
 \begin{nospchart}[nosp gain, xmin=0, height=3.2cm]{\% faster than idea 169's sun table alone (right)}{10 objects,40 objects,160 objects}{comb\_a against idea 169's sun table alone in the same frame (item 221's correction).}
   \addplot[nosp reported] coordinates {(14.7,10 objects) (15.1,40 objects) (11.8,160 objects)};
 \end{nospchart}
-\begin{nospchart}[nosp base, xmin=0, height=3.2cm]{frame time at 160 objects, microseconds (shorter is better)}{Plain,comb a,comb b}{Whole shaded frame at 160 objects.}
+\begin{nospchart}[nosp base, height=3.2cm]{frame time at 160 objects, microseconds (shorter is better)}{Plain,comb a,comb b}{Whole shaded frame at 160 objects.}
   \addplot[nosp neutral] coordinates {(6531,Plain) (4524,comb a) (4884,comb b)};
 \end{nospchart}
 \begin{table}[H]\centering\small
@@ -111,11 +112,19 @@ A/A control & aa\_abs\_error\_max 0.000356; half-width 0.000696 \\
 \bottomrule\end{tabular}
 \caption{175 figures, as recorded. The single-winner comparisons use item 221's correction.}
 \end{table}
-Reported, not criteria: wrongly hidden visible pixels 0.09\,\% (comb\_a) and 5.2\,\% (comb\_b, the stored tables of idea 168). The shadow maps are exact, and the camera's list does not change the sun's list: 1,356 off-screen casters are still drawn into the shadow map.
+Reported, not criteria: the share of wrongly hidden visible pixels (comb\_b uses the stored tables of idea 168).
+\begin{nospchart}[nosp base, height=2.6cm]{\% of visible pixels wrongly hidden}{comb a,comb b}{Wrongly hidden visible pixels, reported only.}
+  \addplot[nosp reported] coordinates {(0.09,comb a) (5.2,comb b)};
+\end{nospchart}
+The shadow maps are exact, and the camera's list does not change the sun's list: 1,356 off-screen casters are still drawn into the shadow map.
 
 \subsection*{Limits and disclaimer}
 \begin{itemize}
-  \item The shadow bias is a constant (0.0010) and is untuned. No tried value from 0.0005 to 0.004 gives a clean picture: self-shadowing covers about a quarter of the sun-facing pixels (about 24\,\% in the bias check), and the bias loses shadow on about 47\,\% of shadow pixels. The cause was not tested. The bias is the same for every arm, so it does not change which arm is faster, but the picture is not a finished renderer's.
+  \item The shadow bias is a constant (0.0010) and is untuned. No tried value gives a clean picture (the tried range is in the card below): self-shadowing covers about a quarter of the sun-facing pixels, and the bias loses shadow on part of the shadow pixels (chart below). The cause was not tested.
+\nospspec{Shadow bias check}{constant in the recorded runs/0.0010, lowest value tried/0.0005, highest value tried/0.004}
+\begin{nospchart}[nosp base, height=2.6cm]{\% of pixels (about)}{Sun-facing pixels self-shadowed,Shadow pixels lost to the bias}{Shadow bias check, about values.}
+  \addplot[nosp neutral] coordinates {(24,Sun-facing pixels self-shadowed) (47,Shadow pixels lost to the bias)};
+\end{nospchart} The bias is the same for every arm, so it does not change which arm is faster, but the picture is not a finished renderer's.
   \item The sun is fixed. The gate and the numbers are for one sun per seed.
   \item The shaded frame is a stand-in for a finished renderer: diffuse light and one shadow lookup.
   \item comb\_b's stored tables hide 5.2\,\% of visible pixels. comb\_a hides 0.09\,\%. Both are reported.
@@ -123,7 +132,11 @@ Reported, not criteria: wrongly hidden visible pixels 0.09\,\% (comb\_a) and 5.2
 \end{itemize}
 
 \subsection*{Cost}
-Time to run: full run 50.8 minutes (81 runs), against a written estimate of 75 minutes (item 219). The quick run was a check and is not a result. Time to train: none.
+Time to run: full run of 81 runs, against a written estimate (item 219).
+\begin{nospchart}[nosp base, height=2.6cm]{minutes}{Full run,Written estimate}{Time of the full run against the written estimate.}
+  \addplot[nosp neutral] coordinates {(50.8,Full run) (75,Written estimate)};
+\end{nospchart}
+The quick run was a check and is not a result. Time to train: none.
 
 \subsection*{Sources}
 \begin{itemize}[nosep]

@@ -56,9 +56,13 @@ For each view, the classifier gives one score to each candidate root cell. The t
 \end{figure}
 
 \subsection*{Model}
-Model family: one hidden layer of 40 units (\texttt{configs/classifier.json}). It has 8353 parameters. Training: learning rate 0.001, 32 views per batch, 60 epochs in the full run. The device is \notrecorded{}. Epochs are fixed, and no validation view is read.
+Model family: one hidden layer of 40 units (\texttt{configs/classifier.json}). The training settings are in the card below. The device is \notrecorded{}. Epochs are fixed, and no validation view is read.
 
-Training data: 1080 directions per distance shell (six shells, 0.4 to 8), on the bunny. The gate views are new directions, chosen from the pose geometry only. Two training splits were used, each with seeds 1337, 7 and 42: a cap split (the test is the cap of directions above $y = 0.7$, 972 held-out views) and an interleaved split (648 held-out views, reported only).
+\nospspec{Model and training settings}{hidden units/40, parameters/8353, learning rate/0.001, views per batch/32, epochs in the full run/60}
+
+Training data: on the bunny, as in the card below. The gate views are new directions, chosen from the pose geometry only. Two training splits were used: a cap split (the test is the cap of directions above $y = 0.7$) and an interleaved split (reported only).
+
+\nospspec{Training data and splits}{directions per distance shell/1080, distance shells/6, shell distances/0.4 to 8, seeds of each split/1337 and 7 and 42, cap split held-out views/972, interleaved split held-out views/648}
 
 \begin{figure}[H]\centering
 \begin{tikzpicture}[node distance=6mm and 8mm]
@@ -103,8 +107,14 @@ Gate, as recorded (confirmed by the owner on 2026-11-06, before any full run): f
 
 \subsection*{Results against the baselines}
 \begin{nospchart}[nosp ratio, height=7.4cm, xmin=0.97, xmax=1.005, xtick={0.97,0.98,0.99}]{cost ratio to the SAH tree (left of 1 is cheaper)}{Seed 1337,Seed 7,Seed 42,Best constant cell,Per-view oracle,Interleaved 1337,Interleaved 7,Interleaved 42}{Idea 56 against the SAH tree on unseen directions, counted cost. Green: the gated classifier per seed (972 views). Grey: reported only (best fixed cell, oracle, and the interleaved split with 648 views).}
-  \addplot[nosp better] coordinates {(0.99459,Seed 1337) (0.99641,Seed 7) (0.99773,Seed 42)};
-  \addplot[nosp reported] coordinates {(0.99958,Best constant cell) (0.98644,Per-view oracle) (0.98916,Interleaved 1337) (0.98937,Interleaved 7) (0.98919,Interleaved 42)};
+  \nospratio{Seed 1337}{0.99459}{nospWin}
+  \nospratio{Seed 7}{0.99641}{nospWin}
+  \nospratio{Seed 42}{0.99773}{nospWin}
+  \nospratio{Best constant cell}{0.99958}{nospWin}
+  \nospratio{Per-view oracle}{0.98644}{nospWin}
+  \nospratio{Interleaved 1337}{0.98916}{nospWin}
+  \nospratio{Interleaved 7}{0.98937}{nospWin}
+  \nospratio{Interleaved 42}{0.98919}{nospWin}
 \end{nospchart}
 \begin{table}[H]\centering\small
 \begin{tabularx}{\linewidth}{@{}XXXXX@{}}\toprule
@@ -124,7 +134,11 @@ In plain terms: the classifier beats SAH by a small margin, and the best fixed p
 
 \subsection*{Limits and disclaimer}
 \begin{itemize}[nosep]
-  \item It wins on counted cost only. Idea 58 timed the same trees on the clock, with 20 warm-up and 50 timed repeats per view. The result was FAIL 0 of 3 seeds (wall-clock ratios 0.99427 to 1.00458). The owner's record says even a perfect picker would gain only about 1.4 \% (\texttt{owner\_decisions.md}, lines 396 and 225). So no measured speed-up was found.
+  \item It wins on counted cost only. Idea 58 timed the same trees on the clock (settings and ratios below) and found FAIL 0 of 3 seeds. The owner's record says even a perfect picker would gain only about 1.4 \% (\texttt{owner\_decisions.md}). So no measured speed-up was found.
+\nospspec{Idea 58 timing settings}{warm-up repeats per view/20, timed repeats per view/50, seeds passed/0 of 3}
+\begin{nospchart}[nosp ratio, height=2.6cm, xmin=0.99, xmax=1.01, xtick={0.99,1.0,1.01}]{wall-clock ratio to the SAH tree (above 1 is slower)}{Idea 58 wall-clock ratio}{Idea 58 wall-clock ratios of the three seeds against the SAH tree (FAIL).}
+  \nosprange{Idea 58 wall-clock ratio}{0.99427}{1.00458}{nospPurple}
+\end{nospchart}
   \item The re-run on fresh ray grids (idea 62) also passed, so the margin is not a leak of the labels. But on the label grid the gain is smaller than the label noise that re-jittering the rays produces (idea 56 review, 2026-11-07).
   \item A fixed plane clears the SAH criteria almost as well. That is why the gate adds the third criterion against the best constant cell.
   \item One mesh (the bunny). The cap directions are new directions in the same region of the mesh, not an independent test.
@@ -136,7 +150,7 @@ In plain terms: the classifier beats SAH by a small margin, and the best fixed p
 \nosppie{Where the 340 s of the full run went (recorded stage times, seconds).}{249.6/new dataset, 44.8/training six models, 40.6/scoring, 4.5/parity}
 \begin{itemize}[nosep]
   \item Full run: about 340 seconds in total (stage split in the pie).
-  \item Training: 44.8 s for six classifiers on the recorded machine (AMD Ryzen 9 5900HS laptop).
+  \item Training: six classifiers on the recorded machine (AMD Ryzen 9 5900HS laptop); the time is in the pie above.
   \item No estimate against real time is recorded for the classifier in the runtime path.
 \end{itemize}
 

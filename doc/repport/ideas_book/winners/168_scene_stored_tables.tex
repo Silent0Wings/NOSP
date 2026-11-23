@@ -59,7 +59,8 @@ The scene holds 10, 40 or 160 objects of nine meshes. For each object that survi
 \end{figure}
 
 \subsection*{Model}
-No model is trained. The stored table is idea 145's table: 288 keys (96 cube cells of the view direction in the object's frame, times 3 distance bands), one table per mesh and seed, 27 tables in all (9 meshes, 3 seeds). The t147 arm adds idea 147's normal bins inside each kept group (6 bins; open parts always drawn). Fill time: \notrecorded.
+No model is trained. The stored table is idea 145's table, one table per mesh and seed (card below). The t147 arm adds idea 147's normal bins inside each kept group (open parts always drawn). Fill time: \notrecorded.
+\nospspec{Stored tables of 168}{keys per table/288, cube cells of the view direction in the object's frame/96, distance bands/3, tables in all/27, meshes/9, seeds/3, normal bins of the t147 arm/6}
 
 \subsection*{Test gate}
 \begin{figure}[H]\centering
@@ -116,13 +117,27 @@ A/A control (frustum twin) & aa\_abs\_error\_max 0.000245; half-width 0.0018 \\
 \begin{nospchart}[nosp base=3.2cm, xmin=0, enlarge x limits={upper, value=0.14}]{\% of screen pixels wrongly hidden (all of them the tables' own hides)}{10 objects,40 objects,160 objects}{Wrongly hidden pixels on screen, reported, not a criterion.}
   \addplot[nosp reported] coordinates {(5.2,10 objects) (4.1,40 objects) (1.7,160 objects)};
 \end{nospchart}
-Reported, not criteria: wrongly hidden groups 2.1 to 3.1\,\%; lookups beyond the last distance band 0.1, 7.9 and 52 per frame. Idea 171's caches were faster than t145 at 160 objects in their own run (945 to 960 us against 1,216 us; idea 171's run, not this one).
+Reported, not criteria: wrongly hidden groups, lookups beyond the last distance band, and idea 171's caches against t145 at 160 objects (idea 171's own run, not this one).
+\begin{nospchart}[nosp base=3.2cm, xmin=0, enlarge x limits={upper, value=0.14}]{lookups beyond the last distance band per frame}{10 objects,40 objects,160 objects}{Lookups beyond the last distance band, reported, not a criterion.}
+  \addplot[nosp reported] coordinates {(0.1,10 objects) (7.9,40 objects) (52,160 objects)};
+\end{nospchart}
+\begin{nospchart}[nosp base=2.4cm]{\% of groups wrongly hidden, range over the sizes}{Wrongly hidden groups}{Wrongly hidden groups, reported, not a criterion.}
+  \nosprange{Wrongly hidden groups}{2.1}{3.1}{nospPurple}
+\end{nospchart}
+\begin{nospchart}[nosp base=2.8cm]{microseconds per frame at 160 objects}{Idea 171 caches,t145 this run}{Idea 171's caches against t145 at 160 objects (idea 171's own run, not this one).}
+  \nosprange{Idea 171 caches}{945}{960}{nospPurple}
+  \addplot[nosp better] coordinates {(1216,t145 this run)};
+\end{nospchart}
 
 \subsection*{Limits and disclaimer}
 \begin{itemize}
   \item The winner is the t145 arm only. The t147 arm is a recorded fail: its bin test runs on the host for each kept object and costs more than it saves. Winner 147 on one object is not affected.
-  \item Item 185 gives t147 as ``62\,\% to 99\,\% slower''. The frame times in the same entry give 62\,\% to 114\,\% slower at the three sizes. The decisions file is the record, so the 62 to 99\,\% range is quoted here; the difference is noted.
-  \item The tables were filled for other views. So the on-screen hides (5.2\,\% of pixels at 10 objects) are the tables' own, and they are larger than the caches of idea 171 (0.1 to 0.4\,\%).
+  \item Item 185 gives t147 as slower by one range, while the frame times in the same entry give a wider one at the three sizes (chart). The decisions file is the record, so its range is quoted; the difference is noted.
+\begin{nospchart}[nosp base=3.2cm]{\% slower than the baselines}{Item 185 as written,Frame times in the same entry}{t147 slower than the baselines, two readings.}
+  \nosprange{Item 185 as written}{62}{99}{nospFail}
+  \nosprange{Frame times in the same entry}{62}{114}{nospFail}
+\end{nospchart}
+  \item The tables were filled for other views. So the on-screen hides (chart in the results) are the tables' own, and they are larger than the caches of idea 171, whose hides are 0.1 to 0.4\,\% of pixels.
   \item The result holds for the walk-through mix. Slow, fast and in-place paths are reported in the summary.
   \item Frame time includes the host's lookup and decision. Shading is not in the scene tool.
 \end{itemize}
