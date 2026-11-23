@@ -6,7 +6,7 @@
 
 \paragraph{Ancestry.} Main line, from the root: 79 (view culled imposter buckets) $\to$ 100 (occlusion node pruning) $\to$ 123 (occlusion gpu driven culling) $\to$ this idea. Parents (it merges several lines): 123 (occlusion gpu driven culling), \textbf{125} (occlusion live cache rebuilt, \textbf{winner}), \textbf{145} (table vs live occlusion, \textbf{winner}); the line above follows the first. \textit{(from \texttt{doc/ideas/lineage.json})}
 
-\starsummary{Live GPU culls (frustum, back-face, depth pyramid) cost more than just drawing the whole mesh on every size tier in the first 80-second pre-check; only a stored visible list beat the whole mesh. Ideas 125 and 145 won by caching a network's answers, but not with everything kept on the GPU.}{Make the whole frame time, host decision included, lower than both the live GPU culls and the whole-mesh draw on every tier, with the upper end of the 95 \% CI below 1 against each. The best of four variants is judged per tier.}{A small network runs in a GPU compute shader and its answer stays on the GPU, feeding an indirect draw. The host only does a zone test and cell lookup. The best variant, V3, keeps a table of answers and calls the network only on a table miss.}{On 9 meshes, 108 views each and 3 seeds (worst seed), V3 is 82.9 / 68.7 / 67.3 \% faster than the live culls and 36.5 / 37.2 / 51.8 \% faster than the whole mesh at T100k / T250k / T500k. The gain holds for a slow camera: above about 0.3, 0.7 and 1.8 degrees per frame V3 is slower than the whole mesh.}
+\starsummary{Live GPU culls (frustum, back-face, depth pyramid) cost more than just drawing the whole mesh on every size tier in the first 80-second pre-check; only a stored visible list beat the whole mesh. Ideas 125 and 145 won by caching a network's answers, but not with everything kept on the GPU.}{Make the whole frame time, host decision included, lower than both the live GPU culls and the whole-mesh draw on every tier, with the upper end of the 95 \% CI below 1 against each. The best of four variants is judged per tier.}{A small network runs in a GPU compute shader and its answer stays on the GPU, feeding an indirect draw. The host only does a zone test and cell lookup. The best variant, V3, keeps a table of answers and calls the network only on a table miss.}{V3 is faster than both the live culls and the whole mesh on all three tiers, most on the largest mesh, but only for a slow camera: above a small speed it is slower than the whole mesh (charts in the results).}
 
 \begin{winnercard}
   \cardrow{Objective}{Whole frame time per view: the longer of GPU time and host submit time, plus the host decision time (rule of idea 145). Lower is better.}
@@ -81,6 +81,16 @@ One small network per mesh and seed, trained on the GPU. Inputs: 15 geometric va
 Gate, as declared by the owner on 2026-11-18: the verdict is on the best of V1 to V4 per tier (the lowest worst-seed median ratio against the live culls). Its whole frame time, with every cost counted (host decision included), must be below both the three live GPU culls and the whole-mesh draw, with the CI upper end below 1 against each.
 
 \subsection*{Results against the baselines}
+\begin{nospchart}[nosp gain, xmin=0, height=3.2cm]{\% faster than the live GPU culls}{T100k,T250k,T500k}{V3 against the live culls (baseline), 9 meshes, 108 views, worst of 3 seeds.}
+  \addplot[nosp better] coordinates {(82.9,T100k) (68.7,T250k) (67.3,T500k)};
+\end{nospchart}
+\begin{nospchart}[nosp gain, xmin=0, height=5.9cm]{\% faster than the whole mesh}{V3 T100k,V3 T250k,V3 T500k,V2 T100k,V2 T250k,V2 T500k}{V3 (green, gated) and V2 (grey, reported) against the whole mesh. V1 and V4 are slower than the whole mesh and are not drawn.}
+  \addplot[nosp better] coordinates {(36.5,V3 T100k) (37.2,V3 T250k) (51.8,V3 T500k)};
+  \addplot[nosp reported] coordinates {(15.8,V2 T100k) (29.9,V2 T250k) (44.8,V2 T500k)};
+\end{nospchart}
+\begin{nospchart}[nosp base=3.2cm, xmin=0]{camera speed in degrees per frame above which V3 is slower than the whole mesh (idea 163)}{T100k,T250k,T500k}{The speed limit of V3: below it V3 wins, above it the whole mesh is faster.}
+  \addplot[nosp neutral] coordinates {(0.3,T100k) (0.7,T250k) (1.8,T500k)};
+\end{nospchart}
 \begin{table}[H]\centering\small
 \begin{tabularx}{\linewidth}{@{}lXlXX@{}}\toprule
 Arm & Meshes & Training & Inference & Result \\\midrule
@@ -94,11 +104,15 @@ A/A control (live culls, twice) & 9 & none & none & pooled ratio 0.9997 to 1.000
 \bottomrule\end{tabularx}
 \caption{149 against its baselines, middle timing setting (256 frames per sample). Percentages are of frame time.}
 \end{table}
-The fast timing setting of 2026-11-18 (64 frames per sample) gave V3 36.8 / 37.1 / 51.6 \% faster than the whole mesh; the two settings agree within about 1 \%. Holes: about 1 \% of visible parts (reported only).
+\begin{nospchart}[nosp gain, xmin=0, height=5.9cm]{\% faster than the whole mesh}{Middle T100k,Middle T250k,Middle T500k,Fast T100k,Fast T250k,Fast T500k}{V3 under the two timing settings: the middle setting (256 frames per sample, green) and the fast setting of 2026-11-18 (64 frames per sample, grey). They agree within about 1 \%.}
+  \addplot[nosp better] coordinates {(36.5,Middle T100k) (37.2,Middle T250k) (51.8,Middle T500k)};
+  \addplot[nosp reported] coordinates {(36.8,Fast T100k) (37.1,Fast T250k) (51.6,Fast T500k)};
+\end{nospchart}
+Holes: about 1 \% of visible parts (reported only).
 
 \subsection*{Limits and disclaimer}
 \begin{itemize}[nosep]
-  \item The gain holds for a slow camera. Idea 163 measured where V3 stops winning: above about 0.3, 0.7 and 1.8 degrees per frame at the three mesh sizes, V3 is slower than the whole mesh.
+  \item The gain holds for a slow camera only; idea 163 measured where V3 stops winning (speed chart in the results).
   \item The V2 figures differ slightly between records: the decisions file gives 15.8 / 29.9 / 44.8 \% and the graduation record gives 15.5 / 29.9 / 45.0 \%. The table uses the decisions file.
   \item The verdict is on the best of four, chosen on the same data. The other three are shown beside it, so the choice is visible.
   \item The 2026-11-18 middle-setting run was invalid (foreign load on the machine). Its output is kept; the record used for graduation is the 2026-11-19 run on a quiet machine, which gave the same numbers within about 1 \%.

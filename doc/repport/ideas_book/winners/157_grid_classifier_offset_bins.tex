@@ -6,7 +6,7 @@
 
 \paragraph{Ancestry.} Main line, from the root: 16 (view conditioned parameter predictor) $\to$ 130 (view param grid classifier) $\to$ this idea. \textit{(from \texttt{doc/ideas/lineage.json})}
 
-\starsummary{Each view rebuild of the tree needs a split plane, and the standard search for it costs time. Idea 130's grid classifier chose the plane from a grid; this idea gives the offset as 21 by 25 bins.}{Make the split cost no higher than AA-SAH and than the PCA family on every seed, with the upper ends of both 95 \% ranges below 1, and the decision under 100 \,$\mu$s on average (p99 under 20 \,$\mu$s).}{A small network scores 21 normals and 21 by 25 offset bins from 30 features built natively from the camera pose. The best normal and bin are decoded into a split plane that the CPU tree builder uses once per view rebuild.}{On the bunny, worst of 3 seeds, the split costs 0.9 \% less than AA-SAH (CI upper 0.9934) and 3.9 \% less than PCA (CI upper 0.9632). The decision takes 1.27 to 1.51 \,$\mu$s on average. The gain is counted split cost, not frame time, and only one mesh was tested.}
+\starsummary{Each view rebuild of the tree needs a split plane, and the standard search for it costs time. Idea 130's grid classifier chose the plane from a grid; this idea gives the offset as 21 by 25 bins.}{Make the split cost no higher than AA-SAH and than the PCA family on every seed, with the upper ends of both 95 \% ranges below 1, and the decision under 100 \,$\mu$s on average (p99 under 20 \,$\mu$s).}{A small network scores 21 normals and 21 by 25 offset bins from 30 features built natively from the camera pose. The best normal and bin are decoded into a split plane that the CPU tree builder uses once per view rebuild.}{On the bunny, worst of 3 seeds, the split costs a little less than both AA-SAH and PCA and the decision is far under its time limit (chart in the results); the gain is counted split cost, not frame time, on one mesh.}
 
 \begin{winnercard}
   \cardrow{Objective}{Split cost of the tree for each view: lower than AA-SAH and the PCA family, with a fast decision.}
@@ -80,6 +80,9 @@ A two-layer network, 128 units each, with SiLU activations. Two heads: a 21-way 
 Gate, as recorded: the network's split cost must be at most the cost of AA-SAH and of PCA on each seed (pooled cost ratio at most 1), the upper ends of both 95 \% ranges below 1, and the decision time below the limits above.
 
 \subsection*{Results against the baselines}
+\begin{nospchart}[nosp gain, height=2.8cm, xmin=0]{\% lower split cost than the baseline (right) or higher (left)}{AA-SAH,PCA}{157 against AA-SAH and against the PCA family, bunny, held-out views, worst of 3 seeds.}
+  \addplot[nosp better] coordinates {(0.9,AA-SAH) (3.9,PCA)};
+\end{nospchart}
 \begin{table}[H]\centering\small
 \begin{tabularx}{\linewidth}{@{}lXlXX@{}}\toprule
 Arm & Meshes & Training & Inference & Result \\\midrule

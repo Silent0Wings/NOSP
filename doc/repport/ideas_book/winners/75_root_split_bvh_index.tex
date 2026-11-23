@@ -6,7 +6,7 @@
 
 \paragraph{Ancestry.} A root idea (no parent). \textit{(from \texttt{doc/ideas/lineage.json})}
 
-\starsummary{The default SAH tree is the usual choice, and plain bvh-index already beats it on most meshes, but one tree is used for every view.}{On every mesh measured (at least 8), on unseen cap directions: pooled cost / default SAH $<1$ with the CI upper end $<1$, and cost below more than half of the panel members.}{Two bvh-index subtrees are built on either side of each of 153 axis planes and joined under a root. A nearest-neighbour lookup, tuned on training views, picks one root per view; a rejected pick falls back to the plain bvh-index tree.}{On 9 meshes the gated tree costs 0.845 to 0.985 of SAH (about 1.5 to 15.5 \% less), CI upper ends 0.849 to 0.989; against plain bvh-index it costs 0.2 to 7.2 \% less. PASS 9 of 9. Cost is counted, not timed; the lookup, the 153 prebuilt trees and their memory are not charged, and much of the gain comes from bvh-index itself.}
+\starsummary{The default SAH tree is the usual choice, and plain bvh-index already beats it on most meshes, but one tree is used for every view.}{On every mesh measured (at least 8), on unseen cap directions: pooled cost / default SAH $<1$ with the CI upper end $<1$, and cost below more than half of the panel members.}{Two bvh-index subtrees are built on either side of each of 153 axis planes and joined under a root. A nearest-neighbour lookup, tuned on training views, picks one root per view; a rejected pick falls back to the plain bvh-index tree.}{On all nine meshes the gated tree costs less than both the default SAH tree and plain bvh-index on unseen directions, with the biggest gain on the Sponza mesh and the smallest on the elongated diagonal; cost is counted, not timed, and the lookup and the 153 prebuilt trees are not charged (charts in the results).}
 
 \begin{winnercard}
   \cardrow{Objective}{Counted search cost per view of the joined tree the lookup picks, compared with the default SAH tree. Lower is better.}
@@ -104,7 +104,12 @@ Gate, as recorded (declared by the owner on 2026-11-09, round 15, before any cod
 
 \subsection*{Results against the baselines}
 Per mesh, on the cap directions. The gated arm is compared with the default SAH tree and with plain bvh-index on the same views. Cost is counted, not timed.
-
+\begin{nospchart}[nosp ratio, height=8.2cm, xmin=0.8, xmax=1.05, xtick={0.8,0.85,0.9,0.95}]{cost ratio to the default SAH tree (left of 1 is cheaper)}{high depth,elongated diag,ellipsoid,torus,suzane 1,bunny,dragon res4,dragon res3,sponza}{Idea 75 gated tree against the default SAH tree, counted cost, cap directions, nine meshes (all PASS).}
+  \addplot[nosp better] coordinates {(0.944,high depth) (0.985,elongated diag) (0.981,ellipsoid) (0.953,torus) (0.944,suzane 1) (0.974,bunny) (0.967,dragon res4) (0.976,dragon res3) (0.845,sponza)};
+\end{nospchart}
+\begin{nospchart}[nosp ratio, height=8.2cm, xmin=0.9, xmax=1.03, xtick={0.9,0.95}]{cost ratio to plain bvh-index (left of 1 is cheaper)}{high depth,elongated diag,ellipsoid,torus,suzane 1,bunny,dragon res4,dragon res3,sponza}{Idea 75 gated tree against plain bvh-index on the same views: the idea's own gain, smaller than the gain over SAH.}
+  \addplot[nosp better] coordinates {(0.928,high depth) (0.997,elongated diag) (0.984,ellipsoid) (0.998,torus) (0.982,suzane 1) (0.981,bunny) (0.980,dragon res4) (0.988,dragon res3) (0.957,sponza)};
+\end{nospchart}
 \begin{table}[H]\centering\small
 \begin{tabularx}{\linewidth}{@{}XXXXXX@{}}\toprule
 Mesh (triangles) & Gated vs SAH & CI upper & Plain bvh-index vs SAH & Gated vs plain bvh-index & Panel beaten, result \\\midrule
@@ -121,7 +126,7 @@ crytek sponza (262000) & 0.845 & 0.849 & 0.883 & 0.957 & 7 of 8: PASS \\
 \caption{Idea 75 against its baselines, nine meshes. Verdict: PASS 9 of 9.}
 \end{table}
 
-In plain terms: the gated tree costs between about 1.5 and 15.5 \% less than the default SAH tree, depending on the mesh. Against plain bvh-index on the same views it costs between about 0.2 and 7.2 \% less.
+In plain terms: the gated tree costs less than SAH and than plain bvh-index on every mesh, and the gain over SAH is larger than the gain over plain bvh-index.
 
 \subsection*{Limits and disclaimer}
 \begin{itemize}[nosep]
@@ -137,8 +142,9 @@ In plain terms: the gated tree costs between about 1.5 and 15.5 \% less than the
 \end{itemize}
 
 \subsection*{Cost}
+\nosppie{Where the 145 s of the full run went (recorded stage times, seconds).}{2.3/build, 121.0/measurement across nine meshes, 21.6/scoring}
 \begin{itemize}[nosep]
-  \item Recorded stage times: about 145 seconds in total (build 2.3 s, measurement 121.0 s across nine meshes, scoring 21.6 s).
+  \item Recorded stage times: about 145 seconds in total (split in the pie).
   \item Per-mesh measurement times ranged from 6.3 s (elongated diagonal) to 17.1 s (dragon res3).
   \item No training. No estimate against real time is recorded.
 \end{itemize}

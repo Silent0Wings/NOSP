@@ -6,7 +6,7 @@
 
 \paragraph{Ancestry.} Main line, from the root: 79 (view culled imposter buckets) $\to$ 87 (gpu draw culled buckets) $\to$ 92 (gpu draw batched) $\to$ 93 (pooled gpu draw) $\to$ 95 (occlusion mesh size tiers) $\to$ 96 (occlusion size tiers all meshes) $\to$ 121 (occlusion cell mask one mesh) $\to$ \textbf{147} (one mesh table normal bins, \textbf{winner}) $\to$ this idea. Parents (it merges several lines): \textbf{147} (one mesh table normal bins, \textbf{winner}), \textbf{145} (table vs live occlusion, \textbf{winner}); the line above follows the first. Also builds on: 173 (scene table gpu bins), \textbf{168} (scene stored tables, \textbf{winner}). \textit{(from \texttt{doc/ideas/lineage.json})}
 
-\starsummary{In a scene of many objects, winner 147's normal-bin test ran on the processor for every kept object and lost. Idea 173 measured that moving it off the processor could gain about 10 \% over the stored table alone.}{Make the whole frame faster than per-object frustum culling and than drawing everything at 10, 40 and 160 objects, with the record upload and host work counted.}{Each kept object reads its stored row. One GPU compute pass then tests every bin of every listed group and writes one draw command per entry, and each object is drawn with one indirect multi-draw. Nothing is read back.}{On 9 meshes, 3 seeds (worst seed), it is 10 / 22 / 24 \% faster than per-object frustum culling and 41 / 57 / 71 \% faster than drawing everything at 10 / 40 / 160 objects. Against winner 168's table alone it is 12 \% slower at 10 objects, level at 40 and 4.8 \% faster at 160, so the win is conditional.}
+\starsummary{In a scene of many objects, winner 147's normal-bin test ran on the processor for every kept object and lost. Idea 173 measured that moving it off the processor could gain about 10 \% over the stored table alone.}{Make the whole frame faster than per-object frustum culling and than drawing everything at 10, 40 and 160 objects, with the record upload and host work counted.}{Each kept object reads its stored row. One GPU compute pass then tests every bin of every listed group and writes one draw command per entry, and each object is drawn with one indirect multi-draw. Nothing is read back.}{It beats per-object frustum culling and drawing everything at every size, and the gain grows with the scene, but against winner 168's table alone it loses at 10 objects and wins only at 160, so the win is conditional (charts in the results).}
 
 \begin{winnercard}
   \cardrow{Objective}{Whole frame time of the scene, with the host decision and the record upload inside; lower is better.}
@@ -66,6 +66,12 @@ No model is trained, and no network is used. The pass is a GPU compute shader wi
 
 \subsection*{Results against the baselines}
 Gate result: PASS 3 of 3 (full run, 2026-11-20, hardware record VALID). The control holds at every size (item 203). Against each baseline:
+\begin{nospchart}[nosp gain, xmin=0, height=5.6cm]{\% faster than the baseline (right)}{Frustum 10,Frustum 40,Frustum 160,Draw all 10,Draw all 40,Draw all 160}{174 against per-object frustum culling and against drawing everything at 10, 40 and 160 objects. Worst of 3 seeds.}
+  \addplot[nosp better] coordinates {(10,Frustum 10) (22,Frustum 40) (24,Frustum 160) (41,Draw all 10) (57,Draw all 40) (71,Draw all 160)};
+\end{nospchart}
+\begin{nospchart}[nosp gain, height=3.2cm]{\% faster than winner 168's table alone (right) or slower (left)}{10 objects,40 objects,160 objects}{Against winner 168's stored table alone, reported beside the gate: the pass pays only in the largest scene (at 40 objects the gain is not certain).}
+  \addplot[nosp reported] coordinates {(-12,10 objects) (1.4,40 objects) (4.8,160 objects)};
+\end{nospchart}
 \begin{table}[H]\centering\small
 \begin{tabular}{@{}p{4.4cm}p{3.6cm}p{3.6cm}p{3.6cm}@{}}\toprule
 Comparison & 10 objects & 40 objects & 160 objects \\\midrule

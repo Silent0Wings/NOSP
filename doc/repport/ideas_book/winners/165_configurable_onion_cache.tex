@@ -6,7 +6,7 @@
 
 \paragraph{Ancestry.} Main line, from the root: 79 (view culled imposter buckets) $\to$ 100 (occlusion node pruning) $\to$ 123 (occlusion gpu driven culling) $\to$ \textbf{149} (gpu resident visibility, \textbf{winner}) $\to$ \textbf{160} (gpu visibility onion cache, \textbf{winner}) $\to$ this idea. Also builds on: \textbf{149} (gpu resident visibility, \textbf{winner}). \textit{(from \texttt{doc/ideas/lineage.json})}
 
-\starsummary{Idea 160's onion cache used one stored anchor and a fixed 2-degree zone. Nothing said whether other settings would do better, and the tuning must not use the test views.}{Beat winner 160's V2 setting and the whole-mesh draw on every tier (median and CI upper of the ratio below 1 against each), with the setting tuned on views kept apart from the held-out test views and frozen before test timing.}{Stored network answers sit in a ring of K anchors. A view inside an anchor's zone reuses the stored list; otherwise the network runs on the GPU and its answer is stored. The tuned setting is K = 4, a 4-degree zone, linear search, ring store.}{On 9 meshes, 108 views each and 3 seeds (worst seed), it is 31.1 / 14.7 / 12.1 \% faster than 160's V2 and 42.0 / 40.3 / 51.7 \% faster than the whole mesh at T100k / T250k / T500k. The hardware record is INVALID (one load sample at 8.5 \% against an 8 \% limit), and the gain is for a slow camera.}
+\starsummary{Idea 160's onion cache used one stored anchor and a fixed 2-degree zone. Nothing said whether other settings would do better, and the tuning must not use the test views.}{Beat winner 160's V2 setting and the whole-mesh draw on every tier (median and CI upper of the ratio below 1 against each), with the setting tuned on views kept apart from the held-out test views and frozen before test timing.}{Stored network answers sit in a ring of K anchors. A view inside an anchor's zone reuses the stored list; otherwise the network runs on the GPU and its answer is stored. The tuned setting is K = 4, a 4-degree zone, linear search, ring store.}{It is faster than 160's V2 and than the whole mesh on all three tiers (charts in the results), but the hardware record is INVALID (one load sample just over its limit) and the gain is for a slow camera.}
 
 \begin{winnercard}
   \cardrow{Objective}{Whole frame time per view, host zone test included. Lower is better.}
@@ -75,6 +75,17 @@ No model is trained here. The networks are idea 149's trained networks, read as 
 
 \subsection*{Results against the baselines}
 Gate result: PASS 3 of 3 tiers (full run, 2026-11-19). The hardware record is INVALID (see Limits).
+\begin{nospchart}[nosp gain, xmin=0, height=5.9cm]{\% faster than winner 160's V2 setting}{View T100k,View T250k,View T500k,Tour T100k,Tour T250k,Tour T500k}{The tuned onion against 160's V2. Green: per-view protocol (gated). Grey: tour protocol (reported). 9 meshes, 108 views, worst of 3 seeds.}
+  \addplot[nosp better] coordinates {(31.1,View T100k) (14.7,View T250k) (12.1,View T500k)};
+  \addplot[nosp reported] coordinates {(35.8,Tour T100k) (17.8,Tour T250k) (13.6,Tour T500k)};
+\end{nospchart}
+\begin{nospchart}[nosp gain, xmin=0, height=5.9cm]{\% faster than the whole-mesh draw}{View T100k,View T250k,View T500k,Tour T100k,Tour T250k,Tour T500k}{The tuned onion against the whole mesh. Green: per-view protocol (gated). Grey: tour protocol (reported).}
+  \addplot[nosp better] coordinates {(42.0,View T100k) (40.3,View T250k) (51.7,View T500k)};
+  \addplot[nosp reported] coordinates {(46.7,Tour T100k) (42.6,Tour T250k) (53.1,Tour T500k)};
+\end{nospchart}
+\begin{nospchart}[nosp base=3.2cm, xmin=0]{share of visible parts wrongly hidden, \% (reported only)}{T100k,T250k,T500k}{Holes per tier; reported, not gated.}
+  \addplot[nosp reported] coordinates {(0.43,T100k) (0.59,T250k) (0.41,T500k)};
+\end{nospchart}
 \begin{table}[H]\centering\small
 \begin{tabular}{@{}lccc@{}}\toprule
 Comparison (per-view protocol) & T100k & T250k & T500k \\\midrule
@@ -88,19 +99,29 @@ Holes, share of visible parts (reported only) & 0.43\,\% & 0.59\,\% & 0.41\,\% \
 \bottomrule\end{tabular}
 \caption{165 against its baselines. Meshes: 9 merged meshes, 108 views each, worst of 3 seeds. Training: none here. Inference: idea 149's networks on a miss only. Controls within 0.15 \% of 1.}
 \end{table}
-For comparison, idea 149's V3 in its own run was 36.8, 37.1 and 51.6\,\% faster than the whole mesh (item 145; its later re-timing gave 36.5, 37.2 and 51.8\,\%, item 153). The configurable onion is at least level with it.
+\begin{nospchart}[nosp gain, xmin=0, height=5.9cm]{\% faster than the whole mesh (idea 149's V3)}{Run T100k,Run T250k,Run T500k,Retime T100k,Retime T250k,Retime T500k}{For comparison: idea 149's V3 in its own run (item 145) and its later re-timing (item 153). The bars above for 165 are level with or above these.}
+  \addplot[nosp reported] coordinates {(36.8,Run T100k) (37.1,Run T250k) (51.6,Run T500k) (36.5,Retime T100k) (37.2,Retime T250k) (51.8,Retime T500k)};
+\end{nospchart}
+The configurable onion is at least level with it.
 
 \subsection*{Limits and disclaimer}
 \begin{itemize}
   \item The hardware record is INVALID: one load sample of about 70 was 8.5 \% against an 8 \% limit (OneDrive's sync service). The owner graduated it anyway (item 159 (c)), after idea 149's loaded and quiet runs agreed within 0.5 \%.
-  \item The gain is for a slow camera. Idea 163 found that cache gains fall as the camera moves faster (for winner 160's V2 setting the break-even is 0.15, 0.45 and 0.89 degrees per frame at the three sizes). This idea's own break-even is \notrecorded.
+  \item The gain is for a slow camera. Idea 163 found that cache gains fall as the camera moves faster (break-even of 160's V2 setting in the chart below). This idea's own break-even is \notrecorded.
   \item The two-layer arm was reported only and is not scored.
   \item The integrity check at graduation was REVIEW: 108 views per mesh, below the 256 that the verdict check asks for.
   \item The rule ``no reported grid point is faster than the chosen setting'' was checked read-only (audit of 2026-11-19): none is.
 \end{itemize}
 
+\begin{nospchart}[nosp base=3.2cm, xmin=0]{camera speed in degrees per frame where 160's V2 stops beating the whole mesh (idea 163)}{T100k,T250k,T500k}{Break-even speed of winner 160's V2 setting; this idea's own is not recorded.}
+  \addplot[nosp neutral] coordinates {(0.15,T100k) (0.45,T250k) (0.89,T500k)};
+\end{nospchart}
+
 \subsection*{Cost}
-Time to run: full run 146 minutes, against estimates of 33, 64 and 114 minutes (item 145). It ran under the 3-hour limit. Quick run: \notrecorded. Time to train: none here.
+\begin{nospchart}[nosp base=4.2cm, xmin=0]{minutes}{Estimate 1,Estimate 2,Estimate 3,Measured run}{Full run: three estimates against the measured 146 minutes (item 145). It ran under the 3-hour limit.}
+  \addplot[nosp neutral] coordinates {(33,Estimate 1) (64,Estimate 2) (114,Estimate 3) (146,Measured run)};
+\end{nospchart}
+Quick run: \notrecorded. Time to train: none here.
 
 \subsection*{Sources}
 \begin{itemize}[nosep]

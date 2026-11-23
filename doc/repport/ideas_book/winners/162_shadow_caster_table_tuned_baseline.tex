@@ -6,7 +6,7 @@
 
 \paragraph{Ancestry.} Main line, from the root: 109 (shadow caster culling) $\to$ \textbf{146} (shadow caster table frustum, \textbf{winner}) $\to$ this idea. \textit{(from \texttt{doc/ideas/lineage.json})}
 
-\starsummary{Idea 146's light table beat a flat light-frustum test by 49 to 55 \%, but a read-only audit found that test weak: a scalar, branchy loop at about 5.4 ns per box.}{Beat a tuned flat test (AVX2) and the whole-mesh draw, per size tier, worst of 3 seeds, with the upper end of the 95 \% CI below 1 against each.}{The light's position in the mesh's frame picks a cell of the stored table. Only the groups listed for that cell are tested against the light frustum, with the tuned test, and the kept groups go into one depth-only pass. If the cell is empty or the pose is outside the table, the tuned test runs over every group.}{On 9 meshes and 3 seeds (worst seed), it is 32.7 / 38.7 / 46.3 \% faster than the tuned test and 45.8 / 50.6 / 58.3 \% faster than the whole mesh at T100k / T250k / T500k (CI upper ends 0.7066 / 0.6414 / 0.5536 and 0.5681 / 0.5235 / 0.4387). It covers only two synthetic light shells, and only the shadow pass is counted.}
+\starsummary{Idea 146's light table beat a flat light-frustum test by 49 to 55 \%, but a read-only audit found that test weak: a scalar, branchy loop at about 5.4 ns per box.}{Beat a tuned flat test (AVX2) and the whole-mesh draw, per size tier, worst of 3 seeds, with the upper end of the 95 \% CI below 1 against each.}{The light's position in the mesh's frame picks a cell of the stored table. Only the groups listed for that cell are tested against the light frustum, with the tuned test, and the kept groups go into one depth-only pass. If the cell is empty or the pose is outside the table, the tuned test runs over every group.}{It is faster than both the tuned test and the whole mesh on all three tiers, more so on bigger meshes (charts in the results); it covers only two synthetic light shells, and only the shadow pass is counted.}
 
 \begin{winnercard}
   \cardrow{Objective}{Frame cost of the shadow pass per light pose: GPU pass plus CPU decision and hand-off. Lower is better.}
@@ -67,6 +67,9 @@ No model is trained. The table is filled from the training light poses and label
 
 \subsection*{Results against the baselines}
 Gate result: PASS 3 of 3 tiers (full run, 2026-11-19, hardware record VALID). Each row is the table arm's frame cost (GPU pass, CPU decision and hand-off) against one baseline. ``Faster by'' is 1 minus the median ratio.
+\begin{nospchart}[nosp gain, height=6.2cm, xmin=0, enlarge x limits={upper, value=0.14}]{\% faster than the baseline (right) or slower (left)}{Tuned T100k,Tuned T250k,Tuned T500k,Whole T100k,Whole T250k,Whole T500k}{162 against the tuned flat test and against the whole-mesh draw, per size tier. All six rows pass the gate. 9 meshes, worst of 3 seeds.}
+  \addplot[nosp better] coordinates {(32.7,Tuned T100k) (38.7,Tuned T250k) (46.3,Tuned T500k) (45.8,Whole T100k) (50.6,Whole T250k) (58.3,Whole T500k)};
+\end{nospchart}
 \begin{table}[H]\centering\small
 \begin{tabular}{@{}lccc@{}}\toprule
 Comparison & T100k & T250k & T500k \\\midrule

@@ -6,7 +6,7 @@
 
 \paragraph{Ancestry.} Main line, from the root: 79 (view culled imposter buckets) $\to$ 87 (gpu draw culled buckets) $\to$ 92 (gpu draw batched) $\to$ 93 (pooled gpu draw) $\to$ 95 (occlusion mesh size tiers) $\to$ 166 (real scene harness) $\to$ \textbf{169} (scene shadow tables, \textbf{winner}) $\to$ this idea. Parents (it merges several lines): \textbf{169} (scene shadow tables, \textbf{winner}), \textbf{171} (scene visibility caches fixed, \textbf{winner}), \textbf{168} (scene stored tables, \textbf{winner}); the line above follows the first. \textit{(from \texttt{doc/ideas/lineage.json})}
 
-\starsummary{Winners 169 (sun shadow tables), 171 (caches) and 168 (stored tables) had each been shown alone. It was not known whether one real shaded frame gains from using them together.}{Make the whole shaded frame (shadow pass plus camera pass) faster than the plain pipeline and than drawing everything in both passes, with every decision counted.}{The sun pass draws only the casters its stored sun row lists. The camera pass draws the parts the caches (arm A) or the stored table (arm B) keep, and samples the shadow map. The two lists are independent.}{On 9 meshes, 10 / 40 / 160 objects, 3 seeds (worst seed), the caches arm is 30 \% faster than the plain pipeline (careful end 27 \%) and 39 \% faster than drawing everything; the stored-table arm is 24 \% and 35 \%. Arm B hides 5.2 \% of visible pixels, and the shadow bias is untuned.}
+\starsummary{Winners 169 (sun shadow tables), 171 (caches) and 168 (stored tables) had each been shown alone. It was not known whether one real shaded frame gains from using them together.}{Make the whole shaded frame (shadow pass plus camera pass) faster than the plain pipeline and than drawing everything in both passes, with every decision counted.}{The sun pass draws only the casters its stored sun row lists. The camera pass draws the parts the caches (arm A) or the stored table (arm B) keep, and samples the shadow map. The two lists are independent.}{Both combined arms are faster than the plain pipeline and than drawing everything, the caches arm more than the stored-table arm, though arm B hides some visible pixels and the shadow bias is untuned (charts in the results).}
 
 \begin{winnercard}
   \cardrow{Objective}{Whole shaded frame time in microseconds (shadow pass plus camera pass); lower is better.}
@@ -68,7 +68,17 @@ No model is trained here. The sun tables are idea 169's nine files (pinned). The
 \end{figure}
 
 \subsection*{Results against the baselines}
-Gate result: PASS 2 of 2 combined arms (full run, 2026-11-20, hardware record VALID). Whole shaded frame, microseconds (shadow pass plus camera pass):
+Gate result: PASS 2 of 2 combined arms (full run, 2026-11-20, hardware record VALID). Whole shaded frame (shadow pass plus camera pass), worst of 3 seeds:
+\begin{nospchart}[nosp gain, xmin=0, height=5.6cm]{\% faster than the baseline (right)}{A vs plain,B vs plain,A vs draw all,B vs draw all,A plain careful,B plain careful}{Both combined arms against plain and against drawing everything in both passes (A is comb\_a, B is comb\_b). Grey: the careful end of the range against plain.}
+  \addplot[nosp better] coordinates {(30,A vs plain) (24,B vs plain) (39,A vs draw all) (35,B vs draw all)};
+  \addplot[nosp reported] coordinates {(27,A plain careful) (23,B plain careful)};
+\end{nospchart}
+\begin{nospchart}[nosp gain, xmin=0, height=3.2cm]{\% faster than idea 169's sun table alone (right)}{10 objects,40 objects,160 objects}{comb\_a against idea 169's sun table alone in the same frame (item 221's correction).}
+  \addplot[nosp reported] coordinates {(14.7,10 objects) (15.1,40 objects) (11.8,160 objects)};
+\end{nospchart}
+\begin{nospchart}[nosp base, xmin=0, height=3.2cm]{frame time at 160 objects, microseconds (shorter is better)}{Plain,comb a,comb b}{Whole shaded frame at 160 objects.}
+  \addplot[nosp neutral] coordinates {(6531,Plain) (4524,comb a) (4884,comb b)};
+\end{nospchart}
 \begin{table}[H]\centering\small
 \begin{tabular}{@{}lccc@{}}\toprule
 Arm & 10 objects & 40 objects & 160 objects \\\midrule

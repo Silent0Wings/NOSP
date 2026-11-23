@@ -6,7 +6,7 @@
 
 \paragraph{Ancestry.} Main line, from the root: 51 (cost model distillation) $\to$ this idea. \textit{(from \texttt{doc/ideas/lineage.json})}
 
-\starsummary{Idea 51's gate tested a surrogate, so nothing decided the plain classifier it reported as a control. A tree built with the usual surface-area-heuristic (SAH) rule costs a fixed amount to search, whatever the view.}{Beat the SAH tree on directions the classifier never saw: pooled cost ratio below 1 with its 95 \% CI upper end below 1, and also below the best fixed root cell, for every seed.}{A small classifier scores each candidate root cell for the view, and the best score becomes the root. The tool builds the tree below it and counts its cost on the same rays as the SAH tree.}{On the bunny, 972 unseen directions, the classifier costs 0.99459 / 0.99641 / 0.99773 of SAH (seeds 1337, 7, 42), about 0.2 to 0.5 \% less; CI upper ends 0.99543 / 0.99730 / 0.99890. The best fixed cell gets 0.99958, and the per-view oracle 0.98644. Cost is counted, not timed; idea 58 timed the same trees and found no speed-up (FAIL 0 of 3).}
+\starsummary{Idea 51's gate tested a surrogate, so nothing decided the plain classifier it reported as a control. A tree built with the usual surface-area-heuristic (SAH) rule costs a fixed amount to search, whatever the view.}{Beat the SAH tree on directions the classifier never saw: pooled cost ratio below 1 with its 95 \% CI upper end below 1, and also below the best fixed root cell, for every seed.}{A small classifier scores each candidate root cell for the view, and the best score becomes the root. The tool builds the tree below it and counts its cost on the same rays as the SAH tree.}{On unseen directions of the bunny the classifier's trees cost slightly less than SAH for all three seeds, a little better than the best fixed cell and far from the oracle; cost is counted, not timed, and idea 58 found no speed-up on the clock (chart in the results).}
 
 \begin{winnercard}
   \cardrow{Objective}{Counted search cost of the tree built from the classifier's root pick, compared with a SAH tree on the same views and rays. Lower is better.}
@@ -92,6 +92,10 @@ Training data: 1080 directions per distance shell (six shells, 0.4 to 8), on the
 Gate, as recorded (confirmed by the owner on 2026-11-06, before any full run): for every seed: on the held-out unseen directions, pooled classifier cost / pooled SAH cost $< 1$, and the upper bound of its 95 \% bootstrap CI, resampling whole directions, $< 1$, and the upper bound of the same CI on pooled classifier cost / pooled best-constant cost $< 1$.
 
 \subsection*{Results against the baselines}
+\begin{nospchart}[nosp ratio, height=7.4cm, xmin=0.97, xmax=1.005, xtick={0.97,0.98,0.99}]{cost ratio to the SAH tree (left of 1 is cheaper)}{Seed 1337,Seed 7,Seed 42,Best constant cell,Per-view oracle,Interleaved 1337,Interleaved 7,Interleaved 42}{Idea 56 against the SAH tree on unseen directions, counted cost. Green: the gated classifier per seed (972 views). Grey: reported only (best fixed cell, oracle, and the interleaved split with 648 views).}
+  \addplot[nosp better] coordinates {(0.99459,Seed 1337) (0.99641,Seed 7) (0.99773,Seed 42)};
+  \addplot[nosp reported] coordinates {(0.99958,Best constant cell) (0.98644,Per-view oracle) (0.98916,Interleaved 1337) (0.98937,Interleaved 7) (0.98919,Interleaved 42)};
+\end{nospchart}
 \begin{table}[H]\centering\small
 \begin{tabularx}{\linewidth}{@{}XXXXX@{}}\toprule
 Arm & Meshes & Training & Inference & Result \\\midrule
@@ -106,7 +110,7 @@ Interleaved split, classifier (reported, not gated) & bunny, 648 views & 60 epoc
 \caption{Idea 56 against its baselines. Each cell lists the pooled cost ratio against SAH. Cost is counted, not timed.}
 \end{table}
 
-In plain terms: on the unseen directions the classifier's trees cost about 0.2 to 0.5 \% less than the SAH trees. The best fixed plane gets about 0.04 \% less, so the classifier's margin over the fixed plane is small. The per-view oracle, which is not a real method, reaches about 1.4 \% less.
+In plain terms: the classifier beats SAH by a small margin, and the best fixed plane almost matches it.
 
 \subsection*{Limits and disclaimer}
 \begin{itemize}[nosep]
@@ -119,8 +123,9 @@ In plain terms: on the unseen directions the classifier's trees cost about 0.2 t
 \end{itemize}
 
 \subsection*{Cost}
+\nosppie{Where the 340 s of the full run went (recorded stage times, seconds).}{249.6/new dataset, 44.8/training six models, 40.6/scoring, 4.5/parity}
 \begin{itemize}[nosep]
-  \item Full run, recorded stage times: about 340 seconds in total (new dataset 249.6 s, training 44.8 s for six models, scoring 40.6 s, parity 4.5 s).
+  \item Full run: about 340 seconds in total (stage split in the pie).
   \item Training: 44.8 s for six classifiers on the recorded machine (AMD Ryzen 9 5900HS laptop).
   \item No estimate against real time is recorded for the classifier in the runtime path.
 \end{itemize}

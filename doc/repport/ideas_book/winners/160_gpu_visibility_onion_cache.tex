@@ -6,7 +6,7 @@
 
 \paragraph{Ancestry.} Main line, from the root: 79 (view culled imposter buckets) $\to$ 100 (occlusion node pruning) $\to$ 123 (occlusion gpu driven culling) $\to$ \textbf{149} (gpu resident visibility, \textbf{winner}) $\to$ this idea. \textit{(from \texttt{doc/ideas/lineage.json})}
 
-\starsummary{Idea 149 judged its four variants as a best-of-four, and V3 won. The owner split the decision: V2, the network with a stored list kept while the camera stays in a zone, had to be judged on its own.}{Per tier, V2's whole frame time (GPU time plus host decision) must be below the three live GPU culls and below the whole mesh, with the upper end of the 95 \% CI below 1 against each. A faster reported variant is named as a not-clean pass.}{The host tests whether the camera is still inside the stored 2-degree zone. If so, the last visible list is drawn again with no new work. If not, the network runs on the GPU, stores a new list and draws it.}{On 9 meshes, 108 views each and 3 seeds (worst seed), V2 is 77.3 / 64.1 / 62.3 \% faster than the live culls and 15.4 / 28.9 / 44.5 \% faster than the whole mesh at T100k / T250k / T500k. It is not a clean pass: V3 is faster at every size, and the gain at T100k is small.}
+\starsummary{Idea 149 judged its four variants as a best-of-four, and V3 won. The owner split the decision: V2, the network with a stored list kept while the camera stays in a zone, had to be judged on its own.}{Per tier, V2's whole frame time (GPU time plus host decision) must be below the three live GPU culls and below the whole mesh, with the upper end of the 95 \% CI below 1 against each. A faster reported variant is named as a not-clean pass.}{The host tests whether the camera is still inside the stored 2-degree zone. If so, the last visible list is drawn again with no new work. If not, the network runs on the GPU, stores a new list and draws it.}{V2 is faster than both baselines on all three tiers and gains more on larger meshes, but it is not a clean pass: V3 is faster at every size, and the gain over the whole mesh at T100k is small (charts in the results).}
 
 \begin{winnercard}
   \cardrow{Objective}{Whole frame time per view, host zone test and decision included. Lower is better.}
@@ -83,6 +83,12 @@ The network is the one of idea 149, with the same settings: two hidden layers of
 Gate, as declared on 2026-11-18: per size tier, V2's whole frame time (GPU timer plus host work) must be below the three live culls and below the whole mesh, with the CI upper end below 1 against each, worst of 3 seeds. A reported variant faster than V2 is named as a not-clean pass.
 
 \subsection*{Results against the baselines}
+\begin{nospchart}[nosp gain, xmin=0, height=3.2cm]{\% faster than the live GPU culls}{T100k,T250k,T500k}{V2 against the live culls, 9 meshes, 108 views, worst of 3 seeds, host decision included.}
+  \addplot[nosp better] coordinates {(77.3,T100k) (64.1,T250k) (62.3,T500k)};
+\end{nospchart}
+\begin{nospchart}[nosp gain, xmin=0, height=3.2cm]{\% faster than the whole mesh}{T100k,T250k,T500k}{V2 against the whole mesh; the gain grows with mesh size.}
+  \addplot[nosp better] coordinates {(15.4,T100k) (28.9,T250k) (44.5,T500k)};
+\end{nospchart}
 \begin{table}[H]\centering\small
 \begin{tabularx}{\linewidth}{@{}lXlXX@{}}\toprule
 Arm & Meshes & Training & Inference & Result \\\midrule
@@ -101,7 +107,7 @@ Holes: about 0.9 \% of visible parts (reported only).
 \subsection*{Limits and disclaimer}
 \begin{itemize}[nosep]
   \item Not a clean pass: idea 149's table variant V3 is faster than V2 at every size. The owner graduated V2 on its own gate (decisions items 135, 137 and 138).
-  \item The gain over the whole mesh is small at the smallest tier (15.4 \%). It grows with mesh size.
+  \item The gain over the whole mesh is small at the smallest tier and grows with mesh size (chart in the results).
   \item The zone is 2 degrees. Sensitivity runs at 1 and 4 degrees were recorded by the flow; their results are not read for this page.
   \item Integrity was marked REVIEW: the flow does not write its view count into the verdict (108 views were used).
   \item One laptop, RTX 3080.
