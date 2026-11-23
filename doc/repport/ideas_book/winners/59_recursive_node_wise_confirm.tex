@@ -10,7 +10,7 @@
   baseline={heuristic tree,longest axis,split at middle},
   solution={camera features,node network,split per node,tree per level},
   compare={counted tree cost per view},
-  views=orbit, viewnote={256 held-out bunny views per seed, 3 seeds},
+  views=fibonacci, viewnote={256 held-out bunny views per seed, 3 seeds},
   input={camera and node features (12 + 24 values)}, model={node MLP, hidden 64}, modelkind=nn,
   output={split axis, position, leaf flag},
   goal={predict a tree that is cheaper to search than the heuristic one, on unseen views},

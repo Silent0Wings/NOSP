@@ -7,7 +7,7 @@
 %   baseline={whole mesh,one draw call,GPU culls back faces},       % the baseline's steps (comma list, no commas inside)
 %   solution={camera pose,table lookup,bin test,one multi-draw},      % our steps
 %   compare={frame time per view},                                   % what is compared
-%   views=orbit,                                                      % orbit | sun | walk | lights | rays
+%   views=fibonaccicap,                         % fibonacci | fibonaccicap | fibonaccilight | path | sun | walk | lights
 %   viewnote={108 held-out far views per mesh},
 %   input={camera pose (direction and distance)},
 %   model={stored table},                                             % e.g. NN (MLP 23-24-16-1), stored table, kNN lookup
@@ -22,7 +22,7 @@
   views/.store in=\npViews, viewnote/.store in=\npViewNote,
   input/.store in=\npIn, model/.store in=\npModel, modelkind/.store in=\npKind, output/.store in=\npOut,
   goal/.store in=\npGoal, render/.store in=\npRender, renderlabel/.store in=\npRenderLabel,
-  views=orbit, modelkind=nn, viewnote={}, renderlabel={real render from the app}, compare={cost per view},
+  views=fibonacci, modelkind=nn, viewnote={}, renderlabel={real render from the app}, compare={cost per view},
 }
 \tikzset{
   np/box/.style={draw, thick, rounded corners=1pt, inner sep=3pt, font=\footnotesize, align=center, fill=white},
@@ -44,60 +44,116 @@
   \xdef\npLast{#3-\npCount}%
 }
 
-% The views panel: an object in the middle and where the cameras (or the sun, or the walk) are.
-\newcommand{\npViewsPanel}[1]{%
-  \begin{scope}[shift={(0,0)}]
-    \fill[gray!45] (-0.45,-0.45) rectangle (0.45,0.45);
-    \fill[gray!25] (-0.45,0.45) -- (-0.2,0.7) -- (0.7,0.7) -- (0.45,0.45) -- cycle;
-    \fill[gray!65] (0.45,-0.45) -- (0.7,-0.2) -- (0.7,0.7) -- (0.45,0.45) -- cycle;
-    \edef\vk{#1}\def\vorbit{orbit}\def\vsun{sun}\def\vwalk{walk}\def\vlights{lights}\def\vrays{rays}%
-    \ifx\vk\vsun
-      \draw[nospGpu, thick] (0,0) circle (1.55);
-      \foreach \a in {20,60,...,340} \draw[nospGpu!70, -{Stealth}] (\a:1.5) -- (\a:1.0);
-      \node[circle, fill=nospGpu, minimum size=4mm] at (40:1.55) {};
-    \else\ifx\vk\vwalk
-      \foreach \x/\y in {-1.6/-1.2,-1.1/1.3,1.4/-1.3,1.6/1.1,-1.7/0.2,1.7/0.0} \fill[gray!35] (\x-0.18,\y-0.18) rectangle (\x+0.18,\y+0.18);
-      \draw[nospData, thick, dashed, -{Stealth}] plot[smooth] coordinates {(-1.9,-0.7) (-0.9,-1.0) (0.2,-1.2) (1.1,-0.6) (1.3,0.6) (0.4,1.2) (-0.8,1.0)};
-      \foreach \p in {(-0.9,-1.0),(1.1,-0.6),(0.4,1.2)} \node[nospFail, font=\bfseries] at \p {$\times$};
-    \else\ifx\vk\vlights
-      \draw[step=0.35, gray!40] (-1.6,-1.2) grid (1.6,1.2);
-      \foreach \x/\y in {-1.0/0.6,0.3/0.2,1.1/-0.6,-0.4/-0.7,0.9/0.8,-1.3/-0.2} \node[circle, fill=nospGpu!80, minimum size=2mm, inner sep=0] at (\x,\y) {};
-    \else\ifx\vk\vrays
-      \foreach \y in {-0.9,-0.6,...,0.95} \draw[nospData!70, -{Stealth}] (-1.9,\y) -- (1.4,\y*0.4);
-      \node[nospFail, font=\bfseries] at (-1.9,0) {$\times$};
+% The views panel: an object in the middle and where the cameras (or lights, sun, paths, walk) really were.
+% Kinds (each winner uses the one its run used, item 252):
+%   fibonacci       camera directions on a golden-angle (Fibonacci) sphere, deterministic, all views used
+%   fibonaccicap    the same sphere; the held-out top cap (the test views) in green
+%   fibonaccilight  light positions on a golden-angle sphere, each light aimed at the object (ideas 146, 162)
+%   path            moving camera paths around one mesh, frame by frame (idea 125)
+%   sun             one distant sun, parallel rays, a seeded direction (idea 169)
+%   walk            a walk-through path in a scene of many objects
+%   lights          screen tiles and point lights
+\newcommand{\npObject}{%
+  \fill[gray!45] (-0.42,-0.42) rectangle (0.42,0.42);
+  \fill[gray!25] (-0.42,0.42) -- (-0.2,0.64) -- (0.64,0.64) -- (0.42,0.42) -- cycle;
+  \fill[gray!65] (0.42,-0.42) -- (0.64,-0.2) -- (0.64,0.64) -- (0.42,0.42) -- cycle;
+}
+% The golden-angle sphere seen from slightly above: #1 = 1 to colour the top cap (y > 0.7), #2 = point colour.
+\newcommand{\npFib}[2]{%
+  \draw[thick, black!70] (0,0) circle (1.55);
+  \draw[black!25] (0,0) ellipse (1.55 and 0.42);
+  \foreach \i in {0,...,119} {%
+    \pgfmathsetmacro{\fy}{1-2*(\i+0.5)/120}%
+    \pgfmathsetmacro{\fr}{sqrt(max(0,1-\fy*\fy))}%
+    \pgfmathsetmacro{\fp}{mod(\i*137.50776,360)}%
+    \pgfmathsetmacro{\fx}{\fr*cos(\fp)}%
+    \pgfmathsetmacro{\fz}{\fr*sin(\fp)}%
+    \pgfmathsetmacro{\py}{\fy*cos(22)-\fz*sin(22)}%
+    \pgfmathsetmacro{\pz}{\fy*sin(22)+\fz*cos(22)}%
+    \pgfmathsetmacro{\iscap}{(#1==1 && \fy>0.7) ? 1 : 0}%
+    \ifdim\pz pt>0pt
+      \ifdim\iscap pt>0.5pt \fill[nospWin] (1.55*\fx,1.55*\py) circle (1.6pt);
+      \else \fill[#2] (1.55*\fx,1.55*\py) circle (1.3pt); \fi
     \else
-      \draw[thick] (0,0) circle (1.55);
-      \draw[nospFail!80] (0,0.75) ellipse (1.35 and 0.35);
-      \draw[black!70] (0,0) ellipse (1.55 and 0.4);
-      \draw[nospWin!80] (0,-0.75) ellipse (1.35 and 0.35);
-      \draw[nospData!70] (0,-1.55) -- (0,1.55);
-      \foreach \a in {0,60,...,300} \node[nospFail, font=\bfseries] at ({1.35*cos(\a)},{0.75+0.35*sin(\a)}) {$\times$};
-      \foreach \a in {30,90,...,330} \node[nospFail, font=\bfseries] at ({1.55*cos(\a)},{0.4*sin(\a)}) {$\times$};
-    \fi\fi\fi\fi
+      \ifdim\iscap pt>0.5pt \fill[nospWin!45] (1.55*\fx,1.55*\py) circle (1.1pt);
+      \else \fill[#2!30] (1.55*\fx,1.55*\py) circle (0.9pt); \fi
+    \fi
+  }%
+}
+\newcommand{\npViewsPanel}[1]{%
+  \edef\vk{#1}%
+  \begin{scope}
+  \ifnum\pdfstrcmp{\vk}{fibonacci}=0 \npObject \npFib{0}{nospFail}\fi
+  \ifnum\pdfstrcmp{\vk}{fibonaccicap}=0 \npObject \npFib{1}{nospFail}\fi
+  \ifnum\pdfstrcmp{\vk}{fibonaccilight}=0
+    \npObject \npFib{0}{nospGpu}
+    \foreach \a in {35,150,250} \draw[nospGpu, -{Stealth}] (\a:1.55) -- (\a:0.75);
+  \fi
+  \ifnum\pdfstrcmp{\vk}{path}=0
+    \npObject
+    \draw[nospData, thick, -{Stealth}] (200:1.45) arc (200:330:1.45);
+    \draw[nospData!80, thick, -{Stealth}] (30:1.25) arc (30:150:1.25);
+    \draw[nospData!60, thick, -{Stealth}] plot[smooth] coordinates {(-1.5,0.9) (-1.1,1.35) (-0.3,1.6)};
+    \foreach \a in {215,240,265,290,315} \node[nospFail, font=\scriptsize\bfseries] at (\a:1.45) {$\times$};
+    \foreach \a in {45,80,115,140} \node[nospFail, font=\scriptsize\bfseries] at (\a:1.25) {$\times$};
+  \fi
+  \ifnum\pdfstrcmp{\vk}{sun}=0
+    \draw[gray!50] (-1.7,-0.9) -- (1.7,-0.9);
+    \fill[gray!45] (-0.3,-0.9) rectangle (0.3,-0.3); \fill[gray!45] (0.8,-0.9) rectangle (1.2,-0.5); \fill[gray!45] (-1.3,-0.9) rectangle (-0.9,-0.6);
+    \fill[black!25] (0.3,-0.9) -- (0.9,-0.9) -- (0.3,-0.3) -- cycle;
+    \node[circle, fill=nospGpu, minimum size=5mm] (sunp) at (-1.5,1.4) {};
+    \foreach \d in {-0.5,-0.2,0.1,0.4} \draw[nospGpu!80, -{Stealth}] ($(-1.2,1.1)+(\d,-\d)$) -- ($(-0.2,0.1)+(\d,-\d)$);
+  \fi
+  \ifnum\pdfstrcmp{\vk}{walk}=0
+    \foreach \x/\y in {-1.6/-1.2,-1.1/1.3,1.4/-1.3,1.6/1.1,-1.7/0.2,1.7/0.0,0/0} \fill[gray!35] (\x-0.18,\y-0.18) rectangle (\x+0.18,\y+0.18);
+    \draw[nospData, thick, dashed, -{Stealth}] plot[smooth] coordinates {(-1.9,-0.7) (-0.9,-1.0) (0.2,-1.2) (1.1,-0.6) (1.3,0.6) (0.4,1.2) (-0.8,1.0)};
+    \foreach \p in {(-0.9,-1.0),(1.1,-0.6),(0.4,1.2)} \node[nospFail, font=\bfseries] at \p {$\times$};
+  \fi
+  \ifnum\pdfstrcmp{\vk}{lights}=0
+    \draw[step=0.35, gray!40] (-1.6,-1.2) grid (1.6,1.2);
+    \foreach \x/\y in {-1.0/0.6,0.3/0.2,1.1/-0.6,-0.4/-0.7,0.9/0.8,-1.3/-0.2} \node[circle, fill=nospGpu!80, minimum size=2mm, inner sep=0] at (\x,\y) {};
+  \fi
   \end{scope}
 }
 
 \newcommand{\npLegend}[1]{%
-  \edef\vk{#1}\def\vsun{sun}\def\vwalk{walk}\def\vlights{lights}\def\vrays{rays}%
-  \ifx\vk\vsun
-    \npLegendRow{\tikz\node[circle, fill=nospGpu, minimum size=3mm]{};}{the sun (light direction)}%
+  \edef\vk{#1}%
+  \ifnum\pdfstrcmp{\vk}{fibonacci}=0
+    \npLegendRow{\tikz\fill[nospFail] (0,0) circle (1.4pt);}{camera direction}%
+    \npLegendRow{\tikz\draw[thick] (0,0) circle (0.15);}{golden-angle (Fibonacci)\\\makebox[7mm]{}~sphere, not random}%
+    \npLegendRow{\tikz\fill[gray!45] (0,0) rectangle (0.3,0.3);}{3D object}%
+  \fi
+  \ifnum\pdfstrcmp{\vk}{fibonaccicap}=0
+    \npLegendRow{\tikz\fill[nospFail] (0,0) circle (1.4pt);}{camera direction}%
+    \npLegendRow{\tikz\fill[nospWin] (0,0) circle (1.6pt);}{held-out top cap\\\makebox[7mm]{}~(the test views)}%
+    \npLegendRow{\tikz\draw[thick] (0,0) circle (0.15);}{golden-angle (Fibonacci)\\\makebox[7mm]{}~sphere, not random}%
+    \npLegendRow{\tikz\fill[gray!45] (0,0) rectangle (0.3,0.3);}{3D object}%
+  \fi
+  \ifnum\pdfstrcmp{\vk}{fibonaccilight}=0
+    \npLegendRow{\tikz\fill[nospGpu] (0,0) circle (1.4pt);}{light position}%
+    \npLegendRow{\tikz\draw[nospGpu, -{Stealth}] (0,0)--(0.4,0);}{each light aims\\\makebox[7mm]{}~at the object}%
+    \npLegendRow{\tikz\draw[thick] (0,0) circle (0.15);}{golden-angle (Fibonacci)\\\makebox[7mm]{}~sphere of lights}%
+    \npLegendRow{\tikz\fill[gray!45] (0,0) rectangle (0.3,0.3);}{3D object}%
+  \fi
+  \ifnum\pdfstrcmp{\vk}{path}=0
+    \npLegendRow{\tikz\draw[nospData, thick, -{Stealth}] (0,0)--(0.4,0);}{camera path}%
+    \npLegendRow{\tikz\node[nospFail, font=\scriptsize\bfseries]{$\times$};}{one frame}%
+    \npLegendRow{\tikz\fill[gray!45] (0,0) rectangle (0.3,0.3);}{3D object}%
+  \fi
+  \ifnum\pdfstrcmp{\vk}{sun}=0
+    \npLegendRow{\tikz\node[circle, fill=nospGpu, minimum size=3mm]{};}{one distant sun}%
+    \npLegendRow{\tikz\draw[nospGpu, -{Stealth}] (0,0)--(0.4,0);}{parallel sun rays}%
     \npLegendRow{\tikz\fill[gray!45] (0,0) rectangle (0.3,0.3);}{objects (casters)}%
-  \else\ifx\vk\vwalk
+  \fi
+  \ifnum\pdfstrcmp{\vk}{walk}=0
     \npLegendRow{\tikz\node[nospFail, font=\bfseries]{$\times$};}{camera on the walk}%
     \npLegendRow{\tikz\draw[nospData, thick, dashed] (0,0)--(0.4,0);}{recorded path}%
     \npLegendRow{\tikz\fill[gray!45] (0,0) rectangle (0.3,0.3);}{objects of the scene}%
-  \else\ifx\vk\vlights
+  \fi
+  \ifnum\pdfstrcmp{\vk}{lights}=0
     \npLegendRow{\tikz\draw[gray!60] (0,0) grid[step=0.15] (0.3,0.3);}{screen tiles}%
     \npLegendRow{\tikz\node[circle, fill=nospGpu!80, minimum size=2mm, inner sep=0]{};}{point lights}%
-  \else\ifx\vk\vrays
-    \npLegendRow{\tikz\node[nospFail, font=\bfseries]{$\times$};}{camera view point}%
-    \npLegendRow{\tikz\draw[nospData, -{Stealth}] (0,0)--(0.4,0);}{rays of the view}%
-    \npLegendRow{\tikz\fill[gray!45] (0,0) rectangle (0.3,0.3);}{3D object}%
-  \else
-    \npLegendRow{\tikz\node[nospFail, font=\bfseries]{$\times$};}{camera view point}%
-    \npLegendRow{\tikz\draw[thick] (0,0) circle (0.15);}{camera orbit}%
-    \npLegendRow{\tikz\fill[gray!45] (0,0) rectangle (0.3,0.3);}{3D object}%
-  \fi\fi\fi\fi
+  \fi
 }
 \newcommand{\npLegendRow}[2]{\makebox[7mm][c]{#1}~#2\\}
 

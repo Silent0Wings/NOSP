@@ -10,7 +10,7 @@
   baseline={AA-SAH search,PCA family,best offset per view},
   solution={camera pose,30 features,network scores,decode split plane,CPU tree build},
   compare={split cost per view, decision time},
-  views=orbit, viewnote={held-out bunny views, 3 seeds},
+  views=fibonacci, viewnote={held-out bunny views, 3 seeds},
   input={30 features from the camera pose}, model={MLP 128-128, two heads}, modelkind=nn,
   output={split normal and offset bin (21 by 25)},
   goal={pick a split plane no costlier than AA-SAH, in under 100 $\mu$s},
