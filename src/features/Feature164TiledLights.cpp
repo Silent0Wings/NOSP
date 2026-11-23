@@ -11,11 +11,13 @@
 // Same answers: NOSP_164_CHECK=1 at Load compares every path view's key, lists and hash with the winner's recorded run.
 #include "nosp/features/SceneFeature.hpp"
 
+#include "nosp/features/DataRoot.hpp"
 #include "nosp/features/PlainPipeline.hpp"
 #include "nosp/features/TiledLists164.hpp"
 #include "nosp/render/MeshAsset.hpp"
 #include "nosp/render/gl/GlApi.hpp"
 #include "nosp/spatial/DatasetProvenance.hpp"
+#include <nlohmann/json.hpp>
 #include "raymath.h"
 #include "rlgl.h"
 
@@ -202,9 +204,9 @@ bool Trim(std::string& s) {
 }
 
 // Reads a CSV with a header and \p width numbers per row (flat, row-major). False with \p error on a missing or bad file.
-bool ReadCsv(const std::string& name, const char* header, std::size_t width, std::vector<double>& values, std::size_t& rows,
-             std::string& error) {
-    const std::string relative = std::string(kSceneDir) + "/" + name;
+bool ReadCsv(const std::string& dir, const std::string& name, const char* header, std::size_t width, std::vector<double>& values,
+             std::size_t& rows, std::string& error) {
+    const std::string relative = dir + "/" + name;
     const std::string path = render::ResolveAssetPath(relative);
     std::ifstream in(path);
     if (path.empty() || !in) {
@@ -344,23 +346,43 @@ public:
         };
         const auto t0 = Clock::now();
 
-        // 1. The inputs: sha256-checked, then read.
+        // 1. The inputs: sha256-checked (the recorded run) or the session's own files, then read.
         report("164: checking the winner's inputs", 0.0f);
-        for (const PinnedFile& p : kPinned) {
-            if (!CheckSha256(std::string(kSceneDir) + "/" + p.name, p.sha256, error)) return false;
+        session_ = dataroot::ActiveFor("164");
+        const std::string dir = session_ ? dataroot::ResolveIdeaPath("164", "01_scene") : std::string(kSceneDir);
+        std::string meshRel = kMeshFile;
+        rig_[0] = kRig[0];
+        rig_[1] = kRig[1];
+        rig_[2] = kRig[2];
+        regionRadius_ = kRegionRadius;
+        if (session_) {
+            // the session's rig centre and region radius (what idea 140's recorded state holds for T100k_1) and its mesh
+            std::ifstream in(render::ResolveAssetPath(dir + "/scene.json"));
+            const nlohmann::json j = in ? nlohmann::json::parse(in, nullptr, false) : nlohmann::json();
+            if (!j.is_object() || !j.contains("rig_centre") || !j.contains("region_radius")) {
+                error = "the session has no usable " + dir + "/scene.json";
+                return false;
+            }
+            for (int k = 0; k < 3; ++k) rig_[k] = j.at("rig_centre").at(static_cast<std::size_t>(k)).get<double>();
+            regionRadius_ = j.at("region_radius").get<double>();
+            meshRel = dataroot::ResolveMeshPath("164", kMeshFile);
+        } else {
+            for (const PinnedFile& p : kPinned) {
+                if (!CheckSha256(dir + "/" + p.name, p.sha256, error)) return false;
+            }
+            if (!CheckSha256(kMeshFile, kMeshSha256, error)) return false;
         }
-        if (!CheckSha256(kMeshFile, kMeshSha256, error)) return false;
         std::vector<double> lightRows, trainCams, trainOffs, heldCams, heldOffs;
         std::size_t lightCount = 0, trainCount = 0, heldCount = 0, rows = 0;
-        if (!ReadCsv("lights.csv", "x,y,z,radius", 4, lightRows, lightCount, error)) return false;
-        if (!ReadCsv("train_cameras.csv", "px,py,pz,tx,ty,tz,fovy", 7, trainCams, trainCount, error)) return false;
-        if (!ReadCsv("train_offsets.csv", "dx,dy,dz", 3, trainOffs, rows, error)) return false;
+        if (!ReadCsv(dir, "lights.csv", "x,y,z,radius", 4, lightRows, lightCount, error)) return false;
+        if (!ReadCsv(dir, "train_cameras.csv", "px,py,pz,tx,ty,tz,fovy", 7, trainCams, trainCount, error)) return false;
+        if (!ReadCsv(dir, "train_offsets.csv", "dx,dy,dz", 3, trainOffs, rows, error)) return false;
         if (rows != trainCount) {
             error = "the training cameras and offsets differ in number";
             return false;
         }
-        if (!ReadCsv("held_out_cameras.csv", "px,py,pz,tx,ty,tz,fovy", 7, heldCams, heldCount, error)) return false;
-        if (!ReadCsv("held_out_offsets.csv", "dx,dy,dz", 3, heldOffs, rows, error)) return false;
+        if (!ReadCsv(dir, "held_out_cameras.csv", "px,py,pz,tx,ty,tz,fovy", 7, heldCams, heldCount, error)) return false;
+        if (!ReadCsv(dir, "held_out_offsets.csv", "dx,dy,dz", 3, heldOffs, rows, error)) return false;
         if (rows != heldCount) {
             error = "the held-out cameras and offsets differ in number";
             return false;
@@ -371,10 +393,10 @@ public:
         }
 
         // 2. The mesh (idea 95's T100k_1, identity transform, as the winner's scene).
-        report("164: reading the mesh T100k_1", 0.04f);
-        const render::MeshLoadResult mesh = render::LoadObjMesh(render::ResolveAssetPath(kMeshFile));
+        report(session_ ? "164: reading your mesh" : "164: reading the mesh T100k_1", 0.04f);
+        const render::MeshLoadResult mesh = render::LoadObjMesh(render::ResolveAssetPath(meshRel));
         if (!mesh.ok || mesh.mesh.Empty()) {
-            error = std::string("cannot read the mesh ") + kMeshFile;
+            error = "cannot read the mesh " + meshRel;
             return false;
         }
         std::vector<float> meshPositions;
@@ -399,7 +421,7 @@ public:
             for (int k = 0; k < 3; ++k) {
                 pv.spec.eye[k] = c[k];
                 pv.spec.target[k] = c[3 + k];
-                pv.spec.ball[k] = kRig[k] + o[k];
+                pv.spec.ball[k] = rig_[k] + o[k];
             }
             pv.spec.fovy = static_cast<float>(c[6]);
             pv.spec.offset = Vec3{ static_cast<float>(o[0]), static_cast<float>(o[1]), static_cast<float>(o[2]) };
@@ -429,11 +451,11 @@ public:
             for (int k = 0; k < 3; ++k) {
                 cams[v].eye[k] = c[k];
                 cams[v].target[k] = c[3 + k];
-                balls[3 * v + k] = kRig[k] + o[k];
+                balls[3 * v + k] = rig_[k] + o[k];
             }
         }
         tiled164::ViewRanges ranges;
-        if (!tiled164::ComputeViewRanges(cams, balls, kRegionRadius, kLogMargin, kShiftMargin, ranges)) {
+        if (!tiled164::ComputeViewRanges(cams, balls, regionRadius_, kLogMargin, kShiftMargin, ranges)) {
             error = "no training view has a direction about its light ball";
             return false;
         }
@@ -445,7 +467,7 @@ public:
         spec.hi = ranges.hi;
         spec.amax = ranges.amax;
         spec.fovy = kFovy;
-        spec.radius = kRegionRadius;
+        spec.radius = regionRadius_;
         if (!spec.Valid()) {
             error = "the table settings are not valid";
             return false;
@@ -455,8 +477,8 @@ public:
         std::vector<Light> rel(lightCount);
         for (std::size_t l = 0; l < lightCount; ++l) {
             const double* r = lightRows.data() + 4 * l;
-            rel[l] = Light{ Vec3{ static_cast<float>(r[0] - kRig[0]), static_cast<float>(r[1] - kRig[1]),
-                                  static_cast<float>(r[2] - kRig[2]) },
+            rel[l] = Light{ Vec3{ static_cast<float>(r[0] - rig_[0]), static_cast<float>(r[1] - rig_[1]),
+                                  static_cast<float>(r[2] - rig_[2]) },
                             static_cast<float>(r[3]) };
         }
         tiled164::FillOptions options;
@@ -709,7 +731,7 @@ private:
         v.target[0] = c.target.x;
         v.target[1] = c.target.y;
         v.target[2] = c.target.z;
-        for (int k = 0; k < 3; ++k) v.ball[k] = kRig[k];
+        for (int k = 0; k < 3; ++k) v.ball[k] = rig_[k];
         v.fovy = c.fovy;
         return v;
     }
@@ -805,6 +827,10 @@ private:
     // Same answers (NOSP_164_CHECK=1): every held-out view, through the same code as Decide, against the winner's recorded
     // rows of its own run (run_lights.csv, seed 1337): the path (table hit or binned), the key, the list's pair count and its hash.
     void CheckSameAnswers() {
+        if (session_) {
+            std::printf("[NOSP] 164 same answers: a session has no recorded run of the winner to compare with\n");
+            return;
+        }
         std::vector<WinnerRow> rows;
         std::string error;
         if (!ReadWinnerRows(rows, error)) {
@@ -861,6 +887,9 @@ private:
     tiled164::PoseTable table_;
     double tableSeconds_ = 0.0;
     std::vector<PathView> path_;
+    bool session_ = false;         ///< a session of interactive mode is active: its own scene files, rig and mesh
+    double rig_[3] = { 0.0, 0.0, 0.0 };
+    double regionRadius_ = 0.0;
     std::vector<Light> base_, cur_;
     std::vector<float> att_, tileAcc_;
     Lists lists_, exact_;

@@ -21,6 +21,8 @@
 
 #include "nosp/features/VisibilityCache171.hpp"
 
+#include "nosp/features/DataRoot.hpp"
+
 #include "nosp/features/PlainPipeline.hpp"
 #include "nosp/render/FrustumExtractor.hpp"
 #include "nosp/render/MeshAsset.hpp"
@@ -675,8 +677,11 @@ bool VisibilityCache171::Load(const scene::WinnerScene& scene, std::string& erro
         const std::size_t meshCount = scene.meshes.size();
 
         // The rig centre and unit radius of each mesh: the scene manifest of idea 166 (read only).
-        const std::string manifestPath = render::ResolveAssetPath(kManifestPath);
-        if (manifestPath.empty()) throw std::runtime_error(std::string("scene manifest missing: ") + kManifestPath);
+        // A session (interactive mode) carries its own manifest, scene/scene_manifest.json, with the sha256 of its network per mesh.
+        const bool session = dataroot::ActiveFor("171");
+        const std::string manifestRel = dataroot::ResolveIdeaPath("171", "scene/scene_manifest.json", kManifestPath);
+        const std::string manifestPath = render::ResolveAssetPath(manifestRel);
+        if (manifestPath.empty()) throw std::runtime_error(std::string("scene manifest missing: ") + manifestRel);
         std::ifstream manifestIn(manifestPath);
         if (!manifestIn) throw std::runtime_error("cannot read " + manifestPath);
         const nlohmann::json pool = nlohmann::json::parse(manifestIn).at("pool");
@@ -686,17 +691,29 @@ bool VisibilityCache171::Load(const scene::WinnerScene& scene, std::string& erro
         for (std::size_t k = 0; k < meshCount; ++k) {
             const std::string name = MeshName(scene.meshes[k].path);
             if (progress) progress("network " + name, 0.5f * static_cast<float>(k) / static_cast<float>(meshCount));
-            const NetworkPin* pin = nullptr;
-            for (const NetworkPin& candidate : kNetworkPins) {
-                if (name == candidate.mesh) pin = &candidate;
+            std::string pinSha, rel;
+            if (session) {
+                const auto entry = pool.find(name);
+                if (entry == pool.end() || !entry->contains("network_sha256")) {
+                    throw std::runtime_error("the session's scene manifest has no network sha256 for mesh " + name);
+                }
+                pinSha = entry->at("network_sha256").get<std::string>();
+                rel = dataroot::ResolveIdeaPath("171", "05_export/" + dataroot::ActiveSession().meshName + "/seed" +
+                                                           std::to_string(kSeed) + "_all.x149net");
+            } else {
+                const NetworkPin* pin = nullptr;
+                for (const NetworkPin& candidate : kNetworkPins) {
+                    if (name == candidate.mesh) pin = &candidate;
+                }
+                if (pin == nullptr) throw std::runtime_error("no pinned network for mesh " + name);
+                pinSha = pin->sha256;
+                rel = std::string(kNetworkDir) + "/" + name + "/seed" + std::to_string(kSeed) + "_all.x149net";
             }
-            if (pin == nullptr) throw std::runtime_error("no pinned network for mesh " + name);
-            const std::string rel = std::string(kNetworkDir) + "/" + name + "/seed" + std::to_string(kSeed) + "_all.x149net";
             const std::string path = render::ResolveAssetPath(rel);
             if (path.empty()) throw std::runtime_error("network file missing: " + rel + " (idea 149's export, untracked)");
             const std::vector<std::uint8_t> bytes = ReadFileBytes(path);
             const std::string got = spatial::ComputeSha256Hex(std::span<const std::uint8_t>(bytes));
-            if (got != pin->sha256) throw std::runtime_error("network " + rel + " sha256 " + got + " differs from the pin");
+            if (got != pinSha) throw std::runtime_error("network " + rel + " sha256 " + got + " differs from the pin");
             networks[k] = ParseNetwork(bytes, rel);
             if (networks[k].parts != scene.meshes[k].groupCount) {
                 throw std::runtime_error("network " + rel + " was made for another part count");

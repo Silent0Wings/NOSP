@@ -4,6 +4,7 @@
 // the object's frame (ObjectCamOf, DecideTableFrame). The frustum test is the plain pipeline's (KeepObjects).
 #include "nosp/features/StoredTable168Io.hpp"
 
+#include "nosp/features/DataRoot.hpp"
 #include "nosp/features/PlainPipeline.hpp"
 #include "nosp/render/FrustumExtractor.hpp"
 #include "nosp/render/MeshAsset.hpp"
@@ -125,7 +126,9 @@ bool ReadStoredMeshTable168(const std::string& relativePath, std::vector<StoredM
         }
         m.meshName = Basename(meshPath);
         m.rig = { rx, ry, rz };
-        m.tableFile = std::string(kStoredTableDir168) + "/" + Basename(tablePath);
+        // A scene session's mesh table names the table relative to the session folder; the recorded table sits in 168's folder.
+        m.tableFile = dataroot::SceneSessionActive() ? dataroot::SceneSessionRoot() + "/" + tablePath
+                                                     : std::string(kStoredTableDir168) + "/" + Basename(tablePath);
         specs.push_back(std::move(m));
     }
     if (specs.empty()) {

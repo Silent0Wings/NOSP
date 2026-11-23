@@ -55,15 +55,15 @@ constexpr IdeaOption kIdeas[] = {
     { "14", "14 Structure choice", "The cheapest structure for each view. No training: stores its poses and picks.", true },
     { "145", "145 Mesh table", "A network picks, per camera direction and distance, which groups to draw: stored as a table.", true },
     { "147", "147 Mesh table, normal bins", "145's table, and triangles facing away are skipped. Reuses a 145 session, else trains one.", true },
-    { "168", "168 Stored table", "Needs the scene.", false },
-    { "171", "171 Visibility cache", "Needs the scene.", false },
-    { "174", "174 GPU bins", "Needs the scene.", false },
+    { "168", "168 Stored table (scene)", "145's table in a scene of copies of your mesh. Reuses a 145 session, else trains one.", true },
+    { "171", "171 Visibility cache (scene)", "149's network and 4 stored answers per object, in a scene of copies of your mesh.", true },
+    { "174", "174 GPU bins (scene)", "168's table plus a GPU pass for the normal bins. Reuses a 145 session, else trains one.", true },
     { "125", "125 Live cache", "A cache of nearby camera positions; a new one runs a small network. Reuses a 145 session's network.", true },
-    { "169", "169 Sun shadow table", "Needs the scene.", false },
+    { "169", "169 Sun shadow table (scene)", "A GPU-filled table of which groups cast into the sun map, in a scene of your mesh.", true },
     { "146", "146 Caster table", "A table over light poses lists the groups that can cast a shadow.", true },
     { "162", "162 Caster table, tuned baseline", "146's table against a tuned flat test. Reuses a 146 session, else builds one.", true },
-    { "175", "175 Whole frame", "Needs the scene.", false },
-    { "164", "164 Tiled lights", "Needs the scene.", false },
+    { "175", "175 Whole frame (scene)", "Sun shadows (169) and the visibility cache (171). Reuses a 149 session, else trains one.", true },
+    { "164", "164 Tiled lights", "Light lists per screen tile from a pose table, 128 lights around your mesh. The table is built when opened (about 440 MB).", true },
     { "157", "157 Grid classifier", "A network picks the root plane of the tree from 21 directions and 25 offsets.", true },
 };
 
@@ -73,7 +73,8 @@ const char* BaseIdeaOf(const std::string& idea) {
     if (idea == "62") return "56";
     if (idea == "81") return "75";
     if (idea == "162") return "146";
-    if (idea == "147" || idea == "125") return "145";
+    if (idea == "147" || idea == "125" || idea == "168" || idea == "174") return "145";
+    if (idea == "171" || idea == "175") return "149";
     return "";
 }
 
@@ -355,6 +356,8 @@ void GuiApp::PumpEstimates() {
             const nlohmann::json j = nlohmann::json::parse(in, nullptr, false);
             if (j.is_object() && j.contains("stages") && job.process->ExitCode() == 0) {
                 est.total = j.value("total_seconds", 0.0);
+                est.cold = j.value("total_seconds_cold", 0.0);
+                est.note = j.value("note", std::string());
                 for (const auto& st : j["stages"]) est.stages.emplace_back(st.value("name", std::string()), st.value("seconds", 0.0));
                 est.ready = est.total > 0.0;
             }
@@ -419,7 +422,10 @@ void GuiApp::FramePickIdea() {
             const auto text = [](const std::map<std::string, TimeEstimate>::const_iterator& it,
                                  const std::map<std::string, TimeEstimate>& all) {
                 if (it == all.end()) return std::string("...");
-                return it->second.ready ? Approx(it->second.total) : std::string("?");
+                if (!it->second.ready) return std::string("?");
+                std::string t = Approx(it->second.total);
+                if (it->second.cold > it->second.total + 1.0) t += " (first run of the day up to " + Approx(it->second.cold) + ")";
+                return t;
             };
             DrawText(("about " + text(q, inter_.estimates) + " quick, " + text(f, inter_.estimates) + " full").c_str(),
                      470, y + 4, 13, ORANGE);
@@ -431,6 +437,11 @@ void GuiApp::FramePickIdea() {
     if (GuiButton(Slot(220, GetScreenHeight() - 100, 200, 44), "Start training")) start = true;
     GuiSetState(STATE_NORMAL);
     // Follow-up ideas: which finished session they reuse, and idea 165's cache settings.
+    // What the chosen winner costs beyond the time (a long table fill, a table's memory, a first-run warm-up).
+    if (inter_.ideaSel >= 0) {
+        const auto e = inter_.estimates.find(EstimateKey(inter_, kIdeas[inter_.ideaSel].id, options_.smokeQuick));
+        if (e != inter_.estimates.end() && !e->second.note.empty()) DrawWrapped(e->second.note, 40, GetScreenHeight() - 150, 1100, 14, ORANGE);
+    }
     bool cycleBase = false;
     int kStep = 0, zStep = 0;
     const std::string chosenIdea = inter_.ideaSel >= 0 ? kIdeas[inter_.ideaSel].id : std::string();

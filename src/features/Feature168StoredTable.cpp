@@ -6,6 +6,7 @@
 // Shading and the panel are the plain pipeline's, so the two pictures compare group for group.
 #include "nosp/features/SceneFeature.hpp"
 
+#include "nosp/features/DataRoot.hpp"
 #include "nosp/features/PlainPipeline.hpp"
 #include "nosp/features/StoredTable168Io.hpp"
 #include "nosp/render/FrustumExtractor.hpp"
@@ -90,7 +91,7 @@ public:
             return false;
         }
         if (progress) progress("stored tables: reading the seed 1337 tables", 0.0f);
-        if (!LoadStoredTableSet168(scene, kStoredMeshTable168, set_, error)) return false;
+        if (!LoadStoredTableSet168(scene, dataroot::ResolveIdeaPath("168", "scene/meshes_168.txt", kStoredMeshTable168), set_, error)) return false;
 
         // The shared buffers, laid out as the plain pipeline lays them (the offsets match the set's).
         if (progress) progress("stored tables: GPU buffers", 0.7f);

@@ -52,6 +52,14 @@ void ClearActiveSession();
 [[nodiscard]] std::string ResolveIdeaPath(std::string_view idea, std::string_view relative,
                                           std::string_view recordedPath = {});
 
+/// True when the active session is one of the scene winners (168, 169, 171, 174, 175): the app then reads the session's one-mesh
+/// scene (scene/S10.scene.txt, scene/S10.mix_1.path.txt ...) in place of idea 166's recorded nine-mesh scene.
+[[nodiscard]] bool SceneSessionActive() noexcept;
+/// <session>/scene/<name> (absolute, forward slashes) while a scene session is active; empty otherwise.
+[[nodiscard]] std::string SceneSessionFile(std::string_view name);
+/// The session folder (absolute, forward slashes) while a scene session is active; empty otherwise.
+[[nodiscard]] std::string SceneSessionRoot();
+
 /// The mesh a feature draws: the session's mesh.obj when a session is active for `idea`, else `recordedPath` as is.
 [[nodiscard]] std::string ResolveMeshPath(std::string_view idea, std::string_view recordedPath);
 

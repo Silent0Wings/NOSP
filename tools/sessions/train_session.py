@@ -50,7 +50,7 @@ SHARED = REPO / "playground" / "_shared"
 WINNERS = REPO / "winning_ideas"
 PYRUN = HERE / "pyrun.py"
 SESSIONS = REPO / "sessions"
-IDEAS = ("09", "59", "47", "61", "56", "75", "149", "160", "165", "62", "81", "14", "157", "146", "162", "145", "147", "125")
+IDEAS = ("09", "59", "47", "61", "56", "75", "149", "160", "165", "62", "81", "14", "157", "146", "162", "145", "147", "125", "168", "174", "169", "171", "175", "164")
 
 EXIT_DONE, EXIT_FAILED, EXIT_USAGE, EXIT_CANCELLED = 0, 1, 2, 3
 
@@ -312,6 +312,14 @@ def load_idea_module(idea: str):
         from ideas import x145 as mod
     elif idea == "125":
         from ideas import x125 as mod
+    elif idea in ("168", "174"):
+        from ideas import x168 as mod
+    elif idea == "169":
+        from ideas import x169 as mod
+    elif idea in ("171", "175"):
+        from ideas import x171 as mod
+    elif idea == "164":
+        from ideas import x164 as mod
     else:
         raise ValueError(f"idea {idea!r} is not trainable on one mesh here; choose one of {', '.join(IDEAS)}")
     return mod
@@ -334,6 +342,8 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--sessions-dir", default=None, help="where base sessions are looked for (default sessions/)")
     p.add_argument("--anchors", type=int, default=None, help="165: stored answers K of the onion cache, 1 to 64 (default 4)")
     p.add_argument("--zone-deg", type=float, default=None, help="165: zone of a stored answer in degrees, above 0 to 8 (default 4)")
+    p.add_argument("--lights", type=int, default=None,
+                   help="164: number of point lights (default 128; the app's table limit of 512 MB holds about 140)")
     p.add_argument("--estimate", action="store_true",
                    help='print {"stages": [{"name", "seconds"}], "total_seconds"} for this idea on this mesh and exit')
     return p

@@ -149,7 +149,29 @@ bool HasActiveSession() noexcept { return g_active; }
 
 const Session& ActiveSession() noexcept { return g_session; }
 
-bool ActiveFor(std::string_view idea) noexcept { return g_active && FeatureOf(g_session.idea) == FeatureOf(idea); }
+bool ActiveFor(std::string_view idea) noexcept {
+    if (!g_active) return false;
+    // a 175 session holds 169's sun tables and 171's network (feature 175 reads both through their own loaders)
+    if (g_session.idea == "175" && (idea == "169" || idea == "171")) return true;
+    return FeatureOf(g_session.idea) == FeatureOf(idea);
+}
+
+bool SceneSessionActive() noexcept {
+    return g_active && (g_session.idea == "168" || g_session.idea == "169" || g_session.idea == "171" ||
+                        g_session.idea == "174" || g_session.idea == "175");
+}
+
+std::string SceneSessionRoot() {
+    if (!SceneSessionActive()) return {};
+    std::string root = g_session.root;
+    std::replace(root.begin(), root.end(), '\\', '/');
+    return root;
+}
+
+std::string SceneSessionFile(std::string_view name) {
+    if (!SceneSessionActive()) return {};
+    return SceneSessionRoot() + "/scene/" + std::string(name);
+}
 
 std::string ResolveIdeaPath(std::string_view idea, std::string_view relative, std::string_view recordedPath) {
     if (ActiveFor(idea)) return (std::filesystem::path(g_session.root) / std::filesystem::path(std::string(relative))).string();

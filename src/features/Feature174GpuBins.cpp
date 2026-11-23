@@ -11,6 +11,7 @@
 // and their result is not read back in the timed path (the same-answers check reads them on the CPU).
 #include "nosp/features/SceneFeature.hpp"
 
+#include "nosp/features/DataRoot.hpp"
 #include "nosp/features/GpuBins174.hpp"
 #include "nosp/features/PlainPipeline.hpp"
 #include "nosp/features/StoredTable168Io.hpp"
@@ -166,7 +167,7 @@ public:
             return false;
         }
         if (progress) progress("stored tables: reading the seed 1337 tables", 0.0f);
-        if (!LoadStoredTableSet168(scene, kStoredMeshTable168, set_, error)) return false;
+        if (!LoadStoredTableSet168(scene, dataroot::ResolveIdeaPath("174", "scene/meshes_168.txt", kStoredMeshTable168), set_, error)) return false;
         if (progress) progress("bin tables: normal bins of each mesh", 0.5f);
         if (!BuildGpuBinTables174(scene, set_, tables_, error)) return false;
 
