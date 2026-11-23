@@ -59,10 +59,11 @@ constexpr IdeaOption kIdeas[] = {
     { "174", "174 GPU bins", "Needs the scene.", false },
     { "125", "125 Live cache", "Needs the scene.", false },
     { "169", "169 Sun shadow table", "Needs the scene.", false },
-    { "146", "146 Caster table", "Needs the scene.", false },
+    { "146", "146 Caster table", "A table over light poses lists the groups that can cast a shadow.", true },
+    { "162", "162 Caster table, tuned baseline", "146's table against a tuned flat test. Reuses a 146 session, else builds one.", true },
     { "175", "175 Whole frame", "Needs the scene.", false },
     { "164", "164 Tiled lights", "Needs the scene.", false },
-    { "157", "157 Grid classifier", "Needs the scene.", false },
+    { "157", "157 Grid classifier", "A network picks the root plane of the tree from 21 directions and 25 offsets.", true },
 };
 
 /// The finished idea a follow-up reuses (160 and 165 the 149 network, 62 the 56 classifier, 81 the 75 pick); empty for the rest.
@@ -70,6 +71,7 @@ const char* BaseIdeaOf(const std::string& idea) {
     if (idea == "160" || idea == "165") return "149";
     if (idea == "62") return "56";
     if (idea == "81") return "75";
+    if (idea == "162") return "146";
     return "";
 }
 
@@ -80,6 +82,7 @@ std::string FeatureOfIdea(const std::string& idea) {
     if (idea == "160" || idea == "165") return "149";
     if (idea == "62") return "56";
     if (idea == "81") return "75";
+    if (idea == "162") return "146";
     return idea;
 }
 

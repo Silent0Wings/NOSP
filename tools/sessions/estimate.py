@@ -48,6 +48,20 @@ X149_QUICK = {"rig-poses": 0.1, "labels_fixed": 17.2, "labels_work": 0.5, "train
 X149_SETTINGS = {True: (96, 20, 8), False: (1024, 12, 48)}  # poses, epochs, held views
 
 
+# Idea 157 (measured on the torus, quick: 40 views x 6 shells, 16 rays, 3 epochs): dataset 4.3 s (tool start 0.3 s, the rest per view
+# and per ray: 16 x 16 rays -> 64 x 64 is 16 times the work), prepare 0.06, train 2.85 (start-up). The winner's one-seed run
+# (state.json): 61.9 s of training for both arms, so about 31 s for the bins arm on 6000 views; the session has views x 6 shells.
+X157_QUICK = {"dataset_fixed": 0.3, "dataset_work": 4.0, "prepare": 0.06, "train": 2.85}
+X157_SETTINGS = {True: (40, 16, 3), False: (240, 64, 100)}  # views per shell, rays, epochs
+X157_SHELLS, X157_RECORDED_VIEWS, X157_RECORDED_TRAIN_S, X157_FIXED_TRAIN_S = 6, 6000, 31.0, 10.0
+
+# Ideas 146 and 162: the tool's label rate measured over the winner's full run (state.json: 993.5 s of timed loops for 840.7e6
+# light-pose x group pairs) and per launch (quick: 4.4 s for 2 launches with 1.2 s of work). Groups are about triangles / 63.
+X146_PAIR_S, X146_LAUNCH_S = 1.18e-6, 1.0
+X146_POSES = {True: 128 + 512, False: 128 + 8192}  # held-out + training light poses of the session
+X146_QUICK_OTHER = {"groups": 0.3, "poses": 0.1, "table": 0.5}
+
+
 def _mesh_scale(tris: int, ref: int) -> float:
     return max(1.0, math.sqrt(max(tris, 1) / ref)) if tris > ref else max(0.25, math.sqrt(max(tris, 1) / ref))
 
@@ -63,6 +77,29 @@ def model(idea: str, quick: bool, tris: int, settings: Dict[str, Any]) -> List[D
         ref = QUICK_REF_TRIS if quick else FULL_REF_TRIS
         sec = q if quick else full
         out.append({"name": name, "seconds": sec * _mesh_scale(tris, ref) if kind == "mesh" else sec})
+        return out
+    if idea in ("146", "162"):
+        if settings.get("base_session"):
+            return [{"name": "reuse", "seconds": REUSE_SECONDS[quick]}]
+        groups = max(2.0, tris / 63.0)
+        out.append({"name": "groups", "seconds": 0.2 + tris * 4e-6})
+        out.append({"name": "poses", "seconds": X146_QUICK_OTHER["poses"] * (1.0 if quick else 8.0)})
+        out.append({"name": "labels", "seconds": 2 * X146_LAUNCH_S + X146_POSES[quick] * groups * X146_PAIR_S})
+        out.append({"name": "table", "seconds": X146_QUICK_OTHER["table"] * (1.0 if quick else 4.0) + X146_POSES[quick] * groups * 2e-8})
+        return out
+    if idea == "157":
+        q = X157_QUICK
+        views, rays, epochs = X157_SETTINGS[quick]
+        qviews, qrays, qepochs = X157_SETTINGS[True]
+        mesh = _mesh_scale(tris, QUICK_REF_TRIS)
+        work = (views / qviews) * (rays / qrays) ** 2 * mesh
+        out.append({"name": "dataset", "seconds": q["dataset_fixed"] + q["dataset_work"] * work})
+        out.append({"name": "prepare", "seconds": q["prepare"] * views / qviews})
+        if quick:
+            out.append({"name": "train", "seconds": q["train"]})
+        else:
+            rows = views * X157_SHELLS / X157_RECORDED_VIEWS * epochs / 100.0
+            out.append({"name": "train", "seconds": X157_FIXED_TRAIN_S + X157_RECORDED_TRAIN_S * rows})
         return out
     if idea == "149":
         q = X149_QUICK
