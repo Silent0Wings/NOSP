@@ -1,0 +1,71 @@
+% Diagram kit of the ideas book (owner, 2026-11-23, item 255): sequence diagrams for the test guards, state diagrams,
+% and side-by-side comparison panels. Loaded by preamble.tex. Every macro draws inside a figure with its caption below.
+%
+% SEQUENCE DIAGRAM (who calls whom during a run, and where a guard can stop it):
+%   \begin{nospseq}{run\_all,flow,tool,GPU,verdict}{caption\label{fig:...}}   % 2 to 6 actors, short names
+%     \nospmsg{1}{2}{start the full run}            % arrow from actor 1 to actor 2, with its label
+%     \nospmsg{2}{3}{build, self-check}
+%     \nospguard{2}{integrity check}{stop: BROKEN}  % a guard on actor 2's lifeline; the right text is what stops the run
+%     \nospreply{3}{2}{timings}                      % a dashed reply arrow
+%     \nospnote{4}{GPU timer queries}                % a note beside actor 4
+%   \end{nospseq}
+% STATE DIAGRAM: a tikzpicture with nodes of style nosp/state (nosp/state start, nosp/state end) and edges of style
+%   nosp/trans, e.g.  \node[nosp/state start] (e) {empty}; \node[nosp/state, right=of e] (h) {hit}; \draw[nosp/trans] (e) to node{miss} (h);
+% SIDE BY SIDE: \nospsidebyside{left title}{left picture code}{right title}{right picture code}{caption\label{...}}
+%   two tikz panels of the same size next to each other, e.g. what the usual algorithm draws and what the model draws.
+
+% Magenta = skipped, as in the app's debug view (parts the method skips, hidden parts).
+\definecolor{nospSkip}{HTML}{C2185B}
+\tikzset{
+  nosp/actor/.style={draw, thick, rounded corners=2pt, fill=nospData!10, font=\footnotesize\bfseries, minimum width=1.9cm,
+    minimum height=6mm, align=center},
+  nosp/lifeline/.style={densely dashed, gray!60},
+  nosp/msg/.style={-{Stealth[length=2mm]}, thick},
+  nosp/reply/.style={-{Stealth[length=2mm]}, densely dashed, gray!70!black},
+  nosp/guard/.style={draw=nospFail, fill=nospFail!8, rounded corners=1pt, font=\scriptsize, align=center, inner sep=2pt},
+  nosp/note/.style={draw=nospYellow!80!black, fill=nospYellow!12, font=\scriptsize, align=left, inner sep=2pt},
+  nosp/state/.style={draw, thick, rounded corners=6pt, minimum height=8mm, minimum width=1.8cm, align=center,
+    font=\small, fill=nospCyan!8},
+  nosp/state start/.style={nosp/state, fill=nospData!14, draw=nospData},
+  nosp/state end/.style={nosp/state, double, fill=nospWin!12, draw=nospWin},
+  nosp/trans/.style={-{Stealth[length=2.2mm]}, thick, font=\scriptsize, auto, every node/.style={font=\scriptsize}},
+}
+
+\newcount\nospSeqRow
+\newcount\nospSeqActors
+\newenvironment{nospseq}[2]{%
+  \def\nospSeqCaption{#2}%
+  \global\nospSeqRow=1 \global\nospSeqActors=0% row 1 is under the actor boxes; the first message is row 2
+  \foreach \a [count=\i] in {#1} {\global\nospSeqActors=\i}%
+  % actors spread over at most about 15 cm, so any count from 2 to 6 fits the text width
+  \pgfmathsetmacro{\nospSeqX}{min(2.9, 14.5/max(1,\the\nospSeqActors-1))}%
+  \begin{figure}[H]\centering
+  \begin{tikzpicture}[x=\nospSeqX cm, y=-0.62cm]
+  \foreach \a [count=\i] in {#1} {\node[nosp/actor, minimum width={min(1.9cm, 0.92*\nospSeqX cm)}] (seqA\i) at (\i,0) {\a};}%
+}{%
+  \pgfmathtruncatemacro{\nospSeqEnd}{\the\nospSeqRow+1}%
+  \foreach \i in {1,...,\the\nospSeqActors} {\draw[nosp/lifeline] (seqA\i.south) -- (\i,\nospSeqEnd);}%
+  \end{tikzpicture}%
+  \caption{\nospSeqCaption}\end{figure}%
+}
+\newcommand{\nospmsg}[3]{\global\advance\nospSeqRow by 1
+  \draw[nosp/msg] (#1,\the\nospSeqRow) -- node[above, font=\scriptsize, fill=white, inner sep=1pt] {#3} (#2,\the\nospSeqRow);}
+\newcommand{\nospreply}[3]{\global\advance\nospSeqRow by 1
+  \draw[nosp/reply] (#1,\the\nospSeqRow) -- node[above, font=\scriptsize, fill=white, inner sep=1pt] {#3} (#2,\the\nospSeqRow);}
+\newcommand{\nospguard}[3]{\global\advance\nospSeqRow by 1
+  \node[nosp/guard] (g) at (#1,\the\nospSeqRow) {#2};
+  \node[font=\scriptsize\bfseries, text=nospFail, anchor=west] at ([xshift=2mm]g.east) {$\to$ #3};}
+\newcommand{\nospnote}[2]{\global\advance\nospSeqRow by 1
+  \node[nosp/note, anchor=west] at ([xshift=1mm]#1,\the\nospSeqRow) {#2};}
+
+\newcommand{\nospsidebyside}[5]{%
+  \begin{figure}[H]\centering
+  \begin{tikzpicture}
+    \node[font=\small\bfseries] at (0,2.4) {#1};
+    \begin{scope}[shift={(0,0)}]#2\end{scope}
+    \draw[gray!50] (3.6,-2.2) -- (3.6,2.6);
+    \node[font=\small\bfseries] at (7.2,2.4) {#3};
+    \begin{scope}[shift={(7.2,0)}]#4\end{scope}
+  \end{tikzpicture}
+  \caption{#5}\end{figure}%
+}

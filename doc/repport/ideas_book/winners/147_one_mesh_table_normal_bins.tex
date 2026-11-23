@@ -50,6 +50,42 @@ The table gives the groups to draw for the camera's bucket, as in idea \idearef{
 \caption{147 at run time. The bin tests and range building run every frame inside the timed region.}\label{fig:w147-1}
 \end{figure}
 
+\subsection*{Architecture}
+\Cref{fig:w147-arch} shows which part runs where and what passes between them: everything that decides runs on the CPU each frame; the GPU only draws the kept ranges from a buffer that never changes.
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=6mm and 7mm]
+  \node[nosp/data, text width=2.0cm] (cam) {camera pose};
+  \node[nosp/cpu, text width=2.2cm, right=of cam] (look) {bucket lookup in the stored table};
+  \node[nosp/cpu, text width=2.2cm, right=of look] (cone) {cone and bin tests (SSE2)};
+  \node[nosp/cpu, text width=2.0cm, right=of cone] (merge) {merge kept ranges};
+  \node[nosp/model, text width=2.2cm, above=of look] (tab) {stored table (288 buckets)};
+  \node[nosp/model, text width=2.2cm, above=of cone] (bins) {6 normal bins per group};
+  \node[nosp/gpu, text width=2.2cm, below=12mm of merge] (draw) {one multi-draw};
+  \node[nosp/gpu, text width=2.4cm, left=of draw] (buf) {resident index buffer (whole mesh, built once)};
+  \draw[nosp/arrow] (cam) -- (look); \draw[nosp/arrow] (look) -- node[above, font=\scriptsize] {groups} (cone);
+  \draw[nosp/arrow] (cone) -- node[above, font=\scriptsize] {bins} (merge);
+  \draw[nosp/arrow] (tab) -- (look); \draw[nosp/arrow] (bins) -- (cone);
+  \draw[nosp/arrow] (merge) -- node[right, font=\scriptsize] {ranges} (draw); \draw[nosp/arrow] (buf) -- (draw);
+  \begin{scope}[on background layer]
+    \node[draw=nospCpu, dashed, rounded corners, fit=(look)(cone)(merge)(tab)(bins), inner sep=6pt,
+      label={[font=\scriptsize, text=nospCpu]north east:CPU, every frame (timed)}] {};
+    \node[draw=nospGpu, dashed, rounded corners, fit=(buf)(draw), inner sep=6pt,
+      label={[font=\scriptsize, text=nospGpu]south:GPU}] {};
+  \end{scope}
+\end{tikzpicture}
+\caption{147 architecture: the stored table and the bins (built once) feed the CPU tests each frame; the GPU draws only the kept ranges.}\label{fig:w147-arch}
+\end{figure}
+\nospsidebyside{the whole mesh (baseline)}{%
+  \foreach \i in {0,...,5} \fill[nospData!55] (-2.4+\i*0.8,-1.2) rectangle ++(0.7,2.4);
+  \node[font=\scriptsize, text width=4.6cm, align=center] at (0,-1.8) {every bin is sent; the GPU culls back faces};}{%
+  bins with the table}{%
+  \foreach \i in {0,...,5} {\pgfmathtruncatemacro{\k}{mod(\i,2)}
+    \ifnum\k=0 \draw[nospSkip, dashed, thick] (-2.4+\i*0.8,-1.2) rectangle ++(0.7,2.4);
+    \else \fill[nospData!55] (-2.4+\i*0.8,-1.2) rectangle ++(0.7,2.4); \fi}
+  \node[font=\scriptsize, text width=4.6cm, align=center] at (0,-1.8) {bins facing wholly away (magenta) are never sent};}%
+  {One group of the mesh, as an example: what the whole mesh sends against what 147 sends. Illustration, not a measured view.\label{fig:w147-sbs}}
+\Cref{fig:w147-sbs} compares, on one group, what the baseline and 147 send to the GPU.
+
 \subsection*{Visual}
 \Cref{fig:w147-2} is a schematic.
 \begin{figure}[H]\centering
@@ -92,6 +128,25 @@ No model is trained. The table is idea \idearef{145}'s (288 buckets, any-view-ke
 \end{tikzpicture}
 \caption{147 gate. Holes and the summed-time reading are reported beside the gate, not gated.}\label{fig:w147-4}
 \end{figure}
+\subsection*{Guards of a run}
+\Cref{fig:w147-seq} shows a full run in order, and every point where a guard can stop it before the gate is read.
+\begin{nospseq}{run\_all.bat,integrity,run\_flow.py,tool (C++),GPU,gate}{147 full run: the stages of its flow and the guards that can stop it (red). Stages from its run\_flow.py; guards from the playground rules.\label{fig:w147-seq}}
+  \nospmsg{1}{2}{static check first}
+  \nospguard{2}{no fake data, launcher, gate spec}{BROKEN: ERROR verdict}
+  \nospmsg{1}{3}{full run (measured)}
+  \nospguard{3}{pins: inputs match their hashes}{stop}
+  \nospmsg{3}{4}{build at its pin, \texttt{-{}-self-check}}
+  \nospguard{4}{self-check}{ERROR}
+  \nospguard{3}{hardware preflight: RTX 3080, quiet}{INCOMPLETE}
+  \nospmsg{3}{4}{timing: A/A pair, table, table with bins, CPU arm}
+  \nospmsg{4}{5}{draw every arm, depth clear per draw}
+  \nospreply{5}{4}{GPU timer queries}
+  \nospreply{4}{3}{rows (header checked)}
+  \nospguard{3}{A/A within 0.25 \% of 1}{INCOMPLETE}
+  \nospmsg{3}{6}{per tier: median and CI upper of bins / whole mesh}
+  \nospnote{6}{PASS 3/3 (2026-11-18)}
+\end{nospseq}
+
 Gate, as recorded: for every size tier, the median over meshes of the pooled frame cost of the bin arm divided by the whole mesh's cost is below 1, and the upper CI end is below 1. The frame cost is the longer of GPU time and render-thread time, plus the recorded lookup time.
 
 \subsection*{Results against the baselines}
