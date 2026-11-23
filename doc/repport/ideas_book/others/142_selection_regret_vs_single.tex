@@ -1,7 +1,8 @@
 \ideaheader{142\string_selection\string_regret\string_vs\string_single}{Idea 142: Regret selector against the best single structure}{\verdictRest}{gradient}{mix}{CPU}{speed}{Idea 46's regret-loss selector, gated against the best single structure, with counted inference, a table and a fallback.}
 
 \subsection*{Mechanism}
-The selector and its trainer are idea 46 as they are. This variant counts inference in both native and batched form, adds a table and a fallback with reported shares, and gates against the best single structure of the training views.
+The selector and its trainer are idea \idearef{46} as they are. This variant counts inference in both native and batched form, adds a table and a fallback with reported shares, and gates against the best single structure of the training views.
+\Cref{fig:o142-1} shows the mechanism at run time.
 \begin{figure}[H]\centering
 \begin{tikzpicture}[node distance=4mm and 5mm]
   \node[nosp/data, text width=2.9cm] (m0) {camera view};
@@ -12,10 +13,11 @@ The selector and its trainer are idea 46 as they are. This variant counts infere
   \draw[nosp/arrow] (m1) -- (m2);
   \draw[nosp/arrow] (m2) -- (m3);
 \end{tikzpicture}
-\caption{\texttt{142\_selection\_regret\_vs\_single} at run time (steps, not a measured timeline).}
+\caption{\texttt{142\_selection\_regret\_vs\_single} at run time (steps, not a measured timeline).}\label{fig:o142-1}
 \end{figure}
 
 \subsection*{Visual}
+\Cref{fig:o142-2} shows the setup.
 \begin{figure}[H]\centering
 \begin{tikzpicture}[node distance=4mm and 5mm]
   \node[nosp/data, text width=2.9cm] (s0) {camera direction};
@@ -24,13 +26,14 @@ The selector and its trainer are idea 46 as they are. This variant counts infere
   \draw[nosp/arrow] (s0) -- (s1);
   \draw[nosp/arrow] (s1) -- (s2);
 \end{tikzpicture}
-\caption{Schematic: how \texttt{142\_selection\_regret\_vs\_single} picks its answer. No picture of this idea exists in the repository.}
+\caption{Schematic: how \texttt{142\_selection\_regret\_vs\_single} picks its answer. No picture of this idea exists in the repository.}\label{fig:o142-2}
 \end{figure}
 
 \subsection*{Model}
-Idea 46's regret-loss selector and trainer. Architecture and training size are \notrecorded here. Inference is counted both natively and batched.
+Idea \idearef{46}'s regret-loss selector and trainer. Architecture and training size are \notrecorded here. Inference is counted both natively and batched.
 
 \subsection*{Test gate}
+\Cref{fig:o142-3} shows the gate.
 \begin{figure}[H]\centering
 \begin{tikzpicture}[node distance=5mm and 5mm]
   \node[nosp/data, text width=2.9cm] (a) {best single structure of the training views (reference); selector with table and fallback};
@@ -41,21 +44,22 @@ Idea 46's regret-loss selector and trainer. Architecture and training size are \
   \draw[nosp/arrow] (a) -- (r); \draw[nosp/arrow] (r) -- (c);
   \draw[nosp/arrow] (c) -- (p); \draw[nosp/arrow] (c) -- (f);
 \end{tikzpicture}
-\caption{\texttt{142\string_selection\string_regret\string_vs\string_single} test gate, as recorded.}
+\caption{\texttt{142\string_selection\string_regret\string_vs\string_single} test gate, as recorded.}\label{fig:o142-3}
 \end{figure}
 Gate as recorded in the run file: for every seed and split, the pooled shipped-policy cost divided by the best single structure cost is at most 0.985 on interleaved views and at most 1.0 on cap holdout.
 
 \subsection*{Results against the baselines}
+\Cref{tab:o142-4} lists the results against the baselines.
 \begin{table}[H]\centering\small
-\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{3.3cm}>{\raggedright\arraybackslash}p{2.7cm}>{\raggedright\arraybackslash}p{2.6cm}>{\raggedright\arraybackslash}p{2.5cm}>{\raggedright\arraybackslash}X@{}}
+\caption{\texttt{142\_selection\_regret\_vs\_single} against its baselines.}\label{tab:o142-4}
+\begin{tabularx}{\linewidth}{@{}Q@{}}
 \toprule
 Arm & Meshes & Training & Inference & Result \\
 \midrule
-First full run (old) & 6 units & idea 46 selector & table and fallback & PASS 6/6, but NOT VALID: the abstain threshold was 0, so the network served 0 \% of views (item 75) \\
+First full run (old) & 6 units & idea \idearef{46} selector & table and fallback & PASS 6/6, but NOT VALID: the abstain threshold was 0, so the network served 0 \% of views (item 75) \\
 Re-run & 6 units & same & same & held; not run (item 133) \\
 \bottomrule
 \end{tabularx}
-\caption{\texttt{142\_selection\_regret\_vs\_single} against its baselines.}
 \end{table}
 
 \subsection*{Limits and disclaimer}

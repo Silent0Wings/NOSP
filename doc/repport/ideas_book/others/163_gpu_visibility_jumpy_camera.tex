@@ -1,7 +1,8 @@
 \ideaheader{163\string_gpu\string_visibility\string_jumpy\string_camera}{Idea 163: GPU visibility under a jumpy camera}{\textcolor{nospWin}{\textbf{MEASUREMENT, USABLE}}}{culling}{measurement}{GPU}{none}{How the gain of the visibility caches of ideas 149 and 160 shrinks with a jumpy or fast camera: a measurement, with no pass or fail.}
 
 \subsection*{Mechanism}
-The same two caches are timed under six camera settings: turns of 0.125, 0.5 and 2 degrees per frame, and teleports every 16 or 4 frames. The networks of idea 149 are read and not retrained.
+The same two caches are timed under six camera settings: turns of 0.125, 0.5 and 2 degrees per frame, and teleports every 16 or 4 frames. The networks of idea \idearef{149} are read and not retrained.
+\Cref{fig:o163-1} shows the idea at run time.
 \begin{figure}[H]\centering
 \begin{tikzpicture}[node distance=4mm and 5mm]
   \node[nosp/data, text width=2.9cm] (m0) {camera path: six settings (turn speed, teleports)};
@@ -12,10 +13,11 @@ The same two caches are timed under six camera settings: turns of 0.125, 0.5 and
   \draw[nosp/arrow] (m1) -- (m2);
   \draw[nosp/arrow] (m2) -- (m3);
 \end{tikzpicture}
-\caption{\texttt{163\_gpu\_visibility\_jumpy\_camera} at run time (steps, not a measured timeline).}
+\caption{\texttt{163\_gpu\_visibility\_jumpy\_camera} at run time (steps, not a measured timeline).}\label{fig:o163-1}
 \end{figure}
 
 \subsection*{Visual}
+\Cref{fig:o163-2} is a schematic.
 \begin{figure}[H]\centering
 \begin{tikzpicture}[node distance=4mm and 5mm]
   \node[nosp/data, text width=2.9cm] (s0) {one view};
@@ -24,13 +26,14 @@ The same two caches are timed under six camera settings: turns of 0.125, 0.5 and
   \draw[nosp/arrow] (s0) -- (s1);
   \draw[nosp/arrow] (s1) -- (s2);
 \end{tikzpicture}
-\caption{Schematic: how \texttt{163\_gpu\_visibility\_jumpy\_camera} picks its answer. No picture of this idea exists in the repository.}
+\caption{Schematic: how \texttt{163\_gpu\_visibility\_jumpy\_camera} picks its answer. No picture of this idea exists in the repository.}\label{fig:o163-2}
 \end{figure}
 
 \subsection*{Model}
-No model is trained. The networks of idea 149 are read, not retrained.
+No model is trained. The networks of idea \idearef{149} are read, not retrained.
 
 \subsection*{Test gate}
+\Cref{fig:o163-3} shows the test gate.
 \begin{figure}[H]\centering
 \begin{tikzpicture}[node distance=5mm and 5mm]
   \node[nosp/data, text width=2.9cm] (a) {whole mesh (baseline); V2 onion cache; V3 table cache};
@@ -41,23 +44,24 @@ No model is trained. The networks of idea 149 are read, not retrained.
   \draw[nosp/arrow] (a) -- (r); \draw[nosp/arrow] (r) -- (c);
   \draw[nosp/arrow] (c) -- (p); \draw[nosp/arrow] (c) -- (f);
 \end{tikzpicture}
-\caption{\texttt{163\string_gpu\string_visibility\string_jumpy\string_camera} test gate, as recorded.}
+\caption{\texttt{163\string_gpu\string_visibility\string_jumpy\string_camera} test gate, as recorded.}\label{fig:o163-3}
 \end{figure}
-Gate as declared (owner, items 138 and 139): a measurement only. It says whether the timing is usable (A/A control steady, every row present). It gives no pass or fail to a cache.
+Gate as declared (my items 138 and 139): a measurement only. It says whether the timing is usable (A/A control steady, every row present). It gives no pass or fail to a cache.
 
 \subsection*{Results against the baselines}
+\Cref{tab:o163-4} lists the results against the baselines.
 \begin{table}[H]\centering\small
-\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{3.3cm}>{\raggedright\arraybackslash}p{2.7cm}>{\raggedright\arraybackslash}p{2.6cm}>{\raggedright\arraybackslash}p{2.5cm}>{\raggedright\arraybackslash}X@{}}
+\caption{\texttt{163\_gpu\_visibility\_jumpy\_camera} against its baselines.}\label{tab:o163-4}
+\begin{tabularx}{\linewidth}{@{}Q@{}}
 \toprule
 Arm & Meshes & Training & Inference & Result \\
 \midrule
-V3 table, slow turn (0.125 per frame) & T100k / T250k / T500k & idea 149 networks & lookup, network on miss & +31.0 \% / +37.2 \% / +46.4 \% faster than the whole mesh \\
-V3 table, 0.5 per frame & T100k / T250k / T500k & idea 149 networks & lookup, network on miss & -22.8 \% / +13.4 \% / +31.7 \% \\
-V3 table, 2 per frame & T100k & idea 149 networks & lookup, network on miss & -148.3 \% (slower than the whole mesh) \\
+V3 table, slow turn (0.125 per frame) & T100k / T250k / T500k & idea \idearef{149} networks & lookup, network on miss & +31.0 \% / +37.2 \% / +46.4 \% faster than the whole mesh \\
+V3 table, 0.5 per frame & T100k / T250k / T500k & idea \idearef{149} networks & lookup, network on miss & -22.8 \% / +13.4 \% / +31.7 \% \\
+V3 table, 2 per frame & T100k & idea \idearef{149} networks & lookup, network on miss & -148.3 \% (slower than the whole mesh) \\
 A/A control & all tiers & none & none & error 0.0014 / 0.0012 / 0.000438 (limit 0.0025) \\
 \bottomrule
 \end{tabularx}
-\caption{\texttt{163\_gpu\_visibility\_jumpy\_camera} against its baselines.}
 \end{table}
 
 \subsection*{Limits and disclaimer}

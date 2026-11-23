@@ -30,7 +30,17 @@
 \usepackage{pgfplots}
 \pgfplotsset{compat=1.18}
 \usepackage{pgf-pie}
+% Paper conventions (owner, 2026-11-22, item 254): numbered citations from references.bib, captions above tables and
+% below figures, breakable paths, \cref for every cross-reference.
+\usepackage{pdflscape}% wide figures on a landscape page that the PDF viewer shows horizontally (owner, 2026-11-23)
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage{xurl}
+\usepackage{caption}
+\captionsetup[table]{position=top, skip=4pt}
+\captionsetup[figure]{position=bottom}
 \usepackage[hidelinks]{hyperref}
+\usepackage[capitalize,nameinlink]{cleveref}
+\crefname{equation}{Equation}{Equations}
 
 \graphicspath{{../}{../diagrams/}{../../../}}
 
@@ -66,12 +76,18 @@
 \newcommand{\verdictMeasurement}{\textcolor{nospRest}{\textbf{MEASUREMENT}}}
 \newcommand{\notrecorded}{\textit{not recorded}}
 
+% The number N of a title "Idea N: ...", for the label idea:N that \idearef links to.
+\def\nospIdeaNum Idea #1:#2\nospIdeaEnd{#1}
+% \idearef{168} prints "168" linked to idea 168's chapter (every idea of the catalog has one in this book).
+% Single-digit ideas are titled "Idea 01" .. "Idea 09", so their labels are idea:01 .. idea:09: pad before linking.
+\newcommand{\idearef}[1]{\edef\nospIdeaLabel{idea:\ifnum#1<10 0\fi\number#1}\hyperref[\nospIdeaLabel]{#1}}
 % \ideaheader{id}{title}{verdict macro}{family}{method}{level}{gain}{one line}
 %   method: inference / caching / table / mix / build rule / measurement
 %   level:  CPU / GPU / CPU+GPU
 %   gain:   speed / memory / quality / build time / none
 \newcommand{\ideaheader}[8]{%
-  \section*{#2}\addcontentsline{toc}{section}{#2}% unnumbered: the title carries the idea number; no \label: the writers pass the id as \detokenize{..}, with \_ or with \string_, and only \texttt below must print it
+  \section*{#2}\addcontentsline{toc}{section}{#2}%
+  \phantomsection\label{idea:\nospIdeaNum#2\nospIdeaEnd}% idea:N, from the title "Idea N: ..." (item 255: links) unnumbered: the title carries the idea number; no \label: the writers pass the id as \detokenize{..}, with \_ or with \string_, and only \texttt below must print it
   \noindent\begin{tabularx}{\linewidth}{@{}lX@{}}
     \toprule
     Idea & \texttt{#1} \\
@@ -188,8 +204,18 @@
   \caption{#1}\end{figure}%
 }
 
+% RESULTS TABLES (owner, 2026-11-23): one fitted layout for every "Arm & Meshes & Training & Inference & Result"
+% table, so no column is squeezed to one word per line and nothing runs off the page:
+%   \begin{tabularx}{\linewidth}{@{}Q@{}}\toprule  ...  \bottomrule\end{tabularx}
+% Columns: arm (wide, ragged), meshes (narrow, centred), training, inference (medium, ragged), result (wide, ragged).
+% Single-letter column types (array needs them): U arm, Z meshes, V training/inference, Y result; Q = all five.
+\newcolumntype{U}{>{\raggedright\arraybackslash\hsize=1.25\hsize}X}
+\newcolumntype{V}{>{\raggedright\arraybackslash\hsize=0.85\hsize}X}
+\newcolumntype{Y}{>{\raggedright\arraybackslash\hsize=1.05\hsize}X}
+\newcolumntype{Z}{>{\raggedright\arraybackslash}p{1.9cm}}% meshes: often text ("bunny, 6000 views"), not a number
+\newcolumntype{Q}{UZVVY}
 % A source line: \src{path}{what it gave}
-\newcommand{\src}[2]{\item \texttt{\detokenize{#1}}: #2}
+\newcommand{\src}[2]{\item \nolinkurl{#1}: #2}% a repository path; breaks at / _ . - (xurl), never overflows
 
 % The one-figure summary of each winner (winner_poster.tex, item 251).
 \input{winner_poster.tex}

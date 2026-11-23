@@ -2,6 +2,7 @@
 
 \subsection*{Mechanism}
 Builds the per-view structure selector: a camera pose goes in and the cheapest structure comes out. Two versions are trained, one on classification accuracy and one on regret (the extra cost against the view's best structure), so near-ties stop counting as errors.
+\Cref{fig:o46-1} shows the run-time path.
 \begin{figure}[H]\centering
 \begin{tikzpicture}[node distance=4mm and 5mm]
   \node[nosp/data, text width=2.7cm] (n0) {camera pose};
@@ -12,17 +13,19 @@ Builds the per-view structure selector: a camera pose goes in and the cheapest s
   \draw[nosp/arrow] (n1) -- (n2);
   \draw[nosp/arrow] (n2) -- (n3);
 \end{tikzpicture}
-\caption{Mechanism of \texttt{46\_per\_view\_selection\_regret\_loss} at run time (schematic).}
+\caption{Mechanism of \texttt{46\_per\_view\_selection\_regret\_loss} at run time (schematic).}\label{fig:o46-1}
 \end{figure}
 
 \subsection*{Visual}
+\Cref{fig:o46-2} is the picture kept in the repository.
 \begin{figure}[H]\centering
 \includegraphics[width=.6\linewidth,height=5cm,keepaspectratio]{doc/repport/diagrams/46_per_view_selection_regret_loss.png}
-\caption{Existing picture from the repository (doc/repport/diagrams).}
+\caption{Existing picture from the repository (doc/repport/diagrams).}\label{fig:o46-2}
 \end{figure}
 
 \subsection*{Model}
-MLP 4-64-64-4, ONNX Runtime on CPU in FP32, one call per view (19 us in the audit). Trained per seed and split on 6000 poses with the CE arm and the regret arm from the same start and minibatches.
+MLP 4-64-64-4, ONNX Runtime \citep{onnxruntime} on CPU in FP32, one call per view (19 us in the audit). Trained per seed and split on 6000 poses with the CE arm and the regret arm from the same start and minibatches.
+\Cref{fig:o46-3} shows the training path.
 \begin{figure}[H]\centering
 \begin{tikzpicture}[node distance=4mm and 5mm]
   \node[nosp/data, text width=2.7cm] (n0) {training views};
@@ -33,10 +36,11 @@ MLP 4-64-64-4, ONNX Runtime on CPU in FP32, one call per view (19 us in the audi
   \draw[nosp/arrow] (n1) -- (n2);
   \draw[nosp/arrow] (n2) -- (n3);
 \end{tikzpicture}
-\caption{Training of \texttt{46\_per\_view\_selection\_regret\_loss} (schematic).}
+\caption{Training of \texttt{46\_per\_view\_selection\_regret\_loss} (schematic).}\label{fig:o46-3}
 \end{figure}
 
 \subsection*{Test gate}
+\Cref{fig:o46-4} shows the gate.
 \begin{figure}[H]\centering
 \begin{tikzpicture}[node distance=4mm and 5mm]
   \node[nosp/data, text width=2.6cm] (arm) {global best, CE selector, regret selector};
@@ -49,24 +53,25 @@ MLP 4-64-64-4, ONNX Runtime on CPU in FP32, one call per view (19 us in the audi
   \draw[nosp/arrow] (gate) -- (pass);
   \draw[nosp/arrow] (gate) -- (fail);
 \end{tikzpicture}
-\caption{Gate of \texttt{46\_per\_view\_selection\_regret\_loss} (schematic).}
+\caption{Gate of \texttt{46\_per\_view\_selection\_regret\_loss} (schematic).}\label{fig:o46-4}
 \end{figure}
 For every seed and split: the regret arm divided by the global best on held-out views is at most 0.985, and the regret arm divided by the CE arm is at most 1.0.
 
 \subsection*{Results against the baselines}
+\Cref{tab:o46-5} lists the results against the baselines.
 \begin{table}[H]\centering\small
-\begin{tabularx}{\linewidth}{@{}p{3.1cm}p{2.6cm}p{2.9cm}p{2.5cm}X@{}}\toprule
+\caption{Results against the baselines (numbers from the verdict file unless marked otherwise).}\label{tab:o46-5}
+\begin{tabularx}{\linewidth}{@{}Q@{}}\toprule
 \textbf{Arm} & \textbf{Scope} & \textbf{Training} & \textbf{Inference} & \textbf{Result} \\\midrule
 Global best structure & held-out & none & none & baseline \\
-Regret selector, vs global best & interleaved, 3 seeds & MLP, regret loss & ONNX, CPU & 0.945 of global best (passes 0.985) \\
-Regret selector, vs CE selector & interleaved, seeds 1337, 7, 42 & MLP, regret loss & ONNX, CPU & 1.0015, 1.0024 and 1.0017 of CE (need 1.0): fails all 3 \\
+Regret selector, vs global best & inter\-leaved, 3 seeds & MLP, regret loss & ONNX, CPU & 0.945 of global best (passes 0.985) \\
+Regret selector, vs CE selector & inter\-leaved, seeds 1337, 7, 42 & MLP, regret loss & ONNX, CPU & 1.0015, 1.0024 and 1.0017 of CE (need 1.0): fails all 3 \\
 Oracle, cap fold & cap views & none & none & 0.003 \% better than global best (audit) \\
 \bottomrule\end{tabularx}
-\caption{Results against the baselines (numbers from the verdict file unless marked otherwise).}
 \end{table}
 
 \subsection*{Limits and disclaimer}
-The regret arm beat the global best but not the CE arm: it was 0.15 to 0.24 \% worse than CE on interleaved views. Idea 14's pre-check says a view-dependence index below 0.05 is not worth a selector; here the index was 0.40. The audit (item 117) gives the cause as no headroom: CE was within 0.08 \% of the oracle, and the cap-fold oracle was only 0.003 \% better than the global best. Decision: DROP. One mesh, 6000 views.
+The regret arm beat the global best but not the CE arm: it was 0.15 to 0.24 \% worse than CE on interleaved views. Idea \idearef{14}'s pre-check says a view-dependence index below 0.05 is not worth a selector; here the index was 0.40. The audit (item 117) gives the cause as no headroom: CE was within 0.08 \% of the oracle, and the cap-fold oracle was only 0.003 \% better than the global best. Decision: DROP. One mesh, 6000 views.
 
 \subsection*{Cost}
 Selector call: 19 us per view (audit). Time to run: \notrecorded. Time to train: \notrecorded.

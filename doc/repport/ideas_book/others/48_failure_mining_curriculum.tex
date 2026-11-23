@@ -1,7 +1,8 @@
 \ideaheader{\detokenize{48_failure_mining_curriculum}}{Idea 48: Failure mining curriculum}{\verdictFail}{predictors}{mix}{CPU}{quality}{Reweight training toward the views the model gets most wrong, without leaking test views.}
 
 \subsection*{Mechanism}
-Trains idea 09's recursive model with extra weight on the training views it handles worst. Hard views come from out-of-fold evaluation inside the training set, so no held-out view influences training. Weights are capped.
+Trains idea \idearef{09}'s recursive model with extra weight on the training views it handles worst. Hard views come from out-of-fold evaluation inside the training set, so no held-out view influences training. Weights are capped.
+\Cref{fig:o48-1} shows the run-time flow.
 \begin{figure}[H]\centering
 \begin{tikzpicture}[node distance=4mm and 5mm]
   \node[nosp/data, text width=2.7cm] (n0) {training views};
@@ -12,17 +13,19 @@ Trains idea 09's recursive model with extra weight on the training views it hand
   \draw[nosp/arrow] (n1) -- (n2);
   \draw[nosp/arrow] (n2) -- (n3);
 \end{tikzpicture}
-\caption{Mechanism of \texttt{48\_failure\_mining\_curriculum} at run time (schematic).}
+\caption{Mechanism of \texttt{48\_failure\_mining\_curriculum} at run time (schematic).}\label{fig:o48-1}
 \end{figure}
 
 \subsection*{Visual}
+\Cref{fig:o48-2} shows the picture from the repository.
 \begin{figure}[H]\centering
 \includegraphics[width=.6\linewidth,height=5cm,keepaspectratio]{doc/repport/diagrams/48_failure_mining_curriculum.png}
-\caption{Existing picture from the repository (doc/repport/diagrams).}
+\caption{Existing picture from the repository (doc/repport/diagrams).}\label{fig:o48-2}
 \end{figure}
 
 \subsection*{Model}
-Idea 09's recursive model, trained with the mined and capped weights (largest weight 2.6, 1.9 and 2.1 on seeds 1337, 7 and 42). The control arm is the same model with equal weights. Training time: \notrecorded.
+Idea \idearef{09}'s recursive model, trained with the mined and capped weights (largest weight 2.6, 1.9 and 2.1 on seeds 1337, 7 and 42). The control arm is the same model with equal weights. Training time: \notrecorded.
+\Cref{fig:o48-3} shows the training path.
 \begin{figure}[H]\centering
 \begin{tikzpicture}[node distance=4mm and 5mm]
   \node[nosp/data, text width=2.7cm] (n0) {training views};
@@ -33,10 +36,11 @@ Idea 09's recursive model, trained with the mined and capped weights (largest we
   \draw[nosp/arrow] (n1) -- (n2);
   \draw[nosp/arrow] (n2) -- (n3);
 \end{tikzpicture}
-\caption{Training of \texttt{48\_failure\_mining\_curriculum} (schematic).}
+\caption{Training of \texttt{48\_failure\_mining\_curriculum} (schematic).}\label{fig:o48-3}
 \end{figure}
 
 \subsection*{Test gate}
+\Cref{fig:o48-4} shows the test gate.
 \begin{figure}[H]\centering
 \begin{tikzpicture}[node distance=4mm and 5mm]
   \node[nosp/data, text width=2.6cm] (arm) {control (equal weights), curriculum (mined, capped)};
@@ -49,19 +53,20 @@ Idea 09's recursive model, trained with the mined and capped weights (largest we
   \draw[nosp/arrow] (gate) -- (pass);
   \draw[nosp/arrow] (gate) -- (fail);
 \end{tikzpicture}
-\caption{Gate of \texttt{48\_failure\_mining\_curriculum} (schematic).}
+\caption{Gate of \texttt{48\_failure\_mining\_curriculum} (schematic).}\label{fig:o48-4}
 \end{figure}
 For every seed: pooled curriculum cost divided by pooled control cost on held-out views is at most 0.99, and the worst-decile curriculum cost divided by the worst-decile control cost is at most 0.97.
 
 \subsection*{Results against the baselines}
+\Cref{tab:o48-5} lists the arms and their results.
 \begin{table}[H]\centering\small
-\begin{tabularx}{\linewidth}{@{}p{3.1cm}p{2.6cm}p{2.9cm}p{2.5cm}X@{}}\toprule
+\caption{Results against the baselines (numbers from the verdict file unless marked otherwise).}\label{tab:o48-5}
+\begin{tabularx}{\linewidth}{@{}Q@{}}\toprule
 \textbf{Arm} & \textbf{Scope} & \textbf{Training} & \textbf{Inference} & \textbf{Result} \\\midrule
-Control (equal weights) & held-out, 3 seeds & idea 09 recipe & \notrecorded & baseline; 2.0 \% worse than SAH on seed 1337 \\
+Control (equal weights) & held-out, 3 seeds & idea \idearef{09} recipe & \notrecorded & baseline; 2.0 \% worse than SAH \citep{goldsmith1987automatic,macdonald1990heuristics} on seed 1337 \\
 Curriculum (mined, capped) & held-out, seed 1337 & mined weights & \notrecorded & 1.003 of control (need 0.99) \\
 Curriculum, worst decile & held-out, seeds 1337, 7, 42 & mined weights & \notrecorded & 1.005, 1.003 and 1.002 of control (need 0.97) \\
 \bottomrule\end{tabularx}
-\caption{Results against the baselines (numbers from the verdict file unless marked otherwise).}
 \end{table}
 
 \subsection*{Limits and disclaimer}

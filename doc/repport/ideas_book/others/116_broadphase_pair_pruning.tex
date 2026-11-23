@@ -2,6 +2,7 @@
 
 \subsection*{Mechanism}
 A collision broad phase finds pairs of bodies whose boxes overlap. The usual sort-and-sweep tests many pairs each frame. A network reads recent motion per tree region and leaves out regions that are unlikely to hold an overlap next frame.
+\Cref{fig:o116-1} shows the run-time path.
 \begin{figure}[H]\centering
 \begin{tikzpicture}[node distance=4mm and 5mm]
   \node[nosp/data, text width=2.5cm] (n0) {body motion per region};
@@ -14,21 +15,23 @@ A collision broad phase finds pairs of bodies whose boxes overlap. The usual sor
   \draw[nosp/arrow] (n2) -- (n3);
   \draw[nosp/arrow] (n3) -- (n4);
 \end{tikzpicture}
-\caption{Schematic: 116\_broadphase\_pair\_pruning at run time.}
+\caption{Schematic: 116\_broadphase\_pair\_pruning at run time.}\label{fig:o116-1}
 \end{figure}
 
 \subsection*{Visual}
 No picture of this idea exists in \texttt{doc/repport/diagrams/} or in \texttt{.ignore/benchmark\_results/}, so the sketch below is a schematic.
+\Cref{fig:o116-2} compares the fixed rule with the learned rule.
 \begin{figure}[H]\centering
 \begin{tikzpicture}[node distance=3mm]
   \node[nosp/box, text width=10cm] (b) {Fixed rule: sweep over all bodies};
   \node[nosp/model, text width=10cm, below=of b] (a) {Learned rule: sweep over bodies in active regions};
 \end{tikzpicture}
-\caption{Schematic: the fixed rule against the learned rule for this idea.}
+\caption{Schematic: the fixed rule against the learned rule for this idea.}\label{fig:o116-2}
 \end{figure}
 
 \subsection*{Model}
 One network per region on recent motion. Layers and training size: \notrecorded.
+\Cref{fig:o116-3} shows the training path.
 \begin{figure}[H]\centering
 \begin{tikzpicture}[node distance=4mm and 5mm]
   \node[nosp/data, text width=2.5cm] (n0) {recent motion per region};
@@ -41,11 +44,12 @@ One network per region on recent motion. Layers and training size: \notrecorded.
   \draw[nosp/arrow] (n2) -- (n3);
   \draw[nosp/arrow] (n3) -- (n4);
 \end{tikzpicture}
-\caption{Schematic: training and run-time path of 116\_broadphase\_pair\_pruning.}
+\caption{Schematic: training and run-time path of 116\_broadphase\_pair\_pruning.}\label{fig:o116-3}
 \end{figure}
 
 \subsection*{Test gate}
 Gate, as recorded: learned pruning against sort-and-sweep on the CPU, on held-out body motion, with three hole-budget steps; each tier must pass.
+\Cref{fig:o116-4} shows the arms, runs, criterion and outcome of the gate.
 \begin{figure}[H]\centering
 \begin{tikzpicture}[node distance=5mm and 6mm]
   \node[nosp/data, text width=3.3cm] (arms) {learned pruning; sort and sweep};
@@ -58,12 +62,14 @@ Gate, as recorded: learned pruning against sort-and-sweep on the CPU, on held-ou
   \draw[nosp/arrow] (crit) -- (pass);
   \draw[nosp/arrow] (crit) -- (fail);
 \end{tikzpicture}
-\caption{Schematic: arms, runs, criterion and outcome of the gate of 116\_broadphase\_pair\_pruning.}
+\caption{Schematic: arms, runs, criterion and outcome of the gate of 116\_broadphase\_pair\_pruning.}\label{fig:o116-4}
 \end{figure}
 
 \subsection*{Results against the baselines}
+\Cref{tab:o116-5} lists the results against the baselines.
 \begin{table}[H]\centering\small\raggedright
-\begin{tabular}{@{}p{3.1cm}p{2.3cm}p{2.7cm}p{3.1cm}p{5.2cm}@{}}
+\caption{116\_broadphase\_pair\_pruning against its baselines, as recorded (ratio to the baseline; below 1 is faster).}\label{tab:o116-5}
+\begin{tabularx}{\linewidth}{@{}Q@{}}
 \toprule
 Arm & Meshes & Training & Inference & Result \\ \midrule
 Sort and sweep (baseline) & 9 merged meshes & none & none & 1.000 (reference) \\
@@ -72,8 +78,7 @@ Constant (ablation) & 9 merged meshes & none & none & 1.75-1.78 \\
 Distance rule (ablation) & 9 merged meshes & none & none & 1.42-1.61 \\
 Pooled A/A control & 9 merged meshes & none & none & 0.9990-1.0001; half-width 0.14-0.17 \% \\
 \bottomrule
-\end{tabular}
-\caption{116\_broadphase\_pair\_pruning against its baselines, as recorded (ratio to the baseline; below 1 is faster).}
+\end{tabularx}
 \end{table}
 
 \subsection*{Limits and disclaimer}

@@ -1,7 +1,8 @@
 \ideaheader{156\string_structure\string_walk\string_time\string_check}{Idea 156: Structure walk time check}{\verdictFail}{predictors}{measurement}{CPU}{none}{Measures the real walk time per acceleration structure beside the counted operations, per view.}
 
 \subsection*{Mechanism}
-The structure-selection ideas gate on counted operations. The owner asked for the real time first. The tool times the same counted walk with counters off, for seven structures, on pinned cores. It checks, per view, whether the structure with the fewest counted operations is also the fastest.
+The structure-selection ideas gate on counted operations. I asked for the real time first. The tool times the same counted walk with counters off, for seven structures, on pinned cores. It checks, per view, whether the structure with the fewest counted operations is also the fastest.
+\Cref{fig:o156-1} shows the mechanism at run time.
 \begin{figure}[H]\centering
 \begin{tikzpicture}[node distance=4mm and 5mm]
   \node[nosp/data, text width=2.9cm] (m0) {one view};
@@ -12,10 +13,11 @@ The structure-selection ideas gate on counted operations. The owner asked for th
   \draw[nosp/arrow] (m1) -- (m2);
   \draw[nosp/arrow] (m2) -- (m3);
 \end{tikzpicture}
-\caption{\texttt{156\_structure\_walk\_time\_check} at run time (steps, not a measured timeline).}
+\caption{\texttt{156\_structure\_walk\_time\_check} at run time (steps, not a measured timeline).}\label{fig:o156-1}
 \end{figure}
 
 \subsection*{Visual}
+\Cref{fig:o156-2} shows the setup.
 \begin{figure}[H]\centering
 \begin{tikzpicture}[node distance=4mm and 5mm]
   \node[nosp/data, text width=2.9cm] (s0) {one view};
@@ -24,13 +26,14 @@ The structure-selection ideas gate on counted operations. The owner asked for th
   \draw[nosp/arrow] (s0) -- (s1);
   \draw[nosp/arrow] (s1) -- (s2);
 \end{tikzpicture}
-\caption{Schematic: how \texttt{156\_structure\_walk\_time\_check} picks its answer. No picture of this idea exists in the repository.}
+\caption{Schematic: how \texttt{156\_structure\_walk\_time\_check} picks its answer. No picture of this idea exists in the repository.}\label{fig:o156-2}
 \end{figure}
 
 \subsection*{Model}
 No model is trained.
 
 \subsection*{Test gate}
+\Cref{fig:o156-3} shows the gate.
 \begin{figure}[H]\centering
 \begin{tikzpicture}[node distance=5mm and 5mm]
   \node[nosp/data, text width=2.9cm] (a) {seven structures timed (tinybvh, bvh-index, flatbvh-sah, rtree, pca-oriented, uniform-grid, lbvh)};
@@ -41,24 +44,25 @@ No model is trained.
   \draw[nosp/arrow] (a) -- (r); \draw[nosp/arrow] (r) -- (c);
   \draw[nosp/arrow] (c) -- (p); \draw[nosp/arrow] (c) -- (f);
 \end{tikzpicture}
-\caption{\texttt{156\string_structure\string_walk\string_time\string_check} test gate, as recorded.}
+\caption{\texttt{156\string_structure\string_walk\string_time\string_check} test gate, as recorded.}\label{fig:o156-3}
 \end{figure}
-Gate as declared (confirmed by the owner, item 124 and the catalog): every unit has all seven structures timed with hits equal to the counted walk, and the A/A copy within 1 \%.
+Gate as declared (confirmed by me, item 124 and the catalog): every unit has all seven structures timed with hits equal to the counted walk, and the A/A copy within 1 \%.
 
 \subsection*{Results against the baselines}
+\Cref{tab:o156-4} lists the results against the baselines.
 \begin{table}[H]\centering\small
-\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{3.3cm}>{\raggedright\arraybackslash}p{2.7cm}>{\raggedright\arraybackslash}p{2.6cm}>{\raggedright\arraybackslash}p{2.5cm}>{\raggedright\arraybackslash}X@{}}
+\caption{\texttt{156\_structure\_walk\_time\_check} against its baselines.}\label{tab:o156-4}
+\begin{tabularx}{\linewidth}{@{}Q@{}}
 \toprule
 Arm & Meshes & Training & Inference & Result \\
 \midrule
-A/A copy, bunny A & 1 unit & none & none & 0.0008413 (limit 0.01); pass \\
+A/A copy, bunny \citep{turk1994zippered} A & 1 unit & none & none & 0.0008413 (limit 0.01); pass \\
 A/A copy, bunny B & 1 unit & none & none & 0.0004505; pass \\
 A/A copy, dragon res4 B & 1 unit & none & none & 0.0003515; pass \\
 A/A copy, dragon res3 B & 1 unit & none & none & 0.0195 (limit 0.01); FAIL \\
 Per view: measured choice against best single & 4 units & none & none & 0.00 \%, -0.28 \%, 0.34 \%, -0.08 \% (no room) \\
 \bottomrule
 \end{tabularx}
-\caption{\texttt{156\_structure\_walk\_time\_check} against its baselines.}
 \end{table}
 
 \subsection*{Limits and disclaimer}

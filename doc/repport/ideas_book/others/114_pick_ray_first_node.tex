@@ -2,6 +2,7 @@
 
 \subsection*{Mechanism}
 A mouse pick walks a bounding-volume tree from the root. A network reads the camera position and says which leaves the view is likely to hit. Testing those first gives a closer hit early, so more boxes are pruned. The result stays exact.
+\Cref{fig:o114-1} shows the run-time path.
 \begin{figure}[H]\centering
 \begin{tikzpicture}[node distance=4mm and 5mm]
   \node[nosp/data, text width=2.5cm] (n0) {cursor ray from camera};
@@ -14,25 +15,27 @@ A mouse pick walks a bounding-volume tree from the root. A network reads the cam
   \draw[nosp/arrow] (n2) -- (n3);
   \draw[nosp/arrow] (n3) -- (n4);
 \end{tikzpicture}
-\caption{Schematic: 114\_pick\_ray\_first\_node at run time.}
+\caption{Schematic: 114\_pick\_ray\_first\_node at run time.}\label{fig:o114-1}
 \end{figure}
 
 \subsection*{Visual}
 No picture of this idea exists in \texttt{doc/repport/diagrams/} or in \texttt{.ignore/benchmark\_results/}, so the sketch below is a schematic.
+\Cref{fig:o114-2} contrasts the fixed rule with the learned rule.
 \begin{figure}[H]\centering
 \begin{tikzpicture}[node distance=3mm]
   \node[nosp/box, text width=10cm] (b) {Fixed rule: walk enters the nearer child first};
   \node[nosp/model, text width=10cm, below=of b] (a) {Learned rule: likely hit leaves tested first};
 \end{tikzpicture}
-\caption{Schematic: the fixed rule against the learned rule for this idea.}
+\caption{Schematic: the fixed rule against the learned rule for this idea.}\label{fig:o114-2}
 \end{figure}
 
 \subsection*{Model}
-No model is trained here: the idea reads idea 136's retrained networks (item 58). Layers and data: \notrecorded.
+No model is trained here: the idea reads idea \idearef{136}'s retrained networks (item 58). Layers and data: \notrecorded.
 No model is trained.
 
 \subsection*{Test gate}
 Gate, as recorded: learned first leaf against the root-first walk, CPU pick time, on each size tier, with the usable-network rule; the run is blocked by the flip floor and the A/A control.
+\Cref{fig:o114-3} shows the gate.
 \begin{figure}[H]\centering
 \begin{tikzpicture}[node distance=5mm and 6mm]
   \node[nosp/data, text width=3.3cm] (arms) {learned first leaf; root walk};
@@ -45,24 +48,25 @@ Gate, as recorded: learned first leaf against the root-first walk, CPU pick time
   \draw[nosp/arrow] (crit) -- (pass);
   \draw[nosp/arrow] (crit) -- (fail);
 \end{tikzpicture}
-\caption{Schematic: arms, runs, criterion and outcome of the gate of 114\_pick\_ray\_first\_node.}
+\caption{Schematic: arms, runs, criterion and outcome of the gate of 114\_pick\_ray\_first\_node.}\label{fig:o114-3}
 \end{figure}
 
 \subsection*{Results against the baselines}
+\Cref{tab:o114-4} lists the results against the baselines.
 \begin{table}[H]\centering\small\raggedright
-\begin{tabular}{@{}p{3.1cm}p{2.3cm}p{2.7cm}p{3.1cm}p{5.2cm}@{}}
+\caption{114\_pick\_ray\_first\_node against its baselines, as recorded (ratio to the baseline; below 1 is faster).}\label{tab:o114-4}
+\begin{tabularx}{\linewidth}{@{}Q@{}}
 \toprule
 Arm & Meshes & Training & Inference & Result \\ \midrule
 Root-first walk (baseline) & 9 merged meshes & none & none & 1.000 (reference) \\
-Learned first leaf & 9 merged meshes & reads idea 136 & CPU & 1.0490 (CI 1.0741) T100k; 1.0230 (1.0352) T250k; 1.0105 (1.0190) T500k \\
+Learned first leaf & 9 merged meshes & reads idea \idearef{136} & CPU & 1.0490 (CI 1.0741) T100k; 1.0230 (1.0352) T250k; 1.0105 (1.0190) T500k \\
 Pooled A/A control & 9 merged meshes & none & none & 0.9993-1.0015; half-width 0.25-0.53 \% (T500k fails at 0.526 \%) \\
 \bottomrule
-\end{tabular}
-\caption{114\_pick\_ray\_first\_node against its baselines, as recorded (ratio to the baseline; below 1 is faster).}
+\end{tabularx}
 \end{table}
 
 \subsection*{Limits and disclaimer}
-BLOCKED, no verdict. Earlier runs stopped on idea 100's degenerate seed-1337 network (items 43 and 51). On idea 136's networks the flip floor fired on 6 of 108 views (item 58), and the full run ended INCOMPLETE because the A/A control failed on T500k (item 63). Where it ran, the learned order was 1 to 5 \% slower than the baseline in every tier. Hardware record VALID.
+BLOCKED, no verdict. Earlier runs stopped on idea \idearef{100}'s degenerate seed-1337 network (items 43 and 51). On idea \idearef{136}'s networks the flip floor fired on 6 of 108 views (item 58), and the full run ended INCOMPLETE because the A/A control failed on T500k (item 63). Where it ran, the learned order was 1 to 5 \% slower than the baseline in every tier. Hardware record VALID.
 
 \subsection*{Cost}
 Run times: \notrecorded.

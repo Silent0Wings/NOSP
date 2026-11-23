@@ -2,6 +2,7 @@
 
 \subsection*{Mechanism}
 A 5-128-128 network gives one keep score per group in a compute pass. The kept list is combined on the GPU with the light frustum and feeds an indirect draw. Inference sits inside the frame cost.
+\Cref{fig:o150-1} shows the idea at run time.
 \begin{figure}[H]\centering
 \begin{tikzpicture}[node distance=4mm and 5mm]
   \node[nosp/data, text width=2.9cm] (m0) {light pose};
@@ -12,10 +13,11 @@ A 5-128-128 network gives one keep score per group in a compute pass. The kept l
   \draw[nosp/arrow] (m1) -- (m2);
   \draw[nosp/arrow] (m2) -- (m3);
 \end{tikzpicture}
-\caption{\texttt{150\_shadow\_caster\_gpu\_network} at run time (steps, not a measured timeline).}
+\caption{\texttt{150\_shadow\_caster\_gpu\_network} at run time (steps, not a measured timeline).}\label{fig:o150-1}
 \end{figure}
 
 \subsection*{Visual}
+\Cref{fig:o150-2} is a schematic.
 \begin{figure}[H]\centering
 \begin{tikzpicture}[node distance=4mm and 5mm]
   \node[nosp/data, text width=2.9cm] (s0) {camera pose};
@@ -24,14 +26,15 @@ A 5-128-128 network gives one keep score per group in a compute pass. The kept l
   \draw[nosp/arrow] (s0) -- (s1);
   \draw[nosp/arrow] (s1) -- (s2);
 \end{tikzpicture}
-\caption{Schematic: how \texttt{150\_shadow\_caster\_gpu\_network} picks its answer. No picture of this idea exists in the repository.}
+\caption{Schematic: how \texttt{150\_shadow\_caster\_gpu\_network} picks its answer. No picture of this idea exists in the repository.}\label{fig:o150-2}
 \end{figure}
 
 \subsection*{Model}
-A 5-128-128 network with one output per group, trained on the GPU on 8 times the poses of idea 109. Its weights sit in a GPU buffer.
+A 5-128-128 network with one output per group, trained on the GPU on 8 times the poses of idea \idearef{109}. Its weights sit in a GPU buffer.
+\Cref{fig:o150-3} sketches the model path.
 \begin{figure}[H]\centering
 \begin{tikzpicture}[node distance=4mm and 5mm]
-  \node[nosp/data, text width=2.9cm] (t0) {poses (8 times idea 109)};
+  \node[nosp/data, text width=2.9cm] (t0) {poses (8 times idea \idearef{109})};
   \node[nosp/model, text width=2.9cm, right=of t0] (t1) {labels (not restated here)};
   \node[nosp/gpu, text width=2.9cm, right=of t1] (t2) {train on GPU};
   \node[nosp/gpu, text width=2.9cm, right=of t2] (t3) {weights in GPU buffer};
@@ -39,42 +42,44 @@ A 5-128-128 network with one output per group, trained on the GPU on 8 times the
   \draw[nosp/arrow] (t1) -- (t2);
   \draw[nosp/arrow] (t2) -- (t3);
 \end{tikzpicture}
-\caption{Training diagram of \texttt{150\_shadow\_caster\_gpu\_network} (labels and steps as recorded).}
+\caption{Training diagram of \texttt{150\_shadow\_caster\_gpu\_network} (labels and steps as recorded).}\label{fig:o150-3}
 \end{figure}
 
 \subsection*{Test gate}
+\Cref{fig:o150-4} shows the test gate.
 \begin{figure}[H]\centering
 \begin{tikzpicture}[node distance=5mm and 5mm]
   \node[nosp/data, text width=2.9cm] (a) {light-frustum culling on the CPU (baseline); light-frustum culling on the GPU (baseline); GPU network arm};
-  \node[nosp/cpu, text width=2.9cm, right=of a] (r) {per size tier, worst of 3 seeds; quick run on T100k\_1};
-  \node[nosp/box, text width=3.3cm, right=of r] (c) {frame cost of the GPU network below each frustum baseline, CI upper below 1 (proposed gate, owner to confirm)};
+  \node[nosp/cpu, text width=2.9cm, right=of a] (r) {per size tier, worst of 3 seeds; quick run on T100k\allowbreak\_1};
+  \node[nosp/box, text width=3.3cm, right=of r] (c) {frame cost of the GPU network below each frustum baseline, CI upper below 1 (proposed gate, for me to confirm)};
   \node[nosp/pass, text width=1.8cm, right=of c, yshift=6mm] (p) {PASS};
   \node[nosp/fail, text width=1.8cm, right=of c, yshift=-6mm] (f) {FAIL};
   \draw[nosp/arrow] (a) -- (r); \draw[nosp/arrow] (r) -- (c);
   \draw[nosp/arrow] (c) -- (p); \draw[nosp/arrow] (c) -- (f);
 \end{tikzpicture}
-\caption{\texttt{150\string_shadow\string_caster\string_gpu\string_network} test gate, as recorded.}
+\caption{\texttt{150\string_shadow\string_caster\string_gpu\string_network} test gate, as recorded.}\label{fig:o150-4}
 \end{figure}
-Gate as proposed (owner to confirm): per tier, the worst-seed frame cost of the GPU network divided by light-frustum culling is below 1 with CI upper below 1, against both the CPU and the GPU frustum.
+Gate as proposed (for me to confirm): per tier, the worst-seed frame cost of the GPU network divided by light-frustum culling is below 1 with CI upper below 1, against both the CPU and the GPU frustum.
 
 \subsection*{Results against the baselines}
+\Cref{tab:o150-5} lists the results against the baselines.
 \begin{table}[H]\centering\small
-\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{3.3cm}>{\raggedright\arraybackslash}p{2.7cm}>{\raggedright\arraybackslash}p{2.6cm}>{\raggedright\arraybackslash}p{2.5cm}>{\raggedright\arraybackslash}X@{}}
+\caption{\texttt{150\_shadow\_caster\_gpu\_network} against its baselines.}\label{tab:o150-5}
+\begin{tabularx}{\linewidth}{@{}Q@{}}
 \toprule
 Arm & Meshes & Training & Inference & Result \\
 \midrule
-GPU network, quick run & T100k\_1 & 5-128-128 network & GPU compute pass & 3.7 times the GPU frustum test; 7.1 times the CPU test \\
-Oracle keep list (reported) & T100k\_1 & none & none & keeps 8 \% to 27 \% of groups; the frustum keeps 45 \% to 78 \% \\
+GPU network, quick run & T100k\allowbreak\_1 & 5-128-128 network & GPU compute pass & 3.7 times the GPU frustum test; 7.1 times the CPU test \\
+Oracle keep list (reported) & T100k\allowbreak\_1 & none & none & keeps 8 \% to 27 \% of groups; the frustum keeps 45 \% to 78 \% \\
 \bottomrule
 \end{tabularx}
-\caption{\texttt{150\_shadow\_caster\_gpu\_network} against its baselines.}
 \end{table}
 
 \subsection*{Limits and disclaimer}
 \begin{itemize}[nosep]
-  \item AT REST (owner, multiple choice, 2026-11-18). The quick re-run showed the live network far slower than the frustum tests.
-  \item Readings of why idea 109 lost differ (inference cost or a poor keep list); this was not settled (catalog).
-  \item The table version (idea 146) is the fix that runs.
+  \item AT REST (my multiple-choice answer, 2026-11-18). The quick re-run showed the live network far slower than the frustum tests.
+  \item Readings of why idea \idearef{109} lost differ (inference cost or a poor keep list); this was not settled (catalog).
+  \item The table version (idea \idearef{146}) is the fix that runs.
 \end{itemize}
 
 \subsection*{Cost}

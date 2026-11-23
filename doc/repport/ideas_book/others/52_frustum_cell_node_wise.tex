@@ -1,7 +1,8 @@
 \ideaheader{\detokenize{52_frustum_cell_node_wise}}{Idea 52: Frustum cell node-wise}{\verdictFail\ (stopped at the pre-check)}{gradient}{build rule}{CPU}{speed}{Let each frustum cell choose its own split depth, if overhead leaves any room.}
 
 \subsection*{Mechanism}
-Applies idea 09's recursion to the frustum cells of ideas 12 and 25, so each cell can choose its own split depth. A pre-check first asks whether a perfect per-cell depth choice could clear the decomposition overhead.
+Applies idea \idearef{09}'s recursion to the frustum cells of ideas \idearef{12} and \idearef{25}, so each cell can choose its own split depth. A pre-check first asks whether a perfect per-cell depth choice could clear the decomposition overhead.
+\Cref{fig:o52-1} shows the run-time path.
 \begin{figure}[H]\centering
 \begin{tikzpicture}[node distance=4mm and 5mm]
   \node[nosp/data, text width=2.7cm] (n0) {frustum cells};
@@ -12,19 +13,21 @@ Applies idea 09's recursion to the frustum cells of ideas 12 and 25, so each cel
   \draw[nosp/arrow] (n1) -- (n2);
   \draw[nosp/arrow] (n2) -- (n3);
 \end{tikzpicture}
-\caption{Mechanism of \texttt{52\_frustum\_cell\_node\_wise} at run time (schematic).}
+\caption{Mechanism of \texttt{52\_frustum\_cell\_node\_wise} at run time (schematic).}\label{fig:o52-1}
 \end{figure}
 
 \subsection*{Visual}
+\Cref{fig:o52-2} shows the picture from the repository.
 \begin{figure}[H]\centering
 \includegraphics[width=.6\linewidth,height=5cm,keepaspectratio]{doc/repport/diagrams/52_frustum_cell_node_wise.png}
-\caption{Existing picture from the repository (doc/repport/diagrams).}
+\caption{Existing picture from the repository (doc/repport/diagrams).}\label{fig:o52-2}
 \end{figure}
 
 \subsection*{Model}
 No model is trained: the pre-check failed before any training, and the design says a model is trained only if the pre-check passes.
 
 \subsection*{Test gate}
+\Cref{fig:o52-3} shows the gate.
 \begin{figure}[H]\centering
 \begin{tikzpicture}[node distance=4mm and 5mm]
   \node[nosp/data, text width=2.6cm] (arm) {whole-view tree, oracle per-cell depth, best per-cell model};
@@ -35,23 +38,24 @@ No model is trained: the pre-check failed before any training, and the design sa
   \draw[nosp/arrow] (gate) -- (fail) node[midway, below, font=\scriptsize] {no};
   \draw[nosp/arrow, dashed] (gate) -- (next) node[midway, above, font=\scriptsize] {yes};
 \end{tikzpicture}
-\caption{Gate of \texttt{52\_frustum\_cell\_node\_wise} (schematic).}
+\caption{Gate of \texttt{52\_frustum\_cell\_node\_wise} (schematic).}\label{fig:o52-3}
 \end{figure}
 For every seed: the pooled per-cell model's net gain, with restart and duplicate overhead charged, over the whole-view tree at equal node count on held-out views must be at least 1 \%. Pre-check: the oracle per-cell depth must gain at least 1 \% net on at least one configuration.
 
 \subsection*{Results against the baselines}
+\Cref{tab:o52-4} lists the results against the baselines.
 \begin{table}[H]\centering\small
-\begin{tabularx}{\linewidth}{@{}p{3.1cm}p{2.6cm}p{2.9cm}p{2.5cm}X@{}}\toprule
+\caption{Results against the baselines (numbers from the verdict file unless marked otherwise).}\label{tab:o52-4}
+\begin{tabularx}{\linewidth}{@{}Q@{}}\toprule
 \textbf{Arm} & \textbf{Scope} & \textbf{Training} & \textbf{Inference} & \textbf{Result} \\\midrule
-Whole-view tree against SAH & 1440 poses & none & none & 3.4 \% worse than SAH (ray cost) \\
+Whole-view tree against SAH~\citep{goldsmith1987automatic,macdonald1990heuristics} & 1440 poses & none & none & 3.4 \% worse than SAH (ray cost) \\
 Oracle per-cell depth against SAH & 1440 poses & none & none & 7.5 \% better than SAH; the net gain is not enough to clear the bar \\
 Best per-cell choice, overhead charged & 1440 poses & none & none & net gain minus 11.3 \% (need plus 1 \%): stopped \\
 \bottomrule\end{tabularx}
-\caption{Results against the baselines (numbers from the verdict file unless marked otherwise).}
 \end{table}
 
 \subsection*{Limits and disclaimer}
-Decomposition overhead (restarts and duplicates) outweighed the per-cell choice in every configuration, as ideas 12 and 25 had already found. The pre-check failed in all configurations, so no model was trained. The fail class is not recorded.
+Decomposition overhead (restarts and duplicates) outweighed the per-cell choice in every configuration, as ideas \idearef{12} and \idearef{25} had already found. The pre-check failed in all configurations, so no model was trained. The fail class is not recorded.
 
 \subsection*{Cost}
 Only the pre-check ran, so no model was trained and no measured run was timed past it. Time to run: \notrecorded.

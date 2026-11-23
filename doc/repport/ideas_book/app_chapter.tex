@@ -1,4 +1,4 @@
-% The winners, runnable in the app (owner decision item 240, 2026-11-21, todo book-app-chapter).
+% The winners, runnable in the app (my decision item 240, 2026-11-21, todo book-app-chapter).
 % Every number comes from the sources listed at the end of this chapter.
 
 \section*{The winners, runnable in the app}\addcontentsline{toc}{section}{The winners, runnable in the app}
@@ -7,7 +7,7 @@
 
 The app is a demo. A user picks a category tab, then a winning idea, then a scene. The app loads the scene and runs the winner's logic next to its baseline, the plain method the winner was measured against. The user can see the logic run.
 
-Two owner decisions set the rules (\texttt{owner\_decisions.md}, items 230 and 240):
+Two of my decisions set the rules (\texttt{owner\_decisions.md}, items 230 and 240):
 \begin{itemize}
   \item Each winner is ported into the engine as a clean feature. The logic is copied. The winner's own folder (\texttt{winning\_ideas/}) and its playground folder (\texttt{playground/}) are never edited.
   \item The app's live numbers are illustrative. They are shown on the panel and never recorded. A winner is proven by its playground run, not by the app. Gaps between an app number and the record are noted here, not chased.
@@ -20,7 +20,7 @@ The scenes are the winners' scenes. The shared scene and the app's platform are 
 
 \subsection*{How the app is built}
 
-The app has four layers. Each layer calls the one below it (Figure \ref{fig:app_layers}).
+The app has four layers. Each layer calls the one below it (\cref{fig:app_layers}).
 
 \begin{figure}[H]
 \centering
@@ -41,7 +41,7 @@ Each feature has the same three steps (\texttt{SceneFeature.hpp}). \texttt{Load}
 
 \subsection*{The flow of the app}
 
-The user moves through four screens (Figure \ref{fig:app_flow}). The menu has one tab per category. Inside a tab, each method has a button for its diagram and a one-line meaning. Esc goes back one screen, and inside a scene it returns to the menu.
+The user moves through four screens (\cref{fig:app_flow}). The menu has one tab per category. Inside a tab, each method has a button for its diagram and a one-line meaning. Esc goes back one screen, and inside a scene it returns to the menu.
 
 \begin{figure}[H]
 \centering
@@ -69,20 +69,20 @@ The running scene shows the chosen winner's picture, the baseline's picture, or 
 
 \subsection*{The 17 entries}
 
-Table \ref{tab:app_entries} lists every entry in menu order. ``Same answers'' is the check against the winner's own program. ``Live'' is the app's number, averaged in the running scene. It is illustrative (item 240). ``Record'' is the result in the decisions file, the same figure the panel quotes.
+\Cref{tab:app_entries} lists every entry in menu order. ``Same answers'' is the check against the winner's own program. ``Live'' is the app's number, averaged in the running scene. It is illustrative (item 240). ``Record'' is the result in the decisions file, the same figure the panel quotes.
 
-The charts give the single-value comparisons: the live number (blue) is mostly higher than the record, and at T100k it is slower than the whole mesh. The ranges, the counted-work row of 14 and the rows with no live time stay in the table.
+\Cref{fig:appchapter-c1,fig:appchapter-c2,fig:appchapter-c3} give the single-value comparisons: the live number (blue) is mostly higher than the record, and at T100k it is slower than the whole mesh. The ranges, the counted-work row of 14 and the rows with no live time stay in the table.
 
-\begin{nospchart}[nosp gain, height=7.4cm]{\% faster than the baseline (right) or slower (left)}{168 record,168 live,171 record,171 live,174 record,174 live,175 record,175 live}{Record against live, timed winners at 160 objects (174: one frame). Green: recorded. Blue: live in the app, illustrative.}
+\begin{nospchart}[nosp gain, height=7.4cm]{\% faster than the baseline (right) or slower (left)}{168 record,168 live,171 record,171 live,174 record,174 live,175 record,175 live}{Record against live, timed winners at 160 objects (174: one frame). Green: recorded. Blue: live in the app, illustrative.\label{fig:appchapter-c1}}
   \addplot[nosp better] coordinates {(18,168 record) (35,171 record) (24,174 record) (30,175 record)};
   \addplot[nosp neutral] coordinates {(29,168 live) (67,171 live) (39,174 live) (43,175 live)};
 \end{nospchart}
-\begin{nospchart}[nosp gain, height=5.9cm]{\% faster than the whole mesh (right) or slower (left)}{T100k record,T100k live,T250k record,T250k live,T500k record,T500k live}{149 against the whole mesh, by tier. Green: recorded. Blue: live in the app, illustrative; at T100k it is 13 \% slower.}
+\begin{nospchart}[nosp gain, height=5.9cm]{\% faster than the whole mesh (right) or slower (left)}{T100k record,T100k live,T250k record,T250k live,T500k record,T500k live}{149 against the whole mesh, by tier. Green: recorded. Blue: live in the app, illustrative; at T100k it is 13 \% slower.\label{fig:appchapter-c2}}
   \addplot[nosp better] coordinates {(36.5,T100k record) (37.2,T250k record) (51.8,T500k record)};
   \addplot[nosp neutral] coordinates {(22,T250k live) (44,T500k live)};
   \addplot[nosp worse] coordinates {(-13,T100k live)};
 \end{nospchart}
-\begin{nospchart}[nosp ratio, height=7.4cm]{counted cost, ratio to the baseline (below 1 is better)}{47 record,47 live,56 record,56 live,75 record,75 live,157 record,157 live}{Counted work, not time, against the baseline: SAH for 47, 56, 75 and 157. Green: recorded win. Red: recorded, above 1. Blue: live in the app.}
+\begin{nospchart}[nosp ratio, height=7.4cm]{counted cost, ratio to the baseline (below 1 is better)}{47 record,47 live,56 record,56 live,75 record,75 live,157 record,157 live}{Counted work, not time, against the baseline: SAH for 47, 56, 75 and 157. Green: recorded win. Red: recorded, above 1. Blue: live in the app.\label{fig:appchapter-c3}}
   \nospratio{47 record}{1.0111}{nospFail}
   \nospratio{56 record}{0.9946}{nospWin}
   \nospratio{75 record}{0.9743}{nospWin}
@@ -113,16 +113,16 @@ Hidden parts & plain & The baseline: per-object frustum culling; every group of 
 Hidden parts & 168 stored tables & Each object looks up a prebuilt row by the camera's direction and distance. & 972 table checks, none differ; 4 frames against the winner's logic. & 29\,\% faster than plain at 160 objects; record 18\,\%. & None. \\
 Hidden parts & 171 visibility caches & Each object keeps the parts it drew from a few recent camera positions. & 300 frames; every value equal to the winner's own program. & 67\,\% faster than plain at 160 objects; record 35\,\%. & GPU wait bug, fixed (see Lessons). \\
 Hidden parts & 174 stored table and GPU bins & The stored table, then the bin test of every kept object in one GPU pass. & 4 frames; a CPU copy of the GPU bin rule against the winner's host test. & 39\,\% faster (one frame); record 24\,\% at 160 objects. & The GPU result is not read back, so the check covers the CPU copy only. Pays only in large scenes. \\
-Hidden parts & 145 + 147 one-mesh stored table & Within one mesh, a table tells which groups to draw for the camera's position. & 0 of 972 views differ, after a fix to the distance-band key. & 23 to 43\,\% faster than the whole mesh; record 15.5 to 28.6\,\%. & Holes: a few visible groups are removed by the table. Accepted by the owner. \\
+Hidden parts & 145 + 147 one-mesh stored table & Within one mesh, a table tells which groups to draw for the camera's position. & 0 of 972 views differ, after a fix to the distance-band key. & 23 to 43\,\% faster than the whole mesh; record 15.5 to 28.6\,\%. & Holes: a few visible groups are removed by the table. I accepted it. \\
 Hidden parts & 149 + 160 + 165 GPU visibility cache, one mesh & A cache of visible parts for one mesh, filled on the GPU when the camera moves. & 0 of 158,112 parts differ. & 22\,\% and 44\,\% faster at T250k and T500k; 13\,\% slower at T100k. Record: 36.5, 37.2 and 51.8\,\% faster at T100k, T250k and T500k. & Open at T100k: a fixed cost per frame (the app draws the whole mesh in 39\,\textmu s; the winner in 12\,\textmu s). Not chased. \\
 Hidden parts & 125 occlusion cache with a cheap miss & A cache of the parts found hidden, with a cheap test on a miss. & 1,920 frames. The test is weak: this tier barely prunes. & Not recorded in the decisions file. Record: 13 to 25\,\% faster than the whole mesh, counting the CPU work. & Unearned: a constant mask is faster still. \\
-Shadows & 169 sun shadow table & Each object looks up its row for the sun's direction; only casting groups go into the shadow map. & All objects at 10, 40 and 160 objects; 0 differ (independent reference). & Shadow pass 22 to 28\,\% faster than drawing all casters; record 27 to 29\,\%. & Fixed sun only. \\
+Shadows & 169 sun shadow table & Each object looks up its row for the sun's direction; only casting groups go into the shadow map \citep{williams1978casting}. & All objects at 10, 40 and 160 objects; 0 differ (independent reference). & Shadow pass 22 to 28\,\% faster than drawing all casters; record 27 to 29\,\%. & Fixed sun only. \\
 Shadows & 146 + 162 shadow-caster table, one light & A table of casting parts for one light, per pose. & 0 of 9 $\times$ 128 poses differ; 4 arms checked. & 17 to 20\,\% faster than the tuned test; record 32.7 to 46.3\,\% (162). & None noted. \\
 Whole frame & 175 combined & The sun pass of 169 and the camera pass of 171, shaded with the shadow map. & 301 frames: the casters match 169; the parts match 171. & 43\,\% faster than the plain shaded frame; record 30\,\%. & Shadow bias is not tuned. \\
-Lights & 164 tiled lights, wide pose table & Which lights touch each screen tile, from a table built at load. & 108 views match. & 71\,\% faster on the CPU than the binned build; record 42 to 44\,\%. & The table takes 32 s to build at load. Its lists hold 3.6 to 3.8 times the exact pairs, so the gain is unearned. \\
+Lights & 164 tiled lights, wide pose table & Which lights touch each screen tile \citep{harada2012forward}, from a table built at load. & 108 views match. & 71\,\% faster on the CPU than the binned build; record 42 to 44\,\%. & The table takes 32 s to build at load. Its lists hold 3.6 to 3.8 times the exact pairs, so the gain is unearned. \\
 Ray tracing & 09 + 59 recursive node-wise split predictor & A learned tree picks each split. & 60 views match. & Counted cost 0.938; record 0.932 to 0.939. Counted, not timed. & Its inference missed the 200\,\textmu s budget. \\
-Ray tracing & 47 + 61 hybrid global-local split & A split that mixes a global and a local choice. & The SAH baseline matches. The chosen tree does not: 60 of 60 views differ slightly. & Pooled counted ratio over 60 views: the app 1.0053, the winner 1.0111 (decisions file); record: about 1\,\% more than SAH. & \textbf{Open.} The tree differs from the winner's. Not chased. \\
-Ray tracing & 56 + 62 split classifier against SAH & A learned split classifier, checked against the best standard split (SAH). & 972 picks $\times$ 3 seeds match. & Counted cost 0.99459; record 0.9946. Counted, not timed. & Blending was left off, which broke the GUI font; fixed. \\
+Ray tracing & 47 + 61 hybrid global-local split & A split that mixes a global and a local choice. & The SAH baseline matches. The chosen tree does not: 60 of 60 views differ slightly. & Pooled counted ratio over 60 views: the app 1.0053, the winner \idearef{1}.0111 (decisions file); record: about 1\,\% more than SAH. & \textbf{Open.} The tree differs from the winner's. Not chased. \\
+Ray tracing & 56 + 62 split classifier against SAH & A learned split classifier, checked against the best standard split (SAH \citep{goldsmith1987automatic,macdonald1990heuristics}). & 972 picks $\times$ 3 seeds match. & Counted cost 0.99459; record 0.9946. Counted, not timed. & Blending was left off, which broke the GUI font; fixed. \\
 Ray tracing & 75 + 81 root split over the BVH & A learned choice at the root of a BVH (a tree of boxes). & 216 of 216 picks match. & Counted cost 0.974 (bunny); record 0.9743. Counted, not timed. & The timed walk left out the nearest-neighbour lookup and 153 prebuilt trees. \\
 Ray tracing & 157 grid classifier, offset bins & A grid of bins that decides the split for each view. & 600 of 600 path views match. & Counted cost 0.9910; record 0.9\,\% below SAH. Counted, not timed. & Decide time is 6 to 9\,\textmu s in the app; 1.3 to 1.5\,\textmu s in its own harness. \\
 Structure choice & 14 per-view structure choice & Each view traces its ray grid through every structure and keeps the cheapest. & 600 of 600 path views match; 4,200 costs match. & Counted work 5.76\,\% less than tinybvh alone; record 5.69\,\% (in-sample). & Decide takes 97 to 300 ms a frame in the app (seven counted structures). \\
@@ -131,58 +131,58 @@ Structure choice & 14 per-view structure choice & Each view traces its ray grid 
 Seven confirmations ride with their parent unit (\texttt{FeatureRegistry.cpp}).
 \nospspec{Confirmations and their parent unit}{147/with 145, 160/with 149, 165/with 149, 162/with 146, 59/with 09, 61/with 47, 62/with 56, 81/with 75}
 
-The app's live figures run under other conditions (a 16:9 view, one frame at a time), so they are shown and never recorded (item 236). Where a live number and the record disagree, the record stands. The open rows are shown, not fixed, as the owner decided (item 240).
+The app's live figures run under other conditions (a 16:9 view, one frame at a time), so they are shown and never recorded (item 236). Where a live number and the record disagree, the record stands. The open rows are shown, not fixed, as I decided (item 240).
 
 \subsection*{Pictures from the app}
 
-The eight pictures below come from the app's own runs (\texttt{.ignore/benchmark\_results/}). Each is a running frame, not a loading screen. The live panels say ``shown, not recorded''.
+The eight pictures below (\cref{fig:appchapter-1,fig:appchapter-2,fig:appchapter-3,fig:appchapter-4,fig:appchapter-5,fig:appchapter-6,fig:appchapter-7,fig:appchapter-8}) come from the app's own runs (\nolinkurl{.ignore/benchmark_results/}). Each is a running frame, not a loading screen. The live panels say ``shown, not recorded''.
 
 \begin{figure}[H]
 \centering
 \includegraphics[width=.8\linewidth]{.ignore/benchmark_results/app_feature_171/S160/w01.png}
-\caption{171 visibility caches at 160 objects, path mix\_1. The panel keeps 85 of 160 objects. The GPU timing reads ``pending'' in this first frame.}
+\caption{171 visibility caches at 160 objects, path mix\_1. The panel keeps 85 of 160 objects. The GPU timing reads ``pending'' in this first frame.}\label{fig:appchapter-1}
 \end{figure}
 
 \begin{figure}[H]
 \centering
 \includegraphics[width=.8\linewidth]{.ignore/benchmark_results/app_feature_175/S160/w01.png}
-\caption{175 combined at 160 objects, shaded with the shadow map. The baseline is the plain shaded frame, drawing all casters.}
+\caption{175 combined at 160 objects, shaded with the shadow map. The baseline is the plain shaded frame, drawing all casters.}\label{fig:appchapter-2}
 \end{figure}
 
 \begin{figure}[H]
 \centering
 \includegraphics[width=.8\linewidth]{.ignore/benchmark_results/app_feature_169/S40/w01.png}
-\caption{169 sun shadow table at 40 objects, path mix\_1. The panel keeps 39 of 40 objects; the decide and GPU times are shown and not recorded.}
+\caption{169 sun shadow table at 40 objects, path mix\_1. The panel keeps 39 of 40 objects; the decide and GPU times are shown and not recorded.}\label{fig:appchapter-3}
 \end{figure}
 
 \begin{figure}[H]
 \centering
 \includegraphics[width=.8\linewidth]{.ignore/benchmark_results/app_feature_149/book_v2/b02.png}
-\caption{149 GPU visibility, V3 cell table on T100k\_1, path frame 306. The network keeps 611 of 1464 groups; the live line, averaged over about 2\,s, reads 13\,\% faster than the whole mesh (shown, not recorded; the record is 36.5\,\%).}
+\caption{149 GPU visibility, V3 cell table on T100k\_1, path frame 306. The network keeps 611 of 1464 groups; the live line, averaged over about 2\,s, reads 13\,\% faster than the whole mesh (shown, not recorded; the record is 36.5\,\%).}\label{fig:appchapter-4}
 \end{figure}
 
 \begin{figure}[H]
 \centering
 \includegraphics[width=.8\linewidth]{.ignore/benchmark_results/app_feature_145/book_v2/b04.png}
-\caption{145 one-mesh stored table on T100k\_1, path frame 48. The path frames sit two to eight mesh radii away, so the mesh is small. The live line reads 43\,\% faster than the whole mesh (shown, not recorded; the record is 15.5 to 28.6\,\%).}
+\caption{145 one-mesh stored table on T100k\_1, path frame 48. The path frames sit two to eight mesh radii away, so the mesh is small. The live line reads 43\,\% faster than the whole mesh (shown, not recorded; the record is 15.5 to 28.6\,\%).}\label{fig:appchapter-5}
 \end{figure}
 
 \begin{figure}[H]
 \centering
 \includegraphics[width=.8\linewidth]{.ignore/benchmark_results/app_feature_14/book_v2/b02.png}
-\caption{14 per-view structure choice, view 16 of 600. The bars give each structure's counted traversal cost against tinybvh alone; the pick here is the uniform grid, 22.2\,\% below. Counted work, not time, and in-sample, as recorded.}
+\caption{14 per-view structure choice, view 16 of 600. The bars give each structure's counted traversal cost against tinybvh alone; the pick here is the uniform grid, 22.2\,\% below. Counted work, not time, and in-sample, as recorded.}\label{fig:appchapter-6}
 \end{figure}
 
 \begin{figure}[H]
 \centering
 \includegraphics[width=.8\linewidth]{.ignore/benchmark_results/app_feature_164/book_v2/b02.png}
-\caption{164 tiled lights on its own scene, path frame 91. The tile grid shows which lights touch each tile. Its gain is the list build on the CPU, so the panel gives a counted line (light-tile pairs) and no time verdict.}
+\caption{164 tiled lights on its own scene, path frame 91. The tile grid shows which lights touch each tile. Its gain is the list build on the CPU, so the panel gives a counted line (light-tile pairs) and no time verdict.}\label{fig:appchapter-7}
 \end{figure}
 
 \begin{figure}[H]
 \centering
 \includegraphics[width=.8\linewidth]{.ignore/benchmark_results/app_feature_75/S10/w01.png}
-\caption{75 root split over the BVH on the bunny's own scene. The counted line compares it with the default SAH tree on the same rays.}
+\caption{75 root split over the BVH on the bunny's own scene. The counted line compares it with the default SAH tree on the same rays.}\label{fig:appchapter-8}
 \end{figure}
 
 \subsection*{Lessons}

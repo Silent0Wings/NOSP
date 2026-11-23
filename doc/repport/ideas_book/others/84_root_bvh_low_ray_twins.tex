@@ -1,54 +1,57 @@
 \ideaheader{\detokenize{84_root_bvh_low_ray_twins}}{Idea 84: Root BVH timing at 32 rays with twin trees}{\textcolor{nospWin}{\textbf{PASS 3/3}} \textit{(not graduated)}}{gradient}{measurement}{CPU}{speed}{At 32 rays per side, every tree is timed as two copies, to test whether idea 82's failures came from the timing design.}
 
 \subsection*{Mechanism}
-Idea 82 found that idea 75's pick lost its gain against the default SAH tree at 32 rays per side. In idea 82 only the SAH tree had a second copy, so its branch pattern was replayed twice per round and the other trees once. This idea gives every tree two copies (the SAH tree, plain bvh-index and the picked tree), and a tree's time on a view is the sum of its two copies' medians.
+Idea \idearef{82} found that idea \idearef{75}'s pick lost its gain against the default SAH \citep{goldsmith1987automatic,macdonald1990heuristics} tree at 32 rays per side. In idea \idearef{82} only the SAH tree had a second copy, so its branch pattern was replayed twice per round and the other trees once. This idea gives every tree two copies (the SAH tree, plain bvh-index and the picked tree), and a tree's time on a view is the sum of its two copies' medians.
+\Cref{fig:o84-1} shows the timing design.
 \begin{figure}[H]\centering
 \begin{tikzpicture}[node distance=6mm and 9mm]
-  \node[nosp/data] (view) {cap view, 32 rays per side};
-  \node[nosp/cpu, right=of view] (copies) {each tree: two copies};
-  \node[nosp/cpu, right=of copies] (order) {no two arms of one tree back to back};
-  \node[nosp/model, right=of order] (sum) {time = sum of the two copies};
+  \node[nosp/data, text width=3cm] (view) {cap view, 32 rays per side};
+  \node[nosp/cpu, text width=3cm, right=of view] (copies) {each tree: two copies};
+  \node[nosp/cpu, text width=3cm, right=of copies] (order) {no two arms of one tree back to back};
+  \node[nosp/model, text width=3cm, right=of order] (sum) {time = sum of the two copies};
   \draw[nosp/arrow] (view) -- (copies); \draw[nosp/arrow] (copies) -- (order); \draw[nosp/arrow] (order) -- (sum);
 \end{tikzpicture}
-\caption{Schematic: the symmetric timing design of idea 84.}
+\caption{Schematic: the symmetric timing design of idea \idearef{84}.}\label{fig:o84-1}
 \end{figure}
 
 \subsection*{Visual}
 No picture of this idea exists in \texttt{doc/repport/diagrams/}. The schematic above is the only figure.
 
 \subsection*{Model}
-No neural network. The pick is idea 75's per-view root split, chosen by the same nearest-neighbour rule as idea 80 (idea 76). Training: none. Device: CPU.
+No neural network. The pick is idea \idearef{75}'s per-view root split, chosen by the same nearest-neighbour rule as idea \idearef{80} (idea \idearef{76}). Training: none. Device: CPU.
 
 \subsection*{Test gate}
+\Cref{fig:o84-2} shows the gate.
 \begin{figure}[H]\centering
 \begin{tikzpicture}[node distance=6mm and 8mm]
-  \node[nosp/cpu] (a) {3 meshes at 32 rays, twins};
-  \node[nosp/cpu, right=of a] (aa) {A/A control on each of 3 trees};
-  \node[nosp/gate, right=of aa] (g) {pick / SAH $<$ 1, CI upper $<$ 1};
+  \node[nosp/cpu, text width=2.6cm] (a) {3 meshes at 32 rays, twins};
+  \node[nosp/cpu, text width=3cm, right=of a] (aa) {A/A control on each of 3 trees};
+  \node[nosp/gate, right=of aa] (g) {pick / SAH $<$ 1,\\CI upper $<$ 1};
   \node[nosp/pass, right=of g] (v) {PASS 3/3};
   \draw[nosp/arrow] (a) -- (aa); \draw[nosp/arrow] (aa) -- (g); \draw[nosp/arrow] (g) -- (v);
 \end{tikzpicture}
-\caption{Idea 84's gate: three meshes, each with its control read first.}
+\caption{Idea 84's gate: three meshes, each with its control read first.}\label{fig:o84-2}
 \end{figure}
-Gate, as recorded in \texttt{verdict.json}: for every mesh (bunny, dragon\_res4, dragon\_res3), at 32 rays per side and with each tree timed as two copies, the pooled median time of the pick over the default SAH tree is below 1 with the upper end of its 95 \% CI below 1; each A/A control must have a half-width of at most 0.5 \% and a ratio within 0.25 \% of 1.
+Gate, as recorded in \texttt{verdict.json}: for every mesh (bunny \citep{turk1994zippered}, dragon\_res4, dragon\_res3), at 32 rays per side and with each tree timed as two copies, the pooled median time of the pick over the default SAH tree is below 1 with the upper end of its 95 \% CI below 1; each A/A control must have a half-width of at most 0.5 \% and a ratio within 0.25 \% of 1.
 
 \subsection*{Results against the baselines}
+\Cref{tab:o84-3} lists the results against the baselines.
 \begin{table}[H]\centering\small
-\begin{tabular}{@{}llllll@{}}\toprule
-Mesh & Pick / SAH (CI upper) & Pick / plain (CI upper) & Idea 82 design, pick / SAH & A/A half-width (SAH) & Result \\\midrule
+\caption{Idea 84 at 32 rays per side. Below 1 is faster. The pick is about 2 \% to 3 \% faster than SAH with twins; with idea \idearef{82}'s design it is not faster within the CI.}\label{tab:o84-3}
+\begin{tabularx}{\linewidth}{@{}lXXXXl@{}}\toprule
+Mesh & Pick / SAH (CI upper) & Pick / plain (CI upper) & Idea \idearef{82} design, pick / SAH & A/A half-width (SAH) & Result \\\midrule
 bunny & 0.979 (0.981) & 0.986 (0.990) & 0.996 (1.001) & 0.171 \% & pass \\
 dragon\_res4 & 0.972 (0.975) & 0.990 (0.992) & 0.999 (1.005) & 0.145 \% & pass \\
 dragon\_res3 & 0.981 (0.983) & 0.996 (0.999) & 1.000 (1.003) & 0.277 \% & pass \\
-\bottomrule\end{tabular}
-\caption{Idea 84 at 32 rays per side. Below 1 is faster. The pick is about 2 \% to 3 \% faster than SAH with twins; with idea 82's design it is not faster within the CI.}
+\bottomrule\end{tabularx}
 \end{table}
 
 \subsection*{Limits and disclaimer}
 \begin{itemize}[nosep]
-  \item PASS 3/3, but not graduated: the owner cites it as evidence only (round 36, item 3). Idea 82's verdict stands at FAIL 17/20, whatever this idea found (round 23, item 4).
+  \item PASS 3/3, but not graduated: I cite it as evidence only (round 36, item 3). Idea \idearef{82}'s verdict stands at FAIL 17/20, whatever this idea found (round 23, item 4).
   \item The PASS shows the gain is there when every tree is replayed equally. It does not prove that the branch predictor is the cause.
   \item Reported only, not gated: 16, 64 and 128 rays. Some reported controls failed (for example bunny at 128 rays and dragon\_res3 at 64 rays), so those rows are not read as results.
-  \item Three meshes, one laptop, traversal only. Renderers that trace each tree once per frame are closer to idea 83's swap test than to this one.
+  \item Three meshes, one laptop, traversal only. Renderers that trace each tree once per frame are closer to idea \idearef{83}'s swap test than to this one.
 \end{itemize}
 
 \subsection*{Cost}

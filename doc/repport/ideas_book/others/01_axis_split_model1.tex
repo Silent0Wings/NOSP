@@ -1,7 +1,8 @@
 \ideaheader{01\_axis\_split\_model1}{Idea 01: Axis-split Model 1}{\verdictFail}{splits}{inference}{CPU}{speed}{A small network reads the camera pose and predicts one world-axis split plane for the root of a tree.}
 
 \subsection*{Mechanism}
-From a camera pose, the network predicts which world axis (X, Y or Z) to cut and where along it. SAH builds the rest of the tree below that plane. The tree is then traced to measure its real cost against the best plane found per view.
+From a camera pose, the network predicts which world axis (X, Y or Z) to cut and where along it. SAH~\citep{goldsmith1987automatic,macdonald1990heuristics} builds the rest of the tree below that plane. The tree is then traced to measure its real cost against the best plane found per view.
+\Cref{fig:o01-1} shows the run-time path.
 \begin{figure}[H]\centering
 \begin{tikzpicture}[node distance=6mm and 9mm]
   \node[nosp/data] (in) {camera pose};
@@ -10,17 +11,19 @@ From a camera pose, the network predicts which world axis (X, Y or Z) to cut and
   \node[nosp/box, right=of sah] (out) {traced cost};
   \draw[nosp/arrow] (in) -- (net); \draw[nosp/arrow] (net) -- (sah); \draw[nosp/arrow] (sah) -- (out);
 \end{tikzpicture}
-\caption{01 at run time: one predicted root plane, then the usual build.}
+\caption{01 at run time: one predicted root plane, then the usual build.}\label{fig:o01-1}
 \end{figure}
 
 \subsection*{Visual}
+\Cref{fig:o01-2} shows the picture from the repository.
 \begin{figure}[H]\centering
 \includegraphics[width=.42\linewidth]{doc/repport/diagrams/01_axis_split_model1.png}
-\caption{Picture from the repository: idea 01 (axis-split Model 1).}
+\caption{Picture from the repository: idea \idearef{01} (axis-split Model 1).}\label{fig:o01-2}
 \end{figure}
 
 \subsection*{Model}
-Residual MLP, width 128, depth 4, Fourier encoding with 6 bands, expected-cost loss, up to 100 epochs with patience 20 (\texttt{configs/model1\_generalizer.yaml}). Training data: the 6000-view bunny set (1000 directions, 6 distance shells, 64 x 64 rays), as the verdict file names it. Device for training: \notrecorded.
+Residual MLP, width 128, depth 4, Fourier encoding with 6 bands, expected-cost loss, up to 100 epochs with patience 20 (\texttt{configs/model1\_generalizer.yaml}). Training data: the 6000-view bunny~\citep{turk1994zippered} set (1000 directions, 6 distance shells, 64 x 64 rays), as the verdict file names it. Device for training: \notrecorded.
+\Cref{fig:o01-3} shows the training path.
 \begin{figure}[H]\centering
 \begin{tikzpicture}[node distance=6mm and 8mm]
   \node[nosp/data] (d) {bunny views};
@@ -29,11 +32,12 @@ Residual MLP, width 128, depth 4, Fourier encoding with 6 bands, expected-cost l
   \node[nosp/cpu, right=of e] (r) {runtime: one plane};
   \draw[nosp/arrow] (d) -- (t); \draw[nosp/arrow] (t) -- (e); \draw[nosp/arrow] (e) -- (r);
 \end{tikzpicture}
-\caption{01 training path, as the flow runs it.}
+\caption{01 training path, as the flow runs it.}\label{fig:o01-3}
 \end{figure}
 
 \subsection*{Test gate}
 Every seed x split run must reach a mean eta of at least 0.85 (eta is the share of the best possible gain that the model keeps; 1 is the per-view oracle, 0 is SAH).
+\Cref{fig:o01-4} shows the gate.
 \begin{figure}[H]\centering
 \begin{tikzpicture}[node distance=5mm and 7mm]
   \node[nosp/data] (a) {SAH and per-view oracle};
@@ -42,19 +46,20 @@ Every seed x split run must reach a mean eta of at least 0.85 (eta is the share 
   \node[nosp/fail, right=of c] (d) {FAIL};
   \draw[nosp/arrow] (a) -- (b); \draw[nosp/arrow] (b) -- (c); \draw[nosp/arrow] (c) -- (d);
 \end{tikzpicture}
-\caption{01 gate (M2).}
+\caption{01 gate (M2).}\label{fig:o01-4}
 \end{figure}
 Gate M2, as recorded: mean eta $\geq$ 0.85 (\texttt{nosp\_eval}) on every seed x split. Result: 0 of 6 runs pass.
 
 \subsection*{Results against the baselines}
+\Cref{tab:o01-5} lists the results against the baselines.
 \begin{table}[H]\centering\small
-\begin{tabularx}{\linewidth}{@{}p{3.6cm}p{2.6cm}p{2.4cm}p{2.4cm}X@{}}\toprule
+\caption{01 against its baselines (full run, 2026-11-05).}\label{tab:o01-5}
+\begin{tabularx}{\linewidth}{@{}Q@{}}\toprule
 Arm & Meshes & Training & Inference & Result \\\midrule
-Model 1, interleaved split & bunny, 6000 views & 3 seeds, 100 epochs & ONNX, CPU & eta $-0.49$; cost 1.007 x SAH (worse) \\
+Model 1, interleaved split & bunny, 6000 views & 3 seeds, 100 epochs & ONNX~\citep{onnxruntime}, CPU & eta $-0.49$; cost 1.007 x SAH (worse) \\
 Model 1, cap-holdout split & bunny, 6000 views & 3 seeds, 100 epochs & ONNX, CPU & eta $-1.07$; cost 1.014 x SAH (worse) \\
 Per-view oracle (reference) & bunny, 6000 views & none & none & 1.25 \% better than the best constant plane \\\bottomrule
 \end{tabularx}
-\caption{01 against its baselines (full run, 2026-11-05).}
 \end{table}
 
 \subsection*{Limits and disclaimer}

@@ -2,6 +2,7 @@
 
 \subsection*{Mechanism}
 The network's keep probability is read from a table built ahead of time over camera cells. The lookup starts from the camera position and is inside the timed region. When the cell is empty, unsure or out of range, every instance is tested.
+\Cref{fig:o139-1} shows the idea at run time.
 \begin{figure}[H]\centering
 \begin{tikzpicture}[node distance=4mm and 5mm]
   \node[nosp/data, text width=2.9cm] (m0) {camera pose};
@@ -12,10 +13,11 @@ The network's keep probability is read from a table built ahead of time over cam
   \draw[nosp/arrow] (m1) -- (m2);
   \draw[nosp/arrow] (m2) -- (m3);
 \end{tikzpicture}
-\caption{\texttt{139\_instance\_culling\_table} at run time (steps, not a measured timeline).}
+\caption{\texttt{139\_instance\_culling\_table} at run time (steps, not a measured timeline).}\label{fig:o139-1}
 \end{figure}
 
 \subsection*{Visual}
+\Cref{fig:o139-2} shows how the idea picks its answer.
 \begin{figure}[H]\centering
 \begin{tikzpicture}[node distance=4mm and 5mm]
   \node[nosp/data, text width=2.9cm] (s0) {camera pose};
@@ -24,25 +26,27 @@ The network's keep probability is read from a table built ahead of time over cam
   \draw[nosp/arrow] (s0) -- (s1);
   \draw[nosp/arrow] (s1) -- (s2);
 \end{tikzpicture}
-\caption{Schematic: how \texttt{139\_instance\_culling\_table} picks its answer. No picture of this idea exists in the repository.}
+\caption{Schematic: how \texttt{139\_instance\_culling\_table} picks its answer. No picture of this idea exists in the repository.}\label{fig:o139-2}
 \end{figure}
 
 \subsection*{Model}
-Table over camera cells (direction and distance shell), built from idea 111's network keep probability on idea 79's training poses. Table size is \notrecorded. Idea 111's network is timed beside it in C++.
+Table over camera cells (direction and distance shell), built from idea \idearef{111}'s network keep probability on idea \idearef{79}'s training poses. Table size is \notrecorded. Idea \idearef{111}'s network is timed beside it in C++.
+\Cref{fig:o139-3} shows the training path.
 \begin{figure}[H]\centering
 \begin{tikzpicture}[node distance=4mm and 5mm]
-  \node[nosp/data, text width=2.9cm] (t0) {training poses (idea 79)};
-  \node[nosp/model, text width=2.9cm, right=of t0] (t1) {keep probability from idea 111 network};
+  \node[nosp/data, text width=2.9cm] (t0) {training poses (idea \idearef{79})};
+  \node[nosp/model, text width=2.9cm, right=of t0] (t1) {keep probability from idea \idearef{111} network};
   \node[nosp/gpu, text width=2.9cm, right=of t1] (t2) {table over camera cells};
   \node[nosp/gpu, text width=2.9cm, right=of t2] (t3) {runtime lookup};
   \draw[nosp/arrow] (t0) -- (t1);
   \draw[nosp/arrow] (t1) -- (t2);
   \draw[nosp/arrow] (t2) -- (t3);
 \end{tikzpicture}
-\caption{Training diagram of \texttt{139\_instance\_culling\_table} (labels and steps as recorded).}
+\caption{Training diagram of \texttt{139\_instance\_culling\_table} (labels and steps as recorded).}\label{fig:o139-3}
 \end{figure}
 
 \subsection*{Test gate}
+\Cref{fig:o139-4} shows the gate.
 \begin{figure}[H]\centering
 \begin{tikzpicture}[node distance=5mm and 5mm]
   \node[nosp/data, text width=2.9cm] (a) {table arm (gated); CPU bounding-sphere test (baseline); geometry-filled table; training-views-only table (reported)};
@@ -53,13 +57,15 @@ Table over camera cells (direction and distance shell), built from idea 111's ne
   \draw[nosp/arrow] (a) -- (r); \draw[nosp/arrow] (r) -- (c);
   \draw[nosp/arrow] (c) -- (p); \draw[nosp/arrow] (c) -- (f);
 \end{tikzpicture}
-\caption{\texttt{139\string_instance\string_culling\string_table} test gate, as recorded.}
+\caption{\texttt{139\string_instance\string_culling\string_table} test gate, as recorded.}\label{fig:o139-4}
 \end{figure}
-Gate as recorded: per tier, the median over meshes of the table cull pass time over the baseline cull pass is below 1 with CI upper below 1 (owner reading A, item 64).
+Gate as recorded: per tier, the median over meshes of the table cull pass time over the baseline cull pass is below 1 with CI upper below 1 (my reading A, item 64).
 
 \subsection*{Results against the baselines}
+\Cref{tab:o139-5} lists the arms and their results.
 \begin{table}[H]\centering\small
-\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{3.3cm}>{\raggedright\arraybackslash}p{2.7cm}>{\raggedright\arraybackslash}p{2.6cm}>{\raggedright\arraybackslash}p{2.5cm}>{\raggedright\arraybackslash}X@{}}
+\caption{\texttt{139\_instance\_culling\_table} against its baselines.}\label{tab:o139-5}
+\begin{tabularx}{\linewidth}{@{}Q@{}}
 \toprule
 Arm & Meshes & Training & Inference & Result \\
 \midrule
@@ -69,7 +75,6 @@ Table arm, T500k & 9 meshes & training poses & cell lookup & ratio 0.4925 (CI up
 Geometry-filled table (reported) & 9 meshes & geometry & cell lookup & ratio 0.4606 to 0.4623; 0.1 \% wrong drops \\
 \bottomrule
 \end{tabularx}
-\caption{\texttt{139\_instance\_culling\_table} against its baselines.}
 \end{table}
 
 \subsection*{Limits and disclaimer}

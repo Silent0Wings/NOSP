@@ -6,6 +6,7 @@
 
 \paragraph{Ancestry.} A root idea (no parent). \textit{(from \texttt{doc/ideas/lineage.json})}
 
+\Cref{fig:poster-09} gives the idea at a glance.
 \winnerposter{id=09, title={recursive node-wise predictor},
   baseline={heuristic tree,longest axis,split at middle},
   solution={camera features,node network,split per node,tree per level},
@@ -16,18 +17,18 @@
   goal={predict a tree that is cheaper to search than the heuristic one, on unseen views},
   render=09, renderlabel={the app, bunny: the predicted tree drawn as boxes, level by level}}
 
-\starsummary{Splitting the scene for a camera view was done by a simple rule: split the longest axis at its middle. That rule builds a tree that costs more to search than it needs to.}{Build a tree that costs less to search than the simple rule's tree, on views held out from training, for every seed, with the traversal cost counted.}{One small shared network reads the camera features and the features of one node. It predicts the split axis, the split position and a leaf flag. The same step runs once per tree level, unrolled to four levels so the exported graph has a fixed shape.}{The model's trees cost less than the heuristic's on every seed, in the full run and in the confirmation (charts in the results); the baseline is weak, since a plain SAH tree is about 3 \% better, and the depth-4 latency budget was not met (reported only).}
+\starsummary{Splitting the scene for a camera view was done by a simple rule: split the longest axis at its middle. That rule builds a tree that costs more to search than it needs to.}{Build a tree that costs less to search than the simple rule's tree, on views held out from training, for every seed, with the traversal cost counted.}{One small shared network reads the camera features and the features of one node. It predicts the split axis, the split position and a leaf flag. The same step runs once per tree level, unrolled to four levels so the exported graph has a fixed shape.}{The model's trees cost less than the heuristic's on every seed, in the full run and in the confirmation (charts in the results); the baseline is weak, since a plain SAH tree \citep{goldsmith1987automatic,macdonald1990heuristics} is about 3 \% better, and the depth-4 latency budget was not met (reported only).}
 
 \begin{winnercard}
   \cardrow{Objective}{Counted traversal cost of the depth-2 tree for each held-out view, pooled per seed. Lower is better.}
   \cardrow{Task}{Input: the camera features (12 values) and the features of one node (24 values). Output: the split axis, the split position and a leaf flag for each node.}
   \cardrow{Success criterion}{For every seed, pooled depth-2 model cost / pooled depth-2 heuristic cost (longest axis, $t = 0.5$) $<1.0$.}
-  \cardrow{Intended use}{Predicting a partition tree for a view of the one mesh it was trained on (the bunny), judged on counted traversal cost.}
+  \cardrow{Intended use}{Predicting a partition tree for a view of the one mesh it was trained on (the bunny \citep{turk1994zippered}), judged on counted traversal cost.}
   \cardrow{Out of scope}{Other meshes; build cost and memory; a comparison with a plain SAH tree (the model is not better there); the depth-4 latency budget, which is report only.}
   \cardrow{Baseline}{Heuristic tree, depth 2: split the longest axis at $t = 0.5$. Reported beside it: the labeler's own depth-2 trees.}
   \cardrow{Comparison protocol}{Stanford bunny, 240 generated views, 60 held out per seed; seeds 1337, 42 and 7; pooled cost ratio per seed; cost is counted, not timed; one laptop (AMD Ryzen 9 5900HS, RTX 3080 Laptop GPU).}
   \cardrow{Trained where}{240 bunny views, labels from the repository's recursive labeler (a label tree of depth 3), 120 epochs, 3 seeds. Device: cpu, as written in each run record.}
-  \cardrow{Inferred where}{The network runs on ONNX Runtime, once per tree level, to build each view's tree; on the CPU, 1 thread, one view per call (inference audit, 2026-11-16). The gated number is counted traversal cost, so inference time is not inside it; the depth-4 latency (p99 304 microseconds, one run) is reported, not gated.}
+  \cardrow{Inferred where}{The network runs on ONNX Runtime \citep{onnxruntime}, once per tree level, to build each view's tree; on the CPU, 1 thread, one view per call (inference audit, 2026-11-16). The gated number is counted traversal cost, so inference time is not inside it; the depth-4 latency (p99 304 microseconds, one run) is reported, not gated.}
   \cardrow{Train--run mismatch}{Labels come from a depth-3 label tree and the graph has 4 levels, but the gate scores depth-2 trees. Training and test views are from the same bunny orbit.}
   \cardrow{Ablation evidence}{Reported, not gated: depth 2 against depth 1 is 0.5771; model against the labeler's own trees is 0.9556 / 0.9532 / 0.9509. No other ablation recorded.}
   \cardrow{Reproduce}{No build tool; \texttt{playground\textbackslash 09\_recursive\_node\_wise\_predictor\textbackslash run\_all.bat} (full run); setup and all steps in \texttt{doc/ideas/RUNBOOK.md}.}
@@ -36,6 +37,7 @@
 \subsection*{Mechanism}
 The model reads the camera features and the features of one node. It predicts the split axis, the split position and whether the node is a leaf. The same step runs once per tree level, on all nodes of that level together. The step is unrolled to four levels, so the exported graph has a fixed shape and gives the same output every time.
 
+\Cref{fig:w09-1} shows the run-time steps.
 \begin{figure}[H]\centering
 \begin{tikzpicture}[node distance=7mm and 9mm]
   \node[nosp/data] (cam) {camera features\\(12 values)};
@@ -48,13 +50,14 @@ The model reads the camera features and the features of one node. It predicts th
   \draw[nosp/arrow] (step) -- (split);
   \draw[nosp/arrow] (split) -- (tree);
 \end{tikzpicture}
-\caption{Idea 09 at run time: one shared step per tree level.}
+\caption{Idea 09 at run time: one shared step per tree level.}\label{fig:w09-1}
 \end{figure}
 
 \subsection*{Visual}
+\Cref{fig:w09-2} is the picture from the repository.
 \begin{figure}[H]\centering
 \includegraphics[width=.8\linewidth]{doc/repport/diagrams/mechanism_09_recursive_node_wise_predictor.png}
-\caption{Repository picture: the mechanism of idea 09.}
+\caption{Repository picture: the mechanism of idea \idearef{09}.}\label{fig:w09-2}
 \end{figure}
 
 \subsection*{Model}
@@ -64,6 +67,7 @@ Training: 240 generated views of the Stanford bunny in the full run, with 60 vie
 
 \nospspec{Training settings}{seeds/1337 and 42 and 7, epochs/120}
 
+\Cref{fig:w09-3} shows the training and export.
 \begin{figure}[H]\centering
 \begin{tikzpicture}[node distance=6mm and 8mm]
   \node[nosp/data] (orbit) {bunny views\\(240, 64 rays)};
@@ -76,10 +80,11 @@ Training: 240 generated views of the Stanford bunny in the full run, with 60 vie
   \draw[nosp/arrow] (train) -- (onnx);
   \draw[nosp/arrow] (onnx) -- (run);
 \end{tikzpicture}
-\caption{Idea 09 training and export.}
+\caption{Idea 09 training and export.}\label{fig:w09-3}
 \end{figure}
 
 \subsection*{Test gate}
+\Cref{fig:w09-4} shows the gate.
 \begin{figure}[H]\centering
 \begin{tikzpicture}[node distance=6mm and 8mm]
   \node[nosp/data] (views) {held-out views\\(60 per seed)};
@@ -97,13 +102,14 @@ Training: 240 generated views of the Stanford bunny in the full run, with 60 vie
   \draw[nosp/arrow] (gate) -- node[above, font=\scriptsize] {yes} (pass);
   \draw[nosp/arrow] (gate) -- node[below, font=\scriptsize] {no} (fail);
 \end{tikzpicture}
-\caption{Idea 09 gate.}
+\caption{Idea 09 gate.}\label{fig:w09-4}
 \end{figure}
 
 Gate, as recorded: for every seed, pooled depth-2 model cost / pooled depth-2 heuristic cost (longest axis, $t = 0.5$) on the held-out views $< 1.0$.
 
 \subsection*{Results against the baselines}
-\begin{nospchart}[nosp ratio, xmax=1.3, xtick={0,0.5}, nodes near coords style={/pgf/number format/precision=5}, height=5.9cm]{model cost / heuristic cost (left of 1 is cheaper)}{Full 1337,Full 42,Full 7,Confirm 1337,Confirm 42,Confirm 7}{Idea 09 against the heuristic tree. Green: gated, all PASS. Full run: 60 held-out views per seed; confirmation (idea 59): 256 per seed.}
+\Cref{fig:w09-c1} charts the recorded results.
+\begin{nospchart}[nosp ratio, xmax=1.3, xtick={0,0.5}, nodes near coords style={/pgf/number format/precision=5}, height=5.9cm]{model cost / heuristic cost (left of 1 is cheaper)}{Full 1337,Full 42,Full 7,Confirm 1337,Confirm 42,Confirm 7}{Idea 09 against the heuristic tree. Green: gated, all PASS. Full run: 60 held-out views per seed; confirmation (idea 59): 256 per seed.\label{fig:w09-c1}}
   \nospratio{Full 1337}{0.9367}{nospWin}
   \nospratio{Full 42}{0.9344}{nospWin}
   \nospratio{Full 7}{0.9322}{nospWin}
@@ -111,14 +117,17 @@ Gate, as recorded: for every seed, pooled depth-2 model cost / pooled depth-2 he
   \nospratio{Confirm 42}{0.9386}{nospWin}
   \nospratio{Confirm 7}{0.9325}{nospWin}
 \end{nospchart}
-\begin{nospchart}[nosp ratio, xmax=1.3, xtick={0,0.5}, nodes near coords style={/pgf/number format/precision=5}, height=4.4cm]{reported only (not gated)}{Model vs labeler 1337,Model vs labeler 42,Model vs labeler 7,Depth 2 vs depth 1}{Idea 09 against the labeler's own depth-2 trees, and depth 2 against depth 1. Grey: reported only.}
+\Cref{fig:w09-c2} charts the recorded results.
+\begin{nospchart}[nosp ratio, xmax=1.3, xtick={0,0.5}, nodes near coords style={/pgf/number format/precision=5}, height=4.4cm]{reported only (not gated)}{Model vs labeler 1337,Model vs labeler 42,Model vs labeler 7,Depth 2 vs depth 1}{Idea 09 against the labeler's own depth-2 trees, and depth 2 against depth 1. Grey: reported only.\label{fig:w09-c2}}
   \nospratio{Model vs labeler 1337}{0.9556}{nospWin}
   \nospratio{Model vs labeler 42}{0.9532}{nospWin}
   \nospratio{Model vs labeler 7}{0.9509}{nospWin}
   \nospratio{Depth 2 vs depth 1}{0.5771}{nospWin}
 \end{nospchart}
+\Cref{tab:w09-5} lists the arms and their numbers.
 \begin{table}[H]\centering\small
-\begin{tabularx}{\linewidth}{@{}XXXXX@{}}\toprule
+\caption{Idea 09 against its baselines. Seeds 1337, 42 and 7. Cost is the repository's counted traversal cost, not a timed run.}\label{tab:w09-5}
+\begin{tabularx}{\linewidth}{@{}Q@{}}\toprule
 Arm & Meshes & Training & Inference & Result \\\midrule
 Heuristic, depth 2 (baseline) & bunny, 240 views & none & none & cost 1.000 \\
 Model, seed 1337 & bunny, 60 held out & 120 epochs, cpu & p99 304 microseconds at depth 4 (one run, on AC power) & 0.9367: PASS \\
@@ -126,9 +135,8 @@ Model, seed 42 & bunny, 60 held out & 120 epochs, cpu & & 0.9344: PASS \\
 Model, seed 7 & bunny, 60 held out & 120 epochs, cpu & & 0.9322: PASS \\
 Labeler's own trees, depth 2 (reported) & bunny, 60 held out & none & none & model / labeler: 0.9556, 0.9532, 0.9509 \\
 Depth 2 against depth 1 (reported) & bunny & -- & -- & 0.5771 (not gated) \\\midrule
-Confirmation, idea 59: model & bunny, 1024 views, 256 held out & 120 epochs, cpu & p99 382.5 microseconds at depth 4 (not gated) & 0.9394, 0.9386, 0.9325: PASS \\
+Confirmation, idea \idearef{59}: model & bunny, 1024 views, 256 held out & 120 epochs, cpu & p99 382.5 microseconds at depth 4 (not gated) & 0.9394, 0.9386, 0.9325: PASS \\
 \bottomrule\end{tabularx}
-\caption{Idea 09 against its baselines. Seeds 1337, 42 and 7. Cost is the repository's counted traversal cost, not a timed run.}
 \end{table}
 
 In plain terms: the model's trees are cheaper than the heuristic's on every seed, in both runs.
@@ -138,22 +146,25 @@ In plain terms: the model's trees are cheaper than the heuristic's on every seed
   \item It wins on counted traversal cost only. Build cost and memory are not part of the gate.
   \item The baseline is weak: the longest-axis midpoint rule. Against the labeler's own trees the model is also cheaper, and that comparison is reported, not gated.
   \item One mesh (the bunny) and one orbit of views. No other mesh was part of this gate.
-  \item The latency budget at depth 4 was not met in either run (chart below). The owner decided on the budget as a report only, so it blocks nothing (\texttt{owner\_decisions.md}, item 121).
-  \item The first full run had 240 views, which the integrity check flagged as fewer than 256. The confirmation with 1024 views and 256 held out (idea 59) passed the same gate.
+  \item The latency budget at depth 4 was not met in either run (chart below). I decided on the budget as a report only, so it blocks nothing (\texttt{owner\_decisions.md}, item 121).
+  \item The first full run had 240 views, which the integrity check flagged as fewer than 256. The confirmation with 1024 views and 256 held out (idea \idearef{59}) passed the same gate.
 \end{itemize}
-\begin{nospchart}[nosp base, xmax=450]{depth-4 latency (microseconds)}{Budget,Full run,Confirmation}{Depth-4 latency against the budget (idea 09 full run and idea 59 confirmation).}
+\Cref{fig:w09-c3} charts the recorded results.
+\begin{nospchart}[nosp base, xmax=450]{depth-4 latency (microseconds)}{Budget,Full run,Confirmation}{Depth-4 latency against the budget (idea 09 full run and idea 59 confirmation).\label{fig:w09-c3}}
 \addplot[nosp neutral] coordinates {(200,Budget)};
 \addplot[nosp neutral] coordinates {(304,Full run) (382.5,Confirmation)};
 \end{nospchart}
 
 \subsection*{Cost}
-\nosppie{Idea 09 full run, about 156 s in total: where the time went (seconds).}{22.4/hierarchy generation, 131.0/training (3 seeds), 2.8/depth evaluation 2.8 s}
+\Cref{fig:w09-p1} shows where the run time went.
+\nosppie{Idea 09 full run, about 156 s in total: where the time went (seconds).\label{fig:w09-p1}}{22.4/hierarchy generation, 131.0/training (3 seeds), 2.8/depth evaluation 2.8 s}
 \begin{itemize}[nosep]
   \item Full run: about 156 seconds in total, split as in the chart; the ray dataset came from the cache (0.0 s).
-  \item Confirmation, idea 59: about 1085 seconds (split in its chapter). Training times are in the chart below, on the recorded machine (AMD Ryzen 9 5900HS laptop).
+  \item Confirmation, idea \idearef{59}: about 1085 seconds (split in its chapter). Training times are in the chart below, on the recorded machine (AMD Ryzen 9 5900HS laptop).
   \item No estimate against real time is recorded.
 \end{itemize}
-\begin{nospchart}[nosp base, xmax=800]{time to train (seconds)}{Full run 240 views,Confirmation 1024 views}{Training time of the two runs.}
+\Cref{fig:w09-c4} charts the recorded results.
+\begin{nospchart}[nosp base, xmax=800]{time to train (seconds)}{Full run 240 views,Confirmation 1024 views}{Training time of the two runs.\label{fig:w09-c4}}
 \addplot[nosp neutral] coordinates {(131,Full run 240 views) (681,Confirmation 1024 views)};
 \end{nospchart}
 

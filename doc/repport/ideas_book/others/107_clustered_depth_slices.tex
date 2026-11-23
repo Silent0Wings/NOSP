@@ -2,6 +2,7 @@
 
 \subsection*{Mechanism}
 Clustered shading cuts the frustum into tiles and depth slices. The usual slicing formula is fixed. Here a small model reads the camera position and chooses the slicing per view, so that clusters are neither empty nor overfull.
+\Cref{fig:o107-1} shows the mechanism at run time.
 \begin{figure}[H]\centering
 \begin{tikzpicture}[node distance=4mm and 5mm]
   \node[nosp/data, text width=2.5cm] (n0) {camera position};
@@ -14,17 +15,18 @@ Clustered shading cuts the frustum into tiles and depth slices. The usual slicin
   \draw[nosp/arrow] (n2) -- (n3);
   \draw[nosp/arrow] (n3) -- (n4);
 \end{tikzpicture}
-\caption{Schematic: 107\_clustered\_depth\_slices at run time.}
+\caption{Schematic: 107\_clustered\_depth\_slices at run time.}\label{fig:o107-1}
 \end{figure}
 
 \subsection*{Visual}
 No picture of this idea exists in \texttt{doc/repport/diagrams/} or in \texttt{.ignore/benchmark\_results/}, so the sketch below is a schematic.
+\Cref{fig:o107-2} shows the setup.
 \begin{figure}[H]\centering
 \begin{tikzpicture}[node distance=3mm]
   \node[nosp/box, text width=10cm] (b) {Fixed rule: fixed exponential slices};
   \node[nosp/model, text width=10cm, below=of b] (a) {Learned rule: slices chosen per view from the lights};
 \end{tikzpicture}
-\caption{Schematic: the fixed rule against the learned rule for this idea.}
+\caption{Schematic: the fixed rule against the learned rule for this idea.}\label{fig:o107-2}
 \end{figure}
 
 \subsection*{Model}
@@ -32,7 +34,8 @@ No model is trained: the run was stopped before any training or timing. Layers a
 No model is trained.
 
 \subsection*{Test gate}
-Gate, as recorded: the gate was proposed but never declared. The run was blocked before any run on the owner's choice after three read-only audits.
+Gate, as recorded: the gate was proposed but never declared. The run was blocked before any run on my choice after three read-only audits.
+\Cref{fig:o107-3} shows the gate.
 \begin{figure}[H]\centering
 \begin{tikzpicture}[node distance=5mm and 6mm]
   \node[nosp/data, text width=3.3cm] (arms) {not declared};
@@ -45,22 +48,23 @@ Gate, as recorded: the gate was proposed but never declared. The run was blocked
   \draw[nosp/arrow] (crit) -- (pass);
   \draw[nosp/arrow] (crit) -- (fail);
 \end{tikzpicture}
-\caption{Schematic: arms, runs, criterion and outcome of the gate of 107\_clustered\_depth\_slices.}
+\caption{Schematic: arms, runs, criterion and outcome of the gate of 107\_clustered\_depth\_slices.}\label{fig:o107-3}
 \end{figure}
 
 \subsection*{Results against the baselines}
+\Cref{tab:o107-4} lists the results against the baselines.
 \begin{table}[H]\centering\small\raggedright
-\begin{tabular}{@{}p{3.1cm}p{2.3cm}p{2.7cm}p{3.1cm}p{5.2cm}@{}}
+\caption{107\_clustered\_depth\_slices against its baselines, as recorded (ratio to the baseline; below 1 is faster).}\label{tab:o107-4}
+\begin{tabularx}{\linewidth}{@{}Q@{}}
 \toprule
 Arm & Meshes & Training & Inference & Result \\ \midrule
 No timed arm & none & none & none & \notrecorded \\
 \bottomrule
-\end{tabular}
-\caption{107\_clustered\_depth\_slices against its baselines, as recorded (ratio to the baseline; below 1 is faster).}
+\end{tabularx}
 \end{table}
 
 \subsection*{Limits and disclaimer}
-Stopped by the owner on 2026-11-13 after three read-only audits (catalog gate note; round 51, line 868). First: isotropic lights made the best slicing view-independent, so the model could only tie a constant. Second: the light-tests label rewarded collapsing every light into one slice (gamma 4 at the grid end on all 9 meshes). Third: the label cost is 89 \% an untimed shading proxy, while the tool times only light tests, so the learned arm pays timed tests for untimed savings.
+I stopped it on 2026-11-13 after three read-only audits (catalog gate note; round 51, line 868). First: isotropic lights made the best slicing view-independent, so the model could only tie a constant. Second: the light-tests label rewarded collapsing every light into one slice (gamma 4 at the grid end on all 9 meshes). Third: the label cost is 89 \% an untimed shading proxy, while the tool times only light tests, so the learned arm pays timed tests for untimed savings.
 
 \subsection*{Cost}
 No run. Run and training times: \notrecorded.

@@ -1,0 +1,24 @@
+% Abbreviations used across the book (2026-11-22, item 254): each is defined once here and used as is after.
+\section*{Abbreviations}
+\addcontentsline{toc}{section}{Abbreviations}
+\Cref{tab:abbreviations} lists the abbreviations used in this book.
+\begin{table}[H]\centering\small
+\caption{Abbreviations used in this book.}
+\label{tab:abbreviations}
+\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}X@{}}\toprule
+Abbreviation & Meaning \\\midrule
+A/A & a control run of the baseline against itself; its ratio must stay near 1 \\
+AABB & axis-aligned bounding box \\
+AVX2 & Advanced Vector Extensions 2, the CPU's 256-bit vector instructions \\
+BVH & bounding volume hierarchy: a tree of boxes that rays or the camera walk through \\
+CI & confidence interval (here: 95 \%, by bootstrap \citep{efron1993bootstrap}) \\
+CPU / GPU & central / graphics processing unit \\
+FP16 / FP32 / i8 & 16-bit and 32-bit floating point, and 8-bit integer number formats \\
+kNN & $k$-nearest-neighbour lookup \\
+MLP & multi-layer perceptron, a small fully connected neural network \\
+ONNX & Open Neural Network Exchange, the model format run by ONNX Runtime \citep{onnxruntime} \\
+SAH & surface area heuristic, the standard rule for building a BVH \citep{goldsmith1987automatic,macdonald1990heuristics} \\
+SIMD / SSE2 & single instruction, multiple data; SSE2 is the 128-bit CPU vector set \\
+T100k, T250k, T500k & the three mesh size tiers: about 100\,000, 250\,000 and 500\,000 triangles \\
+\bottomrule\end{tabularx}
+\end{table}

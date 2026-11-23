@@ -1,7 +1,8 @@
 \ideaheader{03\_camera\_frame\_split\_family}{Idea 03: Camera-frame split family}{\verdictFail}{splits}{inference}{CPU}{speed}{Root planes are taken along the camera's right, up and forward axes, and a model picks one of them.}
 
 \subsection*{Mechanism}
-Candidate planes follow the camera's own axes (three directions, 25 offsets each). A predictor would map the pose to one of these planes. SAH builds below the chosen plane. The predictor was never trained in the recorded run.
+Candidate planes follow the camera's own axes (three directions, 25 offsets each). A predictor would map the pose to one of these planes. SAH \citep{goldsmith1987automatic,macdonald1990heuristics} builds below the chosen plane. The predictor was never trained in the recorded run.
+\Cref{fig:o03-1} shows the run-time path.
 \begin{figure}[H]\centering
 \begin{tikzpicture}[node distance=6mm and 9mm]
   \node[nosp/data] (in) {camera pose};
@@ -10,13 +11,14 @@ Candidate planes follow the camera's own axes (three directions, 25 offsets each
   \node[nosp/box, right=of sah] (out) {traced cost};
   \draw[nosp/arrow] (in) -- (net); \draw[nosp/arrow] (net) -- (sah); \draw[nosp/arrow] (sah) -- (out);
 \end{tikzpicture}
-\caption{03 at run time, as designed.}
+\caption{03 at run time, as designed.}\label{fig:o03-1}
 \end{figure}
 
 \subsection*{Visual}
+\Cref{fig:o03-2} shows the repository picture.
 \begin{figure}[H]\centering
 \includegraphics[width=.42\linewidth]{doc/repport/diagrams/03_camera_frame_split_family.png}
-\caption{Picture from the repository: idea 03 (camera-frame split family).}
+\caption{Picture from the repository: idea \idearef{03} (camera-frame split family).}\label{fig:o03-2}
 \end{figure}
 
 \subsection*{Model}
@@ -24,6 +26,7 @@ Planned: an MLP with 3 normal outputs and 3 offsets. No model is trained, becaus
 
 \subsection*{Test gate}
 Gate G1: the mean per-view headroom of the camera-frame family over SAH must reach 1 \%. A trained predictor would then need a mean eta of at least 0.85 on all seeds and splits.
+\Cref{fig:o03-3} shows the gate.
 \begin{figure}[H]\centering
 \begin{tikzpicture}[node distance=5mm and 7mm]
   \node[nosp/data] (a) {camera-frame oracle};
@@ -32,22 +35,23 @@ Gate G1: the mean per-view headroom of the camera-frame family over SAH must rea
   \node[nosp/fail, right=of c] (d) {FAIL};
   \draw[nosp/arrow] (a) -- (b); \draw[nosp/arrow] (b) -- (c); \draw[nosp/arrow] (c) -- (d);
 \end{tikzpicture}
-\caption{03 gate G1.}
+\caption{03 gate G1.}\label{fig:o03-3}
 \end{figure}
 Gate, as recorded: camera-frame headroom $\geq$ 1 \% over SAH, then a trained predictor with mean eta $\geq$ 0.85 on all 3 seeds x 2 splits. Result: G1 failed.
 
 \subsection*{Results against the baselines}
+\Cref{tab:o03-4} lists the results against the baselines.
 \begin{table}[H]\centering\small
-\begin{tabularx}{\linewidth}{@{}p{3.6cm}p{2.6cm}p{2.4cm}p{2.4cm}X@{}}\toprule
+\caption{03 against its baselines (full run, 2026-11-05).}\label{tab:o03-4}
+\begin{tabularx}{\linewidth}{@{}Q@{}}\toprule
 Arm & Meshes & Training & Inference & Result \\\midrule
-Camera-frame oracle & bunny, 6000 views & none & none & mean headroom $-0.81$ \% (needs 1 \%); pooled $-1.39$ \% \\
+Camera-frame oracle & bunny \citep{turk1994zippered}, 6000 views & none & none & mean headroom $-0.81$ \% (needs 1 \%); pooled $-1.39$ \% \\
 Axis family (reference) & bunny, 6000 views & none & none & mean $+1.23$ \% \\\bottomrule
 \end{tabularx}
-\caption{03 against its baselines (full run, 2026-11-05).}
 \end{table}
 
 \subsection*{Limits and disclaimer}
-The camera-frame oracle beats the axis oracle on only 254 of 6000 views. On the 240-view quick run, the mean reading of G1 passed (+1.27 \%) while the pooled reading failed; the owner chose the mean reading on 2026-10-15. At full size both readings fail, so the outcome is the same. Quick-run models were costlier than the best constant plane. Smoke runs are not results.
+The camera-frame oracle beats the axis oracle on only 254 of 6000 views. On the 240-view quick run, the mean reading of G1 passed (+1.27 \%) while the pooled reading failed; I chose the mean reading on 2026-10-15. At full size both readings fail, so the outcome is the same. Quick-run models were costlier than the best constant plane. Smoke runs are not results.
 
 \subsection*{Cost}
 Run time: \notrecorded. Training time: none.

@@ -1,7 +1,8 @@
 \ideaheader{\detokenize{42_recursive_node_wise_beam_search}}{Idea 42: Recursive node-wise beam search}{\verdictFail}{predictors}{build rule}{CPU}{speed}{Keep the top-k splits per node and keep the full tree with the lowest measured cost.}
 
 \subsection*{Mechanism}
-Replaces idea 09's greedy per-node choice with a beam search over whole trees. The model proposes its top-k splits at each node, candidate trees are built and traced, and the cheapest whole tree wins. Tracing rays makes it an offline or scene-start method.
+Replaces idea \idearef{09}'s greedy per-node choice with a beam search over whole trees. The model proposes its top-k splits at each node, candidate trees are built and traced, and the cheapest whole tree wins. Tracing rays makes it an offline or scene-start method.
+\Cref{fig:o42-1} shows the steps at run time.
 \begin{figure}[H]\centering
 \begin{tikzpicture}[node distance=4mm and 5mm]
   \node[nosp/data, text width=2.7cm] (n0) {view};
@@ -12,17 +13,19 @@ Replaces idea 09's greedy per-node choice with a beam search over whole trees. T
   \draw[nosp/arrow] (n1) -- (n2);
   \draw[nosp/arrow] (n2) -- (n3);
 \end{tikzpicture}
-\caption{Mechanism of \texttt{42\_recursive\_node\_wise\_beam\_search} at run time (schematic).}
+\caption{Mechanism of \texttt{42\_recursive\_node\_wise\_beam\_search} at run time (schematic).}\label{fig:o42-1}
 \end{figure}
 
 \subsection*{Visual}
+\Cref{fig:o42-2} shows the picture from the repository.
 \begin{figure}[H]\centering
 \includegraphics[width=.6\linewidth,height=5cm,keepaspectratio]{doc/repport/diagrams/42_recursive_node_wise_beam_search.png}
-\caption{Existing picture from the repository (doc/repport/diagrams).}
+\caption{Existing picture from the repository (doc/repport/diagrams).}\label{fig:o42-2}
 \end{figure}
 
 \subsection*{Model}
-Idea 09's node predictor, with 11013 parameters (item 117), run as ONNX on CPU from Python at build time (offline, not timed). Training time: \notrecorded.
+Idea \idearef{09}'s node predictor, with 11013 parameters (item 117), run as ONNX on CPU from Python at build time (offline, not timed). Training time: \notrecorded.
+\Cref{fig:o42-3} shows the training steps.
 \begin{figure}[H]\centering
 \begin{tikzpicture}[node distance=4mm and 5mm]
   \node[nosp/data, text width=2.7cm] (n0) {training views};
@@ -33,10 +36,11 @@ Idea 09's node predictor, with 11013 parameters (item 117), run as ONNX on CPU f
   \draw[nosp/arrow] (n1) -- (n2);
   \draw[nosp/arrow] (n2) -- (n3);
 \end{tikzpicture}
-\caption{Training of \texttt{42\_recursive\_node\_wise\_beam\_search} (schematic).}
+\caption{Training of \texttt{42\_recursive\_node\_wise\_beam\_search} (schematic).}\label{fig:o42-3}
 \end{figure}
 
 \subsection*{Test gate}
+\Cref{fig:o42-4} shows the test gate.
 \begin{figure}[H]\centering
 \begin{tikzpicture}[node distance=4mm and 5mm]
   \node[nosp/data, text width=2.6cm] (arm) {greedy model tree, beam k=2, beam k=3 (chosen by measured cost)};
@@ -49,20 +53,21 @@ Idea 09's node predictor, with 11013 parameters (item 117), run as ONNX on CPU f
   \draw[nosp/arrow] (gate) -- (pass);
   \draw[nosp/arrow] (gate) -- (fail);
 \end{tikzpicture}
-\caption{Gate of \texttt{42\_recursive\_node\_wise\_beam\_search} (schematic).}
+\caption{Gate of \texttt{42\_recursive\_node\_wise\_beam\_search} (schematic).}\label{fig:o42-4}
 \end{figure}
 For every seed: the pooled beam cost (k = 3, chosen by measured cost) divided by the pooled greedy model cost on held-out views is at most 0.98.
 
 \subsection*{Results against the baselines}
+\Cref{tab:o42-5} lists the arms and their results.
 \begin{table}[H]\centering\small
-\begin{tabularx}{\linewidth}{@{}p{3.1cm}p{2.6cm}p{2.9cm}p{2.5cm}X@{}}\toprule
+\caption{Results against the baselines (numbers from the verdict file unless marked otherwise).}\label{tab:o42-5}
+\begin{tabularx}{\linewidth}{@{}Q@{}}\toprule
 \textbf{Arm} & \textbf{Scope} & \textbf{Training} & \textbf{Inference} & \textbf{Result} \\\midrule
-Greedy tree (idea 09 model) & held-out, 3 seeds & idea 09 model & ONNX, CPU & baseline \\
+Greedy tree (idea \idearef{09} model) & held-out, 3 seeds & idea \idearef{09} model & ONNX, CPU & baseline \\
 Beam, k = 3, measured cost & held-out, seed 1337 & same model & ONNX, CPU & 0.985 of greedy (need 0.98) \\
 Beam, k = 3, measured cost & held-out, seed 7 & same model & ONNX, CPU & 0.991 of greedy (need 0.98) \\
 Beam, k = 3, measured cost & held-out, seed 42 & same model & ONNX, CPU & 0.988 of greedy (need 0.98): fails on all 3 seeds \\
 \bottomrule\end{tabularx}
-\caption{Results against the baselines (numbers from the verdict file unless marked otherwise).}
 \end{table}
 
 \subsection*{Limits and disclaimer}

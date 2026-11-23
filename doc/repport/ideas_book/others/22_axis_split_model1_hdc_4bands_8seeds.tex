@@ -1,7 +1,8 @@
 \ideaheader{22\_axis\_split\_model1\_hdc\_4bands\_8seeds}{Idea 22: Axis-split Model 1, 4 bands, 8 seeds}{\verdictFail}{hdc}{inference}{CPU}{speed}{Idea 20 (4 Fourier bands) run on eight seeds instead of three.}
 
 \subsection*{Mechanism}
-The same network as idea 20, trained on eight random seeds. It predicts one root axis split per view, and SAH builds below the plane.
+The same network as idea \idearef{20}, trained on eight random seeds. It predicts one root axis split per view, and SAH \citep{goldsmith1987automatic,macdonald1990heuristics} builds below the plane.
+\Cref{fig:o22-1} shows the run-time path.
 \begin{figure}[H]\centering
 \begin{tikzpicture}[node distance=6mm and 9mm]
   \node[nosp/data] (in) {camera pose, 4 bands};
@@ -10,17 +11,19 @@ The same network as idea 20, trained on eight random seeds. It predicts one root
   \node[nosp/box, right=of sah] (out) {traced cost};
   \draw[nosp/arrow] (in) -- (net); \draw[nosp/arrow] (net) -- (sah); \draw[nosp/arrow] (sah) -- (out);
 \end{tikzpicture}
-\caption{22 at run time (as idea 20).}
+\caption{22 at run time (as idea \idearef{20}).}\label{fig:o22-1}
 \end{figure}
 
 \subsection*{Visual}
+\Cref{fig:o22-2} is the picture kept in the repository.
 \begin{figure}[H]\centering
 \includegraphics[width=.42\linewidth]{doc/repport/diagrams/22_axis_split_model1_hdc_4bands_8seeds.png}
-\caption{Picture from the repository: idea 22 (4 bands, 8 seeds).}
+\caption{Picture from the repository: idea \idearef{22} (4 bands, 8 seeds).}\label{fig:o22-2}
 \end{figure}
 
 \subsection*{Model}
-Residual MLP, width 128, depth 4, Fourier encoding with 4 bands, 100 epochs with patience 20. Eight seeds: 1337, 2024, 7, 11, 23, 42, 99, 314. Data as idea 18. Device: \notrecorded.
+Residual MLP, width 128, depth 4, Fourier encoding with 4 bands, 100 epochs with patience 20. Eight seeds: 1337, 2024, 7, 11, 23, 42, 99, 314. Data as idea \idearef{18}. Device: \notrecorded.
+\Cref{fig:o22-3} shows the training path.
 \begin{figure}[H]\centering
 \begin{tikzpicture}[node distance=6mm and 8mm]
   \node[nosp/data] (d) {high-depth views};
@@ -29,11 +32,12 @@ Residual MLP, width 128, depth 4, Fourier encoding with 4 bands, 100 epochs with
   \node[nosp/cpu, right=of e] (r) {runtime: one plane};
   \draw[nosp/arrow] (d) -- (t); \draw[nosp/arrow] (t) -- (e); \draw[nosp/arrow] (e) -- (r);
 \end{tikzpicture}
-\caption{22 training path.}
+\caption{22 training path.}\label{fig:o22-3}
 \end{figure}
 
 \subsection*{Test gate}
-As idea 21: for every seed, interleaved eta at least 0.85 and cap-holdout pooled eta above 0.514.
+As idea \idearef{21}: for every seed, interleaved eta at least 0.85 and cap-holdout pooled eta above 0.514.
+\Cref{fig:o22-4} shows the gate.
 \begin{figure}[H]\centering
 \begin{tikzpicture}[node distance=5mm and 7mm]
   \node[nosp/data] (a) {8 seeds};
@@ -42,22 +46,23 @@ As idea 21: for every seed, interleaved eta at least 0.85 and cap-holdout pooled
   \node[nosp/fail, right=of c] (d) {FAIL 5 of 8};
   \draw[nosp/arrow] (a) -- (b); \draw[nosp/arrow] (b) -- (c); \draw[nosp/arrow] (c) -- (d);
 \end{tikzpicture}
-\caption{22 gate.}
+\caption{22 gate.}\label{fig:o22-4}
 \end{figure}
 Gate, as recorded: for every seed, interleaved passes eta at least 0.85 and cap-holdout pooled eta above 0.514. Result: 5 of 8 seeds pass.
 
 \subsection*{Results against the baselines}
+\Cref{tab:o22-5} lists the results against the baselines.
 \begin{table}[H]\centering\small
-\begin{tabularx}{\linewidth}{@{}p{3.6cm}p{2.6cm}p{2.4cm}p{2.4cm}X@{}}\toprule
+\caption{22 by seed (full run, 2026-11-05).}\label{tab:o22-5}
+\begin{tabularx}{\linewidth}{@{}Q@{}}\toprule
 Seeds & Meshes & Training & Inference & Result \\\midrule
 1337, 7, 23 & high depth complexity & 1 model each & ONNX, CPU & interleaved passes; cap-holdout fails (0.289; $-0.028$; 0.296) \\
 2024, 11, 42, 99, 314 & high depth complexity & 1 model each & ONNX, CPU & both pass (cap-holdout from 0.527 to 0.656) \\\bottomrule
 \end{tabularx}
-\caption{22 by seed (full run, 2026-11-05).}
 \end{table}
 
 \subsection*{Limits and disclaimer}
-Three of eight seeds fail on the cap-holdout split. Four bands do not beat three bands here: idea 21 passed 7 of 8, this idea 5 of 8. The cap-holdout gate is the limit: its test views sit in a region the model rarely sees.
+Three of eight seeds fail on the cap-holdout split. Four bands do not beat three bands here: idea \idearef{21} passed 7 of 8, this idea \idearef{5} of 8. The cap-holdout gate is the limit: its test views sit in a region the model rarely sees.
 
 \subsection*{Cost}
 Run time: \notrecorded. Training time: \notrecorded.

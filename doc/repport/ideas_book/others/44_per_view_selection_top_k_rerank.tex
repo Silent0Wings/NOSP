@@ -1,7 +1,8 @@
 \ideaheader{\detokenize{44_per_view_selection_top_k_rerank}}{Idea 44: Per-view selection with top-k rerank}{\verdictFail\ (stopped at the pre-check)}{gradient}{mix}{CPU}{speed}{The selector proposes its top structures; a small real trace picks the winner.}
 
 \subsection*{Mechanism}
-Idea 46's selector proposes its top structures for a view. A small measured trace with few rays then picks the winner. The rays of that estimate are charged to the method's cost.
+Idea \idearef{46}'s selector proposes its top structures for a view. A small measured trace with few rays then picks the winner. The rays of that estimate are charged to the method's cost.
+\Cref{fig:o44-1} shows the mechanism at run time.
 \begin{figure}[H]\centering
 \begin{tikzpicture}[node distance=4mm and 5mm]
   \node[nosp/data, text width=2.7cm] (n0) {camera pose};
@@ -12,17 +13,19 @@ Idea 46's selector proposes its top structures for a view. A small measured trac
   \draw[nosp/arrow] (n1) -- (n2);
   \draw[nosp/arrow] (n2) -- (n3);
 \end{tikzpicture}
-\caption{Mechanism of \texttt{44\_per\_view\_selection\_top\_k\_rerank} at run time (schematic).}
+\caption{Mechanism of \texttt{44\_per\_view\_selection\_top\_k\_rerank} at run time (schematic).}\label{fig:o44-1}
 \end{figure}
 
 \subsection*{Visual}
+\Cref{fig:o44-2} shows the existing picture from the repository.
 \begin{figure}[H]\centering
 \includegraphics[width=.6\linewidth,height=5cm,keepaspectratio]{doc/repport/diagrams/44_per_view_selection_top_k_rerank.png}
-\caption{Existing picture from the repository (doc/repport/diagrams).}
+\caption{Existing picture from the repository (doc/repport/diagrams).}\label{fig:o44-2}
 \end{figure}
 
 \subsection*{Model}
-Idea 46's CE selector, trained on this flow's training fold (fewer views, since a calibration fold is cut from them). Training time: \notrecorded.
+Idea \idearef{46}'s CE selector, trained on this flow's training fold (fewer views, since a calibration fold is cut from them). Training time: \notrecorded.
+\Cref{fig:o44-3} shows the training path.
 \begin{figure}[H]\centering
 \begin{tikzpicture}[node distance=4mm and 5mm]
   \node[nosp/data, text width=2.7cm] (n0) {training views};
@@ -33,10 +36,11 @@ Idea 46's CE selector, trained on this flow's training fold (fewer views, since 
   \draw[nosp/arrow] (n1) -- (n2);
   \draw[nosp/arrow] (n2) -- (n3);
 \end{tikzpicture}
-\caption{Training of \texttt{44\_per\_view\_selection\_top\_k\_rerank} (schematic).}
+\caption{Training of \texttt{44\_per\_view\_selection\_top\_k\_rerank} (schematic).}\label{fig:o44-3}
 \end{figure}
 
 \subsection*{Test gate}
+\Cref{fig:o44-4} shows the gate.
 \begin{figure}[H]\centering
 \begin{tikzpicture}[node distance=4mm and 5mm]
   \node[nosp/data, text width=2.6cm] (arm) {global best, top-1 selector, charged oracle rerank};
@@ -47,12 +51,14 @@ Idea 46's CE selector, trained on this flow's training fold (fewer views, since 
   \draw[nosp/arrow] (gate) -- (fail) node[midway, below, font=\scriptsize] {no};
   \draw[nosp/arrow, dashed] (gate) -- (next) node[midway, above, font=\scriptsize] {yes};
 \end{tikzpicture}
-\caption{Gate of \texttt{44\_per\_view\_selection\_top\_k\_rerank} (schematic).}
+\caption{Gate of \texttt{44\_per\_view\_selection\_top\_k\_rerank} (schematic).}\label{fig:o44-4}
 \end{figure}
 For every seed and split: net rerank cost (estimate rays charged) divided by the global-best cost is at most 0.985, and net rerank cost divided by top-1 selector cost is at most 1.0. Pre-check: if a charged oracle rerank cannot reach 0.985, the flow ends FAIL.
 
 \subsection*{Results against the baselines}
+\Cref{tab:o44-5} lists the results against the baselines.
 \begin{table}[H]\centering\small
+\caption{Results against the baselines (numbers from the verdict file unless marked otherwise).}\label{tab:o44-5}
 \begin{tabularx}{\linewidth}{@{}p{3.1cm}p{2.6cm}p{2.9cm}p{2.5cm}X@{}}\toprule
 \textbf{Arm} & \textbf{Scope} & \textbf{Training} & \textbf{Inference} & \textbf{Result} \\\midrule
 Global best structure & held-out & none & none & baseline \\
@@ -60,11 +66,10 @@ Charged oracle, best pick & interleaved, seed 1337 & none & none & 0.944 of glob
 Charged oracle, best pick & cap views, seed 1337 & none & none & 1.007 of global best (fails 0.985) \\
 Charged oracle, rerank every view, k = 2 & interleaved, seed 1337 & none & none & 1.067 of global best \\
 \bottomrule\end{tabularx}
-\caption{Results against the baselines (numbers from the verdict file unless marked otherwise).}
 \end{table}
 
 \subsection*{Limits and disclaimer}
-The pre-check failed on the cap views: even a perfect pick, with its estimate rays charged, cost 0.7 \% more than the global best there. On interleaved views it reached 0.944, so the failure is on unseen directions. The verdict file records a 5.7 \% oracle gain. The catalog abstract gives about 4.4 \% for the bunny, while the owner's record for idea 65 (line 441) cites 5.7 \% for idea 14. 5.7 \% is used here.
+The pre-check failed on the cap views: even a perfect pick, with its estimate rays charged, cost 0.7 \% more than the global best there. On interleaved views it reached 0.944, so the failure is on unseen directions. The verdict file records a 5.7 \% oracle gain. The catalog abstract gives about 4.4 \% for the bunny \citep{turk1994zippered}, while my record for idea \idearef{65} (line 441) cites 5.7 \% for idea \idearef{14}. 5.7 \% is used here.
 
 \subsection*{Cost}
 Only the pre-check ran, so no model was trained and no measured run was timed past it. Time to run: \notrecorded.

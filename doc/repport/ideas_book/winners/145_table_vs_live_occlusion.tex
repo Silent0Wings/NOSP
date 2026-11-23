@@ -6,6 +6,7 @@
 
 \paragraph{Ancestry.} Main line, from the root: 57 (bucket table vs sah) $\to$ 73 (direction distance table) $\to$ 132 (bucket answer table) $\to$ this idea. Also builds on: 96 (occlusion size tiers all meshes), 100 (occlusion node pruning). \textit{(from \texttt{doc/ideas/lineage.json})}
 
+\Cref{fig:poster-145} gives the idea at a glance.
 \winnerposter{id=145, title={table against live occlusion},
   baseline={live GPU occlusion culling,one query per group,draw the visible},
   solution={camera pose,bucket lookup (55 ns),kept groups,one multi-draw},
@@ -16,25 +17,26 @@
   goal={replace the live GPU queries with a lookup},
   render=145, renderlabel={the app, one mesh, debug view: magenta ghosts: the groups the table skips; yellow glyph: the camera's cell and distance band (the table row)}}
 
-\starsummary{Live GPU occlusion culling asks the GPU every frame which groups are hidden. Idea 132 had built a bucket table of hidden groups, but it had not been compared with live culling on a whole frame.}{Make the whole frame cheaper than the live culls on every size tier, with back-face culling on both sides and the A/A control within 0.25 \% of 1.}{For each of 288 camera buckets the table keeps the groups some training view keeps. Each frame a lookup of about 55 ns finds the bucket and the kept groups are drawn as merged ranges in one multi-draw call.}{On 9 meshes, 3 seeds, the table is about 99 \% faster than live culling and clearly faster than the whole mesh on every size tier; the live culler is a weak baseline, so the whole-mesh chart is the honest one (it misses 0 to 1.3 visible groups per view).}
+\starsummary{Live GPU occlusion culling asks the GPU every frame which groups are hidden. Idea \idearef{132} had built a bucket table of hidden groups, but it had not been compared with live culling on a whole frame.}{Make the whole frame cheaper than the live culls on every size tier, with back-face culling on both sides and the A/A control within 0.25 \% of 1.}{For each of 288 camera buckets the table keeps the groups some training view keeps. Each frame a lookup of about 55 ns finds the bucket and the kept groups are drawn as merged ranges in one multi-draw call.}{On 9 meshes, 3 seeds, the table is about 99 \% faster than live culling and clearly faster than the whole mesh on every size tier; the live culler is a weak baseline, so the whole-mesh chart is the honest one (it misses 0 to 1.3 visible groups per view).}
 
 \begin{winnercard}
   \cardrow{Objective}{Whole-frame cost per view of the table against live GPU occlusion culling. Lower is better.}
   \cardrow{Task}{Input: the camera pose. Output: the merged index ranges of the groups to draw this frame.}
-  \cardrow{Success criterion}{Per tier: median over meshes of table / live $<1$ and the upper end of its 95 \% bootstrap CI $<1$; A/A control within 0.25 \% of 1.}
+  \cardrow{Success criterion}{Per tier: median over meshes of table / live $<1$ and the upper end of its 95 \% bootstrap CI \citep{efron1993bootstrap} $<1$; A/A control within 0.25 \% of 1.}
   \cardrow{Intended use}{One static mesh drawn on its own, as an alternative to live occlusion queries.}
   \cardrow{Out of scope}{Scenes with several objects occluding each other; depth-pyramid culling (box queries were used); holes as a criterion (reported only).}
   \cardrow{Baseline}{Live GPU occlusion culling (one query per group or per 16 groups, the faster per mesh). The whole mesh with back-face culling is reported beside it.}
   \cardrow{Comparison protocol}{9 meshes, 108 far cap views per mesh, 3 seeds, same rounds, back-face culling on both sides; statistic: median over meshes with 95 \% bootstrap CI; one laptop, RTX 3080.}
-  \cardrow{Trained where}{Nothing is trained for 145. The table reads masks from idea 100's network, trained earlier on the CPU (torch 2.8.0+cpu in idea 100's state.json).}
+  \cardrow{Trained where}{Nothing is trained for 145. The table reads masks from idea \idearef{100}'s network, trained earlier on the CPU (torch 2.8.0+cpu in idea \idearef{100}'s state.json).}
   \cardrow{Inferred where}{No network at run time. A table lookup (about 55 ns) on the CPU and one GPU multi-draw per frame, every frame, inside the gated frame cost.}
-  \cardrow{Train--run mismatch}{None by design: the table's rows are fitted on each bucket's training views only, and every gated view is an unseen direction (y $>$ 0.7) (idea 132's README).}
+  \cardrow{Train--run mismatch}{None by design: the table's rows are fitted on each bucket's training views only, and every gated view is an unseen direction (y $>$ 0.7) (idea \idearef{132}'s README).}
   \cardrow{Ablation evidence}{Whole mesh with back-face culling only: 98.7 to 98.8 \% faster than live. Every-frame network (reported): 91.5 to 92.7 \% faster than live, but about 3 to 13 times the whole mesh's cost.}
   \cardrow{Reproduce}{\texttt{playground\textbackslash 145\_table\_vs\_live\_occlusion\textbackslash cpp\textbackslash build\_tool.bat}, then \texttt{playground\textbackslash run\_measured.bat playground\textbackslash 145\_table\_vs\_live\_occlusion} (full run); setup and all steps in \texttt{doc/ideas/RUNBOOK.md}.}
 \end{winnercard}
 
 \subsection*{Mechanism}
 The table stores, for each of 288 camera buckets, the mesh groups that some training view keeps. Each frame the camera's bucket is found by a lookup of about 55 ns. The kept groups are drawn as merged index ranges of one resident buffer, in one multi-draw call. The live arm instead asks the GPU, every frame, which groups are hidden, and draws only the others.
+\Cref{fig:w145-1} shows the run-time steps.
 \begin{figure}[H]\centering
 \begin{tikzpicture}[node distance=5mm and 6mm]
   \node[nosp/data, text width=2.4cm] (cam) {camera pose};
@@ -45,10 +47,11 @@ The table stores, for each of 288 camera buckets, the mesh groups that some trai
   \draw[nosp/arrow] (cam) -- (look); \draw[nosp/arrow] (look) -- (rng);
   \draw[nosp/arrow] (rng) -- (draw); \draw[nosp/arrow] (draw) -- (img);
 \end{tikzpicture}
-\caption{145 table arm at run time. No network runs and nothing is read back from the GPU.}
+\caption{145 table arm at run time. No network runs and nothing is read back from the GPU.}\label{fig:w145-1}
 \end{figure}
 
 \subsection*{Visual}
+\Cref{fig:w145-2} is a schematic.
 \begin{figure}[H]\centering
 \begin{tikzpicture}[scale=.5]
   \foreach \i in {0,...,11}{
@@ -59,11 +62,12 @@ The table stores, for each of 288 camera buckets, the mesh groups that some trai
   \draw[nosp/data, thick] (0,1.6) -- ++(0,.4) -- ++(12,0) -- ++(0,-.4);
   \node[font=\scriptsize, nospData] at (6,2.4) {table strip: one multi-draw of the green ranges};
 \end{tikzpicture}
-\caption{Schematic: groups of a mesh in one buffer. Green groups are kept by the table for the camera's bucket; grey groups are not drawn.}
+\caption{Schematic: groups of a mesh in one buffer. Green groups are kept by the table for the camera's bucket; grey groups are not drawn.}\label{fig:w145-2}
 \end{figure}
 
 \subsection*{Model}
-No model is trained in this idea. The table is idea 132's bucket table: 288 buckets (direction by distance band, from idea 73's rule). Each bucket keeps a group if any of its training views keeps it (``any-view-keeps''). Those masks come from idea 100's network, which was trained earlier and is read here, not re-run. Empty buckets take the nearest filled bucket of the same band; otherwise a constant answer. Holes (visible groups the table removes) are reported only.
+No model is trained in this idea. The table is idea \idearef{132}'s bucket table: 288 buckets (direction by distance band, from idea \idearef{73}'s rule). Each bucket keeps a group if any of its training views keeps it (``any-view-keeps''). Those masks come from idea \idearef{100}'s network, which was trained earlier and is read here, not re-run. Empty buckets take the nearest filled bucket of the same band; otherwise a constant answer. Holes (visible groups the table removes) are reported only.
+\Cref{fig:w145-3} shows the table path.
 \begin{figure}[H]\centering
 \begin{tikzpicture}[node distance=5mm and 6mm]
   \node[nosp/model, text width=2.4cm] (n) {idea 100 network: keep mask per view (earlier run)};
@@ -72,10 +76,11 @@ No model is trained in this idea. The table is idea 132's bucket table: 288 buck
   \node[nosp/cpu, text width=2.4cm, right=of f] (r) {runtime lookup, no model};
   \draw[nosp/arrow] (n) -- (b); \draw[nosp/arrow] (b) -- (f); \draw[nosp/arrow] (f) -- (r);
 \end{tikzpicture}
-\caption{145 table path: built from an earlier network's masks; at run time it is a lookup only.}
+\caption{145 table path: built from an earlier network's masks; at run time it is a lookup only.}\label{fig:w145-3}
 \end{figure}
 
 \subsection*{Test gate}
+\Cref{fig:w145-4} shows the gate.
 \begin{figure}[H]\centering
 \begin{tikzpicture}[node distance=5mm and 6mm]
   \node[nosp/data, text width=2.8cm] (arms) {arms: table; live culls (one query per group or per 16 groups, the faster one per mesh); whole mesh};
@@ -86,40 +91,43 @@ No model is trained in this idea. The table is idea 132's bucket table: 288 buck
   \draw[nosp/arrow] (arms) -- (runs); \draw[nosp/arrow] (runs) -- (crit);
   \draw[nosp/arrow] (crit) -- (pass); \draw[nosp/arrow] (crit) -- (fail);
 \end{tikzpicture}
-\caption{145 gate. The A/A control (the whole mesh drawn from two uploads) must be within 0.25 \% of 1.}
+\caption{145 gate. The A/A control (the whole mesh drawn from two uploads) must be within 0.25 \% of 1.}\label{fig:w145-4}
 \end{figure}
 Gate, as recorded: for every size tier (T100k, T250k, T500k), the median over meshes of the table's whole frame cost divided by the live culls' cost is below 1, and the upper end of its 95 \% bootstrap interval is below 1.
 
 \subsection*{Results against the baselines}
-\begin{nospchart}[nosp gain, height=3.2cm, xmin=0]{\% faster than the whole mesh (right) or slower (left)}{T100k,T250k,T500k}{The table against the whole mesh with back-face culling, 9 meshes, 3 seeds: the honest figure.}
+\Cref{fig:w145-c1} charts the recorded results.
+\begin{nospchart}[nosp gain, height=3.2cm, xmin=0]{\% faster than the whole mesh (right) or slower (left)}{T100k,T250k,T500k}{The table against the whole mesh with back-face culling, 9 meshes, 3 seeds: the honest figure.\label{fig:w145-c1}}
   \addplot[nosp better] coordinates {(17.9,T100k) (15.5,T250k) (28.6,T500k)};
 \end{nospchart}
-\begin{nospchart}[nosp gain, height=3.2cm, xmin=0]{\% faster than live GPU occlusion culling}{T100k,T250k,T500k}{The table against live culling, the baseline of the gate; the live culler is weak, so every tier is near 99 \%.}
+\Cref{fig:w145-c2} charts the recorded results.
+\begin{nospchart}[nosp gain, height=3.2cm, xmin=0]{\% faster than live GPU occlusion culling}{T100k,T250k,T500k}{The table against live culling, the baseline of the gate; the live culler is weak, so every tier is near 99 \%.\label{fig:w145-c2}}
   \addplot[nosp better] coordinates {(98.9,T100k) (99.0,T250k) (99.0,T500k)};
 \end{nospchart}
+\Cref{tab:w145-5} lists the arms and their numbers.
 \begin{table}[H]\centering\small
-\begin{tabularx}{\linewidth}{@{}lXlXX@{}}\toprule
+\caption{145 against its baselines. Percentages are of frame time; ``faster by 99 \%'' is recorded as a ratio of 0.0105 to 0.0097 of live cost.}\label{tab:w145-5}
+\begin{tabularx}{\linewidth}{@{}Q@{}}\toprule
 Arm & Meshes & Training & Inference & Result \\\midrule
 Live GPU occlusion culling (baseline) & 9 & none & none & reference \\
 Whole mesh, back-face culling only & 9 & none & none & 98.7 to 98.8 \% faster than live \\
-Table, T100k (gated) & 9 & none (lookup from idea 100 masks) & lookup about 55 ns & 98.9 \% faster than live; 17.9 \% faster than whole mesh (CI upper: 0.826 of whole) \\
+Table, T100k (gated) & 9 & none (lookup from idea \idearef{100} masks) & lookup about 55 ns & 98.9 \% faster than live; 17.9 \% faster than whole mesh (CI upper: 0.826 of whole) \\
 Table, T250k (gated) & 9 & as above & as above & 99.0 \% faster than live; 15.5 \% faster than whole mesh \\
 Table, T500k (gated) & 9 & as above & as above & 99.0 \% faster than live; 28.6 \% faster than whole mesh (CI upper: 0.721 of whole) \\
-Every-frame network (reported) & 9 & idea 100 network & every frame & 91.5 to 92.7 \% faster than live, but about 3 to 13 times the whole mesh's cost \\
+Every-frame network (reported) & 9 & idea \idearef{100} network & every frame & 91.5 to 92.7 \% faster than live, but about 3 to 13 times the whole mesh's cost \\
 A/A control (whole mesh, twice) & 9 & none & none & ratio 0.9998 to 1.0001 \\
 \bottomrule\end{tabularx}
-\caption{145 against its baselines. Percentages are of frame time; ``faster by 99 \%'' is recorded as a ratio of 0.0105 to 0.0097 of live cost.}
 \end{table}
 
 \nospspec{CI upper ends against live (gate: below 1)}{T100k/0.0111, T250k/0.0107, T500k/0.0103}
 
 \subsection*{Limits and disclaimer}
 \begin{itemize}[nosep]
-  \item Holes: the table misses a few visible groups per view (card below). The owner accepted them (decisions item 104); holes are not a pass or fail criterion (item 113).
+  \item Holes: the table misses a few visible groups per view (card below). I accepted them (decisions item 104); holes are not a pass or fail criterion (item 113).
   \item The live culler is a weak baseline: the whole mesh with back-face culling alone is also about 99 \% faster than it. The honest number is the table against the whole mesh: 15.5 to 28.6 \% faster.
   \item One isolated mesh per view, box occlusion queries (not a depth pyramid), one laptop with an RTX 3080.
   \item The every-frame network is slower than the whole mesh; only the table wins.
-  \item Integrity was marked BROKEN at graduation: no model hash was recorded with the predictions. The owner overrode it as a bookkeeping gap (decisions items 115 and 116).
+  \item Integrity was marked BROKEN at graduation: no model hash was recorded with the predictions. I overrode it as a bookkeeping gap (decisions items 115 and 116).
 \end{itemize}
 
 
@@ -135,8 +143,8 @@ A/A control (whole mesh, twice) & 9 & none & none & ratio 0.9998 to 1.0001 \\
 
 \subsection*{Sources}
 \begin{itemize}[nosep]
-  \src{winning_ideas/145_table_vs_live_occlusion/GRADUATION.md}{verdict PASS 3/3 on 2026-11-17; ratios and CI upper per tier; holes 0 to 1.3; integrity BROKEN and owner override; gate text}
+  \src{winning_ideas/145_table_vs_live_occlusion/GRADUATION.md}{verdict PASS 3/3 on 2026-11-17; ratios and CI upper per tier; holes 0 to 1.3; integrity BROKEN and my override; gate text}
   \src{winning_ideas/145_table_vs_live_occlusion/README.md}{frame rule max(GPU, CPU) per draw; live arms; the table arm; lookup about 55 ns; reused code}
   \src{playground/132_bucket_answer_table/README.md}{288 buckets; any-view-keeps; nearest-bucket fill; constant answer for empty buckets}
-  \src{.ignore/owner_decisions.md}{items 88, 89 (owner goal and choices), 90 (result), 91 (reading: 17.9 / 15.5 / 28.6 \%, live 98.9 / 99.0 / 99.0 \% faster, every-frame network), 104 (holes accepted), 113, 115, 116}
+  \src{.ignore/owner_decisions.md}{items 88, 89 (my goal and choices), 90 (result), 91 (reading: 17.9 / 15.5 / 28.6 \%, live 98.9 / 99.0 / 99.0 \% faster, every-frame network), 104 (holes accepted), 113, 115, 116}
 \end{itemize}

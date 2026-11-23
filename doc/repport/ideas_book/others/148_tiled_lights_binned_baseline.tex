@@ -2,6 +2,7 @@
 
 \subsection*{Mechanism}
 A binned build (boundary planes and bit sets) is timed first, to see the room it leaves. A conservative pose table, with its whole cost counted, is then gated against that build.
+\Cref{fig:o148-1} shows the run-time flow.
 \begin{figure}[H]\centering
 \begin{tikzpicture}[node distance=4mm and 5mm]
   \node[nosp/data, text width=2.9cm] (m0) {camera pose};
@@ -12,10 +13,11 @@ A binned build (boundary planes and bit sets) is timed first, to see the room it
   \draw[nosp/arrow] (m1) -- (m2);
   \draw[nosp/arrow] (m2) -- (m3);
 \end{tikzpicture}
-\caption{\texttt{148\_tiled\_lights\_binned\_baseline} at run time (steps, not a measured timeline).}
+\caption{\texttt{148\_tiled\_lights\_binned\_baseline} at run time (steps, not a measured timeline).}\label{fig:o148-1}
 \end{figure}
 
 \subsection*{Visual}
+\Cref{fig:o148-2} shows how the answer is chosen.
 \begin{figure}[H]\centering
 \begin{tikzpicture}[node distance=4mm and 5mm]
   \node[nosp/data, text width=2.9cm] (s0) {camera pose};
@@ -24,13 +26,14 @@ A binned build (boundary planes and bit sets) is timed first, to see the room it
   \draw[nosp/arrow] (s0) -- (s1);
   \draw[nosp/arrow] (s1) -- (s2);
 \end{tikzpicture}
-\caption{Schematic: how \texttt{148\_tiled\_lights\_binned\_baseline} picks its answer. No picture of this idea exists in the repository.}
+\caption{Schematic: how \texttt{148\_tiled\_lights\_binned\_baseline} picks its answer. No picture of this idea exists in the repository.}\label{fig:o148-2}
 \end{figure}
 
 \subsection*{Model}
 No neural network is named in the record. The table holds light lists per camera pose; it is about 200 MB per mesh (an estimate in the record). The second arm is FP32 AVX2 only.
 
 \subsection*{Test gate}
+\Cref{fig:o148-3} shows the test gate.
 \begin{figure}[H]\centering
 \begin{tikzpicture}[node distance=5mm and 5mm]
   \node[nosp/data, text width=2.9cm] (a) {brute-force build (baseline); binned build (baseline); pose table arm};
@@ -41,13 +44,15 @@ No neural network is named in the record. The table holds light lists per camera
   \draw[nosp/arrow] (a) -- (r); \draw[nosp/arrow] (r) -- (c);
   \draw[nosp/arrow] (c) -- (p); \draw[nosp/arrow] (c) -- (f);
 \end{tikzpicture}
-\caption{\texttt{148\string_tiled\string_lights\string_binned\string_baseline} test gate, as recorded.}
+\caption{\texttt{148\string_tiled\string_lights\string_binned\string_baseline} test gate, as recorded.}\label{fig:o148-3}
 \end{figure}
-Gate as confirmed by the owner (item 122 f): the table must serve at least half of the held-out views, and the whole cost must be below the binned build.
+Gate as I confirmed it (item 122 f): the table must serve at least half of the held-out views, and the whole cost must be below the binned build.
 
 \subsection*{Results against the baselines}
+\Cref{tab:o148-4} lists the arms and their results.
 \begin{table}[H]\centering\small
-\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{3.3cm}>{\raggedright\arraybackslash}p{2.7cm}>{\raggedright\arraybackslash}p{2.6cm}>{\raggedright\arraybackslash}p{2.5cm}>{\raggedright\arraybackslash}X@{}}
+\caption{\texttt{148\_tiled\_lights\_binned\_baseline} against its baselines.}\label{tab:o148-4}
+\begin{tabularx}{\linewidth}{@{}Q@{}}
 \toprule
 Arm & Meshes & Training & Inference & Result \\
 \midrule
@@ -56,14 +61,13 @@ Pose table arm, T100k & held-out views & table & lookup & serves 33.02 \% of vie
 A/A control & all tiers & none & none & ratio 1.0002 to 1.0004; half-width 0.0011 to 0.0013 \\
 \bottomrule
 \end{tabularx}
-\caption{\texttt{148\_tiled\_lights\_binned\_baseline} against its baselines.}
 \end{table}
 
 \subsection*{Limits and disclaimer}
 \begin{itemize}[nosep]
   \item Blocked by its own guard: the table does not cover the views (33 \% against 50 \% needed).
   \item Fail class: model (catalog). The table, not the timing, is the limit.
-  \item The owner ordered a pre-check of a wider table; if it cannot cover most views in 512 MB, a variant with a GPU network on a miss was to be built (item 138 e). Idea 153 was then rested.
+  \item I ordered a pre-check of a wider table; if it cannot cover most views in 512 MB, a variant with a GPU network on a miss was to be built (item 138 e). Idea \idearef{153} was then rested.
 \end{itemize}
 
 \subsection*{Cost}

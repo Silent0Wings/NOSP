@@ -6,6 +6,7 @@
 
 \paragraph{Ancestry.} Main line, from the root: 79 (view culled imposter buckets) $\to$ 100 (occlusion node pruning) $\to$ 123 (occlusion gpu driven culling) $\to$ this idea. Parents (it merges several lines): 123 (occlusion gpu driven culling), \textbf{125} (occlusion live cache rebuilt, \textbf{winner}), \textbf{145} (table vs live occlusion, \textbf{winner}); the line above follows the first. \textit{(from \texttt{doc/ideas/lineage.json})}
 
+\Cref{fig:poster-149} summarises the idea at a glance.
 \winnerposter{id=149, title={gpu-resident visibility with a network and a cache},
   baseline={live GPU culls,indirect multi-draw},
   solution={camera pose,cell lookup,stored list or network,indirect draw},
@@ -17,18 +18,18 @@
   goal={decide visible parts on the GPU and beat live culls and whole mesh},
   render=149, renderlabel={the app, one mesh, debug view: green: the picture came from the cache, orange: the network ran; dots and cone: the cache's stored eyes}}
 
-\starsummary{Live GPU culls (frustum, back-face, depth pyramid) cost more than just drawing the whole mesh on every size tier in the first 80-second pre-check; only a stored visible list beat the whole mesh. Ideas 125 and 145 won by caching a network's answers, but not with everything kept on the GPU.}{Make the whole frame time, host decision included, lower than both the live GPU culls and the whole-mesh draw on every tier, with the upper end of the 95 \% CI below 1 against each. The best of four variants is judged per tier.}{A small network runs in a GPU compute shader and its answer stays on the GPU, feeding an indirect draw. The host only does a zone test and cell lookup. The best variant, V3, keeps a table of answers and calls the network only on a table miss.}{V3 is faster than both the live culls and the whole mesh on all three tiers, most on the largest mesh, but only for a slow camera: above a small speed it is slower than the whole mesh (charts in the results).}
+\starsummary{Live GPU culls (frustum, back-face, depth pyramid) cost more than just drawing the whole mesh on every size tier in the first 80-second pre-check; only a stored visible list beat the whole mesh. Ideas \idearef{125} and \idearef{145} won by caching a network's answers, but not with everything kept on the GPU.}{Make the whole frame time, host decision included, lower than both the live GPU culls and the whole-mesh draw on every tier, with the upper end of the 95 \% CI below 1 against each. The best of four variants is judged per tier.}{A small network runs in a GPU compute shader and its answer stays on the GPU, feeding an indirect draw. The host only does a zone test and cell lookup. The best variant, V3, keeps a table of answers and calls the network only on a table miss.}{V3 is faster than both the live culls and the whole mesh on all three tiers, most on the largest mesh, but only for a slow camera: above a small speed it is slower than the whole mesh (charts in the results).}
 
 \begin{winnercard}
-  \cardrow{Objective}{Whole frame time per view: the longer of GPU time and host submit time, plus the host decision time (rule of idea 145). Lower is better.}
+  \cardrow{Objective}{Whole frame time per view: the longer of GPU time and host submit time, plus the host decision time (rule of idea \idearef{145}). Lower is better.}
   \cardrow{Task}{Input: the camera pose and one mesh split into parts. Output: the list of parts to draw, kept on the GPU for one indirect draw.}
-  \cardrow{Success criterion}{Per tier, the best variant's median ratio and the upper end of its 95 \% bootstrap CI are below 1 against the live culls and against the whole mesh; A/A control within 0.25 \% of 1 (CI half-width at most 0.5 \%), else INCOMPLETE.}
+  \cardrow{Success criterion}{Per tier, the best variant's median ratio and the upper end of its 95 \% bootstrap CI\citep{efron1993bootstrap} are below 1 against the live culls and against the whole mesh; A/A control within 0.25 \% of 1 (CI half-width at most 0.5 \%), else INCOMPLETE.}
   \cardrow{Intended use}{One large static mesh seen from far views by a slow camera.}
-  \cardrow{Out of scope}{A fast camera (idea 163: V3 loses above about 0.3, 0.7 and 1.8 degrees per frame); moving or deforming meshes; V1, V2 and V4 as winners (they are reported, not the verdict).}
+  \cardrow{Out of scope}{A fast camera (idea \idearef{163}: V3 loses above about 0.3, 0.7 and 1.8 degrees per frame); moving or deforming meshes; V1, V2 and V4 as winners (they are reported, not the verdict).}
   \cardrow{Baseline}{Two baselines: the three live GPU culls (frustum, back-face, depth pyramid, one indirect multi-draw) and the whole mesh in one draw. A/A control: the live culls run twice.}
-  \cardrow{Comparison protocol}{9 merged meshes (idea 96), 108 far views per mesh walked as camera paths, 3 seeds, worst seed, 10000 bootstrap resamples, middle timing setting (256 frames per sample); one laptop, RTX 3080 Laptop GPU; the graduation run of 2026-11-19 was on a quiet machine.}
+  \cardrow{Comparison protocol}{9 merged meshes (idea \idearef{96}), 108 far views per mesh walked as camera paths, 3 seeds, worst seed, 10000 bootstrap resamples, middle timing setting (256 frames per sample); one laptop, RTX 3080 Laptop GPU; the graduation run of 2026-11-19 was on a quiet machine.}
   \cardrow{Trained where}{One small network per mesh and seed, on 1024 random training poses per seed, 12 epochs. Device: the GPU, as the README says (training and labels on the GPU).}
-  \cardrow{Inferred where}{V3: the host zone test and cell lookup run on the CPU every frame. The network runs only on a table miss, as an FP32 compute shader on the GPU with weights in a GPU buffer; no ONNX Runtime. All of it is inside the gated frame time.}
+  \cardrow{Inferred where}{V3: the host zone test and cell lookup run on the CPU every frame. The network runs only on a table miss, as an FP32 compute shader on the GPU with weights in a GPU buffer; no ONNX Runtime\citep{onnxruntime}. All of it is inside the gated frame time.}
   \cardrow{Train--run mismatch}{The hide cut is set on training poses (at most 1 \% of visible part-views wrongly hidden there); the gate uses held-out far views, where about 1 \% of visible parts are wrongly hidden (reported only).}
   \cardrow{Ablation evidence}{Four variants compared in the same run: V3 is best at every size. V2 is 15.8 / 29.9 / 44.8 \% faster than the whole mesh; V1 and V4 beat the live culls but are slower than the whole mesh. No other ablation recorded.}
   \cardrow{Reproduce}{\texttt{playground\textbackslash 149\_gpu\_resident\_visibility\textbackslash cpp\textbackslash build\_tool.bat}, then \texttt{playground\textbackslash run\_measured.bat playground\textbackslash 149\_gpu\_resident\_visibility} (full run); setup and all steps in \texttt{doc/ideas/RUNBOOK.md}.}
@@ -36,6 +37,7 @@
 
 \subsection*{Mechanism}
 The camera's position is checked on the host (zone test and cell lookup, counted in the frame time). The GPU then either reuses a stored visible list or runs the network in a compute shader to decide which parts to draw. The answer stays on the GPU and feeds an indirect draw. Nothing is read back during timing. The winning variant, V3, uses a table filled by the network on a miss.
+\Cref{fig:w149-1} shows how it runs.
 \begin{figure}[H]\centering
 \begin{tikzpicture}[node distance=5mm and 6mm]
   \node[nosp/data, text width=2.2cm] (cam) {camera pose};
@@ -46,10 +48,11 @@ The camera's position is checked on the host (zone test and cell lookup, counted
   \draw[nosp/arrow] (cam) -- (host); \draw[nosp/arrow] (host) -- (net);
   \draw[nosp/arrow] (net) -- (draw); \draw[nosp/arrow] (draw) -- (img);
 \end{tikzpicture}
-\caption{149 at run time (V3 shown). The network runs only on a table miss.}
+\caption{149 at run time (V3 shown). The network runs only on a table miss.}\label{fig:w149-1}
 \end{figure}
 
 \subsection*{Visual}
+\Cref{fig:w149-2} sketches the idea.
 \begin{figure}[H]\centering
 \begin{tikzpicture}[scale=.8]
   \draw[dashed, nospData, thick] (0,0) circle (1.3);
@@ -60,13 +63,14 @@ The camera's position is checked on the host (zone test and cell lookup, counted
   \node[nosp/pass, font=\scriptsize, anchor=west] at (3.0,-0.4) {V3: table, network on a miss};
   \node[nosp/box, font=\scriptsize, anchor=west] at (3.0,-1.2) {V4: exact frustum and back-face};
 \end{tikzpicture}
-\caption{Schematic: a camera path through a stored zone (dashed, blue) and the four variants. V3 (green) was best at every size.}
+\caption{Schematic: a camera path through a stored zone (dashed, blue) and the four variants. V3 (green) was best at every size.}\label{fig:w149-2}
 \end{figure}
 
 \subsection*{Model}
 One small network per mesh and seed, trained on the GPU. Inputs: 15 geometric values per camera and part (computed by the same code in the shader), plus a learned per-part embedding of 8 values. Hidden layers: 24 and 16 units. Output: one visible-or-hidden logit per part. Training settings are in the card below. A wrongly hidden part costs four times more. The hide cut is set after training so that at most 1 \% of visible part-views are wrongly hidden on the training poses. Run time: FP32 compute shader, weights in a GPU buffer; no ONNX Runtime call.
 
 \nospspec{Training settings}{random training poses per seed/1024 (96 in quick runs), pose seed/20261491, epochs/12 (20 in quick runs), poses per step/32, learning rate/0.003, held out/10 \%}
+\Cref{fig:w149-3} shows the training path.
 \begin{figure}[H]\centering
 \begin{tikzpicture}[node distance=5mm and 6mm]
   \node[nosp/data, text width=2.4cm] (p) {1024 training poses, labels from the tool's part ids};
@@ -75,10 +79,11 @@ One small network per mesh and seed, trained on the GPU. Inputs: 15 geometric va
   \node[nosp/gpu, text width=2.4cm, right=of c] (e) {weights to a GPU buffer (FP32)};
   \draw[nosp/arrow] (p) -- (t); \draw[nosp/arrow] (t) -- (c); \draw[nosp/arrow] (c) -- (e);
 \end{tikzpicture}
-\caption{149 training path. Training, labels and the guard's inference all run on the GPU.}
+\caption{149 training path. Training, labels and the guard's inference all run on the GPU.}\label{fig:w149-3}
 \end{figure}
 
 \subsection*{Test gate}
+\Cref{fig:w149-4} shows the test gate.
 \begin{figure}[H]\centering
 \begin{tikzpicture}[node distance=5mm and 6mm]
   \node[nosp/data, text width=2.8cm] (arms) {arms: V1, V2, V3, V4; live GPU culls; whole mesh; A/A control};
@@ -89,26 +94,32 @@ One small network per mesh and seed, trained on the GPU. Inputs: 15 geometric va
   \draw[nosp/arrow] (arms) -- (runs); \draw[nosp/arrow] (runs) -- (crit);
   \draw[nosp/arrow] (crit) -- (pass); \draw[nosp/arrow] (crit) -- (fail);
 \end{tikzpicture}
-\caption{149 gate. The best of four is chosen on the same data it is judged on; the other three are reported beside it. Holes are reported, not gated.}
+\caption{149 gate. The best of four is chosen on the same data it is judged on; the other three are reported beside it. Holes are reported, not gated.}\label{fig:w149-4}
 \end{figure}
-Gate, as declared by the owner on 2026-11-18: the verdict is on the best of V1 to V4 per tier (the lowest worst-seed median ratio against the live culls). Its whole frame time, with every cost counted (host decision included), must be below both the three live GPU culls and the whole-mesh draw, with the CI upper end below 1 against each.
+Gate, as I declared on 2026-11-18: the verdict is on the best of V1 to V4 per tier (the lowest worst-seed median ratio against the live culls). Its whole frame time, with every cost counted (host decision included), must be below both the three live GPU culls and the whole-mesh draw, with the CI upper end below 1 against each.
 
 \subsection*{Results against the baselines}
-\begin{nospchart}[nosp gain, xmin=0, height=3.2cm]{\% faster than the live GPU culls}{T100k,T250k,T500k}{V3 against the live culls (baseline), 9 meshes, 108 views, worst of 3 seeds.}
+\Cref{fig:w149-c1} plots one result.
+\begin{nospchart}[nosp gain, xmin=0, height=3.2cm]{\% faster than the live GPU culls}{T100k,T250k,T500k}{V3 against the live culls (baseline), 9 meshes, 108 views, worst of 3 seeds.\label{fig:w149-c1}}
   \addplot[nosp better] coordinates {(82.9,T100k) (68.7,T250k) (67.3,T500k)};
 \end{nospchart}
-\begin{nospchart}[nosp gain, xmin=0, height=5.9cm]{\% faster than the whole mesh}{V3 T100k,V3 T250k,V3 T500k,V2 T100k,V2 T250k,V2 T500k}{V3 (green, gated) and V2 (grey, reported) against the whole mesh. V1 and V4 are slower than the whole mesh and are not drawn.}
+\Cref{fig:w149-c2} plots one result.
+\begin{nospchart}[nosp gain, xmin=0, height=5.9cm]{\% faster than the whole mesh}{V3 T100k,V3 T250k,V3 T500k,V2 T100k,V2 T250k,V2 T500k}{V3 (green, gated) and V2 (yellow, reported) against the whole mesh. V1 and V4 are slower than the whole mesh and are not drawn.\label{fig:w149-c2}}
   \addplot[nosp better] coordinates {(36.5,V3 T100k) (37.2,V3 T250k) (51.8,V3 T500k)};
   \addplot[nosp reported] coordinates {(15.8,V2 T100k) (29.9,V2 T250k) (44.8,V2 T500k)};
 \end{nospchart}
-\begin{nospchart}[nosp gain, xmin=0, height=5.9cm]{\% faster than the whole mesh}{Decisions T100k,Decisions T250k,Decisions T500k,Graduation T100k,Graduation T250k,Graduation T500k}{V2 in the two records: the decisions file (used in the table) and the graduation record.}
+\Cref{fig:w149-c3} plots one result.
+\begin{nospchart}[nosp gain, xmin=0, height=5.9cm]{\% faster than the whole mesh}{Decisions T100k,Decisions T250k,Decisions T500k,Graduation T100k,Graduation T250k,Graduation T500k}{V2 in the two records: the decisions file (used in the table) and the graduation record.\label{fig:w149-c3}}
   \addplot[nosp reported] coordinates {(15.8,Decisions T100k) (29.9,Decisions T250k) (44.8,Decisions T500k) (15.5,Graduation T100k) (29.9,Graduation T250k) (45.0,Graduation T500k)};
 \end{nospchart}
-\begin{nospchart}[nosp base=3.2cm, xmin=0]{camera speed in degrees per frame above which V3 is slower than the whole mesh (idea 163)}{T100k,T250k,T500k}{The speed limit of V3: below it V3 wins, above it the whole mesh is faster.}
+\Cref{fig:w149-c4} plots one result.
+\begin{nospchart}[nosp base=3.2cm, xmin=0]{camera speed in degrees per frame above which V3 is slower than the whole mesh (idea 163)}{T100k,T250k,T500k}{The speed limit of V3: below it V3 wins, above it the whole mesh is faster.\label{fig:w149-c4}}
   \addplot[nosp neutral] coordinates {(0.3,T100k) (0.7,T250k) (1.8,T500k)};
 \end{nospchart}
+\Cref{tab:w149-5} lists the arms and the results.
 \begin{table}[H]\centering\small
-\begin{tabularx}{\linewidth}{@{}lXlXX@{}}\toprule
+\caption{149 against its baselines, middle timing setting (256 frames per sample). Percentages are of frame time.}\label{tab:w149-5}
+\begin{tabularx}{\linewidth}{@{}Q@{}}\toprule
 Arm & Meshes & Training & Inference & Result \\\midrule
 Live GPU culls: frustum, back-face, depth pyramid (baseline) & 9 & none & none & reference \\
 Whole mesh, one draw (baseline) & 9 & none & none & reference \\
@@ -118,9 +129,9 @@ V1 network every frame & 9 & as above & GPU, every frame & beats live culls; slo
 V4 exact frustum and back-face, network for occlusion & 9 & as above & GPU, on a miss & beats live culls; slower than whole mesh at every size \\
 A/A control (live culls, twice) & 9 & none & none & pooled ratio 0.9997 to 1.0003 \\
 \bottomrule\end{tabularx}
-\caption{149 against its baselines, middle timing setting (256 frames per sample). Percentages are of frame time.}
 \end{table}
-\begin{nospchart}[nosp gain, xmin=0, height=5.9cm]{\% faster than the whole mesh}{Middle T100k,Middle T250k,Middle T500k,Fast T100k,Fast T250k,Fast T500k}{V3 under the two timing settings: the middle setting (256 frames per sample, green) and the fast setting of 2026-11-18 (64 frames per sample, grey). They agree within about 1 \%.}
+\Cref{fig:w149-c5} plots one result.
+\begin{nospchart}[nosp gain, xmin=0, height=5.9cm]{\% faster than the whole mesh}{Middle T100k,Middle T250k,Middle T500k,Fast T100k,Fast T250k,Fast T500k}{V3 under the two timing settings: the middle setting (256 frames per sample, green) and the fast setting of 2026-11-18 (64 frames per sample, yellow). They agree within about 1 \%.\label{fig:w149-c5}}
   \addplot[nosp better] coordinates {(36.5,Middle T100k) (37.2,Middle T250k) (51.8,Middle T500k)};
   \addplot[nosp reported] coordinates {(36.8,Fast T100k) (37.1,Fast T250k) (51.6,Fast T500k)};
 \end{nospchart}
@@ -128,7 +139,7 @@ Holes: about 1 \% of visible parts (reported only).
 
 \subsection*{Limits and disclaimer}
 \begin{itemize}[nosep]
-  \item The gain holds for a slow camera only; idea 163 measured where V3 stops winning (speed chart in the results).
+  \item The gain holds for a slow camera only; idea \idearef{163} measured where V3 stops winning (speed chart in the results).
   \item The V2 figures differ slightly between the decisions file and the graduation record (chart in the results). The table uses the decisions file.
   \item The verdict is on the best of four, chosen on the same data. The other three are shown beside it, so the choice is visible.
   \item The 2026-11-18 middle-setting run was invalid (foreign load on the machine). Its output is kept; the record used for graduation is the later run on a quiet machine (see Cost), which gave the same numbers within about 1 \%.
@@ -145,7 +156,8 @@ Holes: about 1 \% of visible parts (reported only).
   \item Training time: on the RTX 3080 Laptop GPU (device cuda); counts and limits in the card and times in the chart below (state.json, stages.train; limits from config).
 \end{itemize}
 \nospspec{Training run}{networks/54, meshes/9, seeds/3, kinds/2, run-time limit per network/30 minutes, run-time limit in total/120 minutes}
-\begin{nospchart}[nosp base=3.4cm, xmin=0]{seconds}{Each network,All 54 networks,Training stage}{Training time on the GPU: the range of one network, the sum over the 54 networks, and the whole training stage.}
+\Cref{fig:w149-c6} plots the training time.
+\begin{nospchart}[nosp base=3.4cm, xmin=0]{seconds}{Each network,All 54 networks,Training stage}{Training time on the GPU: the range of one network, the sum over the 54 networks, and the whole training stage.\label{fig:w149-c6}}
   \nosprange{Each network}{1.0}{2.7}{nospPurple}
   \addplot[nosp neutral] coordinates {(77.5,All 54 networks) (81.0,Training stage)};
 \end{nospchart}

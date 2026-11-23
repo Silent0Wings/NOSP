@@ -1,7 +1,8 @@
 \ideaheader{176\string_ray\string_scene\string_shadow\string_count}{Idea 176: Shadow rays in the scene: a count}{\verdictRest}{culling}{measurement}{CPU}{none}{A count, without timing, of box tests for sun shadow rays through a two-level tree in the scene.}
 
 \subsection*{Mechanism}
-The tree winners 75 and 81 were never measured in the scene. Shadow rays are fired toward the three fixed suns of winner 169 through a two-level tree. The root-split rule is picked once per object for the sun direction. Only box tests are counted; nothing is timed or gated.
+The tree winners \idearef{75} and \idearef{81} were never measured in the scene. Shadow rays are fired toward the three fixed suns of winner \idearef{169} through a two-level tree. The root-split rule is picked once per object for the sun direction. Only box tests are counted; nothing is timed or gated.
+\Cref{fig:o176-1} shows the run-time path.
 \begin{figure}[H]\centering
 \begin{tikzpicture}[node distance=4mm and 5mm]
   \node[nosp/data, text width=2.9cm] (m0) {sun rays from object surfaces and ground (60 \% and 40 \%)};
@@ -12,10 +13,11 @@ The tree winners 75 and 81 were never measured in the scene. Shadow rays are fir
   \draw[nosp/arrow] (m1) -- (m2);
   \draw[nosp/arrow] (m2) -- (m3);
 \end{tikzpicture}
-\caption{\texttt{176\_ray\_scene\_shadow\_count} at run time (steps, not a measured timeline).}
+\caption{\texttt{176\_ray\_scene\_shadow\_count} at run time (steps, not a measured timeline).}\label{fig:o176-1}
 \end{figure}
 
 \subsection*{Visual}
+\Cref{fig:o176-2} shows the repository picture.
 \begin{figure}[H]\centering
 \begin{tikzpicture}[node distance=4mm and 5mm]
   \node[nosp/data, text width=2.9cm] (s0) {one view};
@@ -24,16 +26,17 @@ The tree winners 75 and 81 were never measured in the scene. Shadow rays are fir
   \draw[nosp/arrow] (s0) -- (s1);
   \draw[nosp/arrow] (s1) -- (s2);
 \end{tikzpicture}
-\caption{Schematic: how \texttt{176\_ray\_scene\_shadow\_count} picks its answer. No picture of this idea exists in the repository.}
+\caption{Schematic: how \texttt{176\_ray\_scene\_shadow\_count} picks its answer. No picture of this idea exists in the repository.}\label{fig:o176-2}
 \end{figure}
 
 \subsection*{Model}
 No model is trained.
 
 \subsection*{Test gate}
+\Cref{fig:o176-3} shows the gate.
 \begin{figure}[H]\centering
 \begin{tikzpicture}[node distance=5mm and 5mm]
-  \node[nosp/data, text width=2.9cm] (a) {default SAH tree; plain bvh-index tree; best fixed tree per mesh; root-split rule of ideas 75 and 81};
+  \node[nosp/data, text width=2.9cm] (a) {default SAH tree; plain bvh-index tree; best fixed tree per mesh; root-split rule of ideas \idearef{75} and \idearef{81}};
   \node[nosp/cpu, text width=2.9cm, right=of a] (r) {60,000 rays per scene size and sun; 3 sizes; 3 suns (9 cases)};
   \node[nosp/box, text width=3.3cm, right=of r] (c) {count only: the root-split rule must gain at least 2 \% over the strongest baseline (the best fixed tree)};
   \node[nosp/pass, text width=1.8cm, right=of c, yshift=6mm] (p) {PASS};
@@ -41,13 +44,15 @@ No model is trained.
   \draw[nosp/arrow] (a) -- (r); \draw[nosp/arrow] (r) -- (c);
   \draw[nosp/arrow] (c) -- (p); \draw[nosp/arrow] (c) -- (f);
 \end{tikzpicture}
-\caption{\texttt{176\string_ray\string_scene\string_shadow\string_count} test gate, as recorded.}
+\caption{\texttt{176\string_ray\string_scene\string_shadow\string_count} test gate, as recorded.}\label{fig:o176-3}
 \end{figure}
-Gate as answered by the owner (item 206): a count only, nothing timed, rests unless the gain against the strongest baseline reaches the 2 \% line.
+Gate as I answered it (item 206): a count only, nothing timed, rests unless the gain against the strongest baseline reaches the 2 \% line.
 
 \subsection*{Results against the baselines}
+\Cref{tab:o176-4} lists the results against the baselines.
 \begin{table}[H]\centering\small
-\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{3.3cm}>{\raggedright\arraybackslash}p{2.7cm}>{\raggedright\arraybackslash}p{2.6cm}>{\raggedright\arraybackslash}p{2.5cm}>{\raggedright\arraybackslash}X@{}}
+\caption{\texttt{176\_ray\_scene\_shadow\_count} against its baselines.}\label{tab:o176-4}
+\begin{tabularx}{\linewidth}{@{}Q@{}}
 \toprule
 Arm & Meshes & Training & Inference & Result \\
 \midrule
@@ -56,14 +61,13 @@ Root-split rule vs plain bvh-index tree & 9 cases pooled & none & box tests per 
 Root-split rule vs best fixed tree per mesh & 9 cases pooled & none & box tests per ray & 0.23 \% more expensive (range 0.17 to 0.29); loses in 8 of 9 cases \\
 \bottomrule
 \end{tabularx}
-\caption{\texttt{176\_ray\_scene\_shadow\_count} against its baselines.}
 \end{table}
 
 \subsection*{Limits and disclaimer}
 \begin{itemize}[nosep]
   \item Under the 2 \% line: the topic rests (items 207, 208).
   \item The first count used random draws. The lint rule forbids this, so the draws were replaced by hash-seeded draws and the whole count was re-run (item 208). The figures above are the re-count.
-  \item Idea 75 own counts were reproduced with zero difference (item 207).
+  \item Idea \idearef{75} own counts were reproduced with zero difference (item 207).
 \end{itemize}
 
 \subsection*{Cost}

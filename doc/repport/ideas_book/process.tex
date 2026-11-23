@@ -7,30 +7,32 @@
 \section{The scientific process}
 \label{sec:process}
 
+\Cref{sec:lifecycle} follows one idea, \cref{sec:rules} lists the rules, and \cref{sec:graph,sec:counts} give the graph and the counts.
+
 This part explains how the ideas were run. Each idea is a question with a fixed test. The
 test is declared before the first result, run on a measured machine, and judged by a rule
 written beforehand. Ideas that pass the rule are frozen as winners. Ideas that fail stay in the
 record. Every step below is taken from \texttt{playground/\allowbreak{}PLAYGROUND\_\allowbreak{}RULES.md} and from the run
-queue in \texttt{tools/\allowbreak{}runq/\allowbreak{}}. The owner decides at the points marked in purple.
+queue in \texttt{tools/\allowbreak{}runq/\allowbreak{}}. I decide at the points marked in purple.
 
-{\small\noindent Sources for this part: \texttt{playground/\allowbreak{}PLAYGROUND\_\allowbreak{}RULES.md} (sections 2 to 17),
+{\small\setlength{\emergencystretch}{3em}\noindent Sources for this part: \texttt{playground/\allowbreak{}PLAYGROUND\_\allowbreak{}RULES.md} (sections 2 to 17),
 \texttt{doc/\allowbreak{}ideas/\allowbreak{}catalog.json}, \texttt{doc/\allowbreak{}ideas/\allowbreak{}lineage.json}, \texttt{doc/\allowbreak{}ideas/\allowbreak{}LINEAGE.md},
 \texttt{tools/\allowbreak{}runq/\allowbreak{}lanes.py}, \texttt{tools/\allowbreak{}runq/\allowbreak{}record\_\allowbreak{}verdict.py},
 \texttt{tools/\allowbreak{}runq/\allowbreak{}graduate\_\allowbreak{}if\_\allowbreak{}clean.py}, \texttt{tools/\allowbreak{}runq/\allowbreak{}pictures.py},
 \texttt{tools/\allowbreak{}bench/\allowbreak{}run\_\allowbreak{}measured.py}, \texttt{playground/\allowbreak{}\_\allowbreak{}shared/\allowbreak{}thermal.py} and
-\texttt{.ignore/\allowbreak{}owner\_\allowbreak{}decisions.md} (items 122, 138, 176, 211, 227, 228).}
+\texttt{.ignore/\allowbreak{}owner\_\allowbreak{}decisions.md} (items 122, 138, 176, 211, 227, 228).\par}
 
 \subsection{The life cycle of one idea}
 \label{sec:lifecycle}
 
 Colours: blue is a written artefact, cyan is work on the CPU, orange is the measured window on
 the GPU, yellow is a gate decision, green is a graduated winner, red is a fail or a thrown-out
-run, grey is an idea left at rest, and purple is a decision that belongs to the owner.
+run, grey is an idea left at rest, and purple is a decision that belongs to me.
 
 \begin{center}
 \scalebox{0.9}{\begin{tikzpicture}[node distance=6mm and 5mm, every node/.style={font=\small}]
   \node[nosp/data, text width=2.8cm] (idea) {1. Idea\\ plan file, backlog entry, catalog entry};
-  \node[nosp/model, right=of idea, text width=2.8cm] (plan) {2. Plan and gate\\ gate written before any result; owner declares it};
+  \node[nosp/model, right=of idea, text width=2.8cm] (plan) {2. Plan and gate\\ gate written before any result; I declare it};
   \node[nosp/cpu, right=of plan, text width=2.8cm] (pre) {3. Pre-check\\ room in \%; every network stage and its device listed};
   \node[nosp/cpu, right=of pre, text width=2.8cm] (build) {4. Build and self-checks\\ build, pinned tool hash, tests, integrity check};
   \node[nosp/cpu, below=of build, text width=2.8cm] (quick) {5. Quick run and audit\\ wiring, time per stage, control, pictures};
@@ -40,9 +42,9 @@ run, grey is an idea left at rest, and purple is a decision that belongs to the 
   \node[nosp/fail, left=of verdict, text width=2.6cm] (fail) {FAIL\\ kept in the record, class in the catalog};
   \node[nosp/gate, right=of verdict, text width=2.6cm] (clean) {9. Clean PASS?\\ \texttt{graduate\_\allowbreak{}if\_\allowbreak{}clean.py}};
   \node[nosp/pass, right=1.0cm of clean, text width=2.6cm] (grad) {Graduated\\ \texttt{winning\_\allowbreak{}ideas/\allowbreak{}}, frozen};
-  \node[nosp/model, below=of clean, text width=2.6cm] (park) {Not clean: owner decides\\ reported first};
+  \node[nosp/model, below=of clean, text width=2.6cm] (park) {Not clean: I decide\\ reported first};
   \node[nosp/fail, below=of verdict, text width=2.6cm] (inv) {INVALID record or integrity BROKEN\\ thrown out, not re-run};
-  \node[rest, below=of fail, text width=2.6cm] (rest) {At rest\\ stopped or parked by the owner};
+  \node[rest, below=of fail, text width=2.6cm] (rest) {At rest\\ stopped or parked by me};
 
   \draw[nosp/arrow] (idea) -- (plan);
   \draw[nosp/arrow] (plan) -- (pre);
@@ -67,7 +69,7 @@ run, grey is an idea left at rest, and purple is a decision that belongs to the 
     description (\texttt{LINEAGE.md}, section ``How an idea splits'').
   \item \textbf{Plan and gate.} The gate is written in the idea's README and configs before any
     result. It does not move to fit a result (rule 4). A gate that is not the standard gate is
-    declared by the owner (decisions 138 (f) and (g)).
+    declared by me (decisions 138 (f) and (g)).
   \item \textbf{Pre-check.} The pre-check states the room to win in \%. Under about 2 \% the idea is
     not queued (rule 14). Every stage that runs a network is listed with its device and a time
     estimate. A stage over about 30 minutes is fixed before the run.
@@ -89,11 +91,11 @@ run, grey is an idea left at rest, and purple is a decision that belongs to the 
   \item \textbf{Verdict.} \texttt{record\_\allowbreak{}verdict.py} writes the verdict and the numbers from the
     files of the run only. The verdict is the worst result over the seeds and the controls, against
     the gate as declared. An invalid hardware record never yields a clean PASS.
-  \item \textbf{Graduation.} A clean PASS graduates at once and the owner is told afterwards
-    (rule 11). A PASS that is not clean is parked and shown to the owner first.
+  \item \textbf{Graduation.} A clean PASS graduates at once and I am told afterwards
+    (rule 11). A PASS that is not clean is parked and shown to me first.
 \end{enumerate}
 
-\noindent\textbf{Owner points.} The owner declares a gate, decides a family's rest, accepts a
+\noindent\textbf{My points.} I declare a gate, decides a family's rest, accepts a
 CPU network path, decides a result that is not clean, and answers any question that touches a
 winner (rule 13: no answer is not a yes). Questions are asked as multiple choice, with the
 recommended option first (rule 15).
@@ -119,20 +121,20 @@ Quick is not a verdict & A quick run proves the wiring. Only full-run results go
 No fake data & Every number reaching a gate is measured by the real tools or the real model. Invented costs and simulated outputs are forbidden. & PLAYGROUND\_RULES 9 \\
 Integrity before a verdict & A verdict counts only when \texttt{check\_\allowbreak{}integrity} is not BROKEN (no fake data, launcher, exit codes, legitimate verdict). & PLAYGROUND\_RULES 10 \\
 Estimate and stop & A full run is estimated at 3 hours at most, and is stopped at 150 \% of its estimate and recorded as parked, not as a fail. & PLAYGROUND\_RULES 16, 17; \texttt{lanes.py} \\
-GPU for network work & Training and network inference that is used on the GPU run on the GPU. A CPU network path needs the owner's confirmed reason. & PLAYGROUND\_RULES 14; decisions 123, 124 \\
-Load limit & A load sample over the limit (default 8 \%) makes the hardware record INVALID. An invalid pass is re-timed once quietly; if the new record is valid the pass counts, otherwise it waits for the owner. & \texttt{tools/\allowbreak{}bench/\allowbreak{}run\_\allowbreak{}measured.py}, \texttt{preflight.py}; PLAYGROUND\_RULES 17 \\
+GPU for network work & Training and network inference that is used on the GPU run on the GPU. A CPU network path needs my confirmed reason. & PLAYGROUND\_RULES 14; decisions 123, 124 \\
+Load limit & A load sample over the limit (default 8 \%) makes the hardware record INVALID. An invalid pass is re-timed once quietly; if the new record is valid the pass counts, otherwise it waits for me. & \texttt{tools/\allowbreak{}bench/\allowbreak{}run\_\allowbreak{}measured.py}, \texttt{preflight.py}; PLAYGROUND\_RULES 17 \\
 Thermal guard and cooldown & A run starts only when the GPU is below 47 \,$^{\circ}$C. The guard pauses at 78 \,$^{\circ}$C and resumes below 47 \,$^{\circ}$C. Pauses never fall inside a timed block. & \texttt{lanes.py} (cooldown); \texttt{playground/\allowbreak{}\_\allowbreak{}shared/\allowbreak{}thermal.py} \\
 Pinned cores & The timed command runs on chosen cores in a job object at high priority, with the wrapper and the sampler on other cores. & \texttt{run\_\allowbreak{}measured.py} (\texttt{--pin-cores}); decision 64 \\
 Screenshots of every run & Every run that draws anything takes pictures during the run, and the main session looks at them and confirms the picture before the result is accepted. A result whose pictures are not checked is not accepted. Built into the queue on 2026-11-21. & Decisions 227, 228; \texttt{tools/\allowbreak{}runq/\allowbreak{}pictures.py} \\
 Reported arms & No real arm may be faster than the gated one for a clean pass. A faster sibling that is a winner is a note. & PLAYGROUND\_RULES 17; \texttt{graduate\_\allowbreak{}if\_\allowbreak{}clean.py} \\
-Invalid runs thrown out & A run found faulty is never graduated and never quoted. Its folder and outputs stay. Idea 167 is the case: its tool did not bind each object's own part table, so its arms drew another mesh's list. Its figures are INVALID; the fixed successor is idea 171. & Decision 176; catalog note of 167 \\
+Invalid runs thrown out & A run found faulty is never graduated and never quoted. Its folder and outputs stay. Idea \idearef{167} is the case: its tool did not bind each object's own part table, so its arms drew another mesh's list. Its figures are INVALID; the fixed successor is idea \idearef{171}. & Decision 176; catalog note of 167 \\
 Verdicts are final & A FAIL or PASS is final for its node. It is not re-gated. What a verdict teaches becomes a new child idea with a new number. & \texttt{LINEAGE.md} (life of a node) \\
-Winners are frozen & Nothing under \texttt{winning\_\allowbreak{}ideas/\allowbreak{}} is edited, rebuilt, re-pinned or re-run. A change needs the owner's answer to a multiple-choice question; no answer is not a yes. Improvements are new variants. & PLAYGROUND\_RULES 11, 13 \\
-Measurement only & Some ideas measure and do not pass or fail (for example the jumpy-camera test of idea 163). They carry no gate. & PLAYGROUND\_RULES 17; catalog \texttt{gate\_\allowbreak{}note} of idea 163 \\
+Winners are frozen & Nothing under \texttt{winning\_\allowbreak{}ideas/\allowbreak{}} is edited, rebuilt, re-pinned or re-run. A change needs my answer to a multiple-choice question; no answer is not a yes. Improvements are new variants. & PLAYGROUND\_RULES 11, 13 \\
+Measurement only & Some ideas measure and do not pass or fail (for example the jumpy-camera test of idea \idearef{163}). They carry no gate. & PLAYGROUND\_RULES 17; catalog \texttt{gate\_\allowbreak{}note} of idea \idearef{163} \\
 \bottomrule
 \end{longtable}
 
-\noindent Notes on the rules. The screenshot rule dates from the owner's words of 2026-11-21
+\noindent Notes on the rules. The screenshot rule dates from my words of 2026-11-21
 (decision 227): ``you need constant screenshoting for each run, and you read the image and confirm
 that all is good''. The check is now built into \texttt{record\_\allowbreak{}verdict.py} and
 \texttt{graduate\_\allowbreak{}if\_\allowbreak{}clean.py}: they refuse a drawing idea's verdict until \texttt{pictures.py confirm}
@@ -142,6 +144,8 @@ not applied.
 
 \section{The graph of the ideas}
 \label{sec:graph}
+
+\Cref{sec:process} describes how the ideas were run. \Cref{sec:overview} gives the counts per family and \cref{sec:families} the graph of each family.
 
 The 171 ideas form 7 families and a lineage. A variant names its parent in the first words of its
 catalog line. An idea can have more than one parent. An idea that names no earlier idea is a root.
@@ -318,7 +322,7 @@ Win 5, fail 17, other 1. Generations shown: 3.
 \end{tikzpicture}\end{center}
 
 \subsubsection{Model 1 on the high-depth-complexity mesh (10 ideas)}
-Idea 01's model moved to the mesh with the most measured per-view root-split headroom, then varied one setting at a time.
+Idea \idearef{01}'s model moved to the mesh with the most measured per-view root-split headroom, then varied one setting at a time.
 
 Win 0, fail 8, other 2. Generations shown: 5.
 
@@ -610,10 +614,10 @@ Verdict word (brief) & Lineage status and meaning & Ideas \\
 \midrule
 \verdictWin & graduated; PASS in the record & 24 \\
 \verdictFail & FAIL: the full run ran and failed its gate & 83 \\
-PASS, not graduated & PASS in the record, not in \texttt{winning\_\allowbreak{}ideas/\allowbreak{}} (waits for the owner or is frozen; the figure includes idea 167) & 30 \\
-\verdictInvalid & idea 167 only: its PASS is INVALID (decision 176), counted inside the PASS line above & 1 \\
-\verdictRest / \verdictNotRun & status \texttt{not run}: never run, or at rest by the owner (133, 143, 161) & 13 \\
-\verdictRest & status \texttt{BLOCKED}: stopped before a verdict by a guard or a review finding (for example idea 113: the budget guard stopped its schedule stage) & 16 \\
+PASS, not graduated & PASS in the record, not in \texttt{winning\_\allowbreak{}ideas/\allowbreak{}} (waits for me or is frozen; the figure includes idea \idearef{167}) & 30 \\
+\verdictInvalid & idea \idearef{167} only: its PASS is INVALID (decision 176), counted inside the PASS line above & 1 \\
+\verdictRest / \verdictNotRun & status \texttt{not run}: never run, or at rest by me (133, 143, 161) & 13 \\
+\verdictRest & status \texttt{BLOCKED}: stopped before a verdict by a guard or a review finding (for example idea \idearef{113}: the budget guard stopped its schedule stage) & 16 \\
 \verdictRest & status \texttt{INCOMPLETE}: the flow ended before a gate decision & 5 \\
 \midrule
 Total & & 171 \\
@@ -623,10 +627,10 @@ Total & & 171 \\
 
 \noindent Cross-checks. The \texttt{verdict.json} files give 24 PASS graduated, 30 other PASS,
 83 FAIL, 19 INCOMPLETE and 15 with no file. The last two groups together (34) match the lineage
-statuses \texttt{BLOCKED} (16), \texttt{INCOMPLETE} (5) and \texttt{not run} (13). Idea 129 has a
-FAIL verdict file and is at rest by owner decision 138 (d); it is counted as FAIL.
+statuses \texttt{BLOCKED} (16), \texttt{INCOMPLETE} (5) and \texttt{not run} (13). Idea \idearef{129} has a
+FAIL verdict file and is at rest by my decision 138 (d); it is counted as FAIL.
 
-\noindent Failure classes. The catalog field \texttt{fail\_\allowbreak{}class} is set on 26 ideas: idea 11,
+\noindent Failure classes. The catalog field \texttt{fail\_\allowbreak{}class} is set on 26 ideas: idea \idearef{11},
 model 6, measurement 4, implementation 3, gate rule 1 and invalid 1 (167). The other 145 ideas have
-no class. The classes are the owner's categories of decision 211.
+no class. The classes are my categories of decision 211.
 

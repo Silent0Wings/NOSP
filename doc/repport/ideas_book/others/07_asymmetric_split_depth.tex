@@ -2,6 +2,7 @@
 
 \subsection*{Mechanism}
 A sweep builds trees where the near side and the far side get different split depths (or different SAH granularity), at the same plane or node budget as a symmetric tree. Each tree is scored by the frozen metric. No model is involved: the question is whether an asymmetric budget ever beats the best symmetric one.
+\Cref{fig:o07-1} shows the idea at run time.
 \begin{figure}[H]\centering
 \begin{tikzpicture}[node distance=6mm and 9mm]
   \node[nosp/data] (in) {budgets (near, far)};
@@ -10,20 +11,22 @@ A sweep builds trees where the near side and the far side get different split de
   \node[nosp/box, right=of s] (out) {asymmetric vs symmetric};
   \draw[nosp/arrow] (in) -- (b); \draw[nosp/arrow] (b) -- (s); \draw[nosp/arrow] (s) -- (out);
 \end{tikzpicture}
-\caption{07 at run time.}
+\caption{07 at run time.}\label{fig:o07-1}
 \end{figure}
 
 \subsection*{Visual}
+\Cref{fig:o07-2} is the picture kept in the repository.
 \begin{figure}[H]\centering
 \includegraphics[width=.42\linewidth]{doc/repport/diagrams/07_asymmetric_split_depth.png}
-\caption{Picture from the repository: idea 07 (asymmetric split depth).}
+\caption{Picture from the repository: idea \idearef{07} (asymmetric split depth).}\label{fig:o07-2}
 \end{figure}
 
 \subsection*{Model}
-No model is trained. The plan puts model training out of scope. A budget model was considered and closed with this idea (owner decision, 2026-11-05).
+No model is trained. The plan puts model training out of scope. A budget model was considered and closed with this idea (my decision, 2026-11-05).
 
 \subsection*{Test gate}
-Gate, computed by the sweep tool: at equal budget, some asymmetric setting must beat the best symmetric setting by at least 1.0 \% mean cost against SAH on at least 2 of 6 shells, on the bunny and on at least one other mesh.
+Gate, computed by the sweep tool: at equal budget, some asymmetric setting must beat the best symmetric setting by at least 1.0 \% mean cost against SAH~\citep{goldsmith1987automatic,macdonald1990heuristics} on at least 2 of 6 shells, on the bunny \citep{turk1994zippered} and on at least one other mesh.
+\Cref{fig:o07-3} shows the gate.
 \begin{figure}[H]\centering
 \begin{tikzpicture}[node distance=5mm and 7mm]
   \node[nosp/data] (a) {3 meshes, 6 shells};
@@ -32,18 +35,19 @@ Gate, computed by the sweep tool: at equal budget, some asymmetric setting must 
   \node[nosp/fail, right=of c] (d) {FAIL 0 of 3};
   \draw[nosp/arrow] (a) -- (b); \draw[nosp/arrow] (b) -- (c); \draw[nosp/arrow] (c) -- (d);
 \end{tikzpicture}
-\caption{07 gate.}
+\caption{07 gate.}\label{fig:o07-3}
 \end{figure}
 
 \subsection*{Results against the baselines}
+\Cref{tab:o07-4} lists the arms and their results.
 \begin{table}[H]\centering\small
-\begin{tabularx}{\linewidth}{@{}p{3.6cm}p{2.6cm}p{2.4cm}p{2.4cm}X@{}}\toprule
+\caption{07 against its baselines (full run, 2026-11-06).}\label{tab:o07-4}
+\begin{tabularx}{\linewidth}{@{}Q@{}}\toprule
 Arm & Meshes & Training & Inference & Result \\\midrule
 Best asymmetric vs symmetric, bunny & bunny, 6 shells & none & none & 0.685 \% gain; 0 shells pass (needs 2) \\
 Same, elongated diagonal & elongated diagonal & none & none & 0.892 \% gain; 0 shells pass \\
 Same, high depth complexity & high depth complexity & none & none & 0.146 \% gain; 0 shells pass \\\bottomrule
 \end{tabularx}
-\caption{07 against its baselines (full run, 2026-11-06).}
 \end{table}
 
 \subsection*{Limits and disclaimer}

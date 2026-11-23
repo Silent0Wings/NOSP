@@ -2,6 +2,7 @@
 
 \subsection*{Mechanism}
 The region masks are built ahead of time. At run time the camera region picks one stored mask, and only its parts are drawn. The network work of the build runs on the GPU.
+\Cref{fig:o155-1} shows the run-time path.
 \begin{figure}[H]\centering
 \begin{tikzpicture}[node distance=4mm and 5mm]
   \node[nosp/data, text width=2.9cm] (m0) {camera pose};
@@ -12,10 +13,11 @@ The region masks are built ahead of time. At run time the camera region picks on
   \draw[nosp/arrow] (m1) -- (m2);
   \draw[nosp/arrow] (m2) -- (m3);
 \end{tikzpicture}
-\caption{\texttt{155\_pooled\_mask\_vs\_whole\_mesh} at run time (steps, not a measured timeline).}
+\caption{\texttt{155\_pooled\_mask\_vs\_whole\_mesh} at run time (steps, not a measured timeline).}\label{fig:o155-1}
 \end{figure}
 
 \subsection*{Visual}
+\Cref{fig:o155-2} shows the picture from the repository.
 \begin{figure}[H]\centering
 \begin{tikzpicture}[node distance=4mm and 5mm]
   \node[nosp/data, text width=2.9cm] (s0) {camera pose};
@@ -24,16 +26,17 @@ The region masks are built ahead of time. At run time the camera region picks on
   \draw[nosp/arrow] (s0) -- (s1);
   \draw[nosp/arrow] (s1) -- (s2);
 \end{tikzpicture}
-\caption{Schematic: how \texttt{155\_pooled\_mask\_vs\_whole\_mesh} picks its answer. No picture of this idea exists in the repository.}
+\caption{Schematic: how \texttt{155\_pooled\_mask\_vs\_whole\_mesh} picks its answer. No picture of this idea exists in the repository.}\label{fig:o155-2}
 \end{figure}
 
 \subsection*{Model}
-No model runs at run time. The masks come from the build of idea 122 (its network work on the GPU).
+No model runs at run time. The masks come from the build of idea \idearef{122} (its network work on the GPU).
 
 \subsection*{Test gate}
+\Cref{fig:o155-3} shows the gate.
 \begin{figure}[H]\centering
 \begin{tikzpicture}[node distance=5mm and 5mm]
-  \node[nosp/data, text width=2.9cm] (a) {whole mesh with hardware back-face culling (baseline); live GPU back-face and frustum cull (reported); winner 125 fixed mask (reported)};
+  \node[nosp/data, text width=2.9cm] (a) {whole mesh with hardware back-face culling (baseline); live GPU back-face and frustum cull (reported); winner \idearef{125} fixed mask (reported)};
   \node[nosp/cpu, text width=2.9cm, right=of a] (r) {3 size tiers; 9 meshes; 3 seeds; A/A control};
   \node[nosp/box, text width=3.3cm, right=of r] (c) {below the whole mesh, below the fixed mask and below the GPU cull, at every tier (standard gate)};
   \node[nosp/pass, text width=1.8cm, right=of c, yshift=6mm] (p) {PASS};
@@ -41,28 +44,29 @@ No model runs at run time. The masks come from the build of idea 122 (its networ
   \draw[nosp/arrow] (a) -- (r); \draw[nosp/arrow] (r) -- (c);
   \draw[nosp/arrow] (c) -- (p); \draw[nosp/arrow] (c) -- (f);
 \end{tikzpicture}
-\caption{\texttt{155\string_pooled\string_mask\string_vs\string_whole\string_mesh} test gate, as recorded.}
+\caption{\texttt{155\string_pooled\string_mask\string_vs\string_whole\string_mesh} test gate, as recorded.}\label{fig:o155-3}
 \end{figure}
-Gate as declared (owner, item 138): below the whole mesh at every size, worst of 3 seeds, CI upper below 1; with the fixed mask and the GPU cull also required by the full run.
+Gate as declared (my decision, item 138): below the whole mesh at every size, worst of 3 seeds, CI upper below 1; with the fixed mask and the GPU cull also required by the full run.
 
 \subsection*{Results against the baselines}
+\Cref{tab:o155-4} lists the results against the baselines.
 \begin{table}[H]\centering\small
-\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{3.3cm}>{\raggedright\arraybackslash}p{2.7cm}>{\raggedright\arraybackslash}p{2.6cm}>{\raggedright\arraybackslash}p{2.5cm}>{\raggedright\arraybackslash}X@{}}
+\caption{\texttt{155\_pooled\_mask\_vs\_whole\_mesh} against its baselines.}\label{tab:o155-4}
+\begin{tabularx}{\linewidth}{@{}Q@{}}
 \toprule
 Arm & Meshes & Training & Inference & Result \\
 \midrule
 Pooled mask vs whole mesh & 9 meshes & build only & none at run time & 0.8506 (T100k), 0.8612 (T250k), 0.7362 (T500k); CI upper 0.8575, 0.8738, 0.7435 \\
-Pooled mask vs fixed mask (winner 125) & 9 meshes & build only & none & 3.33 (T100k), 8.64 (T250k), 4.29 (T500k) times slower; FAIL \\
+Pooled mask vs fixed mask (winner \idearef{125}) & 9 meshes & build only & none & 3.33 (T100k), 8.64 (T250k), 4.29 (T500k) times slower; FAIL \\
 Pooled mask vs GPU cull & 9 meshes & build only & none & 0.4178 (T100k), 0.5866 (T250k), 0.7130 (T500k) \\
 \bottomrule
 \end{tabularx}
-\caption{\texttt{155\_pooled\_mask\_vs\_whole\_mesh} against its baselines.}
 \end{table}
 
 \subsection*{Limits and disclaimer}
 \begin{itemize}[nosep]
-  \item FAIL 0/3. The mask is 14 \% to 26 \% faster than the whole mesh over all nine meshes, but 3 to 9 times slower than winner 125 fixed mask (item 160).
-  \item The owner then said "let it finish, record as is" and the idea was put at rest (items 158 and 160).
+  \item FAIL 0/3. The mask is 14 \% to 26 \% faster than the whole mesh over all nine meshes, but 3 to 9 times slower than winner \idearef{125} fixed mask (item 160).
+  \item I then said "let it finish, record as is" and the idea was put at rest (items 158 and 160).
   \item A quick run on one mesh had shown 51 \% against the whole mesh. That number was not the nine-mesh result.
 \end{itemize}
 

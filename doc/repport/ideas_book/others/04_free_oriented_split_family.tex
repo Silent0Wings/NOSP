@@ -1,7 +1,8 @@
 \ideaheader{04\_free\_oriented\_split\_family}{Idea 04: Free-oriented split family}{\verdictFail}{splits}{inference}{CPU}{speed}{Root planes are taken along 21 fixed normals, and a model picks one normal and an offset.}
 
 \subsection*{Mechanism}
-Candidate planes use 21 directions spread over a hemisphere, with 25 offsets each. A predictor would map the pose to one normal and one offset. SAH builds below the plane. No predictor was trained in the valid run.
+Candidate planes use 21 directions spread over a hemisphere, with 25 offsets each. A predictor would map the pose to one normal and one offset. SAH \citep{goldsmith1987automatic,macdonald1990heuristics} builds below the plane. No predictor was trained in the valid run.
+\Cref{fig:o04-1} shows the run-time path.
 \begin{figure}[H]\centering
 \begin{tikzpicture}[node distance=6mm and 9mm]
   \node[nosp/data] (in) {camera pose};
@@ -10,13 +11,14 @@ Candidate planes use 21 directions spread over a hemisphere, with 25 offsets eac
   \node[nosp/box, right=of sah] (out) {traced cost};
   \draw[nosp/arrow] (in) -- (net); \draw[nosp/arrow] (net) -- (sah); \draw[nosp/arrow] (sah) -- (out);
 \end{tikzpicture}
-\caption{04 at run time, as designed.}
+\caption{04 at run time, as designed.}\label{fig:o04-1}
 \end{figure}
 
 \subsection*{Visual}
+\Cref{fig:o04-2} is the picture kept in the repository.
 \begin{figure}[H]\centering
 \includegraphics[width=.42\linewidth]{doc/repport/diagrams/04_free_oriented_split_family.png}
-\caption{Picture from the repository: idea 04 (free-oriented split family).}
+\caption{Picture from the repository: idea \idearef{04} (free-oriented split family).}\label{fig:o04-2}
 \end{figure}
 
 \subsection*{Model}
@@ -24,6 +26,7 @@ Planned, per the audit record: an MLP 2 x 128 with two heads (a 21-way normal an
 
 \subsection*{Test gate}
 Gate G1: mean per-view headroom of the free-oriented family over SAH must reach 1 \%. Then a trained predictor needs mean eta of at least 0.85 on all seeds and splits.
+\Cref{fig:o04-3} shows the gate.
 \begin{figure}[H]\centering
 \begin{tikzpicture}[node distance=5mm and 7mm]
   \node[nosp/data] (a) {free-oriented oracle};
@@ -32,22 +35,23 @@ Gate G1: mean per-view headroom of the free-oriented family over SAH must reach 
   \node[nosp/fail, right=of c] (d) {FAIL by 0.03 points};
   \draw[nosp/arrow] (a) -- (b); \draw[nosp/arrow] (b) -- (c); \draw[nosp/arrow] (c) -- (d);
 \end{tikzpicture}
-\caption{04 gate G1.}
+\caption{04 gate G1.}\label{fig:o04-3}
 \end{figure}
 Gate, as recorded: free-oriented headroom $\geq$ 1 \% over SAH, then a trained predictor with mean eta $\geq$ 0.85 on all 3 seeds x 2 splits. Result: G1 missed by 0.031 points.
 
 \subsection*{Results against the baselines}
+\Cref{tab:o04-4} lists the results against the baselines.
 \begin{table}[H]\centering\small
-\begin{tabularx}{\linewidth}{@{}p{3.6cm}p{2.6cm}p{2.4cm}p{2.4cm}X@{}}\toprule
+\caption{04 against its baselines (full run, 2026-11-05).}\label{tab:o04-4}
+\begin{tabularx}{\linewidth}{@{}Q@{}}\toprule
 Arm & Meshes & Training & Inference & Result \\\midrule
-Free-oriented oracle & bunny, 6000 views & none & none & mean headroom $+0.97$ \% (needs 1 \%); pooled $+1.22$ \% \\
+Free-oriented oracle & bunny \citep{turk1994zippered}, 6000 views & none & none & mean headroom $+0.97$ \% (needs 1 \%); pooled $+1.22$ \% \\
 Axis family (reference) & bunny, 6000 views & none & none & mean $+1.23$ \% \\\bottomrule
 \end{tabularx}
-\caption{04 against its baselines (full run, 2026-11-05).}
 \end{table}
 
 \subsection*{Limits and disclaimer}
-The pooled reading of the same numbers would pass (+1.22 \%). The owner fixed G1 to the mean reading on 2026-10-15, so the verdict is FAIL. The free-oriented oracle is lower on average than the axis oracle. The best free-oriented plane is worse than SAH on 1292 of 6000 views, and the flow has no SAH fallback. The audit of 2026-11-17 classed the cause as no headroom (room for a perfect picker under 2 \%) and set the decision to DROP. Its oracle alone reaches eta 0.785, below the 0.85 bar.
+The pooled reading of the same numbers would pass (+1.22 \%). I fixed G1 to the mean reading on 2026-10-15, so the verdict is FAIL. The free-oriented oracle is lower on average than the axis oracle. The best free-oriented plane is worse than SAH on 1292 of 6000 views, and the flow has no SAH fallback. The audit of 2026-11-17 classed the cause as no headroom (room for a perfect picker under 2 \%) and set the decision to DROP. Its oracle alone reaches eta 0.785, below the 0.85 bar.
 
 \subsection*{Cost}
 Run time: \notrecorded. Training time: none.

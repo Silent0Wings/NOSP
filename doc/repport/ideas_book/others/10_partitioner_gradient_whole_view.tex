@@ -2,21 +2,23 @@
 
 \subsection*{Mechanism}
 The cell is the whole view. For each pose and depth level, the tool records which of several cached spatial structures costs least for the whole mesh. Two workloads are kept apart: ray traversal and frustum culling. The question is whether choosing per view gains more than 1 \% over one global structure.
+\Cref{fig:o10-1} shows the run-time path.
 \begin{figure}[H]\centering
 \begin{tikzpicture}[node distance=6mm and 9mm]
   \node[nosp/data] (in) {poses x depth levels};
-  \node[nosp/cpu, right=of in] (c) {cost of each cached structure};
-  \node[nosp/cpu, right=of c] (t) {best per view vs one global best};
+  \node[nosp/cpu, right=of in] (c) {cost of each\\cached structure};
+  \node[nosp/cpu, right=of c] (t) {best per view vs\\one global best};
   \node[nosp/box, right=of t] (out) {net gain $\geq$ 1 \%?};
   \draw[nosp/arrow] (in) -- (c); \draw[nosp/arrow] (c) -- (t); \draw[nosp/arrow] (t) -- (out);
 \end{tikzpicture}
-\caption{10 at run time: a measurement, no learned model.}
+\caption{10 at run time: a measurement, no learned model.}\label{fig:o10-1}
 \end{figure}
 
 \subsection*{Visual}
+\Cref{fig:o10-2} shows the picture from the repository.
 \begin{figure}[H]\centering
 \includegraphics[width=.42\linewidth]{doc/repport/diagrams/10_partitioner_gradient_whole_view.png}
-\caption{Picture from the repository: idea 10 (partitioner gradient, whole view).}
+\caption{Picture from the repository: idea \idearef{10} (partitioner gradient, whole view).}\label{fig:o10-2}
 \end{figure}
 
 \subsection*{Model}
@@ -24,6 +26,7 @@ No model is trained. The output is a table (the best structure per pose and dept
 
 \subsection*{Test gate}
 Gate 1: the pooled net oracle gain (restart and overhead charged) of the whole-view variant must reach 1 \% in at least one workload. The best single depth level is reported, not gated.
+\Cref{fig:o10-3} shows the gate.
 \begin{figure}[H]\centering
 \begin{tikzpicture}[node distance=5mm and 7mm]
   \node[nosp/data] (a) {2 workloads, 6 depth levels};
@@ -32,22 +35,23 @@ Gate 1: the pooled net oracle gain (restart and overhead charged) of the whole-v
   \node[nosp/fail, right=of c] (d) {FAIL 0 of 2};
   \draw[nosp/arrow] (a) -- (b); \draw[nosp/arrow] (b) -- (c); \draw[nosp/arrow] (c) -- (d);
 \end{tikzpicture}
-\caption{10 gate 1.}
+\caption{10 gate 1.}\label{fig:o10-3}
 \end{figure}
-Gate, as recorded: variant A has complete rows for both workloads, and its pooled net oracle gain is at least 1 \% in at least one workload. The owner accepted the pooled reading on 2026-11-10.
+Gate, as recorded: variant A has complete rows for both workloads, and its pooled net oracle gain is at least 1 \% in at least one workload. I accepted the pooled reading on 2026-11-10.
 
 \subsection*{Results against the baselines}
+\Cref{tab:o10-4} lists the results against the baselines.
 \begin{table}[H]\centering\small
-\begin{tabularx}{\linewidth}{@{}p{3.6cm}p{2.6cm}p{2.4cm}p{2.4cm}X@{}}\toprule
+\caption{10 against its baseline (full run, 2026-11-05).}\label{tab:o10-4}
+\begin{tabularx}{\linewidth}{@{}Q@{}}\toprule
 Arm & Meshes & Training & Inference & Result \\\midrule
-Ray traversal, pooled & bunny, 1024 directions & none & none & net gain 0.000 \% (flat share 1.0) \\
+Ray traversal, pooled & bunny~\citep{turk1994zippered}, 1024 directions & none & none & net gain 0.000 \% (flat share 1.0) \\
 Frustum culling, pooled & bunny, 1024 directions & none & none & net gain 0.836 \%; best level 5.02 \% (reported, not gated) \\\bottomrule
 \end{tabularx}
-\caption{10 against its baseline (full run, 2026-11-05).}
 \end{table}
 
 \subsection*{Limits and disclaimer}
-The earlier PASS (2026-10-09) came from one depth level of one workload, before the integrity check. It is not a result. The best single level (5.02 \%) looks better than the pooled number, but the owner ruled that the pooled gate decides. Quick runs (2 depth levels) gave a PASS on one workload; that is smoke only.
+The earlier PASS (2026-10-09) came from one depth level of one workload, before the integrity check. It is not a result. The best single level (5.02 \%) looks better than the pooled number, but I ruled that the pooled gate decides. Quick runs (2 depth levels) gave a PASS on one workload; that is smoke only.
 
 \subsection*{Cost}
 Run time: \notrecorded. Training: none.
@@ -55,6 +59,6 @@ Run time: \notrecorded. Training: none.
 \subsection*{Sources}
 \begin{itemize}[nosep]
   \src{playground/_output/10_partitioner_gradient_whole_view/full/verdict.json}{FAIL; 0 of 2; pooled values; best level values}
-  \src{playground/10_partitioner_gradient_whole_view/README.md}{owner note of 2026-11-10 (pooled gate), gate text, layout}
+  \src{playground/10_partitioner_gradient_whole_view/README.md}{my note of 2026-11-10 (pooled gate), gate text, layout}
   \src{playground/_output/10_partitioner_gradient_whole_view/quick/verdict.json}{quick PASS 1 of 2 (not counted)}
 \end{itemize}

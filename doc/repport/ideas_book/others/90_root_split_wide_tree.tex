@@ -1,11 +1,12 @@
 \ideaheader{\detokenize{90_root_split_wide_tree}}{Idea 90: Root split over an 8-wide tree}{\verdictRest\ (recorded BLOCKED)}{gradient}{build rule}{CPU}{none}{Idea 75's per-view root split, with an 8-wide tree under each side, against one plain 8-wide tree.}
 
 \subsection*{Mechanism}
-For each camera pose, the root plane is picked by idea 75's recipe. Each side of that plane gets its own 8-wide tree (tinybvh BVH8\_CPU), and the side nearer the camera is traced first. The traversal time is measured against one plain 8-wide tree over the whole mesh, on the same rays.
+For each camera pose, the root plane is picked by idea \idearef{75}'s recipe. Each side of that plane gets its own 8-wide tree (tinybvh BVH8\_CPU), and the side nearer the camera is traced first. The traversal time is measured against one plain 8-wide tree over the whole mesh, on the same rays.
+\Cref{fig:o90-1} shows the run-time path.
 \begin{figure}[H]\centering
 \begin{tikzpicture}[node distance=6mm and 8mm]
   \node[nosp/data] (pose) {camera pose};
-  \node[nosp/model, right=of pose] (pick) {root plane (idea 75)};
+  \node[nosp/model, right=of pose] (pick) {root plane (idea \idearef{75})};
   \node[nosp/cpu, right=of pick] (near) {near side 8-wide tree};
   \node[nosp/cpu, below=of near] (far) {far side8-wide tree};
   \node[nosp/cpu, right=of near] (trace) {trace rays\\time};
@@ -18,10 +19,11 @@ For each camera pose, the root plane is picked by idea 75's recipe. Each side of
   \draw[nosp/arrow] (far) -- (trace);
   \draw[nosp/arrow] (plain) -- (trace2);
 \end{tikzpicture}
-\caption{Idea 90 at run time (the split arm and the baseline arm).}
+\caption{Idea 90 at run time (the split arm and the baseline arm).}\label{fig:o90-1}
 \end{figure}
 
 \subsection*{Visual}
+\Cref{fig:o90-2} shows the schematic.
 \begin{figure}[H]\centering
 \begin{tikzpicture}[scale=.9]
   \draw[thick] (0,0) rectangle (6,3);
@@ -31,48 +33,50 @@ For each camera pose, the root plane is picked by idea 75's recipe. Each side of
   \fill[nospCpu] (5.5,2.6) circle (3pt);
   \node[font=\small, anchor=west] at (5.7,2.6) {camera};
 \end{tikzpicture}
-\caption{Schematic: one root plane splits the mesh; the side nearer the camera is traced first.}
+\caption{Schematic: one root plane splits the mesh; the side nearer the camera is traced first.}\label{fig:o90-2}
 \end{figure}
 
 \subsection*{Model}
-No network is trained. The root plane comes from idea 75's nearest-neighbour lookup over measured costs (catalog entry 75). No training diagram.
+No network is trained. The root plane comes from idea \idearef{75}'s nearest-neighbour lookup over measured costs (catalog entry 75). No training diagram.
 
 \subsection*{Test gate}
+\Cref{fig:o90-3} shows the gate.
 \begin{figure}[H]\centering
 \begin{tikzpicture}[node distance=5mm and 6mm]
   \node[nosp/data] (arms) {split arm vs\\plain 8-wide};
   \node[nosp/cpu, right=of arms] (runs) {9 meshes, held-out\\directions, own trees};
-  \node[nosp/model, right=of runs] (stat) {pooled median95 \% CI};
+  \node[nosp/model, right=of runs] (stat) {pooled median, 95 \% CI};
   \node[nosp/gate, right=of stat] (gate) {median $<1$\\and CI $<1$?};
   \node[nosp/pass, above=of gate] (pass) {PASS: 8 of 9};
   \node[nosp/fail, below=of gate] (fail) {FAIL or BLOCKED};
   \draw[nosp/arrow] (arms) -- (runs); \draw[nosp/arrow] (runs) -- (stat); \draw[nosp/arrow] (stat) -- (gate);
   \draw[nosp/arrow] (gate) -- (pass); \draw[nosp/arrow] (gate) -- (fail);
 \end{tikzpicture}
-\caption{Idea 90 gate (declared 2026-11-11, owner round 41).}
+\caption{Idea 90 gate (declared 2026-11-11, my round 41 of decisions).}\label{fig:o90-3}
 \end{figure}
-The gate: for at least 8 of idea 72's 9 meshes, the pooled median ratio is below 1 and its 95 \% upper end is below 1. An A/A control of two plain trees must hold within 0.5 \% (half-width) and 0.25 \% of 1, or the verdict is INCOMPLETE.
+The gate: for at least 8 of idea \idearef{72}'s 9 meshes, the pooled median ratio is below 1 and its 95 \% upper end is below 1. An A/A control of two plain trees must hold within 0.5 \% (half-width) and 0.25 \% of 1, or the verdict is INCOMPLETE.
 
 \subsection*{Results against the baselines}
+\Cref{tab:o90-4} lists the results against the baselines.
 \begin{table}[H]\centering\small
-\begin{tabular}{@{}p{4.2cm}p{1.6cm}p{1.6cm}p{2.4cm}p{4.6cm}@{}}\toprule
-Arm & Meshes & Training & Inference & Result \\midrule
+\caption{Idea 90 against its baseline (full run, 2026-11-11; BLOCKED, not a verdict).}\label{tab:o90-4}
+\begin{tabularx}{\linewidth}{@{}Q@{}}\toprule
+Arm & Meshes & Training & Inference & Result \\\midrule
 Plain 8-wide tree (baseline) & 9 & none & none & reference \\
-Idea 75 root split, 8-wide each side & 9 & none & \notrecorded & 27 \% slower at the median; 6 \% to 66 \% slower on every mesh \\
-Default SAH tree (reported only) & 9 & none & none & \notrecorded \\
-\bottomrule\end{tabular}
-\caption{Idea 90 against its baseline (full run, 2026-11-11; BLOCKED, not a verdict).}
+Idea \idearef{75} root split, 8-wide each side & 9 & none & \notrecorded & 27 \% slower at the median; 6 \% to 66 \% slower on every mesh \\
+Default SAH~\citep{goldsmith1987automatic,macdonald1990heuristics} tree (reported only) & 9 & none & none & \notrecorded \\
+\bottomrule\end{tabularx}
 \end{table}
 
 \subsection*{Limits and disclaimer}
-The root split over an 8-wide tree was slower than one plain 8-wide tree on all 9 meshes, so the gate could not pass. The full run is recorded BLOCKED: the A/A control of two plain trees sat just outside its 0.25 \% limit on two meshes (elongated\_diagonal and dragon\_res3). The run's hardware record is marked INVALID (foreign load at the start, 9.8 \% against an 8 \% limit). The quick run was BLOCKED on the same kind of control. Owner round 42 chose not to re-run it, because the split is slower on every mesh.
+The root split over an 8-wide tree was slower than one plain 8-wide tree on all 9 meshes, so the gate could not pass. The full run is recorded BLOCKED: the A/A control of two plain trees sat just outside its 0.25 \% limit on two meshes (elongated\_diagonal and dragon\_res3). The run's hardware record is marked INVALID (foreign load at the start, 9.8 \% against an 8 \% limit). The quick run was BLOCKED on the same kind of control. In my round 42 of decisions I chose not to re-run it, because the split is slower on every mesh.
 
 \subsection*{Cost}
 Full run 273 s (about 4.5 minutes); quick run 24 s. Training: none. Estimate against real time: \notrecorded.
 
 \subsection*{Sources}
 \begin{itemize}[nosep]
-  \src{.ignore/owner_decisions.md}{round 41 items 1, 5, 7, 8 (gate, re-runs, owner acceptance as BLOCKED); round 42 (no third run)}
+  \src{.ignore/owner_decisions.md}{round 41 items 1, 5, 7, 8 (gate, re-runs, my acceptance as BLOCKED); round 42 (no third run)}
   \src{playground/_output/90_root_split_wide_tree/full/verdict.json}{INCOMPLETE; per-mesh ratios 1.06 to 1.66; A/A failures on elongated\_diagonal and dragon\_res3}
   \src{playground/_output/90_root_split_wide_tree/full/hardware_run.md}{started 09:40, 273 s; P4 foreign load 9.8 \% against 8 \%; record INVALID}
   \src{playground/_output/90_root_split_wide_tree/quick/verdict.json}{quick run BLOCKED; bunny A/A half-width 0.56 \%}

@@ -1,7 +1,8 @@
 \ideaheader{\detokenize{36_onion_kmedoids_prototype_solver}}{Idea 36: Onion k-medoids prototype solver}{\verdictFail}{knn}{caching}{CPU}{speed}{Variant of idea 32: prototypes from k-medoids on measured cost vectors.}
 
 \subsection*{Mechanism}
-Training anchors are grouped by k-medoids on their measured cost vectors, and each pose-connected region keeps one real anchor as its prototype. A query uses the nearest prototype with idea 32's hit rule. A hit reuses a stored answer and skips inference.
+Training anchors are grouped by k-medoids on their measured cost vectors, and each pose-connected region keeps one real anchor as its prototype. A query uses the nearest prototype with idea \idearef{32}'s hit rule. A hit reuses a stored answer and skips inference.
+\Cref{fig:o36-1} shows the mechanism at run time.
 \begin{figure}[H]\centering
 \begin{tikzpicture}[node distance=4mm and 5mm]
   \node[nosp/data, text width=2.7cm] (n0) {camera pose};
@@ -12,19 +13,21 @@ Training anchors are grouped by k-medoids on their measured cost vectors, and ea
   \draw[nosp/arrow] (n1) -- (n2);
   \draw[nosp/arrow] (n2) -- (n3);
 \end{tikzpicture}
-\caption{Mechanism of \texttt{36\_onion\_kmedoids\_prototype\_solver} at run time (schematic).}
+\caption{Mechanism of \texttt{36\_onion\_kmedoids\_prototype\_solver} at run time (schematic).}\label{fig:o36-1}
 \end{figure}
 
 \subsection*{Visual}
+\Cref{fig:o36-2} shows the existing picture from the repository.
 \begin{figure}[H]\centering
 \includegraphics[width=.6\linewidth,height=5cm,keepaspectratio]{doc/repport/diagrams/36_onion_kmedoids_prototype_solver.png}
-\caption{Existing picture from the repository (doc/repport/diagrams).}
+\caption{Existing picture from the repository (doc/repport/diagrams).}\label{fig:o36-2}
 \end{figure}
 
 \subsection*{Model}
-No model is trained. The prototypes come from k-medoids (368.5 prototypes on average in the full run). Idea 32's calibration and hit rule are used unchanged.
+No model is trained. The prototypes come from k-medoids (368.5 prototypes on average in the full run). Idea \idearef{32}'s calibration and hit rule are used unchanged.
 
 \subsection*{Test gate}
+\Cref{fig:o36-3} shows the gate.
 \begin{figure}[H]\centering
 \begin{tikzpicture}[node distance=4mm and 5mm]
   \node[nosp/data, text width=2.6cm] (arm) {idea 32 radius-map gate, k-medoids prototypes};
@@ -37,22 +40,23 @@ No model is trained. The prototypes come from k-medoids (368.5 prototypes on ave
   \draw[nosp/arrow] (gate) -- (pass);
   \draw[nosp/arrow] (gate) -- (fail);
 \end{tikzpicture}
-\caption{Gate of \texttt{36\_onion\_kmedoids\_prototype\_solver} (schematic).}
+\caption{Gate of \texttt{36\_onion\_kmedoids\_prototype\_solver} (schematic).}\label{fig:o36-3}
 \end{figure}
 For every seed and split: the hits keep rho of at least 0.97 on at least 97 \% of non-flat held-out views, with a non-flat hit rate of at least 35 \%; and on the scripted paths the solver skips at least 10 points more inferences than the radius-map gate.
 
 \subsection*{Results against the baselines}
+\Cref{tab:o36-4} lists the results against the baselines.
 \begin{table}[H]\centering\small
+\caption{Results against the baselines (numbers from the verdict file unless marked otherwise).}\label{tab:o36-4}
 \begin{tabularx}{\linewidth}{@{}p{3.1cm}p{2.6cm}p{2.9cm}p{2.5cm}X@{}}\toprule
 \textbf{Arm} & \textbf{Scope} & \textbf{Training} & \textbf{Inference} & \textbf{Result} \\\midrule
-Radius-map gate (idea 32 rule) & scripted paths & none & none & \notrecorded (not in the verdict file) \\
+Radius-map gate (idea \idearef{32} rule) & scripted paths & none & none & \notrecorded (not in the verdict file) \\
 k-medoids prototypes & 6 units (3 seeds x 2 splits) & k-medoids & none & minimum non-flat hit rate 0.0 (need 0.35); minimum path skip gain -80.3 points (need +10) \\
 \bottomrule\end{tabularx}
-\caption{Results against the baselines (numbers from the verdict file unless marked otherwise).}
 \end{table}
 
 \subsection*{Limits and disclaimer}
-The hit rate was zero in the worst unit, so no non-flat view was accepted there. On the paths the solver skipped about 80 points fewer inferences than the radius-map gate in the worst case. The owner confirmed the strict readings on 2026-11-02 (README). The fail class is not recorded in the catalog.
+The hit rate was zero in the worst unit, so no non-flat view was accepted there. On the paths the solver skipped about 80 points fewer inferences than the radius-map gate in the worst case. I confirmed the strict readings on 2026-11-02 (README). The fail class is not recorded in the catalog.
 
 \subsection*{Cost}
 Time to run: \notrecorded. Time to train: \notrecorded. Wall-clock times are not in the verdict file.
@@ -61,6 +65,6 @@ Time to run: \notrecorded. Time to train: \notrecorded. Wall-clock times are not
 \begin{itemize}[nosep]
   \src{doc/ideas/catalog.json}{entry: family, abstract, gate note}
   \src{playground/_output/36_onion_kmedoids_prototype_solver/full/verdict.json}{verdict FAIL 0 of 6, hit rate and skip gain}
-  \src{playground/36_onion_kmedoids_prototype_solver/README.md}{status: FAIL 0 of 6 units, full run 2026-11-05; owner confirmation}
+  \src{playground/36_onion_kmedoids_prototype_solver/README.md}{status: FAIL 0 of 6 units, full run 2026-11-05; my confirmation}
   \src{.ignore/owner_decisions.md}{line 238: provisional FAIL confirmed as written}
 \end{itemize}

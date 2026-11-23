@@ -2,6 +2,7 @@
 
 \subsection*{Mechanism}
 Fog and volumetric light are filled into a froxel grid. The usual grid has one resolution for the whole frustum. A network reads the camera position and picks a resolution for each region, so flat and empty regions cost less.
+\Cref{fig:o108-1} shows the run-time path.
 \begin{figure}[H]\centering
 \begin{tikzpicture}[node distance=4mm and 5mm]
   \node[nosp/data, text width=2.5cm] (n0) {camera position};
@@ -14,21 +15,23 @@ Fog and volumetric light are filled into a froxel grid. The usual grid has one r
   \draw[nosp/arrow] (n2) -- (n3);
   \draw[nosp/arrow] (n3) -- (n4);
 \end{tikzpicture}
-\caption{Schematic: 108\_adaptive\_froxels at run time.}
+\caption{Schematic: 108\_adaptive\_froxels at run time.}\label{fig:o108-1}
 \end{figure}
 
 \subsection*{Visual}
 No picture of this idea exists in \texttt{doc/repport/diagrams/} or in \texttt{.ignore/benchmark\_results/}, so the sketch below is a schematic.
+\Cref{fig:o108-2} compares the fixed rule with the learned rule.
 \begin{figure}[H]\centering
 \begin{tikzpicture}[node distance=3mm]
   \node[nosp/box, text width=10cm] (b) {Fixed rule: one froxel resolution for the whole frustum};
   \node[nosp/model, text width=10cm, below=of b] (a) {Learned rule: one of three resolutions per region};
 \end{tikzpicture}
-\caption{Schematic: the fixed rule against the learned rule for this idea.}
+\caption{Schematic: the fixed rule against the learned rule for this idea.}\label{fig:o108-2}
 \end{figure}
 
 \subsection*{Model}
-Three resolutions per region. Regions are the nodes of idea 100's tree over idea 79's groups at a fixed depth. Network details: \notrecorded.
+Three resolutions per region. Regions are the nodes of idea \idearef{100}'s tree over idea \idearef{79}'s groups at a fixed depth. Network details: \notrecorded.
+\Cref{fig:o108-3} shows the training path.
 \begin{figure}[H]\centering
 \begin{tikzpicture}[node distance=4mm and 5mm]
   \node[nosp/data, text width=2.5cm] (n0) {training poses};
@@ -41,11 +44,12 @@ Three resolutions per region. Regions are the nodes of idea 100's tree over idea
   \draw[nosp/arrow] (n2) -- (n3);
   \draw[nosp/arrow] (n3) -- (n4);
 \end{tikzpicture}
-\caption{Schematic: training and run-time path of 108\_adaptive\_froxels.}
+\caption{Schematic: training and run-time path of 108\_adaptive\_froxels.}\label{fig:o108-3}
 \end{figure}
 
 \subsection*{Test gate}
 Gate, as recorded: the learned resolution against the fixed froxel grid, on each size tier, worst of 3 seeds, with a pooled A/A control; the gate passed.
+\Cref{fig:o108-4} shows the arms, runs, criterion and outcome of the gate.
 \begin{figure}[H]\centering
 \begin{tikzpicture}[node distance=5mm and 6mm]
   \node[nosp/data, text width=3.3cm] (arms) {learned; fixed grid; constant; distance};
@@ -58,12 +62,14 @@ Gate, as recorded: the learned resolution against the fixed froxel grid, on each
   \draw[nosp/arrow] (crit) -- (pass);
   \draw[nosp/arrow] (crit) -- (fail);
 \end{tikzpicture}
-\caption{Schematic: arms, runs, criterion and outcome of the gate of 108\_adaptive\_froxels.}
+\caption{Schematic: arms, runs, criterion and outcome of the gate of 108\_adaptive\_froxels.}\label{fig:o108-4}
 \end{figure}
 
 \subsection*{Results against the baselines}
+\Cref{tab:o108-5} lists the results against the baselines.
 \begin{table}[H]\centering\small\raggedright
-\begin{tabular}{@{}p{3.1cm}p{2.3cm}p{2.7cm}p{3.1cm}p{5.2cm}@{}}
+\caption{108\_adaptive\_froxels against its baselines, as recorded (ratio to the baseline; below 1 is faster).}\label{tab:o108-5}
+\begin{tabularx}{\linewidth}{@{}Q@{}}
 \toprule
 Arm & Meshes & Training & Inference & Result \\ \midrule
 Fixed froxel grid (baseline) & 9 merged meshes & none & none & 1.000 (reference) \\
@@ -72,12 +78,11 @@ Constant level (ablation) & 9 merged meshes & none & none & 0.7717-0.7736 \\
 Distance rule (ablation) & 9 merged meshes & none & none & 0.7720-0.7736 \\
 Pooled A/A control & 9 merged meshes & none & none & 0.9981-0.9999; half-width 0.17-0.18 \% \\
 \bottomrule
-\end{tabular}
-\caption{108\_adaptive\_froxels against its baselines, as recorded (ratio to the baseline; below 1 is faster).}
+\end{tabularx}
 \end{table}
 
 \subsection*{Limits and disclaimer}
-PASS recorded as unearned (owner round 51, item 8). About 20 \% faster than the fixed grid, but the constant level and the distance rule are about 3 \% faster than the network in every tier. The gain comes from adapting the froxels, not from the network's choice. Not graduated.
+PASS recorded as unearned (my round 51 of decisions, item 8). About 20 \% faster than the fixed grid, but the constant level and the distance rule are about 3 \% faster than the network in every tier. The gain comes from adapting the froxels, not from the network's choice. Not graduated.
 
 \subsection*{Cost}
 Run times: \notrecorded. The run was followed by a one-off 40-minute rest (item 32).

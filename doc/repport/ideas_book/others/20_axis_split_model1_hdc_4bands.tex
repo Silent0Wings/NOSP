@@ -1,7 +1,8 @@
 \ideaheader{20\_axis\_split\_model1\_hdc\_4bands}{Idea 20: Axis-split Model 1 on the high-depth mesh, 4 bands}{\verdictFail}{hdc}{inference}{CPU}{speed}{Idea 18 with one change: the position encoding uses 4 Fourier bands instead of 6.}
 
 \subsection*{Mechanism}
-The same network as idea 18, with 4 bands. It sits between idea 18 (6 bands) and idea 19 (3 bands). The network predicts one root axis split per view, and SAH builds below it.
+The same network as idea \idearef{18}, with 4 bands. It sits between idea \idearef{18} (6 bands) and idea \idearef{19} (3 bands). The network predicts one root axis split per view, and SAH \citep{goldsmith1987automatic,macdonald1990heuristics} builds below it.
+\Cref{fig:o20-1} shows the mechanism at run time.
 \begin{figure}[H]\centering
 \begin{tikzpicture}[node distance=6mm and 9mm]
   \node[nosp/data] (in) {camera pose, 4 bands};
@@ -10,17 +11,19 @@ The same network as idea 18, with 4 bands. It sits between idea 18 (6 bands) and
   \node[nosp/box, right=of sah] (out) {traced cost};
   \draw[nosp/arrow] (in) -- (net); \draw[nosp/arrow] (net) -- (sah); \draw[nosp/arrow] (sah) -- (out);
 \end{tikzpicture}
-\caption{20 at run time (as idea 18, with 4 bands).}
+\caption{20 at run time (as idea \idearef{18}, with 4 bands).}\label{fig:o20-1}
 \end{figure}
 
 \subsection*{Visual}
+\Cref{fig:o20-2} shows the existing picture from the repository.
 \begin{figure}[H]\centering
 \includegraphics[width=.42\linewidth]{doc/repport/diagrams/20_axis_split_model1_hdc_4bands.png}
-\caption{Picture from the repository: idea 20 (4 Fourier bands).}
+\caption{Picture from the repository: idea \idearef{20} (4 Fourier bands).}\label{fig:o20-2}
 \end{figure}
 
 \subsection*{Model}
-Residual MLP, width 128, depth 4, Fourier encoding with 4 bands, 100 epochs with patience 20. Data as idea 18. Device: \notrecorded.
+Residual MLP, width 128, depth 4, Fourier encoding with 4 bands, 100 epochs with patience 20. Data as idea \idearef{18}. Device: \notrecorded.
+\Cref{fig:o20-3} shows the training path.
 \begin{figure}[H]\centering
 \begin{tikzpicture}[node distance=6mm and 8mm]
   \node[nosp/data] (d) {high-depth views};
@@ -29,11 +32,12 @@ Residual MLP, width 128, depth 4, Fourier encoding with 4 bands, 100 epochs with
   \node[nosp/cpu, right=of e] (r) {runtime: one plane};
   \draw[nosp/arrow] (d) -- (t); \draw[nosp/arrow] (t) -- (e); \draw[nosp/arrow] (e) -- (r);
 \end{tikzpicture}
-\caption{20 training path.}
+\caption{20 training path.}\label{fig:o20-3}
 \end{figure}
 
 \subsection*{Test gate}
-As idea 19: for every seed, interleaved eta at least 0.85 and cap-holdout pooled eta above 0.514.
+As idea \idearef{19}: for every seed, interleaved eta at least 0.85 and cap-holdout pooled eta above 0.514.
+\Cref{fig:o20-4} shows the gate.
 \begin{figure}[H]\centering
 \begin{tikzpicture}[node distance=5mm and 7mm]
   \node[nosp/data] (a) {3 seeds};
@@ -42,23 +46,24 @@ As idea 19: for every seed, interleaved eta at least 0.85 and cap-holdout pooled
   \node[nosp/fail, right=of c] (d) {FAIL 1 of 3};
   \draw[nosp/arrow] (a) -- (b); \draw[nosp/arrow] (b) -- (c); \draw[nosp/arrow] (c) -- (d);
 \end{tikzpicture}
-\caption{20 gate.}
+\caption{20 gate.}\label{fig:o20-4}
 \end{figure}
 Gate, as recorded: for every seed, interleaved passes eta at least 0.85 and cap-holdout pooled eta above 0.514. Result: 1 of 3 seeds pass.
 
 \subsection*{Results against the baselines}
+\Cref{tab:o20-5} lists the results against the baselines.
 \begin{table}[H]\centering\small
-\begin{tabularx}{\linewidth}{@{}p{3.6cm}p{2.6cm}p{2.4cm}p{2.4cm}X@{}}\toprule
+\caption{20 by seed (full run, 2026-11-05).}\label{tab:o20-5}
+\begin{tabularx}{\linewidth}{@{}Q@{}}\toprule
 Seed & Meshes & Training & Inference & Result \\\midrule
-1337 & high depth complexity & 1 model & ONNX, CPU & interleaved passes (0.903); cap-holdout 0.289 (fails) \\
+1337 & high depth complexity & 1 model & ONNX \citep{onnxruntime}, CPU & interleaved passes (0.903); cap-holdout 0.289 (fails) \\
 2024 & high depth complexity & 1 model & ONNX, CPU & both pass (interleaved 0.855; cap-holdout 0.527) \\
 7 & high depth complexity & 1 model & ONNX, CPU & interleaved passes (0.876); cap-holdout $-0.028$ (fails) \\\bottomrule
 \end{tabularx}
-\caption{20 by seed (full run, 2026-11-05).}
 \end{table}
 
 \subsection*{Limits and disclaimer}
-Two of the three seeds fail on unseen views. The result sits between 18 and 19 and does not settle the band question. Ideas 22 and 24 repeat the 4-band test on more seeds and as an ensemble.
+Two of the three seeds fail on unseen views. The result sits between 18 and 19 and does not settle the band question. Ideas \idearef{22} and \idearef{24} repeat the 4-band test on more seeds and as an ensemble.
 
 \subsection*{Cost}
 Run time: \notrecorded. Training time: \notrecorded.

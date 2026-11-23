@@ -6,6 +6,7 @@
 
 \paragraph{Ancestry.} Main line, from the root: 51 (cost model distillation) $\to$ \textbf{56} (classifier vs sah, \textbf{winner}) $\to$ this idea. \textit{(from \texttt{doc/ideas/lineage.json})}
 
+\Cref{fig:poster-62} gives the idea at a glance.
 \winnerposter{id=62, title={classifier on re-jittered rays},
   baseline={SAH tree,best constant cell,counted on new rays},
   solution={idea 56 picks,tree per pick,four new ray sets,pooled counted cost},
@@ -16,26 +17,27 @@
   goal={keep the margin on rays no label saw},
   render=56, renderlabel={render of idea 56 (the parent): the classifier's root cut and the SAH cut}}
 
-\starsummary{Idea 56's classifier won on the ray grid its labels were computed on, so its small margin could have been a leak of those labels.}{Keep the margin on new rays: for every seed, classifier / SAH cost $<1$ with CI upper end $<1$, and classifier / best constant cell CI upper end $<1$, with nothing retrained.}{Idea 56's recorded models are read and must reproduce its picks. Each pick is turned into a tree and counted on four new ray sets (jitter seeds 1 to 4), beside the SAH tree and the best constant tree.}{On four new ray sets the classifier's trees still cost slightly less than SAH for all three seeds, the same margin as on idea 56's own rays; for seed 42 the fixed-cell criterion holds only narrowly, and cost is counted, not timed (chart in the results).}
+\starsummary{Idea 56's classifier won on the ray grid its labels were computed on, so its small margin could have been a leak of those labels.}{Keep the margin on new rays: for every seed, classifier / SAH \citep{goldsmith1987automatic,macdonald1990heuristics} cost $<1$ with CI upper end $<1$, and classifier / best constant cell CI upper end $<1$, with nothing retrained.}{Idea 56's recorded models are read and must reproduce its picks. Each pick is turned into a tree and counted on four new ray sets (jitter seeds 1 to 4), beside the SAH tree and the best constant tree.}{On four new ray sets the classifier's trees still cost slightly less than SAH for all three seeds, the same margin as on idea \idearef{56}'s own rays; for seed 42 the fixed-cell criterion holds only narrowly, and cost is counted, not timed (chart in the results).}
 
 \begin{winnercard}
-  \cardrow{Objective}{Counted search cost of idea 56's picked trees on new rays, compared with SAH. Lower is better.}
-  \cardrow{Task}{Input: idea 56's recorded classifier picks and four new ray grids (jitter seeds 1 to 4). Output: pooled counted cost ratios with a bootstrap CI.}
+  \cardrow{Objective}{Counted search cost of idea \idearef{56}'s picked trees on new rays, compared with SAH. Lower is better.}
+  \cardrow{Task}{Input: idea \idearef{56}'s recorded classifier picks and four new ray grids (jitter seeds 1 to 4). Output: pooled counted cost ratios with a bootstrap CI \citep{efron1993bootstrap}.}
   \cardrow{Success criterion}{For every seed: classifier / SAH pooled cost $<1$, its CI upper end $<1$, and classifier / best constant CI upper end $<1$.}
-  \cardrow{Intended use}{Checking that idea 56's gain is not a leak of the labels' ray grid.}
-  \cardrow{Out of scope}{Real-time speed (idea 58); meshes other than the bunny; any new training.}
-  \cardrow{Baseline}{A SAH tree and the best constant cell tree, counted on the same new rays. Jitter 0 (idea 56's grid) is counted only as a reference.}
-  \cardrow{Comparison protocol}{Bunny, 972 gate views (cap directions of idea 56), 3 seeds (1337, 7, 42), jitter seeds 1 to 4 pooled, 95 \% bootstrap CI over directions. Cost is counted, not timed; hardware: one laptop, AMD Ryzen 9 5900HS and RTX 3080 Laptop GPU (run verdict.json).}
-  \cardrow{Trained where}{Nothing is trained. The models are idea 56's. Training device: \notrecorded{} (idea 51's trainer has no GPU path, but no record states the device).}
-  \cardrow{Inferred where}{Idea 56's graphs run on the gate views (stage time 0.1 s in the recorded run) to reproduce its picks. ONNX Runtime from Python on the CPU, 1 thread, about 16 microseconds per pick (inference audit, 2026-11-16). Tree cost is counted offline; the lookup's own time is not in the gated number.}
-  \cardrow{Train--run mismatch}{The models were trained on idea 56's ray grid; the gate uses four new ray grids. The gate views are still the same cap directions of one mesh.}
-  \cardrow{Ablation evidence}{Same trees on idea 56's label grid (jitter 0): 0.99459 / 0.99641 / 0.99773. No other ablation recorded.}
+  \cardrow{Intended use}{Checking that idea \idearef{56}'s gain is not a leak of the labels' ray grid.}
+  \cardrow{Out of scope}{Real-time speed (idea \idearef{58}); meshes other than the bunny \citep{turk1994zippered}; any new training.}
+  \cardrow{Baseline}{A SAH tree and the best constant cell tree, counted on the same new rays. Jitter 0 (idea \idearef{56}'s grid) is counted only as a reference.}
+  \cardrow{Comparison protocol}{Bunny, 972 gate views (cap directions of idea \idearef{56}), 3 seeds (1337, 7, 42), jitter seeds 1 to 4 pooled, 95 \% bootstrap CI over directions. Cost is counted, not timed; hardware: one laptop, AMD Ryzen 9 5900HS and RTX 3080 Laptop GPU (run verdict.json).}
+  \cardrow{Trained where}{Nothing is trained. The models are idea \idearef{56}'s. Training device: \notrecorded{} (idea \idearef{51}'s trainer has no GPU path, but no record states the device).}
+  \cardrow{Inferred where}{Idea 56's graphs run on the gate views (stage time 0.1 s in the recorded run) to reproduce its picks. ONNX Runtime \citep{onnxruntime} from Python on the CPU, 1 thread, about 16 microseconds per pick (inference audit, 2026-11-16). Tree cost is counted offline; the lookup's own time is not in the gated number.}
+  \cardrow{Train--run mismatch}{The models were trained on idea \idearef{56}'s ray grid; the gate uses four new ray grids. The gate views are still the same cap directions of one mesh.}
+  \cardrow{Ablation evidence}{Same trees on idea \idearef{56}'s label grid (jitter 0): 0.99459 / 0.99641 / 0.99773. No other ablation recorded.}
   \cardrow{Reproduce}{\texttt{playground\textbackslash 62\_classifier\_rejittered\_rays\textbackslash run\_all.bat} (full run); setup and all steps in \texttt{doc/ideas/RUNBOOK.md}.}
 \end{winnercard}
 
 \subsection*{Mechanism}
-Idea 56's recorded models are read and run again, and they must reproduce idea 56's picks. Then each pick is turned into a tree and counted on four jitter seeds. A jitter moves the rays a little, so the rays are new. The classifier tree, the SAH tree and the best constant tree are all counted on the same rays, and the pooled costs are compared.
+Idea \idearef{56}'s recorded models are read and run again, and they must reproduce idea \idearef{56}'s picks. Then each pick is turned into a tree and counted on four jitter seeds. A jitter moves the rays a little, so the rays are new. The classifier tree, the SAH tree and the best constant tree are all counted on the same rays, and the pooled costs are compared.
 
+\Cref{fig:w62-1} shows the run-time steps.
 \begin{figure}[H]\centering
 \begin{tikzpicture}[node distance=6mm and 9mm]
   \node[nosp/model] (clf) {idea 56 classifier\\(read, not retrained)};
@@ -48,19 +50,21 @@ Idea 56's recorded models are read and run again, and they must reproduce idea 5
   \draw[nosp/arrow] (rays) -| (count);
   \draw[nosp/arrow] (count) -- (out);
 \end{tikzpicture}
-\caption{Idea 62 at run time.}
+\caption{Idea 62 at run time.}\label{fig:w62-1}
 \end{figure}
 
 \subsection*{Visual}
+\Cref{fig:w62-2} is the picture from the repository.
 \begin{figure}[H]\centering
 \includegraphics[width=.8\linewidth]{doc/repport/diagrams/mechanism_62_classifier_rejittered_rays.png}
-\caption{Repository picture: the mechanism of idea 62.}
+\caption{Repository picture: the mechanism of idea \idearef{62}.}\label{fig:w62-2}
 \end{figure}
 
 \subsection*{Model}
-No new model is trained. The models are idea 56's, on the cap split (settings in the card below). Idea 62 reads them and counts their picks. Jitter 0, which is idea 56's own label grid, is counted only to show that the trees match idea 56's.
+No new model is trained. The models are idea \idearef{56}'s, on the cap split (settings in the card below). Idea \idearef{62} reads them and counts their picks. Jitter 0, which is idea \idearef{56}'s own label grid, is counted only to show that the trees match idea \idearef{56}'s.
 \nospspec{Idea 56's models, read as they are}{hidden layer/40 units, parameters/8353, learning rate/0.001, epochs/60, seeds/1337 and 7 and 42, split/cap}
 
+\Cref{fig:w62-3} shows the data flow.
 \begin{figure}[H]\centering
 \begin{tikzpicture}[node distance=6mm and 8mm]
   \node[nosp/data] (gate) {gate views\\(cap, 972 views)};
@@ -71,10 +75,11 @@ No new model is trained. The models are idea 56's, on the cap split (settings in
   \draw[nosp/arrow] (pick) -- (trees);
   \draw[nosp/arrow] (trees) -- (score);
 \end{tikzpicture}
-\caption{Idea 62 data flow. There is no training step.}
+\caption{Idea 62 data flow. There is no training step.}\label{fig:w62-3}
 \end{figure}
 
 \subsection*{Test gate}
+\Cref{fig:w62-4} shows the gate.
 \begin{figure}[H]\centering
 \begin{tikzpicture}[node distance=6mm and 8mm]
   \node[nosp/data] (views) {972 gate views\\(1080 directions)};
@@ -89,13 +94,14 @@ No new model is trained. The models are idea 56's, on the cap split (settings in
   \draw[nosp/arrow] (gate) -- node[above, font=\scriptsize] {yes} (pass);
   \draw[nosp/arrow] (gate) -- node[below, font=\scriptsize] {no} (fail);
 \end{tikzpicture}
-\caption{Idea 62 gate, the same criteria as idea 56.}
+\caption{Idea 62 gate, the same criteria as idea \idearef{56}.}\label{fig:w62-4}
 \end{figure}
 
-Gate, as recorded (declared before any code or run, owner round 7, item 4): for every seed of idea 56's cap split, on ray grids with jitter seeds 1 to 4 pooled: pooled classifier cost / pooled SAH cost $< 1$, the upper bound of its 95 \% bootstrap CI $< 1$, and the upper bound of the same CI on pooled classifier cost / pooled best-constant cost $< 1$.
+Gate, as recorded (declared before any code or run, my round 7 of decisions, item 4): for every seed of idea \idearef{56}'s cap split, on ray grids with jitter seeds 1 to 4 pooled: pooled classifier cost / pooled SAH cost $< 1$, the upper bound of its 95 \% bootstrap CI $< 1$, and the upper bound of the same CI on pooled classifier cost / pooled best-constant cost $< 1$.
 
 \subsection*{Results against the baselines}
-\begin{nospchart}[nosp ratio, height=5.2cm, xmin=0.97, xmax=1.005, xtick={0.97,0.98,0.99}]{cost ratio to the SAH tree (left of 1 is cheaper)}{Seed 1337 new rays,Seed 7 new rays,Seed 42 new rays,Seed 1337 label grid,Seed 7 label grid,Seed 42 label grid}{Idea 62 against the SAH tree, counted cost, bunny, 972 views. Green: the gated result on new rays (jitter 1 to 4 pooled). Grey: the same trees on idea 56's label grid (jitter 0), reference only.}
+\Cref{fig:w62-c1} charts the recorded results.
+\begin{nospchart}[nosp ratio, height=5.2cm, xmin=0.97, xmax=1.005, xtick={0.97,0.98,0.99}]{cost ratio to the SAH tree (left of 1 is cheaper)}{Seed 1337 new rays,Seed 7 new rays,Seed 42 new rays,Seed 1337 label grid,Seed 7 label grid,Seed 42 label grid}{Idea 62 against the SAH tree, counted cost, bunny, 972 views. Green: the gated result on new rays (jitter 1 to 4 pooled). Grey: the same trees on idea 56's label grid (jitter 0), reference only.\label{fig:w62-c1}}
   \nospratio{Seed 1337 new rays}{0.99467}{nospWin}
   \nospratio{Seed 7 new rays}{0.99637}{nospWin}
   \nospratio{Seed 42 new rays}{0.99777}{nospWin}
@@ -103,30 +109,32 @@ Gate, as recorded (declared before any code or run, owner round 7, item 4): for 
   \nospratio{Seed 7 label grid}{0.99641}{nospWin}
   \nospratio{Seed 42 label grid}{0.99773}{nospWin}
 \end{nospchart}
+\Cref{tab:w62-5} lists the arms and their numbers.
 \begin{table}[H]\centering\small
-\begin{tabularx}{\linewidth}{@{}XXXXX@{}}\toprule
+\caption{Idea 62 against its baselines. Cost is counted, not timed.}\label{tab:w62-5}
+\begin{tabularx}{\linewidth}{@{}Q@{}}\toprule
 Arm & Meshes & Training & Inference & Result \\\midrule
-Classifier / SAH, seed 1337 & bunny, 972 views, jitter 1 to 4 & none (idea 56's model) & \notrecorded{} & 0.99467; CI upper 0.99549: PASS \\
+Classifier / SAH, seed 1337 & bunny, 972 views, jitter 1 to 4 & none (idea \idearef{56}'s model) & \notrecorded{} & 0.99467; CI upper 0.99549: PASS \\
 Classifier / SAH, seed 7 & same & none & \notrecorded{} & 0.99637; CI upper 0.99723: PASS \\
 Classifier / SAH, seed 42 & same & none & \notrecorded{} & 0.99777; CI upper 0.99893: PASS \\
 Classifier / best constant, CI upper & same & none & \notrecorded{} & 0.99605, 0.99777, 0.99943 (seeds 1337, 7, 42): PASS \\
-Same trees on idea 56's label grid (jitter 0, reference) & bunny & none & \notrecorded{} & 0.99459, 0.99641, 0.99773 \\
+Same trees on idea \idearef{56}'s label grid (jitter 0, reference) & bunny & none & \notrecorded{} & 0.99459, 0.99641, 0.99773 \\
 \bottomrule\end{tabularx}
-\caption{Idea 62 against its baselines. Cost is counted, not timed.}
 \end{table}
 
-In plain terms: the margin on new rays matches the one idea 56 found on its own rays.
+In plain terms: the margin on new rays matches the one idea \idearef{56} found on its own rays.
 
 \subsection*{Limits and disclaimer}
 \begin{itemize}[nosep]
-  \item Counted cost only. Idea 58 timed idea 56's trees on the clock and found no speed-up (FAIL 0 of 3). So this result does not show a faster search.
-  \item The margin is small. For seed 42 the constant-cell criterion holds by only about 0.0006 (the idea 56 review of 2026-11-07).
-  \item One mesh (the bunny). The gate views are the cap directions of idea 56.
-  \item The integrity check of idea 56 is cited in the GRADUATION record as REVIEW for one grandfathered line, and this idea's verdict-is-not-trivial check is not recorded.
+  \item Counted cost only. Idea \idearef{58} timed idea \idearef{56}'s trees on the clock and found no speed-up (FAIL 0 of 3). So this result does not show a faster search.
+  \item The margin is small. For seed 42 the constant-cell criterion holds by only about 0.0006 (the idea \idearef{56} review of 2026-11-07).
+  \item One mesh (the bunny). The gate views are the cap directions of idea \idearef{56}.
+  \item The integrity check of idea \idearef{56} is cited in the GRADUATION record as REVIEW for one grandfathered line, and this idea's verdict-is-not-trivial check is not recorded.
 \end{itemize}
 
 \subsection*{Cost}
-\nosppie{Where the 170 s of the full run went (recorded stage times, seconds).}{168.6/scoring, 0.3/inputs, 0.1/inference, 0.5/summary}
+\Cref{fig:w62-p1} shows where the run time went.
+\nosppie{Where the 170 s of the full run went (recorded stage times, seconds).\label{fig:w62-p1}}{168.6/scoring, 0.3/inputs, 0.1/inference, 0.5/summary}
 \begin{itemize}[nosep]
   \item Recorded stage times: about 170 seconds in total (pie above).
   \item Training: none.

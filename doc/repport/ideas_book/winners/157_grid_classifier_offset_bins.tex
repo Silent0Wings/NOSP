@@ -6,6 +6,7 @@
 
 \paragraph{Ancestry.} Main line, from the root: 16 (view conditioned parameter predictor) $\to$ 130 (view param grid classifier) $\to$ this idea. \textit{(from \texttt{doc/ideas/lineage.json})}
 
+\Cref{fig:poster-157} summarises the idea at a glance.
 \winnerposter{id=157, title={grid classifier, offset as bins},
   baseline={AA-SAH search,PCA family,best offset per view},
   solution={camera pose,30 features,network scores,decode split plane,CPU tree build},
@@ -16,7 +17,7 @@
   goal={pick a split plane no costlier than AA-SAH, in under 100 $\mu$s},
   render=157, renderlabel={the app, bunny: the split plane the network picks for the root}}
 
-\starsummary{Each view rebuild of the tree needs a split plane, and the standard search for it costs time. Idea 130's grid classifier chose the plane from a grid; this idea gives the offset as 21 by 25 bins.}{Make the split cost no higher than AA-SAH and than the PCA family on every seed, with the upper ends of both 95 \% ranges below 1, and the decision under 100 \,$\mu$s on average (p99 under 20 \,$\mu$s).}{A small network scores 21 normals and 21 by 25 offset bins from 30 features built natively from the camera pose. The best normal and bin are decoded into a split plane that the CPU tree builder uses once per view rebuild.}{On the bunny, worst of 3 seeds, the split costs a little less than both AA-SAH and PCA and the decision is far under its time limit (chart in the results); the gain is counted split cost, not frame time, on one mesh.}
+\starsummary{Each view rebuild of the tree needs a split plane, and the standard search for it costs time. Idea \idearef{130}'s grid classifier chose the plane from a grid; this idea gives the offset as 21 by 25 bins.}{Make the split cost no higher than AA-SAH\citep{goldsmith1987automatic,macdonald1990heuristics} and than the PCA family on every seed, with the upper ends of both 95 \% ranges below 1, and the decision under 100 \,$\mu$s on average (p99 under 20 \,$\mu$s).}{A small network scores 21 normals and 21 by 25 offset bins from 30 features built natively from the camera pose. The best normal and bin are decoded into a split plane that the CPU tree builder uses once per view rebuild.}{On the Stanford bunny\citep{turk1994zippered}, worst of 3 seeds, the split costs a little less than both AA-SAH and PCA and the decision is far under its time limit (chart in the results); the gain is counted split cost, not frame time, on one mesh.}
 
 \begin{winnercard}
   \cardrow{Objective}{Split cost of the tree for each view: lower than AA-SAH and the PCA family, with a fast decision.}
@@ -35,6 +36,7 @@
 
 \subsection*{Mechanism}
 For each view, the code builds 30 features from the camera pose natively, runs a small network on the CPU that scores 21 normals and 21 by 25 offset bins, and decodes the best normal and bin into a split plane. The CPU tree builder then uses that plane once per view rebuild. The decision is not used by the GPU, so it runs on the CPU.
+\Cref{fig:w157-1} shows how it runs.
 \begin{figure}[H]\centering
 \begin{tikzpicture}[node distance=5mm and 6mm]
   \node[nosp/data, text width=2.3cm] (cam) {camera pose};
@@ -45,10 +47,11 @@ For each view, the code builds 30 features from the camera pose natively, runs a
   \draw[nosp/arrow] (cam) -- (f); \draw[nosp/arrow] (f) -- (n);
   \draw[nosp/arrow] (n) -- (d); \draw[nosp/arrow] (d) -- (out);
 \end{tikzpicture}
-\caption{157 at run time. Every step is on the CPU, in native AVX2 code (one thread, one view at a time).}
+\caption{157 at run time. Every step is on the CPU, in native AVX2 code (one thread, one view at a time).}\label{fig:w157-1}
 \end{figure}
 
 \subsection*{Visual}
+\Cref{fig:w157-2} sketches the idea.
 \begin{figure}[H]\centering
 \begin{tikzpicture}[scale=.36]
   \foreach \r in {0,...,20}{\foreach \c in {0,...,24}{
@@ -58,7 +61,7 @@ For each view, the code builds 30 features from the camera pose natively, runs a
   \node[font=\scriptsize] at (12.5,-1.2) {25 offset bins};
   \node[font=\scriptsize, rotate=90] at (-1.2,10.5) {21 normals};
 \end{tikzpicture}
-\caption{Schematic: the 21 by 25 table of normal and offset bins. The network scores every cell; the decision picks one.}
+\caption{Schematic: the 21 by 25 table of normal and offset bins. The network scores every cell; the decision picks one.}\label{fig:w157-2}
 \end{figure}
 
 \subsection*{Model}
@@ -67,6 +70,7 @@ A two-layer network, 128 units each, with SiLU activations. Two heads: a normal 
 
 
 \nospspec{Output heads}{normal head/21-way, bin head/21 by 25} Labels: measured costs of all 21 by 25 candidates per view (no formula). Training uses idea 130's class terms (SAH-weighted cross-entropy, expected regret, view smoothness with weight 0.2) plus bin terms (label smoothing 0.05). The kept epoch is the one with the lowest validation regret. 100 epochs per arm per seed, seeds 1337, 2024 and 7. Training device: GPU (RTX 3080 Laptop). Training rows: 6.48 million for the three seeds.
+\Cref{fig:w157-3} shows the training path.
 \begin{figure}[H]\centering
 \begin{tikzpicture}[node distance=5mm and 6mm]
   \node[nosp/data, text width=2.4cm] (d) {measured costs of 21 by 25 candidates per view};
@@ -75,10 +79,11 @@ A two-layer network, 128 units each, with SiLU activations. Two heads: a normal 
   \node[nosp/cpu, text width=2.5cm, right=of k] (r) {runtime on CPU, native AVX2, fallback in scalar code};
   \draw[nosp/arrow] (d) -- (t); \draw[nosp/arrow] (t) -- (k); \draw[nosp/arrow] (k) -- (r);
 \end{tikzpicture}
-\caption{157 training path. Training is always on the GPU; the decision runs on the CPU, where its answer is used.}
+\caption{157 training path. Training is always on the GPU; the decision runs on the CPU, where its answer is used.}\label{fig:w157-3}
 \end{figure}
 
 \subsection*{Test gate}
+\Cref{fig:w157-4} shows the test gate.
 \begin{figure}[H]\centering
 \begin{tikzpicture}[node distance=5mm and 6mm]
   \node[nosp/data, text width=2.8cm] (arms) {arms: this network; AA-SAH; PCA family; plain 21 by 25 grid (ablation); exhaustive oracle (label only)};
@@ -89,16 +94,19 @@ A two-layer network, 128 units each, with SiLU activations. Two heads: a normal 
   \draw[nosp/arrow] (arms) -- (runs); \draw[nosp/arrow] (runs) -- (crit);
   \draw[nosp/arrow] (crit) -- (pass); \draw[nosp/arrow] (crit) -- (fail);
 \end{tikzpicture}
-\caption{157 gate. The worst of three seeds decides. A PASS is unearned if the most-common-class ablation matches it.}
+\caption{157 gate. The worst of three seeds decides. A PASS is unearned if the most-common-class ablation matches it.}\label{fig:w157-4}
 \end{figure}
 Gate, as recorded: the network's split cost must be at most the cost of AA-SAH and of PCA on each seed (pooled cost ratio at most 1), the upper ends of both 95 \% ranges below 1, and the decision time below the limits above.
 
 \subsection*{Results against the baselines}
-\begin{nospchart}[nosp gain, height=2.8cm, xmin=0]{\% lower split cost than the baseline (right) or higher (left)}{AA-SAH,PCA}{157 against AA-SAH and against the PCA family, bunny, held-out views, worst of 3 seeds.}
+\Cref{fig:w157-c1} plots one result.
+\begin{nospchart}[nosp gain, height=2.8cm, xmin=0]{\% lower split cost than the baseline (right) or higher (left)}{AA-SAH,PCA}{157 against AA-SAH and against the PCA family, bunny, held-out views, worst of 3 seeds.\label{fig:w157-c1}}
   \addplot[nosp better] coordinates {(0.9,AA-SAH) (3.9,PCA)};
 \end{nospchart}
+\Cref{tab:w157-5} lists the arms and the results.
 \begin{table}[H]\centering\small
-\begin{tabularx}{\linewidth}{@{}lXlXX@{}}\toprule
+\caption{157 against its baselines. The decision time p99 is 1.5 to 2.0 \,$\mu$s per seed (limit 20).}\label{tab:w157-5}
+\begin{tabularx}{\linewidth}{@{}Q@{}}\toprule
 Arm & Meshes & Training & Inference & Result \\\midrule
 AA-SAH tree cost (baseline) & 1 bunny, 3 seeds & none & none & reference \\
 PCA family, best offset per view (baseline) & 1 bunny, 3 seeds & none & none & reference \\
@@ -106,10 +114,10 @@ Network, offset bins (gated) & 1 bunny, 3 seeds & 3 seeds, GPU & CPU, native, ab
 Plain 21 by 25 grid (ablation, same views) & 1 bunny, 3 seeds & as above & as above & the network beats it on every seed \\
 Gap to the exhaustive oracle (label source) & 1 bunny & none & none & 0.24 \% (worst seed) \\
 \bottomrule\end{tabularx}
-\caption{157 against its baselines. The decision time p99 is 1.5 to 2.0 \,$\mu$s per seed (limit 20).}
 \end{table}
 Seed spread is within 0.01 \%.
-\begin{nospchart}[nosp gain, height=2.8cm]{decision time in $\mu$s (range over the seeds)}{Mean,p99}{Decision time of 157 per view, as a range over the seeds.}
+\Cref{fig:w157-c2} plots one result.
+\begin{nospchart}[nosp gain, height=2.8cm]{decision time in $\mu$s (range over the seeds)}{Mean,p99}{Decision time of 157 per view, as a range over the seeds.\label{fig:w157-c2}}
   
   
   
@@ -124,7 +132,7 @@ Seed spread is within 0.01 \%.
 \begin{itemize}[nosep]
   \item The gain is 0.9 \% of counted split cost. It is not a measured frame time.
   \item One mesh (the bunny) and held-out views of it. Not tested on other meshes.
-  \item The decision runs on the CPU, not the GPU. The owner accepted this (decisions item 125): its answer is read by the CPU tree builder, and a GPU round trip would cost more than the decision.
+  \item The decision runs on the CPU, not the GPU. I accepted this (decisions item 125): its answer is read by the CPU tree builder, and a GPU round trip would cost more than the decision.
   \item View smoothness is a training term, reported but not gated.
   \item Integrity was marked REVIEW: a grandfathered rule-9 hit in a shared tools module (a random permutation generator). The automatic check flagged identical values across seeds; the record says this concerns file sizes, not results.
   \item No holes: the task has no visibility.

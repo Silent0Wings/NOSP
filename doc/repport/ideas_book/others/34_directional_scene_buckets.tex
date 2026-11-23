@@ -2,6 +2,7 @@
 
 \subsection*{Mechanism}
 For each scene, six trees (one per camera face) are built once at scene start. At run time the system only switches which tree is active, with hysteresis, so no inference runs per frame.
+\Cref{fig:o34-1} shows the steps at run time.
 \begin{figure}[H]\centering
 \begin{tikzpicture}[node distance=4mm and 5mm]
   \node[nosp/data, text width=2.7cm] (n0) {scene and face};
@@ -12,19 +13,21 @@ For each scene, six trees (one per camera face) are built once at scene start. A
   \draw[nosp/arrow] (n1) -- (n2);
   \draw[nosp/arrow] (n2) -- (n3);
 \end{tikzpicture}
-\caption{Mechanism of \texttt{34\_directional\_scene\_buckets} at run time (schematic).}
+\caption{Mechanism of \texttt{34\_directional\_scene\_buckets} at run time (schematic).}\label{fig:o34-1}
 \end{figure}
 
 \subsection*{Visual}
+\Cref{fig:o34-2} shows the picture from the repository.
 \begin{figure}[H]\centering
 \includegraphics[width=.6\linewidth,height=5cm,keepaspectratio]{doc/repport/diagrams/34_directional_scene_buckets.png}
-\caption{Existing picture from the repository (doc/repport/diagrams).}
+\caption{Existing picture from the repository (doc/repport/diagrams).}\label{fig:o34-2}
 \end{figure}
 
 \subsection*{Model}
 Model D was planned as a small network that reads a 35-value (scene, face) descriptor and picks the build parameters (root mode, path-weight alpha, leaf size). It was never trained: the flow stopped at Gate 0 before training. No model is trained.
 
 \subsection*{Test gate}
+\Cref{fig:o34-3} shows the test gate.
 \begin{figure}[H]\centering
 \begin{tikzpicture}[node distance=4mm and 5mm]
   \node[nosp/data, text width=2.6cm] (arm) {E0 static SAH, E1 direct-optimized buckets};
@@ -35,19 +38,20 @@ Model D was planned as a small network that reads a 35-value (scene, face) descr
   \draw[nosp/arrow] (gate) -- (fail) node[midway, below, font=\scriptsize] {no};
   \draw[nosp/arrow, dashed] (gate) -- (next) node[midway, above, font=\scriptsize] {yes};
 \end{tikzpicture}
-\caption{Gate of \texttt{34\_directional\_scene\_buckets} (schematic).}
+\caption{Gate of \texttt{34\_directional\_scene\_buckets} (schematic).}\label{fig:o34-3}
 \end{figure}
-Pre-check (Gate 0): the direct-optimized buckets (E1) must improve the pooled mean ray cost on S01 to S07 by at least 5 \% over static SAH. If not, the flow ends FAIL 'NOTHING TO LEARN' and trains nothing. The held-out gate on S08 to S10 asks for 5 \% pooled, and no held-out scene more than 1 \% worse.
+Pre-check (Gate 0): the direct-optimized buckets (E1) must improve the pooled mean ray cost on S01 to S07 by at least 5 \% over static SAH\citep{goldsmith1987automatic,macdonald1990heuristics}. If not, the flow ends FAIL 'NOTHING TO LEARN' and trains nothing. The held-out gate on S08 to S10 asks for 5 \% pooled, and no held-out scene more than 1 \% worse.
 
 \subsection*{Results against the baselines}
+\Cref{tab:o34-4} lists the arms and their results.
 \begin{table}[H]\centering\small
-\begin{tabularx}{\linewidth}{@{}p{3.1cm}p{2.6cm}p{2.9cm}p{2.5cm}X@{}}\toprule
+\caption{Results against the baselines (numbers from the verdict file unless marked otherwise).}\label{tab:o34-4}
+\begin{tabularx}{\linewidth}{@{}Q@{}}\toprule
 \textbf{Arm} & \textbf{Scope} & \textbf{Training} & \textbf{Inference} & \textbf{Result} \\\midrule
 E0 static SAH (one tree for every face) & S01 to S07 & none & none & baseline \\
 E1 direct-optimized buckets & S01 to S07, pooled & per-face search & none & 1.05 \% better than SAH (need 5 \%): stopped \\
 Model D (planned) & S08 to S10 & not trained & not run & not reached \\
 \bottomrule\end{tabularx}
-\caption{Results against the baselines (numbers from the verdict file unless marked otherwise).}
 \end{table}
 
 \subsection*{Limits and disclaimer}

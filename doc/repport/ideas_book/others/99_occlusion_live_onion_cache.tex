@@ -2,6 +2,7 @@
 
 \subsection*{Mechanism}
 A camera moves freely. Each frame looks up a cache of earlier network answers, keyed by the camera's ball. On a hit, the stored kept mesh is drawn. On a miss, the network runs live: features are built over every group, the network infers, a removal mask is built over every triangle, and an index is built and uploaded. The frame's cost (cache work, any miss work, and the GPU draw) is compared with drawing the full mesh.
+\Cref{fig:o99-1} shows the mechanism at run time.
 \begin{figure}[H]\centering
 \begin{tikzpicture}[node distance=6mm and 7mm]
   \node[nosp/data] (cam) {camera frame};
@@ -15,10 +16,11 @@ A camera moves freely. Each frame looks up a cache of earlier network answers, k
   \draw[nosp/arrow] (hit) -- (draw); \draw[nosp/arrow] (miss) -| (draw);
   \draw[nosp/arrow] (draw) -- (gate);
 \end{tikzpicture}
-\caption{Idea 99 at run time: a hit is cheap, a miss pays the network on the CPU.}
+\caption{Idea 99 at run time: a hit is cheap, a miss pays the network on the CPU.}\label{fig:o99-1}
 \end{figure}
 
 \subsection*{Visual}
+\Cref{fig:o99-2} shows the setup.
 \begin{figure}[H]\centering
 \begin{tikzpicture}[scale=.9]
   \draw[thick] (0,0) -- (6,0);
@@ -27,13 +29,14 @@ A camera moves freely. Each frame looks up a cache of earlier network answers, k
   \fill[nospFail!60] (5.2,0.1) rectangle ++(0.4,0.6);
   \node[font=\small] at (3,-0.5) {frames: short bars = hits, red bar = a miss};
 \end{tikzpicture}
-\caption{Schematic: most frames hit the cache; the rare miss is the costly frame.}
+\caption{Schematic: most frames hit the cache; the rare miss is the costly frame.}\label{fig:o99-2}
 \end{figure}
 
 \subsection*{Model}
-Idea 95's trained networks (3 seeds per tier, reused unchanged). The network runs live through ONNX on a miss. No training is done in this idea.
+Idea \idearef{95}'s trained networks (3 seeds per tier, reused unchanged). The network runs live through ONNX \citep{onnxruntime} on a miss. No training is done in this idea.
 
 \subsection*{Test gate}
+\Cref{fig:o99-3} shows the gate.
 \begin{figure}[H]\centering
 \begin{tikzpicture}[node distance=5mm and 6mm]
   \node[nosp/data] (arms) {live cached frames\\vs full mesh};
@@ -45,26 +48,27 @@ Idea 95's trained networks (3 seeds per tier, reused unchanged). The network run
   \draw[nosp/arrow] (arms) -- (runs); \draw[nosp/arrow] (runs) -- (stat); \draw[nosp/arrow] (stat) -- (gate);
   \draw[nosp/arrow] (gate) -- (pass); \draw[nosp/arrow] (gate) -- (fail);
 \end{tikzpicture}
-\caption{Idea 99 gate (declared 2026-11-13, owner round 50, before any run).}
+\caption{Idea 99 gate (declared 2026-11-13, my round 50 of decisions, before any run).}\label{fig:o99-3}
 \end{figure}
 The gate: for every tier, the median over its meshes of the pooled frame cost (cache work, miss work and live network GPU draw) over the pooled full-mesh GPU draw is below 1, with its 95 \% upper end below 1, and a pooled A/A control within 0.25 \% of 1.
 
 \subsection*{Results against the baselines}
+\Cref{tab:o99-4} lists the results against the baselines.
 \begin{table}[H]\centering\small
-\begin{tabular}{@{}p{4.4cm}p{1.6cm}p{2.6cm}p{1.6cm}p{5cm}@{}}\toprule
+\caption{Idea 99 against its baseline (re-timed full run, 2026-11-14, hardware record VALID; the gate needs under 100 \%).}\label{tab:o99-4}
+\begin{tabularx}{\linewidth}{@{}Q@{}}\toprule
 Arm & Tier & Training & Inference & Result \\\midrule
 Full mesh GPU draw (baseline) & all & none & none & reference \\
-Live cached frames (this idea) & T100k & idea 95 network & on a miss, CPU & 1,764 \% of the full draw (CI upper 2,140 \%); FAIL \\
-Live cached frames (this idea) & T250k & idea 95 network & on a miss, CPU & 1,689 \% (CI upper 2,066 \%); FAIL \\
-Live cached frames (this idea) & T500k & idea 95 network & on a miss, CPU & 1,745 \% (CI upper 2,103 \%); FAIL \\
-Live network GPU draw alone (idea 96 style) & all & idea 95 network & none & 40 \% to 55 \% of the full draw (reported) \\
-\bottomrule\end{tabular}
-\caption{Idea 99 against its baseline (re-timed full run, 2026-11-14, hardware record VALID; the gate needs under 100 \%).}
+Live cached frames (this idea) & T100k & idea \idearef{95} network & on a miss, CPU & 1,764 \% of the full draw (CI upper 2,140 \%); FAIL \\
+Live cached frames (this idea) & T250k & idea \idearef{95} network & on a miss, CPU & 1,689 \% (CI upper 2,066 \%); FAIL \\
+Live cached frames (this idea) & T500k & idea \idearef{95} network & on a miss, CPU & 1,745 \% (CI upper 2,103 \%); FAIL \\
+Live network GPU draw alone (idea \idearef{96} style) & all & idea \idearef{95} network & none & 40 \% to 55 \% of the full draw (reported) \\
+\bottomrule\end{tabularx}
 \end{table}
 Hit rate 0.940: 6 \% of frames miss the cache. A miss costs 5 to 28 ms on the CPU. The pooled A/A control was 1.0000 to 1.0001 (half-width 0.005 to 0.006 \%).
 
 \subsection*{Limits and disclaimer}
-The GPU draw is cheap, but the frame's miss work on the CPU outweighs everything. The first full run (2026-11-13) gave the same answer (about 1,700 \% on every tier), but its hardware record was INVALID: one of 55 load samples read 8.5 \% foreign load against an 8 \% limit. The owner ruled the FAIL final on that record (round 50 item 4), and then ordered a quiet re-time on 2026-11-14 (round 50 item 13, a VALID record). The re-time repeated the FAIL, so the VALID record replaces the INVALID one. The round 50 gate note is tagged "[ambigious] [need revision]". The catalog gives the failure class as \texttt{implementation}; the decisions file gives the cause as the CPU miss cost. The owner's follow-up (round 50 item 18, 2026-11-14) is a new variant, idea 125 (a rebuilt live cache), not a re-run of this code. Idea 125 graduated (winning\_ideas/125\_occlusion\_live\_cache\_rebuilt); this idea did not.
+The GPU draw is cheap, but the frame's miss work on the CPU outweighs everything. The first full run (2026-11-13) gave the same answer (about 1,700 \% on every tier), but its hardware record was INVALID: one of 55 load samples read 8.5 \% foreign load against an 8 \% limit. I ruled the FAIL final on that record (round 50 item 4), and then ordered a quiet re-time on 2026-11-14 (round 50 item 13, a VALID record). The re-time repeated the FAIL, so the VALID record replaces the INVALID one. The round 50 gate note is tagged "[ambigious] [need revision]". The catalog gives the failure class as \texttt{implementation}; the decisions file gives the cause as the CPU miss cost. My follow-up (round 50 item 18, 2026-11-14) is a new variant, idea \idearef{125} (a rebuilt live cache), not a re-run of this code. Idea \idearef{125} graduated (winning\_ideas/125\_occlusion\_live\_cache\_rebuilt); this idea did not.
 
 \subsection*{Cost}
 Re-time (the record that stands): 6693 s (about 1 hour 52 minutes, 2026-11-14). The first run on 2026-11-13: time not recorded in the files read. Training: none. Estimate against real time: \notrecorded.

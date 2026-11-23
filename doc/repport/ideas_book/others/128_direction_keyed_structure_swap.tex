@@ -1,7 +1,8 @@
 \ideaheader{\detokenize{128_direction_keyed_structure_swap}}{Idea 128: Direction-keyed structure swap}{\verdictNotRun}{gradient}{table}{CPU}{speed}{Idea 71 chose a prebuilt structure per view by k-means on camera position; this idea keys the choice by view-direction cells instead, with the same gate.}
 
 \subsection*{Mechanism}
-Idea 71 picks one of several prebuilt structures per view. This idea keys that pick by view-direction cells, one value per mesh, instead of k-means on camera position.
+Idea \idearef{71} picks one of several prebuilt structures per view. This idea keys that pick by view-direction cells, one value per mesh, instead of k-means on camera position.
+\Cref{fig:o128-1} shows the idea at run time.
 \begin{figure}[H]\centering
 \begin{tikzpicture}[node distance=4mm and 5mm]
   \node[nosp/data, text width=2.5cm] (n0) {view direction};
@@ -14,17 +15,18 @@ Idea 71 picks one of several prebuilt structures per view. This idea keys that p
   \draw[nosp/arrow] (n2) -- (n3);
   \draw[nosp/arrow] (n3) -- (n4);
 \end{tikzpicture}
-\caption{Schematic: 128\_direction\_keyed\_structure\_swap at run time.}
+\caption{Schematic: 128\_direction\_keyed\_structure\_swap at run time.}\label{fig:o128-1}
 \end{figure}
 
 \subsection*{Visual}
 No picture of this idea exists in \texttt{doc/repport/diagrams/} or in \texttt{.ignore/benchmark\_results/}, so the sketch below is a schematic.
+\Cref{fig:o128-2} is a schematic.
 \begin{figure}[H]\centering
 \begin{tikzpicture}[node distance=3mm]
   \node[nosp/box, text width=10cm] (b) {Fixed rule: k-means on camera position};
   \node[nosp/model, text width=10cm, below=of b] (a) {Learned rule: direction-cell key, one value per mesh};
 \end{tikzpicture}
-\caption{Schematic: the fixed rule against the learned rule for this idea.}
+\caption{Schematic: the fixed rule against the learned rule for this idea.}\label{fig:o128-2}
 \end{figure}
 
 \subsection*{Model}
@@ -32,10 +34,11 @@ No model is trained: the keying is by direction cell, one value per mesh (item 3
 No model is trained.
 
 \subsection*{Test gate}
-Gate, as recorded: idea 71's gate with the direction-cell pick, one value per mesh; the guard is reported only (item 37).
+Gate, as recorded: idea \idearef{71}'s gate with the direction-cell pick, one value per mesh; the guard is reported only (item 37).
+\Cref{fig:o128-3} shows the test gate.
 \begin{figure}[H]\centering
 \begin{tikzpicture}[node distance=5mm and 6mm]
-  \node[nosp/data, text width=3.3cm] (arms) {direction-cell pick; idea 71 gate};
+  \node[nosp/data, text width=3.3cm] (arms) {direction-cell pick; idea \idearef{71} gate};
   \node[nosp/model, text width=3.3cm, right=of arms] (runs) {per mesh};
   \node[nosp/gate, text width=2.8cm, right=of runs] (crit) {idea 71 limits};
   \node[nosp/pass, text width=2.4cm, below right=of crit] (pass) {PASS (not reached)};
@@ -45,23 +48,24 @@ Gate, as recorded: idea 71's gate with the direction-cell pick, one value per me
   \draw[nosp/arrow] (crit) -- (pass);
   \draw[nosp/arrow] (crit) -- (fail);
 \end{tikzpicture}
-\caption{Schematic: arms, runs, criterion and outcome of the gate of 128\_direction\_keyed\_structure\_swap.}
+\caption{Schematic: arms, runs, criterion and outcome of the gate of 128\_direction\_keyed\_structure\_swap.}\label{fig:o128-3}
 \end{figure}
 
 \subsection*{Results against the baselines}
+\Cref{tab:o128-4} lists the results against the baselines.
 \begin{table}[H]\centering\small\raggedright
-\begin{tabular}{@{}p{3.1cm}p{2.3cm}p{2.7cm}p{3.1cm}p{5.2cm}@{}}
+\caption{128\_direction\_keyed\_structure\_swap against its baselines, as recorded (ratio to the baseline; below 1 is faster).}\label{tab:o128-4}
+\begin{tabularx}{\linewidth}{@{}Q@{}}
 \toprule
 Arm & Meshes & Training & Inference & Result \\ \midrule
-Idea 71 pick (reference) & per mesh & none & none & failed 1 of 3 (abstract of idea 71) \\
+Idea \idearef{71} pick (reference) & per mesh & none & none & failed 1 of 3 (abstract of idea \idearef{71}) \\
 Direction-cell pick & per mesh & none & none & not run \\
 \bottomrule
-\end{tabular}
-\caption{128\_direction\_keyed\_structure\_swap against its baselines, as recorded (ratio to the baseline; below 1 is faster).}
+\end{tabularx}
 \end{table}
 
 \subsection*{Limits and disclaimer}
-Not built or run. The guard is reported only, because a constant answer can be correct for a mesh (item 37). Idea 71 failed 1 of 3 (abstract).
+Not built or run. The guard is reported only, because a constant answer can be correct for a mesh (item 37). Idea \idearef{71} failed 1 of 3 (abstract).
 
 \subsection*{Cost}
 Not run. Run times: \notrecorded.

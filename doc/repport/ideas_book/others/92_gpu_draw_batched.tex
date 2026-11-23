@@ -1,7 +1,8 @@
 \ideaheader{\detokenize{92_gpu_draw_batched}}{Idea 92: Batched GPU draw of culled kept meshes}{\verdictRest\ (recorded BLOCKED)}{gradient}{measurement}{GPU}{speed}{GPU time of 512 repeated draws per timer query, network kept mesh against exact back-face kept mesh, on the RTX 3080.}
 
 \subsection*{Mechanism}
-One GPU draw lasts only a few microseconds, too short for the timer. So each timer query holds 512 repeated draws of one kept mesh. The network kept mesh (idea 89) and the exact back-face kept mesh are drawn in alternating rounds, and their query times are compared.
+One GPU draw lasts only a few microseconds, too short for the timer. So each timer query holds 512 repeated draws of one kept mesh. The network kept mesh (idea \idearef{89}) and the exact back-face kept mesh are drawn in alternating rounds, and their query times are compared.
+\Cref{fig:o92-1} shows the run-time path.
 \begin{figure}[H]\centering
 \begin{tikzpicture}[node distance=6mm and 8mm]
   \node[nosp/data] (view) {far cap view};
@@ -14,23 +15,25 @@ One GPU draw lasts only a few microseconds, too short for the timer. So each tim
   \draw[nosp/arrow] (net) -- (q1); \draw[nosp/arrow] (bf) -- (q2);
   \draw[nosp/arrow] (q1) -- (ratio); \draw[nosp/arrow] (q2) -- (ratio);
 \end{tikzpicture}
-\caption{Idea 92 at run time (RTX 3080, two arms in alternating rounds).}
+\caption{Idea 92 at run time (RTX 3080, two arms in alternating rounds).}\label{fig:o92-1}
 \end{figure}
 
 \subsection*{Visual}
+\Cref{fig:o92-2} shows how repeated draws share one timer query.
 \begin{figure}[H]\centering
 \begin{tikzpicture}[scale=.9]
   \foreach \i/\p in {0/20,1/30,2/40,3/50,4/60,5/70,6/80,7/90}
     \fill[nospGpu!\p] (\i*0.6,0) rectangle ++(0.5,1.2);
   \node[font=\small, below] at (2.4,-0.2) {512 draws inside one timer query};
 \end{tikzpicture}
-\caption{Schematic: repeated draws stacked inside one timer query, so the query lasts long enough to measure.}
+\caption{Schematic: repeated draws stacked inside one timer query, so the query lasts long enough to measure.}\label{fig:o92-2}
 \end{figure}
 
 \subsection*{Model}
-No model is trained here. The kept meshes are idea 89's network arm (idea 79's recipe, see idea 91). No training diagram.
+No model is trained here. The kept meshes are idea \idearef{89}'s network arm (idea \idearef{79}'s recipe, see idea \idearef{91}). No training diagram.
 
 \subsection*{Test gate}
+\Cref{fig:o92-3} shows the gate.
 \begin{figure}[H]\centering
 \begin{tikzpicture}[node distance=5mm and 6mm]
   \node[nosp/data] (arms) {network kept mesh\\vs back-face kept mesh};
@@ -42,30 +45,31 @@ No model is trained here. The kept meshes are idea 89's network arm (idea 79's r
   \draw[nosp/arrow] (arms) -- (runs); \draw[nosp/arrow] (runs) -- (stat); \draw[nosp/arrow] (stat) -- (gate);
   \draw[nosp/arrow] (gate) -- (pass); \draw[nosp/arrow] (gate) -- (fail);
 \end{tikzpicture}
-\caption{Idea 92 gate (declared 2026-11-11, owner round 41).}
+\caption{Idea 92 gate (declared 2026-11-11, my round 41 of decisions).}\label{fig:o92-3}
 \end{figure}
 The gate: for at least 31 of 35 meshes, the pooled median GPU ratio (network over back-face) is below 1 and its 95 \% upper end is below 1. The A/A control of two uploads of the full mesh must hold within 0.5 \% (half-width) and 0.25 \% of 1, and the renderer must be the RTX 3080, or the verdict is INCOMPLETE.
 
 \subsection*{Results against the baselines}
+\Cref{tab:o92-4} lists the results against the baselines.
 \begin{table}[H]\centering\small
-\begin{tabular}{@{}p{4.4cm}p{1.4cm}p{2.6cm}p{1.6cm}p{5cm}@{}}\toprule
-Arm & Meshes & Training & Inference & Result \\midrule
+\caption{Idea 92 against its baseline (full runs, 2026-11-11; not a verdict).}\label{tab:o92-4}
+\begin{tabularx}{\linewidth}{@{}Q@{}}\toprule
+Arm & Meshes & Training & Inference & Result \\\midrule
 Exact back-face kept mesh (baseline) & 35 & none & none & reference \\
-Network kept mesh (this idea, run 3) & 35 & idea 89 network & \notrecorded & median 0.984, 1.6 \% faster; below 1 on 33 of 35 meshes; BLOCKED \\
-Runs 1 and 2 (same gate) & 35 & idea 89 network & \notrecorded & run 1 median 0.985; run 2 median 0.986; both BLOCKED \\
-\bottomrule\end{tabular}
-\caption{Idea 92 against its baseline (full runs, 2026-11-11; not a verdict).}
+Network kept mesh (this idea, run 3) & 35 & idea \idearef{89} network & \notrecorded & median 0.984, 1.6 \% faster; below 1 on 33 of 35 meshes; BLOCKED \\
+Runs 1 and 2 (same gate) & 35 & idea \idearef{89} network & \notrecorded & run 1 median 0.985; run 2 median 0.986; both BLOCKED \\
+\bottomrule\end{tabularx}
 \end{table}
 
 \subsection*{Limits and disclaimer}
-Three full runs ended INCOMPLETE on the A/A control: run 1 had more failing controls (at least six meshes in its record); run 3 had three tiny low-poly meshes, each failing by a few tenths of a percent. The owner accepted BLOCKED on 2026-11-11 (round 41 item 8) and again after the quiet-machine re-run (round 42). The fresh-uploads fix (round 41 items 6 and 7) was in place for the later runs. The idea's README still reads "built, not run": that line is older text; the verdict files and the decisions file record three runs. The hole limit is not part of this gate.
+Three full runs ended INCOMPLETE on the A/A control: run 1 had more failing controls (at least six meshes in its record); run 3 had three tiny low-poly meshes, each failing by a few tenths of a percent. I accepted BLOCKED on 2026-11-11 (round 41 item 8) and again after the quiet-machine re-run (round 42). The fresh-uploads fix (round 41 items 6 and 7) was in place for the later runs. The idea's README still reads "built, not run": that line is older text; the verdict files and the decisions file record three runs. The hole limit is not part of this gate.
 
 \subsection*{Cost}
 Full run 3: 1571 s (about 26 minutes); run 1: 1534 s; run 2: 1561 s. Quick run: 22 s. Training: none. Estimate against real time: \notrecorded.
 
 \subsection*{Sources}
 \begin{itemize}[nosep]
-  \src{.ignore/owner_decisions.md}{round 41 item 3 (gate, N = 512); items 6 and 7 (fresh uploads, runs); round 42 (run 3 INCOMPLETE, BLOCKED); item 8 (owner acceptance)}
+  \src{.ignore/owner_decisions.md}{round 41 item 3 (gate, N = 512); items 6 and 7 (fresh uploads, runs); round 42 (run 3 INCOMPLETE, BLOCKED); item 8 (my acceptance)}
   \src{playground/_output/92_gpu_draw_batched/full/verdict.json}{INCOMPLETE; median 0.9836 and ratio below 1 on 33 of 35 meshes (counted from the file); A/A failures on three lowpoly meshes}
   \src{playground/_output/92_gpu_draw_batched/full_run1/verdict.json}{INCOMPLETE; median 0.985}
   \src{playground/_output/92_gpu_draw_batched/full_run2/verdict.json}{INCOMPLETE; median 0.986}

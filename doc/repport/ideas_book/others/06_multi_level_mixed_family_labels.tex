@@ -1,7 +1,8 @@
 \ideaheader{06\_multi\_level\_mixed\_family\_labels}{Idea 06: Multi-level mixed family labels}{\verdictFail}{splits}{mix}{CPU}{speed}{A three-level label tree in which every node picks the cheapest plane from all five families.}
 
 \subsection*{Mechanism}
-Each node of a depth-3 tree may use any of the five plane families (axis, view-depth, camera-frame, free-oriented, PCA). A learned model would have to predict the whole tree in one step. The label trees themselves are measured by the tool, and they are cheaper than SAH on average.
+Each node of a depth-3 tree may use any of the five plane families (axis, view-depth, camera-frame, free-oriented, PCA). A learned model would have to predict the whole tree in one step. The label trees themselves are measured by the tool, and they are cheaper than SAH~\citep{goldsmith1987automatic,macdonald1990heuristics} on average.
+\Cref{fig:o06-1} shows the idea at run time.
 \begin{figure}[H]\centering
 \begin{tikzpicture}[node distance=6mm and 9mm]
   \node[nosp/data] (in) {camera pose};
@@ -10,17 +11,19 @@ Each node of a depth-3 tree may use any of the five plane families (axis, view-d
   \node[nosp/box, right=of sah] (out) {cost vs SAH};
   \draw[nosp/arrow] (in) -- (net); \draw[nosp/arrow] (net) -- (sah); \draw[nosp/arrow] (sah) -- (out);
 \end{tikzpicture}
-\caption{06 at run time.}
+\caption{06 at run time.}\label{fig:o06-1}
 \end{figure}
 
 \subsection*{Visual}
+\Cref{fig:o06-2} shows the picture from the repository.
 \begin{figure}[H]\centering
 \includegraphics[width=.42\linewidth]{doc/repport/diagrams/06_multi_level_mixed_family_labels.png}
-\caption{Picture from the repository: idea 06 (multi-level mixed family labels).}
+\caption{Picture from the repository: idea \idearef{06} (multi-level mixed family labels).}\label{fig:o06-2}
 \end{figure}
 
 \subsection*{Model}
 One-shot MLP: pose in, then for each tree slot a present flag, a family and the family's parameters. Three seeds, interleaved and cap-holdout splits, exported to ONNX. Labels: 1000 fixed-radius views, 64 x 64 rays, depth 3. Labelling took 7957 s (about 2.4 hours).
+\Cref{fig:o06-3} sketches the model path.
 \begin{figure}[H]\centering
 \begin{tikzpicture}[node distance=6mm and 8mm]
   \node[nosp/data] (d) {1000 views, 5 families};
@@ -29,11 +32,12 @@ One-shot MLP: pose in, then for each tree slot a present flag, a family and the 
   \node[nosp/model, right=of t] (e) {ONNX};
   \draw[nosp/arrow] (d) -- (l); \draw[nosp/arrow] (l) -- (t); \draw[nosp/arrow] (t) -- (e);
 \end{tikzpicture}
-\caption{06 training path.}
+\caption{06 training path.}\label{fig:o06-3}
 \end{figure}
 
 \subsection*{Test gate}
 Stage G1 is a headroom check on the label trees (must reach 1 \% over SAH). Stage G2 is the trained model: mean eta at least 0.85 on every seed and split, and the model must be cheaper than the best fixed tree.
+\Cref{fig:o06-4} shows the test gate.
 \begin{figure}[H]\centering
 \begin{tikzpicture}[node distance=5mm and 7mm]
   \node[nosp/data] (a) {label trees, depth 1 to 3};
@@ -42,24 +46,25 @@ Stage G1 is a headroom check on the label trees (must reach 1 \% over SAH). Stag
   \node[nosp/fail, right=of c] (d) {FAIL 0 of 6};
   \draw[nosp/arrow] (a) -- (b); \draw[nosp/arrow] (b) -- (c); \draw[nosp/arrow] (c) -- (d);
 \end{tikzpicture}
-\caption{06 gates G1 and G2.}
+\caption{06 gates G1 and G2.}\label{fig:o06-4}
 \end{figure}
 Gate, as recorded: hierarchical headroom $\geq$ 1 \% over SAH, then a trained multi-level predictor with mean eta $\geq$ 0.85 on all 3 seeds x 2 splits. Result: G1 passed, G2 failed on 6 of 6.
 
 \subsection*{Results against the baselines}
+\Cref{tab:o06-5} lists the results against the baselines.
 \begin{table}[H]\centering\small
-\begin{tabularx}{\linewidth}{@{}p{3.6cm}p{2.6cm}p{2.4cm}p{2.4cm}X@{}}\toprule
+\caption{06 against its baselines (full run, 2026-10-16).}\label{tab:o06-5}
+\begin{tabularx}{\linewidth}{@{}Q@{}}\toprule
 Arm & Meshes & Training & Inference & Result \\\midrule
-Label tree, depth 3 & bunny, 1000 views & none & none & 2.19 \% better than SAH (depth 1: 0.72 \%) \\
+Label tree, depth 3 & bunny~\citep{turk1994zippered}, 1000 views & none & none & 2.19 \% better than SAH (depth 1: 0.72 \%) \\
 Best fixed tree & bunny, 1000 views & none & none & cost 0.998 (interleaved), 1.009 (cap) x SAH \\
 One-shot model, interleaved & bunny, 1000 views & 3 seeds & ONNX, CPU & cost 1.020 to 1.022 x SAH; eta $-1.59$ \\
 One-shot model, cap-holdout & bunny, 1000 views & 3 seeds & ONNX, CPU & cost 1.039 to 1.059 x SAH; eta $-2.84$ \\\bottomrule
 \end{tabularx}
-\caption{06 against its baselines (full run, 2026-10-16).}
 \end{table}
 
 \subsection*{Limits and disclaimer}
-The label trees do show real per-view headroom (most of it below the root). The one-shot model does not capture it: it is costlier than SAH, than one fixed tree and than the label root alone. Family wins at depth 2, counted per node: axis 2563, free-oriented 996, pca 286, camera-frame 145. The axis-only tree from this labeler matches idea 08's ladder, with a gap of 0.000 points. A recursive model (idea 09) was the open comparison. Quick runs were smoke tests only.
+The label trees do show real per-view headroom (most of it below the root). The one-shot model does not capture it: it is costlier than SAH, than one fixed tree and than the label root alone. Family wins at depth 2, counted per node: axis 2563, free-oriented 996, pca 286, camera-frame 145. The axis-only tree from this labeler matches idea \idearef{08}'s ladder, with a gap of 0.000 points. A recursive model (idea \idearef{09}) was the open comparison. Quick runs were smoke tests only.
 
 \subsection*{Cost}
 Labelling: 7957 s (about 2.4 hours) for the full run, as recorded in the README. Training time: \notrecorded.

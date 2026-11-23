@@ -1,7 +1,8 @@
 \ideaheader{05\_pca\_split\_family}{Idea 05: PCA split family}{\verdictFail}{splits}{inference}{CPU}{speed}{Root planes are taken along the mesh's principal axes, and a model would pick one axis and an offset.}
 
 \subsection*{Mechanism}
-The candidate planes follow the three principal axes of the mesh, with 25 offsets each. A predictor would map the pose to one axis and one offset. SAH builds below the plane. No predictor was trained in the recorded run.
+The candidate planes follow the three principal axes of the mesh, with 25 offsets each. A predictor would map the pose to one axis and one offset. SAH \citep{goldsmith1987automatic,macdonald1990heuristics} builds below the plane. No predictor was trained in the recorded run.
+\Cref{fig:o05-1} shows the run-time flow.
 \begin{figure}[H]\centering
 \begin{tikzpicture}[node distance=6mm and 9mm]
   \node[nosp/data] (in) {camera pose};
@@ -10,20 +11,22 @@ The candidate planes follow the three principal axes of the mesh, with 25 offset
   \node[nosp/box, right=of sah] (out) {traced cost};
   \draw[nosp/arrow] (in) -- (net); \draw[nosp/arrow] (net) -- (sah); \draw[nosp/arrow] (sah) -- (out);
 \end{tikzpicture}
-\caption{05 at run time, as designed.}
+\caption{05 at run time, as designed.}\label{fig:o05-1}
 \end{figure}
 
 \subsection*{Visual}
+\Cref{fig:o05-2} shows the picture from the repository.
 \begin{figure}[H]\centering
 \includegraphics[width=.42\linewidth]{doc/repport/diagrams/05_pca_split_family.png}
-\caption{Picture from the repository: idea 05 (PCA split family).}
+\caption{Picture from the repository: idea \idearef{05} (PCA split family).}\label{fig:o05-2}
 \end{figure}
 
 \subsection*{Model}
-Planned: an MLP on a 10-value pose input (direction, log distance, 6D rotation), with 3 axis logits and 3 offsets. The flow stops at gate G1, so the model was not trained.
+Planned: an MLP on a 10-value pose input (direction, log distance, 6D rotation \citep{zhou2019continuity}), with 3 axis logits and 3 offsets. The flow stops at gate G1, so the model was not trained.
 
 \subsection*{Test gate}
 Gate G1: mean per-view PCA headroom over SAH must reach 1 \%. A trained predictor would then need mean eta of at least 0.85 on all seeds and splits.
+\Cref{fig:o05-3} shows the test gate.
 \begin{figure}[H]\centering
 \begin{tikzpicture}[node distance=5mm and 7mm]
   \node[nosp/data] (a) {PCA oracle};
@@ -32,18 +35,19 @@ Gate G1: mean per-view PCA headroom over SAH must reach 1 \%. A trained predicto
   \node[nosp/fail, right=of c] (d) {FAIL};
   \draw[nosp/arrow] (a) -- (b); \draw[nosp/arrow] (b) -- (c); \draw[nosp/arrow] (c) -- (d);
 \end{tikzpicture}
-\caption{05 gate G1.}
+\caption{05 gate G1.}\label{fig:o05-3}
 \end{figure}
 Gate, as recorded: PCA headroom $\geq$ 1 \% over SAH, then a trained predictor with mean eta $\geq$ 0.85 on all 3 seeds x 2 splits. Result: G1 failed.
 
 \subsection*{Results against the baselines}
+\Cref{tab:o05-4} lists the arms and their results.
 \begin{table}[H]\centering\small
-\begin{tabularx}{\linewidth}{@{}p{3.6cm}p{2.6cm}p{2.4cm}p{2.4cm}X@{}}\toprule
+\caption{05 against its baselines (full run, 2026-11-05).}\label{tab:o05-4}
+\begin{tabularx}{\linewidth}{@{}Q@{}}\toprule
 Arm & Meshes & Training & Inference & Result \\\midrule
-PCA oracle & bunny, 6000 views & none & none & mean headroom $-2.05$ \% (needs 1 \%); pooled $-3.06$ \% \\
+PCA oracle & bunny \citep{turk1994zippered}, 6000 views & none & none & mean headroom $-2.05$ \% (needs 1 \%); pooled $-3.06$ \% \\
 Axis family (reference) & bunny, 6000 views & none & none & mean $+1.23$ \% \\\bottomrule
 \end{tabularx}
-\caption{05 against its baselines (full run, 2026-11-05).}
 \end{table}
 
 \subsection*{Limits and disclaimer}

@@ -1,7 +1,8 @@
 \ideaheader{\detokenize{77_root_bvh_timing}}{Idea 77: Timing of the root split}{\verdictRest}{gradient}{measurement}{CPU}{speed (timed)}{The traversal time of idea 75's per-view root split is measured against the default SAH tree and plain bvh-index, on the same rays.}
 
 \subsection*{Mechanism}
-Idea 75 joins two bvh-index subtrees under a root split on one of 153 axis planes. A lookup picks the plane for each view. Four arms are traced on the same cap views with one thread: the default SAH tree, the same SAH tree traced again (the control), plain bvh-index, and the picked joined tree. The median time of 50 timed passes is kept for each arm.
+Idea \idearef{75} joins two bvh-index subtrees under a root split on one of 153 axis planes. A lookup picks the plane for each view. Four arms are traced on the same cap views with one thread: the default SAH tree \citep{goldsmith1987automatic,macdonald1990heuristics}, the same SAH tree traced again (the control), plain bvh-index, and the picked joined tree. The median time of 50 timed passes is kept for each arm.
+\Cref{fig:o77-1} shows the run-time flow.
 \begin{figure}[H]\centering
 \begin{tikzpicture}[node distance=7mm and 8mm]
   \node[nosp/data] (in) {216 cap views\\64 by 64 rays};
@@ -10,19 +11,21 @@ Idea 75 joins two bvh-index subtrees under a root split on one of 153 axis plane
   \node[nosp/box, right=of t] (r) {time ratios vs SAH\\and plain};
   \draw[nosp/arrow] (in) -- (arms); \draw[nosp/arrow] (arms) -- (t); \draw[nosp/arrow] (t) -- (r);
 \end{tikzpicture}
-\caption{Idea 77 at run time: four arms traced in rotating order, timed in one thread.}
+\caption{Idea 77 at run time: four arms traced in rotating order, timed in one thread.}\label{fig:o77-1}
 \end{figure}
 
 \subsection*{Visual}
+\Cref{fig:o77-2} shows the picture from the repository.
 \begin{figure}[H]\centering
 \includegraphics[width=.7\linewidth]{doc/repport/diagrams/77_root_bvh_timing.png}
-\caption{Repository diagram for idea 77.}
+\caption{Repository diagram for idea \idearef{77}.}\label{fig:o77-2}
 \end{figure}
 
 \subsection*{Model}
-No model is trained. The pick is a nearest-neighbour lookup over the 153 joined trees of idea 75, tuned on the inner cap. The chosen k per mesh is \notrecorded here. Stored trees: 17 MB (bunny), 36 MB (dragon\_res4), 153 MB (dragon\_res3), 564 MB (crytek\_sponza). Lookup cost: 0.087 to 0.091 ms per view.
+No model is trained. The pick is a nearest-neighbour lookup over the 153 joined trees of idea \idearef{75}, tuned on the inner cap. The chosen k per mesh is \notrecorded{} here. Stored trees: 17 MB (bunny \citep{turk1994zippered}), 36 MB (dragon\_res4), 153 MB (dragon\_res3), 564 MB (crytek\_sponza \citep{mcguire2017archive}). Lookup cost: 0.087 to 0.091 ms per view.
 
 \subsection*{Test gate}
+\Cref{fig:o77-3} shows the test gate.
 \begin{figure}[H]\centering
 \begin{tikzpicture}[node distance=6mm and 9mm]
   \node[nosp/gate] (aa) {A/A control\\half-width $\leq$ 0.5 \%?};
@@ -35,12 +38,14 @@ No model is trained. The pick is a nearest-neighbour lookup over the 153 joined 
   \draw[nosp/arrow] (g) -- node[above, font=\scriptsize]{yes} (p);
   \draw[nosp/arrow, dashed] (aa) -- node[below, font=\scriptsize]{no} (bl);
 \end{tikzpicture}
-\caption{Idea 77 gate: the control must be quiet first, then the ratios must pass.}
+\caption{Idea 77 gate: the control must be quiet first, then the ratios must pass.}\label{fig:o77-3}
 \end{figure}
-Gate (owner, round 17, item 1): for every mesh (bunny, dragon\_res4, dragon\_res3, crytek\_sponza), on cap\_holdout: pooled median time of the pick / pooled median time of the default SAH tree $<$ 1, the CI upper end $<$ 1, and the same two tests against plain bvh-index. The A/A control must have a half-width of at most 0.5 \%.
+Gate (my round 17 of decisions, item 1): for every mesh (bunny, dragon\_res4, dragon\_res3, crytek\_sponza), on cap\_holdout: pooled median time of the pick / pooled median time of the default SAH tree $<$ 1, the CI upper end $<$ 1, and the same two tests against plain bvh-index. The A/A control must have a half-width of at most 0.5 \%.
 
 \subsection*{Results against the baselines}
+\Cref{tab:o77-4} lists the arms and their results.
 \begin{table}[H]\centering\small
+\caption{Idea 77 timing, against the default SAH tree and plain bvh-index. Gate PASS on all four rows.}\label{tab:o77-4}
 \begin{tabular}{@{}lllll@{}}\toprule
 Mesh & Pick / SAH (CI upper) & Pick / plain (CI upper) & A/A ratio & A/A half-width \\\midrule
 bunny & 0.984152 (0.986574) & 0.983243 (0.986870) & 0.990425 & 0.050 \% \\
@@ -48,15 +53,14 @@ dragon\_res4 & 0.979081 (0.981974) & 0.988672 (0.990414) & 0.989457 & 0.077 \% \
 dragon\_res3 & 0.994206 (0.997325) & 0.995966 (0.998311) & 0.990773 & 0.111 \% \\
 crytek\_sponza & 0.811425 (0.814861) & 0.961393 (0.964642) & 0.993996 & 0.070 \% \\
 \bottomrule\end{tabular}
-\caption{Idea 77 timing, against the default SAH tree and plain bvh-index. Gate PASS on all four rows.}
 \end{table}
 
 \subsection*{Limits and disclaimer}
-\textbf{Verdict word: AT REST.} The gate passed 4 of 4, and the owner kept that verdict (decisions, round 18, item 3). But idea 75 is not graduated, and the owner asked for a clean re-timing before any graduation (round 18, item 2; idea 80). No macro exists for a passing result that is not graduated, so the at-rest tag is used.
+\textbf{Verdict word: AT REST.} The gate passed 4 of 4, and I kept that verdict (decisions, round 18, item 3). But idea \idearef{75} is not graduated, and I asked for a clean re-timing before any graduation (round 18, item 2; idea \idearef{80}). No macro exists for a passing result that is not graduated, so the at-rest tag is used.
 \begin{itemize}[nosep]
   \item The A/A control does not read 1. The same tree measured against itself reads about 1 % apart (ratio 0.990 to 0.994). That bias is as large as the margin on dragon\_res3, so the timing is not clean.
   \item Counted cost and time differ: the counted gain on bunny is 2.6 \%, the timed gain 1.6 \%. On dragon\_res3 the counted and timed differences correlate only weakly (r = 0.58).
-  \item Break-even against SAH: 1.4 million rays (bunny), 2.6 million (dragon\_res4), 36.6 million (dragon\_res3), 3.8 million (crytek\_sponza).
+  \item Break-even against SAH: 1.4 million rays (bunny), 2.6 million (dragon\_\allowbreak res4), 36.6 million (dragon\_\allowbreak res3), 3.8 million (crytek\_sponza).
   \item Four meshes, one thread, 216 cap views.
 \end{itemize}
 

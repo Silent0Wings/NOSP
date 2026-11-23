@@ -2,6 +2,7 @@
 
 \subsection*{Mechanism}
 Anchors, validity zones and stored masks live in GPU buffers. A hit reuses the stored mask with no network. A miss never blocks the frame: the previous or fixed mask is drawn while a compute pass fills the entry. The next anchor is prefetched along the camera motion.
+\Cref{fig:o158-1} shows the run-time path.
 \begin{figure}[H]\centering
 \begin{tikzpicture}[node distance=4mm and 5mm]
   \node[nosp/data, text width=2.9cm] (m0) {camera pose};
@@ -12,10 +13,11 @@ Anchors, validity zones and stored masks live in GPU buffers. A hit reuses the s
   \draw[nosp/arrow] (m1) -- (m2);
   \draw[nosp/arrow] (m2) -- (m3);
 \end{tikzpicture}
-\caption{\texttt{158\_onion\_low\_latency\_gpu} at run time (steps, not a measured timeline).}
+\caption{\texttt{158\_onion\_low\_latency\_gpu} at run time (steps, not a measured timeline).}\label{fig:o158-1}
 \end{figure}
 
 \subsection*{Visual}
+\Cref{fig:o158-2} shows the repository picture.
 \begin{figure}[H]\centering
 \begin{tikzpicture}[node distance=4mm and 5mm]
   \node[nosp/data, text width=2.9cm] (s0) {camera pose};
@@ -24,13 +26,14 @@ Anchors, validity zones and stored masks live in GPU buffers. A hit reuses the s
   \draw[nosp/arrow] (s0) -- (s1);
   \draw[nosp/arrow] (s1) -- (s2);
 \end{tikzpicture}
-\caption{Schematic: how \texttt{158\_onion\_low\_latency\_gpu} picks its answer. No picture of this idea exists in the repository.}
+\caption{Schematic: how \texttt{158\_onion\_low\_latency\_gpu} picks its answer. No picture of this idea exists in the repository.}\label{fig:o158-2}
 \end{figure}
 
 \subsection*{Model}
-The network of ideas 125 and 131 is read by this idea; its architecture and training are \notrecorded in the record.
+The network of ideas \idearef{125} and \idearef{131} is read by this idea; its architecture and training are \notrecorded in the record.
 
 \subsection*{Test gate}
+\Cref{fig:o158-3} shows the gate.
 \begin{figure}[H]\centering
 \begin{tikzpicture}[node distance=5mm and 5mm]
   \node[nosp/data, text width=2.9cm] (a) {whole mesh; fixed mask; network every frame; live cache on GPU (125 re-implemented); anchored onion with and without prefetch};
@@ -41,26 +44,27 @@ The network of ideas 125 and 131 is read by this idea; its architecture and trai
   \draw[nosp/arrow] (a) -- (r); \draw[nosp/arrow] (r) -- (c);
   \draw[nosp/arrow] (c) -- (p); \draw[nosp/arrow] (c) -- (f);
 \end{tikzpicture}
-\caption{\texttt{158\string_onion\string_low\string_latency\string_gpu} test gate, as recorded.}
+\caption{\texttt{158\string_onion\string_low\string_latency\string_gpu} test gate, as recorded.}\label{fig:o158-3}
 \end{figure}
-Gate as proposed (owner to confirm): per tier, worst of 3 seeds, the onion frame time is below the whole mesh and below the fixed mask, with CI upper below 1.
+Gate as proposed (I still have to confirm): per tier, worst of 3 seeds, the onion frame time is below the whole mesh and below the fixed mask, with CI upper below 1.
 
 \subsection*{Results against the baselines}
+\Cref{tab:o158-4} lists the results against the baselines.
 \begin{table}[H]\centering\small
-\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{3.3cm}>{\raggedright\arraybackslash}p{2.7cm}>{\raggedright\arraybackslash}p{2.6cm}>{\raggedright\arraybackslash}p{2.5cm}>{\raggedright\arraybackslash}X@{}}
+\caption{\texttt{158\_onion\_low\_latency\_gpu} against its baselines.}\label{tab:o158-4}
+\begin{tabularx}{\linewidth}{@{}Q@{}}
 \toprule
 Arm & Meshes & Training & Inference & Result \\
 \midrule
-Onion, quick run & T100k\_1 & idea 125 and 131 networks & GPU & 6.2 times slower than the whole mesh; 8.6 times slower than the fixed mask; no cache hits \\
+Onion, quick run & T100k\_\allowbreak 1 & idea \idearef{125} and \idearef{131} networks & GPU & 6.2 times slower than the whole mesh; 8.6 times slower than the fixed mask; no cache hits \\
 \bottomrule
 \end{tabularx}
-\caption{\texttt{158\_onion\_low\_latency\_gpu} against its baselines.}
 \end{table}
 
 \subsection*{Limits and disclaimer}
 \begin{itemize}[nosep]
   \item AT REST by the no-room rule (catalog). No full run.
-  \item The flow ran end to end only after a triangle-to-group map was taken from idea 109 files (catalog).
+  \item The flow ran end to end only after a triangle-to-group map was taken from idea \idearef{109} files (catalog).
   \item Item 129 asked for the completed flow and the adaptive onion; the record here shows the quick run only.
 \end{itemize}
 

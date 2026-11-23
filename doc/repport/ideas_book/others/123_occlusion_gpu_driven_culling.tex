@@ -1,7 +1,8 @@
 \ideaheader{\detokenize{123_occlusion_gpu_driven_culling}}{Idea 123: GPU-driven occlusion culling}{\verdictNotRun}{culling}{inference}{GPU}{speed}{The learned culling runs fully on the GPU: a compute-shader network, a cell mask and an indirect multi-draw, so only the camera enters the bus.}
 
 \subsection*{Mechanism}
-Idea 100's network moves to a compute shader that reads the camera uniform. It builds the cell mask and an indirect draw list on the GPU, and multi-draws the kept cells of one shared mesh.
+Idea \idearef{100}'s network moves to a compute shader that reads the camera uniform. It builds the cell mask and an indirect draw list on the GPU, and multi-draws the kept cells of one shared mesh.
+\Cref{fig:o123-1} shows the mechanism at run time.
 \begin{figure}[H]\centering
 \begin{tikzpicture}[node distance=4mm and 5mm]
   \node[nosp/data, text width=2.5cm] (n0) {camera uniform};
@@ -14,25 +15,27 @@ Idea 100's network moves to a compute shader that reads the camera uniform. It b
   \draw[nosp/arrow] (n2) -- (n3);
   \draw[nosp/arrow] (n3) -- (n4);
 \end{tikzpicture}
-\caption{Schematic: 123\_occlusion\_gpu\_driven\_culling at run time.}
+\caption{Schematic: 123\_occlusion\_gpu\_driven\_culling at run time.}\label{fig:o123-1}
 \end{figure}
 
 \subsection*{Visual}
 No picture of this idea exists in \texttt{doc/repport/diagrams/} or in \texttt{.ignore/benchmark\_results/}, so the sketch below is a schematic.
+\Cref{fig:o123-2} shows the setup.
 \begin{figure}[H]\centering
 \begin{tikzpicture}[node distance=3mm]
   \node[nosp/box, text width=10cm] (b) {Fixed rule: CPU network, CPU draw list};
   \node[nosp/model, text width=10cm, below=of b] (a) {Learned rule: compute-shader network, GPU draw list};
 \end{tikzpicture}
-\caption{Schematic: the fixed rule against the learned rule for this idea.}
+\caption{Schematic: the fixed rule against the learned rule for this idea.}\label{fig:o123-2}
 \end{figure}
 
 \subsection*{Model}
-No model is trained in this idea: the network is idea 100's, moved to the GPU as one batch per mesh and seed (item 124). Layers and size: \notrecorded.
+No model is trained in this idea: the network is idea \idearef{100}'s, moved to the GPU as one batch per mesh and seed (item 124). Layers and size: \notrecorded.
 No model is trained.
 
 \subsection*{Test gate}
 Gate, as recorded: GPU time against the full mesh, GPU memory near one mesh, at most 256 bytes of CPU-to-GPU traffic per frame, and a guard that the network must decide something; not run.
+\Cref{fig:o123-3} shows the gate.
 \begin{figure}[H]\centering
 \begin{tikzpicture}[node distance=5mm and 6mm]
   \node[nosp/data, text width=3.3cm] (arms) {GPU-driven; full mesh};
@@ -45,19 +48,20 @@ Gate, as recorded: GPU time against the full mesh, GPU memory near one mesh, at 
   \draw[nosp/arrow] (crit) -- (pass);
   \draw[nosp/arrow] (crit) -- (fail);
 \end{tikzpicture}
-\caption{Schematic: arms, runs, criterion and outcome of the gate of 123\_occlusion\_gpu\_driven\_culling.}
+\caption{Schematic: arms, runs, criterion and outcome of the gate of 123\_occlusion\_gpu\_driven\_culling.}\label{fig:o123-3}
 \end{figure}
 
 \subsection*{Results against the baselines}
+\Cref{tab:o123-4} lists the results against the baselines.
 \begin{table}[H]\centering\small\raggedright
-\begin{tabular}{@{}p{3.1cm}p{2.3cm}p{2.7cm}p{3.1cm}p{5.2cm}@{}}
+\caption{123\_occlusion\_gpu\_driven\_culling against its baselines, as recorded (ratio to the baseline; below 1 is faster).}\label{tab:o123-4}
+\begin{tabularx}{\linewidth}{@{}Q@{}}
 \toprule
 Arm & Meshes & Training & Inference & Result \\ \midrule
 Full mesh (baseline) & 9 merged meshes & none & none & \notrecorded \\
-GPU-driven culling & 9 merged meshes & reads idea 100 & GPU & not run \\
+GPU-driven culling & 9 merged meshes & reads idea \idearef{100} & GPU & not run \\
 \bottomrule
-\end{tabular}
-\caption{123\_occlusion\_gpu\_driven\_culling against its baselines, as recorded (ratio to the baseline; below 1 is faster).}
+\end{tabularx}
 \end{table}
 
 \subsection*{Limits and disclaimer}

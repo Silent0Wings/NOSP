@@ -2,6 +2,7 @@
 
 \subsection*{Mechanism}
 A tree over the groups holds several versions of each part. For each view a network picks one level per node, and the frame draws the chosen levels. The gate compares draw time with a distance rule fitted on training views.
+\Cref{fig:o102-1} shows the run-time flow.
 \begin{figure}[H]\centering
 \begin{tikzpicture}[node distance=4mm and 5mm]
   \node[nosp/data, text width=2.5cm] (n0) {camera position};
@@ -14,21 +15,23 @@ A tree over the groups holds several versions of each part. For each view a netw
   \draw[nosp/arrow] (n2) -- (n3);
   \draw[nosp/arrow] (n3) -- (n4);
 \end{tikzpicture}
-\caption{Schematic: 102\_occlusion\_node\_lod at run time.}
+\caption{Schematic: 102\_occlusion\_node\_lod at run time.}\label{fig:o102-1}
 \end{figure}
 
 \subsection*{Visual}
 No picture of this idea exists in \texttt{doc/repport/diagrams/} or in \texttt{.ignore/benchmark\_results/}, so the sketch below is a schematic.
+\Cref{fig:o102-2} shows how the answer is chosen.
 \begin{figure}[H]\centering
 \begin{tikzpicture}[node distance=3mm]
   \node[nosp/box, text width=10cm] (b) {Fixed rule: one level chosen by distance per group};
   \node[nosp/model, text width=10cm, below=of b] (a) {Learned rule: one level chosen per node by the network};
 \end{tikzpicture}
-\caption{Schematic: the fixed rule against the learned rule for this idea.}
+\caption{Schematic: the fixed rule against the learned rule for this idea.}\label{fig:o102-2}
 \end{figure}
 
 \subsection*{Model}
-One MLP per mesh: five inputs, three hidden layers of 256, nodes times three logits; 2.2 to 10.8 million parameters. ONNX Runtime on the CPU, one thread, called from Python per view (gate note). Training size and epochs: \notrecorded.
+One MLP per mesh: five inputs, three hidden layers of 256, nodes times three logits; 2.2 to 10.8 million parameters. ONNX Runtime \citep{onnxruntime} on the CPU, one thread, called from Python per view (gate note). Training size and epochs: \notrecorded.
+\Cref{fig:o102-3} shows the training path.
 \begin{figure}[H]\centering
 \begin{tikzpicture}[node distance=4mm and 5mm]
   \node[nosp/data, text width=2.5cm] (n0) {labels: best level per node};
@@ -39,11 +42,12 @@ One MLP per mesh: five inputs, three hidden layers of 256, nodes times three log
   \draw[nosp/arrow] (n1) -- (n2);
   \draw[nosp/arrow] (n2) -- (n3);
 \end{tikzpicture}
-\caption{Schematic: training and run-time path of 102\_occlusion\_node\_lod.}
+\caption{Schematic: training and run-time path of 102\_occlusion\_node\_lod.}\label{fig:o102-3}
 \end{figure}
 
 \subsection*{Test gate}
 Gate, as recorded: the learned levels against the fitted distance rule on held-out far cap views, GPU draw time, each tier must pass with CI upper below 1 (fails 0 of 3 tiers).
+\Cref{fig:o102-4} shows the test gate.
 \begin{figure}[H]\centering
 \begin{tikzpicture}[node distance=5mm and 6mm]
   \node[nosp/data, text width=3.3cm] (arms) {learned levels; distance rule};
@@ -56,12 +60,14 @@ Gate, as recorded: the learned levels against the fitted distance rule on held-o
   \draw[nosp/arrow] (crit) -- (pass);
   \draw[nosp/arrow] (crit) -- (fail);
 \end{tikzpicture}
-\caption{Schematic: arms, runs, criterion and outcome of the gate of 102\_occlusion\_node\_lod.}
+\caption{Schematic: arms, runs, criterion and outcome of the gate of 102\_occlusion\_node\_lod.}\label{fig:o102-4}
 \end{figure}
 
 \subsection*{Results against the baselines}
+\Cref{tab:o102-5} lists the arms and their results.
 \begin{table}[H]\centering\small\raggedright
-\begin{tabular}{@{}p{3.1cm}p{2.3cm}p{2.7cm}p{3.1cm}p{5.2cm}@{}}
+\caption{102\_occlusion\_node\_lod against its baselines, as recorded (ratio to the baseline; below 1 is faster).}\label{tab:o102-5}
+\begin{tabularx}{\linewidth}{@{}Q@{}}
 \toprule
 Arm & Meshes & Training & Inference & Result \\ \midrule
 Distance rule (baseline) & 9 merged meshes & fitted on training views & none & 1.000 (reference) \\
@@ -69,12 +75,11 @@ Learned levels & 9 merged meshes & MLP per mesh & CPU per view, outside the gate
 Pooled A/A control, run 1 & 9 merged meshes & none & none & 1.0000-1.0004 \\
 Pooled A/A control, run 5 & 9 merged meshes & none & none & 0.9995-1.0001 \\
 \bottomrule
-\end{tabular}
-\caption{102\_occlusion\_node\_lod against its baselines, as recorded (ratio to the baseline; below 1 is faster).}
+\end{tabularx}
 \end{table}
 
 \subsection*{Limits and disclaimer}
-FAIL, failed as a structural tie. The node walk stopped at the root (1.0 to 1.1 nodes per view), so one level per mesh was drawn, the same draw as the distance rule on 87-100 \% of views (gate note). Five runs gave the same tie. Idea 145 was built to decide below the root, after a check of label variation (item 67). Audit of 2026-11-17: cause training\_data, labels are whole-mesh by construction (gate note). The catalog fail class is model. Runs 1 to 4 had INVALID hardware records (foreign load); run 5 is VALID (item 25).
+FAIL, failed as a structural tie. The node walk stopped at the root (1.0 to 1.1 nodes per view), so one level per mesh was drawn, the same draw as the distance rule on 87-100 \% of views (gate note). Five runs gave the same tie. Idea \idearef{145} was built to decide below the root, after a check of label variation (item 67). Audit of 2026-11-17: cause training\_data, labels are whole-mesh by construction (gate note). The catalog fail class is model. Runs 1 to 4 had INVALID hardware records (foreign load); run 5 is VALID (item 25).
 
 \subsection*{Cost}
 Full run and each re-time: \notrecorded. Training time: \notrecorded.

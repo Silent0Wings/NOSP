@@ -2,6 +2,7 @@
 
 \subsection*{Mechanism}
 A tree over moving objects must be updated each frame. Refitting is cheap but loosens the boxes; rebuilding is tight but costly. A network reads each node's motion and loosening and decides per node which to do.
+\Cref{fig:o118-1} shows the run-time flow.
 \begin{figure}[H]\centering
 \begin{tikzpicture}[node distance=4mm and 5mm]
   \node[nosp/data, text width=2.5cm] (n0) {node motion and loosening};
@@ -12,21 +13,23 @@ A tree over moving objects must be updated each frame. Refitting is cheap but lo
   \draw[nosp/arrow] (n1) -- (n2);
   \draw[nosp/arrow] (n2) -- (n3);
 \end{tikzpicture}
-\caption{Schematic: 118\_refit\_or\_rebuild at run time.}
+\caption{Schematic: 118\_refit\_or\_rebuild at run time.}\label{fig:o118-1}
 \end{figure}
 
 \subsection*{Visual}
 No picture of this idea exists in \texttt{doc/repport/diagrams/} or in \texttt{.ignore/benchmark\_results/}, so the sketch below is a schematic.
+\Cref{fig:o118-2} shows how the answer is chosen.
 \begin{figure}[H]\centering
 \begin{tikzpicture}[node distance=3mm]
   \node[nosp/box, text width=10cm] (b) {Fixed rule: one fixed rule for the whole tree};
   \node[nosp/model, text width=10cm, below=of b] (a) {Learned rule: refit or rebuild decided per node};
 \end{tikzpicture}
-\caption{Schematic: the fixed rule against the learned rule for this idea.}
+\caption{Schematic: the fixed rule against the learned rule for this idea.}\label{fig:o118-2}
 \end{figure}
 
 \subsection*{Model}
 Network details: \notrecorded.
+\Cref{fig:o118-3} shows the training path.
 \begin{figure}[H]\centering
 \begin{tikzpicture}[node distance=4mm and 5mm]
   \node[nosp/data, text width=2.5cm] (n0) {training motion per node};
@@ -39,11 +42,12 @@ Network details: \notrecorded.
   \draw[nosp/arrow] (n2) -- (n3);
   \draw[nosp/arrow] (n3) -- (n4);
 \end{tikzpicture}
-\caption{Schematic: training and run-time path of 118\_refit\_or\_rebuild.}
+\caption{Schematic: training and run-time path of 118\_refit\_or\_rebuild.}\label{fig:o118-3}
 \end{figure}
 
 \subsection*{Test gate}
 Gate, as recorded: learned refit-or-rebuild against the fixed rule, CPU time, each tier must pass with a pooled A/A control.
+\Cref{fig:o118-4} shows the test gate.
 \begin{figure}[H]\centering
 \begin{tikzpicture}[node distance=5mm and 6mm]
   \node[nosp/data, text width=3.3cm] (arms) {learned rule; fixed rule};
@@ -56,12 +60,14 @@ Gate, as recorded: learned refit-or-rebuild against the fixed rule, CPU time, ea
   \draw[nosp/arrow] (crit) -- (pass);
   \draw[nosp/arrow] (crit) -- (fail);
 \end{tikzpicture}
-\caption{Schematic: arms, runs, criterion and outcome of the gate of 118\_refit\_or\_rebuild.}
+\caption{Schematic: arms, runs, criterion and outcome of the gate of 118\_refit\_or\_rebuild.}\label{fig:o118-4}
 \end{figure}
 
 \subsection*{Results against the baselines}
+\Cref{tab:o118-5} lists the arms and their results.
 \begin{table}[H]\centering\small\raggedright
-\begin{tabular}{@{}p{3.1cm}p{2.3cm}p{2.7cm}p{3.1cm}p{5.2cm}@{}}
+\caption{118\_refit\_or\_rebuild against its baselines, as recorded (ratio to the baseline; below 1 is faster).}\label{tab:o118-5}
+\begin{tabularx}{\linewidth}{@{}Q@{}}
 \toprule
 Arm & Meshes & Training & Inference & Result \\ \midrule
 Fixed rule (baseline) & 9 merged meshes & none & none & 1.000 (reference) \\
@@ -69,8 +75,7 @@ Learned decision & 9 merged meshes & \notrecorded & CPU & 2.25 (CI 2.88) T100k; 
 Pooled A/A control & 9 merged meshes & none & none & 1.0041 (half-width 0.537 \%) T100k; 1.0024 (0.360 \%) T250k; 0.9995 (0.163 \%) T500k \\
 Quality, SAH against baseline & 9 merged meshes & none & none & 0.98-1.03 \\
 \bottomrule
-\end{tabular}
-\caption{118\_refit\_or\_rebuild against its baselines, as recorded (ratio to the baseline; below 1 is faster).}
+\end{tabularx}
 \end{table}
 
 \subsection*{Limits and disclaimer}

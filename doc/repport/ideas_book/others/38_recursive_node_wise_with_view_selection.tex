@@ -2,6 +2,7 @@
 
 \subsection*{Mechanism}
 A classifier first picks one split family for a view (axis, camera frame, PCA or view depth). A recursive model then predicts each node's split inside that family only, so it cannot pick a family that is wrong for the view.
+\Cref{fig:o38-1} shows the run-time path.
 \begin{figure}[H]\centering
 \begin{tikzpicture}[node distance=4mm and 5mm]
   \node[nosp/data, text width=2.7cm] (n0) {view pose};
@@ -12,19 +13,21 @@ A classifier first picks one split family for a view (axis, camera frame, PCA or
   \draw[nosp/arrow] (n1) -- (n2);
   \draw[nosp/arrow] (n2) -- (n3);
 \end{tikzpicture}
-\caption{Mechanism of \texttt{38\_recursive\_node\_wise\_with\_view\_selection} at run time (schematic).}
+\caption{Mechanism of \texttt{38\_recursive\_node\_wise\_with\_view\_selection} at run time (schematic).}\label{fig:o38-1}
 \end{figure}
 
 \subsection*{Visual}
+\Cref{fig:o38-2} is the picture kept in the repository.
 \begin{figure}[H]\centering
 \includegraphics[width=.6\linewidth,height=5cm,keepaspectratio]{doc/repport/diagrams/38_recursive_node_wise_with_view_selection.png}
-\caption{Existing picture from the repository (doc/repport/diagrams).}
+\caption{Existing picture from the repository (doc/repport/diagrams).}\label{fig:o38-2}
 \end{figure}
 
 \subsection*{Model}
 Planned, not trained. The run stopped at the pre-check, so neither the classifier nor the recursive model was trained. No model is trained.
 
 \subsection*{Test gate}
+\Cref{fig:o38-3} shows the gate.
 \begin{figure}[H]\centering
 \begin{tikzpicture}[node distance=4mm and 5mm]
   \node[nosp/data, text width=2.6cm] (arm) {pre-check: per-view family oracle; A1 select-then-recurse, A0 axis-only};
@@ -35,23 +38,24 @@ Planned, not trained. The run stopped at the pre-check, so neither the classifie
   \draw[nosp/arrow] (gate) -- (fail) node[midway, below, font=\scriptsize] {no};
   \draw[nosp/arrow, dashed] (gate) -- (next) node[midway, above, font=\scriptsize] {yes};
 \end{tikzpicture}
-\caption{Gate of \texttt{38\_recursive\_node\_wise\_with\_view\_selection} (schematic).}
+\caption{Gate of \texttt{38\_recursive\_node\_wise\_with\_view\_selection} (schematic).}\label{fig:o38-3}
 \end{figure}
 Pre-check: the label-tree oracle gain of per-view family choice must be at least 2 \% on training views. The gate then asks, for every seed, that the pooled A1 cost be at most 0.98 of the pooled A0 cost on held-out views.
 
 \subsection*{Results against the baselines}
+\Cref{tab:o38-4} lists the results against the baselines.
 \begin{table}[H]\centering\small
-\begin{tabularx}{\linewidth}{@{}p{3.1cm}p{2.6cm}p{2.9cm}p{2.5cm}X@{}}\toprule
+\caption{Results against the baselines (numbers from the verdict file unless marked otherwise).}\label{tab:o38-4}
+\begin{tabularx}{\linewidth}{@{}Q@{}}\toprule
 \textbf{Arm} & \textbf{Scope} & \textbf{Training} & \textbf{Inference} & \textbf{Result} \\\midrule
-Oracle per-view family choice & training views & none & none & 0.011 \% gain (need 2 \%): stopped \\
+Oracle per-view family choice & train\-ing views & none & none & 0.011 \% gain (need 2 \%): stopped \\
 A0 axis-only recursive & held-out views & not trained & not run & not reached \\
 A1 select, then recurse & held-out views & not trained & not run & not reached \\
 \bottomrule\end{tabularx}
-\caption{Results against the baselines (numbers from the verdict file unless marked otherwise).}
 \end{table}
 
 \subsection*{Limits and disclaimer}
-The idea failed at its pre-check: per-view family choice gained 0.011 \% on training views, against 2 \% needed, so it reached about 1/180 of the gain needed. The record gives a reason: ideas 02 to 05 measured under 1 \% root-plane headroom over SAH on the bunny (README). The fail class is not recorded in the catalog.
+The idea failed at its pre-check: per-view family choice gained 0.011 \% on training views, against 2 \% needed, so it reached about 1/180 of the gain needed. The record gives a reason: ideas \idearef{02} to \idearef{05} measured under 1 \% root-plane headroom over SAH \citep{goldsmith1987automatic,macdonald1990heuristics} on the bunny \citep{turk1994zippered} (README). The fail class is not recorded in the catalog.
 
 \subsection*{Cost}
 Only the pre-check ran, so no model was trained and no measured run was timed past it. Time to run: \notrecorded.

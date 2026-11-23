@@ -1,7 +1,8 @@
 \ideaheader{18\_axis\_split\_model1\_hdc}{Idea 18: Axis-split Model 1 on the high-depth mesh}{\verdictFail}{hdc}{inference}{CPU}{speed}{Idea 01 unchanged, run on a mesh with high depth complexity instead of the bunny.}
 
 \subsection*{Mechanism}
-The same network as idea 01 predicts one root axis split from the camera pose. Only the mesh changes. SAH builds the rest, and the tree is traced against the best plane per view.
+The same network as idea \idearef{01} predicts one root axis split from the camera pose. Only the mesh changes. SAH\citep{goldsmith1987automatic,macdonald1990heuristics} builds the rest, and the tree is traced against the best plane per view.
+\Cref{fig:o18-1} shows the steps at run time.
 \begin{figure}[H]\centering
 \begin{tikzpicture}[node distance=6mm and 9mm]
   \node[nosp/data] (in) {camera pose};
@@ -10,17 +11,19 @@ The same network as idea 01 predicts one root axis split from the camera pose. O
   \node[nosp/box, right=of sah] (out) {traced cost};
   \draw[nosp/arrow] (in) -- (net); \draw[nosp/arrow] (net) -- (sah); \draw[nosp/arrow] (sah) -- (out);
 \end{tikzpicture}
-\caption{18 at run time (as idea 01).}
+\caption{18 at run time (as idea \idearef{01}).}\label{fig:o18-1}
 \end{figure}
 
 \subsection*{Visual}
+\Cref{fig:o18-2} shows the picture from the repository.
 \begin{figure}[H]\centering
 \includegraphics[width=.42\linewidth]{doc/repport/diagrams/18_axis_split_model1_hdc.png}
-\caption{Picture from the repository: idea 18 (axis-split Model 1, high-depth mesh).}
+\caption{Picture from the repository: idea \idearef{18} (axis-split Model 1, high-depth mesh).}\label{fig:o18-2}
 \end{figure}
 
 \subsection*{Model}
-Residual MLP, width 128, depth 4, Fourier encoding with 6 bands, expected-cost loss, 100 epochs with patience 20 (the same settings as idea 01). Data: the high-depth-complexity set, 1000 directions x 6 shells, 64 x 64 rays (6000 views, seed 1337). The config file names a different 5000-record file; the README names the 6000-view set and is followed here. Device: \notrecorded.
+Residual MLP, width 128, depth 4, Fourier encoding with 6 bands, expected-cost loss, 100 epochs with patience 20 (the same settings as idea \idearef{01}). Data: the high-depth-complexity set, 1000 directions x 6 shells, 64 x 64 rays (6000 views, seed 1337). The config file names a different 5000-record file; the README names the 6000-view set and is followed here. Device: \notrecorded.
+\Cref{fig:o18-3} shows the training steps.
 \begin{figure}[H]\centering
 \begin{tikzpicture}[node distance=6mm and 8mm]
   \node[nosp/data] (d) {high-depth views};
@@ -29,11 +32,12 @@ Residual MLP, width 128, depth 4, Fourier encoding with 6 bands, expected-cost l
   \node[nosp/cpu, right=of e] (r) {runtime: one plane};
   \draw[nosp/arrow] (d) -- (t); \draw[nosp/arrow] (t) -- (e); \draw[nosp/arrow] (e) -- (r);
 \end{tikzpicture}
-\caption{18 training path.}
+\caption{18 training path.}\label{fig:o18-3}
 \end{figure}
 
 \subsection*{Test gate}
-Identical to idea 01: mean eta at least 0.85 on every seed x split (6 runs).
+Identical to idea \idearef{01}: mean eta at least 0.85 on every seed x split (6 runs).
+\Cref{fig:o18-4} shows the test gate.
 \begin{figure}[H]\centering
 \begin{tikzpicture}[node distance=5mm and 7mm]
   \node[nosp/data] (a) {SAH and oracle};
@@ -42,23 +46,24 @@ Identical to idea 01: mean eta at least 0.85 on every seed x split (6 runs).
   \node[nosp/fail, right=of c] (d) {FAIL 3 of 6};
   \draw[nosp/arrow] (a) -- (b); \draw[nosp/arrow] (b) -- (c); \draw[nosp/arrow] (c) -- (d);
 \end{tikzpicture}
-\caption{18 gate (M2).}
+\caption{18 gate (M2).}\label{fig:o18-4}
 \end{figure}
 Gate, as recorded: mean eta $\geq$ 0.85 (\texttt{nosp\_eval}) on every seed x split. Result: 3 of 6 runs pass.
 
 \subsection*{Results against the baselines}
+\Cref{tab:o18-5} lists the arms and their results.
 \begin{table}[H]\centering\small
-\begin{tabularx}{\linewidth}{@{}p{3.6cm}p{2.6cm}p{2.4cm}p{2.4cm}X@{}}\toprule
+\caption{18 against its baselines (full run, 2026-11-05).}\label{tab:o18-5}
+\begin{tabularx}{\linewidth}{@{}Q@{}}\toprule
 Arm & Meshes & Training & Inference & Result \\\midrule
 Model, interleaved split & high depth complexity & 3 seeds & ONNX, CPU & pooled eta 0.882; cost 0.953 x SAH \\
 Model, cap-holdout split & high depth complexity & 3 seeds & ONNX, CPU & pooled eta 0.371; cost 0.944 x SAH (needs eta above 0.514) \\
 Per-view oracle (reference) & high depth complexity & none & none & 3.35 \% better than the best constant plane \\\bottomrule
 \end{tabularx}
-\caption{18 against its baselines (full run, 2026-11-05).}
 \end{table}
 
 \subsection*{Limits and disclaimer}
-On this mesh the model does well on views it has seen (interleaved split) and poorly on unseen view regions (cap-holdout). That gap started the series of ideas 19 to 24, which change the Fourier bands and the seeds. The gain over SAH is real on interleaved views, so the failure is about generalization to new views.
+On this mesh the model does well on views it has seen (interleaved split) and poorly on unseen view regions (cap-holdout). That gap started the series of ideas \idearef{19} to \idearef{24}, which change the Fourier bands and the seeds. The gain over SAH is real on interleaved views, so the failure is about generalization to new views.
 
 \subsection*{Cost}
 Run time: \notrecorded. Training time: \notrecorded.

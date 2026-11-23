@@ -1,7 +1,8 @@
 \ideaheader{\detokenize{96_occlusion_size_tiers_all_meshes}}{Idea 96: Size tiers with every mesh drawn}{\textcolor{nospWin}{\textbf{PASS}}, not graduated}{culling}{mix}{GPU}{speed}{Idea 95's three size tiers with all nine merged meshes drawn, and the back-face hole rule dropped.}
 
 \subsection*{Mechanism}
-Idea 95's finished networks and masks are reused, so only the GPU timing runs. Every merged mesh with a closed share of at least 50 \% is drawn. The network kept mesh and the exact back-face kept mesh are timed on the RTX 3080 in alternating rounds, and their ratio is pooled per tier. Holes are measured and reported, not used as a test.
+Idea \idearef{95}'s finished networks and masks are reused, so only the GPU timing runs. Every merged mesh with a closed share of at least 50 \% is drawn. The network kept mesh and the exact back-face kept mesh are timed on the RTX 3080 in alternating rounds, and their ratio is pooled per tier. Holes are measured and reported, not used as a test.
+\Cref{fig:o96-1} shows the idea at run time.
 \begin{figure}[H]\centering
 \begin{tikzpicture}[node distance=6mm and 8mm]
   \node[nosp/model] (masks) {idea 95 masks\\and networks};
@@ -12,10 +13,11 @@ Idea 95's finished networks and masks are reused, so only the GPU timing runs. E
   \draw[nosp/arrow] (masks) -- (nine); \draw[nosp/arrow] (nine) -- (draw);
   \draw[nosp/arrow] (draw) -- (hole); \draw[nosp/arrow] (draw) -- (gate);
 \end{tikzpicture}
-\caption{Idea 96 at run time.}
+\caption{Idea 96 at run time.}\label{fig:o96-1}
 \end{figure}
 
 \subsection*{Visual}
+\Cref{fig:o96-2} shows the nine merged meshes.
 \begin{figure}[H]\centering
 \begin{tikzpicture}[scale=.9]
   \foreach \x in {0,1,2}
@@ -23,13 +25,14 @@ Idea 95's finished networks and masks are reused, so only the GPU timing runs. E
       \draw[thick, fill=nospGpu!20] (\x*1.1,\y*1.1) rectangle ++(0.8,0.8);
   \node[font=\small] at (1.6,-0.6) {3 x 3 merged meshes, one tier per row};
 \end{tikzpicture}
-\caption{Schematic: nine merged meshes in three tiers of three (not to scale).}
+\caption{Schematic: nine merged meshes in three tiers of three (not to scale).}\label{fig:o96-2}
 \end{figure}
 
 \subsection*{Model}
-No model is trained here. The networks and masks are idea 95's (idea 79's recipe), reused unchanged. No training diagram.
+No model is trained here. The networks and masks are idea \idearef{95}'s (idea \idearef{79}'s recipe), reused unchanged. No training diagram.
 
 \subsection*{Test gate}
+\Cref{fig:o96-3} shows the gate.
 \begin{figure}[H]\centering
 \begin{tikzpicture}[node distance=5mm and 6mm]
   \node[nosp/data] (arms) {network kept mesh\\vs back-face kept mesh};
@@ -41,30 +44,31 @@ No model is trained here. The networks and masks are idea 95's (idea 79's recipe
   \draw[nosp/arrow] (arms) -- (runs); \draw[nosp/arrow] (runs) -- (stat); \draw[nosp/arrow] (stat) -- (gate);
   \draw[nosp/arrow] (gate) -- (pass); \draw[nosp/arrow] (gate) -- (fail);
 \end{tikzpicture}
-\caption{Idea 96 gate (declared 2026-11-13, owner round 48).}
+\caption{Idea 96 gate (declared 2026-11-13, my round 48 of decisions).}\label{fig:o96-3}
 \end{figure}
 The gate: in every tier, the pooled median of the network over back-face GPU time is below 1, its 95 \% upper end is below 1, and the tier's pooled A/A control is within 0.25 \% of 1 with a half-width of at most 0.5 \%.
 
 \subsection*{Results against the baselines}
+\Cref{tab:o96-4} lists the arms and their results.
 \begin{table}[H]\centering\small
-\begin{tabular}{@{}p{4.4cm}p{1.6cm}p{2.6cm}p{1.6cm}p{5cm}@{}}\toprule
+\caption{Idea 96 against its baseline (full run, 2026-11-13, hardware record VALID). Triangle ranges from idea \idearef{95}'s plan, section 1.}\label{tab:o96-4}
+\begin{tabularx}{\linewidth}{@{}UVVVY@{}}\toprule
 Tier (merged triangles) & Arm & Training & Inference & Result \\\midrule
-T100k (86k to 120k) & network vs back-face & idea 95 network & \notrecorded & median 0.479 (CI upper 0.486): 52 \% faster; PASS \\
-T250k (202k to 211k) & network vs back-face & idea 95 network & \notrecorded & median 0.690 (CI upper 0.700): 31 \% faster; PASS \\
-T500k (402k to 440k) & network vs back-face & idea 95 network & \notrecorded & median 0.664 (CI upper 0.670): 34 \% faster; PASS \\
-\bottomrule\end{tabular}
-\caption{Idea 96 against its baseline (full run, 2026-11-13, hardware record VALID). Triangle ranges from idea 95's plan, section 1.}
+T100k (86k to 120k) & network vs back-face & idea \idearef{95} network & \notrecorded & median 0.479 (CI upper 0.486): 52 \% faster; PASS \\
+T250k (202k to 211k) & network vs back-face & idea \idearef{95} network & \notrecorded & median 0.690 (CI upper 0.700): 31 \% faster; PASS \\
+T500k (402k to 440k) & network vs back-face & idea \idearef{95} network & \notrecorded & median 0.664 (CI upper 0.670): 34 \% faster; PASS \\
+\bottomrule\end{tabularx}
 \end{table}
 The pooled A/A control was 0.9998 to 1.0001, with a half-width of at most 0.06 \%. The worst-view hole share of the network arm was 1.0 to 3.1 \% (reported only).
 
 \subsection*{Limits and disclaimer}
-The gate passed on a valid hardware record, with the controls holding. The meshes are merged groups of Objaverse objects placed on a grid, not single real models; idea 98 tests one real model. Holes are reported, never gated (owner round 48 item 1, tagged "[ambigious] [need revision]"). Each tier has only three meshes. The quick run was BLOCKED on its A/A control (median 1.009, half-width 2.8 \%); a quick run is not a verdict. Nothing has graduated (owner's decision).
+The gate passed on a valid hardware record, with the controls holding. The meshes are merged groups of Objaverse\citep{deitke2023objaverse} objects placed on a grid, not single real models; idea \idearef{98} tests one real model. Holes are reported, never gated (my round 48 of decisions, item 1, tagged "[ambigious] [need revision]"). Each tier has only three meshes. The quick run was BLOCKED on its A/A control (median 1.009, half-width 2.8 \%); a quick run is not a verdict. Nothing has graduated (my decision).
 
 \subsection*{Cost}
-Full run 3111 s (about 52 minutes, 2026-11-13). Quick run: time not recorded. Training: none in this run (reuses idea 95). Estimate against real time: \notrecorded.
+Full run 3111 s (about 52 minutes, 2026-11-13). Quick run: time not recorded. Training: none in this run (reuses idea \idearef{95}). Estimate against real time: \notrecorded.
 
 \subsection*{Sources}
-\begin{itemize}[nosep]
+\begin{itemize}[nosep]\raggedright
   \src{.ignore/owner_decisions.md}{round 48 items 1 to 3 (no hole rule, build and run, result PASS); round 49 item 1 (holes reported only)}
   \src{playground/_output/96_occlusion_size_tiers_all_meshes/full/verdict.json}{PASS 3/3; median and CI key values per tier}
   \src{playground/_output/96_occlusion_size_tiers_all_meshes/full/hardware_run.md}{VALID; 3111 s}

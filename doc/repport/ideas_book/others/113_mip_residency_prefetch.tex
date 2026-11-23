@@ -2,6 +2,7 @@
 
 \subsection*{Mechanism}
 A texture's mip levels are kept in video memory and the rest are streamed. A network reads the camera path and predicts the mips the next view needs. Those are uploaded ahead, under the same byte budget.
+\Cref{fig:o113-1} shows the steps at run time.
 \begin{figure}[H]\centering
 \begin{tikzpicture}[node distance=4mm and 5mm]
   \node[nosp/data, text width=2.5cm] (n0) {camera path};
@@ -14,21 +15,23 @@ A texture's mip levels are kept in video memory and the rest are streamed. A net
   \draw[nosp/arrow] (n2) -- (n3);
   \draw[nosp/arrow] (n3) -- (n4);
 \end{tikzpicture}
-\caption{Schematic: 113\_mip\_residency\_prefetch at run time.}
+\caption{Schematic: 113\_mip\_residency\_prefetch at run time.}\label{fig:o113-1}
 \end{figure}
 
 \subsection*{Visual}
 No picture of this idea exists in \texttt{doc/repport/diagrams/} or in \texttt{.ignore/benchmark\_results/}, so the sketch below is a schematic.
+\Cref{fig:o113-2} is a schematic of how it picks its answer.
 \begin{figure}[H]\centering
 \begin{tikzpicture}[node distance=3mm]
   \node[nosp/box, text width=10cm] (b) {Fixed rule: feedback from the view just drawn, a stall on change};
   \node[nosp/model, text width=10cm, below=of b] (a) {Learned rule: mips predicted from the camera path};
 \end{tikzpicture}
-\caption{Schematic: the fixed rule against the learned rule for this idea.}
+\caption{Schematic: the fixed rule against the learned rule for this idea.}\label{fig:o113-2}
 \end{figure}
 
 \subsection*{Model}
 Network details: \notrecorded.
+\Cref{fig:o113-3} shows the training steps.
 \begin{figure}[H]\centering
 \begin{tikzpicture}[node distance=4mm and 5mm]
   \node[nosp/data, text width=2.5cm] (n0) {training camera paths};
@@ -41,11 +44,12 @@ Network details: \notrecorded.
   \draw[nosp/arrow] (n2) -- (n3);
   \draw[nosp/arrow] (n3) -- (n4);
 \end{tikzpicture}
-\caption{Schematic: training and run-time path of 113\_mip\_residency\_prefetch.}
+\caption{Schematic: training and run-time path of 113\_mip\_residency\_prefetch.}\label{fig:o113-3}
 \end{figure}
 
 \subsection*{Test gate}
 Gate, as recorded: learned prefetch against previous-frame feedback under a byte budget of 2 \% of all mip bytes; the run is blocked if no arm has a choice.
+\Cref{fig:o113-4} shows the test gate.
 \begin{figure}[H]\centering
 \begin{tikzpicture}[node distance=5mm and 6mm]
   \node[nosp/data, text width=3.3cm] (arms) {learned prefetch; feedback};
@@ -58,24 +62,25 @@ Gate, as recorded: learned prefetch against previous-frame feedback under a byte
   \draw[nosp/arrow] (crit) -- (pass);
   \draw[nosp/arrow] (crit) -- (fail);
 \end{tikzpicture}
-\caption{Schematic: arms, runs, criterion and outcome of the gate of 113\_mip\_residency\_prefetch.}
+\caption{Schematic: arms, runs, criterion and outcome of the gate of 113\_mip\_residency\_prefetch.}\label{fig:o113-4}
 \end{figure}
 
 \subsection*{Results against the baselines}
+\Cref{tab:o113-5} lists the arms and their results.
 \begin{table}[H]\centering\small\raggedright
-\begin{tabular}{@{}p{3.1cm}p{2.3cm}p{2.7cm}p{3.1cm}p{5.2cm}@{}}
+\caption{113\_mip\_residency\_prefetch against its baselines, as recorded (ratio to the baseline; below 1 is faster).}\label{tab:o113-5}
+\begin{tabularx}{\linewidth}{@{}Q@{}}
 \toprule
 Arm & Meshes & Training & Inference & Result \\ \midrule
 Previous-frame feedback (baseline) & 9 merged meshes & none & none & \notrecorded \\
 Learned prefetch & 9 merged meshes & \notrecorded & \notrecorded & no timing ran \\
 Needed share of mip bytes & 9 merged meshes & none & none & 1.24-3.71 \%; 5 of 9 meshes at or under 2 \% \\
 \bottomrule
-\end{tabular}
-\caption{113\_mip\_residency\_prefetch against its baselines, as recorded (ratio to the baseline; below 1 is faster).}
+\end{tabularx}
 \end{table}
 
 \subsection*{Limits and disclaimer}
-BLOCKED, no timing ran. The degenerate-budget guard stopped the run at the schedule stage: on T100k\_3 and four other meshes the mips that the scored views need already fit the 2 \% budget, so no arm had a choice (item 42). The owner's option is a smaller budget, such as 1 \%, on fresh seeds. Catalog fail class: measurement.
+BLOCKED, no timing ran. The degenerate-budget guard stopped the run at the schedule stage: on T100k\_3 and four other meshes the mips that the scored views need already fit the 2 \% budget, so no arm had a choice (item 42). My option is a smaller budget, such as 1 \%, on fresh seeds. Catalog fail class: measurement.
 
 \subsection*{Cost}
 No timing ran. Run times: \notrecorded.

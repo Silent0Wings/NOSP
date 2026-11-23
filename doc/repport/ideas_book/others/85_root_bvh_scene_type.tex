@@ -1,52 +1,55 @@
 \ideaheader{\detokenize{85_root_bvh_scene_type}}{Idea 85: Scene type: architecture, clutter and interior}{\verdictRest\ (INCOMPLETE, BLOCKED by the A/A control)}{gradient}{measurement}{CPU}{speed}{Does idea 75's pick gain more on architecture, clutter and interior scenes than on single objects? Tested on 48 new meshes.}
 
 \subsection*{Mechanism}
-Idea 81 suggested that scenes of three types gain most from idea 75's per-view pick. This idea tests it on 48 meshes that no earlier idea used: 8 each of architecture, clutter and interior, and 24 single objects (8 each of organic, thin and lowpoly). For each mesh and view, the pick is timed against the default SAH tree, with each tree traced from its own copy.
+Idea \idearef{81} suggested that scenes of three types gain most from idea \idearef{75}'s per-view pick. This idea tests it on 48 meshes that no earlier idea used: 8 each of architecture, clutter and interior, and 24 single objects (8 each of organic, thin and lowpoly). For each mesh and view, the pick is timed against the default SAH \citep{goldsmith1987automatic,macdonald1990heuristics} tree, with each tree traced from its own copy.
+\Cref{fig:o85-1} shows the run-time path.
 \begin{figure}[H]\centering
 \begin{tikzpicture}[node distance=6mm and 9mm]
-  \node[nosp/data] (m) {48 new meshes (3 scene types, 3 object types)};
-  \node[nosp/cpu, right=of m] (pick) {per-view pick (idea 76 lookup)};
-  \node[nosp/cpu, right=of pick] (time) {time pick and SAH tree};
-  \node[nosp/gate, right=of time] (stat) {category median vs single objects};
+  \node[nosp/data, text width=2.6cm] (m) {48 new meshes (3 scene types, 3 object types)};
+  \node[nosp/cpu, right=of m, text width=2.6cm] (pick) {per-view pick (idea \idearef{76} lookup)};
+  \node[nosp/cpu, right=of pick, text width=2.6cm] (time) {time pick and SAH tree};
+  \node[nosp/gate, right=of time, text width=2.6cm] (stat) {category median vs single objects};
   \draw[nosp/arrow] (m) -- (pick); \draw[nosp/arrow] (pick) -- (time); \draw[nosp/arrow] (time) -- (stat);
 \end{tikzpicture}
-\caption{Idea 85 at run time: the statistic compares scene types with single objects.}
+\caption{Idea 85 at run time: the statistic compares scene types with single objects.}\label{fig:o85-1}
 \end{figure}
 
 \subsection*{Visual}
 No picture of this idea exists in \texttt{doc/repport/diagrams/}. The schematic above is the only figure.
 
 \subsection*{Model}
-No neural network. A nearest-neighbour lookup (idea 76) tuned on training rows only, with k = 1 as recorded by idea 88. Costs and picks were recorded for all 48 meshes. Training: none. Device: CPU.
+No neural network. A nearest-neighbour lookup (idea \idearef{76}) tuned on training rows only, with k = 1 as recorded by idea \idearef{88}. Costs and picks were recorded for all 48 meshes. Training: none. Device: CPU.
 
 \subsection*{Test gate}
+\Cref{fig:o85-2} shows the gate.
 \begin{figure}[H]\centering
 \begin{tikzpicture}[node distance=6mm and 8mm]
-  \node[nosp/cpu] (aa) {A/A control per mesh (half-width $\le$ 0.5 \%)};
-  \node[nosp/gate, right=of aa] (stat) {category median / single median $<$ 1, CI upper $<$ 1};
-  \node[nosp/fail, right=of stat] (v) {INCOMPLETE, BLOCKED};
+  \node[nosp/cpu, text width=3.4cm] (aa) {A/A control per mesh (half-width $\le$ 0.5 \%)};
+  \node[nosp/gate, right=of aa, text width=3.4cm] (stat) {category median / single median $<$ 1, CI upper $<$ 1};
+  \node[nosp/fail, right=of stat, text width=3.4cm] (v) {INCOMPLETE, BLOCKED};
   \draw[nosp/arrow] (aa) -- (stat); \draw[nosp/arrow] (stat) -- (v);
 \end{tikzpicture}
-\caption{Idea 85's gate: the per-mesh control stops the run before the statistic is read.}
+\caption{Idea 85's gate: the per-mesh control stops the run before the statistic is read.}\label{fig:o85-2}
 \end{figure}
 Gate, as recorded in \texttt{verdict.json}: for every category (architecture, clutter, interior), the median over its meshes of the pick over the default SAH tree, divided by the same median over the single-object meshes, is below 1 with the upper end of its 95 \% CI below 1; the A/A control must have a half-width of at most 0.5 \% and a ratio within 0.25 \% of 1 on every mesh, or the verdict is INCOMPLETE.
 
 \subsection*{Results against the baselines}
+\Cref{tab:o85-3} lists the results against the baselines.
 \begin{table}[H]\centering\small
-\begin{tabular}{@{}lllll@{}}\toprule
+\caption{Idea 85 against its baseline. No statistic was read: the control stopped the verdict first.}\label{tab:o85-3}
+\begin{tabularx}{\linewidth}{@{}p{3.4cm}llXl@{}}\toprule
 Group & Meshes & Statistic (CI upper) & A/A control & Result \\\midrule
 Architecture & 8 & \notrecorded & none named in the latest record & BLOCKED \\
 Clutter & 8 & \notrecorded & none named in the latest record & BLOCKED \\
 Interior & 8 & \notrecorded & 1 mesh over 0.5 \% (interior\_0e8b, 1.33 \%) & BLOCKED \\
 Single objects (organic, thin, lowpoly) & 24 & \notrecorded & 1 mesh over 0.5 \% (lowpoly\_9275, 0.91 \%) & BLOCKED \\
-\bottomrule\end{tabular}
-\caption{Idea 85 against its baseline. No statistic was read: the control stopped the verdict first.}
+\bottomrule\end{tabularx}
 \end{table}
 
 \subsection*{Limits and disclaimer}
 \begin{itemize}[nosep]
-  \item INCOMPLETE. The README reports four full timings (2026-11-10). Each failed the per-mesh control on 2 to 11 of the 48 meshes, a different set each time. The latest recorded \texttt{verdict.json} (2026-11-11) names 2 meshes. The owner's round 29 records a fourth timing; the two records differ on the date of that run, not on the outcome.
-  \item The question was moved to idea 88, which pooled the A/A control by scene type and used idea 85's recorded picks. Idea 88 FAILED 0/3. Idea 85's verdict stays INCOMPLETE.
+  \item INCOMPLETE. The README reports four full timings (2026-11-10). Each failed the per-mesh control on 2 to 11 of the 48 meshes, a different set each time. The latest recorded \texttt{verdict.json} (2026-11-11) names 2 meshes. My round 29 of decisions records a fourth timing; the two records differ on the date of that run, not on the outcome.
+  \item The question was moved to idea \idearef{88}, which pooled the A/A control by scene type and used idea \idearef{85}'s recorded picks. Idea \idearef{88} FAILED 0/3. Idea \idearef{85}'s verdict stays INCOMPLETE.
   \item Category labels come from tags and are approximate. All views are exterior.
   \item The recorded failures are timing-control failures on a noisy laptop, not measured speed results.
 \end{itemize}

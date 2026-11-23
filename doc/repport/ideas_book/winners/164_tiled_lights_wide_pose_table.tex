@@ -4,8 +4,9 @@
 
 
 
-\paragraph{Ancestry.} Main line, from the root: 106 (tiled light lists) $\to$ 140 (tiled light lists counted) $\to$ 148 (tiled lights binned baseline) $\to$ this idea. \textit{(from \texttt{doc/ideas/lineage.json})}
+\paragraph{Ancestry.} Main line, from the root: 106 (tiled light lists\citep{harada2012forward}) $\to$ 140 (tiled light lists counted) $\to$ 148 (tiled lights binned baseline) $\to$ this idea. \textit{(from \texttt{doc/ideas/lineage.json})}
 
+\Cref{fig:poster-164} summarises the idea at a glance.
 \winnerposter{id=164, title={tiled lights with a wide pose table},
   baseline={binned list build,per-tile light loop,upload to GPU},
   solution={camera pose,table hit: copy lists,per-tile light loop,upload to GPU},
@@ -16,7 +17,7 @@
   goal={copy the light lists instead of rebuilding them, with no light-tile pair missed},
   render=164, renderlabel={the app: the screen tiles and the point lights; each tile's colour shows its light list}}
 
-\starsummary{The per-tile light lists were rebuilt from scratch for each view (the binned build of idea 148), and idea 148's narrow table had a range cap and left the pole cells unfilled.}{Beat the binned build and a plain no-tiling arm, per size tier, with the CI upper below 1 against each, no missed light-tile pair, and the table serving at least half the views.}{The screen is cut into 64-pixel tiles. A stored table keyed by the camera pose gives conservative per-tile light lists, which are copied out on a hit. On a miss the lists are built from scratch.}{It is about 42 to 44 \% faster than the binned build and about 87 \% faster than the plain arm on all three tiers, with no missed pair and nearly all views served by the table (charts in the results); the lists are 3.6 to 3.8 times the exact pairs, so the flow marks the pass UNEARNED.}
+\starsummary{The per-tile light lists were rebuilt from scratch for each view (the binned build of idea \idearef{148}), and idea \idearef{148}'s narrow table had a range cap and left the pole cells unfilled.}{Beat the binned build and a plain no-tiling arm, per size tier, with the CI upper below 1 against each, no missed light-tile pair, and the table serving at least half the views.}{The screen is cut into 64-pixel tiles. A stored table keyed by the camera pose gives conservative per-tile light lists, which are copied out on a hit. On a miss the lists are built from scratch.}{It is about 42 to 44 \% faster than the binned build and about 87 \% faster than the plain arm on all three tiers, with no missed pair and nearly all views served by the table (charts in the results); the lists are 3.6 to 3.8 times the exact pairs, so the flow marks the pass UNEARNED.}
 
 \begin{winnercard}
   \cardrow{Objective}{Whole frame cost per view: key, copy or build of the lists, the per-tile light loop, and the upload to the GPU. Lower is better.}
@@ -29,12 +30,13 @@
   \cardrow{Trained where}{Nothing is trained. The table is a stored set of conservative lists; it is filled by the C++ tool with its SIMD path on (stats file: simd=1), 31.9 s for the wide layout on T100k\_1; no GPU call is in the fill code. No record says 'CPU' in words.}
   \cardrow{Inferred where}{No network. Per view: the key and the list copy (or the binned build) run on the CPU, with an AVX2 build path; the grid and light list are uploaded to the GPU. Every cost is inside the timed number.}
   \cardrow{Train--run mismatch}{The table is filled on a pose grid and checked on held-out views, not proved for every pose. The gated sample reuses one view's cell, so the cache is warm.}
-  \cardrow{Ablation evidence}{Reported layouts: 16 x 4 x 4 is 6 to 9 \% slower than the wide table; idea 148's narrow layout is 49 to 53 \% slower.}
+  \cardrow{Ablation evidence}{Reported layouts: 16 x 4 x 4 is 6 to 9 \% slower than the wide table; idea \idearef{148}'s narrow layout is 49 to 53 \% slower.}
   \cardrow{Reproduce}{\texttt{playground\textbackslash 164\_tiled\_lights\_wide\_pose\_table\textbackslash cpp\textbackslash build\_tool.bat}, then \texttt{playground\textbackslash run\_measured.bat playground\textbackslash 164\_tiled\_lights\_wide\_pose\_table} (full run); setup and all steps in \texttt{doc/ideas/RUNBOOK.md}.}
 \end{winnercard}
 
 \subsection*{Mechanism}
 The screen is cut into tiles, and each tile keeps a list of the lights that touch it. The table is keyed by the camera pose. On a hit, the stored conservative lists are copied out. On a miss, the list is built from scratch (the binned build). Every arm then runs the same per-tile light loop and uploads the tile grid and the light index list to the GPU. The plain arm skips all of this and lets every tile test every light.
+\Cref{fig:w164-1} shows how it runs.
 \begin{figure}[H]\centering
 \begin{tikzpicture}[node distance=5mm and 7mm]
   \node[nosp/data, text width=2.4cm] (a) {camera pose};
@@ -43,10 +45,11 @@ The screen is cut into tiles, and each tile keeps a list of the lights that touc
   \node[nosp/gpu, right=of c, text width=2.8cm] (d) {upload grid and light list to GPU};
   \draw[nosp/arrow] (a) -- (b); \draw[nosp/arrow] (b) -- (c); \draw[nosp/arrow] (c) -- (d);
 \end{tikzpicture}
-\caption{164 at run time. The per-tile loop is inside every timed arm.}
+\caption{164 at run time. The per-tile loop is inside every timed arm.}\label{fig:w164-1}
 \end{figure}
 
 \subsection*{Visual}
+\Cref{fig:w164-2} sketches the idea.
 \begin{figure}[H]\centering
 \begin{tikzpicture}[scale=.8]
   \foreach \i in {0,...,3}{\foreach \j in {0,...,3}{\draw[gray!60] (\i,\j) rectangle (\i+1,\j+1);}}
@@ -56,15 +59,16 @@ The screen is cut into tiles, and each tile keeps a list of the lights that touc
   \draw[nosp/arrow] (4.6,1.5) -- (6,1.5);
   \node[nosp/box, anchor=west, text width=3.6cm] at (6,1.5) {the tile's list: only the lights that touch it};
 \end{tikzpicture}
-\caption{Schematic: one tile (shaded) and the two lights that touch it. The other lights are left out.}
+\caption{Schematic: one tile (shaded) and the two lights that touch it. The other lights are left out.}\label{fig:w164-2}
 \end{figure}
 
 \subsection*{Model}
-No model is trained. The table is a stored set of conservative per-tile lists, keyed by the camera pose. The settings are in the cards below (\texttt{configs/tiled\_wide\_pose\_table.json}); the point lights are idea 106's light set. Fill time: \notrecorded.
+No model is trained. The table is a stored set of conservative per-tile lists, keyed by the camera pose. The settings are in the cards below (\texttt{configs/tiled\_wide\_pose\_table.json}); the point lights are idea \idearef{106}'s light set. Fill time: \notrecorded.
 \nospspec{Configuration of 164 (layout \texttt{table})}{tile size (pixels)/64, point lights/128, cells per cube face side/12, distance bands/6, angle cells per band/6 x 6, cells by the config's formula/186{,}624, cap at y/1.0}
 \nospspec{Reported layouts and table size}{layout 16 x 4 x 4 cells/reported, idea 148's narrow layout/8 x 6 x 6 with cap 0.7, table size measured per mesh (MiB)/401 to 431, size limit (MiB)/512}
 
 \subsection*{Test gate}
+\Cref{fig:w164-3} shows the test gate.
 \begin{figure}[H]\centering
 \begin{tikzpicture}[node distance=4mm and 6mm]
   \node[nosp/data, text width=9cm] (arms) {Arms: wide table (gated); binned build (baseline 1); plain no-tiling arm (baseline 2); binned A/A twin};
@@ -76,21 +80,26 @@ No model is trained. The table is a stored set of conservative per-tile lists, k
   \draw[nosp/arrow] (arms) -- (runs); \draw[nosp/arrow] (runs) -- (crit); \draw[nosp/arrow] (crit) -- (gate);
   \draw[nosp/arrow] (gate) -- (pass); \draw[nosp/arrow] (gate) -- (fail);
 \end{tikzpicture}
-\caption{164 gate. Gate text as recorded (GateSpec): every tier must satisfy median\_ratio\_vs\_binned $<$ 1, ci\_upper\_vs\_binned $<$ 1, median\_ratio\_vs\_plain $<$ 1, ci\_upper\_vs\_plain $<$ 1 and missed\_pairs $\le$ 0 (3 of 3 tiers).}
+\caption{164 gate. Gate text as recorded (GateSpec): every tier must satisfy median\_ratio\_vs\_binned $<$ 1, ci\_upper\_vs\_binned $<$ 1, median\_ratio\_vs\_plain $<$ 1, ci\_upper\_vs\_plain $<$ 1 and missed\_pairs $\le$ 0 (3 of 3 tiers).}\label{fig:w164-3}
 \end{figure}
 
 \subsection*{Results against the baselines}
 Gate result: PASS 3 of 3 tiers (full run, 2026-11-19, hardware record VALID). The pass is marked UNEARNED by the flow (see Limits).
-\begin{nospchart}[nosp gain, height=6.2cm, xmin=0, enlarge x limits={upper, value=0.14}]{\% faster than the baseline (right) or slower (left)}{Binned T100k,Binned T250k,Binned T500k,Plain T100k,Plain T250k,Plain T500k}{164 against the binned build and against the plain no-tiling arm, per size tier. All six rows pass the gate, with 0 missed light-tile pairs. 9 meshes, worst of 3 seeds.}
+\Cref{fig:w164-c1} plots one result.
+\begin{nospchart}[nosp gain, height=6.2cm, xmin=0, enlarge x limits={upper, value=0.14}]{\% faster than the baseline (right) or slower (left)}{Binned T100k,Binned T250k,Binned T500k,Plain T100k,Plain T250k,Plain T500k}{164 against the binned build and against the plain no-tiling arm, per size tier. All six rows pass the gate, with 0 missed light-tile pairs. 9 meshes, worst of 3 seeds.\label{fig:w164-c1}}
   \addplot[nosp better] coordinates {(43.8,Binned T100k) (42.5,Binned T250k) (42.0,Binned T500k) (87.0,Plain T100k) (86.7,Plain T250k) (86.5,Plain T500k)};
 \end{nospchart}
-\begin{nospchart}[nosp base=3.2cm, xmin=0, xmax=100, enlarge x limits={upper, value=0.14}]{\% of views served by the table (the rest use the binned build)}{T100k,T250k,T500k}{Views served by the table, per size tier.}
+\Cref{fig:w164-c2} plots one result.
+\begin{nospchart}[nosp base=3.2cm, xmin=0, xmax=100, enlarge x limits={upper, value=0.14}]{\% of views served by the table (the rest use the binned build)}{T100k,T250k,T500k}{Views served by the table, per size tier.\label{fig:w164-c2}}
   \addplot[nosp neutral] coordinates {(98.5,T100k) (98.5,T250k) (97.8,T500k)};
 \end{nospchart}
-\begin{nospchart}[nosp base=3.2cm, xmin=0, enlarge x limits={upper, value=0.14}]{\% more list entries than the exact pairs}{T100k,T250k,T500k}{Lists held by the table, against the exact light-tile pairs (reported, not gated; the UNEARNED rule).}
+\Cref{fig:w164-c3} plots one result.
+\begin{nospchart}[nosp base=3.2cm, xmin=0, enlarge x limits={upper, value=0.14}]{\% more list entries than the exact pairs}{T100k,T250k,T500k}{Lists held by the table, against the exact light-tile pairs (reported, not gated; the UNEARNED rule).\label{fig:w164-c3}}
   \addplot[nosp reported] coordinates {(359.4,T100k) (374.5,T250k) (378.5,T500k)};
 \end{nospchart}
+\Cref{tab:w164-4} lists the arms and the results.
 \begin{table}[H]\centering\small
+\caption{164 against its baselines. Meshes: 9 merged meshes, worst of 3 seeds. Training: none. Inference: none (no network). A/A ratio 0.9997 to 1.0005.}\label{tab:w164-4}
 \begin{tabular}{@{}lccc@{}}\toprule
 Comparison & T100k & T250k & T500k \\\midrule
 vs binned build: median ratio & 0.5620 & 0.5754 & 0.5798 \\
@@ -103,17 +112,17 @@ Missed light-tile pairs & 0 & 0 & 0 \\
 Views served by the table & 98.5\,\% & 98.5\,\% & 97.8\,\% \\
 Lists held by the table, against exact pairs & +359.4\,\% & +374.5\,\% & +378.5\,\% \\
 \bottomrule\end{tabular}
-\caption{164 against its baselines. Meshes: 9 merged meshes, worst of 3 seeds. Training: none. Inference: none (no network). A/A ratio 0.9997 to 1.0005.}
 \end{table}
 Reported beside the gate, not gated: two other layouts, slower than the wide table (ranges over the tiers). The exact lists are a best case and not a method.
-\begin{nospchart}[nosp base=3.4cm]{\% slower than the wide table, range over the tiers}{16 x 4 x 4 layout,Idea 148 narrow layout}{Two reported layouts against the wide table (not gated).}
+\Cref{fig:w164-c4} plots one result.
+\begin{nospchart}[nosp base=3.4cm]{\% slower than the wide table, range over the tiers}{16 x 4 x 4 layout,Idea 148 narrow layout}{Two reported layouts against the wide table (not gated).\label{fig:w164-c4}}
   \nosprange{16 x 4 x 4 layout}{6}{9}{nospFail}
   \nosprange{Idea 148 narrow layout}{49}{53}{nospFail}
 \end{nospchart}
 
 \subsection*{Limits and disclaimer}
 \begin{itemize}
-  \item UNEARNED: the flow marks the pass as unearned, because the table's lists hold 3.6 to 3.8 times the exact pairs (rule inherited from idea 148). The extra list work is inside the timed number. The owner graduated it anyway (item 165).
+  \item UNEARNED: the flow marks the pass as unearned, because the table's lists hold 3.6 to 3.8 times the exact pairs (rule inherited from idea \idearef{148}). The extra list work is inside the timed number. I graduated it anyway (item 165).
   \item The per-tile light loop is a stand-in for shading (one weight per light, summed per tile). It is not the renderer's shading.
   \item The gated sample reuses one view's cell, so the cache is warm. Cold calls are reported separately.
   \item The table misses about 1.5 to 2.2 per cent of views. Those views fall back to the binned build.
@@ -127,7 +136,7 @@ Time to run: full run 30 minutes, against an estimate of 87 minutes given to the
 
 \subsection*{Sources}
 \begin{itemize}[nosep]
-  \src{.ignore/owner_decisions.md}{items 159 (gate: ``Add a plain arm''; build order), 164 (result, PASS 3 of 3, UNEARNED, the four ratios, missed pairs, served views, the A/A range), 165 (graduated by the owner; 30 minutes against 87; the lists are 3.6 to 3.8 times the exact pairs)}
+  \src{.ignore/owner_decisions.md}{items 159 (gate: ``Add a plain arm''; build order), 164 (result, PASS 3 of 3, UNEARNED, the four ratios, missed pairs, served views, the A/A range), 165 (graduated on my decision; 30 minutes against 87; the lists are 3.6 to 3.8 times the exact pairs)}
   \src{doc/ideas/catalog.json}{entry 164: family, abstract, gate note}
   \src{winning_ideas/164_tiled_lights_wide_pose_table/README.md}{declared gate, arms, estimate, known limits (stand-in shading, warm cache, growth above 10 \% makes a pass unearned)}
   \src{winning_ideas/164_tiled_lights_wide_pose_table/GRADUATION.md}{verdict PASS 3 of 3, percentages, memory 401 to 431 MiB, reported layouts (6 to 9\,\%, 49 to 53\,\%), serves 97.8 to 98.5 \%}

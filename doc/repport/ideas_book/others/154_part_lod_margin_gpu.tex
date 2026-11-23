@@ -1,7 +1,8 @@
 \ideaheader{154\string_part\string_lod\string_margin\string_gpu}{Idea 154: Part level of detail with margin labels on the GPU}{\verdictRest}{culling}{inference}{GPU}{speed}{Part level of detail chosen by a network on the GPU, with margin labels that never drop a visible part.}
 
 \subsection*{Mechanism}
-Idea 124 failed one tier: its levels fell under the 40 dB picture floor on many views. This variant fits labels to a 43 to 46 dB margin, never drops a part that a pose can see, and biases to the finer level when unsure. The network runs in a compute pass whose levels feed indirect draws.
+Idea \idearef{124} failed one tier: its levels fell under the 40 dB picture floor on many views. This variant fits labels to a 43 to 46 dB margin, never drops a part that a pose can see, and biases to the finer level when unsure. The network runs in a compute pass whose levels feed indirect draws.
+\Cref{fig:o154-1} shows the steps at run time.
 \begin{figure}[H]\centering
 \begin{tikzpicture}[node distance=4mm and 5mm]
   \node[nosp/data, text width=2.9cm] (m0) {camera pose};
@@ -12,10 +13,11 @@ Idea 124 failed one tier: its levels fell under the 40 dB picture floor on many 
   \draw[nosp/arrow] (m1) -- (m2);
   \draw[nosp/arrow] (m2) -- (m3);
 \end{tikzpicture}
-\caption{\texttt{154\_part\_lod\_margin\_gpu} at run time (steps, not a measured timeline).}
+\caption{\texttt{154\_part\_lod\_margin\_gpu} at run time (steps, not a measured timeline).}\label{fig:o154-1}
 \end{figure}
 
 \subsection*{Visual}
+\Cref{fig:o154-2} is a schematic of how it picks its answer.
 \begin{figure}[H]\centering
 \begin{tikzpicture}[node distance=4mm and 5mm]
   \node[nosp/data, text width=2.9cm] (s0) {camera pose};
@@ -24,14 +26,15 @@ Idea 124 failed one tier: its levels fell under the 40 dB picture floor on many 
   \draw[nosp/arrow] (s0) -- (s1);
   \draw[nosp/arrow] (s1) -- (s2);
 \end{tikzpicture}
-\caption{Schematic: how \texttt{154\_part\_lod\_margin\_gpu} picks its answer. No picture of this idea exists in the repository.}
+\caption{Schematic: how \texttt{154\_part\_lod\_margin\_gpu} picks its answer. No picture of this idea exists in the repository.}\label{fig:o154-2}
 \end{figure}
 
 \subsection*{Model}
-A level network trained on margin labels, with 3.7 times the poses of idea 124. Architecture \notrecorded in the record. Training on the GPU.
+A level network trained on margin labels, with 3.7 times the poses of idea \idearef{124}. Architecture \notrecorded in the record. Training on the GPU.
+\Cref{fig:o154-3} shows the training steps.
 \begin{figure}[H]\centering
 \begin{tikzpicture}[node distance=4mm and 5mm]
-  \node[nosp/data, text width=2.9cm] (t0) {poses (3.7 times idea 124)};
+  \node[nosp/data, text width=2.9cm] (t0) {poses (3.7 times idea \idearef{124})};
   \node[nosp/model, text width=2.9cm, right=of t0] (t1) {margin labels 43 to 46 dB};
   \node[nosp/gpu, text width=2.9cm, right=of t1] (t2) {train on GPU};
   \node[nosp/gpu, text width=2.9cm, right=of t2] (t3) {compute pass on GPU};
@@ -39,10 +42,11 @@ A level network trained on margin labels, with 3.7 times the poses of idea 124. 
   \draw[nosp/arrow] (t1) -- (t2);
   \draw[nosp/arrow] (t2) -- (t3);
 \end{tikzpicture}
-\caption{Training diagram of \texttt{154\_part\_lod\_margin\_gpu} (labels and steps as recorded).}
+\caption{Training diagram of \texttt{154\_part\_lod\_margin\_gpu} (labels and steps as recorded).}\label{fig:o154-3}
 \end{figure}
 
 \subsection*{Test gate}
+\Cref{fig:o154-4} shows the test gate.
 \begin{figure}[H]\centering
 \begin{tikzpicture}[node distance=5mm and 5mm]
   \node[nosp/data, text width=2.9cm] (a) {distance rule on the GPU (baseline); whole mesh (reported); best-case labels (drawn first); network arm};
@@ -53,13 +57,15 @@ A level network trained on margin labels, with 3.7 times the poses of idea 124. 
   \draw[nosp/arrow] (a) -- (r); \draw[nosp/arrow] (r) -- (c);
   \draw[nosp/arrow] (c) -- (p); \draw[nosp/arrow] (c) -- (f);
 \end{tikzpicture}
-\caption{\texttt{154\string_part\string_lod\string_margin\string_gpu} test gate, as recorded.}
+\caption{\texttt{154\string_part\string_lod\string_margin\string_gpu} test gate, as recorded.}\label{fig:o154-4}
 \end{figure}
-Gate as proposed (owner to confirm): per tier, the worst-seed network frame time (GPU inference, level select and indirect draw) divided by the distance rule is below 1, with CI upper below 1, and below the whole mesh. A view under 40 dB is charged the whole mesh time.
+Gate as proposed (I still have to confirm it): per tier, the worst-seed network frame time (GPU inference, level select and indirect draw) divided by the distance rule is below 1, with CI upper below 1, and below the whole mesh. A view under 40 dB is charged the whole mesh time.
 
 \subsection*{Results against the baselines}
+\Cref{tab:o154-5} lists the arms and their results.
 \begin{table}[H]\centering\small
-\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{3.3cm}>{\raggedright\arraybackslash}p{2.7cm}>{\raggedright\arraybackslash}p{2.6cm}>{\raggedright\arraybackslash}p{2.5cm}>{\raggedright\arraybackslash}X@{}}
+\caption{\texttt{154\_part\_lod\_margin\_gpu} against its baselines.}\label{tab:o154-5}
+\begin{tabularx}{\linewidth}{@{}Q@{}}
 \toprule
 Arm & Meshes & Training & Inference & Result \\
 \midrule
@@ -67,12 +73,11 @@ Network arm, quick run & T100k\_1 & margin labels & GPU compute & 7 times slower
 Best-case labels (reported) & T100k\_1 & margin labels & none & 27 \% faster than the distance rule \\
 \bottomrule
 \end{tabularx}
-\caption{\texttt{154\_part\_lod\_margin\_gpu} against its baselines.}
 \end{table}
 
 \subsection*{Limits and disclaimer}
 \begin{itemize}[nosep]
-  \item AT REST (owner, 2026-11-18). A table variant was built as idea 159 instead.
+  \item AT REST (my decision, 2026-11-18). A table variant was built as idea \idearef{159} instead.
   \item Room per frame left for inference was 8, 28 and 40 us at T100k, T250k and T500k (catalog).
 \end{itemize}
 

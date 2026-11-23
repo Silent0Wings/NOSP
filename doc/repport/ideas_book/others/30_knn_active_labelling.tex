@@ -2,28 +2,31 @@
 
 \subsection*{Mechanism}
 Labelling one pose costs a full sweep over 153 candidate planes. The idea scores each unlabelled pose by how much its labelled neighbours disagree (votes and outcomes), and labels the most uncertain poses first, in batches. Unlabelled poses are then served by their neighbours. No network is involved.
+\Cref{fig:o30-1} shows the run-time path.
 \begin{figure}[H]\centering
 \begin{tikzpicture}[node distance=6mm and 9mm]
-  \node[nosp/data] (in) {unlabelled pool};
-  \node[nosp/cpu, right=of in] (s) {score disagreement of neighbours};
-  \node[nosp/cpu, right=of s] (l) {label the top poses (full sweep)};
-  \node[nosp/box, right=of l] (out) {labels kept vs test quality};
+  \node[nosp/data, text width=2.6cm] (in) {unlabelled pool};
+  \node[nosp/cpu, right=of in, text width=2.6cm] (s) {score disagreement of neighbours};
+  \node[nosp/cpu, right=of s, text width=2.6cm] (l) {label the top poses (full sweep)};
+  \node[nosp/box, right=of l, text width=2.6cm] (out) {labels kept vs test quality};
   \draw[nosp/arrow] (in) -- (s); \draw[nosp/arrow] (s) -- (l); \draw[nosp/arrow] (l) -- (out);
 \end{tikzpicture}
-\caption{30 at run time (labelling step).}
+\caption{30 at run time (labelling step).}\label{fig:o30-1}
 \end{figure}
 
 \subsection*{Visual}
+\Cref{fig:o30-2} is the picture kept in the repository.
 \begin{figure}[H]\centering
 \includegraphics[width=.42\linewidth]{doc/repport/diagrams/30_knn_active_labelling.png}
-\caption{Picture from the repository: idea 30 (kNN active labelling).}
+\caption{Picture from the repository: idea \idearef{30} (kNN active labelling).}\label{fig:o30-2}
 \end{figure}
 
 \subsection*{Model}
-No model is trained. Five pool subsets, each with three seeds for the random choice. The budget is 30 \% of the pool; the comparison arm is a fixed, evenly spaced (Fibonacci) choice at the same budget.
+No model is trained. Five pool subsets, each with three seeds for the random choice. The budget is 30 \% of the pool; the comparison arm is a fixed, evenly spaced (Fibonacci \citep{gonzalez2010measurement}) choice at the same budget.
 
 \subsection*{Test gate}
 For at least 4 of 5 pool subsets: at a budget of 30 \%, the kNN choice keeps rho at least 0.97 on non-flat test views within 2 points of the full pool, and at least 5 points above the Fibonacci choice.
+\Cref{fig:o30-3} shows the gate.
 \begin{figure}[H]\centering
 \begin{tikzpicture}[node distance=5mm and 7mm]
   \node[nosp/data] (a) {5 pool subsets};
@@ -32,18 +35,19 @@ For at least 4 of 5 pool subsets: at a budget of 30 \%, the kNN choice keeps rho
   \node[nosp/fail, right=of c] (d) {FAIL 0 of 5};
   \draw[nosp/arrow] (a) -- (b); \draw[nosp/arrow] (b) -- (c); \draw[nosp/arrow] (c) -- (d);
 \end{tikzpicture}
-\caption{30 gate.}
+\caption{30 gate.}\label{fig:o30-3}
 \end{figure}
 Gate, as recorded: at least 4 of 5 pool subsets must pass. Result: 0 of 5.
 
 \subsection*{Results against the baselines}
+\Cref{tab:o30-4} lists the results against the baselines.
 \begin{table}[H]\centering\small
-\begin{tabularx}{\linewidth}{@{}p{3.6cm}p{2.6cm}p{2.4cm}p{2.4cm}X@{}}\toprule
+\caption{30 against its baselines (full run, 2026-11-05).}\label{tab:o30-4}
+\begin{tabularx}{\linewidth}{@{}Q@{}}\toprule
 Arm & Meshes & Training & Inference & Result \\\midrule
-kNN choice at 30 \% (mean of subsets) & bunny, 1000 views & none & none & gap to full pool 13.66 points (limit 2); kept share 48 \% \\
+kNN choice at 30 \% (mean of subsets) & bunny \citep{turk1994zippered}, 1000 views & none & none & gap to full pool 13.66 points (limit 2); kept share 48 \% \\
 Fibonacci choice at 30 \% (reference) & bunny, 1000 views & none & none & kNN lead over it $-5.19$ points (needs $+5$) \\\bottomrule
 \end{tabularx}
-\caption{30 against its baselines (full run, 2026-11-05).}
 \end{table}
 
 \subsection*{Limits and disclaimer}

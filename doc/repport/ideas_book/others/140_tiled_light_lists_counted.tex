@@ -1,7 +1,8 @@
 \ideaheader{140\string_tiled\string_light\string_lists\string_counted}{Idea 140: Tiled light lists with inference counted}{\textcolor{nospRest}{\textbf{PASS BY THE RULE, DROPPED}}}{culling}{inference}{CPU}{speed}{Idea 106's learned tile light lists, with the network's inference timed inside the build.}
 
 \subsection*{Mechanism}
-The learned test keeps only some lights for each tile. An exact frustum test then checks the kept lights. This variant times the inference in C++: ONNX Runtime at fp32, fp16 and int8, a small hand-written network, and a keep-mask table over camera cells with exact fallback.
+The learned test keeps only some lights for each tile. An exact frustum test then checks the kept lights. This variant times the inference in C++: ONNX Runtime\citep{onnxruntime} at fp32, fp16 and int8, a small hand-written network, and a keep-mask table over camera cells with exact fallback.
+\Cref{fig:o140-1} shows the steps at run time.
 \begin{figure}[H]\centering
 \begin{tikzpicture}[node distance=4mm and 5mm]
   \node[nosp/data, text width=2.9cm] (m0) {synthetic light set};
@@ -12,10 +13,11 @@ The learned test keeps only some lights for each tile. An exact frustum test the
   \draw[nosp/arrow] (m1) -- (m2);
   \draw[nosp/arrow] (m2) -- (m3);
 \end{tikzpicture}
-\caption{\texttt{140\_tiled\_light\_lists\_counted} at run time (steps, not a measured timeline).}
+\caption{\texttt{140\_tiled\_light\_lists\_counted} at run time (steps, not a measured timeline).}\label{fig:o140-1}
 \end{figure}
 
 \subsection*{Visual}
+\Cref{fig:o140-2} is a schematic of how it picks its answer.
 \begin{figure}[H]\centering
 \begin{tikzpicture}[node distance=4mm and 5mm]
   \node[nosp/data, text width=2.9cm] (s0) {camera pose};
@@ -24,11 +26,12 @@ The learned test keeps only some lights for each tile. An exact frustum test the
   \draw[nosp/arrow] (s0) -- (s1);
   \draw[nosp/arrow] (s1) -- (s2);
 \end{tikzpicture}
-\caption{Schematic: how \texttt{140\_tiled\_light\_lists\_counted} picks its answer. No picture of this idea exists in the repository.}
+\caption{Schematic: how \texttt{140\_tiled\_light\_lists\_counted} picks its answer. No picture of this idea exists in the repository.}\label{fig:o140-2}
 \end{figure}
 
 \subsection*{Model}
-Idea 106's networks, one per seed, trained on each mesh's synthetic views on its own far shells. Architecture \notrecorded here. The table serves 5 \% to 18 \% of views and uses the exact test on the rest.
+Idea \idearef{106}'s networks, one per seed, trained on each mesh's synthetic views on its own far shells. Architecture \notrecorded here. The table serves 5 \% to 18 \% of views and uses the exact test on the rest.
+\Cref{fig:o140-3} shows the training steps.
 \begin{figure}[H]\centering
 \begin{tikzpicture}[node distance=4mm and 5mm]
   \node[nosp/data, text width=2.9cm] (t0) {synthetic views (far shells)};
@@ -39,10 +42,11 @@ Idea 106's networks, one per seed, trained on each mesh's synthetic views on its
   \draw[nosp/arrow] (t1) -- (t2);
   \draw[nosp/arrow] (t2) -- (t3);
 \end{tikzpicture}
-\caption{Training diagram of \texttt{140\_tiled\_light\_lists\_counted} (labels and steps as recorded).}
+\caption{Training diagram of \texttt{140\_tiled\_light\_lists\_counted} (labels and steps as recorded).}\label{fig:o140-3}
 \end{figure}
 
 \subsection*{Test gate}
+\Cref{fig:o140-4} shows the test gate.
 \begin{figure}[H]\centering
 \begin{tikzpicture}[node distance=5mm and 5mm]
   \node[nosp/data, text width=2.9cm] (a) {exact per-tile frustum test (baseline); learned build; counted arms: fp32, fp16, int8, small network, table};
@@ -53,31 +57,32 @@ Idea 106's networks, one per seed, trained on each mesh's synthetic views on its
   \draw[nosp/arrow] (a) -- (r); \draw[nosp/arrow] (r) -- (c);
   \draw[nosp/arrow] (c) -- (p); \draw[nosp/arrow] (c) -- (f);
 \end{tikzpicture}
-\caption{\texttt{140\string_tiled\string_light\string_lists\string_counted} test gate, as recorded.}
+\caption{\texttt{140\string_tiled\string_light\string_lists\string_counted} test gate, as recorded.}\label{fig:o140-4}
 \end{figure}
-Gate as copied from idea 106 (inference left out): the learned build divided by the exact build, below 1 with CI upper below 1. The counted arms were reported beside it.
+Gate as copied from idea \idearef{106} (inference left out): the learned build divided by the exact build, below 1 with CI upper below 1. The counted arms were reported beside it.
 
 \subsection*{Results against the baselines}
+\Cref{tab:o140-5} lists the arms and their results.
 \begin{table}[H]\centering\small
-\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{3.3cm}>{\raggedright\arraybackslash}p{2.7cm}>{\raggedright\arraybackslash}p{2.6cm}>{\raggedright\arraybackslash}p{2.5cm}>{\raggedright\arraybackslash}X@{}}
+\caption{\texttt{140\_tiled\_light\_lists\_counted} against its baselines.}\label{tab:o140-5}
+\begin{tabularx}{\linewidth}{@{}Q@{}}
 \toprule
 Arm & Meshes & Training & Inference & Result \\
 \midrule
-Learned build, copied gate & 9 meshes & idea 106 networks & left out & 0.386 (T100k), 0.399 (T250k), 0.403 (T500k); PASS \\
-Counted fp32 network & 9 meshes & idea 106 networks & C++, ONNX & 3.35 to 3.41 times the exact build (slower) \\
-Counted int8 network & 9 meshes & idea 106 networks & C++, ONNX & about 2.45 times the exact build (slower) \\
+Learned build, copied gate & 9 meshes & idea \idearef{106} networks & left out & 0.386 (T100k), 0.399 (T250k), 0.403 (T500k); PASS \\
+Counted fp32 network & 9 meshes & idea \idearef{106} networks & C++, ONNX & 3.35 to 3.41 times the exact build (slower) \\
+Counted int8 network & 9 meshes & idea \idearef{106} networks & C++, ONNX & about 2.45 times the exact build (slower) \\
 Counted small network & 9 meshes & small network & C++ & 1.03 to 1.05 times the exact build (slower) \\
 Counted table with fallback & 9 meshes & camera-cell table & lookup & 0.93 to 0.97 times the exact build; CI upper 0.98 to 1.01 \\
 \bottomrule
 \end{tabularx}
-\caption{\texttt{140\_tiled\_light\_lists\_counted} against its baselines.}
 \end{table}
 
 \subsection*{Limits and disclaimer}
 \begin{itemize}[nosep]
   \item The copied gate does not survive counting inference. The table only wins by 3 \% to 7 \%, and it uses the exact test on most views (83 \% on T100k\_1).
   \item The table misses up to 1.1 \% of true lights where it serves, so it is not an exact answer.
-  \item The exact baseline is brute force (every light against every tile). Idea 148 tested a binned baseline; it was blocked (see its page).
+  \item The exact baseline is brute force (every light against every tile). Idea \idearef{148} tested a binned baseline; it was blocked (see its page).
   \item Audit: DROP. PASS by the rule, not a win (item 97).
 \end{itemize}
 
