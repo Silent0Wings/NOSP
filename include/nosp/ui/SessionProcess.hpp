@@ -1,0 +1,37 @@
+// Two small operating-system helpers of the interactive mode, kept apart from the raylib code (windows.h and raylib
+// clash on names): the native "Open OBJ file" dialog, and the session runner as a hidden child process.
+#pragma once
+
+#include <memory>
+#include <string>
+
+namespace nosp::ui {
+
+/// The native Open dialog filtered to *.obj and *.obj.txt. Blocks until closed; the chosen file as UTF-8, empty when
+/// the user cancels (or on a platform without the dialog).
+[[nodiscard]] std::string ChooseObjFileDialog();
+
+/// A child process with no console window, whose whole process tree dies with Kill() (a job object).
+class ChildProcess {
+public:
+    ChildProcess();
+    ~ChildProcess(); ///< kills what is still running
+    ChildProcess(const ChildProcess&) = delete;
+    ChildProcess& operator=(const ChildProcess&) = delete;
+
+    /// Starts `exe` with `arguments` (the command line after the program), working directory `workDir`, stdout and
+    /// stderr into `outputFile`. False with `error` when it cannot start.
+    [[nodiscard]] bool Start(const std::string& exe, const std::string& arguments, const std::string& workDir,
+                             const std::string& outputFile, std::string& error);
+    /// True while the process runs; false once it exited (its code is then in ExitCode()).
+    [[nodiscard]] bool Running();
+    [[nodiscard]] long ExitCode() const noexcept;
+    /// Terminates the process and everything it started.
+    void Kill();
+
+private:
+    struct Impl;
+    std::unique_ptr<Impl> impl_;
+};
+
+} // namespace nosp::ui

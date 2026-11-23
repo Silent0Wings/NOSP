@@ -1,0 +1,650 @@
+// The Interactive tab (item 260): start or load a session, pick a mesh and a winner, train it on that mesh with the
+// Python session runner (tools/sessions/train_session.py, a hidden child process), and open the trained winner in the
+// running screen. Everything runs on the main thread; the runner is polled every 250 ms, so the window keeps drawing.
+// Windows and raylib code are kept apart: the dialog and the process live in FileDialogWin.cpp.
+#include "nosp/ui/GuiApp.hpp"
+
+#include "nosp/features/DataRoot.hpp"
+#include "nosp/render/MeshAsset.hpp"
+#include "nosp/ui/Raygui.hpp"
+
+#include <nlohmann/json.hpp>
+
+#include <algorithm>
+#include <cctype>
+#include <cstdio>
+#include <ctime>
+#include <filesystem>
+#include <fstream>
+
+namespace nosp::ui {
+
+namespace {
+
+namespace fs = std::filesystem;
+namespace dr = features::dataroot;
+
+constexpr Color kBackground{ 18, 20, 24, 255 };
+constexpr Color kRed{ 240, 120, 110, 255 };
+constexpr double kPollS = 0.25;
+
+Rectangle Slot(int x, int y, int w, int h) {
+    return Rectangle{ static_cast<float>(x), static_cast<float>(y), static_cast<float>(w), static_cast<float>(h) };
+}
+
+/// One winner the interactive mode lists. Enabled: it trains on any single mesh.
+struct IdeaOption {
+    const char* id;
+    const char* title;
+    const char* line;   ///< what it does, one plain sentence (enabled) or why it is greyed (disabled)
+    bool enabled;
+};
+
+constexpr IdeaOption kIdeas[] = {
+    { "09", "09 Recursive split predictor", "A network picks every split of a two-level ray-tracing tree from the view.", true },
+    { "59", "59 Recursive split predictor, more views", "The same network as 09, trained on more views.", true },
+    { "47", "47 Hybrid root split", "One fixed top split, and a network picks the splits under it.", true },
+    { "61", "61 Hybrid root split, more views", "The same as 47, trained on more views.", true },
+    { "56", "56 Split classifier", "A small network picks the root split of your mesh for each view; SAH builds the rest.", true },
+    { "75", "75 Nearest-neighbour root split", "Each view takes the best of 153 root splits from its nearest trained views.", true },
+    { "149", "149 GPU visibility", "Needs the scene and a camera rig: planned as the second step.", false },
+    { "145", "145 Mesh table", "Needs the tier meshes.", false },
+    { "168", "168 Stored table", "Needs the scene.", false },
+    { "171", "171 Visibility cache", "Needs the scene.", false },
+    { "174", "174 GPU bins", "Needs the scene.", false },
+    { "125", "125 Live cache", "Needs the scene.", false },
+    { "169", "169 Sun shadow table", "Needs the scene.", false },
+    { "146", "146 Caster table", "Needs the scene.", false },
+    { "175", "175 Whole frame", "Needs the scene.", false },
+    { "164", "164 Tiled lights", "Needs the scene.", false },
+    { "157", "157 Grid classifier", "Needs the scene.", false },
+    { "14", "14 Structure choice", "Needs the poses of several meshes.", false },
+};
+
+/// The feature that shows an idea: the confirmations 59 and 61 run in 09's and 47's feature.
+std::string FeatureOfIdea(const std::string& idea) {
+    if (idea == "59") return "09";
+    if (idea == "61") return "47";
+    return idea;
+}
+
+/// The repository root: the folder holding CMakeLists.txt, found by walking up from the working directory.
+fs::path RepoRoot() {
+    const std::string found = render::ResolveAssetPath("CMakeLists.txt");
+    return found.empty() ? fs::current_path() : fs::path(found).parent_path();
+}
+
+std::string ShortName(const std::string& path) {
+    std::string stem = fs::path(path).filename().string();
+    for (const char* ext : { ".txt", ".obj" }) {
+        const std::string e = ext;
+        if (stem.size() > e.size() && stem.compare(stem.size() - e.size(), e.size(), e) == 0) stem.resize(stem.size() - e.size());
+    }
+    for (char& c : stem) {
+        if (!std::isalnum(static_cast<unsigned char>(c)) && c != '-' && c != '_') c = '_';
+    }
+    return stem.empty() ? std::string("mesh") : stem;
+}
+
+/// "20261123-141500_09_bunny" -> "2026-11-23 14:15"; empty when the name has no stamp.
+std::string DateFromFolder(const std::string& name) {
+    if (name.size() < 15 || name[8] != '-') return {};
+    for (const std::size_t i : { 0u, 1u, 2u, 3u, 4u, 5u, 6u, 7u, 9u, 10u, 11u, 12u, 13u, 14u }) {
+        if (!std::isdigit(static_cast<unsigned char>(name[i]))) return {};
+    }
+    return name.substr(0, 4) + "-" + name.substr(4, 2) + "-" + name.substr(6, 2) + " " + name.substr(9, 2) + ":" +
+           name.substr(11, 2);
+}
+
+std::string NowStamp() {
+    const std::time_t t = std::time(nullptr);
+    std::tm local{};
+#ifdef _WIN32
+    localtime_s(&local, &t);
+#else
+    localtime_r(&t, &local);
+#endif
+    char buf[32];
+    std::strftime(buf, sizeof(buf), "%Y%m%d-%H%M%S", &local);
+    return buf;
+}
+
+std::string Seconds(double s) {
+    const int total = static_cast<int>(s + 0.5);
+    return total >= 60 ? std::string(TextFormat("%d min %02d s", total / 60, total % 60)) : std::string(TextFormat("%d s", total));
+}
+
+/// A value of the first of `keys` that is present, as text (strings and numbers); empty when none is.
+std::string TextOf(const nlohmann::json& j, std::initializer_list<const char*> keys) {
+    for (const char* key : keys) {
+        const auto it = j.find(key);
+        if (it == j.end()) continue;
+        if (it->is_string()) return it->get<std::string>();
+        if (it->is_number()) return it->dump();
+    }
+    return {};
+}
+
+double NumberOf(const nlohmann::json& j, std::initializer_list<const char*> keys, double fallback) {
+    for (const char* key : keys) {
+        const auto it = j.find(key);
+        if (it != j.end() && it->is_number()) return it->get<double>();
+    }
+    return fallback;
+}
+
+/// Back-button row shared by the screens; true when Back is pressed (or Esc).
+bool BackButton(int y) { return GuiButton(Slot(40, y, 160, 44), "Back") || IsKeyPressed(KEY_ESCAPE); }
+
+void Header(const char* title, const char* sub) {
+    DrawText(title, 40, 26, 30, RAYWHITE);
+    if (sub != nullptr) DrawText(sub, 40, 68, 18, GRAY);
+}
+
+} // namespace
+
+// ---- entering ---------------------------------------------------------------------------------
+
+void GuiApp::EnterSessionStart() {
+    inter_.loadNote.clear();
+    screen_ = Screen::SessionStart;
+}
+
+void GuiApp::FrameSessionStart() {
+    bool back = false;
+    bool newSession = false;
+    bool loadSession = false;
+    BeginDrawing();
+    ClearBackground(kBackground);
+    Header("Interactive mode", "Train a winner on a mesh of your own, then use it. Every training is kept as a session.");
+    if (GuiButton(Slot(40, 130, 360, 70), "New session")) newSession = true;
+    DrawWrapped("Pick a mesh and a winner, train it, then run it.", 420, 150, 760, 18, LIGHTGRAY);
+    if (GuiButton(Slot(40, 220, 360, 70), "Load session")) loadSession = true;
+    DrawWrapped("Open a session you trained before. No training again.", 420, 240, 760, 18, LIGHTGRAY);
+    if (!inter_.loadNote.empty()) DrawWrapped(inter_.loadNote, 40, 320, 1100, 18, kRed);
+    back = BackButton(GetScreenHeight() - 100);
+    DrawText("Esc: back to the menu", 40, GetScreenHeight() - 34, 16, GRAY);
+    EndDrawing();
+
+    if (back) {
+        screen_ = Screen::Menu;
+    } else if (newSession) {
+        inter_.meshes.clear();
+        const auto add = [&](const std::string& label, const std::string& rel) {
+            if (!render::ResolveAssetPath(rel).empty()) inter_.meshes.push_back(InteractiveMesh{ label, rel });
+        };
+        add("Bunny", "external/3d/bunny.obj.txt");
+        for (int i = 1; i <= 4; ++i) add("Dragon, resolution " + std::to_string(i), "external/3d/dragon_res" + std::to_string(i) + ".obj.txt");
+        std::error_code ec;
+        const std::string modelsDir = render::ResolveAssetPath("assets/models/README.md");
+        if (!modelsDir.empty()) {
+            std::vector<std::string> names;
+            for (const auto& e : fs::directory_iterator(fs::path(modelsDir).parent_path(), ec)) {
+                const std::string n = e.path().filename().string();
+                if (n.size() > 8 && n.compare(n.size() - 8, 8, ".obj.txt") == 0) names.push_back(n);
+            }
+            std::sort(names.begin(), names.end());
+            for (const std::string& n : names) add("Model: " + n.substr(0, n.size() - 8), "assets/models/" + n);
+        }
+        add("Suzanne, level 0", "assets/canonical/suzane_lvl_0.obj");
+        add("Suzanne, level 1", "assets/canonical/suzane_lvl_1.obj");
+        inter_.meshSel = -1;
+        inter_.meshPath.clear();
+        inter_.meshLabel.clear();
+        inter_.meshTriangles = 0;
+        inter_.meshError.clear();
+        inter_.ideaSel = -1;
+        screen_ = Screen::PickMesh;
+    } else if (loadSession) {
+        RefreshSessions();
+        screen_ = Screen::LoadSession;
+    }
+}
+
+// ---- mesh -------------------------------------------------------------------------------------
+
+void GuiApp::FramePickMesh() {
+    bool back = false;
+    bool next = false;
+    bool choose = false;
+    int picked = -1;
+    BeginDrawing();
+    ClearBackground(kBackground);
+    Header("Pick a mesh", "A shipped mesh, or any OBJ file of your own.");
+    const int rowH = 38;
+    for (std::size_t i = 0; i < inter_.meshes.size(); ++i) {
+        const int y = 110 + static_cast<int>(i) * rowH;
+        bool on = inter_.meshSel == static_cast<int>(i);
+        GuiToggle(Slot(40, y, 380, rowH - 4), inter_.meshes[i].label.c_str(), &on);
+        if (on && inter_.meshSel != static_cast<int>(i)) picked = static_cast<int>(i);
+    }
+    const int chooseY = 110 + static_cast<int>(inter_.meshes.size()) * rowH + 8;
+    if (GuiButton(Slot(40, chooseY, 380, 40), "Choose OBJ file...")) choose = true;
+
+    DrawText("Chosen mesh", 470, 110, 18, GRAY);
+    if (!inter_.meshLabel.empty()) {
+        DrawText(inter_.meshLabel.c_str(), 470, 138, 22, ORANGE);
+        DrawWrapped(inter_.meshPath, 470, 172, 760, 14, GRAY);
+    } else {
+        DrawText("None yet.", 470, 138, 20, GRAY);
+    }
+    if (!inter_.meshError.empty()) {
+        DrawWrapped(inter_.meshError, 470, 214, 760, 18, kRed);
+    } else if (inter_.meshTriangles > 0) {
+        DrawText(TextFormat("%zu triangles", inter_.meshTriangles), 470, 214, 20, GREEN);
+    }
+    back = BackButton(GetScreenHeight() - 100);
+    GuiSetState(inter_.meshTriangles > 0 && inter_.meshError.empty() ? STATE_NORMAL : STATE_DISABLED);
+    if (GuiButton(Slot(220, GetScreenHeight() - 100, 200, 44), "Next: pick a winner")) next = true;
+    GuiSetState(STATE_NORMAL);
+    EndDrawing();
+
+    const auto testLoad = [&](const std::string& absolute, const std::string& label) {
+        inter_.meshPath = absolute;
+        inter_.meshLabel = label;
+        inter_.meshTriangles = 0;
+        inter_.meshError.clear();
+        const render::MeshLoadResult mesh = render::LoadObjMesh(absolute);
+        if (!mesh.ok) inter_.meshError = "The file could not be read.";
+        else if (mesh.mesh.Empty()) inter_.meshError = "The file has no triangles.";
+        else inter_.meshTriangles = mesh.mesh.triangles.size();
+    };
+    if (picked >= 0) {
+        inter_.meshSel = picked;
+        testLoad(render::ResolveAssetPath(inter_.meshes[static_cast<std::size_t>(picked)].relative),
+                 inter_.meshes[static_cast<std::size_t>(picked)].label);
+    }
+    if (choose) {
+        const std::string file = ChooseObjFileDialog(); // modal: the window waits while it is open
+        if (!file.empty()) {
+            inter_.meshSel = -1;
+            testLoad(file, fs::path(file).filename().string());
+        }
+    }
+    if (back) screen_ = Screen::SessionStart;
+    if (next) screen_ = Screen::PickIdea;
+}
+
+// ---- idea -------------------------------------------------------------------------------------
+
+void GuiApp::FramePickIdea() {
+    bool back = false;
+    bool start = false;
+    int picked = -1;
+    BeginDrawing();
+    ClearBackground(kBackground);
+    Header("Pick a winner", TextFormat("Mesh: %s, %zu triangles", inter_.meshLabel.c_str(), inter_.meshTriangles));
+    constexpr int rowH = 26;
+    for (std::size_t i = 0; i < sizeof(kIdeas) / sizeof(kIdeas[0]); ++i) {
+        const IdeaOption& idea = kIdeas[i];
+        const int y = 100 + static_cast<int>(i) * rowH;
+        bool on = inter_.ideaSel == static_cast<int>(i);
+        GuiSetState(idea.enabled ? STATE_NORMAL : STATE_DISABLED);
+        GuiToggle(Slot(40, y, 420, rowH - 3), idea.title, &on);
+        GuiSetState(STATE_NORMAL);
+        if (idea.enabled && on && inter_.ideaSel != static_cast<int>(i)) picked = static_cast<int>(i);
+        DrawText(idea.line, 480, y + 5, 14, idea.enabled ? RAYWHITE : GRAY);
+    }
+    back = BackButton(GetScreenHeight() - 100);
+    GuiSetState(inter_.ideaSel >= 0 ? STATE_NORMAL : STATE_DISABLED);
+    if (GuiButton(Slot(220, GetScreenHeight() - 100, 200, 44), "Start training")) start = true;
+    GuiSetState(STATE_NORMAL);
+    EndDrawing();
+
+    if (picked >= 0) inter_.ideaSel = picked;
+    if (back) screen_ = Screen::PickMesh;
+    if (start && inter_.ideaSel >= 0) StartTraining();
+}
+
+// ---- training ---------------------------------------------------------------------------------
+
+void GuiApp::StartTraining() {
+    InteractiveState& s = inter_;
+    s.process.reset();
+    s.ideaId = kIdeas[s.ideaSel].id;
+    s.stage = "Starting";
+    s.stageIndex = 0;
+    s.stageCount = 0;
+    s.fraction = 0.0f;
+    s.lastLine.clear();
+    s.trainError.clear();
+    s.trainDone = false;
+    s.trainFailed = false;
+    s.trainCancelled = false;
+    s.startS = GetTime();
+    s.endS = 0.0;
+    s.lastPollS = 0.0;
+    screen_ = Screen::Training;
+
+    const fs::path root = RepoRoot();
+    const fs::path python = root / "tools" / "training" / ".venv" / "Scripts" / "python.exe";
+    const fs::path script = root / "tools" / "sessions" / "train_session.py";
+    std::error_code ec;
+    if (!fs::exists(python, ec)) {
+        s.trainFailed = true;
+        s.trainError = "The training Python is missing: " + python.string();
+        return;
+    }
+    if (!fs::exists(script, ec)) {
+        s.trainFailed = true;
+        s.trainError = "The session runner is missing: " + script.string();
+        return;
+    }
+    const std::string name = NowStamp() + "_" + s.ideaId + "_" + ShortName(s.meshPath);
+    s.outDir = (root / "sessions" / name).string();
+    fs::create_directories(root / "sessions", ec);
+    s.runnerLog = (root / "sessions" / (name + ".runner.log")).string();
+    const std::string args = "-I tools/sessions/train_session.py --idea " + s.ideaId + " --mesh \"" + s.meshPath +
+                             "\" --out \"sessions/" + name + "\"";
+    s.process = std::make_unique<ChildProcess>();
+    std::string error;
+    if (!s.process->Start(python.string(), args, root.string(), s.runnerLog, error)) {
+        s.trainFailed = true;
+        s.trainError = error;
+        s.process.reset();
+    }
+}
+
+void GuiApp::PollTraining() {
+    InteractiveState& s = inter_;
+    if (GetTime() - s.lastPollS < kPollS) return;
+    s.lastPollS = GetTime();
+    if (s.outDir.empty()) return;
+    try {
+        std::ifstream in(fs::path(s.outDir) / "progress.json");
+        if (in) {
+            const nlohmann::json j = nlohmann::json::parse(in, nullptr, false);
+            if (j.is_object()) {
+                const std::string stage = TextOf(j, { "stage", "stage_name", "name" });
+                if (!stage.empty()) s.stage = stage;
+                s.stageIndex = static_cast<int>(NumberOf(j, { "stage_index", "index", "stage_idx" }, s.stageIndex));
+                s.stageCount = static_cast<int>(NumberOf(j, { "stage_count", "stages", "count" }, s.stageCount));
+                double pct = NumberOf(j, { "percent", "pct" }, -1.0); // the runner writes 0..100
+                if (pct >= 0.0) pct /= 100.0;
+                else pct = NumberOf(j, { "fraction", "progress" }, -1.0);
+                if (pct < 0.0 && s.stageCount > 0) pct = static_cast<double>(s.stageIndex) / s.stageCount;
+                if (pct >= 0.0) s.fraction = static_cast<float>(std::clamp(pct, 0.0, 1.0));
+                const std::string line = TextOf(j, { "last_line", "log", "last_log", "message" });
+                if (!line.empty()) s.lastLine = line;
+            }
+        }
+    } catch (...) {
+        // a half-written progress file: the next poll reads it whole
+    }
+    if (s.process && !s.process->Running()) {
+        // The runner is over: session.json says how it ended.
+        dr::Session ses;
+        std::string error;
+        if (dr::ReadSession(s.outDir, ses, error) && ses.status == "done") {
+            s.trainDone = true;
+        } else {
+            s.trainFailed = true;
+            s.trainError = error.empty() ? "The runner ended with status " + (ses.status.empty() ? std::string("unknown") : ses.status) +
+                                               " (exit code " + std::to_string(s.process->ExitCode()) + ")."
+                                         : "The runner ended without a finished session (exit code " +
+                                               std::to_string(s.process->ExitCode()) + "): " + error;
+            if (!s.lastLine.empty()) s.trainError += " Last line: " + s.lastLine;
+            s.trainError += " Output: " + s.runnerLog;
+        }
+        s.process.reset();
+    }
+}
+
+void GuiApp::CancelTraining() {
+    InteractiveState& s = inter_;
+    if (s.process) s.process->Kill(); // the whole process tree
+    s.process.reset();
+    s.trainCancelled = true;
+    // The runner could not write "cancelled" itself when its tree is killed: the app does.
+    try {
+        const fs::path file = fs::path(s.outDir) / "session.json";
+        nlohmann::json j = nlohmann::json::object();
+        {
+            std::ifstream in(file);
+            if (in) {
+                nlohmann::json old = nlohmann::json::parse(in, nullptr, false);
+                if (old.is_object()) j = std::move(old);
+            }
+        }
+        j["status"] = "cancelled";
+        if (!j.contains("idea")) j["idea"] = s.ideaId;
+        if (!j.contains("mesh_source")) j["mesh_source"] = s.meshPath;
+        std::error_code ec;
+        fs::create_directories(file.parent_path(), ec);
+        std::ofstream out(file);
+        out << j.dump(2) << "\n";
+    } catch (...) {
+    }
+}
+
+void GuiApp::FrameTraining() {
+    InteractiveState& s = inter_;
+    const bool running = s.process != nullptr;
+    if (running) PollTraining();
+    if (s.trainDone) {
+        dr::Session ses;
+        std::string error;
+        if (dr::ReadSession(s.outDir, ses, error)) {
+            s.trainDone = false;
+            OpenSession(ses);
+            return;
+        }
+        s.trainDone = false;
+        s.trainFailed = true;
+        s.trainError = error;
+    }
+    const bool over = s.trainFailed || s.trainCancelled;
+    if (running) s.endS = GetTime();
+    const double elapsed = (running || s.endS <= 0.0 ? GetTime() : s.endS) - s.startS; // frozen once it is over
+
+    bool cancel = false;
+    bool back = false;
+    BeginDrawing();
+    ClearBackground(kBackground);
+    Header(TextFormat("Training idea %s on %s", s.ideaId.c_str(), s.meshLabel.c_str()), nullptr);
+    const std::string stageText = s.stageCount > 0 ? std::string(TextFormat("Stage %d of %d: %s", s.stageIndex, s.stageCount, s.stage.c_str()))
+                                                   : s.stage;
+    DrawText(over ? (s.trainCancelled ? "Cancelled" : "Stopped") : stageText.c_str(), 40, 76, 20, ORANGE);
+    float value = s.fraction;
+    GuiProgressBar(Slot(40, 120, 880, 28), "", "", &value, 0.0f, 1.0f);
+    DrawText(TextFormat("%.0f %%", s.fraction * 100.0f), 930, 124, 18, RAYWHITE);
+    DrawText(TextFormat("Elapsed %s", Seconds(elapsed).c_str()), 40, 162, 18, LIGHTGRAY);
+    if (!s.lastLine.empty()) DrawWrapped(s.lastLine, 40, 196, 1100, 16, GRAY);
+    if (s.trainCancelled) DrawText("Cancelled. The session is marked cancelled and cannot be opened.", 40, 260, 18, ORANGE);
+    if (s.trainFailed) DrawWrapped(s.trainError, 40, 260, 1100, 18, kRed);
+    if (running) {
+        cancel = GuiButton(Slot(40, 320, 200, 44), "Cancel");
+        DrawText("The window stays responsive while the runner works.", 40, 380, 16, GRAY);
+    } else {
+        back = BackButton(320);
+    }
+    EndDrawing();
+
+    if (cancel) CancelTraining();
+    if (back) screen_ = Screen::PickIdea;
+}
+
+// ---- load -------------------------------------------------------------------------------------
+
+void GuiApp::RefreshSessions() {
+    inter_.sessions.clear();
+    inter_.sessionSel = -1;
+    inter_.sessionTop = 0;
+    const fs::path dir = RepoRoot() / "sessions";
+    std::error_code ec;
+    if (!fs::is_directory(dir, ec)) return;
+    for (const auto& e : fs::directory_iterator(dir, ec)) {
+        if (!e.is_directory(ec)) continue;
+        if (!fs::exists(e.path() / "session.json", ec)) continue;
+        SessionRow row;
+        row.folder = e.path().string();
+        row.name = e.path().filename().string();
+        try {
+            row.readable = dr::ReadSession(row.folder, row.session, row.error);
+        } catch (const std::exception& ex) {
+            row.readable = false;
+            row.error = ex.what();
+        }
+        if (row.readable && row.session.created.empty()) row.session.created = DateFromFolder(row.name);
+        inter_.sessions.push_back(std::move(row));
+    }
+    // The folder names start with their stamp: the newest is the greatest name.
+    std::sort(inter_.sessions.begin(), inter_.sessions.end(), [](const SessionRow& a, const SessionRow& b) { return a.name > b.name; });
+}
+
+void GuiApp::FrameLoadSession() {
+    constexpr int rowH = 34;
+    const int listTop = 140;
+    const int visible = std::max(1, (GetScreenHeight() - 100 - 20 - listTop) / rowH);
+    const int count = static_cast<int>(inter_.sessions.size());
+    const float wheel = GetMouseWheelMove();
+    if (wheel < 0.0f && inter_.sessionTop + visible < count) ++inter_.sessionTop;
+    if (wheel > 0.0f && inter_.sessionTop > 0) --inter_.sessionTop;
+
+    bool back = false;
+    bool open = false;
+    bool refresh = false;
+    int picked = -1;
+    BeginDrawing();
+    ClearBackground(kBackground);
+    Header("Load session", "Newest first. Only a finished (done) session can be opened.");
+    DrawText("Idea", 56, listTop - 24, 14, GRAY);
+    DrawText("Mesh", 130, listTop - 24, 14, GRAY);
+    DrawText("Date", 400, listTop - 24, 14, GRAY);
+    DrawText("Status", 580, listTop - 24, 14, GRAY);
+    DrawText("Training time", 720, listTop - 24, 14, GRAY);
+    if (count == 0) DrawText("No session yet. Make one with New session.", 40, listTop + 6, 18, GRAY);
+    for (int k = inter_.sessionTop; k < std::min(count, inter_.sessionTop + visible); ++k) {
+        const SessionRow& row = inter_.sessions[static_cast<std::size_t>(k)];
+        const int y = listTop + (k - inter_.sessionTop) * rowH;
+        const Rectangle box = Slot(40, y, 1000, rowH - 3);
+        const bool selected = inter_.sessionSel == k;
+        const bool hover = CheckCollisionPointRec(GetMousePosition(), box);
+        DrawRectangleRec(box, selected ? Color{ 58, 110, 176, 255 } : hover ? Color{ 44, 50, 62, 255 } : Color{ 28, 32, 40, 255 });
+        DrawRectangleLinesEx(box, 1.0f, Color{ 60, 68, 85, 255 });
+        if (hover && IsMouseButtonPressed(MOUSE_BUTTON_LEFT)) picked = k;
+        if (row.readable) {
+            const bool done = row.session.status == "done";
+            const Color c = done ? RAYWHITE : GRAY;
+            std::string date = !row.session.created.empty() ? row.session.created.substr(0, 16) : DateFromFolder(row.name);
+            std::replace(date.begin(), date.end(), 'T', ' ');
+            DrawText(row.session.idea.c_str(), 56, y + 8, 16, c);
+            DrawText(row.session.meshName.c_str(), 130, y + 8, 16, c);
+            DrawText(date.c_str(), 400, y + 8, 16, c);
+            DrawText(row.session.status.empty() ? "unknown" : row.session.status.c_str(), 580, y + 8, 16,
+                     done ? GREEN : ORANGE);
+            DrawText(row.session.trainSeconds > 0.0 ? Seconds(row.session.trainSeconds).c_str() : "-", 720, y + 8, 16, c);
+        } else {
+            std::string why = row.error;
+            if (why.size() > 70) why = why.substr(0, 70) + "...";
+            DrawText(TextFormat("%s: unreadable (%s)", row.name.c_str(), why.c_str()), 56, y + 8, 16, kRed);
+        }
+    }
+    back = BackButton(GetScreenHeight() - 100);
+    const bool canOpen = inter_.sessionSel >= 0 && inter_.sessionSel < count &&
+                         inter_.sessions[static_cast<std::size_t>(inter_.sessionSel)].readable &&
+                         inter_.sessions[static_cast<std::size_t>(inter_.sessionSel)].session.status == "done";
+    GuiSetState(canOpen ? STATE_NORMAL : STATE_DISABLED);
+    if (GuiButton(Slot(220, GetScreenHeight() - 100, 200, 44), "Open session")) open = true;
+    GuiSetState(STATE_NORMAL);
+    if (GuiButton(Slot(440, GetScreenHeight() - 100, 160, 44), "Refresh")) refresh = true;
+    if (!inter_.loadNote.empty()) DrawText(inter_.loadNote.c_str(), 620, GetScreenHeight() - 88, 16, kRed);
+    EndDrawing();
+
+    if (picked >= 0) inter_.sessionSel = picked;
+    if (back) screen_ = Screen::SessionStart;
+    if (refresh) RefreshSessions();
+    if (open && canOpen) OpenSession(inter_.sessions[static_cast<std::size_t>(inter_.sessionSel)].session);
+}
+
+// ---- open -------------------------------------------------------------------------------------
+
+void GuiApp::OpenSession(const dr::Session& session) {
+    const std::string featureId = FeatureOfIdea(session.idea);
+    const auto it = std::find_if(features_.begin(), features_.end(),
+                                 [&](const features::FeatureInfo& f) { return f.id == featureId; });
+    if (it == features_.end() || !it->built) {
+        inter_.loadNote = "Idea " + session.idea + " cannot be opened in this build.";
+        screen_ = Screen::LoadSession;
+        return;
+    }
+    // session.json lists the files the runner wrote: a session missing one of them is not opened.
+    for (const std::string& rel : session.files) {
+        std::error_code fec;
+        if (!fs::exists(fs::path(session.root) / rel, fec)) {
+            inter_.loadNote = "This session is incomplete: " + rel + " is missing.";
+            screen_ = Screen::LoadSession;
+            return;
+        }
+    }
+    dr::Session active = session;
+    if (active.created.empty()) active.created = DateFromFolder(fs::path(session.root).filename().string());
+    dr::SetActiveSession(active);
+    EnterOptions(static_cast<std::size_t>(it - features_.begin()));
+    sceneIndex_ = 0;
+    cameraIndex_ = features_[feature_].ownScene ? 0 : kPathCount;
+    RefreshPathChoices();
+    StartLoading(); // skips the options: the session's mesh is the scene
+}
+
+// ---- smoke ------------------------------------------------------------------------------------
+
+void GuiApp::OpenSmokeScreen(const std::string& name) {
+    // --gui-smoke-screen: the screens with sample content, so each can be photographed without a training run.
+    EnterSessionStart();
+    if (name == "start") return;
+    if (name == "open") {
+        // opens the newest finished session as if it had been picked in Load session
+        RefreshSessions();
+        for (const SessionRow& row : inter_.sessions) {
+            if (row.readable && row.session.status == "done") {
+                OpenSession(row.session);
+                return;
+            }
+        }
+        screen_ = Screen::LoadSession;
+        return;
+    }
+    if (name == "load") {
+        RefreshSessions();
+        screen_ = Screen::LoadSession;
+        return;
+    }
+    inter_.meshes.clear();
+    for (const auto& m : { InteractiveMesh{ "Bunny", "external/3d/bunny.obj.txt" },
+                           InteractiveMesh{ "Dragon, resolution 1", "external/3d/dragon_res1.obj.txt" },
+                           InteractiveMesh{ "Suzanne, level 0", "assets/canonical/suzane_lvl_0.obj" } }) {
+        if (!render::ResolveAssetPath(m.relative).empty()) inter_.meshes.push_back(m);
+    }
+    if (inter_.meshes.empty()) return;
+    inter_.meshSel = 0;
+    inter_.meshPath = render::ResolveAssetPath(inter_.meshes[0].relative);
+    inter_.meshLabel = inter_.meshes[0].label;
+    inter_.meshTriangles = render::LoadObjMesh(inter_.meshPath).mesh.triangles.size();
+    inter_.ideaSel = 0;
+    if (name == "mesh") screen_ = Screen::PickMesh;
+    else if (name == "idea") screen_ = Screen::PickIdea;
+    else if (name == "training") {
+        inter_.ideaId = "09";
+        inter_.stage = "Collecting the views";
+        inter_.stageIndex = 2;
+        inter_.stageCount = 5;
+        inter_.fraction = 0.4f;
+        inter_.lastLine = "views 96 / 240 labelled";
+        inter_.startS = GetTime() - 42.0;
+        inter_.process.reset();
+        inter_.trainFailed = false;
+        inter_.trainCancelled = false;
+        screen_ = Screen::Training;
+    }
+}
+
+bool GuiApp::MaybeTakeShot() {
+    if (shotTaken_ || GetTime() < shotAtS_) return false;
+    shotTaken_ = true;
+    TakeScreenshot(options_.smokeShot.c_str());
+    std::printf("[NOSP] gui: screenshot %s\n", options_.smokeShot.c_str());
+    return true;
+}
+
+} // namespace nosp::ui

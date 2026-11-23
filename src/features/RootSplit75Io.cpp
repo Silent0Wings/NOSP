@@ -4,6 +4,7 @@
 // that numpy writes); no zip library is needed.
 #include "nosp/features/RootSplit75Io.hpp"
 
+#include "nosp/features/DataRoot.hpp"
 #include "nosp/render/MeshAsset.hpp"
 #include "nosp/spatial/DatasetProvenance.hpp"
 #include "nosp/spatial/MeshSplitter.hpp"
@@ -322,11 +323,16 @@ void EnsureReserved(CountedScratch& scratch, const CountedTree& tree) {
 // ---- inputs -----------------------------------------------------------------------------------
 
 bool LoadInputs(Inputs& out, std::string& error) {
-    constexpr const char* kPoses = "playground/_output/72_baseline_panel/full/02_measure/bunny/poses.csv";
-    constexpr const char* kPanel = "playground/_output/72_baseline_panel/full/02_measure/bunny/costs.npz";
-    constexpr const char* kCosts = "winning_ideas/_output/75_root_split_bvh_index/full/02_measure/bunny/x75_costs.bin";
-    constexpr const char* kPlain = "winning_ideas/_output/75_root_split_bvh_index/full/02_measure/bunny/x75_plain.csv";
-    constexpr const char* kPicks = "playground/_output/80_root_bvh_retime/full/02_picks/bunny/picks.npz";
+    // The recorded run's files, or the active session's (same layout under the session folder, mesh name in place of bunny).
+    const std::string meshDir = dataroot::ActiveFor("75") ? dataroot::ActiveSession().meshName : std::string("bunny");
+    const std::string kPoses = dataroot::ResolveIdeaPath(
+        "75", "02_measure/" + meshDir + "/poses.csv", "playground/_output/72_baseline_panel/full/02_measure/bunny/poses.csv");
+    const std::string kPanel = dataroot::ResolveIdeaPath(
+        "75", "02_measure/" + meshDir + "/costs.npz", "playground/_output/72_baseline_panel/full/02_measure/bunny/costs.npz");
+    const std::string kCosts = dataroot::ResolveIdeaPath("75", "02_measure/" + meshDir + "/x75_costs.bin");
+    const std::string kPlain = dataroot::ResolveIdeaPath("75", "02_measure/" + meshDir + "/x75_plain.csv");
+    const std::string kPicks = dataroot::ResolveIdeaPath(
+        "75", "03_picks/" + meshDir + "/picks.npz", "playground/_output/80_root_bvh_retime/full/02_picks/bunny/picks.npz");
 
     // Cameras (the winner's ReadPosesCsv) and keys (the winner's key_poses: unit(eye - target), and the log radius
     // over the same direction's radius on shell 2).
