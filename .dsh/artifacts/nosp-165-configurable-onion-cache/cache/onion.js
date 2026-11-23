@@ -7,7 +7,7 @@
 // true on a miss (the network ran) and false on a hit (a stored answer was reused).
 import { cameraPos } from '../world/visibility.js'
 
-// Unit direction from the hill's centre to the camera spot of a pose { a, b } (degrees).
+// Unit direction from the mesh's middle to the camera spot of a pose { a, b } (degrees).
 function directionOf(pose) {
   return cameraPos(pose.a, pose.b, 1, [0, 0, 0])
 }

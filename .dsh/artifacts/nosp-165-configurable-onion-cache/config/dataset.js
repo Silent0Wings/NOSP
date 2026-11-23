@@ -10,7 +10,7 @@ export const HEADLINE = {
 }
 
 export const DEMO_NOTE =
-  'This page shows the method, not the measurement. The cache logic runs in your browser on a stand-in hill of 36 parts, and the stand-in network computes the exact visible parts from the camera spot. The demo measures no time. The numbers are the recorded measurements from the full run.'
+  'This page shows the method, not the measurement. The cache logic runs in your browser on the T100k mesh the idea ran on, reduced from 92,507 to 25,228 triangles for the browser and cut into 512 parts. Where the network would answer, the demo works out the exact visible parts from the camera spot. The demo measures no time. The numbers are the recorded measurements from the full run.'
 
 export const RECORDED_ROWS = [
   ['Faster than drawing the whole mesh, one view at a time (the gate)', '42 %', '40 %', '52 %'],

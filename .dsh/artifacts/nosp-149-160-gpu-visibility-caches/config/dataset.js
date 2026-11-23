@@ -20,7 +20,7 @@ export const LIMIT = [
 ]
 
 export const DEMO_NOTE =
-  'This demo shows the method, not the measurement. The cache logic runs in your browser, and the parts are a stand-in hill, not the test meshes. The numbers come from the recorded runs.'
+  'This demo shows the method, not the measurement. The cache logic runs in your browser on the T100k mesh the idea ran on, reduced from 92,507 to 25,228 triangles for the browser and cut into 512 parts. Where the network would answer, the demo works out the exact visible parts from the camera spot. The numbers come from the recorded runs.'
 
 export const VARIANT_ROWS = [
   ['Network every frame (V1)', 'slower', 'slower', 'slower'],

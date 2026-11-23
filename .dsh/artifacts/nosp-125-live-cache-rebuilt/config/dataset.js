@@ -117,7 +117,7 @@ export const CAVEATS = [
   'Only one camera speed is timed (0.03 rad per frame).',
   'On T500k_3 a few misses (0.42 % of frames) drew the previous mask because the time budget was spent.',
   'The integrity mark of this idea is BROKEN; I graduated it with a recorded override.',
-  'The bunny is not one of the nine measured meshes, and which of its cells are skipped is an illustration.'
+  'The scene is the reduced T100k_2 mesh, not the full one, and which of its groups are skipped is an illustration of the network’s choice.'
 ]
 
 export const SOURCES = [

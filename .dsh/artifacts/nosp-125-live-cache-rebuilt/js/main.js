@@ -4,7 +4,7 @@ import { createScene } from '../core/scene.js'
 import { startLoop } from '../core/loop.js'
 import { initialTheme, applyTheme, storeTheme } from '../core/theme.js'
 import { PATH } from '../world/path_data.js'
-import { loadBunny, meshBounds, buildBunnyParts } from '../world/bunny.js'
+import { loadMesh, meshBounds, buildMeshParts } from '../world/mesh.js'
 import { buildPathViz } from '../world/pathviz.js'
 import { buildReplay } from '../systems/cache.js'
 import { buildCells, maskFor, fullMask } from '../systems/mask.js'
@@ -42,12 +42,12 @@ async function main() {
   let theme = initialTheme()
   applyTheme(theme)
 
-  // The record, its replay and the stand-in mesh (pure data, no scene yet).
+  // The record, its replay and the reduced T100k_2 mesh (pure data, no scene yet).
   const replay = buildReplay(PATH)
   const lastFrame = replay.frames - 1
-  const data = loadBunny()
+  const data = loadMesh()
   const bounds = meshBounds(data.verts)
-  const cellSet = buildCells(data.verts, data.faces, CONFIG.cellGrid)
+  const cellSet = buildCells(data.verts, data.faces, data.groupTris)
 
   // Page state.
   let step = 0
@@ -159,8 +159,9 @@ async function main() {
       mesh: PATH.mesh,
       triangles: PATH.triangles,
       groups: PATH.groups,
-      bunnyTris: cellSet.triCount,
-      bunnyCells: cellSet.cells.length
+      meshTris: cellSet.triCount,
+      meshSourceTris: data.sourceTriangles,
+      meshCells: cellSet.cells.length
     },
     dockHost
   )
@@ -190,7 +191,7 @@ async function main() {
   const { engine, kind } = await createEngine(canvas)
   status.setEngine(kind)
 
-  // Recorded positions are mapped so that the run's unit radius equals the bunny's radius, centred on the bunny.
+  // Recorded positions are mapped so that the run's unit radius equals the mesh's radius, centred on the mesh.
   const scale = bounds.radius / PATH.unitRadius
   const c = bounds.centre
   const t = PATH.target
@@ -205,13 +206,13 @@ async function main() {
   const { scene, camera } = createScene(engine, canvas, c, extent, bounds.radius)
   scene.clearColor = BABYLON.Color4.FromHexString(palette(theme).clear + 'ff')
 
-  // Masks. How many triangles each one keeps is recorded; which bunny cells that is, is an illustration (systems/mask.js).
+  // Masks. How many triangles each one keeps is recorded; which groups of the reduced mesh that is, is an illustration of the network's choice (systems/mask.js).
   const liveMasks = replay.balls.map((b) =>
     maskFor(cellSet, [b.centre[0] - t[0], b.centre[1] - t[1], b.centre[2] - t[2]], b.kept / PATH.triangles)
   )
   const wholeMask = fullMask(cellSet)
 
-  const parts = buildBunnyParts(scene, data, cellSet)
+  const parts = buildMeshParts(scene, data, cellSet)
   parts.setColor(palette(theme).mesh)
   const viz = buildPathViz(scene, PATH, replay, toScene, scale, bounds.radius)
   viz.setTheme(theme)

@@ -1,7 +1,7 @@
 import { CONFIG, palette } from '../config/constants.js'
 
 // REAL positions: the 8 recorded camera paths of mesh T100k_2 (world/path_data.js `pos`), scaled so that the run's
-// unit radius equals the bunny's radius. REAL balls: one per recorded miss, centre and radius from the cache rule
+// unit radius equals the mesh's radius. REAL balls: one per recorded miss, centre and radius from the cache rule
 // (systems/cache.js). The marker is the recorded camera of the current frame.
 export function buildPathViz(scene, P, replay, toScene, scale, meshRadius) {
   const perPath = P.framesPerPath

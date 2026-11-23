@@ -3,8 +3,9 @@ import { loadBabylon, createEngine } from '../core/engine.js'
 import { createScene } from '../core/scene.js'
 import { startLoop } from '../core/loop.js'
 import { initialTheme, applyTheme, storeTheme } from '../core/theme.js'
-import { buildParts } from '../world/mesh.js'
-import { cameraPos, visibleParts } from '../world/visibility.js'
+import { loadMesh } from '../world/mesh.js'
+import { cameraPos, visibleParts, buildGrid } from '../world/visibility.js'
+import { createLayers } from '../world/layers.js'
 import { EveryFrame, Onion, TunedOnion, Table } from '../cache/caches.js'
 import { createGuide } from '../ui/guide.js'
 import { attachReal149 } from '../network/real149view.js'
@@ -51,26 +52,25 @@ async function main() {
   applyTheme(theme)
 
   const target = CONFIG.target
-  const parts = buildParts(CONFIG.mesh)
+  const mesh = loadMesh()
+  const parts = mesh.parts
+  const grid = buildGrid(mesh)
   const { scene, camera } = createScene(engine, canvas, target, CONFIG.camera)
 
-  // One mesh per part, with three materials: skipped, cached, fresh.
+  // The mesh is drawn as three layers, one per material: skipped, stored answer, fresh answer.
   const mats = [0, 1, 2].map((i) => new BABYLON.StandardMaterial('state' + i, scene))
   const groundMat = new BABYLON.StandardMaterial('ground', scene)
-  for (const m of mats) m.specularColor = new BABYLON.Color3(0, 0, 0)
+  for (const m of mats) {
+    m.specularColor = new BABYLON.Color3(0, 0, 0)
+    m.backFaceCulling = false
+  }
   groundMat.specularColor = new BABYLON.Color3(0, 0, 0)
   const ground = BABYLON.MeshBuilder.CreateGround('ground', { width: 30, height: 30 }, scene)
   ground.material = groundMat
   ground.isPickable = false
 
-  const blocks = parts.map((p) => {
-    const box = BABYLON.MeshBuilder.CreateBox('part' + p.id, { width: p.size, depth: p.size, height: p.height }, scene)
-    box.position = new BABYLON.Vector3(p.x, p.height / 2, p.z)
-    box.isPickable = false
-    box.material = mats[SKIPPED]
-    return box
-  })
-  const shown = new Int8Array(parts.length).fill(-1)
+  const layers = createLayers(scene, mesh, mats)
+  const blocks = layers.meshes
 
   // The caches. Each variant keeps its own stored answers.
   const zone = CONFIG.zoneDeg
@@ -114,10 +114,10 @@ async function main() {
     groundMat.diffuseColor = BABYLON.Color3.FromHexString(pal.ground)
     groundMat.emissiveColor = BABYLON.Color3.FromHexString(pal.ground).scale(0.3)
     for (const c of cones) c.color = BABYLON.Color3.FromHexString(pal.cone)
-    shown.fill(-1)
+    layers.reset()
   }
 
-  // The validity zone of each anchor, drawn as a cone from the hill's centre out to the anchor's camera spot.
+  // The validity zone of each anchor, drawn as a cone from the mesh's middle out to the anchor's camera spot.
   // The cone's half-angle is the zone size in degrees.
   function buildCones(anchors) {
     const key = anchors.map((p) => p.a.toFixed(2) + ',' + p.b.toFixed(2)).join(';')
@@ -158,7 +158,7 @@ async function main() {
   }
 
   // The network stands in here: the exact visibility of the parts from this camera spot.
-  const net = (pose) => visibleParts(cameraPos(pose.a, pose.b, camera.radius, target), parts)
+  const net = (pose) => visibleParts(cameraPos(pose.a, pose.b, camera.radius, target), parts, grid)
 
   // One frame: move the camera, ask the current variant, colour the parts, update the read-out.
   function frame() {
@@ -177,11 +177,9 @@ async function main() {
       if (answer[i]) drawn += 1
       if (truth[i] && !answer[i]) holes += 1
       const s = !answer[i] ? SKIPPED : res.fresh ? FRESH : CACHED
-      if (shown[i] !== s) {
-        blocks[i].material = mats[s]
-        shown[i] = s
-      }
+      layers.set(i, s)
     }
+    layers.flush()
 
     // The read-out: the share of the last frames on which the network ran.
     state.ring[state.ringAt] = res.fresh ? 1 : 0
@@ -284,14 +282,14 @@ async function main() {
       ground.setEnabled(true)
       for (const c of cones) c.setEnabled(true)
       for (const el of document.querySelectorAll('.stage .hud, .stage .dock')) el.hidden = false
-      shown.fill(-1)
+      layers.reset()
     }
   })
 
   scene.onBeforeRenderObservable.add(frame)
 
   const stopLoop = startLoop(engine, scene, canvas)
-  console.info('[scene3d] ready (' + kind + ') with ' + parts.length + ' parts')
+  console.info('[scene3d] ready (' + kind + ') with ' + parts.length + ' parts, ' + mesh.triangles + ' triangles')
 
   window.addEventListener('beforeunload', () => {
     stopLoop()

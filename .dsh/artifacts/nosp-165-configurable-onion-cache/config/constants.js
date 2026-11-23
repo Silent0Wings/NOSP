@@ -2,15 +2,14 @@
 // (the recorded runs); nothing here is a measurement.
 export const CONFIG = {
   babylonVersion: '8.56.2',
-  // The mesh is a hill of 6 x 6 parts. The camera orbits its centre.
+  // The mesh is T100k_1 reduced for the browser (world/mesh.js), 512 parts. The camera orbits its middle.
   target: [0, 1.6, 0],
   camera: { alpha: -2.0, beta: 1.05, radius: 15, fov: 0.8 },
-  mesh: { cols: 6, rows: 6, spacing: 1.6, seed: 149 },
   // The viewer's sliders. The tool allows more anchors and zones; the page keeps to the range it explains.
   anchors: { min: 1, max: 16, start: 4 },
   // Zone size: the half-angle of the zone around each stored camera spot, in degrees.
   zone: { min: 1, max: 8, start: 4 },
-  // Camera speed in degrees per frame (the camera turns around the hill).
+  // Camera speed in degrees per frame (the camera turns around the mesh).
   speed: { min: 0, max: 2, step: 0.05, start: 0.3 },
   // Views the Teleport button cycles through (degrees, camera angle and height).
   views: [

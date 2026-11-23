@@ -3,7 +3,7 @@ import { el, button, fasterText, pct, micro, count } from './dom.js'
 
 // Left panel of the guided demo: headline number, the three-step tour, the few controls, the comparison of the three
 // kinds of caching, and one folded "Details" block with every table, limit and source.
-// info: { frames, misses, mesh, triangles, groups, bunnyTris, bunnyCells, agree }
+// info: { frames, misses, mesh, triangles, groups, meshTris, meshSourceTris, meshCells, agree }
 
 function kv(pairs) {
   const dl = el('dl', 'kv')
@@ -122,7 +122,7 @@ export function createPanel(container, handlers, info, dockHost) {
   headline.appendChild(el('div', 'headline-text', 'faster than drawing the whole mesh, recorded, every cost counted (details below).'))
   root.appendChild(headline)
   root.appendChild(
-    el('p', 'caveat', 'A fixed mask is faster still (see Details). The bunny is a stand-in mesh; the camera path, the hits and the misses are from the recorded run.')
+    el('p', 'caveat', 'A fixed mask is faster still (see Details). The scene is the T100k_2 mesh the idea ran on, reduced for the browser; the camera path, the hits and the misses are from the recorded run.')
   )
 
   // The viewer drives. Over the scene (the dock): the slider along the recorded camera path, play, and what is drawn.
@@ -285,7 +285,7 @@ export function createPanel(container, handlers, info, dockHost) {
   body.appendChild(
     list([
       'Recorded: the camera path, the hit or miss of every frame, the share of triangles drawn (mesh ' + info.mesh + ', ' + count(info.triangles) + ' triangles in ' + count(info.groups) + ' groups, network seed 7). The balls use the run’s own rule; replayed on this page it gives the recorded hit or miss on ' + count(info.agree) + ' of ' + count(info.frames) + ' frames.',
-      'Illustration: the bunny (' + count(info.bunnyTris) + ' triangles in ' + info.bunnyCells + ' cells) stands in for the measured mesh, and which of its cells are skipped (the ones facing away from the camera, up to the recorded share). The network is not run in the browser. Playback is not real time.'
+      'The scene is the T100k mesh the idea ran on, reduced from ' + count(info.meshSourceTris) + ' to ' + count(info.meshTris) + ' triangles for the browser (' + info.meshCells + ' groups). Which of its groups are skipped is an illustration: the ones facing away from the camera, up to the recorded share. The network is not run in the browser. Playback is not real time.'
     ])
   )
 

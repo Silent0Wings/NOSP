@@ -1,6 +1,6 @@
 import { CONFIG } from '../config/constants.js'
 
-// One orbit camera around `centre`. `extent` is the scene radius (the farthest recorded camera), `meshRadius` the bunny's.
+// One orbit camera around `centre`. `extent` is the scene radius (the farthest recorded camera), `meshRadius` the mesh's.
 export function createScene(engine, canvas, centre, extent, meshRadius) {
   const scene = new BABYLON.Scene(engine)
   scene.ambientColor = new BABYLON.Color3(0.18, 0.19, 0.23)

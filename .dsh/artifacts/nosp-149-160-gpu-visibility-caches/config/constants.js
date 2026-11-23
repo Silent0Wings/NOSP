@@ -2,10 +2,9 @@
 // the values here only drive the demo scene.
 export const CONFIG = {
   babylonVersion: '8.56.2',
-  // The mesh is a hill of 6 x 6 parts. The camera orbits its centre.
+  // The mesh is T100k_1 reduced for the browser (world/mesh.js), 512 parts. The camera orbits its middle.
   target: [0, 1.6, 0],
   camera: { alpha: -2.0, beta: 1.05, radius: 15, fov: 0.8 },
-  mesh: { cols: 6, rows: 6, spacing: 1.6, seed: 149 },
   // Half-width of the validity zone around an anchor, in degrees of camera angle (the recorded tuned run used 4).
   zoneDeg: 4,
   // Onion: the number of anchors kept (tuned: 4). Table: the cell size in degrees and the stored answers kept.

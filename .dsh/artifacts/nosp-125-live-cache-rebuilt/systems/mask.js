@@ -1,54 +1,36 @@
-// ILLUSTRATION. The measured mesh (T100k_2, 120,414 triangles in 1,902 groups) is not on this page. The bunny is cut
-// into grid cells that stand in for the groups, and a mask keeps the cells that face the camera most until the kept
-// share of triangles reaches the RECORDED share of that mask (kept_triangles / triangles). So how much is skipped is
-// measured; which bunny cells are skipped is a stand-in for the trained network's choice. No Babylon in this file.
+// The scene is the reduced T100k_2 mesh (24,544 triangles, from 120,414), its triangles stored group after group. Each group
+// is one cell (the run had 1,902 groups of the full mesh; the reduced mesh has 512). A mask keeps the cells that face the
+// camera most until the kept share of triangles reaches the RECORDED share of that mask (kept_triangles / triangles).
+// So how much is skipped is measured; which groups are skipped is an illustration of the trained network's choice.
+// No Babylon in this file.
 
-export function buildCells(verts, faces, grid) {
-  const min = [Infinity, Infinity, Infinity]
-  const max = [-Infinity, -Infinity, -Infinity]
-  for (let i = 0; i < verts.length; i += 3) {
-    for (let k = 0; k < 3; k++) {
-      if (verts[i + k] < min[k]) min[k] = verts[i + k]
-      if (verts[i + k] > max[k]) max[k] = verts[i + k]
+export function buildCells(verts, faces, groupTris) {
+  const cells = []
+  let first = 0
+  for (let g = 0; g < groupTris.length; g++) {
+    const cell = { tris: [], normal: [0, 0, 0] }
+    for (let t = first; t < first + groupTris[g]; t++) {
+      cell.tris.push(t)
+      const a = faces[t * 3] * 3
+      const b = faces[t * 3 + 1] * 3
+      const c = faces[t * 3 + 2] * 3
+      // Area-weighted outward normal (the mesh lists triangles counter-clockwise).
+      const ux = verts[b] - verts[a]
+      const uy = verts[b + 1] - verts[a + 1]
+      const uz = verts[b + 2] - verts[a + 2]
+      const vx = verts[c] - verts[a]
+      const vy = verts[c + 1] - verts[a + 1]
+      const vz = verts[c + 2] - verts[a + 2]
+      cell.normal[0] += uy * vz - uz * vy
+      cell.normal[1] += uz * vx - ux * vz
+      cell.normal[2] += ux * vy - uy * vx
     }
-  }
-  const size = [0, 1, 2].map((k) => Math.max(max[k] - min[k], 1e-9))
-  const byKey = new Map()
-  const triCount = faces.length / 3
-  for (let f = 0; f < faces.length; f += 3) {
-    const a = faces[f] * 3
-    const b = faces[f + 1] * 3
-    const c = faces[f + 2] * 3
-    const cx = (verts[a] + verts[b] + verts[c]) / 3
-    const cy = (verts[a + 1] + verts[b + 1] + verts[c + 1]) / 3
-    const cz = (verts[a + 2] + verts[b + 2] + verts[c + 2]) / 3
-    const ix = Math.min(grid - 1, Math.floor(((cx - min[0]) / size[0]) * grid))
-    const iy = Math.min(grid - 1, Math.floor(((cy - min[1]) / size[1]) * grid))
-    const iz = Math.min(grid - 1, Math.floor(((cz - min[2]) / size[2]) * grid))
-    const key = (ix * grid + iy) * grid + iz
-    let cell = byKey.get(key)
-    if (!cell) {
-      cell = { tris: [], normal: [0, 0, 0] }
-      byKey.set(key, cell)
-    }
-    cell.tris.push(f / 3)
-    // Area-weighted outward normal (the mesh lists triangles counter-clockwise).
-    const ux = verts[b] - verts[a]
-    const uy = verts[b + 1] - verts[a + 1]
-    const uz = verts[b + 2] - verts[a + 2]
-    const vx = verts[c] - verts[a]
-    const vy = verts[c + 1] - verts[a + 1]
-    const vz = verts[c + 2] - verts[a + 2]
-    cell.normal[0] += uy * vz - uz * vy
-    cell.normal[1] += uz * vx - ux * vz
-    cell.normal[2] += ux * vy - uy * vx
-  }
-  const cells = Array.from(byKey.values())
-  for (const cell of cells) {
+    first += groupTris[g]
     const len = Math.hypot(cell.normal[0], cell.normal[1], cell.normal[2]) || 1
     cell.normal = cell.normal.map((v) => v / len)
+    cells.push(cell)
   }
-  return { cells, triCount }
+  return { cells, triCount: faces.length / 3 }
 }
 
 // Keep the cells facing `dir` most, until at least `share` of the triangles are kept. Returns one flag per cell.

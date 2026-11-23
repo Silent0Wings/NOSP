@@ -1,8 +1,7 @@
 import { RECORD, TIERS } from './numbers.js'
 import { loadBabylon } from './babylon.js'
-import { buildShape, binSkipped, nearestIndex, GROUPS, TABLE_DIRS } from './shape.js'
+import { buildShape, binSkipped, nearestIndex, TABLE_DIRS } from './shape.js'
 
-const RADIUS = 1.5
 const THEMES = {
   dark: { clear: '#0b0c10', drawn: '#9fb4d6', marker: '#ffe66b' },
   light: { clear: '#eef1f6', drawn: '#6f84ab', marker: '#b8860b' }
@@ -75,7 +74,7 @@ function initialTheme() {
   return light ? 'light' : 'dark'
 }
 
-function fillDetails() {
+function fillDetails(shape) {
   const body = $('detailsBody')
   const rec = RECORD
   const rows = TIERS.map(
@@ -128,7 +127,7 @@ function fillDetails() {
     rec.parentNetworkUs +
     ' us of network inference per view. Here the table replaces the network, and the baseline is the whole mesh with the GPU\'s culling.</p>' +
     '<h4>Limits</h4>' +
-    '<ul class="plain-list"><li>The 3D scene is an illustration: a sphere made of simple triangles, not a recorded mesh. The counter counts its triangles, not the recorded ones.</li>' +
+    '<ul class="plain-list"><li>The scene is the T100k mesh the idea ran on, reduced from ' + shape.sourceTriangles.toLocaleString('en-US') + ' to ' + shape.tris.length.toLocaleString('en-US') + ' triangles for the browser. The counter counts the reduced mesh, not the recorded one.</li>' +
     '<li>Holes (groups wrongly hidden) are reported in the record and are not a pass or fail rule. No hole count is shown here.</li>' +
     '<li>The result holds for these size tiers under the frame rule above. The record does not give a result for other GPUs.</li></ul>' +
     '<h4>Sources</h4>' +
@@ -164,13 +163,13 @@ async function main() {
   const key = new BABYLON.DirectionalLight('key', new BABYLON.Vector3(-0.4, -1, -0.3), scene)
   key.intensity = 0.6
 
-  // Back faces are not culled here: the sphere is closed and the front shell covers them, so the picture is the same.
+  // Back faces are not culled here: the surface is open, and the triangles that face away are the ones the bins skip.
   const mat = new BABYLON.StandardMaterial('shape', scene)
   mat.backFaceCulling = false
   mat.specularColor = new BABYLON.Color3(0.12, 0.12, 0.12)
 
-  const shape = buildShape(scene, RADIUS)
-  for (const bin of shape.bins) bin.mesh.material = mat
+  const shape = buildShape(scene)
+  shape.mesh.material = mat
   const marker = BABYLON.MeshBuilder.CreateSphere('marker', { diameter: 0.16 }, scene)
   marker.isPickable = false
   const markerMat = new BABYLON.StandardMaterial('markerMat', scene)
@@ -192,7 +191,6 @@ async function main() {
   }
 
   const total = shape.tris.length
-  const groupsOnSphere = GROUPS
 
   // Once per frame: the table row for the camera's direction, the bins that are drawn, and the counts.
   function frame() {
@@ -208,15 +206,14 @@ async function main() {
     let binsOn = 0
     for (const bin of shape.bins) {
       const on = !ours || (keep[bin.group] === 1 && !binSkipped(bin, p))
-      if (bin.on !== on) {
-        bin.mesh.setEnabled(on)
-        bin.on = on
-      }
+      shape.setOn(bin, on)
       if (on) {
         sent += bin.tris.length
         binsOn += 1
       }
     }
+
+    shape.flush()
 
     // Check against the exact per-triangle test: a triangle that faces the camera but whose bin is not drawn is missed.
     let missed = 0
@@ -342,10 +339,10 @@ async function main() {
     frame()
   })
 
-  fillDetails()
+  fillDetails(shape)
   applyTheme(theme)
   showStep(0)
-  console.info('[scene3d] ready: ' + total + ' triangles in ' + shape.bins.length + ' bins, ' + groupsOnSphere + ' groups')
+  console.info('[scene3d] ready: ' + total + ' triangles in ' + shape.bins.length + ' bins, ' + shape.groupCount + ' groups, reduced from ' + shape.sourceTriangles + ' triangles')
 
   engine.runRenderLoop(() => scene.render())
   window.addEventListener('resize', () => engine.resize())

@@ -1,12 +1,13 @@
-import { VERTS } from './bunny_verts.js'
-import { FACES } from './bunny_faces.js'
 import { CONFIG } from '../config/constants.js'
 
-// The mesh is bundled as JavaScript, never fetched: a failed fetch would leave the canvas blank.
-// ILLUSTRATION: the Stanford bunny stands in for the measured mesh (T100k_2), which is not on this page.
-export function loadBunny() {
-  const data = { verts: VERTS, faces: FACES }
-  console.info('[scene3d] mesh loaded: ' + data.verts.length / 3 + ' vertices, ' + data.faces.length / 3 + ' triangles')
+// The scene is the T100k_2 mesh the idea ran on, reduced from 120,414 to 24,544 triangles for the browser. It is bundled
+// as JavaScript (a script tag in index.html), never fetched: a failed fetch would leave the canvas blank.
+// groupTris[g] is the triangle count of group g; the triangles are stored group after group.
+export function loadMesh() {
+  const src = window.NOSP_MESHES && window.NOSP_MESHES['tier_T100k_2_decimated']
+  if (!src) throw new Error('the mesh file tier_T100k_2_decimated.js is missing')
+  const data = { verts: src.verts, faces: src.faces, groupTris: src.groupTris, triangles: src.triangles, sourceTriangles: src.sourceTriangles }
+  console.info('[scene3d] mesh loaded: ' + data.verts.length / 3 + ' vertices, ' + data.faces.length / 3 + ' triangles (reduced from ' + data.sourceTriangles + ')')
   return data
 }
 
@@ -62,7 +63,7 @@ function vertexNormals(V, F) {
 // Two meshes: `kept` is drawn solid; `skipped` is the wire outline of what the mask leaves out.
 // The idea itself uploads the vertices once and a mask only changes which index ranges are drawn. This page is simpler:
 // the two small meshes are rebuilt when the mask changes (11 times over the whole record), which is always correct.
-export function buildBunnyParts(scene, data, cellSet) {
+export function buildMeshParts(scene, data, cellSet) {
   const V = data.verts
   const F = data.faces
   const positions = new Float32Array(V)
@@ -96,14 +97,14 @@ export function buildBunnyParts(scene, data, cellSet) {
     return out
   }
 
-  const keptMat = new BABYLON.StandardMaterial('bunnyKeptMat', scene)
+  const keptMat = new BABYLON.StandardMaterial('meshKeptMat', scene)
   keptMat.specularColor = new BABYLON.Color3(0.18, 0.18, 0.2)
   keptMat.ambientColor = new BABYLON.Color3(0.3, 0.3, 0.35)
   // Both faces drawn: where cells are skipped you look into the mesh, and the inside must not vanish as well.
   keptMat.backFaceCulling = false
   keptMat.twoSidedLighting = true
 
-  const skipMat = new BABYLON.StandardMaterial('bunnySkippedMat', scene)
+  const skipMat = new BABYLON.StandardMaterial('meshSkippedMat', scene)
   skipMat.disableLighting = true
   skipMat.emissiveColor = BABYLON.Color3.FromHexString(CONFIG.colors.skipped)
   skipMat.wireframe = true
@@ -131,8 +132,8 @@ export function buildBunnyParts(scene, data, cellSet) {
     setMask(keep) {
       if (kept) kept.dispose()
       if (skipped) skipped.dispose()
-      kept = make('bunnyKept', gather(keep, true), keptMat)
-      skipped = make('bunnySkipped', gather(keep, false), skipMat)
+      kept = make('meshKept', gather(keep, true), keptMat)
+      skipped = make('meshSkipped', gather(keep, false), skipMat)
       if (skipped) skipped.setEnabled(ghost)
     },
     setGhost(on) {

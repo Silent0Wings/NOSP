@@ -1,8 +1,6 @@
 export const CONFIG = {
   babylonVersion: '8.56.2',
   camera: { alpha: -Math.PI / 2.6, beta: 1.0 },
-  // ILLUSTRATION: the bunny is cut into grid x grid x grid cells, standing in for the measured mesh's groups.
-  cellGrid: 6,
   // Playback rate of the recorded frames (frames per second at speed x1).
   playFps: 24,
   colors: {
