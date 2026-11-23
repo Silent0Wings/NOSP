@@ -1,55 +1,58 @@
 \ideaheader{\detokenize{80_root_bvh_retime}}{Idea 80: Root BVH timing, retimed with every tree copied}{\textcolor{nospWin}{\textbf{PASS 4/4}} \textit{(not graduated)}}{gradient}{measurement}{CPU}{speed}{Idea 75's per-view root split is timed again, with every tree traced from its own copy and a clean control.}
 
 \subsection*{Mechanism}
-Idea 75 builds 153 trees, each joining two bvh-index halves at one axis plane. For each camera view a k-nearest-neighbour lookup (idea 76) picks one tree; a rejected pick falls back to plain bvh-index. This idea times that pick against the default SAH tree and plain bvh-index, each traced from its own copy, so no arm reuses the cache of another.
+Idea \idearef{75} builds 153 trees, each joining two bvh-index halves at one axis plane. For each camera view a k-nearest-neighbour lookup (idea \idearef{76}) picks one tree; a rejected pick falls back to plain bvh-index. This idea times that pick against the default SAH\citep{goldsmith1987automatic,macdonald1990heuristics} tree and plain bvh-index, each traced from its own copy, so no arm reuses the cache of another.
+\Cref{fig:o80-1} shows the steps at run time.
 \begin{figure}[H]\centering
 \begin{tikzpicture}[node distance=6mm and 9mm]
-  \node[nosp/data] (view) {camera view};
-  \node[nosp/cpu, right=of view] (knn) {k-NN lookup (idea 76)};
-  \node[nosp/model, right=of knn] (tree) {one of 153 joined trees};
-  \node[nosp/cpu, right=of tree] (trace) {traverse 64 x 64 rays};
+  \node[nosp/data, text width=2.9cm] (view) {camera view};
+  \node[nosp/cpu, text width=2.9cm, right=of view] (knn) {k-NN lookup (idea \idearef{76})};
+  \node[nosp/model, text width=2.9cm, right=of knn] (tree) {one of 153 joined trees};
+  \node[nosp/cpu, text width=2.9cm, right=of tree] (trace) {traverse 64 x 64 rays};
   \draw[nosp/arrow] (view) -- (knn); \draw[nosp/arrow] (knn) -- (tree); \draw[nosp/arrow] (tree) -- (trace);
 \end{tikzpicture}
-\caption{Idea 80 at run time: the pick is timed, the lookup is timed apart and never added to the traversal time.}
+\caption{Idea 80 at run time: the pick is timed, the lookup is timed apart and never added to the traversal time.}\label{fig:o80-1}
 \end{figure}
 
 \subsection*{Visual}
 No picture of this idea exists in \texttt{doc/repport/diagrams/}. The schematic above is the only figure.
 
 \subsection*{Model}
-No neural network. A k-nearest-neighbour lookup (idea 76), tuned and fitted on training views, over the cost matrix of the 153 joined trees. Rejected views cost plain bvh-index. Training: none. Device: CPU.
+No neural network. A k-nearest-neighbour lookup (idea \idearef{76}), tuned and fitted on training views, over the cost matrix of the 153 joined trees. Rejected views cost plain bvh-index. Training: none. Device: CPU.
 
 \subsection*{Test gate}
+\Cref{fig:o80-2} shows the test gate.
 \begin{figure}[H]\centering
 \begin{tikzpicture}[node distance=6mm and 8mm]
-  \node[nosp/cpu] (a) {4 meshes, each arm its own copy};
-  \node[nosp/cpu, right=of a] (aa) {A/A control: half-width $\le$ 0.5 \%};
-  \node[nosp/gate, right=of aa] (g) {ratio and CI upper $<$ 1 vs SAH and plain};
-  \node[nosp/pass, right=of g] (v) {PASS 4/4};
+  \node[nosp/cpu, text width=2.9cm] (a) {4 meshes, each arm its own copy};
+  \node[nosp/cpu, text width=2.9cm, right=of a] (aa) {A/A control: half-width $\le$ 0.5 \%};
+  \node[nosp/gate, text width=2.2cm, right=of aa] (g) {ratio and CI upper $<$ 1 vs SAH and plain};
+  \node[nosp/pass, text width=1.8cm, right=of g] (v) {PASS 4/4};
   \draw[nosp/arrow] (a) -- (aa); \draw[nosp/arrow] (aa) -- (g); \draw[nosp/arrow] (g) -- (v);
 \end{tikzpicture}
-\caption{Idea 80's gate: the control is checked first, then the four mesh rows.}
+\caption{Idea 80's gate: the control is checked first, then the four mesh rows.}\label{fig:o80-2}
 \end{figure}
-Gate, as recorded in \texttt{verdict.json}: for every mesh (bunny, dragon\_res4, dragon\_res3, crytek\_sponza), the pooled median traversal time of the pick over the default SAH tree, and over plain bvh-index, is below 1 with the upper end of its 95 \% CI below 1; the A/A control must have a half-width of at most 0.5 \% and a ratio within 0.25 \% of 1.
+Gate, as recorded in \texttt{verdict.json}: for every mesh (bunny\citep{turk1994zippered}, dragon\_\allowbreak res4, dragon\_\allowbreak res3, crytek\_\allowbreak sponza\citep{mcguire2017archive}), the pooled median traversal time of the pick over the default SAH tree, and over plain bvh-index, is below 1 with the upper end of its 95 \% CI below 1; the A/A control must have a half-width of at most 0.5 \% and a ratio within 0.25 \% of 1.
 
 \subsection*{Results against the baselines}
+\Cref{tab:o80-3} lists the arms and their results.
 \begin{table}[H]\centering\small
-\begin{tabular}{@{}lllll@{}}\toprule
+\caption{Idea 80 against the default SAH tree and plain bvh-index. Below 1 is faster. The pick is 1.8 \% to 18 \% faster than SAH, and 0.5 \% to 3.4 \% faster than plain.}\label{tab:o80-3}
+\begin{tabularx}{\linewidth}{@{}l >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}X@{}}\toprule
 Mesh & Pick / SAH (CI upper) & Pick / plain (CI upper) & Pick cost per view & A/A half-width \\\midrule
 bunny & 0.982 (0.984) & 0.983 (0.987) & 0.091 ms & 0.124 \% \\
 dragon\_res4 & 0.978 (0.981) & 0.987 (0.989) & 0.093 ms & 0.067 \% \\
 dragon\_res3 & 0.983 (0.985) & 0.995 (0.997) & 0.088 ms & 0.108 \% \\
 crytek\_sponza & 0.816 (0.820) & 0.966 (0.970) & 0.099 ms & 0.118 \% \\
-\bottomrule\end{tabular}
-\caption{Idea 80 against the default SAH tree and plain bvh-index. Below 1 is faster. The pick is 1.8 \% to 18 \% faster than SAH, and 0.5 \% to 3.4 \% faster than plain.}
+\bottomrule\end{tabularx}
 \end{table}
 
 \subsection*{Limits and disclaimer}
 \begin{itemize}[nosep]
-  \item Verdict PASS 4/4, but this idea is not graduated. The owner cites it as evidence only (round 36, item 3), and \texttt{winning\_ideas/} does not hold it.
+  \item Verdict PASS 4/4, but this idea is not graduated. I cite it as evidence only (round 36, item 3), and \texttt{winning\_ideas/} does not hold it.
   \item Single thread, one laptop. Sponza views are exterior only.
-  \item The gain is small on the bunny and dragons and larger on Sponza. Idea 82 later failed at 32 rays on three meshes; idea 84 traced part of this to the one-copy timing design.
-  \item The 153 trees need 17 to 564 MB per mesh (idea 80 cost table). Memory is not part of the timing.
+  \item The gain is small on the bunny and dragons and larger on Sponza. Idea \idearef{82} later failed at 32 rays on three meshes; idea \idearef{84} traced part of this to the one-copy timing design.
+  \item The 153 trees need 17 to 564 MB per mesh (idea \idearef{80} cost table). Memory is not part of the timing.
 \end{itemize}
 
 \subsection*{Cost}

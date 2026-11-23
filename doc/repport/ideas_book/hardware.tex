@@ -20,19 +20,19 @@ inference run.
   CPU & AMD Ryzen 9 5900HS with Radeon Graphics (name checked by the preflight). Core count: \notrecorded. \\
   Memory & 31.4 GB of RAM. \\
   System & Microsoft Windows 11 Pro, version 10.0.26200. \\
-  Discrete GPU & NVIDIA GeForce RTX 3080 Laptop GPU, driver 32.0.16.1088. Memory 8 GB (owner, decisions file line 819). \\
+  Discrete GPU & NVIDIA GeForce RTX 3080 Laptop GPU, driver 32.0.16.1088. Memory 8 GB (my decisions file, line 819). \\
   Integrated GPU & AMD Radeon(TM) Graphics, driver 31.0.21924.61. OpenGL programs get this chip unless Windows is set to use the RTX 3080. \\
-  Power plan & The expected plan is \texttt{Turbo} (owner, item 74). Earlier verdicts used Armoury Crate \texttt{Performance} (item 59). \\
-  Firmware mode & Set by the owner to Manual on 2026-11-16 (item 73). It stays fixed for a whole queue. \\
+  Power plan & The expected plan is \texttt{Turbo} (my item 74). Earlier verdicts used Armoury Crate \texttt{Performance} (item 59). \\
+  Firmware mode & I set it to Manual on 2026-11-16 (item 73). It stays fixed for a whole queue. \\
   \bottomrule
 \end{tabularx}\par\medskip
 
 The second machine in the registry is an Intel Core Ultra 7 155U laptop with Intel Graphics (driver
 32.0.101.6881, Windows 11 Home). Its memory is \notrecorded. Its side of the cross-GPU comparison is the
-owner's own task. The CPU name of that row is not verified yet.
+my own task. The CPU name of that row is not verified yet.
 
 The OpenGL side needs a GPU and driver with OpenGL 4.3 or newer. The engine is built with
-raylib set to OpenGL 4.3 (see Section~\ref{hw:libs}). A GPU without 4.3 cannot run the runnable winners.
+raylib \citep{raylib} set to OpenGL 4.3 (see \cref{hw:libs}). A GPU without 4.3 cannot run the runnable winners.
 
 \subsection{Why the timed runs are strict}
 
@@ -41,7 +41,7 @@ timed number is only useful if the machine was the same, quiet and cool, each ti
 uses four protections.
 
 \begin{itemize}[leftmargin=*]
-  \item \textbf{Pinned cores.} Queue runs pass \texttt{--pin-cores 4,5} (owner, item 64). The timed command
+  \item \textbf{Pinned cores.} Queue runs pass \texttt{--pin-cores 4,5} (my item 64). The timed command
   and its child processes run only on cores 4 and 5, with high priority. The measuring tool itself stays
   on the other cores. Windows refused the high priority limit without a privilege, so only the launched
   process gets high priority (item 73).
@@ -49,7 +49,7 @@ uses four protections.
   is at or above 78 C. It resumes below 47 C (defaults in \path{playground/_shared/thermal.py}). A paused run
   is not invalid by itself.
   \item \textbf{Cooldown.} Before each timed window the scheduler waits until the GPU reads below 47 C,
-  for at most 50 minutes (\path{tools/runq/lanes.py}; owner, item 28). The owner also ordered a full
+  for at most 50 minutes (\path{tools/runq/lanes.py}; my item 28). I also ordered a full
   40-minute rest after one run (item 32). The stable-temperature start is off (item 72).
   \item \textbf{Quiet check.} After the cooldown a quiet check runs (\path{watch_quiet_gpu.ps1}, up to four
   tries). Lane B work, such as builds and tests, runs at below-normal priority and only while the timed
@@ -77,29 +77,29 @@ Each timed run writes a hardware record, \path{hardware_run.json}, with a status
   row. The registry is the value the code reads, so this book uses 8 \%.
   \item \textbf{After the run.} The record is written. The rules then apply: an INVALID record never gives a
   clean PASS (\path{playground/PLAYGROUND_RULES.md}, sections 11 and 17). A full-run PASS with an INVALID
-  record gets one quiet re-time of its timed stages (owner, 2026-11-19). If the laptop is on battery, the
+  record gets one quiet re-time of its timed stages (my decision of 2026-11-19). If the laptop is on battery, the
   queue waits instead of starting a timed run (item 82).
 \end{enumerate}
 
-Programs the owner keeps open can break a record. A git client that runs in the background can start
-\texttt{git} by itself and make the record INVALID (section 17). The main session cannot close the owner's
+Programs I keep open can break a record. A git client that runs in the background can start
+\texttt{git} by itself and make the record INVALID (section 17). The main session cannot close my
 applications, so it reports them.
 
 \subsection{Where training and inference run}
 
-Two rules decide the device (\path{playground/PLAYGROUND_RULES.md}, section 14; owner items 123 and 124).
+Two rules decide the device (\path{playground/PLAYGROUND_RULES.md}, section 14; my items 123 and 124).
 
 \begin{itemize}[leftmargin=*]
   \item \textbf{Training always runs on the GPU.} The training helper \path{playground/_shared/gpu_train.py}
   (\texttt{resolve\_device()}) uses CUDA or stops with an error. The CPU is only allowed with
-  \texttt{NOSP\_ALLOW\_CPU\_TRAIN=1}, which is for unit tests, and that use is recorded. The owner chose the
-  CUDA build of PyTorch 2.8.0 (cu126) for the RTX 3080 (item 62). The lock file lists \texttt{torch==2.8.0}
+  \path{NOSP_ALLOW_CPU_TRAIN=1}, which is for unit tests, and that use is recorded. I chose the
+  CUDA build of PyTorch \citep{paszke2019pytorch} 2.8.0 (cu126) for the RTX 3080 (item 62). The lock file lists \texttt{torch==2.8.0}
   without the CUDA tag, so the tag is not in the lock.
   \item \textbf{Inference runs where its answer is used.} If the work is done on the CPU, the network runs on
   the CPU, in native code, and its time is counted. If the work is done on the GPU, the network lives on
   the GPU in a buffer and runs there. A live network inference during a run always runs on the GPU. The
   CPU path is used when the GPU does not win clearly with the wait and the hand-off counted. Untimed
-  stages use more ONNX Runtime threads (\path{NOSP_ORT_THREADS}, item 61), and the timed runs keep the
+  stages use more ONNX Runtime \citep{onnxruntime} threads (\path{NOSP_ORT_THREADS}, item 61), and the timed runs keep the
   recorded value.
 \end{itemize}
 
@@ -108,7 +108,7 @@ Two rules decide the device (\path{playground/PLAYGROUND_RULES.md}, section 14; 
 
 The flow below is the one the repository uses for the learned methods. Steps and file names come from
 \path{tools/training/README.md}, \path{src/spatial/DatagenMain.cpp}, \path{src/neural/OnnxRuntimeBridge.cpp}
-and the \path{tools/training/export_*.py} scripts. Not every idea uses every step.
+and the \path{tools/training/export_*.py} scripts. Not every idea uses every step. \Cref{fig:hardware-1} shows the flow.
 
 \begin{figure}[H]
 \centering
@@ -120,7 +120,7 @@ and the \path{tools/training/export_*.py} scripts. Not every idea uses every ste
   \node[nosp/gpu, text width=2.8cm] (train) at (11.7,0) {Training on the GPU\\{\footnotesize PyTorch 2.8.0, CUDA}};
   % row 2, right to left
   \node[nosp/model, text width=2.8cm] (export) at (11.7,-2.6) {Export\\{\footnotesize \texttt{export\_*\_onnx.py}: ONNX file or table}};
-  \node[nosp/model, text width=2.8cm] (check) at (7.8,-2.6) {Checks\\{\footnotesize \texttt{onnx\_validation.py}, \texttt{make\_ort\_reference.py}}};
+  \node[nosp/model, text width=2.8cm] (check) at (7.8,-2.6) {Checks\\{\footnotesize \texttt{onnx\_\allowbreak validation.py}, \texttt{make\_\allowbreak ort\_\allowbreak reference.py}}};
   \node[nosp/cpu, text width=2.8cm] (cpu) at (3.9,-2.6) {Runtime inference on the CPU\\{\footnotesize ONNX Runtime 1.30.0 C++}};
   \node[nosp/gpu, text width=2.8cm] (gpu) at (3.9,-5.2) {Runtime inference on the GPU\\{\footnotesize compute pass, weights in a GPU buffer}};
   \node[nosp/box, text width=2.8cm] (run) at (0,-2.6) {Measured run\\{\footnotesize \texttt{run\_measured.py}, preflight, hardware record}};
@@ -137,7 +137,7 @@ and the \path{tools/training/export_*.py} scripts. Not every idea uses every ste
 \end{tikzpicture}
 \caption{Schematic: the training flow, from camera poses to a measured run. Blue: data. Purple: model
 files. Orange: GPU work. Teal: CPU work. Grey: the run. The dashed arrow is the GPU path for inference.
-Training is always on the GPU. Inference is on the CPU or the GPU, as Section~\ref{hw:machine} states.}
+Training is always on the GPU. Inference is on the CPU or the GPU, as \cref{hw:machine} states.}\label{fig:hardware-1}
 \end{figure}
 
 \begin{enumerate}[leftmargin=*]
@@ -156,7 +156,7 @@ Training is always on the GPU. Inference is on the CPU or the GPU, as Section~\r
   \path{onnx_validation.py}).
   \item \textbf{Runtime inference.} The C++ engine loads the ONNX file through \texttt{OnnxRuntimeBridge}
   with the CPU provider. The timed runs keep the recorded thread count (one, item 61). A GPU path keeps the weights in a buffer and runs
-  a compute pass. The device follows the rule in Section~\ref{hw:machine}.
+  a compute pass. The device follows the rule in \cref{hw:machine}.
   \item \textbf{Measured run.} \path{tools/bench/run_measured.py} runs the flow under the preflight, samples the
   load, and writes the hardware record. The verdict is recorded only after that.
 \end{enumerate}
@@ -176,7 +176,7 @@ but the raylib entry was updated and the raygui entry added on 2026-11-21. Where
   \midrule
   OrthoTree (Octree) & commit \texttt{082c9304} & MIT & Octree backend \\
   madmann91/bvh & commit \texttt{ad9f7ee3} & MIT & \texttt{bvh-index} backend \\
-  sparse\_spatial\_hash & commit \texttt{dc16ac17} & Boost 1.0 & uniform grid backend \\
+  sparse\_\allowbreak spatial\_\allowbreak hash & commit \texttt{dc16ac17} & Boost 1.0 & uniform grid backend \\
   Indexicon & commit \texttt{1cb46095}, local patch & MIT & R-tree and kd-tree backends \\
   tinybvh & commit \texttt{53076ad6} & MIT & \texttt{tinybvh} backend \\
   nlohmann/json & v3.11.3 & MIT & JSON parsing \\
@@ -221,13 +221,14 @@ build setting is in the root \path{CMakeLists.txt}. Before 2026-11-21 raylib use
 
 Each environment is separate. Nothing is installed into \path{tools/training/.venv} except what its lock file names.
 
-\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{3.8cm}>{\raggedright\arraybackslash}p{1.8cm}X@{}}
+
+\noindent\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{3.6cm}l>{\raggedright\arraybackslash}X@{}}
   \toprule
   Environment & Python & Main packages (pinned) \\
   \midrule
-  \path{tools/training/.venv} & 3.9.13 & torch 2.8.0, numpy 2.0.2, onnx 1.19.1, onnxruntime 1.19.2, matplotlib 3.9.4, pillow 11.3.0, protobuf 6.33.6, pytest 8.4.2 \\
-  \path{build/report_venv} & 3.9.13 & matplotlib 3.9.4, numpy 2.0.2, pandas 2.3.3, pillow 11.3.0 (not pinned) \\
-  \path{build/objaverse_venv} & 3.9.13 & objaverse 0.1.7, trimesh 4.12.2, numpy 2.0.2, pandas 2.3.3 \\
+  \texttt{tools/\allowbreak training/\allowbreak .venv} & 3.9.13 & torch 2.8.0, numpy 2.0.2, onnx 1.19.1, onnxruntime 1.19.2, matplotlib 3.9.4, pillow 11.3.0, protobuf 6.33.6, pytest 8.4.2 \\
+  \texttt{build/\allowbreak report\_\allowbreak venv} & 3.9.13 & matplotlib 3.9.4, numpy 2.0.2, pandas 2.3.3, pillow 11.3.0 (not pinned) \\
+  \texttt{build/\allowbreak objaverse\_\allowbreak venv} & 3.9.13 & objaverse 0.1.7, trimesh 4.12.2, numpy 2.0.2, pandas 2.3.3 \\
   \bottomrule
 \end{tabularx}\par\medskip
 
@@ -239,10 +240,10 @@ versions. The Python one is the reference the checks compare against.
 \begin{itemize}[leftmargin=*]
   \item Java 21.0.4 (Eclipse Adoptium) for PlantUML 1.2026.5 (MIT build), used for diagrams. MiKTeX \texttt{latexmk} 4.88
   makes the PDF reports. Node.js 24.14.0 runs \path{.ignore/scripts/critical-path.mjs}. Licences: \notrecorded.
-  \item Meshes used by runs (\path{external/3d/}, \path{external/downloads/}): the Stanford Bunny (4,968
+  \item Meshes used by runs (\path{external/3d/}, \path{external/downloads/}): the Stanford Bunny \citep{turk1994zippered} (4,968
   triangles) and Dragon (11,102 to 871,414) under Stanford 3D Scanning Repository terms for research;
-  Crytek Sponza (262,267 triangles) and Rungholt (6,704,264 triangles, not measured) from the McGuire archive;
-  Objaverse meshes under CC0 or CC-BY, per object. Hairball is downloaded but must not be used (no licence file).
+  Crytek Sponza \citep{mcguire2017archive} (262,267 triangles) and Rungholt (6,704,264 triangles, not measured) from the McGuire archive;
+  Objaverse meshes \citep{deitke2023objaverse} under CC0 or CC-BY, per object. Hairball is downloaded but must not be used (no licence file).
 \end{itemize}
 
 \section{Software stack}
@@ -250,31 +251,31 @@ versions. The Python one is the reference the checks compare against.
 
 The stack has four layers. The engine is C++20 (\texttt{CMAKE\_CXX\_STANDARD 20} in the root \path{CMakeLists.txt}).
 The Python tools sit beside it, and the run queue drives the timed programs. The documentation reads the
-idea catalog and writes the book.
+idea catalog and writes the book. \Cref{fig:hardware-2} shows the stack.
 
 \begin{figure}[H]
 \centering
 \begin{tikzpicture}[x=1cm,y=1cm]
   % Documentation (top)
-  \node[font=\small\bfseries, anchor=west] at (-2.7,7.3) {Documentation};
+  \node[font=\small\bfseries, anchor=west] at (-1.0,7.3) {Documentation};
   \node[nosp/box, text width=3.3cm] (catalog) at (2.8,6.2) {\path{doc/ideas/catalog.json}};
   \node[nosp/box, text width=3.3cm] (book) at (6.7,6.2) {LaTeX ideas book};
   \node[nosp/box, text width=3.3cm] (uml) at (10.6,6.2) {PlantUML 1.2026.5 diagrams};
   \node[nosp/box, text width=3.3cm] (crit) at (14.5,6.2) {Node 24.14.0 critical-path script};
   % Python tools
-  \node[font=\small\bfseries, anchor=west] at (-2.7,4.7) {Python tools};
+  \node[font=\small\bfseries, anchor=west] at (-1.0,4.7) {Python tools};
   \node[nosp/data, text width=3.3cm] (runq) at (2.8,3.6) {Run queue\\{\footnotesize \path{tools/runq/lanes.py}}};
   \node[nosp/data, text width=3.3cm] (bench) at (6.7,3.6) {Measured runs\\{\footnotesize \path{tools/bench/}}};
   \node[nosp/data, text width=3.3cm] (train) at (10.6,3.6) {Training, export\\{\footnotesize \path{tools/training/.venv}}};
   \node[nosp/data, text width=3.3cm] (meshes) at (14.5,3.6) {Mesh fetch, datasets\\{\footnotesize \path{tools/meshes/}}};
   % Engine
-  \node[font=\small\bfseries, anchor=west] at (-2.7,2.1) {Engine (C++20)};
+  \node[font=\small\bfseries, anchor=west] at (-1.0,2.1) {Engine (C++20)};
   \node[nosp/cpu, text width=3.3cm] (core) at (2.8,1.0) {\texttt{nosp\_core}: spatial, neural, camera, benchmark code};
   \node[nosp/gpu, text width=3.3cm] (app) at (6.7,1.0) {\texttt{nosp\_app}: GUI (raygui 5.0), runnable winners, raylib, rlgl, OpenGL 4.3, \path{GlApi.cpp}};
   \node[nosp/cpu, text width=3.3cm] (spatial) at (10.6,1.0) {Spatial libraries: OrthoTree, bvh, spatial hash, Indexicon, tinybvh};
   \node[nosp/cpu, text width=3.3cm] (onnx) at (14.5,1.0) {ONNX Runtime 1.30.0 C++, nlohmann/json};
   % Hardware (bottom)
-  \node[font=\small\bfseries, anchor=west] at (-2.7,-0.7) {Hardware and system};
+  \node[font=\small\bfseries, anchor=west] at (-1.0,-0.7) {Hardware and system};
   \node[nosp/box, text width=3.3cm] (cpuhw) at (2.8,-1.8) {AMD Ryzen 9 5900HS, 31.4 GB RAM};
   \node[nosp/gpu, text width=3.3cm] (rtx) at (6.7,-1.8) {NVIDIA RTX 3080 Laptop, 8 GB, CUDA};
   \node[nosp/box, text width=3.3cm] (igpu) at (10.6,-1.8) {AMD Radeon iGPU (the driver's default for OpenGL; \texttt{nosp\_app} asks for the RTX 3080)};
@@ -288,7 +289,7 @@ idea catalog and writes the book.
 \end{tikzpicture}
 \caption{Schematic: the software stack. Blue: Python tools. Teal: CPU parts of the engine. Orange: GPU parts.
 Grey: documentation and the machine. Arrows show the main calls: the run queue starts the OpenGL program, the
-measured-run tool starts the engine, and the training tools export the ONNX file that the engine loads.}
+measured-run tool starts the engine, and the training tools export the ONNX file that the engine loads.}\label{fig:hardware-2}
 \end{figure}
 
 \subsection{The app: the winners, runnable (since 2026-11-21)}
@@ -296,7 +297,7 @@ measured-run tool starts the engine, and the training tools export the ONNX file
 
 Since 2026-11-21 the project's phase is runnable versions of the winners in the main app; \path{playground/}
 and \path{winning_ideas/} stay as they are, as the record (decisions items 230 to 235). The app
-\texttt{nosp\_app} has four layers of its own on top of raylib:
+\texttt{nosp\_app} has four layers of its own on top of raylib; \cref{fig:hardware-3} shows them.
 
 \begin{figure}[!htbp]
 \centering
@@ -309,28 +310,28 @@ and \path{winning_ideas/} stay as they are, as the record (decisions items 230 t
     plain pipeline, the memory it keeps, and its recorded result. Methods: plain (baseline), 168 stored tables,
     171 visibility caches, 169 sun shadow table, 175 combined, 174 GPU bins};
   \node[nosp/data, text width=11.5cm, below=of feat] (scene) {\textbf{Scene} (\path{src/scene/}): reads the exact scene and camera-path files the scene
-    winners were measured on (10 / 40 / 160 objects of nine meshes, checked by sha256) and builds idea 79's groups
-    (a test shows them identical to idea 79's)};
+    winners were measured on (10 / 40 / 160 objects of nine meshes, checked by sha256) and builds idea \idearef{79}'s groups
+    (a test shows them identical to idea \idearef{79}'s)};
   \node[nosp/gpu, text width=11.5cm, below=of scene] (gl) {\textbf{raylib / rlgl at OpenGL 4.3} for windows, shaders, compute, buffers, framebuffers;
     \path{src/render/gl/GlApi.cpp} only for the calls rlgl lacks (indirect multi-draw, memory barrier, GPU timers,
     texture compare mode)};
   \draw[nosp/arrow] (gui) -- (feat); \draw[nosp/arrow] (feat) -- (scene); \draw[nosp/arrow] (scene) -- (gl);
 \end{tikzpicture}
 \caption{Schematic: the app's layers. Each winner is ported into the engine (its logic copied, never linked to
-\texttt{winning\_ideas/}) and checked to make the same decisions as the winner on recorded camera frames.}
+\texttt{winning\_ideas/}) and checked to make the same decisions as the winner on recorded camera frames.}\label{fig:hardware-3}
 \end{figure}
 
 \begin{itemize}[leftmargin=*]
   \item \textbf{CPU or GPU, as the winners did.} Each method's Decide runs on the CPU (frustum tests, table keys,
   cache lookups); the draws, the network of 171 and the bin test of 174 run on the GPU. Nothing is trained in the app.
   \item \textbf{The GPU.} The app exports the hybrid-graphics hints (\texttt{NvOptimusEnablement} for NVIDIA and
-  \texttt{AmdPower\allowbreak Xpress\allowbreak Request\allowbreak High\allowbreak Performance} for AMD) so it runs on the RTX 3080, not the AMD chip; the owner also set
+  \texttt{AmdPower\allowbreak Xpress\allowbreak Request\allowbreak High\allowbreak Performance} for AMD) so it runs on the RTX 3080, not the AMD chip; I also set
   the Windows graphics preference for it to High performance (2026-11-21).
   \item \textbf{Live numbers are shown, never recorded.} The panel shows the chosen method's and its baseline's CPU
   and GPU times, the live percentage, the extra memory, and the recorded result from the decisions file. The
   recorded results stay the reference.
   \item \textbf{Pictures.} Every run of the app that draws gets screenshots, which are opened and checked
-  (\path{tools/runq/pictures.py}; owner's rule of 2026-11-21).
+  (\path{tools/runq/pictures.py}; my rule of 2026-11-21).
 \end{itemize}
 
 \paragraph{Notes.}
@@ -348,12 +349,12 @@ tools (Tracy, Google Benchmark, RenderDoc) are not part of the default build.
   \src{external/raygui/raygui.h}{raygui 5.0, the GUI of the app.}
   \src{.ignore/implementation/plan_app_runnable_winners.md}{the plan of the runnable winners and the GUI flow (decisions items 230 to 235).}
   \src{CMakeLists.txt}{C++20; \texttt{OPENGL\_VERSION 4.3}; raylib commit; ONNX Runtime detection and the System32 DLL note; Tracy and benchmark options.}
-  \src{playground/PLAYGROUND_RULES.md}{sections 11 and 17 (validity, INVALID hardware, the battery and GitHub Desktop rules); section 14 (training on the GPU, inference device rule); section 15 (the owner's power plan and GPU settings).}
+  \src{playground/PLAYGROUND_RULES.md}{sections 11 and 17 (validity, INVALID hardware, the battery and GitHub Desktop rules); section 14 (training on the GPU, inference device rule); section 15 (my power plan and GPU settings).}
   \src{.ignore/owner_decisions.md}{items 28, 29, 32 (cooldown, reads, rest), 59, 73, 74 (power plan and firmware mode), 61, 62 (thread counts, CUDA build), 64 (pinned cores, thermal guard), 72 (6 GB limit, stable start off), 82 (battery), 123 and 124 (training and inference devices); line 819 (8 GB memory of the RTX 3080).}
   \src{.ignore/benchmark_results/machines.json}{CPU, RAM, OS, GPUs, drivers, OpenGL renderers, the Ryzen P4 limit of 8 \%, the power plan \texttt{Turbo}; the Intel 155U row (driver, Windows edition, RAM not recorded).}
   \src{.ignore/HARDWARE_ENVIRONMENT_WARNING.md}{sections 3 and 4: the good-enough hardware rule and the known machines; its 15 \% load value disagrees with the registry (8 \%).}
   \src{tools/bench/preflight.py}{checks P1 to P6, exit code 4 for a preflight FAIL.}
-  \src{tools/bench/run_measured.py}{load sampling, exit code 6 for foreign load, \texttt{--pin-cores}, \texttt{--thermal-guard}, GPU readings, the hardware record.}
+  \src{tools/bench/run_measured.py}{load sampling, exit code 6 for foreign load, \texttt{--pin-\allowbreak cores}, \texttt{--thermal-\allowbreak guard}, GPU readings, the hardware record.}
   \src{tools/runq/lanes.py}{cooldown below 47 C, 50 minutes at most, reading interval default 60 s, lane B priority and thread count, battery wait, the record statuses VALID and INVALID.}
   \src{playground/_shared/thermal.py}{thermal guard defaults: pause at 78 C, resume at 47 C, poll 60 s.}
   \src{playground/_shared/gpu_train.py}{\texttt{resolve\_device()}: CUDA or an error; CPU only with \texttt{NOSP\_ALLOW\_CPU\_TRAIN=1}.}

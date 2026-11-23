@@ -1,7 +1,8 @@
 \ideaheader{\detokenize{83_root_bvh_tree_library}}{Idea 83: Root BVH with a small library of eight trees}{\textcolor{nospWin}{\textbf{PASS 4/4}} \textit{(not graduated)}}{gradient}{table}{CPU}{speed}{Idea 75's per-view pick is kept, but chosen from eight prebuilt trees per mesh instead of 153, with the per-frame cost measured.}
 
 \subsection*{Mechanism}
-Idea 75 keeps 153 prebuilt trees per mesh, which takes 17 to 564 MB. This idea keeps a library of at most eight joined trees per mesh, chosen on training views, plus plain bvh-index as fallback. Each view looks up its tree in the library by a nearest-neighbour rule and traces with that tree. The per-view lookup and the cost of switching trees are timed in C++.
+Idea \idearef{75} keeps 153 prebuilt trees per mesh, which takes 17 to 564 MB. This idea keeps a library of at most eight joined trees per mesh, chosen on training views, plus plain bvh-index as fallback. Each view looks up its tree in the library by a nearest-neighbour rule and traces with that tree. The per-view lookup and the cost of switching trees are timed in C++.
+\Cref{fig:o83-1} shows the mechanism at run time.
 \begin{figure}[H]\centering
 \begin{tikzpicture}[node distance=6mm and 9mm]
   \node[nosp/data] (view) {camera view};
@@ -10,44 +11,46 @@ Idea 75 keeps 153 prebuilt trees per mesh, which takes 17 to 564 MB. This idea k
   \node[nosp/cpu, right=of lib] (trace) {traverse rays};
   \draw[nosp/arrow] (view) -- (knn); \draw[nosp/arrow] (knn) -- (lib); \draw[nosp/arrow] (lib) -- (trace);
 \end{tikzpicture}
-\caption{Idea 83 at run time: one lookup, one tree, then the traversal.}
+\caption{Idea 83 at run time: one lookup, one tree, then the traversal.}\label{fig:o83-1}
 \end{figure}
 
 \subsection*{Visual}
 No picture of this idea exists in \texttt{doc/repport/diagrams/}. The schematic above is the only figure.
 
 \subsection*{Model}
-No neural network. The library is grown greedily on training views: the plane that most lowers the pooled training cost is added, up to 16 planes. The first 8 form the gated library. The lookup is idea 76's nearest-neighbour rule, with one column per library tree and one for plain bvh-index. Training: greedy choice over training views only. Its time: \notrecorded. Device: CPU.
+No neural network. The library is grown greedily on training views: the plane that most lowers the pooled training cost is added, up to 16 planes. The first 8 form the gated library. The lookup is idea \idearef{76}'s nearest-neighbour rule, with one column per library tree and one for plain bvh-index. Training: greedy choice over training views only. Its time: \notrecorded. Device: CPU.
 
 \subsection*{Test gate}
+\Cref{fig:o83-2} shows the gate.
 \begin{figure}[H]\centering
 \begin{tikzpicture}[node distance=6mm and 8mm]
   \node[nosp/cpu] (a) {4 meshes, lib8 tree per view};
   \node[nosp/cpu, right=of a] (aa) {A/A control: half-width $\le$ 0.5 \%};
-  \node[nosp/gate, right=of aa] (g) {ratio and CI upper $<$ 1 vs SAH and plain};
-  \node[nosp/pass, right=of g] (v) {PASS 4/4};
+  \node[nosp/gate, below=of aa] (g) {ratio and CI upper $<$ 1 vs SAH and plain};
+  \node[nosp/pass, left=of g] (v) {PASS 4/4};
   \draw[nosp/arrow] (a) -- (aa); \draw[nosp/arrow] (aa) -- (g); \draw[nosp/arrow] (g) -- (v);
 \end{tikzpicture}
-\caption{Idea 83's gate: the same bar as idea 80, applied to the library.}
+\caption{Idea 83's gate: the same bar as idea \idearef{80}, applied to the library.}\label{fig:o83-2}
 \end{figure}
-Gate, as recorded in \texttt{verdict.json}: for every mesh (bunny, dragon\_res4, dragon\_res3, crytek\_sponza), the pooled median time of the library pick over the default SAH tree, and over plain bvh-index, is below 1 with the upper end of its 95 \% CI below 1; the A/A control must have a half-width of at most 0.5 \% and a ratio within 0.25 \% of 1.
+Gate, as recorded in \texttt{verdict.json}: for every mesh (bunny \citep{turk1994zippered}, dragon\_res4, dragon\_res3, crytek\_sponza \citep{mcguire2017archive}), the pooled median time of the library pick over the default SAH \citep{goldsmith1987automatic,macdonald1990heuristics} tree, and over plain bvh-index, is below 1 with the upper end of its 95 \% CI below 1; the A/A control must have a half-width of at most 0.5 \% and a ratio within 0.25 \% of 1.
 
 \subsection*{Results against the baselines}
+\Cref{tab:o83-3} lists the results against the baselines.
 \begin{table}[H]\centering\small
-\begin{tabular}{@{}lllll@{}}\toprule
+\caption{Idea 83 against the default SAH tree and plain bvh-index. Below 1 is faster. The library is 1.4 \% to 18.5 \% faster than SAH.}\label{tab:o83-3}
+\begin{tabularx}{\linewidth}{@{}lXXXX@{}}\toprule
 Mesh & Library 8 / SAH (CI upper) & Library 8 / plain (CI upper) & Lookup per view (C++) & A/A half-width \\\midrule
 bunny & 0.980 (0.982) & 0.981 (0.985) & 3.1 $\mu$s & 0.129 \% \\
 dragon\_res4 & 0.977 (0.980) & 0.988 (0.990) & 4.8 $\mu$s & 0.115 \% \\
 dragon\_res3 & 0.986 (0.989) & 0.997 (0.999) & 5.0 $\mu$s & 0.158 \% \\
 crytek\_sponza & 0.815 (0.818) & 0.967 (0.971) & 3.5 $\mu$s & 0.206 \% \\
-\bottomrule\end{tabular}
-\caption{Idea 83 against the default SAH tree and plain bvh-index. Below 1 is faster. The library is 1.4 \% to 18.5 \% faster than SAH.}
+\bottomrule\end{tabularx}
 \end{table}
 
 \subsection*{Limits and disclaimer}
 \begin{itemize}[nosep]
-  \item PASS 4/4, but not graduated: the owner cites it as evidence only (round 36, item 3). \texttt{winning\_ideas/} does not hold it.
-  \item Gated on the same four meshes as idea 80. Library sizes 4 and 16 were timed and reported; they gave ratios within about 0.2 \% of the 8-tree library (e.g. bunny 0.981 at 4, 0.981 at 16, 0.980 at 8).
+  \item PASS 4/4, but not graduated: I cite it as evidence only (round 36, item 3). \nolinkurl{winning_ideas/} does not hold it.
+  \item Gated on the same four meshes as idea \idearef{80}. Library sizes 4 and 16 were timed and reported; they gave ratios within about 0.2 \% of the 8-tree library (e.g. bunny 0.981 at 4, 0.981 at 16, 0.980 at 8).
   \item Reported only, by scene type: library over SAH is lowest on architecture (0.78, three meshes) and highest on lowpoly (0.98). These are not gated.
   \item Swap cost of a library tree is 4.5 to 12.2 $\mu$s per view, about 0.8 \% to 1.2 \% extra per pass, measured on one machine at one ray density.
   \item Single thread, one laptop, traversal only.

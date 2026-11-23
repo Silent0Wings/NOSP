@@ -1,9 +1,10 @@
 \ideaheader{\detokenize{106_tiled_light_lists}}{Idea 106: Tiled light lists}{\textcolor{nospWin}{\textbf{PASS}} \textit{(earned, not graduated)}}{culling}{inference}{\notrecorded}{speed}{A small network reads the camera position and a tile's place on screen and says which lights the tile will probably see, so only those lights are tested exactly.}
 
 \subsection*{Mechanism}
-Tiled shading tests every light against every screen tile to build a light list per tile. A network predicts which lights a tile will probably see, and only those pairs are tested exactly against the tile's frustum.
+Tiled shading~\citep{harada2012forward} tests every light against every screen tile to build a light list per tile. A network predicts which lights a tile will probably see, and only those pairs are tested exactly against the tile's frustum.
+\Cref{fig:o106-1} shows the run-time path.
 \begin{figure}[H]\centering
-\begin{tikzpicture}[node distance=4mm and 5mm]
+\begin{tikzpicture}[node distance=4mm and 3mm]
   \node[nosp/data, text width=2.5cm] (n0) {camera position and tile};
   \node[nosp/cpu, text width=2.5cm, right=of n0] (n1) {MLP keep probability per light (CPU)};
   \node[nosp/gate, text width=2.5cm, right=of n1] (n2) {threshold per mesh};
@@ -14,23 +15,25 @@ Tiled shading tests every light against every screen tile to build a light list 
   \draw[nosp/arrow] (n2) -- (n3);
   \draw[nosp/arrow] (n3) -- (n4);
 \end{tikzpicture}
-\caption{Schematic: 106\_tiled\_light\_lists at run time.}
+\caption{Schematic: 106\_tiled\_light\_lists at run time.}\label{fig:o106-1}
 \end{figure}
 
 \subsection*{Visual}
 No picture of this idea exists in \texttt{doc/repport/diagrams/} or in \texttt{.ignore/benchmark\_results/}, so the sketch below is a schematic.
+\Cref{fig:o106-2} contrasts the fixed rule with the learned rule.
 \begin{figure}[H]\centering
 \begin{tikzpicture}[node distance=3mm]
   \node[nosp/box, text width=10cm] (b) {Fixed rule: every light tested against every tile};
   \node[nosp/model, text width=10cm, below=of b] (a) {Learned rule: only predicted lights tested exactly};
 \end{tikzpicture}
-\caption{Schematic: the fixed rule against the learned rule for this idea.}
+\caption{Schematic: the fixed rule against the learned rule for this idea.}\label{fig:o106-2}
 \end{figure}
 
 \subsection*{Model}
 One small MLP per mesh and seed, in torch on the CPU. It gives the keep probability of each light for each tile. A threshold per mesh and arm is set on calibration views, dropping at most 0.1 \% of the visible lights. Each mesh gets its own synthetic set of 128 point lights (playground README). Training size and epochs: \notrecorded.
+\Cref{fig:o106-3} shows the training path.
 \begin{figure}[H]\centering
-\begin{tikzpicture}[node distance=4mm and 5mm]
+\begin{tikzpicture}[node distance=4mm and 3mm]
   \node[nosp/data, text width=2.5cm] (n0) {synthetic lights per mesh (128)};
   \node[nosp/data, text width=2.5cm, right=of n0] (n1) {labels: visible per tile};
   \node[nosp/model, text width=2.5cm, right=of n1] (n2) {train MLP per mesh and seed};
@@ -41,11 +44,12 @@ One small MLP per mesh and seed, in torch on the CPU. It gives the keep probabil
   \draw[nosp/arrow] (n2) -- (n3);
   \draw[nosp/arrow] (n3) -- (n4);
 \end{tikzpicture}
-\caption{Schematic: training and run-time path of 106\_tiled\_light\_lists.}
+\caption{Schematic: training and run-time path of 106\_tiled\_light\_lists.}\label{fig:o106-3}
 \end{figure}
 
 \subsection*{Test gate}
 Gate, as recorded: learned light lists against the exact tile-light list build, on each size tier, worst of 3 seeds, with a pooled A/A control; each tier must pass.
+\Cref{fig:o106-4} shows the gate.
 \begin{figure}[H]\centering
 \begin{tikzpicture}[node distance=5mm and 6mm]
   \node[nosp/data, text width=3.3cm] (arms) {learned lists; exact build; table; distance rule};
@@ -58,12 +62,14 @@ Gate, as recorded: learned light lists against the exact tile-light list build, 
   \draw[nosp/arrow] (crit) -- (pass);
   \draw[nosp/arrow] (crit) -- (fail);
 \end{tikzpicture}
-\caption{Schematic: arms, runs, criterion and outcome of the gate of 106\_tiled\_light\_lists.}
+\caption{Schematic: arms, runs, criterion and outcome of the gate of 106\_tiled\_light\_lists.}\label{fig:o106-4}
 \end{figure}
 
 \subsection*{Results against the baselines}
+\Cref{tab:o106-5} lists the results against the baselines.
 \begin{table}[H]\centering\small\raggedright
-\begin{tabular}{@{}p{3.1cm}p{2.3cm}p{2.7cm}p{3.1cm}p{5.2cm}@{}}
+\caption{106\_tiled\_light\_lists against its baselines, as recorded (ratio to the baseline; below 1 is faster).}\label{tab:o106-5}
+\begin{tabularx}{\linewidth}{@{}Q@{}}
 \toprule
 Arm & Meshes & Training & Inference & Result \\ \midrule
 Exact tile-light build (baseline) & 9 merged meshes & none & none & 1.000 (reference) \\
@@ -72,8 +78,7 @@ Constant table (ablation) & 9 merged meshes & none & none & 1.24 x the exact bui
 Distance rule (ablation) & 9 merged meshes & none & none & 1.24 x the exact build \\
 Pooled A/A control & 9 merged meshes & none & none & 0.9999-1.0003; half-width 0.062-0.070 \% \\
 \bottomrule
-\end{tabular}
-\caption{106\_tiled\_light\_lists against its baselines, as recorded (ratio to the baseline; below 1 is faster).}
+\end{tabularx}
 \end{table}
 
 \subsection*{Limits and disclaimer}

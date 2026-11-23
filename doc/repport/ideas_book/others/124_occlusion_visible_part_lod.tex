@@ -2,6 +2,7 @@
 
 \subsection*{Mechanism}
 A network reads the camera position and picks one level per group: full, about half, about a fifth, or dropped. Hidden parts go coarse or vanish, and visible parts keep detail.
+\Cref{fig:o124-1} shows the run-time path.
 \begin{figure}[H]\centering
 \begin{tikzpicture}[node distance=4mm and 5mm]
   \node[nosp/data, text width=2.5cm] (n0) {camera position};
@@ -14,21 +15,23 @@ A network reads the camera position and picks one level per group: full, about h
   \draw[nosp/arrow] (n2) -- (n3);
   \draw[nosp/arrow] (n3) -- (n4);
 \end{tikzpicture}
-\caption{Schematic: 124\_occlusion\_visible\_part\_lod at run time.}
+\caption{Schematic: 124\_occlusion\_visible\_part\_lod at run time.}\label{fig:o124-1}
 \end{figure}
 
 \subsection*{Visual}
 No picture of this idea exists in \texttt{doc/repport/diagrams/} or in \texttt{.ignore/benchmark\_results/}, so the sketch below is a schematic.
+\Cref{fig:o124-2} compares the fixed rule with the learned rule.
 \begin{figure}[H]\centering
 \begin{tikzpicture}[node distance=3mm]
   \node[nosp/box, text width=10cm] (b) {Fixed rule: one distance rule for all groups};
   \node[nosp/model, text width=10cm, below=of b] (a) {Learned rule: level per group from the view};
 \end{tikzpicture}
-\caption{Schematic: the fixed rule against the learned rule for this idea.}
+\caption{Schematic: the fixed rule against the learned rule for this idea.}\label{fig:o124-2}
 \end{figure}
 
 \subsection*{Model}
 A network per mesh and seed picks full, about 50 \%, about 20 \%, or dropped per group. Inference is 0.79 ms per view, outside the gate (item 121). Layers and training size: \notrecorded.
+\Cref{fig:o124-3} shows the training path.
 \begin{figure}[H]\centering
 \begin{tikzpicture}[node distance=4mm and 5mm]
   \node[nosp/data, text width=2.5cm] (n0) {training views at all distance shells};
@@ -41,11 +44,12 @@ A network per mesh and seed picks full, about 50 \%, about 20 \%, or dropped per
   \draw[nosp/arrow] (n2) -- (n3);
   \draw[nosp/arrow] (n3) -- (n4);
 \end{tikzpicture}
-\caption{Schematic: training and run-time path of 124\_occlusion\_visible\_part\_lod.}
+\caption{Schematic: training and run-time path of 124\_occlusion\_visible\_part\_lod.}\label{fig:o124-3}
 \end{figure}
 
 \subsection*{Test gate}
 Gate, as recorded: learned levels against the per-group distance rule, GPU draw time, on held-out cap views at every distance; each tier must pass with CI upper below 1; the 40 dB image floor applies.
+\Cref{fig:o124-4} shows the arms, runs, criterion and outcome of the gate.
 \begin{figure}[H]\centering
 \begin{tikzpicture}[node distance=5mm and 6mm]
   \node[nosp/data, text width=3.3cm] (arms) {learned levels; distance rule};
@@ -58,24 +62,25 @@ Gate, as recorded: learned levels against the per-group distance rule, GPU draw 
   \draw[nosp/arrow] (crit) -- (pass);
   \draw[nosp/arrow] (crit) -- (fail);
 \end{tikzpicture}
-\caption{Schematic: arms, runs, criterion and outcome of the gate of 124\_occlusion\_visible\_part\_lod.}
+\caption{Schematic: arms, runs, criterion and outcome of the gate of 124\_occlusion\_visible\_part\_lod.}\label{fig:o124-4}
 \end{figure}
 
 \subsection*{Results against the baselines}
+\Cref{tab:o124-5} lists the results against the baselines.
 \begin{table}[H]\centering\small\raggedright
-\begin{tabular}{@{}p{3.1cm}p{2.3cm}p{2.7cm}p{3.1cm}p{5.2cm}@{}}
+\caption{124\_occlusion\_visible\_part\_lod against its baselines, as recorded (ratio to the baseline; below 1 is faster).}\label{tab:o124-5}
+\begin{tabularx}{\linewidth}{@{}Q@{}}
 \toprule
 Arm & Meshes & Training & Inference & Result \\ \midrule
 Per-group distance rule (baseline) & 9 merged meshes & thresholds fitted on training views & none & 1.000 (reference) \\
 Learned levels & 9 merged meshes & network per mesh and seed & CPU, 0.79 ms per view, outside the gate & 0.8071 (CI 0.8649) T100k; 1.0065 (1.0326) T250k; 1.0948 (1.1014) T500k \\
 Pooled A/A control & 9 merged meshes & none & none & 1.0000-1.0003; half-width 0.035-0.071 \% \\
 \bottomrule
-\end{tabular}
-\caption{124\_occlusion\_visible\_part\_lod against its baselines, as recorded (ratio to the baseline; below 1 is faster).}
+\end{tabularx}
 \end{table}
 
 \subsection*{Limits and disclaimer}
-FAIL 1/3. The audit (item 121) found the cause in training\_data, not inference: the levels miss the 40 dB image floor on 50 to 78 \% of views of the larger meshes, which are then charged the full mesh's time. The hardware record is INVALID: load was over the 8 \% limit during the train stage (item 120). Arms were cut twice to fit the time budget (items 15, 17). A fixed variant waits for the owner.
+FAIL 1/3. The audit (item 121) found the cause in training\_data, not inference: the levels miss the 40 dB image floor on 50 to 78 \% of views of the larger meshes, which are then charged the full mesh's time. The hardware record is INVALID: load was over the 8 \% limit during the train stage (item 120). Arms were cut twice to fit the time budget (items 15, 17). A fixed variant waits for my decision.
 
 \subsection*{Cost}
 Estimated 4.3 h, then 5.6 h, for the reduced arm set (items 15, 17). Run times: \notrecorded.

@@ -1,0 +1,6 @@
+# The ideas book's bibliography (item 254): BibTeX runs inside the output folder, so tell it where
+# nosp_ideas_book.bib is (MiKTeX's bibtex reads --include-directory; BIBINPUTS covers TeX Live).
+use Cwd;
+my $book = getcwd();
+ensure_path('BIBINPUTS', $book . '//');
+$bibtex = "bibtex --include-directory=\"$book\" %O %S";

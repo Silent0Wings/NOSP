@@ -1,4 +1,4 @@
-% The name and formal definition of the NOSP workflow (owner, 2026-11-21), with the graph of all ideas.
+% The name and formal definition of the NOSP workflow (2026-11-21), with the graph of all ideas.
 % Graph: figures/idea_graph.pdf, drawn by make_idea_graph.py from doc/ideas/lineage.json and catalog.json.
 \section{The workflow: gated branching design-space exploration}
 
@@ -24,8 +24,10 @@ before any measured run), and $P_i$ its measurement protocol (meshes, views or c
 repetitions, controls, pinned cores, thermal guard).
 
 \emph{Lineage.} The lineage graph is $G = (\mathcal{I},\, E_v \cup E_b)$ with
-\[ E_v = \{(p(j), j)\} \quad\text{(``$j$ is a variant of its main parent $p(j)$'')}, \qquad
-   E_b = \{(k, j) : j \text{ reuses } k\} \quad\text{(``builds on'')}. \]
+\begin{gather*}
+E_v = \{(p(j), j)\} \quad\text{(``$j$ is a variant of its main parent $p(j)$'')}, \\
+E_b = \{(k, j) : j \text{ reuses } k\} \quad\text{(``builds on'')}.
+\end{gather*}
 Every edge points from an earlier idea to a later one, so $G$ is acyclic; an idea without a parent is a
 root. $E_v$ alone is a forest: the idea trees.
 
@@ -33,11 +35,11 @@ root. $E_v$ alone is a forest: the idea trees.
 \[ v(i) = g_i\!\left(M_{P_i}(A_i, B_i)\right) \in \{\textsc{pass}, \textsc{fail}\}, \]
 where $M_{P_i}$ is the measurement under protocol $P_i$ (worst of the seeds, controls inside their
 bounds, hardware record valid). An idea that does not reach a verdict ends in one of the states
-\textsc{at rest} (stopped by a pre-check or the owner), \textsc{blocked}, \textsc{incomplete},
-\textsc{not run}, or \textsc{invalid} (a run thrown out because a fault was found, e.g.\ idea 167).
+\textsc{at rest} (stopped by a pre-check or by me), \textsc{blocked}, \textsc{incomplete},
+\textsc{not run}, or \textsc{invalid} (a run thrown out because a fault was found, e.g.\ idea \idearef{167}).
 
 \emph{Selection.} The winners are
-\[ W = \{\, i : v(i) = \textsc{pass},\ \text{the pass is clean (or the owner decides)} \,\}, \]
+\[ W = \{\, i : v(i) = \textsc{pass},\ \text{the pass is clean (or I decide)} \,\}, \]
 and a winner is \emph{frozen}: copied to \texttt{winning\_ideas/} and never changed again; a change is
 a new variant. Nothing is deleted: failed and resting ideas stay in the record with their reasons.
 
@@ -51,17 +53,19 @@ with the strongest simple baseline, on the same protocol. (3) The verdict uses t
 with an invalid hardware record, an unsteady control or a found fault is not used. (5) A winner is frozen;
 an improvement is a new idea. (6) Every run that draws gets its pictures checked (since 2026-11-21).
 
-\paragraph{The graph of the ideas.} Figure~\ref{fig:idea-graph} shows all 171 ideas: one lane per family,
+\paragraph{The graph of the ideas.} \Cref{fig:idea-graph} shows all 171 ideas: one lane per family,
 left to right in the order they were proposed. It has 51 roots, 148 ``variant of'' edges and 107
 ``builds on'' edges (counts from \texttt{doc/ideas/lineage.json}); 24 ideas won, 83 failed their gate
 and 64 ended otherwise.
 
-\begin{sidewaysfigure}
+\begin{landscape}
+\begin{figure}[p]
   \centering
-  \includegraphics[width=\textheight,height=.85\textwidth,keepaspectratio]{figures/idea_graph.pdf}
+  \includegraphics[width=\linewidth,height=0.8\textheight,keepaspectratio]{figures/idea_graph.pdf}
   \caption{All NOSP ideas. Gold star: winner. Red: failed its gate. Grey: passed but not graduated,
   at rest, blocked, incomplete, not run or invalid. Solid arrow: variant of its main parent; dotted:
   builds on. Drawn by \texttt{doc/repport/ideas\_book/make\_idea\_graph.py} from
   \texttt{doc/ideas/lineage.json} and \texttt{doc/ideas/catalog.json}.}
   \label{fig:idea-graph}
-\end{sidewaysfigure}
+\end{figure}
+\end{landscape}

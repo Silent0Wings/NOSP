@@ -2,10 +2,11 @@
 
 \subsection*{Mechanism}
 A camera ball keeps only the triangle groups it can see. For each far camera view, the kept triangles of the network arm are built into one 8-wide tree (tinybvh BVH8\_CPU). The same rays are traced against that tree and against one 8-wide tree over the full mesh, and the times are compared.
+\Cref{fig:o91-1} shows the mechanism at run time.
 \begin{figure}[H]\centering
 \begin{tikzpicture}[node distance=6mm and 8mm]
   \node[nosp/data] (view) {far camera view};
-  \node[nosp/model, right=of view] (kept) {kept groups(idea 89 network)};
+  \node[nosp/model, right=of view] (kept) {kept groups(idea \idearef{89} network)};
   \node[nosp/cpu, right=of kept] (tree) {8-wide tree\\over kept triangles};
   \node[nosp/cpu, below=of tree] (trace) {trace same rays\\time};
   \node[nosp/data, below=of kept] (full) {full mesh8-wide tree};
@@ -13,10 +14,11 @@ A camera ball keeps only the triangle groups it can see. For each far camera vie
   \draw[nosp/arrow] (view) -- (kept); \draw[nosp/arrow] (kept) -- (tree);
   \draw[nosp/arrow] (tree) -- (trace); \draw[nosp/arrow] (full) -- (trace2);
 \end{tikzpicture}
-\caption{Idea 91 at run time (network arm and full-mesh baseline).}
+\caption{Idea 91 at run time (network arm and full-mesh baseline).}\label{fig:o91-1}
 \end{figure}
 
 \subsection*{Visual}
+\Cref{fig:o91-2} shows the setup.
 \begin{figure}[H]\centering
 \begin{tikzpicture}[scale=.9]
   \draw[thick, dashed] (0,0) circle (1.6);
@@ -26,41 +28,43 @@ A camera ball keeps only the triangle groups it can see. For each far camera vie
     \fill[nospRest!60] (\x,\y) rectangle ++(0.28,0.28);
   \node[font=\small] at (0,-2.1) {kept (teal) vs left out (grey)};
 \end{tikzpicture}
-\caption{Schematic: groups a ball of camera positions keeps (teal) and leaves out (grey).}
+\caption{Schematic: groups a ball of camera positions keeps (teal) and leaves out (grey).}\label{fig:o91-2}
 \end{figure}
 
 \subsection*{Model}
-No model is trained in this idea. The kept meshes come from idea 89's network arm, which uses idea 79's recipe (playground/79\_view\_culled\_imposter\_buckets/configs/buckets.json: hidden 128, 3 blocks, 3000 steps, batch 4096). No training diagram.
+No model is trained in this idea. The kept meshes come from idea \idearef{89}'s network arm, which uses idea \idearef{79}'s recipe (playground/79\_view\_culled\_imposter\_buckets/configs/buckets.json: hidden 128, 3 blocks, 3000 steps, batch 4096). No training diagram.
 
 \subsection*{Test gate}
+\Cref{fig:o91-3} shows the gate.
 \begin{figure}[H]\centering
 \begin{tikzpicture}[node distance=5mm and 6mm]
   \node[nosp/data] (arms) {network kept mesh\\vs full mesh};
-  \node[nosp/cpu, right=of arms] (runs) {35 meshes, far cap views,3 seeds (worst)};
-  \node[nosp/model, right=of runs] (stat) {pooled median95 \% CI};
+  \node[nosp/cpu, right=of arms] (runs) {35 meshes, far cap views,\\3 seeds (worst)};
+  \node[nosp/model, right=of runs] (stat) {pooled median\\95 \% CI};
   \node[nosp/gate, right=of stat] (gate) {median $<1$\\and CI $<1$?};
   \node[nosp/pass, above=of gate] (pass) {PASS: 31 of 35};
   \node[nosp/fail, below=of gate] (fail) {FAIL or BLOCKED};
   \draw[nosp/arrow] (arms) -- (runs); \draw[nosp/arrow] (runs) -- (stat); \draw[nosp/arrow] (stat) -- (gate);
   \draw[nosp/arrow] (gate) -- (pass); \draw[nosp/arrow] (gate) -- (fail);
 \end{tikzpicture}
-\caption{Idea 91 gate (declared 2026-11-11, owner round 41).}
+\caption{Idea 91 gate (declared 2026-11-11, my round 41 of decisions).}\label{fig:o91-3}
 \end{figure}
-The gate: for at least 31 of 35 meshes, the pooled median ratio is below 1 and its 95 \% upper end is below 1; the hole limit of idea 89 holds on every mesh. An A/A control of two full-mesh trees must hold within 0.5 \% (half-width) and 0.25 \% of 1, or the verdict is INCOMPLETE.
+The gate: for at least 31 of 35 meshes, the pooled median ratio is below 1 and its 95 \% upper end is below 1; the hole limit of idea \idearef{89} holds on every mesh. An A/A control of two full-mesh trees must hold within 0.5 \% (half-width) and 0.25 \% of 1, or the verdict is INCOMPLETE.
 
 \subsection*{Results against the baselines}
+\Cref{tab:o91-4} lists the results against the baselines.
 \begin{table}[H]\centering\small
-\begin{tabular}{@{}p{4.4cm}p{1.4cm}p{2.6cm}p{1.6cm}p{5cm}@{}}\toprule
-Arm & Meshes & Training & Inference & Result \\midrule
+\caption{Idea 91 against its baseline (third full run, 2026-11-11; BLOCKED, not a verdict).}\label{tab:o91-4}
+\begin{tabularx}{\linewidth}{@{}Q@{}}\toprule
+Arm & Meshes & Training & Inference & Result \\\midrule
 8-wide tree over full mesh (baseline) & 35 & none & none & reference \\
-Network kept mesh, 8-wide tree (this idea) & 35 & idea 89 network & \notrecorded & run 3: median 0.993, 0.7 \% faster; ratio below 1 on 32 of 35 meshes; BLOCKED \\
+Network kept mesh, 8-wide tree (this idea) & 35 & idea \idearef{89} network & \notrecorded & run 3: median 0.993, 0.7 \% faster; ratio below 1 on 32 of 35 meshes; BLOCKED \\
 Exact back-face kept mesh (reported only) & 35 & none & none & \notrecorded \\
-\bottomrule\end{tabular}
-\caption{Idea 91 against its baseline (third full run, 2026-11-11; BLOCKED, not a verdict).}
+\bottomrule\end{tabularx}
 \end{table}
 
 \subsection*{Limits and disclaimer}
-Three full runs ended INCOMPLETE on the A/A control, not on the speed figure. Run 1 failed the control on 4 meshes, run 2 on 2, and run 3 on 2 (architecture and interior meshes, names shortened), each by more than the 0.5 \% half-width or 0.25 \% ratio limit. The run 3 hardware record is marked INVALID (foreign load). The owner accepted the BLOCKED record on 2026-11-11 (round 41 item 8) and again after the quiet-machine re-run (round 42). The hole limit was part of this gate; the owner later ruled that holes are reported only, never a pass or fail test (item 113, 2026-11-17). A pooled control is the route to a verdict (the idea's own note).
+Three full runs ended INCOMPLETE on the A/A control, not on the speed figure. Run 1 failed the control on 4 meshes, run 2 on 2, and run 3 on 2 (architecture and interior meshes, names shortened), each by more than the 0.5 \% half-width or 0.25 \% ratio limit. The run 3 hardware record is marked INVALID (foreign load). I accepted the BLOCKED record on 2026-11-11 (round 41 item 8) and again after the quiet-machine re-run (round 42). The hole limit was part of this gate; I later ruled that holes are reported only, never a pass or fail test (item 113, 2026-11-17). A pooled control is the route to a verdict (the idea's own note).
 
 \subsection*{Cost}
 Full run 267 s (run 3), 269 s (run 1), 270 s (run 2); quick run 15 s. Training: none in this idea. Estimate against real time: \notrecorded.

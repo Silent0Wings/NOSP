@@ -1,7 +1,8 @@
 \ideaheader{\detokenize{121_occlusion_cell_mask_one_mesh}}{Idea 121: Cell mask on one mesh}{\verdictFail}{culling}{inference}{GPU}{speed}{The mesh is uploaded once with its triangles ordered by cell; a network predicts a 1 or 0 mask per cell and one multi-draw draws the kept cells.}
 
 \subsection*{Mechanism}
-The mesh is uploaded once, with triangles ordered by cell. For each view, idea 100's network predicts which cells to keep. The kept cells' index ranges go to one multi-draw.
+The mesh is uploaded once, with triangles ordered by cell. For each view, idea \idearef{100}'s network predicts which cells to keep. The kept cells' index ranges go to one multi-draw.
+\Cref{fig:o121-1} shows the steps at run time.
 \begin{figure}[H]\centering
 \begin{tikzpicture}[node distance=4mm and 5mm]
   \node[nosp/data, text width=2.5cm] (n0) {camera position};
@@ -14,25 +15,27 @@ The mesh is uploaded once, with triangles ordered by cell. For each view, idea 1
   \draw[nosp/arrow] (n2) -- (n3);
   \draw[nosp/arrow] (n3) -- (n4);
 \end{tikzpicture}
-\caption{Schematic: 121\_occlusion\_cell\_mask\_one\_mesh at run time.}
+\caption{Schematic: 121\_occlusion\_cell\_mask\_one\_mesh at run time.}\label{fig:o121-1}
 \end{figure}
 
 \subsection*{Visual}
 No picture of this idea exists in \texttt{doc/repport/diagrams/} or in \texttt{.ignore/benchmark\_results/}, so the sketch below is a schematic.
+\Cref{fig:o121-2} is a schematic of how it picks its answer.
 \begin{figure}[H]\centering
 \begin{tikzpicture}[node distance=3mm]
   \node[nosp/box, text width=10cm] (b) {Fixed rule: back-face culling per mesh copy per region};
   \node[nosp/model, text width=10cm, below=of b] (a) {Learned rule: one shared mesh, masked cells drawn};
 \end{tikzpicture}
-\caption{Schematic: the fixed rule against the learned rule for this idea.}
+\caption{Schematic: the fixed rule against the learned rule for this idea.}\label{fig:o121-2}
 \end{figure}
 
 \subsection*{Model}
-No model is trained here: the idea reads idea 100's network, which predicts a per-cell mask per view (abstract). Memory is gated at most 1.10 times the mesh.
+No model is trained here: the idea reads idea \idearef{100}'s network, which predicts a per-cell mask per view (abstract). Memory is gated at most 1.10 times the mesh.
 No model is trained.
 
 \subsection*{Test gate}
 Gate, as recorded: masked draw against back-face culling at the camera point, GPU time, each tier must pass with CI upper below 1; GPU memory at most 1.10 times the mesh.
+\Cref{fig:o121-3} shows the test gate.
 \begin{figure}[H]\centering
 \begin{tikzpicture}[node distance=5mm and 6mm]
   \node[nosp/data, text width=3.3cm] (arms) {masked draw; back-face at point; whole mesh};
@@ -45,25 +48,26 @@ Gate, as recorded: masked draw against back-face culling at the camera point, GP
   \draw[nosp/arrow] (crit) -- (pass);
   \draw[nosp/arrow] (crit) -- (fail);
 \end{tikzpicture}
-\caption{Schematic: arms, runs, criterion and outcome of the gate of 121\_occlusion\_cell\_mask\_one\_mesh.}
+\caption{Schematic: arms, runs, criterion and outcome of the gate of 121\_occlusion\_cell\_mask\_one\_mesh.}\label{fig:o121-3}
 \end{figure}
 
 \subsection*{Results against the baselines}
+\Cref{tab:o121-4} lists the arms and their results.
 \begin{table}[H]\centering\small\raggedright
-\begin{tabular}{@{}p{3.1cm}p{2.3cm}p{2.7cm}p{3.1cm}p{5.2cm}@{}}
+\caption{121\_occlusion\_cell\_mask\_one\_mesh against its baselines, as recorded (ratio to the baseline; below 1 is faster).}\label{tab:o121-4}
+\begin{tabularx}{\linewidth}{@{}Q@{}}
 \toprule
 Arm & Meshes & Training & Inference & Result \\ \midrule
 Back-face at point (baseline) & 9 merged meshes & none & none & 1.000 (reference) \\
-Cell mask, one mesh & 9 merged meshes & reads idea 100 & CPU per view & 1.0897 (CI 1.0946) T100k; 1.1764 (1.1880) T250k; 1.1213 (1.1407) T500k \\
+Cell mask, one mesh & 9 merged meshes & reads idea \idearef{100} & CPU per view & 1.0897 (CI 1.0946) T100k; 1.1764 (1.1880) T250k; 1.1213 (1.1407) T500k \\
 Whole mesh (reported) & 9 merged meshes & none & none & masked draw 23 \%, 19 \%, 31 \% faster \\
 Pooled A/A control & 9 merged meshes & none & none & 1.0000-1.0001; half-width 0.010-0.023 \% \\
 \bottomrule
-\end{tabular}
-\caption{121\_occlusion\_cell\_mask\_one\_mesh against its baselines, as recorded (ratio to the baseline; below 1 is faster).}
+\end{tabularx}
 \end{table}
 
 \subsection*{Limits and disclaimer}
-FAIL 0/3 on 2026-11-17, after an earlier BLOCKED run (2026-11-14) that stopped on idea 100's degenerate seed-1337 network (item 26). The back-face baseline's CPU strip is untimed; the owner ruled that it should be counted, so the recorded cause is an unfair baseline, not missing headroom (item 115). The masked draw wins against the whole mesh and loses against the baseline; it passes on 2 of 9 meshes (item 99).
+FAIL 0/3 on 2026-11-17, after an earlier BLOCKED run (2026-11-14) that stopped on idea \idearef{100}'s degenerate seed-1337 network (item 26). The back-face baseline's CPU strip is untimed; I ruled that it should be counted, so the recorded cause is an unfair baseline, not missing headroom (item 115). The masked draw wins against the whole mesh and loses against the baseline; it passes on 2 of 9 meshes (item 99).
 
 \subsection*{Cost}
 Run times: \notrecorded.

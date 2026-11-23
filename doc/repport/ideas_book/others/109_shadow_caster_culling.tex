@@ -1,7 +1,8 @@
 \ideaheader{\detokenize{109_shadow_caster_culling}}{Idea 109: Shadow caster culling}{\verdictFail}{culling}{inference}{\notrecorded}{speed}{A network reads the light's direction and distance and says which tree nodes cast into the shadow map, so one test removes a whole subtree of casters.}
 
 \subsection*{Mechanism}
-A shadow map is drawn once per light and frame. A network reads the light's direction and distance, and for each tree node says whether it casts into the shadow map. Removed subtrees are not drawn.
+A shadow map \citep{williams1978casting} is drawn once per light and frame. A network reads the light's direction and distance, and for each tree node says whether it casts into the shadow map. Removed subtrees are not drawn.
+\Cref{fig:o109-1} shows the run-time path.
 \begin{figure}[H]\centering
 \begin{tikzpicture}[node distance=4mm and 5mm]
   \node[nosp/data, text width=2.5cm] (n0) {light direction and distance};
@@ -14,21 +15,23 @@ A shadow map is drawn once per light and frame. A network reads the light's dire
   \draw[nosp/arrow] (n2) -- (n3);
   \draw[nosp/arrow] (n3) -- (n4);
 \end{tikzpicture}
-\caption{Schematic: 109\_shadow\_caster\_culling at run time.}
+\caption{Schematic: 109\_shadow\_caster\_culling at run time.}\label{fig:o109-1}
 \end{figure}
 
 \subsection*{Visual}
 No picture of this idea exists in \texttt{doc/repport/diagrams/} or in \texttt{.ignore/benchmark\_results/}, so the sketch below is a schematic.
+\Cref{fig:o109-2} contrasts the fixed rule with the learned rule.
 \begin{figure}[H]\centering
 \begin{tikzpicture}[node distance=3mm]
   \node[nosp/box, text width=10cm] (b) {Fixed rule: light-frustum box test per group};
   \node[nosp/model, text width=10cm, below=of b] (a) {Learned rule: network keep list per tree node};
 \end{tikzpicture}
-\caption{Schematic: the fixed rule against the learned rule for this idea.}
+\caption{Schematic: the fixed rule against the learned rule for this idea.}\label{fig:o109-2}
 \end{figure}
 
 \subsection*{Model}
 One network per mesh and seed; it reads the light pose and kept 47 to 76 \% of groups per mesh and seed in the first run, with held-out holes of 0.06-0.11 \% (gate note). Layers and training size: \notrecorded.
+\Cref{fig:o109-3} shows the training path.
 \begin{figure}[H]\centering
 \begin{tikzpicture}[node distance=4mm and 5mm]
   \node[nosp/data, text width=2.5cm] (n0) {training light poses};
@@ -41,11 +44,12 @@ One network per mesh and seed; it reads the light pose and kept 47 to 76 \% of g
   \draw[nosp/arrow] (n2) -- (n3);
   \draw[nosp/arrow] (n3) -- (n4);
 \end{tikzpicture}
-\caption{Schematic: training and run-time path of 109\_shadow\_caster\_culling.}
+\caption{Schematic: training and run-time path of 109\_shadow\_caster\_culling.}\label{fig:o109-3}
 \end{figure}
 
 \subsection*{Test gate}
 Gate, as recorded: learned keep list against light-frustum culling, on held-out light poses at distance shells 1.25 and 1.75 times the mesh bound; every tier must pass.
+\Cref{fig:o109-4} shows the gate.
 \begin{figure}[H]\centering
 \begin{tikzpicture}[node distance=5mm and 6mm]
   \node[nosp/data, text width=3.3cm] (arms) {learned keep list; light frustum};
@@ -58,24 +62,25 @@ Gate, as recorded: learned keep list against light-frustum culling, on held-out 
   \draw[nosp/arrow] (crit) -- (pass);
   \draw[nosp/arrow] (crit) -- (fail);
 \end{tikzpicture}
-\caption{Schematic: arms, runs, criterion and outcome of the gate of 109\_shadow\_caster\_culling.}
+\caption{Schematic: arms, runs, criterion and outcome of the gate of 109\_shadow\_caster\_culling.}\label{fig:o109-4}
 \end{figure}
 
 \subsection*{Results against the baselines}
+\Cref{tab:o109-5} lists the results against the baselines.
 \begin{table}[H]\centering\small\raggedright
-\begin{tabular}{@{}p{3.1cm}p{2.3cm}p{2.7cm}p{3.1cm}p{5.2cm}@{}}
+\caption{109\_shadow\_caster\_culling against its baselines, as recorded (ratio to the baseline; below 1 is faster).}\label{tab:o109-5}
+\begin{tabularx}{\linewidth}{@{}Q@{}}
 \toprule
 Arm & Meshes & Training & Inference & Result \\ \midrule
 Light-frustum culling (baseline) & 9 merged meshes & none & none & 1.000 (reference) \\
 Learned keep list & 9 merged meshes & \notrecorded & CPU & 1.3346 (CI 1.3898) T100k; 0.9884 (1.0224) T250k; 1.1852 (1.2424) T500k \\
 Pooled A/A control & 9 merged meshes & none & none & 1.0000-1.0001; half-width 0.011-0.022 \% \\
 \bottomrule
-\end{tabular}
-\caption{109\_shadow\_caster\_culling against its baselines, as recorded (ratio to the baseline; below 1 is faster).}
+\end{tabularx}
 \end{table}
 
 \subsection*{Limits and disclaimer}
-FAIL 0/3 on the run of 2026-11-17, after two BLOCKED tries. The first run stopped on the degenerate-baseline guard (on T100k\_3 the light-frustum test kept 94.5 \% of groups). The guard was then loosened to 95 \% for shell 1.75 only (item 40e, cited in the gate note). The audit found a summary-stage crash (fixed; no re-timing) and a design omission, cause harness\_bug, training\_data second (item 109). Item 115 withdrew the drop and ordered a new variant; the fixed variant is idea 146, which is a winner (item 137). Catalog fail class: implementation.
+FAIL 0/3 on the run of 2026-11-17, after two BLOCKED tries. The first run stopped on the degenerate-baseline guard (on T100k\_3 the light-frustum test kept 94.5 \% of groups). The guard was then loosened to 95 \% for shell 1.75 only (item 40e, cited in the gate note). The audit found a summary-stage crash (fixed; no re-timing) and a design omission, cause harness\_bug, training\_data second (item 109). Item 115 withdrew the drop and ordered a new variant; the fixed variant is idea \idearef{146}, which is a winner (item 137). Catalog fail class: implementation.
 
 \subsection*{Cost}
 Run times: \notrecorded. Training time: \notrecorded.

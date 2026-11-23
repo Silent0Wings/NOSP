@@ -1,7 +1,8 @@
 \ideaheader{\detokenize{70_onion_kmeans_fallback}}{Idea 70: Onion with k-means fallback}{\verdictFail}{knn}{table}{CPU}{speed (not shown)}{Stored neighbour votes answer confident views, and a k-means table answers the rest, with no model run.}
 
 \subsection*{Mechanism}
-A held-out view is keyed by its direction and log distance. If its five nearest stored views vote for one plane with enough agreement and the nearest is close enough, the onion's plane is used. Otherwise the k-means table gives the plane of the cluster the view falls in. The chosen plane is priced against the recorded SAH cost of the same view.
+A held-out view is keyed by its direction and log distance. If its five nearest stored views vote for one plane with enough agreement and the nearest is close enough, the onion's plane is used. Otherwise the k-means table gives the plane of the cluster the view falls in. The chosen plane is priced against the recorded SAH~\citep{goldsmith1987automatic,macdonald1990heuristics} cost of the same view.
+\Cref{fig:o70-1} shows the idea at run time.
 \begin{figure}[H]\centering
 \begin{tikzpicture}[node distance=7mm and 8mm]
   \node[nosp/data] (in) {held-out view};
@@ -15,43 +16,46 @@ A held-out view is keyed by its direction and log distance. If its five nearest 
   \draw[nosp/arrow] (g) -- node[below, font=\scriptsize]{no} (b);
   \draw[nosp/arrow] (a) -- (out); \draw[nosp/arrow] (b) -| (out);
 \end{tikzpicture}
-\caption{Idea 70 at run time: the onion answers where it is sure, k-means elsewhere.}
+\caption{Idea 70 at run time: the onion answers where it is sure, k-means elsewhere.}\label{fig:o70-1}
 \end{figure}
 
 \subsection*{Visual}
+\Cref{fig:o70-2} is the picture kept in the repository.
 \begin{figure}[H]\centering
 \includegraphics[width=.7\linewidth]{doc/repport/diagrams/70_onion_kmeans_fallback.png}
-\caption{Repository diagram for idea 70.}
+\caption{Repository diagram for idea \idearef{70}.}\label{fig:o70-2}
 \end{figure}
 
 \subsection*{Model}
 No model is trained. The onion takes the 5 nearest fit views. The k-means table has 64 clusters over the same keys, 25 rounds, starting centres drawn with seeds 1, 2 and 3; each cluster keeps its lowest-cost plane. The rule (agreement in 0.4, 0.6, 0.8, 1.0 and ten distance quantiles) is chosen on a calibration slice of 15 \% of the training directions. Input: 6000 recorded views per mesh.
 
 \subsection*{Test gate}
+\Cref{fig:o70-3} shows the gate.
 \begin{figure}[H]\centering
-\begin{tikzpicture}[node distance=6mm and 9mm]
+\begin{tikzpicture}[node distance=6mm and 4mm]
   \node[nosp/data] (a) {bunny, dragon\_res4,\\dragon\_res3};
   \node[nosp/box, right=of a] (b) {cap\_holdout, worst of\\3 k-means seeds};
   \node[nosp/box, right=of b] (c) {combo / SAH, pooled};
   \node[nosp/gate, right=of c] (g) {$\leq$ 0.99 on\\every mesh?};
-  \node[nosp/fail, above right=3mm and 8mm of g] (f) {FAIL 2/3};
+  \node[nosp/fail, above right=3mm and 4mm of g] (f) {FAIL 2/3};
   \draw[nosp/arrow] (a) -- (b); \draw[nosp/arrow] (b) -- (c); \draw[nosp/arrow] (c) -- (g);
   \draw[nosp/arrow] (g) -- node[above, font=\scriptsize]{no} (f);
 \end{tikzpicture}
-\caption{Idea 70 gate: every mesh must be at or below 0.99 of SAH on unseen directions.}
+\caption{Idea 70 gate: every mesh must be at or below 0.99 of SAH on unseen directions.}\label{fig:o70-3}
 \end{figure}
-Gate (owner, round 11, item 5): for every mesh, taking the worst of 3 k-means seeds, on cap\_holdout: pooled combo cost / pooled SAH cost $\leq$ 0.99. Interleaved is reported, not gated.
+Gate (my round 11 of decisions, item 5): for every mesh, taking the worst of 3 k-means seeds, on cap\_holdout: pooled combo cost / pooled SAH cost $\leq$ 0.99. Interleaved is reported, not gated.
 
 \subsection*{Results against the baselines}
 Worst seed on cap\_holdout (the gated row). Columns: combo (gated), onion alone, k-means alone, best single plane, per-view oracle, hit rate.
+\Cref{tab:o70-4} lists the arms and their results.
 \begin{table}[H]\centering\small
-\begin{tabular}{@{}lllllll@{}}\toprule
+\caption{Idea 70 on unseen directions, against SAH (= 1.00). CI upper ends: bunny 1.00192, dragon\_res4 0.97684, dragon\_res3 0.98917.}\label{tab:o70-4}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{2.3cm}*{6}{>{\raggedright\arraybackslash}X}@{}}\toprule
 Mesh & Combo & Onion & k-means & Best single & Oracle & Hit rate \\\midrule
 bunny & 1.00054 (fail) & 0.99343 & 1.00266 & 1.00000 & 0.98643 & 0.152 \\
 dragon\_res4 & 0.97382 (pass) & 0.97157 & 0.97498 & 0.97618 & 0.96853 & 0.169 \\
 dragon\_res3 & 0.98753 (pass) & 0.98478 & 0.98846 & 0.98529 & 0.98042 & 0.154 \\
-\bottomrule\end{tabular}
-\caption{Idea 70 on unseen directions, against SAH (= 1.00). CI upper ends: bunny 1.00192, dragon\_res4 0.97684, dragon\_res3 0.98917.}
+\bottomrule\end{tabularx}
 \end{table}
 
 \subsection*{Limits and disclaimer}
@@ -59,7 +63,7 @@ dragon\_res3 & 0.98753 (pass) & 0.98478 & 0.98846 & 0.98529 & 0.98042 & 0.154 \\
 \begin{itemize}[nosep]
   \item On bunny and dragon\_res3 the onion alone is cheaper than the combo on unseen directions. K-means alone is the weakest part on every mesh.
   \item The hit rate is about 15 \%, so most views use the k-means table.
-  \item The owner saw interleaved numbers before the gate; cap\_holdout was never looked at before it, and it decides (round 11, item 6).
+  \item I saw interleaved numbers before the gate; cap\_holdout was never looked at before it, and it decides (round 11, item 6).
   \item One stored tree per plane is needed; the memory and the switching cost are not counted. Costs are counted, not timed.
 \end{itemize}
 

@@ -2,6 +2,7 @@
 
 \subsection*{Mechanism}
 The check copies the winners code into a new folder. It compares the parts that appear on screen, from each arm real draw call, with the arm list and with an exact reference. It times nothing and gates nothing. The winners were read, not run, and not changed.
+\Cref{fig:o172-1} shows the run-time path.
 \begin{figure}[H]\centering
 \begin{tikzpicture}[node distance=4mm and 5mm]
   \node[nosp/data, text width=2.9cm] (m0) {copy of the winner or harness code};
@@ -12,10 +13,11 @@ The check copies the winners code into a new folder. It compares the parts that 
   \draw[nosp/arrow] (m1) -- (m2);
   \draw[nosp/arrow] (m2) -- (m3);
 \end{tikzpicture}
-\caption{\texttt{172\_onscreen\_checks} at run time (steps, not a measured timeline).}
+\caption{\texttt{172\_onscreen\_checks} at run time (steps, not a measured timeline).}\label{fig:o172-1}
 \end{figure}
 
 \subsection*{Visual}
+\Cref{fig:o172-2} shows the picture from the repository.
 \begin{figure}[H]\centering
 \begin{tikzpicture}[node distance=4mm and 5mm]
   \node[nosp/data, text width=2.9cm] (s0) {one view};
@@ -24,13 +26,14 @@ The check copies the winners code into a new folder. It compares the parts that 
   \draw[nosp/arrow] (s0) -- (s1);
   \draw[nosp/arrow] (s1) -- (s2);
 \end{tikzpicture}
-\caption{Schematic: how \texttt{172\_onscreen\_checks} picks its answer. No picture of this idea exists in the repository.}
+\caption{Schematic: how \texttt{172\_onscreen\_checks} picks its answer. No picture of this idea exists in the repository.}\label{fig:o172-2}
 \end{figure}
 
 \subsection*{Model}
 No model is trained.
 
 \subsection*{Test gate}
+\Cref{fig:o172-3} shows the gate.
 \begin{figure}[H]\centering
 \begin{tikzpicture}[node distance=5mm and 5mm]
   \node[nosp/data, text width=2.9cm] (a) {winners 149, 160, 165 (three arms each); scene harness baselines};
@@ -41,22 +44,23 @@ No model is trained.
   \draw[nosp/arrow] (a) -- (r); \draw[nosp/arrow] (r) -- (c);
   \draw[nosp/arrow] (c) -- (p); \draw[nosp/arrow] (c) -- (f);
 \end{tikzpicture}
-\caption{\texttt{172\string_onscreen\string_checks} test gate, as recorded.}
+\caption{\texttt{172\string_onscreen\string_checks} test gate, as recorded.}\label{fig:o172-3}
 \end{figure}
 Gate as declared (item 184): check only, no gate, nothing timed.
 
 \subsection*{Results against the baselines}
+\Cref{tab:o172-4} lists the results against the baselines.
 \begin{table}[H]\centering\small
-\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{3.3cm}>{\raggedright\arraybackslash}p{2.7cm}>{\raggedright\arraybackslash}p{2.6cm}>{\raggedright\arraybackslash}p{2.5cm}>{\raggedright\arraybackslash}X@{}}
+\caption{\texttt{172\_onscreen\_checks} against its baselines.}\label{tab:o172-4}
+\begin{tabularx}{\linewidth}{@{}Q@{}}
 \toprule
 Arm & Meshes & Training & Inference & Result \\
 \midrule
-Winners 149, 160, 165 & 3 meshes, 1,152 frames & none & none & 0 frames differ out of 1,152; a shifted list is caught in 128 of 128 frames \\
+Winners \idearef{149}, \idearef{160}, \idearef{165} & 3 meshes, 1,152 frames & none & none & 0 frames differ out of 1,152; a shifted list is caught in 128 of 128 frames \\
 Wrongly hidden parts (winners) & 3 meshes & none & none & 0.5 \% to 1.2 \% of parts; 0.01 \% to 0.04 \% of pixels \\
 Harness baselines & 10 objects & none & none & 0 objects drawn with a wrong mesh; frustum picture equals draw everything; a swapped binding is caught (265 objects) \\
 \bottomrule
 \end{tabularx}
-\caption{\texttt{172\_onscreen\_checks} against its baselines.}
 \end{table}
 
 \subsection*{Limits and disclaimer}

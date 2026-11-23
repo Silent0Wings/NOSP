@@ -1,7 +1,8 @@
 \ideaheader{135\string_occlusion\string_node\string_pruning\string_far\string_usable}{Idea 135: Node pruning with a far-view usable test}{\textcolor{nospWin}{\textbf{PASS, NOT GRADUATED}}}{culling}{mix}{GPU}{speed}{Idea 134 plus the same usable-network test on far training views; the test did not fire on the blocking network either.}
 
 \subsection*{Mechanism}
-Idea 134 tested each network on its validation views only. This idea adds the same degenerate test on the far training views (other directions, far shells). A seed is kept only when both tests pass; otherwise it is retrained with the next seed, at most 3 times.
+Idea \idearef{134} tested each network on its validation views only. This idea adds the same degenerate test on the far training views (other directions, far shells). A seed is kept only when both tests pass; otherwise it is retrained with the next seed, at most 3 times.
+\Cref{fig:o135-1} shows the run-time flow.
 \begin{figure}[H]\centering
 \begin{tikzpicture}[node distance=4mm and 5mm]
   \node[nosp/data, text width=2.9cm] (m0) {scene tree nodes};
@@ -12,10 +13,11 @@ Idea 134 tested each network on its validation views only. This idea adds the sa
   \draw[nosp/arrow] (m1) -- (m2);
   \draw[nosp/arrow] (m2) -- (m3);
 \end{tikzpicture}
-\caption{\texttt{135\_occlusion\_node\_pruning\_far\_usable} at run time (steps, not a measured timeline).}
+\caption{\texttt{135\_occlusion\_node\_pruning\_far\_usable} at run time (steps, not a measured timeline).}\label{fig:o135-1}
 \end{figure}
 
 \subsection*{Visual}
+\Cref{fig:o135-2} shows how the answer is chosen.
 \begin{figure}[H]\centering
 \begin{tikzpicture}[node distance=4mm and 5mm]
   \node[nosp/data, text width=2.9cm] (s0) {camera pose};
@@ -24,25 +26,27 @@ Idea 134 tested each network on its validation views only. This idea adds the sa
   \draw[nosp/arrow] (s0) -- (s1);
   \draw[nosp/arrow] (s1) -- (s2);
 \end{tikzpicture}
-\caption{Schematic: how \texttt{135\_occlusion\_node\_pruning\_far\_usable} picks its answer. No picture of this idea exists in the repository.}
+\caption{Schematic: how \texttt{135\_occlusion\_node\_pruning\_far\_usable} picks its answer. No picture of this idea exists in the repository.}\label{fig:o135-2}
 \end{figure}
 
 \subsection*{Model}
-Idea 100's network, architecture \notrecorded here. Retry rule: at most 3 retries, logged. Training runs on the GPU.
+Idea \idearef{100}'s network, architecture \notrecorded here. Retry rule: at most 3 retries, logged. Training runs on the GPU.
+\Cref{fig:o135-3} shows the training path.
 \begin{figure}[H]\centering
 \begin{tikzpicture}[node distance=4mm and 5mm]
   \node[nosp/data, text width=2.9cm] (t0) {training poses};
-  \node[nosp/model, text width=2.9cm, right=of t0] (t1) {labels from idea 100 stages};
+  \node[nosp/model, text width=2.9cm, right=of t0] (t1) {labels from idea \idearef{100} stages};
   \node[nosp/gpu, text width=2.9cm, right=of t1] (t2) {train network (retry if it decides nothing)};
   \node[nosp/gpu, text width=2.9cm, right=of t2] (t3) {export and run on GPU};
   \draw[nosp/arrow] (t0) -- (t1);
   \draw[nosp/arrow] (t1) -- (t2);
   \draw[nosp/arrow] (t2) -- (t3);
 \end{tikzpicture}
-\caption{Training diagram of \texttt{135\_occlusion\_node\_pruning\_far\_usable} (labels and steps as recorded).}
+\caption{Training diagram of \texttt{135\_occlusion\_node\_pruning\_far\_usable} (labels and steps as recorded).}\label{fig:o135-3}
 \end{figure}
 
 \subsection*{Test gate}
+\Cref{fig:o135-4} shows the test gate.
 \begin{figure}[H]\centering
 \begin{tikzpicture}[node distance=5mm and 5mm]
   \node[nosp/data, text width=2.9cm] (a) {exact back-face culling (baseline); node-pruning network (learned)};
@@ -53,29 +57,30 @@ Idea 100's network, architecture \notrecorded here. Retry rule: at most 3 retrie
   \draw[nosp/arrow] (a) -- (r); \draw[nosp/arrow] (r) -- (c);
   \draw[nosp/arrow] (c) -- (p); \draw[nosp/arrow] (c) -- (f);
 \end{tikzpicture}
-\caption{\texttt{135\string_occlusion\string_node\string_pruning\string_far\string_usable} test gate, as recorded.}
+\caption{\texttt{135\string_occlusion\string_node\string_pruning\string_far\string_usable} test gate, as recorded.}\label{fig:o135-4}
 \end{figure}
-Gate as recorded (idea 100, unchanged): per tier, the pruned mesh GPU time divided by exact back-face culling is below 1 with CI upper below 1, and the A/A control is within 0.25 \% of 1.
+Gate as recorded (idea \idearef{100}, unchanged): per tier, the pruned mesh GPU time divided by exact back-face culling is below 1 with CI upper below 1, and the A/A control is within 0.25 \% of 1.
 
 \subsection*{Results against the baselines}
+\Cref{tab:o135-5} lists the arms and their results.
 \begin{table}[H]\centering\small
-\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{3.3cm}>{\raggedright\arraybackslash}p{2.7cm}>{\raggedright\arraybackslash}p{2.6cm}>{\raggedright\arraybackslash}p{2.5cm}>{\raggedright\arraybackslash}X@{}}
+\caption{\texttt{135\_occlusion\_node\_pruning\_far\_usable} against its baselines.}\label{tab:o135-5}
+\begin{tabularx}{\linewidth}{@{}Q@{}}
 \toprule
 Arm & Meshes & Training & Inference & Result \\
 \midrule
-Node pruning, tier T100k & 9 merged meshes & idea 100 network, two retry tests & GPU, timed & ratio 0.9688 (CI upper 0.9722); PASS; A/A 0.9997-0.9999 \\
-Node pruning, tier T250k & 9 merged meshes & idea 100 network, two retry tests & GPU, timed & ratio 0.9007 (CI upper 0.9035); PASS \\
-Node pruning, tier T500k & 9 merged meshes & idea 100 network, two retry tests & GPU, timed & ratio 0.8196 (CI upper 0.8305); PASS \\
+Node pruning, tier T100k & 9 merged meshes & idea \idearef{100} network, two retry tests & GPU, timed & ratio 0.9688 (CI upper 0.9722); PASS; A/A 0.9997-0.9999 \\
+Node pruning, tier T250k & 9 merged meshes & idea \idearef{100} network, two retry tests & GPU, timed & ratio 0.9007 (CI upper 0.9035); PASS \\
+Node pruning, tier T500k & 9 merged meshes & idea \idearef{100} network, two retry tests & GPU, timed & ratio 0.8196 (CI upper 0.8305); PASS \\
 \bottomrule
 \end{tabularx}
-\caption{\texttt{135\_occlusion\_node\_pruning\_far\_usable} against its baselines.}
 \end{table}
 
 \subsection*{Limits and disclaimer}
 \begin{itemize}[nosep]
-  \item The far-view test did not fire. Idea 100 seed 1337 on T100k\_1 was kept again (tau 2.59e-06), so the family stayed blocked (item 55).
-  \item The held-out far cap views were still not part of the choice, which idea 136 then added.
-  \item The run was stopped once by the owner for high temperature and restarted from the start (item 54).
+  \item The far-view test did not fire. Idea \idearef{100} seed 1337 on T100k\_1 was kept again (tau 2.59e-06), so the family stayed blocked (item 55).
+  \item The held-out far cap views were still not part of the choice, which idea \idearef{136} then added.
+  \item I stopped the run once for high temperature and restarted it from the start (item 54).
 \end{itemize}
 
 \subsection*{Cost}

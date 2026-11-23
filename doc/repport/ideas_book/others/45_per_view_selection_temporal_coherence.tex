@@ -1,7 +1,8 @@
 \ideaheader{\detokenize{45_per_view_selection_temporal_coherence}}{Idea 45: Per-view selection with temporal coherence}{\verdictFail\ (stopped at the pre-check)}{gradient}{mix}{CPU}{speed}{Penalize structure switches between frames to cut flicker and rebuild cost.}
 
 \subsection*{Mechanism}
-Runs idea 46's selector along scripted camera paths, and penalizes switching structures between consecutive frames. An online hysteresis policy is compared with an offline dynamic-programming schedule that serves as the bound.
+Runs idea \idearef{46}'s selector along scripted camera paths, and penalizes switching structures between consecutive frames. An online hysteresis policy is compared with an offline dynamic-programming schedule that serves as the bound.
+\Cref{fig:o45-1} shows the run-time path.
 \begin{figure}[H]\centering
 \begin{tikzpicture}[node distance=4mm and 5mm]
   \node[nosp/data, text width=2.7cm] (n0) {camera path, frame by frame};
@@ -12,19 +13,21 @@ Runs idea 46's selector along scripted camera paths, and penalizes switching str
   \draw[nosp/arrow] (n1) -- (n2);
   \draw[nosp/arrow] (n2) -- (n3);
 \end{tikzpicture}
-\caption{Mechanism of \texttt{45\_per\_view\_selection\_temporal\_coherence} at run time (schematic).}
+\caption{Mechanism of \texttt{45\_per\_view\_selection\_temporal\_coherence} at run time (schematic).}\label{fig:o45-1}
 \end{figure}
 
 \subsection*{Visual}
+\Cref{fig:o45-2} shows the repository picture.
 \begin{figure}[H]\centering
 \includegraphics[width=.6\linewidth,height=5cm,keepaspectratio]{doc/repport/diagrams/45_per_view_selection_temporal_coherence.png}
-\caption{Existing picture from the repository (doc/repport/diagrams).}
+\caption{Existing picture from the repository (doc/repport/diagrams).}\label{fig:o45-2}
 \end{figure}
 
 \subsection*{Model}
-Uses idea 46's selector. The run stopped at the pre-check, before the hysteresis policy or any new model was built. No model is trained here.
+Uses idea \idearef{46}'s selector. The run stopped at the pre-check, before the hysteresis policy or any new model was built. No model is trained here.
 
 \subsection*{Test gate}
+\Cref{fig:o45-3} shows the gate.
 \begin{figure}[H]\centering
 \begin{tikzpicture}[node distance=4mm and 5mm]
   \node[nosp/data, text width=2.6cm] (arm) {raw selector, hysteresis policy, offline schedule};
@@ -35,19 +38,20 @@ Uses idea 46's selector. The run stopped at the pre-check, before the hysteresis
   \draw[nosp/arrow] (gate) -- (fail) node[midway, below, font=\scriptsize] {no};
   \draw[nosp/arrow, dashed] (gate) -- (next) node[midway, above, font=\scriptsize] {yes};
 \end{tikzpicture}
-\caption{Gate of \texttt{45\_per\_view\_selection\_temporal\_coherence} (schematic).}
+\caption{Gate of \texttt{45\_per\_view\_selection\_temporal\_coherence} (schematic).}\label{fig:o45-3}
 \end{figure}
 Pre-check: if the raw selector switches on fewer than 5 \% of frames, the flow ends FAIL 'nothing to learn'. The gate then asks, for every path, that hysteresis switches at most 0.5 times as often as the raw selector, at a trace cost of at most 1.005 of the raw selector.
 
 \subsection*{Results against the baselines}
+\Cref{tab:o45-4} lists the results against the baselines.
 \begin{table}[H]\centering\small
+\caption{Results against the baselines (numbers from the verdict file unless marked otherwise).}\label{tab:o45-4}
 \begin{tabularx}{\linewidth}{@{}p{3.1cm}p{2.6cm}p{2.9cm}p{2.5cm}X@{}}\toprule
 \textbf{Arm} & \textbf{Scope} & \textbf{Training} & \textbf{Inference} & \textbf{Result} \\\midrule
-Raw selector switch rate, all paths & held-out frames (orbit) & idea 46 selector & ONNX, CPU & 0.245 \% of frames (need 5 \%): stopped \\
-Great circle path & held-out frames & idea 46 selector & ONNX, CPU & 0.49 \% of frames \\
-Front arc and revisit paths & held-out frames & idea 46 selector & ONNX, CPU & 0.16 \% of frames each \\
+Raw selector switch rate, all paths & held-out frames (orbit) & idea \idearef{46} selector & ONNX \citep{onnxruntime}, CPU & 0.245 \% of frames (need 5 \%): stopped \\
+Great circle path & held-out frames & idea \idearef{46} selector & ONNX, CPU & 0.49 \% of frames \\
+Front arc and revisit paths & held-out frames & idea \idearef{46} selector & ONNX, CPU & 0.16 \% of frames each \\
 \bottomrule\end{tabularx}
-\caption{Results against the baselines (numbers from the verdict file unless marked otherwise).}
 \end{table}
 
 \subsection*{Limits and disclaimer}

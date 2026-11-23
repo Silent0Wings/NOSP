@@ -2,6 +2,7 @@
 
 \subsection*{Mechanism}
 A camera ball is a set of camera positions. For each ball the idea prebuilds a tree that leaves out triangle groups no camera in that ball can see. While the camera stays in its ball, the same tree is used; when it leaves, the tree of the new ball is swapped in. An exact back-face test removes what it can prove hidden, and a network proposes more groups to remove.
+\Cref{fig:o79-1} shows the idea at run time.
 \begin{figure}[H]\centering
 \begin{tikzpicture}[node distance=6mm and 9mm]
   \node[nosp/data] (cam) {camera position};
@@ -10,7 +11,7 @@ A camera ball is a set of camera positions. For each ball the idea prebuilds a t
   \node[nosp/gpu, right=of tree] (ray) {trace rays};
   \draw[nosp/arrow] (cam) -- (ball); \draw[nosp/arrow] (ball) -- (tree); \draw[nosp/arrow] (tree) -- (ray);
 \end{tikzpicture}
-\caption{Schematic: the run-time path of idea 79 (planned, not measured in the full run).}
+\caption{Schematic: the run-time path of idea \idearef{79} (planned, not measured in the full run).}\label{fig:o79-1}
 \end{figure}
 
 \subsection*{Visual}
@@ -20,6 +21,7 @@ No picture of this idea exists in \texttt{doc/repport/diagrams/}. The schematic 
 A network with 3 blocks of 128 hidden units, 3000 training steps, batch 4096, learning rate 0.001, weight decay $10^{-5}$ (\texttt{configs/buckets.json}, field \texttt{train}). The network was set up but never trained: the full run stopped at the \texttt{prepare} stage, before any label or training stage. Training device: \notrecorded.
 
 \subsection*{Test gate}
+\Cref{fig:o79-2} shows the gate.
 \begin{figure}[H]\centering
 \begin{tikzpicture}[node distance=6mm and 8mm]
   \node[nosp/data] (m) {9 meshes prepared};
@@ -28,27 +30,28 @@ A network with 3 blocks of 128 hidden units, 3000 training steps, batch 4096, le
   \node[nosp/fail, right=of g] (v) {INCOMPLETE};
   \draw[nosp/arrow] (m) -- (c); \draw[nosp/arrow] (c) -- (g); \draw[nosp/arrow] (g) -- (v);
 \end{tikzpicture}
-\caption{Idea 79: the full run stopped at the mesh count.}
+\caption{Idea 79: the full run stopped at the mesh count.}\label{fig:o79-2}
 \end{figure}
-Gate, abridged from \texttt{verdict.json}: for every gated mesh, at least 5 gated meshes, the worst of 3 seeds: the network arm's pooled cost on far shells 2, 4 and 8 is below the default SAH tree (CI upper end below 1), below plain bvh-index, below the better fixed plane and below exact back-face culling, and at most 10 \% of hit rays land on a removed triangle.
+Gate, abridged from \texttt{verdict.json}: for every gated mesh, at least 5 gated meshes, the worst of 3 seeds: the network arm's pooled cost on far shells 2, 4 and 8 is below the default SAH~\citep{goldsmith1987automatic,macdonald1990heuristics} tree (CI upper end below 1), below plain bvh-index, below the better fixed plane and below exact back-face culling, and at most 10 \% of hit rays land on a removed triangle.
 
 \subsection*{Results against the baselines}
+\Cref{tab:o79-3} lists the arms and their results.
 \begin{table}[H]\centering\small
-\begin{tabular}{@{}lllll@{}}\toprule
+\caption{Idea 79 against its baselines. The full run never reached a measured arm.}\label{tab:o79-3}
+\begin{tabularx}{\linewidth}{@{}Q@{}}\toprule
 Arm & Meshes & Training & Inference & Result \\\midrule
 Network arm (back-face plus hidden groups) & 3 gated of 9 prepared & not reached & not reached & \notrecorded \\
 Default SAH tree & \notrecorded & none & none & \notrecorded \\
 Plain bvh-index & \notrecorded & none & none & \notrecorded \\
-\bottomrule\end{tabular}
-\caption{Idea 79 against its baselines. The full run never reached a measured arm.}
+\bottomrule\end{tabularx}
 \end{table}
 
 \subsection*{Limits and disclaimer}
 \begin{itemize}[nosep]
-  \item The full run stopped because only 3 of idea 72's 9 meshes were at least half closed (floor 5). Idea 89 reran the same recipe on more meshes and it FAILED.
+  \item The full run stopped because only 3 of idea \idearef{72}'s 9 meshes were at least half closed (floor 5). Idea \idearef{89} reran the same recipe on more meshes and it FAILED.
   \item The preflight load check failed (foreign CPU load 24.9 \%, limit 8 \%). The run went ahead anyway, recorded as \texttt{hardware\_run.PREFLIGHT\_FAILED}.
   \item The quick run passed, but a quick run is never a verdict. Its PASS in \texttt{verdict.json} says nothing about the idea.
-  \item The owner closed the idea on 2026-11-18 as superseded by idea 89. The verdict line above says so.
+  \item I closed the idea on 2026-11-18 as superseded by idea \idearef{89}. The verdict line above says so.
 \end{itemize}
 
 \subsection*{Cost}

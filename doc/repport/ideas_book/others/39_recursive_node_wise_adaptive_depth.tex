@@ -1,7 +1,8 @@
 \ideaheader{\detokenize{39_recursive_node_wise_adaptive_depth}}{Idea 39: Recursive node-wise with adaptive depth}{\verdictFail\ (stopped at the pre-check)}{predictors}{build rule}{CPU}{speed}{Idea 09 plus a learned stop decision at each node, under a node budget.}
 
 \subsection*{Mechanism}
-Idea 09's recursive predictor gets a learned stop decision at each node, under a node budget. Depth can then differ across the tree and across views, with the same total node count as a fixed-depth tree.
+Idea \idearef{09}'s recursive predictor gets a learned stop decision at each node, under a node budget. Depth can then differ across the tree and across views, with the same total node count as a fixed-depth tree.
+\Cref{fig:o39-1} shows the run-time flow.
 \begin{figure}[H]\centering
 \begin{tikzpicture}[node distance=4mm and 5mm]
   \node[nosp/data, text width=2.7cm] (n0) {node and remaining budget};
@@ -12,19 +13,21 @@ Idea 09's recursive predictor gets a learned stop decision at each node, under a
   \draw[nosp/arrow] (n1) -- (n2);
   \draw[nosp/arrow] (n2) -- (n3);
 \end{tikzpicture}
-\caption{Mechanism of \texttt{39\_recursive\_node\_wise\_adaptive\_depth} at run time (schematic).}
+\caption{Mechanism of \texttt{39\_recursive\_node\_wise\_adaptive\_depth} at run time (schematic).}\label{fig:o39-1}
 \end{figure}
 
 \subsection*{Visual}
+\Cref{fig:o39-2} shows the picture from the repository.
 \begin{figure}[H]\centering
 \includegraphics[width=.6\linewidth,height=5cm,keepaspectratio]{doc/repport/diagrams/39_recursive_node_wise_adaptive_depth.png}
-\caption{Existing picture from the repository (doc/repport/diagrams).}
+\caption{Existing picture from the repository (doc/repport/diagrams).}\label{fig:o39-2}
 \end{figure}
 
 \subsection*{Model}
 Planned, not trained. The pre-check stopped the run before any stop model was trained. No model is trained.
 
 \subsection*{Test gate}
+\Cref{fig:o39-3} shows the test gate.
 \begin{figure}[H]\centering
 \begin{tikzpicture}[node distance=4mm and 5mm]
   \node[nosp/data, text width=2.6cm] (arm) {oracle stop policy, fixed depth at equal node count};
@@ -35,19 +38,20 @@ Planned, not trained. The pre-check stopped the run before any stop model was tr
   \draw[nosp/arrow] (gate) -- (fail) node[midway, below, font=\scriptsize] {no};
   \draw[nosp/arrow, dashed] (gate) -- (next) node[midway, above, font=\scriptsize] {yes};
 \end{tikzpicture}
-\caption{Gate of \texttt{39\_recursive\_node\_wise\_adaptive\_depth} (schematic).}
+\caption{Gate of \texttt{39\_recursive\_node\_wise\_adaptive\_depth} (schematic).}\label{fig:o39-3}
 \end{figure}
 Pre-check: the oracle stop policy must gain at least 2 \% at a node cap of 15 on training views. The gate then asks, for every seed, that the adaptive-depth cost be at most 0.98 of the fixed-depth cost at equal total node count on held-out views.
 
 \subsection*{Results against the baselines}
+\Cref{tab:o39-4} lists the arms and their results.
 \begin{table}[H]\centering\small
-\begin{tabularx}{\linewidth}{@{}p{3.1cm}p{2.6cm}p{2.9cm}p{2.5cm}X@{}}\toprule
+\caption{Results against the baselines (numbers from the verdict file unless marked otherwise).}\label{tab:o39-4}
+\begin{tabularx}{\linewidth}{@{}Q@{}}\toprule
 \textbf{Arm} & \textbf{Scope} & \textbf{Training} & \textbf{Inference} & \textbf{Result} \\\midrule
-Oracle stop policy, cap 7 & training views & none & none & 0.38 \% gain \\
-Oracle stop policy, cap 15 & training views & none & none & 0.566 \% gain (need 2 \%): stopped \\
+Oracle stop policy, cap 7 & train\-ing views & none & none & 0.38 \% gain \\
+Oracle stop policy, cap 15 & train\-ing views & none & none & 0.566 \% gain (need 2 \%): stopped \\
 Adaptive depth (learned stop) & held-out views & not trained & not run & not reached \\
 \bottomrule\end{tabularx}
-\caption{Results against the baselines (numbers from the verdict file unless marked otherwise).}
 \end{table}
 
 \subsection*{Limits and disclaimer}

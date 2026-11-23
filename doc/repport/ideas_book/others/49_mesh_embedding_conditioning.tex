@@ -1,7 +1,8 @@
 \ideaheader{\detokenize{49_mesh_embedding_conditioning}}{Idea 49: Mesh embedding conditioning}{\verdictFail}{predictors}{inference}{CPU}{quality}{Add a mesh descriptor to the recursive model, under leave-one-mesh-out.}
 
 \subsection*{Mechanism}
-Adds a small mesh descriptor to idea 09's recursive node model. The descriptor enters the first layer only, once per step, and each held-out mesh is never seen in training (leave-one-mesh-out, idea 50).
+Adds a small mesh descriptor to idea \idearef{09}'s recursive node model. The descriptor enters the first layer only, once per step, and each held-out mesh is never seen in training (leave-one-mesh-out, idea \idearef{50}).
+\Cref{fig:o49-1} shows the idea at run time.
 \begin{figure}[H]\centering
 \begin{tikzpicture}[node distance=4mm and 5mm]
   \node[nosp/data, text width=2.7cm] (n0) {node geometry and view};
@@ -12,17 +13,19 @@ Adds a small mesh descriptor to idea 09's recursive node model. The descriptor e
   \draw[nosp/arrow] (n1) -- (n2);
   \draw[nosp/arrow] (n2) -- (n3);
 \end{tikzpicture}
-\caption{Mechanism of \texttt{49\_mesh\_embedding\_conditioning} at run time (schematic).}
+\caption{Mechanism of \texttt{49\_mesh\_embedding\_conditioning} at run time (schematic).}\label{fig:o49-1}
 \end{figure}
 
 \subsection*{Visual}
+\Cref{fig:o49-2} shows the picture from the repository.
 \begin{figure}[H]\centering
 \includegraphics[width=.6\linewidth,height=5cm,keepaspectratio]{doc/repport/diagrams/49_mesh_embedding_conditioning.png}
-\caption{Existing picture from the repository (doc/repport/diagrams).}
+\caption{Existing picture from the repository (doc/repport/diagrams).}\label{fig:o49-2}
 \end{figure}
 
 \subsection*{Model}
-Idea 09's recursive model plus a descriptor input. The descriptor weights start at zero, so the arm starts from the no-descriptor weights. The recipe is idea 50's: 60 epochs per fold, five meshes. Training time: \notrecorded.
+Idea \idearef{09}'s recursive model plus a descriptor input. The descriptor weights start at zero, so the arm starts from the no-descriptor weights. The recipe is idea \idearef{50}'s: 60 epochs per fold, five meshes. Training time: \notrecorded.
+\Cref{fig:o49-3} sketches the model path.
 \begin{figure}[H]\centering
 \begin{tikzpicture}[node distance=4mm and 5mm]
   \node[nosp/data, text width=2.7cm] (n0) {training views};
@@ -33,10 +36,11 @@ Idea 09's recursive model plus a descriptor input. The descriptor weights start 
   \draw[nosp/arrow] (n1) -- (n2);
   \draw[nosp/arrow] (n2) -- (n3);
 \end{tikzpicture}
-\caption{Training of \texttt{49\_mesh\_embedding\_conditioning} (schematic).}
+\caption{Training of \texttt{49\_mesh\_embedding\_conditioning} (schematic).}\label{fig:o49-3}
 \end{figure}
 
 \subsection*{Test gate}
+\Cref{fig:o49-4} shows the test gate.
 \begin{figure}[H]\centering
 \begin{tikzpicture}[node distance=4mm and 5mm]
   \node[nosp/data, text width=2.6cm] (arm) {depth-2 heuristic, no-descriptor model, conditioned model};
@@ -49,24 +53,25 @@ Idea 09's recursive model plus a descriptor input. The descriptor weights start 
   \draw[nosp/arrow] (gate) -- (pass);
   \draw[nosp/arrow] (gate) -- (fail);
 \end{tikzpicture}
-\caption{Gate of \texttt{49\_mesh\_embedding\_conditioning} (schematic).}
+\caption{Gate of \texttt{49\_mesh\_embedding\_conditioning} (schematic).}\label{fig:o49-4}
 \end{figure}
 For every held-out mesh: the conditioned model divided by the depth-2 heuristic is below 1.0; and over all folds, the conditioned model divided by the no-descriptor model is at most 0.99.
 
 \subsection*{Results against the baselines}
+\Cref{tab:o49-5} lists the results against the baselines.
 \begin{table}[H]\centering\small
-\begin{tabularx}{\linewidth}{@{}p{3.1cm}p{2.6cm}p{2.9cm}p{2.5cm}X@{}}\toprule
+\caption{Results against the baselines (numbers from the verdict file unless marked otherwise).}\label{tab:o49-5}
+\begin{tabularx}{\linewidth}{@{}Q@{}}\toprule
 \textbf{Arm} & \textbf{Scope} & \textbf{Training} & \textbf{Inference} & \textbf{Result} \\\midrule
 Depth-2 heuristic & held-out mesh & none & none & baseline \\
-No descriptor (idea 09 recipe) & all folds & idea 09 recipe & ONNX, CPU & baseline for the all-folds test \\
-Conditioned, bunny held out & held-out mesh & descriptor added & ONNX, CPU & 1.42 of the heuristic (need below 1.0) \\
+No descriptor (idea \idearef{09} recipe) & all folds & idea \idearef{09} recipe & ONNX, CPU & baseline for the all-folds test \\
+Conditioned, bunny~\citep{turk1994zippered} held out & held-out mesh & descriptor added & ONNX, CPU & 1.42 of the heuristic (need below 1.0) \\
 Conditioned, all folds & all folds & descriptor added & ONNX, CPU & 1.24 of the no-descriptor model (need 0.99): fails 0 of 5 \\
 \bottomrule\end{tabularx}
-\caption{Results against the baselines (numbers from the verdict file unless marked otherwise).}
 \end{table}
 
 \subsection*{Limits and disclaimer}
-The conditioned model is worse than the no-descriptor model overall and worse than the heuristic on every held-out mesh checked. The held-out descriptors lay far outside the training range (largest z-score 14.2 on the bunny). Idea 17 had already failed with a descriptor on a root predictor.
+The conditioned model is worse than the no-descriptor model overall and worse than the heuristic on every held-out mesh checked. The held-out descriptors lay far outside the training range (largest z-score 14.2 on the bunny). Idea \idearef{17} had already failed with a descriptor on a root predictor.
 
 \subsection*{Cost}
 Time to run: \notrecorded. Time to train: \notrecorded. Wall-clock times are not in the verdict file.

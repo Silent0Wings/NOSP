@@ -2,6 +2,7 @@
 
 \subsection*{Mechanism}
 The network decides which tree nodes to keep for the camera. Exact back-face culling then runs on the kept groups. The new rule: after training, a network that decides nothing on its validation views is retrained with the next seed of a fixed list, at most 3 times, and logged.
+\Cref{fig:o134-1} shows the run-time path.
 \begin{figure}[H]\centering
 \begin{tikzpicture}[node distance=4mm and 5mm]
   \node[nosp/data, text width=2.9cm] (m0) {scene tree nodes};
@@ -12,10 +13,11 @@ The network decides which tree nodes to keep for the camera. Exact back-face cul
   \draw[nosp/arrow] (m1) -- (m2);
   \draw[nosp/arrow] (m2) -- (m3);
 \end{tikzpicture}
-\caption{\texttt{134\_occlusion\_node\_pruning\_usable} at run time (steps, not a measured timeline).}
+\caption{\texttt{134\_occlusion\_node\_pruning\_usable} at run time (steps, not a measured timeline).}\label{fig:o134-1}
 \end{figure}
 
 \subsection*{Visual}
+\Cref{fig:o134-2} contrasts the fixed rule with the learned rule.
 \begin{figure}[H]\centering
 \begin{tikzpicture}[node distance=4mm and 5mm]
   \node[nosp/data, text width=2.9cm] (s0) {camera pose};
@@ -24,25 +26,27 @@ The network decides which tree nodes to keep for the camera. Exact back-face cul
   \draw[nosp/arrow] (s0) -- (s1);
   \draw[nosp/arrow] (s1) -- (s2);
 \end{tikzpicture}
-\caption{Schematic: how \texttt{134\_occlusion\_node\_pruning\_usable} picks its answer. No picture of this idea exists in the repository.}
+\caption{Schematic: how \texttt{134\_occlusion\_node\_pruning\_usable} picks its answer. No picture of this idea exists in the repository.}\label{fig:o134-2}
 \end{figure}
 
 \subsection*{Model}
-Idea 100's network, architecture \notrecorded here (see idea 100). A seed that decides nothing is retrained with the next seed, at most 3 retries. Still degenerate means BLOCKED. Training runs on the GPU.
+Idea \idearef{100}'s network, architecture \notrecorded here (see idea \idearef{100}). A seed that decides nothing is retrained with the next seed, at most 3 retries. Still degenerate means BLOCKED. Training runs on the GPU.
+\Cref{fig:o134-3} shows the training path.
 \begin{figure}[H]\centering
 \begin{tikzpicture}[node distance=4mm and 5mm]
   \node[nosp/data, text width=2.9cm] (t0) {training poses};
-  \node[nosp/model, text width=2.9cm, right=of t0] (t1) {labels from idea 100 stages};
+  \node[nosp/model, text width=2.9cm, right=of t0] (t1) {labels from idea \idearef{100} stages};
   \node[nosp/gpu, text width=2.9cm, right=of t1] (t2) {train network (retry if it decides nothing)};
   \node[nosp/gpu, text width=2.9cm, right=of t2] (t3) {export and run on GPU};
   \draw[nosp/arrow] (t0) -- (t1);
   \draw[nosp/arrow] (t1) -- (t2);
   \draw[nosp/arrow] (t2) -- (t3);
 \end{tikzpicture}
-\caption{Training diagram of \texttt{134\_occlusion\_node\_pruning\_usable} (labels and steps as recorded).}
+\caption{Training diagram of \texttt{134\_occlusion\_node\_pruning\_usable} (labels and steps as recorded).}\label{fig:o134-3}
 \end{figure}
 
 \subsection*{Test gate}
+\Cref{fig:o134-4} shows the gate.
 \begin{figure}[H]\centering
 \begin{tikzpicture}[node distance=5mm and 5mm]
   \node[nosp/data, text width=2.9cm] (a) {exact back-face culling (baseline); node-pruning network (learned)};
@@ -53,30 +57,31 @@ Idea 100's network, architecture \notrecorded here (see idea 100). A seed that d
   \draw[nosp/arrow] (a) -- (r); \draw[nosp/arrow] (r) -- (c);
   \draw[nosp/arrow] (c) -- (p); \draw[nosp/arrow] (c) -- (f);
 \end{tikzpicture}
-\caption{\texttt{134\string_occlusion\string_node\string_pruning\string_usable} test gate, as recorded.}
+\caption{\texttt{134\string_occlusion\string_node\string_pruning\string_usable} test gate, as recorded.}\label{fig:o134-4}
 \end{figure}
-Gate as recorded (idea 100, unchanged): per tier, the median over meshes of the pruned mesh GPU time divided by exact back-face culling, below 1, with CI upper below 1; the A/A control within 0.25 \% of 1.
+Gate as recorded (idea \idearef{100}, unchanged): per tier, the median over meshes of the pruned mesh GPU time divided by exact back-face culling, below 1, with CI upper below 1; the A/A control within 0.25 \% of 1.
 
 \subsection*{Results against the baselines}
+\Cref{tab:o134-5} lists the results against the baselines.
 \begin{table}[H]\centering\small
-\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{3.3cm}>{\raggedright\arraybackslash}p{2.7cm}>{\raggedright\arraybackslash}p{2.6cm}>{\raggedright\arraybackslash}p{2.5cm}>{\raggedright\arraybackslash}X@{}}
+\caption{\texttt{134\_occlusion\_node\_pruning\_usable} against its baselines.}\label{tab:o134-5}
+\begin{tabularx}{\linewidth}{@{}Q@{}}
 \toprule
 Arm & Meshes & Training & Inference & Result \\
 \midrule
-Node pruning, tier T100k & 9 merged meshes & idea 100 network, retry rule & GPU, timed & ratio 0.9688 (CI upper 0.9723); about 3 \% faster; A/A 0.9997-0.9999; PASS \\
-Node pruning, tier T250k & 9 merged meshes & idea 100 network, retry rule & GPU, timed & ratio 0.9002 (CI upper 0.9032); about 10 \% faster; PASS \\
-Node pruning, tier T500k & 9 merged meshes & idea 100 network, retry rule & GPU, timed & ratio 0.8193 (CI upper 0.8301); about 18 \% faster; PASS \\
+Node pruning, tier T100k & 9 merged meshes & idea \idearef{100} network, retry rule & GPU, timed & ratio 0.9688 (CI upper 0.9723); about 3 \% faster; A/A 0.9997-0.9999; PASS \\
+Node pruning, tier T250k & 9 merged meshes & idea \idearef{100} network, retry rule & GPU, timed & ratio 0.9002 (CI upper 0.9032); about 10 \% faster; PASS \\
+Node pruning, tier T500k & 9 merged meshes & idea \idearef{100} network, retry rule & GPU, timed & ratio 0.8193 (CI upper 0.8301); about 18 \% faster; PASS \\
 \bottomrule
 \end{tabularx}
-\caption{\texttt{134\_occlusion\_node\_pruning\_usable} against its baselines.}
 \end{table}
 
 \subsection*{Limits and disclaimer}
 \begin{itemize}[nosep]
-  \item The rule never fired. Idea 100 seed 1337 on T100k\_1 kept every tree node (tau 2.59e-06), so the rule did not retrain it (item 51).
-  \item The test ran on the wrong views: the network decides on its own validation views, but the downstream guards test the held-out far cap views, where it keeps every node. Idea 136 added that held-out test.
-  \item The family stayed blocked: ideas 114, 115, 121 and 122 were blocked by the same network (items 43, 44).
-  \item Not graduated. Idea 136 is the version that retrained the seed (see its page).
+  \item The rule never fired. Idea \idearef{100} seed 1337 on T100k\_1 kept every tree node (tau 2.59e-06), so the rule did not retrain it (item 51).
+  \item The test ran on the wrong views: the network decides on its own validation views, but the downstream guards test the held-out far cap views, where it keeps every node. Idea \idearef{136} added that held-out test.
+  \item The family stayed blocked: ideas \idearef{114}, \idearef{115}, \idearef{121} and \idearef{122} were blocked by the same network (items 43, 44).
+  \item Not graduated. Idea \idearef{136} is the version that retrained the seed (see its page).
 \end{itemize}
 
 \subsection*{Cost}

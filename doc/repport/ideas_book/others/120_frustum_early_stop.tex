@@ -2,6 +2,7 @@
 
 \subsection*{Mechanism}
 A hierarchical frustum walk tests each node's box against the six planes. A node fully inside the view needs no test for its children. A network reads the camera and look direction and accepts such nodes before any test.
+\Cref{fig:o120-1} shows the idea at run time.
 \begin{figure}[H]\centering
 \begin{tikzpicture}[node distance=4mm and 5mm]
   \node[nosp/data, text width=2.5cm] (n0) {camera and look direction};
@@ -14,21 +15,23 @@ A hierarchical frustum walk tests each node's box against the six planes. A node
   \draw[nosp/arrow] (n2) -- (n3);
   \draw[nosp/arrow] (n3) -- (n4);
 \end{tikzpicture}
-\caption{Schematic: 120\_frustum\_early\_stop at run time.}
+\caption{Schematic: 120\_frustum\_early\_stop at run time.}\label{fig:o120-1}
 \end{figure}
 
 \subsection*{Visual}
 No picture of this idea exists in \texttt{doc/repport/diagrams/} or in \texttt{.ignore/benchmark\_results/}, so the sketch below is a schematic.
+\Cref{fig:o120-2} compares the fixed rule with the learned rule.
 \begin{figure}[H]\centering
 \begin{tikzpicture}[node distance=3mm]
   \node[nosp/box, text width=10cm] (b) {Fixed rule: box test on every reached node};
   \node[nosp/model, text width=10cm, below=of b] (a) {Learned rule: network accepts inside nodes with no test};
 \end{tikzpicture}
-\caption{Schematic: the fixed rule against the learned rule for this idea.}
+\caption{Schematic: the fixed rule against the learned rule for this idea.}\label{fig:o120-2}
 \end{figure}
 
 \subsection*{Model}
 An MLP with 3 x 128 hidden layers, 8 frustum features, one keep probability per node, three seeds, 400 training views per mesh (gate note, playground README). ONNX Runtime on the CPU, one thread, from Python per view, outside the gate.
+\Cref{fig:o120-3} shows the training path.
 \begin{figure}[H]\centering
 \begin{tikzpicture}[node distance=4mm and 5mm]
   \node[nosp/data, text width=2.5cm] (n0) {400 training views per mesh};
@@ -41,11 +44,12 @@ An MLP with 3 x 128 hidden layers, 8 frustum features, one keep probability per 
   \draw[nosp/arrow] (n2) -- (n3);
   \draw[nosp/arrow] (n3) -- (n4);
 \end{tikzpicture}
-\caption{Schematic: training and run-time path of 120\_frustum\_early\_stop.}
+\caption{Schematic: training and run-time path of 120\_frustum\_early\_stop.}\label{fig:o120-3}
 \end{figure}
 
 \subsection*{Test gate}
 Gate, as recorded: learned walk against the exact early stop, CPU time, on each size tier, with a pooled A/A control; each tier must pass.
+\Cref{fig:o120-4} shows the gate.
 \begin{figure}[H]\centering
 \begin{tikzpicture}[node distance=5mm and 6mm]
   \node[nosp/data, text width=3.3cm] (arms) {learned walk; exact early stop; hierarchical};
@@ -58,12 +62,14 @@ Gate, as recorded: learned walk against the exact early stop, CPU time, on each 
   \draw[nosp/arrow] (crit) -- (pass);
   \draw[nosp/arrow] (crit) -- (fail);
 \end{tikzpicture}
-\caption{Schematic: arms, runs, criterion and outcome of the gate of 120\_frustum\_early\_stop.}
+\caption{Schematic: arms, runs, criterion and outcome of the gate of 120\_frustum\_early\_stop.}\label{fig:o120-4}
 \end{figure}
 
 \subsection*{Results against the baselines}
+\Cref{tab:o120-5} lists the arms and their results.
 \begin{table}[H]\centering\small\raggedright
-\begin{tabular}{@{}p{3.1cm}p{2.3cm}p{2.7cm}p{3.1cm}p{5.2cm}@{}}
+\caption{120\_frustum\_early\_stop against its baselines, as recorded (ratio to the baseline; below 1 is faster).}\label{tab:o120-5}
+\begin{tabularx}{\linewidth}{@{}Q@{}}
 \toprule
 Arm & Meshes & Training & Inference & Result \\ \midrule
 Exact early stop (baseline) & 9 merged meshes & none & none & 1.000 (reference) \\
@@ -72,12 +78,11 @@ Learned walk & 9 merged meshes & MLP 3 x 128 & CPU, 0.048-0.178 ms per view (exa
 Distance rule (ablation) & 9 merged meshes & none & none & 1.01 x exact (T250k) \\
 Pooled A/A control & 9 merged meshes & none & none & 0.9998-1.0003; half-width 0.05-0.09 \% \\
 \bottomrule
-\end{tabular}
-\caption{120\_frustum\_early\_stop against its baselines, as recorded (ratio to the baseline; below 1 is faster).}
+\end{tabularx}
 \end{table}
 
 \subsection*{Limits and disclaimer}
-FAIL on 1 of 3 tiers. Nearly all of the gain is the exact early stop itself: the exact early stop alone is 0.22 to 0.32 of the hierarchical walk. With inference counted, the learned walk is 4.9 to 5.6 times the exact early stop (item 50). The net removes only 4.5 to 13 \% of box tests. The audit of 2026-11-17 found no room: inference is far above the whole walk, and the owner dropped it (owner\_decisions.md line 1111, failure-class table).
+FAIL on 1 of 3 tiers. Nearly all of the gain is the exact early stop itself: the exact early stop alone is 0.22 to 0.32 of the hierarchical walk. With inference counted, the learned walk is 4.9 to 5.6 times the exact early stop (item 50). The net removes only 4.5 to 13 \% of box tests. The audit of 2026-11-17 found no room: inference is far above the whole walk, and I dropped it (owner\_decisions.md line 1111, failure-class table).
 
 \subsection*{Cost}
 Inference: 0.048-0.178 ms per view, against 0.011 ms for the exact early stop (item 50). Run times: \notrecorded.

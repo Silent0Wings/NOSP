@@ -1,7 +1,8 @@
 \ideaheader{\detokenize{35_kmeans_bucket_gate}}{Idea 35: K-means bucket gate}{\verdictRest\ (INCOMPLETE, stopped at the inputs check; not a FAIL)}{path}{mix}{CPU}{speed}{k-means decides per bucket whether idea 34's Model D runs at all.}
 
 \subsection*{Mechanism}
-K-means on each bucket's own descriptor would decide, before any model runs, whether a bucket reuses the static tree, builds from stored parameters, or runs Model D. The flow needs idea 34's full outputs first.
+K-means on each bucket's own descriptor would decide, before any model runs, whether a bucket reuses the static tree, builds from stored parameters, or runs Model D. The flow needs idea \idearef{34}'s full outputs first.
+\Cref{fig:o35-1} shows the gate.
 \begin{figure}[H]\centering
 \begin{tikzpicture}[node distance=4mm and 5mm]
   \node[nosp/data, text width=2.7cm] (n0) {bucket descriptor (35 values)};
@@ -12,42 +13,45 @@ K-means on each bucket's own descriptor would decide, before any model runs, whe
   \draw[nosp/arrow] (n1) -- (n2);
   \draw[nosp/arrow] (n2) -- (n3);
 \end{tikzpicture}
-\caption{Mechanism of \texttt{35\_kmeans\_bucket\_gate} at run time (schematic).}
+\caption{Mechanism of \texttt{35\_kmeans\_bucket\_gate} at run time (schematic).}\label{fig:o35-1}
 \end{figure}
 
 \subsection*{Visual}
+\Cref{fig:o35-2} shows the picture from the repository.
 \begin{figure}[H]\centering
 \includegraphics[width=.6\linewidth,height=5cm,keepaspectratio]{doc/repport/diagrams/35_kmeans_bucket_gate.png}
-\caption{Existing picture from the repository (doc/repport/diagrams).}
+\caption{Existing picture from the repository (doc/repport/diagrams).}\label{fig:o35-2}
 \end{figure}
 
 \subsection*{Model}
-No model is trained. The k-means step is a clustering, and the Model D it would gate was never trained: idea 34 stopped at Gate 0 and wrote no ONNX file.
+No model is trained. The k-means step is a clustering, and the Model D it would gate was never trained: idea \idearef{34} stopped at Gate 0 and wrote no ONNX~\citep{onnxruntime} file.
 
 \subsection*{Test gate}
+\Cref{fig:o35-3} shows the gate.
 \begin{figure}[H]\centering
 \begin{tikzpicture}[node distance=4mm and 5mm]
   \node[nosp/data, text width=2.6cm] (arm) {E2 always run Model D, E0 static SAH};
-  \node[nosp/gate, right=of arm, text width=1.9cm] (gate) {inputs check: idea 34 model present?};
+  \node[nosp/gate, right=of arm, text width=1.9cm] (gate) {inputs check: idea \idearef{34} model present?};
   \node[nosp/fail, right=of gate, text width=2.6cm, yshift=-5mm] (fail) {no ONNX model};
   \node[nosp/box, dashed, right=of gate, text width=2.6cm, yshift=7mm] (next) {INCOMPLETE: stopped, nothing to gate};
   \draw[nosp/arrow] (arm) -- (gate);
   \draw[nosp/arrow] (gate) -- (fail) node[midway, below, font=\scriptsize] {no};
   \draw[nosp/arrow, dashed] (gate) -- (next) node[midway, above, font=\scriptsize] {yes};
 \end{tikzpicture}
-\caption{Gate of \texttt{35\_kmeans\_bucket\_gate} (schematic).}
+\caption{Gate of \texttt{35\_kmeans\_bucket\_gate} (schematic).}\label{fig:o35-3}
 \end{figure}
 PASS when, on S08 to S10, the k-means gate skips Model D on at least 30 \% of the 18 held-out buckets, its pooled ray cost is no more than 1 \% worse than always running Model D, and no held-out scene is worse than 1 \% on ray or culling cost.
 
 \subsection*{Results against the baselines}
+\Cref{tab:o35-4} lists the results against the baselines.
 \begin{table}[H]\centering\small
-\begin{tabularx}{\linewidth}{@{}p{3.1cm}p{2.6cm}p{2.9cm}p{2.5cm}X@{}}\toprule
+\caption{Results against the baselines (numbers from the verdict file unless marked otherwise).}\label{tab:o35-4}
+\begin{tabularx}{\linewidth}{@{}Q@{}}\toprule
 \textbf{Arm} & \textbf{Scope} & \textbf{Training} & \textbf{Inference} & \textbf{Result} \\\midrule
-E0 static SAH & S08 to S10 & none & none & not measured \\
+E0 static SAH~\citep{goldsmith1987automatic,macdonald1990heuristics} & S08 to S10 & none & none & not measured \\
 E2 always run Model D & S08 to S10 & not trained & not run & not measured \\
 G k-means gate & 18 held-out buckets & k-means only & not run & not measured: inputs check failed \\
 \bottomrule\end{tabularx}
-\caption{Results against the baselines (numbers from the verdict file unless marked otherwise).}
 \end{table}
 
 \subsection*{Limits and disclaimer}

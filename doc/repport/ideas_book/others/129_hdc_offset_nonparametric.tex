@@ -2,6 +2,7 @@
 
 \subsection*{Mechanism}
 The hdc split offset is predicted by one of three arms: a constant chosen on training views, a k-nearest-neighbour predictor, or boosted trees. Each runs under the cap-holdout gate.
+\Cref{fig:o129-1} shows the idea at run time.
 \begin{figure}[H]\centering
 \begin{tikzpicture}[node distance=4mm and 5mm]
   \node[nosp/data, text width=2.5cm] (n0) {camera features};
@@ -14,21 +15,23 @@ The hdc split offset is predicted by one of three arms: a constant chosen on tra
   \draw[nosp/arrow] (n2) -- (n3);
   \draw[nosp/arrow] (n3) -- (n4);
 \end{tikzpicture}
-\caption{Schematic: 129\_hdc\_offset\_nonparametric at run time.}
+\caption{Schematic: 129\_hdc\_offset\_nonparametric at run time.}\label{fig:o129-1}
 \end{figure}
 
 \subsection*{Visual}
 No picture of this idea exists in \texttt{doc/repport/diagrams/} or in \texttt{.ignore/benchmark\_results/}, so the sketch below is a schematic.
+\Cref{fig:o129-2} compares the fixed rule with the learned rule.
 \begin{figure}[H]\centering
 \begin{tikzpicture}[node distance=3mm]
-  \node[nosp/box, text width=10cm] (b) {Fixed rule: ResMLP offset from idea 21};
+  \node[nosp/box, text width=10cm] (b) {Fixed rule: ResMLP offset from idea \idearef{21}};
   \node[nosp/model, text width=10cm, below=of b] (a) {Learned rule: constant, kNN or boosted-tree offset};
 \end{tikzpicture}
-\caption{Schematic: the fixed rule against the learned rule for this idea.}
+\caption{Schematic: the fixed rule against the learned rule for this idea.}\label{fig:o129-2}
 \end{figure}
 
 \subsection*{Model}
 Three arms: a train-chosen constant, k-nearest-neighbour with k = 1, and boosted trees (numpy booster). Training size and device: \notrecorded.
+\Cref{fig:o129-3} shows the training path.
 \begin{figure}[H]\centering
 \begin{tikzpicture}[node distance=4mm and 5mm]
   \node[nosp/data, text width=2.5cm] (n0) {training views};
@@ -41,11 +44,12 @@ Three arms: a train-chosen constant, k-nearest-neighbour with k = 1, and boosted
   \draw[nosp/arrow] (n2) -- (n3);
   \draw[nosp/arrow] (n3) -- (n4);
 \end{tikzpicture}
-\caption{Schematic: training and run-time path of 129\_hdc\_offset\_nonparametric.}
+\caption{Schematic: training and run-time path of 129\_hdc\_offset\_nonparametric.}\label{fig:o129-3}
 \end{figure}
 
 \subsection*{Test gate}
 Gate, as recorded: each arm must satisfy interleaved pass for all seeds at least 1 and a cap holdout eta minimum over seeds above 0.514; the constant is the reported ablation.
+\Cref{fig:o129-4} shows the gate.
 \begin{figure}[H]\centering
 \begin{tikzpicture}[node distance=5mm and 6mm]
   \node[nosp/data, text width=3.3cm] (arms) {constant; kNN; boosted trees};
@@ -58,12 +62,14 @@ Gate, as recorded: each arm must satisfy interleaved pass for all seeds at least
   \draw[nosp/arrow] (crit) -- (pass);
   \draw[nosp/arrow] (crit) -- (fail);
 \end{tikzpicture}
-\caption{Schematic: arms, runs, criterion and outcome of the gate of 129\_hdc\_offset\_nonparametric.}
+\caption{Schematic: arms, runs, criterion and outcome of the gate of 129\_hdc\_offset\_nonparametric.}\label{fig:o129-4}
 \end{figure}
 
 \subsection*{Results against the baselines}
+\Cref{tab:o129-5} lists the arms and their results.
 \begin{table}[H]\centering\small\raggedright
-\begin{tabular}{@{}p{3.1cm}p{2.3cm}p{2.7cm}p{3.1cm}p{5.2cm}@{}}
+\caption{129\_hdc\_offset\_nonparametric against its baselines, as recorded (ratio to the baseline; below 1 is faster).}\label{tab:o129-5}
+\begin{tabularx}{\linewidth}{@{}Q@{}}
 \toprule
 Arm & Meshes & Training & Inference & Result \\ \midrule
 Train-chosen constant (ablation) & 8 seeds & none & none & cap eta -0.4136; interleaved pass 0 \\
@@ -71,12 +77,11 @@ k-nearest neighbour & 8 seeds & neighbours, k = 1 & CPU & cap eta 0.4148; interl
 Boosted trees & 8 seeds & numpy booster & CPU & cap eta nan; interleaved pass 0 \\
 Gate threshold & 8 seeds & none & none & cap eta above 0.514; interleaved pass at least 1 \\
 \bottomrule
-\end{tabular}
-\caption{129\_hdc\_offset\_nonparametric against its baselines, as recorded (ratio to the baseline; below 1 is faster).}
+\end{tabularx}
 \end{table}
 
 \subsection*{Limits and disclaimer}
-FAIL 0/2. Audit (item 130): the k-NN arm is short on the cap test (0.415 against 0.514); the tree arm predicts unusable offsets on 253 of 900 views; the eight seeds are one measurement repeated. Idea 156 found at most 0.34 \% to gain in time (catalog gate note). The owner rested the whole family on 2026-11-18 (item 138), so the family is AT REST.
+FAIL 0/2. Audit (item 130): the k-NN arm is short on the cap test (0.415 against 0.514); the tree arm predicts unusable offsets on 253 of 900 views; the eight seeds are one measurement repeated. Idea \idearef{156} found at most 0.34 \% to gain in time (catalog gate note). I rested the whole family on 2026-11-18 (item 138), so the family is AT REST.
 
 \subsection*{Cost}
 Run times: \notrecorded.

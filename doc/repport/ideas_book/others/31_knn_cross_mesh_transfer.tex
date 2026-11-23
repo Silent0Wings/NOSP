@@ -2,28 +2,31 @@
 
 \subsection*{Mechanism}
 A two-level lookup. First the training meshes with the nearest 24-value shape descriptor are chosen. Then, inside those meshes, the nearest labelled poses give a winning plane bin. The bin is borrowed in normalized mesh coordinates and its cost is measured on the new mesh. No network is involved.
+\Cref{fig:o31-1} shows the run-time flow.
 \begin{figure}[H]\centering
 \begin{tikzpicture}[node distance=6mm and 9mm]
-  \node[nosp/data] (in) {new mesh and pose};
-  \node[nosp/cpu, right=of in] (m) {nearest training meshes};
-  \node[nosp/cpu, right=of m] (p) {nearest poses, borrow plane bin};
-  \node[nosp/box, right=of p] (out) {measured cost on new mesh};
+  \node[nosp/data] (in) {new mesh\\and pose};
+  \node[nosp/cpu, right=of in] (m) {nearest training\\meshes};
+  \node[nosp/cpu, right=of m] (p) {nearest poses,\\borrow plane bin};
+  \node[nosp/box, right=of p] (out) {measured cost\\on new mesh};
   \draw[nosp/arrow] (in) -- (m); \draw[nosp/arrow] (m) -- (p); \draw[nosp/arrow] (p) -- (out);
 \end{tikzpicture}
-\caption{31 at run time.}
+\caption{31 at run time.}\label{fig:o31-1}
 \end{figure}
 
 \subsection*{Visual}
+\Cref{fig:o31-2} shows the picture from the repository.
 \begin{figure}[H]\centering
 \includegraphics[width=.42\linewidth]{doc/repport/diagrams/31_knn_cross_mesh_transfer.png}
-\caption{Picture from the repository: idea 31 (kNN cross-mesh transfer).}
+\caption{Picture from the repository: idea \idearef{31} (kNN cross-mesh transfer).}\label{fig:o31-2}
 \end{figure}
 
 \subsection*{Model}
-No model is trained. The lookup uses labelled poses from five meshes (the same five as idea 17), with 80 held-out views per mesh and 32 rays. A few-shot arm adds 8, 16 or 32 measured views of the held-out mesh.
+No model is trained. The lookup uses labelled poses from five meshes (the same five as idea \idearef{17}), with 80 held-out views per mesh and 32 rays. A few-shot arm adds 8, 16 or 32 measured views of the held-out mesh.
 
 \subsection*{Test gate}
-Zero-shot transfer: for every held-out mesh of the five leave-one-out folds, pooled eta must be at least 0.20 and the cost ratio at most 1.05 (the same thresholds as idea 17, applied per fold).
+Zero-shot transfer: for every held-out mesh of the five leave-one-out folds, pooled eta must be at least 0.20 and the cost ratio at most 1.05 (the same thresholds as idea \idearef{17}, applied per fold).
+\Cref{fig:o31-3} shows the test gate.
 \begin{figure}[H]\centering
 \begin{tikzpicture}[node distance=5mm and 7mm]
   \node[nosp/data] (a) {5 held-out meshes};
@@ -32,23 +35,24 @@ Zero-shot transfer: for every held-out mesh of the five leave-one-out folds, poo
   \node[nosp/fail, right=of c] (d) {FAIL 0 of 5};
   \draw[nosp/arrow] (a) -- (b); \draw[nosp/arrow] (b) -- (c); \draw[nosp/arrow] (c) -- (d);
 \end{tikzpicture}
-\caption{31 gate.}
+\caption{31 gate.}\label{fig:o31-3}
 \end{figure}
 Gate, as recorded: pooled eta at least 0.20 and cost ratio at most 1.05 for every held-out mesh. Result: 0 of 5.
 
 \subsection*{Results against the baselines}
+\Cref{tab:o31-4} lists the arms and their results.
 \begin{table}[H]\centering\small
-\begin{tabularx}{\linewidth}{@{}p{3.6cm}p{2.6cm}p{2.4cm}p{2.4cm}X@{}}\toprule
+\caption{31 against its baselines (full run, 2026-11-05).}\label{tab:o31-4}
+\begin{tabularx}{\linewidth}{@{}Q@{}}\toprule
 Arm & Meshes & Training & Inference & Result \\\midrule
 Zero-shot, mean over folds & 5 meshes, 80 views each & none (lookup) & none & pooled eta $-36.14$; cost ratio 1.74 \\
 Few-shot, 16 measured views & 5 meshes & none (lookup) & none & pooled eta $-26.09$ \\
 Dragon sanity check (not gated) & dragon res 1 & none & none & reported only \\\bottomrule
 \end{tabularx}
-\caption{31 against its baselines (full run, 2026-11-05).}
 \end{table}
 
 \subsection*{Limits and disclaimer}
-Five meshes are too few to choose a similar mesh reliably, and the README expected a FAIL. Borrowed planes are worse than SAH on most held-out views (84 \% of views regress on average). The strict gate was kept on purpose, so that it stays comparable with idea 17.
+Five meshes are too few to choose a similar mesh reliably, and the README expected a FAIL. Borrowed planes are worse than SAH \citep{goldsmith1987automatic,macdonald1990heuristics} on most held-out views (84 \% of views regress on average). The strict gate was kept on purpose, so that it stays comparable with idea \idearef{17}.
 
 \subsection*{Cost}
 Run time: \notrecorded. Training: none.
@@ -57,5 +61,5 @@ Run time: \notrecorded. Training: none.
 \begin{itemize}[nosep]
   \src{playground/_output/31_knn_cross_mesh_transfer/full/verdict.json}{FAIL 0 of 5; zero-shot and few-shot means}
   \src{playground/_output/31_knn_cross_mesh_transfer/quick/verdict.json}{quick FAIL 0 of 5 (smoke only)}
-  \src{playground/31_knn_cross_mesh_transfer/README.md}{owner decisions D1 to D5, gate text, expected FAIL}
+  \src{playground/31_knn_cross_mesh_transfer/README.md}{my decisions D1 to D5, gate text, expected FAIL}
 \end{itemize}

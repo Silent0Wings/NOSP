@@ -1,7 +1,8 @@
 \ideaheader{\detokenize{54_uncertainty_ensemble_vote}}{Idea 54: Uncertainty ensemble vote}{\verdictFail}{predictors}{mix}{CPU}{speed}{Small node-level ensembles vote on each split; disagreement calls an exact sweep.}
 
 \subsection*{Mechanism}
-Several small copies of idea 09's recursive model vote at each node: the majority axis, and the mean offset of the agreeing members. Where members disagree, the split comes from an exact candidate sweep over the node's triangles.
+Several small copies of idea \idearef{09}'s recursive model vote at each node: the majority axis, and the mean offset of the agreeing members. Where members disagree, the split comes from an exact candidate sweep over the node's triangles.
+\Cref{fig:o54-1} shows the run-time path.
 \begin{figure}[H]\centering
 \begin{tikzpicture}[node distance=4mm and 5mm]
   \node[nosp/data, text width=2.7cm] (n0) {node triangles};
@@ -12,17 +13,19 @@ Several small copies of idea 09's recursive model vote at each node: the majorit
   \draw[nosp/arrow] (n1) -- (n2);
   \draw[nosp/arrow] (n2) -- (n3);
 \end{tikzpicture}
-\caption{Mechanism of \texttt{54\_uncertainty\_ensemble\_vote} at run time (schematic).}
+\caption{Mechanism of \texttt{54\_uncertainty\_ensemble\_vote} at run time (schematic).}\label{fig:o54-1}
 \end{figure}
 
 \subsection*{Visual}
+\Cref{fig:o54-2} shows the repository picture.
 \begin{figure}[H]\centering
 \includegraphics[width=.6\linewidth,height=5cm,keepaspectratio]{doc/repport/diagrams/54_uncertainty_ensemble_vote.png}
-\caption{Existing picture from the repository (doc/repport/diagrams).}
+\caption{Existing picture from the repository (doc/repport/diagrams).}\label{fig:o54-2}
 \end{figure}
 
 \subsection*{Model}
-Small copies of idea 09's recursive model, nine member seeds and three ensembles (E1 to E3). The gate uses 40 held-out views (20 of idea 09's 60 held-out views calibrate the threshold). Training time: \notrecorded.
+Small copies of idea \idearef{09}'s recursive model, nine member seeds and three ensembles (E1 to E3). The gate uses 40 held-out views (20 of idea \idearef{09}'s 60 held-out views calibrate the threshold). Training time: \notrecorded.
+\Cref{fig:o54-3} shows the training path.
 \begin{figure}[H]\centering
 \begin{tikzpicture}[node distance=4mm and 5mm]
   \node[nosp/data, text width=2.7cm] (n0) {training views};
@@ -33,10 +36,11 @@ Small copies of idea 09's recursive model, nine member seeds and three ensembles
   \draw[nosp/arrow] (n1) -- (n2);
   \draw[nosp/arrow] (n2) -- (n3);
 \end{tikzpicture}
-\caption{Training of \texttt{54\_uncertainty\_ensemble\_vote} (schematic).}
+\caption{Training of \texttt{54\_uncertainty\_ensemble\_vote} (schematic).}\label{fig:o54-3}
 \end{figure}
 
 \subsection*{Test gate}
+\Cref{fig:o54-4} shows the gate.
 \begin{figure}[H]\centering
 \begin{tikzpicture}[node distance=4mm and 5mm]
   \node[nosp/data, text width=2.6cm] (arm) {mean member, depth-2 heuristic, vote and sweep};
@@ -49,26 +53,27 @@ Small copies of idea 09's recursive model, nine member seeds and three ensembles
   \draw[nosp/arrow] (gate) -- (pass);
   \draw[nosp/arrow] (gate) -- (fail);
 \end{tikzpicture}
-\caption{Gate of \texttt{54\_uncertainty\_ensemble\_vote} (schematic).}
+\caption{Gate of \texttt{54\_uncertainty\_ensemble\_vote} (schematic).}\label{fig:o54-4}
 \end{figure}
 For every ensemble: vote plus sweep, divided by the mean member cost on held-out views, is at most 0.99; vote plus sweep divided by the depth-2 heuristic is below 1.0; and the exact-sweep rate is at most 0.2 of nodes.
 
 \subsection*{Results against the baselines}
+\Cref{tab:o54-5} lists the results against the baselines.
 \begin{table}[H]\centering\small
+\caption{Results against the baselines (numbers from the verdict file unless marked otherwise).}\label{tab:o54-5}
 \begin{tabularx}{\linewidth}{@{}p{3.1cm}p{2.6cm}p{2.9cm}p{2.5cm}X@{}}\toprule
 \textbf{Arm} & \textbf{Scope} & \textbf{Training} & \textbf{Inference} & \textbf{Result} \\\midrule
-Mean member model & held-out, 40 views & idea 09 copies & ONNX, CPU & baseline \\
+Mean member model & held-out, 40 views & idea \idearef{09} copies & ONNX \citep{onnxruntime}, CPU & baseline \\
 Vote plus sweep, E1 / E2 / E3 & held-out, 40 views & 9 members & ONNX, CPU & 0.9929, 0.9908 and 0.9969 of members (need 0.99): fails 3 of 3 \\
 Vote plus sweep against heuristic & held-out, 40 views & 9 members & ONNX, CPU & 0.987, 0.988 and 0.994 (need below 1.0): passes \\
 \bottomrule\end{tabularx}
-\caption{Results against the baselines (numbers from the verdict file unless marked otherwise).}
 \end{table}
 
 \subsection*{Limits and disclaimer}
-The ensembles miss the 0.99 member bar, and E2 by only 0.0008. The heuristic ratio and the sweep rate pass. Inference is over budget: the plan records idea 09's p99 at 1080 us, and three members multiply it unless batched (README). The fail class is not recorded.
+The ensembles miss the 0.99 member bar, and E2 by only 0.0008. The heuristic ratio and the sweep rate pass. Inference is over budget: the plan records idea \idearef{09}'s p99 at 1080 us, and three members multiply it unless batched (README). The fail class is not recorded.
 
 \subsection*{Cost}
-Idea 09's p99 is 1080 us at the last full run (README), before the three members. Time to run: \notrecorded.
+Idea \idearef{09}'s p99 is 1080 us at the last full run (README), before the three members. Time to run: \notrecorded.
 
 \subsection*{Sources}
 \begin{itemize}[nosep]

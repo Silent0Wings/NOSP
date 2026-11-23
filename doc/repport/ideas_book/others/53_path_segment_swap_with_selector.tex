@@ -1,7 +1,8 @@
 \ideaheader{\detokenize{53_path_segment_swap_with_selector}}{Idea 53: Path segment swap with selector}{\verdictFail\ (stopped at the pre-check)}{path}{caching}{CPU}{speed}{Idea 26's cached trees, with a per-view selector deciding when a swap pays off.}
 
 \subsection*{Mechanism}
-Pairs idea 26's cached path trees with a per-view selector. A swap happens only when the expected saving is larger than the swap's measured load cost. Both would be compared on the same paths, with trace and swap costs charged.
+Pairs idea \idearef{26}'s cached path trees with a per-view selector. A swap happens only when the expected saving is larger than the swap's measured load cost. Both would be compared on the same paths, with trace and swap costs charged.
+\Cref{fig:o53-1} shows the mechanism at run time.
 \begin{figure}[H]\centering
 \begin{tikzpicture}[node distance=4mm and 5mm]
   \node[nosp/data, text width=2.7cm] (n0) {camera path};
@@ -12,47 +13,50 @@ Pairs idea 26's cached path trees with a per-view selector. A swap happens only 
   \draw[nosp/arrow] (n1) -- (n2);
   \draw[nosp/arrow] (n2) -- (n3);
 \end{tikzpicture}
-\caption{Mechanism of \texttt{53\_path\_segment\_swap\_with\_selector} at run time (schematic).}
+\caption{Mechanism of \texttt{53\_path\_segment\_swap\_with\_selector} at run time (schematic).}\label{fig:o53-1}
 \end{figure}
 
 \subsection*{Visual}
+\Cref{fig:o53-2} shows the existing picture from the repository.
 \begin{figure}[H]\centering
 \includegraphics[width=.6\linewidth,height=5cm,keepaspectratio]{doc/repport/diagrams/53_path_segment_swap_with_selector.png}
-\caption{Existing picture from the repository (doc/repport/diagrams).}
+\caption{Existing picture from the repository (doc/repport/diagrams).}\label{fig:o53-2}
 \end{figure}
 
 \subsection*{Model}
-No model is trained. Idea 26's Model 5 exists as code but has never been trained in its flow, and the run stopped at the pre-check.
+No model is trained. Idea \idearef{26}'s Model 5 exists as code but has never been trained in its flow, and the run stopped at the pre-check.
 
 \subsection*{Test gate}
+\Cref{fig:o53-3} shows the gate.
 \begin{figure}[H]\centering
 \begin{tikzpicture}[node distance=4mm and 5mm]
-  \node[nosp/data, text width=2.6cm] (arm) {selector schedule, Model 5 (idea 26)};
-  \node[nosp/gate, right=of arm, text width=1.9cm] (gate) {pre-check: idea 26 Gate 1 passes?};
+  \node[nosp/data, text width=2.6cm] (arm) {selector schedule, Model 5 (idea \idearef{26})};
+  \node[nosp/gate, right=of arm, text width=1.9cm] (gate) {pre-check: idea \idearef{26} Gate 1 passes?};
   \node[nosp/fail, right=of gate, text width=2.6cm, yshift=-5mm] (fail) {FAIL at the pre-check};
   \node[nosp/box, dashed, right=of gate, text width=2.6cm, yshift=7mm] (next) {held-out gate (not reached)};
   \draw[nosp/arrow] (arm) -- (gate);
   \draw[nosp/arrow] (gate) -- (fail) node[midway, below, font=\scriptsize] {no};
   \draw[nosp/arrow, dashed] (gate) -- (next) node[midway, above, font=\scriptsize] {yes};
 \end{tikzpicture}
-\caption{Gate of \texttt{53\_path\_segment\_swap\_with\_selector} (schematic).}
+\caption{Gate of \texttt{53\_path\_segment\_swap\_with\_selector} (schematic).}\label{fig:o53-3}
 \end{figure}
-Pre-check: idea 26's Gate 1 must pass on the headline path. The gate then asks, for every regime and seed, that the selector's trace plus swap cost be at most 0.99 of Model 5's on held-out runs.
+Pre-check: idea \idearef{26}'s Gate 1 must pass on the headline path. The gate then asks, for every regime and seed, that the selector's trace plus swap cost be at most 0.99 of Model 5's on held-out runs.
 
 \subsection*{Results against the baselines}
+\Cref{tab:o53-4} lists the results against the baselines.
 \begin{table}[H]\centering\small
+\caption{Results against the baselines (numbers from the verdict file unless marked otherwise).}\label{tab:o53-4}
 \begin{tabularx}{\linewidth}{@{}p{3.1cm}p{2.6cm}p{2.9cm}p{2.5cm}X@{}}\toprule
 \textbf{Arm} & \textbf{Scope} & \textbf{Training} & \textbf{Inference} & \textbf{Result} \\\midrule
-Idea 26 Gate 1, cost setting lambda 0, regime 1 & paths & none & none & 1.7 \% better than the whole path \\
-Idea 26 Gate 1, cost setting lambda 0, regime 2 & paths & none & none & 0.9 \% better than the whole path \\
-Idea 26 Gate 1, cost setting lambda 0.25 & paths & none & none & 0.5 \% and 1.5 \% worse than the whole path \\
+Idea \idearef{26} Gate 1, cost setting lambda 0, regime 1 & paths & none & none & 1.7 \% better than the whole path \\
+Idea \idearef{26} Gate 1, cost setting lambda 0, regime 2 & paths & none & none & 0.9 \% better than the whole path \\
+Idea \idearef{26} Gate 1, cost setting lambda 0.25 & paths & none & none & 0.5 \% and 1.5 \% worse than the whole path \\
 Selector schedule, Model 5 & held-out runs & not trained & not run & not reached \\
 \bottomrule\end{tabularx}
-\caption{Results against the baselines (numbers from the verdict file unless marked otherwise).}
 \end{table}
 
 \subsection*{Limits and disclaimer}
-The README records that idea 26 does not pass at the headline setting, so there was no baseline to beat. The selector was never built. The pre-check failed for that reason alone; it says nothing about the selector idea itself.
+The README records that idea \idearef{26} does not pass at the headline setting, so there was no baseline to beat. The selector was never built. The pre-check failed for that reason alone; it says nothing about the selector idea itself.
 
 \subsection*{Cost}
 Only the pre-check ran, so no model was trained and no measured run was timed past it. Time to run: \notrecorded.

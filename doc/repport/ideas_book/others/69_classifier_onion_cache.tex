@@ -1,7 +1,8 @@
 \ideaheader{\detokenize{69_classifier_onion_cache}}{Idea 69: Classifier onion cache}{\verdictFail}{splits}{caching}{CPU}{speed (not shown)}{A cache of stored classifier picks answers held-out views when nearby stored views agree; the classifier runs otherwise.}
 
 \subsection*{Mechanism}
-Each held-out view finds its five nearest stored views. If all five picked the same plane and the farthest is close enough, the view reuses that plane (a hit). Otherwise idea 56's classifier picks a plane for it (a miss). The merged pick is then traced against SAH on the same rays.
+Each held-out view finds its five nearest stored views. If all five picked the same plane and the farthest is close enough, the view reuses that plane (a hit). Otherwise idea \idearef{56}'s classifier picks a plane for it (a miss). The merged pick is then traced against SAH~\citep{goldsmith1987automatic,macdonald1990heuristics} on the same rays.
+\Cref{fig:o69-1} shows the idea at run time.
 \begin{figure}[H]\centering
 \begin{tikzpicture}[node distance=7mm and 8mm]
   \node[nosp/data] (in) {held-out view};
@@ -15,17 +16,19 @@ Each held-out view finds its five nearest stored views. If all five picked the s
   \draw[nosp/arrow] (g) -- node[below, font=\scriptsize]{no} (miss);
   \draw[nosp/arrow] (hit) -- (out); \draw[nosp/arrow] (miss) -| (out);
 \end{tikzpicture}
-\caption{Idea 69 at run time: a hit reuses a stored pick, a miss runs the classifier.}
+\caption{Idea 69 at run time: a hit reuses a stored pick, a miss runs the classifier.}\label{fig:o69-1}
 \end{figure}
 
 \subsection*{Visual}
+\Cref{fig:o69-2} shows the picture from the repository.
 \begin{figure}[H]\centering
 \includegraphics[width=.7\linewidth]{doc/repport/diagrams/69_classifier_onion_cache.png}
-\caption{Repository diagram for idea 69.}
+\caption{Repository diagram for idea \idearef{69}.}\label{fig:o69-2}
 \end{figure}
 
 \subsection*{Model}
-The model is idea 51's classifier with idea 56's settings: one hidden layer of 40 units, 153 outputs (one per root-split cell), 8353 parameters (decisions, item 117). It is trained for 60 epochs on the training views only, for seeds 1337, 7 and 42. The device is \notrecorded.
+The model is idea \idearef{51}'s classifier with idea \idearef{56}'s settings: one hidden layer of 40 units, 153 outputs (one per root-split cell), 8353 parameters (decisions, item 117). It is trained for 60 epochs on the training views only, for seeds 1337, 7 and 42. The device is \notrecorded.
+\Cref{fig:o69-3} sketches the model path.
 \begin{figure}[H]\centering
 \begin{tikzpicture}[node distance=6mm and 9mm]
   \node[nosp/data] (d) {views: 1000 directions,\\6 distances};
@@ -34,13 +37,14 @@ The model is idea 51's classifier with idea 56's settings: one hidden layer of 4
   \node[nosp/cpu, right=of pk] (ca) {cache by pose};
   \draw[nosp/arrow] (d) -- (tr); \draw[nosp/arrow] (tr) -- (pk); \draw[nosp/arrow] (pk) -- (ca);
 \end{tikzpicture}
-\caption{Idea 69 training and cache build (schematic of its flow stages).}
+\caption{Idea 69 training and cache build (schematic of its flow stages).}\label{fig:o69-3}
 \end{figure}
 
 \subsection*{Test gate}
+\Cref{fig:o69-4} shows the test gate.
 \begin{figure}[H]\centering
-\begin{tikzpicture}[node distance=6mm and 9mm]
-  \node[nosp/data] (a) {bunny, dragon\_res4,\\dragon\_res3};
+\begin{tikzpicture}[node distance=6mm and 9mm, every node/.append style={text width=2.3cm}]
+  \node[nosp/data] (a) {bunny, drag\-on\_\allowbreak res4,\\drag\-on\_\allowbreak res3};
   \node[nosp/box, right=of a] (b) {cap\_holdout, worst of\\3 seeds};
   \node[nosp/box, right=of b] (c) {merged / SAH, pooled,\\95 \% CI upper};
   \node[nosp/gate, right=of c] (g) {ratio $<$ 1\\and CI $<$ 1?};
@@ -48,30 +52,31 @@ The model is idea 51's classifier with idea 56's settings: one hidden layer of 4
   \draw[nosp/arrow] (a) -- (b); \draw[nosp/arrow] (b) -- (c); \draw[nosp/arrow] (c) -- (g);
   \draw[nosp/arrow] (g) -- node[above, font=\scriptsize]{yes} (p);
 \end{tikzpicture}
-\caption{Idea 69 gate as the flow applied it. The owner's later review disputes the result (see Limits).}
+\caption{Idea 69 gate as the flow applied it. My later review disputes the result (see Limits).}\label{fig:o69-4}
 \end{figure}
-Gate (owner, round 11): for every mesh, taking the worst of 3 seeds, on the held-out unseen directions (cap\_holdout): pooled merged cost / pooled SAH cost $<$ 1, and the upper bound of its 95 \% bootstrap CI $<$ 1.
+Gate (my round 11 of decisions): for every mesh, taking the worst of 3 seeds, on the held-out unseen directions (cap\_holdout): pooled merged cost / pooled SAH cost $<$ 1, and the upper bound of its 95 \% bootstrap CI~\citep{efron1993bootstrap} $<$ 1.
 
 \subsection*{Results against the baselines}
+\Cref{tab:o69-5} lists the results against the baselines.
 \begin{table}[H]\centering\small
-\begin{tabular}{@{}lllll@{}}\toprule
+\caption{Idea 69 against SAH (= 1.00), cap\_holdout. Cache hit rate on the held-out views: 0 to 14 \%. Merged / classifier is 1.000 on every row.}\label{tab:o69-5}
+\begin{tabularx}{\linewidth}{@{}Q@{}}\toprule
 Arm & Meshes & Training & Inference & Result \\\midrule
-Merged (cache + classifier), worst seed & bunny & 3 seeds & classifier on a miss & 0.99773 (CI upper 0.99889) \\
+Merged (cache + classifier), worst seed & bunny~\citep{turk1994zippered} & 3 seeds & classifier on a miss & 0.99773 (CI upper 0.99889) \\
 Classifier alone, worst seed & bunny & 3 seeds & classifier on every view & 0.99773 \\
-Merged, worst seed & dragon\_res4 & 3 seeds & classifier on a miss & 0.97320 (CI upper 0.97623) \\
-Classifier alone, worst seed & dragon\_res4 & 3 seeds & classifier on every view & 0.97320 \\
-Merged, worst seed & dragon\_res3 & 3 seeds & classifier on a miss & 0.98930 (CI upper 0.99126) \\
-Classifier alone, worst seed & dragon\_res3 & 3 seeds & classifier on every view & 0.98934 \\
+Merged, worst seed & drag\-on\_\allowbreak res4 & 3 seeds & classifier on a miss & 0.97320 (CI upper 0.97623) \\
+Classifier alone, worst seed & drag\-on\_\allowbreak res4 & 3 seeds & classifier on every view & 0.97320 \\
+Merged, worst seed & drag\-on\_\allowbreak res3 & 3 seeds & classifier on a miss & 0.98930 (CI upper 0.99126) \\
+Classifier alone, worst seed & drag\-on\_\allowbreak res3 & 3 seeds & classifier on every view & 0.98934 \\
 Best constant plane & bunny / dragon\_res4 / dragon\_res3 & none & one array index & 0.99958 / 0.97618 / 0.98529 \\
-\bottomrule\end{tabular}
-\caption{Idea 69 against SAH (= 1.00), cap\_holdout. Cache hit rate on the held-out views: 0 to 14 \%. Merged / classifier is 1.000 on every row.}
+\bottomrule\end{tabularx}
 \end{table}
 
 \subsection*{Limits and disclaimer}
-\textbf{Verdict: FAIL, as the owner's later review records; the flow's own verdict is PASS 3/3.} The flow passed all three meshes under the round 11 gate. The owner's gate-v2 notes (decisions, items 68 and 69) list idea 69 as a robust FAIL with a ratio of 1.0135, but that number is idea 69's rule on curved\_torus (see idea 74's summary), a mesh outside idea 69's gate. Item 216 says the back-test could not read idea 69. The conflict is left open here; the idea is not graduated.
+\textbf{Verdict: FAIL, as my later review records; the flow's own verdict is PASS 3/3.} The flow passed all three meshes under the round 11 gate. My gate-v2 notes (decisions, items 68 and 69) list idea \idearef{69} as a robust FAIL with a ratio of 1.0135, but that number is idea \idearef{69}'s rule on curved\_torus (see idea \idearef{74}'s summary), a mesh outside idea \idearef{69}'s gate. Item 216 says the back-test could not read idea \idearef{69}. The conflict is left open here; the idea is not graduated.
 \begin{itemize}[nosep]
   \item The cache adds nothing: the hit rate is 0 to 14 \%, and merged / classifier is 1.000. The pass is the classifier's own result, as the todo entry says.
-  \item A fixed plane beats the classifier on dragon\_res3 (0.98529 against 0.98930). The gate has no fixed-plane check.
+  \item A fixed plane beats the classifier on drag\-on\_\allowbreak res3 (0.98529 against 0.98930). The gate has no fixed-plane check.
   \item d\_max is fitted on the classifier's own picks for training views, so the fit is in-sample for the classifier.
   \item Counted cost only. Lookup, memory and classifier inference are not charged. Three meshes, cap views only.
 \end{itemize}

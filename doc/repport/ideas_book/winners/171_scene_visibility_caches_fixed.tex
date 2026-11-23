@@ -6,6 +6,7 @@
 
 \paragraph{Ancestry.} Main line, from the root: 79 (view culled imposter buckets) $\to$ 87 (gpu draw culled buckets) $\to$ 92 (gpu draw batched) $\to$ 93 (pooled gpu draw) $\to$ 95 (occlusion mesh size tiers) $\to$ 166 (real scene harness) $\to$ 167 (scene visibility caches) $\to$ this idea. Parents (it merges several lines): 167 (scene visibility caches), \textbf{149} (gpu resident visibility, \textbf{winner}), 166 (real scene harness); the line above follows the first. \textit{(from \texttt{doc/ideas/lineage.json})}
 
+\Cref{fig:poster-171} summarises the idea at a glance.
 \winnerposter{id=171, title={scene visibility caches, fixed},
   baseline={frustum cull per object,draw kept objects},
   solution={camera in object frame,zone test and cell lookup,hit: stored list,miss: network on GPU,draw kept parts},
@@ -16,25 +17,26 @@
   goal={reuse stored answers so most objects skip the network},
   render=171, renderlabel={the app, scene of 40 objects, debug view: green objects answered from the cache, orange ones worked out fresh by the network; dots and cone: cached anchor eyes}}
 
-\starsummary{Idea 167 tried three per-mesh visibility caches in a scene of many objects, but its cull pass read another mesh's part table for every object, so its PASS is invalid.}{Rerun with the fault fixed: for each cache arm, make the whole frame faster than per-object frustum culling and than drawing everything, with every cache decision counted.}{Each object moves the camera into its own frame, then a host zone test and cell lookup decide if its stored list can be reused. On a miss, idea 149's network runs on the GPU inside the cull pass; the kept parts are drawn.}{All three cache arms beat per-object frustum culling and drawing everything (charts in the results), though the gain varies a lot between paths and some parts are wrongly hidden.}
+\starsummary{Idea 167 tried three per-mesh visibility caches in a scene of many objects, but its cull pass read another mesh's part table for every object, so its PASS is invalid.}{Rerun with the fault fixed: for each cache arm, make the whole frame faster than per-object frustum culling and than drawing everything, with every cache decision counted.}{Each object moves the camera into its own frame, then a host zone test and cell lookup decide if its stored list can be reused. On a miss, idea \idearef{149}'s network runs on the GPU inside the cull pass; the kept parts are drawn.}{All three cache arms beat per-object frustum culling and drawing everything (charts in the results), though the gain varies a lot between paths and some parts are wrongly hidden.}
 
 \begin{winnercard}
   \cardrow{Objective}{Whole frame time of the scene, every cache decision inside; lower is better.}
   \cardrow{Task}{Input: the camera pose and, per object, its mesh's stored answers and network. Output: the parts each object draws this frame.}
   \cardrow{Success criterion}{Per cache arm and size: median and 95 \% CI upper of the frame against per-object frustum culling and against draw everything both $<1$; A/A twin within 0.25 \% of 1, else INCOMPLETE.}
   \cardrow{Intended use}{A scene of many instanced objects seen on a walk-through camera path, on the RTX 3080 tested.}
-  \cardrow{Out of scope}{Moving or deforming objects; other GPUs; scene types other than the owner's scene (idea 166); retraining the networks.}
+  \cardrow{Out of scope}{Moving or deforming objects; other GPUs; scene types other than my scene (idea \idearef{166}); retraining the networks.}
   \cardrow{Baseline}{Per-object frustum culling (the strongest baseline) and draw everything; an A/A twin of the frustum arm.}
-  \cardrow{Comparison protocol}{10, 40 and 160 objects of 9 merged meshes; walk-through mix; seeds 1337, 2024, 7, worst seed; 95 \% bootstrap CI; one laptop, RTX 3080; hardware record VALID.}
-  \cardrow{Trained where}{Nothing is trained in 171. The networks are idea 149's (27 files: 9 meshes, 3 seeds), and idea 149's record says its training runs on the GPU (\texttt{gpu\_train.py}).}
+  \cardrow{Comparison protocol}{10, 40 and 160 objects of 9 merged meshes; walk-through mix; seeds 1337, 2024, 7, worst seed; 95 \% bootstrap CI\citep{efron1993bootstrap}; one laptop, RTX 3080; hardware record VALID.}
+  \cardrow{Trained where}{Nothing is trained in 171. The networks are idea \idearef{149}'s (27 files: 9 meshes, 3 seeds), and idea \idearef{149}'s record says its training runs on the GPU (\texttt{gpu\_train.py}).}
   \cardrow{Inferred where}{Idea 149's network runs on the GPU, in the per-object cull compute pass, on a cache miss only. No CPU inference, no ONNX Runtime. The zone test and cell lookup run on the host every frame; all of it is inside the gated frame time.}
-  \cardrow{Train--run mismatch}{None for 171 itself: it reads idea 149's networks as they are, with no retraining.}
+  \cardrow{Train--run mismatch}{None for 171 itself: it reads idea \idearef{149}'s networks as they are, with no retraining.}
   \cardrow{Ablation evidence}{All three cache arms (v3, v2, onion4) are reported side by side against both baselines. No other ablation recorded.}
   \cardrow{Reproduce}{\texttt{playground\textbackslash 171\_scene\_visibility\_caches\_fixed\textbackslash cpp\textbackslash build\_tool.bat}, then \texttt{playground\textbackslash run\_measured.bat playground\textbackslash 171\_scene\_visibility\_caches\_fixed} (full run); setup and all steps in \texttt{doc/ideas/RUNBOOK.md}.}
 \end{winnercard}
 
 \subsection*{Mechanism}
-Each object of the scene decides its visible parts with the camera moved into its own frame. Three cache arms are tested: v3 (idea 149's table by camera cell), v2 (idea 160's onion cache) and onion4 (idea 165's tuned onion). For each object, a host zone test and cell lookup decide whether the stored answer can be reused. On a miss, the mesh's network runs on the GPU inside the per-object cull pass, and the kept parts are drawn. Every host decision is counted in the frame time.
+Each object of the scene decides its visible parts with the camera moved into its own frame. Three cache arms are tested: v3 (idea \idearef{149}'s table by camera cell), v2 (idea \idearef{160}'s onion cache) and onion4 (idea \idearef{165}'s tuned onion). For each object, a host zone test and cell lookup decide whether the stored answer can be reused. On a miss, the mesh's network runs on the GPU inside the per-object cull pass, and the kept parts are drawn. Every host decision is counted in the frame time.
+\Cref{fig:w171-1} shows how it runs.
 \begin{figure}[H]\centering
 \begin{tikzpicture}[node distance=5mm and 7mm]
   \node[nosp/data, text width=2.4cm] (a) {camera in the object's frame};
@@ -45,10 +47,11 @@ Each object of the scene decides its visible parts with the camera moved into it
   \draw[nosp/arrow] (a) -- (b); \draw[nosp/arrow] (b) -- (c); \draw[nosp/arrow] (b) -- (d);
   \draw[nosp/arrow] (c) -- (e); \draw[nosp/arrow] (d.east) -- (e.south);
 \end{tikzpicture}
-\caption{171 at run time, for each object. The network runs only on a miss.}
+\caption{171 at run time, for each object. The network runs only on a miss.}\label{fig:w171-1}
 \end{figure}
 
 \subsection*{Visual}
+\Cref{fig:w171-2} sketches the idea.
 \begin{figure}[H]\centering
 \begin{tikzpicture}[scale=.8]
   \foreach \x/\y in {0/0,1.3/0,2.6/0,0/1.3,1.3/1.3,2.6/1.3}{
@@ -57,15 +60,16 @@ Each object of the scene decides its visible parts with the camera moved into it
   \draw[nosp/arrow] (4.2,1.2) -- (5.5,1.2);
   \node[nosp/box, anchor=west, text width=3.8cm] at (5.5,1.2) {each object has its own cache state; the network is shared and read only};
 \end{tikzpicture}
-\caption{Schematic: six objects of the scene, each with its own cache. The network data is shared.}
+\caption{Schematic: six objects of the scene, each with its own cache. The network data is shared.}\label{fig:w171-2}
 \end{figure}
 
 \subsection*{Model}
-No model is trained here. The networks are idea 149's, 27 files in all (9 meshes, seeds 1337, 2024 and 7), read as they are and pinned. Idea 149's configuration comes from its config file; the cache settings follow. v3 is idea 149's table by camera cell; v2 is idea 160's setting; onion4 is idea 165's tuned setting.
+No model is trained here. The networks are idea \idearef{149}'s, 27 files in all (9 meshes, seeds 1337, 2024 and 7), read as they are and pinned. Idea \idearef{149}'s configuration comes from its config file; the cache settings follow. v3 is idea \idearef{149}'s table by camera cell; v2 is idea \idearef{160}'s setting; onion4 is idea \idearef{165}'s tuned setting.
 \nospspec{Idea 149's configuration}{hidden layers/24 and 16 units, embedding/8 values, epochs/12, training poses/1024, learning rate/0.003, wrong-hidden weight/4.0, hidden-part cut/at most 1 \% of visible part views hidden wrongly on training poses}
 \nospspec{Cache settings of v2 and onion4}{v2 anchors/1, v2 zone/2 degrees, v2 search/linear and per-view, onion4 anchors/4, onion4 zone/4 degrees, onion4 search/linear}
 
 \subsection*{Test gate}
+\Cref{fig:w171-3} shows the test gate.
 \begin{figure}[H]\centering
 \begin{tikzpicture}[node distance=4mm and 6mm]
   \node[nosp/data, text width=9cm] (arms) {Arms: v3, v2, onion4 (cache arms, each its own verdict unit); per-object frustum culling; draw everything; A/A twin of the frustum arm};
@@ -77,31 +81,37 @@ No model is trained here. The networks are idea 149's, 27 files in all (9 meshes
   \draw[nosp/arrow] (arms) -- (runs); \draw[nosp/arrow] (runs) -- (crit); \draw[nosp/arrow] (crit) -- (gate);
   \draw[nosp/arrow] (gate) -- (pass); \draw[nosp/arrow] (gate) -- (fail);
 \end{tikzpicture}
-\caption{171 gate. Recorded: at least one cache arm must satisfy med\_draw\_all $<$ 1, hi\_draw\_all $<$ 1, med\_obj\_frustum $<$ 1 and hi\_obj\_frustum $<$ 1. The A/A twin must be within 0.25 \% of 1. Wrongly hidden parts and pixels are reported only.}
+\caption{171 gate. Recorded: at least one cache arm must satisfy med\_draw\_all $<$ 1, hi\_draw\_all $<$ 1, med\_obj\_frustum $<$ 1 and hi\_obj\_frustum $<$ 1. The A/A twin must be within 0.25 \% of 1. Wrongly hidden parts and pixels are reported only.}\label{fig:w171-3}
 \end{figure}
 
 \subsection*{Results against the baselines}
 Gate result: PASS 3 of 3 (full run, 2026-11-19, hardware record VALID). Each cache arm is judged apart. Worst size, median over paths; the grey bars are the careful end of the range.
-\begin{nospchart}[nosp gain, xmin=0, height=5.6cm]{\% faster than per-object frustum culling (right) or slower (left)}{v3 median,v2 median,onion4 median,v3 careful,v2 careful,onion4 careful}{Each cache arm against per-object frustum culling: the middle is 31 to 35 \%, the careful end only 9 to 13 \%. Worst of 3 seeds.}
+\Cref{fig:w171-c1} plots one result.
+\begin{nospchart}[nosp gain, xmin=0, height=5.6cm]{\% faster than per-object frustum culling (right) or slower (left)}{v3 median,v2 median,onion4 median,v3 careful,v2 careful,onion4 careful}{Each cache arm against per-object frustum culling: the middle is 31 to 35 \%, the careful end only 9 to 13 \%. Worst of 3 seeds.\label{fig:w171-c1}}
   \addplot[nosp better] coordinates {(33,v3 median) (31,v2 median) (35,onion4 median)};
   \addplot[nosp reported] coordinates {(9,v3 careful) (13,v2 careful) (12,onion4 careful)};
 \end{nospchart}
-\begin{nospchart}[nosp gain, xmin=0, height=2.6cm]{\% faster than drawing everything (right) or slower (left)}{v3,v2}{v3 and v2 against drawing everything (onion4 is 54 to 58 \% across the three arms, item 182).}
+\Cref{fig:w171-c2} plots one result.
+\begin{nospchart}[nosp gain, xmin=0, height=2.6cm]{\% faster than drawing everything (right) or slower (left)}{v3,v2}{v3 and v2 against drawing everything (onion4 is 54 to 58 \% across the three arms, item 182).\label{fig:w171-c2}}
   \addplot[nosp better] coordinates {(55,v3) (54,v2)};
 \end{nospchart}
+\Cref{tab:w171-4} lists the arms and the results.
 \begin{table}[H]\centering\small
+\caption{171 against its baselines. Meshes: 9 merged meshes. Worst of 3 seeds. Training: none here. Inference: idea \idearef{149}'s networks on a miss only.}\label{tab:w171-4}
 \begin{tabular}{@{}lcc@{}}\toprule
 Cache arm & Faster than per-object frustum culling & Faster than draw everything \\\midrule
-v3 (idea 149 table) & 33\,\% (9\,\%) & 55\,\% (median ratio 0.4484) \\
-v2 (idea 160 onion) & 31\,\% (13\,\%) & 54\,\% (median ratio 0.4569) \\
-onion4 (idea 165 tuned) & 35\,\% (12\,\%) & 54 to 58\,\% across the three arms (item 182) \\
+v3 (idea \idearef{149} table) & 33\,\% (9\,\%) & 55\,\% (median ratio 0.4484) \\
+v2 (idea \idearef{160} onion) & 31\,\% (13\,\%) & 54\,\% (median ratio 0.4569) \\
+onion4 (idea \idearef{165} tuned) & 35\,\% (12\,\%) & 54 to 58\,\% across the three arms (item 182) \\
 \bottomrule\end{tabular}
-\caption{171 against its baselines. Meshes: 9 merged meshes. Worst of 3 seeds. Training: none here. Inference: idea 149's networks on a miss only.}
 \end{table}
-\begin{nospchart}[nosp base, height=4.4cm]{frame time at 160 objects, microseconds (shorter is better)}{Draw everything,Frustum culling,v3,v2,onion4}{Frame time at 160 objects on the walk-through mix.}
+\Cref{fig:w171-c3} plots one result.
+\begin{nospchart}[nosp base, height=4.4cm]{frame time at 160 objects, microseconds (shorter is better)}{Draw everything,Frustum culling,v3,v2,onion4}{Frame time at 160 objects on the walk-through mix.\label{fig:w171-c3}}
   \addplot[nosp neutral] coordinates {(3476,Draw everything) (1512,Frustum culling) (945,v3) (957,v2) (960,onion4)};
 \end{nospchart}
+\Cref{tab:w171-5} lists the arms and the results.
 \begin{table}[H]\centering\small
+\caption{171 frame times on the walk-through mix (item 182).}\label{tab:w171-5}
 \begin{tabular}{@{}lccc@{}}\toprule
 Frame time, microseconds & 10 objects & 40 objects & 160 objects \\\midrule
 Draw everything & 229 & 873 & 3,476 \\
@@ -110,10 +120,10 @@ v3 & 101 & 286 & 945 \\
 v2 & 105 & 270 & 957 \\
 onion4 & 97 & 261 & 960 \\
 \bottomrule\end{tabular}
-\caption{171 frame times on the walk-through mix (item 182).}
 \end{table}
 Reported, not criteria: the share of wrongly hidden parts and pixels, and the gain on the other paths. The A/A twin is within 0.25 \% of 1 at every size.
-\begin{nospchart}[nosp base, height=4.2cm]{percent}{Hidden parts wrongly,Pixels wrongly hidden,Other paths vs frustum}{Reported ranges: parts by path and size, pixels at 10 objects, gain on the slow, fast and in-place paths. The cache arms also beat both baselines on the slow, fast and in-place paths.}
+\Cref{fig:w171-c4} plots one result.
+\begin{nospchart}[nosp base, height=4.2cm]{percent}{Hidden parts wrongly,Pixels wrongly hidden,Other paths vs frustum}{Reported ranges: parts by path and size, pixels at 10 objects, gain on the slow, fast and in-place paths. The cache arms also beat both baselines on the slow, fast and in-place paths.\label{fig:w171-c4}}
   \nosprange{Hidden parts wrongly}{0.4}{6.7}{nospPurple}
   \nosprange{Pixels wrongly hidden}{0.09}{0.39}{nospPurple}
   \nosprange{Other paths vs frustum}{22}{50}{nospWin}
@@ -121,23 +131,24 @@ Reported, not criteria: the share of wrongly hidden parts and pixels, and the ga
 
 \subsection*{Limits and disclaimer}
 \begin{itemize}
-  \item Idea 167's PASS is INVALID. Its cull pass read another mesh's part table for every object, so its timings and its hole figures (16 to 41\,\% of parts) measured that fault. Ideas 169, 171, 174 and 175 that read those holes as a property of the networks have withdrawn that reading (item 176). Idea 167 must never be graduated.
-  \item The corrected arms draw longer, correct lists. They are 6 to 9 points slower than idea 167's invalid figures, and they still pass.
+  \item Idea \idearef{167}'s PASS is INVALID. Its cull pass read another mesh's part table for every object, so its timings and its hole figures (16 to 41\,\% of parts) measured that fault. Ideas \idearef{169}, \idearef{171}, \idearef{174} and \idearef{175} that read those holes as a property of the networks have withdrawn that reading (item 176). Idea \idearef{167} must never be graduated.
+  \item The corrected arms draw longer, correct lists. They are 6 to 9 points slower than idea \idearef{167}'s invalid figures, and they still pass.
   \item The gain varies a lot between paths. The careful end of the range is far below the middle (see the first chart). Both are stated (item 184 (7)).
   \item Wrongly hidden parts are reported, not judged (see the ranges chart). Pixels are much fewer.
-  \item No network was retrained (the owner's choice, item 177). Caches reuse idea 149's networks as they are.
-  \item Only the RTX 3080 was used, at three scene sizes of the owner's scene (listed in the card).
+  \item No network was retrained (my choice, item 177). Caches reuse idea \idearef{149}'s networks as they are.
+  \item Only the RTX 3080 was used, at three scene sizes of my scene (listed in the card).
 \end{itemize}
 
 \subsection*{Cost}
-Time to run: full run 12.6 minutes, against a written estimate of 20 minutes (item 182). Quick run: \notrecorded. Time to train: none here. The networks were trained in idea 149 (54 networks, on the RTX 3080 Laptop GPU; idea 149's state.json), each in a time within the range below.
-\begin{nospchart}[nosp base, height=2cm]{seconds}{Training time per network}{Training time of one of idea 149's networks.}
+Time to run: full run 12.6 minutes, against a written estimate of 20 minutes (item 182). Quick run: \notrecorded. Time to train: none here. The networks were trained in idea \idearef{149} (54 networks, on the RTX 3080 Laptop GPU; idea \idearef{149}'s state.json), each in a time within the range below.
+\Cref{fig:w171-c5} plots the training time.
+\begin{nospchart}[nosp base, height=2cm]{seconds}{Training time per network}{Training time of one of idea 149's networks.\label{fig:w171-c5}}
   \nosprange{Training time per network}{1.0}{2.7}{nospPurple}
 \end{nospchart}
 
 \subsection*{Sources}
 \begin{itemize}[nosep]
-  \src{.ignore/owner_decisions.md}{items 172 (owner: audit, then a variant), 175 (the doubt on 167's result), 176 (167's PASS is INVALID: the binding fault; 171's fix; the readings withdrawn), 177 (owner: ``Corrected caches, no retraining''), 179 and 180 (checks; quick runs), 181 (result, PASS 3 of 3, the four medians), 182 (graduation: frame times, ranges, holes, 20 minutes against 12.6), 184 (7) (both numbers stated)}
+  \src{.ignore/owner_decisions.md}{items 172 (my decision: audit, then a variant), 175 (the doubt on 167's result), 176 (167's PASS is INVALID: the binding fault; 171's fix; the readings withdrawn), 177 (my words: ``Corrected caches, no retraining''), 179 and 180 (checks; quick runs), 181 (result, PASS 3 of 3, the four medians), 182 (graduation: frame times, ranges, holes, 20 minutes against 12.6), 184 (7) (both numbers stated)}
   \src{doc/ideas/catalog.json}{entry 171: family, abstract, gate note}
   \src{winning_ideas/171_scene_visibility_caches_fixed/README.md}{arms, the networks (27 files), the self-checks, the reported arms, the cache settings}
   \src{winning_ideas/171_scene_visibility_caches_fixed/GRADUATION.md}{verdict and graduation}

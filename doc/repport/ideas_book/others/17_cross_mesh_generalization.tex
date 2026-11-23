@@ -2,6 +2,7 @@
 
 \subsection*{Mechanism}
 The network takes the camera pose and eight invariant shape descriptors of the mesh, and predicts a split. It is tested by leave-one-mesh-out: each mesh in turn is held out and never seen in training.
+\Cref{fig:o17-1} shows the idea at run time.
 \begin{figure}[H]\centering
 \begin{tikzpicture}[node distance=6mm and 9mm]
   \node[nosp/data] (in) {pose + 8 mesh descriptors};
@@ -10,17 +11,19 @@ The network takes the camera pose and eight invariant shape descriptors of the m
   \node[nosp/box, right=of sah] (out) {cost on the unseen mesh};
   \draw[nosp/arrow] (in) -- (net); \draw[nosp/arrow] (net) -- (sah); \draw[nosp/arrow] (sah) -- (out);
 \end{tikzpicture}
-\caption{17 at run time.}
+\caption{17 at run time.}\label{fig:o17-1}
 \end{figure}
 
 \subsection*{Visual}
+\Cref{fig:o17-2} is the picture kept in the repository.
 \begin{figure}[H]\centering
 \includegraphics[width=.42\linewidth]{doc/repport/diagrams/17_cross_mesh_generalization.png}
-\caption{Picture from the repository: idea 17 (cross-mesh generalization).}
+\caption{Picture from the repository: idea \idearef{17} (cross-mesh generalization).}\label{fig:o17-2}
 \end{figure}
 
 \subsection*{Model}
-One conditioned network over five meshes (bunny, elongated diagonal, high depth complexity, curved torus, ellipsoid cluster), 80 views per mesh. Training: four meshes per fold, the fifth held out. Device: \notrecorded.
+One conditioned network over five meshes (bunny\citep{turk1994zippered}, elongated diagonal, high depth complexity, curved torus, ellipsoid cluster), 80 views per mesh. Training: four meshes per fold, the fifth held out. Device: \notrecorded.
+\Cref{fig:o17-3} shows the leave-one-mesh-out path.
 \begin{figure}[H]\centering
 \begin{tikzpicture}[node distance=6mm and 8mm]
   \node[nosp/data] (d) {5 meshes, 80 views each};
@@ -29,11 +32,12 @@ One conditioned network over five meshes (bunny, elongated diagonal, high depth 
   \node[nosp/box, right=of e] (r) {per-fold eta};
   \draw[nosp/arrow] (d) -- (t); \draw[nosp/arrow] (t) -- (e); \draw[nosp/arrow] (e) -- (r);
 \end{tikzpicture}
-\caption{17 leave-one-mesh-out path.}
+\caption{17 leave-one-mesh-out path.}\label{fig:o17-3}
 \end{figure}
 
 \subsection*{Test gate}
 Gate: mean leave-one-mesh-out eta at least 0.2 across the 5 held-out meshes.
+\Cref{fig:o17-4} shows the gate.
 \begin{figure}[H]\centering
 \begin{tikzpicture}[node distance=5mm and 7mm]
   \node[nosp/data] (a) {5 folds};
@@ -42,23 +46,24 @@ Gate: mean leave-one-mesh-out eta at least 0.2 across the 5 held-out meshes.
   \node[nosp/fail, right=of c] (d) {FAIL: $-13.76$};
   \draw[nosp/arrow] (a) -- (b); \draw[nosp/arrow] (b) -- (c); \draw[nosp/arrow] (c) -- (d);
 \end{tikzpicture}
-\caption{17 gate.}
+\caption{17 gate.}\label{fig:o17-4}
 \end{figure}
 Gate, as recorded: mean LOMO eta $\geq$ 0.2 across 5 held-out meshes. Result: $-13.76$; 0 of 5 folds clear.
 
 \subsection*{Results against the baselines}
+\Cref{tab:o17-5} lists the arms and their results.
 \begin{table}[H]\centering\small
-\begin{tabularx}{\linewidth}{@{}p{3.6cm}p{2.6cm}p{2.4cm}p{2.4cm}X@{}}\toprule
+\caption{17 against its baselines (full run, 2026-11-05).}\label{tab:o17-5}
+\begin{tabularx}{\linewidth}{@{}Q@{}}\toprule
 Arm & Meshes & Training & Inference & Result \\\midrule
 Held out: bunny & bunny, 80 views & 4 meshes & CPU & pooled eta $-1.50$; cost 1.033 x optimal \\
 Held out: high depth complexity & high depth complexity, 80 views & 4 meshes & CPU & pooled eta $-13.52$; cost 1.756 x optimal \\
 Mean over 5 folds & 5 meshes & 4 meshes each & CPU & mean eta $-13.76$; pooled $-4.08$; cost 1.19 x optimal \\\bottomrule
 \end{tabularx}
-\caption{17 against its baselines (full run, 2026-11-05).}
 \end{table}
 
 \subsection*{Limits and disclaimer}
-The model is worse than SAH on every held-out mesh (SAH ratio 1.16 on average). Five meshes is a small set. The owner closed the line: the FAIL stands, and tuning per fold was not reopened (2026-11-05). The quick run also failed (mean eta $-12.57$).
+The model is worse than SAH~\citep{goldsmith1987automatic,macdonald1990heuristics} on every held-out mesh (SAH ratio 1.16 on average). Five meshes is a small set. I closed the line: the FAIL stands, and tuning per fold was not reopened (2026-11-05). The quick run also failed (mean eta $-12.57$).
 
 \subsection*{Cost}
 Run time: \notrecorded. Training time: \notrecorded.

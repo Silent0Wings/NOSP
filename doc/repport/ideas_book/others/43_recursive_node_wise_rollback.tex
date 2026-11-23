@@ -2,6 +2,7 @@
 
 \subsection*{Mechanism}
 A split is removed when the measured whole-view cost is worse than keeping the parent as a leaf. A learned head predicts rollback from inputs available at run time, so the gain can be separated from the cost of measuring.
+\Cref{fig:o43-1} shows the run-time path.
 \begin{figure}[H]\centering
 \begin{tikzpicture}[node distance=4mm and 5mm]
   \node[nosp/data, text width=2.7cm] (n0) {node state h, geometry, camera};
@@ -12,17 +13,19 @@ A split is removed when the measured whole-view cost is worse than keeping the p
   \draw[nosp/arrow] (n1) -- (n2);
   \draw[nosp/arrow] (n2) -- (n3);
 \end{tikzpicture}
-\caption{Mechanism of \texttt{43\_recursive\_node\_wise\_rollback} at run time (schematic).}
+\caption{Mechanism of \texttt{43\_recursive\_node\_wise\_rollback} at run time (schematic).}\label{fig:o43-1}
 \end{figure}
 
 \subsection*{Visual}
+\Cref{fig:o43-2} shows the picture from the repository.
 \begin{figure}[H]\centering
 \includegraphics[width=.6\linewidth,height=5cm,keepaspectratio]{doc/repport/diagrams/43_recursive_node_wise_rollback.png}
-\caption{Existing picture from the repository (doc/repport/diagrams).}
+\caption{Existing picture from the repository (doc/repport/diagrams).}\label{fig:o43-2}
 \end{figure}
 
 \subsection*{Model}
-Head: one hidden layer of 64 with SiLU, on the inputs h, g\_local and v\_cam. Trained on the views the base model trained on. Base model: idea 09's recursive predictor. Training time: \notrecorded.
+Head: one hidden layer of 64 with SiLU, on the inputs h, g\_local and v\_cam. Trained on the views the base model trained on. Base model: idea \idearef{09}'s recursive predictor. Training time: \notrecorded.
+\Cref{fig:o43-3} shows the training path.
 \begin{figure}[H]\centering
 \begin{tikzpicture}[node distance=4mm and 5mm]
   \node[nosp/data, text width=2.7cm] (n0) {training views};
@@ -33,10 +36,11 @@ Head: one hidden layer of 64 with SiLU, on the inputs h, g\_local and v\_cam. Tr
   \draw[nosp/arrow] (n1) -- (n2);
   \draw[nosp/arrow] (n2) -- (n3);
 \end{tikzpicture}
-\caption{Training of \texttt{43\_recursive\_node\_wise\_rollback} (schematic).}
+\caption{Training of \texttt{43\_recursive\_node\_wise\_rollback} (schematic).}\label{fig:o43-3}
 \end{figure}
 
 \subsection*{Test gate}
+\Cref{fig:o43-4} shows the gate.
 \begin{figure}[H]\centering
 \begin{tikzpicture}[node distance=4mm and 5mm]
   \node[nosp/data, text width=2.6cm] (arm) {learned rollback, no rollback, oracle rollback};
@@ -49,24 +53,25 @@ Head: one hidden layer of 64 with SiLU, on the inputs h, g\_local and v\_cam. Tr
   \draw[nosp/arrow] (gate) -- (pass);
   \draw[nosp/arrow] (gate) -- (fail);
 \end{tikzpicture}
-\caption{Gate of \texttt{43\_recursive\_node\_wise\_rollback} (schematic).}
+\caption{Gate of \texttt{43\_recursive\_node\_wise\_rollback} (schematic).}\label{fig:o43-4}
 \end{figure}
 For every seed: the pooled learned-rollback cost divided by the pooled no-rollback cost at depth 3 on held-out views is at most 0.99.
 
 \subsection*{Results against the baselines}
+\Cref{tab:o43-5} lists the results against the baselines.
 \begin{table}[H]\centering\small
-\begin{tabularx}{\linewidth}{@{}p{3.1cm}p{2.6cm}p{2.9cm}p{2.5cm}X@{}}\toprule
+\caption{Results against the baselines (numbers from the verdict file unless marked otherwise).}\label{tab:o43-5}
+\begin{tabularx}{\linewidth}{@{}Q@{}}\toprule
 \textbf{Arm} & \textbf{Scope} & \textbf{Training} & \textbf{Inference} & \textbf{Result} \\\midrule
-No rollback (idea 09 tree) & held-out, 3 seeds & idea 09 base & ONNX, CPU & baseline \\
+No rollback (idea \idearef{09} tree) & held-out, 3 seeds & idea \idearef{09} base & ONNX~\citep{onnxruntime}, CPU & baseline \\
 Learned rollback & held-out, 3 seeds & rollback head & ONNX, CPU & 0.970 to 0.973 of no rollback (decisions file); need 0.99: PASS 3 of 3 \\
 Oracle rollback (measured) & held-out, 3 seeds & none & none & about 2.6 \% gain over no rollback \\
-Learned rollback against SAH (idea 60) & held-out, 256 views & same & ONNX, CPU & 1.000, 0.9997 and 0.9999 of SAH (need 0.99): FAIL 0 of 3 \\
+Learned rollback against SAH~\citep{goldsmith1987automatic,macdonald1990heuristics} (idea \idearef{60}) & held-out, 256 views & same & ONNX, CPU & 1.000, 0.9997 and 0.9999 of SAH (need 0.99): FAIL 0 of 3 \\
 \bottomrule\end{tabularx}
-\caption{Results against the baselines (numbers from the verdict file unless marked otherwise).}
 \end{table}
 
 \subsection*{Limits and disclaimer}
-Owner's record: 43 PASSED its own gate (line 240), but it does not graduate because its confirmation idea 60 failed (line 424). Idea 60 shows the learned rollback costs the same as SAH. The SAH tree is also reachable by collapsing the root, so the gate's baseline is nested. The verdict file shows 0.976 to 0.979 of no rollback, where the decisions file says 0.970 to 0.973; the decisions file is used here. The owner's review flag (line 405) asked for a larger held-out sample; idea 60 uses 256 held-out views.
+My record: 43 PASSED its own gate (line 240), but it does not graduate because its confirmation idea \idearef{60} failed (line 424). Idea \idearef{60} shows the learned rollback costs the same as SAH. The SAH tree is also reachable by collapsing the root, so the gate's baseline is nested. The verdict file shows 0.976 to 0.979 of no rollback, where the decisions file says 0.970 to 0.973; the decisions file is used here. My review flag (line 405) asked for a larger held-out sample; idea \idearef{60} uses 256 held-out views.
 
 \subsection*{Cost}
 Time to run: \notrecorded. Time to train: \notrecorded. Wall-clock times are not in the verdict file.

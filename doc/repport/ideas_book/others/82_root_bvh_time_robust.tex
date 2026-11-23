@@ -1,56 +1,59 @@
 \ideaheader{\detokenize{82_root_bvh_time_robust}}{Idea 82: Root BVH timing under other seeds and ray counts}{\verdictFail\ (17 of 20 configurations)}{gradient}{measurement}{CPU}{speed}{Idea 80's timing is repeated under other arm orders and at 32 and 128 rays per side, to see whether the result depends on one seed or one ray count.}
 
 \subsection*{Mechanism}
-The same per-view pick as idea 80 (a k-nearest-neighbour lookup over 153 joined trees, with plain bvh-index as fallback) is timed in shuffled arm orders. Three extra order seeds run at 64 rays per side, and one seed runs at 32 and at 128 rays per side. Each configuration is scored against the default SAH tree and plain bvh-index.
+The same per-view pick as idea \idearef{80} (a k-nearest-neighbour lookup over 153 joined trees, with plain bvh-index as fallback) is timed in shuffled arm orders. Three extra order seeds run at 64 rays per side, and one seed runs at 32 and at 128 rays per side. Each configuration is scored against the default SAH~\citep{goldsmith1987automatic,macdonald1990heuristics} tree and plain bvh-index.
+\Cref{fig:o82-1} shows the run-time path.
 \begin{figure}[H]\centering
 \begin{tikzpicture}[node distance=6mm and 9mm]
   \node[nosp/data] (cfg) {20 configurations};
-  \node[nosp/cpu, right=of cfg] (order) {shuffled arm order (seeds)};
-  \node[nosp/cpu, right=of order] (rays) {rays per side: 32, 64, 128};
-  \node[nosp/gate, right=of rays] (score) {score vs SAH and plain};
+  \node[nosp/cpu, right=of cfg] (order) {shuffled arm order\\(seeds)};
+  \node[nosp/cpu, right=of order] (rays) {rays per side:\\32, 64, 128};
+  \node[nosp/gate, right=of rays] (score) {score vs SAH\\and plain};
   \draw[nosp/arrow] (cfg) -- (order); \draw[nosp/arrow] (order) -- (rays); \draw[nosp/arrow] (rays) -- (score);
 \end{tikzpicture}
-\caption{Schematic: the sweep of idea 82 (order seeds and ray densities).}
+\caption{Schematic: the sweep of idea \idearef{82} (order seeds and ray densities).}\label{fig:o82-1}
 \end{figure}
 
 \subsection*{Visual}
 No picture of this idea exists in \texttt{doc/repport/diagrams/}. The schematic above is the only figure.
 
 \subsection*{Model}
-No neural network. The same k-nearest-neighbour lookup as idea 80, picks taken from 64-ray costs at every density. Training: none. Device: CPU.
+No neural network. The same k-nearest-neighbour lookup as idea \idearef{80}, picks taken from 64-ray costs at every density. Training: none. Device: CPU.
 
 \subsection*{Test gate}
+\Cref{fig:o82-2} shows the gate.
 \begin{figure}[H]\centering
 \begin{tikzpicture}[node distance=6mm and 8mm]
   \node[nosp/data] (u) {20 units};
   \node[nosp/cpu, right=of u] (aa) {A/A control in each unit};
-  \node[nosp/gate, right=of aa] (g) {ratio and CI upper $<$ 1 vs SAH and plain};
+  \node[nosp/gate, right=of aa] (g) {ratio and CI upper $<$ 1\\vs SAH and plain};
   \node[nosp/pass, right=of g] (p) {17 pass};
   \node[nosp/fail, below=of p] (f) {3 fail (all at 32 rays)};
   \draw[nosp/arrow] (u) -- (aa); \draw[nosp/arrow] (aa) -- (g); \draw[nosp/arrow] (g) -- (p); \draw[nosp/arrow] (g) -- (f);
 \end{tikzpicture}
-\caption{Idea 82's gate: every configuration must pass; three did not.}
+\caption{Idea 82's gate: every configuration must pass; three did not.}\label{fig:o82-2}
 \end{figure}
 Gate, as recorded in \texttt{verdict.json}: for every one of the 20 configurations, the pick over the default SAH tree and over plain bvh-index is below 1 with the upper end of its 95 \% CI below 1; the A/A control must hold in every configuration.
 
 \subsection*{Results against the baselines}
+\Cref{tab:o82-3} lists the results against the baselines.
 \begin{table}[H]\centering\small
+\caption{Idea 82, selected rows of 20. The failing rows are the 32-ray runs, where the pick is no faster than the SAH tree within the CI.}\label{tab:o82-3}
 \begin{tabular}{@{}lllll@{}}\toprule
 Configuration & Pick / SAH (CI upper) & Pick / plain (CI upper) & A/A half-width & Result \\\midrule
-bunny, 32 rays & 0.999 (1.002) & 0.985 (0.989) & 0.110 \% & FAIL \\
+bunny~\citep{turk1994zippered}, 32 rays & 0.999 (1.002) & 0.985 (0.989) & 0.110 \% & FAIL \\
 dragon\_res4, 32 rays & 0.997 (1.001) & 0.991 (0.994) & 0.124 \% & FAIL \\
 dragon\_res3, 32 rays & 1.000 (1.004) & 0.999 (1.002) & 0.223 \% & FAIL \\
 bunny, 128 rays & 0.978 (0.979) & 0.982 (0.986) & 0.132 \% & pass \\
 crytek\_sponza, 32 rays & 0.815 (0.819) & 0.965 (0.969) & 0.085 \% & pass \\
 \bottomrule\end{tabular}
-\caption{Idea 82, selected rows of 20. The failing rows are the 32-ray runs, where the pick is no faster than the SAH tree within the CI.}
 \end{table}
 
 \subsection*{Limits and disclaimer}
 \begin{itemize}[nosep]
-  \item FAIL 17/20. The gate is every configuration, and three 32-ray configurations miss it. The verdict stands, whatever idea 84 later found (owner, round 23, item 4).
+  \item FAIL 17/20. The gate is every configuration, and three 32-ray configurations miss it. The verdict stands, whatever idea \idearef{84} later found (my round 23 of decisions, item 4).
   \item At 64 and 128 rays and under all three other order seeds, the pick stays about 2 \% to 19 \% faster than SAH.
-  \item Idea 84 reran the 32-ray case with every tree timed as two copies and passed; its own result does not change idea 82's verdict.
+  \item Idea \idearef{84} reran the 32-ray case with every tree timed as two copies and passed; its own result does not change idea \idearef{82}'s verdict.
   \item Single thread, one laptop; traversal time only.
 \end{itemize}
 

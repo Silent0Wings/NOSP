@@ -2,6 +2,7 @@
 
 \subsection*{Mechanism}
 A small network predicts the measured traversal cost of a view and a candidate, so candidates can be ranked without building and tracing each one. The surrogate only steers: the chosen candidate is always rebuilt and traced.
+\Cref{fig:o51-1} shows the steps at run time.
 \begin{figure}[H]\centering
 \begin{tikzpicture}[node distance=4mm and 5mm]
   \node[nosp/data, text width=2.7cm] (n0) {view and candidate};
@@ -12,17 +13,19 @@ A small network predicts the measured traversal cost of a view and a candidate, 
   \draw[nosp/arrow] (n1) -- (n2);
   \draw[nosp/arrow] (n2) -- (n3);
 \end{tikzpicture}
-\caption{Mechanism of \texttt{51\_cost\_model\_distillation} at run time (schematic).}
+\caption{Mechanism of \texttt{51\_cost\_model\_distillation} at run time (schematic).}\label{fig:o51-1}
 \end{figure}
 
 \subsection*{Visual}
+\Cref{fig:o51-2} shows the picture from the repository.
 \begin{figure}[H]\centering
 \includegraphics[width=.6\linewidth,height=5cm,keepaspectratio]{doc/repport/diagrams/51_cost_model_distillation.png}
-\caption{Existing picture from the repository (doc/repport/diagrams).}
+\caption{Existing picture from the repository (doc/repport/diagrams).}\label{fig:o51-2}
 \end{figure}
 
 \subsection*{Model}
 Surrogate with 8401 parameters, compared with a direct classifier of 8353 parameters, so the two are the same size. The gate uses 121 candidates per view. Training time: \notrecorded.
+\Cref{fig:o51-3} shows the training steps.
 \begin{figure}[H]\centering
 \begin{tikzpicture}[node distance=4mm and 5mm]
   \node[nosp/data, text width=2.7cm] (n0) {training views};
@@ -33,10 +36,11 @@ Surrogate with 8401 parameters, compared with a direct classifier of 8353 parame
   \draw[nosp/arrow] (n1) -- (n2);
   \draw[nosp/arrow] (n2) -- (n3);
 \end{tikzpicture}
-\caption{Training of \texttt{51\_cost\_model\_distillation} (schematic).}
+\caption{Training of \texttt{51\_cost\_model\_distillation} (schematic).}\label{fig:o51-3}
 \end{figure}
 
 \subsection*{Test gate}
+\Cref{fig:o51-4} shows the test gate.
 \begin{figure}[H]\centering
 \begin{tikzpicture}[node distance=4mm and 5mm]
   \node[nosp/data, text width=2.6cm] (arm) {best constant cell, per-view oracle, direct classifier, surrogate};
@@ -49,20 +53,21 @@ Surrogate with 8401 parameters, compared with a direct classifier of 8353 parame
   \draw[nosp/arrow] (gate) -- (pass);
   \draw[nosp/arrow] (gate) -- (fail);
 \end{tikzpicture}
-\caption{Gate of \texttt{51\_cost\_model\_distillation} (schematic).}
+\caption{Gate of \texttt{51\_cost\_model\_distillation} (schematic).}\label{fig:o51-4}
 \end{figure}
 For every seed and split: the surrogate's eta on its measured picks is at least 0.5 on held-out views, and scoring is at least 100 times faster per candidate than build and trace.
 
 \subsection*{Results against the baselines}
+\Cref{tab:o51-5} lists the arms and their results.
 \begin{table}[H]\centering\small
-\begin{tabularx}{\linewidth}{@{}p{3.1cm}p{2.6cm}p{2.9cm}p{2.5cm}X@{}}\toprule
+\caption{Results against the baselines (numbers from the verdict file unless marked otherwise).}\label{tab:o51-5}
+\begin{tabularx}{\linewidth}{@{}Q@{}}\toprule
 \textbf{Arm} & \textbf{Scope} & \textbf{Training} & \textbf{Inference} & \textbf{Result} \\\midrule
 Best constant cell & held-out & none & none & eta 0 (baseline) \\
 Direct classifier & interleaved, seeds 1337, 7, 42 & 8353 parameters & ONNX, CPU & eta 0.72, 0.76 and 0.76 \\
 Surrogate & interleaved, seeds 1337, 7, 42 & 8401 parameters & ONNX, CPU & eta 0.56, 0.52 and 0.50 (need 0.5): seed 42 fails \\
 Surrogate & cap views, seeds 1337, 7, 42 & 8401 parameters & ONNX, CPU & eta 0.09, minus 0.24 and 0.10 (need 0.5): fails \\
 \bottomrule\end{tabularx}
-\caption{Results against the baselines (numbers from the verdict file unless marked otherwise).}
 \end{table}
 
 \subsection*{Limits and disclaimer}

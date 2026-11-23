@@ -2,6 +2,7 @@
 
 \subsection*{Mechanism}
 Fills a table of 96 view-direction cells from the classifier's picks on the training views, and looks the plane up at run time instead of running the model. No model runs at view time.
+\Cref{fig:o66-1} shows the run-time path.
 \begin{figure}[H]\centering
 \begin{tikzpicture}[node distance=4mm and 5mm]
   \node[nosp/data, text width=2.7cm] (n0) {view direction};
@@ -12,17 +13,19 @@ Fills a table of 96 view-direction cells from the classifier's picks on the trai
   \draw[nosp/arrow] (n1) -- (n2);
   \draw[nosp/arrow] (n2) -- (n3);
 \end{tikzpicture}
-\caption{Mechanism of \texttt{66\_classifier\_bucket\_table} at run time (schematic).}
+\caption{Mechanism of \texttt{66\_classifier\_bucket\_table} at run time (schematic).}\label{fig:o66-1}
 \end{figure}
 
 \subsection*{Visual}
+\Cref{fig:o66-2} shows the repository picture.
 \begin{figure}[H]\centering
 \includegraphics[width=.6\linewidth,height=5cm,keepaspectratio]{doc/repport/diagrams/66_classifier_bucket_table.png}
-\caption{Existing picture from the repository (doc/repport/diagrams).}
+\caption{Existing picture from the repository (doc/repport/diagrams).}\label{fig:o66-2}
 \end{figure}
 
 \subsection*{Model}
-Idea 51 and 56's MLP (8353 parameters), trained offline, run in Python through ONNX Runtime. Its picks fill the table, and the model is not used at view time.
+Idea \idearef{51} and \idearef{56}'s MLP (8353 parameters), trained offline, run in Python through ONNX \citep{onnxruntime} Runtime. Its picks fill the table, and the model is not used at view time.
+\Cref{fig:o66-3} shows the training path.
 \begin{figure}[H]\centering
 \begin{tikzpicture}[node distance=4mm and 5mm]
   \node[nosp/data, text width=2.7cm] (n0) {training views};
@@ -33,10 +36,11 @@ Idea 51 and 56's MLP (8353 parameters), trained offline, run in Python through O
   \draw[nosp/arrow] (n1) -- (n2);
   \draw[nosp/arrow] (n2) -- (n3);
 \end{tikzpicture}
-\caption{Training of \texttt{66\_classifier\_bucket\_table} (schematic).}
+\caption{Training of \texttt{66\_classifier\_bucket\_table} (schematic).}\label{fig:o66-3}
 \end{figure}
 
 \subsection*{Test gate}
+\Cref{fig:o66-4} shows the gate.
 \begin{figure}[H]\centering
 \begin{tikzpicture}[node distance=4mm and 5mm]
   \node[nosp/data, text width=2.6cm] (arm) {table, SAH, classifier};
@@ -49,19 +53,20 @@ Idea 51 and 56's MLP (8353 parameters), trained offline, run in Python through O
   \draw[nosp/arrow] (gate) -- (pass);
   \draw[nosp/arrow] (gate) -- (fail);
 \end{tikzpicture}
-\caption{Gate of \texttt{66\_classifier\_bucket\_table} (schematic).}
+\caption{Gate of \texttt{66\_classifier\_bucket\_table} (schematic).}\label{fig:o66-4}
 \end{figure}
-For every mesh, taking the worst of 3 training seeds, on the unseen directions (cap-holdout): the table's pooled cost divided by SAH's is below 1, and its 95 \% upper bound, resampling whole directions, is below 1.
+For every mesh, taking the worst of 3 training seeds, on the unseen directions (cap-holdout): the table's pooled cost divided by SAH \citep{goldsmith1987automatic,macdonald1990heuristics}'s is below 1, and its 95 \% upper bound, resampling whole directions, is below 1.
 
 \subsection*{Results against the baselines}
+\Cref{tab:o66-5} lists the results against the baselines.
 \begin{table}[H]\centering\small
+\caption{Results against the baselines (numbers from the verdict file unless marked otherwise).}\label{tab:o66-5}
 \begin{tabularx}{\linewidth}{@{}p{3.1cm}p{2.6cm}p{2.9cm}p{2.5cm}X@{}}\toprule
 \textbf{Mesh} & \textbf{Scope} & \textbf{Training} & \textbf{Inference} & \textbf{Result} \\\midrule
-Bunny, worst seed & cap-holdout, 972 views & classifier picks, table & none & 0.9989 of SAH; upper bound 1.0001: fails by 0.01 \% \\
+Bunny \citep{turk1994zippered}, worst seed & cap-holdout, 972 views & classifier picks, table & none & 0.9989 of SAH; upper bound 1.0001: fails by 0.01 \% \\
 dragon\_res4, worst seed & cap-holdout, 900 views & classifier picks, table & none & 0.972 of SAH; upper bound 0.975: passes \\
 dragon\_res3, worst seed & cap-holdout, 900 views & classifier picks, table & none & 0.990 of SAH; upper bound 0.992: passes \\
 \bottomrule\end{tabularx}
-\caption{Results against the baselines (numbers from the verdict file unless marked otherwise).}
 \end{table}
 
 \subsection*{Limits and disclaimer}

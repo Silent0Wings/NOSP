@@ -2,6 +2,7 @@
 
 \subsection*{Mechanism}
 Three signals come from the nearest labelled poses: whether their winners agree, how far apart the best and second-best planes are, and how far away the neighbours are. A calibrated rule combines them. When the rule accepts a pose, the neighbours' plane is used. When it rejects, the normal search runs.
+\Cref{fig:o29-1} shows the run-time path.
 \begin{figure}[H]\centering
 \begin{tikzpicture}[node distance=6mm and 9mm]
   \node[nosp/data] (in) {new camera pose};
@@ -11,20 +12,22 @@ Three signals come from the nearest labelled poses: whether their winners agree,
   \node[nosp/fail, below=of acc] (rej) {normal search};
   \draw[nosp/arrow] (in) -- (s); \draw[nosp/arrow] (s) -- (g); \draw[nosp/arrow] (g) -- (acc); \draw[nosp/arrow] (g) |- (rej);
 \end{tikzpicture}
-\caption{29 at run time.}
+\caption{29 at run time.}\label{fig:o29-1}
 \end{figure}
 
 \subsection*{Visual}
+\Cref{fig:o29-2} shows the repository picture.
 \begin{figure}[H]\centering
 \includegraphics[width=.42\linewidth]{doc/repport/diagrams/29_knn_confidence_gate.png}
-\caption{Picture from the repository: idea 29 (kNN confidence gate).}
+\caption{Picture from the repository: idea \idearef{29} (kNN confidence gate).}\label{fig:o29-2}
 \end{figure}
 
 \subsection*{Model}
-No model is trained. The thresholds are calibrated on a calibration split (70 / 15 / 15 train, calibration and test), with 200 re-splits as a check. Seeds: 1337, 2027 and 4242 on a three-shell bunny set.
+No model is trained. The thresholds are calibrated on a calibration split (70 / 15 / 15 train, calibration and test), with 200 re-splits as a check. Seeds: 1337, 2027 and 4242 on a three-shell bunny \citep{turk1994zippered} set.
 
 \subsection*{Test gate}
 For every seed and split: the calibrated gate keeps rho at least 0.97 on at least 97 \% of accepted non-flat test poses, covers at least 35 \% of non-flat poses, and covers at least 10 points more than a gate that uses distance alone.
+\Cref{fig:o29-3} shows the gate.
 \begin{figure}[H]\centering
 \begin{tikzpicture}[node distance=5mm and 7mm]
   \node[nosp/data] (a) {6 units};
@@ -33,22 +36,23 @@ For every seed and split: the calibrated gate keeps rho at least 0.97 on at leas
   \node[nosp/fail, right=of c] (d) {FAIL 0 of 6};
   \draw[nosp/arrow] (a) -- (b); \draw[nosp/arrow] (b) -- (c); \draw[nosp/arrow] (c) -- (d);
 \end{tikzpicture}
-\caption{29 gate.}
+\caption{29 gate.}\label{fig:o29-3}
 \end{figure}
 Gate, as recorded: every seed x split must meet all three criteria. Result: 0 of 6 units.
 
 \subsection*{Results against the baselines}
+\Cref{tab:o29-4} lists the results against the baselines.
 \begin{table}[H]\centering\small
-\begin{tabularx}{\linewidth}{@{}p{3.6cm}p{2.6cm}p{2.4cm}p{2.4cm}X@{}}\toprule
+\caption{29 against its baseline (full run, 2026-11-05).}\label{tab:o29-4}
+\begin{tabularx}{\linewidth}{@{}Q@{}}\toprule
 Arm & Meshes & Training & Inference & Result \\\midrule
 Gate G1 (all three signals) & bunny, 6 units & none & none & 0 poses accepted on every unit; coverage 0.0 \% \\
 Distance-only gate & bunny, 6 units & none & none & 0 poses accepted; coverage 0.0 \% \\\bottomrule
 \end{tabularx}
-\caption{29 against its baseline (full run, 2026-11-05).}
 \end{table}
 
 \subsection*{Limits and disclaimer}
-No test pose was accepted by any arm, so precision cannot be computed and the coverage gain is zero. This is an empty result, not a near miss. The cause is not recorded in this write-up. The gate values were pending the owner's confirmation when the run was made.
+No test pose was accepted by any arm, so precision cannot be computed and the coverage gain is zero. This is an empty result, not a near miss. The cause is not recorded in this write-up. The gate values were pending my confirmation when the run was made.
 
 \subsection*{Cost}
 Run time: \notrecorded. Training: none.
@@ -57,5 +61,5 @@ Run time: \notrecorded. Training: none.
 \begin{itemize}[nosep]
   \src{playground/_output/29_knn_confidence_gate/full/verdict.json}{FAIL 0 of 6; coverage 0; parity mismatches 0}
   \src{playground/_output/29_knn_confidence_gate/full/07_gate/reports/knn_confidence_summary.md}{per-unit table: 0 accepted poses on every arm}
-  \src{playground/29_knn_confidence_gate/README.md}{gate, arms, stages, pending owner confirmation}
+  \src{playground/29_knn_confidence_gate/README.md}{gate, arms, stages, pending my confirmation}
 \end{itemize}

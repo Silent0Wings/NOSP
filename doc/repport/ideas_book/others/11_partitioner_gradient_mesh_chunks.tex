@@ -2,21 +2,23 @@
 
 \subsection*{Mechanism}
 The mesh is cut into K x K x K centroid chunks, with K set to 2, 3 or 4. Each chunk keeps its own tight box and its own structure. Per ray, the chunk boxes are tested first (this dispatch cost is charged). The question is whether per-chunk choice beats one global structure by at least 1 \%.
+\Cref{fig:o11-1} shows the mechanism at run time.
 \begin{figure}[H]\centering
 \begin{tikzpicture}[node distance=6mm and 9mm]
   \node[nosp/data] (in) {ray or frustum query};
   \node[nosp/cpu, right=of in] (box) {test chunk boxes (charged)};
-  \node[nosp/cpu, right=of box] (s) {structure chosen per chunk};
-  \node[nosp/box, right=of s] (out) {net gain vs one global structure};
+  \node[nosp/cpu, below=of box] (s) {structure chosen per chunk};
+  \node[nosp/box, left=of s] (out) {net gain vs one global structure};
   \draw[nosp/arrow] (in) -- (box); \draw[nosp/arrow] (box) -- (s); \draw[nosp/arrow] (s) -- (out);
 \end{tikzpicture}
-\caption{11 at run time.}
+\caption{11 at run time.}\label{fig:o11-1}
 \end{figure}
 
 \subsection*{Visual}
+\Cref{fig:o11-2} shows the existing picture from the repository.
 \begin{figure}[H]\centering
 \includegraphics[width=.42\linewidth]{doc/repport/diagrams/11_partitioner_gradient_mesh_chunks.png}
-\caption{Picture from the repository: idea 11 (partitioner gradient, mesh chunks).}
+\caption{Picture from the repository: idea \idearef{11} (partitioner gradient, mesh chunks).}\label{fig:o11-2}
 \end{figure}
 
 \subsection*{Model}
@@ -24,6 +26,7 @@ No model is trained. The output is a measured table; the layout itself was check
 
 \subsection*{Test gate}
 Gate 1 (variant B): for every K in {2, 3, 4} and both workloads, the net oracle gain with the chunk dispatch charged must reach 1 \% on at least one depth level.
+\Cref{fig:o11-3} shows the gate.
 \begin{figure}[H]\centering
 \begin{tikzpicture}[node distance=5mm and 7mm]
   \node[nosp/data] (a) {3 K values x 2 workloads};
@@ -32,20 +35,21 @@ Gate 1 (variant B): for every K in {2, 3, 4} and both workloads, the net oracle 
   \node[nosp/fail, right=of c] (d) {FAIL 2 of 6};
   \draw[nosp/arrow] (a) -- (b); \draw[nosp/arrow] (b) -- (c); \draw[nosp/arrow] (c) -- (d);
 \end{tikzpicture}
-\caption{11 gate 1.}
+\caption{11 gate 1.}\label{fig:o11-3}
 \end{figure}
 Gate, as recorded: every K x workload pair must survive (at least 1 \% net gain on some depth level). Result: 2 of 6 pairs survive.
 
 \subsection*{Results against the baselines}
+\Cref{tab:o11-4} lists the results against the baselines.
 \begin{table}[H]\centering\small
-\begin{tabularx}{\linewidth}{@{}p{3.6cm}p{2.6cm}p{2.4cm}p{2.4cm}X@{}}\toprule
+\caption{11 against its baselines (full run, 2026-11-05).}\label{tab:o11-4}
+\begin{tabularx}{\linewidth}{@{}Q@{}}\toprule
 Arm & Meshes & Training & Inference & Result \\\midrule
-K = 2, ray traversal & bunny, 384 poses & none & none & pooled net gain 0.007 \% (fails) \\
+K = 2, ray traversal & bunny \citep{turk1994zippered}, 384 poses & none & none & pooled net gain 0.007 \% (fails) \\
 K = 2, frustum culling & bunny, 384 poses & none & none & pooled net gain 0.827 \% (survives on a depth level) \\
 K = 4, frustum culling & bunny, 384 poses & none & none & pooled net gain 0.810 \% (survives) \\
 K = 3, both workloads & bunny, 384 poses & none & none & 0.014 \% and 0.804 \% (both fail) \\\bottomrule
 \end{tabularx}
-\caption{11 against its baselines (full run, 2026-11-05).}
 \end{table}
 
 \subsection*{Limits and disclaimer}

@@ -1,28 +1,31 @@
 \ideaheader{\detokenize{40_per_view_selection_with_knn_fallback}}{Idea 40: Per-view selection with kNN fallback}{\verdictFail}{gradient}{mix}{CPU}{speed}{A per-view selector that falls back to same-mesh kNN or the global best when unsure.}
 
 \subsection*{Mechanism}
-Idea 46's per-view selector proposes a structure. When its confidence is low (idea 29's signals), the choice falls back to a vote from the nearest measured views on the same mesh, and then to the global best structure.
+Idea \idearef{46}'s per-view selector proposes a structure. When its confidence is low (idea \idearef{29}'s signals), the choice falls back to a vote from the nearest measured views on the same mesh, and then to the global best structure.
+\Cref{fig:o40-1} shows the idea at run time.
 \begin{figure}[H]\centering
 \begin{tikzpicture}[node distance=4mm and 5mm]
   \node[nosp/data, text width=2.7cm] (n0) {camera pose};
-  \node[nosp/model, text width=2.7cm, right=of n0] (n1) {selector (idea 46)};
+  \node[nosp/model, text width=2.7cm, right=of n0] (n1) {selector (idea \idearef{46})};
   \node[nosp/gate, text width=2.7cm, right=of n1] (n2) {confidence high?};
   \node[nosp/cpu, text width=2.7cm, right=of n2] (n3) {kNN vote, else global best};
   \draw[nosp/arrow] (n0) -- (n1);
   \draw[nosp/arrow] (n1) -- (n2);
   \draw[nosp/arrow] (n2) -- (n3);
 \end{tikzpicture}
-\caption{Mechanism of \texttt{40\_per\_view\_selection\_with\_knn\_fallback} at run time (schematic).}
+\caption{Mechanism of \texttt{40\_per\_view\_selection\_with\_knn\_fallback} at run time (schematic).}\label{fig:o40-1}
 \end{figure}
 
 \subsection*{Visual}
+\Cref{fig:o40-2} shows the picture from the repository.
 \begin{figure}[H]\centering
 \includegraphics[width=.6\linewidth,height=5cm,keepaspectratio]{doc/repport/diagrams/40_per_view_selection_with_knn_fallback.png}
-\caption{Existing picture from the repository (doc/repport/diagrams).}
+\caption{Existing picture from the repository (doc/repport/diagrams).}\label{fig:o40-2}
 \end{figure}
 
 \subsection*{Model}
-Idea 46's CE selector, trained per seed and split on the training fold, and exported as ONNX bound to a sidecar file. The full run used 6000 poses. Training time: \notrecorded.
+Idea \idearef{46}'s CE selector, trained per seed and split on the training fold, and exported as ONNX bound to a sidecar file. The full run used 6000 poses. Training time: \notrecorded.
+\Cref{fig:o40-3} sketches the model path.
 \begin{figure}[H]\centering
 \begin{tikzpicture}[node distance=4mm and 5mm]
   \node[nosp/data, text width=2.7cm] (n0) {training views};
@@ -33,10 +36,11 @@ Idea 46's CE selector, trained per seed and split on the training fold, and expo
   \draw[nosp/arrow] (n1) -- (n2);
   \draw[nosp/arrow] (n2) -- (n3);
 \end{tikzpicture}
-\caption{Training of \texttt{40\_per\_view\_selection\_with\_knn\_fallback} (schematic).}
+\caption{Training of \texttt{40\_per\_view\_selection\_with\_knn\_fallback} (schematic).}\label{fig:o40-3}
 \end{figure}
 
 \subsection*{Test gate}
+\Cref{fig:o40-4} shows the test gate.
 \begin{figure}[H]\centering
 \begin{tikzpicture}[node distance=4mm and 5mm]
   \node[nosp/data, text width=2.6cm] (arm) {global best, selector only, selector with kNN fallback};
@@ -49,23 +53,24 @@ Idea 46's CE selector, trained per seed and split on the training fold, and expo
   \draw[nosp/arrow] (gate) -- (pass);
   \draw[nosp/arrow] (gate) -- (fail);
 \end{tikzpicture}
-\caption{Gate of \texttt{40\_per\_view\_selection\_with\_knn\_fallback} (schematic).}
+\caption{Gate of \texttt{40\_per\_view\_selection\_with\_knn\_fallback} (schematic).}\label{fig:o40-4}
 \end{figure}
 For every seed and split: policy cost divided by global-best cost on held-out views is at most 0.985, and policy cost divided by selector-only cost is at most 1.0.
 
 \subsection*{Results against the baselines}
+\Cref{tab:o40-5} lists the results against the baselines.
 \begin{table}[H]\centering\small
-\begin{tabularx}{\linewidth}{@{}p{3.1cm}p{2.6cm}p{2.9cm}p{2.5cm}X@{}}\toprule
+\caption{Results against the baselines (numbers from the verdict file unless marked otherwise).}\label{tab:o40-5}
+\begin{tabularx}{\linewidth}{@{}Q@{}}\toprule
 \textbf{Arm} & \textbf{Scope} & \textbf{Training} & \textbf{Inference} & \textbf{Result} \\\midrule
 Global best structure & held-out, seed 1337 & none & none & baseline \\
-Selector only (idea 46) & held-out, seed 1337 & CE selector & ONNX, CPU & policy was 6.0 \% worse than this (1.060) \\
+Selector only (idea \idearef{46}) & held-out, seed 1337 & CE selector & ONNX, CPU & policy was 6.0 \% worse than this (1.060) \\
 Selector with kNN fallback & held-out, seed 1337 & selector plus kNN & ONNX plus NumPy & 1.000 of global best (need 0.985); the global best was chosen on every view (rate 1.0) \\
 \bottomrule\end{tabularx}
-\caption{Results against the baselines (numbers from the verdict file unless marked otherwise).}
 \end{table}
 
 \subsection*{Limits and disclaimer}
-On seed 1337 the held-out choice was the global best on every view, so neither the selector nor the kNN fallback was used. The oracle gain on this dataset was 5.7 \%, so there was room. Why the confidence gate rejected every selector pick is not recorded. The owner's note: the calibration was chosen after reading idea 46's results (owner\_decisions line 296).
+On seed 1337 the held-out choice was the global best on every view, so neither the selector nor the kNN fallback was used. The oracle gain on this dataset was 5.7 \%, so there was room. Why the confidence gate rejected every selector pick is not recorded. My note: the calibration was chosen after reading idea \idearef{46}'s results (owner\_decisions line 296).
 
 \subsection*{Cost}
 Time to run: \notrecorded. Time to train: \notrecorded. Wall-clock times are not in the verdict file.

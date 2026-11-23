@@ -2,6 +2,7 @@
 
 \subsection*{Mechanism}
 Engines test tree nodes with GPU occlusion queries, which cost time and stall the pipeline. Here a network answers from the camera position alone. Nodes it calls sure skip the query, and only unsure nodes are queried.
+\Cref{fig:o101-1} shows the run-time path.
 \begin{figure}[H]\centering
 \begin{tikzpicture}[node distance=4mm and 5mm]
   \node[nosp/data, text width=2.5cm] (n0) {camera position};
@@ -14,21 +15,23 @@ Engines test tree nodes with GPU occlusion queries, which cost time and stall th
   \draw[nosp/arrow] (n2) -- (n3);
   \draw[nosp/arrow] (n3) -- (n4);
 \end{tikzpicture}
-\caption{Schematic: 101\_occlusion\_query\_skip at run time.}
+\caption{Schematic: 101\_occlusion\_query\_skip at run time.}\label{fig:o101-1}
 \end{figure}
 
 \subsection*{Visual}
 No picture of this idea exists in \texttt{doc/repport/diagrams/} or in \texttt{.ignore/benchmark\_results/}, so the sketch below is a schematic.
+\Cref{fig:o101-2} contrasts the fixed rule with the learned rule.
 \begin{figure}[H]\centering
 \begin{tikzpicture}[node distance=3mm]
   \node[nosp/box, text width=10cm] (b) {Fixed rule: every tree node gets a query};
   \node[nosp/model, text width=10cm, below=of b] (a) {Learned rule: only unsure nodes get a query};
 \end{tikzpicture}
-\caption{Schematic: the fixed rule against the learned rule for this idea.}
+\caption{Schematic: the fixed rule against the learned rule for this idea.}\label{fig:o101-2}
 \end{figure}
 
 \subsection*{Model}
 Layers, data and training: \notrecorded. The network reads the camera position only (abstract).
+\Cref{fig:o101-3} shows the training path.
 \begin{figure}[H]\centering
 \begin{tikzpicture}[node distance=4mm and 5mm]
   \node[nosp/data, text width=2.5cm] (n0) {training poses};
@@ -41,11 +44,12 @@ Layers, data and training: \notrecorded. The network reads the camera position o
   \draw[nosp/arrow] (n2) -- (n3);
   \draw[nosp/arrow] (n3) -- (n4);
 \end{tikzpicture}
-\caption{Schematic: training and run-time path of 101\_occlusion\_query\_skip.}
+\caption{Schematic: training and run-time path of 101\_occlusion\_query\_skip.}\label{fig:o101-3}
 \end{figure}
 
 \subsection*{Test gate}
 Gate, as recorded: learned skip against query every node, GPU time, in each size tier with a pooled A/A control; the gate was passed.
+\Cref{fig:o101-4} shows the gate.
 \begin{figure}[H]\centering
 \begin{tikzpicture}[node distance=5mm and 6mm]
   \node[nosp/data, text width=3.3cm] (arms) {learned skip; query every node};
@@ -58,20 +62,21 @@ Gate, as recorded: learned skip against query every node, GPU time, in each size
   \draw[nosp/arrow] (crit) -- (pass);
   \draw[nosp/arrow] (crit) -- (fail);
 \end{tikzpicture}
-\caption{Schematic: arms, runs, criterion and outcome of the gate of 101\_occlusion\_query\_skip.}
+\caption{Schematic: arms, runs, criterion and outcome of the gate of 101\_occlusion\_query\_skip.}\label{fig:o101-4}
 \end{figure}
 
 \subsection*{Results against the baselines}
+\Cref{tab:o101-5} lists the results against the baselines.
 \begin{table}[H]\centering\small\raggedright
-\begin{tabular}{@{}p{3.1cm}p{2.3cm}p{2.7cm}p{3.1cm}p{5.2cm}@{}}
+\caption{101\_occlusion\_query\_skip against its baselines, as recorded (ratio to the baseline; below 1 is faster).}\label{tab:o101-5}
+\begin{tabularx}{\linewidth}{@{}Q@{}}
 \toprule
 Arm & Meshes & Training & Inference & Result \\ \midrule
 Query every node (baseline) & 9 merged meshes & none & none & 1.000 (reference) \\
 Learned skip & 9 merged meshes & \notrecorded & CPU network; 0 queries issued & 0.4506 (CI upper 0.4560) T100k; 0.4958 (0.5022) T250k; 0.5662 (0.5731) T500k \\
 Pooled A/A control & 9 merged meshes & none & none & 0.9990-0.9997 \\
 \bottomrule
-\end{tabular}
-\caption{101\_occlusion\_query\_skip against its baselines, as recorded (ratio to the baseline; below 1 is faster).}
+\end{tabularx}
 \end{table}
 
 \subsection*{Limits and disclaimer}

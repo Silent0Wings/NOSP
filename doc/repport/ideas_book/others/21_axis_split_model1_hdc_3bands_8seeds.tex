@@ -1,7 +1,8 @@
 \ideaheader{21\_axis\_split\_model1\_hdc\_3bands\_8seeds}{Idea 21: Axis-split Model 1, 3 bands, 8 seeds}{\verdictFail}{hdc}{inference}{CPU}{speed}{Idea 19 (3 Fourier bands) run on eight seeds instead of three.}
 
 \subsection*{Mechanism}
-The same network as idea 19, trained on eight random seeds. It predicts one root axis split per view. SAH builds below the plane. The question is whether the 3-band result holds when the seeds vary.
+The same network as idea \idearef{19}, trained on eight random seeds. It predicts one root axis split per view. SAH \citep{goldsmith1987automatic,macdonald1990heuristics} builds below the plane. The question is whether the 3-band result holds when the seeds vary.
+\Cref{fig:o21-1} shows the run-time path.
 \begin{figure}[H]\centering
 \begin{tikzpicture}[node distance=6mm and 9mm]
   \node[nosp/data] (in) {camera pose, 3 bands};
@@ -10,17 +11,19 @@ The same network as idea 19, trained on eight random seeds. It predicts one root
   \node[nosp/box, right=of sah] (out) {traced cost};
   \draw[nosp/arrow] (in) -- (net); \draw[nosp/arrow] (net) -- (sah); \draw[nosp/arrow] (sah) -- (out);
 \end{tikzpicture}
-\caption{21 at run time (as idea 19).}
+\caption{21 at run time (as idea \idearef{19}).}\label{fig:o21-1}
 \end{figure}
 
 \subsection*{Visual}
+\Cref{fig:o21-2} shows the repository picture.
 \begin{figure}[H]\centering
 \includegraphics[width=.42\linewidth]{doc/repport/diagrams/21_axis_split_model1_hdc_3bands_8seeds.png}
-\caption{Picture from the repository: idea 21 (3 bands, 8 seeds).}
+\caption{Picture from the repository: idea \idearef{21} (3 bands, 8 seeds).}\label{fig:o21-2}
 \end{figure}
 
 \subsection*{Model}
-Residual MLP, width 128, depth 4, Fourier encoding with 3 bands, 100 epochs with patience 20. Eight seeds: 1337, 2024, 7, 11, 23, 42, 99, 314. Data as idea 18. Device: \notrecorded.
+Residual MLP, width 128, depth 4, Fourier encoding with 3 bands, 100 epochs with patience 20. Eight seeds: 1337, 2024, 7, 11, 23, 42, 99, 314. Data as idea \idearef{18}. Device: \notrecorded.
+\Cref{fig:o21-3} shows the training path.
 \begin{figure}[H]\centering
 \begin{tikzpicture}[node distance=6mm and 8mm]
   \node[nosp/data] (d) {high-depth views};
@@ -29,11 +32,12 @@ Residual MLP, width 128, depth 4, Fourier encoding with 3 bands, 100 epochs with
   \node[nosp/cpu, right=of e] (r) {runtime: one plane};
   \draw[nosp/arrow] (d) -- (t); \draw[nosp/arrow] (t) -- (e); \draw[nosp/arrow] (e) -- (r);
 \end{tikzpicture}
-\caption{21 training path.}
+\caption{21 training path.}\label{fig:o21-3}
 \end{figure}
 
 \subsection*{Test gate}
 For every seed: interleaved eta at least 0.85 and cap-holdout pooled eta above 0.514 (declared before the run).
+\Cref{fig:o21-4} shows the gate.
 \begin{figure}[H]\centering
 \begin{tikzpicture}[node distance=5mm and 7mm]
   \node[nosp/data] (a) {8 seeds};
@@ -42,22 +46,23 @@ For every seed: interleaved eta at least 0.85 and cap-holdout pooled eta above 0
   \node[nosp/fail, right=of c] (d) {FAIL 7 of 8};
   \draw[nosp/arrow] (a) -- (b); \draw[nosp/arrow] (b) -- (c); \draw[nosp/arrow] (c) -- (d);
 \end{tikzpicture}
-\caption{21 gate.}
+\caption{21 gate.}\label{fig:o21-4}
 \end{figure}
 Gate, as recorded: for every seed, interleaved passes eta at least 0.85 and cap-holdout pooled eta above 0.514. Result: 7 of 8 seeds pass.
 
 \subsection*{Results against the baselines}
+\Cref{tab:o21-5} lists the results against the baselines.
 \begin{table}[H]\centering\small
+\caption{21 by seed (full run, 2026-11-05).}\label{tab:o21-5}
 \begin{tabularx}{\linewidth}{@{}p{3.6cm}p{2.6cm}p{2.4cm}p{2.4cm}X@{}}\toprule
 Seeds & Meshes & Training & Inference & Result \\\midrule
-1337 & high depth complexity & 1 model & ONNX, CPU & interleaved fails (0.846); cap-holdout 0.389 \\
+1337 & high depth complexity & 1 model & ONNX \citep{onnxruntime}, CPU & interleaved fails (0.846); cap-holdout 0.389 \\
 2024, 7, 11, 23, 42, 99, 314 & high depth complexity & 1 model each & ONNX, CPU & all pass both; cap-holdout from 0.637 to 0.848 \\\bottomrule
 \end{tabularx}
-\caption{21 by seed (full run, 2026-11-05).}
 \end{table}
 
 \subsection*{Limits and disclaimer}
-The owner closed the series as interleaved-only (todo file, lines 611 to 613, as cited by the 2026-11-17 audit). The gate has a weak point: on the cap-holdout split, all 900 test views share one optimum, so the gate there is nearly degenerate (the audit of 2026-11-17). The 2026-11-17 audit classed the cause as gate baseline with seed variance, and set the decision to DROP. A re-run that reported 8 of 8 did not match this verdict file, which says 7 of 8.
+I closed the series as interleaved-only (todo file, lines 611 to 613, as cited by the 2026-11-17 audit). The gate has a weak point: on the cap-holdout split, all 900 test views share one optimum, so the gate there is nearly degenerate (the audit of 2026-11-17). The 2026-11-17 audit classed the cause as gate baseline with seed variance, and set the decision to DROP. A re-run that reported 8 of 8 did not match this verdict file, which says 7 of 8.
 
 \subsection*{Cost}
 Run time: \notrecorded. Training time: \notrecorded.

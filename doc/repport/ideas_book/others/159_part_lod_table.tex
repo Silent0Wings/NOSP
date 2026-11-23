@@ -2,6 +2,7 @@
 
 \subsection*{Mechanism}
 A 108-row table is built ahead of time from fitted labels. Each row holds, per part, the finest level that any label pose asks for. A part that any training pose sees is never dropped. At run time a CPU lookup picks the row and the GPU draws its levels.
+\Cref{fig:o159-1} shows the run-time path.
 \begin{figure}[H]\centering
 \begin{tikzpicture}[node distance=4mm and 5mm]
   \node[nosp/data, text width=2.9cm] (m0) {camera pose};
@@ -12,10 +13,11 @@ A 108-row table is built ahead of time from fitted labels. Each row holds, per p
   \draw[nosp/arrow] (m1) -- (m2);
   \draw[nosp/arrow] (m2) -- (m3);
 \end{tikzpicture}
-\caption{\texttt{159\_part\_lod\_table} at run time (steps, not a measured timeline).}
+\caption{\texttt{159\_part\_lod\_table} at run time (steps, not a measured timeline).}\label{fig:o159-1}
 \end{figure}
 
 \subsection*{Visual}
+\Cref{fig:o159-2} contrasts the fixed rule with the learned rule.
 \begin{figure}[H]\centering
 \begin{tikzpicture}[node distance=4mm and 5mm]
   \node[nosp/data, text width=2.9cm] (s0) {camera pose};
@@ -24,30 +26,33 @@ A 108-row table is built ahead of time from fitted labels. Each row holds, per p
   \draw[nosp/arrow] (s0) -- (s1);
   \draw[nosp/arrow] (s1) -- (s2);
 \end{tikzpicture}
-\caption{Schematic: how \texttt{159\_part\_lod\_table} picks its answer. No picture of this idea exists in the repository.}
+\caption{Schematic: how \texttt{159\_part\_lod\_table} picks its answer. No picture of this idea exists in the repository.}\label{fig:o159-2}
 \end{figure}
 
 \subsection*{Model}
-No network. The table of 108 rows is filled from the fitted labels of idea 154.
+No network. The table of 108 rows is filled from the fitted labels of idea \idearef{154}.
 
 \subsection*{Test gate}
+\Cref{fig:o159-3} shows the gate.
 \begin{figure}[H]\centering
 \begin{tikzpicture}[node distance=5mm and 5mm]
   \node[nosp/data, text width=2.9cm] (a) {whole mesh (reported); distance rule on the GPU (baseline); table arm; best-case labels (reported)};
-  \node[nosp/cpu, text width=2.9cm, right=of a] (r) {3 size tiers; held-out views including the top; 12 timing rounds (owner, item 159 e); 40 dB floor at most 10 \% of views};
+  \node[nosp/cpu, text width=2.9cm, right=of a] (r) {3 size tiers; held-out views including the top; 12 timing rounds (my decision, item 159 e); 40 dB floor at most 10 \% of views};
   \node[nosp/box, text width=3.3cm, right=of r] (c) {frame time below the distance rule at every size; worst of 3 seeds; CI upper below 1; at most 10 \% of views under 40 dB};
   \node[nosp/pass, text width=1.8cm, right=of c, yshift=6mm] (p) {PASS};
   \node[nosp/fail, text width=1.8cm, right=of c, yshift=-6mm] (f) {FAIL};
   \draw[nosp/arrow] (a) -- (r); \draw[nosp/arrow] (r) -- (c);
   \draw[nosp/arrow] (c) -- (p); \draw[nosp/arrow] (c) -- (f);
 \end{tikzpicture}
-\caption{\texttt{159\string_part\string_lod\string_table} test gate, as recorded.}
+\caption{\texttt{159\string_part\string_lod\string_table} test gate, as recorded.}\label{fig:o159-3}
 \end{figure}
-Gate as declared (owner, items 138 and 159): frame time below the distance rule at every mesh size, worst of 3 seeds, CI upper below 1, and no more than 10 \% of views under the 40 dB floor.
+Gate as declared (my decisions, items 138 and 159): frame time below the distance rule at every mesh size, worst of 3 seeds, CI upper below 1, and no more than 10 \% of views under the 40 dB floor.
 
 \subsection*{Results against the baselines}
+\Cref{tab:o159-4} lists the results against the baselines.
 \begin{table}[H]\centering\small
-\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{3.3cm}>{\raggedright\arraybackslash}p{2.7cm}>{\raggedright\arraybackslash}p{2.6cm}>{\raggedright\arraybackslash}p{2.5cm}>{\raggedright\arraybackslash}X@{}}
+\caption{\texttt{159\_part\_lod\_table} against its baselines.}\label{tab:o159-4}
+\begin{tabularx}{\linewidth}{@{}Q@{}}
 \toprule
 Arm & Meshes & Training & Inference & Result \\
 \midrule
@@ -56,7 +61,6 @@ Share of best-case views under 40 dB & held-out views & labels & none & 25.5 \% 
 Indicative frame times, T100k\_1 (microseconds) & 1 mesh & none & none & whole mesh 21.6; distance rule 31.1; table 22.9 (not a verdict) \\
 \bottomrule
 \end{tabularx}
-\caption{\texttt{159\_part\_lod\_table} against its baselines.}
 \end{table}
 
 \subsection*{Limits and disclaimer}

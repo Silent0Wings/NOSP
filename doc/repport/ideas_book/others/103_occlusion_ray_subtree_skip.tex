@@ -2,6 +2,7 @@
 
 \subsection*{Mechanism}
 A primary ray walks a fixed BVH from the root. The network turns off subtrees that rays from one camera region never enter, so the walk skips them. No tree is rebuilt.
+\Cref{fig:o103-1} shows the idea at run time.
 \begin{figure}[H]\centering
 \begin{tikzpicture}[node distance=4mm and 5mm]
   \node[nosp/data, text width=2.5cm] (n0) {camera position};
@@ -12,25 +13,27 @@ A primary ray walks a fixed BVH from the root. The network turns off subtrees th
   \draw[nosp/arrow] (n1) -- (n2);
   \draw[nosp/arrow] (n2) -- (n3);
 \end{tikzpicture}
-\caption{Schematic: 103\_occlusion\_ray\_subtree\_skip at run time.}
+\caption{Schematic: 103\_occlusion\_ray\_subtree\_skip at run time.}\label{fig:o103-1}
 \end{figure}
 
 \subsection*{Visual}
 No picture of this idea exists in \texttt{doc/repport/diagrams/} or in \texttt{.ignore/benchmark\_results/}, so the sketch below is a schematic.
+\Cref{fig:o103-2} is a schematic.
 \begin{figure}[H]\centering
 \begin{tikzpicture}[node distance=3mm]
   \node[nosp/box, text width=10cm] (b) {Fixed rule: the walk enters every subtree};
   \node[nosp/model, text width=10cm, below=of b] (a) {Learned rule: subtrees off for this camera region are skipped};
 \end{tikzpicture}
-\caption{Schematic: the fixed rule against the learned rule for this idea.}
+\caption{Schematic: the fixed rule against the learned rule for this idea.}\label{fig:o103-2}
 \end{figure}
 
 \subsection*{Model}
-No model is trained in this idea. It reads idea 100's networks, so its skip bits are idea 100's (item 8). Layers and data: \notrecorded.
+No model is trained in this idea. It reads idea \idearef{100}'s networks, so its skip bits are idea \idearef{100}'s (item 8). Layers and data: \notrecorded.
 No model is trained.
 
 \subsection*{Test gate}
 Gate, as recorded: skip arms against the full trace on the held-out camera views; the run is recorded BLOCKED by the network-must-decide guard.
+\Cref{fig:o103-3} shows the test gate.
 \begin{figure}[H]\centering
 \begin{tikzpicture}[node distance=5mm and 6mm]
   \node[nosp/data, text width=3.3cm] (arms) {skip arms; full trace};
@@ -43,24 +46,25 @@ Gate, as recorded: skip arms against the full trace on the held-out camera views
   \draw[nosp/arrow] (crit) -- (pass);
   \draw[nosp/arrow] (crit) -- (fail);
 \end{tikzpicture}
-\caption{Schematic: arms, runs, criterion and outcome of the gate of 103\_occlusion\_ray\_subtree\_skip.}
+\caption{Schematic: arms, runs, criterion and outcome of the gate of 103\_occlusion\_ray\_subtree\_skip.}\label{fig:o103-3}
 \end{figure}
 
 \subsection*{Results against the baselines}
+\Cref{tab:o103-4} lists the results against the baselines.
 \begin{table}[H]\centering\small\raggedright
-\begin{tabular}{@{}p{3.1cm}p{2.3cm}p{2.7cm}p{3.1cm}p{5.2cm}@{}}
+\caption{103\_occlusion\_ray\_subtree\_skip against its baselines, as recorded (ratio to the baseline; below 1 is faster).}\label{tab:o103-4}
+\begin{tabularx}{\linewidth}{@{}Q@{}}
 \toprule
 Arm & Meshes & Training & Inference & Result \\ \midrule
 Full trace (baseline) & 27 mesh-seed pairs & none & none & 1.000 (reference) \\
-Skip arms & 27 mesh-seed pairs & reads idea 100 & none & removed 25-45 \% of triangles on 26 pairs; time 0.99-1.03 per mesh and seed (worst seed 0.998-1.031); diagnostic, not a verdict \\
+Skip arms & 27 mesh-seed pairs & reads idea \idearef{100} & none & removed 25-45 \% of triangles on 26 pairs; time 0.99-1.03 per mesh and seed (worst seed 0.998-1.031); diagnostic, not a verdict \\
 Per-mesh A/A & 9 merged meshes & none & none & 0.995-1.015 (T250k\_1 1.0149) \\
 \bottomrule
-\end{tabular}
-\caption{103\_occlusion\_ray\_subtree\_skip against its baselines, as recorded (ratio to the baseline; below 1 is faster).}
+\end{tabularx}
 \end{table}
 
 \subsection*{Limits and disclaimer}
-BLOCKED, no verdict. The guard fired on T100k\_1, where idea 100's seed-1337 network removes nothing. The diagnostic shows the skipped subtrees are never entered by the closest-hit walk, so skipping them saves nothing (item 8). Item 80 dropped the idea from the queue for the same reason (no headroom). The catalog fail class is model.
+BLOCKED, no verdict. The guard fired on T100k\_1, where idea \idearef{100}'s seed-1337 network removes nothing. The diagnostic shows the skipped subtrees are never entered by the closest-hit walk, so skipping them saves nothing (item 8). Item 80 dropped the idea from the queue for the same reason (no headroom). The catalog fail class is model.
 
 \subsection*{Cost}
 Run times: \notrecorded.

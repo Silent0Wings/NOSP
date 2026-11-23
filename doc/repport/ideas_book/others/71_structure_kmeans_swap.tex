@@ -2,6 +2,7 @@
 
 \subsection*{Mechanism}
 Each view is keyed by its direction and log distance. K-means assigns it to one of 64 clusters. The cluster's stored structure (the one with the lowest cost in that cluster) is used for the view, so there is one swap per view. The cost is read from recorded per-view costs, not from a new trace.
+\Cref{fig:o71-1} shows the steps at run time.
 \begin{figure}[H]\centering
 \begin{tikzpicture}[node distance=7mm and 8mm]
   \node[nosp/data] (in) {view: direction\\+ log distance};
@@ -10,43 +11,46 @@ Each view is keyed by its direction and log distance. K-means assigns it to one 
   \node[nosp/box, right=of sw] (out) {recorded cost\\vs best single};
   \draw[nosp/arrow] (in) -- (km); \draw[nosp/arrow] (km) -- (sw); \draw[nosp/arrow] (sw) -- (out);
 \end{tikzpicture}
-\caption{Idea 71 at run time: a nearest-centre lookup and one structure swap per view.}
+\caption{Idea 71 at run time: a nearest-centre lookup and one structure swap per view.}\label{fig:o71-1}
 \end{figure}
 
 \subsection*{Visual}
+\Cref{fig:o71-2} shows the picture from the repository.
 \begin{figure}[H]\centering
 \includegraphics[width=.7\linewidth]{doc/repport/diagrams/71_structure_kmeans_swap.png}
-\caption{Repository diagram for idea 71.}
+\caption{Repository diagram for idea \idearef{71}.}\label{fig:o71-2}
 \end{figure}
 
 \subsection*{Model}
-No model is trained. The eight structures are the default SAH tree (leaf 4, depth 48) and idea 65's seven entrants: bruteforce, bvh-index, tinybvh, flatbvh-sah, uniform-grid, rtree and pca-oriented (owner decisions, round 10, item 5). K-means has 64 clusters, 25 rounds, starting centres from seeds 1, 2 and 3, fitted on the training views only. An empty cluster keeps the best single structure. Input: 6000 recorded views per mesh.
+No model is trained. The eight structures are the default SAH\citep{goldsmith1987automatic,macdonald1990heuristics} tree (leaf 4, depth 48) and idea \idearef{65}'s seven entrants: bruteforce, bvh-index, tinybvh, flatbvh-sah, uniform-grid, rtree and pca-oriented (my decisions record, round 10, item 5). K-means has 64 clusters, 25 rounds, starting centres from seeds 1, 2 and 3, fitted on the training views only. An empty cluster keeps the best single structure. Input: 6000 recorded views per mesh.
 
 \subsection*{Test gate}
+\Cref{fig:o71-3} shows the test gate.
 \begin{figure}[H]\centering
 \begin{tikzpicture}[node distance=6mm and 9mm]
   \node[nosp/data] (a) {bunny, dragon\_res4,\\dragon\_res3};
-  \node[nosp/box, right=of a] (b) {cap\_holdout, worst of\\3 k-means seeds};
-  \node[nosp/box, right=of b] (c) {k-means / best single,\\ratio and CI upper};
-  \node[nosp/gate, right=of c] (g) {both $<$ 1\\on every mesh?};
+  \node[nosp/box, text width=2.5cm, right=of a] (b) {cap\_holdout, worst of\\3 k-means seeds};
+  \node[nosp/box, text width=2.5cm, right=of b] (c) {k-means / best single,\\ratio and CI upper};
+  \node[nosp/gate, text width=2.5cm, right=of c] (g) {both $<$ 1\\on every mesh?};
   \node[nosp/fail, above right=3mm and 8mm of g] (f) {FAIL 1/3};
   \draw[nosp/arrow] (a) -- (b); \draw[nosp/arrow] (b) -- (c); \draw[nosp/arrow] (c) -- (g);
   \draw[nosp/arrow] (g) -- node[above, font=\scriptsize]{no} (f);
 \end{tikzpicture}
-\caption{Idea 71 gate: the swap must beat the best single structure on every mesh.}
+\caption{Idea 71 gate: the swap must beat the best single structure on every mesh.}\label{fig:o71-3}
 \end{figure}
-Gate (owner, round 12, item 1): for every mesh, taking the worst of 3 k-means seeds, on cap\_holdout: pooled k-means-pick cost / pooled best-single cost $<$ 1, and the upper bound of its 95 \% bootstrap CI $<$ 1.
+Gate (my decision, round 12, item 1): for every mesh, taking the worst of 3 k-means seeds, on cap\_holdout: pooled k-means-pick cost / pooled best-single cost $<$ 1, and the upper bound of its 95 \% bootstrap\citep{efron1993bootstrap} CI $<$ 1.
 
 \subsection*{Results against the baselines}
-Worst seed on cap\_holdout. Best single structure: bunny uniform-grid; both dragons default SAH.
+Worst seed on cap\_holdout. Best single structure: bunny\citep{turk1994zippered} uniform-grid; both dragons default SAH.
+\Cref{tab:o71-4} lists the arms and their results.
 \begin{table}[H]\centering\small
-\begin{tabular}{@{}llllll@{}}\toprule
+\caption{Idea 71 against its own best single structure. Per-view ceiling against the best single: bunny 0.858, dragon\_res4 0.999, dragon\_res3 0.99993.}\label{tab:o71-4}
+\begin{tabularx}{\linewidth}{@{}l l >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}X l@{}}\toprule
 Mesh & Best single & k-means / best single (CI upper) & k-means / default SAH & Result \\\midrule
 bunny & uniform-grid & 0.88587 (0.89751) & 1.02021 & pass \\
 dragon\_res4 & default SAH & 1.03266 (1.04569) & 1.03266 & fail \\
 dragon\_res3 & default SAH & 1.00000 (1.00000) & 1.00000 & fail (no gain) \\
-\bottomrule\end{tabular}
-\caption{Idea 71 against its own best single structure. Per-view ceiling against the best single: bunny 0.858, dragon\_res4 0.999, dragon\_res3 0.99993.}
+\bottomrule\end{tabularx}
 \end{table}
 
 \subsection*{Limits and disclaimer}
@@ -55,7 +59,7 @@ dragon\_res3 & default SAH & 1.00000 (1.00000) & 1.00000 & fail (no gain) \\
   \item Dragon\_res4 is 3.3 \% more expensive than its best single structure (1.03266), and its CI upper end is 4.6 \% over.
   \item Dragon\_res3 ties exactly: on every unseen cap view the swap picks the default SAH, so the ratio is 1.00000, not below 1.
   \item The bunny pass is against uniform-grid, which costs 1.15 times the default SAH. Against the default SAH, k-means costs 1.004 to 1.020 times as much. It is not a real gain.
-  \item The owner knew before the build that the dragon views have almost no room (ceiling 0.999 and 1.000 of SAH; round 12, item 4).
+  \item I knew before the build that the dragon views have almost no room (ceiling 0.999 and 1.000 of SAH; round 12, item 4).
   \item Counted cost only. A time reading was specified for the bunny only and is not used in the verdict.
 \end{itemize}
 
