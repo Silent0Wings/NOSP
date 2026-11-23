@@ -113,7 +113,7 @@ Last update: 2026-11-21 18:05 by the machine's clock (visual debug view done (it
 - [x] interactive mode step 2: session data root in the app loaders (item 260) (todo: app-interactive-dataroot)
 - [x] interactive mode step 3: the Interactive tab and its screens (item 260) (todo: app-interactive-screens)
 - [x] interactive mode step 4: tests, parity, build, GUI smoke with screenshots (item 260) (todo: app-interactive-verify)
-- [ ] [currently being worked on , avoid edits ] interactive mode step 5: book section (item 260) (todo: app-interactive-book)
+- [x] interactive mode step 5: book section (item 260) (todo: app-interactive-book)
 - [ ] interactive mode step 6: idea 149 trainable on a single mesh (item 260) (todo: app-interactive-149)
 - [ ] interactive mode later: winner 157 in sessions (item 260) (todo: app-interactive-later-157)
 - [ ] interactive mode later: winner 160 in sessions (item 260) (todo: app-interactive-later-160)
