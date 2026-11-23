@@ -14,7 +14,9 @@
 #include <cstddef>
 #include <functional>
 #include <future>
+#include <map>
 #include <memory>
+#include <utility>
 #include <string>
 #include <vector>
 
@@ -77,6 +79,14 @@ struct SessionRow {
     features::dataroot::Session session;
 };
 
+/// The runner's time estimate of one idea on one mesh (train_session.py --estimate).
+struct TimeEstimate {
+    bool ready = false;
+    bool failed = false;
+    double total = 0.0;
+    std::vector<std::pair<std::string, double>> stages; ///< "device check" first, then the idea's stages
+};
+
 /// What the interactive screens keep between frames.
 struct InteractiveState {
     std::vector<InteractiveMesh> meshes;
@@ -108,6 +118,17 @@ struct InteractiveState {
     bool trainFailed = false;
     bool trainCancelled = false;
     bool quick = false;         ///< the runner gets --quick
+    // time estimates: one per idea, quick and full, for the chosen mesh; computed one runner call at a time in the background
+    std::map<std::string, TimeEstimate> estimates; ///< key: mesh path | triangles | idea | quick/full
+    std::vector<std::string> estQueue;             ///< keys still to ask for
+    struct EstimateJob {
+        std::unique_ptr<ChildProcess> process;
+        std::string key;  ///< the key being asked for
+        std::string file; ///< its output file
+    };
+    std::vector<EstimateJob> estJobs;              ///< at most 4 runner calls at once (each is a short Python start)
+    std::string stageSeen;                         ///< the stage the training screen last saw
+    double stageStartElapsed = 0.0;                ///< elapsed seconds when that stage began
     bool cancelling = false;    ///< CTRL_BREAK sent, waiting for the runner to end (3 s, then the tree is killed)
     double cancelSentS = 0.0;
 };
@@ -150,6 +171,8 @@ private:
     void FrameSessionStart();
     void FramePickMesh();
     void FramePickIdea();
+    void PumpEstimates();
+    void QueueEstimates();
     void FrameTraining();
     void FrameLoadSession();
     void StartTraining();

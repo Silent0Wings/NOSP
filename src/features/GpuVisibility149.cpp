@@ -18,6 +18,7 @@
 //   - a camera jump (more than half a mesh unit between two frames) is a new view: the caches start empty there, the
 //     winner's cold pass per view. The winner's warm pass (the same path again, caches kept) is not replayed.
 #include "nosp/features/GpuVisibility149.hpp"
+#include "nosp/features/DataRoot.hpp"
 
 #include "nosp/render/MeshAsset.hpp"
 #include "nosp/render/gl/GlApi.hpp"
@@ -797,26 +798,47 @@ MeshCpu LoadMeshCpu(int index, const ProgressFn& progress) {
         if (progress) progress(std::string(what) + " " + m.name, base + part / static_cast<float>(GpuVisibility149::kMeshCount));
     };
 
-    // The mesh: sha256 against the winner's pin, parsed, grouped as the winner's tool (max group 64, the engine's grouping).
+    // Interactive mode: with a session active, every input is the session's (its mesh, rig, poses, held rows and network);
+    // the recorded run's pins and manifests do not apply to a mesh the user trained on.
+    const bool session = dataroot::ActiveFor("149");
     report("mesh", 0.0f);
-    const std::string objRel = std::string(kMeshDir) + "/" + m.name + ".obj";
-    const std::string obj = ReadAll(Input(objRel, "mesh"));
-    if (Sha256Of(obj) != PinOf(objRel)) throw std::runtime_error("mesh " + objRel + " differs from the winner's pin");
+    std::string objPath;
+    if (session) {
+        objPath = Input(dataroot::ResolveMeshPath("149", ""), "session mesh");
+    } else {
+        const std::string objRel = std::string(kMeshDir) + "/" + m.name + ".obj";
+        objPath = Input(objRel, "mesh");
+    }
+    const std::string obj = ReadAll(objPath);
+    if (session) {
+        const std::string want = dataroot::ExpectedMeshSha256("149", "");
+        if (!want.empty() && Sha256Of(obj) != want) throw std::runtime_error("the session's mesh.obj differs from the mesh it was trained on");
+    } else if (Sha256Of(obj) != PinOf(std::string(kMeshDir) + "/" + m.name + ".obj")) {
+        throw std::runtime_error("mesh " + objPath + " differs from the winner's pin");
+    }
     const render::MeshData mesh = render::ParseObjMesh(obj);
-    if (mesh.Empty()) throw std::runtime_error("mesh has no usable triangles: " + objRel);
+    if (mesh.Empty()) throw std::runtime_error("mesh has no usable triangles: " + objPath);
     const scene::Topology topo = scene::AnalyseTopology(mesh.triangles);
     const scene::Groups groups = scene::BuildGroups(mesh.triangles, topo, kMaxGroup);
     m.grouped = scene::BuildGroupedMesh(mesh.triangles, groups.groupOf, groups.desc.size());
     m.parts = static_cast<std::uint32_t>(groups.desc.size());
     m.tris = static_cast<std::uint32_t>(mesh.triangles.size());
 
-    // Rig centre and unit radius (idea 166's manifest) and the centre and radius of the mesh (the winner's MeshCpu).
-    const nlohmann::json pool = nlohmann::json::parse(ReadAll(Input(kManifest166, "scene manifest"))).at("pool");
-    const auto entry = pool.find(m.name);
-    if (entry == pool.end()) throw std::runtime_error("the scene manifest has no entry for " + m.name);
-    const auto rig = entry->at("rig_centre").get<std::array<float, 3>>();
-    m.rig = { rig[0], rig[1], rig[2] };
-    m.unit = entry->at("unit_radius").get<float>();
+    // Rig centre and unit radius (idea 166's manifest, or the session's rig.json) and the centre and radius of the mesh.
+    if (session) {
+        const nlohmann::json rigJson = nlohmann::json::parse(
+            ReadAll(Input(dataroot::ResolveIdeaPath("149", "01_rig/" + m.name + "/rig.json"), "session rig")));
+        const auto rig = rigJson.at("rig_centre").get<std::array<float, 3>>();
+        m.rig = { rig[0], rig[1], rig[2] };
+        m.unit = rigJson.at("unit_radius").get<float>();
+    } else {
+        const nlohmann::json pool = nlohmann::json::parse(ReadAll(Input(kManifest166, "scene manifest"))).at("pool");
+        const auto entry = pool.find(m.name);
+        if (entry == pool.end()) throw std::runtime_error("the scene manifest has no entry for " + m.name);
+        const auto rig = entry->at("rig_centre").get<std::array<float, 3>>();
+        m.rig = { rig[0], rig[1], rig[2] };
+        m.unit = entry->at("unit_radius").get<float>();
+    }
     Vec3 lo{ 1e30f, 1e30f, 1e30f }, hi{ -1e30f, -1e30f, -1e30f };
     for (std::size_t v = 0; v + 2 < m.grouped.positions.size(); v += 3) {
         const Vec3 p{ m.grouped.positions[v], m.grouped.positions[v + 1], m.grouped.positions[v + 2] };
@@ -829,23 +851,25 @@ MeshCpu LoadMeshCpu(int index, const ProgressFn& progress) {
         m.radius = std::max(m.radius, Len(p - m.centre));
     }
 
-    // The poses of the held-out views and their rows (the winner's tour of the 108 views).
+    // The poses of the held-out views and their rows (the winner's tour of the 108 views; the session's own held views).
     report("poses", 0.2f);
     const std::string posesRel = std::string(kPosesDir) + "/" + m.name + "/poses.csv";
-    const std::string posesPath = Input(posesRel, "poses");
-    if (Sha256Of(ReadAll(posesPath)) != PinOf(posesRel)) throw std::runtime_error("poses " + posesRel + " differ from the winner's pin");
+    const std::string posesPath = Input(dataroot::ResolveIdeaPath("149", "05_costs/" + m.name + "/poses.csv", posesRel), "poses");
+    if (!session && Sha256Of(ReadAll(posesPath)) != PinOf(posesRel)) throw std::runtime_error("poses " + posesRel + " differ from the winner's pin");
     m.poses = ReadPoses(posesPath);
-    m.rows = ReadRows(Input(std::string(kRowsDir) + "/" + m.name + "/held_rows.txt", "held rows"), m.poses.size());
+    const std::string rowsRel = std::string(kRowsDir) + "/" + m.name + "/held_rows.txt";
+    m.rows = ReadRows(Input(dataroot::ResolveIdeaPath("149", "03_labels/" + m.name + "/held_rows.txt", rowsRel), "held rows"), m.poses.size());
 
-    // The network of seed 1337 (the winner's pin in its manifest), checked against the manifest's sha256.
+    // The network of seed 1337 (the winner's pin in its manifest, or the session's own file), checked against the manifest's sha256.
     report("network", 0.4f);
     const std::string netRel = std::string(kNetDir) + "/" + m.name + "/seed1337_all.x149net";
-    const std::string netBytes = ReadAll(Input(netRel, "network"));
-    if (Sha256Of(netBytes) != ManifestSha("05_export/" + m.name + "/seed1337_all.x149net")) {
+    const std::string netPath = Input(dataroot::ResolveIdeaPath("149", "05_export/" + m.name + "/seed1337_all.x149net", netRel), "network");
+    const std::string netBytes = ReadAll(netPath);
+    if (!session && Sha256Of(netBytes) != ManifestSha("05_export/" + m.name + "/seed1337_all.x149net")) {
         throw std::runtime_error("network " + netRel + " differs from the winner's manifest");
     }
-    m.net = ParseNetwork(netBytes, netRel);
-    if (m.net.parts != m.parts) throw std::runtime_error("network " + netRel + " was made for another part count");
+    m.net = ParseNetwork(netBytes, netPath);
+    if (m.net.parts != m.parts) throw std::runtime_error("network " + netPath + " was made for another part count");
     m.zcut = Zcut(m.net.hideThreshold);
 
     report("parts", 0.6f);
@@ -1477,6 +1501,7 @@ GpuVisibility149::~GpuVisibility149() {
 }
 
 const char* GpuVisibility149::MeshName(int mesh) noexcept {
+    if (dataroot::ActiveFor("149")) return mesh == 0 ? dataroot::ActiveSession().meshName.c_str() : "?"; // a session: its one mesh
     if (mesh < 0 || mesh >= kMeshCount) return "?";
     return kMeshNames[mesh];
 }
@@ -1772,7 +1797,8 @@ bool GpuVisibility149::SameAnswers(std::string& report, std::string& error) {
         return false;
     }
     try {
-        const std::string rel = std::string(kLogitsDir) + "/" + s.cpu.name + "/seed1337_all_logits.bin";
+        const std::string rel = dataroot::ResolveIdeaPath("149", "06_guard/" + s.cpu.name + "/seed1337_all_logits.bin",
+                                                          std::string(kLogitsDir) + "/" + s.cpu.name + "/seed1337_all_logits.bin");
         const std::string bytes = ReadAll(Input(rel, "winner logits"));
         const std::size_t views = s.cpu.rows.size();
         const std::size_t parts = s.partsCount;

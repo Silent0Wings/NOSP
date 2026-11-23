@@ -45,9 +45,9 @@ constexpr IdeaOption kIdeas[] = {
     { "59", "59 Recursive split predictor, more views", "The same network as 09, trained on more views.", true },
     { "47", "47 Hybrid root split", "One fixed top split, and a network picks the splits under it.", true },
     { "61", "61 Hybrid root split, more views", "The same as 47, trained on more views.", true },
-    { "56", "56 Split classifier", "A small network picks the root split of your mesh for each view; SAH builds the rest.", true },
-    { "75", "75 Nearest-neighbour root split", "Each view takes the best of 153 root splits from its nearest trained views.", true },
-    { "149", "149 GPU visibility", "Needs the scene and a camera rig: planned as the second step.", false },
+    { "56", "56 Split classifier", "A network picks the root split for each view; SAH builds the rest.", true },
+    { "75", "75 Nearest-neighbour root split", "Each view takes the best of 153 root splits from its neighbours.", true },
+    { "149", "149 GPU visibility", "A network hides the parts you cannot see, on the GPU.", true },
     { "145", "145 Mesh table", "Needs the tier meshes.", false },
     { "168", "168 Stored table", "Needs the scene.", false },
     { "171", "171 Visibility cache", "Needs the scene.", false },
@@ -131,6 +131,17 @@ double NumberOf(const nlohmann::json& j, std::initializer_list<const char*> keys
         if (it != j.end() && it->is_number()) return it->get<double>();
     }
     return fallback;
+}
+
+/// "12 s", "4 min", "1.5 h": a rough time for a label.
+std::string Approx(double s) {
+    if (s < 90.0) return std::string(TextFormat("%d s", std::max(1, static_cast<int>(s + 0.5))));
+    if (s < 5400.0) return std::string(TextFormat("%d min", static_cast<int>(s / 60.0 + 0.5)));
+    return std::string(TextFormat("%.1f h", s / 3600.0));
+}
+
+std::string EstimateKey(const InteractiveState& s, const std::string& idea, bool quick) {
+    return s.meshPath + "|" + std::to_string(s.meshTriangles) + "|" + idea + "|" + (quick ? "quick" : "full");
 }
 
 /// Back-button row shared by the screens; true when Back is pressed (or Esc).
@@ -270,10 +281,79 @@ void GuiApp::FramePickMesh() {
 
 // ---- idea -------------------------------------------------------------------------------------
 
+void GuiApp::QueueEstimates() {
+    InteractiveState& s = inter_;
+    s.estQueue.clear();
+    for (const IdeaOption& idea : kIdeas) {
+        if (!idea.enabled) continue;
+        for (const bool quick : { true, false }) {
+            const std::string key = EstimateKey(s, idea.id, quick);
+            if (s.estimates.find(key) == s.estimates.end()) s.estQueue.push_back(key);
+        }
+    }
+}
+
+void GuiApp::PumpEstimates() {
+    // `train_session.py --estimate` in hidden children, four at a time; the UI only reads the finished answers.
+    InteractiveState& s = inter_;
+    for (std::size_t i = 0; i < s.estJobs.size();) {
+        InteractiveState::EstimateJob& job = s.estJobs[i];
+        if (job.process->Running()) {
+            ++i;
+            continue;
+        }
+        TimeEstimate est;
+        try {
+            std::ifstream in(job.file);
+            const nlohmann::json j = nlohmann::json::parse(in, nullptr, false);
+            if (j.is_object() && j.contains("stages") && job.process->ExitCode() == 0) {
+                est.total = j.value("total_seconds", 0.0);
+                for (const auto& st : j["stages"]) est.stages.emplace_back(st.value("name", std::string()), st.value("seconds", 0.0));
+                est.ready = est.total > 0.0;
+            }
+        } catch (...) {
+        }
+        est.failed = !est.ready;
+        s.estimates[job.key] = est;
+        std::error_code rec;
+        fs::remove(job.file, rec);
+        s.estJobs.erase(s.estJobs.begin() + static_cast<std::ptrdiff_t>(i));
+    }
+    const fs::path root = RepoRoot();
+    const fs::path python = root / "tools" / "training" / ".venv" / "Scripts" / "python.exe";
+    while (!s.estQueue.empty() && s.estJobs.size() < 4) {
+        const std::string key = s.estQueue.back();
+        s.estQueue.pop_back();
+        if (s.estimates.find(key) != s.estimates.end()) continue;
+        bool running = false;
+        for (const auto& job : s.estJobs) running = running || job.key == key;
+        if (running) continue;
+        // key = mesh | triangles | idea | quick or full
+        const std::size_t a = key.rfind('|'), b = key.rfind('|', a - 1), c = key.rfind('|', b - 1);
+        const std::string mesh = key.substr(0, c), idea = key.substr(b + 1, a - b - 1), mode = key.substr(a + 1);
+        std::error_code ec;
+        fs::create_directories(root / "sessions", ec);
+        InteractiveState::EstimateJob job;
+        job.key = key;
+        job.file = (root / "sessions" / ("estimate_" + idea + "_" + mode + ".tmp.json")).string();
+        job.process = std::make_unique<ChildProcess>();
+        std::string error;
+        const std::string args = "-I tools/sessions/train_session.py --idea " + idea + " --mesh \"" + mesh + "\" --estimate" +
+                                 (mode == "quick" ? " --quick" : "");
+        if (!fs::exists(python, ec) || !job.process->Start(python.string(), args, root.string(), job.file, error)) {
+            s.estimates[key] = TimeEstimate{ false, true, 0.0, {} };
+            continue;
+        }
+        s.estJobs.push_back(std::move(job));
+    }
+}
+
 void GuiApp::FramePickIdea() {
     bool back = false;
     bool start = false;
     int picked = -1;
+    if (inter_.estQueue.empty() && inter_.estJobs.empty()) QueueEstimates();
+    PumpEstimates();
     BeginDrawing();
     ClearBackground(kBackground);
     Header("Pick a winner", TextFormat("Mesh: %s, %zu triangles", inter_.meshLabel.c_str(), inter_.meshTriangles));
@@ -286,7 +366,18 @@ void GuiApp::FramePickIdea() {
         GuiToggle(Slot(40, y, 420, rowH - 3), idea.title, &on);
         GuiSetState(STATE_NORMAL);
         if (idea.enabled && on && inter_.ideaSel != static_cast<int>(i)) picked = static_cast<int>(i);
-        DrawText(idea.line, 480, y + 5, 14, idea.enabled ? RAYWHITE : GRAY);
+        if (idea.enabled) {
+            const auto q = inter_.estimates.find(EstimateKey(inter_, idea.id, true));
+            const auto f = inter_.estimates.find(EstimateKey(inter_, idea.id, false));
+            const auto text = [](const std::map<std::string, TimeEstimate>::const_iterator& it,
+                                 const std::map<std::string, TimeEstimate>& all) {
+                if (it == all.end()) return std::string("...");
+                return it->second.ready ? Approx(it->second.total) : std::string("?");
+            };
+            DrawText(("about " + text(q, inter_.estimates) + " quick, " + text(f, inter_.estimates) + " full").c_str(),
+                     470, y + 5, 14, ORANGE);
+        }
+        DrawText(idea.line, 700, y + 5, 14, idea.enabled ? RAYWHITE : GRAY);
     }
     back = BackButton(GetScreenHeight() - 100);
     GuiSetState(inter_.ideaSel >= 0 ? STATE_NORMAL : STATE_DISABLED);
@@ -316,6 +407,9 @@ void GuiApp::StartTraining() {
     s.trainCancelled = false;
     s.cancelling = false;
     s.quick = options_.smokeQuick;
+    if (s.estimates.find(EstimateKey(s, s.ideaId, s.quick)) == s.estimates.end()) s.estQueue.push_back(EstimateKey(s, s.ideaId, s.quick));
+    s.stageSeen.clear();
+    s.stageStartElapsed = 0.0;
     s.startS = GetTime();
     s.endS = 0.0;
     s.lastPollS = 0.0;
@@ -439,6 +533,7 @@ void GuiApp::FrameTraining() {
     if (s.cancelling && (!s.process || !s.process->Running() || GetTime() - s.cancelSentS >= 3.0)) FinishCancel();
     const bool running = s.process != nullptr;
     if (running && !s.cancelling) PollTraining();
+    PumpEstimates();
     if (s.trainDone) {
         dr::Session ses;
         std::string error;
@@ -466,7 +561,29 @@ void GuiApp::FrameTraining() {
     float value = s.fraction;
     GuiProgressBar(Slot(40, 120, 880, 28), "", "", &value, 0.0f, 1.0f);
     DrawText(TextFormat("%.0f %%", s.fraction * 100.0f), 930, 124, 18, RAYWHITE);
-    DrawText(TextFormat("Elapsed %s", Seconds(elapsed).c_str()), 40, 162, 18, LIGHTGRAY);
+    if (s.stage != s.stageSeen) {
+        s.stageSeen = s.stage;
+        s.stageStartElapsed = elapsed;
+    }
+    std::string timeText = std::string("Elapsed ") + Seconds(elapsed);
+    const auto est = s.estimates.find(EstimateKey(s, s.ideaId, s.quick));
+    if (est != s.estimates.end() && est->second.ready && !over) {
+        // time left: the estimated stages not yet started, plus what is left of the stage running now
+        double after = 0.0, current = 0.0;
+        bool found = false;
+        for (const auto& st : est->second.stages) {
+            if (found) after += st.second;
+            else if (st.first == s.stage) {
+                found = true;
+                current = st.second;
+            }
+        }
+        if (!found) after = est->second.total; // "Starting": the whole run is ahead
+        const double left = after + std::max(0.0, current - (elapsed - s.stageStartElapsed)) + (found ? 0.0 : 0.0);
+        timeText += TextFormat("   |   estimated total about %s, about %s left", Approx(est->second.total).c_str(),
+                               Approx(std::max(left, 1.0)).c_str());
+    }
+    DrawText(timeText.c_str(), 40, 162, 18, LIGHTGRAY);
     if (!s.lastLine.empty()) DrawWrapped(s.lastLine, 40, 196, 1100, 16, GRAY);
     if (s.trainCancelled) DrawText("Cancelled. The session is marked cancelled and cannot be opened.", 40, 260, 18, ORANGE);
     if (s.trainFailed) DrawWrapped(s.trainError, 40, 260, 1100, 18, kRed);

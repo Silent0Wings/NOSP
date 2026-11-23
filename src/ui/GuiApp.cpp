@@ -314,7 +314,7 @@ int GuiApp::Run() {
         SmokeStartTraining();
         trainSmoke_ = true;
     }
-    shotAtS_ = GetTime() + (options_.smokeScreen == "open" ? 3.5 : 1.0); // a session needs time to load
+    shotAtS_ = GetTime() + (options_.smokeScreen == "open" ? 3.5 : options_.smokeScreen == "idea" ? 4.0 : 1.0); // a session needs time to load; the estimates too
     const bool runSmoke = smoke || diagramSmoke_ || tabSmoke_ || trainSmoke_;
     while (!quit_ && !WindowShouldClose()) {
         switch (screen_) {
