@@ -50,6 +50,46 @@ The table stores, for each of 288 camera buckets, the mesh groups that some trai
 \caption{145 table arm at run time. No network runs and nothing is read back from the GPU.}\label{fig:w145-1}
 \end{figure}
 
+\providecommand{\nospsphereps}[4][nospData]{\draw[#1, thick] (#2,#3) circle (#4);
+  \draw[#1, thin] (#2-#4,#3) arc (180:360:#4 and #4*0.35); \draw[#1, thin, dashed] (#2-#4,#3) arc (180:0:#4 and #4*0.35);}
+\subsection*{How it works}
+\Cref{fig:w145-pipe} follows one frame through the table arm of 145: the camera's bucket picks a stored row, and the row says which groups to draw.
+\begin{nosppipeline}{How 145 works, from the mesh to the screen. Magenta: skipped (dashed); green: kept; blue: the camera's bucket and its table row. The first three steps are built once. Illustration, not a measured view.\label{fig:w145-pipe}}
+  \nosppanel{one mesh, cut into groups (built once)}{%
+    \begin{scope}[shift={(-0.55,-0.75)}]\nospaxes{2.15}
+    \nospbox{0}{0}{0}{0.85}{0.85}{0.85}\nospbox{0.85}{0}{0}{0.85}{0.85}{0.85}
+    \nospbox{0}{0.85}{0}{0.85}{0.85}{0.85}\nospbox{0.85}{0.85}{0}{0.85}{0.85}{0.85}\end{scope}}
+  \nosppanel{camera directions in buckets (built once)}{%
+    \nospsphereps{0}{0}{1.0}
+    \draw[thin, black!55] (0,0) ellipse (0.45 and 1.0) (0,0) ellipse (0.8 and 1.0);
+    \draw[thin, black!55] (-0.89,0.45) arc (180:360:0.89 and 0.3) (-0.89,-0.45) arc (180:360:0.89 and 0.3);}
+  \nosppanel{table of kept groups per bucket (built once)}{%
+    \foreach \r/\a/\b/\c/\d in {0/1/0/1/1, 1/1/1/0/0, 2/0/1/1/0, 3/1/0/0/1}{
+      \foreach \k/\v in {0/\a, 1/\b, 2/\c, 3/\d}{
+        \ifnum\v=1 \filldraw[draw=black!60, fill=nospWin!35] (-0.8+\k*0.4,0.75-\r*0.4) rectangle ++(0.4,0.4);
+        \else \draw[black!60] (-0.8+\k*0.4,0.75-\r*0.4) rectangle ++(0.4,0.4); \fi}}}
+  \nosppanel{camera pose: its bucket picks one table row}{%
+    \nospeye{-1.0}{-0.85}
+    \nospsphereps{-0.85}{0.3}{0.6}
+    \filldraw[draw=nospData, fill=nospData!40, thick] (-0.7,0.45) ellipse (0.2 and 0.13);
+    \nospprojector{(-1.0,-0.7)}{(-0.78,0.4)}
+    \foreach \r/\a/\b/\c/\d in {0/1/0/1/1, 1/1/1/0/0, 2/0/1/1/0, 3/1/0/0/1}{
+      \foreach \k/\v in {0/\a, 1/\b, 2/\c, 3/\d}{
+        \ifnum\v=1 \filldraw[draw=black!60, fill=nospWin!35] (0.05+\k*0.35,0.65-\r*0.35) rectangle ++(0.35,0.35);
+        \else \draw[black!60] (0.05+\k*0.35,0.65-\r*0.35) rectangle ++(0.35,0.35); \fi}}
+    \draw[nospData, very thick] (0.05,-0.05) rectangle (1.45,0.3);
+    \draw[nosp/pipearrow, nospData, thick] (-0.4,0.35) -- (-0.02,0.12);}
+  \nosppanel{kept groups drawn, the others are not sent}{%
+    \nospeye{-1.38}{0.1}\nospfrustum{-1.18}{0.1}{1.55}{0.1}{2.0}{2.3}
+    \begin{scope}[shift={(-0.25,-0.75)}]
+    \nospbox[nospWin]{0}{0}{0}{0.8}{0.8}{0.8}\nospbox[nospSkip, dashed]{0.8}{0}{0}{0.8}{0.8}{0.8}
+    \nospbox[nospWin]{0}{0.8}{0}{0.8}{0.8}{0.8}\nospbox[nospSkip, dashed]{0.8}{0.8}{0}{0.8}{0.8}{0.8}\end{scope}}
+  \nosppanel{one multi-draw of the resident buffer: the frame}{%
+    \nospscreen{3.0}{2.3}
+    \begin{scope}[shift={(-0.9,-0.55)}]
+      \nospcube[nospWin]{0}{0}{0}{0.8}\nospcube[nospWin]{0}{0.8}{0}{0.8}\end{scope}}
+\end{nosppipeline}
+
 \subsection*{Architecture}
 \Cref{fig:w145-arch} shows which part runs where: everything that decides is a lookup on the CPU, and the GPU only draws the kept ranges from a buffer that never changes.
 \begin{figure}[H]\centering

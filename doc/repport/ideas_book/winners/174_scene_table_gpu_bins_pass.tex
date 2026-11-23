@@ -48,6 +48,44 @@ Each kept object reads its stored row, as in winner \idearef{168} (host work). T
 \caption{174 at run time. The bin test that cost the most on the host is now one GPU pass.}\label{fig:w174-1}
 \end{figure}
 
+\subsection*{How it works}
+\Cref{fig:w174-pipe} follows one frame through 174, from the scene to the screen.
+\begin{nosppipeline}{How 174 works, from the scene to the screen. Magenta: skipped (dashed); green: kept or written. The host reads the rows and uploads the records; one GPU pass tests the bins. Illustration, not a measured view.\label{fig:w174-pipe}}
+  \nosppanel{the objects that stay after the frustum test}{%
+    \nospeye{-1.38}{0}\nospfrustum{-1.18}{0}{1.55}{0}{2.0}{2.3}
+    \nospcube{0.1}{0}{0}{0.6}\nospcube{0.95}{-0.45}{0}{0.6}\nospcube{0.4}{0.7}{0}{0.5}}
+  \nosppanel{each kept object reads its stored row}{%
+    \foreach \y in {0.7,0,-0.7}{
+      \nospcube{-1.9}{\y/0.8-0.25}{0}{0.5}
+      \foreach \c in {0,...,4} \filldraw[draw=nospData, fill=nospData!30] (-0.5+\c*0.38,\y-0.17) rectangle ++(0.34,0.34);}}
+  \nosppanel{the rows are uploaded, one record per object}{%
+    \foreach \y in {0.6,0,-0.6} \foreach \c in {0,...,3} \filldraw[draw=nospData, fill=nospData!30] (-1.5+\c*0.26,\y-0.15) rectangle ++(0.23,0.3);
+    \draw[nosp/pipearrow, -{Stealth[length=1.8mm]}, thick] (-0.35,0) -- (0.1,0);
+    \draw[nospGpu, thick] (0.15,-1.0) rectangle (1.5,1.0);
+    \foreach \y in {0.6,0,-0.6} \foreach \c in {0,...,3} \filldraw[draw=nospData, fill=nospData!30] (0.28+\c*0.3,\y-0.15) rectangle ++(0.26,0.3);
+    \node[font=\tiny, nospGpu] at (0.82,1.12) {GPU buffer};}
+  \nosppanel{one GPU pass tests every bin of every listed group}{%
+    \nospeye{1.35}{0.55}
+    \begin{scope}[shift={(-0.35,-0.1)}]
+    \begin{scope}[nosp/3d]
+      \draw[nosp/wire, nospSkip, dashed] (-0.7,-0.7,-0.7) -- (0.7,-0.7,-0.7) -- (0.7,0.7,-0.7) -- (-0.7,0.7,-0.7) -- cycle;
+      \draw[nosp/wire, nospSkip, dashed] (-0.7,-0.7,-0.7) -- (-0.7,-0.7,0.7) (-0.7,0.7,-0.7) -- (-0.7,0.7,0.7);
+      \draw[nosp/wire, nospWin] (-0.7,-0.7,0.7) -- (0.7,-0.7,0.7) -- (0.7,0.7,0.7) -- (-0.7,0.7,0.7) -- cycle;
+      \draw[nosp/wire, nospWin] (0.7,-0.7,0.7) -- (0.7,-0.7,-0.7) -- (0.7,0.7,-0.7) -- (0.7,0.7,0.7);
+      \draw[nosp/wire, nospWin] (0.7,0.7,-0.7) -- (-0.7,0.7,-0.7) -- (-0.7,0.7,0.7);
+    \end{scope}\end{scope}
+    \nospprojector{(1.17,0.55)}{(0.21,0.4)}\nospprojector{(1.17,0.55)}{(0.21,-0.72)}
+    \node[font=\tiny, nospGpu] at (-0.9,1.1) {one GPU pass};}
+  \nosppanel{one draw command is written per kept entry}{%
+    \foreach \x/\k in {0/1,1/0,2/1,3/1,4/0,5/0,6/1,7/1} {
+      \ifnum\k=1 \filldraw[draw=nospWin, thick, fill=nospWin!35] (-1.5+\x*0.375,-0.35) rectangle ++(0.34,0.7);
+      \else \draw[nospSkip, dashed, thick] (-1.5+\x*0.375,-0.35) rectangle ++(0.34,0.7); \fi}
+    \node[font=\scriptsize, align=center] at (0,0.75) {draw commands};}
+  \nosppanel{one indirect multi-draw per object: the frame}{%
+    \nospscreen{3.0}{2.3}
+    \nospcube[nospWin]{-1.3}{-0.3}{0}{0.7}\nospcube[nospWin]{0.3}{-0.1}{0}{0.7}}
+\end{nosppipeline}
+
 \subsection*{Architecture}
 \Cref{fig:w174-arch} shows which part runs where and what passes between them: the host reads the stored rows and uploads one record per object; one GPU pass tests every bin and writes the draw commands.
 \begin{figure}[H]\centering

@@ -1,0 +1,98 @@
+% 'How it works' sketches of the winning ideas (owner, 2026-11-23, item 259): a chain of small 3D line drawings, in the
+% style of the classic viewing-pipeline figures (object -> world -> eye -> screen; centre of projection, projectors, view
+% plane). Drawn from scratch in TikZ. Loaded by preamble.tex.
+%
+% USE (2 to 8 panels; 4 per row; the chain turns down to the next row):
+%   \begin{nosppipeline}{caption text\label{fig:w147-pipe}}
+%     \nosppanel{object space}{\nospaxes{1.1}\nospcube{-0.4}{-0.4}{0}{0.8}}
+%     \nosppanel{camera}{...}
+%   \end{nosppipeline}
+% Inside a panel the origin is the panel centre; the panel is about 3.4 cm x 2.7 cm (x from -1.6 to 1.6, y from -1.15 to 1.25).
+% Every drawing below uses the oblique projection of scope style nosp/3d: x to the right, y up, z towards the viewer
+% (drawn down-left), so the shapes read as 3D line drawings.
+%
+% HELPERS (all inside a panel):
+%   \nospaxes{len}                        x, y, z axes with labels
+%   \nospcube[style]{x}{y}{z}{size}       a wire cube (front corner x,y,z), e.g. style nospSkip, dashed for a skipped part
+%   \nospbox[style]{x}{y}{z}{dx}{dy}{dz}  a wire box
+%   \nospeye{x}{y}                        an eye (camera) at 2D point x,y, looking right
+%   \nospcop{x}{y}                        a centre of projection: a dot with label COP
+%   \nospfrustum{ax}{ay}{cx}{cy}{w}{h}    a view frustum from apex (ax,ay) to a far rectangle centred (cx,cy), w x h
+%   \nospviewplane{cx}{cy}{w}{h}          a slanted view (projection) plane, light yellow, centred (cx,cy)
+%   \nospprojector{(a)}{(b)}              a dash-dot projector line between two 2D points
+%   \nospsun{x}{y}                        a light source (sun) with rays
+%   \nospscreen{w}{h}                     a screen rectangle centred on the panel (screen space)
+%   \nospgrid{x0}{y0}{nx}{ny}{d}          a flat grid of nx x ny cells of size d (tiles, cells, table rows)
+% Colours keep their meanings: magenta nospSkip = skipped or hidden; green nospWin = kept or drawn; nospData blue = data.
+
+\usetikzlibrary{decorations.pathreplacing}
+\tikzset{
+  nosp/3d/.style={x={(0.8cm,0cm)}, y={(0cm,0.8cm)}, z={(-0.34cm,-0.25cm)}},
+  nosp/panel/.style={draw=black!60, thick, minimum width=3.4cm, minimum height=2.75cm, inner sep=0pt},
+  nosp/paneltitle/.style={font=\scriptsize\bfseries, align=center, text width=3.3cm},
+  nosp/pipearrow/.style={-{Stealth[length=2.6mm]}, very thick, black!75},
+  nosp/projector/.style={dash dot, thin, black!70},
+  nosp/wire/.style={thick, line join=round},
+}
+\newcount\nospPipeN
+\newenvironment{nosppipeline}[1]{%
+  \def\nospPipeCaption{#1}\global\nospPipeN=0
+  \begin{figure}[H]\centering\begin{tikzpicture}[x=1cm, y=1cm]%
+}{%
+  \end{tikzpicture}\caption{\nospPipeCaption}\end{figure}%
+}
+% panel i at column (i-1) mod 4, row (i-1) div 4; 4.1 cm apart, rows 4.5 cm apart (room for 3-line titles and the turn)
+\newcommand{\nosppanel}[2]{%
+  \global\advance\nospPipeN by 1
+  \pgfmathtruncatemacro{\nospPc}{mod(\the\nospPipeN-1,4)}%
+  \pgfmathtruncatemacro{\nospPr}{div(\the\nospPipeN-1,4)}%
+  \node[nosp/panel] (pipeP\the\nospPipeN) at (\nospPc*4.1, -\nospPr*4.5) {};
+  \node[nosp/paneltitle, anchor=north] at (pipeP\the\nospPipeN.south) {#1};
+  \begin{scope}[shift={(pipeP\the\nospPipeN.center)}]
+    \clip (-1.68,-1.36) rectangle (1.68,1.36);
+    #2
+  \end{scope}
+  \ifnum\nospPipeN>1
+    \pgfmathtruncatemacro{\nospPprev}{\the\nospPipeN-1}%
+    \ifnum\nospPc=0
+      % the turn: out of the right side of the last panel, down past its title, left along the gap, down into the next row
+      \draw[nosp/pipearrow, rounded corners=4pt] (pipeP\nospPprev.east) -- ++(0.3,0) |- ([yshift=0.32cm]pipeP\the\nospPipeN.north) -- (pipeP\the\nospPipeN.north);
+    \else
+      \draw[nosp/pipearrow] (pipeP\nospPprev.east) -- (pipeP\the\nospPipeN.west);
+    \fi
+  \fi
+}
+
+\newcommand{\nospaxes}[1]{%
+  \begin{scope}[nosp/3d]
+    \draw[-{Stealth[length=1.4mm]}, black!70] (0,0,0) -- (#1,0,0) node[right, font=\tiny\itshape] {x};
+    \draw[-{Stealth[length=1.4mm]}, black!70] (0,0,0) -- (0,#1,0) node[above, font=\tiny\itshape] {y};
+    \draw[-{Stealth[length=1.4mm]}, black!70] (0,0,0) -- (0,0,#1) node[below left, font=\tiny\itshape, inner sep=0pt] {z};
+  \end{scope}}
+\newcommand{\nospbox}[7][black]{%
+  \begin{scope}[nosp/3d]
+    \draw[nosp/wire, #1] (#2,#3,#4) -- ++(#5,0,0) -- ++(0,#6,0) -- ++(-#5,0,0) -- cycle;
+    \draw[nosp/wire, #1] (#2,#3,#4+#7) -- ++(#5,0,0) -- ++(0,#6,0) -- ++(-#5,0,0) -- cycle;
+    \draw[nosp/wire, #1] (#2,#3,#4) -- ++(0,0,#7) (#2+#5,#3,#4) -- ++(0,0,#7) (#2+#5,#3+#6,#4) -- ++(0,0,#7) (#2,#3+#6,#4) -- ++(0,0,#7);
+  \end{scope}}
+\newcommand{\nospcube}[5][black]{\nospbox[#1]{#2}{#3}{#4}{#5}{#5}{#5}}
+\newcommand{\nospeye}[2]{%
+  \draw[thick] (#1-0.16,#2) .. controls (#1-0.02,#2+0.13) and (#1+0.1,#2+0.1) .. (#1+0.17,#2)
+                            .. controls (#1+0.1,#2-0.1) and (#1-0.02,#2-0.13) .. (#1-0.16,#2);
+  \fill (#1+0.04,#2) circle (0.045);}
+\newcommand{\nospcop}[2]{\fill (#1,#2) circle (0.05); \node[font=\tiny, below] at (#1,#2) {COP};}
+\newcommand{\nospfrustum}[6]{%
+  \draw[nosp/projector] (#1,#2) -- (#3,#4-#6/2) (#1,#2) -- (#3,#4+#6/2) (#1,#2) -- (#3-#5/3,#4+#6/2-0.12) (#1,#2) -- (#3-#5/3,#4-#6/2-0.12);
+  \draw[thin, black!70] (#3,#4-#6/2) -- (#3,#4+#6/2) -- (#3-#5/3,#4+#6/2-0.12) -- (#3-#5/3,#4-#6/2-0.12) -- cycle;}
+\newcommand{\nospviewplane}[4]{%
+  \filldraw[draw=black!70, fill=nospYellow!25] (#1-#3/2,#2-#4/2) -- (#1-#3/2+0.3,#2-#4/2+0.25+#4) -- (#1+#3/2+0.3,#2+#4/2+0.25) -- (#1+#3/2,#2-#4/2-0.0) -- cycle;}
+\newcommand{\nospprojector}[2]{\draw[nosp/projector] #1 -- #2;}
+\newcommand{\nospsun}[2]{%
+  \filldraw[draw=nospYellow!80!black, fill=nospYellow!60] (#1,#2) circle (0.16);
+  \foreach \a in {0,45,...,315} \draw[nospYellow!80!black] ($(#1,#2)+(\a:0.22)$) -- ($(#1,#2)+(\a:0.32)$);}
+\newcommand{\nospscreen}[2]{\draw[very thick] (-#1/2,-#2/2) rectangle (#1/2,#2/2);}
+\newcommand{\nospgrid}[5]{%
+  \begin{scope}[nosp/3d]
+    \foreach \i in {0,...,#3} \draw[black!55] (#1+\i*#5,0,#2) -- (#1+\i*#5,0,#2+#4*#5);
+    \foreach \j in {0,...,#4} \draw[black!55] (#1,0,#2+\j*#5) -- (#1+#3*#5,0,#2+\j*#5);
+  \end{scope}}

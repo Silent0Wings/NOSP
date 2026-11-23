@@ -48,6 +48,44 @@ The screen is cut into tiles, and each tile keeps a list of the lights that touc
 \caption{164 at run time. The per-tile loop is inside every timed arm.}\label{fig:w164-1}
 \end{figure}
 
+\subsection*{How it works}
+\Cref{fig:w164-pipe} follows one view through 164, from the camera pose to the upload.
+\begin{nosppipeline}{How 164 works, from the camera pose to the GPU. Magenta: left out (dashed); green: kept; yellow: lights. The table is built once. Illustration, not a measured view.\label{fig:w164-pipe}}
+  \nosppanel{the camera pose picks a table entry}{%
+    \nospcube{-0.4}{-0.4}{-0.4}{0.8}
+    \draw[black!50, dashed] (0,-0.05) ellipse (1.2 and 0.45);
+    \foreach \a in {20,70,120,170,220,270,320} {
+      \fill[nospData] ({1.2*cos(\a)},{-0.05+0.45*sin(\a)}) circle (0.07);}
+    \fill[nospWin] ({1.2*cos(120)},{-0.05+0.45*sin(120)}) circle (0.12);
+    \fill[nospYellow] (0.1,0.2) circle (0.09); \fill[nospYellow] (-0.25,-0.4) circle (0.09);
+    \nospeye{-1.1}{0.9}}
+  \nosppanel{a hit copies the stored lists; a miss builds them}{%
+    \begin{scope}[shift={(-0.5,-0.3)}, nosp/3d]
+      \fill[nospWin!40] (1.0,0,0.5) -- ++(0.5,0,0) -- ++(0,0,0.5) -- ++(-0.5,0,0) -- cycle;
+    \end{scope}
+    \begin{scope}[shift={(-0.5,-0.3)}]\nospgrid{0}{0}{4}{4}{0.5}\end{scope}
+    \draw[nosp/pipearrow, -{Stealth[length=1.6mm]}, thick, nospWin] (0.25,-0.35) -- (0.25,0.45);
+    \node[font=\tiny, nospWin] at (0.25,0.65) {hit: copy};
+    \draw[nospSkip, dashed, thick, -{Stealth[length=1.6mm]}] (-1.2,-0.6) -- (-1.2,0.45);
+    \node[font=\tiny, nospSkip] at (-1.0,0.65) {miss: build};}
+  \nosppanel{the screen is cut into tiles}{%
+    \nospscreen{2.6}{1.9}
+    \foreach \i in {1,...,3} \draw[black!50] (-1.3+\i*0.65,-0.95) -- (-1.3+\i*0.65,0.95);
+    \foreach \j in {1,...,2} \draw[black!50] (-1.3,-0.95+\j*0.633) -- (1.3,-0.95+\j*0.633);
+    \foreach \x/\y in {-0.75/0.4, 0.3/0.55, 0.5/-0.4, -0.2/-0.6}{\fill[nospYellow] (\x,\y) circle (0.1);}}
+  \nosppanel{each tile keeps the lights that touch it}{%
+    \draw[thick, nospData, fill=nospData!12] (-0.3,-0.3) rectangle (0.3,0.3);
+    \foreach \x/\y in {-1.2/0.8, 1.2/0.85, -1.1/-0.8, 1.15/-0.75}{\draw[nospSkip, thick] (\x,\y) circle (0.1);}
+    \foreach \x/\y in {-0.7/0.85, 0.85/0.1}{\fill[nospYellow] (\x,\y) circle (0.1); \draw[gray!70] (0,0) -- (\x,\y);}}
+  \nosppanel{tile grid and light list go to the GPU}{%
+    \foreach \i in {0,...,3} \foreach \j in {0,...,2} {\draw[black!55] (-1.45+\i*0.4,0.1+\j*0.4) rectangle ++(0.36,0.36);}
+    \foreach \i in {0,...,5} {\filldraw[draw=nospYellow!80!black, fill=nospYellow!60] (-1.45+\i*0.22,-0.75) rectangle ++(0.18,0.3);}
+    \draw[very thick, nospGpu] (0.6,-0.7) rectangle (1.5,0.75);
+    \node[font=\scriptsize\bfseries, nospGpu] at (1.05,0.0) {GPU};
+    \draw[nosp/pipearrow, -{Stealth[length=1.6mm]}, thick] (0.2,0.35) -- (0.55,0.35);
+    \draw[nosp/pipearrow, -{Stealth[length=1.6mm]}, thick] (0.0,-0.6) -- (0.55,-0.4);}
+\end{nosppipeline}
+
 \subsection*{Architecture}
 \Cref{fig:w164-arch} shows which part runs where and what passes between them: the table and the list building run on the CPU; only the finished grid and light list go to the GPU.
 \begin{figure}[H]\centering

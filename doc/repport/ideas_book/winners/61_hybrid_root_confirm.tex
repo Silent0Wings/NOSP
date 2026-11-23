@@ -51,6 +51,70 @@ This is idea \idearef{47}'s flow, copied and changed only in the number of views
 \caption{Idea 61 at run time. The root is the same for all views.}\label{fig:w61-1}
 \end{figure}
 
+\subsection*{How it works}
+\Cref{fig:w61-pipe} follows idea 61, the repeat of idea \idearef{47} on more views, from the fixed root plane to the counted cost of its tree.
+\begin{nosppipeline}{How 61 works, from the views to the counted cost of a view. Green eyes: the held-out views. Blue: data; purple: the network; green: kept. The root plane is the same for every view. Illustration, not a measured view.\label{fig:w61-pipe}}
+  \nosppanel{root plane chosen once on training views (built once)}{%
+    \begin{scope}[shift={{(-0.4,-0.35)}}]
+      \nospcube{0}{0}{0}{1.0}
+      \fill[nospData!30] (0.23,0.275) ellipse (0.26 and 0.2);
+      \begin{scope}[nosp/3d]\filldraw[draw=nospWin, thick, fill=nospWin!25, fill opacity=0.7] (0.44,0,0) -- (0.44,1.0,0) -- (0.44,1.0,1.0) -- (0.44,0,1.0) -- cycle;\end{scope}
+    \end{scope}
+    \foreach \a/\c in {160/black, 120/black, 80/nospWin, 40/black, 0/nospWin, -40/black, -80/nospWin, -120/black, -160/black}{
+      \begin{scope}[shift={({1.2*cos(\a)}, {0.98*sin(\a)})}, rotate=\a+180, scale=1.15, \c]\nospeye{0}{0}\end{scope}}
+    }
+  \nosppanel{a view arrives; the root plane stays the same}{%
+    \nospeye{-1.38}{0.1}\nospfrustum{-1.18}{0.1}{1.5}{0.1}{1.9}{2.5}
+    \begin{scope}[shift={{(0.05,-0.3)}}]
+      \nospcube{0}{0}{0}{1.0}
+      \fill[nospData!30] (0.23,0.275) ellipse (0.26 and 0.2);
+      \begin{scope}[nosp/3d]\filldraw[draw=nospWin, thick, fill=nospWin!25, fill opacity=0.7] (0.44,0,0) -- (0.44,1.0,0) -- (0.44,1.0,1.0) -- (0.44,0,1.0) -- cycle;\end{scope}
+    \end{scope}
+}
+  \nosppanel{node network picks the splits below the root}{%
+    \begin{scope}[shift={(0,0.1)}]
+    \draw[nospModel, thick, rounded corners] (-0.65,-0.85) rectangle (0.85,0.85);
+    \foreach \a in {0.45,0,-0.45}{\foreach \b in {0.6,0.2,-0.2,-0.6}{\draw[black!35] (-0.4,\a) -- (0.1,\b);}}
+    \foreach \a in {0.6,0.2,-0.2,-0.6}{\foreach \b in {0.45,0,-0.45}{\draw[black!35] (0.1,\a) -- (0.6,\b);}}
+    \foreach \y in {0.45,0,-0.45}{\filldraw[fill=nospModel!25, draw=nospModel] (-0.4,\y) circle (0.09); \filldraw[fill=nospModel!25, draw=nospModel] (0.6,\y) circle (0.09);}
+    \foreach \y in {0.6,0.2,-0.2,-0.6}{\filldraw[fill=nospModel!25, draw=nospModel] (0.1,\y) circle (0.09);}
+    \foreach \y in {0.3,0.08,-0.14,-0.36}{\filldraw[draw=nospData, fill=nospData!25] (-1.5,\y) rectangle ++(0.3,0.2);}
+    \foreach \y in {0.08,-0.14,-0.36}{\filldraw[draw=nospData, fill=nospData!25] (1.2,\y) rectangle ++(0.3,0.2);}
+    \draw[nosp/pipearrow, thin] (-1.15,0) -- (-0.7,0); \draw[nosp/pipearrow, thin] (0.9,0) -- (1.15,0);
+    \end{scope}
+    \node[font=\tiny, align=center] at (0,-1.08) {out: axis, position, leaf flag};}
+  \nosppanel{splits below the root, from the network}{%
+    \begin{scope}[shift={(-0.1,-0.45)}]
+      \nospcube{0}{0}{0}{1.3}
+      \begin{scope}[nosp/3d]
+        \filldraw[draw=nospWin, thick, fill=nospWin!15, fill opacity=0.7] (0.57,0,0) -- (0.57,1.3,0) -- (0.57,1.3,1.3) -- (0.57,0,1.3) -- cycle;
+        \filldraw[draw=nospWin, thick, fill=nospWin!35, fill opacity=0.7] (0,0.5,0) -- (0.57,0.5,0) -- (0.57,0.5,1.3) -- (0,0.5,1.3) -- cycle;
+        \filldraw[draw=nospWin, thick, fill=nospWin!35, fill opacity=0.7] (0.57,0,0.7) -- (1.3,0,0.7) -- (1.3,1.3,0.7) -- (0.57,1.3,0.7) -- cycle;
+      \end{scope}
+    \end{scope}}
+  \nosppanel{the depth-2 tree, fixed root on top}{%
+    \node[draw=nospData, fill=nospData!25, circle, inner sep=2.5pt] (r) at (0,0.85) {};
+    \node[draw=nospModel, fill=nospModel!25, circle, inner sep=2pt] (a) at (-0.7,0.1) {};
+    \node[draw=nospModel, fill=nospModel!25, circle, inner sep=2pt] (b) at (0.7,0.1) {};
+    \draw (r) -- (a) (r) -- (b);
+    \foreach \x/\p in {-1.1/a,-0.3/a,0.3/b,1.1/b}{\filldraw[draw=nospWin, fill=nospWin!35] (\x-0.14,-0.8) rectangle ++(0.28,0.28); \draw (\p) -- (\x,-0.52);}
+    \node[font=\tiny, anchor=west] at (0.15,0.85) {fixed root};}
+  \nosppanel{counted cost against the control and the heuristic}{%
+    \begin{scope}[shift={(-1.2,-0.45)}]
+      \nospcube{0}{0}{0}{0.6}
+      \begin{scope}[nosp/3d]\filldraw[draw=nospWin, fill=nospWin!25, thick, fill opacity=0.7] (0.26,0,0) -- (0.26,0.6,0) -- (0.26,0.6,0.6) -- (0.26,0,0.6) -- cycle;\end{scope}\end{scope}
+    \node[font=\tiny] at (-1.0,0.5) {H1};
+    \begin{scope}[shift={(-0.2,-0.45)}]
+      \nospcube{0}{0}{0}{0.6}
+      \begin{scope}[nosp/3d]\filldraw[draw=black!60, fill=black!8, thick, fill opacity=0.7] (0.38,0,0) -- (0.38,0.6,0) -- (0.38,0.6,0.6) -- (0.38,0,0.6) -- cycle;\end{scope}\end{scope}
+    \node[font=\tiny] at (0.0,0.5) {H0};
+    \begin{scope}[shift={(0.8,-0.45)}]
+      \nospcube{0}{0}{0}{0.6}
+      \begin{scope}[nosp/3d]\filldraw[draw=black!60, dashed, fill=black!8, thick, fill opacity=0.7] (0.3,0,0) -- (0.3,0.6,0) -- (0.3,0.6,0.6) -- (0.3,0,0.6) -- cycle;\end{scope}\end{scope}
+    \node[font=\tiny] at (1.0,0.5) {heuristic};
+    \node[font=\tiny] at (0,-1.1) {cost counted for all three};}
+\end{nosppipeline}
+
 \subsection*{Architecture}
 \Cref{fig:w61-arch} shows which part runs where: the root and the network are built once, and at run time the CPU puts the same root on every view and lets the network split below it.
 \begin{figure}[H]\centering
