@@ -336,7 +336,9 @@ int RunWinners(const std::string& sceneName, const std::string& pathName, const 
     Camera3D camera = cameraOfFrame(0);
     bool freeCamera = ownScene && ownFrames == 0;
     bool debugView = false; // G: the feature's debug view (SceneFeature::SetDebugView), off by default
+    bool noPanel = false;   // P: hide the text panel (--no-panel: clean pictures of the scene, e.g. the ideas book)
     for (int i = 1; i < __argc; ++i) {
+        if (std::strcmp(__argv[i], "--no-panel") == 0) noPanel = true;
         if (std::strcmp(__argv[i], "--debug-view") == 0 && feature->DebugLegend() != nullptr) {
             debugView = true; // --debug-view: start with it on (for pictures of the debug view)
             feature->SetDebugView(true);
@@ -348,6 +350,7 @@ int RunWinners(const std::string& sceneName, const std::string& pathName, const 
     int plainW = 0, plainH = 0;
     while (!WindowShouldClose()) {
         if (IsKeyPressed(KEY_C)) freeCamera = !freeCamera;
+        if (IsKeyPressed(KEY_P)) noPanel = !noPanel;
         if (IsKeyPressed(KEY_G) && feature->DebugLegend() != nullptr) {
             debugView = !debugView;
             feature->SetDebugView(debugView);
@@ -426,7 +429,7 @@ int RunWinners(const std::string& sceneName, const std::string& pathName, const 
         panelRows.push_back({ cameraLine, 14, GREEN });
         panelRows.push_back({ feature->DebugLegend() != nullptr ? "[G] show the decision   [C] free / path camera   [Esc] quit   Shown, not recorded."
                                                                 : "[C] free / path camera   [Esc] quit   Shown, not recorded.", 12, GRAY });
-        nosp::ui::DrawTextPanel(20, 20, GetScreenWidth() - 40, panelRows);
+        if (!noPanel) nosp::ui::DrawTextPanel(20, 20, GetScreenWidth() - 40, panelRows);
         EndDrawing();
 
         if (smokeFrames > 0 && ++frame >= smokeFrames) break;
