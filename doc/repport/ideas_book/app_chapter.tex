@@ -18,6 +18,51 @@ The app holds 17 entries in six tabs. Every entry is a winner or its confirmatio
 The scenes are the winners' scenes. The shared scene and the app's platform are in the card (items 233 and 234).
 \nospspec{Scene and platform of the app}{objects in the shared scene/10 or 40 or 160, meshes per object/one of nine, triangles per mesh/86\,000 to 440\,000, OpenGL version/4.3, graphics card/RTX 3080}
 
+\subsection*{How to run the app}
+\phantomsection\label{sec:app-run}
+
+I build the app once and then start it from the repository folder. The steps are these (\cref{fig:app_run}).
+
+\begin{enumerate}
+  \item Install the tools of the hardware chapter: Visual Studio 2022 with MSVC, CMake 3.25 or newer, and Ninja (\texttt{README.md}, section 4).
+  \item In a Windows command prompt, go to the repository folder and run \texttt{scripts\textbackslash{}build.bat}. When \path{build/} has no cache, it first runs \texttt{cmake -{}-preset release}, then it builds the Release tree (\path{scripts/build/build.bat}, \path{CMakePresets.json}).
+  \item The program is \path{build/bin/nosp_app.exe}.
+  \item Run \texttt{scripts\textbackslash{}run\_app.bat}. It builds first if the program is missing, goes to the repository folder, and starts \texttt{build\textbackslash{}bin\textbackslash{}nosp\_app.exe} from there (\texttt{scripts/run/run\_app.bat}). Started with no flags, the program opens the menu (\texttt{src/main.cpp}).
+  \item Pick a category tab, then an entry, then the scene options, and press Enter. The scene loads and runs.
+  \item Read the live panel: what the winner wins on, the recorded result, the limit, the baseline's live cost, the winner's live cost, the extra memory, and the counts of parts kept and drawn (\texttt{src/ui/GuiRunning.cpp}).
+\end{enumerate}
+
+The graphics chip must support OpenGL 4.3 (my laptop uses the RTX 3080, with the Windows graphics preference set to High performance; see \xref{hw:libs}{the setup report}). The menu has seven tabs in the code: the six categories of the entries and a Viewer tab for the first bunny and dragon viewer (\texttt{src/ui/GuiApp.cpp}).
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[node distance=7mm]
+  \node[nosp/cpu, text width=2.6cm, align=center, font=\footnotesize] (b) {Build:\\\texttt{build.bat}};
+  \node[nosp/data, text width=2.6cm, align=center, font=\footnotesize, right=of b] (r) {Run:\\\texttt{nosp\_app.exe}};
+  \node[nosp/data, text width=2.6cm, align=center, font=\footnotesize, right=of r] (p) {Pick a tab, an entry, a scene};
+  \node[nosp/gpu, text width=2.6cm, align=center, font=\footnotesize, right=of p] (l) {Read the live panel};
+  \draw[nosp/arrow] (b) -- (r);
+  \draw[nosp/arrow] (r) -- (p);
+  \draw[nosp/arrow] (p) -- (l);
+\end{tikzpicture}
+\caption{Schematic: from the build to the live panel.}
+\label{fig:app_run}
+\end{figure}
+
+\Cref{fig:app_run} is the whole flow. The keys and flags below come from the code; where the documents and the code disagree, the code wins. The live numbers on the panel are an example, not a measurement: the app never records them.
+
+\begin{nospcards}[3]{Keys and flags}{nospData}{\path{src/ui/GuiApp.cpp}; \path{src/ui/GuiRunning.cpp}; \path{src/main.cpp}}
+\nospcard{Left, Right (or Tab, Shift+Tab)}{Menu: change the category tab.}
+\nospcard{Up, Down, Enter}{Menu: choose an entry and start it. Esc goes back, and in the menu it quits.}
+\nospcard{S}{Running scene: switch between the winner and the baseline.}
+\nospcard{V}{Running scene: split view, winner and baseline side by side.}
+\nospcard{G}{Running scene: the debug view, when the entry has one.}
+\nospcard{D}{Running scene: show the entry's mechanism diagram for 2 s. In the menu, each entry has a button for it.}
+\nospcard{\texttt{-{}-winners S10}}{Old direct mode instead of the menu: scene S10, S40 or S160, with \texttt{-{}-feature ID} (plain, 168, 171, 169, 175, 174) and \texttt{-{}-path NAME}.}
+\nospcard{\texttt{-{}-no-panel}, key P}{Direct mode only: start without the text panel, for clean pictures. P toggles it. The menu has no P key.}
+\nospcard{\texttt{-{}-debug-view}}{Direct mode: start with the debug view on.}
+\end{nospcards}
+
 \subsection*{How the app is built}
 
 The app has four layers. Each layer calls the one below it (\cref{fig:app_layers}).
