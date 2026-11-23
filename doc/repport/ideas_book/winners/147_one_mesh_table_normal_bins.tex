@@ -10,7 +10,7 @@
   baseline={whole mesh,one draw call,GPU culls back faces},
   solution={camera pose,table lookup (idea 145),bin test per group,one multi-draw},
   compare={frame time per view},
-  views=orbit, viewnote={108 held-out far views per mesh, 9 meshes},
+  views=fibonaccicap, viewnote={108 held-out far views per mesh, 9 meshes},
   input={camera pose (direction and distance)}, model={stored table}, modelkind=table,
   output={the triangle ranges to draw},
   goal={skip the triangles the camera cannot see, with every cost counted},

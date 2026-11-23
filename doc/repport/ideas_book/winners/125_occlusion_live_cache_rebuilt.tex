@@ -10,7 +10,7 @@
   baseline={whole mesh,one GPU draw},
   solution={camera pose,ball test,hit: saved list,miss: network once,keep mask,one multi-draw},
   compare={cost per camera path},
-  views=orbit, viewnote={8 camera paths per mesh, 9 meshes},
+  views=path, viewnote={8 camera paths per mesh, 9 meshes},
   input={camera pose (5 values)}, model={MLP 5-256-256-256}, modelkind=nn,
   output={keep mask over mesh cells, then the draw list},
   goal={rebuild the draw list only on a cache miss, cheaper than the whole mesh},

@@ -10,7 +10,7 @@
   baseline={live GPU occlusion culling,one query per group,draw the visible},
   solution={camera pose,bucket lookup (55 ns),kept groups,one multi-draw},
   compare={whole-frame cost per view},
-  views=orbit, viewnote={108 far cap views per mesh, 9 meshes},
+  views=fibonaccicap, viewnote={108 far cap views per mesh, 9 meshes},
   input={camera pose}, model={stored table (288 buckets)}, modelkind=table,
   output={merged index ranges of the groups to draw},
   goal={replace the live GPU queries with a lookup},

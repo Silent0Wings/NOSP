@@ -10,7 +10,7 @@
   baseline={binned list build,per-tile light loop,upload to GPU},
   solution={camera pose,table hit: copy lists,per-tile light loop,upload to GPU},
   compare={whole frame cost per view},
-  views=lights, viewnote={108 held-out far views per mesh, 9 meshes, 128 point lights},
+  views=fibonaccicap, viewnote={108 held-out far views per mesh, 9 meshes, 128 point lights},
   input={camera pose and 128 point lights}, model={stored table}, modelkind=table,
   output={per-tile light lists},
   goal={copy the light lists instead of rebuilding them, with no light-tile pair missed},

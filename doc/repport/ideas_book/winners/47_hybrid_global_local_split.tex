@@ -10,7 +10,7 @@
   baseline={node-wise model,heuristic tree,depth 2},
   solution={fixed root plane,camera features,node network below root,tree per level},
   compare={counted tree cost per view},
-  views=orbit, viewnote={60 held-out bunny views per seed, 3 seeds},
+  views=fibonacci, viewnote={60 held-out bunny views per seed, 3 seeds},
   input={view features and a fixed root plane (axis 1, t=0.44)}, model={node MLP, hidden 64}, modelkind=nn,
   output={the splits below the root},
   goal={keep one root for all views and predict only the lower splits, for a cheaper tree},
