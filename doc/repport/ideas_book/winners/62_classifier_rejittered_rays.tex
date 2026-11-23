@@ -6,7 +6,7 @@
 
 \paragraph{Ancestry.} Main line, from the root: 51 (cost model distillation) $\to$ \textbf{56} (classifier vs sah, \textbf{winner}) $\to$ this idea. \textit{(from \texttt{doc/ideas/lineage.json})}
 
-\starsummary{Idea 56's classifier won on the ray grid its labels were computed on, so its small margin could have been a leak of those labels.}{Keep the margin on new rays: for every seed, classifier / SAH cost $<1$ with CI upper end $<1$, and classifier / best constant cell CI upper end $<1$, with nothing retrained.}{Idea 56's recorded models are read and must reproduce its picks. Each pick is turned into a tree and counted on four new ray sets (jitter seeds 1 to 4), beside the SAH tree and the best constant tree.}{On the bunny, 972 views, jitter 1 to 4 pooled, classifier / SAH is 0.99467 / 0.99637 / 0.99777 (seeds 1337, 7, 42), about 0.2 to 0.5 \% less, as in idea 56; CI upper ends 0.99549 / 0.99723 / 0.99893. For seed 42 the constant-cell criterion holds by only about 0.0006. Cost is counted, not timed; idea 58 found no speed-up on the clock.}
+\starsummary{Idea 56's classifier won on the ray grid its labels were computed on, so its small margin could have been a leak of those labels.}{Keep the margin on new rays: for every seed, classifier / SAH cost $<1$ with CI upper end $<1$, and classifier / best constant cell CI upper end $<1$, with nothing retrained.}{Idea 56's recorded models are read and must reproduce its picks. Each pick is turned into a tree and counted on four new ray sets (jitter seeds 1 to 4), beside the SAH tree and the best constant tree.}{On four new ray sets the classifier's trees still cost slightly less than SAH for all three seeds, the same margin as on idea 56's own rays; for seed 42 the fixed-cell criterion holds only narrowly, and cost is counted, not timed (chart in the results).}
 
 \begin{winnercard}
   \cardrow{Objective}{Counted search cost of idea 56's picked trees on new rays, compared with SAH. Lower is better.}
@@ -84,6 +84,10 @@ No new model is trained. The models are idea 56's: a hidden layer of 40 units, 8
 Gate, as recorded (declared before any code or run, owner round 7, item 4): for every seed of idea 56's cap split, on ray grids with jitter seeds 1 to 4 pooled: pooled classifier cost / pooled SAH cost $< 1$, the upper bound of its 95 \% bootstrap CI $< 1$, and the upper bound of the same CI on pooled classifier cost / pooled best-constant cost $< 1$.
 
 \subsection*{Results against the baselines}
+\begin{nospchart}[nosp ratio, height=5.2cm, xmin=0.97, xmax=1.005, xtick={0.97,0.98,0.99}]{cost ratio to the SAH tree (left of 1 is cheaper)}{Seed 1337 new rays,Seed 7 new rays,Seed 42 new rays,Seed 1337 label grid,Seed 7 label grid,Seed 42 label grid}{Idea 62 against the SAH tree, counted cost, bunny, 972 views. Green: the gated result on new rays (jitter 1 to 4 pooled). Grey: the same trees on idea 56's label grid (jitter 0), reference only.}
+  \addplot[nosp better] coordinates {(0.99467,Seed 1337 new rays) (0.99637,Seed 7 new rays) (0.99777,Seed 42 new rays)};
+  \addplot[nosp reported] coordinates {(0.99459,Seed 1337 label grid) (0.99641,Seed 7 label grid) (0.99773,Seed 42 label grid)};
+\end{nospchart}
 \begin{table}[H]\centering\small
 \begin{tabularx}{\linewidth}{@{}XXXXX@{}}\toprule
 Arm & Meshes & Training & Inference & Result \\\midrule
@@ -96,7 +100,7 @@ Same trees on idea 56's label grid (jitter 0, reference) & bunny & none & \notre
 \caption{Idea 62 against its baselines. Cost is counted, not timed.}
 \end{table}
 
-In plain terms: on the new rays the classifier's trees cost about 0.2 to 0.5 \% less than the SAH trees, the same margin that idea 56 found on its own rays.
+In plain terms: the margin on new rays matches the one idea 56 found on its own rays.
 
 \subsection*{Limits and disclaimer}
 \begin{itemize}[nosep]

@@ -6,7 +6,7 @@
 
 \paragraph{Ancestry.} Main line, from the root: 57 (bucket table vs sah) $\to$ 73 (direction distance table) $\to$ 132 (bucket answer table) $\to$ \textbf{145} (table vs live occlusion, \textbf{winner}) $\to$ this idea. Parents (it merges several lines): \textbf{145} (table vs live occlusion, \textbf{winner}), \textbf{147} (one mesh table normal bins, \textbf{winner}), 166 (real scene harness); the line above follows the first. Also builds on: 167 (scene visibility caches). \textit{(from \texttt{doc/ideas/lineage.json})}
 
-\starsummary{Idea 145 and idea 147 stored tables were gated on one mesh. A real scene holds many objects, each seen from its own direction, and the host lookup is paid once per object.}{Per table arm, whole frame time below per-object frustum culling and below draw everything at 10, 40 and 160 objects, worst of 3 seeds, CI upper below 1.}{For each object that survives frustum culling, the camera is moved into the object's frame and its direction and distance pick a row of its mesh's table. Only the groups the row lists are drawn. The t147 arm adds idea 147's normal bins inside each kept group.}{On the walk-through mix, t145 takes 120 / 364 / 1,216 microseconds against 149 / 459 / 1,507 for frustum culling and 229 / 886 / 3,461 for draw everything at 10 / 40 / 160 objects: 18 \% faster than frustum culling in the worst size and 47 \% faster than draw everything. The t147 arm fails (62 to 99 \% slower), and the tables' own hides reach 5.2 \% of pixels.}
+\starsummary{Idea 145 and idea 147 stored tables were gated on one mesh. A real scene holds many objects, each seen from its own direction, and the host lookup is paid once per object.}{Per table arm, whole frame time below per-object frustum culling and below draw everything at 10, 40 and 160 objects, worst of 3 seeds, CI upper below 1.}{For each object that survives frustum culling, the camera is moved into the object's frame and its direction and distance pick a row of its mesh's table. Only the groups the row lists are drawn. The t147 arm adds idea 147's normal bins inside each kept group.}{On the walk-through mix, t145 is faster than both baselines at 10, 40 and 160 objects, while the t147 arm is slower and fails; the tables' own hides show on screen (charts in the results).}
 
 \begin{winnercard}
   \cardrow{Objective}{Whole frame time per walk-through frame, host lookup and decision included. Lower is better.}
@@ -68,6 +68,20 @@ No model is trained. The stored table is idea 145's table: 288 keys (96 cube cel
 
 \subsection*{Results against the baselines}
 Gate result: PASS 1 of 2 table arms (full run, 2026-11-19, hardware record VALID). t145 passes; t147 fails. Frame time per object-set (microseconds, walk-through mix):
+\begin{figure}[H]\centering
+\begin{tikzpicture}\begin{axis}[nosp base=6.6cm, xlabel={frame time (microseconds, lower is better)}, symbolic y coords={10 objects,40 objects,160 objects}, ytick={10 objects,40 objects,160 objects}, bar width=5pt, enlarge y limits=0.2, legend style={at={(0.97,0.5)}, anchor=east, legend columns=1, fill=white, draw=gray!50},
+  nodes near coords style={font=\tiny, /pgf/number format/fixed, /pgf/number format/precision=0}]
+  \addplot[nosp reported, bar shift=-9pt] coordinates {(229,10 objects) (886,40 objects) (3461,160 objects)};
+  \addplot[nosp reported, fill=nospRest!20, bar shift=-3pt] coordinates {(149,10 objects) (459,40 objects) (1507,160 objects)};
+  \addplot[nosp better, bar shift=3pt] coordinates {(120,10 objects) (364,40 objects) (1216,160 objects)};
+  \addplot[nosp worse, bar shift=9pt] coordinates {(241,10 objects) (848,40 objects) (3228,160 objects)};
+  \legend{Draw everything,Frustum culling,t145 (winner),t147 (failed)}
+\end{axis}\end{tikzpicture}
+\caption{168 frame time per walk-through frame at 10, 40 and 160 objects. The winner t145 is the shortest bar at every size; t147 is close to draw everything.}
+\end{figure}
+\begin{nospchart}[nosp gain, height=3.2cm, xmin=0, enlarge x limits={upper, value=0.14}]{\% faster than the baseline (right) or slower (left)}{vs frustum culling,vs draw everything}{t145 against each baseline (frustum culling: the worst size).}
+  \addplot[nosp better] coordinates {(18,vs frustum culling) (47,vs draw everything)};
+\end{nospchart}
 \begin{table}[H]\centering\small
 \begin{tabular}{@{}lccc@{}}\toprule
 Arm & 10 objects & 40 objects & 160 objects \\\midrule
@@ -89,7 +103,10 @@ A/A control (frustum twin) & aa\_abs\_error\_max 0.000245; half-width 0.0018 \\
 \bottomrule\end{tabular}
 \caption{168 gate figures, as recorded.}
 \end{table}
-Reported, not criteria: wrongly hidden groups 2.1 to 3.1\,\%; wrongly hidden pixels on screen 5.2\,\%, 4.1\,\% and 1.7\,\% at 10, 40 and 160 objects (all of them the tables' own hides); lookups beyond the last distance band 0.1, 7.9 and 52 per frame. Idea 171's caches were faster than t145 at 160 objects in their own run (945 to 960 us against 1,216 us; idea 171's run, not this one).
+\begin{nospchart}[nosp base=3.2cm, xmin=0, enlarge x limits={upper, value=0.14}]{\% of screen pixels wrongly hidden (all of them the tables' own hides)}{10 objects,40 objects,160 objects}{Wrongly hidden pixels on screen, reported, not a criterion.}
+  \addplot[nosp reported] coordinates {(5.2,10 objects) (4.1,40 objects) (1.7,160 objects)};
+\end{nospchart}
+Reported, not criteria: wrongly hidden groups 2.1 to 3.1\,\%; lookups beyond the last distance band 0.1, 7.9 and 52 per frame. Idea 171's caches were faster than t145 at 160 objects in their own run (945 to 960 us against 1,216 us; idea 171's run, not this one).
 
 \subsection*{Limits and disclaimer}
 \begin{itemize}

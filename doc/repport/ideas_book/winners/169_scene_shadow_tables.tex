@@ -6,7 +6,7 @@
 
 \paragraph{Ancestry.} Main line, from the root: 79 (view culled imposter buckets) $\to$ 87 (gpu draw culled buckets) $\to$ 92 (gpu draw batched) $\to$ 93 (pooled gpu draw) $\to$ 95 (occlusion mesh size tiers) $\to$ 166 (real scene harness) $\to$ this idea. Also builds on: \textbf{146} (shadow caster table frustum, \textbf{winner}), \textbf{162} (shadow caster table tuned baseline, \textbf{winner}). \textit{(from \texttt{doc/ideas/lineage.json})}
 
-\starsummary{Winners 146 and 162 used a shadow-caster table for one object and a nearby light. Their stored tables were not valid for a far sun (item 187), and a scene has many objects.}{With a fixed sun, the shadow pass must be faster than the tuned per-group test and faster than drawing all casters at 10, 40 and 160 objects, worst of 3 suns, CI upper below 1.}{Each mesh has a stored table of 16 x 16 cells of the sun direction in the mesh frame, refilled for a far sun. Each object looks up its row and draws only the casters it lists into the 4096-texel sun shadow map.}{At the worst sun it is 27 to 29 \% faster than drawing all casters (218 / 911 / 3,798 against 309 / 1,256 / 5,225 microseconds at 10 / 40 / 160 objects) and 42 to 43 \% faster than the tuned test. With a fixed sun the row never changes, so the gain is a stored caster list per object.}
+\starsummary{Winners 146 and 162 used a shadow-caster table for one object and a nearby light. Their stored tables were not valid for a far sun (item 187), and a scene has many objects.}{With a fixed sun, the shadow pass must be faster than the tuned per-group test and faster than drawing all casters at 10, 40 and 160 objects, worst of 3 suns, CI upper below 1.}{Each mesh has a stored table of 16 x 16 cells of the sun direction in the mesh frame, refilled for a far sun. Each object looks up its row and draws only the casters it lists into the 4096-texel sun shadow map.}{At the worst sun it is faster than both drawing all casters and the tuned test at 10, 40 and 160 objects (charts in the results); with a fixed sun the row never changes, so the gain is a stored caster list per object.}
 
 \begin{winnercard}
   \cardrow{Objective}{Shadow-pass time per frame: the longer of GPU and submit time, plus the host's decision. Lower is better.}
@@ -69,6 +69,19 @@ No model is trained. Each mesh has one stored shadow table (\texttt{X169SUN1}): 
 
 \subsection*{Results against the baselines}
 Gate result: PASS 3 of 3 sizes (repeat full run, 2026-11-19, hardware record VALID). Shadow pass per frame, microseconds, at the worst sun:
+\begin{figure}[H]\centering
+\begin{tikzpicture}\begin{axis}[nosp base=5.6cm, xlabel={shadow pass per frame (microseconds, lower is better)}, symbolic y coords={10 objects,40 objects,160 objects}, ytick={10 objects,40 objects,160 objects}, bar width=5pt, enlarge y limits=0.2, legend style={at={(0.97,0.5)}, anchor=east, legend columns=1, fill=white, draw=gray!50},
+  nodes near coords style={font=\tiny, /pgf/number format/fixed, /pgf/number format/precision=0}]
+  \addplot[nosp reported, bar shift=-6pt] coordinates {(309,10 objects) (1256,40 objects) (5225,160 objects)};
+  \addplot[nosp reported, fill=nospRest!20, bar shift=0pt] coordinates {(390,10 objects) (1587,40 objects) (6608,160 objects)};
+  \addplot[nosp better, bar shift=6pt] coordinates {(218,10 objects) (911,40 objects) (3798,160 objects)};
+  \legend{Draw all casters,Tuned per-group test,t\_sun (winner)}
+\end{axis}\end{tikzpicture}
+\caption{169 shadow pass per frame at the worst sun. The winner t\_sun is the shortest bar at every size.}
+\end{figure}
+\begin{nospchart}[nosp ratio, height=4.4cm, xmin=0, xmax=1.0, enlarge x limits={upper, value=0.25}, xtick={0,0.2,0.4,0.6,0.8}]{median ratio to the baseline (below 1 is faster)}{vs draw all S10,vs draw all S40,vs tuned S10,vs tuned S40}{Median ratios of the earlier full PASS run (item 197) at 10 and 40 objects.}
+  \addplot[nosp better] coordinates {(0.7148,vs draw all S10) (0.7330,vs draw all S40) (0.5667,vs tuned S10) (0.5802,vs tuned S40)};
+\end{nospchart}
 \begin{table}[H]\centering\small
 \begin{tabular}{@{}lccc@{}}\toprule
 Arm & 10 objects & 40 objects & 160 objects \\\midrule

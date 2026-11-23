@@ -6,7 +6,7 @@
 
 \paragraph{Ancestry.} Main line, from the root: \textbf{75} (root split bvh index, \textbf{winner}) $\to$ this idea. Also builds on: 77 (root bvh timing), 80 (root bvh retime), 78 (root bvh wider meshes). \textit{(from \texttt{doc/ideas/lineage.json})}
 
-\starsummary{Idea 75 showed in counted cost that a per-view root split beats the default tree, but counted cost is not time, and it had been checked on few meshes.}{On every one of 26 pre-listed meshes, on held-out directions: pooled median time of the pick / default SAH tree $<1$, with its 95 \% CI upper end $<1$, and an A/A control that agrees within 0.25 \%.}{Idea 75's lookup picks a root plane for each view, and the ray walk runs on the joined tree. This idea times that walk against the default tree on the same views and rays.}{On 26 meshes the pick is 1.4 to 87 \% faster than SAH, CI upper ends below 1 on all 26 (26/26 pass); A/A ratio 0.999 to 1.002. Against plain bvh-index it is 11.5 \% faster to 0.15 \% slower. The lookup and the 153 prebuilt trees per mesh are not in the timed number.}
+\starsummary{Idea 75 showed in counted cost that a per-view root split beats the default tree, but counted cost is not time, and it had been checked on few meshes.}{On every one of 26 pre-listed meshes, on held-out directions: pooled median time of the pick / default SAH tree $<1$, with its 95 \% CI upper end $<1$, and an A/A control that agrees within 0.25 \%.}{Idea 75's lookup picks a root plane for each view, and the ray walk runs on the joined tree. This idea times that walk against the default tree on the same views and rays.}{On all 26 meshes the pick is faster than the default SAH tree in real time, with the A/A control in agreement, and by scene type it helps most on architecture and least on low-poly meshes; against plain bvh-index the gain is small (chart in the results).}
 
 \begin{winnercard}
   \cardrow{Objective}{Pooled median ray-walk time of idea 75's picked tree against the default SAH tree. Lower is better.}
@@ -80,6 +80,9 @@ No neural network. The root choice is a \textbf{k-nearest-neighbour lookup} (ide
 Gate, as recorded: for every mesh in the pre-listed set of 26 meshes, on the held-out directions, pooled median time of the pick divided by pooled median time of the default SAH tree is below 1, and the upper end of its 95 \% bootstrap interval is below 1.
 
 \subsection*{Results against the baselines}
+\begin{nospchart}[nosp gain, height=5.9cm]{\% faster than the default SAH tree (median over meshes of the scene type)}{Architecture,Clutter,Interior,Organic,Thin,Low-poly}{Idea 81 pick against the default SAH tree, timed, by scene type (3 or 4 meshes each, weak evidence). Every one of the 26 meshes passed the gate.}
+  \addplot[nosp better] coordinates {(16,Architecture) (14,Clutter) (7,Interior) (5,Organic) (3,Thin) (2,Low-poly)};
+\end{nospchart}
 \begin{table}[H]\centering\small
 \begin{tabularx}{\linewidth}{@{}lXlXX@{}}\toprule
 Arm & Meshes & Training & Inference & Result \\\midrule

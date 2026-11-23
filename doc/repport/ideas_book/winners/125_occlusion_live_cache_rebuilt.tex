@@ -6,7 +6,7 @@
 
 \paragraph{Ancestry.} Main line, from the root: 79 (view culled imposter buckets) $\to$ 99 (occlusion live onion cache) $\to$ this idea. Also builds on: 100 (occlusion node pruning), 121 (occlusion cell mask one mesh). \textit{(from \texttt{doc/ideas/lineage.json})}
 
-\starsummary{Idea 99's live cache saved work while the camera stayed in a stored zone, but a cache miss rebuilt the mesh, which was expensive.}{Beat drawing the whole mesh on the GPU at every size tier, with cache work, inference, mask walk, upload and draw all counted.}{The camera is tested against stored balls. A hit reuses the saved draw list. A miss runs a small network once, turns its answer into a keep mask over mesh cells and writes the kept ranges into one multi-draw list on a mesh that stays on the GPU.}{On 9 meshes, worst of 3 seeds, it costs 0.8431 / 0.8708 / 0.7471 of the whole mesh at T100k / T250k / T500k (15.7 / 12.9 / 25.3 \% faster; CI upper 0.8588 / 0.8843 / 0.7580). The hit rate is 99.4 \%. A constant mask with no network is faster still, so the verdict is unearned.}
+\starsummary{Idea 99's live cache saved work while the camera stayed in a stored zone, but a cache miss rebuilt the mesh, which was expensive.}{Beat drawing the whole mesh on the GPU at every size tier, with cache work, inference, mask walk, upload and draw all counted.}{The camera is tested against stored balls. A hit reuses the saved draw list. A miss runs a small network once, turns its answer into a keep mask over mesh cells and writes the kept ranges into one multi-draw list on a mesh that stays on the GPU.}{On 9 meshes, worst of 3 seeds, it is faster than the whole mesh on every size tier, but a constant mask with no network is faster still, so the verdict is unearned (chart in the results).}
 
 \begin{winnercard}
   \cardrow{Objective}{Cost per camera path: cache work, inference, mask walk, upload and GPU draw, as a ratio of the whole mesh's GPU draw. Lower is better.}
@@ -85,6 +85,10 @@ The network is idea 100's per-node classifier, retrained with idea 134's rule: a
 Gate, as recorded: for every size tier (T100k, T250k, T500k) on 9 meshes and 8 camera paths each, the median over meshes of (cache work + inference + mask walk + upload + GPU draw) divided by the full mesh's GPU draw is below 1, and its CI upper end is below 1. Worst of 3 seeds.
 
 \subsection*{Results against the baselines}
+\begin{nospchart}[nosp gain, height=6.2cm, xmin=0]{\% faster than the whole mesh (right) or slower (left)}{T100k live,T250k live,T500k live,T100k constant,T250k constant,T500k constant}{125 against the whole mesh, 9 meshes, worst of 3 seeds. Green: the live cached arm (gated). Grey: the constant mask with no network, an ablation that is faster at every tier (unearned).}
+  \addplot[nosp better] coordinates {(15.7,T100k live) (12.9,T250k live) (25.3,T500k live)};
+  \addplot[nosp reported] coordinates {(75,T100k constant) (90,T250k constant) (80,T500k constant)};
+\end{nospchart}
 \begin{table}[H]\centering\small
 \begin{tabularx}{\linewidth}{@{}lXlXX@{}}\toprule
 Arm & Meshes & Training & Inference & Result \\\midrule

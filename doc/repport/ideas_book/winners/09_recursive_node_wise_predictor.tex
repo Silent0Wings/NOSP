@@ -6,7 +6,7 @@
 
 \paragraph{Ancestry.} A root idea (no parent). \textit{(from \texttt{doc/ideas/lineage.json})}
 
-\starsummary{Splitting the scene for a camera view was done by a simple rule: split the longest axis at its middle. That rule builds a tree that costs more to search than it needs to.}{Build a tree that costs less to search than the simple rule's tree, on views held out from training, for every seed, with the traversal cost counted.}{One small shared network reads the camera features and the features of one node. It predicts the split axis, the split position and a leaf flag. The same step runs once per tree level, unrolled to four levels so the exported graph has a fixed shape.}{On the bunny, with 60 held-out views per seed, the model's depth-2 trees cost 0.9367 / 0.9344 / 0.9322 of the heuristic's (about 6.3 to 6.8 \% less), all PASS. The baseline is weak: against the labeler's own trees the model costs 0.9556 / 0.9532 / 0.9509, and idea 47's note says it is about 3 \% worse than a plain SAH tree. The 200 microsecond depth-4 latency budget was not met (p99 304 microseconds), reported only.}
+\starsummary{Splitting the scene for a camera view was done by a simple rule: split the longest axis at its middle. That rule builds a tree that costs more to search than it needs to.}{Build a tree that costs less to search than the simple rule's tree, on views held out from training, for every seed, with the traversal cost counted.}{One small shared network reads the camera features and the features of one node. It predicts the split axis, the split position and a leaf flag. The same step runs once per tree level, unrolled to four levels so the exported graph has a fixed shape.}{The model's trees cost less than the heuristic's on every seed, in the full run and in the confirmation (charts in the results); the baseline is weak, since a plain SAH tree is about 3 \% better, and the depth-4 latency budget was not met (reported only).}
 
 \begin{winnercard}
   \cardrow{Objective}{Counted traversal cost of the depth-2 tree for each held-out view, pooled per seed. Lower is better.}
@@ -91,6 +91,12 @@ Training: 240 generated views of the Stanford bunny in the full run, with 60 vie
 Gate, as recorded: for every seed, pooled depth-2 model cost / pooled depth-2 heuristic cost (longest axis, $t = 0.5$) on the held-out views $< 1.0$.
 
 \subsection*{Results against the baselines}
+\begin{nospchart}[nosp ratio, xmin=0, xmax=1.3, xtick={0,0.5}, nodes near coords style={/pgf/number format/precision=5}, height=5.9cm]{model cost / heuristic cost (left of 1 is cheaper)}{Full 1337,Full 42,Full 7,Confirm 1337,Confirm 42,Confirm 7}{Idea 09 against the heuristic tree. Green: gated, all PASS. Full run: 60 held-out views per seed; confirmation (idea 59): 256 per seed.}
+  \addplot[nosp better] coordinates {(0.9367,Full 1337) (0.9344,Full 42) (0.9322,Full 7) (0.9394,Confirm 1337) (0.9386,Confirm 42) (0.9325,Confirm 7)};
+\end{nospchart}
+\begin{nospchart}[nosp ratio, xmin=0, xmax=1.3, xtick={0,0.5}, nodes near coords style={/pgf/number format/precision=5}, height=4.4cm]{reported only (not gated)}{Model vs labeler 1337,Model vs labeler 42,Model vs labeler 7,Depth 2 vs depth 1}{Idea 09 against the labeler's own depth-2 trees, and depth 2 against depth 1. Grey: reported only.}
+  \addplot[nosp reported] coordinates {(0.9556,Model vs labeler 1337) (0.9532,Model vs labeler 42) (0.9509,Model vs labeler 7) (0.5771,Depth 2 vs depth 1)};
+\end{nospchart}
 \begin{table}[H]\centering\small
 \begin{tabularx}{\linewidth}{@{}XXXXX@{}}\toprule
 Arm & Meshes & Training & Inference & Result \\\midrule
@@ -105,22 +111,22 @@ Confirmation, idea 59: model & bunny, 1024 views, 256 held out & 120 epochs, cpu
 \caption{Idea 09 against its baselines. Seeds 1337, 42 and 7. Cost is the repository's counted traversal cost, not a timed run.}
 \end{table}
 
-In plain terms: in the full run the model's trees cost about 6.3 to 6.8 \% less than the heuristic trees. In the confirmation they cost about 6.1 to 6.8 \% less.
+In plain terms: the model's trees are cheaper than the heuristic's on every seed, in both runs.
 
 \subsection*{Limits and disclaimer}
 \begin{itemize}[nosep]
   \item It wins on counted traversal cost only. Build cost and memory are not part of the gate.
-  \item The baseline is weak: the longest-axis midpoint rule. Against the labeler's own trees the model is about 4.4 to 4.9 \% cheaper, and that comparison is reported, not gated.
+  \item The baseline is weak: the longest-axis midpoint rule. Against the labeler's own trees the model is also cheaper, and that comparison is reported, not gated.
   \item One mesh (the bunny) and one orbit of views. No other mesh was part of this gate.
   \item The latency budget at depth 4 (200 microseconds) was not met: 304 microseconds in the full run and 382.5 microseconds in the confirmation. The owner decided on the budget as a report only, so it blocks nothing (\texttt{owner\_decisions.md}, item 121).
   \item The first full run had 240 views, which the integrity check flagged as fewer than 256. The confirmation with 1024 views and 256 held out (idea 59) passed the same gate.
 \end{itemize}
 
 \subsection*{Cost}
+\nosppie{Idea 09 full run, about 156 s in total: where the time went (seconds).}{22.4/hierarchy generation, 131.0/training (3 seeds), 2.8/depth evaluation 2.8 s}
 \begin{itemize}[nosep]
-  \item Full run, recorded stage times: about 156 seconds in total (hierarchy generation 22.4 s, training 131.0 s for three seeds, depth evaluation 2.8 s). The ray dataset came from the cache (0.0 s).
-  \item Confirmation, idea 59: about 1085 seconds (dataset 279.1 s, labels 113.8 s, training 680.9 s, evaluation 11.0 s).
-  \item Time to train: 131 s (240 views) and 681 s (1024 views), both on the recorded machine (AMD Ryzen 9 5900HS laptop).
+  \item Full run: about 156 seconds in total, split as in the chart; the ray dataset came from the cache (0.0 s).
+  \item Confirmation, idea 59: about 1085 seconds (split in its chapter). Time to train: 131 s (240 views) and 681 s (1024 views), on the recorded machine (AMD Ryzen 9 5900HS laptop).
   \item No estimate against real time is recorded.
 \end{itemize}
 

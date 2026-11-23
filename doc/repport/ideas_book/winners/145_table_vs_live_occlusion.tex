@@ -6,7 +6,7 @@
 
 \paragraph{Ancestry.} Main line, from the root: 57 (bucket table vs sah) $\to$ 73 (direction distance table) $\to$ 132 (bucket answer table) $\to$ this idea. Also builds on: 96 (occlusion size tiers all meshes), 100 (occlusion node pruning). \textit{(from \texttt{doc/ideas/lineage.json})}
 
-\starsummary{Live GPU occlusion culling asks the GPU every frame which groups are hidden. Idea 132 had built a bucket table of hidden groups, but it had not been compared with live culling on a whole frame.}{Make the whole frame cheaper than the live culls on every size tier, with back-face culling on both sides and the A/A control within 0.25 \% of 1.}{For each of 288 camera buckets the table keeps the groups some training view keeps. Each frame a lookup of about 55 ns finds the bucket and the kept groups are drawn as merged ranges in one multi-draw call.}{On 9 meshes, 3 seeds, the table is 98.9 / 99.0 / 99.0 \% faster than live culling and 17.9 / 15.5 / 28.6 \% faster than the whole mesh at T100k / T250k / T500k. The live culler is a weak baseline, so the whole-mesh figure is the honest one. It misses 0 to 1.3 visible groups per view; one mesh at a time.}
+\starsummary{Live GPU occlusion culling asks the GPU every frame which groups are hidden. Idea 132 had built a bucket table of hidden groups, but it had not been compared with live culling on a whole frame.}{Make the whole frame cheaper than the live culls on every size tier, with back-face culling on both sides and the A/A control within 0.25 \% of 1.}{For each of 288 camera buckets the table keeps the groups some training view keeps. Each frame a lookup of about 55 ns finds the bucket and the kept groups are drawn as merged ranges in one multi-draw call.}{On 9 meshes, 3 seeds, the table is about 99 \% faster than live culling and clearly faster than the whole mesh on every size tier; the live culler is a weak baseline, so the whole-mesh chart is the honest one (it misses 0 to 1.3 visible groups per view).}
 
 \begin{winnercard}
   \cardrow{Objective}{Whole-frame cost per view of the table against live GPU occlusion culling. Lower is better.}
@@ -81,6 +81,12 @@ No model is trained in this idea. The table is idea 132's bucket table: 288 buck
 Gate, as recorded: for every size tier (T100k, T250k, T500k), the median over meshes of the table's whole frame cost divided by the live culls' cost is below 1, and the upper end of its 95 \% bootstrap interval is below 1.
 
 \subsection*{Results against the baselines}
+\begin{nospchart}[nosp gain, height=3.2cm, xmin=0]{\% faster than the whole mesh (right) or slower (left)}{T100k,T250k,T500k}{The table against the whole mesh with back-face culling, 9 meshes, 3 seeds: the honest figure.}
+  \addplot[nosp better] coordinates {(17.9,T100k) (15.5,T250k) (28.6,T500k)};
+\end{nospchart}
+\begin{nospchart}[nosp gain, height=3.2cm, xmin=0]{\% faster than live GPU occlusion culling}{T100k,T250k,T500k}{The table against live culling, the baseline of the gate; the live culler is weak, so every tier is near 99 \%.}
+  \addplot[nosp better] coordinates {(98.9,T100k) (99.0,T250k) (99.0,T500k)};
+\end{nospchart}
 \begin{table}[H]\centering\small
 \begin{tabularx}{\linewidth}{@{}lXlXX@{}}\toprule
 Arm & Meshes & Training & Inference & Result \\\midrule

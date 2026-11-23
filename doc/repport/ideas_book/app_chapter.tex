@@ -70,6 +70,22 @@ The running scene shows the chosen winner's picture, the baseline's picture, or 
 
 Table \ref{tab:app_entries} lists every entry in menu order. ``Same answers'' is the check against the winner's own program. ``Live'' is the app's number, averaged in the running scene. It is illustrative (item 240). ``Record'' is the result in the decisions file, the same figure the panel quotes.
 
+The charts give the single-value comparisons: the live number (blue) is mostly higher than the record, and at T100k it is slower than the whole mesh. The ranges, the counted-work row of 14 and the rows with no live time stay in the table.
+
+\begin{nospchart}[nosp gain, height=7.4cm]{\% faster than the baseline (right) or slower (left)}{168 record,168 live,171 record,171 live,174 record,174 live,175 record,175 live}{Record against live, timed winners at 160 objects (174: one frame). Green: recorded. Blue: live in the app, illustrative.}
+  \addplot[nosp better] coordinates {(18,168 record) (35,171 record) (24,174 record) (30,175 record)};
+  \addplot[nosp neutral] coordinates {(29,168 live) (67,171 live) (39,174 live) (43,175 live)};
+\end{nospchart}
+\begin{nospchart}[nosp gain, height=5.9cm]{\% faster than the whole mesh (right) or slower (left)}{T100k record,T100k live,T250k record,T250k live,T500k record,T500k live}{149 against the whole mesh, by tier. Green: recorded. Blue: live in the app, illustrative; at T100k it is 13 \% slower.}
+  \addplot[nosp better] coordinates {(36.5,T100k record) (37.2,T250k record) (51.8,T500k record)};
+  \addplot[nosp neutral] coordinates {(-13,T100k live) (22,T250k live) (44,T500k live)};
+\end{nospchart}
+\begin{nospchart}[nosp ratio, height=7.4cm]{counted cost, ratio to the baseline (below 1 is better)}{47 record,47 live,56 record,56 live,75 record,75 live,157 record,157 live}{Counted work, not time, against the baseline: SAH for 47, 56, 75 and 157. Green: recorded win. Red: recorded, above 1. Blue: live in the app.}
+  \addplot[nosp worse] coordinates {(1.0111,47 record)};
+  \addplot[nosp better] coordinates {(0.9946,56 record) (0.9743,75 record) (0.991,157 record)};
+  \addplot[nosp neutral] coordinates {(1.0053,47 live) (0.99459,56 live) (0.974,75 live) (0.991,157 live)};
+\end{nospchart}
+
 {\footnotesize\setlength{\tabcolsep}{4pt}
 \begin{longtable}{@{}p{1.6cm}p{2.2cm}p{3.3cm}p{3.0cm}p{3.0cm}p{2.4cm}@{}}
 \caption{The 17 entries of the app: what each shows, the same-answers check, the live number against the record, and the open notes.\label{tab:app_entries}} \\

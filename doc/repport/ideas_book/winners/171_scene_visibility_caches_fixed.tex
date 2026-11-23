@@ -6,7 +6,7 @@
 
 \paragraph{Ancestry.} Main line, from the root: 79 (view culled imposter buckets) $\to$ 87 (gpu draw culled buckets) $\to$ 92 (gpu draw batched) $\to$ 93 (pooled gpu draw) $\to$ 95 (occlusion mesh size tiers) $\to$ 166 (real scene harness) $\to$ 167 (scene visibility caches) $\to$ this idea. Parents (it merges several lines): 167 (scene visibility caches), \textbf{149} (gpu resident visibility, \textbf{winner}), 166 (real scene harness); the line above follows the first. \textit{(from \texttt{doc/ideas/lineage.json})}
 
-\starsummary{Idea 167 tried three per-mesh visibility caches in a scene of many objects, but its cull pass read another mesh's part table for every object, so its PASS is invalid.}{Rerun with the fault fixed: for each cache arm, make the whole frame faster than per-object frustum culling and than drawing everything, with every cache decision counted.}{Each object moves the camera into its own frame, then a host zone test and cell lookup decide if its stored list can be reused. On a miss, idea 149's network runs on the GPU inside the cull pass; the kept parts are drawn.}{On 9 meshes, 10 / 40 / 160 objects, 3 seeds (worst seed), the arms are 33 / 31 / 35 \% faster than per-object frustum culling (v3 / v2 / onion4; careful ends 9 / 13 / 12 \%) and 54 to 58 \% faster than drawing everything; PASS 3 of 3. The gain varies a lot between paths, and wrongly hidden parts are 0.4 to 6.7 \%.}
+\starsummary{Idea 167 tried three per-mesh visibility caches in a scene of many objects, but its cull pass read another mesh's part table for every object, so its PASS is invalid.}{Rerun with the fault fixed: for each cache arm, make the whole frame faster than per-object frustum culling and than drawing everything, with every cache decision counted.}{Each object moves the camera into its own frame, then a host zone test and cell lookup decide if its stored list can be reused. On a miss, idea 149's network runs on the GPU inside the cull pass; the kept parts are drawn.}{All three cache arms beat per-object frustum culling and drawing everything (charts in the results), though the gain varies a lot between paths and some parts are wrongly hidden.}
 
 \begin{winnercard}
   \cardrow{Objective}{Whole frame time of the scene, every cache decision inside; lower is better.}
@@ -69,7 +69,14 @@ No model is trained here. The networks are idea 149's, 27 files in all (9 meshes
 \end{figure}
 
 \subsection*{Results against the baselines}
-Gate result: PASS 3 of 3 (full run, 2026-11-19, hardware record VALID). Each cache arm is judged apart. Worst size, median over paths (upper end of the range in brackets):
+Gate result: PASS 3 of 3 (full run, 2026-11-19, hardware record VALID). Each cache arm is judged apart. Worst size, median over paths; the grey bars are the careful end of the range.
+\begin{nospchart}[nosp gain, xmin=0, height=5.6cm]{\% faster than per-object frustum culling (right) or slower (left)}{v3 median,v2 median,onion4 median,v3 careful,v2 careful,onion4 careful}{Each cache arm against per-object frustum culling: the middle is 31 to 35 \%, the careful end only 9 to 13 \%. Worst of 3 seeds.}
+  \addplot[nosp better] coordinates {(33,v3 median) (31,v2 median) (35,onion4 median)};
+  \addplot[nosp reported] coordinates {(9,v3 careful) (13,v2 careful) (12,onion4 careful)};
+\end{nospchart}
+\begin{nospchart}[nosp gain, xmin=0, height=2.6cm]{\% faster than drawing everything (right) or slower (left)}{v3,v2}{v3 and v2 against drawing everything (onion4 is 54 to 58 \% across the three arms, item 182).}
+  \addplot[nosp better] coordinates {(55,v3) (54,v2)};
+\end{nospchart}
 \begin{table}[H]\centering\small
 \begin{tabular}{@{}lcc@{}}\toprule
 Cache arm & Faster than per-object frustum culling & Faster than draw everything \\\midrule
@@ -79,6 +86,9 @@ onion4 (idea 165 tuned) & 35\,\% (12\,\%) & 54 to 58\,\% across the three arms (
 \bottomrule\end{tabular}
 \caption{171 against its baselines. Meshes: 9 merged meshes. Worst of 3 seeds. Training: none here. Inference: idea 149's networks on a miss only.}
 \end{table}
+\begin{nospchart}[nosp base, xmin=0, height=4.4cm]{frame time at 160 objects, microseconds (shorter is better)}{Draw everything,Frustum culling,v3,v2,onion4}{Frame time at 160 objects on the walk-through mix.}
+  \addplot[nosp neutral] coordinates {(3476,Draw everything) (1512,Frustum culling) (945,v3) (957,v2) (960,onion4)};
+\end{nospchart}
 \begin{table}[H]\centering\small
 \begin{tabular}{@{}lccc@{}}\toprule
 Frame time, microseconds & 10 objects & 40 objects & 160 objects \\\midrule

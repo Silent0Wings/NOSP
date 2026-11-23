@@ -6,7 +6,7 @@
 
 \paragraph{Ancestry.} Main line, from the root: 79 (view culled imposter buckets) $\to$ 87 (gpu draw culled buckets) $\to$ 92 (gpu draw batched) $\to$ 93 (pooled gpu draw) $\to$ 95 (occlusion mesh size tiers) $\to$ 96 (occlusion size tiers all meshes) $\to$ 121 (occlusion cell mask one mesh) $\to$ this idea. Parents (it merges several lines): 121 (occlusion cell mask one mesh), \textbf{145} (table vs live occlusion, \textbf{winner}); the line above follows the first. Also builds on: 132 (bucket answer table). \textit{(from \texttt{doc/ideas/lineage.json})}
 
-\starsummary{Drawing a large mesh sends every triangle to the GPU, including the ones that face away from the camera. Idea 121's exact CPU back-face mask was too slow once its build and upload were counted.}{Make the frame faster than drawing the whole mesh with the GPU's own back-face culling, on every size tier, with every per-frame cost counted.}{Idea 145's stored table picks the groups for the camera's region. Inside each kept group, triangles are pre-sorted into 6 normal bins, and bins that wholly face away are skipped each frame. The kept ranges go to the GPU in one multi-draw.}{On 9 meshes, 108 views each and 3 seeds (worst seed), it is 18.2 / 22.4 / 33.4 \% faster than the whole mesh at T100k / T250k / T500k under the frame rule; CI upper ends 0.832 / 0.788 / 0.671. With GPU and host time added it is 29 to 52 \% slower, and at T100k the plain 145 table is as fast.}
+\starsummary{Drawing a large mesh sends every triangle to the GPU, including the ones that face away from the camera. Idea 121's exact CPU back-face mask was too slow once its build and upload were counted.}{Make the frame faster than drawing the whole mesh with the GPU's own back-face culling, on every size tier, with every per-frame cost counted.}{Idea 145's stored table picks the groups for the camera's region. Inside each kept group, triangles are pre-sorted into 6 normal bins, and bins that wholly face away are skipped each frame. The kept ranges go to the GPU in one multi-draw.}{Faster than the whole mesh on all three size tiers under the frame rule, more so on bigger meshes; slower once GPU and host time are added, and no better than the plain 145 table on the smallest tier (charts in the results).}
 
 \begin{winnercard}
   \cardrow{Objective}{Frame cost per view: the longer of GPU time and render-thread time, plus the recorded lookup time (frame rule of idea 145). Lower is better.}
@@ -80,6 +80,14 @@ No model is trained. The table is idea 145's (288 buckets, any-view-keeps masks 
 Gate, as recorded: for every size tier, the median over meshes of the pooled frame cost of the bin arm divided by the whole mesh's cost is below 1, and the upper CI end is below 1. The frame cost is the longer of GPU time and render-thread time, plus the recorded lookup time.
 
 \subsection*{Results against the baselines}
+\begin{nospchart}[nosp gain]{\% faster than the whole mesh (right) or slower (left)}{T100k gated,T250k gated,T500k gated,T100k summed,T250k summed,T500k summed}{147 against the whole mesh. Green: the gated frame rule (the longer of GPU and host time). Grey: GPU and host time added, reported only. 9 meshes, 108 views, worst of 3 seeds.}
+  \addplot[nosp better] coordinates {(18.2,T100k gated) (22.4,T250k gated) (33.4,T500k gated)};
+  \addplot[nosp reported] coordinates {(-51.8,T100k summed) (-47.9,T250k summed) (-29.3,T500k summed)};
+\end{nospchart}
+\begin{nospchart}[nosp gain, height=3.2cm]{\% faster than the plain 145 table (right) or slower (left)}{T100k,T250k,T500k}{The normal bins against idea 145's plain table, its sibling winner: they pay only on the larger tiers.}
+  \addplot[nosp worse] coordinates {(-0.5,T100k)};
+  \addplot[nosp better] coordinates {(7.4,T250k) (4.3,T500k)};
+\end{nospchart}
 \begin{table}[H]\centering\small
 \begin{tabularx}{\linewidth}{@{}lXlXX@{}}\toprule
 Arm & Meshes & Training & Inference & Result \\\midrule

@@ -6,7 +6,7 @@
 
 \paragraph{Ancestry.} A root idea (no parent). \textit{(from \texttt{doc/ideas/lineage.json})}
 
-\starsummary{Studies usually pick one partitioning structure for all views. It was not known how often the cheapest structure changes with the view.}{Run every structure through the same counted test on every view and report how view-dependent the winner is. The gate asks for coverage (at least 7 of 10 structures counted) and a written report, not for a win.}{For every view, the same ray grid is traced through every exported tree with one counted kernel. The cheapest structure is recorded per view. The study then reports the share of views whose winner is not the single best structure.}{On the bunny, 6000 views, the view-dependence index is 0.3955 and picking the best structure per view costs 5.693 \% less than the best single structure (tinybvh, 5.9 \% less than the flatbvh-sah baseline). The gain is in-sample, in counted units and nothing is timed; one mesh only.}
+\starsummary{Studies usually pick one partitioning structure for all views. It was not known how often the cheapest structure changes with the view.}{Run every structure through the same counted test on every view and report how view-dependent the winner is. The gate asks for coverage (at least 7 of 10 structures counted) and a written report, not for a win.}{For every view, the same ray grid is traced through every exported tree with one counted kernel. The cheapest structure is recorded per view. The study then reports the share of views whose winner is not the single best structure.}{On the bunny, 6000 views, picking the best structure per view costs a little less than the best single structure, but the gain is in-sample, in counted units, nothing is timed, and one mesh only (charts in the results).}
 
 \begin{winnercard}
   \cardrow{Objective}{Counted cost per view of each partitioning structure, and how often the cheapest one changes with the view (view-dependence index). Lower cost is better.}
@@ -87,6 +87,13 @@ Gate, as recorded: G1: at least 7 of the 10 applicable entrants (every entrant e
 
 \subsection*{Results against the baselines}
 The baseline is the entrant \texttt{flatbvh-sah} (a surface-area-heuristic tree). Mean cost is the counted cost per view, in the tool's own units. The percentages are read from the paired ratio over the views where both entrants are Ok.
+\begin{nospchart}[nosp gain, height=4.4cm]{\% less counted cost than flatbvh-sah (right) or more (left)}{tinybvh,uniform-grid,nosp-oracle,bvh-index,pca-oriented}{Entrants against the baseline flatbvh-sah, bunny, 6000 views. Reported, not gated: the gate asks only for coverage.}
+  \addplot[nosp better] coordinates {(5.9,tinybvh) (4.9,uniform-grid) (1.6,nosp-oracle) (1.3,bvh-index)};
+  \addplot[nosp worse] coordinates {(-43.2,pca-oriented)};
+\end{nospchart}
+\begin{nospchart}[nosp gain, height=2.4cm, xmin=0]{\% less counted cost than the best single structure}{per-view choice}{Choosing the structure per view against the best single structure (view-dependence index 0.3955); in-sample.}
+  \addplot[nosp reported] coordinates {(5.693,per-view choice)};
+\end{nospchart}
 
 \begin{table}[H]\centering\small
 \begin{tabularx}{\linewidth}{@{}XXXXX@{}}\toprule
