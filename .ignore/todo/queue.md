@@ -105,6 +105,7 @@ Last update: 2026-11-21 18:05 by the machine's clock (visual debug view done (it
 - [ ] diagram pass: guard sequence, architecture and state diagrams across the book, after the LaTeX pass (item 255) (todo: book-diagram-pass)
 - [ ] pair numeric tables with charts; side-by-side example visuals; more schematic visuals (item 256) (todo: book-table-pairing)
 - [ ] every 'idea N' mention links to its chapter (item 256) (todo: book-idea-links)
+- [ ] review loop over the PDF with up to 25 Haiku subagents: render and validate, check claims against data, add visuals to dense text (item 257) (todo: book-review-loop)
 - [x] integrity speed test 181 s vs 30 s: find the cause (todo: integrity-perf-slowdown) (worker running 2026-11-21) DONE 14:53 (item 238)
 ### TEX BOOK 2026-11-21 (owner): ideas book, 10 Haiku writers (todo: tex-ideas-book)
 - [x] winners 09..75 (8 ideas, group W1) (todo: tex-winners-w1) DONE 09:57 (item 235)
