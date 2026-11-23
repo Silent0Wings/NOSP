@@ -1,7 +1,7 @@
 \ideaheader{133\string_structure\string_bucket\string_onion}{Idea 133: Structure bucket onion}{\verdictRest}{splits}{mix}{CPU}{speed}{One mesh keeps several spatial structures; view buckets choose the structure, with a validity zone against flicker.}
 
 \subsection*{Mechanism}
-Every structure family is built once per mesh. K-means buckets on view direction and distance band each learn their best family by pooled traversal cost; an onion zone keeps the current structure until the camera leaves it.
+Each structure family is built once per mesh. K-means groups views by direction and distance; each group picks the family with the lowest total traversal cost. The current structure stays until the camera leaves its zone (the "onion": a stored answer reused while the camera stays inside a zone around where it was computed).
 \Cref{fig:o133-1} shows which part runs where and what passes between them, \Cref{fig:o133-st} the states of the zone and \Cref{fig:o133-sbs} what it avoids.
 \begin{figure}[H]\centering
 \begin{tikzpicture}[node distance=6mm and 9mm]
@@ -74,7 +74,7 @@ No neural network is trained. The buckets come from k-means, and each bucket pic
 \end{tikzpicture}
 \caption{\texttt{133\string_structure\string_bucket\string_onion} test gate, as recorded.}\label{fig:o133-3}
 \end{figure}
-Gate as recorded: for each mesh category and each single family, the median traversal cost of the selector divided by that family alone is below 1, with CI upper below 1 (item 39).
+Gate (item 39): for each mesh category and each single family, the selector's median traversal cost must be below that family's alone, with CI upper below 1.
 
 \subsection*{Guards of a run}
 \Cref{fig:o133-seq} shows the flow as it is written, and where a guard would stop it. The idea was never run, so no verdict was recorded.

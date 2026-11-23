@@ -1,7 +1,7 @@
 \ideaheader{\detokenize{79_view_culled_imposter_buckets}}{Idea 79: View-culled imposter buckets}{\verdictRest\ (full run INCOMPLETE; closed 2026-11-18 as superseded by idea 89)}{culling}{mix}{CPU}{speed}{Far from a mesh, the camera sees about one side, so a prebuilt tree leaves out the hidden side, chosen by a small network.}
 
 \subsection*{Mechanism}
-A camera ball is a set of camera positions. For each ball the idea prebuilds a tree that leaves out triangle groups no camera in that ball can see. The tree of the ball that holds the camera is used (\Cref{fig:o79-state}). An exact back-face test removes what it can prove hidden, and a network proposes more groups to remove.
+The idea splits camera positions into balls. For each ball it prebuilds one tree without the triangle groups that no camera in that ball can see. At run time it uses the tree of the ball that holds the camera (\Cref{fig:o79-state}). An exact back-face test removes what it can prove hidden. A network proposes more groups to remove.
 \Cref{fig:o79-1} shows the idea at run time.
 \begin{figure}[H]\centering
 \begin{tikzpicture}[node distance=6mm and 9mm]

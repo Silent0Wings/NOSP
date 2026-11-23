@@ -28,7 +28,7 @@
   \cardrow{Out of scope}{A light outside the table or in a sparse cell (it takes the plain frustum test); a tuned baseline (idea \idearef{162}); lights other than the two tested distance shells.}
   \cardrow{Baseline}{Two baselines: a flat loop over every group's box tested against the light frustum, and the same test walked over a box tree built once per mesh. Reported beside them: the whole mesh and a one-cell table. A/A control: the whole mesh twice.}
   \cardrow{Comparison protocol}{9 merged meshes, 3 size tiers, 64 held-out light directions at two distance shells, 3 seeds, worst seed, 10000 bootstrap resamples, same rounds; one laptop, RTX 3080 Laptop GPU; hardware record VALID.}
-  \cardrow{Trained where}{Nothing is trained: the table is the union of shadow-casting groups over 8192 training light poses per seed (labels on the GPU, one pose per pass). The union step that turns the labels into the table is Python in the flow (6.7 s); its device is not named, the labels (the fill) are GPU work (README).}
+  \cardrow{Trained where}{Nothing is trained. The table is the union of shadow-casting groups over 8192 training light poses per seed. The labels come from the GPU, one pose per pass. A Python step (6.7 s, device not named) turns them into the table.}
   \cardrow{Inferred where}{No network. The cell lookup, box tests against the light frustum and range merging run on the CPU for each light pose; the depth-only multi-draw runs on the GPU. All of it is inside the gated frame cost.}
   \cardrow{Train--run mismatch}{The table is built from training light poses; the gate uses 64 held-out light directions. Holes (light-visible groups the table drops): 0.2 to 0.8 \% (reported only). Cells with fewer than 4 training poses stay empty.}
   \cardrow{Ablation evidence}{One-cell table: at least as fast as the pose table on no tier. The oracle shows no real method faster than the pose table. No other ablation recorded.}
@@ -146,7 +146,7 @@ A light's position picks one cell of a table (a distance shell and a 16 by 16 di
 \end{figure}
 
 \subsection*{Model}
-No neural network. The table is built from light poses. Each seed draws its training light poses, listed in the card; a cell with too few poses stays empty and takes the plain test. Shell bins are set by the light's distance from the rig centre over the mesh's bounding radius; the direction grid is octahedral. Training is not a fit: the table is a union of the groups that cast a shadow for each training pose.
+No neural network. Each seed draws its training light poses, listed in the card. A cell with too few poses stays empty and takes the plain test. Shell bins are set by the light's distance from the rig centre over the mesh's bounding radius, and the direction grid is octahedral.
 \nospspec{Table settings}{training light poses per seed/8192, directions per shell/4096 (512 in idea 109), poses per cell/about 16, fewest poses for a filled cell/4, direction grid/16 by 16}
 \Cref{fig:w146-3} shows the table path.
 \begin{figure}[H]\centering
@@ -174,7 +174,7 @@ No neural network. The table is built from light poses. Each seed draws its trai
 \end{tikzpicture}
 \caption{146 gate. Holes (light-visible groups the table drops) are reported, never gated.}\label{fig:w146-4}
 \end{figure}
-Gate, as recorded: for every size tier where a mesh applies, the table must beat both the flat light-frustum test and the box-tree light-frustum test, each with the median and the upper CI end below 1, on 9 meshes and 3 seeds, with every decision and hand-off cost counted.
+Gate: at every size tier where a mesh applies, on 9 meshes and 3 seeds, the table must beat the flat test and the box-tree test of the light frustum. The median and the CI upper end must be below 1 against each. Every decision and hand-off cost is counted.
 
 \subsection*{Guards of a run}
 \Cref{fig:w146-seq} shows a full run in order, and every point where a guard can stop it before the gate is read.

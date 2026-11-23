@@ -49,7 +49,7 @@ No model is trained. The panel is the default SAH tree (leaf 4, depth 48), flatb
 \end{tikzpicture}
 \caption{Idea 72 gate: a measurement check, not a performance claim.}\label{fig:o72-3}
 \end{figure}
-Gate (my round 13 of decisions, item 2): for every mesh measured, at least 8 meshes: every countable member has a counted cost on every view; the default SAH tree reproduces the recorded sahCost (pooled ratio within 0.001 of 1, worst view within 0.01 of 1); and the LBVH tool equals the structure selector within 1e-6.
+Gate (round 13, item 2), on at least 8 meshes: every countable panel member has a counted cost on every view. The default SAH tree matches the recorded sahCost (pooled ratio within 0.001 of 1, worst view within 0.01 of 1). The LBVH tool equals the structure selector within 1e-6.
 
 \subsection*{Guards of a run}
 \Cref{fig:o72-seq} shows a full run in order, and every point where a guard can stop it before the gate is read.
@@ -99,7 +99,7 @@ crytek\_sponza & 262000 & uniform-grid & 0.472490 & pass \\
 \end{nospchart}
 
 \subsection*{Limits and disclaimer}
-\textbf{Verdict word: AT REST.} The flow's verdict is PASS 9/9, but this is a measurement check, not a method, and it is not graduated. No macro for a passing measurement exists, so the at-rest tag is used; the PASS stands as recorded.
+\textbf{Verdict word: AT REST.} The flow says PASS 9/9. This is a measurement check, not a method, so it is not graduated. No macro exists for a passing measurement, so I use the at-rest tag.
 \begin{itemize}[nosep]
   \item Counted cost only. No member is timed (the timing tool has no mesh option). Ratios are not speed.
   \item Rungholt was skipped: projected time 117178 s against the 7200 s limit.

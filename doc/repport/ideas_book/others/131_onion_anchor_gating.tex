@@ -1,7 +1,7 @@
 \ideaheader{131\string_onion\string_anchor\string_gating}{Idea 131: Onion anchor gating}{\verdictRest}{knn}{caching}{CPU+GPU}{speed}{Serves a stored network answer inside a validity zone around each anchor, so a pose in the zone runs no network.}
 
 \subsection*{Mechanism}
-Six shells of anchors each store the network answer and a validity zone with 16 bins. A pose inside a zone takes the stored answer and no network runs. A miss runs the network and prefetches the next anchor. The idea sits in front of the networks of ideas \idearef{56}, \idearef{100} and 106.
+Anchors on six shells each store a network answer and a 16-bin validity zone. A pose inside a zone reuses the stored answer. A miss runs the network and prefetches the next anchor. (The "onion" is a stored answer reused while the camera stays inside a zone around where it was computed.) The idea sits in front of the networks of ideas \idearef{56}, \idearef{100} and 106.
 \Cref{fig:o131-1} shows what runs where, and what passes between the parts.
 \begin{figure}[H]\centering
 \begin{tikzpicture}[node distance=7mm and 11mm]
@@ -60,7 +60,7 @@ No new model is trained. The idea reuses the networks of ideas \idearef{56}, \id
 \end{tikzpicture}
 \caption{\texttt{131\string_onion\string_anchor\string_gating} test gate, as recorded.}\label{fig:o131-3}
 \end{figure}
-Gate as recorded: the median over meshes of the anchor arm time divided by the every-frame network time is below 0.5, with the upper end of the 95 \% CI also below 0.5, and the served answer equals the every-frame answer on at least 97 \% of frames.
+Gate: the anchor arm must take under half the time of running the network every frame (median over meshes below 0.5, 95 \% CI upper end also below 0.5). It must give the same answer on at least 97 \% of frames.
 
 \subsection*{Guards of a run}
 \Cref{fig:o131-seq} shows a full run in order, and every point where a guard can stop it before the gate is read.

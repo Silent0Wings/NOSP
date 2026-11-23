@@ -4,7 +4,7 @@
 
 
 
-\paragraph{Ancestry.} Main line, from the root: \textbf{9} (recursive node wise predictor, \textbf{winner}) $\to$ this idea. \textit{(from \texttt{doc/ideas/lineage.json})}
+\paragraph{Ancestry.} Main line, from the root: \textbf{9} (recursive node wise predictor, \textbf{winner}) $\to$ this idea. \textit{(from \texttt{doc/\allowbreak{}ideas/\allowbreak{}lineage.json})}
 
 \Cref{fig:poster-47} gives the idea at a glance.
 \winnerposter{id=47, title={hybrid global local split},
@@ -215,7 +215,7 @@ Full run: 240 generated views of the bunny, 60 held out per seed (seeds 1337, 42
 \caption{Idea 47 gate.}\label{fig:w47-4}
 \end{figure}
 
-Gate, as recorded: for every seed: pooled H1 (fixed root + node-wise below) cost / pooled H0 (fully node-wise) cost on the held-out views $\le 1.0$, and pooled H1 cost / pooled depth-2 heuristic cost $< 1.0$.
+Gate: on every seed, the held-out cost of H1 (fixed root, node-wise below) must be at most that of H0 (fully node-wise) and below that of the depth-2 heuristic.
 
 \subsection*{Guards of a run}
 \Cref{fig:w47-seq} shows a full run in order, and every point where a guard can stop it before the gate is read.
@@ -284,7 +284,7 @@ In plain terms: the hybrid is slightly cheaper than the fully node-wise model an
 
 \subsection*{Limits and disclaimer}
 \begin{itemize}[nosep]
-  \item The hybrid loses to a plain SAH tree, by the ranges in the chart below. My record of round 11 (\texttt{owner\_decisions.md}, line 241) is from an earlier run before the 120-epoch fix; the later runs are used here. I recorded the idea as not adopted.
+  \item The hybrid loses to a plain SAH tree, by the ranges in the chart below. My record of round 11 (\texttt{owner\_\allowbreak{}decisions.md}, line 241) is from an earlier run before the 120-epoch fix; the later runs are used here. I recorded the idea as not adopted.
   \item The gain over the fully node-wise model is small, about 1 \% of cost.
   \item The fixed root is one plane for one mesh (the bunny). Other meshes were not tested.
   \item The gate does not compare with SAH. The costs are from the tree-mode evaluator (\nolinkurl{nosp_pred_eval}), not the evaluator idea \idearef{09} uses, so they are not idea \idearef{09}'s numbers.

@@ -1,6 +1,7 @@
 \ideaheader{\detokenize{69_classifier_onion_cache}}{Idea 69: Classifier onion cache}{\verdictFail}{splits}{caching}{CPU}{speed (not shown)}{A cache of stored classifier picks answers held-out views when nearby stored views agree; the classifier runs otherwise.}
 
 \subsection*{Mechanism}
+Each view looks at its five nearest stored views. If they agree and are close, it reuses their answer. Otherwise a model answers. This reuse is called an onion: a stored answer reused while the camera stays inside a zone around where it was computed.
 Each held-out view finds its five nearest stored views. If all five picked the same plane and the farthest is close enough, the view reuses that plane (a hit). Otherwise idea \idearef{56}'s classifier picks a plane for it (a miss). The merged pick is then traced against SAH~\citep{goldsmith1987automatic,macdonald1990heuristics} on the same rays.
 \Cref{fig:o69-1} shows the idea at run time.
 \begin{figure}[H]\centering
@@ -140,7 +141,7 @@ Best constant plane & bunny / dragon\_res4 / dragon\_res3 & none & one array ind
 \end{nospchart}
 
 \subsection*{Limits and disclaimer}
-\textbf{Verdict: FAIL, as my later review records; the flow's own verdict is PASS 3/3.} The flow passed all three meshes under the round 11 gate. My gate-v2 notes (decisions, items 68 and 69) list idea \idearef{69} as a robust FAIL with a ratio of 1.0135, but that number is idea \idearef{69}'s rule on curved\_torus (see idea \idearef{74}'s summary), a mesh outside idea \idearef{69}'s gate. Item 216 says the back-test could not read idea \idearef{69}. The conflict is left open here; the idea is not graduated.
+\textbf{Verdict: FAIL on my later review, though the flow itself said PASS 3/3.} The flow passed all three meshes under the round 11 gate. My gate-v2 notes (items 68 and 69) give a robust FAIL at ratio 1.0135. That ratio is this rule on curved\_torus (see idea \idearef{74}), a mesh outside this gate. Item 216 says the back-test could not read this idea. The conflict stays open, and the idea is not graduated.
 \begin{itemize}[nosep]
   \item The cache adds nothing: the hit rate is 0 to 14 \%, and merged / classifier is 1.000. The pass is the classifier's own result, as the todo entry says.
   \item A fixed plane beats the classifier on drag\-on\_\allowbreak res3 (0.98529 against 0.98930). The gate has no fixed-plane check.

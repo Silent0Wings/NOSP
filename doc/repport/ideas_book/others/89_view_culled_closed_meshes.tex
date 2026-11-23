@@ -36,7 +36,7 @@ A camera far from a mesh sees about one side of it. One incomplete tree is prebu
 No picture of this idea exists in \texttt{doc/repport/diagrams/}. The schematic above is the only figure.
 
 \subsection*{Model}
-A network with 3 blocks of 128 hidden units, 3000 training steps with early stopping on a calibration ring, batch 4096, learning rate 0.001 (the settings of idea \idearef{79}, \texttt{configs/buckets.json}). Three seeds (1337, 2024, 7). Training data size: \notrecorded. Training took 4963 s (about 83 min). Device: \notrecorded.
+The network has 3 blocks of 128 hidden units. It trains for up to 3000 steps (early stopping on a calibration ring), with batch 4096 and learning rate 0.001. These are the settings of idea \idearef{79} (\texttt{configs/buckets.json}). The seeds are 1337, 2024 and 7. Training took 4963 s (about 83 min). Training data size: \notrecorded. Device: \notrecorded.
 
 \subsection*{Test gate}
 \Cref{fig:o89-2} shows the test gate.
@@ -111,10 +111,10 @@ high\_depth\_complexity & 0.875 (0.890) & 0.905 & 14.1 \% & fail \\
 
 \subsection*{Limits and disclaimer}
 \begin{itemize}[nosep]
-  \item FAIL: 24 of 35 meshes pass the gate, and eleven fail. Four of them break the 10 \% hole limit; the others fail on the SAH, back-face, fixed-plane or bvh-index comparison. Large interiors often match a fixed plane.
+  \item FAIL: 24 of 35 meshes pass the gate and eleven fail. Four of the eleven break the 10 \% hole limit. The rest fail the SAH, back-face, fixed-plane or bvh-index comparison. Large interiors often match a fixed plane.
   \item Four more meshes had holes in the exact back-face arm above tolerance and were treated as open, reported beside the gate.
   \item Counted cost only, camera rays only. Nothing is timed; the GPU side is idea \idearef{87}.
-  \item The hardware record is INVALID: it was measured under foreign CPU load (up to 100 \% on several samples) and the preflight load check failed. The gate is counted cost, not wall-clock time, so the verdict is read as FAIL; the record remains INVALID.
+  \item The hardware record is INVALID (foreign CPU load up to 100 \% on several samples, and the preflight load check failed). The gate counts cost, not time, so the FAIL stands.
   \item The round 37 note says the full verdict is FAIL in counted cost, which matches \texttt{verdict.json}. Idea \idearef{79}, which this recipe was built for, stays INCOMPLETE.
 \end{itemize}
 

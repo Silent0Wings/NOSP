@@ -53,7 +53,7 @@ No model is trained here. The masks are idea \idearef{95}'s, and the networks ar
   \draw[nosp/arrow] (arms) -- (runs); \draw[nosp/arrow] (runs) -- (stat); \draw[nosp/arrow] (stat) -- (gate);
   \draw[nosp/arrow] (gate) -- (pass); \draw[nosp/arrow] (gate) -- (fail);
 \end{tikzpicture}
-\caption{Idea 97 gate (declared 2026-11-13, my round 49 of decisions).}\label{fig:o97-3}
+\caption{Idea 97 gate (declared 2026-11-13, round 49).}\label{fig:o97-3}
 \end{figure}
 The gate: in each tier, the median over the tier's meshes of (pick time + network GPU draw) divided by the full mesh's GPU draw is below 1, with its 95 \% upper end below 1 and a pooled A/A control within 0.25 \% of 1 (half-width at most 0.5 \%).
 
@@ -94,7 +94,7 @@ T500k & pick + network draw vs full draw & none (idea \idearef{96}'s draws) & no
 The pick costs about 0.2 microseconds per view, 0.2 to 1.0 \% of the full mesh's draw. Against the back-face arm (with its pick), the pooled ratio was 0.48 to 0.69 (reported, not gated), which is 31 to 52 \% faster. The pooled A/A control was within 0.02 \% of 1 (half-width at most 0.06 \%).
 
 \subsection*{Limits and disclaimer}
-The GPU draw times are idea \idearef{96}'s pinned rows, not timed again; only the pick is timed fresh (my round 49 of decisions item 5, tagged "[ambigious] [need revision]"). The denominator is the full mesh's GPU time alone, as written: a conservative choice, because every arm also pays a pick in the tool. Holes are reported only. The quick run was BLOCKED on its A/A control (median 1.0084, half-width 2.601 \%). Nothing has graduated (owner's decision).
+The GPU draw times are idea \idearef{96}'s pinned rows, not timed again; only the pick is timed fresh (round 49, item 5, tagged "[ambigious] [need revision]"). The denominator is the full mesh's GPU time alone, as written: a conservative choice, because every arm also pays a pick in the tool. Holes are reported only. The quick run was BLOCKED on its A/A control (median 1.0084, half-width 2.601 \%). Nothing has graduated (my decision).
 
 \subsection*{Cost}
 Full run 65 s (2026-11-13). Quick run: time not recorded. Training: none. Estimate against real time: \notrecorded.

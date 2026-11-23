@@ -18,7 +18,7 @@
   goal={decide visible parts on the GPU and beat live culls and whole mesh},
   render=149, renderlabel={the app, one mesh, debug view: green: the picture came from the cache, orange: the network ran; dots and cone: the cache's stored eyes}}
 
-\starsummary{Live GPU culls (frustum, back-face, depth pyramid) cost more than just drawing the whole mesh on every size tier in the first 80-second pre-check; only a stored visible list beat the whole mesh. Ideas \idearef{125} and \idearef{145} won by caching a network's answers, but not with everything kept on the GPU.}{Make the whole frame time, host decision included, lower than both the live GPU culls and the whole-mesh draw on every tier, with the upper end of the 95 \% CI below 1 against each. The best of four variants is judged per tier.}{A small network runs in a GPU compute shader and its answer stays on the GPU, feeding an indirect draw. The host only does a zone test and cell lookup. The best variant, V3, keeps a table of answers and calls the network only on a table miss.}{V3 is faster than both the live culls and the whole mesh on all three tiers, most on the largest mesh, but only for a slow camera: above a small speed it is slower than the whole mesh (charts in the results).}
+\starsummary{An 80-second pre-check showed live GPU culls (frustum, back-face, depth pyramid) slower than drawing the whole mesh at every size tier. Only a stored visible list was faster. Ideas \idearef{125} and \idearef{145} won with cached answers, but not with everything on the GPU.}{Make the whole frame time, host decision included, lower than both the live GPU culls and the whole-mesh draw on every tier, with the upper end of the 95 \% CI below 1 against each. The best of four variants is judged per tier.}{A small network runs in a GPU compute shader and its answer stays on the GPU, feeding an indirect draw. The host only does a zone test and cell lookup. The best variant, V3, keeps a table of answers and calls the network only on a table miss.}{V3 is faster than both the live culls and the whole mesh on all three tiers, most on the largest mesh, but only for a slow camera: above a small speed it is slower than the whole mesh (charts in the results).}
 
 \begin{winnercard}
   \cardrow{Objective}{Whole frame time per view: the longer of GPU time and host submit time, plus the host decision time (rule of idea \idearef{145}). Lower is better.}
@@ -150,7 +150,7 @@ The camera's position is checked on the host (zone test and cell lookup, counted
 \end{figure}
 
 \subsection*{Model}
-One small network per mesh and seed, trained on the GPU and run as an FP32 compute shader with its weights in a GPU buffer; no ONNX Runtime call. \Cref{fig:w149-net} shows its shape, and the training settings are in the card below. A wrongly hidden part costs four times more in training, and the hide cut is set after training so that at most 1 \% of visible part-views are wrongly hidden on the training poses.
+One small network per mesh and seed, trained on the GPU and run as an FP32 compute shader with its weights in a GPU buffer; no ONNX Runtime call. \Cref{fig:w149-net} shows its shape, and the training settings are in the card below. A wrongly hidden part costs four times more in training. After training, the hide cut is set so that at most 1 \% of visible part-views are wrongly hidden on the training poses.
 \begin{figure}[H]\centering
 \begin{tikzpicture}[node distance=4mm and 5mm]
   \node[nosp/data, text width=2.8cm] (in) {15 geometric values per camera and part, plus an 8-value part embedding};
@@ -189,7 +189,7 @@ One small network per mesh and seed, trained on the GPU and run as an FP32 compu
 \end{tikzpicture}
 \caption{149 gate. The best of four is chosen on the same data it is judged on; the other three are reported beside it. Holes are reported, not gated.}\label{fig:w149-4}
 \end{figure}
-Gate, as I declared on 2026-11-18: the verdict is on the best of V1 to V4 per tier (the lowest worst-seed median ratio against the live culls). Its whole frame time, with every cost counted (host decision included), must be below both the three live GPU culls and the whole-mesh draw, with the CI upper end below 1 against each.
+Gate (declared 2026-11-18): at each tier, take the best of V1 to V4, the one with the lowest worst-seed median ratio against the live culls. Its whole frame time, host decision included, must beat the three live GPU culls and the whole-mesh draw. The CI upper end must be below 1 against each.
 
 \subsection*{Guards of a run}
 \Cref{fig:w149-seq} shows a full run in order, and every point where a guard can stop it before the gate is read.

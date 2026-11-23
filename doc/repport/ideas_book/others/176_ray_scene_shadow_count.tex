@@ -1,7 +1,7 @@
 \ideaheader{176\string_ray\string_scene\string_shadow\string_count}{Idea 176: Shadow rays in the scene: a count}{\verdictRest}{culling}{measurement}{CPU}{none}{A count, without timing, of box tests for sun shadow rays through a two-level tree in the scene.}
 
 \subsection*{Mechanism}
-The tree winners \idearef{75} and \idearef{81} were never measured in the scene. Shadow rays go toward the three fixed suns of winner \idearef{169} through a two-level tree, with the root-split rule picked once per object for the sun direction. Only box tests are counted; nothing is timed or gated.
+Winners \idearef{75} and \idearef{81} were never measured in a scene. Here shadow rays go toward the three fixed suns of winner \idearef{169} through a two-level tree, and each object picks its root-split rule once, for the sun direction. Only box tests are counted; nothing is timed or gated.
 \Cref{fig:o176-1} shows which part runs where and what passes between them, and \Cref{fig:o176-s} the two-level tree.
 \begin{figure}[H]\centering
 \begin{tikzpicture}[node distance=6mm and 9mm]

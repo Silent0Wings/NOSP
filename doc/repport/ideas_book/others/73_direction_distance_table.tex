@@ -41,7 +41,7 @@ A view is keyed by its cube cell (96 of them) and a distance band (shell 0, shel
 \end{figure}
 
 \subsection*{Model}
-No model is trained. The table has 288 entries (96 cube cells by 3 bands), 2304 bytes. Each entry takes the candidate with the lowest pooled cost on the training rows. The fill rule (nearest cell or best constant) is chosen on the inner cap, the top 15 \% of training directions by height. Cap views: 216 per mesh, from 36 directions.
+No model is trained. The table has 288 entries (96 cube cells by 3 bands), 2304 bytes. Each entry takes the candidate with the lowest pooled cost on the training rows. The fill rule (nearest cell or best constant) is chosen on the inner cap, the top 15 \% of training directions by height. Cap views (the top views of the sphere, held out): 216 per mesh, from 36 directions.
 
 \subsection*{Test gate}
 \Cref{fig:o73-3} shows the gate.

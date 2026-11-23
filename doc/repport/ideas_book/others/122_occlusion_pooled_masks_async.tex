@@ -51,7 +51,7 @@ No model is trained here: the idea reads idea \idearef{100}'s network on a secon
 No model is trained.
 
 \subsection*{Test gate}
-Gate, as recorded: pooled plus async against back-face culling at the camera point, frame time, on each size tier; the run is compared with a budget-matched distance rule (reported).
+Gate: on each size tier, the pooled-plus-async frame time must beat back-face culling at the camera point. The run is also compared with a budget-matched distance rule (reported only).
 \Cref{fig:o122-3} shows the gate.
 \begin{figure}[H]\centering
 \begin{tikzpicture}[node distance=5mm and 6mm]
@@ -127,7 +127,11 @@ Pooled A/A control & 9 merged meshes & none & none & 0.9999-1.0002; half-width 0
 \end{nospchart}
 
 \subsection*{Limits and disclaimer}
-FAIL 0/3 on 2026-11-17. The first run was BLOCKED on 2026-11-14 after 11585 s (about 3.2 h) by idea \idearef{100}'s degenerate network; its timing was 12 to 34 \% slower than back-face (item 27). The audit (item 111): cause gate\_baseline, then no headroom, because the back-face index list is built before the rounds, untimed. Even with the CPU cost set to zero, the async arm is 9 \%, 14 \% and 14 \% slower on GPU time. I approved a variant (the pooled mask alone, gated on the whole mesh) (item 122, part b).
+FAIL 0/3 on 2026-11-17. There is no headroom: the back-face index list is built before the rounds and is not timed (item 111). Even with the CPU cost set to zero, the async arm is 9 \%, 14 \% and 14 \% slower on GPU time.
+
+The first run was BLOCKED on 2026-11-14 after 11585 s (about 3.2 h), because idea \idearef{100}'s network decided nothing. Its timing was 12 to 34 \% slower than back-face (item 27).
+
+I approved a variant: the pooled mask alone, gated on the whole mesh (item 122, part b).
 
 \subsection*{Cost}
 Blocked run: 11585 s (about 3.2 h) (item 27). Other run times: \notrecorded.

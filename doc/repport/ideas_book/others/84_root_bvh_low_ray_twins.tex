@@ -1,7 +1,7 @@
 \ideaheader{\detokenize{84_root_bvh_low_ray_twins}}{Idea 84: Root BVH timing at 32 rays with twin trees}{\textcolor{nospWin}{\textbf{PASS 3/3}} \textit{(not graduated)}}{gradient}{measurement}{CPU}{speed}{At 32 rays per side, every tree is timed as two copies, to test whether idea 82's failures came from the timing design.}
 
 \subsection*{Mechanism}
-Idea \idearef{82} found that idea \idearef{75}'s pick lost its gain against the default SAH \citep{goldsmith1987automatic,macdonald1990heuristics} tree at 32 rays per side; there only the SAH tree had a second copy. Here every tree (SAH, plain bvh-index, picked) has two copies, and its time on a view is the sum of its two copies' medians.
+Idea \idearef{82} found that idea \idearef{75}'s pick lost its gain against the default SAH \citep{goldsmith1987automatic,macdonald1990heuristics} tree at 32 rays per side, where only the SAH tree had a second copy. Here all three trees (SAH, plain bvh-index, picked) have two copies, and a tree's time on a view is the sum of its two copies' medians.
 \Cref{fig:o84-1} shows which part runs where and what passes between them, and \Cref{fig:o84-sbs} the two timing designs.
 \begin{figure}[H]\centering
 \begin{tikzpicture}[node distance=6mm and 9mm]

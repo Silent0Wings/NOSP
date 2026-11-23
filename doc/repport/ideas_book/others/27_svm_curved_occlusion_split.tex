@@ -1,7 +1,7 @@
 \ideaheader{27\_svm\_curved\_occlusion\_split}{Idea 27: Curved occlusion split (kernel SVM)}{\verdictFail}{culling}{inference}{CPU+GPU}{speed}{A curved surface, instead of a flat near-and-far cut, decides which objects are drawn.}
 
 \subsection*{Mechanism}
-A plane cannot follow the concave visibility edge of a shape. A kernel SVM (approximated with random Fourier features and a linear depth term) gives a curved surface. For a camera position, objects with a score at or above a threshold are drawn; the rest are skipped. With zero curvature the surface is exactly idea \idearef{19}'s flat cut.
+A flat cut cannot follow the concave visibility edge of a shape. A kernel SVM draws a curved cut instead (random Fourier features plus a linear depth term). For each camera position, objects scoring at or above a threshold are drawn, and the rest are skipped. With zero curvature the cut equals idea \idearef{19}'s flat cut.
 \Cref{fig:o27-1} shows what runs where, and what passes between the parts.
 \begin{figure}[H]\centering
 \begin{tikzpicture}[node distance=7mm and 11mm]

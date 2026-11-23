@@ -46,7 +46,7 @@ Each node of a depth-3 tree may use any of the five plane families (axis, view-d
 \end{figure}
 
 \subsection*{Model}
-One-shot MLP: pose in, then for each tree slot a present flag, a family and the family's parameters. Three seeds, interleaved and cap-holdout splits, exported to ONNX. Labels: 1000 fixed-radius views, 64 x 64 rays, depth 3. Labelling took 7957 s (about 2.4 hours).
+A one-shot MLP takes the pose and outputs, for each tree slot, a present flag, a family and that family's parameters. I trained three seeds on interleaved and cap-holdout splits (cap: the top views of the sphere, held out) and exported them to ONNX. Labels: 1000 fixed-radius views, 64 x 64 rays, depth 3. Labelling took 7957 s (about 2.4 hours).
 \Cref{fig:o06-3} sketches the model path.
 \begin{figure}[H]\centering
 \begin{tikzpicture}[node distance=6mm and 8mm]

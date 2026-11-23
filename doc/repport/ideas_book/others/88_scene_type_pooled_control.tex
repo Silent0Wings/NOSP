@@ -1,7 +1,7 @@
 \ideaheader{\detokenize{88_scene_type_pooled_control}}{Idea 88: Scene type with one pooled timing control}{\verdictFail\ (0 of 3 categories)}{gradient}{measurement}{CPU}{speed}{Idea 85's scene-type question is re-timed fresh, with one A/A control per type instead of one per mesh.}
 
 \subsection*{Mechanism}
-Idea \idearef{85} timed 48 meshes and could not read its verdict, because one timing control per mesh failed on a few meshes each time. This idea reuses idea \idearef{85}'s recorded picks and poses, times them again with a new order seed, and checks the control once per scene type (the median of its 8 meshes' A/A ratios). The pick is then compared with the default SAH~\citep{goldsmith1987automatic,macdonald1990heuristics} tree per category, against the median of the 24 single objects.
+Idea \idearef{85} timed 48 meshes but gave no verdict, because its per-mesh timing control failed on a few meshes each time. This idea re-times idea \idearef{85}'s recorded picks and poses with a new order seed. It checks the control once per scene type (the median of its 8 meshes' A/A ratios). Then it compares the pick with the default SAH~\citep{goldsmith1987automatic,macdonald1990heuristics} tree per category, against the median of the 24 single objects.
 \Cref{fig:o88-1} shows the idea at run time.
 \begin{figure}[H]\centering
 \begin{tikzpicture}

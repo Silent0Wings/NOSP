@@ -37,7 +37,9 @@ For each view, the plane costs are averaged over four jittered ray grids, so one
 \end{figure}
 
 \subsection*{Model}
-One MLP per mesh: 10 inputs (unit direction, log radius, six rot6d \citep{zhou2019continuity} values), two hidden layers of 40, 153 outputs (one per axis cell), plus a constant prior. Trained with 8000 Adam steps, weight decay 1e-4, and a view weight of SAH cost over the training mean. The soft-target temperature tau is picked from 0.003, 0.01 and 0.03 on the inner cap. Seeds 1337, 7 and 42. Training device: \notrecorded. At run time the net runs as ONNX \citep{onnxruntime} Runtime on one CPU thread, called from Python (decisions, item 117).
+Shape: one MLP per mesh with 10 inputs (unit direction, log radius, six rot6d \citep{zhou2019continuity} values), two hidden layers of 40, and 153 outputs (one per axis cell), plus a constant prior.
+Training: 8000 Adam steps, weight decay 1e-4, and a view weight of SAH cost over the training mean. The soft-target temperature tau is picked from 0.003, 0.01 and 0.03 on the inner cap (the top views of the sphere, held out). Seeds are 1337, 7 and 42. Training device: \notrecorded.
+At run time the net runs in ONNX \citep{onnxruntime} Runtime on one CPU thread, called from Python (decisions, item 117).
 \Cref{fig:o74-3} shows the training path.
 \begin{figure}[H]\centering
 \begin{tikzpicture}[node distance=6mm and 9mm]

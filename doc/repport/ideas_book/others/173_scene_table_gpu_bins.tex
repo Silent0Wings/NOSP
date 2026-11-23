@@ -1,7 +1,7 @@
 \ideaheader{173\string_scene\string_table\string_gpu\string_bins}{Idea 173: Scene table with GPU bins: upper limit}{\textcolor{nospRest}{\textbf{MEASUREMENT, INCOMPLETE BY DESIGN}}}{culling}{measurement}{GPU}{none}{An upper limit for moving winner 147's normal-bin test off the processor in the scene: the bin ranges are prepared outside the clock.}
 
 \subsection*{Mechanism}
-The oracle is not a method: it knows the camera path in advance and shows the most a GPU bin test could gain. At least 2 \% faster than the table arm at every size means a real one-pass GPU bin test is built.
+The oracle is not a method: it knows the camera path in advance and shows the most a GPU bin test could gain. If it is at least 2 \% faster than the table arm at every size, a real one-pass GPU bin test is built.
 \Cref{fig:o173-1} shows the parts, where each runs and what passes between them.
 \begin{figure}[H]\centering
 \begin{tikzpicture}[node distance=7mm and 15mm]

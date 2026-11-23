@@ -72,7 +72,7 @@ The labelled training poses are condensed into a small set of prototypes. A new 
 No model is trained in this idea. The condensed cache is built from the labelled poses (k = 3, 5, 8; order seeds 0 to 4 in the full run). Seeds 1337, 2027 and 4242 on a three-shell bunny~\citep{turk1994zippered} set.
 
 \subsection*{Test gate}
-For every seed and split: the lossless invariant holds on all training poses; hits keep rho at least 0.97 on at least 97 \% of non-flat test views, with at least 35 \% of non-flat views hit; and on each of four scripted paths, at least 10 points more inferences are skipped than with the radius-map gate.
+For every seed and split, three things must hold. The lossless invariant holds on all training poses. Hits keep rho at least 0.97 on at least 97 \% of non-flat test views, with at least 35 \% of non-flat views hit. On each of four scripted paths, at least 10 points more inferences are skipped than with the radius-map gate.
 \Cref{fig:o32-3} shows the test gate.
 \begin{figure}[H]\centering
 \begin{tikzpicture}[node distance=5mm and 7mm]
@@ -118,7 +118,7 @@ Reduction ratio at gate k & bunny & none & none & 0.55 (mean of units); parity m
 \end{nospchart}
 
 \subsection*{Limits and disclaimer}
-On the worst unit, the cache hits no non-flat test view, so it saves nothing there. The parity check found no mismatch between the tool and its Python check, so the failure is in how many views the cache serves. The radius-map baseline ran, so the result is FAIL and not INCOMPLETE. I confirmed the two readings of the path sentence on 2026-11-10.
+In the worst unit, the cache hits no non-flat test view, so it saves nothing there. The tool and its Python check agree, so the failure is the hit count. The radius-map baseline ran, so the result is FAIL, not INCOMPLETE. I confirmed the two readings of the path sentence on 2026-11-10.
 
 \subsection*{Cost}
 Radius-map check: about 10 s per unit in the full run (README). Training: none.

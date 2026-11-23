@@ -17,7 +17,7 @@
   goal={copy the light lists instead of rebuilding them, with no light-tile pair missed},
   render=164, renderlabel={the app: the screen tiles and the point lights; each tile's colour shows its light list}}
 
-\starsummary{The per-tile light lists were rebuilt from scratch for each view (the binned build of idea \idearef{148}), and idea \idearef{148}'s narrow table had a range cap and left the pole cells unfilled.}{Beat the binned build and a plain no-tiling arm, per size tier, with the CI upper below 1 against each, no missed light-tile pair, and the table serving at least half the views.}{The screen is cut into 64-pixel tiles. A stored table keyed by the camera pose gives conservative per-tile light lists, which are copied out on a hit. On a miss the lists are built from scratch.}{It is about 42 to 44 \% faster than the binned build and about 87 \% faster than the plain arm on all three tiers, with no missed pair and nearly all views served by the table (charts in the results); the lists are 3.6 to 3.8 times the exact pairs, so the flow marks the pass UNEARNED.}
+\starsummary{Idea \idearef{148} rebuilt the per-tile light lists from scratch for every view (the binned build). Its narrow table had a range cap and left the pole cells unfilled.}{Beat the binned build and a plain no-tiling arm, per size tier, with the CI upper below 1 against each, no missed light-tile pair, and the table serving at least half the views.}{The screen is cut into 64-pixel tiles. A stored table keyed by the camera pose gives conservative per-tile light lists, which are copied out on a hit. On a miss the lists are built from scratch.}{It is about 42 to 44 \% faster than the binned build and about 87 \% faster than the plain arm on all three tiers, with no missed pair and nearly all views served by the table (charts in the results); the lists hold 4.6 to 4.8 times the exact pairs, so the flow marks the pass UNEARNED.}
 
 \begin{winnercard}
   \cardrow{Objective}{Whole frame cost per view: key, copy or build of the lists, the per-tile light loop, and the upload to the GPU. Lower is better.}
@@ -27,7 +27,7 @@
   \cardrow{Out of scope}{The renderer's real shading (the per-tile loop is a stand-in); views the table does not fill (pole cells and about 1.5 to 2.2 \% of views go to the binned build); a proof for every pose.}
   \cardrow{Baseline}{The binned tile light-list build (single thread, AVX2) with the same loop and upload; and the plain arm in which every tile tests every light.}
   \cardrow{Comparison protocol}{9 merged meshes, 108 held-out views each, 3 seeds, worst seed per mesh, 3 size tiers, same rounds, binned A/A twin; RTX 3080, hardware record VALID.}
-  \cardrow{Trained where}{Nothing is trained. The table is a stored set of conservative lists; it is filled by the C++ tool with its SIMD path on (stats file: simd=1), 31.9 s for the wide layout on T100k\_1; no GPU call is in the fill code. No record says 'CPU' in words.}
+  \cardrow{Trained where}{Nothing is trained. A C++ tool with SIMD on fills the table in 31.9 s for the wide layout on T100k\_1. The fill code makes no GPU call, so it runs on the CPU.}
   \cardrow{Inferred where}{No network. Per view: the key and the list copy (or the binned build) run on the CPU, with an AVX2 build path; the grid and light list are uploaded to the GPU. Every cost is inside the timed number.}
   \cardrow{Train--run mismatch}{The table is filled on a pose grid and checked on held-out views, not proved for every pose. The gated sample reuses one view's cell, so the cache is warm.}
   \cardrow{Ablation evidence}{Reported layouts: 16 x 4 x 4 is 6 to 9 \% slower than the wide table; idea \idearef{148}'s narrow layout is 49 to 53 \% slower.}
@@ -219,7 +219,7 @@ Reported beside the gate, not gated: two other layouts, slower than the wide tab
 
 \subsection*{Limits and disclaimer}
 \begin{itemize}
-  \item UNEARNED: the flow marks the pass as unearned, because the table's lists hold 359.4 to 378.5 \% more pairs than the exact lists, about 4.6 to 4.8 times as many (rule inherited from idea \idearef{148}). The extra list work is inside the timed number. I graduated it anyway (item 165).
+  \item UNEARNED: the table's lists hold 359.4 to 378.5 \% more light-tile pairs than the exact lists (about 4.6 to 4.8 times as many), so the flow marks the pass unearned. The rule is inherited from idea \idearef{148}. The extra list work is counted in the timed number. I graduated it anyway (item 165).
   \item The per-tile light loop is a stand-in for shading (one weight per light, summed per tile). It is not the renderer's shading.
   \item The gated sample reuses one view's cell, so the cache is warm. Cold calls are reported separately.
   \item The table misses about 1.5 to 2.2 per cent of views. Those views fall back to the binned build.

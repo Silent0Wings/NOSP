@@ -1,7 +1,7 @@
 \ideaheader{139\string_instance\string_culling\string_table}{Idea 139: Instance culling with a camera-cell table}{\textcolor{nospWin}{\textbf{PASS, NOT GRADUATED}}}{culling}{inference}{CPU}{speed}{Idea 111's instance culling with its network replaced by a table over camera cells, with the lookup timed inside the cull pass.}
 
 \subsection*{Mechanism}
-The network's keep probability is read from a table built ahead of time over camera cells. The lookup starts from the camera position and is inside the timed region. A cell that is empty, unsure or out of range falls back to testing every instance (\Cref{fig:o139-state}).
+The network's keep probability is read from a table built ahead of time over camera cells; the lookup from the camera position is timed. A cell that is empty, unsure or out of range falls back to testing every instance (\Cref{fig:o139-state}).
 \Cref{fig:o139-1} shows the idea at run time.
 \begin{figure}[H]\centering
 \begin{tikzpicture}[node distance=4mm and 5mm]

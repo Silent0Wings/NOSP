@@ -1,7 +1,7 @@
 \ideaheader{\detokenize{114_pick_ray_first_node}}{Idea 114: Pick ray, first node}{\verdictRest}{culling}{inference}{CPU}{speed}{A network reads the camera position and says which tree leaves are most likely to hit, so a mouse pick tests those first and prunes more of the tree early.}
 
 \subsection*{Mechanism}
-A mouse pick walks a bounding-volume tree from the root. A network reads the camera position and says which leaves the view is likely to hit. Testing those first gives a closer hit early, so more boxes are pruned. The result stays exact.
+A mouse pick walks a bounding-volume tree from the root. A network reads the camera position and says which leaves the view is likely to hit. Testing those first gives a closer hit early, so more boxes are pruned, and the result stays exact.
 \Cref{fig:o114-1} shows what runs where, and what passes between the parts.
 \begin{figure}[H]\centering
 \begin{tikzpicture}[node distance=7mm and 11mm]

@@ -35,7 +35,7 @@
 \end{winnercard}
 
 \subsection*{Mechanism}
-A light is placed at one pose. The table key is the light's position in the mesh's own frame: a distance band and a direction cell. Each cell lists the groups that can own a shadow texel for some training light in that cell. Only the listed groups are tested against the light frustum, with the tuned test (structure-of-arrays boxes, AVX2). The kept groups go into one depth-only pass.
+A light is placed at one pose. The table is keyed by the light's position in the mesh's own frame: a distance band plus a direction cell. Each cell lists the groups that can cast shadow for any training light in that cell. Only the listed groups are tested against the light frustum, with the tuned test (structure-of-arrays boxes, AVX2). The kept groups go into one depth-only pass.
 \Cref{fig:w162-1} shows how it runs.
 \begin{figure}[H]\centering
 \begin{tikzpicture}[node distance=5mm and 7mm]

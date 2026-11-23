@@ -48,7 +48,7 @@ No model is trained. The eight structures are the default SAH\citep{goldsmith198
 \end{tikzpicture}
 \caption{Idea 71 gate: the swap must beat the best single structure on every mesh.}\label{fig:o71-3}
 \end{figure}
-Gate (my decision, round 12, item 1): for every mesh, taking the worst of 3 k-means seeds, on cap\_holdout: pooled k-means-pick cost / pooled best-single cost $<$ 1, and the upper bound of its 95 \% bootstrap\citep{efron1993bootstrap} CI $<$ 1.
+Gate (round 12, item 1): on cap\_holdout (the top views of the sphere, held out), for every mesh and its worst of 3 k-means seeds, the k-means pick's pooled cost must beat the best single structure's pooled cost. Its ratio and the upper end of its 95 \% bootstrap\citep{efron1993bootstrap} interval must both be below 1.
 
 \subsection*{Guards of a run}
 \Cref{fig:o71-seq} shows the run in order and every guard that can stop it before the gate is read.

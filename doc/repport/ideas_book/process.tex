@@ -152,7 +152,7 @@ Rule & What it means & Source \\
 \midrule
 \endhead
 Gate before results & The pass rule is declared before the first full run and is not changed to fit a result. A gate marked PROPOSED is not declared, and \texttt{graduate\_\allowbreak{}if\_\allowbreak{}clean.py} refuses it. & PLAYGROUND\_RULES 4, 15; catalog \texttt{gate\_\allowbreak{}note} \\
-Worst seed and controls & The verdict is the worst of the seeds, and the control (A/A, the same arm against itself) must stay inside its limit. The standard gate uses 3 seeds, a confidence range whose upper end is below 1, and 108 held-out views per mesh. & PLAYGROUND\_RULES 16, 17 (views per verdict, 2026-11-19) \\
+Worst seed and controls & The verdict uses the worst seed, and the A/A control (the same arm timed against itself) must stay inside its limit. The standard gate uses 3 seeds and 108 held-out views per mesh, and requires the upper end of the confidence range to be below 1. & PLAYGROUND\_RULES 16, 17 (views per verdict, 2026-11-19) \\
 Strong baseline & The baseline is the strongest reasonable one, timed the same way and on the same device path. A weak baseline makes a pass unearned. & PLAYGROUND\_RULES 15 \\
 Every cost inside the gate & Inference, lookup, cache upkeep, hand-off and draw are inside the timed number. & PLAYGROUND\_RULES 15 \\
 Holes reported only & Parts wrongly hidden are counted and reported, never a pass or fail criterion. & PLAYGROUND\_RULES 15, 16 \\
@@ -161,12 +161,12 @@ No fake data & Every number reaching a gate is measured by the real tools or the
 Integrity before a verdict & A verdict counts only when \texttt{check\_\allowbreak{}integrity} is not BROKEN (no fake data, launcher, exit codes, legitimate verdict). & PLAYGROUND\_RULES 10 \\
 Estimate and stop & A full run is estimated at 3 hours at most, and is stopped at 150 \% of its estimate and recorded as parked, not as a fail. & PLAYGROUND\_RULES 16, 17; \texttt{lanes.py} \\
 GPU for network work & Training and network inference that is used on the GPU run on the GPU. A CPU network path needs my confirmed reason. & PLAYGROUND\_RULES 14; decisions 123, 124 \\
-Load limit & A load sample over the limit (default 8 \%) makes the hardware record INVALID. An invalid pass is re-timed once quietly; if the new record is valid the pass counts, otherwise it waits for me. & \texttt{tools/\allowbreak{}bench/\allowbreak{}run\_\allowbreak{}measured.py}, \texttt{preflight.py}; PLAYGROUND\_RULES 17 \\
+Load limit & If any load sample is over the limit (default 8 \%), the hardware record is INVALID. An invalid pass is timed once more on a quiet machine. It counts if the new record is valid, otherwise it waits for me. & \texttt{tools/\allowbreak{}bench/\allowbreak{}run\_\allowbreak{}measured.py}, \texttt{preflight.py}; PLAYGROUND\_RULES 17 \\
 Thermal guard and cooldown & A run starts only when the GPU is below 47 \,$^{\circ}$C. The guard pauses at 78 \,$^{\circ}$C and resumes below 47 \,$^{\circ}$C. Pauses never fall inside a timed block. & \texttt{lanes.py} (cooldown); \texttt{playground/\allowbreak{}\_\allowbreak{}shared/\allowbreak{}thermal.py} \\
 Pinned cores & The timed command runs on chosen cores in a job object at high priority, with the wrapper and the sampler on other cores. & \texttt{run\_\allowbreak{}measured.py} (\texttt{--pin-cores}); decision 64 \\
 Screenshots of every run & Every run that draws anything takes pictures during the run, and the main session looks at them and confirms the picture before the result is accepted. A result whose pictures are not checked is not accepted. Built into the queue on 2026-11-21. & Decisions 227, 228; \texttt{tools/\allowbreak{}runq/\allowbreak{}pictures.py} \\
 Reported arms & No real arm may be faster than the gated one for a clean pass. A faster sibling that is a winner is a note. & PLAYGROUND\_RULES 17; \texttt{graduate\_\allowbreak{}if\_\allowbreak{}clean.py} \\
-Invalid runs thrown out & A run found faulty is never graduated and never quoted. Its folder and outputs stay. Idea \idearef{167} is the case: its tool did not bind each object's own part table, so its arms drew another mesh's list. Its figures are INVALID; the fixed successor is idea \idearef{171}. & Decision 176; catalog note of 167 \\
+Invalid runs thrown out & A faulty run is never graduated or quoted, but its files stay. Example: idea \idearef{167} used another mesh's part list for each object, so its figures are INVALID. Idea \idearef{171} is the fixed version. & Decision 176; catalog note of 167 \\
 Verdicts are final & A FAIL or PASS is final for its node. It is not re-gated. What a verdict teaches becomes a new child idea with a new number. & \texttt{LINEAGE.md} (life of a node) \\
 Winners are frozen & Nothing under \texttt{winning\_\allowbreak{}ideas/\allowbreak{}} is edited, rebuilt, re-pinned or re-run. A change needs my answer to a multiple-choice question; no answer is not a yes. Improvements are new variants. & PLAYGROUND\_RULES 11, 13 \\
 Measurement only & Some ideas measure and do not pass or fail (for example the jumpy-camera test of idea \idearef{163}). They carry no gate. & PLAYGROUND\_RULES 17; catalog \texttt{gate\_\allowbreak{}note} of idea \idearef{163} \\
@@ -177,8 +177,7 @@ Measurement only & Some ideas measure and do not pass or fail (for example the j
 (decision 227): ``you need constant screenshoting for each run, and you read the image and confirm
 that all is good''. The check is now built into \texttt{record\_\allowbreak{}verdict.py} and
 \texttt{graduate\_\allowbreak{}if\_\allowbreak{}clean.py}: they refuse a drawing idea's verdict until \texttt{pictures.py confirm}
-is written, from 11:00 UTC on 2026-11-21. Older verdicts are not changed. The failure classes in
-the catalog (\texttt{fail\_\allowbreak{}class}) are set on 27 ideas in the catalog (the classes of decision 211).
+is written, from 11:00 UTC on 2026-11-21. Older verdicts are not changed. The failure classes (\texttt{fail\_\allowbreak{}class}, decision 211) are counted in the cross-checks at the end of this chapter.
 
 \section{The graph of the ideas}
 \label{sec:graph}
@@ -460,7 +459,7 @@ Win 3, fail 22, other 14. Generations shown: 4.
 \end{tikzpicture}\end{center}
 
 \subsubsection{kNN and the onion (9 ideas)}
-Non-neural use of measured neighbours: as a planner, a validity signal, a labelling budget, a cross-mesh transfer, or a plane cache.
+Non-neural use of measured neighbours: as a planner, a validity signal, a labelling budget, a cross-mesh transfer, or a plane cache. The ``onion'' is a stored answer reused while the camera stays inside a zone around where it was computed.
 
 Win 0, fail 7, other 2. Generations shown: 2.
 

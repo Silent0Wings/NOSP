@@ -50,7 +50,7 @@ No model is trained here. The meshes are idea \idearef{89}'s network arm (idea \
   \draw[nosp/arrow] (arms) -- (runs); \draw[nosp/arrow] (runs) -- (stat); \draw[nosp/arrow] (stat) -- (gate);
   \draw[nosp/arrow] (gate) -- (pass); \draw[nosp/arrow] (gate) -- (fail);
 \end{tikzpicture}
-\caption{Idea 93 gate (declared 2026-11-11, my round 43 of decisions, before any run).}\label{fig:o93-3}
+\caption{Idea 93 gate (declared 2026-11-11, round 43, before any run).}\label{fig:o93-3}
 \end{figure}
 The gate: the pooled median of the network over back-face GPU time is below 1, and the upper end of its 95 \% interval is below 1. The pooled A/A control (two uploads of the full mesh) must be within 0.25 \% of 1 with a half-width of at most 0.5 \%, or the verdict is INCOMPLETE.
 
@@ -94,7 +94,7 @@ Pooled A/A control (two full uploads) & 35 & none & none & 0.01 \% from 1; half-
 Per mesh, the network kept mesh was below the baseline on 28 of 35 meshes (ratio 0.15 to 1.00).
 
 \subsection*{Limits and disclaimer}
-The gate was passed on a full run on a quiet machine. The gain is small: about 2 \% at the median. The 35 meshes are small (192 to 86k triangles), which pulls the median down; on the 10 largest meshes the gain was 6 \% to 85 \% (plan of idea \idearef{95}, section 1). The median of idea \idearef{92} was seen before this gate, so this run is a confirmation on fresh timing, not a blind test (my round 43 of decisions, item 3). The quick run ended INCOMPLETE on its one-mesh A/A control (half-width 3.1 \%); a quick run is never a verdict. Nothing has graduated: I have not decided (round 44 item 6). Holes are reported only (my round 45 of decisions).
+The gate was passed on a full run on a quiet machine. The gain is small: about 2 \% at the median. The 35 meshes are small (192 to 86k triangles), which pulls the median down; on the 10 largest meshes the gain was 6 \% to 85 \% (plan of idea \idearef{95}, section 1). The median of idea \idearef{92} was seen before this gate, so this run is a confirmation on fresh timing, not a blind test (round 43, item 3). The quick run ended INCOMPLETE on its one-mesh A/A control (half-width 3.1 \%); a quick run is never a verdict. Nothing has graduated: I have not decided (round 44 item 6). Holes are reported only (round 45).
 
 \subsection*{Cost}
 Full run 1550 s (about 26 minutes, 2026-11-12). Quick run: time not recorded. Training: none. Estimate against real time: \notrecorded.

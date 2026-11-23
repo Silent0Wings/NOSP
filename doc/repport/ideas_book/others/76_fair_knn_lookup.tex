@@ -1,7 +1,7 @@
 \ideaheader{\detokenize{76_fair_knn_lookup}}{Idea 76: Fair nearest-neighbour lookup}{\verdictFail}{gradient}{table}{CPU}{speed (not shown)}{A nearest-neighbour lookup over cost vectors, averaged by distance and compared with the classifier, with no model.}
 
 \subsection*{Mechanism}
-A view is keyed by its unit direction plus beta times the log of its distance. The k nearest fit views (k between 1 and 15, set per mesh) each give their cost vector (cost divided by SAH \citep{goldsmith1987automatic,macdonald1990heuristics}). The vectors are averaged with weights 1 / (distance + eps), shrunk toward each plane's pooled constant by lam, and the plane with the lowest average wins.
+Each view is matched to its k nearest fit views (k from 1 to 15, set per mesh), using its unit direction plus beta times the log of its distance. Each of those views gives a cost vector (cost divided by SAH's \citep{goldsmith1987automatic,macdonald1990heuristics}). The vectors are averaged with weights 1 / (distance + eps) and shrunk toward each plane's pooled constant by lam. The plane with the lowest average wins.
 
 \subsection*{Architecture}
 \Cref{fig:o76-arch} shows which part runs where: the fit views and the per-mesh settings are built once; each lookup is brute force on the CPU, with no model.

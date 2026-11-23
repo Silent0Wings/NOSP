@@ -1,7 +1,7 @@
 \ideaheader{\detokenize{126_free_view_predictive_masks}}{Idea 126: Free-view predictive masks}{\verdictRest}{culling}{inference}{GPU}{speed}{A network trained on free-view poses predicts which cells of one shared mesh to draw; the camera's velocity predicts the pose ahead, so the exact mask is uploaded before it is needed.}
 
 \subsection*{Mechanism}
-A network trained on free-view poses predicts the cell mask. Sixty-four view buckets keep precomputed range lists on the GPU, so a bucket can always be drawn at once. Camera velocity predicts the pose a few frames ahead, and a worker uploads the exact mask in time.
+A network predicts the cell mask from the camera pose. Sixty-four view buckets keep ready-made range lists on the GPU, so a bucket can always be drawn. Camera velocity predicts the pose a few frames ahead, so a worker can upload the exact mask in time.
 
 \subsection*{Architecture}
 \Cref{fig:o126-arch} shows which part runs where: the buckets and the network are built once; the CPU predicts the pose ahead and uploads the exact mask, and the GPU runs the network and draws.
@@ -59,7 +59,7 @@ A network trained on free-view poses, with training on the GPU and the run-time 
 \end{figure}
 
 \subsection*{Test gate}
-Gate, as recorded: frame cost against back-face culling with the baseline's own cull and upload timed, with an oracle arm and the network guard before timing; the A/A half-width limit is 1 \% for this idea (item 40).
+Gate: frame cost must beat back-face culling, with the baseline's own cull and upload timed. An oracle arm is included, and a guard checks the network before timing. The A/A half-width limit is 1 \% (item 40).
 \Cref{fig:o126-4} shows the gate.
 \begin{figure}[H]\centering
 \begin{tikzpicture}[node distance=5mm and 6mm]

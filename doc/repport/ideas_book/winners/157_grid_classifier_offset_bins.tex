@@ -17,7 +17,7 @@
   goal={pick a split plane no costlier than AA-SAH, in under 100 $\mu$s},
   render=157, renderlabel={the app, bunny: the split plane the network picks for the root}}
 
-\starsummary{Each view rebuild of the tree needs a split plane, and the standard search for it costs time. Idea \idearef{130}'s grid classifier chose the plane from a grid; this idea gives the offset as 21 by 25 bins.}{Make the split cost no higher than AA-SAH\citep{goldsmith1987automatic,macdonald1990heuristics} and than the PCA family on every seed, with the upper ends of both 95 \% ranges below 1, and the decision under 100 \,$\mu$s on average (p99 under 20 \,$\mu$s).}{A small network scores 21 normals and 21 by 25 offset bins from 30 features built natively from the camera pose. The best normal and bin are decoded into a split plane that the CPU tree builder uses once per view rebuild.}{On the Stanford bunny\citep{turk1994zippered}, worst of 3 seeds, the split costs a little less than both AA-SAH and PCA and the decision is far under its time limit (chart in the results); the gain is counted split cost, not frame time, on one mesh.}
+\starsummary{Each tree rebuild needs a split plane, and searching for it takes time. Idea \idearef{130} chose the plane from a grid. This idea picks the offset from 21 by 25 bins.}{Make the split cost no higher than AA-SAH\citep{goldsmith1987automatic,macdonald1990heuristics} and than the PCA family on every seed, with the upper ends of both 95 \% ranges below 1, and the decision under 100 \,$\mu$s on average (p99 under 20 \,$\mu$s).}{A small network scores 21 normals and 21 by 25 offset bins from 30 features built natively from the camera pose. The best normal and bin are decoded into a split plane that the CPU tree builder uses once per view rebuild.}{On the Stanford bunny\citep{turk1994zippered}, worst of 3 seeds, the split costs a little less than both AA-SAH and PCA and the decision is far under its time limit (chart in the results); the gain is counted split cost, not frame time, on one mesh.}
 
 \begin{winnercard}
   \cardrow{Objective}{Split cost of the tree for each view: lower than AA-SAH and the PCA family, with a fast decision.}
@@ -132,7 +132,7 @@ A two-layer network, 128 units each, with SiLU activations. Two heads: a normal 
 
 
 
-\nospspec{Output heads}{normal head/21-way, bin head/21 by 25} Labels: measured costs of all 21 by 25 candidates per view (no formula). Training uses idea 130's class terms (SAH-weighted cross-entropy, expected regret, view smoothness with weight 0.2) plus bin terms (label smoothing 0.05). The kept epoch is the one with the lowest validation regret. 100 epochs per arm per seed, seeds 1337, 2024 and 7. Training device: GPU (RTX 3080 Laptop). Training rows: 6.48 million for the three seeds.
+\nospspec{Output heads}{normal head/21-way, bin head/21 by 25} Labels are the measured costs of all 21 by 25 candidates per view, with no formula. The loss uses idea 130's terms (SAH-weighted cross-entropy, expected regret, view smoothness with weight 0.2) and adds bin terms (label smoothing 0.05). The epoch with the lowest validation regret is kept. 100 epochs per arm per seed, seeds 1337, 2024 and 7. Training device: GPU (RTX 3080 Laptop). Training rows: 6.48 million for the three seeds.
 \Cref{fig:w157-3} shows the training path.
 \begin{figure}[H]\centering
 \begin{tikzpicture}[node distance=5mm and 6mm]
@@ -159,7 +159,7 @@ A two-layer network, 128 units each, with SiLU activations. Two heads: a normal 
 \end{tikzpicture}
 \caption{157 gate. The worst of three seeds decides. A PASS is unearned if the most-common-class ablation matches it.}\label{fig:w157-4}
 \end{figure}
-Gate, as recorded: the network's split cost must be at most the cost of AA-SAH and of PCA on each seed (pooled cost ratio at most 1), the upper ends of both 95 \% ranges below 1, and the decision time below the limits above.
+Gate: on each seed the network's split cost must be at most that of AA-SAH and of PCA (pooled cost ratio at most 1, 95 \% range upper end below 1 for both). The decision time must stay under the limits above.
 
 \subsection*{Guards of a run}
 \Cref{fig:w157-seq} shows a full run in order, and every point where a guard can stop it before the gate is read.

@@ -1,7 +1,7 @@
 \ideaheader{\detokenize{80_root_bvh_retime}}{Idea 80: Root BVH timing, retimed with every tree copied}{\textcolor{nospWin}{\textbf{PASS 4/4}} \textit{(not graduated)}}{gradient}{measurement}{CPU}{speed}{Idea 75's per-view root split is timed again, with every tree traced from its own copy and a clean control.}
 
 \subsection*{Mechanism}
-Idea \idearef{75} builds 153 trees, each joining two bvh-index halves at one axis plane. For each camera view a k-nearest-neighbour lookup (idea \idearef{76}) picks one tree; a rejected pick falls back to plain bvh-index. This idea times that pick against the default SAH\citep{goldsmith1987automatic,macdonald1990heuristics} tree and plain bvh-index, each traced from its own copy, so no arm reuses the cache of another.
+Idea \idearef{75} builds 153 trees, each joining two bvh-index halves at one axis plane. Idea \idearef{76}'s k-nearest-neighbour lookup picks one tree per view. If the pick is rejected, plain bvh-index is used. This idea times the pick against the default SAH\citep{goldsmith1987automatic,macdonald1990heuristics} tree and plain bvh-index. Each arm is traced from its own copy, so no arm reuses the cache of another.
 \Cref{fig:o80-1} shows which part runs where and what passes between them.
 \begin{figure}[H]\centering
 \begin{tikzpicture}[node distance=8mm and 15mm]
@@ -89,7 +89,7 @@ crytek\_sponza & 0.816 (0.820) & 0.966 (0.970) & 0.099 ms & 0.118 \% \\
 
 \subsection*{Limits and disclaimer}
 \begin{itemize}[nosep]
-  \item Verdict PASS 4/4, but this idea is not graduated. I cite it as evidence only (round 36, item 3), and \texttt{winning\_ideas/} does not hold it.
+  \item Verdict PASS 4/4, but this idea is not graduated. I cite it as evidence only (round 36, item 3). The folder \texttt{winning\_ideas/} does not hold it.
   \item Single thread, one laptop. Sponza views are exterior only.
   \item The gain is small on the bunny and dragons and larger on Sponza. Idea \idearef{82} later failed at 32 rays on three meshes; idea \idearef{84} traced part of this to the one-copy timing design.
   \item The 153 trees need 17 to 564 MB per mesh (idea \idearef{80} cost table). Memory is not part of the timing.

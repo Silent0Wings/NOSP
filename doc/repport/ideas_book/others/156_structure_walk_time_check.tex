@@ -1,7 +1,7 @@
 \ideaheader{156\string_structure\string_walk\string_time\string_check}{Idea 156: Structure walk time check}{\verdictFail}{predictors}{measurement}{CPU}{none}{Measures the real walk time per acceleration structure beside the counted operations, per view.}
 
 \subsection*{Mechanism}
-The structure-selection ideas gate on counted operations; this tool times the same walk with counters off, for seven structures on pinned cores, and checks per view whether the fewest-operations structure is also the fastest.
+The structure-selection ideas gate on counted operations. This tool times the same walk, counters off, for seven structures on pinned cores, and checks for each view whether the structure with the fewest operations is also the fastest.
 \Cref{fig:o156-1} shows the parts, where each runs and what passes between them.
 \begin{figure}[H]\centering
 \begin{tikzpicture}[node distance=7mm and 15mm]

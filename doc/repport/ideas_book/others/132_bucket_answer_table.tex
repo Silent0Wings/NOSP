@@ -49,7 +49,7 @@ No new model is trained. The buckets store answers of the networks of ideas \ide
 \end{tikzpicture}
 \caption{\texttt{132\string_bucket\string_answer\string_table} test gate, as recorded.}\label{fig:o132-3}
 \end{figure}
-Gate as recorded: the bucket arm task metric is within 0.5 \% of the every-frame network, with the CI upper end at most 1.005, and the lookup takes at most 10 \% of the network inference time (item 39).
+Gate (item 39): the bucket arm's result must be within 0.5 \% of running the network every frame (CI upper end at most 1.005). The lookup must take at most 10 \% of the network's inference time.
 
 \subsection*{Guards of a run}
 \Cref{fig:o132-seq} shows a full run in order, and every point where a guard can stop it before the gate is read.
@@ -92,7 +92,7 @@ Decision cost & all & none & lookup & about 55 ns per frame against 147 us for t
 \end{nospchart}
 
 \subsection*{Limits and disclaimer}
-The full run gave INCOMPLETE: the A/A check of the network CPU time spread between 33 \% and 56 \%, and 32 of 57 units missed it (items 85, 86). \Cref{fig:o132-rv1} separates the recorded verdict from the audit's reading.
+The full run was INCOMPLETE: the network's CPU time varied by 33 \% to 56 \% in the A/A check, and 32 of 57 units missed the limit (items 85, 86). \Cref{fig:o132-rv1} separates the recorded verdict from the audit's reading.
 \begin{figure}[H]\centering
 \begin{tikzpicture}[node distance=4mm and 4mm]
   \node[nosp/data, text width=3cm] (a1) {A/A check of the network CPU time: 32 of 57 units missed};

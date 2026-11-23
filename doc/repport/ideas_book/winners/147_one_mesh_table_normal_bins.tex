@@ -35,7 +35,7 @@
 \end{winnercard}
 
 \subsection*{Mechanism}
-The table gives the groups to draw for the camera's bucket, as in idea \idearef{145}. Inside each kept group, triangles were sorted at build time into normal bins. Each frame the code tests each group's normal cone against the camera (four at a time with SSE2), then tests the mixed groups bin by bin, merges the kept ranges and draws them in one multi-draw call on a resident index buffer. Bins that face wholly away are skipped.
+As in idea \idearef{145}, the table gives the groups for the camera's bucket. Triangles inside each group were pre-sorted into 6 normal bins (bins of triangles facing the same way). Each frame the code tests every group's normal cone, the range of directions its triangles face, against the camera, four at a time with SSE2. It then tests the mixed groups bin by bin. Whole groups and bins that face away are skipped. The kept ranges are merged and drawn in one multi-draw call on a resident index buffer.
 \Cref{fig:w147-1} shows the run-time steps.
 \begin{figure}[H]\centering
 \begin{tikzpicture}[node distance=5mm and 6mm]
@@ -144,7 +144,7 @@ The table gives the groups to draw for the camera's bucket, as in idea \idearef{
 \end{figure}
 
 \subsection*{Model}
-No model is trained. The table is idea \idearef{145}'s (288 buckets, any-view-keeps masks from idea \idearef{100}'s network, read from its earlier run). Each group's triangles are sorted into 6 normal bins at build time. The bin rule is conservative: a bin is skipped only if its whole normal cone faces away for every point. The bin test is exact against per-triangle tests on the recorded eyes.
+No model is trained. The table is idea \idearef{145}'s (288 buckets, any-view-keeps masks from idea \idearef{100}'s network, read from its earlier run). Each group's triangles are sorted into 6 normal bins at build time. A bin is skipped only when all of its triangles face away from the camera. On the recorded camera positions this gives the same answer as testing each triangle.
 \Cref{fig:w147-3} shows the build path.
 \begin{figure}[H]\centering
 \begin{tikzpicture}[node distance=5mm and 6mm]
@@ -189,7 +189,7 @@ No model is trained. The table is idea \idearef{145}'s (288 buckets, any-view-ke
   \nospnote{6}{PASS 3/3 (2026-11-18)}
 \end{nospseq}
 
-Gate, as recorded: for every size tier, the median over meshes of the pooled frame cost of the bin arm divided by the whole mesh's cost is below 1, and the upper CI end is below 1. The frame cost is the longer of GPU time and render-thread time, plus the recorded lookup time.
+Gate: at every size tier, the bin arm's frame cost must beat the whole mesh's cost (median over meshes and CI upper end below 1). Frame cost is the longer of GPU time and render-thread time, plus the lookup time.
 
 \subsection*{Results against the baselines}
 \Cref{fig:w147-c1} charts the recorded results.

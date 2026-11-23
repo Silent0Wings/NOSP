@@ -89,7 +89,7 @@ Each timed run writes a hardware record, \path{hardware_run.json}, with a status
   machine's limit. P5: a GPU timing is not held back by the CPU. P6: GPU clocks and temperature are
   recorded.
   \item \textbf{During the run.} The load is sampled. The Ryzen limit is 8 \% (registry value,
-  provisional). The warning file in \path{.ignore/HARDWARE_ENVIRONMENT_WARNING.md} repeats 8 \% for this machine and gives 15 \% for the Intel 155U row. The registry is the value the code reads, so this book uses 8 \%.
+  provisional). The code reads the registry, so this book uses 8 \%. The warning file \path{.ignore/HARDWARE_ENVIRONMENT_WARNING.md} also says 8 \% for this machine, and 15 \% for the Intel 155U row.
   \item \textbf{After the run.} The record is written and the rules apply
   (\path{playground/PLAYGROUND_RULES.md}, sections 11 and 17; my decision of 2026-11-19 for the re-time).
 \end{enumerate}
@@ -103,9 +103,9 @@ applications, so it reports them.
 Two rules decide the device (\path{playground/PLAYGROUND_RULES.md}, section 14; my items 123 and 124).
 
 \begin{itemize}[leftmargin=*]
-  \item \textbf{Training always runs on the GPU.} The training helper \path{playground/_shared/gpu_train.py}
-  (\texttt{resolve\_device()}) uses CUDA or stops with an error. The CPU is only allowed with
-  \path{NOSP_ALLOW_CPU_TRAIN=1}, which is for unit tests, and that use is recorded. I chose the
+  \item \textbf{Training always runs on the GPU.} The training helper
+  \texttt{playground/\allowbreak{}\_\allowbreak{}shared/\allowbreak{}gpu\_\allowbreak{}train.py} (\texttt{resolve\_\allowbreak{}device()}) uses CUDA or stops with an error. The CPU is only allowed with
+  \texttt{NOSP\_\allowbreak{}ALLOW\_\allowbreak{}CPU\_\allowbreak{}TRAIN=1}, which is for unit tests, and that use is recorded. I chose the
   CUDA build of PyTorch \citep{paszke2019pytorch} 2.8.0 (cu126) for the RTX 3080 (item 62). The lock file lists \texttt{torch==2.8.0}
   without the CUDA tag, so the tag is not in the lock.
   \item \textbf{Inference runs where its answer is used.} If the work is done on the CPU, the network runs on
@@ -364,13 +364,13 @@ tools (Tracy, Google Benchmark, RenderDoc) are not part of the default build.
   \src{CMakeLists.txt}{C++20; \texttt{OPENGL\_VERSION 4.3}; raylib commit; ONNX Runtime detection and the System32 DLL note; Tracy and benchmark options.}
   \src{playground/PLAYGROUND_RULES.md}{sections 11 and 17 (validity, INVALID hardware, the battery and GitHub Desktop rules); section 14 (training on the GPU, inference device rule); section 15 (my power plan and GPU settings).}
   \src{.ignore/owner_decisions.md}{items 28, 29, 32 (cooldown, reads, rest), 59, 73, 74 (power plan and firmware mode), 61, 62 (thread counts, CUDA build), 64 (pinned cores, thermal guard), 72 (6 GB limit, stable start off), 82 (battery), 123 and 124 (training and inference devices); line 819 (8 GB memory of the RTX 3080).}
-  \src{.ignore/benchmark_results/machines.json}{CPU, RAM, OS, GPUs, drivers, OpenGL renderers, the Ryzen P4 limit of 8 \%, the power plan \texttt{Turbo}; the Intel 155U row (driver, Windows edition, RAM not recorded); the core count (8 cores, 16 threads) is in the run record's hardware field (winning\_ideas/\_output/14\_per\_view\_structure\_selection/full/verdict.json).}
+  \src{.ignore/benchmark_results/machines.json}{CPU, RAM, OS, GPUs, drivers, OpenGL renderers, the Ryzen P4 limit of 8 \%, the power plan \texttt{Turbo}; the Intel 155U row (driver, Windows edition, RAM not recorded); the core count (8 cores, 16 threads) is in the run record's hardware field (winning\_\allowbreak{}ideas/\allowbreak{}\_output/\allowbreak{}14\_\allowbreak{}per\_\allowbreak{}view\_\allowbreak{}structure\_\allowbreak{}selection/\allowbreak{}full/\allowbreak{}verdict.json).}
   \src{.ignore/HARDWARE_ENVIRONMENT_WARNING.md}{sections 3 and 4: the good-enough hardware rule and the known machines; its load values (8 \% Ryzen, 15 \% Intel 155U) match the registry; the Ryzen value stays provisional.}
   \src{tools/bench/preflight.py}{checks P1 to P6, exit code 4 for a preflight FAIL.}
   \src{tools/bench/run_measured.py}{load sampling, exit code 6 for foreign load, \texttt{--pin-\allowbreak cores}, \texttt{--thermal-\allowbreak guard}, GPU readings, the hardware record.}
   \src{tools/runq/lanes.py}{cooldown below 47 C, 50 minutes at most, reading interval default 60 s, lane B priority and thread count, battery wait, the record statuses VALID and INVALID.}
   \src{playground/_shared/thermal.py}{thermal guard defaults: pause at 78 C, resume at 47 C, poll 60 s.}
-  \src{playground/_shared/gpu_train.py}{\texttt{resolve\_device()}: CUDA or an error; CPU only with \texttt{NOSP\_ALLOW\_CPU\_TRAIN=1}.}
+  \src{playground/_shared/gpu_train.py}{\texttt{resolve\_device()}: CUDA or an error; CPU only with \texttt{NOSP\_\allowbreak{}ALLOW\_\allowbreak{}CPU\_\allowbreak{}TRAIN=1}.}
   \src{tools/training/README.md and tools/training/requirements.lock}{the training environment, the venv path, the pinned packages (torch 2.8.0 without a CUDA tag).}
   \src{src/spatial/DatagenMain.cpp}{ground-truth data collection; its output files and provenance file.}
   \src{src/neural/OnnxRuntimeBridge.cpp and tools/training/export_model2_onnx.py}{the ONNX Runtime session and its CPU settings; the Model 2 ONNX export and its input contract.}
