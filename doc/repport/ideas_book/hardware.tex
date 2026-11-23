@@ -208,6 +208,8 @@ build setting is in the root \path{CMakeLists.txt}. Before 2026-11-21 raylib use
 \nospcard{RenderDoc, optional \citep{renderdoc}}{\nospfield{Version}{1.47, 64-bit}\nospfield{Used for}{GPU frame captures to check draw and instance counts; not needed to build}}
 \end{nospcards}
 
+The steps to build and run the app with these tools are in \xref{sec:app-run}{the app report, section ``How to run the app''}.
+
 Each environment is separate. Nothing is installed into \path{tools/training/.venv} except what its lock file names.
 \begin{nospcards}[3]{Python environments (Python 3.9.13 in each)}{nospModel}{\path{external/dependency.md}; licences \notrecorded}
 \nospcard{\texttt{tools/\allowbreak training/\allowbreak .venv}}{\nospfield{Pinned by}{\path{tools/training/requirements.lock}}\nospfield{Packages}{torch 2.8.0 \citep{paszke2019pytorch}, numpy 2.0.2 \citep{harris2020numpy}, onnx 1.19.1 \citep{onnx}, onnxruntime 1.19.2 \citep{onnxruntime}, matplotlib 3.9.4 \citep{hunter2007matplotlib}, pillow 11.3.0 \citep{pillow}, protobuf 6.33.6 \citep{protobuf}, pytest 8.4.2 \citep{pytest}}}
