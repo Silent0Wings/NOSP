@@ -36,6 +36,8 @@ EXPECTED_FILES = {
     "75": ["02_measure/curved_torus/x75_costs.bin", "02_measure/curved_torus/x75_plain.csv",
            "02_measure/curved_torus/poses.csv", "02_measure/curved_torus/costs.npz",
            "03_picks/curved_torus/picks.npz"],
+    "149": ["01_rig/curved_torus/rig.json", "05_costs/curved_torus/poses.csv", "03_labels/curved_torus/held_rows.txt",
+            "05_export/curved_torus/seed1337_all.x149net", "06_guard/curved_torus/seed1337_all_logits.bin"],
 }
 
 
@@ -143,6 +145,31 @@ def test_quick_idea_75() -> None:
         session = check_done_session("75", out)
         print(f"  idea 75 quick: {seconds:.1f} s on {session['device']['device_name']}, stages {session['stage_seconds']}")
     with_temp(body)
+
+
+def test_quick_idea_149() -> None:
+    def body(root: Path) -> None:
+        out = root / "s149"
+        seconds = run_session("149", out)
+        session = check_done_session("149", out)
+        print(f"  idea 149 quick: {seconds:.1f} s on {session['device']['device_name']}, stages {session['stage_seconds']}")
+        guard = json.loads((out / "06_guard" / "curved_torus" / "guard.json").read_text(encoding="utf-8"))
+        assert guard["roundtrip_max_abs"] < 1e-3, guard
+    with_temp(body)
+
+
+MEASURED_QUICK = {"09": 11.0, "75": 5.0, "149": 19.0}  # wall seconds of the quick runs on the torus (this machine, warm; a cold first run took 36)
+
+
+def test_estimate_quick_within_factor_two() -> None:
+    for idea, wall in MEASURED_QUICK.items():
+        proc = subprocess.run([PY, "-I", str(RUNNER), "--idea", idea, "--mesh", str(MESH), "--quick", "--estimate"],
+                              capture_output=True, text=True, timeout=60)
+        assert proc.returncode == 0, proc.stderr
+        est = json.loads(proc.stdout)
+        assert est["stages"] and abs(est["total_seconds"] - sum(s["seconds"] for s in est["stages"])) < 0.5
+        assert wall / 2 <= est["total_seconds"] <= wall * 2, (idea, est["total_seconds"], wall)
+        print(f"  estimate {idea} quick: {est['total_seconds']} s against {wall} s measured ({est['source']})")
 
 
 def test_progress_updates_between_stages() -> None:

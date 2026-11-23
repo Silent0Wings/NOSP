@@ -4,6 +4,7 @@
 // mode, N the mesh (the interface has no key hook; these keys are read here, in Decide).
 #include "nosp/features/SceneFeature.hpp"
 #include "nosp/features/GpuVisibility149.hpp"
+#include "nosp/features/DataRoot.hpp"
 #include "nosp/features/StoredTable168Io.hpp" // DebugLine168 and the shared debug helpers (winner 168's view)
 
 #include "raylib.h"
@@ -97,6 +98,7 @@ public:
             }
         }
         if (const char* mesh = std::getenv("NOSP_149_MESH")) mesh_ = std::atoi(mesh);
+        if (dataroot::ActiveFor("149")) mesh_ = 0; // a session has the one mesh it was trained on
         if (!core_.Load(mesh_, error, progress)) return false;
         RefreshTitle();
         return true;
@@ -121,7 +123,7 @@ public:
             core_.SetMode(static_cast<GpuVisMode>((static_cast<int>(core_.Mode()) + 1) % kGpuVisModeCount));
             RefreshTitle();
         }
-        if (IsKeyPressed(KEY_N)) {
+        if (IsKeyPressed(KEY_N) && !dataroot::ActiveFor("149")) {
             std::string error;
             const int next = (mesh_ + 1) % GpuVisibility149::kMeshCount;
             if (core_.Load(next, error, {})) {

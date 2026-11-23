@@ -1,0 +1,105 @@
+"""Time estimate of a session (train_session.py --estimate): seconds per stage and in total, for one idea on one mesh.
+
+Two sources, the second preferred when it exists:
+  1. A model. Quick runs: the stage seconds measured on assets/models/curved_torus.obj.txt (768 triangles), scaled for the
+     mesh. Full runs: the winners' recorded stage seconds (winning_ideas/_output/<idea>/full/state.json, on the bunny, about
+     69 000 triangles), scaled by the settings (views x rays, views x epochs) against the recorded run's and by the mesh size.
+     A stage that works on the mesh grows with the square root of the triangle count (the labellers and measurers are
+     tree-based; checked only on the tori and the bunny, so it is a rough scale), a training stage does not depend on it.
+  2. Past sessions (sessions/*/session.json, status done, same idea, same quick flag, triangles within a factor of 2):
+     the median seconds per stage, scaled by the square-root rule for the mesh-dependent stages.
+"""
+from __future__ import annotations
+
+import json
+import math
+import statistics
+from pathlib import Path
+from typing import Any, Dict, List, Optional
+
+QUICK_REF_TRIS = 768       # curved_torus, the mesh of the measured quick times
+FULL_REF_TRIS = 69451      # the bunny, the winners' recorded mesh (approximate)
+
+# stage: (quick seconds on the torus, recorded full seconds on the bunny, kind). kind: mesh (scales with the mesh),
+# train (does not), fixed (tool start-up and similar).
+BASE: Dict[str, Dict[str, tuple]] = {
+    "09": {"hier-datagen": (0.9, 22.4, "mesh"), "train": (8.0, 131.0, "train"), "eval": (0.7, 2.8, "mesh")},
+    "47": {"dataset": (0.2, 0.0, "mesh"), "labels": (0.4, 27.0, "mesh"), "choose_root": (0.05, 0.0, "fixed"),
+           "label_below_root": (0.45, 18.5, "mesh"), "train_below_root": (7.5, 164.9, "train")},
+    "56": {"dataset": (0.9, 249.6, "mesh"), "prepare": (0.01, 0.2, "fixed"), "train": (1.9, 44.8, "train"),
+           "picks": (0.06, 0.1, "fixed")},
+    "75": {"dataset": (1.1, 0.0, "mesh"), "measure": (0.45, 121.0, "mesh"), "picks": (0.07, 21.6, "fixed")},
+}
+BASE["59"], BASE["61"] = BASE["09"], BASE["47"]
+# work of a full run against the recorded run's, per stage kind (09: 240 views; 59: 1024 views, same rays and epochs)
+FULL_WORK = {"09": 1.0, "59": 1024 / 240, "47": 1.0, "61": 1024 / 240, "56": 1.0, "75": 1.0}
+
+# Idea 149: measured on the torus (quick): rig-poses 0.1, labels 17.7 (two tool launches of 8.6 s, 0.5 s of work), train 5.8,
+# export 0, guard 1.3. Training work is poses x epochs x parts; labels work is poses.
+X149_QUICK = {"rig-poses": 0.1, "labels_fixed": 17.2, "labels_work": 0.5, "train": 5.8, "export": 0.05, "guard": 1.25}
+X149_SETTINGS = {True: (96, 20, 8), False: (1024, 12, 48)}  # poses, epochs, held views
+
+
+def _mesh_scale(tris: int, ref: int) -> float:
+    return max(1.0, math.sqrt(max(tris, 1) / ref)) if tris > ref else max(0.25, math.sqrt(max(tris, 1) / ref))
+
+
+def model(idea: str, quick: bool, tris: int, settings: Dict[str, Any]) -> List[Dict[str, Any]]:
+    out: List[Dict[str, Any]] = []
+    if idea == "149":
+        q = X149_QUICK
+        poses, epochs, held = X149_SETTINGS[quick]
+        qposes, qepochs, _ = X149_SETTINGS[True]
+        parts = max(1.0, tris / 64.0) / (QUICK_REF_TRIS / 64.0)  # parts against the torus's 24
+        mesh = _mesh_scale(tris, QUICK_REF_TRIS)
+        out.append({"name": "rig-poses", "seconds": q["rig-poses"]})
+        out.append({"name": "labels", "seconds": q["labels_fixed"] + q["labels_work"] * (poses + held) / (qposes + 8) * mesh})
+        out.append({"name": "train", "seconds": q["train"] * (poses * epochs) / (qposes * qepochs) * parts})
+        out.append({"name": "export", "seconds": q["export"]})
+        out.append({"name": "guard", "seconds": q["guard"]})
+        return out
+    ref = QUICK_REF_TRIS if quick else FULL_REF_TRIS
+    for name, (q, full, kind) in BASE[idea].items():
+        base = q if quick else full * (FULL_WORK[idea] if kind != "fixed" else 1.0)
+        if kind == "mesh":
+            sec = base * _mesh_scale(tris, ref)
+        else:
+            sec = base
+        out.append({"name": name, "seconds": sec})
+    return out
+
+
+def from_history(idea: str, quick: bool, tris: int, sessions_dir: Path) -> Optional[Dict[str, List[float]]]:
+    per_stage: Dict[str, List[float]] = {}
+    count = 0
+    for sj in sorted(sessions_dir.glob("*/session.json")) if sessions_dir.is_dir() else []:
+        try:
+            d = json.loads(sj.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            continue
+        t = d.get("triangles") or 0
+        if d.get("status") != "done" or d.get("idea") != idea or bool(d.get("settings", {}).get("quick")) != quick:
+            continue
+        if not t or not (0.5 <= t / max(tris, 1) <= 2.0):
+            continue
+        count += 1
+        for name, sec in (d.get("stage_seconds") or {}).items():
+            per_stage.setdefault(name, []).append(float(sec) * (math.sqrt(max(tris, 1) / t)))
+    return per_stage if count else None
+
+
+def estimate(idea: str, quick: bool, tris: int, settings: Dict[str, Any], sessions_dir: Path) -> Dict[str, Any]:
+    stages = model(idea, quick, tris, settings)
+    hist = from_history(idea, quick, tris, sessions_dir)
+    source = "model"
+    if hist:
+        for st in stages:
+            if st["name"] in hist:
+                st["seconds"] = statistics.median(hist[st["name"]])
+        source = "model + median of past sessions"
+    # the start of the runner (python, torch import, CUDA check) before the first stage: about 3.5 s measured
+    stages.insert(0, {"name": "device check", "seconds": 3.5})
+    for st in stages:
+        st["seconds"] = round(st["seconds"], 1)
+    return {"idea": idea, "quick": quick, "triangles": tris, "source": source, "stages": stages,
+            "total_seconds": round(sum(st["seconds"] for st in stages), 1)}
