@@ -59,6 +59,7 @@ struct ChildProcess::Impl {
     HANDLE job = nullptr;
     HANDLE process = nullptr;
     DWORD exitCode = 0;
+    DWORD pid = 0;
     bool started = false;
     bool exited = false;
 };
@@ -91,7 +92,7 @@ bool ChildProcess::Start(const std::string& exe, const std::string& arguments, c
     cmdBuf.push_back(L'\0');
     PROCESS_INFORMATION pi{};
     // Suspended first: the job must hold the process before it can start children that would escape it.
-    const BOOL ok = CreateProcessW(nullptr, cmdBuf.data(), nullptr, nullptr, TRUE, CREATE_NO_WINDOW | CREATE_SUSPENDED, nullptr,
+    const BOOL ok = CreateProcessW(nullptr, cmdBuf.data(), nullptr, nullptr, TRUE, CREATE_NO_WINDOW | CREATE_SUSPENDED | CREATE_NEW_PROCESS_GROUP, nullptr,
                                    Widen(workDir).c_str(), &si, &pi);
     CloseHandle(out);
     if (!ok) {
@@ -108,6 +109,7 @@ bool ChildProcess::Start(const std::string& exe, const std::string& arguments, c
     ResumeThread(pi.hThread);
     CloseHandle(pi.hThread);
     impl_->process = pi.hProcess;
+    impl_->pid = pi.dwProcessId;
     impl_->started = true;
     return true;
 }
@@ -121,6 +123,23 @@ bool ChildProcess::Running() {
 }
 
 long ChildProcess::ExitCode() const noexcept { return static_cast<long>(impl_->exitCode); }
+
+bool ChildProcess::RequestStop() {
+    if (!Running()) return false;
+    // A console control event reaches only processes on the caller's console: the child has a hidden console of its own,
+    // so this process leaves its console (if any), attaches to the child's for the call, and goes back.
+    const bool hadConsole = GetConsoleWindow() != nullptr || GetConsoleCP() != 0;
+    FreeConsole();
+    bool sent = false;
+    if (AttachConsole(impl_->pid)) {
+        SetConsoleCtrlHandler(nullptr, TRUE); // this process ignores the event it is about to send
+        sent = GenerateConsoleCtrlEvent(CTRL_BREAK_EVENT, impl_->pid) != 0;
+        FreeConsole();
+        SetConsoleCtrlHandler(nullptr, FALSE);
+    }
+    if (hadConsole) AttachConsole(ATTACH_PARENT_PROCESS);
+    return sent;
+}
 
 void ChildProcess::Kill() {
     if (!impl_->started || impl_->exited) return;
@@ -142,6 +161,7 @@ bool ChildProcess::Start(const std::string&, const std::string&, const std::stri
     return false;
 }
 bool ChildProcess::Running() { return false; }
+bool ChildProcess::RequestStop() { return false; }
 long ChildProcess::ExitCode() const noexcept { return 0; }
 void ChildProcess::Kill() {}
 

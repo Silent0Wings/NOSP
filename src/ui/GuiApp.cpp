@@ -309,8 +309,13 @@ int GuiApp::Run() {
         tabSmoke_ = true; // the same hold-then-exit rule as --gui-smoke-tab
         tabSmokeStartS_ = GetTime();
     }
+    if (!options_.smokeMesh.empty()) {
+        // --gui-smoke-mesh PATH --gui-smoke-idea ID: the dialog's answer is the path, then the training runs for real.
+        SmokeStartTraining();
+        trainSmoke_ = true;
+    }
     shotAtS_ = GetTime() + (options_.smokeScreen == "open" ? 3.5 : 1.0); // a session needs time to load
-    const bool runSmoke = smoke || diagramSmoke_ || tabSmoke_;
+    const bool runSmoke = smoke || diagramSmoke_ || tabSmoke_ || trainSmoke_;
     while (!quit_ && !WindowShouldClose()) {
         switch (screen_) {
             case Screen::Menu: {
@@ -331,7 +336,8 @@ int GuiApp::Run() {
             case Screen::Training: FrameTraining(); break;
             case Screen::LoadSession: FrameLoadSession(); break;
         }
-        if (!options_.smokeShot.empty()) MaybeTakeShot();
+        if (trainSmoke_) SmokeTrainTick();
+        else if (!options_.smokeShot.empty()) MaybeTakeShot();
         if (diagramSmoke_ && diagramIndex_ < 0) smokeDone_ = true;
         if (tabSmoke_ && GetTime() - tabSmokeStartS_ >= kTabHoldS) smokeDone_ = true;
         if (runSmoke && (failed_ || smokeDone_)) break;

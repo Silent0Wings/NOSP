@@ -3,6 +3,7 @@
 
 #include <nlohmann/json.hpp>
 
+#include <algorithm>
 #include <filesystem>
 #include <fstream>
 
@@ -100,6 +101,20 @@ bool ReadSession(const std::string& root, Session& out, std::string& error) {
             if (v.is_string()) s.files.push_back(v.get<std::string>());
         }
     }
+    if (const auto st = j.find("settings"); st != j.end() && st->is_object()) {
+        for (const char* key : { "directions", "views" }) {
+            const auto d = st->find(key);
+            if (d != st->end() && d->is_number_unsigned()) {
+                s.directions = d->get<std::size_t>();
+                break;
+            }
+        }
+        const auto sh = st->find("shells");
+        if (sh != st->end() && sh->is_string() && !sh->get<std::string>().empty()) {
+            const std::string text = sh->get<std::string>();
+            s.shells = static_cast<std::size_t>(std::count(text.begin(), text.end(), ',')) + 1;
+        }
+    }
     out = std::move(s);
     return true;
 }
@@ -132,6 +147,15 @@ std::string ResolveMeshPath(std::string_view idea, std::string_view recordedPath
 
 std::string ExpectedMeshSha256(std::string_view idea, std::string_view recordedSha) {
     return ActiveFor(idea) ? g_session.meshSha256 : std::string(recordedSha);
+}
+
+std::size_t ExpectedViewCount(std::string_view idea, std::size_t recorded) {
+    if (!ActiveFor(idea) || g_session.directions == 0 || g_session.shells == 0) return recorded;
+    return g_session.directions * g_session.shells;
+}
+
+std::size_t ExpectedDirections(std::string_view idea, std::size_t recorded) {
+    return ActiveFor(idea) && g_session.directions > 0 ? g_session.directions : recorded;
 }
 
 } // namespace nosp::features::dataroot

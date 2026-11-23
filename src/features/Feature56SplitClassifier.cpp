@@ -179,7 +179,7 @@ bool SplitClassifier56Feature::Load(const scene::WinnerScene&, std::string& erro
         boundsRadius_ = std::max(1e-6f, Vector3Length(Vector3Subtract(hi, boundsCenter_)));
     }
 
-    report(session ? "56: the 6480 views of your session" : "56: the 6480 recorded views", 0.15f);
+    report(session ? "56: the views of your session" : "56: the 6480 recorded views", 0.15f);
     const std::string datasetPath = dataroot::ResolveIdeaPath("56", kSessionDataset, kDatasetPath);
     const std::string datasetFile = render::ResolveAssetPath(datasetPath);
     if (datasetFile.empty()) {
@@ -191,9 +191,10 @@ bool SplitClassifier56Feature::Load(const scene::WinnerScene&, std::string& erro
         error = "56: " + datasetFile + ": " + err;
         return false;
     }
-    if (ds_.records.size() != split56::kViews || ds_.poses.size() != ds_.records.size()) {
-        error = "56: the dataset has " + std::to_string(ds_.records.size()) + " views, the winner's is " +
-                std::to_string(split56::kViews);
+    expectedViews_ = dataroot::ExpectedViewCount("56", split56::kViews);
+    if (ds_.records.size() != expectedViews_ || ds_.poses.size() != ds_.records.size()) {
+        error = "56: the dataset has " + std::to_string(ds_.records.size()) + " views, " +
+                (session ? "your session's is " : "the winner's is ") + std::to_string(expectedViews_);
         return false;
     }
     // The recorded run pins the bunny's sha256; a session is checked against the hash its session.json holds.
@@ -298,7 +299,7 @@ bool SplitClassifier56Feature::RunSameAnswersAndCounts(std::string& report) {
         return false;
     }
     for (const std::uint32_t v : heldout) {
-        if (v >= split56::kViews) {
+        if (v >= expectedViews_) {
             report = "a held-out view is outside the dataset";
             return false;
         }

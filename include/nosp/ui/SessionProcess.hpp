@@ -11,7 +11,7 @@ namespace nosp::ui {
 /// the user cancels (or on a platform without the dialog).
 [[nodiscard]] std::string ChooseObjFileDialog();
 
-/// A child process with no console window, whose whole process tree dies with Kill() (a job object).
+/// A child process with no console window, in its own process group, whose whole process tree dies with Kill() (a job object).
 class ChildProcess {
 public:
     ChildProcess();
@@ -26,6 +26,9 @@ public:
     /// True while the process runs; false once it exited (its code is then in ExitCode()).
     [[nodiscard]] bool Running();
     [[nodiscard]] long ExitCode() const noexcept;
+    /// Asks the process to stop on its own: a CTRL_BREAK_EVENT to its process group (the runner turns it into status
+    /// cancelled and ends its child tools). False when it could not be sent. Check Running() for the exit.
+    bool RequestStop();
     /// Terminates the process and everything it started.
     void Kill();
 
