@@ -101,6 +101,7 @@ Last update: 2026-11-21 18:05 by the machine's clock (visual debug view done (it
 - [x] training and inference times from the records (149/160/171, 125) DONE 14:40 (item 251) (todo: book-train-infer-times)
 - [x] winner figures show each run's real view source DONE 17:30 (item 252) (todo: book-figure-view-sources)
 - [x] final numbers pass: grouped numbers to charts, ranges, settings cards; meaningful colours DONE 19:00 (item 253) (todo: book-final-numbers-pass)
+- [ ] LaTeX pass of the ideas book for paper standards (item 254) (todo: book-latex-paper-standards)
 - [x] integrity speed test 181 s vs 30 s: find the cause (todo: integrity-perf-slowdown) (worker running 2026-11-21) DONE 14:53 (item 238)
 ### TEX BOOK 2026-11-21 (owner): ideas book, 10 Haiku writers (todo: tex-ideas-book)
 - [x] winners 09..75 (8 ideas, group W1) (todo: tex-winners-w1) DONE 09:57 (item 235)
