@@ -1,6 +1,7 @@
 // Reader of idea 166's scene and camera path files and loader of the nine meshes. See WinnerScene.hpp.
 #include "nosp/scene/WinnerScene.hpp"
 
+#include "nosp/features/DataRoot.hpp"
 #include "nosp/render/MeshAsset.hpp"
 #include "nosp/spatial/DatasetProvenance.hpp" // ComputeSha256Hex
 
@@ -57,10 +58,15 @@ std::string LoadOneMesh(const std::string& relPath, const std::string& sha, std:
 } // namespace
 
 std::string SceneFilePath(const std::string& sceneName) {
+    // Interactive mode: the session's one-mesh scene (tools/sessions/ideas/scene.py) takes the place of the recorded one.
+    if (features::dataroot::SceneSessionActive()) return features::dataroot::SceneSessionFile(sceneName + ".scene.txt");
     return std::string(kWinnerSceneDir) + "/" + sceneName + ".scene.txt";
 }
 
 std::string CameraPathFilePath(const std::string& sceneName, const std::string& pathName) {
+    if (features::dataroot::SceneSessionActive()) {
+        return features::dataroot::SceneSessionFile(sceneName + "." + pathName + ".path.txt");
+    }
     return std::string(kWinnerSceneDir) + "/" + sceneName + "." + pathName + ".path.txt";
 }
 
@@ -118,6 +124,12 @@ bool ReadSceneFile(const std::string& relativePath, SceneFile& out, std::string&
     if (out.objects.empty()) {
         error = "scene has no objects: " + relativePath;
         return false;
+    }
+    if (features::dataroot::SceneSessionActive()) {
+        // a session's scene names its mesh relative to the session folder (the session is self-contained)
+        for (std::string& p : out.meshPaths) {
+            if (!p.empty() && p.find(':') == std::string::npos && p[0] != '/') p = features::dataroot::SceneSessionRoot() + "/" + p;
+        }
     }
     for (std::size_t k = 0; k < out.meshPaths.size(); ++k) {
         if (out.meshPaths[k].empty()) {

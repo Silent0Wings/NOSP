@@ -70,6 +70,16 @@ EXPECTED_FILES["62"] = EXPECTED_FILES["56"] + ["01_dataset/dataset.nospds.proven
 EXPECTED_FILES["81"] = EXPECTED_FILES["75"] + ["06_time/curved_torus/scores.json", "06_time/curved_torus/timing.csv"]
 
 
+SCENE_FILES = ["scene/scene_manifest.json"] + [f"scene/{z}.{n}" for z in ("S10", "S40", "S160") for n in ("scene.txt", "mix_1.path.txt")]
+EXPECTED_FILES["168"] = EXPECTED_FILES["145"] + ["scene/meshes_168.txt"] + SCENE_FILES
+EXPECTED_FILES["174"] = EXPECTED_FILES["168"] + ["06_bins/bins.json"]
+EXPECTED_FILES["169"] = ["03_tables/mesh.sun.bin", "03_tables/mesh.sun.bin.sha256", "04_check/fill_check.txt"] + SCENE_FILES
+EXPECTED_FILES["171"] = EXPECTED_FILES["149"] + SCENE_FILES
+EXPECTED_FILES["175"] = EXPECTED_FILES["171"] + EXPECTED_FILES["169"][:3]
+EXPECTED_FILES["164"] = [f"01_scene/{n}" for n in ("lights.csv", "train_cameras.csv", "train_offsets.csv", "held_out_cameras.csv",
+                                                   "held_out_offsets.csv", "scene.json")]
+
+
 def command(idea: str, out: Path, *extra: str) -> List[str]:
     return [PY, "-I", str(RUNNER), "--idea", idea, "--mesh", str(MESH), "--out", str(out), "--quick", *extra]
 
@@ -187,7 +197,7 @@ def test_quick_idea_149() -> None:
     with_temp(body)
 
 
-MEASURED_QUICK = {"09": 11.0, "75": 5.0, "149": 19.0, "14": 7.0, "157": 11.6, "146": 8.9}  # wall seconds of the quick runs on the torus (this machine, warm; a cold first run took 36)
+MEASURED_QUICK = {"09": 11.0, "75": 5.0, "149": 19.0, "14": 7.0, "157": 11.6, "146": 8.9, "168": 13.6, "169": 24.1, "175": 28.3}  # wall seconds of the quick runs on the torus (this machine, warm; a cold first run took 36)
 
 
 def test_estimate_quick_within_factor_two() -> None:
@@ -329,10 +339,12 @@ def test_idea_160_trains_the_149_network_when_there_is_no_session() -> None:
             assert est.returncode == 0, est.stderr
             return json.loads(est.stdout)["total_seconds"]
 
-        # the estimate is 149's (cold GPU: its labels take 17 s the first time, 4 s warm) plus the cache stage; the run is warm
+        # the estimate is 149's typical (warm GPU) time plus the cache stage; the first run after idle (labels 17 s, not 4 s) is reported apart as total_seconds_cold
         total = estimate("160")
         assert abs(total - estimate("149") - 0.2) < 0.15, (total, estimate("149"))
         assert seconds / 2 <= total <= seconds * 3, (total, seconds)
+        cold = json.loads(subprocess.run([PY, "-I", str(RUNNER), "--idea", "160", "--mesh", str(MESH), "--quick", "--estimate", "--sessions-dir", str(empty_sessions(root))], capture_output=True, text=True, timeout=60).stdout)
+        assert cold["total_seconds_cold"] > total + 10 and "first run" in cold["cold_note"], cold
         print(f"  idea 160 quick with no 149 session: {seconds:.1f} s (estimate {total} s), stages {session['stage_seconds']}")
     with_temp(body)
 
@@ -482,6 +494,137 @@ def test_quick_ideas_145_147_and_125() -> None:
         sa = check_done_session("125", alone)
         assert list(sa["stage_seconds"]) == ["poses", "groups", "labels", "train", "tree", "paths", "weights"], sa["stages"]
         assert not (alone / "05_table").exists()
+    with_temp(body)
+
+
+def check_one_mesh_scene(out: Path) -> None:
+    """The scene files of a scene session: idea 166's layout with every object the session's mesh (mesh 0), the sizes 10, 40 and 160,
+    the lowest point of each object on the ground, no two objects in the same place, and 600-frame camera paths."""
+    import hashlib
+
+    sha = hashlib.sha256((out / "mesh.obj").read_bytes()).hexdigest()
+    for size, n in (("S10", 10), ("S40", 40), ("S160", 160)):
+        lines = (out / "scene" / f"{size}.scene.txt").read_text(encoding="utf-8").splitlines()
+        meshes = [ln for ln in lines if ln.startswith("mesh ")]
+        objs = [ln.split() for ln in lines if ln.startswith("obj ")]
+        assert meshes == [f"mesh 0 mesh.obj  # sha256 {sha}"], meshes
+        assert len(objs) == n and all(o[1] == "0" and len(o) == 2 + 16 + 6 for o in objs), (size, len(objs))
+        centres = set()
+        for o in objs:
+            v = [float(x) for x in o[2:]]       # 16 transform numbers (row-major), then the world box min xyz, max xyz
+            box = v[16:]
+            assert abs(box[1]) < 1e-5, f"{size}: the lowest point is not on the ground: {box[1]}"
+            assert v[12:16] == [0.0, 0.0, 0.0, 1.0], "the transform is not affine"
+            centres.add((round((box[0] + box[3]) / 2, 4), round((box[2] + box[5]) / 2, 4)))
+        assert len(centres) == n, f"{size}: two objects share a place"
+        for path in ("mix_1", "mix_4", "slow_5", "fast_7", "inplace_9"):
+            rows = (out / "scene" / f"{size}.{path}.path.txt").read_text(encoding="utf-8").strip().splitlines()
+            assert len(rows) == 600 and all(len(r.split()) == 6 for r in rows), (size, path, len(rows))
+    manifest = json.loads((out / "scene" / "scene_manifest.json").read_text(encoding="utf-8"))
+    assert manifest["pool"]["mesh"]["sha256"] == sha and manifest["pool"]["mesh"]["unit_radius"] > 0, manifest["pool"]
+
+
+def test_quick_ideas_168_and_174_reuse_a_145_session() -> None:
+    def body(root: Path) -> None:
+        import struct
+
+        base = base_session(root, "145")
+        out = root / "s168"
+        seconds = run_session("168", out, "--sessions-dir", str(base.parent))
+        session = check_done_session("168", out)
+        assert list(session["stage_seconds"]) == ["reuse", "scene"] and session["settings"]["base_session"] == base.name, session["stages"]
+        check_one_mesh_scene(out)
+        raw = (out / "05_table/curved_torus/table_seed1337.tbl").read_bytes()
+        assert raw == (base / "05_table/curved_torus/table_seed1337.tbl").read_bytes(), "the table is not the 145 session's"
+        magic, keys, groups = struct.unpack_from("<3i", raw, 0)
+        line = [ln for ln in (out / "scene/meshes_168.txt").read_text(encoding="utf-8").splitlines() if not ln.startswith("#")]
+        parts = line[0].split()
+        assert len(line) == 1 and parts[:3] == ["0", "mesh.obj", "64"] and parts[-1] == "05_table/curved_torus/table_seed1337.tbl", line
+        assert (magic, keys) == (0x38363154, 288) and groups > 1
+        out174 = root / "s174"
+        run_session("174", out174, "--sessions-dir", str(base.parent))
+        s174 = check_done_session("174", out174)
+        assert list(s174["stage_seconds"]) == ["reuse", "scene"]
+        assert (out174 / "scene/meshes_168.txt").read_bytes() == (out / "scene/meshes_168.txt").read_bytes()
+        assert any("bins" in x for x in s174["summary"]), s174["summary"]
+        print(f"  idea 168 quick reusing 145: {seconds:.1f} s, stages {session['stage_seconds']}")
+    with_temp(body)
+
+
+def test_quick_idea_169_fills_the_sun_table() -> None:
+    def body(root: Path) -> None:
+        import hashlib
+        import struct
+
+        out = root / "s169"
+        seconds = run_session("169", out)
+        session = check_done_session("169", out)
+        assert list(session["stage_seconds"]) == ["scene", "fill", "check"], session["stages"]
+        check_one_mesh_scene(out)
+        raw = (out / "03_tables/mesh.sun.bin").read_bytes()
+        assert raw[:8] == b"X169SUN1"
+        cells, groups, sub, margin = struct.unpack_from("<4i", raw, 8)
+        assert (cells, sub, margin) == (256, 6, 1) and groups > 1 and len(raw) == 24 + 256 * groups, (cells, groups, sub, margin, len(raw))
+        assert (out / "03_tables/mesh.sun.bin.sha256").read_text(encoding="ascii").strip() == hashlib.sha256(raw).hexdigest()
+        check = (out / "04_check/fill_check.txt").read_text(encoding="utf-8")
+        assert "FILL_CHECK" in check and "wrongly_dropped_groups=" in check, check
+        assert not (out / "scene" / "tool").exists(), "the tool's scene copies were not removed"
+        print(f"  idea 169 quick: {seconds:.1f} s, stages {session['stage_seconds']}; {session['summary'][1]}")
+    with_temp(body)
+
+
+def test_quick_ideas_171_and_175_reuse_a_149_session() -> None:
+    def body(root: Path) -> None:
+        import hashlib
+
+        base = base_session(root, "149")
+        net = base / "05_export/curved_torus/seed1337_all.x149net"
+        out = root / "s171"
+        seconds = run_session("171", out, "--sessions-dir", str(base.parent))
+        session = check_done_session("171", out)
+        assert list(session["stage_seconds"]) == ["reuse", "scene"] and session["settings"]["base_session"] == base.name, session["stages"]
+        check_one_mesh_scene(out)
+        assert (out / "05_export/curved_torus/seed1337_all.x149net").read_bytes() == net.read_bytes()
+        manifest = json.loads((out / "scene/scene_manifest.json").read_text(encoding="utf-8"))["pool"]["mesh"]
+        assert manifest["network_sha256"] == hashlib.sha256(net.read_bytes()).hexdigest(), manifest
+        rig = json.loads((base / "01_rig/curved_torus/rig.json").read_text(encoding="utf-8"))
+        assert manifest["rig_centre"] == rig["rig_centre"] and manifest["unit_radius"] == rig["unit_radius"], manifest
+        out175 = root / "s175"
+        run_session("175", out175, "--sessions-dir", str(base.parent))
+        s175 = check_done_session("175", out175)
+        assert list(s175["stage_seconds"]) == ["reuse", "scene", "fill", "check", "summary"], s175["stages"]
+        raw = (out175 / "03_tables/mesh.sun.bin").read_bytes()
+        assert raw[:8] == b"X169SUN1" and len(raw) == 24 + 256 * int.from_bytes(raw[12:16], "little")
+        assert len(s175["summary"]) == 4, s175["summary"]
+        print(f"  idea 171 quick reusing 149: {seconds:.1f} s; 175: {s175['stage_seconds']}")
+    with_temp(body)
+
+
+def test_quick_idea_164_writes_the_light_scene() -> None:
+    def body(root: Path) -> None:
+        import numpy as np
+
+        out = root / "s164"
+        seconds = run_session("164", out)
+        session = check_done_session("164", out)
+        d = out / "01_scene"
+        scene = json.loads((d / "scene.json").read_text(encoding="utf-8"))
+        assert scene["lights"] == 128 and scene["region_radius"] > 0 and scene["table_estimate_mb"] < 512, scene
+        lights = np.loadtxt(d / "lights.csv", delimiter=",", skiprows=1)
+        assert lights.shape == (128, 4) and (lights[:, 3] > 0).all()
+        held = np.loadtxt(d / "held_out_cameras.csv", delimiter=",", skiprows=1)
+        rig, unit = np.array(scene["rig_centre"]), scene["unit_radius"]
+        rel = held[:, :3] - rig
+        dist = np.linalg.norm(rel, axis=1)
+        assert held.shape == (36, 7) and (rel[:, 1] / dist >= 0.7 - 1e-9).all(), "the held-out views are not above the cap"
+        assert set(np.round(dist / unit, 6).tolist()) == {2.0, 4.0, 8.0}, set(np.round(dist / unit, 6).tolist())
+        assert (held[:, 6] == 45.0).all() and len((d / "held_out_offsets.csv").read_text(encoding="utf-8").splitlines()) == 37
+        assert len((d / "train_cameras.csv").read_text(encoding="utf-8").splitlines()) == 129
+        assert "512 MB" in session["summary"][1], session["summary"]
+        # more lights than the app's 512 MB table limit holds are refused with the reason
+        bad = subprocess.run(command("164", root / "s164bad", "--lights", "200"), capture_output=True, text=True, timeout=60)
+        assert bad.returncode == 2 and "512 MB" in bad.stderr and not (root / "s164bad").exists(), (bad.returncode, bad.stderr)
+        print(f"  idea 164 quick: {seconds:.1f} s; {session['summary'][1]}")
     with_temp(body)
 
 

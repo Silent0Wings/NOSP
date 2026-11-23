@@ -87,6 +87,8 @@ struct TimeEstimate {
     bool failed = false;
     double total = 0.0;
     std::vector<std::pair<std::string, double>> stages; ///< "device check" first, then the idea's stages
+    std::string note;  ///< a plain remark of the estimate (memory, a long fill, the first-run warm-up)
+    double cold = 0.0; ///< total of the first run after the machine was idle (0 = the same as total)
 };
 
 /// What the interactive screens keep between frames.

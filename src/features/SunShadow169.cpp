@@ -1,6 +1,8 @@
 // Winner 169's sun table and sun shadow pass as engine code. See include/nosp/features/SunShadow169.hpp.
 #include "nosp/features/SunShadow169.hpp"
 
+#include "nosp/features/DataRoot.hpp"
+
 #include "nosp/features/StoredTable168Io.hpp" // DebugLine168, ScreenOfWorld168, DrawDebugLines168, DrawDebugLabel168, kGhostFragment168
 #include "nosp/render/MeshAsset.hpp"          // ResolveAssetPath
 #include "nosp/spatial/DatasetProvenance.hpp" // ComputeSha256Hex
@@ -116,17 +118,31 @@ struct SunTable {
     const std::uint8_t* Row(int cell) const noexcept { return rows.data() + static_cast<std::size_t>(cell) * groups; }
 };
 
-/// One pinned table, read and checked against its mesh's group count and the sha256 pin.
+/// One pinned table, read and checked against its mesh's group count and the sha256 pin. In a session (interactive mode) the table
+/// is the session's own, 03_tables/<mesh>.sun.bin, and the pin is the sha256 its fill wrote beside it (<table>.sha256).
 bool LoadSunTable(const std::string& meshFile, std::uint32_t groups, SunTable& out, std::string& error) {
-    const SunTablePin* pin = nullptr;
-    for (const SunTablePin& p : kPins) {
-        if (meshFile == p.meshFile) pin = &p;
+    std::string rel, expectSha;
+    if (dataroot::ActiveFor("169")) {
+        std::string stem = meshFile;
+        if (stem.size() > 4 && stem.compare(stem.size() - 4, 4, ".obj") == 0) stem.resize(stem.size() - 4);
+        rel = dataroot::ResolveIdeaPath("169", "03_tables/" + stem + ".sun.bin");
+        std::ifstream sidecar(rel + ".sha256");
+        if (!(sidecar >> expectSha) || expectSha.size() != 64) {
+            error = "the session's sun table has no sha256 file: " + rel + ".sha256";
+            return false;
+        }
+    } else {
+        const SunTablePin* pin = nullptr;
+        for (const SunTablePin& p : kPins) {
+            if (meshFile == p.meshFile) pin = &p;
+        }
+        if (pin == nullptr) {
+            error = "no sun table is pinned for mesh " + meshFile;
+            return false;
+        }
+        rel = std::string(kTablesDir) + "/" + pin->tableFile;
+        expectSha = pin->sha256;
     }
-    if (pin == nullptr) {
-        error = "no sun table is pinned for mesh " + meshFile;
-        return false;
-    }
-    const std::string rel = std::string(kTablesDir) + "/" + pin->tableFile;
     const std::string path = render::ResolveAssetPath(rel);
     if (path.empty()) {
         error = "sun table missing: " + rel + " (the winner's fill of idea 169; it is read, never written here)";
@@ -138,8 +154,8 @@ bool LoadSunTable(const std::string& meshFile, std::uint32_t groups, SunTable& o
         return false;
     }
     const std::string sha = spatial::ComputeSha256Hex(std::span<const std::uint8_t>(bytes.data(), bytes.size()));
-    if (sha != pin->sha256) {
-        error = "sun table " + rel + " sha256 " + sha + " differs from its pin " + pin->sha256;
+    if (sha != expectSha) {
+        error = "sun table " + rel + " sha256 " + sha + " differs from its pin " + expectSha;
         return false;
     }
     if (bytes.size() < kHeaderBytes || std::memcmp(bytes.data(), kMagic, sizeof(kMagic)) != 0) {

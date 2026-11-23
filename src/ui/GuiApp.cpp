@@ -597,7 +597,7 @@ void GuiApp::StartLoading() {
         screen_ = Screen::Loading;
         return;
     }
-    loadLabel_ = "Reading the scene: nine meshes, checksums, groups and the GPU layout";
+    loadLabel_ = "Reading the scene: its meshes, checksums, groups and the GPU layout";
     stage_ = Stage::WaitScene;
     sceneFuture_ = std::async(std::launch::async, [name = sceneName_]() -> SceneLoad {
         SceneLoad result;

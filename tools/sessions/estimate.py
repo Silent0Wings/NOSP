@@ -42,9 +42,14 @@ FOLLOW = {"160": ("149", "onion", 0.2, 1.5, "fixed"), "165": ("149", "onion", 0.
           "81": ("75", "time", 1.0, 60.0, "mesh")}          # idea 80's timer, 50 repeats; the winner's units took 13 to 286 s
 REUSE_SECONDS = {True: 0.1, False: 3.0}
 
-# Idea 149: measured on the torus (quick): rig-poses 0.1, labels 17.7 (two tool launches of 8.6 s, 0.5 s of work), train 5.8,
-# export 0, guard 1.3. Training work is poses x epochs x parts; labels work is poses.
-X149_QUICK = {"rig-poses": 0.1, "labels_fixed": 17.2, "labels_work": 0.5, "train": 5.8, "export": 0.05, "guard": 1.25}
+# Idea 149: measured on the torus (quick), warm GPU (a second run in the same hour): rig-poses 0.03, labels 3.1 (two tool launches
+# of 1.3 s, 0.5 s of work), train 2.05, export 0, guard 1.0. The first run after the machine has been idle is slower because the
+# CUDA driver, the tool binaries and torch are loaded from cold: labels 17.7 (two launches of 8.6 s), train 5.8, guard 1.3. That
+# one-time cost is kept apart (X149_COLD_EXTRA) and reported as "first run of the day up to N s", not folded into the typical time.
+# Training work is poses x epochs x parts; labels work is poses.
+X149_QUICK = {"rig-poses": 0.05, "labels_fixed": 2.6, "labels_work": 0.5, "train": 2.05, "export": 0.05, "guard": 1.05}
+X149_COLD_EXTRA = {"labels": 14.6, "train": 3.75, "guard": 0.25}   # cold minus warm seconds, measured on the torus, fixed per run
+COLD_IDEAS = {"149": "149", "160": "149", "165": "149", "171": "149", "175": "149"}
 X149_SETTINGS = {True: (96, 20, 8), False: (1024, 12, 48)}  # poses, epochs, held views
 
 
@@ -115,12 +120,50 @@ def x145_stages(idea: str, quick: bool, tris: int, settings: Dict[str, Any]) -> 
     return out
 
 
+# The scene winners (168, 169, 171, 174, 164, 175). The one-mesh scene (ideas/scene.py: three layouts of 10, 40 and 160 copies and
+# 27 camera paths) takes 3.3 s on the torus and does not depend on the mesh size (the layout reads the vertices once). Measured on the
+# torus, quick: 168 and 174 = a 145 session (reused: 0.1 s) + scene 3.5 s; 169: fill 12 to 14 s, check 1 to 2 s; 164: 0.03 s.
+# The sun-table fill is the winner's GPU tool: 76 176 depth renders of the torus in 12 s, and on the recorded meshes about 3 min
+# (100k triangles), 5 to 7 min (250k) and 8.5 min (500k): the file times of playground/_output/169_scene_shadow_tables/tables, one
+# mesh after the other. Fitted: 12 s + 168 s x ((triangles - 768) / 100 000) ^ 0.6 (100k: 180 s, 250k: 303 s, 500k: 521 s).
+X_SCENE_S = 3.3
+X169_FILL_FIXED_S, X169_FILL_PER_100K_S, X169_FILL_POWER = 12.0, 168.0, 0.6
+X164_TABLE_S, X164_TABLE_MB_LOW, X164_TABLE_MB_HIGH = 38.0, 298.0, 463.0   # the app's fill at open: 32 s recorded (nine meshes), 43 s and 298 MB measured on the torus, quick
+
+
+def x169_fill_seconds(tris: int) -> float:
+    return X169_FILL_FIXED_S + X169_FILL_PER_100K_S * (max(tris - QUICK_REF_TRIS, 0) / 1e5) ** X169_FILL_POWER
+
+
+def x169_stages(quick: bool, tris: int) -> List[Dict[str, Any]]:
+    fill = x169_fill_seconds(tris)
+    return [{"name": "fill", "seconds": fill}, {"name": "check", "seconds": 2.0 if quick else 2.0 + 0.1 * fill}]
+
+
+def scene_model(idea: str, quick: bool, tris: int, settings: Dict[str, Any]) -> List[Dict[str, Any]]:
+    out: List[Dict[str, Any]] = []
+    if idea in ("168", "174"):
+        out = model("145", quick, tris, settings)   # reuse (a base 145 session in settings) or the whole chain
+        return out + [{"name": "scene", "seconds": X_SCENE_S}]
+    if idea == "169":
+        return [{"name": "scene", "seconds": X_SCENE_S}] + x169_stages(quick, tris)
+    if idea in ("171", "175"):
+        out = model("149", quick, tris, settings) if not settings.get("base_session") else [{"name": "reuse", "seconds": REUSE_SECONDS[quick]}]
+        out.append({"name": "scene", "seconds": X_SCENE_S})
+        if idea == "175":
+            out += x169_stages(quick, tris) + [{"name": "summary", "seconds": 0.0}]
+        return out
+    return [{"name": "scene", "seconds": 0.03 if quick else 0.15}]   # 164
+
+
 def _mesh_scale(tris: int, ref: int) -> float:
     return max(1.0, math.sqrt(max(tris, 1) / ref)) if tris > ref else max(0.25, math.sqrt(max(tris, 1) / ref))
 
 
 def model(idea: str, quick: bool, tris: int, settings: Dict[str, Any]) -> List[Dict[str, Any]]:
     out: List[Dict[str, Any]] = []
+    if idea in ("168", "174", "169", "171", "175", "164"):
+        return scene_model(idea, quick, tris, settings)
     if idea in FOLLOW:
         base, name, q, full, kind = FOLLOW[idea]
         if settings.get("base_session"):
@@ -213,6 +256,34 @@ def estimate(idea: str, quick: bool, tris: int, settings: Dict[str, Any], sessio
         st["seconds"] = round(st["seconds"], 1)
     out = {"idea": idea, "quick": quick, "triangles": tris, "source": source, "stages": stages,
            "total_seconds": round(sum(st["seconds"] for st in stages), 1)}
+    notes: List[str] = []
+    if idea in COLD_IDEAS and not settings.get("base_session"):
+        extra = round(sum(v for k, v in X149_COLD_EXTRA.items() if any(st["name"] == k for st in stages)), 1)
+        out["cold_start_extra_seconds"] = extra
+        out["total_seconds_cold"] = round(out["total_seconds"] + extra, 1)
+        out["cold_note"] = (f"typical (warm GPU) time; the first run after the machine was idle can take up to "
+                            f"{out['total_seconds_cold']:g} s: the driver and the tools load from cold once")
+    if idea in ("168", "174", "169", "171", "175", "164"):
+        out["scaling"] = ("the recorded scene is nine meshes of 100k to 500k triangles; a session's scene is copies of your one mesh "
+                          "(S10, S40, S160), so draw numbers are for one geometry repeated")
+    if idea in ("169", "175"):
+        notes.append(f"the sun-table fill (GPU tool, 256 sun cells) takes {x169_fill_seconds(tris):.0f} s on this mesh: about 3 min at 100k "
+                     f"triangles and 8.5 min at 500k on the recorded tables")
+    if idea == "164":
+        lights = int(settings.get("lights", 128))
+        lo, hi = X164_TABLE_MB_LOW * lights / 128.0, X164_TABLE_MB_HIGH * lights / 128.0
+        out["app_open_seconds"] = X164_TABLE_S
+        out["app_open_memory_mb"] = [round(lo), round(hi)]
+        out["table_limit_mb"] = 512
+        notes.append(f"the app fills the pose table when you open the session: about 30 to 45 s and {lo:.0f} to {hi:.0f} MB "
+                     f"({lights} lights; 298 MB measured on the torus in a quick session, 387 to 463 MB recorded on the nine meshes; "
+                     f"the app's limit is 512 MB)")
+        if hi > 512:
+            notes.append("WARNING: that can pass the app's 512 MB limit; the session would then not open (use fewer lights)")
+    if notes:
+        out["note"] = "; ".join(notes + ([out["cold_note"]] if "cold_note" in out else []))
+    elif "cold_note" in out:
+        out["note"] = out["cold_note"]
     if idea in ("145", "147", "125"):
         out["scaling"] = ("recorded stage seconds of ideas 136, 132, 95 and 125 per tier mesh (mean 240673 triangles), scaled by the "
                           "mesh: square root for the tracers, linear for the network; 132's recorded 4 h is its timed benchmark "
