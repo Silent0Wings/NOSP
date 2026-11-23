@@ -181,6 +181,11 @@ bool LoadStoredTableSet168(const scene::WinnerScene& scene, const std::string& m
                            std::string& error) {
     std::vector<StoredMeshSpec168> specs;
     if (!ReadStoredMeshTable168(meshTableFile, specs, error)) return false;
+    return LoadStoredTableSetOf168(scene, specs, out, error);
+}
+
+bool LoadStoredTableSetOf168(const scene::WinnerScene& scene, const std::vector<StoredMeshSpec168>& specs, StoredTableSet168& out,
+                             std::string& error) {
     if (specs.size() != scene.meshes.size() || specs.size() != scene.file.meshPaths.size()) {
         error = "the mesh table names " + std::to_string(specs.size()) + " meshes, the scene has " +
                 std::to_string(scene.meshes.size());

@@ -62,6 +62,59 @@ X146_POSES = {True: 128 + 512, False: 128 + 8192}  # held-out + training light p
 X146_QUICK_OTHER = {"groups": 0.3, "poses": 0.1, "table": 0.5}
 
 
+# Ideas 145, 147 and 125 (one chain: the node keep/drop network, idea 132's table, 125's live-cache files). Quick: measured on the torus
+# (768 triangles, 60 directions, 32 x 32 rays, 300 steps, session stage seconds): poses 0.22, groups 0.24, labels 0.44 (two tool
+# launches), train 4.5 (3 s of it start-up of torch and the GPU), table 0.1, 125's tree 0.01, paths 0.05, weights 0.1.
+# Full: the winners' recorded stage seconds on the nine tier meshes (mean 240 673 triangles), per mesh: idea 136's labels 59.5 s / 9,
+# its train 1386.6 s / 30 networks (27 seeds + 3 retries; one retry in nine on average), idea 132's export 260.8 s, keys 106.8 s and
+# fill 150.8 s over 27 tables, idea 95's prepare 6.3 s / 9, idea 125's tree 1.0 s / 9 and weights 4.0 s / 9. Mesh-bound stages
+# scale with the square root of the triangles (the tracers), network-bound ones with the triangles (the output layer has one unit
+# per tree node, about triangles / 32). The 4 h the todo names for 132 is its timed benchmark (timing 2074 s + measure 10 682 s over
+# 27 units, on the GPU, for the gate); a session never runs it, so it is not part of the estimate. A 147 session adds nothing to
+# 145's (its bins are built by the app); a 125 session adds 125's three small stages.
+X145_TIER_TRIS = 240673
+X145_QUICK = {"poses": 0.22, "groups": 0.24, "labels": 0.44, "train": 4.5, "table": 0.1, "tree": 0.01, "paths": 0.05, "weights": 0.1}
+X145_FULL = {"poses": 0.2, "groups": 6.3 / 9, "labels": 59.5 / 9, "train": 1386.6 / 30, "table": (260.8 + 106.8 + 150.8) / 27,
+             "tree": 1.0 / 9, "paths": 0.3, "weights": 4.0 / 9}
+X145_RETRY_SHARE = 3 / 27     # networks retrained after the usable-network rule: 3 in 27 of the recorded run
+X145_NET_FIXED_S = 15.0       # a training's own start-up and minimum steps (the recorded 46 s average is over 2.7k to 14k nodes)
+
+
+def x145_stages(idea: str, quick: bool, tris: int, settings: Dict[str, Any]) -> List[Dict[str, Any]]:
+    out: List[Dict[str, Any]] = []
+    if settings.get("base_session"):
+        out.append({"name": "reuse", "seconds": REUSE_SECONDS[quick]})
+    else:
+        q, f = X145_QUICK, X145_FULL
+        ref = QUICK_REF_TRIS if quick else X145_TIER_TRIS
+        mesh = _mesh_scale(tris, ref)
+        net = max(0.05, tris / ref) if not quick else 1.0
+        if quick:
+            out.append({"name": "poses", "seconds": q["poses"]})
+            out.append({"name": "groups", "seconds": q["groups"] * mesh})
+            out.append({"name": "labels", "seconds": q["labels"] * mesh})
+            out.append({"name": "train", "seconds": q["train"]})
+            if idea != "125":
+                out.append({"name": "table", "seconds": q["table"]})
+        else:
+            out.append({"name": "poses", "seconds": f["poses"]})
+            out.append({"name": "groups", "seconds": f["groups"] * mesh})
+            out.append({"name": "labels", "seconds": 0.4 + f["labels"] * mesh})
+            train = X145_NET_FIXED_S + max(0.0, f["train"] - X145_NET_FIXED_S) * net
+            out.append({"name": "train", "seconds": train * (1.0 + X145_RETRY_SHARE)})
+            if idea != "125":
+                out.append({"name": "table", "seconds": max(0.5, f["table"] * net)})
+    if idea == "147":
+        out.append({"name": "bins", "seconds": 0.05})
+    if idea == "125":
+        q, f = X145_QUICK, X145_FULL
+        net = 1.0 if quick else max(0.05, tris / X145_TIER_TRIS)
+        out.append({"name": "tree", "seconds": q["tree"] if quick else f["tree"] * net})
+        out.append({"name": "paths", "seconds": q["paths"] if quick else f["paths"]})
+        out.append({"name": "weights", "seconds": q["weights"] if quick else f["weights"] + 3.0 * net})
+    return out
+
+
 def _mesh_scale(tris: int, ref: int) -> float:
     return max(1.0, math.sqrt(max(tris, 1) / ref)) if tris > ref else max(0.25, math.sqrt(max(tris, 1) / ref))
 
@@ -78,6 +131,8 @@ def model(idea: str, quick: bool, tris: int, settings: Dict[str, Any]) -> List[D
         sec = q if quick else full
         out.append({"name": name, "seconds": sec * _mesh_scale(tris, ref) if kind == "mesh" else sec})
         return out
+    if idea in ("145", "147", "125"):
+        return x145_stages(idea, quick, tris, settings)
     if idea in ("146", "162"):
         if settings.get("base_session"):
             return [{"name": "reuse", "seconds": REUSE_SECONDS[quick]}]
@@ -156,5 +211,10 @@ def estimate(idea: str, quick: bool, tris: int, settings: Dict[str, Any], sessio
     stages.insert(0, {"name": "device check", "seconds": 3.5})
     for st in stages:
         st["seconds"] = round(st["seconds"], 1)
-    return {"idea": idea, "quick": quick, "triangles": tris, "source": source, "stages": stages,
-            "total_seconds": round(sum(st["seconds"] for st in stages), 1)}
+    out = {"idea": idea, "quick": quick, "triangles": tris, "source": source, "stages": stages,
+           "total_seconds": round(sum(st["seconds"] for st in stages), 1)}
+    if idea in ("145", "147", "125"):
+        out["scaling"] = ("recorded stage seconds of ideas 136, 132, 95 and 125 per tier mesh (mean 240673 triangles), scaled by the "
+                          "mesh: square root for the tracers, linear for the network; 132's recorded 4 h is its timed benchmark "
+                          "(12756 s over 27 units), not the table build (518 s over 27 tables), and is not in this estimate")
+    return out

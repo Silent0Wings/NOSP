@@ -53,11 +53,12 @@ constexpr IdeaOption kIdeas[] = {
     { "160", "160 GPU visibility, onion cache", "149's network, one stored answer. Reuses a 149 session, else trains one.", true },
     { "165", "165 Configurable onion cache", "149's network, K stored answers and a zone. Reuses a 149 session, else trains one.", true },
     { "14", "14 Structure choice", "The cheapest structure for each view. No training: stores its poses and picks.", true },
-    { "145", "145 Mesh table", "Needs the tier meshes.", false },
+    { "145", "145 Mesh table", "A network picks, per camera direction and distance, which groups to draw: stored as a table.", true },
+    { "147", "147 Mesh table, normal bins", "145's table, and triangles facing away are skipped. Reuses a 145 session, else trains one.", true },
     { "168", "168 Stored table", "Needs the scene.", false },
     { "171", "171 Visibility cache", "Needs the scene.", false },
     { "174", "174 GPU bins", "Needs the scene.", false },
-    { "125", "125 Live cache", "Needs the scene.", false },
+    { "125", "125 Live cache", "A cache of nearby camera positions; a new one runs a small network. Reuses a 145 session's network.", true },
     { "169", "169 Sun shadow table", "Needs the scene.", false },
     { "146", "146 Caster table", "A table over light poses lists the groups that can cast a shadow.", true },
     { "162", "162 Caster table, tuned baseline", "146's table against a tuned flat test. Reuses a 146 session, else builds one.", true },
@@ -72,6 +73,7 @@ const char* BaseIdeaOf(const std::string& idea) {
     if (idea == "62") return "56";
     if (idea == "81") return "75";
     if (idea == "162") return "146";
+    if (idea == "147" || idea == "125") return "145";
     return "";
 }
 
@@ -83,6 +85,7 @@ std::string FeatureOfIdea(const std::string& idea) {
     if (idea == "62") return "56";
     if (idea == "81") return "75";
     if (idea == "162") return "146";
+    if (idea == "147") return "145";
     return idea;
 }
 

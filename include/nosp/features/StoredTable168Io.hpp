@@ -110,6 +110,11 @@ struct StoredTableSet168 {
 [[nodiscard]] bool LoadStoredTableSet168(const scene::WinnerScene& scene, const std::string& meshTableFile,
                                          StoredTableSet168& out, std::string& error);
 
+/// The same from mesh specs already in hand (interactive mode, item 260: a session's one mesh and its own table file; the
+/// spec's tableFile is read as it is, an absolute path included).
+[[nodiscard]] bool LoadStoredTableSetOf168(const scene::WinnerScene& scene, const std::vector<StoredMeshSpec168>& specs,
+                                           StoredTableSet168& out, std::string& error);
+
 /// One draw of a decided frame: a run of an object's row. The layout is GL's DrawElementsIndirectCommand (20 bytes), so
 /// a frame's draws go to the GPU as they are; baseInstance is the object's id (its model matrix is the instance).
 struct StoredDraw168 {

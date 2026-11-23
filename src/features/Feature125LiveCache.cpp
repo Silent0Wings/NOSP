@@ -18,12 +18,17 @@
 // <tier>/camera_paths.csv. Pins (target, unit radius, tau, engine) copied from 09_live run_frames headers and state.json.
 // Optional diagnostic: the environment variable NOSP_LIVE125_DECISIONS=<file.csv> writes one row per Decide (frame, tier, hit,
 // kept ranges, kept triangles, kept cells): the same-answers check reads it beside the winner's run_frames.csv.
+#include "nosp/features/DataRoot.hpp"
 #include "nosp/features/LiveCache125.hpp"
 #include "nosp/features/PlainPipeline.hpp"
 #include "nosp/features/SceneFeature.hpp"
 #include "nosp/features/StoredTable168Io.hpp" // DebugLine168 and the shared debug helpers (winner 168 view)
 #include "nosp/render/MeshAsset.hpp"
 #include "nosp/render/gl/GlApi.hpp"
+#include "nosp/scene/MeshGroups.hpp"
+#include "nosp/spatial/DatasetProvenance.hpp"
+
+#include <nlohmann/json.hpp>
 
 #include "raymath.h"
 #include "rlgl.h"
@@ -69,6 +74,7 @@ struct Tier {
     double tau;
     std::uint32_t weightType; // 1 f16, 2 i8
     const char* weightFile;
+    double covering = kCoveringRad; // idea 79's covering radius of the tier (a session's own, from its tier.json)
 };
 
 constexpr Tier kTierTable[kTiers] = {
@@ -223,10 +229,12 @@ public:
     const char* Limit() const noexcept override { return limit_.c_str(); }
 
     bool OwnScene() const noexcept override { return true; }
-    std::size_t OwnPathLength() const noexcept override { return kTiers * kFramesPerTier; }
+    std::size_t OwnPathLength() const noexcept override {
+        return (dataroot::ActiveFor("125") ? std::size_t{ 1 } : kTiers) * kFramesPerTier;
+    }
 
     bool CameraAt(std::size_t frame, Camera3D& out) const noexcept override {
-        if (frame >= kTiers * kFramesPerTier || !loadedPaths_) return false;
+        if (frame >= OwnPathLength() || !loadedPaths_) return false;
         const std::size_t k = frame / kFramesPerTier;
         const std::size_t i = frame % kFramesPerTier;
         if (k >= tiers_.size()) return false;
@@ -257,34 +265,45 @@ public:
             return false;
         }
 
-        progress("nine tier meshes (idea 166's scene S40, meshes only)", 0.0f);
+        // The recorded run: the nine tier meshes of idea 166's scene S40. A session (interactive mode): its one mesh.
+        const bool session = dataroot::ActiveFor("125");
         scene::WinnerScene nine;
-        if (!scene::LoadWinnerScene(kSceneName, nine, error)) {
-            error = std::string("scene ") + kSceneName + ": " + error;
-            return false;
-        }
-        if (nine.meshes.size() != kTiers) {
-            error = "scene S40 must hold the nine tier meshes, it holds " + std::to_string(nine.meshes.size());
-            return false;
-        }
-
         tiers_.clear();
-        tiers_.resize(kTiers);
-        for (std::size_t k = 0; k < kTiers; ++k) {
-            const Tier& tier = kTierTable[k];
-            std::size_t found = nine.meshes.size();
-            for (std::size_t j = 0; j < nine.file.meshPaths.size(); ++j) {
-                if (EndsWith(nine.file.meshPaths[j], std::string(tier.name) + ".obj")) found = j;
-            }
-            if (found >= nine.meshes.size()) {
-                error = std::string("scene S40 has no mesh named ") + tier.name + ".obj";
+        if (session) {
+            progress("your session: the mesh and its tier file", 0.0f);
+            if (!LoadSessionTier(error)) return false;
+            tiers_.resize(1);
+            tiers_[0].tier = &sessionTier_;
+            tiers_[0].sceneMesh = 0;
+            progress("your session: tree, network, paths", 0.5f);
+            if (!LoadTierHost(sessionMesh_, tiers_[0], error)) return false;
+        } else {
+            progress("nine tier meshes (idea 166's scene S40, meshes only)", 0.0f);
+            if (!scene::LoadWinnerScene(kSceneName, nine, error)) {
+                error = std::string("scene ") + kSceneName + ": " + error;
                 return false;
             }
-            tiers_[k].tier = &tier;
-            tiers_[k].sceneMesh = found;
-            const float fraction = 0.1f + 0.8f * static_cast<float>(k) / static_cast<float>(kTiers);
-            progress(std::string("tier ") + tier.name + " (tree, network, paths)", fraction);
-            if (!LoadTierHost(nine.meshes[found], tiers_[k], error)) return false;
+            if (nine.meshes.size() != kTiers) {
+                error = "scene S40 must hold the nine tier meshes, it holds " + std::to_string(nine.meshes.size());
+                return false;
+            }
+            tiers_.resize(kTiers);
+            for (std::size_t k = 0; k < kTiers; ++k) {
+                const Tier& tier = kTierTable[k];
+                std::size_t found = nine.meshes.size();
+                for (std::size_t j = 0; j < nine.file.meshPaths.size(); ++j) {
+                    if (EndsWith(nine.file.meshPaths[j], std::string(tier.name) + ".obj")) found = j;
+                }
+                if (found >= nine.meshes.size()) {
+                    error = std::string("scene S40 has no mesh named ") + tier.name + ".obj";
+                    return false;
+                }
+                tiers_[k].tier = &tier;
+                tiers_[k].sceneMesh = found;
+                const float fraction = 0.1f + 0.8f * static_cast<float>(k) / static_cast<float>(kTiers);
+                progress(std::string("tier ") + tier.name + " (tree, network, paths)", fraction);
+                if (!LoadTierHost(nine.meshes[found], tiers_[k], error)) return false;
+            }
         }
 
         std::size_t maxGroups = 0;
@@ -311,7 +330,7 @@ public:
 
         progress("tier meshes on the GPU", 0.95f);
         for (TierCase& t : tiers_) {
-            if (!UploadTier(nine.meshes[t.sceneMesh], t, error)) {
+            if (!UploadTier(session ? sessionMesh_ : nine.meshes[t.sceneMesh], t, error)) {
                 Unload();
                 return false;
             }
@@ -577,7 +596,7 @@ private:
         const double dx = ex - rx;
         const double dy = ey - ry;
         const double dz = ez - rz;
-        const double radius = live125::BallRadius(std::sqrt(dx * dx + dy * dy + dz * dz), kCoveringRad, kMargin);
+        const double radius = live125::BallRadius(std::sqrt(dx * dx + dy * dy + dz * dz), t.tier->covering, kMargin);
         const std::size_t groups = t.groups.size();
         const std::size_t nodes = t.left.size();
         if (!live125::CameraFeatures(ex, ey, ez, rx, ry, rz, t.tier->unitRadius, t.net.Features())) {
@@ -625,6 +644,51 @@ private:
         }
     }
 
+    /// A session's tier: its mesh (the session's mesh.obj, checked against the hash of session.json, grouped at max 64 as the
+    /// winner's meshes are) and its rig, unit radius, tau, covering radius and weight file from 05_tree/<mesh>/tier.json.
+    bool LoadSessionTier(std::string& error) {
+        const dataroot::Session& ses = dataroot::ActiveSession();
+        std::string sha, shaErr;
+        const std::string want = dataroot::ExpectedMeshSha256("125", "");
+        if (!spatial::ComputeFileSha256Hex(ses.meshPath, sha, &shaErr) || (!want.empty() && sha != want)) {
+            error = "your session's mesh does not match its session.json hash: " + ses.meshPath;
+            return false;
+        }
+        const std::string tierPath = dataroot::ResolveIdeaPath("125", "05_tree/" + ses.meshName + "/tier.json");
+        nlohmann::json j;
+        try {
+            std::ifstream f(tierPath);
+            if (!f) {
+                error = "missing input: " + tierPath;
+                return false;
+            }
+            j = nlohmann::json::parse(f);
+            const auto& target = j.at("target");
+            sessionName_ = ses.meshName;
+            sessionWeights_ = j.at("weights").get<std::string>();
+            sessionTier_ = Tier{ sessionName_.c_str(),
+                                 { target.at(0).get<float>(), target.at(1).get<float>(), target.at(2).get<float>() },
+                                 j.at("unit_radius").get<double>(), j.at("tau").get<double>(),
+                                 j.at("weight_type").get<std::uint32_t>(), sessionWeights_.c_str(),
+                                 j.at("covering_radius_rad").get<double>() };
+        } catch (const std::exception& e) {
+            error = tierPath + ": " + e.what();
+            return false;
+        }
+        render::MeshLoadResult loaded = render::LoadObjMesh(ses.meshPath);
+        if (!loaded.ok || loaded.mesh.Empty()) {
+            error = "no usable triangles in " + ses.meshPath;
+            return false;
+        }
+        const scene::Topology topo = scene::AnalyseTopology(loaded.mesh.triangles);
+        const scene::Groups groups = scene::BuildGroups(loaded.mesh.triangles, topo, scene::kWinnerMaxGroup);
+        sessionMesh_ = scene::SceneMesh{};
+        sessionMesh_.path = ses.meshPath;
+        sessionMesh_.groupCount = groups.desc.size();
+        sessionMesh_.grouped = scene::BuildGroupedMesh(loaded.mesh.triangles, groups.groupOf, groups.desc.size());
+        return true;
+    }
+
     // Host data of one tier: the tree, the cell flags, the constant mask's ranges, the network, the camera path.
     bool LoadTierHost(const scene::SceneMesh& mesh, TierCase& t, std::string& error) {
         const Tier& tier = *t.tier;
@@ -642,12 +706,15 @@ private:
         t.indexCount = mesh.grouped.indices.size();
         t.vertexFloats = mesh.grouped.positions.size();
 
-        const std::string base = std::string(kRoot) + "/";
-        const std::string treePath = Input(base + "05_tree/" + tier.name + "/tree.csv");
-        const std::string removablePath = Input(base + "05_tree/" + tier.name + "/removable.bin");
-        const std::string constantPath = Input(base + "05_tree/" + tier.name + "/constant_mask.bin");
-        const std::string weightPath = Input(base + "06_weights/" + tier.name + "/seed1337/" + tier.weightFile);
-        const std::string pathCsv = Input(base + "07_paths/speed_0/" + tier.name + "/camera_paths.csv");
+        // The recorded run's files, or the same relative names inside the session folder (DataRoot).
+        const auto in = [&tier](const std::string& rel) {
+            return Input(dataroot::ResolveIdeaPath("125", rel, std::string(kRoot) + "/" + rel));
+        };
+        const std::string treePath = in(std::string("05_tree/") + tier.name + "/tree.csv");
+        const std::string removablePath = in(std::string("05_tree/") + tier.name + "/removable.bin");
+        const std::string constantPath = in(std::string("05_tree/") + tier.name + "/constant_mask.bin");
+        const std::string weightPath = in(std::string("06_weights/") + tier.name + "/seed1337/" + tier.weightFile);
+        const std::string pathCsv = in(std::string("07_paths/speed_0/") + tier.name + "/camera_paths.csv");
         for (const std::string* p : { &treePath, &removablePath, &constantPath, &weightPath, &pathCsv }) {
             if (p->empty()) {
                 error = std::string(tier.name) + ": a winner 125 input is missing under " + kRoot + " (run folder, read only)";
@@ -753,6 +820,9 @@ private:
     }
 
     std::vector<TierCase> tiers_;
+    Tier sessionTier_{};          // the session's tier (interactive mode); its strings live in the two members below
+    std::string sessionName_, sessionWeights_;
+    scene::SceneMesh sessionMesh_;
     std::unique_ptr<live125::BallCache> cache_;
     std::vector<std::uint8_t> keptGroup_, mask_, tested_;
     std::size_t active_ = 0;

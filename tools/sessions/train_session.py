@@ -50,7 +50,7 @@ SHARED = REPO / "playground" / "_shared"
 WINNERS = REPO / "winning_ideas"
 PYRUN = HERE / "pyrun.py"
 SESSIONS = REPO / "sessions"
-IDEAS = ("09", "59", "47", "61", "56", "75", "149", "160", "165", "62", "81", "14", "157", "146", "162")
+IDEAS = ("09", "59", "47", "61", "56", "75", "149", "160", "165", "62", "81", "14", "157", "146", "162", "145", "147", "125")
 
 EXIT_DONE, EXIT_FAILED, EXIT_USAGE, EXIT_CANCELLED = 0, 1, 2, 3
 
@@ -308,6 +308,10 @@ def load_idea_module(idea: str):
         from ideas import x157 as mod
     elif idea in ("146", "162"):
         from ideas import x146 as mod
+    elif idea in ("145", "147"):
+        from ideas import x145 as mod
+    elif idea == "125":
+        from ideas import x125 as mod
     else:
         raise ValueError(f"idea {idea!r} is not trainable on one mesh here; choose one of {', '.join(IDEAS)}")
     return mod
