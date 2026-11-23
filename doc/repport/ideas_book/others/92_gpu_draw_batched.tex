@@ -42,7 +42,7 @@ No model is trained here. The kept meshes are idea \idearef{89}'s network arm (i
 \begin{tikzpicture}[node distance=5mm and 6mm]
   \node[nosp/data] (arms) {network kept mesh\\vs back-face kept mesh};
   \node[nosp/gpu, right=of arms] (runs) {35 meshes, cap views,\\N = 512, 3 seeds};
-  \node[nosp/model, right=of runs] (stat) {pooled median95 \% CI};
+  \node[nosp/model, right=of runs] (stat) {pooled median\\95 \% CI};
   \node[nosp/gate, right=of stat] (gate) {median $<1$\\and CI $<1$?};
   \node[nosp/pass, above=of gate] (pass) {PASS: 31 of 35};
   \node[nosp/fail, below=of gate] (fail) {FAIL or BLOCKED};
@@ -62,6 +62,7 @@ The gate: for at least 31 of 35 meshes, the pooled median GPU ratio (network ove
   \nospguard{3}{pins: inputs match their hashes}{stop}
   \nospmsg{3}{4}{build (toolchain missing: INCOMPLETE), \texttt{-{}-self-check}}
   \nospguard{4}{self-check}{ERROR}
+  \nospmsg{3}{4}{inputs: idea \idearef{89}'s verdict, state and masks}
   \nospguard{3}{hardware preflight: RTX 3080, quiet}{INCOMPLETE}
   \nospmsg{3}{4}{draw: 512 draws per query, per mesh}
   \nospmsg{4}{5}{both arms, alternating rounds}
@@ -91,7 +92,7 @@ Runs 1 and 2 (same gate) & 35 & idea \idearef{89} network & \notrecorded & run 1
 \end{nospchart}
 
 \subsection*{Limits and disclaimer}
-Three full runs ended INCOMPLETE on the A/A control: run 1 had more failing controls (at least six meshes in its record); run 3 had three tiny low-poly meshes, each failing by a few tenths of a percent. I accepted BLOCKED on 2026-11-11 (round 41 item 8) and again after the quiet-machine re-run (round 42). The fresh-uploads fix (round 41 items 6 and 7) was in place for the later runs. The idea's README still reads "built, not run": that line is older text; the verdict files and the decisions file record three runs. The hole limit is not part of this gate.
+Three full runs ended INCOMPLETE on the A/A control: run 1 failed the control on 9 of 35 meshes; run 3 had three tiny low-poly meshes, each failing by a few tenths of a percent. I accepted BLOCKED on 2026-11-11 (round 41 item 8) and again after the quiet-machine re-run (round 42). The fresh-uploads fix (round 41 items 6 and 7) was in place for the later runs. The idea's README still reads "built, not run": that line is older text; the verdict files and the decisions file record three runs. The hole limit is not part of this gate.
 
 \subsection*{Cost}
 Full run 3: 1571 s (about 26 minutes); run 1: 1534 s; run 2: 1561 s. Quick run: 22 s. Training: none. Estimate against real time: \notrecorded.
@@ -100,7 +101,7 @@ Full run 3: 1571 s (about 26 minutes); run 1: 1534 s; run 2: 1561 s. Quick run: 
 \begin{itemize}[nosep]
   \src{.ignore/owner_decisions.md}{round 41 item 3 (gate, N = 512); items 6 and 7 (fresh uploads, runs); round 42 (run 3 INCOMPLETE, BLOCKED); item 8 (my acceptance)}
   \src{playground/_output/92_gpu_draw_batched/full/verdict.json}{INCOMPLETE; median 0.9836 and ratio below 1 on 33 of 35 meshes (counted from the file); A/A failures on three lowpoly meshes}
-  \src{playground/_output/92_gpu_draw_batched/full_run1/verdict.json}{INCOMPLETE; median 0.985}
+  \src{playground/_output/92_gpu_draw_batched/full_run1/verdict.json}{INCOMPLETE; median 0.985; A/A failures on 9 of 35 meshes}
   \src{playground/_output/92_gpu_draw_batched/full_run2/verdict.json}{INCOMPLETE; median 0.986}
   \src{playground/_output/92_gpu_draw_batched/full/hardware_run.md}{1571 s; hardware record marked INVALID}
   \src{playground/92_gpu_draw_batched/README.md}{formal declaration; the status line "built, not run" is older text}

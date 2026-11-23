@@ -138,7 +138,7 @@ Pooled A/A control & 9 merged meshes & none & none & 0.9994-1.0000; half-width 0
 \end{nospchart}
 
 \subsection*{Limits and disclaimer}
-PASS: the cull pass is about 61 \% faster and beats both ablations, but the mark is unearned as a saving. The network's inference costs about 4.3 ms per pass, against a cull-time gap of about 0.31 ms, so end to end it is a net loss (item 34). The gate times the cull pass only, as declared. Wrong drops (visible instances dropped) 1.4 \%. A later table variant, idea \idearef{139}, reports a 51 \% faster cull with decision cost counted and 0.46-0.55 \% wrong drops (item 96). Not graduated.
+PASS: the cull pass is about 61 \% faster and beats both ablations, but the mark is unearned as a saving. The network's inference costs about 4.3 ms per pass, against a cull-time gap of about 0.31 ms, so end to end it is a net loss (item 34). The gate times the cull pass only, as declared. Wrong drops (visible instances dropped) 1.4 \%. A later table variant, idea \idearef{139}, reports a 51 \% faster cull with decision cost counted and 0.46-0.55 \% wrong drops; its learned part earns nothing, because a table filled from geometry alone is faster (item 96). Not graduated.
 
 \subsection*{Cost}
 Run times: \notrecorded. Inference: about 4.3 ms per pass (item 34).

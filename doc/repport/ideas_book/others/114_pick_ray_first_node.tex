@@ -47,7 +47,6 @@ No picture of this idea exists in \texttt{doc/repport/diagrams/} or in \texttt{.
 
 \subsection*{Model}
 No model is trained here: the idea reads idea \idearef{136}'s retrained networks (item 58). Layers and data: \notrecorded.
-No model is trained.
 
 \subsection*{Test gate}
 Gate, as recorded: learned first leaf against the root-first walk, CPU pick time, on each size tier, with the usable-network rule; the run is blocked by the flip floor and the A/A control.
@@ -102,8 +101,8 @@ Pooled A/A control & 9 merged meshes & none & none & 0.9993-1.0015; half-width 0
 \end{table}
 \Cref{fig:o114-c1} charts the numbers of the table.
 \begin{nospchart}[nosp ratio, xmin=0.98, xmax=1.08, xtick={1.02,1.04,1.06}, nodes near coords style={/pgf/number format/precision=5}, height=4.0cm]{time ratio to the root-first walk (left of 1 is faster)}{T100k,T250k,T500k,A/A control}{Idea 114, learned first leaf against the root-first walk. Red: slower on every tier. Cyan: the pooled A/A control (its T500k half-width fails at 0.526 \%).\label{fig:o114-c1}}
-  \nospratio{T100k}{1.049}{nospFail}
-  \nospratio{T250k}{1.023}{nospFail}
+  \nospratio{T100k}{1.0490}{nospFail}
+  \nospratio{T250k}{1.0230}{nospFail}
   \nospratio{T500k}{1.0105}{nospFail}
   \nosprange{A/A control}{0.9993}{1.0015}{nospCyan}
 \end{nospchart}

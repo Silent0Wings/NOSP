@@ -25,7 +25,7 @@ A view is keyed by its unit direction plus beta times the log of its distance. T
 
 \subsection*{Visual}
 \Cref{fig:o76-2} is the picture kept in the repository.
-\begin{figure}[H]\centering
+\begin{figure}[!htbp]\centering
 \includegraphics[width=.7\linewidth]{doc/repport/diagrams/76_fair_knn_lookup.png}
 \caption{Repository diagram for idea \protect\idearef{76}.}\label{fig:o76-2}
 \end{figure}
@@ -47,7 +47,7 @@ No model is trained. The lookup keeps all fit views (all non-cap views). Setting
 \end{tikzpicture}
 \caption{Idea 76 gate: the same bar as idea \protect\idearef{74}.}\label{fig:o76-3}
 \end{figure}
-Gate (my round 15 of decisions, item 1): for every mesh, at least 8 meshes, on cap\_holdout: pooled cost / pooled default SAH cost $<$ 1, the upper end of its 95 \% CI $<$ 1, and below more than half of the panel. The arm is deterministic, so each mesh has one row.
+Gate (my round 15 of decisions, item 1): at least 8 of the 9 meshes must pass, each on cap\_holdout: pooled cost / pooled default SAH cost $<$ 1, the upper end of its 95 \% CI $<$ 1, and below more than half of the panel. The arm is deterministic, so each mesh has one row.
 
 \subsection*{Guards of a run}
 \Cref{fig:o76-seq} shows a full run in order, and every point where a guard can stop it before the gate is read.

@@ -73,7 +73,7 @@ Gate, as recorded in \texttt{verdict.json}: for every one of the nine meshes, th
 Mesh & BVH8 / SAH (CI upper) & Time saved vs SAH & A/A half-width & Result \\\midrule
 crytek\_sponza & 0.232 (0.234) & 77 \% & 0.167 \% & pass \\
 elongated\_diagonal & 0.398 (0.403) & 60 \% & 0.061 \% & pass \\
-high\_depth\_complexity & 0.372 (0.373) & 63 \% & 0.076 \% & pass \\
+high\_depth\_complexity & 0.371 (0.373) & 63 \% & 0.076 \% & pass \\
 ellipsoid\_cluster & 0.348 (0.350) & 65 \% & 0.077 \% & pass \\
 curved\_torus & 0.342 (0.344) & 66 \% & 0.098 \% & pass \\
 suzane\_lvl\_1 & 0.301 (0.303) & 70 \% & 0.125 \% & pass \\
@@ -87,7 +87,7 @@ dragon\_res3 & 0.316 (0.319) & 68 \% & 0.265 \% & pass \\
 \begin{nospchart}[nosp ratio, height=7.5cm]{BVH8 time / SAH time, pooled median (below 1 is faster)}{crytek sponza,elongated diagonal,high depth complexity,ellipsoid cluster,curved torus,suzane lvl 1,bunny,dragon res4,dragon res3}{86 BVH8 against the default SAH tree (dashed line) on nine meshes. All bars are below 1.\label{fig:o86-c1}}
   \nospratio{crytek sponza}{0.232}{nospWin}
   \nospratio{elongated diagonal}{0.398}{nospWin}
-  \nospratio{high depth complexity}{0.372}{nospWin}
+  \nospratio{high depth complexity}{0.371}{nospWin}
   \nospratio{ellipsoid cluster}{0.348}{nospWin}
   \nospratio{curved torus}{0.342}{nospWin}
   \nospratio{suzane lvl 1}{0.301}{nospWin}
@@ -99,8 +99,8 @@ dragon\_res3 & 0.316 (0.319) & 68 \% & 0.265 \% & pass \\
 \subsection*{Limits and disclaimer}
 \begin{itemize}[nosep]
   \item PASS 9/9, but not graduated: no decision of mine to graduate it is recorded, and \texttt{winning\_ideas/} does not hold it.
-  \item Part of the gain is the code, not the wide layout. tinybvh's own binary tree, traced by its own code, is 28 \% to 47 \% faster than our SAH tree (reported). With the code held fixed, the wide layout takes 42 \% to 75 \% of the binary tree's time.
-  \item Correctness: BVH8\_CPU's triangle test is not watertight on shared edges. One ray in about 4.4 million differed on suzane\_lvl\_1 and stopped the first run. My round 33 of decisions allows at most 1 in 10,000 differing rays per arm and mesh, each counted and reported; the summary reports them.
+  \item Part of the gain is the code, not the wide layout. tinybvh's own binary tree, traced by its own code, is 28 \% to 47 \% faster than our SAH tree (reported). With the code held fixed, the wide layout takes 40 \% to 75 \% of the binary tree's time.
+  \item Correctness: BVH8\_CPU's triangle test is not watertight on shared edges. One ray out of 884\,736 traced per arm differed (the BVH8 arm of suzane\_lvl\_1) and stopped the first run. My round 33 of decisions allows at most 1 in 10,000 differing rays per arm and mesh, each counted and reported; the summary reports them.
   \item Memory: the BVH8 tree is about 5 times the size of the SAH tree on bunny (0.82 MB against 0.15 MB).
   \item One laptop, one thread, AVX2 on a Ryzen 9 5900HS. Each renderer traces each tree once per frame, which this flow does not measure.
 \end{itemize}

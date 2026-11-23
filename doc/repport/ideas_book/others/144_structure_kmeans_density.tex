@@ -45,7 +45,7 @@ No neural network. K-means clusters on view directions, k = 64 on every seed (it
 \begin{tikzpicture}[node distance=5mm and 5mm]
   \node[nosp/data, text width=2.9cm] (a) {k-means table (learned); best single structure (reference)};
   \node[nosp/cpu, text width=2.9cm, right=of a] (r) {3 meshes (bunny, dragon res4, dragon res3); seen and unseen views; 3 seeds};
-  \node[nosp/box, text width=3.3cm, right=of r] (c) {every mesh: seen ratio at most 1, seen CI at most 1, unseen ratio at most 1};
+  \node[nosp/box, text width=3.3cm, right=of r] (c) {headroom mesh: seen ratio and CI upper below 1, unseen at most 1; no headroom: both at most 1};
   \node[nosp/pass, text width=1.8cm, right=of c, yshift=6mm] (p) {PASS};
   \node[nosp/fail, text width=1.8cm, right=of c, yshift=-6mm] (f) {FAIL};
   \draw[nosp/arrow] (a) -- (r); \draw[nosp/arrow] (r) -- (c);
@@ -53,7 +53,7 @@ No neural network. K-means clusters on view directions, k = 64 on every seed (it
 \end{tikzpicture}
 \caption{\texttt{144\string_structure\string_kmeans\string_density} test gate, as recorded.}\label{fig:o144-3}
 \end{figure}
-Gate as recorded (item 64, my proposal): every mesh must satisfy seen\_ok, seen\_ci\_ok and unseen\_ok at least 1; the units with headroom must win and the unseen region must do no harm.
+Gate as recorded (proposed to me, and I accepted it; item 64): for a mesh with headroom, the seen ratio and the upper end of its CI must be below 1, and the unseen ratio at most 1.0 (do no harm); a mesh without headroom must have both ratios at most 1.0.
 
 \subsection*{Guards of a run}
 \Cref{fig:o144-seq} shows a full run in order, and every point where a guard can stop it before the gate is read.
@@ -94,7 +94,7 @@ Dragon res3, seen CI & 1 mesh & k-means table & lookup & CI upper 1.00002 (just 
 
 \subsection*{Limits and disclaimer}
 \begin{itemize}[nosep]
-  \item FAIL 1/3 of meshes. The audit read REITERATE: about 19 \% of cap views lie in cells with no training view, and a cluster still served them (item 80).
+  \item FAIL 1/3 of meshes. The audit read REITERATE: about 19 \% of cap views in cells with no training view still went to a cluster (item 80; the density table lists 828 of 900 cap views in such cells).
   \item The proposed change (cells with fewer than m training views give no answer, and a cluster overrides only past a fixed win margin) was not run.
   \item The structure family was rested on 2026-11-18 (item 138).
   \item Shared finding with idea \idearef{141}: the per-view structure gain (about 5.7 \% counted) was about 0.2 \% in time (item 80).

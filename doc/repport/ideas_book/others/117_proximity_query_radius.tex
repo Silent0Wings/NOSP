@@ -108,7 +108,17 @@ Quick run (wiring only) & quick set & none & none & 0.76 (not a verdict) \\
 \end{table}
 
 \subsection*{Limits and disclaimer}
-BLOCKED, the network keeps everything. The radius tables hold absolute radii; the network, the constant ablation and the per-cell quantile ablation all give the full radius in nearly every cell, so there is no room to shrink it (item 46). Not a bug, per the record. My options: a larger hole budget, or queries whose radius is large against the cell size. Catalog fail class: model.
+BLOCKED, the network keeps everything (\Cref{fig:o117-flow}). Not a bug, per the record (item 46). My options: a larger hole budget, or queries whose radius is large against the cell size. Catalog fail class: model.
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=4mm and 5mm]
+  \node[nosp/model, text width=3.6cm] (a) {network, constant and per-cell quantile ablations};
+  \node[nosp/cpu, text width=3.2cm, right=of a] (b) {full radius in nearly every cell};
+  \node[nosp/fail, text width=3.2cm, right=of b] (c) {no room to shrink: BLOCKED};
+  \draw[nosp/arrow] (a) -- (b);
+  \draw[nosp/arrow] (b) -- (c);
+\end{tikzpicture}
+\caption{117: why the network keeps everything. The radius tables hold absolute radii, and the coverage target needs the full radius in nearly every cell (item 46).\label{fig:o117-flow}}
+\end{figure}
 
 \subsection*{Cost}
 Run times: \notrecorded.

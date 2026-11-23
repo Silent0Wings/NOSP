@@ -49,7 +49,7 @@ The learned test keeps only some lights for each tile. An exact frustum test the
 \end{figure}
 
 \subsection*{Model}
-Idea \idearef{106}'s networks, one per seed, trained on each mesh's synthetic views on its own far shells. Architecture \notrecorded here. The table serves 5 \% to 18 \% of views and uses the exact test on the rest.
+Idea \idearef{106}'s networks, one per seed, trained on each mesh's synthetic views on its own far shells. Architecture \notrecorded{} here. The table serves 5 \% to 18 \% of views and uses the exact test on the rest.
 \Cref{fig:o140-3} shows the training steps.
 \begin{figure}[H]\centering
 \begin{tikzpicture}[node distance=4mm and 5mm]
@@ -116,12 +116,12 @@ Counted table with fallback & 9 meshes & camera-cell table & lookup & 0.93 to 0.
 \end{tabularx}
 \end{table}
 \Cref{fig:o140-c1} charts each arm's time against the exact build.
-\begin{nospchart}[nosp ratio, height=6.4cm]{build time as a ratio of the exact build (below 1 is faster)}{Learned T100k,Learned T250k,Learned T500k,Counted fp32,Counted int8 about,Counted small network,Counted table}{140, the copied gate and the counted arms. Green: the learned build with inference left out. Red: the int8 arm. Purple: ranges (fp32, small network, table).\label{fig:o140-c1}}
+\begin{nospchart}[nosp ratio, height=6.4cm]{build time as a ratio of the exact build (below 1 is faster)}{Learned T100k,Learned T250k,Learned T500k,Counted fp32,Counted int8 network,Counted small network,Counted table}{140, the copied gate and the counted arms. Green: the learned build with inference left out. Red: the int8 arm. Purple: ranges (fp32, small network, table).\label{fig:o140-c1}}
   \nospratio{Learned T100k}{0.386}{nospWin}
   \nospratio{Learned T250k}{0.399}{nospWin}
   \nospratio{Learned T500k}{0.403}{nospWin}
   \nosprange{Counted fp32}{3.35}{3.41}{nospPurple}
-  \nospratio{Counted int8 about}{2.45}{nospFail}
+  \nospratio{Counted int8 network}{2.45}{nospFail}
   \nosprange{Counted small network}{1.03}{1.05}{nospPurple}
   \nosprange{Counted table}{0.93}{0.97}{nospPurple}
 \end{nospchart}

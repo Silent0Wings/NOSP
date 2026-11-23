@@ -31,7 +31,7 @@ For each view, the plane costs are averaged over four jittered ray grids, so one
 
 \subsection*{Visual}
 \Cref{fig:o74-2} shows the repository picture.
-\begin{figure}[H]\centering
+\begin{figure}[!htbp]\centering
 \includegraphics[width=.7\linewidth]{doc/repport/diagrams/74_averaged_soft_classifier.png}
 \caption{Repository diagram for idea \idearef{74}.}\label{fig:o74-2}
 \end{figure}
@@ -42,7 +42,7 @@ One MLP per mesh: 10 inputs (unit direction, log radius, six rot6d \citep{zhou20
 \begin{figure}[H]\centering
 \begin{tikzpicture}[node distance=6mm and 9mm]
   \node[nosp/data] (a) {4 jittered ray grids\\averaged cost per plane};
-  \node[nosp/cpu, right=of a] (b) {soft target(tau from inner cap)};
+  \node[nosp/cpu, right=of a] (b) {soft target (tau from inner cap)};
   \node[nosp/model, right=of b] (c) {MLP 10-40-40-153\\8000 steps, 3 seeds};
   \node[nosp/model, right=of c] (d) {ONNX export};
   \draw[nosp/arrow] (a) -- (b); \draw[nosp/arrow] (b) -- (c); \draw[nosp/arrow] (c) -- (d);
@@ -64,7 +64,7 @@ One MLP per mesh: 10 inputs (unit direction, log radius, six rot6d \citep{zhou20
 \end{tikzpicture}
 \caption{Idea 74 gate (round 14 bar, my round 15 of decisions).}\label{fig:o74-4}
 \end{figure}
-Gate (my round 15 of decisions, item 1): for every mesh, at least 8 meshes, taking the worst of 3 seeds: pooled cost / pooled default SAH cost $<$ 1, the upper end of its 95 \% CI $<$ 1, and below more than half of the panel on that mesh.
+Gate (my round 15 of decisions, item 1): at least 8 of the 9 meshes must pass, each taking the worst of 3 seeds: pooled cost / pooled default SAH cost $<$ 1, the upper end of its 95 \% CI $<$ 1, and below more than half of the panel on that mesh.
 
 \subsection*{Guards of a run}
 \Cref{fig:o74-seq} shows a full run in order, and every point where a guard can stop it before the gate is read.

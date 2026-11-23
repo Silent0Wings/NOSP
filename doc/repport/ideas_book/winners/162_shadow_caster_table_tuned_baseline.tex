@@ -27,7 +27,7 @@
   \cardrow{Out of scope}{Light poses off those shells; shading and the rest of the frame; scenes of many objects (see 169); a far sun.}
   \cardrow{Baseline}{Two baselines: the tuned flat light-frustum test (structure-of-arrays boxes, AVX2) and the whole-mesh draw. Reported beside them: idea \idearef{146}'s scalar test and box tree.}
   \cardrow{Comparison protocol}{9 merged meshes, 3 size tiers, held-out light poses (64 directions per shell, seed 20261114, field of view 30 degrees), seeds 4242, 9001 and 31337, worst seed, 95 \% CI, A/A control of the tuned test twice; RTX 3080, hardware record VALID.}
-  \cardrow{Trained where}{Nothing is trained. The table is filled from the training light poses and labels of idea \idearef{146} (read, pinned by hash). Fill device: Device: RTX 3080, as written in the chapter's Model section.}
+  \cardrow{Trained where}{Nothing is trained. The table is filled from the training light poses and labels of idea \idearef{146} (read, pinned by hash). Fill device: RTX 3080 (see the Model section).}
   \cardrow{Inferred where}{No network. Per light pose: the table lookup and the tuned AVX2 test run on the CPU; the depth-only pass runs on the GPU. Decision and hand-off cost is inside the gated number.}
   \cardrow{Train--run mismatch}{Table cells come from training light poses; the gate uses held-out poses. The table covers two distance shells only.}
   \cardrow{Ablation evidence}{Reported beside the gate: idea \idearef{146}'s scalar test is 37 to 40 \% slower than the tuned test; its box tree is 130 to 226 \% slower. No other ablation recorded.}
@@ -164,7 +164,7 @@ Reported beside the gate, not gated, are the ranges below (each over the three t
   \nosprange{Box tree of 146 slower than tuned}{130}{226}{nospFail}
   \nosprange{Per-pose best case cheaper than tuned}{48}{60}{nospPurple}
   \nosprange{146 gain over its scalar loop}{49}{55}{nospWin}
-  \nosprange{162 gain over the tuned test}{33}{46}{nospWin}
+  \nosprange{162 gain over the tuned test}{32.7}{46.3}{nospWin}
 \end{nospchart}
 
 \subsection*{Limits and disclaimer}

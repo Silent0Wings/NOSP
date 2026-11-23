@@ -84,11 +84,11 @@ The user moves through four screens (\cref{fig:app_flow}). The menu has one tab 
 \centering
 \resizebox{\linewidth}{!}{%
 \begin{tikzpicture}[node distance=5mm and 5mm]
-  \node[nosp/box, minimum width=2.7cm, minimum height=12mm] (tabs) {Category tab\\(six tabs)};
-  \node[nosp/box, minimum width=2.7cm, minimum height=12mm, right=of tabs] (list) {Method list\\(Up/Down, Enter)};
-  \node[nosp/box, minimum width=2.7cm, minimum height=12mm, right=of list] (opts) {Scene options: 10, 40 or 160 objects; path or free camera};
-  \node[nosp/box, minimum width=2.7cm, minimum height=12mm, right=of opts] (load) {Loading screen: progress bar, Esc cancels};
-  \node[nosp/pass, minimum width=2.7cm, minimum height=12mm, right=of load] (run) {Running scene with the live panel};
+  \node[nosp/box, text width=2.3cm, align=center, minimum height=12mm, font=\footnotesize] (tabs) {Category tab\\(six tabs)};
+  \node[nosp/box, text width=2.3cm, align=center, minimum height=12mm, font=\footnotesize, right=of tabs] (list) {Method list\\(Up/Down, Enter)};
+  \node[nosp/box, text width=2.3cm, align=center, minimum height=12mm, font=\footnotesize, right=of list] (opts) {Scene options: 10, 40 or 160 objects; path or free camera};
+  \node[nosp/box, text width=2.3cm, align=center, minimum height=12mm, font=\footnotesize, right=of opts] (load) {Loading screen: progress bar, Esc cancels};
+  \node[nosp/pass, text width=2.3cm, align=center, minimum height=12mm, font=\footnotesize, right=of load] (run) {Running scene with the live panel};
   \draw[nosp/arrow] (tabs) -- (list);
   \draw[nosp/arrow] (list) -- (opts);
   \draw[nosp/arrow] (opts) -- (load);
@@ -122,30 +122,29 @@ The running scene has three views (\cref{fig:app_views}). The panel gives, in pl
 
 \Cref{tab:app_entries} lists every entry in menu order. ``Same answers'' is the check against the winner's own program. ``Live'' is the app's number, averaged in the running scene. It is illustrative (item 240). ``Record'' is the result in the decisions file, the same figure the panel quotes.
 
-\Cref{fig:appchapter-c1,fig:appchapter-c2,fig:appchapter-c3} give the single-value comparisons: the live number (blue) is mostly higher than the record, and at T100k it is slower than the whole mesh. The ranges, the counted-work row of 14 and the rows with no live time stay in the table.
+\Cref{fig:appchapter-c1,fig:appchapter-c2,fig:appchapter-c3} give the single-value comparisons: the live number (cyan) is mostly higher than the record, and at T100k it is slower than the whole mesh. The ranges, the counted-work row of 14 and the rows with no live time stay in the table.
 
-\begin{nospchart}[nosp gain, height=7.4cm]{\% faster than the baseline (right) or slower (left)}{168 record,168 live,171 record,171 live,174 record,174 live,175 record,175 live}{Record against live, timed winners at 160 objects (174: one frame). Green: recorded. Blue: live in the app, illustrative.\label{fig:appchapter-c1}}
+\begin{nospchart}[nosp gain, height=7.4cm]{\% faster than the baseline (right) or slower (left)}{168 record,168 live,171 record,171 live,174 record,174 live,175 record,175 live}{Record against live, timed winners at 160 objects (174: one frame). Green: recorded. Cyan: live in the app, illustrative.\label{fig:appchapter-c1}}
   \addplot[nosp better] coordinates {(18,168 record) (35,171 record) (24,174 record) (30,175 record)};
   \addplot[nosp neutral] coordinates {(29,168 live) (67,171 live) (39,174 live) (43,175 live)};
 \end{nospchart}
-\begin{nospchart}[nosp gain, height=5.9cm]{\% faster than the whole mesh (right) or slower (left)}{T100k record,T100k live,T250k record,T250k live,T500k record,T500k live}{149 against the whole mesh, by tier. Green: recorded. Blue: live in the app, illustrative; at T100k it is 13 \% slower.\label{fig:appchapter-c2}}
+\begin{nospchart}[nosp gain, height=5.9cm]{\% faster than the whole mesh (right) or slower (left)}{T100k record,T100k live,T250k record,T250k live,T500k record,T500k live}{149 against the whole mesh, by tier. Green: recorded. Cyan: live in the app, illustrative; at T100k it is 13 \% slower.\label{fig:appchapter-c2}}
   \addplot[nosp better] coordinates {(36.5,T100k record) (37.2,T250k record) (51.8,T500k record)};
-  \addplot[nosp neutral] coordinates {(22,T250k live) (44,T500k live)};
-  \addplot[nosp worse] coordinates {(-13,T100k live)};
+  \addplot[nosp neutral] coordinates {(22,T250k live) (44,T500k live) (-13,T100k live)};
 \end{nospchart}
-\begin{nospchart}[nosp ratio, height=7.4cm]{counted cost, ratio to the baseline (below 1 is better)}{47 record,47 live,56 record,56 live,75 record,75 live,157 record,157 live}{Counted work, not time, against the baseline: SAH for 47, 56, 75 and 157. Green: recorded win. Red: recorded, above 1. Blue: live in the app.\label{fig:appchapter-c3}}
+\begin{nospchart}[nosp ratio, height=7.4cm]{counted cost, ratio to the baseline (below 1 is better)}{47 record,47 live,56 record,56 live,75 record,75 live,157 record,157 live}{Counted work, not time, against the baseline: SAH for 47, 56, 75 and 157. Green: recorded win. Red: recorded, above 1. Cyan: live in the app, illustrative.\label{fig:appchapter-c3}}
   \nospratio{47 record}{1.0111}{nospFail}
   \nospratio{56 record}{0.9946}{nospWin}
   \nospratio{75 record}{0.9743}{nospWin}
   \nospratio{157 record}{0.991}{nospWin}
-  \nospratio{47 live}{1.0053}{nospFail}
-  \nospratio{56 live}{0.99459}{nospWin}
-  \nospratio{75 live}{0.974}{nospWin}
-  \nospratio{157 live}{0.991}{nospWin}
+  \nospratio{47 live}{1.0053}{nospCyan}
+  \nospratio{56 live}{0.99459}{nospCyan}
+  \nospratio{75 live}{0.974}{nospCyan}
+  \nospratio{157 live}{0.991}{nospCyan}
 \end{nospchart}
 
 {\footnotesize\setlength{\tabcolsep}{4pt}
-\begin{longtable}{@{}p{1.6cm}p{2.2cm}p{3.3cm}p{3.0cm}p{3.0cm}p{2.4cm}@{}}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{1.9cm}>{\raggedright\arraybackslash}p{2.1cm}>{\raggedright\arraybackslash}p{3.0cm}>{\raggedright\arraybackslash}p{2.7cm}>{\raggedright\arraybackslash}p{2.9cm}>{\raggedright\arraybackslash}p{2.4cm}@{}}
 \caption{The 17 entries of the app: what each shows, the same-answers check, the live number against the record, and the open notes.\label{tab:app_entries}} \\
 \toprule
 Tab & Entry & What it shows & Same answers (check) & Live, illustrative, vs record & Open note \\
@@ -172,7 +171,7 @@ Shadows & 146 + 162 shadow-caster table, one light & A table of casting parts fo
 Whole frame & 175 combined & The sun pass of 169 and the camera pass of 171, shaded with the shadow map. & 301 frames: the casters match 169; the parts match 171. & 43\,\% faster than the plain shaded frame; record 30\,\%. & Shadow bias is not tuned. \\
 Lights & 164 tiled lights, wide pose table & Which lights touch each screen tile \citep{harada2012forward}, from a table built at load. & 108 views match. & 71\,\% faster on the CPU than the binned build; record 42 to 44\,\%. & The table takes 32 s to build at load. Its lists hold 3.6 to 3.8 times the exact pairs, so the gain is unearned. \\
 Ray tracing & 09 + 59 recursive node-wise split predictor & A learned tree picks each split. & 60 views match. & Counted cost 0.938; record 0.932 to 0.939. Counted, not timed. & Its inference missed the 200\,\textmu s budget. \\
-Ray tracing & 47 + 61 hybrid global-local split & A split that mixes a global and a local choice. & The SAH baseline matches. The chosen tree does not: 60 of 60 views differ slightly. & Pooled counted ratio over 60 views: the app 1.0053, the winner \idearef{1}.0111 (decisions file); record: about 1\,\% more than SAH. & \textbf{Open.} The tree differs from the winner's. Not chased. \\
+Ray tracing & 47 + 61 hybrid global-local split & A split that mixes a global and a local choice. & The SAH baseline matches. The chosen tree does not: 60 of 60 views differ slightly. & Pooled counted ratio over 60 views: the app 1.0053, the winner \idearef{1}.0111 (47's GRADUATION.md); record: about 1\,\% more than SAH. & \textbf{Open.} The tree differs from the winner's. Not chased. \\
 Ray tracing & 56 + 62 split classifier against SAH & A learned split classifier, checked against the best standard split (SAH \citep{goldsmith1987automatic,macdonald1990heuristics}). & 972 picks $\times$ 3 seeds match. & Counted cost 0.99459; record 0.9946. Counted, not timed. & Blending was left off, which broke the GUI font; fixed. \\
 Ray tracing & 75 + 81 root split over the BVH & A learned choice at the root of a BVH (a tree of boxes). & 216 of 216 picks match. & Counted cost 0.974 (bunny); record 0.9743. Counted, not timed. & The timed walk left out the nearest-neighbour lookup and 153 prebuilt trees. \\
 Ray tracing & 157 grid classifier, offset bins & A grid of bins that decides the split for each view. & 600 of 600 path views match. & Counted cost 0.9910; record 0.9\,\% below SAH. Counted, not timed. & Decide time is 6 to 9\,\textmu s in the app; 1.3 to 1.5\,\textmu s in its own harness. \\
@@ -254,5 +253,5 @@ The eight pictures below (\cref{fig:appchapter-1,fig:appchapter-2,fig:appchapter
   \src{src/features/FeatureRegistry.cpp}{the six tabs, the 17 entries in menu order, the categories, and the recorded sentences of each panel}
   \src{include/nosp/features/SceneFeature.hpp}{the feature interface (\texttt{Load}, \texttt{Decide}, \texttt{Submit}), the live baseline, the own-scene flag}
   \src{src/ui/GuiRunning.cpp}{the 120-frame warm-up and the averaged live comparison}
-  \src{.ignore/benchmark_results/app_feature_171/S160/w01.png, app_feature_175/S160/w01.png, app_feature_169/S40/w01.png, app_feature_149/S10/w01.png, app_feature_164/S10/w01.png, app_feature_75/S10/w01.png}{the six app pictures (171, 175, 169, 149, 164, 75); each was opened and checked to be a running frame}
+  \src{.ignore/benchmark_results/app_feature_171/S160/w01.png, app_feature_175/S160/w01.png, app_feature_169/S40/w01.png, app_feature_149/book_v2/b02.png, app_feature_145/book_v2/b04.png, app_feature_14/book_v2/b02.png, app_feature_164/book_v2/b02.png, app_feature_75/S10/w01.png}{the eight app pictures (171, 175, 169, 149, 145, 14, 164, 75); each was opened and checked to be a running frame}
 \end{itemize}

@@ -61,7 +61,7 @@ The table stores, for each of 288 camera buckets, the mesh groups that some trai
   \node[nosp/gpu, text width=2.3cm, below=12mm of merge] (draw) {one multi-draw};
   \node[nosp/gpu, text width=2.4cm, left=of draw] (buf) {resident index buffer (built once)};
   \draw[nosp/arrow] (cam) -- (look); \draw[nosp/arrow] (tab) -- (look);
-  \draw[nosp/arrow] (look) -- node[above, font=\scriptsize] {groups} (merge);
+  \draw[nosp/arrow] (look) -- (merge);
   \draw[nosp/arrow] (merge) -- node[right, font=\scriptsize] {ranges} (draw); \draw[nosp/arrow] (buf) -- (draw);
   \begin{scope}[on background layer]
     \node[draw=nospCpu, dashed, rounded corners, fit=(cam)(look)(merge)(tab), inner sep=6pt,
@@ -192,7 +192,7 @@ A/A control (whole mesh, twice) & 9 & none & none & ratio 0.9998 to 1.0001 \\
 
 \subsection*{Cost}
 \begin{itemize}[nosep]
-  \item Full run: 9 meshes, 3 seeds, 108 views per mesh. Wall time: not recorded.
+  \item Full run: 9 meshes, 3 seeds, 108 views per mesh. Measured timing stage (state.json): 5524.7 s, about 1 hour 32 minutes.
   \item Quick run: not recorded. Lookup cost: about 55 ns per frame.
   \item Training: none in this idea.
 \end{itemize}

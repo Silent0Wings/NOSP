@@ -26,7 +26,7 @@ A split is removed when the measured whole-view cost is worse than keeping the p
 
 \subsection*{Visual}
 \Cref{fig:o43-2} shows the picture from the repository.
-\begin{figure}[H]\centering
+\begin{figure}[!htbp]\centering
 \includegraphics[width=.6\linewidth,height=5cm,keepaspectratio]{doc/repport/diagrams/43_recursive_node_wise_rollback.png}
 \caption{Existing picture from the repository (doc/repport/diagrams).}\label{fig:o43-2}
 \end{figure}
@@ -90,7 +90,7 @@ For every seed: the pooled learned-rollback cost divided by the pooled no-rollba
 \textbf{Arm} & \textbf{Scope} & \textbf{Training} & \textbf{Inference} & \textbf{Result} \\\midrule
 No rollback (idea \idearef{09} tree) & held-out, 3 seeds & idea \idearef{09} base & ONNX~\citep{onnxruntime}, CPU & baseline \\
 Learned rollback & held-out, 3 seeds & rollback head & ONNX, CPU & 0.970 to 0.973 of no rollback (decisions file); need 0.99: PASS 3 of 3 \\
-Oracle rollback (measured) & held-out, 3 seeds & none & none & about 2.6 \% gain over no rollback \\
+Oracle rollback (measured) & held-out, 3 seeds & none & none & 2.3 to 2.6 \% gain over no rollback \\
 Learned rollback against SAH~\citep{goldsmith1987automatic,macdonald1990heuristics} (idea \idearef{60}) & held-out, 256 views & same & ONNX, CPU & 1.000, 0.9997 and 0.9999 of SAH (need 0.99): FAIL 0 of 3 \\
 \bottomrule\end{tabularx}
 \end{table}
@@ -114,4 +114,5 @@ Time to run: \notrecorded. Time to train: \notrecorded. Wall-clock times are not
   \src{playground/_output/43_recursive_node_wise_rollback/full/verdict.json}{verdict PASS 3 of 3 in its own run; ratios to no rollback}
   \src{playground/43_recursive_node_wise_rollback/README.md}{status: PASS 3 of 3, full run 2026-11-07}
   \src{.ignore/owner_decisions.md}{lines 240, 405, 424, 434 (PASS, design flag, not graduated, failed list); item 2 of round 7}
+  \src{playground/_output/60_rollback_vs_sah/full/verdict.json}{idea 60: learned rollback against SAH, ratios 1.000, 0.9997 and 0.9999}
 \end{itemize}

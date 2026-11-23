@@ -125,6 +125,7 @@ No model is trained. Each mesh has one stored shadow table (\texttt{X169SUN1}) o
   \nospguard{2}{hardware preflight: RTX 3080, quiet}{INCOMPLETE}
   \nospguard{2}{pins: inputs match their hashes}{stop}
   \nospnote{2}{9 sun tables: pins, refill if missing, fill check per mesh}
+  \nospnote{2}{estimate: plan of every run, minutes}
   \nospmsg{2}{3}{build at its pin, selfcheck, shadow order, mixed check, shadow pixels}
   \nospguard{3}{self-check}{ERROR}
   \nospmsg{2}{3}{per run: scene mode, four arms, shuffled rounds}
@@ -150,7 +151,7 @@ Gate result: PASS 3 of 3 sizes (repeat full run, 2026-11-19, hardware record VAL
 \caption{169 shadow pass per frame at the worst sun. The winner t\_sun is the shortest bar at every size.}\label{fig:w169-4}
 \end{figure}
 \Cref{fig:w169-c1} plots one result.
-\begin{nospchart}[nosp ratio, height=4.4cm, xmax=1.0, enlarge x limits={upper, value=0.25}, xtick={0,0.2,0.4,0.6,0.8}]{median ratio to the baseline (below 1 is faster)}{vs draw all S10,vs draw all S40,vs tuned S10,vs tuned S40}{Median ratios of the earlier full PASS run (item 197) at 10 and 40 objects.\label{fig:w169-c1}}
+\begin{nospchart}[nosp ratio, height=4.4cm, xmin=0.5, xmax=1.0, enlarge x limits={upper, value=0.25}, xtick={0.5,0.6,0.7,0.8,0.9}]{median ratio to the baseline (below 1 is faster)}{vs draw all S10,vs draw all S40,vs tuned S10,vs tuned S40}{Median ratios of the earlier full PASS run (item 197) at 10 and 40 objects.\label{fig:w169-c1}}
   \nospratio{vs draw all S10}{0.7148}{nospWin}
   \nospratio{vs draw all S40}{0.7330}{nospWin}
   \nospratio{vs tuned S10}{0.5667}{nospWin}

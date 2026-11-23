@@ -59,7 +59,7 @@ No model runs at run time. The masks come from the build of idea \idearef{122} (
 \end{tikzpicture}
 \caption{\texttt{155\string_pooled\string_mask\string_vs\string_whole\string_mesh} test gate, as recorded.}\label{fig:o155-3}
 \end{figure}
-Gate as declared (my decision, item 138): below the whole mesh at every size, worst of 3 seeds, CI upper below 1; with the fixed mask and the GPU cull also required by the full run.
+Gate as I declared it (item 138 g): below the whole mesh at every size, worst of 3 seeds, CI upper below 1; with the fixed mask and the GPU cull also required by the full run.
 
 \subsection*{Guards of a run}
 \Cref{fig:o155-seq} shows a full run in order, and every point where a guard can stop it before the gate is read.
@@ -83,7 +83,7 @@ Gate as declared (my decision, item 138): below the whole mesh at every size, wo
   \nospreply{4}{3}{rows}
   \nospguard{3}{A/A: full\_b / full}{INCOMPLETE}
   \nospmsg{3}{6}{per tier: worst-seed ratio and joint CI}
-  \nospnote{4}{FAIL 0 of 3 tiers (item 160)}
+  \nospnote{4}{FAIL 0 of 3 tiers (item 158)}
 \end{nospseq}
 
 \subsection*{Results against the baselines}
@@ -119,7 +119,7 @@ Pooled mask vs GPU cull & 9 meshes & build only & none & 0.4178 (T100k), 0.5866 
 \subsection*{Limits and disclaimer}
 \begin{itemize}[nosep]
   \item FAIL 0/3. The mask beats the whole mesh but is far slower than winner \idearef{125} fixed mask (charts above; item 160).
-  \item I then said "let it finish, record as is" and the idea was put at rest (items 158 and 160).
+  \item I chose "let it finish, record as is", and put the idea at rest (items 158 and 160).
   \item A quick run on one mesh had shown 51 \% against the whole mesh. That number was not the nine-mesh result.
 \end{itemize}
 

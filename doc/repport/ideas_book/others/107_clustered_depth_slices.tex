@@ -10,7 +10,7 @@ Clustered shading cuts the frustum into tiles and depth slices. The usual slicin
   \node[nosp/data, text width=1.9cm, right=of n1] (n2) {slice grid};
   \node[nosp/gpu, text width=1.9cm, right=of n2] (n3) {light lists per cluster};
   \node[nosp/pass, text width=1.9cm, right=of n3] (n4) {shading pass};
-  \node[nosp/model, text width=1.9cm, above=of n1] (t0) {ridge regression of log(gamma) on camera features (as designed; never trained)};
+  \node[nosp/model, text width=3.0cm, above=of n1] (t0) {ridge regression of log(gamma) on camera features (as designed; never trained)};
   \draw[nosp/arrow] (n0) -- node[above, font=\scriptsize] {pose} (n1);
   \draw[nosp/arrow] (n1) -- node[above, font=\scriptsize] {slices} (n2);
   \draw[nosp/arrow] (n2) -- node[above, font=\scriptsize] {grid} (n3);
@@ -41,10 +41,9 @@ No picture of this idea exists in \texttt{doc/repport/diagrams/} or in \texttt{.
 
 \subsection*{Model}
 No model is trained: the run was stopped before any training or timing. Layers and data: \notrecorded.
-No model is trained.
 
 \subsection*{Test gate}
-Gate, as recorded: the gate was proposed but never declared. The run was blocked before any run on my choice after three read-only audits.
+Gate, as recorded: the gate was proposed but never declared. It was recorded BLOCKED before any run, on my choice (round 51, item 10), after three read-only audits.
 \Cref{fig:o107-3} shows the gate.
 \begin{figure}[H]\centering
 \begin{tikzpicture}[node distance=5mm and 6mm]
@@ -92,7 +91,7 @@ No timed arm & none & none & none & \notrecorded \\
 \end{table}
 
 \subsection*{Limits and disclaimer}
-I stopped it on 2026-11-13 after three read-only audits (catalog gate note; round 51, line 868). First: isotropic lights made the best slicing view-independent, so the model could only tie a constant. Second: the light-tests label rewarded collapsing every light into one slice (gamma 4 at the grid end on all 9 meshes). Third: the label cost is 89 \% an untimed shading proxy, while the tool times only light tests, so the learned arm pays timed tests for untimed savings.
+I stopped it on 2026-11-13 (round 51, item 10) after three read-only audits (catalog gate note; round 51, line 868). First: isotropic lights made the best slicing view-independent, so the model could only tie a constant. Second: the light-tests label rewarded collapsing every light into one slice (gamma 4 at the grid end on all 9 meshes). Third: the label cost is 89 \% an untimed shading proxy, while the tool times only light tests, so the learned arm pays timed tests for untimed savings.
 
 \subsection*{Cost}
 No run. Run and training times: \notrecorded.
@@ -101,5 +100,5 @@ No run. Run and training times: \notrecorded.
 \begin{itemize}[nosep]
   \src{doc/ideas/catalog.json}{entry: family, one\_line, gate\_note, fail\_class (where present)}
   \src{doc/ideas/catalog.json}{gate\_note of 107 (blocked before any run)}
-  \src{.ignore/owner_decisions.md}{round 51 header (line 868) and item 1}
+  \src{.ignore/owner_decisions.md}{round 51 header (line 868) and item 10}
 \end{itemize}

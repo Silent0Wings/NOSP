@@ -23,7 +23,7 @@ The split plane faces the camera; the network would predict only its distance. T
 
 \subsection*{Visual}
 \Cref{fig:o02-2} shows the existing picture from the repository.
-\begin{figure}[H]\centering
+\begin{figure}[!htbp]\centering
 \includegraphics[width=.42\linewidth]{doc/repport/diagrams/02_view_depth_shift.png}
 \caption{Picture from the repository: idea \idearef{02} (view-depth shift).}\label{fig:o02-2}
 \end{figure}
@@ -34,7 +34,7 @@ The split plane faces the camera; the network would predict only its distance. T
   \fill[gray!25] (4.6,-0.9) ellipse (1.0 and 0.9);
   \fill[nospData] (0,0) circle (3pt); \node[font=\scriptsize, below] at (0,-0.1) {camera};
   \draw[thick, nospModel] (2.4,-1.5) -- (2.4,1.5); \node[font=\scriptsize, nospModel, above] at (2.4,1.5) {split plane, normal along the view};
-  \draw[nosp/arrow, <->] (0,0.9) -- node[above, font=\scriptsize] {distance (the one number)} (2.4,0.9);
+  \draw[nosp/arrow, <->] (0,0.9) -- node[above, font=\scriptsize] {distance} (2.4,0.9);
   \node[font=\scriptsize, below] at (4.6,-1.9) {mesh};
 \end{tikzpicture}
 \caption{Schematic: the plane always faces the camera; only its distance is predicted.}\label{fig:o02-sch}

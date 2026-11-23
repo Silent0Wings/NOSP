@@ -44,7 +44,7 @@ Six shells of anchors each store the network answer and a validity zone with 16 
   {Six frames of a camera path, as an example. Illustration, not a measured view.\label{fig:o131-2}}
 
 \subsection*{Model}
-No new model is trained. The idea reuses the networks of ideas \idearef{56}, \idearef{100} and 106. Their architecture is \notrecorded here. The anchors are 192 on six shells (catalog). Build-time inference was moved to the GPU on 2026-11-18 (item 123).
+No new model is trained. The idea reuses the networks of ideas \idearef{56}, \idearef{100} and 106. Their architecture is \notrecorded{} here. The anchors are 192 on six shells (catalog). Build-time inference was moved to the GPU on 2026-11-18 (item 123).
 
 \subsection*{Test gate}
 \Cref{fig:o131-3} shows the gate.
@@ -73,6 +73,7 @@ Gate as recorded: the median over meshes of the anchor arm time divided by the e
   \nospguard{4}{self-check}{ERROR}
   \nospmsg{3}{4}{export ONNX, sigmoid inside}
   \nospguard{4}{ONNX equals torch within 1e-5}{stop}
+  \nospmsg{3}{4}{envelopes: probe rays, bounds per bin (untimed)}
   \nospmsg{3}{5}{host answers at anchors; reference paths (untimed)}
   \nospguard{3}{degenerate-layer guard, before any timing}{stop}
   \nospguard{3}{hardware preflight: RTX 3080, quiet}{INCOMPLETE}
@@ -122,8 +123,8 @@ Anchor and zone arm, quick run & per network & none & zone test, network on miss
 
 \subsection*{Limits and disclaimer}
 \begin{itemize}[nosep]
-  \item No full run has a verdict. Quick hit rates were far below the 50 \% that the gate needs, so I rested the idea on 2026-11-18 (item 125, catalog).
-  \item The gate text still says "reused ONNX~\citep{onnxruntime} session". I was proposed a rewording (catalog).
+  \item No full run has a verdict. Quick hit rates were far below the 50 \% that the gate needs, so I rested the idea on 2026-11-18 (catalog).
+  \item The gate text still says ``reused ONNX session''. A rewording was proposed for me to decide (catalog).
   \item A full run was stopped by the main session after 5 h 10 min in its untimed envelope stage. That stage ran inference on the CPU, and I then ordered GPU training (item 123).
 \end{itemize}
 
@@ -133,6 +134,6 @@ Quick run only. No full run. The stopped full run used 5 h 10 min before it was 
 \subsection*{Sources}
 \begin{itemize}[nosep]
   \src{doc/ideas/catalog.json}{idea 131 entry: abstract, gate note, hit rates}
-  \src{.ignore/owner_decisions.md}{items 36, 39, 40 (gate), 123, 124, 125 (rest)}
+  \src{.ignore/owner_decisions.md}{items 36, 39, 40 (gate), 123, 124, 125 (quick run only)}
   \src{playground/131_onion_anchor_gating/README.md}{idea card and formal declaration}
 \end{itemize}

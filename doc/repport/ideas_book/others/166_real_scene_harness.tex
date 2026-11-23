@@ -112,13 +112,13 @@ Draw everything / frustum / pyramid & 160 objects & none & none & 3,420 / 1,222 
 
 \subsection*{Limits and disclaimer}
 \begin{itemize}[nosep]
-  \item The strongest baseline at every size is per-object frustum culling. The pyramid arm adds 65 to 70 us.
+  \item The strongest baseline at every size is per-object frustum culling. The pyramid arm adds 64 to 70 us.
   \item Its objects-drawn column equals the frustum column. This may mean that occlusion never triggers in this layout, or that the column counts the frustum-kept objects. This was not verified (item 167).
   \item An on-screen check of these baselines was done later in a copy (idea \idearef{172}).
 \end{itemize}
 
 \subsection*{Cost}
-Full run took about 13 minutes (item 167). Its estimate is not recorded.
+Full run took about 13 minutes against a hand-written estimate of 100 minutes; the flow's own projection was 9.8 minutes (item 167).
 
 \subsection*{Sources}
 \begin{itemize}[nosep]

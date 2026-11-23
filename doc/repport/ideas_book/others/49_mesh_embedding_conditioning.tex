@@ -40,7 +40,7 @@ Adds a small mesh descriptor to idea \idearef{09}'s recursive node model. The de
 \end{figure}
 \subsection*{Visual}
 \Cref{fig:o49-2} shows the picture from the repository.
-\begin{figure}[H]\centering
+\begin{figure}[!htbp]\centering
 \includegraphics[width=.6\linewidth,height=5cm,keepaspectratio]{doc/repport/diagrams/49_mesh_embedding_conditioning.png}
 \caption{Existing picture from the repository (doc/repport/diagrams).}\label{fig:o49-2}
 \end{figure}
@@ -88,6 +88,7 @@ Idea \idearef{09}'s recursive model plus a descriptor input. The descriptor weig
   \nospnote{3}{descriptors: normalized per fold on training meshes}
   \nospmsg{3}{5}{train both arms per fold and seed}
   \nospmsg{3}{4}{eval: both arms and the heuristic}
+  \nospmsg{3}{4}{vs SAH (reported only)}
   \nospguard{3}{parity: trees vs all-triangles loop}{stop}
   \nospmsg{3}{6}{conditioned / heuristic $<$ 1 per mesh; vs no-descriptor $\leq$ 0.99}
   \nospnote{4}{FAIL 0 of 5}
@@ -112,7 +113,7 @@ Conditioned, all folds & all folds & descriptor added & ONNX, CPU & 1.24 of the 
 \end{nospchart}
 
 \subsection*{Limits and disclaimer}
-The conditioned model is worse than the no-descriptor model overall and worse than the heuristic on every held-out mesh checked. The held-out descriptors lay far outside the training range (largest z-score 14.2 on the bunny). Idea \idearef{17} had already failed with a descriptor on a root predictor.
+The conditioned model is worse than the no-descriptor model overall (1.24) and worse than the heuristic on four of the five held-out meshes; on high depth complexity it was 0.82 of the heuristic. The held-out descriptors lay far outside the training range (largest z-score 14.2 on the bunny). Idea \idearef{17} had already failed with a descriptor on a root predictor.
 
 \subsection*{Cost}
 Time to run: \notrecorded. Time to train: \notrecorded. Wall-clock times are not in the verdict file.

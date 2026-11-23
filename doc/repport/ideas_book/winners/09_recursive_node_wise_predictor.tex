@@ -93,7 +93,7 @@ The model reads the camera features and the features of one node. It predicts th
 
 \subsection*{Visual}
 \Cref{fig:w09-2} is the picture from the repository.
-\begin{figure}[H]\centering
+\begin{figure}[!htbp]\centering
 \includegraphics[width=.8\linewidth]{doc/repport/diagrams/mechanism_09_recursive_node_wise_predictor.png}
 \caption{Repository picture: the mechanism of idea \idearef{09}.}\label{fig:w09-2}
 \end{figure}
@@ -161,7 +161,7 @@ Gate, as recorded: for every seed, pooled depth-2 model cost / pooled depth-2 he
 \end{nospseq}
 
 \subsection*{Results against the baselines}
-\Cref{fig:w09-c1} charts the recorded results.
+\Cref{fig:w09-c1} sets the model against the heuristic tree for each seed.
 \begin{nospchart}[nosp ratio, xmax=1.3, xtick={0,0.5}, nodes near coords style={/pgf/number format/precision=5}, height=5.9cm]{model cost / heuristic cost (left of 1 is cheaper)}{Full 1337,Full 42,Full 7,Confirm 1337,Confirm 42,Confirm 7}{Idea 09 against the heuristic tree. Green: gated, all PASS. Full run: 60 held-out views per seed; confirmation (idea 59): 256 per seed.\label{fig:w09-c1}}
   \nospratio{Full 1337}{0.9367}{nospWin}
   \nospratio{Full 42}{0.9344}{nospWin}
@@ -170,7 +170,7 @@ Gate, as recorded: for every seed, pooled depth-2 model cost / pooled depth-2 he
   \nospratio{Confirm 42}{0.9386}{nospWin}
   \nospratio{Confirm 7}{0.9325}{nospWin}
 \end{nospchart}
-\Cref{fig:w09-c2} charts the recorded results.
+\Cref{fig:w09-c2} sets the model against the labeler's own trees.
 \begin{nospchart}[nosp ratio, xmax=1.3, xtick={0,0.5}, nodes near coords style={/pgf/number format/precision=5}, height=4.4cm]{reported only (not gated)}{Model vs labeler 1337,Model vs labeler 42,Model vs labeler 7,Depth 2 vs depth 1}{Idea 09 against the labeler's own depth-2 trees, and depth 2 against depth 1. Yellow: reported only.\label{fig:w09-c2}}
   \nospratio{Model vs labeler 1337}{0.9556}{nospYellow}
   \nospratio{Model vs labeler 42}{0.9532}{nospYellow}
@@ -202,22 +202,22 @@ In plain terms: the model's trees are cheaper than the heuristic's on every seed
   \item The latency budget at depth 4 was not met in either run (chart below). I decided on the budget as a report only, so it blocks nothing (\texttt{owner\_decisions.md}, item 121).
   \item The first full run had 240 views, which the integrity check flagged as fewer than 256. The confirmation with 1024 views and 256 held out (idea \idearef{59}) passed the same gate.
 \end{itemize}
-\Cref{fig:w09-c3} charts the recorded results.
-\begin{nospchart}[nosp base, xmax=450]{depth-4 latency (microseconds)}{Budget,Full run,Confirmation}{Depth-4 latency against the budget (idea 09 full run and idea 59 confirmation).\label{fig:w09-c3}}
+\Cref{fig:w09-c3} places the depth-4 latency against the budget.
+\begin{nospchart}[nosp base, xmin=0, xmax=500, enlarge x limits=false]{depth-4 latency (microseconds)}{Budget,Full run,Confirmation}{Depth-4 latency against the budget (idea 09 full run and idea 59 confirmation).\label{fig:w09-c3}}
 \addplot[nosp neutral] coordinates {(200,Budget)};
 \addplot[nosp neutral] coordinates {(304,Full run) (382.5,Confirmation)};
 \end{nospchart}
 
 \subsection*{Cost}
 \Cref{fig:w09-p1} shows where the run time went.
-\nosppie{Idea 09 full run, about 156 s in total: where the time went (seconds).\label{fig:w09-p1}}{22.4/hierarchy generation, 131.0/training (3 seeds), 2.8/depth evaluation 2.8 s}
+\nosppie{Idea 09 full run, about 156 s in total: where the time went (seconds).\label{fig:w09-p1}}{22.4/hierarchy generation, 131.0/training (3 seeds), 2.8/depth evaluation}
 \begin{itemize}[nosep]
   \item Full run: about 156 seconds in total, split as in the chart; the ray dataset came from the cache (0.0 s).
   \item Confirmation, idea \idearef{59}: about 1085 seconds (split in its chapter). Training times are in the chart below, on the recorded machine (AMD Ryzen 9 5900HS laptop).
   \item No estimate against real time is recorded.
 \end{itemize}
-\Cref{fig:w09-c4} charts the recorded results.
-\begin{nospchart}[nosp base, xmax=800]{time to train (seconds)}{Full run 240 views,Confirmation 1024 views}{Training time of the two runs.\label{fig:w09-c4}}
+\Cref{fig:w09-c4} shows the training time of the two runs.
+\begin{nospchart}[nosp base, xmin=0, xmax=900, enlarge x limits=false]{time to train (seconds)}{Full run 240 views,Confirmation 1024 views}{Training time of the two runs.\label{fig:w09-c4}}
 \addplot[nosp neutral] coordinates {(131,Full run 240 views) (681,Confirmation 1024 views)};
 \end{nospchart}
 

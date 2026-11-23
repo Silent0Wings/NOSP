@@ -4,7 +4,7 @@
 
 
 
-\paragraph{Ancestry.} Main line, from the root: 109 (shadow caster culling) $\to$ this idea. \textit{(from \nolinkurl{doc/ideas/lineage.json})}
+\paragraph{Ancestry.} Main line, from the root: 109 (shadow caster culling) $\to$ this idea. \textit{(from \texttt{doc/ideas/}\allowbreak\texttt{lineage.json})}
 
 \Cref{fig:poster-146} gives the idea at a glance.
 \winnerposter{id=146, title={shadow casters from a light-pose table},
@@ -205,7 +205,7 @@ Holes: 0.2 to 0.8 \% of the light-visible groups (reported only).
 
 \subsection*{Cost}
 \begin{itemize}[nosep]
-  \item Labels stage: estimated about 42 minutes on the GPU (one pose per pass). Full run: planned at about 1 hour (catalog). Measured wall time: not recorded.
+  \item Labels stage: estimated about 42 minutes on the GPU (one pose per pass). Full run: planned at about 1 hour (catalog). Measured stage times of the full run (state.json): labels 1050.3 s, draw 463.0 s, room pre-check 105.4 s, table 6.7 s; about 27 minutes in all.
   \item Table building happens once per mesh and seed; its time is not recorded.
   \item Quick run: a wiring check only; time not recorded.
 \end{itemize}

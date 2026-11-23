@@ -108,7 +108,7 @@ Counted cost, network over back-face (reported) & 7 & none & none & 0.975 to 0.9
 \bottomrule\end{tabularx}
 \end{table}
 \Cref{fig:o95-c1} charts the mesh counts of the table, and \Cref{fig:o95-c2} its counted-cost range.
-\begin{nospchart}[nosp base=3.0cm, xmin=0, xmax=10, xtick={0,3,6,9}]{merged meshes}{Built,Kept,Needed}{95 mesh counts. Blue: built, and needed by the gate (3 per tier). Red: kept, fewer than needed.\label{fig:o95-c1}}
+\begin{nospchart}[nosp base=3.0cm, xmin=0, xmax=10, xtick={0,3,6,9}]{merged meshes}{Built,Kept,Needed}{95 mesh counts. Cyan: built, and needed by the gate (3 per tier). Red: kept, fewer than needed.\label{fig:o95-c1}}
   \addplot[nosp neutral] coordinates {(9,Built) (9,Needed)};
   \addplot[nosp worse] coordinates {(7,Kept)};
 \end{nospchart}
@@ -117,7 +117,17 @@ Counted cost, network over back-face (reported) & 7 & none & none & 0.975 to 0.9
 \end{nospchart}
 
 \subsection*{Limits and disclaimer}
-The run stopped at its input check. Idea \idearef{89}'s back-face hole rule (tolerance 0.1 \%) removed T250k\_1 and T500k\_3, whose exact back-face arm leaves 0.38 to 0.40 \% holes. The gate needs three meshes per tier, so it was BLOCKED. The quick run was BLOCKED too, on the A/A control (median 1.020, half-width 2.3 \%). My round 47 of decisions ended the idea here; round 48 then dropped the hole rule and reran all meshes as idea \idearef{96}. Crytek Sponza~\citep{mcguire2017archive} and Rungholt were left out (Sponza's closed share is 0.11). The plan file still says "built only, not run"; that line predates the runs recorded in the decisions file.
+\Cref{fig:o95-rv1} shows how the run ended. The hole rule (tolerance 0.1 \%; the two demoted meshes had 0.38 to 0.40 \% holes) left two meshes in T250k and T500k, so the gate was BLOCKED.
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=4mm and 4mm]
+  \node[nosp/data, text width=2.4cm] (s1) {run 1: closure check fixed};
+  \node[nosp/cpu, text width=2.4cm, right=of s1] (s2) {run 2: hole rule drops two meshes};
+  \node[nosp/fail, text width=2.4cm, right=of s2] (s3) {2 of 3 per tier: BLOCKED};
+  \node[nosp/model, text width=2.4cm, right=of s3] (s4) {round 48: rule dropped, all meshes as idea \idearef{96}};
+  \draw[nosp/arrow] (s1) -- (s2); \draw[nosp/arrow] (s2) -- (s3); \draw[nosp/arrow] (s3) -- (s4);
+\end{tikzpicture}
+\caption{How idea \idearef{95} ended: the run stopped at its input check; the rule that dropped the meshes was removed in round 48.\label{fig:o95-rv1}}
+\end{figure} The quick run was BLOCKED too, on the A/A control (median 1.0203, half-width 2.334 \%). My round 47 of decisions ended the idea here; round 48 then dropped the hole rule and reran all meshes as idea \idearef{96}. Crytek Sponza~\citep{mcguire2017archive} and Rungholt were left out (Sponza's closed share is 0.11). The plan file still says "built only, not run"; that line predates the runs recorded in the decisions file.
 
 \subsection*{Cost}
 Full run (last attempt) 1777 s (about 30 minutes, 2026-11-13). Datagen for all nine meshes: about 6 hours, cached (my round 47 of decisions, item 2). Training: about 21 minutes per run (round 47 item 3). Quick run: time not recorded. Estimate against real time: \notrecorded.

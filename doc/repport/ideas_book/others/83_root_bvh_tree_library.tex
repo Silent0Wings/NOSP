@@ -73,7 +73,7 @@ Gate, as recorded in \texttt{verdict.json}: for every mesh (bunny \citep{turk199
 \Cref{tab:o83-3} lists the results against the baselines.
 \begin{table}[H]\centering\small
 \caption{Idea 83 against the default SAH tree and plain bvh-index. Below 1 is faster. The library is 1.4 \% to 18.5 \% faster than SAH.}\label{tab:o83-3}
-\begin{tabularx}{\linewidth}{@{}lXXXX@{}}\toprule
+\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}\toprule
 Mesh & Library 8 / SAH (CI upper) & Library 8 / plain (CI upper) & Lookup per view (C++) & A/A half-width \\\midrule
 bunny & 0.980 (0.982) & 0.981 (0.985) & 3.1 $\mu$s & 0.129 \% \\
 dragon\_res4 & 0.977 (0.980) & 0.988 (0.990) & 4.8 $\mu$s & 0.115 \% \\
@@ -92,18 +92,28 @@ crytek\_sponza & 0.815 (0.818) & 0.967 (0.971) & 3.5 $\mu$s & 0.206 \% \\
   \nospratio{dragon res3 vs plain}{0.997}{nospWin}
   \nospratio{crytek sponza vs plain}{0.967}{nospWin}
 \end{nospchart}
+\Cref{fig:o83-scene} charts the library's medians by scene type (reported, not gated).
+\begin{nospchart}[nosp ratio, height=5.8cm]{library 8 / SAH, median by scene type (below 1 = faster)}{architecture,clutter,interior,lowpoly,organic,test mesh,thin}{Idea 83 by scene type: the median of the library against the default SAH tree, over the reported meshes with a clean control.\label{fig:o83-scene}}
+  \nospratio{architecture}{0.7786}{nospWin}
+  \nospratio{clutter}{0.8628}{nospWin}
+  \nospratio{interior}{0.9198}{nospWin}
+  \nospratio{lowpoly}{0.9784}{nospWin}
+  \nospratio{organic}{0.9482}{nospWin}
+  \nospratio{test mesh}{0.9630}{nospWin}
+  \nospratio{thin}{0.9699}{nospWin}
+\end{nospchart}
 
 \subsection*{Limits and disclaimer}
 \begin{itemize}[nosep]
   \item PASS 4/4, but not graduated: I cite it as evidence only (round 36, item 3). \nolinkurl{winning_ideas/} does not hold it.
   \item Gated on the same four meshes as idea \idearef{80}. Library sizes 4 and 16 were timed and reported; they gave ratios within about 0.2 \% of the 8-tree library (e.g. bunny 0.981 at 4, 0.981 at 16, 0.980 at 8).
-  \item Reported only, by scene type: library over SAH is lowest on architecture (0.78, three meshes) and highest on lowpoly (0.98). These are not gated.
+  \item Reported only, by scene type (\Cref{fig:o83-scene}): the library over SAH is lowest on architecture (0.78, three meshes) and highest on lowpoly (0.98). These are not gated.
   \item Swap cost of a library tree is 4.5 to 12.2 $\mu$s per view, about 0.8 \% to 1.2 \% extra per pass, measured on one machine at one ray density.
   \item Single thread, one laptop, traversal only.
 \end{itemize}
 
 \subsection*{Cost}
-Full run: 1796 s (about 30 min), exit code 0 (hardware record). Quick run times the bunny only. Time to train: \notrecorded for the greedy library. Build of library trees: outside the timed loop.
+Full run: 1796 s (about 30 min), exit code 0 (hardware record). Quick run times the bunny only. Time to train: \notrecorded{} for the greedy library. Build of library trees: outside the timed loop.
 
 \subsection*{Sources}
 \begin{itemize}[nosep]

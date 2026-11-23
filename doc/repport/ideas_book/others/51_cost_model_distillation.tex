@@ -24,7 +24,7 @@ A small network predicts the measured traversal cost of a view and a candidate, 
 
 \subsection*{Visual}
 \Cref{fig:o51-2} shows the picture from the repository.
-\begin{figure}[H]\centering
+\begin{figure}[!htbp]\centering
 \includegraphics[width=.6\linewidth,height=5cm,keepaspectratio]{doc/repport/diagrams/51_cost_model_distillation.png}
 \caption{Existing picture from the repository (doc/repport/diagrams).}\label{fig:o51-2}
 \end{figure}
@@ -74,6 +74,7 @@ For every seed and split: the surrogate's eta on its measured picks is at least 
   \nospmsg{3}{4}{picks: candidate ids on held-out views}
   \nospmsg{3}{5}{score every arm (root mode)}
   \nospmsg{3}{5}{parity: picked trees vs an all-triangles loop}
+  \nospmsg{3}{4}{cost report: every arm's measured cost, decides nothing}
   \nospguard{3}{timing: hardware preflight}{timing refused}
   \nospmsg{3}{5}{timing: scoring vs build and trace}
   \nospmsg{3}{6}{eta at least 0.5 and 100 times faster, every seed x split}
@@ -88,15 +89,15 @@ For every seed and split: the surrogate's eta on its measured picks is at least 
 \textbf{Arm} & \textbf{Scope} & \textbf{Training} & \textbf{Inference} & \textbf{Result} \\\midrule
 Best constant cell & held-out & none & none & eta 0 (baseline) \\
 Direct classifier & interleaved, seeds 1337, 7, 42 & 8353 parameters & ONNX, CPU & eta 0.72, 0.76 and 0.76 \\
-Surrogate & interleaved, seeds 1337, 7, 42 & 8401 parameters & ONNX, CPU & eta 0.56, 0.52 and 0.50 (need 0.5): seed 42 fails \\
+Surrogate & interleaved, seeds 1337, 7, 42 & 8401 parameters & ONNX, CPU & eta 0.56, 0.52 and 0.498 (need 0.5): seed 42 fails \\
 Surrogate & cap views, seeds 1337, 7, 42 & 8401 parameters & ONNX, CPU & eta 0.09, minus 0.24 and 0.10 (need 0.5): fails \\
 \bottomrule\end{tabularx}
 \end{table}
 \Cref{fig:o51-c1} charts each arm's eta on its held-out views against the 0.5 needed.
-\begin{nospchart}[nosp base, height=7.2cm, extra x ticks={0,0.5}, extra x tick labels={,need 0.5}, extra x tick style={grid style={black, dashed}, tick label style={font=\scriptsize\itshape, yshift=-11pt}}]{eta on the held-out views}{Classifier 1337,Classifier 7,Classifier 42,Surr. interleaved 1337,Surr. interleaved 7,Surr. interleaved 42,Surr. cap 1337,Surr. cap 7,Surr. cap 42}{51, eta of the direct classifier and of the surrogate. Cyan: the classifier, for comparison. Green: the surrogate passes. Red: the surrogate fails the 0.5 needed. Dashed line: the bar to reach.\label{fig:o51-c1}}
+\begin{nospchart}[nosp base, height=6.0cm, extra x ticks={0,0.5}, extra x tick labels={,need 0.5}, extra x tick style={grid style={black, dashed}, tick label style={font=\scriptsize\itshape, yshift=-11pt}}]{eta on the held-out views}{Classifier 1337,Classifier 7,Classifier 42,Surr. interleaved 1337,Surr. interleaved 7,Surr. interleaved 42,Surr. cap 1337,Surr. cap 7,Surr. cap 42}{51, eta of the direct classifier and of the surrogate. Cyan: the classifier, for comparison. Green: the surrogate passes. Red: the surrogate fails the 0.5 needed. Dashed line: the bar to reach.\label{fig:o51-c1}}
   \addplot[nosp neutral] coordinates {(0.72,Classifier 1337) (0.76,Classifier 7) (0.76,Classifier 42)};
   \addplot[nosp better] coordinates {(0.56,Surr. interleaved 1337) (0.52,Surr. interleaved 7)};
-  \addplot[nosp worse] coordinates {(0.50,Surr. interleaved 42) (0.09,Surr. cap 1337) (-0.24,Surr. cap 7) (0.10,Surr. cap 42)};
+  \addplot[nosp worse] coordinates {(0.498,Surr. interleaved 42) (0.09,Surr. cap 1337) (-0.24,Surr. cap 7) (0.10,Surr. cap 42)};
 \end{nospchart}
 
 \subsection*{Limits and disclaimer}

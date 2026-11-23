@@ -104,7 +104,17 @@ The camera's position is checked on the host (zone test and cell lookup, counted
 \end{figure}
 
 \subsection*{Model}
-One small network per mesh and seed, trained on the GPU. Inputs: 15 geometric values per camera and part (computed by the same code in the shader), plus a learned per-part embedding of 8 values. Hidden layers: 24 and 16 units. Output: one visible-or-hidden logit per part. Training settings are in the card below. A wrongly hidden part costs four times more. The hide cut is set after training so that at most 1 \% of visible part-views are wrongly hidden on the training poses. Run time: FP32 compute shader, weights in a GPU buffer; no ONNX Runtime call.
+One small network per mesh and seed, trained on the GPU and run as an FP32 compute shader with its weights in a GPU buffer; no ONNX Runtime call. \Cref{fig:w149-net} shows its shape, and the training settings are in the card below. A wrongly hidden part costs four times more in training, and the hide cut is set after training so that at most 1 \% of visible part-views are wrongly hidden on the training poses.
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=4mm and 5mm]
+  \node[nosp/data, text width=2.8cm] (in) {15 geometric values per camera and part, plus an 8-value part embedding};
+  \node[nosp/model, text width=2.0cm, right=of in] (h1) {hidden: 24 units};
+  \node[nosp/model, text width=2.0cm, right=of h1] (h2) {hidden: 16 units};
+  \node[nosp/gpu, text width=2.6cm, right=of h2] (out) {one logit per part: visible or hidden};
+  \draw[nosp/arrow] (in) -- (h1); \draw[nosp/arrow] (h1) -- (h2); \draw[nosp/arrow] (h2) -- (out);
+\end{tikzpicture}
+\caption{149 network (V3, one per mesh and seed): two hidden layers and one output logit per part. The inputs are computed in the shader by the same code.}\label{fig:w149-net}
+\end{figure}
 
 \nospspec{Training settings}{random training poses per seed/1024 (96 in quick runs), pose seed/20261491, epochs/12 (20 in quick runs), poses per step/32, learning rate/0.003, held out/10 \%}
 \Cref{fig:w149-3} shows the training path.
@@ -156,20 +166,20 @@ Gate, as I declared on 2026-11-18: the verdict is on the best of V1 to V4 per ti
 
 
 \subsection*{Results against the baselines}
-\Cref{fig:w149-c1} plots one result.
+\Cref{fig:w149-c1} compares V3 with the live culls.
 \begin{nospchart}[nosp gain, xmin=0, height=3.2cm]{\% faster than the live GPU culls}{T100k,T250k,T500k}{V3 against the live culls (baseline), 9 meshes, 108 views, worst of 3 seeds.\label{fig:w149-c1}}
   \addplot[nosp better] coordinates {(82.9,T100k) (68.7,T250k) (67.3,T500k)};
 \end{nospchart}
-\Cref{fig:w149-c2} plots one result.
+\Cref{fig:w149-c2} compares V3 and V2 with the whole mesh.
 \begin{nospchart}[nosp gain, xmin=0, height=5.9cm]{\% faster than the whole mesh}{V3 T100k,V3 T250k,V3 T500k,V2 T100k,V2 T250k,V2 T500k}{V3 (green, gated) and V2 (yellow, reported) against the whole mesh. V1 and V4 are slower than the whole mesh and are not drawn.\label{fig:w149-c2}}
   \addplot[nosp better] coordinates {(36.5,V3 T100k) (37.2,V3 T250k) (51.8,V3 T500k)};
   \addplot[nosp reported] coordinates {(15.8,V2 T100k) (29.9,V2 T250k) (44.8,V2 T500k)};
 \end{nospchart}
-\Cref{fig:w149-c3} plots one result.
+\Cref{fig:w149-c3} sets the two V2 records side by side.
 \begin{nospchart}[nosp gain, xmin=0, height=5.9cm]{\% faster than the whole mesh}{Decisions T100k,Decisions T250k,Decisions T500k,Graduation T100k,Graduation T250k,Graduation T500k}{V2 in the two records: the decisions file (used in the table) and the graduation record.\label{fig:w149-c3}}
   \addplot[nosp reported] coordinates {(15.8,Decisions T100k) (29.9,Decisions T250k) (44.8,Decisions T500k) (15.5,Graduation T100k) (29.9,Graduation T250k) (45.0,Graduation T500k)};
 \end{nospchart}
-\Cref{fig:w149-c4} plots one result.
+\Cref{fig:w149-c4} gives the speed limit of V3.
 \begin{nospchart}[nosp base=3.2cm, xmin=0]{camera speed in degrees per frame above which V3 is slower than the whole mesh (idea 163)}{T100k,T250k,T500k}{The speed limit of V3: below it V3 wins, above it the whole mesh is faster.\label{fig:w149-c4}}
   \addplot[nosp neutral] coordinates {(0.3,T100k) (0.7,T250k) (1.8,T500k)};
 \end{nospchart}
@@ -180,14 +190,14 @@ Gate, as I declared on 2026-11-18: the verdict is on the best of V1 to V4 per ti
 Arm & Meshes & Training & Inference & Result \\\midrule
 Live GPU culls: frustum, back-face, depth pyramid (baseline) & 9 & none & none & reference \\
 Whole mesh, one draw (baseline) & 9 & none & none & reference \\
-V3 table, network on a miss (best, gated) & 9 & one network per seed & GPU, on a miss & 82.9 / 68.7 / 67.3 \% faster than live culls; 36.5 / 37.2 / 51.8 \% faster than whole mesh (T100k / T250k / T500k) \\
+V3 table, network on a miss (best, gated) & 9 & one network per mesh and seed & GPU, on a miss & 82.9 / 68.7 / 67.3 \% faster than live culls; 36.5 / 37.2 / 51.8 \% faster than whole mesh (T100k / T250k / T500k) \\
 V2 network with zone cache & 9 & as above & GPU, when the camera leaves the zone & 15.8 / 29.9 / 44.8 \% faster than whole mesh (decisions item 142) \\
 V1 network every frame & 9 & as above & GPU, every frame & beats live culls; slower than whole mesh at every size \\
 V4 exact frustum and back-face, network for occlusion & 9 & as above & GPU, on a miss & beats live culls; slower than whole mesh at every size \\
-A/A control (live culls, twice) & 9 & none & none & pooled ratio 0.9997 to 1.0003 \\
+A/A control (live culls, twice) & 9 & none & none & pooled ratio 0.9996 to 0.9999 \\
 \bottomrule\end{tabularx}
 \end{table}
-\Cref{fig:w149-c5} plots one result.
+\Cref{fig:w149-c5} sets the two timing settings side by side.
 \begin{nospchart}[nosp gain, xmin=0, height=5.9cm]{\% faster than the whole mesh}{Middle T100k,Middle T250k,Middle T500k,Fast T100k,Fast T250k,Fast T500k}{V3 under the two timing settings: the middle setting (256 frames per sample, green) and the fast setting of 2026-11-18 (64 frames per sample, yellow). They agree within about 1 \%.\label{fig:w149-c5}}
   \addplot[nosp better] coordinates {(36.5,Middle T100k) (37.2,Middle T250k) (51.8,Middle T500k)};
   \addplot[nosp reported] coordinates {(36.8,Fast T100k) (37.1,Fast T250k) (51.6,Fast T500k)};

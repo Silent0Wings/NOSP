@@ -55,7 +55,7 @@ A moving camera looks up a cache of earlier network answers, keyed by the camera
 \end{figure}
 
 \subsection*{Model}
-Idea \idearef{95}'s trained networks (3 seeds per tier, reused unchanged). The network runs live through ONNX \citep{onnxruntime} on a miss. No training is done in this idea.
+Idea \idearef{95}'s trained networks (3 seeds per merged mesh, reused unchanged). The network runs live through ONNX \citep{onnxruntime} on a miss. No training is done in this idea.
 
 \subsection*{Test gate}
 \Cref{fig:o99-3} shows the gate.
@@ -106,14 +106,24 @@ Live network GPU draw alone (idea \idearef{96} style) & all & idea \idearef{95} 
 \bottomrule\end{tabularx}
 \end{table}
 \Cref{fig:o99-c1} charts the frame cost per tier against the full draw.
-\begin{nospchart}[nosp base, height=3.6cm, extra x ticks={100}, extra x tick labels={100 = full draw}, extra x tick style={grid style={black, dashed}, tick label style={font=\scriptsize\itshape, yshift=-11pt}}]{frame cost, \% of the full mesh GPU draw (the gate needs under 100)}{T100k,T250k,T500k,GPU draw alone}{99 live cached frames against the full draw (re-timed run, record VALID). Red: all three tiers fail. Purple: the live network GPU draw alone (idea \idearef{96} style, 40 to 55, reported).\label{fig:o99-c1}}
+\begin{nospchart}[nosp base, height=3.6cm, xmin=0, xmax=2000, xtick={0,500,1000,1500,2000}, extra x ticks={100},extra x tick labels={100 = full draw}, extra x tick style={grid style={black, dashed}, tick label style={font=\scriptsize\itshape, yshift=-11pt}}]{frame cost, \% of the full mesh GPU draw (the gate needs under 100)}{T100k,T250k,T500k,GPU draw alone}{99 live cached frames against the full draw (re-timed run, record VALID). Red: all three tiers fail. Purple: the live network GPU draw alone (idea \idearef{96} style, 40 to 55, reported).\label{fig:o99-c1}}
   \addplot[nosp worse] coordinates {(1764,T100k) (1689,T250k) (1745,T500k)};
   \nosprange{GPU draw alone}{40}{55}{nospPurple}
 \end{nospchart}
 Hit rate 0.940: 6 \% of frames miss the cache. A miss costs 5 to 28 ms on the CPU. The pooled A/A control was 1.0000 to 1.0001 (half-width 0.005 to 0.006 \%).
 
 \subsection*{Limits and disclaimer}
-The GPU draw is cheap, but the frame's miss work on the CPU outweighs everything. The first full run (2026-11-13) gave the same answer (about 1,700 \% on every tier), but its hardware record was INVALID: one of 55 load samples read 8.5 \% foreign load against an 8 \% limit. I ruled the FAIL final on that record (round 50 item 4), and then ordered a quiet re-time on 2026-11-14 (round 50 item 13, a VALID record). The re-time repeated the FAIL, so the VALID record replaces the INVALID one. The round 50 gate note is tagged "[ambigious] [need revision]". The catalog gives the failure class as \texttt{implementation}; the decisions file gives the cause as the CPU miss cost. My follow-up (round 50 item 18, 2026-11-14) is a new variant, idea \idearef{125} (a rebuilt live cache), not a re-run of this code. Idea \idearef{125} graduated (winning\_ideas/125\_occlusion\_live\_cache\_rebuilt); this idea did not.
+The GPU draw is cheap, but the frame's miss work on the CPU outweighs everything. \Cref{fig:o99-rv1} shows the run history. The quiet re-time repeated the FAIL on a VALID record, which replaces the INVALID first run.
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=4mm and 4mm]
+  \node[nosp/data, text width=2.4cm] (s1) {run 1 (2026-11-13): FAIL, record INVALID (8.5 \% load)};
+  \node[nosp/gate, text width=2.4cm, right=of s1] (s2) {FAIL kept final (round 50 item 4)};
+  \node[nosp/cpu, text width=2.4cm, right=of s2] (s3) {quiet re-time (2026-11-14): FAIL, record VALID};
+  \node[nosp/model, text width=2.4cm, right=of s3] (s4) {new variant: idea \idearef{125}, rebuilt live cache};
+  \draw[nosp/arrow] (s1) -- (s2); \draw[nosp/arrow] (s2) -- (s3); \draw[nosp/arrow] (s3) -- (s4);
+\end{tikzpicture}
+\caption{How idea \idearef{99} ended: one FAIL on an INVALID record, kept final, then a quiet re-time on a valid record repeated it.\label{fig:o99-rv1}}
+\end{figure} The round 50 gate note is tagged "[ambigious] [need revision]". The catalog gives the failure class as \texttt{implementation}; the decisions file gives the cause as the CPU miss cost. My follow-up (round 50 item 18, 2026-11-14) is a new variant, idea \idearef{125} (a rebuilt live cache), not a re-run of this code. Idea \idearef{125} graduated (winning\_ideas/125\_occlusion\_live\_cache\_rebuilt); this idea did not.
 
 \subsection*{Cost}
 Re-time (the record that stands): 6693 s (about 1 hour 52 minutes, 2026-11-14). The first run on 2026-11-13: time not recorded in the files read. Training: none. Estimate against real time: \notrecorded.

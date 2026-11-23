@@ -67,6 +67,7 @@ The gate: for at least 31 of 35 meshes, the pooled median ratio is below 1 and i
   \nospmsg{3}{4}{build, \texttt{-{}-self-check}}
   \nospguard{3}{toolchain missing}{INCOMPLETE}
   \nospguard{4}{self-check}{ERROR}
+  \nospmsg{3}{4}{inputs: idea \idearef{89}'s verdict, scores and masks}
   \nospguard{3}{hardware preflight}{INCOMPLETE}
   \nospmsg{3}{4}{time: kept tree and full8 tree, correctness check}
   \nospreply{4}{3}{rows}
@@ -87,8 +88,13 @@ Exact back-face kept mesh (reported only) & 35 & none & none & \notrecorded \\
 \bottomrule\end{tabularx}
 \end{table}
 
+\Cref{fig:o91-c1} counts the meshes whose A/A control failed in each full run.
+\begin{nospchart}[nosp base=2.6cm, point meta=x, xmin=0, xmax=5, xtick={0,1,2,3,4,5}, nodes near coords={\pgfmathprintnumber[fixed,precision=0]{\pgfplotspointmeta}}]{A/A controls failed (meshes of 35)}{Run 1,Run 2,Run 3}{91: meshes whose A/A control failed in each full run. Red: failed. Run 3 is the full run of \Cref{tab:o91-4}.\label{fig:o91-c1}}
+  \addplot[nosp worse] coordinates {(4,Run 1) (2,Run 2) (2,Run 3)};
+\end{nospchart}
+
 \subsection*{Limits and disclaimer}
-Three full runs ended INCOMPLETE on the A/A control, not on the speed figure. Run 1 failed the control on 4 meshes, run 2 on 2, and run 3 on 2 (architecture and interior meshes, names shortened), each by more than the 0.5 \% half-width or 0.25 \% ratio limit. The run 3 hardware record is marked INVALID (foreign load). I accepted the BLOCKED record on 2026-11-11 (round 41 item 8) and again after the quiet-machine re-run (round 42). The hole limit was part of this gate; I later ruled that holes are reported only, never a pass or fail test (item 113, 2026-11-17). A pooled control is the route to a verdict (the idea's own note).
+Three full runs ended INCOMPLETE on the A/A control, not on the speed figure (\Cref{fig:o91-c1}); each failing mesh broke the 0.5 \% half-width or 0.25 \% ratio limit (architecture and interior meshes, names shortened). The run 3 hardware record is marked INVALID (foreign load). I accepted the BLOCKED record on 2026-11-11 (round 41 item 8) and again after the quiet-machine re-run (round 42). The hole limit was part of this gate; I later ruled that holes are reported only, never a pass or fail test (item 113, 2026-11-17). A pooled control is the route to a verdict (the idea's own note).
 
 \subsection*{Cost}
 Full run 267 s (run 3), 269 s (run 1), 270 s (run 2); quick run 15 s. Training: none in this idea. Estimate against real time: \notrecorded.

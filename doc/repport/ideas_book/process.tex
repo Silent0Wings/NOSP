@@ -29,7 +29,7 @@ Colours: blue is a written artefact, cyan is work on the CPU, orange is the meas
 the GPU, yellow is a gate decision, green is a graduated winner, red is a fail or a thrown-out
 run, grey is an idea left at rest, and purple is a decision that belongs to me.
 
-\begin{center}
+\begin{figure}[H]\centering
 \scalebox{0.9}{\begin{tikzpicture}[node distance=6mm and 5mm, every node/.style={font=\small}]
   \node[nosp/data, text width=2.8cm] (idea) {1. Idea\\ plan file, backlog entry, catalog entry};
   \node[nosp/model, right=of idea, text width=2.8cm] (plan) {2. Plan and gate\\ gate written before any result; I declare it};
@@ -60,9 +60,10 @@ run, grey is an idea left at rest, and purple is a decision that belongs to me.
   \draw[nosp/arrow] (clean) -- node[font=\scriptsize, right, fill=white, inner sep=1pt] {not clean} (park);
   \draw[nosp/arrow] (fail) -- (rest);
 \end{tikzpicture}}
-\end{center}
+\caption{Life cycle of one idea; the colours are those of the paragraph above.\label{fig:lifecycle}}
+\end{figure}
 
-\Cref{fig:idea_states} gives the states of one idea and the event that moves it on. \Cref{fig:run_seq} follows one queued run and every guard that can stop it.
+\Cref{fig:lifecycle} shows the path of one idea. \Cref{fig:idea_states} gives the states of one idea and the event that moves it on. \Cref{fig:run_seq} follows one queued run and every guard that can stop it.
 
 \begin{figure}[H]\centering
 \resizebox{\linewidth}{!}{%
@@ -177,8 +178,7 @@ Measurement only & Some ideas measure and do not pass or fail (for example the j
 that all is good''. The check is now built into \texttt{record\_\allowbreak{}verdict.py} and
 \texttt{graduate\_\allowbreak{}if\_\allowbreak{}clean.py}: they refuse a drawing idea's verdict until \texttt{pictures.py confirm}
 is written, from 11:00 UTC on 2026-11-21. Older verdicts are not changed. The failure classes in
-the catalog (\texttt{fail\_\allowbreak{}class}) were added by decision 211 to 12 ideas; 23 further proposals were
-not applied.
+the catalog (\texttt{fail\_\allowbreak{}class}) are set on 27 ideas in the catalog (the classes of decision 211).
 
 \section{The graph of the ideas}
 \label{sec:graph}
@@ -187,7 +187,7 @@ not applied.
 
 The 171 ideas form 7 families and a lineage. A variant names its parent in the first words of its
 catalog line. An idea can have more than one parent. An idea that names no earlier idea is a root.
-In \texttt{lineage.json} there are 53 roots, 139 variant links, and 99 builds-on links (an idea that
+In \texttt{lineage.json} there are 51 roots, 148 variant links, and 107 builds-on links (an idea that
 reuses an earlier idea's network or code, but is not its variant). The builds-on links are not
 drawn below.
 
@@ -653,7 +653,7 @@ Verdict word (brief) & Lineage status and meaning & Ideas \\
 \verdictWin & graduated; PASS in the record & 24 \\
 \verdictFail & FAIL: the full run ran and failed its gate & 83 \\
 PASS, not graduated & PASS in the record, not in \texttt{winning\_\allowbreak{}ideas/\allowbreak{}} (waits for me or is frozen; the figure includes idea \idearef{167}) & 30 \\
-\verdictInvalid & idea \idearef{167} only: its PASS is INVALID (decision 176), counted inside the PASS line above & 1 \\
+\verdictInvalid & idea \idearef{167} only: its PASS is INVALID (decision 176), counted inside the PASS line above & (in 30) \\
 \verdictRest / \verdictNotRun & status \texttt{not run}: never run, or at rest by me (133, 143, 161) & 13 \\
 \verdictRest & status \texttt{BLOCKED}: stopped before a verdict by a guard or a review finding (for example idea \idearef{113}: the budget guard stopped its schedule stage) & 16 \\
 \verdictRest & status \texttt{INCOMPLETE}: the flow ended before a gate decision & 5 \\
@@ -665,7 +665,7 @@ Total & & 171 \\
 
 \Cref{fig:verdict_counts} shows the same counts as bars.
 
-\begin{nospchart}[nosp base=5.2cm, point meta=x]{ideas}{Graduated,FAIL,PASS not graduated,Not run or at rest,BLOCKED,INCOMPLETE}{Ideas by verdict. Green: graduated. Red: failed the gate. Yellow: PASS that did not graduate (includes idea \idearef{167}). Cyan: ended without a gate decision.\label{fig:verdict_counts}}
+\begin{nospchart}[nosp base=5.2cm, point meta=x, xmin=0, xmax=95, enlarge x limits=false]{ideas}{Graduated,FAIL,PASS not graduated,Not run or at rest,BLOCKED,INCOMPLETE}{Ideas by verdict. Green: graduated. Red: failed the gate. Yellow: PASS that did not graduate (includes idea \idearef{167}). Cyan: ended without a gate decision.\label{fig:verdict_counts}}
   \addplot[nosp better] coordinates {(24,Graduated)};
   \addplot[nosp worse] coordinates {(83,FAIL)};
   \addplot[nosp reported] coordinates {(30,PASS not graduated)};
@@ -677,7 +677,6 @@ Total & & 171 \\
 statuses \texttt{BLOCKED} (16), \texttt{INCOMPLETE} (5) and \texttt{not run} (13). Idea \idearef{129} has a
 FAIL verdict file and is at rest by my decision 138 (d); it is counted as FAIL.
 
-\noindent Failure classes. The catalog field \texttt{fail\_\allowbreak{}class} is set on 26 ideas: idea \idearef{11},
-model 6, measurement 4, implementation 3, gate rule 1 and invalid 1 (167). The other 145 ideas have
+\noindent Failure classes. The catalog field \texttt{fail\_\allowbreak{}class} is set on 27 ideas: 14 of class idea, 5 model, 3 measurement, 3 implementation, 1 gate rule and 1 invalid (idea \idearef{167}). The other 144 ideas have
 no class. The classes are my categories of decision 211.
 

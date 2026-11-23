@@ -59,6 +59,7 @@ Gate, as recorded in \texttt{verdict.json}: for every mesh (bunny \citep{turk199
   \nospmsg{3}{4}{build at its pin, \texttt{-{}-self-check}}
   \nospguard{4}{self-check}{ERROR}
   \nospguard{3}{hardware preflight: quiet machine}{INCOMPLETE}
+  \nospmsg{3}{4}{picks: recomputed, checked against the recorded ratio}
   \nospmsg{3}{4}{time: every tree as two copies}
   \nospreply{4}{3}{rows (header checked)}
   \nospguard{3}{A/A within 0.25 \% of 1, half-width 0.5 \%}{INCOMPLETE}
@@ -74,16 +75,16 @@ Gate, as recorded in \texttt{verdict.json}: for every mesh (bunny \citep{turk199
 Mesh & Pick / SAH (CI upper) & Pick / plain (CI upper) & Idea \idearef{82} design, pick / SAH & A/A half-width (SAH) & Result \\\midrule
 bunny & 0.979 (0.981) & 0.986 (0.990) & 0.996 (1.001) & 0.171 \% & pass \\
 dragon\_res4 & 0.972 (0.975) & 0.990 (0.992) & 0.999 (1.005) & 0.145 \% & pass \\
-dragon\_res3 & 0.981 (0.983) & 0.996 (0.999) & 1.000 (1.003) & 0.277 \% & pass \\
+dragon\_res3 & 0.980 (0.983) & 0.996 (0.999) & 1.000 (1.003) & 0.277 \% & pass \\
 \bottomrule\end{tabularx}
 \end{table}
 \Cref{fig:o84-c} charts the pick against SAH under the two timing designs.
-\begin{nospchart}[nosp ratio, height=5.6cm]{pick time / SAH time at 32 rays per side (below 1 is faster)}{bunny twins,bunny idea 82 design,dragon res4 twins,dragon res4 idea 82 design,dragon res3 twins,dragon res3 idea 82 design}{84: the pick against the default SAH tree with every tree timed as two copies (green) and with idea 82's design (yellow, reported beside).\label{fig:o84-c}}
+\begin{nospchart}[nosp ratio, height=4.6cm]{pick time / SAH time at 32 rays per side (below 1 is faster)}{bunny twins,bunny idea 82 design,dragon res4 twins,dragon res4 idea 82 design,dragon res3 twins,dragon res3 idea 82 design}{84: the pick against the default SAH tree with every tree timed as two copies (green) and with idea 82's design (yellow, reported beside).\label{fig:o84-c}}
   \nospratio{bunny twins}{0.979}{nospWin}
   \nospratio{bunny idea 82 design}{0.996}{nospYellow}
   \nospratio{dragon res4 twins}{0.972}{nospWin}
   \nospratio{dragon res4 idea 82 design}{0.999}{nospYellow}
-  \nospratio{dragon res3 twins}{0.981}{nospWin}
+  \nospratio{dragon res3 twins}{0.980}{nospWin}
   \nospratio{dragon res3 idea 82 design}{1.000}{nospYellow}
 \end{nospchart}
 
@@ -96,7 +97,7 @@ dragon\_res3 & 0.981 (0.983) & 0.996 (0.999) & 1.000 (1.003) & 0.277 \% & pass \
 \end{itemize}
 
 \subsection*{Cost}
-Full run: 947 s (about 16 min), exit code 0 (hardware record). Quick run times the bunny only. Time to train: none.
+Full run: 947 s (about 16 min), exit code 0; hardware record INVALID (measured under foreign load: 10.1 \% at the end, against an 8 \% limit). Quick run times the bunny only. Time to train: none.
 
 \subsection*{Sources}
 \begin{itemize}[nosep]

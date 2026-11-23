@@ -23,7 +23,7 @@ A view is keyed by its cube cell (96 of them) and a distance band (shell 0, shel
 
 \subsection*{Visual}
 \Cref{fig:o73-2} shows the existing picture from the repository.
-\begin{figure}[H]\centering
+\begin{figure}[!htbp]\centering
 \includegraphics[width=.7\linewidth]{doc/repport/diagrams/73_direction_distance_table.png}
 \caption{Repository diagram for idea \idearef{73}.}\label{fig:o73-2}
 \end{figure}
@@ -57,7 +57,7 @@ No model is trained. The table has 288 entries (96 cube cells by 3 bands), 2304 
 \end{tikzpicture}
 \caption{Idea 73 gate: ratio below 1, CI upper below 1, and beats more than half of the panel.}\label{fig:o73-3}
 \end{figure}
-Gate (my round 15 of decisions, item 1): for every mesh, at least 8 meshes, on cap\_holdout: pooled cost / pooled default SAH cost $<$ 1, the upper end of its 95 \% bootstrap \citep{efron1993bootstrap} CI $<$ 1, and the pooled cost below more than half of the measured panel members.
+Gate (my round 15 of decisions, item 1): at least 8 of the 9 meshes must pass, each on cap\_holdout: pooled cost / pooled default SAH cost $<$ 1, the upper end of its 95 \% bootstrap \citep{efron1993bootstrap} CI $<$ 1, and the pooled cost below more than half of the measured panel members.
 
 \subsection*{Guards of a run}
 \Cref{fig:o73-seq} shows a full run in order, and every point where a guard can stop it before the gate is read.

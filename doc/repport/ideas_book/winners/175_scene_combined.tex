@@ -113,6 +113,7 @@ No model is trained here. The sun tables are idea \idearef{169}'s nine files (pi
   \nospmsg{1}{2}{full run (measured)}
   \nospguard{2}{hardware preflight: RTX 3080, quiet}{INCOMPLETE}
   \nospguard{2}{pins: inputs match their hashes}{stop}
+  \nospnote{2}{estimate: plan of every run, minutes}
   \nospmsg{2}{3}{every untimed self-check of the tool (teeth included)}
   \nospguard{3}{any self-check fails}{ERROR}
   \nospmsg{2}{3}{per run: frame mode, eight arms, shuffled rounds}
@@ -177,7 +178,8 @@ The shadow maps are exact, and the camera's list does not change the sun's list:
 \Cref{fig:w175-c5} plots one result.
 \begin{nospchart}[nosp base, height=2.6cm, width=0.74\linewidth]{\% of pixels (about)}{Sun-facing pixels self-shadowed,Shadow pixels lost to the bias}{Shadow bias check, about values.\label{fig:w175-c5}}
   \addplot[nosp neutral] coordinates {(24,Sun-facing pixels self-shadowed) (47,Shadow pixels lost to the bias)};
-\end{nospchart} The bias is the same for every arm, so it does not change which arm is faster, but the picture is not a finished renderer's.
+\end{nospchart}
+The bias is the same for every arm, so it does not change which arm is faster, but the picture is not a finished renderer's.
   \item The sun is fixed. The gate and the numbers are for one sun per seed.
   \item The shaded frame is a stand-in for a finished renderer: diffuse light and one shadow lookup.
   \item comb\_b's stored tables hide 5.2\,\% of visible pixels. comb\_a hides 0.09\,\%. Both are reported.
@@ -185,8 +187,8 @@ The shadow maps are exact, and the camera's list does not change the sun's list:
 \end{itemize}
 
 \subsection*{Cost}
-Time to run: full run of 81 runs, against a written estimate (item 219).
-\Cref{fig:w175-c6} plots the training time.
+Time to run: full run of 81 runs in 50.8 minutes, against a written estimate of 75 minutes (item 219).
+\Cref{fig:w175-c6} plots the run time against the estimate.
 \begin{nospchart}[nosp base, height=2.6cm]{minutes}{Full run,Written estimate}{Time of the full run against the written estimate.\label{fig:w175-c6}}
   \addplot[nosp neutral] coordinates {(50.8,Full run) (75,Written estimate)};
 \end{nospchart}

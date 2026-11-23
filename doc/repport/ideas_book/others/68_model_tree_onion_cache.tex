@@ -45,7 +45,7 @@ A held-out view is keyed by its direction and the log of its distance. If its fi
 \begin{figure}[H]\centering
 \begin{tikzpicture}[node distance=12mm and 18mm]
   \node[nosp/state start, text width=2.2cm] (st) {cache stored (trees by key)};
-  \node[nosp/state, right=18mm of st, text width=1.8cm] (key) {view keyed};
+  \node[nosp/state, right=27mm of st, text width=1.8cm] (key) {view keyed};
   \node[nosp/state, above right=4mm and 14mm of key, text width=3.2cm] (hit) {hit: nearest stored tree reused};
   \node[nosp/state, below right=4mm and 14mm of key, text width=3.2cm] (miss) {miss: model writes a tree};
   \node[nosp/state end, right=46mm of key, text width=2.2cm] (sc) {scored against SAH};
@@ -60,7 +60,7 @@ A held-out view is keyed by its direction and the log of its distance. If its fi
 
 \subsection*{Visual}
 \Cref{fig:o68-2} shows the picture from the repository.
-\begin{figure}[H]\centering
+\begin{figure}[!htbp]\centering
 \includegraphics[width=.7\linewidth]{doc/repport/diagrams/68_model_tree_onion_cache.png}
 \caption{Repository diagram for idea \idearef{68}.}\label{fig:o68-2}
 \end{figure}

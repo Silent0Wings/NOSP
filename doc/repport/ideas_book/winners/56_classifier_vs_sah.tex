@@ -76,7 +76,7 @@ For each view, the classifier gives one score to each candidate root cell. The t
 
 \subsection*{Visual}
 \Cref{fig:w56-2} is the picture from the repository.
-\begin{figure}[H]\centering
+\begin{figure}[!htbp]\centering
 \includegraphics[width=.8\linewidth]{doc/repport/diagrams/mechanism_56_classifier_vs_sah.png}
 \caption{Repository picture: the mechanism of idea \idearef{56}.}\label{fig:w56-2}
 \end{figure}
@@ -198,10 +198,15 @@ In plain terms: the classifier beats SAH by a small margin, and the best fixed p
 
 \subsection*{Cost}
 \Cref{fig:w56-p1} shows where the run time went.
-\nosppie{Where the 340 s of the full run went (recorded stage times, seconds).\label{fig:w56-p1}}{249.6/new dataset, 44.8/training six models, 40.6/scoring, 4.5/parity}
+\begin{nospchart}[nosp base, xmin=0, xmax=300, height=3.6cm]{recorded stage times (seconds)}{new dataset,training six models,scoring,parity}{Where the 340 s of the full run went (recorded stage times, seconds).\label{fig:w56-p1}}
+  \addplot[nosp neutral] coordinates {(249.6,new dataset)};
+  \addplot[nosp neutral] coordinates {(44.8,training six models)};
+  \addplot[nosp neutral] coordinates {(40.6,scoring)};
+  \addplot[nosp neutral] coordinates {(4.5,parity)};
+\end{nospchart}
 \begin{itemize}[nosep]
-  \item Full run: about 340 seconds in total (stage split in the pie).
-  \item Training: six classifiers on the recorded machine (AMD Ryzen 9 5900HS laptop); the time is in the pie above.
+  \item Full run: about 340 seconds in total (stage split in the chart).
+  \item Training: six classifiers on the recorded machine (AMD Ryzen 9 5900HS laptop); the time is in the chart above.
   \item No estimate against real time is recorded for the classifier in the runtime path.
 \end{itemize}
 

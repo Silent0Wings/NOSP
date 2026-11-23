@@ -64,7 +64,7 @@ A held-out view is keyed by its direction and log distance. If its five nearest 
   {Stored views of one mesh in direction and log distance, as an example: the onion vote against the k-means cluster. Illustration, not a measured view.\label{fig:o70-sbs}}
 \subsection*{Visual}
 \Cref{fig:o70-2} is the picture kept in the repository.
-\begin{figure}[H]\centering
+\begin{figure}[!htbp]\centering
 \includegraphics[width=.7\linewidth]{doc/repport/diagrams/70_onion_kmeans_fallback.png}
 \caption{Repository diagram for idea \idearef{70}.}\label{fig:o70-2}
 \end{figure}
@@ -129,7 +129,7 @@ dragon\_res3 & 0.98753 (pass) & 0.98478 & 0.98846 & 0.98529 & 0.98042 & 0.154 \\
 \subsection*{Limits and disclaimer}
 \textbf{Verdict: FAIL 2/3.} Bunny missed the 0.99 limit: its worst seed is 1.00054, about 1 \% over the limit. Both dragons pass. Reasons from the record:
 \begin{itemize}[nosep]
-  \item On bunny and dragon\_res3 the onion alone is cheaper than the combo on unseen directions. K-means alone is the weakest part on every mesh.
+  \item On all three meshes the onion alone is cheaper than the combo on unseen directions. K-means alone is the weakest of the onion, combo and k-means arms on every mesh.
   \item The hit rate is about 15 \%, so most views use the k-means table.
   \item I saw interleaved numbers before the gate; cap\_holdout was never looked at before it, and it decides (round 11, item 6).
   \item One stored tree per plane is needed; the memory and the switching cost are not counted. Costs are counted, not timed.

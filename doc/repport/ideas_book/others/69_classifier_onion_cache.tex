@@ -23,7 +23,7 @@ Each held-out view finds its five nearest stored views. If all five picked the s
 \Cref{fig:o69-arch} shows what is built once and what runs per view. \Cref{fig:o69-state} gives the states of a held-out view.
 \begin{figure}[H]\centering
 \begin{tikzpicture}
-  \node[nosp/data, text width=2.0cm] (d) at (0.00,0.00) {views: 1000 directions, 6 distances};
+  \node[nosp/data, text width=2.0cm] (d) at (0.00,0.00) {views: 1000 (bunny 1080) directions, 6 distances};
   \node[nosp/model, text width=2.0cm] (tr) at (3.10,0.00) {train classifier, 60 epochs, 3 seeds};
   \node[nosp/model, text width=2.0cm] (pk) at (6.20,0.00) {pick per training view};
   \node[nosp/data, text width=2.0cm] (ca) at (9.30,0.00) {cache by pose, d\_max fitted on the inner cap};
@@ -61,7 +61,7 @@ Each held-out view finds its five nearest stored views. If all five picked the s
 \end{figure}
 \subsection*{Visual}
 \Cref{fig:o69-2} shows the picture from the repository.
-\begin{figure}[H]\centering
+\begin{figure}[!htbp]\centering
 \includegraphics[width=.7\linewidth]{doc/repport/diagrams/69_classifier_onion_cache.png}
 \caption{Repository diagram for idea \protect\idearef{69}.}\label{fig:o69-2}
 \end{figure}
@@ -71,7 +71,7 @@ The model is idea \idearef{51}'s classifier with idea \idearef{56}'s settings: o
 \Cref{fig:o69-3} sketches the model path.
 \begin{figure}[H]\centering
 \begin{tikzpicture}[node distance=6mm and 9mm]
-  \node[nosp/data] (d) {views: 1000 directions,\\6 distances};
+  \node[nosp/data] (d) {views: 1000 (bunny 1080)\\directions, 6 distances};
   \node[nosp/model, right=of d] (tr) {train classifier\\60 epochs, 3 seeds};
   \node[nosp/model, right=of tr] (pk) {pick per training view};
   \node[nosp/cpu, right=of pk] (ca) {cache by pose};

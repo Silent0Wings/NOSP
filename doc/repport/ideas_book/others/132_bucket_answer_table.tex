@@ -1,4 +1,4 @@
-\ideaheader{132\string_bucket\string_answer\string_table}{Idea 132: Bucket answer table}{\verdictFail}{gradient}{table}{CPU}{speed}{One stored answer per direction and distance band, read with no network at frame time.}
+\ideaheader{132\string_bucket\string_answer\string_table}{Idea 132: Bucket answer table}{\textcolor{nospRest}{\textbf{INCOMPLETE}}}{gradient}{table}{CPU}{speed}{One stored answer per direction and distance band, read with no network at frame time.}
 
 \subsection*{Mechanism}
 Each direction and distance band stores one answer chosen on training views from the network of idea \idearef{56}, \idearef{100} or 106; at frame time a lookup returns it and no network runs.
@@ -78,7 +78,7 @@ Gate as recorded: the bucket arm task metric is within 0.5 \% of the every-frame
 Arm & Meshes & Training & Inference & Result \\
 \midrule
 Idea \idearef{56} (bunny \citep{turk1994zippered}, traversal ratio) & bunny & \notrecorded & lookup & 0.09 \% worse than the network (CI upper 0.17 \%); passes with the A/A check set aside \\
-Idea \idearef{106} (light lists) & 9 meshes & \notrecorded & lookup & worst 1.2 \% slower (T500k\_2); 6 of 9 meshes over the limit; fails \\
+Idea \idearef{106} (light lists) & 9 meshes & \notrecorded & lookup & worst 1.2 \% slower (T500k\_2), CI upper 1.8 \%; 6 of 9 meshes over the limit; fails \\
 Idea \idearef{100} (node masks) & 9 meshes & \notrecorded & lookup & worst 2.1 \% slower (T500k\_1), CI upper 2.6 \%; all 9 meshes over; fails \\
 Decision cost & all & none & lookup & about 55 ns per frame against 147 us for the network (item 86) \\
 \bottomrule
@@ -92,9 +92,18 @@ Decision cost & all & none & lookup & about 55 ns per frame against 147 us for t
 \end{nospchart}
 
 \subsection*{Limits and disclaimer}
+The full run gave INCOMPLETE: the A/A check of the network CPU time spread between 33 \% and 56 \%, and 32 of 57 units missed it (items 85, 86). \Cref{fig:o132-rv1} separates the recorded verdict from the audit's reading.
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=4mm and 4mm]
+  \node[nosp/data, text width=3cm] (a1) {A/A check of the network CPU time: 32 of 57 units missed};
+  \node[nosp/fail, text width=3cm, right=of a1] (a2) {recorded verdict: INCOMPLETE};
+  \node[nosp/model, text width=3cm, right=of a2] (a3) {audit sets the A/A check aside: FAIL 1/3 (a reading, not a verdict)};
+  \node[nosp/box, text width=3cm, right=of a3] (a4) {DROP, no re-run};
+  \draw[nosp/arrow] (a1) -- (a2); \draw[nosp/arrow] (a2) -- (a3); \draw[nosp/arrow] (a3) -- (a4);
+\end{tikzpicture}
+\caption{132: the recorded verdict and the audit reading, which differ; the idea was dropped with no re-run.\label{fig:o132-rv1}}
+\end{figure}
 \begin{itemize}[nosep]
-  \item The full run gave INCOMPLETE. The A/A check of the network CPU time spread between 33 \% and 56 \%, and 32 of 57 units missed it (items 85, 86). The catalog fail class is measurement.
-  \item The audit (item 86) set the A/A check aside and read FAIL 1/3. The idea was dropped with no re-run.
   \item Why it lost: a bucket keeps a group if any of its training views keeps it, so the mask draws more than the per-view mask (item 86).
   \item My goal (a network-optimised strip compared with live occlusion culling) was never tested by this idea. It became idea \idearef{145}, which is a winner (item 88).
 \end{itemize}
@@ -104,7 +113,8 @@ An earlier full run ended after 3531 s on battery power (item 82). The later ful
 
 \subsection*{Sources}
 \begin{itemize}[nosep]
-  \src{doc/ideas/catalog.json}{idea 132 entry: fail class measurement, gate note}
+  \src{doc/ideas/catalog.json}{idea 132 entry: fail class implementation, gate note}
+  \src{doc/ideas/RUNBOOK.md}{section 132: verdict INCOMPLETE (lineage, full run)}
   \src{.ignore/owner_decisions.md}{items 39, 82, 85, 86, 88}
   \src{playground/132_bucket_answer_table/README.md}{idea card}
 \end{itemize}

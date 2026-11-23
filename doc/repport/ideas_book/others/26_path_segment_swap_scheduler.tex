@@ -31,13 +31,13 @@ Five trees of one mesh are built along a user's camera path and kept on disk; on
   \draw[nosp/trans] (l) to node[above] {load time paid} (a);
   \draw[nosp/trans, bend left=40] (a) to node[below] {another tree swapped in} (d);
 \end{tikzpicture}
-\caption{26 states of a tree (from the chapter's text): only one tree is active at a time, and each swap pays a measured load time.}\label{fig:o26-st}
+\caption{26 states of a tree: only one tree is active at a time, and each swap pays a measured load time.}\label{fig:o26-st}
 \end{figure}
 
 \subsection*{Visual}
 \Cref{fig:o26-2} shows the picture from the repository.
-\begin{figure}[H]\centering
-\includegraphics[width=.42\linewidth]{doc/repport/diagrams/26_path_segment_swap_scheduler.png}
+\begin{figure}[!htbp]\centering
+\includegraphics[width=\linewidth,height=.42\textheight,keepaspectratio]{doc/repport/diagrams/26_path_segment_swap_scheduler.png}
 \caption{Picture from the repository: idea \idearef{26} (path segment swap scheduler).}\label{fig:o26-2}
 \end{figure}
 

@@ -8,7 +8,7 @@ A tree over the groups holds several versions of each part. For each view a netw
   \node[nosp/data, text width=2.5cm] (n0) {camera position};
   \node[nosp/cpu, text width=2.5cm, right=of n0] (n1) {network: level per node (CPU)};
   \node[nosp/data, text width=2.5cm, right=of n1] (n2) {chosen levels};
-  \node[nosp/gpu, text width=2.5cm, right=of n2] (n3) {draw chosen levels};
+  \node[nosp/gpu, text width=2.5cm, right=of n2] (n3) {draw the levels};
   \node[nosp/pass, text width=2.5cm, right=of n3] (n4) {frame};
   \draw[nosp/arrow] (n0) -- (n1);
   \draw[nosp/arrow] (n1) -- (n2);
@@ -78,7 +78,7 @@ One MLP per mesh: five inputs, three hidden layers of 256, nodes times three log
 \end{figure}
 
 \subsection*{Test gate}
-Gate, as recorded: the learned levels against the fitted distance rule on held-out far cap views, GPU draw time, each tier must pass with CI upper below 1 (fails 0 of 3 tiers).
+Gate, as recorded: the learned levels against the fitted distance rule on held-out far cap views, GPU draw time, each tier must pass with CI upper below 1 (0 of 3 tiers pass).
 \Cref{fig:o102-4} shows the test gate.
 \begin{figure}[H]\centering
 \begin{tikzpicture}[node distance=5mm and 6mm]
@@ -86,7 +86,7 @@ Gate, as recorded: the learned levels against the fitted distance rule on held-o
   \node[nosp/model, text width=3.3cm, right=of arms] (runs) {9 merged meshes; far cap views; worst of 3 seeds};
   \node[nosp/gate, text width=2.8cm, right=of runs] (crit) {median and CI upper below 1};
   \node[nosp/pass, text width=2.4cm, below right=of crit] (pass) {PASS: 3 of 3 tiers};
-  \node[nosp/fail, text width=2.4cm, above right=of crit] (fail) {FAIL: 0 of 3 tiers};
+  \node[nosp/fail, text width=2.4cm, above right=of crit] (fail) {FAIL: 0 of 3 tiers pass};
   \draw[nosp/arrow] (arms) -- (runs);
   \draw[nosp/arrow] (runs) -- (crit);
   \draw[nosp/arrow] (crit) -- (pass);
@@ -106,12 +106,13 @@ Gate, as recorded: the learned levels against the fitted distance rule on held-o
   \nospmsg{3}{4}{levels: timed ONNX inference, cover walk}
   \nospmsg{3}{5}{tool at its pin, \texttt{-{}-self-check}}
   \nospguard{3}{self-check}{ERROR}
+  \nospnote{3}{labels; distance rule fitted on training views}
   \nospguard{3}{hardware preflight: RTX 3080, quiet}{INCOMPLETE}
   \nospmsg{3}{5}{draw: \texttt{-{}-draws 512}, distance and learned arms}
   \nospreply{5}{3}{rows, PSNR per view}
   \nospguard{3}{40 dB floor; pooled A/A control within its band}{INCOMPLETE}
   \nospmsg{3}{6}{per tier: median and CI upper of learned / distance rule}
-  \nospnote{3}{FAIL 0 of 3 tiers (run 5 VALID; runs 1 to 4 INVALID hardware)}
+  \nospnote{3}{FAIL: 0 of 3 tiers pass (run 5 VALID; runs 1 to 4 INVALID hardware)}
 \end{nospseq}
 
 \subsection*{Results against the baselines}

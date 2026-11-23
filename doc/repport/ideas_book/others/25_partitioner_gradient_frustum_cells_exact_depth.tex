@@ -35,8 +35,8 @@ The same tile-and-slice layout as idea \idearef{12}. The only change: the depth 
   {One view of a mesh along the view axis, as an example: slices fitted to the bounding sphere against slices fitted to the mesh. Illustration, not a measured view.\label{fig:o25-sbs}}
 \subsection*{Visual}
 \Cref{fig:o25-2} is the picture kept in the repository.
-\begin{figure}[H]\centering
-\includegraphics[width=.42\linewidth]{doc/repport/diagrams/25_partitioner_gradient_frustum_cells_exact_depth.png}
+\begin{figure}[!htbp]\centering
+\includegraphics[width=\linewidth,height=.42\textheight,keepaspectratio]{doc/repport/diagrams/25_partitioner_gradient_frustum_cells_exact_depth.png}
 \caption{Picture from the repository: idea \idearef{25} (frustum cells, exact depth).}\label{fig:o25-2}
 \end{figure}
 
@@ -44,12 +44,12 @@ The same tile-and-slice layout as idea \idearef{12}. The only change: the depth 
 No model is trained. The output is a measured tournament table.
 
 \subsection*{Test gate}
-Idea \idearef{12}'s gate, declared before idea \idearef{12}'s first full run: at least one configuration and workload must reach a pooled net oracle gain of 1 \%, against a whole-view baseline on the same poses and bucket.
+Idea \idearef{12}'s gate, declared before idea \idearef{12}'s first full run: at least one configuration and workload must reach a net oracle gain of 1 \% on at least one depth level (best level, not pooled), against a whole-view baseline on the same poses and bucket.
 \Cref{fig:o25-3} shows the gate.
 \begin{figure}[H]\centering
 \begin{tikzpicture}[node distance=5mm and 7mm]
   \node[nosp/data] (a) {12 settings x 2 workloads};
-  \node[nosp/cpu, right=of a] (b) {pooled net gain};
+  \node[nosp/cpu, right=of a] (b) {best level net gain};
   \node[nosp/box, right=of b] (c) {one $\geq$ 1 \%};
   \node[nosp/fail, right=of c] (d) {FAIL 0 of 24};
   \draw[nosp/arrow] (a) -- (b); \draw[nosp/arrow] (b) -- (c); \draw[nosp/arrow] (c) -- (d);
@@ -93,7 +93,7 @@ Best setting, frustum culling & bunny, 24 rows & none & none & pooled $-78.55$ \
 Exact depth slices change the numbers only a little, and in both directions. Before the run, the mesh was measured to fill a median 72 \% of the bounding-sphere depth range (minimum 50 \%), so part of each depth range held no mesh; removing that space moved the best pooled result only slightly. The result is still a loss against the whole-view baseline.
 
 \subsection*{Cost}
-Collection: about 1 hour wall time on 12 threads (sum of 3388 s over the 12 settings), as the README states. Training: none.
+Collection: about 1 hour wall time on 12 threads (sum of 3388 s over the 12 configurations and the baseline), as the README states. Training: none.
 
 \subsection*{Sources}
 \begin{itemize}[nosep]
