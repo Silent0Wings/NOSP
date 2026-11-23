@@ -63,6 +63,41 @@ The graphics chip must support OpenGL 4.3 (my laptop uses the RTX 3080, with the
 \nospcard{\texttt{-{}-debug-view}}{Direct mode: start with the debug view on.}
 \end{nospcards}
 
+\subsection*{Interactive mode}
+
+The Interactive tab lets me train a winner on my own mesh and use that model in the app; each training is a session kept on disk (\path{src/ui/GuiInteractive.cpp}). \Cref{fig:app_inter} shows the two ways in.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[node distance=5mm]
+  \tikzset{bx/.style={text width=2.0cm, align=center, font=\scriptsize, minimum height=11mm}}
+  \node[nosp/data, bx] (a) {Interactive tab};
+  \node[nosp/data, bx, right=of a] (b) {New session};
+  \node[nosp/data, bx, right=of b] (c) {Pick a mesh: shipped, or my OBJ file};
+  \node[nosp/data, bx, right=of c] (d) {Pick an idea};
+  \node[nosp/gpu, bx, right=of d] (e) {Training on the GPU (progress, Cancel)};
+  \node[nosp/model, bx, below=8mm of e] (f) {The session opens in the app};
+  \node[nosp/data, bx, below=8mm of b] (g) {Load session};
+  \node[nosp/data, bx, right=of g] (h) {Pick a saved session};
+  \draw[nosp/arrow] (a) -- (b); \draw[nosp/arrow] (b) -- (c); \draw[nosp/arrow] (c) -- (d);
+  \draw[nosp/arrow] (d) -- (e); \draw[nosp/arrow] (e) -- (f);
+  \draw[nosp/arrow] (a) |- (g); \draw[nosp/arrow] (g) -- (h); \draw[nosp/arrow] (h) -- (f);
+\end{tikzpicture}
+\caption{Schematic: the two ways into a session.}
+\label{fig:app_inter}
+\end{figure}
+
+\begin{nospcards}[3]{Interactive mode}{nospData}{\path{src/ui/GuiInteractive.cpp}; \path{src/ui/FileDialogWin.cpp}; \path{src/features/DataRoot.cpp}; \path{tools/sessions/train_session.py}; \path{tests/test_sessions.py}}
+\nospcard{Ideas offered}{09, 59, 47, 61, 56 and 75, the ones that train on any single mesh. The others are greyed, each with its reason (for example ``Needs the scene''). 149 is the next one.}
+\nospcard{Session folder}{\path{sessions/<stamp>_<idea>_<mesh>/} with \texttt{session.json}, \texttt{mesh.obj}, \texttt{progress.json}, \texttt{log.txt} and the model. It is kept out of git.}
+\nospcard{GPU only}{Training runs on the GPU; the runner has no CPU fallback and fails without CUDA.}
+\nospcard{Time}{Seconds to minutes depending on the mesh.}
+\nospcard{Without the app}{\texttt{tools/training/.venv/Scripts/python.exe -I tools/sessions/train\_session.py -{}-idea 09 -{}-mesh my.obj}, with optional \texttt{-{}-out}, \texttt{-{}-seeds} and \texttt{-{}-quick}.}
+\nospcard{Cancel}{The app stops the runner and its tools; the session is marked cancelled and cannot be opened.}
+\end{nospcards}
+
+I treat a session's live numbers like the rest of the app: they are an example, not a measurement.
+
 \subsection*{How the app is built}
 
 The app has four layers. Each layer calls the one below it (\cref{fig:app_layers}).
