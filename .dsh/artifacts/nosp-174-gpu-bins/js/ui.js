@@ -174,7 +174,7 @@ export function renderDetails(root) {
     'Frame time is all the work of one frame, every cost inside it: the per-frame upload, the compute pass, the barrier, ' +
     'the draws and the host decision. Each size is measured on the walk-through mix (four paths). The gate: at 10, 40 ' +
     'and 160 objects the GPU-bins arm must be below frustum culling and below drawing everything, median and 95 % ' +
-    'careful end, worst of three seeds. Result: PASS 3 of 3 (idea 174, full run, 2026-11-20). The owner graduated it as a ' +
+    'careful end, worst of three seeds. Result: PASS 3 of 3 (idea 174, full run, 2026-11-20). I graduated it as a ' +
     'conditional win (item 204): it pays only in large scenes.'))
 
   root.appendChild(el('h4', {}, 'The gate: GPU bins against frustum culling and drawing everything'))
@@ -271,7 +271,7 @@ export function renderDetails(root) {
   dl.appendChild(el('dd', {}, SRC_GRAD))
   dl.appendChild(el('dt', {}, 'Idea 173: the measured upper limit'))
   dl.appendChild(el('dd', {}, SRC_173))
-  dl.appendChild(el('dt', {}, 'Owner decisions'))
+  dl.appendChild(el('dt', {}, 'My decisions'))
   dl.appendChild(el('dd', {}, SRC_OWNER))
   root.appendChild(dl)
 }

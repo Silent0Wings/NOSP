@@ -441,11 +441,11 @@ export const CAVEATS = [
   'One isolated view of one resident mesh with hot caches; not a game frame.',
   'The live cullers use box queries on idea 79’s groups. An engine with Hi-Z or a GPU-driven culling pass may be faster than both; that was not measured.',
   'The whole mesh with back-face culling only is also about 99 % faster than the live cullers. The harder comparison is table against whole mesh: 15.5 to 28.6 % faster.',
-  'The table can remove a visible group (a hole): 0 to 1.3 groups per view. Reported, never gated; accepted by the owner.',
+  'The table can remove a visible group (a hole): 0 to 1.3 groups per view. Reported, never gated; accepted by me.',
   'The table answers come from idea 132’s training views; the held-out views are unseen directions served by the nearest bucket.',
   'The lookup time is a recorded value added per frame, not re-timed in this run.',
   'One laptop and one GPU model (RTX 3080 Laptop). Far views only.',
-  'Integrity mark of the idea: BROKEN, overridden by the owner at graduation (GRADUATED.md).',
+  'Integrity mark of the idea: BROKEN, overridden by me at graduation (GRADUATED.md).',
   'This page does no timing. The browser draw only displays the recorded masks.'
 ]
 

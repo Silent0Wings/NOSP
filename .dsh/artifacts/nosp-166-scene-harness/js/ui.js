@@ -160,7 +160,7 @@ export function renderDetails(root) {
   dl.appendChild(el('dd', {}, SRC_SUMMARY))
   dl.appendChild(el('dt', {}, 'Method and camera path sets'))
   dl.appendChild(el('dd', {}, SRC_README))
-  dl.appendChild(el('dt', {}, 'Owner decisions: the run, the pyramid, the checks'))
+  dl.appendChild(el('dt', {}, 'My decisions: the run, the pyramid, the checks'))
   dl.appendChild(el('dd', {}, SRC_DECISIONS))
   root.appendChild(dl)
 }

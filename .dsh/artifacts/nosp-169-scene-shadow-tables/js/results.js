@@ -119,7 +119,7 @@ export function renderDetails(root) {
     el(
       'p',
       'details-lead',
-      'Declared by the owner: with a fixed sun, the table must beat both drawing all casters and the tuned frustum test at 10, 40 and 160 objects, for the worst of three suns. The full run passed 3 of 3. The control (the same arm timed twice) differed by at most 0.18 %, limit 0.25 %.'
+      'Declared by me: with a fixed sun, the table must beat both drawing all casters and the tuned frustum test at 10, 40 and 160 objects, for the worst of three suns. The full run passed 3 of 3. The control (the same arm timed twice) differed by at most 0.18 %, limit 0.25 %.'
     )
   )
 

@@ -96,7 +96,7 @@ export function createGuide(handlers) {
     protoBox.appendChild(b)
   }
 
-  $('statusText').textContent = 'Graduated by the owner’s decision. The hardware record is invalid (see Details).'
+  $('statusText').textContent = 'I graduated it. The hardware record is invalid (see Details).'
   fillDetails($('detailsBody'))
 
   return {

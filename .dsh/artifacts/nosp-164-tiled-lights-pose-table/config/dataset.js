@@ -1,5 +1,5 @@
 // Numbers of the recorded run of idea 164 (full run 2026-11-19, PASS 3 of 3, pass unearned). Shown as % faster,
-// rounded to one decimal, as the owner asked. Sources (winning_ideas/164_tiled_lights_wide_pose_table/):
+// rounded to one decimal, as I asked. Sources (winning_ideas/164_tiled_lights_wide_pose_table/):
 //   GRADUATION.md line 4   verdict PASS 3/3, full run finished 2026-11-19
 //   GRADUATION.md line 7   the % values, the 3.6 to 3.8 times, served shares, zero missed pairs, table MiB,
 //                          the A/A control, the reported arms, the 9 meshes, 108 views, 3 seeds, 128 lights
@@ -8,7 +8,7 @@
 // "Derived" values are 100 % minus a recorded ratio; they are labelled on the page.
 
 export const STATUS =
-  'Status: PASS 3 of 3 in the full run of 2026-11-19, recorded as unearned (see below). Graduated by the owner\'s decision of 2026-11-19.'
+  'Status: PASS 3 of 3 in the full run of 2026-11-19, recorded as unearned (see below). Graduated by my decision of 2026-11-19.'
 
 export const RUN = {
   // catalog.json entry 164, gate_note: median_ratio_vs_binned, ci_upper_vs_binned, median_ratio_vs_plain,

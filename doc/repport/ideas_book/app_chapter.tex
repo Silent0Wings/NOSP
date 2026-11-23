@@ -120,7 +120,7 @@ The running scene has three views (\cref{fig:app_views}). The panel gives, in pl
 
 \subsection*{The 17 entries}
 
-\Cref{tab:app_entries} lists every entry in menu order. ``Same answers'' is the check against the winner's own program. ``Live'' is the app's number, averaged in the running scene. It is illustrative (item 240). ``Record'' is the result in the decisions file, the same figure the panel quotes.
+The cards below give the 17 entries in menu order, one group per tab. ``Same answers'' is the check against the winner's own program. ``Live'' is the app's number, averaged in the running scene. It is illustrative (item 240). ``Record'' is the result in the decisions file, the same figure the panel quotes.
 
 \Cref{fig:appchapter-c1,fig:appchapter-c2,fig:appchapter-c3} give the single-value comparisons: the live number (cyan) is mostly higher than the record, and at T100k it is slower than the whole mesh. Ranges, the counted-work row of 14, and rows with no live time are only in the table.
 
@@ -143,40 +143,36 @@ The running scene has three views (\cref{fig:app_views}). The panel gives, in pl
   \nospratio{157 live}{0.991}{nospCyan}
 \end{nospchart}
 
-{\footnotesize\setlength{\tabcolsep}{4pt}
-\begin{longtable}{@{}>{\raggedright\arraybackslash}p{1.9cm}>{\raggedright\arraybackslash}p{2.1cm}>{\raggedright\arraybackslash}p{3.0cm}>{\raggedright\arraybackslash}p{2.7cm}>{\raggedright\arraybackslash}p{2.9cm}>{\raggedright\arraybackslash}p{2.4cm}@{}}
-\caption{The 17 entries of the app: what each shows, the same-answers check, the live number against the record, and the open notes.\label{tab:app_entries}} \\
-\toprule
-Tab & Entry & What it shows & Same answers (check) & Live, illustrative, vs record & Open note \\
-\midrule
-\endfirsthead
-\toprule
-Tab & Entry & What it shows & Same answers (check) & Live, illustrative, vs record & Open note \\
-\midrule
-\endhead
-\midrule
-\multicolumn{6}{r}{\textit{continued on the next page}} \\
-\endfoot
-\bottomrule
-\endlastfoot
-Hidden parts & plain & The baseline: per-object frustum culling; every group of a visible object is drawn. & Not applicable: the reference. & Not applicable. & None. \\
-Hidden parts & 168 stored tables & Each object looks up a prebuilt row by the camera's direction and distance. & 972 table checks, none differ; 4 frames against the winner's logic. & 29\,\% faster than plain at 160 objects; record 18\,\%. & None. \\
-Hidden parts & 171 visibility caches & Each object keeps the parts it drew from a few recent camera positions. & 300 frames; every value equal to the winner's own program. & 67\,\% faster than plain at 160 objects; record 35\,\%. & GPU wait bug, fixed (see Lessons). \\
-Hidden parts & 174 stored table and GPU bins & The stored table, then the bin test of every kept object in one GPU pass. & 4 frames; a CPU copy of the GPU bin rule against the winner's host test. & 39\,\% faster (one frame); record 24\,\% at 160 objects. & The GPU result is not read back, so the check covers the CPU copy only. Pays only in large scenes. \\
-Hidden parts & 145 + 147 one-mesh stored table & Within one mesh, a table tells which groups to draw for the camera's position. & 0 of 972 views differ, after a fix to the distance-band key. & 23 to 43\,\% faster than the whole mesh; record 15.5 to 28.6\,\%. & Holes: a few visible groups are removed by the table. I accepted it. \\
-Hidden parts & 149 + 160 + 165 GPU visibility cache, one mesh & A cache of visible parts for one mesh, filled on the GPU when the camera moves. & 0 of 158,112 parts differ. & 22\,\% and 44\,\% faster at T250k and T500k; 13\,\% slower at T100k. Record: 36.5, 37.2 and 51.8\,\% faster at T100k, T250k and T500k. & Open at T100k: a fixed cost per frame (the app draws the whole mesh in 39\,\textmu s; the winner in 12\,\textmu s). Not chased. \\
-Hidden parts & 125 occlusion cache with a cheap miss & A cache of the parts found hidden, with a cheap test on a miss. & 1,920 frames. The test is weak: this tier barely prunes. & Not recorded in the decisions file. Record: 13 to 25\,\% faster than the whole mesh, counting the CPU work. & Unearned: a constant mask is faster still. \\
-Shadows & 169 sun shadow table & Each object looks up its row for the sun's direction; only casting groups go into the shadow map \citep{williams1978casting}. & All objects at 10, 40 and 160 objects; 0 differ (independent reference). & Shadow pass 22 to 28\,\% faster than drawing all casters; record 27 to 29\,\%. & Fixed sun only. \\
-Shadows & 146 + 162 shadow-caster table, one light & A table of casting parts for one light, per pose. & 0 of 9 $\times$ 128 poses differ; 4 arms checked. & 17 to 20\,\% faster than the tuned test; record 32.7 to 46.3\,\% (162). & None noted. \\
-Whole frame & 175 combined & The sun pass of 169 and the camera pass of 171, shaded with the shadow map. & 301 frames: the casters match 169; the parts match 171. & 43\,\% faster than the plain shaded frame; record 30\,\%. & Shadow bias is not tuned. \\
-Lights & 164 tiled lights, wide pose table & Which lights touch each screen tile \citep{harada2012forward}, from a table built at load. & 108 views match. & 71\,\% faster on the CPU than the binned build; record 42 to 44\,\%. & The table takes 32 s to build at load. Its lists hold 4.6 to 4.8 times the exact pairs (359 to 379 \% more), so the gain is unearned. \\
-Ray tracing & 09 + 59 recursive node-wise split predictor & A learned tree picks each split. & 60 views match. & Counted cost 0.938; record 0.932 to 0.939. Counted, not timed. & Its inference missed the 200\,\textmu s budget. \\
-Ray tracing & 47 + 61 hybrid global-local split & A split that mixes a global and a local choice. & The SAH baseline matches. The chosen tree does not: 60 of 60 views differ slightly. & Pooled counted ratio over 60 views: the app 1.0053, the winner \idearef{1}.0111 (47's GRADUATION.md); record: about 1\,\% more than SAH. & \textbf{Open.} The tree differs from the winner's. Not chased. \\
-Ray tracing & 56 + 62 split classifier against SAH & A learned split classifier, checked against the best standard split (SAH \citep{goldsmith1987automatic,macdonald1990heuristics}). & 972 picks $\times$ 3 seeds match. & Counted cost 0.99459; record 0.9946. Counted, not timed. & Blending was left off, which broke the GUI font; fixed. \\
-Ray tracing & 75 + 81 root split over the BVH & A learned choice at the root of a BVH (a tree of boxes). & 216 of 216 picks match. & Counted cost 0.974 (bunny); record 0.9743. Counted, not timed. & The timed walk left out the nearest-neighbour lookup and 153 prebuilt trees. \\
-Ray tracing & 157 grid classifier, offset bins & A grid of bins that decides the split for each view. & 600 of 600 path views match. & Counted cost 0.9910; record 0.9\,\% below SAH. Counted, not timed. & Decide time is 6 to 9\,\textmu s in the app; 1.3 to 1.5\,\textmu s in its own harness. \\
-Structure choice & 14 per-view structure choice & Each view traces its ray grid through every structure and keeps the cheapest. & 600 of 600 path views match; 4,200 costs match. & Counted work 5.76\,\% less than tinybvh alone; record 5.69\,\% (in-sample). & Decide takes 97 to 300 ms a frame in the app (seven counted structures). \\
-\end{longtable}}
+\phantomsection\label{sec:app-entries}
+\begin{nospcards}[3]{Hidden parts}{nospData}{}
+\nospcard{plain}{\nospfield{Shows}{The baseline: per-object frustum culling; every group of a visible object is drawn.}\nospfield{Check}{Not applicable: the reference.}\nospfield{Live (example) vs record}{Not applicable.}}
+\nospcard{168 stored tables}{\nospfield{Shows}{Each object looks up a prebuilt row by the camera's direction and distance.}\nospfield{Check}{972 table checks, none differ; 4 frames against the winner's logic.}\nospfield{Live (example) vs record}{29\,\% faster than plain at 160 objects; record 18\,\%.}}
+\nospcard{171 visibility caches}{\nospfield{Shows}{Each object keeps the parts it drew from a few recent camera positions.}\nospfield{Check}{300 frames; every value equal to the winner's own program.}\nospfield{Live (example) vs record}{67\,\% faster than plain at 160 objects; record 35\,\%.}\nospfield{Note}{GPU wait bug, fixed (see Lessons).}}
+\nospcard{174 stored table and GPU bins}{\nospfield{Shows}{The stored table, then the bin test of every kept object in one GPU pass.}\nospfield{Check}{4 frames; a CPU copy of the GPU bin rule against the winner's host test.}\nospfield{Live (example) vs record}{39\,\% faster (one frame); record 24\,\% at 160 objects.}\nospfield{Note}{The GPU result is not read back, so the check covers the CPU copy only. Pays only in large scenes.}}
+\nospcard{145 + 147 one-mesh stored table}{\nospfield{Shows}{Within one mesh, a table tells which groups to draw for the camera's position.}\nospfield{Check}{0 of 972 views differ, after a fix to the distance-band key.}\nospfield{Live (example) vs record}{23 to 43\,\% faster than the whole mesh; record 15.5 to 28.6\,\%.}\nospfield{Note}{Holes: a few visible groups are removed by the table. I accepted it.}}
+\nospcard{149 + 160 + 165 GPU visibility cache, one mesh}{\nospfield{Shows}{A cache of visible parts for one mesh, filled on the GPU when the camera moves.}\nospfield{Check}{0 of 158,112 parts differ.}\nospfield{Live (example) vs record}{22\,\% and 44\,\% faster at T250k and T500k; 13\,\% slower at T100k. Record: 36.5, 37.2 and 51.8\,\% faster at T100k, T250k and T500k.}\nospfield{Note}{Open at T100k: a fixed cost per frame (the app draws the whole mesh in 39\,\textmu s; the winner in 12\,\textmu s). Not chased.}}
+\nospcard{125 occlusion cache with a cheap miss}{\nospfield{Shows}{A cache of the parts found hidden, with a cheap test on a miss.}\nospfield{Check}{1,920 frames. The test is weak: this tier barely prunes.}\nospfield{Live (example) vs record}{Not recorded in the decisions file. Record: 13 to 25\,\% faster than the whole mesh, counting the CPU work.}\nospfield{Note}{Unearned: a constant mask is faster still.}}
+\end{nospcards}
+\begin{nospcards}[3]{Shadows}{nospYellow}{}
+\nospcard{169 sun shadow table}{\nospfield{Shows}{Each object looks up its row for the sun's direction; only casting groups go into the shadow map \citep{williams1978casting}.}\nospfield{Check}{All objects at 10, 40 and 160 objects; 0 differ (independent reference).}\nospfield{Live (example) vs record}{Shadow pass 22 to 28\,\% faster than drawing all casters; record 27 to 29\,\%.}\nospfield{Note}{Fixed sun only.}}
+\nospcard{146 + 162 shadow-caster table, one light}{\nospfield{Shows}{A table of casting parts for one light, per pose.}\nospfield{Check}{0 of 9 $\times$ 128 poses differ; 4 arms checked.}\nospfield{Live (example) vs record}{17 to 20\,\% faster than the tuned test; record 32.7 to 46.3\,\% (162).}}
+\end{nospcards}
+\begin{nospcards}[3]{Whole frame}{nospWin}{}
+\nospcard{175 combined}{\nospfield{Shows}{The sun pass of 169 and the camera pass of 171, shaded with the shadow map.}\nospfield{Check}{301 frames: the casters match 169; the parts match 171.}\nospfield{Live (example) vs record}{43\,\% faster than the plain shaded frame; record 30\,\%.}\nospfield{Note}{Shadow bias is not tuned.}}
+\end{nospcards}
+\begin{nospcards}[3]{Lights}{nospGpu}{}
+\nospcard{164 tiled lights, wide pose table}{\nospfield{Shows}{Which lights touch each screen tile \citep{harada2012forward}, from a table built at load.}\nospfield{Check}{108 views match.}\nospfield{Live (example) vs record}{71\,\% faster on the CPU than the binned build; record 42 to 44\,\%.}\nospfield{Note}{The table takes 32 s to build at load. Its lists hold 4.6 to 4.8 times the exact pairs (359 to 379 \% more), so the gain is unearned.}}
+\end{nospcards}
+\begin{nospcards}[3]{Ray tracing}{nospModel}{}
+\nospcard{09 + 59 recursive node-wise split predictor}{\nospfield{Shows}{A learned tree picks each split.}\nospfield{Check}{60 views match.}\nospfield{Live (example) vs record}{Counted cost 0.938; record 0.932 to 0.939. Counted, not timed.}\nospfield{Note}{Its inference missed the 200\,\textmu s budget.}}
+\nospcard{47 + 61 hybrid global-local split}{\nospfield{Shows}{A split that mixes a global and a local choice.}\nospfield{Check}{The SAH baseline matches. The chosen tree does not: 60 of 60 views differ slightly.}\nospfield{Live (example) vs record}{Pooled counted ratio over 60 views: the app 1.0053, the winner \idearef{1}.0111 (47's GRADUATION.md); record: about 1\,\% more than SAH.}\nospfield{Note}{\textbf{Open.} The tree differs from the winner's. Not chased.}}
+\nospcard{56 + 62 split classifier against SAH}{\nospfield{Shows}{A learned split classifier, checked against the best standard split (SAH \citep{goldsmith1987automatic,macdonald1990heuristics}).}\nospfield{Check}{972 picks $\times$ 3 seeds match.}\nospfield{Live (example) vs record}{Counted cost 0.99459; record 0.9946. Counted, not timed.}\nospfield{Note}{Blending was left off, which broke the GUI font; fixed.}}
+\nospcard{75 + 81 root split over the BVH}{\nospfield{Shows}{A learned choice at the root of a BVH (a tree of boxes).}\nospfield{Check}{216 of 216 picks match.}\nospfield{Live (example) vs record}{Counted cost 0.974 (bunny); record 0.9743. Counted, not timed.}\nospfield{Note}{The timed walk left out the nearest-neighbour lookup and 153 prebuilt trees.}}
+\nospcard{157 grid classifier, offset bins}{\nospfield{Shows}{A grid of bins that decides the split for each view.}\nospfield{Check}{600 of 600 path views match.}\nospfield{Live (example) vs record}{Counted cost 0.9910; record 0.9\,\% below SAH. Counted, not timed.}\nospfield{Note}{Decide time is 6 to 9\,\textmu s in the app; 1.3 to 1.5\,\textmu s in its own harness.}}
+\end{nospcards}
+\begin{nospcards}[3]{Structure choice}{nospCyan}{}
+\nospcard{14 per-view structure choice}{\nospfield{Shows}{Each view traces its ray grid through every structure and keeps the cheapest.}\nospfield{Check}{600 of 600 path views match; 4,200 costs match.}\nospfield{Live (example) vs record}{Counted work 5.76\,\% less than tinybvh alone; record 5.69\,\% (in-sample).}\nospfield{Note}{Decide takes 97 to 300 ms a frame in the app (seven counted structures).}}
+\end{nospcards}
 
 Seven confirmations ride with their parent unit (\texttt{FeatureRegistry.cpp}).
 \nospspec{Confirmations and their parent unit}{147/with 145, 160/with 149, 165/with 149, 162/with 146, 59/with 09, 61/with 47, 62/with 56, 81/with 75}

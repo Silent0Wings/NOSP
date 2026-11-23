@@ -368,7 +368,7 @@ export function createViewPanel(container, handlers) {
   const limitsSec = section('Limits of this page', 'Gate status, what is not shown', false)
   limitsSec.body.appendChild(el('p', 'b3d-caveat', 'Full run: ' + RUN.finished + ', gate GPU ' + RUN.gpu + '. The timed build is CPU; shading is not timed.'))
   limitsSec.body.appendChild(el('p', 'b3d-caveat', 'Constant and distance rules are about ' + SIMPLE_SLOWER_PCT + ' % slower than the exact build (derived). Reported, not gated.'))
-  limitsSec.body.appendChild(el('p', 'b3d-caveat', 'Gate status: redesigned 2026-11-13. Not yet confirmed by the owner.'))
+  limitsSec.body.appendChild(el('p', 'b3d-caveat', 'Gate status: redesigned 2026-11-13. Not yet confirmed by me.'))
   limitsSec.body.appendChild(el('p', 'b3d-caveat', 'Not shown: the trained network, its per-view lists, and any GPU timing.'))
   root.appendChild(limitsSec.node)
 

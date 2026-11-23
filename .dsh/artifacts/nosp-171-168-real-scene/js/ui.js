@@ -111,7 +111,7 @@ export function renderDetails(root) {
     'Frame time is all the work of one frame, every cost inside it. Each size is measured on the walk-through path set (four paths). ' +
     'Winner 171 has three cache arms; each is judged apart and passes when, at all three sizes, its frame time is below both frustum culling and drawing everything (median, and the 95 % range, over three seeds). ' +
     'The check of the baseline against itself stayed within 0.1 %. Result: 3 of 3 cache arms passed. Winner 168: 1 of 2 table arms passed (t145 passed, t147 failed). ' +
-    'Winner 174: the GPU bin arm passed at all three sizes (PASS 3 of 3), graduated by the owner as a conditional win.'))
+    'Winner 174: the GPU bin arm passed at all three sizes (PASS 3 of 3), graduated by me as a conditional win.'))
   root.appendChild(el('p', { class: 'details-note' },
     'The percentages in these tables are per size; the headline above uses the gate medians, so they can differ by a point or two.'))
 

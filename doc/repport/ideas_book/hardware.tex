@@ -13,19 +13,15 @@ inference run.
 
 \subsection{The machine}
 
-\begin{tabularx}{\linewidth}{@{}lX@{}}
-  \toprule
-  Part & What the repository records \\
-  \midrule
-  CPU & AMD Ryzen 9 5900HS with Radeon Graphics (name checked by the preflight). 8 cores and 16 threads (run record). \\
-  Memory & 31.4 GB of RAM. \\
-  System & Microsoft Windows 11 Pro, version 10.0.26200. \\
-  Discrete GPU & NVIDIA GeForce RTX 3080 Laptop GPU, driver 32.0.16.1088. Memory 8 GB (my decisions file, line 819). \\
-  Integrated GPU & AMD Radeon(TM) Graphics, driver 31.0.21924.61. OpenGL programs get this chip unless Windows is set to use the RTX 3080. \\
-  Power plan & The expected plan is \texttt{Turbo} (my item 74). Earlier verdicts used Armoury Crate \texttt{Performance} (item 59). \\
-  Firmware mode & I set it to Manual on 2026-11-16 (item 73). It stays fixed for a whole queue. \\
-  \bottomrule
-\end{tabularx}\par\medskip
+\begin{nospcards}[4]{What the repository records about the machine}{nospGpu}{the run records; my decisions file (line 819; items 59, 73, 74)}
+\nospcard{CPU}{AMD Ryzen 9 5900HS with Radeon Graphics; 8 cores, 16 threads. The preflight checks the name.}
+\nospcard{Memory}{31.4 GB of RAM.}
+\nospcard{System}{Windows 11 Pro, version 10.0.26200.}
+\nospcard{Discrete GPU}{NVIDIA GeForce RTX 3080 Laptop GPU, 8 GB, driver 32.0.16.1088.}
+\nospcard{Integrated GPU}{AMD Radeon(TM) Graphics, driver 31.0.21924.61. OpenGL programs get it unless Windows picks the RTX 3080.}
+\nospcard{Power plan}{\texttt{Turbo} is expected (item 74). Earlier verdicts used Armoury Crate \texttt{Performance} (item 59).}
+\nospcard{Firmware mode}{Manual since 2026-11-16 (item 73), fixed for a whole queue.}
+\end{nospcards}
 
 The second machine in the registry is an Intel Core Ultra 7 155U laptop with Intel Graphics (driver
 32.0.101.6881, Windows 11 Home). Its memory is \notrecorded. Its side of the cross-GPU comparison is
@@ -181,69 +177,43 @@ The table below comes from \path{external/dependency.md}. Its header says it was
 but the raylib entry was updated and the raygui entry added on 2026-11-21. Where the file gives no licence, the table says
 \notrecorded.
 
-\subsection*{C++ libraries in external}
+\begin{nospcards}[4]{C++ libraries in external}{nospData}{\path{external/dependency.md}}
+\nospcard{OrthoTree \citep{orthotree}}{\nospfield{Pin}{commit \texttt{082c9304}}\nospfield{Licence}{MIT}\nospfield{Used for}{the octree backend}}
+\nospcard{madmann91/bvh \citep{madmann91bvh}}{\nospfield{Pin}{commit \texttt{ad9f7ee3}}\nospfield{Licence}{MIT}\nospfield{Used for}{the \texttt{bvh-index} backend}}
+\nospcard{sparse\_\allowbreak spatial\_\allowbreak hash \citep{sparsespatialhash}}{\nospfield{Pin}{commit \texttt{dc16ac17}}\nospfield{Licence}{Boost 1.0}\nospfield{Used for}{the uniform grid backend}}
+\nospcard{Indexicon \citep{indexicon}}{\nospfield{Pin}{commit \texttt{1cb46095}, local patch}\nospfield{Licence}{MIT}\nospfield{Used for}{the R-tree and kd-tree backends}}
+\nospcard{tinybvh \citep{tinybvh}}{\nospfield{Pin}{commit \texttt{53076ad6}}\nospfield{Licence}{MIT}\nospfield{Used for}{the \texttt{tinybvh} backend}}
+\nospcard{nlohmann/json \citep{nlohmannjson}}{\nospfield{Pin}{v3.11.3}\nospfield{Licence}{MIT}\nospfield{Used for}{JSON parsing}}
+\nospcard{ONNX Runtime, C++ \citep{onnxruntime}}{\nospfield{Pin}{v1.30.0, Windows x64 prebuilt}\nospfield{Licence}{MIT}\nospfield{Used for}{C++ inference}}
+\nospcard{raygui \citep{raygui}}{\nospfield{Pin}{tag 5.0 (commit \texttt{020a61be})}\nospfield{Licence}{zlib}\nospfield{Used for}{the GUI of \texttt{nosp\_app} (added 2026-11-21)}}
+\end{nospcards}
 
-\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{3.2cm}>{\raggedright\arraybackslash}p{3.6cm}>{\raggedright\arraybackslash}p{1.8cm}X@{}}
-  \toprule
-  Library & Version or pin & Licence & Used for \\
-  \midrule
-  OrthoTree (Octree) & commit \texttt{082c9304} & MIT & Octree backend \\
-  madmann91/bvh & commit \texttt{ad9f7ee3} & MIT & \texttt{bvh-index} backend \\
-  sparse\_\allowbreak spatial\_\allowbreak hash & commit \texttt{dc16ac17} & Boost 1.0 & uniform grid backend \\
-  Indexicon & commit \texttt{1cb46095}, local patch & MIT & R-tree and kd-tree backends \\
-  tinybvh & commit \texttt{53076ad6} & MIT & \texttt{tinybvh} backend \\
-  nlohmann/json & v3.11.3 & MIT & JSON parsing \\
-  ONNX Runtime (C++) & v1.30.0, Windows x64 prebuilt & MIT & C++ inference \\
-  raygui & tag 5.0 (commit \texttt{020a61be}), single header & zlib & the GUI of \texttt{nosp\_app} (added 2026-11-21) \\
-  \bottomrule
-\end{tabularx}\par\medskip
-
-\subsection*{Libraries fetched by CMake}
-
-\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{3.2cm}>{\raggedright\arraybackslash}p{3.6cm}>{\raggedright\arraybackslash}p{1.8cm}X@{}}
-  \toprule
-  Library & Version or pin & Licence & Used for \\
-  \midrule
-  raylib & commit \texttt{debc1f6b} (6.5-dev); built for OpenGL 4.3 (2026-11-21) & \notrecorded & window, drawing and the rlgl OpenGL layer, always \\
-  Google Benchmark & v1.8.3 & \notrecorded & benchmark runner, only with \texttt{NOSP\_BUILD\_BENCHMARKS=ON} \\
-  Tracy & v0.11.1 & \notrecorded & profiler, only with \texttt{NOSP\_ENABLE\_TRACY=ON} \\
-  \bottomrule
-\end{tabularx}\par\medskip
+\begin{nospcards}[3]{Libraries fetched by CMake}{nospCyan}{\path{external/dependency.md}; licences \notrecorded}
+\nospcard{raylib \citep{raylib}}{\nospfield{Pin}{commit \texttt{debc1f6b} (6.5-dev), built for OpenGL 4.3 (2026-11-21)}\nospfield{Used for}{window, drawing and the rlgl OpenGL layer, always}}
+\nospcard{Google Benchmark \citep{googlebenchmark}}{\nospfield{Pin}{v1.8.3}\nospfield{Used for}{benchmark runner, only with \texttt{NOSP\_BUILD\_BENCHMARKS=ON}}}
+\nospcard{Tracy \citep{tracy}}{\nospfield{Pin}{v0.11.1}\nospfield{Used for}{profiler, only with \texttt{NOSP\_ENABLE\_TRACY=ON}}}
+\end{nospcards}
 
 Raylib is built for OpenGL 4.3 because the runnable winners need compute shaders, shader storage buffers and
 indirect draws. Raylib's rlgl layer exposes these only at 4.3. A few calls that rlgl lacks are loaded in
 \path{src/render/gl/GlApi.cpp} (indirect multi-draw, memory barrier, GPU timers, texture compare mode). The
 build setting is in the root \path{CMakeLists.txt}. Before 2026-11-21 raylib used its default, OpenGL 3.3.
 
-\subsection*{Build tools and the optional capture tool}
-
-\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{3.2cm}>{\raggedright\arraybackslash}p{3.6cm}X@{}}
-  \toprule
-  Tool & Version & Used for \\
-  \midrule
-  MSVC (Visual Studio 2022 Community) & 19.44.35229 & the canonical \path{build/} and idea tools \\
-  CMake and Ninja (bundled with Visual Studio) & CMake 3.31.6 & configure and build \\
-  MinGW-Builds GCC & 14.2.0, \path{C:\mingw64} & the local CI stand-in \\
-  Git & 2.49.0 & source control \\
-  GitHub CLI & 2.103.3 & releases and issues (GitHub CI is no longer checked, 2026-11-09) \\
-  RenderDoc (optional) & 1.47, 64-bit & GPU frame captures to check draw and instance counts; not needed to build \\
-  \bottomrule
-\end{tabularx}\par\medskip
-
-\subsection*{Python environments}
+\begin{nospcards}[3]{Build tools and the optional capture tool}{nospGpu}{\path{external/dependency.md}}
+\nospcard{MSVC \citep{msvc}}{\nospfield{Version}{19.44.35229 (Visual Studio 2022 Community)}\nospfield{Used for}{the canonical \path{build/} and the idea tools}}
+\nospcard{CMake and Ninja \citep{cmake,ninja}}{\nospfield{Version}{CMake 3.31.6 (bundled with Visual Studio)}\nospfield{Used for}{configure and build}}
+\nospcard{MinGW-Builds GCC \citep{mingwbuilds}}{\nospfield{Version}{14.2.0, \path{C:\mingw64}}\nospfield{Used for}{the local CI stand-in}}
+\nospcard{Git \citep{git}}{\nospfield{Version}{2.49.0}\nospfield{Used for}{source control}}
+\nospcard{GitHub CLI \citep{githubcli}}{\nospfield{Version}{2.103.3}\nospfield{Used for}{releases and issues (GitHub CI is no longer checked, 2026-11-09)}}
+\nospcard{RenderDoc, optional \citep{renderdoc}}{\nospfield{Version}{1.47, 64-bit}\nospfield{Used for}{GPU frame captures to check draw and instance counts; not needed to build}}
+\end{nospcards}
 
 Each environment is separate. Nothing is installed into \path{tools/training/.venv} except what its lock file names.
-
-
-\noindent\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{3.6cm}l>{\raggedright\arraybackslash}X@{}}
-  \toprule
-  Environment & Python & Main packages (pinned) \\
-  \midrule
-  \texttt{tools/\allowbreak training/\allowbreak .venv} & 3.9.13 & torch 2.8.0, numpy 2.0.2, onnx 1.19.1, onnxruntime 1.19.2, matplotlib 3.9.4, pillow 11.3.0, protobuf 6.33.6, pytest 8.4.2 \\
-  \texttt{build/\allowbreak report\_\allowbreak venv} & 3.9.13 & matplotlib 3.9.4, numpy 2.0.2, pandas 2.3.3, pillow 11.3.0 (not pinned) \\
-  \texttt{build/\allowbreak objaverse\_\allowbreak venv} & 3.9.13 & objaverse 0.1.7, trimesh 4.12.2, numpy 2.0.2, pandas 2.3.3 \\
-  \bottomrule
-\end{tabularx}\par\medskip
+\begin{nospcards}[3]{Python environments (Python 3.9.13 in each)}{nospModel}{\path{external/dependency.md}; licences \notrecorded}
+\nospcard{\texttt{tools/\allowbreak training/\allowbreak .venv}}{\nospfield{Pinned by}{\path{tools/training/requirements.lock}}\nospfield{Packages}{torch 2.8.0 \citep{paszke2019pytorch}, numpy 2.0.2 \citep{harris2020numpy}, onnx 1.19.1 \citep{onnx}, onnxruntime 1.19.2 \citep{onnxruntime}, matplotlib 3.9.4 \citep{hunter2007matplotlib}, pillow 11.3.0 \citep{pillow}, protobuf 6.33.6 \citep{protobuf}, pytest 8.4.2 \citep{pytest}}}
+\nospcard{\texttt{build/\allowbreak report\_\allowbreak venv}}{\nospfield{Pinned by}{not pinned}\nospfield{Packages}{matplotlib 3.9.4, numpy 2.0.2, pandas 2.3.3 \citep{mckinney2010pandas}, pillow 11.3.0}}
+\nospcard{\texttt{build/\allowbreak objaverse\_\allowbreak venv}}{\nospfield{Pinned by}{the header of \path{tools/meshes/fetch_objaverse.py}}\nospfield{Packages}{objaverse 0.1.7 \citep{deitke2023objaverse}, trimesh 4.12.2 \citep{trimesh}, numpy 2.0.2, pandas 2.3.3}}
+\end{nospcards}
 
 The Python licences are \notrecorded. The C++ ONNX Runtime (1.30.0) and the Python one (1.19.2) are different
 versions. The Python one is the reference the checks compare against.
@@ -251,9 +221,9 @@ versions. The Python one is the reference the checks compare against.
 \subsection*{Documentation and report tools, meshes}
 
 \begin{itemize}[leftmargin=*]
-  \item Java 21.0.4 (Eclipse Adoptium) for PlantUML 1.2026.5 (MIT build), used for diagrams. MiKTeX \texttt{latexmk} 4.88
-  makes the PDF reports. Node.js 24.14.0 runs \path{.ignore/scripts/critical-path.mjs}. Licences: \notrecorded.
-  \item Meshes used by runs (\path{external/3d/}, \path{external/downloads/}): the Stanford Bunny \citep{turk1994zippered} (4,968
+  \item Java 21.0.4 (Eclipse Adoptium) \citep{adoptium} for PlantUML 1.2026.5 (MIT build) \citep{plantuml}, used for diagrams. MiKTeX \texttt{latexmk} 4.88
+  \citep{miktex} makes the PDF reports. Node.js 24.14.0 \citep{nodejs} runs \path{.ignore/scripts/critical-path.mjs}. Licences: \notrecorded.
+  \item Meshes used by runs (\path{external/3d/}, \path{external/downloads/}): the Stanford Bunny \citep{turk1994zippered,stanford3d} (4,968
   triangles) and Dragon (11,102 to 871,414) under Stanford 3D Scanning Repository terms for research;
   Crytek Sponza \citep{mcguire2017archive} (262,267 triangles) and Rungholt (6,704,264 triangles, not measured) from the McGuire archive;
   Objaverse meshes \citep{deitke2023objaverse} under CC0 or CC-BY, per object. Hairball is downloaded but must not be used (no licence file).

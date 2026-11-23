@@ -68,4 +68,4 @@ export const SLOW_S10 = { frustum: 89.5, table: 71.9, gpu: 82.3, processor: 139.
 export const HIDDEN_PIXELS_S10 = { pixels: 5.208, line: 101 }
 
 // Winner 168 (the processor bins were its second arm, failed in the scene): owner decision item 185.
-export const SRC_185 = 'Winner 168 run (owner item 185): its second arm, winner 147 bins on the processor, is 62 % to 99 % slower than frustum culling.'
+export const SRC_185 = 'Winner 168 run (my decision, item 185): its second arm, winner 147 bins on the processor, is 62 % to 99 % slower than frustum culling.'

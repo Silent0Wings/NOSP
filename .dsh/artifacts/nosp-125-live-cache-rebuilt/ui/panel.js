@@ -222,7 +222,7 @@ export function createPanel(container, handlers, info, dockHost) {
   body.appendChild(el('h4', '', 'Read this first'))
   body.appendChild(
     list([
-      'A fixed mask (one mask for every camera, no cache, no network) is faster still: ' + Math.min(...fixed).toFixed(0) + '-' + Math.max(...fixed).toFixed(0) + ' % faster than the whole mesh, in the same run. The run marks this PASS "unearned" for that reason; the owner reads it as a speed win against the whole mesh.',
+      'A fixed mask (one mask for every camera, no cache, no network) is faster still: ' + Math.min(...fixed).toFixed(0) + '-' + Math.max(...fixed).toFixed(0) + ' % faster than the whole mesh, in the same run. The run marks this PASS "unearned" for that reason; I read it as a speed win against the whole mesh.',
       'Holes are not measured: nothing here checks that a skipped part was really hidden.'
     ])
   )

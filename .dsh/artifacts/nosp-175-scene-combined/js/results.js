@@ -167,7 +167,7 @@ export function renderDetails(root) {
     el(
       'p',
       'details-lead',
-      'Declared by the owner: a combined arm passes when, at 10, 40 and 160 objects, its whole frame is below both the plain pipeline and drawing everything in both passes, median and 95 % upper end, worst of three suns. Both arms passed (2 of 2). Worst size: with the caches, ' +
+      'Declared by me: a combined arm passes when, at 10, 40 and 160 objects, its whole frame is below both the plain pipeline and drawing everything in both passes, median and 95 % upper end, worst of three suns. Both arms passed (2 of 2). Worst size: with the caches, ' +
         one(faster(GATE.comb_a.medPlain)) + ' % faster than plain (careful end ' + one(faster(GATE.comb_a.hiPlain)) + ' %) and ' + one(faster(GATE.comb_a.medAll)) + ' % faster than drawing everything (careful end ' + one(faster(GATE.comb_a.hiAll)) + ' %). With the stored table, ' +
         one(faster(GATE.comb_b.medPlain)) + ' % faster than plain (careful end ' + one(faster(GATE.comb_b.hiPlain)) + ' %). The control (plain timed twice) differed by at most 0.04 % (limit 0.25 %).'
     )

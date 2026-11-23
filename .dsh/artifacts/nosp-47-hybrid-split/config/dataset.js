@@ -135,7 +135,7 @@ export const SEEDS = [1337, 7, 42]
 export const SHARED = {
   seedsSource: 'verdict.json key `h1_vs_sah_seed*` etc.; seeds 1337, 7, 42 (gate_summary.md "seeds:")',
   // gate_summary.md, "gate:" line and the README of idea 47: thresholds confirmed as written.
-  thresholdsNote: 'Thresholds confirmed by the owner as written.',
+  thresholdsNote: 'Thresholds confirmed by me as written.',
   // 47 verdict.json key `detail` and gate_summary.md: the SAH comparison is reported, not gated.
   sahNote: 'The gate does not compare against SAH. H1 costs more than a plain SAH tree on every seed of both runs.'
 }

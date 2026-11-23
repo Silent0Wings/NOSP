@@ -15,7 +15,7 @@ export const RUN = {
   gpu: 'NVIDIA GeForce RTX 3080 Laptop GPU', // verdict.json `provenance.hardware.gpus`, and every tool.log `renderer`
   unearned: true, // verdict.json `detail`: "UNEARNED (verdict kept)", the fixed mask is faster in every tier
   graduated: '2026-11-17', // GRADUATED.md of idea 125
-  integrity: 'BROKEN, owner override', // GRADUATED.md "integrity BROKEN"; README card: graduated with a recorded owner override
+  integrity: 'BROKEN, my override', // GRADUATED.md "integrity BROKEN"; README card: graduated with a recorded override of mine
   hitShare: 0.9943 // gate_summary.md per-mesh table: hit share 0.9943 on 7 of 9 meshes (0.9939 and 0.9899 on the others)
 }
 
@@ -109,14 +109,14 @@ export const NOT_COUNTED = [
 
 // gate_summary.md "What this does not say", verdict.json `detail`, GRADUATED.md.
 export const CAVEATS = [
-  'Holes are not measured: nothing here checks that a skipped cell was really hidden. By the owner’s decision holes are not a pass / fail point.',
-  'A fixed mask (one mask for every camera, no cache, no network) is faster still: 75-90 % faster than the whole mesh. The gate’s own rule records this PASS as "unearned"; the owner reads it as a speed win against the whole mesh.',
+  'Holes are not measured: nothing here checks that a skipped cell was really hidden. By my decision holes are not a pass / fail point.',
+  'A fixed mask (one mask for every camera, no cache, no network) is faster still: 75-90 % faster than the whole mesh. The gate’s own rule records this PASS as "unearned"; I read it as a speed win against the whole mesh.',
   'One mesh of nine (T100k_1) is 8.1 % slower than the whole mesh with its worst seed; the gate takes the middle mesh of each tier.',
   'CPU work and GPU draw are added as if they never overlap; a real frame overlaps them.',
   'The camera paths are synthetic, and only 8 per mesh, so the confidence range is wide by construction.',
   'Only one camera speed is timed (0.03 rad per frame).',
   'On T500k_3 a few misses (0.42 % of frames) drew the previous mask because the time budget was spent.',
-  'The integrity mark of this idea is BROKEN; it graduated with a recorded owner override.',
+  'The integrity mark of this idea is BROKEN; I graduated it with a recorded override.',
   'The bunny is not one of the nine measured meshes, and which of its cells are skipped is an illustration.'
 ]
 
@@ -125,6 +125,6 @@ export const SOURCES = [
   [OUT + '11_summary/gate_summary.md', 'CI lower, GPU-only ratio, per-mesh table, engine pick, limits'],
   [OUT + '09_live/speed_0/T100k_2/run_frames.csv', 'per-frame hit, kept triangles, ranges, CPU and GPU time (arm net_seed7), cache constants'],
   [OUT + '07_paths/speed_0/T100k_2/camera_paths.csv', 'the 8 camera paths (1920 positions)'],
-  ['Idea 125: README.md and GRADUATED.md', 'the gate text, the owner’s reading, graduation'],
+  ['Idea 125: README.md and GRADUATED.md', 'the gate text, my reading, graduation'],
   ['Idea 125: live_rebuilt_core.py', 'the cache rule: ball radius and the "inside the ball" hit']
 ]

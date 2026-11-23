@@ -18,7 +18,7 @@ export const HOW = [
   'Each joined tree is counted on idea 72\'s views: 64 x 64 rays, no jitter, the same rays for every tree.',
   'The pick per view is a nearest-neighbour lookup trained on the joined-tree costs (idea 76\'s method).',
   'Parity check: plain bvh-index matches idea 72\'s counted cost within 1e-6, or the run stops.',
-  'The gate was declared by the owner on 2026-11-09 before any code or run. Counted cost only.',
+  'The gate was declared by me on 2026-11-09 before any code or run. Counted cost only.',
   'The Recorded bunny view runs the recorded lookup itself in your browser, on the recorded bunny tables (1,224 training views, 216 held-out views). At load the page re-makes all 216 held-out picks and compares them with the picks the recorded Python code makes; it shows the count.',
   'It runs the lookup on the recorded view nearest your camera, not on your exact camera: the lookup needs the key of a recorded view. Costs shown there are recorded values; the pick is computed live.'
 ]

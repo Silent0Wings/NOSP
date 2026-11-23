@@ -108,6 +108,7 @@ Last update: 2026-11-21 18:05 by the machine's clock (visual debug view done (it
 - [x] review loop over the PDF with up to 25 Haiku subagents: render and validate, check claims against data, add visuals to dense text (item 257) (todo: book-review-loop)
 - [x] DONE 1 of 2 (owner 2026-11-23: sketch first, then split): 'how it works' 3D pipeline sketch per winning idea, drawn in TikZ from scratch after the owner's examples (item 259) (todo: book-winner-pipeline-visuals)
 - [x] DONE 2 of 2 (after the sketches): split the ideas book into 5 targeted reports (method, setup and dependencies, winners, app, losing ideas record) plus the full book, after the review loop (item 258) (todo: book-report-split)
+- [x] text tables to cards, mesh previews section, dependencies and meshes cited (todo: book-cards-meshes-refs)
 - [x] integrity speed test 181 s vs 30 s: find the cause (todo: integrity-perf-slowdown) (worker running 2026-11-21) DONE 14:53 (item 238)
 ### TEX BOOK 2026-11-21 (owner): ideas book, 10 Haiku writers (todo: tex-ideas-book)
 - [x] winners 09..75 (8 ideas, group W1) (todo: tex-winners-w1) DONE 09:57 (item 235)

@@ -40,9 +40,9 @@ export const HOW = [
 ]
 
 export const RECORD_STATUS = [
-  'Graduated on 2026-11-19 by the owner’s decision (the choice ‘Graduate 165 now’). It did not pass the clean-pass rule.',
+  'Graduated on 2026-11-19 by my decision (the choice ‘Graduate 165 now’). It did not pass the clean-pass rule.',
   'The hardware record is INVALID: one load sample of about 70 at 8.5 % against a limit of 8 %, during the stage timing. The cause was OneDrive’s sync.',
-  'The owner accepted it after idea 149’s run in the same tool gave results within 0.5 % under foreign load and on a quiet machine.'
+  'I accepted it after idea 149’s run in the same tool gave results within 0.5 % under foreign load and on a quiet machine.'
 ]
 
 export const LIMITS = [
