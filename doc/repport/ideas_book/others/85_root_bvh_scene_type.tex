@@ -29,7 +29,7 @@ No picture of this idea exists in \texttt{doc/repport/diagrams/}. \Cref{fig:o85-
   \foreach \t [count=\i] in {architecture,clutter,interior} \node[nosp/data, minimum width=2.6cm] at ({(\i-1)*2.9},0) {\t\\8 meshes};
   \foreach \t [count=\i] in {organic,thin,lowpoly} \node[nosp/cpu, minimum width=2.6cm] at ({(\i-1)*2.9},-1.4) {\t\\8 meshes};
   \node[font=\scriptsize\bfseries, anchor=east] at (-1.6,0) {scene types};
-  \node[font=\scriptsize\bfseries, anchor=east, text width=2.2cm, align=right] at (-1.6,-1.4) {single objects (24)};
+  \node[font=\scriptsize\bfseries, anchor=east, text width=2.2cm, align=right] at (-1.6,-1.4) {single objects\\(24)};
 \end{tikzpicture}
 \caption{Schematic of the 48 new meshes: three scene types and three single-object types, 8 meshes each.}\label{fig:o85-tiles}
 \end{figure}
@@ -77,12 +77,12 @@ Gate, as recorded in \texttt{verdict.json}: for every category (architecture, cl
 Group & Meshes & Statistic (CI upper) & A/A control & Result \\\midrule
 Architecture & 8 & \notrecorded & none named in the latest record & BLOCKED \\
 Clutter & 8 & \notrecorded & none named in the latest record & BLOCKED \\
-Interior & 8 & \notrecorded & 1 mesh over 0.5 \% (interior\_0e8b, 1.33 \%) & BLOCKED \\
-Single objects (organic, thin, lowpoly) & 24 & \notrecorded & 1 mesh over 0.5 \% (lowpoly\_9275, 0.91 \%) & BLOCKED \\
+Interior & 8 & \notrecorded & 1 mesh over 0.5 \% (interior\_0e8b, half-width 1.33 \%) & BLOCKED \\
+Single objects (organic, thin, lowpoly) & 24 & \notrecorded & 1 mesh over 0.5 \% (lowpoly\_9275, half-width 0.91 \%) & BLOCKED \\
 \bottomrule\end{tabularx}
 \end{table}
 \Cref{fig:o85-c1} charts the two A/A numbers the table names.
-\begin{nospchart}[nosp gain, nodes near coords={\pgfmathprintnumber[fixed,precision=3]{\pgfplotspointmeta}\,\%}, height=3.2cm]{A/A control over the limit, in \%}{interior 0e8b,lowpoly 9275,Limit}{85, from the table. Red: the two meshes whose A/A control went over the limit. Cyan: the 0.5 \% limit.\label{fig:o85-c1}}
+\begin{nospchart}[nosp gain, nodes near coords={\pgfmathprintnumber[fixed,precision=3]{\pgfplotspointmeta}\,\%}, height=2.8cm]{A/A control half-width, in \%}{interior 0e8b,lowpoly 9275,Limit}{85, from the table. Red: the two meshes whose A/A half-width went over the limit. Cyan: the 0.5 \% limit.\label{fig:o85-c1}}
   \addplot[nosp worse] coordinates {(1.33,interior 0e8b) (0.91,lowpoly 9275)};
   \addplot[nosp neutral] coordinates {(0.5,Limit)};
 \end{nospchart}

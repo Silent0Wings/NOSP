@@ -17,7 +17,7 @@ inference run.
   \toprule
   Part & What the repository records \\
   \midrule
-  CPU & AMD Ryzen 9 5900HS with Radeon Graphics (name checked by the preflight). Core count: \notrecorded. \\
+  CPU & AMD Ryzen 9 5900HS with Radeon Graphics (name checked by the preflight). 8 cores and 16 threads (run record). \\
   Memory & 31.4 GB of RAM. \\
   System & Microsoft Windows 11 Pro, version 10.0.26200. \\
   Discrete GPU & NVIDIA GeForce RTX 3080 Laptop GPU, driver 32.0.16.1088. Memory 8 GB (my decisions file, line 819). \\
@@ -28,7 +28,7 @@ inference run.
 \end{tabularx}\par\medskip
 
 The second machine in the registry is an Intel Core Ultra 7 155U laptop with Intel Graphics (driver
-32.0.101.6881, Windows 11 Home). Its memory is \notrecorded. Its side of the cross-GPU comparison is the
+32.0.101.6881, Windows 11 Home). Its memory is \notrecorded. Its side of the cross-GPU comparison is
 my own task. The CPU name of that row is not verified yet.
 
 The OpenGL side needs a GPU and driver with OpenGL 4.3 or newer. The engine is built with
@@ -67,7 +67,7 @@ Each timed run writes a hardware record, \path{hardware_run.json}, with a status
 
 \Cref{fig:hw_validity} shows the three steps in order and the guard of each (the exit codes are in the figure).
 
-\begin{nospseq}{lanes.py,run\_measured,preflight,timed command,hardware record}{The hardware-validity check of one timed run. Red boxes are guards.\label{fig:hw_validity}}
+\begin{nospseq}{lanes.py,run\_measured,preflight,timed run,record}{The hardware-validity check of one timed run. Red boxes are guards.\label{fig:hw_validity}}
   \nospguard{1}{laptop on battery}{queue waits}
   \nospmsg{1}{2}{start, pin cores 4,5}
   \nospmsg{2}{3}{checks P1 to P6}
@@ -89,8 +89,7 @@ Each timed run writes a hardware record, \path{hardware_run.json}, with a status
   machine's limit. P5: a GPU timing is not held back by the CPU. P6: GPU clocks and temperature are
   recorded.
   \item \textbf{During the run.} The load is sampled. The Ryzen limit is 8 \% (registry value,
-  provisional). The warning file in \path{.ignore/HARDWARE_ENVIRONMENT_WARNING.md} says 15 \% for the same
-  row. The registry is the value the code reads, so this book uses 8 \%.
+  provisional). The warning file in \path{.ignore/HARDWARE_ENVIRONMENT_WARNING.md} repeats 8 \% for this machine and gives 15 \% for the Intel 155U row. The registry is the value the code reads, so this book uses 8 \%.
   \item \textbf{After the run.} The record is written and the rules apply
   (\path{playground/PLAYGROUND_RULES.md}, sections 11 and 17; my decision of 2026-11-19 for the re-time).
 \end{enumerate}
@@ -289,7 +288,7 @@ idea catalog and writes the book. \Cref{fig:hardware-2} shows the stack.
   \node[nosp/cpu, text width=3.3cm] (spatial) at (10.6,1.0) {Spatial libraries: OrthoTree, bvh, spatial hash, Indexicon, tinybvh};
   \node[nosp/cpu, text width=3.3cm] (onnx) at (14.5,1.0) {ONNX Runtime 1.30.0 C++, nlohmann/json};
   % Hardware (bottom)
-  \node[font=\small\bfseries, anchor=west] at (-1.0,-0.7) {Hardware and system};
+  \node[font=\small\bfseries, anchor=west] at (-1.0,-0.7) {Hardware};
   \node[nosp/box, text width=3.3cm] (cpuhw) at (2.8,-1.8) {AMD Ryzen 9 5900HS, 31.4 GB RAM};
   \node[nosp/gpu, text width=3.3cm] (rtx) at (6.7,-1.8) {NVIDIA RTX 3080 Laptop, 8 GB, CUDA};
   \node[nosp/box, text width=3.3cm] (igpu) at (10.6,-1.8) {AMD Radeon iGPU (the driver's default for OpenGL; \texttt{nosp\_app} asks for the RTX 3080)};
@@ -365,8 +364,8 @@ tools (Tracy, Google Benchmark, RenderDoc) are not part of the default build.
   \src{CMakeLists.txt}{C++20; \texttt{OPENGL\_VERSION 4.3}; raylib commit; ONNX Runtime detection and the System32 DLL note; Tracy and benchmark options.}
   \src{playground/PLAYGROUND_RULES.md}{sections 11 and 17 (validity, INVALID hardware, the battery and GitHub Desktop rules); section 14 (training on the GPU, inference device rule); section 15 (my power plan and GPU settings).}
   \src{.ignore/owner_decisions.md}{items 28, 29, 32 (cooldown, reads, rest), 59, 73, 74 (power plan and firmware mode), 61, 62 (thread counts, CUDA build), 64 (pinned cores, thermal guard), 72 (6 GB limit, stable start off), 82 (battery), 123 and 124 (training and inference devices); line 819 (8 GB memory of the RTX 3080).}
-  \src{.ignore/benchmark_results/machines.json}{CPU, RAM, OS, GPUs, drivers, OpenGL renderers, the Ryzen P4 limit of 8 \%, the power plan \texttt{Turbo}; the Intel 155U row (driver, Windows edition, RAM not recorded).}
-  \src{.ignore/HARDWARE_ENVIRONMENT_WARNING.md}{sections 3 and 4: the good-enough hardware rule and the known machines; its 15 \% load value disagrees with the registry (8 \%).}
+  \src{.ignore/benchmark_results/machines.json}{CPU, RAM, OS, GPUs, drivers, OpenGL renderers, the Ryzen P4 limit of 8 \%, the power plan \texttt{Turbo}; the Intel 155U row (driver, Windows edition, RAM not recorded); the core count (8 cores, 16 threads) is in the run record's hardware field (winning\_ideas/\_output/14\_per\_view\_structure\_selection/full/verdict.json).}
+  \src{.ignore/HARDWARE_ENVIRONMENT_WARNING.md}{sections 3 and 4: the good-enough hardware rule and the known machines; its load values (8 \% Ryzen, 15 \% Intel 155U) match the registry; the Ryzen value stays provisional.}
   \src{tools/bench/preflight.py}{checks P1 to P6, exit code 4 for a preflight FAIL.}
   \src{tools/bench/run_measured.py}{load sampling, exit code 6 for foreign load, \texttt{--pin-\allowbreak cores}, \texttt{--thermal-\allowbreak guard}, GPU readings, the hardware record.}
   \src{tools/runq/lanes.py}{cooldown below 47 C, 50 minutes at most, reading interval default 60 s, lane B priority and thread count, battery wait, the record statuses VALID and INVALID.}

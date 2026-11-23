@@ -73,6 +73,7 @@ The gate: the pooled median of the network over full-mesh traversal time is belo
   \nospguard{3}{pins: inputs match their hashes}{stop}
   \nospmsg{3}{4}{tool: idea \idearef{91}'s tool at its pin, \texttt{-{}-self-check}}
   \nospguard{4}{self-check}{ERROR}
+  \nospnote{3}{inputs: idea \idearef{89}'s verdict, the 35 gated meshes, masks, cap views}
   \nospguard{3}{check: at least 35 meshes, one shared direction set}{stop}
   \nospguard{3}{hardware preflight: RTX 3080, quiet}{INCOMPLETE}
   \nospmsg{3}{4}{time: both trees per mesh, 3 seeds}
@@ -89,7 +90,7 @@ The gate: the pooled median of the network over full-mesh traversal time is belo
 \begin{tabularx}{\linewidth}{@{}Q@{}}\toprule
 Arm & Meshes & Training & Inference & Result \\\midrule
 8-wide tree over full mesh (baseline) & 35 & none & none & reference \\
-Network kept tree, 8-wide (this idea) & 35 & idea \idearef{89} network & none on the timed path & median 0.65 \% faster; upper end of 95 \% interval 0.5 \% faster; PASS \\
+Network kept tree, 8-wide (this idea) & 35 & idea \idearef{89} network & none on the timed path & median 0.65 \% faster; upper end of 95 \% interval 0.52 \% faster; PASS \\
 Back-face kept tree, 8-wide (reported) & 35 & none & none & median 0.996 of the full tree \\
 Pooled A/A control (two full trees) & 35 & none & none & 1.0000; half-width 0.033 \% \\
 \bottomrule\end{tabularx}

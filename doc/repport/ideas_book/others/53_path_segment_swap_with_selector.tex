@@ -36,7 +36,7 @@ Pairs idea \idearef{26}'s cached path trees with a per-view selector. A swap hap
 
 \subsection*{Visual}
 \Cref{fig:o53-2} shows the existing picture from the repository.
-\begin{figure}[H]\centering
+\begin{figure}[!htbp]\centering
 \includegraphics[width=.6\linewidth,height=5cm,keepaspectratio]{doc/repport/diagrams/53_path_segment_swap_with_selector.png}
 \caption{Existing picture from the repository (doc/repport/diagrams).}\label{fig:o53-2}
 \end{figure}
@@ -74,7 +74,7 @@ Pre-check: idea \idearef{26}'s Gate 1 must pass on the headline path. The gate t
 \Cref{tab:o53-4} lists the results against the baselines.
 \begin{table}[H]\centering\small
 \caption{Results against the baselines (numbers from the verdict file unless marked otherwise).}\label{tab:o53-4}
-\begin{tabularx}{\linewidth}{@{}p{3.1cm}p{2.6cm}p{2.9cm}p{2.5cm}X@{}}\toprule
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{3.1cm}>{\raggedright\arraybackslash}p{2.6cm}>{\raggedright\arraybackslash}p{2.9cm}>{\raggedright\arraybackslash}p{2.5cm}>{\raggedright\arraybackslash}X@{}}\toprule
 \textbf{Arm} & \textbf{Scope} & \textbf{Training} & \textbf{Inference} & \textbf{Result} \\\midrule
 Idea \idearef{26} Gate 1, cost setting lambda 0, regime 1 & paths & none & none & 1.7 \% better than the whole path \\
 Idea \idearef{26} Gate 1, cost setting lambda 0, regime 2 & paths & none & none & 0.9 \% better than the whole path \\

@@ -54,7 +54,7 @@ No network. The table is over view-direction cells. Its input is the recorded pa
 \begin{tikzpicture}[node distance=5mm and 5mm]
   \node[nosp/data, text width=2.9cm] (a) {table arm; best single structure (reference)};
   \node[nosp/cpu, text width=2.9cm, right=of a] (r) {recorded panel of meshes (idea \idearef{72}); held views};
-  \node[nosp/box, text width=3.3cm, right=of r] (c) {units with headroom must win; units without headroom must not lose (ratio at most 1.0)};
+  \node[nosp/box, text width=3.3cm, right=of r] (c) {18 units (9 meshes, 2 splits): headroom units at most 0.97; the others and every cap holdout unit at most 1.0};
   \node[nosp/pass, text width=1.8cm, right=of c, yshift=6mm] (p) {PASS};
   \node[nosp/fail, text width=1.8cm, right=of c, yshift=-6mm] (f) {FAIL};
   \draw[nosp/arrow] (a) -- (r); \draw[nosp/arrow] (r) -- (c);
@@ -62,7 +62,7 @@ No network. The table is over view-direction cells. Its input is the recorded pa
 \end{tikzpicture}
 \caption{\texttt{143\string_structure\string_table\string_more\string_meshes} test gate, as recorded.}\label{fig:o143-3}
 \end{figure}
-Gate as declared (item 64): units with headroom must win as declared, and units without headroom and the unseen region must do no harm (ratio at most 1.0).
+Gate as declared (item 64): for each of the 9 measured meshes and both splits, the pooled table cost over the pooled best single structure cost on the held-out views must be at most 0.97 where the unit has headroom on the training views, and at most 1.0 (do no harm) for units without headroom and for every cap holdout unit.
 
 \subsection*{Guards of a run}
 \Cref{fig:o143-seq} shows the flow as it is written, and where a guard would stop it. The idea was never run, so no verdict was recorded.

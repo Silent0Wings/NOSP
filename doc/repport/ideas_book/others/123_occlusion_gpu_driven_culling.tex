@@ -48,11 +48,11 @@ No model is trained in this idea: the network is idea \idearef{100}'s, moved to 
 No model is trained.
 
 \subsection*{Test gate}
-Gate, as recorded: GPU time against the full mesh, GPU memory near one mesh, at most 256 bytes of CPU-to-GPU traffic per frame, and a guard that the network must decide something; not run.
+Gate, as recorded: GPU time against exact back-face culling at the camera point; resident GPU bytes at most 1.10 times the full mesh plus the network's weights; at most 256 bytes of CPU-to-GPU traffic per frame; and a guard that the network must decide something; not run.
 \Cref{fig:o123-3} shows the gate.
 \begin{figure}[H]\centering
 \begin{tikzpicture}[node distance=5mm and 6mm]
-  \node[nosp/data, text width=3.3cm] (arms) {GPU-driven; full mesh};
+  \node[nosp/data, text width=3.3cm] (arms) {GPU-driven; back-face at point};
   \node[nosp/model, text width=3.3cm, right=of arms] (runs) {9 merged meshes};
   \node[nosp/gate, text width=2.8cm, right=of runs] (crit) {time, memory, traffic, guard};
   \node[nosp/pass, text width=2.4cm, below right=of crit] (pass) {PASS (not reached)};
@@ -93,7 +93,7 @@ Gate, as recorded: GPU time against the full mesh, GPU memory near one mesh, at 
 \begin{tabularx}{\linewidth}{@{}Q@{}}
 \toprule
 Arm & Meshes & Training & Inference & Result \\ \midrule
-Full mesh (baseline) & 9 merged meshes & none & none & \notrecorded \\
+Back-face at point (baseline) & 9 merged meshes & none & none & \notrecorded \\
 GPU-driven culling & 9 merged meshes & reads idea \idearef{100} & GPU & not run \\
 \bottomrule
 \end{tabularx}

@@ -95,7 +95,7 @@ Gate, as recorded: learned keep list against light-frustum culling, on held-out 
   \nospguard{3}{guard: baseline does real work on each shell}{BLOCKED (first try: 94.5 \% kept)}
   \nospguard{3}{pooled A/A control of the full mesh}{INCOMPLETE}
   \nospmsg{3}{6}{per tier: pooled worst-seed median and joint CI}
-  \nospnote{1}{FAIL 0 of 3 tiers (2026-11-17), after two BLOCKED tries}
+  \nospnote{1}{FAIL 0 of 3 tiers (2026-11-17), after one BLOCKED run}
 \end{nospseq}
 
 \subsection*{Results against the baselines}
@@ -123,7 +123,20 @@ Pooled A/A control & 9 merged meshes & none & none & 1.0000-1.0001; half-width 0
 \end{nospchart}
 
 \subsection*{Limits and disclaimer}
-FAIL 0/3 on the run of 2026-11-17, after two BLOCKED tries. The first run stopped on the degenerate-baseline guard (on T100k\_3 the light-frustum test kept 94.5 \% of groups). The guard was then loosened to 95 \% for shell 1.75 only (item 40e, cited in the gate note). The audit found a summary-stage crash (fixed; no re-timing) and a design omission, cause harness\_bug, training\_data second (item 109). Item 115 withdrew the drop and ordered a new variant; the fixed variant is idea \idearef{146}, which is a winner (item 137). Catalog fail class: implementation.
+FAIL 0/3 on the run of 2026-11-17, after one BLOCKED run (\Cref{fig:o109-rv1}). The guard was loosened to 95 \% for shell 1.75 only (item 40e, cited in the gate note). The audit found a summary-stage crash (fixed; no re-timing) and a design omission, cause harness\_bug, training\_data second (item 109). Item 115 withdrew the drop and ordered a new variant; the fixed variant is idea \idearef{146}, which is a winner (item 137). Catalog fail class: implementation.
+
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=4mm and 5mm]
+  \node[nosp/fail, text width=2.4cm] (a) {run 1: BLOCKED by the degenerate-baseline guard (T100k\_3 kept 94.5 \%, limit 90 \%)};
+  \node[nosp/data, text width=2.4cm, right=of a] (b) {guard loosened to 95 \% for shell 1.75 (item 40e)};
+  \node[nosp/fail, text width=2.4cm, right=of b] (c) {re-run: FAIL 0/3 (2026-11-17, hardware VALID)};
+  \node[nosp/pass, text width=2.4cm, right=of c] (d) {successor: fixed variant, idea \idearef{146}, PASS 3/3};
+  \draw[nosp/arrow] (a) -- (b);
+  \draw[nosp/arrow] (b) -- (c);
+  \draw[nosp/arrow] (c) -- (d);
+\end{tikzpicture}
+\caption{109 history: the guard stopped the first run; the loosened guard gave the re-run, which failed; the fixed variant, a new idea, passed.\label{fig:o109-rv1}}
+\end{figure}
 
 \subsection*{Cost}
 Run times: \notrecorded. Training time: \notrecorded.

@@ -51,7 +51,7 @@ For each camera ball, the kept triangles of the network arm (exact back-face tri
 No picture of this idea exists in \texttt{doc/repport/diagrams/}. The schematic above is the only figure.
 
 \subsection*{Model}
-No model in this idea. The kept meshes come from the network of idea \idearef{89}, which reuses idea \idearef{79}'s training settings (3 blocks of 128 hidden units, 3000 steps; \nolinkurl{playground/79_view_culled_imposter_buckets/configs/buckets.json}). Training device for idea \idearef{89}: \notrecorded here.
+No model in this idea. The kept meshes come from the network of idea \idearef{89}, which reuses idea \idearef{79}'s training settings (3 blocks of 128 hidden units, 3000 steps; \nolinkurl{playground/79_view_culled_imposter_buckets/configs/buckets.json}). Training device for idea \idearef{89}: \notrecorded\ here.
 
 \subsection*{Test gate}
 \Cref{fig:o87-2} shows the test gate.
@@ -92,8 +92,8 @@ Gate, as recorded: at least 5 gated meshes of idea \idearef{89}'s full run, wors
 \begin{tabularx}{\linewidth}{@{}p{3.6cm}p{2.6cm}p{2.4cm}p{2.4cm}X@{}}\toprule
 Mesh & Network / back-face (CI upper) & A/A half-width (full mesh) & A/A ratio & Result \\\midrule
 high\_\allowbreak depth\_\allowbreak complexity & 0.977 (0.999) & 3.624 \% & 1.017 & BLOCKED \\
-elongated\_diagonal & 0.985 (\notrecorded) & 5.640 \% & 1.024 & BLOCKED \\
-lowpoly, id 9750bf60\ldots & \notrecorded & 1.892 \% & 0.995 & BLOCKED \\
+elongated\_diagonal & 0.985 (1.047) & 5.640 \% & 1.024 & BLOCKED \\
+lowpoly, id 9750bf60\ldots & 0.964 (0.995) & 1.892 \% & 0.995 & BLOCKED \\
 \bottomrule\end{tabularx}
 \end{table}
 \Cref{fig:o87-c1} charts the A/A control half-widths of the table.
@@ -112,7 +112,7 @@ lowpoly, id 9750bf60\ldots & \notrecorded & 1.892 \% & 0.995 & BLOCKED \\
 \end{itemize}
 
 \subsection*{Cost}
-Full run: 166 s before it stopped, exit code 3 (hardware record). Time to train: none in this idea.
+Full run: 166 s before it stopped, exit code 3; hardware record INVALID (power plan Turbo, not Performance; foreign load 9.2 \% against an 8 \% limit). Time to train: none in this idea.
 
 \subsection*{Sources}
 \begin{itemize}[nosep]

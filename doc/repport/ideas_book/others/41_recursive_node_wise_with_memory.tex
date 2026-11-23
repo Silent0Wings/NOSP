@@ -56,7 +56,7 @@ Idea \idearef{09}'s recursive model already carries a hidden state. This idea ad
   {Inputs of one node, as an example: the control against the arm with explicit memory. Illustration, not a measured view.\label{fig:o41-sbs}}
 \subsection*{Visual}
 \Cref{fig:o41-2} is the picture kept in the repository.
-\begin{figure}[H]\centering
+\begin{figure}[!htbp]\centering
 \includegraphics[width=.6\linewidth,height=5cm,keepaspectratio]{doc/repport/diagrams/41_recursive_node_wise_with_memory.png}
 \caption{Existing picture from the repository (doc/repport/diagrams).}\label{fig:o41-2}
 \end{figure}
@@ -133,7 +133,7 @@ Label tree against SAH & held-out & none & none & 1.9 \% better than SAH \\
 The catalog's fail class is 'idea'. The near-miss audit of 2026-11-17 (item 117 of my decisions record) gives the cause as no headroom: even the best case gained under 0.5 \% against a 1 \% bar, and the label tree itself was only 1.9 \% better than SAH. Decision: DROP. The audit counted 60 full-batch steps, 180 views and one mesh.
 
 \subsection*{Cost}
-Only the pre-check ran, so no model was trained and no measured run was timed past it. Time to run: \notrecorded.
+The pre-check trained M0 and M3 (the upper bound) and then stopped the flow, so M1 and M2 were never trained and no measured run was timed past it. Time to run: \notrecorded.
 
 \subsection*{Sources}
 \begin{itemize}[nosep]

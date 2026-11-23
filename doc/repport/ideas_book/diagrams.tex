@@ -40,7 +40,7 @@
   % actors spread over at most about 15 cm, so any count from 2 to 6 fits the text width
   \pgfmathsetmacro{\nospSeqX}{min(2.9, 14.5/max(1,\the\nospSeqActors-1))}%
   \begin{figure}[H]\centering
-  \begin{tikzpicture}[x=\nospSeqX cm, y=-0.62cm]
+  \begin{tikzpicture}[x=\nospSeqX cm, y=-0.68cm]
   \foreach \a [count=\i] in {#1} {\node[nosp/actor, minimum width={min(1.9cm, 0.92*\nospSeqX cm)}] (seqA\i) at (\i,0) {\a};}%
 }{%
   \pgfmathtruncatemacro{\nospSeqEnd}{\the\nospSeqRow+1}%
@@ -49,9 +49,9 @@
   \caption{\nospSeqCaption}\end{figure}%
 }
 \newcommand{\nospmsg}[3]{\global\advance\nospSeqRow by 1
-  \draw[nosp/msg] (#1,\the\nospSeqRow) -- node[above, font=\scriptsize, fill=white, inner sep=1pt] {#3} (#2,\the\nospSeqRow);}
+  \draw[nosp/msg] (#1,\the\nospSeqRow) -- node[above=2pt, font=\scriptsize, fill=white, inner sep=1pt] {#3} (#2,\the\nospSeqRow);}
 \newcommand{\nospreply}[3]{\global\advance\nospSeqRow by 1
-  \draw[nosp/reply] (#1,\the\nospSeqRow) -- node[above, font=\scriptsize, fill=white, inner sep=1pt] {#3} (#2,\the\nospSeqRow);}
+  \draw[nosp/reply] (#1,\the\nospSeqRow) -- node[above=2pt, font=\scriptsize, fill=white, inner sep=1pt] {#3} (#2,\the\nospSeqRow);}
 \newcommand{\nospguard}[3]{\global\advance\nospSeqRow by 1
   \node[nosp/guard] (g) at (#1,\the\nospSeqRow) {#2};
   \node[font=\scriptsize\bfseries, text=nospFail, anchor=west] at ([xshift=2mm]g.east) {$\to$ #3};}

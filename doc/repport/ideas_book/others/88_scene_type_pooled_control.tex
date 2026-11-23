@@ -73,13 +73,13 @@ Gate, as recorded in \texttt{verdict.json}: for each category (architecture, clu
 \subsection*{Results against the baselines}
 \Cref{tab:o88-3} lists the arms and their results.
 \begin{table}[H]\centering\small
-\caption{Idea 88 against the single-object median. Below 1 means the scene type gains more. None does, with 95 \% confidence.}\label{tab:o88-3}
+\caption{Idea 88 against the single-object median. Below 1 means the scene type gains more. None does, with 95 \% confidence. Every type passes its A/A control (median ratio, half-width).}\label{tab:o88-3}
 \begin{tabularx}{\linewidth}{@{}UVVVY@{}}\toprule
-Category & Median pick / SAH & Statistic (CI upper) & A/A (all six types pass) & Result \\\midrule
-Architecture & 0.926 & 0.952 (1.002) & 0.9999, half-width 0.104 \% & FAIL \\
-Clutter & 0.985 & 1.012 (1.034) & 0.9997, half-width 0.085 \% & FAIL \\
-Interior & 0.955 & 0.981 (1.008) & 0.9999, half-width 0.089 \% & FAIL \\
-Single objects (median) & 0.973 & 1 (reference) & organic, thin, lowpoly pass & reference \\
+Category & Median pick / SAH & Statistic (CI upper) & A/A ratio, half-width & Result \\\midrule
+Architecture & 0.926 & 0.952 (1.002) & 0.9999, 0.104 \% & FAIL \\
+Clutter & 0.985 & 1.012 (1.034) & 0.9997, 0.085 \% & FAIL \\
+Interior & 0.955 & 0.981 (1.008) & 0.9999, 0.089 \% & FAIL \\
+Single objects (median) & 0.973 & 1 (reference) & organic, thin, lowpoly: pass & reference \\
 \bottomrule\end{tabularx}
 \end{table}
 \Cref{fig:o88-c1} charts the statistic of each category with its CI upper end.

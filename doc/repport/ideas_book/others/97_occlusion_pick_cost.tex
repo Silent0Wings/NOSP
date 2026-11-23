@@ -82,7 +82,7 @@ The gate: in each tier, the median over the tier's meshes of (pick time + networ
 Tier & Arm & Training & Inference & Result \\\midrule
 T100k & pick + network draw vs full draw & none (idea \idearef{96}'s draws) & none & median 0.414 (CI upper 0.418): 59 \% faster; PASS \\
 T250k & pick + network draw vs full draw & none (idea \idearef{96}'s draws) & none & median 0.552 (CI upper 0.559): 45 \% faster; PASS \\
-T500k & pick + network draw vs full draw & none (idea \idearef{96}'s draws) & none & median 0.548 (CI upper 0.552): 45 \% faster; PASS \\
+T500k & pick + network draw vs full draw & none (idea \idearef{96}'s draws) & none & median 0.548 (CI upper 0.5515): 45 \% faster; PASS \\
 \bottomrule\end{tabularx}
 \end{table}
 \Cref{fig:o97-c1} charts the median cost of the pick plus the network draw against the full draw, per tier.
@@ -94,17 +94,17 @@ T500k & pick + network draw vs full draw & none (idea \idearef{96}'s draws) & no
 The pick costs about 0.2 microseconds per view, 0.2 to 1.0 \% of the full mesh's draw. Against the back-face arm (with its pick), the pooled ratio was 0.48 to 0.69 (reported, not gated), which is 31 to 52 \% faster. The pooled A/A control was within 0.02 \% of 1 (half-width at most 0.06 \%).
 
 \subsection*{Limits and disclaimer}
-The GPU draw times are idea \idearef{96}'s pinned rows, not timed again; only the pick is timed fresh (my round 49 of decisions item 5, tagged "[ambigious] [need revision]"). The denominator is the full mesh's GPU time alone, as written: a conservative choice, because every arm also pays a pick in the tool. Holes are reported only. The quick run was BLOCKED on its A/A control (median 1.008, half-width 2.6 \%). Nothing has graduated (owner's decision).
+The GPU draw times are idea \idearef{96}'s pinned rows, not timed again; only the pick is timed fresh (my round 49 of decisions item 5, tagged "[ambigious] [need revision]"). The denominator is the full mesh's GPU time alone, as written: a conservative choice, because every arm also pays a pick in the tool. Holes are reported only. The quick run was BLOCKED on its A/A control (median 1.0084, half-width 2.601 \%). Nothing has graduated (owner's decision).
 
 \subsection*{Cost}
 Full run 65 s (2026-11-13). Quick run: time not recorded. Training: none. Estimate against real time: \notrecorded.
 
 \subsection*{Sources}
 \begin{itemize}[nosep]
-  \src{.ignore/owner_decisions.md}{round 49 items 1, 2, 4, 5, 7 (gate, pick method, inherited rules, result PASS)}
+  \src{.ignore/owner_decisions.md}{round 49 items 1, 2, 4, 5, 7 (gate, pick method, result PASS)}
   \src{playground/_output/97_occlusion_pick_cost/full/verdict.json}{PASS 3/3; median and CI key values per tier}
   \src{playground/_output/97_occlusion_pick_cost/full/hardware_run.md}{VALID; 65 s}
   \src{playground/_output/97_occlusion_pick_cost/quick/verdict.json}{BLOCKED; A/A median 1.0084, half-width 2.601 \%}
-  \src{playground/97_occlusion_pick_cost/README.md}{status PASS; pick about 0.2 microseconds per view}
+  \src{playground/97_occlusion_pick_cost/README.md}{status PASS; pick 0.2 microseconds per view}
   \src{doc/ideas/catalog.json}{family culling; abstract}
 \end{itemize}

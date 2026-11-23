@@ -23,7 +23,7 @@ The cell is the whole view. For each pose and depth level, the tool records whic
 
 \subsection*{Visual}
 \Cref{fig:o10-2} shows the picture from the repository.
-\begin{figure}[H]\centering
+\begin{figure}[!htbp]\centering
 \includegraphics[width=.42\linewidth]{doc/repport/diagrams/10_partitioner_gradient_whole_view.png}
 \caption{Picture from the repository: idea \idearef{10} (partitioner gradient, whole view).}\label{fig:o10-2}
 \end{figure}
@@ -44,7 +44,7 @@ Gate 1: the pooled net oracle gain (restart and overhead charged) of the whole-v
 \end{tikzpicture}
 \caption{10 gate 1.}\label{fig:o10-3}
 \end{figure}
-Gate, as recorded: variant A has complete rows for both workloads, and its pooled net oracle gain is at least 1 \% in at least one workload. I accepted the pooled reading on 2026-11-10.
+Gate, as recorded: variant A has complete rows for both workloads, and its pooled net oracle gain is below 1 \% in both (0.0 \% ray traversal, 0.84 \% frustum culling). I accepted the pooled reading on 2026-11-10.
 
 \subsection*{Guards of a run}
 \Cref{fig:o10-seq} shows a full run in order, and every point where a guard can stop it before the gate is read.

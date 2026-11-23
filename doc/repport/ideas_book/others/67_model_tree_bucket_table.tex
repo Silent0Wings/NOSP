@@ -12,7 +12,7 @@ Picks one model-built depth-2 tree per view-direction cell from the training vie
   \node[nosp/box, text width=2.2cm, right=of look] (tree) {stored depth-2 tree};
   \node[nosp/box, text width=2.2cm, right=of tree] (sah) {compared with SAH};
   \node[nosp/model, text width=2.4cm, above=7mm of look] (tab) {table: one depth-2 tree per cell, lowest pooled cost};
-  \node[nosp/model, text width=2.7cm, left=of tab] (m) {idea \idearef{09} model, run offline (ONNX, CPU)};
+  \node[nosp/model, text width=2.7cm, left=13mm of tab] (m) {idea \idearef{09} model, run offline (ONNX, CPU)};
   \draw[nosp/arrow] (dir) -- (look); \draw[nosp/arrow] (look) -- (tree); \draw[nosp/arrow] (tree) -- (sah);
   \draw[nosp/arrow] (m) -- node[above, font=\scriptsize] {trees} (tab); \draw[nosp/arrow] (tab) -- (look);
   \begin{scope}[on background layer]
@@ -24,7 +24,7 @@ Picks one model-built depth-2 tree per view-direction cell from the training vie
 
 \subsection*{Visual}
 \Cref{fig:o67-2} is the picture kept in the repository.
-\begin{figure}[H]\centering
+\begin{figure}[!htbp]\centering
 \includegraphics[width=.6\linewidth,height=5cm,keepaspectratio]{doc/repport/diagrams/67_model_tree_bucket_table.png}
 \caption{Existing picture from the repository (doc/repport/diagrams).}\label{fig:o67-2}
 \end{figure}

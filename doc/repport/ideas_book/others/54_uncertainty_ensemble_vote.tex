@@ -35,7 +35,7 @@ Small copies of idea \idearef{09}'s recursive model vote at each node (majority 
 
 \subsection*{Visual}
 \Cref{fig:o54-2} shows the repository picture.
-\begin{figure}[H]\centering
+\begin{figure}[!htbp]\centering
 \includegraphics[width=.6\linewidth,height=5cm,keepaspectratio]{doc/repport/diagrams/54_uncertainty_ensemble_vote.png}
 \caption{Existing picture from the repository (doc/repport/diagrams).}\label{fig:o54-2}
 \end{figure}
@@ -93,7 +93,7 @@ For every ensemble: vote plus sweep, divided by the mean member cost on held-out
 \Cref{tab:o54-5} lists the results against the baselines.
 \begin{table}[H]\centering\small
 \caption{Results against the baselines (numbers from the verdict file unless marked otherwise).}\label{tab:o54-5}
-\begin{tabularx}{\linewidth}{@{}p{3.1cm}p{2.6cm}p{2.9cm}p{2.5cm}X@{}}\toprule
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{3.1cm}>{\raggedright\arraybackslash}p{2.6cm}>{\raggedright\arraybackslash}p{2.9cm}>{\raggedright\arraybackslash}p{2.5cm}>{\raggedright\arraybackslash}X@{}}\toprule
 \textbf{Arm} & \textbf{Scope} & \textbf{Training} & \textbf{Inference} & \textbf{Result} \\\midrule
 Mean member model & held-out, 40 views & idea \idearef{09} copies & ONNX \citep{onnxruntime}, CPU & baseline \\
 Vote plus sweep, E1 / E2 / E3 & held-out, 40 views & 9 members & ONNX, CPU & 0.9929, 0.9908 and 0.9969 of members (need 0.99): fails 3 of 3 \\

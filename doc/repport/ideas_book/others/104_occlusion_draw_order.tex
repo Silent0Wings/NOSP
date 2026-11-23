@@ -112,7 +112,7 @@ Gate, as recorded: the learned order against front-to-back order, GPU time, on e
 \subsection*{Results against the baselines}
 \Cref{tab:o104-5} lists the arms and their results.
 \begin{table}[H]\centering\small\raggedright
-\caption{104\_occlusion\_draw\_order against its baselines, as recorded (ratio to the baseline; below 1 is faster).}\label{tab:o104-5}
+\caption{104\_occlusion\_draw\_order against its baselines, first run as recorded (ratio to the baseline; below 1 is faster).}\label{tab:o104-5}
 \begin{tabularx}{\linewidth}{@{}Q@{}}
 \toprule
 Arm & Meshes & Training & Inference & Result \\ \midrule
@@ -137,7 +137,17 @@ Overdraw & 9 merged meshes & none & none & learned 1.32-1.55; front-to-back 1.25
 \end{nospchart}
 
 \subsection*{Limits and disclaimer}
-FAIL on all tiers, in the first run and in re-time 2. The learned orders drew more overdraw than front-to-back on every mesh, so the network learned nothing better than sorting by distance. Hardware record: INVALID in the first run (the run's own training process at sample 1) and in re-time 2 (a git process); VALID in re-time 3 with the same verdict (items 9, 20, 22). Reporting bug, not gated: the clear-share column is wrong; a clear costs 0.5-3 \%.
+FAIL on all tiers in the first run, in re-time 2 and in re-time 3 (\Cref{fig:o104-rv1}). The learned orders drew more overdraw than front-to-back on every mesh, so the network learned nothing better than sorting by distance. Reporting bug, not gated: the clear-share column is wrong; a clear costs 0.5-3 \%.
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=4mm and 6mm]
+  \node[nosp/fail, text width=2.5cm] (a) {first run: FAIL, record INVALID (own training process)};
+  \node[nosp/fail, text width=2.5cm, right=of a] (b) {re-time 2: FAIL, record INVALID (git process)};
+  \node[nosp/fail, text width=2.5cm, right=of b] (c) {re-time 3: FAIL, record VALID};
+  \draw[nosp/arrow] (a) -- (b);
+  \draw[nosp/arrow] (b) -- (c);
+\end{tikzpicture}
+\caption{104 runs in order: each ended FAIL; the hardware record was INVALID in the first two and VALID in the third (items 9, 20, 22).\label{fig:o104-rv1}}
+\end{figure}
 
 \subsection*{Cost}
 Run times: \notrecorded. Training time: \notrecorded.

@@ -78,7 +78,7 @@ Idea \idearef{56}'s recorded models are read and run again, and they must reprod
 
 \subsection*{Visual}
 \Cref{fig:w62-2} is the picture from the repository.
-\begin{figure}[H]\centering
+\begin{figure}[!htbp]\centering
 \includegraphics[width=.8\linewidth]{doc/repport/diagrams/mechanism_62_classifier_rejittered_rays.png}
 \caption{Repository picture: the mechanism of idea \idearef{62}.}\label{fig:w62-2}
 \end{figure}
@@ -141,13 +141,13 @@ Gate, as recorded (declared before any code or run, my round 7 of decisions, ite
 
 \subsection*{Results against the baselines}
 \Cref{fig:w62-c1} charts the recorded results.
-\begin{nospchart}[nosp ratio, height=5.2cm, xmin=0.97, xmax=1.005, xtick={0.97,0.98,0.99}]{cost ratio to the SAH tree (left of 1 is cheaper)}{Seed 1337 new rays,Seed 7 new rays,Seed 42 new rays,Seed 1337 label grid,Seed 7 label grid,Seed 42 label grid}{Idea 62 against the SAH tree, counted cost, bunny, 972 views. Green: the gated result on new rays (jitter 1 to 4 pooled). Grey: the same trees on idea 56's label grid (jitter 0), reference only.\label{fig:w62-c1}}
+\begin{nospchart}[nosp ratio, height=5.2cm, xmin=0.97, xmax=1.005, xtick={0.97,0.98,0.99}]{cost ratio to the SAH tree (left of 1 is cheaper)}{Seed 1337 new rays,Seed 7 new rays,Seed 42 new rays,Seed 1337 label grid,Seed 7 label grid,Seed 42 label grid}{Idea 62 against the SAH tree, counted cost, bunny, 972 views. Green: the gated result on new rays (jitter 1 to 4 pooled). Yellow: the same trees on idea 56's label grid (jitter 0), reported only.\label{fig:w62-c1}}
   \nospratio{Seed 1337 new rays}{0.99467}{nospWin}
   \nospratio{Seed 7 new rays}{0.99637}{nospWin}
   \nospratio{Seed 42 new rays}{0.99777}{nospWin}
-  \nospratio{Seed 1337 label grid}{0.99459}{nospWin}
-  \nospratio{Seed 7 label grid}{0.99641}{nospWin}
-  \nospratio{Seed 42 label grid}{0.99773}{nospWin}
+  \nospratio{Seed 1337 label grid}{0.99459}{nospYellow}
+  \nospratio{Seed 7 label grid}{0.99641}{nospYellow}
+  \nospratio{Seed 42 label grid}{0.99773}{nospYellow}
 \end{nospchart}
 \Cref{tab:w62-5} lists the arms and their numbers.
 \begin{table}[H]\centering\small
@@ -174,9 +174,14 @@ In plain terms: the margin on new rays matches the one idea \idearef{56} found o
 
 \subsection*{Cost}
 \Cref{fig:w62-p1} shows where the run time went.
-\nosppie{Where the 170 s of the full run went (recorded stage times, seconds).\label{fig:w62-p1}}{168.6/scoring, 0.3/inputs, 0.1/inference, 0.5/summary}
+\begin{nospchart}[nosp base, xmin=0, xmax=200, height=3.2cm]{recorded stage times (seconds)}{scoring,inputs,inference,summary}{Where the 170 s of the full run went (recorded stage times, seconds).\label{fig:w62-p1}}
+  \addplot[nosp neutral] coordinates {(168.6,scoring)};
+  \addplot[nosp neutral] coordinates {(0.3,inputs)};
+  \addplot[nosp neutral] coordinates {(0.1,inference)};
+  \addplot[nosp neutral] coordinates {(0.5,summary)};
+\end{nospchart}
 \begin{itemize}[nosep]
-  \item Recorded stage times: about 170 seconds in total (pie above).
+  \item Recorded stage times: about 170 seconds in total (chart above).
   \item Training: none.
   \item No estimate against real time is recorded.
 \end{itemize}

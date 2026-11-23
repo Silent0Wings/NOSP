@@ -48,11 +48,11 @@ No picture of this idea exists in \texttt{doc/repport/diagrams/} or in \texttt{.
 \end{figure}
 
 \subsection*{Model}
-No model is trained here: the idea reads idea \idearef{100}'s network, which predicts a per-cell mask per view (abstract). Memory is gated at most 1.10 times the mesh.
+No model is trained here: the idea reads idea \idearef{100}'s network, which predicts a per-cell mask per view (abstract). GPU memory against 1.10 times the mesh is reported, not gated.
 No model is trained.
 
 \subsection*{Test gate}
-Gate, as recorded: masked draw against back-face culling at the camera point, GPU time, each tier must pass with CI upper below 1; GPU memory at most 1.10 times the mesh.
+Gate, as recorded: masked draw against back-face culling at the camera point, GPU time, each tier must pass with CI upper below 1; GPU memory against 1.10 times the mesh is reported only.
 \Cref{fig:o121-3} shows the test gate.
 \begin{figure}[H]\centering
 \begin{tikzpicture}[node distance=5mm and 6mm]

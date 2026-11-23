@@ -60,7 +60,7 @@ No picture of this idea exists in \texttt{doc/repport/diagrams/} or in \texttt{.
   {A small tree of one view, as an example: a box test on every reached node against a network that accepts a node as fully inside. Illustration, not a measured view.\label{fig:o120-2}}
 
 \subsection*{Model}
-An MLP with 3 x 128 hidden layers, 8 frustum features, one keep probability per node, three seeds, 400 training views per mesh (gate note, playground README). ONNX Runtime on the CPU, one thread, from Python per view, outside the gate.
+An MLP with 3 x 128 hidden layers, 8 frustum features, one keep probability per node, three seeds, 400 training views per mesh (owner\_decisions.md line 1111; playground README). ONNX Runtime on the CPU, one thread, from Python per view, outside the gate.
 \Cref{fig:o120-3} shows the training path.
 \begin{figure}[H]\centering
 \begin{tikzpicture}[node distance=4mm and 5mm]
@@ -112,7 +112,7 @@ Gate, as recorded: learned walk against the exact early stop, CPU time, on each 
   \nospmsg{3}{5}{timing: CPU walks, learned and exact}
   \nospguard{3}{A/A control}{INCOMPLETE}
   \nospmsg{3}{6}{per tier: learned vs exact, CI $<$ 1}
-  \nospnote{3}{FAIL: 1 of 3 tiers (2026-11-16)}
+  \nospnote{3}{FAIL: 1 of 3 tiers (2026-11-15)}
 \end{nospseq}
 
 \subsection*{Results against the baselines}
@@ -145,7 +145,17 @@ Pooled A/A control & 9 merged meshes & none & none & 0.9998-1.0003; half-width 0
 \end{nospchart}
 
 \subsection*{Limits and disclaimer}
-FAIL on 1 of 3 tiers. Nearly all of the gain is the exact early stop itself: the exact early stop alone is 0.22 to 0.32 of the hierarchical walk. With inference counted, the learned walk is 4.9 to 5.6 times the exact early stop (item 50). The net removes only 4.5 to 13 \% of box tests. The audit of 2026-11-17 found no room: inference is far above the whole walk, and I dropped it (owner\_decisions.md line 1111, failure-class table).
+FAIL on 1 of 3 tiers, and the gain is not the network (\Cref{fig:o120-flow}). The audit of 2026-11-17 found no room, and I dropped it (owner\_decisions.md line 1111, failure-class table; item 117).
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=4mm and 4mm]
+  \node[nosp/data, text width=3.2cm] (a) {hierarchical walk (reference)};
+  \node[nosp/cpu, text width=3.2cm, right=of a] (b) {exact early stop alone: 0.22 to 0.32 of it};
+  \node[nosp/model, text width=3.2cm, right=of b] (c) {learned walk, inference counted: 4.9 to 5.6 times the exact stop};
+  \node[nosp/fail, text width=2.8cm, right=of c] (d) {DROP (no room)};
+  \draw[nosp/arrow] (a) -- (b); \draw[nosp/arrow] (b) -- (c); \draw[nosp/arrow] (c) -- (d);
+\end{tikzpicture}
+\caption{120: where the gain goes. Nearly all of it is the exact early stop; the net removes only 4.5 to 13 \% of box tests (item 50; line 1111).\label{fig:o120-flow}}
+\end{figure}
 
 \subsection*{Cost}
 Inference: 0.048-0.178 ms per view, against 0.011 ms for the exact early stop (item 50). Run times: \notrecorded.
@@ -153,6 +163,6 @@ Inference: 0.048-0.178 ms per view, against 0.011 ms for the exact early stop (i
 \subsection*{Sources}
 \begin{itemize}[nosep]
   \src{doc/ideas/catalog.json}{entry: family, one\_line, gate\_note, fail\_class (where present)}
-  \src{.ignore/owner_decisions.md}{items 50; line 1111 (failure-class table)}
+  \src{.ignore/owner_decisions.md}{items 50, 117; line 1111 (failure-class table)}
   \src{playground/120_frustum_early_stop/README.md}{MLP 3 x 128, 8 frustum features, 3 seeds, 48 poses per mesh}
 \end{itemize}

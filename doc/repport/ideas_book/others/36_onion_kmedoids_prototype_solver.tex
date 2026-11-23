@@ -23,8 +23,8 @@ Training anchors are grouped by k-medoids on their measured cost vectors, and ea
 
 \subsection*{Visual}
 \Cref{fig:o36-2} shows the existing picture from the repository.
-\begin{figure}[H]\centering
-\includegraphics[width=.6\linewidth,height=5cm,keepaspectratio]{doc/repport/diagrams/36_onion_kmedoids_prototype_solver.png}
+\begin{figure}[!htbp]\centering
+\includegraphics[width=\linewidth,height=.42\textheight,keepaspectratio]{doc/repport/diagrams/36_onion_kmedoids_prototype_solver.png}
 \caption{Existing picture from the repository (doc/repport/diagrams).}\label{fig:o36-2}
 \end{figure}
 
@@ -80,7 +80,7 @@ For every seed and split: the hits keep rho of at least 0.97 on at least 97 \% o
 \caption{Results against the baselines (numbers from the verdict file unless marked otherwise).}\label{tab:o36-4}
 \begin{tabularx}{\linewidth}{@{}p{3.1cm}p{2.6cm}p{2.9cm}p{2.5cm}X@{}}\toprule
 \textbf{Arm} & \textbf{Scope} & \textbf{Training} & \textbf{Inference} & \textbf{Result} \\\midrule
-Radius-map gate (idea \idearef{32} rule) & scripted paths & none & none & \notrecorded (not in the verdict file) \\
+Radius-map gate (idea \idearef{32} rule) & scripted paths & none & none & \notrecorded{} (not in the verdict file) \\
 k-medoids prototypes & 6 units (3 seeds x 2 splits) & k-medoids & none & minimum non-flat hit rate 0.0 (need 0.35); minimum path skip gain -80.3 points (need +10) \\
 \bottomrule\end{tabularx}
 \end{table}

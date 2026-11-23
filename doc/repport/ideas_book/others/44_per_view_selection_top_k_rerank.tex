@@ -23,7 +23,7 @@ Idea \idearef{46}'s selector proposes its top structures; a small measured trace
 
 \subsection*{Visual}
 \Cref{fig:o44-2} shows the existing picture from the repository.
-\begin{figure}[H]\centering
+\begin{figure}[!htbp]\centering
 \includegraphics[width=.6\linewidth,height=5cm,keepaspectratio]{doc/repport/diagrams/44_per_view_selection_top_k_rerank.png}
 \caption{Existing picture from the repository (doc/repport/diagrams).}\label{fig:o44-2}
 \end{figure}
@@ -93,7 +93,7 @@ For every seed and split: net rerank cost (estimate rays charged) divided by the
 \Cref{tab:o44-5} lists the results against the baselines.
 \begin{table}[H]\centering\small
 \caption{Results against the baselines (numbers from the verdict file unless marked otherwise).}\label{tab:o44-5}
-\begin{tabularx}{\linewidth}{@{}p{3.1cm}p{2.6cm}p{2.9cm}p{2.5cm}X@{}}\toprule
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{3.1cm}>{\raggedright\arraybackslash}p{2.6cm}>{\raggedright\arraybackslash}p{2.9cm}>{\raggedright\arraybackslash}p{2.5cm}>{\raggedright\arraybackslash}X@{}}\toprule
 \textbf{Arm} & \textbf{Scope} & \textbf{Training} & \textbf{Inference} & \textbf{Result} \\\midrule
 Global best structure & held-out & none & none & baseline \\
 Charged oracle, best pick & interleaved, seed 1337 & none & none & 0.944 of global best (passes) \\
@@ -109,15 +109,15 @@ Charged oracle, rerank every view, k = 2 & interleaved, seed 1337 & none & none 
 \end{nospchart}
 
 \subsection*{Limits and disclaimer}
-The pre-check failed on the cap views: even a perfect pick, with its estimate rays charged, cost 0.7 \% more than the global best there. On interleaved views it reached 0.944, so the failure is on unseen directions. The verdict file records a 5.7 \% oracle gain. The catalog abstract gives about 4.4 \% for the bunny \citep{turk1994zippered}, while my record for idea \idearef{65} (line 441) cites 5.7 \% for idea \idearef{14}. 5.7 \% is used here.
+The pre-check failed on the cap views: even a perfect pick, with its estimate rays charged, cost 0.7 \% more than the global best there. On interleaved views it reached 0.944, so the failure is on unseen directions. The verdict file records a 5.7 \% oracle gain. The catalog abstract gives about 4.4 \% for the bunny \citep{turk1994zippered}, and idea \idearef{46}'s README gives 4.369 \% for the same bunny oracle. The verdict file's 5.693 \% is used here.
 
 \subsection*{Cost}
-Only the pre-check ran, so no model was trained and no measured run was timed past it. Time to run: \notrecorded.
+The train and calibrate stages ran: idea \idearef{46}'s CE selector was trained on the training fold, exported to ONNX and calibrated. The pre-check then stopped the flow, so no scored run followed and no measured run was timed past it. Time to run: \notrecorded.
 
 \subsection*{Sources}
 \begin{itemize}[nosep]
   \src{doc/ideas/catalog.json}{entry: fail class 'idea', abstract, gate note}
   \src{playground/_output/44_per_view_selection_top_k_rerank/full/verdict.json}{verdict FAIL, charged oracle ratios}
   \src{playground/44_per_view_selection_top_k_rerank/README.md}{status: FAIL at the pre-check, full run 2026-11-07}
-  \src{.ignore/owner_decisions.md}{line 441: idea 14's ceiling of 5.7 \% on the bunny; line 238: FAIL confirmed}
+  \src{.ignore/owner_decisions.md}{line 238: FAIL confirmed} \src{playground/46_per_view_selection_regret_loss/README.md}{measured oracle gain 4.369 \% on the bunny}
 \end{itemize}

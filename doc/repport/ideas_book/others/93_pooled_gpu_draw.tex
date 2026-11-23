@@ -10,7 +10,7 @@ The network kept mesh of idea \idearef{89} and its exact back-face kept mesh are
   \node[nosp/model, text width=2.4cm] (net) {network kept mesh, 35 meshes (idea \idearef{89})};
   \node[nosp/data, text width=2.4cm, right=12mm of net] (bf) {exact back-face kept mesh};
   \node[nosp/gpu, text width=4.2cm, below=16mm of $(net)!0.5!(bf)$] (draw) {draw both in alternating rounds, 512 draws per timer query, far cap views};
-  \node[nosp/cpu, text width=2.4cm, right=12mm of draw] (pool) {ratio per mesh, pooled median (worst of 3 seeds)};
+  \node[nosp/cpu, text width=2.4cm, right=22mm of draw] (pool) {ratio per mesh, pooled median (worst of 3 seeds)};
   \node[nosp/cpu, text width=2.4cm, right=of pool] (ci) {95 \% CI over whole directions; pooled A/A};
   \draw[nosp/arrow] (net) -- (draw); \draw[nosp/arrow] (bf) -- (draw);
   \draw[nosp/arrow] (draw) -- node[above, font=\scriptsize] {GPU times} (pool); \draw[nosp/arrow] (pool) -- (ci);

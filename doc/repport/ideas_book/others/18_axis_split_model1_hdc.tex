@@ -26,7 +26,7 @@ The same network as idea \idearef{01} predicts one root axis split from the came
 
 \subsection*{Visual}
 \Cref{fig:o18-2} shows the picture from the repository.
-\begin{figure}[H]\centering
+\begin{figure}[!htbp]\centering
 \includegraphics[width=.42\linewidth]{doc/repport/diagrams/18_axis_split_model1_hdc.png}
 \caption{Picture from the repository: idea \idearef{18} (axis-split Model 1, high-depth mesh).}\label{fig:o18-2}
 \end{figure}
@@ -83,17 +83,17 @@ Gate, as recorded: mean eta $\geq$ 0.85 (\texttt{nosp\_eval}) on every seed x sp
 \begin{tabularx}{\linewidth}{@{}Q@{}}\toprule
 Arm & Meshes & Training & Inference & Result \\\midrule
 Model, interleaved split & high depth complexity & 3 seeds & ONNX, CPU & pooled eta 0.882; cost 0.953 x SAH \\
-Model, cap-holdout split & high depth complexity & 3 seeds & ONNX, CPU & pooled eta 0.371; cost 0.944 x SAH (needs eta above 0.514) \\
+Model, cap-holdout split & high depth complexity & 3 seeds & ONNX, CPU & pooled eta 0.371; cost 0.944 x SAH (later ideas, from 19 on, set 0.514 for this split) \\
 Per-view oracle (reference) & high depth complexity & none & none & 3.35 \% better than the best constant plane \\\bottomrule
 \end{tabularx}
 \end{table}
 \Cref{fig:o18-c1} charts the pooled eta of the two splits against the value each needs.
-\begin{nospchart}[nosp base, height=3.2cm, extra x ticks={0.514,0.85}, extra x tick labels={need 0.514,need 0.85}, extra x tick style={grid style={black, dashed}, tick label style={font=\scriptsize\itshape, yshift=-11pt}}]{pooled eta}{Interleaved split,Cap-holdout split}{18, pooled eta of the model. Green: passes (interleaved needs 0.85). Red: below the 0.514 the cap-holdout split needs. Dashed lines: the two bars to reach.\label{fig:o18-c1}}
+\begin{nospchart}[nosp base, height=2.8cm, extra x ticks={0.514,0.85}, extra x tick labels={need 0.514,need 0.85}, extra x tick style={grid style={black, dashed}, tick label style={font=\scriptsize\itshape, yshift=-11pt}}]{pooled eta}{Interleaved split,Cap-holdout split}{18, pooled eta of the model. Green: passes (interleaved needs 0.85). Red: below this idea's gate (mean eta at least 0.85). Dashed lines: 0.85, this idea's gate, and 0.514, the cap-holdout bar that later ideas (from 19 on) set; shown for comparison.\label{fig:o18-c1}}
   \addplot[nosp better] coordinates {(0.882,Interleaved split)};
   \addplot[nosp worse] coordinates {(0.371,Cap-holdout split)};
 \end{nospchart}
 \Cref{fig:o18-c2} charts the cost against SAH.
-\begin{nospchart}[nosp ratio, height=3.2cm]{cost as a ratio of SAH (below 1 is better)}{Interleaved split,Cap-holdout split}{18, model cost against SAH on each split. Both are below SAH.\label{fig:o18-c2}}
+\begin{nospchart}[nosp ratio, height=2.8cm]{cost as a ratio of SAH (below 1 is better)}{Interleaved split,Cap-holdout split}{18, model cost against SAH on each split. Both are below SAH.\label{fig:o18-c2}}
   \nospratio{Interleaved split}{0.953}{nospWin}
   \nospratio{Cap-holdout split}{0.944}{nospWin}
 \end{nospchart}

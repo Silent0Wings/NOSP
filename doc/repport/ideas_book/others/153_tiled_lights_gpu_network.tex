@@ -57,7 +57,7 @@ Per-tile light lists\citep{harada2012forward} are predicted by a network in one 
 \end{figure}
 
 \subsection*{Model}
-A per-tile light network. Its size is \notrecorded in the record. Pre-check: about 1.10 million multiply-adds per frame, against 0.39 million for the exact test and 13 thousand for the binned one (catalog).
+A per-tile light network. Its size is \notrecorded{} in the record. Pre-check: about 1.10 million multiply-adds per frame, against 0.39 million for the exact test and 13 thousand for the binned one (catalog).
 
 \subsection*{Test gate}
 \Cref{fig:o153-3} shows the gate.
@@ -117,7 +117,7 @@ Binned assignment, per frame & pre-check & none & arithmetic & 13 thousand multi
 
 \subsection*{Limits and disclaimer}
 \begin{itemize}[nosep]
-  \item No room. The network needs about 2.8 times the exact test work on the GPU and about 84 times the binned baseline work (item 125).
+  \item No room. The network needs 1.10 million multiply-adds per frame, about 2.8 times the exact test's 0.39 million, and far more than the binned assignment's 13 thousand (item 125).
   \item AT REST, with no variants (item 125). Idea \idearef{148} is the form that runs.
 \end{itemize}
 

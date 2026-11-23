@@ -34,7 +34,7 @@ The same network as idea \idearef{21} (3 Fourier bands, residual MLP), trained o
 
 \subsection*{Visual}
 \Cref{fig:o23-2} shows the picture from the repository.
-\begin{figure}[H]\centering
+\begin{figure}[!htbp]\centering
 \includegraphics[width=.42\linewidth]{doc/repport/diagrams/23_axis_split_model1_hdc_3bands_confirm.png}
 \caption{Picture from the repository: idea \idearef{23} (3 bands, confirmation).}\label{fig:o23-2}
 \end{figure}
@@ -100,7 +100,17 @@ Confirmation idea \idearef{63}, \idearef{8} other seeds & high depth complexity 
 \end{nospchart}
 
 \subsection*{Limits and disclaimer}
-Verdict: FAIL as a result that holds. The own run passed, and I ruled that its verdict file stands (2026-11-18). The confirmation on fresh seeds failed (6 of 8), so the idea did not graduate (my decision, 2026-11-08). The pass does not reproduce on new seeds. Idea \idearef{21}'s README says the same: the spread between seeds was as large as the effect of the band count.
+\Cref{fig:o23-rv1} shows the order of the two verdicts.
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=4mm and 5mm]
+  \node[nosp/pass, text width=2.5cm] (a) {own run: PASS 8 of 8, verdict file stands (2026-11-18)};
+  \node[nosp/cpu, text width=2.5cm, right=of a] (b) {confirmation, idea \idearef{63}: FAIL 6 of 8 (2026-11-08)};
+  \node[nosp/fail, text width=2.5cm, right=of b] (c) {idea 23 does not graduate};
+  \draw[nosp/arrow] (a) -- (b); \draw[nosp/arrow] (b) -- (c);
+\end{tikzpicture}
+\caption{23 verdicts in order: the own run's verdict file stands, and the fresh-seed confirmation decides the graduation.\label{fig:o23-rv1}}
+\end{figure}
+Verdict: FAIL as a result that holds. The pass does not reproduce on new seeds. Idea \idearef{21}'s README says the same: the spread between seeds was as large as the effect of the band count.
 
 \subsection*{Cost}
 Run time: \notrecorded. Training time: \notrecorded.

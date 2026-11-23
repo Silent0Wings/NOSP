@@ -40,7 +40,7 @@ From a camera pose, a network predicts a split normal (snapped to one of 21 dire
 \end{figure}
 \subsection*{Visual}
 \Cref{fig:o16-2} shows the picture from the repository.
-\begin{figure}[H]\centering
+\begin{figure}[!htbp]\centering
 \includegraphics[width=.42\linewidth]{doc/repport/diagrams/16_view_conditioned_parameter_predictor.png}
 \caption{Picture from the repository: idea \protect\idearef{16} (view-conditioned parameter predictor).}\label{fig:o16-2}
 \end{figure}
@@ -96,7 +96,7 @@ Gate: the oriented predictor must beat AA-SAH and PCA (pooled cost ratio at most
 Arm & Meshes & Training & Inference & Result \\\midrule
 Predicted oriented split & bunny, 600 test views & trained, ONNX & CPU, 28 $\mu$s per view & cost 1.016 x AA-SAH (needs $\leq$ 1.00); 0.986 x PCA \\
 AA-SAH (baseline) & bunny, 600 test views & none & none & reference \\
-PCA-oriented split (baseline) & bunny, 600 test views & none & none & reference; the predictor beats it by 1.4 \% \\\bottomrule
+PCA-oriented split (baseline) & bunny, 600 test views & none & none & reference; the predictor beats it by 1.45 \% \\\bottomrule
 \end{tabularx}
 \end{table}
 \Cref{fig:o16-c1} charts the two cost ratios of the table.
@@ -106,7 +106,7 @@ PCA-oriented split (baseline) & bunny, 600 test views & none & none & reference;
 \end{nospchart}
 
 \subsection*{Limits and disclaimer}
-The predictor loses to AA-SAH by 1.6 \% and beats PCA by 1.5 \%. The gate's smoothness term is a training property, not a measured criterion. The median baseline was not implemented. I accepted the FAIL (decision on 2026-11-05). An earlier PASS, based on a hand formula over a generated point cloud, is void; the flow was rebuilt on measured costs on 2026-10-30.
+The predictor loses to AA-SAH by 1.6 \% and beats PCA by 1.45 \%. The gate's smoothness term is a training property, not a measured criterion. The median baseline was not implemented. I accepted the FAIL (decision on 2026-11-05). An earlier PASS, based on a hand formula over a generated point cloud, is void; the flow was rebuilt on measured costs on 2026-10-30.
 
 \subsection*{Cost}
 Run time: \notrecorded. Training time: \notrecorded.

@@ -1,4 +1,4 @@
-\ideaheader{\detokenize{127_onion_inference_hysteresis}}{Idea 127: Onion inference hysteresis}{\verdictRest}{knn}{caching}{\notrecorded}{speed}{The onion keeps the last network answer while the camera stays inside a validity envelope, and runs the network again only when the camera leaves it.}
+\ideaheader{\detokenize{127_onion_inference_hysteresis}}{Idea 127: Onion inference hysteresis}{\textcolor{nospRest}{\textbf{INCOMPLETE}}}{knn}{caching}{\notrecorded}{speed}{The onion keeps the last network answer while the camera stays inside a validity envelope, and runs the network again only when the camera leaves it.}
 
 \subsection*{Mechanism}
 The onion keeps the answer of a network while the camera moves inside a per-direction validity envelope calibrated on training paths. The network runs again only when the camera leaves the envelope.
@@ -62,7 +62,6 @@ No picture of this idea exists in \texttt{doc/repport/diagrams/} or in \texttt{.
 
 \subsection*{Model}
 No model is trained here: the idea reads idea \idearef{136}'s retrained networks where the gate names idea \idearef{100}'s (item 64). Layers and data: \notrecorded.
-No model is trained.
 
 \subsection*{Test gate}
 Gate, as recorded: envelope reuse against the every-frame network, end to end, with the calibrated reuse envelope; the run ended INCOMPLETE.
@@ -110,7 +109,19 @@ Envelope reuse & 9 meshes & \notrecorded & CPU, when outside the envelope & INCO
 \end{table}
 
 \subsection*{Limits and disclaimer}
-INCOMPLETE on 2026-11-17: degenerate envelopes, so timing did not run (item 92). The audit (item 93) found the cause in no headroom: the network's answer changes on nearly every frame (about 0.5 \% of groups per frame, against a 0.1 \% tolerance), so the calibrated reuse envelope is zero. Decision DROP, no re-run. The run was also cut off when the laptop battery drained (item 82). Catalog fail class: idea.
+INCOMPLETE on 2026-11-17: degenerate envelopes, so timing did not run (item 92). The audit (item 93) found the cause in no headroom, not in the training data. Decision DROP, no re-run. The run was also cut off when the laptop battery drained (item 82). Catalog fail class: idea.
+
+\Cref{fig:o127-rv1} shows the chain behind the audit's cause.
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=4mm and 4mm]
+  \node[nosp/data, text width=2.8cm] (c1) {network answer changes on about 0.5 \% of groups per frame};
+  \node[nosp/model, text width=2.8cm, right=of c1] (c2) {reuse tolerance is 0.1 \%};
+  \node[nosp/cpu, text width=2.8cm, right=of c2] (c3) {calibrated reuse envelope is zero (16 of 16 bins)};
+  \node[nosp/fail, text width=2.8cm, right=of c3] (c4) {skip-rate guard stops before timing: DROP, no re-run};
+  \draw[nosp/arrow] (c1) -- (c2); \draw[nosp/arrow] (c2) -- (c3); \draw[nosp/arrow] (c3) -- (c4);
+\end{tikzpicture}
+\caption{127: why the envelope is empty, and where the guard stopped the run (the audit's reading, not a new measurement).\label{fig:o127-rv1}}
+\end{figure}
 
 \subsection*{Cost}
 Run times: \notrecorded.
@@ -119,4 +130,5 @@ Run times: \notrecorded.
 \begin{itemize}[nosep]
   \src{doc/ideas/catalog.json}{entry: family, one\_line, gate\_note, fail\_class (where present)}
   \src{.ignore/owner_decisions.md}{items 36, 64, 82, 92, 93; line 1052 (item 92); line 1054 (item 93)}
+  \src{doc/ideas/RUNBOOK.md}{section 127: verdict INCOMPLETE (lineage, full run)}
 \end{itemize}

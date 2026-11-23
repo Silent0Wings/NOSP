@@ -42,7 +42,7 @@ A reusable leave-one-mesh-out harness. Each fold trains on four meshes and tests
 
 \subsection*{Visual}
 \Cref{fig:o50-2} is the picture kept in the repository.
-\begin{figure}[H]\centering
+\begin{figure}[!htbp]\centering
 \includegraphics[width=.6\linewidth,height=5cm,keepaspectratio]{doc/repport/diagrams/50_leave_one_mesh_out_protocol.png}
 \caption{Existing picture from the repository (doc/repport/diagrams).}\label{fig:o50-2}
 \end{figure}
@@ -118,11 +118,13 @@ For every held-out mesh and seed: the pooled depth-2 model cost divided by the p
 \textbf{Held-out mesh} & \textbf{Scope} & \textbf{Training} & \textbf{Inference} & \textbf{Result} \\\midrule
 Bunny\citep{turk1994zippered}, seeds 1337, 7, 42 & held-out mesh & 720 views per model & ONNX, CPU & 0.968, 1.250 and 1.008 of heuristic: 1 of 3 passes \\
 Elongated diagonal, seeds 1337, 7, 42 & held-out mesh & same & ONNX, CPU & 5.29, 5.65 and 5.65 of heuristic: fails all 3 \\
-High depth complexity, seed 1337 & held-out mesh & same & ONNX, CPU & 0.942 of heuristic: passes \\
+High depth complexity, seeds 1337, 7, 42 & held-out mesh & same & ONNX, CPU & 0.942, 1.153 and 0.895 of heuristic: 2 of 3 pass \\
+Curved torus, seeds 1337, 7, 42 & held-out mesh & same & ONNX, CPU & 1.424, 1.588 and 1.412 of heuristic: fails all 3 \\
+Ellipsoid cluster, seeds 1337, 7, 42 & held-out mesh & same & ONNX, CPU & 1.134, 1.209 and 1.222 of heuristic: fails all 3 \\
 \bottomrule\end{tabularx}
 \end{table}
 \Cref{fig:o50-c1} charts the table's ratios against the heuristic.
-\begin{nospchart}[nosp ratio, xmax=6.6, xtick={0,2,4,6}, height=5.8cm]{model cost / heuristic cost (left of 1 is cheaper)}{Bunny 1337,Bunny 7,Bunny 42,Elongated 1337,Elongated 7,Elongated 42,High depth 1337}{Idea 09 on meshes it never saw, per held-out mesh and seed. Green: the unit passes. Red: it fails.\label{fig:o50-c1}}
+\begin{nospchart}[nosp ratio, xmax=6.6, xtick={0,2,4,6}, height=6.6cm]{model cost / heuristic cost (left of 1 is cheaper)}{Bunny 1337,Bunny 7,Bunny 42,Elongated 1337,Elongated 7,Elongated 42,High depth 1337,High depth 7,High depth 42}{Idea 09 on the bunny, elongated diagonal and high depth meshes it never saw, per held-out mesh and seed. Green: the unit passes. Red: it fails. The curved torus and ellipsoid units are in Table 78 only.\label{fig:o50-c1}}
   \nospratio{Bunny 1337}{0.968}{nospWin}
   \nospratio{Bunny 7}{1.250}{nospFail}
   \nospratio{Bunny 42}{1.008}{nospFail}
@@ -130,6 +132,8 @@ High depth complexity, seed 1337 & held-out mesh & same & ONNX, CPU & 0.942 of h
   \nospratio{Elongated 7}{5.65}{nospFail}
   \nospratio{Elongated 42}{5.65}{nospFail}
   \nospratio{High depth 1337}{0.942}{nospWin}
+  \nospratio{High depth 7}{1.153}{nospFail}
+  \nospratio{High depth 42}{0.895}{nospWin}
 \end{nospchart}
 
 \subsection*{Limits and disclaimer}

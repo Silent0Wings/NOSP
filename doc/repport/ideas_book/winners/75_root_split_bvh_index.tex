@@ -30,7 +30,7 @@
   \cardrow{Trained where}{No neural network. A nearest-neighbour lookup (k, beta, lam) is tuned per mesh on training rows (1224 for the bunny). Device: the CPU; the lookup is NumPy only (knn\_core.py), as the GPU sweep of 2026-11-18 records.}
   \cardrow{Inferred where}{The lookup picks a root per view; it runs in numpy on the CPU, about 90 microseconds per view (3 to 5 in C++, idea \idearef{83}) (inference audit, 2026-11-16). Its cost is not charged in the gated number; the 153 trees are built once, offline.}
   \cardrow{Train--run mismatch}{Tuned on training directions, tested on held-out cap directions of the same mesh; Sponza views are exterior only; the lookup rejected up to about 48 \% of picks on the curved torus.}
-  \cardrow{Ablation evidence}{Plain bvh-index against SAH, 0.883 to 0.997 on the nine meshes, so the idea's own gain over it is 0.2 to 7.2 \%. Ideas \idearef{80} and \idearef{81} timed the gain; idea \idearef{82} failed at other seeds with 32 rays.}
+  \cardrow{Ablation evidence}{Plain bvh-index against SAH, 0.883 to 1.017 on the nine meshes, so the idea's own gain over it is 0.2 to 7.2 \%. Ideas \idearef{80} and \idearef{81} timed the gain; idea \idearef{82} failed at other seeds with 32 rays.}
   \cardrow{Reproduce}{\texttt{playground\textbackslash 75\_root\_split\_bvh\_index\textbackslash cpp\textbackslash build\_tool.bat}, then \texttt{playground\textbackslash run\_measured.bat playground\textbackslash 75\_root\_split\_bvh\_index} (full run); setup and all steps in \texttt{doc/ideas/RUNBOOK.md}.}
 \end{winnercard}
 
@@ -78,7 +78,7 @@ Two bvh-index subtrees are built on either side of each of the 153 axis planes a
 
 \subsection*{Visual}
 \Cref{fig:w75-2} is the picture from the repository.
-\begin{figure}[H]\centering
+\begin{figure}[!htbp]\centering
 \includegraphics[width=.7\linewidth]{doc/repport/diagrams/75_root_split_bvh_index.png}
 \caption{Repository picture: idea \idearef{75}.}\label{fig:w75-2}
 \end{figure}
@@ -193,7 +193,7 @@ Per mesh, on the cap directions. The gated arm is compared with the default SAH 
 \Cref{tab:w75-5} lists the arms and their numbers.
 \begin{table}[H]\centering\small
 \caption{Idea 75 against its baselines, nine meshes. Verdict: PASS 9 of 9.}\label{tab:w75-5}
-\begin{tabularx}{\linewidth}{@{}XXXXXX@{}}\toprule
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}\toprule
 Mesh (triangles) & Gated vs SAH & CI upper & Plain bvh-index vs SAH & Gated vs plain bvh-index & Panel beaten, result \\\midrule
 high depth complexity (192) & 0.944 & 0.951 & 1.017 & 0.928 & 8 of 8: PASS \\
 elongated diagonal (260) & 0.985 & 0.989 & 0.988 & 0.997 & 7 of 8: PASS \\
@@ -225,7 +225,7 @@ In plain terms: the gated tree costs less than SAH and than plain bvh-index on e
 \begin{nospchart}[nosp ratio, height=4.2cm, xmax=1.1, xtick={0,0.25,0.5,0.75}]{cost ratio to the default SAH tree (left of 1 is cheaper)}{Idea 86 8-wide BVH,Plain bvh-index README,Plain bvh-index scores file}{Ranges of cost ratio to the default SAH tree: idea 86's 8-wide BVH, and plain bvh-index in the README (eight meshes) against the scores file (nine meshes).\label{fig:w75-c3}}
   \nosprange{Idea 86 8-wide BVH}{0.23}{0.40}{nospWin}
   \nosprange{Plain bvh-index README}{0.883}{0.996}{nospPurple}
-  \nosprange{Plain bvh-index scores file}{0.883}{0.997}{nospCyan}
+  \nosprange{Plain bvh-index scores file}{0.883}{1.017}{nospCyan}
 \end{nospchart}
 
 \subsection*{Cost}

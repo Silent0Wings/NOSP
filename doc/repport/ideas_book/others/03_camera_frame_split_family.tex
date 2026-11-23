@@ -30,7 +30,7 @@ Candidate planes follow the camera's own axes. A predictor would pick one, and S
 
 \subsection*{Visual}
 \Cref{fig:o03-2} shows the repository picture.
-\begin{figure}[H]\centering
+\begin{figure}[!htbp]\centering
 \includegraphics[width=.42\linewidth]{doc/repport/diagrams/03_camera_frame_split_family.png}
 \caption{Picture from the repository: idea \idearef{03} (camera-frame split family).}\label{fig:o03-2}
 \end{figure}
@@ -75,7 +75,7 @@ Axis family (reference) & bunny, 6000 views & none & none & mean $+1.23$ \% \\\b
 \end{tabularx}
 \end{table}
 \Cref{fig:o03-c} charts the headroom over SAH.
-\begin{nospchart}[nosp gain, height=3.2cm, nodes near coords={\pgfmathprintnumber[fixed,zerofill,precision=2]{\pgfplotspointmeta}\,\%}]{headroom over SAH, \% (right is better; the gate needs +1 \%)}{Oracle mean,Oracle pooled,Axis family mean}{Camera-frame oracle (mean and pooled) against the axis family (reference), bunny, 6000 views.\label{fig:o03-c}}
+\begin{nospchart}[nosp gain, xtick={-1.5,-1,-0.5,0,0.5,1,1.5}, height=3.2cm, nodes near coords={\pgfmathprintnumber[fixed,zerofill,precision=2]{\pgfplotspointmeta}\,\%}]{headroom over SAH, \% (right is better; the gate needs +1 \%)}{Oracle mean,Oracle pooled,Axis family mean}{Camera-frame oracle (mean and pooled) against the axis family (reference), bunny, 6000 views.\label{fig:o03-c}}
   \addplot[nosp worse] coordinates {(-0.81,Oracle mean) (-1.39,Oracle pooled)};
   \addplot[nosp better] coordinates {(1.23,Axis family mean)};
 \end{nospchart}

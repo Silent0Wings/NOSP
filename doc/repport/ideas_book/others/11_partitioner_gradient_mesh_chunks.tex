@@ -23,7 +23,7 @@ The mesh is cut into K x K x K centroid chunks (K = 2, 3 or 4), each with its ow
 
 \subsection*{Visual}
 \Cref{fig:o11-2} shows the existing picture from the repository.
-\begin{figure}[H]\centering
+\begin{figure}[!htbp]\centering
 \includegraphics[width=.42\linewidth]{doc/repport/diagrams/11_partitioner_gradient_mesh_chunks.png}
 \caption{Picture from the repository: idea \idearef{11} (partitioner gradient, mesh chunks).}\label{fig:o11-2}
 \end{figure}
@@ -33,7 +33,7 @@ The mesh is cut into K x K x K centroid chunks (K = 2, 3 or 4), each with its ow
 \begin{tikzpicture}
   \foreach \x/\y/\c/\n in {0/1/nospData/A,1/1/nospCpu/B,0/0/nospGpu/C,1/0/nospModel/D}{
     \fill[\c!25] (\x*1.6,\y*1.2) rectangle ++(1.5,1.1); \draw[\c] (\x*1.6,\y*1.2) rectangle ++(1.5,1.1);
-    \node[font=\scriptsize] at (\x*1.6+0.75,\y*1.2+0.55) {chunk, structure \n};}
+    \node[font=\scriptsize, align=center] at (\x*1.6+0.75,\y*1.2+0.55) {chunk \n\\structure \n};}
   \node[font=\scriptsize, right] at (3.3,1.2) {each chunk: its own box and its own structure};
 \end{tikzpicture}
 \caption{Schematic: the mesh cut into K x K x K chunks (a 2 x 2 slice shown); each chunk picks its own structure.}\label{fig:o11-sch}

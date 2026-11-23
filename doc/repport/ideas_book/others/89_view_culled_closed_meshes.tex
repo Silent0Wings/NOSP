@@ -111,7 +111,7 @@ high\_depth\_complexity & 0.875 (0.890) & 0.905 & 14.1 \% & fail \\
 
 \subsection*{Limits and disclaimer}
 \begin{itemize}[nosep]
-  \item FAIL 24/35 under the gate of every mesh. Eleven meshes fail. Three of them break the 10 \% hole limit; the others fail on the back-face or fixed-plane comparison. Large interiors often match a fixed plane.
+  \item FAIL: 24 of 35 meshes pass the gate, and eleven fail. Four of them break the 10 \% hole limit; the others fail on the SAH, back-face, fixed-plane or bvh-index comparison. Large interiors often match a fixed plane.
   \item Four more meshes had holes in the exact back-face arm above tolerance and were treated as open, reported beside the gate.
   \item Counted cost only, camera rays only. Nothing is timed; the GPU side is idea \idearef{87}.
   \item The hardware record is INVALID: it was measured under foreign CPU load (up to 100 \% on several samples) and the preflight load check failed. The gate is counted cost, not wall-clock time, so the verdict is read as FAIL; the record remains INVALID.

@@ -29,8 +29,8 @@ For each camera pose, the root plane is picked by idea \idearef{75}'s recipe. Ea
   \draw[very thick, nospModel] (3,0) -- (3,3);
   \node[font=\small] at (1.5,1.5) {near tree};
   \node[font=\small] at (4.5,1.5) {far tree};
-  \fill[nospCpu] (5.5,2.6) circle (3pt);
-  \node[font=\small, anchor=west] at (5.7,2.6) {camera};
+  \fill[nospCpu] (4.7,2.4) circle (3pt);
+  \node[font=\small, anchor=west] at (4.9,2.4) {camera};
 \end{tikzpicture}
 \caption{Schematic: one root plane splits the mesh; the side nearer the camera is traced first.}\label{fig:o90-2}
 \end{figure}
@@ -85,7 +85,7 @@ Default SAH~\citep{goldsmith1987automatic,macdonald1990heuristics} tree (reporte
 \bottomrule\end{tabularx}
 \end{table}
 \Cref{fig:o90-c1} charts the numbers of the table.
-\begin{nospchart}[nosp gain, nodes near coords={\pgfmathprintnumber[fixed,precision=3]{\pgfplotspointmeta}\,\%}, height=3.2cm]{\% faster than the plain 8-wide tree (right) or slower (left)}{Median over meshes,Range over 9 meshes}{Idea 90, split arm against the plain 8-wide tree: slower at the median and on every mesh (red). BLOCKED run, not a verdict.\label{fig:o90-c1}}
+\begin{nospchart}[nosp gain, nodes near coords={\pgfmathprintnumber[fixed,precision=3]{\pgfplotspointmeta}\,\%}, height=2.6cm]{\% faster than the plain 8-wide tree (right) or slower (left)}{Median over meshes,Range over 9 meshes}{Idea 90, split arm against the plain 8-wide tree: slower at the median and on every mesh (red). BLOCKED run, not a verdict.\label{fig:o90-c1}}
   \addplot[nosp worse] coordinates {(-27,Median over meshes)};
   \nosprange{Range over 9 meshes}{-66}{-6}{nospFail}
 \end{nospchart}
@@ -102,7 +102,7 @@ Full run 273 s (about 4.5 minutes); quick run 24 s. Training: none. Estimate aga
   \src{playground/_output/90_root_split_wide_tree/full/verdict.json}{INCOMPLETE; per-mesh ratios 1.06 to 1.66; A/A failures on elongated\_diagonal and dragon\_res3}
   \src{playground/_output/90_root_split_wide_tree/full/hardware_run.md}{started 09:40, 273 s; P4 foreign load 9.8 \% against 8 \%; record INVALID}
   \src{playground/_output/90_root_split_wide_tree/quick/verdict.json}{quick run BLOCKED; bunny A/A half-width 0.56 \%}
-  \src{playground/90_root_split_wide_tree/README.md}{status BLOCKED; median 1.27, range 1.06 to 1.66}
+  \src{playground/90_root_split_wide_tree/README.md}{status BLOCKED; median 1.27}
   \src{.ignore/implementation/plan_root_split_wide_tree.md}{status BLOCKED 2026-11-11}
   \src{doc/ideas/catalog.json}{family gradient; abstract}
 \end{itemize}

@@ -88,7 +88,7 @@ Each frame the camera position is tested against the stored balls: a hit reuses 
   \node[nosp/state, below right=4mm and 22mm of t, text width=3.4cm] (m) {miss: network once, list rewritten};
   \node[nosp/state end, right=70mm of t] (d) {one multi-draw};
   \draw[nosp/trans] (t) to node[sloped, above, pos=.55] {inside a ball} (h);
-  \draw[nosp/trans] (t) to node[sloped, below, pos=.55] {outside every ball} (m);
+  \draw[nosp/trans] (t) to node[sloped, below, pos=.3] {outside every ball} (m);
   \draw[nosp/trans] (h) to (d); \draw[nosp/trans] (m) to (d);
   \draw[nosp/trans, rounded corners] (d.south) -- ++(0,-22mm) -| node[pos=.25, below] {next frame} (t.south);
 \end{tikzpicture}
@@ -110,7 +110,7 @@ Each frame the camera position is tested against the stored balls: a hit reuses 
 \end{figure}
 
 \subsection*{Model}
-The network is idea \idearef{100}'s per-node classifier, retrained with idea \idearef{134}'s rule: a seed whose network decides nothing on its own validation views is retrained with the next listed seed (retries limited, see the card). Input, hidden layers and retries are in the card below. Output: one keep logit per tree node, trained with binary cross-entropy, Adam, full batch, early stop on a held-out tenth of the training views. Training data: idea \idearef{79}'s training split. The cut $\tau$ is set on far held-out poses. At run time the network runs in native AVX2 code on the CPU; the fastest engine that keeps the reference cells is chosen by measurement per mesh. The training device is not recorded.
+The network is idea \idearef{100}'s per-node classifier, retrained with idea \idearef{134}'s rule: a seed whose network decides nothing on its own validation views is retrained with the next listed seed (retries limited, see the card). Output: one keep logit per tree node. Training uses idea \idearef{79}'s training split, and the cut $\tau$ is set on far held-out poses. Input, hidden layers, retries and the training device are in the card. At run time the network runs in native AVX2 code on the CPU.
 
 
 
@@ -199,7 +199,7 @@ Cache hit rate: 99.4 \%. Cache work (lookup, features, mask, upload) is 4.7 to 7
 
 \subsection*{Cost}
 \begin{itemize}[nosep]
-  \item Estimate before the run: about 2.2 hours (my decisions record, item 40a). Measured wall time of the full run: not recorded.
+  \item Estimate before the run: about 2.2 hours for the one timed speed (the idea's README); my decisions record (item 40a) gives about 4.5 hours for the middle speed gate. Measured stage times of the full run (state.json): live 5194.9 s, infer 727.0 s; about 1 hour 39 minutes in all.
   \item Training: up to 4 trainings per seed when retries happen; the cost was not measured (idea \idearef{134} record).
   \item Quick run: not recorded.
 \end{itemize}

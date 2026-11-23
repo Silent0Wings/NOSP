@@ -18,13 +18,13 @@ A camera ball is a set of camera positions. For each ball the idea prebuilds a t
 \Cref{fig:o79-arch} shows what is built once and what runs per frame.
 \begin{figure}[H]\centering
 \begin{tikzpicture}
-  \node[nosp/cpu, text width=2.4cm] (ex) at (0,3.2) {exact back-face test (removes what it proves hidden)};
-  \node[nosp/model, text width=2.4cm] (nn) at (4.1,3.2) {network, 3 blocks of 128 (never trained): more groups to remove};
-  \node[nosp/data, text width=2.4cm] (trees) at (8.2,3.2) {one tree per ball, hidden groups left out};
-  \node[nosp/data, text width=2.4cm] (cam) at (0,0) {camera position};
-  \node[nosp/cpu, text width=2.4cm] (ball) at (4.1,0) {which ball holds the camera};
-  \node[nosp/cpu, text width=2.4cm] (swap) at (8.2,0) {tree of that ball, swapped when the camera leaves};
-  \node[nosp/gpu, text width=2.4cm] (ray) at (12.3,0) {trace rays};
+  \node[nosp/cpu, text width=2.2cm] (ex) at (0,3.2) {exact back-face test (removes what it proves hidden)};
+  \node[nosp/model, text width=2.2cm] (nn) at (4.4,3.2) {network, 3 blocks of 128 (never trained): more groups to remove};
+  \node[nosp/data, text width=2.2cm] (trees) at (8.8,3.2) {one tree per ball, hidden groups left out};
+  \node[nosp/data, text width=2.2cm] (cam) at (0,0) {camera position};
+  \node[nosp/cpu, text width=2.2cm] (ball) at (4.4,0) {which ball holds the camera};
+  \node[nosp/cpu, text width=2.2cm] (swap) at (8.8,0) {tree of that ball, swapped when the camera leaves};
+  \node[nosp/gpu, text width=2.2cm] (ray) at (13.2,0) {trace rays};
   \draw[nosp/arrow] (ex) -- node[above, font=\scriptsize, fill=white, inner sep=1pt] {hidden groups} (nn);
   \draw[nosp/arrow] (nn) -- node[above, font=\scriptsize, fill=white, inner sep=1pt] {more groups} (trees);
   \draw[nosp/arrow] (trees) -- node[right, font=\scriptsize, fill=white, inner sep=1pt] {trees} (swap);

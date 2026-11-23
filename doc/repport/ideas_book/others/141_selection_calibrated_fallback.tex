@@ -46,7 +46,7 @@ The selector is idea \idearef{46}'s, trained with a regret loss; this idea reuse
 \begin{tikzpicture}[node distance=5mm and 5mm]
   \node[nosp/data, text width=2.9cm] (a) {best single structure of the training views (reference); selector with fallback};
   \node[nosp/cpu, text width=2.9cm, right=of a] (r) {6 units: 3 seeds by 2 splits (interleaved and cap holdout); held-out views};
-  \node[nosp/box, text width=3.3cm, right=of r] (c) {for every seed and split: excess over the best single structure at most 0, and excess over the selector at most 0};
+  \node[nosp/box, text width=3.3cm, right=of r] (c) {every seed and split: with headroom, at most 0.985 vs the best single and 1.002 vs the selector; without, at most 1.005 and 1.0};
   \node[nosp/pass, text width=1.8cm, right=of c, yshift=6mm] (p) {PASS};
   \node[nosp/fail, text width=1.8cm, right=of c, yshift=-6mm] (f) {FAIL};
   \draw[nosp/arrow] (a) -- (r); \draw[nosp/arrow] (r) -- (c);
@@ -54,7 +54,7 @@ The selector is idea \idearef{46}'s, trained with a regret loss; this idea reuse
 \end{tikzpicture}
 \caption{\texttt{141\string_selection\string_calibrated\string_fallback} test gate, as recorded.}\label{fig:o141-3}
 \end{figure}
-Gate as recorded (my decision, item 64): on every seed and split, the excess over the best single structure is at most 0 and the excess over the selector is at most 0.
+Gate as recorded (proposed to me, and I accepted it; item 64): a unit with headroom (its oracle is within 0.985 of the best single structure) must reach at most 0.985 against the best single structure and at most 1.002 against the selector; a unit without headroom must do no harm (at most 1.005 and 1.0).
 
 \subsection*{Guards of a run}
 \Cref{fig:o141-seq} shows a full run in order, and every point where a guard can stop it before the gate is read.
@@ -95,14 +95,14 @@ Gate as recorded (my decision, item 64): on every seed and split, the excess ove
 Arm & Meshes & Training & Inference & Result \\
 \midrule
 Selector with fallback, 6 units & 6 units & idea \idearef{46} selector & selector or fallback & 4 of 6 pass; FAIL \\
-Ratio to best single, interleaved, seed 1337 & 1 unit & idea \idearef{46} selector & selector & 0.9435 (counted) \\
+Ratio to best single, interleaved, seed 1337 & 1 unit & idea \idearef{46} selector & selector & 0.9435 (gate); counted 1.190 \\
 Cap holdout, seed 1337 & 1 unit & idea \idearef{46} selector & selector & 1.00684 against limit 1.005; fails \\
 Cap holdout, seed 7 & 1 unit & idea \idearef{46} selector & selector & 1.00050 against limit 1.0; fails \\
 \bottomrule
 \end{tabularx}
 \end{table}
 \Cref{fig:o141-c1} charts the numbers of the table.
-\begin{nospchart}[nosp ratio, xmin=0.92, xmax=1.03, xtick={0.94,0.96,0.98}, nodes near coords style={/pgf/number format/precision=5}, height=3.6cm]{cost ratio to the best single structure (left of 1 is cheaper)}{Interleaved seed 1337,Cap holdout seed 1337,Cap holdout seed 7}{Idea 141, selector with fallback. Green: the counted ratio on the interleaved split. Red: the cap-holdout units that miss their limits (1.005 and 1.0).\label{fig:o141-c1}}
+\begin{nospchart}[nosp ratio, xmin=0.92, xmax=1.03, xtick={0.94,0.96,0.98}, nodes near coords style={/pgf/number format/precision=5}, height=3.6cm]{cost ratio to the best single structure (left of 1 is cheaper)}{Interleaved seed 1337,Cap holdout seed 1337,Cap holdout seed 7}{Idea 141, selector with fallback. Green: the gate ratio on the interleaved split (uncounted; counted, it is 1.190). Red: the cap-holdout units that miss their limits (1.005 and 1.0).\label{fig:o141-c1}}
   \nospratio{Interleaved seed 1337}{0.9435}{nospWin}
   \nospratio{Cap holdout seed 1337}{1.00684}{nospFail}
   \nospratio{Cap holdout seed 7}{1.0005}{nospFail}
@@ -112,6 +112,7 @@ Cap holdout, seed 7 & 1 unit & idea \idearef{46} selector & selector & 1.00050 a
 \begin{itemize}[nosep]
   \item The counted gain (about 5.7 \%) was about 0.2 \% in time when priced with idea \idearef{55} per-structure times (item 80).
   \item The fallback floor (uniform grid) was 16.4 \% worse than tinybvh on the cap view set, so it is unsafe (item 80).
+  \item The hardware record of its run carries the mark "PREFLIGHT FAIL (P3 power), ran anyway" (item 78); item 74 says this mark was the power-plan name only.
   \item Fail class: idea. There is no room in time even if built perfectly (catalog). The structure family was rested on 2026-11-18 (item 138).
 \end{itemize}
 

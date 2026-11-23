@@ -129,6 +129,7 @@ No model is trained here. The networks are idea \idearef{149}'s, 27 files in all
   \nospmsg{1}{2}{full run (measured)}
   \nospguard{2}{hardware preflight: RTX 3080, quiet}{INCOMPLETE}
   \nospguard{2}{pins: inputs match their hashes}{stop}
+  \nospnote{2}{estimate: plan of every run, minutes}
   \nospmsg{2}{3}{build at its pin, selfchecks, mixed-scene and drawn-pixel checks}
   \nospguard{3}{self-check}{ERROR}
   \nospmsg{2}{3}{per run: scene mode, six arms, shuffled rounds}
@@ -141,7 +142,7 @@ No model is trained here. The networks are idea \idearef{149}'s, 27 files in all
 
 
 \subsection*{Results against the baselines}
-Gate result: PASS 3 of 3 (full run, 2026-11-19, hardware record VALID). Each cache arm is judged apart. Worst size, median over paths; the grey bars are the careful end of the range.
+Gate result: PASS 3 of 3 (full run, 2026-11-19, hardware record VALID). Each cache arm is judged apart. Worst size, median over paths; the yellow bars are the careful end of the range.
 \Cref{fig:w171-c1} plots one result.
 \begin{nospchart}[nosp gain, xmin=0, height=5.6cm]{\% faster than per-object frustum culling (right) or slower (left)}{v3 median,v2 median,onion4 median,v3 careful,v2 careful,onion4 careful}{Each cache arm against per-object frustum culling: the middle is 31 to 35 \%, the careful end only 9 to 13 \%. Worst of 3 seeds.\label{fig:w171-c1}}
   \addplot[nosp better] coordinates {(33,v3 median) (31,v2 median) (35,onion4 median)};
@@ -198,8 +199,8 @@ Reported, not criteria: the share of wrongly hidden parts and pixels, and the ga
 \subsection*{Cost}
 Time to run: full run 12.6 minutes, against a written estimate of 20 minutes (item 182). Quick run: \notrecorded. Time to train: none here. The networks were trained in idea \idearef{149} (54 networks, on the RTX 3080 Laptop GPU; idea \idearef{149}'s state.json), each in a time within the range below.
 \Cref{fig:w171-c5} plots the training time.
-\begin{nospchart}[nosp base, height=2cm]{seconds}{Training time per network}{Training time of one of idea 149's networks.\label{fig:w171-c5}}
-  \nosprange{Training time per network}{1.0}{2.7}{nospPurple}
+\begin{nospchart}[nosp base, height=2cm]{seconds}{Training time per network}{Range of the training times of the 54 networks of idea 149: 1.012 s (fastest) to 2.671 s (slowest).\label{fig:w171-c5}}
+  \nosprange{Training time per network}{1.01}{2.67}{nospPurple}
 \end{nospchart}
 
 \subsection*{Sources}

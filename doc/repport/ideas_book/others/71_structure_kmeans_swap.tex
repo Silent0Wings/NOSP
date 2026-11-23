@@ -26,7 +26,7 @@ K-means on a view's direction and log distance picks one of 64 clusters, and the
 
 \subsection*{Visual}
 \Cref{fig:o71-2} shows the picture from the repository.
-\begin{figure}[H]\centering
+\begin{figure}[!htbp]\centering
 \includegraphics[width=.7\linewidth]{doc/repport/diagrams/71_structure_kmeans_swap.png}
 \caption{Repository diagram for idea \idearef{71}.}\label{fig:o71-2}
 \end{figure}
@@ -90,7 +90,7 @@ dragon\_res3 & default SAH & 1.00000 (1.00000) & 1.00000 & fail (no gain) \\
 \begin{itemize}[nosep]
   \item Dragon\_res4 is 3.3 \% more expensive than its best single structure (1.03266), and its CI upper end is 4.6 \% over.
   \item Dragon\_res3 ties exactly: on every unseen cap view the swap picks the default SAH, so the ratio is 1.00000, not below 1.
-  \item The bunny pass is against uniform-grid, which costs 1.15 times the default SAH. Against the default SAH, k-means costs 1.004 to 1.020 times as much. It is not a real gain.
+  \item The bunny pass is against uniform-grid, which costs 1.15 times the default SAH. On the bunny's cap-holdout seeds, against the default SAH, k-means costs 1.004 to 1.020 times as much. It is not a real gain.
   \item I knew before the build that the dragon views have almost no room (ceiling 0.999 and 1.000 of SAH; round 12, item 4).
   \item Counted cost only. A time reading was specified for the bunny only and is not used in the verdict.
 \end{itemize}
