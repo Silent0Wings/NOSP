@@ -115,6 +115,7 @@ Last update: 2026-11-21 18:05 by the machine's clock (visual debug view done (it
 - [x] interactive mode step 4: tests, parity, build, GUI smoke with screenshots (item 260) (todo: app-interactive-verify)
 - [x] interactive mode step 5: book section (item 260) (todo: app-interactive-book)
 - [ ] [currently being worked on , avoid edits ] interactive mode step 6: idea 149 trainable on a single mesh (item 260) (todo: app-interactive-149)
+- [ ] [currently being worked on , avoid edits ] interactive mode: time estimate per idea in the idea list and on the training screen (item 260) (todo: app-interactive-estimates)
 - [ ] interactive mode later: winner 157 in sessions (item 260) (todo: app-interactive-later-157)
 - [ ] interactive mode later: winner 160 in sessions (item 260) (todo: app-interactive-later-160)
 - [ ] interactive mode later: winner 165 in sessions (item 260) (todo: app-interactive-later-165)
