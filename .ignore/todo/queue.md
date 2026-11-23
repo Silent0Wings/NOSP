@@ -99,6 +99,7 @@ Last update: 2026-11-21 18:05 by the machine's clock (visual debug view done (it
 - [x] numbers become charts in the winner chapters and the app chapter DONE 16:40 (item 251) (todo: book-numbers-to-charts)
 - [x] one figure per winner (sketch style, real render) DONE 16:40 (item 251) (todo: book-winner-figures)
 - [x] training and inference times from the records (149/160/171, 125) DONE 14:40 (item 251) (todo: book-train-infer-times)
+- [x] winner figures show each run's real view source DONE 17:30 (item 252) (todo: book-figure-view-sources)
 - [x] integrity speed test 181 s vs 30 s: find the cause (todo: integrity-perf-slowdown) (worker running 2026-11-21) DONE 14:53 (item 238)
 ### TEX BOOK 2026-11-21 (owner): ideas book, 10 Haiku writers (todo: tex-ideas-book)
 - [x] winners 09..75 (8 ideas, group W1) (todo: tex-winners-w1) DONE 09:57 (item 235)
