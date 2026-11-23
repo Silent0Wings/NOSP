@@ -18,6 +18,9 @@ bool g_active = false;
 std::string_view FeatureOf(std::string_view idea) noexcept {
     if (idea == "59") return "09";
     if (idea == "61") return "47";
+    if (idea == "160" || idea == "165") return "149";
+    if (idea == "62") return "56";
+    if (idea == "81") return "75";
     return idea;
 }
 
@@ -109,10 +112,21 @@ bool ReadSession(const std::string& root, Session& out, std::string& error) {
                 break;
             }
         }
+        const auto rays = st->find("rays");
+        if (rays != st->end() && rays->is_number_unsigned()) s.rays = rays->get<std::size_t>();
+        const auto anchors = st->find("onion_anchors");
+        if (anchors != st->end() && anchors->is_number_integer()) s.onionAnchors = anchors->get<int>();
+        const auto zone = st->find("zone_deg");
+        if (zone != st->end() && zone->is_number()) s.zoneDeg = zone->get<float>();
         const auto sh = st->find("shells");
         if (sh != st->end() && sh->is_string() && !sh->get<std::string>().empty()) {
             const std::string text = sh->get<std::string>();
             s.shells = static_cast<std::size_t>(std::count(text.begin(), text.end(), ',')) + 1;
+        }
+    }
+    if (const auto sm = j.find("summary"); sm != j.end() && sm->is_array()) {
+        for (const auto& v : *sm) {
+            if (v.is_string()) s.summary.push_back(v.get<std::string>());
         }
     }
     out = std::move(s);

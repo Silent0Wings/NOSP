@@ -70,9 +70,10 @@ constexpr std::uint32_t kHizBase = 512, kHizLevels = 4;
 constexpr std::uint32_t kVerifyEvery = 16, kVerifyMod = 8, kFallbackLimit = 64; ///< the winner's defaults
 constexpr std::uint32_t kMaxGroup = 64;        ///< triangles per part (the winner's max group)
 constexpr float kZoneWinner = 2.0f;            ///< V2, V3, V4: 2-degree zone (149 and 160)
-constexpr float kZoneOnion = 4.0f;             ///< 165: 4-degree zone, 4 anchors
+constexpr float kZoneOnion = 4.0f;             ///< 165: 4-degree zone, 4 anchors (the defaults; a session sets its own)
 constexpr float kShells = 2.0f;                ///< distance shells per doubling of the distance
 constexpr int kOnionAnchors = 4;
+constexpr int kMaxAnchors = 64;                ///< one list slot per anchor, and the table has kSlots = 64 of them
 constexpr std::uint32_t kCmdBytes = 20;        ///< GL's DrawElementsIndirectCommand
 constexpr std::uint32_t kRing = 4;             ///< frames of counts kept
 constexpr std::uint64_t kLag = 3;              ///< the panel reads the frame this many submits back (< kRing)
@@ -925,8 +926,10 @@ struct GpuVisibility149::Impl {
     std::vector<std::uint64_t> slotKey = std::vector<std::uint64_t>(kSlots, 0);
     bool haveLast = false;                                  // V2
     Vec3 lastEye;
-    std::array<std::uint8_t, kOnionAnchors> anchorFull{};   // 165
-    std::array<Vec3, kOnionAnchors> anchorEye{};
+    std::array<std::uint8_t, kMaxAnchors> anchorFull{};     // 165
+    std::array<Vec3, kMaxAnchors> anchorEye{};
+    int onionAnchors = kOnionAnchors;                       // 165: stored answers K in use (1..kMaxAnchors)
+    float onionZone = kZoneOnion;                           // 165: the zone in degrees
     std::uint32_t ringNext = 0;
     bool havePrev = false;
     Vec3 prevEye;
@@ -1553,6 +1556,16 @@ void GpuVisibility149::SetMode(GpuVisMode m) noexcept {
     impl_->ResetCaches();
 }
 
+void GpuVisibility149::SetOnion(int anchors, float zoneDeg) noexcept {
+    impl_->onionAnchors = std::clamp(anchors, 1, kMaxAnchors);
+    impl_->onionZone = zoneDeg > 0.0f ? zoneDeg : kZoneOnion;
+    impl_->ResetCaches();
+}
+
+int GpuVisibility149::OnionAnchors() const noexcept { return impl_->onionAnchors; }
+
+float GpuVisibility149::OnionZoneDeg() const noexcept { return impl_->onionZone; }
+
 GpuVisMode GpuVisibility149::Mode() const noexcept { return impl_->mode; }
 
 void GpuVisibility149::Decide(const Camera3D& camera, float aspect) {
@@ -1623,14 +1636,15 @@ void GpuVisibility149::Decide(const Camera3D& camera, float aspect) {
         break;
     }
     case GpuVisMode::Onion165: {
-        const ZoneParams z{ kZoneOnion, kShells };
+        const ZoneParams z{ s.onionZone, kShells };
+        const std::uint32_t anchors = static_cast<std::uint32_t>(s.onionAnchors);
         int hit = -1;
-        for (std::uint32_t k = 0; k < kOnionAnchors && hit < 0; ++k) {
+        for (std::uint32_t k = 0; k < anchors && hit < 0; ++k) {
             if (s.anchorFull[k] != 0 && InsideBall(eye, s.anchorEye[k], s.cpu.rig, z)) hit = static_cast<int>(k);
         }
         if (hit < 0) {
             const std::uint32_t slot = s.ringNext;
-            s.ringNext = (s.ringNext + 1) % kOnionAnchors;
+            s.ringNext = (s.ringNext + 1) % anchors;
             s.anchorEye[slot] = eye;
             s.anchorFull[slot] = 1;
             nd.netRun = nd.cullNow = true;
@@ -1723,13 +1737,13 @@ GpuVisibility149::DebugFrame149 GpuVisibility149::DebugFrame() const {
     }
     case GpuVisMode::Onion165:
         f.hasCache = true;
-        f.count = kOnionAnchors;
-        for (int k = 0; k < kOnionAnchors; ++k) {
+        f.count = s.onionAnchors;
+        for (int k = 0; k < s.onionAnchors; ++k) {
             f.eyes[k] = toRl(s.anchorEye[k]);
             f.full[k] = s.anchorFull[k] != 0;
         }
         f.focus = static_cast<int>(s.d.listSlot);
-        f.zoneDeg = kZoneOnion;
+        f.zoneDeg = s.onionZone;
         break;
     }
     return f;

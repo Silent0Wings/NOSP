@@ -98,7 +98,17 @@ public:
             }
         }
         if (const char* mesh = std::getenv("NOSP_149_MESH")) mesh_ = std::atoi(mesh);
-        if (dataroot::ActiveFor("149")) mesh_ = 0; // a session has the one mesh it was trained on
+        if (dataroot::ActiveFor("149")) {
+            mesh_ = 0; // a session has the one mesh it was trained on
+            // 160 is V2 (one stored answer, 2 degrees), 165 the onion cache with the session's own K and zone; 149 keeps the
+            // app's default mode. The player can still cycle the modes with M.
+            const dataroot::Session& ses = dataroot::ActiveSession();
+            if (ses.idea == "160") core_.SetMode(GpuVisMode::V2);
+            if (ses.idea == "165") {
+                core_.SetOnion(ses.onionAnchors > 0 ? ses.onionAnchors : 4, ses.zoneDeg > 0.0f ? ses.zoneDeg : 4.0f);
+                core_.SetMode(GpuVisMode::Onion165);
+            }
+        }
         if (!core_.Load(mesh_, error, progress)) return false;
         RefreshTitle();
         return true;
@@ -222,7 +232,14 @@ private:
     }
 
     void RefreshTitle() {
-        title_ = std::string("149 GPU visibility: ") + GpuVisModeName(core_.Mode()) + ", " + GpuVisibility149::MeshName(mesh_);
+        std::string mode = GpuVisModeName(core_.Mode());
+        if (core_.Mode() == GpuVisMode::Onion165) {
+            char buf[64];
+            std::snprintf(buf, sizeof buf, "165 onion, %d anchor%s, %g deg", core_.OnionAnchors(), core_.OnionAnchors() == 1 ? "" : "s",
+                          static_cast<double>(core_.OnionZoneDeg()));
+            mode = buf;
+        }
+        title_ = std::string("149 GPU visibility: ") + mode + ", " + GpuVisibility149::MeshName(mesh_);
     }
 
     GpuVisibility149 core_;

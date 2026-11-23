@@ -46,8 +46,13 @@ constexpr IdeaOption kIdeas[] = {
     { "47", "47 Hybrid root split", "One fixed top split, and a network picks the splits under it.", true },
     { "61", "61 Hybrid root split, more views", "The same as 47, trained on more views.", true },
     { "56", "56 Split classifier", "A network picks the root split for each view; SAH builds the rest.", true },
+    { "62", "62 Classifier, re-jittered rays", "56's classifier on fresh rays. Reuses a 56 session, else trains one.", true },
     { "75", "75 Nearest-neighbour root split", "Each view takes the best of 153 root splits from its neighbours.", true },
+    { "81", "81 Root split timed", "75's pick timed against SAH. Reuses a 75 session, else builds one.", true },
     { "149", "149 GPU visibility", "A network hides the parts you cannot see, on the GPU.", true },
+    { "160", "160 GPU visibility, onion cache", "149's network, one stored answer. Reuses a 149 session, else trains one.", true },
+    { "165", "165 Configurable onion cache", "149's network, K stored answers and a zone. Reuses a 149 session, else trains one.", true },
+    { "14", "14 Structure choice", "The cheapest structure for each view. No training: stores its poses and picks.", true },
     { "145", "145 Mesh table", "Needs the tier meshes.", false },
     { "168", "168 Stored table", "Needs the scene.", false },
     { "171", "171 Visibility cache", "Needs the scene.", false },
@@ -58,13 +63,23 @@ constexpr IdeaOption kIdeas[] = {
     { "175", "175 Whole frame", "Needs the scene.", false },
     { "164", "164 Tiled lights", "Needs the scene.", false },
     { "157", "157 Grid classifier", "Needs the scene.", false },
-    { "14", "14 Structure choice", "Needs the poses of several meshes.", false },
 };
+
+/// The finished idea a follow-up reuses (160 and 165 the 149 network, 62 the 56 classifier, 81 the 75 pick); empty for the rest.
+const char* BaseIdeaOf(const std::string& idea) {
+    if (idea == "160" || idea == "165") return "149";
+    if (idea == "62") return "56";
+    if (idea == "81") return "75";
+    return "";
+}
 
 /// The feature that shows an idea: the confirmations 59 and 61 run in 09's and 47's feature.
 std::string FeatureOfIdea(const std::string& idea) {
     if (idea == "59") return "09";
     if (idea == "61") return "47";
+    if (idea == "160" || idea == "165") return "149";
+    if (idea == "62") return "56";
+    if (idea == "81") return "75";
     return idea;
 }
 
@@ -276,7 +291,33 @@ void GuiApp::FramePickMesh() {
         }
     }
     if (back) screen_ = Screen::SessionStart;
-    if (next) screen_ = Screen::PickIdea;
+    if (next) {
+        RefreshBaseCandidates();
+        inter_.baseSel = -1;
+        screen_ = Screen::PickIdea;
+    }
+}
+
+void GuiApp::RefreshBaseCandidates() {
+    // The done sessions of this mesh (by short name; the runner checks the file bytes) that a follow-up idea can reuse.
+    inter_.baseCands.clear();
+    const fs::path dir = RepoRoot() / "sessions";
+    std::error_code ec;
+    if (!fs::is_directory(dir, ec)) return;
+    const std::string mesh = ShortName(inter_.meshPath);
+    for (const auto& e : fs::directory_iterator(dir, ec)) {
+        if (!e.is_directory(ec) || !fs::exists(e.path() / "session.json", ec)) continue;
+        dr::Session ses;
+        std::string error;
+        try {
+            if (!dr::ReadSession(e.path().string(), ses, error) || ses.status != "done" || ses.meshName != mesh) continue;
+        } catch (...) {
+            continue;
+        }
+        inter_.baseCands.emplace_back(ses.idea, e.path().filename().string());
+    }
+    std::sort(inter_.baseCands.begin(), inter_.baseCands.end(),
+              [](const auto& a, const auto& b) { return a.second > b.second; }); // newest first
 }
 
 // ---- idea -------------------------------------------------------------------------------------
@@ -357,10 +398,10 @@ void GuiApp::FramePickIdea() {
     BeginDrawing();
     ClearBackground(kBackground);
     Header("Pick a winner", TextFormat("Mesh: %s, %zu triangles", inter_.meshLabel.c_str(), inter_.meshTriangles));
-    constexpr int rowH = 26;
+    constexpr int rowH = 23;
     for (std::size_t i = 0; i < sizeof(kIdeas) / sizeof(kIdeas[0]); ++i) {
         const IdeaOption& idea = kIdeas[i];
-        const int y = 100 + static_cast<int>(i) * rowH;
+        const int y = 96 + static_cast<int>(i) * rowH;
         bool on = inter_.ideaSel == static_cast<int>(i);
         GuiSetState(idea.enabled ? STATE_NORMAL : STATE_DISABLED);
         GuiToggle(Slot(40, y, 420, rowH - 3), idea.title, &on);
@@ -375,16 +416,50 @@ void GuiApp::FramePickIdea() {
                 return it->second.ready ? Approx(it->second.total) : std::string("?");
             };
             DrawText(("about " + text(q, inter_.estimates) + " quick, " + text(f, inter_.estimates) + " full").c_str(),
-                     470, y + 5, 14, ORANGE);
+                     470, y + 4, 13, ORANGE);
         }
-        DrawText(idea.line, 700, y + 5, 14, idea.enabled ? RAYWHITE : GRAY);
+        DrawText(idea.line, 700, y + 4, 13, idea.enabled ? RAYWHITE : GRAY);
     }
     back = BackButton(GetScreenHeight() - 100);
     GuiSetState(inter_.ideaSel >= 0 ? STATE_NORMAL : STATE_DISABLED);
     if (GuiButton(Slot(220, GetScreenHeight() - 100, 200, 44), "Start training")) start = true;
     GuiSetState(STATE_NORMAL);
+    // Follow-up ideas: which finished session they reuse, and idea 165's cache settings.
+    bool cycleBase = false;
+    int kStep = 0, zStep = 0;
+    const std::string chosenIdea = inter_.ideaSel >= 0 ? kIdeas[inter_.ideaSel].id : std::string();
+    const std::string baseIdea = BaseIdeaOf(chosenIdea);
+    std::vector<std::string> candidates;
+    for (const auto& c : inter_.baseCands) {
+        if (c.first == baseIdea) candidates.push_back(c.second);
+    }
+    if (!baseIdea.empty()) {
+        const int by = GetScreenHeight() - 100;
+        std::string label = "Idea " + baseIdea + " session: newest on this mesh";
+        if (candidates.empty()) label = "Idea " + baseIdea + " session: none, train one first";
+        else if (inter_.baseSel >= 0 && inter_.baseSel < static_cast<int>(candidates.size())) label = candidates[static_cast<std::size_t>(inter_.baseSel)];
+        if (label.size() > 40) label = label.substr(0, 40);
+        cycleBase = GuiButton(Slot(440, by, 330, 44), label.c_str());
+        if (chosenIdea == "165") {
+            DrawText("Stored answers K", 790, by - 2, 14, LIGHTGRAY);
+            if (GuiButton(Slot(790, by + 16, 28, 28), "-")) kStep = -1;
+            DrawText(TextFormat("%d", inter_.onionAnchors), 826, by + 21, 18, ORANGE);
+            if (GuiButton(Slot(860, by + 16, 28, 28), "+")) kStep = 1;
+            DrawText("Zone (degrees)", 930, by - 2, 14, LIGHTGRAY);
+            if (GuiButton(Slot(930, by + 16, 28, 28), "-")) zStep = -1;
+            DrawText(TextFormat("%d", inter_.zoneDeg), 966, by + 21, 18, ORANGE);
+            if (GuiButton(Slot(1000, by + 16, 28, 28), "+")) zStep = 1;
+        }
+    }
     EndDrawing();
 
+    if (kStep != 0) inter_.onionAnchors = std::clamp(kStep > 0 ? inter_.onionAnchors * 2 : inter_.onionAnchors / 2, 1, 64);
+    if (zStep != 0) inter_.zoneDeg = std::clamp(inter_.zoneDeg + zStep, 1, 8);
+    if (cycleBase && !candidates.empty()) {
+        ++inter_.baseSel; // -1 (newest) -> 0 -> 1 ... -> back to newest
+        if (inter_.baseSel >= static_cast<int>(candidates.size())) inter_.baseSel = -1;
+    }
+    if (picked >= 0 && picked != inter_.ideaSel) inter_.baseSel = -1;
     if (picked >= 0) inter_.ideaSel = picked;
     if (back) screen_ = Screen::PickMesh;
     if (start && inter_.ideaSel >= 0) StartTraining();
@@ -433,8 +508,17 @@ void GuiApp::StartTraining() {
     s.outDir = (root / "sessions" / name).string();
     fs::create_directories(root / "sessions", ec);
     s.runnerLog = (root / "sessions" / (name + ".runner.log")).string();
-    const std::string args = "-I tools/sessions/train_session.py --idea " + s.ideaId + " --mesh \"" + s.meshPath +
-                             "\" --out \"sessions/" + name + "\"" + (s.quick ? " --quick" : "");
+    std::string args = "-I tools/sessions/train_session.py --idea " + s.ideaId + " --mesh \"" + s.meshPath +
+                       "\" --out \"sessions/" + name + "\"" + (s.quick ? " --quick" : "");
+    if (s.ideaId == "165") args += " --anchors " + std::to_string(s.onionAnchors) + " --zone-deg " + std::to_string(s.zoneDeg);
+    const std::string baseIdea = BaseIdeaOf(s.ideaId);
+    if (!baseIdea.empty() && s.baseSel >= 0) {
+        int n = 0;
+        for (const auto& c : s.baseCands) {
+            if (c.first != baseIdea) continue;
+            if (n++ == s.baseSel) args += " --base-session \"sessions/" + c.second + "\"";
+        }
+    }
     s.process = std::make_unique<ChildProcess>();
     std::string error;
     if (!s.process->Start(python.string(), args, root.string(), s.runnerLog, error)) {
@@ -539,6 +623,7 @@ void GuiApp::FrameTraining() {
         std::string error;
         if (dr::ReadSession(s.outDir, ses, error)) {
             s.trainDone = false;
+            s.estimates.clear(); // a new session changes what the follow-up ideas have to train (their estimates are asked again)
             OpenSession(ses);
             return;
         }
@@ -759,6 +844,10 @@ void GuiApp::OpenSmokeScreen(const std::string& name) {
     inter_.meshLabel = inter_.meshes[0].label;
     inter_.meshTriangles = render::LoadObjMesh(inter_.meshPath).mesh.triangles.size();
     inter_.ideaSel = 0;
+    for (std::size_t i = 0; i < sizeof(kIdeas) / sizeof(kIdeas[0]); ++i) {
+        if (!options_.smokeIdea.empty() && options_.smokeIdea == kIdeas[i].id && kIdeas[i].enabled) inter_.ideaSel = static_cast<int>(i);
+    }
+    RefreshBaseCandidates();
     if (name == "mesh") screen_ = Screen::PickMesh;
     else if (name == "idea") screen_ = Screen::PickIdea;
     else if (name == "training") {
@@ -784,6 +873,9 @@ void GuiApp::SmokeStartTraining() {
     for (std::size_t i = 0; i < sizeof(kIdeas) / sizeof(kIdeas[0]); ++i) {
         if (options_.smokeIdea == kIdeas[i].id && kIdeas[i].enabled) inter_.ideaSel = static_cast<int>(i);
     }
+    if (options_.smokeAnchors > 0) inter_.onionAnchors = options_.smokeAnchors;
+    if (options_.smokeZone > 0) inter_.zoneDeg = options_.smokeZone;
+    inter_.baseSel = -1;
     trainSmokeStartS_ = GetTime();
     nextTrainShotS_ = options_.smokeShotEvery;
     if (inter_.meshTriangles == 0 || inter_.ideaSel < 0) {

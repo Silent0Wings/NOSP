@@ -5,7 +5,10 @@ Session runner of the app's interactive mode: train one winning idea on the user
         --idea 09 --mesh my.obj [--out sessions/<stamp>_09_my] [--seeds 1337] [--quick]
 
 Ideas: 09, 59 (recursive split predictor), 47, 61 (hybrid root split), 56 (split classifier), 75 (root split index),
-149 (GPU-resident visibility network).
+149 (GPU-resident visibility network), and the ideas that build on a session of another idea or on none:
+160, 165 (149's network with the onion cache), 62 (56's classifier on re-jittered rays), 81 (75's pick timed), 14 (per-view
+structure choice, no training). 160, 165, 62 and 81 copy the files of a finished session of their base idea on the same mesh
+(newest, or --base-session); with none, the base idea's own stages run first inside the same session.
 
 The session folder is the contract with the app:
     session.json   idea, mesh source + sha256, triangles, settings, device, start/end, per-stage seconds, status, files
@@ -47,7 +50,7 @@ SHARED = REPO / "playground" / "_shared"
 WINNERS = REPO / "winning_ideas"
 PYRUN = HERE / "pyrun.py"
 SESSIONS = REPO / "sessions"
-IDEAS = ("09", "59", "47", "61", "56", "75", "149")
+IDEAS = ("09", "59", "47", "61", "56", "75", "149", "160", "165", "62", "81", "14")
 
 EXIT_DONE, EXIT_FAILED, EXIT_USAGE, EXIT_CANCELLED = 0, 1, 2, 3
 
@@ -221,6 +224,7 @@ class Session:
             "settings": self.settings, "device": self.device, "started": self.started, "ended": self.ended,
             "stage_seconds": self.stage_seconds, "stages": self.stage_names, "status": self.status,
             "error": self.error, "files": self.existing_files(), "files_expected": self.expected,
+            "summary": self.info.get("summary", []),
             "runner": "tools/sessions/train_session.py"})
 
     # child processes -----------------------------------------------------------------------------------------
@@ -232,17 +236,19 @@ class Session:
                 else:
                     proc.kill()
 
-    def run(self, cmd: Sequence[Any], *, ok_codes: Sequence[int] = (0,), cwd: Optional[Path] = None) -> str:
+    def run(self, cmd: Sequence[Any], *, ok_codes: Sequence[int] = (0,), cwd: Optional[Path] = None,
+            env: Optional[Dict[str, str]] = None) -> str:
         """Run a tool, stream its output into log.txt and the progress line; returns the captured output."""
         cmd = [str(c) for c in cmd]
         self.log("$ " + " ".join(f'"{c}"' if " " in c else c for c in cmd))
-        env = dict(os.environ)
-        env.update({"PYTHONIOENCODING": "utf-8", "PYTHONUNBUFFERED": "1"})
+        child_env = dict(os.environ)
+        child_env.update({"PYTHONIOENCODING": "utf-8", "PYTHONUNBUFFERED": "1"})
+        child_env.update(env or {})
         flags = 0x08000000 if os.name == "nt" else 0  # CREATE_NO_WINDOW
         t0 = time.time()
         try:
             proc = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, cwd=str(cwd) if cwd else None,
-                                    env=env, creationflags=flags, text=True, encoding="utf-8", errors="replace", bufsize=1)
+                                    env=child_env, creationflags=flags, text=True, encoding="utf-8", errors="replace", bufsize=1)
         except OSError as exc:
             raise StageFailed(f"cannot launch {cmd[0]}: {exc}") from exc
         self.children.append(proc)
@@ -290,6 +296,14 @@ def load_idea_module(idea: str):
         from ideas import x75 as mod
     elif idea == "149":
         from ideas import x149 as mod
+    elif idea in ("160", "165"):
+        from ideas import x160 as mod
+    elif idea == "62":
+        from ideas import x62 as mod
+    elif idea == "81":
+        from ideas import x81 as mod
+    elif idea == "14":
+        from ideas import x14 as mod
     else:
         raise ValueError(f"idea {idea!r} is not trainable on one mesh here; choose one of {', '.join(IDEAS)}")
     return mod
@@ -307,6 +321,11 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--out", default=None, help="session folder (default sessions/<YYYYMMDD-HHMMSS>_<idea>_<mesh>)")
     p.add_argument("--seeds", default=None, help="comma-separated training seeds (default 1337; 56 uses its recorded 1337,7,42)")
     p.add_argument("--quick", action="store_true", help="the winners' smoke sizes: minutes, not a real model")
+    p.add_argument("--base-session", default=None,
+                   help="160, 165, 62, 81: the finished session of the base idea to reuse (default: the newest on this mesh)")
+    p.add_argument("--sessions-dir", default=None, help="where base sessions are looked for (default sessions/)")
+    p.add_argument("--anchors", type=int, default=None, help="165: stored answers K of the onion cache, 1 to 64 (default 4)")
+    p.add_argument("--zone-deg", type=float, default=None, help="165: zone of a stored answer in degrees, above 0 to 8 (default 4)")
     p.add_argument("--estimate", action="store_true",
                    help='print {"stages": [{"name", "seconds"}], "total_seconds"} for this idea on this mesh and exit')
     return p
@@ -318,11 +337,18 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     if not mesh_src.is_file():
         print(f"mesh not found: {mesh_src}", file=sys.stderr)
         return EXIT_USAGE
+    sessions_dir = Path(args.sessions_dir).resolve() if args.sessions_dir else SESSIONS
     if args.estimate:
         import estimate as est
         mod = load_idea_module(args.idea)
         settings = mod.settings(args.idea, args.quick, None)
-        print(json.dumps(est.estimate(args.idea, args.quick, count_triangles(mesh_src), settings, SESSIONS)))
+        try:
+            if hasattr(mod, "configure"):
+                mod.configure(settings, args.idea, args, mesh_src, sessions_dir)
+        except StageFailed as exc:
+            print(str(exc), file=sys.stderr)
+            return EXIT_USAGE
+        print(json.dumps(est.estimate(args.idea, args.quick, count_triangles(mesh_src), settings, sessions_dir)))
         return EXIT_DONE
     out = Path(args.out).resolve() if args.out else default_out(args.idea, mesh_src)
     if (out / "session.json").exists():
@@ -339,6 +365,13 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
             print("--seeds must be comma-separated integers", file=sys.stderr)
             return EXIT_USAGE
     settings = mod.settings(args.idea, args.quick, seeds)
+    try:
+        if hasattr(mod, "configure"):
+            mod.configure(settings, args.idea, args, mesh_src, sessions_dir)
+    except StageFailed as exc:
+        print(str(exc), file=sys.stderr)
+        shutil.rmtree(out, ignore_errors=True)
+        return EXIT_USAGE
 
     sess = Session(args.idea, out, mesh_src, settings, {})
     _bind_children_to_runner()

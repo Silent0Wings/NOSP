@@ -146,6 +146,8 @@ void GuiApp::FrameRunning() {
         const features::dataroot::Session& ses = features::dataroot::ActiveSession();
         rows.push_back(TextRow{ std::string(TextFormat("Your session: %s, trained %s", ses.meshName.c_str(), ses.created.c_str())), 16, GREEN });
         rows.push_back(TextRow{ std::string(TextFormat("Idea %s on your mesh. The numbers below are live, not recorded.", ses.idea.c_str())), 15, LIGHTGRAY });
+        // what the session's own tool stored (a cache's hit rate, re-jittered costs, a timing, the structure picks)
+        for (const std::string& line : ses.summary) rows.push_back(TextRow{ line, 15, YELLOW });
     } else if (rec.winsOn[0] != '\0') {
         rows.push_back(TextRow{ std::string(TextFormat("Wins on: %s", rec.winsOn)), 16, GREEN });
         rows.push_back(TextRow{ rec.recorded, 15, LIGHTGRAY });
