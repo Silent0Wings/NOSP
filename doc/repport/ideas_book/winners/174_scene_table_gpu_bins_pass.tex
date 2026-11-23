@@ -80,7 +80,8 @@ Gate result: PASS 3 of 3 (full run, 2026-11-20, hardware record VALID). The cont
   \addplot[nosp better] coordinates {(10,Frustum 10) (22,Frustum 40) (24,Frustum 160) (41,Draw all 10) (57,Draw all 40) (71,Draw all 160)};
 \end{nospchart}
 \begin{nospchart}[nosp gain, height=3.2cm]{\% faster than winner 168's table alone (right) or slower (left)}{10 objects,40 objects,160 objects}{Against winner 168's stored table alone, reported beside the gate: the pass pays only in the largest scene (at 40 objects the gain is not certain).}
-  \addplot[nosp reported] coordinates {(-12,10 objects) (1.4,40 objects) (4.8,160 objects)};
+  \addplot[nosp reported] coordinates {(1.4,40 objects) (4.8,160 objects)};
+  \addplot[nosp worse] coordinates {(-12,10 objects)};
 \end{nospchart}
 \begin{table}[H]\centering\small
 \begin{tabular}{@{}p{4.4cm}p{3.6cm}p{3.6cm}p{3.6cm}@{}}\toprule
@@ -91,11 +92,19 @@ vs winner 168's stored table alone: & 12\,\% slower & 1.4\,\% faster (not certai
 \bottomrule\end{tabular}
 \caption{174 against its baselines. Meshes: 9 merged meshes. Worst of 3 seeds. Training: none. Inference: none (no network).}
 \end{table}
-Recorded medians (S10): 0.8995 against per-object frustum culling; 0.5857 against draw everything. S40 against draw everything: 0.4252. Against the upper limit of idea 173 (the same pass with its bin ranges precomputed outside the timed loop), this arm is 6 to 25\,\% behind.
+Recorded medians, as ratios to the baseline, and the gap to the upper limit of idea 173 (the same pass with its bin ranges precomputed outside the timed loop):
+\begin{nospchart}[nosp ratio, height=3.4cm]{median ratio (below 1 is faster)}{S10 against frustum culling,S10 against draw everything,S40 against draw everything}{Recorded medians of the gate.}
+  \nospratio{S10 against frustum culling}{0.8995}{nospWin}
+  \nospratio{S10 against draw everything}{0.5857}{nospWin}
+  \nospratio{S40 against draw everything}{0.4252}{nospWin}
+\end{nospchart}
+\begin{nospchart}[nosp base, xmin=0, height=2cm]{percent}{Behind idea 173's upper limit}{How far this arm is behind the upper limit of idea 173.}
+  \nosprange{Behind idea 173's upper limit}{6}{25}{nospPurple}
+\end{nospchart}
 
 \subsection*{Limits and disclaimer}
 \begin{itemize}
-  \item CONDITIONAL WIN, as the owner graduated it (item 204): the bin test in one GPU pass pays only in large scenes. It is about 5\,\% faster than winner 168's stored table at 160 objects, about level at 40, and 12\,\% SLOWER than that table at 10 objects. Against per-object frustum culling it is 10, 22 and 24\,\% faster.
+  \item CONDITIONAL WIN, as the owner graduated it (item 204): the bin test in one GPU pass pays only in large scenes. Against winner 168's stored table it gains only in the largest scene, is about level in the middle one, and is SLOWER in the smallest; the percentages are in the charts above. It is faster than per-object frustum culling at every size.
   \item It is slower than winner 168 at one size and more complex. The main session put that case to the owner rather than applying it silently (item 203).
   \item The fixed cost of the pass (about 21,800 entries and 17,100 draw commands) is larger than the bins save in the small scene. Merging neighbouring bins, which would cut the commands, was not chosen and is not queued.
   \item Only the owner's scene (idea 166) was tested. Other scene types are not measured.

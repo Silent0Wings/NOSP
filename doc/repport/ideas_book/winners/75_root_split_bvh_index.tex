@@ -58,7 +58,11 @@ Two bvh-index subtrees are built on either side of each of the 153 axis planes a
 \end{figure}
 
 \subsection*{Model}
-No neural network is trained. The model is a nearest-neighbour lookup (kNN) on the matrix of joined-tree costs. Its settings are tuned per mesh on the training views, from these choices: k in {1, 3, 5, 9, 15}, beta in {0.5, 1, 2, same shell}, and lam in {0, 0.5, 2, 8}. The settings chosen in the full run were:
+No neural network is trained. The model is a nearest-neighbour lookup (kNN) on the matrix of joined-tree costs. Its settings are tuned per mesh on the training views, from the choices in the card below.
+
+\nospspec{Choices searched per mesh}{k/1 or 3 or 5 or 9 or 15, beta/0.5 or 1 or 2 or same shell, lam/0 or 0.5 or 2 or 8}
+
+The settings chosen in the full run were:
 
 \begin{center}\small
 \begin{tabularx}{\linewidth}{@{}XXXX@{}}\toprule
@@ -75,7 +79,9 @@ crytek sponza & 1 & 0.5 & 0.5 \\
 \bottomrule\end{tabularx}
 \end{center}
 
-The gated arm is tuned on training rows (1224 for the bunny) and tested on the cap rows (216 for the bunny). Views and rays: 1440 views per mesh, 64 by 64 rays, jitter 0, $C_t = 1$, $C_i = 1.2$.
+The gated arm is tuned on training rows and tested on the cap rows (bunny numbers in the card below).
+
+\nospspec{Views and rays}{views per mesh/1440, training rows (bunny)/1224, cap test rows (bunny)/216, rays/64 by 64, jitter/0, $C_t$/1, $C_i$/1.2}
 
 \begin{figure}[H]\centering
 \begin{tikzpicture}[node distance=6mm and 8mm]
@@ -115,10 +121,26 @@ Gate, as recorded (declared by the owner on 2026-11-09, round 15, before any cod
 \subsection*{Results against the baselines}
 Per mesh, on the cap directions. The gated arm is compared with the default SAH tree and with plain bvh-index on the same views. Cost is counted, not timed.
 \begin{nospchart}[nosp ratio, height=8.2cm, xmin=0.8, xmax=1.05, xtick={0.8,0.85,0.9,0.95}]{cost ratio to the default SAH tree (left of 1 is cheaper)}{high depth,elongated diag,ellipsoid,torus,suzane 1,bunny,dragon res4,dragon res3,sponza}{Idea 75 gated tree against the default SAH tree, counted cost, cap directions, nine meshes (all PASS).}
-  \addplot[nosp better] coordinates {(0.944,high depth) (0.985,elongated diag) (0.981,ellipsoid) (0.953,torus) (0.944,suzane 1) (0.974,bunny) (0.967,dragon res4) (0.976,dragon res3) (0.845,sponza)};
+  \nospratio{high depth}{0.944}{nospWin}
+  \nospratio{elongated diag}{0.985}{nospWin}
+  \nospratio{ellipsoid}{0.981}{nospWin}
+  \nospratio{torus}{0.953}{nospWin}
+  \nospratio{suzane 1}{0.944}{nospWin}
+  \nospratio{bunny}{0.974}{nospWin}
+  \nospratio{dragon res4}{0.967}{nospWin}
+  \nospratio{dragon res3}{0.976}{nospWin}
+  \nospratio{sponza}{0.845}{nospWin}
 \end{nospchart}
 \begin{nospchart}[nosp ratio, height=8.2cm, xmin=0.9, xmax=1.03, xtick={0.9,0.95}]{cost ratio to plain bvh-index (left of 1 is cheaper)}{high depth,elongated diag,ellipsoid,torus,suzane 1,bunny,dragon res4,dragon res3,sponza}{Idea 75 gated tree against plain bvh-index on the same views: the idea's own gain, smaller than the gain over SAH.}
-  \addplot[nosp better] coordinates {(0.928,high depth) (0.997,elongated diag) (0.984,ellipsoid) (0.998,torus) (0.982,suzane 1) (0.981,bunny) (0.980,dragon res4) (0.988,dragon res3) (0.957,sponza)};
+  \nospratio{high depth}{0.928}{nospWin}
+  \nospratio{elongated diag}{0.997}{nospWin}
+  \nospratio{ellipsoid}{0.984}{nospWin}
+  \nospratio{torus}{0.998}{nospWin}
+  \nospratio{suzane 1}{0.982}{nospWin}
+  \nospratio{bunny}{0.981}{nospWin}
+  \nospratio{dragon res4}{0.980}{nospWin}
+  \nospratio{dragon res3}{0.988}{nospWin}
+  \nospratio{sponza}{0.957}{nospWin}
 \end{nospchart}
 \begin{table}[H]\centering\small
 \begin{tabularx}{\linewidth}{@{}XXXXXX@{}}\toprule
@@ -142,14 +164,19 @@ In plain terms: the gated tree costs less than SAH and than plain bvh-index on e
 \begin{itemize}[nosep]
   \item Counted cost only. Nothing is timed. The lookup's inference, the rebuild of the 153 trees (done once, offline) and their memory (up to 153 trees per mesh) are not charged.
   \item Much of the gain comes from bvh-index itself. The plain bvh-index tree already beats SAH on most meshes. The idea's own gain over plain bvh-index is 0.2 to 7.2 \%.
-  \item The gain is small beside the view-independent 8-wide BVH of idea 86 (0.23 to 0.40 times the default SAH, as recorded in the GRADUATION record).
+  \item The gain is small beside the view-independent 8-wide BVH of idea 86 (chart below, as recorded in the GRADUATION record).
   \item On high depth complexity the plain bvh-index tree costs more than SAH; the joined tree still beats SAH there.
   \item Scene types do not gain more than single objects on new meshes: idea 88 was FAIL 0 of 3, though the pick beat the default SAH on every type at the median.
   \item The lookup rejected a plane for up to about 48 \% of the test picks (curved torus); the rejected picks cost plain bvh-index.
   \item Sponza views are exterior only. Panel comparison is on jitter 0.
   \item The idea's claim is limited: the GRADUATION record says the gain was held in time by idea 80 and idea 81, and that idea 82 failed at other seeds with 32 rays.
-  \item The README's summary of plain bvh-index (0.883 to 0.996 on eight meshes) differs slightly from the scores file (up to 0.997). The scores file is used here.
+  \item The README's summary of plain bvh-index differs slightly from the scores file (chart below). The scores file is used here.
 \end{itemize}
+\begin{nospchart}[nosp ratio, height=4.2cm, xmax=1.1, xtick={0,0.25,0.5,0.75}]{cost ratio to the default SAH tree (left of 1 is cheaper)}{Idea 86 8-wide BVH,Plain bvh-index README,Plain bvh-index scores file}{Ranges of cost ratio to the default SAH tree: idea 86's 8-wide BVH, and plain bvh-index in the README (eight meshes) against the scores file (nine meshes).}
+  \nosprange{Idea 86 8-wide BVH}{0.23}{0.40}{nospWin}
+  \nosprange{Plain bvh-index README}{0.883}{0.996}{nospPurple}
+  \nosprange{Plain bvh-index scores file}{0.883}{0.997}{nospCyan}
+\end{nospchart}
 
 \subsection*{Cost}
 \nosppie{Where the 145 s of the full run went (recorded stage times, seconds).}{2.3/build, 121.0/measurement across nine meshes, 21.6/scoring}

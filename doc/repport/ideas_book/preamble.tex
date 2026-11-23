@@ -126,18 +126,60 @@
   nosp gain/.style={nosp base, extra x ticks={0}, extra x tick labels={}, extra x tick style={grid style={black, thick}},
     point meta=x, nodes near coords={\pgfmathprintnumber[fixed,precision=1]{\pgfplotspointmeta}\,\%}},
   nosp ratio/.style={nosp base, extra x ticks={1}, extra x tick labels={1 = baseline},
-    extra x tick style={grid style={black, dashed}, tick label style={font=\scriptsize}}},
+    extra x tick style={grid style={black, dashed}, tick label style={font=\scriptsize\itshape, yshift=-11pt}},
+    xticklabel={\pgfmathprintnumber[fixed, precision=4]{\tick}}, scaled x ticks=false},
   nosp better/.style={fill=nospWin!70, draw=nospWin},
   nosp worse/.style={fill=nospFail!60, draw=nospFail},
-  nosp reported/.style={fill=nospRest!40, draw=nospRest},
-  nosp neutral/.style={fill=nospData!55, draw=nospData},
+  % COLOUR MEANS SOMETHING (owner, 2026-11-22): green only for better than the baseline, red only for worse;
+  % anything neutral (reported-only rows, plain counts and times, measured ranges) uses yellow, cyan or purple.
+  nosp reported/.style={fill=nospYellow!55, draw=nospYellow!90!black},
+  nosp neutral/.style={fill=nospCyan!50, draw=nospCyan!90!black},
 }
+\definecolor{nospPurple}{HTML}{7E57C2}
+\definecolor{nospCyan}{HTML}{00ACC1}
+\definecolor{nospYellow}{HTML}{F9A825}
+% Every chart includes 0, so a bar is never cut off by an axis that starts above it: an invisible point at 0 on the
+% first row is plotted first.
+\makeatletter
+\def\nsp@firstrow#1,#2\@nil{#1}
+\def\nsp@zeroplot#1{\addplot[draw=none, fill=none, mark=none, point meta=x, nodes near coords={}, forget plot] coordinates {(0,#1)};}
 \newenvironment{nospchart}[4][nosp gain]{%
   \def\nospchartcaption{#4}%
+  \edef\nsp@zerorow{\nsp@firstrow#3,\@nil}%
+  \def\nsp@opts{#1}\def\nsp@ratiokey{nosp ratio}%
+  \expandafter\expandafter\expandafter\in@\expandafter\expandafter\expandafter{\expandafter\nsp@ratiokey\expandafter}\expandafter{\nsp@opts}%
   \begin{figure}[H]\centering\begin{tikzpicture}\begin{axis}[#1, xlabel={#2}, symbolic y coords={#3}, ytick={#3}]%
+  \ifin@\else\expandafter\nsp@zeroplot\expandafter{\nsp@zerorow}\fi % ratio charts sit around 1, not 0
 }{%
   \end{axis}\end{tikzpicture}\caption{\nospchartcaption}\end{figure}%
 }
+% RANGES (item 253): a measured range "a to b" is a bar from a to b. Inside a nospchart:
+%   \addplot[nosp span=nospWin] coordinates {(0.4,Holes) (6.7,Holes)};   (the two ends; one \addplot per row)
+\pgfplotsset{nosp span/.style={sharp plot, draw=#1, line width=6pt, opacity=0.8, mark=none, point meta=x, nodes near coords={}, forget plot},
+  nosp span/.default=nospPurple}
+% \nospratio{Row}{value}{colour}: in a [nosp ratio] chart, a bar from the baseline (1) to the measured ratio, its value
+% written at its end; so 0.9946 and 0.9977 differ visibly. Colour by meaning: nospWin below 1 when lower is better, etc.
+\newcommand{\nospratio}[3]{%
+  \pgfmathparse{#2<1 ? 1 : 0}\ifnum\pgfmathresult=1 \def\nsp@ra{east}\else\def\nsp@ra{west}\fi
+  \edef\nsp@tmp{\noexpand\addplot[nosp span=#3] coordinates {(1,#1) (#2,#1)}
+    node[pos=1, anchor=\nsp@ra, font=\noexpand\scriptsize, text=black] {\noexpand\,#2\noexpand\,};}\nsp@tmp}
+% \nosprange{Row}{low}{high}{colour}: one range bar with its two ends written next to it.
+\newcommand{\nosprange}[4]{%
+  \addplot[nosp span=#4] coordinates {(#2,#1) (#3,#1)}
+    node[pos=0, anchor=east, font=\scriptsize, text=black] {#2\,}
+    node[pos=1, anchor=west, font=\scriptsize, text=black] {\,#3};}
+% SETTINGS (item 253): a group of three or more settings is a small card, not a sentence:
+%   \nospspec{What they are}{hidden layers/24 and 16, epochs/12, learning rate/0.003}
+\newtoks\nospspectoks
+\makeatletter
+\def\nsp@endmark{\nsp@end}
+\def\nsp@collect#1,{\def\nsp@arg{#1}\ifx\nsp@arg\nsp@endmark\else\nsp@add#1\@nil\expandafter\nsp@collect\fi}
+\def\nsp@add#1/#2\@nil{\nospspectoks\expandafter{\the\nospspectoks #1 & \textbf{#2}\\}}
+\newcommand{\nospspec}[2]{%
+  \nospspectoks{}\nsp@collect#2,\nsp@end,%
+  \par\medskip\noindent\fcolorbox{nospModel!60}{nospModel!5}{\footnotesize
+    \begin{tabular}{@{}l@{\quad}l@{}}\multicolumn{2}{@{}l}{\textbf{#1}}\\[2pt]\the\nospspectoks\end{tabular}}\par\medskip}
+\makeatother
 % A pie of how a run's time was spent: \nosppie{caption}{value/label, value/label, ...} (values in seconds or %).
 \newcommand{\nosppie}[2]{%
   \begin{figure}[H]\centering

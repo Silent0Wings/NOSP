@@ -60,7 +60,9 @@ The screen is cut into tiles, and each tile keeps a list of the lights that touc
 \end{figure}
 
 \subsection*{Model}
-No model is trained. The table is a stored set of conservative per-tile lists, keyed by the camera pose. Configuration (\texttt{configs/tiled\_wide\_pose\_table.json}): 64-pixel tiles; 128 point lights (idea 106's light set); layout \texttt{table} = 12 cells per cube face side, 6 distance bands and 6 x 6 angle cells per band, which gives 186,624 cells by the config's formula; cap at $y=1.0$. Reported layouts: 16 x 4 x 4 and idea 148's narrow layout (8 x 6 x 6, cap 0.7). Table size measured per mesh: 401 to 431 MiB (limit 512 MiB). Fill time: \notrecorded.
+No model is trained. The table is a stored set of conservative per-tile lists, keyed by the camera pose. The settings are in the cards below (\texttt{configs/tiled\_wide\_pose\_table.json}); the point lights are idea 106's light set. Fill time: \notrecorded.
+\nospspec{Configuration of 164 (layout \texttt{table})}{tile size (pixels)/64, point lights/128, cells per cube face side/12, distance bands/6, angle cells per band/6 x 6, cells by the config's formula/186{,}624, cap at y/1.0}
+\nospspec{Reported layouts and table size}{layout 16 x 4 x 4 cells/reported, idea 148's narrow layout/8 x 6 x 6 with cap 0.7, table size measured per mesh (MiB)/401 to 431, size limit (MiB)/512}
 
 \subsection*{Test gate}
 \begin{figure}[H]\centering
@@ -103,7 +105,11 @@ Lists held by the table, against exact pairs & +359.4\,\% & +374.5\,\% & +378.5\
 \bottomrule\end{tabular}
 \caption{164 against its baselines. Meshes: 9 merged meshes, worst of 3 seeds. Training: none. Inference: none (no network). A/A ratio 0.9997 to 1.0005.}
 \end{table}
-Reported beside the gate, not gated: the 16 x 4 x 4 layout is 6 to 9\,\% slower than the wide table; idea 148's narrow layout is 49 to 53\,\% slower. The exact lists are a best case and not a method.
+Reported beside the gate, not gated: two other layouts, slower than the wide table (ranges over the tiers). The exact lists are a best case and not a method.
+\begin{nospchart}[nosp base=3.4cm]{\% slower than the wide table, range over the tiers}{16 x 4 x 4 layout,Idea 148 narrow layout}{Two reported layouts against the wide table (not gated).}
+  \nosprange{16 x 4 x 4 layout}{6}{9}{nospFail}
+  \nosprange{Idea 148 narrow layout}{49}{53}{nospFail}
+\end{nospchart}
 
 \subsection*{Limits and disclaimer}
 \begin{itemize}

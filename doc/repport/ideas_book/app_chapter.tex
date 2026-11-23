@@ -15,7 +15,8 @@ Two owner decisions set the rules (\texttt{owner\_decisions.md}, items 230 and 2
 
 The app holds 17 entries in six tabs. Every entry is a winner or its confirmation, plus the plain baseline. Each one was checked for same answers: on fixed camera paths, the ported feature makes the same decisions as the winner's own program. The table below gives the result of that check, the live number from the app, the recorded result, and what is still open.
 
-The scenes are the winners' scenes. The shared scene has 10, 40 or 160 objects, each one of nine meshes of 86,000 to 440,000 triangles (item 234). The app runs on OpenGL 4.3 (item 233), on an RTX 3080.
+The scenes are the winners' scenes. The shared scene and the app's platform are in the card (items 233 and 234).
+\nospspec{Scene and platform of the app}{objects in the shared scene/10 or 40 or 160, meshes per object/one of nine, triangles per mesh/86\,000 to 440\,000, OpenGL version/4.3, graphics card/RTX 3080}
 
 \subsection*{How the app is built}
 
@@ -78,12 +79,18 @@ The charts give the single-value comparisons: the live number (blue) is mostly h
 \end{nospchart}
 \begin{nospchart}[nosp gain, height=5.9cm]{\% faster than the whole mesh (right) or slower (left)}{T100k record,T100k live,T250k record,T250k live,T500k record,T500k live}{149 against the whole mesh, by tier. Green: recorded. Blue: live in the app, illustrative; at T100k it is 13 \% slower.}
   \addplot[nosp better] coordinates {(36.5,T100k record) (37.2,T250k record) (51.8,T500k record)};
-  \addplot[nosp neutral] coordinates {(-13,T100k live) (22,T250k live) (44,T500k live)};
+  \addplot[nosp neutral] coordinates {(22,T250k live) (44,T500k live)};
+  \addplot[nosp worse] coordinates {(-13,T100k live)};
 \end{nospchart}
 \begin{nospchart}[nosp ratio, height=7.4cm]{counted cost, ratio to the baseline (below 1 is better)}{47 record,47 live,56 record,56 live,75 record,75 live,157 record,157 live}{Counted work, not time, against the baseline: SAH for 47, 56, 75 and 157. Green: recorded win. Red: recorded, above 1. Blue: live in the app.}
-  \addplot[nosp worse] coordinates {(1.0111,47 record)};
-  \addplot[nosp better] coordinates {(0.9946,56 record) (0.9743,75 record) (0.991,157 record)};
-  \addplot[nosp neutral] coordinates {(1.0053,47 live) (0.99459,56 live) (0.974,75 live) (0.991,157 live)};
+  \nospratio{47 record}{1.0111}{nospFail}
+  \nospratio{56 record}{0.9946}{nospWin}
+  \nospratio{75 record}{0.9743}{nospWin}
+  \nospratio{157 record}{0.991}{nospWin}
+  \nospratio{47 live}{1.0053}{nospFail}
+  \nospratio{56 live}{0.99459}{nospWin}
+  \nospratio{75 live}{0.974}{nospWin}
+  \nospratio{157 live}{0.991}{nospWin}
 \end{nospchart}
 
 {\footnotesize\setlength{\tabcolsep}{4pt}
@@ -121,7 +128,8 @@ Ray tracing & 157 grid classifier, offset bins & A grid of bins that decides the
 Structure choice & 14 per-view structure choice & Each view traces its ray grid through every structure and keeps the cheapest. & 600 of 600 path views match; 4,200 costs match. & Counted work 5.76\,\% less than tinybvh alone; record 5.69\,\% (in-sample). & Decide takes 97 to 300 ms a frame in the app (seven counted structures). \\
 \end{longtable}}
 
-Seven confirmations ride with their parent unit: 147 with 145, 160 and 165 with 149, 162 with 146, 59 with 09, 61 with 47, 62 with 56 and 81 with 75 (\texttt{FeatureRegistry.cpp}).
+Seven confirmations ride with their parent unit (\texttt{FeatureRegistry.cpp}).
+\nospspec{Confirmations and their parent unit}{147/with 145, 160/with 149, 165/with 149, 162/with 146, 59/with 09, 61/with 47, 62/with 56, 81/with 75}
 
 The app's live figures run under other conditions (a 16:9 view, one frame at a time), so they are shown and never recorded (item 236). Where a live number and the record disagree, the record stands. The open rows are shown, not fixed, as the owner decided (item 240).
 

@@ -65,7 +65,8 @@ A light's position picks one cell of a table: a distance shell and a 16 by 16 gr
 \end{figure}
 
 \subsection*{Model}
-No neural network. The table is built from light poses. Each seed draws 8192 training light poses (4096 directions per shell, against 512 in idea 109), about 16 per cell. A cell with fewer than 4 training poses stays empty and takes the plain test. Shell bins are set by the light's distance from the rig centre over the mesh's bounding radius; the direction grid is octahedral, 16 by 16. Training is not a fit: the table is a union of the groups that cast a shadow for each training pose.
+No neural network. The table is built from light poses. Each seed draws its training light poses, listed in the card; a cell with too few poses stays empty and takes the plain test. Shell bins are set by the light's distance from the rig centre over the mesh's bounding radius; the direction grid is octahedral. Training is not a fit: the table is a union of the groups that cast a shadow for each training pose.
+\nospspec{Table settings}{training light poses per seed/8192, directions per shell/4096 (512 in idea 109), poses per cell/about 16, fewest poses for a filled cell/4, direction grid/16 by 16}
 \begin{figure}[H]\centering
 \begin{tikzpicture}[node distance=5mm and 6mm]
   \node[nosp/data, text width=2.4cm] (p) {8192 training light poses per seed};
@@ -114,11 +115,14 @@ A/A control (whole mesh, twice) & 9 & none & none & ratio 1.0000 to 1.0001 \\
 \bottomrule\end{tabularx}
 \caption{146 against its baselines. Percentages are of frame time (decision and hand-off included), from the graduation record.}
 \end{table}
+\begin{nospchart}[nosp gain, xmin=0, height=5.9cm]{\% win that would remain}{T100k 2x,T100k 4x,T250k 2x,T250k 4x,T500k 2x,T500k 4x}{Estimated win left if the baseline's decision were 2 times or 4 times faster (decisions item 143, estimate only).}
+  \addplot[nosp reported] coordinates {(37,T100k 2x) (27,T100k 4x) (36,T250k 2x) (26,T250k 4x) (45,T500k 2x) (36,T500k 4x)};
+\end{nospchart}
 Holes: 0.2 to 0.8 \% of the light-visible groups (reported only).
 
 \subsection*{Limits and disclaimer}
 \begin{itemize}[nosep]
-  \item The flat and box-tree baselines are plain loops. The owner's notes say a tuned flat loop may be 2.3 to 3 times faster (indicative). If the baseline were that much faster, the remaining win is estimated at 37 \% and 27 \% at T100k, 36 \% and 26 \% at T250k, 45 \% and 36 \% at T500k (decisions item 143, estimate only). A tuned baseline is idea 162, not this one.
+  \item The flat and box-tree baselines are plain loops. The owner's notes say a tuned flat loop may be 2.3 to 3 times faster (indicative). The chart in the results shows the win that would remain if the baseline's decision were faster (decisions item 143, estimate only). A tuned baseline is idea 162, not this one.
   \item The owner's reading gives the GPU pass alone a 39 to 55 \% gain (decisions item 143); the rest of the frame cost is the CPU decision and hand-off.
   \item Tested only on 64 held-out light directions at two distance shells. A light outside the table takes the plain test.
   \item The one-cell table and the oracle show no real method faster than the pose table (the oracle is not deployable).

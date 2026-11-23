@@ -60,7 +60,11 @@ For every view, the same ray grid is traced through every partitioning structure
 \subsection*{Model}
 No model is trained. The study uses exported trees from eleven entrants and scores them with one counted kernel. Eight entrants were counted (Ok), two were not exportable as counted trees (octree and kdtree, both Uncounted), and quadtree is not applicable because it is a two-dimensional structure.
 
-Full run: 6000 views, made of 1000 directions and six distance shells (0.4, 0.6, 1, 2, 4 and 8), on the Stanford bunny. 64 by 64 rays per view (4096 rays). Cost: traversal cost $C_t = 1$ and intersection cost $C_i = 1.2$.
+The full run scores the Stanford bunny with the settings below.
+
+
+
+\nospspec{Full run settings}{views/6000, directions/1000, distance shells/0.4 and 0.6 and 1 and 2 and 4 and 8, rays per view/64 by 64 (4096 rays), traversal cost $C_t$/1, intersection cost $C_i$/1.2}
 
 \begin{figure}[H]\centering
 \begin{tikzpicture}[node distance=6mm and 8mm]

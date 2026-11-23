@@ -66,7 +66,9 @@ This is the second variant of idea 149 judged on its own. The host checks whethe
 \end{figure}
 
 \subsection*{Model}
-The network is the one of idea 149, with the same settings: two hidden layers of 24 and 16 units, a learned per-part embedding of 8 values, 15 geometric inputs per camera and part, 1024 training poses per seed, 12 epochs, learning rate 0.003, at most 1 \% of visible part-views wrongly hidden on training poses. Training is on the GPU; the run-time network is an FP32 compute shader.
+The network is the one of idea 149, with the same settings (card below). Training is on the GPU; the run-time network is an FP32 compute shader.
+
+\nospspec{Network settings (as idea 149)}{hidden layers/24 and 16 units, per-part embedding/8 values, geometric inputs per camera and part/15, training poses per seed/1024, epochs/12, learning rate/0.003, visible part-views wrongly hidden on training poses/at most 1 \%}
 \begin{figure}[H]\centering
 \begin{tikzpicture}[node distance=5mm and 6mm]
   \node[nosp/data, text width=2.4cm] (p) {1024 training poses per seed};
@@ -127,8 +129,12 @@ Holes: about 0.9 \% of visible parts (reported only).
 \subsection*{Cost}
 \begin{itemize}[nosep]
   \item Full run wall time: not recorded. Quick run (one mesh, 108 views, 20 rounds): not recorded.
-  \item Training: 54 networks, each 1.0 to 2.8 s on the RTX 3080 Laptop GPU (device cuda), 77.5 s in all; the training stage took 81.0 s (state.json, stages.train).
+  \item Training: 54 networks on the RTX 3080 Laptop GPU (device cuda); times in the chart below (state.json, stages.train).
 \end{itemize}
+\begin{nospchart}[nosp base=3.4cm]{seconds}{Each network,All 54 networks,Training stage}{Training time on the GPU: the range of one network, the sum over the 54 networks, and the whole training stage.}
+  \nosprange{Each network}{1.0}{2.8}{nospPurple}
+  \addplot[nosp neutral] coordinates {(77.5,All 54 networks) (81.0,Training stage)};
+\end{nospchart}
 
 \subsection*{Sources}
 \begin{itemize}[nosep]

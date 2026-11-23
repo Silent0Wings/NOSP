@@ -66,7 +66,11 @@ Each frame the camera position is tested against the stored balls. A hit reuses 
 \end{figure}
 
 \subsection*{Model}
-The network is idea 100's per-node classifier, retrained with idea 134's rule: a seed whose network decides nothing on its own validation views is retrained with the next listed seed (at most 3 retries). Input: 5 values (unit view direction, log distance ratio, bias). Hidden layers: 256, 256, 256. Output: one keep logit per tree node, trained with binary cross-entropy, Adam, full batch, early stop on a held-out tenth of the training views. Training data: idea 79's training split. The cut $\tau$ is set on far held-out poses. At run time the network runs in native AVX2 code on the CPU; the fastest engine that keeps the reference cells is chosen by measurement per mesh. The training device is not recorded.
+The network is idea 100's per-node classifier, retrained with idea 134's rule: a seed whose network decides nothing on its own validation views is retrained with the next listed seed (retries limited, see the card). Input, hidden layers and retries are in the card below. Output: one keep logit per tree node, trained with binary cross-entropy, Adam, full batch, early stop on a held-out tenth of the training views. Training data: idea 79's training split. The cut $\tau$ is set on far held-out poses. At run time the network runs in native AVX2 code on the CPU; the fastest engine that keeps the reference cells is chosen by measurement per mesh. The training device is not recorded.
+
+
+
+\nospspec{Network of idea 125}{input values/5 (unit view direction and log distance ratio and bias), hidden layers/256 then 256 then 256, retries at most/3}
 \begin{figure}[H]\centering
 \begin{tikzpicture}[node distance=5mm and 6mm]
   \node[nosp/data, text width=2.4cm] (d) {training views and cell labels (idea 79 split)};

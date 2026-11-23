@@ -34,7 +34,7 @@
 \end{winnercard}
 
 \subsection*{Mechanism}
-Idea 56's recorded models are read and run again, and they must reproduce idea 56's picks. Then each pick is turned into a tree and counted on four jitter seeds (1, 2, 3 and 4). A jitter moves the rays a little, so the rays are new. The classifier tree, the SAH tree and the best constant tree are all counted on the same rays, and the pooled costs are compared.
+Idea 56's recorded models are read and run again, and they must reproduce idea 56's picks. Then each pick is turned into a tree and counted on four jitter seeds. A jitter moves the rays a little, so the rays are new. The classifier tree, the SAH tree and the best constant tree are all counted on the same rays, and the pooled costs are compared.
 
 \begin{figure}[H]\centering
 \begin{tikzpicture}[node distance=6mm and 9mm]
@@ -58,7 +58,8 @@ Idea 56's recorded models are read and run again, and they must reproduce idea 5
 \end{figure}
 
 \subsection*{Model}
-No new model is trained. The models are idea 56's: a hidden layer of 40 units, 8353 parameters, learning rate 0.001, 60 epochs, for seeds 1337, 7 and 42 on the cap split. Idea 62 reads them and counts their picks. Jitter 0, which is idea 56's own label grid, is counted only to show that the trees match idea 56's.
+No new model is trained. The models are idea 56's, on the cap split (settings in the card below). Idea 62 reads them and counts their picks. Jitter 0, which is idea 56's own label grid, is counted only to show that the trees match idea 56's.
+\nospspec{Idea 56's models, read as they are}{hidden layer/40 units, parameters/8353, learning rate/0.001, epochs/60, seeds/1337 and 7 and 42, split/cap}
 
 \begin{figure}[H]\centering
 \begin{tikzpicture}[node distance=6mm and 8mm]
@@ -95,8 +96,12 @@ Gate, as recorded (declared before any code or run, owner round 7, item 4): for 
 
 \subsection*{Results against the baselines}
 \begin{nospchart}[nosp ratio, height=5.2cm, xmin=0.97, xmax=1.005, xtick={0.97,0.98,0.99}]{cost ratio to the SAH tree (left of 1 is cheaper)}{Seed 1337 new rays,Seed 7 new rays,Seed 42 new rays,Seed 1337 label grid,Seed 7 label grid,Seed 42 label grid}{Idea 62 against the SAH tree, counted cost, bunny, 972 views. Green: the gated result on new rays (jitter 1 to 4 pooled). Grey: the same trees on idea 56's label grid (jitter 0), reference only.}
-  \addplot[nosp better] coordinates {(0.99467,Seed 1337 new rays) (0.99637,Seed 7 new rays) (0.99777,Seed 42 new rays)};
-  \addplot[nosp reported] coordinates {(0.99459,Seed 1337 label grid) (0.99641,Seed 7 label grid) (0.99773,Seed 42 label grid)};
+  \nospratio{Seed 1337 new rays}{0.99467}{nospWin}
+  \nospratio{Seed 7 new rays}{0.99637}{nospWin}
+  \nospratio{Seed 42 new rays}{0.99777}{nospWin}
+  \nospratio{Seed 1337 label grid}{0.99459}{nospWin}
+  \nospratio{Seed 7 label grid}{0.99641}{nospWin}
+  \nospratio{Seed 42 label grid}{0.99773}{nospWin}
 \end{nospchart}
 \begin{table}[H]\centering\small
 \begin{tabularx}{\linewidth}{@{}XXXXX@{}}\toprule
@@ -121,8 +126,9 @@ In plain terms: the margin on new rays matches the one idea 56 found on its own 
 \end{itemize}
 
 \subsection*{Cost}
+\nosppie{Where the 170 s of the full run went (recorded stage times, seconds).}{168.6/scoring, 0.3/inputs, 0.1/inference, 0.5/summary}
 \begin{itemize}[nosep]
-  \item Recorded stage times: about 170 seconds in total (scoring 168.6 s, inputs 0.3 s, inference 0.1 s, summary 0.5 s).
+  \item Recorded stage times: about 170 seconds in total (pie above).
   \item Training: none.
   \item No estimate against real time is recorded.
 \end{itemize}

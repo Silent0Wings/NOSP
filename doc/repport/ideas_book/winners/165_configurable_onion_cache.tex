@@ -67,7 +67,11 @@ The camera's view direction is compared with the stored anchors (host work). If 
 \end{figure}
 
 \subsection*{Model}
-No model is trained here. The networks are idea 149's trained networks, read as pinned files (54 network files in this idea's config). Their configuration, from idea 149's config: hidden layers of 24 and 16 units, an 8-value embedding, 12 epochs, 1024 training poses, learning rate 0.003, a wrong-hidden weight of 4.0, and a cut calibrated so that at most 1 \% of visible part views are hidden wrongly on training poses. Tuning used 24 uniform random view directions (seed 165), each at least 5 degrees from every test direction. The grid searched K = 1, 4, 16, 64; zones 1, 2 and 4 degrees; linear and bucketed search; per-view and tour protocols. The setting was frozen before the test timing.
+No model is trained here. The networks are idea 149's trained networks, read as pinned files (54 network files in this idea's config). Their configuration is taken from idea 149's config, and the tuning and the grid are in the cards below. The setting was frozen before the test timing.
+
+\nospspec{Network configuration (idea 149)}{hidden layers/24 and 16 units, embedding/8 values, epochs/12, training poses/1024, learning rate/0.003, wrong-hidden weight/4.0, visible part views hidden wrongly on training poses/at most 1 \%}
+\nospspec{Tuning}{uniform random view directions/24, direction seed/165, least distance from every test direction/5 degrees}
+\nospspec{Grid searched}{anchors K/1 / 4 / 16 / 64, zones/1 / 2 / 4 degrees, search/linear and bucketed, protocols/per-view and tour}
 
 \subsection*{Test gate}
 \begin{figure}[H]\centering
