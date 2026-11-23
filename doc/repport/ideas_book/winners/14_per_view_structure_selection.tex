@@ -6,6 +6,16 @@
 
 \paragraph{Ancestry.} A root idea (no parent). \textit{(from \texttt{doc/ideas/lineage.json})}
 
+\winnerposter{id=14, title={per-view structure selection},
+  baseline={one fixed structure,same ray grid,counted cost},
+  solution={view (camera pose),trace every structure,counted cost per structure,keep the cheapest},
+  compare={counted ray cost per view},
+  views=orbit, viewnote={6000 views (1000 directions, 6 shells), bunny},
+  input={view (camera pose) and exported trees}, model={exact count}, modelkind=count,
+  output={counted cost per structure, cheapest per view},
+  goal={measure how often the cheapest structure changes with the view},
+  render=14, renderlabel={the app, bunny: the counted cost of this view for each structure (bars), the cheapest highlighted}}
+
 \starsummary{Studies usually pick one partitioning structure for all views. It was not known how often the cheapest structure changes with the view.}{Run every structure through the same counted test on every view and report how view-dependent the winner is. The gate asks for coverage (at least 7 of 10 structures counted) and a written report, not for a win.}{For every view, the same ray grid is traced through every exported tree with one counted kernel. The cheapest structure is recorded per view. The study then reports the share of views whose winner is not the single best structure.}{On the bunny, 6000 views, picking the best structure per view costs a little less than the best single structure, but the gain is in-sample, in counted units, nothing is timed, and one mesh only (charts in the results).}
 
 \begin{winnercard}

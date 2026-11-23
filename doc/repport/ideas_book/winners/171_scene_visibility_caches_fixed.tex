@@ -6,6 +6,16 @@
 
 \paragraph{Ancestry.} Main line, from the root: 79 (view culled imposter buckets) $\to$ 87 (gpu draw culled buckets) $\to$ 92 (gpu draw batched) $\to$ 93 (pooled gpu draw) $\to$ 95 (occlusion mesh size tiers) $\to$ 166 (real scene harness) $\to$ 167 (scene visibility caches) $\to$ this idea. Parents (it merges several lines): 167 (scene visibility caches), \textbf{149} (gpu resident visibility, \textbf{winner}), 166 (real scene harness); the line above follows the first. \textit{(from \texttt{doc/ideas/lineage.json})}
 
+\winnerposter{id=171, title={scene visibility caches, fixed},
+  baseline={frustum cull per object,draw kept objects},
+  solution={camera in object frame,zone test and cell lookup,hit: stored list,miss: network on GPU,draw kept parts},
+  compare={whole frame time per view},
+  views=walk, viewnote={walk-through mix, 10 / 40 / 160 objects of 9 meshes},
+  input={camera pose in each object's frame}, model={idea 149 network on a miss}, modelkind=lookup,
+  output={the parts each object draws},
+  goal={reuse stored answers so most objects skip the network},
+  render=171, renderlabel={the app, scene of 40 objects, debug view: green objects answered from the cache, orange ones worked out fresh by the network; dots and cone: cached anchor eyes}}
+
 \starsummary{Idea 167 tried three per-mesh visibility caches in a scene of many objects, but its cull pass read another mesh's part table for every object, so its PASS is invalid.}{Rerun with the fault fixed: for each cache arm, make the whole frame faster than per-object frustum culling and than drawing everything, with every cache decision counted.}{Each object moves the camera into its own frame, then a host zone test and cell lookup decide if its stored list can be reused. On a miss, idea 149's network runs on the GPU inside the cull pass; the kept parts are drawn.}{All three cache arms beat per-object frustum culling and drawing everything (charts in the results), though the gain varies a lot between paths and some parts are wrongly hidden.}
 
 \begin{winnercard}

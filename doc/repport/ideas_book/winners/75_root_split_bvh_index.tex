@@ -6,6 +6,16 @@
 
 \paragraph{Ancestry.} A root idea (no parent). \textit{(from \texttt{doc/ideas/lineage.json})}
 
+\winnerposter{id=75, title={root split over bvh-index subtrees},
+  baseline={default SAH tree,plain bvh-index,counted cost},
+  solution={view,kNN lookup,root plane of 153,two subtrees joined},
+  compare={counted ray cost per view},
+  views=orbit, viewnote={9 meshes, 1440 views each, cap rows held out},
+  input={view and counted costs of 153 joined trees}, model={kNN lookup}, modelkind=lookup,
+  output={one root plane per view},
+  goal={choose the cheapest root plane for unseen views},
+  render=75, renderlabel={the app, bunny: the view ray-cast through the tree under the picked root split (depth picture)}}
+
 \starsummary{The default SAH tree is the usual choice, and plain bvh-index already beats it on most meshes, but one tree is used for every view.}{On every mesh measured (at least 8), on unseen cap directions: pooled cost / default SAH $<1$ with the CI upper end $<1$, and cost below more than half of the panel members.}{Two bvh-index subtrees are built on either side of each of 153 axis planes and joined under a root. A nearest-neighbour lookup, tuned on training views, picks one root per view; a rejected pick falls back to the plain bvh-index tree.}{On all nine meshes the gated tree costs less than both the default SAH tree and plain bvh-index on unseen directions, with the biggest gain on the Sponza mesh and the smallest on the elongated diagonal; cost is counted, not timed, and the lookup and the 153 prebuilt trees are not charged (charts in the results).}
 
 \begin{winnercard}

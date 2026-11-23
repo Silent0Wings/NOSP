@@ -6,6 +6,16 @@
 
 \paragraph{Ancestry.} Main line, from the root: \textbf{9} (recursive node wise predictor, \textbf{winner}) $\to$ this idea. \textit{(from \texttt{doc/ideas/lineage.json})}
 
+\winnerposter{id=47, title={hybrid global local split},
+  baseline={node-wise model,heuristic tree,depth 2},
+  solution={fixed root plane,camera features,node network below root,tree per level},
+  compare={counted tree cost per view},
+  views=orbit, viewnote={60 held-out bunny views per seed, 3 seeds},
+  input={view features and a fixed root plane (axis 1, t=0.44)}, model={node MLP, hidden 64}, modelkind=nn,
+  output={the splits below the root},
+  goal={keep one root for all views and predict only the lower splits, for a cheaper tree},
+  render=47, renderlabel={the app, bunny: the fixed root plane and the network's splits below it, drawn as boxes}}
+
 \starsummary{Idea 09's model predicts every split, including the root, for every view. The root is the top split and may not need to change from view to view.}{Beat both the fully node-wise model (H1 / H0 $\le 1.0$) and the depth-2 heuristic (H1 / heuristic $<1.0$), for every seed, on the held-out views.}{One axis plane is chosen once, on the training views only, as the root for every view. Below it, the node-wise model of idea 09, trained only on the labels below that root, picks the splits.}{The hybrid costs a little less than both the node-wise control and the heuristic on every seed (charts in the results), but a little more than a plain SAH tree, so it is recorded as not adopted.}
 
 \begin{winnercard}

@@ -6,6 +6,16 @@
 
 \paragraph{Ancestry.} Main line, from the root: 79 (view culled imposter buckets) $\to$ 87 (gpu draw culled buckets) $\to$ 92 (gpu draw batched) $\to$ 93 (pooled gpu draw) $\to$ 95 (occlusion mesh size tiers) $\to$ 166 (real scene harness) $\to$ \textbf{169} (scene shadow tables, \textbf{winner}) $\to$ this idea. Parents (it merges several lines): \textbf{169} (scene shadow tables, \textbf{winner}), \textbf{171} (scene visibility caches fixed, \textbf{winner}), \textbf{168} (scene stored tables, \textbf{winner}); the line above follows the first. \textit{(from \texttt{doc/ideas/lineage.json})}
 
+\winnerposter{id=175, title={scene winners combined, shaded},
+  baseline={frustum camera pass,all casters in sun pass},
+  solution={sun rows,shadow pass,camera rows (cache or table),shaded camera pass},
+  compare={whole shaded frame time (both passes)},
+  views=walk, viewnote={walk-through mix, 10 / 40 / 160 objects, one fixed sun},
+  input={camera pose and one fixed sun}, model={stored sun table and caches}, modelkind=table,
+  output={casters and parts to draw in each pass},
+  goal={use the stored lists in both passes of one shaded frame},
+  render=175, renderlabel={the app, scene of 40 objects, debug view: yellow-orange: kept sun casters, magenta ghosts: skipped groups; green or orange: objects from the cache or the network; inset: the shadow map}}
+
 \starsummary{Winners 169 (sun shadow tables), 171 (caches) and 168 (stored tables) had each been shown alone. It was not known whether one real shaded frame gains from using them together.}{Make the whole shaded frame (shadow pass plus camera pass) faster than the plain pipeline and than drawing everything in both passes, with every decision counted.}{The sun pass draws only the casters its stored sun row lists. The camera pass draws the parts the caches (arm A) or the stored table (arm B) keep, and samples the shadow map. The two lists are independent.}{Both combined arms are faster than the plain pipeline and than drawing everything, the caches arm more than the stored-table arm, though arm B hides some visible pixels and the shadow bias is untuned (charts in the results).}
 
 \begin{winnercard}

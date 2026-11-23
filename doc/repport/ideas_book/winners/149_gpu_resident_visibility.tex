@@ -6,6 +6,17 @@
 
 \paragraph{Ancestry.} Main line, from the root: 79 (view culled imposter buckets) $\to$ 100 (occlusion node pruning) $\to$ 123 (occlusion gpu driven culling) $\to$ this idea. Parents (it merges several lines): 123 (occlusion gpu driven culling), \textbf{125} (occlusion live cache rebuilt, \textbf{winner}), \textbf{145} (table vs live occlusion, \textbf{winner}); the line above follows the first. \textit{(from \texttt{doc/ideas/lineage.json})}
 
+\winnerposter{id=149, title={gpu-resident visibility with a network and a cache},
+  baseline={live GPU culls,indirect multi-draw},
+  solution={camera pose,cell lookup,stored list or network,indirect draw},
+  compare={whole frame time per view},
+  views=orbit, viewnote={108 far views per mesh walked as camera paths, 9 meshes},
+  input={camera pose and mesh parts},
+  model={MLP 24-16 (table first)}, modelkind=nn,
+  output={parts to draw, kept on the GPU},
+  goal={decide visible parts on the GPU and beat live culls and whole mesh},
+  render=149, renderlabel={the app, one mesh, debug view: green: the picture came from the cache, orange: the network ran; dots and cone: the cache's stored eyes}}
+
 \starsummary{Live GPU culls (frustum, back-face, depth pyramid) cost more than just drawing the whole mesh on every size tier in the first 80-second pre-check; only a stored visible list beat the whole mesh. Ideas 125 and 145 won by caching a network's answers, but not with everything kept on the GPU.}{Make the whole frame time, host decision included, lower than both the live GPU culls and the whole-mesh draw on every tier, with the upper end of the 95 \% CI below 1 against each. The best of four variants is judged per tier.}{A small network runs in a GPU compute shader and its answer stays on the GPU, feeding an indirect draw. The host only does a zone test and cell lookup. The best variant, V3, keeps a table of answers and calls the network only on a table miss.}{V3 is faster than both the live culls and the whole mesh on all three tiers, most on the largest mesh, but only for a slow camera: above a small speed it is slower than the whole mesh (charts in the results).}
 
 \begin{winnercard}

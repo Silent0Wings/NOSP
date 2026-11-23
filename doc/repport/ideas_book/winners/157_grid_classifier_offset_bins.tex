@@ -6,6 +6,16 @@
 
 \paragraph{Ancestry.} Main line, from the root: 16 (view conditioned parameter predictor) $\to$ 130 (view param grid classifier) $\to$ this idea. \textit{(from \texttt{doc/ideas/lineage.json})}
 
+\winnerposter{id=157, title={grid classifier, offset as bins},
+  baseline={AA-SAH search,PCA family,best offset per view},
+  solution={camera pose,30 features,network scores,decode split plane,CPU tree build},
+  compare={split cost per view, decision time},
+  views=orbit, viewnote={held-out bunny views, 3 seeds},
+  input={30 features from the camera pose}, model={MLP 128-128, two heads}, modelkind=nn,
+  output={split normal and offset bin (21 by 25)},
+  goal={pick a split plane no costlier than AA-SAH, in under 100 $\mu$s},
+  render=157, renderlabel={the app, bunny: the split plane the network picks for the root}}
+
 \starsummary{Each view rebuild of the tree needs a split plane, and the standard search for it costs time. Idea 130's grid classifier chose the plane from a grid; this idea gives the offset as 21 by 25 bins.}{Make the split cost no higher than AA-SAH and than the PCA family on every seed, with the upper ends of both 95 \% ranges below 1, and the decision under 100 \,$\mu$s on average (p99 under 20 \,$\mu$s).}{A small network scores 21 normals and 21 by 25 offset bins from 30 features built natively from the camera pose. The best normal and bin are decoded into a split plane that the CPU tree builder uses once per view rebuild.}{On the bunny, worst of 3 seeds, the split costs a little less than both AA-SAH and PCA and the decision is far under its time limit (chart in the results); the gain is counted split cost, not frame time, on one mesh.}
 
 \begin{winnercard}

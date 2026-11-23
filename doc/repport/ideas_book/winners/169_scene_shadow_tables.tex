@@ -6,6 +6,16 @@
 
 \paragraph{Ancestry.} Main line, from the root: 79 (view culled imposter buckets) $\to$ 87 (gpu draw culled buckets) $\to$ 92 (gpu draw batched) $\to$ 93 (pooled gpu draw) $\to$ 95 (occlusion mesh size tiers) $\to$ 166 (real scene harness) $\to$ this idea. Also builds on: \textbf{146} (shadow caster table frustum, \textbf{winner}), \textbf{162} (shadow caster table tuned baseline, \textbf{winner}). \textit{(from \texttt{doc/ideas/lineage.json})}
 
+\winnerposter{id=169, title={scene shadow tables for one fixed sun},
+  baseline={draw all casters,tuned group test},
+  solution={sun direction,object frame row lookup,hand off draw commands,depth-only pass},
+  compare={shadow pass time per frame},
+  views=sun, viewnote={3 seeded suns, 10 / 40 / 160 objects, 9 meshes},
+  input={sun direction in each object's frame}, model={stored table 16x16}, modelkind=table,
+  output={the casters each object draws into the shadow map},
+  goal={draw only the casters that can shadow the scene under the sun},
+  render=169, renderlabel={the app, scene of 40 objects, debug view: yellow-orange: the groups the sun table keeps, magenta ghosts: the groups it skips; inset: the shadow map}}
+
 \starsummary{Winners 146 and 162 used a shadow-caster table for one object and a nearby light. Their stored tables were not valid for a far sun (item 187), and a scene has many objects.}{With a fixed sun, the shadow pass must be faster than the tuned per-group test and faster than drawing all casters at 10, 40 and 160 objects, worst of 3 suns, CI upper below 1.}{Each mesh has a stored table of 16 x 16 cells of the sun direction in the mesh frame, refilled for a far sun. Each object looks up its row and draws only the casters it lists into the 4096-texel sun shadow map.}{At the worst sun it is faster than both drawing all casters and the tuned test at 10, 40 and 160 objects (charts in the results); with a fixed sun the row never changes, so the gain is a stored caster list per object.}
 
 \begin{winnercard}

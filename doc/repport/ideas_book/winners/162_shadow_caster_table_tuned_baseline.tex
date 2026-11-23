@@ -6,6 +6,16 @@
 
 \paragraph{Ancestry.} Main line, from the root: 109 (shadow caster culling) $\to$ \textbf{146} (shadow caster table frustum, \textbf{winner}) $\to$ this idea. \textit{(from \texttt{doc/ideas/lineage.json})}
 
+\winnerposter{id=162, title={shadow caster table against a tuned baseline},
+  baseline={tuned flat test,every group tested,depth-only pass},
+  solution={light pose,table cell lookup,tuned test on listed groups,one depth-only pass},
+  compare={shadow pass cost per light pose},
+  views=sun, viewnote={64 held-out light directions per shell, 2 distance shells, 9 meshes},
+  input={light pose in the mesh frame}, model={stored table}, modelkind=table,
+  output={the groups to draw into the shadow pass},
+  goal={draw only the groups the light can reach, with every cost counted},
+  render=146, renderlabel={render of idea 146 (the parent), debug view: yellow-orange: the groups the light's table keeps (drawn into its shadow map), magenta ghosts: the groups it skips; inset: the shadow map}}
+
 \starsummary{Idea 146's light table beat a flat light-frustum test by 49 to 55 \%, but a read-only audit found that test weak: a scalar, branchy loop at about 5.4 ns per box.}{Beat a tuned flat test (AVX2) and the whole-mesh draw, per size tier, worst of 3 seeds, with the upper end of the 95 \% CI below 1 against each.}{The light's position in the mesh's frame picks a cell of the stored table. Only the groups listed for that cell are tested against the light frustum, with the tuned test, and the kept groups go into one depth-only pass. If the cell is empty or the pose is outside the table, the tuned test runs over every group.}{It is faster than both the tuned test and the whole mesh on all three tiers, more so on bigger meshes (charts in the results); it covers only two synthetic light shells, and only the shadow pass is counted.}
 
 \begin{winnercard}

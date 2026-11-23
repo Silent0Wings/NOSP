@@ -6,6 +6,17 @@
 
 \paragraph{Ancestry.} Main line, from the root: 79 (view culled imposter buckets) $\to$ 100 (occlusion node pruning) $\to$ 123 (occlusion gpu driven culling) $\to$ \textbf{149} (gpu resident visibility, \textbf{winner}) $\to$ this idea. \textit{(from \texttt{doc/ideas/lineage.json})}
 
+\winnerposter{id=160, title={gpu visibility with an onion cache, V2 alone},
+  baseline={live GPU culls,indirect multi-draw},
+  solution={camera pose,2-degree zone test,reuse stored list or run network,indirect draw},
+  compare={whole frame time per view},
+  views=orbit, viewnote={108 far views per mesh walked as camera paths, 9 meshes},
+  input={camera pose and mesh parts},
+  model={MLP 24-16 (idea 149's)}, modelkind=nn,
+  output={parts to draw, reused inside the zone},
+  goal={reuse one stored answer while the camera stays in a small zone},
+  render=149, renderlabel={render of idea 149 (same network), debug view: green: the picture came from the cache, orange: the network ran; dots and cone: the cache's stored eyes}}
+
 \starsummary{Idea 149 judged its four variants as a best-of-four, and V3 won. The owner split the decision: V2, the network with a stored list kept while the camera stays in a zone, had to be judged on its own.}{Per tier, V2's whole frame time (GPU time plus host decision) must be below the three live GPU culls and below the whole mesh, with the upper end of the 95 \% CI below 1 against each. A faster reported variant is named as a not-clean pass.}{The host tests whether the camera is still inside the stored 2-degree zone. If so, the last visible list is drawn again with no new work. If not, the network runs on the GPU, stores a new list and draws it.}{V2 is faster than both baselines on all three tiers and gains more on larger meshes, but it is not a clean pass: V3 is faster at every size, and the gain over the whole mesh at T100k is small (charts in the results).}
 
 \begin{winnercard}
