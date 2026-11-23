@@ -48,6 +48,36 @@ The scene holds 10, 40 or 160 objects of nine meshes. For each object that survi
 \caption{168 at run time, for each object of the scene.}\label{fig:w168-1}
 \end{figure}
 
+\subsection*{How it works}
+\Cref{fig:w168-pipe} follows one frame through 168, from the scene to the screen, for each object.
+\begin{nosppipeline}{How 168 works, from the scene to the screen. Magenta: skipped (dashed); green: kept. The tables are built once; the rest runs every frame for each object. Illustration, not a measured view.\label{fig:w168-pipe}}
+  \nosppanel{a scene of many objects, one camera}{%
+    \nospeye{-1.38}{0}\nospfrustum{-1.18}{0}{1.55}{0}{2.0}{2.3}
+    \nospcube{0.1}{0}{0}{0.6}\nospcube{0.95}{-0.45}{0}{0.6}
+    \nospcube{0.3}{1.0}{0}{0.6}\nospcube{0.2}{-1.0}{0}{0.6}}
+  \nosppanel{frustum test: objects outside are dropped}{%
+    \nospeye{-1.38}{0}\nospfrustum{-1.18}{0}{1.55}{0}{2.0}{2.3}
+    \nospcube[nospWin]{0.1}{0}{0}{0.6}\nospcube[nospWin]{0.95}{-0.45}{0}{0.6}
+    \nospcube[nospSkip, dashed]{0.3}{1.0}{0}{0.6}\nospcube[nospSkip, dashed]{0.2}{-1.0}{0}{0.6}}
+  \nosppanel{the camera is moved into one object's frame}{%
+    \begin{scope}[shift={(0.15,-0.6)}]\nospaxes{1.4}\nospcube{0}{0}{0}{1.1}\end{scope}
+    \nospeye{-1.3}{0.55}\nospprojector{(-1.12,0.55)}{(0.35,-0.1)}}
+  \nosppanel{direction and distance pick one row of the stored table}{%
+    \begin{scope}[shift={(0.1,0.1)}]
+    \begin{scope}[yshift=0.5cm, opacity=0.4]\nospgrid{-1.0}{0}{5}{3}{0.5}\end{scope}
+    \begin{scope}[yshift=0.25cm, opacity=0.6]\nospgrid{-1.0}{0}{5}{3}{0.5}\end{scope}
+    \nospgrid{-1.0}{0}{5}{3}{0.5}
+    \begin{scope}[nosp/3d]\filldraw[draw=nospWin, thick, fill=nospWin!45] (0,0,0.5) -- (0.5,0,0.5) -- (0.5,0,1.0) -- (0,0,1.0) -- cycle;\end{scope}
+    \end{scope}}
+  \nosppanel{the row lists the groups to draw; the rest are skipped}{%
+    \begin{scope}[shift={(-0.6,-0.7)}]
+    \nospbox[nospWin]{0}{0}{0}{0.85}{0.85}{0.85}\nospbox[nospSkip, dashed]{0.85}{0}{0}{0.85}{0.85}{0.85}
+    \nospbox[nospSkip, dashed]{0}{0.85}{0}{0.85}{0.85}{0.85}\nospbox[nospWin]{0.85}{0.85}{0}{0.85}{0.85}{0.85}\end{scope}}
+  \nosppanel{the kept groups of every object are drawn}{%
+    \nospscreen{3.0}{2.3}
+    \nospcube[nospWin]{-1.3}{-0.3}{0}{0.7}\nospcube[nospWin]{0.3}{-0.1}{0}{0.7}}
+\end{nosppipeline}
+
 \subsection*{Architecture}
 \Cref{fig:w168-arch} shows which part runs where and what passes between them: the frustum test, key, lookup and range merge run on the host per object; the GPU only draws the kept groups.
 \begin{figure}[H]\centering

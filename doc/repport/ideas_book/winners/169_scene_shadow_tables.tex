@@ -48,6 +48,41 @@ The scene holds 10, 40 or 160 objects. Each object looks up its row for the sun'
 \caption{169 at run time: the shadow pass only, with each object's decision counted.}\label{fig:w169-1}
 \end{figure}
 
+\subsection*{How it works}
+\Cref{fig:w169-pipe} follows one frame through 169, from the scene and the sun to the shadow map.
+\begin{nosppipeline}{How 169 works, from the scene to the shadow map. Magenta: skipped (dashed); green: kept; yellow: the sun. The tables are built once. Illustration, not a measured view.\label{fig:w169-pipe}}
+  \nosppanel{a scene of many objects and the sun}{%
+    \foreach \x/\y in {0/0.05, 1.0/0.05, 2.0/0.05, 0.4/-0.7, 1.4/-0.7} {
+      \begin{scope}[shift={(-1.15,\y)}]\nospcube{\x}{0}{0}{0.55}\end{scope}}
+    \nospsun{-1.2}{0.95}}
+  \nosppanel{each object gets the sun in its own frame}{%
+    \begin{scope}[shift={(-0.2,-0.5)}]\nospaxes{1.3}
+    \nospcube{0.1}{0.1}{0.1}{1.0}\end{scope}
+    \nospsun{-1.05}{0.85}
+    \draw[nosp/pipearrow, -{Stealth[length=1.6mm]}, thick, nospYellow!80!black] (-0.85,0.7) -- (-0.35,0.3);}
+  \nosppanel{the row for that direction lists casters (built once)}{%
+    \begin{scope}[shift={(-0.5,-0.4)}, nosp/3d]
+      \fill[nospWin!40] (0,0,1.0) -- ++(2.0,0,0) -- ++(0,0,0.5) -- ++(-2.0,0,0) -- cycle;
+    \end{scope}
+    \begin{scope}[shift={(-0.5,-0.4)}]\nospgrid{0}{0}{4}{4}{0.5}\end{scope}
+    \foreach \x/\k in {-0.75/1,-0.3/0,0.15/1,0.6/0} {
+      \ifnum\k=1 \filldraw[draw=nospWin, thick, fill=nospWin!35] (\x,0.7) rectangle ++(0.34,0.34);
+      \else \draw[nospSkip, dashed, thick] (\x,0.7) rectangle ++(0.34,0.34); \fi}
+    \draw[nosp/pipearrow, -{Stealth[length=1.6mm]}, thick] (0.1,-0.3) -- (0.1,0.6);}
+  \nosppanel{only the casters of the row are kept}{%
+    \nospsun{-1.2}{0.95}
+    \foreach \x/\k in {0/1, 0.9/0, 1.8/1} {
+      \begin{scope}[shift={(-1.1,-0.4)}]
+      \ifnum\k=1 \nospcube[nospWin]{\x}{0}{0}{0.7}\else \nospcube[nospSkip, dashed]{\x}{0}{0}{0.7}\fi
+      \end{scope}}
+    \draw[nosp/pipearrow, -{Stealth[length=1.6mm]}, thick, nospYellow!80!black] (-0.85,0.7) -- (-0.3,0.3);}
+  \nosppanel{draw commands go on: depth-only pass into the shadow map}{%
+    \begin{scope}[shift={(-0.9,-0.3)}]\nospcube[nospWin]{0}{0}{0}{0.9}\end{scope}
+    \nospviewplane{1.0}{-0.1}{0.4}{1.2}
+    \foreach \y in {-0.45,-0.1,0.25} \draw[nospYellow!80!black, -{Stealth[length=1.4mm]}] (-0.1,\y) -- (0.8,\y);
+    \node[font=\tiny] at (0.9,-1.1) {shadow map};}
+\end{nosppipeline}
+
 \subsection*{Architecture}
 \Cref{fig:w169-arch} shows which part runs where and what passes between them: the row lookup and the hand-off run on the host per object; the GPU only draws the depth-only pass.
 \begin{figure}[H]\centering

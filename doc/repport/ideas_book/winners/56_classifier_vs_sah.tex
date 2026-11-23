@@ -51,6 +51,61 @@ For each view, the classifier gives one score to each candidate root cell. The t
 \caption{Idea 56 at run time.}\label{fig:w56-1}
 \end{figure}
 
+\subsection*{How it works}
+\Cref{fig:w56-pipe} follows one held-out view through 56, from the view to the counted cost against the SAH tree.
+\begin{nosppipeline}{How 56 works, from a held-out view to the counted cost. Green: kept; the SAH tree is drawn in black. Illustration, not a measured view.\label{fig:w56-pipe}}
+  \nosppanel{a held-out view of the mesh}{%
+    \nospeye{-1.38}{0.1}\nospfrustum{-1.18}{0.1}{1.55}{0.1}{2.0}{2.3}
+    \begin{scope}[shift={(-0.15,-0.45)}]\nospcube{-0.1}{0}{0}{1.0}\end{scope}}
+  \nosppanel{candidate root cells (planes)}{%
+    \begin{scope}[shift={(-0.4,-0.6)}]
+    \nospcube{0}{0}{0}{1.4}
+    \begin{scope}[nosp/3d]
+      \foreach \c in {0.35,0.7,1.05} \draw[nospData, thin] (\c,0,0) -- (\c,1.4,0) -- (\c,1.4,1.4) -- (\c,0,1.4) -- cycle;
+    \end{scope}\end{scope}}
+  \nosppanel{the classifier scores every cell}{%
+    \foreach \p in {-0.4,0,0.4}\foreach \q in {-0.6,-0.2,0.2,0.6}{\draw[black!30] (-1.45,\p) -- (-0.95,\q);}
+    \foreach \p in {-0.6,-0.2,0.2,0.6}\foreach \q in {-0.4,0,0.4}{\draw[black!30] (-0.95,\p) -- (-0.45,\q);}
+    \foreach \p in {-0.4,0,0.4}{\filldraw[fill=nospModel!30, draw=black!70] (-1.45,\p) circle (0.09); \filldraw[fill=nospModel!30, draw=black!70] (-0.45,\p) circle (0.09);}
+    \foreach \p in {-0.6,-0.2,0.2,0.6}{\filldraw[fill=nospModel!30, draw=black!70] (-0.95,\p) circle (0.09);}
+    \draw[-{Stealth[length=1.5mm]}, thick] (-0.25,0) -- (0.2,0);
+    \foreach \y/\l/\k in {-0.6/0.5/0,-0.3/0.9/0,0/0.4/0,0.3/1.2/1,0.6/0.7/0}{
+      \ifnum\k=1 \filldraw[draw=nospWin, thick, fill=nospWin!40] (0.35,\y-0.1) rectangle ++(\l,0.2);
+      \else \fill[black!30] (0.35,\y-0.1) rectangle ++(\l,0.2); \fi}}
+  \nosppanel{the largest score becomes the root}{%
+    \begin{scope}[shift={(-0.4,-0.6)}]
+    \nospcube{0}{0}{0}{1.4}
+    \begin{scope}[nosp/3d]
+      \filldraw[draw=nospWin, thick, fill=nospWin!25] (0.7,0,0) -- (0.7,1.4,0) -- (0.7,1.4,1.4) -- (0.7,0,1.4) -- cycle;
+    \end{scope}\end{scope}}
+  \nosppanel{the tool builds the tree below the root}{%
+    \begin{scope}[shift={(-0.7,-0.6)}]
+    \nospbox{0}{0}{0}{0.75}{1.3}{1.3}\nospbox{0.75}{0}{0}{0.75}{1.3}{1.3}
+    \begin{scope}[nosp/3d]
+      \draw[black!60] (0.38,0,0) -- (0.38,1.3,0) -- (0.38,1.3,1.3) -- (0.38,0,1.3) -- cycle;
+      \draw[black!60] (1.12,0,0) -- (1.12,1.3,0) -- (1.12,1.3,1.3) -- (1.12,0,1.3) -- cycle;
+      \draw[nosp/wire, nospWin] (0.75,0,0) -- (0.75,1.3,0) -- (0.75,1.3,1.3) -- (0.75,0,1.3) -- cycle;
+    \end{scope}\end{scope}}
+  \nosppanel{count the cost on the held-out rays}{%
+    \nospeye{-1.38}{0.1}
+    \foreach \y in {-0.45,0.1,0.65}{\draw[-{Stealth[length=1.4mm]}, nospData] (-1.18,0.1) -- (-0.25,\y);}
+    \begin{scope}[shift={(0.0,-0.55)}]
+    \nospbox{0}{0}{0}{0.5}{1.1}{1.1}\nospbox{0.5}{0}{0}{0.5}{1.1}{1.1}
+    \begin{scope}[nosp/3d]\draw[nosp/wire, nospWin] (0.5,0,0) -- (0.5,1.1,0) -- (0.5,1.1,1.1) -- (0.5,0,1.1) -- cycle;\end{scope}\end{scope}}
+  \nosppanel{the SAH tree, same rays}{%
+    \nospeye{-1.38}{0.1}
+    \foreach \y in {-0.45,0.1,0.65}{\draw[-{Stealth[length=1.4mm]}, nospData] (-1.18,0.1) -- (-0.25,\y);}
+    \begin{scope}[shift={(0.0,-0.55)}]
+    \nospbox{0}{0}{0}{0.7}{1.1}{1.1}\nospbox{0.7}{0}{0}{0.3}{1.1}{1.1}
+    \end{scope}}
+  \nosppanel{compare the counted costs}{%
+    \draw[thick] (-1.4,-0.75) -- (1.4,-0.75);
+    \filldraw[draw=nospWin, thick, fill=nospWin!40] (-1.0,-0.75) rectangle ++(0.8,1.2);
+    \fill[black!30] (0.2,-0.75) rectangle ++(0.8,1.3);
+    \draw[dashed, black!60] (-1.0,0.55) -- (1.0,0.55);
+    \node[font=\scriptsize, below] at (-0.6,-0.75) {classifier}; \node[font=\scriptsize, below] at (0.6,-0.75) {SAH};}
+\end{nosppipeline}
+
 \subsection*{Architecture}
 \Cref{fig:w56-arch} shows which part runs where: the classifier is trained once on counted labels, and at run time the CPU scores the candidate cells once per view and the tool counts the resulting tree.
 \begin{figure}[H]\centering

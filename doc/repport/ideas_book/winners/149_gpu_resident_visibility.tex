@@ -51,6 +51,52 @@ The camera's position is checked on the host (zone test and cell lookup, counted
 \caption{149 at run time (V3 shown). The network runs only on a table miss.}\label{fig:w149-1}
 \end{figure}
 
+\providecommand{\nospsphereps}[4][nospData]{\draw[#1, thick] (#2,#3) circle (#4);
+  \draw[#1, thin] (#2-#4,#3) arc (180:360:#4 and #4*0.35); \draw[#1, thin, dashed] (#2-#4,#3) arc (180:0:#4 and #4*0.35);}
+\providecommand{\nospnetps}[2]{\begin{scope}[shift={(#1,#2)}]
+  \foreach \b in {-0.4,0,0.4}{\foreach \d in {-0.4,0,0.4}{\draw[black!40] (-0.6,\b) -- (0,\d); \draw[black!40] (0,\b) -- (0.6,\d);}}
+  \foreach \a in {-0.6,0,0.6}{\foreach \b in {-0.4,0,0.4}{\filldraw[fill=white, draw=black] (\a,\b) circle (0.07);}}
+  \end{scope}}
+\subsection*{How it works}
+\Cref{fig:w149-pipe} follows one frame through 149 (variant V3): the host only finds the camera's cell, and the GPU reads or makes the visible list and draws it.
+\begin{nosppipeline}{How 149 works (V3), from the camera to the screen. Magenta: skipped (dashed); green: kept; blue: stored data. Illustration, not a measured view.\label{fig:w149-pipe}}
+  \nosppanel{host: the camera's cell and zone test}{%
+    \nospeye{-1.0}{-0.85}
+    \nospsphereps{-0.1}{0.3}{0.7}
+    \filldraw[draw=nospData, fill=nospData!40, thick] (0.1,0.5) ellipse (0.22 and 0.15);
+    \nospprojector{(-1.0,-0.7)}{(0.0,0.45)}}
+  \nosppanel{table of stored visible lists, kept on the GPU}{%
+    \foreach \r/\a/\b/\c/\d in {0/1/0/1/1, 1/0/0/0/0, 2/0/1/1/0, 3/0/0/0/0}{
+      \foreach \k/\v in {0/\a, 1/\b, 2/\c, 3/\d}{
+        \ifnum\v=1 \filldraw[draw=black!60, fill=nospWin!35] (-0.8+\k*0.4,0.75-\r*0.4) rectangle ++(0.4,0.4);
+        \else \draw[black!60] (-0.8+\k*0.4,0.75-\r*0.4) rectangle ++(0.4,0.4); \fi}}}
+  \nosppanel{table hit: the stored list is read}{%
+    \foreach \r/\a/\b/\c/\d in {0/1/0/1/1, 1/1/1/0/0, 2/0/1/1/0, 3/0/0/0/0}{
+      \foreach \k/\v in {0/\a, 1/\b, 2/\c, 3/\d}{
+        \ifnum\v=1 \filldraw[draw=black!60, fill=nospWin!35] (-1.5+\k*0.32,0.8-\r*0.32) rectangle ++(0.32,0.32);
+        \else \draw[black!60] (-1.5+\k*0.32,0.8-\r*0.32) rectangle ++(0.32,0.32); \fi}}
+    \draw[nospData, very thick] (-1.5,0.16) rectangle (-0.22,0.48);
+    \draw[nosp/pipearrow, nospWin, thick] (-0.12,0.32) -- (0.35,0.32);
+    \foreach \i in {0,...,3} \filldraw[draw=nospWin, thick, fill=nospWin!35] (0.5,0.95-\i*0.32) rectangle ++(0.5,0.3);}
+  \nosppanel{table miss: network in a compute shader, answer stored}{%
+    \nospnetps{-0.65}{0.55}
+    \foreach \r/\a/\b/\c/\d in {0/1/0/1/1, 1/1/1/0/0, 2/1/1/0/1, 3/0/0/0/0}{
+      \foreach \k/\v in {0/\a, 1/\b, 2/\c, 3/\d}{
+        \ifnum\v=1 \filldraw[draw=black!60, fill=nospWin!35] (-0.2+\k*0.35,-0.05-\r*0.3) rectangle ++(0.35,0.3);
+        \else \draw[black!60] (-0.2+\k*0.35,-0.05-\r*0.3) rectangle ++(0.35,0.3); \fi}}
+    \draw[nospData, very thick] (-0.2,-0.65) rectangle (1.2,-0.35);
+    \draw[nosp/pipearrow, thick] (-0.1,0.3) -- (0.3,-0.3);}
+  \nosppanel{indirect draw of the kept parts}{%
+    \nospeye{-1.38}{0.1}\nospfrustum{-1.18}{0.1}{1.55}{0.1}{2.0}{2.3}
+    \begin{scope}[shift={(-0.25,-0.75)}]
+    \nospbox[nospWin]{0}{0}{0}{0.8}{0.8}{0.8}\nospbox[nospSkip, dashed]{0.8}{0}{0}{0.8}{0.8}{0.8}
+    \nospbox[nospWin]{0}{0.8}{0}{0.8}{0.8}{0.8}\nospbox[nospSkip, dashed]{0.8}{0.8}{0}{0.8}{0.8}{0.8}\end{scope}}
+  \nosppanel{the frame, no read back}{%
+    \nospscreen{3.0}{2.3}
+    \begin{scope}[shift={(-0.9,-0.55)}]
+      \nospcube[nospWin]{0}{0}{0}{0.8}\nospcube[nospWin]{0}{0.8}{0}{0.8}\end{scope}}
+\end{nosppipeline}
+
 \subsection*{Architecture}
 \Cref{fig:w149-arch} shows which part runs where and what passes between them: the host only tests the zone and looks up the cell; the answer is made and kept on the GPU.
 \begin{figure}[H]\centering

@@ -48,6 +48,41 @@ One frame of my scene runs in two passes that share one GL context. Pass 1, the 
 \caption{175 at run time: both passes, every decision counted.}\label{fig:w175-1}
 \end{figure}
 
+\subsection*{How it works}
+\Cref{fig:w175-pipe} follows one shaded frame through 175, from the scene to the screen, in two passes.
+\begin{nosppipeline}{How 175 works, one shaded frame in two passes. Yellow: the sun; green: kept; magenta (dashed): skipped. The sun's list and the camera's list are independent. Illustration, not a measured view.\label{fig:w175-pipe}}
+  \nosppanel{one scene, one sun, one camera}{%
+    \nospsun{-1.2}{0.95}\nospeye{-1.38}{-0.85}
+    \nospcube{-0.3}{-0.2}{0}{0.6}\nospcube{0.6}{0.3}{0}{0.6}\nospcube{0.7}{-0.8}{0}{0.6}}
+  \nosppanel{sun rows: the casters the sun keeps}{%
+    \nospsun{-1.2}{0.95}
+    \nospcube[nospWin]{-0.3}{-0.2}{0}{0.6}\nospcube[nospWin]{0.6}{0.3}{0}{0.6}\nospcube[nospSkip, dashed]{0.7}{-0.8}{0}{0.6}
+    \draw[nospYellow!80!black, dash pattern=on 2pt off 2pt] (-0.95,0.8) -- (-0.1,-0.2) (-0.95,0.9) -- (0.5,0.5);}
+  \nosppanel{shadow pass: only those casters go into the sun map}{%
+    \filldraw[draw=nospYellow!80!black, thick, fill=nospYellow!20] (-1.1,-0.9) rectangle (1.1,0.9);
+    \filldraw[draw=nospWin, thick, fill=nospWin!35] (-0.8,-0.4) rectangle (-0.2,0.2);
+    \filldraw[draw=nospWin, thick, fill=nospWin!35] (0.2,0.1) rectangle (0.9,0.65);
+    \node[font=\tiny, nospYellow!50!black] at (0,-1.1) {sun map};}
+  \nosppanel{camera rows: the parts the camera keeps}{%
+    \nospeye{-1.38}{0}\nospfrustum{-1.18}{0}{1.55}{0}{2.0}{2.3}
+    \nospcube[nospWin]{0.1}{0}{0}{0.6}\nospcube[nospWin]{0.95}{-0.45}{0}{0.6}
+    \nospcube[nospSkip, dashed]{0.3}{1.0}{0}{0.6}\nospcube[nospSkip, dashed]{0.2}{-1.0}{0}{0.6}}
+  \nosppanel{shaded camera pass: it reads the sun map}{%
+    \begin{scope}[shift={(0.1,-0.5)}, nosp/3d]
+      \filldraw[draw=black!50, fill=black!6] (-1.6,0,-1) -- (1.4,0,-1) -- (1.4,0,1.2) -- (-1.6,0,1.2) -- cycle;
+      \filldraw[fill=black!35, draw=none] (0.3,0,-0.2) -- (1.3,0,-0.4) -- (1.3,0,0.5) -- (0.3,0,0.7) -- cycle;
+    \end{scope}
+    \begin{scope}[shift={(0.1,-0.5)}]\nospcube[nospWin]{-0.6}{0}{-0.2}{0.9}\end{scope}
+    \nospsun{-1.2}{1.0}
+    \filldraw[draw=nospYellow!80!black, fill=nospYellow!20] (0.9,0.75) rectangle (1.5,1.2);}
+  \nosppanel{the shaded frame, with the shadow}{%
+    \nospscreen{3.0}{2.3}
+    \begin{scope}[shift={(-0.2,-0.5)}, nosp/3d]
+      \filldraw[fill=black!35, draw=none] (0.3,0,-0.2) -- (1.3,0,-0.4) -- (1.3,0,0.5) -- (0.3,0,0.7) -- cycle;
+    \end{scope}
+    \begin{scope}[shift={(-0.2,-0.5)}]\nospcube[nospWin]{-0.6}{0}{-0.2}{0.9}\end{scope}}
+\end{nosppipeline}
+
 \subsection*{Architecture}
 \Cref{fig:w175-arch} shows which part runs where and what passes between them: the host picks the casters and the parts from stored data; the GPU runs the shadow pass first, and the camera pass samples its map.
 \begin{figure}[H]\centering

@@ -50,6 +50,49 @@ For each view, the code builds 30 features from the camera pose natively, runs a
 \caption{157 at run time. Every step is on the CPU, in native AVX2 code (one thread, one view at a time).}\label{fig:w157-1}
 \end{figure}
 
+\subsection*{How it works}
+\Cref{fig:w157-pipe} follows one view through 157, from the camera pose to the split plane for the tree builder.
+\begin{nosppipeline}{How 157 works, from a camera pose to a split plane. Blue: data; green: the chosen cell and plane. Every step runs on the CPU. Illustration, not a measured view.\label{fig:w157-pipe}}
+  \nosppanel{a camera pose looks at the mesh}{%
+    \nospeye{-1.3}{0.35}\draw[-{Stealth[length=1.6mm]}, nospData, thick] (-1.05,0.35) -- (-0.3,0.15);
+    \begin{scope}[shift={(0.2,-0.5)}]\nospcube{-0.1}{0}{0}{1.0}\end{scope}}
+  \nosppanel{30 features built from the pose}{%
+    \draw[-{Stealth[length=1.6mm]}, thick] (0,0.95) -- (0,0.5); \node[font=\tiny, above] at (0,0.95) {camera pose};
+    \foreach \i in {0,...,9}{\filldraw[draw=black!70, fill=nospData!40] (-1.5+\i*0.3,-0.2) rectangle ++(0.3,0.5);}
+    \node[font=\tiny, below] at (0,-0.25) {a vector of features};}
+  \nosppanel{a small network scores the table}{%
+    \foreach \p in {-0.4,0,0.4}\foreach \q in {-0.6,-0.2,0.2,0.6}{\draw[black!30] (-1.45,\p) -- (-0.95,\q);}
+    \foreach \p in {-0.6,-0.2,0.2,0.6}\foreach \q in {-0.6,-0.2,0.2,0.6}{\draw[black!30] (-0.95,\p) -- (-0.45,\q);}
+    \foreach \p in {-0.4,0,0.4}{\filldraw[fill=nospModel!30, draw=black!70] (-1.45,\p) circle (0.09);}
+    \foreach \p in {-0.6,-0.2,0.2,0.6}{\filldraw[fill=nospModel!30, draw=black!70] (-0.95,\p) circle (0.09); \filldraw[fill=nospModel!30, draw=black!70] (-0.45,\p) circle (0.09);}
+    \draw[black!40] (-0.45,0.6) -- (0.3,0.55) (-0.45,0.2) -- (0.3,0.55) (-0.45,-0.2) -- (0.3,-0.35) (-0.45,-0.6) -- (0.3,-0.35);
+    \foreach \i in {0,...,4}\draw[black!70] (0.3,0.55-0.2*\i+0.08-0.1) rectangle ++(0.35,0.1);
+    \draw[black!70] (0.3,-0.55) rectangle ++(1.2,0.2); \foreach \i in {1,...,5}\draw[black!70] (0.3+\i*0.2,-0.55) -- ++(0,0.2);
+    \node[font=\tiny] at (0.5,0.8) {normals}; \node[font=\tiny] at (0.9,-0.75) {offset bins};}
+  \nosppanel{every cell scored: the best one is chosen}{%
+    \begin{scope}[nosp/3d, shift={(0.1,0)}]
+      \filldraw[draw=nospWin, thick, fill=nospWin!45] (0.4,0.01,0) -- (0.68,0.01,0) -- (0.68,0.29,0) -- (0.4,0.29,0) -- cycle;
+      \foreach \i in {0,...,7}\draw[black!55] (-1.0+\i*0.28,-0.55,0) -- (-1.0+\i*0.28,0.85,0);
+      \foreach \j in {0,...,5}\draw[black!55] (-1.0,-0.55+\j*0.28,0) -- (0.96,-0.55+\j*0.28,0);
+    \end{scope}
+    \node[font=\tiny] at (0.1,-0.75) {offset bins}; \node[font=\tiny, rotate=90] at (-1.0,0.12) {normals};}
+  \nosppanel{the best normal and bin become a plane}{%
+    \begin{scope}[shift={(-0.6,-0.6)}]
+    \nospcube{0}{0}{0}{1.4}
+    \begin{scope}[nosp/3d]
+      \filldraw[draw=nospWin, thick, fill=nospWin!25] (0.8,0,0) -- (0.8,1.4,0) -- (0.8,1.4,1.4) -- (0.8,0,1.4) -- cycle;
+      \draw[-{Stealth[length=1.6mm]}, nospData, very thick] (0.8,0.7,0.7) -- (1.6,0.7,0.7);
+    \end{scope}\end{scope}}
+  \nosppanel{the CPU tree builder splits at that plane}{%
+    \begin{scope}[shift={(-0.7,-0.6)}]
+    \nospbox{0}{0}{0}{0.75}{1.3}{1.3}\nospbox{0.75}{0}{0}{0.75}{1.3}{1.3}
+    \begin{scope}[nosp/3d]
+      \draw[black!60] (0.38,0,0) -- (0.38,1.3,0) -- (0.38,1.3,1.3) -- (0.38,0,1.3) -- cycle;
+      \draw[black!60] (1.12,0,0) -- (1.12,1.3,0) -- (1.12,1.3,1.3) -- (1.12,0,1.3) -- cycle;
+      \draw[nosp/wire, nospWin] (0.75,0,0) -- (0.75,1.3,0) -- (0.75,1.3,1.3) -- (0.75,0,1.3) -- cycle;
+    \end{scope}\end{scope}}
+\end{nosppipeline}
+
 \subsection*{Architecture}
 \Cref{fig:w157-arch} shows which part runs where and what passes between them: everything at run time is on the CPU; the GPU only trained the weights, once, earlier.
 \begin{figure}[H]\centering

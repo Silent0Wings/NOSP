@@ -51,6 +51,45 @@ A light's position picks one cell of a table (a distance shell and a 16 by 16 di
 \caption{146 at run time, for one light pose. Decision and hand-off time are both counted.}\label{fig:w146-1}
 \end{figure}
 
+\subsection*{How it works}
+\Cref{fig:w146-pipe} follows one light pose through 146, from the stored table to the shadow pass.
+\begin{nosppipeline}{How 146 works, from the light poses to the shadow pass. Magenta: dropped (dashed); green: kept; yellow: the light. The first two steps are built once. Illustration, not a measured view.\label{fig:w146-pipe}}
+  \nosppanel{training light poses around the mesh (built once)}{%
+    \nospcube{-0.5}{-0.5}{-0.5}{1.0}
+    \draw[nospYellow!80!black, dashed] (0,-0.05) ellipse (1.0 and 0.4);
+    \draw[nospYellow!80!black, dashed] (0,-0.05) ellipse (1.45 and 0.62);
+    \foreach \a in {20,75,120,165,210,255,300,345} {
+      \fill[nospYellow] ({1.0*cos(\a)},{-0.05+0.4*sin(\a)}) circle (0.07);
+      \fill[nospYellow] ({1.45*cos(\a+30)},{-0.05+0.62*sin(\a+30)}) circle (0.07);}}
+  \nosppanel{a table cell lists the casters (built once)}{%
+    \begin{scope}[shift={(-0.5,-0.35)}, nosp/3d]
+      \fill[nospWin!40] (1.0,0,0.5) -- ++(0.5,0,0) -- ++(0,0,0.5) -- ++(-0.5,0,0) -- cycle;
+    \end{scope}
+    \begin{scope}[shift={(-0.5,-0.35)}]\nospgrid{0}{0}{4}{4}{0.5}\end{scope}
+    \foreach \x/\k in {-0.75/1,-0.3/1,0.15/0,0.6/1} {
+      \ifnum\k=1 \filldraw[draw=nospWin, thick, fill=nospWin!35] (\x,0.4) rectangle ++(0.34,0.34);
+      \else \draw[nospSkip, dashed, thick] (\x,0.4) rectangle ++(0.34,0.34); \fi}
+    \draw[nosp/pipearrow, -{Stealth[length=1.6mm]}, thick] (0.25,-0.4) -- (0.3,0.3);
+    \node[font=\tiny] at (0,1.0) {groups that cast a shadow};}
+  \nosppanel{the light's position picks one cell}{%
+    \nospcube{-0.5}{-0.5}{-0.5}{1.0}
+    \draw[black!50, dashed] (0,-0.05) ellipse (1.2 and 0.45);
+    \draw[nospWin, ultra thick] plot[domain=100:140, samples=8, smooth] ({1.2*cos(\x)},{-0.05+0.45*sin(\x)});
+    \nospsun{-0.7}{1.0}
+    \draw[nosp/pipearrow, -{Stealth[length=1.6mm]}, thick] (-0.7,0.68) -- (-0.55,0.4);}
+  \nosppanel{listed boxes tested against the light frustum}{%
+    \nospsun{-1.25}{0.1}
+    \nospfrustum{-1.0}{0.1}{1.4}{0.1}{1.2}{1.0}
+    \begin{scope}[shift={(0.0,-0.3)}]\nospbox[nospWin]{0}{0}{0}{0.7}{0.7}{0.7}\end{scope}
+    \begin{scope}[shift={(0.3,0.75)}]\nospbox[nospSkip, dashed]{0}{0}{0}{0.55}{0.55}{0.55}\end{scope}
+    \begin{scope}[shift={(0.3,-1.05)}]\nospbox[nospSkip, dashed]{0}{0}{0}{0.55}{0.55}{0.55}\end{scope}}
+  \nosppanel{kept groups: one depth-only multi-draw}{%
+    \nospscreen{2.4}{1.8}
+    \filldraw[draw=nospWin, thick, fill=nospWin!35] (-0.95,-0.55) rectangle ++(0.7,0.7);
+    \filldraw[draw=nospWin, thick, fill=nospWin!35] (0.1,-0.3) rectangle ++(0.8,0.55);
+    \node[font=\tiny] at (0,0.68) {depth only};}
+\end{nosppipeline}
+
 \subsection*{Architecture}
 \Cref{fig:w146-arch} shows which part runs where: the table and the group boxes are built once, the CPU picks a cell and tests the listed boxes each frame, and the GPU draws depth only.
 \begin{figure}[H]\centering
