@@ -1,5 +1,9 @@
 # Neural Optimal Spatial Partitioning (NOSP)
 
+![NOSP: Neural Optimised Spatial Partitioning](assets/Icon/gif.gif)
+
+**Official website: <https://nosp-one.vercel.app/>**: the winning ideas, each on its own interactive 3D page.
+
 > **High-Performance C++20 & Raylib Spatial Partitioning Engine Guided by Neural Inference**
 
 New here? Start with **[doc/START_HERE.md](doc/START_HERE.md)**.

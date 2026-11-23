@@ -1,0 +1,32 @@
+% Cards for text-heavy content (owner, 2026-11-23): tables whose cells are sentences become groups of short cards.
+% Loaded by preamble.tex.
+%   \begin{nospcards}[cols]{group title}{colour}{sources line, or empty}
+%     \nospcard{bold name}{one short plain sentence, or \nospfield lines}
+%   \end{nospcards}
+%   \nospfield{key}{value}   one small 'key: value' line inside a card
+\newlength\nospCardW
+\newlength\nospCardGap
+\setlength\nospCardGap{0.25cm}
+\newcount\nospCardCol
+\newcount\nospCardCols
+\RequirePackage{needspace}
+\newenvironment{nospcards}[4][2]{%
+  \par\medskip\Needspace{7\baselineskip}\noindent
+  \colorbox{#3!16}{\parbox{\dimexpr\linewidth-2\fboxsep\relax}{\strut\bfseries\color{#3!65!black}#2}}\par\smallskip
+  \def\nospCardColour{#3}\def\nospCardSrc{#4}%
+  \global\nospCardCol=0 \global\nospCardCols=#1\relax
+  \setlength\nospCardW{\dimexpr(\linewidth-\nospCardGap*\numexpr#1-1\relax)/#1-2\fboxsep-2\fboxrule\relax}%
+  \noindent\ignorespaces
+}{%
+  \par
+  \ifx\nospCardSrc\empty\else\smallskip\noindent{\scriptsize\color{black!55}\textit{Sources:} \nospCardSrc}\par\fi
+  \medskip
+}
+\newcommand{\nospcard}[2]{%
+  \ifnum\nospCardCol=\nospCardCols\relax \par\vspace{\nospCardGap}\noindent\global\nospCardCol=0 \fi
+  \ifnum\nospCardCol>0 \hspace{\nospCardGap}\fi
+  \global\advance\nospCardCol by 1
+  \fcolorbox{\nospCardColour!55}{\nospCardColour!4}{\begin{minipage}[t]{\nospCardW}\raggedright\small
+    \textbf{#1}\par\smallskip #2\end{minipage}}%
+  \ignorespaces}
+\newcommand{\nospfield}[2]{{\footnotesize\color{black!60}#1:} #2\par}
