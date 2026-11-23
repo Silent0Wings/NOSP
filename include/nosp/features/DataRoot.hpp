@@ -1,0 +1,52 @@
+// The data root of the ported winners (interactive mode, item 260): where a feature reads its trained files from.
+//
+// With no session active, every feature reads the files of the winner's recorded run (winning_ideas/_output/<idea>/full/...),
+// byte for byte as before. With a session active for a feature's idea, the same relative names are read from the
+// session folder (sessions/<stamp>_<idea>_<mesh>/), and the feature draws the session's mesh.obj instead of the bunny.
+// Ideas that share a feature count as one: 09 and 59 are the recursive split predictor, 47 and 61 the hybrid root split.
+#pragma once
+
+#include <string>
+#include <string_view>
+#include <vector>
+
+namespace nosp::features::dataroot {
+
+/// One trained session (what session.json holds, as far as the app needs it).
+struct Session {
+    std::string root;       ///< the session folder (absolute)
+    std::string idea;       ///< 09, 59, 47, 61, 56 or 75
+    std::string meshPath;   ///< <root>/mesh.obj (absolute)
+    std::string meshName;   ///< the mesh's short name, e.g. "bunny"
+    std::string meshSha256; ///< the mesh's sha256 from session.json ("" when absent)
+    std::string created;    ///< start time as session.json writes it
+    std::string status;     ///< running | done | failed | cancelled
+    double trainSeconds = 0.0;
+    std::vector<std::string> files; ///< the outputs session.json lists as existing (relative to root)
+};
+
+/// Reads <root>/session.json. False with `error` when the file is missing, not JSON, or lacks the idea.
+[[nodiscard]] bool ReadSession(const std::string& root, Session& out, std::string& error);
+
+/// The process-wide active session. Set before a feature loads, cleared when the recorded run is wanted again.
+void SetActiveSession(const Session& session);
+void ClearActiveSession();
+[[nodiscard]] bool HasActiveSession() noexcept;
+[[nodiscard]] const Session& ActiveSession() noexcept; ///< an empty Session when none is active
+
+/// True when a session is active and its idea belongs to the same feature as `idea`.
+[[nodiscard]] bool ActiveFor(std::string_view idea) noexcept;
+
+/// The file `relative` of idea `idea`: <session>/<relative> when a session is active for it; else the recorded run's
+/// file, `recordedPath` when given, otherwise winning_ideas/_output/<idea folder>/full/<relative> (repo-relative,
+/// for render::ResolveAssetPath). A session path is absolute, which ResolveAssetPath also accepts.
+[[nodiscard]] std::string ResolveIdeaPath(std::string_view idea, std::string_view relative,
+                                          std::string_view recordedPath = {});
+
+/// The mesh a feature draws: the session's mesh.obj when a session is active for `idea`, else `recordedPath` as is.
+[[nodiscard]] std::string ResolveMeshPath(std::string_view idea, std::string_view recordedPath);
+
+/// The sha256 the feature expects of its mesh: the session's (from session.json) when active, else `recordedSha`.
+[[nodiscard]] std::string ExpectedMeshSha256(std::string_view idea, std::string_view recordedSha);
+
+} // namespace nosp::features::dataroot

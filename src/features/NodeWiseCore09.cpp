@@ -24,6 +24,7 @@
 #include "nosp/features/NodeWiseCore09.hpp"
 
 #include "nosp/camera/ViewpointMetricProfiler.hpp"
+#include "nosp/features/DataRoot.hpp"
 #include "nosp/features/PlainPipeline.hpp"
 #include "nosp/neural/RecursivePredictor.hpp"
 #include "nosp/render/MeshAsset.hpp"
@@ -65,6 +66,9 @@ constexpr std::uint32_t kRays = 64;    ///< M x M ray grid per view (the .hier p
 constexpr float kAspect = 1.0f;
 constexpr float kFixedRootT47 = 0.44f; ///< 47's fixed root: axis 1 (y), t = 0.44 (its 180 training views)
 constexpr int kFixedRootAxis47 = 1;
+// 47's fixed root of the loaded feature: the recorded one, or the active session's (its 04_choose_root/root.json).
+int g_rootAxis47 = kFixedRootAxis47;
+float g_rootT47 = kFixedRootT47;
 
 constexpr const char* kHier09 = "winning_ideas/_output/09_recursive_node_wise_predictor/full/02_hier-datagen/trees.hier";
 constexpr const char* kRows09 = "winning_ideas/_output/09_recursive_node_wise_predictor/full/05_eval/rows.json";
@@ -172,7 +176,8 @@ struct SceneData {
     return out;
 }
 
-[[nodiscard]] bool LoadScene(const std::string& hierRelative, SceneData& out, std::string& error) {
+[[nodiscard]] bool LoadScene(const std::string& hierRelative, SceneData& out, std::string& error,
+                             const std::string& meshRelative = kMesh) {
     const std::string hierPath = render::ResolveAssetPath(hierRelative);
     if (hierPath.empty()) {
         error = "missing input: " + hierRelative + " (the winner's view file; run the winner's flow first)";
@@ -183,9 +188,9 @@ struct SceneData {
         error = "cannot read " + hierRelative + ": " + readError;
         return false;
     }
-    const render::MeshLoadResult mesh = render::LoadObjMesh(render::ResolveAssetPath(kMesh));
+    const render::MeshLoadResult mesh = render::LoadObjMesh(render::ResolveAssetPath(meshRelative));
     if (!mesh.ok || mesh.mesh.Empty()) {
-        error = std::string("missing or unreadable mesh: ") + kMesh;
+        error = std::string("missing or unreadable mesh: ") + meshRelative;
         return false;
     }
 
@@ -559,7 +564,7 @@ struct ViewTrees {
         modelLevel = [&, call](const std::vector<BuiltNode>& rows, const std::vector<std::uint32_t>& frontier,
                                std::vector<NodeSplit>& outSplits) mutable {
             if (call++ == 0) {
-                for (const std::uint32_t r : frontier) outSplits[r] = NodeSplit{ kFixedRootAxis47, kFixedRootT47 };
+                for (const std::uint32_t r : frontier) outSplits[r] = NodeSplit{ g_rootAxis47, g_rootT47 };
                 return true;
             }
             return model.Step(ctx, camera, rows, frontier, outSplits);
@@ -612,12 +617,44 @@ public:
         }
         const ModelChoice* choice = ChooseModel(error);
         if (choice == nullptr) return false;
-        if (progress) progress("node-wise: reading the 240 views and the bunny", 0.0f);
-        if (!LoadScene(kHier09, scene_, error)) return false;
+        // A session (interactive mode) replaces the recorded files by its own, same relative names, and the bunny by its mesh.
+        const char* idea = mode_ == NodeWiseMode::Node09 ? "09" : "47";
+        // 47's session labels its views in 02_labels; 09's in 02_hier-datagen (the recorded 47 reads 09's views).
+        const std::string hierFile = dataroot::ResolveIdeaPath(
+            idea, mode_ == NodeWiseMode::Node09 ? "02_hier-datagen/trees.hier" : "02_labels/trees.hier", kHier09);
+        g_rootAxis47 = kFixedRootAxis47;
+        g_rootT47 = kFixedRootT47;
+        if (mode_ == NodeWiseMode::Hybrid47 && dataroot::ActiveFor(idea)) {
+            std::ifstream rootIn(render::ResolveAssetPath(dataroot::ResolveIdeaPath(idea, "04_choose_root/root.json")));
+            const std::string text((std::istreambuf_iterator<char>(rootIn)), std::istreambuf_iterator<char>());
+            // {"axis": 1, "t": 0.4412, ...}: the two numbers the session's runner wrote
+            const auto number = [&](const char* key, double& value) {
+                const std::size_t at = text.find(std::string("\"") + key + "\"");
+                if (at == std::string::npos) return false;
+                const std::size_t colon = text.find(':', at);
+                if (colon == std::string::npos) return false;
+                value = std::atof(text.c_str() + colon + 1);
+                return true;
+            };
+            double axis = 0.0, t = 0.0;
+            if (!number("axis", axis) || !number("t", t)) {
+                error = "your session's root.json has no axis and t";
+                return false;
+            }
+            g_rootAxis47 = static_cast<int>(axis);
+            g_rootT47 = static_cast<float>(t);
+        }
+        const std::string meshFile = dataroot::ResolveMeshPath(idea, kMesh);
+        const std::string modelFile = dataroot::ResolveIdeaPath(
+            idea, mode_ == NodeWiseMode::Node09 ? "04_train/seed1337/model.onnx" : "06_train_below_root/seed1337/model.onnx",
+            choice->path);
+        if (progress) progress(dataroot::ActiveFor(idea) ? "node-wise: reading your session's views and mesh"
+                                                         : "node-wise: reading the 240 views and the bunny", 0.0f);
+        if (!LoadScene(hierFile, scene_, error, meshFile)) return false;
         if (progress) progress("node-wise: loading the network", 0.5f);
-        const std::string modelPath = render::ResolveAssetPath(choice->path);
+        const std::string modelPath = render::ResolveAssetPath(modelFile);
         if (modelPath.empty()) {
-            error = std::string("missing input: ") + choice->path;
+            error = std::string("missing input: ") + modelFile;
             return false;
         }
         model_ = std::make_unique<ModelRuntime>();
@@ -830,6 +867,10 @@ private:
         const char* env = std::getenv("NOSP_NODEWISE_MODEL");
         const ModelChoice* table = mode_ == NodeWiseMode::Node09 ? kChoices09 : kChoices47;
         const std::size_t n = 2;
+        if (dataroot::HasActiveSession() && dataroot::ActiveFor(table[0].setting)) {
+            // A session: its idea picks the entry (09 or 59, 47 or 61); the environment variable does not apply.
+            return dataroot::ActiveSession().idea == table[1].setting ? &table[1] : &table[0];
+        }
         if (env == nullptr || *env == '\0') return &table[0];
         for (std::size_t i = 0; i < n; ++i) {
             if (std::string(env) == table[i].setting) return &table[i];

@@ -12,6 +12,7 @@
 
 #include "nosp/camera/OrbitRig.hpp"
 #include "nosp/camera/ViewpointMetricProfiler.hpp"
+#include "nosp/features/DataRoot.hpp"
 #include "nosp/features/PlainPipeline.hpp"
 #include "nosp/render/MeshAsset.hpp"
 #include "raymath.h"
@@ -36,6 +37,10 @@ namespace {
 constexpr const char* kDatasetPath = "playground/_cache/datasets/bunny_v1080_r64_seed1337_shells0.4-0.6-1-2-4-8.nospds";
 constexpr const char* kRunDir = "winning_ideas/_output/56_classifier_vs_sah/full";
 constexpr const char* kSplit = "cap_holdout";
+/// A session keeps its collected dataset under this name (the recorded run reads kDatasetPath).
+constexpr const char* kSessionDataset = "01_dataset/dataset.nospds";
+/// The winner's run-folder files, through the data root: the recorded run, or the active session (same relative names).
+std::string RunFile(const std::string& relative) { return dataroot::ResolveIdeaPath("56", relative, std::string(kRunDir) + "/" + relative); }
 
 constexpr std::size_t kVertexFloats = 10; // position(3), normal(3), colour(4)
 constexpr std::size_t kVertexBytes = kVertexFloats * sizeof(float);
@@ -152,9 +157,12 @@ bool SplitClassifier56Feature::Load(const scene::WinnerScene&, std::string& erro
     };
 
     report("56: the bunny", 0.0f);
-    const render::MeshLoadResult mesh = render::LoadBunnyMesh();
+    const bool session = dataroot::ActiveFor("56");
+    const render::MeshLoadResult mesh =
+        session ? render::LoadObjMesh(dataroot::ActiveSession().meshPath) : render::LoadBunnyMesh();
     if (!mesh.ok || mesh.mesh.Empty()) {
-        error = "56: the bunny is missing (external/3d/bunny.obj.txt); run from inside the repository";
+        error = session ? "56: your session's mesh is missing or empty: " + dataroot::ActiveSession().meshPath
+                        : "56: the bunny is missing (external/3d/bunny.obj.txt); run from inside the repository";
         return false;
     }
     tris_ = mesh.mesh.triangles;
@@ -171,10 +179,11 @@ bool SplitClassifier56Feature::Load(const scene::WinnerScene&, std::string& erro
         boundsRadius_ = std::max(1e-6f, Vector3Length(Vector3Subtract(hi, boundsCenter_)));
     }
 
-    report("56: the 6480 recorded views", 0.15f);
-    const std::string datasetFile = render::ResolveAssetPath(kDatasetPath);
+    report(session ? "56: the 6480 views of your session" : "56: the 6480 recorded views", 0.15f);
+    const std::string datasetPath = dataroot::ResolveIdeaPath("56", kSessionDataset, kDatasetPath);
+    const std::string datasetFile = render::ResolveAssetPath(datasetPath);
     if (datasetFile.empty()) {
-        error = std::string("56: the dataset is missing: ") + kDatasetPath;
+        error = "56: the dataset is missing: " + datasetPath;
         return false;
     }
     std::string err;
@@ -187,7 +196,9 @@ bool SplitClassifier56Feature::Load(const scene::WinnerScene&, std::string& erro
                 std::to_string(split56::kViews);
         return false;
     }
-    if (!ds_.provenance.meshSha256.empty() && ds_.provenance.meshSha256 != render::kBunnyAssetSha256) {
+    // The recorded run pins the bunny's sha256; a session is checked against the hash its session.json holds.
+    const std::string expectedSha = dataroot::ExpectedMeshSha256("56", render::kBunnyAssetSha256);
+    if (!ds_.provenance.meshSha256.empty() && !expectedSha.empty() && ds_.provenance.meshSha256 != expectedSha) {
         error = "56: the dataset was collected on another mesh";
         return false;
     }
@@ -200,15 +211,15 @@ bool SplitClassifier56Feature::Load(const scene::WinnerScene&, std::string& erro
     candidates_.resize(axis_->CandidateCount());
 
     report("56: the classifiers and their normalization", 0.4f);
-    const std::string normFile = render::ResolveAssetPath(std::string(kRunDir) + "/02_prepare/norm_stats_" + kSplit + ".json");
+    const std::string normFile = render::ResolveAssetPath(RunFile(std::string("02_prepare/norm_stats_") + kSplit + ".json"));
     if (normFile.empty() || !split56::ReadNormalization(normFile, norm_, err)) {
         error = "56: the normalization is missing or wrong" + (err.empty() ? std::string() : ": " + err);
         return false;
     }
     nets_.clear();
     for (const std::uint32_t seed : split56::kSeeds) {
-        const std::string model = render::ResolveAssetPath(std::string(kRunDir) + "/03_train/" + kSplit + "/seed" +
-                                                           std::to_string(seed) + "/model.onnx");
+        const std::string model = render::ResolveAssetPath(
+            RunFile(std::string("03_train/") + kSplit + "/seed" + std::to_string(seed) + "/model.onnx"));
         auto net = std::make_unique<split56::Classifier>();
         if (model.empty() || !net->Open(model, err)) {
             error = "56: classifier seed " + std::to_string(seed) + " is missing or does not open" +
@@ -264,8 +275,8 @@ bool SplitClassifier56Feature::RunSameAnswersAndCounts(std::string& report) {
     };
     std::string why;
     nlohmann::json state, picksJson;
-    const std::string stateFile = render::ResolveAssetPath(std::string(kRunDir) + "/state.json");
-    const std::string picksFile = render::ResolveAssetPath(std::string(kRunDir) + "/04_picks/picks.json");
+    const std::string stateFile = render::ResolveAssetPath(RunFile("state.json"));
+    const std::string picksFile = render::ResolveAssetPath(RunFile("04_picks/picks.json"));
     if (stateFile.empty() || !readJson(stateFile, state, why)) {
         report = "the winner's state is missing: " + why;
         return false;

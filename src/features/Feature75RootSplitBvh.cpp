@@ -13,6 +13,7 @@
 #include "nosp/features/SceneFeature.hpp"
 
 #include "nosp/features/PlainPipeline.hpp"
+#include "nosp/features/DataRoot.hpp"
 #include "nosp/features/RootSplit75Io.hpp"
 #include "nosp/camera/ViewpointMetricProfiler.hpp"
 #include "nosp/render/MeshAsset.hpp"
@@ -77,14 +78,18 @@ public:
     bool Load(const scene::WinnerScene& /*scene*/, std::string& error, const ProgressFn& progress) override {
         Unload();
         if (progress) progress("root split: reading the bunny", 0.0f);
-        const std::string meshPath = render::ResolveBunnyAssetPath();
+        // The recorded run pins the canonical bunny; a session's mesh is checked against its session.json hash.
+        const bool session = features::dataroot::ActiveFor("75");
+        const std::string meshPath = session ? features::dataroot::ActiveSession().meshPath : render::ResolveBunnyAssetPath();
         if (meshPath.empty()) {
             error = std::string("the canonical mesh is missing: ") + render::kBunnyAssetRelativePath;
             return false;
         }
+        const std::string expectedSha = features::dataroot::ExpectedMeshSha256("75", render::kBunnyAssetSha256);
         std::string sha, shaErr;
-        if (!spatial::ComputeFileSha256Hex(meshPath, sha, &shaErr) || sha != render::kBunnyAssetSha256) {
-            error = "refusing an unverified canonical bunny at " + meshPath;
+        if (!spatial::ComputeFileSha256Hex(meshPath, sha, &shaErr) || (!expectedSha.empty() && sha != expectedSha)) {
+            error = session ? "your session's mesh does not match its session.json hash: " + meshPath
+                            : "refusing an unverified canonical bunny at " + meshPath;
             return false;
         }
         render::MeshLoadResult mesh = render::LoadObjMesh(meshPath);

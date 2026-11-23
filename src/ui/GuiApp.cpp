@@ -2,6 +2,7 @@
 // in GuiRunning.cpp.
 #include "nosp/ui/GuiApp.hpp"
 
+#include "nosp/features/DataRoot.hpp"
 #include "nosp/features/PlainPipeline.hpp"
 #include "nosp/render/MeshAsset.hpp"
 #include "nosp/ui/Raygui.hpp"
@@ -36,8 +37,9 @@ struct Category {
     const char* label;       ///< the tab's text, equal to FeatureInfo::category
     const char* description; ///< the one line under the tabs
 };
-constexpr int kCategoryCount = 7;
+constexpr int kCategoryCount = 8;
 constexpr int kCategoryViewer = 6;
+constexpr int kCategoryInteractive = 7;
 constexpr Category kCategories[kCategoryCount] = {
     { "hidden", "Hidden parts", "Skip what the camera cannot see. Plain is the baseline, which skips nothing." },
     { "shadows", "Shadows", "Which parts cast into the sun's shadow map. Its baseline casts all of them, shown inside the scene." },
@@ -46,10 +48,15 @@ constexpr Category kCategories[kCategoryCount] = {
     { "rays", "Ray tracing", "Learned splits of the search tree." },
     { "structure", "Structure choice", "The cheapest search structure per view." },
     { "viewer", "Viewer", "The first viewer: the spatial search methods on a bunny or dragon field. Shown, not recorded." },
+    { "interactive", "Interactive", "Train a winner on your own mesh, keep it as a session, and run it again later." },
 };
 constexpr int kBunnyEntry = -1; ///< the viewer's one entry (it is not a feature)
+constexpr int kInteractiveEntry = -2; ///< the Interactive tab's one entry
 constexpr const char* kBunnyTitle = "Bunny/dragon search-method viewer";
 constexpr const char* kBunnySummary = "The first viewer: the spatial search methods on a bunny or dragon field.";
+constexpr const char* kInteractiveTitle = "Interactive: train on your mesh";
+constexpr const char* kInteractiveSummary =
+    "Pick a mesh and a winner, train it on that mesh, and run it. Each training is kept as a session you can load again.";
 constexpr std::size_t kNone = static_cast<std::size_t>(-1);
 constexpr int kTabTop = 100;      ///< the tab row's top
 constexpr int kEntryRow = 54;     ///< one entry per row (its button is 46 high)
@@ -69,6 +76,10 @@ std::vector<int> EntriesOf(const std::vector<features::FeatureInfo>& features, i
         out.push_back(kBunnyEntry);
         return out;
     }
+    if (category == kCategoryInteractive) {
+        out.push_back(kInteractiveEntry);
+        return out;
+    }
     for (std::size_t i = 0; i < features.size(); ++i) {
         if (features[i].category == kCategories[category].label) out.push_back(static_cast<int>(i));
     }
@@ -77,7 +88,7 @@ std::vector<int> EntriesOf(const std::vector<features::FeatureInfo>& features, i
 
 /// An entry can be picked when its feature is built (a not-built one is greyed); the viewer always can.
 bool EntryReady(const std::vector<features::FeatureInfo>& features, int entry) {
-    return entry == kBunnyEntry || features[static_cast<std::size_t>(entry)].built;
+    return entry < 0 || features[static_cast<std::size_t>(entry)].built;
 }
 
 /// The tab row: one row when every tab fits at 18, 16 or 14 px; else two rows (the first four, then the rest).
@@ -283,7 +294,7 @@ int GuiApp::Run() {
         const int c = CategoryByKey(options_.smokeTab);
         if (c < 0) {
             std::fprintf(stderr, "[NOSP] gui: unknown --gui-smoke-tab %s (hidden, shadows, frame, lights, rays, "
-                                 "structure, viewer)\n", options_.smokeTab.c_str());
+                                 "structure, viewer, interactive)\n", options_.smokeTab.c_str());
             return 2;
         }
         tab_ = c;
@@ -292,6 +303,13 @@ int GuiApp::Run() {
         tabSmoke_ = true;
         tabSmokeStartS_ = GetTime();
     }
+    if (!options_.smokeScreen.empty()) {
+        // --gui-smoke-screen NAME: opens that interactive screen, held for the grab, then the run ends.
+        OpenSmokeScreen(options_.smokeScreen);
+        tabSmoke_ = true; // the same hold-then-exit rule as --gui-smoke-tab
+        tabSmokeStartS_ = GetTime();
+    }
+    shotAtS_ = GetTime() + (options_.smokeScreen == "open" ? 3.5 : 1.0); // a session needs time to load
     const bool runSmoke = smoke || diagramSmoke_ || tabSmoke_;
     while (!quit_ && !WindowShouldClose()) {
         switch (screen_) {
@@ -307,7 +325,13 @@ int GuiApp::Run() {
             case Screen::Options: FrameOptions(); break;
             case Screen::Loading: FrameLoading(); break;
             case Screen::Running: FrameRunning(); break;
+            case Screen::SessionStart: FrameSessionStart(); break;
+            case Screen::PickMesh: FramePickMesh(); break;
+            case Screen::PickIdea: FramePickIdea(); break;
+            case Screen::Training: FrameTraining(); break;
+            case Screen::LoadSession: FrameLoadSession(); break;
         }
+        if (!options_.smokeShot.empty()) MaybeTakeShot();
         if (diagramSmoke_ && diagramIndex_ < 0) smokeDone_ = true;
         if (tabSmoke_ && GetTime() - tabSmokeStartS_ >= kTabHoldS) smokeDone_ = true;
         if (runSmoke && (failed_ || smokeDone_)) break;
@@ -400,10 +424,14 @@ void GuiApp::FrameMenu(bool& runBunny) {
     for (std::size_t k = entryTop_; k < last; ++k) {
         const int e = entries[k];
         const int y = listTop + static_cast<int>(k - entryTop_) * kEntryRow;
-        const bool bunny = e == kBunnyEntry;
+        const bool bunny = e < 0;
         const bool enabled = EntryReady(features_, e);
-        const std::string title = bunny ? std::string(kBunnyTitle) : features_[static_cast<std::size_t>(e)].title;
-        const std::string summary = bunny ? std::string(kBunnySummary) : features_[static_cast<std::size_t>(e)].summary;
+        const std::string title = e == kBunnyEntry ? std::string(kBunnyTitle)
+                                  : e == kInteractiveEntry ? std::string(kInteractiveTitle)
+                                                           : features_[static_cast<std::size_t>(e)].title;
+        const std::string summary = e == kBunnyEntry ? std::string(kBunnySummary)
+                                    : e == kInteractiveEntry ? std::string(kInteractiveSummary)
+                                                             : features_[static_cast<std::size_t>(e)].summary;
         if (!overlay && k == entrySel_) DrawRectangleLinesEx(Rectangle{ 36.0f, y - 4.0f, 428.0f, 54.0f }, 2.0f, ORANGE);
         GuiSetState(enabled ? STATE_NORMAL : STATE_DISABLED);
         if (!overlay && GuiButton(Slot(40, y, 420, 46), title.c_str())) {
@@ -447,6 +475,7 @@ void GuiApp::FrameMenu(bool& runBunny) {
     if (picked != kNone) {
         const int e = entries[picked];
         if (e == kBunnyEntry) runBunny = true;
+        else if (e == kInteractiveEntry) EnterSessionStart();
         else EnterOptions(static_cast<std::size_t>(e));
     }
 }
@@ -745,6 +774,7 @@ void GuiApp::ReleaseLoaded() {
     pathSize_ = 0;
     UnloadTargets();
     failed_ = false;
+    features::dataroot::ClearActiveSession(); // back to the recorded run's files
 }
 
 } // namespace nosp::ui

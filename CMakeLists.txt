@@ -488,7 +488,9 @@ if(NOSP_HAVE_ONNXRUNTIME)
 endif()
 
 if(WIN32)
-    target_link_libraries(nosp_app PRIVATE winmm)
+    target_link_libraries(nosp_app PRIVATE winmm comdlg32)
+    # FileDialogWin.cpp (GetOpenFileNameW) lives in nosp_core, so every user of the core links comdlg32 too.
+    target_link_libraries(nosp_core PUBLIC comdlg32)
 endif()
 
 # -----------------------------------------------------------------------------

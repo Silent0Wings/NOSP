@@ -3,6 +3,7 @@
 // is shown full screen; S swaps it for the plain one; V splits the window, plain on the left, chosen on the right.
 #include "nosp/ui/GuiApp.hpp"
 
+#include "nosp/features/DataRoot.hpp"
 #include "nosp/features/PlainPipeline.hpp"
 #include "raylib.h"
 
@@ -140,7 +141,12 @@ void GuiApp::FrameRunning() {
     rows.push_back(TextRow{ std::string(TextFormat("Chosen: %s", chosen_->Title())), 18, ORANGE });
     // What it wins on, as recorded (decisions file), then its limit.
     const features::RecordedResult rec = features::RecordedFor(chosen_->Id());
-    if (rec.winsOn[0] != '\0') {
+    if (features::dataroot::ActiveFor(chosen_->Id())) {
+        // Interactive mode: the network and tables are the user's own session, so the recorded line does not apply.
+        const features::dataroot::Session& ses = features::dataroot::ActiveSession();
+        rows.push_back(TextRow{ std::string(TextFormat("Your session: %s, trained %s", ses.meshName.c_str(), ses.created.c_str())), 16, GREEN });
+        rows.push_back(TextRow{ std::string(TextFormat("Idea %s on your mesh. The numbers below are live, not recorded.", ses.idea.c_str())), 15, LIGHTGRAY });
+    } else if (rec.winsOn[0] != '\0') {
         rows.push_back(TextRow{ std::string(TextFormat("Wins on: %s", rec.winsOn)), 16, GREEN });
         rows.push_back(TextRow{ rec.recorded, 15, LIGHTGRAY });
     }

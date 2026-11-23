@@ -4,7 +4,9 @@
 // LoadWinnerScene does on its own worker threads while the loading screen waits. Numbers are shown, never recorded.
 #pragma once
 
+#include "nosp/features/DataRoot.hpp"
 #include "nosp/features/SceneFeature.hpp"
+#include "nosp/ui/SessionProcess.hpp"
 #include "nosp/scene/WinnerScene.hpp"
 #include "raylib.h"
 
@@ -30,6 +32,8 @@ struct GuiOptions {
     std::string smokeDiagram;           ///< --gui-smoke-diagram ID: the menu opens that diagram (held 10 s), then exits 0
     bool smokeKeyD = false;             ///< --gui-smoke-key-d: the running screen opens its diagram at frame 30 (held 10 s)
     std::string smokeTab;               ///< --gui-smoke-tab KEY: the menu opens on that category, held 5 s, then exits 0
+    std::string smokeScreen;            ///< --gui-smoke-screen NAME (start, mesh, idea, training, load): opens that interactive screen
+    std::string smokeShot;              ///< --gui-smoke-shot PATH: a screenshot of the smoke tab or screen, taken after ~1 s
     bool startDebugView = false;        ///< --debug-view: the running screen starts with the debug view on (G still toggles)
 };
 
@@ -53,6 +57,53 @@ struct TextRow {
 /// longer rows wrap. Returns the panel's height.
 int DrawTextPanel(int x, int y, int maxWidth, const std::vector<TextRow>& rows);
 
+/// One shipped mesh the interactive mode offers.
+struct InteractiveMesh {
+    std::string label;
+    std::string relative; ///< repository-relative path, resolved with render::ResolveAssetPath
+};
+
+/// One row of the Load session list.
+struct SessionRow {
+    std::string folder;   ///< absolute
+    std::string name;     ///< the folder's name
+    bool readable = false;
+    std::string error;    ///< why it is unreadable
+    features::dataroot::Session session;
+};
+
+/// What the interactive screens keep between frames.
+struct InteractiveState {
+    std::vector<InteractiveMesh> meshes;
+    int meshSel = -1;
+    std::string meshPath;       ///< the chosen mesh, absolute
+    std::string meshLabel;
+    std::size_t meshTriangles = 0;
+    std::string meshError;
+    int ideaSel = -1;
+    std::vector<SessionRow> sessions;
+    int sessionSel = -1;
+    int sessionTop = 0;
+    std::string loadNote;
+    // training
+    std::unique_ptr<ChildProcess> process;
+    std::string outDir;         ///< the session folder being trained (absolute)
+    std::string ideaId;
+    double startS = 0.0;
+    double endS = 0.0;
+    double lastPollS = 0.0;
+    std::string stage;
+    int stageIndex = 0;
+    int stageCount = 0;
+    float fraction = 0.0f;
+    std::string lastLine;
+    std::string runnerLog;      ///< the runner's console output file
+    std::string trainError;
+    bool trainDone = false;
+    bool trainFailed = false;
+    bool trainCancelled = false;
+};
+
 class GuiApp {
 public:
     GuiApp(GuiOptions options, bool glReady, std::string glError, BunnyViewerFn bunnyViewer);
@@ -64,7 +115,7 @@ public:
     [[nodiscard]] int Run();
 
 private:
-    enum class Screen { Menu, Options, Loading, Running };
+    enum class Screen { Menu, Options, Loading, Running, SessionStart, PickMesh, PickIdea, Training, LoadSession };
     enum class Stage { WaitScene, LoadChosen, LoadPlain, ReadPath };
     struct SceneLoad {
         bool ok = false;
@@ -85,6 +136,21 @@ private:
     bool DrawLoadingScreen(); // true when its Back button is pressed
     void EnterRunning();
     void ReleaseLoaded();
+
+    // GuiInteractive.cpp: the Interactive tab's screens (item 260)
+    void EnterSessionStart();
+    void FrameSessionStart();
+    void FramePickMesh();
+    void FramePickIdea();
+    void FrameTraining();
+    void FrameLoadSession();
+    void StartTraining();
+    void PollTraining();
+    void CancelTraining();
+    void RefreshSessions();
+    void OpenSession(const features::dataroot::Session& session); ///< sets the active session, loads that idea's feature
+    bool MaybeTakeShot();   ///< --gui-smoke-shot: a screenshot once per run, ~1 s after the screen opened
+    void OpenSmokeScreen(const std::string& name);
 
     // mechanism diagrams (GuiApp.cpp): assets/ideas/<id>_mechanism.png, one per feature entry
     void LoadDiagrams();
@@ -161,6 +227,11 @@ private:
     double avgChosenGpuUs_ = -1.0;
     double avgBaseGpuUs_ = -1.0;
     bool debugView_ = false; ///< G: the chosen method's debug view (SceneFeature::SetDebugView), off by default
+
+    // interactive mode
+    InteractiveState inter_;
+    double shotAtS_ = 0.0;
+    bool shotTaken_ = false;
 
     // mechanism diagrams: one texture per features_ entry (id 0 when its PNG is missing)
     std::vector<Texture2D> diagrams_;

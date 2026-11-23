@@ -655,6 +655,8 @@ int main(int argc, char** argv) {
     std::string guiSmokeFeature = "plain"; // --gui-smoke-feature ID: the method the smoke run shows
     std::string guiSmokeDiagram; // --gui-smoke-diagram ID: the menu shows that mechanism diagram, held, then exit
     std::string guiSmokeTab; // --gui-smoke-tab KEY: the menu opens on that category, held 5 s, then exit
+    std::string guiSmokeScreen; // --gui-smoke-screen NAME: an interactive screen (start, mesh, idea, training, load), held 5 s
+    std::string guiSmokeShot;   // --gui-smoke-shot PATH: a screenshot of that tab or screen
     for (int i = 1; i + 1 < argc; ++i) {
         if (std::strcmp(argv[i], "--smoke") == 0) smokeFrames = std::atoi(argv[i + 1]);
         if (std::strcmp(argv[i], "--scenario") == 0) sceneId = argv[i + 1];
@@ -667,6 +669,8 @@ int main(int argc, char** argv) {
         if (std::strcmp(argv[i], "--gui-smoke-feature") == 0) guiSmokeFeature = argv[i + 1];
         if (std::strcmp(argv[i], "--gui-smoke-diagram") == 0) guiSmokeDiagram = argv[i + 1];
         if (std::strcmp(argv[i], "--gui-smoke-tab") == 0) guiSmokeTab = argv[i + 1];
+        if (std::strcmp(argv[i], "--gui-smoke-screen") == 0) guiSmokeScreen = argv[i + 1];
+        if (std::strcmp(argv[i], "--gui-smoke-shot") == 0) guiSmokeShot = argv[i + 1];
     }
 
     constexpr int screenWidth = 1280;
@@ -698,7 +702,7 @@ int main(int argc, char** argv) {
     // No options: the GUI (plan_app_runnable_winners.md, "Added"). The options above keep their own modes.
     const bool guiFlag = std::any_of(argv + 1, argv + argc, [](const char* a) { return std::strcmp(a, "--gui") == 0; });
     const bool guiSmokeKeyD = std::any_of(argv + 1, argv + argc, [](const char* a) { return std::strcmp(a, "--gui-smoke-key-d") == 0; });
-    if (argc == 1 || guiFlag || guiSmokeFrames > 0 || !guiSmokeDiagram.empty() || !guiSmokeTab.empty()) {
+    if (argc == 1 || guiFlag || guiSmokeFrames > 0 || !guiSmokeDiagram.empty() || !guiSmokeTab.empty() || !guiSmokeScreen.empty()) {
         SetExitKey(KEY_NULL); // Esc is the GUI's way back, not the window's quit key
         int rc = 0;
         {
@@ -708,6 +712,8 @@ int main(int argc, char** argv) {
             options.smokeFeature = guiSmokeFeature;
             options.smokeDiagram = guiSmokeDiagram;
             options.smokeTab = guiSmokeTab;
+            options.smokeScreen = guiSmokeScreen;
+            options.smokeShot = guiSmokeShot;
             options.smokeKeyD = guiSmokeKeyD;
             options.startDebugView = std::any_of(argv + 1, argv + argc, [](const char* a) { return std::strcmp(a, "--debug-view") == 0; });
             nosp::ui::GuiApp app(options, glReady, glError,
