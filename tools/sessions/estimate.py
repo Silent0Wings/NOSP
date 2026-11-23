@@ -30,9 +30,17 @@ BASE: Dict[str, Dict[str, tuple]] = {
            "picks": (0.06, 0.1, "fixed")},
     "75": {"dataset": (1.1, 0.0, "mesh"), "measure": (0.45, 121.0, "mesh"), "picks": (0.07, 21.6, "fixed")},
 }
+BASE["14"] = {"poses": (0.3, 0.1, "fixed"), "select": (2.6, 311.9, "mesh"), "picks": (0.1, 0.5, "fixed")}  # full: the winner's 6000 poses
 BASE["59"], BASE["61"] = BASE["09"], BASE["47"]
 # work of a full run against the recorded run's, per stage kind (09: 240 views; 59: 1024 views, same rays and epochs)
-FULL_WORK = {"09": 1.0, "59": 1024 / 240, "47": 1.0, "61": 1024 / 240, "56": 1.0, "75": 1.0}
+FULL_WORK = {"09": 1.0, "59": 1024 / 240, "47": 1.0, "61": 1024 / 240, "56": 1.0, "75": 1.0, "14": 1.0}
+
+# Ideas that build on a session of another idea: (base idea, own stage, quick seconds on the torus, recorded full seconds, kind).
+# With a finished base session on the mesh the base's stages become one "reuse" copy; without it the base's stages run first.
+FOLLOW = {"160": ("149", "onion", 0.2, 1.5, "fixed"), "165": ("149", "onion", 0.2, 1.5, "fixed"),
+          "62": ("56", "rejitter", 1.0, 168.6, "mesh"),     # winner 62's score stage: 168.6 s on the bunny, 972 views, 3 seeds
+          "81": ("75", "time", 1.0, 60.0, "mesh")}          # idea 80's timer, 50 repeats; the winner's units took 13 to 286 s
+REUSE_SECONDS = {True: 0.1, False: 3.0}
 
 # Idea 149: measured on the torus (quick): rig-poses 0.1, labels 17.7 (two tool launches of 8.6 s, 0.5 s of work), train 5.8,
 # export 0, guard 1.3. Training work is poses x epochs x parts; labels work is poses.
@@ -46,6 +54,16 @@ def _mesh_scale(tris: int, ref: int) -> float:
 
 def model(idea: str, quick: bool, tris: int, settings: Dict[str, Any]) -> List[Dict[str, Any]]:
     out: List[Dict[str, Any]] = []
+    if idea in FOLLOW:
+        base, name, q, full, kind = FOLLOW[idea]
+        if settings.get("base_session"):
+            out.append({"name": "reuse", "seconds": REUSE_SECONDS[quick]})
+        else:
+            out = model(base, quick, tris, settings)
+        ref = QUICK_REF_TRIS if quick else FULL_REF_TRIS
+        sec = q if quick else full
+        out.append({"name": name, "seconds": sec * _mesh_scale(tris, ref) if kind == "mesh" else sec})
+        return out
     if idea == "149":
         q = X149_QUICK
         poses, epochs, held = X149_SETTINGS[quick]

@@ -33,16 +33,22 @@ inline constexpr std::uint16_t kBaselineId14 = 2;
 inline constexpr const char* kPosesPath14 = "winning_ideas/_output/14_per_view_structure_selection/full/01_poses/poses.csv";
 inline constexpr const char* kSidecarPath14 = "winning_ideas/_output/14_per_view_structure_selection/full/02_select/structures.nospstruct";
 
-/// The bunny's triangles, SHA-256 verified like the winner's nosp_structsel. False with \p error otherwise.
+/// The bunny's triangles, SHA-256 verified like the winner's nosp_structsel; with an interactive session of idea 14 active, the
+/// session's mesh.obj (checked against the sha256 in session.json). False with \p error otherwise.
 [[nodiscard]] bool LoadBunnyTriangles14(std::vector<spatial::Triangle>& tris, std::string& error);
 
-/// The winner's recorded poses (6000 for the full run). False with \p error when missing or malformed.
+/// The winner's recorded poses (6000 for the full run), or the active session's own poses (01_poses/poses.csv).
+/// False with \p error when missing or malformed.
 [[nodiscard]] bool LoadRecordedPoses14(std::vector<camera::OrbitPose>& poses, std::string& error);
 
 class StructureChoice14 {
 public:
     /// Build every view-independent structure over \p tris. False with \p error when none is Ok.
     [[nodiscard]] bool Build(const std::vector<spatial::Triangle>& tris, std::string& error);
+
+    /// Rays per side of the grid the views are traced with (the winner's 64; a quick session traced 32). 8 to 128.
+    void SetRays(std::uint32_t rays) noexcept { rayCount_ = rays < 8 ? 8 : (rays > 128 ? 128 : rays); }
+    [[nodiscard]] std::uint32_t Rays() const noexcept { return rayCount_; }
 
     /// Trace the ray grid of \p camera through every structure; fills Result().
     void Evaluate(const Camera3D& camera) noexcept;
@@ -57,6 +63,7 @@ private:
     spatial::StructureSelector selector_;
     spatial::StructureScratch scratch_;
     std::vector<Ray> rays_;
+    std::uint32_t rayCount_ = kRays14;
     spatial::StructureViewResult result_{};
 };
 

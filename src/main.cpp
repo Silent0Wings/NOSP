@@ -659,6 +659,8 @@ int main(int argc, char** argv) {
     std::string guiSmokeShot;   // --gui-smoke-shot PATH: a screenshot of that tab or screen
     std::string guiSmokeMesh;   // --gui-smoke-mesh PATH: the path the OBJ file dialog would return (interactive mode)
     std::string guiSmokeIdea;   // --gui-smoke-idea ID: with --gui-smoke-mesh, train that winner and open the session
+    int guiSmokeAnchors = 0;           // --gui-smoke-anchors K (idea 165)
+    int guiSmokeZone = 0;              // --gui-smoke-zone DEG (idea 165)
     double guiSmokeShotEvery = 0.0;    // --gui-smoke-shot-every S
     double guiSmokeCancelAfter = 0.0;  // --gui-smoke-cancel-after S
     for (int i = 1; i + 1 < argc; ++i) {
@@ -677,6 +679,8 @@ int main(int argc, char** argv) {
         if (std::strcmp(argv[i], "--gui-smoke-shot") == 0) guiSmokeShot = argv[i + 1];
         if (std::strcmp(argv[i], "--gui-smoke-mesh") == 0) guiSmokeMesh = argv[i + 1];
         if (std::strcmp(argv[i], "--gui-smoke-idea") == 0) guiSmokeIdea = argv[i + 1];
+        if (std::strcmp(argv[i], "--gui-smoke-anchors") == 0) guiSmokeAnchors = std::atoi(argv[i + 1]);
+        if (std::strcmp(argv[i], "--gui-smoke-zone") == 0) guiSmokeZone = std::atoi(argv[i + 1]);
         if (std::strcmp(argv[i], "--gui-smoke-shot-every") == 0) guiSmokeShotEvery = std::atof(argv[i + 1]);
         if (std::strcmp(argv[i], "--gui-smoke-cancel-after") == 0) guiSmokeCancelAfter = std::atof(argv[i + 1]);
     }
@@ -725,6 +729,8 @@ int main(int argc, char** argv) {
             options.smokeMesh = guiSmokeMesh;
             options.smokeIdea = guiSmokeIdea;
             options.smokeQuick = std::any_of(argv + 1, argv + argc, [](const char* a) { return std::strcmp(a, "--gui-smoke-quick") == 0; });
+            options.smokeAnchors = guiSmokeAnchors;
+            options.smokeZone = guiSmokeZone;
             options.smokeShotEvery = guiSmokeShotEvery;
             options.smokeCancelAfter = guiSmokeCancelAfter;
             options.smokeKeyD = guiSmokeKeyD;

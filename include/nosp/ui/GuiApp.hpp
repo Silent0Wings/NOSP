@@ -39,6 +39,8 @@ struct GuiOptions {
     std::string smokeMesh;              ///< --gui-smoke-mesh PATH: the mesh path the file dialog would return (the dialog is not opened)
     std::string smokeIdea;              ///< --gui-smoke-idea ID: with --gui-smoke-mesh, trains that winner, then opens the session
     bool smokeQuick = false;            ///< --gui-smoke-quick: the runner gets --quick (9 to 20 s runs)
+    int smokeAnchors = 0;               ///< --gui-smoke-anchors K: idea 165's stored answers (0 = the screen's default)
+    int smokeZone = 0;                  ///< --gui-smoke-zone DEG: idea 165's zone in degrees (0 = the screen's default)
     double smokeShotEvery = 0.0;        ///< --gui-smoke-shot-every S: during training, a screenshot <shot>_<n>.png every S seconds
     double smokeCancelAfter = 0.0;      ///< --gui-smoke-cancel-after S: presses Cancel S seconds after training started
     bool startDebugView = false;        ///< --debug-view: the running screen starts with the debug view on (G still toggles)
@@ -118,6 +120,11 @@ struct InteractiveState {
     bool trainFailed = false;
     bool trainCancelled = false;
     bool quick = false;         ///< the runner gets --quick
+    int onionAnchors = 4;       ///< idea 165: stored answers K of the onion cache (the runner gets --anchors)
+    int zoneDeg = 4;            ///< idea 165: the zone of a stored answer in degrees (the runner gets --zone-deg)
+    /// finished sessions of this mesh that 160, 165, 62 and 81 can reuse: (idea, folder name); filled when the idea screen opens
+    std::vector<std::pair<std::string, std::string>> baseCands;
+    int baseSel = -1;           ///< -1: the runner takes the newest of the base idea on this mesh; else an index into the matching baseCands
     // time estimates: one per idea, quick and full, for the chosen mesh; computed one runner call at a time in the background
     std::map<std::string, TimeEstimate> estimates; ///< key: mesh path | triangles | idea | quick/full
     std::vector<std::string> estQueue;             ///< keys still to ask for
@@ -173,6 +180,7 @@ private:
     void FramePickIdea();
     void PumpEstimates();
     void QueueEstimates();
+    void RefreshBaseCandidates();
     void FrameTraining();
     void FrameLoadSession();
     void StartTraining();

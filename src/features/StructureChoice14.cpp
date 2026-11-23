@@ -5,6 +5,7 @@
 #include "nosp/features/StructureChoice14.hpp"
 
 #include "nosp/camera/ViewpointMetricProfiler.hpp"
+#include "nosp/features/DataRoot.hpp"
 #include "nosp/render/MeshAsset.hpp"
 #include "nosp/spatial/DatasetProvenance.hpp"
 #include "nosp/spatial/PartitionConfigSchema.hpp"
@@ -15,6 +16,23 @@
 namespace nosp::features {
 
 bool LoadBunnyTriangles14(std::vector<spatial::Triangle>& tris, std::string& error) {
+    if (dataroot::ActiveFor("14")) {
+        // An interactive session: its own mesh, checked against the hash the runner recorded.
+        const dataroot::Session& ses = dataroot::ActiveSession();
+        std::string sha;
+        std::string shaError;
+        if (!ses.meshSha256.empty() && (!spatial::ComputeFileSha256Hex(ses.meshPath, sha, &shaError) || sha != ses.meshSha256)) {
+            error = "your session's mesh changed since it was trained (SHA-256 differs): " + ses.meshPath;
+            return false;
+        }
+        const render::MeshLoadResult mesh = render::LoadObjMesh(ses.meshPath);
+        if (!mesh.ok || mesh.mesh.Empty()) {
+            error = "your session's mesh is missing or empty: " + ses.meshPath;
+            return false;
+        }
+        tris = mesh.mesh.triangles;
+        return true;
+    }
     const std::string path = render::ResolveBunnyAssetPath();
     if (path.empty()) {
         error = std::string("the bunny is not found: ") + render::kBunnyAssetRelativePath;
@@ -36,9 +54,10 @@ bool LoadBunnyTriangles14(std::vector<spatial::Triangle>& tris, std::string& err
 }
 
 bool LoadRecordedPoses14(std::vector<camera::OrbitPose>& poses, std::string& error) {
-    const std::string path = render::ResolveAssetPath(kPosesPath14);
+    const std::string wanted = dataroot::ResolveIdeaPath("14", "01_poses/poses.csv", kPosesPath14);
+    const std::string path = render::ResolveAssetPath(wanted);
     if (path.empty()) {
-        error = std::string("winner 14's recorded poses are missing: ") + kPosesPath14;
+        error = std::string(dataroot::ActiveFor("14") ? "your session's poses are missing: " : "winner 14's recorded poses are missing: ") + wanted;
         return false;
     }
     std::string why;
@@ -77,13 +96,13 @@ bool StructureChoice14::Build(const std::vector<spatial::Triangle>& tris, std::s
         std::printf("[NOSP] 14 structure %s not counted: %s\n", std::string(spatial::EntrantName(id)).c_str(),
                     r.reason.c_str());
     }
-    rays_.reserve(static_cast<std::size_t>(kRays14) * kRays14);
+    rays_.reserve(static_cast<std::size_t>(rayCount_) * rayCount_);
     return true;
 }
 
 void StructureChoice14::Evaluate(const Camera3D& camera) noexcept {
     rays_.clear();
-    camera::ViewpointMetricProfiler::GenerateRayGrid(camera, kRays14, 1.0f, rays_, 0);
+    camera::ViewpointMetricProfiler::GenerateRayGrid(camera, rayCount_, 1.0f, rays_, 0);
     if (rays_.empty()) {
         result_ = spatial::StructureViewResult{};
         return;

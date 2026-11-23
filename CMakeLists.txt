@@ -2682,6 +2682,18 @@ if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/src/tools/StructSelectMain.cpp")
     endif()
 endif()
 
+# interactive mode (item 260): winner 62's scorer on a session's mesh. The wrapper includes the winner's source unchanged and
+# only points its bunny mesh at the session's mesh.obj (tools/sessions/cpp/session_rjr_scorer.cpp).
+if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/tools/sessions/cpp/session_rjr_scorer.cpp" AND
+   EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/winning_ideas/62_classifier_rejittered_rays/cpp/src/rjr_scorer.cpp")
+    add_executable(nosp_session_rjr tools/sessions/cpp/session_rjr_scorer.cpp)
+    target_link_libraries(nosp_session_rjr PRIVATE nosp_core nosp_warnings)
+    set_target_properties(nosp_session_rjr PROPERTIES
+        RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin"
+        RUNTIME_OUTPUT_DIRECTORY_DEBUG "${CMAKE_BINARY_DIR}/bin"
+        RUNTIME_OUTPUT_DIRECTORY_RELEASE "${CMAKE_BINARY_DIR}/bin")
+endif()
+
 # ci-smoke: training environment (schema, lock file, one epoch on a 64-record fixture),
 # and the measured-run wrapper's and A/B report's own tests. No binary needed.
 if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/tools/training/.venv/Scripts/python.exe")

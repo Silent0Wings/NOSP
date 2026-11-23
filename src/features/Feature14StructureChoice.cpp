@@ -8,6 +8,7 @@
 // The record (owner_decisions items 133, 138): the counted gain is in-sample and timed checks found no time gain.
 #include "nosp/features/SceneFeature.hpp"
 
+#include "nosp/features/DataRoot.hpp"
 #include "nosp/features/PlainPipeline.hpp"
 #include "nosp/features/StructureChoice14.hpp"
 #include "nosp/render/gl/GlApi.hpp"
@@ -21,6 +22,8 @@
 #include <cstdint>
 #include <cstdio>
 #include <deque>
+#include <filesystem>
+#include <fstream>
 #include <map>
 #include <mutex>
 #include <set>
@@ -88,6 +91,14 @@ public:
         std::vector<spatial::Triangle> tris;
         if (!LoadBunnyTriangles14(tris, error)) return false;
         if (!LoadRecordedPoses14(poses_, error)) return false;
+        stored_.clear();
+        storedFile_.clear();
+        if (dataroot::ActiveFor("14")) {
+            // An interactive session: the rays its tool traced, and the picks its tool stored (shown beside the live count).
+            const dataroot::Session& ses = dataroot::ActiveSession();
+            core_.SetRays(ses.rays > 0 ? static_cast<std::uint32_t>(ses.rays) : kRays14);
+            LoadStoredPicks((std::filesystem::path(ses.root) / "03_picks" / "picks.csv").string());
+        }
 
         if (progress) progress("structure choice: building the structures (once)", 0.3f);
         if (!core_.Build(tris, error)) return false;
@@ -231,16 +242,19 @@ public:
         const bool nextWaiting = nextIndex_ >= 0 && !Find(pathKeys_[static_cast<std::size_t>(nextIndex_)], nextEntry);
         if (shownIndex_ >= 0) {
             std::snprintf(nameBuf_, sizeof(nameBuf_),
-                          "traversal cost (counted, 64 x 64 rays, the chosen structure; view %ld of %zu, counted in %.0f ms)",
-                          shownIndex_ + 1, n, shownCountUs_ / 1000.0);
+                          "traversal cost (counted, %u x %u rays, the chosen structure; view %ld of %zu, counted in %.0f ms)",
+                          core_.Rays(), core_.Rays(), shownIndex_ + 1, n, shownCountUs_ / 1000.0);
             std::snprintf(baseNameBuf_, sizeof(baseNameBuf_),
-                          "traversal cost (counted, 64 x 64 rays, tinybvh alone; view %ld of %zu)", shownIndex_ + 1, n);
+                          "traversal cost (counted, %u x %u rays, tinybvh alone; view %ld of %zu)", core_.Rays(), core_.Rays(),
+                          shownIndex_ + 1, n);
             const std::string shownText = "Showing view " + std::to_string(shownIndex_ + 1) + " of " + std::to_string(n);
             status_ = nextWaiting ? shownText + "; counting view " + std::to_string(nextIndex_ + 1) + "..."
                                   : shownText + ", counted in " + std::to_string(static_cast<long>(shownCountUs_ / 1000.0)) + " ms";
         } else {
-            std::snprintf(nameBuf_, sizeof(nameBuf_), "traversal cost (counted, 64 x 64 rays, the chosen structure; free view)");
-            std::snprintf(baseNameBuf_, sizeof(baseNameBuf_), "traversal cost (counted, 64 x 64 rays, tinybvh alone; free view)");
+            std::snprintf(nameBuf_, sizeof(nameBuf_), "traversal cost (counted, %u x %u rays, the chosen structure; free view)",
+                          core_.Rays(), core_.Rays());
+            std::snprintf(baseNameBuf_, sizeof(baseNameBuf_), "traversal cost (counted, %u x %u rays, tinybvh alone; free view)",
+                          core_.Rays(), core_.Rays());
             status_ = ready ? "Free camera: this view counted in " + std::to_string(static_cast<long>(found.countUs / 1000.0)) + " ms"
                             : std::string("Free camera: counting this view...");
         }
@@ -294,7 +308,8 @@ private:
         }
         const int rowH = 22;
         const int boxW = 460;
-        const int boxH = 30 + rowH * static_cast<int>(ids.size()) + 74;
+        const bool storedRow = !stored_.empty();
+        const int boxH = 30 + rowH * static_cast<int>(ids.size()) + 74 + (storedRow ? 22 : 0);
         const int x0 = std::max(10, texW - boxW - 20);
         const int y0 = std::max(10, texH - boxH - 20);
         DrawRectangle(x0, y0, std::min(boxW, texW - x0 - 10), boxH, Color{ 0, 0, 0, 170 });
@@ -321,16 +336,50 @@ private:
         bool allSame = true;
         for (std::uint16_t id : ids) allSame = allSame && r.costs[id].composite == base.composite;
         if (allSame) {
-            DrawText("Tie: every structure costs the same here (no ray meets the bunny).", x0 + 10, y, 16, kPickColor);
+            DrawText("Tie: every structure costs the same here (no ray meets the mesh).", x0 + 10, y, 16, kPickColor);
         } else {
             const double gain = 100.0 * (1.0 - r.costs[r.winner].composite / base.composite);
             DrawText(TextFormat("Picked: %s, %.2f %% below tinybvh alone", std::string(spatial::EntrantName(r.winner)).c_str(), gain),
                      x0 + 10, y, 16, kPickColor);
         }
         y += 22;
+        if (storedRow) {
+            // the session tool's own result for this pose (stored when the session was made), against the live count above
+            const std::size_t pose = shownIndex_ >= 0 ? static_cast<std::size_t>(shownIndex_) * kPathStride14 : stored_.size();
+            if (pose < stored_.size() && stored_[pose] >= 0) {
+                const bool same = stored_[pose] == static_cast<int>(r.winner);
+                DrawText(TextFormat("Session tool: %s (%s)",
+                                    std::string(spatial::EntrantName(static_cast<std::uint16_t>(stored_[pose]))).c_str(),
+                                    same ? "agrees" : "differs"),
+                         x0 + 10, y, 15, same ? GREEN : kPickColor);
+            } else {
+                DrawText("Stored picks cover the session's own views, not a free camera.", x0 + 10, y, 15, kRowColor);
+            }
+            y += 22;
+        }
         DrawText("In-sample on the winner's views. Bars are capped at 300 %.", x0 + 10, y, 14, kRowColor);
         y += 18;
         DrawText(status_.c_str(), x0 + 10, y, 14, kRowColor);
+    }
+
+    /// The session tool's picks (03_picks/picks.csv: view, winner id, ...) by pose index; -1 where a row is missing.
+    void LoadStoredPicks(const std::string& file) {
+        std::ifstream in(file);
+        std::string line;
+        std::getline(in, line); // header
+        while (std::getline(in, line)) {
+            const std::size_t a = line.find(',');
+            const std::size_t b = a == std::string::npos ? a : line.find(',', a + 1);
+            if (b == std::string::npos) continue;
+            try {
+                const std::size_t view = static_cast<std::size_t>(std::stoul(line.substr(0, a)));
+                const int id = std::stoi(line.substr(a + 1, b - a - 1));
+                if (view >= stored_.size()) stored_.resize(view + 1, -1);
+                stored_[view] = id;
+            } catch (...) {
+            }
+        }
+        storedFile_ = file;
     }
 
     /// Camera -> counted result: each view is counted once (seven structures, 4096 rays each), by the worker.
@@ -403,6 +452,8 @@ private:
     spatial::StructureViewResult shown_{};  ///< the view on screen: the last counted one
     double shownCountUs_ = 0.0;
     long shownIndex_ = -1;
+    std::vector<int> stored_;     ///< a session: the tool's stored winner id per pose (empty for the recorded run)
+    std::string storedFile_;
     mutable long nextIndex_ = -1;                   ///< the next path view being counted
     mutable std::mutex mu_;
     mutable std::condition_variable cv_;    ///< wakes the worker

@@ -56,6 +56,11 @@ public:
     [[nodiscard]] std::uint32_t Triangles() const noexcept;
 
     void SetMode(GpuVisMode m) noexcept;
+    /// The cache of mode 165: K stored answers (1 to 64) and the zone of one (degrees). Clears the caches. The defaults are the
+    /// app's 4 anchors and 4 degrees; an interactive session (idea 165) sets its own, idea 160 is V2 (one answer, 2 degrees).
+    void SetOnion(int anchors, float zoneDeg) noexcept;
+    [[nodiscard]] int OnionAnchors() const noexcept;
+    [[nodiscard]] float OnionZoneDeg() const noexcept;
     [[nodiscard]] GpuVisMode Mode() const noexcept;
 
     /// Host side of one frame: the zone test and the decision of the mode (timed by the caller).
@@ -71,8 +76,8 @@ public:
         bool hasCache = false;           ///< the mode keeps stored answers (V2, V3, V4, 165)
         int focus = -1;                  ///< the eye that answered (hit) or was stored now (miss); -1 when none
         int count = 0;                   ///< stored eyes in eyes[0..count)
-        std::array<Vector3, 4> eyes{};   ///< world
-        std::array<bool, 4> full{};      ///< the stored eye is set
+        std::array<Vector3, 64> eyes{};  ///< world (up to 64 anchors)
+        std::array<bool, 64> full{};     ///< the stored eye is set
         float zoneDeg = 0.0f;            ///< the zone of the test (a cone of half this angle); 0 for the cell modes
         float shellsPerOctave = 2.0f;
         Vector3 rig{};                   ///< the mesh's rig centre, world

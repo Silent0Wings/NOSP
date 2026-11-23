@@ -3,7 +3,8 @@
 // With no session active, every feature reads the files of the winner's recorded run (winning_ideas/_output/<idea>/full/...),
 // byte for byte as before. With a session active for a feature's idea, the same relative names are read from the
 // session folder (sessions/<stamp>_<idea>_<mesh>/), and the feature draws the session's mesh.obj instead of the bunny.
-// Ideas that share a feature count as one: 09 and 59 are the recursive split predictor, 47 and 61 the hybrid root split.
+// Ideas that share a feature count as one: 09 and 59 are the recursive split predictor, 47 and 61 the hybrid root split,
+// 160 and 165 are 149's network with a cache, 62 is 56's classifier on re-jittered rays, 81 is 75's pick timed.
 #pragma once
 
 #include <cstddef>
@@ -16,7 +17,7 @@ namespace nosp::features::dataroot {
 /// One trained session (what session.json holds, as far as the app needs it).
 struct Session {
     std::string root;       ///< the session folder (absolute)
-    std::string idea;       ///< 09, 59, 47, 61, 56 or 75
+    std::string idea;       ///< 09, 59, 47, 61, 56, 75, 149, 160, 165, 62, 81 or 14
     std::string meshPath;   ///< <root>/mesh.obj (absolute)
     std::string meshName;   ///< the mesh's short name, e.g. "bunny"
     std::string meshSha256; ///< the mesh's sha256 from session.json ("" when absent)
@@ -26,6 +27,10 @@ struct Session {
     std::vector<std::string> files; ///< the outputs session.json lists as existing (relative to root)
     std::size_t directions = 0;     ///< settings.directions (75) or settings.views (56): view directions of the dataset; 0 = unknown
     std::size_t shells = 0;         ///< radius shells per direction, counted from settings.shells; 0 = unknown
+    std::size_t rays = 0;           ///< 14: rays per side the session's tool traced per view (settings.rays); 0 = unknown
+    int onionAnchors = 0;           ///< 160, 165: stored answers K of the onion cache (settings.onion_anchors); 0 = not an onion session
+    float zoneDeg = 0.0f;           ///< 160, 165: the zone of a stored answer in degrees (settings.zone_deg)
+    std::vector<std::string> summary; ///< lines the session wants shown in the live panel (session.json "summary")
 };
 
 /// Reads <root>/session.json. False with `error` when the file is missing, not JSON, or lacks the idea.

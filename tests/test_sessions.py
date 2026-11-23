@@ -38,11 +38,21 @@ EXPECTED_FILES = {
            "03_picks/curved_torus/picks.npz"],
     "149": ["01_rig/curved_torus/rig.json", "05_costs/curved_torus/poses.csv", "03_labels/curved_torus/held_rows.txt",
             "05_export/curved_torus/seed1337_all.x149net", "06_guard/curved_torus/seed1337_all_logits.bin"],
+    "56": ["01_dataset/dataset.nospds", "02_prepare/norm_stats_cap_holdout.json", "state.json", "04_picks/picks.json",
+           "03_train/cap_holdout/seed1337/model.onnx", "03_train/cap_holdout/seed7/model.onnx",
+           "03_train/cap_holdout/seed42/model.onnx"],
+    "14": ["01_poses/poses.csv", "02_select/structures.nospstruct", "02_select/entrants.csv", "03_picks/picks.csv",
+           "03_picks/summary.json"],
 }
+EXPECTED_FILES["160"] = EXPECTED_FILES["149"] + ["07_onion/curved_torus/onion.json"]
+EXPECTED_FILES["165"] = EXPECTED_FILES["160"]
+EXPECTED_FILES["62"] = EXPECTED_FILES["56"] + ["01_dataset/dataset.nospds.provenance.json", "05_rejitter/rejitter.json",
+                                              "05_rejitter/scorer_seed1337.csv"]
+EXPECTED_FILES["81"] = EXPECTED_FILES["75"] + ["06_time/curved_torus/scores.json", "06_time/curved_torus/timing.csv"]
 
 
-def command(idea: str, out: Path) -> List[str]:
-    return [PY, "-I", str(RUNNER), "--idea", idea, "--mesh", str(MESH), "--out", str(out), "--quick"]
+def command(idea: str, out: Path, *extra: str) -> List[str]:
+    return [PY, "-I", str(RUNNER), "--idea", idea, "--mesh", str(MESH), "--out", str(out), "--quick", *extra]
 
 
 def newest_write(out: Path) -> float:
@@ -83,9 +93,9 @@ def kill_tree(proc: subprocess.Popen) -> None:
         subprocess.run(["taskkill", "/T", "/F", "/PID", str(proc.pid)], capture_output=True)
 
 
-def run_session(idea: str, out: Path) -> float:
+def run_session(idea: str, out: Path, *extra: str) -> float:
     t0 = time.time()
-    proc = subprocess.Popen(command(idea, out), stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+    proc = subprocess.Popen(command(idea, out, *extra), stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
     code = watch(proc, out)
     seconds = time.time() - t0
     assert code == 0, f"idea {idea}: exit {code}\n" + ((proc.stdout.read() if proc.stdout else "") or "")[-2000:]
@@ -158,7 +168,7 @@ def test_quick_idea_149() -> None:
     with_temp(body)
 
 
-MEASURED_QUICK = {"09": 11.0, "75": 5.0, "149": 19.0}  # wall seconds of the quick runs on the torus (this machine, warm; a cold first run took 36)
+MEASURED_QUICK = {"09": 11.0, "75": 5.0, "149": 19.0, "14": 7.0}  # wall seconds of the quick runs on the torus (this machine, warm; a cold first run took 36)
 
 
 def test_estimate_quick_within_factor_two() -> None:
@@ -231,6 +241,122 @@ def test_mesh_missing_is_refused() -> None:
     proc = subprocess.run([PY, "-I", str(RUNNER), "--idea", "09", "--mesh", str(REPO / "no_such_mesh.obj")],
                           capture_output=True, text=True, timeout=60)
     assert proc.returncode == 2, proc.returncode
+
+
+# -- the five ideas that build on a session of another idea, or need none (160, 165, 62, 81, 14) -------------------------
+
+def base_session(root: Path, idea: str) -> Path:
+    """A finished quick session of `idea` inside root/sessions: what a follow-up idea reuses."""
+    out = root / "sessions" / f"20260101-000000_{idea}_curved_torus"
+    run_session(idea, out)
+    return out
+
+
+def empty_sessions(root: Path) -> Path:
+    path = root / "no_sessions"
+    path.mkdir(exist_ok=True)
+    return path
+
+
+def test_quick_idea_14() -> None:
+    def body(root: Path) -> None:
+        out = root / "s14"
+        seconds = run_session("14", out)
+        session = check_done_session("14", out)
+        rows = (out / "03_picks" / "picks.csv").read_text(encoding="utf-8").strip().splitlines()
+        assert len(rows) == 1 + 32 * 6, len(rows)  # 32 directions x 6 distance shells, one pick each
+        assert session["summary"] and "tinybvh" in session["summary"][0], session["summary"]
+        print(f"  idea 14 quick: {seconds:.1f} s, stages {session['stage_seconds']}")
+    with_temp(body)
+
+
+def test_quick_ideas_160_and_165_reuse_a_149_session() -> None:
+    def body(root: Path) -> None:
+        base = base_session(root, "149")
+        sessions = base.parent
+        out160 = root / "s160"
+        seconds = run_session("160", out160, "--sessions-dir", str(sessions))
+        s160 = check_done_session("160", out160)
+        assert s160["settings"]["base_session"] == base.name and list(s160["stage_seconds"]) == ["reuse", "onion"], s160["stages"]
+        assert (out160 / "05_export/curved_torus/seed1337_all.x149net").read_bytes() ==             (base / "05_export/curved_torus/seed1337_all.x149net").read_bytes(), "the network is not the base session's"
+        onion = json.loads((out160 / "07_onion/curved_torus/onion.json").read_text(encoding="utf-8"))
+        assert onion["anchors"] == 1 and onion["zone_deg"] == 2.0 and onion["mode"] == "V2", onion
+        out165 = root / "s165"
+        run_session("165", out165, "--base-session", str(base), "--anchors", "8", "--zone-deg", "3")
+        s165 = check_done_session("165", out165)
+        o165 = json.loads((out165 / "07_onion/curved_torus/onion.json").read_text(encoding="utf-8"))
+        assert o165["anchors"] == 8 and o165["zone_deg"] == 3.0 and s165["settings"]["onion_anchors"] == 8, o165
+        # more stored answers and a wider zone never run the network more often than one answer and 2 degrees
+        assert o165["mean_network_runs"] <= onion["mean_network_runs"] + 1e-9, (o165["mean_network_runs"], onion["mean_network_runs"])
+        print(f"  idea 160 quick reusing 149: {seconds:.1f} s; network runs per 64 frames: 160 {onion['mean_network_runs']:.1f}, "
+              f"165 (8 answers, 3 deg) {o165['mean_network_runs']:.1f}")
+        # settings out of range are refused before anything is made
+        bad = subprocess.run(command("165", root / "s165bad", "--sessions-dir", str(sessions), "--anchors", "100"),
+                             capture_output=True, text=True, timeout=60)
+        assert bad.returncode == 2 and not (root / "s165bad").exists(), bad.returncode
+    with_temp(body)
+
+
+def test_idea_160_trains_the_149_network_when_there_is_no_session() -> None:
+    def body(root: Path) -> None:
+        out = root / "s160"
+        seconds = run_session("160", out, "--sessions-dir", str(empty_sessions(root)))
+        session = check_done_session("160", out)
+        assert session["settings"]["base_session"] is None and session["stages"][0] == "rig-poses", session["stages"]
+        assert "train" in session["stages"] and session["stages"][-1] == "onion", session["stages"]
+        def estimate(idea: str) -> float:
+            est = subprocess.run([PY, "-I", str(RUNNER), "--idea", idea, "--mesh", str(MESH), "--quick", "--estimate",
+                                  "--sessions-dir", str(empty_sessions(root))], capture_output=True, text=True, timeout=60)
+            assert est.returncode == 0, est.stderr
+            return json.loads(est.stdout)["total_seconds"]
+
+        # the estimate is 149's (cold GPU: its labels take 17 s the first time, 4 s warm) plus the cache stage; the run is warm
+        total = estimate("160")
+        assert abs(total - estimate("149") - 0.2) < 0.15, (total, estimate("149"))
+        assert seconds / 2 <= total <= seconds * 3, (total, seconds)
+        print(f"  idea 160 quick with no 149 session: {seconds:.1f} s (estimate {total} s), stages {session['stage_seconds']}")
+    with_temp(body)
+
+
+def test_quick_idea_62_reuses_a_56_session() -> None:
+    def body(root: Path) -> None:
+        base = base_session(root, "56")
+        out = root / "s62"
+        seconds = run_session("62", out, "--sessions-dir", str(base.parent))
+        session = check_done_session("62", out)
+        assert session["settings"]["base_session"] == base.name and list(session["stage_seconds"]) == ["reuse", "rejitter"]
+        rec = json.loads((out / "05_rejitter/rejitter.json").read_text(encoding="utf-8"))
+        assert set(rec["seeds"]) == {"1337", "7", "42"} and rec["jitters"] == [1, 2, 3, 4], rec["jitters"]
+        for seed, m in rec["seeds"].items():
+            assert 0.5 < m["classifier_vs_sah"][0] < 2.0 and m["classifier_vs_sah"][2] >= m["classifier_vs_sah"][0], (seed, m)
+        print(f"  idea 62 quick reusing 56: {seconds:.1f} s, stages {session['stage_seconds']}")
+    with_temp(body)
+
+
+def test_quick_idea_81_reuses_a_75_session() -> None:
+    def body(root: Path) -> None:
+        base = base_session(root, "75")
+        out = root / "s81"
+        seconds = run_session("81", out, "--sessions-dir", str(base.parent))
+        session = check_done_session("81", out)
+        assert session["settings"]["base_session"] == base.name and list(session["stage_seconds"]) == ["reuse", "time"]
+        score = json.loads((out / "06_time/curved_torus/scores.json").read_text(encoding="utf-8"))
+        assert score["ratio_vs_sah"] > 0 and score["ci_upper_vs_sah"] >= score["ratio_vs_sah"], score["ratio_vs_sah"]
+        # the timer's counted pass reproduces the 75 session's own costs (the stage refuses to go on otherwise)
+        assert 0.5 < score["counted_ratio_vs_sah"] < 1.5, score["counted_ratio_vs_sah"]
+        print(f"  idea 81 quick reusing 75: {seconds:.1f} s, time ratio {score['ratio_vs_sah']:.3f}, A/A {score['aa_ratio']:.3f}")
+    with_temp(body)
+
+
+def test_base_session_of_another_mesh_is_refused() -> None:
+    def body(root: Path) -> None:
+        other = root / "sessions" / "20260101-000000_75_other"
+        other.mkdir(parents=True)
+        (other / "session.json").write_text(json.dumps({"idea": "75", "status": "done", "mesh_sha256": "0" * 64,
+                                                        "mesh_name": "other", "files": []}), encoding="utf-8")
+        proc = subprocess.run(command("81", root / "s81", "--base-session", str(other)), capture_output=True, text=True, timeout=60)
+        assert proc.returncode == 2 and "another mesh" in proc.stderr, (proc.returncode, proc.stderr)
+    with_temp(body)
 
 
 def main() -> int:
