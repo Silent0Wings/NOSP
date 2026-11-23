@@ -6,6 +6,16 @@
 
 \paragraph{Ancestry.} Main line, from the root: 79 (view culled imposter buckets) $\to$ 99 (occlusion live onion cache) $\to$ this idea. Also builds on: 100 (occlusion node pruning), 121 (occlusion cell mask one mesh). \textit{(from \texttt{doc/ideas/lineage.json})}
 
+\winnerposter{id=125, title={occlusion cache with a cheap miss},
+  baseline={whole mesh,one GPU draw},
+  solution={camera pose,ball test,hit: saved list,miss: network once,keep mask,one multi-draw},
+  compare={cost per camera path},
+  views=orbit, viewnote={8 camera paths per mesh, 9 meshes},
+  input={camera pose (5 values)}, model={MLP 5-256-256-256}, modelkind=nn,
+  output={keep mask over mesh cells, then the draw list},
+  goal={rebuild the draw list only on a cache miss, cheaper than the whole mesh},
+  render=125, renderlabel={the app, one mesh, debug view: green: the picture came from the cache, orange: the network ran; magenta ghosts: parts the cache skips; balls: the cached camera positions}}
+
 \starsummary{Idea 99's live cache saved work while the camera stayed in a stored zone, but a cache miss rebuilt the mesh, which was expensive.}{Beat drawing the whole mesh on the GPU at every size tier, with cache work, inference, mask walk, upload and draw all counted.}{The camera is tested against stored balls. A hit reuses the saved draw list. A miss runs a small network once, turns its answer into a keep mask over mesh cells and writes the kept ranges into one multi-draw list on a mesh that stays on the GPU.}{On 9 meshes, worst of 3 seeds, it is faster than the whole mesh on every size tier, but a constant mask with no network is faster still, so the verdict is unearned (chart in the results).}
 
 \begin{winnercard}

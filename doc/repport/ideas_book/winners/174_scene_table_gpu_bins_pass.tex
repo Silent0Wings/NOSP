@@ -6,6 +6,16 @@
 
 \paragraph{Ancestry.} Main line, from the root: 79 (view culled imposter buckets) $\to$ 87 (gpu draw culled buckets) $\to$ 92 (gpu draw batched) $\to$ 93 (pooled gpu draw) $\to$ 95 (occlusion mesh size tiers) $\to$ 96 (occlusion size tiers all meshes) $\to$ 121 (occlusion cell mask one mesh) $\to$ \textbf{147} (one mesh table normal bins, \textbf{winner}) $\to$ this idea. Parents (it merges several lines): \textbf{147} (one mesh table normal bins, \textbf{winner}), \textbf{145} (table vs live occlusion, \textbf{winner}); the line above follows the first. Also builds on: 173 (scene table gpu bins), \textbf{168} (scene stored tables, \textbf{winner}). \textit{(from \texttt{doc/ideas/lineage.json})}
 
+\winnerposter{id=174, title={scene table, bin test in one GPU pass},
+  baseline={frustum cull per object,draw kept objects},
+  solution={camera pose,stored row per object,record upload,one GPU bin pass,indirect multi-draw},
+  compare={whole frame time per view},
+  views=walk, viewnote={walk-through mix, 10 / 40 / 160 objects of 9 meshes},
+  input={camera pose and each kept object's stored row}, model={stored table}, modelkind=table,
+  output={one indirect draw command per row entry},
+  goal={test every normal bin in one GPU pass instead of on the CPU},
+  render=174, renderlabel={the app, scene of 40 objects, debug view: magenta ghosts: the groups the table skips and the bins facing away; yellow glyph: the camera's cell and band}}
+
 \starsummary{In a scene of many objects, winner 147's normal-bin test ran on the processor for every kept object and lost. Idea 173 measured that moving it off the processor could gain about 10 \% over the stored table alone.}{Make the whole frame faster than per-object frustum culling and than drawing everything at 10, 40 and 160 objects, with the record upload and host work counted.}{Each kept object reads its stored row. One GPU compute pass then tests every bin of every listed group and writes one draw command per entry, and each object is drawn with one indirect multi-draw. Nothing is read back.}{It beats per-object frustum culling and drawing everything at every size, and the gain grows with the scene, but against winner 168's table alone it loses at 10 objects and wins only at 160, so the win is conditional (charts in the results).}
 
 \begin{winnercard}

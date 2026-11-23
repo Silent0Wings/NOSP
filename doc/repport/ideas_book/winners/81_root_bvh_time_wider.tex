@@ -6,6 +6,16 @@
 
 \paragraph{Ancestry.} Main line, from the root: \textbf{75} (root split bvh index, \textbf{winner}) $\to$ this idea. Also builds on: 77 (root bvh timing), 80 (root bvh retime), 78 (root bvh wider meshes). \textit{(from \texttt{doc/ideas/lineage.json})}
 
+\winnerposter{id=81, title={root split timed on 26 meshes},
+  baseline={default SAH tree,ray walk,timed},
+  solution={view and rays,kNN lookup (idea 75),joined tree,ray walk timed},
+  compare={median ray-walk time per view},
+  views=rays, viewnote={26 meshes, 216 held-out cap views, same rays},
+  input={view (camera pose and rays)}, model={kNN lookup (idea 75)}, modelkind=lookup,
+  output={root plane, then closest hit},
+  goal={pick the root plane that makes the walk faster in real time},
+  render=75, renderlabel={render of idea 75 (the parent): the view ray-cast through the picked root split}}
+
 \starsummary{Idea 75 showed in counted cost that a per-view root split beats the default tree, but counted cost is not time, and it had been checked on few meshes.}{On every one of 26 pre-listed meshes, on held-out directions: pooled median time of the pick / default SAH tree $<1$, with its 95 \% CI upper end $<1$, and an A/A control that agrees within 0.25 \%.}{Idea 75's lookup picks a root plane for each view, and the ray walk runs on the joined tree. This idea times that walk against the default tree on the same views and rays.}{On all 26 meshes the pick is faster than the default SAH tree in real time, with the A/A control in agreement, and by scene type it helps most on architecture and least on low-poly meshes; against plain bvh-index the gain is small (chart in the results).}
 
 \begin{winnercard}

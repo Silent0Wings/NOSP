@@ -6,6 +6,16 @@
 
 \paragraph{Ancestry.} Main line, from the root: 51 (cost model distillation) $\to$ this idea. \textit{(from \texttt{doc/ideas/lineage.json})}
 
+\winnerposter{id=56, title={classifier against SAH},
+  baseline={SAH tree,fixed root,counted cost},
+  solution={held-out view,classifier scores,best root cell,tree built below},
+  compare={counted ray cost per view},
+  views=orbit, viewnote={972 held-out cap directions of the bunny},
+  input={view (direction and distance)}, model={MLP, 40 hidden units}, modelkind=nn,
+  output={root cell for the tree},
+  goal={generalize the best root to unseen directions},
+  render=56, renderlabel={the app, bunny: the classifier's root cut and the SAH root cut, drawn as planes}}
+
 \starsummary{Idea 51's gate tested a surrogate, so nothing decided the plain classifier it reported as a control. A tree built with the usual surface-area-heuristic (SAH) rule costs a fixed amount to search, whatever the view.}{Beat the SAH tree on directions the classifier never saw: pooled cost ratio below 1 with its 95 \% CI upper end below 1, and also below the best fixed root cell, for every seed.}{A small classifier scores each candidate root cell for the view, and the best score becomes the root. The tool builds the tree below it and counts its cost on the same rays as the SAH tree.}{On unseen directions of the bunny the classifier's trees cost slightly less than SAH for all three seeds, a little better than the best fixed cell and far from the oracle; cost is counted, not timed, and idea 58 found no speed-up on the clock (chart in the results).}
 
 \begin{winnercard}

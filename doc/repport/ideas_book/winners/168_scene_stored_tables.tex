@@ -6,6 +6,16 @@
 
 \paragraph{Ancestry.} Main line, from the root: 57 (bucket table vs sah) $\to$ 73 (direction distance table) $\to$ 132 (bucket answer table) $\to$ \textbf{145} (table vs live occlusion, \textbf{winner}) $\to$ this idea. Parents (it merges several lines): \textbf{145} (table vs live occlusion, \textbf{winner}), \textbf{147} (one mesh table normal bins, \textbf{winner}), 166 (real scene harness); the line above follows the first. Also builds on: 167 (scene visibility caches). \textit{(from \texttt{doc/ideas/lineage.json})}
 
+\winnerposter{id=168, title={scene stored tables},
+  baseline={per-object frustum culling,draw the survivors},
+  solution={frustum test,object frame key,table row,merge runs,draw kept groups},
+  compare={whole frame time per walk-through frame},
+  views=walk, viewnote={walk-through mix of paths, 10 / 40 / 160 objects, 9 meshes},
+  input={camera in each object's frame (direction and distance)}, model={stored table (idea 145)}, modelkind=table,
+  output={the groups to draw for each object},
+  goal={draw only the groups each object shows to the camera},
+  render=168, renderlabel={the app, scene of 10 objects, debug view: magenta ghosts: the groups the table skips for each object; yellow glyph: the camera's cell and band}}
+
 \starsummary{Idea 145 and idea 147 stored tables were gated on one mesh. A real scene holds many objects, each seen from its own direction, and the host lookup is paid once per object.}{Per table arm, whole frame time below per-object frustum culling and below draw everything at 10, 40 and 160 objects, worst of 3 seeds, CI upper below 1.}{For each object that survives frustum culling, the camera is moved into the object's frame and its direction and distance pick a row of its mesh's table. Only the groups the row lists are drawn. The t147 arm adds idea 147's normal bins inside each kept group.}{On the walk-through mix, t145 is faster than both baselines at 10, 40 and 160 objects, while the t147 arm is slower and fails; the tables' own hides show on screen (charts in the results).}
 
 \begin{winnercard}

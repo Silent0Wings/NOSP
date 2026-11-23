@@ -6,6 +6,17 @@
 
 \paragraph{Ancestry.} Main line, from the root: 79 (view culled imposter buckets) $\to$ 100 (occlusion node pruning) $\to$ 123 (occlusion gpu driven culling) $\to$ \textbf{149} (gpu resident visibility, \textbf{winner}) $\to$ \textbf{160} (gpu visibility onion cache, \textbf{winner}) $\to$ this idea. Also builds on: \textbf{149} (gpu resident visibility, \textbf{winner}). \textit{(from \texttt{doc/ideas/lineage.json})}
 
+\winnerposter{id=165, title={configurable onion cache},
+  baseline={160's V2 setting,K=1 and 2 degrees},
+  solution={view direction,zone in K=4 ring,list or network,draw},
+  compare={whole frame time per view},
+  views=orbit, viewnote={108 held-out views per mesh walked as paths, 9 meshes},
+  input={camera view direction},
+  model={ring of 4 stored answers}, modelkind=lookup,
+  output={visible parts to draw},
+  goal={tune zone and store size on apart views to beat 160's V2},
+  render=149, renderlabel={render of idea 149 (same network), debug view: green: the picture came from the cache, orange: the network ran; dots and cone: the cache's stored eyes}}
+
 \starsummary{Idea 160's onion cache used one stored anchor and a fixed 2-degree zone. Nothing said whether other settings would do better, and the tuning must not use the test views.}{Beat winner 160's V2 setting and the whole-mesh draw on every tier (median and CI upper of the ratio below 1 against each), with the setting tuned on views kept apart from the held-out test views and frozen before test timing.}{Stored network answers sit in a ring of K anchors. A view inside an anchor's zone reuses the stored list; otherwise the network runs on the GPU and its answer is stored. The tuned setting is K = 4, a 4-degree zone, linear search, ring store.}{It is faster than 160's V2 and than the whole mesh on all three tiers (charts in the results), but the hardware record is INVALID (one load sample just over its limit) and the gain is for a slow camera.}
 
 \begin{winnercard}

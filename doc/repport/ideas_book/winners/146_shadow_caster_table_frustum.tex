@@ -6,6 +6,17 @@
 
 \paragraph{Ancestry.} Main line, from the root: 109 (shadow caster culling) $\to$ this idea. \textit{(from \texttt{doc/ideas/lineage.json})}
 
+\winnerposter{id=146, title={shadow casters from a light-pose table},
+  baseline={every group box,light frustum test,merge ranges,depth draw},
+  solution={light position,table cell lookup,light frustum test,merge ranges,depth multi-draw},
+  compare={shadow pass time per light pose},
+  views=sun, viewnote={64 held-out light directions at two distance shells, 9 meshes},
+  input={light position (field of view 30 degrees)},
+  model={stored table}, modelkind=table,
+  output={mesh groups to draw in the shadow pass},
+  goal={list only the groups that can cast a shadow},
+  render=146, renderlabel={the app, debug view: yellow-orange: the groups the light's table keeps (drawn into its shadow map), magenta ghosts: the groups it skips; inset: the shadow map}}
+
 \starsummary{A shadow pass must decide which mesh groups can cast a shadow from the light. The usual way tests every group's box against the light's frustum each frame, which costs CPU time. Idea 109's earlier table used 512 directions per shell.}{Beat both the flat light-frustum test and the box-tree light-frustum test on every size tier, with the median and the upper end of the 95 \% CI below 1, and with every decision and hand-off cost counted.}{The light's position picks a table cell (distance shell and a 16 by 16 direction grid) that lists the groups that cast a shadow. Only those boxes are tested against the light frustum, merged into ranges and drawn in one depth-only multi-draw.}{The table is about half as costly as the flat test and clearly cheaper than the box tree on all three tiers (charts in the results); both baselines are plain loops, so a tuned flat loop would cut the win.}
 
 \begin{winnercard}

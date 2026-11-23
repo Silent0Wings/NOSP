@@ -6,6 +6,16 @@
 
 \paragraph{Ancestry.} Main line, from the root: 79 (view culled imposter buckets) $\to$ 87 (gpu draw culled buckets) $\to$ 92 (gpu draw batched) $\to$ 93 (pooled gpu draw) $\to$ 95 (occlusion mesh size tiers) $\to$ 96 (occlusion size tiers all meshes) $\to$ 121 (occlusion cell mask one mesh) $\to$ this idea. Parents (it merges several lines): 121 (occlusion cell mask one mesh), \textbf{145} (table vs live occlusion, \textbf{winner}); the line above follows the first. Also builds on: 132 (bucket answer table). \textit{(from \texttt{doc/ideas/lineage.json})}
 
+\winnerposter{id=147, title={one mesh, a stored table and normal bins},
+  baseline={whole mesh,one draw call,GPU culls back faces},
+  solution={camera pose,table lookup (idea 145),bin test per group,one multi-draw},
+  compare={frame time per view},
+  views=orbit, viewnote={108 held-out far views per mesh, 9 meshes},
+  input={camera pose (direction and distance)}, model={stored table}, modelkind=table,
+  output={the triangle ranges to draw},
+  goal={skip the triangles the camera cannot see, with every cost counted},
+  render=145, renderlabel={the app, idea 145's table on its mesh (147 adds the bins), debug view: magenta ghosts: the groups the table skips; yellow glyph: the camera's cell and distance band (the table row)}}
+
 \starsummary{Drawing a large mesh sends every triangle to the GPU, including the ones that face away from the camera. Idea 121's exact CPU back-face mask was too slow once its build and upload were counted.}{Make the frame faster than drawing the whole mesh with the GPU's own back-face culling, on every size tier, with every per-frame cost counted.}{Idea 145's stored table picks the groups for the camera's region. Inside each kept group, triangles are pre-sorted into 6 normal bins, and bins that wholly face away are skipped each frame. The kept ranges go to the GPU in one multi-draw.}{Faster than the whole mesh on all three size tiers under the frame rule, more so on bigger meshes; slower once GPU and host time are added, and no better than the plain 145 table on the smallest tier (charts in the results).}
 
 \begin{winnercard}

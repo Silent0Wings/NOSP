@@ -6,6 +6,16 @@
 
 \paragraph{Ancestry.} A root idea (no parent). \textit{(from \texttt{doc/ideas/lineage.json})}
 
+\winnerposter{id=09, title={recursive node-wise predictor},
+  baseline={heuristic tree,longest axis,split at middle},
+  solution={camera features,node network,split per node,tree per level},
+  compare={counted tree cost per view},
+  views=orbit, viewnote={60 held-out bunny views per seed, 3 seeds},
+  input={camera and node features (12 + 24 values)}, model={node MLP, hidden 64}, modelkind=nn,
+  output={split axis, position, leaf flag},
+  goal={predict a tree that is cheaper to search than the heuristic one, on unseen views},
+  render=09, renderlabel={the app, bunny: the predicted tree drawn as boxes, level by level}}
+
 \starsummary{Splitting the scene for a camera view was done by a simple rule: split the longest axis at its middle. That rule builds a tree that costs more to search than it needs to.}{Build a tree that costs less to search than the simple rule's tree, on views held out from training, for every seed, with the traversal cost counted.}{One small shared network reads the camera features and the features of one node. It predicts the split axis, the split position and a leaf flag. The same step runs once per tree level, unrolled to four levels so the exported graph has a fixed shape.}{The model's trees cost less than the heuristic's on every seed, in the full run and in the confirmation (charts in the results); the baseline is weak, since a plain SAH tree is about 3 \% better, and the depth-4 latency budget was not met (reported only).}
 
 \begin{winnercard}

@@ -1,0 +1,153 @@
+% Winner poster (owner, 2026-11-22, item 251): one figure per winning idea in the style of the owner's sketch:
+% baseline pipeline and our pipeline flowing into "compare"; the views around the object with a legend; the model box
+% (input -> network / table / lookup -> output, with its goal); and a real render from the app.
+%
+% \winnerposter{
+%   id=147, title={One mesh, a stored table, normal bins},
+%   baseline={whole mesh,one draw call,GPU culls back faces},       % the baseline's steps (comma list, no commas inside)
+%   solution={camera pose,table lookup,bin test,one multi-draw},      % our steps
+%   compare={frame time per view},                                   % what is compared
+%   views=orbit,                                                      % orbit | sun | walk | lights | rays
+%   viewnote={108 held-out far views per mesh},
+%   input={camera pose (direction and distance)},
+%   model={stored table},                                             % e.g. NN (MLP 23-24-16-1), stored table, kNN lookup
+%   modelkind=table,                                                  % nn | table | lookup | count
+%   output={triangle ranges to draw},
+%   goal={skip the triangles the camera cannot see},
+%   render=147, renderlabel={app, debug view: magenta = skipped groups}
+% }
+\pgfkeys{/nospposter/.is family, /nospposter,
+  id/.store in=\npId, title/.store in=\npTitle,
+  baseline/.store in=\npBase, solution/.store in=\npOurs, compare/.store in=\npCompare,
+  views/.store in=\npViews, viewnote/.store in=\npViewNote,
+  input/.store in=\npIn, model/.store in=\npModel, modelkind/.store in=\npKind, output/.store in=\npOut,
+  goal/.store in=\npGoal, render/.store in=\npRender, renderlabel/.store in=\npRenderLabel,
+  views=orbit, modelkind=nn, viewnote={}, renderlabel={real render from the app}, compare={cost per view},
+}
+\tikzset{
+  np/box/.style={draw, thick, rounded corners=1pt, inner sep=3pt, font=\footnotesize, align=center, fill=white},
+  np/step/.style={np/box, minimum height=6mm, text width=1.55cm},
+  np/frame/.style={draw, very thick, rounded corners=2pt},
+  np/tag/.style={draw, very thick, fill=white, font=\small\bfseries, inner sep=3pt},
+  np/arrow/.style={-{Stealth[length=2.2mm]}, thick},
+  np/dot/.style={circle, minimum size=3.2mm, inner sep=0pt, draw=black, thick},
+}
+
+% A chain of step boxes from a comma list, placed right of (#2); names #3-1, #3-2, ...; \npLast holds the last name.
+\newcommand{\npChain}[3]{%
+  \def\npPrev{#2}\def\npCount{0}%
+  \foreach \s [count=\i] in {#1} {%
+    \node[np/step, right=3mm of \npPrev] (#3-\i) {\s};
+    \draw[np/arrow] (\npPrev.east) -- (#3-\i.west);
+    \xdef\npPrev{#3-\i}\xdef\npCount{\i}%
+  }%
+  \xdef\npLast{#3-\npCount}%
+}
+
+% The views panel: an object in the middle and where the cameras (or the sun, or the walk) are.
+\newcommand{\npViewsPanel}[1]{%
+  \begin{scope}[shift={(0,0)}]
+    \fill[gray!45] (-0.45,-0.45) rectangle (0.45,0.45);
+    \fill[gray!25] (-0.45,0.45) -- (-0.2,0.7) -- (0.7,0.7) -- (0.45,0.45) -- cycle;
+    \fill[gray!65] (0.45,-0.45) -- (0.7,-0.2) -- (0.7,0.7) -- (0.45,0.45) -- cycle;
+    \edef\vk{#1}\def\vorbit{orbit}\def\vsun{sun}\def\vwalk{walk}\def\vlights{lights}\def\vrays{rays}%
+    \ifx\vk\vsun
+      \draw[nospGpu, thick] (0,0) circle (1.55);
+      \foreach \a in {20,60,...,340} \draw[nospGpu!70, -{Stealth}] (\a:1.5) -- (\a:1.0);
+      \node[circle, fill=nospGpu, minimum size=4mm] at (40:1.55) {};
+    \else\ifx\vk\vwalk
+      \foreach \x/\y in {-1.6/-1.2,-1.1/1.3,1.4/-1.3,1.6/1.1,-1.7/0.2,1.7/0.0} \fill[gray!35] (\x-0.18,\y-0.18) rectangle (\x+0.18,\y+0.18);
+      \draw[nospData, thick, dashed, -{Stealth}] plot[smooth] coordinates {(-1.9,-0.7) (-0.9,-1.0) (0.2,-1.2) (1.1,-0.6) (1.3,0.6) (0.4,1.2) (-0.8,1.0)};
+      \foreach \p in {(-0.9,-1.0),(1.1,-0.6),(0.4,1.2)} \node[nospFail, font=\bfseries] at \p {$\times$};
+    \else\ifx\vk\vlights
+      \draw[step=0.35, gray!40] (-1.6,-1.2) grid (1.6,1.2);
+      \foreach \x/\y in {-1.0/0.6,0.3/0.2,1.1/-0.6,-0.4/-0.7,0.9/0.8,-1.3/-0.2} \node[circle, fill=nospGpu!80, minimum size=2mm, inner sep=0] at (\x,\y) {};
+    \else\ifx\vk\vrays
+      \foreach \y in {-0.9,-0.6,...,0.95} \draw[nospData!70, -{Stealth}] (-1.9,\y) -- (1.4,\y*0.4);
+      \node[nospFail, font=\bfseries] at (-1.9,0) {$\times$};
+    \else
+      \draw[thick] (0,0) circle (1.55);
+      \draw[nospFail!80] (0,0.75) ellipse (1.35 and 0.35);
+      \draw[black!70] (0,0) ellipse (1.55 and 0.4);
+      \draw[nospWin!80] (0,-0.75) ellipse (1.35 and 0.35);
+      \draw[nospData!70] (0,-1.55) -- (0,1.55);
+      \foreach \a in {0,60,...,300} \node[nospFail, font=\bfseries] at ({1.35*cos(\a)},{0.75+0.35*sin(\a)}) {$\times$};
+      \foreach \a in {30,90,...,330} \node[nospFail, font=\bfseries] at ({1.55*cos(\a)},{0.4*sin(\a)}) {$\times$};
+    \fi\fi\fi\fi
+  \end{scope}
+}
+
+\newcommand{\npLegend}[1]{%
+  \edef\vk{#1}\def\vsun{sun}\def\vwalk{walk}\def\vlights{lights}\def\vrays{rays}%
+  \ifx\vk\vsun
+    \npLegendRow{\tikz\node[circle, fill=nospGpu, minimum size=3mm]{};}{the sun (light direction)}%
+    \npLegendRow{\tikz\fill[gray!45] (0,0) rectangle (0.3,0.3);}{objects (casters)}%
+  \else\ifx\vk\vwalk
+    \npLegendRow{\tikz\node[nospFail, font=\bfseries]{$\times$};}{camera on the walk}%
+    \npLegendRow{\tikz\draw[nospData, thick, dashed] (0,0)--(0.4,0);}{recorded path}%
+    \npLegendRow{\tikz\fill[gray!45] (0,0) rectangle (0.3,0.3);}{objects of the scene}%
+  \else\ifx\vk\vlights
+    \npLegendRow{\tikz\draw[gray!60] (0,0) grid[step=0.15] (0.3,0.3);}{screen tiles}%
+    \npLegendRow{\tikz\node[circle, fill=nospGpu!80, minimum size=2mm, inner sep=0]{};}{point lights}%
+  \else\ifx\vk\vrays
+    \npLegendRow{\tikz\node[nospFail, font=\bfseries]{$\times$};}{camera view point}%
+    \npLegendRow{\tikz\draw[nospData, -{Stealth}] (0,0)--(0.4,0);}{rays of the view}%
+    \npLegendRow{\tikz\fill[gray!45] (0,0) rectangle (0.3,0.3);}{3D object}%
+  \else
+    \npLegendRow{\tikz\node[nospFail, font=\bfseries]{$\times$};}{camera view point}%
+    \npLegendRow{\tikz\draw[thick] (0,0) circle (0.15);}{camera orbit}%
+    \npLegendRow{\tikz\fill[gray!45] (0,0) rectangle (0.3,0.3);}{3D object}%
+  \fi\fi\fi\fi
+}
+\newcommand{\npLegendRow}[2]{\makebox[7mm][c]{#1}~#2\\}
+
+\newcommand{\winnerposter}[1]{%
+  \pgfkeys{/nospposter, #1}%
+  \def\npFill{nospCpu!12}%
+  \ifnum\pdfstrcmp{\npKind}{nn}=0 \def\npFill{nospModel!15}\fi
+  \ifnum\pdfstrcmp{\npKind}{table}=0 \def\npFill{nospData!12}\fi
+  \begin{figure}[H]\centering
+  \resizebox{\linewidth}{!}{%
+  \begin{tikzpicture}[node distance=4mm]
+    % 1. Baseline pipeline (top left)
+    \node[np/tag] (btag) at (0,0) {baseline};
+    \node[np/step, below right=3mm and -2mm of btag.south west, anchor=north west] (b0) {3D input};
+    \expandafter\npChain\expandafter{\npBase}{b0}{bs}
+    \node[np/frame, fit=(b0)(\npLast)(btag), inner sep=4pt] (bframe) {};
+    % 2. Our pipeline (below it)
+    \node[np/tag, anchor=north west] (otag) at ($(bframe.south west)+(0.15,-0.55)$) {our solution: idea \npId};
+    \node[np/step, below right=3mm and -2mm of otag.south west, anchor=north west] (o0) {3D input};
+    \expandafter\npChain\expandafter{\npOurs}{o0}{os}
+    \node[np/frame, fit=(o0)(\npLast)(otag), inner sep=4pt] (oframe) {};
+    % compare: right of the wider frame, between the two
+    \path let \p1=(bframe.east), \p2=(oframe.east) in coordinate (knee) at ({max(\x1,\x2)+9mm}, {(\y1+\y2)/2});
+    \node[np/dot, fill=nospWin] (bdot) at (bframe.east) {};
+    \node[np/dot, fill=nospWin] (odot) at (oframe.east) {};
+    \node[np/box, very thick, anchor=west, text width=2.1cm, font=\small] (cmp) at ($(knee)+(6mm,0)$) {compare\\[-1pt]{\scriptsize\npCompare}};
+    \node[np/dot, fill=nospData] (cdot) at (cmp.west) {};
+    \draw[thick] (bdot.east) -| (knee) -- (cdot.west);
+    \draw[thick] (odot.east) -| (knee);
+    % 3. Views panel with legend (top right)
+    \begin{scope}[shift={($(cmp.east)+(2.9,0.15)$)}, scale=1.0, transform shape]
+      \npViewsPanel{\npViews}
+      \node[font=\scriptsize, text width=3.8cm, align=center] at (0,-2.0) {\npViewNote};
+      \node[draw, thick, font=\scriptsize, align=left, anchor=west] at (2.0,0.1) {\textbf{\underline{legend}}\\[2pt]\npLegend{\npViews}};
+    \end{scope}
+    % 4. Model box (bottom left)
+    \node[np/tag, anchor=north west] (mtag) at ($(oframe.south west)+(0.15,-1.25)$) {the model};
+    \node[np/box, below right=3mm and 32mm of mtag.south west, anchor=north west, text width=4.6cm] (min) {input: \npIn};
+    \node[np/box, below=5mm of min, very thick, minimum width=2.4cm, minimum height=9mm, font=\small\bfseries, fill=\npFill] (mnet) {\npModel};
+    \node[np/box, below=5mm of mnet, text width=4.6cm] (mout) {output: \npOut};
+    \draw[np/arrow, line width=1.2pt] (min) -- (mnet); \draw[np/arrow, line width=1.2pt] (mnet) -- (mout);
+    \node[np/box, draw=nospFail, text=nospFail, text width=2.6cm, font=\scriptsize, align=left, left=7mm of mnet] (mgoal) {goal:\\\npGoal};
+    \draw[nospFail, thick] (mgoal) -- (mnet);
+    \node[np/frame, fit=(mtag)(min)(mout)(mgoal), inner sep=4pt] (mframe) {};
+    % 5. Real render (bottom right)
+    \node[np/tag, anchor=north west] (rtag) at ($(mframe.north east)+(0.8,0)$) {real example};
+    \node[anchor=north west, inner sep=0] (img) at ($(rtag.south west)+(0,-0.15)$)
+      {\includegraphics[height=5.2cm]{doc/repport/ideas_book/assets/renders/\npRender.jpg}};
+    \node[font=\scriptsize, below=1mm of img.south, text width=8cm, align=center] {\npRenderLabel};
+  \end{tikzpicture}}
+  \caption{Idea \npId\ at a glance: \npTitle.}
+  \end{figure}%
+}

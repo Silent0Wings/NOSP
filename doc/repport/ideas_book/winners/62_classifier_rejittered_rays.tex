@@ -6,6 +6,16 @@
 
 \paragraph{Ancestry.} Main line, from the root: 51 (cost model distillation) $\to$ \textbf{56} (classifier vs sah, \textbf{winner}) $\to$ this idea. \textit{(from \texttt{doc/ideas/lineage.json})}
 
+\winnerposter{id=62, title={classifier on re-jittered rays},
+  baseline={SAH tree,best constant cell,counted on new rays},
+  solution={idea 56 picks,tree per pick,four new ray sets,pooled counted cost},
+  compare={counted ray cost per view on new rays},
+  views=rays, viewnote={972 gate views, jitter seeds 1 to 4},
+  input={view and new jittered rays}, model={idea 56 MLP (not retrained)}, modelkind=nn,
+  output={root cell for the tree},
+  goal={keep the margin on rays no label saw},
+  render=56, renderlabel={render of idea 56 (the parent): the classifier's root cut and the SAH cut}}
+
 \starsummary{Idea 56's classifier won on the ray grid its labels were computed on, so its small margin could have been a leak of those labels.}{Keep the margin on new rays: for every seed, classifier / SAH cost $<1$ with CI upper end $<1$, and classifier / best constant cell CI upper end $<1$, with nothing retrained.}{Idea 56's recorded models are read and must reproduce its picks. Each pick is turned into a tree and counted on four new ray sets (jitter seeds 1 to 4), beside the SAH tree and the best constant tree.}{On four new ray sets the classifier's trees still cost slightly less than SAH for all three seeds, the same margin as on idea 56's own rays; for seed 42 the fixed-cell criterion holds only narrowly, and cost is counted, not timed (chart in the results).}
 
 \begin{winnercard}
