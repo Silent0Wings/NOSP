@@ -1,0 +1,229 @@
+"""Session runner of the interactive mode (tools/sessions/train_session.py): layout, session.json, progress, cancel.
+
+Quick runs on assets/models/curved_torus.obj.txt (768 triangles) for idea 09 and idea 75; they train on the GPU (small, allowed).
+Every run has a hard deadline and a stall check (no change of progress.json / log.txt for STALL_SECONDS ends it as a failure).
+
+    timeout 600 tools/training/.venv/Scripts/python.exe -I tests/test_sessions.py
+    (also collected by pytest: the test_* functions below)
+
+Exit 0 when every check passes, 1 otherwise.
+"""
+from __future__ import annotations
+
+import json
+import os
+import shutil
+import signal
+import subprocess
+import sys
+import tempfile
+import time
+from pathlib import Path
+from typing import Callable, Dict, List, Optional
+
+REPO = Path(__file__).resolve().parents[1]
+RUNNER = REPO / "tools" / "sessions" / "train_session.py"
+MESH = REPO / "assets" / "models" / "curved_torus.obj.txt"
+PY = sys.executable
+DEADLINE_SECONDS = 540   # per run, under the 600 s of the whole test
+STALL_SECONDS = 180      # nothing written to progress.json or log.txt for this long = stuck
+
+SESSION_FIELDS = ("idea", "mesh_source", "mesh_sha256", "triangles", "settings", "device", "started", "ended",
+                  "stage_seconds", "status", "files")
+PROGRESS_FIELDS = ("stage", "index", "count", "percent", "last_line")
+EXPECTED_FILES = {
+    "09": ["02_hier-datagen/trees.hier", "04_train/seed1337/model.onnx", "05_eval/rows.json"],
+    "75": ["02_measure/curved_torus/x75_costs.bin", "02_measure/curved_torus/x75_plain.csv",
+           "02_measure/curved_torus/poses.csv", "02_measure/curved_torus/costs.npz",
+           "03_picks/curved_torus/picks.npz"],
+}
+
+
+def command(idea: str, out: Path) -> List[str]:
+    return [PY, "-I", str(RUNNER), "--idea", idea, "--mesh", str(MESH), "--out", str(out), "--quick"]
+
+
+def newest_write(out: Path) -> float:
+    times = [time.time() - 1e9]
+    for name in ("progress.json", "log.txt", "session.json"):
+        p = out / name
+        if p.is_file():
+            times.append(p.stat().st_mtime)
+    return max(times)
+
+
+def read_json(path: Path) -> Optional[dict]:
+    try:
+        return json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return None
+
+
+def watch(proc: subprocess.Popen, out: Path, on_poll: Optional[Callable[[], None]] = None) -> int:
+    """Wait for the runner under the deadline and the stall check; returns its exit code."""
+    start = time.time()
+    while proc.poll() is None:
+        now = time.time()
+        if now - start > DEADLINE_SECONDS:
+            kill_tree(proc)
+            raise AssertionError(f"deadline: {out.name} still running after {DEADLINE_SECONDS} s")
+        if now - max(newest_write(out), start) > STALL_SECONDS:
+            kill_tree(proc)
+            raise AssertionError(f"stall: {out.name} wrote nothing for {STALL_SECONDS} s")
+        if on_poll:
+            on_poll()
+        time.sleep(0.1)
+    return proc.returncode
+
+
+def kill_tree(proc: subprocess.Popen) -> None:
+    if proc.poll() is None:
+        subprocess.run(["taskkill", "/T", "/F", "/PID", str(proc.pid)], capture_output=True)
+
+
+def run_session(idea: str, out: Path) -> float:
+    t0 = time.time()
+    proc = subprocess.Popen(command(idea, out), stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+    code = watch(proc, out)
+    seconds = time.time() - t0
+    assert code == 0, f"idea {idea}: exit {code}\n" + ((proc.stdout.read() if proc.stdout else "") or "")[-2000:]
+    return seconds
+
+
+def check_done_session(idea: str, out: Path) -> Dict:
+    session = read_json(out / "session.json")
+    assert session is not None, "session.json missing or unreadable"
+    for field in SESSION_FIELDS:
+        assert field in session, f"session.json has no '{field}'"
+    assert session["idea"] == idea
+    assert session["status"] == "done", session["status"] + f" ({session.get('error')})"
+    assert session["triangles"] == 768, session["triangles"]
+    assert Path(session["mesh_source"]).samefile(MESH)
+    assert len(session["mesh_sha256"]) == 64
+    assert session["device"]["device"] == "cuda" and session["device"]["cpu_fallback"] is False, session["device"]
+    assert session["started"] and session["ended"]
+    assert session["stage_seconds"] and all(v >= 0 for v in session["stage_seconds"].values())
+    assert set(session["stage_seconds"]) == set(session["stages"]), "a stage has no recorded seconds"
+    assert (out / "mesh.obj").is_file() and (out / "mesh.obj").read_bytes() == MESH.read_bytes(), "mesh.obj is not a copy"
+    assert (out / "log.txt").stat().st_size > 0
+    progress = read_json(out / "progress.json")
+    assert progress is not None
+    for field in PROGRESS_FIELDS:
+        assert field in progress, f"progress.json has no '{field}'"
+    assert progress["percent"] == 100.0 and progress["index"] == progress["count"] == len(session["stages"])
+    for rel in EXPECTED_FILES[idea]:
+        assert (out / rel).is_file() and (out / rel).stat().st_size > 0, f"missing output {rel}"
+        assert rel in session["files"], f"{rel} is not listed in session.json files"
+    return session
+
+
+def with_temp(fn: Callable[[Path], None]) -> None:
+    root = Path(tempfile.mkdtemp(prefix="nosp_sessions_"))
+    try:
+        fn(root)
+    finally:
+        shutil.rmtree(root, ignore_errors=True)
+
+
+# -- tests ----------------------------------------------------------------------------------------------
+
+def test_quick_idea_09() -> None:
+    def body(root: Path) -> None:
+        out = root / "s09"
+        seconds = run_session("09", out)
+        session = check_done_session("09", out)
+        print(f"  idea 09 quick: {seconds:.1f} s on {session['device']['device_name']}, stages {session['stage_seconds']}")
+    with_temp(body)
+
+
+def test_quick_idea_75() -> None:
+    def body(root: Path) -> None:
+        out = root / "s75"
+        seconds = run_session("75", out)
+        session = check_done_session("75", out)
+        print(f"  idea 75 quick: {seconds:.1f} s on {session['device']['device_name']}, stages {session['stage_seconds']}")
+    with_temp(body)
+
+
+def test_progress_updates_between_stages() -> None:
+    """progress.json moves forward while the run is going: the stage index never goes down and reaches the stage count."""
+    def body(root: Path) -> None:
+        out = root / "s09p"
+        proc = subprocess.Popen(command("09", out), stdout=subprocess.DEVNULL, stderr=subprocess.STDOUT)
+        seen: List[int] = []
+
+        def poll() -> None:
+            p = read_json(out / "progress.json")
+            if p and (not seen or seen[-1] != p["index"]):
+                seen.append(int(p["index"]))
+
+        assert watch(proc, out, poll) == 0
+        poll()
+        assert seen == sorted(seen), f"stage index went backwards: {seen}"
+        assert len(set(seen)) >= 3, f"progress.json showed too few stages: {seen}"
+        print(f"  progress stage indexes seen: {seen}")
+    with_temp(body)
+
+
+def test_cancel_after_first_stage() -> None:
+    """Start, wait for the first stage to finish, send CTRL_BREAK: status cancelled, no tool left running."""
+    def body(root: Path) -> None:
+        out = root / "s09c"
+        flags = subprocess.CREATE_NEW_PROCESS_GROUP if os.name == "nt" else 0
+        proc = subprocess.Popen(command("09", out), stdout=subprocess.DEVNULL, stderr=subprocess.STDOUT, creationflags=flags)
+        sent = {"at": 0.0}
+
+        def poll() -> None:
+            if sent["at"]:
+                return
+            p = read_json(out / "progress.json")
+            if p and int(p["index"]) >= 1 and p["status"] == "running":
+                sent["at"] = time.time()
+                if os.name == "nt":
+                    proc.send_signal(signal.CTRL_BREAK_EVENT)
+                else:
+                    proc.send_signal(signal.SIGTERM)
+
+        code = watch(proc, out, poll)
+        assert sent["at"], "the run ended before the first stage finished: nothing was cancelled"
+        session = read_json(out / "session.json")
+        assert session is not None and session["status"] == "cancelled", session and session["status"]
+        assert code == 3, f"exit code {code}, expected 3 (cancelled)"
+        assert session["ended"]
+        progress = read_json(out / "progress.json")
+        assert progress and progress["status"] == "cancelled"
+        time.sleep(1.0)
+        size = (out / "log.txt").stat().st_size
+        time.sleep(1.5)
+        assert (out / "log.txt").stat().st_size == size, "a tool is still writing to log.txt after the cancel"
+        print(f"  cancelled {sent['at'] and time.time() - sent['at']:.1f} s ago: status cancelled, exit {code}")
+    with_temp(body)
+
+
+def test_mesh_missing_is_refused() -> None:
+    proc = subprocess.run([PY, "-I", str(RUNNER), "--idea", "09", "--mesh", str(REPO / "no_such_mesh.obj")],
+                          capture_output=True, text=True, timeout=60)
+    assert proc.returncode == 2, proc.returncode
+
+
+def main() -> int:
+    tests = [(n, f) for n, f in sorted(globals().items()) if n.startswith("test_") and callable(f)]
+    failed = 0
+    t_all = time.time()
+    for name, fn in tests:
+        t0 = time.time()
+        try:
+            fn()
+            print(f"PASS {name} ({time.time() - t0:.1f} s)")
+        except AssertionError as exc:
+            failed += 1
+            print(f"FAIL {name} ({time.time() - t0:.1f} s): {exc}")
+        except Exception as exc:  # noqa: BLE001
+            failed += 1
+            print(f"ERROR {name}: {type(exc).__name__}: {exc}")
+    print(f"{len(tests) - failed}/{len(tests)} passed in {time.time() - t_all:.1f} s")
+    return 1 if failed else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
