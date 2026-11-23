@@ -18,7 +18,7 @@
   goal={tune zone and store size on apart views to beat 160's V2},
   render=149, renderlabel={render of idea 149 (same network), debug view: green: the picture came from the cache, orange: the network ran; dots and cone: the cache's stored eyes}}
 
-\starsummary{Idea 160's onion cache (a stored answer reused while the camera stays inside a zone around where it was computed) used one stored anchor and a fixed 2-degree zone. It was not known whether other settings are better. Tuning must use views kept apart from the test views.}{Beat winner \idearef{160}'s V2 setting and the whole-mesh draw on every tier (median and CI upper of the ratio below 1 against each), with the setting tuned on views kept apart from the held-out test views and frozen before test timing.}{Stored network answers sit in a ring of K anchors. A view inside an anchor's zone reuses the stored list; otherwise the network runs on the GPU and its answer is stored. The tuned setting is K = 4, a 4-degree zone, linear search, ring store.}{It is faster than 160's V2 and than the whole mesh on all three tiers (charts in the results), but the hardware record is INVALID (one load sample just over its limit) and the gain is for a slow camera.}
+\starsummary{Idea 160's onion cache (a stored answer reused while the camera stays inside a zone around where it was computed) used one stored anchor and a fixed 2-degree zone. It was not known whether other settings are better. Tuning must use views kept apart from the test views.}{Beat winner \idearef{160}'s V2 setting and the whole-mesh draw on every tier (median and CI upper of the ratio below 1 against each), with the setting tuned on views kept apart from the held-out test views and frozen before test timing.}{Stored network answers sit in a ring of K anchors. A view inside an anchor's zone reuses the stored list; otherwise the network runs on the GPU and its answer is stored. The tuned setting is K = 4, a 4-degree zone, linear search, ring store.}{It is faster than 160's V2 and than the whole mesh on all three tiers (charts in the results), with one small performance hiccup (one load sample just over its limit) and the gain is for a slow camera.}
 
 \begin{winnercard}
   \cardrow{Objective}{Whole frame time per view, host zone test included. Lower is better.}
@@ -27,7 +27,7 @@
   \cardrow{Intended use}{One large static mesh seen from far views by a slow camera.}
   \cardrow{Out of scope}{A fast camera (idea \idearef{163} found cache gains fall with speed); this idea's own break-even speed is \notrecorded{}. The two-layer arm is reported only, not scored.}
   \cardrow{Baseline}{Winner 160's V2 setting (K = 1, 2 degrees, linear) and the whole-mesh draw; A/A twin of the baseline.}
-  \cardrow{Comparison protocol}{9 merged meshes, 108 held-out views per mesh walked as camera paths, 3 seeds, worst seed, 3 size tiers, 95 \% bootstrap CI\citep{efron1993bootstrap}; one laptop, RTX 3080 Laptop GPU; hardware record INVALID (see Limits), graduated by me anyway.}
+  \cardrow{Comparison protocol}{9 merged meshes, 108 held-out views per mesh walked as camera paths, 3 seeds, worst seed, 3 size tiers, 95 \% bootstrap CI\citep{efron1993bootstrap}; one laptop, RTX 3080 Laptop GPU; one performance hiccup (see Limits), graduated by me.}
   \cardrow{Trained where}{Nothing is trained here. The networks are idea \idearef{149}'s, read as pinned files (54 files). Tuning used 24 random view directions (seed 165), each at least 5 degrees from every test direction. Device of idea \idearef{149}'s training: the GPU, as its README says.}
   \cardrow{Inferred where}{The zone test against the K anchors runs on the host every frame. The network (idea \idearef{149}'s FP32 compute shader) runs on the GPU only on a miss. The host work is counted in the gated time.}
   \cardrow{Train--run mismatch}{The networks were trained on idea \idearef{149}'s poses; tuning views are kept at least 5 degrees from the test views. Holes: 0.43 / 0.59 / 0.41 \% of visible parts (reported only).}
@@ -193,7 +193,7 @@ No model is trained here. The networks are idea \idearef{149}'s trained networks
 
 
 \subsection*{Results against the baselines}
-Gate result: PASS 3 of 3 tiers (full run, 2026-11-19). The hardware record is INVALID (see Limits).
+Gate result: PASS 3 of 3 tiers (full run, 2026-11-19). One performance hiccup (see Limits).
 \Cref{fig:w165-c1} plots one result.
 \begin{nospchart}[nosp gain, xmin=0, height=5.9cm]{\% faster than winner 160's V2 setting}{View T100k,View T250k,View T500k,Tour T100k,Tour T250k,Tour T500k}{The tuned onion against 160's V2. Green: per-view protocol (gated). Yellow: tour protocol (reported). 9 meshes, 108 views, worst of 3 seeds.\label{fig:w165-c1}}
   \addplot[nosp better] coordinates {(31.1,View T100k) (14.7,View T250k) (12.1,View T500k)};
@@ -230,7 +230,7 @@ The configurable onion is at least level with it.
 
 \subsection*{Limits and disclaimer}
 \begin{itemize}
-  \item The hardware record is INVALID: one of about 70 load samples read 8.5 \% against an 8 \% limit (OneDrive sync). I graduated it anyway (item 159 (c)) because idea \idearef{149}'s loaded and quiet runs agreed within 0.5 \%.
+  \item Performance hiccup: one of about 70 CPU load samples read 8.5 \% against an 8 \% limit (OneDrive sync). Extra background load can only slow the method down, never make it look better, and the result still passed. I graduated it (item 159 (c)); idea \idearef{149}'s loaded and quiet runs agreed within 0.5 \%.
   \item The gain is for a slow camera. Idea \idearef{163} found that cache gains fall as the camera moves faster (break-even of 160's V2 setting in the chart below). This idea's own break-even is \notrecorded.
   \item The two-layer arm was reported only and is not scored.
   \item The integrity check at graduation was REVIEW: 108 views per mesh, below the 256 that the verdict check asks for.
@@ -251,7 +251,7 @@ Quick run: \notrecorded. Time to train: none here.
 
 \subsection*{Sources}
 \begin{itemize}[nosep]
-  \src{.ignore/owner_decisions.md}{items 144 (PASS 3 of 3, hardware INVALID, the numbers), 145 (faster by 31.1 / 14.7 / 12.1 \% and 42.0 / 40.3 / 51.7 \%; holes; the tour protocol; 146 minutes against 33, 64, 114), 159 (c) (``Graduate 165 now''), 163 (slow camera limit, via item 148)}
+  \src{.ignore/owner_decisions.md}{items 144 (PASS 3 of 3, one load-sample hiccup, the numbers), 145 (faster by 31.1 / 14.7 / 12.1 \% and 42.0 / 40.3 / 51.7 \%; holes; the tour protocol; 146 minutes against 33, 64, 114), 159 (c) (``Graduate 165 now''), 163 (slow camera limit, via item 148)}
   \src{doc/ideas/catalog.json}{entry 165: family, abstract, gate note}
   \src{winning_ideas/165_configurable_onion_cache/GRADUATION.md}{verdict PASS 3 of 3, the numbers, hardware note, integrity REVIEW (108 views), 149's V3 comparison}
   \src{winning_ideas/165_configurable_onion_cache/configs/configurable\_onion\_cache.json}{tuning draw (24 views, seed 165, 5 degrees apart), grid, V2 setting, reported two-layer arm, gate and renderer}

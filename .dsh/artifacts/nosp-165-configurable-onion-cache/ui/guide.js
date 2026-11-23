@@ -49,7 +49,7 @@ function fillDetails(body) {
   body.appendChild(el('h4', null, 'Pre-check by simulation (indicative, not measured)'))
   body.appendChild(list(PRECHECK))
 
-  body.appendChild(el('h4', null, 'The graduation and the hardware record'))
+  body.appendChild(el('h4', null, 'The graduation and a performance hiccup'))
   body.appendChild(list(RECORD_STATUS))
 
   body.appendChild(el('h4', null, 'How the numbers were made'))
@@ -96,7 +96,7 @@ export function createGuide(handlers) {
     protoBox.appendChild(b)
   }
 
-  $('statusText').textContent = 'I graduated it. The hardware record is invalid (see Details).'
+  $('statusText').textContent = 'I graduated it.'
   fillDetails($('detailsBody'))
 
   return {

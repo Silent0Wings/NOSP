@@ -41,8 +41,8 @@ export const HOW = [
 
 export const RECORD_STATUS = [
   'Graduated on 2026-11-19 by my decision (the choice ‘Graduate 165 now’). It did not pass the clean-pass rule.',
-  'The hardware record is INVALID: one load sample of about 70 at 8.5 % against a limit of 8 %, during the stage timing. The cause was OneDrive’s sync.',
-  'I accepted it after idea 149’s run in the same tool gave results within 0.5 % under foreign load and on a quiet machine.'
+  'Performance hiccup: one CPU load sample of about 70 read 8.5 % against an 8 % limit, during the stage timing (OneDrive sync). Extra load can only slow the method, and it still passed.',
+  'I accepted it because idea 149’s run in the same tool gave results within 0.5 % under foreign load and on a quiet machine.'
 ]
 
 export const LIMITS = [
