@@ -2,18 +2,36 @@
 
 \subsection*{Mechanism}
 Pairs idea \idearef{26}'s cached path trees with a per-view selector. A swap happens only when the expected saving is larger than the swap's measured load cost. Both would be compared on the same paths, with trace and swap costs charged.
-\Cref{fig:o53-1} shows the mechanism at run time.
+\Cref{fig:o53-1} shows the parts, where each runs and what passes between them.
 \begin{figure}[H]\centering
-\begin{tikzpicture}[node distance=4mm and 5mm]
-  \node[nosp/data, text width=2.7cm] (n0) {camera path};
-  \node[nosp/model, text width=2.7cm, right=of n0] (n1) {selector scores cached trees};
-  \node[nosp/gate, text width=2.7cm, right=of n1] (n2) {saving $>$ load cost?};
-  \node[nosp/box, text width=2.7cm, right=of n2] (n3) {swap or keep tree};
-  \draw[nosp/arrow] (n0) -- (n1);
-  \draw[nosp/arrow] (n1) -- (n2);
-  \draw[nosp/arrow] (n2) -- (n3);
+\begin{tikzpicture}[node distance=7mm and 15mm]
+  \node[nosp/data, text width=2.6cm] (n0) {camera path};
+  \node[nosp/model, text width=2.6cm, right=of n0] (n1) {selector scores cached trees};
+  \node[nosp/gate, text width=2.6cm, right=of n1] (n2) {saving $>$ load cost?};
+  \node[nosp/box, text width=2.6cm, right=of n2] (n3) {swap or keep tree};
+  \node[nosp/model, text width=2.6cm, above=of n1] (t0) {cached path trees of idea \idearef{26} (built once)};
+  \draw[nosp/arrow] (n0) -- node[above, font=\scriptsize] {path} (n1);
+  \draw[nosp/arrow] (n1) -- node[above, font=\scriptsize] {scores} (n2);
+  \draw[nosp/arrow] (n2) -- node[above, font=\scriptsize] {decision} (n3);
+  \draw[nosp/arrow] (t0) -- (n1);
+  \begin{scope}[on background layer]
+    \node[draw=nospCpu, dashed, rounded corners, fit=(n1)(n2)(n3), inner sep=6pt, label={[font=\scriptsize, text=nospCpu]north:CPU, at run time (never built)}] {};
+  \end{scope}
 \end{tikzpicture}
-\caption{Mechanism of \texttt{53\_path\_segment\_swap\_with\_selector} at run time (schematic).}\label{fig:o53-1}
+\caption{53 architecture, as designed: idea \idearef{26}'s cached trees are built once; the selector decides per view whether a swap pays.\label{fig:o53-1}}
+\end{figure}
+
+\Cref{fig:o53-st} shows the states of the tree on a path.
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=4.6cm, auto]
+  \node[nosp/state start, text width=2.4cm] (a) {tree X in use};
+  \node[nosp/state, text width=2.4cm, right=of a] (b) {tree Y swapped in};
+  \draw[nosp/trans] (a) to[bend left=25] node {saving $>$ load cost} (b);
+  \draw[nosp/trans] (b) to[bend left=25] node {saving $>$ load cost} (a);
+  \draw[nosp/trans] (a) edge[loop left] node[left] {keep} (a);
+  \draw[nosp/trans] (b) edge[loop right] node[right] {keep} (b);
+\end{tikzpicture}
+\caption{53 states of the cached trees along a path, as designed (tree names are generic); the selector was never built.}\label{fig:o53-st}
 \end{figure}
 
 \subsection*{Visual}
@@ -42,6 +60,16 @@ No model is trained. Idea \idearef{26}'s Model 5 exists as code but has never be
 \end{figure}
 Pre-check: idea \idearef{26}'s Gate 1 must pass on the headline path. The gate then asks, for every regime and seed, that the selector's trace plus swap cost be at most 0.99 of Model 5's on held-out runs.
 
+\subsection*{Guards of a run}
+\Cref{fig:o53-seq} shows a full run in order, and every point where a guard can stop it before the gate is read.
+\begin{nospseq}{run\_all.bat,integrity,run\_flow.py,gate}{53 full run: the stages of its flow and the guards that can stop it (red). Stages from its run\_flow.py; guards from the playground rules.\label{fig:o53-seq}}
+  \nospmsg{1}{2}{static check first}
+  \nospguard{2}{no fake data, launcher, gate spec}{BROKEN: ERROR verdict}
+  \nospmsg{1}{3}{full run}
+  \nospguard{3}{precheck: idea \idearef{26} Gate 1 at the headline lambda}{FAIL}
+  \nospnote{2}{FAIL at the pre-check (2026-11-06); later stages not reached}
+\end{nospseq}
+
 \subsection*{Results against the baselines}
 \Cref{tab:o53-4} lists the results against the baselines.
 \begin{table}[H]\centering\small
@@ -54,6 +82,12 @@ Idea \idearef{26} Gate 1, cost setting lambda 0.25 & paths & none & none & 0.5 \
 Selector schedule, Model 5 & held-out runs & not trained & not run & not reached \\
 \bottomrule\end{tabularx}
 \end{table}
+\Cref{fig:o53-c1} charts idea \idearef{26}'s Gate 1 numbers.
+\pgfplotsset{nosp d3/.style={nodes near coords={\pgfmathprintnumber[fixed,precision=3]{\pgfplotspointmeta}\,\%}}}
+\begin{nospchart}[nosp gain, height=3.6cm]{\% better than the whole path (right) or worse (left)}{lambda 0 regime 1,lambda 0 regime 2,lambda 0.25 first value,lambda 0.25 second value}{Idea \idearef{26} Gate 1 on paths, the pre-check of 53. It does not pass at the headline setting.\label{fig:o53-c1}}
+  \addplot[nosp better, nosp d3] coordinates {(1.7,lambda 0 regime 1) (0.9,lambda 0 regime 2)};
+  \addplot[nosp worse, nosp d3] coordinates {(-0.5,lambda 0.25 first value) (-1.5,lambda 0.25 second value)};
+\end{nospchart}
 
 \subsection*{Limits and disclaimer}
 The README records that idea \idearef{26} does not pass at the headline setting, so there was no baseline to beat. The selector was never built. The pre-check failed for that reason alone; it says nothing about the selector idea itself.

@@ -16,6 +16,22 @@ The bunny \citep{turk1994zippered}'s bucket-table lead caches a few axis-plane t
 \caption{Mechanism of \texttt{57\_bucket\_table\_vs\_sah} at run time (schematic).}\label{fig:o57-1}
 \end{figure}
 
+\Cref{fig:o57-arch} shows which part runs where.
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=9mm and 6mm]
+  \node[nosp/data, text width=2.6cm] (sel) {bucket table per mesh and a one-entry single tree};
+  \node[nosp/data, text width=1.9cm, below=of sel] (dir) {camera direction};
+  \node[nosp/cpu, text width=2.0cm, right=of dir] (look) {table lookup of a bucket};
+  \node[nosp/cpu, text width=1.9cm, right=of look] (tree) {cached tree in use};
+  \node[nosp/cpu, text width=2.2cm, right=of tree] (rep) {replay on six paths against SAH};
+  \draw[nosp/arrow] (sel) -- (look);
+  \draw[nosp/arrow] (dir) -- (look); \draw[nosp/arrow] (look) -- (tree); \draw[nosp/arrow] (tree) -- (rep);
+  \begin{scope}[on background layer]\node[draw=nospCpu, dashed, rounded corners, fit=(dir)(look)(tree)(rep), inner sep=6pt, label={[font=\scriptsize, text=nospCpu]north east:CPU, no network}] {};\end{scope}
+  \begin{scope}[on background layer]\node[draw=nospData, dashed, rounded corners, fit=(sel), inner sep=6pt, label={[font=\scriptsize, text=nospData]north east:built once}] {};\end{scope}
+\end{tikzpicture}
+\caption{57 architecture: the bucket table and the single tree are built once from the bunny lead; at run time one lookup picks the cached tree, and the replay traces it against SAH.}\label{fig:o57-arch}
+\end{figure}
+
 \subsection*{Visual}
 \Cref{fig:o57-2} shows the picture from the repository.
 \begin{figure}[H]\centering
@@ -44,6 +60,21 @@ No model is trained.
 \end{figure}
 For each mesh the lead never saw (dragon\_res4, dragon\_res3, suzane\_lvl\_1): over the six replay paths, the bucket cost divided by SAH is below 1 with its 95 \% block-bootstrap upper bound also below 1, and the same upper bound on the bucket cost divided by the best single tree is below 1. The bunny is reported only.
 
+\subsection*{Guards of a run}
+\Cref{fig:o57-seq} shows the run in order and where it failed.
+\begin{nospseq}{run\_all.bat,integrity,run\_flow.py,tool,gate}{57 full run: stages of its flow and its guards (red). Stages from its run\_flow.py; guards from the playground rules.\label{fig:o57-seq}}
+  \nospmsg{1}{2}{static check first}
+  \nospguard{2}{no fake data, launcher, gate spec}{BROKEN: ERROR verdict}
+  \nospmsg{1}{3}{full run}
+  \nospmsg{3}{4}{meshes: each checked against its pinned sha256}
+  \nospguard{3}{pins: mesh hashes match}{stop}
+  \nospmsg{3}{4}{datasets, select (bucket table), single tree}
+  \nospmsg{3}{4}{replay: bucket table and single tree, six paths}
+  \nospreply{4}{3}{costs per path}
+  \nospguard{3}{per unseen mesh: both CI upper bounds $<$ 1}{FAIL}
+  \nospnote{3}{FAIL 2 of 3 (suzane\_lvl\_1: upper bound 1.003)}
+\end{nospseq}
+
 \subsection*{Results against the baselines}
 \Cref{tab:o57-4} lists the arms and their results.
 \begin{table}[H]\centering\small
@@ -56,6 +87,15 @@ suzane\_lvl\_1 & 6 replay paths & none & none & 0.990 of SAH (upper bound 0.992)
 bunny (reported only) & 6 replay paths & none & none & 0.993 of SAH; not gated \\
 \bottomrule\end{tabularx}
 \end{table}
+
+\Cref{fig:o57-c1} charts the pooled ratios.
+\begin{nospchart}[nosp ratio, height=5cm]{bucket cost / SAH cost, pooled over the six replay paths (below 1 is better)}{dragon res4,dragon res3,suzane lvl 1,bunny reported,suzane against single tree}{57 against SAH (dashed line). Green: below 1 on a gated mesh; yellow: bunny, reported only; red: suzane\_lvl\_1 against the best single tree, upper bound of the CI.\label{fig:o57-c1}}
+  \nospratio{dragon res4}{0.983}{nospWin}
+  \nospratio{dragon res3}{0.991}{nospWin}
+  \nospratio{suzane lvl 1}{0.990}{nospWin}
+  \nospratio{bunny reported}{0.993}{nospYellow}
+  \nospratio{suzane against single tree}{1.003}{nospFail}
+\end{nospchart}
 
 \subsection*{Limits and disclaimer}
 The lead passes two of three unseen meshes. On suzane the bucket is 0.16 \% worse than the best single tree at the point estimate (1.00164, decisions file). I closed the cached-partition-bucket lead on this FAIL (line 352). The fail class is not recorded.

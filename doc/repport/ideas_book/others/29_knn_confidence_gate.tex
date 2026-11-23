@@ -1,19 +1,36 @@
 \ideaheader{29\_knn\_confidence\_gate}{Idea 29: kNN confidence gate}{\verdictFail}{knn}{caching}{CPU}{speed}{Nearby labelled poses decide whether a split plane can be trusted; if not, the search runs as usual.}
 
 \subsection*{Mechanism}
-Three signals come from the nearest labelled poses: whether their winners agree, how far apart the best and second-best planes are, and how far away the neighbours are. A calibrated rule combines them. When the rule accepts a pose, the neighbours' plane is used. When it rejects, the normal search runs.
-\Cref{fig:o29-1} shows the run-time path.
+Three signals come from the nearest labelled poses: whether their winners agree, how far apart the best and second-best planes are, and how far away the neighbours are. A calibrated rule accepts a pose (the neighbours' plane is used) or rejects it (the normal search runs).
+\Cref{fig:o29-1} shows which part runs where and what passes between them, and \Cref{fig:o29-sbs} the two outcomes.
 \begin{figure}[H]\centering
-\begin{tikzpicture}[node distance=6mm and 9mm]
-  \node[nosp/data] (in) {new camera pose};
-  \node[nosp/cpu, right=of in] (s) {3 signals from neighbours};
-  \node[nosp/gate, right=of s] (g) {trust the plane?};
-  \node[nosp/pass, right=of g] (acc) {use neighbours' plane};
-  \node[nosp/fail, below=of acc] (rej) {normal search};
-  \draw[nosp/arrow] (in) -- (s); \draw[nosp/arrow] (s) -- (g); \draw[nosp/arrow] (g) -- (acc); \draw[nosp/arrow] (g) |- (rej);
+\begin{tikzpicture}[node distance=6mm and 8mm]
+  \node[nosp/data, text width=1.9cm] (in) {new camera pose};
+  \node[nosp/cpu, text width=2.2cm, right=of in] (nn) {nearest labelled poses};
+  \node[nosp/cpu, text width=2.3cm, right=of nn] (s) {3 signals from the neighbours};
+  \node[nosp/gate, right=of s, text width=1.6cm] (g) {trust the plane?};
+  \node[nosp/pass, text width=2.2cm, above right=2mm and 14mm of g] (acc) {use the neighbours' plane};
+  \node[nosp/fail, text width=2.2cm, below right=2mm and 14mm of g] (rej) {normal search};
+  \node[nosp/model, text width=2.3cm, above=of nn] (lab) {labelled poses and their winners (built once)};
+  \node[nosp/model, text width=2.3cm, above=of g] (cal) {calibrated rule (70 / 15 / 15 split)};
+  \draw[nosp/arrow] (in) -- (nn); \draw[nosp/arrow] (nn) -- (s); \draw[nosp/arrow] (s) -- node[above, font=\scriptsize] {signals} (g);
+  \draw[nosp/arrow] (g) -- node[above, font=\scriptsize, sloped] {accept} (acc); \draw[nosp/arrow] (g) -- node[below, font=\scriptsize, sloped] {reject} (rej);
+  \draw[nosp/arrow] (lab) -- (nn); \draw[nosp/arrow] (cal) -- (g);
+  \begin{scope}[on background layer]
+    \node[draw=nospCpu, dashed, rounded corners, fit=(nn)(s)(g)(lab)(cal), inner sep=6pt, label={[font=\scriptsize, text=nospCpu]south west:CPU}] {};
+  \end{scope}
 \end{tikzpicture}
-\caption{29 at run time.}\label{fig:o29-1}
+\caption{29 architecture: labelled poses and the calibrated rule are built once; each new pose gets three signals from its neighbours and one accept-or-reject answer.}\label{fig:o29-1}
 \end{figure}
+\nospsidebyside{accepted: use the neighbours' plane}{%
+  \node[font=\scriptsize] at (0,0) {$\star$ new pose};
+  \foreach \a/\r in {20/0.8,80/1.0,140/0.9,200/1.0,260/0.8,320/1.0} {\fill[nospWin] (\a:\r) circle (0.1);}
+  \node[font=\scriptsize, text width=4.6cm, align=center] at (0,-2.0) {neighbours close, winners agree};}{%
+  rejected: normal search}{%
+  \node[font=\scriptsize] at (0,0) {$\star$ new pose};
+  \foreach \a/\r/\c in {20/1.3/nospWin,80/1.2/nospFail,140/1.4/nospData,200/1.2/nospFail,260/1.3/nospWin,320/1.4/nospData} {\fill[\c] (\a:\r) circle (0.1);}
+  \node[font=\scriptsize, text width=4.6cm, align=center] at (0,-2.0) {neighbours far, winners disagree};}%
+  {The first of the three signals (do the neighbours' winners agree) and the third (how far the neighbours are), drawn as colours and distances. Illustration, not a measured view.\label{fig:o29-sbs}}
 
 \subsection*{Visual}
 \Cref{fig:o29-2} shows the repository picture.
@@ -39,6 +56,19 @@ For every seed and split: the calibrated gate keeps rho at least 0.97 on at leas
 \caption{29 gate.}\label{fig:o29-3}
 \end{figure}
 Gate, as recorded: every seed x split must meet all three criteria. Result: 0 of 6 units.
+
+\subsection*{Guards of a run}
+\Cref{fig:o29-seq} shows a full run in order, and where a guard can stop it before the gate is read.
+\begin{nospseq}{run\_all.bat,integrity,run\_flow.py,tool (C++),gate}{29 full run: the stages of its flow and the guards that can stop it (red). Stages from its run\_flow.py; guards from the playground rules.\label{fig:o29-seq}}
+  \nospmsg{1}{2}{static check first}
+  \nospguard{2}{no fake data, launcher, gate spec}{BROKEN: ERROR verdict}
+  \nospmsg{1}{3}{full run: 3 datasets, interleaved and cap\_holdout splits}
+  \nospmsg{3}{4}{signals per k, calibration and test}
+  \nospmsg{3}{4}{heldout: live re-measurement, every arm}
+  \nospreply{4}{3}{rows}
+  \nospmsg{3}{5}{G1 over every seed and split}
+  \nospnote{5}{FAIL: 0 of 6 units}
+\end{nospseq}
 
 \subsection*{Results against the baselines}
 \Cref{tab:o29-4} lists the results against the baselines.

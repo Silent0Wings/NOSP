@@ -2,25 +2,32 @@
 
 \subsection*{Mechanism}
 A view is keyed by its unit direction plus beta times the log of its distance. The k nearest fit views (k between 1 and 15, set per mesh) each give their cost vector (cost divided by SAH \citep{goldsmith1987automatic,macdonald1990heuristics}). The vectors are averaged with weights 1 / (distance + eps), shrunk toward each plane's pooled constant by lam, and the plane with the lowest average wins.
-\Cref{fig:o76-1} shows the run-time path.
+
+\subsection*{Architecture}
+\Cref{fig:o76-arch} shows which part runs where: the fit views and the per-mesh settings are built once; each lookup is brute force on the CPU, with no model.
 \begin{figure}[H]\centering
-\begin{tikzpicture}[node distance=7mm and 8mm]
-  \node[nosp/data, text width=2.0cm] (in) {view key:\\direction + beta log r};
-  \node[nosp/cpu, right=of in, text width=2.0cm] (nn) {k nearest fit views(brute force)};
-  \node[nosp/cpu, right=of nn, text width=2.0cm] (av) {distance-weighted average\\+ shrink by lam};
-  \node[nosp/cpu, right=of av, text width=2.0cm] (am) {argmin = plane};
-  \node[nosp/box, right=of am, text width=2.0cm] (out) {cost vs\\SAH};
-  \draw[nosp/arrow] (in) -- (nn); \draw[nosp/arrow] (nn) -- (av);
-  \draw[nosp/arrow] (av) -- (am); \draw[nosp/arrow] (am) -- (out);
+\begin{tikzpicture}[node distance=6mm and 7mm]
+  \node[nosp/data, text width=2.0cm] (in) {view key: direction plus beta log distance};
+  \node[nosp/cpu, text width=2.2cm, right=of in] (nn) {k nearest fit views (brute force)};
+  \node[nosp/cpu, text width=2.4cm, right=of nn] (av) {weights 1/(distance + eps), shrink toward the constant by lam};
+  \node[nosp/cpu, text width=1.9cm, right=of av] (am) {lowest average: the plane};
+  \node[nosp/box, text width=1.7cm, right=of am] (out) {cost vs SAH};
+  \node[nosp/model, text width=2.4cm, above=7mm of nn] (fit) {1224 fit views, each with its cost vector};
+  \node[nosp/model, text width=2.4cm, above=7mm of av] (set) {k, beta, lam per mesh (tuned on the inner cap)};
+  \draw[nosp/arrow] (in) -- (nn); \draw[nosp/arrow] (nn) -- (av); \draw[nosp/arrow] (av) -- (am); \draw[nosp/arrow] (am) -- (out);
+  \draw[nosp/arrow] (fit) -- (nn); \draw[nosp/arrow] (set) -- (av);
+  \begin{scope}[on background layer]
+    \node[draw=nospCpu, dashed, rounded corners, fit=(nn)(av)(am), inner sep=6pt, label={[font=\scriptsize, text=nospCpu]south:CPU, per view (NumPy, not timed)}] {};
+  \end{scope}
 \end{tikzpicture}
-\caption{Idea 76 at run time: one lookup per view, no model.}\label{fig:o76-1}
+\caption{Idea 76 architecture: one lookup per view over a stored set of fit views, no model.}\label{fig:o76-arch}
 \end{figure}
 
 \subsection*{Visual}
 \Cref{fig:o76-2} is the picture kept in the repository.
 \begin{figure}[H]\centering
 \includegraphics[width=.7\linewidth]{doc/repport/diagrams/76_fair_knn_lookup.png}
-\caption{Repository diagram for idea \idearef{76}.}\label{fig:o76-2}
+\caption{Repository diagram for idea \protect\idearef{76}.}\label{fig:o76-2}
 \end{figure}
 
 \subsection*{Model}
@@ -38,9 +45,21 @@ No model is trained. The lookup keeps all fit views (all non-cap views). Setting
   \draw[nosp/arrow] (a) -- (b); \draw[nosp/arrow] (b) -- (c); \draw[nosp/arrow] (c) -- (g);
   \draw[nosp/arrow] (g) -- node[above, font=\scriptsize]{no} (f);
 \end{tikzpicture}
-\caption{Idea 76 gate: the same bar as idea \idearef{74}.}\label{fig:o76-3}
+\caption{Idea 76 gate: the same bar as idea \protect\idearef{74}.}\label{fig:o76-3}
 \end{figure}
 Gate (my round 15 of decisions, item 1): for every mesh, at least 8 meshes, on cap\_holdout: pooled cost / pooled default SAH cost $<$ 1, the upper end of its 95 \% CI $<$ 1, and below more than half of the panel. The arm is deterministic, so each mesh has one row.
+
+\subsection*{Guards of a run}
+\Cref{fig:o76-seq} shows a full run in order, and every point where a guard can stop it before the gate is read.
+\begin{nospseq}{run\_all.bat,integrity,run\_flow.py,gate}{76 full run: the stages of its flow and the guards that can stop it (red). Stages from its run\_flow.py; guards from the playground rules.\label{fig:o76-seq}}
+  \nospmsg{1}{2}{static check first}
+  \nospguard{2}{no fake data, launcher, gate spec}{BROKEN: ERROR verdict}
+  \nospmsg{1}{3}{full run (90 s)}
+  \nospnote{3}{tune: per mesh, cheapest first: disk stop, time projection, k, beta, lam}
+  \nospnote{3}{score: lookup, vote, classifier, constant, oracle, panel}
+  \nospmsg{3}{4}{summary: ratio and CI upper below 1, and below half of the panel}
+  \nospnote{1}{FAIL (2026-11-09): 8 of 9 meshes pass; curved\_torus fails}
+\end{nospseq}
 
 \subsection*{Results against the baselines}
 \Cref{tab:o76-4} lists the results against the baselines.
@@ -59,6 +78,18 @@ dragon\_res3 & 3 & 1 & 0.0 & 0.9868 & 0.9900 & pass \\
 crytek\_sponza & 1 & 0.5 & 0.0 & 0.9179 & 0.9213 & pass \\
 \bottomrule\end{tabular}
 \end{table}
+\Cref{fig:o76-c1} charts the table's lookup ratios.
+\begin{nospchart}[nosp ratio, xmin=0.9, xmax=1.012, xtick={0.92,0.96,1.0}, height=6.6cm]{lookup cost / SAH cost on unseen directions (left of 1 is cheaper)}{high depth complexity,elongated diagonal,ellipsoid cluster,curved torus,suzane lvl 1,bunny,dragon res4,dragon res3,crytek sponza}{Idea 76 against SAH on every mesh, from the table. Green: below 1. Red: curved\_torus, the one mesh above 1.\label{fig:o76-c1}}
+  \nospratio{high depth complexity}{0.9694}{nospWin}
+  \nospratio{elongated diagonal}{0.9950}{nospWin}
+  \nospratio{ellipsoid cluster}{0.9547}{nospWin}
+  \nospratio{curved torus}{1.0020}{nospFail}
+  \nospratio{suzane lvl 1}{0.9477}{nospWin}
+  \nospratio{bunny}{0.9949}{nospWin}
+  \nospratio{dragon res4}{0.9722}{nospWin}
+  \nospratio{dragon res3}{0.9868}{nospWin}
+  \nospratio{crytek sponza}{0.9179}{nospWin}
+\end{nospchart}
 
 \subsection*{Limits and disclaimer}
 \textbf{Verdict: FAIL 8/9.} Only curved\_torus fails: 0.20 \% over SAH, CI upper 0.52 \% over.

@@ -1,17 +1,37 @@
 \ideaheader{26\_path\_segment\_swap\_scheduler}{Idea 26: Path segment swap scheduler}{\verdictFail}{path}{caching}{CPU}{speed}{Five cached trees along a camera path; a network predicts when to swap between them.}
 
 \subsection*{Mechanism}
-The user gives a camera path. Along it, five spatial partitions of one mesh are built and kept in a bucket on disk. Only one tree is in memory at a time, and each swap costs a measured load time. A small network would decide when and where to swap.
-\Cref{fig:o26-1} shows the steps at run time.
+Five trees of one mesh are built along a user's camera path and kept on disk; one is in memory at a time, and a small network would decide when to swap.
+\Cref{fig:o26-1} shows which part runs where and what passes between them, as designed; \Cref{fig:o26-st} shows the states of a tree.
 \begin{figure}[H]\centering
-\begin{tikzpicture}[node distance=6mm and 9mm]
-  \node[nosp/data, text width=2.9cm] (in) {camera along the path};
-  \node[nosp/model, text width=2.9cm, right=of in] (net) {predict next swap (not built)};
-  \node[nosp/cpu, text width=2.9cm, right=of net] (t) {active tree (one of 5) in memory};
-  \node[nosp/box, text width=2.9cm, right=of t] (out) {realized cost J};
-  \draw[nosp/arrow] (in) -- (net); \draw[nosp/arrow] (net) -- (t); \draw[nosp/arrow] (t) -- (out);
+\begin{tikzpicture}[node distance=8mm and 15mm]
+  \node[nosp/data, text width=2.3cm] (in) {camera along the path};
+  \node[nosp/cpu, text width=2.6cm, right=of in] (act) {active tree (one of 5) in memory};
+  \node[nosp/box, text width=2.2cm, right=of act] (out) {realized cost J};
+  \node[nosp/model, text width=2.7cm, above=of in] (net) {network: next swap (not built)};
+  \node[nosp/data, text width=3.0cm, above=of act] (disk) {5 trees of the path, kept in a bucket on disk};
+  \draw[nosp/arrow] (in) -- node[below, font=\scriptsize] {pose} (act);
+  \draw[nosp/arrow] (in) -- (net);
+  \draw[nosp/arrow] (net) -- (disk);
+  \draw[nosp/arrow] (disk) -- node[right, font=\scriptsize, align=left] {load on swap\\(measured time)} (act);
+  \draw[nosp/arrow] (act) -- (out);
+  \begin{scope}[on background layer]
+    \node[draw=nospCpu, dashed, rounded corners, fit=(in)(act)(out)(net)(disk), inner sep=6pt,
+      label={[font=\scriptsize, text=nospCpu, anchor=north east]south east:CPU, as designed}] {};
+  \end{scope}
 \end{tikzpicture}
-\caption{26 at run time, as designed.}\label{fig:o26-1}
+\caption{26 architecture, as designed: five trees wait on disk, one is in memory, and a swap costs a measured load time.}\label{fig:o26-1}
+\end{figure}
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=22mm]
+  \node[nosp/state start] (d) {on disk (one of 5)};
+  \node[nosp/state, right=of d] (l) {loading};
+  \node[nosp/state end, right=of l] (a) {active, in memory};
+  \draw[nosp/trans] (d) to node[above] {swap chosen} (l);
+  \draw[nosp/trans] (l) to node[above] {load time paid} (a);
+  \draw[nosp/trans, bend left=40] (a) to node[below] {another tree swapped in} (d);
+\end{tikzpicture}
+\caption{26 states of a tree (from the chapter's text): only one tree is active at a time, and each swap pays a measured load time.}\label{fig:o26-st}
 \end{figure}
 
 \subsection*{Visual}
@@ -39,6 +59,22 @@ Gate 1 (before any training): the oracle schedule must beat both the best single
 \end{figure}
 Gate 1, as recorded: at the headline setting, the oracle must beat the best single bucket tree and the whole-path tree by at least 1 \% pooled cost. Result: only the free-swap control (lambda 0) passes.
 
+\subsection*{Guards of a run}
+\Cref{fig:o26-seq} shows the run in order; it stopped at Gate 1, before any training.
+\begin{nospseq}{run\_all.bat,integrity,run\_flow.py,swap tool (C++),gate}{26 full run: the stages of its flow and the guards that can stop it (red). Stages from its run\_flow.py; guards from the playground rules.\label{fig:o26-seq}}
+  \nospmsg{1}{2}{static check first}
+  \nospguard{2}{no fake data, launcher, gate spec}{BROKEN: ERROR verdict}
+  \nospmsg{1}{3}{full run}
+  \nospmsg{3}{4}{write-path: camera paths as pose CSVs}
+  \nospmsg{3}{4}{build: K = 5 bucket trees}
+  \nospmsg{3}{4}{label: oracle schedules per lambda}
+  \nospreply{4}{3}{gain per regime and lambda}
+  \nospguard{3}{Gate 1: oracle at least 1 \% at lambda 1}{exit 4: nothing to learn}
+  \nospmsg{3}{5}{train, export, eval, summary not reached}
+  \nospnote{3}{FAIL at Gate 1 (2026-11-05)}
+  \nospnote{3}{only lambda 0 passes: no training}
+\end{nospseq}
+
 \subsection*{Results against the baselines}
 \Cref{tab:o26-4} lists the arms and their results.
 \begin{table}[H]\centering\small
@@ -50,6 +86,12 @@ Oracle vs whole-path tree, lambda 1 & bunny, great-circle path & none & none & $
 Free-swap control, lambda 0 & bunny, great-circle path & none & none & 0.90 \% to 1.72 \% vs whole path: passes \\\bottomrule
 \end{tabularx}
 \end{table}
+\Cref{fig:o26-c1} charts the oracle's gains against the 1 \% Gate 1 needs.
+\begin{nospchart}[nosp gain, height=5cm, nodes near coords={\pgfmathprintnumber[fixed,precision=4]{\pgfplotspointmeta}\,\%}, extra x ticks={0,1}, extra x tick labels={,need 1 \%}, extra x tick style={grid style={black, dashed}, tick label style={font=\scriptsize\itshape, yshift=-11pt}}]{\% gain of the oracle (right) or loss (left)}{Best single r1,Best single r2,Whole path r1,Whole path r2,Free swap lambda 0}{26, the oracle at lambda 1 against two trees, and the free-swap control. Green: gain. Red: loss. Purple: the control's range against the whole path. Black line: the 1 \% needed.\label{fig:o26-c1}}
+  \addplot[nosp better] coordinates {(10.90,Best single r1) (9.96,Best single r2)};
+  \addplot[nosp worse] coordinates {(-4.60,Whole path r1) (-5.01,Whole path r2)};
+  \nosprange{Free swap lambda 0}{0.90}{1.72}{nospPurple}
+\end{nospchart}
 
 \subsection*{Limits and disclaimer}
 With swap costs counted, the schedule does not beat one whole-path tree. The gain only appears when swaps are free, which is not the real case. The quick run (16 segments) also found nothing to learn. The network was never trained, so nothing is said about its runtime.

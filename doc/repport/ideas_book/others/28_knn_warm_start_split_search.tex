@@ -1,17 +1,24 @@
 \ideaheader{28\_knn\_warm\_start\_split\_search}{Idea 28: kNN warm-start split search}{\verdictFail}{knn}{caching}{CPU}{speed}{Nearby labelled poses narrow the split search: only a small window of candidate planes is scored.}
 
 \subsection*{Mechanism}
-For a new pose, the three nearest labelled poses are found. Their winning planes, widened by plus or minus W offsets on the same axis, form a small candidate window. The exact evaluator scores only that window, so the search is shorter. No network is involved.
-\Cref{fig:o28-1} shows the mechanism at run time.
+The three nearest labelled poses give a small window of candidate planes (their winners, plus or minus W offsets); the exact evaluator scores only that window. No network is involved.
+\Cref{fig:o28-1} shows the parts, where each runs and what passes between them.
 \begin{figure}[H]\centering
-\begin{tikzpicture}[node distance=6mm and 9mm]
-  \node[nosp/data] (in) {new camera pose};
-  \node[nosp/cpu, right=of in] (nn) {3 nearest labelled poses};
-  \node[nosp/cpu, below=of nn] (w) {window of candidate planes (W)};
-  \node[nosp/box, left=of w] (out) {best plane in window};
-  \draw[nosp/arrow] (in) -- (nn); \draw[nosp/arrow] (nn) -- (w); \draw[nosp/arrow] (w) -- (out);
+\begin{tikzpicture}[node distance=7mm and 15mm]
+  \node[nosp/data, text width=2.6cm] (n0) {new camera pose};
+  \node[nosp/cpu, text width=2.6cm, right=of n0] (n1) {3 nearest labelled poses};
+  \node[nosp/cpu, text width=2.6cm, right=of n1] (n2) {window of candidate planes (W)};
+  \node[nosp/box, text width=2.6cm, right=of n2] (n3) {best plane in window};
+  \node[nosp/model, text width=2.6cm, above=of n1] (t0) {labelled poses and their winning planes (built once)};
+  \draw[nosp/arrow] (n0) -- node[above, font=\scriptsize] {pose} (n1);
+  \draw[nosp/arrow] (n1) -- node[above, font=\scriptsize] {winners} (n2);
+  \draw[nosp/arrow] (n2) -- node[above, font=\scriptsize] {window} (n3);
+  \draw[nosp/arrow] (t0) -- (n1);
+  \begin{scope}[on background layer]
+    \node[draw=nospCpu, dashed, rounded corners, fit=(n1)(n2)(t0), inner sep=6pt, label={[font=\scriptsize, text=nospCpu]north:CPU, at run time}] {};
+  \end{scope}
 \end{tikzpicture}
-\caption{28 at run time.}\label{fig:o28-1}
+\caption{28 architecture: the labelled poses and their winning planes are stored; at run time only a window of candidates is scored on the CPU.\label{fig:o28-1}}
 \end{figure}
 
 \subsection*{Visual}
@@ -21,6 +28,16 @@ For a new pose, the three nearest labelled poses are found. Their winning planes
 \caption{Picture from the repository: idea \idearef{28} (kNN warm-start split search).}\label{fig:o28-2}
 \end{figure}
 
+\Cref{fig:o28-sbs} shows which candidate planes each search scores.
+\nospsidebyside{full sweep (baseline)}{%
+  \foreach \i in {0,...,19} \fill[nospData!55] (-2.4+\i*0.24,-0.4) rectangle ++(0.2,0.8);
+  \node[font=\scriptsize, text width=4.6cm, align=center] at (0,-1.1) {every candidate plane is scored};}{%
+  window around the 3 nearest winners}{%
+  \foreach \i in {0,...,19} {\pgfmathtruncatemacro{\k}{or(or(and(\i>=3,\i<=5),and(\i>=9,\i<=11)),and(\i>=15,\i<=17))}
+    \ifnum\k=1 \fill[nospData!55] (-2.4+\i*0.24,-0.4) rectangle ++(0.2,0.8);
+    \else \draw[nospSkip, dashed] (-2.4+\i*0.24,-0.4) rectangle ++(0.2,0.8); \fi}
+  \node[font=\scriptsize, text width=4.6cm, align=center] at (0,-1.1) {only the windows are scored (magenta: skipped)};}%
+  {Candidate planes on one axis, as an example. Illustration, not a measured view.\label{fig:o28-sbs}}
 \subsection*{Model}
 No model is trained. The window width W was frozen on the training data, before any held-out result was read: W = 10, the smallest value that reached 95 \% on every seed in leave-one-out tests. The freeze did not reach its own target (\texttt{reached: False}).
 
@@ -38,6 +55,20 @@ For every seed and split: the window keeps at most 15 \% of candidates on averag
 \caption{28 gate.}\label{fig:o28-3}
 \end{figure}
 Gate, as recorded: every seed x split must pass all four criteria. Result: 0 of 6 units.
+
+\subsection*{Guards of a run}
+\Cref{fig:o28-seq} shows a full run in order, and every point where a guard can stop it before the gate is read.
+\begin{nospseq}{run\_all.bat,integrity,run\_flow.py,tool (C++),gate}{28 full run: the stages of its flow and the guards that can stop it (red). Stages from its run\_flow.py; guards from the playground rules.\label{fig:o28-seq}}
+  \nospmsg{1}{2}{static check first}
+  \nospguard{2}{no fake data, launcher, gate spec}{BROKEN: ERROR verdict}
+  \nospmsg{1}{3}{full run: dataset, offline window sweep}
+  \nospguard{3}{freeze W: smallest W with 95 \% leave-one-out}{W = 10, target not reached}
+  \nospmsg{3}{4}{masked\_cpp: window arm at the frozen W}
+  \nospmsg{3}{4}{baselines: global top-m, stride}
+  \nospreply{4}{3}{costs and rho}
+  \nospmsg{3}{5}{gate: every seed x split, 4 criteria}
+  \nospnote{2}{FAIL 0 of 6 units (2026-11-05)}
+\end{nospseq}
 
 \subsection*{Results against the baselines}
 \Cref{tab:o28-4} lists the results against the baselines.

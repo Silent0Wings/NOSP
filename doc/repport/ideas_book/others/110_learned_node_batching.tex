@@ -18,6 +18,39 @@ Each draw call costs CPU time and a GPU state change. A network reads the exact 
 \caption{Schematic: 110\_learned\_node\_batching at run time.}\label{fig:o110-1}
 \end{figure}
 
+\Cref{fig:o110-arch} shows which part would run where.
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=9mm and 6mm]
+  \node[nosp/data, text width=2.5cm] (tree) {idea 100's tree over idea \idearef{95}'s groups (per mesh); cost fit: draws and triangles};
+  \node[nosp/model, text width=2.4cm, right=of tree] (net) {MLP per mesh (planned, not run)};
+  \node[nosp/data, text width=1.8cm, below=of tree] (cam) {exact camera position};
+  \node[nosp/cpu, text width=2.2cm, right=of cam] (inf) {network per node (CPU)};
+  \node[nosp/cpu, text width=2.0cm, right=of inf] (cut) {batch cut per node};
+  \node[nosp/gpu, text width=2.0cm, right=of cut] (draw) {batched draws};
+  \draw[nosp/arrow] (tree) -- (net); \draw[nosp/arrow] (net) -- (inf);
+  \draw[nosp/arrow] (cam) -- (inf); \draw[nosp/arrow] (inf) -- (cut); \draw[nosp/arrow] (cut) -- (draw);
+  \begin{scope}[on background layer]\node[draw=nospCpu, dashed, rounded corners, fit=(cam)(inf)(cut), inner sep=6pt, label={[font=\scriptsize, text=nospCpu]north east:CPU}] {};\end{scope}
+  \begin{scope}[on background layer]\node[draw=nospGpu, dashed, rounded corners, fit=(draw), inner sep=6pt, label={[font=\scriptsize, text=nospGpu]north east:GPU}] {};\end{scope}
+  \begin{scope}[on background layer]\node[draw=nospModel, dashed, rounded corners, fit=(tree)(net), inner sep=6pt, label={[font=\scriptsize, text=nospModel]north east:Python, offline}] {};\end{scope}
+\end{tikzpicture}
+\caption{110 architecture as planned: a per-node network on the CPU would set the batch cut and the GPU would draw the batches. Nothing was run.}\label{fig:o110-arch}
+\end{figure}
+
+\nospsidebyside{fixed rule: one batch depth}{%
+  \node[draw, circle, inner sep=2pt] (r) at (0,1.5) {};
+  \foreach \x/\p in {-1.2/a,1.2/b} {\node[draw, circle, inner sep=2pt] (\p) at (\x,0.3) {}; \draw (r) -- (\p);}
+  \foreach \x/\p/\q in {-1.8/c/a,-0.6/d/a,0.6/e/b,1.8/f/b} {\node[draw, circle, fill=nospGpu!50, inner sep=2pt] (\p) at (\x,-0.9) {}; \draw (\q) -- (\p);}
+  \node[font=\scriptsize, text width=4.6cm, align=center] at (0,-1.8) {the same depth everywhere: four batches (filled)};}{%
+  learned rule: a cut per node}{%
+  \node[draw, circle, inner sep=2pt] (r) at (0,1.5) {};
+  \node[draw, circle, fill=nospGpu!50, inner sep=2pt] (a) at (-1.2,0.3) {}; \draw (r) -- (a);
+  \node[draw, circle, inner sep=2pt] (b) at (1.2,0.3) {}; \draw (r) -- (b);
+  \foreach \x/\p/\q in {-1.8/c/a,-0.6/d/a} {\node[draw, gray!60, dashed, circle, inner sep=2pt] (\p) at (\x,-0.9) {}; \draw[gray!60, dashed] (\q) -- (\p);}
+  \foreach \x/\p/\q in {0.6/e/b,1.8/f/b} {\node[draw, circle, fill=nospGpu!50, inner sep=2pt] (\p) at (\x,-0.9) {}; \draw (\q) -- (\p);}
+  \node[font=\scriptsize, text width=4.6cm, align=center] at (0,-1.8) {the cut differs by node: three batches (filled)};}%
+  {A small tree as an example of a batch cut (filled nodes are drawn as one batch). Illustration, not a measured view.\label{fig:o110-sbs}}
+\Cref{fig:o110-sbs} compares the two rules on one small tree.
+
 \subsection*{Visual}
 No picture of this idea exists in \texttt{doc/repport/diagrams/} or in \texttt{.ignore/benchmark\_results/}, so the sketch below is a schematic.
 \Cref{fig:o110-2} shows how the answer is chosen.
@@ -50,6 +83,24 @@ Gate, as recorded: proposed on 2026-11-13 and never declared; blocked on 2026-11
 \end{tikzpicture}
 \caption{Schematic: arms, runs, criterion and outcome of the gate of 110\_learned\_node\_batching.}\label{fig:o110-3}
 \end{figure}
+
+\subsection*{Guards of a run}
+\Cref{fig:o110-seq} shows the guards a full run would meet. The run was blocked before it started, so none of them was executed.
+\begin{nospseq}{run\_all.bat,integrity,run\_flow.py,tool (C++),GPU,gate}{110 planned run, never started: the guards a full run would meet, in order (red). Stages from its run\_flow.py; guards from the playground rules.\label{fig:o110-seq}}
+  \nospmsg{1}{2}{static check first}
+  \nospguard{2}{no fake data, launcher, gate spec}{BROKEN: ERROR verdict}
+  \nospmsg{1}{3}{full run (measured)}
+  \nospguard{3}{pins: inputs match their hashes}{stop}
+  \nospmsg{3}{4}{tool at its pin, \texttt{-{}-self-check}}
+  \nospguard{4}{self-check}{ERROR}
+  \nospguard{3}{hardware preflight: RTX 3080, quiet}{INCOMPLETE}
+  \nospmsg{3}{4}{timing: baseline, fixed\_b, depth0, learned arms}
+  \nospmsg{4}{5}{draw streams (CPU and GPU)}
+  \nospreply{5}{4}{GPU timer queries}
+  \nospguard{3}{pooled A/A control within its band}{INCOMPLETE}
+  \nospmsg{3}{6}{per tier: learned / baseline, joint CI}
+  \nospnote{3}{BLOCKED before any run (2026-11-14): nothing above ran; no verdict}
+\end{nospseq}
 
 \subsection*{Results against the baselines}
 \Cref{tab:o110-4} lists the arms and their results.

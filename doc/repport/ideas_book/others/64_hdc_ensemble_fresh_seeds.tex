@@ -2,18 +2,25 @@
 
 \subsection*{Mechanism}
 Idea \idearef{24}'s seed ensembles, run again as eight fresh ensembles of four models (seeds 2001 to 2032). The combining rule and the two criteria are unchanged.
-\Cref{fig:o64-1} shows the run-time path.
+\Cref{fig:o64-1} shows what runs where, and what passes between the parts.
 \begin{figure}[H]\centering
-\begin{tikzpicture}[node distance=4mm and 5mm]
-  \node[nosp/data, text width=2.7cm] (n0) {32 fresh seeds};
-  \node[nosp/model, text width=2.7cm, right=of n0] (n1) {4 models per ensemble};
-  \node[nosp/cpu, text width=2.7cm, right=of n1] (n2) {combine by idea \idearef{24}'s rule};
-  \node[nosp/box, text width=2.7cm, right=of n2] (n3) {per-ensemble PASS or FAIL};
-  \draw[nosp/arrow] (n0) -- (n1);
-  \draw[nosp/arrow] (n1) -- (n2);
-  \draw[nosp/arrow] (n2) -- (n3);
+\begin{tikzpicture}[node distance=7mm and 9mm]
+  \node[nosp/data, text width=2.0cm] (seeds) {32 fresh seeds (2001 to 2032)};
+  \node[nosp/model, text width=2.0cm, right=of seeds] (mem) {4 models per ensemble, 8 ensembles};
+  \node[nosp/cpu, text width=2.0cm, right=of mem] (comb) {mean softmax, mean offset (idea \idearef{24})};
+  \node[nosp/cpu, text width=2.0cm, right=of comb] (ev) {eta per ensemble and split};
+  \node[nosp/box, text width=2.0cm, right=of ev] (out) {per-ensemble PASS or FAIL};
+  \node[nosp/model, text width=2.0cm, above=10mm of mem] (tr) {Python trainer: each member};
+  \draw[nosp/arrow] (seeds) -- node[above, font=\scriptsize] {seeds} (mem);
+  \draw[nosp/arrow] (mem) -- node[above, font=\scriptsize] {members} (comb);
+  \draw[nosp/arrow] (comb) -- node[above, font=\scriptsize] {plane} (ev);
+  \draw[nosp/arrow] (ev) -- node[above, font=\scriptsize] {eta} (out);
+  \draw[nosp/arrow] (tr) -- node[right, font=\scriptsize] {ONNX} (mem);
+  \begin{scope}[on background layer]
+    \node[draw=nospModel, dashed, rounded corners, fit=(tr), inner sep=6pt, label={[font=\scriptsize, text=nospModel]north east:Python, offline}] {};
+  \end{scope}
 \end{tikzpicture}
-\caption{Mechanism of \texttt{64\_hdc\_ensemble\_fresh\_seeds} at run time (schematic).}\label{fig:o64-1}
+\caption{64 architecture: each ensemble of four trained models is combined by idea \idearef{24}'s rule and scored per split; every ensemble is judged on its own.}\label{fig:o64-1}
 \end{figure}
 
 \subsection*{Visual}
@@ -57,6 +64,25 @@ Ensembles of four models, the same as idea \idearef{24}. Its configuration is no
 \end{figure}
 For every ensemble: the interleaved pooled eta must be at least 0.85, and the cap-holdout pooled eta must be above 0.514.
 
+\subsection*{Guards of a run}
+\Cref{fig:o64-seq} shows a full run in order, and every point where a guard can stop it before the gate is read.
+\begin{nospseq}{run\_all.bat,integrity,run\_flow.py,trainer,nosp\_eval,gate}{64 full run: the stages of its flow and the guards that can stop it (red). Stages from its run\_flow.py; guards from the playground rules.\label{fig:o64-seq}}
+  \nospmsg{1}{2}{static check first}
+  \nospguard{2}{no fake data, launcher, gate spec}{BROKEN: ERROR verdict}
+  \nospmsg{1}{3}{full run}
+  \nospmsg{3}{5}{dataset, headroom audit}
+  \nospguard{3}{audit: anything to learn?}{exit 5: stop}
+  \nospmsg{3}{4}{train 8 ensembles of 4}
+  \nospreply{4}{3}{members}
+  \nospmsg{3}{2}{record every member sha256, CSV}
+  \nospmsg{3}{5}{ensemble eval per split}
+  \nospreply{5}{3}{eta rows}
+  \nospmsg{3}{6}{ensemble gate}
+  \nospguard{3}{each: interleaved $\geq$ 0.85, cap $>$ 0.514}{ensemble fails}
+  \nospmsg{3}{5}{member eval and comparison (diagnostic)}
+  \nospnote{4}{FAIL, 7 of 8 pass (full run 2026-11-08)}
+\end{nospseq}
+
 \subsection*{Results against the baselines}
 \Cref{tab:o64-5} lists the results against the baselines.
 \begin{table}[H]\centering\small
@@ -67,6 +93,12 @@ E7 & interleaved, cap & 4 models & \notrecorded & interleaved 0.864 passes; cap 
 E1 to E6, E8 & interleaved, cap & 4 models & \notrecorded & all pass both checks (cap values 0.56 to 0.80) \\
 \bottomrule\end{tabularx}
 \end{table}
+\Cref{fig:o64-c1} charts the numbers of the table.
+\begin{nospchart}[nosp base=3.4cm, xmin=0, xmax=1.1]{pooled eta (interleaved needs 0.85; cap holdout needs above 0.514)}{E7 interleaved,E7 cap holdout,E1 to E6 and E8 cap holdout}{Idea 64, ensembles. E7 passes interleaved and misses the cap-holdout bar (red); the other seven ensembles reach 0.56 to 0.80 on cap holdout (purple range).\label{fig:o64-c1}}
+  \addplot[nosp better] coordinates {(0.864,E7 interleaved)};
+  \addplot[nosp worse] coordinates {(0.396,E7 cap holdout)};
+  \nosprange{E1 to E6 and E8 cap holdout}{0.56}{0.80}{nospPurple}
+\end{nospchart}
 
 \subsection*{Limits and disclaimer}
 7 of 8 ensembles pass. The failing ensemble, E7, misses on the cap-holdout split. The other machine failed 3 of 4 ensembles of idea \idearef{24} (my record). The other machine's run stays mine.

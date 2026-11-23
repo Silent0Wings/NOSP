@@ -16,6 +16,25 @@ Trains idea \idearef{09}'s recursive model with extra weight on the training vie
 \caption{Mechanism of \texttt{48\_failure\_mining\_curriculum} at run time (schematic).}\label{fig:o48-1}
 \end{figure}
 
+\Cref{fig:o48-arch} shows which part runs where.
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=9mm and 7mm]
+  \node[nosp/data, text width=2.2cm] (lab) {idea 09 label trees (depth 3)};
+  \node[nosp/model, text width=2.4cm, right=of lab] (ctl) {control: train, equal weights};
+  \node[nosp/cpu, text width=2.4cm, below=of lab] (mine) {mine: out-of-fold cost per view, capped weights};
+  \node[nosp/model, text width=2.4cm, right=of mine] (cur) {curriculum: train, capped weights};
+  \node[nosp/cpu, text width=2.4cm, right=of cur] (roll) {depth-2 tree per held-out view};
+  \node[nosp/box, text width=2.2cm, right=of roll] (sc) {scored: tree mode on the same views and rays};
+  \draw[nosp/arrow] (lab) -- (ctl); \draw[nosp/arrow] (lab) -- (mine);
+  \draw[nosp/arrow] (mine) -- (cur);
+  \draw[nosp/arrow] (cur) -- (roll); \draw[nosp/arrow] (roll) -- (sc);
+  \draw[nosp/arrow] (ctl.east) -| (roll.north);
+  \begin{scope}[on background layer]\node[draw=nospModel, dashed, rounded corners, fit=(lab)(ctl)(mine)(cur), inner sep=6pt, label={[font=\scriptsize, text=nospModel]north east:Python, offline}] {};\end{scope}
+  \begin{scope}[on background layer]\node[draw=nospCpu, dashed, rounded corners, fit=(roll), inner sep=6pt, label={[font=\scriptsize, text=nospCpu]north east:CPU}] {};\end{scope}
+\end{tikzpicture}
+\caption{48 architecture: the weights come from out-of-fold evaluation on training views only, so no held-out view reaches training; both models give depth-2 trees on the CPU.}\label{fig:o48-arch}
+\end{figure}
+
 \subsection*{Visual}
 \Cref{fig:o48-2} shows the picture from the repository.
 \begin{figure}[H]\centering
@@ -57,6 +76,20 @@ Idea \idearef{09}'s recursive model, trained with the mined and capped weights (
 \end{figure}
 For every seed: pooled curriculum cost divided by pooled control cost on held-out views is at most 0.99, and the worst-decile curriculum cost divided by the worst-decile control cost is at most 0.97.
 
+\subsection*{Guards of a run}
+\Cref{fig:o48-seq} shows the run in order.
+\begin{nospseq}{run\_all.bat,integrity,run\_flow.py,trainer,gate}{48 full run: stages of its flow and its guards (red). Stages from its run\_flow.py; guards from the playground rules.\label{fig:o48-seq}}
+  \nospmsg{1}{2}{static check first}
+  \nospguard{2}{no fake data, launcher, gate spec}{BROKEN: ERROR verdict}
+  \nospmsg{1}{3}{full run}
+  \nospmsg{3}{4}{labels, then train the control per seed}
+  \nospmsg{3}{4}{mine: out-of-fold cost on training views only}
+  \nospmsg{3}{4}{train the curriculum, rollouts, score both arms}
+  \nospmsg{3}{4}{parity: built trees vs all-triangles loop}
+  \nospguard{3}{per seed: pooled ratio $\leq$ 0.99, worst decile $\leq$ 0.97}{FAIL}
+  \nospnote{5}{FAIL 0 of 3 seeds (2026-11-05)}
+\end{nospseq}
+
 \subsection*{Results against the baselines}
 \Cref{tab:o48-5} lists the arms and their results.
 \begin{table}[H]\centering\small
@@ -69,8 +102,16 @@ Curriculum, worst decile & held-out, seeds 1337, 7, 42 & mined weights & \notrec
 \bottomrule\end{tabularx}
 \end{table}
 
+\Cref{fig:o48-c1} charts the curriculum cost against the control.
+\begin{nospchart}[nosp ratio]{curriculum cost / control cost (gate: pooled at most 0.99, worst decile at most 0.97)}{Pooled seed 1337,Worst decile seed 1337,Worst decile seed 7,Worst decile seed 42}{48 curriculum against the control (dashed line). All bars are above 1, so no seed passes.\label{fig:o48-c1}}
+  \nospratio{Pooled seed 1337}{1.003}{nospFail}
+  \nospratio{Worst decile seed 1337}{1.005}{nospFail}
+  \nospratio{Worst decile seed 7}{1.003}{nospFail}
+  \nospratio{Worst decile seed 42}{1.002}{nospFail}
+\end{nospchart}
+
 \subsection*{Limits and disclaimer}
-No seed passed. The curriculum was slightly worse than the control on the pooled cost (by up to 0.3 \%) and on the worst decile (by up to 0.5 \%). The record gives no cause for the miss.
+No seed passed. The curriculum was slightly worse than the control on both (\Cref{fig:o48-c1}). The record gives no cause for the miss.
 
 \subsection*{Cost}
 Time to run: \notrecorded. Time to train: \notrecorded. Wall-clock times are not in the verdict file.

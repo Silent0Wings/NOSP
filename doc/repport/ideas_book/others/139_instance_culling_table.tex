@@ -1,7 +1,7 @@
 \ideaheader{139\string_instance\string_culling\string_table}{Idea 139: Instance culling with a camera-cell table}{\textcolor{nospWin}{\textbf{PASS, NOT GRADUATED}}}{culling}{inference}{CPU}{speed}{Idea 111's instance culling with its network replaced by a table over camera cells, with the lookup timed inside the cull pass.}
 
 \subsection*{Mechanism}
-The network's keep probability is read from a table built ahead of time over camera cells. The lookup starts from the camera position and is inside the timed region. When the cell is empty, unsure or out of range, every instance is tested.
+The network's keep probability is read from a table built ahead of time over camera cells. The lookup starts from the camera position and is inside the timed region. A cell that is empty, unsure or out of range falls back to testing every instance (\Cref{fig:o139-state}).
 \Cref{fig:o139-1} shows the idea at run time.
 \begin{figure}[H]\centering
 \begin{tikzpicture}[node distance=4mm and 5mm]
@@ -16,18 +16,52 @@ The network's keep probability is read from a table built ahead of time over cam
 \caption{\texttt{139\_instance\_culling\_table} at run time (steps, not a measured timeline).}\label{fig:o139-1}
 \end{figure}
 
-\subsection*{Visual}
-\Cref{fig:o139-2} shows how the idea picks its answer.
+\subsection*{Architecture}
+\Cref{fig:o139-arch} shows what is built once and what is timed.
 \begin{figure}[H]\centering
-\begin{tikzpicture}[node distance=4mm and 5mm]
-  \node[nosp/data, text width=2.9cm] (s0) {camera pose};
-  \node[nosp/cpu, text width=2.9cm, right=of s0] (s1) {cell in a table};
-  \node[nosp/gpu, text width=2.9cm, right=of s1] (s2) {stored value used};
-  \draw[nosp/arrow] (s0) -- (s1);
-  \draw[nosp/arrow] (s1) -- (s2);
+\begin{tikzpicture}
+  \node[nosp/data, text width=2.4cm] (pose) at (0,3.2) {training poses (idea \idearef{79})};
+  \node[nosp/model, text width=2.4cm] (net) at (4.1,3.2) {keep probability of the idea \idearef{111} network};
+  \node[nosp/data, text width=2.4cm] (tab) at (8.2,3.2) {table over camera cells (direction, distance shell)};
+  \node[nosp/data, text width=2.4cm] (cam) at (0,0) {camera pose};
+  \node[nosp/cpu, text width=2.4cm] (cell) at (4.1,0) {camera cell};
+  \node[nosp/cpu, text width=2.4cm] (look) at (8.2,0) {table lookup: keep probability};
+  \node[nosp/cpu, text width=2.4cm] (cull) at (12.3,0) {cull pass: keep, drop or test instances};
+  \draw[nosp/arrow] (pose) -- node[above, font=\scriptsize, fill=white, inner sep=1pt] {poses} (net);
+  \draw[nosp/arrow] (net) -- node[above, font=\scriptsize, fill=white, inner sep=1pt] {keep prob.} (tab);
+  \draw[nosp/arrow] (tab) -- node[right, font=\scriptsize, fill=white, inner sep=1pt] {table} (look);
+  \draw[nosp/arrow] (cam) -- (cell);
+  \draw[nosp/arrow] (cell) -- node[above, font=\scriptsize, fill=white, inner sep=1pt] {cell} (look);
+  \draw[nosp/arrow] (look) -- node[above, font=\scriptsize, fill=white, inner sep=1pt] {value} (cull);
+  \begin{scope}[on background layer]
+    \node[draw=nospModel, dashed, rounded corners, fit=(pose)(net)(tab), inner sep=6pt, label={[font=\scriptsize, text=nospModel]above:built once, not timed}] {};
+    \node[draw=nospCpu, dashed, rounded corners, fit=(cell)(look)(cull), inner sep=6pt, label={[font=\scriptsize, text=nospCpu]below:CPU, timed cull pass}] {};
+  \end{scope}
 \end{tikzpicture}
-\caption{Schematic: how \texttt{139\_instance\_culling\_table} picks its answer. No picture of this idea exists in the repository.}\label{fig:o139-2}
+\caption{139 architecture: the table is built once from idea \idearef{111} network and idea \idearef{79} poses; at run time the CPU reads the camera cell and culls inside the timed pass.}\label{fig:o139-arch}
 \end{figure}
+\Cref{fig:o139-state} shows how one camera cell is answered.
+\begin{figure}[H]\centering
+\begin{tikzpicture}
+  \node[nosp/state start, text width=3.0cm] (c) {camera cell looked up};
+  \node[nosp/state end, right=4.2cm of c, yshift=0.9cm, text width=3.6cm] (t) {table value used: instances kept or dropped without a test};
+  \node[nosp/state, right=4.2cm of c, yshift=-0.9cm, text width=3.6cm] (f) {fallback: every instance tested};
+  \draw[nosp/trans] (c) -- node[above, sloped] {value sure} (t);
+  \draw[nosp/trans] (c) -- node[below, sloped] {empty, unsure or out of range} (f);
+\end{tikzpicture}
+\caption{States of one cull decision: the table answers when its cell is filled and sure; otherwise every instance is tested.\label{fig:o139-state}}
+\end{figure}
+
+\subsection*{Visual}
+\Cref{fig:o139-2} compares what the baseline tests with what the table drops.
+\nospsidebyside{baseline: every instance tested}{%
+  \foreach \i in {0,...,3} \foreach \j in {0,1,2} \draw[nospData, thick, fill=nospData!20] (-1.65+\i*1.1,0.75-\j*0.75) circle (0.28);
+  \node[font=\scriptsize, text width=4.6cm, align=center] at (0,-1.75) {a bounding-sphere test for each instance};}{%
+  with the table}{%
+  \foreach \i/\j in {0/0,1/1,2/0,3/2,1/2,2/1} \draw[nospData, thick, fill=nospData!20] (-1.65+\i*1.1,0.75-\j*0.75) circle (0.28);
+  \foreach \i/\j in {1/0,3/0,0/1,3/1,0/2,2/2} \draw[nospSkip, dashed, thick] (-1.65+\i*1.1,0.75-\j*0.75) circle (0.28);
+  \node[font=\scriptsize, text width=4.6cm, align=center] at (0,-1.75) {instances the table drops (magenta) skip the test};}%
+  {Twelve instances of one view, as an example: the baseline tests every one; the table drops some without a test. Illustration, not a measured view.\label{fig:o139-2}}
 
 \subsection*{Model}
 Table over camera cells (direction and distance shell), built from idea \idearef{111}'s network keep probability on idea \idearef{79}'s training poses. Table size is \notrecorded. Idea \idearef{111}'s network is timed beside it in C++.
@@ -61,6 +95,25 @@ Table over camera cells (direction and distance shell), built from idea \idearef
 \end{figure}
 Gate as recorded: per tier, the median over meshes of the table cull pass time over the baseline cull pass is below 1 with CI upper below 1 (my reading A, item 64).
 
+\subsection*{Guards of a run}
+\Cref{fig:o139-seq} shows a full run in order, and every point where a guard can stop it before the gate is read.
+\begin{nospseq}{run\_all.bat,integrity,run\_flow.py,tool (C++),gate}{139 full run: the stages of its flow and the guards that can stop it (red). Stages from its run\_flow.py; guards from the playground rules.\label{fig:o139-seq}}
+  \nospmsg{1}{2}{static check first}
+  \nospguard{2}{no fake data, launcher, gate spec}{BROKEN: ERROR verdict}
+  \nospmsg{1}{3}{full run (measured)}
+  \nospguard{3}{pins: idea \idearef{111}'s recorded run}{stop}
+  \nospmsg{3}{4}{tool at its pin, \texttt{-{}-self-check}}
+  \nospguard{4}{self-check}{ERROR}
+  \nospnote{3}{build: tables, logistic fit, MLP export}
+  \nospguard{3}{RTX 3080 laptop on AC power, quiet}{INCOMPLETE}
+  \nospmsg{3}{4}{timing: every arm, same rounds}
+  \nospguard{3}{network must decide}{INCOMPLETE (BLOCKED)}
+  \nospreply{4}{3}{rows, phases.csv}
+  \nospguard{3}{A/A: 0.25 \%, half-width 0.5 \%}{INCOMPLETE (BLOCKED)}
+  \nospmsg{3}{5}{per tier: median and CI upper $<$ 1}
+  \nospnote{3}{PASS, not graduated (2026-11-17)}
+\end{nospseq}
+
 \subsection*{Results against the baselines}
 \Cref{tab:o139-5} lists the arms and their results.
 \begin{table}[H]\centering\small
@@ -76,6 +129,16 @@ Geometry-filled table (reported) & 9 meshes & geometry & cell lookup & ratio 0.4
 \bottomrule
 \end{tabularx}
 \end{table}
+\Cref{fig:o139-c1} charts the table's ratios against the baseline cull pass.
+\begin{nospchart}[nosp ratio, xmin=0.4, xmax=1.1, xtick={0.4,0.6,0.8,1.0}, height=5.4cm]{table cull time / baseline cull time (left of 1 is faster)}{T100k,T250k,T500k,T100k CI upper,T250k CI upper,T500k CI upper,Geometry-filled table}{Table arm per tier, median and the upper end of its CI. Green: below 1 in every tier. Yellow: the geometry-filled table (range), reported only.\label{fig:o139-c1}}
+  \nospratio{T100k}{0.4904}{nospWin}
+  \nospratio{T250k}{0.4870}{nospWin}
+  \nospratio{T500k}{0.4925}{nospWin}
+  \nospratio{T100k CI upper}{0.4971}{nospWin}
+  \nospratio{T250k CI upper}{0.4940}{nospWin}
+  \nospratio{T500k CI upper}{0.4979}{nospWin}
+  \nosprange{Geometry-filled table}{0.4606}{0.4623}{nospYellow}
+\end{nospchart}
 
 \subsection*{Limits and disclaimer}
 \begin{itemize}[nosep]

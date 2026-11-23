@@ -16,6 +16,44 @@ Idea \idearef{46}'s per-view selector proposes a structure. When its confidence 
 \caption{Mechanism of \texttt{40\_per\_view\_selection\_with\_knn\_fallback} at run time (schematic).}\label{fig:o40-1}
 \end{figure}
 
+\subsection*{Architecture}
+\Cref{fig:o40-arch} shows what is built once and what runs per view. \Cref{fig:o40-state} gives the fallback states of one view.
+\begin{figure}[H]\centering
+\begin{tikzpicture}
+  \node[nosp/data, text width=2.0cm] (p) at (0.00,0.00) {poses: 1000 x 6 shells (idea \idearef{14} orbit)};
+  \node[nosp/cpu, text width=2.0cm] (sc) at (3.10,0.00) {every entrant per pose: .nospstruct sidecar (tool)};
+  \node[nosp/model, text width=2.0cm] (tr) at (6.20,0.00) {train selector, training fold only (ONNX)};
+  \node[nosp/model, text width=2.0cm] (cal) at (9.30,0.00) {3 signals, fit\_gate.py per tier};
+  \node[nosp/data, text width=2.0cm] (cam) at (3.10,-2.60) {camera pose};
+  \node[nosp/model, text width=2.0cm] (sel) at (6.20,-2.60) {selector (idea \idearef{46})};
+  \node[nosp/gate, text width=2.0cm] (cf) at (9.30,-2.60) {confidence high?};
+  \node[nosp/cpu, text width=2.0cm] (o) at (12.40,-2.60) {pick, else kNN vote, else global best};
+  \draw[nosp/arrow] (p) -- (sc);
+  \draw[nosp/arrow] (sc) -- (tr);
+  \draw[nosp/arrow] (tr) -- (cal);
+  \draw[nosp/arrow] (tr) -- node[right, font=\scriptsize, fill=white, inner sep=1pt] {ONNX} (sel);
+  \draw[nosp/arrow] (cal) -- node[right, font=\scriptsize, fill=white, inner sep=1pt] {thresholds} (cf);
+  \draw[nosp/arrow] (cam) -- (sel);
+  \draw[nosp/arrow] (sel) -- (cf);
+  \draw[nosp/arrow] (cf) -- (o);
+  \begin{scope}[on background layer]
+    \node[draw=nospModel, dashed, rounded corners, fit=(p)(sc)(tr)(cal), inner sep=6pt, label={[font=\scriptsize, text=nospModel]north east:offline, once}] {};
+    \node[draw=nospCpu, dashed, rounded corners, fit=(cam)(sel)(cf)(o), inner sep=6pt, label={[font=\scriptsize, text=nospCpu]south east:CPU, run time}] {};
+  \end{scope}
+\end{tikzpicture}
+\caption{40 architecture: the sidecar, the selector and the gate thresholds are built once; at run time the CPU takes the selector pick, a kNN vote or the global best.\label{fig:o40-arch}}
+\end{figure}
+\begin{figure}[H]\centering
+\begin{tikzpicture}
+  \node[nosp/state start, text width=2.0cm] (a) at (0,0) {selector's pick};
+  \node[nosp/state, text width=2.0cm] (k) at (5.4,0) {kNN vote, same mesh};
+  \node[nosp/state end, text width=2.0cm] (g) at (10.8,0) {global best};
+  \draw[nosp/trans] (a) -- node[above, align=center, text width=2.6cm] {confidence low (idea \idearef{29} signals)} (k);
+  \draw[nosp/trans] (k) -- node[above, align=center, text width=2.6cm] {still unsure} (g);
+  \node[font=\scriptsize, text width=3.4cm, align=center, below=2mm of a] {confidence high: the pick is kept};
+\end{tikzpicture}
+\caption{40 fallback states of one view. On seed 1337 the held-out choice ended in the last state on every view (rate 1.0).\label{fig:o40-state}}
+\end{figure}
 \subsection*{Visual}
 \Cref{fig:o40-2} shows the picture from the repository.
 \begin{figure}[H]\centering
@@ -55,7 +93,22 @@ Idea \idearef{46}'s CE selector, trained per seed and split on the training fold
 \end{tikzpicture}
 \caption{Gate of \texttt{40\_per\_view\_selection\_with\_knn\_fallback} (schematic).}\label{fig:o40-4}
 \end{figure}
-For every seed and split: policy cost divided by global-best cost on held-out views is at most 0.985, and policy cost divided by selector-only cost is at most 1.0.
+\subsection*{Guards of a run}
+\Cref{fig:o40-seq} shows a full run in order and what the gate reads at the end.
+\begin{nospseq}{run\_all.bat,integrity,run\_flow.py,tool (C++),trainer (Python),gate}{40 full run: the stages of its flow and the guards that can stop it (red). Stages from its run\_flow.py; guards from the playground rules.\label{fig:o40-seq}}
+  \nospmsg{1}{2}{static check first}
+  \nospguard{2}{no fake data, launcher, gate spec}{BROKEN: ERROR verdict}
+  \nospmsg{1}{3}{full run}
+  \nospmsg{3}{4}{poses: dump the orbit}
+  \nospmsg{3}{4}{select: every entrant per pose}
+  \nospreply{4}{3}{sidecar costs}
+  \nospmsg{3}{5}{train selector, training fold only}
+  \nospmsg{3}{5}{calibrate: 3 signals, fit each tier}
+  \nospmsg{3}{4}{score: policy on held-out views}
+  \nospnote{3}{other meshes: reported, not gated}
+  \nospmsg{3}{6}{per seed x split: policy / global best $\leq$ 0.985; policy / selector only $\leq$ 1.0}
+  \nospnote{4}{FAIL 0 of 6}
+\end{nospseq}
 
 \subsection*{Results against the baselines}
 \Cref{tab:o40-5} lists the results against the baselines.

@@ -18,16 +18,40 @@ The usual engine sorts by material first, which cuts binds but ignores depth. He
 \caption{Schematic: 112\_state\_sort\_order at run time.}\label{fig:o112-1}
 \end{figure}
 
+\subsection*{Architecture}
+\Cref{fig:o112-arch} shows what is trained offline and what runs for each view.
+\begin{figure}[H]\centering
+\begin{tikzpicture}
+  \node[nosp/data, text width=2.4cm] (lab) at (0,3.2) {state ids and depth labels on the training poses};
+  \node[nosp/model, text width=2.4cm] (net) at (4.1,3.2) {MLP 3 x 128 on 10 features, per mesh and seed, ONNX};
+  \node[nosp/data, text width=2.4cm] (cam) at (0,0) {camera position and group features};
+  \node[nosp/cpu, text width=2.4cm] (key) at (4.1,0) {network sort key per group};
+  \node[nosp/cpu, text width=2.4cm] (sort) at (8.2,0) {sort};
+  \node[nosp/gpu, text width=2.4cm] (draw) at (12.3,0) {draws in order};
+  \draw[nosp/arrow] (lab) -- node[above, font=\scriptsize, fill=white, inner sep=1pt] {labels} (net);
+  \draw[nosp/arrow] (net) -- node[right, font=\scriptsize, fill=white, inner sep=1pt] {ONNX} (key);
+  \draw[nosp/arrow] (cam) -- (key);
+  \draw[nosp/arrow] (key) -- node[above, font=\scriptsize, fill=white, inner sep=1pt] {keys} (sort);
+  \draw[nosp/arrow] (sort) -- node[above, font=\scriptsize, fill=white, inner sep=1pt] {order} (draw);
+  \begin{scope}[on background layer]
+    \node[draw=nospModel, dashed, rounded corners, fit=(lab)(net), inner sep=6pt, label={[font=\scriptsize, text=nospModel]above:offline (Python)}] {};
+    \node[draw=nospCpu, dashed, rounded corners, fit=(key)(sort), inner sep=6pt, label={[font=\scriptsize, text=nospCpu]below:CPU, per view}] {};
+    \node[draw=nospGpu, dashed, rounded corners, fit=(draw), inner sep=6pt, label={[font=\scriptsize, text=nospGpu]below:GPU}] {};
+  \end{scope}
+\end{tikzpicture}
+\caption{112 architecture: the sort-key network is trained offline per mesh and seed; at run time the CPU gives each group a key from the camera position and the group features and sorts, and the GPU draws in that order.}\label{fig:o112-arch}
+\end{figure}
+
 \subsection*{Visual}
 No picture of this idea exists in \texttt{doc/repport/diagrams/} or in \texttt{.ignore/benchmark\_results/}, so the sketch below is a schematic.
 \Cref{fig:o112-2} compares the fixed rule with the learned rule.
-\begin{figure}[H]\centering
-\begin{tikzpicture}[node distance=3mm]
-  \node[nosp/box, text width=10cm] (b) {Fixed rule: sort by material, then depth};
-  \node[nosp/model, text width=10cm, below=of b] (a) {Learned rule: one learned key per group and view};
-\end{tikzpicture}
-\caption{Schematic: the fixed rule against the learned rule for this idea.}\label{fig:o112-2}
-\end{figure}
+\nospsidebyside{sort by material, then depth}{%
+  \foreach \i/\k in {0/nospData,1/nospData,2/nospData,3/nospGpu,4/nospGpu,5/nospGpu} \fill[\k!40, draw=black!50] (-2.1+\i*0.8,-0.5) rectangle ++(0.7,1.0);
+  \node[font=\scriptsize, text width=4.6cm, align=center] at (0,-1.3) {colour = material; one change of material};}{%
+  learned key}{%
+  \foreach \i/\k in {0/nospData,1/nospGpu,2/nospData,3/nospGpu,4/nospData,5/nospGpu} \fill[\k!40, draw=black!50] (-2.1+\i*0.8,-0.5) rectangle ++(0.7,1.0);
+  \node[font=\scriptsize, text width=4.6cm, align=center] at (0,-1.3) {colour = material; the material changes between neighbours};}%
+  {Six groups of one view, as an example: the draw order of the state sort against a learned order, coloured by material. Illustration, not a measured view.\label{fig:o112-2}}
 
 \subsection*{Model}
 An MLP of 3 layers of 128 on 10 features per view and group, trained per mesh and seed (1337, 2024, 7) and exported to ONNX\citep{onnxruntime} (playground README). Training size and epochs: \notrecorded.
@@ -65,6 +89,26 @@ Gate, as recorded: the learned order against the state sort (material first), on
 \caption{Schematic: arms, runs, criterion and outcome of the gate of 112\_state\_sort\_order.}\label{fig:o112-4}
 \end{figure}
 
+\subsection*{Guards of a run}
+\Cref{fig:o112-seq} shows a full run in order, and every point where a guard can stop it before the gate is read.
+\begin{nospseq}{run\_all.bat,integrity,run\_flow.py,trainer,tool (C++),gate}{112 full run: the stages of its flow and the guards that can stop it (red). Stages from its run\_flow.py; guards from the playground rules.\label{fig:o112-seq}}
+  \nospmsg{1}{2}{static check first}
+  \nospguard{2}{no fake data, launcher, gate spec}{BROKEN: ERROR verdict}
+  \nospmsg{1}{3}{full run (measured)}
+  \nospguard{3}{pins: idea \idearef{96}'s and 95's outputs}{stop}
+  \nospmsg{3}{5}{tool at its pin, \texttt{-{}-self-check}}
+  \nospguard{5}{self-check}{ERROR}
+  \nospmsg{3}{5}{labels: state ids, depth labels}
+  \nospmsg{3}{4}{train: MLP on pair features, ONNX}
+  \nospmsg{3}{4}{orders: keys of 12 held-out directions}
+  \nospguard{3}{network must decide}{BLOCKED}
+  \nospguard{3}{renderer is the RTX 3080, quiet}{INCOMPLETE}
+  \nospmsg{3}{5}{timing: state sort, learned, ablations}
+  \nospguard{3}{A/A: 0.25 \%, half-width 0.5 \%}{INCOMPLETE (BLOCKED)}
+  \nospmsg{3}{6}{per tier: worst-seed median and CI $<$ 1}
+  \nospnote{3}{FAIL 0 of 3 tiers}
+\end{nospseq}
+
 \subsection*{Results against the baselines}
 \Cref{tab:o112-5} lists the arms and their results.
 \begin{table}[H]\centering\small\raggedright
@@ -80,6 +124,15 @@ Pooled A/A control & 9 merged meshes & none & none & 1.0003-1.0014; half-width 0
 \bottomrule
 \end{tabularx}
 \end{table}
+\Cref{fig:o112-c1} charts the table's ratios against the state sort.
+\begin{nospchart}[nosp ratio, xmax=1.6, xtick={1.0,1.2,1.4}, height=5.0cm]{time / state sort time (above 1 is slower)}{Learned T100k,Learned T250k,Learned T500k,Constant key,Distance order,Pooled A/A}{Learned key per tier, worst of 3 seeds (red: slower than the state sort). Purple: ranges of the two ablations and of the pooled A/A control.\label{fig:o112-c1}}
+  \nospratio{Learned T100k}{1.3302}{nospFail}
+  \nospratio{Learned T250k}{1.3647}{nospFail}
+  \nospratio{Learned T500k}{1.1309}{nospFail}
+  \nosprange{Constant key}{1.11}{1.34}{nospPurple}
+  \nosprange{Distance order}{1.08}{1.32}{nospPurple}
+  \nosprange{Pooled A/A}{1.0003}{1.0014}{nospPurple}
+\end{nospchart}
 
 \subsection*{Limits and disclaimer}
 FAIL: 13 to 36 \% slower than the state sort. The learned order makes about 71 state switches against 23 for the three-by-24 bucketing (item 35). The second look at failures classed it as an idea with no room even if built perfectly (item 214). The re-run had an INVALID hardware record (foreign load of 13.7 \% and 8.7 \% in two of 13 samples), but the A/A passed in every tier under the same load.

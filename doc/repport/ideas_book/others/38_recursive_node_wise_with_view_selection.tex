@@ -2,18 +2,24 @@
 
 \subsection*{Mechanism}
 A classifier first picks one split family for a view (axis, camera frame, PCA or view depth). A recursive model then predicts each node's split inside that family only, so it cannot pick a family that is wrong for the view.
-\Cref{fig:o38-1} shows the run-time path.
+
+\subsection*{Architecture}
+\Cref{fig:o38-arch} shows the design: the classifier and the recursive models are built once (planned, never trained); the choice and the tree run on the CPU for each view.
 \begin{figure}[H]\centering
-\begin{tikzpicture}[node distance=4mm and 5mm]
-  \node[nosp/data, text width=2.7cm] (n0) {view pose};
-  \node[nosp/model, text width=2.7cm, right=of n0] (n1) {classifier picks a family};
-  \node[nosp/model, text width=2.7cm, right=of n1] (n2) {recursive model, inside that family};
-  \node[nosp/box, text width=2.7cm, right=of n2] (n3) {tree built};
-  \draw[nosp/arrow] (n0) -- (n1);
-  \draw[nosp/arrow] (n1) -- (n2);
-  \draw[nosp/arrow] (n2) -- (n3);
+\begin{tikzpicture}[node distance=6mm and 7mm]
+  \node[nosp/data, text width=1.9cm] (cam) {view pose};
+  \node[nosp/cpu, text width=2.3cm, right=of cam] (cls) {classifier picks a family};
+  \node[nosp/cpu, text width=2.5cm, right=of cls] (rec) {recursive model, inside that family};
+  \node[nosp/cpu, text width=1.9cm, right=of rec] (tree) {tree built};
+  \node[nosp/model, text width=2.3cm, above=7mm of cls] (m1) {view classifier (planned)};
+  \node[nosp/model, text width=2.5cm, above=7mm of rec] (m2) {one recursive model per family (planned)};
+  \draw[nosp/arrow] (cam) -- (cls); \draw[nosp/arrow] (cls) -- node[above, font=\scriptsize] {family} (rec); \draw[nosp/arrow] (rec) -- (tree);
+  \draw[nosp/arrow] (m1) -- (cls); \draw[nosp/arrow] (m2) -- (rec);
+  \begin{scope}[on background layer]
+    \node[draw=nospCpu, dashed, rounded corners, fit=(cls)(rec)(tree), inner sep=6pt, label={[font=\scriptsize, text=nospCpu]south:CPU, per view (as designed)}] {};
+  \end{scope}
 \end{tikzpicture}
-\caption{Mechanism of \texttt{38\_recursive\_node\_wise\_with\_view\_selection} at run time (schematic).}\label{fig:o38-1}
+\caption{38 architecture, as designed: nothing was trained; the pre-check stopped the run first.}\label{fig:o38-arch}
 \end{figure}
 
 \subsection*{Visual}
@@ -22,6 +28,15 @@ A classifier first picks one split family for a view (axis, camera frame, PCA or
 \includegraphics[width=.6\linewidth,height=5cm,keepaspectratio]{doc/repport/diagrams/38_recursive_node_wise_with_view_selection.png}
 \caption{Existing picture from the repository (doc/repport/diagrams).}\label{fig:o38-2}
 \end{figure}
+
+\Cref{fig:o38-sbs} compares the two arms of the gate.
+\nospsidebyside{A0: axis-only recursive}{%
+  \foreach \c in {0,...,3} \foreach \r in {0,1} \fill[nospData!55] ({-1.7+\c*0.9},{0.9-\r*0.9}) rectangle ++(0.8,0.8);
+  \node[font=\scriptsize, text width=4.6cm, align=center] at (0,-1.1) {every view uses the axis family};}{%
+  A1: select a family, then recurse}{%
+  \foreach \c/\col in {0/nospData,1/nospModel,2/nospGpu,3/nospCpu} \foreach \r in {0,1} \fill[\col!55] ({-1.7+\c*0.9},{0.9-\r*0.9}) rectangle ++(0.8,0.8);
+  \node[font=\scriptsize, text width=4.6cm, align=center] at (0,-1.1) {each view gets its own family (four colours)};}%
+  {Illustration, not a measured view: eight views (squares) and the split family each one is given. The pre-check found almost no gain from choosing per view.\label{fig:o38-sbs}}
 
 \subsection*{Model}
 Planned, not trained. The run stopped at the pre-check, so neither the classifier nor the recursive model was trained. No model is trained.
@@ -41,6 +56,19 @@ Planned, not trained. The run stopped at the pre-check, so neither the classifie
 \caption{Gate of \texttt{38\_recursive\_node\_wise\_with\_view\_selection} (schematic).}\label{fig:o38-3}
 \end{figure}
 Pre-check: the label-tree oracle gain of per-view family choice must be at least 2 \% on training views. The gate then asks, for every seed, that the pooled A1 cost be at most 0.98 of the pooled A0 cost on held-out views.
+
+\subsection*{Guards of a run}
+\Cref{fig:o38-seq} shows a full run in order, and every point where a guard can stop it before the gate is read.
+\begin{nospseq}{run\_all.bat,integrity,run\_flow.py,tool (C++),gate}{38 full run: the stages of its flow and the guards that can stop it (red). Stages from its run\_flow.py; guards from the playground rules.\label{fig:o38-seq}}
+  \nospmsg{1}{2}{static check first}
+  \nospguard{2}{no fake data, launcher, gate spec}{BROKEN: ERROR verdict}
+  \nospmsg{1}{3}{full run}
+  \nospmsg{3}{4}{dataset, labels: one \texttt{.hier} per family}
+  \nospreply{4}{3}{label trees}
+  \nospguard{3}{pre-check: oracle gain of per-view family choice, at least 2 \%}{FAIL: 0.011 \%, stop}
+  \nospmsg{3}{5}{summary: decision}
+  \nospnote{1}{FAIL (2026-11-05): train, predict, score and parity not reached}
+\end{nospseq}
 
 \subsection*{Results against the baselines}
 \Cref{tab:o38-4} lists the results against the baselines.

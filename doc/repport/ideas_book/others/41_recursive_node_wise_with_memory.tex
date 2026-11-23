@@ -16,6 +16,44 @@ Idea \idearef{09}'s recursive model already carries a hidden state. This idea ad
 \caption{Mechanism of \texttt{41\_recursive\_node\_wise\_with\_memory} at run time (schematic).}\label{fig:o41-1}
 \end{figure}
 
+\subsection*{Architecture}
+\Cref{fig:o41-arch} shows the offline build, the per-node inputs and the recursion.
+\begin{figure}[H]\centering
+\begin{tikzpicture}
+  \node[nosp/data, text width=2.4cm] (lab) at (0,3.2) {label trees (180 views, one mesh)};
+  \node[nosp/model, text width=2.4cm] (tr) at (8.2,3.2) {60 full-batch steps};
+  \node[nosp/data, text width=2.4cm] (parent) at (0,0) {parent's axis and offset};
+  \node[nosp/cpu, text width=2.4cm] (resid) at (4.1,0) {geometric residual};
+  \node[nosp/cpu, text width=2.4cm] (mlp) at (8.2,0) {recursive MLP (64 wide), ONNX Runtime};
+  \node[nosp/box, text width=2.4cm] (split) at (12.3,0) {split of this node};
+  \draw[nosp/arrow] (lab) -- node[above, font=\scriptsize, fill=white, inner sep=1pt] {labels} (tr);
+  \draw[nosp/arrow] (tr) -- node[right, font=\scriptsize, fill=white, inner sep=1pt] {weights} (mlp);
+  \draw[nosp/arrow] (parent) -- node[above, font=\scriptsize, fill=white, inner sep=1pt] {split} (resid);
+  \draw[nosp/arrow] (resid) -- node[above, font=\scriptsize, fill=white, inner sep=1pt] {inputs} (mlp);
+  \draw[nosp/arrow] (mlp) -- node[above, font=\scriptsize, fill=white, inner sep=1pt] {split} (split);
+  \draw[nosp/arrow, dashed] (split.south) -- ++(0,-2.0) -| (parent.south) node[pos=0.25, below, font=\scriptsize] {the children recurse};
+  \begin{scope}[on background layer]
+    \node[draw=nospModel, dashed, rounded corners, fit=(lab)(tr), inner sep=6pt, label={[font=\scriptsize, text=nospModel]above:offline (Python): the pre-check training}] {};
+    \node[draw=nospCpu, dashed, rounded corners, fit=(resid)(mlp), inner sep=6pt, label={[font=\scriptsize, text=nospCpu]below:CPU, per node}] {};
+  \end{scope}
+\end{tikzpicture}
+\caption{41 architecture: the label trees and the network weights are built offline; at run time the CPU feeds each node the parent split and its geometric residual, and the split recurses into the children.}\label{fig:o41-arch}
+\end{figure}
+
+\Cref{fig:o41-sbs} compares the inputs of the control with the inputs of the memory arm.
+\nospsidebyside{M0: hidden state only}{%
+  \node[nosp/data, text width=1.5cm] (h) at (-2.2,0) {hidden state};
+  \node[nosp/model, text width=1.3cm] (m) at (0,0) {MLP};
+  \node[nosp/box, text width=1.0cm] (s) at (2.1,0) {split};
+  \draw[nosp/arrow] (h) -- (m); \draw[nosp/arrow] (m) -- (s);}{%
+  M2: parent and residual added}{%
+  \node[nosp/data, text width=1.5cm, font=\scriptsize, minimum height=5mm] (h) at (-2.2,0.85) {hidden state};
+  \node[nosp/data, text width=1.5cm, font=\scriptsize, minimum height=5mm] (p) at (-2.2,0) {parent split};
+  \node[nosp/data, text width=1.5cm, font=\scriptsize, minimum height=5mm] (r) at (-2.2,-0.85) {residual};
+  \node[nosp/model, text width=1.3cm] (m) at (0,0) {MLP};
+  \node[nosp/box, text width=1.0cm] (s) at (2.1,0) {split};
+  \draw[nosp/arrow] (h) -- (m); \draw[nosp/arrow] (p) -- (m); \draw[nosp/arrow] (r) -- (m); \draw[nosp/arrow] (m) -- (s);}%
+  {Inputs of one node, as an example: the control against the arm with explicit memory. Illustration, not a measured view.\label{fig:o41-sbs}}
 \subsection*{Visual}
 \Cref{fig:o41-2} is the picture kept in the repository.
 \begin{figure}[H]\centering
@@ -53,7 +91,20 @@ Idea \idearef{09}'s recursive MLP (64 wide) with the memory inputs, run in Pytho
 \end{tikzpicture}
 \caption{Gate of \texttt{41\_recursive\_node\_wise\_with\_memory} (schematic).}\label{fig:o41-4}
 \end{figure}
-Pre-check: if the best-case arm M3 (measured residual) does not reach 0.99, the flow ends FAIL. The gate then asks, for every seed, that M2 be at most 0.99 of M0 at depth 3 on held-out views.
+The gate then asks, for every seed, that M2 be at most 0.99 of M0 at depth 3 on held-out views.
+
+\subsection*{Guards of a run}
+\Cref{fig:o41-seq} shows the run in order, and the pre-check that ended it.
+\begin{nospseq}{run\_all.bat,integrity,run\_flow.py,trainer,tool (C++),gate}{41 full run: the stages of its flow up to the pre-check, which ended it (red). Stages from its run\_flow.py; guards from the playground rules.\label{fig:o41-seq}}
+  \nospmsg{1}{2}{static check first}
+  \nospguard{2}{no fake data, launcher, gate spec}{BROKEN: ERROR verdict}
+  \nospmsg{1}{3}{full run}
+  \nospmsg{3}{5}{dataset, labels (plane for plane)}
+  \nospmsg{3}{4}{train M0 and M3 per seed}
+  \nospmsg{3}{5}{score: rollout on held-out views}
+  \nospguard{3}{pre-check: M3 reaches 0.99 of M0?}{FAIL: no headroom}
+  \nospnote{3}{ended at the pre-check (2026-11-05)}
+\end{nospseq}
 
 \subsection*{Results against the baselines}
 \Cref{tab:o41-5} lists the arms and their results.
@@ -67,6 +118,16 @@ Control (model) against SAH~\citep{goldsmith1987automatic,macdonald1990heuristic
 Label tree against SAH & held-out & none & none & 1.9 \% better than SAH \\
 \bottomrule\end{tabularx}
 \end{table}
+\Cref{fig:o41-c1} charts the best-case gains of the table against the 1 \% the pre-check needs.
+\begin{nospchart}[nosp base, xmin=0, enlarge x limits={upper, value=0.12}, xmax=1.3, height=3.8cm]{best-case gain over M0 (\%)}{Best case: run 1,Best case: run 2,Best case: run 3,Needed}{Gain of the best-case arm (measured residual) on each of 3 seeds. Red: below the 1 \% needed; the runs are in the table's order.\label{fig:o41-c1}}
+  \addplot[nosp worse] coordinates {(0.42,Best case: run 1) (0.04,Best case: run 2) (0.49,Best case: run 3)};
+  \addplot[nosp reported] coordinates {(1,Needed)};
+\end{nospchart}
+\Cref{fig:o41-c2} charts the two comparisons with SAH.
+\begin{nospchart}[nosp gain, height=3.0cm]{\% better than SAH (right) or worse (left)}{Label tree,Control model}{The label tree and the control model against SAH on held-out views.\label{fig:o41-c2}}
+  \addplot[nosp better] coordinates {(1.9,Label tree)};
+  \addplot[nosp worse] coordinates {(-2.8,Control model)};
+\end{nospchart}
 
 \subsection*{Limits and disclaimer}
 The catalog's fail class is 'idea'. The near-miss audit of 2026-11-17 (item 117 of my decisions record) gives the cause as no headroom: even the best case gained under 0.5 \% against a 1 \% bar, and the label tree itself was only 1.9 \% better than SAH. Decision: DROP. The audit counted 60 full-batch steps, 180 views and one mesh.

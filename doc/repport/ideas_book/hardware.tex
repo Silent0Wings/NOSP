@@ -65,20 +65,34 @@ choose. The CPU temperature cannot be read on this machine (item 28).
 Each timed run writes a hardware record, \path{hardware_run.json}, with a status of \texttt{VALID} or
 \texttt{INVALID}. The check has three steps (\path{tools/bench/preflight.py}, \path{tools/bench/run_measured.py}).
 
+\Cref{fig:hw_validity} shows the three steps in order and the guard of each (the exit codes are in the figure).
+
+\begin{nospseq}{lanes.py,run\_measured,preflight,timed command,hardware record}{The hardware-validity check of one timed run. Red boxes are guards.\label{fig:hw_validity}}
+  \nospguard{1}{laptop on battery}{queue waits}
+  \nospmsg{1}{2}{start, pin cores 4,5}
+  \nospmsg{2}{3}{checks P1 to P6}
+  \nospguard{3}{any check fails}{exit 4, run not started}
+  \nospreply{3}{2}{all pass}
+  \nospmsg{2}{4}{launch}
+  \nospguard{4}{load sample over limit}{exit 6, LOAD\_INVALID}
+  \nospnote{4}{thermal guard: pause at 78 $^{\circ}$C, resume below 47 $^{\circ}$C}
+  \nospreply{4}{2}{timings}
+  \nospmsg{2}{5}{write \texttt{hardware\_run.json}}
+  \nospguard{2}{record INVALID}{never a clean PASS}
+  \nospnote{2}{a full-run PASS with INVALID: one quiet re-time}
+\end{nospseq}
+
 \begin{enumerate}[leftmargin=*]
   \item \textbf{Before the run (preflight).} Six checks. P1: the CPU is a known machine in
   \path{.ignore/benchmark_results/machines.json}. P2: the renderer string names the GPU the run expects.
   P3: the machine is on AC power and on its expected power plan. P4: foreign CPU load is below the
   machine's limit. P5: a GPU timing is not held back by the CPU. P6: GPU clocks and temperature are
-  recorded. Any FAIL stops the run before it starts (exit code 4).
-  \item \textbf{During the run.} The load is sampled. A sample above the machine's limit makes the run
-  INVALID and writes a \path{LOAD_INVALID} file (exit code 6). The Ryzen limit is 8 \% (registry value,
+  recorded.
+  \item \textbf{During the run.} The load is sampled. The Ryzen limit is 8 \% (registry value,
   provisional). The warning file in \path{.ignore/HARDWARE_ENVIRONMENT_WARNING.md} says 15 \% for the same
   row. The registry is the value the code reads, so this book uses 8 \%.
-  \item \textbf{After the run.} The record is written. The rules then apply: an INVALID record never gives a
-  clean PASS (\path{playground/PLAYGROUND_RULES.md}, sections 11 and 17). A full-run PASS with an INVALID
-  record gets one quiet re-time of its timed stages (my decision of 2026-11-19). If the laptop is on battery, the
-  queue waits instead of starting a timed run (item 82).
+  \item \textbf{After the run.} The record is written and the rules apply
+  (\path{playground/PLAYGROUND_RULES.md}, sections 11 and 17; my decision of 2026-11-19 for the re-time).
 \end{enumerate}
 
 Programs I keep open can break a record. A git client that runs in the background can start

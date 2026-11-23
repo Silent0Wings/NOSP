@@ -2,32 +2,104 @@
 
 \subsection*{Mechanism}
 Tiled shading~\citep{harada2012forward} tests every light against every screen tile to build a light list per tile. A network predicts which lights a tile will probably see, and only those pairs are tested exactly against the tile's frustum.
-\Cref{fig:o106-1} shows the run-time path.
+\Cref{fig:o106-1} shows what runs where, and what passes between the parts.
 \begin{figure}[H]\centering
-\begin{tikzpicture}[node distance=4mm and 3mm]
-  \node[nosp/data, text width=2.5cm] (n0) {camera position and tile};
-  \node[nosp/cpu, text width=2.5cm, right=of n0] (n1) {MLP keep probability per light (CPU)};
-  \node[nosp/gate, text width=2.5cm, right=of n1] (n2) {threshold per mesh};
-  \node[nosp/gpu, text width=2.5cm, right=of n2] (n3) {exact frustum test, kept pairs};
-  \node[nosp/pass, text width=2.5cm, right=of n3] (n4) {light list per tile};
-  \draw[nosp/arrow] (n0) -- (n1);
-  \draw[nosp/arrow] (n1) -- (n2);
-  \draw[nosp/arrow] (n2) -- (n3);
-  \draw[nosp/arrow] (n3) -- (n4);
+\begin{tikzpicture}[node distance=7mm and 9mm]
+  \node[nosp/data, text width=2.0cm] (tile) {camera position and tile};
+  \node[nosp/cpu, text width=2.0cm, right=of tile] (mlp) {MLP keep probability per light};
+  \node[nosp/gate, text width=2.0cm, right=of mlp] (thr) {threshold per mesh};
+  \node[nosp/gpu, text width=2.0cm, right=of thr] (test) {exact frustum test, kept pairs};
+  \node[nosp/pass, text width=2.0cm, right=of test] (ll) {light list per tile};
+  \node[nosp/data, text width=2.0cm, above=10mm of tile] (lights) {128 point lights per mesh};
+  \node[nosp/model, text width=2.0cm, above=10mm of mlp] (tr) {one MLP per mesh and seed (torch)};
+  \node[nosp/data, text width=2.0cm, above=10mm of thr] (cal) {calibration views: tau (0.1 \% dropped)};
+  \draw[nosp/arrow] (tile) -- node[above, font=\scriptsize] {tile} (mlp);
+  \draw[nosp/arrow] (mlp) -- node[above, font=\scriptsize] {prob.} (thr);
+  \draw[nosp/arrow] (thr) -- node[above, font=\scriptsize] {kept} (test);
+  \draw[nosp/arrow] (test) -- node[above, font=\scriptsize] {list} (ll);
+  \draw[nosp/arrow] (lights) -- node[above, font=\scriptsize] {labels} (tr);
+  \draw[nosp/arrow] (tr) -- node[right, font=\scriptsize] {weights} (mlp);
+  \draw[nosp/arrow] (cal) -- (thr);
+  \begin{scope}[on background layer]
+    \node[draw=nospModel, dashed, rounded corners, fit=(lights)(tr)(cal), inner sep=6pt, label={[font=\scriptsize, text=nospModel]north east:offline, built once}] {};
+    \node[draw=nospCpu, dashed, rounded corners, fit=(mlp), inner sep=6pt, label={[font=\scriptsize, text=nospCpu]north east:CPU}] {};
+    \node[draw=nospGpu, dashed, rounded corners, fit=(test), inner sep=6pt, label={[font=\scriptsize, text=nospGpu]north east:GPU}] {};
+  \end{scope}
 \end{tikzpicture}
-\caption{Schematic: 106\_tiled\_light\_lists at run time.}\label{fig:o106-1}
+\caption{106 architecture: the networks and thresholds are built offline; at run time the CPU network scores each light for a tile and only the kept pairs go to the exact test.}\label{fig:o106-1}
 \end{figure}
 
 \subsection*{Visual}
 No picture of this idea exists in \texttt{doc/repport/diagrams/} or in \texttt{.ignore/benchmark\_results/}, so the sketch below is a schematic.
 \Cref{fig:o106-2} contrasts the fixed rule with the learned rule.
-\begin{figure}[H]\centering
-\begin{tikzpicture}[node distance=3mm]
-  \node[nosp/box, text width=10cm] (b) {Fixed rule: every light tested against every tile};
-  \node[nosp/model, text width=10cm, below=of b] (a) {Learned rule: only predicted lights tested exactly};
-\end{tikzpicture}
-\caption{Schematic: the fixed rule against the learned rule for this idea.}\label{fig:o106-2}
-\end{figure}
+\nospsidebyside{fixed rule}{%
+\fill[nospGpu!60] (-2.0,-1.0) rectangle ++(0.45,0.45);
+\fill[nospGpu!60] (-1.5,-1.0) rectangle ++(0.45,0.45);
+\fill[nospGpu!60] (-1.0,-1.0) rectangle ++(0.45,0.45);
+\fill[nospGpu!60] (-0.5,-1.0) rectangle ++(0.45,0.45);
+\fill[nospGpu!60] (0.0,-1.0) rectangle ++(0.45,0.45);
+\fill[nospGpu!60] (0.5,-1.0) rectangle ++(0.45,0.45);
+\fill[nospGpu!60] (1.0,-1.0) rectangle ++(0.45,0.45);
+\fill[nospGpu!60] (1.5,-1.0) rectangle ++(0.45,0.45);
+\fill[nospGpu!60] (-2.0,-0.5) rectangle ++(0.45,0.45);
+\fill[nospGpu!60] (-1.5,-0.5) rectangle ++(0.45,0.45);
+\fill[nospGpu!60] (-1.0,-0.5) rectangle ++(0.45,0.45);
+\fill[nospGpu!60] (-0.5,-0.5) rectangle ++(0.45,0.45);
+\fill[nospGpu!60] (0.0,-0.5) rectangle ++(0.45,0.45);
+\fill[nospGpu!60] (0.5,-0.5) rectangle ++(0.45,0.45);
+\fill[nospGpu!60] (1.0,-0.5) rectangle ++(0.45,0.45);
+\fill[nospGpu!60] (1.5,-0.5) rectangle ++(0.45,0.45);
+\fill[nospGpu!60] (-2.0,0.0) rectangle ++(0.45,0.45);
+\fill[nospGpu!60] (-1.5,0.0) rectangle ++(0.45,0.45);
+\fill[nospGpu!60] (-1.0,0.0) rectangle ++(0.45,0.45);
+\fill[nospGpu!60] (-0.5,0.0) rectangle ++(0.45,0.45);
+\fill[nospGpu!60] (0.0,0.0) rectangle ++(0.45,0.45);
+\fill[nospGpu!60] (0.5,0.0) rectangle ++(0.45,0.45);
+\fill[nospGpu!60] (1.0,0.0) rectangle ++(0.45,0.45);
+\fill[nospGpu!60] (1.5,0.0) rectangle ++(0.45,0.45);
+\fill[nospGpu!60] (-2.0,0.5) rectangle ++(0.45,0.45);
+\fill[nospGpu!60] (-1.5,0.5) rectangle ++(0.45,0.45);
+\fill[nospGpu!60] (-1.0,0.5) rectangle ++(0.45,0.45);
+\fill[nospGpu!60] (-0.5,0.5) rectangle ++(0.45,0.45);
+\fill[nospGpu!60] (0.0,0.5) rectangle ++(0.45,0.45);
+\fill[nospGpu!60] (0.5,0.5) rectangle ++(0.45,0.45);
+\fill[nospGpu!60] (1.0,0.5) rectangle ++(0.45,0.45);
+\fill[nospGpu!60] (1.5,0.5) rectangle ++(0.45,0.45);
+\node[font=\scriptsize, text width=4.6cm, align=center] at (0,-1.6) {every light is tested against every tile};}{learned rule}{%
+\draw[nospSkip!50] (-2.0,-1.0) rectangle ++(0.45,0.45);
+\fill[nospGpu!60] (-1.5,-1.0) rectangle ++(0.45,0.45);
+\draw[nospSkip!50] (-1.0,-1.0) rectangle ++(0.45,0.45);
+\draw[nospSkip!50] (-0.5,-1.0) rectangle ++(0.45,0.45);
+\draw[nospSkip!50] (0.0,-1.0) rectangle ++(0.45,0.45);
+\draw[nospSkip!50] (0.5,-1.0) rectangle ++(0.45,0.45);
+\draw[nospSkip!50] (1.0,-1.0) rectangle ++(0.45,0.45);
+\draw[nospSkip!50] (1.5,-1.0) rectangle ++(0.45,0.45);
+\fill[nospGpu!60] (-2.0,-0.5) rectangle ++(0.45,0.45);
+\draw[nospSkip!50] (-1.5,-0.5) rectangle ++(0.45,0.45);
+\draw[nospSkip!50] (-1.0,-0.5) rectangle ++(0.45,0.45);
+\draw[nospSkip!50] (-0.5,-0.5) rectangle ++(0.45,0.45);
+\fill[nospGpu!60] (0.0,-0.5) rectangle ++(0.45,0.45);
+\draw[nospSkip!50] (0.5,-0.5) rectangle ++(0.45,0.45);
+\draw[nospSkip!50] (1.0,-0.5) rectangle ++(0.45,0.45);
+\draw[nospSkip!50] (1.5,-0.5) rectangle ++(0.45,0.45);
+\draw[nospSkip!50] (-2.0,0.0) rectangle ++(0.45,0.45);
+\draw[nospSkip!50] (-1.5,0.0) rectangle ++(0.45,0.45);
+\fill[nospGpu!60] (-1.0,0.0) rectangle ++(0.45,0.45);
+\draw[nospSkip!50] (-0.5,0.0) rectangle ++(0.45,0.45);
+\draw[nospSkip!50] (0.0,0.0) rectangle ++(0.45,0.45);
+\fill[nospGpu!60] (0.5,0.0) rectangle ++(0.45,0.45);
+\draw[nospSkip!50] (1.0,0.0) rectangle ++(0.45,0.45);
+\draw[nospSkip!50] (1.5,0.0) rectangle ++(0.45,0.45);
+\draw[nospSkip!50] (-2.0,0.5) rectangle ++(0.45,0.45);
+\draw[nospSkip!50] (-1.5,0.5) rectangle ++(0.45,0.45);
+\draw[nospSkip!50] (-1.0,0.5) rectangle ++(0.45,0.45);
+\draw[nospSkip!50] (-0.5,0.5) rectangle ++(0.45,0.45);
+\draw[nospSkip!50] (0.0,0.5) rectangle ++(0.45,0.45);
+\draw[nospSkip!50] (0.5,0.5) rectangle ++(0.45,0.45);
+\fill[nospGpu!60] (1.0,0.5) rectangle ++(0.45,0.45);
+\draw[nospSkip!50] (1.5,0.5) rectangle ++(0.45,0.45);
+\node[font=\scriptsize, text width=4.6cm, align=center] at (0,-1.6) {only the lights the network keeps are tested exactly};}%
+  {Light-tile pairs of a few tiles, as an example: what is tested exactly (orange) and what is skipped (magenta outline). Illustration, not a measured view.\label{fig:o106-2}}
 
 \subsection*{Model}
 One small MLP per mesh and seed, in torch on the CPU. It gives the keep probability of each light for each tile. A threshold per mesh and arm is set on calibration views, dropping at most 0.1 \% of the visible lights. Each mesh gets its own synthetic set of 128 point lights (playground README). Training size and epochs: \notrecorded.
@@ -65,6 +137,28 @@ Gate, as recorded: learned light lists against the exact tile-light list build, 
 \caption{Schematic: arms, runs, criterion and outcome of the gate of 106\_tiled\_light\_lists.}\label{fig:o106-4}
 \end{figure}
 
+\subsection*{Guards of a run}
+\Cref{fig:o106-seq} shows a full run in order, and every point where a guard can stop it before the gate is read.
+\begin{nospseq}{run\_all.bat,integrity,run\_flow.py,tool (C++),GPU,gate}{106 full run: the stages of its flow and the guards that can stop it (red). Stages from its run\_flow.py; guards from the playground rules.\label{fig:o106-seq}}
+  \nospmsg{1}{2}{static check first}
+  \nospguard{2}{no fake data, launcher, gate spec}{BROKEN: ERROR verdict}
+  \nospmsg{1}{3}{full run (measured)}
+  \nospguard{3}{pins; idea \idearef{96} recorded inputs}{stop}
+  \nospmsg{3}{4}{build at pin, \texttt{-{}-self-check}}
+  \nospguard{4}{self-check}{ERROR}
+  \nospmsg{3}{4}{labels: calibration and training views}
+  \nospnote{3}{train one MLP per mesh and seed; calibrate tau}
+  \nospguard{3}{hardware preflight: RTX 3080, quiet}{INCOMPLETE}
+  \nospmsg{3}{4}{time: exact, A/A twin, networks, ablations}
+  \nospmsg{4}{5}{draw}
+  \nospreply{5}{4}{GPU timing}
+  \nospreply{4}{3}{rows}
+  \nospguard{3}{network must decide; baseline share}{unearned mark}
+  \nospguard{3}{pooled A/A control holds}{INCOMPLETE}
+  \nospmsg{3}{6}{per tier: worst-seed ratio and joint CI}
+  \nospnote{4}{PASS, earned; not graduated}
+\end{nospseq}
+
 \subsection*{Results against the baselines}
 \Cref{tab:o106-5} lists the results against the baselines.
 \begin{table}[H]\centering\small\raggedright
@@ -80,9 +174,18 @@ Pooled A/A control & 9 merged meshes & none & none & 0.9999-1.0003; half-width 0
 \bottomrule
 \end{tabularx}
 \end{table}
+\Cref{fig:o106-c1} charts the numbers of the table.
+\begin{nospchart}[nosp ratio, xmin=0.2, xmax=1.4, xtick={0.4,0.6,0.8,1.2}, nodes near coords style={/pgf/number format/precision=5}, height=5.0cm]{time ratio to the exact build (left of 1 is faster)}{Learned T100k,Learned T250k,Learned T500k,Constant table,Distance rule,A/A control}{Idea 106 against the exact tile-light build. Green: the learned lists on each tier (worst of 3 seeds). Red: the two ablations. Cyan: the pooled A/A control.\label{fig:o106-c1}}
+  \nospratio{Learned T100k}{0.3835}{nospWin}
+  \nospratio{Learned T250k}{0.403}{nospWin}
+  \nospratio{Learned T500k}{0.4094}{nospWin}
+  \nospratio{Constant table}{1.24}{nospFail}
+  \nospratio{Distance rule}{1.24}{nospFail}
+  \nosprange{A/A control}{0.9999}{1.0003}{nospCyan}
+\end{nospchart}
 
 \subsection*{Limits and disclaimer}
-PASS, earned: both ablations are 1.24 times the exact build, so the network is better than them (item 30). Not graduated. The learned lists test about 11 \% of the 32 768 light-tile pairs and miss 0.4 to 1.8 \% of the exactly kept pairs (1.0 to 4.6 per view of about 240). Holes are reported only (item 112). Whether the network's inference time is counted in the learned build is not recorded in the gate note.
+PASS, earned: the network beats both ablations (item 30). Not graduated. The learned lists test about 11 \% of the 32 768 light-tile pairs and miss 0.4 to 1.8 \% of the exactly kept pairs (1.0 to 4.6 per view of about 240). Holes are reported only (item 112). Whether the network's inference time is counted in the learned build is not recorded in the gate note.
 
 \subsection*{Cost}
 Run times: \notrecorded. Training time: \notrecorded. The gate is 59-62 \% faster than the exact build (item 30).

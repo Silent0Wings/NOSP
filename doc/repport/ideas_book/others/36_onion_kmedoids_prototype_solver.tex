@@ -2,18 +2,23 @@
 
 \subsection*{Mechanism}
 Training anchors are grouped by k-medoids on their measured cost vectors, and each pose-connected region keeps one real anchor as its prototype. A query uses the nearest prototype with idea \idearef{32}'s hit rule. A hit reuses a stored answer and skips inference.
-\Cref{fig:o36-1} shows the mechanism at run time.
+\Cref{fig:o36-1} shows the parts, where each runs and what passes between them.
 \begin{figure}[H]\centering
-\begin{tikzpicture}[node distance=4mm and 5mm]
-  \node[nosp/data, text width=2.7cm] (n0) {camera pose};
-  \node[nosp/cpu, text width=2.7cm, right=of n0] (n1) {nearest prototype};
-  \node[nosp/gate, text width=2.7cm, right=of n1] (n2) {hit rule (rho 0.97)};
-  \node[nosp/box, text width=2.7cm, right=of n2] (n3) {reuse answer or run inference};
-  \draw[nosp/arrow] (n0) -- (n1);
-  \draw[nosp/arrow] (n1) -- (n2);
-  \draw[nosp/arrow] (n2) -- (n3);
+\begin{tikzpicture}[node distance=7mm and 15mm]
+  \node[nosp/data, text width=2.6cm] (n0) {camera pose};
+  \node[nosp/cpu, text width=2.6cm, right=of n0] (n1) {nearest prototype};
+  \node[nosp/gate, text width=2.6cm, right=of n1] (n2) {hit rule (rho 0.97)};
+  \node[nosp/box, text width=2.6cm, right=of n2] (n3) {reuse answer or run inference};
+  \node[nosp/model, text width=2.6cm, above=of n1] (t0) {prototypes: k-medoids on measured cost vectors (built once)};
+  \draw[nosp/arrow] (n0) -- node[above, font=\scriptsize] {pose} (n1);
+  \draw[nosp/arrow] (n1) -- node[above, font=\scriptsize] {distance} (n2);
+  \draw[nosp/arrow] (n2) -- node[above, font=\scriptsize] {hit or miss} (n3);
+  \draw[nosp/arrow] (t0) -- (n1);
+  \begin{scope}[on background layer]
+    \node[draw=nospCpu, dashed, rounded corners, fit=(n1)(n2)(t0), inner sep=6pt, label={[font=\scriptsize, text=nospCpu]north:CPU, at run time}] {};
+  \end{scope}
 \end{tikzpicture}
-\caption{Mechanism of \texttt{36\_onion\_kmedoids\_prototype\_solver} at run time (schematic).}\label{fig:o36-1}
+\caption{36 architecture: prototypes from k-medoids are built once; at run time a hit reuses a stored answer and skips inference.\label{fig:o36-1}}
 \end{figure}
 
 \subsection*{Visual}
@@ -23,6 +28,16 @@ Training anchors are grouped by k-medoids on their measured cost vectors, and ea
 \caption{Existing picture from the repository (doc/repport/diagrams).}\label{fig:o36-2}
 \end{figure}
 
+\Cref{fig:o36-sbs} shows which views skip inference with the prototypes.
+\nospsidebyside{no prototypes (baseline)}{%
+  \foreach \x/\y in {-1.8/0.8,-1.0/-0.4,-0.2/0.9,0.6/-0.5,1.4/0.6,1.9/-0.7,-1.5/-1.0,0.2/0.0,1.0/1.2,-0.6/0.2} \fill[nospData] (\x,\y) circle (3pt);
+  \node[font=\scriptsize, text width=4.6cm, align=center] at (0,-1.7) {every view runs inference};}{%
+  prototypes with the hit rule}{%
+  \foreach \x/\y in {-1.8/0.8,-0.2/0.9,0.6/-0.5,1.9/-0.7,-1.5/-1.0,0.2/0.0,1.0/1.2} \fill[nospData] (\x,\y) circle (3pt);
+  \foreach \x/\y in {-1.0/-0.4,-0.6/0.2,1.4/0.6} \draw[nospSkip, thick] (\x,\y) circle (3pt);
+  \foreach \x/\y in {-0.8/0.2,1.2/0.3} {\node[star, star points=5, fill=nospModel, inner sep=1.5pt] at (\x,\y) {}; \draw[nospModel, dashed] (\x,\y) circle (0.9);}
+  \node[font=\scriptsize, text width=4.6cm, align=center] at (0,-1.7) {views that hit a prototype (magenta) skip inference};}%
+  {Views and two prototypes, as an example. Illustration, not a measured view.\label{fig:o36-sbs}}
 \subsection*{Model}
 No model is trained. The prototypes come from k-medoids (368.5 prototypes on average in the full run). Idea \idearef{32}'s calibration and hit rule are used unchanged.
 
@@ -43,6 +58,21 @@ No model is trained. The prototypes come from k-medoids (368.5 prototypes on ave
 \caption{Gate of \texttt{36\_onion\_kmedoids\_prototype\_solver} (schematic).}\label{fig:o36-3}
 \end{figure}
 For every seed and split: the hits keep rho of at least 0.97 on at least 97 \% of non-flat held-out views, with a non-flat hit rate of at least 35 \%; and on the scripted paths the solver skips at least 10 points more inferences than the radius-map gate.
+
+\subsection*{Guards of a run}
+\Cref{fig:o36-seq} shows a full run in order, and every point where a guard can stop it before the gate is read.
+\begin{nospseq}{run\_all.bat,integrity,run\_flow.py,stage tools,gate}{36 full run: the stages of its flow and the guards that can stop it (red). Stages from its run\_flow.py; guards from the playground rules.\label{fig:o36-seq}}
+  \nospmsg{1}{2}{static check first}
+  \nospguard{2}{no fake data, launcher, gate spec}{BROKEN: ERROR verdict}
+  \nospmsg{1}{3}{full run: dataset}
+  \nospmsg{3}{4}{cluster: nosp\_onion\_kmedoids per K}
+  \nospmsg{3}{4}{calibrate: K from the calibration fold}
+  \nospmsg{3}{4}{heldout\_cpp and paths}
+  \nospreply{4}{3}{hits, rho, skipped inferences}
+  \nospmsg{3}{5}{gate: every seed x split}
+  \nospguard{5}{worst unit: non-flat hit rate 0.0 (needs 0.35)}{FAIL}
+  \nospnote{2}{FAIL 0 of 6 units (2026-11-05)}
+\end{nospseq}
 
 \subsection*{Results against the baselines}
 \Cref{tab:o36-4} lists the results against the baselines.

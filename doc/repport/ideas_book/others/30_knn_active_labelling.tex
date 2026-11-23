@@ -2,24 +2,41 @@
 
 \subsection*{Mechanism}
 Labelling one pose costs a full sweep over 153 candidate planes. The idea scores each unlabelled pose by how much its labelled neighbours disagree (votes and outcomes), and labels the most uncertain poses first, in batches. Unlabelled poses are then served by their neighbours. No network is involved.
-\Cref{fig:o30-1} shows the run-time path.
+
+\subsection*{Architecture}
+\Cref{fig:o30-arch} shows which part runs where: poses are scored and labelled on the CPU, one batch at a time.
 \begin{figure}[H]\centering
-\begin{tikzpicture}[node distance=6mm and 9mm]
-  \node[nosp/data, text width=2.6cm] (in) {unlabelled pool};
-  \node[nosp/cpu, right=of in, text width=2.6cm] (s) {score disagreement of neighbours};
-  \node[nosp/cpu, right=of s, text width=2.6cm] (l) {label the top poses (full sweep)};
-  \node[nosp/box, right=of l, text width=2.6cm] (out) {labels kept vs test quality};
-  \draw[nosp/arrow] (in) -- (s); \draw[nosp/arrow] (s) -- (l); \draw[nosp/arrow] (l) -- (out);
+\begin{tikzpicture}[node distance=6mm and 7mm]
+  \node[nosp/data, text width=2.0cm] (pool) {pool of unlabelled poses};
+  \node[nosp/cpu, text width=2.3cm, right=of pool] (sc) {score: how much the labelled neighbours disagree};
+  \node[nosp/cpu, text width=2.4cm, right=of sc] (lab) {label the top poses in a batch (full sweep of 153 planes)};
+  \node[nosp/cpu, text width=2.2cm, right=of lab] (srv) {serve the unlabelled poses by their neighbours};
+  \node[nosp/box, text width=1.9cm, right=of srv] (out) {quality on the test views};
+  \draw[nosp/arrow] (pool) -- (sc); \draw[nosp/arrow] (sc) -- (lab); \draw[nosp/arrow] (lab) -- (srv); \draw[nosp/arrow] (srv) -- (out);
+  \draw[nosp/arrow] (lab.north) to[bend right=50] node[above, font=\scriptsize] {next batch} (sc.north);
+  \begin{scope}[on background layer]
+    \node[draw=nospCpu, dashed, rounded corners, fit=(sc)(lab)(srv), inner sep=6pt, label={[font=\scriptsize, text=nospCpu]south east:CPU}] {};
+  \end{scope}
 \end{tikzpicture}
-\caption{30 at run time (labelling step).}\label{fig:o30-1}
+\caption{30 architecture: no network and no GPU; labels are spent batch by batch where the neighbours disagree.}\label{fig:o30-arch}
 \end{figure}
 
 \subsection*{Visual}
 \Cref{fig:o30-2} is the picture kept in the repository.
 \begin{figure}[H]\centering
 \includegraphics[width=.42\linewidth]{doc/repport/diagrams/30_knn_active_labelling.png}
-\caption{Picture from the repository: idea \idearef{30} (kNN active labelling).}\label{fig:o30-2}
+\caption{Picture from the repository: idea \protect\idearef{30} (kNN active labelling).}\label{fig:o30-2}
 \end{figure}
+
+\Cref{fig:o30-sbs} compares the two ways to spend the same number of labels.
+\nospsidebyside{evenly spaced (Fibonacci)}{%
+  \foreach \i in {0,...,11} \fill[nospData] ({-2.2+\i*0.4},0.2) circle (0.08);
+  \node[font=\scriptsize, text width=4.6cm, align=center] at (0,-0.6) {labelled poses spread evenly};}{%
+  where neighbours disagree}{%
+  \fill[nospYellow!30] (0.0,-0.3) rectangle (1.7,0.7);
+  \foreach \x in {-2.1,-1.3,-0.5,0.15,0.35,0.55,0.75,0.95,1.15,1.35,1.55,2.1} \fill[nospData] (\x,0.2) circle (0.08);
+  \node[font=\scriptsize, text width=4.6cm, align=center] at (0,-0.6) {labels packed into the disagreement zone (yellow)};}%
+  {Illustration, not a measured view: the same number of labelled poses (dots on a line, a simplification) spread evenly or packed where the neighbours disagree.\label{fig:o30-sbs}}
 
 \subsection*{Model}
 No model is trained. Five pool subsets, each with three seeds for the random choice. The budget is 30 \% of the pool; the comparison arm is a fixed, evenly spaced (Fibonacci \citep{gonzalez2010measurement}) choice at the same budget.
@@ -39,6 +56,22 @@ For at least 4 of 5 pool subsets: at a budget of 30 \%, the kNN choice keeps rho
 \end{figure}
 Gate, as recorded: at least 4 of 5 pool subsets must pass. Result: 0 of 5.
 
+\subsection*{Guards of a run}
+\Cref{fig:o30-seq} shows a full run in order, and every point where a guard can stop it before the gate is read.
+\begin{nospseq}{run\_all.bat,integrity,run\_flow.py,tool (C++),trainer (Python),gate}{30 full run: the stages of its flow and the guards that can stop it (red). Stages from its run\_flow.py; guards from the playground rules.\label{fig:o30-seq}}
+  \nospmsg{1}{2}{static check first}
+  \nospguard{2}{no fake data, launcher, gate spec}{BROKEN: ERROR verdict}
+  \nospmsg{1}{3}{full run}
+  \nospmsg{3}{4}{dataset: pool and test set, camera-position overlap check}
+  \nospmsg{3}{4}{partition, acquire: learning curves per pool subset}
+  \nospmsg{3}{4}{relabel check (\texttt{-{}-require-pool-match})}
+  \nospmsg{3}{5}{condense, train on the kNN and random subsets}
+  \nospreply{5}{3}{ONNX per subset}
+  \nospmsg{3}{4}{predict, \texttt{nosp\_pred\_eval} on the test set (report only)}
+  \nospmsg{3}{6}{gate over the learning curves}
+  \nospnote{1}{FAIL (2026-11-05): 0 of 5 pool subsets pass (4 needed)}
+\end{nospseq}
+
 \subsection*{Results against the baselines}
 \Cref{tab:o30-4} lists the results against the baselines.
 \begin{table}[H]\centering\small
@@ -49,6 +82,11 @@ kNN choice at 30 \% (mean of subsets) & bunny \citep{turk1994zippered}, 1000 vie
 Fibonacci choice at 30 \% (reference) & bunny, 1000 views & none & none & kNN lead over it $-5.19$ points (needs $+5$) \\\bottomrule
 \end{tabularx}
 \end{table}
+\Cref{fig:o30-c1} charts the table's numbers.
+\begin{nospchart}[nosp base=3.6cm, point meta=x, extra x ticks={0}, extra x tick labels={}, extra x tick style={grid style={black, thick}}]{points of rho (kNN choice at 30 \% of the labels)}{Gap to full pool,Gap limit,Lead over Fibonacci,Lead needed}{30, from the table. Red: the measured gap and lead. Cyan: the limit the gate sets (gap at most 2 points, lead at least 5 points).\label{fig:o30-c1}}
+  \addplot[nosp worse] coordinates {(13.66,Gap to full pool) (-5.19,Lead over Fibonacci)};
+  \addplot[nosp neutral] coordinates {(2,Gap limit) (5,Lead needed)};
+\end{nospchart}
 
 \subsection*{Limits and disclaimer}
 The choice of labels is worse than an evenly spaced choice on average. With 30 \% of labels, the kNN set misses far more of the full pool's quality than the gate allows. The labelling cost was 43.7 ms per pose on average (measured in the run). The quick run was incomplete (smoke only).

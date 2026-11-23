@@ -16,6 +16,22 @@ For each far cap view, the network kept triangles of idea \idearef{89} are built
 \caption{Idea 94 at run time.}\label{fig:o94-1}
 \end{figure}
 
+\Cref{fig:o94-arch} shows which part runs where.
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=9mm and 6mm]
+  \node[nosp/model, text width=2.6cm] (net) {idea 89 network arm (idea \idearef{79} recipe): kept triangles per far cap view};
+  \node[nosp/data, text width=1.8cm, below=of net] (full) {full mesh};
+  \node[nosp/cpu, text width=2.3cm, right=of net] (kt) {8-wide tree over the kept triangles};
+  \node[nosp/cpu, text width=2.3cm, right=of full] (ft) {8-wide tree over the full mesh};
+  \node[nosp/cpu, text width=2.5cm, right=of kt, yshift=-9mm] (pool) {same rays, ratio per mesh (worst of 3 seeds), pooled median over 35};
+  \draw[nosp/arrow] (net) -- (kt); \draw[nosp/arrow] (full) -- (ft);
+  \draw[nosp/arrow] (kt) -- (pool); \draw[nosp/arrow] (ft) -- (pool);
+  \begin{scope}[on background layer]\node[draw=nospCpu, dashed, rounded corners, fit=(kt)(ft)(pool), inner sep=6pt, label={[font=\scriptsize, text=nospCpu]north east:CPU, timed (tinybvh BVH8\_CPU)}] {};\end{scope}
+  \begin{scope}[on background layer]\node[draw=nospModel, dashed, rounded corners, fit=(net), inner sep=6pt, label={[font=\scriptsize, text=nospModel]north east:not on the timed path}] {};\end{scope}
+\end{tikzpicture}
+\caption{94 architecture: the network is outside the timed path; two 8-wide trees are built and traced on the CPU, and one pooled statistic decides.}\label{fig:o94-arch}
+\end{figure}
+
 \subsection*{Visual}
 \Cref{fig:o94-2} sketches the setup.
 \begin{figure}[H]\centering
@@ -48,6 +64,24 @@ No model is trained here. The kept triangles are idea \idearef{89}'s network arm
 \end{figure}
 The gate: the pooled median of the network over full-mesh traversal time is below 1, and the upper end of its 95 \% interval is below 1. The pooled A/A control must be within 0.25 \% of 1, with a half-width of at most 0.5 \%, or the verdict is INCOMPLETE.
 
+\subsection*{Guards of a run}
+\Cref{fig:o94-seq} shows the run in order and every point where a guard can stop it.
+\begin{nospseq}{run\_all.bat,integrity,run\_flow.py,tool (C++),gate}{94 full run: stages of its flow and its guards (red). Stages from its run\_flow.py; guards from the playground rules.\label{fig:o94-seq}}
+  \nospmsg{1}{2}{static check first}
+  \nospguard{2}{no fake data, launcher, gate spec}{BROKEN: ERROR verdict}
+  \nospmsg{1}{3}{full run (measured)}
+  \nospguard{3}{pins: inputs match their hashes}{stop}
+  \nospmsg{3}{4}{tool: idea \idearef{91}'s tool at its pin, \texttt{-{}-self-check}}
+  \nospguard{4}{self-check}{ERROR}
+  \nospguard{3}{check: at least 35 meshes, one shared direction set}{stop}
+  \nospguard{3}{hardware preflight: RTX 3080, quiet}{INCOMPLETE}
+  \nospmsg{3}{4}{time: both trees per mesh, 3 seeds}
+  \nospreply{4}{3}{rows}
+  \nospguard{3}{pooled A/A within 0.25 \% of 1, half-width $\leq$ 0.5 \%}{INCOMPLETE}
+  \nospmsg{3}{5}{pooled worst-seed median and its joint CI}
+  \nospnote{5}{PASS (258 s, 2026-11-12)}
+\end{nospseq}
+
 \subsection*{Results against the baselines}
 \Cref{tab:o94-4} lists the arms and their results.
 \begin{table}[H]\centering\small
@@ -60,7 +94,16 @@ Back-face kept tree, 8-wide (reported) & 35 & none & none & median 0.996 of the 
 Pooled A/A control (two full trees) & 35 & none & none & 1.0000; half-width 0.033 \% \\
 \bottomrule\end{tabularx}
 \end{table}
-Per mesh, the network kept tree was below the full tree on 29 of 35 meshes (ratio 0.970 to 1.008).
+
+\Cref{fig:o94-c1} charts the pooled ratios.
+\begin{nospchart}[nosp ratio, height=5cm]{traversal time / full-tree time (below 1 is faster)}{Network kept median,Network kept CI upper,Back-face kept reported,Pooled A/A control,Per mesh range}{94 against the 8-wide tree over the full mesh (dashed line). Green: the gated statistic; yellow: back-face kept tree, reported; cyan: the A/A control; purple: the per-mesh range (29 of 35 below 1).\label{fig:o94-c1}}
+  \nospratio{Network kept median}{0.9935}{nospWin}
+  \nospratio{Network kept CI upper}{0.9948}{nospWin}
+  \nospratio{Back-face kept reported}{0.996}{nospYellow}
+  \nospratio{Pooled A/A control}{1.0000}{nospCyan}
+  \nosprange{Per mesh range}{0.970}{1.008}{nospPurple}
+\end{nospchart}
+Per mesh, the network kept tree was below the full tree on 29 of 35 meshes (\Cref{fig:o94-c1}).
 
 \subsection*{Limits and disclaimer}
 The gate was passed on a full run on a quiet machine, with the pooled control holding. The gain is small: below 1 \% at the median. Idea \idearef{91}'s median was seen before this gate, so this is a confirmation (my round 44 of decisions, item 3). The quick run file also reads PASS, but it covers one mesh and is a smoke test only. Nothing has graduated; that is my decision (round 44 item 6). Holes are reported only (my round 45 of decisions).

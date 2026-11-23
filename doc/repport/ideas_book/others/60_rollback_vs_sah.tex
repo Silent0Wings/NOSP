@@ -16,6 +16,45 @@ Same flow as idea \idearef{43}, with a harder baseline. The learned rollback is 
 \caption{Mechanism of \texttt{60\_rollback\_vs\_sah} at run time (schematic).}\label{fig:o60-1}
 \end{figure}
 
+\subsection*{Architecture}
+\Cref{fig:o60-arch} shows what is trained offline and what runs for each view.
+\begin{figure}[H]\centering
+\begin{tikzpicture}
+  \node[nosp/data, text width=2.4cm] (lab) at (0,3.2) {depth-3 label trees (idea \idearef{09})};
+  \node[nosp/model, text width=2.4cm] (tr) at (4.1,3.2) {base model, 120 epochs (idea \idearef{09})};
+  \node[nosp/model, text width=2.4cm] (head) at (8.2,3.2) {RollbackHead, trained on the oracle's decisions};
+  \node[nosp/data, text width=2.4cm] (views) at (0,0) {1024 views, 256 held out};
+  \node[nosp/cpu, text width=2.4cm] (tree) at (4.1,0) {autoregressive depth-3 tree};
+  \node[nosp/cpu, text width=2.4cm] (rb) at (8.2,0) {rollback head per node (no ray traced)};
+  \node[nosp/box, text width=2.4cm] (cost) at (12.3,0) {cost against SAH, same rays};
+  \draw[nosp/arrow] (lab) -- node[above, font=\scriptsize, fill=white, inner sep=1pt] {labels} (tr);
+  \draw[nosp/arrow] (tr) -- node[above, font=\scriptsize, fill=white, inner sep=1pt] {base} (head);
+  \draw[nosp/arrow] (tr) -- node[right, font=\scriptsize, fill=white, inner sep=1pt] {weights} (tree);
+  \draw[nosp/arrow] (head) -- node[right, font=\scriptsize, fill=white, inner sep=1pt] {head} (rb);
+  \draw[nosp/arrow] (views) -- node[above, font=\scriptsize, fill=white, inner sep=1pt] {views} (tree);
+  \draw[nosp/arrow] (tree) -- node[above, font=\scriptsize, fill=white, inner sep=1pt] {tree} (rb);
+  \draw[nosp/arrow] (rb) -- node[above, font=\scriptsize, fill=white, inner sep=1pt] {result} (cost);
+  \begin{scope}[on background layer]
+    \node[draw=nospModel, dashed, rounded corners, fit=(lab)(tr)(head), inner sep=6pt, label={[font=\scriptsize, text=nospModel]above:offline (Python)}] {};
+    \node[draw=nospCpu, dashed, rounded corners, fit=(tree)(rb), inner sep=6pt, label={[font=\scriptsize, text=nospCpu]below:CPU, per view}] {};
+  \end{scope}
+\end{tikzpicture}
+\caption{60 architecture: idea \idearef{09} model and the rollback head are trained offline; at run time the CPU builds the depth-3 tree, lets the head roll nodes back, and prices the result against SAH on the same rays.}\label{fig:o60-arch}
+\end{figure}
+
+\Cref{fig:o60-sbs} compares a tree built to the end with a tree that hands a subtree to SAH.
+\nospsidebyside{no-rollback tree}{%
+  \draw (0,0.9)--(-1.2,0.2) (0,0.9)--(1.2,0.2) (-1.2,0.2)--(-1.8,-0.5) (-1.2,0.2)--(-0.6,-0.5) (1.2,0.2)--(0.6,-0.5) (1.2,0.2)--(1.8,-0.5);
+  \foreach \x/\y in {0/0.9,-1.2/0.2,1.2/0.2,-1.8/-0.5,-0.6/-0.5,0.6/-0.5,1.8/-0.5} \fill[nospModel!60] (\x,\y) circle (0.14);
+  \node[font=\scriptsize, text width=4.6cm, align=center] at (0,-1.5) {the learned splits all the way down};}{%
+  with a rollback}{%
+  \draw (0,0.9)--(-1.2,0.2) (0,0.9)--(1.2,0.2) (-1.2,0.2)--(-1.8,-0.5) (-1.2,0.2)--(-0.6,-0.5);
+  \draw[nospSkip, dashed] (1.2,0.2)--(0.6,-0.5) (1.2,0.2)--(1.8,-0.5);
+  \foreach \x/\y in {0/0.9,-1.2/0.2,-1.8/-0.5,-0.6/-0.5} \fill[nospModel!60] (\x,\y) circle (0.14);
+  \foreach \x/\y in {0.6/-0.5,1.8/-0.5} \draw[nospSkip, dashed, thick] (\x,\y) circle (0.14);
+  \node[draw=nospSkip, thick, rounded corners, font=\scriptsize, fill=white, inner sep=2pt] at (1.2,0.2) {SAH};
+  \node[font=\scriptsize, text width=4.6cm, align=center] at (0,-1.5) {a subtree handed back to SAH (magenta)};}%
+  {The tree of one view, as an example: a tree built to the end against a tree whose right subtree is handed back to SAH. Illustration, not a measured view.\label{fig:o60-sbs}}
 \subsection*{Visual}
 \Cref{fig:o60-2} is the picture kept in the repository.
 \begin{figure}[H]\centering
@@ -57,6 +96,23 @@ Idea \idearef{43}'s rollback head on idea \idearef{09}'s base model, with 120 ep
 \end{figure}
 For every seed: the pooled learned-rollback cost divided by the pooled SAH cost at depth 3 on held-out views is at most 0.99. The gate's baseline is nested, since SAH is also reachable by collapsing the root.
 
+\subsection*{Guards of a run}
+\Cref{fig:o60-seq} shows a full run in order, and every point where a guard can stop it before the gate is read.
+\begin{nospseq}{run\_all.bat,integrity,run\_flow.py,trainer,tool (C++),gate}{60 full run: the stages of its flow and the guards that can stop it (red). Stages from its run\_flow.py; guards from the playground rules.\label{fig:o60-seq}}
+  \nospmsg{1}{2}{static check first}
+  \nospguard{2}{no fake data, launcher, gate spec}{BROKEN: ERROR verdict}
+  \nospmsg{1}{3}{full run}
+  \nospmsg{3}{5}{dataset; depth-3 label trees}
+  \nospmsg{3}{4}{train: idea \idearef{09}'s recipe, 120 epochs}
+  \nospmsg{3}{4}{rollouts: depth-3 trees}
+  \nospguard{3}{pre-check: firing rate, oracle gain}{FAIL: nothing to learn}
+  \nospmsg{3}{4}{train the rollback head}
+  \nospmsg{3}{5}{score: none, oracle, learned arms}
+  \nospmsg{3}{5}{parity: trees vs all triangles}
+  \nospmsg{3}{6}{learned / SAH $\le$ 0.99 per seed?}
+  \nospnote{3}{FAIL 0 of 3 (2026-11-07)}
+\end{nospseq}
+
 \subsection*{Results against the baselines}
 \Cref{tab:o60-5} lists the arms and their results.
 \begin{table}[H]\centering\small
@@ -69,6 +125,16 @@ Learned rollback vs SAH & held-out, 3 seeds & rollback head & ONNX, CPU & 1.000,
 Learned rollback vs no rollback & held-out, 3 seeds & rollback head & ONNX, CPU & 0.975, 0.977 and 0.973 \\
 \bottomrule\end{tabularx}
 \end{table}
+\Cref{fig:o60-c1} charts the table's ratios against SAH and against the no-rollback tree.
+\begin{nospchart}[nosp ratio, xmin=0.96, xmax=1.012, xtick={0.96,0.98,1.0}, height=5.2cm]{cost / baseline cost (left of 1 is cheaper)}{vs SAH 1st seed,vs SAH 2nd seed,vs SAH 3rd seed,vs SAH needed,vs no rollback 1st seed,vs no rollback 2nd seed,vs no rollback 3rd seed}{Learned rollback on the 256 held-out views, depth 3, seeds in the table's order. Red: against SAH, none reaches the 0.99 the gate needs (yellow). Green: against its own no-rollback tree.\label{fig:o60-c1}}
+  \nospratio{vs SAH 1st seed}{1.000}{nospFail}
+  \nospratio{vs SAH 2nd seed}{0.9997}{nospFail}
+  \nospratio{vs SAH 3rd seed}{0.9999}{nospFail}
+  \nospratio{vs SAH needed}{0.99}{nospYellow}
+  \nospratio{vs no rollback 1st seed}{0.975}{nospWin}
+  \nospratio{vs no rollback 2nd seed}{0.977}{nospWin}
+  \nospratio{vs no rollback 3rd seed}{0.973}{nospWin}
+\end{nospchart}
 
 \subsection*{Limits and disclaimer}
 The learned rollback gains about 2.5 \% on its own no-rollback tree, but it costs the same as SAH. The confirmation shows the idea \idearef{43} PASS does not hold against the SAH baseline. Idea \idearef{43} therefore does not graduate (line 424).

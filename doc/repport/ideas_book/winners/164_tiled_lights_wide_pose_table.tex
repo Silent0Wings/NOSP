@@ -35,7 +35,7 @@
 \end{winnercard}
 
 \subsection*{Mechanism}
-The screen is cut into tiles, and each tile keeps a list of the lights that touch it. The table is keyed by the camera pose. On a hit, the stored conservative lists are copied out. On a miss, the list is built from scratch (the binned build). Every arm then runs the same per-tile light loop and uploads the tile grid and the light index list to the GPU. The plain arm skips all of this and lets every tile test every light.
+The screen is cut into tiles, and each tile keeps a list of the lights that touch it. The table is keyed by the camera pose. A hit copies the stored lists; a miss builds them. Every arm then runs the same per-tile light loop and uploads the tile grid and the light index list to the GPU. The plain arm skips all of this and lets every tile test every light.
 \Cref{fig:w164-1} shows how it runs.
 \begin{figure}[H]\centering
 \begin{tikzpicture}[node distance=5mm and 7mm]
@@ -47,6 +47,42 @@ The screen is cut into tiles, and each tile keeps a list of the lights that touc
 \end{tikzpicture}
 \caption{164 at run time. The per-tile loop is inside every timed arm.}\label{fig:w164-1}
 \end{figure}
+
+\subsection*{Architecture}
+\Cref{fig:w164-arch} shows which part runs where and what passes between them: the table and the list building run on the CPU; only the finished grid and light list go to the GPU.
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=6mm and 8mm]
+  \node[nosp/data, text width=1.7cm] (cam) {camera pose};
+  \node[nosp/cpu, text width=2.4cm, right=of cam] (key) {key; on a hit, copy the stored lists};
+  \node[nosp/cpu, text width=2.2cm, right=of key] (loop) {per-tile light loop};
+  \node[nosp/gpu, text width=2.4cm, right=of loop] (up) {upload tile grid and light list};
+  \node[nosp/model, text width=2.9cm, above=of key] (tab) {stored table: conservative lists per camera pose (built once)};
+  \node[nosp/cpu, text width=2.4cm, below=of key] (bin) {miss: binned build};
+  \draw[nosp/arrow] (cam) -- node[above, font=\scriptsize] {pose} (key);
+  \draw[nosp/arrow] (key) -- node[above, font=\scriptsize] {lists} (loop);
+  \draw[nosp/arrow] (loop) -- node[above, font=\scriptsize] {grid} (up);
+  \draw[nosp/arrow] (tab) -- (key); \draw[nosp/arrow] (key) -- node[right, font=\scriptsize] {miss} (bin);
+  \draw[nosp/arrow] (bin.east) -| (loop.south);
+  \begin{scope}[on background layer]
+    \node[draw=nospCpu, dashed, rounded corners, fit=(key)(loop)(tab)(bin), inner sep=6pt,
+      label={[font=\scriptsize, text=nospCpu]north east:CPU, every view (timed)}] {};
+    \node[draw=nospGpu, dashed, rounded corners, fit=(up), inner sep=6pt,
+      label={[font=\scriptsize, text=nospGpu]south:GPU}] {};
+  \end{scope}
+\end{tikzpicture}
+\caption{164 architecture: a table hit copies stored lists, a miss builds them; both end in the same loop and upload.}\label{fig:w164-arch}
+\end{figure}
+\Cref{fig:w164-sbs} compares, on one tile, the lights the plain arm tests and the lights the table lists.
+\nospsidebyside{plain arm (baseline)}{%
+  \draw[thick, nospData, fill=nospData!12] (-0.4,-0.4) rectangle (0.4,0.4);
+  \foreach \x/\y in {-1.8/0.9, 1.9/0.9, -1.6/-0.9, 1.7/-0.8, 0.2/1.3}{\fill[nospYellow] (\x,\y) circle (0.1); \draw[gray!70] (0,0) -- (\x,\y);}
+  \node[font=\scriptsize, text width=4.6cm, align=center] at (0,-1.8) {the tile tests every light};}{%
+  table list}{%
+  \draw[thick, nospData, fill=nospData!12] (-0.4,-0.4) rectangle (0.4,0.4);
+  \foreach \x/\y in {-1.8/0.9, 1.9/0.9, -1.6/-0.9, 1.7/-0.8, 0.2/1.3}{\draw[nospSkip, thick] (\x,\y) circle (0.1);}
+  \foreach \x/\y in {-1.6/-0.9, 0.2/1.3}{\fill[nospYellow] (\x,\y) circle (0.1); \draw[gray!70] (0,0) -- (\x,\y);}
+  \node[font=\scriptsize, text width=4.6cm, align=center] at (0,-1.8) {only the listed lights are tested; the rest (magenta) are left out};}%
+  {One tile and five lights, as an example. Illustration, not a measured view.\label{fig:w164-sbs}}
 
 \subsection*{Visual}
 \Cref{fig:w164-2} sketches the idea.
@@ -82,6 +118,29 @@ No model is trained. The table is a stored set of conservative per-tile lists, k
 \end{tikzpicture}
 \caption{164 gate. Gate text as recorded (GateSpec): every tier must satisfy median\_ratio\_vs\_binned $<$ 1, ci\_upper\_vs\_binned $<$ 1, median\_ratio\_vs\_plain $<$ 1, ci\_upper\_vs\_plain $<$ 1 and missed\_pairs $\le$ 0 (3 of 3 tiers).}\label{fig:w164-3}
 \end{figure}
+
+\subsection*{Guards of a run}
+\Cref{fig:w164-seq} shows a full run in order, and every point where a guard can stop it before the gate is read.
+\begin{nospseq}{run\_all.bat,run\_flow.py,tool (C++),GPU,gate}{164 full run: the stages of its flow and the guards that can stop it (red). Stages from its run\_flow.py; guards from the playground rules.\label{fig:w164-seq}}
+  \nospguard{1}{static integrity check first}{BROKEN: ERROR verdict}
+  \nospmsg{1}{2}{full run (measured)}
+  \nospguard{2}{hardware preflight: RTX 3080, quiet}{INCOMPLETE}
+  \nospguard{2}{pins: inputs match their hashes}{stop}
+  \nospmsg{2}{3}{build at its pin, \texttt{-{}-self-check} (poles included)}
+  \nospguard{3}{self-check}{ERROR}
+  \nospguard{2}{quick estimate exists, at most 3 hours}{STOP}
+  \nospmsg{2}{3}{fill and time three layouts, per seed}
+  \nospguard{3}{table over its memory limit (512 MiB)}{BLOCKED}
+  \nospmsg{3}{4}{per-tile loop and upload, every arm}
+  \nospreply{4}{3}{timings}
+  \nospreply{3}{2}{rows}
+  \nospguard{2}{table keys match Python's}{ERROR}
+  \nospguard{2}{A/A (binned twice) inside its band}{INCOMPLETE}
+  \nospguard{2}{missed light-tile pairs above 0}{FAIL}
+  \nospmsg{2}{5}{per tier: four ratios, missed pairs, views served}
+  \nospnote{5}{PASS 3/3, UNEARNED}
+\end{nospseq}
+
 
 \subsection*{Results against the baselines}
 Gate result: PASS 3 of 3 tiers (full run, 2026-11-19, hardware record VALID). The pass is marked UNEARNED by the flow (see Limits).

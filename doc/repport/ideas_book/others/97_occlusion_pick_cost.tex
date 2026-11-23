@@ -2,18 +2,28 @@
 
 \subsection*{Mechanism}
 For each camera view, the CPU finds the view's entry (the ball of camera positions it belongs to) and binds its kept mesh. That pick is timed in a small single-thread C++ tool. The pick time is added to the GPU draw time of the network kept mesh (idea \idearef{96}'s pinned rows) and compared with the full mesh's GPU draw time.
-\Cref{fig:o97-1} shows the steps at run time.
+\Cref{fig:o97-1} shows which part runs where and what passes between them.
 \begin{figure}[H]\centering
-\begin{tikzpicture}[node distance=6mm and 6mm]
-  \node[nosp/data] (pose) {camera pose};
-  \node[nosp/cpu, right=of pose] (find) {find entry(CPU)};
-  \node[nosp/cpu, right=of find] (bind) {bind kept mesh(CPU)};
-  \node[nosp/gpu, right=of bind] (draw) {GPU draw of\\kept mesh};
-  \node[nosp/gate, right=of draw] (gate) {pick + draw\\vs full draw};
-  \draw[nosp/arrow] (pose) -- (find); \draw[nosp/arrow] (find) -- (bind);
-  \draw[nosp/arrow] (bind) -- (draw); \draw[nosp/arrow] (draw) -- (gate);
+\begin{tikzpicture}[node distance=8mm and 13mm]
+  \node[nosp/data, text width=2.0cm] (pose) {camera pose};
+  \node[nosp/cpu, text width=2.3cm, right=of pose] (find) {find the entry};
+  \node[nosp/cpu, text width=2.3cm, right=of find] (bind) {bind the kept mesh};
+  \node[nosp/gpu, text width=2.6cm, right=20mm of bind] (draw) {GPU draw of the kept mesh};
+  \node[nosp/data, text width=2.9cm, above=of find] (ent) {entries: one per ball of camera positions};
+  \node[nosp/data, text width=2.9cm, above=of bind] (kept) {kept mesh per entry (idea \idearef{96})};
+  \draw[nosp/arrow] (pose) -- (find);
+  \draw[nosp/arrow] (ent) -- (find);
+  \draw[nosp/arrow] (kept) -- (bind);
+  \draw[nosp/arrow] (find) -- node[below, font=\scriptsize] {entry} (bind);
+  \draw[nosp/arrow] (bind) -- node[below, font=\scriptsize, align=center] {kept\\mesh} (draw);
+  \begin{scope}[on background layer]
+    \node[draw=nospCpu, dashed, rounded corners, fit=(pose)(find)(bind)(ent)(kept), inner sep=6pt,
+      label={[font=\scriptsize, text=nospCpu, anchor=north east]south east:CPU, timed in one thread}] {};
+    \node[draw=nospGpu, dashed, rounded corners, fit=(draw), inner sep=6pt,
+      label={[font=\scriptsize, text=nospGpu, anchor=north east]south east:GPU}] {};
+  \end{scope}
 \end{tikzpicture}
-\caption{Idea 97 at run time (pick counted, GPU draw from idea \idearef{96}).}\label{fig:o97-1}
+\caption{Idea 97 architecture: the pick (find, bind) is timed on the CPU and added to the GPU draw time from idea \idearef{96}'s pinned rows.}\label{fig:o97-1}
 \end{figure}
 
 \subsection*{Visual}
@@ -47,6 +57,23 @@ No model is trained here. The masks are idea \idearef{95}'s, and the networks ar
 \end{figure}
 The gate: in each tier, the median over the tier's meshes of (pick time + network GPU draw) divided by the full mesh's GPU draw is below 1, with its 95 \% upper end below 1 and a pooled A/A control within 0.25 \% of 1 (half-width at most 0.5 \%).
 
+\subsection*{Guards of a run}
+\Cref{fig:o97-seq} shows the run in order and every guard that can stop it before the gate is read.
+\begin{nospseq}{run\_all.bat,integrity,run\_flow.py,tool (C++),gate}{97 full run: the stages of its flow and the guards that can stop it (red). The GPU draw times are idea \idearef{96}'s pinned rows, read and not timed again. Stages from its run\_flow.py; guards from the playground rules.\label{fig:o97-seq}}
+  \nospmsg{1}{2}{static check first}
+  \nospguard{2}{no fake data, launcher, gate spec}{BROKEN: ERROR verdict}
+  \nospmsg{1}{3}{full run}
+  \nospguard{3}{pins: inputs match their hashes}{stop}
+  \nospmsg{3}{4}{tool at its pin, \texttt{-{}-self-check}}
+  \nospguard{4}{self-check}{ERROR}
+  \nospguard{3}{hardware preflight: quiet machine}{INCOMPLETE}
+  \nospmsg{3}{4}{pick: \texttt{-{}-picks 512} per mesh on idea \idearef{96}'s views}
+  \nospreply{4}{3}{rows (header checked)}
+  \nospguard{3}{A/A within 0.25 \% of 1, half-width at most 0.5 \%}{INCOMPLETE, recorded BLOCKED}
+  \nospmsg{3}{5}{per tier: median and CI upper of (pick + draw) / full draw below 1}
+  \nospnote{3}{PASS 3 of 3 tiers (2026-11-13)}
+\end{nospseq}
+
 \subsection*{Results against the baselines}
 \Cref{tab:o97-4} lists the arms and their results.
 \begin{table}[H]\centering\small
@@ -58,6 +85,12 @@ T250k & pick + network draw vs full draw & none (idea \idearef{96}'s draws) & no
 T500k & pick + network draw vs full draw & none (idea \idearef{96}'s draws) & none & median 0.548 (CI upper 0.552): 45 \% faster; PASS \\
 \bottomrule\end{tabularx}
 \end{table}
+\Cref{fig:o97-c1} charts the median cost of the pick plus the network draw against the full draw, per tier.
+\begin{nospchart}[nosp ratio, height=3.6cm]{(pick + network draw) as a ratio of the full mesh draw (below 1 is faster)}{T100k,T250k,T500k}{97, the median of each tier against the full draw. All are below 1.\label{fig:o97-c1}}
+  \nospratio{T100k}{0.414}{nospWin}
+  \nospratio{T250k}{0.552}{nospWin}
+  \nospratio{T500k}{0.548}{nospWin}
+\end{nospchart}
 The pick costs about 0.2 microseconds per view, 0.2 to 1.0 \% of the full mesh's draw. Against the back-face arm (with its pick), the pooled ratio was 0.48 to 0.69 (reported, not gated), which is 31 to 52 \% faster. The pooled A/A control was within 0.02 \% of 1 (half-width at most 0.06 \%).
 
 \subsection*{Limits and disclaimer}

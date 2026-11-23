@@ -21,6 +21,43 @@ A held-out view is keyed by its direction and the log of its distance. If its fi
 \caption{Idea 68 at run time: a hit reuses a stored tree, a miss runs the model.}\label{fig:o68-1}
 \end{figure}
 
+\Cref{fig:o68-arch} shows which part runs where.
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=9mm and 6mm]
+  \node[nosp/data, text width=2.2cm] (lab) {idea 09 depth-3 label trees};
+  \node[nosp/model, text width=2.4cm, right=of lab] (net) {idea 09 network (11013 parameters), 3 seeds};
+  \node[nosp/data, text width=2.6cm, right=of net] (cache) {cache of trees by key (calibration views, d\_max)};
+  \node[nosp/data, text width=1.9cm, below=of lab] (view) {held-out view};
+  \node[nosp/cpu, text width=2.3cm, right=of view] (key) {key: direction and log distance};
+  \node[nosp/cpu, text width=2.3cm, right=of key] (look) {5 nearest stored views agree and are close?};
+  \node[nosp/box, text width=2.3cm, right=of look] (out) {merged tree scored against SAH};
+  \draw[nosp/arrow] (lab) -- (net); \draw[nosp/arrow] (net) -- (cache);
+  \draw[nosp/arrow] (view) -- (key); \draw[nosp/arrow] (key) -- (look); \draw[nosp/arrow] (look) -- (out);
+  \draw[nosp/arrow] (cache.south) -- (look.north);
+  \begin{scope}[on background layer]\node[draw=nospCpu, dashed, rounded corners, fit=(view)(key)(look)(out), inner sep=6pt, label={[font=\scriptsize, text=nospCpu]north east:CPU, per held-out view}] {};\end{scope}
+  \begin{scope}[on background layer]\node[draw=nospModel, dashed, rounded corners, fit=(lab)(net)(cache), inner sep=6pt, label={[font=\scriptsize, text=nospModel]north east:built once}] {};\end{scope}
+\end{tikzpicture}
+\caption{68 architecture: the model and the cache are built once on training views; at run time each held-out view is keyed and either takes a stored tree or the model's tree.}\label{fig:o68-arch}
+\end{figure}
+
+
+\Cref{fig:o68-st} shows the states of one held-out view against the cache.
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=12mm and 18mm]
+  \node[nosp/state start, text width=2.2cm] (st) {cache stored (trees by key)};
+  \node[nosp/state, right=18mm of st, text width=1.8cm] (key) {view keyed};
+  \node[nosp/state, above right=4mm and 14mm of key, text width=3.2cm] (hit) {hit: nearest stored tree reused};
+  \node[nosp/state, below right=4mm and 14mm of key, text width=3.2cm] (miss) {miss: model writes a tree};
+  \node[nosp/state end, right=46mm of key, text width=2.2cm] (sc) {scored against SAH};
+  \draw[nosp/trans] (st) to node[above]{held-out view} (key);
+  \draw[nosp/trans] (key) to node[above left]{5 nearest agree, close} (hit);
+  \draw[nosp/trans] (key) to node[below left]{otherwise} (miss);
+  \draw[nosp/trans] (hit) to (sc);
+  \draw[nosp/trans] (miss) to (sc);
+\end{tikzpicture}
+\caption{68 states of one held-out view: a hit reuses a stored tree, a miss runs the model. Pooled hit rates: bunny 0.818, dragon\_res4 0.583, dragon\_res3 0.665.}\label{fig:o68-st}
+\end{figure}
+
 \subsection*{Visual}
 \Cref{fig:o68-2} shows the picture from the repository.
 \begin{figure}[H]\centering
@@ -58,6 +95,20 @@ The model is idea \idearef{09}'s recursive node-wise predictor, trained by idea 
 \end{figure}
 Gate (my round 11 of decisions): for every mesh (bunny, dragon\_res4, dragon\_res3), pooled merged cost / pooled SAH cost on the held-out views $<$ 1, and the upper end of its 95 \% cell-cluster bootstrap CI $<$ 1.
 
+\subsection*{Guards of a run}
+\Cref{fig:o68-seq} shows the run in order and where it failed.
+\begin{nospseq}{run\_all.bat,integrity,run\_flow.py,trainer,gate}{68 full run: stages of its flow and its guards (red). Stages from its run\_flow.py; guards from the playground rules.\label{fig:o68-seq}}
+  \nospmsg{1}{2}{static check first}
+  \nospguard{2}{no fake data, launcher, gate spec}{BROKEN: ERROR verdict}
+  \nospmsg{1}{3}{full run}
+  \nospmsg{3}{4}{datasets, labels (idea \idearef{09} depth-3 trees)}
+  \nospmsg{3}{4}{train per mesh x seed, rollouts}
+  \nospmsg{3}{4}{cache: d\_max on calibration views, merged and model-only scores}
+  \nospreply{4}{3}{pooled ratios, cell-cluster CI}
+  \nospguard{3}{per mesh: ratio $<$ 1 and CI upper $<$ 1}{FAIL}
+  \nospnote{3}{FAIL 0/3 (bunny, dragon\_res4, dragon\_res3)}
+\end{nospseq}
+
 \subsection*{Results against the baselines}
 \Cref{tab:o68-5} lists the arms and their results.
 \begin{table}[H]\centering\small
@@ -73,8 +124,18 @@ Model tree alone & dragon\_res3 & 3 seeds & model on every view & 1.00699 \\
 \bottomrule\end{tabularx}
 \end{table}
 
+\Cref{fig:o68-c1} charts the pooled cost ratios.
+\begin{nospchart}[nosp ratio, height=6cm]{pooled cost / SAH cost (below 1 is better; the gate needs all three below 1)}{bunny merged,bunny model alone,dragon res4 merged,dragon res4 model alone,dragon res3 merged,dragon res3 model alone}{68 against SAH (dashed line). Red: the merged cache plus model (gated); yellow: the model tree alone (reported). Every bar is above 1.\label{fig:o68-c1}}
+  \nospratio{bunny merged}{1.02000}{nospFail}
+  \nospratio{bunny model alone}{1.02021}{nospYellow}
+  \nospratio{dragon res4 merged}{1.00069}{nospFail}
+  \nospratio{dragon res4 model alone}{1.00054}{nospYellow}
+  \nospratio{dragon res3 merged}{1.00689}{nospFail}
+  \nospratio{dragon res3 model alone}{1.00699}{nospYellow}
+\end{nospchart}
+
 \subsection*{Limits and disclaimer}
-\textbf{Verdict: FAIL 0/3}, recorded in the decisions file (item 3) and in the flow's verdict file. It missed on all three meshes: bunny by 2.0 \%, dragon\_res4 by 0.07 \%, dragon\_res3 by 0.69 \% (ratios above 1). The catalog gives no fail class.
+\textbf{Verdict: FAIL 0/3}, recorded in the decisions file (item 3) and in the flow's verdict file. It missed on all three meshes (\Cref{fig:o68-c1}: every ratio is above 1). The catalog gives no fail class.
 \begin{itemize}[nosep]
   \item Why: the model's own trees are already at or above SAH, so a cache that reuses them cannot be cheaper. The hit rule cannot fix this.
   \item The re-run of 2026-11-09 (my round 13 of decisions) gave the same 30 key metrics, so the record is reproducible. Integrity is REVIEW (one grandfathered random-draw note), not BROKEN.

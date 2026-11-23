@@ -16,6 +16,28 @@ The same two caches are timed under six camera settings: turns of 0.125, 0.5 and
 \caption{\texttt{163\_gpu\_visibility\_jumpy\_camera} at run time (steps, not a measured timeline).}\label{fig:o163-1}
 \end{figure}
 
+\subsection*{Architecture}
+\Cref{fig:o163-arch} shows what is only read and what is timed; every arm sees the same path and rounds.
+\begin{figure}[H]\centering
+\begin{tikzpicture}
+  \node[nosp/data, text width=1.8cm] (rd) at (3.10,0.00) {idea 101 meshes and held-out far cap views (read)};
+  \node[nosp/model, text width=1.8cm] (nt) at (6.20,0.00) {idea 149 networks (read, not retrained)};
+  \node[nosp/data, text width=1.8cm] (cp) at (0.00,-2.90) {camera path: six settings};
+  \node[nosp/gpu, text width=1.8cm] (ca) at (3.10,-2.90) {cache: V2 onion or V3 table};
+  \node[nosp/gpu, text width=1.8cm] (nm) at (6.20,-2.90) {network runs on a miss};
+  \node[nosp/gpu, text width=1.8cm] (ft) at (9.30,-2.90) {frame time and run count};
+  \draw[nosp/arrow] (rd) -- (ca);
+  \draw[nosp/arrow] (nt) -- (nm);
+  \draw[nosp/arrow] (cp) -- (ca);
+  \draw[nosp/arrow] (ca) -- node[above, font=\scriptsize, fill=white, inner sep=1pt] {miss} (nm);
+  \draw[nosp/arrow] (nm) -- (ft);
+  \begin{scope}[on background layer]
+    \node[draw=nospModel, dashed, rounded corners, fit=(rd)(nt), inner sep=6pt, label={[font=\scriptsize, text=nospModel]north east:read, not re-run}] {};
+    \node[draw=nospGpu, dashed, rounded corners, fit=(ca)(nm)(ft), inner sep=6pt, label={[font=\scriptsize, text=nospGpu]south east:GPU timer queries}] {};
+  \end{scope}
+\end{tikzpicture}
+\caption{163 architecture: meshes, views and networks are read from earlier ideas; at run time the GPU walks a camera path through the cache and runs the network on a miss.\label{fig:o163-arch}}
+\end{figure}
 \subsection*{Visual}
 \Cref{fig:o163-2} is a schematic.
 \begin{figure}[H]\centering
@@ -46,7 +68,26 @@ No model is trained. The networks of idea \idearef{149} are read, not retrained.
 \end{tikzpicture}
 \caption{\texttt{163\string_gpu\string_visibility\string_jumpy\string_camera} test gate, as recorded.}\label{fig:o163-3}
 \end{figure}
-Gate as declared (my items 138 and 139): a measurement only. It says whether the timing is usable (A/A control steady, every row present). It gives no pass or fail to a cache.
+\subsection*{Guards of a run}
+\Cref{fig:o163-seq} shows a full run in order, and every point where a guard can stop it before the timing is called usable.
+\begin{nospseq}{run\_all.bat,integrity,run\_flow.py,tool (C++),GPU,gate}{163 full run: the stages of its flow and the guards that can stop it (red). Stages from its run\_flow.py; guards from the playground rules.\label{fig:o163-seq}}
+  \nospmsg{1}{2}{static check first}
+  \nospguard{2}{no fake data, launcher, gate spec}{BROKEN: ERROR verdict}
+  \nospmsg{1}{3}{full run (measured)}
+  \nospguard{3}{pins; idea \idearef{101} outputs read}{stop}
+  \nospmsg{3}{4}{tool at its pin, self-check}
+  \nospguard{4}{self-check, same-as-149 count check}{ERROR}
+  \nospnote{3}{paths: a camera path per mesh, setting and seed}
+  \nospnote{3}{estimate: 3 seeds if 3 hours or less}
+  \nospguard{3}{hardware preflight: RTX 3080, quiet}{INCOMPLETE}
+  \nospmsg{3}{4}{timing: whole, live, live again, V2, V3}
+  \nospmsg{4}{5}{same path and rounds for every arm}
+  \nospreply{5}{4}{GPU timer queries}
+  \nospguard{3}{A/A within 0.25 \% of 1, half-width $\leq$ 0.5 \%; every row}{timing not usable}
+  \nospmsg{3}{6}{gain by setting and tier, A/A, hit rates}
+  \nospnote{2}{MEASUREMENT, USABLE: no pass or fail for a cache}
+\end{nospseq}
+Gate as declared (my items 138 and 139): a measurement only, with no pass or fail for a cache.
 
 \subsection*{Results against the baselines}
 \Cref{tab:o163-4} lists the results against the baselines.
@@ -63,6 +104,11 @@ A/A control & all tiers & none & none & error 0.0014 / 0.0012 / 0.000438 (limit 
 \bottomrule
 \end{tabularx}
 \end{table}
+\Cref{fig:o163-c1} charts the gains of the V3 table cache from the table.
+\begin{nospchart}[nosp gain, height=6.2cm]{\% faster than the whole mesh (right) or slower (left)}{0.125 T100k,0.125 T250k,0.125 T500k,0.5 T100k,0.5 T250k,0.5 T500k,2 T100k}{163, V3 table cache by turn speed (degrees per frame) and tier. Green: faster. Red: slower than the whole mesh.\label{fig:o163-c1}}
+  \addplot[nosp better] coordinates {(31.0,0.125 T100k) (37.2,0.125 T250k) (46.4,0.125 T500k) (13.4,0.5 T250k) (31.7,0.5 T500k)};
+  \addplot[nosp worse] coordinates {(-22.8,0.5 T100k) (-148.3,2 T100k)};
+\end{nospchart}
 
 \subsection*{Limits and disclaimer}
 \begin{itemize}[nosep]

@@ -2,16 +2,26 @@
 
 \subsection*{Mechanism}
 One single model is chosen, not a grid of objects: a CC-BY Objaverse~\citep{deitke2023objaverse} scan with 290476 triangles and a closed share of 100 \%. Idea \idearef{95}'s recipe (datagen, labels, training, masks) runs on it, and the network kept mesh is drawn on the RTX 3080 against the exact back-face kept mesh and the full mesh.
-\Cref{fig:o98-1} shows the run-time path.
+\Cref{fig:o98-1} shows what runs where, and what passes between the parts.
 \begin{figure}[H]\centering
-\begin{tikzpicture}[node distance=6mm and 8mm]
-  \node[nosp/data] (scan) {Objaverse scan\\290476 triangles};
-  \node[nosp/model, right=of scan] (net) {idea 95 recipe:\\masks per view};
-  \node[nosp/gpu, right=of net] (draw) {GPU time:\\network vs back-face};
-  \node[nosp/gate, right=of draw] (gate) {ratio $<1$ and\\CI $<1$?};
-  \draw[nosp/arrow] (scan) -- (net); \draw[nosp/arrow] (net) -- (draw); \draw[nosp/arrow] (draw) -- (gate);
+\begin{tikzpicture}[node distance=7mm and 11mm]
+  \node[nosp/data, text width=2.4cm] (scan) {Objaverse scan, 290476 triangles};
+  \node[nosp/model, text width=2.4cm, right=of scan] (mk) {network masks per view};
+  \node[nosp/gpu, text width=2.4cm, right=of mk] (dr) {draw the network kept mesh};
+  \node[nosp/gate, text width=2.4cm, right=of dr] (cmp) {ratio $<1$ and CI upper $<1$?};
+  \node[nosp/model, text width=2.4cm, above=10mm of mk] (tr) {idea \idearef{95} recipe, once: datagen, labels, training, masks};
+  \node[nosp/gpu, text width=2.4cm, below=10mm of dr] (bf) {exact back-face kept mesh (baseline)};
+  \draw[nosp/arrow] (scan) -- node[above, font=\scriptsize] {mesh} (mk);
+  \draw[nosp/arrow] (mk) -- node[above, font=\scriptsize] {masks} (dr);
+  \draw[nosp/arrow] (dr) -- node[above, font=\scriptsize] {time} (cmp);
+  \draw[nosp/arrow] (tr) -- node[right, font=\scriptsize] {masks} (mk);
+  \draw[nosp/arrow] (bf) -- node[below, font=\scriptsize] {time} (cmp);
+  \begin{scope}[on background layer]
+    \node[draw=nospModel, dashed, rounded corners, fit=(tr), inner sep=6pt, label={[font=\scriptsize, text=nospModel]north east:offline, once}] {};
+    \node[draw=nospGpu, dashed, rounded corners, fit=(dr)(bf), inner sep=6pt, label={[font=\scriptsize, text=nospGpu]north east:GPU}] {};
+  \end{scope}
 \end{tikzpicture}
-\caption{Idea 98 at run time.}\label{fig:o98-1}
+\caption{98 architecture: the recipe of idea \idearef{95} is run once on one model; the GPU draws the network kept mesh and the back-face kept mesh and the times are compared.}\label{fig:o98-1}
 \end{figure}
 
 \subsection*{Visual}
@@ -24,6 +34,23 @@ One single model is chosen, not a grid of objects: a CC-BY Objaverse~\citep{deit
 \end{tikzpicture}
 \caption{Schematic: one closed model with its kept part shaded.}\label{fig:o98-2}
 \end{figure}
+\Cref{fig:o98-sbs} compares the two kept meshes.
+\nospsidebyside{exact back-face kept mesh}{%
+\fill[nospData!55] (-2.4,-1.2) rectangle ++(0.7,2.4);
+\fill[nospData!55] (-1.6,-1.2) rectangle ++(0.7,2.4);
+\fill[nospData!55] (-0.8,-1.2) rectangle ++(0.7,2.4);
+\fill[nospData!55] (0.0,-1.2) rectangle ++(0.7,2.4);
+\draw[nospSkip, dashed, thick] (0.8,-1.2) rectangle ++(0.7,2.4);
+\draw[nospSkip, dashed, thick] (1.6,-1.2) rectangle ++(0.7,2.4);
+\node[font=\scriptsize, text width=4.6cm, align=center] at (0,-1.8) {drawn: the parts facing the camera point};}{network kept mesh}{%
+\fill[nospData!55] (-2.4,-1.2) rectangle ++(0.7,2.4);
+\fill[nospData!55] (-1.6,-1.2) rectangle ++(0.7,2.4);
+\fill[nospData!55] (-0.8,-1.2) rectangle ++(0.7,2.4);
+\draw[nospSkip, dashed, thick] (0.0,-1.2) rectangle ++(0.7,2.4);
+\draw[nospSkip, dashed, thick] (0.8,-1.2) rectangle ++(0.7,2.4);
+\draw[nospSkip, dashed, thick] (1.6,-1.2) rectangle ++(0.7,2.4);
+\node[font=\scriptsize, text width=4.6cm, align=center] at (0,-1.8) {drawn: the parts the masks keep; the rest (magenta) are skipped};}%
+  {The parts of one model, as an example: what each arm draws. Illustration, not a measured view.\label{fig:o98-sbs}}
 
 \subsection*{Model}
 Networks follow idea \idearef{79}'s recipe (hidden 128, 3 blocks, 3000 steps, batch 4096), trained once on this model. Labels come from idea \idearef{85}'s datagen and idea \idearef{79}'s prepare step.
@@ -55,6 +82,24 @@ Networks follow idea \idearef{79}'s recipe (hidden 128, 3 blocks, 3000 steps, ba
 \end{figure}
 The gate: the network kept mesh over the exact back-face kept mesh, worst of 3 seeds, is below 1 and its 95 \% upper end is below 1. The model's own A/A control must be within 0.25 \% of 1 with a half-width of at most 0.5 \%.
 
+\subsection*{Guards of a run}
+\Cref{fig:o98-seq} shows a full run in order, and every point where a guard can stop it before the gate is read.
+\begin{nospseq}{run\_all.bat,integrity,run\_flow.py,tool (C++),GPU,gate}{98 full run: the stages of its flow and the guards that can stop it (red). Stages from its run\_flow.py; guards from the playground rules.\label{fig:o98-seq}}
+  \nospmsg{1}{2}{static check first}
+  \nospguard{2}{no fake data, launcher, gate spec}{BROKEN: ERROR verdict}
+  \nospmsg{1}{3}{full run (measured)}
+  \nospguard{3}{model pins and sha256 match}{stop}
+  \nospnote{3}{stages reused from idea \idearef{95}: datagen, labels, training, masks}
+  \nospguard{3}{hardware preflight: RTX 3080, quiet}{INCOMPLETE}
+  \nospmsg{3}{4}{timing: network kept, back-face kept, full mesh}
+  \nospmsg{4}{5}{draw, 3 seeds}
+  \nospreply{5}{4}{GPU timer queries}
+  \nospreply{4}{3}{rows}
+  \nospguard{3}{A/A: within 0.25 \% of 1, half-width $\leq$ 0.5 \%}{INCOMPLETE}
+  \nospmsg{3}{6}{worst of 3 seeds: ratio and CI upper}
+  \nospnote{4}{PASS 1/1 after one re-run (2026-11-13)}
+\end{nospseq}
+
 \subsection*{Results against the baselines}
 \Cref{tab:o98-4} lists the results against the baselines.
 \begin{table}[H]\centering\small
@@ -67,6 +112,13 @@ Network kept mesh over full mesh (reported) & 1 & idea \idearef{95} recipe, once
 A/A control (two uploads) & 1 & none & none & ratio 1.0002; half-width 0.068 \% \\
 \bottomrule\end{tabularx}
 \end{table}
+\Cref{fig:o98-c1} charts the numbers of the table.
+\begin{nospchart}[nosp ratio, xmin=0.9, xmax=1.04, xtick={0.92,0.96}, nodes near coords style={/pgf/number format/precision=5}, height=4.0cm]{time ratio (left of 1 is faster)}{vs back-face gated,vs full mesh low,vs full mesh high,A/A control}{Idea 98. Green: the gated ratio against the exact back-face kept mesh (worst seed). Yellow: against the full mesh, reported only (range ends). Cyan: the A/A control.\label{fig:o98-c1}}
+  \nospratio{vs back-face gated}{0.9595}{nospWin}
+  \nospratio{vs full mesh low}{0.936}{nospYellow}
+  \nospratio{vs full mesh high}{0.942}{nospYellow}
+  \nospratio{A/A control}{1.0002}{nospCyan}
+\end{nospchart}
 
 \subsection*{Limits and disclaimer}
 This is one model, so the result says nothing about other models. The worst-view hole share of the network arm was 1.7 \% (reported only). The verdict file carries a second key, ratio\_vs\_backface\_real\_model, at 0.995; it is not the gated key and its meaning is not recorded here. The first full run stopped on a missing key in its summary; after a fix inside the idea, one re-run gave the PASS (my round 49 of decisions item 8). The quick run was BLOCKED on its A/A control (ratio 1.004). The choice of model followed a fixed seed (my round 49 of decisions item 6, tagged "[ambigious] [need revision]"). Nothing has graduated (my decision).

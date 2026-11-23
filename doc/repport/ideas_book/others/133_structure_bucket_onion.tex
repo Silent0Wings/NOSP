@@ -1,20 +1,48 @@
 \ideaheader{133\string_structure\string_bucket\string_onion}{Idea 133: Structure bucket onion}{\verdictRest}{splits}{mix}{CPU}{speed}{One mesh keeps several spatial structures; view buckets choose the structure, with a validity zone against flicker.}
 
 \subsection*{Mechanism}
-Every family of spatial structure is built once for the mesh and kept. K-means buckets on view direction and distance band each learn their best family by pooled traversal cost. An onion zone keeps the current structure until the camera leaves it, so a camera hovering at a border does not switch back and forth.
-\Cref{fig:o133-1} shows the run-time path.
+Every structure family is built once per mesh. K-means buckets on view direction and distance band each learn their best family by pooled traversal cost; an onion zone keeps the current structure until the camera leaves it.
+\Cref{fig:o133-1} shows which part runs where and what passes between them, \Cref{fig:o133-st} the states of the zone and \Cref{fig:o133-sbs} what it avoids.
 \begin{figure}[H]\centering
-\begin{tikzpicture}[node distance=4mm and 5mm]
-  \node[nosp/data, text width=2.9cm] (m0) {camera pose};
-  \node[nosp/cpu, text width=2.9cm, right=of m0] (m1) {nearest view bucket};
-  \node[nosp/cpu, text width=2.9cm, right=of m1] (m2) {validity zone test};
-  \node[nosp/cpu, text width=2.9cm, right=of m2] (m3) {structure index used for the walk};
-  \draw[nosp/arrow] (m0) -- (m1);
-  \draw[nosp/arrow] (m1) -- (m2);
-  \draw[nosp/arrow] (m2) -- (m3);
+\begin{tikzpicture}[node distance=6mm and 9mm]
+  \node[nosp/data, text width=2.0cm] (pose) {camera pose};
+  \node[nosp/cpu, text width=2.3cm, right=of pose] (bk) {nearest view bucket};
+  \node[nosp/cpu, text width=2.3cm, right=of bk] (zone) {validity zone test};
+  \node[nosp/cpu, text width=2.5cm, right=of zone] (idx) {structure index used for the walk};
+  \node[nosp/model, text width=3.3cm, above=of bk] (km) {k-means buckets on direction and distance band, best family each (built once)};
+  \node[nosp/model, text width=3.0cm, above=of idx] (fam) {every structure family of the mesh (built once)};
+  \draw[nosp/arrow] (pose) -- (bk); \draw[nosp/arrow] (bk) -- node[above, font=\scriptsize] {bucket} (zone);
+  \draw[nosp/arrow] (zone) -- node[above, font=\scriptsize] {family} (idx);
+  \draw[nosp/arrow] (km) -- (bk); \draw[nosp/arrow] (fam) -- (idx);
+  \begin{scope}[on background layer]
+    \node[draw=nospCpu, dashed, rounded corners, fit=(bk)(zone)(idx)(km)(fam), inner sep=6pt, label={[font=\scriptsize, text=nospCpu]south east:CPU, every frame}] {};
+  \end{scope}
 \end{tikzpicture}
-\caption{\texttt{133\_structure\_bucket\_onion} at run time (steps, not a measured timeline).}\label{fig:o133-1}
+\caption{133 architecture, as designed (never run): the structures and the buckets are built once; each frame finds the bucket, tests its zone and picks the structure.}\label{fig:o133-1}
 \end{figure}
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=24mm]
+  \node[nosp/state start, text width=2.2cm] (e) {no structure yet};
+  \node[nosp/state, right=of e, text width=2.6cm] (in) {inside the zone of structure S};
+  \node[nosp/state, right=of in, text width=2.3cm] (out) {camera left the zone};
+  \draw[nosp/trans] (e) to node {first pose} (in);
+  \draw[nosp/trans] (in) edge[loop above] node {pose inside the zone: keep S} (in);
+  \draw[nosp/trans, bend left=18] (in) to node[above] {pose outside} (out);
+  \draw[nosp/trans, bend left=18] (out) to node[below] {nearest bucket: new structure} (in);
+\end{tikzpicture}
+\caption{States of the onion zone: the current structure is kept until the camera leaves its zone, then the nearest bucket picks the next one.}\label{fig:o133-st}
+\end{figure}
+\nospsidebyside{nearest bucket only}{%
+  \fill[nospData!10] (-1.8,-1.2) rectangle (0,1.2); \fill[nospGpu!10] (0,-1.2) rectangle (1.8,1.2); \draw[gray] (0,-1.2) -- (0,1.2);
+  \draw[gray] (-1.6,0.6) -- (-0.3,0.7) -- (0.3,0.35) -- (-0.3,0.0) -- (0.3,-0.35) -- (1.6,-0.7);
+  \foreach \x/\y/\c in {-1.6/0.6/nospData,-0.3/0.7/nospData,0.3/0.35/nospGpu,-0.3/0.0/nospData,0.3/-0.35/nospGpu,1.6/-0.7/nospGpu} {\fill[\c] (\x,\y) circle (0.08);}
+  \node[font=\scriptsize, text width=4.6cm, align=center] at (0,-1.7) {the structure changes at every crossing};}{%
+  with the onion zone}{%
+  \fill[nospData!10] (-1.8,-1.2) rectangle (0.7,1.2); \fill[nospGpu!10] (0.7,-1.2) rectangle (1.8,1.2); \draw[gray, dashed] (0.7,-1.2) -- (0.7,1.2);
+  \draw[gray] (-1.6,0.6) -- (-0.3,0.7) -- (0.3,0.35) -- (-0.3,0.0) -- (0.3,-0.35) -- (1.6,-0.7);
+  \foreach \x/\y/\c in {-1.6/0.6/nospData,-0.3/0.7/nospData,0.3/0.35/nospData,-0.3/0.0/nospData,0.3/-0.35/nospData,1.6/-0.7/nospGpu} {\fill[\c] (\x,\y) circle (0.08);}
+  \node[font=\scriptsize, text width=4.6cm, align=center] at (0,-1.7) {kept until the camera leaves the zone};}%
+  {A camera path hovering at the border of two buckets, as an example. Illustration, not a measured view.\label{fig:o133-sbs}}
 
 \subsection*{Visual}
 \Cref{fig:o133-2} shows the repository picture.
@@ -47,6 +75,19 @@ No neural network is trained. The buckets come from k-means, and each bucket pic
 \caption{\texttt{133\string_structure\string_bucket\string_onion} test gate, as recorded.}\label{fig:o133-3}
 \end{figure}
 Gate as recorded: for each mesh category and each single family, the median traversal cost of the selector divided by that family alone is below 1, with CI upper below 1 (item 39).
+
+\subsection*{Guards of a run}
+\Cref{fig:o133-seq} shows the flow as it is written, and where a guard would stop it. The idea was never run, so no verdict was recorded.
+\begin{nospseq}{run\_all.bat,integrity,run\_flow.py,gate}{133 flow, never run: the stages of its run\_flow.py and the guards that would stop it (red). Stages from its run\_flow.py; guards from the playground rules.\label{fig:o133-seq}}
+  \nospmsg{1}{2}{static check first}
+  \nospguard{2}{no fake data, launcher, gate spec}{BROKEN: ERROR verdict}
+  \nospmsg{1}{3}{full run (planned)}
+  \nospguard{3}{pins: panel module, tools, idea \idearef{85}'s state}{stop}
+  \nospnote{3}{panel costs, buckets, onion envelopes}
+  \nospguard{3}{buckets that all pick one family (reported)}{that category fails}
+  \nospmsg{3}{4}{replay views and path frames per category}
+  \nospnote{4}{never run: no verdict}
+\end{nospseq}
 
 \subsection*{Results against the baselines}
 \Cref{tab:o133-4} lists the results against the baselines.

@@ -1,20 +1,34 @@
 \ideaheader{\detokenize{37_per_instance_view_bucket}}{Idea 37: Per-instance view bucket}{\verdictFail\ (provisional: I have not confirmed the gate)}{path}{table}{CPU}{speed}{One shared bucket of 12 view-optimized trees; each instance picks by its own angle.}
 
 \subsection*{Mechanism}
-One mesh has one immutable bucket of 12 trees, each built for one of 12 viewpoint directions. Each instance keeps a transform, a bucket reference and one variant byte. Each frame it picks a tree from its own local view direction, with hysteresis.
-\Cref{fig:o37-1} shows the run-time path.
+One mesh has one immutable bucket of 12 trees, one per viewpoint direction. Each frame an instance picks a tree from its own local view direction, with hysteresis.
+\Cref{fig:o37-1} shows which part runs where and what passes between them, and \Cref{fig:o37-sbs} the difference to one shared tree.
 \begin{figure}[H]\centering
-\begin{tikzpicture}[node distance=4mm and 5mm]
-  \node[nosp/data, text width=2.7cm] (n0) {instance view direction};
-  \node[nosp/cpu, text width=2.7cm, right=of n0] (n1) {pick one of 12 trees};
-  \node[nosp/box, text width=2.7cm, right=of n1] (n2) {hysteresis};
-  \node[nosp/box, text width=2.7cm, right=of n2] (n3) {traverse rays};
-  \draw[nosp/arrow] (n0) -- (n1);
-  \draw[nosp/arrow] (n1) -- (n2);
-  \draw[nosp/arrow] (n2) -- (n3);
+\begin{tikzpicture}[node distance=7mm and 11mm]
+  \node[nosp/data, text width=2.7cm] (inst) {instance: transform, bucket reference, variant byte};
+  \node[nosp/cpu, text width=2.7cm, right=of inst] (pick) {pick one of 12 trees};
+  \node[nosp/cpu, text width=2.2cm, right=of pick] (hy) {hysteresis};
+  \node[nosp/cpu, text width=2.2cm, right=of hy] (tr) {traverse rays};
+  \node[nosp/model, text width=3.4cm, above=of pick] (bk) {bucket of 12 view-optimized trees (immutable, built once per mesh)};
+  \draw[nosp/arrow] (inst) -- (pick);
+  \draw[nosp/arrow] (pick) -- (hy); \draw[nosp/arrow] (hy) -- node[above, font=\scriptsize] {tree} (tr);
+  \draw[nosp/arrow] (bk) -- (pick);
+  \draw[nosp/arrow, dashed] (hy.south) -- ++(0,-7mm) -| node[pos=0.25, below, font=\scriptsize] {variant byte} (inst.south);
+  \begin{scope}[on background layer]
+    \node[draw=nospCpu, dashed, rounded corners, fit=(pick)(hy)(tr)(bk), inner sep=6pt, label={[font=\scriptsize, text=nospCpu]north east:CPU, every frame}] {};
+  \end{scope}
 \end{tikzpicture}
-\caption{Mechanism of \texttt{37\_per\_instance\_view\_bucket} at run time (schematic).}\label{fig:o37-1}
+\caption{37 architecture: the bucket is built once; each instance picks a tree from its own view direction and keeps the choice in its variant byte.}\label{fig:o37-1}
 \end{figure}
+\nospsidebyside{E0: one shared tree}{%
+  \foreach \x in {-1.5,-0.5,0.5,1.5} {\fill[nospData!60] (\x-0.25,-0.3) rectangle ++(0.5,0.5);
+    \pgfmathsetmacro{\ang}{70+\x*30}\draw[-{Stealth}, thick] (\x,0.4) -- ++(\ang:0.6);}
+  \node[font=\scriptsize, text width=4.6cm, align=center] at (0,-1.4) {one tree, whatever the angle};}{%
+  E1: a tree per instance}{%
+  \foreach \x/\c in {-1.5/nospData,-0.5/nospWin,0.5/nospGpu,1.5/nospModel} {\fill[\c!60] (\x-0.25,-0.3) rectangle ++(0.5,0.5);
+    \pgfmathsetmacro{\ang}{70+\x*30}\draw[-{Stealth}, thick] (\x,0.4) -- ++(\ang:0.6);}
+  \node[font=\scriptsize, text width=4.6cm, align=center] at (0,-1.4) {one of the 12 trees per instance (colours)};}%
+  {Four instances seen at different angles (arrows), as an example. Illustration, not a measured view.\label{fig:o37-sbs}}
 
 \subsection*{Visual}
 \Cref{fig:o37-2} shows the repository picture.
@@ -44,6 +58,19 @@ No model is trained. There is no network and no inference: the 12 trees are buil
 \end{figure}
 PASS when, on H01 to H06, E1 reduces the mean composite ray cost versus one shared SAH \citep{goldsmith1987automatic,macdonald1990heuristics} tree (E0) by at least 5 \% pooled, and versus the best single variant (C1) by at least 1 \% pooled, and no scene's ray or culling cost is more than 1 \% worse than E0.
 
+\subsection*{Guards of a run}
+\Cref{fig:o37-seq} shows a full run in order, and where a guard can stop it before the gate is read.
+\begin{nospseq}{run\_all.bat,integrity,run\_flow.py,tool (C++),gate}{37 full run: the stages of its flow and the guards that can stop it (red). Stages from its run\_flow.py; guards from the playground rules.\label{fig:o37-seq}}
+  \nospmsg{1}{2}{static check first}
+  \nospguard{2}{no fake data, launcher, gate spec}{BROKEN: ERROR verdict}
+  \nospmsg{1}{3}{full run}
+  \nospmsg{3}{4}{bucket: 12 variants per mesh, best single}
+  \nospmsg{3}{4}{bench: E0 to E4, C1, C2, same frames}
+  \nospreply{4}{3}{rows per scene}
+  \nospmsg{3}{5}{gate over held-out scenes H01 to H06}
+  \nospnote{5}{FAIL, provisional: 0 of 6}
+\end{nospseq}
+
 \subsection*{Results against the baselines}
 \Cref{tab:o37-4} lists the results against the baselines.
 \begin{table}[H]\centering\small
@@ -55,6 +82,12 @@ C1 best single variant & H01 to H06, pooled & build only & none & reference for 
 E1 camera-selected, hysteresis & H01 to H06, pooled & 12 trees per mesh & none & 2.6 \% more ray cost than E0 (need 5 \% less); 1.95 \% less than C1 (need 1 \%): passes the C1 test only \\
 \bottomrule\end{tabularx}
 \end{table}
+\Cref{fig:o37-c} charts the pooled ray-cost change of E1.
+\begin{nospchart}[nosp gain, height=3.6cm, nodes near coords={\pgfmathprintnumber[fixed,precision=2]{\pgfplotspointmeta}\,\%}]{ray cost reduction, \% (right is better)}{E1 vs E0,E1 vs C1,Needed vs E0,Needed vs C1}{37, pooled over H01 to H06: E1 against the shared SAH tree (E0) and the best single variant (C1), and the reduction each test needs (yellow).\label{fig:o37-c}}
+  \addplot[nosp worse] coordinates {(-2.6,E1 vs E0)};
+  \addplot[nosp better] coordinates {(1.95,E1 vs C1)};
+  \addplot[nosp reported] coordinates {(5,Needed vs E0) (1,Needed vs C1)};
+\end{nospchart}
 
 \subsection*{Limits and disclaimer}
 E1 fails against the shared SAH tree: its pooled ray cost is 2.6 \% higher, not lower. It passes the test against the best single variant. The verdict file's ceiling gain averages minus 0.7 \%. I had not confirmed this gate, so the verdict is provisional (README). The quick run also fails.

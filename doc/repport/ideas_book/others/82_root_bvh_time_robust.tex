@@ -2,16 +2,23 @@
 
 \subsection*{Mechanism}
 The same per-view pick as idea \idearef{80} (a k-nearest-neighbour lookup over 153 joined trees, with plain bvh-index as fallback) is timed in shuffled arm orders. Three extra order seeds run at 64 rays per side, and one seed runs at 32 and at 128 rays per side. Each configuration is scored against the default SAH~\citep{goldsmith1987automatic,macdonald1990heuristics} tree and plain bvh-index.
-\Cref{fig:o82-1} shows the run-time path.
+\Cref{fig:o82-1} shows what runs where, and what passes between the parts.
 \begin{figure}[H]\centering
-\begin{tikzpicture}[node distance=6mm and 9mm]
-  \node[nosp/data] (cfg) {20 configurations};
-  \node[nosp/cpu, right=of cfg] (order) {shuffled arm order\\(seeds)};
-  \node[nosp/cpu, right=of order] (rays) {rays per side:\\32, 64, 128};
-  \node[nosp/gate, right=of rays] (score) {score vs SAH\\and plain};
-  \draw[nosp/arrow] (cfg) -- (order); \draw[nosp/arrow] (order) -- (rays); \draw[nosp/arrow] (rays) -- (score);
+\begin{tikzpicture}[node distance=7mm and 11mm]
+  \node[nosp/data, text width=2.4cm] (cfg) {20 configurations: order seeds, 32, 64 and 128 rays per side};
+  \node[nosp/cpu, text width=2.4cm, right=of cfg] (pick) {pick per view: k nearest neighbours (fallback: plain bvh-index)};
+  \node[nosp/cpu, text width=2.4cm, right=of pick] (tm) {time every arm, in shuffled order};
+  \node[nosp/gate, text width=2.4cm, right=of tm] (sc) {score against SAH and plain, A/A control};
+  \node[nosp/model, text width=2.4cm, above=10mm of pick] (trees) {idea \idearef{80}: 153 joined trees (built once)};
+  \draw[nosp/arrow] (cfg) -- node[above, font=\scriptsize] {unit} (pick);
+  \draw[nosp/arrow] (pick) -- node[above, font=\scriptsize] {tree} (tm);
+  \draw[nosp/arrow] (tm) -- node[above, font=\scriptsize] {times} (sc);
+  \draw[nosp/arrow] (trees) -- (pick);
+  \begin{scope}[on background layer]
+    \node[draw=nospCpu, dashed, rounded corners, fit=(pick)(tm), inner sep=6pt, label={[font=\scriptsize, text=nospCpu]north east:CPU, single thread}] {};
+  \end{scope}
 \end{tikzpicture}
-\caption{Schematic: the sweep of idea \idearef{82} (order seeds and ray densities).}\label{fig:o82-1}
+\caption{82 architecture: the pick of idea \idearef{80} is timed in shuffled arm orders and at three ray densities, then scored against SAH and plain bvh-index.}\label{fig:o82-1}
 \end{figure}
 
 \subsection*{Visual}
@@ -35,6 +42,24 @@ No neural network. The same k-nearest-neighbour lookup as idea \idearef{80}, pic
 \end{figure}
 Gate, as recorded in \texttt{verdict.json}: for every one of the 20 configurations, the pick over the default SAH tree and over plain bvh-index is below 1 with the upper end of its 95 \% CI below 1; the A/A control must hold in every configuration.
 
+\subsection*{Guards of a run}
+\Cref{fig:o82-seq} shows a full run in order, and every point where a guard can stop it before the gate is read.
+\begin{nospseq}{run\_all.bat,integrity,run\_flow.py,tool (C++),gate}{82 full run: the stages of its flow and the guards that can stop it (red). Stages from its run\_flow.py; guards from the playground rules.\label{fig:o82-seq}}
+  \nospmsg{1}{2}{static check first}
+  \nospguard{2}{no fake data, launcher, gate spec}{BROKEN: ERROR verdict}
+  \nospmsg{1}{3}{full run (measured)}
+  \nospguard{3}{pins match their hashes}{stop}
+  \nospmsg{3}{4}{build incl. idea \idearef{80} tool, \texttt{-{}-self-check}}
+  \nospguard{4}{self-check}{ERROR}
+  \nospguard{3}{picks match the recorded ratio}{stop}
+  \nospguard{3}{hardware preflight: quiet machine}{INCOMPLETE}
+  \nospmsg{3}{4}{time 20 units, shuffled arm orders}
+  \nospreply{4}{3}{rows, counted parity at recorded rays}
+  \nospguard{3}{A/A control (noisy or biased)}{INCOMPLETE}
+  \nospmsg{3}{5}{pick / SAH and pick / plain, CI upper $<$ 1}
+  \nospnote{3}{FAIL, 17 of 20 (3 at 32 rays)}
+\end{nospseq}
+
 \subsection*{Results against the baselines}
 \Cref{tab:o82-3} lists the results against the baselines.
 \begin{table}[H]\centering\small
@@ -48,6 +73,14 @@ bunny, 128 rays & 0.978 (0.979) & 0.982 (0.986) & 0.132 \% & pass \\
 crytek\_sponza, 32 rays & 0.815 (0.819) & 0.965 (0.969) & 0.085 \% & pass \\
 \bottomrule\end{tabular}
 \end{table}
+\Cref{fig:o82-c1} charts the numbers of the table.
+\begin{nospchart}[nosp ratio, xmin=0.75, xmax=1.05, xtick={0.8,0.9}, nodes near coords style={/pgf/number format/precision=5}, height=4.2cm]{pick / SAH (left of 1 is faster; the CI upper end must also be below 1)}{bunny 32 rays,dragon res4 32 rays,dragon res3 32 rays,bunny 128 rays,crytek sponza 32 rays}{Idea 82, selected rows. Red: the row fails (its CI upper end is not below 1); green: it passes.\label{fig:o82-c1}}
+  \nospratio{bunny 32 rays}{0.999}{nospFail}
+  \nospratio{dragon res4 32 rays}{0.997}{nospFail}
+  \nospratio{dragon res3 32 rays}{1.000}{nospFail}
+  \nospratio{bunny 128 rays}{0.978}{nospWin}
+  \nospratio{crytek sponza 32 rays}{0.815}{nospWin}
+\end{nospchart}
 
 \subsection*{Limits and disclaimer}
 \begin{itemize}[nosep]

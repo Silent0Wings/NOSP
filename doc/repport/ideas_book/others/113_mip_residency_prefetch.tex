@@ -2,20 +2,39 @@
 
 \subsection*{Mechanism}
 A texture's mip levels are kept in video memory and the rest are streamed. A network reads the camera path and predicts the mips the next view needs. Those are uploaded ahead, under the same byte budget.
-\Cref{fig:o113-1} shows the steps at run time.
+\Cref{fig:o113-1} shows which part runs where and what passes between them; \Cref{fig:o113-st} shows the states of a mip.
 \begin{figure}[H]\centering
-\begin{tikzpicture}[node distance=4mm and 5mm]
-  \node[nosp/data, text width=2.5cm] (n0) {camera path};
-  \node[nosp/cpu, text width=2.5cm, right=of n0] (n1) {network: mips needed next (CPU)};
-  \node[nosp/gpu, text width=2.5cm, right=of n1] (n2) {upload within budget};
-  \node[nosp/data, text width=2.5cm, right=of n2] (n3) {resident mips};
-  \node[nosp/pass, text width=2.5cm, right=of n3] (n4) {next view draws};
-  \draw[nosp/arrow] (n0) -- (n1);
-  \draw[nosp/arrow] (n1) -- (n2);
-  \draw[nosp/arrow] (n2) -- (n3);
-  \draw[nosp/arrow] (n3) -- (n4);
+\begin{tikzpicture}[node distance=8mm and 13mm]
+  \node[nosp/data, text width=2.0cm] (path) {camera path};
+  \node[nosp/cpu, text width=2.4cm, right=of path] (net) {network: mips needed next};
+  \node[nosp/gpu, text width=2.1cm, right=18mm of net] (up) {upload within budget};
+  \node[nosp/gpu, text width=1.9cm, right=of up] (res) {resident mips};
+  \node[nosp/gpu, text width=1.8cm, right=of res] (dr) {next view draws};
+  \node[nosp/model, text width=3.0cm, above=of net] (m) {one-hidden-layer model (trained on camera paths)};
+  \node[nosp/data, text width=2.6cm, above=of up] (tx) {texture mips (the rest are streamed)};
+  \draw[nosp/arrow] (path) -- (net);
+  \draw[nosp/arrow] (m) -- node[right, font=\scriptsize] {weights} (net);
+  \draw[nosp/arrow] (net) -- node[below, font=\scriptsize, align=center] {mips\\needed} (up);
+  \draw[nosp/arrow] (tx) -- (up);
+  \draw[nosp/arrow] (up) -- node[below, font=\scriptsize, align=center] {within\\2 \%} (res);
+  \draw[nosp/arrow] (res) -- (dr);
+  \begin{scope}[on background layer]
+    \node[draw=nospCpu, dashed, rounded corners, fit=(net)(m), inner sep=6pt,
+      label={[font=\scriptsize, text=nospCpu, anchor=south east]north east:CPU}] {};
+    \node[draw=nospGpu, dashed, rounded corners, fit=(up)(res)(dr)(tx), inner sep=6pt,
+      label={[font=\scriptsize, text=nospGpu, anchor=north east]south east:GPU}] {};
+  \end{scope}
 \end{tikzpicture}
-\caption{Schematic: 113\_mip\_residency\_prefetch at run time.}\label{fig:o113-1}
+\caption{Idea 113 architecture: the network names the mips the next view needs; the GPU side uploads them within a byte budget of 2 \% of all mip bytes.}\label{fig:o113-1}
+\end{figure}
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=48mm]
+  \node[nosp/state start] (s) {streamed};
+  \node[nosp/state, right=of s] (r) {resident};
+  \draw[nosp/trans] (s) to node[above, align=center] {predicted for the next view:\\uploaded within the budget} (r);
+  \draw[nosp/trans, bend right=45] (s) to node[below, align=center] {feedback arm: needed but absent,\\the view stalls on the change} (r);
+\end{tikzpicture}
+\caption{113 states of a mip (from the chapter's text): the learned rule moves it to resident before the view; the fixed rule reacts to the view just drawn.}\label{fig:o113-st}
 \end{figure}
 
 \subsection*{Visual}
@@ -65,6 +84,22 @@ Gate, as recorded: learned prefetch against previous-frame feedback under a byte
 \caption{Schematic: arms, runs, criterion and outcome of the gate of 113\_mip\_residency\_prefetch.}\label{fig:o113-4}
 \end{figure}
 
+\subsection*{Guards of a run}
+\Cref{fig:o113-seq} shows the run in order; the degenerate-budget guard stopped it at the schedule stage.
+\begin{nospseq}{run\_all.bat,integrity,run\_flow.py,tool (C++),gate}{113 full run: the stages of its flow and the guards that can stop it (red). Stages from its run\_flow.py; guards from the playground rules.\label{fig:o113-seq}}
+  \nospmsg{1}{2}{static check first}
+  \nospguard{2}{no fake data, launcher, gate spec}{BROKEN: ERROR verdict}
+  \nospmsg{1}{3}{full run}
+  \nospguard{3}{pins: inputs match their hashes}{stop}
+  \nospmsg{3}{4}{tool at its pin, \texttt{-{}-self-check}}
+  \nospguard{4}{self-check}{ERROR}
+  \nospnote{3}{data (need masks), train (numpy, one hidden layer)}
+  \nospmsg{3}{4}{schedule: residency plans, uploads CSV}
+  \nospguard{3}{degenerate budget: no arm has a choice}{BLOCKED: no timing ran}
+  \nospmsg{3}{4}{stall, score, summary (not reached)}
+  \nospnote{3}{BLOCKED (2026-11-15), 2 \% budget: needed mips fit it on 5 of 9 meshes}
+\end{nospseq}
+
 \subsection*{Results against the baselines}
 \Cref{tab:o113-5} lists the arms and their results.
 \begin{table}[H]\centering\small\raggedright
@@ -78,6 +113,10 @@ Needed share of mip bytes & 9 merged meshes & none & none & 1.24-3.71 \%; 5 of 9
 \bottomrule
 \end{tabularx}
 \end{table}
+\Cref{fig:o113-c1} charts the range of the share of mip bytes the scored views need against the budget.
+\begin{nospchart}[nosp base, height=2.8cm, xmin=0, xmax=4.5, extra x ticks={2}, extra x tick labels={budget 2 \%}, extra x tick style={grid style={black, dashed}, tick label style={font=\scriptsize\itshape, yshift=-11pt}}]{needed share of mip bytes (\%)}{Needed share of mip bytes}{113, the share of mip bytes the scored views need on the 9 meshes (purple range) against the 2 \% budget (dashed line). Where it is under the line, no arm has a choice.\label{fig:o113-c1}}
+  \nosprange{Needed share of mip bytes}{1.24}{3.71}{nospPurple}
+\end{nospchart}
 
 \subsection*{Limits and disclaimer}
 BLOCKED, no timing ran. The degenerate-budget guard stopped the run at the schedule stage: on T100k\_3 and four other meshes the mips that the scored views need already fit the 2 \% budget, so no arm had a choice (item 42). My option is a smaller budget, such as 1 \%, on fresh seeds. Catalog fail class: measurement.

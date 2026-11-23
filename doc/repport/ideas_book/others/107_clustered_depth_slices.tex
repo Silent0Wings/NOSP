@@ -2,32 +2,42 @@
 
 \subsection*{Mechanism}
 Clustered shading cuts the frustum into tiles and depth slices. The usual slicing formula is fixed. Here a small model reads the camera position and chooses the slicing per view, so that clusters are neither empty nor overfull.
-\Cref{fig:o107-1} shows the mechanism at run time.
+\Cref{fig:o107-1} shows the parts, where each runs and what passes between them.
 \begin{figure}[H]\centering
-\begin{tikzpicture}[node distance=4mm and 5mm]
-  \node[nosp/data, text width=2.5cm] (n0) {camera position};
-  \node[nosp/cpu, text width=2.5cm, right=of n0] (n1) {model: slicing per view (CPU)};
-  \node[nosp/data, text width=2.5cm, right=of n1] (n2) {slice grid};
-  \node[nosp/gpu, text width=2.5cm, right=of n2] (n3) {light lists per cluster};
-  \node[nosp/pass, text width=2.5cm, right=of n3] (n4) {shading pass};
-  \draw[nosp/arrow] (n0) -- (n1);
-  \draw[nosp/arrow] (n1) -- (n2);
-  \draw[nosp/arrow] (n2) -- (n3);
-  \draw[nosp/arrow] (n3) -- (n4);
+\begin{tikzpicture}[node distance=7mm and 15mm]
+  \node[nosp/data, text width=1.9cm] (n0) {camera position};
+  \node[nosp/cpu, text width=1.9cm, right=of n0] (n1) {model: slicing per view};
+  \node[nosp/data, text width=1.9cm, right=of n1] (n2) {slice grid};
+  \node[nosp/gpu, text width=1.9cm, right=of n2] (n3) {light lists per cluster};
+  \node[nosp/pass, text width=1.9cm, right=of n3] (n4) {shading pass};
+  \node[nosp/model, text width=1.9cm, above=of n1] (t0) {ridge regression of log(gamma) on camera features (as designed; never trained)};
+  \draw[nosp/arrow] (n0) -- node[above, font=\scriptsize] {pose} (n1);
+  \draw[nosp/arrow] (n1) -- node[above, font=\scriptsize] {slices} (n2);
+  \draw[nosp/arrow] (n2) -- node[above, font=\scriptsize] {grid} (n3);
+  \draw[nosp/arrow] (n3) -- node[above, font=\scriptsize] {lists} (n4);
+  \draw[nosp/arrow] (t0) -- (n1);
+  \begin{scope}[on background layer]
+    \node[draw=nospCpu, dashed, rounded corners, fit=(n1)(n2), inner sep=6pt, label={[font=\scriptsize, text=nospCpu]north:CPU}] {};
+    \node[draw=nospGpu, dashed, rounded corners, fit=(n3)(n4), inner sep=6pt, label={[font=\scriptsize, text=nospGpu]north:GPU}] {};
+  \end{scope}
 \end{tikzpicture}
-\caption{Schematic: 107\_clustered\_depth\_slices at run time.}\label{fig:o107-1}
+\caption{107 architecture, as designed: a small model picks the slicing per view on the CPU; the GPU builds light lists per cluster and shades.\label{fig:o107-1}}
 \end{figure}
 
 \subsection*{Visual}
 No picture of this idea exists in \texttt{doc/repport/diagrams/} or in \texttt{.ignore/benchmark\_results/}, so the sketch below is a schematic.
 \Cref{fig:o107-2} shows the setup.
-\begin{figure}[H]\centering
-\begin{tikzpicture}[node distance=3mm]
-  \node[nosp/box, text width=10cm] (b) {Fixed rule: fixed exponential slices};
-  \node[nosp/model, text width=10cm, below=of b] (a) {Learned rule: slices chosen per view from the lights};
-\end{tikzpicture}
-\caption{Schematic: the fixed rule against the learned rule for this idea.}\label{fig:o107-2}
-\end{figure}
+\nospsidebyside{fixed rule}{%
+  \draw[gray!60] (-2.2,0) -- (2.2,0);
+  \foreach \x in {-2.2,-2.0,-1.7,-1.25,-0.6,0.4,2.2} \draw[nospData, thick] (\x,-0.5) -- (\x,0.5);
+  \foreach \x in {0.6,0.8,1.0,1.2,1.4,1.6} \fill[nospYellow] (\x,0.9) circle (2.5pt);
+  \node[font=\scriptsize, text width=4.6cm, align=center] at (0,-1.3) {fixed slices: the lights pile into one slice};}{%
+  learned rule}{%
+  \draw[gray!60] (-2.2,0) -- (2.2,0);
+  \foreach \x in {-2.2,-1.0,0.3,0.7,1.1,1.5,2.2} \draw[nospModel, thick] (\x,-0.5) -- (\x,0.5);
+  \foreach \x in {0.6,0.8,1.0,1.2,1.4,1.6} \fill[nospYellow] (\x,0.9) circle (2.5pt);
+  \node[font=\scriptsize, text width=4.6cm, align=center] at (0,-1.3) {slices chosen per view follow the lights};}%
+  {Depth slices along the view axis (lines) and lights (dots), as an example of the fixed and the learned rule. Illustration, not a measured view.\label{fig:o107-2}}
 
 \subsection*{Model}
 No model is trained: the run was stopped before any training or timing. Layers and data: \notrecorded.
@@ -50,6 +60,24 @@ Gate, as recorded: the gate was proposed but never declared. The run was blocked
 \end{tikzpicture}
 \caption{Schematic: arms, runs, criterion and outcome of the gate of 107\_clustered\_depth\_slices.}\label{fig:o107-3}
 \end{figure}
+
+\subsection*{Guards of a run}
+\Cref{fig:o107-seq} shows a full run in order, and every point where a guard can stop it before the gate is read.
+\begin{nospseq}{run\_all.bat,integrity,run\_flow.py,tool (C++),gate}{107 full run: the stages of its flow and the guards that can stop it (red). Stages from its run\_flow.py; guards from the playground rules.\label{fig:o107-seq}}
+  \nospmsg{1}{2}{static check first}
+  \nospguard{2}{no fake data, launcher, gate spec}{BROKEN: ERROR verdict}
+  \nospmsg{1}{3}{full run (measured): never started}
+  \nospguard{3}{pins: idea \idearef{96} outputs match}{stop}
+  \nospmsg{3}{4}{tool at its pin, \texttt{-{}-self-check}}
+  \nospguard{4}{self-check}{ERROR}
+  \nospnote{2}{data, train: ridge regression of log(gamma)}
+  \nospguard{3}{plan: lights in view, network not degenerate}{stop}
+  \nospguard{3}{hardware preflight}{INCOMPLETE}
+  \nospmsg{3}{4}{time: idea \idearef{96} gate views}
+  \nospguard{3}{pooled A/A of the constant arm}{INCOMPLETE}
+  \nospmsg{3}{5}{per tier: learned against constant}
+  \nospnote{2}{BLOCKED before any run (2026-11-13): no verdict}
+\end{nospseq}
 
 \subsection*{Results against the baselines}
 \Cref{tab:o107-4} lists the results against the baselines.

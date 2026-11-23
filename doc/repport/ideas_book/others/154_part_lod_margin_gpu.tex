@@ -2,18 +2,24 @@
 
 \subsection*{Mechanism}
 Idea \idearef{124} failed one tier: its levels fell under the 40 dB picture floor on many views. This variant fits labels to a 43 to 46 dB margin, never drops a part that a pose can see, and biases to the finer level when unsure. The network runs in a compute pass whose levels feed indirect draws.
-\Cref{fig:o154-1} shows the steps at run time.
+\Cref{fig:o154-1} shows which part runs where and what passes between them.
 \begin{figure}[H]\centering
-\begin{tikzpicture}[node distance=4mm and 5mm]
-  \node[nosp/data, text width=2.9cm] (m0) {camera pose};
-  \node[nosp/model, text width=2.9cm, right=of m0] (m1) {compute pass: network picks a level per part};
-  \node[nosp/gpu, text width=2.9cm, right=of m1] (m2) {select levels; never drop a visible part};
-  \node[nosp/gpu, text width=2.9cm, right=of m2] (m3) {indirect draw of the chosen levels};
-  \draw[nosp/arrow] (m0) -- (m1);
-  \draw[nosp/arrow] (m1) -- (m2);
-  \draw[nosp/arrow] (m2) -- (m3);
+\begin{tikzpicture}[node distance=8mm and 15mm]
+  \node[nosp/data, text width=2.0cm] (pose) {camera pose};
+  \node[nosp/gpu, text width=2.7cm, right=of pose] (net) {compute pass: network picks a level per part};
+  \node[nosp/gpu, text width=2.7cm, right=of net] (sel) {select levels; never drop a visible part};
+  \node[nosp/gpu, text width=2.4cm, right=of sel] (dr) {indirect draw of the chosen levels};
+  \node[nosp/model, text width=3.0cm, above=of net] (m) {level network (margin labels, 43 to 46 dB)};
+  \draw[nosp/arrow] (pose) -- (net);
+  \draw[nosp/arrow] (m) -- node[right, font=\scriptsize] {weights} (net);
+  \draw[nosp/arrow] (net) -- node[below, font=\scriptsize, align=center] {level\\per part} (sel);
+  \draw[nosp/arrow] (sel) -- node[below, font=\scriptsize, align=center] {draw\\levels} (dr);
+  \begin{scope}[on background layer]
+    \node[draw=nospGpu, dashed, rounded corners, fit=(pose)(net)(sel)(dr)(m), inner sep=6pt,
+      label={[font=\scriptsize, text=nospGpu, anchor=north east]south east:GPU, network trained on the GPU}] {};
+  \end{scope}
 \end{tikzpicture}
-\caption{\texttt{154\_part\_lod\_margin\_gpu} at run time (steps, not a measured timeline).}\label{fig:o154-1}
+\caption{154 architecture: everything that decides runs on the GPU, in a compute pass whose levels feed indirect draws.}\label{fig:o154-1}
 \end{figure}
 
 \subsection*{Visual}
@@ -61,6 +67,29 @@ A level network trained on margin labels, with 3.7 times the poses of idea \idea
 \end{figure}
 Gate as proposed (I still have to confirm it): per tier, the worst-seed network frame time (GPU inference, level select and indirect draw) divided by the distance rule is below 1, with CI upper below 1, and below the whole mesh. A view under 40 dB is charged the whole mesh time.
 
+\subsection*{Guards of a run}
+\Cref{fig:o154-seq} shows the planned full run in order and every guard that can stop it; only the quick run was done.
+\begin{nospseq}{run\_all.bat,integrity,run\_flow.py,tool (C++),GPU,gate}{154 run: the stages of its flow and the guards that can stop it (red). Stages from its run\_flow.py; guards from the playground rules.\label{fig:o154-seq}}
+  \nospmsg{1}{2}{static check first}
+  \nospguard{2}{no fake data, launcher, gate spec}{BROKEN: ERROR verdict}
+  \nospmsg{1}{3}{full run}
+  \nospguard{3}{pins: inputs match their hashes}{stop}
+  \nospmsg{3}{4}{tool at its pin: \texttt{-{}-self-check}, \texttt{-{}-gpu-check}}
+  \nospguard{4}{self-check, GPU check}{ERROR}
+  \nospguard{3}{full run: no completed quick run}{full run stops}
+  \nospmsg{3}{4}{labels: margin tables, best-case levels}
+  \nospguard{3}{best case: no room against the distance rule}{FAIL}
+  \nospmsg{3}{5}{train the level network on the GPU}
+  \nospmsg{3}{5}{calibrate: levels on the GPU, checked}
+  \nospguard{3}{hardware preflight: RTX 3080, quiet}{INCOMPLETE}
+  \nospmsg{3}{4}{draw: network on the GPU inside the query}
+  \nospmsg{4}{5}{levels, indirect draw}
+  \nospreply{4}{3}{rows (run-time levels checked)}
+  \nospguard{3}{A/A control within its band}{INCOMPLETE}
+  \nospmsg{3}{6}{per tier: below the distance rule and the whole mesh, 40 dB floor}
+  \nospnote{3}{quick run only: AT REST (2026-11-18)}
+\end{nospseq}
+
 \subsection*{Results against the baselines}
 \Cref{tab:o154-5} lists the arms and their results.
 \begin{table}[H]\centering\small
@@ -80,6 +109,11 @@ Best-case labels (reported) & T100k\_1 & margin labels & none & 27 \% faster tha
   \item AT REST (my decision, 2026-11-18). A table variant was built as idea \idearef{159} instead.
   \item Room per frame left for inference was 8, 28 and 40 us at T100k, T250k and T500k (catalog).
 \end{itemize}
+\Cref{fig:o154-c1} sets the quick run's cost of one decision against that room.
+\begin{nospchart}[nosp base, height=3.6cm, xmin=0, xmax=200]{microseconds per frame}{Room left T100k,Room left T250k,Room left T500k,One decision quick run}{154, the room left for inference per frame (cyan) against the cost of one decision in the quick run on T100k\_1 (red).\label{fig:o154-c1}}
+  \addplot[nosp neutral] coordinates {(8,Room left T100k) (28,Room left T250k) (40,Room left T500k)};
+  \addplot[nosp worse] coordinates {(170,One decision quick run)};
+\end{nospchart}
 
 \subsection*{Cost}
 Quick run only. The full run was estimated at 3.8 h (catalog). Training time is \notrecorded.

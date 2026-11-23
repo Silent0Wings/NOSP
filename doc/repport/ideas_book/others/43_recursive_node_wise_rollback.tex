@@ -2,18 +2,26 @@
 
 \subsection*{Mechanism}
 A split is removed when the measured whole-view cost is worse than keeping the parent as a leaf. A learned head predicts rollback from inputs available at run time, so the gain can be separated from the cost of measuring.
-\Cref{fig:o43-1} shows the run-time path.
+\Cref{fig:o43-1} shows what runs where, and what passes between the parts.
 \begin{figure}[H]\centering
-\begin{tikzpicture}[node distance=4mm and 5mm]
-  \node[nosp/data, text width=2.7cm] (n0) {node state h, geometry, camera};
-  \node[nosp/model, text width=2.7cm, right=of n0] (n1) {rollback head};
-  \node[nosp/cpu, text width=2.7cm, right=of n1] (n2) {remove split if predicted worse};
-  \node[nosp/box, text width=2.7cm, right=of n2] (n3) {tree, traced};
-  \draw[nosp/arrow] (n0) -- (n1);
-  \draw[nosp/arrow] (n1) -- (n2);
-  \draw[nosp/arrow] (n2) -- (n3);
+\begin{tikzpicture}[node distance=7mm and 11mm]
+  \node[nosp/data, text width=2.4cm] (h) {node state h, geometry, camera};
+  \node[nosp/cpu, text width=2.4cm, right=of h] (hd) {rollback head (ONNX)};
+  \node[nosp/cpu, text width=2.4cm, right=of hd] (rm) {remove the split if predicted worse};
+  \node[nosp/box, text width=2.4cm, right=of rm] (out) {tree, traced};
+  \node[nosp/model, text width=2.4cm, above=10mm of h] (base) {idea \idearef{09} predictor (base)};
+  \node[nosp/model, text width=2.4cm, above=10mm of hd] (tr) {RollbackHead trained on the oracle's decisions};
+  \draw[nosp/arrow] (h) -- node[above, font=\scriptsize] {state} (hd);
+  \draw[nosp/arrow] (hd) -- node[above, font=\scriptsize] {worse?} (rm);
+  \draw[nosp/arrow] (rm) -- node[above, font=\scriptsize] {tree} (out);
+  \draw[nosp/arrow] (base) -- node[right, font=\scriptsize] {h} (h);
+  \draw[nosp/arrow] (tr) -- node[right, font=\scriptsize] {ONNX} (hd);
+  \begin{scope}[on background layer]
+    \node[draw=nospModel, dashed, rounded corners, fit=(base)(tr), inner sep=6pt, label={[font=\scriptsize, text=nospModel]north east:Python, offline (built once)}] {};
+    \node[draw=nospCpu, dashed, rounded corners, fit=(hd)(rm), inner sep=6pt, label={[font=\scriptsize, text=nospCpu]north east:CPU, no ray traced}] {};
+  \end{scope}
 \end{tikzpicture}
-\caption{Mechanism of \texttt{43\_recursive\_node\_wise\_rollback} at run time (schematic).}\label{fig:o43-1}
+\caption{43 architecture: the base predictor and the rollback head are trained offline; at run time the head runs on the CPU and removes splits without tracing a ray.}\label{fig:o43-1}
 \end{figure}
 
 \subsection*{Visual}
@@ -57,6 +65,23 @@ Head: one hidden layer of 64 with SiLU, on the inputs h, g\_local and v\_cam. Tr
 \end{figure}
 For every seed: the pooled learned-rollback cost divided by the pooled no-rollback cost at depth 3 on held-out views is at most 0.99.
 
+\subsection*{Guards of a run}
+\Cref{fig:o43-seq} shows a full run in order, and every point where a guard can stop it before the gate is read.
+\begin{nospseq}{run\_all.bat,integrity,run\_flow.py,trainer,nosp\_pred\_eval,gate}{43 full run: the stages of its flow and the guards that can stop it (red). Stages from its run\_flow.py; guards from the playground rules.\label{fig:o43-seq}}
+  \nospmsg{1}{2}{static check first}
+  \nospguard{2}{no fake data, launcher, gate spec}{BROKEN: ERROR verdict}
+  \nospmsg{1}{3}{full run}
+  \nospmsg{3}{5}{dataset, idea \idearef{09} depth-3 label trees}
+  \nospmsg{3}{4}{train idea \idearef{09}'s recipe, per seed}
+  \nospmsg{3}{5}{rollouts: depth-3 trees}
+  \nospguard{3}{precheck: firing rate and oracle gain}{stop (rule 4)}
+  \nospmsg{3}{4}{train RollbackHead per seed}
+  \nospmsg{3}{5}{score: no rollback, oracle, learned}
+  \nospguard{3}{parity: trees vs all-triangles loop}{stop}
+  \nospmsg{3}{6}{summary: learned / no rollback $\leq$ 0.99}
+  \nospnote{4}{PASS 3 of 3 (own gate, 2026-11-07)}
+\end{nospseq}
+
 \subsection*{Results against the baselines}
 \Cref{tab:o43-5} lists the results against the baselines.
 \begin{table}[H]\centering\small
@@ -69,6 +94,13 @@ Oracle rollback (measured) & held-out, 3 seeds & none & none & about 2.6 \% gain
 Learned rollback against SAH~\citep{goldsmith1987automatic,macdonald1990heuristics} (idea \idearef{60}) & held-out, 256 views & same & ONNX, CPU & 1.000, 0.9997 and 0.9999 of SAH (need 0.99): FAIL 0 of 3 \\
 \bottomrule\end{tabularx}
 \end{table}
+\Cref{fig:o43-c1} charts the numbers of the table.
+\begin{nospchart}[nosp ratio, xmin=0.95, xmax=1.01, xtick={0.96,0.98}, nodes near coords style={/pgf/number format/precision=5}, height=4.0cm]{cost ratio (learned rollback against the baseline)}{vs no rollback,vs SAH run 1,vs SAH run 2,vs SAH run 3}{Idea 43. Green: against no rollback, range over 3 seeds (decisions file); the gate asks for 0.99 or less. Red: against SAH (idea \idearef{60}), which misses 0.99; the three runs are in the table's order.\label{fig:o43-c1}}
+  \nosprange{vs no rollback}{0.970}{0.973}{nospWin}
+  \nospratio{vs SAH run 1}{1.000}{nospFail}
+  \nospratio{vs SAH run 2}{0.9997}{nospFail}
+  \nospratio{vs SAH run 3}{0.9999}{nospFail}
+\end{nospchart}
 
 \subsection*{Limits and disclaimer}
 My record: 43 PASSED its own gate (line 240), but it does not graduate because its confirmation idea \idearef{60} failed (line 424). Idea \idearef{60} shows the learned rollback costs the same as SAH. The SAH tree is also reachable by collapsing the root, so the gate's baseline is nested. The verdict file shows 0.976 to 0.979 of no rollback, where the decisions file says 0.970 to 0.973; the decisions file is used here. My review flag (line 405) asked for a larger held-out sample; idea \idearef{60} uses 256 held-out views.

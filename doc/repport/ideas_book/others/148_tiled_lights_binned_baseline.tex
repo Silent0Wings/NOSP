@@ -16,6 +16,37 @@ A binned build (boundary planes and bit sets) is timed first, to see the room it
 \caption{\texttt{148\_tiled\_lights\_binned\_baseline} at run time (steps, not a measured timeline).}\label{fig:o148-1}
 \end{figure}
 
+\Cref{fig:o148-arch} shows which part runs where.
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=9mm and 6mm]
+  \node[nosp/data, text width=2.8cm] (tab) {pose table of light lists (about 200 MB per mesh, estimate); filled once per mesh};
+  \node[nosp/data, text width=1.8cm, below=of tab] (cam) {camera pose};
+  \node[nosp/cpu, text width=2.0cm, right=of cam] (look) {pose table lookup};
+  \node[nosp/cpu, text width=2.4cm, right=of look] (list) {light list, or binned build on a miss};
+  \node[nosp/gpu, text width=1.9cm, right=of list] (dr) {draw lit tiles};
+  \draw[nosp/arrow] (tab) -- (look);
+  \draw[nosp/arrow] (cam) -- (look); \draw[nosp/arrow] (look) -- (list); \draw[nosp/arrow] (list) -- (dr);
+  \begin{scope}[on background layer]\node[draw=nospCpu, dashed, rounded corners, fit=(cam)(look)(list), inner sep=6pt, label={[font=\scriptsize, text=nospCpu]north east:CPU, timed}] {};\end{scope}
+  \begin{scope}[on background layer]\node[draw=nospGpu, dashed, rounded corners, fit=(dr), inner sep=6pt, label={[font=\scriptsize, text=nospGpu]north east:GPU}] {};\end{scope}
+  \begin{scope}[on background layer]\node[draw=nospData, dashed, rounded corners, fit=(tab), inner sep=6pt, label={[font=\scriptsize, text=nospData]north east:built once}] {};\end{scope}
+\end{tikzpicture}
+\caption{148 architecture: the pose table is filled once per mesh; at run time the CPU looks up the camera pose and takes the stored light list, or runs the binned build on a miss.}\label{fig:o148-arch}
+\end{figure}
+
+\Cref{fig:o148-st} shows the states of one pose.
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=12mm and 16mm]
+  \node[nosp/state start, text width=2.2cm] (p) {camera pose arrives};
+  \node[nosp/state, right=22mm of p, text width=2.2cm] (c) {pose cell looked up};
+  \node[nosp/state end, above right=2mm and 20mm of c, text width=2.6cm] (hit) {hit: stored light list served};
+  \node[nosp/state, below right=2mm and 20mm of c, text width=2.6cm] (miss) {miss: binned build};
+  \draw[nosp/trans] (p) to (c);
+  \draw[nosp/trans] (c) to node[above left]{cell filled} (hit);
+  \draw[nosp/trans] (c) to node[below left]{no safe list} (miss);
+\end{tikzpicture}
+\caption{148 states of one camera pose against the pose table: served from a filled cell, or built on a miss.}\label{fig:o148-st}
+\end{figure}
+
 \subsection*{Visual}
 \Cref{fig:o148-2} shows how the answer is chosen.
 \begin{figure}[H]\centering
@@ -48,6 +79,24 @@ No neural network is named in the record. The table holds light lists per camera
 \end{figure}
 Gate as I confirmed it (item 122 f): the table must serve at least half of the held-out views, and the whole cost must be below the binned build.
 
+\subsection*{Guards of a run}
+\Cref{fig:o148-seq} shows the run in order and the guard that blocked it.
+\begin{nospseq}{run\_all.bat,integrity,run\_flow.py,tool (C++),gate}{148 full run: stages of its flow and its guards (red). Stages from its run\_flow.py; guards from the playground rules.\label{fig:o148-seq}}
+  \nospmsg{1}{2}{static check first}
+  \nospguard{2}{no fake data, launcher, gate spec}{BROKEN: ERROR verdict}
+  \nospmsg{1}{3}{full run (measured)}
+  \nospguard{3}{pins: inputs match their hashes}{stop}
+  \nospmsg{3}{4}{tool at its pin, \texttt{-{}-self-check}}
+  \nospguard{4}{self-check}{ERROR}
+  \nospguard{3}{hardware preflight: RTX 3080, quiet}{INCOMPLETE}
+  \nospguard{3}{pre-check: room per tier under 2 \%}{INCOMPLETE}
+  \nospmsg{3}{4}{time: table fill, binned build, oracle, table arms}
+  \nospmsg{3}{4}{verify: table keys against Python's}
+  \nospguard{3}{A/A control within its band}{INCOMPLETE}
+  \nospguard{3}{table serves at least 50 \% of held-out views}{BLOCKED}
+  \nospnote{3}{BLOCKED: T100k serves 33.02 \% of views}
+\end{nospseq}
+
 \subsection*{Results against the baselines}
 \Cref{tab:o148-4} lists the arms and their results.
 \begin{table}[H]\centering\small
@@ -63,9 +112,19 @@ A/A control & all tiers & none & none & ratio 1.0002 to 1.0004; half-width 0.001
 \end{tabularx}
 \end{table}
 
+\Cref{fig:o148-c1} charts the recorded numbers.
+\begin{nospchart}[nosp base, height=3.4cm]{brute force time as a multiple of the binned build time}{T100k,T250k,T500k}{148 brute force against the binned build, per tier (reported; cyan: neutral counts).\label{fig:o148-c1}}
+  \addplot[nosp neutral] coordinates {(22.94,T100k) (22.63,T250k) (22.88,T500k)};
+\end{nospchart}
+\Cref{fig:o148-c2} charts the coverage against the gate.
+\begin{nospchart}[nosp base, height=3.0cm]{held-out views served by the pose table, \%}{Table at T100k,Gate needs}{148 coverage at T100k. Red: below the 50 \% the gate needs (cyan).\label{fig:o148-c2}}
+  \addplot[nosp worse] coordinates {(33.02,Table at T100k)};
+  \addplot[nosp neutral] coordinates {(50,Gate needs)};
+\end{nospchart}
+
 \subsection*{Limits and disclaimer}
 \begin{itemize}[nosep]
-  \item Blocked by its own guard: the table does not cover the views (33 \% against 50 \% needed).
+  \item Blocked by its own guard: the table does not cover the views (\Cref{fig:o148-c2}).
   \item Fail class: model (catalog). The table, not the timing, is the limit.
   \item I ordered a pre-check of a wider table; if it cannot cover most views in 512 MB, a variant with a GPU network on a miss was to be built (item 138 e). Idea \idearef{153} was then rested.
 \end{itemize}

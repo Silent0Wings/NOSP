@@ -2,32 +2,46 @@
 
 \subsection*{Mechanism}
 Six shells of anchors each store the network answer and a validity zone with 16 bins. A pose inside a zone takes the stored answer and no network runs. A miss runs the network and prefetches the next anchor. The idea sits in front of the networks of ideas \idearef{56}, \idearef{100} and 106.
-\Cref{fig:o131-1} shows the run-time path.
+\Cref{fig:o131-1} shows what runs where, and what passes between the parts.
 \begin{figure}[H]\centering
-\begin{tikzpicture}[node distance=4mm and 5mm]
-  \node[nosp/data, text width=2.9cm] (m0) {camera pose};
-  \node[nosp/cpu, text width=2.9cm, right=of m0] (m1) {anchor and zone test};
-  \node[nosp/model, text width=2.9cm, right=of m1] (m2) {inside a zone: stored answer; outside: network};
-  \node[nosp/gpu, text width=2.9cm, right=of m2] (m3) {answer used for the frame};
-  \draw[nosp/arrow] (m0) -- (m1);
-  \draw[nosp/arrow] (m1) -- (m2);
-  \draw[nosp/arrow] (m2) -- (m3);
+\begin{tikzpicture}[node distance=7mm and 11mm]
+  \node[nosp/data, text width=2.4cm] (pose) {camera pose};
+  \node[nosp/cpu, text width=2.4cm, right=of pose] (anc) {anchor and zone test (16 bins)};
+  \node[nosp/model, text width=2.4cm, right=of anc] (ans) {inside a zone: stored answer; outside: network};
+  \node[nosp/gpu, text width=2.4cm, right=of ans] (use) {answer used for the frame};
+  \node[nosp/data, text width=2.4cm, above=10mm of anc] (ancs) {192 anchors on six shells: stored answer and zone};
+  \node[nosp/model, text width=2.4cm, above=10mm of ans] (nets) {networks of ideas \idearef{56}, \idearef{100}, \idearef{106} (reused)};
+  \draw[nosp/arrow] (pose) -- node[above, font=\scriptsize] {pose} (anc);
+  \draw[nosp/arrow] (anc) -- (ans);
+  \draw[nosp/arrow] (ans) -- node[above, font=\scriptsize] {answer} (use);
+  \draw[nosp/arrow] (ancs) -- node[right, font=\scriptsize] {built once} (anc);
+  \draw[nosp/arrow] (nets) -- node[right, font=\scriptsize] {on a miss} (ans);
+  \begin{scope}[on background layer]
+    \node[draw=nospCpu, dashed, rounded corners, fit=(anc), inner sep=6pt, label={[font=\scriptsize, text=nospCpu]south west:CPU}] {};
+    \node[draw=nospGpu, dashed, rounded corners, fit=(ans)(use), inner sep=6pt, label={[font=\scriptsize, text=nospGpu]north east:GPU}] {};
+  \end{scope}
 \end{tikzpicture}
-\caption{\texttt{131\_onion\_anchor\_gating} at run time (steps, not a measured timeline).}\label{fig:o131-1}
+\caption{131 architecture: the anchors (built once) answer from a stored value when the pose is inside a zone; a miss runs the reused network and prefetches the next anchor.}\label{fig:o131-1}
 \end{figure}
 
 \subsection*{Visual}
-\Cref{fig:o131-2} shows the picture from the repository.
-\begin{figure}[H]\centering
-\begin{tikzpicture}[node distance=4mm and 5mm]
-  \node[nosp/data, text width=2.9cm] (s0) {camera pose};
-  \node[nosp/cpu, text width=2.9cm, right=of s0] (s1) {nearest anchor and its zone};
-  \node[nosp/gpu, text width=2.9cm, right=of s1] (s2) {stored answer or network};
-  \draw[nosp/arrow] (s0) -- (s1);
-  \draw[nosp/arrow] (s1) -- (s2);
-\end{tikzpicture}
-\caption{Schematic: how \texttt{131\_onion\_anchor\_gating} picks its answer. No picture of this idea exists in the repository.}\label{fig:o131-2}
-\end{figure}
+\Cref{fig:o131-2} compares the network run on every frame with the anchor zones.
+\nospsidebyside{network every frame}{%
+\fill[nospGpu!60] (-2.4,-0.5) rectangle ++(0.7,1.0);
+\fill[nospGpu!60] (-1.6,-0.5) rectangle ++(0.7,1.0);
+\fill[nospGpu!60] (-0.8,-0.5) rectangle ++(0.7,1.0);
+\fill[nospGpu!60] (0.0,-0.5) rectangle ++(0.7,1.0);
+\fill[nospGpu!60] (0.8,-0.5) rectangle ++(0.7,1.0);
+\fill[nospGpu!60] (1.6,-0.5) rectangle ++(0.7,1.0);
+\node[font=\scriptsize, text width=4.6cm, align=center] at (0,-1.3) {orange: the network runs on every frame};}{anchors and zones}{%
+\fill[nospGpu!60] (-2.4,-0.5) rectangle ++(0.7,1.0);
+\fill[nospData!45] (-1.6,-0.5) rectangle ++(0.7,1.0);
+\fill[nospData!45] (-0.8,-0.5) rectangle ++(0.7,1.0);
+\fill[nospGpu!60] (0.0,-0.5) rectangle ++(0.7,1.0);
+\fill[nospData!45] (0.8,-0.5) rectangle ++(0.7,1.0);
+\fill[nospData!45] (1.6,-0.5) rectangle ++(0.7,1.0);
+\node[font=\scriptsize, text width=4.6cm, align=center] at (0,-1.3) {orange: network on a miss; blue: stored answer};}%
+  {Six frames of a camera path, as an example. Illustration, not a measured view.\label{fig:o131-2}}
 
 \subsection*{Model}
 No new model is trained. The idea reuses the networks of ideas \idearef{56}, \idearef{100} and 106. Their architecture is \notrecorded here. The anchors are 192 on six shells (catalog). Build-time inference was moved to the GPU on 2026-11-18 (item 123).
@@ -48,6 +62,43 @@ No new model is trained. The idea reuses the networks of ideas \idearef{56}, \id
 \end{figure}
 Gate as recorded: the median over meshes of the anchor arm time divided by the every-frame network time is below 0.5, with the upper end of the 95 \% CI also below 0.5, and the served answer equals the every-frame answer on at least 97 \% of frames.
 
+\subsection*{Guards of a run}
+\Cref{fig:o131-seq} shows a full run in order, and every point where a guard can stop it before the gate is read.
+\begin{nospseq}{run\_all.bat,integrity,run\_flow.py,tool (C++),GPU,gate}{131 full run: the stages of its flow and the guards that can stop it (red). Stages from its run\_flow.py; guards from the playground rules.\label{fig:o131-seq}}
+  \nospmsg{1}{2}{static check first}
+  \nospguard{2}{no fake data, launcher, gate spec}{BROKEN: ERROR verdict}
+  \nospmsg{1}{3}{full run (measured)}
+  \nospguard{3}{pins: the hosts' state files}{stop}
+  \nospmsg{3}{4}{build at pin, \texttt{-{}-self-check}}
+  \nospguard{4}{self-check}{ERROR}
+  \nospmsg{3}{4}{export ONNX, sigmoid inside}
+  \nospguard{4}{ONNX equals torch within 1e-5}{stop}
+  \nospmsg{3}{5}{host answers at anchors; reference paths (untimed)}
+  \nospguard{3}{degenerate-layer guard, before any timing}{stop}
+  \nospguard{3}{hardware preflight: RTX 3080, quiet}{INCOMPLETE}
+  \nospmsg{3}{4}{timing per job: every, anchors, nearest, fixed8}
+  \nospmsg{4}{5}{draw}
+  \nospreply{4}{3}{rows, check against build answers}
+  \nospguard{3}{A/A control; unearned marks}{INCOMPLETE}
+  \nospmsg{3}{6}{per network: ratio, CI, answer match}
+  \nospnote{4}{no full verdict; quick hit rates too low}
+\end{nospseq}
+
+\subsection*{States}
+\Cref{fig:o131-st} follows the answer of one pose along a path: a stored answer while the pose stays inside a zone, the network on a miss, and a prefetch of the next anchor.
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=18mm]
+  \node[nosp/state start, text width=2.6cm] (a) {zone valid: stored answer};
+  \node[nosp/state, text width=2.4cm, right=of a] (b) {miss: network runs};
+  \node[nosp/state, text width=2.6cm, right=of b] (c) {next anchor prefetched};
+  \draw[nosp/trans] (a) to[loop above] node{pose inside zone} (a);
+  \draw[nosp/trans] (a) to node{leaves zone} (b);
+  \draw[nosp/trans] (b) to node{answer} (c);
+  \draw[nosp/trans] (c) to[bend left=40] node{anchor ready} (a);
+\end{tikzpicture}
+\caption{131 states along a camera path: the stored answer is used until the pose leaves its zone.}\label{fig:o131-st}
+\end{figure}
+
 \subsection*{Results against the baselines}
 \Cref{tab:o131-4} lists the results against the baselines.
 \begin{table}[H]\centering\small
@@ -61,6 +112,13 @@ Anchor and zone arm, quick run & per network & none & zone test, network on miss
 \bottomrule
 \end{tabularx}
 \end{table}
+\Cref{fig:o131-c1} charts the numbers of the table.
+\begin{nospchart}[nosp base=3.8cm, xmin=0, xmax=60]{quick-run hit rate, \% (the gate needs about 50 \%)}{Network 1 of 3,Network 2 of 3,Network 3 of 3,Needed about}{Idea 131, quick run: the hit rates against the about 50 \% the gate needs (cyan). The three networks are in the table's order.\label{fig:o131-c1}}
+  \addplot[nosp worse] coordinates {(41,Network 1 of 3)};
+  \addplot[nosp worse] coordinates {(4,Network 2 of 3)};
+  \addplot[nosp worse] coordinates {(0,Network 3 of 3)};
+  \addplot[nosp neutral] coordinates {(50,Needed about)};
+\end{nospchart}
 
 \subsection*{Limits and disclaimer}
 \begin{itemize}[nosep]

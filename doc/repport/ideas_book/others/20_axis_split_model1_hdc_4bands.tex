@@ -2,16 +2,23 @@
 
 \subsection*{Mechanism}
 The same network as idea \idearef{18}, with 4 bands. It sits between idea \idearef{18} (6 bands) and idea \idearef{19} (3 bands). The network predicts one root axis split per view, and SAH \citep{goldsmith1987automatic,macdonald1990heuristics} builds below it.
-\Cref{fig:o20-1} shows the mechanism at run time.
+\Cref{fig:o20-1} shows the parts, where each runs and what passes between them.
 \begin{figure}[H]\centering
-\begin{tikzpicture}[node distance=6mm and 9mm]
-  \node[nosp/data] (in) {camera pose, 4 bands};
-  \node[nosp/model, right=of in] (net) {network: axis + offset};
-  \node[nosp/cpu, right=of net] (sah) {SAH below the plane};
-  \node[nosp/box, right=of sah] (out) {traced cost};
-  \draw[nosp/arrow] (in) -- (net); \draw[nosp/arrow] (net) -- (sah); \draw[nosp/arrow] (sah) -- (out);
+\begin{tikzpicture}[node distance=7mm and 15mm]
+  \node[nosp/data, text width=2.6cm] (n0) {camera pose, 4 bands};
+  \node[nosp/model, text width=2.6cm, right=of n0] (n1) {network: axis and offset};
+  \node[nosp/cpu, text width=2.6cm, right=of n1] (n2) {SAH below the plane};
+  \node[nosp/box, text width=2.6cm, right=of n2] (n3) {traced cost};
+  \node[nosp/model, text width=2.6cm, above=of n1] (t0) {residual MLP, width 128, depth 4 (trained offline, ONNX)};
+  \draw[nosp/arrow] (n0) -- node[above, font=\scriptsize] {encoding} (n1);
+  \draw[nosp/arrow] (n1) -- node[above, font=\scriptsize] {root split} (n2);
+  \draw[nosp/arrow] (n2) -- node[above, font=\scriptsize] {tree} (n3);
+  \draw[nosp/arrow] (t0) -- (n1);
+  \begin{scope}[on background layer]
+    \node[draw=nospCpu, dashed, rounded corners, fit=(n1)(n2), inner sep=6pt, label={[font=\scriptsize, text=nospCpu]north:CPU, at run time}] {};
+  \end{scope}
 \end{tikzpicture}
-\caption{20 at run time (as idea \idearef{18}, with 4 bands).}\label{fig:o20-1}
+\caption{20 architecture (as idea \idearef{18}, with 4 bands): the network is trained offline and runs through ONNX on the CPU; SAH builds below its plane.\label{fig:o20-1}}
 \end{figure}
 
 \subsection*{Visual}
@@ -50,6 +57,22 @@ As idea \idearef{19}: for every seed, interleaved eta at least 0.85 and cap-hold
 \end{figure}
 Gate, as recorded: for every seed, interleaved passes eta at least 0.85 and cap-holdout pooled eta above 0.514. Result: 1 of 3 seeds pass.
 
+\subsection*{Guards of a run}
+\Cref{fig:o20-seq} shows a full run in order, and every point where a guard can stop it before the gate is read.
+\begin{nospseq}{run\_all.bat,integrity,run\_flow.py,Python scripts,nosp\_eval,gate}{20 full run: the stages of its flow and the guards that can stop it (red). Stages from its run\_flow.py; guards from the playground rules.\label{fig:o20-seq}}
+  \nospmsg{1}{2}{static check first}
+  \nospguard{2}{no fake data, launcher, gate spec}{BROKEN: ERROR verdict}
+  \nospmsg{1}{3}{full run}
+  \nospmsg{3}{5}{dataset; audit: nosp\_headroom\_audit}
+  \nospguard{3}{audit exit 5: nothing to learn}{stop}
+  \nospmsg{3}{4}{train: 3 seeds; export; provenance}
+  \nospreply{4}{3}{ONNX and predictions}
+  \nospmsg{3}{5}{eval per seed x split}
+  \nospmsg{3}{6}{summary: both-splits gate}
+  \nospmsg{3}{4}{kNN baseline; direction encoding}
+  \nospnote{3}{FAIL 1 of 3 seeds (2026-11-05)}
+\end{nospseq}
+
 \subsection*{Results against the baselines}
 \Cref{tab:o20-5} lists the results against the baselines.
 \begin{table}[H]\centering\small
@@ -61,6 +84,11 @@ Seed & Meshes & Training & Inference & Result \\\midrule
 7 & high depth complexity & 1 model & ONNX, CPU & interleaved passes (0.876); cap-holdout $-0.028$ (fails) \\\bottomrule
 \end{tabularx}
 \end{table}
+\Cref{fig:o20-c1} charts the two scores per seed.
+\begin{nospchart}[nosp base, height=5cm]{eta (interleaved needs 0.85; cap holdout needs above 0.514)}{1337 interleaved,2024 interleaved,7 interleaved,1337 cap holdout,2024 cap holdout,7 cap holdout}{20 scores per seed. Green: the bar is met. Red: it is missed on unseen views.\label{fig:o20-c1}}
+  \addplot[nosp better] coordinates {(0.903,1337 interleaved) (0.855,2024 interleaved) (0.876,7 interleaved) (0.527,2024 cap holdout)};
+  \addplot[nosp worse] coordinates {(0.289,1337 cap holdout) (-0.028,7 cap holdout)};
+\end{nospchart}
 
 \subsection*{Limits and disclaimer}
 Two of the three seeds fail on unseen views. The result sits between 18 and 19 and does not settle the band question. Ideas \idearef{22} and \idearef{24} repeat the 4-band test on more seeds and as an ensemble.

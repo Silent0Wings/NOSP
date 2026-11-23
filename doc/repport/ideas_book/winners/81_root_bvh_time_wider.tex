@@ -50,6 +50,29 @@ A BVH is a tree of boxes that a ray walks to find what it hits. Idea \idearef{75
 \caption{81 at run time: every step runs on the CPU.}\label{fig:w81-1}
 \end{figure}
 
+\subsection*{Architecture}
+\Cref{fig:w81-arch} shows which part runs where: the joined trees and the lookup come from idea \idearef{75} and are built once, and at run time the CPU picks a plane and walks the tree, which is the timed part.
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=6mm and 7mm]
+  \node[nosp/model, text width=2.6cm] (knn) {nearest-neighbour table (idea \idearef{75}, from counted costs)};
+  \node[nosp/model, text width=2.8cm, right=of knn] (jt) {joined trees: 153 root planes, two subtrees each};
+  \node[nosp/data, text width=2.4cm, below=16mm of knn] (view) {view: camera pose and rays};
+  \node[nosp/cpu, text width=2.6cm, right=of view] (look) {lookup picks the root plane};
+  \node[nosp/cpu, text width=2.4cm, right=of look] (walk) {ray walk, timed};
+  \node[nosp/data, text width=2.4cm, right=of walk] (hit) {closest hit, same as default tree};
+  \draw[nosp/arrow] (knn) -- (look); \draw[nosp/arrow] (view) -- (look);
+  \draw[nosp/arrow] (jt) -- node[right, font=\scriptsize] {tree} (walk);
+  \draw[nosp/arrow] (look) -- node[above, font=\scriptsize] {plane} (walk); \draw[nosp/arrow] (walk) -- (hit);
+  \begin{scope}[on background layer]
+    \node[draw=nospModel, dashed, rounded corners, fit=(knn)(jt), inner sep=6pt,
+      label={[font=\scriptsize, text=nospModel]north east:offline, built once}] {};
+    \node[draw=nospCpu, dashed, rounded corners, fit=(view)(look)(walk)(hit), inner sep=6pt,
+      label={[font=\scriptsize, text=nospCpu]south east:CPU, per view (timed)}] {};
+  \end{scope}
+\end{tikzpicture}
+\caption{81 architecture: nothing runs on the GPU; the timed region is the ray walk on the chosen tree.}\label{fig:w81-arch}
+\end{figure}
+
 \subsection*{Visual}
 No picture of this run exists in the repository, so the sketch below shows the tree shape only.
 \Cref{fig:w81-2} is a schematic.
@@ -95,6 +118,26 @@ No neural network. The root choice is a \textbf{k-nearest-neighbour lookup} (ide
 \caption{81 gate. An A/A control (two copies of the default tree) must agree within 0.25 \% and have a CI half-width of at most 0.5 \%.}\label{fig:w81-4}
 \end{figure}
 Gate, as recorded: for every mesh in the pre-listed set of 26 meshes, on the held-out directions, pooled median time of the pick divided by pooled median time of the default SAH tree is below 1, and the upper end of its 95 \% bootstrap interval is below 1.
+
+\subsection*{Guards of a run}
+\Cref{fig:w81-seq} shows a full run in order, and every point where a guard can stop it before the gate is read.
+\begin{nospseq}{run\_all.bat,integrity,run\_flow.py,tool (C++),gate}{81 full run: the stages of its flow and the guards that can stop it (red). Stages from its run\_flow.py; guards from the playground rules.\label{fig:w81-seq}}
+  \nospmsg{1}{2}{static check first}
+  \nospguard{2}{no fake data, launcher, gate spec}{BROKEN: ERROR verdict}
+  \nospmsg{1}{3}{full run (measured)}
+  \nospguard{3}{hardware preflight, quiet machine}{INCOMPLETE}
+  \nospguard{3}{pins, including idea \idearef{80}'s tool}{stop}
+  \nospmsg{3}{4}{build at its pin, \texttt{-{}-self-check}}
+  \nospguard{4}{self-check}{ERROR}
+  \nospguard{3}{picks match the recorded ratio}{stop}
+  \nospguard{3}{disk check per unit}{INCOMPLETE}
+  \nospmsg{3}{4}{per unit: timed walks on the cap views}
+  \nospreply{4}{3}{rows}
+  \nospguard{3}{counted parity at recorded rays}{stop}
+  \nospguard{3}{A/A within 0.25 \%, half-width 0.5 \%}{INCOMPLETE (BLOCKED)}
+  \nospmsg{3}{5}{26 meshes: ratio and CI upper $<$ 1}
+  \nospnote{5}{PASS 26/26\\graduated 2026-11-10}
+\end{nospseq}
 
 \subsection*{Results against the baselines}
 \Cref{fig:w81-c1} charts the recorded results.

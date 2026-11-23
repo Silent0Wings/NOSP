@@ -53,6 +53,29 @@ Idea \idearef{56}'s recorded models are read and run again, and they must reprod
 \caption{Idea 62 at run time.}\label{fig:w62-1}
 \end{figure}
 
+\subsection*{Architecture}
+\Cref{fig:w62-arch} shows which part runs where: nothing is trained, idea \idearef{56}'s graphs are read, and the CPU counts three trees on rays that idea \idearef{56} never used.
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=6mm and 7mm]
+  \node[nosp/model, text width=2.8cm] (net) {idea 56 classifiers, ONNX (read, not retrained)};
+  \node[nosp/data, text width=2.2cm, below=16mm of net, xshift=-3.3cm] (gv) {gate views (972, cap split)};
+  \node[nosp/cpu, text width=2.4cm, below=16mm of net] (ort) {ONNX Runtime: picks, must equal idea \idearef{56}'s};
+  \node[nosp/cpu, text width=2.5cm, right=of ort] (tr) {trees: classifier, SAH, best constant cell};
+  \node[nosp/cpu, text width=2.4cm, right=of tr] (cnt) {counted cost, jitter seeds 1 to 4};
+  \node[nosp/data, text width=2.2cm, below=of cnt] (rays) {new rays (jittered)};
+  \draw[nosp/arrow] (net) -- node[right, font=\scriptsize] {graph} (ort);
+  \draw[nosp/arrow] (gv) -- (ort); \draw[nosp/arrow] (ort) -- node[above, font=\scriptsize] {picks} (tr);
+  \draw[nosp/arrow] (tr) -- (cnt); \draw[nosp/arrow] (rays) -- (cnt);
+  \begin{scope}[on background layer]
+    \node[draw=nospModel, dashed, rounded corners, fit=(net), inner sep=6pt,
+      label={[font=\scriptsize, text=nospModel]north east:from idea \idearef{56}, built once}] {};
+    \node[draw=nospCpu, dashed, rounded corners, fit=(gv)(ort)(tr)(cnt)(rays), inner sep=6pt,
+      label={[font=\scriptsize, text=nospCpu]south east:CPU, per view}] {};
+  \end{scope}
+\end{tikzpicture}
+\caption{62 architecture: idea \idearef{56}'s models are read as they are; only the rays change.}\label{fig:w62-arch}
+\end{figure}
+
 \subsection*{Visual}
 \Cref{fig:w62-2} is the picture from the repository.
 \begin{figure}[H]\centering
@@ -98,6 +121,23 @@ No new model is trained. The models are idea \idearef{56}'s, on the cap split (s
 \end{figure}
 
 Gate, as recorded (declared before any code or run, my round 7 of decisions, item 4): for every seed of idea \idearef{56}'s cap split, on ray grids with jitter seeds 1 to 4 pooled: pooled classifier cost / pooled SAH cost $< 1$, the upper bound of its 95 \% bootstrap CI $< 1$, and the upper bound of the same CI on pooled classifier cost / pooled best-constant cost $< 1$.
+
+\subsection*{Guards of a run}
+\Cref{fig:w62-seq} shows a full run in order, and every point where a guard can stop it before the gate is read.
+\begin{nospseq}{run\_all.bat,integrity,run\_flow.py,Python,gate}{62 full run: the stages of its flow and the guards that can stop it (red). Stages from its run\_flow.py; guards from the playground rules.\label{fig:w62-seq}}
+  \nospmsg{1}{2}{static check first}
+  \nospguard{2}{no fake data, launcher, gate spec}{BROKEN: ERROR verdict}
+  \nospmsg{1}{3}{full run}
+  \nospguard{3}{pins: inputs match their hashes}{stop}
+  \nospguard{3}{inputs: idea \idearef{56}'s full PASS, nothing retrained}{stop}
+  \nospmsg{3}{4}{idea 56's graphs on the gate views}
+  \nospguard{3}{picks equal idea \idearef{56}'s}{stop}
+  \nospmsg{3}{4}{score per seed: jitter seeds 1 to 4}
+  \nospguard{3}{label grid reproduces idea \idearef{56}}{stop}
+  \nospreply{4}{3}{pooled costs}
+  \nospmsg{3}{5}{per seed: three criteria below 1}
+  \nospnote{5}{PASS 3 of 3}
+\end{nospseq}
 
 \subsection*{Results against the baselines}
 \Cref{fig:w62-c1} charts the recorded results.

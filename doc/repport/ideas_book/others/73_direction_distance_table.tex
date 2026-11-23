@@ -1,17 +1,24 @@
 \ideaheader{\detokenize{73_direction_distance_table}}{Idea 73: Direction and distance table}{\verdictFail}{gradient}{table}{CPU}{speed (not shown)}{A table keyed by direction cell and distance band picks one plane per view, chosen by counted cost, with no model.}
 
 \subsection*{Mechanism}
-A view is keyed by its cube cell (96 cells of the direction) and a distance band (shell 0, shell 1, or shells 2 to 5). The table gives one plane for that key. A view with no entry uses the nearest entry that has one. The chosen plane is scored against the SAH \citep{goldsmith1987automatic,macdonald1990heuristics} tree on the same rays.
-\Cref{fig:o73-1} shows the mechanism at run time.
+A view is keyed by its cube cell (96 of them) and a distance band (shell 0, shell 1, or shells 2 to 5); the table gives one plane per key, and an empty key uses the nearest filled one. The plane is scored against the SAH \citep{goldsmith1987automatic,macdonald1990heuristics} tree on the same rays.
+\Cref{fig:o73-1} shows the parts and what passes between them.
 \begin{figure}[H]\centering
-\begin{tikzpicture}[node distance=7mm and 8mm]
-  \node[nosp/data] (in) {view: direction\\+ distance};
-  \node[nosp/cpu, right=of in] (key) {key: cube cell\\+ band};
-  \node[nosp/cpu, right=of key] (tab) {table: 288 entries,\\one plane each};
-  \node[nosp/box, right=of tab] (out) {plane cost vs\\default SAH};
-  \draw[nosp/arrow] (in) -- (key); \draw[nosp/arrow] (key) -- (tab); \draw[nosp/arrow] (tab) -- (out);
+\begin{tikzpicture}[node distance=7mm and 15mm]
+  \node[nosp/data, text width=2.6cm] (n0) {view: direction and distance};
+  \node[nosp/cpu, text width=2.6cm, right=of n0] (n1) {key: cube cell and band};
+  \node[nosp/cpu, text width=2.6cm, right=of n1] (n2) {table lookup (nearest filled key if empty)};
+  \node[nosp/box, text width=2.6cm, right=of n2] (n3) {plane cost vs default SAH};
+  \node[nosp/model, text width=2.6cm, above=of n2] (t0) {table: 288 entries, one plane each, 2304 bytes (built once)};
+  \draw[nosp/arrow] (n0) -- node[above, font=\scriptsize] {view} (n1);
+  \draw[nosp/arrow] (n1) -- node[above, font=\scriptsize] {key} (n2);
+  \draw[nosp/arrow] (n2) -- node[above, font=\scriptsize] {plane} (n3);
+  \draw[nosp/arrow] (t0) -- (n2);
+  \begin{scope}[on background layer]
+    \node[draw=nospCpu, dashed, rounded corners, fit=(n1)(n2)(t0), inner sep=6pt, label={[font=\scriptsize, text=nospCpu]north:CPU, at run time}] {};
+  \end{scope}
 \end{tikzpicture}
-\caption{Idea 73 at run time: one array index per view, no model.}\label{fig:o73-1}
+\caption{Idea 73 architecture: the table is built once on training rows; at run time one array index per view gives the plane. No model.\label{fig:o73-1}}
 \end{figure}
 
 \subsection*{Visual}
@@ -19,6 +26,18 @@ A view is keyed by its cube cell (96 cells of the direction) and a distance band
 \begin{figure}[H]\centering
 \includegraphics[width=.7\linewidth]{doc/repport/diagrams/73_direction_distance_table.png}
 \caption{Repository diagram for idea \idearef{73}.}\label{fig:o73-2}
+\end{figure}
+
+\Cref{fig:o73-sch} sketches the keys of the table.
+\begin{figure}[H]\centering
+\begin{tikzpicture}
+  \foreach \i in {0,...,11} \foreach \j in {0,1,2} {\fill[nospData!35] (\i*0.7,\j*0.55) rectangle ++(0.65,0.5);}
+  \foreach \i/\j in {3/1,8/2} {\fill[white] (\i*0.7,\j*0.55) rectangle ++(0.65,0.5); \draw[nospSkip, dashed, thick] (\i*0.7,\j*0.55) rectangle ++(0.65,0.5);}
+  \node[font=\scriptsize, left] at (-0.1,0.25) {band 0}; \node[font=\scriptsize, left] at (-0.1,0.8) {band 1}; \node[font=\scriptsize, left] at (-0.1,1.35) {bands 2 to 5};
+  \node[font=\scriptsize] at (4.2,-0.4) {cube cells of the view direction (12 of 96 shown)};
+  \node[font=\scriptsize, nospSkip, right] at (8.6,0.8) {magenta: no training view, copies a neighbour};
+\end{tikzpicture}
+\caption{Schematic: the 96 x 3 = 288 keys of the table (part shown). Two keys without a training view are marked as an example; in the run 36 of the 288 had none.}\label{fig:o73-sch}
 \end{figure}
 
 \subsection*{Model}
@@ -40,6 +59,18 @@ No model is trained. The table has 288 entries (96 cube cells by 3 bands), 2304 
 \end{figure}
 Gate (my round 15 of decisions, item 1): for every mesh, at least 8 meshes, on cap\_holdout: pooled cost / pooled default SAH cost $<$ 1, the upper end of its 95 \% bootstrap \citep{efron1993bootstrap} CI $<$ 1, and the pooled cost below more than half of the measured panel members.
 
+\subsection*{Guards of a run}
+\Cref{fig:o73-seq} shows a full run in order, and every point where a guard can stop it before the gate is read.
+\begin{nospseq}{run\_all.bat,integrity,run\_flow.py,gate}{73 full run: the stages of its flow and the guards that can stop it (red). Stages from its run\_flow.py; guards from the playground rules.\label{fig:o73-seq}}
+  \nospmsg{1}{2}{static check first}
+  \nospguard{2}{no fake data, launcher, gate spec}{BROKEN: ERROR verdict}
+  \nospmsg{1}{3}{full run}
+  \nospguard{3}{pins: files of ideas \idearef{56}, \idearef{65}, \idearef{69} match}{stop}
+  \nospmsg{3}{4}{score per mesh, cheapest first; summary}
+  \nospguard{4}{all three tests on every mesh}{FAIL 8/9}
+  \nospnote{2}{FAIL 8/9: curved torus misses (ratio 1.00448)}
+\end{nospseq}
+
 \subsection*{Results against the baselines}
 \Cref{tab:o73-4} lists the results against the baselines.
 \begin{table}[H]\centering\small
@@ -57,6 +88,18 @@ dragon\_res3 & 0.987253 & 0.990390 & 8 of 8 & pass \\
 crytek\_sponza & 0.918663 & 0.922034 & 6 of 8 & pass \\
 \bottomrule\end{tabular}
 \end{table}
+\Cref{fig:o73-c1} charts the table / SAH ratios per mesh.
+\begin{nospchart}[nosp ratio, height=6.2cm]{table cost / default SAH, pooled (below 1 = cheaper; the gate also needs the CI upper below 1)}{high depth complexity,elongated diagonal,ellipsoid cluster,curved torus,suzane lvl 1,bunny,dragon res4,dragon res3,crytek sponza}{Idea 73 on unseen directions. Green: gate passed; red: curved torus misses (ratio above 1).\label{fig:o73-c1}}
+  \nospratio{high depth complexity}{0.955029}{nospWin}
+  \nospratio{elongated diagonal}{0.994153}{nospWin}
+  \nospratio{ellipsoid cluster}{0.961448}{nospWin}
+  \nospratio{curved torus}{1.004484}{nospFail}
+  \nospratio{suzane lvl 1}{0.954995}{nospWin}
+  \nospratio{bunny}{0.995872}{nospWin}
+  \nospratio{dragon res4}{0.973109}{nospWin}
+  \nospratio{dragon res3}{0.987253}{nospWin}
+  \nospratio{crytek sponza}{0.918663}{nospWin}
+\end{nospchart}
 
 \subsection*{Limits and disclaimer}
 \textbf{Verdict: FAIL 8/9.} It misses on curved\_torus only, by 0.45 \% (ratio 1.00448; CI upper 1.00781).

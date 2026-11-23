@@ -1,19 +1,36 @@
 \ideaheader{158\string_onion\string_low\string_latency\string_gpu}{Idea 158: Onion as a low-latency layer on the GPU}{\verdictRest}{culling}{caching}{GPU}{speed}{The onion as a low-latency layer on the GPU: pre-measured anchors, stored masks, and the network all on the GPU.}
 
 \subsection*{Mechanism}
-Anchors, validity zones and stored masks live in GPU buffers. A hit reuses the stored mask with no network. A miss never blocks the frame: the previous or fixed mask is drawn while a compute pass fills the entry. The next anchor is prefetched along the camera motion.
-\Cref{fig:o158-1} shows the run-time path.
+Anchors, validity zones and stored masks live in GPU buffers. A hit reuses the stored mask with no network; a miss never blocks the frame, and the next anchor is prefetched along the camera motion.
+\Cref{fig:o158-1} shows which part runs where and what passes between them, and \Cref{fig:o158-st} the life of one entry.
 \begin{figure}[H]\centering
-\begin{tikzpicture}[node distance=4mm and 5mm]
-  \node[nosp/data, text width=2.9cm] (m0) {camera pose};
-  \node[nosp/gpu, text width=2.9cm, right=of m0] (m1) {anchor and zone test on GPU};
-  \node[nosp/model, text width=2.9cm, right=of m1] (m2) {hit: stored mask drawn; miss: fixed mask drawn while a compute pass fills the entry};
-  \node[nosp/gpu, text width=2.9cm, right=of m2] (m3) {next anchor prefetched along the path};
-  \draw[nosp/arrow] (m0) -- (m1);
-  \draw[nosp/arrow] (m1) -- (m2);
-  \draw[nosp/arrow] (m2) -- (m3);
+\begin{tikzpicture}[node distance=7mm and 11mm]
+  \node[nosp/data, text width=1.8cm] (pose) {camera pose};
+  \node[nosp/gpu, text width=2.2cm, right=of pose] (test) {anchor and zone test};
+  \node[nosp/gpu, text width=3.0cm, right=of test] (draw) {draw: hit, the stored mask; miss, the previous or fixed mask};
+  \node[nosp/model, text width=2.7cm, right=of draw] (buf) {anchors, zones, stored masks (GPU buffers)};
+  \node[nosp/gpu, text width=3.0cm, below=of draw] (comp) {compute pass: the network fills the entry};
+  \node[nosp/gpu, text width=2.7cm, left=of comp] (pre) {prefetch: next anchor along the camera path};
+  \draw[nosp/arrow] (pose) -- (test); \draw[nosp/arrow] (test) -- node[above, font=\scriptsize] {hit, miss} (draw);
+  \draw[nosp/arrow] (buf) -- node[above, font=\scriptsize] {mask} (draw);
+  \draw[nosp/arrow] (draw) -- node[right, font=\scriptsize] {miss} (comp);
+  \draw[nosp/arrow] (pre) -- (comp); \draw[nosp/arrow] (comp.east) -| node[pos=0.2, above, font=\scriptsize] {entry} (buf.south);
+  \begin{scope}[on background layer]
+    \node[draw=nospGpu, dashed, rounded corners, fit=(test)(draw)(buf)(comp)(pre), inner sep=6pt, label={[font=\scriptsize, text=nospGpu]north:GPU, every frame}] {};
+  \end{scope}
 \end{tikzpicture}
-\caption{\texttt{158\_onion\_low\_latency\_gpu} at run time (steps, not a measured timeline).}\label{fig:o158-1}
+\caption{158 architecture: everything after the camera pose runs on the GPU; a miss is filled by a compute pass while the frame is drawn without waiting.}\label{fig:o158-1}
+\end{figure}
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=30mm]
+  \node[nosp/state start, text width=1.9cm] (e) {empty entry};
+  \node[nosp/state, right=of e, text width=3.0cm] (fl) {filling: previous or fixed mask drawn};
+  \node[nosp/state end, right=of fl, text width=1.9cm] (st) {stored mask};
+  \draw[nosp/trans] (e) to node[above, align=center] {miss, or\\prefetch} (fl);
+  \draw[nosp/trans] (fl) to node[above] {pass done} (st);
+  \draw[nosp/trans] (st) edge[loop above] node {hit: reused, no network} (st);
+\end{tikzpicture}
+\caption{States of one anchor entry: it is filled by a compute pass on a miss or a prefetch, and reused with no network on every later hit.}\label{fig:o158-st}
 \end{figure}
 
 \subsection*{Visual}
@@ -47,6 +64,26 @@ The network of ideas \idearef{125} and \idearef{131} is read by this idea; its a
 \caption{\texttt{158\string_onion\string_low\string_latency\string_gpu} test gate, as recorded.}\label{fig:o158-3}
 \end{figure}
 Gate as proposed (I still have to confirm): per tier, worst of 3 seeds, the onion frame time is below the whole mesh and below the fixed mask, with CI upper below 1.
+
+\subsection*{Guards of a run}
+\Cref{fig:o158-seq} shows the flow in order, and every point where a guard can stop it before the gate is read. Only the quick run on T100k\_1 was recorded.
+\begin{nospseq}{run\_all.bat,integrity,run\_flow.py,tool (C++),GPU,gate}{158 flow: the stages of its run\_flow.py and the guards that can stop it (red). Stages from its run\_flow.py; guards from the playground rules.\label{fig:o158-seq}}
+  \nospmsg{1}{2}{static check first}
+  \nospguard{2}{no fake data, launcher, gate spec}{BROKEN: ERROR verdict}
+  \nospmsg{1}{3}{run (measured)}
+  \nospguard{3}{pins: inputs match their hashes}{stop}
+  \nospmsg{3}{4}{tool at its pin, \texttt{-{}-self-check}}
+  \nospguard{4}{self-check: GPU network vs CPU rule}{ERROR}
+  \nospnote{3}{paths, reference, anchors, envelopes}
+  \nospguard{3}{hardware preflight: RTX 3080, quiet}{INCOMPLETE}
+  \nospmsg{3}{4}{timing: every arm, GPU timers}
+  \nospmsg{4}{5}{frames drawn, timer queries}
+  \nospreply{5}{4}{GPU times}
+  \nospreply{4}{3}{rows}
+  \nospguard{3}{pooled A/A control per tier}{INCOMPLETE}
+  \nospmsg{3}{6}{per tier: onion against whole mesh and fixed mask}
+  \nospnote{3}{recorded: quick run only; gate not yet confirmed}
+\end{nospseq}
 
 \subsection*{Results against the baselines}
 \Cref{tab:o158-4} lists the results against the baselines.

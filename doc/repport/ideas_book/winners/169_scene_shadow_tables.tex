@@ -48,6 +48,41 @@ The scene holds 10, 40 or 160 objects. Each object looks up its row for the sun'
 \caption{169 at run time: the shadow pass only, with each object's decision counted.}\label{fig:w169-1}
 \end{figure}
 
+\subsection*{Architecture}
+\Cref{fig:w169-arch} shows which part runs where and what passes between them: the row lookup and the hand-off run on the host per object; the GPU only draws the depth-only pass.
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=6mm and 8mm]
+  \node[nosp/data, text width=1.8cm] (sun) {sun direction};
+  \node[nosp/cpu, text width=2.7cm, right=of sun] (lk) {per object: sun in its mesh frame, row lookup};
+  \node[nosp/cpu, text width=2.2cm, right=of lk] (ho) {hand-off of the draw commands};
+  \node[nosp/gpu, text width=2.5cm, right=of ho] (ps) {depth-only pass into the 4096 shadow map};
+  \node[nosp/model, text width=3.0cm, above=of lk] (tab) {9 sun tables (X169SUN1, filled once on the GPU)};
+  \draw[nosp/arrow] (sun) -- (lk); \draw[nosp/arrow] (lk) -- node[above, font=\scriptsize] {casters} (ho);
+  \draw[nosp/arrow] (ho) -- node[above, font=\scriptsize] {draws} (ps); \draw[nosp/arrow] (tab) -- (lk);
+  \begin{scope}[on background layer]
+    \node[draw=nospCpu, dashed, rounded corners, fit=(lk)(ho)(tab), inner sep=6pt,
+      label={[font=\scriptsize, text=nospCpu]north east:CPU, per object per frame (timed)}] {};
+    \node[draw=nospGpu, dashed, rounded corners, fit=(ps), inner sep=6pt,
+      label={[font=\scriptsize, text=nospGpu]south:GPU}] {};
+  \end{scope}
+\end{tikzpicture}
+\caption{169 architecture: the sun tables (built once) give each object's casters on the host; the GPU draws them into one shadow map.}\label{fig:w169-arch}
+\end{figure}
+\Cref{fig:w169-sbs} compares, on one object, what drawing all casters sends into the shadow map and what the sun row keeps.
+\nospsidebyside{all casters (baseline)}{%
+  \foreach \i in {0,...,5}{\fill[nospData!55] (-2.0+\i*0.7,-0.5) rectangle ++(0.6,0.6);}
+  \draw[nosp/arrow, nospGpu] (-2.0,1.5) -- (-1.2,0.4);
+  \node[font=\scriptsize] at (-2.3,1.6) {sun};
+  \node[font=\scriptsize, text width=4.6cm, align=center] at (0,-1.8) {every caster is drawn into the shadow map};}{%
+  sun row}{%
+  \foreach \i in {0,...,5}{\pgfmathtruncatemacro{\k}{mod(\i,2)}
+    \ifnum\k=0 \fill[nospData!55] (-2.0+\i*0.7,-0.5) rectangle ++(0.6,0.6);
+    \else \draw[nospSkip, dashed, thick] (-2.0+\i*0.7,-0.5) rectangle ++(0.6,0.6); \fi}
+  \draw[nosp/arrow, nospGpu] (-2.0,1.5) -- (-1.2,0.4);
+  \node[font=\scriptsize] at (-2.3,1.6) {sun};
+  \node[font=\scriptsize, text width=4.6cm, align=center] at (0,-1.8) {only the casters of the row are drawn; the rest (magenta) are skipped};}%
+  {One object with six casters, as an example. Illustration, not a measured view.\label{fig:w169-sbs}}
+
 \subsection*{Visual}
 \Cref{fig:w169-2} sketches the idea.
 \begin{figure}[H]\centering
@@ -81,6 +116,25 @@ No model is trained. Each mesh has one stored shadow table (\texttt{X169SUN1}) o
 \end{tikzpicture}
 \caption{169 gate. Recorded: med\_shadow\_all $<$ 1, hi\_shadow\_all $<$ 1, med\_grp\_frustum\_tuned $<$ 1, hi\_grp\_frustum\_tuned $<$ 1 at every size (3 of 3). Wrongly dropped casters are reported only.}\label{fig:w169-3}
 \end{figure}
+
+\subsection*{Guards of a run}
+\Cref{fig:w169-seq} shows a full run in order, and every point where a guard can stop it before the gate is read.
+\begin{nospseq}{run\_all.bat,run\_flow.py,tool (C++),GPU,gate}{169 full run: the stages of its flow and the guards that can stop it (red). Stages from its run\_flow.py; guards from the playground rules.\label{fig:w169-seq}}
+  \nospguard{1}{static integrity check first}{BROKEN: ERROR verdict}
+  \nospmsg{1}{2}{full run (measured)}
+  \nospguard{2}{hardware preflight: RTX 3080, quiet}{INCOMPLETE}
+  \nospguard{2}{pins: inputs match their hashes}{stop}
+  \nospnote{2}{9 sun tables: pins, refill if missing, fill check per mesh}
+  \nospmsg{2}{3}{build at its pin, selfcheck, shadow order, mixed check, shadow pixels}
+  \nospguard{3}{self-check}{ERROR}
+  \nospmsg{2}{3}{per run: scene mode, four arms, shuffled rounds}
+  \nospmsg{3}{4}{shadow pass of every arm, GPU timer queries}
+  \nospreply{3}{2}{rows}
+  \nospguard{2}{A/A (tuned twice) inside its band}{INCOMPLETE}
+  \nospmsg{2}{5}{per size: against draw all casters and the tuned test}
+  \nospnote{5}{PASS 3 of 3 sizes (2026-11-19)}
+\end{nospseq}
+
 
 \subsection*{Results against the baselines}
 Gate result: PASS 3 of 3 sizes (repeat full run, 2026-11-19, hardware record VALID). Shadow pass per frame, microseconds, at the worst sun:

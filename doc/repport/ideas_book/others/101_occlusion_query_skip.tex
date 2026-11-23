@@ -2,32 +2,44 @@
 
 \subsection*{Mechanism}
 Engines test tree nodes with GPU occlusion queries, which cost time and stall the pipeline. Here a network answers from the camera position alone. Nodes it calls sure skip the query, and only unsure nodes are queried.
-\Cref{fig:o101-1} shows the run-time path.
+
+\subsection*{Architecture}
+\Cref{fig:o101-arch} shows which part runs where: the network and the tree are built once; the CPU decides sure or unsure per node, and the GPU queries only the unsure nodes.
 \begin{figure}[H]\centering
-\begin{tikzpicture}[node distance=4mm and 5mm]
-  \node[nosp/data, text width=2.5cm] (n0) {camera position};
-  \node[nosp/cpu, text width=2.5cm, right=of n0] (n1) {network: sure or unsure};
-  \node[nosp/gate, text width=2.5cm, right=of n1] (n2) {unsure nodes only};
-  \node[nosp/gpu, text width=2.5cm, right=of n2] (n3) {occlusion query (GPU)};
-  \node[nosp/gpu, text width=2.5cm, right=of n3] (n4) {draw};
-  \draw[nosp/arrow] (n0) -- (n1);
-  \draw[nosp/arrow] (n1) -- (n2);
-  \draw[nosp/arrow] (n2) -- (n3);
-  \draw[nosp/arrow] (n3) -- (n4);
+\begin{tikzpicture}[node distance=6mm and 7mm]
+  \node[nosp/data, text width=1.9cm] (cam) {camera position};
+  \node[nosp/cpu, text width=2.2cm, right=of cam] (inf) {network per node (ONNX, CPU)};
+  \node[nosp/cpu, text width=2.2cm, right=of inf] (sp) {sure visible, sure hidden, or unsure (tau\_lo, tau\_hi)};
+  \node[nosp/gpu, text width=2.2cm, right=of sp] (q) {occlusion query, unsure nodes only};
+  \node[nosp/gpu, text width=1.6cm, right=of q] (dr) {draw};
+  \node[nosp/model, text width=2.2cm, above=7mm of inf] (net) {network of idea \idearef{100}, read};
+  \node[nosp/model, text width=2.2cm, above=7mm of sp] (tree) {binary tree over idea \idearef{79}'s group centroids};
+  \draw[nosp/arrow] (cam) -- (inf); \draw[nosp/arrow] (inf) -- (sp); \draw[nosp/arrow] (sp) -- (q); \draw[nosp/arrow] (q) -- (dr);
+  \draw[nosp/arrow] (net) -- (inf); \draw[nosp/arrow] (tree) -- (sp);
+  \begin{scope}[on background layer]
+    \node[draw=nospCpu, dashed, rounded corners, fit=(inf)(sp), inner sep=6pt, label={[font=\scriptsize, text=nospCpu]south:CPU}] {};
+    \node[draw=nospGpu, dashed, rounded corners, fit=(q)(dr), inner sep=6pt, label={[font=\scriptsize, text=nospGpu]south:GPU}] {};
+  \end{scope}
 \end{tikzpicture}
-\caption{Schematic: 101\_occlusion\_query\_skip at run time.}\label{fig:o101-1}
+\caption{101 architecture: the network and the tree are built once. Per view, the CPU splits the nodes; only the unsure ones reach the GPU's occlusion query.}\label{fig:o101-arch}
 \end{figure}
 
 \subsection*{Visual}
 No picture of this idea exists in \texttt{doc/repport/diagrams/} or in \texttt{.ignore/benchmark\_results/}, so the sketch below is a schematic.
-\Cref{fig:o101-2} contrasts the fixed rule with the learned rule.
-\begin{figure}[H]\centering
-\begin{tikzpicture}[node distance=3mm]
-  \node[nosp/box, text width=10cm] (b) {Fixed rule: every tree node gets a query};
-  \node[nosp/model, text width=10cm, below=of b] (a) {Learned rule: only unsure nodes get a query};
-\end{tikzpicture}
-\caption{Schematic: the fixed rule against the learned rule for this idea.}\label{fig:o101-2}
-\end{figure}
+\Cref{fig:o101-sbs} compares the two rules on one tree.
+\nospsidebyside{fixed rule: query every node}{%
+  \draw[gray] (0,1.4) -- (-1.2,0.5) -- (-1.8,-0.4);  \draw[gray] (-1.2,0.5) -- (-0.6,-0.4);
+  \draw[gray] (0,1.4) -- (1.2,0.5) -- (0.6,-0.4);    \draw[gray] (1.2,0.5) -- (1.8,-0.4);
+  \foreach \x/\y in {0/1.4,-1.2/0.5,1.2/0.5,-1.8/-0.4,-0.6/-0.4,0.6/-0.4,1.8/-0.4} \node[circle, draw=nospCyan, fill=nospCyan!40, inner sep=1pt, font=\tiny] at (\x,\y) {Q};
+  \node[font=\scriptsize, text width=4.6cm, align=center] at (0,-1.1) {all 7 nodes are queried};}{%
+  learned rule: only unsure nodes}{%
+  \draw[gray] (0,1.4) -- (-1.2,0.5) -- (-1.8,-0.4);  \draw[gray] (-1.2,0.5) -- (-0.6,-0.4);
+  \draw[gray] (0,1.4) -- (1.2,0.5) -- (0.6,-0.4);    \draw[gray] (1.2,0.5) -- (1.8,-0.4);
+  \foreach \x/\y in {0/1.4,-1.2/0.5} \node[circle, draw=nospCyan, fill=nospCyan!40, inner sep=1pt, font=\tiny] at (\x,\y) {Q};
+  \foreach \x/\y in {-1.8/-0.4,1.8/-0.4} \node[circle, draw=nospWin, fill=nospWin!40, minimum size=4mm, inner sep=0pt] at (\x,\y) {};
+  \foreach \x/\y in {1.2/0.5,-0.6/-0.4,0.6/-0.4} \node[circle, draw=nospSkip, dashed, fill=nospSkip!15, minimum size=4mm, inner sep=0pt] at (\x,\y) {};
+  \node[font=\scriptsize, text width=4.6cm, align=center] at (0,-1.1) {cyan Q: queried; green: surely visible; magenta: surely hidden};}%
+  {Illustration of the design intent, not a measured view (in the recorded run the learned arm issued 0 queries, see Limits).\label{fig:o101-sbs}}
 
 \subsection*{Model}
 Layers, data and training: \notrecorded. The network reads the camera position only (abstract).
@@ -65,6 +77,27 @@ Gate, as recorded: learned skip against query every node, GPU time, in each size
 \caption{Schematic: arms, runs, criterion and outcome of the gate of 101\_occlusion\_query\_skip.}\label{fig:o101-4}
 \end{figure}
 
+\subsection*{Guards of a run}
+\Cref{fig:o101-seq} shows a full run in order, and every point where a guard can stop it before the gate is read.
+\begin{nospseq}{run\_all.bat,integrity,run\_flow.py,tool (C++),GPU,gate}{101 full run: the stages of its flow and the guards that can stop it (red). Stages from its run\_flow.py; guards from the playground rules.\label{fig:o101-seq}}
+  \nospmsg{1}{2}{static check first}
+  \nospguard{2}{no fake data, launcher, gate spec}{BROKEN: ERROR verdict}
+  \nospmsg{1}{3}{full run (measured)}
+  \nospguard{3}{pins: inputs match their hashes}{stop}
+  \nospmsg{3}{4}{tool at its pin, \texttt{-{}-self-check}}
+  \nospguard{4}{self-check}{ERROR}
+  \nospnote{3}{tree, train: idea \idearef{100}'s network read; tau\_lo and tau\_hi per mesh and seed}
+  \nospnote{3}{probs: timed ONNX inference per held-out view}
+  \nospguard{3}{hardware preflight: RTX 3080, quiet}{INCOMPLETE}
+  \nospmsg{3}{4}{timing: A/A pair and one learned arm per seed}
+  \nospmsg{4}{5}{occlusion queries on the unsure nodes only}
+  \nospreply{5}{4}{GPU timer queries}
+  \nospreply{4}{3}{rows (header and rows checked)}
+  \nospguard{3}{pooled A/A control per tier}{INCOMPLETE}
+  \nospmsg{3}{6}{per tier: pooled worst-seed median and joint CI}
+  \nospnote{1}{PASS, unearned (2026-11-13): the learned arm issued 0 queries}
+\end{nospseq}
+
 \subsection*{Results against the baselines}
 \Cref{tab:o101-5} lists the results against the baselines.
 \begin{table}[H]\centering\small\raggedright
@@ -78,6 +111,16 @@ Pooled A/A control & 9 merged meshes & none & none & 0.9990-0.9997 \\
 \bottomrule
 \end{tabularx}
 \end{table}
+\Cref{fig:o101-c1} charts the table's numbers.
+\begin{nospchart}[nosp ratio, xmin=0.4, xmax=1.06, xtick={0.5,0.75,1.0}, height=5.6cm]{GPU time ratio to querying every node (left of 1 is faster)}{T100k ratio,T100k CI upper,T250k ratio,T250k CI upper,T500k ratio,T500k CI upper,AA control}{101, from the table. Green: below 1, but the PASS is unearned (0 queries issued). Purple: the pooled AA control.\label{fig:o101-c1}}
+  \nospratio{T100k ratio}{0.4506}{nospWin}
+  \nospratio{T100k CI upper}{0.4560}{nospWin}
+  \nospratio{T250k ratio}{0.4958}{nospWin}
+  \nospratio{T250k CI upper}{0.5022}{nospWin}
+  \nospratio{T500k ratio}{0.5662}{nospWin}
+  \nospratio{T500k CI upper}{0.5731}{nospWin}
+  \nosprange{AA control}{0.9990}{0.9997}{nospPurple}
+\end{nospchart}
 
 \subsection*{Limits and disclaimer}
 The PASS is unearned. The learned arm issued 0 queries and drew 100 \% of the triangles on every mesh: the tool keeps a node above the high threshold with its whole subtree unqueried, and the root is above it on every view. The PASS therefore shows that drawing everything beats querying every node on these meshes, not that the network helps (item 6). A corrected test is a new backlog entry. Hardware record VALID.

@@ -80,7 +80,8 @@
 \def\nospIdeaNum Idea #1:#2\nospIdeaEnd{#1}
 % \idearef{168} prints "168" linked to idea 168's chapter (every idea of the catalog has one in this book).
 % Single-digit ideas are titled "Idea 01" .. "Idea 09", so their labels are idea:01 .. idea:09: pad before linking.
-\newcommand{\idearef}[1]{\edef\nospIdeaLabel{idea:\ifnum#1<10 0\fi\number#1}\hyperref[\nospIdeaLabel]{#1}}
+% Robust, so it works in captions and other moving arguments without \protect.
+\DeclareRobustCommand{\idearef}[1]{\edef\nospIdeaLabel{idea:\ifnum#1<10 0\fi\number#1}\hyperref[\nospIdeaLabel]{#1}}
 % \ideaheader{id}{title}{verdict macro}{family}{method}{level}{gain}{one line}
 %   method: inference / caching / table / mix / build rule / measurement
 %   level:  CPU / GPU / CPU+GPU

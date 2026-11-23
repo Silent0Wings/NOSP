@@ -11,9 +11,42 @@ For each camera ball, the kept triangles of the network arm (exact back-face tri
   \node[nosp/gpu, right=of draw] (t) {GPU time};
   \draw[nosp/arrow] (mask) -- (up); \draw[nosp/arrow] (up) -- (draw); \draw[nosp/arrow] (draw) -- (t);
 \end{tikzpicture}
-\caption{Schematic: the timed path of idea \idearef{87} for one arm of one mesh.}\label{fig:o87-1}
+\caption{Schematic: the timed path of idea \protect\idearef{87} for one arm of one mesh.}\label{fig:o87-1}
 \end{figure}
 
+\subsection*{Architecture}
+\Cref{fig:o87-arch} shows what is read from idea \idearef{89} and what is timed; the Radeon iGPU run is reported only.
+\begin{figure}[H]\centering
+\begin{tikzpicture}
+  \node[nosp/model, text width=1.8cm] (nt) at (0.00,0.00) {idea 89 network masks};
+  \node[nosp/data, text width=1.8cm] (km) at (0.00,-2.60) {kept mesh of each arm};
+  \node[nosp/cpu, text width=1.8cm] (up) at (3.10,-2.60) {upload};
+  \node[nosp/gpu, text width=1.8cm] (dr) at (6.20,-2.60) {draw, OpenGL timer query};
+  \node[nosp/gpu, text width=1.8cm] (tm) at (9.30,-2.60) {GPU time};
+  \draw[nosp/arrow] (nt) -- (km);
+  \draw[nosp/arrow] (km) -- (up);
+  \draw[nosp/arrow] (up) -- (dr);
+  \draw[nosp/arrow] (dr) -- (tm);
+  \begin{scope}[on background layer]
+    \node[draw=nospModel, dashed, rounded corners, fit=(nt), inner sep=6pt, label={[font=\scriptsize, text=nospModel]east:built earlier (idea \idearef{89})}] {};
+    \node[draw=nospCpu, dashed, rounded corners, fit=(km)(up), inner sep=6pt, label={[font=\scriptsize, text=nospCpu]south:CPU}] {};
+    \node[draw=nospGpu, dashed, rounded corners, fit=(dr)(tm), inner sep=6pt, label={[font=\scriptsize, text=nospGpu]south:GPU, RTX 3080}] {};
+  \end{scope}
+\end{tikzpicture}
+\caption{87 architecture: idea \idearef{89} supplies the kept meshes; the CPU uploads each arm and the GPU draws it under a timer query on the RTX 3080.\label{fig:o87-arch}}
+\end{figure}
+\nospsidebyside{exact back-face kept mesh}{%
+  \foreach \i in {0,...,7} {\pgfmathtruncatemacro{\k}{ifthenelse(\i==0||\i==5,1,0)}
+    \ifnum\k=1 \draw[nospSkip, dashed, thick] (-2.4+\i*0.6,-1.0) rectangle ++(0.5,2.0);
+    \else \fill[nospData!55] (-2.4+\i*0.6,-1.0) rectangle ++(0.5,2.0); \fi}
+  \node[font=\scriptsize, text width=4.6cm, align=center] at (0,-1.6) {back-facing triangles are removed};}{%
+  network kept mesh}{%
+  \foreach \i in {0,...,7} {\pgfmathtruncatemacro{\k}{ifthenelse(\i==0||\i==5||\i==2||\i==3,1,0)}
+    \ifnum\k=1 \draw[nospSkip, dashed, thick] (-2.4+\i*0.6,-1.0) rectangle ++(0.5,2.0);
+    \else \fill[nospData!55] (-2.4+\i*0.6,-1.0) rectangle ++(0.5,2.0); \fi}
+  \node[font=\scriptsize, text width=4.6cm, align=center] at (0,-1.6) {groups the network calls hidden (magenta) are removed too};}%
+  {Eight groups of one mesh, as an example: what the two arms send to the GPU. Illustration, not a measured view.\label{fig:o87-sbs}}
+\Cref{fig:o87-sbs} compares the two kept meshes whose draw times idea \idearef{87} measures.
 \subsection*{Visual}
 No picture of this idea exists in \texttt{doc/repport/diagrams/}. The schematic above is the only figure.
 
@@ -31,7 +64,26 @@ No model in this idea. The kept meshes come from the network of idea \idearef{89
 \end{tikzpicture}
 \caption{Idea 87's gate: the control is read first and stopped the verdict.}\label{fig:o87-2}
 \end{figure}
-Gate, as recorded in \texttt{verdict.json}: for at least 5 gated meshes of idea \idearef{89}'s full run, the worst of three seeds: the GPU draw time on the RTX 3080 of the network's kept mesh over the exact back-face kept mesh is below 1 with the upper end of its 95 \% CI below 1; the A/A control of two uploads of the full mesh must have a half-width of at most 0.5 \% and a ratio within 0.25 \% of 1 on every gated mesh, and the renderer must be the RTX 3080, or the verdict is INCOMPLETE.
+\subsection*{Guards of a run}
+\Cref{fig:o87-seq} shows the run in order, and every point where a guard can stop it before the gate is read; the A/A control stopped the recorded run.
+\begin{nospseq}{run\_all.bat,integrity,run\_flow.py,tool (C++),GPU,gate}{87 full run: the stages of its flow and the guards that can stop it (red). Stages from its run\_flow.py; guards from the playground rules.\label{fig:o87-seq}}
+  \nospmsg{1}{2}{static check first}
+  \nospguard{2}{no fake data, launcher, gate spec}{BROKEN: ERROR verdict}
+  \nospmsg{1}{3}{full run (measured)}
+  \nospguard{3}{pins: inputs match their hashes}{stop}
+  \nospmsg{3}{4}{build at its pin, \texttt{-{}-self-check}}
+  \nospguard{4}{toolchain missing / self-check}{INCOMPLETE / ERROR}
+  \nospnote{3}{inputs: idea \idearef{89} verdict, masks, far cap views}
+  \nospguard{3}{hardware preflight: RTX 3080, quiet}{INCOMPLETE}
+  \nospmsg{3}{4}{draw per gated mesh, cheapest first}
+  \nospmsg{4}{5}{draw every arm, timer queries}
+  \nospreply{5}{4}{GPU times}
+  \nospreply{4}{3}{rows (header checked)}
+  \nospguard{3}{A/A: half-width $\leq$ 0.5 \%, ratio within 0.25 \%}{BLOCKED}
+  \nospmsg{3}{6}{network / back-face $<$ 1, CI upper $<$ 1}
+  \nospnote{2}{INCOMPLETE, recorded BLOCKED: A/A failed on 33 of 35 meshes}
+\end{nospseq}
+Gate, as recorded: at least 5 gated meshes of idea \idearef{89}'s full run, worst of three seeds; the control must hold on every gated mesh, and the renderer must be the RTX 3080, or the verdict is INCOMPLETE.
 
 \subsection*{Results against the baselines}
 \Cref{tab:o87-3} lists the results against the baselines.
@@ -44,6 +96,11 @@ elongated\_diagonal & 0.985 (\notrecorded) & 5.640 \% & 1.024 & BLOCKED \\
 lowpoly, id 9750bf60\ldots & \notrecorded & 1.892 \% & 0.995 & BLOCKED \\
 \bottomrule\end{tabularx}
 \end{table}
+\Cref{fig:o87-c1} charts the A/A control half-widths of the table.
+\begin{nospchart}[nosp base=3.6cm, xmin=0, xmax=7, xtick={0,1,2,3,4,5,6,7}]{A/A half-width of the full mesh (\%)}{high depth complexity,elongated diagonal,lowpoly 9750bf60,Limit}{87, three of the 35 meshes. Red: the control half-width, above the limit. Blue: the limit of 0.5 \%.\label{fig:o87-c1}}
+  \addplot[nosp worse] coordinates {(3.624,high depth complexity) (5.640,elongated diagonal) (1.892,lowpoly 9750bf60)};
+  \addplot[nosp neutral] coordinates {(0.5,Limit)};
+\end{nospchart}
 
 \subsection*{Limits and disclaimer}
 \begin{itemize}[nosep]

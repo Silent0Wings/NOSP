@@ -1,32 +1,38 @@
 \ideaheader{156\string_structure\string_walk\string_time\string_check}{Idea 156: Structure walk time check}{\verdictFail}{predictors}{measurement}{CPU}{none}{Measures the real walk time per acceleration structure beside the counted operations, per view.}
 
 \subsection*{Mechanism}
-The structure-selection ideas gate on counted operations. I asked for the real time first. The tool times the same counted walk with counters off, for seven structures, on pinned cores. It checks, per view, whether the structure with the fewest counted operations is also the fastest.
-\Cref{fig:o156-1} shows the mechanism at run time.
+The structure-selection ideas gate on counted operations; this tool times the same walk with counters off, for seven structures on pinned cores, and checks per view whether the fewest-operations structure is also the fastest.
+\Cref{fig:o156-1} shows the parts, where each runs and what passes between them.
 \begin{figure}[H]\centering
-\begin{tikzpicture}[node distance=4mm and 5mm]
-  \node[nosp/data, text width=2.9cm] (m0) {one view};
-  \node[nosp/cpu, text width=2.9cm, right=of m0] (m1) {count operations per structure};
-  \node[nosp/cpu, text width=2.9cm, right=of m1] (m2) {time the same walk, counters off, pinned core};
-  \node[nosp/cpu, text width=2.9cm, right=of m2] (m3) {compare: fewest counted vs fastest};
-  \draw[nosp/arrow] (m0) -- (m1);
-  \draw[nosp/arrow] (m1) -- (m2);
-  \draw[nosp/arrow] (m2) -- (m3);
+\begin{tikzpicture}[node distance=7mm and 15mm]
+  \node[nosp/data, text width=2.5cm] (n0) {one view};
+  \node[nosp/cpu, text width=2.5cm, right=of n0] (n1) {count operations per structure};
+  \node[nosp/cpu, text width=2.5cm, right=of n1] (n2) {time the same walk, counters off};
+  \node[nosp/cpu, text width=2.5cm, right=of n2] (n3) {compare: fewest counted vs fastest};
+  \node[nosp/model, text width=2.5cm, above=of n1] (t0) {seven structures built for the mesh (built once)};
+  \draw[nosp/arrow] (n0) -- node[above, font=\scriptsize] {view} (n1);
+  \draw[nosp/arrow] (n1) -- node[above, font=\scriptsize] {counts} (n2);
+  \draw[nosp/arrow] (n2) -- node[above, font=\scriptsize] {times} (n3);
+  \draw[nosp/arrow] (t0) -- (n1);
+  \begin{scope}[on background layer]
+    \node[draw=nospCpu, dashed, rounded corners, fit=(n1)(n2)(n3)(t0), inner sep=6pt, label={[font=\scriptsize, text=nospCpu]north:CPU, pinned core}] {};
+  \end{scope}
 \end{tikzpicture}
-\caption{\texttt{156\_structure\_walk\_time\_check} at run time (steps, not a measured timeline).}\label{fig:o156-1}
+\caption{156 architecture: everything runs on the CPU, on a pinned core; the seven structures are built once per mesh.\label{fig:o156-1}}
 \end{figure}
 
 \subsection*{Visual}
 \Cref{fig:o156-2} shows the setup.
 \begin{figure}[H]\centering
-\begin{tikzpicture}[node distance=4mm and 5mm]
-  \node[nosp/data, text width=2.9cm] (s0) {one view};
-  \node[nosp/cpu, text width=2.9cm, right=of s0] (s1) {same walk, counters off};
-  \node[nosp/gpu, text width=2.9cm, right=of s1] (s2) {time set beside counted work};
-  \draw[nosp/arrow] (s0) -- (s1);
-  \draw[nosp/arrow] (s1) -- (s2);
+\begin{tikzpicture}
+  \foreach \i/\n in {0/tinybvh,1/bvh-index,2/flatbvh-sah,3/rtree,4/pca-oriented,5/uniform-grid,6/lbvh}
+    \node[nosp/box, font=\scriptsize, minimum width=1.9cm, minimum height=6mm, inner sep=2pt] (s\i) at (\i*2.05,0) {\n};
+  \node[nosp/cpu, font=\scriptsize, text width=2.3cm] (a) at (2.05,-1.5) {fewest counted operations};
+  \node[nosp/gpu, font=\scriptsize, text width=2.3cm] (b) at (8.2,-1.5) {fastest measured walk};
+  \draw[nosp/arrow] (a) -- (s1); \draw[nosp/arrow] (b) -- (s4);
+  \node[font=\scriptsize, nospSkip] at (5.1,-2.3) {the same structure? checked per view};
 \end{tikzpicture}
-\caption{Schematic: how \texttt{156\_structure\_walk\_time\_check} picks its answer. No picture of this idea exists in the repository.}\label{fig:o156-2}
+\caption{Schematic: the seven structures, and the check whether the counted best and the timed best agree (the two arrows point to different structures only as an example).\label{fig:o156-2}}
 \end{figure}
 
 \subsection*{Model}
@@ -48,6 +54,25 @@ No model is trained.
 \end{figure}
 Gate as declared (confirmed by me, item 124 and the catalog): every unit has all seven structures timed with hits equal to the counted walk, and the A/A copy within 1 \%.
 
+\subsection*{Guards of a run}
+\Cref{fig:o156-seq} shows a full run in order, and every point where a guard can stop it before the gate is read.
+\begin{nospseq}{run\_all.bat,integrity,run\_flow.py,tool (C++),gate}{156 full run: the stages of its flow and the guards that can stop it (red). Stages from its run\_flow.py; guards from the playground rules.\label{fig:o156-seq}}
+  \nospmsg{1}{2}{static check first}
+  \nospguard{2}{no fake data, launcher, gate spec}{BROKEN: ERROR verdict}
+  \nospmsg{1}{3}{full run (measured)}
+  \nospguard{3}{build: pins}{stop}
+  \nospmsg{3}{4}{build, \texttt{-{}-self-check}}
+  \nospguard{4}{self-check}{ERROR}
+  \nospmsg{3}{4}{poses: nosp\_datagen -{}-dump-poses}
+  \nospguard{3}{estimate over the budget}{INCOMPLETE}
+  \nospguard{3}{hardware preflight}{INCOMPLETE}
+  \nospmsg{3}{4}{measure: counted operations and ns per ray, 7 structures}
+  \nospreply{4}{3}{rows}
+  \nospguard{3}{A/A copy within 1 \% (a gate row here)}{FAIL}
+  \nospmsg{3}{5}{score, summary: a measurement check}
+  \nospnote{2}{FAIL 3/4: dragon res3 B A/A 1.95 \%}
+\end{nospseq}
+
 \subsection*{Results against the baselines}
 \Cref{tab:o156-4} lists the results against the baselines.
 \begin{table}[H]\centering\small
@@ -64,6 +89,16 @@ Per view: measured choice against best single & 4 units & none & none & 0.00 \%,
 \bottomrule
 \end{tabularx}
 \end{table}
+\Cref{fig:o156-c1} charts the A/A copy of each unit against its 0.01 limit.
+\begin{nospchart}[nosp base, height=3.6cm, extra x ticks={0.01}, extra x tick labels={limit 0.01}, extra x tick style={grid style={black, dashed}, tick label style={font=\scriptsize\itshape, yshift=-11pt}}, scaled x ticks=false, xtick={0,0.005,0.01,0.015,0.02}, xticklabel={\pgfmathprintnumber[fixed,precision=3]{\tick}}]{A/A copy spread (the gate allows 0.01)}{bunny A,bunny B,dragon res4 B,dragon res3 B}{156 A/A copy per unit. Cyan: within the limit. Red: dragon res3 B misses it.\label{fig:o156-c1}}
+  \addplot[nosp neutral, nodes near coords style={font=\scriptsize, /pgf/number format/fixed, /pgf/number format/precision=7}] coordinates {(0.0008413,bunny A) (0.0004505,bunny B) (0.0003515,dragon res4 B)};
+  \addplot[nosp worse, nodes near coords style={font=\scriptsize, /pgf/number format/fixed, /pgf/number format/precision=7}] coordinates {(0.0195,dragon res3 B)};
+\end{nospchart}
+\Cref{fig:o156-c2} charts the room of the measured choice against the best single structure.
+\pgfplotsset{nosp d3/.style={nodes near coords={\pgfmathprintnumber[fixed,precision=3]{\pgfplotspointmeta}\,\%}}}
+\begin{nospchart}[nosp gain, height=3.4cm]{\% against the best single structure (reported, no room)}{bunny A,bunny B,dragon res4 B,dragon res3 B}{156 per view, measured choice against the best single structure. Reported only.\label{fig:o156-c2}}
+  \addplot[nosp reported, nosp d3] coordinates {(0.00,bunny A) (-0.28,bunny B) (0.34,dragon res4 B) (-0.08,dragon res3 B)};
+\end{nospchart}
 
 \subsection*{Limits and disclaimer}
 \begin{itemize}[nosep]

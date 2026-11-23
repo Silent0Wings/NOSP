@@ -2,32 +2,42 @@
 
 \subsection*{Mechanism}
 A shadow map \citep{williams1978casting} is drawn once per light and frame. A network reads the light's direction and distance, and for each tree node says whether it casts into the shadow map. Removed subtrees are not drawn.
-\Cref{fig:o109-1} shows the run-time path.
+
+\subsection*{Architecture}
+\Cref{fig:o109-arch} shows which part runs where: the node network and the tree are built once; the CPU makes the keep list and tests the light frustum; the GPU draws the shadow map.
 \begin{figure}[H]\centering
-\begin{tikzpicture}[node distance=4mm and 5mm]
-  \node[nosp/data, text width=2.5cm] (n0) {light direction and distance};
-  \node[nosp/cpu, text width=2.5cm, right=of n0] (n1) {network per node (CPU)};
-  \node[nosp/data, text width=2.5cm, right=of n1] (n2) {keep list};
-  \node[nosp/cpu, text width=2.5cm, right=of n2] (n3) {light frustum test};
-  \node[nosp/gpu, text width=2.5cm, right=of n3] (n4) {shadow map draw};
-  \draw[nosp/arrow] (n0) -- (n1);
-  \draw[nosp/arrow] (n1) -- (n2);
-  \draw[nosp/arrow] (n2) -- (n3);
-  \draw[nosp/arrow] (n3) -- (n4);
+\begin{tikzpicture}[node distance=6mm and 7mm]
+  \node[nosp/data, text width=1.9cm] (lp) {light direction and distance};
+  \node[nosp/cpu, text width=2.2cm, right=of lp] (nn) {network per node (CPU)};
+  \node[nosp/data, text width=1.7cm, right=of nn] (kl) {keep list};
+  \node[nosp/cpu, text width=2.0cm, right=of kl] (fr) {light-frustum test};
+  \node[nosp/gpu, text width=2.0cm, right=of fr] (sm) {shadow map draw};
+  \node[nosp/model, text width=2.4cm, above=7mm of nn] (w) {idea \idearef{100}'s node network, one per mesh and seed (ONNX)};
+  \node[nosp/model, text width=2.4cm, above=7mm of fr] (tr) {tree over idea \idearef{79}'s groups};
+  \draw[nosp/arrow] (lp) -- (nn); \draw[nosp/arrow] (nn) -- (kl); \draw[nosp/arrow] (kl) -- (fr); \draw[nosp/arrow] (fr) -- (sm);
+  \draw[nosp/arrow] (w) -- (nn); \draw[nosp/arrow] (tr) -- (fr);
+  \begin{scope}[on background layer]
+    \node[draw=nospCpu, dashed, rounded corners, fit=(nn)(kl)(fr), inner sep=6pt, label={[font=\scriptsize, text=nospCpu]south:CPU, per light}] {};
+    \node[draw=nospGpu, dashed, rounded corners, fit=(sm), inner sep=6pt, label={[font=\scriptsize, text=nospGpu]south:GPU}] {};
+  \end{scope}
 \end{tikzpicture}
-\caption{Schematic: 109\_shadow\_caster\_culling at run time.}\label{fig:o109-1}
+\caption{109 architecture: the CPU removes whole subtrees of casters before the GPU draws the shadow map.}\label{fig:o109-arch}
 \end{figure}
 
 \subsection*{Visual}
 No picture of this idea exists in \texttt{doc/repport/diagrams/} or in \texttt{.ignore/benchmark\_results/}, so the sketch below is a schematic.
-\Cref{fig:o109-2} contrasts the fixed rule with the learned rule.
-\begin{figure}[H]\centering
-\begin{tikzpicture}[node distance=3mm]
-  \node[nosp/box, text width=10cm] (b) {Fixed rule: light-frustum box test per group};
-  \node[nosp/model, text width=10cm, below=of b] (a) {Learned rule: network keep list per tree node};
-\end{tikzpicture}
-\caption{Schematic: the fixed rule against the learned rule for this idea.}\label{fig:o109-2}
-\end{figure}
+\Cref{fig:o109-sbs} compares the two rules on one row of groups.
+\nospsidebyside{light-frustum test}{%
+  \foreach \i in {0,...,7} {\pgfmathtruncatemacro{\k}{\i>5 ? 1 : 0}
+    \ifnum\k=1 \draw[nospSkip, dashed, thick] ({-2.2+\i*0.58},-0.4) rectangle ++(0.5,0.8);
+    \else \fill[nospData!55] ({-2.2+\i*0.58},-0.4) rectangle ++(0.5,0.8); \fi}
+  \node[font=\scriptsize, text width=4.6cm, align=center] at (0,-1.0) {groups outside the light frustum are skipped (magenta)};}{%
+  learned keep list}{%
+  \foreach \i in {0,...,7} {\pgfmathtruncatemacro{\k}{(\i>5 || \i==1 || \i==3) ? 1 : 0}
+    \ifnum\k=1 \draw[nospSkip, dashed, thick] ({-2.2+\i*0.58},-0.4) rectangle ++(0.5,0.8);
+    \else \fill[nospData!55] ({-2.2+\i*0.58},-0.4) rectangle ++(0.5,0.8); \fi}
+  \node[font=\scriptsize, text width=4.6cm, align=center] at (0,-1.0) {groups that do not cast into the map are skipped too};}%
+  {Illustration, not a measured view: eight groups of one scene and the ones each rule keeps (blue) or skips (magenta).\label{fig:o109-sbs}}
 
 \subsection*{Model}
 One network per mesh and seed; it reads the light pose and kept 47 to 76 \% of groups per mesh and seed in the first run, with held-out holes of 0.06-0.11 \% (gate note). Layers and training size: \notrecorded.
@@ -65,6 +75,29 @@ Gate, as recorded: learned keep list against light-frustum culling, on held-out 
 \caption{Schematic: arms, runs, criterion and outcome of the gate of 109\_shadow\_caster\_culling.}\label{fig:o109-4}
 \end{figure}
 
+\subsection*{Guards of a run}
+\Cref{fig:o109-seq} shows a full run in order, and every point where a guard can stop it before the gate is read.
+\begin{nospseq}{run\_all.bat,integrity,run\_flow.py,tool (C++),GPU,gate}{109 full run: the stages of its flow and the guards that can stop it (red). Stages from its run\_flow.py; guards from the playground rules.\label{fig:o109-seq}}
+  \nospmsg{1}{2}{static check first}
+  \nospguard{2}{no fake data, launcher, gate spec}{BROKEN: ERROR verdict}
+  \nospmsg{1}{3}{full run (measured)}
+  \nospguard{3}{pins: inputs match their hashes}{stop}
+  \nospmsg{3}{4}{tool at its pin, \texttt{-{}-self-check}}
+  \nospguard{4}{self-check}{ERROR}
+  \nospnote{3}{tree, poses, labels: visible groups of the train and held-out light poses}
+  \nospnote{3}{train: idea \idearef{100}'s node network per mesh and seed}
+  \nospguard{3}{masks: network guard}{BLOCKED}
+  \nospguard{3}{hardware preflight: RTX 3080, quiet}{INCOMPLETE}
+  \nospmsg{3}{4}{draw: \texttt{-{}-mode draw} on the held-out light poses}
+  \nospmsg{4}{5}{shadow-map draws}
+  \nospreply{5}{4}{GPU timer queries}
+  \nospreply{4}{3}{rows (header and arms checked)}
+  \nospguard{3}{guard: baseline does real work on each shell}{BLOCKED (first try: 94.5 \% kept)}
+  \nospguard{3}{pooled A/A control of the full mesh}{INCOMPLETE}
+  \nospmsg{3}{6}{per tier: pooled worst-seed median and joint CI}
+  \nospnote{1}{FAIL 0 of 3 tiers (2026-11-17), after two BLOCKED tries}
+\end{nospseq}
+
 \subsection*{Results against the baselines}
 \Cref{tab:o109-5} lists the results against the baselines.
 \begin{table}[H]\centering\small\raggedright
@@ -78,6 +111,16 @@ Pooled A/A control & 9 merged meshes & none & none & 1.0000-1.0001; half-width 0
 \bottomrule
 \end{tabularx}
 \end{table}
+\Cref{fig:o109-c1} charts the table's numbers.
+\begin{nospchart}[nosp ratio, xmin=0.95, xmax=1.47, xtick={1.0,1.2,1.4}, height=5.6cm]{GPU time ratio to light-frustum culling (left of 1 is faster)}{T100k ratio,T100k CI,T250k ratio,T250k CI,T500k ratio,T500k CI,AA control}{109, from the table. Green: below 1. Red: above 1. Purple: the pooled A/A control. Every tier must pass, so 0 of 3 pass.\label{fig:o109-c1}}
+  \nospratio{T100k ratio}{1.3346}{nospFail}
+  \nospratio{T100k CI}{1.3898}{nospFail}
+  \nospratio{T250k ratio}{0.9884}{nospWin}
+  \nospratio{T250k CI}{1.0224}{nospFail}
+  \nospratio{T500k ratio}{1.1852}{nospFail}
+  \nospratio{T500k CI}{1.2424}{nospFail}
+  \nosprange{AA control}{1.0000}{1.0001}{nospPurple}
+\end{nospchart}
 
 \subsection*{Limits and disclaimer}
 FAIL 0/3 on the run of 2026-11-17, after two BLOCKED tries. The first run stopped on the degenerate-baseline guard (on T100k\_3 the light-frustum test kept 94.5 \% of groups). The guard was then loosened to 95 \% for shell 1.75 only (item 40e, cited in the gate note). The audit found a summary-stage crash (fixed; no re-timing) and a design omission, cause harness\_bug, training\_data second (item 109). Item 115 withdrew the drop and ordered a new variant; the fixed variant is idea \idearef{146}, which is a winner (item 137). Catalog fail class: implementation.

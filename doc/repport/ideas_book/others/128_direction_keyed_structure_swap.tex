@@ -18,16 +18,44 @@ Idea \idearef{71} picks one of several prebuilt structures per view. This idea k
 \caption{Schematic: 128\_direction\_keyed\_structure\_swap at run time.}\label{fig:o128-1}
 \end{figure}
 
+\subsection*{Architecture}
+\Cref{fig:o128-arch} shows what the idea would build once and what it would run per view.
+\begin{figure}[H]\centering
+\begin{tikzpicture}
+  \node[nosp/data, text width=1.8cm] (sc) at (3.10,0.00) {idea 65 pose lists and sidecars (training views)};
+  \node[nosp/model, text width=1.8cm] (tb) at (6.20,0.00) {direction table: cell to structure, one value per mesh};
+  \node[nosp/data, text width=1.8cm] (vd) at (0.00,-2.90) {view direction};
+  \node[nosp/cpu, text width=1.8cm] (ce) at (3.10,-2.90) {direction cell (CPU)};
+  \node[nosp/data, text width=1.8cm] (st) at (6.20,-2.90) {prebuilt structure for the cell};
+  \node[nosp/cpu, text width=1.8cm] (bp) at (9.30,-2.90) {build pass (CPU)};
+  \node[nosp/pass, text width=1.8cm] (fr) at (12.40,-2.90) {frame};
+  \draw[nosp/arrow] (sc) -- node[above, font=\scriptsize, fill=white, inner sep=1pt] {fit} (tb);
+  \draw[nosp/arrow] (tb) -- (st);
+  \draw[nosp/arrow] (vd) -- (ce);
+  \draw[nosp/arrow] (ce) -- (st);
+  \draw[nosp/arrow] (st) -- (bp);
+  \draw[nosp/arrow] (bp) -- (fr);
+  \begin{scope}[on background layer]
+    \node[draw=nospModel, dashed, rounded corners, fit=(sc)(tb), inner sep=6pt, label={[font=\scriptsize, text=nospModel]north east:built once per mesh}] {};
+    \node[draw=nospCpu, dashed, rounded corners, fit=(vd)(ce)(st)(bp), inner sep=6pt, label={[font=\scriptsize, text=nospCpu]south west:CPU, run time}] {};
+  \end{scope}
+\end{tikzpicture}
+\caption{128 architecture (planned, never run): the direction table is fitted once on training views; at run time the CPU maps a view direction to a cell and builds with that cell's structure.\label{fig:o128-arch}}
+\end{figure}
 \subsection*{Visual}
 No picture of this idea exists in \texttt{doc/repport/diagrams/} or in \texttt{.ignore/benchmark\_results/}, so the sketch below is a schematic.
 \Cref{fig:o128-2} is a schematic.
-\begin{figure}[H]\centering
-\begin{tikzpicture}[node distance=3mm]
-  \node[nosp/box, text width=10cm] (b) {Fixed rule: k-means on camera position};
-  \node[nosp/model, text width=10cm, below=of b] (a) {Learned rule: direction-cell key, one value per mesh};
-\end{tikzpicture}
-\caption{Schematic: the fixed rule against the learned rule for this idea.}\label{fig:o128-2}
-\end{figure}
+\nospsidebyside{k-means on camera position (idea \idearef{71})}{%
+  \foreach \x/\y in {-1.8/0.5, -1.5/0.9, -1.2/0.4, -1.6/0.1, -0.2/-0.6, 0.1/-0.9, 0.3/-0.5, -0.1/-0.3, 1.2/0.6, 1.6/0.8, 1.5/0.3, 1.9/0.5} {\fill[nospData!60] (\x,\y) circle (0.06);}
+  \draw[nospData, thick] (-1.5,0.5) circle (0.6) (0.05,-0.6) circle (0.6) (1.55,0.55) circle (0.6);
+  \node[font=\scriptsize, text width=5cm, align=center] at (0,-1.6) {clusters of camera positions};}{%
+  direction cells (this idea)}{%
+  \fill[nospData!35] (0,0) -- (45:1.1) arc (45:90:1.1) -- cycle;
+  \draw (0,0) circle (1.1);
+  \foreach \a in {0,45,...,315} {\draw (0,0) -- (\a:1.1);}
+  \draw[nosp/arrow, nospWin, thick] (0,0) -- (67:1.4);
+  \node[font=\scriptsize, text width=5cm, align=center] at (0,-1.6) {cells of the view direction: one value per mesh};}%
+  {Two ways to key the pick, as an example. Illustration, not a measured view.\label{fig:o128-2}}
 
 \subsection*{Model}
 No model is trained: the keying is by direction cell, one value per mesh (item 36).
@@ -51,6 +79,18 @@ Gate, as recorded: idea \idearef{71}'s gate with the direction-cell pick, one va
 \caption{Schematic: arms, runs, criterion and outcome of the gate of 128\_direction\_keyed\_structure\_swap.}\label{fig:o128-3}
 \end{figure}
 
+\subsection*{Guards of a run}
+\Cref{fig:o128-seq} shows the stages a run would take and where a guard would stop it before the gate is read.
+\begin{nospseq}{run\_all.bat,integrity,run\_flow.py,gate}{128 planned run (the idea has not been run): the stages of its flow and the guard that would stop it (red). Stages from its run\_flow.py; guards from the playground rules.\label{fig:o128-seq}}
+  \nospmsg{1}{2}{static check first}
+  \nospguard{2}{no fake data, launcher, gate spec}{BROKEN: ERROR verdict}
+  \nospmsg{1}{3}{full run}
+  \nospguard{3}{inputs: idea \idearef{65} lists, dragon mesh sha256, pins}{stop}
+  \nospnote{3}{score: fit the direction table on training views, score held-out views}
+  \nospnote{3}{cap\_holdout, per mesh: pick / best single structure $<$ 1, CI upper $<$ 1}
+  \nospmsg{3}{4}{gate per mesh}
+  \nospnote{2}{not run: no verdict}
+\end{nospseq}
 \subsection*{Results against the baselines}
 \Cref{tab:o128-4} lists the results against the baselines.
 \begin{table}[H]\centering\small\raggedright

@@ -53,6 +53,39 @@ For every view, the same ray grid is traced through every partitioning structure
 \caption{Idea 14 at run time.}\label{fig:w14-1}
 \end{figure}
 
+\subsection*{Architecture}
+\Cref{fig:w14-arch} shows which part runs where: everything runs offline on the CPU, and the counted kernel is the only place a structure is scored.
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=6mm and 7mm]
+  \node[nosp/data, text width=2.2cm] (pose) {6000 views (1000 directions, 6 shells)};
+  \node[nosp/model, text width=2.6cm, right=of pose] (trees) {exported trees (8 counted entrants)};
+  \node[nosp/cpu, text width=2.4cm, right=of trees] (kern) {one counted kernel, same ray grid};
+  \node[nosp/cpu, text width=2.4cm, below=10mm of kern] (win) {cheapest structure per view};
+  \node[nosp/cpu, text width=2.4cm, left=of win] (vdi) {view-dependence index};
+  \node[nosp/data, text width=2.4cm, left=of vdi] (rep) {report and per-view table};
+  \draw[nosp/arrow] (pose) -- (trees); \draw[nosp/arrow] (trees) -- node[above, font=\scriptsize] {trees} (kern);
+  \draw[nosp/arrow] (kern) -- node[right, font=\scriptsize] {cost per view} (win);
+  \draw[nosp/arrow] (win) -- (vdi); \draw[nosp/arrow] (vdi) -- (rep);
+  \begin{scope}[on background layer]
+    \node[draw=nospCpu, dashed, rounded corners, fit=(pose)(trees)(kern)(win)(vdi)(rep), inner sep=6pt,
+      label={[font=\scriptsize, text=nospCpu]north east:CPU, offline (nothing is timed)}] {};
+  \end{scope}
+\end{tikzpicture}
+\caption{14 architecture: every structure is traced through the same counted kernel; no GPU and no network are involved.}\label{fig:w14-arch}
+\end{figure}
+\Cref{fig:w14-sbs} compares, for three views, one fixed structure with the per-view choice.
+\nospsidebyside{one fixed structure}{%
+  \foreach \v/\ha/\hb/\hc/\ca/\cb/\cc in {0/1.0/0.6/1.4/gray!35/nospData!70/gray!35, 1/0.5/1.1/1.3/gray!35/nospData!70/gray!35, 2/1.2/0.9/0.4/gray!35/nospData!70/gray!35} {
+    \fill[\ca] (-2.4+\v*1.7,-1) rectangle ++(0.4,\ha); \fill[\cb] (-1.95+\v*1.7,-1) rectangle ++(0.4,\hb); \fill[\cc] (-1.5+\v*1.7,-1) rectangle ++(0.4,\hc);
+    \pgfmathtruncatemacro{\w}{\v+1}\node[font=\scriptsize] at (-1.75+\v*1.7,-1.3) {view \w};}
+  \node[font=\scriptsize, text width=5cm, align=center] at (0,-1.9) {the same structure for every view};}{%
+  the cheapest per view}{%
+  \foreach \v/\ha/\hb/\hc/\ca/\cb/\cc in {0/1.0/0.6/1.4/gray!35/nospWin!70/gray!35, 1/0.5/1.1/1.3/nospWin!70/gray!35/gray!35, 2/1.2/0.9/0.4/gray!35/gray!35/nospWin!70} {
+    \fill[\ca] (-2.4+\v*1.7,-1) rectangle ++(0.4,\ha); \fill[\cb] (-1.95+\v*1.7,-1) rectangle ++(0.4,\hb); \fill[\cc] (-1.5+\v*1.7,-1) rectangle ++(0.4,\hc);
+    \pgfmathtruncatemacro{\w}{\v+1}\node[font=\scriptsize] at (-1.75+\v*1.7,-1.3) {view \w};}
+  \node[font=\scriptsize, text width=5cm, align=center] at (0,-1.9) {the lowest bar (counted cost) wins each view};}%
+  {Three structures on three views, as an example (bar height: counted cost). Illustration, not a measured view.\label{fig:w14-sbs}}
+
 \subsection*{Visual}
 \Cref{fig:w14-2} is the picture from the repository.
 \begin{figure}[H]\centering
@@ -103,6 +136,20 @@ The full run scores the Stanford bunny with the settings below.
 \end{figure}
 
 Gate, as recorded: G1: at least 7 of the 10 applicable entrants (every entrant except quadtree) have status Ok in the sidecar entrant table; G2: the report is written with a view-dependence index. PASS when both hold; the index value itself is a finding, not a pass/fail.
+
+\subsection*{Guards of a run}
+\Cref{fig:w14-seq} shows a full run in order, and every point where a guard can stop it before the gate is read.
+\begin{nospseq}{run\_all.bat,integrity,run\_flow.py,tool (C++),gate}{14 full run: the stages of its flow and the guard that can stop it (red). Stages from its run\_flow.py; guards from the playground rules.\label{fig:w14-seq}}
+  \nospmsg{1}{2}{static check first}
+  \nospguard{2}{no fake data, launcher, gate spec}{BROKEN: ERROR verdict}
+  \nospmsg{1}{3}{full run}
+  \nospmsg{3}{4}{poses: 1000 directions, 6 shells}
+  \nospmsg{3}{4}{select: every entrant per pose}
+  \nospreply{4}{3}{.nospstruct sidecar}
+  \nospmsg{3}{5}{G1: at least 7 of 10 entrants Ok}
+  \nospmsg{3}{5}{G2: report with the index}
+  \nospnote{5}{PASS 9/11 units}
+\end{nospseq}
 
 \subsection*{Results against the baselines}
 The baseline is the entrant \texttt{flatbvh-sah} (a surface-area-heuristic tree). Mean cost is the counted cost per view, in the tool's own units. The percentages are read from the paired ratio over the views where both entrants are Ok.

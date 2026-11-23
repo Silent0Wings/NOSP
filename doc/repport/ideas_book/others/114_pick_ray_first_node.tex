@@ -2,32 +2,48 @@
 
 \subsection*{Mechanism}
 A mouse pick walks a bounding-volume tree from the root. A network reads the camera position and says which leaves the view is likely to hit. Testing those first gives a closer hit early, so more boxes are pruned. The result stays exact.
-\Cref{fig:o114-1} shows the run-time path.
+\Cref{fig:o114-1} shows what runs where, and what passes between the parts.
 \begin{figure}[H]\centering
-\begin{tikzpicture}[node distance=4mm and 5mm]
-  \node[nosp/data, text width=2.5cm] (n0) {cursor ray from camera};
-  \node[nosp/cpu, text width=2.5cm, right=of n0] (n1) {network ranks leaves (CPU)};
-  \node[nosp/cpu, text width=2.5cm, right=of n1] (n2) {likely leaves first};
-  \node[nosp/cpu, text width=2.5cm, right=of n2] (n3) {closest hit bounds the walk};
-  \node[nosp/pass, text width=2.5cm, right=of n3] (n4) {exact hit};
-  \draw[nosp/arrow] (n0) -- (n1);
-  \draw[nosp/arrow] (n1) -- (n2);
-  \draw[nosp/arrow] (n2) -- (n3);
-  \draw[nosp/arrow] (n3) -- (n4);
+\begin{tikzpicture}[node distance=7mm and 11mm]
+  \node[nosp/data, text width=2.4cm] (ray) {cursor ray from the camera};
+  \node[nosp/cpu, text width=2.4cm, right=of ray] (nw) {network ranks the leaves (ONNX, CPU)};
+  \node[nosp/cpu, text width=2.4cm, right=of nw] (wk) {walk the tree, likely leaves first};
+  \node[nosp/pass, text width=2.4cm, right=of wk] (hit) {exact hit};
+  \node[nosp/model, text width=2.4cm, above=10mm of nw] (nets) {idea \idearef{136} networks (read, not trained)};
+  \node[nosp/data, text width=2.4cm, above=10mm of wk] (tr) {tree over idea \idearef{79} groups, built once};
+  \draw[nosp/arrow] (ray) -- node[above, font=\scriptsize] {ray} (nw);
+  \draw[nosp/arrow] (nw) -- node[above, font=\scriptsize] {order} (wk);
+  \draw[nosp/arrow] (wk) -- node[above, font=\scriptsize] {hit} (hit);
+  \draw[nosp/arrow] (nets) -- node[right, font=\scriptsize] {ONNX} (nw);
+  \draw[nosp/arrow] (tr) -- node[right, font=\scriptsize] {tree} (wk);
+  \begin{scope}[on background layer]
+    \node[draw=nospCpu, dashed, rounded corners, fit=(nw)(wk), inner sep=6pt, label={[font=\scriptsize, text=nospCpu]north east:CPU, per pick}] {};
+  \end{scope}
 \end{tikzpicture}
-\caption{Schematic: 114\_pick\_ray\_first\_node at run time.}\label{fig:o114-1}
+\caption{114 architecture: the pinned networks rank the leaves for the camera; the CPU walks the tree with the likely leaves first, and the closest hit bounds the walk. The result stays exact.}\label{fig:o114-1}
 \end{figure}
 
 \subsection*{Visual}
 No picture of this idea exists in \texttt{doc/repport/diagrams/} or in \texttt{.ignore/benchmark\_results/}, so the sketch below is a schematic.
 \Cref{fig:o114-2} contrasts the fixed rule with the learned rule.
-\begin{figure}[H]\centering
-\begin{tikzpicture}[node distance=3mm]
-  \node[nosp/box, text width=10cm] (b) {Fixed rule: walk enters the nearer child first};
-  \node[nosp/model, text width=10cm, below=of b] (a) {Learned rule: likely hit leaves tested first};
-\end{tikzpicture}
-\caption{Schematic: the fixed rule against the learned rule for this idea.}\label{fig:o114-2}
-\end{figure}
+\nospsidebyside{root-first walk}{%
+\fill[nospRest!45] (-2.4,-0.4) rectangle ++(0.7,0.8);
+\fill[nospRest!45] (-1.6,-0.4) rectangle ++(0.7,0.8);
+\fill[nospRest!45] (-0.8,-0.4) rectangle ++(0.7,0.8);
+\fill[nospRest!45] (0.0,-0.4) rectangle ++(0.7,0.8);
+\fill[nospWin!45] (0.8,-0.4) rectangle ++(0.7,0.8);
+\draw[gray] (1.6,-0.4) rectangle ++(0.7,0.8);
+\node[font=\large] at (1.15,0) {$\star$};
+\node[font=\scriptsize, text width=4.6cm, align=center] at (0,-1.3) {nearer child first: many leaves are tested before the hit};}{learned first leaf}{%
+\draw[nospSkip, dashed, thick] (-2.4,-0.4) rectangle ++(0.7,0.8);
+\draw[nospSkip, dashed, thick] (-1.6,-0.4) rectangle ++(0.7,0.8);
+\draw[nospSkip, dashed, thick] (-0.8,-0.4) rectangle ++(0.7,0.8);
+\draw[nospSkip, dashed, thick] (0.0,-0.4) rectangle ++(0.7,0.8);
+\fill[nospWin!45] (0.8,-0.4) rectangle ++(0.7,0.8);
+\draw[nospSkip, dashed, thick] (1.6,-0.4) rectangle ++(0.7,0.8);
+\node[font=\large] at (1.15,0) {$\star$};
+\node[font=\scriptsize, text width=4.6cm, align=center] at (0,-1.3) {likely leaf first: the hit comes early and the rest is pruned};}%
+  {One row of leaves of a tree, as an example: which leaves a pick tests. Grey: tested before the hit; magenta: pruned. Illustration, not a measured view.\label{fig:o114-2}}
 
 \subsection*{Model}
 No model is trained here: the idea reads idea \idearef{136}'s retrained networks (item 58). Layers and data: \notrecorded.
@@ -51,6 +67,26 @@ Gate, as recorded: learned first leaf against the root-first walk, CPU pick time
 \caption{Schematic: arms, runs, criterion and outcome of the gate of 114\_pick\_ray\_first\_node.}\label{fig:o114-3}
 \end{figure}
 
+\subsection*{Guards of a run}
+\Cref{fig:o114-seq} shows a full run in order, and every point where a guard can stop it before the gate is read.
+\begin{nospseq}{run\_all.bat,integrity,run\_flow.py,tool (C++),gate}{114 full run: the stages of its flow and the guards that can stop it (red). Stages from its run\_flow.py; guards from the playground rules.\label{fig:o114-seq}}
+  \nospmsg{1}{2}{static check first}
+  \nospguard{2}{no fake data, launcher, gate spec}{BROKEN: ERROR verdict}
+  \nospmsg{1}{3}{full run (measured)}
+  \nospguard{3}{pins; idea \idearef{96} and \idearef{95} outputs}{stop}
+  \nospmsg{3}{4}{build at pin, \texttt{-{}-self-check}}
+  \nospguard{4}{self-check}{ERROR}
+  \nospmsg{3}{4}{tree per mesh, keep file per seed}
+  \nospguard{3}{network must decide (not degenerate)}{stop}
+  \nospguard{3}{hardware preflight: quiet machine}{INCOMPLETE}
+  \nospmsg{3}{4}{pick: standard walk twice, ablations, learned}
+  \nospreply{4}{3}{rows}
+  \nospguard{3}{flip floor; no-choice guard}{BLOCKED}
+  \nospguard{3}{A/A holds (T500k: 0.526 \%)}{INCOMPLETE}
+  \nospmsg{3}{5}{per tier: ratio and joint CI}
+  \nospnote{3}{INCOMPLETE: A/A failed on T500k (item 63)}
+\end{nospseq}
+
 \subsection*{Results against the baselines}
 \Cref{tab:o114-4} lists the results against the baselines.
 \begin{table}[H]\centering\small\raggedright
@@ -64,9 +100,16 @@ Pooled A/A control & 9 merged meshes & none & none & 0.9993-1.0015; half-width 0
 \bottomrule
 \end{tabularx}
 \end{table}
+\Cref{fig:o114-c1} charts the numbers of the table.
+\begin{nospchart}[nosp ratio, xmin=0.98, xmax=1.08, xtick={1.02,1.04,1.06}, nodes near coords style={/pgf/number format/precision=5}, height=4.0cm]{time ratio to the root-first walk (left of 1 is faster)}{T100k,T250k,T500k,A/A control}{Idea 114, learned first leaf against the root-first walk. Red: slower on every tier. Cyan: the pooled A/A control (its T500k half-width fails at 0.526 \%).\label{fig:o114-c1}}
+  \nospratio{T100k}{1.049}{nospFail}
+  \nospratio{T250k}{1.023}{nospFail}
+  \nospratio{T500k}{1.0105}{nospFail}
+  \nosprange{A/A control}{0.9993}{1.0015}{nospCyan}
+\end{nospchart}
 
 \subsection*{Limits and disclaimer}
-BLOCKED, no verdict. Earlier runs stopped on idea \idearef{100}'s degenerate seed-1337 network (items 43 and 51). On idea \idearef{136}'s networks the flip floor fired on 6 of 108 views (item 58), and the full run ended INCOMPLETE because the A/A control failed on T500k (item 63). Where it ran, the learned order was 1 to 5 \% slower than the baseline in every tier. Hardware record VALID.
+BLOCKED, no verdict. Earlier runs stopped on idea \idearef{100}'s degenerate seed-1337 network (items 43 and 51). On idea \idearef{136}'s networks the flip floor fired on 6 of 108 views (item 58), and the full run ended INCOMPLETE because the A/A control failed on T500k (item 63). Where it ran, the learned order was slower than the baseline in every tier (chart above). Hardware record VALID.
 
 \subsection*{Cost}
 Run times: \notrecorded.

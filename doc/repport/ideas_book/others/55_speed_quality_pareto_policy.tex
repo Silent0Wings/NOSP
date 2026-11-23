@@ -2,18 +2,26 @@
 
 \subsection*{Mechanism}
 Measures build time and traversal cost for each structure, and keeps per view the structures that no other beats on both. A runtime budget then picks one. The build cost is spread over the frames a structure stays in use.
-\Cref{fig:o55-1} shows the run-time path.
+
+\subsection*{Architecture}
+\Cref{fig:o55-arch} shows which part runs where: timings and the cost model are built once; the CPU keeps the Pareto set and picks within the budget for each view.
 \begin{figure}[H]\centering
-\begin{tikzpicture}[node distance=4mm and 5mm]
-  \node[nosp/data, text width=2.7cm] (n0) {build and traversal time per structure};
-  \node[nosp/cpu, text width=2.7cm, right=of n0] (n1) {keep Pareto set per view};
-  \node[nosp/gate, text width=2.7cm, right=of n1] (n2) {fits the runtime budget?};
-  \node[nosp/box, text width=2.7cm, right=of n2] (n3) {structure in use};
-  \draw[nosp/arrow] (n0) -- (n1);
-  \draw[nosp/arrow] (n1) -- (n2);
-  \draw[nosp/arrow] (n2) -- (n3);
+\begin{tikzpicture}[node distance=6mm and 7mm]
+  \node[nosp/data, text width=2.0cm] (cam) {camera pose};
+  \node[nosp/cpu, text width=2.2cm, right=of cam] (net) {cost model: predicted log cost per entrant (ONNX)};
+  \node[nosp/cpu, text width=2.2cm, right=of net] (par) {keep the Pareto set of the view};
+  \node[nosp/cpu, text width=2.2cm, right=of par] (pick) {pick one that fits the runtime budget};
+  \node[nosp/box, text width=1.8cm, right=of pick] (out) {structure in use};
+  \node[nosp/model, text width=2.3cm, above=7mm of net] (w) {small network, trained on the training views};
+  \node[nosp/model, text width=2.3cm, above=7mm of par] (tm) {build and traversal time of 7 entrants};
+  \node[nosp/data, text width=2.2cm, below=7mm of pick] (bud) {runtime budget};
+  \draw[nosp/arrow] (cam) -- (net); \draw[nosp/arrow] (net) -- (par); \draw[nosp/arrow] (par) -- (pick); \draw[nosp/arrow] (pick) -- (out);
+  \draw[nosp/arrow] (w) -- (net); \draw[nosp/arrow] (tm) -- (par); \draw[nosp/arrow] (bud) -- (pick);
+  \begin{scope}[on background layer]
+    \node[draw=nospCpu, dashed, rounded corners, fit=(net)(par)(pick), inner sep=6pt, label={[font=\scriptsize, text=nospCpu]south west:CPU, per view}] {};
+  \end{scope}
 \end{tikzpicture}
-\caption{Mechanism of \texttt{55\_speed\_quality\_pareto\_policy} at run time (schematic).}\label{fig:o55-1}
+\caption{55 architecture: the CPU predicts the entrants' costs, keeps the Pareto set and picks within the budget; build cost is spread over the frames a structure stays in use.}\label{fig:o55-arch}
 \end{figure}
 
 \subsection*{Visual}
@@ -22,6 +30,19 @@ Measures build time and traversal cost for each structure, and keeps per view th
 \includegraphics[width=.6\linewidth,height=5cm,keepaspectratio]{doc/repport/diagrams/55_speed_quality_pareto_policy.png}
 \caption{Existing picture from the repository (doc/repport/diagrams).}\label{fig:o55-2}
 \end{figure}
+
+\Cref{fig:o55-sbs} compares all entrants with the Pareto set of a view.
+\nospsidebyside{all 7 entrants}{%
+  \foreach \x/\y in {-1.8/1.3,-0.9/0.3,0.3/-0.5,1.6/-0.9,-0.2/1.0,0.9/0.6,1.8/0.2} \fill[nospData] (\x,\y) circle (0.09);
+  \draw[->, gray] (-2.2,-1.2) -- (2.2,-1.2) node[below left, font=\scriptsize] {build time};
+  \draw[->, gray] (-2.2,-1.2) -- (-2.2,1.7) node[above, font=\scriptsize] {traversal cost};}{%
+  Pareto set kept}{%
+  \foreach \x/\y in {-1.8/1.3,-0.9/0.3,0.3/-0.5,1.6/-0.9} \fill[nospData] (\x,\y) circle (0.09);
+  \foreach \x/\y in {-0.2/1.0,0.9/0.6,1.8/0.2} \draw[nospSkip, dashed, thick] (\x,\y) circle (0.12);
+  \draw[nospData, thick] (-1.8,1.3) -- (-0.9,0.3) -- (0.3,-0.5) -- (1.6,-0.9);
+  \draw[->, gray] (-2.2,-1.2) -- (2.2,-1.2) node[below left, font=\scriptsize] {build time};
+  \draw[->, gray] (-2.2,-1.2) -- (-2.2,1.7) node[above, font=\scriptsize] {traversal cost};}%
+  {Illustration, not a measured view: each dot is a structure. Magenta dashed: beaten on both build time and traversal cost by another, so dropped. The runtime budget then picks one kept dot.\label{fig:o55-sbs}}
 
 \subsection*{Model}
 A small network (idea \idearef{46}'s body) predicts each entrant's log cost from the pose, trained on the training views only. Training time: \notrecorded.
@@ -57,6 +78,23 @@ A small network (idea \idearef{46}'s body) predicts each entrant's log cost from
 \end{figure}
 For every budget: the pooled policy time divided by the pooled time of the best single structure that fits that budget, on held-out views, is at most 0.985.
 
+\subsection*{Guards of a run}
+\Cref{fig:o55-seq} shows a full run in order, and every point where a guard can stop it before the gate is read.
+\begin{nospseq}{run\_all.bat,integrity,run\_flow.py,tool (C++),trainer (Python),gate}{55 full run: the stages of its flow and the guards that can stop it (red). Stages from its run\_flow.py; guards from the playground rules.\label{fig:o55-seq}}
+  \nospmsg{1}{2}{static check first}
+  \nospguard{2}{no fake data, launcher, gate spec}{BROKEN: ERROR verdict}
+  \nospmsg{1}{3}{full run (measured)}
+  \nospmsg{3}{4}{poses, then every entrant per pose (sidecar)}
+  \nospmsg{3}{5}{prepare, train: cost model per seed x split}
+  \nospreply{5}{3}{predicted costs on held-out views (cost report, decides nothing)}
+  \nospguard{3}{hardware preflight: RTX 3080, quiet}{INCOMPLETE}
+  \nospmsg{3}{4}{timing: build times and time per composite unit}
+  \nospguard{3}{pre-check: one-point fronts on at most 95 \% of views}{stop (rule 4)}
+  \nospmsg{3}{4}{score: every budget x residency x seed x split}
+  \nospmsg{3}{6}{summary: policy / best single at most 0.985 per budget}
+  \nospnote{1}{FAIL (2026-11-08): 0 of 3 budgets pass}
+\end{nospseq}
+
 \subsection*{Results against the baselines}
 \Cref{tab:o55-5} lists the results against the baselines.
 \begin{table}[H]\centering\small
@@ -69,6 +107,12 @@ Trace only, against SAH (context) & cap views, held-out & none & none & 0.934 of
 Pareto policy, every budget & held-out views & policy network & ONNX, CPU & 1.00045 of the best single structure (need 0.985): fails 3 of 3 \\
 \bottomrule\end{tabularx}
 \end{table}
+\Cref{fig:o55-c1} charts the table's numbers.
+\begin{nospchart}[nosp ratio, xmin=0.86, xmax=1.02, xtick={0.9,0.95,1.0}, height=3.6cm]{cost ratio (left of 1 is cheaper)}{Trace only interleaved,Trace only cap views,Policy vs best single}{55, from the table. The two trace-only rows are against SAH (context). The last row is against the best single structure that fits the budget, the gate's baseline (needs 0.985): red, 1.00045.\label{fig:o55-c1}}
+  \nospratio{Trace only interleaved}{0.889}{nospWin}
+  \nospratio{Trace only cap views}{0.934}{nospWin}
+  \nospratio{Policy vs best single}{1.00045}{nospFail}
+\end{nospchart}
 
 \subsection*{Limits and disclaimer}
 The gate needed the policy to be 1.5 \% faster than the best single structure; it was 0.045 \% slower. Catalog fail class: 'idea' (the idea itself failed, not the harness). My note (round 25) says the FAIL stands, and that a train-best baseline gives about 0.92 on the cap views.

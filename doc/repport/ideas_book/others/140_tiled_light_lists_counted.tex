@@ -2,19 +2,38 @@
 
 \subsection*{Mechanism}
 The learned test keeps only some lights for each tile. An exact frustum test then checks the kept lights. This variant times the inference in C++: ONNX Runtime\citep{onnxruntime} at fp32, fp16 and int8, a small hand-written network, and a keep-mask table over camera cells with exact fallback.
-\Cref{fig:o140-1} shows the steps at run time.
+\Cref{fig:o140-1} shows which part runs where and what passes between them; \Cref{fig:o140-sbs} compares it with the exact build.
 \begin{figure}[H]\centering
-\begin{tikzpicture}[node distance=4mm and 5mm]
-  \node[nosp/data, text width=2.9cm] (m0) {synthetic light set};
-  \node[nosp/model, text width=2.9cm, right=of m0] (m1) {learned keep decision per light (or table)};
-  \node[nosp/cpu, text width=2.9cm, right=of m1] (m2) {exact frustum test of kept lights};
-  \node[nosp/cpu, text width=2.9cm, right=of m2] (m3) {light list per tile};
-  \draw[nosp/arrow] (m0) -- (m1);
-  \draw[nosp/arrow] (m1) -- (m2);
-  \draw[nosp/arrow] (m2) -- (m3);
+\begin{tikzpicture}[node distance=8mm and 15mm]
+  \node[nosp/data, text width=2.2cm] (ls) {synthetic light set, camera pose};
+  \node[nosp/cpu, text width=2.6cm, right=of ls] (dec) {keep decision per light: network or table};
+  \node[nosp/cpu, text width=2.6cm, right=of dec] (ex) {exact frustum test of kept lights};
+  \node[nosp/cpu, text width=2.2cm, right=of ex] (lst) {light list per tile};
+  \node[nosp/model, text width=3.0cm, above=of dec] (m) {network: ONNX fp32, fp16, int8, or a small one};
+  \node[nosp/model, text width=3.0cm, above=of ex] (tb) {keep-mask table over camera cells};
+  \draw[nosp/arrow] (ls) -- (dec);
+  \draw[nosp/arrow] (m) -- node[right, font=\scriptsize] {logits} (dec);
+  \draw[nosp/arrow] (tb) -- (dec);
+  \draw[nosp/arrow] (dec) -- node[below, font=\scriptsize, align=center] {kept\\lights} (ex);
+  \draw[nosp/arrow] (ex) -- node[below, font=\scriptsize, align=center] {tile\\lists} (lst);
+  \begin{scope}[on background layer]
+    \node[draw=nospCpu, dashed, rounded corners, fit=(ls)(dec)(ex)(lst)(m)(tb), inner sep=6pt,
+      label={[font=\scriptsize, text=nospCpu, anchor=north east]south east:CPU (C++), inference timed inside the build}] {};
+  \end{scope}
 \end{tikzpicture}
-\caption{\texttt{140\_tiled\_light\_lists\_counted} at run time (steps, not a measured timeline).}\label{fig:o140-1}
+\caption{140 architecture: the network or the table decides which lights to keep, and the exact frustum test then checks the kept ones; where the table has no answer, the exact test runs on all lights.}\label{fig:o140-1}
 \end{figure}
+\nospsidebyside{exact build: every light, every tile}{%
+  \foreach \x in {0,1,2} \foreach \y in {0,1} {\draw[gray] (-1.5+\x*1.1,-0.9+\y*1.1) rectangle ++(1.0,1.0);
+    \foreach \k in {0,1,2,3} \fill[nospData] (-1.38+\x*1.1+\k*0.22,-0.4+\y*1.1) circle (0.06);}
+  \node[font=\scriptsize, text width=4.6cm, align=center] at (0,-1.4) {every light is tested against every tile};}{%
+  learned build: kept lights only}{%
+  \foreach \x in {0,1,2} \foreach \y in {0,1} {\draw[gray] (-1.5+\x*1.1,-0.9+\y*1.1) rectangle ++(1.0,1.0);
+    \foreach \k in {0,1,2,3} {\pgfmathtruncatemacro{\q}{mod(\k+\x+\y,3)}
+      \ifnum\q=0 \draw[nospSkip] (-1.38+\x*1.1+\k*0.22,-0.4+\y*1.1) circle (0.06);
+      \else \fill[nospData] (-1.38+\x*1.1+\k*0.22,-0.4+\y*1.1) circle (0.06); \fi}}
+  \node[font=\scriptsize, text width=4.6cm, align=center] at (0,-1.4) {lights the test drops (magenta rings) are never checked};}%
+  {A few tiles with their lights, as an example: the exact build against the learned build. Illustration, not a measured view.\label{fig:o140-sbs}}
 
 \subsection*{Visual}
 \Cref{fig:o140-2} is a schematic of how it picks its answer.
@@ -61,6 +80,25 @@ Idea \idearef{106}'s networks, one per seed, trained on each mesh's synthetic vi
 \end{figure}
 Gate as copied from idea \idearef{106} (inference left out): the learned build divided by the exact build, below 1 with CI upper below 1. The counted arms were reported beside it.
 
+\subsection*{Guards of a run}
+\Cref{fig:o140-seq} shows the run in order and every guard that can stop it before the gate is read.
+\begin{nospseq}{run\_all.bat,integrity,run\_flow.py,tool (C++),gate}{140 full run: the stages of its flow and the guards that can stop it (red). Stages from its run\_flow.py; guards from the playground rules.\label{fig:o140-seq}}
+  \nospmsg{1}{2}{static check first}
+  \nospguard{2}{no fake data, launcher, gate spec}{BROKEN: ERROR verdict}
+  \nospmsg{1}{3}{full run}
+  \nospguard{3}{pins: inputs match their hashes}{stop}
+  \nospmsg{3}{4}{tool at its pin, \texttt{-{}-self-check}}
+  \nospguard{4}{self-check}{ERROR}
+  \nospnote{3}{train, export (fp32, fp16, int8), calibrate, table, threads}
+  \nospguard{3}{hardware preflight: RTX 3080, quiet}{INCOMPLETE}
+  \nospmsg{3}{4}{time: idea \idearef{106}'s units and the counted units}
+  \nospreply{4}{3}{rows (header checked)}
+  \nospmsg{3}{4}{verify: logits and table keys against Python's}
+  \nospguard{3}{A/A control within its band}{INCOMPLETE}
+  \nospmsg{3}{5}{learned build / exact build below 1, CI upper below 1 (copied gate)}
+  \nospnote{3}{PASS by the rule (2026-11-17): counted arms reported, audit DROP}
+\end{nospseq}
+
 \subsection*{Results against the baselines}
 \Cref{tab:o140-5} lists the arms and their results.
 \begin{table}[H]\centering\small
@@ -77,6 +115,16 @@ Counted table with fallback & 9 meshes & camera-cell table & lookup & 0.93 to 0.
 \bottomrule
 \end{tabularx}
 \end{table}
+\Cref{fig:o140-c1} charts each arm's time against the exact build.
+\begin{nospchart}[nosp ratio, height=6.4cm]{build time as a ratio of the exact build (below 1 is faster)}{Learned T100k,Learned T250k,Learned T500k,Counted fp32,Counted int8 about,Counted small network,Counted table}{140, the copied gate and the counted arms. Green: the learned build with inference left out. Red: the int8 arm. Purple: ranges (fp32, small network, table).\label{fig:o140-c1}}
+  \nospratio{Learned T100k}{0.386}{nospWin}
+  \nospratio{Learned T250k}{0.399}{nospWin}
+  \nospratio{Learned T500k}{0.403}{nospWin}
+  \nosprange{Counted fp32}{3.35}{3.41}{nospPurple}
+  \nospratio{Counted int8 about}{2.45}{nospFail}
+  \nosprange{Counted small network}{1.03}{1.05}{nospPurple}
+  \nosprange{Counted table}{0.93}{0.97}{nospPurple}
+\end{nospchart}
 
 \subsection*{Limits and disclaimer}
 \begin{itemize}[nosep]

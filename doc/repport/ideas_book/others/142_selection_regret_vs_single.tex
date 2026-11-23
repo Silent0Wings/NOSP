@@ -1,19 +1,24 @@
 \ideaheader{142\string_selection\string_regret\string_vs\string_single}{Idea 142: Regret selector against the best single structure}{\verdictRest}{gradient}{mix}{CPU}{speed}{Idea 46's regret-loss selector, gated against the best single structure, with counted inference, a table and a fallback.}
 
 \subsection*{Mechanism}
-The selector and its trainer are idea \idearef{46} as they are. This variant counts inference in both native and batched form, adds a table and a fallback with reported shares, and gates against the best single structure of the training views.
-\Cref{fig:o142-1} shows the mechanism at run time.
+The selector and trainer are idea \idearef{46}'s; this variant counts inference (native and batched), adds a table and a fallback, and gates against the best single structure of the training views.
+\Cref{fig:o142-1} shows the parts, where each runs and what passes between them.
 \begin{figure}[H]\centering
-\begin{tikzpicture}[node distance=4mm and 5mm]
-  \node[nosp/data, text width=2.9cm] (m0) {camera view};
-  \node[nosp/model, text width=2.9cm, right=of m0] (m1) {selector (counted inference)};
-  \node[nosp/cpu, text width=2.9cm, right=of m1] (m2) {abstain check, table or fallback};
-  \node[nosp/cpu, text width=2.9cm, right=of m2] (m3) {structure index used for the walk};
-  \draw[nosp/arrow] (m0) -- (m1);
-  \draw[nosp/arrow] (m1) -- (m2);
-  \draw[nosp/arrow] (m2) -- (m3);
+\begin{tikzpicture}[node distance=7mm and 15mm]
+  \node[nosp/data, text width=2.5cm] (n0) {camera view};
+  \node[nosp/model, text width=2.5cm, right=of n0] (n1) {selector (counted inference)};
+  \node[nosp/cpu, text width=2.5cm, right=of n1] (n2) {abstain check: table or fallback};
+  \node[nosp/cpu, text width=2.5cm, right=of n2] (n3) {structure index for the walk};
+  \node[nosp/model, text width=2.5cm, above=of n2] (t0) {table: shipped policy at every direction cell x shell centre (baked once)};
+  \draw[nosp/arrow] (n0) -- node[above, font=\scriptsize] {view} (n1);
+  \draw[nosp/arrow] (n1) -- node[above, font=\scriptsize] {scores} (n2);
+  \draw[nosp/arrow] (n2) -- node[above, font=\scriptsize] {choice} (n3);
+  \draw[nosp/arrow] (t0) -- (n2);
+  \begin{scope}[on background layer]
+    \node[draw=nospCpu, dashed, rounded corners, fit=(n1)(n2)(n3)(t0), inner sep=6pt, label={[font=\scriptsize, text=nospCpu]north:CPU, at run time}] {};
+  \end{scope}
 \end{tikzpicture}
-\caption{\texttt{142\_selection\_regret\_vs\_single} at run time (steps, not a measured timeline).}\label{fig:o142-1}
+\caption{142 architecture: the selector runs with counted inference; an abstain check sends a view to the table (baked once) or the fallback.\label{fig:o142-1}}
 \end{figure}
 
 \subsection*{Visual}
@@ -47,6 +52,23 @@ Idea \idearef{46}'s regret-loss selector and trainer. Architecture and training 
 \caption{\texttt{142\string_selection\string_regret\string_vs\string_single} test gate, as recorded.}\label{fig:o142-3}
 \end{figure}
 Gate as recorded in the run file: for every seed and split, the pooled shipped-policy cost divided by the best single structure cost is at most 0.985 on interleaved views and at most 1.0 on cap holdout.
+
+\subsection*{Guards of a run}
+\Cref{fig:o142-seq} shows a full run in order, and every point where a guard can stop it before the gate is read.
+\begin{nospseq}{run\_all.bat,integrity,run\_flow.py,trainer (Python),tool (C++),gate}{142 full run: the stages of its flow and the guards that can stop it (red). Stages from its run\_flow.py; guards from the playground rules.\label{fig:o142-seq}}
+  \nospmsg{1}{2}{static check first}
+  \nospguard{2}{no fake data, launcher, gate spec}{BROKEN: ERROR verdict}
+  \nospmsg{1}{3}{full run (measured)}
+  \nospguard{3}{precheck: pins, cost weights, view-dependence index}{stop}
+  \nospmsg{3}{4}{train: idea \idearef{46} selector per seed x split}
+  \nospreply{4}{3}{ONNX}
+  \nospnote{3}{score; bake: table at every cell x shell centre}
+  \nospguard{3}{hardware preflight}{INCOMPLETE}
+  \nospmsg{3}{5}{timing: network, batched, table lookup}
+  \nospreply{5}{3}{counted ratio}
+  \nospmsg{3}{6}{summary: gate against the best single}
+  \nospnote{3}{first run PASS 6/6, flagged NOT VALID}
+\end{nospseq}
 
 \subsection*{Results against the baselines}
 \Cref{tab:o142-4} lists the results against the baselines.

@@ -2,32 +2,39 @@
 
 \subsection*{Mechanism}
 Idea \idearef{71} swapped the fixed cells of idea \idearef{65} for k-means clusters. This variant sizes the clusters by pose density, and when a view is far from every cluster it abstains to the best single structure.
-\Cref{fig:o144-1} shows the run-time path.
+
+\subsection*{Architecture}
+\Cref{fig:o144-arch} shows which part runs where: the k-means table and the best single structure are built once; the CPU finds the nearest cluster, then either uses its structure or abstains.
 \begin{figure}[H]\centering
-\begin{tikzpicture}[node distance=4mm and 5mm]
-  \node[nosp/data, text width=2.9cm] (m0) {camera view direction};
-  \node[nosp/cpu, text width=2.9cm, right=of m0] (m1) {nearest k-means cluster};
-  \node[nosp/cpu, text width=2.9cm, right=of m1] (m2) {stored structure, or abstain to best single};
-  \node[nosp/cpu, text width=2.9cm, right=of m2] (m3) {structure walk};
-  \draw[nosp/arrow] (m0) -- (m1);
-  \draw[nosp/arrow] (m1) -- (m2);
-  \draw[nosp/arrow] (m2) -- (m3);
+\begin{tikzpicture}[node distance=6mm and 7mm]
+  \node[nosp/data, text width=1.9cm] (dir) {camera view direction};
+  \node[nosp/cpu, text width=2.2cm, right=of dir] (nc) {nearest k-means cluster};
+  \node[nosp/cpu, text width=2.4cm, right=of nc] (pk) {stored structure, or abstain if far from every cluster};
+  \node[nosp/cpu, text width=2.0cm, right=of pk] (wk) {structure walk};
+  \node[nosp/model, text width=2.3cm, above=7mm of nc] (tb) {table: k = 64 clusters sized by density, one structure each};
+  \node[nosp/model, text width=2.3cm, above=7mm of pk] (bs) {best single structure (abstain target)};
+  \draw[nosp/arrow] (dir) -- (nc); \draw[nosp/arrow] (nc) -- (pk); \draw[nosp/arrow] (pk) -- (wk);
+  \draw[nosp/arrow] (tb) -- (nc); \draw[nosp/arrow] (bs) -- (pk);
+  \begin{scope}[on background layer]
+    \node[draw=nospCpu, dashed, rounded corners, fit=(nc)(pk)(wk), inner sep=6pt, label={[font=\scriptsize, text=nospCpu]south:CPU, per view}] {};
+  \end{scope}
 \end{tikzpicture}
-\caption{\texttt{144\_structure\_kmeans\_density} at run time (steps, not a measured timeline).}\label{fig:o144-1}
+\caption{144 architecture: no network. The clusters are fitted once; at view time the CPU does a nearest-centre lookup.}\label{fig:o144-arch}
 \end{figure}
 
 \subsection*{Visual}
-\Cref{fig:o144-2} contrasts the fixed rule with the learned rule.
-\begin{figure}[H]\centering
-\begin{tikzpicture}[node distance=4mm and 5mm]
-  \node[nosp/data, text width=2.9cm] (s0) {camera direction};
-  \node[nosp/cpu, text width=2.9cm, right=of s0] (s1) {direction cell};
-  \node[nosp/gpu, text width=2.9cm, right=of s1] (s2) {structure or answer stored for it};
-  \draw[nosp/arrow] (s0) -- (s1);
-  \draw[nosp/arrow] (s1) -- (s2);
-\end{tikzpicture}
-\caption{Schematic: how \texttt{144\_structure\_kmeans\_density} picks its answer. No picture of this idea exists in the repository.}\label{fig:o144-2}
-\end{figure}
+\Cref{fig:o144-sbs} compares the two ways to cut the view directions.
+\nospsidebyside{fixed cells (idea \idearef{65})}{%
+  \draw[gray!60] (-2.1,-1.0) grid[xstep=1.4, ystep=0.67] (2.1,1.0);
+  \foreach \x/\y in {-1.6/-0.8,-1.4/-0.6,-1.2/-0.9,-1.5/-0.4,-1.0/-0.5,-1.7/-0.7,0.8/0.2,1.5/0.8} \fill[nospData] (\x,\y) circle (0.06);
+  \node[font=\scriptsize, text width=4.6cm, align=center] at (0,-1.5) {cells with no training point still answer};}{%
+  k-means clusters by density}{%
+  \foreach \x/\y in {-1.6/-0.8,-1.4/-0.6,-1.2/-0.9,-1.5/-0.4,-1.0/-0.5,-1.7/-0.7,0.8/0.2,1.5/0.8} \fill[nospData] (\x,\y) circle (0.06);
+  \foreach \x/\y in {-1.6/-0.7,-1.2/-0.6,-1.4/-0.5,0.8/0.2,1.5/0.8} \node[star, star points=5, fill=nospModel, draw=nospModel, inner sep=1.5pt] at (\x,\y) {};
+  \node[font=\scriptsize, text=nospSkip] (far) at (0.0,-0.6) {$\times$};
+  \node[font=\scriptsize, text=nospSkip, anchor=north] at (0.0,-0.7) {far: abstain};
+  \node[font=\scriptsize, text width=4.6cm, align=center] at (0,-1.5) {more centres where the points are dense};}%
+  {Illustration, not a measured view: view directions seen in training (dots), cluster centres (stars) and a view far from every centre (magenta cross) that abstains to the best single structure.\label{fig:o144-sbs}}
 
 \subsection*{Model}
 No neural network. K-means clusters on view directions, k = 64 on every seed (item 80). The abstain rule is the only fallback.
@@ -48,6 +55,21 @@ No neural network. K-means clusters on view directions, k = 64 on every seed (it
 \end{figure}
 Gate as recorded (item 64, my proposal): every mesh must satisfy seen\_ok, seen\_ci\_ok and unseen\_ok at least 1; the units with headroom must win and the unseen region must do no harm.
 
+\subsection*{Guards of a run}
+\Cref{fig:o144-seq} shows a full run in order, and every point where a guard can stop it before the gate is read.
+\begin{nospseq}{run\_all.bat,integrity,run\_flow.py,tool (C++),gate}{144 full run: the stages of its flow and the guards that can stop it (red). Stages from its run\_flow.py; guards from the playground rules.\label{fig:o144-seq}}
+  \nospmsg{1}{2}{static check first}
+  \nospguard{2}{no fake data, launcher, gate spec}{BROKEN: ERROR verdict}
+  \nospmsg{1}{3}{full run (measured)}
+  \nospguard{3}{inputs: pose lists, sidecars, dragons' mesh sha256, pins}{stop}
+  \nospnote{3}{headroom, density, score: k-means fit, abstain, table; held-out views}
+  \nospguard{3}{hardware preflight: RTX 3080, quiet}{INCOMPLETE}
+  \nospmsg{3}{4}{timing: table lookup against the nearest-centre loop (idea \idearef{141}'s tool)}
+  \nospreply{4}{3}{ns per view}
+  \nospmsg{3}{5}{summary: per mesh, seen and unseen readings}
+  \nospnote{1}{FAIL 1 of 3 meshes (2026-11-17)}
+\end{nospseq}
+
 \subsection*{Results against the baselines}
 \Cref{tab:o144-4} lists the results against the baselines.
 \begin{table}[H]\centering\small
@@ -62,6 +84,13 @@ Dragon res3, seen CI & 1 mesh & k-means table & lookup & CI upper 1.00002 (just 
 \bottomrule
 \end{tabularx}
 \end{table}
+\Cref{fig:o144-c1} charts the table's numbers.
+\begin{nospchart}[nosp ratio, xmin=0.93, xmax=1.016, xtick={0.94,0.97,1.0}, height=4.2cm]{cost ratio to the best single structure (left of 1 is cheaper)}{Bunny ceiling train,Bunny ceiling held out,Dragon res4 cap,Dragon res3 seen CI upper}{144, from the table. Yellow: the per-view ceiling, reported only. Red: the table's ratio and CI upper end, just above the limit of 1.\label{fig:o144-c1}}
+  \nospratio{Bunny ceiling train}{0.9418}{nospYellow}
+  \nospratio{Bunny ceiling held out}{0.9416}{nospYellow}
+  \nospratio{Dragon res4 cap}{1.00565}{nospFail}
+  \nospratio{Dragon res3 seen CI upper}{1.00002}{nospFail}
+\end{nospchart}
 
 \subsection*{Limits and disclaimer}
 \begin{itemize}[nosep]

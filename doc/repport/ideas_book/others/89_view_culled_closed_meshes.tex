@@ -1,18 +1,36 @@
 \ideaheader{\detokenize{89_view_culled_closed_meshes}}{Idea 89: View-culled buckets on closed meshes}{\verdictFail\ (24 of 35 meshes)}{culling}{mix}{CPU}{speed}{Idea 79's recipe is run on every closed mesh already on disk, so the network arm meets exact back-face culling.}
 
 \subsection*{Mechanism}
-A camera far from a mesh sees about one side of it. The idea prebuilds one incomplete tree per ball of camera positions, leaving out triangle groups that ball cannot see, then swaps trees as the camera moves. An exact back-face test removes what it can prove hidden. A network proposes further groups to remove. Removed triangles have no boxes for a ray to test. Only closed meshes are cut, so an open surface is never cut.
-\Cref{fig:o89-1} shows the steps at run time.
+A camera far from a mesh sees about one side of it. One incomplete tree is prebuilt per ball of camera positions, without the triangle groups that ball cannot see, and trees are swapped as the camera moves. An exact back-face test removes what it can prove hidden, and a network proposes further groups. Only closed meshes are cut.
+\Cref{fig:o89-1} shows which part runs where and what passes between them; \Cref{fig:o89-sbs} shows what the network adds to the exact back-face cut.
 \begin{figure}[H]\centering
-\begin{tikzpicture}[node distance=6mm and 9mm]
-  \node[nosp/data, text width=2.9cm] (cam) {camera ball (far shells 2, 4, 8)};
-  \node[nosp/model, text width=2.9cm, right=of cam] (net) {network: groups to leave out};
-  \node[nosp/cpu, text width=2.9cm, right=of net] (bk) {exact back-face cut (closed parts)};
-  \node[nosp/cpu, text width=2.9cm, right=of bk] (tree) {tree of the ball, traced};
-  \draw[nosp/arrow] (cam) -- (net); \draw[nosp/arrow] (net) -- (bk); \draw[nosp/arrow] (bk) -- (tree);
+\begin{tikzpicture}[node distance=8mm and 13mm]
+  \node[nosp/data, text width=2.2cm] (cam) {camera ball (far shells 2, 4, 8)};
+  \node[nosp/cpu, text width=2.4cm, right=of cam] (net) {network run: groups to leave out};
+  \node[nosp/cpu, text width=2.4cm, right=of net] (bk) {exact back-face cut (closed parts)};
+  \node[nosp/cpu, text width=2.3cm, right=of bk] (tree) {tree of the ball, traced};
+  \node[nosp/model, text width=2.9cm, above=of net] (w) {trained network (3 blocks of 128, 3 seeds)};
+  \draw[nosp/arrow] (cam) -- node[below, font=\scriptsize] {pose} (net);
+  \draw[nosp/arrow] (w) -- node[right, font=\scriptsize] {weights} (net);
+  \draw[nosp/arrow] (net) -- node[below, font=\scriptsize, align=center] {hidden\\groups} (bk);
+  \draw[nosp/arrow] (bk) -- node[below, font=\scriptsize, align=center] {triangles\\removed} (tree);
+  \begin{scope}[on background layer]
+    \node[draw=nospCpu, dashed, rounded corners, fit=(cam)(net)(bk)(tree)(w), inner sep=6pt,
+      label={[font=\scriptsize, text=nospCpu, anchor=north east]south east:CPU, counted cost (nothing timed)}] {};
+  \end{scope}
 \end{tikzpicture}
-\caption{Idea 89 at run time: the cut is built before any ray is traced.}\label{fig:o89-1}
+\caption{Idea 89 architecture: the cut is built before any ray is traced; the tree of the camera's ball is then traced.}\label{fig:o89-1}
 \end{figure}
+\nospsidebyside{exact back-face cut only}{%
+  \foreach \i in {0,...,7} {\ifnum\i<3 \draw[nospSkip, dashed, thick] (-2.4+\i*0.6,-1) rectangle ++(0.5,2);
+    \else \fill[nospData!55] (-2.4+\i*0.6,-1) rectangle ++(0.5,2); \fi}
+  \node[font=\scriptsize, text width=4.2cm, align=center] at (0,-1.6) {only groups proved hidden are removed};}{%
+  plus the network's groups}{%
+  \foreach \i in {0,...,7} {\ifnum\i<3 \draw[nospSkip, dashed, thick] (-2.4+\i*0.6,-1) rectangle ++(0.5,2);
+    \else \ifnum\i<6 \fill[nospSkip!40] (-2.4+\i*0.6,-1) rectangle ++(0.5,2);
+    \else \fill[nospData!55] (-2.4+\i*0.6,-1) rectangle ++(0.5,2); \fi\fi}
+  \node[font=\scriptsize, text width=4.2cm, align=center] at (0,-1.6) {the groups the network calls hidden (magenta fill) are removed too};}%
+  {One ball of camera positions, groups as columns, as an example: magenta outline, groups the exact test proves hidden; magenta fill, groups the network adds. Illustration, not a measured view.\label{fig:o89-sbs}}
 
 \subsection*{Visual}
 No picture of this idea exists in \texttt{doc/repport/diagrams/}. The schematic above is the only figure.
@@ -37,6 +55,25 @@ A network with 3 blocks of 128 hidden units, 3000 training steps with early stop
 \end{figure}
 Gate, as recorded in \texttt{verdict.json}: for every gated mesh, at least 5 gated meshes, the worst of 3 seeds: on the held-out far views at shells 2, 4 and 8, the network arm's pooled cost over the default SAH\citep{goldsmith1987automatic,macdonald1990heuristics} tree is below 1 (CI upper end below 1), below plain bvh-index, below the better fixed plane, and below exact back-face culling, and at most 10 \% of hit rays land on a removed triangle on every view.
 
+\subsection*{Guards of a run}
+\Cref{fig:o89-seq} shows the run in order and every guard that can stop it before the gate is read.
+\begin{nospseq}{run\_all.bat,integrity,run\_flow.py,Python trainer,tool (C++),gate}{89 full run: the stages of its flow and the guards that can stop it (red). Stages from its run\_flow.py; guards from the playground rules.\label{fig:o89-seq}}
+  \nospmsg{1}{2}{static check first}
+  \nospguard{2}{no fake data, launcher, gate spec}{BROKEN: ERROR verdict}
+  \nospmsg{1}{3}{full run}
+  \nospguard{3}{sources: sha256 of each cost matrix vs closed.json}{stop}
+  \nospmsg{3}{5}{tool at its pin, prepare (14 s), labels (23 s)}
+  \nospguard{3}{precheck: closed share at least 50 \%, 5 gated meshes}{fewer: INCOMPLETE}
+  \nospmsg{3}{4}{train: 3 seeds (4963 s)}
+  \nospreply{4}{3}{networks}
+  \nospmsg{3}{5}{measure: counted cost (364 s)}
+  \nospreply{5}{3}{cost rows}
+  \nospmsg{3}{5}{score (6 s), then shells (3 s, reported)}
+  \nospmsg{3}{6}{worst of 3 seeds: 6 criteria per gated mesh}
+  \nospnote{3}{FAIL: 24 of 35 gated meshes pass (2026-11-11)}
+  \nospnote{3}{hardware record INVALID; the gate is counted cost}
+\end{nospseq}
+
 \subsection*{Results against the baselines}
 \Cref{tab:o89-3} lists the arms and their results.
 \begin{table}[H]\centering\small
@@ -51,6 +88,26 @@ lowpoly\_da41\ldots & 0.889 (0.894) & 0.975 & 10.3 \% & fail \\
 high\_depth\_complexity & 0.875 (0.890) & 0.905 & 14.1 \% & fail \\
 \bottomrule\end{tabularx}
 \end{table}
+\Cref{fig:o89-c1} charts the network's cost against the two baselines on the six meshes.
+\begin{nospchart}[nosp ratio, height=8.6cm]{network cost as a ratio of the baseline (below 1 is better)}{clutter vs SAH,clutter vs back-face,elongated vs SAH,elongated vs back-face,torus vs SAH,torus vs back-face,interior vs SAH,interior vs back-face,lowpoly vs SAH,lowpoly vs back-face,high depth vs SAH,high depth vs back-face}{89, network cost against the default SAH tree and against exact back-face culling. Green: below 1. Red: above 1.\label{fig:o89-c1}}
+  \nospratio{clutter vs SAH}{0.646}{nospWin}
+  \nospratio{clutter vs back-face}{0.958}{nospWin}
+  \nospratio{elongated vs SAH}{0.946}{nospWin}
+  \nospratio{elongated vs back-face}{0.987}{nospWin}
+  \nospratio{torus vs SAH}{0.930}{nospWin}
+  \nospratio{torus vs back-face}{0.987}{nospWin}
+  \nospratio{interior vs SAH}{0.883}{nospWin}
+  \nospratio{interior vs back-face}{1.055}{nospFail}
+  \nospratio{lowpoly vs SAH}{0.889}{nospWin}
+  \nospratio{lowpoly vs back-face}{0.975}{nospWin}
+  \nospratio{high depth vs SAH}{0.875}{nospWin}
+  \nospratio{high depth vs back-face}{0.905}{nospWin}
+\end{nospchart}
+\Cref{fig:o89-c2} charts the worst view's hole share against the 10 \% limit.
+\begin{nospchart}[nosp base, height=4.8cm, xmin=0, xmax=16, point meta=x, nodes near coords={\pgfmathprintnumber[fixed,precision=4]{\pgfplotspointmeta}\,\%}, extra x ticks={10}, extra x tick labels={limit 10 \%}, extra x tick style={grid style={black, dashed}, tick label style={font=\scriptsize\itshape, yshift=-11pt}}]{worst-view hole share (\%)}{clutter,elongated,torus,interior,lowpoly,high depth}{89, the share of hit rays that land on a removed triangle on the worst view. Red: over the 10 \% limit. Cyan: inside it.\label{fig:o89-c2}}
+  \addplot[nosp neutral] coordinates {(2.8,clutter) (8.5,elongated) (4.0,torus) (1.2,interior)};
+  \addplot[nosp worse] coordinates {(10.3,lowpoly) (14.1,high depth)};
+\end{nospchart}
 
 \subsection*{Limits and disclaimer}
 \begin{itemize}[nosep]

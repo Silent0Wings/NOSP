@@ -2,16 +2,26 @@
 
 \subsection*{Mechanism}
 A plane cannot follow the concave visibility edge of a shape. A kernel SVM (approximated with random Fourier features and a linear depth term) gives a curved surface. For a camera position, objects with a score at or above a threshold are drawn; the rest are skipped. With zero curvature the surface is exactly idea \idearef{19}'s flat cut.
-\Cref{fig:o27-1} shows the run-time path.
+\Cref{fig:o27-1} shows what runs where, and what passes between the parts.
 \begin{figure}[H]\centering
-\begin{tikzpicture}[node distance=6mm and 9mm]
-  \node[nosp/data] (in) {camera position};
-  \node[nosp/model, right=of in] (net) {curved score f(x, p)\\(not trained)};
-  \node[nosp/gpu, right=of net] (dr) {draw if f $\geq$ tau};
-  \node[nosp/box, right=of dr] (out) {skipped share,\\missed share};
-  \draw[nosp/arrow] (in) -- (net); \draw[nosp/arrow] (net) -- (dr); \draw[nosp/arrow] (dr) -- (out);
+\begin{tikzpicture}[node distance=7mm and 11mm]
+  \node[nosp/data, text width=2.4cm] (pos) {camera position};
+  \node[nosp/model, text width=2.4cm, right=of pos] (net) {curved score f(x, p), kernel approximated (planned)};
+  \node[nosp/gpu, text width=2.4cm, right=of net] (dr) {draw if f $\geq$ tau};
+  \node[nosp/box, text width=2.4cm, right=of dr] (out) {skipped share, missed share};
+  \node[nosp/data, text width=2.4cm, above=10mm of pos] (lab) {labels per mesh};
+  \node[nosp/model, text width=2.4cm, above=10mm of net] (tr) {planned training and ONNX export: never run};
+  \draw[nosp/arrow] (pos) -- node[above, font=\scriptsize] {pose} (net);
+  \draw[nosp/arrow] (net) -- node[above, font=\scriptsize] {f} (dr);
+  \draw[nosp/arrow] (dr) -- node[above, font=\scriptsize] {counts} (out);
+  \draw[nosp/arrow] (lab) -- node[above, font=\scriptsize] {labels} (tr);
+  \draw[nosp/arrow] (tr) -- (net);
+  \begin{scope}[on background layer]
+    \node[draw=nospModel, dashed, rounded corners, fit=(lab)(tr), inner sep=6pt, label={[font=\scriptsize, text=nospModel]north east:offline, planned: not run}] {};
+    \node[draw=nospGpu, dashed, rounded corners, fit=(dr), inner sep=6pt, label={[font=\scriptsize, text=nospGpu]north east:GPU}] {};
+  \end{scope}
 \end{tikzpicture}
-\caption{27 at run time, as designed.}\label{fig:o27-1}
+\caption{27 architecture, as designed. The audit stopped the flow before any training, so the offline part and the curved score were never built.}\label{fig:o27-1}
 \end{figure}
 
 \subsection*{Visual}
@@ -39,6 +49,20 @@ G1c (audit, before training): on every mesh (bunny~\citep{turk1994zippered} and 
 \end{figure}
 Gate, as recorded: G1c on every mesh; otherwise FAIL (nothing to learn over a plane). Result: 1 of 2 meshes pass; the bunny fails.
 
+\subsection*{Guards of a run}
+\Cref{fig:o27-seq} shows a full run in order, and every point where a guard can stop it before the gate is read.
+\begin{nospseq}{run\_all.bat,integrity,run\_flow.py,tool (C++),gate}{27 full run: the stages of its flow and the guards that can stop it (red). Stages from its run\_flow.py; guards from the playground rules.\label{fig:o27-seq}}
+  \nospmsg{1}{2}{static check first}
+  \nospguard{2}{no fake data, launcher, gate spec}{BROKEN: ERROR verdict}
+  \nospmsg{1}{3}{full run}
+  \nospmsg{3}{4}{labels per mesh}
+  \nospmsg{3}{4}{audit G1c: curved fit vs planar oracle}
+  \nospreply{4}{3}{median share per mesh}
+  \nospguard{3}{G1c: $\geq$ 10 points on every mesh}{early FAIL}
+  \nospnote{3}{train to summary: not reached}
+  \nospnote{3}{FAIL: G1c, bunny 6.93 points (full run 2026-11-05)}
+\end{nospseq}
+
 \subsection*{Results against the baselines}
 \Cref{tab:o27-4} lists the results against the baselines.
 \begin{table}[H]\centering\small
@@ -50,9 +74,16 @@ Curved fit vs planar oracle & dragon (res 4) & none & none & 21.09 points (passe
 Quick run, same gate & bunny; dragon & none & none & 1.64 and 14.23 points (smoke only) \\\bottomrule
 \end{tabularx}
 \end{table}
+\Cref{fig:o27-c1} charts the numbers of the table.
+\begin{nospchart}[nosp base=3.6cm, xmin=0, xmax=26]{points over the planar depth oracle (the gate needs 10)}{Bunny,Dragon res 4,Bunny quick,Dragon quick}{Idea 27, G1c. Full run: red misses the 10 points, green passes. Yellow: quick run, smoke only.\label{fig:o27-c1}}
+  \addplot[nosp worse] coordinates {(6.93,Bunny)};
+  \addplot[nosp better] coordinates {(21.09,Dragon res 4)};
+  \addplot[nosp reported] coordinates {(1.64,Bunny quick)};
+  \addplot[nosp reported] coordinates {(14.23,Dragon quick)};
+\end{nospchart}
 
 \subsection*{Limits and disclaimer}
-On the bunny the curve gains 6.9 points over the flat cut, short of the 10 required. The dragon passes, but the gate needs every mesh. I decided that the idea will not run again, and its verdict stays valid (round 7 decisions). The gate values were marked as proposed until the first smoke run; I later confirmed the FAIL.
+The bunny falls short of the 10 points and the dragon passes, but the gate needs every mesh (chart above). I decided that the idea will not run again, and its verdict stays valid (round 7 decisions). The gate values were marked as proposed until the first smoke run; I later confirmed the FAIL.
 
 \subsection*{Cost}
 Run time: \notrecorded. Training: none.

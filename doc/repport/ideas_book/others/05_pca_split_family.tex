@@ -14,6 +14,23 @@ The candidate planes follow the three principal axes of the mesh, with 25 offset
 \caption{05 at run time, as designed.}\label{fig:o05-1}
 \end{figure}
 
+\Cref{fig:o05-arch} shows which part runs where and what passes between them.
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=9mm and 7mm]
+  \node[nosp/data, text width=2.2cm] (pca) {3 principal axes, 25 offsets each (candidate planes)};
+  \node[nosp/model, text width=3.0cm, right=of pca] (mlp) {MLP, 10-value pose to 3 axis logits and 3 offsets (planned, not trained)};
+  \node[nosp/data, text width=1.8cm, below=of pca] (pose) {camera pose};
+  \node[nosp/cpu, text width=2.2cm, right=of pose] (pick) {pick one axis and offset};
+  \node[nosp/cpu, text width=2.2cm, right=of pick] (sah) {SAH below the plane};
+  \node[nosp/box, text width=1.8cm, right=of sah] (cost) {traced cost};
+  \draw[nosp/arrow] (pca) -- (mlp);
+  \draw[nosp/arrow] (mlp) -- (pick);
+  \draw[nosp/arrow] (pose) -- (pick); \draw[nosp/arrow] (pick) -- (sah); \draw[nosp/arrow] (sah) -- (cost);
+  \begin{scope}[on background layer]\node[draw=nospCpu, dashed, rounded corners, fit=(pick)(sah)(pose), inner sep=6pt, label={[font=\scriptsize, text=nospCpu]north east:CPU, per view}] {};\end{scope}
+\end{tikzpicture}
+\caption{05 architecture as designed: the three PCA axes give the candidate planes; a predictor would pick one plane and the CPU builds below it with SAH. The predictor was never trained.}\label{fig:o05-arch}
+\end{figure}
+
 \subsection*{Visual}
 \Cref{fig:o05-2} shows the picture from the repository.
 \begin{figure}[H]\centering
@@ -39,6 +56,17 @@ Gate G1: mean per-view PCA headroom over SAH must reach 1 \%. A trained predicto
 \end{figure}
 Gate, as recorded: PCA headroom $\geq$ 1 \% over SAH, then a trained predictor with mean eta $\geq$ 0.85 on all 3 seeds x 2 splits. Result: G1 failed.
 
+\subsection*{Guards of a run}
+\Cref{fig:o05-seq} shows the run in order and where it stopped.
+\begin{nospseq}{run\_all.bat,integrity,run\_flow.py,gate}{05 full run: the stages that ran and the guard that stopped it (red). Stages from its run\_flow.py; guards from the playground rules.\label{fig:o05-seq}}
+  \nospmsg{1}{2}{static check first}
+  \nospguard{2}{no fake data, launcher, gate spec}{BROKEN: ERROR verdict}
+  \nospmsg{1}{3}{full run}
+  \nospmsg{3}{4}{audit: PCA oracle headroom over SAH}
+  \nospguard{3}{G1: mean headroom at least 1 \%}{stop: FAIL ($-2.052$ \%)}
+  \nospnote{3}{not run: train, predict, eval, baselines}
+\end{nospseq}
+
 \subsection*{Results against the baselines}
 \Cref{tab:o05-4} lists the arms and their results.
 \begin{table}[H]\centering\small
@@ -50,8 +78,15 @@ Axis family (reference) & bunny, 6000 views & none & none & mean $+1.23$ \% \\\b
 \end{tabularx}
 \end{table}
 
+\Cref{fig:o05-c1} charts the recorded headroom over SAH.
+\begin{nospchart}[nosp base]{headroom over SAH, \% (right is better)}{PCA oracle mean,PCA oracle pooled,Axis family mean,PCA shells 0 to 4}{05 headroom over SAH. Red: PCA oracle; green: axis family (reference); the purple bar is the range over shells 0 to 4 (all negative). Gate G1 needs 1 \%.\label{fig:o05-c1}}
+  \addplot[nosp worse] coordinates {(-2.05,PCA oracle mean) (-3.06,PCA oracle pooled)};
+  \addplot[nosp better] coordinates {(1.23,Axis family mean)};
+  \nosprange{PCA shells 0 to 4}{-2.95}{-0.50}{nospPurple}
+\end{nospchart}
+
 \subsection*{Limits and disclaimer}
-The PCA axes are worse than SAH on average. Their headroom is negative on shells 0 to 4 (from $-2.95$ to $-0.50$ \%) and only positive on the farthest shell. The PCA oracle beats the axis oracle on 27 of 6000 views. The frame is stable (0.175), so instability is not the cause.
+The PCA axes are worse than SAH on average and only positive on the farthest shell. The PCA oracle beats the axis oracle on 27 of 6000 views. The frame is stable (0.175), so instability is not the cause.
 
 \subsection*{Cost}
 Run time: \notrecorded. Training time: none.

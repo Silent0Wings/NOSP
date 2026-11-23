@@ -2,32 +2,39 @@
 
 \subsection*{Mechanism}
 A 108-row table is built ahead of time from fitted labels. Each row holds, per part, the finest level that any label pose asks for. A part that any training pose sees is never dropped. At run time a CPU lookup picks the row and the GPU draws its levels.
-\Cref{fig:o159-1} shows the run-time path.
+
+\subsection*{Architecture}
+\Cref{fig:o159-arch} shows which part runs where: the table is built once from fitted labels; the CPU reads one row per frame and the GPU draws its levels.
 \begin{figure}[H]\centering
-\begin{tikzpicture}[node distance=4mm and 5mm]
-  \node[nosp/data, text width=2.9cm] (m0) {camera pose};
-  \node[nosp/cpu, text width=2.9cm, right=of m0] (m1) {row lookup (36 directions by 3 distance bands)};
-  \node[nosp/cpu, text width=2.9cm, right=of m1] (m2) {level per part: full, half, a fifth, dropped};
-  \node[nosp/gpu, text width=2.9cm, right=of m2] (m3) {indirect draws of the row levels};
-  \draw[nosp/arrow] (m0) -- (m1);
-  \draw[nosp/arrow] (m1) -- (m2);
-  \draw[nosp/arrow] (m2) -- (m3);
+\begin{tikzpicture}[node distance=6mm and 7mm]
+  \node[nosp/data, text width=1.9cm] (cam) {camera pose};
+  \node[nosp/cpu, text width=2.2cm, right=of cam] (lk) {row lookup: 36 directions x 3 distance bands};
+  \node[nosp/cpu, text width=2.4cm, right=of lk] (lv) {level per part: full, half, a fifth, dropped};
+  \node[nosp/gpu, text width=2.8cm, right=of lv] (dr) {indirect draws of the row's levels (a GPU pass of 3.3 us picks them)};
+  \node[nosp/model, text width=2.8cm, above=7mm of lk] (tb) {table of 108 rows, built once from idea \idearef{154}'s fitted labels};
+  \draw[nosp/arrow] (cam) -- (lk); \draw[nosp/arrow] (lk) -- (lv); \draw[nosp/arrow] (lv) -- (dr); \draw[nosp/arrow] (tb) -- (lk);
+  \begin{scope}[on background layer]
+    \node[draw=nospCpu, dashed, rounded corners, fit=(lk)(lv), inner sep=6pt, label={[font=\scriptsize, text=nospCpu]south:CPU, per frame}] {};
+    \node[draw=nospGpu, dashed, rounded corners, fit=(dr), inner sep=6pt, label={[font=\scriptsize, text=nospGpu]south:GPU}] {};
+  \end{scope}
 \end{tikzpicture}
-\caption{\texttt{159\_part\_lod\_table} at run time (steps, not a measured timeline).}\label{fig:o159-1}
+\caption{159 architecture: no network; a part that any training pose sees is never dropped from a row.}\label{fig:o159-arch}
 \end{figure}
 
 \subsection*{Visual}
-\Cref{fig:o159-2} contrasts the fixed rule with the learned rule.
-\begin{figure}[H]\centering
-\begin{tikzpicture}[node distance=4mm and 5mm]
-  \node[nosp/data, text width=2.9cm] (s0) {camera pose};
-  \node[nosp/cpu, text width=2.9cm, right=of s0] (s1) {cell in a table};
-  \node[nosp/gpu, text width=2.9cm, right=of s1] (s2) {stored value used};
-  \draw[nosp/arrow] (s0) -- (s1);
-  \draw[nosp/arrow] (s1) -- (s2);
-\end{tikzpicture}
-\caption{Schematic: how \texttt{159\_part\_lod\_table} picks its answer. No picture of this idea exists in the repository.}\label{fig:o159-2}
-\end{figure}
+\Cref{fig:o159-sbs} compares the whole mesh with one table row.
+\nospsidebyside{the whole mesh}{%
+  \foreach \i in {0,...,5} \fill[nospData!70] ({-2.2+\i*0.75},-0.5) rectangle ++(0.65,1.0);
+  \node[font=\scriptsize, text width=4.6cm, align=center] at (0,-1.1) {every part at the full level};}{%
+  one row of the table}{%
+  \fill[nospData!70] (-2.2,-0.5) rectangle ++(0.65,1.0);
+  \fill[nospData!40] (-1.45,-0.5) rectangle ++(0.65,0.55);
+  \fill[nospData!25] (-0.7,-0.5) rectangle ++(0.65,0.2);
+  \draw[nospSkip, dashed, thick] (0.05,-0.5) rectangle ++(0.65,1.0);
+  \fill[nospData!70] (0.8,-0.5) rectangle ++(0.65,1.0);
+  \fill[nospData!40] (1.55,-0.5) rectangle ++(0.65,0.55);
+  \node[font=\scriptsize, text width=4.6cm, align=center] at (0,-1.1) {each part gets full, half, a fifth, or dropped (magenta)};}%
+  {Illustration, not a measured view: six parts of one mesh and the level a row gives each. Bar height stands for the level; a part that any training pose sees is never dropped.\label{fig:o159-sbs}}
 
 \subsection*{Model}
 No network. The table of 108 rows is filled from the fitted labels of idea \idearef{154}.
@@ -48,6 +55,23 @@ No network. The table of 108 rows is filled from the fitted labels of idea \idea
 \end{figure}
 Gate as declared (my decisions, items 138 and 159): frame time below the distance rule at every mesh size, worst of 3 seeds, CI upper below 1, and no more than 10 \% of views under the 40 dB floor.
 
+\subsection*{Guards of a run}
+\Cref{fig:o159-seq} shows a full run in order, and every point where a guard can stop it before the gate is read.
+\begin{nospseq}{run\_all.bat,integrity,run\_flow.py,tool (C++),GPU,gate}{159 full run: the stages of its flow and the guards that can stop it (red). Stages from its run\_flow.py; guards from the playground rules.\label{fig:o159-seq}}
+  \nospmsg{1}{2}{static check first}
+  \nospguard{2}{no fake data, launcher, gate spec}{BROKEN: ERROR verdict}
+  \nospmsg{1}{3}{full run (measured)}
+  \nospguard{3}{pins: inputs match their hashes}{stop}
+  \nospmsg{3}{4}{tool at its pin, \texttt{-{}-self-check} and \texttt{-{}-gpu-check}}
+  \nospguard{4}{self-check, gpu-check}{ERROR}
+  \nospnote{3}{poses, estimate, labels, table: 108 rows, never-drop rule, no held-out view used}
+  \nospmsg{3}{4}{best case: margin labels drawn on the cap views}
+  \nospguard{3}{best case: at most 10 \% of views under 40 dB}{FAIL, stop (25.5 / 55.1 / 46.6 \%)}
+  \nospnote{3}{not reached: draw (hardware preflight, A/A control), score}
+  \nospmsg{3}{6}{summary: decision}
+  \nospnote{1}{FAIL (2026-11-19): stopped after 82 min by its own guard}
+\end{nospseq}
+
 \subsection*{Results against the baselines}
 \Cref{tab:o159-4} lists the results against the baselines.
 \begin{table}[H]\centering\small
@@ -62,6 +86,18 @@ Indicative frame times, T100k\_1 (microseconds) & 1 mesh & none & none & whole m
 \bottomrule
 \end{tabularx}
 \end{table}
+\Cref{fig:o159-c1,fig:o159-c2,fig:o159-c3} chart the table's three groups of numbers.
+\begin{nospchart}[nosp ratio, xmin=0.6, xmax=1.0, xtick={0.7,0.8,0.9,1.0}, height=3.4cm]{frame time ratio to the distance rule (left of 1 is faster)}{T100k,T250k,T500k}{159, best-case labels against the distance rule, from the table. Green: below 1.\label{fig:o159-c1}}
+  \nospratio{T100k}{0.7267}{nospWin}
+  \nospratio{T250k}{0.7848}{nospWin}
+  \nospratio{T500k}{0.8668}{nospWin}
+\end{nospchart}
+\begin{nospchart}[nosp base=3.2cm, point meta=x, extra x ticks={10}, extra x tick labels={limit 10}, extra x tick style={grid style={black, dashed}, tick label style={font=\scriptsize\itshape, yshift=-11pt}}]{share of best-case views under 40 dB, in \%}{T100k,T250k,T500k}{159, the share of best-case views under 40 dB, from the table. Red: far above the limit of 10 \%.\label{fig:o159-c2}}
+  \addplot[nosp worse] coordinates {(25.5,T100k) (55.1,T250k) (46.6,T500k)};
+\end{nospchart}
+\begin{nospchart}[nosp base=3.2cm, point meta=x]{microseconds, T100k\_1 (indicative, not a verdict)}{Whole mesh,Distance rule,Table}{159, indicative frame times on one mesh, from the table. Cyan: neutral readings, not gated.\label{fig:o159-c3}}
+  \addplot[nosp neutral] coordinates {(21.6,Whole mesh) (31.1,Distance rule) (22.9,Table)};
+\end{nospchart}
 
 \subsection*{Limits and disclaimer}
 \begin{itemize}[nosep]

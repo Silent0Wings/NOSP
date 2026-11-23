@@ -4,16 +4,28 @@
 A bounding volume hierarchy (BVH) is a tree of boxes around the triangles; a ray walks the tree and tests only the boxes it hits. The default SAH tree \citep{goldsmith1987automatic,macdonald1990heuristics} is binary. tinybvh's BVH8\_CPU is 8-wide: each node holds eight children, so a ray meets fewer nodes. The idea times the two traversals on the same views and rays, each from its own tree object.
 \Cref{fig:o86-1} sketches the setup.
 \begin{figure}[H]\centering
-\begin{tikzpicture}[node distance=6mm and 9mm]
-  \node[nosp/data] (rays) {64 x 64 rays per view};
-  \node[nosp/cpu, right=of rays] (sah) {binary SAH tree (default)};
-  \node[nosp/cpu, below=of sah] (wide) {8-wide tinybvh tree};
-  \node[nosp/pass, right=of sah] (t) {traversal time, one thread};
+\begin{tikzpicture}[node distance=7mm and 9mm]
+  \node[nosp/data, text width=2.4cm] (rays) {64 x 64 rays per view, 216 cap views};
+  \node[nosp/cpu, text width=2.6cm, right=of rays] (sah) {binary SAH tree (default), own tree object};
+  \node[nosp/cpu, text width=2.6cm, below=of sah] (wide) {8-wide BVH8\_CPU (tinybvh), own tree object};
+  \node[nosp/box, text width=2.4cm, right=of sah, yshift=-8mm] (t) {pooled median traversal time, one thread, AVX2};
   \draw[nosp/arrow] (rays) -- (sah); \draw[nosp/arrow] (rays) -- (wide);
   \draw[nosp/arrow] (sah) -- (t); \draw[nosp/arrow] (wide) -- (t);
+  \begin{scope}[on background layer]\node[draw=nospCpu, dashed, rounded corners, fit=(rays)(sah)(wide)(t), inner sep=6pt, label={[font=\scriptsize, text=nospCpu]north east:CPU, timed (C++ tool), trees built once per mesh}] {};\end{scope}
 \end{tikzpicture}
-\caption{Schematic: idea \idearef{86} times two trees on the same rays.}\label{fig:o86-1}
+\caption{Architecture: idea \idearef{86} times two trees on the same rays, each traced from its own tree object. Nothing runs on the GPU and no network is involved.}\label{fig:o86-1}
 \end{figure}
+\nospsidebyside{binary tree (default SAH)}{%
+  \node[draw, circle, fill=nospData!30, inner sep=2pt] (r) at (0,1.6) {};
+  \foreach \x/\p in {-1.2/a,1.2/b} {\node[draw, circle, fill=nospData!30, inner sep=2pt] (\p) at (\x,0.4) {}; \draw (r) -- (\p);}
+  \foreach \x/\p/\q in {-1.8/c/a,-0.6/d/a,0.6/e/b,1.8/f/b} {\node[draw, circle, fill=nospData!30, inner sep=2pt] (\p) at (\x,-0.8) {}; \draw (\q) -- (\p);}
+  \node[font=\scriptsize, text width=4.6cm, align=center] at (0,-1.7) {every node has 2 children; a ray meets more nodes};}{%
+  8-wide tree (BVH8\_CPU)}{%
+  \node[draw, circle, fill=nospCpu!30, inner sep=2pt] (r) at (0,1.6) {};
+  \foreach \i in {0,...,7} {\node[draw, circle, fill=nospCpu!30, inner sep=2pt] (k\i) at (-2.1+\i*0.6,0.2) {}; \draw (r) -- (k\i);}
+  \node[font=\scriptsize, text width=4.6cm, align=center] at (0,-1.7) {every node holds eight children; a ray meets fewer nodes};}%
+  {One node and its children in each layout, as an example. Illustration, not a measured view.\label{fig:o86-sbs}}
+\Cref{fig:o86-sbs} compares the two layouts.
 
 \subsection*{Visual}
 No picture of this idea exists in \texttt{doc/repport/diagrams/}. The schematic above is the only figure.
@@ -35,6 +47,24 @@ No model. No network, no lookup and no training. The tree is built once per mesh
 \end{figure}
 Gate, as recorded in \texttt{verdict.json}: for every one of the nine meshes, the pooled median traversal time of BVH8\_CPU over the default SAH tree is below 1 with the upper end of its 95 \% CI below 1; the A/A control of two separate copies of the SAH tree must have a half-width of at most 0.5 \% and a ratio within 0.25 \% of 1 on every mesh.
 
+\subsection*{Guards of a run}
+\Cref{fig:o86-seq} shows the run in order and every point where a guard can stop it.
+\begin{nospseq}{run\_all.bat,integrity,run\_flow.py,tool (C++),gate}{86 full run: stages of its flow and its guards (red). Stages from its run\_flow.py; guards from the playground rules.\label{fig:o86-seq}}
+  \nospmsg{1}{2}{static check first}
+  \nospguard{2}{no fake data, launcher, gate spec}{BROKEN: ERROR verdict}
+  \nospmsg{1}{3}{full run (measured)}
+  \nospguard{3}{pins: inputs match their hashes}{stop}
+  \nospmsg{3}{4}{build at its pin, \texttt{-{}-self-check}}
+  \nospguard{4}{self-check}{ERROR}
+  \nospguard{3}{hardware preflight: RTX 3080, quiet}{INCOMPLETE}
+  \nospmsg{3}{4}{time: each arm from its own tree, never back to back}
+  \nospreply{4}{3}{rows (header and correctness checked)}
+  \nospguard{3}{differing rays at most 1 in 10,000 per arm and mesh}{stop}
+  \nospguard{3}{A/A half-width $\leq$ 0.5 \%, ratio within 0.25 \% of 1}{INCOMPLETE}
+  \nospmsg{3}{5}{per mesh: BVH8 / SAH and CI upper}
+  \nospnote{5}{PASS 9/9 (not graduated)}
+\end{nospseq}
+
 \subsection*{Results against the baselines}
 \Cref{tab:o86-3} lists the arms and their results.
 \begin{table}[H]\centering\small
@@ -52,6 +82,19 @@ dragon\_res4 & 0.307 (0.309) & 69 \% & 0.119 \% & pass \\
 dragon\_res3 & 0.316 (0.319) & 68 \% & 0.265 \% & pass \\
 \bottomrule\end{tabular}
 \end{table}
+
+\Cref{fig:o86-c1} charts the time ratios.
+\begin{nospchart}[nosp ratio, height=7.5cm]{BVH8 time / SAH time, pooled median (below 1 is faster)}{crytek sponza,elongated diagonal,high depth complexity,ellipsoid cluster,curved torus,suzane lvl 1,bunny,dragon res4,dragon res3}{86 BVH8 against the default SAH tree (dashed line) on nine meshes. All bars are below 1.\label{fig:o86-c1}}
+  \nospratio{crytek sponza}{0.232}{nospWin}
+  \nospratio{elongated diagonal}{0.398}{nospWin}
+  \nospratio{high depth complexity}{0.372}{nospWin}
+  \nospratio{ellipsoid cluster}{0.348}{nospWin}
+  \nospratio{curved torus}{0.342}{nospWin}
+  \nospratio{suzane lvl 1}{0.301}{nospWin}
+  \nospratio{bunny}{0.296}{nospWin}
+  \nospratio{dragon res4}{0.307}{nospWin}
+  \nospratio{dragon res3}{0.316}{nospWin}
+\end{nospchart}
 
 \subsection*{Limits and disclaimer}
 \begin{itemize}[nosep]

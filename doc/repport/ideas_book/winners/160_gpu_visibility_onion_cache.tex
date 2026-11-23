@@ -36,7 +36,7 @@
 \end{winnercard}
 
 \subsection*{Mechanism}
-This is the second variant of idea \idearef{149} judged on its own. The host checks whether the camera is still inside the stored zone (2 degrees). Inside the zone the last visible list is drawn again with no new work. When the camera leaves the zone, the GPU compute shader runs the network, stores a new list and draws it. The host's zone test and decision are inside the timed frame.
+This is the second variant of idea \idearef{149} judged on its own. The host checks whether the camera is still inside the stored zone (2 degrees). Inside the zone the stored list is drawn again; when the camera leaves it, the network runs on the GPU and stores a new list. The host's zone test and decision are inside the timed frame.
 \Cref{fig:w160-1} shows how it runs.
 \begin{figure}[H]\centering
 \begin{tikzpicture}[node distance=5mm and 6mm]
@@ -52,6 +52,44 @@ This is the second variant of idea \idearef{149} judged on its own. The host che
   \draw[nosp/arrow] (net.east) -- ++(1.2,0) |- (draw.south);
 \end{tikzpicture}
 \caption{160 at run time. The network runs only when the camera leaves the zone.}\label{fig:w160-1}
+\end{figure}
+
+\subsection*{Architecture}
+\Cref{fig:w160-arch} shows which part runs where and what passes between them: the host only tests the zone; the stored list and the network stay on the GPU.
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=6mm and 8mm]
+  \node[nosp/data, text width=1.8cm] (cam) {camera pose};
+  \node[nosp/cpu, text width=2.3cm, right=of cam] (z) {host: inside the 2-degree zone?};
+  \node[nosp/gpu, text width=2.5cm, right=of z] (sh) {compute shader: the network, on zone exit only};
+  \node[nosp/gpu, text width=2.0cm, right=of sh] (dr) {indirect draw};
+  \node[nosp/gpu, text width=2.5cm, below=of sh] (ls) {stored visible list};
+  \node[nosp/model, text width=2.4cm, above=of sh] (net) {network weights (idea \idearef{149}, FP32)};
+  \draw[nosp/arrow] (cam) -- node[above, font=\scriptsize] {pose} (z);
+  \draw[nosp/arrow] (z) -- node[above, font=\scriptsize] {left} (sh);
+  \draw[nosp/arrow] (sh) -- node[right, font=\scriptsize] {new list} (ls);
+  \draw[nosp/arrow] (z.south) |- node[below right, font=\scriptsize] {inside: reuse} (ls.west);
+  \draw[nosp/arrow] (ls.east) -| (dr.south);
+  \draw[nosp/arrow] (net) -- (sh);
+  \begin{scope}[on background layer]
+    \node[draw=nospCpu, dashed, rounded corners, fit=(z), inner sep=6pt,
+      label={[font=\scriptsize, text=nospCpu]north:CPU, every frame (timed)}] {};
+    \node[draw=nospGpu, dashed, rounded corners, fit=(sh)(dr)(ls)(net), inner sep=6pt,
+      label={[font=\scriptsize, text=nospGpu]south east:GPU}] {};
+  \end{scope}
+\end{tikzpicture}
+\caption{160 architecture: the host zone test picks between reusing the stored list and running the network.}\label{fig:w160-arch}
+\end{figure}
+
+\Cref{fig:w160-state} shows the two states of the zone cache.
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=34mm]
+  \node[nosp/state start, text width=3.2cm] (i) {inside the zone: stored list drawn};
+  \node[nosp/state, right=of i, text width=3.2cm] (n) {network runs, new list stored};
+  \draw[nosp/trans] (i) to[bend left=18] node[above] {camera leaves the zone} (n);
+  \draw[nosp/trans] (n) to[bend left=18] node[below] {new list, new zone} (i);
+  \draw[nosp/trans] (i) to[out=120, in=60, looseness=7] node[above] {camera stays inside: reuse} (i);
+\end{tikzpicture}
+\caption{160 states of the zone cache. The cache hit rate was about 90 \%.}\label{fig:w160-state}
 \end{figure}
 
 \subsection*{Visual}
@@ -99,6 +137,26 @@ The network is the one of idea \idearef{149}, with the same settings (card below
 \caption{160 gate. Host zone test and decision are counted inside the frame. Holes are reported, not gated.}\label{fig:w160-4}
 \end{figure}
 Gate, as declared on 2026-11-18: per size tier, V2's whole frame time (GPU timer plus host work) must be below the three live culls and below the whole mesh, with the CI upper end below 1 against each, worst of 3 seeds. A reported variant faster than V2 is named as a not-clean pass.
+
+\subsection*{Guards of a run}
+\Cref{fig:w160-seq} shows a full run in order, and every point where a guard can stop it before the gate is read.
+\begin{nospseq}{run\_all.bat,run\_flow.py,trainer (GPU),tool (C++),gate}{160 full run: the stages of its flow and the guards that can stop it (red). Stages from its run\_flow.py; guards from the playground rules.\label{fig:w160-seq}}
+  \nospguard{1}{static integrity check first}{BROKEN: ERROR verdict}
+  \nospmsg{1}{2}{full run (measured)}
+  \nospguard{2}{hardware preflight: RTX 3080, quiet}{INCOMPLETE}
+  \nospguard{2}{pins: inputs match their hashes}{stop}
+  \nospmsg{2}{4}{idea 149's tool at its pin, \texttt{-{}-self-check}}
+  \nospguard{4}{self-check}{ERROR}
+  \nospmsg{2}{3}{labels, train, export (FP32 weights)}
+  \nospguard{3}{training on the CPU}{BLOCKED}
+  \nospguard{2}{shader logits match torch; network hides something}{BLOCKED}
+  \nospmsg{2}{4}{timing: whole mesh, live culls twice, V1 to V4}
+  \nospreply{4}{2}{rows (GPU timer queries)}
+  \nospguard{2}{A/A within 0.25 \% of 1}{INCOMPLETE}
+  \nospmsg{2}{5}{per tier: V2 against both baselines}
+  \nospnote{5}{PASS 3/3 (2026-11-18)}
+\end{nospseq}
+
 
 \subsection*{Results against the baselines}
 \Cref{fig:w160-c1} plots one result.

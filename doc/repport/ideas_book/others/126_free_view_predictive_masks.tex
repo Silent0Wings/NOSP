@@ -2,31 +2,42 @@
 
 \subsection*{Mechanism}
 A network trained on free-view poses predicts the cell mask. Sixty-four view buckets keep precomputed range lists on the GPU, so a bucket can always be drawn at once. Camera velocity predicts the pose a few frames ahead, and a worker uploads the exact mask in time.
-\Cref{fig:o126-1} shows the run-time path.
+
+\subsection*{Architecture}
+\Cref{fig:o126-arch} shows which part runs where: the buckets and the network are built once; the CPU predicts the pose ahead and uploads the exact mask, and the GPU runs the network and draws.
 \begin{figure}[H]\centering
-\begin{tikzpicture}[node distance=4mm and 5mm]
-  \node[nosp/data, text width=2.5cm] (n0) {camera pose and velocity};
-  \node[nosp/gpu, text width=2.5cm, right=of n0] (n1) {network mask (GPU)};
-  \node[nosp/data, text width=2.5cm, right=of n1] (n2) {bucket fallback, drawn at once};
-  \node[nosp/gpu, text width=2.5cm, right=of n2] (n3) {predicted mask upload (GPU)};
-  \node[nosp/pass, text width=2.5cm, right=of n3] (n4) {frame};
-  \draw[nosp/arrow] (n0) -- (n1);
-  \draw[nosp/arrow] (n1) -- (n2);
-  \draw[nosp/arrow] (n2) -- (n3);
-  \draw[nosp/arrow] (n3) -- (n4);
+\begin{tikzpicture}[node distance=6mm and 7mm]
+  \node[nosp/data, text width=1.9cm] (cam) {camera pose and velocity};
+  \node[nosp/cpu, text width=2.0cm, right=of cam] (pr) {pose a few frames ahead};
+  \node[nosp/gpu, text width=2.1cm, right=of pr] (nn) {network mask (compute shader)};
+  \node[nosp/cpu, text width=2.1cm, right=of nn] (up) {worker uploads the exact mask};
+  \node[nosp/gpu, text width=2.2cm, right=of up] (dr) {draw: bucket at once, exact mask when uploaded};
+  \node[nosp/model, text width=2.6cm, above=7mm of up] (bk) {64 view buckets, range lists kept on the GPU};
+  \draw[nosp/arrow] (cam) -- (pr); \draw[nosp/arrow] (pr) -- (nn); \draw[nosp/arrow] (nn) -- node[above, font=\scriptsize] {mask} (up); \draw[nosp/arrow] (up) -- (dr);
+  \draw[nosp/arrow] (bk) -| node[near start, above, font=\scriptsize] {fallback} (dr);
+  \begin{scope}[on background layer]
+    \node[draw=nospGpu, dashed, rounded corners, fit=(nn), inner sep=6pt, label={[font=\scriptsize, text=nospGpu]south:GPU}] {};
+    \node[draw=nospGpu, dashed, rounded corners, fit=(dr), inner sep=6pt, label={[font=\scriptsize, text=nospGpu]south:GPU}] {};
+    \node[draw=nospCpu, dashed, rounded corners, fit=(pr), inner sep=6pt, label={[font=\scriptsize, text=nospCpu]south:CPU}] {};
+    \node[draw=nospCpu, dashed, rounded corners, fit=(up), inner sep=6pt, label={[font=\scriptsize, text=nospCpu]south:CPU}] {};
+  \end{scope}
 \end{tikzpicture}
-\caption{Schematic: 126\_free\_view\_predictive\_masks at run time.}\label{fig:o126-1}
+\caption{126 architecture: the 64 buckets are built once and can always be drawn at once; the exact mask is predicted and uploaded in time.}\label{fig:o126-arch}
 \end{figure}
 
 \subsection*{Visual}
 No picture of this idea exists in \texttt{doc/repport/diagrams/} or in \texttt{.ignore/benchmark\_results/}, so the sketch below is a schematic.
-\Cref{fig:o126-2} contrasts the fixed rule with the learned rule.
+\Cref{fig:o126-st} shows the state of the mask a frame draws.
 \begin{figure}[H]\centering
-\begin{tikzpicture}[node distance=3mm]
-  \node[nosp/box, text width=10cm] (b) {Fixed rule: one mask per camera that looks at the rig centre};
-  \node[nosp/model, text width=10cm, below=of b] (a) {Learned rule: free-view masks with predicted poses};
+\begin{tikzpicture}[node distance=36mm]
+  \node[nosp/state start, text width=2.4cm] (b) {bucket drawn at once};
+  \node[nosp/state, text width=2.4cm, right=of b] (pd) {upload pending};
+  \node[nosp/state end, text width=2.4cm, right=of pd] (ex) {exact mask drawn};
+  \draw[nosp/trans] (b) to node {pose ahead predicted} (pd);
+  \draw[nosp/trans] (pd) to node {upload done in time} (ex);
+  \draw[nosp/trans] (pd) to[bend left=40] node[below] {not done yet: bucket stays} (b);
 \end{tikzpicture}
-\caption{Schematic: the fixed rule against the learned rule for this idea.}\label{fig:o126-2}
+\caption{126, the mask a frame draws: a bucket is always drawable; the exact mask replaces it once its upload is done.}\label{fig:o126-st}
 \end{figure}
 
 \subsection*{Model}
@@ -64,6 +75,30 @@ Gate, as recorded: frame cost against back-face culling with the baseline's own 
 \end{tikzpicture}
 \caption{Schematic: arms, runs, criterion and outcome of the gate of 126\_free\_view\_predictive\_masks.}\label{fig:o126-4}
 \end{figure}
+
+\subsection*{Guards of a run}
+\Cref{fig:o126-seq} shows a full run in order, and every point where a guard can stop it before the gate is read.
+\begin{nospseq}{run\_all.bat,integrity,run\_flow.py,tool (C++),GPU,gate}{126 full run: the stages of its flow and the guards that can stop it (red). Stages from its run\_flow.py; guards from the playground rules.\label{fig:o126-seq}}
+  \nospmsg{1}{2}{static check first}
+  \nospguard{2}{no fake data, launcher, gate spec}{BROKEN: ERROR verdict}
+  \nospmsg{1}{3}{full run (measured)}
+  \nospguard{3}{pins: inputs match their hashes}{stop}
+  \nospmsg{3}{4}{tool at its pin, \texttt{-{}-self-check}}
+  \nospguard{4}{self-check}{ERROR}
+  \nospnote{3}{tree, poses, labels, buckets: 64 view buckets, masks, range lists}
+  \nospmsg{3}{5}{train: MLP on the GPU, tau on the calibration poses}
+  \nospguard{3}{network must decide on the calibration poses}{BLOCKED}
+  \nospmsg{3}{5}{netcheck: GPU network against ONNX and torch}
+  \nospguard{3}{estimate: probe scaled to this run}{INCOMPLETE if over 6 h}
+  \nospguard{3}{hardware preflight: RTX 3080, quiet}{INCOMPLETE}
+  \nospmsg{3}{4}{timing: every arm interleaved, 512 draws per query}
+  \nospmsg{4}{5}{draws, network on the GPU}
+  \nospreply{5}{4}{GPU timer queries}
+  \nospreply{4}{3}{rows (checked)}
+  \nospguard{3}{pooled A/A control, half-width limit 1 \%}{INCOMPLETE}
+  \nospmsg{3}{6}{per tier: worst-seed predictive gate, joint CI}
+  \nospnote{1}{AT REST, not run (item 125): estimate 6.7 h against the 6 h budget}
+\end{nospseq}
 
 \subsection*{Results against the baselines}
 \Cref{tab:o126-5} lists the results against the baselines.

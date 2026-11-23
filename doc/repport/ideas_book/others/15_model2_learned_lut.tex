@@ -14,6 +14,24 @@ For a fixed set of camera poses (one trajectory), a small network memorizes the 
 \caption{15 at run time.}\label{fig:o15-1}
 \end{figure}
 
+\Cref{fig:o15-arch} shows which part runs where.
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=9mm and 7mm]
+  \node[nosp/data, text width=2.4cm] (traj) {trajectory views (azimuth-sorted)};
+  \node[nosp/model, text width=2.6cm, right=of traj] (net) {memorizing network (ONNX, 0.0048 MB)};
+  \node[nosp/data, text width=2.0cm, below=of traj] (pose) {camera pose on the trajectory};
+  \node[nosp/cpu, text width=2.4cm, right=of pose] (inf) {one network call per view (CPU)};
+  \node[nosp/cpu, text width=2.2cm, right=of inf] (sah) {axis and offset, then build};
+  \node[nosp/box, text width=1.6cm, right=of sah] (cost) {traced cost};
+  \draw[nosp/arrow] (traj) -- (net);
+  \draw[nosp/arrow] (net) -- node[right, font=\scriptsize] {weights} (inf);
+  \draw[nosp/arrow] (pose) -- (inf); \draw[nosp/arrow] (inf) -- (sah); \draw[nosp/arrow] (sah) -- (cost);
+  \begin{scope}[on background layer]\node[draw=nospCpu, dashed, rounded corners, fit=(inf)(sah)(pose), inner sep=6pt, label={[font=\scriptsize, text=nospCpu]north east:CPU, per view}] {};\end{scope}
+  \begin{scope}[on background layer]\node[draw=nospModel, dashed, rounded corners, fit=(traj)(net), inner sep=6pt, label={[font=\scriptsize, text=nospModel]north east:Python, offline}] {};\end{scope}
+\end{tikzpicture}
+\caption{15 architecture: the network is trained offline to memorize one trajectory; at run time one network call per view gives the axis and offset.}\label{fig:o15-arch}
+\end{figure}
+
 \subsection*{Visual}
 \Cref{fig:o15-2} shows the picture from the repository.
 \begin{figure}[H]\centering
@@ -50,6 +68,19 @@ Five criteria (axis accuracy, offset error, file size, latency, and an off-traje
 \end{figure}
 Gate, as recorded: axis accuracy above 99.5 \%, offset MAE below 0.005, ONNX below 2 MB, latency below 0.02 ms, and a passing off-trajectory probe. Result: 4 of 5 clear; the probe did not pass.
 
+\subsection*{Guards of a run}
+\Cref{fig:o15-seq} shows the run in order and which criterion failed.
+\begin{nospseq}{run\_all.bat,integrity,run\_flow.py,trainer,gate}{15 full run: stages of its flow and the guards (red). Stages from its run\_flow.py; guards from the playground rules.\label{fig:o15-seq}}
+  \nospmsg{1}{2}{static check first}
+  \nospguard{2}{no fake data, launcher, gate spec}{BROKEN: ERROR verdict}
+  \nospmsg{1}{3}{full run}
+  \nospmsg{3}{4}{train\_lut: memorize the trajectory views}
+  \nospreply{4}{3}{stops at accuracy and MAE reached (98 epochs)}
+  \nospguard{3}{probe: off-trajectory, measured costs}{criterion not passed}
+  \nospmsg{3}{5}{budget: size, latency; then the 5 criteria}
+  \nospnote{5}{FAIL: 4 of 5 clear (2026-11-05)}
+\end{nospseq}
+
 \subsection*{Results against the baselines}
 \Cref{tab:o15-5} lists the arms and their results.
 \begin{table}[H]\centering\small
@@ -62,8 +93,15 @@ Off-trajectory probe & same & none & none & not passed (probe anchor efficiency 
 \end{tabularx}
 \end{table}
 
+\Cref{fig:o15-c1} charts the latency runs against the limit.
+\begin{nospchart}[nosp base, scaled x ticks=false]{latency per view, ms (limit: below 0.02)}{Best of 5 runs,Mean of 5 runs,Limit}{15 latency. The gate keeps the best run; the mean is above the limit (cyan: the limit).\label{fig:o15-c1}}
+  \addplot[nosp better] coordinates {(0.0152,Best of 5 runs)};
+  \addplot[nosp worse] coordinates {(0.0205,Mean of 5 runs)};
+  \addplot[nosp neutral] coordinates {(0.02,Limit)};
+\end{nospchart}
+
 \subsection*{Limits and disclaimer}
-The verdict covers the azimuth-sorted input only. It says nothing about a real camera path (my decision, 2026-11-05). The latency criterion keeps the best of 5 runs; I note that the mean of the 5 runs is above the limit. An earlier PASS was withdrawn on 2026-10-10 as fake data (the probe was not measured). I kept the FAIL verdict with the caveat in the README.
+The verdict covers the azimuth-sorted input only. It says nothing about a real camera path (my decision, 2026-11-05). The latency criterion keeps the best of 5 runs (\Cref{fig:o15-c1}). An earlier PASS was withdrawn on 2026-10-10 as fake data (the probe was not measured). I kept the FAIL verdict with the caveat in the README.
 
 \subsection*{Cost}
 Run time: \notrecorded. Training: 98 epochs (verdict file); time \notrecorded.

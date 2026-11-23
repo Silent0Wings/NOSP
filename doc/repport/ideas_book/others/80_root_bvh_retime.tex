@@ -2,16 +2,24 @@
 
 \subsection*{Mechanism}
 Idea \idearef{75} builds 153 trees, each joining two bvh-index halves at one axis plane. For each camera view a k-nearest-neighbour lookup (idea \idearef{76}) picks one tree; a rejected pick falls back to plain bvh-index. This idea times that pick against the default SAH\citep{goldsmith1987automatic,macdonald1990heuristics} tree and plain bvh-index, each traced from its own copy, so no arm reuses the cache of another.
-\Cref{fig:o80-1} shows the steps at run time.
+\Cref{fig:o80-1} shows which part runs where and what passes between them.
 \begin{figure}[H]\centering
-\begin{tikzpicture}[node distance=6mm and 9mm]
-  \node[nosp/data, text width=2.9cm] (view) {camera view};
-  \node[nosp/cpu, text width=2.9cm, right=of view] (knn) {k-NN lookup (idea \idearef{76})};
-  \node[nosp/model, text width=2.9cm, right=of knn] (tree) {one of 153 joined trees};
-  \node[nosp/cpu, text width=2.9cm, right=of tree] (trace) {traverse 64 x 64 rays};
-  \draw[nosp/arrow] (view) -- (knn); \draw[nosp/arrow] (knn) -- (tree); \draw[nosp/arrow] (tree) -- (trace);
+\begin{tikzpicture}[node distance=8mm and 15mm]
+  \node[nosp/data, text width=2.1cm] (view) {camera view};
+  \node[nosp/cpu, text width=3.0cm, right=of view] (knn) {k-NN lookup (idea \idearef{76}); a rejected pick uses plain bvh-index};
+  \node[nosp/cpu, text width=3.0cm, right=of knn] (trace) {traverse 64 x 64 rays on the pick's own copy};
+  \node[nosp/model, text width=3.0cm, above=of knn] (kfit) {k-NN fitted on training views, over the cost matrix};
+  \node[nosp/data, text width=3.0cm, above=of trace] (trees) {153 joined trees (idea \idearef{75}), one copy per arm};
+  \draw[nosp/arrow] (view) -- node[below, font=\scriptsize] {pose} (knn);
+  \draw[nosp/arrow] (kfit) -- node[right, font=\scriptsize] {fit} (knn);
+  \draw[nosp/arrow] (knn) -- node[below, font=\scriptsize, align=center] {tree\\choice} (trace);
+  \draw[nosp/arrow] (trees) -- node[right, font=\scriptsize] {tree} (trace);
+  \begin{scope}[on background layer]
+    \node[draw=nospCpu, dashed, rounded corners, fit=(view)(knn)(trace)(kfit)(trees), inner sep=6pt,
+      label={[font=\scriptsize, text=nospCpu, anchor=north east]south east:CPU, single thread}] {};
+  \end{scope}
 \end{tikzpicture}
-\caption{Idea 80 at run time: the pick is timed, the lookup is timed apart and never added to the traversal time.}\label{fig:o80-1}
+\caption{Idea 80 architecture: the pick is timed, the lookup is timed apart and never added to the traversal time.}\label{fig:o80-1}
 \end{figure}
 
 \subsection*{Visual}
@@ -34,10 +42,27 @@ No neural network. A k-nearest-neighbour lookup (idea \idearef{76}), tuned and f
 \end{figure}
 Gate, as recorded in \texttt{verdict.json}: for every mesh (bunny\citep{turk1994zippered}, dragon\_\allowbreak res4, dragon\_\allowbreak res3, crytek\_\allowbreak sponza\citep{mcguire2017archive}), the pooled median traversal time of the pick over the default SAH tree, and over plain bvh-index, is below 1 with the upper end of its 95 \% CI below 1; the A/A control must have a half-width of at most 0.5 \% and a ratio within 0.25 \% of 1.
 
+\subsection*{Guards of a run}
+\Cref{fig:o80-seq} shows the run in order and every guard that can stop it before the gate is read.
+\begin{nospseq}{run\_all.bat,integrity,run\_flow.py,tool (C++),gate}{80 full run: the stages of its flow and the guards that can stop it (red). Stages from its run\_flow.py; guards from the playground rules.\label{fig:o80-seq}}
+  \nospmsg{1}{2}{static check first}
+  \nospguard{2}{no fake data, launcher, gate spec}{BROKEN: ERROR verdict}
+  \nospmsg{1}{3}{full run}
+  \nospmsg{3}{4}{build at its pin, \texttt{-{}-self-check}}
+  \nospguard{4}{self-check}{ERROR}
+  \nospguard{3}{hardware preflight: quiet machine}{INCOMPLETE}
+  \nospnote{3}{picks: idea \idearef{75}'s, checked against its scores.json}
+  \nospmsg{3}{4}{time per mesh, cheapest first: cap views, counted parity}
+  \nospreply{4}{3}{traversal times (header checked)}
+  \nospguard{3}{A/A: half-width at most 0.5 \%, ratio within 0.25 \% of 1}{INCOMPLETE, recorded BLOCKED}
+  \nospmsg{3}{5}{per mesh: pick / SAH and pick / plain below 1, CI upper below 1}
+  \nospnote{3}{PASS 4/4 (2026-11-10), not graduated}
+\end{nospseq}
+
 \subsection*{Results against the baselines}
 \Cref{tab:o80-3} lists the arms and their results.
 \begin{table}[H]\centering\small
-\caption{Idea 80 against the default SAH tree and plain bvh-index. Below 1 is faster. The pick is 1.8 \% to 18 \% faster than SAH, and 0.5 \% to 3.4 \% faster than plain.}\label{tab:o80-3}
+\caption{Idea 80 against the default SAH tree and plain bvh-index. Below 1 is faster.}\label{tab:o80-3}
 \begin{tabularx}{\linewidth}{@{}l >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}X@{}}\toprule
 Mesh & Pick / SAH (CI upper) & Pick / plain (CI upper) & Pick cost per view & A/A half-width \\\midrule
 bunny & 0.982 (0.984) & 0.983 (0.987) & 0.091 ms & 0.124 \% \\
@@ -46,6 +71,21 @@ dragon\_res3 & 0.983 (0.985) & 0.995 (0.997) & 0.088 ms & 0.108 \% \\
 crytek\_sponza & 0.816 (0.820) & 0.966 (0.970) & 0.099 ms & 0.118 \% \\
 \bottomrule\end{tabularx}
 \end{table}
+\Cref{fig:o80-c1} charts the pick's time against each baseline, per mesh.
+\begin{nospchart}[nosp ratio, height=5.6cm]{pick traversal time as a ratio of the baseline (below 1 is faster)}{bunny vs SAH,bunny vs plain,dragon res4 vs SAH,dragon res4 vs plain,dragon res3 vs SAH,dragon res3 vs plain,sponza vs SAH,sponza vs plain}{80, the pick against the default SAH tree and plain bvh-index, on the held-out unseen directions. All are below 1.\label{fig:o80-c1}}
+  \nospratio{bunny vs SAH}{0.982}{nospWin}
+  \nospratio{bunny vs plain}{0.983}{nospWin}
+  \nospratio{dragon res4 vs SAH}{0.978}{nospWin}
+  \nospratio{dragon res4 vs plain}{0.987}{nospWin}
+  \nospratio{dragon res3 vs SAH}{0.983}{nospWin}
+  \nospratio{dragon res3 vs plain}{0.995}{nospWin}
+  \nospratio{sponza vs SAH}{0.816}{nospWin}
+  \nospratio{sponza vs plain}{0.966}{nospWin}
+\end{nospchart}
+\Cref{fig:o80-c2} charts the control's half-width against the limit.
+\begin{nospchart}[nosp base, height=3.6cm, xmin=0, xmax=0.6, point meta=x, nodes near coords={\pgfmathprintnumber[fixed,precision=4]{\pgfplotspointmeta}\,\%}, extra x ticks={0.5}, extra x tick labels={limit 0.5 \%}, extra x tick style={grid style={black, dashed}, tick label style={font=\scriptsize\itshape, yshift=-11pt}}]{A/A half-width (\%)}{bunny,dragon res4,dragon res3,crytek sponza}{80, the A/A control's half-width on each mesh. All are inside the 0.5 \% limit (dashed line).\label{fig:o80-c2}}
+  \addplot[nosp neutral] coordinates {(0.124,bunny) (0.067,dragon res4) (0.108,dragon res3) (0.118,crytek sponza)};
+\end{nospchart}
 
 \subsection*{Limits and disclaimer}
 \begin{itemize}[nosep]

@@ -2,20 +2,27 @@
 
 \subsection*{Mechanism}
 Poses and rays are generated once per mesh. Each partitioner in the panel builds its tree, and the counted cost of every view is recorded. The default SAH~\citep{goldsmith1987automatic,macdonald1990heuristics} tree is counted as a check: its cost must match the dataset's recorded cost. No ray is timed.
-\Cref{fig:o72-1} shows the run-time path.
+\Cref{fig:o72-1} shows what runs where, and what passes between the parts.
 \begin{figure}[H]\centering
-\begin{tikzpicture}[node distance=7mm and 8mm]
-  \node[nosp/data] (in) {mesh + poses\\+ rays};
-  \node[nosp/cpu, right=of in] (pan) {build each panel\\member};
-  \node[nosp/cpu, right=of pan] (cnt) {count cost per view\\(no timing)};
-  \node[nosp/gate, right=of cnt] (g) {SAH matches\\recorded?};
-  \node[nosp/pass, above right=5mm and 10mm of g] (ok) {table written};
-  \node[nosp/fail, below right=5mm and 10mm of g] (no) {mesh not\\counted};
-  \draw[nosp/arrow] (in) -- (pan); \draw[nosp/arrow] (pan) -- (cnt); \draw[nosp/arrow] (cnt) -- (g);
-  \draw[nosp/arrow] (g) -- node[above, font=\scriptsize]{yes} (ok);
-  \draw[nosp/arrow] (g) -- node[below, font=\scriptsize]{no} (no);
+\begin{tikzpicture}[node distance=7mm and 9mm]
+  \node[nosp/data, text width=1.8cm] (in) {mesh, poses and rays (once per mesh)};
+  \node[nosp/cpu, text width=1.8cm, right=of in] (pan) {build each panel member};
+  \node[nosp/cpu, text width=1.8cm, right=of pan] (cnt) {count the cost of every view (no timing)};
+  \node[nosp/gate, text width=1.8cm, right=of cnt] (g) {SAH cost as recorded?};
+  \node[nosp/pass, text width=1.8cm, right=of g] (ok) {panel table written};
+  \node[nosp/model, text width=1.8cm, above=10mm of pan] (pnl) {panel of 8 members};
+  \node[nosp/fail, text width=1.8cm, below=10mm of g] (no) {mesh not counted};
+  \draw[nosp/arrow] (in) -- node[above, font=\scriptsize] {poses} (pan);
+  \draw[nosp/arrow] (pan) -- node[above, font=\scriptsize] {trees} (cnt);
+  \draw[nosp/arrow] (cnt) -- node[above, font=\scriptsize] {costs} (g);
+  \draw[nosp/arrow] (g) -- node[above, font=\scriptsize] {yes} (ok);
+  \draw[nosp/arrow] (pnl) -- (pan);
+  \draw[nosp/arrow] (g) -- node[right, font=\scriptsize] {no} (no);
+  \begin{scope}[on background layer]
+    \node[draw=nospCpu, dashed, rounded corners, fit=(pan)(cnt)(g), inner sep=6pt, label={[font=\scriptsize, text=nospCpu]north east:CPU, no timing}] {};
+  \end{scope}
 \end{tikzpicture}
-\caption{Idea 72 at run time: each mesh is counted by the whole panel on the same rays.}\label{fig:o72-1}
+\caption{72 architecture: no model and nothing timed. The panel (default SAH, flatbvh-sah, tinybvh, bvh-index, uniform-grid, rtree, pca-oriented, LBVH) is built and counted on the same rays; the default SAH tree is the check against the recorded cost.}\label{fig:o72-1}
 \end{figure}
 
 \subsection*{Visual}
@@ -44,6 +51,22 @@ No model is trained. The panel is the default SAH tree (leaf 4, depth 48), flatb
 \end{figure}
 Gate (my round 13 of decisions, item 2): for every mesh measured, at least 8 meshes: every countable member has a counted cost on every view; the default SAH tree reproduces the recorded sahCost (pooled ratio within 0.001 of 1, worst view within 0.01 of 1); and the LBVH tool equals the structure selector within 1e-6.
 
+\subsection*{Guards of a run}
+\Cref{fig:o72-seq} shows a full run in order, and every point where a guard can stop it before the gate is read.
+\begin{nospseq}{run\_all.bat,integrity,run\_flow.py,tool (C++),gate}{72 full run: the stages of its flow and the guards that can stop it (red). Stages from its run\_flow.py; guards from the playground rules.\label{fig:o72-seq}}
+  \nospmsg{1}{2}{static check first}
+  \nospguard{2}{no fake data, launcher, gate spec}{BROKEN: ERROR verdict}
+  \nospmsg{1}{3}{full run}
+  \nospmsg{3}{4}{build the tool}
+  \nospmsg{3}{4}{measure per mesh, cheapest first}
+  \nospguard{3}{time projection within the 7200 s limit}{mesh skipped (Rungholt: 117178 s)}
+  \nospreply{4}{3}{counted cost per view}
+  \nospguard{3}{SAH reproduces sahCost (pooled 0.001, worst view 0.01)}{mesh not counted}
+  \nospguard{3}{LBVH tool equals structure selector (1e-6)}{gate row fails}
+  \nospmsg{3}{5}{summary: at least 8 meshes pass}
+  \nospnote{3}{PASS 9 of 9, recorded at rest}
+\end{nospseq}
+
 \subsection*{Results against the baselines}
 Pooled counted cost of each mesh's best member, against the default SAH tree (= 1.000). Best member is reported, never gated.
 \Cref{tab:o72-4} lists the results against the baselines.
@@ -62,6 +85,18 @@ dragon\_res3 & 47794 & bvh-index & 0.983474 & pass \\
 crytek\_sponza & 262000 & uniform-grid & 0.472490 & pass \\
 \bottomrule\end{tabular}
 \end{table}
+\Cref{fig:o72-c1} charts the numbers of the table.
+\begin{nospchart}[nosp ratio, xmin=0.4, xmax=1.05, xtick={0.5,0.6,0.7,0.8,0.9}, nodes near coords style={/pgf/number format/precision=5}, height=7.2cm]{best member / default SAH (left of 1 is cheaper; counted cost, reported only)}{high depth complexity,elongated diagonal,ellipsoid cluster,curved torus,suzane lvl 1,bunny,dragon res4,dragon res3,crytek sponza}{Idea 72, best member of the panel against the default SAH tree on each of the 9 meshes. Yellow: reported only, never gated.\label{fig:o72-c1}}
+  \nospratio{high depth complexity}{1.000000}{nospYellow}
+  \nospratio{elongated diagonal}{0.970881}{nospYellow}
+  \nospratio{ellipsoid cluster}{0.986321}{nospYellow}
+  \nospratio{curved torus}{0.946575}{nospYellow}
+  \nospratio{suzane lvl 1}{0.973324}{nospYellow}
+  \nospratio{bunny}{0.987654}{nospYellow}
+  \nospratio{dragon res4}{0.984205}{nospYellow}
+  \nospratio{dragon res3}{0.983474}{nospYellow}
+  \nospratio{crytek sponza}{0.472490}{nospYellow}
+\end{nospchart}
 
 \subsection*{Limits and disclaimer}
 \textbf{Verdict word: AT REST.} The flow's verdict is PASS 9/9, but this is a measurement check, not a method, and it is not graduated. No macro for a passing measurement exists, so the at-rest tag is used; the PASS stands as recorded.

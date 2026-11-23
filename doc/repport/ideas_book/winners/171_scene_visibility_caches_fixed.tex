@@ -50,6 +50,44 @@ Each object of the scene decides its visible parts with the camera moved into it
 \caption{171 at run time, for each object. The network runs only on a miss.}\label{fig:w171-1}
 \end{figure}
 
+\subsection*{Architecture}
+\Cref{fig:w171-arch} shows which part runs where and what passes between them: the host tests the zone for each object; only a miss runs idea \idearef{149}'s network on the GPU inside the cull pass.
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=6mm and 8mm]
+  \node[nosp/data, text width=1.9cm] (cam) {camera in the object's frame};
+  \node[nosp/cpu, text width=2.4cm, right=of cam] (z) {host: zone test, cell or anchor lookup};
+  \node[nosp/gpu, text width=2.5cm, right=of z] (net) {network in the cull pass, on a miss only};
+  \node[nosp/gpu, text width=1.9cm, right=of net] (dr) {draw the kept parts};
+  \node[nosp/data, text width=2.6cm, below=of net] (ca) {the object's cache (v3 table, v2 or onion4 anchors)};
+  \node[nosp/model, text width=2.7cm, above=of net] (w) {idea 149's networks (27 files, shared, read only)};
+  \draw[nosp/arrow] (cam) -- (z);
+  \draw[nosp/arrow] (z) -- node[above, font=\scriptsize] {miss} (net);
+  \draw[nosp/arrow] (net) -- node[right, font=\scriptsize] {store} (ca);
+  \draw[nosp/arrow] (z.south) |- node[below right, font=\scriptsize] {hit} (ca.west);
+  \draw[nosp/arrow] (ca.east) -| (dr.south);
+  \draw[nosp/arrow] (net) -- (dr); \draw[nosp/arrow] (w) -- (net);
+  \begin{scope}[on background layer]
+    \node[draw=nospCpu, dashed, rounded corners, fit=(z), inner sep=6pt,
+      label={[font=\scriptsize, text=nospCpu]north:CPU, every object (timed)}] {};
+    \node[draw=nospGpu, dashed, rounded corners, fit=(net)(dr)(w), inner sep=6pt,
+      label={[font=\scriptsize, text=nospGpu]north east:GPU}] {};
+  \end{scope}
+\end{tikzpicture}
+\caption{171 architecture: the network is shared and read only; each object keeps its own cache and the host decides hit or miss.}\label{fig:w171-arch}
+\end{figure}
+
+\Cref{fig:w171-state} shows the two states of one object's cache.
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=34mm]
+  \node[nosp/state start, text width=3.2cm] (h) {stored answer reused};
+  \node[nosp/state, right=of h, text width=3.2cm] (m) {network runs in the cull pass};
+  \draw[nosp/trans] (h) to[bend left=18] node[above] {miss} (m);
+  \draw[nosp/trans] (m) to[bend left=18] node[below] {answer stored} (h);
+  \draw[nosp/trans] (h) to[out=120, in=60, looseness=7] node[above] {hit} (h);
+\end{tikzpicture}
+\caption{171 states of one object's cache, the same for v3, v2 and onion4: only the lookup that decides hit or miss differs.}\label{fig:w171-state}
+\end{figure}
+
 \subsection*{Visual}
 \Cref{fig:w171-2} sketches the idea.
 \begin{figure}[H]\centering
@@ -83,6 +121,24 @@ No model is trained here. The networks are idea \idearef{149}'s, 27 files in all
 \end{tikzpicture}
 \caption{171 gate. Recorded: at least one cache arm must satisfy med\_draw\_all $<$ 1, hi\_draw\_all $<$ 1, med\_obj\_frustum $<$ 1 and hi\_obj\_frustum $<$ 1. The A/A twin must be within 0.25 \% of 1. Wrongly hidden parts and pixels are reported only.}\label{fig:w171-3}
 \end{figure}
+
+\subsection*{Guards of a run}
+\Cref{fig:w171-seq} shows a full run in order, and every point where a guard can stop it before the gate is read.
+\begin{nospseq}{run\_all.bat,run\_flow.py,tool (C++),GPU,gate}{171 full run: the stages of its flow and the guards that can stop it (red). Stages from its run\_flow.py; guards from the playground rules.\label{fig:w171-seq}}
+  \nospguard{1}{static integrity check first}{BROKEN: ERROR verdict}
+  \nospmsg{1}{2}{full run (measured)}
+  \nospguard{2}{hardware preflight: RTX 3080, quiet}{INCOMPLETE}
+  \nospguard{2}{pins: inputs match their hashes}{stop}
+  \nospmsg{2}{3}{build at its pin, selfchecks, mixed-scene and drawn-pixel checks}
+  \nospguard{3}{self-check}{ERROR}
+  \nospmsg{2}{3}{per run: scene mode, six arms, shuffled rounds}
+  \nospmsg{3}{4}{draw every arm, GPU timer queries}
+  \nospreply{3}{2}{rows}
+  \nospguard{2}{A/A (frustum twin) within 0.25 \% of 1}{INCOMPLETE}
+  \nospmsg{2}{5}{per cache arm and size: against frustum culling and draw everything}
+  \nospnote{5}{PASS 3 of 3 (2026-11-19)}
+\end{nospseq}
+
 
 \subsection*{Results against the baselines}
 Gate result: PASS 3 of 3 (full run, 2026-11-19, hardware record VALID). Each cache arm is judged apart. Worst size, median over paths; the grey bars are the careful end of the range.

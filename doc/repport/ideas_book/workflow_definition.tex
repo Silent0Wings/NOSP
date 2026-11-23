@@ -31,6 +31,23 @@ E_b = \{(k, j) : j \text{ reuses } k\} \quad\text{(``builds on'')}.
 Every edge points from an earlier idea to a later one, so $G$ is acyclic; an idea without a parent is a
 root. $E_v$ alone is a forest: the idea trees.
 
+\Cref{fig:lineage_edges} draws the two edge kinds.
+
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=9mm and 14mm]
+  \node[nosp/data] (a) {$A$ (root)};
+  \node[nosp/data, below left=of a] (a1) {$A_1$};
+  \node[nosp/data, below right=of a] (a2) {$A_2$};
+  \node[nosp/data, below=of a2] (a21) {$A_{2,1}$};
+  \node[nosp/model, right=28mm of a2] (b) {$B$ (another idea)};
+  \draw[nosp/arrow] (a) -- (a1);
+  \draw[nosp/arrow] (a) -- (a2);
+  \draw[nosp/arrow] (a2) -- node[left, font=\scriptsize] {variant of} (a21);
+  \draw[nosp/arrow, dotted] (b) -- node[above, font=\scriptsize, sloped] {builds on} (a21);
+\end{tikzpicture}
+\caption{Schematic: the lineage graph. Solid arrows are the variant edges $E_v$ (each idea has one main parent); the dotted arrow is a ``builds on'' edge $E_b$ (the idea reuses another idea's network or code). Every arrow points from an earlier idea to a later one.\label{fig:lineage_edges}}
+\end{figure}
+
 \emph{Evaluation.} An idea that runs gets a verdict
 \[ v(i) = g_i\!\left(M_{P_i}(A_i, B_i)\right) \in \{\textsc{pass}, \textsc{fail}\}, \]
 where $M_{P_i}$ is the measurement under protocol $P_i$ (worst of the seeds, controls inside their

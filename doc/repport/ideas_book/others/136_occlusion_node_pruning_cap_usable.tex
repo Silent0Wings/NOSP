@@ -16,6 +16,43 @@ A seed is kept only when the network passes three tests: the validation views, t
 \caption{\texttt{136\_occlusion\_node\_pruning\_cap\_usable} at run time (steps, not a measured timeline).}\label{fig:o136-1}
 \end{figure}
 
+\subsection*{Architecture}
+\Cref{fig:o136-arch} shows what is built once and what runs per frame. \Cref{fig:o136-state} gives the states of a seed.
+\begin{figure}[H]\centering
+\begin{tikzpicture}
+  \node[nosp/data, text width=1.8cm] (tp) at (0.00,0.00) {training poses};
+  \node[nosp/model, text width=1.8cm] (lb) at (3.10,0.00) {labels from idea \idearef{100} stages};
+  \node[nosp/gpu, text width=1.8cm] (tr) at (6.20,0.00) {train node network, three tests, retry};
+  \node[nosp/data, text width=1.8cm] (cam) at (3.10,-2.90) {camera pose and scene tree nodes};
+  \node[nosp/model, text width=1.8cm] (nw) at (6.20,-2.90) {network keeps or drops nodes};
+  \node[nosp/gpu, text width=1.8cm] (bf) at (9.30,-2.90) {exact back-face culling at the camera};
+  \node[nosp/gpu, text width=1.8cm] (dr) at (12.40,-2.90) {draw kept groups};
+  \draw[nosp/arrow] (tp) -- (lb);
+  \draw[nosp/arrow] (lb) -- (tr);
+  \draw[nosp/arrow] (tr) -- node[right, font=\scriptsize, fill=white, inner sep=1pt] {export} (nw);
+  \draw[nosp/arrow] (cam) -- (nw);
+  \draw[nosp/arrow] (nw) -- (bf);
+  \draw[nosp/arrow] (bf) -- (dr);
+  \begin{scope}[on background layer]
+    \node[draw=nospModel, dashed, rounded corners, fit=(tp)(lb)(tr), inner sep=6pt, label={[font=\scriptsize, text=nospModel]north east:built once}] {};
+    \node[draw=nospGpu, dashed, rounded corners, fit=(nw)(bf)(dr), inner sep=6pt, label={[font=\scriptsize, text=nospGpu]south east:GPU, run time}] {};
+  \end{scope}
+\end{tikzpicture}
+\caption{136 architecture: the node network is trained once on the GPU and kept only after three tests; at run time the GPU prunes nodes, culls back faces and draws.\label{fig:o136-arch}}
+\end{figure}
+\begin{figure}[H]\centering
+\begin{tikzpicture}
+  \node[nosp/state start, text width=2.0cm] (a) at (0,0) {seed trained};
+  \node[nosp/state, text width=2.0cm] (t) at (5.2,0) {three tests};
+  \node[nosp/state end, text width=2.0cm] (k) at (10.4,0) {seed kept};
+  \node[nosp/state, text width=2.0cm] (r) at (5.2,-2.6) {retrain, next retry seed};
+  \draw[nosp/trans] (a) -- node[above] {trained} (t);
+  \draw[nosp/trans] (t) -- node[above, align=center, text width=2.6cm] {decides on all three far-pose sets} (k);
+  \draw[nosp/trans] (t) to[bend left=25] node[right, align=center, text width=2.4cm] {decides nothing on one set} (r);
+  \draw[nosp/trans] (r) to[bend left=25] node[left, align=center, text width=2.4cm] {retry, at most 3} (t);
+\end{tikzpicture}
+\caption{136 seed states. The three tests use the validation far poses, the training split's far poses and the held-out far cap views. On T100k\_1 the seed 1337 failed the held-out test and train seed 1340 was kept after 3 retries.\label{fig:o136-state}}
+\end{figure}
 \subsection*{Visual}
 \Cref{fig:o136-2} is a schematic.
 \begin{figure}[H]\centering
@@ -30,7 +67,7 @@ A seed is kept only when the network passes three tests: the validation views, t
 \end{figure}
 
 \subsection*{Model}
-Idea \idearef{100}'s network, architecture \notrecorded here. Three tests per seed, at most 3 retries, logged. Training runs on the GPU.
+Idea \idearef{100}'s network, architecture \notrecorded{} here. Three tests per seed, at most 3 retries, logged. Training runs on the GPU.
 \Cref{fig:o136-3} sketches the model path.
 \begin{figure}[H]\centering
 \begin{tikzpicture}[node distance=4mm and 5mm]
@@ -59,7 +96,25 @@ Idea \idearef{100}'s network, architecture \notrecorded here. Three tests per se
 \end{tikzpicture}
 \caption{\texttt{136\string_occlusion\string_node\string_pruning\string_cap\string_usable} test gate, as recorded.}\label{fig:o136-4}
 \end{figure}
-Gate as recorded (idea \idearef{100}, unchanged): per tier, the pruned mesh GPU time divided by exact back-face culling is below 1 with CI upper below 1, and the A/A control is within 0.25 \% of 1.
+\subsection*{Guards of a run}
+\Cref{fig:o136-seq} shows a full run in order, and every point where a guard can stop it before the gate is read.
+\begin{nospseq}{run\_all.bat,integrity,run\_flow.py,tool (C++),GPU,gate}{136 full run: the stages of its flow and the guards that can stop it (red). Stages from its run\_flow.py; guards from the playground rules.\label{fig:o136-seq}}
+  \nospmsg{1}{2}{static check first}
+  \nospguard{2}{no fake data, launcher, gate spec}{BROKEN: ERROR verdict}
+  \nospmsg{1}{3}{full run (measured)}
+  \nospmsg{3}{4}{source, tool, tree, labels stages}
+  \nospmsg{3}{5}{train per mesh and seed; ONNX, tau}
+  \nospguard{3}{network decides on all three far-pose sets}{retrain, at most 3}
+  \nospmsg{3}{4}{masks per mesh and seed}
+  \nospguard{3}{hardware preflight: RTX 3080, quiet}{INCOMPLETE}
+  \nospmsg{3}{4}{draw per mesh}
+  \nospmsg{4}{5}{GPU timer queries}
+  \nospreply{4}{3}{rows}
+  \nospguard{3}{A/A within 0.25 \% of 1, half-width $\leq$ 0.5 \%}{INCOMPLETE}
+  \nospmsg{3}{6}{per tier: pruned / back-face $<$ 1, CI upper $<$ 1}
+  \nospnote{2}{PASS, not graduated; seed 1340 kept on T100k\_1}
+\end{nospseq}
+Gate as recorded: idea \idearef{100}'s, unchanged.
 
 \subsection*{Results against the baselines}
 \Cref{tab:o136-5} lists the results against the baselines.
@@ -75,6 +130,12 @@ Node pruning, tier T500k & 9 merged meshes & same & GPU, timed & ratio 0.8193 (C
 \bottomrule
 \end{tabularx}
 \end{table}
+\Cref{fig:o136-c1} charts the gated ratios of the table.
+\begin{nospchart}[nosp ratio, height=3.6cm]{pruned GPU time / back-face GPU time (below 1 is faster)}{T100k,T250k,T500k}{136 against exact back-face culling, by tier. Green: gated, all PASS. 9 merged meshes, worst of 3 seeds.\label{fig:o136-c1}}
+  \nospratio{T100k}{0.9691}{nospWin}
+  \nospratio{T250k}{0.9009}{nospWin}
+  \nospratio{T500k}{0.8193}{nospWin}
+\end{nospchart}
 
 \subsection*{Limits and disclaimer}
 \begin{itemize}[nosep]

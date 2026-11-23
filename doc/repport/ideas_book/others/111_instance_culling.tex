@@ -18,16 +18,45 @@ When one mesh is drawn many times, the engine usually runs a bounding-sphere tes
 \caption{Schematic: 111\_instance\_culling at run time.}\label{fig:o111-1}
 \end{figure}
 
+\subsection*{Architecture}
+\Cref{fig:o111-arch} shows what is built once and what runs per frame.
+\begin{figure}[H]\centering
+\begin{tikzpicture}
+  \node[nosp/data, text width=1.8cm] (po) at (0.00,0.00) {training camera poses};
+  \node[nosp/data, text width=1.8cm] (lb) at (3.10,0.00) {labels: visible instances};
+  \node[nosp/model, text width=1.8cm] (tr) at (6.20,0.00) {train network (idea \idearef{100} trainer), export};
+  \node[nosp/data, text width=1.8cm] (cam) at (3.10,-3.30) {camera position};
+  \node[nosp/model, text width=1.8cm] (nn) at (6.20,-3.30) {network per instance: in / out / unsure};
+  \node[nosp/cpu, text width=1.8cm] (sp) at (9.30,-3.30) {bounding-sphere test, unsure only};
+  \node[nosp/gpu, text width=1.8cm] (dr) at (12.40,-3.30) {instanced draw};
+  \draw[nosp/arrow] (po) -- (lb);
+  \draw[nosp/arrow] (lb) -- (tr);
+  \draw[nosp/arrow] (tr) -- (nn);
+  \draw[nosp/arrow] (cam) -- (nn);
+  \draw[nosp/arrow] (nn) -- node[above, font=\scriptsize, fill=white, inner sep=1pt] {unsure} (sp);
+  \draw[nosp/arrow] (sp) -- node[above, font=\scriptsize, fill=white, inner sep=1pt] {kept} (dr);
+  \begin{scope}[on background layer]
+    \node[draw=nospModel, dashed, rounded corners, fit=(po)(lb)(tr), inner sep=6pt, label={[font=\scriptsize, text=nospModel]north east:built once}] {};
+    \node[draw=nospCpu, dashed, rounded corners, fit=(cam)(nn)(sp), inner sep=6pt, label={[font=\scriptsize, text=nospCpu]south west:CPU cull pass}] {};
+    \node[draw=nospGpu, dashed, rounded corners, fit=(dr), inner sep=6pt, label={[font=\scriptsize, text=nospGpu]south:GPU}] {};
+  \end{scope}
+\end{tikzpicture}
+\caption{111 architecture: the network is trained once on camera poses; at run time the CPU network sorts the 1024 instances, the sphere test covers only the unsure ones, and the GPU draws the instances.\label{fig:o111-arch}}
+\end{figure}
 \subsection*{Visual}
 No picture of this idea exists in \texttt{doc/repport/diagrams/} or in \texttt{.ignore/benchmark\_results/}, so the sketch below is a schematic.
 \Cref{fig:o111-2} is a schematic.
-\begin{figure}[H]\centering
-\begin{tikzpicture}[node distance=3mm]
-  \node[nosp/box, text width=10cm] (b) {Fixed rule: sphere test on every instance};
-  \node[nosp/model, text width=10cm, below=of b] (a) {Learned rule: sphere test only on unsure instances};
-\end{tikzpicture}
-\caption{Schematic: the fixed rule against the learned rule for this idea.}\label{fig:o111-2}
-\end{figure}
+\nospsidebyside{fixed rule}{%
+  \foreach \i in {0,...,17} {\pgfmathsetmacro{\x}{-2.0+mod(\i,6)*0.8}\pgfmathsetmacro{\y}{0.8-int(\i/6)*0.8}
+    \draw[nospData, thick] (\x,\y) circle (0.25);}
+  \node[font=\scriptsize, text width=4.6cm, align=center] at (0,-1.6) {sphere test on every instance};}{%
+  learned rule}{%
+  \foreach \i in {0,...,17} {\pgfmathsetmacro{\x}{-2.0+mod(\i,6)*0.8}\pgfmathsetmacro{\y}{0.8-int(\i/6)*0.8}\pgfmathtruncatemacro{\k}{mod(\i*5,7)}
+    \ifnum\k<3 \fill[nospWin!60] (\x,\y) circle (0.25);
+    \else\ifnum\k<5 \draw[nospSkip, dashed, thick] (\x,\y) circle (0.25);
+    \else \fill[nospYellow!70] (\x,\y) circle (0.25); \draw[nospData, thick] (\x,\y) circle (0.25); \fi\fi}
+  \node[font=\scriptsize, text width=6.2cm, align=center] at (0,-1.7) {green: surely in view; magenta: surely out; yellow: unsure, the only sphere tests};}%
+  {Eighteen instances, as an example: which ones get a sphere test. Illustration, not a measured view.\label{fig:o111-2}}
 
 \subsection*{Model}
 A small network reads the camera position and gives each instance a visible or hidden answer. Layers and training size: \notrecorded. The scene has 1024 instances placed from the mesh's own bounds (playground README).
@@ -48,7 +77,7 @@ A small network reads the camera position and gives each instance a visible or h
 \end{figure}
 
 \subsection*{Test gate}
-Gate, as recorded: the cull pass with learned answers against the bounding-sphere cull, CPU time, on each size tier, worst of 3 seeds, with a pooled A/A control.
+Gate, as recorded: the cull pass with learned answers against the bounding-sphere cull, CPU time, per tier, worst of 3 seeds.
 \Cref{fig:o111-4} shows the test gate.
 \begin{figure}[H]\centering
 \begin{tikzpicture}[node distance=5mm and 6mm]
@@ -65,6 +94,24 @@ Gate, as recorded: the cull pass with learned answers against the bounding-spher
 \caption{Schematic: arms, runs, criterion and outcome of the gate of 111\_instance\_culling.}\label{fig:o111-4}
 \end{figure}
 
+\subsection*{Guards of a run}
+\Cref{fig:o111-seq} shows a full run in order, and every point where a guard can stop it before the gate is read.
+\begin{nospseq}{run\_all.bat,integrity,run\_flow.py,tool (C++),trainer (Python),gate}{111 full run: the stages of its flow and the guards that can stop it (red). Stages from its run\_flow.py; guards from the playground rules.\label{fig:o111-seq}}
+  \nospmsg{1}{2}{static check first}
+  \nospguard{2}{no fake data, launcher, gate spec}{BROKEN: ERROR verdict}
+  \nospmsg{1}{3}{full run (measured)}
+  \nospguard{3}{pins; ideas \idearef{96}, \idearef{95} outputs read}{stop}
+  \nospmsg{3}{4}{tool at its pin, \texttt{-{}-self-check}}
+  \nospguard{4}{self-check}{ERROR}
+  \nospmsg{3}{4}{data: instance scene, far cap rows}
+  \nospmsg{3}{5}{train per mesh and seed; bands; distance ablation}
+  \nospguard{3}{hardware preflight: quiet machine}{INCOMPLETE}
+  \nospmsg{3}{4}{timing: learned arm, baseline, ablations}
+  \nospreply{4}{3}{wrong drops, inference time per view}
+  \nospguard{3}{pooled A/A control in its band}{INCOMPLETE}
+  \nospmsg{3}{6}{per tier: pooled ratio and joint CI $<$ 1}
+  \nospnote{2}{PASS (unearned): inference 4.3 ms per pass, cull-time gap 0.31 ms}
+\end{nospseq}
 \subsection*{Results against the baselines}
 \Cref{tab:o111-5} lists the results against the baselines.
 \begin{table}[H]\centering\small\raggedright
@@ -80,6 +127,15 @@ Pooled A/A control & 9 merged meshes & none & none & 0.9994-1.0000; half-width 0
 \bottomrule
 \end{tabularx}
 \end{table}
+\Cref{fig:o111-c1} charts the time ratios of the table.
+\begin{nospchart}[nosp ratio, xmax=1.5, height=5.6cm]{cull time / sphere-cull time (below 1 is faster)}{Learned T100k,Learned T250k,Learned T500k,Constant answer,Distance rule,Pooled A/A}{111 against the bounding-sphere cull. Green: the learned cull. Purple: ranges over the tiers, the ablations and the control.\label{fig:o111-c1}}
+  \nospratio{Learned T100k}{0.3878}{nospWin}
+  \nospratio{Learned T250k}{0.3878}{nospWin}
+  \nospratio{Learned T500k}{0.3924}{nospWin}
+  \nosprange{Constant answer}{1.32}{1.36}{nospPurple}
+  \nosprange{Distance rule}{1.32}{1.35}{nospPurple}
+  \nosprange{Pooled A/A}{0.9994}{1.0000}{nospPurple}
+\end{nospchart}
 
 \subsection*{Limits and disclaimer}
 PASS: the cull pass is about 61 \% faster and beats both ablations, but the mark is unearned as a saving. The network's inference costs about 4.3 ms per pass, against a cull-time gap of about 0.31 ms, so end to end it is a net loss (item 34). The gate times the cull pass only, as declared. Wrong drops (visible instances dropped) 1.4 \%. A later table variant, idea \idearef{139}, reports a 51 \% faster cull with decision cost counted and 0.46-0.55 \% wrong drops (item 96). Not graduated.

@@ -2,18 +2,24 @@
 
 \subsection*{Mechanism}
 A small network predicts the measured traversal cost of a view and a candidate, so candidates can be ranked without building and tracing each one. The surrogate only steers: the chosen candidate is always rebuilt and traced.
-\Cref{fig:o51-1} shows the steps at run time.
+\Cref{fig:o51-1} shows which part runs where and what passes between them.
 \begin{figure}[H]\centering
-\begin{tikzpicture}[node distance=4mm and 5mm]
-  \node[nosp/data, text width=2.7cm] (n0) {view and candidate};
-  \node[nosp/model, text width=2.7cm, right=of n0] (n1) {surrogate predicts cost};
-  \node[nosp/cpu, text width=2.7cm, right=of n1] (n2) {rank candidates};
-  \node[nosp/box, text width=2.7cm, right=of n2] (n3) {rebuild and trace the pick};
-  \draw[nosp/arrow] (n0) -- (n1);
-  \draw[nosp/arrow] (n1) -- (n2);
-  \draw[nosp/arrow] (n2) -- (n3);
+\begin{tikzpicture}[node distance=8mm and 15mm]
+  \node[nosp/data, text width=2.3cm] (vc) {view and candidate (121 per view)};
+  \node[nosp/cpu, text width=2.5cm, right=of vc] (sg) {surrogate scores each candidate (ONNX)};
+  \node[nosp/cpu, text width=2.0cm, right=of sg] (rk) {rank candidates};
+  \node[nosp/cpu, text width=2.5cm, right=of rk] (rt) {rebuild and trace the pick};
+  \node[nosp/model, text width=3.0cm, above=of sg] (m) {surrogate network (8401 parameters)};
+  \draw[nosp/arrow] (vc) -- (sg);
+  \draw[nosp/arrow] (m) -- node[right, font=\scriptsize] {weights} (sg);
+  \draw[nosp/arrow] (sg) -- node[below, font=\scriptsize, align=center] {predicted\\cost} (rk);
+  \draw[nosp/arrow] (rk) -- node[below, font=\scriptsize, align=center] {best\\candidate} (rt);
+  \begin{scope}[on background layer]
+    \node[draw=nospCpu, dashed, rounded corners, fit=(vc)(sg)(rk)(rt)(m), inner sep=6pt,
+      label={[font=\scriptsize, text=nospCpu, anchor=north east]south east:CPU, at build time}] {};
+  \end{scope}
 \end{tikzpicture}
-\caption{Mechanism of \texttt{51\_cost\_model\_distillation} at run time (schematic).}\label{fig:o51-1}
+\caption{51 architecture: the surrogate only ranks the candidates; the chosen one is always rebuilt and traced.}\label{fig:o51-1}
 \end{figure}
 
 \subsection*{Visual}
@@ -57,6 +63,23 @@ Surrogate with 8401 parameters, compared with a direct classifier of 8353 parame
 \end{figure}
 For every seed and split: the surrogate's eta on its measured picks is at least 0.5 on held-out views, and scoring is at least 100 times faster per candidate than build and trace.
 
+\subsection*{Guards of a run}
+\Cref{fig:o51-seq} shows the run in order and every guard that can stop it before the gate is read.
+\begin{nospseq}{run\_all.bat,integrity,run\_flow.py,Python,tool (C++),gate}{51 full run: the stages of its flow and the guards that can stop it (red). Stages from its run\_flow.py; guards from the playground rules.\label{fig:o51-seq}}
+  \nospmsg{1}{2}{static check first}
+  \nospguard{2}{no fake data, launcher, gate spec}{BROKEN: ERROR verdict}
+  \nospmsg{1}{3}{full run}
+  \nospmsg{3}{5}{dataset, then prepare (splits, best constant cell)}
+  \nospmsg{3}{4}{train: surrogate and classifier, per seed x split}
+  \nospmsg{3}{4}{picks: candidate ids on held-out views}
+  \nospmsg{3}{5}{score every arm (root mode)}
+  \nospmsg{3}{5}{parity: picked trees vs an all-triangles loop}
+  \nospguard{3}{timing: hardware preflight}{timing refused}
+  \nospmsg{3}{5}{timing: scoring vs build and trace}
+  \nospmsg{3}{6}{eta at least 0.5 and 100 times faster, every seed x split}
+  \nospnote{3}{FAIL: 2 of 6 units pass (2026-11-05)}
+\end{nospseq}
+
 \subsection*{Results against the baselines}
 \Cref{tab:o51-5} lists the arms and their results.
 \begin{table}[H]\centering\small
@@ -69,9 +92,15 @@ Surrogate & interleaved, seeds 1337, 7, 42 & 8401 parameters & ONNX, CPU & eta 0
 Surrogate & cap views, seeds 1337, 7, 42 & 8401 parameters & ONNX, CPU & eta 0.09, minus 0.24 and 0.10 (need 0.5): fails \\
 \bottomrule\end{tabularx}
 \end{table}
+\Cref{fig:o51-c1} charts each arm's eta on its held-out views against the 0.5 needed.
+\begin{nospchart}[nosp base, height=7.2cm, extra x ticks={0,0.5}, extra x tick labels={,need 0.5}, extra x tick style={grid style={black, dashed}, tick label style={font=\scriptsize\itshape, yshift=-11pt}}]{eta on the held-out views}{Classifier 1337,Classifier 7,Classifier 42,Surr. interleaved 1337,Surr. interleaved 7,Surr. interleaved 42,Surr. cap 1337,Surr. cap 7,Surr. cap 42}{51, eta of the direct classifier and of the surrogate. Cyan: the classifier, for comparison. Green: the surrogate passes. Red: the surrogate fails the 0.5 needed. Dashed line: the bar to reach.\label{fig:o51-c1}}
+  \addplot[nosp neutral] coordinates {(0.72,Classifier 1337) (0.76,Classifier 7) (0.76,Classifier 42)};
+  \addplot[nosp better] coordinates {(0.56,Surr. interleaved 1337) (0.52,Surr. interleaved 7)};
+  \addplot[nosp worse] coordinates {(0.50,Surr. interleaved 42) (0.09,Surr. cap 1337) (-0.24,Surr. cap 7) (0.10,Surr. cap 42)};
+\end{nospchart}
 
 \subsection*{Limits and disclaimer}
-On the cap views the surrogate's eta was 0.09 or lower, and negative on seed 7, against 0.5 needed. On interleaved views it sat just at the bar, while the plain classifier was clearly better. A surrogate that ranks worse than a direct classifier has no use here. The fail class is not recorded.
+\Cref{fig:o51-c1} shows the surrogate failing on the cap views and sitting just at the bar on interleaved views, where the plain classifier was clearly better. A surrogate that ranks worse than a direct classifier has no use here. The fail class is not recorded.
 
 \subsection*{Cost}
 Parameter counts: surrogate 8401, classifier 8353. Time to run: \notrecorded.

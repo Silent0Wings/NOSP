@@ -56,7 +56,11 @@
   \node[nosp/guard] (g) at (#1,\the\nospSeqRow) {#2};
   \node[font=\scriptsize\bfseries, text=nospFail, anchor=west] at ([xshift=2mm]g.east) {$\to$ #3};}
 \newcommand{\nospnote}[2]{\global\advance\nospSeqRow by 1
-  \node[nosp/note, anchor=west] at ([xshift=1mm]#1,\the\nospSeqRow) {#2};}
+  \ifnum#1=\nospSeqActors\relax
+    \node[nosp/note, anchor=east] at ([xshift=-1mm]#1,\the\nospSeqRow) {#2};%
+  \else
+    \node[nosp/note, anchor=west] at ([xshift=1mm]#1,\the\nospSeqRow) {#2};%
+  \fi}
 
 \newcommand{\nospsidebyside}[5]{%
   \begin{figure}[H]\centering

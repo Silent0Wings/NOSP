@@ -16,6 +16,30 @@ Nine merged meshes are built from idea \idearef{89}'s objects: three per size ti
 \caption{Idea 95 at run time.}\label{fig:o95-1}
 \end{figure}
 
+\subsection*{Architecture}
+\Cref{fig:o95-arch} shows what is built once and what is timed; the recorded run stopped before the draw (see the guards).
+\begin{figure}[H]\centering
+\begin{tikzpicture}
+  \node[nosp/data, text width=1.8cm] (ob) at (0.00,0.00) {idea 89 objects};
+  \node[nosp/cpu, text width=1.8cm] (mg) at (3.10,0.00) {merge: 3 meshes per tier, sha256 pins};
+  \node[nosp/data, text width=1.8cm] (lb) at (6.20,0.00) {datagen and labels (ideas \idearef{85}, \idearef{79})};
+  \node[nosp/model, text width=1.8cm] (tr) at (9.30,0.00) {train network per merged mesh};
+  \node[nosp/data, text width=1.8cm] (v) at (6.20,-2.60) {far cap views};
+  \node[nosp/gpu, text width=1.8cm] (dr) at (9.30,-2.60) {GPU draw: network vs back-face kept mesh};
+  \node[nosp/box, text width=1.8cm] (g) at (12.40,-2.60) {per tier: median and CI below 1?};
+  \draw[nosp/arrow] (ob) -- (mg);
+  \draw[nosp/arrow] (mg) -- (lb);
+  \draw[nosp/arrow] (lb) -- (tr);
+  \draw[nosp/arrow] (tr) -- node[right, font=\scriptsize, fill=white, inner sep=1pt] {masks} (dr);
+  \draw[nosp/arrow] (v) -- (dr);
+  \draw[nosp/arrow] (dr) -- (g);
+  \begin{scope}[on background layer]
+    \node[draw=nospModel, dashed, rounded corners, fit=(ob)(mg)(lb)(tr), inner sep=6pt, label={[font=\scriptsize, text=nospModel]north east:built once}] {};
+    \node[draw=nospGpu, dashed, rounded corners, fit=(v)(dr), inner sep=6pt, label={[font=\scriptsize, text=nospGpu]south west:GPU, RTX 3080 (timed)}] {};
+  \end{scope}
+\end{tikzpicture}
+\caption{95 architecture: the merged meshes, their labels and networks are built once; at run time the GPU draws each kept mesh and the gate compares the tiers.\label{fig:o95-arch}}
+\end{figure}
 \subsection*{Visual}
 \Cref{fig:o95-2} is a schematic.
 \begin{figure}[H]\centering
@@ -57,7 +81,20 @@ Networks follow idea \idearef{79}'s recipe (hidden 128, 3 blocks, 3000 steps, ba
 \end{tikzpicture}
 \caption{Idea 95 gate (declared 2026-11-12, my round 46 of decisions).}\label{fig:o95-3}
 \end{figure}
-The gate: in each tier from 100k triangles up, the median over the tier's three meshes is below 1, its 95 \% upper end is below 1, and each tier has a pooled A/A control within 0.25 \% of 1 with a half-width of at most 0.5 \%. A tier with fewer than 3 kept meshes is BLOCKED. The sentence is tagged "[ambigious] [need revision]" in the decisions file (round 46 item 2).
+The gate: per tier from 100k triangles up, the median over three meshes and its 95 \% upper end are below 1, with a pooled A/A control within 0.25 \% of 1 and a half-width of at most 0.5 \%. The sentence is tagged "[ambigious] [need revision]" in the decisions file (round 46 item 2).
+\subsection*{Guards of a run}
+\Cref{fig:o95-seq} shows the stages that ran and the guard that stopped the full run at its input check.
+\begin{nospseq}{run\_all.bat,integrity,run\_flow.py,tool (C++),GPU,gate}{95 full run: the stages of its flow and the guard that stopped it (red). Stages from its run\_flow.py; guards from the playground rules.\label{fig:o95-seq}}
+  \nospmsg{1}{2}{static check first}
+  \nospguard{2}{no fake data, launcher, gate spec}{BROKEN: ERROR verdict}
+  \nospmsg{1}{3}{full run}
+  \nospmsg{3}{4}{merge: member lists, .obj files, sha256 pins}
+  \nospnote{3}{sources: cost matrix shape checked, digests recorded}
+  \nospnote{3}{closure: a merged mesh not gated ends the run}
+  \nospguard{3}{inputs: 3 kept meshes per tier}{INCOMPLETE (recorded BLOCKED)}
+  \nospnote{2}{hole rule 0.1 \% dropped T250k\_1 and T500k\_3: 2 of 3 meshes}
+  \nospnote{2}{not reached: check, GPU draw, score, gate}
+\end{nospseq}
 
 \subsection*{Results against the baselines}
 \Cref{tab:o95-4} lists the results against the baselines.
@@ -70,6 +107,14 @@ Network kept mesh (this idea) & 9 built, 7 kept & about 21 min per run, cached &
 Counted cost, network over back-face (reported) & 7 & none & none & 0.975 to 0.992 on all 7 kept meshes \\
 \bottomrule\end{tabularx}
 \end{table}
+\Cref{fig:o95-c1} charts the mesh counts of the table, and \Cref{fig:o95-c2} its counted-cost range.
+\begin{nospchart}[nosp base=3.0cm, xmin=0, xmax=10, xtick={0,3,6,9}]{merged meshes}{Built,Kept,Needed}{95 mesh counts. Blue: built, and needed by the gate (3 per tier). Red: kept, fewer than needed.\label{fig:o95-c1}}
+  \addplot[nosp neutral] coordinates {(9,Built) (9,Needed)};
+  \addplot[nosp worse] coordinates {(7,Kept)};
+\end{nospchart}
+\begin{nospchart}[nosp ratio, height=2.4cm]{network cost / back-face cost (counted, reported only)}{7 kept meshes}{95 counted cost of the network over the back-face kept mesh on the 7 kept meshes: 0.975 to 0.992 (yellow, reported only).\label{fig:o95-c2}}
+  \nosprange{7 kept meshes}{0.975}{0.992}{nospYellow}
+\end{nospchart}
 
 \subsection*{Limits and disclaimer}
 The run stopped at its input check. Idea \idearef{89}'s back-face hole rule (tolerance 0.1 \%) removed T250k\_1 and T500k\_3, whose exact back-face arm leaves 0.38 to 0.40 \% holes. The gate needs three meshes per tier, so it was BLOCKED. The quick run was BLOCKED too, on the A/A control (median 1.020, half-width 2.3 \%). My round 47 of decisions ended the idea here; round 48 then dropped the hole rule and reran all meshes as idea \idearef{96}. Crytek Sponza~\citep{mcguire2017archive} and Rungholt were left out (Sponza's closed share is 0.11). The plan file still says "built only, not run"; that line predates the runs recorded in the decisions file.

@@ -4,16 +4,35 @@
 A sweep builds trees where the near side and the far side get different split depths (or different SAH granularity), at the same plane or node budget as a symmetric tree. Each tree is scored by the frozen metric. No model is involved: the question is whether an asymmetric budget ever beats the best symmetric one.
 \Cref{fig:o07-1} shows the idea at run time.
 \begin{figure}[H]\centering
-\begin{tikzpicture}[node distance=6mm and 9mm]
-  \node[nosp/data] (in) {budgets (near, far)};
-  \node[nosp/cpu, right=of in] (b) {build trees};
-  \node[nosp/cpu, right=of b] (s) {score, frozen metric};
-  \node[nosp/box, right=of s] (out) {asymmetric vs symmetric};
-  \draw[nosp/arrow] (in) -- (b); \draw[nosp/arrow] (b) -- (s); \draw[nosp/arrow] (s) -- (out);
+\begin{tikzpicture}
+  \node[nosp/data, text width=2.4cm] (bud) at (0,0) {budgets (near, far)};
+  \node[nosp/cpu, text width=2.4cm] (build) at (4.1,0) {build trees};
+  \node[nosp/cpu, text width=2.4cm] (score) at (8.2,0) {score, frozen metric};
+  \node[nosp/box, text width=2.4cm] (out) at (12.3,0) {asymmetric vs symmetric};
+  \node[nosp/data, text width=2.4cm] (sym) at (8.2,2.8) {equal-budget symmetric tree};
+  \draw[nosp/arrow] (bud) -- node[above, font=\scriptsize, fill=white, inner sep=1pt] {near, far} (build);
+  \draw[nosp/arrow] (build) -- node[above, font=\scriptsize, fill=white, inner sep=1pt] {trees} (score);
+  \draw[nosp/arrow] (score) -- node[above, font=\scriptsize, fill=white, inner sep=1pt] {costs} (out);
+  \draw[nosp/arrow] (sym) -- node[right, font=\scriptsize, fill=white, inner sep=1pt] {reference} (score);
+  \begin{scope}[on background layer]
+    \node[draw=nospCpu, dashed, rounded corners, fit=(build)(score), inner sep=6pt, label={[font=\scriptsize, text=nospCpu]below:CPU: sweep, no model}] {};
+  \end{scope}
 \end{tikzpicture}
-\caption{07 at run time.}\label{fig:o07-1}
+\caption{07 at run time and its architecture: the whole sweep runs on the CPU, with no model and no GPU.}\label{fig:o07-1}
 \end{figure}
 
+\Cref{fig:o07-sbs} compares a symmetric tree with an asymmetric one at the same budget.
+\nospsidebyside{symmetric tree}{%
+  \draw[thick] (-2.4,-1.2) rectangle (2.4,1.2);
+  \foreach \x in {-1.8,-1.2,-0.6,0.6,1.2,1.8} \draw[nospData, thick] (\x,-1.2) -- (\x,1.2);
+  \node[font=\scriptsize] at (-1.2,1.5) {near}; \node[font=\scriptsize] at (1.2,1.5) {far};
+  \node[font=\scriptsize, text width=4.6cm, align=center] at (0,-1.95) {the same depth on both sides};}{%
+  asymmetric tree}{%
+  \draw[thick] (-2.4,-1.2) rectangle (2.4,1.2);
+  \foreach \x in {-2.0,-1.6,-1.2,-0.8,-0.4,1.2} \draw[nospData, thick] (\x,-1.2) -- (\x,1.2);
+  \node[font=\scriptsize] at (-1.2,1.5) {near}; \node[font=\scriptsize] at (1.2,1.5) {far};
+  \node[font=\scriptsize, text width=4.6cm, align=center] at (0,-1.95) {more planes near, fewer far, same budget};}%
+  {Splits of one view, as an example: a symmetric budget against an asymmetric one at the same plane budget. Illustration, not a measured view.\label{fig:o07-sbs}}
 \subsection*{Visual}
 \Cref{fig:o07-2} is the picture kept in the repository.
 \begin{figure}[H]\centering
@@ -38,6 +57,18 @@ Gate, computed by the sweep tool: at equal budget, some asymmetric setting must 
 \caption{07 gate.}\label{fig:o07-3}
 \end{figure}
 
+\subsection*{Guards of a run}
+\Cref{fig:o07-seq} shows a full run in order, and every point where a guard can stop it before the gate is read.
+\begin{nospseq}{run\_all.bat,integrity,run\_flow.py,sweep tool,gate}{07 full run: the stages of its flow and the guard that can stop it (red). Stages from its run\_flow.py; guards from the playground rules.\label{fig:o07-seq}}
+  \nospmsg{1}{2}{static check first}
+  \nospguard{2}{no fake data, launcher, gate spec}{BROKEN: ERROR verdict}
+  \nospmsg{1}{3}{full run}
+  \nospmsg{3}{4}{sweep per mesh}
+  \nospreply{4}{3}{gain per shell, equal budget}
+  \nospmsg{3}{5}{summary: $\ge$ 1 \% on $\ge$ 2 of 6 shells?}
+  \nospnote{3}{FAIL 0 of 3 (2026-11-06)}
+\end{nospseq}
+
 \subsection*{Results against the baselines}
 \Cref{tab:o07-4} lists the arms and their results.
 \begin{table}[H]\centering\small
@@ -49,6 +80,11 @@ Same, elongated diagonal & elongated diagonal & none & none & 0.892 \% gain; 0 s
 Same, high depth complexity & high depth complexity & none & none & 0.146 \% gain; 0 shells pass \\\bottomrule
 \end{tabularx}
 \end{table}
+\Cref{fig:o07-c1} charts the table's gains against the 1.0 \% the gate needs.
+\begin{nospchart}[nosp base, xmin=0, enlarge x limits={upper, value=0.12}, xmax=1.3, height=3.6cm]{best asymmetric gain over the best symmetric tree (\%)}{Bunny,Elongated diagonal,High depth complexity,Needed by the gate}{Gain of the best asymmetric setting on each mesh. Red: below the 1.0 \% the gate needs on at least 2 of 6 shells (0 shells pass on every mesh).\label{fig:o07-c1}}
+  \addplot[nosp worse] coordinates {(0.685,Bunny) (0.892,Elongated diagonal) (0.146,High depth complexity)};
+  \addplot[nosp reported] coordinates {(1.0,Needed by the gate)};
+\end{nospchart}
 
 \subsection*{Limits and disclaimer}
 The required mesh (the bunny) failed, so the idea is FAIL. Gains are below 1 \% on every mesh. Earlier verdicts of this idea used simulated costs and were voided as fake data (the rule against fake data); only the rebuilt sweep counts. The build-time increase that the plan asks to report beside the gain is not recorded in the verdict file.

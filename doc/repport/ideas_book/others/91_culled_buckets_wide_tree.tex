@@ -1,20 +1,26 @@
 \ideaheader{\detokenize{91_culled_buckets_wide_tree}}{Idea 91: Culled buckets over an 8-wide tree}{\verdictRest\ (recorded BLOCKED)}{culling}{mix}{CPU}{speed}{Idea 89's view-culled kept meshes traced with an 8-wide tree, against an 8-wide tree over the full mesh.}
 
 \subsection*{Mechanism}
-A camera ball keeps only the triangle groups it can see. For each far camera view, the kept triangles of the network arm are built into one 8-wide tree (tinybvh BVH8\_CPU). The same rays are traced against that tree and against one 8-wide tree over the full mesh, and the times are compared.
-\Cref{fig:o91-1} shows the mechanism at run time.
+For each far camera view, the groups kept by idea \idearef{89}'s network are built into one 8-wide tree (tinybvh BVH8\_CPU); the same rays are timed on it and on an 8-wide tree over the full mesh.
+\Cref{fig:o91-1} shows the parts, where each runs and what passes between them.
 \begin{figure}[H]\centering
-\begin{tikzpicture}[node distance=6mm and 8mm]
-  \node[nosp/data] (view) {far camera view};
-  \node[nosp/model, right=of view] (kept) {kept groups(idea \idearef{89} network)};
-  \node[nosp/cpu, right=of kept] (tree) {8-wide tree\\over kept triangles};
-  \node[nosp/cpu, below=of tree] (trace) {trace same rays\\time};
-  \node[nosp/data, below=of kept] (full) {full mesh8-wide tree};
-  \node[nosp/cpu, right=of full] (trace2) {trace same rays\\time};
-  \draw[nosp/arrow] (view) -- (kept); \draw[nosp/arrow] (kept) -- (tree);
-  \draw[nosp/arrow] (tree) -- (trace); \draw[nosp/arrow] (full) -- (trace2);
+\begin{tikzpicture}[node distance=7mm and 9mm]
+  \node[nosp/data, text width=1.9cm] (view) {far camera view};
+  \node[nosp/cpu, text width=2.1cm, right=of view] (kept) {kept groups (idea \idearef{89} network)};
+  \node[nosp/cpu, text width=2.1cm, right=of kept] (tree) {8-wide tree over kept triangles};
+  \node[nosp/cpu, text width=2.1cm, right=of tree] (trace) {trace same rays, time};
+  \node[nosp/cpu, text width=2.1cm, below=of tree] (full) {8-wide tree over the full mesh (baseline)};
+  \node[nosp/cpu, text width=2.1cm, below=of trace] (trace2) {trace same rays, time};
+  \node[nosp/model, text width=2.1cm, above=of kept] (net) {idea \idearef{89} network, trained earlier};
+  \draw[nosp/arrow] (view) -- (kept); \draw[nosp/arrow] (kept) -- node[above, font=\scriptsize] {groups} (tree);
+  \draw[nosp/arrow] (tree) -- (trace); \draw[nosp/arrow] (full) -- (trace2); \draw[nosp/arrow] (net) -- (kept);
+  \draw[nosp/arrow] (view) |- (full);
+  \begin{scope}[on background layer]
+    \node[draw=nospCpu, dashed, rounded corners, fit=(kept)(tree)(trace)(full)(trace2), inner sep=6pt,
+      label={[font=\scriptsize, text=nospCpu]north:CPU, per view}] {};
+  \end{scope}
 \end{tikzpicture}
-\caption{Idea 91 at run time (network arm and full-mesh baseline).}\label{fig:o91-1}
+\caption{Idea 91 architecture: the network arm and the full-mesh baseline are traced with the same rays on the CPU; the network is idea \idearef{89}'s and ran earlier.\label{fig:o91-1}}
 \end{figure}
 
 \subsection*{Visual}
@@ -50,6 +56,24 @@ No model is trained in this idea. The kept meshes come from idea \idearef{89}'s 
 \caption{Idea 91 gate (declared 2026-11-11, my round 41 of decisions).}\label{fig:o91-3}
 \end{figure}
 The gate: for at least 31 of 35 meshes, the pooled median ratio is below 1 and its 95 \% upper end is below 1; the hole limit of idea \idearef{89} holds on every mesh. An A/A control of two full-mesh trees must hold within 0.5 \% (half-width) and 0.25 \% of 1, or the verdict is INCOMPLETE.
+
+\subsection*{Guards of a run}
+\Cref{fig:o91-seq} shows a full run in order, and every point where a guard can stop it before the gate is read.
+\begin{nospseq}{run\_all.bat,integrity,run\_flow.py,tool (C++),gate}{91 full run: the stages of its flow and the guards that can stop it (red). Stages from its run\_flow.py; guards from the playground rules.\label{fig:o91-seq}}
+  \nospmsg{1}{2}{static check first}
+  \nospguard{2}{no fake data, launcher, gate spec}{BROKEN: ERROR verdict}
+  \nospmsg{1}{3}{full run (measured)}
+  \nospguard{3}{pins: files of ideas \idearef{79}, \idearef{86}, \idearef{87}, \idearef{89} match}{stop}
+  \nospmsg{3}{4}{build, \texttt{-{}-self-check}}
+  \nospguard{3}{toolchain missing}{INCOMPLETE}
+  \nospguard{4}{self-check}{ERROR}
+  \nospguard{3}{hardware preflight}{INCOMPLETE}
+  \nospmsg{3}{4}{time: kept tree and full8 tree, correctness check}
+  \nospreply{4}{3}{rows}
+  \nospguard{3}{A/A control: 0.5 \% half-width, 0.25 \% of 1}{INCOMPLETE}
+  \nospmsg{3}{5}{score, summary: 31 of 35 meshes}
+  \nospnote{2}{recorded BLOCKED: 3 runs INCOMPLETE on the A/A control}
+\end{nospseq}
 
 \subsection*{Results against the baselines}
 \Cref{tab:o91-4} lists the results against the baselines.
