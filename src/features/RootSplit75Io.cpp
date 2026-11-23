@@ -334,13 +334,22 @@ bool LoadInputs(Inputs& out, std::string& error) {
     const std::string kPicks = dataroot::ResolveIdeaPath(
         "75", "03_picks/" + meshDir + "/picks.npz", "playground/_output/80_root_bvh_retime/full/02_picks/bunny/picks.npz");
 
+    // A session's view count and directions per shell come from its session.json; the recorded run is 240 x 6 = 1440.
+    const std::size_t views = dataroot::ExpectedViewCount("75", kViews);
+    const std::size_t directions = dataroot::ExpectedDirections("75", 240);
+    if (directions == 0 || views % directions != 0 || views / directions <= 2) {
+        error = "75: the view count " + std::to_string(views) + " does not fit " + std::to_string(directions) +
+                " directions on at least 3 shells";
+        return false;
+    }
+
     // Cameras (the winner's ReadPosesCsv) and keys (the winner's key_poses: unit(eye - target), and the log radius
     // over the same direction's radius on shell 2).
     const std::string posePath = render::ResolveAssetPath(kPoses);
     if (posePath.empty()) { error = std::string("missing input: ") + kPoses; return false; }
     std::string posErr;
-    if (!ReadPosesCsv(posePath, out.poses, posErr) || out.poses.size() != kViews) {
-        error = std::string(kPoses) + ": expected " + std::to_string(kViews) + " poses" + (posErr.empty() ? "" : ": " + posErr);
+    if (!ReadPosesCsv(posePath, out.poses, posErr) || out.poses.size() != views) {
+        error = std::string(kPoses) + ": expected " + std::to_string(views) + " poses" + (posErr.empty() ? "" : ": " + posErr);
         return false;
     }
     std::vector<std::vector<std::string>> rows;
@@ -358,13 +367,13 @@ bool LoadInputs(Inputs& out, std::string& error) {
         return false;
     }
     // rows.front() is the header; the data rows follow in view order.
-    if (rows.size() != kViews + 1) {
-        error = std::string(kPoses) + ": expected " + std::to_string(kViews) + " data rows";
+    if (rows.size() != views + 1) {
+        error = std::string(kPoses) + ": expected " + std::to_string(views) + " data rows";
         return false;
     }
-    std::vector<double> radius(kViews);
-    out.keyDirection.assign(kViews * 3, 0.0);
-    for (std::size_t v = 0; v < kViews; ++v) {
+    std::vector<double> radius(views);
+    out.keyDirection.assign(views * 3, 0.0);
+    for (std::size_t v = 0; v < views; ++v) {
         const std::vector<std::string>& r = rows[v + 1];
         const double eye[3] = { std::stod(r[cpx]), std::stod(r[cpy]), std::stod(r[cpz]) };
         const double tgt[3] = { std::stod(r[ctx]), std::stod(r[cty]), std::stod(r[ctz]) };
@@ -373,32 +382,32 @@ bool LoadInputs(Inputs& out, std::string& error) {
         for (int k = 0; k < 3; ++k) out.keyDirection[v * 3 + k] = d[k];
         radius[v] = std::stod(r[crad]);
     }
-    out.keyLogRadius.assign(kViews, 0.0);
-    for (std::size_t v = 0; v < kViews; ++v) {
-        const std::size_t base = 2 * 240 + v % 240; // shell 2 (radius scale 1.0) of the same direction
+    out.keyLogRadius.assign(views, 0.0);
+    for (std::size_t v = 0; v < views; ++v) {
+        const std::size_t base = 2 * directions + v % directions; // shell 2 (radius scale 1.0) of the same direction
         out.keyLogRadius[v] = std::log(radius[v]) - std::log(radius[base]);
     }
 
-    if (!ToDoubles(kPanel, "dataset_sah", kViews, out.sah, error)) return false;
+    if (!ToDoubles(kPanel, "dataset_sah", views, out.sah, error)) return false;
 
     // Costs of the 153 joined trees (NaN where rejected), and the plain bvh-index cost of every view.
     std::vector<unsigned char> raw;
     if (!ReadBytes(kCosts, raw, error)) return false;
-    if (raw.size() != kViews * kPlanes * sizeof(double)) {
-        error = std::string(kCosts) + ": expected " + std::to_string(kViews * kPlanes) + " doubles";
+    if (raw.size() != views * kPlanes * sizeof(double)) {
+        error = std::string(kCosts) + ": expected " + std::to_string(views * kPlanes) + " doubles";
         return false;
     }
-    out.costs.resize(kViews * kPlanes);
+    out.costs.resize(views * kPlanes);
     std::memcpy(out.costs.data(), raw.data(), raw.size());
 
     std::vector<std::vector<std::string>> plainRows;
     if (!ReadCsvRows(kPlain, plainRows, error)) return false;
-    if (plainRows.size() != kViews + 1) {
-        error = std::string(kPlain) + ": expected " + std::to_string(kViews) + " rows";
+    if (plainRows.size() != views + 1) {
+        error = std::string(kPlain) + ": expected " + std::to_string(views) + " rows";
         return false;
     }
-    out.plain.assign(kViews, 0.0);
-    for (std::size_t v = 0; v < kViews; ++v) out.plain[v] = std::stod(plainRows[v + 1][1]);
+    out.plain.assign(views, 0.0);
+    for (std::size_t v = 0; v < views; ++v) out.plain[v] = std::stod(plainRows[v + 1][1]);
 
     // The held-out path (cap) and the fit rows (everything else), with idea 80's recorded picks for the path.
     std::vector<std::int64_t> cap, picks;
@@ -407,12 +416,12 @@ bool LoadInputs(Inputs& out, std::string& error) {
         error = std::string(kPicks) + ": cap and picks must have one value per path view";
         return false;
     }
-    std::vector<bool> held(kViews, false);
+    std::vector<bool> held(views, false);
     out.path.clear();
     out.recordedPicks.clear();
     for (std::size_t i = 0; i < cap.size(); ++i) {
-        if (cap[i] < 0 || static_cast<std::size_t>(cap[i]) >= kViews || held[static_cast<std::size_t>(cap[i])]) {
-            error = std::string(kPicks) + ": cap rows must be distinct views 0..1439";
+        if (cap[i] < 0 || static_cast<std::size_t>(cap[i]) >= views || held[static_cast<std::size_t>(cap[i])]) {
+            error = std::string(kPicks) + ": cap rows must be distinct views below the view count";
             return false;
         }
         held[static_cast<std::size_t>(cap[i])] = true;
@@ -420,7 +429,7 @@ bool LoadInputs(Inputs& out, std::string& error) {
         out.recordedPicks.push_back(static_cast<std::int32_t>(picks[i]));
     }
     out.fit.clear();
-    for (std::size_t v = 0; v < kViews; ++v) if (!held[v]) out.fit.push_back(static_cast<std::uint32_t>(v));
+    for (std::size_t v = 0; v < views; ++v) if (!held[v]) out.fit.push_back(static_cast<std::uint32_t>(v));
     return true;
 }
 

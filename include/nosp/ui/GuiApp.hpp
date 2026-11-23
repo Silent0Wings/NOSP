@@ -34,6 +34,11 @@ struct GuiOptions {
     std::string smokeTab;               ///< --gui-smoke-tab KEY: the menu opens on that category, held 5 s, then exits 0
     std::string smokeScreen;            ///< --gui-smoke-screen NAME (start, mesh, idea, training, load): opens that interactive screen
     std::string smokeShot;              ///< --gui-smoke-shot PATH: a screenshot of the smoke tab or screen, taken after ~1 s
+    std::string smokeMesh;              ///< --gui-smoke-mesh PATH: the mesh path the file dialog would return (the dialog is not opened)
+    std::string smokeIdea;              ///< --gui-smoke-idea ID: with --gui-smoke-mesh, trains that winner, then opens the session
+    bool smokeQuick = false;            ///< --gui-smoke-quick: the runner gets --quick (9 to 20 s runs)
+    double smokeShotEvery = 0.0;        ///< --gui-smoke-shot-every S: during training, a screenshot <shot>_<n>.png every S seconds
+    double smokeCancelAfter = 0.0;      ///< --gui-smoke-cancel-after S: presses Cancel S seconds after training started
     bool startDebugView = false;        ///< --debug-view: the running screen starts with the debug view on (G still toggles)
 };
 
@@ -102,6 +107,9 @@ struct InteractiveState {
     bool trainDone = false;
     bool trainFailed = false;
     bool trainCancelled = false;
+    bool quick = false;         ///< the runner gets --quick
+    bool cancelling = false;    ///< CTRL_BREAK sent, waiting for the runner to end (3 s, then the tree is killed)
+    double cancelSentS = 0.0;
 };
 
 class GuiApp {
@@ -151,6 +159,9 @@ private:
     void OpenSession(const features::dataroot::Session& session); ///< sets the active session, loads that idea's feature
     bool MaybeTakeShot();   ///< --gui-smoke-shot: a screenshot once per run, ~1 s after the screen opened
     void OpenSmokeScreen(const std::string& name);
+    void SmokeStartTraining();  ///< --gui-smoke-mesh/--gui-smoke-idea: the mesh and winner picks, then Start training
+    void SmokeTrainTick();      ///< screenshots, the timed Cancel and the end of such a run
+    void FinishCancel();        ///< the runner is over (or killed): the session is marked cancelled
 
     // mechanism diagrams (GuiApp.cpp): assets/ideas/<id>_mechanism.png, one per feature entry
     void LoadDiagrams();
@@ -232,6 +243,13 @@ private:
     InteractiveState inter_;
     double shotAtS_ = 0.0;
     bool shotTaken_ = false;
+    bool trainSmoke_ = false;
+    double trainSmokeStartS_ = 0.0;
+    double nextTrainShotS_ = 0.0;
+    int trainShotCount_ = 0;
+    double endedAtS_ = 0.0;
+    bool runShotTaken_ = false;
+    int runShotCount_ = 0;
 
     // mechanism diagrams: one texture per features_ entry (id 0 when its PNG is missing)
     std::vector<Texture2D> diagrams_;

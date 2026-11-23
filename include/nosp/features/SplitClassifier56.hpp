@@ -143,6 +143,7 @@ private:
     float boundsRadius_ = 1.0f;
     spatial::LoadedDataset ds_;
     std::size_t records_ = 0;
+    std::size_t expectedViews_ = split56::kViews; ///< the dataset's view count: the recorded run's, or the active session's
     split56::Normalization norm_{};
     std::vector<std::unique_ptr<split56::Classifier>> nets_; ///< seeds 1337, 7, 42; nets_[0] is the shown one
     std::unique_ptr<spatial::AxisFamily> axis_;

@@ -6,6 +6,7 @@
 // Ideas that share a feature count as one: 09 and 59 are the recursive split predictor, 47 and 61 the hybrid root split.
 #pragma once
 
+#include <cstddef>
 #include <string>
 #include <string_view>
 #include <vector>
@@ -23,6 +24,8 @@ struct Session {
     std::string status;     ///< running | done | failed | cancelled
     double trainSeconds = 0.0;
     std::vector<std::string> files; ///< the outputs session.json lists as existing (relative to root)
+    std::size_t directions = 0;     ///< settings.directions (75) or settings.views (56): view directions of the dataset; 0 = unknown
+    std::size_t shells = 0;         ///< radius shells per direction, counted from settings.shells; 0 = unknown
 };
 
 /// Reads <root>/session.json. False with `error` when the file is missing, not JSON, or lacks the idea.
@@ -48,5 +51,12 @@ void ClearActiveSession();
 
 /// The sha256 the feature expects of its mesh: the session's (from session.json) when active, else `recordedSha`.
 [[nodiscard]] std::string ExpectedMeshSha256(std::string_view idea, std::string_view recordedSha);
+
+/// The number of views (directions x shells) the feature expects: the active session's, from session.json settings, else
+/// `recorded` (the recorded run's fixed count).
+[[nodiscard]] std::size_t ExpectedViewCount(std::string_view idea, std::size_t recorded);
+
+/// The directions per shell the feature expects: the active session's, else `recorded`.
+[[nodiscard]] std::size_t ExpectedDirections(std::string_view idea, std::size_t recorded);
 
 } // namespace nosp::features::dataroot

@@ -141,6 +141,18 @@ void Header(const char* title, const char* sub) {
     if (sub != nullptr) DrawText(sub, 40, 68, 18, GRAY);
 }
 
+/// Loads `absolute` to count its triangles and keeps it as the chosen mesh (the dialog's and the smoke option's way in).
+void TestLoadMesh(InteractiveState& s, const std::string& absolute, const std::string& label) {
+    s.meshPath = absolute;
+    s.meshLabel = label;
+    s.meshTriangles = 0;
+    s.meshError.clear();
+    const render::MeshLoadResult mesh = render::LoadObjMesh(absolute);
+    if (!mesh.ok) s.meshError = "The file could not be read.";
+    else if (mesh.mesh.Empty()) s.meshError = "The file has no triangles.";
+    else s.meshTriangles = mesh.mesh.triangles.size();
+}
+
 } // namespace
 
 // ---- entering ---------------------------------------------------------------------------------
@@ -239,16 +251,7 @@ void GuiApp::FramePickMesh() {
     GuiSetState(STATE_NORMAL);
     EndDrawing();
 
-    const auto testLoad = [&](const std::string& absolute, const std::string& label) {
-        inter_.meshPath = absolute;
-        inter_.meshLabel = label;
-        inter_.meshTriangles = 0;
-        inter_.meshError.clear();
-        const render::MeshLoadResult mesh = render::LoadObjMesh(absolute);
-        if (!mesh.ok) inter_.meshError = "The file could not be read.";
-        else if (mesh.mesh.Empty()) inter_.meshError = "The file has no triangles.";
-        else inter_.meshTriangles = mesh.mesh.triangles.size();
-    };
+    const auto testLoad = [&](const std::string& absolute, const std::string& label) { TestLoadMesh(inter_, absolute, label); };
     if (picked >= 0) {
         inter_.meshSel = picked;
         testLoad(render::ResolveAssetPath(inter_.meshes[static_cast<std::size_t>(picked)].relative),
@@ -311,6 +314,8 @@ void GuiApp::StartTraining() {
     s.trainDone = false;
     s.trainFailed = false;
     s.trainCancelled = false;
+    s.cancelling = false;
+    s.quick = options_.smokeQuick;
     s.startS = GetTime();
     s.endS = 0.0;
     s.lastPollS = 0.0;
@@ -335,7 +340,7 @@ void GuiApp::StartTraining() {
     fs::create_directories(root / "sessions", ec);
     s.runnerLog = (root / "sessions" / (name + ".runner.log")).string();
     const std::string args = "-I tools/sessions/train_session.py --idea " + s.ideaId + " --mesh \"" + s.meshPath +
-                             "\" --out \"sessions/" + name + "\"";
+                             "\" --out \"sessions/" + name + "\"" + (s.quick ? " --quick" : "");
     s.process = std::make_unique<ChildProcess>();
     std::string error;
     if (!s.process->Start(python.string(), args, root.string(), s.runnerLog, error)) {
@@ -391,11 +396,22 @@ void GuiApp::PollTraining() {
 }
 
 void GuiApp::CancelTraining() {
+    // Ask the runner to stop itself first (CTRL_BREAK: it ends its child tools and writes status cancelled); FrameTraining
+    // kills the tree if it is still running 3 s later.
     InteractiveState& s = inter_;
-    if (s.process) s.process->Kill(); // the whole process tree
+    if (!s.process || s.cancelling) return;
+    s.cancelling = true;
+    s.cancelSentS = GetTime();
+    if (!s.process->RequestStop()) s.cancelSentS = GetTime() - 3.0; // could not be sent: go straight to the kill
+}
+
+void GuiApp::FinishCancel() {
+    InteractiveState& s = inter_;
+    if (s.process && s.process->Running()) s.process->Kill(); // the whole process tree
     s.process.reset();
+    s.cancelling = false;
     s.trainCancelled = true;
-    // The runner could not write "cancelled" itself when its tree is killed: the app does.
+    // A runner that ended on its own wrote "cancelled"; a killed one could not, so the app does.
     try {
         const fs::path file = fs::path(s.outDir) / "session.json";
         nlohmann::json j = nlohmann::json::object();
@@ -406,6 +422,7 @@ void GuiApp::CancelTraining() {
                 if (old.is_object()) j = std::move(old);
             }
         }
+        if (j.value("status", std::string()) == "cancelled") return;
         j["status"] = "cancelled";
         if (!j.contains("idea")) j["idea"] = s.ideaId;
         if (!j.contains("mesh_source")) j["mesh_source"] = s.meshPath;
@@ -419,8 +436,9 @@ void GuiApp::CancelTraining() {
 
 void GuiApp::FrameTraining() {
     InteractiveState& s = inter_;
+    if (s.cancelling && (!s.process || !s.process->Running() || GetTime() - s.cancelSentS >= 3.0)) FinishCancel();
     const bool running = s.process != nullptr;
-    if (running) PollTraining();
+    if (running && !s.cancelling) PollTraining();
     if (s.trainDone) {
         dr::Session ses;
         std::string error;
@@ -442,9 +460,9 @@ void GuiApp::FrameTraining() {
     BeginDrawing();
     ClearBackground(kBackground);
     Header(TextFormat("Training idea %s on %s", s.ideaId.c_str(), s.meshLabel.c_str()), nullptr);
-    const std::string stageText = s.stageCount > 0 ? std::string(TextFormat("Stage %d of %d: %s", s.stageIndex, s.stageCount, s.stage.c_str()))
+    const std::string stageText = s.stageCount > 0 ? std::string(TextFormat("Stage %d of %d: %s", std::min(s.stageIndex + 1, s.stageCount), s.stageCount, s.stage.c_str()))
                                                    : s.stage;
-    DrawText(over ? (s.trainCancelled ? "Cancelled" : "Stopped") : stageText.c_str(), 40, 76, 20, ORANGE);
+    DrawText(over ? (s.trainCancelled ? "Cancelled" : "Stopped") : s.cancelling ? "Cancelling..." : stageText.c_str(), 40, 76, 20, ORANGE);
     float value = s.fraction;
     GuiProgressBar(Slot(40, 120, 880, 28), "", "", &value, 0.0f, 1.0f);
     DrawText(TextFormat("%.0f %%", s.fraction * 100.0f), 930, 124, 18, RAYWHITE);
@@ -453,7 +471,9 @@ void GuiApp::FrameTraining() {
     if (s.trainCancelled) DrawText("Cancelled. The session is marked cancelled and cannot be opened.", 40, 260, 18, ORANGE);
     if (s.trainFailed) DrawWrapped(s.trainError, 40, 260, 1100, 18, kRed);
     if (running) {
+        GuiSetState(s.cancelling ? STATE_DISABLED : STATE_NORMAL);
         cancel = GuiButton(Slot(40, 320, 200, 44), "Cancel");
+        GuiSetState(STATE_NORMAL);
         DrawText("The window stays responsive while the runner works.", 40, 380, 16, GRAY);
     } else {
         back = BackButton(320);
@@ -636,6 +656,71 @@ void GuiApp::OpenSmokeScreen(const std::string& name) {
         inter_.trainFailed = false;
         inter_.trainCancelled = false;
         screen_ = Screen::Training;
+    }
+}
+
+void GuiApp::SmokeStartTraining() {
+    // The mesh comes through the same loader as the dialog's answer; the winner is picked by its id.
+    EnterSessionStart();
+    TestLoadMesh(inter_, options_.smokeMesh, fs::path(options_.smokeMesh).filename().string());
+    inter_.ideaSel = -1;
+    for (std::size_t i = 0; i < sizeof(kIdeas) / sizeof(kIdeas[0]); ++i) {
+        if (options_.smokeIdea == kIdeas[i].id && kIdeas[i].enabled) inter_.ideaSel = static_cast<int>(i);
+    }
+    trainSmokeStartS_ = GetTime();
+    nextTrainShotS_ = options_.smokeShotEvery;
+    if (inter_.meshTriangles == 0 || inter_.ideaSel < 0) {
+        std::fprintf(stderr, "[NOSP] smoke: cannot train idea '%s' on '%s' (%s)\n", options_.smokeIdea.c_str(),
+                     options_.smokeMesh.c_str(), inter_.meshError.c_str());
+        smokeDone_ = true;
+        return;
+    }
+    std::printf("[NOSP] smoke: training idea %s on %s (%zu triangles)%s\n", options_.smokeIdea.c_str(), options_.smokeMesh.c_str(),
+                inter_.meshTriangles, options_.smokeQuick ? ", quick" : "");
+    StartTraining();
+}
+
+void GuiApp::SmokeTrainTick() {
+    const double t = GetTime() - trainSmokeStartS_;
+    const std::string base = options_.smokeShot.empty() ? std::string("smoke") : options_.smokeShot;
+    const auto shot = [&](const std::string& tag) {
+        const std::string name = base + "_" + tag + ".png";
+        TakeScreenshot(name.c_str());
+        std::printf("[NOSP] smoke: screenshot %s (t = %.1f s, bar %.0f %%)\n", name.c_str(), t, inter_.fraction * 100.0f);
+    };
+    if (screen_ == Screen::Training && options_.smokeShotEvery > 0.0 && t >= nextTrainShotS_) {
+        shot(std::to_string(++trainShotCount_));
+        nextTrainShotS_ += options_.smokeShotEvery;
+    }
+    if (screen_ == Screen::Training && options_.smokeCancelAfter > 0.0 && t >= options_.smokeCancelAfter && inter_.process &&
+        !inter_.cancelling) {
+        std::printf("[NOSP] smoke: Cancel pressed at t = %.1f s\n", t);
+        CancelTraining();
+    }
+    if (screen_ == Screen::Running) {
+        // the running screen's path cycles through near and far views: three shots show different frames
+        if (runShotCount_ < 3 && runFrames_ >= 10 + 40 * runShotCount_) shot("running" + std::to_string(++runShotCount_));
+        if (runShotCount_ >= 3 && !runShotTaken_) {
+            runShotTaken_ = true;
+            std::printf("[NOSP] smoke: session open in the running screen\n");
+            smokeDone_ = true;
+        }
+        return;
+    }
+    // training over without opening: failed, cancelled, or a session that could not be opened
+    const bool over = (screen_ == Screen::Training && !inter_.process && (inter_.trainFailed || inter_.trainCancelled)) ||
+                      screen_ == Screen::LoadSession || failed_;
+    if (over) {
+        if (endedAtS_ <= 0.0) endedAtS_ = GetTime();
+        if (GetTime() - endedAtS_ >= 1.5) {
+            shot("end");
+            std::printf("[NOSP] smoke: ended: %s%s\n", inter_.trainCancelled ? "cancelled " : "", inter_.trainError.c_str());
+            smokeDone_ = true;
+        }
+    }
+    if (t > 900.0) {
+        std::printf("[NOSP] smoke: time limit\n");
+        smokeDone_ = true;
     }
 }
 
