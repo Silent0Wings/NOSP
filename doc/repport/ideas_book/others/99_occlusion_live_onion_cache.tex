@@ -70,9 +70,9 @@ Idea \idearef{95}'s trained networks (3 seeds per merged mesh, reused unchanged)
   \draw[nosp/arrow] (arms) -- (runs); \draw[nosp/arrow] (runs) -- (stat); \draw[nosp/arrow] (stat) -- (gate);
   \draw[nosp/arrow] (gate) -- (pass); \draw[nosp/arrow] (gate) -- (fail);
 \end{tikzpicture}
-\caption{Idea 99 gate (declared 2026-11-13, my round 50 of decisions, before any run).}\label{fig:o99-3}
+\caption{Idea 99 gate (declared 2026-11-13, round 50, before any run).}\label{fig:o99-3}
 \end{figure}
-The gate: for every tier, the median over its meshes of the pooled frame cost (cache work, miss work and live network GPU draw) over the pooled full-mesh GPU draw is below 1, with its 95 \% upper end below 1, and a pooled A/A control within 0.25 \% of 1.
+The gate, per tier: frame cost (cache work, miss work and live network GPU draw) must beat the full-mesh GPU draw (median over its meshes and 95 \% upper end below 1), and a pooled A/A control must be within 0.25 \% of 1.
 
 \subsection*{Guards of a run}
 \Cref{fig:o99-seq} shows a full run in order, and every point where a guard can stop it before the gate is read.
@@ -123,7 +123,7 @@ The GPU draw is cheap, but the frame's miss work on the CPU outweighs everything
   \draw[nosp/arrow] (s1) -- (s2); \draw[nosp/arrow] (s2) -- (s3); \draw[nosp/arrow] (s3) -- (s4);
 \end{tikzpicture}
 \caption{How idea \idearef{99} ended: one FAIL on an INVALID record, kept final, then a quiet re-time on a valid record repeated it.\label{fig:o99-rv1}}
-\end{figure} The round 50 gate note is tagged "[ambigious] [need revision]". The catalog gives the failure class as \texttt{implementation}; the decisions file gives the cause as the CPU miss cost. My follow-up (round 50 item 18, 2026-11-14) is a new variant, idea \idearef{125} (a rebuilt live cache), not a re-run of this code. Idea \idearef{125} graduated (winning\_ideas/125\_occlusion\_live\_cache\_rebuilt); this idea did not.
+\end{figure} The round 50 gate note is tagged "[ambigious] [need revision]". The catalog's failure class is \texttt{implementation}. My decisions file blames the CPU miss cost. I followed up with a new variant, idea \idearef{125} (a rebuilt live cache), not a re-run (round 50, item 18, 2026-11-14). Idea \idearef{125} graduated (winning\_ideas/125\_occlusion\_live\_cache\_rebuilt). This idea did not.
 
 \subsection*{Cost}
 Re-time (the record that stands): 6693 s (about 1 hour 52 minutes, 2026-11-14). The first run on 2026-11-13: time not recorded in the files read. Training: none. Estimate against real time: \notrecorded.

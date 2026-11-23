@@ -84,7 +84,7 @@ A 5-128-128 network with one output per group, trained on the GPU on 8 times the
 \end{tikzpicture}
 \caption{\texttt{150\string_shadow\string_caster\string_gpu\string_network} test gate, as recorded.}\label{fig:o150-4}
 \end{figure}
-Gate as proposed (for me to confirm): per tier, worst-seed frame cost of the network over light-frustum culling below 1, CI upper below 1, against both the CPU and the GPU frustum.
+Gate (proposed, I still have to confirm): per tier, the network's worst-seed frame cost must beat light-frustum culling, on both the CPU and the GPU frustum, with CI upper below 1.
 \subsection*{Guards of a run}
 \Cref{fig:o150-seq} shows a full run in order, and every point where a guard can stop it before the gate is read.
 \begin{nospseq}{run\_all.bat,integrity,run\_flow.py,tool (C++),GPU,gate}{150 full run (only the quick run exists): the stages of its flow and the guards that can stop it (red). Stages from its run\_flow.py; guards from the playground rules.\label{fig:o150-seq}}

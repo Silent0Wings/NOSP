@@ -102,7 +102,7 @@ Classifier vs best constant & 972 views each & idea \idearef{56} MLP (reused) & 
 \end{nospchart}
 
 \subsection*{Limits and disclaimer}
-The 0.2 to 0.5 \% gain seen on the proxy did not show in wall-clock time. Inference was about 2.5 to 2.9 \% of traversal. By the rule fixed before the run, the classifier line closes, and idea \idearef{56} stays a proxy-only pass (line 396). My later note (item 223) calls this test a known failure; the verdict stays FAIL. Item 117 gives the cause as no headroom: a perfect picker reached only 1.36 \% on the proxy.
+The 0.2 to 0.5 \% gain seen on the proxy did not show in wall-clock time. Inference was about 2.5 to 2.9 \% of traversal. By the rule fixed before the run, the classifier line closes, and idea \idearef{56} stays a proxy-only pass (line 396). Item 117 gives the cause as no headroom: a perfect picker reached only 1.36 \% on the proxy. My later note (item 223) calls this test a known failure. The verdict stays FAIL.
 
 \subsection*{Cost}
 Inference: 15.9 to 16.9 us per pick, about 2.5 to 2.9 \% of the classifier's traversal (README). Time to run: \notrecorded.

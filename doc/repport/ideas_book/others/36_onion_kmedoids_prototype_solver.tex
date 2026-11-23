@@ -57,7 +57,7 @@ No model is trained. The prototypes come from k-medoids (368.5 prototypes on ave
 \end{tikzpicture}
 \caption{Gate of \texttt{36\_onion\_kmedoids\_prototype\_solver} (schematic).}\label{fig:o36-3}
 \end{figure}
-For every seed and split: the hits keep rho of at least 0.97 on at least 97 \% of non-flat held-out views, with a non-flat hit rate of at least 35 \%; and on the scripted paths the solver skips at least 10 points more inferences than the radius-map gate.
+For every seed and split, two things must hold. The hits keep rho of at least 0.97 on at least 97 \% of non-flat held-out views, with a non-flat hit rate of at least 35 \%. On the scripted paths the solver skips at least 10 points more inferences than the radius-map gate.
 
 \subsection*{Guards of a run}
 \Cref{fig:o36-seq} shows a full run in order, and every point where a guard can stop it before the gate is read.
@@ -86,7 +86,7 @@ k-medoids prototypes & 6 units (3 seeds x 2 splits) & k-medoids & none & minimum
 \end{table}
 
 \subsection*{Limits and disclaimer}
-The hit rate was zero in the worst unit, so no non-flat view was accepted there. On the paths the solver skipped about 80 points fewer inferences than the radius-map gate in the worst case. I confirmed the strict readings on 2026-11-02 (README). The fail class is not recorded in the catalog.
+In the worst unit the hit rate was zero, so no non-flat view was accepted there. On the paths, in the worst case, the solver skipped about 80 points fewer inferences than the radius-map gate. I confirmed the strict readings on 2026-11-02 (README). The fail class is not recorded in the catalog.
 
 \subsection*{Cost}
 Time to run: \notrecorded. Time to train: \notrecorded. Wall-clock times are not in the verdict file.

@@ -1,7 +1,7 @@
 \ideaheader{140\string_tiled\string_light\string_lists\string_counted}{Idea 140: Tiled light lists with inference counted}{\textcolor{nospRest}{\textbf{PASS BY THE RULE, DROPPED}}}{culling}{inference}{CPU}{speed}{Idea 106's learned tile light lists, with the network's inference timed inside the build.}
 
 \subsection*{Mechanism}
-The learned test keeps only some lights for each tile. An exact frustum test then checks the kept lights. This variant times the inference in C++: ONNX Runtime\citep{onnxruntime} at fp32, fp16 and int8, a small hand-written network, and a keep-mask table over camera cells with exact fallback.
+The learned test keeps some lights per tile, and an exact frustum test checks the kept ones. This variant times inference in C++ in several ways. They are ONNX Runtime\citep{onnxruntime} at fp32, fp16 and int8, a small hand-written network, and a keep-mask table over camera cells with exact fallback.
 \Cref{fig:o140-1} shows which part runs where and what passes between them; \Cref{fig:o140-sbs} compares it with the exact build.
 \begin{figure}[H]\centering
 \begin{tikzpicture}[node distance=8mm and 15mm]

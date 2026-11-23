@@ -1,7 +1,7 @@
 \ideaheader{134\string_occlusion\string_node\string_pruning\string_usable}{Idea 134: Node pruning with a usable-network rule}{\textcolor{nospWin}{\textbf{PASS, NOT GRADUATED}}}{culling}{mix}{GPU}{speed}{Idea 100's node-pruning network, retrained with the next seed when it decides nothing on its own validation views.}
 
 \subsection*{Mechanism}
-The network keeps or drops tree nodes, then exact back-face culling runs on the kept groups. The new rule: after training, a network that decides nothing on its validation views is retrained with the next seed of a fixed list, at most 3 times, and logged.
+The network keeps or drops tree nodes, then exact back-face culling runs on the kept groups. New rule: a trained network that decides nothing on its validation views is retrained with the next seed from a fixed list, up to 3 times, and each retry is logged.
 
 \subsection*{Architecture}
 \Cref{fig:o134-arch} shows which part runs where: the trained network and the scene tree are built once; everything per view runs on the GPU.
@@ -79,7 +79,7 @@ Idea \idearef{100}'s network, architecture \notrecorded{} here (see idea \ideare
 \end{tikzpicture}
 \caption{\texttt{134\string_occlusion\string_node\string_pruning\string_usable} test gate, as recorded.}\label{fig:o134-4}
 \end{figure}
-Gate as recorded (idea \idearef{100}, unchanged): per tier, the median over meshes of the pruned mesh GPU time divided by exact back-face culling, below 1, with CI upper below 1; the A/A control within 0.25 \% of 1.
+Gate (same as idea \idearef{100}): per tier, the pruned mesh must take less GPU time than exact back-face culling (median over meshes below 1, CI upper below 1), and the A/A control must be within 0.25 \% of 1.
 
 \subsection*{Guards of a run}
 \Cref{fig:o134-seq} shows a full run in order, and every point where a guard can stop it before the gate is read.

@@ -56,7 +56,7 @@ No model is trained. There is no network and no inference: the 12 trees are buil
 \end{tikzpicture}
 \caption{Gate of \texttt{37\_per\_instance\_view\_bucket} (schematic).}\label{fig:o37-3}
 \end{figure}
-PASS when, on H01 to H06, E1 reduces the mean composite ray cost versus one shared SAH \citep{goldsmith1987automatic,macdonald1990heuristics} tree (E0) by at least 5 \% pooled, and versus the best single variant (C1) by at least 1 \% pooled, and no scene's ray or culling cost is more than 1 \% worse than E0.
+PASS needs three things on H01 to H06. First, E1 cuts the pooled mean composite ray cost by at least 5 \% against one shared SAH \citep{goldsmith1987automatic,macdonald1990heuristics} tree (E0). Second, E1 cuts it by at least 1 \% pooled against the best single variant (C1). Third, no scene's ray or culling cost is more than 1 \% worse than E0.
 
 \subsection*{Guards of a run}
 \Cref{fig:o37-seq} shows a full run in order, and where a guard can stop it before the gate is read.

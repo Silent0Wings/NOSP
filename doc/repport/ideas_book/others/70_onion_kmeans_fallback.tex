@@ -1,6 +1,7 @@
 \ideaheader{\detokenize{70_onion_kmeans_fallback}}{Idea 70: Onion with k-means fallback}{\verdictFail}{knn}{table}{CPU}{speed (not shown)}{Stored neighbour votes answer confident views, and a k-means table answers the rest, with no model run.}
 
 \subsection*{Mechanism}
+Each view looks at its five nearest stored views. If they agree and are close, it reuses their answer. Otherwise a table answers. This reuse is called an onion: a stored answer reused while the camera stays inside a zone around where it was computed.
 A held-out view is keyed by its direction and log distance. If its five nearest stored views vote for one plane with enough agreement and the nearest is close enough, the onion's plane is used. Otherwise the k-means table gives the plane of the cluster the view falls in. The chosen plane is priced against the recorded SAH~\citep{goldsmith1987automatic,macdonald1990heuristics} cost of the same view.
 \Cref{fig:o70-1} shows the idea at run time.
 \begin{figure}[H]\centering

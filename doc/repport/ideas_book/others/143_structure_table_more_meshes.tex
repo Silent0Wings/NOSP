@@ -62,7 +62,7 @@ No network. The table is over view-direction cells. Its input is the recorded pa
 \end{tikzpicture}
 \caption{\texttt{143\string_structure\string_table\string_more\string_meshes} test gate, as recorded.}\label{fig:o143-3}
 \end{figure}
-Gate as declared (item 64): for each of the 9 measured meshes and both splits, the pooled table cost over the pooled best single structure cost on the held-out views must be at most 0.97 where the unit has headroom on the training views, and at most 1.0 (do no harm) for units without headroom and for every cap holdout unit.
+Gate (item 64): on held-out views, for each of the 9 meshes and both splits, the table's cost divided by the best single structure's cost must be at most 0.97 where the training views show headroom. Otherwise it must be at most 1.0 (do no harm), as it must for every cap holdout unit.
 
 \subsection*{Guards of a run}
 \Cref{fig:o143-seq} shows the flow as it is written, and where a guard would stop it. The idea was never run, so no verdict was recorded.

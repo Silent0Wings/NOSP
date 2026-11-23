@@ -1,7 +1,7 @@
 \ideaheader{154\string_part\string_lod\string_margin\string_gpu}{Idea 154: Part level of detail with margin labels on the GPU}{\verdictRest}{culling}{inference}{GPU}{speed}{Part level of detail chosen by a network on the GPU, with margin labels that never drop a visible part.}
 
 \subsection*{Mechanism}
-Idea \idearef{124} failed one tier: its levels fell under the 40 dB picture floor on many views. This variant fits labels to a 43 to 46 dB margin, never drops a part that a pose can see, and biases to the finer level when unsure. The network runs in a compute pass whose levels feed indirect draws.
+Idea \idearef{124} failed one tier because its levels fell under the 40 dB picture floor on many views. This variant trains to a 43 to 46 dB margin, never drops a part a pose can see, and picks the finer level when unsure. The network runs in a compute pass whose levels feed indirect draws.
 \Cref{fig:o154-1} shows which part runs where and what passes between them.
 \begin{figure}[H]\centering
 \begin{tikzpicture}[node distance=8mm and 15mm]
@@ -65,7 +65,7 @@ A level network trained on margin labels, with 3.7 times the poses of idea \idea
 \end{tikzpicture}
 \caption{\texttt{154\string_part\string_lod\string_margin\string_gpu} test gate, as recorded.}\label{fig:o154-4}
 \end{figure}
-Gate as proposed (I still have to confirm it): per tier, the worst-seed network frame time (GPU inference, level select and indirect draw) divided by the distance rule is below 1, with CI upper below 1, and below the whole mesh. A view under 40 dB is charged the whole mesh time.
+Gate (proposed, I still have to confirm): per tier, the worst-seed frame time (GPU inference, level select, indirect draw) must be below the distance rule and below the whole mesh, with CI upper below 1. A view under 40 dB is charged the whole mesh time.
 
 \subsection*{Guards of a run}
 \Cref{fig:o154-seq} shows the planned full run in order and every guard that can stop it; only the quick run was done.

@@ -1,7 +1,7 @@
 \ideaheader{\detokenize{83_root_bvh_tree_library}}{Idea 83: Root BVH with a small library of eight trees}{\textcolor{nospWin}{\textbf{PASS 4/4}} \textit{(not graduated)}}{gradient}{table}{CPU}{speed}{Idea 75's per-view pick is kept, but chosen from eight prebuilt trees per mesh instead of 153, with the per-frame cost measured.}
 
 \subsection*{Mechanism}
-A library of at most eight joined trees per mesh, chosen on training views, replaces idea \idearef{75}'s 153 trees (17 to 564 MB), with plain bvh-index as fallback. Each view looks up its tree by a nearest-neighbour rule; the lookup and the tree switch are timed in C++.
+Idea \idearef{75} keeps 153 trees (17 to 564 MB). Here each mesh keeps at most eight joined trees, chosen on training views, with plain bvh-index as fallback. Each view picks its tree by a nearest-neighbour rule. I time the lookup and the tree switch in C++.
 \Cref{fig:o83-1} shows the parts, where each runs and what passes between them.
 \begin{figure}[H]\centering
 \begin{tikzpicture}[node distance=7mm and 15mm]

@@ -72,7 +72,7 @@ Small copies of idea \idearef{09}'s recursive model, nine member seeds and three
 \end{tikzpicture}
 \caption{Gate of \texttt{54\_uncertainty\_ensemble\_vote} (schematic).}\label{fig:o54-4}
 \end{figure}
-For every ensemble: vote plus sweep, divided by the mean member cost on held-out views, is at most 0.99; vote plus sweep divided by the depth-2 heuristic is below 1.0; and the exact-sweep rate is at most 0.2 of nodes.
+For every ensemble on held-out views, three things must hold. The vote plus sweep cost must be at most 0.99 of the mean member cost. It must be below 1.0 of the depth-2 heuristic cost. The exact sweep must run on at most 0.2 of nodes.
 
 \subsection*{Guards of a run}
 \Cref{fig:o54-seq} shows a full run in order, and every point where a guard can stop it before the gate is read.
@@ -111,7 +111,7 @@ Vote plus sweep against heuristic & held-out, 40 views & 9 members & ONNX, CPU &
 \end{nospchart}
 
 \subsection*{Limits and disclaimer}
-The ensembles miss the 0.99 member bar, and E2 by only 0.0008. The heuristic ratio and the sweep rate pass. Inference is over budget: the plan records idea \idearef{09}'s p99 at 1080 us, and three members multiply it unless batched (README). The fail class is not recorded.
+The ensembles miss the 0.99 member bar, and E2 by only 0.0008. The heuristic ratio and the sweep rate pass. Inference is over budget: the plan records idea \idearef{09}'s p99 at 1080 us, and three members multiply it unless batched (README). The catalog does not record a fail class.
 
 \subsection*{Cost}
 Idea \idearef{09}'s p99 is 1080 us at the last full run (README), before the three members. Time to run: \notrecorded.

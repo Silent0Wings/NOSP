@@ -97,7 +97,7 @@ Seeds & Meshes & Training & Inference & Result \\\midrule
 \end{tikzpicture}
 \caption{21 after the run: the verdict file stands, the audit set the decision to DROP, and the series was closed.\label{fig:o21-rv1}}
 \end{figure}
-The gate has a weak point: on the cap-holdout split, all 900 test views share one optimum, so the gate there is nearly degenerate. A re-run that reported 8 of 8 did not match this verdict file, which says 7 of 8.
+The gate has a weak point: on the cap-holdout split (the top views of the sphere, held out), all 900 test views share one optimum, so the gate there barely tests anything. A re-run reported 8 of 8. This verdict file says 7 of 8.
 
 \subsection*{Cost}
 Run time: \notrecorded. Training time: \notrecorded.

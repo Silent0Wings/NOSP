@@ -27,7 +27,7 @@
   \cardrow{Out of scope}{Small scenes (12 \% slower than winner \idearef{168}'s table at 10 objects); scene types other than my scene (idea \idearef{166}); shading.}
   \cardrow{Baseline}{Per-object frustum culling and draw everything. Reported beside the gate: winner \idearef{168}'s table alone, host bins (idea \idearef{147}), and idea \idearef{173}'s upper limit.}
   \cardrow{Comparison protocol}{10, 40 and 160 objects of 9 merged meshes; walk-through mix; seeds 1337, 2024, 7, worst seed; 95 \% bootstrap CI\citep{efron1993bootstrap}; one laptop, RTX 3080; hardware record VALID.}
-  \cardrow{Trained where}{Nothing is trained in 174; no network is used. The stored tables are winner \idearef{168}'s (idea \idearef{145}'s table); they were filled on the CPU (idea \idearef{100}'s network through ONNX Runtime\citep{onnxruntime}'s CPU provider, then a NumPy union; idea \idearef{132}'s export\_masks.py).}
+  \cardrow{Trained where}{Nothing is trained in 174; no network is used. The stored tables are winner \idearef{168}'s (idea \idearef{145}'s table); they were filled on the CPU. Idea \idearef{100}'s network ran through ONNX Runtime\citep{onnxruntime}, then NumPy merged the masks (idea \idearef{132}'s export\_masks.py).}
   \cardrow{Inferred where}{No network at run time. Host work (frustum test, keys, record upload) runs on the CPU every frame. The bin test is one GPU compute shader pass per frame; its cost is inside the gated frame time.}
   \cardrow{Train--run mismatch}{None recorded for 174 itself; its tables come from winner \idearef{168}.}
   \cardrow{Ablation evidence}{Against winner \idearef{168}'s table alone and idea \idearef{173}'s upper limit (this arm is 6 to 25 \% behind it). No other ablation recorded.}
@@ -193,7 +193,7 @@ Recorded medians, as ratios to the baseline, and the gap to the upper limit of i
 
 \subsection*{Limits and disclaimer}
 \begin{itemize}
-  \item CONDITIONAL WIN, as I graduated it (item 204): the bin test in one GPU pass pays only in large scenes. Against winner \idearef{168}'s stored table it gains only in the largest scene, is about level in the middle one, and is SLOWER in the smallest; the percentages are in the charts above. It is faster than per-object frustum culling at every size.
+  \item CONDITIONAL WIN, as I graduated it (item 204): the GPU bin pass pays off in large scenes. Against winner \idearef{168}'s stored table it is faster in the largest scene, about level in the middle one and SLOWER in the smallest (percentages in the charts above). It beats per-object frustum culling at every size.
   \item It is slower than winner \idearef{168} at one size and more complex. The main session put that case to me rather than applying it silently (item 203).
   \item The fixed cost of the pass (about 21,800 entries and 17,100 draw commands) is larger than the bins save in the small scene. Merging neighbouring bins, which would cut the commands, was not chosen and is not queued.
   \item Only my scene (idea \idearef{166}) was tested. Other scene types are not measured.

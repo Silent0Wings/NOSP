@@ -109,7 +109,7 @@ Charged oracle, rerank every view, k = 2 & interleaved, seed 1337 & none & none 
 \end{nospchart}
 
 \subsection*{Limits and disclaimer}
-The pre-check failed on the cap views: even a perfect pick, with its estimate rays charged, cost 0.7 \% more than the global best there. On interleaved views it reached 0.944, so the failure is on unseen directions. The verdict file records a 5.7 \% oracle gain. The catalog abstract gives about 4.4 \% for the bunny \citep{turk1994zippered}, and idea \idearef{46}'s README gives 4.369 \% for the same bunny oracle. The verdict file's 5.693 \% is used here.
+The pre-check failed on the cap views (the top views of the sphere, held out): even a perfect pick, with its estimate rays charged, cost 0.7 \% more than the global best there. On interleaved views it reached 0.944, so the failure is on unseen directions. The verdict file records a 5.7 \% oracle gain, exactly 5.693 \%, and I use that number. The catalog abstract gives about 4.4 \% for the bunny \citep{turk1994zippered}. Idea \idearef{46}'s README gives 4.369 \% for the same bunny oracle.
 
 \subsection*{Cost}
 The train and calibrate stages ran: idea \idearef{46}'s CE selector was trained on the training fold, exported to ONNX and calibrated. The pre-check then stopped the flow, so no scored run followed and no measured run was timed past it. Time to run: \notrecorded.

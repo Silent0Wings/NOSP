@@ -60,7 +60,7 @@ No picture of this idea exists in \texttt{doc/repport/diagrams/} or in \texttt{.
   {A small tree of one view, as an example: a box test on every reached node against a network that accepts a node as fully inside. Illustration, not a measured view.\label{fig:o120-2}}
 
 \subsection*{Model}
-An MLP with 3 x 128 hidden layers, 8 frustum features, one keep probability per node, three seeds, 400 training views per mesh (owner\_decisions.md line 1111; playground README). ONNX Runtime on the CPU, one thread, from Python per view, outside the gate.
+An MLP with 3 x 128 hidden layers, 8 frustum features and one keep probability per node. It is trained on 400 views per mesh with three seeds (playground README). It runs in ONNX Runtime on one CPU thread, from Python per view, outside the gate.
 \Cref{fig:o120-3} shows the training path.
 \begin{figure}[H]\centering
 \begin{tikzpicture}[node distance=4mm and 5mm]
@@ -145,7 +145,7 @@ Pooled A/A control & 9 merged meshes & none & none & 0.9998-1.0003; half-width 0
 \end{nospchart}
 
 \subsection*{Limits and disclaimer}
-FAIL on 1 of 3 tiers, and the gain is not the network (\Cref{fig:o120-flow}). The audit of 2026-11-17 found no room, and I dropped it (owner\_decisions.md line 1111, failure-class table; item 117).
+FAIL: only 1 of 3 tiers passes, and the gain does not come from the network (\Cref{fig:o120-flow}). The 2026-11-17 audit found no room, so I dropped it (item 117).
 \begin{figure}[H]\centering
 \begin{tikzpicture}[node distance=4mm and 4mm]
   \node[nosp/data, text width=3.2cm] (a) {hierarchical walk (reference)};

@@ -90,7 +90,7 @@ ResMLP trunk with a scalar head and a 64-cell grid head (tools/training/train\_s
 \end{tikzpicture}
 \caption{Gate of \texttt{33\_gaussian\_splat\_view\_culling} (schematic).}\label{fig:o33-4}
 \end{figure}
-Gate G1 (pre-check): one head must remove at least 25 \% of the splats and of the sorted tile keys, averaged over views. G2/G3 (decides): one head must keep at least 99 \% of views at 40 dB, none below 35 dB, a mean eta of at least 0.70 of the oracle, at least 15 \% fewer tile keys than b0, and fewer tile keys than b1.
+Gate G1 (pre-check): one head must remove at least 25 \% of the splats and of the sorted tile keys, averaged over views. Gate G2/G3 (decides): one head must meet all of these. It keeps at least 99 \% of views at 40 dB. No view falls below 35 dB. Its mean eta is at least 0.70 of the oracle. It uses at least 15 \% fewer tile keys than b0. It uses fewer tile keys than b1.
 
 \subsection*{Guards of a run}
 \Cref{fig:o33-seq} shows a full run in order, and every point where a guard can stop it before the gate is read.

@@ -75,7 +75,7 @@ Idea \idearef{51} and \idearef{56}'s MLP (8353 parameters), trained offline, run
 \end{tikzpicture}
 \caption{Gate of \texttt{66\_classifier\_bucket\_table} (schematic).}\label{fig:o66-4}
 \end{figure}
-For every mesh, taking the worst of 3 training seeds, on the unseen directions (cap-holdout): the table's pooled cost divided by SAH \citep{goldsmith1987automatic,macdonald1990heuristics}'s is below 1, and its 95 \% upper bound, resampling whole directions, is below 1.
+Gate: on the unseen directions (cap-holdout), for every mesh and its worst of 3 training seeds, the table's pooled cost must beat SAH's \citep{goldsmith1987automatic,macdonald1990heuristics}. The ratio and its 95 \% upper bound (resampling whole directions) must both be below 1.
 
 \subsection*{Guards of a run}
 \Cref{fig:o66-seq} shows a full run in order, and every point where a guard can stop it before the gate is read.

@@ -1,7 +1,7 @@
 \ideaheader{136\string_occlusion\string_node\string_pruning\string_cap\string_usable}{Idea 136: Node pruning with a held-out cap test}{\textcolor{nospWin}{\textbf{PASS, NOT GRADUATED}}}{culling}{mix}{GPU}{speed}{Ideas 134 and 135 plus the held-out far cap views; the seed that kept every node was retrained and a new seed was kept.}
 
 \subsection*{Mechanism}
-A seed is kept only when the network passes three tests: the validation views, the far training views and the held-out far cap views. The held-out views now help choose a network. Idea \idearef{100} gate and output layout are unchanged.
+A seed is kept only if the network decides something on all three view sets: validation, far training and held-out far cap views. Choosing a network now uses the held-out views. Idea \idearef{100} gate and output layout are unchanged.
 \Cref{fig:o136-1} shows the idea at run time.
 \begin{figure}[H]\centering
 \begin{tikzpicture}[node distance=4mm and 5mm]

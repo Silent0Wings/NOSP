@@ -17,7 +17,7 @@
   goal={use the stored lists in both passes of one shaded frame},
   render=175, renderlabel={the app, scene of 40 objects, debug view: yellow-orange: kept sun casters, magenta ghosts: skipped groups; green or orange: objects from the cache or the network; inset: the shadow map}}
 
-\starsummary{Winners 169 (sun shadow tables), 171 (caches) and 168 (stored tables) had each been shown alone. It was not known whether one real shaded frame gains from using them together.}{Make the whole shaded frame (shadow pass plus camera pass) faster than the plain pipeline and than drawing everything in both passes, with every decision counted.}{The sun pass draws only the casters its stored sun row lists. The camera pass draws the parts the caches (arm A) or the stored table (arm B) keep, and samples the shadow map\citep{williams1978casting}. The two lists are independent.}{Both combined arms are faster than the plain pipeline and than drawing everything, the caches arm more than the stored-table arm, though arm B hides some visible pixels and the shadow bias is untuned (charts in the results).}
+\starsummary{Winners 169 (sun shadow tables), 171 (caches) and 168 (stored tables) had each been shown alone. It was not known whether one real shaded frame gains from using them together.}{Make the whole shaded frame (shadow pass plus camera pass) faster than the plain pipeline and than drawing everything in both passes, with every decision counted.}{The sun pass draws only the casters its stored sun row lists. The camera pass draws the parts the caches (arm A) or the stored table (arm B) keep, and samples the shadow map\citep{williams1978casting}. The two lists are independent.}{Both combined arms beat the plain pipeline and draw-everything, and the caches arm beats the stored-table arm. Arm B hides some visible pixels, and the shadow bias is untuned (charts in the results).}
 
 \begin{winnercard}
   \cardrow{Objective}{Whole shaded frame time in microseconds (shadow pass plus camera pass); lower is better.}
@@ -208,7 +208,7 @@ The shadow maps are exact, and the camera's list does not change the sun's list:
 
 \subsection*{Limits and disclaimer}
 \begin{itemize}
-  \item The shadow bias is a constant (0.0010) and is untuned. No tried value gives a clean picture (the tried range is in the card below): self-shadowing covers about a quarter of the sun-facing pixels, and the bias loses shadow on part of the shadow pixels (chart below). The cause was not tested.
+  \item The shadow bias is fixed at 0.0010 and untuned. No value I tried gives a clean picture (the tried range is in the card below): about a quarter of the sun-facing pixels shadow themselves, and the bias removes shadow from some real shadow pixels (chart below). I did not test the cause.
 \nospspec{Shadow bias check}{constant in the recorded runs/0.0010, lowest value tried/0.0005, highest value tried/0.004}
 \Cref{fig:w175-c5} plots one result.
 \begin{nospchart}[nosp base, height=2.6cm, width=0.74\linewidth]{\% of pixels (about)}{Sun-facing pixels self-shadowed,Shadow pixels lost to the bias}{Shadow bias check, about values.\label{fig:w175-c5}}

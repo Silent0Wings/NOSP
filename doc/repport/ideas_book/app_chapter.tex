@@ -102,7 +102,7 @@ The user moves through four screens (\cref{fig:app_flow}). The menu has one tab 
 \label{fig:app_flow}
 \end{figure}
 
-The running scene has three views (\cref{fig:app_views}). The panel gives, in plain sentences: what the winner wins on, the recorded result (for comparison only), the limit, the baseline's live cost, the winner's live cost, the extra memory, and the counts of parts kept and drawn. The live average skips the first 120 frames. The driver, the caches and the shader builds make those frames slow, and early frames made methods look slower (\texttt{GuiRunning.cpp}, item 239).
+The running scene has three views (\cref{fig:app_views}). The panel gives, in plain sentences: what the winner wins on, the recorded result (for comparison only), the limit, the baseline's live cost, the winner's live cost, the extra memory, and the counts of parts kept and drawn. The live average skips the first 120 frames, because driver, cache and shader setup slow them down (\texttt{GuiRunning.cpp}, item 239).
 
 \begin{figure}[H]\centering
 \begin{tikzpicture}[node distance=22mm]
@@ -122,7 +122,7 @@ The running scene has three views (\cref{fig:app_views}). The panel gives, in pl
 
 \Cref{tab:app_entries} lists every entry in menu order. ``Same answers'' is the check against the winner's own program. ``Live'' is the app's number, averaged in the running scene. It is illustrative (item 240). ``Record'' is the result in the decisions file, the same figure the panel quotes.
 
-\Cref{fig:appchapter-c1,fig:appchapter-c2,fig:appchapter-c3} give the single-value comparisons: the live number (cyan) is mostly higher than the record, and at T100k it is slower than the whole mesh. The ranges, the counted-work row of 14 and the rows with no live time stay in the table.
+\Cref{fig:appchapter-c1,fig:appchapter-c2,fig:appchapter-c3} give the single-value comparisons: the live number (cyan) is mostly higher than the record, and at T100k it is slower than the whole mesh. Ranges, the counted-work row of 14, and rows with no live time are only in the table.
 
 \begin{nospchart}[nosp gain, height=7.4cm]{\% faster than the baseline (right) or slower (left)}{168 record,168 live,171 record,171 live,174 record,174 live,175 record,175 live}{Record against live, timed winners at 160 objects (174: one frame). Green: recorded. Cyan: live in the app, illustrative.\label{fig:appchapter-c1}}
   \addplot[nosp better] coordinates {(18,168 record) (35,171 record) (24,174 record) (30,175 record)};
@@ -169,7 +169,7 @@ Hidden parts & 125 occlusion cache with a cheap miss & A cache of the parts foun
 Shadows & 169 sun shadow table & Each object looks up its row for the sun's direction; only casting groups go into the shadow map \citep{williams1978casting}. & All objects at 10, 40 and 160 objects; 0 differ (independent reference). & Shadow pass 22 to 28\,\% faster than drawing all casters; record 27 to 29\,\%. & Fixed sun only. \\
 Shadows & 146 + 162 shadow-caster table, one light & A table of casting parts for one light, per pose. & 0 of 9 $\times$ 128 poses differ; 4 arms checked. & 17 to 20\,\% faster than the tuned test; record 32.7 to 46.3\,\% (162). & None noted. \\
 Whole frame & 175 combined & The sun pass of 169 and the camera pass of 171, shaded with the shadow map. & 301 frames: the casters match 169; the parts match 171. & 43\,\% faster than the plain shaded frame; record 30\,\%. & Shadow bias is not tuned. \\
-Lights & 164 tiled lights, wide pose table & Which lights touch each screen tile \citep{harada2012forward}, from a table built at load. & 108 views match. & 71\,\% faster on the CPU than the binned build; record 42 to 44\,\%. & The table takes 32 s to build at load. Its lists hold 3.6 to 3.8 times the exact pairs, so the gain is unearned. \\
+Lights & 164 tiled lights, wide pose table & Which lights touch each screen tile \citep{harada2012forward}, from a table built at load. & 108 views match. & 71\,\% faster on the CPU than the binned build; record 42 to 44\,\%. & The table takes 32 s to build at load. Its lists hold 4.6 to 4.8 times the exact pairs (359 to 379 \% more), so the gain is unearned. \\
 Ray tracing & 09 + 59 recursive node-wise split predictor & A learned tree picks each split. & 60 views match. & Counted cost 0.938; record 0.932 to 0.939. Counted, not timed. & Its inference missed the 200\,\textmu s budget. \\
 Ray tracing & 47 + 61 hybrid global-local split & A split that mixes a global and a local choice. & The SAH baseline matches. The chosen tree does not: 60 of 60 views differ slightly. & Pooled counted ratio over 60 views: the app 1.0053, the winner \idearef{1}.0111 (47's GRADUATION.md); record: about 1\,\% more than SAH. & \textbf{Open.} The tree differs from the winner's. Not chased. \\
 Ray tracing & 56 + 62 split classifier against SAH & A learned split classifier, checked against the best standard split (SAH \citep{goldsmith1987automatic,macdonald1990heuristics}). & 972 picks $\times$ 3 seeds match. & Counted cost 0.99459; record 0.9946. Counted, not timed. & Blending was left off, which broke the GUI font; fixed. \\
@@ -185,7 +185,7 @@ The app's live figures run under other conditions (a 16:9 view, one frame at a t
 
 \subsection*{Pictures from the app}
 
-The eight pictures below (\cref{fig:appchapter-1,fig:appchapter-2,fig:appchapter-3,fig:appchapter-4,fig:appchapter-5,fig:appchapter-6,fig:appchapter-7,fig:appchapter-8}) come from the app's own runs (\nolinkurl{.ignore/benchmark_results/}). Each is a running frame, not a loading screen. The live panels say ``shown, not recorded''.
+The eight pictures below (\cref{fig:appchapter-1,fig:appchapter-2,fig:appchapter-3,fig:appchapter-4,fig:appchapter-5,fig:appchapter-6,fig:appchapter-7,fig:appchapter-8}) are example runs of the app (\nolinkurl{.ignore/benchmark_results/}), taken to show what it looks like. They are not measurements and prove nothing; the recorded results are in each winner's chapter. Each is a running frame, not a loading screen, and the live panels say ``shown, not recorded''.
 
 \begin{figure}[H]
 \centering

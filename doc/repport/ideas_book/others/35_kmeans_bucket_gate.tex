@@ -44,7 +44,7 @@ No model is trained. The k-means step is a clustering, and the Model D it would 
 \end{tikzpicture}
 \caption{Gate of \texttt{35\_kmeans\_bucket\_gate} (schematic).}\label{fig:o35-3}
 \end{figure}
-PASS when, on S08 to S10, the k-means gate skips Model D on at least 30 \% of the 18 held-out buckets, its pooled ray cost is no more than 1 \% worse than always running Model D, and no held-out scene is worse than 1 \% on ray or culling cost.
+PASS needs three things on S08 to S10. The k-means gate skips Model D on at least 30 \% of the 18 held-out buckets. Its pooled ray cost is no more than 1 \% worse than always running Model D. No held-out scene is worse than 1 \% on ray or culling cost.
 
 \subsection*{Guards of a run}
 \Cref{fig:o35-seq} shows a full run in order, and every point where a guard can stop it before the gate is read.

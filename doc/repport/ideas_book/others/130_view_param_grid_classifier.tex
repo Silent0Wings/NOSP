@@ -46,7 +46,7 @@ No picture of this idea exists in \texttt{doc/repport/diagrams/} or in \texttt{.
 \end{figure}
 
 \subsection*{Model}
-A grid classifier with an offset head, exported to ONNX (105,575 bytes). Native AVX2 inference takes 2.37 us per view (Python ONNX Runtime\citep{onnxruntime}: 36 us). Training was moved to the GPU on 2026-11-16 (playground README). Views use the datagen parameters of idea \idearef{16} (playground README); the plan's 600 held-out views is not checked there. Training size: \notrecorded.
+A grid classifier with an offset head, exported to ONNX (105,575 bytes). Native AVX2 inference takes 2.37 us per view. Python ONNX Runtime\citep{onnxruntime} takes 36 us. Training has run on the GPU since 2026-11-16 (playground README). Views use the datagen parameters of idea \idearef{16} (playground README); the plan's 600 held-out views is not checked there. Training size: \notrecorded.
 \Cref{fig:o130-3} shows the training steps.
 \begin{figure}[H]\centering
 \begin{tikzpicture}[node distance=4mm and 5mm]
@@ -64,7 +64,7 @@ A grid classifier with an offset head, exported to ONNX (105,575 bytes). Native 
 \end{figure}
 
 \subsection*{Test gate}
-Gate, as recorded: every run must satisfy the classifier against the AA-SAH\citep{goldsmith1987automatic,macdonald1990heuristics} baseline (ratio at most 1), against the PCA baseline (ratio at most 1), and an inference latency below 100 us.
+Gate: on every run, the classifier must be no worse than the AA-SAH\citep{goldsmith1987automatic,macdonald1990heuristics} baseline (ratio at most 1) and no worse than the PCA baseline (ratio at most 1). Its inference must take under 100 us.
 \Cref{fig:o130-4} shows the test gate.
 \begin{figure}[H]\centering
 \begin{tikzpicture}[node distance=5mm and 6mm]
@@ -123,7 +123,11 @@ Joint 21 x 25 arm (reported) & view set of idea \idearef{16} & GPU & CPU & valid
 \end{nospchart}
 
 \subsection*{Limits and disclaimer}
-FAIL 0/1. The classifier is 0.19 \% worse than the AA-SAH baseline (ratio 1.0019), so it fails its gate (item 83). Audit (item 84): REITERATE, cause training\_data in the offset head: a per-class sigmoid offset trained with SmoothL1 lands on the oracle cell 3 times in 600. The most-common-class guard is reported only (item 36). Inference is solved; the loss is in the offset. Hardware record VALID.
+FAIL 0/1: 0.19 \% worse than AA-SAH (ratio 1.0019), so it fails its gate (item 83).
+
+The audit (item 84) says REITERATE. The cause is the offset head's training data: a per-class sigmoid offset trained with SmoothL1 lands on the oracle cell 3 times in 600. Inference is solved; the loss is in the offset.
+
+The most-common-class guard is reported only (item 36). Hardware record VALID.
 
 \subsection*{Cost}
 Training time: 31.9 s (classifier) and 26.87 s (joint arm) (item 83). Run times: \notrecorded.

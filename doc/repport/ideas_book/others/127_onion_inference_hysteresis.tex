@@ -1,7 +1,7 @@
 \ideaheader{\detokenize{127_onion_inference_hysteresis}}{Idea 127: Onion inference hysteresis}{\textcolor{nospRest}{\textbf{INCOMPLETE}}}{knn}{caching}{\notrecorded}{speed}{The onion keeps the last network answer while the camera stays inside a validity envelope, and runs the network again only when the camera leaves it.}
 
 \subsection*{Mechanism}
-The onion keeps the answer of a network while the camera moves inside a per-direction validity envelope calibrated on training paths. The network runs again only when the camera leaves the envelope.
+The network's answer is kept while the camera stays inside a zone, set per direction from training paths. The network runs again only when the camera leaves it. (This kept answer is the "onion": a stored answer reused while the camera stays inside a zone around where it was computed.)
 \Cref{fig:o127-1} shows the run-time flow.
 \begin{figure}[H]\centering
 \begin{tikzpicture}[node distance=4mm and 5mm]
@@ -64,7 +64,7 @@ No picture of this idea exists in \texttt{doc/repport/diagrams/} or in \texttt{.
 No model is trained here: the idea reads idea \idearef{136}'s retrained networks where the gate names idea \idearef{100}'s (item 64). Layers and data: \notrecorded.
 
 \subsection*{Test gate}
-Gate, as recorded: envelope reuse against the every-frame network, end to end, with the calibrated reuse envelope; the run ended INCOMPLETE.
+Gate: reusing the answer inside the zone is compared, end to end, with running the network every frame. The run ended INCOMPLETE.
 \Cref{fig:o127-3} shows the test gate.
 \begin{figure}[H]\centering
 \begin{tikzpicture}[node distance=5mm and 6mm]
@@ -109,7 +109,11 @@ Envelope reuse & 9 meshes & \notrecorded & CPU, when outside the envelope & INCO
 \end{table}
 
 \subsection*{Limits and disclaimer}
-INCOMPLETE on 2026-11-17: degenerate envelopes, so timing did not run (item 92). The audit (item 93) found the cause in no headroom, not in the training data. Decision DROP, no re-run. The run was also cut off when the laptop battery drained (item 82). Catalog fail class: idea.
+INCOMPLETE on 2026-11-17: the zones were empty (zero in all 16 bins; T100k\_3 with seed 1337 never reuses), so timing did not run (item 92).
+
+The audit found no headroom, not bad training data (item 93). I dropped it with no re-run.
+
+The laptop battery also ran out mid-run (item 82). Catalog fail class: idea.
 
 \Cref{fig:o127-rv1} shows the chain behind the audit's cause.
 \begin{figure}[H]\centering

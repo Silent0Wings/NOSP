@@ -1,7 +1,7 @@
 \ideaheader{\detokenize{94_pooled_culled_wide_tree}}{Idea 94: Pooled 8-wide tree over culled kept meshes}{\textcolor{nospWin}{\textbf{PASS}}, not graduated}{culling}{measurement}{CPU}{speed}{Idea 91's 8-wide tree question re-timed fresh, decided by one pooled statistic over 35 meshes.}
 
 \subsection*{Mechanism}
-For each far cap view, the network kept triangles of idea \idearef{89} are built into one 8-wide CPU tree (tinybvh BVH8\_CPU), and the same rays are traced against one 8-wide tree over the full mesh. Each mesh gives a ratio of traversal times (worst of 3 seeds). The 35 ratios are pooled into one median, and a bootstrap \citep{efron1993bootstrap} over whole camera directions gives its 95 \% interval.
+For each far cap view (the cap is the top views of the sphere, held out), the triangles that idea \idearef{89}'s network keeps go into one 8-wide CPU tree (tinybvh BVH8\_CPU). The same rays are also traced against an 8-wide tree of the full mesh. Each mesh gives one time ratio (worst of 3 seeds). The 35 ratios are pooled into one median. A bootstrap \citep{efron1993bootstrap} over whole camera directions gives its 95 \% interval.
 \Cref{fig:o94-1} shows the run-time flow.
 \begin{figure}[H]\centering
 \begin{tikzpicture}[node distance=6mm and 8mm]
@@ -60,7 +60,7 @@ No model is trained here. The kept triangles are idea \idearef{89}'s network arm
   \draw[nosp/arrow] (arms) -- (runs); \draw[nosp/arrow] (runs) -- (stat); \draw[nosp/arrow] (stat) -- (gate);
   \draw[nosp/arrow] (gate) -- (pass); \draw[nosp/arrow] (gate) -- (fail);
 \end{tikzpicture}
-\caption{Idea 94 gate (declared 2026-11-12, my round 44 of decisions, before any code or run).}\label{fig:o94-3}
+\caption{Idea 94 gate (declared 2026-11-12, round 44, before any code or run).}\label{fig:o94-3}
 \end{figure}
 The gate: the pooled median of the network over full-mesh traversal time is below 1, and the upper end of its 95 \% interval is below 1. The pooled A/A control must be within 0.25 \% of 1, with a half-width of at most 0.5 \%, or the verdict is INCOMPLETE.
 
@@ -107,7 +107,7 @@ Pooled A/A control (two full trees) & 35 & none & none & 1.0000; half-width 0.03
 Per mesh, the network kept tree was below the full tree on 29 of 35 meshes (\Cref{fig:o94-c1}).
 
 \subsection*{Limits and disclaimer}
-The gate was passed on a full run on a quiet machine, with the pooled control holding. The gain is small: below 1 \% at the median. Idea \idearef{91}'s median was seen before this gate, so this is a confirmation (my round 44 of decisions, item 3). The quick run file also reads PASS, but it covers one mesh and is a smoke test only. Nothing has graduated; that is my decision (round 44 item 6). Holes are reported only (my round 45 of decisions).
+The full run passed the gate on a quiet machine, and the pooled control held. The gain is small, below 1 \% at the median. Idea \idearef{91}'s median was seen before this gate, so this only confirms it (round 44, item 3). The quick run file also reads PASS, but it covers one mesh and is a smoke test only. I chose not to graduate it (round 44, item 6). Holes are reported only (round 45).
 
 \subsection*{Cost}
 Full run 258 s (about 4 minutes, 2026-11-12). Quick run: time not recorded. Training: none. Estimate against real time: \notrecorded.

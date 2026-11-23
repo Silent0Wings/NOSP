@@ -47,7 +47,7 @@ No model is trained: the pre-check failed before any training, and the design sa
 \end{tikzpicture}
 \caption{Gate of \texttt{52\_frustum\_cell\_node\_wise} (schematic).}\label{fig:o52-3}
 \end{figure}
-For every seed: the pooled per-cell model's net gain, with restart and duplicate overhead charged, over the whole-view tree at equal node count on held-out views must be at least 1 \%. Pre-check: the oracle per-cell depth must gain at least 1 \% net on at least one configuration.
+For every seed, on held-out views at equal node count, the pooled per-cell model must beat the whole-view tree by at least 1 \% net, with restart and duplicate overhead charged. Pre-check: the oracle per-cell depth must gain at least 1 \% net on at least one configuration.
 
 \subsection*{Guards of a run}
 \Cref{fig:o52-seq} shows a full run in order, and every point where a guard can stop it before the gate is read.

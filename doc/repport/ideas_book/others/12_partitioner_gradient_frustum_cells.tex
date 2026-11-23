@@ -1,7 +1,7 @@
 \ideaheader{12\_partitioner\_gradient\_frustum\_cells}{Idea 12: Partitioner gradient: frustum cells}{\verdictFail}{gradient}{build rule}{CPU}{speed}{The screen is cut into tiles and the view depth into slices; each cell picks its own cached structure.}
 
 \subsection*{Mechanism}
-The current view is cut into T x T screen tiles and S depth slices (T in {2, 4}, S in {2, 3, 4}, uniform or log spacing: 12 settings). Each cell queries one global bucket of structures and may pick its own. Rays that cross into a later slice restart at the root, and objects seen in several cells are tested in each; those costs are charged.
+The current view is cut into T x T screen tiles and S depth slices (12 settings: T in {2, 4}, S in {2, 3, 4}, uniform or log spacing). Each cell may pick its own structure from one global bucket. A ray that crosses into a later slice restarts at the root. An object seen in several cells is tested in each. Both costs are charged.
 \Cref{fig:o12-1} shows which part runs where and what passes between them, and \Cref{fig:o12-s} the layout.
 \begin{figure}[H]\centering
 \begin{tikzpicture}[node distance=6mm and 10mm]
@@ -87,7 +87,7 @@ Best setting, frustum culling & bunny, 24 rows & none & none & pooled $-77.16$ \
 \end{nospchart}
 
 \subsection*{Limits and disclaimer}
-Every setting loses to the whole-view baseline once restarts and duplicates are charged. The cost of splitting the view is larger than the gain from choosing per cell. The quick run agrees (0 of 24). Idea \idearef{25} tests the same layout with exact depth slices.
+Every setting loses to the whole-view baseline once restarts and duplicates are charged. The quick run agrees (0 of 24). Idea \idearef{25} tests the same layout with exact depth slices.
 
 \subsection*{Cost}
 Collection: about 1 hour wall time on 12 threads (sum of 3388 s over the 12 settings), as the README states. Training: none.

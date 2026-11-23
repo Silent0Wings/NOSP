@@ -58,7 +58,7 @@ No model is trained.
 \end{tikzpicture}
 \caption{Gate of \texttt{57\_bucket\_table\_vs\_sah} (schematic).}\label{fig:o57-3}
 \end{figure}
-For each mesh the lead never saw (dragon\_res4, dragon\_res3, suzane\_lvl\_1): over the six replay paths, the bucket cost divided by SAH is below 1 with its 95 \% block-bootstrap upper bound also below 1, and the same upper bound on the bucket cost divided by the best single tree is below 1. The bunny is reported only.
+For each mesh the lead never saw (dragon\_res4, dragon\_res3, suzane\_lvl\_1): over the six replay paths, the bucket cost must be below SAH, and its 95 \% block-bootstrap upper bound must be below SAH too. The same upper bound must also be below the best single tree. The bunny is reported only.
 
 \subsection*{Guards of a run}
 \Cref{fig:o57-seq} shows the run in order and where it failed.
@@ -98,7 +98,7 @@ bunny (reported only) & 6 replay paths & none & none & 0.993 of SAH; not gated \
 \end{nospchart}
 
 \subsection*{Limits and disclaimer}
-The lead passes two of three unseen meshes. On suzane the bucket is 0.16 \% worse than the best single tree at the point estimate (1.00164, decisions file). I closed the cached-partition-bucket lead on this FAIL (line 352). The fail class is not recorded.
+The lead passes two of three unseen meshes. On suzane the bucket is 0.16 \% worse than the best single tree at the point estimate (1.00164, decisions file). I closed the cached-partition-bucket lead on this FAIL (line 352). The catalog does not record a fail class.
 
 \subsection*{Cost}
 Time to run: \notrecorded. Time to train: \notrecorded. Wall-clock times are not in the verdict file.

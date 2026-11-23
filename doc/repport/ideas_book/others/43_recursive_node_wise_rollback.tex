@@ -103,7 +103,7 @@ Learned rollback against SAH~\citep{goldsmith1987automatic,macdonald1990heuristi
 \end{nospchart}
 
 \subsection*{Limits and disclaimer}
-My record: 43 PASSED its own gate (line 240), but it does not graduate because its confirmation idea \idearef{60} failed (line 424). Idea \idearef{60} shows the learned rollback costs the same as SAH. The SAH tree is also reachable by collapsing the root, so the gate's baseline is nested. The verdict file shows 0.976 to 0.979 of no rollback, where the decisions file says 0.970 to 0.973; the decisions file is used here. My review flag (line 405) asked for a larger held-out sample; idea \idearef{60} uses 256 held-out views.
+Idea \idearef{43} passed its own gate (line 240) but does not graduate. Its confirmation idea \idearef{60} failed (line 424): the learned rollback costs the same as SAH. The SAH tree is also reachable by collapsing the root, so the gate's baseline was nested. The cost is 0.970 to 0.973 of no rollback in my decisions file, and I use that. The verdict file says 0.976 to 0.979. My review flag (line 405) asked for a larger held-out sample, and idea \idearef{60} uses 256 held-out views.
 
 \subsection*{Cost}
 Time to run: \notrecorded. Time to train: \notrecorded. Wall-clock times are not in the verdict file.

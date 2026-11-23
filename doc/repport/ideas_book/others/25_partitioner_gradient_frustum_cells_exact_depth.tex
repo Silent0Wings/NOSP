@@ -44,7 +44,7 @@ The same tile-and-slice layout as idea \idearef{12}. The only change: the depth 
 No model is trained. The output is a measured tournament table.
 
 \subsection*{Test gate}
-Idea \idearef{12}'s gate, declared before idea \idearef{12}'s first full run: at least one configuration and workload must reach a net oracle gain of 1 \% on at least one depth level (best level, not pooled), against a whole-view baseline on the same poses and bucket.
+Same gate as idea \idearef{12}, declared before that idea's first full run: at least one configuration and workload must reach a net oracle gain of 1 \% on at least one depth level (best level, not pooled), against a whole-view baseline on the same poses and bucket.
 \Cref{fig:o25-3} shows the gate.
 \begin{figure}[H]\centering
 \begin{tikzpicture}[node distance=5mm and 7mm]
@@ -90,7 +90,7 @@ Best setting, frustum culling & bunny, 24 rows & none & none & pooled $-78.55$ \
 \end{nospchart}
 
 \subsection*{Limits and disclaimer}
-Exact depth slices change the numbers only a little, and in both directions. Before the run, the mesh was measured to fill a median 72 \% of the bounding-sphere depth range (minimum 50 \%), so part of each depth range held no mesh; removing that space moved the best pooled result only slightly. The result is still a loss against the whole-view baseline.
+Exact depth slices change the numbers only a little, in both directions. Before the run, the mesh was measured to fill a median 72 \% of the bounding-sphere depth range (minimum 50 \%). Removing the empty depth moved the best pooled result only slightly. The result is still a loss against the whole-view baseline.
 
 \subsection*{Cost}
 Collection: about 1 hour wall time on 12 threads (sum of 3388 s over the 12 configurations and the baseline), as the README states. Training: none.

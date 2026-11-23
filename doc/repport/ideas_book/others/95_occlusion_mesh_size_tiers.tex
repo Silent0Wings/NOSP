@@ -54,7 +54,7 @@ Nine merged meshes are built from idea \idearef{89}'s objects: three per size ti
 \end{figure}
 
 \subsection*{Model}
-Networks follow idea \idearef{79}'s recipe (hidden 128, 3 blocks, 3000 steps, batch 4096, from \nolinkurl{playground/79_view_culled_imposter_buckets/configs/buckets.json}), trained once per merged mesh. Labels come from idea \idearef{85}'s datagen and idea \idearef{79}'s prepare step (my round 49 of decisions, item 4); the trained network gives the masks.
+The networks follow idea \idearef{79}'s recipe (hidden 128, 3 blocks, 3000 steps, batch 4096, from \nolinkurl{playground/79_view_culled_imposter_buckets/configs/buckets.json}) and train once per merged mesh. Labels come from idea \idearef{85}'s datagen and idea \idearef{79}'s prepare step (round 49, item 4). The trained network gives the masks.
 \begin{figure}[H]\centering
 \begin{tikzpicture}[node distance=6mm and 8mm]
   \node[nosp/data] (lab) {datagen and\\labels};
@@ -79,7 +79,7 @@ Networks follow idea \idearef{79}'s recipe (hidden 128, 3 blocks, 3000 steps, ba
   \draw[nosp/arrow] (arms) -- (runs); \draw[nosp/arrow] (runs) -- (stat); \draw[nosp/arrow] (stat) -- (gate);
   \draw[nosp/arrow] (gate) -- (pass); \draw[nosp/arrow] (gate) -- (fail);
 \end{tikzpicture}
-\caption{Idea 95 gate (declared 2026-11-12, my round 46 of decisions).}\label{fig:o95-3}
+\caption{Idea 95 gate (declared 2026-11-12, round 46).}\label{fig:o95-3}
 \end{figure}
 The gate: per tier from 100k triangles up, the median over three meshes and its 95 \% upper end are below 1, with a pooled A/A control within 0.25 \% of 1 and a half-width of at most 0.5 \%. The sentence is tagged "[ambigious] [need revision]" in the decisions file (round 46 item 2).
 \subsection*{Guards of a run}
@@ -127,10 +127,10 @@ Counted cost, network over back-face (reported) & 7 & none & none & 0.975 to 0.9
   \draw[nosp/arrow] (s1) -- (s2); \draw[nosp/arrow] (s2) -- (s3); \draw[nosp/arrow] (s3) -- (s4);
 \end{tikzpicture}
 \caption{How idea \idearef{95} ended: the run stopped at its input check; the rule that dropped the meshes was removed in round 48.\label{fig:o95-rv1}}
-\end{figure} The quick run was BLOCKED too, on the A/A control (median 1.0203, half-width 2.334 \%). My round 47 of decisions ended the idea here; round 48 then dropped the hole rule and reran all meshes as idea \idearef{96}. Crytek Sponza~\citep{mcguire2017archive} and Rungholt were left out (Sponza's closed share is 0.11). The plan file still says "built only, not run"; that line predates the runs recorded in the decisions file.
+\end{figure} The quick run was BLOCKED too, on the A/A control (median 1.0203, half-width 2.334 \%). In round 47 I ended the idea here; round 48 then dropped the hole rule and reran all meshes as idea \idearef{96}. Crytek Sponza~\citep{mcguire2017archive} and Rungholt were left out (Sponza's closed share is 0.11). The plan file still says "built only, not run"; that line predates the runs recorded in the decisions file.
 
 \subsection*{Cost}
-Full run (last attempt) 1777 s (about 30 minutes, 2026-11-13). Datagen for all nine meshes: about 6 hours, cached (my round 47 of decisions, item 2). Training: about 21 minutes per run (round 47 item 3). Quick run: time not recorded. Estimate against real time: \notrecorded.
+Full run (last attempt) 1777 s (about 30 minutes, 2026-11-13). Datagen for all nine meshes: about 6 hours, cached (round 47, item 2). Training: about 21 minutes per run (round 47, item 3). Quick run: time not recorded. Estimate against real time: \notrecorded.
 
 \subsection*{Sources}
 \begin{itemize}[nosep]

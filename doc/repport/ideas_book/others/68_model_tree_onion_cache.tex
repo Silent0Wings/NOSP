@@ -1,6 +1,7 @@
 \ideaheader{\detokenize{68_model_tree_onion_cache}}{Idea 68: Model tree onion cache}{\verdictFail}{predictors}{caching}{CPU}{speed (not shown)}{A cache of stored trees answers a held-out view when its nearest training views agree; idea 09's model runs otherwise.}
 
 \subsection*{Mechanism}
+Each view looks at its five nearest stored views. If they agree and are close, it reuses their answer. Otherwise a model answers. This reuse is called an onion: a stored answer reused while the camera stays inside a zone around where it was computed.
 A held-out view is keyed by its direction and the log of its distance. If its five nearest stored views agree on the root axis and are close enough, the view reuses the nearest stored tree (a hit). Otherwise idea \idearef{09}'s model writes a tree for the view (a miss). Both trees are scored against the SAH tree \citep{goldsmith1987automatic,macdonald1990heuristics} on the same rays.
 \Cref{fig:o68-1} shows the run-time flow.
 \begin{figure}[H]\centering
@@ -93,7 +94,7 @@ The model is idea \idearef{09}'s recursive node-wise predictor, trained by idea 
 \end{tikzpicture}
 \caption{Idea 68 gate: every mesh must be below SAH, with the CI upper end below 1.}\label{fig:o68-4}
 \end{figure}
-Gate (my round 11 of decisions): for every mesh (bunny, dragon\_res4, dragon\_res3), pooled merged cost / pooled SAH cost on the held-out views $<$ 1, and the upper end of its 95 \% cell-cluster bootstrap CI $<$ 1.
+Gate (round 11): for every mesh (bunny, dragon\_res4, dragon\_res3), pooled merged cost / pooled SAH cost on the held-out views $<$ 1, and the upper end of its 95 \% cell-cluster bootstrap CI $<$ 1.
 
 \subsection*{Guards of a run}
 \Cref{fig:o68-seq} shows the run in order and where it failed.
@@ -138,7 +139,7 @@ Model tree alone & dragon\_res3 & 3 seeds & model on every view & 1.00699 \\
 \textbf{Verdict: FAIL 0/3}, recorded in the decisions file (item 3) and in the flow's verdict file. It missed on all three meshes (\Cref{fig:o68-c1}: every ratio is above 1). The catalog gives no fail class.
 \begin{itemize}[nosep]
   \item Why: the model's own trees are already at or above SAH, so a cache that reuses them cannot be cheaper. The hit rule cannot fix this.
-  \item The re-run of 2026-11-09 (my round 13 of decisions) gave the same 30 key metrics, so the record is reproducible. Integrity is REVIEW (one grandfathered random-draw note), not BROKEN.
+  \item The re-run of 2026-11-09 (round 13) gave the same 30 key metrics, so the record is reproducible. Integrity is REVIEW (one grandfathered random-draw note), not BROKEN.
   \item Only counted cost. Cache build time, memory and lookup time are not counted. The hit cost is measured on the held-out view.
   \item Tested on three meshes and 256 held-out views per seed. Other meshes were not tried.
 \end{itemize}

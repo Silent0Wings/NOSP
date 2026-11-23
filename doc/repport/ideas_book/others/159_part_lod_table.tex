@@ -1,7 +1,7 @@
 \ideaheader{159\string_part\string_lod\string_table}{Idea 159: Part level of detail from a table}{\verdictFail}{culling}{table}{GPU}{speed}{Part level of detail read from a table by camera region, with no network at run time.}
 
 \subsection*{Mechanism}
-A 108-row table is built ahead of time from fitted labels. Each row holds, per part, the finest level that any label pose asks for. A part that any training pose sees is never dropped. At run time a CPU lookup picks the row and the GPU draws its levels.
+A 108-row table is built ahead of time from fitted labels. For each part, a row holds the finest level any label pose asks for, and a part that any training pose sees is never dropped. At run time a CPU lookup picks the row and the GPU draws its levels.
 
 \subsection*{Architecture}
 \Cref{fig:o159-arch} shows which part runs where: the table is built once from fitted labels; the CPU reads one row per frame and the GPU draws its levels.
@@ -53,7 +53,7 @@ No network. The table of 108 rows is filled from the fitted labels of idea \idea
 \end{tikzpicture}
 \caption{\texttt{159\string_part\string_lod\string_table} test gate, as recorded.}\label{fig:o159-3}
 \end{figure}
-Gate as declared (my decisions, items 138 and 159): frame time below the distance rule at every mesh size, worst of 3 seeds, CI upper below 1, and no more than 10 \% of views under the 40 dB floor.
+Gate (my decisions, items 138 and 159): at every mesh size, frame time (worst of 3 seeds) must beat the distance rule with CI upper below 1, and at most 10 \% of views may fall under the 40 dB floor.
 
 \subsection*{Guards of a run}
 \Cref{fig:o159-seq} shows a full run in order, and every point where a guard can stop it before the gate is read.

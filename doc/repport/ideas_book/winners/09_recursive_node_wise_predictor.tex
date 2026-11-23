@@ -35,7 +35,7 @@
 \end{winnercard}
 
 \subsection*{Mechanism}
-The model reads the camera features and the features of one node. It predicts the split axis, the split position and whether the node is a leaf. The same step runs once per tree level, on all nodes of that level together. The step is unrolled to four levels, so the exported graph has a fixed shape and gives the same output every time.
+The step runs once per tree level, on all nodes of that level together. It is unrolled to four levels, so the exported graph has a fixed shape and gives the same output every time. Its inputs and outputs are listed under Model.
 
 \Cref{fig:w09-1} shows the run-time steps.
 \begin{figure}[H]\centering
@@ -164,7 +164,7 @@ The model reads the camera features and the features of one node. It predicts th
 \end{figure}
 
 \subsection*{Model}
-Model family: one shared node network, hidden size 64, exported to ONNX with opset 17. It has 11013 parameters (the same network in the full run and in the confirmation). Inputs: 24 node features and 12 camera features. Outputs: the split axis, the split position and a leaf flag for each node. The exported graph covers four levels, with a batch of 15 nodes.
+One shared node network (hidden size 64, 11013 parameters), used in both the full run and the confirmation and exported to ONNX (opset 17). Inputs: 24 node features and 12 camera features. Outputs: split axis, split position and leaf flag per node. The graph covers four levels, a batch of 15 nodes.
 
 Training: 240 generated views of the Stanford bunny in the full run, with 60 views held out for testing per seed. Device: cpu, as written in each run record. The labels come from the repository's recursive labeler (a label tree of depth 3). The learning rate is \notrecorded{} in this write-up.
 

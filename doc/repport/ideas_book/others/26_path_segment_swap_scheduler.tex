@@ -45,7 +45,7 @@ Five trees of one mesh are built along a user's camera path and kept on disk; on
 Planned: a network (Model 5) that predicts the next swap event within a horizon of 8 segments. No model is trained: the flow stopped at Gate 1.
 
 \subsection*{Test gate}
-Gate 1 (before any training): the oracle schedule must beat both the best single tree and the whole-path tree by at least 1 \% pooled cost, in at least one regime, at the headline cost weight (lambda = 1). Gate 2 (the model) was never reached.
+Gate 1 (before any training): at the headline cost weight (lambda = 1), in at least one regime, the oracle schedule must beat both the best single tree and the whole-path tree by at least 1 \% pooled cost. Gate 2 (the model) was never reached.
 \Cref{fig:o26-3} shows the test gate.
 \begin{figure}[H]\centering
 \begin{tikzpicture}[node distance=5mm and 7mm]

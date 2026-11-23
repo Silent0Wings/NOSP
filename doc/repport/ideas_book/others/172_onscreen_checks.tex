@@ -1,7 +1,7 @@
 \ideaheader{172\string_onscreen\string_checks}{Idea 172: On-screen check of winners and harness baselines}{\textcolor{nospWin}{\textbf{CHECK, PASS}}}{culling}{measurement}{GPU}{none}{An untimed check, in a copy, of which parts the cache winners and the harness baselines really put on screen.}
 
 \subsection*{Mechanism}
-The check copies the winners code into a new folder. It compares the parts that appear on screen, from each arm real draw call, with the arm list and with an exact reference. It times nothing and gates nothing. The winners were read, not run, and not changed.
+The check copies the winners' code into a new folder. It compares the parts that appear on screen, taken from each arm's real draw call, with the arm's list and with an exact reference. It times nothing and gates nothing. The winners were read, not run, and not changed.
 \Cref{fig:o172-1} shows what runs where, and what passes between the parts.
 \begin{figure}[H]\centering
 \begin{tikzpicture}[node distance=7mm and 11mm]

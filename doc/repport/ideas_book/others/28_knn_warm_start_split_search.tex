@@ -39,10 +39,10 @@ The three nearest labelled poses give a small window of candidate planes (their 
   \node[font=\scriptsize, text width=4.6cm, align=center] at (0,-1.1) {only the windows are scored (magenta: skipped)};}%
   {Candidate planes on one axis, as an example. Illustration, not a measured view.\label{fig:o28-sbs}}
 \subsection*{Model}
-No model is trained. The window width W was frozen on the training data, before any held-out result was read: W = 10, the smallest value that reached 95 \% on every seed in leave-one-out tests. The freeze did not reach its own target (\texttt{reached: False}).
+No model is trained. I fixed the window width W = 10 on the training data before reading any held-out result. It is the smallest value that reached 95 \% on every seed in leave-one-out tests. The freeze did not reach its own target (\texttt{reached: False}).
 
 \subsection*{Test gate}
-For every seed and split: the window keeps at most 15 \% of candidates on average, keeps the rank correlation (rho) at least 0.97 on at least 95 \% of non-flat held-out poses, beats the global top-m choice by at least 10 points, and runs at least 4 times faster than the full sweep.
+For every seed and split, four things must hold. The window keeps at most 15 \% of candidates on average. It keeps the rank correlation (rho) at least 0.97 on at least 95 \% of non-flat held-out poses. It beats the global top-m choice by at least 10 points. It runs at least 4 times faster than the full sweep.
 \Cref{fig:o28-3} shows the gate.
 \begin{figure}[H]\centering
 \begin{tikzpicture}[node distance=5mm and 7mm]

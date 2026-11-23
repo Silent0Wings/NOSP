@@ -35,7 +35,7 @@
 \end{winnercard}
 
 \subsection*{Mechanism}
-For every view, the same ray grid is traced through every partitioning structure with one counted kernel. Each structure is an exported tree. The cheapest structure is recorded per view. The study then measures a view-dependence index: the share of views whose winner is not the single best structure overall.
+For every view, the same ray grid is traced through every partitioning structure with one counted kernel. Each structure is an exported tree. The cheapest structure is recorded per view. The study then measures a view-dependence index: how often the best structure for a view is not the best structure overall.
 
 \Cref{fig:w14-1} shows the run-time steps.
 \begin{figure}[H]\centering
@@ -133,7 +133,7 @@ For every view, the same ray grid is traced through every partitioning structure
 \end{figure}
 
 \subsection*{Model}
-No model is trained. The study uses exported trees from eleven entrants and scores them with one counted kernel. Eight entrants were counted (Ok), two were not exportable as counted trees (octree and kdtree, both Uncounted), and quadtree is not applicable because it is a two-dimensional structure.
+No model is trained. Eleven structures are scored with one counted kernel. Eight were counted (Ok), two (octree and kdtree) could not be exported as counted trees, and quadtree does not apply because it is two-dimensional.
 
 The full run scores the Stanford bunny with the settings below.
 
@@ -174,7 +174,7 @@ The full run scores the Stanford bunny with the settings below.
 \caption{Idea 14 gate.}\label{fig:w14-4}
 \end{figure}
 
-Gate, as recorded: G1: at least 7 of the 10 applicable entrants (every entrant except quadtree) have status Ok in the sidecar entrant table; G2: the report is written with a view-dependence index. PASS when both hold; the index value itself is a finding, not a pass/fail.
+Gate: G1, at least 7 of the 10 applicable structures (all except quadtree) are counted Ok; G2, the report is written with a view-dependence index. PASS needs both; the index value is a finding, not a pass or fail.
 
 \subsection*{Guards of a run}
 \Cref{fig:w14-seq} shows a full run in order, and every point where a guard can stop it before the gate is read.

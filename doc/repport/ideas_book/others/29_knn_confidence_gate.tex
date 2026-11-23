@@ -43,7 +43,7 @@ Three signals come from the nearest labelled poses: whether their winners agree,
 No model is trained. The thresholds are calibrated on a calibration split (70 / 15 / 15 train, calibration and test), with 200 re-splits as a check. Seeds: 1337, 2027 and 4242 on a three-shell bunny \citep{turk1994zippered} set.
 
 \subsection*{Test gate}
-For every seed and split: the calibrated gate keeps rho at least 0.97 on at least 97 \% of accepted non-flat test poses, covers at least 35 \% of non-flat poses, and covers at least 10 points more than a gate that uses distance alone.
+For every seed and split, three things must hold. The calibrated gate keeps rho at least 0.97 on at least 97 \% of accepted non-flat test poses. It covers at least 35 \% of non-flat poses. It covers at least 10 points more than a gate that uses distance alone.
 \Cref{fig:o29-3} shows the gate.
 \begin{figure}[H]\centering
 \begin{tikzpicture}[node distance=5mm and 7mm]

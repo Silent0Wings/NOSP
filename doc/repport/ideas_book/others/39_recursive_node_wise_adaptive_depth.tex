@@ -58,7 +58,7 @@ Planned, not trained. The pre-check stopped the run before any stop model was tr
 \end{tikzpicture}
 \caption{Gate of \texttt{39\_recursive\_node\_wise\_adaptive\_depth} (schematic).}\label{fig:o39-3}
 \end{figure}
-Pre-check: the oracle stop policy must gain at least 2 \% at a node cap of 15 on training views. The gate then asks, for every seed, that the adaptive-depth cost be at most 0.98 of the fixed-depth cost at equal total node count on held-out views.
+Pre-check: the oracle stop policy must gain at least 2 \% at a node cap of 15 on training views. Gate: for every seed, on held-out views at equal total node count, the adaptive-depth cost must be at most 0.98 of the fixed-depth cost.
 
 \subsection*{Guards of a run}
 \Cref{fig:o39-seq} shows the run in order and where it stopped.
@@ -91,7 +91,7 @@ Adaptive depth (learned stop) & held-out views & not trained & not run & not rea
 \end{nospchart}
 
 \subsection*{Limits and disclaimer}
-Going from depth 1 to depth 2 improved all 180 views, so stopping early rarely helps at shallow depth (README). The integrity check flags 240 views, below the 256 the rule asks for. The fail class is not recorded.
+Going from depth 1 to depth 2 improved all 180 views, so stopping early rarely helps at shallow depth (README). The integrity check flags 240 views, below the 256 the rule asks for. The catalog does not record a fail class.
 
 \subsection*{Cost}
 Only the pre-check ran, so no model was trained and no measured run was timed past it. Time to run: \notrecorded.

@@ -98,7 +98,13 @@ Skip arm & 9 merged meshes & reads idea \idearef{103} & none & numbers unknown (
 \end{table}
 
 \subsection*{Limits and disclaimer}
-BLOCKED: the output-only guard stopped the run before timing, because idea \idearef{100}'s seed-1337 network removes the same subtrees on every view and removes nothing on T100k\_1 (item 44). The run later ended INCOMPLETE with a hardware record of PREFLIGHT FAIL (P3 power), run anyway (item 77). Item 80 dropped it: no headroom, because nodes visited fall only 0.02-0.08 \%, the same finding as idea \idearef{103}. The owner's reconciliation (item 243, 2026-11-21) keeps the run file's word, INCOMPLETE (exit 3), and notes the record as BLOCKED.
+BLOCKED before timing: idea \idearef{100}'s seed-1337 network skips the same subtrees on every view and nothing on T100k\_1 (item 44).
+
+The run later ended INCOMPLETE because the hardware check failed on power (PREFLIGHT FAIL, P3), and I ran it anyway (item 77).
+
+Item 80 dropped it, since nodes visited fall only 0.02 to 0.08 \%, the same finding as idea \idearef{103}.
+
+The record says BLOCKED and the run file says INCOMPLETE (exit 3). My note (item 243, 2026-11-21) keeps both.
 
 \subsection*{Cost}
 Run times: \notrecorded.

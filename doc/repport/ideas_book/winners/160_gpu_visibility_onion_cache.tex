@@ -18,7 +18,7 @@
   goal={reuse one stored answer while the camera stays in a small zone},
   render=149, renderlabel={render of idea 149 (same network), debug view: green: the picture came from the cache, orange: the network ran; dots and cone: the cache's stored eyes}}
 
-\starsummary{Idea 149 judged its four variants as a best-of-four, and V3 won. I split the decision: V2, the network with a stored list kept while the camera stays in a zone, had to be judged on its own.}{Per tier, V2's whole frame time (GPU time plus host decision) must be below the three live GPU culls and below the whole mesh, with the upper end of the 95 \% CI below 1 against each. A faster reported variant is named as a not-clean pass.}{The host tests whether the camera is still inside the stored 2-degree zone. If so, the last visible list is drawn again with no new work. If not, the network runs on the GPU, stores a new list and draws it.}{V2 is faster than both baselines on all three tiers and gains more on larger meshes, but it is not a clean pass: V3 is faster at every size, and the gain over the whole mesh at T100k is small (charts in the results).}
+\starsummary{Idea 149 judged its four variants as a best-of-four, and V3 won. I split the decision: V2, the network with a stored list kept while the camera stays in a zone, had to be judged on its own. This is the ``onion'' cache: a stored answer reused while the camera stays inside a zone around where it was computed.}{Per tier, V2's whole frame time (GPU time plus host decision) must be below the three live GPU culls and below the whole mesh, with the upper end of the 95 \% CI below 1 against each. A reported variant that is faster than V2 makes the pass not clean.}{The host tests whether the camera is still inside the stored 2-degree zone. If so, the last visible list is drawn again with no new work. If not, the network runs on the GPU, stores a new list and draws it.}{V2 is faster than both baselines on all three tiers and gains more on larger meshes, but it is not a clean pass: V3 is faster at every size, and the gain over the whole mesh at T100k is small (charts in the results).}
 
 \begin{winnercard}
   \cardrow{Objective}{Whole frame time per view, host zone test and decision included. Lower is better.}
@@ -177,7 +177,7 @@ The network is the one of idea \idearef{149}, with the same settings (card below
 \end{tikzpicture}
 \caption{160 gate. Host zone test and decision are counted inside the frame. Holes are reported, not gated.}\label{fig:w160-4}
 \end{figure}
-Gate, as declared on 2026-11-18: per size tier, V2's whole frame time (GPU timer plus host work) must be below the three live culls and below the whole mesh, with the CI upper end below 1 against each, worst of 3 seeds. A reported variant faster than V2 is named as a not-clean pass.
+Gate, as declared on 2026-11-18: per size tier, V2's whole frame time (GPU timer plus host work) must be below the three live culls and below the whole mesh, with the CI upper end below 1 against each, worst of 3 seeds. A reported variant that is faster than V2 makes the pass not clean.
 
 \subsection*{Guards of a run}
 \Cref{fig:w160-seq} shows a full run in order, and every point where a guard can stop it before the gate is read.

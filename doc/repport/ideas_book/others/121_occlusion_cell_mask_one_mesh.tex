@@ -52,7 +52,7 @@ No model is trained here: the idea reads idea \idearef{100}'s network, which pre
 No model is trained.
 
 \subsection*{Test gate}
-Gate, as recorded: masked draw against back-face culling at the camera point, GPU time, each tier must pass with CI upper below 1; GPU memory against 1.10 times the mesh is reported only.
+Gate: in each tier, the masked draw must take less GPU time than back-face culling at the camera point, with CI upper below 1. GPU memory against 1.10 times the mesh is reported only.
 \Cref{fig:o121-3} shows the test gate.
 \begin{figure}[H]\centering
 \begin{tikzpicture}[node distance=5mm and 6mm]
@@ -116,7 +116,11 @@ Pooled A/A control & 9 merged meshes & none & none & 1.0000-1.0001; half-width 0
 \end{nospchart}
 
 \subsection*{Limits and disclaimer}
-FAIL 0/3 on 2026-11-17, after an earlier BLOCKED run (2026-11-14) that stopped on idea \idearef{100}'s degenerate seed-1337 network (item 26). The back-face baseline's CPU strip is untimed; I ruled that it should be counted, so the recorded cause is an unfair baseline, not missing headroom (item 115). The masked draw wins against the whole mesh and loses against the baseline; it passes on 2 of 9 meshes (item 99).
+FAIL 0/3 on 2026-11-17. An earlier run was BLOCKED (2026-11-14) because idea \idearef{100}'s seed-1337 network decided nothing (item 26).
+
+The baseline's CPU strip was not timed. I ruled that it must be counted (item 115). So the cause is an unfair baseline, not missing headroom.
+
+The masked draw wins against the whole mesh and loses against the baseline. It passes on 2 of 9 meshes (item 99).
 
 \subsection*{Cost}
 Run times: \notrecorded.

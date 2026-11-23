@@ -1,7 +1,7 @@
 \ideaheader{135\string_occlusion\string_node\string_pruning\string_far\string_usable}{Idea 135: Node pruning with a far-view usable test}{\textcolor{nospWin}{\textbf{PASS, NOT GRADUATED}}}{culling}{mix}{GPU}{speed}{Idea 134 plus the same usable-network test on far training views; the test did not fire on the blocking network either.}
 
 \subsection*{Mechanism}
-Idea \idearef{134} tested each network on its validation views only. This idea adds the same degenerate test on the far training views (other directions, far shells). A seed is kept only when both tests pass; otherwise it is retrained with the next seed, at most 3 times.
+Idea \idearef{134} checked each network on its validation views only. This idea also checks that it decides something on the far training views (other directions, far shells). A seed is kept only if both checks pass; otherwise retrain with the next seed, up to 3 times.
 \Cref{fig:o135-1} shows the run-time flow.
 \begin{figure}[H]\centering
 \begin{tikzpicture}[node distance=4mm and 5mm]
@@ -91,7 +91,7 @@ Idea \idearef{100}'s network, architecture \notrecorded{} here. Retry rule: at m
 \end{tikzpicture}
 \caption{\texttt{135\string_occlusion\string_node\string_pruning\string_far\string_usable} test gate, as recorded.}\label{fig:o135-4}
 \end{figure}
-Gate as recorded (idea \idearef{100}, unchanged): per tier, the pruned mesh GPU time divided by exact back-face culling is below 1 with CI upper below 1, and the A/A control is within 0.25 \% of 1.
+Gate (same as idea \idearef{100}): per tier, the pruned mesh must take less GPU time than exact back-face culling (below 1, CI upper below 1), and the A/A control must be within 0.25 \% of 1.
 
 \subsection*{Guards of a run}
 \Cref{fig:o135-seq} shows the run in order and every point where a guard can stop or redo it.

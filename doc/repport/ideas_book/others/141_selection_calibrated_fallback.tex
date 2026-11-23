@@ -54,7 +54,7 @@ The selector is idea \idearef{46}'s, trained with a regret loss; this idea reuse
 \end{tikzpicture}
 \caption{\texttt{141\string_selection\string_calibrated\string_fallback} test gate, as recorded.}\label{fig:o141-3}
 \end{figure}
-Gate as recorded (proposed to me, and I accepted it; item 64): a unit with headroom (its oracle is within 0.985 of the best single structure) must reach at most 0.985 against the best single structure and at most 1.002 against the selector; a unit without headroom must do no harm (at most 1.005 and 1.0).
+Gate (I accepted it, item 64): a unit has headroom where the oracle reaches 0.985 of the best single structure. With headroom, the result must be at most 0.985 against the best single structure and at most 1.002 against the selector. With no headroom it must do no harm (at most 1.005 and 1.0).
 
 \subsection*{Guards of a run}
 \Cref{fig:o141-seq} shows a full run in order, and every point where a guard can stop it before the gate is read.
