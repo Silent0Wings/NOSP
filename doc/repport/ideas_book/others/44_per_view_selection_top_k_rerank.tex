@@ -1,19 +1,24 @@
 \ideaheader{\detokenize{44_per_view_selection_top_k_rerank}}{Idea 44: Per-view selection with top-k rerank}{\verdictFail\ (stopped at the pre-check)}{gradient}{mix}{CPU}{speed}{The selector proposes its top structures; a small real trace picks the winner.}
 
 \subsection*{Mechanism}
-Idea \idearef{46}'s selector proposes its top structures for a view. A small measured trace with few rays then picks the winner. The rays of that estimate are charged to the method's cost.
-\Cref{fig:o44-1} shows the mechanism at run time.
+Idea \idearef{46}'s selector proposes its top structures; a small measured trace, whose rays are charged, picks the winner.
+\Cref{fig:o44-1} shows the parts, where each runs and what passes between them.
 \begin{figure}[H]\centering
-\begin{tikzpicture}[node distance=4mm and 5mm]
-  \node[nosp/data, text width=2.7cm] (n0) {camera pose};
-  \node[nosp/model, text width=2.7cm, right=of n0] (n1) {selector proposes top structures};
-  \node[nosp/cpu, text width=2.7cm, right=of n1] (n2) {small measured trace (charged)};
-  \node[nosp/box, text width=2.7cm, right=of n2] (n3) {winner built};
-  \draw[nosp/arrow] (n0) -- (n1);
-  \draw[nosp/arrow] (n1) -- (n2);
-  \draw[nosp/arrow] (n2) -- (n3);
+\begin{tikzpicture}[node distance=7mm and 15mm]
+  \node[nosp/data, text width=2.6cm] (n0) {camera pose};
+  \node[nosp/model, text width=2.6cm, right=of n0] (n1) {selector proposes top structures};
+  \node[nosp/cpu, text width=2.6cm, right=of n1] (n2) {small measured trace (charged)};
+  \node[nosp/box, text width=2.6cm, right=of n2] (n3) {winner built};
+  \node[nosp/model, text width=2.6cm, above=of n1] (t0) {idea \idearef{46} selector, trained on the training fold (ONNX, offline)};
+  \draw[nosp/arrow] (n0) -- node[above, font=\scriptsize] {pose} (n1);
+  \draw[nosp/arrow] (n1) -- node[above, font=\scriptsize] {top k} (n2);
+  \draw[nosp/arrow] (n2) -- node[above, font=\scriptsize] {winner} (n3);
+  \draw[nosp/arrow] (t0) -- (n1);
+  \begin{scope}[on background layer]
+    \node[draw=nospCpu, dashed, rounded corners, fit=(n1)(n2)(n3), inner sep=6pt, label={[font=\scriptsize, text=nospCpu]north:CPU, at run time}] {};
+  \end{scope}
 \end{tikzpicture}
-\caption{Mechanism of \texttt{44\_per\_view\_selection\_top\_k\_rerank} at run time (schematic).}\label{fig:o44-1}
+\caption{44 architecture: the selector is trained offline and runs on the CPU; its top structures are traced with few rays, and those rays are charged.\label{fig:o44-1}}
 \end{figure}
 
 \subsection*{Visual}
@@ -22,6 +27,20 @@ Idea \idearef{46}'s selector proposes its top structures for a view. A small mea
 \includegraphics[width=.6\linewidth,height=5cm,keepaspectratio]{doc/repport/diagrams/44_per_view_selection_top_k_rerank.png}
 \caption{Existing picture from the repository (doc/repport/diagrams).}\label{fig:o44-2}
 \end{figure}
+
+\Cref{fig:o44-sbs} compares what a top-1 selector and a top-k rerank do on one view.
+\nospsidebyside{top-1 selector}{%
+  \node[nosp/model, font=\scriptsize, text width=2cm] at (0,0.9) {selector};
+  \node[nosp/box, font=\scriptsize, text width=2cm] at (0,-0.5) {one structure built};
+  \draw[nosp/arrow] (0,0.55) -- (0,-0.15);}{%
+  top-k rerank}{%
+  \node[nosp/model, font=\scriptsize, text width=2cm] at (0,1.2) {selector};
+  \node[nosp/box, font=\scriptsize, text width=1.6cm] at (-1.2,0) {top structure 1};
+  \node[nosp/box, font=\scriptsize, text width=1.6cm] at (1.2,0) {top structure 2};
+  \node[nosp/cpu, font=\scriptsize, text width=3cm] at (0,-1.3) {small trace, rays charged: the winner};
+  \draw[nosp/arrow] (-0.3,0.85) -- (-1.1,0.35); \draw[nosp/arrow] (0.3,0.85) -- (1.1,0.35);
+  \draw[nosp/arrow] (-1.1,-0.35) -- (-0.4,-0.95); \draw[nosp/arrow] (1.1,-0.35) -- (0.4,-0.95);}%
+  {One view, as an example. Illustration, not a measured view.\label{fig:o44-sbs}}
 
 \subsection*{Model}
 Idea \idearef{46}'s CE selector, trained on this flow's training fold (fewer views, since a calibration fold is cut from them). Training time: \notrecorded.
@@ -55,6 +74,21 @@ Idea \idearef{46}'s CE selector, trained on this flow's training fold (fewer vie
 \end{figure}
 For every seed and split: net rerank cost (estimate rays charged) divided by the global-best cost is at most 0.985, and net rerank cost divided by top-1 selector cost is at most 1.0. Pre-check: if a charged oracle rerank cannot reach 0.985, the flow ends FAIL.
 
+\subsection*{Guards of a run}
+\Cref{fig:o44-seq} shows a full run in order, and every point where a guard can stop it before the gate is read.
+\begin{nospseq}{run\_all.bat,integrity,run\_flow.py,nosp\_structsel,trainer (Python),gate}{44 full run: the stages of its flow and the guards that can stop it (red). Stages from its run\_flow.py; guards from the playground rules.\label{fig:o44-seq}}
+  \nospmsg{1}{2}{static check first}
+  \nospguard{2}{no fake data, launcher, gate spec}{BROKEN: ERROR verdict}
+  \nospmsg{1}{3}{full run}
+  \nospmsg{3}{4}{poses, select, estimate (16 x 16 rays)}
+  \nospreply{4}{3}{full-ray and low-ray sidecars}
+  \nospmsg{3}{5}{train selector; calibrate k and margin}
+  \nospreply{5}{3}{ONNX bound to the sidecar}
+  \nospguard{3}{precheck: charged oracle $\le$ 0.985}{FAIL on cap views}
+  \nospmsg{3}{6}{score, summary: not reached}
+  \nospnote{3}{FAIL at the pre-check (2026-11-07)}
+\end{nospseq}
+
 \subsection*{Results against the baselines}
 \Cref{tab:o44-5} lists the results against the baselines.
 \begin{table}[H]\centering\small
@@ -67,6 +101,12 @@ Charged oracle, best pick & cap views, seed 1337 & none & none & 1.007 of global
 Charged oracle, rerank every view, k = 2 & interleaved, seed 1337 & none & none & 1.067 of global best \\
 \bottomrule\end{tabularx}
 \end{table}
+\Cref{fig:o44-c1} charts the charged oracle ratios (seed 1337).
+\begin{nospchart}[nosp ratio, height=3.2cm]{charged oracle / global best (below 1 = cheaper; gate: 0.985 or less)}{best pick interleaved,best pick cap views,rerank all views k 2}{44 charged oracle against the global best structure, seed 1337. Green: below 1; red: above 1.\label{fig:o44-c1}}
+  \nospratio{best pick interleaved}{0.944}{nospWin}
+  \nospratio{best pick cap views}{1.007}{nospFail}
+  \nospratio{rerank all views k 2}{1.067}{nospFail}
+\end{nospchart}
 
 \subsection*{Limits and disclaimer}
 The pre-check failed on the cap views: even a perfect pick, with its estimate rays charged, cost 0.7 \% more than the global best there. On interleaved views it reached 0.944, so the failure is on unseen directions. The verdict file records a 5.7 \% oracle gain. The catalog abstract gives about 4.4 \% for the bunny \citep{turk1994zippered}, while my record for idea \idearef{65} (line 441) cites 5.7 \% for idea \idearef{14}. 5.7 \% is used here.

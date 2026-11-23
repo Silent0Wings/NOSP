@@ -2,21 +2,39 @@
 
 \subsection*{Mechanism}
 The mesh is uploaded once, with triangles ordered by cell. For each view, idea \idearef{100}'s network predicts which cells to keep. The kept cells' index ranges go to one multi-draw.
-\Cref{fig:o121-1} shows the steps at run time.
+\Cref{fig:o121-1} shows which part runs where and what passes between them; \Cref{fig:o121-sbs} compares it with the fixed rule.
 \begin{figure}[H]\centering
-\begin{tikzpicture}[node distance=4mm and 5mm]
-  \node[nosp/data, text width=2.5cm] (n0) {camera position};
-  \node[nosp/cpu, text width=2.5cm, right=of n0] (n1) {network: mask per cell (CPU)};
-  \node[nosp/data, text width=2.5cm, right=of n1] (n2) {kept cell ranges};
-  \node[nosp/gpu, text width=2.5cm, right=of n2] (n3) {one multi-draw (GPU)};
-  \node[nosp/pass, text width=2.5cm, right=of n3] (n4) {frame};
-  \draw[nosp/arrow] (n0) -- (n1);
-  \draw[nosp/arrow] (n1) -- (n2);
-  \draw[nosp/arrow] (n2) -- (n3);
-  \draw[nosp/arrow] (n3) -- (n4);
+\begin{tikzpicture}[node distance=8mm and 13mm]
+  \node[nosp/data, text width=2.0cm] (cam) {camera position};
+  \node[nosp/cpu, text width=2.4cm, right=of cam] (net) {network: mask per cell};
+  \node[nosp/cpu, text width=2.2cm, right=of net] (rg) {kept cell ranges};
+  \node[nosp/gpu, text width=2.2cm, right=26mm of rg] (dr) {one multi-draw};
+  \node[nosp/model, text width=3.0cm, above=of net] (m) {idea \idearef{100}'s network};
+  \node[nosp/gpu, text width=3.0cm, above=of dr] (mesh) {mesh, uploaded once, triangles ordered by cell};
+  \draw[nosp/arrow] (cam) -- (net);
+  \draw[nosp/arrow] (m) -- node[right, font=\scriptsize] {weights} (net);
+  \draw[nosp/arrow] (net) -- node[below, font=\scriptsize, align=center] {1 or 0\\per cell} (rg);
+  \draw[nosp/arrow] (rg) -- node[below, font=\scriptsize, align=center] {index\\ranges} (dr);
+  \draw[nosp/arrow] (mesh) -- (dr);
+  \begin{scope}[on background layer]
+    \node[draw=nospCpu, dashed, rounded corners, fit=(cam)(net)(rg)(m), inner sep=6pt,
+      label={[font=\scriptsize, text=nospCpu, anchor=south east]north east:CPU, per view}] {};
+    \node[draw=nospGpu, dashed, rounded corners, fit=(dr)(mesh), inner sep=6pt,
+      label={[font=\scriptsize, text=nospGpu, anchor=north east]south east:GPU}] {};
+  \end{scope}
 \end{tikzpicture}
-\caption{Schematic: 121\_occlusion\_cell\_mask\_one\_mesh at run time.}\label{fig:o121-1}
+\caption{Idea 121 architecture: the CPU turns the network's mask into index ranges; the GPU draws the kept cells of the one shared mesh in one multi-draw.}\label{fig:o121-1}
 \end{figure}
+\nospsidebyside{fixed rule: back-face culling per copy}{%
+  \foreach \i in {0,1,2} {\draw[nospData, thick] (-2.6+\i*1.8,-0.9) rectangle ++(1.5,1.8);
+    \draw[nospSkip, dashed, thick] (-2.6+\i*1.8,-0.9) rectangle ++(0.7,1.8);}
+  \node[font=\scriptsize, text width=4.6cm, align=center] at (0,-1.5) {one mesh copy per camera region, each culled for its region};}{%
+  learned rule: one shared mesh}{%
+  \foreach \i in {0,...,5} {\pgfmathtruncatemacro{\q}{mod(\i,3)}
+    \ifnum\q=1 \draw[nospSkip, dashed, thick] (-2.4+\i*0.8,-0.9) rectangle ++(0.7,1.8);
+    \else \fill[nospData!55] (-2.4+\i*0.8,-0.9) rectangle ++(0.7,1.8); \fi}
+  \node[font=\scriptsize, text width=4.6cm, align=center] at (0,-1.5) {one mesh; cells with mask 0 (magenta) are not drawn};}%
+  {Fixed rule against the learned rule of idea \idearef{121}, as an example. Illustration, not a measured view.\label{fig:o121-sbs}}
 
 \subsection*{Visual}
 No picture of this idea exists in \texttt{doc/repport/diagrams/} or in \texttt{.ignore/benchmark\_results/}, so the sketch below is a schematic.
@@ -51,6 +69,27 @@ Gate, as recorded: masked draw against back-face culling at the camera point, GP
 \caption{Schematic: arms, runs, criterion and outcome of the gate of 121\_occlusion\_cell\_mask\_one\_mesh.}\label{fig:o121-3}
 \end{figure}
 
+\subsection*{Guards of a run}
+\Cref{fig:o121-seq} shows the run in order and every guard that can stop it before the gate is read.
+\begin{nospseq}{run\_all.bat,integrity,run\_flow.py,tool (C++),GPU,gate}{121 full run: the stages of its flow and the guards that can stop it (red). Stages from its run\_flow.py; guards from the playground rules.\label{fig:o121-seq}}
+  \nospmsg{1}{2}{static check first}
+  \nospguard{2}{no fake data, launcher, gate spec}{BROKEN: ERROR verdict}
+  \nospmsg{1}{3}{full run}
+  \nospguard{3}{pins: inputs match their hashes}{stop}
+  \nospmsg{3}{4}{tool at its pin, \texttt{-{}-self-check}}
+  \nospguard{4}{self-check}{ERROR}
+  \nospmsg{3}{4}{tree, then mask files per timed view (idea \idearef{100}'s network)}
+  \nospguard{3}{mask guards: degenerate, 90 \%, holes}{BLOCKED (2026-11-14 run)}
+  \nospguard{3}{hardware preflight: RTX 3080, quiet}{INCOMPLETE}
+  \nospmsg{3}{4}{draw: A/A pair, masks, back-face arm}
+  \nospmsg{4}{5}{draw every arm}
+  \nospreply{5}{4}{GPU time}
+  \nospreply{4}{3}{rows (header, bytes checked)}
+  \nospguard{3}{pooled A/A control within its band}{INCOMPLETE}
+  \nospmsg{3}{6}{per tier: median and CI upper over back-face below 1}
+  \nospnote{3}{FAIL 0 of 3 tiers (2026-11-17)}
+\end{nospseq}
+
 \subsection*{Results against the baselines}
 \Cref{tab:o121-4} lists the arms and their results.
 \begin{table}[H]\centering\small\raggedright
@@ -65,6 +104,16 @@ Pooled A/A control & 9 merged meshes & none & none & 1.0000-1.0001; half-width 0
 \bottomrule
 \end{tabularx}
 \end{table}
+\Cref{fig:o121-c1} charts the masked draw's time against back-face culling, per tier.
+\begin{nospchart}[nosp ratio, height=3.6cm]{masked draw as a ratio of back-face culling (above 1 is slower)}{T100k,T250k,T500k}{121, the masked draw against back-face culling at the camera point. All are above 1, so it loses.\label{fig:o121-c1}}
+  \nospratio{T100k}{1.0897}{nospFail}
+  \nospratio{T250k}{1.1764}{nospFail}
+  \nospratio{T500k}{1.1213}{nospFail}
+\end{nospchart}
+\Cref{fig:o121-c2} charts the same draw against the whole mesh, which is only reported.
+\begin{nospchart}[nosp gain, height=3.6cm, nodes near coords={\pgfmathprintnumber[fixed,precision=4]{\pgfplotspointmeta}\,\%}]{\% faster than the whole mesh}{T100k,T250k,T500k}{121, the masked draw against the whole mesh (reported, not gated). It wins here and loses against the baseline.\label{fig:o121-c2}}
+  \addplot[nosp reported] coordinates {(23,T100k) (19,T250k) (31,T500k)};
+\end{nospchart}
 
 \subsection*{Limits and disclaimer}
 FAIL 0/3 on 2026-11-17, after an earlier BLOCKED run (2026-11-14) that stopped on idea \idearef{100}'s degenerate seed-1337 network (item 26). The back-face baseline's CPU strip is untimed; I ruled that it should be counted, so the recorded cause is an unfair baseline, not missing headroom (item 115). The masked draw wins against the whole mesh and loses against the baseline; it passes on 2 of 9 meshes (item 99).

@@ -48,6 +48,38 @@ The scene holds 10, 40 or 160 objects of nine meshes. For each object that survi
 \caption{168 at run time, for each object of the scene.}\label{fig:w168-1}
 \end{figure}
 
+\subsection*{Architecture}
+\Cref{fig:w168-arch} shows which part runs where and what passes between them: the frustum test, key, lookup and range merge run on the host per object; the GPU only draws the kept groups.
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=6mm and 8mm]
+  \node[nosp/cpu, text width=1.9cm] (ob) {object survives the frustum test};
+  \node[nosp/cpu, text width=2.5cm, right=of ob] (key) {camera into the object's frame; key (96 cells, 3 bands)};
+  \node[nosp/cpu, text width=2.3cm, right=of key] (mg) {row lookup, merge kept runs};
+  \node[nosp/gpu, text width=1.9cm, right=of mg] (dr) {draw the kept groups};
+  \node[nosp/model, text width=3.0cm, above=of mg] (tab) {27 stored tables (idea \idearef{145}'s; 9 meshes, 3 seeds)};
+  \draw[nosp/arrow] (ob) -- (key); \draw[nosp/arrow] (key) -- node[above, font=\scriptsize] {key} (mg);
+  \draw[nosp/arrow] (mg) -- node[above, font=\scriptsize] {runs} (dr); \draw[nosp/arrow] (tab) -- (mg);
+  \begin{scope}[on background layer]
+    \node[draw=nospCpu, dashed, rounded corners, fit=(ob)(key)(mg)(tab), inner sep=6pt,
+      label={[font=\scriptsize, text=nospCpu]north west:CPU, per object per frame (timed)}] {};
+    \node[draw=nospGpu, dashed, rounded corners, fit=(dr), inner sep=6pt,
+      label={[font=\scriptsize, text=nospGpu]south:GPU}] {};
+  \end{scope}
+\end{tikzpicture}
+\caption{168 architecture: the stored tables (built earlier) feed a per-object lookup on the host; the GPU draws only the kept groups.}\label{fig:w168-arch}
+\end{figure}
+\Cref{fig:w168-sbs} compares, on three objects, what drawing everything sends and what the table rows keep.
+\nospsidebyside{draw everything (baseline)}{%
+  \foreach \o in {0,1,2}{\foreach \g in {0,...,5}{\pgfmathtruncatemacro{\c}{mod(\g,3)}\pgfmathtruncatemacro{\r}{int(\g/3)}
+    \fill[nospData!55] (-2.0+\o*1.45+\c*0.4,-0.5+\r*0.4) rectangle ++(0.35,0.35);}}
+  \node[font=\scriptsize, text width=4.6cm, align=center] at (0,-1.8) {all groups of all objects are drawn};}{%
+  table rows}{%
+  \foreach \o in {0,1,2}{\foreach \g in {0,...,5}{\pgfmathtruncatemacro{\c}{mod(\g,3)}\pgfmathtruncatemacro{\r}{int(\g/3)}\pgfmathtruncatemacro{\m}{mod(\g+\o,3)}
+    \ifnum\m=0 \fill[nospData!55] (-2.0+\o*1.45+\c*0.4,-0.5+\r*0.4) rectangle ++(0.35,0.35);
+    \else \draw[nospSkip, dashed, thick] (-2.0+\o*1.45+\c*0.4,-0.5+\r*0.4) rectangle ++(0.35,0.35); \fi}}
+  \node[font=\scriptsize, text width=4.6cm, align=center] at (0,-1.8) {each object draws only the groups of its own row; the rest (magenta) are skipped};}%
+  {Three objects of a scene, six groups each, as an example. Illustration, not a measured view.\label{fig:w168-sbs}}
+
 \subsection*{Visual}
 \Cref{fig:w168-2} sketches the idea.
 \begin{figure}[H]\centering
@@ -80,6 +112,25 @@ No model is trained. The stored table is idea \idearef{145}'s table, one table p
 \end{tikzpicture}
 \caption{168 gate. Recorded: an arm passes when, at S10, S40 and S160, its whole frame time is below obj\_frustum and below draw\_all (median below 1 and CI upper below 1 against each). Overall PASS needs at least one table arm to pass. Wrongly hidden groups and pixels are reported only.}\label{fig:w168-3}
 \end{figure}
+
+\subsection*{Guards of a run}
+\Cref{fig:w168-seq} shows a full run in order, and every point where a guard can stop it before the gate is read.
+\begin{nospseq}{run\_all.bat,run\_flow.py,tool (C++),GPU,gate}{168 full run: the stages of its flow and the guards that can stop it (red). Stages from its run\_flow.py; guards from the playground rules.\label{fig:w168-seq}}
+  \nospguard{1}{static integrity check first}{BROKEN: ERROR verdict}
+  \nospmsg{1}{2}{full run (measured)}
+  \nospguard{2}{hardware preflight: RTX 3080, quiet}{INCOMPLETE}
+  \nospguard{2}{pins: inputs match their hashes}{stop}
+  \nospmsg{2}{3}{build at its pin, self-checks, 27 tables, mixed-scene check}
+  \nospguard{3}{self-check}{ERROR}
+  \nospmsg{2}{3}{per run: scene mode, five arms, shuffled rounds}
+  \nospmsg{3}{4}{draw every arm, GPU timer queries}
+  \nospreply{3}{2}{rows}
+  \nospguard{2}{A/A (frustum twin) inside its band}{INCOMPLETE}
+  \nospnote{2}{drawn-pixel check: reported}
+  \nospmsg{2}{5}{per arm and size: against frustum culling and draw everything}
+  \nospnote{5}{PASS 1 of 2 (2026-11-19)}
+\end{nospseq}
+
 
 \subsection*{Results against the baselines}
 Gate result: PASS 1 of 2 table arms (full run, 2026-11-19, hardware record VALID). t145 passes; t147 fails. Frame time per object-set (microseconds, walk-through mix):

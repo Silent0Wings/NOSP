@@ -1,17 +1,27 @@
 \ideaheader{\detokenize{71_structure_kmeans_swap}}{Idea 71: Structure swap by k-means}{\verdictFail}{gradient}{table}{CPU}{speed (not shown)}{K-means on camera position picks one of several prebuilt tree structures for each view, with no model and no ray trace.}
 
 \subsection*{Mechanism}
-Each view is keyed by its direction and log distance. K-means assigns it to one of 64 clusters. The cluster's stored structure (the one with the lowest cost in that cluster) is used for the view, so there is one swap per view. The cost is read from recorded per-view costs, not from a new trace.
-\Cref{fig:o71-1} shows the steps at run time.
+K-means on a view's direction and log distance picks one of 64 clusters, and the cluster's lowest-cost structure is used, so there is one swap per view. The cost is read from recorded per-view costs, not from a new trace.
+\Cref{fig:o71-1} shows which part runs where and what passes between them.
 \begin{figure}[H]\centering
-\begin{tikzpicture}[node distance=7mm and 8mm]
-  \node[nosp/data] (in) {view: direction\\+ log distance};
-  \node[nosp/cpu, right=of in] (km) {nearest of 64\\k-means centres};
-  \node[nosp/cpu, right=of km] (sw) {swap to the cluster's\\structure};
-  \node[nosp/box, right=of sw] (out) {recorded cost\\vs best single};
-  \draw[nosp/arrow] (in) -- (km); \draw[nosp/arrow] (km) -- (sw); \draw[nosp/arrow] (sw) -- (out);
+\begin{tikzpicture}[node distance=8mm and 15mm]
+  \node[nosp/data, text width=2.3cm] (in) {view: direction and log distance};
+  \node[nosp/cpu, text width=2.4cm, right=of in] (km) {nearest of 64 k-means centres};
+  \node[nosp/cpu, text width=2.4cm, right=of km] (sw) {swap to the cluster's structure};
+  \node[nosp/box, text width=2.3cm, right=of sw] (out) {recorded cost against best single};
+  \node[nosp/data, text width=2.6cm, above=of km] (cen) {64 centres (fit on training views)};
+  \node[nosp/data, text width=2.8cm, above=of sw] (st) {8 structures: default SAH and 7 entrants};
+  \draw[nosp/arrow] (in) -- (km);
+  \draw[nosp/arrow] (cen) -- (km);
+  \draw[nosp/arrow] (km) -- node[below, font=\scriptsize, align=center] {cluster} (sw);
+  \draw[nosp/arrow] (st) -- (sw);
+  \draw[nosp/arrow] (sw) -- node[below, font=\scriptsize, align=center] {one swap\\per view} (out);
+  \begin{scope}[on background layer]
+    \node[draw=nospCpu, dashed, rounded corners, fit=(in)(km)(sw)(out)(cen)(st), inner sep=6pt,
+      label={[font=\scriptsize, text=nospCpu, anchor=north east]south east:CPU, no model and no ray trace}] {};
+  \end{scope}
 \end{tikzpicture}
-\caption{Idea 71 at run time: a nearest-centre lookup and one structure swap per view.}\label{fig:o71-1}
+\caption{71 architecture: a nearest-centre lookup and one structure swap per view; the cost is read from the recorded per-view costs.}\label{fig:o71-1}
 \end{figure}
 
 \subsection*{Visual}
@@ -40,6 +50,19 @@ No model is trained. The eight structures are the default SAH\citep{goldsmith198
 \end{figure}
 Gate (my decision, round 12, item 1): for every mesh, taking the worst of 3 k-means seeds, on cap\_holdout: pooled k-means-pick cost / pooled best-single cost $<$ 1, and the upper bound of its 95 \% bootstrap\citep{efron1993bootstrap} CI $<$ 1.
 
+\subsection*{Guards of a run}
+\Cref{fig:o71-seq} shows the run in order and every guard that can stop it before the gate is read.
+\begin{nospseq}{run\_all.bat,integrity,run\_flow.py,scorer (Python),gate}{71 full run: the stages of its flow and the guards that can stop it (red). Stages from its run\_flow.py; guards from the playground rules.\label{fig:o71-seq}}
+  \nospmsg{1}{2}{static check first}
+  \nospguard{2}{no fake data, launcher, gate spec}{BROKEN: ERROR verdict}
+  \nospmsg{1}{3}{full run}
+  \nospguard{3}{inputs: dragons' mesh sha256}{stop}
+  \nospmsg{3}{4}{score: fit k-means on training views}
+  \nospreply{4}{3}{held-out cost, bootstrap CI}
+  \nospmsg{3}{5}{per mesh, worst of 3 seeds: ratio and CI upper below 1}
+  \nospnote{3}{FAIL: 1 of 3 meshes pass (2026-11-08)}
+\end{nospseq}
+
 \subsection*{Results against the baselines}
 Worst seed on cap\_holdout. Best single structure: bunny\citep{turk1994zippered} uniform-grid; both dragons default SAH.
 \Cref{tab:o71-4} lists the arms and their results.
@@ -52,6 +75,15 @@ dragon\_res4 & default SAH & 1.03266 (1.04569) & 1.03266 & fail \\
 dragon\_res3 & default SAH & 1.00000 (1.00000) & 1.00000 & fail (no gain) \\
 \bottomrule\end{tabularx}
 \end{table}
+\Cref{fig:o71-c1} charts the swap's cost against each baseline, as a ratio.
+\begin{nospchart}[nosp ratio, height=5.2cm]{k-means pick cost as a ratio of the baseline (below 1 is better)}{bunny best single,bunny default SAH,dragon res4 best single,dragon res4 default SAH,dragon res3 best single,dragon res3 default SAH}{71, worst of 3 k-means seeds on cap\_holdout. Green: below 1. Red: above 1. Cyan: exactly 1.\label{fig:o71-c1}}
+  \nospratio{bunny best single}{0.88587}{nospWin}
+  \nospratio{bunny default SAH}{1.02021}{nospFail}
+  \nospratio{dragon res4 best single}{1.03266}{nospFail}
+  \nospratio{dragon res4 default SAH}{1.03266}{nospFail}
+  \nospratio{dragon res3 best single}{1.00000}{nospCyan}
+  \nospratio{dragon res3 default SAH}{1.00000}{nospCyan}
+\end{nospchart}
 
 \subsection*{Limits and disclaimer}
 \textbf{Verdict: FAIL 1/3.} Reasons from the record:

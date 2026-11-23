@@ -16,6 +16,41 @@ A static splat scene is drawn front to back. For each camera pose a small networ
 \caption{Mechanism of \texttt{33\_gaussian\_splat\_view\_culling} at run time (schematic).}\label{fig:o33-1}
 \end{figure}
 
+\subsection*{Architecture}
+\Cref{fig:o33-arch} shows what is trained offline and what runs for every view.
+\begin{figure}[H]\centering
+\begin{tikzpicture}
+  \node[nosp/data, text width=2.4cm] (d1) at (0,3.2) {splat scene, oracle cutoffs, PSNR};
+  \node[nosp/model, text width=2.4cm] (tr) at (4.1,3.2) {ResMLP, asymmetric loss, calibrated; ONNX file checked};
+  \node[nosp/data, text width=2.4cm] (pose) at (0,0) {camera pose};
+  \node[nosp/cpu, text width=2.4cm] (pred) at (4.1,0) {predict cutoff (ONNX)};
+  \node[nosp/cpu, text width=2.4cm] (drop) at (8.2,0) {drop splats past the cutoff};
+  \node[nosp/box, text width=2.4cm] (bl) at (12.3,0) {project, tile, sort, blend};
+  \draw[nosp/arrow] (d1) -- node[above, font=\scriptsize, fill=white, inner sep=1pt] {cutoffs} (tr);
+  \draw[nosp/arrow] (tr) -- node[right, font=\scriptsize, fill=white, inner sep=1pt] {ONNX file} (pred);
+  \draw[nosp/arrow] (pose) -- node[above, font=\scriptsize, fill=white, inner sep=1pt] {pose} (pred);
+  \draw[nosp/arrow] (pred) -- node[above, font=\scriptsize, fill=white, inner sep=1pt] {cutoff} (drop);
+  \draw[nosp/arrow] (drop) -- node[above, font=\scriptsize, fill=white, inner sep=1pt] {kept splats} (bl);
+  \begin{scope}[on background layer]
+    \node[draw=nospModel, dashed, rounded corners, fit=(d1)(tr), inner sep=6pt, label={[font=\scriptsize, text=nospModel]above:offline (Python), once}] {};
+    \node[draw=nospCpu, dashed, rounded corners, fit=(pred)(drop), inner sep=6pt, label={[font=\scriptsize, text=nospCpu]below:CPU, per view}] {};
+  \end{scope}
+\end{tikzpicture}
+\caption{33 architecture: the cutoff network is trained and checked offline, once; at run time the CPU predicts one cutoff per view and drops the splats past it before projection.}\label{fig:o33-arch}
+\end{figure}
+
+\Cref{fig:o33-sbs} compares what the frustum-only baseline projects with what the cutoff leaves.
+\nospsidebyside{b0: frustum only}{%
+  \draw[gray, -{Stealth[length=2mm]}] (-2.4,-1.2) -- (2.4,-1.2);
+  \foreach \x/\y in {-2.1/0.4,-1.5/-0.5,-0.9/0.7,-0.3/-0.2,0.3/0.6,0.9/-0.6,1.5/0.3,2.1/-0.4} \fill[nospData!70] (\x,\y) circle (0.16);
+  \node[font=\scriptsize, text width=4.6cm, align=center] at (0,-1.95) {depth from the camera to the right; every splat in the frustum is projected};}{%
+  with the cutoff}{%
+  \draw[gray, -{Stealth[length=2mm]}] (-2.4,-1.2) -- (2.4,-1.2);
+  \foreach \x/\y in {-2.1/0.4,-1.5/-0.5,-0.9/0.7,-0.3/-0.2,0.3/0.6} \fill[nospData!70] (\x,\y) circle (0.16);
+  \foreach \x/\y in {0.9/-0.6,1.5/0.3,2.1/-0.4} \draw[nospSkip, dashed, thick] (\x,\y) circle (0.16);
+  \draw[nospSkip, thick] (0.6,-1.2) -- (0.6,1.2); \node[font=\scriptsize, text=nospSkip] at (0.6,1.45) {cutoff};
+  \node[font=\scriptsize, text width=4.6cm, align=center] at (0,-1.95) {depth to the right; splats past the cutoff (magenta) are dropped};}%
+  {Splats of one view along its depth, as an example: what the frustum-only baseline projects against what the cutoff keeps. Illustration, not a measured view.\label{fig:o33-sbs}}
 \subsection*{Visual}
 \Cref{fig:o33-2} is the picture kept in the repository.
 \begin{figure}[H]\centering
@@ -57,6 +92,22 @@ ResMLP trunk with a scalar head and a 64-cell grid head (tools/training/train\_s
 \end{figure}
 Gate G1 (pre-check): one head must remove at least 25 \% of the splats and of the sorted tile keys, averaged over views. G2/G3 (decides): one head must keep at least 99 \% of views at 40 dB, none below 35 dB, a mean eta of at least 0.70 of the oracle, at least 15 \% fewer tile keys than b0, and fewer tile keys than b1.
 
+\subsection*{Guards of a run}
+\Cref{fig:o33-seq} shows a full run in order, and every point where a guard can stop it before the gate is read.
+\begin{nospseq}{run\_all.bat,integrity,run\_flow.py,tool (C++),trainer,gate}{33 full run: the stages of its flow and the guards that can stop it (red). Stages from its run\_flow.py; guards from the playground rules.\label{fig:o33-seq}}
+  \nospmsg{1}{2}{static check first}
+  \nospguard{2}{no fake data, launcher, gate spec}{BROKEN: ERROR verdict}
+  \nospmsg{1}{3}{full run}
+  \nospmsg{3}{4}{dataset: oracle cutoffs, PSNR}
+  \nospguard{3}{G1 headroom: 25 \% of splats and keys}{FAIL, exit 4: stages 3 to 6 skipped}
+  \nospmsg{3}{5}{train: ResMLP, asymmetric loss}
+  \nospreply{5}{3}{ONNX file}
+  \nospguard{3}{ONNX checks: shapes, parity}{must pass}
+  \nospmsg{3}{4}{eval: deployed ONNX, held-out views}
+  \nospmsg{3}{6}{G2/G3 over the held-out views}
+  \nospnote{3}{G1 passed; FAIL 0 of 2 (2026-11-06)}
+\end{nospseq}
+
 \subsection*{Results against the baselines}
 \Cref{tab:o33-5} lists the arms and their results.
 \begin{table}[H]\centering\small
@@ -69,6 +120,12 @@ Grid head (64 cells) & held-out views & ResMLP, grid head & ONNX, CPU & 96.1 \% 
 G1 pre-check & all views (mean) & none & none & scalar removes 28.2 \% of splats and keys; grid 38.6 \% and 37.2 \% (need 25 \%): passed \\
 \bottomrule\end{tabularx}
 \end{table}
+\Cref{fig:o33-c1} charts the two shares that the table measures against what the gate needs.
+\begin{nospchart}[nosp base, xmin=0, enlarge x limits={upper, value=0.12}, xmax=125, height=5.4cm]{share (\%)}{Views at 40 dB: scalar head,Views at 40 dB: grid head,Views at 40 dB: needed,Fewer tile keys: scalar head,Fewer tile keys: grid head,Fewer tile keys: needed}{G2/G3 shares of both heads against the gate. Red: below what the gate needs. Green: above it. Yellow: the gate's own value (99 \% of views, 15 \% fewer keys).\label{fig:o33-c1}}
+  \addplot[nosp worse] coordinates {(98.6,Views at 40 dB: scalar head) (96.1,Views at 40 dB: grid head)};
+  \addplot[nosp better] coordinates {(17.2,Fewer tile keys: scalar head) (15.4,Fewer tile keys: grid head)};
+  \addplot[nosp reported] coordinates {(99,Views at 40 dB: needed) (15,Fewer tile keys: needed)};
+\end{nospchart}
 
 \subsection*{Limits and disclaimer}
 Both heads fail G2/G3. The scalar head misses the 99 \% view share by 0.4 points and the eta by 0.18. The grid head misses the 99 \% share by 2.9 points and sits close to the 35 dB floor. The pre-check passed, so the flow ran to the end. The quick run is wiring only and is not a result. Scope beyond the recorded dataset: \notrecorded.

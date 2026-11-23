@@ -48,6 +48,30 @@ One frame of my scene runs in two passes that share one GL context. Pass 1, the 
 \caption{175 at run time: both passes, every decision counted.}\label{fig:w175-1}
 \end{figure}
 
+\subsection*{Architecture}
+\Cref{fig:w175-arch} shows which part runs where and what passes between them: the host picks the casters and the parts from stored data; the GPU runs the shadow pass first, and the camera pass samples its map.
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=6mm and 8mm]
+  \node[nosp/model, text width=2.8cm] (st) {idea 169's 9 sun tables};
+  \node[nosp/cpu, text width=2.8cm, below=of st] (sr) {sun rows: which casters};
+  \node[nosp/cpu, text width=2.8cm, below=12mm of sr] (cr) {camera rows: which parts};
+  \node[nosp/model, text width=2.8cm, below=of cr] (ct) {idea 171's caches (arm A) or idea \idearef{168}'s table (arm B)};
+  \node[nosp/gpu, text width=2.8cm, right=20mm of sr] (sp) {shadow pass into the 4096 sun map};
+  \node[nosp/gpu, text width=2.8cm, right=20mm of cr] (cp) {shaded camera pass, samples the sun map};
+  \draw[nosp/arrow] (st) -- (sr); \draw[nosp/arrow] (ct) -- (cr);
+  \draw[nosp/arrow] (sr) -- node[above, font=\scriptsize] {casters} (sp);
+  \draw[nosp/arrow] (cr) -- node[above, font=\scriptsize] {parts} (cp);
+  \draw[nosp/arrow] (sp) -- node[right, font=\scriptsize] {sun map} (cp);
+  \begin{scope}[on background layer]
+    \node[draw=nospCpu, dashed, rounded corners, fit=(st)(sr)(cr)(ct), inner sep=6pt,
+      label={[font=\scriptsize, text=nospCpu]north west:CPU, every frame (timed)}] {};
+    \node[draw=nospGpu, dashed, rounded corners, fit=(sp)(cp), inner sep=6pt,
+      label={[font=\scriptsize, text=nospGpu]south east:GPU, two passes, one context}] {};
+  \end{scope}
+\end{tikzpicture}
+\caption{175 architecture: two independent lists, the sun's and the camera's; the camera pass reads the shadow map the first pass wrote.}\label{fig:w175-arch}
+\end{figure}
+
 \subsection*{Visual}
 \Cref{fig:w175-2} sketches the idea.
 \begin{figure}[H]\centering
@@ -81,6 +105,24 @@ No model is trained here. The sun tables are idea \idearef{169}'s nine files (pi
 \end{tikzpicture}
 \caption{175 gate. Recorded: at least one combined arm must satisfy med\_plain $<$ 1, hi\_plain $<$ 1, med\_all\_all $<$ 1 and hi\_all\_all $<$ 1 (2 of 2 arms pass). Wrongly hidden parts and dropped casters are reported only.}\label{fig:w175-3}
 \end{figure}
+
+\subsection*{Guards of a run}
+\Cref{fig:w175-seq} shows a full run in order, and every point where a guard can stop it before the gate is read.
+\begin{nospseq}{run\_all.bat,run\_flow.py,tool (C++),GPU,gate}{175 full run: the stages of its flow and the guards that can stop it (red). Stages from its run\_flow.py; guards from the playground rules.\label{fig:w175-seq}}
+  \nospguard{1}{static integrity check first}{BROKEN: ERROR verdict}
+  \nospmsg{1}{2}{full run (measured)}
+  \nospguard{2}{hardware preflight: RTX 3080, quiet}{INCOMPLETE}
+  \nospguard{2}{pins: inputs match their hashes}{stop}
+  \nospmsg{2}{3}{every untimed self-check of the tool (teeth included)}
+  \nospguard{3}{any self-check fails}{ERROR}
+  \nospmsg{2}{3}{per run: frame mode, eight arms, shuffled rounds}
+  \nospmsg{3}{4}{shadow pass and camera pass, GPU timer queries}
+  \nospreply{3}{2}{rows}
+  \nospguard{2}{A/A (plain twin) within 0.25 \% of 1}{INCOMPLETE}
+  \nospmsg{2}{5}{per combined arm and size: against plain and draw everything}
+  \nospnote{5}{PASS 2 of 2 (2026-11-20)}
+\end{nospseq}
+
 
 \subsection*{Results against the baselines}
 Gate result: PASS 2 of 2 combined arms (full run, 2026-11-20, hardware record VALID). Whole shaded frame (shadow pass plus camera pass), worst of 3 seeds:

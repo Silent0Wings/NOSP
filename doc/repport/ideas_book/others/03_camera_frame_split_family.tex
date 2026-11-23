@@ -1,18 +1,32 @@
 \ideaheader{03\_camera\_frame\_split\_family}{Idea 03: Camera-frame split family}{\verdictFail}{splits}{inference}{CPU}{speed}{Root planes are taken along the camera's right, up and forward axes, and a model picks one of them.}
 
 \subsection*{Mechanism}
-Candidate planes follow the camera's own axes (three directions, 25 offsets each). A predictor would map the pose to one of these planes. SAH \citep{goldsmith1987automatic,macdonald1990heuristics} builds below the chosen plane. The predictor was never trained in the recorded run.
-\Cref{fig:o03-1} shows the run-time path.
+Candidate planes follow the camera's own axes. A predictor would pick one, and SAH \citep{goldsmith1987automatic,macdonald1990heuristics} builds below it. The predictor was never trained in the recorded run.
+\Cref{fig:o03-1} shows which part runs where and what passes between them, and \Cref{fig:o03-sbs} the planes against the usual world-axis planes.
 \begin{figure}[H]\centering
-\begin{tikzpicture}[node distance=6mm and 9mm]
-  \node[nosp/data] (in) {camera pose};
-  \node[nosp/model, right=of in] (net) {pick right / up / forward plane (not trained)};
-  \node[nosp/cpu, right=of net] (sah) {SAH below the plane};
-  \node[nosp/box, right=of sah] (out) {traced cost};
-  \draw[nosp/arrow] (in) -- (net); \draw[nosp/arrow] (net) -- (sah); \draw[nosp/arrow] (sah) -- (out);
+\begin{tikzpicture}[node distance=6mm and 11mm]
+  \node[nosp/data, text width=2.1cm] (in) {camera pose};
+  \node[nosp/model, text width=2.7cm, right=of in] (net) {predictor: right, up or forward plane (planned, never trained)};
+  \node[nosp/cpu, text width=2.2cm, right=of net] (sah) {SAH below the plane};
+  \node[nosp/box, text width=1.8cm, right=of sah] (out) {traced cost};
+  \node[nosp/data, text width=2.7cm, above=of net] (cand) {candidate planes: 3 directions, 25 offsets each};
+  \draw[nosp/arrow] (in) -- (net); \draw[nosp/arrow] (net) -- node[above, font=\scriptsize] {plane} (sah);
+  \draw[nosp/arrow] (sah) -- (out); \draw[nosp/arrow] (cand) -- (net);
+  \begin{scope}[on background layer]
+    \node[draw=nospCpu, dashed, rounded corners, fit=(net)(sah), inner sep=6pt, label={[font=\scriptsize, text=nospCpu]south:CPU, as designed}] {};
+  \end{scope}
 \end{tikzpicture}
-\caption{03 at run time, as designed.}\label{fig:o03-1}
+\caption{03 architecture, as designed: the candidate planes follow the camera's axes; the predictor picks one and SAH builds below it.}\label{fig:o03-1}
 \end{figure}
+\nospsidebyside{planes along the world axes}{%
+  \draw[nospRest, fill=nospRest!15] (0,0) ellipse (0.9 and 0.7);
+  \foreach \p in {-0.9,0,0.9} {\draw[nospData, dashed, thick] (\p,-1.6) -- (\p,1.6);}}{%
+  planes along the camera's axes}{%
+  \begin{scope}[rotate=30]
+  \draw[nospRest, fill=nospRest!15] (0,0) ellipse (0.9 and 0.7);
+  \foreach \p in {-0.9,0,0.9} {\draw[nospCpu, dashed, thick] (\p,-1.6) -- (\p,1.6);}
+  \end{scope}}%
+  {One family of parallel root planes, drawn in 2D, for a camera turned by 30 degrees (an example angle). Illustration, not a measured view.\label{fig:o03-sbs}}
 
 \subsection*{Visual}
 \Cref{fig:o03-2} shows the repository picture.
@@ -39,6 +53,17 @@ Gate G1: the mean per-view headroom of the camera-frame family over SAH must rea
 \end{figure}
 Gate, as recorded: camera-frame headroom $\geq$ 1 \% over SAH, then a trained predictor with mean eta $\geq$ 0.85 on all 3 seeds x 2 splits. Result: G1 failed.
 
+\subsection*{Guards of a run}
+\Cref{fig:o03-seq} shows a full run in order, and the point where it stops before any model is trained.
+\begin{nospseq}{run\_all.bat,integrity,run\_flow.py}{03 full run: the stages of its flow and the guards that can stop it (red). Stages from its run\_flow.py; guards from the playground rules.\label{fig:o03-seq}}
+  \nospmsg{1}{2}{static check first}
+  \nospguard{2}{no fake data, launcher, gate spec}{BROKEN: ERROR verdict}
+  \nospmsg{1}{3}{full run: dataset, audit (oracle headroom)}
+  \nospguard{3}{G1 re-audit: mean headroom over SAH at least 1 \%}{stop early}
+  \nospnote{3}{train, predict, eval, baselines: not reached}
+  \nospnote{3}{recorded: FAIL, G1 $-0.81$ \%}
+\end{nospseq}
+
 \subsection*{Results against the baselines}
 \Cref{tab:o03-4} lists the results against the baselines.
 \begin{table}[H]\centering\small
@@ -49,6 +74,11 @@ Camera-frame oracle & bunny \citep{turk1994zippered}, 6000 views & none & none &
 Axis family (reference) & bunny, 6000 views & none & none & mean $+1.23$ \% \\\bottomrule
 \end{tabularx}
 \end{table}
+\Cref{fig:o03-c} charts the headroom over SAH.
+\begin{nospchart}[nosp gain, height=3.2cm, nodes near coords={\pgfmathprintnumber[fixed,zerofill,precision=2]{\pgfplotspointmeta}\,\%}]{headroom over SAH, \% (right is better; the gate needs +1 \%)}{Oracle mean,Oracle pooled,Axis family mean}{Camera-frame oracle (mean and pooled) against the axis family (reference), bunny, 6000 views.\label{fig:o03-c}}
+  \addplot[nosp worse] coordinates {(-0.81,Oracle mean) (-1.39,Oracle pooled)};
+  \addplot[nosp better] coordinates {(1.23,Axis family mean)};
+\end{nospchart}
 
 \subsection*{Limits and disclaimer}
 The camera-frame oracle beats the axis oracle on only 254 of 6000 views. On the 240-view quick run, the mean reading of G1 passed (+1.27 \%) while the pooled reading failed; I chose the mean reading on 2026-10-15. At full size both readings fail, so the outcome is the same. Quick-run models were costlier than the best constant plane. Smoke runs are not results.

@@ -1,22 +1,44 @@
 \ideaheader{\detokenize{99_occlusion_live_onion_cache}}{Idea 99: Live onion cache for a moving camera}{\verdictFail\ (final, on a valid record)}{culling}{caching}{CPU+GPU}{none}{Idea 79's network run live for a moving camera, with its answers kept in an onion cache, against the full mesh.}
 
 \subsection*{Mechanism}
-A camera moves freely. Each frame looks up a cache of earlier network answers, keyed by the camera's ball. On a hit, the stored kept mesh is drawn. On a miss, the network runs live: features are built over every group, the network infers, a removal mask is built over every triangle, and an index is built and uploaded. The frame's cost (cache work, any miss work, and the GPU draw) is compared with drawing the full mesh.
-\Cref{fig:o99-1} shows the mechanism at run time.
+A moving camera looks up a cache of earlier network answers, keyed by the camera's ball. A hit draws the stored kept mesh; a miss runs the network live on the CPU. The frame's cost (cache work, miss work and GPU draw) is compared with the full mesh.
+\Cref{fig:o99-1} shows the parts, where each runs and what passes between them.
 \begin{figure}[H]\centering
-\begin{tikzpicture}[node distance=6mm and 7mm]
-  \node[nosp/data] (cam) {camera frame};
-  \node[nosp/cpu] (look) {cache lookup(CPU)};
-  \node[nosp/pass, right=of look] (hit) {hit: stored\\kept mesh};
-  \node[nosp/fail, below=of look] (miss) {miss: features, inference,\\mask, index, upload (CPU)};
-  \node[nosp/gpu, right=of hit] (draw) {GPU draw};
-  \node[nosp/gate, right=of draw] (gate) {frame cost\\vs full mesh};
-  \draw[nosp/arrow] (cam) -- (look);
+\begin{tikzpicture}[node distance=7mm and 9mm]
+  \node[nosp/data, text width=1.7cm] (cam) {camera frame};
+  \node[nosp/cpu, text width=1.9cm, right=of cam] (look) {cache lookup};
+  \node[nosp/pass, text width=1.9cm, right=of look] (hit) {hit: stored kept mesh};
+  \node[nosp/gpu, text width=1.9cm, right=of hit] (draw) {GPU draw};
+  \node[nosp/gate, text width=1.7cm, right=of draw] (gate) {frame cost vs full mesh};
+  \node[nosp/fail, text width=2.5cm, below=of look] (miss) {miss: features, inference, mask, index, upload};
+  \node[nosp/model, text width=1.9cm, above=of look] (cache) {onion cache of earlier answers};
+  \node[nosp/model, text width=1.9cm, left=of miss] (net) {idea \idearef{95} network (ONNX)};
+  \draw[nosp/arrow] (cam) -- (look); \draw[nosp/arrow] (cache) -- (look);
   \draw[nosp/arrow] (look) -- (hit); \draw[nosp/arrow] (look) -- (miss);
-  \draw[nosp/arrow] (hit) -- (draw); \draw[nosp/arrow] (miss) -| (draw);
+  \draw[nosp/arrow] (net) -- (miss);
+  \draw[nosp/arrow] (hit) -- node[above, font=\scriptsize] {mesh} (draw); \draw[nosp/arrow] (miss) -| node[pos=0.2, above, font=\scriptsize] {index} (draw);
   \draw[nosp/arrow] (draw) -- (gate);
+  \begin{scope}[on background layer]
+    \node[draw=nospCpu, dashed, rounded corners, fit=(look)(hit)(miss)(cache)(net), inner sep=6pt, label={[font=\scriptsize, text=nospCpu]north east:CPU}] {};
+    \node[draw=nospGpu, dashed, rounded corners, fit=(draw), inner sep=6pt, label={[font=\scriptsize, text=nospGpu]north:GPU}] {};
+  \end{scope}
 \end{tikzpicture}
-\caption{Idea 99 at run time: a hit is cheap, a miss pays the network on the CPU.}\label{fig:o99-1}
+\caption{Idea 99 architecture: the cache and the network (built earlier) sit on the CPU; a hit is cheap, a miss pays the network on the CPU, and the GPU only draws.\label{fig:o99-1}}
+\end{figure}
+\Cref{fig:o99-st} shows the states of the cache.
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=9mm and 27mm, auto]
+  \node[nosp/state start, text width=1.6cm] (e) {empty};
+  \node[nosp/state, text width=2.0cm, right=of e] (m) {miss: network runs live};
+  \node[nosp/state, text width=1.6cm, right=of m] (s) {ball stored};
+  \node[nosp/state end, text width=1.9cm, right=of s] (h) {hit: stored mesh drawn};
+  \draw[nosp/trans] (e) -- node {first frame} (m);
+  \draw[nosp/trans] (m) -- node {stored} (s);
+  \draw[nosp/trans] (s) -- node {frame in the ball} (h);
+  \draw[nosp/trans] (h) edge[loop above] node {frame in the ball} (h);
+  \draw[nosp/trans] (h) to[bend left=35] node[below] {frame outside every stored ball} (m);
+\end{tikzpicture}
+\caption{99 states of the onion cache along a camera path. In the run the hit rate was 0.940: 6 \% of frames missed.\label{fig:o99-st}}
 \end{figure}
 
 \subsection*{Visual}
@@ -52,6 +74,24 @@ Idea \idearef{95}'s trained networks (3 seeds per tier, reused unchanged). The n
 \end{figure}
 The gate: for every tier, the median over its meshes of the pooled frame cost (cache work, miss work and live network GPU draw) over the pooled full-mesh GPU draw is below 1, with its 95 \% upper end below 1, and a pooled A/A control within 0.25 \% of 1.
 
+\subsection*{Guards of a run}
+\Cref{fig:o99-seq} shows a full run in order, and every point where a guard can stop it before the gate is read.
+\begin{nospseq}{run\_all.bat,integrity,run\_flow.py,tool (C++),GPU,gate}{99 full run: the stages of its flow and the guards that can stop it (red). Stages from its run\_flow.py; guards from the playground rules.\label{fig:o99-seq}}
+  \nospmsg{1}{2}{static check first}
+  \nospguard{2}{no fake data, launcher, gate spec}{BROKEN: ERROR verdict}
+  \nospmsg{1}{3}{full run (measured)}
+  \nospguard{3}{pins: ideas \idearef{95} and \idearef{96} outputs match}{stop}
+  \nospmsg{3}{4}{tool at its pin, \texttt{-{}-self-check}}
+  \nospguard{4}{self-check}{ERROR}
+  \nospguard{3}{hardware preflight: RTX 3080, quiet}{INCOMPLETE}
+  \nospmsg{3}{4}{live: camera paths, onion cache, full arms}
+  \nospmsg{4}{5}{draw hit and miss frames}
+  \nospreply{4}{3}{frame rows (header checked)}
+  \nospguard{3}{pooled A/A within 0.25 \% of 1}{INCOMPLETE}
+  \nospmsg{3}{6}{per tier: median, CI over paths}
+  \nospnote{3}{FAIL 0/3 (re-time 2026-11-14, record VALID)}
+\end{nospseq}
+
 \subsection*{Results against the baselines}
 \Cref{tab:o99-4} lists the results against the baselines.
 \begin{table}[H]\centering\small
@@ -65,6 +105,11 @@ Live cached frames (this idea) & T500k & idea \idearef{95} network & on a miss, 
 Live network GPU draw alone (idea \idearef{96} style) & all & idea \idearef{95} network & none & 40 \% to 55 \% of the full draw (reported) \\
 \bottomrule\end{tabularx}
 \end{table}
+\Cref{fig:o99-c1} charts the frame cost per tier against the full draw.
+\begin{nospchart}[nosp base, height=3.6cm, extra x ticks={100}, extra x tick labels={100 = full draw}, extra x tick style={grid style={black, dashed}, tick label style={font=\scriptsize\itshape, yshift=-11pt}}]{frame cost, \% of the full mesh GPU draw (the gate needs under 100)}{T100k,T250k,T500k,GPU draw alone}{99 live cached frames against the full draw (re-timed run, record VALID). Red: all three tiers fail. Purple: the live network GPU draw alone (idea \idearef{96} style, 40 to 55, reported).\label{fig:o99-c1}}
+  \addplot[nosp worse] coordinates {(1764,T100k) (1689,T250k) (1745,T500k)};
+  \nosprange{GPU draw alone}{40}{55}{nospPurple}
+\end{nospchart}
 Hit rate 0.940: 6 \% of frames miss the cache. A miss costs 5 to 28 ms on the CPU. The pooled A/A control was 1.0000 to 1.0001 (half-width 0.005 to 0.006 \%).
 
 \subsection*{Limits and disclaimer}

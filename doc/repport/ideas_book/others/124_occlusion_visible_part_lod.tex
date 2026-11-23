@@ -1,33 +1,37 @@
 \ideaheader{\detokenize{124_occlusion_visible_part_lod}}{Idea 124: Visible-part level of detail}{\verdictFail}{culling}{inference}{GPU}{speed}{A network reads the camera position and picks a level per tree group, so hidden parts go coarse and visible parts keep detail.}
 
 \subsection*{Mechanism}
-A network reads the camera position and picks one level per group: full, about half, about a fifth, or dropped. Hidden parts go coarse or vanish, and visible parts keep detail.
-\Cref{fig:o124-1} shows the run-time path.
+A network reads the camera position and picks one level per group: full, about half, about a fifth, or dropped. Hidden parts go coarse or vanish; visible parts keep detail.
+\Cref{fig:o124-1} shows which part runs where and what passes between them.
 \begin{figure}[H]\centering
-\begin{tikzpicture}[node distance=4mm and 5mm]
-  \node[nosp/data, text width=2.5cm] (n0) {camera position};
-  \node[nosp/cpu, text width=2.5cm, right=of n0] (n1) {network per group (CPU)};
-  \node[nosp/data, text width=2.5cm, right=of n1] (n2) {level per group};
-  \node[nosp/gpu, text width=2.5cm, right=of n2] (n3) {draw chosen levels (GPU)};
-  \node[nosp/pass, text width=2.5cm, right=of n3] (n4) {frame};
-  \draw[nosp/arrow] (n0) -- (n1);
-  \draw[nosp/arrow] (n1) -- (n2);
-  \draw[nosp/arrow] (n2) -- (n3);
-  \draw[nosp/arrow] (n3) -- (n4);
+\begin{tikzpicture}[node distance=6mm and 9mm]
+  \node[nosp/data, text width=1.9cm] (cam) {camera position};
+  \node[nosp/cpu, text width=2.4cm, right=of cam] (net) {network per group (0.79 ms per view)};
+  \node[nosp/data, text width=2.6cm, right=of net] (lv) {level per group: full, 50 \%, 20 \%, dropped};
+  \node[nosp/gpu, text width=2.2cm, right=of lv] (dr) {draw the chosen levels};
+  \node[nosp/pass, text width=1.5cm, right=of dr] (fr) {frame};
+  \node[nosp/model, text width=3.0cm, above=of net] (w) {network per mesh and seed (built once, trained offline)};
+  \draw[nosp/arrow] (cam) -- (net); \draw[nosp/arrow] (net) -- (lv); \draw[nosp/arrow] (lv) -- (dr); \draw[nosp/arrow] (dr) -- (fr);
+  \draw[nosp/arrow] (w) -- (net);
+  \begin{scope}[on background layer]
+    \node[draw=nospCpu, dashed, rounded corners, fit=(net)(lv)(w), inner sep=6pt, label={[font=\scriptsize, text=nospCpu]north east:CPU, per view}] {};
+    \node[draw=nospGpu, dashed, rounded corners, fit=(dr), inner sep=6pt, label={[font=\scriptsize, text=nospGpu]south:GPU}] {};
+  \end{scope}
 \end{tikzpicture}
-\caption{Schematic: 124\_occlusion\_visible\_part\_lod at run time.}\label{fig:o124-1}
+\caption{124 architecture: the network picks a level per group on the CPU (outside the gate's timing); the GPU draws those levels.}\label{fig:o124-1}
 \end{figure}
 
 \subsection*{Visual}
 No picture of this idea exists in \texttt{doc/repport/diagrams/} or in \texttt{.ignore/benchmark\_results/}, so the sketch below is a schematic.
 \Cref{fig:o124-2} compares the fixed rule with the learned rule.
-\begin{figure}[H]\centering
-\begin{tikzpicture}[node distance=3mm]
-  \node[nosp/box, text width=10cm] (b) {Fixed rule: one distance rule for all groups};
-  \node[nosp/model, text width=10cm, below=of b] (a) {Learned rule: level per group from the view};
-\end{tikzpicture}
-\caption{Schematic: the fixed rule against the learned rule for this idea.}\label{fig:o124-2}
-\end{figure}
+\nospsidebyside{fixed rule: levels by distance}{%
+  \foreach \i/\c in {0/nospWin!70,1/nospWin!70,2/nospData!60,3/nospData!60,4/nospGpu!60,5/nospGpu!60} {\fill[\c] (-1.8+\i*0.6,-0.4) rectangle ++(0.5,0.8);}
+  \node[font=\scriptsize, text width=4.6cm, align=center] at (0,-1.2) {one distance rule for all groups};}{%
+  learned rule: levels by what is visible}{%
+  \foreach \i/\c in {0/nospWin!70,2/nospWin!70,3/nospGpu!60,5/nospData!60} {\fill[\c] (-1.8+\i*0.6,-0.4) rectangle ++(0.5,0.8);}
+  \foreach \i in {1,4} {\draw[nospSkip, dashed] (-1.8+\i*0.6,-0.4) rectangle ++(0.5,0.8);}
+  \node[font=\scriptsize, text width=4.6cm, align=center] at (0,-1.2) {visible parts keep detail, hidden ones go coarse or are dropped (magenta)};}%
+  {Six groups, as an example (green: full, blue: about half, orange: about a fifth). Illustration, not a measured view.\label{fig:o124-2}}
 
 \subsection*{Model}
 A network per mesh and seed picks full, about 50 \%, about 20 \%, or dropped per group. Inference is 0.79 ms per view, outside the gate (item 121). Layers and training size: \notrecorded.
@@ -65,6 +69,28 @@ Gate, as recorded: learned levels against the per-group distance rule, GPU draw 
 \caption{Schematic: arms, runs, criterion and outcome of the gate of 124\_occlusion\_visible\_part\_lod.}\label{fig:o124-4}
 \end{figure}
 
+\subsection*{Guards of a run}
+\Cref{fig:o124-seq} shows a full run in order, and every point where a guard can stop it before the gate is read.
+\begin{nospseq}{run\_all.bat,integrity,run\_flow.py,tool (C++),GPU,gate}{124 full run: the stages of its flow and the guards that can stop it (red). Stages from its run\_flow.py; guards from the playground rules.\label{fig:o124-seq}}
+  \nospmsg{1}{2}{static check first}
+  \nospguard{2}{no fake data, launcher, gate spec}{BROKEN: ERROR verdict}
+  \nospmsg{1}{3}{full run (measured)}
+  \nospguard{3}{pins: inputs match their hashes}{stop}
+  \nospmsg{3}{4}{tool at its pin, \texttt{-{}-self-check}}
+  \nospguard{4}{self-check}{ERROR}
+  \nospnote{3}{tree, labels, train, levels}
+  \nospguard{3}{no CPU training: network stage on the GPU}{BLOCKED}
+  \nospguard{3}{hardware preflight: RTX 3080, quiet}{INCOMPLETE}
+  \nospmsg{3}{4}{draw: 512 draws, every level arm}
+  \nospmsg{4}{5}{levels drawn, PSNR per view}
+  \nospreply{5}{4}{GPU times}
+  \nospreply{4}{3}{rows (header checked)}
+  \nospguard{3}{40 dB floor per view}{full mesh time charged}
+  \nospguard{3}{pooled A/A control per tier}{INCOMPLETE}
+  \nospmsg{3}{6}{per tier: worst-seed median, joint CI}
+  \nospnote{3}{recorded: FAIL, 1 of 3 tiers; record INVALID (load over 8 \%)}
+\end{nospseq}
+
 \subsection*{Results against the baselines}
 \Cref{tab:o124-5} lists the results against the baselines.
 \begin{table}[H]\centering\small\raggedright
@@ -78,6 +104,13 @@ Pooled A/A control & 9 merged meshes & none & none & 1.0000-1.0003; half-width 0
 \bottomrule
 \end{tabularx}
 \end{table}
+\Cref{fig:o124-c} charts the recorded ratios.
+\begin{nospchart}[nosp ratio, height=4.6cm]{GPU draw time / per-group distance rule (below 1 is faster)}{T100k,T250k,T500k,A/A control}{124: learned levels against the distance rule per size tier (green better, red worse) and the pooled A/A control (purple range).\label{fig:o124-c}}
+  \nospratio{T100k}{0.8071}{nospWin}
+  \nospratio{T250k}{1.0065}{nospFail}
+  \nospratio{T500k}{1.0948}{nospFail}
+  \nosprange{A/A control}{1.0000}{1.0003}{nospPurple}
+\end{nospchart}
 
 \subsection*{Limits and disclaimer}
 FAIL 1/3. The audit (item 121) found the cause in training\_data, not inference: the levels miss the 40 dB image floor on 50 to 78 \% of views of the larger meshes, which are then charged the full mesh's time. The hardware record is INVALID: load was over the 8 \% limit during the train stage (item 120). Arms were cut twice to fit the time budget (items 15, 17). A fixed variant waits for my decision.

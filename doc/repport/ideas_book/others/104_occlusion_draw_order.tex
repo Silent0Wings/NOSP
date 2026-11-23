@@ -18,16 +18,40 @@ With the depth test on, pixels behind what is already drawn are rejected before 
 \caption{Schematic: 104\_occlusion\_draw\_order at run time.}\label{fig:o104-1}
 \end{figure}
 
+\subsection*{Architecture}
+\Cref{fig:o104-arch} shows what is trained offline and what runs for each view.
+\begin{figure}[H]\centering
+\begin{tikzpicture}
+  \node[nosp/data, text width=2.4cm] (lab) at (0,3.2) {node pixel counts of the training poses};
+  \node[nosp/model, text width=2.4cm] (net) at (4.1,3.2) {MSE on log1p(pixels), one network per seed, ONNX};
+  \node[nosp/data, text width=2.4cm] (cam) at (0,0) {camera position};
+  \node[nosp/cpu, text width=2.4cm] (score) at (4.1,0) {network score per node};
+  \node[nosp/cpu, text width=2.4cm] (sort) at (8.2,0) {sort: biggest occluders first};
+  \node[nosp/gpu, text width=2.4cm] (draw) at (12.3,0) {draw with depth test};
+  \draw[nosp/arrow] (lab) -- node[above, font=\scriptsize, fill=white, inner sep=1pt] {labels} (net);
+  \draw[nosp/arrow] (net) -- node[right, font=\scriptsize, fill=white, inner sep=1pt] {ONNX} (score);
+  \draw[nosp/arrow] (cam) -- (score);
+  \draw[nosp/arrow] (score) -- node[above, font=\scriptsize, fill=white, inner sep=1pt] {scores} (sort);
+  \draw[nosp/arrow] (sort) -- node[above, font=\scriptsize, fill=white, inner sep=1pt] {order} (draw);
+  \begin{scope}[on background layer]
+    \node[draw=nospModel, dashed, rounded corners, fit=(lab)(net), inner sep=6pt, label={[font=\scriptsize, text=nospModel]above:offline (Python)}] {};
+    \node[draw=nospCpu, dashed, rounded corners, fit=(score)(sort), inner sep=6pt, label={[font=\scriptsize, text=nospCpu]below:CPU, per view}] {};
+    \node[draw=nospGpu, dashed, rounded corners, fit=(draw), inner sep=6pt, label={[font=\scriptsize, text=nospGpu]below:GPU}] {};
+  \end{scope}
+\end{tikzpicture}
+\caption{104 architecture: the node-score network is trained offline per seed; at run time the CPU scores the tree nodes from the camera position and sorts the groups, and the GPU draws them in that order with the depth test.}\label{fig:o104-arch}
+\end{figure}
+
 \subsection*{Visual}
 No picture of this idea exists in \texttt{doc/repport/diagrams/} or in \texttt{.ignore/benchmark\_results/}, so the sketch below is a schematic.
 \Cref{fig:o104-2} compares the fixed rule with the learned rule.
-\begin{figure}[H]\centering
-\begin{tikzpicture}[node distance=3mm]
-  \node[nosp/box, text width=10cm] (b) {Fixed rule: groups drawn front to back by distance};
-  \node[nosp/model, text width=10cm, below=of b] (a) {Learned rule: groups drawn in the learned order};
-\end{tikzpicture}
-\caption{Schematic: the fixed rule against the learned rule for this idea.}\label{fig:o104-2}
-\end{figure}
+\nospsidebyside{front to back by distance}{%
+  \foreach \i/\n in {0/1,1/2,2/3,3/4,4/5} \node[draw, thick, minimum size=0.8cm, fill=nospData!15] at (-2+\i*1.0,0) {\n};
+  \node[font=\scriptsize, text width=4.6cm, align=center] at (0,-1.2) {number = draw position; nearest group first};}{%
+  learned order}{%
+  \foreach \i/\n in {0/2,1/1,2/4,3/3,4/5} \node[draw, thick, minimum size=0.8cm, fill=nospModel!15] at (-2+\i*1.0,0) {\n};
+  \node[font=\scriptsize, text width=4.6cm, align=center] at (0,-1.2) {number = draw position; ranked by the network};}%
+  {The same five groups of one view, as an example: the draw order of the fixed rule against a learned order. Illustration, not a measured view.\label{fig:o104-2}}
 
 \subsection*{Model}
 An MLP on the camera features, trained with MSE on log1p of the pixel count per node. One network per seed (1337, 2024, 7), exported to ONNX with input camera and output score (playground README). Training size and epochs: \notrecorded.
@@ -65,6 +89,26 @@ Gate, as recorded: the learned order against front-to-back order, GPU time, on e
 \caption{Schematic: arms, runs, criterion and outcome of the gate of 104\_occlusion\_draw\_order.}\label{fig:o104-4}
 \end{figure}
 
+\subsection*{Guards of a run}
+\Cref{fig:o104-seq} shows a full run in order, and every point where a guard can stop it before the gate is read.
+\begin{nospseq}{run\_all.bat,integrity,run\_flow.py,trainer,draw tool,gate}{104 full run: the stages of its flow and the guards that can stop it (red). Stages from its run\_flow.py; guards from the playground rules.\label{fig:o104-seq}}
+  \nospmsg{1}{2}{static check first}
+  \nospguard{2}{no fake data, launcher, gate spec}{BROKEN: ERROR verdict}
+  \nospmsg{1}{3}{full run (measured)}
+  \nospguard{3}{pins: idea \idearef{96}'s and 95's outputs}{stop}
+  \nospmsg{3}{5}{draw tool at its pin, \texttt{-{}-self-check}}
+  \nospguard{5}{self-check}{ERROR}
+  \nospmsg{3}{5}{tree over group centroids; node pixels}
+  \nospmsg{3}{4}{train: MSE on log1p(pixels), ONNX}
+  \nospreply{4}{3}{learned order per held-out view}
+  \nospguard{3}{hardware preflight}{INCOMPLETE}
+  \nospmsg{3}{5}{draw in the three arms' orders}
+  \nospreply{5}{3}{rows (header checked)}
+  \nospguard{3}{A/A: front\_to\_back\_b / front\_to\_back}{INCOMPLETE}
+  \nospmsg{3}{6}{per tier: worst-seed median and CI $<$ 1}
+  \nospnote{3}{FAIL 0 of 3 tiers (2026-11-14)}
+\end{nospseq}
+
 \subsection*{Results against the baselines}
 \Cref{tab:o104-5} lists the arms and their results.
 \begin{table}[H]\centering\small\raggedright
@@ -79,6 +123,18 @@ Overdraw & 9 merged meshes & none & none & learned 1.32-1.55; front-to-back 1.25
 \bottomrule
 \end{tabularx}
 \end{table}
+\Cref{fig:o104-c1} charts the table's ratios against front-to-back.
+\begin{nospchart}[nosp ratio, xmin=0.9985, xmax=1.0015, xtick={0.999,1.0,1.001}, height=4.2cm]{learned / front-to-back GPU time (above 1 is slower)}{T100k,T250k,T500k,Constant order}{Learned order per tier, worst of 3 seeds. Red: slower than front-to-back. Purple: the range of the constant order, reported only.\label{fig:o104-c1}}
+  \nospratio{T100k}{1.0001}{nospFail}
+  \nospratio{T250k}{1.0005}{nospFail}
+  \nospratio{T500k}{1.0005}{nospFail}
+  \nosprange{Constant order}{0.9995}{1.0003}{nospPurple}
+\end{nospchart}
+\Cref{fig:o104-c2} charts the overdraw of the two orders.
+\begin{nospchart}[nosp base, xmin=1.0, xmax=1.8, height=2.8cm]{overdraw (range over meshes)}{Learned order,Front-to-back}{Overdraw of the learned order against front-to-back on the 9 merged meshes. Red: the learned order draws more.\label{fig:o104-c2}}
+  \nosprange{Learned order}{1.32}{1.55}{nospFail}
+  \nosprange{Front-to-back}{1.25}{1.48}{nospPurple}
+\end{nospchart}
 
 \subsection*{Limits and disclaimer}
 FAIL on all tiers, in the first run and in re-time 2. The learned orders drew more overdraw than front-to-back on every mesh, so the network learned nothing better than sorting by distance. Hardware record: INVALID in the first run (the run's own training process at sample 1) and in re-time 2 (a git process); VALID in re-time 3 with the same verdict (items 9, 20, 22). Reporting bug, not gated: the clear-share column is wrong; a clear costs 0.5-3 \%.

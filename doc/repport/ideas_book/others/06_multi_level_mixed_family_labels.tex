@@ -14,11 +14,35 @@ Each node of a depth-3 tree may use any of the five plane families (axis, view-d
 \caption{06 at run time.}\label{fig:o06-1}
 \end{figure}
 
+\subsection*{Architecture}
+\Cref{fig:o06-arch} shows what is built once and what runs per view; all of it is on the CPU.
+\begin{figure}[H]\centering
+\begin{tikzpicture}
+  \node[nosp/data, text width=2.0cm] (v) at (0.00,0.00) {1000 views, 64 x 64 rays};
+  \node[nosp/cpu, text width=2.0cm] (l) at (3.10,0.00) {label trees, depth 1 to 3, 5 families (tool)};
+  \node[nosp/model, text width=2.0cm] (m) at (6.20,0.00) {one-shot MLP, 3 seeds};
+  \node[nosp/data, text width=2.0cm] (cam) at (3.10,-2.60) {camera pose};
+  \node[nosp/model, text width=2.0cm] (inf) at (6.20,-2.60) {ONNX model: predicted tree};
+  \node[nosp/cpu, text width=2.0cm] (tr) at (9.30,-2.60) {tree traced};
+  \node[nosp/box, text width=2.0cm] (o) at (12.40,-2.60) {cost vs SAH};
+  \draw[nosp/arrow] (v) -- (l);
+  \draw[nosp/arrow] (l) -- (m);
+  \draw[nosp/arrow] (m) -- node[right, font=\scriptsize, fill=white, inner sep=1pt] {ONNX} (inf);
+  \draw[nosp/arrow] (cam) -- (inf);
+  \draw[nosp/arrow] (inf) -- (tr);
+  \draw[nosp/arrow] (tr) -- (o);
+  \begin{scope}[on background layer]
+    \node[draw=nospModel, dashed, rounded corners, fit=(v)(l)(m), inner sep=6pt, label={[font=\scriptsize, text=nospModel]south east:offline, once}] {};
+    \node[draw=nospCpu, dashed, rounded corners, fit=(cam)(inf)(tr)(o), inner sep=6pt, label={[font=\scriptsize, text=nospCpu]south west:CPU, run time}] {};
+  \end{scope}
+\end{tikzpicture}
+\caption{06 architecture: the trees are labelled and the MLP trained once offline; at run time the ONNX model predicts a whole tree on the CPU and the tool traces it.\label{fig:o06-arch}}
+\end{figure}
 \subsection*{Visual}
 \Cref{fig:o06-2} shows the picture from the repository.
 \begin{figure}[H]\centering
 \includegraphics[width=.42\linewidth]{doc/repport/diagrams/06_multi_level_mixed_family_labels.png}
-\caption{Picture from the repository: idea \idearef{06} (multi-level mixed family labels).}\label{fig:o06-2}
+\caption{Picture from the repository: idea \protect\idearef{06} (multi-level mixed family labels).}\label{fig:o06-2}
 \end{figure}
 
 \subsection*{Model}
@@ -48,7 +72,21 @@ Stage G1 is a headroom check on the label trees (must reach 1 \% over SAH). Stag
 \end{tikzpicture}
 \caption{06 gates G1 and G2.}\label{fig:o06-4}
 \end{figure}
-Gate, as recorded: hierarchical headroom $\geq$ 1 \% over SAH, then a trained multi-level predictor with mean eta $\geq$ 0.85 on all 3 seeds x 2 splits. Result: G1 passed, G2 failed on 6 of 6.
+\subsection*{Guards of a run}
+\Cref{fig:o06-seq} shows a full run in order, and every point where a guard can stop it before the gate is read.
+\begin{nospseq}{run\_all.bat,integrity,run\_flow.py,tool (C++),trainer (Python),gate}{06 full run: the stages of its flow and the guards that can stop it (red). Stages from its run\_flow.py; guards from the playground rules.\label{fig:o06-seq}}
+  \nospmsg{1}{2}{static check first}
+  \nospguard{2}{no fake data, launcher, gate spec}{BROKEN: ERROR verdict}
+  \nospmsg{1}{3}{full run}
+  \nospmsg{3}{4}{label trees (5 families), audit}
+  \nospreply{4}{3}{family wins per depth}
+  \nospguard{3}{G1: mean headroom at least 1 \%}{no-go}
+  \nospmsg{3}{5}{train one-shot MLP, ONNX}
+  \nospmsg{3}{4}{eval: scoring, eta 0.85}
+  \nospmsg{3}{4}{baselines: fixed tree, label root}
+  \nospmsg{3}{6}{mean eta at least 0.85, 3 seeds x 2 splits}
+  \nospnote{4}{FAIL 0 of 6; G1 passed}
+\end{nospseq}
 
 \subsection*{Results against the baselines}
 \Cref{tab:o06-5} lists the results against the baselines.
@@ -62,9 +100,20 @@ One-shot model, interleaved & bunny, 1000 views & 3 seeds & ONNX, CPU & cost 1.0
 One-shot model, cap-holdout & bunny, 1000 views & 3 seeds & ONNX, CPU & cost 1.039 to 1.059 x SAH; eta $-2.84$ \\\bottomrule
 \end{tabularx}
 \end{table}
+\Cref{fig:o06-c1} charts the cost ratios of the table.
+\begin{nospchart}[nosp ratio, xmax=1.12, height=4.6cm]{cost / SAH cost (below 1 is cheaper)}{Best fixed interleaved,Best fixed cap,Model interleaved,Model cap}{06 against SAH on the bunny. Green: below 1. Red: best fixed tree on the cap split. Purple: range over the three seeds of the one-shot model, above 1 on both splits.\label{fig:o06-c1}}
+  \nospratio{Best fixed interleaved}{0.998}{nospWin}
+  \nospratio{Best fixed cap}{1.009}{nospFail}
+  \nosprange{Model interleaved}{1.020}{1.022}{nospPurple}
+  \nosprange{Model cap}{1.039}{1.059}{nospPurple}
+\end{nospchart}
+\Cref{fig:o06-c2} charts the family wins counted per node at depth 2.
+\begin{nospchart}[nosp base=3.2cm, xmin=0, xmax=3000, xtick={0,1000,2000,3000}]{nodes won at depth 2}{axis,free-oriented,pca,camera-frame}{Family wins at depth 2, counted per node.\label{fig:o06-c2}}
+  \addplot[nosp neutral] coordinates {(2563,axis) (996,free-oriented) (286,pca) (145,camera-frame)};
+\end{nospchart}
 
 \subsection*{Limits and disclaimer}
-The label trees do show real per-view headroom (most of it below the root). The one-shot model does not capture it: it is costlier than SAH, than one fixed tree and than the label root alone. Family wins at depth 2, counted per node: axis 2563, free-oriented 996, pca 286, camera-frame 145. The axis-only tree from this labeler matches idea \idearef{08}'s ladder, with a gap of 0.000 points. A recursive model (idea \idearef{09}) was the open comparison. Quick runs were smoke tests only.
+The label trees do show real per-view headroom (most of it below the root). The one-shot model does not capture it: it is costlier than SAH, than one fixed tree and than the label root alone. Family wins are in \Cref{fig:o06-c2}. The axis-only tree from this labeler matches idea \idearef{08}'s ladder, with a gap of 0.000 points. A recursive model (idea \idearef{09}) was the open comparison. Quick runs were smoke tests only.
 
 \subsection*{Cost}
 Labelling: 7957 s (about 2.4 hours) for the full run, as recorded in the README. Training time: \notrecorded.

@@ -2,20 +2,24 @@
 
 \subsection*{Mechanism}
 The network kept mesh of idea \idearef{89} and its exact back-face kept mesh are drawn on the RTX 3080 in alternating rounds, 512 draws per timer query, on the far cap views. Each mesh gives a ratio. The 35 ratios are pooled into one median, and a bootstrap \citep{efron1993bootstrap} over whole camera directions gives its 95 \% interval. The A/A control is pooled the same way.
-\Cref{fig:o93-1} shows the run-time path.
+
+\subsection*{Architecture}
+\Cref{fig:o93-arch} shows which part runs where: the two kept meshes are built beforehand; the GPU draws both in alternating rounds and the CPU pools the ratios.
 \begin{figure}[H]\centering
-\begin{tikzpicture}[node distance=6mm and 8mm]
-  \node[nosp/model] (net) {network kept mesh\\35 meshes};
-  \node[nosp/data, below=of net] (bf) {exact back-face kept mesh};
-  \node[nosp/gpu, right=of net] (t1) {GPU time, worst of 3 seeds};
-  \node[nosp/gpu, right=of bf] (t2) {GPU time, same views};
-  \node[nosp/cpu, right=of t1] (pool) {ratio per mesh,\\pooled median};
-  \node[nosp/cpu, right=of t2] (ci) {95 \% CI over\\directions};
-  \draw[nosp/arrow] (net) -- (t1); \draw[nosp/arrow] (bf) -- (t2);
-  \draw[nosp/arrow] (t1) -- (pool); \draw[nosp/arrow] (t2) -- (pool);
-  \draw[nosp/arrow] (pool) -- (ci);
+\begin{tikzpicture}[node distance=6mm and 7mm]
+  \node[nosp/model, text width=2.4cm] (net) {network kept mesh, 35 meshes (idea \idearef{89})};
+  \node[nosp/data, text width=2.4cm, right=12mm of net] (bf) {exact back-face kept mesh};
+  \node[nosp/gpu, text width=4.2cm, below=16mm of $(net)!0.5!(bf)$] (draw) {draw both in alternating rounds, 512 draws per timer query, far cap views};
+  \node[nosp/cpu, text width=2.4cm, right=12mm of draw] (pool) {ratio per mesh, pooled median (worst of 3 seeds)};
+  \node[nosp/cpu, text width=2.4cm, right=of pool] (ci) {95 \% CI over whole directions; pooled A/A};
+  \draw[nosp/arrow] (net) -- (draw); \draw[nosp/arrow] (bf) -- (draw);
+  \draw[nosp/arrow] (draw) -- node[above, font=\scriptsize] {GPU times} (pool); \draw[nosp/arrow] (pool) -- (ci);
+  \begin{scope}[on background layer]
+    \node[draw=nospGpu, dashed, rounded corners, fit=(draw), inner sep=6pt, label={[font=\scriptsize, text=nospGpu]south:GPU}] {};
+    \node[draw=nospCpu, dashed, rounded corners, fit=(pool)(ci), inner sep=6pt, label={[font=\scriptsize, text=nospCpu]south:CPU}] {};
+  \end{scope}
 \end{tikzpicture}
-\caption{Idea 93 at run time.}\label{fig:o93-1}
+\caption{Idea 93 architecture: the GPU does the timed drawing; the CPU only pools the recorded times.}\label{fig:o93-arch}
 \end{figure}
 
 \subsection*{Visual}
@@ -50,6 +54,26 @@ No model is trained here. The meshes are idea \idearef{89}'s network arm (idea \
 \end{figure}
 The gate: the pooled median of the network over back-face GPU time is below 1, and the upper end of its 95 \% interval is below 1. The pooled A/A control (two uploads of the full mesh) must be within 0.25 \% of 1 with a half-width of at most 0.5 \%, or the verdict is INCOMPLETE.
 
+\subsection*{Guards of a run}
+\Cref{fig:o93-seq} shows a full run in order, and every point where a guard can stop it before the gate is read.
+\begin{nospseq}{run\_all.bat,integrity,run\_flow.py,tool (C++),GPU,gate}{93 full run: the stages of its flow and the guards that can stop it (red). Stages from its run\_flow.py; guards from the playground rules.\label{fig:o93-seq}}
+  \nospmsg{1}{2}{static check first}
+  \nospguard{2}{no fake data, launcher, gate spec}{BROKEN: ERROR verdict}
+  \nospmsg{1}{3}{full run (measured)}
+  \nospguard{3}{pins: inputs match their hashes}{stop}
+  \nospmsg{3}{4}{idea 92's tool at its pin, \texttt{-{}-self-check} (no rebuild)}
+  \nospguard{4}{self-check}{ERROR}
+  \nospnote{3}{check: one shared direction set, idea \idearef{89}'s hole meshes read}
+  \nospguard{3}{hardware preflight: RTX 3080, quiet}{INCOMPLETE}
+  \nospmsg{3}{4}{draw: network and back-face meshes, alternating rounds}
+  \nospmsg{4}{5}{512 draws per timer query}
+  \nospreply{5}{4}{GPU timer queries}
+  \nospreply{4}{3}{rows}
+  \nospguard{3}{pooled A/A within 0.25 \% of 1, half-width at most 0.5 \%}{INCOMPLETE}
+  \nospmsg{3}{6}{pooled worst-seed median and joint CI below 1}
+  \nospnote{1}{PASS 1/1 (2026-11-12)}
+\end{nospseq}
+
 \subsection*{Results against the baselines}
 \Cref{tab:o93-4} lists the results against the baselines.
 \begin{table}[H]\centering\small
@@ -61,6 +85,12 @@ Network kept mesh (this idea) & 35 & idea \idearef{89} network & \notrecorded & 
 Pooled A/A control (two full uploads) & 35 & none & none & 0.01 \% from 1; half-width 0.02 \% \\
 \bottomrule\end{tabularx}
 \end{table}
+\Cref{fig:o93-c1} charts the table's numbers.
+\begin{nospchart}[nosp gain, nodes near coords={\pgfmathprintnumber[fixed,precision=3]{\pgfplotspointmeta}\,\%}, height=3.8cm]{\% faster than the exact back-face mesh (right) or slower (left)}{Median,CI upper end,AA control from 1,10 largest meshes}{Idea 93 against the exact back-face kept mesh, 35 meshes. Green: the gated pooled median and its CI upper end. Cyan: the A/A control (distance from 1). Purple: the range on the 10 largest meshes (plan of idea \protect\idearef{95}).\label{fig:o93-c1}}
+  \addplot[nosp better] coordinates {(1.8,Median) (1.5,CI upper end)};
+  \addplot[nosp neutral] coordinates {(0.01,AA control from 1)};
+  \nosprange{10 largest meshes}{6}{85}{nospPurple}
+\end{nospchart}
 Per mesh, the network kept mesh was below the baseline on 28 of 35 meshes (ratio 0.15 to 1.00).
 
 \subsection*{Limits and disclaimer}

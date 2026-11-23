@@ -2,24 +2,23 @@
 
 \subsection*{Mechanism}
 For each camera pose, the root plane is picked by idea \idearef{75}'s recipe. Each side of that plane gets its own 8-wide tree (tinybvh BVH8\_CPU), and the side nearer the camera is traced first. The traversal time is measured against one plain 8-wide tree over the whole mesh, on the same rays.
-\Cref{fig:o90-1} shows the run-time path.
+\Cref{fig:o90-1} shows what runs where, and what passes between the parts.
 \begin{figure}[H]\centering
-\begin{tikzpicture}[node distance=6mm and 8mm]
-  \node[nosp/data] (pose) {camera pose};
-  \node[nosp/model, right=of pose] (pick) {root plane (idea \idearef{75})};
-  \node[nosp/cpu, right=of pick] (near) {near side 8-wide tree};
-  \node[nosp/cpu, below=of near] (far) {far side8-wide tree};
-  \node[nosp/cpu, right=of near] (trace) {trace rays\\time};
-  \node[nosp/data, below=of pick] (plain) {plain 8-wide\\whole mesh};
-  \node[nosp/cpu, right=of plain] (trace2) {trace same rays\\time};
-  \draw[nosp/arrow] (pose) -- (pick);
-  \draw[nosp/arrow] (pick) -- (near);
-  \draw[nosp/arrow] (pick) |- (far);
-  \draw[nosp/arrow] (near) -- (trace);
-  \draw[nosp/arrow] (far) -- (trace);
-  \draw[nosp/arrow] (plain) -- (trace2);
+\begin{tikzpicture}[node distance=7mm and 11mm]
+  \node[nosp/data, text width=2.4cm] (pose) {camera pose};
+  \node[nosp/model, text width=2.4cm, right=of pose] (pick) {root plane: idea \idearef{75} recipe (nearest neighbour)};
+  \node[nosp/cpu, text width=2.4cm, right=of pick] (near) {near and far 8-wide trees (tinybvh BVH8\_CPU), near first};
+  \node[nosp/cpu, text width=2.4cm, right=of near] (tr) {trace the rays and time them};
+  \node[nosp/data, text width=2.4cm, below=10mm of near] (plain) {plain 8-wide tree over the whole mesh (baseline)};
+  \draw[nosp/arrow] (pose) -- node[above, font=\scriptsize] {pose} (pick);
+  \draw[nosp/arrow] (pick) -- node[above, font=\scriptsize] {plane} (near);
+  \draw[nosp/arrow] (near) -- node[above, font=\scriptsize] {rays} (tr);
+  \draw[nosp/arrow] (plain) -- node[below, font=\scriptsize] {same rays} (tr);
+  \begin{scope}[on background layer]
+    \node[draw=nospCpu, dashed, rounded corners, fit=(near)(tr)(plain), inner sep=6pt, label={[font=\scriptsize, text=nospCpu]north east:CPU, single thread}] {};
+  \end{scope}
 \end{tikzpicture}
-\caption{Idea 90 at run time (the split arm and the baseline arm).}\label{fig:o90-1}
+\caption{90 architecture: the split arm builds one 8-wide tree per side of the root plane; the baseline traces the same rays through one plain 8-wide tree.}\label{fig:o90-1}
 \end{figure}
 
 \subsection*{Visual}
@@ -56,6 +55,24 @@ No network is trained. The root plane comes from idea \idearef{75}'s nearest-nei
 \end{figure}
 The gate: for at least 8 of idea \idearef{72}'s 9 meshes, the pooled median ratio is below 1 and its 95 \% upper end is below 1. An A/A control of two plain trees must hold within 0.5 \% (half-width) and 0.25 \% of 1, or the verdict is INCOMPLETE.
 
+\subsection*{Guards of a run}
+\Cref{fig:o90-seq} shows a full run in order, and every point where a guard can stop it before the gate is read.
+\begin{nospseq}{run\_all.bat,integrity,run\_flow.py,tool (C++),gate}{90 full run: the stages of its flow and the guards that can stop it (red). Stages from its run\_flow.py; guards from the playground rules.\label{fig:o90-seq}}
+  \nospmsg{1}{2}{static check first}
+  \nospguard{2}{no fake data, launcher, gate spec}{BROKEN: ERROR verdict}
+  \nospmsg{1}{3}{full run (measured)}
+  \nospguard{3}{pins match their hashes}{stop}
+  \nospmsg{3}{4}{build tool, \texttt{-{}-self-check}}
+  \nospguard{4}{self-check}{ERROR}
+  \nospguard{3}{picks match the recorded ratio}{stop}
+  \nospguard{3}{hardware record: foreign load limit 8 \%}{record INVALID}
+  \nospmsg{3}{4}{time 9 meshes, cheapest first}
+  \nospreply{4}{3}{rows, header checked}
+  \nospguard{3}{A/A within 0.25 \% of 1}{INCOMPLETE}
+  \nospmsg{3}{5}{per mesh: split8 / plain8 with CI}
+  \nospnote{3}{BLOCKED: A/A missed on 2 meshes (2026-11-11)}
+\end{nospseq}
+
 \subsection*{Results against the baselines}
 \Cref{tab:o90-4} lists the results against the baselines.
 \begin{table}[H]\centering\small
@@ -67,6 +84,11 @@ Idea \idearef{75} root split, 8-wide each side & 9 & none & \notrecorded & 27 \%
 Default SAH~\citep{goldsmith1987automatic,macdonald1990heuristics} tree (reported only) & 9 & none & none & \notrecorded \\
 \bottomrule\end{tabularx}
 \end{table}
+\Cref{fig:o90-c1} charts the numbers of the table.
+\begin{nospchart}[nosp gain, nodes near coords={\pgfmathprintnumber[fixed,precision=3]{\pgfplotspointmeta}\,\%}, height=3.2cm]{\% faster than the plain 8-wide tree (right) or slower (left)}{Median over meshes,Range over 9 meshes}{Idea 90, split arm against the plain 8-wide tree: slower at the median and on every mesh (red). BLOCKED run, not a verdict.\label{fig:o90-c1}}
+  \addplot[nosp worse] coordinates {(-27,Median over meshes)};
+  \nosprange{Range over 9 meshes}{-66}{-6}{nospFail}
+\end{nospchart}
 
 \subsection*{Limits and disclaimer}
 The root split over an 8-wide tree was slower than one plain 8-wide tree on all 9 meshes, so the gate could not pass. The full run is recorded BLOCKED: the A/A control of two plain trees sat just outside its 0.25 \% limit on two meshes (elongated\_diagonal and dragon\_res3). The run's hardware record is marked INVALID (foreign load at the start, 9.8 \% against an 8 \% limit). The quick run was BLOCKED on the same kind of control. In my round 42 of decisions I chose not to re-run it, because the split is slower on every mesh.

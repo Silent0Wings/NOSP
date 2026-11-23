@@ -2,23 +2,30 @@
 
 \subsection*{Mechanism}
 The same network as idea \idearef{20}, trained on eight random seeds. It predicts one root axis split per view, and SAH \citep{goldsmith1987automatic,macdonald1990heuristics} builds below the plane.
-\Cref{fig:o22-1} shows the run-time path.
+
+\subsection*{Architecture}
+\Cref{fig:o22-arch} shows which part runs where: eight trained networks, built once, run on the CPU for each view.
 \begin{figure}[H]\centering
-\begin{tikzpicture}[node distance=6mm and 9mm]
-  \node[nosp/data] (in) {camera pose, 4 bands};
-  \node[nosp/model, right=of in] (net) {network: axis + offset};
-  \node[nosp/cpu, right=of net] (sah) {SAH below the plane};
-  \node[nosp/box, right=of sah] (out) {traced cost};
-  \draw[nosp/arrow] (in) -- (net); \draw[nosp/arrow] (net) -- (sah); \draw[nosp/arrow] (sah) -- (out);
+\begin{tikzpicture}[node distance=6mm and 7mm]
+  \node[nosp/data, text width=2.1cm] (cam) {camera pose, 4 bands};
+  \node[nosp/cpu, text width=2.5cm, right=of cam] (net) {network (ONNX): one axis and offset};
+  \node[nosp/cpu, text width=2.2cm, right=of net] (sah) {SAH builds below the plane};
+  \node[nosp/box, text width=1.8cm, right=of sah] (out) {traced cost};
+  \node[nosp/model, text width=3.0cm, above=7mm of net] (w) {8 networks, one per seed: residual MLP, width 128, depth 4};
+  \draw[nosp/arrow] (cam) -- (net); \draw[nosp/arrow] (net) -- node[above, font=\scriptsize] {plane} (sah);
+  \draw[nosp/arrow] (sah) -- (out); \draw[nosp/arrow] (w) -- (net);
+  \begin{scope}[on background layer]
+    \node[draw=nospCpu, dashed, rounded corners, fit=(net)(sah)(out), inner sep=6pt, label={[font=\scriptsize, text=nospCpu]south:CPU, per view}] {};
+  \end{scope}
 \end{tikzpicture}
-\caption{22 at run time (as idea \idearef{20}).}\label{fig:o22-1}
+\caption{22 architecture (as idea \protect\idearef{20}): the 8 seeds' networks are trained once; each runs on the CPU for each view.}\label{fig:o22-arch}
 \end{figure}
 
 \subsection*{Visual}
 \Cref{fig:o22-2} is the picture kept in the repository.
 \begin{figure}[H]\centering
 \includegraphics[width=.42\linewidth]{doc/repport/diagrams/22_axis_split_model1_hdc_4bands_8seeds.png}
-\caption{Picture from the repository: idea \idearef{22} (4 bands, 8 seeds).}\label{fig:o22-2}
+\caption{Picture from the repository: idea \protect\idearef{22} (4 bands, 8 seeds).}\label{fig:o22-2}
 \end{figure}
 
 \subsection*{Model}
@@ -50,6 +57,22 @@ As idea \idearef{21}: for every seed, interleaved eta at least 0.85 and cap-hold
 \end{figure}
 Gate, as recorded: for every seed, interleaved passes eta at least 0.85 and cap-holdout pooled eta above 0.514. Result: 5 of 8 seeds pass.
 
+\subsection*{Guards of a run}
+\Cref{fig:o22-seq} shows a full run in order, and every point where a guard can stop it before the gate is read.
+\begin{nospseq}{run\_all.bat,integrity,run\_flow.py,trainer (Python),tool (C++),gate}{22 full run: the stages of its flow and the guards that can stop it (red). Stages from its run\_flow.py; guards from the playground rules.\label{fig:o22-seq}}
+  \nospmsg{1}{2}{static check first}
+  \nospguard{2}{no fake data, launcher, gate spec}{BROKEN: ERROR verdict}
+  \nospmsg{1}{3}{full run}
+  \nospmsg{3}{5}{dataset, then headroom audit}
+  \nospguard{3}{headroom audit: room to learn?}{exit 5: nothing to learn}
+  \nospmsg{3}{4}{train: 8 seeds x splits}
+  \nospreply{4}{3}{ONNX per seed}
+  \nospmsg{3}{2}{provenance: model sha256, prediction CSV}
+  \nospmsg{3}{5}{eval per seed and split (pooled eta)}
+  \nospmsg{3}{6}{summary: both-splits gate per seed}
+  \nospnote{1}{FAIL (2026-11-05): 5 of 8 seeds pass both splits}
+\end{nospseq}
+
 \subsection*{Results against the baselines}
 \Cref{tab:o22-5} lists the results against the baselines.
 \begin{table}[H]\centering\small
@@ -60,6 +83,11 @@ Seeds & Meshes & Training & Inference & Result \\\midrule
 2024, 11, 42, 99, 314 & high depth complexity & 1 model each & ONNX, CPU & both pass (cap-holdout from 0.527 to 0.656) \\\bottomrule
 \end{tabularx}
 \end{table}
+\Cref{fig:o22-c1} charts the table's numbers.
+\begin{nospchart}[nosp base=3.6cm, point meta=x, extra x ticks={0.514}, extra x tick labels={gate 0.514}, extra x tick style={grid style={black, dashed}, tick label style={font=\scriptsize\itshape, yshift=-11pt}}]{cap-holdout pooled eta (the gate needs above 0.514)}{Seed 1337,Seed 7,Seed 23,Five passing seeds}{22, cap-holdout pooled eta per seed. Red: the three seeds that fail. Purple: the range of the five seeds that pass (2024, 11, 42, 99, 314).\label{fig:o22-c1}}
+  \addplot[nosp worse] coordinates {(0.289,Seed 1337) (-0.028,Seed 7) (0.296,Seed 23)};
+  \nosprange{Five passing seeds}{0.527}{0.656}{nospPurple}
+\end{nospchart}
 
 \subsection*{Limits and disclaimer}
 Three of eight seeds fail on the cap-holdout split. Four bands do not beat three bands here: idea \idearef{21} passed 7 of 8, this idea \idearef{5} of 8. The cap-holdout gate is the limit: its test views sit in a region the model rarely sees.

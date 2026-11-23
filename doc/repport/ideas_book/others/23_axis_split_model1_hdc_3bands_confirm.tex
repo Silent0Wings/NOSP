@@ -14,6 +14,24 @@ The same network as idea \idearef{21} (3 Fourier bands, residual MLP), trained o
 \caption{23 at run time (as idea \idearef{21}).}\label{fig:o23-1}
 \end{figure}
 
+\Cref{fig:o23-arch} shows which part runs where.
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=9mm and 7mm]
+  \node[nosp/data, text width=2.2cm] (views) {high-depth views, 3 Fourier bands};
+  \node[nosp/model, text width=3.0cm, right=of views] (net) {residual MLP (width 128, depth 4), 8 fresh seeds, ONNX};
+  \node[nosp/data, text width=1.8cm, below=of views] (pose) {camera pose, 3 bands};
+  \node[nosp/cpu, text width=2.2cm, right=of pose] (inf) {network: axis and offset (CPU)};
+  \node[nosp/cpu, text width=2.2cm, right=of inf] (sah) {SAH below the plane};
+  \node[nosp/box, text width=1.6cm, right=of sah] (cost) {traced cost};
+  \draw[nosp/arrow] (views) -- (net);
+  \draw[nosp/arrow] (net) -- node[right, font=\scriptsize] {weights} (inf);
+  \draw[nosp/arrow] (pose) -- (inf); \draw[nosp/arrow] (inf) -- (sah); \draw[nosp/arrow] (sah) -- (cost);
+  \begin{scope}[on background layer]\node[draw=nospCpu, dashed, rounded corners, fit=(inf)(sah)(pose), inner sep=6pt, label={[font=\scriptsize, text=nospCpu]north east:CPU, per view}] {};\end{scope}
+  \begin{scope}[on background layer]\node[draw=nospModel, dashed, rounded corners, fit=(views)(net), inner sep=6pt, label={[font=\scriptsize, text=nospModel]north east:Python, offline}] {};\end{scope}
+\end{tikzpicture}
+\caption{23 architecture (as idea \idearef{21}): the network is trained offline on eight fresh seeds; at run time it gives one plane per view and SAH builds below it.}\label{fig:o23-arch}
+\end{figure}
+
 \subsection*{Visual}
 \Cref{fig:o23-2} shows the picture from the repository.
 \begin{figure}[H]\centering
@@ -50,6 +68,20 @@ As idea \idearef{21}: for every seed, interleaved eta at least 0.85 and cap-hold
 \end{figure}
 Gate, as recorded: for every seed, interleaved passes eta at least 0.85 and cap-holdout pooled eta above 0.514. Own run: 8 of 8 pass. Confirmation idea \idearef{63}: 6 of 8 pass (FAIL).
 
+\subsection*{Guards of a run}
+\Cref{fig:o23-seq} shows the run in order and its two verdicts.
+\begin{nospseq}{run\_all.bat,integrity,run\_flow.py,trainer,gate}{23 full run: stages of its flow and its guards (red). Stages from its run\_flow.py; guards from the playground rules.\label{fig:o23-seq}}
+  \nospmsg{1}{2}{static check first}
+  \nospguard{2}{no fake data, launcher, gate spec}{BROKEN: ERROR verdict}
+  \nospmsg{1}{3}{full run}
+  \nospmsg{3}{4}{audit, then train and export per seed x split}
+  \nospguard{3}{audit: exit 5 = nothing to learn}{stop}
+  \nospmsg{3}{2}{provenance: model sha256, prediction CSV}
+  \nospmsg{3}{5}{eval: pooled eta per seed x split}
+  \nospguard{3}{every seed: both eta checks}{FAIL}
+  \nospnote{3}{own run PASS 8 of 8; confirmation (idea \idearef{63}) FAIL 6 of 8}
+\end{nospseq}
+
 \subsection*{Results against the baselines}
 \Cref{tab:o23-5} lists the arms and their results.
 \begin{table}[H]\centering\small
@@ -60,6 +92,12 @@ Own run, 8 seeds & high depth complexity & 1 model each & ONNX, CPU & all pass; 
 Confirmation idea \idearef{63}, \idearef{8} other seeds & high depth complexity & 1 model each & ONNX, CPU & 6 of 8 pass; seed 1606 cap-holdout $-0.365$ \\\bottomrule
 \end{tabularx}
 \end{table}
+
+\Cref{fig:o23-c1} charts the cap-holdout results against the gate.
+\begin{nospchart}[nosp base]{cap-holdout pooled eta (gate: above 0.514)}{Own run 8 seeds,Confirmation seed 1606}{23 cap-holdout. The purple bar is the range over the eight seeds of the own run (all pass); red is the worst seed of the confirmation (idea 63), which failed.\label{fig:o23-c1}}
+  \nosprange{Own run 8 seeds}{0.672}{0.789}{nospPurple}
+  \addplot[nosp worse] coordinates {(-0.365,Confirmation seed 1606)};
+\end{nospchart}
 
 \subsection*{Limits and disclaimer}
 Verdict: FAIL as a result that holds. The own run passed, and I ruled that its verdict file stands (2026-11-18). The confirmation on fresh seeds failed (6 of 8), so the idea did not graduate (my decision, 2026-11-08). The pass does not reproduce on new seeds. Idea \idearef{21}'s README says the same: the spread between seeds was as large as the effect of the band count.

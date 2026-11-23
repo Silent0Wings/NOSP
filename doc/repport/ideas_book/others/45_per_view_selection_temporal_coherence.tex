@@ -1,20 +1,31 @@
 \ideaheader{\detokenize{45_per_view_selection_temporal_coherence}}{Idea 45: Per-view selection with temporal coherence}{\verdictFail\ (stopped at the pre-check)}{gradient}{mix}{CPU}{speed}{Penalize structure switches between frames to cut flicker and rebuild cost.}
 
 \subsection*{Mechanism}
-Runs idea \idearef{46}'s selector along scripted camera paths, and penalizes switching structures between consecutive frames. An online hysteresis policy is compared with an offline dynamic-programming schedule that serves as the bound.
-\Cref{fig:o45-1} shows the run-time path.
+Idea \idearef{46}'s selector runs along scripted camera paths, and switching structures between frames is penalized. An online hysteresis policy is compared with an offline dynamic-programming schedule that serves as the bound.
+\Cref{fig:o45-1} shows which part runs where and what passes between them, and \Cref{fig:o45-sbs} the idea.
 \begin{figure}[H]\centering
-\begin{tikzpicture}[node distance=4mm and 5mm]
-  \node[nosp/data, text width=2.7cm] (n0) {camera path, frame by frame};
-  \node[nosp/model, text width=2.7cm, right=of n0] (n1) {idea 46 selector};
-  \node[nosp/gate, text width=2.7cm, right=of n1] (n2) {switch? (hysteresis)};
-  \node[nosp/box, text width=2.7cm, right=of n2] (n3) {structure in use};
-  \draw[nosp/arrow] (n0) -- (n1);
-  \draw[nosp/arrow] (n1) -- (n2);
-  \draw[nosp/arrow] (n2) -- (n3);
+\begin{tikzpicture}[node distance=7mm and 10mm]
+  \node[nosp/data, text width=2.3cm] (path) {camera path, frame by frame};
+  \node[nosp/model, text width=2.3cm, right=of path] (sel) {idea 46 selector (ONNX)};
+  \node[nosp/gate, text width=2.1cm, right=of sel] (sw) {switch? (hysteresis)};
+  \node[nosp/box, text width=2.2cm, right=of sw] (st) {structure in use};
+  \node[nosp/data, text width=2.8cm, below=of sw] (dp) {offline dynamic-programming schedule (the bound)};
+  \draw[nosp/arrow] (path) -- (sel); \draw[nosp/arrow] (sel) -- node[above, font=\scriptsize] {pick} (sw);
+  \draw[nosp/arrow] (sw) -- (st); \draw[nosp/arrow, dashed] (dp) -- node[right, font=\scriptsize] {compared with} (sw);
+  \begin{scope}[on background layer]
+    \node[draw=nospCpu, dashed, rounded corners, fit=(sel)(sw)(st), inner sep=6pt, label={[font=\scriptsize, text=nospCpu]north:CPU, every frame}] {};
+    \node[draw=nospRest, dashed, rounded corners, fit=(dp), inner sep=5pt, label={[font=\scriptsize, text=nospRest]south:offline}] {};
+  \end{scope}
 \end{tikzpicture}
-\caption{Mechanism of \texttt{45\_per\_view\_selection\_temporal\_coherence} at run time (schematic).}\label{fig:o45-1}
+\caption{45 architecture: idea \idearef{46}'s selector and the hysteresis policy run per frame on the CPU; the offline schedule is only the bound.}\label{fig:o45-1}
 \end{figure}
+\nospsidebyside{raw selector}{%
+  \foreach \i/\c in {0/nospData,1/nospData,2/nospGpu,3/nospData,4/nospData,5/nospGpu,6/nospGpu,7/nospData} {\fill[\c!60] (-2+\i*0.5,-0.3) rectangle ++(0.45,0.6);}
+  \node[font=\scriptsize, text width=4.6cm, align=center] at (0,-1.3) {the structure can change every frame};}{%
+  with hysteresis}{%
+  \foreach \i/\c in {0/nospData,1/nospData,2/nospData,3/nospData,4/nospData,5/nospGpu,6/nospGpu,7/nospGpu} {\fill[\c!60] (-2+\i*0.5,-0.3) rectangle ++(0.45,0.6);}
+  \node[font=\scriptsize, text width=4.6cm, align=center] at (0,-1.3) {a switch is made only when it is worth it};}%
+  {The structure picked on eight frames in a row (two colours), as an example. In the recorded run the raw selector switched on only 0.245 \% of frames. Illustration, not a measured view.\label{fig:o45-sbs}}
 
 \subsection*{Visual}
 \Cref{fig:o45-2} shows the repository picture.
@@ -42,6 +53,21 @@ Uses idea \idearef{46}'s selector. The run stopped at the pre-check, before the 
 \end{figure}
 Pre-check: if the raw selector switches on fewer than 5 \% of frames, the flow ends FAIL 'nothing to learn'. The gate then asks, for every path, that hysteresis switches at most 0.5 times as often as the raw selector, at a trace cost of at most 1.005 of the raw selector.
 
+\subsection*{Guards of a run}
+\Cref{fig:o45-seq} shows a full run in order, and the point where it stops before the gate is read.
+\begin{nospseq}{run\_all.bat,integrity,run\_flow.py,tool (C++),trainer (Python)}{45 full run: the stages of its flow and the guards that can stop it (red). Stages from its run\_flow.py; guards from the playground rules.\label{fig:o45-seq}}
+  \nospmsg{1}{2}{static check first}
+  \nospguard{2}{no fake data, launcher, gate spec}{BROKEN: ERROR verdict}
+  \nospmsg{1}{3}{full run: paths, orbit poses}
+  \nospmsg{3}{4}{orbit select: every entrant per pose}
+  \nospmsg{3}{5}{train idea \idearef{46}'s selector per seed}
+  \nospguard{5}{no CPU training}{BLOCKED}
+  \nospreply{5}{3}{ONNX bound to the orbit sidecar}
+  \nospmsg{3}{4}{path select; tune the hysteresis margin}
+  \nospguard{3}{pre-check: raw selector switches on 5 \% of frames}{FAIL}
+  \nospnote{3}{recorded: FAIL, nothing to learn; raw rate 0.245 \%}
+\end{nospseq}
+
 \subsection*{Results against the baselines}
 \Cref{tab:o45-4} lists the results against the baselines.
 \begin{table}[H]\centering\small
@@ -53,6 +79,11 @@ Great circle path & held-out frames & idea \idearef{46} selector & ONNX, CPU & 0
 Front arc and revisit paths & held-out frames & idea \idearef{46} selector & ONNX, CPU & 0.16 \% of frames each \\
 \bottomrule\end{tabularx}
 \end{table}
+\Cref{fig:o45-c} charts the switch rates against the pre-check.
+\begin{nospchart}[nosp base, height=4.2cm, nodes near coords={\pgfmathprintnumber[fixed,precision=3]{\pgfplotspointmeta}\,\%}]{frames on which the raw selector switches, \%}{All paths,Great circle path,Front arc path,Revisit path,Needed to continue}{45: raw selector switch rate on held-out frames (red) against the 5 \% the pre-check needs (yellow).\label{fig:o45-c}}
+  \addplot[nosp worse, point meta=x] coordinates {(0.245,All paths) (0.49,Great circle path) (0.16,Front arc path) (0.16,Revisit path)};
+  \addplot[nosp reported, point meta=x] coordinates {(5,Needed to continue)};
+\end{nospchart}
 
 \subsection*{Limits and disclaimer}
 The selector switched too rarely to have anything to remove: 0.25 \% of frames against the 5 \% pre-check, so the flow ended before any policy was built. Catalog fail class: 'idea' (the idea itself failed, not the harness).

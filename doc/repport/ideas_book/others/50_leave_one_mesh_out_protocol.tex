@@ -16,6 +16,30 @@ A reusable leave-one-mesh-out harness. Each fold trains on four meshes and tests
 \caption{Mechanism of \texttt{50\_leave\_one\_mesh\_out\_protocol} at run time (schematic).}\label{fig:o50-1}
 \end{figure}
 
+\subsection*{Architecture}
+\Cref{fig:o50-arch} shows what a fold trains offline and what it compares on the held-out mesh.
+\begin{figure}[H]\centering
+\begin{tikzpicture}
+  \node[nosp/data, text width=2.4cm] (d) at (0,3.4) {five meshes};
+  \node[nosp/model, text width=2.4cm] (tr) at (4.2,3.4) {idea 09 model, unchanged, trained per fold};
+  \node[nosp/data, text width=2.4cm] (held) at (0,0) {held-out mesh, every view};
+  \node[nosp/cpu, text width=2.4cm] (mdl) at (4.2,0.95) {model builds depth-2 trees};
+  \node[nosp/cpu, text width=2.4cm] (heur) at (4.2,-0.95) {heuristic builds depth-2 trees};
+  \node[nosp/box, text width=2.4cm] (row) at (8.4,0) {pooled model / heuristic cost};
+  \draw[nosp/arrow] (d) -- node[above, font=\scriptsize, fill=white, inner sep=1pt] {4 meshes} (tr);
+  \draw[nosp/arrow] (tr) -- node[right, font=\scriptsize, fill=white, inner sep=1pt] {model} (mdl);
+  \draw[nosp/arrow] (held) -- (mdl);
+  \draw[nosp/arrow] (held) -- (heur);
+  \draw[nosp/arrow] (mdl) -- (row);
+  \draw[nosp/arrow] (heur) -- (row);
+  \begin{scope}[on background layer]
+    \node[draw=nospModel, dashed, rounded corners, fit=(d)(tr), inner sep=6pt, label={[font=\scriptsize, text=nospModel]above:offline, per fold}] {};
+    \node[draw=nospCpu, dashed, rounded corners, fit=(mdl)(heur)(row), inner sep=6pt, label={[font=\scriptsize, text=nospCpu]below:CPU, held-out mesh}] {};
+  \end{scope}
+\end{tikzpicture}
+\caption{50 architecture: each fold trains idea \idearef{09} offline on four meshes; the CPU then builds depth-2 trees with the model and with the heuristic on the held-out mesh and compares their pooled cost.}\label{fig:o50-arch}
+\end{figure}
+
 \subsection*{Visual}
 \Cref{fig:o50-2} is the picture kept in the repository.
 \begin{figure}[H]\centering
@@ -39,6 +63,20 @@ Idea \idearef{09}'s recursive model, unchanged, trained per fold on 180 of each 
 \caption{Training of \texttt{50\_leave\_one\_mesh\_out\_protocol} (schematic).}\label{fig:o50-3}
 \end{figure}
 
+\Cref{fig:o50-lomo} shows the folds as a grid.
+\begin{figure}[H]\centering
+\begin{tikzpicture}[x=1.0cm, y=-0.62cm]
+  \foreach \r in {1,...,5} {
+    \node[font=\scriptsize, anchor=east] at (0.4,\r) {fold \r};
+    \foreach \c in {1,...,5} {
+      \ifnum\r=\c \fill[nospYellow!60, draw=black!60] (\c-0.45,\r-0.4) rectangle ++(0.9,0.8);
+      \else \fill[nospModel!25, draw=black!40] (\c-0.45,\r-0.4) rectangle ++(0.9,0.8); \fi}}
+  \foreach \c in {1,...,5} \node[font=\scriptsize] at (\c,0.1) {mesh \c};
+  \fill[nospYellow!60, draw=black!60] (7.4,1.6) rectangle ++(0.5,0.45); \node[font=\scriptsize, anchor=west] at (8.0,1.82) {held out, tested};
+  \fill[nospModel!25, draw=black!40] (7.4,3.0) rectangle ++(0.5,0.45); \node[font=\scriptsize, anchor=west] at (8.0,3.22) {trained on};
+\end{tikzpicture}
+\caption{Schematic: one fold per held-out mesh. Each row trains on the other four meshes and is tested on the fifth, for 3 seeds.\label{fig:o50-lomo}}
+\end{figure}
 \subsection*{Test gate}
 \Cref{fig:o50-4} shows the gate.
 \begin{figure}[H]\centering
@@ -57,6 +95,21 @@ Idea \idearef{09}'s recursive model, unchanged, trained per fold on 180 of each 
 \end{figure}
 For every held-out mesh and seed: the pooled depth-2 model cost divided by the pooled depth-2 heuristic cost on the held-out mesh is below 1.0.
 
+\subsection*{Guards of a run}
+\Cref{fig:o50-seq} shows a full run in order, and every point where a guard can stop it before the gate is read.
+\begin{nospseq}{run\_all.bat,integrity,run\_flow.py,trainer,tool (C++),gate}{50 full run: the stages of its flow and the guard that can stop it (red). Stages from its run\_flow.py; guards from the playground rules.\label{fig:o50-seq}}
+  \nospmsg{1}{2}{static check first}
+  \nospguard{2}{no fake data, launcher, gate spec}{BROKEN: ERROR verdict}
+  \nospmsg{1}{3}{full run}
+  \nospmsg{3}{5}{datasets, labels per mesh}
+  \nospmsg{3}{4}{train per fold and seed}
+  \nospmsg{3}{5}{eval: model and heuristic}
+  \nospmsg{3}{5}{vs SAH (reported only)}
+  \nospmsg{3}{5}{parity: trees vs all triangles}
+  \nospmsg{3}{6}{model / heuristic $<$ 1.0 per mesh and seed?}
+  \nospnote{3}{FAIL: 3 of 15 units pass (2026-11-05)}
+\end{nospseq}
+
 \subsection*{Results against the baselines}
 \Cref{tab:o50-5} lists the arms and their results.
 \begin{table}[H]\centering\small
@@ -68,6 +121,16 @@ Elongated diagonal, seeds 1337, 7, 42 & held-out mesh & same & ONNX, CPU & 5.29,
 High depth complexity, seed 1337 & held-out mesh & same & ONNX, CPU & 0.942 of heuristic: passes \\
 \bottomrule\end{tabularx}
 \end{table}
+\Cref{fig:o50-c1} charts the table's ratios against the heuristic.
+\begin{nospchart}[nosp ratio, xmax=6.6, xtick={0,2,4,6}, height=5.8cm]{model cost / heuristic cost (left of 1 is cheaper)}{Bunny 1337,Bunny 7,Bunny 42,Elongated 1337,Elongated 7,Elongated 42,High depth 1337}{Idea 09 on meshes it never saw, per held-out mesh and seed. Green: the unit passes. Red: it fails.\label{fig:o50-c1}}
+  \nospratio{Bunny 1337}{0.968}{nospWin}
+  \nospratio{Bunny 7}{1.250}{nospFail}
+  \nospratio{Bunny 42}{1.008}{nospFail}
+  \nospratio{Elongated 1337}{5.29}{nospFail}
+  \nospratio{Elongated 7}{5.65}{nospFail}
+  \nospratio{Elongated 42}{5.65}{nospFail}
+  \nospratio{High depth 1337}{0.942}{nospWin}
+\end{nospchart}
 
 \subsection*{Limits and disclaimer}
 Only 3 of 15 units pass. The protocol's FAIL is the finding: idea \idearef{09}'s pass on its own meshes does not carry to meshes it never saw. The elongated diagonal mesh is the worst, at more than five times the heuristic cost. This is a protocol, so it has no fail class.

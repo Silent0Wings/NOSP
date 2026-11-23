@@ -35,7 +35,7 @@
 \end{winnercard}
 
 \subsection*{Mechanism}
-The table stores, for each of 288 camera buckets, the mesh groups that some training view keeps. Each frame the camera's bucket is found by a lookup of about 55 ns. The kept groups are drawn as merged index ranges of one resident buffer, in one multi-draw call. The live arm instead asks the GPU, every frame, which groups are hidden, and draws only the others.
+The table stores, for each of 288 camera buckets, the mesh groups that some training view keeps. Each frame the camera's bucket is found by a lookup of about 55 ns, and the kept groups are drawn in one multi-draw call. The live arm instead asks the GPU every frame (\Cref{fig:w145-sbs}).
 \Cref{fig:w145-1} shows the run-time steps.
 \begin{figure}[H]\centering
 \begin{tikzpicture}[node distance=5mm and 6mm]
@@ -49,6 +49,42 @@ The table stores, for each of 288 camera buckets, the mesh groups that some trai
 \end{tikzpicture}
 \caption{145 table arm at run time. No network runs and nothing is read back from the GPU.}\label{fig:w145-1}
 \end{figure}
+
+\subsection*{Architecture}
+\Cref{fig:w145-arch} shows which part runs where: everything that decides is a lookup on the CPU, and the GPU only draws the kept ranges from a buffer that never changes.
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=6mm and 7mm]
+  \node[nosp/data, text width=2.0cm] (cam) {camera pose};
+  \node[nosp/cpu, text width=2.3cm, right=of cam] (look) {bucket lookup (about 55 ns)};
+  \node[nosp/cpu, text width=2.3cm, right=of look] (merge) {merge kept groups into ranges};
+  \node[nosp/model, text width=2.6cm, above=of look] (tab) {stored table (288 buckets, any-view-keeps)};
+  \node[nosp/gpu, text width=2.3cm, below=12mm of merge] (draw) {one multi-draw};
+  \node[nosp/gpu, text width=2.4cm, left=of draw] (buf) {resident index buffer (built once)};
+  \draw[nosp/arrow] (cam) -- (look); \draw[nosp/arrow] (tab) -- (look);
+  \draw[nosp/arrow] (look) -- node[above, font=\scriptsize] {groups} (merge);
+  \draw[nosp/arrow] (merge) -- node[right, font=\scriptsize] {ranges} (draw); \draw[nosp/arrow] (buf) -- (draw);
+  \begin{scope}[on background layer]
+    \node[draw=nospCpu, dashed, rounded corners, fit=(cam)(look)(merge)(tab), inner sep=6pt,
+      label={[font=\scriptsize, text=nospCpu]north east:CPU, every frame (timed)}] {};
+    \node[draw=nospGpu, dashed, rounded corners, fit=(buf)(draw), inner sep=6pt,
+      label={[font=\scriptsize, text=nospGpu]south:GPU}] {};
+  \end{scope}
+\end{tikzpicture}
+\caption{145 architecture: the stored table (built earlier, read here) feeds a lookup; no network runs and nothing is read back from the GPU.}\label{fig:w145-arch}
+\end{figure}
+\Cref{fig:w145-sbs} compares what the live arm and the table do each frame before the draw.
+\nospsidebyside{live culls (baseline)}{%
+  \node[nosp/gpu, font=\scriptsize, text width=1.8cm, minimum height=1.3cm] at (-2.3,0) {GPU asked which groups are hidden};
+  \node[nosp/cpu, font=\scriptsize, text width=1.6cm, minimum height=1.3cm] at (0,0) {answer read back};
+  \node[nosp/gpu, font=\scriptsize, text width=1.6cm, minimum height=1.3cm] at (2.2,0) {draw the rest};
+  \draw[nosp/arrow] (-1.3,0) -- (-0.85,0); \draw[nosp/arrow] (0.85,0) -- (1.35,0);
+  \node[font=\scriptsize, text width=5cm, align=center] at (0,-1.4) {every frame};}{%
+  table}{%
+  \node[nosp/cpu, font=\scriptsize, text width=1.9cm, minimum height=1.3cm] at (-1.4,0) {table lookup (about 55 ns)};
+  \node[nosp/gpu, font=\scriptsize, text width=1.9cm, minimum height=1.3cm] at (1.4,0) {draw the kept ranges};
+  \draw[nosp/arrow] (-0.4,0) -- (0.4,0);
+  \node[font=\scriptsize, text width=5cm, align=center] at (0,-1.4) {every frame, no query to the GPU};}%
+  {The work before the draw, per frame, as an example. Illustration, not a measured view.\label{fig:w145-sbs}}
 
 \subsection*{Visual}
 \Cref{fig:w145-2} is a schematic.
@@ -94,6 +130,26 @@ No model is trained in this idea. The table is idea \idearef{132}'s bucket table
 \caption{145 gate. The A/A control (the whole mesh drawn from two uploads) must be within 0.25 \% of 1.}\label{fig:w145-4}
 \end{figure}
 Gate, as recorded: for every size tier (T100k, T250k, T500k), the median over meshes of the table's whole frame cost divided by the live culls' cost is below 1, and the upper end of its 95 \% bootstrap interval is below 1.
+
+\subsection*{Guards of a run}
+\Cref{fig:w145-seq} shows a full run in order, and every point where a guard can stop it before the gate is read.
+\begin{nospseq}{run\_all.bat,integrity,run\_flow.py,gate,tool (C++),GPU}{145 full run: the stages of its flow and the guards that can stop it (red). Stages from its run\_flow.py; guards from the playground rules.\label{fig:w145-seq}}
+  \nospmsg{1}{2}{static check first}
+  \nospguard{2}{no fake data, launcher, gate spec}{BROKEN: ERROR verdict}
+  \nospmsg{1}{3}{full run (measured)}
+  \nospguard{3}{hardware preflight: RTX 3080, quiet}{INCOMPLETE}
+  \nospguard{3}{pins: inputs match their hashes}{stop}
+  \nospmsg{3}{5}{build at its pin, \texttt{-{}-self-check}}
+  \nospguard{5}{self-check}{ERROR}
+  \nospmsg{3}{5}{timing: A/A pair, live culls, table, network}
+  \nospmsg{5}{6}{draw every arm}
+  \nospreply{6}{5}{GPU timer queries}
+  \nospreply{5}{3}{rows (header checked)}
+  \nospguard{3}{pooled A/A within 0.25 \%}{INCOMPLETE}
+  \nospguard{3}{every tier has its meshes}{INCOMPLETE}
+  \nospmsg{3}{4}{per tier: median and CI upper of table / live}
+  \nospnote{4}{PASS 3/3 (2026-11-17); integrity BROKEN, my override}
+\end{nospseq}
 
 \subsection*{Results against the baselines}
 \Cref{fig:w145-c1} charts the recorded results.

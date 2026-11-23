@@ -16,6 +16,28 @@ Adds a small mesh descriptor to idea \idearef{09}'s recursive node model. The de
 \caption{Mechanism of \texttt{49\_mesh\_embedding\_conditioning} at run time (schematic).}\label{fig:o49-1}
 \end{figure}
 
+\subsection*{Architecture}
+\Cref{fig:o49-arch} shows what is built once per fold and what runs per node, all on the CPU.
+\begin{figure}[H]\centering
+\begin{tikzpicture}
+  \node[nosp/cpu, text width=2.0cm] (lb) at (0.00,0.00) {label trees per mesh (idea \idearef{09}, tool)};
+  \node[nosp/model, text width=2.0cm] (tr) at (3.10,0.00) {train both arms per fold and seed};
+  \node[nosp/data, text width=2.0cm] (ds) at (6.20,0.00) {8 geometry descriptors, normalized on training meshes};
+  \node[nosp/data, text width=2.0cm] (nd) at (0.00,-2.90) {node geometry and view};
+  \node[nosp/model, text width=2.0cm] (mlp) at (3.10,-2.90) {recursive MLP, descriptor in first layer};
+  \node[nosp/box, text width=2.0cm] (o) at (6.20,-2.90) {split of this node};
+  \draw[nosp/arrow] (lb) -- (tr);
+  \draw[nosp/arrow] (ds) -- (tr);
+  \draw[nosp/arrow] (tr) -- node[right, font=\scriptsize, fill=white, inner sep=1pt] {ONNX} (mlp);
+  \draw[nosp/arrow] (nd) -- (mlp);
+  \draw[nosp/arrow] (mlp) -- (o);
+  \begin{scope}[on background layer]
+    \node[draw=nospModel, dashed, rounded corners, fit=(lb)(tr)(ds), inner sep=6pt, label={[font=\scriptsize, text=nospModel]north east:offline, once per fold}] {};
+    \node[draw=nospCpu, dashed, rounded corners, fit=(nd)(mlp)(o), inner sep=6pt, label={[font=\scriptsize, text=nospCpu]south east:CPU, run time}] {};
+  \end{scope}
+\end{tikzpicture}
+\caption{49 architecture: descriptors, labels and both models are built per fold offline; at run time the descriptor joins the node features in the first layer of the recursive MLP.\label{fig:o49-arch}}
+\end{figure}
 \subsection*{Visual}
 \Cref{fig:o49-2} shows the picture from the repository.
 \begin{figure}[H]\centering
@@ -55,7 +77,21 @@ Idea \idearef{09}'s recursive model plus a descriptor input. The descriptor weig
 \end{tikzpicture}
 \caption{Gate of \texttt{49\_mesh\_embedding\_conditioning} (schematic).}\label{fig:o49-4}
 \end{figure}
-For every held-out mesh: the conditioned model divided by the depth-2 heuristic is below 1.0; and over all folds, the conditioned model divided by the no-descriptor model is at most 0.99.
+\subsection*{Guards of a run}
+\Cref{fig:o49-seq} shows a full run in order and where a guard can stop it before the gate is read.
+\begin{nospseq}{run\_all.bat,integrity,run\_flow.py,tool (C++),trainer (Python),gate}{49 full run: the stages of its flow and the guards that can stop it (red). Stages from its run\_flow.py; guards from the playground rules.\label{fig:o49-seq}}
+  \nospmsg{1}{2}{static check first}
+  \nospguard{2}{no fake data, launcher, gate spec}{BROKEN: ERROR verdict}
+  \nospmsg{1}{3}{full run}
+  \nospmsg{3}{4}{datasets and labels per mesh}
+  \nospguard{3}{mesh, views, rays, Ct, Ci checked}{stop}
+  \nospnote{3}{descriptors: normalized per fold on training meshes}
+  \nospmsg{3}{5}{train both arms per fold and seed}
+  \nospmsg{3}{4}{eval: both arms and the heuristic}
+  \nospguard{3}{parity: trees vs all-triangles loop}{stop}
+  \nospmsg{3}{6}{conditioned / heuristic $<$ 1 per mesh; vs no-descriptor $\leq$ 0.99}
+  \nospnote{4}{FAIL 0 of 5}
+\end{nospseq}
 
 \subsection*{Results against the baselines}
 \Cref{tab:o49-5} lists the results against the baselines.
@@ -69,6 +105,11 @@ Conditioned, bunny~\citep{turk1994zippered} held out & held-out mesh & descripto
 Conditioned, all folds & all folds & descriptor added & ONNX, CPU & 1.24 of the no-descriptor model (need 0.99): fails 0 of 5 \\
 \bottomrule\end{tabularx}
 \end{table}
+\Cref{fig:o49-c1} charts the two ratios of the table.
+\begin{nospchart}[nosp ratio, xmax=1.6, height=3.2cm]{ratio to the arm it is compared with (below 1 is better)}{Bunny held out,All folds}{49 conditioned model. Red: both above 1. Bunny held out: against the depth-2 heuristic (needs below 1.0). All folds: against the no-descriptor model (needs 0.99).\label{fig:o49-c1}}
+  \nospratio{Bunny held out}{1.42}{nospFail}
+  \nospratio{All folds}{1.24}{nospFail}
+\end{nospchart}
 
 \subsection*{Limits and disclaimer}
 The conditioned model is worse than the no-descriptor model overall and worse than the heuristic on every held-out mesh checked. The held-out descriptors lay far outside the training range (largest z-score 14.2 on the bunny). Idea \idearef{17} had already failed with a descriptor on a root predictor.

@@ -14,6 +14,22 @@ Idea \idearef{75} joins two bvh-index subtrees under a root split on one of 153 
 \caption{Idea 77 at run time: four arms traced in rotating order, timed in one thread.}\label{fig:o77-1}
 \end{figure}
 
+\Cref{fig:o77-arch} shows which part runs where.
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=9mm and 6mm]
+  \node[nosp/data, text width=2.8cm] (trees) {153 joined trees of idea \idearef{75} per mesh (17 to 564 MB)};
+  \node[nosp/data, text width=1.9cm, below=of trees] (views) {216 cap views, 64 by 64 rays};
+  \node[nosp/cpu, text width=2.2cm, right=of views] (pick) {nearest-neighbour pick (0.087 to 0.091 ms)};
+  \node[nosp/cpu, text width=2.5cm, right=of pick] (arms) {4 arms, order rotated each round, one thread};
+  \node[nosp/box, text width=2.2cm, right=of arms] (res) {median of 50 timed rounds, ratios};
+  \draw[nosp/arrow] (trees) -- (pick);
+  \draw[nosp/arrow] (views) -- (pick); \draw[nosp/arrow] (pick) -- (arms); \draw[nosp/arrow] (arms) -- (res);
+  \begin{scope}[on background layer]\node[draw=nospCpu, dashed, rounded corners, fit=(views)(pick)(arms)(res), inner sep=6pt, label={[font=\scriptsize, text=nospCpu]north east:CPU, timed (C++ tool)}] {};\end{scope}
+  \begin{scope}[on background layer]\node[draw=nospData, dashed, rounded corners, fit=(trees), inner sep=6pt, label={[font=\scriptsize, text=nospData]north east:built once (idea \idearef{75})}] {};\end{scope}
+\end{tikzpicture}
+\caption{77 architecture: idea \idearef{75}'s joined trees are built once; at run time one lookup picks a tree per view and four arms are traced on the CPU in one thread.}\label{fig:o77-arch}
+\end{figure}
+
 \subsection*{Visual}
 \Cref{fig:o77-2} shows the picture from the repository.
 \begin{figure}[H]\centering
@@ -42,6 +58,23 @@ No model is trained. The pick is a nearest-neighbour lookup over the 153 joined 
 \end{figure}
 Gate (my round 17 of decisions, item 1): for every mesh (bunny, dragon\_res4, dragon\_res3, crytek\_sponza), on cap\_holdout: pooled median time of the pick / pooled median time of the default SAH tree $<$ 1, the CI upper end $<$ 1, and the same two tests against plain bvh-index. The A/A control must have a half-width of at most 0.5 \%.
 
+\subsection*{Guards of a run}
+\Cref{fig:o77-seq} shows the run in order and where a guard can stop it.
+\begin{nospseq}{run\_all.bat,integrity,run\_flow.py,tool (C++),gate}{77 full run: stages of its flow and its guards (red). Stages from its run\_flow.py; guards from the playground rules.\label{fig:o77-seq}}
+  \nospmsg{1}{2}{static check first}
+  \nospguard{2}{no fake data, launcher, gate spec}{BROKEN: ERROR verdict}
+  \nospmsg{1}{3}{full run (measured)}
+  \nospguard{3}{pins: inputs match their hashes}{stop}
+  \nospmsg{3}{4}{build at its pin, \texttt{-{}-self-check}}
+  \nospguard{4}{self-check}{ERROR}
+  \nospguard{3}{hardware preflight: RTX 3080, quiet}{INCOMPLETE}
+  \nospmsg{3}{4}{time: SAH, SAH again, plain, pick (counted parity)}
+  \nospreply{4}{3}{rows (50 timed rounds)}
+  \nospguard{3}{A/A half-width at most 0.5 \%}{INCOMPLETE (BLOCKED)}
+  \nospmsg{3}{5}{per mesh: pick / SAH and pick / plain, CI upper}
+  \nospnote{5}{PASS 4 of 4 (at rest)}
+\end{nospseq}
+
 \subsection*{Results against the baselines}
 \Cref{tab:o77-4} lists the arms and their results.
 \begin{table}[H]\centering\small
@@ -54,6 +87,18 @@ dragon\_res3 & 0.994206 (0.997325) & 0.995966 (0.998311) & 0.990773 & 0.111 \% \
 crytek\_sponza & 0.811425 (0.814861) & 0.961393 (0.964642) & 0.993996 & 0.070 \% \\
 \bottomrule\end{tabular}
 \end{table}
+
+\Cref{fig:o77-c1} charts the timing ratios.
+\begin{nospchart}[nosp ratio, height=7cm]{traversal time ratio, pooled median (below 1 is faster)}{bunny against SAH,bunny against plain,dragon res4 against SAH,dragon res4 against plain,dragon res3 against SAH,dragon res3 against plain,crytek sponza against SAH,crytek sponza against plain}{77 pick against the default SAH tree and plain bvh-index (dashed line). All eight bars pass; the A/A control reads 0.990 to 0.994, not 1.\label{fig:o77-c1}}
+  \nospratio{bunny against SAH}{0.984152}{nospWin}
+  \nospratio{bunny against plain}{0.983243}{nospWin}
+  \nospratio{dragon res4 against SAH}{0.979081}{nospWin}
+  \nospratio{dragon res4 against plain}{0.988672}{nospWin}
+  \nospratio{dragon res3 against SAH}{0.994206}{nospWin}
+  \nospratio{dragon res3 against plain}{0.995966}{nospWin}
+  \nospratio{crytek sponza against SAH}{0.811425}{nospWin}
+  \nospratio{crytek sponza against plain}{0.961393}{nospWin}
+\end{nospchart}
 
 \subsection*{Limits and disclaimer}
 \textbf{Verdict word: AT REST.} The gate passed 4 of 4, and I kept that verdict (decisions, round 18, item 3). But idea \idearef{75} is not graduated, and I asked for a clean re-timing before any graduation (round 18, item 2; idea \idearef{80}). No macro exists for a passing result that is not graduated, so the at-rest tag is used.

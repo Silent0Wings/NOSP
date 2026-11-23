@@ -16,6 +16,38 @@ Idea \idearef{134} tested each network on its validation views only. This idea a
 \caption{\texttt{135\_occlusion\_node\_pruning\_far\_usable} at run time (steps, not a measured timeline).}\label{fig:o135-1}
 \end{figure}
 
+\Cref{fig:o135-arch} shows which part runs where.
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=9mm and 6mm]
+  \node[nosp/data, text width=2.2cm] (lab) {labels from idea \idearef{100}'s stages; training poses};
+  \node[nosp/model, text width=3.0cm, right=of lab] (net) {node network (ONNX), tau; retrained while it decides nothing (at most 3 retries)};
+  \node[nosp/data, text width=1.8cm, below=of lab] (cam) {camera pose};
+  \node[nosp/gpu, text width=2.2cm, right=of cam] (keep) {network keeps or drops nodes};
+  \node[nosp/gpu, text width=2.2cm, right=of keep] (bf) {exact back-face culling at the camera};
+  \node[nosp/gpu, text width=1.9cm, right=of bf] (dr) {draw kept groups};
+  \draw[nosp/arrow] (lab) -- (net); \draw[nosp/arrow] (net) -- (keep);
+  \draw[nosp/arrow] (cam) -- (keep); \draw[nosp/arrow] (keep) -- (bf); \draw[nosp/arrow] (bf) -- (dr);
+  \begin{scope}[on background layer]\node[draw=nospGpu, dashed, rounded corners, fit=(cam)(keep)(bf)(dr), inner sep=6pt, label={[font=\scriptsize, text=nospGpu]north east:GPU, each frame (timed)}] {};\end{scope}
+  \begin{scope}[on background layer]\node[draw=nospModel, dashed, rounded corners, fit=(lab)(net), inner sep=6pt, label={[font=\scriptsize, text=nospModel]north east:training on the GPU, offline}] {};\end{scope}
+\end{tikzpicture}
+\caption{135 architecture: the node network is trained on the GPU, with the retry rule, then run on the GPU; exact back-face culling and the draw follow.}\label{fig:o135-arch}
+\end{figure}
+
+\Cref{fig:o135-st} shows the retry rule as states.
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=12mm and 16mm]
+  \node[nosp/state start, text width=2.2cm] (t) {network trained (seed s)};
+  \node[nosp/state, right=24mm of t, text width=2.6cm] (chk) {tests on far poses: validation and training split};
+  \node[nosp/state end, right=24mm of chk, text width=1.8cm] (ok) {seed kept};
+  \node[nosp/state, below=14mm of chk, text width=3.0cm] (re) {network decides nothing: retrain with the next seed (at most 3)};
+  \draw[nosp/trans] (t) to (chk);
+  \draw[nosp/trans] (chk) to node[above]{both pass} (ok);
+  \draw[nosp/trans] (chk) to node[right]{a test fires} (re);
+  \draw[nosp/trans] (re) to node[below left]{retry} (t);
+\end{tikzpicture}
+\caption{135 retry states of one seed: it is kept only when both far-pose tests pass.}\label{fig:o135-st}
+\end{figure}
+
 \subsection*{Visual}
 \Cref{fig:o135-2} shows how the answer is chosen.
 \begin{figure}[H]\centering
@@ -61,6 +93,22 @@ Idea \idearef{100}'s network, architecture \notrecorded here. Retry rule: at mos
 \end{figure}
 Gate as recorded (idea \idearef{100}, unchanged): per tier, the pruned mesh GPU time divided by exact back-face culling is below 1 with CI upper below 1, and the A/A control is within 0.25 \% of 1.
 
+\subsection*{Guards of a run}
+\Cref{fig:o135-seq} shows the run in order and every point where a guard can stop or redo it.
+\begin{nospseq}{run\_all.bat,integrity,run\_flow.py,trainer (GPU),tool + GPU,gate}{135 full run: stages of its flow and its guards (red). Stages from its run\_flow.py; guards from the playground rules.\label{fig:o135-seq}}
+  \nospmsg{1}{2}{static check first}
+  \nospguard{2}{no fake data, launcher, gate spec}{BROKEN: ERROR verdict}
+  \nospmsg{1}{3}{full run (measured)}
+  \nospguard{3}{pins: inputs match their hashes}{stop}
+  \nospmsg{3}{4}{train per mesh x seed: node network (ONNX) and tau}
+  \nospguard{3}{usable tests on far poses}{retrain (at most 3)}
+  \nospmsg{3}{5}{masks, draw: GPU timer queries, A/A control}
+  \nospguard{3}{hardware preflight: RTX 3080, quiet}{INCOMPLETE}
+  \nospguard{3}{A/A within 0.25 \% of 1}{INCOMPLETE}
+  \nospmsg{3}{6}{per tier: time ratio, CI upper}
+  \nospnote{3}{PASS, not graduated (full run after a restart)}
+\end{nospseq}
+
 \subsection*{Results against the baselines}
 \Cref{tab:o135-5} lists the arms and their results.
 \begin{table}[H]\centering\small
@@ -75,6 +123,14 @@ Node pruning, tier T500k & 9 merged meshes & idea \idearef{100} network, two ret
 \bottomrule
 \end{tabularx}
 \end{table}
+
+\Cref{fig:o135-c1} charts the recorded ratios.
+\begin{nospchart}[nosp ratio, height=5cm]{pruned GPU time / exact back-face culling (below 1 is faster)}{T100k,T250k,T500k,A/A T100k}{135 node pruning against exact back-face culling (dashed line). Green: the three tiers, all PASS; purple: the pooled A/A control at T100k.\label{fig:o135-c1}}
+  \nospratio{T100k}{0.9688}{nospWin}
+  \nospratio{T250k}{0.9007}{nospWin}
+  \nospratio{T500k}{0.8196}{nospWin}
+  \nosprange{A/A T100k}{0.9997}{0.9999}{nospPurple}
+\end{nospchart}
 
 \subsection*{Limits and disclaimer}
 \begin{itemize}[nosep]

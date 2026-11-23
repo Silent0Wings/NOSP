@@ -1,17 +1,24 @@
 \ideaheader{02\_view\_depth\_shift}{Idea 02: View-depth shift}{\verdictFail}{splits}{inference}{CPU}{speed}{One split plane always faces the camera; the model predicts only how far it sits from the camera.}
 
 \subsection*{Mechanism}
-The split plane has its normal along the view direction. The network would predict one number: the plane's distance from the camera. The tree is then built below that plane and traced. In the run the flow stopped before any network was trained.
-\Cref{fig:o02-1} shows the mechanism at run time.
+The split plane faces the camera; the network would predict only its distance. The flow stopped before any network was trained.
+\Cref{fig:o02-1} shows the parts, where each runs and what passes between them.
 \begin{figure}[H]\centering
-\begin{tikzpicture}[node distance=6mm and 9mm]
-  \node[nosp/data] (in) {camera pose};
-  \node[nosp/model, right=of in] (net) {predicted distance (not trained)};
-  \node[nosp/cpu, right=of net] (sah) {SAH below the plane};
-  \node[nosp/box, right=of sah] (out) {traced cost};
-  \draw[nosp/arrow] (in) -- (net); \draw[nosp/arrow] (net) -- (sah); \draw[nosp/arrow] (sah) -- (out);
+\begin{tikzpicture}[node distance=7mm and 15mm]
+  \node[nosp/data, text width=2.6cm] (n0) {camera pose};
+  \node[nosp/model, text width=2.6cm, right=of n0] (n1) {network: plane distance (not trained)};
+  \node[nosp/cpu, text width=2.6cm, right=of n1] (n2) {SAH build below the plane, trace};
+  \node[nosp/box, text width=2.6cm, right=of n2] (n3) {traced cost};
+  \node[nosp/model, text width=2.6cm, above=of n1] (t0) {target r from a 64-station sweep (Python, offline)};
+  \draw[nosp/arrow] (n0) -- node[above, font=\scriptsize] {pose} (n1);
+  \draw[nosp/arrow] (n1) -- node[above, font=\scriptsize] {distance} (n2);
+  \draw[nosp/arrow] (n2) -- node[above, font=\scriptsize] {tree} (n3);
+  \draw[nosp/arrow] (t0) -- (n1);
+  \begin{scope}[on background layer]
+    \node[draw=nospCpu, dashed, rounded corners, fit=(n1)(n2), inner sep=6pt, label={[font=\scriptsize, text=nospCpu]north:CPU, at run time}] {};
+  \end{scope}
 \end{tikzpicture}
-\caption{02 at run time, as designed.}\label{fig:o02-1}
+\caption{02 architecture, as designed: the network gives one distance, SAH builds below the plane on the CPU. The target comes from an offline sweep; no network was trained.\label{fig:o02-1}}
 \end{figure}
 
 \subsection*{Visual}
@@ -19,6 +26,18 @@ The split plane has its normal along the view direction. The network would predi
 \begin{figure}[H]\centering
 \includegraphics[width=.42\linewidth]{doc/repport/diagrams/02_view_depth_shift.png}
 \caption{Picture from the repository: idea \idearef{02} (view-depth shift).}\label{fig:o02-2}
+\end{figure}
+
+\Cref{fig:o02-sch} sketches the plane.
+\begin{figure}[H]\centering
+\begin{tikzpicture}
+  \fill[gray!25] (4.6,-0.9) ellipse (1.0 and 0.9);
+  \fill[nospData] (0,0) circle (3pt); \node[font=\scriptsize, below] at (0,-0.1) {camera};
+  \draw[thick, nospModel] (2.4,-1.5) -- (2.4,1.5); \node[font=\scriptsize, nospModel, above] at (2.4,1.5) {split plane, normal along the view};
+  \draw[nosp/arrow, <->] (0,0.9) -- node[above, font=\scriptsize] {distance (the one number)} (2.4,0.9);
+  \node[font=\scriptsize, below] at (4.6,-1.9) {mesh};
+\end{tikzpicture}
+\caption{Schematic: the plane always faces the camera; only its distance is predicted.}\label{fig:o02-sch}
 \end{figure}
 
 \subsection*{Model}
@@ -39,6 +58,19 @@ Gate G1 first: the mean per-view headroom over SAH \citep{goldsmith1987automatic
 \end{figure}
 Gate, as recorded: wide-band view-depth headroom $\geq$ 1 \% over SAH; then a trained model must beat SAH on all seeds and splits. Result: G1 failed, so the trained stage never ran.
 
+\subsection*{Guards of a run}
+\Cref{fig:o02-seq} shows a full run in order, and every point where a guard can stop it before the gate is read.
+\begin{nospseq}{run\_all.bat,integrity,run\_flow.py,trainer (Python),gate}{02 full run: the stages of its flow and the guards that can stop it (red). Stages from its run\_flow.py; guards from the playground rules.\label{fig:o02-seq}}
+  \nospmsg{1}{2}{static check first}
+  \nospguard{2}{no fake data, launcher, gate spec}{BROKEN: ERROR verdict}
+  \nospmsg{1}{3}{full run: dataset, precheck, audit}
+  \nospguard{3}{reaudit G1: mean headroom $\ge$ 1 \%}{stop: FAIL}
+  \nospmsg{3}{4}{train: MLP, ONNX export}
+  \nospreply{4}{3}{predictions}
+  \nospmsg{3}{5}{eval, baselines, summary}
+  \nospnote{2}{FAIL: G1 failed (2026-11-05); the trained stages never ran}
+\end{nospseq}
+
 \subsection*{Results against the baselines}
 \Cref{tab:o02-4} lists the results against the baselines.
 \begin{table}[H]\centering\small
@@ -50,6 +82,12 @@ Narrow 19-step band (stored) & bunny, 6000 views & none & none & mean $-2.73$ \%
 Axis family (reference) & bunny, 6000 views & none & none & mean $+1.23$ \% \\\bottomrule
 \end{tabularx}
 \end{table}
+\Cref{fig:o02-c1} charts the mean headroom over SAH of the three arms.
+\pgfplotsset{nosp d3/.style={nodes near coords={\pgfmathprintnumber[fixed,precision=3]{\pgfplotspointmeta}\,\%}}}
+\begin{nospchart}[nosp gain, height=3.2cm]{mean headroom over SAH, \% (right = better)}{Best station,Narrow band,Axis family}{02 mean headroom over SAH. Best station and the stored narrow band are below SAH; the axis family is a reference. 6000 bunny views.\label{fig:o02-c1}}
+  \addplot[nosp worse, nosp d3] coordinates {(-2.24,Best station) (-2.73,Narrow band)};
+  \addplot[nosp better, nosp d3] coordinates {(1.23,Axis family)};
+\end{nospchart}
 
 \subsection*{Limits and disclaimer}
 The view-depth plane is worse than SAH on average. It beats the axis oracle on 44 of 6000 views. Of the stations, 77.8 \% are one-sided (kept as infinite cost and never chosen as the oracle). A widened slide gains only 0.48 points and stays negative. The quick run (240 views) also failed G1 and is not a result.

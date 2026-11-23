@@ -2,30 +2,48 @@
 
 \subsection*{Mechanism}
 Gameplay code asks many ray questions of the mesh each frame: line of sight, a shot, a visibility test. This idea reuses idea \idearef{103}'s skip bits, unchanged, for those rays from the same camera positions.
-\Cref{fig:o115-1} shows the mechanism at run time.
+\Cref{fig:o115-1} shows the parts, where each runs and what passes between them.
 \begin{figure}[H]\centering
-\begin{tikzpicture}[node distance=4mm and 5mm]
-  \node[nosp/data, text width=2.5cm] (n0) {gameplay ray};
-  \node[nosp/data, text width=2.5cm, right=of n0] (n1) {skip bits from idea \idearef{103}};
-  \node[nosp/cpu, text width=2.5cm, right=of n1] (n2) {BVH walk with skipped subtrees (CPU)};
-  \node[nosp/pass, text width=2.5cm, right=of n2] (n3) {line-of-sight answer};
-  \draw[nosp/arrow] (n0) -- (n1);
-  \draw[nosp/arrow] (n1) -- (n2);
-  \draw[nosp/arrow] (n2) -- (n3);
+\begin{tikzpicture}[node distance=7mm and 15mm]
+  \node[nosp/data, text width=3.2cm] (n0) {gameplay ray};
+  \node[nosp/cpu, text width=3.2cm, right=of n0] (n1) {BVH walk with skipped subtrees};
+  \node[nosp/pass, text width=3.2cm, right=of n1] (n2) {line-of-sight answer};
+  \node[nosp/model, text width=3.2cm, above=of n1] (t0) {skip bits from idea \idearef{103} (from idea \idearef{100}'s networks, built earlier)};
+  \draw[nosp/arrow] (n0) -- node[above, font=\scriptsize] {ray} (n1);
+  \draw[nosp/arrow] (n1) -- node[above, font=\scriptsize] {hit} (n2);
+  \draw[nosp/arrow] (t0) -- (n1);
+  \begin{scope}[on background layer]
+    \node[draw=nospCpu, dashed, rounded corners, fit=(n1), inner sep=6pt, label={[font=\scriptsize, text=nospCpu]south:CPU, per ray}] {};
+  \end{scope}
 \end{tikzpicture}
-\caption{Schematic: 115\_gameplay\_ray\_skip at run time.}\label{fig:o115-1}
+\caption{115 architecture: the skip bits come from idea \idearef{103} (read, not retrained); the CPU walks the BVH and skips the marked subtrees.\label{fig:o115-1}}
 \end{figure}
 
 \subsection*{Visual}
 No picture of this idea exists in \texttt{doc/repport/diagrams/} or in \texttt{.ignore/benchmark\_results/}, so the sketch below is a schematic.
 \Cref{fig:o115-2} shows the setup.
-\begin{figure}[H]\centering
-\begin{tikzpicture}[node distance=3mm]
-  \node[nosp/box, text width=10cm] (b) {Fixed rule: full BVH walk for every ray};
-  \node[nosp/model, text width=10cm, below=of b] (a) {Learned rule: walk skips subtrees the camera rays never reach};
-\end{tikzpicture}
-\caption{Schematic: the fixed rule against the learned rule for this idea.}\label{fig:o115-2}
-\end{figure}
+\nospsidebyside{full BVH walk (baseline)}{%
+  \node[circle, fill=nospData!55, inner sep=2pt] (r) at (0,1.4) {};
+  \node[circle, fill=nospData!55, inner sep=2pt] (cl) at (-1.2,0.4) {};
+  \node[circle, fill=nospData!55, inner sep=2pt] (cr) at (1.2,0.4) {};
+  \node[circle, fill=nospData!55, inner sep=2pt] (g1) at (-1.8,-0.6) {};
+  \node[circle, fill=nospData!55, inner sep=2pt] (g2) at (-0.6,-0.6) {};
+  \node[circle, fill=nospData!55, inner sep=2pt] (g3) at (0.6,-0.6) {};
+  \node[circle, fill=nospData!55, inner sep=2pt] (g4) at (1.8,-0.6) {};
+  \draw (r) -- (cl); \draw (r) -- (cr); \draw (cl) -- (g1); \draw (cl) -- (g2); \draw (cr) -- (g3); \draw (cr) -- (g4);
+  \node[font=\scriptsize, text width=4.6cm, align=center] at (0,-1.4) {every subtree is walked};}{%
+  skip arm}{%
+  \node[circle, fill=nospData!55, inner sep=2pt] (r) at (0,1.4) {};
+  \node[circle, fill=nospData!55, inner sep=2pt] (cl) at (-1.2,0.4) {};
+  \node[circle, draw=nospSkip, dashed, inner sep=2pt] (cr) at (1.2,0.4) {};
+  \node[circle, fill=nospData!55, inner sep=2pt] (g1) at (-1.8,-0.6) {};
+  \node[circle, fill=nospData!55, inner sep=2pt] (g2) at (-0.6,-0.6) {};
+  \node[circle, draw=nospSkip, dashed, inner sep=2pt] (g3) at (0.6,-0.6) {};
+  \node[circle, draw=nospSkip, dashed, inner sep=2pt] (g4) at (1.8,-0.6) {};
+  \draw (r) -- (cl); \draw[nospSkip, dashed] (r) -- (cr); \draw (cl) -- (g1); \draw (cl) -- (g2);
+  \draw[nospSkip, dashed] (cr) -- (g3); \draw[nospSkip, dashed] (cr) -- (g4);
+  \node[font=\scriptsize, text width=4.6cm, align=center] at (0,-1.4) {subtrees the camera rays never reach are skipped (magenta)};}%
+  {A small BVH, as an example. Illustration, not a measured view.\label{fig:o115-2}}
 
 \subsection*{Model}
 No model is trained here: the skip bits come from idea \idearef{103}, which reads idea \idearef{100}'s networks (item 44). Layers and data: \notrecorded.
@@ -48,6 +66,24 @@ Gate, as recorded: skip arm against the full walk, on gameplay rays; a guard sto
 \end{tikzpicture}
 \caption{Schematic: arms, runs, criterion and outcome of the gate of 115\_gameplay\_ray\_skip.}\label{fig:o115-3}
 \end{figure}
+
+\subsection*{Guards of a run}
+\Cref{fig:o115-seq} shows a full run in order, and every point where a guard can stop it before the gate is read.
+\begin{nospseq}{run\_all.bat,integrity,run\_flow.py,tool (C++),gate}{115 full run: the stages of its flow and the guards that can stop it (red). Stages from its run\_flow.py; guards from the playground rules.\label{fig:o115-seq}}
+  \nospmsg{1}{2}{static check first}
+  \nospguard{2}{no fake data, launcher, gate spec}{BROKEN: ERROR verdict}
+  \nospmsg{1}{3}{full run (measured)}
+  \nospguard{3}{pins: idea \idearef{103} outputs match}{stop}
+  \nospmsg{3}{4}{tool at its pin, \texttt{-{}-self-check}}
+  \nospguard{4}{self-check}{ERROR}
+  \nospguard{3}{network must remove something}{BLOCKED}
+  \nospguard{3}{hardware preflight}{INCOMPLETE}
+  \nospmsg{3}{4}{timing: full, full\_b, gameplay seeds, ablations}
+  \nospreply{4}{3}{rows}
+  \nospguard{3}{A/A control}{INCOMPLETE}
+  \nospmsg{3}{5}{per tier: median and joint CI}
+  \nospnote{2}{BLOCKED before timing (item 44); later INCOMPLETE, dropped (item 80)}
+\end{nospseq}
 
 \subsection*{Results against the baselines}
 \Cref{tab:o115-4} lists the results against the baselines.

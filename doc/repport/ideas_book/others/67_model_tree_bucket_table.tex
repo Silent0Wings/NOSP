@@ -2,18 +2,24 @@
 
 \subsection*{Mechanism}
 Picks one model-built depth-2 tree per view-direction cell from the training views and copies it to held-out views. SAH \citep{goldsmith1987automatic,macdonald1990heuristics} is the reference below it. At run time there is one table lookup per view and no model call.
-\Cref{fig:o67-1} shows the run-time path.
+
+\subsection*{Architecture}
+\Cref{fig:o67-arch} shows which part runs where: the model builds the trees offline; at view time the CPU does one table lookup and no model call.
 \begin{figure}[H]\centering
-\begin{tikzpicture}[node distance=4mm and 5mm]
-  \node[nosp/data, text width=2.7cm] (n0) {view direction};
-  \node[nosp/cpu, text width=2.7cm, right=of n0] (n1) {96-cell table lookup};
-  \node[nosp/box, text width=2.7cm, right=of n1] (n2) {stored depth-2 tree};
-  \node[nosp/box, text width=2.7cm, right=of n2] (n3) {compared with SAH};
-  \draw[nosp/arrow] (n0) -- (n1);
-  \draw[nosp/arrow] (n1) -- (n2);
-  \draw[nosp/arrow] (n2) -- (n3);
+\begin{tikzpicture}[node distance=6mm and 7mm]
+  \node[nosp/data, text width=2.0cm] (dir) {view direction};
+  \node[nosp/cpu, text width=2.2cm, right=of dir] (look) {lookup of the view's cell (96 cells)};
+  \node[nosp/box, text width=2.2cm, right=of look] (tree) {stored depth-2 tree};
+  \node[nosp/box, text width=2.2cm, right=of tree] (sah) {compared with SAH};
+  \node[nosp/model, text width=2.4cm, above=7mm of look] (tab) {table: one depth-2 tree per cell, lowest pooled cost};
+  \node[nosp/model, text width=2.7cm, left=of tab] (m) {idea \idearef{09} model, run offline (ONNX, CPU)};
+  \draw[nosp/arrow] (dir) -- (look); \draw[nosp/arrow] (look) -- (tree); \draw[nosp/arrow] (tree) -- (sah);
+  \draw[nosp/arrow] (m) -- node[above, font=\scriptsize] {trees} (tab); \draw[nosp/arrow] (tab) -- (look);
+  \begin{scope}[on background layer]
+    \node[draw=nospCpu, dashed, rounded corners, fit=(look)(tree)(sah), inner sep=6pt, label={[font=\scriptsize, text=nospCpu]south:CPU, one lookup per view}] {};
+  \end{scope}
 \end{tikzpicture}
-\caption{Mechanism of \texttt{67\_model\_tree\_bucket\_table} at run time (schematic).}\label{fig:o67-1}
+\caption{67 architecture: the model is used only offline to fill the table; nothing runs a model at view time.}\label{fig:o67-arch}
 \end{figure}
 
 \subsection*{Visual}
@@ -21,6 +27,19 @@ Picks one model-built depth-2 tree per view-direction cell from the training vie
 \begin{figure}[H]\centering
 \includegraphics[width=.6\linewidth,height=5cm,keepaspectratio]{doc/repport/diagrams/67_model_tree_bucket_table.png}
 \caption{Existing picture from the repository (doc/repport/diagrams).}\label{fig:o67-2}
+\end{figure}
+
+\Cref{fig:o67-grid} sketches the table.
+\begin{figure}[H]\centering
+\begin{tikzpicture}[scale=0.5]
+  \draw[gray!60] (0,0) grid (12,8);
+  \fill[nospModel!55] (7,4) rectangle ++(1,1);
+  \node[nosp/data, font=\scriptsize] (v) at (3.2,10) {a held-out view};
+  \node[nosp/model, font=\scriptsize, text width=3.4cm] (tr) at (11.5,10) {copies the cell's stored depth-2 tree};
+  \draw[nosp/arrow] (v.east) -- (7.5,10) -- (7.5,5.2);
+  \draw[nosp/arrow, dashed] (tr.west) -- (7.5,10);
+\end{tikzpicture}
+\caption{Schematic, not a measured view: the 96 view-direction cells laid out flat (12 by 8 here); each holds one stored tree, and a held-out view looks up its own cell.}\label{fig:o67-grid}
 \end{figure}
 
 \subsection*{Model}
@@ -57,6 +76,22 @@ Idea \idearef{09}'s recursive split predictor, run offline through ONNX Runtime 
 \end{figure}
 For every mesh: the pooled merged cost divided by the pooled SAH cost on held-out views is below 1, and the upper end of its 95 \% cell-cluster bootstrap interval \citep{efron1993bootstrap} is below 1.
 
+\subsection*{Guards of a run}
+\Cref{fig:o67-seq} shows a full run in order, and every point where a guard can stop it before the gate is read.
+\begin{nospseq}{run\_all.bat,integrity,run\_flow.py,tool (C++),trainer (Python),gate}{67 full run: the stages of its flow and the guards that can stop it (red). Stages from its run\_flow.py; guards from the playground rules.\label{fig:o67-seq}}
+  \nospmsg{1}{2}{static check first}
+  \nospguard{2}{no fake data, launcher, gate spec}{BROKEN: ERROR verdict}
+  \nospmsg{1}{3}{full run}
+  \nospmsg{3}{4}{datasets and poses per mesh (1024 views x 64 rays)}
+  \nospmsg{3}{4}{labels: \texttt{nosp\_hier\_datagen} per mesh}
+  \nospmsg{3}{5}{train per mesh and seed (idea \idearef{09}'s recipe)}
+  \nospreply{5}{3}{depth-2 rollouts, train and held-out}
+  \nospnote{3}{table: per cell the lowest pooled cost is kept}
+  \nospmsg{3}{4}{score: held-out views copy their cell's tree}
+  \nospmsg{3}{6}{summary: ratio and CI upper below 1 on every mesh}
+  \nospnote{1}{FAIL (2026-11-08): 1 of 3 meshes pass}
+\end{nospseq}
+
 \subsection*{Results against the baselines}
 \Cref{tab:o67-5} lists the results against the baselines.
 \begin{table}[H]\centering\small
@@ -68,6 +103,15 @@ dragon\_res4 & held-out, 3 seeds & idea \idearef{09} model, table & none at view
 dragon\_res3 & held-out, 3 seeds & idea \idearef{09} model, table & none at view time & 0.999 of SAH; upper end 1.001: fails the upper end only \\
 \bottomrule\end{tabularx}
 \end{table}
+\Cref{fig:o67-c1} charts the table's numbers.
+\begin{nospchart}[nosp ratio, xmin=0.97, xmax=1.03, xtick={0.98,1.0,1.02}, height=5.4cm]{pooled cost / pooled SAH cost (left of 1 is cheaper)}{Bunny ratio,Bunny CI upper,Dragon res4 ratio,Dragon res4 CI upper,Dragon res3 ratio,Dragon res3 CI upper}{67, from the table. The gate needs both the ratio and its CI upper end below 1: green is below 1, red is above.\label{fig:o67-c1}}
+  \nospratio{Bunny ratio}{1.013}{nospFail}
+  \nospratio{Bunny CI upper}{1.015}{nospFail}
+  \nospratio{Dragon res4 ratio}{0.990}{nospWin}
+  \nospratio{Dragon res4 CI upper}{0.993}{nospWin}
+  \nospratio{Dragon res3 ratio}{0.999}{nospWin}
+  \nospratio{Dragon res3 CI upper}{1.001}{nospFail}
+\end{nospchart}
 
 \subsection*{Limits and disclaimer}
 Only dragon\_res4 passes both checks. On the bunny the table is 1.3 \% worse than SAH. Idea \idearef{09}'s own trees lose to SAH on the bunny by 2.0 \% (audit). Decision: DROP, no headroom (item 117).

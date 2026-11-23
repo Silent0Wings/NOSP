@@ -37,7 +37,44 @@ The app has four layers. Each layer calls the one below it (\cref{fig:app_layers
 \label{fig:app_layers}
 \end{figure}
 
-Each feature has the same three steps (\texttt{SceneFeature.hpp}). \texttt{Load} reads the inputs the winner needs (tables, networks, GPU buffers). \texttt{Decide} works out what to draw this frame on the CPU, and is timed. \texttt{Submit} issues the draw calls on the GPU, and is timed with GPU timer queries. A feature that is not compared with the plain pipeline names its own baseline, and that baseline is measured in the same frame.
+Each feature has the same three steps (\texttt{SceneFeature.hpp}); \cref{fig:app_arch} shows where each runs and what passes between them. A feature that is not compared with the plain pipeline names its own baseline, measured in the same frame.
+
+\begin{figure}[H]\centering
+\resizebox{\linewidth}{!}{%
+\begin{tikzpicture}[node distance=6mm and 7mm]
+  \node[nosp/data, text width=2.2cm] (menu) at (0,0) {menu: category tab, entry, scene options};
+  \node[nosp/cpu, text width=2.3cm] (load) at (3.8,0) {\texttt{Load}: tables, networks, GPU buffers (once)};
+  \node[nosp/data, text width=2.6cm] (scene) at (7.6,0) {scene loader: nine meshes, seeded layout, camera path};
+  \node[nosp/gpu, text width=2.3cm] (dbg) at (7.6,-1.8) {debug view (key G), never timed};
+  \node[nosp/data, text width=2.2cm] (cam) at (0,-4.3) {camera, each frame};
+  \node[nosp/cpu, text width=2.3cm] (decC) at (3.8,-3.2) {\texttt{Decide} of the winner (timed)};
+  \node[nosp/gpu, text width=2.3cm] (subC) at (7.6,-3.4) {\texttt{Submit} of the winner (GPU timer)};
+  \node[nosp/gpu, text width=2.3cm] (texC) at (11.4,-3.4) {texture of the winner};
+  \node[nosp/cpu, text width=2.3cm] (decP) at (3.8,-5.6) {\texttt{Decide} of the plain baseline (timed)};
+  \node[nosp/gpu, text width=2.3cm] (subP) at (7.6,-5.8) {\texttt{Submit} of the plain baseline (GPU timer)};
+  \node[nosp/gpu, text width=2.3cm] (texP) at (11.4,-5.8) {texture of the baseline};
+  \node[nosp/data, text width=2.4cm] (view) at (15.2,-4.6) {view: winner, baseline (S) or split (V)};
+  \node[nosp/data, text width=2.4cm] (panel) at (15.2,-1.8) {live panel: times, kept parts, memory, recorded result};
+  \draw[nosp/arrow] (menu) -- node[above, font=\scriptsize] {id} (load);
+  \draw[nosp/arrow] (scene) -- node[above, font=\scriptsize] {scene} (load);
+  \draw[nosp/arrow] (load) -- (decC);
+  \draw[nosp/arrow] (cam) -- (decC); \draw[nosp/arrow] (cam) -- (decP);
+  \draw[nosp/arrow] (decC) -- node[above, font=\scriptsize] {what to draw} (subC);
+  \draw[nosp/arrow] (decP) -- (subP);
+  \draw[nosp/arrow] (subC) -- node[above, font=\scriptsize] {pixels} (texC);
+  \draw[nosp/arrow] (subP) -- (texP);
+  \draw[nosp/arrow] (dbg) -- (subC);
+  \draw[nosp/arrow] (texC) -- (view); \draw[nosp/arrow] (texP) -- (view);
+  \draw[nosp/arrow] (view) -- node[right, font=\scriptsize] {panel on top} (panel);
+  \begin{scope}[on background layer]
+    \node[draw=nospCpu, dashed, rounded corners, fit=(load)(decC)(decP), inner sep=6pt,
+      label={[font=\scriptsize, text=nospCpu]north west:CPU}] {};
+    \node[draw=nospGpu, dashed, rounded corners, fit=(subC)(subP)(texC)(texP)(dbg), inner sep=6pt,
+      label={[font=\scriptsize, text=nospGpu]south:GPU}] {};
+  \end{scope}
+\end{tikzpicture}}
+\caption{The app at run time. Both methods decide the same camera and draw into their own texture, each with its own GPU timer. The panel reads each feature's \texttt{Stats()}. A feature with its own baseline replaces the plain branch.\label{fig:app_arch}}
+\end{figure}
 
 \subsection*{The flow of the app}
 
@@ -65,7 +102,21 @@ The user moves through four screens (\cref{fig:app_flow}). The menu has one tab 
 \label{fig:app_flow}
 \end{figure}
 
-The running scene shows the chosen winner's picture, the baseline's picture, or both side by side. The panel gives, in plain sentences: what the winner wins on, the recorded result (for comparison only), the limit, the baseline's live cost, the winner's live cost, the extra memory, and the counts of parts kept and drawn. The live average skips the first 120 frames. The driver, the caches and the shader builds make those frames slow, and early frames made methods look slower (\texttt{GuiRunning.cpp}, item 239).
+The running scene has three views (\cref{fig:app_views}). The panel gives, in plain sentences: what the winner wins on, the recorded result (for comparison only), the limit, the baseline's live cost, the winner's live cost, the extra memory, and the counts of parts kept and drawn. The live average skips the first 120 frames. The driver, the caches and the shader builds make those frames slow, and early frames made methods look slower (\texttt{GuiRunning.cpp}, item 239).
+
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=22mm]
+  \node[nosp/state start] (w) {winner};
+  \node[nosp/state, right=of w] (b) {baseline};
+  \path (w) -- (b) coordinate[midway] (mid);
+  \node[nosp/state, below=14mm of mid] (sp) {split, side by side};
+  \draw[nosp/trans, bend left=18] (w) to node {S} (b);
+  \draw[nosp/trans, bend left=18] (b) to node {S} (w);
+  \draw[nosp/trans] (w) to node[left] {V} (sp);
+  \draw[nosp/trans] (b) to node[right] {V} (sp);
+\end{tikzpicture}
+\caption{The three views of the running scene and the key that switches between them. V again leaves the split view for the last single view; Esc leaves the scene.\label{fig:app_views}}
+\end{figure}
 
 \subsection*{The 17 entries}
 

@@ -16,6 +16,35 @@ A tree over moving objects must be updated each frame. Refitting is cheap but lo
 \caption{Schematic: 118\_refit\_or\_rebuild at run time.}\label{fig:o118-1}
 \end{figure}
 
+\Cref{fig:o118-arch} shows which part runs where.
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=9mm and 6mm]
+  \node[nosp/data, text width=2.4cm] (lab) {24 seeded moving-object paths (training, calibration, held out)};
+  \node[nosp/model, text width=2.6cm, right=of lab] (net) {bagged logistic network per seed, tau on the calibration paths};
+  \node[nosp/data, text width=2.0cm, below=of lab] (mot) {node motion and loosening};
+  \node[nosp/cpu, text width=2.2cm, right=of mot] (inf) {network per node (CPU)};
+  \node[nosp/cpu, text width=2.2cm, right=of inf] (act) {refit or rebuild the subtree};
+  \node[nosp/box, text width=1.8cm, right=of act] (q) {queries on the updated tree};
+  \draw[nosp/arrow] (lab) -- (net); \draw[nosp/arrow] (net) -- (inf);
+  \draw[nosp/arrow] (mot) -- (inf); \draw[nosp/arrow] (inf) -- (act); \draw[nosp/arrow] (act) -- (q);
+  \begin{scope}[on background layer]\node[draw=nospCpu, dashed, rounded corners, fit=(mot)(inf)(act)(q), inner sep=6pt, label={[font=\scriptsize, text=nospCpu]north east:CPU, each frame (timed)}] {};\end{scope}
+  \begin{scope}[on background layer]\node[draw=nospModel, dashed, rounded corners, fit=(lab)(net), inner sep=6pt, label={[font=\scriptsize, text=nospModel]north east:Python, offline}] {};\end{scope}
+\end{tikzpicture}
+\caption{118 architecture: the network is trained offline on moving paths; at run time it runs per node on the CPU and chooses refit or rebuild.}\label{fig:o118-arch}
+\end{figure}
+
+\nospsidebyside{refit: cheap, boxes loosen}{%
+  \foreach \x/\y in {-1.8/-0.2,-0.6/0.9,0.9/-0.6,1.7/0.6} \fill[nospData!60] (\x,\y) rectangle ++(0.35,0.35);
+  \draw[thick, dashed, nospFail] (-2.1,-0.9) rectangle (2.3,1.4);
+  \node[font=\scriptsize, text width=4.6cm, align=center] at (0,-1.8) {the old box stays and grows loose around the moved parts};}{%
+  rebuild: tight, costly}{%
+  \foreach \x/\y in {-1.8/-0.2,-0.6/0.9,0.9/-0.6,1.7/0.6} \fill[nospData!60] (\x,\y) rectangle ++(0.35,0.35);
+  \draw[thick, nospWin] (-1.95,-0.35) rectangle (-0.15,1.4);
+  \draw[thick, nospWin] (0.75,-0.75) rectangle (2.2,1.1);
+  \node[font=\scriptsize, text width=4.6cm, align=center] at (0,-1.8) {boxes fitted to the parts again};}%
+  {Moved parts and the box around them, as an example. Illustration, not a measured view.\label{fig:o118-sbs}}
+\Cref{fig:o118-sbs} compares the two updates.
+
 \subsection*{Visual}
 No picture of this idea exists in \texttt{doc/repport/diagrams/} or in \texttt{.ignore/benchmark\_results/}, so the sketch below is a schematic.
 \Cref{fig:o118-2} shows how the answer is chosen.
@@ -63,6 +92,24 @@ Gate, as recorded: learned refit-or-rebuild against the fixed rule, CPU time, ea
 \caption{Schematic: arms, runs, criterion and outcome of the gate of 118\_refit\_or\_rebuild.}\label{fig:o118-4}
 \end{figure}
 
+\subsection*{Guards of a run}
+\Cref{fig:o118-seq} shows the run in order and where it was blocked.
+\begin{nospseq}{run\_all.bat,integrity,run\_flow.py,trainer,tool (C++),gate}{118 full run: stages of its flow and its guards (red). Stages from its run\_flow.py; guards from the playground rules.\label{fig:o118-seq}}
+  \nospmsg{1}{2}{static check first}
+  \nospguard{2}{no fake data, launcher, gate spec}{BROKEN: ERROR verdict}
+  \nospmsg{1}{3}{full run (measured)}
+  \nospguard{3}{pins: inputs match their hashes}{stop}
+  \nospmsg{3}{4}{train: bagged logistic network per seed, tau on calibration paths}
+  \nospmsg{3}{5}{tool at its pin, \texttt{-{}-self-check}}
+  \nospguard{3}{self-check}{ERROR}
+  \nospguard{3}{hardware preflight: RTX 3080, quiet}{INCOMPLETE}
+  \nospmsg{3}{5}{timing: 8 held-out paths, every arm, 150 timed rounds}
+  \nospreply{5}{3}{rows (header checked)}
+  \nospguard{3}{pooled A/A control holds}{BLOCKED: failed at T100k}
+  \nospmsg{3}{6}{per tier: time ratio with its joint CI}
+  \nospnote{3}{BLOCKED, no verdict (item 48)}
+\end{nospseq}
+
 \subsection*{Results against the baselines}
 \Cref{tab:o118-5} lists the arms and their results.
 \begin{table}[H]\centering\small\raggedright
@@ -78,8 +125,18 @@ Quality, SAH against baseline & 9 merged meshes & none & none & 0.98-1.03 \\
 \end{tabularx}
 \end{table}
 
+\Cref{fig:o118-c1} charts the reported ratios.
+\begin{nospchart}[nosp ratio, height=6cm]{learned / fixed rule, CPU time (below 1 is faster)}{T100k learned,T250k learned,T500k learned,A/A T100k,A/A T250k,A/A T500k}{118 learned decision against the fixed rule (dashed line), reported only. Red: slower than the fixed rule; cyan: the pooled A/A control, which failed at T100k.\label{fig:o118-c1}}
+  \nospratio{T100k learned}{2.25}{nospFail}
+  \nospratio{T250k learned}{2.08}{nospFail}
+  \nospratio{T500k learned}{1.84}{nospFail}
+  \nospratio{A/A T100k}{1.0041}{nospCyan}
+  \nospratio{A/A T250k}{1.0024}{nospCyan}
+  \nospratio{A/A T500k}{0.9995}{nospCyan}
+\end{nospchart}
+
 \subsection*{Limits and disclaimer}
-BLOCKED, no verdict: the A/A control still failed at T100k in the re-run with 150 timed rounds (item 48). The reported numbers show the learned rule 84 to 125 \% slower than the fixed rule. Catalog fail class: measurement.
+BLOCKED, no verdict: the A/A control still failed at T100k in the re-run with 150 timed rounds (item 48). The reported numbers show the learned rule slower than the fixed rule (\Cref{fig:o118-c1}). Catalog fail class: measurement.
 
 \subsection*{Cost}
 Re-run with 150 timed rounds: \notrecorded for run time.

@@ -18,6 +18,38 @@ A tree over the groups holds several versions of each part. For each view a netw
 \caption{Schematic: 102\_occlusion\_node\_lod at run time.}\label{fig:o102-1}
 \end{figure}
 
+\Cref{fig:o102-arch} shows which part runs where.
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=9mm and 6mm]
+  \node[nosp/data, text width=3.6cm] (tree) {binary tree over idea \idearef{79}'s group centroids; labels within the 40 dB budget};
+  \node[nosp/model, text width=2.6cm, right=of tree] (net) {level network per mesh (MLP, ONNX)};
+  \node[nosp/data, text width=1.8cm, below=of tree] (cam) {camera position};
+  \node[nosp/cpu, text width=2.4cm, right=of cam] (inf) {ONNX Runtime, one thread: level per node (CPU)};
+  \node[nosp/gpu, text width=2.4cm, right=of inf] (draw) {draw the chosen levels (RTX 3080)};
+  \node[nosp/box, text width=1.5cm, right=of draw] (fr) {frame};
+  \draw[nosp/arrow] (tree) -- (net);
+  \draw[nosp/arrow] (net) -- (inf); \draw[nosp/arrow] (cam) -- (inf);
+  \draw[nosp/arrow] (inf) -- (draw); \draw[nosp/arrow] (draw) -- (fr);
+  \begin{scope}[on background layer]\node[draw=nospCpu, dashed, rounded corners, fit=(cam)(inf), inner sep=6pt, label={[font=\scriptsize, text=nospCpu]north east:CPU}] {};\end{scope}
+  \begin{scope}[on background layer]\node[draw=nospGpu, dashed, rounded corners, fit=(draw)(fr), inner sep=6pt, label={[font=\scriptsize, text=nospGpu]north east:GPU}] {};\end{scope}
+  \begin{scope}[on background layer]\node[draw=nospModel, dashed, rounded corners, fit=(tree)(net), inner sep=6pt, label={[font=\scriptsize, text=nospModel]north east:Python, offline}] {};\end{scope}
+\end{tikzpicture}
+\caption{102 architecture: the level network is trained offline; at run time it runs on the CPU, and the GPU draws the chosen levels.}\label{fig:o102-arch}
+\end{figure}
+
+\nospsidebyside{as designed: a level per node}{%
+  \node[draw, circle, fill=nospData!30, inner sep=2pt] (r) at (0,1.5) {};
+  \foreach \x/\p/\c in {-1.2/a/nospCyan!50,1.2/b/nospYellow!60} {\node[draw, circle, fill=\c, inner sep=2pt] (\p) at (\x,0.3) {}; \draw (r) -- (\p);}
+  \foreach \x/\p/\q/\c in {-1.8/c/a/nospWin!50,-0.6/d/a/nospCyan!50,0.6/e/b/nospYellow!60,1.8/f/b/nospWin!50} {\node[draw, circle, fill=\c, inner sep=2pt] (\p) at (\x,-0.9) {}; \draw (\q) -- (\p);}
+  \node[font=\scriptsize, text width=4.6cm, align=center] at (0,-1.8) {each node could get its own level (colours)};}{%
+  as recorded: the walk stops at the root}{%
+  \node[draw, circle, fill=nospCyan!50, inner sep=2pt] (r) at (0,1.5) {};
+  \foreach \x/\p in {-1.2/a,1.2/b} {\node[draw, nospSkip, dashed, circle, inner sep=2pt] (\p) at (\x,0.3) {}; \draw[nospSkip, dashed] (r) -- (\p);}
+  \foreach \x/\p/\q in {-1.8/c/a,-0.6/d/a,0.6/e/b,1.8/f/b} {\node[draw, nospSkip, dashed, circle, inner sep=2pt] (\p) at (\x,-0.9) {}; \draw[nospSkip, dashed] (\q) -- (\p);}
+  \node[font=\scriptsize, text width=4.6cm, align=center] at (0,-1.8) {1.0 to 1.1 nodes per view: one level per mesh, as the distance rule};}%
+  {A small tree as an example: the design against the recorded outcome (magenta: never reached). Illustration, not a measured view.\label{fig:o102-sbs}}
+\Cref{fig:o102-sbs} compares the design with what was recorded.
+
 \subsection*{Visual}
 No picture of this idea exists in \texttt{doc/repport/diagrams/} or in \texttt{.ignore/benchmark\_results/}, so the sketch below is a schematic.
 \Cref{fig:o102-2} shows how the answer is chosen.
@@ -63,6 +95,25 @@ Gate, as recorded: the learned levels against the fitted distance rule on held-o
 \caption{Schematic: arms, runs, criterion and outcome of the gate of 102\_occlusion\_node\_lod.}\label{fig:o102-4}
 \end{figure}
 
+\subsection*{Guards of a run}
+\Cref{fig:o102-seq} shows the run in order and every point where a guard can stop it.
+\begin{nospseq}{run\_all.bat,integrity,run\_flow.py,ONNX (CPU),tool + GPU,gate}{102 full run: stages of its flow and its guards (red). Stages from its run\_flow.py; guards from the playground rules.\label{fig:o102-seq}}
+  \nospmsg{1}{2}{static check first}
+  \nospguard{2}{no fake data, launcher, gate spec}{BROKEN: ERROR verdict}
+  \nospmsg{1}{3}{full run (measured)}
+  \nospguard{3}{pins: inputs match their hashes}{stop}
+  \nospmsg{3}{4}{train: level network per mesh x seed (ONNX)}
+  \nospmsg{3}{4}{levels: timed ONNX inference, cover walk}
+  \nospmsg{3}{5}{tool at its pin, \texttt{-{}-self-check}}
+  \nospguard{3}{self-check}{ERROR}
+  \nospguard{3}{hardware preflight: RTX 3080, quiet}{INCOMPLETE}
+  \nospmsg{3}{5}{draw: \texttt{-{}-draws 512}, distance and learned arms}
+  \nospreply{5}{3}{rows, PSNR per view}
+  \nospguard{3}{40 dB floor; pooled A/A control within its band}{INCOMPLETE}
+  \nospmsg{3}{6}{per tier: median and CI upper of learned / distance rule}
+  \nospnote{3}{FAIL 0 of 3 tiers (run 5 VALID; runs 1 to 4 INVALID hardware)}
+\end{nospseq}
+
 \subsection*{Results against the baselines}
 \Cref{tab:o102-5} lists the arms and their results.
 \begin{table}[H]\centering\small\raggedright
@@ -77,6 +128,15 @@ Pooled A/A control, run 5 & 9 merged meshes & none & none & 0.9995-1.0001 \\
 \bottomrule
 \end{tabularx}
 \end{table}
+
+\Cref{fig:o102-c1} charts the recorded ratios.
+\begin{nospchart}[nosp ratio, height=5.5cm]{learned / distance rule, GPU draw time (below 1 is faster)}{T100k learned,T250k learned,T500k learned,A/A run 1,A/A run 5}{102 learned levels against the distance rule (dashed line). Cyan: ties at 1.0000; green: T250k, whose CI upper is still 1.0000; purple: the two pooled A/A control ranges.\label{fig:o102-c1}}
+  \nospratio{T100k learned}{1.0000}{nospCyan}
+  \nospratio{T250k learned}{0.9857}{nospWin}
+  \nospratio{T500k learned}{1.0000}{nospCyan}
+  \nosprange{A/A run 1}{1.0000}{1.0004}{nospPurple}
+  \nosprange{A/A run 5}{0.9995}{1.0001}{nospPurple}
+\end{nospchart}
 
 \subsection*{Limits and disclaimer}
 FAIL, failed as a structural tie. The node walk stopped at the root (1.0 to 1.1 nodes per view), so one level per mesh was drawn, the same draw as the distance rule on 87-100 \% of views (gate note). Five runs gave the same tie. Idea \idearef{145} was built to decide below the root, after a check of label variation (item 67). Audit of 2026-11-17: cause training\_data, labels are whole-mesh by construction (gate note). The catalog fail class is model. Runs 1 to 4 had INVALID hardware records (foreign load); run 5 is VALID (item 25).

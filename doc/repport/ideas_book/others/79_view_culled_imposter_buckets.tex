@@ -1,7 +1,7 @@
 \ideaheader{\detokenize{79_view_culled_imposter_buckets}}{Idea 79: View-culled imposter buckets}{\verdictRest\ (full run INCOMPLETE; closed 2026-11-18 as superseded by idea 89)}{culling}{mix}{CPU}{speed}{Far from a mesh, the camera sees about one side, so a prebuilt tree leaves out the hidden side, chosen by a small network.}
 
 \subsection*{Mechanism}
-A camera ball is a set of camera positions. For each ball the idea prebuilds a tree that leaves out triangle groups no camera in that ball can see. While the camera stays in its ball, the same tree is used; when it leaves, the tree of the new ball is swapped in. An exact back-face test removes what it can prove hidden, and a network proposes more groups to remove.
+A camera ball is a set of camera positions. For each ball the idea prebuilds a tree that leaves out triangle groups no camera in that ball can see. The tree of the ball that holds the camera is used (\Cref{fig:o79-state}). An exact back-face test removes what it can prove hidden, and a network proposes more groups to remove.
 \Cref{fig:o79-1} shows the idea at run time.
 \begin{figure}[H]\centering
 \begin{tikzpicture}[node distance=6mm and 9mm]
@@ -14,6 +14,53 @@ A camera ball is a set of camera positions. For each ball the idea prebuilds a t
 \caption{Schematic: the run-time path of idea \idearef{79} (planned, not measured in the full run).}\label{fig:o79-1}
 \end{figure}
 
+\subsection*{Architecture}
+\Cref{fig:o79-arch} shows what is built once and what runs per frame.
+\begin{figure}[H]\centering
+\begin{tikzpicture}
+  \node[nosp/cpu, text width=2.4cm] (ex) at (0,3.2) {exact back-face test (removes what it proves hidden)};
+  \node[nosp/model, text width=2.4cm] (nn) at (4.1,3.2) {network, 3 blocks of 128 (never trained): more groups to remove};
+  \node[nosp/data, text width=2.4cm] (trees) at (8.2,3.2) {one tree per ball, hidden groups left out};
+  \node[nosp/data, text width=2.4cm] (cam) at (0,0) {camera position};
+  \node[nosp/cpu, text width=2.4cm] (ball) at (4.1,0) {which ball holds the camera};
+  \node[nosp/cpu, text width=2.4cm] (swap) at (8.2,0) {tree of that ball, swapped when the camera leaves};
+  \node[nosp/gpu, text width=2.4cm] (ray) at (12.3,0) {trace rays};
+  \draw[nosp/arrow] (ex) -- node[above, font=\scriptsize, fill=white, inner sep=1pt] {hidden groups} (nn);
+  \draw[nosp/arrow] (nn) -- node[above, font=\scriptsize, fill=white, inner sep=1pt] {more groups} (trees);
+  \draw[nosp/arrow] (trees) -- node[right, font=\scriptsize, fill=white, inner sep=1pt] {trees} (swap);
+  \draw[nosp/arrow] (cam) -- (ball);
+  \draw[nosp/arrow] (ball) -- node[above, font=\scriptsize, fill=white, inner sep=1pt] {ball} (swap);
+  \draw[nosp/arrow] (swap) -- node[above, font=\scriptsize, fill=white, inner sep=1pt] {tree} (ray);
+  \begin{scope}[on background layer]
+    \node[draw=nospModel, dashed, rounded corners, fit=(ex)(nn)(trees), inner sep=6pt, label={[font=\scriptsize, text=nospModel]above:built once, per camera ball}] {};
+    \node[draw=nospCpu, dashed, rounded corners, fit=(ball)(swap), inner sep=6pt, label={[font=\scriptsize, text=nospCpu]below:CPU, per frame}] {};
+    \node[draw=nospGpu, dashed, rounded corners, fit=(ray), inner sep=6pt, label={[font=\scriptsize, text=nospGpu]below:GPU}] {};
+  \end{scope}
+\end{tikzpicture}
+\caption{79 architecture (planned, not measured in the full run): the trees are built once per camera ball; at run time the CPU finds the ball of the camera and swaps its tree in when the ball changes.}\label{fig:o79-arch}
+\end{figure}
+\Cref{fig:o79-state} shows what happens to the tree as the camera moves.
+\begin{figure}[H]\centering
+\begin{tikzpicture}
+  \node[nosp/state start, text width=3.6cm] (in) {in a ball: the tree of the ball is used};
+  \node[nosp/state, right=3.6cm of in, text width=3.6cm] (sw) {camera has left the ball};
+  \draw[nosp/trans] (in) to[loop above] node {camera stays inside: same tree} (in);
+  \draw[nosp/trans] (in) to[bend left=25] node {camera leaves the ball} (sw);
+  \draw[nosp/trans] (sw) to[bend left=25] node {tree of the new ball swapped in} (in);
+\end{tikzpicture}
+\caption{States of the run-time tree: the same tree is used while the camera stays in its ball; when it leaves, the tree of the new ball is swapped in.\label{fig:o79-state}}
+\end{figure}
+
+\Cref{fig:o79-sbs} compares the whole mesh with the tree of one ball.
+\nospsidebyside{whole mesh: all groups}{%
+  \foreach \i in {0,...,5} \fill[nospData!55] (-2.4+\i*0.8,-1.0) rectangle ++(0.7,2.0);
+  \node[font=\scriptsize, text width=4.6cm, align=center] at (0,-1.6) {every group is in the tree};}{%
+  tree of one ball}{%
+  \foreach \i in {0,...,5} {\pgfmathtruncatemacro{\k}{\i>2?1:0}
+    \ifnum\k=1 \draw[nospSkip, dashed, thick] (-2.4+\i*0.8,-1.0) rectangle ++(0.7,2.0);
+    \else \fill[nospData!55] (-2.4+\i*0.8,-1.0) rectangle ++(0.7,2.0); \fi}
+  \node[font=\scriptsize, text width=4.6cm, align=center] at (0,-1.6) {groups no camera in the ball can see (magenta) are left out};}%
+  {The groups of one mesh, as an example: the whole mesh against the tree of one camera ball. Illustration, not a measured view.\label{fig:o79-sbs}}
 \subsection*{Visual}
 No picture of this idea exists in \texttt{doc/repport/diagrams/}. The schematic above is the only figure.
 
@@ -33,6 +80,21 @@ A network with 3 blocks of 128 hidden units, 3000 training steps, batch 4096, le
 \caption{Idea 79: the full run stopped at the mesh count.}\label{fig:o79-2}
 \end{figure}
 Gate, abridged from \texttt{verdict.json}: for every gated mesh, at least 5 gated meshes, the worst of 3 seeds: the network arm's pooled cost on far shells 2, 4 and 8 is below the default SAH~\citep{goldsmith1987automatic,macdonald1990heuristics} tree (CI upper end below 1), below plain bvh-index, below the better fixed plane and below exact back-face culling, and at most 10 \% of hit rays land on a removed triangle.
+
+\subsection*{Guards of a run}
+\Cref{fig:o79-seq} shows a full run in order, and every point where a guard can stop it before the gate is read.
+\begin{nospseq}{run\_all.bat,integrity,run\_flow.py,tool (C++),gate}{79 full run: it stopped at its \texttt{prepare} stage. Stages from its run\_flow.py; guards from the playground rules.\label{fig:o79-seq}}
+  \nospmsg{1}{2}{static check first}
+  \nospguard{2}{no fake data, launcher, gate spec}{BROKEN: ERROR verdict}
+  \nospmsg{1}{3}{full run (measured)}
+  \nospguard{3}{pins: ideas \idearef{73}, \idearef{75} and \idearef{78}}{stop}
+  \nospmsg{3}{4}{tool exists, \texttt{-{}-self-check}}
+  \nospguard{4}{self-check}{ERROR}
+  \nospguard{3}{preflight: foreign load 24.9 \% (limit 8 \%)}{recorded, run went on}
+  \nospmsg{3}{4}{prepare: closed share per mesh}
+  \nospguard{3}{3 gated meshes of 9 (floor 5)}{INCOMPLETE}
+  \nospnote{3}{INCOMPLETE, exit 3: stopped at prepare (2026-11-11)}
+\end{nospseq}
 
 \subsection*{Results against the baselines}
 \Cref{tab:o79-3} lists the arms and their results.

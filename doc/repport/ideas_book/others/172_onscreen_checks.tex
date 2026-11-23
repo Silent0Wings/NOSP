@@ -2,18 +2,24 @@
 
 \subsection*{Mechanism}
 The check copies the winners code into a new folder. It compares the parts that appear on screen, from each arm real draw call, with the arm list and with an exact reference. It times nothing and gates nothing. The winners were read, not run, and not changed.
-\Cref{fig:o172-1} shows the run-time path.
+\Cref{fig:o172-1} shows what runs where, and what passes between the parts.
 \begin{figure}[H]\centering
-\begin{tikzpicture}[node distance=4mm and 5mm]
-  \node[nosp/data, text width=2.9cm] (m0) {copy of the winner or harness code};
-  \node[nosp/gpu, text width=2.9cm, right=of m0] (m1) {draw calls, frame by frame};
-  \node[nosp/cpu, text width=2.9cm, right=of m1] (m2) {parts on screen compared with the list and the exact reference};
-  \node[nosp/cpu, text width=2.9cm, right=of m2] (m3) {report per frame};
-  \draw[nosp/arrow] (m0) -- (m1);
-  \draw[nosp/arrow] (m1) -- (m2);
-  \draw[nosp/arrow] (m2) -- (m3);
+\begin{tikzpicture}[node distance=7mm and 11mm]
+  \node[nosp/data, text width=2.4cm] (cp) {copy of the winner or harness code};
+  \node[nosp/gpu, text width=2.4cm, right=of cp] (dr) {draw calls, frame by frame};
+  \node[nosp/cpu, text width=2.4cm, right=of dr] (cmp) {parts on screen against the list and the exact reference};
+  \node[nosp/box, text width=2.4cm, right=of cmp] (rep) {report per frame};
+  \node[nosp/data, text width=2.4cm, above=10mm of cp] (src) {winners 149, 160, 165 and the scene harness (read, not run, not changed)};
+  \draw[nosp/arrow] (cp) -- (dr);
+  \draw[nosp/arrow] (dr) -- (cmp);
+  \draw[nosp/arrow] (cmp) -- (rep);
+  \draw[nosp/arrow] (src) -- node[right, font=\scriptsize] {copied} (cp);
+  \begin{scope}[on background layer]
+    \node[draw=nospGpu, dashed, rounded corners, fit=(dr), inner sep=6pt, label={[font=\scriptsize, text=nospGpu]south west:GPU}] {};
+    \node[draw=nospCpu, dashed, rounded corners, fit=(cmp), inner sep=6pt, label={[font=\scriptsize, text=nospCpu]north east:CPU}] {};
+  \end{scope}
 \end{tikzpicture}
-\caption{\texttt{172\_onscreen\_checks} at run time (steps, not a measured timeline).}\label{fig:o172-1}
+\caption{172 architecture: a check, not a method. The copied code draws; the parts that really reach the screen are compared with each arm's list and an exact reference.}\label{fig:o172-1}
 \end{figure}
 
 \subsection*{Visual}
@@ -48,6 +54,20 @@ No model is trained.
 \end{figure}
 Gate as declared (item 184): check only, no gate, nothing timed.
 
+\subsection*{Guards of a run}
+\Cref{fig:o172-seq} shows a full run in order, and every point where a guard can stop it before the gate is read.
+\begin{nospseq}{by hand,script,tool (C++),GPU,report}{172 full run: the stages of its flow and the guards that can stop it (red). Stages from its run\_flow.py; guards from the playground rules.\label{fig:o172-seq}}
+  \nospmsg{1}{2}{nine on-screen checks, 3 meshes x 3 arms}
+  \nospmsg{2}{3}{per arm: 128 frames}
+  \nospmsg{3}{4}{draw calls, frame by frame}
+  \nospreply{4}{3}{}
+  \nospmsg{3}{5}{compare with the list and the exact reference}
+  \nospguard{3}{a shifted list must be caught}{128 of 128 frames}
+  \nospmsg{1}{3}{harness check: one scene, one path, 128 frames}
+  \nospguard{3}{timed modes are not valid}{never quoted}
+  \nospnote{3}{0 of 1152 frames differ; check only, no gate}
+\end{nospseq}
+
 \subsection*{Results against the baselines}
 \Cref{tab:o172-4} lists the results against the baselines.
 \begin{table}[H]\centering\small
@@ -62,6 +82,11 @@ Harness baselines & 10 objects & none & none & 0 objects drawn with a wrong mesh
 \bottomrule
 \end{tabularx}
 \end{table}
+\Cref{fig:o172-c1} charts the numbers of the table.
+\begin{nospchart}[nosp base=3.0cm, xmin=-0.3, xmax=1.5, xtick={0,0.5,1}]{\% (reported only)}{Wrongly hidden parts,Wrongly hidden pixels}{Idea 172, the winners: the share of parts and of pixels wrongly hidden (ranges over the 3 meshes, reported only).\label{fig:o172-c1}}
+  \nosprange{Wrongly hidden parts}{0.5}{1.2}{nospYellow}
+  \nosprange{Wrongly hidden pixels}{0.01}{0.04}{nospYellow}
+\end{nospchart}
 
 \subsection*{Limits and disclaimer}
 \begin{itemize}[nosep]

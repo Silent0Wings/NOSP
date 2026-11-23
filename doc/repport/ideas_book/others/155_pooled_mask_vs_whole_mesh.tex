@@ -2,32 +2,45 @@
 
 \subsection*{Mechanism}
 The region masks are built ahead of time. At run time the camera region picks one stored mask, and only its parts are drawn. The network work of the build runs on the GPU.
-\Cref{fig:o155-1} shows the run-time path.
+\Cref{fig:o155-1} shows what runs where, and what passes between the parts.
 \begin{figure}[H]\centering
-\begin{tikzpicture}[node distance=4mm and 5mm]
-  \node[nosp/data, text width=2.9cm] (m0) {camera pose};
-  \node[nosp/cpu, text width=2.9cm, right=of m0] (m1) {camera region};
-  \node[nosp/cpu, text width=2.9cm, right=of m1] (m2) {stored pooled mask};
-  \node[nosp/gpu, text width=2.9cm, right=of m2] (m3) {draw the mask parts};
-  \draw[nosp/arrow] (m0) -- (m1);
-  \draw[nosp/arrow] (m1) -- (m2);
-  \draw[nosp/arrow] (m2) -- (m3);
+\begin{tikzpicture}[node distance=7mm and 11mm]
+  \node[nosp/data, text width=2.4cm] (pose) {camera pose};
+  \node[nosp/cpu, text width=2.4cm, right=of pose] (rg) {camera region};
+  \node[nosp/cpu, text width=2.4cm, right=of rg] (mk) {stored pooled mask for the region};
+  \node[nosp/gpu, text width=2.4cm, right=of mk] (dr) {draw the mask parts};
+  \node[nosp/model, text width=2.4cm, above=10mm of mk] (pool) {region masks per seed: idea \idearef{100} network on the GPU};
+  \draw[nosp/arrow] (pose) -- node[above, font=\scriptsize] {pose} (rg);
+  \draw[nosp/arrow] (rg) -- node[above, font=\scriptsize] {region} (mk);
+  \draw[nosp/arrow] (mk) -- node[above, font=\scriptsize] {mask} (dr);
+  \draw[nosp/arrow] (pool) -- node[right, font=\scriptsize] {built once} (mk);
+  \begin{scope}[on background layer]
+    \node[draw=nospGpu, dashed, rounded corners, fit=(pool), inner sep=6pt, label={[font=\scriptsize, text=nospGpu]north east:GPU, build only}] {};
+    \node[draw=nospCpu, dashed, rounded corners, fit=(rg)(mk), inner sep=6pt, label={[font=\scriptsize, text=nospCpu]north east:CPU}] {};
+    \node[draw=nospGpu, dashed, rounded corners, fit=(dr), inner sep=6pt, label={[font=\scriptsize, text=nospGpu]north east:GPU, per frame}] {};
+  \end{scope}
 \end{tikzpicture}
-\caption{\texttt{155\_pooled\_mask\_vs\_whole\_mesh} at run time (steps, not a measured timeline).}\label{fig:o155-1}
+\caption{155 architecture: the region masks are built ahead of time on the GPU; at run time the camera region picks one stored mask and only its parts are drawn.}\label{fig:o155-1}
 \end{figure}
 
 \subsection*{Visual}
-\Cref{fig:o155-2} shows the picture from the repository.
-\begin{figure}[H]\centering
-\begin{tikzpicture}[node distance=4mm and 5mm]
-  \node[nosp/data, text width=2.9cm] (s0) {camera pose};
-  \node[nosp/cpu, text width=2.9cm, right=of s0] (s1) {cell in a table};
-  \node[nosp/gpu, text width=2.9cm, right=of s1] (s2) {stored value used};
-  \draw[nosp/arrow] (s0) -- (s1);
-  \draw[nosp/arrow] (s1) -- (s2);
-\end{tikzpicture}
-\caption{Schematic: how \texttt{155\_pooled\_mask\_vs\_whole\_mesh} picks its answer. No picture of this idea exists in the repository.}\label{fig:o155-2}
-\end{figure}
+\Cref{fig:o155-2} compares what the whole mesh and the pooled mask send to the GPU.
+\nospsidebyside{whole mesh}{%
+\fill[nospData!55] (-2.4,-1.2) rectangle ++(0.7,2.4);
+\fill[nospData!55] (-1.6,-1.2) rectangle ++(0.7,2.4);
+\fill[nospData!55] (-0.8,-1.2) rectangle ++(0.7,2.4);
+\fill[nospData!55] (0.0,-1.2) rectangle ++(0.7,2.4);
+\fill[nospData!55] (0.8,-1.2) rectangle ++(0.7,2.4);
+\fill[nospData!55] (1.6,-1.2) rectangle ++(0.7,2.4);
+\node[font=\scriptsize, text width=4.6cm, align=center] at (0,-1.8) {every part is sent; the GPU culls back faces};}{pooled mask}{%
+\fill[nospData!55] (-2.4,-1.2) rectangle ++(0.7,2.4);
+\draw[nospSkip, dashed, thick] (-1.6,-1.2) rectangle ++(0.7,2.4);
+\fill[nospData!55] (-0.8,-1.2) rectangle ++(0.7,2.4);
+\fill[nospData!55] (0.0,-1.2) rectangle ++(0.7,2.4);
+\draw[nospSkip, dashed, thick] (0.8,-1.2) rectangle ++(0.7,2.4);
+\fill[nospData!55] (1.6,-1.2) rectangle ++(0.7,2.4);
+\node[font=\scriptsize, text width=4.6cm, align=center] at (0,-1.8) {only the stored mask's parts are sent; the rest (magenta) are skipped};}%
+  {The parts of one mesh, as an example: what each arm sends to the GPU. Illustration, not a measured view.\label{fig:o155-2}}
 
 \subsection*{Model}
 No model runs at run time. The masks come from the build of idea \idearef{122} (its network work on the GPU).
@@ -48,6 +61,31 @@ No model runs at run time. The masks come from the build of idea \idearef{122} (
 \end{figure}
 Gate as declared (my decision, item 138): below the whole mesh at every size, worst of 3 seeds, CI upper below 1; with the fixed mask and the GPU cull also required by the full run.
 
+\subsection*{Guards of a run}
+\Cref{fig:o155-seq} shows a full run in order, and every point where a guard can stop it before the gate is read.
+\begin{nospseq}{run\_all.bat,integrity,run\_flow.py,tool (C++),GPU,gate}{155 full run: the stages of its flow and the guards that can stop it (red). Stages from its run\_flow.py; guards from the playground rules.\label{fig:o155-seq}}
+  \nospmsg{1}{2}{static check first}
+  \nospguard{2}{no fake data, launcher, gate spec}{BROKEN: ERROR verdict}
+  \nospmsg{1}{3}{full run (measured)}
+  \nospguard{3}{pins; idea \idearef{96}, \idearef{95}, \idearef{136} outputs}{stop}
+  \nospmsg{3}{4}{build, \texttt{-{}-self-check}, \texttt{-{}-gl-check}}
+  \nospguard{4}{self-check, gl-check}{ERROR}
+  \nospguard{3}{a completed quick run exists}{else a full run stops}
+  \nospmsg{3}{5}{pool: idea \idearef{100} network on the GPU}
+  \nospguard{3}{GPU network equals the CPU session}{stop}
+  \nospmsg{3}{4}{fixed mask: idea \idearef{125} rebuilt}
+  \nospguard{3}{byte-equal to 125's recorded mask (full run)}{stop}
+  \nospnote{3}{holes: reported only}
+  \nospguard{3}{hardware preflight: RTX 3080, quiet}{INCOMPLETE}
+  \nospmsg{3}{4}{timing: whole mesh twice, pooled arm, fixed mask, GPU cull}
+  \nospmsg{4}{5}{draw}
+  \nospreply{5}{4}{GPU timing}
+  \nospreply{4}{3}{rows}
+  \nospguard{3}{A/A: full\_b / full}{INCOMPLETE}
+  \nospmsg{3}{6}{per tier: worst-seed ratio and joint CI}
+  \nospnote{4}{FAIL 0 of 3 tiers (item 160)}
+\end{nospseq}
+
 \subsection*{Results against the baselines}
 \Cref{tab:o155-4} lists the results against the baselines.
 \begin{table}[H]\centering\small
@@ -62,10 +100,25 @@ Pooled mask vs GPU cull & 9 meshes & build only & none & 0.4178 (T100k), 0.5866 
 \bottomrule
 \end{tabularx}
 \end{table}
+\Cref{fig:o155-c1} charts the numbers of the table.
+\begin{nospchart}[nosp ratio, xmin=0.3, xmax=1.1, xtick={0.4,0.6,0.8}, nodes near coords style={/pgf/number format/precision=5}, height=5.2cm]{time ratio (left of 1 is faster)}{vs whole mesh T100k,vs whole mesh T250k,vs whole mesh T500k,vs GPU cull T100k,vs GPU cull T250k,vs GPU cull T500k}{Idea 155, pooled mask. Green: against the whole mesh (gated). Yellow: against the GPU cull, reported.\label{fig:o155-c1}}
+  \nospratio{vs whole mesh T100k}{0.8506}{nospWin}
+  \nospratio{vs whole mesh T250k}{0.8612}{nospWin}
+  \nospratio{vs whole mesh T500k}{0.7362}{nospWin}
+  \nospratio{vs GPU cull T100k}{0.4178}{nospYellow}
+  \nospratio{vs GPU cull T250k}{0.5866}{nospYellow}
+  \nospratio{vs GPU cull T500k}{0.713}{nospYellow}
+\end{nospchart}
+\Cref{fig:o155-c2} charts the numbers of the table.
+\begin{nospchart}[nosp ratio, xmin=0.5, xmax=10, xtick={2,4,6,8}, nodes near coords style={/pgf/number format/precision=5}, height=3.4cm]{time ratio to winner \idearef{125}'s fixed mask (right of 1 is slower)}{vs fixed mask T100k,vs fixed mask T250k,vs fixed mask T500k}{Idea 155 against winner \idearef{125}'s fixed mask: slower on every tier (red), which fails the gate.\label{fig:o155-c2}}
+  \nospratio{vs fixed mask T100k}{3.33}{nospFail}
+  \nospratio{vs fixed mask T250k}{8.64}{nospFail}
+  \nospratio{vs fixed mask T500k}{4.29}{nospFail}
+\end{nospchart}
 
 \subsection*{Limits and disclaimer}
 \begin{itemize}[nosep]
-  \item FAIL 0/3. The mask is 14 \% to 26 \% faster than the whole mesh over all nine meshes, but 3 to 9 times slower than winner \idearef{125} fixed mask (item 160).
+  \item FAIL 0/3. The mask beats the whole mesh but is far slower than winner \idearef{125} fixed mask (charts above; item 160).
   \item I then said "let it finish, record as is" and the idea was put at rest (items 158 and 160).
   \item A quick run on one mesh had shown 51 \% against the whole mesh. That number was not the nine-mesh result.
 \end{itemize}

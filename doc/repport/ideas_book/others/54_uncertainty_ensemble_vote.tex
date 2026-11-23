@@ -1,20 +1,37 @@
 \ideaheader{\detokenize{54_uncertainty_ensemble_vote}}{Idea 54: Uncertainty ensemble vote}{\verdictFail}{predictors}{mix}{CPU}{speed}{Small node-level ensembles vote on each split; disagreement calls an exact sweep.}
 
 \subsection*{Mechanism}
-Several small copies of idea \idearef{09}'s recursive model vote at each node: the majority axis, and the mean offset of the agreeing members. Where members disagree, the split comes from an exact candidate sweep over the node's triangles.
-\Cref{fig:o54-1} shows the run-time path.
+Small copies of idea \idearef{09}'s recursive model vote at each node (majority axis, mean offset of the agreeing members); where they disagree, an exact candidate sweep decides.
+\Cref{fig:o54-1} shows which part runs where and what passes between them, and \Cref{fig:o54-sbs} the two cases.
 \begin{figure}[H]\centering
-\begin{tikzpicture}[node distance=4mm and 5mm]
-  \node[nosp/data, text width=2.7cm] (n0) {node triangles};
-  \node[nosp/model, text width=2.7cm, right=of n0] (n1) {members vote (axis, offset)};
-  \node[nosp/gate, text width=2.7cm, right=of n1] (n2) {members agree?};
-  \node[nosp/cpu, text width=2.7cm, right=of n2] (n3) {exact sweep where they disagree};
-  \draw[nosp/arrow] (n0) -- (n1);
-  \draw[nosp/arrow] (n1) -- (n2);
-  \draw[nosp/arrow] (n2) -- (n3);
+\begin{tikzpicture}[node distance=6mm and 9mm]
+  \node[nosp/data, text width=1.9cm] (tri) {node triangles};
+  \node[nosp/model, text width=2.4cm, right=of tri] (vote) {members vote: axis and offset (ONNX)};
+  \node[nosp/gate, right=of vote, text width=1.6cm] (ag) {members agree?};
+  \node[nosp/cpu, text width=2.6cm, above right=1mm and 10mm of ag] (maj) {majority axis, mean offset of the agreeing};
+  \node[nosp/cpu, text width=2.6cm, below right=1mm and 10mm of ag] (sw) {exact candidate sweep over the triangles};
+  \node[nosp/box, text width=1.2cm, right=9mm of maj, yshift=-10.5mm] (sp) {split};
+  \node[nosp/model, text width=4.4cm, above=of vote] (ens) {3 ensembles of 3 small members (idea \idearef{09}'s recipe) and the disagreement threshold: built once};
+  \draw[nosp/arrow] (tri) -- (vote); \draw[nosp/arrow] (vote) -- node[above, font=\scriptsize] {votes} (ag);
+  \draw[nosp/arrow] (ag) -- node[above, font=\scriptsize, sloped] {yes} (maj); \draw[nosp/arrow] (ag) -- node[below, font=\scriptsize, sloped] {no} (sw);
+  \draw[nosp/arrow] (maj.east) -| (sp.north); \draw[nosp/arrow] (sw.east) -| (sp.south); \draw[nosp/arrow] (ens) -- (vote);
+  \begin{scope}[on background layer]
+    \node[draw=nospCpu, dashed, rounded corners, fit=(vote)(ag)(maj)(sw)(ens), inner sep=6pt, label={[font=\scriptsize, text=nospCpu]south west:CPU, at each node}] {};
+  \end{scope}
 \end{tikzpicture}
-\caption{Mechanism of \texttt{54\_uncertainty\_ensemble\_vote} at run time (schematic).}\label{fig:o54-1}
+\caption{54 architecture: the ensembles are built once and run on the CPU at every node; only a disagreement calls the exact sweep.}\label{fig:o54-1}
 \end{figure}
+\nospsidebyside{members agree}{%
+  \foreach \x in {-1,0,1} {\draw[-{Stealth}, thick, nospWin] (\x,0.9) -- (\x,0.2);}
+  \node[font=\scriptsize, text width=4.6cm, align=center] at (0,-0.5) {same axis};
+  \node[font=\scriptsize, text width=4.6cm, align=center] at (0,-1.2) {majority axis, mean offset};}{%
+  members disagree}{%
+  \draw[-{Stealth}, thick, nospWin] (-1,0.9) -- (-1,0.2);
+  \draw[-{Stealth}, thick, nospFail] (0,0.9) -- (0.5,0.2);
+  \draw[-{Stealth}, thick, nospData] (1,0.9) -- (1.7,0.3);
+  \node[font=\scriptsize, text width=4.6cm, align=center] at (0,-0.5) {axes differ};
+  \node[font=\scriptsize, text width=4.6cm, align=center] at (0,-1.2) {exact sweep for this node};}%
+  {Three members at one node, as an example. Illustration, not a measured view.\label{fig:o54-sbs}}
 
 \subsection*{Visual}
 \Cref{fig:o54-2} shows the repository picture.
@@ -57,6 +74,21 @@ Small copies of idea \idearef{09}'s recursive model, nine member seeds and three
 \end{figure}
 For every ensemble: vote plus sweep, divided by the mean member cost on held-out views, is at most 0.99; vote plus sweep divided by the depth-2 heuristic is below 1.0; and the exact-sweep rate is at most 0.2 of nodes.
 
+\subsection*{Guards of a run}
+\Cref{fig:o54-seq} shows a full run in order, and every point where a guard can stop it before the gate is read.
+\begin{nospseq}{run\_all.bat,integrity,run\_flow.py,trainer (Python),gate}{54 full run: the stages of its flow and the guards that can stop it (red). Stages from its run\_flow.py; guards from the playground rules.\label{fig:o54-seq}}
+  \nospmsg{1}{2}{static check first}
+  \nospguard{2}{no fake data, launcher, gate spec}{BROKEN: ERROR verdict}
+  \nospmsg{1}{3}{full run: dataset, labels}
+  \nospmsg{3}{4}{train 3 disjoint ensembles of 3 per seed}
+  \nospguard{4}{no CPU training: network stage on the GPU}{BLOCKED}
+  \nospreply{4}{3}{members (ONNX)}
+  \nospnote{3}{calibrate, rollouts, score arms}
+  \nospguard{3}{parity: trees match an all-triangles loop}{stop}
+  \nospmsg{3}{5}{ratios per ensemble}
+  \nospnote{5}{FAIL: 0 of 3}
+\end{nospseq}
+
 \subsection*{Results against the baselines}
 \Cref{tab:o54-5} lists the results against the baselines.
 \begin{table}[H]\centering\small
@@ -68,6 +100,15 @@ Vote plus sweep, E1 / E2 / E3 & held-out, 40 views & 9 members & ONNX, CPU & 0.9
 Vote plus sweep against heuristic & held-out, 40 views & 9 members & ONNX, CPU & 0.987, 0.988 and 0.994 (need below 1.0): passes \\
 \bottomrule\end{tabularx}
 \end{table}
+\Cref{fig:o54-c} charts the recorded ratios.
+\begin{nospchart}[nosp ratio, height=5.4cm]{vote plus sweep cost / reference cost (members need 0.99 or less, the heuristic below 1)}{E1 / members,E2 / members,E3 / members,E1 / heuristic,E2 / heuristic,E3 / heuristic}{54: vote plus sweep against the mean member (red, fails the 0.99 bar) and against the depth-2 heuristic (green, passes), 40 held-out views.\label{fig:o54-c}}
+  \nospratio{E1 / members}{0.9929}{nospFail}
+  \nospratio{E2 / members}{0.9908}{nospFail}
+  \nospratio{E3 / members}{0.9969}{nospFail}
+  \nospratio{E1 / heuristic}{0.987}{nospWin}
+  \nospratio{E2 / heuristic}{0.988}{nospWin}
+  \nospratio{E3 / heuristic}{0.994}{nospWin}
+\end{nospchart}
 
 \subsection*{Limits and disclaimer}
 The ensembles miss the 0.99 member bar, and E2 by only 0.0008. The heuristic ratio and the sweep rate pass. Inference is over budget: the plan records idea \idearef{09}'s p99 at 1080 us, and three members multiply it unless batched (README). The fail class is not recorded.

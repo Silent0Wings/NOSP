@@ -48,6 +48,29 @@ Each kept object reads its stored row, as in winner \idearef{168} (host work). T
 \caption{174 at run time. The bin test that cost the most on the host is now one GPU pass.}\label{fig:w174-1}
 \end{figure}
 
+\subsection*{Architecture}
+\Cref{fig:w174-arch} shows which part runs where and what passes between them: the host reads the stored rows and uploads one record per object; one GPU pass tests every bin and writes the draw commands.
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=6mm and 8mm]
+  \node[nosp/cpu, text width=2.4cm] (rw) {frustum test, key, stored row per kept object};
+  \node[nosp/cpu, text width=2.2cm, right=of rw] (rec) {record upload (one per object)};
+  \node[nosp/gpu, text width=2.6cm, right=of rec] (ps) {one compute pass: bin test, write draw commands};
+  \node[nosp/gpu, text width=2.2cm, right=of ps] (dr) {one indirect multi-draw per object};
+  \node[nosp/model, text width=3.0cm, above=of rec] (tab) {27 stored tables (winner \idearef{168}'s)};
+  \draw[nosp/arrow] (rw) -- node[above, font=\scriptsize] {rows} (rec);
+  \draw[nosp/arrow] (rec) -- node[above, font=\scriptsize] {records} (ps);
+  \draw[nosp/arrow] (ps) -- node[above, font=\scriptsize] {draws} (dr);
+  \draw[nosp/arrow] (tab) -- (rw.north east);
+  \begin{scope}[on background layer]
+    \node[draw=nospCpu, dashed, rounded corners, fit=(rw)(rec)(tab), inner sep=6pt,
+      label={[font=\scriptsize, text=nospCpu]north west:CPU, every frame (timed)}] {};
+    \node[draw=nospGpu, dashed, rounded corners, fit=(ps)(dr), inner sep=6pt,
+      label={[font=\scriptsize, text=nospGpu]south:GPU: nothing read back}] {};
+  \end{scope}
+\end{tikzpicture}
+\caption{174 architecture: the bin test that cost the most on the host is one GPU pass; the host does no work per bin.}\label{fig:w174-arch}
+\end{figure}
+
 \subsection*{Visual}
 \Cref{fig:w174-2} sketches the idea.
 \begin{figure}[H]\centering
@@ -77,6 +100,24 @@ No model is trained, and no network is used. The pass is a GPU compute shader wi
 \end{tikzpicture}
 \caption{174 gate. Recorded: med\_draw\_all $<$ 1, hi\_draw\_all $<$ 1, med\_obj\_frustum $<$ 1 and hi\_obj\_frustum $<$ 1 at each size (3 of 3). Passing this gate does not make it faster than winner \idearef{168} at every size; that comparison is reported beside the gate.}\label{fig:w174-3}
 \end{figure}
+
+\subsection*{Guards of a run}
+\Cref{fig:w174-seq} shows a full run in order, and every point where a guard can stop it before the gate is read.
+\begin{nospseq}{run\_all.bat,run\_flow.py,tool (C++),GPU,gate}{174 full run: the stages of its flow and the guards that can stop it (red). Stages from its run\_flow.py; guards from the playground rules.\label{fig:w174-seq}}
+  \nospguard{1}{static integrity check first}{BROKEN: ERROR verdict}
+  \nospmsg{1}{2}{full run (measured)}
+  \nospguard{2}{hardware preflight: RTX 3080, quiet}{INCOMPLETE}
+  \nospguard{2}{pins: inputs match their hashes}{stop}
+  \nospmsg{2}{3}{build at its pin, selfchecks, 27 tables, mixed, GPU bin and oracle checks}
+  \nospguard{3}{self-check}{ERROR}
+  \nospmsg{2}{3}{per run: scene mode, every arm, shuffled rounds}
+  \nospmsg{3}{4}{bin pass and draw, GPU timer queries}
+  \nospreply{3}{2}{rows}
+  \nospguard{2}{A/A (frustum twin) within 0.25 \% of 1}{INCOMPLETE}
+  \nospmsg{2}{5}{per size: against frustum culling and draw everything}
+  \nospnote{5}{PASS 3 of 3 (2026-11-20)}
+\end{nospseq}
+
 
 \subsection*{Results against the baselines}
 Gate result: PASS 3 of 3 (full run, 2026-11-20, hardware record VALID). The control holds at every size (item 203). Against each baseline:

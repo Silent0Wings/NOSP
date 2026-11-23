@@ -2,18 +2,21 @@
 
 \subsection*{Mechanism}
 Builds the per-view structure selector: a camera pose goes in and the cheapest structure comes out. Two versions are trained, one on classification accuracy and one on regret (the extra cost against the view's best structure), so near-ties stop counting as errors.
-\Cref{fig:o46-1} shows the run-time path.
+
+\subsection*{Architecture}
+\Cref{fig:o46-arch} shows which part runs where: the network is trained once offline; the CPU runs one ONNX call per view.
 \begin{figure}[H]\centering
-\begin{tikzpicture}[node distance=4mm and 5mm]
-  \node[nosp/data, text width=2.7cm] (n0) {camera pose};
-  \node[nosp/model, text width=2.7cm, right=of n0] (n1) {MLP 4-64-64-4};
-  \node[nosp/cpu, text width=2.7cm, right=of n1] (n2) {ONNX Runtime, one call per view};
-  \node[nosp/box, text width=2.7cm, right=of n2] (n3) {structure chosen};
-  \draw[nosp/arrow] (n0) -- (n1);
-  \draw[nosp/arrow] (n1) -- (n2);
-  \draw[nosp/arrow] (n2) -- (n3);
+\begin{tikzpicture}[node distance=6mm and 7mm]
+  \node[nosp/data, text width=2.0cm] (cam) {camera pose};
+  \node[nosp/cpu, text width=2.9cm, right=of cam] (onnx) {ONNX Runtime, FP32, one call per view (19 us in the audit)};
+  \node[nosp/box, text width=2.0cm, right=of onnx] (out) {structure chosen};
+  \node[nosp/model, text width=2.9cm, above=7mm of onnx] (net) {MLP 4-64-64-4, CE arm and regret arm per seed and split};
+  \draw[nosp/arrow] (cam) -- (onnx); \draw[nosp/arrow] (onnx) -- (out); \draw[nosp/arrow] (net) -- node[right, font=\scriptsize] {ONNX} (onnx);
+  \begin{scope}[on background layer]
+    \node[draw=nospCpu, dashed, rounded corners, fit=(onnx)(out), inner sep=6pt, label={[font=\scriptsize, text=nospCpu]south:CPU, per view}] {};
+  \end{scope}
 \end{tikzpicture}
-\caption{Mechanism of \texttt{46\_per\_view\_selection\_regret\_loss} at run time (schematic).}\label{fig:o46-1}
+\caption{46 architecture: the two trained selectors (built once) are called on the CPU for each view.}\label{fig:o46-arch}
 \end{figure}
 
 \subsection*{Visual}
@@ -22,6 +25,21 @@ Builds the per-view structure selector: a camera pose goes in and the cheapest s
 \includegraphics[width=.6\linewidth,height=5cm,keepaspectratio]{doc/repport/diagrams/46_per_view_selection_regret_loss.png}
 \caption{Existing picture from the repository (doc/repport/diagrams).}\label{fig:o46-2}
 \end{figure}
+
+\Cref{fig:o46-sbs} compares the two training losses on one view.
+\nospsidebyside{accuracy (CE)}{%
+  \fill[nospData!50] (-1.2,-0.8) rectangle ++(0.8,1.4);
+  \fill[nospData!50] (0.2,-0.8) rectangle ++(0.8,1.55);
+  \node[font=\scriptsize] at (-0.8,-1.05) {A (best)}; \node[font=\scriptsize] at (0.6,-1.05) {B};
+  \node[font=\scriptsize, text width=4.6cm, align=center] at (0,1.5) {picking B is one full error};}{%
+  regret}{%
+  \fill[nospData!50] (-1.2,-0.8) rectangle ++(0.8,1.4);
+  \fill[nospData!50] (0.2,-0.8) rectangle ++(0.8,1.55);
+  \draw[nospFail, thick, <->] (1.2,0.6) -- (1.2,0.75);
+  \node[font=\scriptsize, anchor=west, text=nospFail] at (1.25,0.95) {extra cost};
+  \node[font=\scriptsize] at (-0.8,-1.05) {A (best)}; \node[font=\scriptsize] at (0.6,-1.05) {B};
+  \node[font=\scriptsize, text width=4.6cm, align=center] at (0,1.5) {picking B costs only the small extra};}%
+  {Illustration, not a measured view: two structures with nearly equal cost (bar height) for one view. Classification counts the near-tie as an error; regret counts only the extra cost.\label{fig:o46-sbs}}
 
 \subsection*{Model}
 MLP 4-64-64-4, ONNX Runtime \citep{onnxruntime} on CPU in FP32, one call per view (19 us in the audit). Trained per seed and split on 6000 poses with the CE arm and the regret arm from the same start and minibatches.
@@ -57,6 +75,21 @@ MLP 4-64-64-4, ONNX Runtime \citep{onnxruntime} on CPU in FP32, one call per vie
 \end{figure}
 For every seed and split: the regret arm divided by the global best on held-out views is at most 0.985, and the regret arm divided by the CE arm is at most 1.0.
 
+\subsection*{Guards of a run}
+\Cref{fig:o46-seq} shows a full run in order, and every point where a guard can stop it before the gate is read.
+\begin{nospseq}{run\_all.bat,integrity,run\_flow.py,tool (C++),trainer (Python),gate}{46 full run: the stages of its flow and the guards that can stop it (red). Stages from its run\_flow.py; guards from the playground rules.\label{fig:o46-seq}}
+  \nospmsg{1}{2}{static check first}
+  \nospguard{2}{no fake data, launcher, gate spec}{BROKEN: ERROR verdict}
+  \nospmsg{1}{3}{full run}
+  \nospmsg{3}{4}{poses, then every entrant per pose (sidecar)}
+  \nospguard{3}{pre-check: view-dependence index}{stop below 0.05 (here 0.40: passed)}
+  \nospmsg{3}{5}{train: CE and regret arms, same init}
+  \nospreply{5}{3}{ONNX bound to the sidecar}
+  \nospmsg{3}{4}{score: deployed choices on held-out views}
+  \nospmsg{3}{6}{summary: regret / global best at most 0.985, regret / CE at most 1.0}
+  \nospnote{1}{FAIL (2026-11-07): 0 of 6 units pass}
+\end{nospseq}
+
 \subsection*{Results against the baselines}
 \Cref{tab:o46-5} lists the results against the baselines.
 \begin{table}[H]\centering\small
@@ -69,6 +102,13 @@ Regret selector, vs CE selector & inter\-leaved, seeds 1337, 7, 42 & MLP, regret
 Oracle, cap fold & cap views & none & none & 0.003 \% better than global best (audit) \\
 \bottomrule\end{tabularx}
 \end{table}
+\Cref{fig:o46-c1} charts the table's numbers.
+\begin{nospchart}[nosp ratio, xmin=0.93, xmax=1.012, xtick={0.94,0.96,0.98,1.0}, height=4.2cm]{cost ratio (left of 1 is cheaper)}{Regret vs global best,Regret vs CE 1337,Regret vs CE 7,Regret vs CE 42}{46, from the table. Green: below 1 (the gate needs 0.985 against the global best). Red: above 1 against the CE selector (needs 1.0), all three seeds.\label{fig:o46-c1}}
+  \nospratio{Regret vs global best}{0.945}{nospWin}
+  \nospratio{Regret vs CE 1337}{1.0015}{nospFail}
+  \nospratio{Regret vs CE 7}{1.0024}{nospFail}
+  \nospratio{Regret vs CE 42}{1.0017}{nospFail}
+\end{nospchart}
 
 \subsection*{Limits and disclaimer}
 The regret arm beat the global best but not the CE arm: it was 0.15 to 0.24 \% worse than CE on interleaved views. Idea \idearef{14}'s pre-check says a view-dependence index below 0.05 is not worth a selector; here the index was 0.40. The audit (item 117) gives the cause as no headroom: CE was within 0.08 \% of the oracle, and the cap-fold oracle was only 0.003 \% better than the global best. Decision: DROP. One mesh, 6000 views.

@@ -35,7 +35,7 @@
 \end{winnercard}
 
 \subsection*{Mechanism}
-Each frame the camera position is tested against the stored balls. A hit reuses the saved list of mesh parts to draw. A miss runs a small network once, turns its answer into a keep mask over mesh cells, and writes the kept cell ranges into a multi-draw list. Only that list is changed. The mesh stays on the GPU.
+Each frame the camera position is tested against the stored balls: a hit reuses the saved draw list, a miss runs a small network once and rewrites only that list (\Cref{fig:w125-state}).
 \Cref{fig:w125-1} shows the run-time steps.
 \begin{figure}[H]\centering
 \begin{tikzpicture}[node distance=5mm and 6mm]
@@ -52,6 +52,47 @@ Each frame the camera position is tested against the stored balls. A hit reuses 
   \draw[nosp/arrow] (list) -- (draw);
 \end{tikzpicture}
 \caption{125 at run time. Hits cost one ball test; misses cost one network call and a list write.}\label{fig:w125-1}
+\end{figure}
+
+\subsection*{Architecture}
+\Cref{fig:w125-arch} shows which part runs where: the decision is a ball test on the CPU, the network only runs on a miss, and the mesh on the GPU is never rebuilt.
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=6mm and 7mm]
+  \node[nosp/data, text width=2.0cm] (cam) {camera pose};
+  \node[nosp/cpu, text width=2.4cm, right=of cam] (test) {ball test against the stored balls};
+  \node[nosp/cpu, text width=2.5cm, right=18mm of test] (list) {draw list of kept ranges (a hit reuses it)};
+  \node[nosp/model, text width=2.4cm, below=12mm of cam] (w) {network weights (native f32, f16 or i8), built once};
+  \node[nosp/cpu, text width=2.4cm, below=12mm of test] (net) {miss: 5-input network, once};
+  \node[nosp/cpu, text width=2.4cm, below=12mm of list] (walk) {tree walk with $\tau$: cell mask};
+  \node[nosp/gpu, text width=2.4cm, right=14mm of list] (draw) {one multi-draw};
+  \node[nosp/gpu, text width=2.4cm, below=12mm of draw] (buf) {shared mesh, resident (built once)};
+  \draw[nosp/arrow] (cam) -- (test); \draw[nosp/arrow] (test) -- node[above, font=\scriptsize] {hit} (list);
+  \draw[nosp/arrow] (test) -- node[right, font=\scriptsize] {miss} (net);
+  \draw[nosp/arrow] (w) -- (net); \draw[nosp/arrow] (net) -- node[above, font=\scriptsize] {logits} (walk);
+  \draw[nosp/arrow] (walk) -- node[right, font=\scriptsize] {cell ranges} (list);
+  \draw[nosp/arrow] (list) -- node[above, font=\scriptsize] {ranges} (draw); \draw[nosp/arrow] (buf) -- (draw);
+  \begin{scope}[on background layer]
+    \node[draw=nospCpu, dashed, rounded corners, fit=(cam)(test)(list)(w)(net)(walk), inner sep=6pt,
+      label={[font=\scriptsize, text=nospCpu]north east:CPU, every frame (timed)}] {};
+    \node[draw=nospGpu, dashed, rounded corners, fit=(draw)(buf), inner sep=6pt,
+      label={[font=\scriptsize, text=nospGpu]south:GPU}] {};
+  \end{scope}
+\end{tikzpicture}
+\caption{125 architecture: only the draw list changes; the mesh stays on the GPU.}\label{fig:w125-arch}
+\end{figure}
+\Cref{fig:w125-state} shows the two ways a frame can go through the cache.
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=14mm and 18mm]
+  \node[nosp/state start] (t) {ball test};
+  \node[nosp/state, above right=4mm and 22mm of t, text width=3.4cm] (h) {hit: saved list reused};
+  \node[nosp/state, below right=4mm and 22mm of t, text width=3.4cm] (m) {miss: network once, list rewritten};
+  \node[nosp/state end, right=70mm of t] (d) {one multi-draw};
+  \draw[nosp/trans] (t) to node[sloped, above, pos=.55] {inside a ball} (h);
+  \draw[nosp/trans] (t) to node[sloped, below, pos=.55] {outside every ball} (m);
+  \draw[nosp/trans] (h) to (d); \draw[nosp/trans] (m) to (d);
+  \draw[nosp/trans, rounded corners] (d.south) -- ++(0,-22mm) -| node[pos=.25, below] {next frame} (t.south);
+\end{tikzpicture}
+\caption{125 cache states for one frame. The recorded hit rate is 99.4 \%.}\label{fig:w125-state}
 \end{figure}
 
 \subsection*{Visual}
@@ -102,6 +143,29 @@ The network is idea \idearef{100}'s per-node classifier, retrained with idea \id
 \caption{125 gate. A PASS is kept but recorded as unearned when the constant mask is at least as fast as the live arm.}\label{fig:w125-4}
 \end{figure}
 Gate, as recorded: for every size tier (T100k, T250k, T500k) on 9 meshes and 8 camera paths each, the median over meshes of (cache work + inference + mask walk + upload + GPU draw) divided by the full mesh's GPU draw is below 1, and its CI upper end is below 1. Worst of 3 seeds.
+
+\subsection*{Guards of a run}
+\Cref{fig:w125-seq} shows a full run in order, and every point where a guard can stop it before the gate is read.
+\begin{nospseq}{run\_all.bat,integrity,run\_flow.py,gate,tool (C++),GPU}{125 full run: the stages of its flow and the guards that can stop it (red). Stages from its run\_flow.py; guards from the playground rules.\label{fig:w125-seq}}
+  \nospmsg{1}{2}{static check first}
+  \nospguard{2}{no fake data, launcher, gate spec}{BROKEN: ERROR verdict}
+  \nospmsg{1}{3}{full run (measured)}
+  \nospguard{3}{hardware preflight: RTX 3080, quiet}{INCOMPLETE}
+  \nospguard{3}{pins: inputs match their hashes}{stop}
+  \nospguard{3}{idea 121's multi-draw beats full draw}{INCOMPLETE}
+  \nospmsg{3}{5}{build at its pin, \texttt{-{}-self-check}}
+  \nospguard{5}{self-check}{ERROR}
+  \nospguard{3}{cost estimate over 6 h}{INCOMPLETE}
+  \nospmsg{3}{5}{infer: engines timed per mesh}
+  \nospguard{3}{native engine matches ort at 1 thread}{stop}
+  \nospmsg{3}{5}{live: the tool on every camera path}
+  \nospmsg{5}{6}{draw every arm}
+  \nospreply{6}{5}{GPU timer queries}
+  \nospreply{5}{3}{rows (header, guards checked)}
+  \nospguard{3}{pooled A/A within 0.25 \%}{INCOMPLETE}
+  \nospmsg{3}{4}{per tier: median and CI upper of cost / full draw}
+  \nospnote{4}{PASS 3/3 (2026-11-17); integrity BROKEN, my override}
+\end{nospseq}
 
 \subsection*{Results against the baselines}
 \Cref{fig:w125-c1} charts the recorded results.

@@ -2,16 +2,23 @@
 
 \subsection*{Mechanism}
 For each view, a model would choose the split depth (0 to 3 levels) and then a plane at each node. The model was never trained. The first step measures whether a per-view depth choice gains anything over the best fixed depth.
-\Cref{fig:o08-1} shows the steps at run time.
+\Cref{fig:o08-1} shows which part runs where and what passes between them, as designed.
 \begin{figure}[H]\centering
-\begin{tikzpicture}[node distance=6mm and 9mm]
-  \node[nosp/data, text width=2.9cm] (in) {camera pose};
-  \node[nosp/model, text width=2.9cm, right=of in] (net) {depth budget + plane per node (not trained)};
-  \node[nosp/cpu, text width=2.9cm, right=of net] (sah) {forced splits, then build};
-  \node[nosp/box, text width=2.9cm, right=of sah] (out) {traced cost};
-  \draw[nosp/arrow] (in) -- (net); \draw[nosp/arrow] (net) -- (sah); \draw[nosp/arrow] (sah) -- (out);
+\begin{tikzpicture}[node distance=8mm and 10mm]
+  \node[nosp/data, text width=2.3cm] (in) {camera pose};
+  \node[nosp/cpu, text width=2.9cm, right=of in] (sah) {forced splits, then build};
+  \node[nosp/box, text width=2.3cm, right=of sah] (out) {traced cost};
+  \node[nosp/model, text width=3.6cm, above=of sah] (net) {depth head and plane heads (not trained)};
+  \draw[nosp/arrow] (in) -- node[below, font=\scriptsize] {pose} (sah);
+  \draw[nosp/arrow] (in) |- (net);
+  \draw[nosp/arrow] (net) -- node[right, font=\scriptsize, align=left] {depth 0 to 3,\\plane per node} (sah);
+  \draw[nosp/arrow] (sah) -- node[below, font=\scriptsize] {tree} (out);
+  \begin{scope}[on background layer]
+    \node[draw=nospCpu, dashed, rounded corners, fit=(in)(sah)(out)(net), inner sep=6pt,
+      label={[font=\scriptsize, text=nospCpu, anchor=south east]north east:CPU (as designed)}] {};
+  \end{scope}
 \end{tikzpicture}
-\caption{08 at run time, as designed.}\label{fig:o08-1}
+\caption{08 architecture, as designed: the model would give a depth and a plane per node; the forced splits are built on the CPU and the tree is traced.}\label{fig:o08-1}
 \end{figure}
 
 \subsection*{Visual}
@@ -38,6 +45,21 @@ G1, before any training: the per-view depth choice must gain at least 1.0 \% ove
 \caption{08 gate G1.}\label{fig:o08-3}
 \end{figure}
 
+\subsection*{Guards of a run}
+\Cref{fig:o08-seq} shows the run in order and the point where it stopped: gate G1 is read before any training.
+\begin{nospseq}{run\_all.bat,integrity,run\_flow.py,tool (C++),gate}{08 full run: the stages of its flow and the guards that can stop it (red). Stages from its run\_flow.py; guards from the playground rules.\label{fig:o08-seq}}
+  \nospmsg{1}{2}{static check first}
+  \nospguard{2}{no fake data, launcher, gate spec}{BROKEN: ERROR verdict}
+  \nospmsg{1}{3}{full run}
+  \nospmsg{3}{4}{datagen: depth budgets and planes}
+  \nospreply{4}{3}{cached .nospdp}
+  \nospmsg{3}{4}{audit G1: depth choice per view}
+  \nospreply{4}{3}{gain per distance shell}
+  \nospguard{3}{G1: at least 1.0 \% on 2 shells}{FAIL: nothing to learn}
+  \nospmsg{3}{5}{G1 result (train to eval not reached)}
+  \nospnote{3}{FAIL: 0.318 \% pooled, 0 shells (2026-11-05)}
+\end{nospseq}
+
 \subsection*{Results against the baselines}
 \Cref{tab:o08-4} lists the arms and their results.
 \begin{table}[H]\centering\small
@@ -48,6 +70,11 @@ Per-view depth choice, pooled & bunny\citep{turk1994zippered}, 6000 views & none
 Quick run (smoke only) & bunny, 48 views & none & none & 0.658 \%; not a result \\\bottomrule
 \end{tabularx}
 \end{table}
+\Cref{fig:o08-c1} charts the two gains against the 1.0 \% that G1 needs.
+\begin{nospchart}[nosp gain, height=3cm, xmin=0, xmax=1.2, nodes near coords={\pgfmathprintnumber[fixed,precision=4]{\pgfplotspointmeta}\,\%}, extra x ticks={0,1}, extra x tick labels={,need 1.0 \%}, extra x tick style={grid style={black, dashed}, tick label style={font=\scriptsize\itshape, yshift=-11pt}}]{\% gain over the best fixed depth}{Full run pooled,Quick run smoke only}{08 against the best fixed depth. Red: below the 1.0 \% G1 needs. Yellow: smoke run, not a result. Black line at 1.0 \%: the bar to reach.\label{fig:o08-c1}}
+  \addplot[nosp worse] coordinates {(0.318,Full run pooled)};
+  \addplot[nosp reported] coordinates {(0.658,Quick run smoke only)};
+\end{nospchart}
 
 \subsection*{Limits and disclaimer}
 The verdict is NOTHING TO LEARN: a constant depth already does nearly as well. An earlier FAIL (2026-10-09) reported gains of 0.24 \% and 0.06 \%; it was withdrawn, because a bug in the labels caused it. The corrected labels were checked on a 48-view probe. I closed the idea at G1: Model 3 was never trained.

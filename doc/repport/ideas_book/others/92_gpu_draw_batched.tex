@@ -1,21 +1,25 @@
 \ideaheader{\detokenize{92_gpu_draw_batched}}{Idea 92: Batched GPU draw of culled kept meshes}{\verdictRest\ (recorded BLOCKED)}{gradient}{measurement}{GPU}{speed}{GPU time of 512 repeated draws per timer query, network kept mesh against exact back-face kept mesh, on the RTX 3080.}
 
 \subsection*{Mechanism}
-One GPU draw lasts only a few microseconds, too short for the timer. So each timer query holds 512 repeated draws of one kept mesh. The network kept mesh (idea \idearef{89}) and the exact back-face kept mesh are drawn in alternating rounds, and their query times are compared.
-\Cref{fig:o92-1} shows the run-time path.
+One GPU draw is too short for the timer, so each timer query holds 512 repeated draws of one kept mesh. The network kept mesh (idea \idearef{89}) and the exact back-face kept mesh are drawn in alternating rounds, and their query times are compared.
+\Cref{fig:o92-1} shows which part runs where and what passes between them.
 \begin{figure}[H]\centering
-\begin{tikzpicture}[node distance=6mm and 8mm]
-  \node[nosp/data] (view) {far cap view};
-  \node[nosp/model, right=of view] (net) {network kept mesh};
-  \node[nosp/data, below=of net] (bf) {exact back-face kept mesh};
-  \node[nosp/gpu, right=of net] (q1) {timer query:512 draws};
-  \node[nosp/gpu, right=of bf] (q2) {timer query:512 draws};
-  \node[nosp/pass, right=of q1, xshift=12mm] (ratio) {ratio of\\GPU times};
-  \draw[nosp/arrow] (view) -- (net); \draw[nosp/arrow] (view) |- (bf);
+\begin{tikzpicture}[node distance=6mm and 10mm]
+  \node[nosp/data, text width=1.9cm] (view) {far cap view};
+  \node[nosp/data, text width=2.4cm, right=of view, yshift=9mm] (net) {network kept mesh};
+  \node[nosp/data, text width=2.4cm, right=of view, yshift=-9mm] (bf) {exact back-face kept mesh};
+  \node[nosp/gpu, text width=2.2cm, right=of net] (q1) {timer query: 512 draws};
+  \node[nosp/gpu, text width=2.2cm, right=of bf] (q2) {timer query: 512 draws};
+  \node[nosp/cpu, text width=2.3cm, right=16mm of q1, yshift=-9mm] (ratio) {ratio of GPU times, median and CI};
+  \node[nosp/model, text width=3.0cm, above=of net] (mk) {idea 89's network masks (recorded, read not re-run)};
+  \draw[nosp/arrow] (view) -- (net); \draw[nosp/arrow] (view) -- (bf);
   \draw[nosp/arrow] (net) -- (q1); \draw[nosp/arrow] (bf) -- (q2);
-  \draw[nosp/arrow] (q1) -- (ratio); \draw[nosp/arrow] (q2) -- (ratio);
+  \draw[nosp/arrow] (q1) -- (ratio); \draw[nosp/arrow] (q2) -- (ratio); \draw[nosp/arrow] (mk) -- (net);
+  \begin{scope}[on background layer]
+    \node[draw=nospGpu, dashed, rounded corners, fit=(q1)(q2), inner sep=6pt, label={[font=\scriptsize, text=nospGpu]south:GPU (RTX 3080), alternating rounds}] {};
+  \end{scope}
 \end{tikzpicture}
-\caption{Idea 92 at run time (RTX 3080, two arms in alternating rounds).}\label{fig:o92-1}
+\caption{Idea 92 architecture: the two kept meshes are timed on the GPU in alternating rounds; the CPU forms the ratio of their query times.}\label{fig:o92-1}
 \end{figure}
 
 \subsection*{Visual}
@@ -49,6 +53,25 @@ No model is trained here. The kept meshes are idea \idearef{89}'s network arm (i
 \end{figure}
 The gate: for at least 31 of 35 meshes, the pooled median GPU ratio (network over back-face) is below 1 and its 95 \% upper end is below 1. The A/A control of two uploads of the full mesh must hold within 0.5 \% (half-width) and 0.25 \% of 1, and the renderer must be the RTX 3080, or the verdict is INCOMPLETE.
 
+\subsection*{Guards of a run}
+\Cref{fig:o92-seq} shows a full run in order, and every point where a guard can stop it before the gate is read.
+\begin{nospseq}{run\_all.bat,integrity,run\_flow.py,tool (C++),GPU,gate}{92 full run: the stages of its flow and the guards that can stop it (red). Stages from its run\_flow.py; guards from the playground rules.\label{fig:o92-seq}}
+  \nospmsg{1}{2}{static check first}
+  \nospguard{2}{no fake data, launcher, gate spec}{BROKEN: ERROR verdict}
+  \nospmsg{1}{3}{full run (measured)}
+  \nospguard{3}{pins: inputs match their hashes}{stop}
+  \nospmsg{3}{4}{build (toolchain missing: INCOMPLETE), \texttt{-{}-self-check}}
+  \nospguard{4}{self-check}{ERROR}
+  \nospguard{3}{hardware preflight: RTX 3080, quiet}{INCOMPLETE}
+  \nospmsg{3}{4}{draw: 512 draws per query, per mesh}
+  \nospmsg{4}{5}{both arms, alternating rounds}
+  \nospreply{5}{4}{GPU timer queries}
+  \nospreply{4}{3}{rows (header checked)}
+  \nospguard{3}{A/A: half-width 0.5 \%, within 0.25 \% of 1}{INCOMPLETE}
+  \nospmsg{3}{6}{ratio median and CI: 31 of 35 meshes below 1}
+  \nospnote{3}{recorded: INCOMPLETE, accepted as BLOCKED}
+\end{nospseq}
+
 \subsection*{Results against the baselines}
 \Cref{tab:o92-4} lists the results against the baselines.
 \begin{table}[H]\centering\small
@@ -60,6 +83,12 @@ Network kept mesh (this idea, run 3) & 35 & idea \idearef{89} network & \notreco
 Runs 1 and 2 (same gate) & 35 & idea \idearef{89} network & \notrecorded & run 1 median 0.985; run 2 median 0.986; both BLOCKED \\
 \bottomrule\end{tabularx}
 \end{table}
+\Cref{fig:o92-c} charts the three full runs.
+\begin{nospchart}[nosp ratio, height=3.4cm]{pooled median GPU ratio, network over back-face (below 1 is faster)}{Run 1,Run 2,Run 3}{92: median ratio of the network kept mesh to the back-face kept mesh in the three full runs; all three ended BLOCKED on the A/A control, so the numbers are reported only.\label{fig:o92-c}}
+  \nospratio{Run 1}{0.985}{nospYellow}
+  \nospratio{Run 2}{0.986}{nospYellow}
+  \nospratio{Run 3}{0.984}{nospYellow}
+\end{nospchart}
 
 \subsection*{Limits and disclaimer}
 Three full runs ended INCOMPLETE on the A/A control: run 1 had more failing controls (at least six meshes in its record); run 3 had three tiny low-poly meshes, each failing by a few tenths of a percent. I accepted BLOCKED on 2026-11-11 (round 41 item 8) and again after the quiet-machine re-run (round 42). The fresh-uploads fix (round 41 items 6 and 7) was in place for the later runs. The idea's README still reads "built, not run": that line is older text; the verdict files and the decisions file record three runs. The hole limit is not part of this gate.

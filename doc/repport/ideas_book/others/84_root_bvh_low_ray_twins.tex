@@ -1,18 +1,33 @@
 \ideaheader{\detokenize{84_root_bvh_low_ray_twins}}{Idea 84: Root BVH timing at 32 rays with twin trees}{\textcolor{nospWin}{\textbf{PASS 3/3}} \textit{(not graduated)}}{gradient}{measurement}{CPU}{speed}{At 32 rays per side, every tree is timed as two copies, to test whether idea 82's failures came from the timing design.}
 
 \subsection*{Mechanism}
-Idea \idearef{82} found that idea \idearef{75}'s pick lost its gain against the default SAH \citep{goldsmith1987automatic,macdonald1990heuristics} tree at 32 rays per side. In idea \idearef{82} only the SAH tree had a second copy, so its branch pattern was replayed twice per round and the other trees once. This idea gives every tree two copies (the SAH tree, plain bvh-index and the picked tree), and a tree's time on a view is the sum of its two copies' medians.
-\Cref{fig:o84-1} shows the timing design.
+Idea \idearef{82} found that idea \idearef{75}'s pick lost its gain against the default SAH \citep{goldsmith1987automatic,macdonald1990heuristics} tree at 32 rays per side; there only the SAH tree had a second copy. Here every tree (SAH, plain bvh-index, picked) has two copies, and its time on a view is the sum of its two copies' medians.
+\Cref{fig:o84-1} shows which part runs where and what passes between them, and \Cref{fig:o84-sbs} the two timing designs.
 \begin{figure}[H]\centering
 \begin{tikzpicture}[node distance=6mm and 9mm]
-  \node[nosp/data, text width=3cm] (view) {cap view, 32 rays per side};
-  \node[nosp/cpu, text width=3cm, right=of view] (copies) {each tree: two copies};
-  \node[nosp/cpu, text width=3cm, right=of copies] (order) {no two arms of one tree back to back};
-  \node[nosp/model, text width=3cm, right=of order] (sum) {time = sum of the two copies};
+  \node[nosp/data, text width=2.3cm] (view) {cap view, 32 rays per side};
+  \node[nosp/cpu, text width=2.3cm, right=of view] (copies) {each tree: two copies};
+  \node[nosp/cpu, text width=2.7cm, right=of copies] (order) {no two arms of one tree back to back};
+  \node[nosp/cpu, text width=2.5cm, right=of order] (sum) {time = sum of the two copies' medians};
+  \node[nosp/model, text width=4.6cm, above=of copies, xshift=12mm] (trees) {three trees per mesh: default SAH, plain bvh-index, idea \idearef{75}'s per-view pick (picked by idea \idearef{80}'s rule)};
   \draw[nosp/arrow] (view) -- (copies); \draw[nosp/arrow] (copies) -- (order); \draw[nosp/arrow] (order) -- (sum);
+  \draw[nosp/arrow] (trees) -- (copies);
+  \begin{scope}[on background layer]
+    \node[draw=nospCpu, dashed, rounded corners, fit=(copies)(order)(sum), inner sep=6pt, label={[font=\scriptsize, text=nospCpu]south:CPU, timed}] {};
+  \end{scope}
 \end{tikzpicture}
-\caption{Schematic: the symmetric timing design of idea \idearef{84}.}\label{fig:o84-1}
+\caption{Idea 84 architecture: the three trees are built once; every tree is timed as two copies on the CPU and its time is the sum of the two.}\label{fig:o84-1}
 \end{figure}
+\nospsidebyside{idea 82: one second copy}{%
+  \foreach \i/\c/\d in {0/nospData/solid,1/nospData/dashed,2/nospGpu/solid,3/nospModel/solid} {\draw[\c, \d, thick, fill=\c!20] (-1.5+\i*0.8,-0.3) rectangle ++(0.7,0.7);}
+  \node[font=\scriptsize] at (-1.15,0.05) {S}; \node[font=\scriptsize] at (-0.35,0.05) {S}; \node[font=\scriptsize] at (0.45,0.05) {B}; \node[font=\scriptsize] at (1.25,0.05) {P};
+  \node[font=\scriptsize, text width=4.6cm, align=center] at (0,-1.1) {only the SAH tree has a second copy};}{%
+  idea \idearef{84}: every tree has two copies}{%
+  \foreach \i/\c/\d in {0/nospData/solid,1/nospData/dashed,2/nospGpu/solid,3/nospGpu/dashed,4/nospModel/solid,5/nospModel/dashed} {\draw[\c, \d, thick, fill=\c!20] (-1.8+\i*0.65,-0.3) rectangle ++(0.58,0.7);}
+  \node[font=\scriptsize] at (-1.5,0.05) {S}; \node[font=\scriptsize] at (-0.85,0.05) {S}; \node[font=\scriptsize] at (-0.2,0.05) {B};
+  \node[font=\scriptsize] at (0.45,0.05) {B}; \node[font=\scriptsize] at (1.1,0.05) {P}; \node[font=\scriptsize] at (1.75,0.05) {P};
+  \node[font=\scriptsize, text width=4.6cm, align=center] at (0,-1.1) {each tree replayed equally};}%
+  {The trees timed on one view: S the default SAH tree, B plain bvh-index, P the picked tree; dashed outline is a second copy. Illustration, not a measured view.\label{fig:o84-sbs}}
 
 \subsection*{Visual}
 No picture of this idea exists in \texttt{doc/repport/diagrams/}. The schematic above is the only figure.
@@ -34,6 +49,23 @@ No neural network. The pick is idea \idearef{75}'s per-view root split, chosen b
 \end{figure}
 Gate, as recorded in \texttt{verdict.json}: for every mesh (bunny \citep{turk1994zippered}, dragon\_res4, dragon\_res3), at 32 rays per side and with each tree timed as two copies, the pooled median time of the pick over the default SAH tree is below 1 with the upper end of its 95 \% CI below 1; each A/A control must have a half-width of at most 0.5 \% and a ratio within 0.25 \% of 1.
 
+\subsection*{Guards of a run}
+\Cref{fig:o84-seq} shows a full run in order, and every point where a guard can stop it before the gate is read.
+\begin{nospseq}{run\_all.bat,integrity,run\_flow.py,tool (C++),gate}{84 full run: the stages of its flow and the guards that can stop it (red). Stages from its run\_flow.py; guards from the playground rules.\label{fig:o84-seq}}
+  \nospmsg{1}{2}{static check first}
+  \nospguard{2}{no fake data, launcher, gate spec}{BROKEN: ERROR verdict}
+  \nospmsg{1}{3}{full run (measured)}
+  \nospguard{3}{pins: inputs match their hashes}{stop}
+  \nospmsg{3}{4}{build at its pin, \texttt{-{}-self-check}}
+  \nospguard{4}{self-check}{ERROR}
+  \nospguard{3}{hardware preflight: quiet machine}{INCOMPLETE}
+  \nospmsg{3}{4}{time: every tree as two copies}
+  \nospreply{4}{3}{rows (header checked)}
+  \nospguard{3}{A/A within 0.25 \% of 1, half-width 0.5 \%}{INCOMPLETE}
+  \nospmsg{3}{5}{pick / SAH and CI upper, per mesh}
+  \nospnote{5}{PASS 3/3 (not graduated)}
+\end{nospseq}
+
 \subsection*{Results against the baselines}
 \Cref{tab:o84-3} lists the results against the baselines.
 \begin{table}[H]\centering\small
@@ -45,6 +77,15 @@ dragon\_res4 & 0.972 (0.975) & 0.990 (0.992) & 0.999 (1.005) & 0.145 \% & pass \
 dragon\_res3 & 0.981 (0.983) & 0.996 (0.999) & 1.000 (1.003) & 0.277 \% & pass \\
 \bottomrule\end{tabularx}
 \end{table}
+\Cref{fig:o84-c} charts the pick against SAH under the two timing designs.
+\begin{nospchart}[nosp ratio, height=5.6cm]{pick time / SAH time at 32 rays per side (below 1 is faster)}{bunny twins,bunny idea 82 design,dragon res4 twins,dragon res4 idea 82 design,dragon res3 twins,dragon res3 idea 82 design}{84: the pick against the default SAH tree with every tree timed as two copies (green) and with idea 82's design (yellow, reported beside).\label{fig:o84-c}}
+  \nospratio{bunny twins}{0.979}{nospWin}
+  \nospratio{bunny idea 82 design}{0.996}{nospYellow}
+  \nospratio{dragon res4 twins}{0.972}{nospWin}
+  \nospratio{dragon res4 idea 82 design}{0.999}{nospYellow}
+  \nospratio{dragon res3 twins}{0.981}{nospWin}
+  \nospratio{dragon res3 idea 82 design}{1.000}{nospYellow}
+\end{nospchart}
 
 \subsection*{Limits and disclaimer}
 \begin{itemize}[nosep]

@@ -1,19 +1,25 @@
 \ideaheader{134\string_occlusion\string_node\string_pruning\string_usable}{Idea 134: Node pruning with a usable-network rule}{\textcolor{nospWin}{\textbf{PASS, NOT GRADUATED}}}{culling}{mix}{GPU}{speed}{Idea 100's node-pruning network, retrained with the next seed when it decides nothing on its own validation views.}
 
 \subsection*{Mechanism}
-The network decides which tree nodes to keep for the camera. Exact back-face culling then runs on the kept groups. The new rule: after training, a network that decides nothing on its validation views is retrained with the next seed of a fixed list, at most 3 times, and logged.
-\Cref{fig:o134-1} shows the run-time path.
+The network keeps or drops tree nodes, then exact back-face culling runs on the kept groups. The new rule: after training, a network that decides nothing on its validation views is retrained with the next seed of a fixed list, at most 3 times, and logged.
+
+\subsection*{Architecture}
+\Cref{fig:o134-arch} shows which part runs where: the trained network and the scene tree are built once; everything per view runs on the GPU.
 \begin{figure}[H]\centering
-\begin{tikzpicture}[node distance=4mm and 5mm]
-  \node[nosp/data, text width=2.9cm] (m0) {scene tree nodes};
-  \node[nosp/model, text width=2.9cm, right=of m0] (m1) {network keeps or drops nodes};
-  \node[nosp/gpu, text width=2.9cm, right=of m1] (m2) {exact back-face culling at the camera};
-  \node[nosp/gpu, text width=2.9cm, right=of m2] (m3) {draw kept groups};
-  \draw[nosp/arrow] (m0) -- (m1);
-  \draw[nosp/arrow] (m1) -- (m2);
-  \draw[nosp/arrow] (m2) -- (m3);
+\begin{tikzpicture}[node distance=6mm and 7mm]
+  \node[nosp/data, text width=1.9cm] (cam) {camera pose};
+  \node[nosp/gpu, text width=2.4cm, right=of cam] (nn) {network keeps or drops tree nodes};
+  \node[nosp/gpu, text width=2.4cm, right=of nn] (bf) {exact back-face culling at the camera, on the kept groups};
+  \node[nosp/gpu, text width=2.0cm, right=of bf] (dr) {draw the kept groups};
+  \node[nosp/model, text width=2.4cm, above=7mm of nn] (w) {idea \idearef{100}'s network and its tau (retry rule)};
+  \node[nosp/model, text width=2.4cm, above=7mm of bf] (tr) {scene tree nodes};
+  \draw[nosp/arrow] (cam) -- (nn); \draw[nosp/arrow] (nn) -- node[above, font=\scriptsize] {kept} (bf); \draw[nosp/arrow] (bf) -- (dr);
+  \draw[nosp/arrow] (w) -- (nn); \draw[nosp/arrow] (tr) -- (nn);
+  \begin{scope}[on background layer]
+    \node[draw=nospGpu, dashed, rounded corners, fit=(nn)(bf)(dr), inner sep=6pt, label={[font=\scriptsize, text=nospGpu]south:GPU, per view}] {};
+  \end{scope}
 \end{tikzpicture}
-\caption{\texttt{134\_occlusion\_node\_pruning\_usable} at run time (steps, not a measured timeline).}\label{fig:o134-1}
+\caption{134 architecture: the retry rule acts only while the network is trained; at run time the GPU prunes, culls and draws.}\label{fig:o134-arch}
 \end{figure}
 
 \subsection*{Visual}
@@ -44,6 +50,20 @@ Idea \idearef{100}'s network, architecture \notrecorded here (see idea \idearef{
 \end{tikzpicture}
 \caption{Training diagram of \texttt{134\_occlusion\_node\_pruning\_usable} (labels and steps as recorded).}\label{fig:o134-3}
 \end{figure}
+\Cref{fig:o134-st} shows the retry rule as states.
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=50mm]
+  \node[nosp/state start, text width=2.4cm] (tr) {network trained, seed s};
+  \node[nosp/state end, text width=2.4cm, right=of tr] (ok) {usable: used for the run};
+  \node[nosp/state, text width=2.6cm, below=18mm of tr] (rt) {retrain with the next seed (logged)};
+  \node[nosp/state, draw=nospFail, fill=nospFail!10, text width=2.4cm, below=18mm of ok] (bl) {BLOCKED};
+  \draw[nosp/trans] (tr) to node[above] {decides something} (ok);
+  \draw[nosp/trans] (tr.south west) to[bend right=25] node[left] {decides nothing, under 3 retries} (rt.north west);
+  \draw[nosp/trans] (rt.north east) to[bend right=25] node[right] {trained} (tr.south east);
+  \draw[nosp/trans] (rt) to node[above] {still degenerate after 3 retries} (bl);
+\end{tikzpicture}
+\caption{134, the retry rule on the network's validation views (from the chapter's text). In the recorded run the rule never fired.}\label{fig:o134-st}
+\end{figure}
 
 \subsection*{Test gate}
 \Cref{fig:o134-4} shows the gate.
@@ -61,6 +81,27 @@ Idea \idearef{100}'s network, architecture \notrecorded here (see idea \idearef{
 \end{figure}
 Gate as recorded (idea \idearef{100}, unchanged): per tier, the median over meshes of the pruned mesh GPU time divided by exact back-face culling, below 1, with CI upper below 1; the A/A control within 0.25 \% of 1.
 
+\subsection*{Guards of a run}
+\Cref{fig:o134-seq} shows a full run in order, and every point where a guard can stop it before the gate is read.
+\begin{nospseq}{run\_all.bat,integrity,run\_flow.py,tool (C++),GPU,gate}{134 full run: the stages of its flow and the guards that can stop it (red). Stages from its run\_flow.py; guards from the playground rules.\label{fig:o134-seq}}
+  \nospmsg{1}{2}{static check first}
+  \nospguard{2}{no fake data, launcher, gate spec}{BROKEN: ERROR verdict}
+  \nospmsg{1}{3}{full run (measured)}
+  \nospguard{3}{pins: inputs match their hashes}{stop}
+  \nospmsg{3}{4}{tool at its pin, \texttt{-{}-self-check}}
+  \nospguard{4}{self-check}{ERROR}
+  \nospnote{3}{tree, labels: idea \idearef{100}'s stages}
+  \nospguard{3}{train: network decides nothing, retry with the next seed}{at most 3, then BLOCKED}
+  \nospguard{3}{hardware preflight: RTX 3080, quiet}{INCOMPLETE}
+  \nospmsg{3}{4}{draw: 3 tiers, held-out far cap views, 3 seeds}
+  \nospmsg{4}{5}{512 draws per timer query}
+  \nospreply{5}{4}{GPU timer queries}
+  \nospreply{4}{3}{rows}
+  \nospguard{3}{A/A within 0.25 \% of 1, half-width at most 0.5 \%}{INCOMPLETE}
+  \nospmsg{3}{6}{per tier: median ratio and CI upper below 1}
+  \nospnote{1}{PASS on all 3 tiers (2026-11-16), not graduated; the retry rule never fired}
+\end{nospseq}
+
 \subsection*{Results against the baselines}
 \Cref{tab:o134-5} lists the results against the baselines.
 \begin{table}[H]\centering\small
@@ -75,6 +116,16 @@ Node pruning, tier T500k & 9 merged meshes & idea \idearef{100} network, retry r
 \bottomrule
 \end{tabularx}
 \end{table}
+\Cref{fig:o134-c1} charts the table's numbers.
+\begin{nospchart}[nosp ratio, xmin=0.78, xmax=1.03, xtick={0.8,0.9,1.0}, height=5.6cm]{GPU time ratio to exact back-face culling (left of 1 is faster)}{T100k ratio,T100k CI upper,T250k ratio,T250k CI upper,T500k ratio,T500k CI upper,AA control}{134, from the table. Green: below 1 on every tier. Purple: the A/A control on T100k.\label{fig:o134-c1}}
+  \nospratio{T100k ratio}{0.9688}{nospWin}
+  \nospratio{T100k CI upper}{0.9723}{nospWin}
+  \nospratio{T250k ratio}{0.9002}{nospWin}
+  \nospratio{T250k CI upper}{0.9032}{nospWin}
+  \nospratio{T500k ratio}{0.8193}{nospWin}
+  \nospratio{T500k CI upper}{0.8301}{nospWin}
+  \nosprange{AA control}{0.9997}{0.9999}{nospPurple}
+\end{nospchart}
 
 \subsection*{Limits and disclaimer}
 \begin{itemize}[nosep]

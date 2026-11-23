@@ -2,30 +2,40 @@
 
 \subsection*{Mechanism}
 A uniform grid answers proximity queries by visiting every cell within the search radius. A network predicts, for each cell, how far the search really has to reach. Misses beyond the predicted reach are counted and reported.
-\Cref{fig:o117-1} shows the run-time path.
+
+\subsection*{Architecture}
+\Cref{fig:o117-arch} shows which part runs where: the small network and its radius table are built once; the CPU reads the table for each query.
 \begin{figure}[H]\centering
-\begin{tikzpicture}[node distance=4mm and 5mm]
-  \node[nosp/data, text width=2.5cm] (n0) {query point and radius};
-  \node[nosp/cpu, text width=2.5cm, right=of n0] (n1) {network: reach per cell (CPU)};
-  \node[nosp/cpu, text width=2.5cm, right=of n1] (n2) {cells within predicted reach};
-  \node[nosp/pass, text width=2.5cm, right=of n2] (n3) {objects found};
-  \draw[nosp/arrow] (n0) -- (n1);
-  \draw[nosp/arrow] (n1) -- (n2);
-  \draw[nosp/arrow] (n2) -- (n3);
+\begin{tikzpicture}[node distance=6mm and 7mm]
+  \node[nosp/model, text width=2.3cm] (net) {small network on the cells, per mesh and seed};
+  \node[nosp/model, text width=2.3cm, right=of net] (tab) {radius table (float32), one reach per cell};
+  \node[nosp/data, text width=2.1cm, below=8mm of net] (q) {query point and radius};
+  \node[nosp/cpu, text width=2.2cm, right=of q] (rd) {read the predicted reach};
+  \node[nosp/cpu, text width=2.2cm, right=of rd] (cells) {visit the cells within the reach};
+  \node[nosp/pass, text width=2.0cm, right=of cells] (obj) {objects found};
+  \draw[nosp/arrow] (net) -- (tab); \draw[nosp/arrow] (tab) -- (rd);
+  \draw[nosp/arrow] (q) -- (rd); \draw[nosp/arrow] (rd) -- (cells); \draw[nosp/arrow] (cells) -- (obj);
+  \begin{scope}[on background layer]
+    \node[draw=nospCpu, dashed, rounded corners, fit=(rd)(cells), inner sep=6pt, label={[font=\scriptsize, text=nospCpu]south:CPU, per query}] {};
+  \end{scope}
 \end{tikzpicture}
-\caption{Schematic: 117\_proximity\_query\_radius at run time.}\label{fig:o117-1}
+\caption{117 architecture: the network is used only to fill the radius table; misses beyond the predicted reach are counted and reported.}\label{fig:o117-arch}
 \end{figure}
 
 \subsection*{Visual}
 No picture of this idea exists in \texttt{doc/repport/diagrams/} or in \texttt{.ignore/benchmark\_results/}, so the sketch below is a schematic.
-\Cref{fig:o117-2} contrasts the fixed rule with the learned rule.
-\begin{figure}[H]\centering
-\begin{tikzpicture}[node distance=3mm]
-  \node[nosp/box, text width=10cm] (b) {Fixed rule: the full radius in every cell};
-  \node[nosp/model, text width=10cm, below=of b] (a) {Learned rule: a predicted reach per cell};
-\end{tikzpicture}
-\caption{Schematic: the fixed rule against the learned rule for this idea.}\label{fig:o117-2}
-\end{figure}
+\Cref{fig:o117-sbs} compares the two rules on one grid.
+\nospsidebyside{fixed rule: the full radius}{%
+  \fill[nospCyan!25] (0,0) circle (1.3);
+  \draw[gray!60] (-1.5,-1.5) grid[step=0.5] (1.5,1.5);
+  \fill[nospData] (0,0) circle (0.07);
+  \node[font=\scriptsize, text width=4.6cm, align=center] at (0,-2.0) {many cells visited};}{%
+  learned rule: a predicted reach}{%
+  \fill[nospCyan!25] (0,0) circle (0.6);
+  \draw[gray!60] (-1.5,-1.5) grid[step=0.5] (1.5,1.5);
+  \fill[nospData] (0,0) circle (0.07);
+  \node[font=\scriptsize, text width=4.6cm, align=center] at (0,-2.0) {fewer cells visited};}%
+  {Illustration, not a measured view: the cells a query reaches (cyan) under the full radius and under a predicted reach. In the recorded run the network kept the full radius in nearly every cell.\label{fig:o117-sbs}}
 
 \subsection*{Model}
 One network over the grid cells, plus per-cell quantile ablations. Layers and training size: \notrecorded.
@@ -62,6 +72,26 @@ Gate, as recorded: learned reach against the full query radius, on each size tie
 \end{tikzpicture}
 \caption{Schematic: arms, runs, criterion and outcome of the gate of 117\_proximity\_query\_radius.}\label{fig:o117-4}
 \end{figure}
+
+\subsection*{Guards of a run}
+\Cref{fig:o117-seq} shows a full run in order, and every point where a guard can stop it before the gate is read.
+\begin{nospseq}{run\_all.bat,integrity,run\_flow.py,tool (C++),gate}{117 full run: the stages of its flow and the guards that can stop it (red). Stages from its run\_flow.py; guards from the playground rules.\label{fig:o117-seq}}
+  \nospmsg{1}{2}{static check first}
+  \nospguard{2}{no fake data, launcher, gate spec}{BROKEN: ERROR verdict}
+  \nospmsg{1}{3}{full run (measured)}
+  \nospguard{3}{pins: merged meshes checked by sha256}{stop}
+  \nospmsg{3}{4}{tool at its pin, \texttt{-{}-self-check}}
+  \nospguard{4}{self-check}{ERROR}
+  \nospmsg{3}{4}{queries: synthetic paths; labels: farthest object within the radius}
+  \nospnote{3}{train: small network and radius table per mesh and seed, plus 3 ablation tables}
+  \nospguard{3}{hardware preflight: RTX 3080, quiet}{INCOMPLETE}
+  \nospmsg{3}{4}{timing: exact query twice, one learned arm per seed, 3 ablations}
+  \nospreply{4}{3}{rows}
+  \nospguard{3}{pooled A/A control of the exact query}{INCOMPLETE}
+  \nospguard{3}{network guard: it must decide}{BLOCKED: keeps the full radius}
+  \nospmsg{3}{5}{per tier: pooled worst-seed median and joint CI}
+  \nospnote{1}{INCOMPLETE (2026-11-15): BLOCKED, full radius on every path for 18 of 27 pairs}
+\end{nospseq}
 
 \subsection*{Results against the baselines}
 \Cref{tab:o117-5} lists the results against the baselines.

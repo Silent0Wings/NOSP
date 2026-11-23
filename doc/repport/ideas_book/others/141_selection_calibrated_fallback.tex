@@ -2,18 +2,26 @@
 
 \subsection*{Mechanism}
 Idea \idearef{40} picked a structure per view with a kNN fallback. This variant calibrates when the selector may serve. Otherwise it falls back to the best single structure of the training views. The decision is timed natively in C++.
-\Cref{fig:o141-1} shows the run-time path.
+\Cref{fig:o141-1} shows what runs where, and what passes between the parts.
 \begin{figure}[H]\centering
-\begin{tikzpicture}[node distance=4mm and 5mm]
-  \node[nosp/data, text width=2.9cm] (m0) {camera view};
-  \node[nosp/model, text width=2.9cm, right=of m0] (m1) {selector picks a structure, or falls back};
-  \node[nosp/cpu, text width=2.9cm, right=of m1] (m2) {walk with the chosen structure};
-  \node[nosp/gpu, text width=2.9cm, right=of m2] (m3) {draw};
-  \draw[nosp/arrow] (m0) -- (m1);
-  \draw[nosp/arrow] (m1) -- (m2);
-  \draw[nosp/arrow] (m2) -- (m3);
+\begin{tikzpicture}[node distance=7mm and 11mm]
+  \node[nosp/data, text width=2.4cm] (view) {camera view};
+  \node[nosp/model, text width=2.4cm, right=of view] (sel) {selector (idea \idearef{46}): pick a structure or fall back};
+  \node[nosp/cpu, text width=2.4cm, right=of sel] (wk) {walk with the chosen structure};
+  \node[nosp/gpu, text width=2.4cm, right=of wk] (dr) {draw};
+  \node[nosp/data, text width=2.4cm, above=10mm of sel] (cal) {calibration fold: temperature, regret matrix, kNN index, thresholds};
+  \node[nosp/data, text width=2.4cm, below=10mm of sel] (fb) {best single structure of the training views};
+  \draw[nosp/arrow] (view) -- node[above, font=\scriptsize] {view} (sel);
+  \draw[nosp/arrow] (sel) -- node[above, font=\scriptsize] {choice} (wk);
+  \draw[nosp/arrow] (wk) -- node[above, font=\scriptsize] {hits} (dr);
+  \draw[nosp/arrow] (cal) -- node[right, font=\scriptsize] {when to serve} (sel);
+  \draw[nosp/arrow] (fb) -- node[below, font=\scriptsize] {fallback} (wk);
+  \begin{scope}[on background layer]
+    \node[draw=nospCpu, dashed, rounded corners, fit=(sel)(wk)(fb), inner sep=6pt, label={[font=\scriptsize, text=nospCpu]north east:CPU (decision timed in C++)}] {};
+    \node[draw=nospGpu, dashed, rounded corners, fit=(dr), inner sep=6pt, label={[font=\scriptsize, text=nospGpu]south west:GPU}] {};
+  \end{scope}
 \end{tikzpicture}
-\caption{\texttt{141\_selection\_calibrated\_fallback} at run time (steps, not a measured timeline).}\label{fig:o141-1}
+\caption{141 architecture: the calibration fold decides when the selector may serve; otherwise the best single structure of the training views is used.}\label{fig:o141-1}
 \end{figure}
 
 \subsection*{Visual}
@@ -48,6 +56,36 @@ The selector is idea \idearef{46}'s, trained with a regret loss; this idea reuse
 \end{figure}
 Gate as recorded (my decision, item 64): on every seed and split, the excess over the best single structure is at most 0 and the excess over the selector is at most 0.
 
+\subsection*{Guards of a run}
+\Cref{fig:o141-seq} shows a full run in order, and every point where a guard can stop it before the gate is read.
+\begin{nospseq}{run\_all.bat,integrity,run\_flow.py,tool (C++),gate}{141 full run: the stages of its flow and the guards that can stop it (red). Stages from its run\_flow.py; guards from the playground rules.\label{fig:o141-seq}}
+  \nospmsg{1}{2}{static check first}
+  \nospguard{2}{no fake data, launcher, gate spec}{BROKEN: ERROR verdict}
+  \nospmsg{1}{3}{full run (measured)}
+  \nospguard{3}{pins: empty or a matching sha256}{stop}
+  \nospnote{3}{poses, select, train: idea \idearef{46} selector}
+  \nospnote{3}{calibrate: temperature, regret matrix, kNN index, thresholds}
+  \nospnote{3}{score: the chain on held-out views}
+  \nospguard{3}{hardware preflight: quiet machine}{INCOMPLETE}
+  \nospmsg{3}{4}{decision timing: network (1, 4, 8 threads), kNN, table}
+  \nospreply{4}{3}{counted ratio}
+  \nospmsg{3}{5}{every seed and split: excess $\leq$ 0}
+  \nospnote{3}{FAIL, 4 of 6 pass (fail class: idea)}
+\end{nospseq}
+
+\subsection*{States}
+\Cref{fig:o141-st} shows the two ways a view can be served.
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=18mm]
+  \node[nosp/state start, text width=2.2cm] (v) {camera view};
+  \node[nosp/state, text width=3.0cm, above right=3mm and 22mm of v] (s) {selector serves};
+  \node[nosp/state, text width=3.0cm, below right=3mm and 22mm of v] (f) {fallback: best single structure};
+  \draw[nosp/trans] (v) to node[above left]{calibrated: may serve} (s);
+  \draw[nosp/trans] (v) to node[below left]{not calibrated} (f);
+\end{tikzpicture}
+\caption{141 states of one view: the selector serves only where the calibration allows it.}\label{fig:o141-st}
+\end{figure}
+
 \subsection*{Results against the baselines}
 \Cref{tab:o141-4} lists the results against the baselines.
 \begin{table}[H]\centering\small
@@ -63,6 +101,12 @@ Cap holdout, seed 7 & 1 unit & idea \idearef{46} selector & selector & 1.00050 a
 \bottomrule
 \end{tabularx}
 \end{table}
+\Cref{fig:o141-c1} charts the numbers of the table.
+\begin{nospchart}[nosp ratio, xmin=0.92, xmax=1.03, xtick={0.94,0.96,0.98}, nodes near coords style={/pgf/number format/precision=5}, height=3.6cm]{cost ratio to the best single structure (left of 1 is cheaper)}{Interleaved seed 1337,Cap holdout seed 1337,Cap holdout seed 7}{Idea 141, selector with fallback. Green: the counted ratio on the interleaved split. Red: the cap-holdout units that miss their limits (1.005 and 1.0).\label{fig:o141-c1}}
+  \nospratio{Interleaved seed 1337}{0.9435}{nospWin}
+  \nospratio{Cap holdout seed 1337}{1.00684}{nospFail}
+  \nospratio{Cap holdout seed 7}{1.0005}{nospFail}
+\end{nospchart}
 
 \subsection*{Limits and disclaimer}
 \begin{itemize}[nosep]

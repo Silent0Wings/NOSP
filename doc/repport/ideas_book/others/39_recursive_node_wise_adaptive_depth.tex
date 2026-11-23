@@ -16,6 +16,24 @@ Idea \idearef{09}'s recursive predictor gets a learned stop decision at each nod
 \caption{Mechanism of \texttt{39\_recursive\_node\_wise\_adaptive\_depth} at run time (schematic).}\label{fig:o39-1}
 \end{figure}
 
+\Cref{fig:o39-arch} shows which part runs where.
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=9mm and 7mm]
+  \node[nosp/data, text width=2.3cm] (lab) {labels: x39 adaptive tree, four levels};
+  \node[nosp/model, text width=3.0cm, right=of lab] (net) {split or stop head, node budget as input (planned, not trained)};
+  \node[nosp/data, text width=2.1cm, below=of lab] (nd) {node and remaining budget};
+  \node[nosp/cpu, text width=2.4cm, right=of nd] (stop) {split or stop? (rollout per node)};
+  \node[nosp/cpu, text width=2.2cm, right=of stop] (ch) {build child nodes};
+  \node[nosp/box, text width=2.0cm, right=of ch] (tr) {tree traced on held-out views};
+  \draw[nosp/arrow] (lab) -- (net);
+  \draw[nosp/arrow] (net) -- node[right, font=\scriptsize] {weights} (stop);
+  \draw[nosp/arrow] (nd) -- (stop); \draw[nosp/arrow] (stop) -- (ch); \draw[nosp/arrow] (ch) -- (tr);
+  \begin{scope}[on background layer]\node[draw=nospCpu, dashed, rounded corners, fit=(nd)(stop)(ch), inner sep=6pt, label={[font=\scriptsize, text=nospCpu]north east:CPU, per view}] {};\end{scope}
+  \begin{scope}[on background layer]\node[draw=nospModel, dashed, rounded corners, fit=(lab)(net), inner sep=6pt, label={[font=\scriptsize, text=nospModel]north east:Python, offline}] {};\end{scope}
+\end{tikzpicture}
+\caption{39 architecture as designed: a stop head is trained offline; at run time each node asks split or stop under a budget. The run stopped before any model was trained.}\label{fig:o39-arch}
+\end{figure}
+
 \subsection*{Visual}
 \Cref{fig:o39-2} shows the picture from the repository.
 \begin{figure}[H]\centering
@@ -42,6 +60,18 @@ Planned, not trained. The pre-check stopped the run before any stop model was tr
 \end{figure}
 Pre-check: the oracle stop policy must gain at least 2 \% at a node cap of 15 on training views. The gate then asks, for every seed, that the adaptive-depth cost be at most 0.98 of the fixed-depth cost at equal total node count on held-out views.
 
+\subsection*{Guards of a run}
+\Cref{fig:o39-seq} shows the run in order and where it stopped.
+\begin{nospseq}{run\_all.bat,integrity,run\_flow.py,pre-check}{39 full run: the stages that ran and the guard that stopped it (red). Stages from its run\_flow.py; guards from the playground rules.\label{fig:o39-seq}}
+  \nospmsg{1}{2}{static check first}
+  \nospguard{2}{no fake data, launcher, gate spec}{BROKEN: ERROR verdict}
+  \nospmsg{1}{3}{full run}
+  \nospmsg{3}{4}{dataset, labels (four levels)}
+  \nospmsg{3}{4}{precheck: oracle stop policy on training views}
+  \nospguard{3}{oracle gain $\geq$ 2 \% at node cap 15}{stop: FAIL (0.566 \%)}
+  \nospnote{3}{not run: train, predict, score, parity}
+\end{nospseq}
+
 \subsection*{Results against the baselines}
 \Cref{tab:o39-4} lists the arms and their results.
 \begin{table}[H]\centering\small
@@ -54,8 +84,14 @@ Adaptive depth (learned stop) & held-out views & not trained & not run & not rea
 \bottomrule\end{tabularx}
 \end{table}
 
+\Cref{fig:o39-c1} charts the oracle gains against the pre-check.
+\begin{nospchart}[nosp base]{oracle stop policy gain on training views, \%}{Oracle cap 7,Oracle cap 15,Pre-check needs}{39 pre-check. Red: below the 2 \% the pre-check needs (cyan).\label{fig:o39-c1}}
+  \addplot[nosp worse] coordinates {(0.38,Oracle cap 7) (0.566,Oracle cap 15)};
+  \addplot[nosp neutral] coordinates {(2,Pre-check needs)};
+\end{nospchart}
+
 \subsection*{Limits and disclaimer}
-The oracle gain at cap 15 was 0.57 \%, against 2 \% needed. Going from depth 1 to depth 2 improved all 180 views, so stopping early rarely helps at shallow depth (README). The integrity check flags 240 views, below the 256 the rule asks for. The fail class is not recorded.
+Going from depth 1 to depth 2 improved all 180 views, so stopping early rarely helps at shallow depth (README). The integrity check flags 240 views, below the 256 the rule asks for. The fail class is not recorded.
 
 \subsection*{Cost}
 Only the pre-check ran, so no model was trained and no measured run was timed past it. Time to run: \notrecorded.

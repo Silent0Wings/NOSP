@@ -36,7 +36,7 @@
 \end{winnercard}
 
 \subsection*{Mechanism}
-The camera's position is checked on the host (zone test and cell lookup, counted in the frame time). The GPU then either reuses a stored visible list or runs the network in a compute shader to decide which parts to draw. The answer stays on the GPU and feeds an indirect draw. Nothing is read back during timing. The winning variant, V3, uses a table filled by the network on a miss.
+The camera's position is checked on the host (zone test and cell lookup, counted in the frame time). The GPU then either reuses a stored visible list or runs the network in a compute shader to decide which parts to draw. Nothing is read back during timing. The winning variant, V3, uses a table filled by the network on a miss.
 \Cref{fig:w149-1} shows how it runs.
 \begin{figure}[H]\centering
 \begin{tikzpicture}[node distance=5mm and 6mm]
@@ -49,6 +49,43 @@ The camera's position is checked on the host (zone test and cell lookup, counted
   \draw[nosp/arrow] (net) -- (draw); \draw[nosp/arrow] (draw) -- (img);
 \end{tikzpicture}
 \caption{149 at run time (V3 shown). The network runs only on a table miss.}\label{fig:w149-1}
+\end{figure}
+
+\subsection*{Architecture}
+\Cref{fig:w149-arch} shows which part runs where and what passes between them: the host only tests the zone and looks up the cell; the answer is made and kept on the GPU.
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=6mm and 8mm]
+  \node[nosp/data, text width=1.8cm] (cam) {camera pose};
+  \node[nosp/cpu, text width=2.2cm, right=of cam] (look) {host: zone test and cell lookup};
+  \node[nosp/gpu, text width=2.6cm, right=of look] (sh) {compute shader: stored list, or the network on a miss};
+  \node[nosp/gpu, text width=2.0cm, right=of sh] (dr) {indirect draw of the kept parts};
+  \node[nosp/model, text width=2.4cm, above=of sh] (tab) {stored table of visible lists (V3)};
+  \node[nosp/model, text width=2.2cm, above=of dr] (net) {network weights (FP32, GPU buffer)};
+  \draw[nosp/arrow] (cam) -- node[above, font=\scriptsize] {pose} (look);
+  \draw[nosp/arrow] (look) -- node[above, font=\scriptsize] {cell} (sh);
+  \draw[nosp/arrow] (sh) -- node[above, font=\scriptsize] {parts} (dr);
+  \draw[nosp/arrow] (tab) -- (sh); \draw[nosp/arrow] (net.south west) -- (sh.north east);
+  \begin{scope}[on background layer]
+    \node[draw=nospCpu, dashed, rounded corners, fit=(look), inner sep=6pt,
+      label={[font=\scriptsize, text=nospCpu]north west:CPU, every frame (timed)}] {};
+    \node[draw=nospGpu, dashed, rounded corners, fit=(sh)(dr)(tab)(net), inner sep=6pt,
+      label={[font=\scriptsize, text=nospGpu]south:GPU: the answer is never read back}] {};
+  \end{scope}
+\end{tikzpicture}
+\caption{149 architecture (V3): the host decides by cell; the table and the network (built once) live on the GPU, and the kept parts go straight to the indirect draw.}\label{fig:w149-arch}
+\end{figure}
+
+\Cref{fig:w149-state} shows how the table of V3 fills.
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=24mm]
+  \node[nosp/state start] (e) {cell empty};
+  \node[nosp/state, right=of e] (n) {network runs};
+  \node[nosp/state end, right=of n] (s) {list stored};
+  \draw[nosp/trans] (e) to node[above] {miss} (n);
+  \draw[nosp/trans] (n) to node[above] {answer stored} (s);
+  \draw[nosp/trans] (s) to[out=60, in=120, looseness=7] node[above] {hit: list reused} (s);
+\end{tikzpicture}
+\caption{149 state of one table cell (V3). A miss runs the network once and stores its answer; later views in the cell reuse it.}\label{fig:w149-state}
 \end{figure}
 
 \subsection*{Visual}
@@ -97,6 +134,26 @@ One small network per mesh and seed, trained on the GPU. Inputs: 15 geometric va
 \caption{149 gate. The best of four is chosen on the same data it is judged on; the other three are reported beside it. Holes are reported, not gated.}\label{fig:w149-4}
 \end{figure}
 Gate, as I declared on 2026-11-18: the verdict is on the best of V1 to V4 per tier (the lowest worst-seed median ratio against the live culls). Its whole frame time, with every cost counted (host decision included), must be below both the three live GPU culls and the whole-mesh draw, with the CI upper end below 1 against each.
+
+\subsection*{Guards of a run}
+\Cref{fig:w149-seq} shows a full run in order, and every point where a guard can stop it before the gate is read.
+\begin{nospseq}{run\_all.bat,run\_flow.py,trainer (GPU),tool (C++),gate}{149 full run: the stages of its flow and the guards that can stop it (red). Stages from its run\_flow.py; guards from the playground rules.\label{fig:w149-seq}}
+  \nospguard{1}{static integrity check first}{BROKEN: ERROR verdict}
+  \nospmsg{1}{2}{full run (measured)}
+  \nospguard{2}{hardware preflight: RTX 3080, quiet}{INCOMPLETE}
+  \nospguard{2}{pins: inputs match their hashes}{stop}
+  \nospmsg{2}{4}{build at its pin, \texttt{-{}-self-check}}
+  \nospguard{4}{self-check}{ERROR}
+  \nospmsg{2}{3}{labels, train, export (FP32 weights)}
+  \nospguard{3}{training on the CPU}{BLOCKED}
+  \nospguard{2}{shader logits match torch; network hides something}{BLOCKED}
+  \nospmsg{2}{4}{timing: whole mesh, live culls twice, V1 to V4}
+  \nospreply{4}{2}{rows (GPU timer queries)}
+  \nospguard{2}{A/A within 0.25 \% of 1}{INCOMPLETE}
+  \nospmsg{2}{5}{per tier: best of V1 to V4 against both baselines}
+  \nospnote{5}{PASS 3/3 (2026-11-19)}
+\end{nospseq}
+
 
 \subsection*{Results against the baselines}
 \Cref{fig:w149-c1} plots one result.

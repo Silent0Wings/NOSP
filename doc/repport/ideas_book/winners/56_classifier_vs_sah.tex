@@ -51,6 +51,29 @@ For each view, the classifier gives one score to each candidate root cell. The t
 \caption{Idea 56 at run time.}\label{fig:w56-1}
 \end{figure}
 
+\subsection*{Architecture}
+\Cref{fig:w56-arch} shows which part runs where: the classifier is trained once on counted labels, and at run time the CPU scores the candidate cells once per view and the tool counts the resulting tree.
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=6mm and 7mm]
+  \node[nosp/model, text width=2.4cm] (lab) {labels: counted cost per candidate cell};
+  \node[nosp/model, text width=2.6cm, right=of lab] (net) {classifier, ONNX (40 hidden units, 8353 parameters)};
+  \node[nosp/data, text width=2.2cm, below=16mm of lab] (view) {held-out view (direction, distance)};
+  \node[nosp/cpu, text width=2.6cm, below=16mm of net] (ort) {ONNX Runtime, 1 thread: one score per cell};
+  \node[nosp/cpu, text width=2.4cm, right=of ort] (root) {largest score: the root cell};
+  \node[nosp/cpu, text width=2.4cm, right=of root] (tree) {tool builds the tree, counts its cost};
+  \draw[nosp/arrow] (lab) -- node[above, font=\scriptsize] {train} (net);
+  \draw[nosp/arrow] (net) -- node[right, font=\scriptsize] {graph} (ort);
+  \draw[nosp/arrow] (view) -- (ort); \draw[nosp/arrow] (ort) -- (root); \draw[nosp/arrow] (root) -- (tree);
+  \begin{scope}[on background layer]
+    \node[draw=nospModel, dashed, rounded corners, fit=(lab)(net), inner sep=6pt,
+      label={[font=\scriptsize, text=nospModel]north east:offline, built once}] {};
+    \node[draw=nospCpu, dashed, rounded corners, fit=(view)(ort)(root)(tree), inner sep=6pt,
+      label={[font=\scriptsize, text=nospCpu]south east:CPU, per view}] {};
+  \end{scope}
+\end{tikzpicture}
+\caption{56 architecture: the classifier (built once) is the only learned part; the tree below the chosen root is built and counted by the tool.}\label{fig:w56-arch}
+\end{figure}
+
 \subsection*{Visual}
 \Cref{fig:w56-2} is the picture from the repository.
 \begin{figure}[H]\centering
@@ -110,17 +133,36 @@ Training data: on the bunny, as in the card below. The gate views are new direct
 
 Gate, as recorded (confirmed by me on 2026-11-06, before any full run): for every seed: on the held-out unseen directions, pooled classifier cost / pooled SAH cost $< 1$, and the upper bound of its 95 \% bootstrap CI, resampling whole directions, $< 1$, and the upper bound of the same CI on pooled classifier cost / pooled best-constant cost $< 1$.
 
+\subsection*{Guards of a run}
+\Cref{fig:w56-seq} shows a full run in order, and every point where a guard can stop it before the gate is read.
+\begin{nospseq}{run\_all.bat,integrity,run\_flow.py,tools,gate}{56 full run: the stages of its flow and the guards that can stop it (red). Stages from its run\_flow.py; guards from the playground rules.\label{fig:w56-seq}}
+  \nospmsg{1}{2}{static check first}
+  \nospguard{2}{no fake data, launcher, gate spec}{BROKEN: ERROR verdict}
+  \nospmsg{1}{3}{full run}
+  \nospguard{3}{pins: inputs match their hashes}{stop}
+  \nospmsg{3}{4}{dataset: multi-distance bunny views}
+  \nospguard{3}{prepare: refuses seen directions}{stop}
+  \nospmsg{3}{4}{train per seed and split}
+  \nospmsg{3}{4}{picks on the held-out views}
+  \nospreply{4}{3}{candidate ids}
+  \nospmsg{3}{4}{score: root mode, same views and rays}
+  \nospreply{4}{3}{counted costs}
+  \nospguard{3}{parity: picked trees vs all-triangles loop}{stop}
+  \nospmsg{3}{5}{per seed: ratio and CI upper $<$ 1 (SAH, best cell)}
+  \nospnote{5}{PASS 3 of 3}
+\end{nospseq}
+
 \subsection*{Results against the baselines}
 \Cref{fig:w56-c1} charts the recorded results.
-\begin{nospchart}[nosp ratio, height=7.4cm, xmin=0.97, xmax=1.005, xtick={0.97,0.98,0.99}]{cost ratio to the SAH tree (left of 1 is cheaper)}{Seed 1337,Seed 7,Seed 42,Best constant cell,Per-view oracle,Interleaved 1337,Interleaved 7,Interleaved 42}{Idea 56 against the SAH tree on unseen directions, counted cost. Green: the gated classifier per seed (972 views). Grey: reported only (best fixed cell, oracle, and the interleaved split with 648 views).\label{fig:w56-c1}}
+\begin{nospchart}[nosp ratio, height=7.4cm, xmin=0.97, xmax=1.005, xtick={0.97,0.98,0.99}]{cost ratio to the SAH tree (left of 1 is cheaper)}{Seed 1337,Seed 7,Seed 42,Best constant cell,Per-view oracle,Interleaved 1337,Interleaved 7,Interleaved 42}{Idea 56 against the SAH tree on unseen directions, counted cost. Green: the gated classifier per seed (972 views). Yellow: reported only (best fixed cell, oracle, and the interleaved split with 648 views).\label{fig:w56-c1}}
   \nospratio{Seed 1337}{0.99459}{nospWin}
   \nospratio{Seed 7}{0.99641}{nospWin}
   \nospratio{Seed 42}{0.99773}{nospWin}
-  \nospratio{Best constant cell}{0.99958}{nospWin}
-  \nospratio{Per-view oracle}{0.98644}{nospWin}
-  \nospratio{Interleaved 1337}{0.98916}{nospWin}
-  \nospratio{Interleaved 7}{0.98937}{nospWin}
-  \nospratio{Interleaved 42}{0.98919}{nospWin}
+  \nospratio{Best constant cell}{0.99958}{nospYellow}
+  \nospratio{Per-view oracle}{0.98644}{nospYellow}
+  \nospratio{Interleaved 1337}{0.98916}{nospYellow}
+  \nospratio{Interleaved 7}{0.98937}{nospYellow}
+  \nospratio{Interleaved 42}{0.98919}{nospYellow}
 \end{nospchart}
 \Cref{tab:w56-5} lists the arms and their numbers.
 \begin{table}[H]\centering\small

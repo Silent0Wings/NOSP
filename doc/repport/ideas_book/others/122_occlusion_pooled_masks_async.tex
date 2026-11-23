@@ -2,32 +2,49 @@
 
 \subsection*{Mechanism}
 A camera region's pooled mask is drawn at once. Idea \idearef{100}'s network infers the exact mask on a second thread for the next frame. Frame time is the larger of the render thread's CPU time and the GPU draw.
-\Cref{fig:o122-1} shows the run-time path.
+\Cref{fig:o122-1} shows what runs where, and what passes between the parts.
 \begin{figure}[H]\centering
-\begin{tikzpicture}[node distance=4mm and 5mm]
-  \node[nosp/data, text width=2.5cm] (n0) {camera region};
-  \node[nosp/gpu, text width=2.5cm, right=of n0] (n1) {pooled mask drawn now (GPU)};
-  \node[nosp/cpu, text width=2.5cm, right=of n1] (n2) {network infers exact mask (second thread)};
-  \node[nosp/data, text width=2.5cm, right=of n2] (n3) {mask for next frame};
-  \node[nosp/pass, text width=2.5cm, right=of n3] (n4) {frame};
-  \draw[nosp/arrow] (n0) -- (n1);
-  \draw[nosp/arrow] (n1) -- (n2);
-  \draw[nosp/arrow] (n2) -- (n3);
-  \draw[nosp/arrow] (n3) -- (n4);
+\begin{tikzpicture}[node distance=7mm and 12mm]
+  \node[nosp/data, text width=1.9cm] (reg) {camera region};
+  \node[nosp/gpu, text width=1.9cm, right=of reg] (pooled) {pooled mask drawn now};
+  \node[nosp/cpu, text width=1.9cm, right=of pooled] (net) {idea \idearef{100} network infers the exact mask};
+  \node[nosp/data, text width=1.9cm, right=of net] (nx) {exact mask for the next frame};
+  \node[nosp/pass, text width=1.9cm, right=of nx] (fr) {frame: larger of CPU and GPU time};
+  \node[nosp/model, text width=1.9cm, above=10mm of pooled] (pool) {region masks: idea \idearef{100} network and tau, built once};
+  \node[nosp/data, text width=1.9cm, above=10mm of net] (tree) {binary tree over group centroids (idea \idearef{101} layout)};
+  \draw[nosp/arrow] (reg) -- node[above, font=\scriptsize] {region} (pooled);
+  \draw[nosp/arrow] (pooled) -- (net);
+  \draw[nosp/arrow] (net) -- node[above, font=\scriptsize] {infers} (nx);
+  \draw[nosp/arrow] (nx) -- node[above, font=\scriptsize] {next} (fr);
+  \draw[nosp/arrow] (pool) -- node[right, font=\scriptsize] {masks} (pooled);
+  \draw[nosp/arrow] (tree) -- node[right, font=\scriptsize] {tree} (net);
+  \begin{scope}[on background layer]
+    \node[draw=nospGpu, dashed, rounded corners, fit=(pooled), inner sep=6pt, label={[font=\scriptsize, text=nospGpu]south west:GPU, now}] {};
+    \node[draw=nospCpu, dashed, rounded corners, fit=(net), inner sep=6pt, label={[font=\scriptsize, text=nospCpu]north east:CPU, 2nd thread}] {};
+  \end{scope}
 \end{tikzpicture}
-\caption{Schematic: 122\_occlusion\_pooled\_masks\_async at run time.}\label{fig:o122-1}
+\caption{122 architecture: the region's pooled mask is drawn at once; a second thread infers the exact mask for the next frame. Frame time is the larger of the render thread and the GPU draw.}\label{fig:o122-1}
 \end{figure}
 
 \subsection*{Visual}
 No picture of this idea exists in \texttt{doc/repport/diagrams/} or in \texttt{.ignore/benchmark\_results/}, so the sketch below is a schematic.
 \Cref{fig:o122-2} contrasts the fixed rule with the learned rule.
-\begin{figure}[H]\centering
-\begin{tikzpicture}[node distance=3mm]
-  \node[nosp/box, text width=10cm] (b) {Fixed rule: a stall whenever a mask is missing};
-  \node[nosp/model, text width=10cm, below=of b] (a) {Learned rule: pooled masks now, exact mask on a second thread};
-\end{tikzpicture}
-\caption{Schematic: the fixed rule against the learned rule for this idea.}\label{fig:o122-2}
-\end{figure}
+\nospsidebyside{back-face at the camera point}{%
+\fill[nospData!55] (-2.4,-1.2) rectangle ++(0.7,2.4);
+\fill[nospData!55] (-1.6,-1.2) rectangle ++(0.7,2.4);
+\fill[nospData!55] (-0.8,-1.2) rectangle ++(0.7,2.4);
+\fill[nospData!55] (0.0,-1.2) rectangle ++(0.7,2.4);
+\draw[nospSkip, dashed, thick] (0.8,-1.2) rectangle ++(0.7,2.4);
+\draw[nospSkip, dashed, thick] (1.6,-1.2) rectangle ++(0.7,2.4);
+\node[font=\scriptsize, text width=4.6cm, align=center] at (0,-1.8) {drawn: the parts that face the camera point};}{pooled mask now}{%
+\fill[nospData!55] (-2.4,-1.2) rectangle ++(0.7,2.4);
+\fill[nospData!55] (-1.6,-1.2) rectangle ++(0.7,2.4);
+\fill[nospData!55] (-0.8,-1.2) rectangle ++(0.7,2.4);
+\fill[nospData!55] (0.0,-1.2) rectangle ++(0.7,2.4);
+\fill[nospData!55] (0.8,-1.2) rectangle ++(0.7,2.4);
+\draw[nospSkip, dashed, thick] (1.6,-1.2) rectangle ++(0.7,2.4);
+\node[font=\scriptsize, text width=4.6cm, align=center] at (0,-1.8) {drawn: parts any view of the region may see; the exact mask follows next frame};}%
+  {The parts of one mesh, as an example: what each arm draws in a frame. Illustration, not a measured view.\label{fig:o122-2}}
 
 \subsection*{Model}
 No model is trained here: the idea reads idea \idearef{100}'s network on a second thread (abstract). Memory: 0.60 of the mesh (item 27).
@@ -51,6 +68,41 @@ Gate, as recorded: pooled plus async against back-face culling at the camera poi
 \caption{Schematic: arms, runs, criterion and outcome of the gate of 122\_occlusion\_pooled\_masks\_async.}\label{fig:o122-3}
 \end{figure}
 
+\subsection*{Guards of a run}
+\Cref{fig:o122-seq} shows a full run in order, and every point where a guard can stop it before the gate is read.
+\begin{nospseq}{run\_all.bat,integrity,run\_flow.py,tool (C++),GPU,gate}{122 full run: the stages of its flow and the guards that can stop it (red). Stages from its run\_flow.py; guards from the playground rules.\label{fig:o122-seq}}
+  \nospmsg{1}{2}{static check first}
+  \nospguard{2}{no fake data, launcher, gate spec}{BROKEN: ERROR verdict}
+  \nospmsg{1}{3}{full run (measured)}
+  \nospguard{3}{pins; idea \idearef{96}, \idearef{95}, \idearef{100} outputs}{stop}
+  \nospmsg{3}{4}{build at pin, \texttt{-{}-self-check}}
+  \nospguard{4}{self-check}{ERROR}
+  \nospmsg{3}{4}{tree, region masks (idea \idearef{100} network)}
+  \nospguard{3}{idea \idearef{100} network not degenerate}{BLOCKED}
+  \nospguard{3}{hardware preflight: RTX 3080, quiet}{INCOMPLETE}
+  \nospmsg{3}{4}{timing on camera paths: back-face pair, four arms}
+  \nospmsg{4}{5}{draw}
+  \nospreply{5}{4}{GPU timing}
+  \nospreply{4}{3}{rows, resident sizes}
+  \nospguard{3}{A/A: backface\_b / backface}{INCOMPLETE}
+  \nospmsg{3}{6}{per tier: worst-seed median and joint CI}
+  \nospnote{4}{FAIL 0 of 3 tiers (2026-11-17)}
+\end{nospseq}
+
+\subsection*{States}
+\Cref{fig:o122-st} follows one region: the pooled mask is drawn at once, the exact mask is inferred on the second thread, and it is used from the next frame.
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=18mm]
+  \node[nosp/state start, text width=2.4cm] (a) {pooled mask drawn};
+  \node[nosp/state, text width=2.6cm, right=of a] (b) {exact mask inferred (second thread)};
+  \node[nosp/state, text width=2.4cm, right=of b] (c) {exact mask ready};
+  \draw[nosp/trans] (a) to node{frame} (b);
+  \draw[nosp/trans] (b) to node{network done} (c);
+  \draw[nosp/trans] (c) to[bend left=40] node{next frame} (a);
+\end{tikzpicture}
+\caption{122 states of one camera region: the pooled mask is served at once, the exact mask arrives from the second thread for the next frame.}\label{fig:o122-st}
+\end{figure}
+
 \subsection*{Results against the baselines}
 \Cref{tab:o122-4} lists the results against the baselines.
 \begin{table}[H]\centering\small\raggedright
@@ -65,6 +117,14 @@ Pooled A/A control & 9 merged meshes & none & none & 0.9999-1.0002; half-width 0
 \bottomrule
 \end{tabularx}
 \end{table}
+\Cref{fig:o122-c1} charts the numbers of the table.
+\begin{nospchart}[nosp ratio, xmin=0.9, xmax=2.5, xtick={1.5,2.0}, nodes near coords style={/pgf/number format/precision=5}, height=4.6cm]{frame time ratio to back-face at the camera point (left of 1 is faster)}{T100k,T250k,T500k,Distance rule,A/A control}{Idea 122, pooled plus async against back-face at the point. Red: slower on every tier. Yellow: the budget-matched distance rule (range, reported, blocked run). Cyan: the pooled A/A control.\label{fig:o122-c1}}
+  \nospratio{T100k}{1.6292}{nospFail}
+  \nospratio{T250k}{1.2885}{nospFail}
+  \nospratio{T500k}{1.1682}{nospFail}
+  \nosprange{Distance rule}{1.92}{2.25}{nospYellow}
+  \nosprange{A/A control}{0.9999}{1.0002}{nospCyan}
+\end{nospchart}
 
 \subsection*{Limits and disclaimer}
 FAIL 0/3 on 2026-11-17. The first run was BLOCKED on 2026-11-14 after 11585 s (about 3.2 h) by idea \idearef{100}'s degenerate network; its timing was 12 to 34 \% slower than back-face (item 27). The audit (item 111): cause gate\_baseline, then no headroom, because the back-face index list is built before the rounds, untimed. Even with the CPU cost set to zero, the async arm is 9 \%, 14 \% and 14 \% slower on GPU time. I approved a variant (the pooled mask alone, gated on the whole mesh) (item 122, part b).

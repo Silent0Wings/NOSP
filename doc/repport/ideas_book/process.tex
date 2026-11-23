@@ -62,7 +62,55 @@ run, grey is an idea left at rest, and purple is a decision that belongs to me.
 \end{tikzpicture}}
 \end{center}
 
-\noindent The steps in words:
+\Cref{fig:idea_states} gives the states of one idea and the event that moves it on. \Cref{fig:run_seq} follows one queued run and every guard that can stop it.
+
+\begin{figure}[H]\centering
+\resizebox{\linewidth}{!}{%
+\begin{tikzpicture}[every node/.style={font=\small}]
+  \node[nosp/state start, text width=2.5cm] (p) at (0,0) {\textbf{proposed}\\{\scriptsize plan file, catalog entry}};
+  \node[nosp/state, text width=2.5cm] (g) at (3.6,0) {\textbf{gate declared}\\{\scriptsize before any result}};
+  \node[nosp/state, text width=2.5cm] (q) at (7.2,0) {\textbf{quick run}\\{\scriptsize wiring only, no verdict}};
+  \node[nosp/state, text width=2.5cm] (e) at (10.8,0) {\textbf{estimate written}\\{\scriptsize at most 180 min}};
+  \node[nosp/state, text width=2.5cm] (f) at (14.4,0) {\textbf{full run}\\{\scriptsize stopped at 150 \% of the estimate}};
+  \draw[nosp/trans] (p) -- node[midway, above=6mm, text width=1.8cm, align=center] {I declare it} (g);
+  \draw[nosp/trans] (g) -- node[midway, above=6mm, text width=1.8cm, align=center] {built, self-checked} (q);
+  \draw[nosp/trans] (q) -- node[midway, above=6mm, text width=1.8cm, align=center] {smoke test is sound} (e);
+  \draw[nosp/trans] (e) -- node[midway, above=6mm, text width=1.8cm, align=center] {lane A starts it} (f);
+  \node[nosp/state, draw=nospFail, fill=nospFail!10, text width=2.5cm] (err) at (0,-3.6) {\textbf{ERROR}\\{\scriptsize integrity BROKEN, or a stage crashes}};
+  \node[nosp/state, draw=nospRest, fill=nospRest!10, text width=2.5cm] (blk) at (3.6,-3.6) {\textbf{BLOCKED}\\{\scriptsize a network stage is not on the GPU}};
+  \node[nosp/state, draw=nospRest, fill=nospRest!10, text width=2.9cm] (inc) at (7.2,-3.6) {\textbf{INCOMPLETE}\\{\scriptsize preflight fails, control out of band, flow stops short}};
+  \node[nosp/state, draw=nospFail, fill=nospFail!10, text width=2.5cm] (fail) at (10.8,-3.6) {\textbf{FAIL}\\{\scriptsize gate not met}};
+  \node[nosp/state, text width=2.5cm] (pass) at (14.4,-3.6) {\textbf{PASS}\\{\scriptsize gate met}};
+  \foreach \v in {err,blk,inc,fail,pass} \draw[nosp/trans] (f) -- (\v);
+  \node[nosp/state end, text width=2.5cm] (grad) at (14.4,-6.6) {\textbf{graduated}\\{\scriptsize frozen in \texttt{winning\_ideas/}}};
+  \node[nosp/state, draw=nospRest, fill=nospRest!10, text width=2.5cm] (rest) at (5.4,-6.6) {\textbf{at rest}\\{\scriptsize I stop or park it}};
+  \draw[nosp/trans] (pass) -- node[midway, right] {clean PASS} (grad);
+  \foreach \v in {err,blk,inc,fail} \draw[nosp/trans] (\v) -- (rest);
+  \draw[nosp/trans, dashed] (pass) -- node[pos=0.3, fill=white, inner sep=1pt] {not clean: I decide} (rest);
+\end{tikzpicture}}
+\caption{States of one idea. A verdict state is final for its node; a change is a new idea. A clean PASS graduates at once and I am told afterwards; a PASS that is not clean is shown to me first.\label{fig:idea_states}}
+\end{figure}
+
+\begin{nospseq}{lanes.py,run\_all.bat,run\_measured,flow,record\_verdict}{One queued full run. Red boxes are guards: each one ends the run with the verdict written on its right, before any gate decision.\label{fig:run_seq}}
+  \nospnote{1}{cooldown: GPU below 47 $^{\circ}$C (50 min at most), quiet check}
+  \nospmsg{1}{2}{start the full run}
+  \nospguard{2}{static integrity check BROKEN}{ERROR, never reaches the gate}
+  \nospmsg{2}{3}{timed run}
+  \nospguard{3}{hardware preflight fails}{INCOMPLETE}
+  \nospguard{3}{load sample over 8 \%}{INVALID record}
+  \nospnote{3}{thermal guard pauses at 78 $^{\circ}$C, between stages only}
+  \nospmsg{3}{4}{run the stages}
+  \nospguard{4}{network on the CPU}{BLOCKED}
+  \nospguard{4}{control out of band}{INCOMPLETE}
+  \nospguard{4}{stage crashes}{ERROR}
+  \nospguard{1}{over 150 \% of estimate}{stopped, parked}
+  \nospreply{4}{3}{outputs}
+  \nospmsg{1}{5}{write the verdict}
+  \nospreply{5}{1}{PASS or FAIL}
+  \nospguard{1}{drawing idea, pictures not confirmed}{verdict refused}
+  \nospnote{1}{clean PASS: \texttt{graduate\_if\_clean.py}; not clean: I decide}
+\end{nospseq}
+
 \begin{enumerate}[leftmargin=*, itemsep=2pt]
   \item \textbf{Idea.} A plan file in \texttt{.ignore/\allowbreak{}implementation/\allowbreak{}}, a backlog entry and a folder
     \texttt{playground/\allowbreak{}NN\_\allowbreak{}name/\allowbreak{}} are made. The catalog gets an abstract, a family and a one-line
@@ -80,20 +128,10 @@ run, grey is an idea left at rest, and purple is a decision that belongs to me.
     the full-run estimate and a steady control of about 36 views. It is a smoke test, never a
     verdict (rules 5 and 14). Drawing ideas also get pictures (see the rules table below).
   \item \textbf{Written estimate.} The full-run estimate is written into \texttt{queue.md} as
-    \texttt{--estimate-min N}. The queue refuses a run over 180 minutes and stops a run at 150 \%
-    of its estimate (\texttt{lanes.py}).
-  \item \textbf{Full run.} It runs in lane A of \texttt{lanes.py}, one idea at a time. Before it
-    starts, the GPU must be below 47 \,$^{\circ}$C (the cooldown ends there, or after 50 minutes),
-    and a quiet check runs. \texttt{run\_\allowbreak{}measured.py} runs the preflight, samples the foreign CPU
-    load, can pin the timed command to chosen cores with \texttt{--pin-cores}, and can pause for heat
-    with \texttt{--thermal-guard}. The guard pauses at 78 \,$^{\circ}$C and resumes below 47
-    \,$^{\circ}$C, only between stages or meshes, never inside a timed block.
-  \item \textbf{Verdict.} \texttt{record\_\allowbreak{}verdict.py} writes the verdict and the numbers from the
-    files of the run only. The verdict is the worst result over the seeds and the controls, against
-    the gate as declared. An invalid hardware record never yields a clean PASS.
-  \item \textbf{Graduation.} A clean PASS graduates at once and I am told afterwards
-    (rule 11). A PASS that is not clean is parked and shown to me first.
+    \texttt{--estimate-min N}. The queue refuses a run over 180 minutes (\texttt{lanes.py}).
 \end{enumerate}
+
+\noindent The verdict is the worst result over the seeds and the controls, against the gate as declared, written by \texttt{record\_\allowbreak{}verdict.py} from the files of the run only.
 
 \noindent\textbf{My points.} I declare a gate, decides a family's rest, accepts a
 CPU network path, decides a result that is not clean, and answers any question that touches a
@@ -624,6 +662,15 @@ Total & & 171 \\
 \bottomrule
 \end{tabularx}
 \end{center}
+
+\Cref{fig:verdict_counts} shows the same counts as bars.
+
+\begin{nospchart}[nosp base=5.2cm, point meta=x]{ideas}{Graduated,FAIL,PASS not graduated,Not run or at rest,BLOCKED,INCOMPLETE}{Ideas by verdict. Green: graduated. Red: failed the gate. Yellow: PASS that did not graduate (includes idea \idearef{167}). Cyan: ended without a gate decision.\label{fig:verdict_counts}}
+  \addplot[nosp better] coordinates {(24,Graduated)};
+  \addplot[nosp worse] coordinates {(83,FAIL)};
+  \addplot[nosp reported] coordinates {(30,PASS not graduated)};
+  \addplot[nosp neutral] coordinates {(13,Not run or at rest) (16,BLOCKED) (5,INCOMPLETE)};
+\end{nospchart}
 
 \noindent Cross-checks. The \texttt{verdict.json} files give 24 PASS graduated, 30 other PASS,
 83 FAIL, 19 INCOMPLETE and 15 with no file. The last two groups together (34) match the lineage

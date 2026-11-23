@@ -1,33 +1,41 @@
 \ideaheader{173\string_scene\string_table\string_gpu\string_bins}{Idea 173: Scene table with GPU bins: upper limit}{\textcolor{nospRest}{\textbf{MEASUREMENT, INCOMPLETE BY DESIGN}}}{culling}{measurement}{GPU}{none}{An upper limit for moving winner 147's normal-bin test off the processor in the scene: the bin ranges are prepared outside the clock.}
 
 \subsection*{Mechanism}
-The oracle is not a method: it knows the camera path in advance. It shows the most a GPU bin test could gain. If the oracle is at least 2 \% faster than the table arm at every size, a real one-pass GPU bin test is built.
-\Cref{fig:o173-1} shows the mechanism at run time.
+The oracle is not a method: it knows the camera path in advance and shows the most a GPU bin test could gain. At least 2 \% faster than the table arm at every size means a real one-pass GPU bin test is built.
+\Cref{fig:o173-1} shows the parts, where each runs and what passes between them.
 \begin{figure}[H]\centering
-\begin{tikzpicture}[node distance=4mm and 5mm]
-  \node[nosp/data, text width=2.9cm] (m0) {winner 168 scene loop};
-  \node[nosp/gpu, text width=2.9cm, right=of m0] (m1) {oracle arm: bin ranges prepared before the timed loop};
-  \node[nosp/gpu, text width=2.9cm, right=of m1] (m2) {draw the same objects as the bins arm};
-  \node[nosp/cpu, text width=2.9cm, right=of m2] (m3) {compare with the table arm of winner \idearef{145}};
-  \draw[nosp/arrow] (m0) -- (m1);
-  \draw[nosp/arrow] (m1) -- (m2);
-  \draw[nosp/arrow] (m2) -- (m3);
+\begin{tikzpicture}[node distance=7mm and 15mm]
+  \node[nosp/data, text width=2.5cm] (n0) {winner 168 scene loop};
+  \node[nosp/gpu, text width=2.5cm, right=of n0] (n1) {oracle arm: bin ranges prepared before the timed loop};
+  \node[nosp/gpu, text width=2.5cm, right=of n1] (n2) {draw the same objects as the bins arm};
+  \node[nosp/cpu, text width=2.5cm, right=of n2] (n3) {compare with winner \idearef{145}'s table arm};
+  \node[nosp/model, text width=2.5cm, above=of n1] (t0) {camera path known in advance (the oracle is not a method)};
+  \draw[nosp/arrow] (n0) -- node[above, font=\scriptsize] {scene} (n1);
+  \draw[nosp/arrow] (n1) -- node[above, font=\scriptsize] {ranges} (n2);
+  \draw[nosp/arrow] (n2) -- node[above, font=\scriptsize] {times} (n3);
+  \draw[nosp/arrow] (t0) -- (n1);
+  \begin{scope}[on background layer]
+    \node[draw=nospGpu, dashed, rounded corners, fit=(n1)(n2), inner sep=6pt, label={[font=\scriptsize, text=nospGpu]north:GPU, timed}] {};
+    \node[draw=nospCpu, dashed, rounded corners, fit=(n3), inner sep=6pt, label={[font=\scriptsize, text=nospCpu]north:CPU}] {};
+  \end{scope}
 \end{tikzpicture}
-\caption{\texttt{173\_scene\_table\_gpu\_bins} at run time (steps, not a measured timeline).}\label{fig:o173-1}
+\caption{173 architecture: the oracle's bin ranges are prepared outside the clock; only the draw is timed on the GPU, then the CPU compares the arms.\label{fig:o173-1}}
 \end{figure}
 
 \subsection*{Visual}
 \Cref{fig:o173-2} shows the setup.
-\begin{figure}[H]\centering
-\begin{tikzpicture}[node distance=4mm and 5mm]
-  \node[nosp/data, text width=2.9cm] (s0) {one view};
-  \node[nosp/cpu, text width=2.9cm, right=of s0] (s1) {same walk, counters off};
-  \node[nosp/gpu, text width=2.9cm, right=of s1] (s2) {time set beside counted work};
-  \draw[nosp/arrow] (s0) -- (s1);
-  \draw[nosp/arrow] (s1) -- (s2);
-\end{tikzpicture}
-\caption{Schematic: how \texttt{173\_scene\_table\_gpu\_bins} picks its answer. No picture of this idea exists in the repository.}\label{fig:o173-2}
-\end{figure}
+\nospsidebyside{real bins arm}{%
+  \node[nosp/cpu, font=\scriptsize, text width=1.8cm] at (-1.2,0.5) {bin ranges per frame};
+  \node[nosp/gpu, font=\scriptsize, text width=1.2cm] at (1.1,0.5) {draw};
+  \draw[nosp/arrow] (-0.2,0.5) -- (0.4,0.5);
+  \draw[nospData, thick] (-2.3,-0.2) -- (1.9,-0.2); \node[font=\scriptsize] at (-0.2,-0.5) {inside the clock};}{%
+  oracle arm}{%
+  \node[nosp/cpu, dashed, draw=nospSkip, font=\scriptsize, text width=1.8cm] at (-1.2,0.5) {bin ranges prepared};
+  \node[nosp/gpu, font=\scriptsize, text width=1.2cm] at (1.1,0.5) {draw};
+  \draw[nosp/arrow] (-0.2,0.5) -- (0.4,0.5);
+  \draw[nospData, thick] (0.4,-0.2) -- (1.9,-0.2); \node[font=\scriptsize] at (1.15,-0.5) {clock};
+  \node[font=\scriptsize, nospSkip] at (-1.2,-0.5) {outside the clock};}%
+  {What each arm puts inside the timed region, as an example. Illustration, not a measured view.\label{fig:o173-2}}
 
 \subsection*{Model}
 No model is trained.
@@ -48,6 +56,25 @@ No model is trained.
 \end{figure}
 Gate as declared (items 184 and 186): a measurement only. The summary carries a decision line: room for GPU bins when the oracle arm is at least 2 \% faster than the table arm at every size.
 
+\subsection*{Guards of a run}
+\Cref{fig:o173-seq} shows a full run in order, and every point where a guard can stop it before the gate is read.
+\begin{nospseq}{run\_all.bat,integrity,run\_flow.py,tool (C++),GPU,gate}{173 full run: the stages of its flow and the guards that can stop it (red). Stages from its run\_flow.py; guards from the playground rules.\label{fig:o173-seq}}
+  \nospmsg{1}{2}{static check first}
+  \nospguard{2}{no fake data, launcher, gate spec}{BROKEN: ERROR verdict}
+  \nospmsg{1}{3}{full run (measured)}
+  \nospguard{3}{pins: scene, path and mesh table files}{stop}
+  \nospmsg{3}{4}{tool at its pin: selfchecks, 27 tables, mixed-scene check}
+  \nospguard{4}{self-check}{ERROR}
+  \nospguard{3}{hardware preflight: RTX 3080, quiet}{INCOMPLETE}
+  \nospmsg{3}{4}{timing: five arms, shuffled rounds}
+  \nospmsg{4}{5}{draw each arm}
+  \nospreply{5}{4}{GPU timer queries}
+  \nospreply{4}{3}{rows}
+  \nospguard{3}{A/A control}{INCOMPLETE}
+  \nospmsg{3}{6}{summary: decision line (oracle $\ge$ 2 \% faster)}
+  \nospnote{3}{MEASUREMENT, INCOMPLETE by design: room for GPU bins YES}
+\end{nospseq}
+
 \subsection*{Results against the baselines}
 \Cref{tab:o173-4} lists the results against the baselines.
 \begin{table}[H]\centering\small
@@ -62,6 +89,18 @@ Real bins arm, index ranges per frame & 10 / 40 / 160 objects & none & host & 1,
 \bottomrule
 \end{tabularx}
 \end{table}
+\Cref{fig:o173-c1} charts the oracle against the table arm at each scene size.
+\begin{nospchart}[nosp ratio, height=3.2cm]{oracle time / table arm time (below 1 = faster)}{10 objects,40 objects,160 objects}{173 oracle against the table arm of winner \idearef{145}. The upper limit of the oracle is about 10 \% faster at every size.\label{fig:o173-c1}}
+  \nospratio{10 objects}{0.8968}{nospWin}
+  \nospratio{40 objects}{0.9020}{nospWin}
+  \nospratio{160 objects}{0.9009}{nospWin}
+\end{nospchart}
+\Cref{fig:o173-c2} charts the real bins arm beside the table arm.
+\begin{nospchart}[nosp base, height=4.4cm, scaled x ticks=false, legend style={at={(0.5,-0.4)}, anchor=north, legend columns=-1, font=\scriptsize, draw=none}]{values as listed in the table}{10 objects,40 objects,160 objects}{173 real bins arm (yellow, reported) and the table arm (cyan) at each scene size.\label{fig:o173-c2}}
+  \addplot[nosp reported, bar shift=-3.5pt] coordinates {(1973,10 objects) (6429,40 objects) (27794,160 objects)};
+  \addplot[nosp neutral, bar shift=3.5pt] coordinates {(1236,10 objects) (3885,40 objects) (17228,160 objects)};
+  \legend{real bins arm, table arm}
+\end{nospchart}
 
 \subsection*{Limits and disclaimer}
 \begin{itemize}[nosep]

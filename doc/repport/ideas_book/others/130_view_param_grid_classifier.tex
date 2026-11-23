@@ -2,21 +2,37 @@
 
 \subsection*{Mechanism}
 Instead of regressing a split normal and snapping it to a grid, a classifier picks one of 21 grid normals per view. A cost-aware loss is used, and the most-common-class ablation is reported.
-\Cref{fig:o130-1} shows the steps at run time.
+\Cref{fig:o130-1} shows which part runs where and what passes between them; \Cref{fig:o130-sbs} compares it with the fixed rule.
 \begin{figure}[H]\centering
-\begin{tikzpicture}[node distance=4mm and 5mm]
-  \node[nosp/data, text width=2.5cm] (n0) {camera view};
-  \node[nosp/cpu, text width=2.5cm, right=of n0] (n1) {classifier picks grid normal (CPU)};
-  \node[nosp/data, text width=2.5cm, right=of n1] (n2) {normal per view};
-  \node[nosp/cpu, text width=2.5cm, right=of n2] (n3) {split build (CPU)};
-  \node[nosp/pass, text width=2.5cm, right=of n3] (n4) {tree quality};
-  \draw[nosp/arrow] (n0) -- (n1);
-  \draw[nosp/arrow] (n1) -- (n2);
-  \draw[nosp/arrow] (n2) -- (n3);
-  \draw[nosp/arrow] (n3) -- (n4);
+\begin{tikzpicture}[node distance=8mm and 13mm]
+  \node[nosp/data, text width=2.2cm] (v) {camera view};
+  \node[nosp/cpu, text width=2.6cm, right=of v] (c) {classifier picks a grid normal (native AVX2)};
+  \node[nosp/cpu, text width=2.4cm, right=of c] (b) {split build};
+  \node[nosp/box, text width=2.0cm, right=of b] (q) {tree quality};
+  \node[nosp/model, text width=3.2cm, above=of c] (m) {grid classifier and offset head (ONNX, 105,575 bytes)};
+  \draw[nosp/arrow] (v) -- node[below, font=\scriptsize, align=center] {30-d\\features} (c);
+  \draw[nosp/arrow] (m) -- node[right, font=\scriptsize] {weights} (c);
+  \draw[nosp/arrow] (c) -- node[below, font=\scriptsize, align=center] {1 of 21\\normals} (b);
+  \draw[nosp/arrow] (b) -- (q);
+  \begin{scope}[on background layer]
+    \node[draw=nospCpu, dashed, rounded corners, fit=(v)(c)(b)(q), inner sep=6pt,
+      label={[font=\scriptsize, text=nospCpu, anchor=north east]south east:CPU, 2.37 us per view}] {};
+    \node[draw=nospGpu, dashed, rounded corners, fit=(m), inner sep=6pt,
+      label={[font=\scriptsize, text=nospGpu, anchor=south east]north east:GPU, trained offline}] {};
+  \end{scope}
 \end{tikzpicture}
-\caption{Schematic: 130\_view\_param\_grid\_classifier at run time.}\label{fig:o130-1}
+\caption{Idea 130 architecture: the classifier, trained on the GPU, runs natively on the CPU and gives one grid normal per view for the split build.}\label{fig:o130-1}
 \end{figure}
+\nospsidebyside{fixed rule: regress, then snap}{%
+  \foreach \i in {0,...,6} \foreach \j in {0,1,2} \fill[gray!55] (-1.8+\i*0.6,-0.8+\j*0.7) circle (0.07);
+  \draw[nosp/arrow, nospModel] (-2.2,-1.1) -- (0.35,0.28);
+  \draw[nospSkip, thick, dashed] (0.35,0.28) -- (0.6,0.6);
+  \node[font=\scriptsize, text width=4.6cm, align=center] at (0,-1.6) {a normal is regressed, then snapped to the nearest grid point};}{%
+  learned rule: pick one grid normal}{%
+  \foreach \i in {0,...,6} \foreach \j in {0,1,2} \fill[gray!55] (-1.8+\i*0.6,-0.8+\j*0.7) circle (0.07);
+  \fill[nospWin] (0.6,0.6) circle (0.14);
+  \node[font=\scriptsize, text width=4.6cm, align=center] at (0,-1.6) {the classifier picks one of the grid normals directly};}%
+  {The grid of normals as dots, as an example: the usual regress-and-snap rule against the classifier of idea \idearef{130}. Illustration, not a measured view.\label{fig:o130-sbs}}
 
 \subsection*{Visual}
 No picture of this idea exists in \texttt{doc/repport/diagrams/} or in \texttt{.ignore/benchmark\_results/}, so the sketch below is a schematic.
@@ -65,6 +81,23 @@ Gate, as recorded: every run must satisfy the classifier against the AA-SAH\cite
 \caption{Schematic: arms, runs, criterion and outcome of the gate of 130\_view\_param\_grid\_classifier.}\label{fig:o130-4}
 \end{figure}
 
+\subsection*{Guards of a run}
+\Cref{fig:o130-seq} shows the run in order and every guard that can stop it before the gate is read.
+\begin{nospseq}{run\_all.bat,integrity,run\_flow.py,Python (GPU),tool (C++),gate}{130 full run: the stages of its flow and the guards that can stop it (red). Stages from its run\_flow.py; guards from the playground rules.\label{fig:o130-seq}}
+  \nospmsg{1}{2}{static check first}
+  \nospguard{2}{no fake data, launcher, gate spec}{BROKEN: ERROR verdict}
+  \nospmsg{1}{3}{full run}
+  \nospguard{3}{pins: reused files and the evaluator}{stop}
+  \nospmsg{3}{4}{dataset, features, train on the GPU}
+  \nospreply{4}{3}{ONNX, AVX2 weights}
+  \nospguard{3}{network must decide on validation views}{checked before any scoring}
+  \nospmsg{3}{5}{latency: native per view, A/A}
+  \nospreply{5}{3}{2.37 us per view}
+  \nospmsg{3}{5}{predict and eval: every arm and the PCA planes}
+  \nospmsg{3}{6}{vs AA-SAH and vs PCA at most 1, latency under 100 us}
+  \nospnote{3}{FAIL 0 of 1 (2026-11-17): 1.0019 against AA-SAH}
+\end{nospseq}
+
 \subsection*{Results against the baselines}
 \Cref{tab:o130-5} lists the arms and their results.
 \begin{table}[H]\centering\small\raggedright
@@ -79,6 +112,15 @@ Joint 21 x 25 arm (reported) & view set of idea \idearef{16} & GPU & CPU & valid
 \bottomrule
 \end{tabularx}
 \end{table}
+\Cref{fig:o130-c1} charts the classifier's cost against the two baselines.
+\begin{nospchart}[nosp ratio, height=3.2cm]{classifier cost as a ratio of the baseline (below 1 is better)}{vs AA-SAH,vs PCA}{130, the grid classifier against AA-SAH (the gated baseline) and PCA.\label{fig:o130-c1}}
+  \nospratio{vs AA-SAH}{1.0019}{nospFail}
+  \nospratio{vs PCA}{0.9718}{nospWin}
+\end{nospchart}
+\Cref{fig:o130-c2} charts the validation top-1 of the two classifier arms.
+\begin{nospchart}[nosp base, height=3.2cm, xmin=0, xmax=1]{validation top-1}{Grid classifier,Joint 21 x 25 arm}{130, validation top-1 of the 21-normal classifier and of the joint arm (reported).\label{fig:o130-c2}}
+  \addplot[nosp reported] coordinates {(0.6867,Grid classifier) (0.3533,Joint 21 x 25 arm)};
+\end{nospchart}
 
 \subsection*{Limits and disclaimer}
 FAIL 0/1. The classifier is 0.19 \% worse than the AA-SAH baseline (ratio 1.0019), so it fails its gate (item 83). Audit (item 84): REITERATE, cause training\_data in the offset head: a per-class sigmoid offset trained with SmoothL1 lands on the oracle cell 3 times in 600. The most-common-class guard is reported only (item 36). Inference is solved; the loss is in the offset. Hardware record VALID.

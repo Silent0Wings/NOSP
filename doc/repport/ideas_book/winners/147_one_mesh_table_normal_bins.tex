@@ -151,7 +151,7 @@ Gate, as recorded: for every size tier, the median over meshes of the pooled fra
 
 \subsection*{Results against the baselines}
 \Cref{fig:w147-c1} charts the recorded results.
-\begin{nospchart}[nosp gain]{\% faster than the whole mesh (right) or slower (left)}{T100k gated,T250k gated,T500k gated,T100k summed,T250k summed,T500k summed}{147 against the whole mesh. Green: the gated frame rule (the longer of GPU and host time). Grey: GPU and host time added, reported only. 9 meshes, 108 views, worst of 3 seeds.\label{fig:w147-c1}}
+\begin{nospchart}[nosp gain]{\% faster than the whole mesh (right) or slower (left)}{T100k gated,T250k gated,T500k gated,T100k summed,T250k summed,T500k summed}{147 against the whole mesh. Green: the gated frame rule (the longer of GPU and host time). Red: GPU and host time added (slower), reported only. 9 meshes, 108 views, worst of 3 seeds.\label{fig:w147-c1}}
   \addplot[nosp better] coordinates {(18.2,T100k gated) (22.4,T250k gated) (33.4,T500k gated)};
   \addplot[nosp worse] coordinates {(-51.8,T100k summed) (-47.9,T250k summed) (-29.3,T500k summed)};
 \end{nospchart}

@@ -1,33 +1,47 @@
 \ideaheader{\detokenize{123_occlusion_gpu_driven_culling}}{Idea 123: GPU-driven occlusion culling}{\verdictNotRun}{culling}{inference}{GPU}{speed}{The learned culling runs fully on the GPU: a compute-shader network, a cell mask and an indirect multi-draw, so only the camera enters the bus.}
 
 \subsection*{Mechanism}
-Idea \idearef{100}'s network moves to a compute shader that reads the camera uniform. It builds the cell mask and an indirect draw list on the GPU, and multi-draws the kept cells of one shared mesh.
-\Cref{fig:o123-1} shows the mechanism at run time.
+Idea \idearef{100}'s network runs in a compute shader that reads the camera uniform, builds the cell mask and the indirect draw list, and multi-draws the kept cells of one shared mesh.
+\Cref{fig:o123-1} shows the parts, where each runs and what passes between them.
 \begin{figure}[H]\centering
-\begin{tikzpicture}[node distance=4mm and 5mm]
+\begin{tikzpicture}[node distance=7mm and 15mm]
   \node[nosp/data, text width=2.5cm] (n0) {camera uniform};
-  \node[nosp/gpu, text width=2.5cm, right=of n0] (n1) {compute-shader network (GPU)};
-  \node[nosp/data, text width=2.5cm, right=of n1] (n2) {cell mask on GPU};
-  \node[nosp/gpu, text width=2.5cm, right=of n2] (n3) {indirect multi-draw (GPU)};
-  \node[nosp/pass, text width=2.5cm, right=of n3] (n4) {frame};
-  \draw[nosp/arrow] (n0) -- (n1);
-  \draw[nosp/arrow] (n1) -- (n2);
-  \draw[nosp/arrow] (n2) -- (n3);
-  \draw[nosp/arrow] (n3) -- (n4);
+  \node[nosp/gpu, text width=2.5cm, right=of n0] (n1) {compute-shader network};
+  \node[nosp/gpu, text width=2.5cm, right=of n1] (n2) {cell mask and indirect draw list};
+  \node[nosp/gpu, text width=2.5cm, right=of n2] (n3) {indirect multi-draw};
+  \node[nosp/model, text width=2.5cm, above=of n1] (t0) {idea \idearef{100} weights as float32 (built once)};
+  \node[nosp/model, text width=2.5cm, above=of n2] (t1) {binary tree and ancestor lists over group centroids (built once)};
+  \draw[nosp/arrow] (n0) -- node[above, font=\scriptsize] {uniform} (n1);
+  \draw[nosp/arrow] (n1) -- node[above, font=\scriptsize] {mask} (n2);
+  \draw[nosp/arrow] (n2) -- node[above, font=\scriptsize] {list} (n3);
+  \draw[nosp/arrow] (t0) -- (n1);
+  \draw[nosp/arrow] (t1) -- (n2);
+  \begin{scope}[on background layer]
+    \node[draw=nospCpu, dashed, rounded corners, fit=(n0), inner sep=6pt, label={[font=\scriptsize, text=nospCpu]north:CPU}] {};
+    \node[draw=nospGpu, dashed, rounded corners, fit=(n1)(n2)(n3)(t0)(t1), inner sep=6pt, label={[font=\scriptsize, text=nospGpu]north:GPU}] {};
+  \end{scope}
 \end{tikzpicture}
-\caption{Schematic: 123\_occlusion\_gpu\_driven\_culling at run time.}\label{fig:o123-1}
+\caption{123 architecture, as designed: only the camera uniform crosses the bus (at most 256 bytes per frame); the network, mask and draw list stay on the GPU.\label{fig:o123-1}}
 \end{figure}
 
 \subsection*{Visual}
 No picture of this idea exists in \texttt{doc/repport/diagrams/} or in \texttt{.ignore/benchmark\_results/}, so the sketch below is a schematic.
 \Cref{fig:o123-2} shows the setup.
-\begin{figure}[H]\centering
-\begin{tikzpicture}[node distance=3mm]
-  \node[nosp/box, text width=10cm] (b) {Fixed rule: CPU network, CPU draw list};
-  \node[nosp/model, text width=10cm, below=of b] (a) {Learned rule: compute-shader network, GPU draw list};
-\end{tikzpicture}
-\caption{Schematic: the fixed rule against the learned rule for this idea.}\label{fig:o123-2}
-\end{figure}
+\nospsidebyside{CPU path}{%
+  \node[nosp/data, font=\scriptsize, text width=2.2cm, minimum height=5mm] at (0,1.5) {camera};
+  \node[nosp/cpu, font=\scriptsize, text width=2.2cm, minimum height=5mm] at (0,0.6) {network (CPU)};
+  \node[nosp/cpu, font=\scriptsize, text width=2.2cm, minimum height=5mm] at (0,-0.3) {draw list (CPU)};
+  \node[nosp/gpu, font=\scriptsize, text width=2.2cm, minimum height=5mm] at (0,-1.2) {draw (GPU)};
+  \draw[nosp/arrow] (0,1.2) -- (0,0.9); \draw[nosp/arrow] (0,0.3) -- (0,0); \draw[nosp/arrow] (0,-0.6) -- (0,-0.9);
+  \node[font=\scriptsize, nospSkip, right] at (0.2,-0.75) {list over the bus};}{%
+  GPU-driven path}{%
+  \node[nosp/data, font=\scriptsize, text width=2.2cm, minimum height=5mm] at (0,1.5) {camera uniform};
+  \node[nosp/gpu, font=\scriptsize, text width=2.2cm, minimum height=5mm] at (0,0.6) {network (GPU)};
+  \node[nosp/gpu, font=\scriptsize, text width=2.2cm, minimum height=5mm] at (0,-0.3) {draw list (GPU)};
+  \node[nosp/gpu, font=\scriptsize, text width=2.2cm, minimum height=5mm] at (0,-1.2) {draw (GPU)};
+  \draw[nosp/arrow] (0,1.2) -- (0,0.9); \draw[nosp/arrow] (0,0.3) -- (0,0); \draw[nosp/arrow] (0,-0.6) -- (0,-0.9);
+  \node[font=\scriptsize, anchor=west] at (1.15,1.5) {at most 256 bytes};}%
+  {The two paths of one frame, as an example. Illustration, not a measured view.\label{fig:o123-2}}
 
 \subsection*{Model}
 No model is trained in this idea: the network is idea \idearef{100}'s, moved to the GPU as one batch per mesh and seed (item 124). Layers and size: \notrecorded.
@@ -50,6 +64,27 @@ Gate, as recorded: GPU time against the full mesh, GPU memory near one mesh, at 
 \end{tikzpicture}
 \caption{Schematic: arms, runs, criterion and outcome of the gate of 123\_occlusion\_gpu\_driven\_culling.}\label{fig:o123-3}
 \end{figure}
+
+\subsection*{Guards of a run}
+\Cref{fig:o123-seq} shows a full run in order, and every point where a guard can stop it before the gate is read.
+\begin{nospseq}{run\_all.bat,integrity,run\_flow.py,tool (C++),GPU,gate}{123 full run: the stages of its flow and the guards that can stop it (red). Stages from its run\_flow.py; guards from the playground rules.\label{fig:o123-seq}}
+  \nospmsg{1}{2}{static check first}
+  \nospguard{2}{no fake data, launcher, gate spec}{BROKEN: ERROR verdict}
+  \nospmsg{1}{3}{full run (measured)}
+  \nospguard{3}{pins: ideas \idearef{95}, \idearef{96}, \idearef{100} outputs match}{stop}
+  \nospmsg{3}{4}{tool at its pin, \texttt{-{}-self-check}}
+  \nospguard{4}{self-check}{ERROR}
+  \nospnote{3}{tree, weights (float32 layout), masks}
+  \nospguard{3}{hardware preflight: RTX 3080, quiet}{INCOMPLETE}
+  \nospmsg{3}{4}{draw: all arms on idea \idearef{96} cap views}
+  \nospmsg{4}{5}{compute-shader network, indirect multi-draw}
+  \nospreply{5}{4}{readback}
+  \nospguard{4}{readback matches CUDA batch and CPU mask}{stop}
+  \nospreply{4}{3}{rows}
+  \nospguard{3}{A/A control, degeneracy guard}{INCOMPLETE}
+  \nospmsg{3}{6}{per tier: median and CI}
+  \nospnote{3}{NOT RUN: coded 2026-11-18 (item 124), no timing}
+\end{nospseq}
 
 \subsection*{Results against the baselines}
 \Cref{tab:o123-4} lists the results against the baselines.

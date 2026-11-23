@@ -36,7 +36,7 @@
 \end{winnercard}
 
 \subsection*{Mechanism}
-The camera's view direction is compared with the stored anchors (host work). If the view falls inside an anchor's zone, the stored list of visible parts is reused. If not, the trained network runs on the GPU for this view, its answer is stored in a ring of K anchors, and the list is drawn. The tuned setting is K = 4 anchors, a 4-degree zone, a linear search and a ring store.
+The camera's view direction is compared with the stored anchors (host work). A view inside an anchor's zone reuses its stored list; any other view runs the network on the GPU and stores the answer in a ring of K anchors. The tuned setting is K = 4 anchors, a 4-degree zone, a linear search and a ring store.
 \Cref{fig:w165-1} shows how it runs.
 \begin{figure}[H]\centering
 \begin{tikzpicture}[node distance=5mm and 7mm]
@@ -49,6 +49,44 @@ The camera's view direction is compared with the stored anchors (host work). If 
   \draw[nosp/arrow] (c) -- (e); \draw[nosp/arrow] (d.east) -- (e.south);
 \end{tikzpicture}
 \caption{165 at run time: the zone test is host work and is counted; the network only runs on a miss.}\label{fig:w165-1}
+\end{figure}
+
+\subsection*{Architecture}
+\Cref{fig:w165-arch} shows which part runs where and what passes between them: the host tests the view against four anchors; only a miss runs idea \idearef{149}'s network on the GPU.
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=6mm and 8mm]
+  \node[nosp/data, text width=1.8cm] (dir) {view direction};
+  \node[nosp/cpu, text width=2.4cm, right=of dir] (z) {host: zone test against K = 4 anchors};
+  \node[nosp/gpu, text width=2.4cm, right=of z] (net) {network on the GPU, on a miss only};
+  \node[nosp/gpu, text width=2.0cm, right=of net] (dr) {draw the kept parts};
+  \node[nosp/data, text width=2.6cm, below=of net] (ring) {ring of 4 anchors, each with its stored list};
+  \node[nosp/model, text width=2.7cm, above=of net] (w) {idea 149's networks (54 files, pinned)};
+  \draw[nosp/arrow] (dir) -- (z);
+  \draw[nosp/arrow] (z) -- node[above, font=\scriptsize] {miss} (net);
+  \draw[nosp/arrow] (net) -- node[right, font=\scriptsize] {store} (ring);
+  \draw[nosp/arrow] (z.south) |- node[below right, font=\scriptsize] {hit} (ring.west);
+  \draw[nosp/arrow] (ring.east) -| (dr.south);
+  \draw[nosp/arrow] (net) -- (dr); \draw[nosp/arrow] (w) -- (net);
+  \begin{scope}[on background layer]
+    \node[draw=nospCpu, dashed, rounded corners, fit=(z), inner sep=6pt,
+      label={[font=\scriptsize, text=nospCpu]north:CPU, every frame (timed)}] {};
+    \node[draw=nospGpu, dashed, rounded corners, fit=(net)(dr)(w), inner sep=6pt,
+      label={[font=\scriptsize, text=nospGpu]north east:GPU}] {};
+  \end{scope}
+\end{tikzpicture}
+\caption{165 architecture: the zone test is host work and is counted; the network and the draw are on the GPU.}\label{fig:w165-arch}
+\end{figure}
+
+\Cref{fig:w165-state} shows the two states of the anchor cache.
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=34mm]
+  \node[nosp/state start, text width=3.2cm] (i) {view inside an anchor zone: stored list drawn};
+  \node[nosp/state, right=of i, text width=3.2cm] (n) {network runs, answer stored in the ring};
+  \draw[nosp/trans] (i) to[bend left=18] node[above] {view outside all 4 zones} (n);
+  \draw[nosp/trans] (n) to[bend left=18] node[below] {answer stored} (i);
+  \draw[nosp/trans] (i) to[out=120, in=60, looseness=7] node[above] {view inside a zone: reuse} (i);
+\end{tikzpicture}
+\caption{165 states of the anchor cache (K = 4 anchors, 4-degree zones, linear search).}\label{fig:w165-state}
 \end{figure}
 
 \subsection*{Visual}
@@ -91,6 +129,27 @@ No model is trained here. The networks are idea \idearef{149}'s trained networks
 \end{tikzpicture}
 \caption{165 gate. Gate text as recorded (GateSpec): every tier must satisfy median\_ratio\_vs\_v2 $<$ 1, ci\_upper\_vs\_v2 $<$ 1, median\_ratio\_vs\_whole $<$ 1 and ci\_upper\_vs\_whole $<$ 1 (3 of 3 tiers). Holes are reported only.}\label{fig:w165-3}
 \end{figure}
+
+\subsection*{Guards of a run}
+\Cref{fig:w165-seq} shows a full run in order, and every point where a guard can stop it before the gate is read.
+\begin{nospseq}{run\_all.bat,run\_flow.py,tool (C++),GPU,gate}{165 full run: the stages of its flow and the guards that can stop it (red). Stages from its run\_flow.py; guards from the playground rules.\label{fig:w165-seq}}
+  \nospguard{1}{static integrity check first}{BROKEN: ERROR verdict}
+  \nospmsg{1}{2}{full run (measured)}
+  \nospguard{2}{hardware preflight: RTX 3080, quiet}{INCOMPLETE}
+  \nospguard{2}{pins: inputs match their hashes}{stop}
+  \nospmsg{2}{3}{\texttt{-{}-self-check}, same-as-149 counts on one held view}
+  \nospguard{3}{self-check}{ERROR}
+  \nospnote{2}{split: held-out views of 149; 24 tuning views apart}
+  \nospnote{2}{tune: one setting per protocol, frozen before timing}
+  \nospguard{2}{full-run estimate over 3 hours}{STOP}
+  \nospmsg{2}{3}{timing: V2 setting with A/A twin, tuned onion, whole mesh}
+  \nospmsg{3}{4}{draw every arm, GPU timer queries}
+  \nospreply{3}{2}{rows}
+  \nospguard{2}{A/A within 0.15 \% of 1}{INCOMPLETE}
+  \nospmsg{2}{5}{per tier: against V2 and the whole mesh, worst of 3 seeds}
+  \nospnote{5}{PASS 3/3 (2026-11-19)}
+\end{nospseq}
+
 
 \subsection*{Results against the baselines}
 Gate result: PASS 3 of 3 tiers (full run, 2026-11-19). The hardware record is INVALID (see Limits).

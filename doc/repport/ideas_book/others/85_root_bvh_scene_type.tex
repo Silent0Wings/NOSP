@@ -2,20 +2,37 @@
 
 \subsection*{Mechanism}
 Idea \idearef{81} suggested that scenes of three types gain most from idea \idearef{75}'s per-view pick. This idea tests it on 48 meshes that no earlier idea used: 8 each of architecture, clutter and interior, and 24 single objects (8 each of organic, thin and lowpoly). For each mesh and view, the pick is timed against the default SAH \citep{goldsmith1987automatic,macdonald1990heuristics} tree, with each tree traced from its own copy.
-\Cref{fig:o85-1} shows the run-time path.
+
+\subsection*{Architecture}
+\Cref{fig:o85-arch} shows which part runs where: the picks are recorded beforehand; the timed part is each tree traced on the CPU from its own copy.
 \begin{figure}[H]\centering
-\begin{tikzpicture}[node distance=6mm and 9mm]
-  \node[nosp/data, text width=2.6cm] (m) {48 new meshes (3 scene types, 3 object types)};
-  \node[nosp/cpu, right=of m, text width=2.6cm] (pick) {per-view pick (idea \idearef{76} lookup)};
-  \node[nosp/cpu, right=of pick, text width=2.6cm] (time) {time pick and SAH tree};
-  \node[nosp/gate, right=of time, text width=2.6cm] (stat) {category median vs single objects};
+\begin{tikzpicture}[node distance=6mm and 7mm]
+  \node[nosp/data, text width=2.1cm] (m) {48 new meshes (scene types and single objects)};
+  \node[nosp/cpu, text width=2.2cm, right=of m] (pick) {per-view pick: idea \idearef{76} lookup, k = 1};
+  \node[nosp/cpu, text width=2.4cm, right=of pick] (time) {time the pick tree and the default SAH tree, each from its own copy};
+  \node[nosp/gate, text width=2.3cm, right=of time] (stat) {category median vs single objects};
+  \node[nosp/model, text width=2.4cm, above=7mm of pick] (rec) {costs and picks recorded for all 48 meshes};
   \draw[nosp/arrow] (m) -- (pick); \draw[nosp/arrow] (pick) -- (time); \draw[nosp/arrow] (time) -- (stat);
+  \draw[nosp/arrow] (rec) -- (pick);
+  \begin{scope}[on background layer]
+    \node[draw=nospCpu, dashed, rounded corners, fit=(pick)(time), inner sep=6pt, label={[font=\scriptsize, text=nospCpu]south:CPU (timed part: idea \idearef{75}'s tool)}] {};
+  \end{scope}
 \end{tikzpicture}
-\caption{Idea 85 at run time: the statistic compares scene types with single objects.}\label{fig:o85-1}
+\caption{Idea 85 architecture: the statistic compares each scene type with the single objects.}\label{fig:o85-arch}
 \end{figure}
 
 \subsection*{Visual}
-No picture of this idea exists in \texttt{doc/repport/diagrams/}. The schematic above is the only figure.
+No picture of this idea exists in \texttt{doc/repport/diagrams/}. \Cref{fig:o85-tiles} is a schematic of the mesh set.
+
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=4mm]
+  \foreach \t [count=\i] in {architecture,clutter,interior} \node[nosp/data, minimum width=2.6cm] at ({(\i-1)*2.9},0) {\t\\8 meshes};
+  \foreach \t [count=\i] in {organic,thin,lowpoly} \node[nosp/cpu, minimum width=2.6cm] at ({(\i-1)*2.9},-1.4) {\t\\8 meshes};
+  \node[font=\scriptsize\bfseries, anchor=east] at (-1.6,0) {scene types};
+  \node[font=\scriptsize\bfseries, anchor=east, text width=2.2cm, align=right] at (-1.6,-1.4) {single objects (24)};
+\end{tikzpicture}
+\caption{Schematic of the 48 new meshes: three scene types and three single-object types, 8 meshes each.}\label{fig:o85-tiles}
+\end{figure}
 
 \subsection*{Model}
 No neural network. A nearest-neighbour lookup (idea \idearef{76}) tuned on training rows only, with k = 1 as recorded by idea \idearef{88}. Costs and picks were recorded for all 48 meshes. Training: none. Device: CPU.
@@ -33,6 +50,25 @@ No neural network. A nearest-neighbour lookup (idea \idearef{76}) tuned on train
 \end{figure}
 Gate, as recorded in \texttt{verdict.json}: for every category (architecture, clutter, interior), the median over its meshes of the pick over the default SAH tree, divided by the same median over the single-object meshes, is below 1 with the upper end of its 95 \% CI below 1; the A/A control must have a half-width of at most 0.5 \% and a ratio within 0.25 \% of 1 on every mesh, or the verdict is INCOMPLETE.
 
+\subsection*{Guards of a run}
+\Cref{fig:o85-seq} shows a full run in order, and every point where a guard can stop it before the gate is read.
+\begin{nospseq}{run\_all.bat,integrity,run\_flow.py,tool (C++),gate}{85 full run: the stages of its flow and the guards that can stop it (red). Stages from its run\_flow.py; guards from the playground rules.\label{fig:o85-seq}}
+  \nospmsg{1}{2}{static check first}
+  \nospguard{2}{no fake data, launcher, gate spec}{BROKEN: ERROR verdict}
+  \nospmsg{1}{3}{full run (measured)}
+  \nospguard{3}{pins: manifest, each mesh file by sha256}{stop}
+  \nospmsg{3}{4}{build at its pin, \texttt{-{}-self-check}}
+  \nospguard{4}{self-check}{ERROR}
+  \nospguard{3}{hardware preflight: RTX 3080, quiet}{INCOMPLETE}
+  \nospmsg{3}{4}{measure: idea \idearef{75}'s tool on 153 planes per mesh}
+  \nospnote{3}{picks: idea \idearef{76} lookup tuned on training rows}
+  \nospmsg{3}{4}{time: the tool on the cap views, counted parity}
+  \nospreply{4}{3}{rows}
+  \nospguard{3}{A/A per mesh: half-width at most 0.5 \%, ratio within 0.25 \% of 1}{INCOMPLETE (BLOCKED)}
+  \nospmsg{3}{5}{statistic per category (never read)}
+  \nospnote{1}{INCOMPLETE (2026-11-11): the A/A control failed on 2 meshes}
+\end{nospseq}
+
 \subsection*{Results against the baselines}
 \Cref{tab:o85-3} lists the results against the baselines.
 \begin{table}[H]\centering\small
@@ -45,6 +81,11 @@ Interior & 8 & \notrecorded & 1 mesh over 0.5 \% (interior\_0e8b, 1.33 \%) & BLO
 Single objects (organic, thin, lowpoly) & 24 & \notrecorded & 1 mesh over 0.5 \% (lowpoly\_9275, 0.91 \%) & BLOCKED \\
 \bottomrule\end{tabularx}
 \end{table}
+\Cref{fig:o85-c1} charts the two A/A numbers the table names.
+\begin{nospchart}[nosp gain, nodes near coords={\pgfmathprintnumber[fixed,precision=3]{\pgfplotspointmeta}\,\%}, height=3.2cm]{A/A control over the limit, in \%}{interior 0e8b,lowpoly 9275,Limit}{85, from the table. Red: the two meshes whose A/A control went over the limit. Cyan: the 0.5 \% limit.\label{fig:o85-c1}}
+  \addplot[nosp worse] coordinates {(1.33,interior 0e8b) (0.91,lowpoly 9275)};
+  \addplot[nosp neutral] coordinates {(0.5,Limit)};
+\end{nospchart}
 
 \subsection*{Limits and disclaimer}
 \begin{itemize}[nosep]

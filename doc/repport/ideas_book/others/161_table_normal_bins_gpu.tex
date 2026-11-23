@@ -16,6 +16,41 @@ Idea \idearef{147} passed against the whole mesh, but its per-frame normal-bin t
 \caption{\texttt{161\_table\_normal\_bins\_gpu} at run time (steps, not a measured timeline).}\label{fig:o161-1}
 \end{figure}
 
+\Cref{fig:o161-arch} shows which part would run where.
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=9mm and 6mm]
+  \node[nosp/data, text width=2.6cm] (tab) {table filled ahead of time, as in idea \idearef{145}; normal bins per group};
+  \node[nosp/data, text width=1.8cm, below=of tab] (cam) {camera pose};
+  \node[nosp/gpu, text width=3.0cm, right=of cam] (pass) {one compute pass: row lookup, bin test, draw commands};
+  \node[nosp/gpu, text width=1.9cm, right=of pass] (ind) {indirect draw};
+  \node[nosp/box, text width=1.5cm, right=of ind] (fr) {frame};
+  \draw[nosp/arrow] (tab) -- (pass);
+  \draw[nosp/arrow] (cam) -- (pass); \draw[nosp/arrow] (pass) -- (ind); \draw[nosp/arrow] (ind) -- (fr);
+  \begin{scope}[on background layer]\node[draw=nospGpu, dashed, rounded corners, fit=(pass)(ind), inner sep=6pt, label={[font=\scriptsize, text=nospGpu]north east:GPU, planned: nothing is read back}] {};\end{scope}
+  \begin{scope}[on background layer]\node[draw=nospData, dashed, rounded corners, fit=(tab), inner sep=6pt, label={[font=\scriptsize, text=nospData]north east:built ahead of time}] {};\end{scope}
+\end{tikzpicture}
+\caption{161 architecture as planned: one GPU compute pass replaces the CPU tests of idea \idearef{147}, and the CPU only starts the frame. Nothing was built or run.}\label{fig:o161-arch}
+\end{figure}
+
+\nospsidebyside{idea 147: the CPU decides, the GPU draws}{%
+  \node[draw=nospCpu, fill=nospCpu!15, rounded corners, minimum width=3.6cm, minimum height=0.8cm, font=\scriptsize] (c) at (0,0.8) {CPU: row lookup, bin test, ranges};
+  \node[draw=nospGpu, fill=nospGpu!15, rounded corners, minimum width=3.6cm, minimum height=0.8cm, font=\scriptsize] (g) at (0,-0.6) {GPU: multi-draw};
+  \draw[-{Stealth}, thick] (c) -- (g);
+  \node[font=\scriptsize, text width=4.6cm, align=center] at (0,-1.7) {the CPU work runs every frame};}{%
+  idea \idearef{161}: all on the GPU}{%
+  \node[draw=nospCpu, fill=nospCpu!15, rounded corners, minimum width=3.6cm, minimum height=0.8cm, font=\scriptsize] (c) at (0,0.8) {CPU: starts the frame};
+  \node[draw=nospGpu, fill=nospGpu!15, rounded corners, minimum width=3.6cm, minimum height=0.8cm, font=\scriptsize] (g) at (0,-0.6) {GPU: one compute pass, indirect draw};
+  \draw[-{Stealth}, thick] (c) -- (g);
+  \node[font=\scriptsize, text width=4.6cm, align=center] at (0,-1.7) {lookup, bin test and draw commands on the GPU};}%
+  {Where the work runs in the two variants, as planned. Illustration, not a measured view.\label{fig:o161-sbs}}
+\Cref{fig:o161-sbs} compares where the work runs.
+
+\Cref{fig:o161-c1} charts the pre-check numbers from the catalog.
+\begin{nospchart}[nosp base, height=3.4cm]{microseconds per frame}{GPU compute pass,CPU work removed}{161 pre-check: one GPU compute pass costs more than the CPU work it removes, so there is no room. Red: the added cost (about 6); purple: the range of CPU work removed (1 to 3).\label{fig:o161-c1}}
+  \addplot[nosp worse] coordinates {(6,GPU compute pass)};
+  \nosprange{CPU work removed}{1}{3}{nospPurple}
+\end{nospchart}
+
 \subsection*{Visual}
 \Cref{fig:o161-2} shows how the answer is chosen.
 \begin{figure}[H]\centering
@@ -63,7 +98,7 @@ This variant & not run & table & none & \notrecorded \\
 
 \subsection*{Limits and disclaimer}
 \begin{itemize}[nosep]
-  \item AT REST (my decision, 2026-11-18): the pre-check showed no room. One GPU compute pass costs about 6 us, against 1 to 3 us of CPU work removed (catalog).
+  \item AT REST (my decision, 2026-11-18): the pre-check showed no room (\Cref{fig:o161-c1}; catalog).
   \item An index-only record was then ordered (a new variant to build later). Nothing was built or run.
   \item The related scene question was answered by winner \idearef{174} (item 204).
 \end{itemize}

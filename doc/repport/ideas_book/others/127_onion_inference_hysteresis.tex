@@ -18,6 +18,37 @@ The onion keeps the answer of a network while the camera moves inside a per-dire
 \caption{Schematic: 127\_onion\_inference\_hysteresis at run time.}\label{fig:o127-1}
 \end{figure}
 
+\Cref{fig:o127-arch} shows which part runs where.
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=9mm and 6mm]
+  \node[nosp/data, text width=2.6cm] (cal) {training and held-out camera paths; 16-bin envelope per direction (calibrated)};
+  \node[nosp/model, text width=2.4cm, right=of cal] (net) {host network (idea \idearef{136} retrained, or idea \idearef{100})};
+  \node[nosp/data, text width=1.8cm, below=of cal] (cam) {camera position};
+  \node[nosp/cpu, text width=2.2cm, right=of cam] (env) {inside the envelope?};
+  \node[nosp/cpu, text width=2.3cm, right=of env] (reuse) {reuse the last answer};
+  \node[nosp/cpu, text width=2.3cm, right=of reuse] (run) {network runs again (CPU)};
+  \draw[nosp/arrow] (cal) -- (env); \draw[nosp/arrow] (net) -- (run);
+  \draw[nosp/arrow] (cam) -- (env); \draw[nosp/arrow] (env) -- node[above, font=\scriptsize] {yes} (reuse); 
+  \begin{scope}[on background layer]\node[draw=nospCpu, dashed, rounded corners, fit=(cam)(env)(reuse)(run), inner sep=6pt, label={[font=\scriptsize, text=nospCpu]north east:CPU, each frame}] {};\end{scope}
+  \begin{scope}[on background layer]\node[draw=nospData, dashed, rounded corners, fit=(cal)(net), inner sep=6pt, label={[font=\scriptsize, text=nospData]north east:built once}] {};\end{scope}
+\end{tikzpicture}
+\caption{127 architecture: the envelope is calibrated once on training paths; at run time the CPU reuses the last answer inside it and calls the network only outside it.}\label{fig:o127-arch}
+\end{figure}
+
+\Cref{fig:o127-st} shows the states of the stored answer.
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=12mm and 16mm]
+  \node[nosp/state start, text width=2.2cm] (s) {answer stored};
+  \node[nosp/state, right=22mm of s, text width=2.6cm] (in) {camera inside the envelope: answer reused};
+  \node[nosp/state, below=14mm of in, text width=2.6cm] (out) {camera left the envelope: network runs again};
+  \draw[nosp/trans] (s) to node[above]{camera moves} (in);
+  \draw[nosp/trans, loop right] (in) to node[right]{stays inside} (in);
+  \draw[nosp/trans] (in) to node[right]{leaves} (out);
+  \draw[nosp/trans] (out) to node[below left]{new answer stored} (s);
+\end{tikzpicture}
+\caption{127 states of the onion answer: reused while the camera stays inside the envelope, recomputed when it leaves. With a zero envelope every frame leaves it.}\label{fig:o127-st}
+\end{figure}
+
 \subsection*{Visual}
 No picture of this idea exists in \texttt{doc/repport/diagrams/} or in \texttt{.ignore/benchmark\_results/}, so the sketch below is a schematic.
 \Cref{fig:o127-2} shows how the answer is chosen.
@@ -50,6 +81,20 @@ Gate, as recorded: envelope reuse against the every-frame network, end to end, w
 \end{tikzpicture}
 \caption{Schematic: arms, runs, criterion and outcome of the gate of 127\_onion\_inference\_hysteresis.}\label{fig:o127-3}
 \end{figure}
+
+\subsection*{Guards of a run}
+\Cref{fig:o127-seq} shows the run in order and where it ended.
+\begin{nospseq}{run\_all.bat,integrity,run\_flow.py,tool (C++),gate}{127 full run: the stages that ran and the guard that stopped it (red). Stages from its run\_flow.py; guards from the playground rules.\label{fig:o127-seq}}
+  \nospmsg{1}{2}{static check first}
+  \nospguard{2}{no fake data, launcher, gate spec}{BROKEN: ERROR verdict}
+  \nospmsg{1}{3}{full run (measured)}
+  \nospguard{3}{pins: inputs match their hashes}{stop}
+  \nospmsg{3}{4}{tool at its pin, \texttt{-{}-self-check}}
+  \nospguard{4}{self-check}{ERROR}
+  \nospmsg{3}{4}{paths, reference (every-frame answers), calibrate envelope}
+  \nospguard{3}{guard: skip rate on calibration paths}{INCOMPLETE}
+  \nospnote{3}{degenerate envelope: timing not run}
+\end{nospseq}
 
 \subsection*{Results against the baselines}
 \Cref{tab:o127-4} lists the arms and their results.

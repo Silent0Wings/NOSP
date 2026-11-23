@@ -16,16 +16,52 @@ Where two probes overlap, the usual rule blends two samples per fragment. A netw
 \caption{Schematic: 119\_reflection\_probe\_choice at run time.}\label{fig:o119-1}
 \end{figure}
 
+\subsection*{Architecture}
+\Cref{fig:o119-arch} shows what is built once and what runs per frame.
+\begin{figure}[H]\centering
+\begin{tikzpicture}
+  \node[nosp/data, text width=1.8cm] (po) at (0.00,0.00) {training views, far cap shells};
+  \node[nosp/cpu, text width=1.8cm] (lb) at (3.10,0.00) {labels: argmin of errors vs truth (tool)};
+  \node[nosp/model, text width=1.8cm] (tr) at (6.20,0.00) {train MLP, 3 seeds, ONNX};
+  \node[nosp/data, text width=1.8cm] (pr) at (9.30,0.00) {probe layout and baked tiles};
+  \node[nosp/data, text width=1.8cm] (cam) at (3.10,-2.90) {camera position};
+  \node[nosp/model, text width=1.8cm] (nn) at (6.20,-2.90) {MLP picks one probe per region};
+  \node[nosp/gpu, text width=1.8cm] (fe) at (9.30,-2.90) {one probe fetch per fragment};
+  \node[nosp/pass, text width=1.8cm] (im) at (12.40,-2.90) {reflection image};
+  \draw[nosp/arrow] (po) -- (lb);
+  \draw[nosp/arrow] (lb) -- (tr);
+  \draw[nosp/arrow] (tr) -- node[right, font=\scriptsize, fill=white, inner sep=1pt] {ONNX} (nn);
+  \draw[nosp/arrow] (pr) -- (fe);
+  \draw[nosp/arrow] (cam) -- (nn);
+  \draw[nosp/arrow] (nn) -- (fe);
+  \draw[nosp/arrow] (fe) -- (im);
+  \begin{scope}[on background layer]
+    \node[draw=nospModel, dashed, rounded corners, fit=(po)(lb)(tr)(pr), inner sep=6pt, label={[font=\scriptsize, text=nospModel]north east:built once}] {};
+    \node[draw=nospCpu, dashed, rounded corners, fit=(cam)(nn), inner sep=6pt, label={[font=\scriptsize, text=nospCpu]south west:CPU}] {};
+    \node[draw=nospGpu, dashed, rounded corners, fit=(fe)(im), inner sep=6pt, label={[font=\scriptsize, text=nospGpu]south east:GPU}] {};
+  \end{scope}
+\end{tikzpicture}
+\caption{119 architecture: the probes, labels and MLP are built once; at run time the network picks one probe per region on the CPU and the GPU takes one fetch per fragment.\label{fig:o119-arch}}
+\end{figure}
 \subsection*{Visual}
 No picture of this idea exists in \texttt{doc/repport/diagrams/} or in \texttt{.ignore/benchmark\_results/}, so the sketch below is a schematic.
 \Cref{fig:o119-2} is a schematic.
-\begin{figure}[H]\centering
-\begin{tikzpicture}[node distance=3mm]
-  \node[nosp/box, text width=10cm] (b) {Fixed rule: two probe samples blended in overlap regions};
-  \node[nosp/model, text width=10cm, below=of b] (a) {Learned rule: one probe chosen per region};
-\end{tikzpicture}
-\caption{Schematic: the fixed rule against the learned rule for this idea.}\label{fig:o119-2}
-\end{figure}
+\nospsidebyside{blend (baseline)}{%
+  \fill[nospData!25] (-0.8,0) circle (1.1); \fill[nospWin!25] (0.8,0) circle (1.1);
+  \begin{scope}\clip (-0.8,0) circle (1.1); \clip (0.8,0) circle (1.1); \fill[nospYellow!60] (-2,-2) rectangle (2,2); \end{scope}
+  \draw[thick] (-0.8,0) circle (1.1); \draw[thick] (0.8,0) circle (1.1);
+  \fill (-0.8,0) circle (0.05); \fill (0.8,0) circle (0.05);
+  \node[font=\scriptsize] at (-1.3,0.5) {probe A}; \node[font=\scriptsize] at (1.3,0.5) {probe B};
+  \node[font=\scriptsize, text width=5cm, align=center] at (0,-1.7) {overlap (yellow): two fetches, blended};}{%
+  learned choice}{%
+  \fill[nospData!25] (-0.8,0) circle (1.1); \fill[nospWin!25] (0.8,0) circle (1.1);
+  \begin{scope}\clip (-0.8,0) circle (1.1); \clip (0.8,0) circle (1.1); \fill[nospData!25] (-2,-2) rectangle (0,2); \fill[nospWin!25] (0,-2) rectangle (2,2); \end{scope}
+  \draw[thick] (-0.8,0) circle (1.1); \draw[thick] (0.8,0) circle (1.1);
+  \draw[nospSkip, dashed, thick] (0,-0.9) -- (0,0.9);
+  \fill (-0.8,0) circle (0.05); \fill (0.8,0) circle (0.05);
+  \node[font=\scriptsize] at (-1.3,0.5) {probe A}; \node[font=\scriptsize] at (1.3,0.5) {probe B};
+  \node[font=\scriptsize, text width=5cm, align=center] at (0,-1.7) {one probe chosen per region: one fetch};}%
+  {Two overlapping probes, as an example: how the overlap is read. Illustration, not a measured view.\label{fig:o119-2}}
 
 \subsection*{Model}
 Five camera inputs, the same as idea \idearef{100}; an MLP trained with cross-entropy, three seeds; it picks one probe per view (playground README). Layers, data size and epochs: \notrecorded.
@@ -46,7 +82,7 @@ Five camera inputs, the same as idea \idearef{100}; an MLP trained with cross-en
 \end{figure}
 
 \subsection*{Test gate}
-Gate, as recorded: learned probe choice against the best constant probe, image error, pooled and worst seed, on each size tier; GPU time against the blend must be the same.
+Gate, as recorded: image error of the learned choice against the best constant probe, per tier; GPU time against the blend must be the same.
 \Cref{fig:o119-4} shows the test gate.
 \begin{figure}[H]\centering
 \begin{tikzpicture}[node distance=5mm and 6mm]
@@ -63,6 +99,27 @@ Gate, as recorded: learned probe choice against the best constant probe, image e
 \caption{Schematic: arms, runs, criterion and outcome of the gate of 119\_reflection\_probe\_choice.}\label{fig:o119-4}
 \end{figure}
 
+\subsection*{Guards of a run}
+\Cref{fig:o119-seq} shows a full run in order, and every point where a guard can stop it before the gate is read.
+\begin{nospseq}{run\_all.bat,integrity,run\_flow.py,tool (C++),trainer (Python),gate}{119 full run: the stages of its flow and the guards that can stop it (red). Stages from its run\_flow.py; guards from the playground rules.\label{fig:o119-seq}}
+  \nospmsg{1}{2}{static check first}
+  \nospguard{2}{no fake data, launcher, gate spec}{BROKEN: ERROR verdict}
+  \nospmsg{1}{3}{full run (measured)}
+  \nospguard{3}{pins; ideas \idearef{96}, \idearef{95} inputs read}{stop}
+  \nospmsg{3}{4}{tool at its pin, \texttt{-{}-self-check}}
+  \nospguard{4}{self-check}{ERROR}
+  \nospmsg{3}{4}{probes: layout, truth, baked tiles}
+  \nospguard{3}{blend baseline blends on enough held-out views}{BLOCKED}
+  \nospmsg{3}{4}{labels: argmin of errors vs truth}
+  \nospmsg{3}{5}{train MLP, 3 seeds, ONNX}
+  \nospnote{3}{choices: onnxruntime, one CSV per seed}
+  \nospguard{3}{hardware preflight: quiet machine}{INCOMPLETE}
+  \nospmsg{3}{4}{draw: baseline, A/A twin, learned, 2 ablations}
+  \nospguard{3}{A/A twin in its band}{INCOMPLETE}
+  \nospmsg{3}{4}{quality: image error vs ground truth}
+  \nospmsg{3}{6}{per tier: image error vs best constant probe, CI}
+  \nospnote{2}{PASS (earned, not graduated)}
+\end{nospseq}
 \subsection*{Results against the baselines}
 \Cref{tab:o119-5} lists the results against the baselines.
 \begin{table}[H]\centering\small\raggedright
@@ -78,6 +135,16 @@ A/A, determinism & 9 merged meshes & none & none & 1.0000 \\
 \bottomrule
 \end{tabularx}
 \end{table}
+\Cref{fig:o119-c1} charts the gated ratios of the table, and \Cref{fig:o119-c2} the reported error reductions.
+\begin{nospchart}[nosp ratio, height=3.6cm]{learned image error / constant-probe error (below 1 is better)}{T100k,T250k,T500k}{119 against the best constant probe, by tier. Green: gated, all below 1.\label{fig:o119-c1}}
+  \nospratio{T100k}{0.8968}{nospWin}
+  \nospratio{T250k}{0.8554}{nospWin}
+  \nospratio{T500k}{0.9003}{nospWin}
+\end{nospchart}
+\begin{nospchart}[nosp gain, height=3.2cm]{\% lower image error than the arm (right is better)}{Nearest-to-camera probe,Blend}{119 against the two reported arms. Purple: range over the tiers (reported only).\label{fig:o119-c2}}
+  \nosprange{Nearest-to-camera probe}{23}{28}{nospPurple}
+  \nosprange{Blend}{37}{41}{nospPurple}
+\end{nospchart}
 
 \subsection*{Limits and disclaimer}
 PASS, earned: no unearned mark, counted on image error at the same GPU time. Not graduated. The metric is image error against a reference, not a speed saving (item 49).

@@ -16,6 +16,28 @@ Idea \idearef{56}'s classifier picks a plane per view. This idea times the trave
 \caption{Mechanism of \texttt{58\_classifier\_wall\_clock} at run time (schematic).}\label{fig:o58-1}
 \end{figure}
 
+\subsection*{Architecture}
+\Cref{fig:o58-arch} shows what is reused and what is timed; inference time is reported beside the gate.
+\begin{figure}[H]\centering
+\begin{tikzpicture}
+  \node[nosp/model, text width=2.0cm] (m) at (3.10,0.00) {idea 56 MLP (40 hidden, 153-way), reused, not retrained};
+  \node[nosp/data, text width=2.0cm] (v) at (0.00,-2.90) {view and rays};
+  \node[nosp/model, text width=2.0cm] (cl) at (3.10,-2.90) {classifier pick (ONNX Runtime, 1 thread)};
+  \node[nosp/cpu, text width=2.0cm] (tr) at (6.20,-2.90) {traverse the picked tree, wall-clock timed};
+  \node[nosp/box, text width=2.0cm] (tm) at (9.30,-2.90) {time per view};
+  \node[nosp/cpu, text width=2.0cm] (ar) at (6.20,-5.80) {SAH tree and best constant tree, same views and rays};
+  \draw[nosp/arrow] (m) -- node[right, font=\scriptsize, fill=white, inner sep=1pt] {ONNX} (cl);
+  \draw[nosp/arrow] (v) -- (cl);
+  \draw[nosp/arrow] (cl) -- (tr);
+  \draw[nosp/arrow] (tr) -- (tm);
+  \draw[nosp/arrow] (ar) -- (tr);
+  \begin{scope}[on background layer]
+    \node[draw=nospModel, dashed, rounded corners, fit=(m), inner sep=6pt, label={[font=\scriptsize, text=nospModel]north east:built earlier (idea \idearef{56})}] {};
+    \node[draw=nospCpu, dashed, rounded corners, fit=(v)(cl)(tr)(tm)(ar), inner sep=6pt, label={[font=\scriptsize, text=nospCpu]south west:CPU, timed in wall-clock}] {};
+  \end{scope}
+\end{tikzpicture}
+\caption{58 architecture: idea \idearef{56} supplies the trained classifier; every arm is traversed and timed on the CPU in wall-clock time, one thread.\label{fig:o58-arch}}
+\end{figure}
 \subsection*{Visual}
 \Cref{fig:o58-2} shows the picture from the repository.
 \begin{figure}[H]\centering
@@ -42,7 +64,21 @@ No model is trained here. Idea \idearef{56}'s MLP (one hidden layer of 40, 153-w
 \end{tikzpicture}
 \caption{Gate of \texttt{58\_classifier\_wall\_clock} (schematic).}\label{fig:o58-3}
 \end{figure}
-On every seed of idea \idearef{56}'s unseen-direction split: the classifier's pooled wall-clock time divided by SAH's is below 1, its 95 \% upper bound is below 1, and the same upper bound on the classifier divided by the best constant tree is below 1.
+\subsection*{Guards of a run}
+\Cref{fig:o58-seq} shows a full run in order, and every point where a guard can stop it before the gate is read.
+\begin{nospseq}{run\_all.bat,integrity,run\_flow.py,ONNX (CPU),timer,gate}{58 full run: the stages of its flow and the guards that can stop it (red). Stages from its run\_flow.py; guards from the playground rules.\label{fig:o58-seq}}
+  \nospmsg{1}{2}{static check first}
+  \nospguard{2}{no fake data, launcher, gate spec}{BROKEN: ERROR verdict}
+  \nospmsg{1}{3}{full run (measured)}
+  \nospguard{3}{inputs: idea \idearef{56} full PASS, dataset, graphs}{stop}
+  \nospmsg{3}{4}{idea 56 graphs on the gate views}
+  \nospguard{3}{picks equal idea \idearef{56}'s}{stop}
+  \nospguard{3}{preflight: on AC, quiet machine}{refused}
+  \nospmsg{3}{5}{timing per seed (cwc\_arm\_timer)}
+  \nospreply{5}{3}{wall-clock times; inference time}
+  \nospmsg{3}{6}{pooled classifier / SAH $<$ 1, CI upper $<$ 1, same vs best constant}
+  \nospnote{4}{FAIL 0 of 3}
+\end{nospseq}
 
 \subsection*{Results against the baselines}
 \Cref{tab:o58-4} lists the results against the baselines.
@@ -55,6 +91,15 @@ Classifier vs SAH, seeds 1337, 7, 42 & 972 views each & idea \idearef{56} MLP (r
 Classifier vs best constant & 972 views each & idea \idearef{56} MLP (reused) & ONNX, CPU & 0.9925, 1.0041 and 1.0079; upper bounds 1.0017, 1.0138 and 1.0151: fails \\
 \bottomrule\end{tabularx}
 \end{table}
+\Cref{fig:o58-c1} charts the wall-clock ratios of the table.
+\begin{nospchart}[nosp ratio, xmax=1.02, height=6.0cm]{classifier time / baseline time (below 1 is faster)}{SAH seed 1337,SAH seed 7,SAH seed 42,Constant seed 1337,Constant seed 7,Constant seed 42}{58 on 972 unseen-direction views per seed. Green: below 1. Red: above 1. All six upper bounds of the 95 \% CI are above 1 (1.0017 to 1.0151), so the gate fails.\label{fig:o58-c1}}
+  \nospratio{SAH seed 1337}{0.9993}{nospWin}
+  \nospratio{SAH seed 7}{0.9943}{nospWin}
+  \nospratio{SAH seed 42}{1.0046}{nospFail}
+  \nospratio{Constant seed 1337}{0.9925}{nospWin}
+  \nospratio{Constant seed 7}{1.0041}{nospFail}
+  \nospratio{Constant seed 42}{1.0079}{nospFail}
+\end{nospchart}
 
 \subsection*{Limits and disclaimer}
 The 0.2 to 0.5 \% gain seen on the proxy did not show in wall-clock time. Inference was about 2.5 to 2.9 \% of traversal. By the rule fixed before the run, the classifier line closes, and idea \idearef{56} stays a proxy-only pass (line 396). My later note (item 223) calls this test a known failure; the verdict stays FAIL. Item 117 gives the cause as no headroom: a perfect picker reached only 1.36 \% on the proxy.

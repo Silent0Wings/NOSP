@@ -14,6 +14,29 @@ The network takes the camera pose and eight invariant shape descriptors of the m
 \caption{17 at run time.}\label{fig:o17-1}
 \end{figure}
 
+\subsection*{Architecture}
+\Cref{fig:o17-arch} shows what is built offline and what runs at run time.
+\begin{figure}[H]\centering
+\begin{tikzpicture}
+  \node[nosp/data, text width=2.4cm] (d) at (0,3.2) {5 meshes, 80 views each};
+  \node[nosp/model, text width=2.4cm] (tr) at (4.1,3.2) {network trained on 4 meshes (one per fold)};
+  \node[nosp/data, text width=2.4cm] (pose) at (0,0) {pose + 8 mesh descriptors};
+  \node[nosp/cpu, text width=2.4cm] (net) at (4.1,0) {conditioned network};
+  \node[nosp/cpu, text width=2.4cm] (split) at (8.2,0) {split, then build};
+  \node[nosp/box, text width=2.4cm] (out) at (12.3,0) {cost on the unseen mesh};
+  \draw[nosp/arrow] (d) -- node[above, font=\scriptsize, fill=white, inner sep=1pt] {4 meshes} (tr);
+  \draw[nosp/arrow] (tr) -- node[right, font=\scriptsize, fill=white, inner sep=1pt] {weights} (net);
+  \draw[nosp/arrow] (pose) -- node[above, font=\scriptsize, fill=white, inner sep=1pt] {input} (net);
+  \draw[nosp/arrow] (net) -- node[above, font=\scriptsize, fill=white, inner sep=1pt] {split} (split);
+  \draw[nosp/arrow] (split) -- node[above, font=\scriptsize, fill=white, inner sep=1pt] {tree} (out);
+  \begin{scope}[on background layer]
+    \node[draw=nospModel, dashed, rounded corners, fit=(d)(tr), inner sep=6pt, label={[font=\scriptsize, text=nospModel]above:offline, per fold (training device not recorded)}] {};
+    \node[draw=nospCpu, dashed, rounded corners, fit=(net)(split), inner sep=6pt, label={[font=\scriptsize, text=nospCpu]below:CPU, at run time}] {};
+  \end{scope}
+\end{tikzpicture}
+\caption{17 architecture: the network is trained offline, once per fold, on four meshes; at run time it reads the pose and the eight descriptors of the mesh and gives the split.}\label{fig:o17-arch}
+\end{figure}
+
 \subsection*{Visual}
 \Cref{fig:o17-2} is the picture kept in the repository.
 \begin{figure}[H]\centering
@@ -35,6 +58,20 @@ One conditioned network over five meshes (bunny\citep{turk1994zippered}, elongat
 \caption{17 leave-one-mesh-out path.}\label{fig:o17-3}
 \end{figure}
 
+\Cref{fig:o17-lomo} shows the five folds as a grid.
+\begin{figure}[H]\centering
+\begin{tikzpicture}[x=1.0cm, y=-0.62cm]
+  \foreach \r in {1,...,5} {
+    \node[font=\scriptsize, anchor=east] at (0.4,\r) {fold \r};
+    \foreach \c in {1,...,5} {
+      \ifnum\r=\c \fill[nospYellow!60, draw=black!60] (\c-0.45,\r-0.4) rectangle ++(0.9,0.8);
+      \else \fill[nospModel!25, draw=black!40] (\c-0.45,\r-0.4) rectangle ++(0.9,0.8); \fi}}
+  \foreach \c in {1,...,5} \node[font=\scriptsize] at (\c,0.1) {mesh \c};
+  \fill[nospYellow!60, draw=black!60] (7.4,1.6) rectangle ++(0.5,0.45); \node[font=\scriptsize, anchor=west] at (8.0,1.82) {held out, tested};
+  \fill[nospModel!25, draw=black!40] (7.4,3.0) rectangle ++(0.5,0.45); \node[font=\scriptsize, anchor=west] at (8.0,3.22) {trained on};
+\end{tikzpicture}
+\caption{Schematic: the leave-one-mesh-out folds. Each row holds out one of the five meshes and trains on the other four.\label{fig:o17-lomo}}
+\end{figure}
 \subsection*{Test gate}
 Gate: mean leave-one-mesh-out eta at least 0.2 across the 5 held-out meshes.
 \Cref{fig:o17-4} shows the gate.
@@ -48,7 +85,21 @@ Gate: mean leave-one-mesh-out eta at least 0.2 across the 5 held-out meshes.
 \end{tikzpicture}
 \caption{17 gate.}\label{fig:o17-4}
 \end{figure}
-Gate, as recorded: mean LOMO eta $\geq$ 0.2 across 5 held-out meshes. Result: $-13.76$; 0 of 5 folds clear.
+Result: $-13.76$; 0 of 5 folds clear.
+
+\subsection*{Guards of a run}
+\Cref{fig:o17-seq} shows a full run in order, and every point where a guard can stop it before the gate is read.
+\begin{nospseq}{run\_all.bat,integrity,run\_flow.py,trainer,gate}{17 full run: the stages of its flow and the guard that can stop it (red). Stages from its run\_flow.py; guards from the playground rules.\label{fig:o17-seq}}
+  \nospmsg{1}{2}{static check first}
+  \nospguard{2}{no fake data, launcher, gate spec}{BROKEN: ERROR verdict}
+  \nospmsg{1}{3}{full run}
+  \nospmsg{3}{4}{descriptors, datasets}
+  \nospmsg{3}{4}{headroom audit}
+  \nospmsg{3}{4}{per fold: train on 4, test on the 5th}
+  \nospreply{4}{3}{eta per fold}
+  \nospmsg{3}{5}{summary: mean eta $\ge$ 0.2?}
+  \nospnote{3}{FAIL: mean eta $-13.76$, 0 of 5 folds (2026-11-05)}
+\end{nospseq}
 
 \subsection*{Results against the baselines}
 \Cref{tab:o17-5} lists the arms and their results.
@@ -61,6 +112,11 @@ Held out: high depth complexity & high depth complexity, 80 views & 4 meshes & C
 Mean over 5 folds & 5 meshes & 4 meshes each & CPU & mean eta $-13.76$; pooled $-4.08$; cost 1.19 x optimal \\\bottomrule
 \end{tabularx}
 \end{table}
+\Cref{fig:o17-c1} charts the table's eta values against the 0.2 the gate needs.
+\begin{nospchart}[nosp base, xmin=-17, xmax=3, height=3.6cm]{eta of the held-out mesh (higher is better)}{Bunny held out,High depth held out,Mean over 5 folds,Needed by the gate}{Eta of the model on the meshes it never saw. Red: below the 0.2 the gate needs. The mean is $-13.76$; pooled over the folds it is $-4.08$ (table).\label{fig:o17-c1}}
+  \addplot[nosp worse] coordinates {(-1.50,Bunny held out) (-13.52,High depth held out) (-13.76,Mean over 5 folds)};
+  \addplot[nosp reported] coordinates {(0.2,Needed by the gate)};
+\end{nospchart}
 
 \subsection*{Limits and disclaimer}
 The model is worse than SAH~\citep{goldsmith1987automatic,macdonald1990heuristics} on every held-out mesh (SAH ratio 1.16 on average). Five meshes is a small set. I closed the line: the FAIL stands, and tuning per fold was not reopened (2026-11-05). The quick run also failed (mean eta $-12.57$).

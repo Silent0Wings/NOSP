@@ -1,25 +1,49 @@
 \ideaheader{13\_partitioner\_gradient\_algorithm\_depth}{Idea 13: Partitioner gradient: algorithm and depth}{\verdictFail}{gradient}{inference}{CPU}{speed}{A second phase that would predict the best pair of structure type and build depth for each view.}
 
 \subsection*{Mechanism}
-Phase 1 keeps each structure at one build depth. Phase 2 would label the pair (structure, depth) per view, and a model would pick that pair at run time. The run stopped at a pre-check (Gate D) that asks whether depth matters at all. The model and the pair switching were never built.
-\Cref{fig:o13-1} shows the run-time path.
+Phase 1 keeps each structure at one build depth. Phase 2 would pick the pair (structure, depth) per view (\Cref{fig:o13-sbs}). The run stopped at a pre-check (Gate D) that asks whether depth matters at all. The model and the pair switching were never built.
+
+\subsection*{Architecture}
+\Cref{fig:o13-arch} shows the design: a predictor of the pair would run on the CPU for each view (never built).
 \begin{figure}[H]\centering
-\begin{tikzpicture}[node distance=6mm and 9mm]
-  \node[nosp/data] (in) {camera pose};
-  \node[nosp/model, right=of in] (net) {predict (structure, depth) (not built)};
-  \node[nosp/cpu, right=of net] (s) {build and trace the pair};
-  \node[nosp/box, right=of s] (out) {realized cost};
-  \draw[nosp/arrow] (in) -- (net); \draw[nosp/arrow] (net) -- (s); \draw[nosp/arrow] (s) -- (out);
+\begin{tikzpicture}[node distance=6mm and 7mm]
+  \node[nosp/data, text width=2.0cm] (cam) {camera pose};
+  \node[nosp/model, text width=2.7cm, right=of cam] (net) {predictor: (structure, depth) (never built)};
+  \node[nosp/cpu, text width=2.2cm, right=of net] (s) {build and trace the pair};
+  \node[nosp/box, text width=1.8cm, right=of s] (out) {realized cost};
+  \node[nosp/data, text width=2.7cm, above=7mm of net] (lab) {pair labels: every (entrant, rung) on Phase 1's poses};
+  \draw[nosp/arrow] (cam) -- (net); \draw[nosp/arrow] (net) -- node[above, font=\scriptsize] {pair} (s);
+  \draw[nosp/arrow] (s) -- (out); \draw[nosp/arrow] (lab) -- (net);
+  \begin{scope}[on background layer]
+    \node[draw=nospCpu, dashed, rounded corners, fit=(net)(s)(out), inner sep=6pt, label={[font=\scriptsize, text=nospCpu]south:CPU, per view (as designed)}] {};
+  \end{scope}
 \end{tikzpicture}
-\caption{13 at run time, as designed.}\label{fig:o13-1}
+\caption{13 architecture, as designed: the pair labels come from Phase 1's poses; the pair would be chosen and built on the CPU for each view.}\label{fig:o13-arch}
 \end{figure}
 
 \subsection*{Visual}
 \Cref{fig:o13-2} is the picture kept in the repository.
 \begin{figure}[H]\centering
 \includegraphics[width=.42\linewidth]{doc/repport/diagrams/13_partitioner_gradient_algorithm_depth.png}
-\caption{Picture from the repository: idea \idearef{13} (partitioner gradient, algorithm and depth).}\label{fig:o13-2}
+\caption{Picture from the repository: idea \protect\idearef{13} (partitioner gradient, algorithm and depth).}\label{fig:o13-2}
 \end{figure}
+
+\Cref{fig:o13-sbs} compares the two phases.
+\nospsidebyside{Phase 1}{%
+  \foreach \c/\n in {-1/A,1/B} {
+    \foreach \l in {0,...,5} \draw[gray!60] ({\c*0.9-0.2},{\l*0.3}) rectangle ++(0.4,0.3);
+    \node[font=\scriptsize] at ({\c*0.9},-0.3) {structure \n};}
+  \fill[nospData] (-1.1,0.6) rectangle ++(0.4,0.3);
+  \fill[nospData] (0.7,1.2) rectangle ++(0.4,0.3);
+  \node[font=\scriptsize, text width=4.4cm, align=center] at (0,-0.9) {one fixed rung per structure};}{%
+  Phase 2 (planned)}{%
+  \foreach \c/\n in {-1/A,1/B} {
+    \foreach \l in {0,...,5} \draw[gray!60] ({\c*0.9-0.2},{\l*0.3}) rectangle ++(0.4,0.3);
+    \node[font=\scriptsize] at ({\c*0.9},-0.3) {structure \n};}
+  \foreach \c/\l/\col in {-1/1/nospData,-1/4/nospGpu,1/2/nospCpu,1/5/nospModel}
+    \fill[\col] ({\c*0.9},{\l*0.3+0.15}) circle (0.1);
+  \node[font=\scriptsize, text width=4.4cm, align=center] at (0,-0.9) {one marker per view: a (structure, rung) pair};}%
+  {Illustration, not a measured view: the 6 build depths of two structures. Phase 1 fixes one rung each; Phase 2 would choose a pair per view.\label{fig:o13-sbs}}
 
 \subsection*{Model}
 No model is trained. Gate D stops the flow before training, as designed: the fixed best rungs per structure are enough when depth does not gain 1 \%.
@@ -38,6 +62,19 @@ Gate D (pre-check): depth is worth learning only if 1 - C(a)/C(b) is at least 1 
 \caption{13 gate D.}\label{fig:o13-3}
 \end{figure}
 
+\subsection*{Guards of a run}
+\Cref{fig:o13-seq} shows a full run in order, and every point where a guard can stop it before the gate is read.
+\begin{nospseq}{run\_all.bat,integrity,run\_flow.py,tool (C++),gate}{13 full run: the stages of its flow and the guards that can stop it (red). Stages from its run\_flow.py; guards from the playground rules.\label{fig:o13-seq}}
+  \nospmsg{1}{2}{static check first}
+  \nospguard{2}{no fake data, launcher, gate spec}{BROKEN: ERROR verdict}
+  \nospmsg{1}{3}{full run}
+  \nospmsg{3}{4}{collect\_pairs: every (entrant, rung) on Phase 1's poses}
+  \nospreply{4}{3}{pair costs, 2 workloads, 6 levels}
+  \nospguard{3}{Gate D: gain of 1 \% on at least 2 levels}{FAIL: ray 0 of 6, cull 1 of 6}
+  \nospmsg{3}{5}{summary: decision}
+  \nospnote{1}{FAIL (2026-11-05): stopped at Gate D; the model and the pair switching were never built}
+\end{nospseq}
+
 \subsection*{Results against the baselines}
 \Cref{tab:o13-4} lists the results against the baselines.
 \begin{table}[H]\centering\small
@@ -49,6 +86,11 @@ Frustum culling, best fixed rungs vs SAH & bunny, 6 levels & none & none & 23.46
 Pair oracle vs SAH, frustum culling & bunny, 6 levels & none & none & 24.27 \% (not a model: the ceiling) \\\bottomrule
 \end{tabularx}
 \end{table}
+\Cref{fig:o13-c1} charts the table's numbers.
+\begin{nospchart}[nosp gain, nodes near coords={\pgfmathprintnumber[fixed,precision=3]{\pgfplotspointmeta}\,\%}, height=3.4cm]{best fixed rungs against SAH, in \%}{Ray traversal,Frustum culling,Pair oracle culling}{13 against SAH, as in the table. Cyan: the best fixed rungs. Yellow: the pair oracle, a ceiling and not a model. Gate D needs 1 \% on at least 2 of 6 levels.\label{fig:o13-c1}}
+  \addplot[nosp neutral] coordinates {(0.000,Ray traversal) (23.46,Frustum culling)};
+  \addplot[nosp reported] coordinates {(24.27,Pair oracle culling)};
+\end{nospchart}
 
 \subsection*{Limits and disclaimer}
 For ray traversal, depth gains nothing. For culling, depth gains about 1 \% pooled, and the best fixed rungs already get most of the pair oracle's gain. The boundary rule would need a ladder the tool cannot extend, so the flow cannot be finished as planned. The gate was written by an agent and I accepted it. The quick run ended INCOMPLETE for the boundary reason.

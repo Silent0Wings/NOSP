@@ -2,18 +2,38 @@
 
 \subsection*{Mechanism}
 Each object decides its visible parts with the camera moved into its own frame. The networks and tables of idea \idearef{149} are shared and read only. A miss runs the network on the GPU.
-\Cref{fig:o167-1} shows the steps at run time.
+\Cref{fig:o167-1} shows which part runs where and what passes between them; \Cref{fig:o167-st} shows a cache lookup.
 \begin{figure}[H]\centering
-\begin{tikzpicture}[node distance=4mm and 5mm]
-  \node[nosp/data, text width=2.9cm] (m0) {object in its own camera frame};
-  \node[nosp/gpu, text width=2.9cm, right=of m0] (m1) {cache: table (V3), onion (V2) or tuned onion};
-  \node[nosp/model, text width=2.9cm, right=of m1] (m2) {network on a miss};
-  \node[nosp/gpu, text width=2.9cm, right=of m2] (m3) {per-object cull pass and draw};
-  \draw[nosp/arrow] (m0) -- (m1);
-  \draw[nosp/arrow] (m1) -- (m2);
-  \draw[nosp/arrow] (m2) -- (m3);
+\begin{tikzpicture}[node distance=8mm and 15mm]
+  \node[nosp/data, text width=2.3cm] (ob) {object in its own camera frame};
+  \node[nosp/gpu, text width=2.7cm, right=of ob] (ca) {cache: table (V3), onion (V2) or tuned onion};
+  \node[nosp/gpu, text width=2.4cm, right=of ca] (nt) {network on a miss};
+  \node[nosp/gpu, text width=2.6cm, right=of nt] (cu) {per-object cull pass and draw};
+  \node[nosp/model, text width=3.3cm, above=of ca] (sh) {networks and tables of idea \idearef{149} (shared, read only)};
+  \draw[nosp/arrow] (ob) -- node[below, font=\scriptsize, align=center] {camera\\in frame} (ca);
+  \draw[nosp/arrow] (sh) -- (ca);
+  \draw[nosp/arrow] (ca) -- node[below, font=\scriptsize] {miss} (nt);
+  \draw[nosp/arrow] (nt) -- node[below, font=\scriptsize, align=center] {parts\\kept} (cu);
+  \draw[nosp/arrow, rounded corners=4pt] (ca.north east) -- ++(0,0.5) -| node[above, pos=0.25, font=\scriptsize] {hit: parts kept} (cu.north);
+  \begin{scope}[on background layer]
+    \node[draw=nospGpu, dashed, rounded corners, fit=(ob)(ca)(nt)(cu)(sh), inner sep=6pt,
+      label={[font=\scriptsize, text=nospGpu, anchor=north east]south east:GPU, per object}] {};
+  \end{scope}
 \end{tikzpicture}
-\caption{\texttt{167\_scene\_visibility\_caches} at run time (steps, not a measured timeline).}\label{fig:o167-1}
+\caption{167 architecture: each object asks the shared caches with the camera moved into its own frame; a miss runs the network on the GPU, and the per-object cull pass then draws.}\label{fig:o167-1}
+\end{figure}
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=34mm]
+  \node[nosp/state start] (q) {lookup};
+  \node[nosp/state, above right=6mm and 30mm of q] (h) {hit};
+  \node[nosp/state, below right=6mm and 30mm of q] (m) {miss};
+  \node[nosp/state end, right=70mm of q] (a) {parts kept};
+  \draw[nosp/trans] (q) to node[above left, align=center] {entry found} (h);
+  \draw[nosp/trans] (q) to node[below left, align=center] {no entry} (m);
+  \draw[nosp/trans] (h) to node[above right, align=center] {cached answer} (a);
+  \draw[nosp/trans] (m) to node[below right, align=center] {network on the GPU} (a);
+\end{tikzpicture}
+\caption{167 states of a cache lookup (from the chapter's text): a hit uses the cached answer, a miss runs the network on the GPU.}\label{fig:o167-st}
 \end{figure}
 
 \subsection*{Visual}
@@ -47,6 +67,26 @@ The networks and tables of idea \idearef{149} are read, not retrained (catalog).
 \caption{\texttt{167\string_scene\string_visibility\string_caches} test gate, as recorded.}\label{fig:o167-3}
 \end{figure}
 Gate as declared (items 159 and 161 to 167): per arm, whole frame time below per-object frustum culling and below draw everything at every size. Its result is not used.
+
+\subsection*{Guards of a run}
+\Cref{fig:o167-seq} shows the run in order and every guard that can stop it before the gate is read; its timing turned out invalid.
+\begin{nospseq}{run\_all.bat,integrity,run\_flow.py,tool (C++),GPU,gate}{167 full run: the stages of its flow and the guards that can stop it (red). Stages from its run\_flow.py; guards from the playground rules.\label{fig:o167-seq}}
+  \nospmsg{1}{2}{static check first}
+  \nospguard{2}{no fake data, launcher, gate spec}{BROKEN: ERROR verdict}
+  \nospmsg{1}{3}{full run}
+  \nospguard{3}{pins: inputs match their hashes}{stop}
+  \nospmsg{3}{4}{native tool at its pin, selfcheck and scene selfcheck}
+  \nospguard{4}{self-checks (one mesh)}{ERROR}
+  \nospnote{4}{they could not see the fault}
+  \nospguard{3}{hardware preflight: RTX 3080, quiet}{INCOMPLETE}
+  \nospmsg{3}{4}{timing: scene mode, six arms, shuffled rounds}
+  \nospmsg{4}{5}{draw every arm}
+  \nospreply{5}{4}{GPU timer queries}
+  \nospreply{4}{3}{rows}
+  \nospguard{3}{A/A control within its band}{INCOMPLETE}
+  \nospmsg{3}{6}{per arm: below frustum culling and draw everything}
+  \nospnote{3}{INVALID (item 176): the cull pass did not bind the object's own part table}
+\end{nospseq}
 
 \subsection*{Results against the baselines}
 \Cref{tab:o167-4} lists the arms and their results.

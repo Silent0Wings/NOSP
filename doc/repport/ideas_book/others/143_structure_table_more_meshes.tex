@@ -1,20 +1,36 @@
 \ideaheader{143\string_structure\string_table\string_more\string_meshes}{Idea 143: Structure table on more meshes}{\verdictRest}{gradient}{table}{CPU}{speed}{Idea 65's structure table, sized by pose density and run on more meshes, with a gate that reports the headroom.}
 
 \subsection*{Mechanism}
-Idea \idearef{65} chose an acceleration structure from a table over view-direction cells, on a few meshes. This variant reads a panel of meshes recorded in idea \idearef{72}, sizes the cells by pose density, and reports each unit's headroom next to the gate.
-\Cref{fig:o143-1} shows the run-time path.
+Idea \idearef{65} chose an acceleration structure from a table over view-direction cells, on a few meshes. This variant reads the panel recorded in idea \idearef{72}, sizes the cells by pose density, and reports each unit's headroom beside the gate.
+\Cref{fig:o143-1} shows which part runs where and what passes between them, and \Cref{fig:o143-sbs} the cell sizes.
 \begin{figure}[H]\centering
-\begin{tikzpicture}[node distance=4mm and 5mm]
-  \node[nosp/data, text width=2.9cm] (m0) {camera view direction};
-  \node[nosp/cpu, text width=2.9cm, right=of m0] (m1) {direction cell sized by density};
-  \node[nosp/cpu, text width=2.9cm, right=of m1] (m2) {stored structure for the cell};
-  \node[nosp/cpu, text width=2.9cm, right=of m2] (m3) {structure walk};
-  \draw[nosp/arrow] (m0) -- (m1);
-  \draw[nosp/arrow] (m1) -- (m2);
-  \draw[nosp/arrow] (m2) -- (m3);
+\begin{tikzpicture}[node distance=6mm and 9mm]
+  \node[nosp/data, text width=2.2cm] (dir) {camera view direction};
+  \node[nosp/cpu, text width=2.4cm, right=of dir] (cell) {direction cell sized by density};
+  \node[nosp/cpu, text width=2.4cm, right=of cell] (st) {stored structure for the cell};
+  \node[nosp/cpu, text width=2.0cm, right=of st] (walk) {structure walk};
+  \node[nosp/data, text width=2.9cm, above=of dir, xshift=3mm] (pan) {idea 72's recorded panel (poses, per-view costs)};
+  \node[nosp/model, text width=3.2cm, above=of st] (tab) {structure table over the cells (built once)};
+  \draw[nosp/arrow] (dir) -- (cell); \draw[nosp/arrow] (cell) -- node[above, font=\scriptsize] {cell} (st);
+  \draw[nosp/arrow] (st) -- (walk); \draw[nosp/arrow] (pan) -- (tab); \draw[nosp/arrow] (tab) -- (st);
+  \begin{scope}[on background layer]
+    \node[draw=nospRest, dashed, rounded corners, fit=(pan)(tab), inner sep=6pt, label={[font=\scriptsize, text=nospRest]north:Python, offline (built once)}] {};
+    \node[draw=nospCpu, dashed, rounded corners, fit=(dir)(cell)(st)(walk), inner sep=6pt, label={[font=\scriptsize, text=nospCpu]south:CPU, each view}] {};
+  \end{scope}
 \end{tikzpicture}
-\caption{\texttt{143\_structure\_table\_more\_meshes} at run time (steps, not a measured timeline).}\label{fig:o143-1}
+\caption{143 architecture, as designed (never run): the table is built once from the recorded panel; each view looks up its cell and walks the stored structure.}\label{fig:o143-1}
 \end{figure}
+\nospsidebyside{cells of one fixed size}{%
+  \foreach \i in {0,...,3} {\foreach \j in {0,...,3} {\draw[gray] (-1.8+\i*0.9,-1.8+\j*0.9) rectangle ++(0.9,0.9);}}
+  \foreach \x/\y in {-1.4/-1.4,-1.2/-1.1,-1.5/-0.9,-1.0/-1.5,-0.7/-1.2,-1.3/-1.6,0.8/0.9,1.2/-0.2,-0.5/1.0} {\fill[nospData] (\x,\y) circle (0.06);}
+  \node[font=\scriptsize, text width=4.6cm, align=center] at (0,-2.2) {the same cell size everywhere};}{%
+  cells sized by pose density}{%
+  \foreach \i in {0,1} {\foreach \j in {0,1} {\draw[gray] (-1.8+\i*1.8,-1.8+\j*1.8) rectangle ++(1.8,1.8);}}
+  \foreach \i in {0,1} {\foreach \j in {0,1} {\draw[gray] (-1.8+\i*0.9,-1.8+\j*0.9) rectangle ++(0.9,0.9);}}
+  \foreach \i in {0,1} {\foreach \j in {0,1} {\draw[gray] (-1.8+\i*0.45,-1.8+\j*0.45) rectangle ++(0.45,0.45);}}
+  \foreach \x/\y in {-1.4/-1.4,-1.2/-1.1,-1.5/-0.9,-1.0/-1.5,-0.7/-1.2,-1.3/-1.6,0.8/0.9,1.2/-0.2,-0.5/1.0} {\fill[nospData] (\x,\y) circle (0.06);}
+  \node[font=\scriptsize, text width=4.6cm, align=center] at (0,-2.2) {smaller cells where the poses are dense};}%
+  {Cells over view directions with recorded poses (dots), as an example. Illustration, not a measured view.\label{fig:o143-sbs}}
 
 \subsection*{Visual}
 \Cref{fig:o143-2} shows the repository picture.
@@ -47,6 +63,21 @@ No network. The table is over view-direction cells. Its input is the recorded pa
 \caption{\texttt{143\string_structure\string_table\string_more\string_meshes} test gate, as recorded.}\label{fig:o143-3}
 \end{figure}
 Gate as declared (item 64): units with headroom must win as declared, and units without headroom and the unseen region must do no harm (ratio at most 1.0).
+
+\subsection*{Guards of a run}
+\Cref{fig:o143-seq} shows the flow as it is written, and where a guard would stop it. The idea was never run, so no verdict was recorded.
+\begin{nospseq}{run\_all.bat,integrity,run\_flow.py,tool (C++),gate}{143 flow, never run: the stages of its run\_flow.py and the guards that would stop it (red). Stages from its run\_flow.py; guards from the playground rules.\label{fig:o143-seq}}
+  \nospmsg{1}{2}{static check first}
+  \nospguard{2}{no fake data, launcher, gate spec}{BROKEN: ERROR verdict}
+  \nospmsg{1}{3}{full run, measured (planned)}
+  \nospguard{3}{pins: inputs match their hashes}{stop}
+  \nospnote{3}{headroom per unit; size the table, fit, score}
+  \nospguard{3}{hardware preflight: quiet machine}{INCOMPLETE}
+  \nospmsg{3}{4}{timing: table lookup vs constant}
+  \nospreply{4}{3}{ns per view}
+  \nospmsg{3}{5}{headroom units must win; the rest do no harm}
+  \nospnote{5}{never run: no verdict}
+\end{nospseq}
 
 \subsection*{Results against the baselines}
 \Cref{tab:o143-4} lists the results against the baselines.

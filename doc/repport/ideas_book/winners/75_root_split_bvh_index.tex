@@ -53,10 +53,33 @@ Two bvh-index subtrees are built on either side of each of the 153 axis planes a
 \caption{Idea 75 at run time.}\label{fig:w75-1}
 \end{figure}
 
+\subsection*{Architecture}
+\Cref{fig:w75-arch} shows which part runs where: the 153 joined trees and the lookup are built once, and at run time the CPU only picks a root plane for the view.
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=6mm and 7mm]
+  \node[nosp/data, text width=2.2cm] (pl) {153 axis planes per mesh};
+  \node[nosp/model, text width=2.8cm, right=of pl] (jt) {joined trees: two bvh-index subtrees under each plane, counted on every view};
+  \node[nosp/model, text width=2.6cm, right=of jt] (knn) {nearest-neighbour table (k, beta, lam tuned on training rows)};
+  \node[nosp/cpu, text width=2.6cm, below=16mm of knn] (look) {lookup picks one root per view};
+  \node[nosp/cpu, text width=2.8cm, right=of look] (cost) {counted cost of the chosen tree, vs default SAH};
+  \node[nosp/data, text width=2.2cm, left=of look] (view) {view: camera pose};
+  \draw[nosp/arrow] (pl) -- (jt); \draw[nosp/arrow] (jt) -- node[above, font=\scriptsize] {costs} (knn);
+  \draw[nosp/arrow] (knn) -- (look); \draw[nosp/arrow] (view) -- (look);
+  \draw[nosp/arrow] (look) -- node[above, font=\scriptsize] {plane} (cost);
+  \begin{scope}[on background layer]
+    \node[draw=nospModel, dashed, rounded corners, fit=(pl)(jt)(knn), inner sep=6pt,
+      label={[font=\scriptsize, text=nospModel]north east:offline, built once}] {};
+    \node[draw=nospCpu, dashed, rounded corners, fit=(view)(look)(cost), inner sep=6pt,
+      label={[font=\scriptsize, text=nospCpu]south east:CPU, per view}] {};
+  \end{scope}
+\end{tikzpicture}
+\caption{75 architecture: the trees and the table are built once; the per-view work is a lookup.}\label{fig:w75-arch}
+\end{figure}
+
 \subsection*{Visual}
 \Cref{fig:w75-2} is the picture from the repository.
 \begin{figure}[H]\centering
-\includegraphics[width=.8\linewidth]{doc/repport/diagrams/75_root_split_bvh_index.png}
+\includegraphics[width=.7\linewidth]{doc/repport/diagrams/75_root_split_bvh_index.png}
 \caption{Repository picture: idea \idearef{75}.}\label{fig:w75-2}
 \end{figure}
 
@@ -122,6 +145,24 @@ The gated arm is tuned on training rows and tested on the cap rows (bunny number
 \end{figure}
 
 Gate, as recorded (declared by me on 2026-11-09, round 15, before any code or run): for every mesh measured, at least 8 meshes, on the held-out unseen directions (cap split): pooled cost / pooled default SAH cost $< 1$, the upper end of its 95 \% bootstrap CI over whole directions $< 1$, and the pooled cost is below that of more than half of the measured panel members on that mesh.
+
+\subsection*{Guards of a run}
+\Cref{fig:w75-seq} shows a full run in order, and every point where a guard can stop it before the gate is read.
+\begin{nospseq}{run\_all.bat,integrity,run\_flow.py,tool (C++),gate}{75 full run: the stages of its flow and the guards that can stop it (red). Stages from its run\_flow.py; guards from the playground rules.\label{fig:w75-seq}}
+  \nospmsg{1}{2}{static check first}
+  \nospguard{2}{no fake data, launcher, gate spec}{BROKEN: ERROR verdict}
+  \nospmsg{1}{3}{full run}
+  \nospguard{3}{pins: inputs match their hashes}{stop}
+  \nospmsg{3}{4}{build at its pin, \texttt{-{}-self-check}}
+  \nospguard{4}{self-check}{ERROR}
+  \nospguard{3}{disk check before each mesh}{INCOMPLETE}
+  \nospguard{3}{time projection too long}{mesh skipped, listed}
+  \nospmsg{3}{4}{per mesh: joined trees on idea \idearef{72}'s poses}
+  \nospreply{4}{3}{counted costs}
+  \nospguard{3}{parity within tolerance}{stop}
+  \nospmsg{3}{5}{per mesh: ratio, CI upper, panel beaten}
+  \nospnote{5}{PASS 9 of 9 meshes}
+\end{nospseq}
 
 \subsection*{Results against the baselines}
 Per mesh, on the cap directions. The gated arm is compared with the default SAH tree and with plain bvh-index on the same views. Cost is counted, not timed.

@@ -14,11 +14,35 @@ From a camera pose, a network predicts a split normal (snapped to one of 21 dire
 \caption{16 at run time.}\label{fig:o16-1}
 \end{figure}
 
+\subsection*{Architecture}
+\Cref{fig:o16-arch} shows the part built once and the part that runs per view, all on the CPU.
+\begin{figure}[H]\centering
+\begin{tikzpicture}
+  \node[nosp/data, text width=2.0cm] (d) at (0.00,0.00) {bunny views, PCA and geometry features};
+  \node[nosp/model, text width=2.0cm] (t) at (3.10,0.00) {train proposal network};
+  \node[nosp/model, text width=2.0cm] (e) at (6.20,0.00) {ONNX file (220 KB)};
+  \node[nosp/data, text width=2.0cm] (cam) at (3.10,-2.90) {camera pose};
+  \node[nosp/model, text width=2.0cm] (net) at (6.20,-2.90) {ONNX network: normal (1 of 21), offset, position};
+  \node[nosp/cpu, text width=2.0cm] (b) at (9.30,-2.90) {deterministic builder, then trace};
+  \node[nosp/box, text width=2.0cm] (o) at (12.40,-2.90) {cost vs AA-SAH and PCA};
+  \draw[nosp/arrow] (d) -- (t);
+  \draw[nosp/arrow] (t) -- (e);
+  \draw[nosp/arrow] (e) -- (net);
+  \draw[nosp/arrow] (cam) -- (net);
+  \draw[nosp/arrow] (net) -- (b);
+  \draw[nosp/arrow] (b) -- (o);
+  \begin{scope}[on background layer]
+    \node[draw=nospModel, dashed, rounded corners, fit=(d)(t)(e), inner sep=6pt, label={[font=\scriptsize, text=nospModel]north east:offline, once}] {};
+    \node[draw=nospCpu, dashed, rounded corners, fit=(cam)(net)(b)(o), inner sep=6pt, label={[font=\scriptsize, text=nospCpu]south west:CPU, run time (28 $\mu$s per view)}] {};
+  \end{scope}
+\end{tikzpicture}
+\caption{16 architecture: the proposal network is trained once and exported; at run time one ONNX call per view gives the split parameters and the builder makes the tree.\label{fig:o16-arch}}
+\end{figure}
 \subsection*{Visual}
 \Cref{fig:o16-2} shows the picture from the repository.
 \begin{figure}[H]\centering
 \includegraphics[width=.42\linewidth]{doc/repport/diagrams/16_view_conditioned_parameter_predictor.png}
-\caption{Picture from the repository: idea \idearef{16} (view-conditioned parameter predictor).}\label{fig:o16-2}
+\caption{Picture from the repository: idea \protect\idearef{16} (view-conditioned parameter predictor).}\label{fig:o16-2}
 \end{figure}
 
 \subsection*{Model}
@@ -48,7 +72,21 @@ Gate: the oriented predictor must beat AA-SAH and PCA (pooled cost ratio at most
 \end{tikzpicture}
 \caption{16 gate.}\label{fig:o16-4}
 \end{figure}
-Gate, as recorded: beats AA-SAH and PCA on the bunny, latency below 0.1 ms, and view smoothness regularized. Result: 0 of 1 runs; cost ratio vs AA-SAH 1.016.
+\subsection*{Guards of a run}
+\Cref{fig:o16-seq} shows a full run in order, and where a guard can stop it before the gate is read.
+\begin{nospseq}{run\_all.bat,integrity,run\_flow.py,trainer (Python),tool (C++),gate}{16 full run: the stages of its flow and the guards that can stop it (red). Stages from its run\_flow.py; guards from the playground rules.\label{fig:o16-seq}}
+  \nospmsg{1}{2}{static check first}
+  \nospguard{2}{no fake data, launcher, gate spec}{BROKEN: ERROR verdict}
+  \nospmsg{1}{3}{full run}
+  \nospmsg{3}{4}{train on family-3 labels; ONNX}
+  \nospreply{4}{3}{ONNX file}
+  \nospnote{3}{predict: ONNX on held-out views, normal snapped}
+  \nospmsg{3}{5}{eval: rebuild and trace the planes}
+  \nospmsg{3}{5}{baselines: AA-SAH, PCA; latency}
+  \nospreply{5}{3}{cost ratios, latency}
+  \nospmsg{3}{6}{ratio $\leq$ 1.00 vs AA-SAH and PCA; latency $<$ 0.1 ms}
+  \nospnote{4}{FAIL 0 of 1; 1.016 vs AA-SAH}
+\end{nospseq}
 
 \subsection*{Results against the baselines}
 \Cref{tab:o16-5} lists the results against the baselines.
@@ -61,6 +99,11 @@ AA-SAH (baseline) & bunny, 600 test views & none & none & reference \\
 PCA-oriented split (baseline) & bunny, 600 test views & none & none & reference; the predictor beats it by 1.4 \% \\\bottomrule
 \end{tabularx}
 \end{table}
+\Cref{fig:o16-c1} charts the two cost ratios of the table.
+\begin{nospchart}[nosp ratio, height=3.2cm]{predictor cost / baseline cost (below 1 is cheaper)}{Predictor vs AA-SAH,Predictor vs PCA}{16 on the bunny, 600 test views. Red: above 1 against AA-SAH (the gate needs at most 1.00). Green: below 1 against PCA.\label{fig:o16-c1}}
+  \nospratio{Predictor vs AA-SAH}{1.016}{nospFail}
+  \nospratio{Predictor vs PCA}{0.986}{nospWin}
+\end{nospchart}
 
 \subsection*{Limits and disclaimer}
 The predictor loses to AA-SAH by 1.6 \% and beats PCA by 1.5 \%. The gate's smoothness term is a training property, not a measured criterion. The median baseline was not implemented. I accepted the FAIL (decision on 2026-11-05). An earlier PASS, based on a hand formula over a generated point cloud, is void; the flow was rebuilt on measured costs on 2026-10-30.

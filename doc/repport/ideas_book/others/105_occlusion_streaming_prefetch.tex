@@ -2,20 +2,40 @@
 
 \subsection*{Mechanism}
 A scene larger than GPU memory keeps only some nodes resident. From camera position and motion, the network predicts which nodes the next frames need, and they are loaded ahead so that frames do not stall on uploads.
-\Cref{fig:o105-1} shows the steps at run time.
+\Cref{fig:o105-1} shows which part runs where and what passes between them; \Cref{fig:o105-st} shows the states of a node.
 \begin{figure}[H]\centering
-\begin{tikzpicture}[node distance=4mm and 5mm]
-  \node[nosp/data, text width=2.5cm] (n0) {camera position and motion};
-  \node[nosp/cpu, text width=2.5cm, right=of n0] (n1) {network: nodes needed soon (CPU)};
-  \node[nosp/gpu, text width=2.5cm, right=of n1] (n2) {prefetch load};
-  \node[nosp/data, text width=2.5cm, right=of n2] (n3) {resident pool};
-  \node[nosp/pass, text width=2.5cm, right=of n3] (n4) {frame draws};
-  \draw[nosp/arrow] (n0) -- (n1);
-  \draw[nosp/arrow] (n1) -- (n2);
-  \draw[nosp/arrow] (n2) -- (n3);
-  \draw[nosp/arrow] (n3) -- (n4);
+\begin{tikzpicture}[node distance=8mm and 13mm]
+  \node[nosp/data, text width=2.1cm] (cam) {camera position and motion};
+  \node[nosp/cpu, text width=2.3cm, right=of cam] (net) {network: nodes needed soon};
+  \node[nosp/gpu, text width=2.0cm, right=of net] (pre) {prefetch load};
+  \node[nosp/gpu, text width=1.9cm, right=of pre] (pool) {resident pool};
+  \node[nosp/gpu, text width=1.8cm, right=of pool] (fr) {frame draws};
+  \node[nosp/model, text width=3.0cm, above=of net] (m) {prefetch network (ONNX, trained on camera paths)};
+  \draw[nosp/arrow] (cam) -- (net);
+  \draw[nosp/arrow] (m) -- node[right, font=\scriptsize] {weights} (net);
+  \draw[nosp/arrow] (net) -- node[below, font=\scriptsize, align=center] {keep\\probs} (pre);
+  \draw[nosp/arrow] (pre) -- node[below, font=\scriptsize, align=center] {nodes\\loaded} (pool);
+  \draw[nosp/arrow] (pool) -- (fr);
+  \begin{scope}[on background layer]
+    \node[draw=nospCpu, dashed, rounded corners, fit=(net)(m), inner sep=6pt,
+      label={[font=\scriptsize, text=nospCpu, anchor=south east]north east:CPU}] {};
+    \node[draw=nospGpu, dashed, rounded corners, fit=(pre)(pool)(fr), inner sep=6pt,
+      label={[font=\scriptsize, text=nospGpu, anchor=north east]south east:GPU}] {};
+  \end{scope}
 \end{tikzpicture}
-\caption{Schematic: 105\_occlusion\_streaming\_prefetch at run time.}\label{fig:o105-1}
+\caption{Idea 105 architecture: the network runs on the CPU from the camera's position and motion; the GPU loads the nodes it names ahead of the frames that need them.}\label{fig:o105-1}
+\end{figure}
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=40mm]
+  \node[nosp/state start] (n) {not resident};
+  \node[nosp/state, right=of n] (r) {resident};
+  \node[nosp/state, right=of r] (e) {evicted};
+  \draw[nosp/trans] (n) to node[above=3pt, align=center] {prefetched:\\predicted needed} (r);
+  \draw[nosp/trans, bend right=40] (n) to node[below=3pt, align=center] {comes into view:\\load on demand, frame stalls} (r);
+  \draw[nosp/trans, bend right=40] (r) to node[below=3pt, align=center] {budget full:\\node evicted} (e);
+  \draw[nosp/trans, bend right=40] (e) to node[above=3pt, align=center] {needed by the next frames:\\frame stalls, reloaded} (r);
+\end{tikzpicture}
+\caption{105 states of a scene node (from the chapter's text): the learned prefetch moves nodes to resident ahead of the frames; at a 50 \% budget it evicts nodes that the next frames need.}\label{fig:o105-st}
 \end{figure}
 
 \subsection*{Visual}
@@ -65,6 +85,26 @@ Gate, as recorded: learned prefetch against load on demand, critical-path upload
 \caption{Schematic: arms, runs, criterion and outcome of the gate of 105\_occlusion\_streaming\_prefetch.}\label{fig:o105-4}
 \end{figure}
 
+\subsection*{Guards of a run}
+\Cref{fig:o105-seq} shows the run in order and every guard that can stop it before the gate is read; it ended at the A/A control.
+\begin{nospseq}{run\_all.bat,integrity,run\_flow.py,tool (C++),GPU,gate}{105 full run: the stages of its flow and the guards that can stop it (red). Stages from its run\_flow.py; guards from the playground rules.\label{fig:o105-seq}}
+  \nospmsg{1}{2}{static check first}
+  \nospguard{2}{no fake data, launcher, gate spec}{BROKEN: ERROR verdict}
+  \nospmsg{1}{3}{full run}
+  \nospguard{3}{pins: inputs match their hashes}{stop}
+  \nospmsg{3}{4}{tools of ideas \idearef{105} and \idearef{100} at their pins, \texttt{-{}-self-check}}
+  \nospguard{4}{self-check}{ERROR}
+  \nospnote{3}{tree, paths, labels (frame-size check); train the prefetch network}
+  \nospmsg{3}{4}{schedule: simulated uploads, network guard}
+  \nospguard{3}{hardware preflight: RTX 3080, quiet}{INCOMPLETE}
+  \nospmsg{3}{4}{timing: replay the schedules on the GPU}
+  \nospmsg{4}{5}{upload and draw each schedule}
+  \nospreply{4}{3}{rows (header checked)}
+  \nospguard{3}{pooled A/A control holds}{INCOMPLETE, recorded BLOCKED}
+  \nospmsg{3}{6}{per tier: learned prefetch vs load on demand (not reached)}
+  \nospnote{3}{BLOCKED, no verdict (2026-11-14): A/A failed in the run and the one re-run}
+\end{nospseq}
+
 \subsection*{Results against the baselines}
 \Cref{tab:o105-5} lists the arms and their results.
 \begin{table}[H]\centering\small\raggedright
@@ -80,6 +120,16 @@ Pooled A/A control & 9 merged meshes & none & none & run 1: 1.0037 (half-width 0
 \bottomrule
 \end{tabularx}
 \end{table}
+\Cref{fig:o105-c1} charts the learned prefetch's time against load on demand, for both runs.
+\begin{nospchart}[nosp ratio, height=5.6cm]{critical-path upload time as a ratio of load on demand (below 1 is faster)}{Run 1 T100k,Run 1 T250k,Run 1 T500k,Re-run T100k,Re-run T250k,Re-run T500k,Random prefetch}{105, learned prefetch against load on demand. Red: slower. Purple: the range of the random-prefetch control over the tiers.\label{fig:o105-c1}}
+  \nospratio{Run 1 T100k}{1.4955}{nospFail}
+  \nospratio{Run 1 T250k}{1.9189}{nospFail}
+  \nospratio{Run 1 T500k}{1.7532}{nospFail}
+  \nospratio{Re-run T100k}{1.4953}{nospFail}
+  \nospratio{Re-run T250k}{1.9202}{nospFail}
+  \nospratio{Re-run T500k}{1.7501}{nospFail}
+  \nosprange{Random prefetch}{4.6}{6.4}{nospPurple}
+\end{nospchart}
 
 \subsection*{Limits and disclaimer}
 BLOCKED, no verdict: the A/A control failed in the first run (T100k and T500k) and in the one allowed re-run (T250k). The reported numbers show the learned prefetch 50 to 90 \% slower than load on demand on both runs. At a 50 \% budget it evicts nodes that the next frames need (item 10). Hardware record INVALID in the first run (foreign load); the re-run was VALID.

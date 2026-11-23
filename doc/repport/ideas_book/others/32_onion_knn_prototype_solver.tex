@@ -15,12 +15,58 @@ The labelled training poses are condensed into a small set of prototypes. A new 
 \caption{32 at run time.}\label{fig:o32-1}
 \end{figure}
 
+\subsection*{Architecture}
+\Cref{fig:o32-arch} shows what is built once and what runs per pose. \Cref{fig:o32-state} gives the states a pose goes through.
+\begin{figure}[H]\centering
+\begin{tikzpicture}
+  \node[nosp/data, text width=2.0cm] (d) at (0.00,0.00) {labelled training poses (3 multi-shell sets)};
+  \node[nosp/cpu, text width=2.0cm] (cd) at (3.10,0.00) {condense, k = 3, 5, 8};
+  \node[nosp/model, text width=2.0cm] (pr) at (6.20,0.00) {prototype set (lossless)};
+  \node[nosp/data, text width=2.0cm] (cam) at (3.10,-2.60) {new camera pose};
+  \node[nosp/cpu, text width=2.0cm] (lk) at (6.20,-2.60) {prototype lookup, close enough?};
+  \node[nosp/pass, text width=2.0cm] (hit) at (9.30,-2.60) {use the cached plane};
+  \node[nosp/model, text width=2.0cm] (net) at (9.30,-5.20) {network runs (miss)};
+  \draw[nosp/arrow] (d) -- (cd);
+  \draw[nosp/arrow] (cd) -- (pr);
+  \draw[nosp/arrow] (pr) -- (lk);
+  \draw[nosp/arrow] (cam) -- (lk);
+  \draw[nosp/arrow] (lk) -- node[above, font=\scriptsize, fill=white, inner sep=1pt] {hit} (hit);
+  \draw[nosp/arrow] (lk) -- node[above, font=\scriptsize, fill=white, inner sep=1pt] {miss} (net);
+  \begin{scope}[on background layer]
+    \node[draw=nospModel, dashed, rounded corners, fit=(d)(cd)(pr), inner sep=6pt, label={[font=\scriptsize, text=nospModel]north east:built once, offline}] {};
+    \node[draw=nospCpu, dashed, rounded corners, fit=(cam)(lk)(hit)(net), inner sep=6pt, label={[font=\scriptsize, text=nospCpu]south west:CPU, run time}] {};
+  \end{scope}
+\end{tikzpicture}
+\caption{32 architecture: the prototypes are condensed once from the labelled poses; at run time the CPU looks a pose up and the network runs only on a miss.\label{fig:o32-arch}}
+\end{figure}
+\begin{figure}[H]\centering
+\begin{tikzpicture}
+  \node[nosp/state start, text width=2.0cm] (a) at (0,0) {all training poses};
+  \node[nosp/state, text width=2.0cm] (p) at (5.2,0) {prototype set};
+  \node[nosp/state end, text width=2.0cm] (h) at (10.4,1.1) {hit: cached plane};
+  \node[nosp/state, text width=2.0cm] (m) at (10.4,-1.1) {miss: network runs};
+  \draw[nosp/trans] (a) -- node[above, align=center, text width=2.4cm] {condense, k = 3, 5, 8} (p);
+  \draw[nosp/trans] (p) -- node[above, sloped] {close to a prototype} (h);
+  \draw[nosp/trans] (p) -- node[below, sloped] {no prototype close} (m);
+  \node[font=\scriptsize, text width=3.4cm, align=center, below=2mm of p] {invariant: every training pose is still served};
+\end{tikzpicture}
+\caption{32 cache states. On the worst unit no non-flat held-out view reaches the hit state (hit rate 0.0).\label{fig:o32-state}}
+\end{figure}
 \subsection*{Visual}
 \Cref{fig:o32-2} shows the picture from the repository.
 \begin{figure}[H]\centering
 \includegraphics[width=.42\linewidth]{doc/repport/diagrams/32_onion_knn_prototype_solver.png}
-\caption{Picture from the repository: idea \idearef{32} (onion kNN prototype solver).}\label{fig:o32-2}
+\caption{Picture from the repository: idea \protect\idearef{32} (onion kNN prototype solver).}\label{fig:o32-2}
 \end{figure}
+
+\nospsidebyside{all training poses}{%
+  \foreach \i in {0,...,23} {\pgfmathsetmacro{\x}{-2.2+mod(\i*7,12)*0.4}\pgfmathsetmacro{\y}{-1.0+mod(\i*5,9)*0.25}\fill[nospData!70] (\x,\y) circle (0.07);}
+  \node[font=\scriptsize, text width=4.6cm, align=center] at (0,-1.8) {every pose is stored};}{%
+  condensed prototypes}{%
+  \foreach \x/\y in {-1.6/0.6, 0/0.7, 1.6/0.5, -1.2/-0.6, 0.3/-0.5, 1.7/-0.7} {\draw[nospWin!70, thick] (\x,\y) circle (0.45); \fill[nospData] (\x,\y) circle (0.09);}
+  \node[font=\scriptsize, text width=4.6cm, align=center] at (0,-1.8) {few prototypes; each serves the poses within its circle};}%
+  {The idea of the cache, as an example. Illustration, not a measured view.\label{fig:o32-sbs}}
+\Cref{fig:o32-sbs} compares the stored poses with the condensed prototypes.
 
 \subsection*{Model}
 No model is trained in this idea. The condensed cache is built from the labelled poses (k = 3, 5, 8; order seeds 0 to 4 in the full run). Seeds 1337, 2027 and 4242 on a three-shell bunny~\citep{turk1994zippered} set.
@@ -38,7 +84,21 @@ For every seed and split: the lossless invariant holds on all training poses; hi
 \end{tikzpicture}
 \caption{32 gate.}\label{fig:o32-3}
 \end{figure}
-Gate, as recorded: every seed x split must pass all five criteria, with the path reading confirmed by me (every path, every unit). Result: 0 of 6 units.
+\subsection*{Guards of a run}
+\Cref{fig:o32-seq} shows a full run in order and what the gate reads at the end.
+\begin{nospseq}{run\_all.bat,integrity,run\_flow.py,tool (C++),gate}{32 full run: the stages of its flow and the guards that can stop it (red). Stages from its run\_flow.py; guards from the playground rules.\label{fig:o32-seq}}
+  \nospmsg{1}{2}{static check first}
+  \nospguard{2}{no fake data, launcher, gate spec}{BROKEN: ERROR verdict}
+  \nospmsg{1}{3}{full run}
+  \nospmsg{3}{4}{condense per k and order seed}
+  \nospmsg{3}{4}{calibrate: signals, hit threshold}
+  \nospmsg{3}{4}{heldout: live re-measurement, every arm}
+  \nospreply{4}{3}{hit rate, rho}
+  \nospmsg{3}{4}{paths: radius map, 4 scripted paths}
+  \nospmsg{3}{5}{lossless invariant; rho $\geq$ 0.97 on $\geq$ 97 \%; hit rate $\geq$ 35 \%; path gain $\geq$ 10 points}
+  \nospnote{3}{FAIL 0 of 6}
+\end{nospseq}
+The path reading was confirmed by me for every path and unit.
 
 \subsection*{Results against the baselines}
 \Cref{tab:o32-4} lists the results against the baselines.
@@ -51,6 +111,11 @@ Worst path skip gain vs radius map & bunny, 4 paths & none & none & $-80.33$ poi
 Reduction ratio at gate k & bunny & none & none & 0.55 (mean of units); parity mismatches 0 \\\bottomrule
 \end{tabularx}
 \end{table}
+\Cref{fig:o32-c1} charts the hit rate of the table against its limit.
+\begin{nospchart}[nosp base=2.6cm, xmin=0, xmax=0.5, xtick={0,0.1,0.2,0.3,0.4,0.5}]{hit rate on non-flat views}{Cache hit rate,Needed}{32 on its worst unit (gate k = 5). Red: the measured hit rate, 0.0. Blue: the rate the gate needs.\label{fig:o32-c1}}
+  \addplot[nosp worse] coordinates {(0.0,Cache hit rate)};
+  \addplot[nosp neutral] coordinates {(0.35,Needed)};
+\end{nospchart}
 
 \subsection*{Limits and disclaimer}
 On the worst unit, the cache hits no non-flat test view, so it saves nothing there. The parity check found no mismatch between the tool and its Python check, so the failure is in how many views the cache serves. The radius-map baseline ran, so the result is FAIL and not INCOMPLETE. I confirmed the two readings of the path sentence on 2026-11-10.

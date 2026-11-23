@@ -16,6 +16,45 @@ Idea \idearef{95}'s finished networks and masks are reused, so only the GPU timi
 \caption{Idea 96 at run time.}\label{fig:o96-1}
 \end{figure}
 
+\subsection*{Architecture}
+\Cref{fig:o96-arch} shows what is reused and where each step runs.
+\begin{figure}[H]\centering
+\begin{tikzpicture}
+  \node[nosp/model, text width=2.4cm] (masks) at (0,3.2) {idea 95 networks and masks (reused, not re-run)};
+  \node[nosp/data, text width=2.4cm] (nine) at (4.1,3.2) {9 merged meshes, far cap views};
+  \node[nosp/gpu, text width=2.4cm] (netd) at (0,0) {draw the network kept mesh};
+  \node[nosp/gpu, text width=2.4cm] (bfd) at (4.1,0) {draw the back-face kept mesh};
+  \node[nosp/cpu, text width=2.4cm] (ratio) at (2.05,-2.9) {pooled ratio and CI per tier};
+  \node[nosp/box, text width=2.4cm] (gate) at (6.15,-2.9) {per tier: median and CI $<1$};
+  \node[nosp/cpu, text width=2.4cm] (aa) at (10.25,-2.9) {A/A control: one arm timed twice};
+  \draw[nosp/arrow] (masks) -- node[right, font=\scriptsize, fill=white, inner sep=1pt] {masks} (netd);
+  \draw[nosp/arrow] (nine) -- node[right, font=\scriptsize, fill=white, inner sep=1pt] {meshes} (bfd);
+  \draw[nosp/arrow] (nine) -- (netd);
+  \draw[nosp/arrow] (netd) -- node[above, font=\scriptsize, fill=white, inner sep=1pt] {GPU time} (ratio);
+  \draw[nosp/arrow] (bfd) -- node[above, font=\scriptsize, fill=white, inner sep=1pt] {GPU time} (ratio);
+  \draw[nosp/arrow] (ratio) -- node[above, font=\scriptsize, fill=white, inner sep=1pt] {ratio} (gate);
+  \draw[nosp/arrow] (aa) -- node[above, font=\scriptsize, fill=white, inner sep=1pt] {control} (gate);
+  \begin{scope}[on background layer]
+    \node[draw=nospModel, dashed, rounded corners, fit=(masks)(nine), inner sep=6pt, label={[font=\scriptsize, text=nospModel]above:reused from idea \idearef{95}}] {};
+    \node[draw=nospGpu, dashed, rounded corners, fit=(netd)(bfd), inner sep=6pt, label={[font=\scriptsize, text=nospGpu]right:GPU: alternating rounds}] {};
+    \node[draw=nospCpu, dashed, rounded corners, fit=(ratio)(gate)(aa), inner sep=6pt, label={[font=\scriptsize, text=nospCpu]below:CPU: statistics}] {};
+  \end{scope}
+\end{tikzpicture}
+\caption{96 architecture: idea \idearef{95} networks and masks are reused, so only the timing runs: the GPU draws both kept meshes in alternating rounds, and the CPU pools the ratio, the A/A control and the gate per tier.}\label{fig:o96-arch}
+\end{figure}
+
+\Cref{fig:o96-sbs} compares the two kept meshes on the groups of one mesh.
+\nospsidebyside{exact back-face kept mesh}{%
+  \foreach \i in {0,...,7} {\pgfmathtruncatemacro{\k}{\i<3?1:0}
+    \ifnum\k=1 \draw[nospSkip, dashed, thick] (-2.4+\i*0.6,-1.0) rectangle ++(0.5,2.0);
+    \else \fill[nospData!55] (-2.4+\i*0.6,-1.0) rectangle ++(0.5,2.0); \fi}
+  \node[font=\scriptsize, text width=4.6cm, align=center] at (0,-1.6) {only the groups proven back-facing are dropped};}{%
+  network kept mesh}{%
+  \foreach \i in {0,...,7} {\pgfmathtruncatemacro{\k}{\i<5?1:0}
+    \ifnum\k=1 \draw[nospSkip, dashed, thick] (-2.4+\i*0.6,-1.0) rectangle ++(0.5,2.0);
+    \else \fill[nospData!55] (-2.4+\i*0.6,-1.0) rectangle ++(0.5,2.0); \fi}
+  \node[font=\scriptsize, text width=4.6cm, align=center] at (0,-1.6) {the groups the network calls hidden are dropped too};}%
+  {The groups of one merged mesh, as an example: what the exact back-face arm keeps against what the network arm keeps (dropped groups in magenta). Illustration, not a measured view.\label{fig:o96-sbs}}
 \subsection*{Visual}
 \Cref{fig:o96-2} shows the nine merged meshes.
 \begin{figure}[H]\centering
@@ -48,6 +87,26 @@ No model is trained here. The networks and masks are idea \idearef{95}'s (idea \
 \end{figure}
 The gate: in every tier, the pooled median of the network over back-face GPU time is below 1, its 95 \% upper end is below 1, and the tier's pooled A/A control is within 0.25 \% of 1 with a half-width of at most 0.5 \%.
 
+\subsection*{Guards of a run}
+\Cref{fig:o96-seq} shows a full run in order, and every point where a guard can stop it before the gate is read.
+\begin{nospseq}{run\_all.bat,integrity,run\_flow.py,tool (C++),GPU,gate}{96 full run: the stages of its flow and the guards that can stop it (red). Stages from its run\_flow.py; guards from the playground rules.\label{fig:o96-seq}}
+  \nospmsg{1}{2}{static check first}
+  \nospguard{2}{no fake data, launcher, gate spec}{BROKEN: ERROR verdict}
+  \nospmsg{1}{3}{full run (measured)}
+  \nospguard{3}{pins: idea \idearef{95}'s recorded outputs}{stop}
+  \nospmsg{3}{4}{draw tool at its pin, \texttt{-{}-self-check}}
+  \nospguard{4}{self-check}{ERROR}
+  \nospguard{3}{hardware preflight: RTX 3080, quiet}{INCOMPLETE}
+  \nospguard{3}{a tier with a short mesh list}{INCOMPLETE}
+  \nospmsg{3}{4}{draw both kept meshes, alternating}
+  \nospmsg{4}{5}{draw}
+  \nospreply{5}{4}{GPU time}
+  \nospreply{4}{3}{rows}
+  \nospguard{3}{A/A: 0.25 \%, half-width 0.5 \%}{INCOMPLETE (BLOCKED)}
+  \nospmsg{3}{6}{per tier: median and CI upper $<$ 1}
+  \nospnote{3}{PASS 3/3 (2026-11-13)}
+\end{nospseq}
+
 \subsection*{Results against the baselines}
 \Cref{tab:o96-4} lists the arms and their results.
 \begin{table}[H]\centering\small
@@ -59,6 +118,15 @@ T250k (202k to 211k) & network vs back-face & idea \idearef{95} network & \notre
 T500k (402k to 440k) & network vs back-face & idea \idearef{95} network & \notrecorded & median 0.664 (CI upper 0.670): 34 \% faster; PASS \\
 \bottomrule\end{tabularx}
 \end{table}
+\Cref{fig:o96-c1} charts the medians and the CI upper ends of the table.
+\begin{nospchart}[nosp ratio, xmax=1.3, xtick={0.4,0.6,0.8,1.0}, height=5.2cm]{network / back-face GPU time (left of 1 is faster)}{T100k median,T250k median,T500k median,T100k CI upper,T250k CI upper,T500k CI upper}{Pooled median and the upper end of its 95 \% CI per tier. Green: below 1 in every tier.\label{fig:o96-c1}}
+  \nospratio{T100k median}{0.479}{nospWin}
+  \nospratio{T250k median}{0.690}{nospWin}
+  \nospratio{T500k median}{0.664}{nospWin}
+  \nospratio{T100k CI upper}{0.486}{nospWin}
+  \nospratio{T250k CI upper}{0.700}{nospWin}
+  \nospratio{T500k CI upper}{0.670}{nospWin}
+\end{nospchart}
 The pooled A/A control was 0.9998 to 1.0001, with a half-width of at most 0.06 \%. The worst-view hole share of the network arm was 1.0 to 3.1 \% (reported only).
 
 \subsection*{Limits and disclaimer}

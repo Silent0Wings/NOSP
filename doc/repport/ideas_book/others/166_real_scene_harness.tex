@@ -16,6 +16,26 @@ Copies of nine merged meshes are placed as instances at different distances, in 
 \caption{\texttt{166\_real\_scene\_harness} at run time (steps, not a measured timeline).}\label{fig:o166-1}
 \end{figure}
 
+\subsection*{Architecture}
+\Cref{fig:o166-arch} shows which step runs where.
+\begin{figure}[H]\centering
+\begin{tikzpicture}
+  \node[nosp/data, text width=2.4cm] (scene) at (0,3.2) {scene and camera-path files (sha256-pinned manifest)};
+  \node[nosp/cpu, text width=2.4cm] (tool) at (0,0) {native tool, scene mode: shuffled rounds};
+  \node[nosp/gpu, text width=2.4cm] (arms) at (4.1,0) {draw all, per-object frustum, frustum plus depth pyramid};
+  \node[nosp/gpu, text width=2.4cm] (timer) at (8.2,0) {GPU timer queries};
+  \node[nosp/cpu, text width=2.4cm] (score) at (12.3,0) {ratios, A/A control, rows present};
+  \draw[nosp/arrow] (scene) -- node[right, font=\scriptsize, fill=white, inner sep=1pt] {files} (tool);
+  \draw[nosp/arrow] (tool) -- node[above, font=\scriptsize, fill=white, inner sep=1pt] {draw calls} (arms);
+  \draw[nosp/arrow] (arms) -- node[above, font=\scriptsize, fill=white, inner sep=1pt] {frames} (timer);
+  \draw[nosp/arrow] (timer) -- node[above, font=\scriptsize, fill=white, inner sep=1pt] {times} (score);
+  \begin{scope}[on background layer]
+    \node[draw=nospGpu, dashed, rounded corners, fit=(arms)(timer), inner sep=6pt, label={[font=\scriptsize, text=nospGpu]below:GPU}] {};
+  \end{scope}
+\end{tikzpicture}
+\caption{166 architecture: the flow writes the scene and path files; the native tool reads them and draws each baseline on the GPU in shuffled rounds, and the CPU turns the GPU timer queries into ratios and the control.}\label{fig:o166-arch}
+\end{figure}
+
 \subsection*{Visual}
 \Cref{fig:o166-2} shows how the idea picks its answer.
 \begin{figure}[H]\centering
@@ -48,6 +68,26 @@ No model is trained.
 \end{figure}
 Gate as declared: a measurement only. It says whether the timing is usable (control steady, every row present).
 
+\subsection*{Guards of a run}
+\Cref{fig:o166-seq} shows a full run in order, and every point where a guard can stop it before the gate is read.
+\begin{nospseq}{run\_all.bat,integrity,run\_flow.py,tool (C++),GPU,gate}{166 full run: the stages of its flow and the guards that can stop it (red). Stages from its run\_flow.py; guards from the playground rules.\label{fig:o166-seq}}
+  \nospmsg{1}{2}{static check first}
+  \nospguard{2}{no fake data, launcher, gate spec}{BROKEN: ERROR verdict}
+  \nospmsg{1}{3}{full run (measured)}
+  \nospguard{3}{pins: scene manifest sha256}{stop}
+  \nospmsg{3}{4}{tool at its pin: selfcheck, scene selfcheck}
+  \nospguard{4}{self-checks}{ERROR}
+  \nospmsg{3}{4}{scene files written; paths}
+  \nospreply{4}{3}{pyramid arm vs untimed reference}
+  \nospguard{3}{hardware preflight: RTX 3080, quiet}{INCOMPLETE}
+  \nospmsg{3}{4}{timing: scene mode, all arms}
+  \nospmsg{4}{5}{draw, shuffled rounds}
+  \nospreply{5}{4}{GPU timer queries}
+  \nospguard{3}{A/A within 0.25 \%, half-width 0.5 \%, all rows}{timing not usable}
+  \nospmsg{3}{6}{measurement decision}
+  \nospnote{3}{MEASUREMENT, USABLE (2026-11-19)}
+\end{nospseq}
+
 \subsection*{Results against the baselines}
 \Cref{tab:o166-4} lists the arms and their results.
 \begin{table}[H]\centering\small
@@ -64,6 +104,11 @@ Draw everything / frustum / pyramid & 160 objects & none & none & 3,420 / 1,222 
 \bottomrule
 \end{tabularx}
 \end{table}
+\Cref{fig:o166-c1} charts the table's frame times.
+\begin{nospchart}[nosp base, xmin=0, enlarge x limits={upper, value=0.12}, xmax=4300, height=6.4cm]{frame time (microseconds)}{10 objects: draw everything,10 objects: frustum,10 objects: pyramid,40 objects: draw everything,40 objects: frustum,40 objects: pyramid,160 objects: draw everything,160 objects: frustum,160 objects: pyramid}{Frame time of the three baselines per scene size. Cyan: draw everything. Green: the two culling baselines; per-object frustum culling is the strongest at every size.\label{fig:o166-c1}}
+  \addplot[nosp neutral] coordinates {(217,10 objects: draw everything) (885,40 objects: draw everything) (3420,160 objects: draw everything)};
+  \addplot[nosp better] coordinates {(132,10 objects: frustum) (477,40 objects: frustum) (1222,160 objects: frustum) (197,10 objects: pyramid) (541,40 objects: pyramid) (1292,160 objects: pyramid)};
+\end{nospchart}
 
 \subsection*{Limits and disclaimer}
 \begin{itemize}[nosep]

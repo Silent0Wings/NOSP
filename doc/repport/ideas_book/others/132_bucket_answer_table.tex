@@ -1,33 +1,36 @@
 \ideaheader{132\string_bucket\string_answer\string_table}{Idea 132: Bucket answer table}{\verdictFail}{gradient}{table}{CPU}{speed}{One stored answer per direction and distance band, read with no network at frame time.}
 
 \subsection*{Mechanism}
-Each direction and distance band stores one answer. The answer is chosen on training views from the network of idea \idearef{56}, \idearef{100} or 106. At frame time a lookup returns the stored answer, so no network runs for that frame.
-\Cref{fig:o132-1} shows the mechanism at run time.
+Each direction and distance band stores one answer chosen on training views from the network of idea \idearef{56}, \idearef{100} or 106; at frame time a lookup returns it and no network runs.
+\Cref{fig:o132-1} shows the parts, where each runs and what passes between them.
 \begin{figure}[H]\centering
-\begin{tikzpicture}[node distance=4mm and 5mm]
-  \node[nosp/data, text width=2.9cm] (m0) {camera pose};
-  \node[nosp/cpu, text width=2.9cm, right=of m0] (m1) {bucket lookup (direction and distance)};
-  \node[nosp/cpu, text width=2.9cm, right=of m1] (m2) {stored answer};
-  \node[nosp/gpu, text width=2.9cm, right=of m2] (m3) {draw or split};
-  \draw[nosp/arrow] (m0) -- (m1);
-  \draw[nosp/arrow] (m1) -- (m2);
-  \draw[nosp/arrow] (m2) -- (m3);
+\begin{tikzpicture}[node distance=7mm and 15mm]
+  \node[nosp/data, text width=2.5cm] (n0) {camera pose};
+  \node[nosp/cpu, text width=2.5cm, right=of n0] (n1) {bucket lookup (direction and distance)};
+  \node[nosp/cpu, text width=2.5cm, right=of n1] (n2) {stored answer};
+  \node[nosp/gpu, text width=2.5cm, right=of n2] (n3) {draw or split};
+  \node[nosp/model, text width=2.5cm, above=of n1] (t0) {table: one answer per direction cell and band (built once)};
+  \draw[nosp/arrow] (n0) -- node[above, font=\scriptsize] {pose} (n1);
+  \draw[nosp/arrow] (n1) -- node[above, font=\scriptsize] {bucket} (n2);
+  \draw[nosp/arrow] (n2) -- node[above, font=\scriptsize] {answer} (n3);
+  \draw[nosp/arrow] (t0) -- (n1);
+  \begin{scope}[on background layer]
+    \node[draw=nospCpu, dashed, rounded corners, fit=(n1)(n2)(t0), inner sep=6pt, label={[font=\scriptsize, text=nospCpu]north:CPU, every frame}] {};
+    \node[draw=nospGpu, dashed, rounded corners, fit=(n3), inner sep=6pt, label={[font=\scriptsize, text=nospGpu]north:GPU}] {};
+  \end{scope}
 \end{tikzpicture}
-\caption{\texttt{132\_bucket\_answer\_table} at run time (steps, not a measured timeline).}\label{fig:o132-1}
+\caption{132 architecture: the table is filled once from training views; at frame time the CPU reads one stored answer and the GPU draws or splits with it.\label{fig:o132-1}}
 \end{figure}
 
 \subsection*{Visual}
 \Cref{fig:o132-2} shows the setup.
-\begin{figure}[H]\centering
-\begin{tikzpicture}[node distance=4mm and 5mm]
-  \node[nosp/data, text width=2.9cm] (s0) {camera pose};
-  \node[nosp/cpu, text width=2.9cm, right=of s0] (s1) {cell in a table};
-  \node[nosp/gpu, text width=2.9cm, right=of s1] (s2) {stored value used};
-  \draw[nosp/arrow] (s0) -- (s1);
-  \draw[nosp/arrow] (s1) -- (s2);
-\end{tikzpicture}
-\caption{Schematic: how \texttt{132\_bucket\_answer\_table} picks its answer. No picture of this idea exists in the repository.}\label{fig:o132-2}
-\end{figure}
+\nospsidebyside{network every frame}{%
+  \fill[nospModel!55] (-1.5,0.4) rectangle ++(3,0.35);
+  \node[font=\small\bfseries] at (0,-0.3) {network: about 147 us per frame};}{%
+  stored answer}{%
+  \fill[nospCpu] (-1.5,0.4) rectangle ++(0.011,0.35);
+  \node[font=\small\bfseries] at (0,-0.3) {lookup: about 55 ns per frame};}%
+  {The decision cost of one frame as recorded in the audit (item 86); both bars use one scale (the right one is a hairline). Illustration, not a measured view.\label{fig:o132-2}}
 
 \subsection*{Model}
 No new model is trained. The buckets store answers of the networks of ideas \idearef{56}, \idearef{100} and 106. Bucket count and keying were fixed before the run. Memory is \notrecorded.
@@ -48,6 +51,24 @@ No new model is trained. The buckets store answers of the networks of ideas \ide
 \end{figure}
 Gate as recorded: the bucket arm task metric is within 0.5 \% of the every-frame network, with the CI upper end at most 1.005, and the lookup takes at most 10 \% of the network inference time (item 39).
 
+\subsection*{Guards of a run}
+\Cref{fig:o132-seq} shows a full run in order, and every point where a guard can stop it before the gate is read.
+\begin{nospseq}{run\_all.bat,integrity,run\_flow.py,tool (C++),gate}{132 full run: the stages of its flow and the guards that can stop it (red). Stages from its run\_flow.py; guards from the playground rules.\label{fig:o132-seq}}
+  \nospmsg{1}{2}{static check first}
+  \nospguard{2}{no fake data, launcher, gate spec}{BROKEN: ERROR verdict}
+  \nospmsg{1}{3}{full run (measured)}
+  \nospguard{3}{pins: ideas \idearef{73} and \idearef{65} keying match}{stop}
+  \nospnote{2}{export, tables, keys, fill (training views only)}
+  \nospguard{3}{degenerate table}{reported, not a FAIL}
+  \nospguard{3}{hardware preflight}{INCOMPLETE}
+  \nospmsg{3}{4}{timing: bucket arm, every-frame network, A/A twin}
+  \nospreply{4}{3}{rows}
+  \nospguard{3}{A/A check of the network CPU time}{INCOMPLETE}
+  \nospmsg{3}{4}{measure: held-out views}
+  \nospmsg{3}{5}{summary: one row per network}
+  \nospnote{2}{full run INCOMPLETE; audit read FAIL 1/3 (item 86)}
+\end{nospseq}
+
 \subsection*{Results against the baselines}
 \Cref{tab:o132-4} lists the results against the baselines.
 \begin{table}[H]\centering\small
@@ -63,6 +84,12 @@ Decision cost & all & none & lookup & about 55 ns per frame against 147 us for t
 \bottomrule
 \end{tabularx}
 \end{table}
+\Cref{fig:o132-c1} charts how much slower the bucket arm is than the every-frame network.
+\pgfplotsset{nosp d3/.style={nodes near coords={\pgfmathprintnumber[fixed,precision=3]{\pgfplotspointmeta}\,\%}}}
+\begin{nospchart}[nosp gain, height=3.4cm]{\% against the every-frame network (left = slower; the gate allows 0.5 \%)}{idea 56 bunny,idea 106 worst mesh,idea 100 worst mesh}{132 task metric against the every-frame network. Cyan: within the limit (A/A check set aside). Red: over the limit.\label{fig:o132-c1}}
+  \addplot[nosp neutral, nosp d3] coordinates {(-0.09,idea 56 bunny)};
+  \addplot[nosp worse, nosp d3] coordinates {(-1.2,idea 106 worst mesh) (-2.1,idea 100 worst mesh)};
+\end{nospchart}
 
 \subsection*{Limits and disclaimer}
 \begin{itemize}[nosep]

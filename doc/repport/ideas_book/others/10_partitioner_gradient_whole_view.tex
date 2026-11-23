@@ -2,16 +2,23 @@
 
 \subsection*{Mechanism}
 The cell is the whole view. For each pose and depth level, the tool records which of several cached spatial structures costs least for the whole mesh. Two workloads are kept apart: ray traversal and frustum culling. The question is whether choosing per view gains more than 1 \% over one global structure.
-\Cref{fig:o10-1} shows the run-time path.
+\Cref{fig:o10-1} shows what runs where, and what passes between the parts.
 \begin{figure}[H]\centering
-\begin{tikzpicture}[node distance=6mm and 9mm]
-  \node[nosp/data] (in) {poses x depth levels};
-  \node[nosp/cpu, right=of in] (c) {cost of each\\cached structure};
-  \node[nosp/cpu, right=of c] (t) {best per view vs\\one global best};
-  \node[nosp/box, right=of t] (out) {net gain $\geq$ 1 \%?};
-  \draw[nosp/arrow] (in) -- (c); \draw[nosp/arrow] (c) -- (t); \draw[nosp/arrow] (t) -- (out);
+\begin{tikzpicture}[node distance=7mm and 11mm]
+  \node[nosp/data, text width=2.4cm] (poses) {poses x depth levels};
+  \node[nosp/cpu, text width=2.4cm, right=of poses] (tour) {C++ tournament: cost per structure, both workloads};
+  \node[nosp/cpu, text width=2.4cm, right=of tour] (best) {best per view against one global best};
+  \node[nosp/box, text width=2.4cm, right=of best] (out) {pooled net gain $\geq$ 1 \%?};
+  \node[nosp/data, text width=2.4cm, above=10mm of tour] (cache) {several cached spatial structures};
+  \draw[nosp/arrow] (poses) -- node[above, font=\scriptsize] {poses} (tour);
+  \draw[nosp/arrow] (tour) -- node[above, font=\scriptsize] {costs} (best);
+  \draw[nosp/arrow] (best) -- node[above, font=\scriptsize] {gain} (out);
+  \draw[nosp/arrow] (cache) -- (tour);
+  \begin{scope}[on background layer]
+    \node[draw=nospCpu, dashed, rounded corners, fit=(tour)(best)(out), inner sep=6pt, label={[font=\scriptsize, text=nospCpu]north east:CPU}] {};
+  \end{scope}
 \end{tikzpicture}
-\caption{10 at run time: a measurement, no learned model.}\label{fig:o10-1}
+\caption{10 architecture: a measurement. The tournament records the cheapest cached structure per pose and depth; the gate compares the per-view choice with one global structure.}\label{fig:o10-1}
 \end{figure}
 
 \subsection*{Visual}
@@ -39,6 +46,21 @@ Gate 1: the pooled net oracle gain (restart and overhead charged) of the whole-v
 \end{figure}
 Gate, as recorded: variant A has complete rows for both workloads, and its pooled net oracle gain is at least 1 \% in at least one workload. I accepted the pooled reading on 2026-11-10.
 
+\subsection*{Guards of a run}
+\Cref{fig:o10-seq} shows a full run in order, and every point where a guard can stop it before the gate is read.
+\begin{nospseq}{run\_all.bat,integrity,run\_flow.py,tool (C++),gate}{10 full run: the stages of its flow and the guards that can stop it (red). Stages from its run\_flow.py; guards from the playground rules.\label{fig:o10-seq}}
+  \nospmsg{1}{2}{static check first}
+  \nospguard{2}{no fake data, launcher, gate spec}{BROKEN: ERROR verdict}
+  \nospmsg{1}{3}{full run}
+  \nospmsg{3}{4}{collect: whole view, both workloads}
+  \nospmsg{3}{4}{tournament}
+  \nospreply{4}{3}{tournament.md and json}
+  \nospnote{3}{plots: gradient maps and tables (Python)}
+  \nospmsg{3}{5}{gate 1: pooled net gain}
+  \nospguard{5}{$\geq$ 1 \% in one workload}{FAIL}
+  \nospnote{3}{FAIL 0 of 2 (full run 2026-11-05)}
+\end{nospseq}
+
 \subsection*{Results against the baselines}
 \Cref{tab:o10-4} lists the results against the baselines.
 \begin{table}[H]\centering\small
@@ -49,6 +71,12 @@ Ray traversal, pooled & bunny~\citep{turk1994zippered}, 1024 directions & none &
 Frustum culling, pooled & bunny, 1024 directions & none & none & net gain 0.836 \%; best level 5.02 \% (reported, not gated) \\\bottomrule
 \end{tabularx}
 \end{table}
+\Cref{fig:o10-c1} charts the numbers of the table.
+\begin{nospchart}[nosp gain, nodes near coords={\pgfmathprintnumber[fixed,precision=3]{\pgfplotspointmeta}\,\%}, height=4.0cm]{net oracle gain, \% (the gate asks for 1 \%)}{Ray traversal pooled,Frustum culling pooled,Frustum culling best level}{Idea 10: pooled net gain per workload (cyan, gated against 1 \%) and the best single depth level (yellow, reported only).\label{fig:o10-c1}}
+  \addplot[nosp neutral] coordinates {(0.0,Ray traversal pooled)};
+  \addplot[nosp neutral] coordinates {(0.836,Frustum culling pooled)};
+  \addplot[nosp reported] coordinates {(5.02,Frustum culling best level)};
+\end{nospchart}
 
 \subsection*{Limits and disclaimer}
 The earlier PASS (2026-10-09) came from one depth level of one workload, before the integrity check. It is not a result. The best single level (5.02 \%) looks better than the pooled number, but I ruled that the pooled gate decides. Quick runs (2 depth levels) gave a PASS on one workload; that is smoke only.

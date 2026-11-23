@@ -16,17 +16,44 @@ Per-tile light lists\citep{harada2012forward} are predicted by a network in one 
 \caption{\texttt{153\_tiled\_lights\_gpu\_network} at run time (steps, not a measured timeline).}\label{fig:o153-1}
 \end{figure}
 
-\subsection*{Visual}
-\Cref{fig:o153-2} shows how the idea picks its answer.
+\subsection*{Architecture}
+\Cref{fig:o153-arch} shows what would be trained offline and what would run on the GPU.
 \begin{figure}[H]\centering
-\begin{tikzpicture}[node distance=4mm and 5mm]
-  \node[nosp/data, text width=2.9cm] (s0) {camera pose};
-  \node[nosp/cpu, text width=2.9cm, right=of s0] (s1) {list of parts or instances};
-  \node[nosp/gpu, text width=2.9cm, right=of s1] (s2) {parts kept for the view};
-  \draw[nosp/arrow] (s0) -- (s1);
-  \draw[nosp/arrow] (s1) -- (s2);
+\begin{tikzpicture}
+  \node[nosp/data, text width=2.4cm] (views) at (0,3.2) {training and calibration views, labelled by the tool (exact lists)};
+  \node[nosp/model, text width=2.4cm] (net) at (4.1,3.2) {per-tile light network, trained on the GPU; threshold calibrated};
+  \node[nosp/data, text width=2.4cm] (lights) at (0,0) {light set};
+  \node[nosp/gpu, text width=2.4cm] (pass) at (4.1,0) {compute pass: network predicts lights for 256 tiles};
+  \node[nosp/gpu, text width=2.4cm] (lists) at (8.2,0) {lists stay on the GPU};
+  \node[nosp/gpu, text width=2.4cm] (draw) at (12.3,0) {lit draw};
+  \draw[nosp/arrow] (views) -- node[above, font=\scriptsize, fill=white, inner sep=1pt] {labels} (net);
+  \draw[nosp/arrow] (net) -- node[right, font=\scriptsize, fill=white, inner sep=1pt] {weights} (pass);
+  \draw[nosp/arrow] (lights) -- (pass);
+  \draw[nosp/arrow] (pass) -- node[above, font=\scriptsize, fill=white, inner sep=1pt] {lists} (lists);
+  \draw[nosp/arrow] (lists) -- node[above, font=\scriptsize, fill=white, inner sep=1pt] {lights} (draw);
+  \begin{scope}[on background layer]
+    \node[draw=nospModel, dashed, rounded corners, fit=(views)(net), inner sep=6pt, label={[font=\scriptsize, text=nospModel]above:offline, never built}] {};
+    \node[draw=nospGpu, dashed, rounded corners, fit=(pass)(lists)(draw), inner sep=6pt, label={[font=\scriptsize, text=nospGpu]below:GPU, one compute pass}] {};
+  \end{scope}
 \end{tikzpicture}
-\caption{Schematic: how \texttt{153\_tiled\_lights\_gpu\_network} picks its answer. No picture of this idea exists in the repository.}\label{fig:o153-2}
+\caption{153 architecture (planned: never trained, the pre-check found no room): the network would be trained offline on the GPU; at run time one compute pass predicts the lists of all 256 tiles and they stay on the GPU.}\label{fig:o153-arch}
+\end{figure}
+
+\subsection*{Visual}
+\Cref{fig:o153-2} shows the tiles and the light lists.
+\begin{figure}[H]\centering
+\begin{tikzpicture}
+  \foreach \i in {0,...,7} \foreach \j in {0,...,5} {
+    \pgfmathparse{(sqrt((\i*0.6+0.3-1.8)^2+(\j*0.6+0.3-1.8)^2) < 1.0 || sqrt((\i*0.6+0.3-3.9)^2+(\j*0.6+0.3-2.7)^2) < 0.9) ? 1 : 0}
+    \ifnum\pgfmathresult=1 \fill[nospGpu!30, draw=gray!60] (\i*0.6,\j*0.6) rectangle ++(0.6,0.6);
+    \else \draw[gray!50] (\i*0.6,\j*0.6) rectangle ++(0.6,0.6); \fi}
+  \draw[nospYellow!80!black, thick] (1.8,1.8) circle (0.8); \fill[nospYellow] (1.8,1.8) circle (0.07);
+  \draw[nospYellow!80!black, thick] (3.9,2.7) circle (0.6); \fill[nospYellow] (3.9,2.7) circle (0.07);
+  \node[font=\scriptsize, anchor=west] at (5.0,2.4) {light (circle) and its radius};
+  \fill[nospGpu!30, draw=gray!60] (5.0,1.5) rectangle ++(0.4,0.4); \node[font=\scriptsize, anchor=west] at (5.5,1.7) {tile that keeps the light in its list};
+  \draw[gray!50] (5.0,0.8) rectangle ++(0.4,0.4); \node[font=\scriptsize, anchor=west] at (5.5,1.0) {tile that does not};
+\end{tikzpicture}
+\caption{Schematic: the light list of each tile holds the lights that reach it. A small grid as an example, not the 256 tiles of the run.\label{fig:o153-2}}
 \end{figure}
 
 \subsection*{Model}
@@ -48,6 +75,26 @@ A per-tile light network. Its size is \notrecorded in the record. Pre-check: abo
 \end{figure}
 Gate as proposed (I still have to confirm it): per tier, the network arm whole wall time, worst of 3 seeds, is below both the binned GPU pass and the exact GPU pass, with CI upper below 1.
 
+\subsection*{Guards of a run}
+\Cref{fig:o153-seq} shows a full run in order, and every point where a guard can stop it before the gate is read.
+\begin{nospseq}{run\_all.bat,integrity,run\_flow.py,tool (C++),GPU,gate}{153 flow: the stages of its flow and the guards that would stop it (red); no full run is recorded. Stages from its run\_flow.py; guards from the playground rules.\label{fig:o153-seq}}
+  \nospmsg{1}{2}{static check first}
+  \nospguard{2}{no fake data, launcher, gate spec}{BROKEN: ERROR verdict}
+  \nospmsg{1}{3}{full run (measured)}
+  \nospguard{3}{pins: idea \idearef{140}'s recorded run}{stop}
+  \nospmsg{3}{4}{tool at its pin, \texttt{-{}-self-check}}
+  \nospguard{4}{self-check: CPU rules, GPU passes}{ERROR}
+  \nospguard{3}{hardware preflight: RTX 3080, quiet}{INCOMPLETE}
+  \nospmsg{3}{5}{pre-check: exact, binned, oracle}
+  \nospguard{3}{room under 2 \% on a tier}{INCOMPLETE}
+  \nospmsg{3}{4}{views: labelled by the tool}
+  \nospguard{3}{a network stage on the CPU}{BLOCKED}
+  \nospmsg{3}{5}{train, calibrate, time on the GPU}
+  \nospguard{3}{A/A control}{INCOMPLETE}
+  \nospmsg{3}{6}{per tier: whole wall time below both baselines?}
+  \nospnote{3}{AT REST: pre-check only, no run}
+\end{nospseq}
+
 \subsection*{Results against the baselines}
 \Cref{tab:o153-4} lists the arms and their results.
 \begin{table}[H]\centering\small
@@ -62,6 +109,11 @@ Binned assignment, per frame & pre-check & none & arithmetic & 13 thousand multi
 \bottomrule
 \end{tabularx}
 \end{table}
+\Cref{fig:o153-c1} charts the work per frame of the three arms.
+\begin{nospchart}[nosp base, xmin=0, enlarge x limits={upper, value=0.12}, xmax=1.45, height=3.4cm]{million multiply-adds per frame}{Network arm,Exact test,Binned assignment}{Work per frame in the pre-check. Red: the network needs more than both baselines. Cyan: the exact test (0.39) and the binned assignment (13 thousand, 0.013 million).\label{fig:o153-c1}}
+  \addplot[nosp worse] coordinates {(1.10,Network arm)};
+  \addplot[nosp neutral] coordinates {(0.39,Exact test) (0.013,Binned assignment)};
+\end{nospchart}
 
 \subsection*{Limits and disclaimer}
 \begin{itemize}[nosep]

@@ -1,19 +1,24 @@
 \ideaheader{\detokenize{65_structure_bucket_table}}{Idea 65: Structure bucket table}{\verdictFail}{gradient}{table}{CPU}{speed}{A table of view directions picks a whole structure per view, merging ideas 14 and 57, on the bunny and two dragons.}
 
 \subsection*{Mechanism}
-On the training views, each of 96 view-direction cells keeps the structure with the lowest total cost, among seven entrants. At run time a view's direction selects the cell's structure. No model is run and no tree is rebuilt per view.
-\Cref{fig:o65-1} shows the mechanism at run time.
+Each of 96 view-direction cells keeps the structure with the lowest total training cost among seven entrants. No model is run and no tree is rebuilt per view.
+\Cref{fig:o65-1} shows the parts, where each runs and what passes between them.
 \begin{figure}[H]\centering
-\begin{tikzpicture}[node distance=4mm and 5mm]
-  \node[nosp/data, text width=2.7cm] (n0) {view direction};
-  \node[nosp/cpu, text width=2.7cm, right=of n0] (n1) {96-cell table lookup};
-  \node[nosp/box, text width=2.7cm, right=of n1] (n2) {structure of the cell};
-  \node[nosp/box, text width=2.7cm, right=of n2] (n3) {traverse rays};
-  \draw[nosp/arrow] (n0) -- (n1);
-  \draw[nosp/arrow] (n1) -- (n2);
-  \draw[nosp/arrow] (n2) -- (n3);
+\begin{tikzpicture}[node distance=7mm and 15mm]
+  \node[nosp/data, text width=2.6cm] (n0) {view direction};
+  \node[nosp/cpu, text width=2.6cm, right=of n0] (n1) {96-cell table lookup};
+  \node[nosp/box, text width=2.6cm, right=of n1] (n2) {structure of the cell};
+  \node[nosp/cpu, text width=2.6cm, right=of n2] (n3) {traverse rays};
+  \node[nosp/model, text width=2.6cm, above=of n1] (t0) {table: best of 7 entrants per cell, fitted on training views (numpy, offline)};
+  \draw[nosp/arrow] (n0) -- node[above, font=\scriptsize] {direction} (n1);
+  \draw[nosp/arrow] (n1) -- node[above, font=\scriptsize] {index} (n2);
+  \draw[nosp/arrow] (n2) -- node[above, font=\scriptsize] {structure} (n3);
+  \draw[nosp/arrow] (t0) -- (n1);
+  \begin{scope}[on background layer]
+    \node[draw=nospCpu, dashed, rounded corners, fit=(n1)(n2)(n3), inner sep=6pt, label={[font=\scriptsize, text=nospCpu]north:CPU, at run time}] {};
+  \end{scope}
 \end{tikzpicture}
-\caption{Mechanism of \texttt{65\_structure\_bucket\_table} at run time (schematic).}\label{fig:o65-1}
+\caption{65 architecture: the table is fitted once offline; at run time one index selects the structure.\label{fig:o65-1}}
 \end{figure}
 
 \subsection*{Visual}
@@ -21,6 +26,21 @@ On the training views, each of 96 view-direction cells keeps the structure with 
 \begin{figure}[H]\centering
 \includegraphics[width=.6\linewidth,height=5cm,keepaspectratio]{doc/repport/diagrams/65_structure_bucket_table.png}
 \caption{Existing picture from the repository (doc/repport/diagrams).}\label{fig:o65-2}
+\end{figure}
+
+\Cref{fig:o65-sch} sketches the table.
+\begin{figure}[H]\centering
+\begin{tikzpicture}
+  \foreach \i in {0,...,7} \foreach \j in {0,1,2} {
+    \pgfmathtruncatemacro{\k}{mod(\i*2+\j*3,3)}
+    \ifnum\k=0 \fill[nospData!35] (\i*0.8,\j*0.6) rectangle ++(0.75,0.55);
+    \else\ifnum\k=1 \fill[nospCpu!35] (\i*0.8,\j*0.6) rectangle ++(0.75,0.55);
+    \else \fill[nospModel!30] (\i*0.8,\j*0.6) rectangle ++(0.75,0.55);\fi\fi}
+  \fill[nospFail] (3*0.8+0.375,1*0.6+0.275) circle (2pt);
+  \draw[nosp/arrow] (3*0.8+0.375,2.4) -- (3*0.8+0.375,1.3); \node[font=\scriptsize, above] at (3*0.8+0.375,2.4) {view direction};
+  \node[font=\scriptsize, right] at (6.6,0.9) {each cell holds one of 7 structures (colour)};
+\end{tikzpicture}
+\caption{Schematic: part of the direction table; a view falls in one cell and takes that cell's structure.}\label{fig:o65-sch}
 \end{figure}
 
 \subsection*{Model}
@@ -44,6 +64,20 @@ No model is trained: a 96-cell direction table in numpy, with one index per view
 \end{figure}
 For every mesh (bunny \citep{turk1994zippered}, dragon\_res4, dragon\_res3) and every split (interleaved and cap-holdout): the table's pooled cost divided by the best single structure's pooled cost on held-out views is at most 0.97.
 
+\subsection*{Guards of a run}
+\Cref{fig:o65-seq} shows a full run in order, and every point where a guard can stop it before the gate is read.
+\begin{nospseq}{run\_all.bat,integrity,run\_flow.py,tool (C++),gate}{65 full run: the stages of its flow and the guards that can stop it (red). Stages from its run\_flow.py; guards from the playground rules.\label{fig:o65-seq}}
+  \nospmsg{1}{2}{static check first}
+  \nospguard{2}{no fake data, launcher, gate spec}{BROKEN: ERROR verdict}
+  \nospmsg{1}{3}{full run}
+  \nospmsg{3}{4}{poses: nosp\_datagen -{}-dump-poses per mesh}
+  \nospmsg{3}{4}{select: nosp\_structsel, every entrant}
+  \nospreply{4}{3}{.nospstruct sidecar}
+  \nospmsg{3}{5}{score: table against best single; summary}
+  \nospguard{5}{every unit: table / best single $\le$ 0.97}{FAIL}
+  \nospnote{2}{FAIL 2 of 6 units (2026-11-08)}
+\end{nospseq}
+
 \subsection*{Results against the baselines}
 \Cref{tab:o65-4} lists the results against the baselines.
 \begin{table}[H]\centering\small
@@ -56,6 +90,15 @@ dragon\_res4, interleaved / cap & held-out & table fit & none & 0.971 and 0.997:
 dragon\_res3, interleaved / cap & held-out & table fit & none & 0.996 and 0.995: fails both \\
 \bottomrule\end{tabularx}
 \end{table}
+\Cref{fig:o65-c1} charts the held-out ratios against the best single structure.
+\begin{nospchart}[nosp ratio, height=4.6cm]{table cost / best single structure (below 1 = cheaper; the gate needs 0.97 or less)}{bunny interleaved,bunny cap holdout,dragon res4 interleaved,dragon res4 cap holdout,dragon res3 interleaved,dragon res3 cap holdout}{65 pooled held-out ratios per mesh and split. Green: passes the 0.97 bar; red: misses it.\label{fig:o65-c1}}
+  \nospratio{bunny interleaved}{0.948}{nospWin}
+  \nospratio{bunny cap holdout}{0.859}{nospWin}
+  \nospratio{dragon res4 interleaved}{0.971}{nospFail}
+  \nospratio{dragon res4 cap holdout}{0.997}{nospFail}
+  \nospratio{dragon res3 interleaved}{0.996}{nospFail}
+  \nospratio{dragon res3 cap holdout}{0.995}{nospFail}
+\end{nospchart}
 
 \subsection*{Limits and disclaimer}
 The bunny passes both splits; both dragons fail the 0.97 bar on both splits, by 0.1 to 2.6 points. The oracle room on the dragons was only 0.3 to 1.0 \% (audit), so the table was already at the ceiling. Counted by the gate, the bunny pass is 18 \% slower when priced with idea \idearef{55}'s measured times (audit). Decision: DROP, no headroom (item 117).

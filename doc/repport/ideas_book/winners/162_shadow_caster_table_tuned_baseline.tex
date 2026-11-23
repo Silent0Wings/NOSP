@@ -35,7 +35,7 @@
 \end{winnercard}
 
 \subsection*{Mechanism}
-A light is placed at one pose. The table key is the light's position in the mesh's own frame: a distance band and a direction cell. Each cell lists the groups that can own a shadow texel for some training light in that cell. Only the listed groups are tested against the light frustum, with the tuned test (structure-of-arrays boxes, AVX2). The kept groups go into one depth-only pass. If the cell is empty, or the pose falls outside the table, the tuned test runs over every group.
+A light is placed at one pose. The table key is the light's position in the mesh's own frame: a distance band and a direction cell. Each cell lists the groups that can own a shadow texel for some training light in that cell. Only the listed groups are tested against the light frustum, with the tuned test (structure-of-arrays boxes, AVX2). The kept groups go into one depth-only pass.
 \Cref{fig:w162-1} shows how it runs.
 \begin{figure}[H]\centering
 \begin{tikzpicture}[node distance=5mm and 7mm]
@@ -47,6 +47,41 @@ A light is placed at one pose. The table key is the light's position in the mesh
 \end{tikzpicture}
 \caption{162 at run time: the table answers which groups the light can see; the tuned test checks them.}\label{fig:w162-1}
 \end{figure}
+
+\subsection*{Architecture}
+\Cref{fig:w162-arch} shows which part runs where and what passes between them: the table and the tuned test run on the CPU for every light pose; the GPU only draws the depth pass.
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=6mm and 8mm]
+  \node[nosp/data, text width=1.8cm] (pose) {light pose};
+  \node[nosp/cpu, text width=2.4cm, right=of pose] (look) {cell lookup: distance band, direction cell};
+  \node[nosp/cpu, text width=2.4cm, right=of look] (test) {tuned test (AVX2) on the listed groups};
+  \node[nosp/gpu, text width=2.2cm, right=of test] (pass) {one depth-only shadow pass};
+  \node[nosp/model, text width=2.9cm, above=of look] (tab) {stored table, filled once from idea \idearef{146}'s training poses and labels};
+  \node[nosp/cpu, text width=2.5cm, below=of look] (fb) {empty cell or outside the table: all groups};
+  \draw[nosp/arrow] (pose) -- (look);
+  \draw[nosp/arrow] (look) -- node[above, font=\scriptsize] {groups} (test);
+  \draw[nosp/arrow] (test) -- node[above, font=\scriptsize] {kept} (pass);
+  \draw[nosp/arrow] (tab) -- (look);
+  \draw[nosp/arrow] (look) -- node[right, font=\scriptsize] {miss} (fb);
+  \draw[nosp/arrow] (fb.east) -| (test.south);
+  \begin{scope}[on background layer]
+    \node[draw=nospCpu, dashed, rounded corners, fit=(look)(test)(tab)(fb), inner sep=6pt,
+      label={[font=\scriptsize, text=nospCpu]north east:CPU, every light pose (timed)}] {};
+    \node[draw=nospGpu, dashed, rounded corners, fit=(pass), inner sep=6pt,
+      label={[font=\scriptsize, text=nospGpu]south:GPU}] {};
+  \end{scope}
+\end{tikzpicture}
+\caption{162 architecture: the stored table narrows the groups; the tuned test checks them on the CPU; the GPU draws one depth-only pass.}\label{fig:w162-arch}
+\end{figure}
+\Cref{fig:w162-sbs} compares, on one mesh's groups, what the tuned test checks and what the table leaves to check.
+\nospsidebyside{tuned flat test (baseline)}{%
+  \foreach \i in {0,...,3}{\foreach \j in {0,...,2}{\fill[nospData!55] (-1.8+\i*0.9,-0.8+\j*0.7) rectangle ++(0.8,0.6);}}
+  \node[font=\scriptsize, text width=4.6cm, align=center] at (0,-1.8) {every group is tested against the light frustum};}{%
+  light table}{%
+  \foreach \i in {0,...,3}{\foreach \j in {0,...,2}{\draw[nospSkip, dashed, thick] (-1.8+\i*0.9,-0.8+\j*0.7) rectangle ++(0.8,0.6);}}
+  \foreach \i/\j in {1/1,2/1,0/2}{\fill[nospData!55] (-1.8+\i*0.9,-0.8+\j*0.7) rectangle ++(0.8,0.6);}
+  \node[font=\scriptsize, text width=4.6cm, align=center] at (0,-1.8) {only the groups listed for the cell are tested; the rest (magenta) are skipped};}%
+  {The groups of one mesh, as an example: what the tuned test checks against what the table leaves to check. Illustration, not a measured view.\label{fig:w162-sbs}}
 
 \subsection*{Visual}
 \Cref{fig:w162-2} sketches the idea.
@@ -79,6 +114,27 @@ No model is trained. The table is filled from the training light poses and label
 \end{tikzpicture}
 \caption{162 gate. Gate text as recorded (GateSpec): every tier must satisfy median\_ratio\_vs\_frustum\_tuned $<$ 1, ci\_upper\_vs\_frustum\_tuned $<$ 1, median\_ratio\_vs\_full $<$ 1 and ci\_upper\_vs\_full $<$ 1 (3 of 3 tiers). Holes are reported only.}\label{fig:w162-3}
 \end{figure}
+
+\subsection*{Guards of a run}
+\Cref{fig:w162-seq} shows a full run in order, and every point where a guard can stop it before the gate is read.
+\begin{nospseq}{run\_all.bat,run\_flow.py,tool (C++),GPU,gate}{162 full run: the stages of its flow and the guards that can stop it (red). Stages from its run\_flow.py; guards from the playground rules.\label{fig:w162-seq}}
+  \nospguard{1}{static integrity check first}{BROKEN: ERROR verdict}
+  \nospmsg{1}{2}{full run (measured)}
+  \nospguard{2}{hardware preflight: RTX 3080, quiet}{INCOMPLETE}
+  \nospguard{2}{pins: inputs match their hashes}{stop}
+  \nospmsg{2}{3}{build at its pin, \texttt{-{}-self-check}, box tree vs flat loop}
+  \nospguard{3}{self-check}{ERROR}
+  \nospmsg{2}{3}{pre-check: oracle vs light frustum per tier}
+  \nospguard{2}{under 2 \% of room, or a frustum that does not cull}{INCOMPLETE}
+  \nospmsg{2}{3}{table cells, held-out answers, hit rate, holes}
+  \nospmsg{3}{4}{timed depth-only passes, held-out light poses}
+  \nospreply{4}{3}{frame costs}
+  \nospreply{3}{2}{rows (header, arms, drawn groups checked)}
+  \nospguard{2}{A/A (tuned flat twice) inside its band}{INCOMPLETE}
+  \nospmsg{2}{5}{per tier: four criteria against both baselines}
+  \nospnote{5}{PASS 3/3 (2026-11-19)}
+\end{nospseq}
+
 
 \subsection*{Results against the baselines}
 Gate result: PASS 3 of 3 tiers (full run, 2026-11-19, hardware record VALID). Each row is the table arm's frame cost (GPU pass, CPU decision and hand-off) against one baseline. ``Faster by'' is 1 minus the median ratio.

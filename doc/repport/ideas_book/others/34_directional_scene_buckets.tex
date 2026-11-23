@@ -2,18 +2,26 @@
 
 \subsection*{Mechanism}
 For each scene, six trees (one per camera face) are built once at scene start. At run time the system only switches which tree is active, with hysteresis, so no inference runs per frame.
-\Cref{fig:o34-1} shows the steps at run time.
+\Cref{fig:o34-1} shows which part runs where and what passes between them.
 \begin{figure}[H]\centering
-\begin{tikzpicture}[node distance=4mm and 5mm]
-  \node[nosp/data, text width=2.7cm] (n0) {scene and face};
-  \node[nosp/cpu, text width=2.7cm, right=of n0] (n1) {build six trees once};
-  \node[nosp/box, text width=2.7cm, right=of n1] (n2) {switch active tree (hysteresis)};
-  \node[nosp/box, text width=2.7cm, right=of n2] (n3) {traverse rays};
-  \draw[nosp/arrow] (n0) -- (n1);
-  \draw[nosp/arrow] (n1) -- (n2);
-  \draw[nosp/arrow] (n2) -- (n3);
+\begin{tikzpicture}[node distance=8mm and 15mm]
+  \node[nosp/data, text width=2.1cm] (sc) {scene and face};
+  \node[nosp/cpu, text width=2.3cm, right=of sc] (bd) {build six trees once};
+  \node[nosp/cpu, text width=2.6cm, right=of bd] (sw) {switch active tree (hysteresis)};
+  \node[nosp/cpu, text width=2.2cm, right=of sw] (tr) {traverse rays};
+  \node[nosp/model, text width=2.8cm, above=of bd] (md) {Model D (planned, not trained)};
+  \node[nosp/data, text width=2.4cm, above=of sw] (tt) {six face trees};
+  \draw[nosp/arrow] (sc) -- (bd);
+  \draw[nosp/arrow] (md) -- node[right, font=\scriptsize, align=left] {root mode,\\alpha, leaf size} (bd);
+  \draw[nosp/arrow] (bd) -- node[below, font=\scriptsize] {trees} (sw);
+  \draw[nosp/arrow] (tt) -- (sw);
+  \draw[nosp/arrow] (sw) -- node[below, font=\scriptsize] {tree} (tr);
+  \begin{scope}[on background layer]
+    \node[draw=nospCpu, dashed, rounded corners, fit=(sc)(bd)(sw)(tr)(md)(tt), inner sep=6pt,
+      label={[font=\scriptsize, text=nospCpu, anchor=north east]south east:CPU, no per-frame inference}] {};
+  \end{scope}
 \end{tikzpicture}
-\caption{Mechanism of \texttt{34\_directional\_scene\_buckets} at run time (schematic).}\label{fig:o34-1}
+\caption{34 architecture: six trees are built once at scene start; at run time only the active tree is switched.}\label{fig:o34-1}
 \end{figure}
 
 \subsection*{Visual}
@@ -42,6 +50,22 @@ Model D was planned as a small network that reads a 35-value (scene, face) descr
 \end{figure}
 Pre-check (Gate 0): the direct-optimized buckets (E1) must improve the pooled mean ray cost on S01 to S07 by at least 5 \% over static SAH\citep{goldsmith1987automatic,macdonald1990heuristics}. If not, the flow ends FAIL 'NOTHING TO LEARN' and trains nothing. The held-out gate on S08 to S10 asks for 5 \% pooled, and no held-out scene more than 1 \% worse.
 
+\subsection*{Guards of a run}
+\Cref{fig:o34-seq} shows the run in order; it stopped at Gate 0, before any training.
+\begin{nospseq}{run\_all.bat,integrity,run\_flow.py,dsb\_collect (C++),gate}{34 full run: the stages of its flow and the guards that can stop it (red). Stages from its run\_flow.py; guards from the playground rules.\label{fig:o34-seq}}
+  \nospmsg{1}{2}{static check first}
+  \nospguard{2}{no fake data, launcher, gate spec}{BROKEN: ERROR verdict}
+  \nospnote{2}{REVIEW: baseline nested in the model choices}
+  \nospmsg{1}{3}{full run}
+  \nospnote{3}{build check: binaries, configs, torch and onnx}
+  \nospmsg{3}{4}{collect train variants (two-stage search)}
+  \nospmsg{3}{4}{collect benchmark: S01 to S07 and S08 to S10}
+  \nospreply{4}{3}{cost rows}
+  \nospguard{3}{Gate 0: E1 at least 5 \% on S01 to S07}{exit 4: nothing to learn}
+  \nospmsg{3}{5}{train, export, bench, summary not reached}
+  \nospnote{3}{FAIL at Gate 0 (2026-11-06): 1.05 \% against 5 \%}
+\end{nospseq}
+
 \subsection*{Results against the baselines}
 \Cref{tab:o34-4} lists the arms and their results.
 \begin{table}[H]\centering\small
@@ -53,6 +77,11 @@ E1 direct-optimized buckets & S01 to S07, pooled & per-face search & none & 1.05
 Model D (planned) & S08 to S10 & not trained & not run & not reached \\
 \bottomrule\end{tabularx}
 \end{table}
+\Cref{fig:o34-c1} charts the gain against the 5 \% Gate 0 needs.
+\begin{nospchart}[nosp gain, height=3cm, nodes near coords={\pgfmathprintnumber[fixed,precision=4]{\pgfplotspointmeta}\,\%}, extra x ticks={0,5}, extra x tick labels={,need 5 \%}, extra x tick style={grid style={black, dashed}, tick label style={font=\scriptsize\itshape, yshift=-11pt}}]{\% gain over static SAH}{Full run E1,Quick run wiring only}{34, direct-optimized buckets (E1) against static SAH. Red: below the 5 \% needed. Yellow: quick run, wiring only, not a result.\label{fig:o34-c1}}
+  \addplot[nosp worse] coordinates {(1.05,Full run E1)};
+  \addplot[nosp reported] coordinates {(10.9,Quick run wiring only)};
+\end{nospchart}
 
 \subsection*{Limits and disclaimer}
 Gate 0 missed by a wide margin, 1.05 \% against 5 \%, so the held-out gate was never run. The quick run reports a 10.9 \% gain, but a quick run is wiring only and is not a result. The integrity check flags the baseline as nested in the model's choices (verdict-is-not-trivial).
