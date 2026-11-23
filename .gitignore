@@ -150,3 +150,6 @@ bench_out/
 
 # Scratch of read-only audits and pre-checks (helper scripts and data; kept on disk, out of git)
 /.ignore/audit/scratch_*/
+
+# Interactive-mode sessions (trained models and data per session; kept on disk, out of git)
+/sessions/

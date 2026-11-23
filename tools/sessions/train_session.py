@@ -1,0 +1,414 @@
+"""
+Session runner of the app's interactive mode: train one winning idea on the user's own mesh.
+
+    tools/training/.venv/Scripts/python.exe -I tools/sessions/train_session.py \
+        --idea 09 --mesh my.obj [--out sessions/<stamp>_09_my] [--seeds 1337] [--quick]
+
+Ideas: 09, 59 (recursive split predictor), 47, 61 (hybrid root split), 56 (split classifier), 75 (root split index).
+
+The session folder is the contract with the app:
+    session.json   idea, mesh source + sha256, triangles, settings, device, start/end, per-stage seconds, status, files
+    mesh.obj       copy of the chosen mesh
+    progress.json  stage, index, count, percent, last log line (rewritten at every stage and every log change)
+    log.txt        everything the stages and the tools printed
+    <outputs>      the idea's files, in the same relative layout as winning_ideas/_output/<idea>/full/
+
+Status: running | done | failed | cancelled. Cancel = CTRL_BREAK_EVENT / SIGBREAK / SIGTERM / Ctrl+C to this process: the
+child tools are stopped (process tree), status becomes cancelled. A hard TerminateProcess cannot be caught: the Windows job
+object below still ends the children, but session.json then stays "running" (the app marks it cancelled itself).
+
+Training and every network stage run on the GPU (playground/_shared/gpu_train.py resolve_device, imported, never copied):
+no CPU fallback. The winners' own scripts and tools are only read and called, never edited.
+"""
+from __future__ import annotations
+
+import argparse
+import datetime as dt
+import hashlib
+import json
+import os
+import re
+import shutil
+import signal
+import subprocess
+import sys
+import threading
+import time
+import traceback
+from pathlib import Path
+from typing import Any, Callable, Dict, List, Optional, Sequence
+
+HERE = Path(__file__).resolve().parent
+REPO = HERE.parents[1]
+BIN = REPO / "build" / "bin"
+TRAINING = REPO / "tools" / "training"
+SHARED = REPO / "playground" / "_shared"
+WINNERS = REPO / "winning_ideas"
+PYRUN = HERE / "pyrun.py"
+SESSIONS = REPO / "sessions"
+IDEAS = ("09", "59", "47", "61", "56", "75")
+
+EXIT_DONE, EXIT_FAILED, EXIT_USAGE, EXIT_CANCELLED = 0, 1, 2, 3
+
+if str(HERE) not in sys.path:
+    sys.path.insert(0, str(HERE))
+from ideas.common import Cancelled, Stage, StageFailed, mesh_name_of  # noqa: E402
+
+
+def now_iso() -> str:
+    return dt.datetime.now().astimezone().isoformat(timespec="seconds")
+
+
+def sha256_file(path: Path) -> str:
+    h = hashlib.sha256()
+    with open(path, "rb") as f:
+        for chunk in iter(lambda: f.read(1 << 20), b""):
+            h.update(chunk)
+    return h.hexdigest()
+
+
+def count_triangles(path: Path) -> int:
+    """Faces of an OBJ, fan-triangulated (a face with n corners is n - 2 triangles)."""
+    total = 0
+    with open(path, "r", encoding="utf-8", errors="replace") as f:
+        for line in f:
+            if line.startswith("f ") or line.startswith("f\t"):
+                total += max(0, len(line.split()) - 3)
+    return total
+
+
+def write_json_atomic(path: Path, obj: Any) -> None:
+    tmp = path.with_name(path.name + ".tmp")
+    tmp.write_text(json.dumps(obj, indent=2, default=str), encoding="utf-8")
+    for attempt in range(20):  # a reader (the app) may hold the file open for a moment on Windows
+        try:
+            os.replace(tmp, path)
+            return
+        except OSError:
+            time.sleep(0.05)
+    path.write_text(json.dumps(obj, indent=2, default=str), encoding="utf-8")
+
+
+# -- windows job object: the children die with the runner -----------------------------------------------
+
+_JOB_HANDLE = None
+
+
+def _bind_children_to_runner() -> bool:
+    global _JOB_HANDLE
+    if os.name != "nt":
+        return False
+    try:
+        import ctypes
+        from ctypes import wintypes
+
+        class _IoCounters(ctypes.Structure):
+            _fields_ = [(n, ctypes.c_ulonglong) for n in ("a", "b", "c", "d", "e", "f")]
+
+        class _Basic(ctypes.Structure):
+            _fields_ = [("PerProcessUserTimeLimit", ctypes.c_int64), ("PerJobUserTimeLimit", ctypes.c_int64),
+                        ("LimitFlags", wintypes.DWORD), ("MinimumWorkingSetSize", ctypes.c_size_t),
+                        ("MaximumWorkingSetSize", ctypes.c_size_t), ("ActiveProcessLimit", wintypes.DWORD),
+                        ("Affinity", ctypes.c_size_t), ("PriorityClass", wintypes.DWORD),
+                        ("SchedulingClass", wintypes.DWORD)]
+
+        class _Extended(ctypes.Structure):
+            _fields_ = [("Basic", _Basic), ("Io", _IoCounters), ("ProcessMemoryLimit", ctypes.c_size_t),
+                        ("JobMemoryLimit", ctypes.c_size_t), ("PeakProcessMemoryUsed", ctypes.c_size_t),
+                        ("PeakJobMemoryUsed", ctypes.c_size_t)]
+
+        k32 = ctypes.WinDLL("kernel32", use_last_error=True)
+        k32.CreateJobObjectW.restype = wintypes.HANDLE
+        k32.CreateJobObjectW.argtypes = [ctypes.c_void_p, wintypes.LPCWSTR]
+        k32.SetInformationJobObject.argtypes = [wintypes.HANDLE, ctypes.c_int, ctypes.c_void_p, wintypes.DWORD]
+        k32.AssignProcessToJobObject.argtypes = [wintypes.HANDLE, wintypes.HANDLE]
+        k32.GetCurrentProcess.restype = wintypes.HANDLE
+        job = k32.CreateJobObjectW(None, None)
+        if not job:
+            return False
+        info = _Extended()
+        info.Basic.LimitFlags = 0x2000  # JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE
+        if not k32.SetInformationJobObject(job, 9, ctypes.byref(info), ctypes.sizeof(info)):
+            return False
+        if not k32.AssignProcessToJobObject(job, k32.GetCurrentProcess()):
+            return False
+        _JOB_HANDLE = job
+        return True
+    except Exception:
+        return False
+
+
+# -- the session --------------------------------------------------------------------------------------------
+
+class Session:
+    """State of one run: the folder, the log, the progress file, the child processes and the cancel flag."""
+
+    def __init__(self, idea: str, out: Path, mesh_src: Path, settings: Dict[str, Any], device: Dict[str, Any]):
+        self.idea = idea
+        self.out = out
+        self.mesh_src = mesh_src
+        self.mesh = out / "mesh.obj"
+        self.settings = settings
+        self.device = device
+        self.stage_names: List[str] = []
+        self.stage_index = 0
+        self.stage_name = ""
+        self.stage_fraction = 0.0
+        self.last_line = ""
+        self.stage_seconds: Dict[str, float] = {}
+        self.status = "running"
+        self.error: Optional[str] = None
+        self.started = now_iso()
+        self.ended: Optional[str] = None
+        self.cancelled = False
+        self.children: List[subprocess.Popen] = []
+        self._log_lock = threading.Lock()
+        self._progress_lock = threading.Lock()
+        self._last_progress_write = 0.0
+        self.log_file = open(out / "log.txt", "a", encoding="utf-8", errors="replace", buffering=1)
+        self.info: Dict[str, Any] = {}
+        self.expected: List[str] = []
+
+    # logging -------------------------------------------------------------------------------------------------
+    def log(self, text: str) -> None:
+        with self._log_lock:
+            self.log_file.write(text.rstrip("\n") + "\n")
+        line = text.strip()
+        if line:
+            self.last_line = line[-300:]
+            if time.time() - self._last_progress_write > 0.5:
+                self.write_progress()
+
+    def stage_dir(self, name: str) -> Path:
+        d = self.out / name
+        d.mkdir(parents=True, exist_ok=True)
+        return d
+
+    # progress ------------------------------------------------------------------------------------------------
+    def percent(self) -> float:
+        count = max(1, len(self.stage_names))
+        if self.status == "done":
+            return 100.0
+        return round(100.0 * (self.stage_index + min(max(self.stage_fraction, 0.0), 1.0)) / count, 1)
+
+    def write_progress(self) -> None:
+        with self._progress_lock:
+            self._last_progress_write = time.time()
+            write_json_atomic(self.out / "progress.json", {
+                "stage": self.stage_name, "index": self.stage_index, "count": len(self.stage_names),
+                "percent": self.percent(), "last_line": self.last_line, "status": self.status,
+                "updated": now_iso()})
+
+    def set_fraction(self, fraction: float) -> None:
+        """Position inside the running stage, 0..1 (a stage that knows its own loop calls this)."""
+        self.stage_fraction = fraction
+        if time.time() - self._last_progress_write > 0.5:
+            self.write_progress()
+
+    def check_cancel(self) -> None:
+        if self.cancelled:
+            raise Cancelled()
+
+    # session.json --------------------------------------------------------------------------------------------
+    def existing_files(self) -> List[str]:
+        return [rel for rel in self.expected if (self.out / rel).is_file()]
+
+    def write_session(self) -> None:
+        write_json_atomic(self.out / "session.json", {
+            "schema": 1, "idea": self.idea, "mesh_source": str(self.mesh_src), "mesh_name": mesh_name_of(self.mesh_src),
+            "mesh_sha256": self.info.get("mesh_sha256"), "triangles": self.info.get("triangles"),
+            "settings": self.settings, "device": self.device, "started": self.started, "ended": self.ended,
+            "stage_seconds": self.stage_seconds, "stages": self.stage_names, "status": self.status,
+            "error": self.error, "files": self.existing_files(), "files_expected": self.expected,
+            "runner": "tools/sessions/train_session.py"})
+
+    # child processes -----------------------------------------------------------------------------------------
+    def kill_children(self) -> None:
+        for proc in list(self.children):
+            if proc.poll() is None:
+                if os.name == "nt":
+                    subprocess.run(["taskkill", "/T", "/F", "/PID", str(proc.pid)], capture_output=True)
+                else:
+                    proc.kill()
+
+    def run(self, cmd: Sequence[Any], *, ok_codes: Sequence[int] = (0,), cwd: Optional[Path] = None) -> str:
+        """Run a tool, stream its output into log.txt and the progress line; returns the captured output."""
+        cmd = [str(c) for c in cmd]
+        self.log("$ " + " ".join(f'"{c}"' if " " in c else c for c in cmd))
+        env = dict(os.environ)
+        env.update({"PYTHONIOENCODING": "utf-8", "PYTHONUNBUFFERED": "1"})
+        flags = 0x08000000 if os.name == "nt" else 0  # CREATE_NO_WINDOW
+        t0 = time.time()
+        try:
+            proc = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, cwd=str(cwd) if cwd else None,
+                                    env=env, creationflags=flags, text=True, encoding="utf-8", errors="replace", bufsize=1)
+        except OSError as exc:
+            raise StageFailed(f"cannot launch {cmd[0]}: {exc}") from exc
+        self.children.append(proc)
+        captured: List[str] = []
+
+        def pump() -> None:
+            assert proc.stdout is not None
+            for line in proc.stdout:
+                captured.append(line)
+                self.log(line)
+
+        reader = threading.Thread(target=pump, daemon=True)
+        reader.start()
+        try:
+            while proc.poll() is None:
+                self.check_cancel()
+                time.sleep(0.2)
+        finally:
+            if proc.poll() is None:
+                self.kill_children()
+            reader.join(timeout=5)
+            if proc in self.children:
+                self.children.remove(proc)
+        self.log(f"  -> exit {proc.returncode} ({time.time() - t0:.1f}s)")
+        if proc.returncode not in ok_codes:
+            tail = "".join(captured).strip().splitlines()[-3:]
+            raise StageFailed(f"command failed with exit {proc.returncode}: {Path(cmd[0]).name} ... {' | '.join(tail)}")
+        return "".join(captured)
+
+    def run_python(self, script: Path, *args: Any, ok_codes: Sequence[int] = (0,)) -> str:
+        """A repo script in this interpreter (-I), with its own folder on sys.path (pyrun.py does that: -I drops it)."""
+        return self.run([sys.executable, "-I", PYRUN, script, *args], ok_codes=ok_codes)
+
+
+# -- runner -------------------------------------------------------------------------------------------------
+
+def load_idea_module(idea: str):
+    if idea in ("09", "59"):
+        from ideas import x09 as mod
+    elif idea in ("47", "61"):
+        from ideas import x47 as mod
+    elif idea == "56":
+        from ideas import x56 as mod
+    elif idea == "75":
+        from ideas import x75 as mod
+    else:
+        raise ValueError(f"idea {idea!r} is not trainable on one mesh here; choose one of {', '.join(IDEAS)}")
+    return mod
+
+
+def default_out(idea: str, mesh: Path) -> Path:
+    stamp = dt.datetime.now().strftime("%Y%m%d-%H%M%S")
+    return SESSIONS / f"{stamp}_{idea}_{mesh_name_of(mesh)}"
+
+
+def build_parser() -> argparse.ArgumentParser:
+    p = argparse.ArgumentParser(description="Train a winning idea on your own mesh and keep it as a session.")
+    p.add_argument("--idea", required=True, choices=IDEAS)
+    p.add_argument("--mesh", required=True, help="OBJ file (.obj or .obj.txt)")
+    p.add_argument("--out", default=None, help="session folder (default sessions/<YYYYMMDD-HHMMSS>_<idea>_<mesh>)")
+    p.add_argument("--seeds", default=None, help="comma-separated training seeds (default 1337; 56 uses its recorded 1337,7,42)")
+    p.add_argument("--quick", action="store_true", help="the winners' smoke sizes: minutes, not a real model")
+    return p
+
+
+def main(argv: Optional[Sequence[str]] = None) -> int:
+    args = build_parser().parse_args(argv)
+    mesh_src = Path(args.mesh).resolve()
+    if not mesh_src.is_file():
+        print(f"mesh not found: {mesh_src}", file=sys.stderr)
+        return EXIT_USAGE
+    out = Path(args.out).resolve() if args.out else default_out(args.idea, mesh_src)
+    if (out / "session.json").exists():
+        print(f"{out} already holds a session; refusing to overwrite it", file=sys.stderr)
+        return EXIT_USAGE
+    out.mkdir(parents=True, exist_ok=True)
+
+    mod = load_idea_module(args.idea)
+    seeds = None
+    if args.seeds:
+        try:
+            seeds = [int(s) for s in args.seeds.split(",") if s.strip()]
+        except ValueError:
+            print("--seeds must be comma-separated integers", file=sys.stderr)
+            return EXIT_USAGE
+    settings = mod.settings(args.idea, args.quick, seeds)
+
+    sess = Session(args.idea, out, mesh_src, settings, {})
+    _bind_children_to_runner()
+
+    def on_signal(signum, _frame):
+        sess.cancelled = True
+        sess.kill_children()
+        raise Cancelled()
+
+    for name in ("SIGINT", "SIGTERM", "SIGBREAK"):
+        if hasattr(signal, name):
+            signal.signal(getattr(signal, name), on_signal)
+
+    code = EXIT_FAILED
+    try:
+        shutil.copyfile(mesh_src, sess.mesh)
+        sess.info["mesh_sha256"] = sha256_file(sess.mesh)
+        sess.info["triangles"] = count_triangles(sess.mesh)
+        stages = mod.stages(args.idea, settings)
+        sess.stage_names = [s.name for s in stages]
+        sess.expected = mod.expected_files(args.idea, sess)
+        sess.stage_name = "device check"
+        sess.write_session()
+        sess.write_progress()
+        sess.log(f"session {out.name}: idea {args.idea}, mesh {mesh_src.name} ({sess.info['triangles']} triangles), "
+                 f"{'quick' if args.quick else 'full'} settings {json.dumps(settings)}")
+
+        # GPU only, no CPU fallback: resolve_device raises without CUDA (and the env switch that allows the CPU is cleared).
+        os.environ.pop("NOSP_ALLOW_CPU_TRAIN", None)
+        sys.path.insert(0, str(SHARED))
+        from gpu_train import resolve_device  # type: ignore
+
+        sess.device = resolve_device("cuda")
+        sess.log(f"device: {sess.device['device']} ({sess.device['device_name']}), {sess.device['torch_build']}")
+        if sess.device["device"] != "cuda":
+            raise StageFailed("training needs the GPU; no CPU fallback")
+        sess.write_session()
+
+        for index, stage in enumerate(stages):
+            sess.stage_index, sess.stage_name, sess.stage_fraction = index, stage.name, 0.0
+            sess.log(f"==== stage {index + 1}/{len(stages)}: {stage.name} ====")
+            sess.write_progress()
+            t0 = time.time()
+            try:
+                stage.fn(sess)
+            finally:
+                sess.stage_seconds[stage.name] = round(time.time() - t0, 2)
+            sess.stage_fraction = 1.0
+            sess.stage_index = index + 1
+            sess.write_progress()
+            sess.write_session()
+        missing = [rel for rel in sess.expected if not (out / rel).is_file()]
+        if missing:
+            raise StageFailed("expected output files are missing: " + ", ".join(missing))
+        sess.status, code = "done", EXIT_DONE
+        sess.stage_index = len(stages)
+        sess.stage_name = "done"
+        sess.last_line = "done"
+    except Cancelled:
+        sess.status, code = "cancelled", EXIT_CANCELLED
+        sess.error = "cancelled by the user"
+        sess.kill_children()
+        sess.log("cancelled")
+    except BaseException as exc:  # noqa: BLE001 - every failure must end in a written status
+        sess.status, code = "failed", EXIT_FAILED
+        sess.error = f"{type(exc).__name__}: {exc}"
+        sess.kill_children()
+        sess.log(traceback.format_exc())
+    finally:
+        sess.ended = now_iso()
+        sess.kill_children()
+        if sess.status == "running":
+            sess.status, sess.error, code = "failed", sess.error or "ended without a result", EXIT_FAILED
+        sess.last_line = sess.error if sess.status in ("failed", "cancelled") and sess.error else sess.last_line
+        try:
+            sess.write_progress()
+            sess.write_session()
+        finally:
+            sess.log_file.close()
+    return code
+
+
+if __name__ == "__main__":
+    sys.exit(main())
