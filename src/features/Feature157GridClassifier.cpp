@@ -10,11 +10,13 @@
 // Same decisions as the winner's native tool: tests/features/same_answers_157.cpp.
 #include "nosp/features/SceneFeature.hpp"
 
+#include "nosp/features/DataRoot.hpp"
 #include "nosp/features/GridClassifier157.hpp"
 #include "nosp/features/PlainPipeline.hpp"
 #include "nosp/render/MeshAsset.hpp"
 #include "nosp/render/gl/GlApi.hpp"
 #include "nosp/spatial/BinnedSAHSplitter.hpp"
+#include "nosp/spatial/DatasetProvenance.hpp"
 #include "nosp/spatial/OptimalSliceEvaluator.hpp"
 #include "nosp/spatial/SplitFamily.hpp"
 
@@ -26,6 +28,7 @@
 #include <cmath>
 #include <cstdint>
 #include <cstdio>
+#include <fstream>
 #include <limits>
 #include <memory>
 
@@ -41,6 +44,11 @@ constexpr const char* kWeightsRelative157 =
 constexpr const char* kWeightsSha157 = "f73004dbb588ce749da034a4bd6fa8d9d85e9169d4266d8a9a55fc8fac6c75e0";
 constexpr const char* kSceneRelative157 = "winning_ideas/_output/157_grid_classifier_offset_bins/full/10_latency/scene.f64";
 constexpr const char* kViewsRelative157 = "winning_ideas/_output/157_grid_classifier_offset_bins/full/10_latency/test_views.f32";
+
+// The same files inside a session folder (tools/sessions/ideas/x157.py).
+constexpr const char* kSessionWeights157 = "04_export/offset_bins.x157w";
+constexpr const char* kSessionScene157 = "03_scene/scene.f64";
+constexpr const char* kSessionViews157 = "03_scene/test_views.f32";
 
 constexpr int kNormalLevel157 = 1;    // the family-3 icosphere: 21 normals
 constexpr std::uint32_t kOffsets157 = 25;
@@ -151,37 +159,61 @@ public:
             error = "the OpenGL 4.3 helpers are not loaded (gl::Load)";
             return false;
         }
+        // With a session active, the same files are read from the session folder (the network trained on its mesh, its
+        // scene constants and held-out views), and the weights' sha256 is the one the session wrote beside them.
+        const bool session = dataroot::ActiveFor("157");
         if (progress) progress("157: the winner's weights (sha256 checked)", 0.0f);
-        const std::string weightsPath = render::ResolveAssetPath(kWeightsRelative157);
+        const std::string weightsRel = dataroot::ResolveIdeaPath("157", kSessionWeights157, kWeightsRelative157);
+        const std::string weightsPath = render::ResolveAssetPath(weightsRel);
         if (weightsPath.empty()) {
-            error = std::string("missing input: ") + kWeightsRelative157;
+            error = std::string("missing input: ") + weightsRel;
             return false;
         }
+        std::string weightsSha = kWeightsSha157;
+        if (session) {
+            std::ifstream shaIn(weightsPath + ".sha256");
+            if (!(shaIn >> weightsSha) || weightsSha.size() != 64) {
+                error = "your session has no readable weights sha256 beside " + weightsPath;
+                return false;
+            }
+        }
         grid157::Weights weights;
-        if (!grid157::LoadWeights(weightsPath, kWeightsSha157, weights, error)) return false;
+        if (!grid157::LoadWeights(weightsPath, weightsSha, weights, error)) return false;
         if (weights.bins != kOffsets157) {
             error = "the weights file has " + std::to_string(weights.bins) + " bins, expected 25";
             return false;
         }
 
         if (progress) progress("157: the scene descriptors and the views", 0.2f);
-        const std::string scenePath = render::ResolveAssetPath(kSceneRelative157);
+        const std::string sceneRel = dataroot::ResolveIdeaPath("157", kSessionScene157, kSceneRelative157);
+        const std::string scenePath = render::ResolveAssetPath(sceneRel);
         if (scenePath.empty() || !grid157::LoadSceneDescriptor(scenePath, scene_, error)) {
-            if (error.empty()) error = std::string("missing input: ") + kSceneRelative157;
+            if (error.empty()) error = "missing input: " + sceneRel;
             return false;
         }
-        const std::string viewsPath = render::ResolveAssetPath(kViewsRelative157);
+        const std::string viewsRel = dataroot::ResolveIdeaPath("157", kSessionViews157, kViewsRelative157);
+        const std::string viewsPath = render::ResolveAssetPath(viewsRel);
         if (viewsPath.empty()) {
-            error = std::string("missing input: ") + kViewsRelative157;
+            error = "missing input: " + viewsRel;
             return false;
         }
         if (!ReadViews(viewsPath, error)) return false;
 
         if (progress) progress("157: the bunny", 0.4f);
-        const std::string meshPath = render::ResolveBunnyAssetPath();
+        const std::string meshPath = session ? dataroot::ActiveSession().meshPath : render::ResolveBunnyAssetPath();
+        if (session) {
+            // The recorded run's bunny is the canonical one; a session's mesh is checked against its session.json hash.
+            std::string sha, shaErr;
+            const std::string want = dataroot::ExpectedMeshSha256("157", "");
+            if (!spatial::ComputeFileSha256Hex(meshPath, sha, &shaErr) || (!want.empty() && sha != want)) {
+                error = "your session's mesh does not match its session.json hash: " + meshPath;
+                return false;
+            }
+        }
         const render::MeshLoadResult mesh = render::LoadObjMesh(meshPath);
         if (!mesh.ok || mesh.mesh.triangles.empty()) {
-            error = "missing or empty bunny asset: " + std::string(render::kBunnyAssetRelativePath);
+            error = session ? "your session's mesh is missing or empty: " + meshPath
+                            : "missing or empty bunny asset: " + std::string(render::kBunnyAssetRelativePath);
             return false;
         }
         tris_ = mesh.mesh.triangles;

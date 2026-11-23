@@ -44,6 +44,13 @@ EXPECTED_FILES = {
     "14": ["01_poses/poses.csv", "02_select/structures.nospstruct", "02_select/entrants.csv", "03_picks/picks.csv",
            "03_picks/summary.json"],
 }
+EXPECTED_FILES["157"] = ["01_dataset/dataset.nospds", "01_dataset/dataset.nospds.nospfam", "02_features/features.npy",
+                         "02_features/split.json", "03_scene/scene.f64", "03_scene/test_views.f32", "04_export/offset_bins.x157w",
+                         "04_export/offset_bins.x157w.sha256", "04_export/held_out.json"]
+EXPECTED_FILES["146"] = ["02_groups/groups_group_of.bin", "02_groups/groups_boxes.bin", "02_groups/groups_radius.txt",
+                         "03_poses/heldout_lights.csv", "03_poses/train_lights.csv", "04_labels/heldout_visible.bin",
+                         "04_labels/train_visible.bin", "05_table/table_seed4242.bin", "05_table/table.json"]
+EXPECTED_FILES["162"] = EXPECTED_FILES["146"]
 EXPECTED_FILES["160"] = EXPECTED_FILES["149"] + ["07_onion/curved_torus/onion.json"]
 EXPECTED_FILES["165"] = EXPECTED_FILES["160"]
 EXPECTED_FILES["62"] = EXPECTED_FILES["56"] + ["01_dataset/dataset.nospds.provenance.json", "05_rejitter/rejitter.json",
@@ -168,7 +175,7 @@ def test_quick_idea_149() -> None:
     with_temp(body)
 
 
-MEASURED_QUICK = {"09": 11.0, "75": 5.0, "149": 19.0, "14": 7.0}  # wall seconds of the quick runs on the torus (this machine, warm; a cold first run took 36)
+MEASURED_QUICK = {"09": 11.0, "75": 5.0, "149": 19.0, "14": 7.0, "157": 11.6, "146": 8.9}  # wall seconds of the quick runs on the torus (this machine, warm; a cold first run took 36)
 
 
 def test_estimate_quick_within_factor_two() -> None:
@@ -345,6 +352,65 @@ def test_quick_idea_81_reuses_a_75_session() -> None:
         # the timer's counted pass reproduces the 75 session's own costs (the stage refuses to go on otherwise)
         assert 0.5 < score["counted_ratio_vs_sah"] < 1.5, score["counted_ratio_vs_sah"]
         print(f"  idea 81 quick reusing 75: {seconds:.1f} s, time ratio {score['ratio_vs_sah']:.3f}, A/A {score['aa_ratio']:.3f}")
+    with_temp(body)
+
+
+def test_quick_idea_157() -> None:
+    def body(root: Path) -> None:
+        import hashlib
+        import struct
+
+        out = root / "s157"
+        seconds = run_session("157", out)
+        session = check_done_session("157", out)
+        weights = (out / "04_export/offset_bins.x157w").read_bytes()
+        magic, n_in, hidden, classes, bins, t_lo, t_hi = struct.unpack("<8sIIIIff", weights[:32])
+        assert magic == b"X157MLP1" and (n_in, classes, bins) == (30, 21, 25), (magic, n_in, classes, bins)
+        want = 32 + 4 * (hidden * n_in + hidden + hidden * hidden + hidden + classes * hidden + classes + classes * bins * hidden + classes * bins)
+        assert len(weights) == want, (len(weights), want)  # the layout GridClassifier157Net.cpp reads, to the byte
+        sha = (out / "04_export/offset_bins.x157w.sha256").read_text(encoding="utf-8").strip()
+        assert sha == hashlib.sha256(weights).hexdigest(), "the sidecar is not the weights file's sha256"
+        held = json.loads((out / "04_export/held_out.json").read_text(encoding="utf-8"))
+        assert held["views"] > 0 and held["weights_vs_torch_max_abs"] < 1e-4 and held["best_over_aa_sah"] <= held["picked_over_aa_sah"], held
+        views = (out / "03_scene/test_views.f32").stat().st_size
+        assert views == 16 * held["views"] and (out / "03_scene/scene.f64").stat().st_size == 21 * 8, views
+        assert session["summary"] and "157" in session["summary"][0], session["summary"]
+        print(f"  idea 157 quick: {seconds:.1f} s, stages {session['stage_seconds']}; {session['summary'][0]}")
+    with_temp(body)
+
+
+def test_quick_ideas_146_and_162() -> None:
+    def body(root: Path) -> None:
+        import struct
+
+        import numpy as np
+
+        out = root / "sessions" / "20260101-000000_146_curved_torus"
+        seconds = run_session("146", out)
+        session = check_done_session("146", out)
+        table = (out / "05_table/table_seed4242.bin").read_bytes()
+        assert table[:8] == b"X146TBL1", table[:8]
+        n_groups, dir_bins, shells, _ = struct.unpack_from("<4I", table, 8)
+        report = json.loads((out / "05_table/table.json").read_text(encoding="utf-8"))
+        assert n_groups == report["groups"] == int(np.fromfile(out / "02_groups/groups_group_of.bin", "int32").max()) + 1
+        assert (dir_bins, shells) == (4, 2) and report["filled_cells"] > 0, (dir_bins, shells, report)
+        assert len((out / "03_poses/heldout_lights.csv").read_text(encoding="utf-8").strip().splitlines()) == 1 + 128
+        assert report["hit_rate_heldout"] > 0 and report["kept_share_heldout"] <= report["frustum_kept_share_heldout"], report
+        # the table never drops more than a few visible groups on the held-out light poses it was not built from
+        assert report["hole_share_heldout"] < 0.05, report
+        print(f"  idea 146 quick: {seconds:.1f} s, stages {session['stage_seconds']}; {session['summary'][0]}")
+        # 162 reuses the finished 146 session of the same mesh (same table, same labels) ...
+        out162 = root / "s162"
+        run_session("162", out162, "--sessions-dir", str(out.parent))
+        s162 = check_done_session("162", out162)
+        assert list(s162["stage_seconds"]) == ["reuse"] and s162["settings"]["base_session"] == out.name, s162["stages"]
+        assert (out162 / "05_table/table_seed4242.bin").read_bytes() == (out / "05_table/table_seed4242.bin").read_bytes()
+        # ... and with none it makes the same table itself
+        alone = root / "s162_alone"
+        run_session("162", alone, "--sessions-dir", str(empty_sessions(root)))
+        sa = check_done_session("162", alone)
+        assert list(sa["stage_seconds"]) == ["groups", "poses", "labels", "table"], sa["stages"]
+        assert (alone / "05_table/table_seed4242.bin").read_bytes() == (out / "05_table/table_seed4242.bin").read_bytes(),             "162's own table differs from 146's"
     with_temp(body)
 
 

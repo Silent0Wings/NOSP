@@ -17,11 +17,13 @@
 #include "nosp/features/SceneFeature.hpp"
 
 #include "nosp/features/CasterTable146.hpp"
+#include "nosp/features/DataRoot.hpp"
 #include "nosp/features/PlainPipeline.hpp"
 #include "nosp/features/StoredTable168Io.hpp" // kGhostFragment168, ScreenOfWorld168, DrawDebugLabel168 (shared debug helpers)
 #include "nosp/features/SunShadow169.hpp"     // the shared debug view: SaveCaller, DrawTinted, DrawDirectionArrow, Inset
 #include "nosp/render/MeshAsset.hpp"
 #include "nosp/render/gl/GlApi.hpp"
+#include "nosp/spatial/DatasetProvenance.hpp"
 #include "raymath.h"
 #include "rlgl.h"
 
@@ -51,7 +53,6 @@ using caster146::TunedScratch;
 
 constexpr std::size_t kMeshCount = 9;
 constexpr std::size_t kPoses = 128; // 64 held-out directions on the two shells
-constexpr std::size_t kPathLength = kMeshCount * kPoses;
 constexpr int kShadowRes = 1024;    // the winners' map_size
 constexpr float kFovyDeg = 30.0f;   // the light's field of view (idea 109's)
 constexpr float kBias = 0.002f;     // constant depth bias, untuned
@@ -70,6 +71,11 @@ constexpr const char* kGroupDir = "playground/_output/109_shadow_caster_culling/
 constexpr const char* kLightDir = "playground/_output/109_shadow_caster_culling/full/04_poses";
 constexpr const char* kTableDir = "playground/_output/146_shadow_caster_table_frustum/full/07_table";
 constexpr const char* kKeepDir = "winning_ideas/_output/146_shadow_caster_table_frustum/full/08_draw";
+
+// The same files inside a session folder (tools/sessions/ideas/x146.py): one mesh, its groups, light poses and table.
+constexpr const char* kSessionGroups = "02_groups/groups_group_of.bin";
+constexpr const char* kSessionLights = "03_poses/heldout_lights.csv";
+constexpr const char* kSessionTable = "05_table/table_seed4242.bin";
 
 // The camera pass: the mesh (lit by the chosen map) and the ground (a quad under the mesh, the same lookup).
 constexpr const char* kMeshVs = R"(#version 430
@@ -250,10 +256,10 @@ public:
     }
 
     bool OwnScene() const noexcept override { return true; }
-    std::size_t OwnPathLength() const noexcept override { return kPathLength; }
+    std::size_t OwnPathLength() const noexcept override { return meshes_.size() * kPoses; }
 
     bool CameraAt(std::size_t frame, Camera3D& out) const noexcept override {
-        if (meshes_.empty() || frame >= kPathLength) return false;
+        if (meshes_.empty() || frame >= meshes_.size() * kPoses) return false;
         const MeshRun& run = meshes_[frame / kPoses];
         const Vector3 target{ run.rig[0], run.rig[1], run.rig[2] };
         const Vector3 dir = Vector3Normalize(Vector3{ 0.45f, 0.80f, 0.55f }); // from above, so the ground shadow shows
@@ -275,17 +281,32 @@ public:
         if (!LoadMultiDraw(error)) return false;
 
         std::vector<std::uint8_t> raw;
-        meshes_.assign(kMeshCount, MeshRun{});
-        for (std::size_t m = 0; m < kMeshCount; ++m) {
-            const std::string name = kMeshes[m].name;
-            if (progress) progress("146: mesh " + std::to_string(m + 1) + " of 9 (" + name + ")", 0.9f * static_cast<float>(m) / 9.0f);
+        // With a session active the scene is the session's one mesh; otherwise the winners' nine merged meshes.
+        const bool session = dataroot::ActiveFor("146");
+        const std::size_t meshCount = session ? 1 : kMeshCount;
+        meshes_.assign(meshCount, MeshRun{});
+        for (std::size_t m = 0; m < meshCount; ++m) {
+            const std::string name = session ? dataroot::ActiveSession().meshName : std::string(kMeshes[m].name);
+            if (progress) progress("146: mesh " + std::to_string(m + 1) + " of " + std::to_string(meshCount) + " (" + name + ")",
+                                   0.9f * static_cast<float>(m) / static_cast<float>(meshCount));
             MeshRun& run = meshes_[m];
             run.name = name;
 
-            const std::string objPath = render::ResolveAssetPath(std::string(kObjDir) + "/" + name + ".obj");
-            const std::string groupPath = render::ResolveAssetPath(std::string(kGroupDir) + "/" + name + "/groups_group_of.bin");
-            const std::string tablePath = render::ResolveAssetPath(std::string(kTableDir) + "/" + name + "/table_seed4242.bin");
-            const std::string lightPath = render::ResolveAssetPath(std::string(kLightDir) + "/" + name + "/heldout_lights.csv");
+            std::string objPath = render::ResolveAssetPath(std::string(kObjDir) + "/" + name + ".obj");
+            if (session) {
+                // A session's mesh is checked against the hash its session.json recorded.
+                objPath = dataroot::ActiveSession().meshPath;
+                std::string sha, shaErr;
+                const std::string want = dataroot::ExpectedMeshSha256("146", "");
+                if (!spatial::ComputeFileSha256Hex(objPath, sha, &shaErr) || (!want.empty() && sha != want))
+                    return Fail(error, "your session's mesh does not match its session.json hash: " + objPath);
+            }
+            const std::string groupPath = render::ResolveAssetPath(
+                dataroot::ResolveIdeaPath("146", kSessionGroups, std::string(kGroupDir) + "/" + name + "/groups_group_of.bin"));
+            const std::string tablePath = render::ResolveAssetPath(
+                dataroot::ResolveIdeaPath("146", kSessionTable, std::string(kTableDir) + "/" + name + "/table_seed4242.bin"));
+            const std::string lightPath = render::ResolveAssetPath(
+                dataroot::ResolveIdeaPath("146", kSessionLights, std::string(kLightDir) + "/" + name + "/heldout_lights.csv"));
             if (!ReadBytes(tablePath, raw)) return Fail(error, "missing input " + tablePath);
             if (!caster146::ParseTable(raw, run.table, error)) return Fail(error, tablePath + ": " + error);
 
@@ -397,7 +418,7 @@ public:
         loaded_ = true;
 
         // The same-answers check, on request (NOSP_CHECK_146=1): every mesh's decisions against the winners' recorded rows.
-        if (std::getenv("NOSP_CHECK_146") != nullptr) RunSameAnswers();
+        if (std::getenv("NOSP_CHECK_146") != nullptr && !dataroot::ActiveFor("146")) RunSameAnswers();
         std::printf("[NOSP] 146 extra memory: %.1f MB\n", static_cast<double>(ExtraMemoryBytes()) / (1024.0 * 1024.0));
         return true;
     }
@@ -438,7 +459,7 @@ public:
     void Decide(const Camera3D& camera, float aspect) override {
         if (!loaded_) return;
         const std::size_t frame = frame_;
-        frame_ = (frame_ + 1) % kPathLength;
+        frame_ = (frame_ + 1) % (meshes_.size() * kPoses);
         current_ = frame / kPoses;
         const MeshRun& run = meshes_[current_];
         const float* eye = run.eyes.data() + 3 * (frame % kPoses);
