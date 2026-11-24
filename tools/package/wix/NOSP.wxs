@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  NOSP installer (WiX v5). Built by tools/package/build_msi.ps1 from the stage that tools/package/collect_files.py writes:
+    wix build -arch x64 -ext WixToolset.UI.wixext -d StageDir=... -d Version=... -d IconFile=... -d LicenseRtf=... NOSP.wxs
+  Per machine into C:\Program Files\NOSP (read-only for the app: it writes only to %LOCALAPPDATA%\NOSP).
+  The training dependencies (Python, torch) are not in the MSI: the app installs them per user (tools/install).
+  Uninstall removes the install folder only; %LOCALAPPDATA%\NOSP (sessions, Python) stays.
+-->
+<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs" xmlns:ui="http://wixtoolset.org/schemas/v4/wxs/ui">
+  <Package Name="NOSP" Manufacturer="NOSP" Version="$(Version)" Language="1033"
+           UpgradeCode="73210730-329D-4220-915A-E918B6121CA7" Scope="perMachine" Compressed="yes">
+    <SummaryInformation Description="NOSP - Neural Optimal Spatial Partitioning: the app, the recorded winners and the training tools" />
+    <MajorUpgrade DowngradeErrorMessage="A newer version of NOSP is already installed." />
+    <MediaTemplate EmbedCab="yes" CompressionLevel="high" />
+
+    <Icon Id="NospIcon" SourceFile="$(IconFile)" />
+    <Property Id="ARPPRODUCTICON" Value="NospIcon" />
+    <Property Id="ARPCOMMENTS" Value="Training dependencies: Interactive mode > Training dependencies (installed per user)." />
+    <WixVariable Id="WixUILicenseRtf" Value="$(LicenseRtf)" />
+
+    <StandardDirectory Id="ProgramFiles64Folder">
+      <Directory Id="INSTALLFOLDER" Name="NOSP" />
+    </StandardDirectory>
+    <StandardDirectory Id="ProgramMenuFolder">
+      <Directory Id="NospMenuFolder" Name="NOSP" />
+    </StandardDirectory>
+    <StandardDirectory Id="DesktopFolder" />
+
+    <Feature Id="Main" Title="NOSP" Description="The app, the recorded winners' data and the training tools." Level="1" AllowAbsent="no" Display="expand">
+      <Files Directory="INSTALLFOLDER" Include="$(StageDir)\**" />
+      <Component Id="StartMenuShortcut" Directory="NospMenuFolder" Guid="5B0C8E7A-6E0F-4C55-9D6B-1F6B6B0E7A11">
+        <Shortcut Id="NospStartMenu" Name="NOSP" Description="Neural Optimal Spatial Partitioning"
+                  Target="[INSTALLFOLDER]build\bin\nosp_app.exe" WorkingDirectory="INSTALLFOLDER" Icon="NospIcon" />
+        <RemoveFolder Id="RemoveNospMenuFolder" On="uninstall" />
+        <RegistryValue Root="HKLM" Key="Software\NOSP" Name="StartMenuShortcut" Type="integer" Value="1" KeyPath="yes" />
+      </Component>
+      <Feature Id="Desktop" Title="Desktop shortcut" Description="A NOSP shortcut on the desktop." Level="1">
+        <Component Id="DesktopShortcut" Directory="DesktopFolder" Guid="8E3F7C21-2B4D-4E8A-A0C3-6D2E9F1B5C42">
+          <Shortcut Id="NospDesktop" Name="NOSP" Description="Neural Optimal Spatial Partitioning"
+                    Target="[INSTALLFOLDER]build\bin\nosp_app.exe" WorkingDirectory="INSTALLFOLDER" Icon="NospIcon" />
+          <RegistryValue Root="HKLM" Key="Software\NOSP" Name="DesktopShortcut" Type="integer" Value="1" KeyPath="yes" />
+        </Component>
+      </Feature>
+    </Feature>
+
+    <ui:WixUI Id="WixUI_FeatureTree" />
+  </Package>
+</Wix>
