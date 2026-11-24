@@ -201,15 +201,27 @@ def test_quick_idea_149() -> None:
 
 MEASURED_QUICK = {"09": 11.0, "75": 5.0, "149": 11.0, "14": 7.0, "157": 11.6, "146": 8.9, "168": 13.6, "169": 24.1, "175": 28.3}  # wall seconds of the quick runs on the torus (this machine; 149: the app's session 20261123-162914, 11 s)
 
-# The app's real full sessions of 2026-11-23 (%LOCALAPPDATA%/NOSP/sessions, wall seconds from started to ended, RTX 3080 laptop):
-# (idea, triangles, wall seconds). The model alone (no past sessions) must land within 30 % of each.
-REAL_FULL = [("160", 20, 9.0), ("165", 672768, 20.0), ("165", 5382144, 264.0), ("175", 11102, 62.0), ("169", 672768, 1709.0)]
+# The app's real full sessions (%LOCALAPPDATA%/NOSP/sessions, wall seconds from started to ended, RTX 3080 laptop): (idea, triangles,
+# wall seconds). The --idea all call answers every idea, and the model alone (no past sessions) lands within 30 % of each.
+REAL_FULL = [("160", 20, 9.0), ("165", 672768, 20.0), ("165", 5382144, 264.0), ("145", 871414, 50.0), ("169", 871414, 1052.0),
+             ("169", 4968, 24.0)]
+# Every real session of the app (done or stopped), copied from %LOCALAPPDATA%/NOSP/sessions/*/session.json on 2026-11-24.
+REAL_SESSIONS = REPO / "tests" / "sessions_real.json"
 
 
 def test_estimate_quick_within_factor_two() -> None:
+    # the model alone (an empty sessions folder): a 169 session in sessions/ would make 175 copy its table instead of filling it
+    empty = Path(tempfile.mkdtemp(prefix="nosp_est_"))
+    try:
+        _quick_estimates(empty)
+    finally:
+        shutil.rmtree(empty, ignore_errors=True)
+
+
+def _quick_estimates(empty: Path) -> None:
     for idea, wall in MEASURED_QUICK.items():
-        proc = subprocess.run([PY, "-I", str(RUNNER), "--idea", idea, "--mesh", str(MESH), "--quick", "--estimate"],
-                              capture_output=True, text=True, timeout=60)
+        proc = subprocess.run([PY, "-I", str(RUNNER), "--idea", idea, "--mesh", str(MESH), "--quick", "--estimate",
+                               "--sessions-dir", str(empty)], capture_output=True, text=True, timeout=60)
         assert proc.returncode == 0, proc.stderr
         est = json.loads(proc.stdout)
         assert est["stages"] and abs(est["total_seconds"] - sum(s["seconds"] for s in est["stages"])) < 0.5
@@ -238,6 +250,82 @@ def test_estimate_all_matches_the_real_full_sessions() -> None:
             print(f"  estimate {idea} full on {tris} triangles: {full['total_seconds']} s against {wall} s real")
     finally:
         shutil.rmtree(root, ignore_errors=True)
+
+
+def test_estimate_matches_every_real_session() -> None:
+    """The model (no past sessions) against every done real session of the app: the estimate's total (with the runner's start)
+    within 30 % of the wall time, or within 1 s for runs of a few seconds (session.json's times are whole seconds). The runs
+    marked slow_run in the fixture (named reason) are held to 2.2 times instead. A stopped 145-chain run on a small mesh is
+    foreseen by the note, not by a fake time."""
+    sys.path.insert(0, str(REPO / "tools" / "sessions"))
+    try:
+        import estimate as E
+    finally:
+        sys.path.pop(0)
+    rows = json.loads(REAL_SESSIONS.read_text(encoding="utf-8"))["sessions"]
+    done = [r for r in rows if r["status"] == "done"]
+    assert len(done) >= 40, len(done)
+    root = Path(tempfile.mkdtemp(prefix="nosp_est_"))
+    bad, slow, worst = [], [], 0.0
+    try:
+        for r in rows:
+            settings = {"quick": r["quick"], "base_session": r["session"] if r["base_session"] else None}
+            if r.get("lights"):
+                settings["lights"] = r["lights"]
+            est = E.estimate(r["idea"], r["quick"], int(r["triangles"]), settings, root)
+            if r["status"] != "done":
+                if "hides nothing" in r.get("error", ""):
+                    assert "may stop early" in est.get("note", ""), (r["session"], est.get("note"))
+                continue
+            wall, total = float(r["wall_seconds"]), float(est["total_seconds"])
+            if r.get("slow_run"):
+                slow.append(r["session"])
+                if not wall / 2.2 <= total <= wall * 1.3:
+                    bad.append((r["session"], total, wall, "slow run, held to 2.2x"))
+                continue
+            worst = max(worst, abs(total - wall) / wall)
+            if abs(total - wall) > max(0.30 * wall, 1.0):
+                bad.append((r["session"], total, wall))
+    finally:
+        shutil.rmtree(root, ignore_errors=True)
+    assert not bad, bad
+    assert len(slow) <= 2, slow   # a new slow run needs its own reason in the fixture
+    print(f"  {len(done)} real done sessions: worst {worst * 100:.0f} % off (1 s floor on runs of a few seconds); "
+          f"slow runs held to 2.2x: {slow}")
+
+
+def test_estimate_of_175_with_a_169_session_copies_the_table() -> None:
+    """With a done 169 session of the mesh (same fill settings) the 175 estimate has no fill (a copy) and says so; without it the
+    fill is there. No GPU: the sessions are written by hand."""
+    def body(root: Path) -> None:
+        import hashlib
+
+        sessions = root / "sessions"
+        s169 = sessions / "20260101-000000_169_curved_torus"
+        (s169 / "03_tables").mkdir(parents=True)
+        (s169 / "03_tables" / "mesh.sun.bin").write_bytes(b"X169SUN1")
+        sha = hashlib.sha256(MESH.read_bytes()).hexdigest()
+        settings = {"quick": True, "max_group": 64, "sub": 6, "margin": 1, "scene_sizes": ["S10", "S40", "S160"],
+                    "scene": "one mesh, idea 166's grid"}
+        doc = {"idea": "169", "status": "done", "mesh_sha256": sha, "mesh_name": "curved_torus", "settings": settings,
+               "files": ["03_tables/mesh.sun.bin"]}
+        (s169 / "session.json").write_text(json.dumps(doc), encoding="utf-8")
+
+        def est() -> dict:
+            proc = subprocess.run([PY, "-I", str(RUNNER), "--idea", "175", "--mesh", str(MESH), "--estimate", "--sessions-dir",
+                                   str(sessions)], capture_output=True, text=True, timeout=60)
+            assert proc.returncode == 0, proc.stderr
+            return json.loads(proc.stdout)
+
+        with_sun = est()
+        fill = next(s["seconds"] for s in with_sun["stages"] if s["name"] == "fill")
+        assert fill <= 0.2 and s169.name in with_sun["note"], with_sun
+        doc["settings"] = dict(settings, sub=8)   # another fill: not a match
+        (s169 / "session.json").write_text(json.dumps(doc), encoding="utf-8")
+        other = est()
+        assert next(s["seconds"] for s in other["stages"] if s["name"] == "fill") > 10, other
+        print(f"  175 estimate: fill {fill} s with a 169 session, {other['total_seconds']} s total without")
+    with_temp(body)
 
 
 def test_progress_updates_between_stages() -> None:
@@ -871,6 +959,31 @@ def run_sandbox(base: Path, idea: str) -> Path:
     check_done_session(idea, out)
     assert not (out / "_tmp").exists(), f"{idea}: the session's temp folder was not removed"
     return out
+
+
+def test_sandbox_175_reuses_a_169_sun_table() -> None:
+    """Sandboxed quick sessions on the torus (GPU, sessions in a temp LOCALAPPDATA): 169, then 175, which finds the 169 session,
+    copies its sun table (a file, not a link) instead of filling, and records it; the table's bytes and sha256 are the 169's."""
+    def body(base: Path) -> None:
+        s169 = run_sandbox(base, "169")
+        before = folder_hashes(s169)
+        s175 = run_sandbox(base, "175")
+        session = read_json(s175 / "session.json") or {}
+        st = session["settings"]
+        assert st.get("sun_base_session") == s169.name and not st.get("sun_base_refused"), st
+        assert session["stage_seconds"]["fill"] < 1.0, session["stage_seconds"]
+        table, src = s175 / "03_tables/mesh.sun.bin", s169 / "03_tables/mesh.sun.bin"
+        assert table.read_bytes() == src.read_bytes() and not table.is_symlink()
+        digest = (s169 / "03_tables/mesh.sun.bin.sha256").read_text(encoding="ascii").strip()
+        assert sha256_path(table) == digest == st["sun_table_sha256"]
+        assert (s175 / "03_tables/mesh.sun.bin.sha256").read_text(encoding="ascii").strip() == digest
+        log = (s175 / "log.txt").read_text(encoding="utf-8")
+        assert "sun table copied from 169 session" in log and "FILL_DONE" not in log, log[-1500:]   # the fill tool never ran
+        assert "FILL_CHECK" in (s175 / "04_check/fill_check.txt").read_text(encoding="utf-8")
+        assert folder_hashes(s169) == before, "the 169 session changed under 175"
+        assert any(s169.name in x for x in session["summary"]), session["summary"]
+        print(f"  175 reused 169's table: stages {session['stage_seconds']}")
+    with_temp(body)
 
 
 def test_sandbox_adapters_match_the_originals() -> None:

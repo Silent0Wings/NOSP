@@ -1,0 +1,669 @@
+{
+ "about": "The app's real sessions of 2026-11-23 and 2026-11-24 (%LOCALAPPDATA%/NOSP/sessions/*/session.json, RTX 3080 laptop GPU), copied here so the estimate test does not read LOCALAPPDATA: wall_seconds = ended - started (whole seconds), stage_seconds as recorded. Cancelled runs left out. slow_run: a run well above the model, with the evidence (the cause is not known for sure); the test holds it to 2.2 times, not 30 %.",
+ "sessions": [
+  {
+   "session": "20261123-155145_09_curved_torus",
+   "idea": "09",
+   "status": "done",
+   "quick": true,
+   "triangles": 768,
+   "base_session": false,
+   "wall_seconds": 13.0,
+   "stage_seconds": {
+    "hier-datagen": 0.86,
+    "train": 8.0,
+    "eval": 0.65
+   }
+  },
+  {
+   "session": "20261123-155210_75_curved_torus",
+   "idea": "75",
+   "status": "done",
+   "quick": true,
+   "triangles": 768,
+   "base_session": false,
+   "wall_seconds": 5.0,
+   "stage_seconds": {
+    "dataset": 1.11,
+    "measure": 0.44,
+    "picks": 0.07
+   }
+  },
+  {
+   "session": "20261123-155225_75_curved_torus",
+   "idea": "75",
+   "status": "done",
+   "quick": true,
+   "triangles": 768,
+   "base_session": false,
+   "wall_seconds": 4.0,
+   "stage_seconds": {
+    "dataset": 1.08,
+    "measure": 0.43,
+    "picks": 0.07
+   }
+  },
+  {
+   "session": "20261123-155606_56_curved_torus",
+   "idea": "56",
+   "status": "done",
+   "quick": true,
+   "triangles": 768,
+   "base_session": false,
+   "wall_seconds": 5.0,
+   "stage_seconds": {
+    "dataset": 0.91,
+    "prepare": 0.01,
+    "train": 1.92,
+    "picks": 0.06
+   }
+  },
+  {
+   "session": "20261123-155618_75_curved_torus",
+   "idea": "75",
+   "status": "done",
+   "quick": true,
+   "triangles": 768,
+   "base_session": false,
+   "wall_seconds": 4.0,
+   "stage_seconds": {
+    "dataset": 1.09,
+    "measure": 0.43,
+    "picks": 0.07
+   }
+  },
+  {
+   "session": "20261123-162914_149_curved_torus",
+   "idea": "149",
+   "status": "done",
+   "quick": true,
+   "triangles": 768,
+   "base_session": false,
+   "wall_seconds": 11.0,
+   "stage_seconds": {
+    "rig-poses": 0.04,
+    "labels": 3.51,
+    "train": 3.33,
+    "export": 0.0,
+    "guard": 1.05
+   }
+  },
+  {
+   "session": "20261123-164330_160_curved_torus",
+   "idea": "160",
+   "status": "done",
+   "quick": true,
+   "triangles": 768,
+   "base_session": true,
+   "wall_seconds": 2.0,
+   "stage_seconds": {
+    "reuse": 0.01,
+    "onion": 0.04
+   }
+  },
+  {
+   "session": "20261123-164344_165_curved_torus",
+   "idea": "165",
+   "status": "done",
+   "quick": true,
+   "triangles": 768,
+   "base_session": true,
+   "wall_seconds": 3.0,
+   "stage_seconds": {
+    "reuse": 0.01,
+    "onion": 0.04
+   }
+  },
+  {
+   "session": "20261123-164351_62_curved_torus",
+   "idea": "62",
+   "status": "done",
+   "quick": true,
+   "triangles": 768,
+   "base_session": true,
+   "wall_seconds": 3.0,
+   "stage_seconds": {
+    "reuse": 0.01,
+    "rejitter": 0.69
+   }
+  },
+  {
+   "session": "20261123-164359_81_curved_torus",
+   "idea": "81",
+   "status": "done",
+   "quick": true,
+   "triangles": 768,
+   "base_session": true,
+   "wall_seconds": 3.0,
+   "stage_seconds": {
+    "reuse": 0.01,
+    "time": 0.28
+   }
+  },
+  {
+   "session": "20261123-164409_14_curved_torus",
+   "idea": "14",
+   "status": "done",
+   "quick": true,
+   "triangles": 768,
+   "base_session": false,
+   "wall_seconds": 4.0,
+   "stage_seconds": {
+    "poses": 0.21,
+    "select": 1.29,
+    "picks": 0.01
+   }
+  },
+  {
+   "session": "20261123-165108_14_curved_torus",
+   "idea": "14",
+   "status": "done",
+   "quick": true,
+   "triangles": 768,
+   "base_session": false,
+   "wall_seconds": 4.0,
+   "stage_seconds": {
+    "poses": 0.23,
+    "select": 1.35,
+    "picks": 0.01
+   }
+  },
+  {
+   "session": "20261123-165953_157_curved_torus",
+   "idea": "157",
+   "status": "done",
+   "quick": true,
+   "triangles": 768,
+   "base_session": false,
+   "wall_seconds": 8.0,
+   "stage_seconds": {
+    "dataset": 4.35,
+    "prepare": 0.05,
+    "train": 1.94
+   }
+  },
+  {
+   "session": "20261123-170007_146_curved_torus",
+   "idea": "146",
+   "status": "done",
+   "quick": true,
+   "triangles": 768,
+   "base_session": false,
+   "wall_seconds": 5.0,
+   "stage_seconds": {
+    "groups": 0.23,
+    "poses": 0.03,
+    "labels": 2.07,
+    "table": 0.46
+   }
+  },
+  {
+   "session": "20261123-170017_162_curved_torus",
+   "idea": "162",
+   "status": "done",
+   "quick": true,
+   "triangles": 768,
+   "base_session": true,
+   "wall_seconds": 3.0,
+   "stage_seconds": {
+    "reuse": 0.01
+   }
+  },
+  {
+   "session": "20261123-173652_168_curved_torus",
+   "idea": "168",
+   "status": "done",
+   "quick": true,
+   "triangles": 768,
+   "base_session": false,
+   "wall_seconds": 10.0,
+   "stage_seconds": {
+    "poses": 0.22,
+    "groups": 0.24,
+    "labels": 0.44,
+    "train": 4.08,
+    "table": 0.06,
+    "scene": 2.88
+   }
+  },
+  {
+   "session": "20261123-173713_168_curved_torus",
+   "idea": "168",
+   "status": "done",
+   "quick": true,
+   "triangles": 768,
+   "base_session": false,
+   "wall_seconds": 10.0,
+   "stage_seconds": {
+    "poses": 0.22,
+    "groups": 0.23,
+    "labels": 0.44,
+    "train": 3.69,
+    "table": 0.06,
+    "scene": 2.92
+   }
+  },
+  {
+   "session": "20261123-173735_174_curved_torus",
+   "idea": "174",
+   "status": "done",
+   "quick": true,
+   "triangles": 768,
+   "base_session": false,
+   "wall_seconds": 10.0,
+   "stage_seconds": {
+    "poses": 0.22,
+    "groups": 0.24,
+    "labels": 0.44,
+    "train": 3.66,
+    "table": 0.06,
+    "scene": 2.88
+   }
+  },
+  {
+   "session": "20261123-173750_169_curved_torus",
+   "idea": "169",
+   "status": "done",
+   "quick": true,
+   "triangles": 768,
+   "base_session": false,
+   "wall_seconds": 19.0,
+   "stage_seconds": {
+    "scene": 2.9,
+    "fill": 12.81,
+    "check": 1.04
+   }
+  },
+  {
+   "session": "20261123-173814_171_curved_torus",
+   "idea": "171",
+   "status": "done",
+   "quick": true,
+   "triangles": 768,
+   "base_session": true,
+   "wall_seconds": 5.0,
+   "stage_seconds": {
+    "reuse": 0.01,
+    "scene": 2.92
+   }
+  },
+  {
+   "session": "20261123-173824_175_curved_torus",
+   "idea": "175",
+   "status": "done",
+   "quick": true,
+   "triangles": 768,
+   "base_session": true,
+   "wall_seconds": 19.0,
+   "stage_seconds": {
+    "reuse": 0.01,
+    "scene": 2.97,
+    "fill": 12.79,
+    "check": 1.06,
+    "summary": 0.0
+   }
+  },
+  {
+   "session": "20261123-173848_164_curved_torus",
+   "idea": "164",
+   "status": "done",
+   "quick": true,
+   "triangles": 768,
+   "base_session": false,
+   "wall_seconds": 2.0,
+   "stage_seconds": {
+    "scene": 0.03
+   },
+   "lights": 128
+  },
+  {
+   "session": "20261123-210852_160_untitled",
+   "idea": "160",
+   "status": "done",
+   "quick": false,
+   "triangles": 20,
+   "base_session": false,
+   "wall_seconds": 9.0,
+   "stage_seconds": {
+    "rig-poses": 0.04,
+    "labels": 2.53,
+    "train": 3.08,
+    "export": 0.02,
+    "guard": 1.06,
+    "onion": 0.19
+   }
+  },
+  {
+   "session": "20261123-211159_165_1",
+   "idea": "165",
+   "status": "done",
+   "quick": false,
+   "triangles": 672768,
+   "base_session": false,
+   "wall_seconds": 20.0,
+   "stage_seconds": {
+    "rig-poses": 0.92,
+    "labels": 7.03,
+    "train": 6.46,
+    "export": 0.02,
+    "guard": 2.9,
+    "onion": 0.2
+   }
+  },
+  {
+   "session": "20261123-211639_165_2",
+   "idea": "165",
+   "status": "done",
+   "quick": false,
+   "triangles": 5382144,
+   "base_session": false,
+   "wall_seconds": 264.0,
+   "stage_seconds": {
+    "rig-poses": 7.31,
+    "labels": 43.19,
+    "train": 132.23,
+    "export": 0.08,
+    "guard": 72.41,
+    "onion": 0.8
+   }
+  },
+  {
+   "session": "20261123-212424_175_dragon_res4",
+   "idea": "175",
+   "status": "done",
+   "quick": false,
+   "triangles": 11102,
+   "base_session": false,
+   "wall_seconds": 62.0,
+   "stage_seconds": {
+    "rig-poses": 0.06,
+    "labels": 2.92,
+    "train": 4.2,
+    "export": 0.02,
+    "guard": 1.06,
+    "scene": 3.63,
+    "fill": 45.22,
+    "check": 1.27,
+    "summary": 0.0
+   },
+   "slow_run": "sun-table fill 45.2 s, about 1.8 times the fill of the 2026-11-24 runs at this size (the bunny 16.8 s at 4968 triangles, dragon_res1 1040.8 s at 871414): a slow run of the evening of 2026-11-23 (that evening's 149 stages were slower too: train 4.2 s on 11102 triangles against 2.5 s on the bunny and 5.9 s on dragon_res1)"
+  },
+  {
+   "session": "20261123-213436_169_1",
+   "idea": "169",
+   "status": "done",
+   "quick": false,
+   "triangles": 672768,
+   "base_session": false,
+   "wall_seconds": 1709.0,
+   "stage_seconds": {
+    "scene": 20.86,
+    "fill": 1672.91,
+    "check": 6.55
+   },
+   "slow_run": "sun-table fill 1672.9 s on 672768 triangles, 1.6 times dragon_res1's 1040.8 s on 871414 triangles (2026-11-24), 2.1 times the model: a slow run of the evening of 2026-11-23, like the dragon_res4 run 10 min before it"
+  },
+  {
+   "session": "20261123-233211_125_Dragons",
+   "idea": "125",
+   "status": "failed",
+   "quick": false,
+   "triangles": 3330,
+   "base_session": false,
+   "wall_seconds": 29.0,
+   "stage_seconds": {
+    "poses": 0.29,
+    "groups": 0.42,
+    "labels": 4.96,
+    "train": 21.04
+   },
+   "error": "StageFailed: no usable network after 3 retries (train seeds [1337, 1338, 1339, 1340]); last: validation"
+  },
+  {
+   "session": "20261123-233403_125_1",
+   "idea": "125",
+   "status": "done",
+   "quick": false,
+   "triangles": 672768,
+   "base_session": false,
+   "wall_seconds": 56.0,
+   "stage_seconds": {
+    "poses": 1.25,
+    "groups": 2.89,
+    "labels": 24.18,
+    "train": 18.5,
+    "tree": 0.09,
+    "paths": 0.08,
+    "weights": 4.94
+   }
+  },
+  {
+   "session": "20261124-013105_145_bunny",
+   "idea": "145",
+   "status": "failed",
+   "quick": false,
+   "triangles": 4968,
+   "base_session": false,
+   "wall_seconds": 3.0,
+   "stage_seconds": {
+    "poses": 0.24,
+    "groups": 0.25
+   },
+   "error": "StageFailed: This mesh hides nothing from any view (0 removable cells), so 145 has nothing to learn. Pi"
+  },
+  {
+   "session": "20261124-013134_168_bunny",
+   "idea": "168",
+   "status": "failed",
+   "quick": false,
+   "triangles": 4968,
+   "base_session": false,
+   "wall_seconds": 3.0,
+   "stage_seconds": {
+    "poses": 0.24,
+    "groups": 0.24
+   },
+   "error": "StageFailed: This mesh hides nothing from any view (0 removable cells), so 168 has nothing to learn. Pi"
+  },
+  {
+   "session": "20261124-013139_174_bunny",
+   "idea": "174",
+   "status": "failed",
+   "quick": false,
+   "triangles": 4968,
+   "base_session": false,
+   "wall_seconds": 3.0,
+   "stage_seconds": {
+    "poses": 0.23,
+    "groups": 0.25
+   },
+   "error": "StageFailed: This mesh hides nothing from any view (0 removable cells), so 174 has nothing to learn. Pi"
+  },
+  {
+   "session": "20261124-013143_149_bunny",
+   "idea": "149",
+   "status": "done",
+   "quick": false,
+   "triangles": 4968,
+   "base_session": false,
+   "wall_seconds": 8.0,
+   "stage_seconds": {
+    "rig-poses": 0.03,
+    "labels": 2.51,
+    "train": 2.53,
+    "export": 0.01,
+    "guard": 0.85
+   }
+  },
+  {
+   "session": "20261124-013153_171_bunny",
+   "idea": "171",
+   "status": "done",
+   "quick": false,
+   "triangles": 4968,
+   "base_session": true,
+   "wall_seconds": 5.0,
+   "stage_seconds": {
+    "reuse": 0.04,
+    "scene": 2.53
+   }
+  },
+  {
+   "session": "20261124-013200_169_bunny",
+   "idea": "169",
+   "status": "done",
+   "quick": false,
+   "triangles": 4968,
+   "base_session": false,
+   "wall_seconds": 24.0,
+   "stage_seconds": {
+    "scene": 2.51,
+    "fill": 16.82,
+    "check": 1.88
+   }
+  },
+  {
+   "session": "20261124-013225_175_bunny",
+   "idea": "175",
+   "status": "done",
+   "quick": false,
+   "triangles": 4968,
+   "base_session": true,
+   "wall_seconds": 24.0,
+   "stage_seconds": {
+    "reuse": 0.04,
+    "scene": 2.55,
+    "fill": 17.63,
+    "check": 1.86,
+    "summary": 0.0
+   }
+  },
+  {
+   "session": "20261124-013251_164_bunny",
+   "idea": "164",
+   "status": "done",
+   "quick": false,
+   "triangles": 4968,
+   "base_session": false,
+   "wall_seconds": 3.0,
+   "stage_seconds": {
+    "scene": 0.05
+   },
+   "lights": 128
+  },
+  {
+   "session": "20261124-013638_145_dragon_res1",
+   "idea": "145",
+   "status": "done",
+   "quick": false,
+   "triangles": 871414,
+   "base_session": false,
+   "wall_seconds": 50.0,
+   "stage_seconds": {
+    "poses": 0.84,
+    "groups": 2.68,
+    "labels": 21.11,
+    "train": 19.06,
+    "table": 3.28
+   }
+  },
+  {
+   "session": "20261124-013741_168_dragon_res1",
+   "idea": "168",
+   "status": "done",
+   "quick": false,
+   "triangles": 871414,
+   "base_session": true,
+   "wall_seconds": 6.0,
+   "stage_seconds": {
+    "reuse": 0.13,
+    "scene": 2.79
+   }
+  },
+  {
+   "session": "20261124-013813_174_dragon_res1",
+   "idea": "174",
+   "status": "done",
+   "quick": false,
+   "triangles": 871414,
+   "base_session": true,
+   "wall_seconds": 6.0,
+   "stage_seconds": {
+    "reuse": 0.11,
+    "scene": 2.79
+   }
+  },
+  {
+   "session": "20261124-013846_149_dragon_res1",
+   "idea": "149",
+   "status": "done",
+   "quick": false,
+   "triangles": 871414,
+   "base_session": false,
+   "wall_seconds": 18.0,
+   "stage_seconds": {
+    "rig-poses": 0.87,
+    "labels": 6.25,
+    "train": 5.89,
+    "export": 0.02,
+    "guard": 2.29
+   }
+  },
+  {
+   "session": "20261124-013918_171_dragon_res1",
+   "idea": "171",
+   "status": "done",
+   "quick": false,
+   "triangles": 871414,
+   "base_session": true,
+   "wall_seconds": 6.0,
+   "stage_seconds": {
+    "reuse": 0.06,
+    "scene": 2.96
+   }
+  },
+  {
+   "session": "20261124-013951_164_dragon_res1",
+   "idea": "164",
+   "status": "done",
+   "quick": false,
+   "triangles": 871414,
+   "base_session": false,
+   "wall_seconds": 3.0,
+   "stage_seconds": {
+    "scene": 0.61
+   },
+   "lights": 128
+  },
+  {
+   "session": "20261124-014031_169_dragon_res1",
+   "idea": "169",
+   "status": "done",
+   "quick": false,
+   "triangles": 871414,
+   "base_session": false,
+   "wall_seconds": 1052.0,
+   "stage_seconds": {
+    "scene": 3.29,
+    "fill": 1040.81,
+    "check": 5.15
+   }
+  },
+  {
+   "session": "20261124-015839_175_dragon_res1",
+   "idea": "175",
+   "status": "done",
+   "quick": false,
+   "triangles": 871414,
+   "base_session": true,
+   "wall_seconds": 1045.0,
+   "stage_seconds": {
+    "reuse": 0.04,
+    "scene": 2.95,
+    "fill": 1033.22,
+    "check": 5.97,
+    "summary": 0.0
+   }
+  }
+ ]
+}

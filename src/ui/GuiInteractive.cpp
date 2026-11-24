@@ -74,6 +74,7 @@ constexpr IdeaOption kIdeas[] = {
 };
 
 /// The finished idea a follow-up reuses (160 and 165 the 149 network, 62 the 56 classifier, 81 the 75 pick); empty for the rest.
+/// 175 has a second base, its sun table (SecondBaseIdeaOf); this one is the base --base-session names.
 const char* BaseIdeaOf(const std::string& idea) {
     if (idea == "160" || idea == "165") return "149";
     if (idea == "62") return "56";
@@ -82,6 +83,24 @@ const char* BaseIdeaOf(const std::string& idea) {
     if (idea == "147" || idea == "125" || idea == "168" || idea == "174") return "145";
     if (idea == "171" || idea == "175") return "149";
     return "";
+}
+
+/// The second finished idea a follow-up reuses: 175 copies a 169 session's sun table (the newest on this mesh with the same fill
+/// settings; the runner picks it, there is no choice to make here); empty for the rest.
+const char* SecondBaseIdeaOf(const std::string& idea) {
+    return idea == "175" ? "169" : "";
+}
+
+/// True when a done session of `idea` on the picked mesh is in the candidates (RefreshBaseCandidates).
+bool HasCandidate(const std::vector<std::pair<std::string, std::string>>& cands, const std::string& idea) {
+    return std::any_of(cands.begin(), cands.end(), [&](const auto& c) { return c.first == idea; });
+}
+
+/// The picker's sentence for an idea: 175's names the 169 sun table it will copy when a 169 session of this mesh exists.
+std::string IdeaLineOf(const IdeaOption& idea, const std::vector<std::pair<std::string, std::string>>& cands) {
+    if (std::string(idea.id) == "175" && HasCandidate(cands, "169"))
+        return "Sun shadows (169) and the visibility cache (171). Reuses a 149 session and a 169 sun table, else trains/fills them.";
+    return idea.line;
 }
 
 /// The feature that shows an idea: the confirmations 59 and 61 run in 09's and 47's feature.
@@ -632,7 +651,7 @@ void GuiApp::FramePickIdea() {
         if (idea.enabled && on && inter_.ideaSel != i) picked = i;
         if (idea.enabled) DrawText(estTexts[static_cast<std::size_t>(i)].c_str(), estX, ty, fs, ORANGE);
         // one line per row: a description longer than the window is cut here and shown whole in the detail below
-        DrawText(Fit(idea.line, descW, fs).c_str(), descX, ty, fs, idea.enabled ? RAYWHITE : GRAY);
+        DrawText(Fit(IdeaLineOf(idea, inter_.baseCands), descW, fs).c_str(), descX, ty, fs, idea.enabled ? RAYWHITE : GRAY);
     }
     GuiSetStyle(DEFAULT, TEXT_SIZE, px(18));
 
@@ -640,7 +659,7 @@ void GuiApp::FramePickIdea() {
     if (shown >= 0) {
         const IdeaOption& idea = kIdeas[shown];
         int dy = detailTop;
-        std::vector<std::string> lines = WrapText(std::string(idea.title) + ": " + idea.line, right - left, dsize);
+        std::vector<std::string> lines = WrapText(std::string(idea.title) + ": " + IdeaLineOf(idea, inter_.baseCands), right - left, dsize);
         if (lines.size() > 2) {
             lines.resize(2);
             lines[1] = Fit(lines[1] + " ...", right - left, dsize);
@@ -695,6 +714,15 @@ void GuiApp::FramePickIdea() {
         GuiSetStyle(DEFAULT, TEXT_SIZE, px(15));
         cycleBase = GuiButton(Slot(baseX, by, baseW, px(44)), Fit(label, baseW - px(12), px(15)).c_str());
         GuiSetStyle(DEFAULT, TEXT_SIZE, px(18));
+        const std::string second = SecondBaseIdeaOf(chosenIdea);
+        if (!second.empty()) {
+            // the second base (175's sun table): shown, not chosen; the runner copies the newest matching one, else fills it
+            const int sx = baseX + baseW + px(20), sw = std::max(px(120), right - sx);
+            const std::string text = HasCandidate(inter_.baseCands, second)
+                                         ? "Idea " + second + " sun table: newest on this mesh, copied"
+                                         : "Idea " + second + " sun table: none, filled here";
+            DrawText(Fit(text, sw, px(15)).c_str(), sx, by + px(14), px(15), LIGHTGRAY);
+        }
         if (chosenIdea == "165") {
             const int kx = baseX + baseW + px(20), zx = kx + px(150), cy = by + px(18), b = px(26);
             DrawText("Stored answers K", kx, by, px(14), LIGHTGRAY);
