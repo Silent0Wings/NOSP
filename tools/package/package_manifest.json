@@ -1,0 +1,140 @@
+{
+  "comment": [
+    "What the NOSP installer ships, as repo-relative globs (Python glob, ** = any depth), grouped by purpose.",
+    "tools/package/collect_files.py copies every match into the stage with the same relative path (the app and",
+    "the Python runner use hard-coded repo-relative paths), and fails if any entry matches nothing.",
+    "Replay data: the files each runnable winner's loader opens (src/features), on all nine tier meshes and the",
+    "three scenes. The env-gated same-answers checks' large inputs (168 table_checks, 146 08_draw, 149 06_guard) are",
+    "not shipped: those checks are developer diagnostics (NOSP_CHECK_146, NOSP_MESH145_SELFCHECK, ...)."
+  ],
+  "product": { "name": "NOSP", "manufacturer": "NOSP", "version": "0.1.0" },
+  "exclude": ["**/__pycache__/**", "**/*.pyc", "**/*.pdb", "**/*.ilk", "**/.venv/**", ".ignore/**", "**/*.log"],
+  "vc_runtime": {
+    "comment": "app-local VC++ 2015-2022 x64 runtime (/MD), copied from the local Visual Studio redist into every folder with an exe",
+    "redist_glob": "C:/Program Files/Microsoft Visual Studio/2022/*/VC/Redist/MSVC/*/x64/Microsoft.VC143.CRT",
+    "files": ["msvcp140.dll", "msvcp140_1.dll", "msvcp140_2.dll", "msvcp140_atomic_wait.dll", "msvcp140_codecvt_ids.dll",
+              "vcruntime140.dll", "vcruntime140_1.dll", "concrt140.dll"],
+    "into": ["build/bin", "build-variants/x75/bin", "build-variants/x79/bin", "build-variants/x80/bin", "build-variants/x100/bin",
+             "build-variants/x109/bin", "build-variants/x146/bin", "build-variants/x149/bin", "build-variants/x162/bin",
+             "build-variants/x169/bin"]
+  },
+  "groups": {
+    "app": [
+      "build/bin/nosp_app.exe",
+      "build/bin/onnxruntime.dll",
+      "README.md",
+      "DEPENDENCIES.md"
+    ],
+    "assets": [
+      "assets/**/*.*",
+      "external/3d/*.*"
+    ],
+    "session_tools": [
+      "build/bin/nosp_datagen.exe",
+      "build/bin/nosp_hier_datagen.exe",
+      "build/bin/nosp_structsel.exe",
+      "build/bin/nosp_recursive_eval.exe",
+      "build/bin/hgl_label_below_root.exe",
+      "build/bin/nosp_session_rjr.exe",
+      "build-variants/x75/bin/*.*",
+      "build-variants/x79/bin/*.*",
+      "build-variants/x80/bin/*.*",
+      "build-variants/x100/bin/*.*",
+      "build-variants/x109/bin/*.*",
+      "build-variants/x146/bin/*.*",
+      "build-variants/x149/bin/*.*",
+      "build-variants/x162/bin/*.*",
+      "build-variants/x169/bin/*.*"
+    ],
+    "python_scripts": [
+      "tools/sessions_sandbox/**/*.py",
+      "tools/training/*.py",
+      "tools/training/configs/**/*.*",
+      "tools/training/nosp_train/**/*.py",
+      "tools/install/install_training_deps.bat",
+      "tools/install/install_training_deps.ps1",
+      "tools/install/requirements-training.lock",
+      "playground/_shared/**/*.*",
+      "playground/*/scripts/**/*.*",
+      "playground/*/configs/**/*.*",
+      "winning_ideas/*/scripts/**/*.*",
+      "winning_ideas/*/configs/**/*.*",
+      "winning_ideas/*/MANIFEST.sha256"
+    ],
+    "replay_scenes": [
+      "playground/_output/166_real_scene_harness/scene_build/*.*",
+      "playground/_output/95_occlusion_mesh_size_tiers/full/04_merge/T*.obj",
+      "playground/_output/95_occlusion_mesh_size_tiers/full/05_costs/T*/poses.csv"
+    ],
+    "replay_09_59_47_61": [
+      "winning_ideas/_output/09_recursive_node_wise_predictor/full/02_hier-datagen/trees.hier",
+      "winning_ideas/_output/09_recursive_node_wise_predictor/full/04_train/seed1337/model.onnx",
+      "winning_ideas/_output/09_recursive_node_wise_predictor/full/05_eval/rows.json",
+      "winning_ideas/_output/59_recursive_node_wise_confirm/full/04_train/seed1337/model.onnx",
+      "winning_ideas/_output/47_hybrid_global_local_split/full/06_train_below_root/seed1337/model.onnx",
+      "winning_ideas/_output/47_hybrid_global_local_split/full/08_score_arms/seed1337_H1_views.csv",
+      "winning_ideas/_output/61_hybrid_root_confirm/full/06_train_below_root/seed1337/model.onnx"
+    ],
+    "replay_56_62": [
+      "playground/_cache/datasets/bunny_v1080_r64_seed1337_shells0.4-0.6-1-2-4-8.nospds*",
+      "winning_ideas/_output/56_classifier_vs_sah/full/state.json",
+      "winning_ideas/_output/56_classifier_vs_sah/full/02_prepare/norm_stats_cap_holdout.json",
+      "winning_ideas/_output/56_classifier_vs_sah/full/03_train/cap_holdout/seed*/model.onnx",
+      "winning_ideas/_output/56_classifier_vs_sah/full/04_picks/picks.json"
+    ],
+    "replay_75_81": [
+      "winning_ideas/_output/75_root_split_bvh_index/full/02_measure/bunny/x75_costs.bin",
+      "winning_ideas/_output/75_root_split_bvh_index/full/02_measure/bunny/x75_plain.csv",
+      "playground/_output/72_baseline_panel/full/02_measure/bunny/poses.csv",
+      "playground/_output/72_baseline_panel/full/02_measure/bunny/costs.npz",
+      "playground/_output/80_root_bvh_retime/full/02_picks/bunny/picks.npz"
+    ],
+    "replay_157": [
+      "winning_ideas/_output/157_grid_classifier_offset_bins/full/08_export_onnx/offset_bins.x157w",
+      "winning_ideas/_output/157_grid_classifier_offset_bins/full/10_latency/scene.f64",
+      "winning_ideas/_output/157_grid_classifier_offset_bins/full/10_latency/test_views.f32"
+    ],
+    "replay_14": [
+      "winning_ideas/_output/14_per_view_structure_selection/full/01_poses/poses.csv",
+      "winning_ideas/_output/14_per_view_structure_selection/full/02_select/structures.nospstruct"
+    ],
+    "replay_149_160_165_171": [
+      "winning_ideas/_output/149_gpu_resident_visibility/full/05_export/T*/seed1337_all.x149net",
+      "playground/_output/149_gpu_resident_visibility/full/03_labels/T*/held_rows.txt",
+      "playground/_output/149_gpu_resident_visibility/full/05_export/T*/seed1337_all.x149net"
+    ],
+    "replay_145_147_168_174": [
+      "playground/_output/132_bucket_answer_table/full/08_measure/idea100__T100k_1__seed1337/host_tool/timed/view_rows.txt",
+      "playground/_output/145_table_vs_live_occlusion/full/03_masks/T*/table_seed1337.bin",
+      "playground/_output/168_scene_stored_tables/full/01_source/meshes_seed1337.txt",
+      "playground/_output/168_scene_stored_tables/full/01_source/tables/T*_seed1337.tbl"
+    ],
+    "replay_125": [
+      "playground/_output/125_occlusion_live_cache_rebuilt/full/05_tree/T*/tree.csv",
+      "playground/_output/125_occlusion_live_cache_rebuilt/full/05_tree/T*/removable.bin",
+      "playground/_output/125_occlusion_live_cache_rebuilt/full/05_tree/T*/constant_mask.bin",
+      "playground/_output/125_occlusion_live_cache_rebuilt/full/06_weights/T100k_1/seed1337/weights_i8.bin",
+      "playground/_output/125_occlusion_live_cache_rebuilt/full/06_weights/T100k_2/seed1337/weights_i8.bin",
+      "playground/_output/125_occlusion_live_cache_rebuilt/full/06_weights/T100k_3/seed1337/weights_f16.bin",
+      "playground/_output/125_occlusion_live_cache_rebuilt/full/06_weights/T250k_1/seed1337/weights_i8.bin",
+      "playground/_output/125_occlusion_live_cache_rebuilt/full/06_weights/T250k_2/seed1337/weights_i8.bin",
+      "playground/_output/125_occlusion_live_cache_rebuilt/full/06_weights/T250k_3/seed1337/weights_i8.bin",
+      "playground/_output/125_occlusion_live_cache_rebuilt/full/06_weights/T500k_1/seed1337/weights_i8.bin",
+      "playground/_output/125_occlusion_live_cache_rebuilt/full/06_weights/T500k_2/seed1337/weights_i8.bin",
+      "playground/_output/125_occlusion_live_cache_rebuilt/full/06_weights/T500k_3/seed1337/weights_f16.bin",
+      "playground/_output/125_occlusion_live_cache_rebuilt/full/07_paths/speed_0/T*/camera_paths.csv"
+    ],
+    "replay_146_162": [
+      "playground/_output/109_shadow_caster_culling/full/03_tree/T*/groups_group_of.bin",
+      "playground/_output/109_shadow_caster_culling/full/04_poses/T*/heldout_lights.csv",
+      "playground/_output/146_shadow_caster_table_frustum/full/07_table/T*/table_seed4242.bin"
+    ],
+    "replay_169_175": [
+      "playground/_output/169_scene_shadow_tables/tables/T*.sun.bin"
+    ],
+    "replay_164": [
+      "playground/_output/106_tiled_light_lists/full/02_scene/T100k_1/*.csv",
+      "playground/_output/164_tiled_lights_wide_pose_table/full/04_time/T100k_1/seed1337/run_lights.csv"
+    ]
+  }
+}
