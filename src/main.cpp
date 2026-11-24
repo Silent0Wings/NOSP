@@ -685,6 +685,10 @@ int main(int argc, char** argv) {
     int guiSmokeZone = 0;              // --gui-smoke-zone DEG (idea 165)
     double guiSmokeShotEvery = 0.0;    // --gui-smoke-shot-every S
     double guiSmokeCancelAfter = 0.0;  // --gui-smoke-cancel-after S
+    double guiSmokeMainMenuAfter = 0.0; // --gui-smoke-main-menu-after S: Main menu pressed S s in
+    std::string guiSmokeConfirm = "yes"; // --gui-smoke-confirm yes|no|keep: the confirm's answer
+    int guiSmokeCycles = 0;            // --gui-smoke-cycles N: open winner -> Main menu, N rounds (leak check)
+    std::string guiSmokeCycleIds;      // --gui-smoke-cycle-ids A,B,C
     for (int i = 1; i + 1 < argc; ++i) {
         if (std::strcmp(argv[i], "--smoke") == 0) smokeFrames = std::atoi(argv[i + 1]);
         if (std::strcmp(argv[i], "--scenario") == 0) sceneId = argv[i + 1];
@@ -707,6 +711,10 @@ int main(int argc, char** argv) {
         if (std::strcmp(argv[i], "--gui-smoke-zone") == 0) guiSmokeZone = std::atoi(argv[i + 1]);
         if (std::strcmp(argv[i], "--gui-smoke-shot-every") == 0) guiSmokeShotEvery = std::atof(argv[i + 1]);
         if (std::strcmp(argv[i], "--gui-smoke-cancel-after") == 0) guiSmokeCancelAfter = std::atof(argv[i + 1]);
+        if (std::strcmp(argv[i], "--gui-smoke-main-menu-after") == 0) guiSmokeMainMenuAfter = std::atof(argv[i + 1]);
+        if (std::strcmp(argv[i], "--gui-smoke-confirm") == 0) guiSmokeConfirm = argv[i + 1];
+        if (std::strcmp(argv[i], "--gui-smoke-cycles") == 0) guiSmokeCycles = std::atoi(argv[i + 1]);
+        if (std::strcmp(argv[i], "--gui-smoke-cycle-ids") == 0) guiSmokeCycleIds = argv[i + 1];
     }
 
     constexpr int screenWidth = 1280;
@@ -749,7 +757,8 @@ int main(int argc, char** argv) {
     // No options: the GUI (plan_app_runnable_winners.md, "Added"). The options above keep their own modes.
     const bool guiFlag = std::any_of(argv + 1, argv + argc, [](const char* a) { return std::strcmp(a, "--gui") == 0; });
     const bool guiSmokeKeyD = std::any_of(argv + 1, argv + argc, [](const char* a) { return std::strcmp(a, "--gui-smoke-key-d") == 0; });
-    if (argc == 1 || guiFlag || guiSmokeFrames > 0 || !guiSmokeDiagram.empty() || !guiSmokeTab.empty() || !guiSmokeScreen.empty() || !guiSmokeMesh.empty()) {
+    if (argc == 1 || guiFlag || guiSmokeFrames > 0 || !guiSmokeDiagram.empty() || !guiSmokeTab.empty() || !guiSmokeScreen.empty() || !guiSmokeMesh.empty() ||
+        guiSmokeCycles > 0) {
         SetExitKey(KEY_NULL); // Esc is the GUI's way back, not the window's quit key
         int rc = 0;
         {
@@ -769,6 +778,10 @@ int main(int argc, char** argv) {
             options.smokeZone = guiSmokeZone;
             options.smokeShotEvery = guiSmokeShotEvery;
             options.smokeCancelAfter = guiSmokeCancelAfter;
+            options.smokeMainMenuAfter = guiSmokeMainMenuAfter;
+            options.smokeConfirm = guiSmokeConfirm;
+            options.smokeCycles = guiSmokeCycles;
+            options.smokeCycleIds = guiSmokeCycleIds;
             options.smokeKeyD = guiSmokeKeyD;
             options.smokeShortcuts = std::any_of(argv + 1, argv + argc, [](const char* a) { return std::strcmp(a, "--gui-smoke-shortcuts") == 0; });
             options.smokeSpin = std::any_of(argv + 1, argv + argc, [](const char* a) { return std::strcmp(a, "--gui-smoke-spin") == 0; });
@@ -779,7 +792,8 @@ int main(int argc, char** argv) {
         }
         rdocHook.Shutdown();
         CloseWindow();
-        if (rc == 0 && (guiSmokeFrames > 0 || !guiSmokeDiagram.empty() || !guiSmokeTab.empty() || !guiSmokeMesh.empty())) std::printf("SMOKE OK\n");
+        if (rc == 0 && (guiSmokeFrames > 0 || !guiSmokeDiagram.empty() || !guiSmokeTab.empty() || !guiSmokeMesh.empty() || guiSmokeCycles > 0))
+            std::printf("SMOKE OK\n");
         return rc;
     }
 

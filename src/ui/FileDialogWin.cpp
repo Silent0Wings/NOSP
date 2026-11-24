@@ -10,8 +10,11 @@
 #endif
 #include <windows.h>
 #include <commdlg.h>
+#include <dxgi1_4.h>
+#include <psapi.h>
 #endif
 
+#include <algorithm>
 #include <vector>
 
 namespace nosp::ui {
@@ -125,6 +128,8 @@ bool ChildProcess::Running() {
 
 long ChildProcess::ExitCode() const noexcept { return static_cast<long>(impl_->exitCode); }
 
+unsigned long ChildProcess::Pid() const noexcept { return static_cast<unsigned long>(impl_->pid); }
+
 bool ChildProcess::RequestStop() {
     if (!Running()) return false;
     // A console control event reaches only processes on the caller's console: the child has a hidden console of its own,
@@ -160,12 +165,20 @@ bool ChildProcess::StartConsole(const std::string& exe, const std::string& argum
     cmdBuf.push_back(L'\0');
     PROCESS_INFORMATION pi{};
     const std::wstring dir = Widen(workDir);
-    const BOOL ok = CreateProcessW(nullptr, cmdBuf.data(), nullptr, nullptr, FALSE, CREATE_NEW_CONSOLE, nullptr,
+    // Suspended first, then into a job WITHOUT kill-on-close: the console outlives the app, yet Kill() (Main menu > Stop the
+    // install) can end the whole tree (cmd, PowerShell, pip), not only cmd.
+    const BOOL ok = CreateProcessW(nullptr, cmdBuf.data(), nullptr, nullptr, FALSE, CREATE_NEW_CONSOLE | CREATE_SUSPENDED, nullptr,
                                    dir.empty() ? nullptr : dir.c_str(), &si, &pi);
     if (!ok) {
         error = "cannot start " + exe + " (error " + std::to_string(GetLastError()) + ")";
         return false;
     }
+    impl_->job = CreateJobObjectW(nullptr, nullptr);
+    if (impl_->job != nullptr && !AssignProcessToJobObject(impl_->job, pi.hProcess)) {
+        CloseHandle(impl_->job);
+        impl_->job = nullptr; // Kill() then ends cmd only
+    }
+    ResumeThread(pi.hThread);
     CloseHandle(pi.hThread);
     impl_->process = pi.hProcess;
     impl_->pid = pi.dwProcessId;
@@ -260,6 +273,41 @@ bool QueryNvidiaDriver(std::string& version, std::string& gpu, std::string& erro
     return !version.empty();
 }
 
+bool QueryProcessMemory(double& privateMb, double& gpuLocalMb) {
+    privateMb = -1.0;
+    gpuLocalMb = -1.0;
+    PROCESS_MEMORY_COUNTERS_EX pmc{};
+    pmc.cb = sizeof(pmc);
+    if (K32GetProcessMemoryInfo(GetCurrentProcess(), reinterpret_cast<PROCESS_MEMORY_COUNTERS*>(&pmc), sizeof(pmc))) {
+        privateMb = static_cast<double>(pmc.PrivateUsage) / (1024.0 * 1024.0);
+    }
+    // This process's video memory (all APIs, GL included): DXGI 1.4 QueryVideoMemoryInfo, local segment, the largest over the
+    // adapters (the GPU the window draws on). dxgi.dll is loaded here: the app does not link it.
+    static HMODULE dxgi = LoadLibraryW(L"dxgi.dll");
+    using CreateFactoryFn = HRESULT(WINAPI*)(REFIID, void**);
+    const auto create = dxgi != nullptr ? reinterpret_cast<CreateFactoryFn>(reinterpret_cast<void*>(GetProcAddress(dxgi, "CreateDXGIFactory1")))
+                                        : nullptr;
+    if (create == nullptr) return privateMb >= 0.0;
+    IDXGIFactory1* factory = nullptr;
+    if (FAILED(create(__uuidof(IDXGIFactory1), reinterpret_cast<void**>(&factory))) || factory == nullptr) return privateMb >= 0.0;
+    double best = -1.0;
+    IDXGIAdapter1* adapter = nullptr;
+    for (UINT i = 0; factory->EnumAdapters1(i, &adapter) != DXGI_ERROR_NOT_FOUND; ++i) {
+        IDXGIAdapter3* a3 = nullptr;
+        if (SUCCEEDED(adapter->QueryInterface(__uuidof(IDXGIAdapter3), reinterpret_cast<void**>(&a3))) && a3 != nullptr) {
+            DXGI_QUERY_VIDEO_MEMORY_INFO info{};
+            if (SUCCEEDED(a3->QueryVideoMemoryInfo(0, DXGI_MEMORY_SEGMENT_GROUP_LOCAL, &info))) {
+                best = std::max(best, static_cast<double>(info.CurrentUsage) / (1024.0 * 1024.0));
+            }
+            a3->Release();
+        }
+        adapter->Release();
+    }
+    factory->Release();
+    gpuLocalMb = best;
+    return privateMb >= 0.0;
+}
+
 bool RelaunchSelf(std::string& error) {
     std::wstring exe(32768, L'\0');
     const DWORD n = GetModuleFileNameW(nullptr, exe.data(), static_cast<DWORD>(exe.size()));
@@ -296,6 +344,7 @@ bool ChildProcess::Start(const std::string&, const std::string&, const std::stri
 bool ChildProcess::Running() { return false; }
 bool ChildProcess::RequestStop() { return false; }
 long ChildProcess::ExitCode() const noexcept { return 0; }
+unsigned long ChildProcess::Pid() const noexcept { return 0; }
 void ChildProcess::Kill() {}
 bool ChildProcess::StartConsole(const std::string&, const std::string&, const std::string&, std::string& error) {
     error = "the installer is started on Windows only";
@@ -309,6 +358,11 @@ bool QueryNvidiaDriver(std::string& version, std::string& gpu, std::string& erro
 }
 bool RelaunchSelf(std::string& error) {
     error = "restart NOSP by hand";
+    return false;
+}
+bool QueryProcessMemory(double& privateMb, double& gpuLocalMb) {
+    privateMb = -1.0;
+    gpuLocalMb = -1.0;
     return false;
 }
 

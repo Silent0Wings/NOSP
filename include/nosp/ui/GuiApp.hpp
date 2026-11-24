@@ -49,6 +49,10 @@ struct GuiOptions {
     double smokeShotEvery = 0.0;        ///< --gui-smoke-shot-every S: during training, a screenshot <shot>_<n>.png every S seconds
     double smokeCancelAfter = 0.0;      ///< --gui-smoke-cancel-after S: presses Cancel S seconds after training started
     bool startDebugView = false;        ///< --debug-view: the running screen starts with the debug view on (G still toggles)
+    double smokeMainMenuAfter = 0.0;    ///< --gui-smoke-main-menu-after S: presses Main menu S s after the smoke screen or training began
+    std::string smokeConfirm = "yes";   ///< --gui-smoke-confirm yes|no|keep: the answer to the confirm (keep: the install keeps running)
+    int smokeCycles = 0;                ///< --gui-smoke-cycles N: N rounds of open winner -> Main menu (leak check), then exits 0
+    std::string smokeCycleIds;          ///< --gui-smoke-cycle-ids A,B,C: the winners those rounds open, in turn (default 149,169,164)
 };
 
 /// The bunny/dragon viewer, run from the menu in the same window. Returns when Esc is pressed: its exit code.
@@ -68,6 +72,11 @@ struct Shortcut {
 
 /// H opens and closes the shortcut panel on every GUI screen (its state is kept across screens for the session).
 inline constexpr int kShortcutsKey = KEY_H;
+
+/// Backspace (and the "Main menu" button at the top right) on every screen but the menu: back to the main menu, stopping
+/// all work (a training run, the estimates, the running winner; a running install after a confirm). Not a camera key.
+inline constexpr int kMainMenuKey = KEY_BACKSPACE;
+inline constexpr Shortcut kMainMenuShortcut{ kMainMenuKey, "Backspace", "main menu (stops all work)" };
 
 /// Word-wrapped lines of `text` that fit `maxWidth` pixels at `size` pixels.
 std::vector<std::string> WrapText(const std::string& text, int maxWidth, int size);
@@ -232,6 +241,18 @@ private:
     void StartDepsInstaller(bool remove);
     void PollDepsInstaller();
 
+    // Main menu from anywhere (GuiApp.cpp): the button and key, the confirm, the full stop
+    void MainMenuControl();     ///< draws the top-right "Main menu" button (inside a frame) and reads its key; sets mainMenuAsked_
+    void HandleMainMenuAsk();   ///< after a frame: asks to confirm (training, install) or goes to the menu at once
+    void FrameConfirm();        ///< the confirm dialog, drawn instead of the screen while it is open
+    void AnswerConfirm(int choice); ///< 0: Yes / Stop the install, 1: Keep the install running (Deps only), 2: No / Stay here
+    void GoToMainMenu(bool stopDeps); ///< stops the runner, estimates, (the install), unloads the scene, resets Interactive
+    void StopEstimates();       ///< ends every estimate job (their processes are killed) and empties the queue
+    void StopDepsInstaller();   ///< kills the install console's tree and records status "stopped"
+    void PumpBackground();      ///< every frame: the cancel's kill timer, the abandoned scene reads
+    void SmokeMainMenuTick();   ///< --gui-smoke-main-menu-after: the timed press, the confirm's answer, the shots, the end
+    void SmokeCycleTick();      ///< --gui-smoke-cycles: open winner -> Main menu rounds, memory printed after each
+
     // mechanism diagrams (GuiApp.cpp): assets/ideas/<id>_mechanism.png, one per feature entry
     void LoadDiagrams();
     bool HasDiagram(std::size_t index) const;
@@ -324,6 +345,23 @@ private:
     double endedAtS_ = 0.0;
     bool runShotTaken_ = false;
     int runShotCount_ = 0;
+
+    // Main menu from anywhere
+    enum class Confirm { None, Training, Deps };
+    bool mainMenuAsked_ = false;        ///< the button or Backspace this frame
+    Confirm confirm_ = Confirm::None;   ///< the open confirm dialog
+    bool confirmTraining_ = false;      ///< the training confirm was answered Yes (the runner stops with the rest)
+    std::vector<std::future<SceneLoad>> abandonedLoads_; ///< scene reads left mid-way: dropped once they finish (never waited on)
+    double smokeMenuStartS_ = 0.0;
+    bool smokeMenuPressed_ = false;
+    bool smokeConfirmShot_ = false;
+    double smokeMenuAtS_ = 0.0;         ///< when the menu came back (the smoke's end shot follows)
+    int cycleRound_ = 0;
+    int cycleMode_ = 0;                 ///< 0: leave after 60 running frames, 1: during the scene read, 2: during the method's Load
+    double cycleMenuS_ = 0.0;           ///< when the menu came back in this round
+    bool cycleInRound_ = false;
+    bool cycleLoadAsk_ = false;         ///< mode 2: Main menu pressed from the loading screen's progress callback
+    std::vector<std::string> cycleIds_;
 
     // mechanism diagrams: one texture per features_ entry (id 0 when its PNG is missing)
     std::vector<Texture2D> diagrams_;

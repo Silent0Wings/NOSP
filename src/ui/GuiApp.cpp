@@ -73,9 +73,12 @@ constexpr Shortcut kMenuKeys[kMenuKeyCount] = {
     { kShortcutsKey, "H", "this shortcut list on / off" },
     { KEY_ESCAPE, "Esc", "close a diagram, else quit" },
 };
-// The scene options and the loading screen: Esc only.
-constexpr Shortcut kOptionsKeys[] = { { kShortcutsKey, "H", "this shortcut list on / off" }, { KEY_ESCAPE, "Esc", "back to the menu" } };
-constexpr Shortcut kLoadingKeys[] = { { kShortcutsKey, "H", "this shortcut list on / off" }, { KEY_ESCAPE, "Esc", "cancel the load" } };
+// The scene options and the loading screen: Esc, and Backspace (main menu, MainMenuControl reads it from kMainMenuShortcut).
+constexpr Shortcut kOptionsKeys[] = { { kShortcutsKey, "H", "this shortcut list on / off" }, { KEY_ESCAPE, "Esc", "back to the menu" },
+                                      kMainMenuShortcut };
+constexpr Shortcut kLoadingKeys[] = { { kShortcutsKey, "H", "this shortcut list on / off" }, { KEY_ESCAPE, "Esc", "cancel the load" },
+                                      kMainMenuShortcut };
+constexpr Color kDim{ 8, 10, 14, 255 };
 
 int CategoryByKey(const std::string& key) {
     for (int i = 0; i < kCategoryCount; ++i) {
@@ -261,6 +264,9 @@ GuiApp::GuiApp(GuiOptions options, bool glReady, std::string glError, BunnyViewe
 }
 
 GuiApp::~GuiApp() {
+    // A runner still going when the window closes: killed with its tree, its session marked cancelled (not left "running").
+    if (inter_.process && inter_.process->Running()) FinishCancel();
+    StopEstimates();
     ReleaseLoaded();
     for (Texture2D& t : diagrams_) {
         if (t.id != 0) UnloadTexture(t);
@@ -368,7 +374,26 @@ int GuiApp::Run() {
         trainSmoke_ = true;
     }
     shotAtS_ = GetTime() + (options_.smokeScreen == "open" ? 3.5 : (options_.smokeScreen == "idea" || options_.smokeScreen == "training") ? 4.0 : 1.0); // a session needs time to load; the estimates too
-    const bool runSmoke = smoke || diagramSmoke_ || tabSmoke_ || trainSmoke_;
+    const bool menuSmoke = options_.smokeMainMenuAfter > 0.0;
+    smokeMenuStartS_ = GetTime();
+    if (options_.smokeCycles > 0) {
+        // --gui-smoke-cycles N [--gui-smoke-cycle-ids A,B,C]: rounds of open winner -> Main menu (SmokeCycleTick)
+        const std::string ids = options_.smokeCycleIds.empty() ? std::string("149,169,164") : options_.smokeCycleIds;
+        for (std::size_t start = 0; start <= ids.size();) {
+            std::size_t end = ids.find(',', start);
+            if (end == std::string::npos) end = ids.size();
+            if (end > start) cycleIds_.push_back(ids.substr(start, end - start));
+            start = end + 1;
+        }
+        for (const std::string& id : cycleIds_) {
+            if (std::none_of(features_.begin(), features_.end(), [&](const features::FeatureInfo& f) { return f.id == id && f.built; })) {
+                std::fprintf(stderr, "[NOSP] gui: --gui-smoke-cycle-ids: %s is not a built feature\n", id.c_str());
+                return 2;
+            }
+        }
+        cycleMenuS_ = GetTime();
+    }
+    const bool runSmoke = smoke || diagramSmoke_ || tabSmoke_ || trainSmoke_ || options_.smokeCycles > 0;
     while (!quit_ && !WindowShouldClose()) {
         // The menu and the interactive screens scale with the window (UiScale); the scene screens keep raygui's 18 px.
         const bool scaled = screen_ == Screen::Menu || screen_ == Screen::SessionStart || screen_ == Screen::PickMesh ||
@@ -376,7 +401,9 @@ int GuiApp::Run() {
                             screen_ == Screen::TrainingDeps;
         GuiSetStyle(DEFAULT, TEXT_SIZE, scaled ? static_cast<int>(std::lround(18.0f * UiScale())) : 18);
         if (IsKeyPressed(kShortcutsKey)) showShortcuts_ = !showShortcuts_;
-        switch (screen_) {
+        PumpBackground();
+        if (confirm_ != Confirm::None) FrameConfirm(); // the screen under it waits (the runner and the console keep going)
+        else switch (screen_) {
             case Screen::Menu: {
                 bool runBunny = false;
                 FrameMenu(runBunny);
@@ -397,10 +424,13 @@ int GuiApp::Run() {
             case Screen::LoadSession: FrameLoadSession(); break;
             case Screen::TrainingDeps: FrameTrainingDeps(); break;
         }
-        if (trainSmoke_) SmokeTrainTick();
+        HandleMainMenuAsk();
+        if (options_.smokeCycles > 0) SmokeCycleTick();
+        else if (menuSmoke) SmokeMainMenuTick();
+        else if (trainSmoke_) SmokeTrainTick();
         else if (!options_.smokeShot.empty()) MaybeTakeShot();
         if (diagramSmoke_ && diagramIndex_ < 0) smokeDone_ = true;
-        if (tabSmoke_ && GetTime() - tabSmokeStartS_ >= kTabHoldS) smokeDone_ = true;
+        if (tabSmoke_ && !menuSmoke && GetTime() - tabSmokeStartS_ >= kTabHoldS) smokeDone_ = true;
         if (runSmoke && (failed_ || smokeDone_)) break;
     }
     if (!runSmoke || smokeDone_) return 0;
@@ -474,7 +504,8 @@ void GuiApp::FrameMenu(bool& runBunny) {
     BeginDrawing();
     ClearBackground(kBackground);
     DrawText("NOSP: the scene winners, runnable", px(40), px(26), px(30), RAYWHITE);
-    DrawText("Pick a category, then a method. Inside a scene, Esc returns here. Here, Esc quits.", px(40), px(68), px(16), GRAY);
+    DrawText("Pick a category, then a method. From any screen, Main menu (top right) or Backspace stops all work and returns "
+             "here. Here, Esc quits.", px(40), px(68), px(16), GRAY);
 
     // The tab row: exactly one tab is selected (highlighted); hovering lights the others.
     const Vector2 mouse = GetMousePosition();
@@ -642,8 +673,10 @@ void GuiApp::FrameOptions() {
     DrawWrapped(method.summary, 720, 200, 520, 18, GRAY);
     if (GuiButton(Slot(40, 628, 160, 44), "Back")) back = true;
     if (GuiButton(Slot(220, 628, 200, 44), "Start")) start = true;
+    MainMenuControl();
     DrawShortcuts(kOptionsKeys, sizeof(kOptionsKeys) / sizeof(kOptionsKeys[0]));
     EndDrawing();
+    if (mainMenuAsked_) return;
 
     if (back) screen_ = Screen::Menu;
     if (start) StartLoading();
@@ -706,6 +739,7 @@ void GuiApp::FrameLoading() {
         screen_ = Screen::Options;
         return;
     }
+    if (mainMenuAsked_) return; // the menu, not one more load step (HandleMainMenuAsk follows this frame)
     if (!failed_) StepLoading();
 }
 
@@ -713,7 +747,10 @@ features::ProgressFn GuiApp::ProgressFor(float base, float span) {
     return [this, base, span](std::string_view label, float fraction) {
         loadLabel_.assign(label.data(), label.size());
         loadFraction_ = base + span * std::clamp(fraction, 0.0f, 1.0f);
-        DrawLoadingScreen(); // the bar moves while a method loads (the loader runs on this thread)
+        // --gui-smoke-cycles, mode 2: Main menu pressed while the method loads (it is honoured when Load returns)
+        if (options_.smokeCycles > 0 && cycleInRound_ && cycleMode_ == 2) cycleLoadAsk_ = true;
+        DrawLoadingScreen(); // the bar moves while a method loads (the loader runs on this thread); its Main menu is read too
+        if (cycleLoadAsk_) mainMenuAsked_ = true;
     };
 }
 
@@ -821,13 +858,18 @@ bool GuiApp::DrawLoadingScreen() {
     GuiProgressBar(Slot(40, 110, 880, 28), "", "", &value, 0.0f, 1.0f);
     DrawText(loadLabel_.c_str(), 40, 150, 18, RAYWHITE);
     bool back = false;
+    MainMenuControl();
     if (failed_) {
         DrawWrapped(loadError_, 40, 200, 880, 18, kRed);
         back = GuiButton(Slot(40, 340, 160, 44), "Back");
+    } else if (mainMenuAsked_) {
+        // inside a method's Load (this screen is drawn from its progress callback): the step cannot stop half way
+        DrawText("Main menu: the method ends this load step, then everything is released and the menu comes back.", 40, 200, 16,
+                 ORANGE);
     } else if (cancel_) {
         DrawText("Cancelled: the scene read finishes first, then the menu comes back.", 40, 200, 16, ORANGE);
     } else {
-        DrawText("Esc cancels.", 40, 200, 16, GRAY);
+        DrawText("Esc cancels. Main menu (Backspace) stops the load and goes to the main menu.", 40, 200, 16, GRAY);
     }
     DrawShortcuts(kLoadingKeys, sizeof(kLoadingKeys) / sizeof(kLoadingKeys[0]));
     EndDrawing();
@@ -860,6 +902,289 @@ void GuiApp::ReleaseLoaded() {
     UnloadTargets();
     failed_ = false;
     features::dataroot::ClearActiveSession(); // back to the recorded run's files
+}
+
+// ---- Main menu from anywhere ------------------------------------------------------------------------
+
+void GuiApp::MainMenuControl() {
+    // Top right, the same place on every screen but the menu; drawn inside the screen's frame. Not over an open diagram
+    // (a click there closes the diagram); the key works always.
+    if (IsKeyPressed(kMainMenuKey)) mainMenuAsked_ = true;
+    if (diagramIndex_ >= 0) return;
+    const float u = std::max(1.0f, UiScale());
+    const auto px = [u](float v) { return static_cast<int>(std::lround(v * u)); };
+    const int w = px(150);
+    const int h = px(36);
+    const int size = GuiGetStyle(DEFAULT, TEXT_SIZE);
+    GuiSetStyle(DEFAULT, TEXT_SIZE, px(16));
+    if (GuiButton(Slot(GetScreenWidth() - w - px(14), px(12), w, h), "Main menu")) mainMenuAsked_ = true;
+    GuiSetStyle(DEFAULT, TEXT_SIZE, size);
+}
+
+void GuiApp::HandleMainMenuAsk() {
+    if (!mainMenuAsked_) return;
+    mainMenuAsked_ = false;
+    if (screen_ == Screen::Menu || confirm_ != Confirm::None) return;
+    if (inter_.process && !inter_.cancelling) {
+        confirm_ = Confirm::Training;
+        return;
+    }
+    if (inter_.depsProcess) {
+        confirm_ = Confirm::Deps;
+        return;
+    }
+    GoToMainMenu(false);
+}
+
+void GuiApp::FrameConfirm() {
+    // One question, drawn instead of the screen; Enter = the first answer, Esc = stay.
+    const bool training = confirm_ == Confirm::Training;
+    const bool removing = inter_.depsRemoving;
+    const float u = std::max(1.0f, UiScale());
+    const auto px = [u](float v) { return static_cast<int>(std::lround(v * u)); };
+    const int screenW = GetScreenWidth();
+    const int screenH = GetScreenHeight();
+    const int boxW = std::min(screenW - px(40), px(760));
+    const int boxH = px(training ? 230.0f : 250.0f);
+    const int x = (screenW - boxW) / 2;
+    const int y = (screenH - boxH) / 2;
+    const std::string title = training ? "Stop training and go to the main menu?" : removing ? "Stop the removal?" : "Stop the install?";
+    const std::string text =
+        training ? "Idea " + inter_.ideaId + " is training on " + inter_.meshLabel +
+                       ". Yes stops the runner and its tools; the session is kept, marked cancelled. No stays here."
+        : removing ? "The training dependencies are being removed in their console window. Stop it now, or let it finish in "
+                     "its window and go to the main menu anyway."
+                   : "The training dependencies are still installing in their console window (pip install). Stop it now (it "
+                     "can be started again later), or let it finish in its window and go to the main menu anyway.";
+    int answer = -1;
+    BeginDrawing();
+    ClearBackground(kDim);
+    DrawRectangle(x, y, boxW, boxH, Color{ 28, 32, 40, 255 });
+    DrawRectangleLinesEx(Rectangle{ static_cast<float>(x), static_cast<float>(y), static_cast<float>(boxW), static_cast<float>(boxH) },
+                         2.0f, ORANGE);
+    DrawText(title.c_str(), x + px(24), y + px(22), px(24), RAYWHITE);
+    DrawWrapped(text, x + px(24), y + px(62), boxW - px(48), px(18), LIGHTGRAY);
+    const int by = y + boxH - px(66);
+    const int size = GuiGetStyle(DEFAULT, TEXT_SIZE);
+    GuiSetStyle(DEFAULT, TEXT_SIZE, px(18));
+    if (training) {
+        if (GuiButton(Slot(x + px(24), by, px(160), px(44)), "Yes")) answer = 0;
+        if (GuiButton(Slot(x + px(204), by, px(160), px(44)), "No")) answer = 2;
+    } else {
+        if (GuiButton(Slot(x + px(24), by, px(220), px(44)), removing ? "Stop the removal" : "Stop the install")) answer = 0;
+        if (GuiButton(Slot(x + px(264), by, px(220), px(44)), "Keep it running")) answer = 1;
+        if (GuiButton(Slot(x + px(504), by, px(180), px(44)), "Stay here")) answer = 2;
+    }
+    GuiSetStyle(DEFAULT, TEXT_SIZE, size);
+    DrawText("Enter: the first answer   Esc: stay here", x + px(24), y + boxH + px(10), px(14), GRAY);
+    EndDrawing();
+    if (IsKeyPressed(KEY_ENTER) || IsKeyPressed(KEY_KP_ENTER)) answer = 0;
+    if (IsKeyPressed(KEY_ESCAPE)) answer = 2;
+    if (answer >= 0) AnswerConfirm(answer);
+}
+
+void GuiApp::AnswerConfirm(int choice) {
+    const Confirm asked = confirm_;
+    confirm_ = Confirm::None;
+    if (choice == 2) return; // stay
+    if (asked == Confirm::Training) {
+        CancelTraining(); // CTRL_BREAK now; PumpBackground kills the tree 3 s later if it is still running
+        menuNote_ = "Training stopped: its session is kept, marked cancelled.";
+        if (inter_.depsProcess) {
+            confirm_ = Confirm::Deps; // the install is the next question
+            return;
+        }
+        GoToMainMenu(false);
+        return;
+    }
+    GoToMainMenu(choice == 0);
+}
+
+void GuiApp::GoToMainMenu(bool stopDeps) {
+    InteractiveState& s = inter_;
+    if (s.process && !s.cancelling) {
+        CancelTraining();
+        menuNote_ = "Training stopped: its session is kept, marked cancelled.";
+    }
+    StopEstimates();
+    if (s.depsProcess) {
+        if (stopDeps) StopDepsInstaller();
+        else if (menuNote_.empty()) menuNote_ = "The training dependencies keep installing in their console window.";
+    }
+    // A scene read still going: kept aside and dropped when it finishes (a std::async future would block here).
+    if (sceneFuture_.valid()) abandonedLoads_.push_back(std::move(sceneFuture_));
+    ReleaseLoaded(); // the features' Unload (GPU buffers, textures, networks), the render targets, the active session
+    cancel_ = false;
+    loadError_.clear();
+    loadFraction_ = 0.0f;
+    stage_ = Stage::WaitScene;
+    if (mouseLook_ || IsCursorHidden()) EnableCursor();
+    mouseLook_ = false;
+    diagramIndex_ = -1;
+    showPlain_ = false;
+    split_ = false;
+    debugView_ = false;
+    runFrames_ = 0;
+    // Interactive: the picks start over; finished estimates stay (a cache of answers, no process); a cancelling runner
+    // keeps its folder until PumpBackground ends it.
+    s.meshes.clear();
+    s.meshSel = -1;
+    s.meshPath.clear();
+    s.meshLabel.clear();
+    s.meshTriangles = 0;
+    s.meshError.clear();
+    s.ideaSel = -1;
+    s.sessions.clear();
+    s.sessionSel = -1;
+    s.sessionTop = 0;
+    s.loadNote.clear();
+    s.baseCands.clear();
+    s.baseSel = -1;
+    s.depsConfirmRemove = false;
+    screen_ = Screen::Menu;
+    std::printf("[NOSP] gui: main menu: all work stopped (runner %s, %zu estimate jobs, install %s)\n",
+                s.process ? "stopping" : "none", s.estJobs.size(), s.depsProcess ? "left running" : s.depsState == "stopped" ? "stopped" : "none");
+}
+
+void GuiApp::PumpBackground() {
+    // The cancel's 3 s: CTRL_BREAK first, then the tree is killed; on any screen (the menu too, after Main menu).
+    InteractiveState& s = inter_;
+    if (s.cancelling && (!s.process || !s.process->Running() || GetTime() - s.cancelSentS >= 3.0)) FinishCancel();
+    for (std::size_t i = 0; i < abandonedLoads_.size();) {
+        if (abandonedLoads_[i].wait_for(std::chrono::seconds(0)) == std::future_status::ready) {
+            abandonedLoads_.erase(abandonedLoads_.begin() + static_cast<std::ptrdiff_t>(i)); // its scene's memory goes with it
+        } else {
+            ++i;
+        }
+    }
+}
+
+void GuiApp::SmokeMainMenuTick() {
+    // --gui-smoke-main-menu-after S [--gui-smoke-confirm yes|no|keep] [--gui-smoke-shot BASE]: shots <base>_before.png (the
+    // screen with its button), <base>_confirm.png (when one opens) and <base>_menu.png, then a line of what is still running.
+    const double now = GetTime();
+    std::string base = options_.smokeShot.empty() ? std::string("smoke_main_menu") : options_.smokeShot;
+    if (base.size() > 4 && base.compare(base.size() - 4, 4, ".png") == 0) base.resize(base.size() - 4);
+    const auto shot = [&](const char* tag) {
+        const std::string name = base + "_" + tag + ".png";
+        TakeScreenshot(name.c_str());
+        std::printf("[NOSP] smoke: screenshot %s\n", name.c_str());
+    };
+    if (!smokeMenuPressed_) {
+        if (now - smokeMenuStartS_ < options_.smokeMainMenuAfter) return;
+        if (screen_ == Screen::Menu) {
+            std::printf("[NOSP] smoke: main menu: nothing to leave (already at the menu)\n");
+            failed_ = true;
+            return;
+        }
+        shot("before");
+        std::printf("[NOSP] smoke: Main menu pressed at t = %.1f s on screen %d (runner %s, %zu estimate jobs, install %s)\n",
+                    now - smokeMenuStartS_, static_cast<int>(screen_), inter_.process ? "running" : "none", inter_.estJobs.size(),
+                    inter_.depsProcess ? "running" : "none");
+        if (inter_.depsProcess) std::printf("[NOSP] smoke: install console pid %lu\n", inter_.depsProcess->Pid());
+        if (inter_.process) std::printf("[NOSP] smoke: runner pid %lu, session %s\n", inter_.process->Pid(), inter_.outDir.c_str());
+        mainMenuAsked_ = true; // handled after the next frame, as a click would be
+        smokeMenuPressed_ = true;
+        smokeMenuAtS_ = now;
+        return;
+    }
+    if (confirm_ != Confirm::None) {
+        if (!smokeConfirmShot_) {
+            if (now - smokeMenuAtS_ < 0.5) return; // a few frames of the dialog first
+            shot("confirm");
+            smokeConfirmShot_ = true;
+            return;
+        }
+        const int answer = options_.smokeConfirm == "no" ? 2 : options_.smokeConfirm == "keep" ? 1 : 0;
+        std::printf("[NOSP] smoke: confirm answered %s\n", options_.smokeConfirm.c_str());
+        AnswerConfirm(answer);
+        smokeMenuAtS_ = now;
+        return;
+    }
+    if (smokeDone_) return;
+    if (screen_ != Screen::Menu) {
+        if (options_.smokeConfirm == "no" && now - smokeMenuAtS_ >= 1.5) {
+            shot("stayed");
+            std::printf("[NOSP] smoke: main menu: stayed on screen %d, runner %s\n", static_cast<int>(screen_),
+                        inter_.process ? "running" : "none");
+            smokeDone_ = true;
+        } else if (now - smokeMenuAtS_ > 15.0) {
+            std::printf("[NOSP] smoke: main menu: still not at the menu after 15 s\n");
+            failed_ = true;
+        }
+        return;
+    }
+    if (inter_.process) { // the runner gets 3 s after CTRL_BREAK, then its tree is killed
+        if (now - smokeMenuAtS_ > 15.0) {
+            std::printf("[NOSP] smoke: main menu: the runner still runs 15 s later\n");
+            failed_ = true;
+        }
+        return;
+    }
+    if (now - smokeMenuAtS_ < 1.0) return;
+    shot("menu");
+    std::string status = "none";
+    if (!inter_.outDir.empty()) {
+        features::dataroot::Session ses;
+        std::string error;
+        status = features::dataroot::ReadSession(inter_.outDir, ses, error) ? ses.status : "unreadable (" + error + ")";
+    }
+    std::printf("[NOSP] smoke: main menu: at the menu; runner none, session status %s, %zu estimate jobs, install %s, "
+                "active session %s, scene %s\n",
+                status.c_str(), inter_.estJobs.size(),
+                inter_.depsProcess ? "running" : inter_.depsState.empty() ? "none" : inter_.depsState.c_str(),
+                features::dataroot::ActiveSession().root.empty() ? "none" : features::dataroot::ActiveSession().root.c_str(),
+                chosen_ ? "loaded" : "unloaded");
+    smokeDone_ = true;
+}
+
+void GuiApp::SmokeCycleTick() {
+    // Round r opens cycleIds_[r % n] (S10, its first path) and leaves it with Main menu: mode 0 after 60 running frames,
+    // mode 1 at the loading screen's first frame (the scene read still going), mode 2 while the method loads. After each
+    // round, at the menu for 1 s with no scene read left, the process's private and GPU memory are printed.
+    const double now = GetTime();
+    const auto memoryLine = [&](const char* what) {
+        double priv = -1.0, gpu = -1.0;
+        QueryProcessMemory(priv, gpu);
+        std::printf("[NOSP] smoke cycle %d %s: private %.0f MB, GPU %.0f MB\n", cycleRound_, what, priv, gpu);
+        std::fflush(stdout);
+    };
+    if (!cycleInRound_) {
+        if (screen_ != Screen::Menu || now - cycleMenuS_ < 1.0 || !abandonedLoads_.empty()) return;
+        memoryLine(cycleRound_ == 0 ? "at start (menu)" : "back at the menu");
+        if (cycleRound_ >= options_.smokeCycles) {
+            smokeDone_ = true;
+            return;
+        }
+        const std::string& id = cycleIds_[static_cast<std::size_t>(cycleRound_) % cycleIds_.size()];
+        cycleMode_ = cycleRound_ % 3;
+        const auto it = std::find_if(features_.begin(), features_.end(), [&](const features::FeatureInfo& f) { return f.id == id; });
+        static constexpr const char* kModes[] = { "after 60 running frames", "during the scene read", "during the method's load" };
+        std::printf("[NOSP] smoke cycle %d: open %s, leave %s\n", cycleRound_ + 1, id.c_str(), kModes[cycleMode_]);
+        EnterOptions(static_cast<std::size_t>(it - features_.begin()));
+        sceneIndex_ = 0;
+        cameraIndex_ = 0;
+        RefreshPathChoices();
+        StartLoading();
+        cycleInRound_ = true;
+        cycleLoadAsk_ = false;
+        return;
+    }
+    if (screen_ == Screen::Menu) {
+        cycleInRound_ = false;
+        cycleLoadAsk_ = false;
+        cycleMenuS_ = now;
+        ++cycleRound_;
+        return;
+    }
+    if (failed_) {
+        std::printf("[NOSP] smoke cycle %d: the load failed: %s\n", cycleRound_ + 1, loadError_.c_str());
+        return; // failed_ ends the run (rc 4)
+    }
+    const bool leave = (cycleMode_ == 0 && screen_ == Screen::Running && runFrames_ >= 60) ||
+                       (cycleMode_ == 1 && screen_ == Screen::Loading) ||
+                       (cycleMode_ == 2 && screen_ == Screen::Running); // a method that reported no progress: leave once it runs
+    if (leave) mainMenuAsked_ = true;
 }
 
 } // namespace nosp::ui

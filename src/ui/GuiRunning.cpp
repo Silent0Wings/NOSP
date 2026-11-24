@@ -23,7 +23,7 @@ constexpr Color kBackground{ 18, 20, 24, 255 };
 constexpr Color kSlower{ 240, 120, 110, 255 };
 
 // The running screen's keys: FrameRunning reads them from this table, and the shortcut panel (H) and the hint line list it.
-enum RunKey { kRunDebug, kRunPlain, kRunSplit, kRunDiagram, kRunShortcuts, kRunMenu, kRunKeyCount };
+enum RunKey { kRunDebug, kRunPlain, kRunSplit, kRunDiagram, kRunShortcuts, kRunMenu, kRunMainMenu, kRunKeyCount };
 constexpr Shortcut kRunningKeys[kRunKeyCount] = {
     { KEY_G, "G", "show the decision (debug view)" },
     { KEY_P, "P", "plain / chosen" },
@@ -31,6 +31,7 @@ constexpr Shortcut kRunningKeys[kRunKeyCount] = {
     { KEY_F1, "F1", "the method's mechanism diagram" },
     { kShortcutsKey, "H", "this shortcut list on / off" },
     { KEY_ESCAPE, "Esc", "close a diagram, else back to the menu" },
+    kMainMenuShortcut, // read by MainMenuControl (GuiApp.cpp)
 };
 // The free camera's keys: nothing else on this screen may use them.
 constexpr int kCameraKeys[] = { KEY_W, KEY_A, KEY_S, KEY_D, KEY_Q, KEY_E, KEY_SPACE, KEY_LEFT_CONTROL, KEY_LEFT_SHIFT,
@@ -268,7 +269,10 @@ void GuiApp::FrameRunning() {
     }
     rows.push_back(TextRow{ verdict, 18, verdictColor });
     rows.push_back(TextRow{ HintLine(chosen_->DebugLegend() != nullptr, plain_ != nullptr), 14, GRAY });
-    DrawTextPanel(20, 20, std::max(200, screenW - 40), rows);
+    // the panel stops short of the top-right Main menu button
+    const int menuRoom = static_cast<int>(std::lround(180.0f * std::max(1.0f, UiScale())));
+    DrawTextPanel(20, 20, std::max(200, screenW - 40 - menuRoom), rows);
+    MainMenuControl();
     if (diagramIndex_ < 0) {
         std::vector<std::string> extra;
         if (freeCamera_) extra = kCameraHelp;
@@ -281,7 +285,7 @@ void GuiApp::FrameRunning() {
     EndDrawing();
 
     ++runFrames_; // every frame (the live comparison's warm-up counts it too, not only smoke runs)
-    if (options_.smokeFrames > 0 && runFrames_ >= options_.smokeFrames) {
+    if (options_.smokeFrames > 0 && runFrames_ >= options_.smokeFrames && options_.smokeMainMenuAfter <= 0.0) {
         std::printf("[NOSP] gui smoke: %d frames, %s view, scene %s, camera %s | chosen %s: decide %.1f us, GPU %s, "
                     "kept %zu of %zu, %zu groups | plain: decide %.1f us, GPU %s, kept %zu of %zu, %zu groups\n",
                     runFrames_, split_ ? "split" : "full", sceneName_.c_str(), freeCamera_ ? "free" : pathName_.c_str(),

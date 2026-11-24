@@ -121,9 +121,13 @@ fs::path DevPython() { return RepoRoot() / "tools" / "training" / ".venv" / "Scr
 
 /// The Python the session runner and the estimates run with: the installed one first, then the developer venv;
 /// empty when there is neither (the Training dependencies screen offers the install).
+std::string DepsStatusState(const fs::path& depsDir);
+
 fs::path TrainingPython() {
     std::error_code ec;
-    for (const fs::path& p : { DepsPython(), DevPython() }) {
+    // an install stopped half way (Main menu > Stop the install) leaves a venv without all its packages: not used
+    const bool stopped = DepsStatusState(DepsDir()) == "stopped";
+    for (const fs::path& p : { stopped ? fs::path() : DepsPython(), DevPython() }) {
         if (!p.empty() && fs::is_regular_file(p, ec)) return p;
     }
     return {};
@@ -223,6 +227,7 @@ struct Px {
 constexpr Shortcut kInteractiveKeys[] = {
     { kShortcutsKey, "H", "this shortcut list on / off" },
     { KEY_ESCAPE, "Esc", "back (the previous screen)" },
+    kMainMenuShortcut, // read by MainMenuControl (GuiApp.cpp)
 };
 constexpr std::size_t kInteractiveKeyCount = sizeof(kInteractiveKeys) / sizeof(kInteractiveKeys[0]);
 
@@ -251,6 +256,37 @@ std::string Fit(const std::string& text, int maxWidth, int size) {
     while (!t.empty() && MeasureText((t + "...").c_str(), size) > maxWidth) t.pop_back();
     while (!t.empty() && t.back() == ' ') t.pop_back();
     return t + "...";
+}
+
+/// The "error" a failed session's session.json holds, without its Python type ("StageFailed: ..." -> "..."); empty when none.
+std::string SessionError(const std::string& folder) {
+    try {
+        std::ifstream in(fs::path(folder) / "session.json");
+        if (!in) return {};
+        const nlohmann::json j = nlohmann::json::parse(in, nullptr, false);
+        if (!j.is_object() || !j.contains("error") || !j["error"].is_string()) return {};
+        std::string e = j["error"].get<std::string>();
+        for (const char* prefix : { "StageFailed: ", "RuntimeError: " }) {
+            const std::string p = prefix;
+            if (e.compare(0, p.size(), p) == 0) e.erase(0, p.size());
+        }
+        return e;
+    } catch (...) {
+        return {};
+    }
+}
+
+/// %LOCALAPPDATA%/NOSP/python/status.json's "state" ("" when there is none or it cannot be read).
+std::string DepsStatusState(const fs::path& depsDir) {
+    if (depsDir.empty()) return {};
+    try {
+        std::ifstream in(depsDir / "status.json");
+        if (!in) return {};
+        const nlohmann::json j = nlohmann::json::parse(in, nullptr, false);
+        return j.is_object() ? TextOf(j, { "state" }) : std::string();
+    } catch (...) {
+        return {};
+    }
 }
 
 /// Loads `absolute` to count its triangles and keeps it as the chosen mesh (the dialog's and the smoke option's way in).
@@ -292,7 +328,9 @@ void GuiApp::FrameSessionStart() {
     {
         std::error_code ec;
         const fs::path installed = DepsPython();
-        const char* depsText = !installed.empty() && fs::is_regular_file(installed, ec)
+        const bool stopped = DepsStatusState(DepsDir()) == "stopped";
+        const char* depsText = stopped ? "The last install was stopped before it finished: open this to run it again."
+                               : !installed.empty() && fs::is_regular_file(installed, ec)
                                    ? "Installed for you (Python 3.9 and PyTorch with CUDA). Repair or remove them here."
                                : fs::is_regular_file(DevPython(), ec)
                                    ? "Training uses the developer venv (tools/training/.venv). An install for you is optional."
@@ -302,8 +340,10 @@ void GuiApp::FrameSessionStart() {
     if (!inter_.loadNote.empty()) DrawWrapped(inter_.loadNote, px(40), px(410), GetScreenWidth() - px(80), px(18), kRed);
     back = BackButton(ButtonRowY() - px(20));
     DrawText("Esc: back to the menu", px(40), GetScreenHeight() - px(30), px(16), GRAY);
+    MainMenuControl();
     DrawShortcuts(kInteractiveKeys, kInteractiveKeyCount);
     EndDrawing();
+    if (mainMenuAsked_) return; // Main menu: nothing else this screen asked for happens (HandleMainMenuAsk follows)
 
     if (back) {
         screen_ = Screen::Menu;
@@ -390,8 +430,10 @@ void GuiApp::FramePickMesh() {
     GuiSetState(inter_.meshTriangles > 0 && inter_.meshError.empty() ? STATE_NORMAL : STATE_DISABLED);
     if (GuiButton(Slot(px(220), by, px(240), px(44)), "Next: pick a winner")) next = true;
     GuiSetState(STATE_NORMAL);
+    MainMenuControl();
     DrawShortcuts(kInteractiveKeys, kInteractiveKeyCount);
     EndDrawing();
+    if (mainMenuAsked_) return; // Main menu: nothing else this screen asked for happens (HandleMainMenuAsk follows)
 
     const auto testLoad = [&](const std::string& absolute, const std::string& label) { TestLoadMesh(inter_, absolute, label); };
     if (picked >= 0) {
@@ -503,6 +545,7 @@ void GuiApp::PumpEstimates() {
         fs::remove(job.file, rec);
         s.estJobs.erase(s.estJobs.begin() + static_cast<std::ptrdiff_t>(i));
     }
+    if (s.estQueue.empty() || s.estJobs.size() >= 2) return; // nothing to start (the Python and the root are looked up only then)
     const fs::path python = TrainingPython();
     const std::string sessionsText = dr::SessionsRoot();
     const fs::path sessions = sessionsText;
@@ -664,8 +707,10 @@ void GuiApp::FramePickIdea() {
             if (GuiButton(Slot(zx + px(70), cy, b, b), "+")) zStep = 1;
         }
     }
+    MainMenuControl();
     DrawShortcuts(kInteractiveKeys, kInteractiveKeyCount);
     EndDrawing();
+    if (mainMenuAsked_) return; // Main menu: nothing else this screen asked for happens (HandleMainMenuAsk follows)
 
     if (kStep != 0) inter_.onionAnchors = std::clamp(kStep > 0 ? inter_.onionAnchors * 2 : inter_.onionAnchors / 2, 1, 64);
     if (zStep != 0) inter_.zoneDeg = std::clamp(inter_.zoneDeg + zStep, 1, 8);
@@ -683,6 +728,7 @@ void GuiApp::FramePickIdea() {
 
 void GuiApp::StartTraining() {
     InteractiveState& s = inter_;
+    if (s.process) FinishCancel(); // an earlier run still stopping: ended and marked now, before its folder is forgotten
     s.process.reset();
     s.ideaId = kIdeas[s.ideaSel].id;
     s.stage = "Starting";
@@ -791,12 +837,17 @@ void GuiApp::PollTraining() {
             s.trainDone = true;
         } else {
             s.trainFailed = true;
-            s.trainError = error.empty() ? "The runner ended with status " + (ses.status.empty() ? std::string("unknown") : ses.status) +
-                                               " (exit code " + std::to_string(s.process->ExitCode()) + ")."
-                                         : "The runner ended without a finished session (exit code " +
-                                               std::to_string(s.process->ExitCode()) + "): " + error;
-            if (!s.lastLine.empty()) s.trainError += " Last line: " + s.lastLine;
-            s.trainError += " Output: " + s.runnerLog;
+            // The runner's own reason (session.json "error"), in its words, is the message; the log path is drawn below it.
+            std::string reason = SessionError(s.outDir);
+            if (!reason.empty()) {
+                s.trainError = reason;
+            } else {
+                s.trainError = error.empty() ? "The runner ended with status " + (ses.status.empty() ? std::string("unknown") : ses.status) +
+                                                   " (exit code " + std::to_string(s.process->ExitCode()) + ")."
+                                             : "The runner ended without a finished session (exit code " +
+                                                   std::to_string(s.process->ExitCode()) + "): " + error;
+                if (!s.lastLine.empty()) s.trainError += " Last line: " + s.lastLine;
+            }
         }
         s.process.reset();
     }
@@ -830,7 +881,9 @@ void GuiApp::FinishCancel() {
                 if (old.is_object()) j = std::move(old);
             }
         }
-        if (j.value("status", std::string()) == "cancelled") return;
+        // the runner's own end (cancelled, or done / failed just before the kill) stays as it wrote it
+        const std::string written = j.value("status", std::string());
+        if (written == "cancelled" || written == "done" || written == "failed") return;
         j["status"] = "cancelled";
         if (!j.contains("idea")) j["idea"] = s.ideaId;
         if (!j.contains("mesh_source")) j["mesh_source"] = s.meshPath;
@@ -843,8 +896,7 @@ void GuiApp::FinishCancel() {
 }
 
 void GuiApp::FrameTraining() {
-    InteractiveState& s = inter_;
-    if (s.cancelling && (!s.process || !s.process->Running() || GetTime() - s.cancelSentS >= 3.0)) FinishCancel();
+    InteractiveState& s = inter_; // the cancel's kill timer runs in PumpBackground (every screen)
     const bool running = s.process != nullptr;
     if (running && !s.cancelling) PollTraining();
     PumpEstimates();
@@ -928,13 +980,23 @@ void GuiApp::FrameTraining() {
                                   ". Some tools print nothing until they finish; the runner is still working.";
         y += DrawWrapped(alive, px(40), y, textW, px(16), ORANGE) + px(8);
     }
-    if (!s.lastLine.empty()) y += DrawWrapped(s.lastLine, px(40), y, textW, px(16), GRAY) + px(8);
+    // a failed run's last line is its error, shown plainly below (not twice)
+    if (!s.lastLine.empty() && !s.trainFailed) y += DrawWrapped(s.lastLine, px(40), y, textW, px(16), GRAY) + px(8);
     y = std::max(y + px(16), px(260));
     if (s.trainCancelled) {
         DrawText("Cancelled. The session is marked cancelled and cannot be opened.", px(40), y, px(18), ORANGE);
         y += px(40);
     }
-    if (s.trainFailed) y += DrawWrapped(s.trainError, px(40), y, textW, px(18), kRed) + px(16);
+    if (s.trainFailed) {
+        y += DrawWrapped(s.trainError, px(40), y, textW, px(18), kRed) + px(6);
+        if (!s.runnerLog.empty()) {
+            std::error_code lec;
+            const fs::path sessionLog = fs::path(s.outDir) / "log.txt";
+            const std::string logPath = !s.outDir.empty() && fs::is_regular_file(sessionLog, lec) ? sessionLog.string() : s.runnerLog;
+            y += DrawWrapped("Log: " + logPath, px(40), y, textW, px(15), GRAY);
+        }
+        y += px(16);
+    }
     if (running) {
         GuiSetState(s.cancelling ? STATE_DISABLED : STATE_NORMAL);
         cancel = GuiButton(Slot(px(40), y, px(200), px(44)), "Cancel");
@@ -943,8 +1005,10 @@ void GuiApp::FrameTraining() {
     } else {
         back = BackButton(y);
     }
+    MainMenuControl();
     DrawShortcuts(kInteractiveKeys, kInteractiveKeyCount);
     EndDrawing();
+    if (mainMenuAsked_) return; // Main menu: nothing else this screen asked for happens (HandleMainMenuAsk follows)
 
     if (cancel) CancelTraining();
     if (back) screen_ = Screen::PickIdea;
@@ -959,8 +1023,10 @@ void GuiApp::EnterTrainingDeps() {
     InteractiveState& s = inter_;
     s.depsConfirmRemove = false;
     if (!s.depsProcess) {
+        // an install stopped from the main menu (in this run of the app or an earlier one) says so
+        if (s.depsState.empty() && DepsStatusState(DepsDir()) == "stopped") s.depsState = "stopped";
         // a finished earlier run: its result stays on the screen until a new one starts
-        if (s.depsState != "ok" && s.depsState != "failed" && s.depsState != "removed") {
+        if (s.depsState != "ok" && s.depsState != "failed" && s.depsState != "removed" && s.depsState != "stopped") {
             s.depsError.clear();
             s.depsLogTail.clear();
         }
@@ -1094,6 +1160,9 @@ void GuiApp::FrameTrainingDeps() {
         y += DrawWrapped("Done. Restart NOSP to train.", px(40), y, textW, px(22), GREEN) + px(12);
     } else if (s.depsState == "removed") {
         y += DrawWrapped("Removed.", px(40), y, textW, px(20), GREEN) + px(12);
+    } else if (s.depsState == "stopped") {
+        y += DrawWrapped("Stopped: the last install was stopped from the main menu before it finished, so it is not used. Press "
+                         "Install to run it again.", px(40), y, textW, px(20), ORANGE) + px(12);
     }
     if (!s.depsError.empty()) y += DrawWrapped(s.depsError, px(40), y, textW, px(18), kRed) + px(8);
     if (!s.depsLogTail.empty()) {
@@ -1120,8 +1189,10 @@ void GuiApp::FrameTrainingDeps() {
         }
     }
     back = BackButton(ButtonRowY());
+    MainMenuControl();
     DrawShortcuts(kInteractiveKeys, kInteractiveKeyCount);
     EndDrawing();
+    if (mainMenuAsked_) return; // Main menu: nothing else this screen asked for happens (HandleMainMenuAsk follows)
 
     if (install) StartDepsInstaller(false);
     if (remove) {
@@ -1134,6 +1205,46 @@ void GuiApp::FrameTrainingDeps() {
         else s.depsError = error + ": start NOSP again by hand.";
     }
     if (back) screen_ = Screen::SessionStart;
+}
+
+void GuiApp::StopEstimates() {
+    // Each job's runner and its tree end (ChildProcess::Kill: the job object); its half-written answer is deleted. Its mesh
+    // is not marked done, so the next pick of that mesh asks again.
+    InteractiveState& s = inter_;
+    for (InteractiveState::EstimateJob& job : s.estJobs) {
+        if (job.process) job.process->Kill();
+        std::error_code ec;
+        fs::remove(job.file, ec);
+    }
+    s.estJobs.clear();
+    s.estQueue.clear();
+}
+
+void GuiApp::StopDepsInstaller() {
+    // The console's whole tree (cmd, PowerShell, pip, the Python installer) ends; status.json says "stopped", so the screen
+    // shows it and TrainingPython() does not use the half-installed venv.
+    InteractiveState& s = inter_;
+    if (!s.depsProcess) return;
+    s.depsProcess->Kill();
+    s.depsProcess.reset();
+    const fs::path dir = DepsDir();
+    if (!dir.empty()) {
+        try {
+            nlohmann::json j = nlohmann::json::object();
+            j["state"] = "stopped";
+            j["step"] = s.depsStep;
+            j["error"] = std::string(s.depsRemoving ? "the removal" : "the install") + " was stopped from the app's main menu before it finished";
+            std::error_code ec;
+            fs::create_directories(dir, ec);
+            std::ofstream out(dir / "status.json");
+            out << j.dump(1) << "\n";
+        } catch (...) {
+        }
+    }
+    s.depsState = "stopped";
+    s.depsError.clear();
+    s.depsLogTail.clear();
+    s.depsRestart = false;
 }
 
 // ---- load -------------------------------------------------------------------------------------
@@ -1228,8 +1339,10 @@ void GuiApp::FrameLoadSession() {
     if (!inter_.loadNote.empty()) {
         DrawText(Fit(inter_.loadNote, GetScreenWidth() - px(620) - px(40), fs).c_str(), px(620), by + px(12), fs, kRed);
     }
+    MainMenuControl();
     DrawShortcuts(kInteractiveKeys, kInteractiveKeyCount);
     EndDrawing();
+    if (mainMenuAsked_) return; // Main menu: nothing else this screen asked for happens (HandleMainMenuAsk follows)
 
     if (picked >= 0) inter_.sessionSel = picked;
     if (back) screen_ = Screen::SessionStart;
@@ -1279,6 +1392,35 @@ void GuiApp::OpenSmokeScreen(const std::string& name) {
     if (name == "start") return;
     if (name == "deps") {
         EnterTrainingDeps();
+        return;
+    }
+    if (name == "options") {
+        // a scene method's options screen (the first scene feature), for pictures of its buttons
+        for (std::size_t i = 0; i < features_.size(); ++i) {
+            if (features_[i].built && !features_[i].ownScene) {
+                EnterOptions(i);
+                break;
+            }
+        }
+        return;
+    }
+    if (name == "deps-fake") {
+        // the Training dependencies screen with a stand-in install running: a console that pings for 2 min (cmd -> ping, a
+        // tree like cmd -> PowerShell -> pip), never the real installer; for the Main menu's "Stop the install?" check
+        EnterTrainingDeps();
+        const char* comspec = std::getenv("ComSpec");
+        const std::string cmd = comspec != nullptr && comspec[0] != '\0' ? comspec : "C:\\Windows\\System32\\cmd.exe";
+        inter_.depsProcess = std::make_unique<ChildProcess>();
+        std::string error;
+        if (!inter_.depsProcess->StartConsole(cmd, "/d /c \"ping -n 120 127.0.0.1 >nul\"", RepoRoot().string(), error)) {
+            std::fprintf(stderr, "[NOSP] smoke: the stand-in install could not start: %s\n", error.c_str());
+            inter_.depsProcess.reset();
+            return;
+        }
+        inter_.depsRemoving = false;
+        inter_.depsState = "running";
+        inter_.depsStep = "smoke stand-in (ping), not the real install";
+        inter_.depsPollS = GetTime(); // its status.json is not written: PollDepsInstaller sees it alive
         return;
     }
     if (name == "open") {
