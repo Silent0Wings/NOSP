@@ -199,7 +199,11 @@ def test_quick_idea_149() -> None:
     with_temp(body)
 
 
-MEASURED_QUICK = {"09": 11.0, "75": 5.0, "149": 19.0, "14": 7.0, "157": 11.6, "146": 8.9, "168": 13.6, "169": 24.1, "175": 28.3}  # wall seconds of the quick runs on the torus (this machine, warm; a cold first run took 36)
+MEASURED_QUICK = {"09": 11.0, "75": 5.0, "149": 11.0, "14": 7.0, "157": 11.6, "146": 8.9, "168": 13.6, "169": 24.1, "175": 28.3}  # wall seconds of the quick runs on the torus (this machine; 149: the app's session 20261123-162914, 11 s)
+
+# The app's real full sessions of 2026-11-23 (%LOCALAPPDATA%/NOSP/sessions, wall seconds from started to ended, RTX 3080 laptop):
+# (idea, triangles, wall seconds). The model alone (no past sessions) must land within 30 % of each.
+REAL_FULL = [("160", 20, 9.0), ("165", 672768, 20.0), ("165", 5382144, 264.0), ("175", 11102, 62.0), ("169", 672768, 1709.0)]
 
 
 def test_estimate_quick_within_factor_two() -> None:
@@ -211,6 +215,29 @@ def test_estimate_quick_within_factor_two() -> None:
         assert est["stages"] and abs(est["total_seconds"] - sum(s["seconds"] for s in est["stages"])) < 0.5
         assert wall / 2 <= est["total_seconds"] <= wall * 2, (idea, est["total_seconds"], wall)
         print(f"  estimate {idea} quick: {est['total_seconds']} s against {wall} s measured ({est['source']})")
+
+
+def test_estimate_all_matches_the_real_full_sessions() -> None:
+    """--idea all answers every idea, quick and full, in one call; the model matches the app's real full sessions."""
+    root = Path(tempfile.mkdtemp(prefix="nosp_est_"))
+    try:
+        empty = root / "sessions"
+        empty.mkdir()
+        for idea, tris, wall in REAL_FULL:
+            proc = subprocess.run([PY, "-I", str(RUNNER), "--idea", "all", "--mesh", str(MESH), "--triangles", str(tris), "--estimate",
+                                   "--sessions-dir", str(empty)], capture_output=True, text=True, timeout=120)
+            assert proc.returncode == 0, proc.stderr
+            out = json.loads(proc.stdout)
+            assert out["triangles"] == tris and len(out["estimates"]) == 2 * 24, len(out["estimates"])
+            for e in out["estimates"]:
+                assert "error" not in e, e
+                assert abs(e["total_seconds"] - sum(s["seconds"] for s in e["stages"])) < 0.5, e
+                assert "total_seconds_cold" not in e and "cold_note" not in e, e  # no first-run term: it did not show again
+            full = next(e for e in out["estimates"] if e["idea"] == idea and not e["quick"])
+            assert wall * 0.7 <= full["total_seconds"] <= wall * 1.3, (idea, tris, full["total_seconds"], wall)
+            print(f"  estimate {idea} full on {tris} triangles: {full['total_seconds']} s against {wall} s real")
+    finally:
+        shutil.rmtree(root, ignore_errors=True)
 
 
 def test_progress_updates_between_stages() -> None:
@@ -341,12 +368,12 @@ def test_idea_160_trains_the_149_network_when_there_is_no_session() -> None:
             assert est.returncode == 0, est.stderr
             return json.loads(est.stdout)["total_seconds"]
 
-        # the estimate is 149's typical (warm GPU) time plus the cache stage; the first run after idle (labels 17 s, not 4 s) is reported apart as total_seconds_cold
+        # the estimate is 149's time plus the cache stage (quick: 0.1 s); no separate first-run term (it did not show in the real sessions)
         total = estimate("160")
-        assert abs(total - estimate("149") - 0.2) < 0.15, (total, estimate("149"))
+        assert abs(total - estimate("149") - 0.1) < 0.15, (total, estimate("149"))
         assert seconds / 2 <= total <= seconds * 3, (total, seconds)
-        cold = json.loads(subprocess.run([PY, "-I", str(RUNNER), "--idea", "160", "--mesh", str(MESH), "--quick", "--estimate", "--sessions-dir", str(empty_sessions(root))], capture_output=True, text=True, timeout=60).stdout)
-        assert cold["total_seconds_cold"] > total + 10 and "first run" in cold["cold_note"], cold
+        again = json.loads(subprocess.run([PY, "-I", str(RUNNER), "--idea", "160", "--mesh", str(MESH), "--quick", "--estimate", "--sessions-dir", str(empty_sessions(root))], capture_output=True, text=True, timeout=60).stdout)
+        assert "total_seconds_cold" not in again and "cold_note" not in again, again
         print(f"  idea 160 quick with no 149 session: {seconds:.1f} s (estimate {total} s), stages {session['stage_seconds']}")
     with_temp(body)
 

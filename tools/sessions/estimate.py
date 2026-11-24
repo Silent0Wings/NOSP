@@ -7,7 +7,9 @@ Two sources, the second preferred when it exists:
      A stage that works on the mesh grows with the square root of the triangle count (the labellers and measurers are
      tree-based; checked only on the tori and the bunny, so it is a rough scale), a training stage does not depend on it.
   2. Past sessions (sessions/*/session.json, status done, same idea, same quick flag, triangles within a factor of 2):
-     the median seconds per stage, scaled by the square-root rule for the mesh-dependent stages.
+     the median seconds per stage, each moved to this mesh by the model's ratio for that stage.
+Ideas 149, 160, 165, 171, 175 and the scene stages are fitted on the app's real full sessions (see X149_* below); the others
+still rest on the quick torus runs and the winners' recorded runs.
 """
 from __future__ import annotations
 
@@ -37,20 +39,44 @@ FULL_WORK = {"09": 1.0, "59": 1024 / 240, "47": 1.0, "61": 1024 / 240, "56": 1.0
 
 # Ideas that build on a session of another idea: (base idea, own stage, quick seconds on the torus, recorded full seconds, kind).
 # With a finished base session on the mesh the base's stages become one "reuse" copy; without it the base's stages run first.
-FOLLOW = {"160": ("149", "onion", 0.2, 1.5, "fixed"), "165": ("149", "onion", 0.2, 1.5, "fixed"),
+FOLLOW = {"160": ("149", "onion", 0.1, 0.2, "onion"), "165": ("149", "onion", 0.1, 0.2, "onion"),  # see X149_ONION_*
           "62": ("56", "rejitter", 1.0, 168.6, "mesh"),     # winner 62's score stage: 168.6 s on the bunny, 972 views, 3 seeds
           "81": ("75", "time", 1.0, 60.0, "mesh")}          # idea 80's timer, 50 repeats; the winner's units took 13 to 286 s
 REUSE_SECONDS = {True: 0.1, False: 3.0}
 
-# Idea 149: measured on the torus (quick), warm GPU (a second run in the same hour): rig-poses 0.03, labels 3.1 (two tool launches
-# of 1.3 s, 0.5 s of work), train 2.05, export 0, guard 1.0. The first run after the machine has been idle is slower because the
-# CUDA driver, the tool binaries and torch are loaded from cold: labels 17.7 (two launches of 8.6 s), train 5.8, guard 1.3. That
-# one-time cost is kept apart (X149_COLD_EXTRA) and reported as "first run of the day up to N s", not folded into the typical time.
-# Training work is poses x epochs x parts; labels work is poses.
-X149_QUICK = {"rig-poses": 0.05, "labels_fixed": 2.6, "labels_work": 0.5, "train": 2.05, "export": 0.05, "guard": 1.05}
-X149_COLD_EXTRA = {"labels": 14.6, "train": 3.75, "guard": 0.25}   # cold minus warm seconds, measured on the torus, fixed per run
-COLD_IDEAS = {"149": "149", "160": "149", "165": "149", "171": "149", "175": "149"}
+# Idea 149 (and the chain of 160, 165, 171, 175 without a base session), fitted on the app's real full sessions of 2026-11-23
+# (RTX 3080 laptop GPU, stage_seconds of session.json): 20 triangles (160): labels 2.5, train 3.1, guard 1.1; 11 102 (175 on
+# dragon_res4): labels 2.9, train 4.2, guard 1.1; 672 768 (165 on 1.obj): rig-poses 0.9, labels 7.0, train 6.5, guard 2.9;
+# 5 382 144 (165 on 2.obj): rig-poses 7.3, labels 43.2, train 132.2, guard 72.4. rig-poses and labels grow with the triangles;
+# train and guard have a fixed start-up plus a term that grows faster than the triangles (both about triangles ^ 1.75 between the
+# last two meshes: the per-pose part masks no longer fit the GPU's caches). The old model (train = poses x epochs x parts against
+# the torus) said 25.7 h for the 2.obj run that took 264 s; it is replaced. Quick runs: the torus quick session (labels 3.5, train
+# 3.3, guard 1.1, 2026-11-23) for the fixed part; their mesh terms are scaled by the work against a full run (poses, poses x
+# epochs, held views), not measured on a large mesh.
+# The earlier "first run of the day" term (labels 17.7 s instead of 3.1 once after idle) did not show again: the 160 run of
+# 2026-11-23 21:08, after 3.5 h idle, had labels 2.5 s. It is no longer added or reported.
+X149_QUICK = {"labels": 3.3, "train": 3.3, "guard": 1.1}
+X149_FULL = {"labels": 2.5, "train": 3.1, "guard": 1.1}
+X149_RIG_PER_TRI, X149_LABELS_PER_TRI = 1.36e-6, 7.5e-6
+X149_TRAIN_COEF, X149_TRAIN_POW = 6.79, 1.749     # seconds x (triangles / 1e6) ^ power, above the fixed part
+X149_GUARD_COEF, X149_GUARD_POW = 3.63, 1.769
+X149_ONION_FIXED, X149_ONION_PER_TRI = 0.2, 1.1e-7  # 160 / 165's onion stage: 0.2 s at 20 and 672k triangles, 0.8 s at 5.38M
 X149_SETTINGS = {True: (96, 20, 8), False: (1024, 12, 48)}  # poses, epochs, held views
+RUNNER_FIXED_S, RUNNER_PER_TRI = 2.5, 1.0e-6  # the runner's own start (python, torch, CUDA check, mesh copy and hash): wall minus stages
+                                              # was 2.1 to 3.6 s on the small meshes and 8 s on 5.38M triangles
+
+
+def x149_stages(quick: bool, tris: int) -> List[Dict[str, Any]]:
+    poses, epochs, held = X149_SETTINGS[quick]
+    fposes, fepochs, fheld = X149_SETTINGS[False]
+    pose_w, train_w, held_w = (poses + held) / (fposes + fheld), poses * epochs / (fposes * fepochs), held / fheld
+    base = X149_QUICK if quick else X149_FULL
+    m = max(tris, 1) / 1e6
+    return [{"name": "rig-poses", "seconds": X149_RIG_PER_TRI * tris * pose_w},
+            {"name": "labels", "seconds": base["labels"] + X149_LABELS_PER_TRI * tris * pose_w},
+            {"name": "train", "seconds": base["train"] + X149_TRAIN_COEF * m ** X149_TRAIN_POW * train_w},
+            {"name": "export", "seconds": 0.05},
+            {"name": "guard", "seconds": base["guard"] + X149_GUARD_COEF * m ** X149_GUARD_POW * held_w}]
 
 
 # Idea 157 (measured on the torus, quick: 40 views x 6 shells, 16 rays, 3 epochs): dataset 4.3 s (tool start 0.3 s, the rest per view
@@ -121,13 +147,17 @@ def x145_stages(idea: str, quick: bool, tris: int, settings: Dict[str, Any]) -> 
 
 
 # The scene winners (168, 169, 171, 174, 164, 175). The one-mesh scene (ideas/scene.py: three layouts of 10, 40 and 160 copies and
-# 27 camera paths) takes 3.3 s on the torus and does not depend on the mesh size (the layout reads the vertices once). Measured on the
-# torus, quick: 168 and 174 = a 145 session (reused: 0.1 s) + scene 3.5 s; 169: fill 12 to 14 s, check 1 to 2 s; 164: 0.03 s.
-# The sun-table fill is the winner's GPU tool: 76 176 depth renders of the torus in 12 s, and on the recorded meshes about 3 min
-# (100k triangles), 5 to 7 min (250k) and 8.5 min (500k): the file times of playground/_output/169_scene_shadow_tables/tables, one
-# mesh after the other. Fitted: 12 s + 168 s x ((triangles - 768) / 100 000) ^ 0.6 (100k: 180 s, 250k: 303 s, 500k: 521 s).
-X_SCENE_S = 3.3
-X169_FILL_FIXED_S, X169_FILL_PER_100K_S, X169_FILL_POWER = 12.0, 168.0, 0.6
+# 27 camera paths) takes 2.9 s on the torus, 3.6 s on 11k triangles and 20.9 s on 672k (the app's sessions of 2026-11-23: it writes
+# the mesh for the tool, so it grows with the triangles). Measured on the torus, quick: 168 and 174 = a 145 session (reused: 0.1 s)
+# + scene; 169: fill 12 to 14 s, check 1.0 to 1.1 s; 164: 0.03 s. Full 175 on dragon_res4 (11 102 triangles): fill 45.2 s, check 1.3 s.
+# The sun-table fill is the winner's GPU tool (76 176 depth renders over the three scene layouts). Fitted on the app's own sessions
+# of 2026-11-23: 12.8 s on the torus (768 triangles), 45.2 s on dragon_res4 (11 102) and 1672.9 s on 1.obj (672 768, the owner's
+# 169 run): 12.8 s + 275 s x ((triangles - 768) / 100 000) ^ 0.943, close to linear. The earlier fit (3 min at 100k, 8.5 min at
+# 500k, from the file times of playground/_output/169_scene_shadow_tables/tables) said 540 s for 1.obj, three times too low.
+# The check stage: 1.0 s on the torus, 1.3 s at 11k, 6.6 s at 672k.
+X_SCENE_FIXED_S, X_SCENE_PER_TRI = 2.9, 2.7e-5
+X169_FILL_FIXED_S, X169_FILL_PER_100K_S, X169_FILL_POWER = 12.8, 275.0, 0.943
+X169_CHECK_FIXED_S, X169_CHECK_PER_TRI = 1.0, 8.3e-6
 X164_TABLE_S, X164_TABLE_MB_LOW, X164_TABLE_MB_HIGH = 38.0, 298.0, 463.0   # the app's fill at open: 32 s recorded (nine meshes), 43 s and 298 MB measured on the torus, quick
 
 
@@ -135,21 +165,25 @@ def x169_fill_seconds(tris: int) -> float:
     return X169_FILL_FIXED_S + X169_FILL_PER_100K_S * (max(tris - QUICK_REF_TRIS, 0) / 1e5) ** X169_FILL_POWER
 
 
+def scene_seconds(tris: int) -> float:
+    return X_SCENE_FIXED_S + X_SCENE_PER_TRI * tris
+
+
 def x169_stages(quick: bool, tris: int) -> List[Dict[str, Any]]:
     fill = x169_fill_seconds(tris)
-    return [{"name": "fill", "seconds": fill}, {"name": "check", "seconds": 2.0 if quick else 2.0 + 0.1 * fill}]
+    return [{"name": "fill", "seconds": fill}, {"name": "check", "seconds": X169_CHECK_FIXED_S + X169_CHECK_PER_TRI * tris}]
 
 
 def scene_model(idea: str, quick: bool, tris: int, settings: Dict[str, Any]) -> List[Dict[str, Any]]:
     out: List[Dict[str, Any]] = []
     if idea in ("168", "174"):
         out = model("145", quick, tris, settings)   # reuse (a base 145 session in settings) or the whole chain
-        return out + [{"name": "scene", "seconds": X_SCENE_S}]
+        return out + [{"name": "scene", "seconds": scene_seconds(tris)}]
     if idea == "169":
-        return [{"name": "scene", "seconds": X_SCENE_S}] + x169_stages(quick, tris)
+        return [{"name": "scene", "seconds": scene_seconds(tris)}] + x169_stages(quick, tris)
     if idea in ("171", "175"):
         out = model("149", quick, tris, settings) if not settings.get("base_session") else [{"name": "reuse", "seconds": REUSE_SECONDS[quick]}]
-        out.append({"name": "scene", "seconds": X_SCENE_S})
+        out.append({"name": "scene", "seconds": scene_seconds(tris)})
         if idea == "175":
             out += x169_stages(quick, tris) + [{"name": "summary", "seconds": 0.0}]
         return out
@@ -172,7 +206,11 @@ def model(idea: str, quick: bool, tris: int, settings: Dict[str, Any]) -> List[D
             out = model(base, quick, tris, settings)
         ref = QUICK_REF_TRIS if quick else FULL_REF_TRIS
         sec = q if quick else full
-        out.append({"name": name, "seconds": sec * _mesh_scale(tris, ref) if kind == "mesh" else sec})
+        if kind == "onion":
+            sec = sec + X149_ONION_PER_TRI * tris
+        elif kind == "mesh":
+            sec = sec * _mesh_scale(tris, ref)
+        out.append({"name": name, "seconds": sec})
         return out
     if idea in ("145", "147", "125"):
         return x145_stages(idea, quick, tris, settings)
@@ -200,17 +238,7 @@ def model(idea: str, quick: bool, tris: int, settings: Dict[str, Any]) -> List[D
             out.append({"name": "train", "seconds": X157_FIXED_TRAIN_S + X157_RECORDED_TRAIN_S * rows})
         return out
     if idea == "149":
-        q = X149_QUICK
-        poses, epochs, held = X149_SETTINGS[quick]
-        qposes, qepochs, _ = X149_SETTINGS[True]
-        parts = max(1.0, tris / 64.0) / (QUICK_REF_TRIS / 64.0)  # parts against the torus's 24
-        mesh = _mesh_scale(tris, QUICK_REF_TRIS)
-        out.append({"name": "rig-poses", "seconds": q["rig-poses"]})
-        out.append({"name": "labels", "seconds": q["labels_fixed"] + q["labels_work"] * (poses + held) / (qposes + 8) * mesh})
-        out.append({"name": "train", "seconds": q["train"] * (poses * epochs) / (qposes * qepochs) * parts})
-        out.append({"name": "export", "seconds": q["export"]})
-        out.append({"name": "guard", "seconds": q["guard"]})
-        return out
+        return x149_stages(quick, tris)
     ref = QUICK_REF_TRIS if quick else FULL_REF_TRIS
     for name, (q, full, kind) in BASE[idea].items():
         base = q if quick else full * (FULL_WORK[idea] if kind != "fixed" else 1.0)
@@ -222,8 +250,12 @@ def model(idea: str, quick: bool, tris: int, settings: Dict[str, Any]) -> List[D
     return out
 
 
-def from_history(idea: str, quick: bool, tris: int, sessions_dir: Path) -> Optional[Dict[str, List[float]]]:
+def from_history(idea: str, quick: bool, tris: int, settings: Dict[str, Any],
+                 sessions_dir: Path) -> Optional[Dict[str, List[float]]]:
+    """Past done sessions of this idea (same quick flag, triangles within a factor of 2): their stage seconds, each moved to this
+    mesh by the model's own ratio for that stage (the model's seconds here over its seconds at the past session's triangles)."""
     per_stage: Dict[str, List[float]] = {}
+    here = {st["name"]: st["seconds"] for st in model(idea, quick, tris, settings)}
     count = 0
     for sj in sorted(sessions_dir.glob("*/session.json")) if sessions_dir.is_dir() else []:
         try:
@@ -236,39 +268,44 @@ def from_history(idea: str, quick: bool, tris: int, sessions_dir: Path) -> Optio
         if not t or not (0.5 <= t / max(tris, 1) <= 2.0):
             continue
         count += 1
+        there = {st["name"]: st["seconds"] for st in model(idea, quick, int(t), settings)}
         for name, sec in (d.get("stage_seconds") or {}).items():
-            per_stage.setdefault(name, []).append(float(sec) * (math.sqrt(max(tris, 1) / t)))
+            ratio = here[name] / there[name] if there.get(name, 0.0) > 0.05 and name in here else 1.0
+            per_stage.setdefault(name, []).append(float(sec) * ratio)
     return per_stage if count else None
+
+
+def _approx(seconds: float) -> str:
+    """"40 s", "28 min", "3.3 h": a time for a note."""
+    if seconds < 90:
+        return f"{seconds:.0f} s"
+    if seconds < 5400:
+        return f"{seconds / 60:.0f} min"
+    return f"{seconds / 3600:.1f} h"
 
 
 def estimate(idea: str, quick: bool, tris: int, settings: Dict[str, Any], sessions_dir: Path) -> Dict[str, Any]:
     stages = model(idea, quick, tris, settings)
-    hist = from_history(idea, quick, tris, sessions_dir)
+    hist = from_history(idea, quick, tris, settings, sessions_dir)
     source = "model"
     if hist:
         for st in stages:
             if st["name"] in hist:
                 st["seconds"] = statistics.median(hist[st["name"]])
         source = "model + median of past sessions"
-    # the start of the runner (python, torch import, CUDA check) before the first stage: about 3.5 s measured
-    stages.insert(0, {"name": "device check", "seconds": 3.5})
+    # the start of the runner (python, torch import, CUDA check, the mesh copied and hashed) before the first stage
+    stages.insert(0, {"name": "device check", "seconds": RUNNER_FIXED_S + RUNNER_PER_TRI * tris})
     for st in stages:
         st["seconds"] = round(st["seconds"], 1)
     out = {"idea": idea, "quick": quick, "triangles": tris, "source": source, "stages": stages,
            "total_seconds": round(sum(st["seconds"] for st in stages), 1)}
     notes: List[str] = []
-    if idea in COLD_IDEAS and not settings.get("base_session"):
-        extra = round(sum(v for k, v in X149_COLD_EXTRA.items() if any(st["name"] == k for st in stages)), 1)
-        out["cold_start_extra_seconds"] = extra
-        out["total_seconds_cold"] = round(out["total_seconds"] + extra, 1)
-        out["cold_note"] = (f"typical (warm GPU) time; the first run after the machine was idle can take up to "
-                            f"{out['total_seconds_cold']:g} s: the driver and the tools load from cold once")
     if idea in ("168", "174", "169", "171", "175", "164"):
         out["scaling"] = ("the recorded scene is nine meshes of 100k to 500k triangles; a session's scene is copies of your one mesh "
                           "(S10, S40, S160), so draw numbers are for one geometry repeated")
     if idea in ("169", "175"):
-        notes.append(f"the sun-table fill (GPU tool, 256 sun cells) takes {x169_fill_seconds(tris):.0f} s on this mesh: about 3 min at 100k "
-                     f"triangles and 8.5 min at 500k on the recorded tables")
+        notes.append(f"the sun-table fill (GPU tool, 256 sun cells) takes about {_approx(next(st['seconds'] for st in stages if st['name'] == 'fill'))} on this mesh and prints nothing until it ends "
+                     f"(28 min measured on 672k triangles)")
     if idea == "164":
         lights = int(settings.get("lights", 128))
         lo, hi = X164_TABLE_MB_LOW * lights / 128.0, X164_TABLE_MB_HIGH * lights / 128.0
@@ -281,11 +318,28 @@ def estimate(idea: str, quick: bool, tris: int, settings: Dict[str, Any], sessio
         if hi > 512:
             notes.append("WARNING: that can pass the app's 512 MB limit; the session would then not open (use fewer lights)")
     if notes:
-        out["note"] = "; ".join(notes + ([out["cold_note"]] if "cold_note" in out else []))
-    elif "cold_note" in out:
-        out["note"] = out["cold_note"]
+        out["note"] = "; ".join(notes)
     if idea in ("145", "147", "125"):
         out["scaling"] = ("recorded stage seconds of ideas 136, 132, 95 and 125 per tier mesh (mean 240673 triangles), scaled by the "
                           "mesh: square root for the tracers, linear for the network; 132's recorded 4 h is its timed benchmark "
                           "(12756 s over 27 units), not the table build (518 s over 27 tables), and is not in this estimate")
     return out
+
+
+def estimate_all(ideas: List[str], load_module: Any, args: Any, mesh_src: Path, tris: int,
+                 sessions_dir: Path) -> Dict[str, Any]:
+    """Every idea, quick and full, in one call (the app asks for the whole list at once: one Python start, the mesh read once).
+    An idea whose settings cannot be made has {"error": ...} in place of the estimate."""
+    out: List[Dict[str, Any]] = []
+    for idea in ideas:
+        mod = load_module(idea)
+        for quick in (True, False):
+            try:
+                settings = mod.settings(idea, quick, None)
+                if hasattr(mod, "configure"):
+                    args.quick = quick
+                    mod.configure(settings, idea, args, mesh_src, sessions_dir)
+                out.append(estimate(idea, quick, tris, settings, sessions_dir))
+            except Exception as exc:  # one idea's failure does not hide the others
+                out.append({"idea": idea, "quick": quick, "error": str(exc)})
+    return {"triangles": tris, "estimates": out}

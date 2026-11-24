@@ -6,6 +6,7 @@
 
 #include "nosp/features/DataRoot.hpp"
 #include "nosp/features/SceneFeature.hpp"
+#include "nosp/ui/FlyCamera.hpp"
 #include "nosp/ui/SessionProcess.hpp"
 #include "nosp/scene/WinnerScene.hpp"
 #include "raylib.h"
@@ -16,6 +17,7 @@
 #include <future>
 #include <map>
 #include <memory>
+#include <set>
 #include <utility>
 #include <string>
 #include <vector>
@@ -33,8 +35,11 @@ struct GuiOptions {
     std::string smokeFeature = "plain"; ///< --gui-smoke-feature ID
     std::string smokeDiagram;           ///< --gui-smoke-diagram ID: the menu opens that diagram (held 10 s), then exits 0
     bool smokeKeyD = false;             ///< --gui-smoke-key-d: the running screen opens its diagram at frame 30 (held 10 s)
+    bool smokeShortcuts = false;        ///< --gui-smoke-shortcuts: the shortcut panel starts open (pictures of it)
+    bool smokeSpin = false;             ///< --gui-smoke-spin: the smoke run uses the free camera and turns it 2 degrees a frame, logging the yaw
     std::string smokeTab;               ///< --gui-smoke-tab KEY: the menu opens on that category, held 5 s, then exits 0
     std::string smokeScreen;            ///< --gui-smoke-screen NAME (start, mesh, idea, training, load): opens that interactive screen
+    std::string smokeScreenMesh;        ///< --gui-smoke-screen-mesh PATH: the mesh those screens show (default: the bunny)
     std::string smokeShot;              ///< --gui-smoke-shot PATH: a screenshot of the smoke tab or screen, taken after ~1 s
     std::string smokeMesh;              ///< --gui-smoke-mesh PATH: the mesh path the file dialog would return (the dialog is not opened)
     std::string smokeIdea;              ///< --gui-smoke-idea ID: with --gui-smoke-mesh, trains that winner, then opens the session
@@ -48,6 +53,21 @@ struct GuiOptions {
 
 /// The bunny/dragon viewer, run from the menu in the same window. Returns when Esc is pressed: its exit code.
 using BunnyViewerFn = std::function<int()>;
+
+/// The scale of the menu's and the interactive screens' layout: 1 at the default 1280 x 720 window, larger when the window is
+/// larger (a maximized window), so text and rows grow with it instead of staying in the top-left corner. Clamped to [1, 3].
+float UiScale();
+
+/// One keyboard shortcut of a screen. Each screen's handlers read its table, and the shortcut panel (H) lists the same table,
+/// so the two cannot drift apart.
+struct Shortcut {
+    int key;           ///< raylib KEY_*
+    const char* label; ///< as shown: "G", "F1", "Esc"
+    const char* what;  ///< what it does, in a few words
+};
+
+/// H opens and closes the shortcut panel on every GUI screen (its state is kept across screens for the session).
+inline constexpr int kShortcutsKey = KEY_H;
 
 /// Word-wrapped lines of `text` that fit `maxWidth` pixels at `size` pixels.
 std::vector<std::string> WrapText(const std::string& text, int maxWidth, int size);
@@ -87,8 +107,8 @@ struct TimeEstimate {
     bool failed = false;
     double total = 0.0;
     std::vector<std::pair<std::string, double>> stages; ///< "device check" first, then the idea's stages
-    std::string note;  ///< a plain remark of the estimate (memory, a long fill, the first-run warm-up)
-    double cold = 0.0; ///< total of the first run after the machine was idle (0 = the same as total)
+    std::string note;   ///< a plain remark of the estimate (memory, a long fill)
+    std::string source; ///< "model" or "model + median of past sessions"
 };
 
 /// What the interactive screens keep between frames.
@@ -127,17 +147,19 @@ struct InteractiveState {
     /// finished sessions of this mesh that 160, 165, 62 and 81 can reuse: (idea, folder name); filled when the idea screen opens
     std::vector<std::pair<std::string, std::string>> baseCands;
     int baseSel = -1;           ///< -1: the runner takes the newest of the base idea on this mesh; else an index into the matching baseCands
-    // time estimates: one per idea, quick and full, for the chosen mesh; computed one runner call at a time in the background
+    // time estimates: every idea, quick and full, for the chosen mesh; one runner call per mesh (--idea all) in the background
     std::map<std::string, TimeEstimate> estimates; ///< key: mesh path | triangles | idea | quick/full
-    std::vector<std::string> estQueue;             ///< keys still to ask for
+    std::vector<std::string> estQueue;             ///< meshes (mesh path | triangles) still to ask for
+    std::set<std::string> estDone;                 ///< meshes whose call ended: a key still missing then has no estimate
     struct EstimateJob {
         std::unique_ptr<ChildProcess> process;
-        std::string key;  ///< the key being asked for
+        std::string key;  ///< the mesh being asked for (mesh path | triangles)
         std::string file; ///< its output file
     };
-    std::vector<EstimateJob> estJobs;              ///< at most 4 runner calls at once (each is a short Python start)
+    std::vector<EstimateJob> estJobs;              ///< at most 2 runner calls at once
     std::string stageSeen;                         ///< the stage the training screen last saw
     double stageStartElapsed = 0.0;                ///< elapsed seconds when that stage began
+    double lastOutputS = 0.0;                      ///< GetTime() when the runner's stage or last line last changed
     bool cancelling = false;    ///< CTRL_BREAK sent, waiting for the runner to end (3 s, then the tree is killed)
     double cancelSentS = 0.0;
 };
@@ -202,6 +224,8 @@ private:
     void OpenDiagram(std::size_t index);
     void UpdateDiagram(); ///< closes it when its time is up or the mouse is pressed
     void DrawDiagram();   ///< the overlay, fading out over its last 0.3 s
+    /// The "H: shortcuts" hint at the bottom right and, when open, the panel listing `keys` (plus `extra` lines) above it.
+    void DrawShortcuts(const Shortcut* keys, std::size_t count, const std::vector<std::string>& extra = {});
 
     // GuiRunning.cpp: the running screen
     void FrameRunning();
@@ -259,7 +283,7 @@ private:
     std::size_t pathFrame_ = 0;
 
     // running
-    bool showPlain_ = false; ///< S: the full view shows the plain pipeline
+    bool showPlain_ = false; ///< P: the full view shows the plain pipeline
     bool split_ = false;     ///< V: plain on the left, chosen on the right
     RenderTexture2D targetChosen_{};
     RenderTexture2D targetPlain_{};
@@ -271,6 +295,9 @@ private:
     double avgChosenGpuUs_ = -1.0;
     double avgBaseGpuUs_ = -1.0;
     bool debugView_ = false; ///< G: the chosen method's debug view (SceneFeature::SetDebugView), off by default
+    FlyCamera fly_;          ///< the free camera's angles (yaw wraps, pitch clamped); reset when a scene starts
+    bool mouseLook_ = false; ///< the right mouse button is held: the cursor is hidden and locked, mouse moves turn the camera
+    bool showShortcuts_ = false; ///< H: the shortcut panel is open (kept across screens)
 
     // interactive mode
     InteractiveState inter_;

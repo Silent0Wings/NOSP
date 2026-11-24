@@ -83,7 +83,7 @@ public:
     }
     const char* Limit() const noexcept override {
         return "The recorded path is a slow 4-degree sway, and pose-keyed caches win only for a slow camera (idea 163: "
-               "about 0.3 to 1.8 degrees a frame); 165's hardware record was invalid.";
+               "about 0.3 to 1.8 degrees a frame); 165's recorded run had a performance hiccup.";
     }
 
     bool Load(const scene::WinnerScene& /*scene*/, std::string& error, const ProgressFn& progress) override {
@@ -168,6 +168,9 @@ public:
     const char* OwnBaselineName() const noexcept override { return "the whole mesh, one draw"; }
 
     void SetDebugView(bool on) override { debugOn_ = on; }
+    const char* KeysHelp() const noexcept override {
+        return dataroot::ActiveFor("149") ? "M: next mode (149 / 160 / 165)" : "M: next mode (149 / 160 / 165)   N: next mesh";
+    }
     const char* DebugLegend() const noexcept override {
         return "Green means the picture came from the cache this frame and orange means the network ran (it flashes at the "
                "moment of a miss); the dots and the cone are the stored eyes of the mode's cache.";

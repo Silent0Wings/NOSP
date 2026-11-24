@@ -268,6 +268,9 @@ public:
     const FrameStats& Stats() const noexcept override { return stats_; }
 
     void SetDebugView(bool on) override { debugOn_ = on; }
+    const char* KeysHelp() const noexcept override {
+        return set_.meshes.size() > 1 ? "M: next mesh   T: 145 / 147 (normal bins)" : "T: 145 / 147 (normal bins)";
+    }
     const char* DebugLegend() const noexcept override {
         return "magenta ghosts are the groups the table skips for this mesh; the yellow glyph shows the camera's cell and "
                "distance band (row R of the table).";

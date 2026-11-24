@@ -3125,6 +3125,12 @@ if(NOSP_BUILD_TESTS)
     target_link_libraries(nosp_dataroot_session_tests PRIVATE nosp_core)
     add_test(NAME dataroot_sessions COMMAND nosp_dataroot_session_tests)
     set_tests_properties(dataroot_sessions PROPERTIES TIMEOUT 60 WORKING_DIRECTORY "${CMAKE_SOURCE_DIR}")
+    # The running screen's free camera: yaw wraps past 360 degrees, pitch stops at +-89 (header-only maths, no window).
+    add_executable(nosp_fly_camera_tests ${CMAKE_CURRENT_SOURCE_DIR}/tests/ui/test_fly_camera.cpp)
+    target_include_directories(nosp_fly_camera_tests PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/include)
+    target_link_libraries(nosp_fly_camera_tests PRIVATE raylib)
+    add_test(NAME fly_camera COMMAND nosp_fly_camera_tests)
+    set_tests_properties(fly_camera PROPERTIES TIMEOUT 30)
 endif()
 
 # -----------------------------------------------------------------------------

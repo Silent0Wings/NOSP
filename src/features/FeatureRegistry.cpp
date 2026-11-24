@@ -89,7 +89,7 @@ RecordedResult RecordedFor(std::string_view id) noexcept {
     if (id == "149")
         return { "speed",
                  "Recorded: V3 (149) is 36.5 / 37.2 / 51.8 % faster than the whole mesh at T100k / T250k / T500k; V2 (160) "
-                 "15.4 / 28.9 / 44.5 %; 165 40 to 52 % (its hardware record was invalid)." };
+                 "15.4 / 28.9 / 44.5 %; 165 40 to 52 % (its recorded run had a performance hiccup)." };
     if (id == "125")
         return { "speed (unearned)",
                  "Recorded: 13 to 25 % faster than the whole mesh, counting the CPU work; unearned, because a constant mask "

@@ -13,10 +13,14 @@
 
 #include <algorithm>
 #include <cctype>
+#include <cmath>
 #include <cstdio>
 #include <ctime>
 #include <filesystem>
 #include <fstream>
+#include <functional>
+#include <string>
+#include <vector>
 
 namespace nosp::ui {
 
@@ -161,23 +165,58 @@ double NumberOf(const nlohmann::json& j, std::initializer_list<const char*> keys
     return fallback;
 }
 
-/// "12 s", "4 min", "1.5 h": a rough time for a label.
+/// "~12 s", "~4 min", "~1.5 h": a rough time, short enough for a list row.
 std::string Approx(double s) {
-    if (s < 90.0) return std::string(TextFormat("%d s", std::max(1, static_cast<int>(s + 0.5))));
-    if (s < 5400.0) return std::string(TextFormat("%d min", static_cast<int>(s / 60.0 + 0.5)));
-    return std::string(TextFormat("%.1f h", s / 3600.0));
+    if (s < 90.0) return std::string(TextFormat("~%d s", std::max(1, static_cast<int>(s + 0.5))));
+    if (s < 5400.0) return std::string(TextFormat("~%d min", static_cast<int>(s / 60.0 + 0.5)));
+    return std::string(TextFormat("~%.1f h", s / 3600.0));
 }
+
+/// The chosen mesh as the estimates know it: path | triangles.
+std::string MeshKey(const InteractiveState& s) { return s.meshPath + "|" + std::to_string(s.meshTriangles); }
 
 std::string EstimateKey(const InteractiveState& s, const std::string& idea, bool quick) {
-    return s.meshPath + "|" + std::to_string(s.meshTriangles) + "|" + idea + "|" + (quick ? "quick" : "full");
+    return MeshKey(s) + "|" + idea + "|" + (quick ? "quick" : "full");
 }
 
+/// The layout scale of this frame (UiScale) and a pixel helper: px(40) is 40 at 1280 x 720, 60 at 1920 x 1080.
+struct Px {
+    float u = UiScale();
+    int operator()(float v) const { return static_cast<int>(std::lround(v * u)); }
+};
+
+// The interactive screens' keys (the rest is the mouse): BackButton reads Esc from this table, the shortcut panel lists it.
+constexpr Shortcut kInteractiveKeys[] = {
+    { kShortcutsKey, "H", "this shortcut list on / off" },
+    { KEY_ESCAPE, "Esc", "back (the previous screen)" },
+};
+constexpr std::size_t kInteractiveKeyCount = sizeof(kInteractiveKeys) / sizeof(kInteractiveKeys[0]);
+
 /// Back-button row shared by the screens; true when Back is pressed (or Esc).
-bool BackButton(int y) { return GuiButton(Slot(40, y, 160, 44), "Back") || IsKeyPressed(KEY_ESCAPE); }
+bool BackButton(int y) {
+    const Px px;
+    return GuiButton(Slot(px(40), y, px(160), px(44)), "Back") || IsKeyPressed(kInteractiveKeys[1].key);
+}
+
+/// The y of the bottom button row (Back, Next, ...).
+int ButtonRowY() {
+    const Px px;
+    return GetScreenHeight() - px(24) - px(44);
+}
 
 void Header(const char* title, const char* sub) {
-    DrawText(title, 40, 26, 30, RAYWHITE);
-    if (sub != nullptr) DrawText(sub, 40, 68, 18, GRAY);
+    const Px px;
+    DrawText(title, px(40), px(26), px(30), RAYWHITE);
+    if (sub != nullptr) DrawText(sub, px(40), px(66), px(18), GRAY);
+}
+
+/// `text` cut to fit `maxWidth` at `size`, with "..." when it was cut.
+std::string Fit(const std::string& text, int maxWidth, int size) {
+    if (MeasureText(text.c_str(), size) <= maxWidth) return text;
+    std::string t = text;
+    while (!t.empty() && MeasureText((t + "...").c_str(), size) > maxWidth) t.pop_back();
+    while (!t.empty() && t.back() == ' ') t.pop_back();
+    return t + "...";
 }
 
 /// Loads `absolute` to count its triangles and keeps it as the chosen mesh (the dialog's and the smoke option's way in).
@@ -205,16 +244,19 @@ void GuiApp::FrameSessionStart() {
     bool back = false;
     bool newSession = false;
     bool loadSession = false;
+    const Px px;
+    const int textW = GetScreenWidth() - px(420) - px(40);
     BeginDrawing();
     ClearBackground(kBackground);
     Header("Interactive mode", "Train a winner on a mesh of your own, then use it. Every training is kept as a session.");
-    if (GuiButton(Slot(40, 130, 360, 70), "New session")) newSession = true;
-    DrawWrapped("Pick a mesh and a winner, train it, then run it.", 420, 150, 760, 18, LIGHTGRAY);
-    if (GuiButton(Slot(40, 220, 360, 70), "Load session")) loadSession = true;
-    DrawWrapped("Open a session you trained before. No training again.", 420, 240, 760, 18, LIGHTGRAY);
-    if (!inter_.loadNote.empty()) DrawWrapped(inter_.loadNote, 40, 320, 1100, 18, kRed);
-    back = BackButton(GetScreenHeight() - 100);
-    DrawText("Esc: back to the menu", 40, GetScreenHeight() - 34, 16, GRAY);
+    if (GuiButton(Slot(px(40), px(130), px(360), px(70)), "New session")) newSession = true;
+    DrawWrapped("Pick a mesh and a winner, train it, then run it.", px(420), px(152), textW, px(18), LIGHTGRAY);
+    if (GuiButton(Slot(px(40), px(220), px(360), px(70)), "Load session")) loadSession = true;
+    DrawWrapped("Open a session you trained before. No training again.", px(420), px(242), textW, px(18), LIGHTGRAY);
+    if (!inter_.loadNote.empty()) DrawWrapped(inter_.loadNote, px(40), px(320), GetScreenWidth() - px(80), px(18), kRed);
+    back = BackButton(ButtonRowY() - px(20));
+    DrawText("Esc: back to the menu", px(40), GetScreenHeight() - px(30), px(16), GRAY);
+    DrawShortcuts(kInteractiveKeys, kInteractiveKeyCount);
     EndDrawing();
 
     if (back) {
@@ -259,35 +301,48 @@ void GuiApp::FramePickMesh() {
     bool next = false;
     bool choose = false;
     int picked = -1;
+    const Px px;
+    const int listTop = px(110);
+    const int by = ButtonRowY();
+    // the rows and the Choose button fit above the button row: the rows shrink (not below 22 px) when there are many meshes
+    const int rows = static_cast<int>(inter_.meshes.size());
+    const int rowH = std::max(22, std::min(px(38), (by - px(20) - px(48) - listTop) / std::max(1, rows)));
+    const int infoX = px(470);
+    const int infoW = GetScreenWidth() - infoX - px(40);
     BeginDrawing();
     ClearBackground(kBackground);
     Header("Pick a mesh", "A shipped mesh, or any OBJ file of your own.");
-    const int rowH = 38;
+    GuiSetStyle(DEFAULT, TEXT_SIZE, std::min(px(18), rowH - 10));
     for (std::size_t i = 0; i < inter_.meshes.size(); ++i) {
-        const int y = 110 + static_cast<int>(i) * rowH;
+        const int y = listTop + static_cast<int>(i) * rowH;
         bool on = inter_.meshSel == static_cast<int>(i);
-        GuiToggle(Slot(40, y, 380, rowH - 4), inter_.meshes[i].label.c_str(), &on);
+        GuiToggle(Slot(px(40), y, px(380), rowH - 4), inter_.meshes[i].label.c_str(), &on);
         if (on && inter_.meshSel != static_cast<int>(i)) picked = static_cast<int>(i);
     }
-    const int chooseY = 110 + static_cast<int>(inter_.meshes.size()) * rowH + 8;
-    if (GuiButton(Slot(40, chooseY, 380, 40), "Choose OBJ file...")) choose = true;
+    GuiSetStyle(DEFAULT, TEXT_SIZE, px(18));
+    const int chooseY = listTop + rows * rowH + px(8);
+    if (GuiButton(Slot(px(40), chooseY, px(380), px(40)), "Choose OBJ file...")) choose = true;
 
-    DrawText("Chosen mesh", 470, 110, 18, GRAY);
+    DrawText("Chosen mesh", infoX, listTop, px(18), GRAY);
+    int iy = listTop + px(28);
     if (!inter_.meshLabel.empty()) {
-        DrawText(inter_.meshLabel.c_str(), 470, 138, 22, ORANGE);
-        DrawWrapped(inter_.meshPath, 470, 172, 760, 14, GRAY);
+        DrawText(Fit(inter_.meshLabel, infoW, px(22)).c_str(), infoX, iy, px(22), ORANGE);
+        iy += px(34);
+        iy += DrawWrapped(inter_.meshPath, infoX, iy, infoW, px(14), GRAY) + px(10);
     } else {
-        DrawText("None yet.", 470, 138, 20, GRAY);
+        DrawText("None yet.", infoX, iy, px(20), GRAY);
+        iy += px(40);
     }
     if (!inter_.meshError.empty()) {
-        DrawWrapped(inter_.meshError, 470, 214, 760, 18, kRed);
+        DrawWrapped(inter_.meshError, infoX, iy, infoW, px(18), kRed);
     } else if (inter_.meshTriangles > 0) {
-        DrawText(TextFormat("%zu triangles", inter_.meshTriangles), 470, 214, 20, GREEN);
+        DrawText(TextFormat("%zu triangles", inter_.meshTriangles), infoX, iy, px(20), GREEN);
     }
-    back = BackButton(GetScreenHeight() - 100);
+    back = BackButton(by);
     GuiSetState(inter_.meshTriangles > 0 && inter_.meshError.empty() ? STATE_NORMAL : STATE_DISABLED);
-    if (GuiButton(Slot(220, GetScreenHeight() - 100, 200, 44), "Next: pick a winner")) next = true;
+    if (GuiButton(Slot(px(220), by, px(240), px(44)), "Next: pick a winner")) next = true;
     GuiSetState(STATE_NORMAL);
+    DrawShortcuts(kInteractiveKeys, kInteractiveKeyCount);
     EndDrawing();
 
     const auto testLoad = [&](const std::string& absolute, const std::string& label) { TestLoadMesh(inter_, absolute, label); };
@@ -338,19 +393,32 @@ void GuiApp::RefreshBaseCandidates() {
 // ---- idea -------------------------------------------------------------------------------------
 
 void GuiApp::QueueEstimates() {
+    // One runner call per mesh (--idea all) answers every idea, quick and full: asked once, unless it is queued, running or done.
     InteractiveState& s = inter_;
-    s.estQueue.clear();
-    for (const IdeaOption& idea : kIdeas) {
-        if (!idea.enabled) continue;
-        for (const bool quick : { true, false }) {
-            const std::string key = EstimateKey(s, idea.id, quick);
-            if (s.estimates.find(key) == s.estimates.end()) s.estQueue.push_back(key);
-        }
+    if (s.meshPath.empty() || s.meshTriangles == 0) return;
+    const std::string mesh = MeshKey(s);
+    if (s.estDone.count(mesh) != 0) return;
+    if (std::find(s.estQueue.begin(), s.estQueue.end(), mesh) != s.estQueue.end()) return;
+    for (const auto& job : s.estJobs) {
+        if (job.key == mesh) return;
     }
+    s.estQueue.push_back(mesh);
 }
 
+namespace {
+
+/// True while the estimate of `key` can still come: its mesh's runner call is queued or running.
+bool EstimatePending(const InteractiveState& s, const std::string& key) {
+    if (s.estimates.find(key) != s.estimates.end()) return false;
+    const std::string mesh = MeshKey(s);
+    if (s.estDone.count(mesh) != 0) return false;
+    return true; // queued, running, or about to be queued by this frame's QueueEstimates
+}
+
+} // namespace
+
 void GuiApp::PumpEstimates() {
-    // `train_session.py --estimate` in hidden children, four at a time; the UI only reads the finished answers.
+    // `train_session.py --estimate --idea all` in a hidden child per mesh; the UI only reads the finished answers.
     InteractiveState& s = inter_;
     for (std::size_t i = 0; i < s.estJobs.size();) {
         InteractiveState::EstimateJob& job = s.estJobs[i];
@@ -358,21 +426,31 @@ void GuiApp::PumpEstimates() {
             ++i;
             continue;
         }
-        TimeEstimate est;
+        const std::string meshKey = job.key;
         try {
             std::ifstream in(job.file);
             const nlohmann::json j = nlohmann::json::parse(in, nullptr, false);
-            if (j.is_object() && j.contains("stages") && job.process->ExitCode() == 0) {
-                est.total = j.value("total_seconds", 0.0);
-                est.cold = j.value("total_seconds_cold", 0.0);
-                est.note = j.value("note", std::string());
-                for (const auto& st : j["stages"]) est.stages.emplace_back(st.value("name", std::string()), st.value("seconds", 0.0));
-                est.ready = est.total > 0.0;
+            if (j.is_object() && j.contains("estimates") && j["estimates"].is_array() && job.process->ExitCode() == 0) {
+                for (const auto& e : j["estimates"]) {
+                    if (!e.is_object()) continue;
+                    const std::string key = meshKey + "|" + e.value("idea", std::string()) + "|" +
+                                            (e.value("quick", false) ? "quick" : "full");
+                    TimeEstimate est;
+                    if (e.contains("stages") && e["stages"].is_array()) {
+                        est.total = e.value("total_seconds", 0.0);
+                        est.note = e.value("note", std::string());
+                        est.source = e.value("source", std::string());
+                        for (const auto& st : e["stages"]) est.stages.emplace_back(st.value("name", std::string()), st.value("seconds", 0.0));
+                        est.ready = est.total > 0.0;
+                    }
+                    est.failed = !est.ready;
+                    s.estimates[key] = est;
+                }
             }
         } catch (...) {
+            // an unreadable answer: the keys stay missing, and estDone below makes them "no estimate"
         }
-        est.failed = !est.ready;
-        s.estimates[job.key] = est;
+        s.estDone.insert(meshKey);
         std::error_code rec;
         fs::remove(job.file, rec);
         s.estJobs.erase(s.estJobs.begin() + static_cast<std::ptrdiff_t>(i));
@@ -381,28 +459,25 @@ void GuiApp::PumpEstimates() {
     const fs::path python = root / "tools" / "training" / ".venv" / "Scripts" / "python.exe";
     const std::string sessionsText = dr::SessionsRoot();
     const fs::path sessions = sessionsText;
-    while (!s.estQueue.empty() && s.estJobs.size() < 4) {
-        const std::string key = s.estQueue.back();
-        s.estQueue.pop_back();
-        if (s.estimates.find(key) != s.estimates.end()) continue;
-        bool running = false;
-        for (const auto& job : s.estJobs) running = running || job.key == key;
-        if (running) continue;
-        // key = mesh | triangles | idea | quick or full
-        const std::size_t a = key.rfind('|'), b = key.rfind('|', a - 1), c = key.rfind('|', b - 1);
-        const std::string mesh = key.substr(0, c), idea = key.substr(b + 1, a - b - 1), mode = key.substr(a + 1);
+    while (!s.estQueue.empty() && s.estJobs.size() < 2) {
+        const std::string key = s.estQueue.front();
+        s.estQueue.erase(s.estQueue.begin());
+        // key = mesh path | triangles
+        const std::size_t bar = key.rfind('|');
+        const std::string mesh = key.substr(0, bar), tris = key.substr(bar + 1);
         std::error_code ec;
         if (!sessionsText.empty()) fs::create_directories(sessions, ec);
         InteractiveState::EstimateJob job;
         job.key = key;
-        job.file = (sessions / ("estimate_" + idea + "_" + mode + ".tmp.json")).string();
+        // one output file per mesh: two meshes asked for at the same time never share a file
+        job.file = (sessions / ("estimate_" + std::to_string(std::hash<std::string>{}(key)) + ".tmp.json")).string();
         job.process = std::make_unique<ChildProcess>();
         std::string error;
-        const std::string args = "-I " + Quoted(SandboxRunner()) + " --sandbox-session --idea " + idea + " --mesh \"" + mesh +
-                                 "\" --estimate" + (mode == "quick" ? " --quick" : "");
+        const std::string args = "-I " + Quoted(SandboxRunner()) + " --sandbox-session --idea all --mesh \"" + mesh +
+                                 "\" --triangles " + tris + " --estimate";
         if (sessionsText.empty() || !fs::exists(python, ec) ||
             !job.process->Start(python.string(), args, sessions.string(), job.file, error)) {
-            s.estimates[key] = TimeEstimate{ false, true, 0.0, {} };
+            s.estDone.insert(key); // no runner: every key of this mesh shows "no estimate"
             continue;
         }
         s.estJobs.push_back(std::move(job));
@@ -413,46 +488,107 @@ void GuiApp::FramePickIdea() {
     bool back = false;
     bool start = false;
     int picked = -1;
-    if (inter_.estQueue.empty() && inter_.estJobs.empty()) QueueEstimates();
+    QueueEstimates(); // one runner call for this mesh, unless it was asked already
     PumpEstimates();
+    const Px px;
+    const int screenW = GetScreenWidth();
+    const int left = px(40);
+    const int right = screenW - px(40);
+    const int by = ButtonRowY();
+    constexpr int kCount = static_cast<int>(sizeof(kIdeas) / sizeof(kIdeas[0]));
+    // Below the list: the hovered (else the selected) winner's full description and its estimate's details, four lines.
+    const int dsize = px(15);
+    const int dline = dsize + 4;
+    const int detailTop = by - px(14) - 4 * dline;
+    const int listTop = px(96);
+    const int rowH = std::clamp((detailTop - px(8) - listTop) / kCount, 16, px(30));
+    const int fs = std::clamp(rowH - 7, 10, px(16));
+    // The estimate column: "~3 min quick, ~20 min full", "estimating..." while the runner works, "no estimate" when it failed.
+    const auto rowEstimate = [&](const IdeaOption& idea) {
+        const std::string qk = EstimateKey(inter_, idea.id, true), fk = EstimateKey(inter_, idea.id, false);
+        if (EstimatePending(inter_, qk) || EstimatePending(inter_, fk)) return std::string("estimating...");
+        const auto q = inter_.estimates.find(qk), f = inter_.estimates.find(fk);
+        const bool qOk = q != inter_.estimates.end() && q->second.ready, fOk = f != inter_.estimates.end() && f->second.ready;
+        if (!qOk && !fOk) return std::string("no estimate");
+        return (qOk ? Approx(q->second.total) : std::string("?")) + " quick, " + (fOk ? Approx(f->second.total) : std::string("?")) + " full";
+    };
+    std::vector<std::string> estTexts(static_cast<std::size_t>(kCount));
+    int titleW = 0, estW = MeasureText("estimating...", fs);
+    for (int i = 0; i < kCount; ++i) {
+        titleW = std::max(titleW, MeasureText(kIdeas[i].title, fs));
+        if (kIdeas[i].enabled) estTexts[static_cast<std::size_t>(i)] = rowEstimate(kIdeas[i]);
+        estW = std::max(estW, MeasureText(estTexts[static_cast<std::size_t>(i)].c_str(), fs));
+    }
+    titleW += px(24);
+    const int estX = left + titleW + px(14);
+    const int descX = estX + estW + px(18);
+    const int descW = std::max(px(120), right - descX);
+    const Vector2 mouse = GetMousePosition();
+    int hovered = -1;
+
     BeginDrawing();
     ClearBackground(kBackground);
     Header("Pick a winner", TextFormat("Mesh: %s, %zu triangles", inter_.meshLabel.c_str(), inter_.meshTriangles));
-    constexpr int rowH = 23;
-    for (std::size_t i = 0; i < sizeof(kIdeas) / sizeof(kIdeas[0]); ++i) {
+    GuiSetStyle(DEFAULT, TEXT_SIZE, fs);
+    for (int i = 0; i < kCount; ++i) {
         const IdeaOption& idea = kIdeas[i];
-        const int y = 96 + static_cast<int>(i) * rowH;
-        bool on = inter_.ideaSel == static_cast<int>(i);
+        const int y = listTop + i * rowH;
+        const int ty = y + (rowH - 3 - fs) / 2;
+        if (CheckCollisionPointRec(mouse, Slot(left, y, right - left, rowH))) hovered = i;
+        bool on = inter_.ideaSel == i;
         GuiSetState(idea.enabled ? STATE_NORMAL : STATE_DISABLED);
-        GuiToggle(Slot(40, y, 420, rowH - 3), idea.title, &on);
+        GuiToggle(Slot(left, y, titleW, rowH - 3), idea.title, &on);
         GuiSetState(STATE_NORMAL);
-        if (idea.enabled && on && inter_.ideaSel != static_cast<int>(i)) picked = static_cast<int>(i);
-        if (idea.enabled) {
-            const auto q = inter_.estimates.find(EstimateKey(inter_, idea.id, true));
-            const auto f = inter_.estimates.find(EstimateKey(inter_, idea.id, false));
-            const auto text = [](const std::map<std::string, TimeEstimate>::const_iterator& it,
-                                 const std::map<std::string, TimeEstimate>& all) {
-                if (it == all.end()) return std::string("...");
-                if (!it->second.ready) return std::string("?");
-                std::string t = Approx(it->second.total);
-                if (it->second.cold > it->second.total + 1.0) t += " (first run of the day up to " + Approx(it->second.cold) + ")";
-                return t;
-            };
-            DrawText(("about " + text(q, inter_.estimates) + " quick, " + text(f, inter_.estimates) + " full").c_str(),
-                     470, y + 4, 13, ORANGE);
-        }
-        DrawText(idea.line, 700, y + 4, 13, idea.enabled ? RAYWHITE : GRAY);
+        if (idea.enabled && on && inter_.ideaSel != i) picked = i;
+        if (idea.enabled) DrawText(estTexts[static_cast<std::size_t>(i)].c_str(), estX, ty, fs, ORANGE);
+        // one line per row: a description longer than the window is cut here and shown whole in the detail below
+        DrawText(Fit(idea.line, descW, fs).c_str(), descX, ty, fs, idea.enabled ? RAYWHITE : GRAY);
     }
-    back = BackButton(GetScreenHeight() - 100);
+    GuiSetStyle(DEFAULT, TEXT_SIZE, px(18));
+
+    const int shown = hovered >= 0 ? hovered : inter_.ideaSel;
+    if (shown >= 0) {
+        const IdeaOption& idea = kIdeas[shown];
+        int dy = detailTop;
+        std::vector<std::string> lines = WrapText(std::string(idea.title) + ": " + idea.line, right - left, dsize);
+        if (lines.size() > 2) {
+            lines.resize(2);
+            lines[1] = Fit(lines[1] + " ...", right - left, dsize);
+        }
+        for (const std::string& l : lines) {
+            DrawText(l.c_str(), left, dy, dsize, RAYWHITE);
+            dy += dline;
+        }
+        // the estimate in words: which size the training runs at, where the number comes from, and the remark (a long fill, memory)
+        const bool quick = options_.smokeQuick;
+        const auto e = inter_.estimates.find(EstimateKey(inter_, idea.id, quick));
+        std::string est;
+        if (EstimatePending(inter_, EstimateKey(inter_, idea.id, quick))) {
+            est = "Estimating the training time...";
+        } else if (e == inter_.estimates.end() || !e->second.ready) {
+            est = "No time estimate for this winner on this mesh.";
+        } else {
+            est = std::string("Training here runs the ") + (quick ? "quick" : "full") + " size: about " + Approx(e->second.total).substr(1) +
+                  (e->second.source.find("past") != std::string::npos ? " (from your past sessions on a mesh of this size)." : " (from the model).");
+            if (!e->second.note.empty()) est += " Note: " + e->second.note + ".";
+        }
+        std::vector<std::string> estLines = WrapText(est, right - left, dsize);
+        const std::size_t room = static_cast<std::size_t>(4 - static_cast<int>(lines.size()));
+        if (estLines.size() > room) {
+            estLines.resize(room);
+            if (!estLines.empty()) estLines.back() = Fit(estLines.back() + " ...", right - left, dsize);
+        }
+        for (const std::string& l : estLines) {
+            DrawText(l.c_str(), left, dy, dsize, ORANGE);
+            dy += dline;
+        }
+    }
+
+    back = BackButton(by);
     GuiSetState(inter_.ideaSel >= 0 ? STATE_NORMAL : STATE_DISABLED);
-    if (GuiButton(Slot(220, GetScreenHeight() - 100, 200, 44), "Start training")) start = true;
+    if (GuiButton(Slot(px(220), by, px(240), px(44)), "Start training")) start = true;
     GuiSetState(STATE_NORMAL);
     // Follow-up ideas: which finished session they reuse, and idea 165's cache settings.
-    // What the chosen winner costs beyond the time (a long table fill, a table's memory, a first-run warm-up).
-    if (inter_.ideaSel >= 0) {
-        const auto e = inter_.estimates.find(EstimateKey(inter_, kIdeas[inter_.ideaSel].id, options_.smokeQuick));
-        if (e != inter_.estimates.end() && !e->second.note.empty()) DrawWrapped(e->second.note, 40, GetScreenHeight() - 150, 1100, 14, ORANGE);
-    }
     bool cycleBase = false;
     int kStep = 0, zStep = 0;
     const std::string chosenIdea = inter_.ideaSel >= 0 ? kIdeas[inter_.ideaSel].id : std::string();
@@ -462,23 +598,26 @@ void GuiApp::FramePickIdea() {
         if (c.first == baseIdea) candidates.push_back(c.second);
     }
     if (!baseIdea.empty()) {
-        const int by = GetScreenHeight() - 100;
+        const int baseX = px(480), baseW = px(340);
         std::string label = "Idea " + baseIdea + " session: newest on this mesh";
         if (candidates.empty()) label = "Idea " + baseIdea + " session: none, train one first";
         else if (inter_.baseSel >= 0 && inter_.baseSel < static_cast<int>(candidates.size())) label = candidates[static_cast<std::size_t>(inter_.baseSel)];
-        if (label.size() > 40) label = label.substr(0, 40);
-        cycleBase = GuiButton(Slot(440, by, 330, 44), label.c_str());
+        GuiSetStyle(DEFAULT, TEXT_SIZE, px(15));
+        cycleBase = GuiButton(Slot(baseX, by, baseW, px(44)), Fit(label, baseW - px(12), px(15)).c_str());
+        GuiSetStyle(DEFAULT, TEXT_SIZE, px(18));
         if (chosenIdea == "165") {
-            DrawText("Stored answers K", 790, by - 2, 14, LIGHTGRAY);
-            if (GuiButton(Slot(790, by + 16, 28, 28), "-")) kStep = -1;
-            DrawText(TextFormat("%d", inter_.onionAnchors), 826, by + 21, 18, ORANGE);
-            if (GuiButton(Slot(860, by + 16, 28, 28), "+")) kStep = 1;
-            DrawText("Zone (degrees)", 930, by - 2, 14, LIGHTGRAY);
-            if (GuiButton(Slot(930, by + 16, 28, 28), "-")) zStep = -1;
-            DrawText(TextFormat("%d", inter_.zoneDeg), 966, by + 21, 18, ORANGE);
-            if (GuiButton(Slot(1000, by + 16, 28, 28), "+")) zStep = 1;
+            const int kx = baseX + baseW + px(20), zx = kx + px(150), cy = by + px(18), b = px(26);
+            DrawText("Stored answers K", kx, by, px(14), LIGHTGRAY);
+            if (GuiButton(Slot(kx, cy, b, b), "-")) kStep = -1;
+            DrawText(TextFormat("%d", inter_.onionAnchors), kx + b + px(8), cy + px(4), px(18), ORANGE);
+            if (GuiButton(Slot(kx + px(70), cy, b, b), "+")) kStep = 1;
+            DrawText("Zone (degrees)", zx, by, px(14), LIGHTGRAY);
+            if (GuiButton(Slot(zx, cy, b, b), "-")) zStep = -1;
+            DrawText(TextFormat("%d", inter_.zoneDeg), zx + b + px(8), cy + px(4), px(18), ORANGE);
+            if (GuiButton(Slot(zx + px(70), cy, b, b), "+")) zStep = 1;
         }
     }
+    DrawShortcuts(kInteractiveKeys, kInteractiveKeyCount);
     EndDrawing();
 
     if (kStep != 0) inter_.onionAnchors = std::clamp(kStep > 0 ? inter_.onionAnchors * 2 : inter_.onionAnchors / 2, 1, 64);
@@ -510,9 +649,10 @@ void GuiApp::StartTraining() {
     s.trainCancelled = false;
     s.cancelling = false;
     s.quick = options_.smokeQuick;
-    if (s.estimates.find(EstimateKey(s, s.ideaId, s.quick)) == s.estimates.end()) s.estQueue.push_back(EstimateKey(s, s.ideaId, s.quick));
+    QueueEstimates(); // the chosen idea's estimate, if this mesh was not asked yet (the training screen reads it)
     s.stageSeen.clear();
     s.stageStartElapsed = 0.0;
+    s.lastOutputS = GetTime();
     s.startS = GetTime();
     s.endS = 0.0;
     s.lastPollS = 0.0;
@@ -574,7 +714,10 @@ void GuiApp::PollTraining() {
             const nlohmann::json j = nlohmann::json::parse(in, nullptr, false);
             if (j.is_object()) {
                 const std::string stage = TextOf(j, { "stage", "stage_name", "name" });
-                if (!stage.empty()) s.stage = stage;
+                if (!stage.empty() && stage != s.stage) {
+                    s.stage = stage;
+                    s.lastOutputS = GetTime();
+                }
                 s.stageIndex = static_cast<int>(NumberOf(j, { "stage_index", "index", "stage_idx" }, s.stageIndex));
                 s.stageCount = static_cast<int>(NumberOf(j, { "stage_count", "stages", "count" }, s.stageCount));
                 double pct = NumberOf(j, { "percent", "pct" }, -1.0); // the runner writes 0..100
@@ -583,7 +726,10 @@ void GuiApp::PollTraining() {
                 if (pct < 0.0 && s.stageCount > 0) pct = static_cast<double>(s.stageIndex) / s.stageCount;
                 if (pct >= 0.0) s.fraction = static_cast<float>(std::clamp(pct, 0.0, 1.0));
                 const std::string line = TextOf(j, { "last_line", "log", "last_log", "message" });
-                if (!line.empty()) s.lastLine = line;
+                if (!line.empty() && line != s.lastLine) {
+                    s.lastLine = line;
+                    s.lastOutputS = GetTime();
+                }
             }
         }
     } catch (...) {
@@ -659,6 +805,7 @@ void GuiApp::FrameTraining() {
         std::string error;
         if (dr::ReadSession(s.outDir, ses, error)) {
             s.trainDone = false;
+            s.estDone.clear();
             s.estimates.clear(); // a new session changes what the follow-up ideas have to train (their estimates are asked again)
             OpenSession(ses);
             return;
@@ -673,49 +820,82 @@ void GuiApp::FrameTraining() {
 
     bool cancel = false;
     bool back = false;
+    const Px px;
+    const int barW = GetScreenWidth() - 2 * px(40) - px(90);
     BeginDrawing();
     ClearBackground(kBackground);
     Header(TextFormat("Training idea %s on %s", s.ideaId.c_str(), s.meshLabel.c_str()), nullptr);
     const std::string stageText = s.stageCount > 0 ? std::string(TextFormat("Stage %d of %d: %s", std::min(s.stageIndex + 1, s.stageCount), s.stageCount, s.stage.c_str()))
                                                    : s.stage;
-    DrawText(over ? (s.trainCancelled ? "Cancelled" : "Stopped") : s.cancelling ? "Cancelling..." : stageText.c_str(), 40, 76, 20, ORANGE);
+    DrawText(over ? (s.trainCancelled ? "Cancelled" : "Stopped") : s.cancelling ? "Cancelling..." : stageText.c_str(), px(40), px(76), px(20), ORANGE);
     float value = s.fraction;
-    GuiProgressBar(Slot(40, 120, 880, 28), "", "", &value, 0.0f, 1.0f);
-    DrawText(TextFormat("%.0f %%", s.fraction * 100.0f), 930, 124, 18, RAYWHITE);
+    GuiProgressBar(Slot(px(40), px(120), barW, px(28)), "", "", &value, 0.0f, 1.0f);
+    DrawText(TextFormat("%.0f %%", s.fraction * 100.0f), px(40) + barW + px(12), px(124), px(18), RAYWHITE);
     if (s.stage != s.stageSeen) {
         s.stageSeen = s.stage;
         s.stageStartElapsed = elapsed;
     }
+    const double inStage = elapsed - s.stageStartElapsed;
     std::string timeText = std::string("Elapsed ") + Seconds(elapsed);
     const auto est = s.estimates.find(EstimateKey(s, s.ideaId, s.quick));
     if (est != s.estimates.end() && est->second.ready && !over) {
-        // time left: the estimated stages not yet started, plus what is left of the stage running now
-        double after = 0.0, current = 0.0;
+        // Time left from the estimate's stages and the stage times seen so far: the stages before this one took
+        // stageStartElapsed seconds against their estimate, and that ratio (0.5 to 4) scales what is still ahead.
+        double before = 0.0, current = 0.0, after = 0.0;
         bool found = false;
         for (const auto& st : est->second.stages) {
             if (found) after += st.second;
             else if (st.first == s.stage) {
                 found = true;
                 current = st.second;
+            } else {
+                before += st.second;
             }
         }
-        if (!found) after = est->second.total; // "Starting": the whole run is ahead
-        const double left = after + std::max(0.0, current - (elapsed - s.stageStartElapsed)) + (found ? 0.0 : 0.0);
-        timeText += TextFormat("   |   estimated total about %s, about %s left", Approx(est->second.total).c_str(),
-                               Approx(std::max(left, 1.0)).c_str());
+        if (found) {
+            const double ratio = before > 5.0 && s.stageStartElapsed > 0.0 ? std::clamp(s.stageStartElapsed / before, 0.5, 4.0) : 1.0;
+            const double currentLeft = current * ratio - inStage;
+            if (currentLeft < 0.0) {
+                // past its estimate: no made-up "left", the clock keeps running
+                timeText += "   |   this stage is taking longer than estimated";
+                if (after * ratio >= 1.0) timeText += ", then " + Approx(after * ratio) + " for the rest";
+            } else {
+                const double left = currentLeft + after * ratio;
+                timeText += "   |   estimated total " + Approx(elapsed + left) + ", " + Approx(std::max(left, 1.0)) + " left";
+            }
+        } else if (elapsed < est->second.total) {
+            // "Starting" (the runner's own start): the whole estimate is ahead
+            timeText += "   |   estimated total " + Approx(est->second.total) + ", " + Approx(est->second.total - elapsed) + " left";
+        } else {
+            timeText += "   |   taking longer than estimated (" + Approx(est->second.total) + ")";
+        }
     }
-    DrawText(timeText.c_str(), 40, 162, 18, LIGHTGRAY);
-    if (!s.lastLine.empty()) DrawWrapped(s.lastLine, 40, 196, 1100, 16, GRAY);
-    if (s.trainCancelled) DrawText("Cancelled. The session is marked cancelled and cannot be opened.", 40, 260, 18, ORANGE);
-    if (s.trainFailed) DrawWrapped(s.trainError, 40, 260, 1100, 18, kRed);
+    const int textW = GetScreenWidth() - 2 * px(40);
+    int y = px(162);
+    y += DrawWrapped(timeText, px(40), y, textW, px(18), LIGHTGRAY) + px(10);
+    // A stage whose tool prints nothing for a long time (the sun-table fill, a long training) still shows it is alive.
+    const double silent = GetTime() - s.lastOutputS;
+    if (!over && !s.cancelling && silent >= 20.0) {
+        const std::string alive = s.stage + ": running for " + Seconds(inStage) + ", no new output for " + Seconds(silent) +
+                                  ". Some tools print nothing until they finish; the runner is still working.";
+        y += DrawWrapped(alive, px(40), y, textW, px(16), ORANGE) + px(8);
+    }
+    if (!s.lastLine.empty()) y += DrawWrapped(s.lastLine, px(40), y, textW, px(16), GRAY) + px(8);
+    y = std::max(y + px(16), px(260));
+    if (s.trainCancelled) {
+        DrawText("Cancelled. The session is marked cancelled and cannot be opened.", px(40), y, px(18), ORANGE);
+        y += px(40);
+    }
+    if (s.trainFailed) y += DrawWrapped(s.trainError, px(40), y, textW, px(18), kRed) + px(16);
     if (running) {
         GuiSetState(s.cancelling ? STATE_DISABLED : STATE_NORMAL);
-        cancel = GuiButton(Slot(40, 320, 200, 44), "Cancel");
+        cancel = GuiButton(Slot(px(40), y, px(200), px(44)), "Cancel");
         GuiSetState(STATE_NORMAL);
-        DrawText("The window stays responsive while the runner works.", 40, 380, 16, GRAY);
+        DrawText("The window stays responsive while the runner works.", px(40), y + px(60), px(16), GRAY);
     } else {
-        back = BackButton(320);
+        back = BackButton(y);
     }
+    DrawShortcuts(kInteractiveKeys, kInteractiveKeyCount);
     EndDrawing();
 
     if (cancel) CancelTraining();
@@ -753,13 +933,18 @@ void GuiApp::RefreshSessions() {
 }
 
 void GuiApp::FrameLoadSession() {
-    constexpr int rowH = 34;
-    const int listTop = 140;
-    const int visible = std::max(1, (GetScreenHeight() - 100 - 20 - listTop) / rowH);
+    const Px px;
+    const int rowH = px(34);
+    const int listTop = px(140);
+    const int by = ButtonRowY();
+    const int visible = std::max(1, (by - px(20) - listTop) / rowH);
     const int count = static_cast<int>(inter_.sessions.size());
     const float wheel = GetMouseWheelMove();
     if (wheel < 0.0f && inter_.sessionTop + visible < count) ++inter_.sessionTop;
     if (wheel > 0.0f && inter_.sessionTop > 0) --inter_.sessionTop;
+    const int fs = px(16);
+    const int boxW = std::min(GetScreenWidth() - 2 * px(40), px(1000));
+    const int cIdea = px(56), cMesh = px(130), cDate = px(400), cStatus = px(580), cTime = px(720);
 
     bool back = false;
     bool open = false;
@@ -768,16 +953,17 @@ void GuiApp::FrameLoadSession() {
     BeginDrawing();
     ClearBackground(kBackground);
     Header("Load session", "Newest first. Only a finished (done) session can be opened.");
-    DrawText("Idea", 56, listTop - 24, 14, GRAY);
-    DrawText("Mesh", 130, listTop - 24, 14, GRAY);
-    DrawText("Date", 400, listTop - 24, 14, GRAY);
-    DrawText("Status", 580, listTop - 24, 14, GRAY);
-    DrawText("Training time", 720, listTop - 24, 14, GRAY);
-    if (count == 0) DrawText("No session yet. Make one with New session.", 40, listTop + 6, 18, GRAY);
+    DrawText("Idea", cIdea, listTop - px(24), px(14), GRAY);
+    DrawText("Mesh", cMesh, listTop - px(24), px(14), GRAY);
+    DrawText("Date", cDate, listTop - px(24), px(14), GRAY);
+    DrawText("Status", cStatus, listTop - px(24), px(14), GRAY);
+    DrawText("Training time", cTime, listTop - px(24), px(14), GRAY);
+    if (count == 0) DrawText("No session yet. Make one with New session.", px(40), listTop + px(6), px(18), GRAY);
     for (int k = inter_.sessionTop; k < std::min(count, inter_.sessionTop + visible); ++k) {
         const SessionRow& row = inter_.sessions[static_cast<std::size_t>(k)];
         const int y = listTop + (k - inter_.sessionTop) * rowH;
-        const Rectangle box = Slot(40, y, 1000, rowH - 3);
+        const int ty = y + (rowH - 3 - fs) / 2;
+        const Rectangle box = Slot(px(40), y, boxW, rowH - 3);
         const bool selected = inter_.sessionSel == k;
         const bool hover = CheckCollisionPointRec(GetMousePosition(), box);
         DrawRectangleRec(box, selected ? Color{ 58, 110, 176, 255 } : hover ? Color{ 44, 50, 62, 255 } : Color{ 28, 32, 40, 255 });
@@ -788,27 +974,27 @@ void GuiApp::FrameLoadSession() {
             const Color c = done ? RAYWHITE : GRAY;
             std::string date = !row.session.created.empty() ? row.session.created.substr(0, 16) : DateFromFolder(row.name);
             std::replace(date.begin(), date.end(), 'T', ' ');
-            DrawText(row.session.idea.c_str(), 56, y + 8, 16, c);
-            DrawText(row.session.meshName.c_str(), 130, y + 8, 16, c);
-            DrawText(date.c_str(), 400, y + 8, 16, c);
-            DrawText(row.session.status.empty() ? "unknown" : row.session.status.c_str(), 580, y + 8, 16,
-                     done ? GREEN : ORANGE);
-            DrawText(row.session.trainSeconds > 0.0 ? Seconds(row.session.trainSeconds).c_str() : "-", 720, y + 8, 16, c);
+            DrawText(row.session.idea.c_str(), cIdea, ty, fs, c);
+            DrawText(Fit(row.session.meshName, cDate - cMesh - px(12), fs).c_str(), cMesh, ty, fs, c);
+            DrawText(date.c_str(), cDate, ty, fs, c);
+            DrawText(row.session.status.empty() ? "unknown" : row.session.status.c_str(), cStatus, ty, fs, done ? GREEN : ORANGE);
+            DrawText(row.session.trainSeconds > 0.0 ? Seconds(row.session.trainSeconds).c_str() : "-", cTime, ty, fs, c);
         } else {
-            std::string why = row.error;
-            if (why.size() > 70) why = why.substr(0, 70) + "...";
-            DrawText(TextFormat("%s: unreadable (%s)", row.name.c_str(), why.c_str()), 56, y + 8, 16, kRed);
+            DrawText(Fit(row.name + ": unreadable (" + row.error + ")", boxW - px(24), fs).c_str(), cIdea, ty, fs, kRed);
         }
     }
-    back = BackButton(GetScreenHeight() - 100);
+    back = BackButton(by);
     const bool canOpen = inter_.sessionSel >= 0 && inter_.sessionSel < count &&
                          inter_.sessions[static_cast<std::size_t>(inter_.sessionSel)].readable &&
                          inter_.sessions[static_cast<std::size_t>(inter_.sessionSel)].session.status == "done";
     GuiSetState(canOpen ? STATE_NORMAL : STATE_DISABLED);
-    if (GuiButton(Slot(220, GetScreenHeight() - 100, 200, 44), "Open session")) open = true;
+    if (GuiButton(Slot(px(220), by, px(200), px(44)), "Open session")) open = true;
     GuiSetState(STATE_NORMAL);
-    if (GuiButton(Slot(440, GetScreenHeight() - 100, 160, 44), "Refresh")) refresh = true;
-    if (!inter_.loadNote.empty()) DrawText(inter_.loadNote.c_str(), 620, GetScreenHeight() - 88, 16, kRed);
+    if (GuiButton(Slot(px(440), by, px(160), px(44)), "Refresh")) refresh = true;
+    if (!inter_.loadNote.empty()) {
+        DrawText(Fit(inter_.loadNote, GetScreenWidth() - px(620) - px(40), fs).c_str(), px(620), by + px(12), fs, kRed);
+    }
+    DrawShortcuts(kInteractiveKeys, kInteractiveKeyCount);
     EndDrawing();
 
     if (picked >= 0) inter_.sessionSel = picked;
@@ -884,6 +1070,12 @@ void GuiApp::OpenSmokeScreen(const std::string& name) {
     inter_.meshSel = 0;
     inter_.meshPath = render::ResolveAssetPath(inter_.meshes[0].relative);
     inter_.meshLabel = inter_.meshes[0].label;
+    if (!options_.smokeScreenMesh.empty()) {
+        // --gui-smoke-screen-mesh: the screens show that file (as if the dialog had returned it)
+        inter_.meshSel = -1;
+        inter_.meshPath = options_.smokeScreenMesh;
+        inter_.meshLabel = fs::path(options_.smokeScreenMesh).filename().string();
+    }
     inter_.meshTriangles = render::LoadObjMesh(inter_.meshPath).mesh.triangles.size();
     inter_.ideaSel = 0;
     for (std::size_t i = 0; i < sizeof(kIdeas) / sizeof(kIdeas[0]); ++i) {
@@ -893,16 +1085,20 @@ void GuiApp::OpenSmokeScreen(const std::string& name) {
     if (name == "mesh") screen_ = Screen::PickMesh;
     else if (name == "idea") screen_ = Screen::PickIdea;
     else if (name == "training") {
-        inter_.ideaId = "09";
-        inter_.stage = "Collecting the views";
+        // a sample run 42 s in, in its training stage, quiet for a minute (the "still running" line shows)
+        inter_.ideaId = options_.smokeIdea.empty() ? std::string("09") : options_.smokeIdea;
+        inter_.quick = options_.smokeQuick;
+        inter_.stage = "train";
         inter_.stageIndex = 2;
         inter_.stageCount = 5;
         inter_.fraction = 0.4f;
         inter_.lastLine = "views 96 / 240 labelled";
         inter_.startS = GetTime() - 42.0;
+        inter_.lastOutputS = GetTime() - 60.0;
         inter_.process.reset();
         inter_.trainFailed = false;
         inter_.trainCancelled = false;
+        QueueEstimates();
         screen_ = Screen::Training;
     }
 }
@@ -977,6 +1173,8 @@ void GuiApp::SmokeTrainTick() {
 
 bool GuiApp::MaybeTakeShot() {
     if (shotTaken_ || GetTime() < shotAtS_) return false;
+    // a --gui-smoke scene run: the picture is of the running screen once it has drawn a while, not of the loading screen
+    if (options_.smokeFrames > 0 && (screen_ != Screen::Running || runFrames_ < (options_.smokeSpin ? options_.smokeFrames - 2 : std::min(60, options_.smokeFrames - 2)))) return false; // a spin: the last frame
     shotTaken_ = true;
     TakeScreenshot(options_.smokeShot.c_str());
     std::printf("[NOSP] gui: screenshot %s\n", options_.smokeShot.c_str());

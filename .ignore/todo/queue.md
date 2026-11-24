@@ -137,6 +137,7 @@ Last update: 2026-11-21 18:05 by the machine's clock (visual debug view done (it
 - [x] interactive mode: sessions outside the repo and guarded from the recorded runs (item 260; todo: app-interactive-guard-recorded)
 - [x] book: interactive mode walkthrough from the owner's 10 screenshots, personal info redacted (item 260; todo: book-interactive-walkthrough)
 - [x] book: link the GitHub repository on the title area and in How to run the app; drop the GitHub CLI reference (todo: book-github-link)
+- [x] interactive mode: honest estimates, estimating state, short rows, screens that scale with the window, 165 wording; camera keys only move the camera, H shortcuts, yaw wraps (item 260; todo: app-interactive-ui-estimates) DONE 2026-11-23
 - [x] integrity speed test 181 s vs 30 s: find the cause (todo: integrity-perf-slowdown) (worker running 2026-11-21) DONE 14:53 (item 238)
 ### TEX BOOK 2026-11-21 (owner): ideas book, 10 Haiku writers (todo: tex-ideas-book)
 - [x] winners 09..75 (8 ideas, group W1) (todo: tex-winners-w1) DONE 09:57 (item 235)

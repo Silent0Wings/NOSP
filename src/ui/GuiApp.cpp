@@ -62,6 +62,21 @@ constexpr int kTabTop = 100;      ///< the tab row's top
 constexpr int kEntryRow = 54;     ///< one entry per row (its button is 46 high)
 constexpr double kTabHoldS = 5.0; ///< --gui-smoke-tab holds the menu this long
 
+// The menu's keys: FrameMenu reads them from this table, and the shortcut panel (H) lists the same table.
+enum MenuKey { kMenuNext, kMenuPrev, kMenuDown, kMenuUp, kMenuPick, kMenuShortcuts, kMenuQuit, kMenuKeyCount };
+constexpr Shortcut kMenuKeys[kMenuKeyCount] = {
+    { KEY_RIGHT, "Right / Tab", "next category" },
+    { KEY_LEFT, "Left / Shift+Tab", "previous category" },
+    { KEY_DOWN, "Down", "next method" },
+    { KEY_UP, "Up", "previous method" },
+    { KEY_ENTER, "Enter", "open the method" },
+    { kShortcutsKey, "H", "this shortcut list on / off" },
+    { KEY_ESCAPE, "Esc", "close a diagram, else quit" },
+};
+// The scene options and the loading screen: Esc only.
+constexpr Shortcut kOptionsKeys[] = { { kShortcutsKey, "H", "this shortcut list on / off" }, { KEY_ESCAPE, "Esc", "back to the menu" } };
+constexpr Shortcut kLoadingKeys[] = { { kShortcutsKey, "H", "this shortcut list on / off" }, { KEY_ESCAPE, "Esc", "cancel the load" } };
+
 int CategoryByKey(const std::string& key) {
     for (int i = 0; i < kCategoryCount; ++i) {
         if (key == kCategories[i].key) return i;
@@ -98,13 +113,14 @@ struct TabLayout {
     int bottom = 0; ///< y under the last row
 };
 
-TabLayout LayoutTabs(int width, int top) {
-    constexpr int kGap = 6;
-    constexpr int kPad = 14;
-    constexpr int kRowH = 40;
-    constexpr int kLeft = 40;
+TabLayout LayoutTabs(int width, int top, float u) {
+    const auto px = [u](float v) { return static_cast<int>(std::lround(v * u)); };
+    const int kGap = px(6);
+    const int kPad = px(14);
+    const int kRowH = px(40);
+    const int kLeft = px(40);
     const int avail = width - 2 * kLeft;
-    const auto tabWidth = [](int i, int size) { return MeasureText(kCategories[i].label, size) + 2 * kPad; };
+    const auto tabWidth = [kPad](int i, int size) { return MeasureText(kCategories[i].label, size) + 2 * kPad; };
     const auto rowWidth = [&](int first, int last, int size) {
         int w = (last - first - 1) * kGap;
         for (int i = first; i < last; ++i) w += tabWidth(i, size);
@@ -120,7 +136,7 @@ TabLayout LayoutTabs(int width, int top) {
             x += w + kGap;
         }
     };
-    for (const int size : { 18, 16, 14 }) {
+    for (const int size : { px(18), px(16), px(14) }) {
         if (rowWidth(0, kCategoryCount, size) <= avail) {
             out.size = size;
             place(0, kCategoryCount, size, top);
@@ -129,16 +145,16 @@ TabLayout LayoutTabs(int width, int top) {
         }
     }
     const int split = (kCategoryCount + 1) / 2;
-    out.size = 14;
-    for (const int size : { 16, 14 }) {
+    out.size = px(14);
+    for (const int size : { px(16), px(14) }) {
         if (rowWidth(0, split, size) <= avail && rowWidth(split, kCategoryCount, size) <= avail) {
             out.size = size;
             break;
         }
     }
     place(0, split, out.size, top);
-    place(split, kCategoryCount, out.size, top + kRowH + 6);
-    out.bottom = top + 2 * kRowH + 6;
+    place(split, kCategoryCount, out.size, top + kRowH + px(6));
+    out.bottom = top + 2 * kRowH + px(6);
     return out;
 }
 
@@ -172,6 +188,42 @@ int DrawWrapped(const std::string& text, int x, int y, int maxWidth, int size, C
         DrawText(lines[i].c_str(), x, y + static_cast<int>(i) * lineHeight, size, color);
     }
     return static_cast<int>(lines.size()) * lineHeight;
+}
+
+void GuiApp::DrawShortcuts(const Shortcut* keys, std::size_t count, const std::vector<std::string>& extra) {
+    // Bottom right: the hint always; the panel above it when H opened it. Drawn last, over the screen.
+    const float u = std::max(1.0f, UiScale());
+    const auto px = [u](float v) { return static_cast<int>(std::lround(v * u)); };
+    const int size = px(14);
+    const int screenW = GetScreenWidth();
+    const int screenH = GetScreenHeight();
+    const char* hint = showShortcuts_ ? "H: hide shortcuts" : "H: shortcuts";
+    const int hintW = MeasureText(hint, size);
+    DrawText(hint, screenW - hintW - px(14), screenH - size - px(4), size, LIGHTGRAY);
+    if (!showShortcuts_) return;
+    std::vector<std::string> lines;
+    lines.reserve(count + extra.size());
+    for (std::size_t i = 0; i < count; ++i) lines.push_back(std::string(keys[i].label) + ": " + keys[i].what);
+    for (const std::string& e : extra) lines.push_back(e);
+    int widest = MeasureText("Shortcuts", size);
+    for (const std::string& l : lines) widest = std::max(widest, MeasureText(l.c_str(), size));
+    const int pad = px(10);
+    const int lineH = size + px(5);
+    const int w = std::min(widest + 2 * pad, screenW - px(28));
+    const int h = 2 * pad + lineH * static_cast<int>(lines.size() + 1);
+    const int x = screenW - w - px(14);
+    const int y = std::max(px(8), screenH - size - px(12) - h);
+    DrawRectangle(x, y, w, h, Color{ 22, 26, 34, 240 });
+    DrawRectangleLines(x, y, w, h, Color{ 90, 100, 120, 255 });
+    DrawText("Shortcuts", x + pad, y + pad, size, ORANGE);
+    for (std::size_t i = 0; i < lines.size(); ++i) {
+        DrawText(lines[i].c_str(), x + pad, y + pad + lineH * static_cast<int>(i + 1), size, RAYWHITE);
+    }
+}
+
+float UiScale() {
+    const float k = std::min(static_cast<float>(GetScreenWidth()) / 1280.0f, static_cast<float>(GetScreenHeight()) / 720.0f);
+    return std::clamp(k, 1.0f, 3.0f);
 }
 
 int DrawTextPanel(int x, int y, int maxWidth, const std::vector<TextRow>& rows) {
@@ -259,6 +311,7 @@ void GuiApp::DrawDiagram() {
 int GuiApp::Run() {
     GuiSetStyle(DEFAULT, TEXT_SIZE, 18);
     LoadDiagrams();
+    showShortcuts_ = options_.smokeShortcuts;
     const bool smoke = options_.smokeFrames > 0;
     if (!options_.smokeDiagram.empty()) {
         // --gui-smoke-diagram ID: the menu shows that diagram, held for the grab, then the run ends.
@@ -283,7 +336,7 @@ int GuiApp::Run() {
         }
         EnterOptions(static_cast<std::size_t>(picked - features_.begin()));
         sceneIndex_ = 0;
-        cameraIndex_ = 0;
+        cameraIndex_ = options_.smokeSpin ? kPathCount : 0; // --gui-smoke-spin: the free camera
         RefreshPathChoices(); // the own path, when there is none, falls back to the free camera
         std::printf("[NOSP] gui smoke: menu -> %s -> S10 -> mix_1, %d frames, %s view\n", options_.smokeFeature.c_str(),
                     options_.smokeFrames, options_.smokeSplit ? "split" : "full");
@@ -314,15 +367,21 @@ int GuiApp::Run() {
         SmokeStartTraining();
         trainSmoke_ = true;
     }
-    shotAtS_ = GetTime() + (options_.smokeScreen == "open" ? 3.5 : options_.smokeScreen == "idea" ? 4.0 : 1.0); // a session needs time to load; the estimates too
+    shotAtS_ = GetTime() + (options_.smokeScreen == "open" ? 3.5 : (options_.smokeScreen == "idea" || options_.smokeScreen == "training") ? 4.0 : 1.0); // a session needs time to load; the estimates too
     const bool runSmoke = smoke || diagramSmoke_ || tabSmoke_ || trainSmoke_;
     while (!quit_ && !WindowShouldClose()) {
+        // The menu and the interactive screens scale with the window (UiScale); the scene screens keep raygui's 18 px.
+        const bool scaled = screen_ == Screen::Menu || screen_ == Screen::SessionStart || screen_ == Screen::PickMesh ||
+                            screen_ == Screen::PickIdea || screen_ == Screen::Training || screen_ == Screen::LoadSession;
+        GuiSetStyle(DEFAULT, TEXT_SIZE, scaled ? static_cast<int>(std::lround(18.0f * UiScale())) : 18);
+        if (IsKeyPressed(kShortcutsKey)) showShortcuts_ = !showShortcuts_;
         switch (screen_) {
             case Screen::Menu: {
                 bool runBunny = false;
                 FrameMenu(runBunny);
                 if (runBunny) {
                     const int rc = bunny_();
+                    if (IsCursorHidden()) EnableCursor(); // left while the right button still held the mouse look
                     menuNote_ = rc == 0 ? std::string() : "The bunny viewer ended with code " + std::to_string(rc) + ".";
                 }
                 break;
@@ -348,7 +407,7 @@ int GuiApp::Run() {
 
 void GuiApp::FrameMenu(bool& runBunny) {
     // Esc closes an open diagram first; the menu's own Esc quits.
-    if (IsKeyPressed(KEY_ESCAPE)) {
+    if (IsKeyPressed(kMenuKeys[kMenuQuit].key)) {
         if (diagramIndex_ >= 0) diagramIndex_ = -1;
         else quit_ = true;
     }
@@ -357,11 +416,16 @@ void GuiApp::FrameMenu(bool& runBunny) {
     const bool overlay = diagramIndex_ >= 0;
     const int screenW = GetScreenWidth();
     const int screenH = GetScreenHeight();
-    const TabLayout tabs = LayoutTabs(screenW, kTabTop);
-    const int listTop = tabs.bottom + 46;
-    const int quitY = screenH - 100;
-    const int listBottom = quitY - 12;
-    const std::size_t visibleRows = static_cast<std::size_t>(std::max(1, (listBottom - listTop) / kEntryRow));
+    const float u = UiScale();
+    const auto px = [u](float v) { return static_cast<int>(std::lround(v * u)); };
+    const TabLayout tabs = LayoutTabs(screenW, px(kTabTop), u);
+    const int entryRow = px(kEntryRow);
+    const int descSize = px(18);
+    const int descLines = static_cast<int>(WrapText(kCategories[tab_].description, screenW - px(80), descSize).size());
+    const int listTop = tabs.bottom + px(10) + descLines * (descSize + 4) + px(14);
+    const int quitY = screenH - px(100);
+    const int listBottom = quitY - px(12);
+    const std::size_t visibleRows = static_cast<std::size_t>(std::max(1, (listBottom - listTop) / entryRow));
 
     const auto selectCategory = [this](int c) {
         if (c == tab_) return;
@@ -372,8 +436,8 @@ void GuiApp::FrameMenu(bool& runBunny) {
     // Keyboard and mouse on the tabs: Left/Right (or Tab, Shift+Tab) change the category.
     if (!overlay) {
         const bool shift = IsKeyDown(KEY_LEFT_SHIFT) || IsKeyDown(KEY_RIGHT_SHIFT);
-        if (IsKeyPressed(KEY_RIGHT) || (IsKeyPressed(KEY_TAB) && !shift)) selectCategory((tab_ + 1) % kCategoryCount);
-        if (IsKeyPressed(KEY_LEFT) || (IsKeyPressed(KEY_TAB) && shift)) {
+        if (IsKeyPressed(kMenuKeys[kMenuNext].key) || (IsKeyPressed(KEY_TAB) && !shift)) selectCategory((tab_ + 1) % kCategoryCount);
+        if (IsKeyPressed(kMenuKeys[kMenuPrev].key) || (IsKeyPressed(KEY_TAB) && shift)) {
             selectCategory((tab_ + kCategoryCount - 1) % kCategoryCount);
         }
         if (IsMouseButtonPressed(MOUSE_BUTTON_LEFT)) {
@@ -387,8 +451,8 @@ void GuiApp::FrameMenu(bool& runBunny) {
     const std::vector<int> entries = EntriesOf(features_, tab_);
     const std::size_t count = entries.size();
     if (!overlay && count > 0) {
-        if (IsKeyPressed(KEY_DOWN)) entrySel_ = (entrySel_ + 1) % count;
-        if (IsKeyPressed(KEY_UP)) entrySel_ = (entrySel_ + count - 1) % count;
+        if (IsKeyPressed(kMenuKeys[kMenuDown].key)) entrySel_ = (entrySel_ + 1) % count;
+        if (IsKeyPressed(kMenuKeys[kMenuUp].key)) entrySel_ = (entrySel_ + count - 1) % count;
         const float wheel = GetMouseWheelMove();
         if (wheel < 0.0f && entryTop_ + visibleRows < count) ++entryTop_;
         if (wheel > 0.0f && entryTop_ > 0) --entryTop_;
@@ -400,15 +464,15 @@ void GuiApp::FrameMenu(bool& runBunny) {
     else if (entryTop_ + visibleRows > count) entryTop_ = count - visibleRows;
 
     std::size_t picked = kNone;
-    if (!overlay && count > 0 && (IsKeyPressed(KEY_ENTER) || IsKeyPressed(KEY_KP_ENTER)) &&
+    if (!overlay && count > 0 && (IsKeyPressed(kMenuKeys[kMenuPick].key) || IsKeyPressed(KEY_KP_ENTER)) &&
         EntryReady(features_, entries[entrySel_])) {
         picked = entrySel_;
     }
 
     BeginDrawing();
     ClearBackground(kBackground);
-    DrawText("NOSP: the scene winners, runnable", 40, 26, 30, RAYWHITE);
-    DrawText("Pick a category, then a method. Inside a scene, Esc returns here. Here, Esc quits.", 40, 68, 16, GRAY);
+    DrawText("NOSP: the scene winners, runnable", px(40), px(26), px(30), RAYWHITE);
+    DrawText("Pick a category, then a method. Inside a scene, Esc returns here. Here, Esc quits.", px(40), px(68), px(16), GRAY);
 
     // The tab row: exactly one tab is selected (highlighted); hovering lights the others.
     const Vector2 mouse = GetMousePosition();
@@ -423,13 +487,13 @@ void GuiApp::FrameMenu(bool& runBunny) {
                  static_cast<int>(r.y) + (static_cast<int>(r.height) - tabs.size) / 2, tabs.size,
                  selected ? RAYWHITE : LIGHTGRAY);
     }
-    DrawWrapped(kCategories[tab_].description, 40, tabs.bottom + 10, screenW - 80, 18, RAYWHITE);
+    DrawWrapped(kCategories[tab_].description, px(40), tabs.bottom + px(10), screenW - px(80), descSize, RAYWHITE);
 
-    if (count == 0) DrawText("No method in this category yet.", 40, listTop + 4, 18, GRAY);
+    if (count == 0) DrawText("No method in this category yet.", px(40), listTop + px(4), px(18), GRAY);
     const std::size_t last = std::min(count, entryTop_ + visibleRows);
     for (std::size_t k = entryTop_; k < last; ++k) {
         const int e = entries[k];
-        const int y = listTop + static_cast<int>(k - entryTop_) * kEntryRow;
+        const int y = listTop + static_cast<int>(k - entryTop_) * entryRow;
         const bool bunny = e < 0;
         const bool enabled = EntryReady(features_, e);
         const std::string title = e == kBunnyEntry ? std::string(kBunnyTitle)
@@ -438,25 +502,32 @@ void GuiApp::FrameMenu(bool& runBunny) {
         const std::string summary = e == kBunnyEntry ? std::string(kBunnySummary)
                                     : e == kInteractiveEntry ? std::string(kInteractiveSummary)
                                                              : features_[static_cast<std::size_t>(e)].summary;
-        if (!overlay && k == entrySel_) DrawRectangleLinesEx(Rectangle{ 36.0f, y - 4.0f, 428.0f, 54.0f }, 2.0f, ORANGE);
+        const int buttonH = entryRow - px(8);
+        if (!overlay && k == entrySel_) {
+            DrawRectangleLinesEx(Rectangle{ static_cast<float>(px(36)), static_cast<float>(y - px(4)), static_cast<float>(px(428)),
+                                            static_cast<float>(buttonH + px(8)) }, 2.0f, ORANGE);
+        }
         GuiSetState(enabled ? STATE_NORMAL : STATE_DISABLED);
-        if (!overlay && GuiButton(Slot(40, y, 420, 46), title.c_str())) {
+        if (!overlay && GuiButton(Slot(px(40), y, px(420), buttonH), title.c_str())) {
             entrySel_ = k;
             if (enabled) picked = k;
         }
         if (!bunny) {
             const std::size_t fi = static_cast<std::size_t>(e);
             GuiSetState(HasDiagram(fi) ? STATE_NORMAL : STATE_DISABLED);
-            if (!overlay && GuiButton(Slot(470, y, 110, 46), "Diagram") && HasDiagram(fi)) OpenDiagram(fi);
+            if (!overlay && GuiButton(Slot(px(470), y, px(110), buttonH), "Diagram") && HasDiagram(fi)) OpenDiagram(fi);
         }
         GuiSetState(STATE_NORMAL);
         // Two lines at 14 px fit one row (kEntryRow); a third line needs 12 px; still too long: three lines and "...".
+        // The text takes the width right of the buttons (to the window's right margin), at the window's scale.
         {
-            int size = 14;
-            std::vector<std::string> lines = WrapText(summary, 640, size);
+            const int textX = px(600);
+            const int textW = std::max(px(200), std::min(screenW - textX - px(40), px(900)));
+            int size = px(14);
+            std::vector<std::string> lines = WrapText(summary, textW, size);
             if (lines.size() > 2) {
-                size = 12;
-                lines = WrapText(summary, 640, size);
+                size = px(12);
+                lines = WrapText(summary, textW, size);
             }
             if (lines.size() > 3) {
                 lines.resize(3);
@@ -464,17 +535,18 @@ void GuiApp::FrameMenu(bool& runBunny) {
             }
             const Color c = enabled ? RAYWHITE : GRAY;
             for (std::size_t li = 0; li < lines.size(); ++li)
-                DrawText(lines[li].c_str(), 600, y + 1 + static_cast<int>(li) * (size + 3), size, c);
+                DrawText(lines[li].c_str(), textX, y + 1 + static_cast<int>(li) * (size + 3), size, c);
         }
     }
 
-    if (!overlay && GuiButton(Slot(40, quitY, 180, 46), "Quit")) quit_ = true;
-    if (!menuNote_.empty()) DrawText(menuNote_.c_str(), 240, quitY + 4, 16, ORANGE);
+    if (!overlay && GuiButton(Slot(px(40), quitY, px(180), px(46)), "Quit")) quit_ = true;
+    if (!menuNote_.empty()) DrawText(menuNote_.c_str(), px(240), quitY + px(4), px(16), ORANGE);
     if (!glReady_) {
-        DrawText(TextFormat("OpenGL 4.3 helpers unavailable, the scene winners cannot load: %s", glError_.c_str()), 240,
-                 quitY + 26, 16, kRed);
+        DrawText(TextFormat("OpenGL 4.3 helpers unavailable, the scene winners cannot load: %s", glError_.c_str()), px(240),
+                 quitY + px(26), px(16), kRed);
     }
-    DrawText("Left/Right or Tab: category   Up/Down: method   Enter: pick   Esc: quit", 40, screenH - 34, 16, GRAY);
+    DrawText("Left/Right or Tab: category   Up/Down: method   Enter: pick   Esc: quit", px(40), screenH - px(34), px(16), GRAY);
+    if (!overlay) DrawShortcuts(kMenuKeys, kMenuKeyCount);
     DrawDiagram();
     EndDrawing();
 
@@ -516,7 +588,7 @@ void GuiApp::RefreshPathChoices() {
 }
 
 void GuiApp::FrameOptions() {
-    if (IsKeyPressed(KEY_ESCAPE)) {
+    if (IsKeyPressed(kOptionsKeys[1].key)) {
         screen_ = Screen::Menu;
         return;
     }
@@ -552,7 +624,7 @@ void GuiApp::FrameOptions() {
         const int row = own && isFree ? 1 : i;
         const bool available = pathAvailable_[static_cast<std::size_t>(i)];
         std::string text;
-        if (isFree) text = "Free camera (WASD and mouse)";
+        if (isFree) text = "Free camera (WASD, right-drag to look)";
         else if (own) text = std::string(TextFormat("Its own recorded path (%zu frames)", ownFrames_));
         else text = std::string("Recorded path ") + kPathNames[i];
         bool on = cameraIndex_ == i;
@@ -568,6 +640,7 @@ void GuiApp::FrameOptions() {
     DrawWrapped(method.summary, 720, 200, 520, 18, GRAY);
     if (GuiButton(Slot(40, 628, 160, 44), "Back")) back = true;
     if (GuiButton(Slot(220, 628, 200, 44), "Start")) start = true;
+    DrawShortcuts(kOptionsKeys, sizeof(kOptionsKeys) / sizeof(kOptionsKeys[0]));
     EndDrawing();
 
     if (back) screen_ = Screen::Menu;
@@ -614,7 +687,7 @@ void GuiApp::StartLoading() {
 }
 
 void GuiApp::FrameLoading() {
-    if (IsKeyPressed(KEY_ESCAPE)) {
+    if (IsKeyPressed(kLoadingKeys[1].key)) {
         if (failed_) {
             ReleaseLoaded();
             screen_ = Screen::Options;
@@ -754,6 +827,7 @@ bool GuiApp::DrawLoadingScreen() {
     } else {
         DrawText("Esc cancels.", 40, 200, 16, GRAY);
     }
+    DrawShortcuts(kLoadingKeys, sizeof(kLoadingKeys) / sizeof(kLoadingKeys[0]));
     EndDrawing();
     return back;
 }
@@ -767,6 +841,9 @@ void GuiApp::EnterRunning() {
     if (debugView_) chosen_->SetDebugView(true);
     split_ = options_.smokeSplit && plain_ != nullptr; // no plain pipeline (own scene): no split
     showPlain_ = false;
+    fly_ = FlyCamera{}; // the free camera takes its angles from the scene's first camera
+    if (mouseLook_) EnableCursor();
+    mouseLook_ = false;
 }
 
 void GuiApp::ReleaseLoaded() {
