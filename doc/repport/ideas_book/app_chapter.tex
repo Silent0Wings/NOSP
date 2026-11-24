@@ -67,6 +67,7 @@ The graphics chip must support OpenGL 4.3 (my laptop uses the RTX 3080, with the
 \nospcard{G}{Running scene: the debug view, when the entry has one.}
 \nospcard{F1}{Running scene: show the entry's mechanism diagram. In the menu, each entry has a button for it.}
 \nospcard{H}{Menu, running scene and Interactive screens: show or hide the shortcut list.}
+\nospcard{Backspace, Main menu}{Any screen: the button at the top right (or Backspace) stops all work and returns to the menu. A training run or an install asks first.}
 \nospcard{W, A, S, D, Q, E}{Free camera: move forward, left, back, right, down, up. Hold the right mouse button and move the mouse to look (it turns all the way round); Shift is faster.}
 \nospcard{\texttt{-{}-winners S10}}{Old direct mode instead of the menu: scene S10, S40 or S160, with \texttt{-{}-feature ID} (plain, 168, 171, 169, 175, 174) and \texttt{-{}-path NAME}.}
 \nospcard{\texttt{-{}-no-panel}, key P}{Direct mode only: start without the text panel, for clean pictures. P toggles it there; in the menu's running scene P switches winner and baseline.}
@@ -230,7 +231,7 @@ Each feature has the same three steps (\texttt{SceneFeature.hpp}); \cref{fig:app
 
 \subsection*{The flow of the app}
 
-The user moves through four screens (\cref{fig:app_flow}). The menu has one tab per category. Inside a tab, each method has a button for its diagram and a one-line meaning. Esc goes back one screen, and inside a scene it returns to the menu.
+The user moves through four screens (\cref{fig:app_flow}). The menu has one tab per category. Inside a tab, each method has a button for its diagram and a one-line meaning. Esc goes back one screen, and inside a scene it returns to the menu. The Main menu button at the top right of every other screen (or Backspace) goes straight to the menu and stops everything that runs: the scene, a training (after one question), the time estimates.
 
 \begin{figure}[H]
 \centering

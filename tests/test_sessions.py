@@ -526,6 +526,137 @@ def test_quick_ideas_145_147_and_125() -> None:
     with_temp(body)
 
 
+def write_open_box(path: Path, n: int = 4) -> int:
+    """A cube with its top face missing (5 faces of n x n quads): no closed part, so idea 79's groups have 0 removable cells.
+    Returns its triangle count."""
+    verts: List[str] = []
+    faces: List[str] = []
+
+    def face(origin, du, dv) -> None:
+        base = len(verts)
+        for j in range(n + 1):
+            for i in range(n + 1):
+                p = [origin[k] + du[k] * i / n + dv[k] * j / n for k in range(3)]
+                verts.append(f"v {p[0]:.6f} {p[1]:.6f} {p[2]:.6f}")
+        for j in range(n):
+            for i in range(n):
+                a = base + j * (n + 1) + i + 1
+                b, c, d = a + 1, a + n + 2, a + n + 1
+                faces.extend([f"f {a} {b} {c}", f"f {a} {c} {d}"])
+
+    face((0, 0, 0), (1, 0, 0), (0, 0, 1))  # bottom
+    face((0, 0, 0), (1, 0, 0), (0, 1, 0))  # front
+    face((0, 0, 1), (1, 0, 0), (0, 1, 0))  # back
+    face((0, 0, 0), (0, 0, 1), (0, 1, 0))  # left
+    face((1, 0, 0), (0, 0, 1), (0, 1, 0))  # right (no top)
+    path.write_text("\n".join(verts + faces) + "\n", encoding="utf-8")
+    return len(faces)
+
+
+def test_nothing_to_learn_stops_after_the_groups_stage() -> None:
+    """Owner 2026-11-23: 125 on a mesh with 0 removable cells trained 4 seeds, then failed with the usable-network guard's
+    wording. Now the 145 chain (145, 147, 168, 174, 125) stops right after its groups stage with a plain sentence. Checked
+    for 125 with the direct runner and for 147 with the sandboxed one the app calls (no training runs, so it is quick)."""
+    def body(root: Path) -> None:
+        mesh = root / "open_box.obj"
+        tris = write_open_box(mesh)
+        runs = [("125", [PY, "-I", str(RUNNER), "--idea", "125", "--mesh", str(mesh), "--out", str(root / "s125"), "--quick",
+                          "--sessions-dir", str(empty_sessions(root))], root / "s125", None)]
+        sandbox_root = root / "NOSP" / "sessions"
+        sandbox_root.mkdir(parents=True)
+        runs.append(("147", [PY, "-I", str(SANDBOX_RUNNER), "--sandbox-session", "--idea", "147", "--mesh", str(mesh), "--quick",
+                             "--out", str(sandbox_root / "s147")], sandbox_root / "s147", sandbox_env(root)))
+        for idea, cmd, out, env in runs:
+            t0 = time.time()
+            proc = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, env=env)
+            code = watch(proc, out)
+            seconds = time.time() - t0
+            output = (proc.stdout.read() if proc.stdout else "") or ""
+            assert code == 1, f"idea {idea}: exit {code}, expected 1 (failed)\n{output[-2000:]}"
+            session = read_json(out / "session.json")
+            assert session is not None and session["status"] == "failed", session
+            want = (f"This mesh hides nothing from any view (0 removable cells), so {idea} has nothing to learn. "
+                    "Pick a heavier mesh, e.g. dragon resolution 1.")
+            assert session["error"] == "StageFailed: " + want, session["error"]
+            assert set(session["stage_seconds"]) == {"poses", "groups"}, f"it went past the groups stage: {session['stage_seconds']}"
+            assert not (out / "04_labels").exists() and not (out / "05_train").exists(), "labels or training ran"
+            progress = read_json(out / "progress.json") or {}
+            assert progress.get("last_line") == session["error"], progress
+            print(f"  idea {idea} on an open box ({tris} triangles): stopped after the groups stage in {seconds:.1f} s")
+    with_temp(body)
+
+
+APP = REPO / "build" / "bin" / "nosp_app.exe"
+
+
+def processes_matching(text: str) -> List[str]:
+    """Command lines of the running processes that contain `text` (Windows CIM; this process's own query excluded)."""
+    ps = ("Get-CimInstance Win32_Process | Where-Object { $_.CommandLine -and $_.CommandLine.Contains($env:NOSP_PROBE) -and "
+          "$_.Name -ne 'powershell.exe' } | ForEach-Object { \"$($_.ProcessId) $($_.CommandLine)\" }")
+    env = dict(os.environ, NOSP_PROBE=text)
+    out = subprocess.run(["powershell", "-NoProfile", "-Command", ps], capture_output=True, text=True, timeout=60, env=env)
+    return [line for line in out.stdout.splitlines() if line.strip()]
+
+
+def run_app_smoke(base: Path, *args: str, timeout: int = 240) -> str:
+    """nosp_app.exe with LOCALAPPDATA = `base` (its sessions and training-dependency folders are then temp folders)."""
+    assert APP.is_file(), f"{APP} is not built"
+    proc = subprocess.run([str(APP), *args], cwd=str(REPO), capture_output=True, text=True, timeout=timeout,
+                          env=sandbox_env(base))
+    out = (proc.stdout or "") + (proc.stderr or "")
+    assert proc.returncode == 0, f"nosp_app exit {proc.returncode}\n{out[-3000:]}"
+    return out
+
+
+def test_gui_main_menu_cancels_the_runner() -> None:
+    """Main menu while a training runs: the confirm opens, Yes stops the runner (CTRL_BREAK, then the kill), the session is
+    marked cancelled, the menu comes back, and no process of that run is left."""
+    def body(root: Path) -> None:
+        shot = root / "mm_train"
+        out = run_app_smoke(root, "--gui-smoke-mesh", str(MESH), "--gui-smoke-idea", "149", "--gui-smoke-quick",
+                            "--gui-smoke-main-menu-after", "6", "--gui-smoke-confirm", "yes", "--gui-smoke-shot", str(shot))
+        assert "runner pid" in out, out[-2000:]
+        assert "confirm answered yes" in out, out[-2000:]
+        assert "at the menu; runner none, session status cancelled" in out, out[-2000:]
+        assert "active session none, scene unloaded" in out, out[-2000:]
+        for tag in ("before", "confirm", "menu"):
+            assert Path(f"{shot}_{tag}.png").is_file(), f"no {tag} screenshot"
+        left = processes_matching(str(root))
+        assert not left, f"processes of the run still alive: {left}"
+        sessions = list((root / "NOSP" / "sessions").glob("*/session.json"))
+        assert len(sessions) == 1 and read_json(sessions[0])["status"] == "cancelled", sessions
+        print("  main menu during training: confirm, runner stopped, session cancelled, nothing left running")
+    with_temp(body)
+
+
+def test_gui_main_menu_stops_the_install_console() -> None:
+    """Main menu while the training-dependencies console runs (a stand-in: cmd -> ping, never the real install): "Stop the
+    install" ends the whole console tree and status.json says stopped; "Keep it running" leaves it running."""
+    def body(root: Path) -> None:
+        probe = "ping -n 120 127.0.0.1"
+        assert not processes_matching(probe), "a stand-in console is already running"
+        shot = root / "mm_deps"
+        out = run_app_smoke(root, "--gui-smoke-screen", "deps-fake", "--gui-smoke-main-menu-after", "3", "--gui-smoke-confirm",
+                            "yes", "--gui-smoke-shot", str(shot))
+        assert "install console pid" in out and "install stopped" in out, out[-2000:]
+        assert Path(f"{shot}_confirm.png").is_file()
+        left = processes_matching(probe)
+        assert not left, f"the console tree survived Stop the install: {left}"
+        status = read_json(root / "NOSP" / "python" / "status.json") or {}
+        assert status.get("state") == "stopped", status
+        out = run_app_smoke(root, "--gui-smoke-screen", "deps-fake", "--gui-smoke-main-menu-after", "3", "--gui-smoke-confirm",
+                            "keep", "--gui-smoke-shot", str(root / "mm_keep"))
+        assert "install running" in out, out[-2000:]
+        kept = processes_matching(probe)
+        try:
+            assert kept, "Keep it running did not keep the console"
+        finally:
+            for line in kept:
+                subprocess.run(["taskkill", "/T", "/F", "/PID", line.split()[0]], capture_output=True)
+        print("  main menu during the install: stopped (tree gone, status stopped) and kept (still running)")
+    with_temp(body)
+
+
 def check_one_mesh_scene(out: Path) -> None:
     """The scene files of a scene session: idea 166's layout with every object the session's mesh (mesh 0), the sizes 10, 40 and 160,
     the lowest point of each object on the ground, no two objects in the same place, and 600-frame camera paths."""

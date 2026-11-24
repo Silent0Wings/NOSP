@@ -26,13 +26,15 @@ public:
     /// True while the process runs; false once it exited (its code is then in ExitCode()).
     [[nodiscard]] bool Running();
     [[nodiscard]] long ExitCode() const noexcept;
+    [[nodiscard]] unsigned long Pid() const noexcept; ///< 0 before Start
     /// Asks the process to stop on its own: a CTRL_BREAK_EVENT to its process group (the runner turns it into status
     /// cancelled and ends its child tools). False when it could not be sent. Check Running() for the exit.
     bool RequestStop();
     /// Terminates the process and everything it started.
     void Kill();
     /// Starts `exe` with `arguments` in a new, visible console window (the training-dependencies installer): no output
-    /// file, no job, and it keeps running when this object or the app goes away. False with `error` when it cannot start.
+    /// file, and it keeps running when this object or the app goes away (its job does not kill on close; Kill() still ends
+    /// the whole tree). False with `error` when it cannot start.
     [[nodiscard]] bool StartConsole(const std::string& exe, const std::string& arguments, const std::string& workDir,
                                     std::string& error);
 
@@ -44,6 +46,10 @@ private:
 /// The NVIDIA driver as nvidia-smi reports it (`version` "560.94", `gpu` the first GPU's name). False with `error` when
 /// there is no nvidia-smi or it gives no answer within 10 s (no NVIDIA GPU or driver).
 [[nodiscard]] bool QueryNvidiaDriver(std::string& version, std::string& gpu, std::string& error);
+
+/// This process's private memory and its video memory on the GPU (DXGI's per-process local usage), in MB; -1 for a value
+/// that cannot be read. False when neither can. For the main-menu smoke cycles' leak check.
+bool QueryProcessMemory(double& privateMb, double& gpuLocalMb);
 
 /// Starts this exe again (no arguments, the same working directory), detached. False with `error` when it cannot.
 [[nodiscard]] bool RelaunchSelf(std::string& error);
