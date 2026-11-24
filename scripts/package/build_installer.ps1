@@ -18,6 +18,7 @@ function Invoke-Timed([string]$name, [string]$exe, [string]$arguments, [int]$tim
     $s = Get-Date
     $p = Start-Process -FilePath $exe -ArgumentList $arguments -WorkingDirectory $Repo -NoNewWindow -PassThru `
                        -RedirectStandardOutput $log -RedirectStandardError "$log.err"
+    $null = $p.Handle # Windows PowerShell 5.1 keeps the exit code only when the handle is read at start
     $last = -1; $grow = Get-Date
     while (-not $p.HasExited) {
         Start-Sleep -Seconds 5
