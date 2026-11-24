@@ -7,7 +7,7 @@
     "three scenes. The env-gated same-answers checks' large inputs (168 table_checks, 146 08_draw, 149 06_guard) are",
     "not shipped: those checks are developer diagnostics (NOSP_CHECK_146, NOSP_MESH145_SELFCHECK, ...)."
   ],
-  "product": { "name": "NOSP", "manufacturer": "NOSP", "version": "0.1.0" },
+  "product": { "name": "NOSP", "manufacturer": "NOSP", "version": "0.1.1" },
   "exclude": ["**/__pycache__/**", "**/*.pyc", "**/*.pdb", "**/*.ilk", "**/.venv/**", ".ignore/**", "**/*.log"],
   "vc_runtime": {
     "comment": "app-local VC++ 2015-2022 x64 runtime (/MD), copied from the local Visual Studio redist into every folder with an exe",
