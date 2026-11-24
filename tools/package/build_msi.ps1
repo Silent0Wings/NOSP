@@ -46,6 +46,7 @@ $argv = @('build', '-arch', 'x64', '-ext', 'WixToolset.UI.wixext', '-d', "StageD
 $quoted = ($argv | ForEach-Object { if ($_ -match '\s') { '"' + $_ + '"' } else { $_ } }) -join ' '
 $t0 = Get-Date
 $p = Start-Process -FilePath $wixExe -ArgumentList $quoted -NoNewWindow -PassThru -RedirectStandardOutput $log -RedirectStandardError "$log.err"
+$null = $p.Handle # Windows PowerShell 5.1 keeps the exit code only when the handle is read at start
 $lastSize = -1; $lastGrow = Get-Date
 while (-not $p.HasExited) {
     Start-Sleep -Seconds 5

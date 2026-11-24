@@ -79,6 +79,7 @@ function Invoke-Step([string]$step, [string]$exe, [string[]]$argv, [int]$timeout
     $quoted = ($argv | ForEach-Object { if ($_ -match '[\s"]') { '"' + ($_ -replace '"', '\"') + '"' } else { $_ } }) -join ' '
     $cmd = "/d /s /c `"`"$exe`" $quoted >> `"$Log`" 2>&1`""
     $p = Start-Process -FilePath $env:ComSpec -ArgumentList $cmd -NoNewWindow -PassThru
+    $null = $p.Handle # Windows PowerShell 5.1 keeps the exit code only when the handle is read at start
     $start = Get-Date; $lastGrow = Get-Date; $seen = (Get-Item -LiteralPath $Log).Length
     while (-not $p.HasExited) {
         Start-Sleep -Seconds 2
@@ -222,6 +223,7 @@ if ($basePyVer -ne $PyVersion) {
                 'PrependPath=0', 'Shortcuts=0', 'AssociateFiles=0', 'Include_doc=0', 'Include_test=0', 'Include_tcltk=0',
                 'Include_pip=1', 'Include_dev=0', 'CompileAll=0', "/log", (Join-Path $Root 'python_installer.log'))
     $p = Start-Process -FilePath $Installer -ArgumentList $pyArgs -PassThru
+    $null = $p.Handle # Windows PowerShell 5.1 keeps the exit code only when the handle is read at start
     if (-not $p.WaitForExit(20 * 60 * 1000)) { & taskkill.exe /T /F /PID $p.Id | Out-Null; Stop-WithError 'install Python' 'timed out after 20 min' }
     Write-Log "Python installer exit code $($p.ExitCode)"
     $basePyVer = Get-PyVersion $BasePy
