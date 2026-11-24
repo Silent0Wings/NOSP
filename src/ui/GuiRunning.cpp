@@ -1,6 +1,8 @@
 // The running screen of the GUI (plan_app_runnable_winners.md, "Added"). The chosen method and the plain pipeline
 // each decide and draw the same camera into their own render texture, each with its own GPU timer. The chosen one
-// is shown full screen; S swaps it for the plain one; V splits the window, plain on the left, chosen on the right.
+// is shown full screen; P swaps it for the plain one; V splits the window, plain on the left, chosen on the right.
+// W, A, S, D, Q, E (and Space, Left Ctrl, the arrows, the right mouse button) only move the free camera: no other action
+// uses them (kRunningKeys below, checked at compile time). H lists the keys (the shortcut panel).
 #include "nosp/ui/GuiApp.hpp"
 
 #include "nosp/features/DataRoot.hpp"
@@ -11,6 +13,7 @@
 #include <cstdio>
 #include <cmath>
 #include <string>
+#include <vector>
 
 namespace nosp::ui {
 
@@ -18,6 +21,44 @@ namespace {
 
 constexpr Color kBackground{ 18, 20, 24, 255 };
 constexpr Color kSlower{ 240, 120, 110, 255 };
+
+// The running screen's keys: FrameRunning reads them from this table, and the shortcut panel (H) and the hint line list it.
+enum RunKey { kRunDebug, kRunPlain, kRunSplit, kRunDiagram, kRunShortcuts, kRunMenu, kRunKeyCount };
+constexpr Shortcut kRunningKeys[kRunKeyCount] = {
+    { KEY_G, "G", "show the decision (debug view)" },
+    { KEY_P, "P", "plain / chosen" },
+    { KEY_V, "V", "split view" },
+    { KEY_F1, "F1", "the method's mechanism diagram" },
+    { kShortcutsKey, "H", "this shortcut list on / off" },
+    { KEY_ESCAPE, "Esc", "close a diagram, else back to the menu" },
+};
+// The free camera's keys: nothing else on this screen may use them.
+constexpr int kCameraKeys[] = { KEY_W, KEY_A, KEY_S, KEY_D, KEY_Q, KEY_E, KEY_SPACE, KEY_LEFT_CONTROL, KEY_LEFT_SHIFT,
+                                KEY_UP, KEY_DOWN, KEY_LEFT, KEY_RIGHT };
+constexpr bool NoActionOnACameraKey() {
+    for (const Shortcut& k : kRunningKeys) {
+        for (const int c : kCameraKeys) {
+            if (k.key == c) return false;
+        }
+    }
+    return true;
+}
+static_assert(NoActionOnACameraKey(), "a running-screen action uses a camera key (W A S D Q E, Space, Ctrl, Shift, arrows)");
+const std::vector<std::string> kCameraHelp = {
+    "Free camera: W / S forward / back, A / D left / right, E / Q up / down (also Space / Left Ctrl)",
+    "Hold the right mouse button and move the mouse to look (turns all the way round), or the arrow keys; Shift: faster",
+};
+
+/// The hint line: every action of the table, "[G] show the decision   [P] plain / chosen ...".
+std::string HintLine(bool hasDebug, bool hasPlain) {
+    std::string out;
+    for (int i = 0; i < kRunKeyCount; ++i) {
+        if (i == kRunDebug && !hasDebug) continue;
+        if ((i == kRunPlain || i == kRunSplit) && !hasPlain) continue;
+        out += std::string("[") + kRunningKeys[i].label + "] " + kRunningKeys[i].what + "   ";
+    }
+    return out + "Shown, not recorded.";
+}
 
 std::string GpuText(const features::FrameStats& s) {
     return s.gpuUs > 0.0 ? std::string(TextFormat("%.0f us", s.gpuUs)) : std::string("pending");
@@ -56,7 +97,11 @@ void GuiApp::SubmitTo(RenderTexture2D& target, features::SceneFeature& feature) 
 }
 
 void GuiApp::FrameRunning() {
-    if (IsKeyPressed(KEY_ESCAPE)) {
+    if (IsKeyPressed(kRunningKeys[kRunMenu].key)) {
+        if (mouseLook_) {
+            EnableCursor();
+            mouseLook_ = false;
+        }
         if (diagramIndex_ >= 0) {
             diagramIndex_ = -1; // Esc closes an open diagram first
         } else {
@@ -65,23 +110,31 @@ void GuiApp::FrameRunning() {
             return;
         }
     }
-    // S and V need the plain pipeline (an own-scene method has none, so they do nothing there).
-    if (IsKeyPressed(KEY_S) && plain_) showPlain_ = !showPlain_;
-    if (IsKeyPressed(KEY_G) && chosen_->DebugLegend() != nullptr) {
+    // P and V need the plain pipeline (an own-scene method has none, so they do nothing there).
+    if (IsKeyPressed(kRunningKeys[kRunPlain].key) && plain_) showPlain_ = !showPlain_;
+    if (IsKeyPressed(kRunningKeys[kRunDebug].key) && chosen_->DebugLegend() != nullptr) {
         debugView_ = !debugView_;
         chosen_->SetDebugView(debugView_);
     }
-    if (IsKeyPressed(KEY_V) && plain_) split_ = !split_;
+    if (IsKeyPressed(kRunningKeys[kRunSplit].key) && plain_) split_ = !split_;
     UpdateDiagram();
-    // [D]: the running method's mechanism diagram for 2 s (--gui-smoke-key-d presses it at frame 30).
+    // [F1]: the running method's mechanism diagram (--gui-smoke-key-d presses it at frame 30).
     const std::size_t runningIndex = feature_;
     const bool smokeKey = options_.smokeKeyD && runFrames_ == 30;
-    if ((IsKeyPressed(KEY_D) || smokeKey) && HasDiagram(runningIndex)) {
+    if ((IsKeyPressed(kRunningKeys[kRunDiagram].key) || smokeKey) && HasDiagram(runningIndex)) {
         OpenDiagram(runningIndex);
     }
 
     if (freeCamera_) {
-        UpdateCamera(&camera_, CAMERA_FREE);
+        // The fly camera (FlyCamera.hpp): yaw wraps, so turning never stops; pitch stops at +-89 degrees. The mouse turns
+        // the camera while the right button is held (the cursor is hidden and locked then, so it never hits the window's edge).
+        FlyInput in = ReadFlyInput(mouseLook_, 5.4f); // 5.4 world units a second, as raylib's own free camera moved
+        if (options_.smokeSpin) in.turnRight += 2.0f * kFlyPi / 180.0f; // --gui-smoke-spin: 2 degrees a frame, right
+        FlyStep(fly_, camera_, in);
+        if (options_.smokeSpin && runFrames_ % 30 == 0) {
+            std::printf("[NOSP] smoke spin: frame %d, turned %d degrees, yaw %.1f degrees, pitch %.1f degrees\n", runFrames_,
+                        2 * (runFrames_ + 1), fly_.yaw * 180.0f / kFlyPi, fly_.pitch * 180.0f / kFlyPi);
+        }
     } else if (ownPath_) {
         if (chosen_->CameraAt(pathFrame_, camera_)) pathFrame_ = (pathFrame_ + 1) % pathSize_;
     } else {
@@ -214,10 +267,15 @@ void GuiApp::FrameRunning() {
                                 16, r <= 1.0 ? GREEN : kSlower });
     }
     rows.push_back(TextRow{ verdict, 18, verdictColor });
-    rows.push_back(TextRow{ chosen_->DebugLegend() != nullptr
-                                ? "[G] show the decision   [S] plain / chosen   [V] split view   [Esc] menu   Shown, not recorded."
-                                : "[S] plain / chosen   [V] split view   [Esc] menu   Shown, not recorded.", 14, GRAY });
+    rows.push_back(TextRow{ HintLine(chosen_->DebugLegend() != nullptr, plain_ != nullptr), 14, GRAY });
     DrawTextPanel(20, 20, std::max(200, screenW - 40), rows);
+    if (diagramIndex_ < 0) {
+        std::vector<std::string> extra;
+        if (freeCamera_) extra = kCameraHelp;
+        else extra.push_back("The camera follows the recorded path (pick the free camera in the scene options to fly).");
+        if (chosen_->KeysHelp() != nullptr) extra.push_back(std::string("This method: ") + chosen_->KeysHelp());
+        DrawShortcuts(kRunningKeys, kRunKeyCount, extra);
+    }
     DrawDiagram();
 
     EndDrawing();

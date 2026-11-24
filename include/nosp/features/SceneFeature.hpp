@@ -80,6 +80,9 @@ public:
     /// One plain sentence explaining the debug colours (shown on the panel when the view is on); nullptr when
     /// the feature has no debug view.
     [[nodiscard]] virtual const char* DebugLegend() const noexcept { return nullptr; }
+    /// The feature's own keys for the running screen's shortcut panel, "M: next mode   N: next mesh"; nullptr when it has
+    /// none. Written next to the feature's key handling (Decide) so the two stay together; never W, A, S, D, Q, E (the camera).
+    [[nodiscard]] virtual const char* KeysHelp() const noexcept { return nullptr; }
 };
 
 /// What a winner wins on, as recorded (the decisions file), for the panels. Empty strings for unknown ids.

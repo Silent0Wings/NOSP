@@ -73,14 +73,23 @@ def read_json(path: Path) -> Any:
 
 # -- sessions that build on another session (160, 165 on 149; 62 on 56; 81 on 75) -----------------------------
 
+_SHA_CACHE: Dict[Tuple[str, int, int], str] = {}  # (path, size, mtime) -> digest: an estimate of every idea hashes the mesh once
+
+
 def sha256_of(path: Path) -> str:
     import hashlib
+    import os
 
+    st = os.stat(path)
+    key = (str(Path(path).resolve()), st.st_size, st.st_mtime_ns)
+    if key in _SHA_CACHE:
+        return _SHA_CACHE[key]
     h = hashlib.sha256()
     with open(path, "rb") as f:
         for chunk in iter(lambda: f.read(1 << 20), b""):
             h.update(chunk)
-    return h.hexdigest()
+    _SHA_CACHE[key] = h.hexdigest()
+    return _SHA_CACHE[key]
 
 
 def find_base(sessions_dir: Path, base_idea: str, mesh_src: Path, quick: bool,

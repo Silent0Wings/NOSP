@@ -336,7 +336,7 @@ def default_out(idea: str, mesh: Path) -> Path:
 
 def build_parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(description="Train a winning idea on your own mesh and keep it as a session.")
-    p.add_argument("--idea", required=True, choices=IDEAS)
+    p.add_argument("--idea", required=True, choices=IDEAS + ("all",), help="an idea; all: only with --estimate, every idea at once")
     p.add_argument("--mesh", required=True, help="OBJ file (.obj or .obj.txt)")
     p.add_argument("--out", default=None, help="session folder (default sessions/<YYYYMMDD-HHMMSS>_<idea>_<mesh>)")
     p.add_argument("--seeds", default=None, help="comma-separated training seeds (default 1337; 56 uses its recorded 1337,7,42)")
@@ -350,11 +350,16 @@ def build_parser() -> argparse.ArgumentParser:
                    help="164: number of point lights (default 128; the app's table limit of 512 MB holds about 140)")
     p.add_argument("--estimate", action="store_true",
                    help='print {"stages": [{"name", "seconds"}], "total_seconds"} for this idea on this mesh and exit')
+    p.add_argument("--triangles", type=int, default=None,
+                   help="with --estimate: the mesh's triangle count when the caller already has it (the file is not read)")
     return p
 
 
 def main(argv: Optional[Sequence[str]] = None) -> int:
     args = build_parser().parse_args(argv)
+    if args.idea == "all" and not args.estimate:
+        print("--idea all is only for --estimate", file=sys.stderr)
+        return EXIT_USAGE
     mesh_src = Path(args.mesh).resolve()
     if not mesh_src.is_file():
         print(f"mesh not found: {mesh_src}", file=sys.stderr)
@@ -362,6 +367,10 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     sessions_dir = Path(args.sessions_dir).resolve() if args.sessions_dir else SESSIONS
     if args.estimate:
         import estimate as est
+        tris = args.triangles if args.triangles and args.triangles > 0 else count_triangles(mesh_src)
+        if args.idea == "all":
+            print(json.dumps(est.estimate_all(list(IDEAS), load_idea_module, args, mesh_src, tris, sessions_dir)))
+            return EXIT_DONE
         mod = load_idea_module(args.idea)
         settings = mod.settings(args.idea, args.quick, None)
         try:
@@ -370,7 +379,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         except StageFailed as exc:
             print(str(exc), file=sys.stderr)
             return EXIT_USAGE
-        print(json.dumps(est.estimate(args.idea, args.quick, count_triangles(mesh_src), settings, sessions_dir)))
+        print(json.dumps(est.estimate(args.idea, args.quick, tris, settings, sessions_dir)))
         return EXIT_DONE
     out = Path(args.out).resolve() if args.out else default_out(args.idea, mesh_src)
     if (out / "session.json").exists():

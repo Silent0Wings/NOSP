@@ -12,6 +12,7 @@
 #include "nosp/render/gl/GlApi.hpp"
 #include "nosp/features/PlainPipeline.hpp"
 #include "nosp/features/SceneFeature.hpp"
+#include "nosp/ui/FlyCamera.hpp"
 #include "nosp/ui/GuiApp.hpp"
 #include "nosp/scene/WinnerScene.hpp"
 #include "rlgl.h"
@@ -348,15 +349,21 @@ int RunWinners(const std::string& sceneName, const std::string& pathName, const 
     int frame = 0;
     RenderTexture2D plainTarget{};
     int plainW = 0, plainH = 0;
+    nosp::ui::FlyCamera fly;
+    bool mouseLook = false;
     while (!WindowShouldClose()) {
-        if (IsKeyPressed(KEY_C)) freeCamera = !freeCamera;
+        if (IsKeyPressed(KEY_C)) {
+            freeCamera = !freeCamera;
+            fly.ready = false; // the free camera starts from the path's current camera
+        }
         if (IsKeyPressed(KEY_P)) noPanel = !noPanel;
         if (IsKeyPressed(KEY_G) && feature->DebugLegend() != nullptr) {
             debugView = !debugView;
             feature->SetDebugView(debugView);
         }
         if (freeCamera) {
-            UpdateCamera(&camera, CAMERA_FREE);
+            // the fly camera: yaw wraps (turns all the way round), pitch stops at +-89 degrees, right-drag to look
+            nosp::ui::FlyStep(fly, camera, nosp::ui::ReadFlyInput(mouseLook, 5.4f));
         } else {
             camera = cameraOfFrame(pathFrame);
             pathFrame = (pathFrame + 1) % pathLength;
@@ -515,6 +522,8 @@ int RunBunnyViewer(const std::string& sceneId, const std::string& backendName, i
     double queryUs = 0.0;
     int frame = 0;
 
+    nosp::ui::FlyCamera fly; // the manual free camera (animate off)
+    bool mouseLook = false;
     while (!WindowShouldClose()) {
         if (escReturns && IsKeyPressed(KEY_ESCAPE)) break; // the GUI's menu entry
         // Keys: one table (AppShellState KeyTable) is both bound and drawn below; [N] is the app's own.
@@ -529,6 +538,7 @@ int RunBunnyViewer(const std::string& sceneId, const std::string& backendName, i
                 break; // neither scene loads: nothing honest to draw
             }
             camera = MakeHomeCamera(scene);
+            fly.ready = false;
             gate = PoseDeltaGate(scene.radius);
         }
         if (state.captureRequested) {
@@ -547,15 +557,25 @@ int RunBunnyViewer(const std::string& sceneId, const std::string& backendName, i
         const float orbit = scene.radius * 1.4f;
         switch (state.cameraMode) {
             case ShellCameraMode::FreeOrbit:
-                if (state.cameraResetRequested) camera = MakeHomeCamera(scene);
-                // animate (M) on: auto-orbit as before; off: manual free camera.
-                UpdateCamera(&camera, state.animate ? CAMERA_ORBITAL : CAMERA_FREE);
+                if (state.cameraResetRequested) {
+                    camera = MakeHomeCamera(scene);
+                    fly.ready = false;
+                }
+                // animate (M) on: raylib's auto-orbit; off: the fly camera (yaw wraps, pitch +-89 degrees, right-drag to look)
+                if (state.animate) {
+                    UpdateCamera(&camera, CAMERA_ORBITAL);
+                    fly.ready = false;
+                } else {
+                    nosp::ui::FlyStep(fly, camera, nosp::ui::ReadFlyInput(mouseLook, 5.4f));
+                }
                 break;
             case ShellCameraMode::Replay:
+                fly.ready = false; // back in the free mode, the fly camera starts from this pose
                 if (state.poseDirty)
                     camera = ReplayPoseCamera(state.replayFrame, kReplayLength, scene.center, orbit, orbit * 0.5f, 45.0f);
                 break;
             case ShellCameraMode::SnapViewpoint:
+                fly.ready = false;
                 if (state.poseDirty)
                     camera = SnapViewpointCamera(state.viewpointIndex, scene.center, orbit, 45.0f);
                 break;
@@ -657,6 +677,8 @@ int main(int argc, char** argv) {
     std::string guiSmokeTab; // --gui-smoke-tab KEY: the menu opens on that category, held 5 s, then exit
     std::string guiSmokeScreen; // --gui-smoke-screen NAME: an interactive screen (start, mesh, idea, training, load), held 5 s
     std::string guiSmokeShot;   // --gui-smoke-shot PATH: a screenshot of that tab or screen
+    std::string guiSmokeScreenMesh; // --gui-smoke-screen-mesh PATH: the mesh the --gui-smoke-screen screens show
+    std::string guiSmokeSize;   // --gui-smoke-size WxH or max: the window's size for the smoke run (layout checks)
     std::string guiSmokeMesh;   // --gui-smoke-mesh PATH: the path the OBJ file dialog would return (interactive mode)
     std::string guiSmokeIdea;   // --gui-smoke-idea ID: with --gui-smoke-mesh, train that winner and open the session
     int guiSmokeAnchors = 0;           // --gui-smoke-anchors K (idea 165)
@@ -677,6 +699,8 @@ int main(int argc, char** argv) {
         if (std::strcmp(argv[i], "--gui-smoke-tab") == 0) guiSmokeTab = argv[i + 1];
         if (std::strcmp(argv[i], "--gui-smoke-screen") == 0) guiSmokeScreen = argv[i + 1];
         if (std::strcmp(argv[i], "--gui-smoke-shot") == 0) guiSmokeShot = argv[i + 1];
+        if (std::strcmp(argv[i], "--gui-smoke-screen-mesh") == 0) guiSmokeScreenMesh = argv[i + 1];
+        if (std::strcmp(argv[i], "--gui-smoke-size") == 0) guiSmokeSize = argv[i + 1];
         if (std::strcmp(argv[i], "--gui-smoke-mesh") == 0) guiSmokeMesh = argv[i + 1];
         if (std::strcmp(argv[i], "--gui-smoke-idea") == 0) guiSmokeIdea = argv[i + 1];
         if (std::strcmp(argv[i], "--gui-smoke-anchors") == 0) guiSmokeAnchors = std::atoi(argv[i + 1]);
@@ -691,6 +715,17 @@ int main(int argc, char** argv) {
     SetConfigFlags(FLAG_MSAA_4X_HINT | FLAG_WINDOW_RESIZABLE);
     InitWindow(screenWidth, screenHeight, "NOSP - Neural Optimal Spatial Partitioning (Raylib)");
     SetTargetFPS(60);
+    if (guiSmokeSize == "max") {
+        MaximizeWindow();
+    } else if (!guiSmokeSize.empty()) {
+        const std::size_t x = guiSmokeSize.find('x');
+        const int w = std::atoi(guiSmokeSize.substr(0, x).c_str());
+        const int h = x == std::string::npos ? 0 : std::atoi(guiSmokeSize.substr(x + 1).c_str());
+        if (w >= 320 && h >= 240) {
+            SetWindowSize(w, h);
+            SetWindowPosition(0, 0);
+        }
+    }
 
     // Initialize RenderDoc hook (Programmatic & Hotkey GPU frame captures)
     nosp::benchmark::RenderDocHook rdocHook;
@@ -726,6 +761,7 @@ int main(int argc, char** argv) {
             options.smokeTab = guiSmokeTab;
             options.smokeScreen = guiSmokeScreen;
             options.smokeShot = guiSmokeShot;
+            options.smokeScreenMesh = guiSmokeScreenMesh;
             options.smokeMesh = guiSmokeMesh;
             options.smokeIdea = guiSmokeIdea;
             options.smokeQuick = std::any_of(argv + 1, argv + argc, [](const char* a) { return std::strcmp(a, "--gui-smoke-quick") == 0; });
@@ -734,6 +770,8 @@ int main(int argc, char** argv) {
             options.smokeShotEvery = guiSmokeShotEvery;
             options.smokeCancelAfter = guiSmokeCancelAfter;
             options.smokeKeyD = guiSmokeKeyD;
+            options.smokeShortcuts = std::any_of(argv + 1, argv + argc, [](const char* a) { return std::strcmp(a, "--gui-smoke-shortcuts") == 0; });
+            options.smokeSpin = std::any_of(argv + 1, argv + argc, [](const char* a) { return std::strcmp(a, "--gui-smoke-spin") == 0; });
             options.startDebugView = std::any_of(argv + 1, argv + argc, [](const char* a) { return std::strcmp(a, "--debug-view") == 0; });
             nosp::ui::GuiApp app(options, glReady, glError,
                                  [&]() { return RunBunnyViewer("", "", 0, glReady, rdocHook, true); });
