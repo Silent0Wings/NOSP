@@ -147,6 +147,7 @@ Last update: 2026-11-21 18:05 by the machine's clock (visual debug view done (it
 - [x] book: Install NOSP part and current keys in How to run the app (todo: app-installer-book) DONE 2026-11-23
 - [ ] owner run: install, run and uninstall the MSI on this PC (todo: app-installer-owner-install-test)
 - [ ] owner run: the real ~3 GB training-dependency install from the app, then remove (todo: app-installer-owner-deps-test)
+- [ ] repo rename NOSP- -> NOSP, then update the links (NOT YET: waits for the owner) (todo: repo-rename-nosp)
 - [x] app: Main menu from anywhere stops all work (button + Backspace, confirm, runner/estimates/install stopped, feature unloaded) (todo: app-main-menu-stop-all) DONE 2026-11-24
 - [x] sessions: stop early with a plain message when the mesh has nothing to learn (0 removable cells) (todo: sessions-early-stop-nothing-to-learn) DONE 2026-11-24
 - [x] installer: version 0.1.1, full build_installer.bat run, MSI extract smoke with the Main menu button (todo: app-installer-0-1-1) DONE 2026-11-24
