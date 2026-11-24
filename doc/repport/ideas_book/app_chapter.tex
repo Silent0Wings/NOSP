@@ -98,6 +98,68 @@ The Interactive tab lets me train a winner on my own mesh and use that model in 
 
 I treat a session's live numbers like the rest of the app: they are an example, not a measurement.
 
+\paragraph{Walkthrough.} The ten screenshots below (\cref{fig:inter-01} to \cref{fig:inter-10}) are one session I ran: I pick my own OBJ file, train winner 165 on it, and run it. Personal folder names and paths are blacked out.
+
+\begin{figure}[H]
+\centering
+\begin{minipage}[t]{.48\linewidth}\centering
+\includegraphics[width=\linewidth]{doc/repport/ideas_book/assets/interactive/01_menu.png}
+\caption{The menu opens on the Hidden parts tab.}\label{fig:inter-01}
+\end{minipage}\hfill
+\begin{minipage}[t]{.48\linewidth}\centering
+\includegraphics[width=\linewidth]{doc/repport/ideas_book/assets/interactive/02_interactive_tab.png}
+\caption{I go to the Interactive tab and press Enter.}\label{fig:inter-02}
+\end{minipage}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\begin{minipage}[t]{.48\linewidth}\centering
+\includegraphics[width=\linewidth]{doc/repport/ideas_book/assets/interactive/03_new_or_load.png}
+\caption{I choose New session; Load session opens one I trained before.}\label{fig:inter-03}
+\end{minipage}\hfill
+\begin{minipage}[t]{.48\linewidth}\centering
+\includegraphics[width=\linewidth]{doc/repport/ideas_book/assets/interactive/04_pick_mesh.png}
+\caption{A shipped mesh, or Choose OBJ file for my own.}\label{fig:inter-04}
+\end{minipage}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\begin{minipage}[t]{.48\linewidth}\centering
+\includegraphics[width=\linewidth]{doc/repport/ideas_book/assets/interactive/05_file_dialog.png}
+\caption{The Windows file dialog shows only OBJ files; I pick \texttt{2.obj}.}\label{fig:inter-05}
+\end{minipage}\hfill
+\begin{minipage}[t]{.48\linewidth}\centering
+\includegraphics[width=\linewidth]{doc/repport/ideas_book/assets/interactive/06_mesh_chosen.png}
+\caption{The app reads the mesh: 5,382,144 triangles.}\label{fig:inter-06}
+\end{minipage}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\begin{minipage}[t]{.48\linewidth}\centering
+\includegraphics[width=\linewidth]{doc/repport/ideas_book/assets/interactive/07_pick_winner.png}
+\caption{I pick winner 165 and set its stored answers K and zone, then Start training.}\label{fig:inter-07}
+\end{minipage}\hfill
+\begin{minipage}[t]{.48\linewidth}\centering
+\includegraphics[width=\linewidth]{doc/repport/ideas_book/assets/interactive/08_training_start.png}
+\caption{Training starts; the window stays responsive and Cancel stops it.}\label{fig:inter-08}
+\end{minipage}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\begin{minipage}[t]{.48\linewidth}\centering
+\includegraphics[width=\linewidth]{doc/repport/ideas_book/assets/interactive/09_training_progress.png}
+\caption{Progress shows the stage, the percent and the time left.}\label{fig:inter-09}
+\end{minipage}\hfill
+\begin{minipage}[t]{.48\linewidth}\centering
+\includegraphics[width=\linewidth]{doc/repport/ideas_book/assets/interactive/10_running.png}
+\caption{The session runs on my mesh. Its numbers (65\,\% faster) are one example run on my own mesh, not recorded results.}\label{fig:inter-10}
+\end{minipage}
+\end{figure}
+
 \subsection*{How the app is built}
 
 The app has four layers. Each layer calls the one below it (\cref{fig:app_layers}).
