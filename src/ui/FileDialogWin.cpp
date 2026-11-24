@@ -62,12 +62,13 @@ struct ChildProcess::Impl {
     DWORD pid = 0;
     bool started = false;
     bool exited = false;
+    bool detached = false; ///< StartConsole: left running when the object goes away
 };
 
 ChildProcess::ChildProcess() : impl_(std::make_unique<Impl>()) {}
 
 ChildProcess::~ChildProcess() {
-    Kill();
+    if (!impl_->detached) Kill();
     if (impl_->process != nullptr) CloseHandle(impl_->process);
     if (impl_->job != nullptr) CloseHandle(impl_->job);
 }
@@ -150,6 +151,138 @@ void ChildProcess::Kill() {
     impl_->exited = true;
 }
 
+bool ChildProcess::StartConsole(const std::string& exe, const std::string& arguments, const std::string& workDir,
+                                std::string& error) {
+    STARTUPINFOW si{};
+    si.cb = sizeof(si);
+    std::wstring cmd = L"\"" + Widen(exe) + L"\" " + Widen(arguments);
+    std::vector<wchar_t> cmdBuf(cmd.begin(), cmd.end());
+    cmdBuf.push_back(L'\0');
+    PROCESS_INFORMATION pi{};
+    const std::wstring dir = Widen(workDir);
+    const BOOL ok = CreateProcessW(nullptr, cmdBuf.data(), nullptr, nullptr, FALSE, CREATE_NEW_CONSOLE, nullptr,
+                                   dir.empty() ? nullptr : dir.c_str(), &si, &pi);
+    if (!ok) {
+        error = "cannot start " + exe + " (error " + std::to_string(GetLastError()) + ")";
+        return false;
+    }
+    CloseHandle(pi.hThread);
+    impl_->process = pi.hProcess;
+    impl_->pid = pi.dwProcessId;
+    impl_->started = true;
+    impl_->detached = true;
+    return true;
+}
+
+bool QueryNvidiaDriver(std::string& version, std::string& gpu, std::string& error) {
+    version.clear();
+    gpu.clear();
+    wchar_t sysDir[MAX_PATH]{};
+    const UINT n = GetSystemDirectoryW(sysDir, MAX_PATH);
+    std::vector<std::wstring> candidates;
+    if (n > 0 && n < MAX_PATH) candidates.push_back(std::wstring(sysDir) + L"\\nvidia-smi.exe");
+    candidates.push_back(L"C:\\Program Files\\NVIDIA Corporation\\NVSMI\\nvidia-smi.exe");
+    std::wstring smi;
+    for (const std::wstring& c : candidates) {
+        if (GetFileAttributesW(c.c_str()) != INVALID_FILE_ATTRIBUTES) {
+            smi = c;
+            break;
+        }
+    }
+    if (smi.empty()) {
+        error = "nvidia-smi was not found: no NVIDIA GPU or driver";
+        return false;
+    }
+    SECURITY_ATTRIBUTES sa{ sizeof(sa), nullptr, TRUE };
+    HANDLE readEnd = nullptr, writeEnd = nullptr;
+    if (!CreatePipe(&readEnd, &writeEnd, &sa, 0)) {
+        error = "cannot run nvidia-smi (pipe)";
+        return false;
+    }
+    SetHandleInformation(readEnd, HANDLE_FLAG_INHERIT, 0);
+    STARTUPINFOW si{};
+    si.cb = sizeof(si);
+    si.dwFlags = STARTF_USESTDHANDLES;
+    si.hStdInput = INVALID_HANDLE_VALUE;
+    si.hStdOutput = writeEnd;
+    si.hStdError = writeEnd;
+    std::wstring cmd = L"\"" + smi + L"\" --query-gpu=driver_version,name --format=csv,noheader";
+    std::vector<wchar_t> cmdBuf(cmd.begin(), cmd.end());
+    cmdBuf.push_back(L'\0');
+    PROCESS_INFORMATION pi{};
+    const BOOL ok = CreateProcessW(nullptr, cmdBuf.data(), nullptr, nullptr, TRUE, CREATE_NO_WINDOW, nullptr, nullptr, &si, &pi);
+    CloseHandle(writeEnd);
+    if (!ok) {
+        CloseHandle(readEnd);
+        error = "cannot run nvidia-smi (error " + std::to_string(GetLastError()) + ")";
+        return false;
+    }
+    CloseHandle(pi.hThread);
+    std::string out;
+    char buf[512];
+    const ULONGLONG deadline = GetTickCount64() + 10000;
+    for (;;) {
+        DWORD avail = 0;
+        if (!PeekNamedPipe(readEnd, nullptr, 0, nullptr, &avail, nullptr)) break; // the writer closed: all read
+        if (avail > 0) {
+            DWORD got = 0;
+            if (!ReadFile(readEnd, buf, sizeof(buf), &got, nullptr) || got == 0) break;
+            out.append(buf, got);
+            continue;
+        }
+        if (GetTickCount64() > deadline) {
+            TerminateProcess(pi.hProcess, 1);
+            CloseHandle(pi.hProcess);
+            CloseHandle(readEnd);
+            error = "nvidia-smi gave no answer within 10 s";
+            return false;
+        }
+        Sleep(20);
+    }
+    WaitForSingleObject(pi.hProcess, 2000);
+    DWORD code = 1;
+    GetExitCodeProcess(pi.hProcess, &code);
+    CloseHandle(pi.hProcess);
+    CloseHandle(readEnd);
+    const std::string line = out.substr(0, out.find_first_of("\r\n"));
+    const std::size_t comma = line.find(',');
+    if (code != 0 || comma == std::string::npos) {
+        error = "nvidia-smi found no NVIDIA GPU" + (line.empty() ? std::string() : ": " + line);
+        return false;
+    }
+    const auto trim = [](std::string s) {
+        while (!s.empty() && (s.front() == ' ' || s.front() == '\t')) s.erase(s.begin());
+        while (!s.empty() && (s.back() == ' ' || s.back() == '\t')) s.pop_back();
+        return s;
+    };
+    version = trim(line.substr(0, comma));
+    gpu = trim(line.substr(comma + 1));
+    return !version.empty();
+}
+
+bool RelaunchSelf(std::string& error) {
+    std::wstring exe(32768, L'\0');
+    const DWORD n = GetModuleFileNameW(nullptr, exe.data(), static_cast<DWORD>(exe.size()));
+    if (n == 0 || n >= exe.size()) {
+        error = "cannot read this program's path";
+        return false;
+    }
+    exe.resize(n);
+    std::wstring cmd = L"\"" + exe + L"\"";
+    std::vector<wchar_t> cmdBuf(cmd.begin(), cmd.end());
+    cmdBuf.push_back(L'\0');
+    STARTUPINFOW si{};
+    si.cb = sizeof(si);
+    PROCESS_INFORMATION pi{};
+    if (!CreateProcessW(exe.c_str(), cmdBuf.data(), nullptr, nullptr, FALSE, DETACHED_PROCESS, nullptr, nullptr, &si, &pi)) {
+        error = "cannot start NOSP again (error " + std::to_string(GetLastError()) + ")";
+        return false;
+    }
+    CloseHandle(pi.hThread);
+    CloseHandle(pi.hProcess);
+    return true;
+}
+
 #else // not Windows: the dialog and the runner are not offered
 
 std::string ChooseObjFileDialog() { return {}; }
@@ -164,6 +297,20 @@ bool ChildProcess::Running() { return false; }
 bool ChildProcess::RequestStop() { return false; }
 long ChildProcess::ExitCode() const noexcept { return 0; }
 void ChildProcess::Kill() {}
+bool ChildProcess::StartConsole(const std::string&, const std::string&, const std::string&, std::string& error) {
+    error = "the installer is started on Windows only";
+    return false;
+}
+bool QueryNvidiaDriver(std::string& version, std::string& gpu, std::string& error) {
+    version.clear();
+    gpu.clear();
+    error = "the driver check runs on Windows only";
+    return false;
+}
+bool RelaunchSelf(std::string& error) {
+    error = "restart NOSP by hand";
+    return false;
+}
 
 #endif
 
