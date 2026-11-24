@@ -30,6 +30,11 @@
 #include <system_error>
 #include <vector>
 
+#ifdef _WIN32
+// kernel32 (no <windows.h> here: it clashes with raylib's names); used for the exe-folder fallback.
+extern "C" __declspec(dllimport) unsigned long __stdcall GetModuleFileNameW(void* module, wchar_t* fileName, unsigned long size);
+#endif
+
 namespace nosp::render {
 namespace {
 
@@ -269,25 +274,39 @@ MeshLoadResult LoadObjMesh(const std::string& path) {
 // Asset path resolution
 // ---------------------------------------------------------------------------
 
-std::string ResolveAssetPath(const std::string& relativePath, const std::string& startDir) {
-    if (relativePath.empty()) return {};
+namespace {
 
-    std::error_code ec;
-    fs::path dir;
-    if (!startDir.empty()) {
-        dir = fs::absolute(fs::path(startDir), ec);
-        if (ec) return {};
-    } else {
-        dir = fs::current_path(ec);
-        if (ec) return {};
+/// The folder of the running exe; empty when it cannot be read.
+fs::path ExeDir() {
+#ifdef _WIN32
+    std::wstring buf(1024, L'\0');
+    for (;;) {
+        const unsigned long n = GetModuleFileNameW(nullptr, buf.data(), static_cast<unsigned long>(buf.size()));
+        if (n == 0) return {};
+        if (n < buf.size()) {
+            buf.resize(n);
+            break;
+        }
+        buf.resize(buf.size() * 2); // truncated: a longer path
     }
+    return fs::path(buf).parent_path();
+#else
+    std::error_code ec;
+    const fs::path exe = fs::read_symlink("/proc/self/exe", ec);
+    return ec ? fs::path() : exe.parent_path();
+#endif
+}
 
-    const fs::path rel(relativePath);
+/// Walks up from \p dir (inclusive) until \p rel exists under it; stops at an install root (kInstallRootMarker).
+std::string WalkUp(fs::path dir, const fs::path& rel) {
+    std::error_code ec;
     for (;;) {
         const fs::path candidate = dir / rel;
         if (fs::is_regular_file(candidate, ec)) {
             return candidate.string();
         }
+        ec.clear();
+        if (fs::is_regular_file(dir / kInstallRootMarker, ec)) break; // never above an install root
         ec.clear();
 
         const fs::path parent = dir.parent_path();
@@ -295,6 +314,55 @@ std::string ResolveAssetPath(const std::string& relativePath, const std::string&
         dir = parent;
     }
     return {};
+}
+
+/// The nearest folder at or above \p dir holding CMakeLists.txt or the install-root marker; empty when none.
+fs::path RootFrom(fs::path dir) {
+    std::error_code ec;
+    for (;;) {
+        if (fs::is_regular_file(dir / kInstallRootMarker, ec) || fs::is_regular_file(dir / "CMakeLists.txt", ec)) return dir;
+        ec.clear();
+        const fs::path parent = dir.parent_path();
+        if (parent.empty() || parent == dir) break;
+        dir = parent;
+    }
+    return {};
+}
+
+} // namespace
+
+std::string ResolveAssetPath(const std::string& relativePath, const std::string& startDir) {
+    if (relativePath.empty()) return {};
+
+    std::error_code ec;
+    const fs::path rel(relativePath);
+    if (!startDir.empty()) {
+        const fs::path dir = fs::absolute(fs::path(startDir), ec);
+        if (ec) return {};
+        return WalkUp(dir, rel);
+    }
+    const fs::path cwd = fs::current_path(ec);
+    if (!ec) {
+        std::string found = WalkUp(cwd, rel);
+        if (!found.empty()) return found;
+    }
+    // Not found from the working directory: an installed app started elsewhere finds its data from its own folder.
+    static const fs::path exeDir = ExeDir();
+    if (exeDir.empty()) return {};
+    return WalkUp(exeDir, rel);
+}
+
+std::string ResolveRootDir() {
+    std::error_code ec;
+    const fs::path cwd = fs::current_path(ec);
+    if (!ec) {
+        const fs::path root = RootFrom(cwd);
+        if (!root.empty()) return root.string();
+    }
+    static const fs::path exeDir = ExeDir();
+    if (exeDir.empty()) return {};
+    const fs::path root = RootFrom(exeDir);
+    return root.empty() ? std::string() : root.string();
 }
 
 std::string ResolveBunnyAssetPath(const std::string& startDir) {

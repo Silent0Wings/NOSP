@@ -162,6 +162,16 @@ struct InteractiveState {
     double lastOutputS = 0.0;                      ///< GetTime() when the runner's stage or last line last changed
     bool cancelling = false;    ///< CTRL_BREAK sent, waiting for the runner to end (3 s, then the tree is killed)
     double cancelSentS = 0.0;
+    // training dependencies (tools/install/install_training_deps.bat into %LOCALAPPDATA%/NOSP/python)
+    std::unique_ptr<ChildProcess> depsProcess; ///< the installer's console (install or remove)
+    bool depsRemoving = false;  ///< the running console is --remove
+    std::string depsState;      ///< status.json "state" once read: running, ok, failed, removed
+    std::string depsStep;       ///< status.json "step"
+    std::string depsError;      ///< a check or start failure, or status.json "error"
+    std::string depsLogTail;    ///< the last lines of install.log after a failure
+    bool depsConfirmRemove = false; ///< Remove pressed once: the second press removes
+    bool depsRestart = false;   ///< the install finished: offer Restart
+    double depsPollS = 0.0;
 };
 
 class GuiApp {
@@ -175,7 +185,7 @@ public:
     [[nodiscard]] int Run();
 
 private:
-    enum class Screen { Menu, Options, Loading, Running, SessionStart, PickMesh, PickIdea, Training, LoadSession };
+    enum class Screen { Menu, Options, Loading, Running, SessionStart, PickMesh, PickIdea, Training, LoadSession, TrainingDeps };
     enum class Stage { WaitScene, LoadChosen, LoadPlain, ReadPath };
     struct SceneLoad {
         bool ok = false;
@@ -217,6 +227,10 @@ private:
     void SmokeStartTraining();  ///< --gui-smoke-mesh/--gui-smoke-idea: the mesh and winner picks, then Start training
     void SmokeTrainTick();      ///< screenshots, the timed Cancel and the end of such a run
     void FinishCancel();        ///< the runner is over (or killed): the session is marked cancelled
+    void EnterTrainingDeps();   ///< the "Training dependencies" screen (install, remove, restart)
+    void FrameTrainingDeps();
+    void StartDepsInstaller(bool remove);
+    void PollDepsInstaller();
 
     // mechanism diagrams (GuiApp.cpp): assets/ideas/<id>_mechanism.png, one per feature entry
     void LoadDiagrams();

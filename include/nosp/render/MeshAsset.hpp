@@ -131,9 +131,24 @@ struct MeshLoadResult {
 /// by hand from the repository root and fail under CTest. Resolving by walking
 /// up makes the same test work in both places.
 ///
+/// An installed NOSP (tools/package) has no CMakeLists.txt: its root holds
+/// kInstallRootMarker instead. The walk never goes above a folder holding that
+/// marker (an install or a staged copy finds its own files, never a parent
+/// repository's). With the default start (the working directory), when the
+/// walk finds nothing, it is repeated from the folder of the running exe, so an
+/// installed app started from any working directory still finds its data.
+///
 /// Returns an empty string when no ancestor holds the asset.
 [[nodiscard]] std::string ResolveAssetPath(const std::string& relativePath,
                                            const std::string& startDir = {});
+
+/// The file that marks an install root (written by tools/package/collect_files.py).
+inline constexpr const char* kInstallRootMarker = "nosp_root.txt";
+
+/// The root the app's repo-relative paths start from: the nearest folder holding
+/// CMakeLists.txt or kInstallRootMarker, walking up from the working directory,
+/// else from the exe's folder; empty when neither has one.
+[[nodiscard]] std::string ResolveRootDir();
 
 /// `ResolveAssetPath(kBunnyAssetRelativePath, startDir)`.
 [[nodiscard]] std::string ResolveBunnyAssetPath(const std::string& startDir = {});

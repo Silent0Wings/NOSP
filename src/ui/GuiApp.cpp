@@ -372,7 +372,8 @@ int GuiApp::Run() {
     while (!quit_ && !WindowShouldClose()) {
         // The menu and the interactive screens scale with the window (UiScale); the scene screens keep raygui's 18 px.
         const bool scaled = screen_ == Screen::Menu || screen_ == Screen::SessionStart || screen_ == Screen::PickMesh ||
-                            screen_ == Screen::PickIdea || screen_ == Screen::Training || screen_ == Screen::LoadSession;
+                            screen_ == Screen::PickIdea || screen_ == Screen::Training || screen_ == Screen::LoadSession ||
+                            screen_ == Screen::TrainingDeps;
         GuiSetStyle(DEFAULT, TEXT_SIZE, scaled ? static_cast<int>(std::lround(18.0f * UiScale())) : 18);
         if (IsKeyPressed(kShortcutsKey)) showShortcuts_ = !showShortcuts_;
         switch (screen_) {
@@ -394,6 +395,7 @@ int GuiApp::Run() {
             case Screen::PickIdea: FramePickIdea(); break;
             case Screen::Training: FrameTraining(); break;
             case Screen::LoadSession: FrameLoadSession(); break;
+            case Screen::TrainingDeps: FrameTrainingDeps(); break;
         }
         if (trainSmoke_) SmokeTrainTick();
         else if (!options_.smokeShot.empty()) MaybeTakeShot();

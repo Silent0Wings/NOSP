@@ -14,6 +14,7 @@
 #include <algorithm>
 #include <cctype>
 #include <cmath>
+#include <cstdlib>
 #include <cstdio>
 #include <ctime>
 #include <filesystem>
@@ -95,11 +96,44 @@ std::string FeatureOfIdea(const std::string& idea) {
     return idea;
 }
 
-/// The repository root: the folder holding CMakeLists.txt, found by walking up from the working directory.
+/// The root the tools and scripts are found under: the repository (CMakeLists.txt) or an installed NOSP (nosp_root.txt),
+/// walking up from the working directory, else from the exe's folder (render::ResolveRootDir).
 fs::path RepoRoot() {
-    const std::string found = render::ResolveAssetPath("CMakeLists.txt");
-    return found.empty() ? fs::current_path() : fs::path(found).parent_path();
+    const std::string found = render::ResolveRootDir();
+    return found.empty() ? fs::current_path() : fs::path(found);
 }
+
+/// %LOCALAPPDATA%/NOSP/python: where tools/install/install_training_deps.bat installs the training Python (per user);
+/// empty when LOCALAPPDATA is not set.
+fs::path DepsDir() {
+    const std::string sessions = dr::SessionsRoot();
+    return sessions.empty() ? fs::path() : fs::path(sessions).parent_path() / "python";
+}
+
+/// The installed training Python (DepsDir()/venv); empty when LOCALAPPDATA is not set.
+fs::path DepsPython() {
+    const fs::path d = DepsDir();
+    return d.empty() ? d : d / "venv" / "Scripts" / "python.exe";
+}
+
+/// The developer setup's Python (the repository's tools/training/.venv).
+fs::path DevPython() { return RepoRoot() / "tools" / "training" / ".venv" / "Scripts" / "python.exe"; }
+
+/// The Python the session runner and the estimates run with: the installed one first, then the developer venv;
+/// empty when there is neither (the Training dependencies screen offers the install).
+fs::path TrainingPython() {
+    std::error_code ec;
+    for (const fs::path& p : { DepsPython(), DevPython() }) {
+        if (!p.empty() && fs::is_regular_file(p, ec)) return p;
+    }
+    return {};
+}
+
+/// The in-app installer of the training dependencies (it ships with NOSP).
+fs::path DepsInstaller() { return RepoRoot() / "tools" / "install" / "install_training_deps.bat"; }
+
+/// The training dependencies need an NVIDIA driver with CUDA 12.6 (torch 2.8.0+cu126): 560 or newer.
+constexpr int kMinDriverMajor = 560;
 
 /// The sandboxed runner the app calls (never tools/sessions/train_session.py: that one is for direct runs).
 fs::path SandboxRunner() { return RepoRoot() / "tools" / "sessions_sandbox" / "train_session.py"; }
@@ -253,7 +287,19 @@ void GuiApp::FrameSessionStart() {
     DrawWrapped("Pick a mesh and a winner, train it, then run it.", px(420), px(152), textW, px(18), LIGHTGRAY);
     if (GuiButton(Slot(px(40), px(220), px(360), px(70)), "Load session")) loadSession = true;
     DrawWrapped("Open a session you trained before. No training again.", px(420), px(242), textW, px(18), LIGHTGRAY);
-    if (!inter_.loadNote.empty()) DrawWrapped(inter_.loadNote, px(40), px(320), GetScreenWidth() - px(80), px(18), kRed);
+    bool deps = false;
+    if (GuiButton(Slot(px(40), px(310), px(360), px(70)), "Training dependencies")) deps = true;
+    {
+        std::error_code ec;
+        const fs::path installed = DepsPython();
+        const char* depsText = !installed.empty() && fs::is_regular_file(installed, ec)
+                                   ? "Installed for you (Python 3.9 and PyTorch with CUDA). Repair or remove them here."
+                               : fs::is_regular_file(DevPython(), ec)
+                                   ? "Training uses the developer venv (tools/training/.venv). An install for you is optional."
+                                   : "Not installed yet: training needs them (about 3 GB download, once).";
+        DrawWrapped(depsText, px(420), px(332), textW, px(18), LIGHTGRAY);
+    }
+    if (!inter_.loadNote.empty()) DrawWrapped(inter_.loadNote, px(40), px(410), GetScreenWidth() - px(80), px(18), kRed);
     back = BackButton(ButtonRowY() - px(20));
     DrawText("Esc: back to the menu", px(40), GetScreenHeight() - px(30), px(16), GRAY);
     DrawShortcuts(kInteractiveKeys, kInteractiveKeyCount);
@@ -261,6 +307,8 @@ void GuiApp::FrameSessionStart() {
 
     if (back) {
         screen_ = Screen::Menu;
+    } else if (deps) {
+        EnterTrainingDeps();
     } else if (newSession) {
         inter_.meshes.clear();
         const auto add = [&](const std::string& label, const std::string& rel) {
@@ -455,8 +503,7 @@ void GuiApp::PumpEstimates() {
         fs::remove(job.file, rec);
         s.estJobs.erase(s.estJobs.begin() + static_cast<std::ptrdiff_t>(i));
     }
-    const fs::path root = RepoRoot();
-    const fs::path python = root / "tools" / "training" / ".venv" / "Scripts" / "python.exe";
+    const fs::path python = TrainingPython();
     const std::string sessionsText = dr::SessionsRoot();
     const fs::path sessions = sessionsText;
     while (!s.estQueue.empty() && s.estJobs.size() < 2) {
@@ -475,7 +522,7 @@ void GuiApp::PumpEstimates() {
         std::string error;
         const std::string args = "-I " + Quoted(SandboxRunner()) + " --sandbox-session --idea all --mesh \"" + mesh +
                                  "\" --triangles " + tris + " --estimate";
-        if (sessionsText.empty() || !fs::exists(python, ec) ||
+        if (sessionsText.empty() || python.empty() ||
             !job.process->Start(python.string(), args, sessions.string(), job.file, error)) {
             s.estDone.insert(key); // no runner: every key of this mesh shows "no estimate"
             continue;
@@ -658,8 +705,7 @@ void GuiApp::StartTraining() {
     s.lastPollS = 0.0;
     screen_ = Screen::Training;
 
-    const fs::path root = RepoRoot();
-    const fs::path python = root / "tools" / "training" / ".venv" / "Scripts" / "python.exe";
+    const fs::path python = TrainingPython();
     const fs::path script = SandboxRunner();
     const std::string sessionsText = dr::SessionsRoot();
     std::error_code ec;
@@ -669,9 +715,11 @@ void GuiApp::StartTraining() {
         return;
     }
     const fs::path sessions = sessionsText;
-    if (!fs::exists(python, ec)) {
+    if (python.empty()) {
+        // no training Python yet: the screen that installs it (Training dependencies), not an error
         s.trainFailed = true;
-        s.trainError = "The training Python is missing: " + python.string();
+        s.trainError = "Training needs its Python packages first: Interactive mode > Training dependencies.";
+        EnterTrainingDeps();
         return;
     }
     if (!fs::exists(script, ec)) {
@@ -902,6 +950,192 @@ void GuiApp::FrameTraining() {
     if (back) screen_ = Screen::PickIdea;
 }
 
+// ---- training dependencies ----------------------------------------------------------------------
+// Python 3.9.13 and the pinned packages (torch 2.8.0+cu126), installed per user into %LOCALAPPDATA%/NOSP/python by
+// tools/install/install_training_deps.bat in a visible console. The app checks the NVIDIA driver first, then polls the
+// installer's status.json; the install never touches the NOSP folder (Program Files stays read-only).
+
+void GuiApp::EnterTrainingDeps() {
+    InteractiveState& s = inter_;
+    s.depsConfirmRemove = false;
+    if (!s.depsProcess) {
+        // a finished earlier run: its result stays on the screen until a new one starts
+        if (s.depsState != "ok" && s.depsState != "failed" && s.depsState != "removed") {
+            s.depsError.clear();
+            s.depsLogTail.clear();
+        }
+    }
+    screen_ = Screen::TrainingDeps;
+}
+
+void GuiApp::StartDepsInstaller(bool remove) {
+    InteractiveState& s = inter_;
+    s.depsError.clear();
+    s.depsLogTail.clear();
+    s.depsState.clear();
+    s.depsStep.clear();
+    s.depsRestart = false;
+    s.depsConfirmRemove = false;
+    const fs::path dir = DepsDir();
+    if (dir.empty()) {
+        s.depsError = "LOCALAPPDATA is not set: the training dependencies are installed in %LOCALAPPDATA%\\NOSP\\python.";
+        return;
+    }
+    const fs::path bat = DepsInstaller();
+    std::error_code ec;
+    if (!fs::is_regular_file(bat, ec)) {
+        s.depsError = "The installer is missing: " + bat.string();
+        return;
+    }
+    if (!remove) {
+        std::string version, gpu, error;
+        if (!QueryNvidiaDriver(version, gpu, error)) {
+            s.depsError = error + ". Training needs an NVIDIA GPU with driver " + std::to_string(kMinDriverMajor) +
+                          " or newer, so nothing was installed.";
+            return;
+        }
+        if (std::atoi(version.c_str()) < kMinDriverMajor) {
+            s.depsError = "The NVIDIA driver " + version + " (" + gpu + ") is too old: training needs " +
+                          std::to_string(kMinDriverMajor) + " or newer (CUDA 12.6). Update the driver, then press Install again.";
+            return;
+        }
+    } else {
+        // the venv's python.exe must not be running while its folder is deleted
+        s.estJobs.clear();
+        s.estQueue.clear();
+    }
+    fs::create_directories(dir, ec);
+    fs::remove(dir / "status.json", ec); // the status the screen reads is this run's
+    const char* comspec = std::getenv("ComSpec");
+    const std::string cmd = comspec != nullptr && comspec[0] != '\0' ? comspec : "C:\\Windows\\System32\\cmd.exe";
+    const std::string args = "/d /c \"" + Quoted(bat) + (remove ? " --remove" : "") + "\"";
+    s.depsProcess = std::make_unique<ChildProcess>();
+    std::string error;
+    if (!s.depsProcess->StartConsole(cmd, args, RepoRoot().string(), error)) {
+        s.depsError = error;
+        s.depsProcess.reset();
+        return;
+    }
+    s.depsRemoving = remove;
+    s.depsState = "running";
+    s.depsStep = "starting";
+    s.depsPollS = 0.0;
+}
+
+void GuiApp::PollDepsInstaller() {
+    InteractiveState& s = inter_;
+    if (!s.depsProcess || GetTime() - s.depsPollS < 0.5) return;
+    s.depsPollS = GetTime();
+    const bool alive = s.depsProcess->Running();
+    const fs::path dir = DepsDir();
+    try {
+        std::ifstream in(dir / "status.json");
+        if (in) {
+            const nlohmann::json j = nlohmann::json::parse(in, nullptr, false);
+            if (j.is_object()) {
+                s.depsState = TextOf(j, { "state" });
+                s.depsStep = TextOf(j, { "step" });
+                if (s.depsState == "failed") s.depsError = TextOf(j, { "error" });
+            }
+        }
+    } catch (...) {
+        // half written: read again at the next poll
+    }
+    const bool terminal = s.depsState == "ok" || s.depsState == "failed" || s.depsState == "removed";
+    if (!terminal && alive) return;
+    if (!terminal) {
+        s.depsState = "failed";
+        s.depsError = "The installer window was closed before it finished.";
+    }
+    if (s.depsState == "ok") s.depsRestart = true;
+    if (s.depsState == "failed") {
+        // the last lines of the log, for the screen
+        std::ifstream log(dir / "install.log");
+        std::vector<std::string> lines;
+        for (std::string line; std::getline(log, line);) {
+            if (!line.empty() && line.back() == '\r') line.pop_back();
+            if (line.empty()) continue;
+            lines.push_back(line);
+            if (lines.size() > 6) lines.erase(lines.begin());
+        }
+        s.depsLogTail.clear();
+        for (const std::string& l : lines) s.depsLogTail += l + "\n";
+    }
+    s.depsProcess.reset(); // detached: the console stays open until its own key press
+}
+
+void GuiApp::FrameTrainingDeps() {
+    InteractiveState& s = inter_;
+    PollDepsInstaller();
+    const bool running = s.depsProcess != nullptr;
+    std::error_code ec;
+    const fs::path installed = DepsPython();
+    const bool haveInstalled = !installed.empty() && fs::is_regular_file(installed, ec);
+    const bool haveDev = fs::is_regular_file(DevPython(), ec);
+
+    bool install = false, remove = false, restart = false, back = false;
+    const Px px;
+    const int textW = GetScreenWidth() - 2 * px(40);
+    BeginDrawing();
+    ClearBackground(kBackground);
+    Header("Training dependencies", "Python 3.9 and PyTorch with CUDA: what training a winner on your mesh runs with.");
+    int y = px(110);
+    const std::string where = DepsDir().empty() ? std::string("%LOCALAPPDATA%\\NOSP\\python") : DepsDir().string();
+    std::string state;
+    if (haveInstalled) state = "Installed for you in " + where + ".";
+    else if (haveDev) state = "Not installed for you; training uses the developer venv: " + DevPython().string() + ".";
+    else state = "Not installed. Training a winner needs them; replaying the recorded winners does not.";
+    y += DrawWrapped(state, px(40), y, textW, px(18), LIGHTGRAY) + px(12);
+    if (running) {
+        const std::string what = s.depsRemoving ? "Removing" : "Installing";
+        y += DrawWrapped(what + "... see the console window. Step: " + (s.depsStep.empty() ? std::string("starting") : s.depsStep),
+                         px(40), y, textW, px(20), ORANGE) + px(12);
+    } else if (s.depsRestart) {
+        y += DrawWrapped("Done. Restart NOSP to train.", px(40), y, textW, px(22), GREEN) + px(12);
+    } else if (s.depsState == "removed") {
+        y += DrawWrapped("Removed.", px(40), y, textW, px(20), GREEN) + px(12);
+    }
+    if (!s.depsError.empty()) y += DrawWrapped(s.depsError, px(40), y, textW, px(18), kRed) + px(8);
+    if (!s.depsLogTail.empty()) {
+        y += DrawWrapped("Log: " + (DepsDir() / "install.log").string(), px(40), y, textW, px(16), GRAY) + px(4);
+        y += DrawWrapped(s.depsLogTail, px(40), y, textW, px(15), GRAY) + px(8);
+    }
+    y = std::max(y + px(12), px(230));
+    if (!running) {
+        if (s.depsRestart) {
+            restart = GuiButton(Slot(px(40), y, px(360), px(56)), "Restart NOSP");
+            y += px(76);
+        }
+        install = GuiButton(Slot(px(40), y, px(520), px(56)),
+                            haveInstalled ? "Install again (repair)" : "Install training dependencies");
+        DrawWrapped("About 3 GB download, 10 to 20 min. Needs an NVIDIA GPU with driver 560 or newer. Installs for you only "
+                    "(no admin), from python.org and the PyTorch site, into " + where + ".",
+                    px(580), y + px(4), GetScreenWidth() - px(620), px(16), LIGHTGRAY);
+        y += px(76);
+        if (haveInstalled) {
+            remove = GuiButton(Slot(px(40), y, px(520), px(56)),
+                               s.depsConfirmRemove ? "Press again to remove them" : "Remove training dependencies");
+            DrawWrapped("Deletes " + where + " (Python and packages). Your sessions stay.", px(580), y + px(4),
+                        GetScreenWidth() - px(620), px(16), LIGHTGRAY);
+        }
+    }
+    back = BackButton(ButtonRowY());
+    DrawShortcuts(kInteractiveKeys, kInteractiveKeyCount);
+    EndDrawing();
+
+    if (install) StartDepsInstaller(false);
+    if (remove) {
+        if (!s.depsConfirmRemove) s.depsConfirmRemove = true;
+        else StartDepsInstaller(true);
+    }
+    if (restart) {
+        std::string error;
+        if (RelaunchSelf(error)) quit_ = true;
+        else s.depsError = error + ": start NOSP again by hand.";
+    }
+    if (back) screen_ = Screen::SessionStart;
+}
+
 // ---- load -------------------------------------------------------------------------------------
 
 void GuiApp::RefreshSessions() {
@@ -1043,6 +1277,10 @@ void GuiApp::OpenSmokeScreen(const std::string& name) {
     // --gui-smoke-screen: the screens with sample content, so each can be photographed without a training run.
     EnterSessionStart();
     if (name == "start") return;
+    if (name == "deps") {
+        EnterTrainingDeps();
+        return;
+    }
     if (name == "open") {
         // opens the newest finished session as if it had been picked in Load session
         RefreshSessions();
@@ -1156,7 +1394,7 @@ void GuiApp::SmokeTrainTick() {
     }
     // training over without opening: failed, cancelled, or a session that could not be opened
     const bool over = (screen_ == Screen::Training && !inter_.process && (inter_.trainFailed || inter_.trainCancelled)) ||
-                      screen_ == Screen::LoadSession || failed_;
+                      screen_ == Screen::LoadSession || screen_ == Screen::TrainingDeps || failed_;
     if (over) {
         if (endedAtS_ <= 0.0) endedAtS_ = GetTime();
         if (GetTime() - endedAtS_ >= 1.5) {

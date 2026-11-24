@@ -31,10 +31,21 @@ public:
     bool RequestStop();
     /// Terminates the process and everything it started.
     void Kill();
+    /// Starts `exe` with `arguments` in a new, visible console window (the training-dependencies installer): no output
+    /// file, no job, and it keeps running when this object or the app goes away. False with `error` when it cannot start.
+    [[nodiscard]] bool StartConsole(const std::string& exe, const std::string& arguments, const std::string& workDir,
+                                    std::string& error);
 
 private:
     struct Impl;
     std::unique_ptr<Impl> impl_;
 };
+
+/// The NVIDIA driver as nvidia-smi reports it (`version` "560.94", `gpu` the first GPU's name). False with `error` when
+/// there is no nvidia-smi or it gives no answer within 10 s (no NVIDIA GPU or driver).
+[[nodiscard]] bool QueryNvidiaDriver(std::string& version, std::string& gpu, std::string& error);
+
+/// Starts this exe again (no arguments, the same working directory), detached. False with `error` when it cannot.
+[[nodiscard]] bool RelaunchSelf(std::string& error);
 
 } // namespace nosp::ui
