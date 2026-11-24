@@ -3118,6 +3118,15 @@ if(NOSP_BUILD_TESTS AND EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/tests/scene/test_win
     add_test(NAME winner_scene COMMAND nosp_winner_scene_tests)
 endif()
 
+# The interactive mode's session guard (item 260, todo app-interactive-guard-recorded): sessions are read only from
+# %LOCALAPPDATA%/NOSP/sessions; a root anywhere else, or a file name escaping the session, is refused. CPU only.
+if(NOSP_BUILD_TESTS)
+    add_executable(nosp_dataroot_session_tests ${CMAKE_CURRENT_SOURCE_DIR}/tests/features/test_dataroot_sessions.cpp)
+    target_link_libraries(nosp_dataroot_session_tests PRIVATE nosp_core)
+    add_test(NAME dataroot_sessions COMMAND nosp_dataroot_session_tests)
+    set_tests_properties(dataroot_sessions PROPERTIES TIMEOUT 60 WORKING_DIRECTORY "${CMAKE_SOURCE_DIR}")
+endif()
+
 # -----------------------------------------------------------------------------
 # Same-answers checks of the ported winners (owner decision item 240, todo same-answers-ctest): every check in
 # tests/features/ is a ctest with label "winners". Label "gpu": needs a display / GL window (this machine has one).

@@ -4,8 +4,11 @@
 #include <nlohmann/json.hpp>
 
 #include <algorithm>
+#include <cstdlib>
+#include <cwctype>
 #include <filesystem>
 #include <fstream>
+#include <vector>
 
 namespace nosp::features::dataroot {
 
@@ -37,6 +40,46 @@ std::string RecordedDir(std::string_view idea) {
     return "winning_ideas/_output/" + std::string(idea) + "/full";
 }
 
+/// The non-empty components of an absolute, canonical (as far as it exists: weakly_canonical) form of `p`; empty on error.
+std::vector<std::filesystem::path> CanonicalParts(const std::filesystem::path& p) {
+    namespace fs = std::filesystem;
+    std::error_code ec;
+    const fs::path a = fs::absolute(p, ec);
+    if (ec) return {};
+    const fs::path c = fs::weakly_canonical(a, ec);
+    if (ec) return {};
+    std::vector<fs::path> parts;
+    for (const fs::path& part : c.lexically_normal()) {
+        if (!part.empty() && part != ".") parts.push_back(part);
+    }
+    return parts;
+}
+
+bool SameName(const std::filesystem::path& a, const std::filesystem::path& b) {
+#ifdef _WIN32
+    const std::wstring x = a.native(), y = b.native();
+    if (x.size() != y.size()) return false;
+    for (std::size_t i = 0; i < x.size(); ++i) {
+        const wchar_t cx = (x[i] == L'/') ? L'\\' : static_cast<wchar_t>(std::towlower(x[i]));
+        const wchar_t cy = (y[i] == L'/') ? L'\\' : static_cast<wchar_t>(std::towlower(y[i]));
+        if (cx != cy) return false;
+    }
+    return true;
+#else
+    return a == b;
+#endif
+}
+
+/// A mesh short name as the runner writes it (letters, digits, '-', '_'): it becomes a folder name in the session's paths.
+bool PlainName(const std::string& name) {
+    if (name.empty()) return false;
+    for (const char c : name) {
+        const auto u = static_cast<unsigned char>(c);
+        if (!((u >= '0' && u <= '9') || (u >= 'a' && u <= 'z') || (u >= 'A' && u <= 'Z') || c == '-' || c == '_')) return false;
+    }
+    return true;
+}
+
 std::string StringOf(const nlohmann::json& j, const char* a, const char* b = nullptr) {
     for (const char* key : { a, b }) {
         if (key == nullptr) continue;
@@ -49,10 +92,50 @@ std::string StringOf(const nlohmann::json& j, const char* a, const char* b = nul
 
 } // namespace
 
+std::string SessionsRoot() {
+    namespace fs = std::filesystem;
+#ifdef _WIN32
+    const wchar_t* base = _wgetenv(L"LOCALAPPDATA");
+    if (base == nullptr || base[0] == L'\0') return {};
+    const fs::path root = fs::path(base) / L"NOSP" / L"sessions";
+#else
+    const char* base = std::getenv("LOCALAPPDATA");
+    if (base == nullptr || base[0] == '\0') return {};
+    const fs::path root = fs::path(base) / "NOSP" / "sessions";
+#endif
+    std::error_code ec;
+    const fs::path absolute = fs::absolute(root, ec);
+    if (ec) return root.string();
+    const fs::path c = fs::weakly_canonical(absolute, ec);
+    return ec ? absolute.lexically_normal().string() : c.lexically_normal().string();
+}
+
+bool PathStrictlyInside(const std::string& path, const std::string& folder) {
+    if (path.empty() || folder.empty()) return false;
+    const auto p = CanonicalParts(std::filesystem::path(path));
+    const auto f = CanonicalParts(std::filesystem::path(folder));
+    if (f.empty() || p.size() <= f.size()) return false;
+    for (std::size_t i = 0; i < f.size(); ++i) {
+        if (!SameName(p[i], f[i])) return false;
+    }
+    return true;
+}
+
+bool InsideSessionsRoot(const std::string& path) {
+    return PathStrictlyInside(path, SessionsRoot());
+}
+
 bool ReadSession(const std::string& root, Session& out, std::string& error) {
     namespace fs = std::filesystem;
     std::error_code ec;
-    const fs::path folder = fs::absolute(fs::path(root), ec);
+    if (!InsideSessionsRoot(root)) {
+        const std::string where = SessionsRoot();
+        error = "not a session folder inside " + (where.empty() ? std::string("%LOCALAPPDATA%\\NOSP\\sessions (LOCALAPPDATA is not set)") : where) +
+                ": " + root;
+        return false;
+    }
+    fs::path folder = fs::weakly_canonical(fs::absolute(fs::path(root), ec), ec);
+    if (ec) folder = fs::absolute(fs::path(root));
     const fs::path file = folder / "session.json";
     std::ifstream in(file);
     if (!in) {
@@ -91,6 +174,10 @@ bool ReadSession(const std::string& root, Session& out, std::string& error) {
             if (stem.size() > e.size() && stem.compare(stem.size() - e.size(), e.size(), e) == 0) stem.resize(stem.size() - e.size());
         }
         s.meshName = stem.empty() ? std::string("mesh") : stem;
+    }
+    if (!PlainName(s.meshName)) {
+        error = "session.json names the mesh \"" + s.meshName + "\": only letters, digits, '-' and '_' are accepted";
+        return false;
     }
     s.meshPath = (folder / "mesh.obj").string();
     const auto secs = j.find("train_seconds");
@@ -135,9 +222,12 @@ bool ReadSession(const std::string& root, Session& out, std::string& error) {
     return true;
 }
 
-void SetActiveSession(const Session& session) {
+bool SetActiveSession(const Session& session) {
+    // a session root outside SessionsRoot() (or a mesh name that is not a plain folder name) is never activated
+    if (!InsideSessionsRoot(session.root) || !PlainName(session.meshName)) return false;
     g_session = session;
     g_active = true;
+    return true;
 }
 
 void ClearActiveSession() {
@@ -174,7 +264,14 @@ std::string SceneSessionFile(std::string_view name) {
 }
 
 std::string ResolveIdeaPath(std::string_view idea, std::string_view relative, std::string_view recordedPath) {
-    if (ActiveFor(idea)) return (std::filesystem::path(g_session.root) / std::filesystem::path(std::string(relative))).string();
+    if (ActiveFor(idea)) {
+        // only a file inside the session folder: an absolute or escaping (..) name gives "" (the loader then fails to open it)
+        const std::filesystem::path rel{ std::string(relative) };
+        if (rel.has_root_name() || rel.has_root_directory()) return {};
+        const std::filesystem::path joined = (std::filesystem::path(g_session.root) / rel).lexically_normal();
+        if (!PathStrictlyInside(joined.string(), g_session.root)) return {};
+        return joined.string();
+    }
     if (!recordedPath.empty()) return std::string(recordedPath);
     return RecordedDir(idea) + "/" + std::string(relative);
 }

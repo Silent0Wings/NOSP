@@ -1,6 +1,7 @@
 // The Interactive tab (item 260): start or load a session, pick a mesh and a winner, train it on that mesh with the
-// Python session runner (tools/sessions/train_session.py, a hidden child process), and open the trained winner in the
-// running screen. Everything runs on the main thread; the runner is polled every 250 ms, so the window keeps drawing.
+// sandboxed Python session runner (tools/sessions_sandbox/train_session.py --sandbox-session, a hidden child process), and
+// open the trained winner in the running screen. Sessions live outside the repository, in %LOCALAPPDATA%/NOSP/sessions
+// (dr::SessionsRoot()); the app lists, reads and opens sessions only there and never writes a recorded run's file. Everything runs on the main thread; the runner is polled every 250 ms, so the window keeps drawing.
 // Windows and raylib code are kept apart: the dialog and the process live in FileDialogWin.cpp.
 #include "nosp/ui/GuiApp.hpp"
 
@@ -95,6 +96,11 @@ fs::path RepoRoot() {
     const std::string found = render::ResolveAssetPath("CMakeLists.txt");
     return found.empty() ? fs::current_path() : fs::path(found).parent_path();
 }
+
+/// The sandboxed runner the app calls (never tools/sessions/train_session.py: that one is for direct runs).
+fs::path SandboxRunner() { return RepoRoot() / "tools" / "sessions_sandbox" / "train_session.py"; }
+
+std::string Quoted(const fs::path& p) { return "\"" + p.string() + "\""; }
 
 std::string ShortName(const std::string& path) {
     std::string stem = fs::path(path).filename().string();
@@ -308,7 +314,9 @@ void GuiApp::FramePickMesh() {
 void GuiApp::RefreshBaseCandidates() {
     // The done sessions of this mesh (by short name; the runner checks the file bytes) that a follow-up idea can reuse.
     inter_.baseCands.clear();
-    const fs::path dir = RepoRoot() / "sessions";
+    const std::string rootText = dr::SessionsRoot();
+    if (rootText.empty()) return;
+    const fs::path dir = rootText;
     std::error_code ec;
     if (!fs::is_directory(dir, ec)) return;
     const std::string mesh = ShortName(inter_.meshPath);
@@ -371,6 +379,8 @@ void GuiApp::PumpEstimates() {
     }
     const fs::path root = RepoRoot();
     const fs::path python = root / "tools" / "training" / ".venv" / "Scripts" / "python.exe";
+    const std::string sessionsText = dr::SessionsRoot();
+    const fs::path sessions = sessionsText;
     while (!s.estQueue.empty() && s.estJobs.size() < 4) {
         const std::string key = s.estQueue.back();
         s.estQueue.pop_back();
@@ -382,15 +392,16 @@ void GuiApp::PumpEstimates() {
         const std::size_t a = key.rfind('|'), b = key.rfind('|', a - 1), c = key.rfind('|', b - 1);
         const std::string mesh = key.substr(0, c), idea = key.substr(b + 1, a - b - 1), mode = key.substr(a + 1);
         std::error_code ec;
-        fs::create_directories(root / "sessions", ec);
+        if (!sessionsText.empty()) fs::create_directories(sessions, ec);
         InteractiveState::EstimateJob job;
         job.key = key;
-        job.file = (root / "sessions" / ("estimate_" + idea + "_" + mode + ".tmp.json")).string();
+        job.file = (sessions / ("estimate_" + idea + "_" + mode + ".tmp.json")).string();
         job.process = std::make_unique<ChildProcess>();
         std::string error;
-        const std::string args = "-I tools/sessions/train_session.py --idea " + idea + " --mesh \"" + mesh + "\" --estimate" +
-                                 (mode == "quick" ? " --quick" : "");
-        if (!fs::exists(python, ec) || !job.process->Start(python.string(), args, root.string(), job.file, error)) {
+        const std::string args = "-I " + Quoted(SandboxRunner()) + " --sandbox-session --idea " + idea + " --mesh \"" + mesh +
+                                 "\" --estimate" + (mode == "quick" ? " --quick" : "");
+        if (sessionsText.empty() || !fs::exists(python, ec) ||
+            !job.process->Start(python.string(), args, sessions.string(), job.file, error)) {
             s.estimates[key] = TimeEstimate{ false, true, 0.0, {} };
             continue;
         }
@@ -509,8 +520,15 @@ void GuiApp::StartTraining() {
 
     const fs::path root = RepoRoot();
     const fs::path python = root / "tools" / "training" / ".venv" / "Scripts" / "python.exe";
-    const fs::path script = root / "tools" / "sessions" / "train_session.py";
+    const fs::path script = SandboxRunner();
+    const std::string sessionsText = dr::SessionsRoot();
     std::error_code ec;
+    if (sessionsText.empty()) {
+        s.trainFailed = true;
+        s.trainError = "LOCALAPPDATA is not set: sessions are kept in %LOCALAPPDATA%\\NOSP\\sessions.";
+        return;
+    }
+    const fs::path sessions = sessionsText;
     if (!fs::exists(python, ec)) {
         s.trainFailed = true;
         s.trainError = "The training Python is missing: " + python.string();
@@ -522,23 +540,23 @@ void GuiApp::StartTraining() {
         return;
     }
     const std::string name = NowStamp() + "_" + s.ideaId + "_" + ShortName(s.meshPath);
-    s.outDir = (root / "sessions" / name).string();
-    fs::create_directories(root / "sessions", ec);
-    s.runnerLog = (root / "sessions" / (name + ".runner.log")).string();
-    std::string args = "-I tools/sessions/train_session.py --idea " + s.ideaId + " --mesh \"" + s.meshPath +
-                       "\" --out \"sessions/" + name + "\"" + (s.quick ? " --quick" : "");
+    s.outDir = (sessions / name).string();
+    fs::create_directories(sessions, ec);
+    s.runnerLog = (sessions / (name + ".runner.log")).string();
+    std::string args = "-I " + Quoted(script) + " --sandbox-session --idea " + s.ideaId + " --mesh \"" + s.meshPath +
+                       "\" --out " + Quoted(fs::path(s.outDir)) + (s.quick ? " --quick" : "");
     if (s.ideaId == "165") args += " --anchors " + std::to_string(s.onionAnchors) + " --zone-deg " + std::to_string(s.zoneDeg);
     const std::string baseIdea = BaseIdeaOf(s.ideaId);
     if (!baseIdea.empty() && s.baseSel >= 0) {
         int n = 0;
         for (const auto& c : s.baseCands) {
             if (c.first != baseIdea) continue;
-            if (n++ == s.baseSel) args += " --base-session \"sessions/" + c.second + "\"";
+            if (n++ == s.baseSel) args += " --base-session " + Quoted(sessions / c.second);
         }
     }
     s.process = std::make_unique<ChildProcess>();
     std::string error;
-    if (!s.process->Start(python.string(), args, root.string(), s.runnerLog, error)) {
+    if (!s.process->Start(python.string(), args, sessions.string(), s.runnerLog, error)) {
         s.trainFailed = true;
         s.trainError = error;
         s.process.reset();
@@ -606,7 +624,8 @@ void GuiApp::FinishCancel() {
     s.process.reset();
     s.cancelling = false;
     s.trainCancelled = true;
-    // A runner that ended on its own wrote "cancelled"; a killed one could not, so the app does.
+    // A runner that ended on its own wrote "cancelled"; a killed one could not, so the app does (only inside the sessions root).
+    if (!dr::InsideSessionsRoot(s.outDir)) return;
     try {
         const fs::path file = fs::path(s.outDir) / "session.json";
         nlohmann::json j = nlohmann::json::object();
@@ -709,7 +728,9 @@ void GuiApp::RefreshSessions() {
     inter_.sessions.clear();
     inter_.sessionSel = -1;
     inter_.sessionTop = 0;
-    const fs::path dir = RepoRoot() / "sessions";
+    const std::string rootText = dr::SessionsRoot();
+    if (rootText.empty()) return;
+    const fs::path dir = rootText;
     std::error_code ec;
     if (!fs::is_directory(dir, ec)) return;
     for (const auto& e : fs::directory_iterator(dir, ec)) {
@@ -818,7 +839,11 @@ void GuiApp::OpenSession(const dr::Session& session) {
     }
     dr::Session active = session;
     if (active.created.empty()) active.created = DateFromFolder(fs::path(session.root).filename().string());
-    dr::SetActiveSession(active);
+    if (!dr::SetActiveSession(active)) {
+        inter_.loadNote = "This session is not inside " + dr::SessionsRoot() + ": it is not opened.";
+        screen_ = Screen::LoadSession;
+        return;
+    }
     EnterOptions(static_cast<std::size_t>(it - features_.begin()));
     sceneIndex_ = 0;
     cameraIndex_ = features_[feature_].ownScene ? 0 : kPathCount;

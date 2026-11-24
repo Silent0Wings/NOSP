@@ -6,6 +6,8 @@ import runpy
 import sys
 from pathlib import Path
 
+sys.dont_write_bytecode = True  # no __pycache__ next to the winners' scripts
+
 if len(sys.argv) < 2:
     sys.exit("usage: pyrun.py script.py [args...]")
 script = Path(sys.argv[1]).resolve()
