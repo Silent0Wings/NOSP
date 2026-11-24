@@ -148,7 +148,7 @@ Last update: 2026-11-21 18:05 by the machine's clock (visual debug view done (it
 - [ ] owner run: the real ~3 GB training-dependency install from the app, then remove (todo: app-installer-owner-deps-test)
 - [x] app: Main menu from anywhere stops all work (button + Backspace, confirm, runner/estimates/install stopped, feature unloaded) (todo: app-main-menu-stop-all) DONE 2026-11-24
 - [x] sessions: stop early with a plain message when the mesh has nothing to learn (0 removable cells) (todo: sessions-early-stop-nothing-to-learn) DONE 2026-11-24
-- [~] installer: version 0.1.1, full build_installer.bat run, MSI extract smoke with the Main menu button (todo: app-installer-0-1-1)
+- [x] installer: version 0.1.1, full build_installer.bat run, MSI extract smoke with the Main menu button (todo: app-installer-0-1-1) DONE 2026-11-24
 - [x] integrity speed test 181 s vs 30 s: find the cause (todo: integrity-perf-slowdown) (worker running 2026-11-21) DONE 14:53 (item 238)
 ### TEX BOOK 2026-11-21 (owner): ideas book, 10 Haiku writers (todo: tex-ideas-book)
 - [x] winners 09..75 (8 ideas, group W1) (todo: tex-winners-w1) DONE 09:57 (item 235)
