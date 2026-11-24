@@ -109,6 +109,8 @@ The Interactive tab lets me train a winner on my own mesh and use that model in 
 
 I treat a session's live numbers like the rest of the app: they are an example, not a measurement.
 
+\paragraph{Export model.} When a session has finished, an \emph{Export model} button sits under Main menu on its running screen and next to Refresh in Load session. I pick a folder in the Windows folder dialog (it opens in Documents), and the app copies the session's trained files into a new folder \texttt{NOSP\_<idea>\_<session>} there: the \texttt{.onnx} networks, or for an idea without an ONNX network its learned tables and its own network files, with \texttt{mesh.obj}, \texttt{session.json} and an \texttt{export.json} (idea, mesh, settings, NOSP version, each file's SHA-256) that says when the result is not an ONNX network. It only reads the session and writes nowhere but that folder (\path{src/ui/SessionExport.cpp}).
+
 \paragraph{Walkthrough.} The ten screenshots below (\cref{fig:inter-01} to \cref{fig:inter-10}) are one session I ran: I pick my own OBJ file, train winner 165 on it, and run it. Personal folder names and paths are blacked out.
 
 \begin{figure}[H]

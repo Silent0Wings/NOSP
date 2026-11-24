@@ -11,6 +11,10 @@ namespace nosp::ui {
 /// the user cancels (or on a platform without the dialog).
 [[nodiscard]] std::string ChooseObjFileDialog();
 
+/// The native folder picker (IFileOpenDialog, FOS_PICKFOLDERS), opening in Documents, titled `title`. Blocks until closed;
+/// the chosen folder as UTF-8, empty when the user cancels (or on a platform without it).
+[[nodiscard]] std::string ChooseFolderDialog(const std::string& title);
+
 /// A child process with no console window, in its own process group, whose whole process tree dies with Kill() (a job object).
 class ChildProcess {
 public:

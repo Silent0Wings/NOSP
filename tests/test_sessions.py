@@ -745,6 +745,84 @@ def test_gui_main_menu_stops_the_install_console() -> None:
     with_temp(body)
 
 
+def fake_session(sessions: Path, name: str, idea: str, files: Dict[str, bytes], status: str = "done") -> Path:
+    """A small finished session folder as the runner leaves it (session.json, mesh.obj, log.txt and the listed files)."""
+    import hashlib
+
+    folder = sessions / name
+    for rel, data in files.items():
+        (folder / rel).parent.mkdir(parents=True, exist_ok=True)
+        (folder / rel).write_bytes(data)
+    mesh = MESH.read_bytes()
+    (folder / "mesh.obj").write_bytes(mesh)
+    (folder / "log.txt").write_text("not exported\n", encoding="utf-8")
+    session = {"schema": 1, "idea": idea, "mesh_source": str(MESH), "mesh_name": "curved_torus",
+               "mesh_sha256": hashlib.sha256(mesh).hexdigest(), "triangles": 768, "settings": {"quick": True, "seeds": [1337]},
+               "started": "2026-11-24T12:00:00-05:00", "ended": "2026-11-24T12:00:10-05:00", "stage_seconds": {"train": 10.0},
+               "stages": ["train"], "status": status, "error": None, "files": list(files), "files_expected": list(files)}
+    (folder / "session.json").write_text(json.dumps(session, indent=2), encoding="utf-8")
+    return folder
+
+
+def test_gui_export_model_copies_the_session_result() -> None:
+    """Export model (--gui-smoke-export DIR, the folder picker's answer): a new NOSP_<idea>_<name> folder holds the session's
+    listed result files, mesh.obj, session.json and export.json (sha256 of each copy); the session is unchanged; a second
+    export gets its own folder; an idea without an ONNX network says so; a folder inside the sessions root is refused."""
+    import hashlib
+
+    def body(root: Path) -> None:
+        sessions = root / "NOSP" / "sessions"
+        net = fake_session(sessions, "20261124-120000_09_curved_torus", "09", {
+            "02_hier-datagen/trees.hier": b"HIER" * 64, "04_train/seed1337/model.onnx": b"ONNX" * 128,
+            "05_eval/rows.json": b"[]"})
+        table = fake_session(sessions, "20261124-110000_14_curved_torus", "14", {
+            "01_poses/poses.csv": b"x,y,z\n", "02_select/structures.nospstruct": b"S" * 32, "03_picks/picks.csv": b"pick\n"})
+        fake_session(sessions, "20261124-130000_09_curved_torus", "09", {"02_hier-datagen/trees.hier": b"H"}, status="failed")
+        before = {p: folder_hashes(p) for p in (net, table)}
+        dest = root / "exports"
+        dest.mkdir()
+
+        out = run_app_smoke(root, "--gui-smoke-screen", "load", "--gui-smoke-export", str(dest), "--gui-smoke-shot",
+                            str(root / "export_load.png"))
+        assert "[NOSP] export: Exported 5 files" in out, out[-2000:]  # the newest done session (the failed one is newer)
+        got = dest / "NOSP_09_20261124-120000_curved_torus"
+        exported = read_json(got / "export.json")
+        assert exported and exported["idea"]["id"] == "09" and exported["model"]["onnx"] is True, exported
+        assert exported["mesh"]["triangles"] == 768 and exported["settings"] == {"quick": True, "seeds": [1337]}
+        assert exported["session"]["name"] == net.name and exported["nosp_version"] not in ("", "unknown"), exported
+        listed = {f["path"]: f for f in exported["files"]}
+        assert set(listed) == {"02_hier-datagen/trees.hier", "04_train/seed1337/model.onnx", "05_eval/rows.json", "mesh.obj",
+                               "session.json"}, sorted(listed)
+        on_disk = sorted(p.relative_to(got).as_posix() for p in got.rglob("*") if p.is_file())
+        assert on_disk == sorted(set(listed) | {"export.json"}), on_disk
+        for rel, f in listed.items():
+            data = (got / rel).read_bytes()
+            assert data == (net / rel).read_bytes() and f["sha256"] == hashlib.sha256(data).hexdigest() and f["bytes"] == len(data), rel
+        assert listed["04_train/seed1337/model.onnx"]["role"] == "onnx network"
+        assert (root / "export_load.png").is_file(), "no screenshot"
+
+        out = run_app_smoke(root, "--gui-smoke-screen", "load", "--gui-smoke-session", net.name, "--gui-smoke-export", str(dest),
+                            "--gui-smoke-shot", str(root / "export_again.png"))
+        assert (dest / (got.name + "_2") / "export.json").is_file(), "a second export did not get its own folder"
+        out = run_app_smoke(root, "--gui-smoke-screen", "load", "--gui-smoke-session", table.name, "--gui-smoke-export", str(dest),
+                            "--gui-smoke-shot", str(root / "export_table.png"))
+        assert "Not an ONNX network" in out, out[-2000:]
+        tex = read_json(dest / "NOSP_14_20261124-110000_curved_torus" / "export.json")
+        assert tex and tex["model"]["onnx"] is False and "not an ONNX model" in tex["model"]["note"], tex
+        out = run_app_smoke(root, "--gui-smoke-screen", "load", "--gui-smoke-session", net.name, "--gui-smoke-export", str(sessions),
+                            "--gui-smoke-shot", str(root / "export_refused.png"))
+        assert "Not exported: pick a folder outside the sessions folder" in out, out[-2000:]
+        assert sorted(p.name for p in dest.iterdir()) == ["NOSP_09_20261124-120000_curved_torus",
+                                                          "NOSP_09_20261124-120000_curved_torus_2",
+                                                          "NOSP_14_20261124-110000_curved_torus"], list(dest.iterdir())
+        assert sorted(p.name for p in sessions.iterdir()) == sorted(["20261124-120000_09_curved_torus", "20261124-110000_14_curved_torus",
+                                                                     "20261124-130000_09_curved_torus"]), "the sessions folder changed"
+        for p, h in before.items():
+            assert folder_hashes(p) == h, f"{p.name} changed during the export"
+        print("  export: 5 files with sha256, a second folder _2, 14 marked not ONNX, the sessions folder refused, sessions unchanged")
+    with_temp(body)
+
+
 def check_one_mesh_scene(out: Path) -> None:
     """The scene files of a scene session: idea 166's layout with every object the session's mesh (mesh 0), the sizes 10, 40 and 160,
     the lowest point of each object on the ground, no two objects in the same place, and 600-frame camera paths."""

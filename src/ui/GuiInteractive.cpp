@@ -13,6 +13,7 @@
 
 #include <algorithm>
 #include <cctype>
+#include <chrono>
 #include <cmath>
 #include <cstdlib>
 #include <cstdio>
@@ -112,6 +113,14 @@ std::string FeatureOfIdea(const std::string& idea) {
     if (idea == "81") return "75";
     if (idea == "162") return "146";
     if (idea == "147") return "145";
+    return idea;
+}
+
+/// The idea's title as the picker lists it ("149 GPU visibility"); the id alone for an idea not in the list.
+std::string IdeaTitleOf(const std::string& idea) {
+    for (const IdeaOption& o : kIdeas) {
+        if (idea == o.id) return o.title;
+    }
     return idea;
 }
 
@@ -326,6 +335,7 @@ void TestLoadMesh(InteractiveState& s, const std::string& absolute, const std::s
 
 void GuiApp::EnterSessionStart() {
     inter_.loadNote.clear();
+    if (!inter_.exportJob.valid()) inter_.exportNote.clear();
     screen_ = Screen::SessionStart;
 }
 
@@ -1310,7 +1320,7 @@ void GuiApp::FrameLoadSession() {
     const int rowH = px(34);
     const int listTop = px(140);
     const int by = ButtonRowY();
-    const int visible = std::max(1, (by - px(20) - listTop) / rowH);
+    const int visible = std::max(1, (by - px(50) - listTop) / rowH); // the export's line sits above the buttons
     const int count = static_cast<int>(inter_.sessions.size());
     const float wheel = GetMouseWheelMove();
     if (wheel < 0.0f && inter_.sessionTop + visible < count) ++inter_.sessionTop;
@@ -1322,10 +1332,11 @@ void GuiApp::FrameLoadSession() {
     bool back = false;
     bool open = false;
     bool refresh = false;
+    bool exportNow = false;
     int picked = -1;
     BeginDrawing();
     ClearBackground(kBackground);
-    Header("Load session", "Newest first. Only a finished (done) session can be opened.");
+    Header("Load session", "Newest first. Only a finished (done) session can be opened or exported.");
     DrawText("Idea", cIdea, listTop - px(24), px(14), GRAY);
     DrawText("Mesh", cMesh, listTop - px(24), px(14), GRAY);
     DrawText("Date", cDate, listTop - px(24), px(14), GRAY);
@@ -1364,8 +1375,20 @@ void GuiApp::FrameLoadSession() {
     if (GuiButton(Slot(px(220), by, px(200), px(44)), "Open session")) open = true;
     GuiSetState(STATE_NORMAL);
     if (GuiButton(Slot(px(440), by, px(160), px(44)), "Refresh")) refresh = true;
+    // Export model: the selected finished session's trained files, copied to a folder the user picks
+    const bool exporting = inter_.exportJob.valid();
+    GuiSetState(canOpen && !exporting ? STATE_NORMAL : STATE_DISABLED);
+    if (GuiButton(Slot(px(620), by, px(200), px(44)), "Export model")) exportNow = true;
+    GuiSetState(STATE_NORMAL);
+    if (!inter_.exportNote.empty()) {
+        const Color c = exporting ? ORANGE : inter_.exportOk ? GREEN : kRed;
+        // the whole line when it fits, else the folder shortened to its name (so the "not ONNX" part still shows)
+        const int noteW = GetScreenWidth() - 2 * px(40);
+        const std::string& line = MeasureText(inter_.exportNote.c_str(), fs) <= noteW || inter_.exportNoteShort.empty() ? inter_.exportNote : inter_.exportNoteShort;
+        DrawText(Fit(line, noteW, fs).c_str(), px(40), by - px(30), fs, c);
+    }
     if (!inter_.loadNote.empty()) {
-        DrawText(Fit(inter_.loadNote, GetScreenWidth() - px(620) - px(40), fs).c_str(), px(620), by + px(12), fs, kRed);
+        DrawText(Fit(inter_.loadNote, GetScreenWidth() - px(840) - px(40), fs).c_str(), px(840), by + px(12), fs, kRed);
     }
     MainMenuControl();
     DrawShortcuts(kInteractiveKeys, kInteractiveKeyCount);
@@ -1375,7 +1398,57 @@ void GuiApp::FrameLoadSession() {
     if (picked >= 0) inter_.sessionSel = picked;
     if (back) screen_ = Screen::SessionStart;
     if (refresh) RefreshSessions();
+    // --gui-smoke-export DIR: the selected session is exported once, as if the picker had returned DIR
+    if (!options_.smokeExportTo.empty() && !inter_.smokeExportStarted && canOpen) exportNow = true;
+    if (exportNow && canOpen && !exporting) StartExport(inter_.sessions[static_cast<std::size_t>(inter_.sessionSel)].session);
     if (open && canOpen) OpenSession(inter_.sessions[static_cast<std::size_t>(inter_.sessionSel)].session);
+}
+
+// ---- export -----------------------------------------------------------------------------------
+
+void GuiApp::StartExport(const dr::Session& session) {
+    // The picker blocks like the OBJ dialog; the copy and its hashes run on a worker thread (a session can be ~500 MB).
+    InteractiveState& s = inter_;
+    if (s.exportJob.valid()) return;
+    std::string picked;
+    if (!options_.smokeExportTo.empty()) {
+        s.smokeExportStarted = true;
+        picked = options_.smokeExportTo;
+    } else {
+        picked = ChooseFolderDialog("Export the trained model of idea " + session.idea + " to...");
+    }
+    if (picked.empty()) {
+        s.exportOk = false;
+        s.exportNote = "Export cancelled: no folder was picked.";
+        return;
+    }
+    s.exportOk = false;
+    s.exportNoteShort.clear();
+    s.exportNote = "Exporting idea " + session.idea + "'s trained files to " + picked + " ...";
+    s.exportJob = std::async(std::launch::async, [root = session.root, name = IdeaTitleOf(session.idea), picked]() {
+        try {
+            return ExportSession(root, name, picked);
+        } catch (const std::exception& e) {
+            ExportResult r;
+            r.message = std::string("Not exported: ") + e.what();
+            return r;
+        }
+    });
+}
+
+void GuiApp::PollExport() {
+    InteractiveState& s = inter_;
+    if (!s.exportJob.valid() || s.exportJob.wait_for(std::chrono::seconds(0)) != std::future_status::ready) return;
+    const ExportResult r = s.exportJob.get();
+    s.exportOk = r.ok;
+    s.exportNote = r.message;
+    s.exportNoteShort = r.message;
+    if (!r.folder.empty()) {
+        const std::size_t at = s.exportNoteShort.find(r.folder);
+        if (at != std::string::npos) s.exportNoteShort.replace(at, r.folder.size(), "...\\" + fs::path(r.folder).filename().string());
+    }
+    std::printf("[NOSP] export: %s\n", r.message.c_str());
+    std::fflush(stdout);
 }
 
 // ---- open -------------------------------------------------------------------------------------
@@ -1398,6 +1471,7 @@ void GuiApp::OpenSession(const dr::Session& session) {
             return;
         }
     }
+    if (!inter_.exportJob.valid()) inter_.exportNote.clear(); // a new session's screen starts without an old export's line
     dr::Session active = session;
     if (active.created.empty()) active.created = DateFromFolder(fs::path(session.root).filename().string());
     if (!dr::SetActiveSession(active)) {
@@ -1452,9 +1526,10 @@ void GuiApp::OpenSmokeScreen(const std::string& name) {
         return;
     }
     if (name == "open") {
-        // opens the newest finished session as if it had been picked in Load session
+        // opens the newest finished session (or --gui-smoke-session NAME) as if it had been picked in Load session
         RefreshSessions();
         for (const SessionRow& row : inter_.sessions) {
+            if (!options_.smokeSession.empty() && row.name != options_.smokeSession) continue;
             if (row.readable && row.session.status == "done") {
                 OpenSession(row.session);
                 return;
@@ -1465,6 +1540,17 @@ void GuiApp::OpenSmokeScreen(const std::string& name) {
     }
     if (name == "load") {
         RefreshSessions();
+        // --gui-smoke-session NAME selects that row; an export smoke without it selects the newest finished session
+        for (std::size_t k = 0; k < inter_.sessions.size(); ++k) {
+            const SessionRow& row = inter_.sessions[k];
+            const bool wanted = !options_.smokeSession.empty() ? row.name == options_.smokeSession
+                                                               : !options_.smokeExportTo.empty() && row.readable && row.session.status == "done";
+            if (wanted) {
+                inter_.sessionSel = static_cast<int>(k);
+                inter_.sessionTop = static_cast<int>(k > 2 ? k - 2 : 0);
+                break;
+            }
+        }
         screen_ = Screen::LoadSession;
         return;
     }
@@ -1581,6 +1667,8 @@ void GuiApp::SmokeTrainTick() {
 
 bool GuiApp::MaybeTakeShot() {
     if (shotTaken_ || GetTime() < shotAtS_) return false;
+    // an export smoke: the picture shows the export's result line, so it waits for the export to end
+    if (!options_.smokeExportTo.empty() && (!inter_.smokeExportStarted || inter_.exportJob.valid())) return false;
     // a --gui-smoke scene run: the picture is of the running screen once it has drawn a while, not of the loading screen
     if (options_.smokeFrames > 0 && (screen_ != Screen::Running || runFrames_ < (options_.smokeSpin ? options_.smokeFrames - 2 : std::min(60, options_.smokeFrames - 2)))) return false; // a spin: the last frame
     shotTaken_ = true;

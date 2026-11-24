@@ -491,7 +491,22 @@ if(WIN32)
     target_link_libraries(nosp_app PRIVATE winmm comdlg32)
     # FileDialogWin.cpp (GetOpenFileNameW) lives in nosp_core, so every user of the core links comdlg32 too.
     target_link_libraries(nosp_core PUBLIC comdlg32)
+    # The Export model folder picker (IFileOpenDialog, SHGetKnownFolderItem) is COM and the shell.
+    target_link_libraries(nosp_core PUBLIC ole32 shell32 uuid)
 endif()
+
+# NOSP's version for the session export's export.json: the installer manifest's product version (read only here).
+set(_nosp_manifest_file "${CMAKE_CURRENT_SOURCE_DIR}/tools/package/package_manifest.json")
+set(NOSP_VERSION_STRING "unknown")
+if(EXISTS "${_nosp_manifest_file}")
+    set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${_nosp_manifest_file}")
+    file(READ "${_nosp_manifest_file}" _nosp_manifest_text)
+    string(JSON _nosp_manifest_version ERROR_VARIABLE _nosp_manifest_error GET "${_nosp_manifest_text}" product version)
+    if(NOT _nosp_manifest_error)
+        set(NOSP_VERSION_STRING "${_nosp_manifest_version}")
+    endif()
+endif()
+set_source_files_properties(src/ui/SessionExport.cpp PROPERTIES COMPILE_DEFINITIONS "NOSP_VERSION=\"${NOSP_VERSION_STRING}\"")
 
 # -----------------------------------------------------------------------------
 # Google Benchmark Microbenchmark Target (Optional)

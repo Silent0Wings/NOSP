@@ -430,7 +430,9 @@ int GuiApp::Run() {
         else if (trainSmoke_) SmokeTrainTick();
         else if (!options_.smokeShot.empty()) MaybeTakeShot();
         if (diagramSmoke_ && diagramIndex_ < 0) smokeDone_ = true;
-        if (tabSmoke_ && !menuSmoke && GetTime() - tabSmokeStartS_ >= kTabHoldS) smokeDone_ = true;
+        // an export smoke (--gui-smoke-export) holds until its export has ended and been photographed
+        const bool exportPending = !options_.smokeExportTo.empty() && (!inter_.smokeExportStarted || inter_.exportJob.valid() || !shotTaken_);
+        if (tabSmoke_ && !menuSmoke && GetTime() - tabSmokeStartS_ >= (exportPending ? 60.0 : kTabHoldS)) smokeDone_ = true;
         if (runSmoke && (failed_ || smokeDone_)) break;
     }
     if (!runSmoke || smokeDone_) return 0;
@@ -921,6 +923,22 @@ void GuiApp::MainMenuControl() {
     GuiSetStyle(DEFAULT, TEXT_SIZE, size);
 }
 
+bool GuiApp::ExportControl() {
+    // Under Main menu, same size; only for a session (a recorded winner has nothing of the user's to export).
+    if (diagramIndex_ >= 0 || !features::dataroot::HasActiveSession()) return false;
+    const float u = std::max(1.0f, UiScale());
+    const auto px = [u](float v) { return static_cast<int>(std::lround(v * u)); };
+    const int w = px(150);
+    const int h = px(36);
+    const int size = GuiGetStyle(DEFAULT, TEXT_SIZE);
+    GuiSetStyle(DEFAULT, TEXT_SIZE, px(16));
+    GuiSetState(inter_.exportJob.valid() ? STATE_DISABLED : STATE_NORMAL);
+    const bool pressed = GuiButton(Slot(GetScreenWidth() - w - px(14), px(12) + h + px(8), w, h), "Export model");
+    GuiSetState(STATE_NORMAL);
+    GuiSetStyle(DEFAULT, TEXT_SIZE, size);
+    return pressed && !inter_.exportJob.valid();
+}
+
 void GuiApp::HandleMainMenuAsk() {
     if (!mainMenuAsked_) return;
     mainMenuAsked_ = false;
@@ -1050,6 +1068,7 @@ void GuiApp::PumpBackground() {
     // The cancel's 3 s: CTRL_BREAK first, then the tree is killed; on any screen (the menu too, after Main menu).
     InteractiveState& s = inter_;
     if (s.cancelling && (!s.process || !s.process->Running() || GetTime() - s.cancelSentS >= 3.0)) FinishCancel();
+    PollExport(); // an export's worker: its one-line result once it is done
     for (std::size_t i = 0; i < abandonedLoads_.size();) {
         if (abandonedLoads_[i].wait_for(std::chrono::seconds(0)) == std::future_status::ready) {
             abandonedLoads_.erase(abandonedLoads_.begin() + static_cast<std::ptrdiff_t>(i)); // its scene's memory goes with it
