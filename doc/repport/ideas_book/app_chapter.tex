@@ -32,6 +32,14 @@ The source code is at \url{https://github.com/Silent0Wings/NOSP-}; clone it, the
   \item Read the live panel: what the winner wins on, the recorded result, the limit, the baseline's live cost, the winner's live cost, the extra memory, and the counts of parts kept and drawn (\texttt{src/ui/GuiRunning.cpp}).
 \end{enumerate}
 
+\paragraph{Install NOSP (no build).} The installer \path{NOSP-0.1.0-x64.msi} is made by \path{scripts/package/build_installer.bat} (WiX v5, files listed in \path{tools/package/package_manifest.json}). It holds the app, the recorded runs the winners replay (about 470\,MB installed) and the tools and scripts that train a winner; it does not hold Python.
+\begin{enumerate}
+  \item Run the MSI. It installs for all users into \texttt{C:\textbackslash{}Program~Files\textbackslash{}NOSP} and adds a Start menu shortcut (a desktop one is optional). The installer is not signed, so Windows may ask once.
+  \item Start NOSP. Replaying the 24 winners works at once.
+  \item To train a winner on your own mesh: open the Interactive tab, then \emph{Training dependencies}, then \emph{Install training dependencies}. NOSP first checks for an NVIDIA GPU with driver 560 or newer, then a console window installs Python 3.9.13 (from python.org, signature checked) and the pinned packages with torch 2.8.0+cu126 (about 3\,GB, 10 to 20 minutes) for you only, into \path{%LOCALAPPDATA%\NOSP\python} (\path{tools/install/install_training_deps.bat}).
+  \item When the screen says \emph{Done}, press \emph{Restart NOSP}. Training now runs. The same screen repairs or removes them; uninstalling NOSP keeps them and your sessions.
+\end{enumerate}
+
 The graphics chip must support OpenGL 4.3 (my laptop uses the RTX 3080, with the Windows graphics preference set to High performance; see \xref{hw:libs}{the setup report}). The menu has seven tabs in the code: the six categories of the entries and a Viewer tab for the first bunny and dragon viewer (\texttt{src/ui/GuiApp.cpp}).
 
 \begin{figure}[H]
@@ -54,12 +62,14 @@ The graphics chip must support OpenGL 4.3 (my laptop uses the RTX 3080, with the
 \begin{nospcards}[3]{Keys and flags}{nospData}{\path{src/ui/GuiApp.cpp}; \path{src/ui/GuiRunning.cpp}; \path{src/main.cpp}}
 \nospcard{Left, Right (or Tab, Shift+Tab)}{Menu: change the category tab.}
 \nospcard{Up, Down, Enter}{Menu: choose an entry and start it. Esc goes back, and in the menu it quits.}
-\nospcard{S}{Running scene: switch between the winner and the baseline.}
+\nospcard{P}{Running scene: switch between the winner and the baseline (plain / chosen).}
 \nospcard{V}{Running scene: split view, winner and baseline side by side.}
 \nospcard{G}{Running scene: the debug view, when the entry has one.}
-\nospcard{D}{Running scene: show the entry's mechanism diagram for 2 s. In the menu, each entry has a button for it.}
+\nospcard{F1}{Running scene: show the entry's mechanism diagram. In the menu, each entry has a button for it.}
+\nospcard{H}{Menu, running scene and Interactive screens: show or hide the shortcut list.}
+\nospcard{W, A, S, D, Q, E}{Free camera: move forward, left, back, right, down, up. Hold the right mouse button and move the mouse to look (it turns all the way round); Shift is faster.}
 \nospcard{\texttt{-{}-winners S10}}{Old direct mode instead of the menu: scene S10, S40 or S160, with \texttt{-{}-feature ID} (plain, 168, 171, 169, 175, 174) and \texttt{-{}-path NAME}.}
-\nospcard{\texttt{-{}-no-panel}, key P}{Direct mode only: start without the text panel, for clean pictures. P toggles it. The menu has no P key.}
+\nospcard{\texttt{-{}-no-panel}, key P}{Direct mode only: start without the text panel, for clean pictures. P toggles it there; in the menu's running scene P switches winner and baseline.}
 \nospcard{\texttt{-{}-debug-view}}{Direct mode: start with the debug view on.}
 \end{nospcards}
 
@@ -195,7 +205,7 @@ Each feature has the same three steps (\texttt{SceneFeature.hpp}); \cref{fig:app
   \node[nosp/cpu, text width=2.3cm] (decP) at (3.8,-5.6) {\texttt{Decide} of the plain baseline (timed)};
   \node[nosp/gpu, text width=2.3cm] (subP) at (7.6,-5.8) {\texttt{Submit} of the plain baseline (GPU timer)};
   \node[nosp/gpu, text width=2.3cm] (texP) at (11.4,-5.8) {texture of the baseline};
-  \node[nosp/data, text width=2.4cm] (view) at (15.2,-4.6) {view: winner, baseline (S) or split (V)};
+  \node[nosp/data, text width=2.4cm] (view) at (15.2,-4.6) {view: winner, baseline (P) or split (V)};
   \node[nosp/data, text width=2.4cm] (panel) at (15.2,-1.8) {live panel: times, kept parts, memory, recorded result};
   \draw[nosp/arrow] (menu) -- node[above, font=\scriptsize] {id} (load);
   \draw[nosp/arrow] (scene) -- node[above, font=\scriptsize] {scene} (load);
@@ -252,8 +262,8 @@ The running scene has three views (\cref{fig:app_views}). The panel gives, in pl
   \node[nosp/state, right=of w] (b) {baseline};
   \path (w) -- (b) coordinate[midway] (mid);
   \node[nosp/state, below=14mm of mid] (sp) {split, side by side};
-  \draw[nosp/trans, bend left=18] (w) to node {S} (b);
-  \draw[nosp/trans, bend left=18] (b) to node {S} (w);
+  \draw[nosp/trans, bend left=18] (w) to node {P} (b);
+  \draw[nosp/trans, bend left=18] (b) to node {P} (w);
   \draw[nosp/trans] (w) to node[left] {V} (sp);
   \draw[nosp/trans] (b) to node[right] {V} (sp);
 \end{tikzpicture}
