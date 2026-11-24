@@ -689,6 +689,8 @@ int main(int argc, char** argv) {
     std::string guiSmokeConfirm = "yes"; // --gui-smoke-confirm yes|no|keep: the confirm's answer
     int guiSmokeCycles = 0;            // --gui-smoke-cycles N: open winner -> Main menu, N rounds (leak check)
     std::string guiSmokeCycleIds;      // --gui-smoke-cycle-ids A,B,C
+    std::string guiSmokeSession;       // --gui-smoke-session NAME: the session --gui-smoke-screen load/open picks
+    std::string guiSmokeExport;        // --gui-smoke-export DIR: Export model to DIR as if the folder picker returned it
     for (int i = 1; i + 1 < argc; ++i) {
         if (std::strcmp(argv[i], "--smoke") == 0) smokeFrames = std::atoi(argv[i + 1]);
         if (std::strcmp(argv[i], "--scenario") == 0) sceneId = argv[i + 1];
@@ -715,6 +717,8 @@ int main(int argc, char** argv) {
         if (std::strcmp(argv[i], "--gui-smoke-confirm") == 0) guiSmokeConfirm = argv[i + 1];
         if (std::strcmp(argv[i], "--gui-smoke-cycles") == 0) guiSmokeCycles = std::atoi(argv[i + 1]);
         if (std::strcmp(argv[i], "--gui-smoke-cycle-ids") == 0) guiSmokeCycleIds = argv[i + 1];
+        if (std::strcmp(argv[i], "--gui-smoke-session") == 0) guiSmokeSession = argv[i + 1];
+        if (std::strcmp(argv[i], "--gui-smoke-export") == 0) guiSmokeExport = argv[i + 1];
     }
 
     constexpr int screenWidth = 1280;
@@ -782,6 +786,8 @@ int main(int argc, char** argv) {
             options.smokeConfirm = guiSmokeConfirm;
             options.smokeCycles = guiSmokeCycles;
             options.smokeCycleIds = guiSmokeCycleIds;
+            options.smokeSession = guiSmokeSession;
+            options.smokeExportTo = guiSmokeExport;
             options.smokeKeyD = guiSmokeKeyD;
             options.smokeShortcuts = std::any_of(argv + 1, argv + argc, [](const char* a) { return std::strcmp(a, "--gui-smoke-shortcuts") == 0; });
             options.smokeSpin = std::any_of(argv + 1, argv + argc, [](const char* a) { return std::strcmp(a, "--gui-smoke-spin") == 0; });

@@ -7,6 +7,7 @@
 #include "nosp/features/DataRoot.hpp"
 #include "nosp/features/SceneFeature.hpp"
 #include "nosp/ui/FlyCamera.hpp"
+#include "nosp/ui/SessionExport.hpp"
 #include "nosp/ui/SessionProcess.hpp"
 #include "nosp/scene/WinnerScene.hpp"
 #include "raylib.h"
@@ -53,6 +54,8 @@ struct GuiOptions {
     std::string smokeConfirm = "yes";   ///< --gui-smoke-confirm yes|no|keep: the answer to the confirm (keep: the install keeps running)
     int smokeCycles = 0;                ///< --gui-smoke-cycles N: N rounds of open winner -> Main menu (leak check), then exits 0
     std::string smokeCycleIds;          ///< --gui-smoke-cycle-ids A,B,C: the winners those rounds open, in turn (default 149,169,164)
+    std::string smokeSession;           ///< --gui-smoke-session NAME: --gui-smoke-screen load/open picks that session folder (default: the newest done)
+    std::string smokeExportTo;          ///< --gui-smoke-export DIR: on the load or running screen, Export model as if the folder picker returned DIR
 };
 
 /// The bunny/dragon viewer, run from the menu in the same window. Returns when Esc is pressed: its exit code.
@@ -181,6 +184,12 @@ struct InteractiveState {
     bool depsConfirmRemove = false; ///< Remove pressed once: the second press removes
     bool depsRestart = false;   ///< the install finished: offer Restart
     double depsPollS = 0.0;
+    // Export model (a finished session's result copied to a folder the user picks; SessionExport.hpp), on a worker thread
+    std::future<ExportResult> exportJob;
+    std::string exportNote;     ///< the last export's one-line result (or "Exporting ...")
+    bool exportOk = false;
+    std::string exportNoteShort; ///< the same line with the export folder as "...\<its name>" (for a narrow screen)
+    bool smokeExportStarted = false; ///< --gui-smoke-export: the one export of the run has been started
 };
 
 class GuiApp {
@@ -243,6 +252,9 @@ private:
 
     // Main menu from anywhere (GuiApp.cpp): the button and key, the confirm, the full stop
     void MainMenuControl();     ///< draws the top-right "Main menu" button (inside a frame) and reads its key; sets mainMenuAsked_
+    void StartExport(const features::dataroot::Session& session); ///< Export model: the folder picker, then the copy on a worker thread
+    void PollExport();          ///< every frame: the export's result once its worker is done
+    bool ExportControl();       ///< the running screen of a session: "Export model" under Main menu; true when pressed
     void HandleMainMenuAsk();   ///< after a frame: asks to confirm (training, install) or goes to the menu at once
     void FrameConfirm();        ///< the confirm dialog, drawn instead of the screen while it is open
     void AnswerConfirm(int choice); ///< 0: Yes / Stop the install, 1: Keep the install running (Deps only), 2: No / Stay here

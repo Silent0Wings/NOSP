@@ -202,6 +202,9 @@ void GuiApp::FrameRunning() {
         rows.push_back(TextRow{ std::string(TextFormat("Idea %s on your mesh. The numbers below are live, not recorded.", ses.idea.c_str())), 15, LIGHTGRAY });
         // what the session's own tool stored (a cache's hit rate, re-jittered costs, a timing, the structure picks)
         for (const std::string& line : ses.summary) rows.push_back(TextRow{ line, 15, YELLOW });
+        // Export model (the button under Main menu): its one-line result
+        if (!inter_.exportNote.empty())
+            rows.push_back(TextRow{ inter_.exportNoteShort.empty() ? inter_.exportNote : inter_.exportNoteShort, 15, inter_.exportJob.valid() ? ORANGE : inter_.exportOk ? GREEN : kSlower });
     } else if (rec.winsOn[0] != '\0') {
         rows.push_back(TextRow{ std::string(TextFormat("Wins on: %s", rec.winsOn)), 16, GREEN });
         rows.push_back(TextRow{ rec.recorded, 15, LIGHTGRAY });
@@ -273,6 +276,10 @@ void GuiApp::FrameRunning() {
     const int menuRoom = static_cast<int>(std::lround(180.0f * std::max(1.0f, UiScale())));
     DrawTextPanel(20, 20, std::max(200, screenW - 40 - menuRoom), rows);
     MainMenuControl();
+    // a session's trained files, copied to a folder the user picks (--gui-smoke-export: once, 20 frames in)
+    bool exportNow = ExportControl();
+    if (!options_.smokeExportTo.empty() && !inter_.smokeExportStarted && features::dataroot::HasActiveSession() && runFrames_ >= 20)
+        exportNow = true;
     if (diagramIndex_ < 0) {
         std::vector<std::string> extra;
         if (freeCamera_) extra = kCameraHelp;
@@ -283,6 +290,7 @@ void GuiApp::FrameRunning() {
     DrawDiagram();
 
     EndDrawing();
+    if (exportNow && !mainMenuAsked_) StartExport(features::dataroot::ActiveSession());
 
     ++runFrames_; // every frame (the live comparison's warm-up counts it too, not only smoke runs)
     if (options_.smokeFrames > 0 && runFrames_ >= options_.smokeFrames && options_.smokeMainMenuAfter <= 0.0) {

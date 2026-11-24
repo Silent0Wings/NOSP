@@ -1,4 +1,4 @@
-// The native Open dialog (comdlg32) and the hidden child process of the interactive mode; see nosp/ui/SessionProcess.hpp.
+// The native Open dialog (comdlg32), the folder picker (IFileOpenDialog) and the hidden child process of the interactive mode; see nosp/ui/SessionProcess.hpp.
 #include "nosp/ui/SessionProcess.hpp"
 
 #ifdef _WIN32
@@ -10,6 +10,9 @@
 #endif
 #include <windows.h>
 #include <commdlg.h>
+#include <shlobj.h>
+#include <shobjidl.h>
+#include <knownfolders.h>
 #include <dxgi1_4.h>
 #include <psapi.h>
 #endif
@@ -56,6 +59,39 @@ std::string ChooseObjFileDialog() {
     ofn.Flags = OFN_FILEMUSTEXIST | OFN_PATHMUSTEXIST | OFN_NOCHANGEDIR | OFN_HIDEREADONLY;
     if (!GetOpenFileNameW(&ofn)) return {};
     return Narrow(file.data());
+}
+
+std::string ChooseFolderDialog(const std::string& title) {
+    // The Vista-style folder picker (IFileOpenDialog with FOS_PICKFOLDERS), opening in Documents.
+    const HRESULT init = CoInitializeEx(nullptr, COINIT_APARTMENTTHREADED | COINIT_DISABLE_OLE1DDE);
+    std::string chosen;
+    IFileOpenDialog* dialog = nullptr;
+    if (SUCCEEDED(CoCreateInstance(CLSID_FileOpenDialog, nullptr, CLSCTX_INPROC_SERVER, IID_PPV_ARGS(&dialog)))) {
+        DWORD flags = 0;
+        dialog->GetOptions(&flags);
+        dialog->SetOptions(flags | FOS_PICKFOLDERS | FOS_FORCEFILESYSTEM | FOS_PATHMUSTEXIST | FOS_NOCHANGEDIR);
+        const std::wstring wideTitle = Widen(title);
+        if (!wideTitle.empty()) dialog->SetTitle(wideTitle.c_str());
+        IShellItem* documents = nullptr;
+        if (SUCCEEDED(SHGetKnownFolderItem(FOLDERID_Documents, KF_FLAG_DEFAULT, nullptr, IID_PPV_ARGS(&documents)))) {
+            dialog->SetFolder(documents);
+            documents->Release();
+        }
+        if (SUCCEEDED(dialog->Show(GetActiveWindow()))) {
+            IShellItem* item = nullptr;
+            if (SUCCEEDED(dialog->GetResult(&item))) {
+                PWSTR path = nullptr;
+                if (SUCCEEDED(item->GetDisplayName(SIGDN_FILESYSPATH, &path)) && path != nullptr) {
+                    chosen = Narrow(path);
+                    CoTaskMemFree(path);
+                }
+                item->Release();
+            }
+        }
+        dialog->Release();
+    }
+    if (SUCCEEDED(init)) CoUninitialize();
+    return chosen;
 }
 
 struct ChildProcess::Impl {
@@ -334,6 +370,8 @@ bool RelaunchSelf(std::string& error) {
 #else // not Windows: the dialog and the runner are not offered
 
 std::string ChooseObjFileDialog() { return {}; }
+
+std::string ChooseFolderDialog(const std::string&) { return {}; }
 struct ChildProcess::Impl {};
 ChildProcess::ChildProcess() : impl_(std::make_unique<Impl>()) {}
 ChildProcess::~ChildProcess() = default;
