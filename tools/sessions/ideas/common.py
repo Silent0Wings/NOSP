@@ -93,11 +93,13 @@ def sha256_of(path: Path) -> str:
 
 
 def find_base(sessions_dir: Path, base_idea: str, mesh_src: Path, quick: bool,
-              explicit: Optional[Path] = None) -> Optional[Path]:
+              explicit: Optional[Path] = None, match: Optional[Callable[[Dict[str, Any]], str]] = None) -> Optional[Path]:
     """The finished session of `base_idea` on the same mesh (same file bytes, same short name) that a follow-up idea reuses.
 
     `explicit` (a session folder) is checked and used as it is, or refused with a StageFailed that says why. Without it the
-    newest done session with the same quick flag wins, else the newest done one of any size. None when there is none."""
+    newest done session with the same quick flag wins, else the newest done one of any size. None when there is none.
+    `match` (optional): a further check of the candidate's session.json, '' when it fits, else the reason (175 asks a 169
+    session for the same fill settings)."""
     want_sha, want_name = sha256_of(mesh_src), mesh_name_of(mesh_src)
 
     def usable(folder: Path) -> str:
@@ -113,7 +115,9 @@ def find_base(sessions_dir: Path, base_idea: str, mesh_src: Path, quick: bool,
         if d.get("mesh_sha256") != want_sha or d.get("mesh_name") != want_name:
             return "it was trained on another mesh"
         missing = [rel for rel in d.get("files", []) if not (folder / rel).is_file()]
-        return f"files missing: {', '.join(missing[:3])}" if missing else ""
+        if missing:
+            return f"files missing: {', '.join(missing[:3])}"
+        return match(d) if match is not None else ""
 
     if explicit is not None:
         why = usable(explicit)

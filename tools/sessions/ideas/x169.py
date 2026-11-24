@@ -41,8 +41,10 @@ def expected_files(idea: str, sess) -> List[str]:
     return [TABLE, TABLE + ".sha256", "04_check/fill_check.txt"] + sc.scene_files()
 
 
-def stages(idea: str, s: Dict[str, Any]) -> List[Stage]:
-    state: Dict[str, Any] = {}
+def stages(idea: str, s: Dict[str, Any], state: Optional[Dict[str, Any]] = None) -> List[Stage]:
+    """scene, fill, check. `state` (optional) is the dict the stages share: 175 passes its own to hand the check stage the
+    FILL_DONE line of a 169 table it copied instead of filling."""
+    state = {} if state is None else state
 
     def scene_stage(sess) -> None:
         L, _ = sc.modules()
