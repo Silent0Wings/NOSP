@@ -156,3 +156,7 @@ bench_out/
 
 # Installer stage and MSI (tools/package, scripts/package; rebuilt, out of git)
 /.ignore/package/
+
+# idea 176 raw data (282 MB, regenerable; reports are committed)
+playground/_output/176_ray_scene_shadow_count/counts/
+playground/_output/176_ray_scene_shadow_count/inputs/
