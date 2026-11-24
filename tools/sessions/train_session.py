@@ -21,6 +21,9 @@ Status: running | done | failed | cancelled. Cancel = CTRL_BREAK_EVENT / SIGBREA
 child tools are stopped (process tree), status becomes cancelled. A hard TerminateProcess cannot be caught: the Windows job
 object below still ends the children, but session.json then stays "running" (the app marks it cancelled itself).
 
+The app does not call this runner: it calls the sandboxed copy, tools/sessions_sandbox/train_session.py (sessions outside the
+repository, in %LOCALAPPDATA%/NOSP/sessions, every write guarded). This one stays for direct runs and the tests.
+
 Training and every network stage run on the GPU (playground/_shared/gpu_train.py resolve_device, imported, never copied):
 no CPU fallback. The winners' own scripts and tools are only read and called, never edited.
 """
@@ -54,6 +57,7 @@ IDEAS = ("09", "59", "47", "61", "56", "75", "149", "160", "165", "62", "81", "1
 
 EXIT_DONE, EXIT_FAILED, EXIT_USAGE, EXIT_CANCELLED = 0, 1, 2, 3
 
+sys.dont_write_bytecode = True  # no __pycache__ next to the winners' scripts this runner imports
 if str(HERE) not in sys.path:
     sys.path.insert(0, str(HERE))
 from ideas.common import Cancelled, Stage, StageFailed, mesh_name_of  # noqa: E402
@@ -242,7 +246,7 @@ class Session:
         cmd = [str(c) for c in cmd]
         self.log("$ " + " ".join(f'"{c}"' if " " in c else c for c in cmd))
         child_env = dict(os.environ)
-        child_env.update({"PYTHONIOENCODING": "utf-8", "PYTHONUNBUFFERED": "1"})
+        child_env.update({"PYTHONIOENCODING": "utf-8", "PYTHONUNBUFFERED": "1", "PYTHONDONTWRITEBYTECODE": "1"})
         child_env.update(env or {})
         flags = 0x08000000 if os.name == "nt" else 0  # CREATE_NO_WINDOW
         t0 = time.time()

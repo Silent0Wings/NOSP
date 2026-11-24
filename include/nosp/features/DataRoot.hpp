@@ -2,7 +2,8 @@
 //
 // With no session active, every feature reads the files of the winner's recorded run (winning_ideas/_output/<idea>/full/...),
 // byte for byte as before. With a session active for a feature's idea, the same relative names are read from the
-// session folder (sessions/<stamp>_<idea>_<mesh>/), and the feature draws the session's mesh.obj instead of the bunny.
+// session folder (%LOCALAPPDATA%/NOSP/sessions/<stamp>_<idea>_<mesh>/), and the feature draws the session's mesh.obj instead
+// of the bunny.
 // Ideas that share a feature count as one: 09 and 59 are the recursive split predictor, 47 and 61 the hybrid root split,
 // 160 and 165 are 149's network with a cache, 62 is 56's classifier on re-jittered rays, 81 is 75's pick timed, 162 is
 // 146's table with the tuned baseline, 147 is 145's table with normal bins (one feature).
@@ -34,11 +35,23 @@ struct Session {
     std::vector<std::string> summary; ///< lines the session wants shown in the live panel (session.json "summary")
 };
 
-/// Reads <root>/session.json. False with `error` when the file is missing, not JSON, or lacks the idea.
+/// The one folder sessions live in: %LOCALAPPDATA%/NOSP/sessions (outside the repository; the sandboxed runner
+/// tools/sessions_sandbox/train_session.py writes there and nowhere else). Empty when LOCALAPPDATA is not set.
+[[nodiscard]] std::string SessionsRoot();
+/// True when `path` resolves (absolute, weakly canonical: symlinks and .. resolved, case-insensitive on Windows) to a
+/// path strictly below `folder`.
+[[nodiscard]] bool PathStrictlyInside(const std::string& path, const std::string& folder);
+/// PathStrictlyInside(path, SessionsRoot()).
+[[nodiscard]] bool InsideSessionsRoot(const std::string& path);
+
+/// Reads <root>/session.json. False with `error` when the folder is not inside SessionsRoot(), or the file is missing,
+/// not JSON, lacks the idea, or names the mesh with anything but letters, digits, '-' and '_'.
 [[nodiscard]] bool ReadSession(const std::string& root, Session& out, std::string& error);
 
 /// The process-wide active session. Set before a feature loads, cleared when the recorded run is wanted again.
-void SetActiveSession(const Session& session);
+/// False (nothing changes) when the session's root is not inside SessionsRoot(): the app never reads a session from
+/// anywhere else, and it only ever reads the recorded runs (it writes none of their files).
+[[nodiscard]] bool SetActiveSession(const Session& session);
 void ClearActiveSession();
 [[nodiscard]] bool HasActiveSession() noexcept;
 [[nodiscard]] const Session& ActiveSession() noexcept; ///< an empty Session when none is active
@@ -49,6 +62,7 @@ void ClearActiveSession();
 /// The file `relative` of idea `idea`: <session>/<relative> when a session is active for it; else the recorded run's
 /// file, `recordedPath` when given, otherwise winning_ideas/_output/<idea folder>/full/<relative> (repo-relative,
 /// for render::ResolveAssetPath). A session path is absolute, which ResolveAssetPath also accepts.
+/// A session file whose name is absolute or escapes the session folder (..) gives "" (nothing is opened).
 [[nodiscard]] std::string ResolveIdeaPath(std::string_view idea, std::string_view relative,
                                           std::string_view recordedPath = {});
 

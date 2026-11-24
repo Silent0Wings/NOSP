@@ -1,4 +1,6 @@
-"""Session runner of the interactive mode (tools/sessions/train_session.py): layout, session.json, progress, cancel.
+"""Session runner of the interactive mode (tools/sessions/train_session.py): layout, session.json, progress, cancel; and its
+sandboxed copy the app calls (tools/sessions_sandbox/train_session.py): refusals, the write guard, and a fingerprint of the
+repository before and after one quick sandboxed session per adapter family (the recorded runs must not change).
 
 Quick runs on assets/models/curved_torus.obj.txt (768 triangles) for idea 09 and idea 75; they train on the GPU (small, allowed).
 Every run has a hard deadline and a stall check (no change of progress.json / log.txt for STALL_SECONDS ends it as a failure).
@@ -636,6 +638,228 @@ def test_base_session_of_another_mesh_is_refused() -> None:
                                                         "mesh_name": "other", "files": []}), encoding="utf-8")
         proc = subprocess.run(command("81", root / "s81", "--base-session", str(other)), capture_output=True, text=True, timeout=60)
         assert proc.returncode == 2 and "another mesh" in proc.stderr, (proc.returncode, proc.stderr)
+    with_temp(body)
+
+
+# -- the sandboxed runner (tools/sessions_sandbox/, the one the app calls): sessions outside the repo, recorded runs untouched --
+
+SANDBOX = REPO / "tools" / "sessions_sandbox"
+SANDBOX_RUNNER = SANDBOX / "train_session.py"
+PROTECTED = ("winning_ideas", "playground")          # the recorded runs that decided the winners: never written
+ALLOWED_NEW = (".git", "build", "build-variants", ".pytest_cache")  # build and test artifacts (no session writes there either)
+EXPECTED_FILES["47"] = ["01_dataset/dataset.nospds", "02_labels/trees.hier", "04_choose_root/root.json",
+                        "05_label_below_root/below_root.hier", "06_train_below_root/seed1337/model.onnx"]
+# one quick sandboxed session per adapter family; the follow-ups (second list) reuse a base session of the first list
+SANDBOX_FIRST = ("09", "47", "56", "75", "149", "14", "157", "146", "145", "169", "164")
+SANDBOX_FOLLOW = {"160": "149", "62": "56", "81": "75", "162": "146", "147": "145", "125": "145", "168": "145", "175": "149"}
+
+
+def sandbox_env(base: Path) -> Dict[str, str]:
+    env = dict(os.environ)
+    env["LOCALAPPDATA"] = str(base)  # the sandbox's root is %LOCALAPPDATA%/NOSP/sessions: here a temp folder outside the repo
+    return env
+
+
+def sandbox_cmd(idea: str, *extra: str, flag: bool = True) -> List[str]:
+    return [PY, "-I", str(SANDBOX_RUNNER), *(["--sandbox-session"] if flag else []), "--idea", idea, "--mesh", str(MESH), "--quick",
+            *extra]
+
+
+def sha256_path(path: Path) -> str:
+    import hashlib
+
+    h = hashlib.sha256()
+    with open(path, "rb") as f:
+        for chunk in iter(lambda: f.read(1 << 20), b""):
+            h.update(chunk)
+    return h.hexdigest()
+
+
+def repo_snapshot() -> Dict[str, tuple]:
+    """Every file of the repository: (size, mtime_ns, sha256). The hash covers winning_ideas/ whole and playground/ outside
+    playground/_output (42 GB: size and mtime there). Build folders and .git are left out (listed in ALLOWED_NEW)."""
+    snap: Dict[str, tuple] = {}
+    for top, dirs, files in os.walk(REPO):
+        rel_top = Path(top).relative_to(REPO)
+        if rel_top == Path("."):
+            dirs[:] = [d for d in dirs if d not in ALLOWED_NEW]
+        parts = rel_top.parts
+        protected = bool(parts) and parts[0] in PROTECTED
+        if not protected:
+            dirs[:] = [d for d in dirs if d != "__pycache__"]  # the tests' own imports, outside the recorded runs
+        for name in files:
+            p = Path(top) / name
+            try:
+                st = p.stat()
+            except OSError:
+                continue
+            rel = (rel_top / name).as_posix()
+            hashed = protected and not (parts[0] == "playground" and len(parts) > 1 and parts[1] == "_output")
+            snap[rel] = (st.st_size, st.st_mtime_ns, sha256_path(p) if hashed else "")
+    return snap
+
+
+def folder_hashes(folder: Path) -> Dict[str, str]:
+    return {p.relative_to(folder).as_posix(): sha256_path(p) for p in folder.rglob("*") if p.is_file()}
+
+
+def run_sandbox(base: Path, idea: str) -> Path:
+    out = base / "NOSP" / "sessions" / f"q_{idea}"
+    out.parent.mkdir(parents=True, exist_ok=True)
+    proc = subprocess.Popen(sandbox_cmd(idea, "--out", str(out)), stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True,
+                            env=sandbox_env(base))
+    code = watch(proc, out)
+    assert code == 0, f"sandboxed idea {idea}: exit {code}\n" + ((proc.stdout.read() if proc.stdout else "") or "")[-2000:]
+    check_done_session(idea, out)
+    assert not (out / "_tmp").exists(), f"{idea}: the session's temp folder was not removed"
+    return out
+
+
+def test_sandbox_adapters_match_the_originals() -> None:
+    """The sandbox's adapters are a byte copy of tools/sessions/ideas/ (and estimate.py): the guard is the only difference."""
+    orig = {p.name: p.read_bytes() for p in (REPO / "tools" / "sessions" / "ideas").glob("*.py")}
+    copy = {p.name: p.read_bytes() for p in (SANDBOX / "ideas").glob("*.py")}
+    assert set(orig) == set(copy), sorted(set(orig) ^ set(copy))
+    drift = [n for n in orig if orig[n] != copy[n]]
+    assert not drift, f"tools/sessions_sandbox/ideas differs from tools/sessions/ideas in {drift}"
+    assert (SANDBOX / "estimate.py").read_bytes() == (REPO / "tools" / "sessions" / "estimate.py").read_bytes()
+
+
+def test_sandbox_refuses_without_the_flag_and_outside_the_root() -> None:
+    def body(base: Path) -> None:
+        root = base / "NOSP" / "sessions"
+        env = sandbox_env(base)
+        cases = [
+            ("no --sandbox-session", sandbox_cmd("09", "--out", str(root / "a"), flag=False), root / "a"),
+            ("--out in a recorded run", sandbox_cmd("09", "--out", str(REPO / "winning_ideas" / "_output" / "_sandbox_probe")),
+             REPO / "winning_ideas" / "_output" / "_sandbox_probe"),
+            ("--out in playground/_output", sandbox_cmd("09", "--out", str(REPO / "playground" / "_output" / "_sandbox_probe")),
+             REPO / "playground" / "_output" / "_sandbox_probe"),
+            ("--out in the repo's sessions/", sandbox_cmd("09", "--out", str(REPO / "sessions" / "_sandbox_probe")),
+             REPO / "sessions" / "_sandbox_probe"),
+            ("--out escaping with ..", sandbox_cmd("09", "--out", str(root / ".." / "escaped")), base / "NOSP" / "escaped"),
+            ("--out nested in another session", sandbox_cmd("09", "--out", str(root / "other" / "nested")), root / "other" / "nested"),
+            ("--base-session outside the root", sandbox_cmd("160", "--out", str(root / "b"), "--base-session",
+                                                            str(REPO / "winning_ideas" / "_output" / "149_gpu_resident_visibility")),
+             root / "b"),
+            ("--sessions-dir outside the root", sandbox_cmd("160", "--out", str(root / "c"), "--sessions-dir", str(REPO / "sessions")),
+             root / "c"),
+        ]
+        for what, cmd, must_not_exist in cases:
+            proc = subprocess.run(cmd, capture_output=True, text=True, timeout=60, env=env)
+            assert proc.returncode == 2 and "refused" in proc.stderr, (what, proc.returncode, proc.stderr[-500:])
+            assert not must_not_exist.exists(), f"{what}: {must_not_exist} was created"
+        no_root = dict(env)
+        no_root.pop("LOCALAPPDATA", None)
+        proc = subprocess.run(sandbox_cmd("09"), capture_output=True, text=True, timeout=60, env=no_root)
+        assert proc.returncode == 2 and "LOCALAPPDATA" in proc.stderr, proc.stderr[-500:]
+        in_repo = dict(env, LOCALAPPDATA=str(REPO))
+        proc = subprocess.run(sandbox_cmd("09"), capture_output=True, text=True, timeout=60, env=in_repo)
+        assert proc.returncode == 2 and "inside the repository" in proc.stderr, proc.stderr[-500:]
+        assert not (REPO / "NOSP").exists()
+    with_temp(body)
+
+
+def test_sandbox_guard_refuses_child_outputs_outside_the_session() -> None:
+    sys.path.insert(0, str(SANDBOX))
+    try:
+        import sandbox_guard as G  # the checks only: the audit hook is never installed in the test process
+    finally:
+        sys.path.remove(str(SANDBOX))
+    with tempfile.TemporaryDirectory(prefix="nosp_guard_") as tmp:
+        session = Path(tmp) / "NOSP" / "sessions" / "s1"
+        session.mkdir(parents=True)
+        ok = [["tool.exe", "--out", str(session / "a.bin")], ["tool.exe", "--out-dir", "02_x"], ["tool.exe", "--dump-poses", "p.csv"],
+              ["tool.exe", "--stats-out", str(session / "s.txt")], ["tool.exe", "--mesh", str(MESH), "--rows-json", "r.json"]]
+        bad = [["tool.exe", "--out", str(REPO / "winning_ideas" / "_output" / "x")], ["tool.exe", "--out-dir", "../s2"],
+               ["tool.exe", f"--out={REPO / 'playground' / '_output' / 'x'}"], ["tool.exe", "--dump-poses", str(Path(tmp) / "p.csv")],
+               ["tool.exe", "--rows-json", str(REPO / "tests" / "r.json")], ["tool.exe", "--fixture", "..\\..\\x"]]
+        for cmd in ok:
+            G.check_command(cmd, session)
+        for cmd in bad:
+            try:
+                G.check_command(cmd, session)
+            except G.SandboxRefused:
+                continue
+            raise AssertionError(f"not refused: {cmd}")
+        # the audit hook, in a child process (an audit hook cannot be removed again)
+        probe = REPO / "winning_ideas" / "_output" / "_sandbox_probe.txt"
+        other = session.parent / "s2"
+        other.mkdir()
+        script = (
+            "import os, sys, shutil\n"
+            f"sys.path.insert(0, {str(SANDBOX)!r})\n"
+            "import sandbox_guard as G\n"
+            f"session, root = {str(session)!r}, {str(session.parent)!r}\n"
+            "G.install_hook(G.Path(session), G.Path(root))\n"
+            f"targets = [({str(probe)!r}, 'w'), ({str(REPO / 'playground' / '_output' / '_sandbox_probe.bin')!r}, 'ab'),\n"
+            f"           ({str(other / 'x.txt')!r}, 'w'), ({str(REPO / 'tests' / '_sandbox_probe.txt')!r}, 'x')]\n"
+            "bad = 0\n"
+            "for path, mode in targets:\n"
+            "    try:\n"
+            "        open(path, mode).close(); bad += 1; print('WROTE', path)\n"
+            "    except G.SandboxRefused:\n"
+            "        pass\n"
+            "for fn in (lambda: os.mkdir(os.path.join(" + repr(str(REPO / "playground")) + ", '_sandbox_probe')),\n"
+            "           lambda: shutil.copyfile(" + repr(str(MESH)) + ", " + repr(str(REPO / "winning_ideas" / "_probe.obj")) + "),\n"
+            "           lambda: os.replace(os.path.join(session, 'a.txt'), " + repr(str(other / "a.txt")) + ")):\n"
+            "    try:\n"
+            "        fn(); bad += 1; print('CHANGED')\n"
+            "    except (G.SandboxRefused, FileNotFoundError):\n"
+            "        pass\n"
+            "open(os.path.join(session, 'inside.txt'), 'w').write('ok')\n"
+            "open(" + repr(str(MESH)) + ", 'rb').read(10)\n"
+            "print('BAD', bad, 'REFUSED', len(G.REFUSED))\n")
+        proc = subprocess.run([PY, "-I", "-B", "-c", script], capture_output=True, text=True, timeout=60)
+        assert proc.returncode == 0 and "BAD 0 REFUSED" in proc.stdout, (proc.stdout, proc.stderr[-800:])
+        assert int(proc.stdout.split("REFUSED")[1].split()[0]) >= 6, proc.stdout
+        assert (session / "inside.txt").is_file()
+        for p in (probe, REPO / "playground" / "_output" / "_sandbox_probe.bin", other / "x.txt", REPO / "tests" / "_sandbox_probe.txt",
+                  REPO / "playground" / "_sandbox_probe", REPO / "winning_ideas" / "_probe.obj"):
+            assert not p.exists(), f"{p} was written"
+        # pyrun.py of the sandbox runs only as the runner's child (with the guard's environment)
+        env = {k: v for k, v in os.environ.items() if k not in (G.ENV_SESSION, G.ENV_ROOT)}
+        proc = subprocess.run([PY, "-I", str(SANDBOX / "pyrun.py"), str(REPO / "tools" / "training" / "nosp_schema.py")],
+                              capture_output=True, text=True, timeout=60, env=env)
+        assert proc.returncode != 0 and "only as a child" in proc.stderr, proc.stderr[-500:]
+
+
+def test_sandbox_sessions_never_touch_the_recorded_runs() -> None:
+    """Fingerprint of the whole repository (hashes of winning_ideas/ and playground/ outside its 42 GB _output, size and time
+    everywhere), one quick sandboxed session per adapter family on the torus (GPU), then the same fingerprint: no protected
+    file changed, nothing new anywhere in the repo, every base session byte-identical after its follow-ups."""
+    def body(base: Path) -> None:
+        t0 = time.time()
+        before = repo_snapshot()
+        snap_s = time.time() - t0
+        bases: Dict[str, Path] = {}
+        times: List[str] = []
+        for idea in SANDBOX_FIRST:
+            t = time.time()
+            bases[idea] = run_sandbox(base, idea)
+            times.append(f"{idea} {time.time() - t:.0f}s")
+        base_hashes = {idea: folder_hashes(p) for idea, p in bases.items()}
+        for idea, base_idea in SANDBOX_FOLLOW.items():
+            t = time.time()
+            out = run_sandbox(base, idea)
+            session = read_json(out / "session.json") or {}
+            assert session.get("settings", {}).get("base_session") == bases[base_idea].name, (idea, session.get("settings"))
+            times.append(f"{idea} {time.time() - t:.0f}s")
+        for idea, p in bases.items():
+            assert folder_hashes(p) == base_hashes[idea], f"the base session of {idea} changed under a follow-up"
+        after = repo_snapshot()
+        new = sorted(set(after) - set(before))
+        gone = sorted(set(before) - set(after))
+        changed = sorted(k for k in set(before) & set(after) if before[k] != after[k])
+        protected_changed = [k for k in changed + gone if k.split("/", 1)[0] in PROTECTED]
+        other_changed = [k for k in changed if k.split("/", 1)[0] not in PROTECTED]
+        assert not new, f"{len(new)} new file(s) in the repository after the sessions, e.g. {new[:10]}"
+        assert not protected_changed, f"{len(protected_changed)} recorded file(s) changed or removed, e.g. {protected_changed[:10]}"
+        if other_changed:  # other work on the machine (notes, todo lists) may edit tracked files meanwhile: reported, not failed
+            print(f"  note: {len(other_changed)} file(s) outside the recorded runs changed meanwhile (not by the sandbox, "
+                  f"which refuses repo writes): {other_changed[:5]}")
+        print(f"  {len(before)} repo files fingerprinted ({snap_s:.0f} s), {len(SANDBOX_FIRST) + len(SANDBOX_FOLLOW)} sessions: "
+              + ", ".join(times))
     with_temp(body)
 
 

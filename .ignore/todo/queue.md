@@ -134,6 +134,7 @@ Last update: 2026-11-21 18:05 by the machine's clock (visual debug view done (it
 - [x] interactive mode later: winner 14 in sessions (item 260) (todo: app-interactive-later-14)
 - [x] interactive mode later: winner 62 in sessions (item 260) (todo: app-interactive-later-62)
 - [x] interactive mode later: winner 81 in sessions (item 260) (todo: app-interactive-later-81)
+- [x] interactive mode: sessions outside the repo and guarded from the recorded runs (item 260; todo: app-interactive-guard-recorded)
 - [x] integrity speed test 181 s vs 30 s: find the cause (todo: integrity-perf-slowdown) (worker running 2026-11-21) DONE 14:53 (item 238)
 ### TEX BOOK 2026-11-21 (owner): ideas book, 10 Haiku writers (todo: tex-ideas-book)
 - [x] winners 09..75 (8 ideas, group W1) (todo: tex-winners-w1) DONE 09:57 (item 235)
