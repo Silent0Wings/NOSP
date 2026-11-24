@@ -173,6 +173,12 @@ def read_groups(path: Path):
     return removable, centroid, triangles
 
 
+def nothing_to_learn(sess, why: str) -> str:
+    """The plain stop of a mesh that hides nothing (the app shows it as the whole message)."""
+    return (f"This mesh hides nothing from any view ({why}), so {sess.idea} has nothing to learn. "
+            "Pick a heavier mesh, e.g. dragon resolution 1.")
+
+
 def read_rows(path: Path) -> np.ndarray:
     return np.asarray([int(v) for v in Path(path).read_text(encoding="utf-8").split()], np.int64).reshape(-1)
 
@@ -283,6 +289,10 @@ def chain(s: Dict[str, Any], with_table: bool = True) -> List[Stage]:
         topo = json.loads((d / "topology.json").read_text(encoding="utf-8"))
         sess.log(f"{len(removable)} groups, {tree.left.shape[0]} tree nodes, {int(removable.sum())} removable, "
                  f"closed share {topo['closed_triangles'] / max(1, topo['triangles']):.3f}")
+        if not removable.any():
+            # Nothing can ever be hidden, so every network would keep everything (the usable-network guard's "complement
+            # of the removable cells"): stop now instead of training seeds that cannot pass.
+            raise StageFailed(nothing_to_learn(sess, "0 removable cells"))
 
     def labels(sess) -> None:
         m = mesh_dir(sess)
@@ -306,6 +316,11 @@ def chain(s: Dict[str, Any], with_table: bool = True) -> List[Stage]:
                 raise StageFailed(f"{name}_rows.txt does not list the {name} rows in order")
             sess.set_fraction((i + 1) / 2)
         sess.log(f"labels: {parts['train'].size} training views, {parts['cap_far'].size} held-out far cap views, {n_groups} groups")
+        removable = read_groups(sess.out / "07_prepare" / m / "groups.csv")[0]
+        seen = np.fromfile(d / "labels_train_visible.bin", np.uint8).reshape(parts["train"].size, n_groups).astype(bool)
+        if seen[:, removable].all():
+            # every removable cell is seen from every training view: nothing is ever hidden, nothing to learn
+            raise StageFailed(nothing_to_learn(sess, f"its {int(removable.sum())} removable cells are seen from every view"))
 
     def train(sess) -> None:
         Q, TN, CU, FU, BC, SC = modules()
