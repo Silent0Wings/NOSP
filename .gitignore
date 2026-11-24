@@ -153,3 +153,6 @@ bench_out/
 
 # Interactive-mode sessions (trained models and data per session; kept on disk, out of git)
 /sessions/
+
+# Installer stage and MSI (tools/package, scripts/package; rebuilt, out of git)
+/.ignore/package/
