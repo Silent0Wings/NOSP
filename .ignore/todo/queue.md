@@ -130,7 +130,8 @@ Last update: 2026-11-21 18:05 by the machine's clock (visual debug view done (it
 - [x] interactive mode later: winner 174 in sessions (item 260) (todo: app-interactive-later-174)
 - [x] interactive mode later: winner 169 in sessions (item 260) (todo: app-interactive-later-169)
 - [x] interactive mode later: winner 175 in sessions (item 260) (todo: app-interactive-later-175)
-- [ ] interactive mode: full-size sessions of the scene winners 164, 168, 169, 171, 174, 175 on the bunny (item 260; todo: app-interactive-scene-full-runs)
+- [x] interactive mode: full-size sessions of the scene winners 164, 168, 169, 171, 174, 175 on the bunny, then on the dragon resolution 1 (owner 2026-11-24) (item 260; todo: app-interactive-scene-full-runs) — done: 145 bunny 3 s (stops: nothing to learn); 168 bunny 3 s (same stop); 174 bunny 3 s (same stop); 149 bunny 10 s; 171 bunny 6 s; 169 bunny 25 s; 175 bunny 26 s; 164 bunny 4 s + 32 s app open; 145 dragon_res1 50 s; 168 dragon_res1 6 s (reused 145); 174 dragon_res1 6 s (reused 145); 149 dragon_res1 18 s; 171 dragon_res1 6 s (reused 149); 164 dragon_res1 3 s; 169 dragon_res1 17.5 min (fill 17.3 min); 175 dragon_res1 17.4 min (refilled the same sun table); all six scene winners run on dragon res1, screenshots in RESULTS.md
+- [ ] interactive mode: scene-session estimates off by more than 30 % (169/175 fill about 2x high on dragon res1; no 'nothing to learn' foresight) and 175 refills 169's sun table (item 260; todo: app-interactive-estimates-scene-full)
 - [x] interactive mode later: winner 14 in sessions (item 260) (todo: app-interactive-later-14)
 - [x] interactive mode later: winner 62 in sessions (item 260) (todo: app-interactive-later-62)
 - [x] interactive mode later: winner 81 in sessions (item 260) (todo: app-interactive-later-81)
