@@ -290,6 +290,7 @@ def cost_tables(out: Dict[str, Any], cells: List[Dict[str, Any]], results: Dict[
     the same read back from state.json by scripts/regen_report.py)."""
     per_cell: Dict[str, Any] = {}
     projections: Dict[str, Any] = {}
+    candidates: Dict[str, Any] = {}
     for cell in cells:
         cid, result = cell["id"], results[cell["id"]]
         rate = float(out["rates"][cell["mesh"]["name"]]["cost_units_per_ms"])
@@ -311,6 +312,11 @@ def cost_tables(out: Dict[str, Any], cells: List[Dict[str, Any]], results: Dict[
                 abs(proj[b]["load_on_frame_pct"] - rm.pooled_gain_pct(priced_runs, b)) <= 1e-3
                 for b in ("whole", "best_single"))
         projections[cid] = proj
+        dataset = Path(result["free_dataset"])   # every tree's cost on every segment, the whole-path tree included
+        if dataset.is_file():
+            runs = rm.read_segment_costs(dataset)
+            candidates[cid] = {"held_out": rm.whole_as_candidate(runs, rm.HELD_OUT),
+                               "nominal": rm.whole_as_candidate(runs, rm.NOMINAL)}
     traced: Dict[str, Any] = {}
     for cid, files in out["measured"].items():
         if "ray_work" not in files:
@@ -321,7 +327,7 @@ def cost_tables(out: Dict[str, Any], cells: List[Dict[str, Any]], results: Dict[
                                           tri_weight=float(weights.get("triangle_test", math.nan)))
     fit = {name: float(r["fit_error_pct"]) for name, r in out["rates"].items()}
     return {"cells": per_cell, "projection": projections, "traced": traced, "fit_error_pct": fit,
-            "sentence": rm.cost_sentence(per_cell)}
+            "sentence": rm.cost_sentence(per_cell), "whole_path_as_candidate": candidates}
 
 
 def _ms(v: Any, digits: int = 2) -> str:
@@ -422,6 +428,33 @@ def cost_report(costs: Dict[str, Any], *, quick: bool) -> List[str]:
                   f"Best cell for a background load: {cid}: at most {_pct(p['whole']['activation_free_pct'])} % "
                   f"against the whole-path tree (the priced case was not run there: the free-swap gain is under the "
                   f"close line)."]
+    lines += candidate_report(costs.get("whole_path_as_candidate") or {})
+    return lines
+
+
+def candidate_report(candidates: Dict[str, Any]) -> List[str]:
+    """Fairness check (reported only): the tool never schedules the whole-path tree, so its oracle can lose to it.
+    The same costs with the whole-path tree allowed as one more candidate."""
+    if not candidates:
+        return []
+    lines = ["", "### Fairness check: the whole-path tree as one more candidate", "",
+             "Reported only; no part of the rule. Every tree is built by the same builder with the same settings; "
+             "the schedulable trees see the rays of their own segments, the whole-path tree the rays of the whole "
+             "path. The tool's oracle picks among the schedulable trees only (the whole-path tree is the baseline, "
+             "never scheduled), so its schedule can cost more than the whole-path tree. Here the cheapest tree of "
+             "every segment is taken with free swaps, first among the schedulable trees, then with the whole-path "
+             "tree allowed too: an upper limit in both cases, and the second can never be under 0. Gains in % of the "
+             "whole-path tree's pooled cost. Same path = the nominal path the trees were built on.", "",
+             "| cell | held-out runs: schedulable trees only, gain % | with the whole-path tree, gain % "
+             "| segments where the whole-path tree is the cheapest % | same path: schedulable trees only, gain % "
+             "| with the whole-path tree, gain % | segments where the whole-path tree is the cheapest % |",
+             "|---|---:|---:|---:|---:|---:|---:|"]
+    for cid, c in candidates.items():
+        held, nominal = c["held_out"], c["nominal"]
+        lines.append(f"| {cid} | {_pct(held['schedulable_only_limit_pct'])} | {_pct(held['with_whole_path_limit_pct'])} "
+                     f"| {_ms(held['whole_path_cheapest_segments_pct'], 1)} "
+                     f"| {_pct(nominal['schedulable_only_limit_pct'])} | {_pct(nominal['with_whole_path_limit_pct'])} "
+                     f"| {_ms(nominal['whole_path_cheapest_segments_pct'], 1)} |")
     return lines
 
 

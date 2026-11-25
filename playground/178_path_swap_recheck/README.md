@@ -187,6 +187,7 @@ Conversion maths, the decision rule (and that `gate.yaml`, `recheck.json` and th
 
 - At most 5 trees per bucket (the tool's limit). More trees might gain more; not tested.
 - The oracle is an upper limit on its own segment grid. A close is safe; an open is not yet a win.
+- The whole-path tree is not one of the trees the oracle may pick: the tool keeps it as the baseline and never schedules it. So a schedule can cost more than the whole-path tree, even with free swaps. All trees come from the same builder with the same settings; the 5 trees see only the rays of their own segments. `decision.md` reports, beside the rule's number, the limit with the whole-path tree allowed as one more candidate (`recheck_math.whole_as_candidate`, read from the label dataset; reported only, the rule is unchanged). That second number can never be under 0. If it reaches 2 % on a cell where the rule's number is under 2 %, the close is not safe for that cell and the owner should see it first.
 - Ray work is timed on one thread with the counted traversal (the counters cost a little time on every tree alike).
 - The GPU upload time ends at `glFinish`; a driver may still delay part of the copy until first use.
 
