@@ -1,0 +1,12 @@
+{
+  "collect_min": 0.0,
+  "train_min": 53.57869479833334,
+  "score_min": 20.647920792080964,
+  "total_min": 74.2266155904143,
+  "collect_known": false,
+  "train_step_ms": 26.089199999999998,
+  "train_steps": 123200,
+  "train_basis": "steady",
+  "train_over_its_limit": true,
+  "over_limit": false
+}

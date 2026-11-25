@@ -1,0 +1,254 @@
+{
+  "idea": "177_axis_split_near_view_holdout",
+  "verdict": "INCOMPLETE",
+  "exit_code": 3,
+  "gate": "for every seed: on the near views of high_depth_complexity (test directions closer than 6 degrees to the nearest trained direction, never trained), pooled eta >= 0.85, and the upper end of the 95 % bootstrap range, resampling whole directions, of pooled model cost / pooled best-fixed-plane cost < 1, and the upper end of the same range of pooled model cost / pooled SAH cost < 1",
+  "passed": null,
+  "total": null,
+  "key_metrics": {
+    "train_directions": 45.0,
+    "val_directions": 15.0,
+    "train_spacing_deg": 23.444,
+    "test_directions_band_0-14": 99.0,
+    "test_directions_band_14-22": 36.0,
+    "test_directions_band_22-40": 40.0,
+    "test_directions_band_over 40": 5.0,
+    "near_oracle_gain_vs_fixed_plane_pct": 5.569,
+    "constant_cell": 0.0,
+    "kept_epoch_seed1337": 3.0,
+    "train_seconds_seed1337": 0.9,
+    "parameters": 142729.0,
+    "kept_epoch_seed2024": 2.0,
+    "train_seconds_seed2024": 0.4,
+    "train_seconds_total": 1.3,
+    "scored_views": 1080.0,
+    "scored_near_views": 810.0,
+    "oracle_trace_vs_label_max_rel_error": 2.8072134259795164e-09,
+    "score_seconds": 6.9,
+    "score_view_scores": 6060.0,
+    "inference_cpu_median_ms": 0.0647,
+    "inference_cpu_p99_ms": 0.12985,
+    "near_eta_seed1337": -0.4238,
+    "near_model_vs_fixed_plane_ci_upper_seed1337": 1.03199,
+    "near_model_vs_sah_ci_upper_seed1337": 1.03199,
+    "near_eta_seed2024": -0.7278,
+    "near_model_vs_fixed_plane_ci_upper_seed2024": 1.05227,
+    "near_model_vs_sah_ci_upper_seed2024": 1.05227,
+    "near_oracle_vs_sah": 0.94431,
+    "near_fixed_plane_vs_sah": 1.0,
+    "near_lookup_vs_sah": 0.95479
+  },
+  "mode": "quick",
+  "dataset": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_cache\\datasets\\hdc_v240_r16_seed1337_shells0.4-0.6-1-2-4-8.nospds",
+  "report": null,
+  "detail": "quick run: wiring only, never a result (the gate table is printed to check the wiring; nothing is decided)",
+  "finished_utc": "2026-11-25T06:52:22+00:00",
+  "provenance": {
+    "flow_sha256": "e8130f485a403ae55acdd7c0431bd58b078ae579d1bb8dbfd984021b59f9335b",
+    "shared_sha256": "cc4dd83c21917a37c7971fbb2a0235e0b747b4ed21be475b9bc2ca023f39b4fb",
+    "imported_sha256": {
+      "tools/training/dataset_preprocessor.py": "fe55f231b7f8a926474c8538d699dd5cb0fbb9666230116afecabc2f589ab6f0",
+      "tools/training/nosp_schema.py": "09f63659c182a0c251c3ed7678c19d37e667b479657c21e0a621e58009eced6d",
+      "tools/training/nosp_train/__init__.py": "9f4b9b8cb40cec55daa652a3e0ca08d32ed47ea183bdce393d4a7c3cb767cb8b",
+      "tools/training/nosp_train/losses.py": "448944fcdab2d2743645aed6e2fb87205b5e398a560457304c0e4705b074bd11",
+      "tools/training/nosp_train/model1_architecture.py": "e0c4bd9bb84542499f160be494cb41c632be8abaa19805e2e249b740581d991a",
+      "tools/training/onnx_provenance.py": "11f699af2323b1e19f5441bb0b12eea45961380bf69e7267ae930e050cb8b56a",
+      "tools/training/onnx_validation.py": "3fce57532a094a94bc4ff4cb7e6605b7119ca2af17375b5e7ec7952f6c5e72f5"
+    },
+    "shared_scoped_sha256": "7f443fbdaf306e8af5db6e01f2ec6ac1c4eb51fe908269a9314521f46ddd36bb",
+    "shared_modules": [
+      "flow_common.py",
+      "gate_spec.py",
+      "gpu_train.py",
+      "import_scan.py",
+      "pipeline.py",
+      "predict_onnx.py",
+      "stages.py",
+      "thermal.py"
+    ],
+    "git_commit": "45e95e8d72e351fd90086955b221d8969161f979",
+    "git_dirty": true,
+    "hardware": {
+      "machine_id": "amd-5900hs-laptop",
+      "cpu": "AMD Ryzen 9 5900HS with Radeon Graphics",
+      "cores": 8,
+      "threads": 16,
+      "ram_gb": 31.4,
+      "os": "Microsoft Windows 11 Pro 10.0.26200",
+      "gpus": [
+        {
+          "name": "Meta Virtual Monitor",
+          "driver": "11.1.45.729"
+        },
+        {
+          "name": "NVIDIA GeForce RTX 3080 Laptop GPU",
+          "driver": "32.0.16.1088"
+        },
+        {
+          "name": "AMD Radeon(TM) Graphics",
+          "driver": "31.0.21924.61"
+        }
+      ],
+      "power_plan": "Silent",
+      "battery_status": 2
+    },
+    "binaries": [
+      {
+        "kind": "dataset",
+        "path": "playground/_cache/datasets/hdc_v240_r16_seed1337_shells0.4-0.6-1-2-4-8.nospds",
+        "sha256": "0c0b08d9eff09b538f801d0581fdca8befafe8de4cd80deadaccd2c25be1ca96",
+        "generator": "build/bin/nosp_datagen.exe",
+        "generator_sha256": "d8b784e54deefed1439407ecfe19eece8aeb62335323583234af71aca36cb9e3",
+        "source": "cached",
+        "stage": "dataset"
+      },
+      {
+        "path": "build/bin/nosp_datagen.exe",
+        "sha256": "d8b784e54deefed1439407ecfe19eece8aeb62335323583234af71aca36cb9e3",
+        "stage": "split"
+      },
+      {
+        "path": "build/bin/nosp_headroom_audit.exe",
+        "sha256": "a1ea4ad0afda21d91dbf59489939cfee58fd3fefe8043ba09811c2887b3bbcde",
+        "stage": "headroom"
+      },
+      {
+        "path": "build/bin/nosp_pred_eval.exe",
+        "sha256": "4acca9c7079ed7867cbb02cb78b379da198f840b7431ef04bb2c1280ca1ca159",
+        "stage": "score"
+      }
+    ],
+    "stages": [
+      {
+        "name": "dataset",
+        "status": "ran",
+        "code_sha256": "fd8a719a25726a6212b0414a3e58019497daa57bb008e6f1bceeb987697f24aa",
+        "resume_sha256": "0a454e2dc72af9cb772df05efb542a9d7bc33ef3eb264f369af6e805da6b10ac",
+        "finished_utc": "2026-11-25T06:51:50+00:00"
+      },
+      {
+        "name": "split",
+        "status": "ran",
+        "code_sha256": "fd8a719a25726a6212b0414a3e58019497daa57bb008e6f1bceeb987697f24aa",
+        "resume_sha256": "0a454e2dc72af9cb772df05efb542a9d7bc33ef3eb264f369af6e805da6b10ac",
+        "finished_utc": "2026-11-25T06:51:51+00:00"
+      },
+      {
+        "name": "headroom",
+        "status": "ran",
+        "code_sha256": "fd8a719a25726a6212b0414a3e58019497daa57bb008e6f1bceeb987697f24aa",
+        "resume_sha256": "0a454e2dc72af9cb772df05efb542a9d7bc33ef3eb264f369af6e805da6b10ac",
+        "finished_utc": "2026-11-25T06:51:51+00:00"
+      },
+      {
+        "name": "train",
+        "status": "ran",
+        "code_sha256": "fd8a719a25726a6212b0414a3e58019497daa57bb008e6f1bceeb987697f24aa",
+        "resume_sha256": "0a454e2dc72af9cb772df05efb542a9d7bc33ef3eb264f369af6e805da6b10ac",
+        "finished_utc": "2026-11-25T06:52:03+00:00"
+      },
+      {
+        "name": "predict",
+        "status": "ran",
+        "code_sha256": "fd8a719a25726a6212b0414a3e58019497daa57bb008e6f1bceeb987697f24aa",
+        "resume_sha256": "0a454e2dc72af9cb772df05efb542a9d7bc33ef3eb264f369af6e805da6b10ac",
+        "finished_utc": "2026-11-25T06:52:04+00:00"
+      },
+      {
+        "name": "score",
+        "status": "ran",
+        "code_sha256": "fd8a719a25726a6212b0414a3e58019497daa57bb008e6f1bceeb987697f24aa",
+        "resume_sha256": "0a454e2dc72af9cb772df05efb542a9d7bc33ef3eb264f369af6e805da6b10ac",
+        "finished_utc": "2026-11-25T06:52:10+00:00"
+      },
+      {
+        "name": "infer_time",
+        "status": "ran",
+        "code_sha256": "fd8a719a25726a6212b0414a3e58019497daa57bb008e6f1bceeb987697f24aa",
+        "resume_sha256": "0a454e2dc72af9cb772df05efb542a9d7bc33ef3eb264f369af6e805da6b10ac",
+        "finished_utc": "2026-11-25T06:52:13+00:00"
+      },
+      {
+        "name": "summary",
+        "status": "ran",
+        "code_sha256": "fd8a719a25726a6212b0414a3e58019497daa57bb008e6f1bceeb987697f24aa",
+        "resume_sha256": "0a454e2dc72af9cb772df05efb542a9d7bc33ef3eb264f369af6e805da6b10ac",
+        "finished_utc": "2026-11-25T06:52:13+00:00"
+      }
+    ],
+    "gate_spec": {
+      "quantifier": "every",
+      "unit": "seed",
+      "criteria": [
+        {
+          "metric": "eta",
+          "op": ">=",
+          "threshold": 0.85
+        },
+        {
+          "metric": "ratio_vs_constant_ci_upper",
+          "op": "<",
+          "threshold": 1.0
+        },
+        {
+          "metric": "ratio_vs_sah_ci_upper",
+          "op": "<",
+          "threshold": 1.0
+        }
+      ],
+      "quantifier_phrase": "for every seed:",
+      "at_least": null,
+      "required_units": [],
+      "min_units": 8,
+      "baseline": "SAH traced by nosp_pred_eval on the same views and rays, and the best fixed plane of the training views; oracle, nearest-trained-view lookup, fixed-epochs arm and far bands reported",
+      "baseline_nested": true,
+      "model_scored": true,
+      "min_views_full": 256,
+      "min_seeds_full": 8,
+      "notes": "pooled nosp_pred_eval pred_cost over the scored near test views (at most 300 directions per band x 6 distances) of one 4000-direction lattice; eta = (SAH - model) / (SAH - oracle); gated arm: smoothed early stop; owner confirmed 2026-11-24 (option 1), before any run",
+      "describe": "every seed: eta >= 0.85 and ratio_vs_constant_ci_upper < 1 and ratio_vs_sah_ci_upper < 1"
+    },
+    "units": {
+      "views": 240,
+      "seeds": 2
+    },
+    "predictions": [
+      {
+        "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\177_axis_split_near_view_holdout\\quick\\05_predict\\pred_early_seed1337.csv",
+        "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\177_axis_split_near_view_holdout\\quick\\04_train\\runs\\seed1337\\model_early.onnx",
+        "mode": "root",
+        "rows": 1080,
+        "model_sha256": "9a82a7a9c7141a6501b1ea3b26454fae1d294e3b6faa09fd6ac68bc2170b1702",
+        "train_dataset_sha256": "0c0b08d9eff09b538f801d0581fdca8befafe8de4cd80deadaccd2c25be1ca96",
+        "eval_dataset_sha256": "0c0b08d9eff09b538f801d0581fdca8befafe8de4cd80deadaccd2c25be1ca96"
+      },
+      {
+        "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\177_axis_split_near_view_holdout\\quick\\05_predict\\pred_fixed_seed1337.csv",
+        "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\177_axis_split_near_view_holdout\\quick\\04_train\\runs\\seed1337\\model_fixed.onnx",
+        "mode": "root",
+        "rows": 810,
+        "model_sha256": "b871bbd95a5300b37c93814621cbdcde11d80733b1ef2965b568aed0cc21ad49",
+        "train_dataset_sha256": "0c0b08d9eff09b538f801d0581fdca8befafe8de4cd80deadaccd2c25be1ca96",
+        "eval_dataset_sha256": "0c0b08d9eff09b538f801d0581fdca8befafe8de4cd80deadaccd2c25be1ca96"
+      },
+      {
+        "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\177_axis_split_near_view_holdout\\quick\\05_predict\\pred_early_seed2024.csv",
+        "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\177_axis_split_near_view_holdout\\quick\\04_train\\runs\\seed2024\\model_early.onnx",
+        "mode": "root",
+        "rows": 1080,
+        "model_sha256": "7fecb35df2eb1e4849231bd3667c9b392014db1ee1e5330de3d8fce30076cbb8",
+        "train_dataset_sha256": "0c0b08d9eff09b538f801d0581fdca8befafe8de4cd80deadaccd2c25be1ca96",
+        "eval_dataset_sha256": "0c0b08d9eff09b538f801d0581fdca8befafe8de4cd80deadaccd2c25be1ca96"
+      },
+      {
+        "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\177_axis_split_near_view_holdout\\quick\\05_predict\\pred_fixed_seed2024.csv",
+        "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\177_axis_split_near_view_holdout\\quick\\04_train\\runs\\seed2024\\model_fixed.onnx",
+        "mode": "root",
+        "rows": 810,
+        "model_sha256": "14b0ba1ad19e1fb8881de717d2cafad920ec6d3e0cc45012fa49d34c9b385644",
+        "train_dataset_sha256": "0c0b08d9eff09b538f801d0581fdca8befafe8de4cd80deadaccd2c25be1ca96",
+        "eval_dataset_sha256": "0c0b08d9eff09b538f801d0581fdca8befafe8de4cd80deadaccd2c25be1ca96"
+      }
+    ]
+  }
+}
