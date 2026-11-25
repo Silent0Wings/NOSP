@@ -1,0 +1,31 @@
+@echo off
+rem Exit codes (PLAYGROUND_RULES.md): 0 PASS, 4 FAIL, 3 INCOMPLETE/NOT_IMPLEMENTED, 1 ERROR, 2 environment missing.
+rem Idea 181 - n orientation trees (one tree per camera-facing region of the same mesh).
+rem Only step 1 of the plan exists: the CPU count-only ceiling check, which is NOT a flow and never a verdict:
+rem   "%NOSP_PY%" -B playground\181_orientation_trees\scripts\step1_ceiling.py
+rem (needs the tool: cpp\build_tool.bat -> build-variants\x181\bin\nosp_x181_orient_trees.exe).
+rem There is no scripts\run_flow.py yet (the GPU arm waits for idea 182's tracer), so this launcher ends
+rem NOT_IMPLEMENTED (exit 3) through the shared stub.
+setlocal
+
+call "%~dp0..\_shared\env.bat"
+if errorlevel 1 exit /b %errorlevel%
+
+rem Only --quick is forwarded to the integrity check (it picks the quick verdict folder).
+set "MODE_ARG="
+for %%A in (%*) do if /i "%%~A"=="--quick" set "MODE_ARG=--quick"
+
+rem Integrity check first (PLAYGROUND_RULES.md rule 10), outside the flow so a flow
+rem cannot certify itself. BROKEN -> verdict.json ERROR with the reason, exit 1.
+call "%~dp0..\check_integrity.bat" "%~dp0." --static --write-verdict %MODE_ARG%
+if errorlevel 1 exit /b 1
+
+rem `exit /b %errorlevel%` must never sit inside a ( ) block: %errorlevel% would be
+rem expanded when the block is PARSED and return 0 on a FAIL. Hence the goto.
+if not exist "%~dp0scripts\run_flow.py" goto :stub
+"%NOSP_PY%" "%~dp0scripts\run_flow.py" %*
+exit /b %errorlevel%
+
+:stub
+"%NOSP_PY%" "%~dp0..\_shared\stub_verdict.py" "%~dp0."
+exit /b %errorlevel%

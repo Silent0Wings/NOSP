@@ -1,0 +1,28 @@
+{
+  "tool": "nosp_x181_orient_trees",
+  "step": 1,
+  "what": "counted box and triangle tests on the CPU; nothing is timed on a GPU",
+  "mesh": "dragon_res4",
+  "triangles": 11102,
+  "vertices": 5205,
+  "radius": 0.132238,
+  "settings": {"k": 32, "seen_res": 768, "held": 256, "held_res": 384, "fov": 50.00, "band_deg": 3.00, "threads": 6, "bins": 32, "ref_slack": 0.500, "seed_held": 9181, "dists": [1.500, 2.500, 4.000]},
+  "node_bytes": 32,
+  "id_bytes": 4,
+  "triangle_bytes_shared": 399672,
+  "baselines": {
+    "b1_bins8": {"nodes": 11301, "ids": 11102, "cut_entries": 0, "spatial_splits": 0, "depth": 17, "build_ms": 30.374},
+    "b1_bins32": {"nodes": 11093, "ids": 11102, "cut_entries": 0, "spatial_splits": 0, "depth": 17, "build_ms": 78.239},
+    "b2": {"nodes": 11267, "ids": 11269, "cut_entries": 167, "spatial_splits": 24, "depth": 18, "build_ms": 651.159}
+  },
+  "per_n": [
+    {"n": 6, "regions": 6, "spacing_deg": 90.0000, "margin_deg": 25.5000, "seen_set_seconds": 9.842, "seen_set_rays": 339738624, "tree_build_seconds_wall": 2.730},
+    {"n": 14, "regions": 14, "spacing_deg": 54.7356, "margin_deg": 16.6839, "seen_set_seconds": 18.085, "seen_set_rays": 792723456, "tree_build_seconds_wall": 6.358},
+    {"n": 26, "regions": 26, "spacing_deg": 35.2644, "margin_deg": 11.8161, "seen_set_seconds": 39.462, "seen_set_rays": 1472200704, "tree_build_seconds_wall": 9.633},
+    {"n": 62, "regions": 62, "spacing_deg": 20.9052, "margin_deg": 8.2263, "seen_set_seconds": 84.184, "seen_set_rays": 3510632448, "tree_build_seconds_wall": 19.241}
+  ],
+  "limit_views": 256,
+  "held_out_seconds": 93.908,
+  "total_seconds": 284.957,
+  "shots": ["C:/Users/Gica/Github_Clones/NOSP-/playground/_output/181_orientation_trees/step1_ceiling/dragon_res4_shot_worst_view0.ppm", "C:/Users/Gica/Github_Clones/NOSP-/playground/_output/181_orientation_trees/step1_ceiling/dragon_res4_shot_border_view182.ppm", "C:/Users/Gica/Github_Clones/NOSP-/playground/_output/181_orientation_trees/step1_ceiling/dragon_res4_shot_first_view0.ppm"]
+}

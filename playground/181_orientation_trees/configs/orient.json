@@ -1,0 +1,35 @@
+{
+  "idea": "181_orientation_trees",
+  "plan": ".ignore/implementation/plan_181_orientation_trees.md",
+  "step": 1,
+  "what": "step 1 of the plan: the CPU count-only ceiling check. Counted box and triangle tests; no GPU, nothing timed.",
+  "tool": "build-variants/x181/bin/nosp_x181_orient_trees.exe",
+  "meshes": {
+    "bunny": "external/3d/bunny.obj.txt",
+    "dragon_res4": "external/3d/dragon_res4.obj.txt"
+  },
+  "n_sweep": [6, 14, 26, 62],
+  "ceiling_n": 26,
+  "early_stop_pct": 5.0,
+  "build_views_per_region": 32,
+  "distances_radii": [1.5, 2.5, 4.0],
+  "seen_res": 768,
+  "held_out_views": 256,
+  "held_out_res": 384,
+  "fov_deg": 50.0,
+  "band_deg": 3.0,
+  "bins": 32,
+  "ref_slack": 0.5,
+  "seed_held": 9181,
+  "threads": 6,
+  "timeout_s": 1500,
+  "stall_s": 240,
+  "network": "none: no model is trained or run in this idea's first build (plan, methods M1 and M2)",
+  "notes": {
+    "region_layouts": "6 cube faces; 14 faces + corners; 26 faces + corners + edge midpoints; 62 icosahedron vertices + face centres + edge midpoints",
+    "margin": "build margin = band_deg + a quarter of the region spacing (the median angle to the nearest other region)",
+    "build_views": "32 directions per region (centre first, then farthest-point picks in the widened region), each at every distance, framed on the mesh",
+    "held_out": "random directions from seed_held (never used for building), distances cycled, fixed field of view",
+    "distances": "camera distance from the mesh centre in bounding-sphere radii (half the box diagonal)"
+  }
+}
