@@ -1,0 +1,238 @@
+#version 430
+// Idea 182: closest-hit traversal of our own BVH trees in one compute dispatch. One invocation per pixel.
+//
+// Built several times from this one source (the tool puts #define lines after the #version line):
+//   X182_LAYOUT 0 | 1 | 2   n32 (the CPU kernel's walk) | n64 (both child boxes in the node) | wide4 (4 children)
+//   X182_STACK n            entries of the fixed stack (the tool refuses a tree that needs more)
+//   X182_RAYS_BUFFER        rays come from a buffer (the winners' exact 64 x 64 grids); else from the camera uniforms
+//   X182_COUNT              the counting build: box and triangle tests per pixel into a second image (never timed)
+//   X182_DUMP_RAYS          the checking build: the ray direction of every pixel into a third image (never timed)
+// The timed build has none of the last two: it reads the node, prim and triangle buffers, writes one texel, and
+// has no atomic, no barrier and no read-back.
+//
+// Float rules. Every value that decides a hit is `precise`: no fused multiply-add, no re-association, so the same
+// rays give the CPU kernel's distances bit for bit (nosp/math/Geometry.hpp RaySlab and RayTriangle, transcribed
+// below in the same order of operations). Branches are written as on the CPU (never min/max) so a NaN from
+// 0 * inf takes the same side.
+
+layout(local_size_x = 8, local_size_y = 8) in;
+
+layout(std430, binding = 0) readonly buffer NodeBuf { vec4 nodes[]; };
+layout(std430, binding = 1) readonly buffer PrimBuf { uint prims[]; };
+layout(std430, binding = 2) readonly buffer TriBuf  { vec4 tris[]; };   // per triangle: v0, v1 - v0, v2 - v0
+#ifdef X182_RAYS_BUFFER
+layout(std430, binding = 3) readonly buffer RayBuf  { vec4 rays[]; };   // per pixel: origin, direction
+#endif
+
+layout(rg32ui, binding = 0) uniform writeonly uimage2D uHits;           // triangle id (0xFFFFFFFF: miss), distance bits
+#ifdef X182_COUNT
+layout(rg32ui, binding = 1) uniform writeonly uimage2D uCounts;         // box tests, triangle tests
+#endif
+#ifdef X182_DUMP_RAYS
+layout(rgba32f, binding = 2) uniform writeonly image2D uRayDirs;
+#endif
+
+uniform uint uRoot;        // the tree: its root node in the node buffer
+uniform ivec2 uSize;       // picture size
+uniform vec3 uEye;         // camera rays: origin
+uniform vec3 uFwd;         // unit view direction
+uniform vec3 uRight;       // right * tan(fovy / 2) * aspect
+uniform vec3 uUp;          // up * tan(fovy / 2)
+
+const float kTMax = 1e30;
+const float kDetEps = 1e-8;
+const uint kLeafBit = 0x80000000u;
+const uint kEmptyRef = 0xFFFFFFFFu;
+const uint kN32LeafBit = 0x20000000u;
+const uint kN32CountMask = 0x1FFFFFFFu;
+
+precise float gBestT;
+uint gBestPrim;
+#ifdef X182_COUNT
+uint gBoxTests;
+uint gTriTests;
+#endif
+
+// 1 / b rounded as the CPU rounds it. A GPU's reciprocal may be one float step off; one fused step on the exact
+// residual 1 - b * y puts it back (Markstein's correction). An infinite result (b == 0) is kept as it is.
+float Recip(float b) {
+    precise float y = 1.0 / b;
+    if (isinf(y) || isnan(y)) return y;
+    precise float r = fma(-b, y, 1.0);
+    precise float q = fma(r, y, y);
+    return q;
+}
+
+// RaySlab: the entry distance, or -1 on a miss (separated slabs, box behind the origin, or entry beyond tMax).
+float Slab(vec3 bmin, vec3 bmax, vec3 o, vec3 inv, float tMax) {
+#ifdef X182_COUNT
+    ++gBoxTests;
+#endif
+    precise vec3 t0 = (bmin - o) * inv;
+    precise vec3 t1 = (bmax - o) * inv;
+    precise float enter = (inv.x >= 0.0) ? t0.x : t1.x;
+    precise float exit  = (inv.x >= 0.0) ? t1.x : t0.x;
+    precise float ey = (inv.y >= 0.0) ? t0.y : t1.y;
+    precise float xy = (inv.y >= 0.0) ? t1.y : t0.y;
+    if (ey > enter) enter = ey;
+    if (xy < exit) exit = xy;
+    precise float ez = (inv.z >= 0.0) ? t0.z : t1.z;
+    precise float xz = (inv.z >= 0.0) ? t1.z : t0.z;
+    if (ez > enter) enter = ez;
+    if (xz < exit) exit = xz;
+    if (exit < 0.0 || enter > exit || enter > tMax) return -1.0;
+    return (enter < 0.0) ? 0.0 : enter;
+}
+
+// RayTriangle (double-sided Moller-Trumbore) and the kernel's closest-hit rule.
+void HitTriangle(uint prim, vec3 o, vec3 d) {
+#ifdef X182_COUNT
+    ++gTriTests;
+#endif
+    vec3 v0 = tris[3u * prim].xyz;
+    vec3 e1 = tris[3u * prim + 1u].xyz;
+    vec3 e2 = tris[3u * prim + 2u].xyz;
+    precise float px = d.y * e2.z - d.z * e2.y;
+    precise float py = d.z * e2.x - d.x * e2.z;
+    precise float pz = d.x * e2.y - d.y * e2.x;
+    precise float det = e1.x * px + e1.y * py + e1.z * pz;
+    if (det > -kDetEps && det < kDetEps) return;
+    precise float invDet = Recip(det);
+    precise float tx = o.x - v0.x;
+    precise float ty = o.y - v0.y;
+    precise float tz = o.z - v0.z;
+    precise float u = (tx * px + ty * py + tz * pz) * invDet;
+    if (u < 0.0 || u > 1.0) return;
+    precise float qx = ty * e1.z - tz * e1.y;
+    precise float qy = tz * e1.x - tx * e1.z;
+    precise float qz = tx * e1.y - ty * e1.x;
+    precise float v = (d.x * qx + d.y * qy + d.z * qz) * invDet;
+    if (v < 0.0 || u + v > 1.0) return;
+    precise float t = (e2.x * qx + e2.y * qy + e2.z * qz) * invDet;
+    if (t >= 0.0 && t <= kTMax && (gBestT < 0.0 || t < gBestT)) {
+        gBestT = t;
+        gBestPrim = prim;
+    }
+}
+
+#if X182_LAYOUT == 0
+// n32: the CPU kernel's walk. A node's box is tested when the node is popped; both children are pushed, the far
+// one first; the near child is the first when the ray's sign on the node's axis is not negative.
+void Trace(vec3 o, vec3 d, vec3 inv) {
+    uint stack[X182_STACK];
+    int sp = 0;
+    stack[sp++] = uRoot;
+    while (sp > 0) {
+        uint idx = stack[--sp];
+        vec4 a = nodes[2u * idx];
+        vec4 b = nodes[2u * idx + 1u];
+        if (Slab(a.xyz, b.xyz, o, inv, (gBestT >= 0.0) ? gBestT : kTMax) < 0.0) continue;
+        uint first = floatBitsToUint(a.w);
+        uint info = floatBitsToUint(b.w);
+        if ((info & kN32LeafBit) != 0u) {
+            uint count = info & kN32CountMask;
+            for (uint k = 0u; k < count; ++k) HitTriangle(prims[first + k], o, d);
+            continue;
+        }
+        uint axis = info >> 30;
+        float da = (axis == 0u) ? d.x : ((axis == 1u) ? d.y : d.z);
+        bool nearFirst = da >= 0.0;
+        stack[sp++] = nearFirst ? first + 1u : first;
+        stack[sp++] = nearFirst ? first : first + 1u;
+    }
+}
+#else
+// n64 and wide4: a node holds its children's boxes. The hit children are entered nearest first; the others wait on
+// the stack with their entry distance and are dropped when that distance is beyond the closest hit.
+#if X182_LAYOUT == 1
+#define X182_FAN 2u
+#define X182_WPN 4u
+#else
+#define X182_FAN 4u
+#define X182_WPN 8u
+#endif
+void Trace(vec3 o, vec3 d, vec3 inv) {
+    uint stackRef[X182_STACK];
+    float stackT[X182_STACK];
+    int sp = 0;
+    uint e = uRoot;
+    for (;;) {
+        if ((e & kLeafBit) != 0u) {
+            uint at = e & ~kLeafBit;
+            uint count = prims[at];
+            for (uint k = 0u; k < count; ++k) HitTriangle(prims[at + 1u + k], o, d);
+        } else {
+            uint hitRef[4];
+            float hitT[4];
+            int nh = 0;
+            float nodeMax = (gBestT >= 0.0) ? gBestT : kTMax;
+            for (uint c = 0u; c < X182_FAN; ++c) {
+                vec4 a = nodes[e * X182_WPN + 2u * c];
+                uint ref = floatBitsToUint(a.w);
+                if (ref == kEmptyRef) continue;
+                vec4 b = nodes[e * X182_WPN + 2u * c + 1u];
+                float t = Slab(a.xyz, b.xyz, o, inv, nodeMax);
+                if (t < 0.0) continue;
+                int k = nh++;
+                while (k > 0 && hitT[k - 1] > t) {
+                    hitT[k] = hitT[k - 1];
+                    hitRef[k] = hitRef[k - 1];
+                    --k;
+                }
+                hitT[k] = t;
+                hitRef[k] = ref;
+            }
+            for (int k = nh - 1; k >= 1; --k) {
+                stackRef[sp] = hitRef[k];
+                stackT[sp++] = hitT[k];
+            }
+            if (nh > 0) {
+                e = hitRef[0];
+                continue;
+            }
+        }
+        bool found = false;
+        while (sp > 0) {
+            --sp;
+            if (gBestT >= 0.0 && stackT[sp] > gBestT) continue;
+            e = stackRef[sp];
+            found = true;
+            break;
+        }
+        if (!found) break;
+    }
+}
+#endif
+
+void main() {
+    ivec2 px = ivec2(gl_GlobalInvocationID.xy);
+    if (px.x >= uSize.x || px.y >= uSize.y) return;
+#ifdef X182_RAYS_BUFFER
+    uint ri = 2u * (uint(px.y) * uint(uSize.x) + uint(px.x));
+    vec3 o = rays[ri].xyz;
+    precise vec3 d = rays[ri + 1u].xyz;
+#else
+    // The pixel centre through a pinhole at the eye; row 0 is the top row.
+    vec3 o = uEye;
+    precise float sx = (float(px.x) + 0.5) / float(uSize.x) * 2.0 - 1.0;
+    precise float sy = 1.0 - (float(px.y) + 0.5) / float(uSize.y) * 2.0;
+    precise vec3 raw = uFwd + sx * uRight + sy * uUp;
+    precise float len = sqrt(raw.x * raw.x + raw.y * raw.y + raw.z * raw.z);
+    precise vec3 d = raw / len;
+#endif
+    precise vec3 inv = vec3(Recip(d.x), Recip(d.y), Recip(d.z));
+    gBestT = -1.0;
+    gBestPrim = 0xFFFFFFFFu;
+#ifdef X182_COUNT
+    gBoxTests = 0u;
+    gTriTests = 0u;
+#endif
+    Trace(o, d, inv);
+    imageStore(uHits, px, uvec4(gBestPrim, floatBitsToUint(gBestT), 0u, 0u));
+#ifdef X182_COUNT
+    imageStore(uCounts, px, uvec4(gBoxTests, gTriTests, 0u, 0u));
+#endif
+#ifdef X182_DUMP_RAYS
+    imageStore(uRayDirs, px, vec4(d, 0.0));
+#endif
+}

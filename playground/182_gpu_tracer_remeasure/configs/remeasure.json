@@ -1,0 +1,94 @@
+{
+  "_comment": "Idea 182: fixed before any run (.ignore/implementation/plan_182_gpu_tracer_remeasure.md). Winners are read, never edited or re-run: their records give the views, the picks and the costs a rebuilt tree must reproduce. Pins (sha256 of the tool and of every recorded input) live in configs/pins.json, written by scripts/pins.py --write after the tool is built.",
+  "tool": "build-variants/x182/bin/nosp_x182_gpu_trace.exe",
+  "renderer_must_contain": "RTX 3080",
+  "sizes": { "timed": [1920, 1080], "small": [64, 64], "shot": [960, 540] },
+  "grid": 64,
+  "layouts": { "timed": ["n32"], "reported": ["n32", "n64", "wide4"] },
+  "timing": { "warmup": 5, "repeats": 20, "quick_repeats": 5, "order_seed": 20261125, "stream": 8 },
+  "aa": { "ratio_max": 0.0025, "half_width_max": 0.005 },
+  "bootstrap": { "resamples": 10000, "seed": 20261125 },
+  "parity_tolerance": 1e-6,
+  "views": { "cap": 216, "quick": 36, "check": 12, "layouts": 36, "quick_layouts": 6, "shots": 3 },
+  "pool_mb": 2048,
+  "limits_s": {
+    "_comment": "time limits of one command, about twice its estimate; time-mode commands of a full run use twice the quick run's projection instead when that is larger",
+    "self_check": 120, "gl_check": 240, "count": 900, "verify": 900, "time": 900, "shot": 600,
+    "stall": { "quick": 300, "full": 600 }
+  },
+  "estimate": { "limit_minutes": 180, "stop_factor": 1.5, "fixed_s": 600 },
+  "cooldown": { "heavy_s": 7200, "idle_s": 3000, "skip_below_c": 47, "poll_s": 60 },
+  "check_cases": {
+    "_comment": "the plan's picture checks: bunny and dragon_res4, three trees (default SAH, plain bvh-index, one joined tree), 12 views of idea 72's poses",
+    "bunny": { "mesh": null, "poses": "playground/_output/72_baseline_panel/full/02_measure/bunny/poses.csv" },
+    "dragon_res4": { "mesh": "external/3d/dragon_res4.obj.txt", "poses": "playground/_output/72_baseline_panel/full/02_measure/dragon_res4/poses.csv" }
+  },
+  "families": {
+    "root": {
+      "winners": ["75", "81"],
+      "what": "the picked root-split tree over the default SAH tree",
+      "arms": { "pick": "sah", "plain": "sah" },
+      "gated_arm": "pick",
+      "sweep": "winning_ideas/81_root_bvh_time_wider/configs/sweep.json",
+      "record": "playground/_output/81_root_bvh_time_wider/full",
+      "poses": {
+        "75": "playground/_output/72_baseline_panel/full/02_measure/{mesh}/poses.csv",
+        "78": "playground/_output/78_root_bvh_wider_meshes/full/03_measure/{mesh}/poses.csv"
+      },
+      "quick": {
+        "_comment": "the quick run's meshes are idea 80's (the plan: bunny and dragon_res4, winner 75's arms)",
+        "record": "playground/_output/80_root_bvh_retime/full",
+        "meshes": {
+          "bunny": { "mesh": null, "poses": "playground/_output/72_baseline_panel/full/02_measure/bunny/poses.csv" },
+          "dragon_res4": { "mesh": "external/3d/dragon_res4.obj.txt", "poses": "playground/_output/72_baseline_panel/full/02_measure/dragon_res4/poses.csv" }
+        }
+      }
+    },
+    "classifier": {
+      "winners": ["56", "62"],
+      "what": "the classifier's root plane (SAH below) over the default SAH tree",
+      "arms": { "classifier": "sah", "constant": "sah" },
+      "gated_arm": "classifier",
+      "mesh": null,
+      "provenance": "playground/_cache/datasets/bunny_v1080_r64_seed1337_shells0.4-0.6-1-2-4-8.nospds.provenance.json",
+      "arms_csv": "playground/_output/62_classifier_rejittered_rays/full/03_score/arms_seed1337.csv",
+      "scorer_csv": "playground/_output/62_classifier_rejittered_rays/full/03_score/scorer_seed1337.csv",
+      "jitters": [0, 1, 2, 3, 4]
+    },
+    "hybrid61": {
+      "winners": ["61"],
+      "what": "H1 (fixed root, node-wise below, SAH below that) over the heuristic and over H0",
+      "arms": { "h1": "heuristic", "h0": "heuristic", "heuristic": "sah" },
+      "extra_ratios": [["h1", "h0"], ["h1", "sah"]],
+      "gated_arm": "h1",
+      "mesh": null,
+      "provenance": "playground/_cache/datasets/bunny_v1024_r64_seed1337_fixed.nospds.provenance.json",
+      "score_dir": "playground/_output/61_hybrid_root_confirm/full/08_score_arms",
+      "seed": 1337,
+      "stems": { "h1": "seed{seed}_H1", "h0": "seed{seed}_H0", "heuristic": "heuristic" }
+    },
+    "hybrid47": {
+      "winners": ["47"],
+      "what": "H1 (fixed root, node-wise below, SAH below that) over the heuristic and over H0",
+      "arms": { "h1": "heuristic", "h0": "heuristic", "heuristic": "sah" },
+      "extra_ratios": [["h1", "h0"], ["h1", "sah"]],
+      "gated_arm": "h1",
+      "mesh": null,
+      "provenance": "playground/_cache/datasets/bunny_v240_r64_seed1337_fixed.nospds.provenance.json",
+      "score_dir": "playground/_output/47_hybrid_global_local_split/full/08_score_arms",
+      "seed": 1337,
+      "stems": { "h1": "seed{seed}_H1", "h0": "seed{seed}_H0", "heuristic": "heuristic" }
+    },
+    "structure": {
+      "winners": ["14"],
+      "what": "the cheapest of winner 14's binary-tree entrants per view (by its recorded count) over flatbvh-sah",
+      "arms": { "bvh_index": "sah", "tinybvh": "sah" },
+      "gated_arm": "pick14",
+      "mesh": null,
+      "poses": "playground/_output/14_per_view_structure_selection/full/01_poses/poses.csv",
+      "sidecar": "playground/_output/14_per_view_structure_selection/full/02_select/structures.nospstruct",
+      "schema_py": "tools/training/nosp_struct_schema.py"
+    }
+  },
+  "quick_families": ["root"]
+}

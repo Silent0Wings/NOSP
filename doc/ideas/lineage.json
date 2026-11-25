@@ -8,10 +8,10 @@
   "summary": "the catalog's one-line description + the first sentence of the abstract"
  },
  "counts": {
-  "ideas": 175,
+  "ideas": 177,
   "roots": 51,
-  "variant_edges": 153,
-  "builds_on_edges": 115
+  "variant_edges": 155,
+  "builds_on_edges": 117
  },
  "roots": [
   "01_axis_split_model1",
@@ -1664,7 +1664,8 @@
     "84_root_bvh_low_ray_twins",
     "85_root_bvh_scene_type",
     "90_root_split_wide_tree",
-    "176_ray_scene_shadow_count"
+    "176_ray_scene_shadow_count",
+    "181_orientation_trees"
    ]
   },
   {
@@ -1797,7 +1798,8 @@
     "root-bvh-practical"
    ],
    "children": [
-    "176_ray_scene_shadow_count"
+    "176_ray_scene_shadow_count",
+    "182_gpu_tracer_remeasure"
    ]
   },
   {
@@ -3963,6 +3965,50 @@
     "idea-180-run"
    ],
    "children": []
+  },
+  {
+   "id": "181_orientation_trees",
+   "number": 181,
+   "family": "gradient",
+   "summary": "One tree per camera-facing region of the same mesh: n regions of view directions, each tree holding only the triangles seen from its region, with direction-aware splits and real triangle cutting, picked by the nearest region. Winner 75 keeps many whole-mesh trees that differ only in the root plane and picks one per view.",
+   "parent": "75_root_split_bvh_index",
+   "parent_source": "abstract",
+   "parents": [
+    "75_root_split_bvh_index"
+   ],
+   "builds_on": [],
+   "status": "not run",
+   "plans": [
+    "plan_181_orientation_trees.md"
+   ],
+   "backlog": [
+    "idea-181-step1"
+   ],
+   "children": []
+  },
+  {
+   "id": "182_gpu_tracer_remeasure",
+   "number": 182,
+   "family": "gradient",
+   "summary": "Idea 81's timing of the root-split trees moved to the GPU: a compute-shader tracer for our own trees, checked against the CPU tracer, on which each ray-tracing tree winner's trees are timed again. Every ray-tracing tree winner (09, 14, 47, 56, 59, 61, 62, 75, 81) was measured on the CPU.",
+   "parent": "81_root_bvh_time_wider",
+   "parent_source": "one_line",
+   "parents": [
+    "81_root_bvh_time_wider"
+   ],
+   "builds_on": [
+    "80_root_bvh_retime",
+    "181_orientation_trees"
+   ],
+   "status": "not run",
+   "plans": [
+    "plan_182_gpu_tracer_remeasure.md"
+   ],
+   "backlog": [
+    "idea-182-build",
+    "idea-182-run"
+   ],
+   "children": []
   }
  ],
  "edges": [
@@ -5304,6 +5350,26 @@
   {
    "from": "158_onion_low_latency_gpu",
    "to": "180_two_layer_prefetch_onion",
+   "kind": "builds_on"
+  },
+  {
+   "from": "75_root_split_bvh_index",
+   "to": "181_orientation_trees",
+   "kind": "variant"
+  },
+  {
+   "from": "81_root_bvh_time_wider",
+   "to": "182_gpu_tracer_remeasure",
+   "kind": "variant"
+  },
+  {
+   "from": "80_root_bvh_retime",
+   "to": "182_gpu_tracer_remeasure",
+   "kind": "builds_on"
+  },
+  {
+   "from": "181_orientation_trees",
+   "to": "182_gpu_tracer_remeasure",
    "kind": "builds_on"
   }
  ],

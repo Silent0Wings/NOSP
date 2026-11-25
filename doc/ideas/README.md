@@ -4,7 +4,7 @@
 
 NOSP tests each research question as one end-to-end experiment under [`playground/`](../../playground/). Each idea declares a pass condition, called its gate, before it has results. Its flow then measures the result and records a verdict.
 
-This index covers all 175 ideas. Project overview: [root README](../../README.md). Binding rules: [`PLAYGROUND_RULES.md`](../../playground/PLAYGROUND_RULES.md).
+This index covers all 177 ideas. Project overview: [root README](../../README.md). Binding rules: [`PLAYGROUND_RULES.md`](../../playground/PLAYGROUND_RULES.md).
 
 ## Current status
 
@@ -13,8 +13,8 @@ This index covers all 175 ideas. Project overview: [root README](../../README.md
 | PASS | 54 |
 | FAIL | 83 |
 | INCOMPLETE | 19 |
-| NOT RUN | 16 |
-| NOT IMPLEMENTED | 3 |
+| NOT RUN | 17 |
+| NOT IMPLEMENTED | 4 |
 
 **0 of the 156 recorded full verdicts do not currently count**: their integrity check is BROKEN, usually because the code or a binary changed after the run. Each idea's document gives the reason. They record what was measured then, and need a re-run to count again.
 
@@ -139,6 +139,8 @@ Which whole partitioning structure is cheapest per view or per cell, after the c
 | 14 | [_selection_regret_vs_single](../../playground/142_selection_regret_vs_single/README.md) | Idea 46's regret-loss selector gated against the best single structure, with counted native inference, a table and a fallback. | **PASS** (6/6 units) | not checked | [folder](../../playground/142_selection_regret_vs_single/) | [plan](../../.ignore/implementation/plan_selection_regret_vs_single.md) |
 | 14 | [_structure_table_more_meshes](../../playground/143_structure_table_more_meshes/README.md) | Idea 65's structure bucket table on more meshes, with a table sized by density and a headroom-aware gate. | Not run | not checked | [folder](../../playground/143_structure_table_more_meshes/) | [plan](../../.ignore/implementation/plan_structure_table_more_meshes.md) |
 | 14 | [_structure_kmeans_density](../../playground/144_structure_kmeans_density/README.md) | Idea 71's k-means structure table with clusters sized by density and an abstain rule. | **FAIL** (1/3 units) | not checked | [folder](../../playground/144_structure_kmeans_density/) | [plan](../../.ignore/implementation/plan_structure_kmeans_density.md) |
+| 18 | [_orientation_trees](../../playground/181_orientation_trees/README.md) | One tree per camera-facing region of the same mesh: n regions of view directions, each tree holding only the triangles seen from its region, with direction-aware splits and real triangle cutting, picked by the nearest region. | Not implemented | not checked | [folder](../../playground/181_orientation_trees/) | [plan](../../.ignore/implementation/plan_181_orientation_trees.md) |
+| 18 | [_gpu_tracer_remeasure](../../playground/182_gpu_tracer_remeasure/README.md) | Idea 81's timing of the root-split trees moved to the GPU: a compute-shader tracer for our own trees, checked against the CPU tracer, on which each ray-tracing tree winner's trees are timed again. | Not run | not checked | [folder](../../playground/182_gpu_tracer_remeasure/) | [plan](../../.ignore/implementation/plan_182_gpu_tracer_remeasure.md) |
 
 ## kNN and the onion
 
