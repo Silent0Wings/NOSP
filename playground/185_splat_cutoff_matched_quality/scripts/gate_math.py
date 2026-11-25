@@ -77,6 +77,6 @@ def arm_row(name: str, psnr: Sequence[float], keys_arm: float, keys_b0: float, k
     }
 
 
-def decide(gated_rows: Sequence[Dict[str, object]]):
+def evaluate_gate(gated_rows: Sequence[Dict[str, object]]):
     """The only decision path: GateSpec.evaluate over the two network arms."""
     return GATE_SPEC.evaluate(list(gated_rows), expected=2)
