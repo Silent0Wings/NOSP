@@ -110,7 +110,7 @@ Why idea 126's predictor missed, confirmed by replaying its recorded paths (16,8
 | `scripts/run_flow.py`, `run_all.bat` | The flow: source, rule, tool, split, paths, tune, estimate, timing, profile, shots, score, summary. `--list` and `--describe-gate` work. NOT RUN. |
 | `configs/two_layer.json` | Settings and pins (`pin_config.py --check`: 135 pins, 0 problems). |
 | `configs/gate.yaml` | The gate, CONFIRMED by the owner 2026-11-24. |
-| `tests/` | 80 tests pass (about 30 s). |
+| `tests/` | 89 tests pass (about 30 s). |
 
 Checks done at build time (small, no timing):
 - The tool's self-check passes on the RTX 3080: every copied check, plus: layer 2 off gives the onion arm's counts; every
@@ -213,6 +213,11 @@ Other commands:
 - The tool is a standalone project built into `build-variants/x180`, as ideas 149, 163, 165 and 176 do. Nothing was
   added to the root `CMakeLists.txt`.
 - Two-layer arms use linear search, one layer and the per-view reset only (winner 165's tuned setting is linear).
+- 2026-11-25: the first quick run stopped in the rule-against-tool check (pf158, views 924 and 926). Cause: the Python
+  rule's float32 zone test summed its dot products with `np.dot`, not in the tool's order; on a frame that sits on a
+  zone edge (every 8th frame of winner 160's own path) that flips the answer. The tool was right. The rule now does the
+  tool's operations in the tool's order, and the tests pin those frames against `nosp_x180_rule_check`. The same flaw
+  was present, unseen, for the other arms. The quick run now ends INCOMPLETE by design with every count equal.
 - Float32 rounding at a zone edge can make the tool and the Python rule differ on a frame that sits exactly on the
   edge (idea 165 saw the same). The flow reports such views and fails only on a difference that the double-precision
   rule shares.

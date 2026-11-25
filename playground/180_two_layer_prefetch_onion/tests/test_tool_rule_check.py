@@ -21,8 +21,7 @@ pytestmark = pytest.mark.skipif(not os.path.isfile(EXE), reason="nosp_x180_rule_
 
 def make_views():
     """Eight views of 64 frames, of every path kind, rounded to float32 (what the tool holds). No frame sits on a zone
-    edge: there numpy's float32 arccos and the C runtime's may round differently (idea 165 saw the same), which is not
-    what this test is about."""
+    edge here; frames on a zone edge are pinned by test_zone_edge_frames_equal_the_tool below."""
     rng = np.random.default_rng(180)
     J = PA.jumpy()
     views = []
@@ -128,3 +127,90 @@ def test_rule_check_reads_float32_eyes_exactly(tmp_path):
     x = np.float32(5.53157139)
     assert float(np.float32(float(f"{float(x):.9g}"))) == float(x)
     assert math.isfinite(float(x))
+
+
+# ---- frames that sit on a zone edge (quick run 2026-11-25: pf158 differed on views 924 and 926) ---------------------
+# Winner 160's own path turns 0.125 degrees per frame, so every 8th frame is 1 degree from its anchor: on the edge of a
+# 2 degree zone. There one float32 step of the cosine decides. The rule's float32 test used np.dot, whose sum order is
+# not the tool's; it now does the tool's operations in the tool's order (two_layer_rule._dot32).
+EDGE_EYES = os.path.join(HERE, "data", "zone_edge_eyes.txt")   # the tool's own eyes file of that quick run, unchanged
+EDGE_CASES = [
+    dict(mode="pf158"),
+    dict(mode="arc"),
+    dict(mode="off"),
+    dict(mode="pf158", K=4, zone_deg=4.0),
+    dict(mode="arc", K=4, zone_deg=4.0),
+    dict(mode="off", K=4, zone_deg=4.0),
+    dict(mode="off", K=2),   # the two-list control without prefetch
+]
+
+
+@pytest.mark.parametrize("case", EDGE_CASES, ids=lambda c: "_".join(f"{k}{v}" for k, v in c.items()))
+def test_zone_edge_frames_equal_the_tool(case):
+    cfg = R.TwoLayerConfig(**case)
+    rig, unit, views = PA.read_eyes(EDGE_EYES)
+    assert [v for v, _ in views] == [924, 924, 925, 926]   # the first view twice: the flow's priming copy
+    passes = 5                                              # cold, then the 4 warm cycles of the flow
+    cmd = [EXE, "--eyes", EDGE_EYES, "--mode", cfg.mode, "--anchors", str(cfg.K), "--zone-deg", str(cfg.zone_deg),
+           "--passes", str(passes)]
+    out = subprocess.run(cmd, capture_output=True, text=True, timeout=60)
+    assert out.returncode == 0, out.stderr
+    rows = [ln.split(",") for ln in out.stdout.strip().splitlines()[1:]]
+    assert len(rows) == len(views) * passes * 64
+    rig32 = np.asarray(rig, np.float32).astype(np.float64)
+    at = 0
+    for v, eyes in views:
+        cache = R.TwoLayerCache(cfg, rig32, unit, "float32")
+        e32 = np.asarray(eyes, np.float32).astype(np.float64)
+        counter = 0
+        for p in range(passes):
+            for k, e in enumerate(e32):
+                r = cache.step(e, counter)
+                counter += 1
+                t = rows[at]
+                at += 1
+                where = f"view {v} pass {p} frame {k}"
+                assert (int(t[0]), int(t[1]), int(t[2])) == (v, p, k)
+                assert (int(t[3]), int(t[4]), int(t[6]), int(t[7]), int(t[8]), int(t[12])) == (
+                    r["runs"], r["slot"], int(r["spare_hit"]), int(r["retired_hit"]), r["prefetch_started"], r["comparisons"]), where
+
+
+def test_zone_edge_counts_of_the_quick_run():
+    """The tool's recorded counts of that run for pf158 (GPU tool, time mode, <out>_two.csv): view -> (cold, warm)
+    zone tests. Before the fix the rule gave 149 for 924 (both) and for 926 cold."""
+    import tool_replay as TR
+    rig, unit, views = PA.read_eyes(EDGE_EYES)
+    rows = {r["view"]: r for r in TR.replay(rig, unit, views, R.TwoLayerConfig(mode="pf158"), 4, "float32")}
+    assert {v: (r["cold_comparisons"], r["warm_comparisons"]) for v, r in rows.items()} == {
+        924: (151.0, 150.0), 925: (151.0, 150.0), 926: (145.0, 153.0)}
+    rows = {r["view"]: r for r in TR.replay(rig, unit, views, R.TwoLayerConfig(mode="arc"), 4, "float32")}
+    assert {v: (r["cold_comparisons"], r["warm_comparisons"]) for v, r in rows.items()} == {
+        924: (82.0, 84.0), 925: (82.0, 84.0), 926: (82.0, 84.0)}
+
+
+def test_layer_2_off_on_an_edge_frame_is_the_tool(tmp_path):
+    """The mixed paths of test_two_layer_rule with winner 165's setting (4 anchors, zone 4), layer 2 off: path 6 has a
+    frame on a zone edge (decision 29) where idea 165's Python rule differs from the tool. This rule must not."""
+    import test_two_layer_rule as T
+    rig32 = np.asarray(T.RIG, np.float32).astype(np.float64)
+    views = [(i, np.asarray(p, np.float32).astype(np.float64)) for i, p in enumerate(T.mixed_paths(11))]
+    lines = [f"# rig {rig32[0]:.9g} {rig32[1]:.9g} {rig32[2]:.9g} unit 1", "view,frame,x,y,z"]
+    for v, eyes in views:
+        lines += [f"{v},{k},{e[0]:.9g},{e[1]:.9g},{e[2]:.9g}" for k, e in enumerate(eyes)]
+    eyes_file = tmp_path / "eyes.csv"
+    write_eyes_lines = chr(10).join(lines) + chr(10)
+    eyes_file.write_text(write_eyes_lines, encoding="utf-8")
+    out = subprocess.run([EXE, "--eyes", str(eyes_file), "--mode", "off", "--anchors", "4", "--zone-deg", "4", "--passes", "2"],
+                         capture_output=True, text=True, timeout=60)
+    assert out.returncode == 0, out.stderr
+    rows = [ln.split(",") for ln in out.stdout.strip().splitlines()[1:]]
+    at = 0
+    for v, eyes in views:
+        cache = R.TwoLayerCache(R.TwoLayerConfig(K=4, zone_deg=4.0, mode="off"), rig32, 1.0, "float32")
+        for f in range(2 * len(eyes)):
+            r = cache.step(eyes[f % len(eyes)], f)
+            t = rows[at]
+            at += 1
+            assert (int(t[3]), int(t[4]), int(t[12])) == (r["runs"], r["slot"], r["comparisons"]), f"path {v} decision {f}"
+            if (v, f) == (6, 29):
+                assert (r["runs"], r["slot"], r["comparisons"]) == (0, 0, 1)   # idea 165's Python rule says (1, 1, 4)

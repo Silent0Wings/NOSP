@@ -91,14 +91,23 @@ class TwoLayerConfig:
         return TwoLayerConfig(**d)
 
 
+def _dot32(a, b):
+    """The tool's Dot (x149_math.hpp): a.x * b.x + a.y * b.y + a.z * b.z in float32, left to right. NOT np.dot: BLAS
+    sums in another order, which moves the cosine by one float32 step; at 1 degree that is 0.0004 degrees, enough to
+    flip a frame that sits on the zone edge (winner 160's own path puts a frame there every 8 frames)."""
+    return a[0] * b[0] + a[1] * b[1] + a[2] * b[2]
+
+
 def inside_ball32(eye, stored, rig, zone_deg: float, shells_per_octave: float) -> bool:
-    """The tool's InsideBall (idea 149's code, float): copied from idea 165's onion_rule.inside_ball, float32 branch."""
+    """The tool's InsideBall (idea 149's code, float), operation for operation and in the tool's order. Idea 165's
+    onion_rule.inside_ball (float32 branch) is the same test with np.dot; see _dot32 for why that is not used here."""
     f = np.float32
-    a = np.asarray(eye, f) - np.asarray(rig, f)
-    b = np.asarray(stored, f) - np.asarray(rig, f)
-    la = max(f(np.sqrt(np.dot(a, a))), f(1e-12))
-    lb = max(f(np.sqrt(np.dot(b, b))), f(1e-12))
-    cosang = min(max(f(np.dot(a, b) / (la * lb)), f(-1.0)), f(1.0))
+    e, s, r = np.asarray(eye, f), np.asarray(stored, f), np.asarray(rig, f)
+    a = (e[0] - r[0], e[1] - r[1], e[2] - r[2])
+    b = (s[0] - r[0], s[1] - r[1], s[2] - r[2])
+    la = max(np.sqrt(_dot32(a, a)), f(1e-12))
+    lb = max(np.sqrt(_dot32(b, b)), f(1e-12))
+    cosang = min(max(_dot32(a, b) / (la * lb), f(-1.0)), f(1.0))
     ang = f(np.arccos(cosang)) * f(180.0) / f(3.14159265358979)
     return bool(ang <= f(0.5) * f(zone_deg) and abs(np.log2(la / lb)) <= f(0.5) / f(shells_per_octave))
 
