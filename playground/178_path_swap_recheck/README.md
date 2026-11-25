@@ -4,7 +4,7 @@
 
 **Abstract:** Idea 26 answered "no" from one bunny run, with a swap price that was chosen, not measured; idea 53 inherited that FAIL. This re-check measures the real price: a new tool times the ray work per tree and path segment and the load of a tree (warm, cold, and the upload to the GPU), so one ms of load is priced at the cost units the machine traces in one ms. Idea 26's own tool then solves the exact oracle at no swap cost and at the measured cost, on dragon_res1 (871,414 triangles) and five paths, with the bunny as a control against idea 26's record. Stage 1 has no network: nothing is trained and nothing is inferred. A predictor (stage 2) is built only if the measured gain is large, and only after a second OK from the owner. Ideas 26 and 53 are not changed.
 
-**Current status:** **Not run**: the flow exists, and it has no full or quick verdict.
+**Current status:** No full run. Quick smoke run only: INCOMPLETE (wiring check, never a verdict).
 
 **Integrity check (2026-11-09):** not checked
 
