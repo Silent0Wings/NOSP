@@ -295,8 +295,11 @@ In plain terms: the gated tree costs less than SAH and than plain bvh-index on e
   \item No training. No estimate against real time is recorded.
 \end{itemize}
 
+On 2026-11-25 idea \idearef{182} timed this winner's trees again on a GPU tracer of our own (RTX 3080 laptop, 1920 x 1080). The recorded gain holds on the GPU: the picked root-split tree is 5.2 \% faster than the default SAH tree, range 0.9128 to 0.9585. The summary counts 25 meshes that hold and 1 that shrinks. The verdict of this idea stays as recorded.
+
 \subsection*{Sources}
 \begin{itemize}[nosep]
+  \src{playground/_output/182_gpu_tracer_remeasure/full/10_summary/gate_summary.md}{GPU ratios and ranges, family table (idea 182)}
   \src{.ignore/owner_decisions.md}{round 15 (2026-11-09): gate declared before any run; round 14 win bar}
   \src{doc/ideas/catalog.json}{entry 75: family, one-line text, abstract, gate note}
   \src{winning_ideas/75_root_split_bvh_index/GRADUATION.md}{verdict PASS 9 of 9, gate text, confirmations by ideas 80, 81, 83 and 84, the not-shown list (ideas 82, 85, 88)}

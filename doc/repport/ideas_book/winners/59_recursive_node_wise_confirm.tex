@@ -267,8 +267,11 @@ In plain terms: on the 256 held-out views the model's trees are cheaper than the
   \item No estimate against real time is recorded.
 \end{itemize}
 
+On 2026-11-25 idea \idearef{182} could not time this winner on the GPU tracer, for the same reason as idea \idearef{09}: its recorded cost is a ray count, not a traversal. The verdict stays as recorded.
+
 \subsection*{Sources}
 \begin{itemize}[nosep]
+  \src{playground/_output/182_gpu_tracer_remeasure/full/10_summary/gate_summary.md}{not-feasible rows for winners 09 and 59 (idea 182)}
   \src{.ignore/owner_decisions.md}{lines 412 and 414 (round 7 gate of idea 59, item 1); line 121 (latency budget is report only)}
   \src{doc/ideas/catalog.json}{entry 59: family, one-line text, abstract, gate note}
   \src{winning_ideas/59_recursive_node_wise_confirm/GRADUATION.md}{verdict PASS 3 of 3, confirms idea 09, gate text}

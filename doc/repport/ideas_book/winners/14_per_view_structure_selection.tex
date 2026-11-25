@@ -240,8 +240,11 @@ Per-view choice against the best overall & bunny, 6000 views & none & \notrecord
   \item No estimate against real time is recorded.
 \end{itemize}
 
+On 2026-11-25 idea \idearef{182} timed this winner's cheapest binary entrant on the GPU. Only the binary entrants were timed; the grid, R-tree, oriented-box and oracle entrants are not feasible there. The gain shrinks: the entrant is 2.5 \% faster than flatbvh-sah on the GPU (range 0.9678 to 0.9807), against 5.9 \% in the counted cost. It still holds, but the gain is under half the recorded one. The verdict stays as recorded.
+
 \subsection*{Sources}
 \begin{itemize}[nosep]
+  \src{playground/_output/182_gpu_tracer_remeasure/full/10_summary/gate_summary.md}{GPU ratio and range for winner 14 (idea 182)}
   \src{.ignore/owner_decisions.md}{no decision line for idea 14's numbers was read; the gate and the coverage rule are in the card}
   \src{doc/ideas/catalog.json}{entry 14: family, one-line text, abstract, gate note}
   \src{winning_ideas/14_per_view_structure_selection/GRADUATION.md}{verdict PASS 9/11, gate G1 and G2, in-sample caveat}

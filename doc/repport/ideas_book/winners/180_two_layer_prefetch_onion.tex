@@ -1,0 +1,163 @@
+\ideaheader{\detokenize{180_two_layer_prefetch_onion}}{Idea 180: Two-layer inference on the onion cache, timed}{\verdictWin}{Culling}{inference}{CPU+GPU}{speed}{Winner 160 keeps the visible parts for a small zone of camera positions. This idea starts the next network run early, for the zone the camera is about to enter.}
+
+\paragraph{Limits first.} It is faster than winner 160's setting on all three size tiers. But on fast camera motion the small tier (T100k) is slower than the plain whole-mesh draw: 18 \% slower at 2 degrees per frame, and 121 \% slower on a walk without momentum. Frame spikes remain. Winners 160 and 165 are not changed.
+
+\starsummary{Winner 160 keeps the visible parts for one camera position and reuses them while the camera stays in a small zone. The frame that leaves the zone pays for a network run, which makes a frame spike.}{Make the cache faster in whole frame time, with all prefetch work counted, against winner 160's setting on its own path and on a path of 0.5 degrees per frame.}{Layer 2 watches the camera's motion. When the camera nears the edge of its zone, it runs the network once, early, for a zone ahead, and keeps the result in a spare list. At most one such run per frame, and at most 3 network runs in a frame. I timed it on 9 meshes in three size tiers, with 3 seeds, worst seed per mesh, in Turbo.}{PASS 3 of 3 tiers. Against winner 160's setting on its own path it is 29.8 \%, 14.2 \% and 11.5 \% faster (T100k, T250k, T500k). Against the plain whole-mesh draw on that path it is 40.5 \%, 39.9 \% and 52.0 \% faster.}
+
+\begin{winnercard}
+  \cardrow{Objective}{Whole frame time, every cost inside (prefetch work included), against winner 160's setting (V2) and against the whole-mesh draw. Lower is better.}
+  \cardrow{Task}{Input: a mesh and a camera path (a cold pass, then a warm pass). Output: the parts to draw in each frame, and the picture.}
+  \cardrow{Success criterion}{For every tier: the median over the tier's meshes of the worst seed is below 1, and its 95 \% upper end is below 1, for (a) against V2 on winner 160's own path, (b) against the whole-mesh draw on that path and (c) against V2 on the 0.5 degrees per frame path. The A/A control must be within 0.25 \% of 1 (half-width at most 0.5 \%), else INCOMPLETE.}
+  \cardrow{Intended use}{Single static meshes of three size tiers, seen from a camera that moves slowly, on one RTX 3080 laptop, in Turbo.}
+  \cardrow{Out of scope}{Fast motion (2 degrees per frame) and walks without momentum (reported only); camera jumps; scenes of many objects; winners 160 and 165 themselves.}
+  \cardrow{Baseline}{Winner 160's setting (V2) and the whole-mesh draw, both timed in the same tool and the same run. Winner 165's tuned onion is reported, not gated.}
+  \cardrow{Comparison protocol}{9 meshes (3 per tier); 108 held-out views of idea \idearef{149}; 3 seeds; worst seed per mesh; 10 timed rounds; A/A control on seed 1337 only (owner setting); 95 \% bootstrap, 10000 resamples, seed 20261109.}
+  \cardrow{Trained where}{Nothing is trained here. The network is idea \idearef{149}'s, read as pinned files.}
+  \cardrow{Inferred where}{Layer 1 (on a miss) and layer 2 (prefetch) run the network on the GPU, in the same pass when a frame runs both. The zone test and the predictor run on the CPU, inside the timed host decision. The network's cost is inside the timed number.}
+  \cardrow{Train--run mismatch}{\notrecorded{}}
+  \cardrow{Ablation evidence}{Against the best single-layer version (v2\_opt, same lean network run): 22 \%, 10 \% and 9 \% faster on the own path (T100k, T250k, T500k). In the rule simulation, the second spare list alone (no prefetch) cuts 24.5 \% of network runs on the own path.}
+  \cardrow{Reproduce}{\texttt{playground\textbackslash 180\_two\_layer\_prefetch\_onion\textbackslash run\_all.bat} (full run; \texttt{--quick} is a wiring check only).}
+\end{winnercard}
+
+\subsection*{Mechanism}
+Winner 160 keeps a list of visible parts and reuses it inside a small zone. When the camera leaves the zone, that frame runs the network. This idea adds one early run. When the camera is about to leave its zone, layer 2 runs the network for a zone placed ahead of the edge, and keeps the result in a spare list. The frame that changes zone then finds its answer ready.
+\Cref{fig:w180-1} shows the run-time steps.
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=5mm and 8mm]
+  \node[nosp/data, text width=2.2cm] (cam) {camera pose};
+  \node[nosp/cpu, text width=2.9cm, right=of cam] (zone) {zone test: still inside the zone?};
+  \node[nosp/cpu, text width=2.9cm, below=of zone] (pred) {layer 2: predicts the next zone};
+  \node[nosp/gpu, text width=2.6cm, right=of pred] (pf) {prefetch run into a spare list};
+  \node[nosp/gpu, text width=2.6cm, right=of zone] (net) {layer 1 network run on a miss};
+  \node[nosp/gpu, text width=2.4cm, right=of net] (draw) {draw the parts in the list};
+  \node[nosp/data, text width=2.0cm, right=of draw] (out) {picture};
+  \draw[nosp/arrow] (cam) -- (zone);
+  \draw[nosp/arrow] (zone) -- node[above, font=\scriptsize] {miss} (net);
+  \draw[nosp/arrow] (net) -- (draw); \draw[nosp/arrow] (draw) -- (out);
+  \draw[nosp/arrow] (zone) -- (pred);
+  \draw[nosp/arrow] (pred) -- (pf);
+  \draw[nosp/arrow] (pf) -- node[below, font=\scriptsize] {spare list} (draw);
+\end{tikzpicture}
+\caption{180 at run time: layer 1 is winner 160's cache. Layer 2 adds at most one early network run per frame.}\label{fig:w180-1}
+\end{figure}
+
+\subsection*{How it works}
+Layer 2 predicts a zone, not an exact camera pose. Its zone is placed so that the frames it serves sit in its middle. When a miss happens while the camera moves in a known direction, the run computes the zone ahead of the camera, not the camera's own zone. Two spare lists are kept. A prefetch is skipped when the next zone is already stored. Layer 2 switches itself off when most of its recent prefetches go unused.
+
+\subsection*{Architecture}
+Layer 1 is winner 160's rule, unchanged in its logic. The network is idea \idearef{149}'s. The timed arm uses a lean network run, a vertex-stage pass, which is the same arithmetic as winner 160's pass but cheaper (the table in Results). The GPU network run costs are in the cost table below.
+
+\subsection*{Visual}
+\begin{figure}[H]\centering
+\begin{tikzpicture}[scale=.9]
+  \foreach \x in {0,1,2,3}{\draw[thick, nospCpu] (\x*2.2,0) rectangle ++(1.9,0.9);}
+  \node[font=\scriptsize] at (0.95,-0.3) {zone 1};
+  \node[font=\scriptsize] at (3.15,-0.3) {zone 2};
+  \node[font=\scriptsize] at (5.35,-0.3) {zone 3};
+  \node[font=\scriptsize] at (7.55,-0.3) {zone 4};
+  \fill[nospCpu] (1.5,0.45) circle (0.09);
+  \node[font=\scriptsize, above] at (1.5,0.6) {camera};
+  \draw[nosp/arrow, nospGpu] (1.5,1.5) -- (5.0,1.5);
+  \node[font=\scriptsize, nospGpu, above] at (3.2,1.55) {layer 2 runs the network for zone 3 early};
+\end{tikzpicture}
+\caption{Schematic: the camera moves through a row of zones. Layer 2 runs the network for the next zone while the camera is still in the current one.}\label{fig:w180-2}
+\end{figure}
+
+\subsection*{Model}
+No model is trained here. The settings were fixed before timing: lead 1, share 0.5, margin 0.1; the new zone is widened to hold one step, up to 4.0 degrees; 2 spare lists; the lean network run (gate summary).
+
+\subsection*{Test gate}
+\Cref{fig:w180-3} shows the test gate.
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=5mm and 6mm]
+  \node[nosp/data, text width=3.0cm] (arms) {arms: two160 (this idea), V2 (winner 160), whole-mesh draw; reported arms beside};
+  \node[nosp/gpu, text width=3.0cm, right=of arms] (runs) {3 tiers, 9 meshes, 108 views, 3 seeds, timed rounds};
+  \node[nosp/gate, text width=3.0cm, right=of runs] (crit) {each tier: three criteria below 1, upper ends below 1};
+  \node[nosp/pass, text width=1.8cm, above right=3mm and 6mm of crit] (pass) {PASS};
+  \node[nosp/fail, text width=1.8cm, below right=3mm and 6mm of crit] (fail) {FAIL};
+  \draw[nosp/arrow] (arms) -- (runs); \draw[nosp/arrow] (runs) -- (crit);
+  \draw[nosp/arrow] (crit) -- (pass); \draw[nosp/arrow] (crit) -- (fail);
+\end{tikzpicture}
+\caption{180 gate, option A. The A/A control (the live baseline twice) must be within 0.25 \% of 1.}\label{fig:w180-3}
+\end{figure}
+The gate, as recorded (option A, confirmed by the owner on 2026-11-24): for every size tier, the median over the tier's meshes of the worst seed is below 1, and the 95 \% upper end is below 1, for (a) two160 against V2 on winner 160's own path, (b) two160 against the whole-mesh draw on that path, and (c) two160 against V2 on the path of 0.5 degrees per frame. Holes and spikes are reported only.
+
+\subsection*{Results against the baselines}
+\Cref{tab:w180-1} gives the gate result per tier. Each cell shows how much faster two160 is, with the 95 \% upper end in brackets.
+\begin{table}[H]\centering\small
+\caption{180 gate result per tier (Turbo, worst seed, median over the tier's meshes). All three tiers pass, and the A/A control is within 0.07 \% of 1 on every tier and both paths.}\label{tab:w180-1}
+\begin{tabularx}{\linewidth}{@{}Xrrrr@{}}\toprule
+Tier & Own path, against V2 & Own path, against whole-mesh draw & 0.5 degrees per frame, against V2 & Result \\\midrule
+T100k & 29.8 \% (0.710) & 40.5 \% (0.612) & 52.3 \% (0.481) & PASS \\
+T250k & 14.2 \% (0.860) & 39.9 \% (0.611) & 27.9 \% (0.724) & PASS \\
+T500k & 11.5 \% (0.886) & 52.0 \% (0.493) & 25.3 \% (0.753) & PASS \\
+\bottomrule\end{tabularx}
+\end{table}
+Winner 160's own path is a walk of 4 degrees out and back. The 0.5 degrees per frame path is idea \idearef{163}'s constant turn. Both are in the gate.
+
+\Cref{tab:w180-2} shows the paths the gate does not read. They are reported only.
+\begin{table}[H]\centering\small
+\caption{180, reported only (not gated), against V2 and the whole-mesh draw. Negative cells mean slower. Each path is timed on the first mesh of each tier only, except the gate paths.}\label{tab:w180-2}
+\begin{tabularx}{\linewidth}{@{}Xrrrrrr@{}}\toprule
+Path & T100k vs V2 & T100k vs whole & T250k vs V2 & T250k vs whole & T500k vs V2 & T500k vs whole \\\midrule
+2 degrees per frame & 64.0 \% faster & 18 \% slower & 49.8 \% faster & 1.1 \% faster & 45.2 \% faster & 28.7 \% faster \\
+Walk without momentum & 35.1 \% faster & 121 \% slower & 25.9 \% faster & 51 \% slower & 22.6 \% faster & 14 \% slower \\
+\bottomrule\end{tabularx}
+\end{table}
+On fast motion the small tier loses to the whole-mesh draw. The large tiers keep their gain on the 2 degrees path.
+
+\Cref{tab:w180-3} gives the GPU cost of one network run, against one frame's draw. It shows that most of a run's cost is a fixed cost of the pass.
+\begin{table}[H]\centering\small
+\caption{180 cost breakdown (GPU microseconds per frame, pooled passes, one mesh per tier; reported, a measurement aid). A hit frame draws the stored list only.}\label{tab:w180-3}
+\begin{tabularx}{\linewidth}{@{}Xrrrr@{}}\toprule
+Mesh & Whole-mesh draw & Hit-frame draw & One run, winner 160's pass & One run, vertex-stage pass \\\midrule
+T100k\_1 & 11.6 & 6.7 & 30.7 & 20.8 \\
+T250k\_1 & 28.2 & 18.2 & 39.0 & 28.0 \\
+T500k\_1 & 58.4 & 29.9 & 52.8 & 41.9 \\
+\bottomrule\end{tabularx}
+\end{table}
+A second, third and fourth run in the same pass cost only a few microseconds each. That is why layer 2 is cheap in one pass. The host decision is about 0.30 microseconds per frame for the improved rule (README, cost section).
+
+\Cref{tab:w180-4} gives the frame spikes (per-frame timer pass; reported only, never the gated time).
+\begin{table}[H]\centering\small
+\caption{180 frame times, own path, microseconds, median over the views. Spikes are reported only. p99 is the frame that is slower than 99 \% of frames.}\label{tab:w180-4}
+\begin{tabularx}{\linewidth}{@{}Xrrrrr@{}}\toprule
+Tier & Whole p50 & Whole p99 & V2 p99 & two160 p50 & two160 p99 \\\midrule
+T100k & 10.2 & 11.3 & 41.0 & 6.1 & 28.7 \\
+T250k & 25.6 & 28.7 & 55.3 & 16.4 & 43.0 \\
+T500k & 57.3 & 63.0 & 87.6 & 30.2 & 71.2 \\
+\bottomrule\end{tabularx}
+\end{table}
+The spikes stay. The p99 of two160 is above the whole-mesh draw's p99 on every tier, but it is well below V2's.
+
+Wrongly hidden pixels: the graduation record gives 0.02 \% of covered pixels in the screenshots, the same as V2. The gate summary's timed stats pass gives 0.36 to 0.63 \% on the own path, for both two160 and V2. The two figures come from different sets of views: the screenshots are a sample, and the stats pass covers every timed view. The larger figure is the fuller one. Both are the same for the new rule and for V2, so the rule adds no wrongly hidden pixels of its own. They are reported and do not decide.
+
+Network runs: on the own path, two160 cuts the network runs per frame by about 75 \% against V2 (rule simulation, prefetch runs counted). Wasted prefetches: 0.0 \% on the own path, and 0.8 to 1.8 \% on the 0.5 degrees path.
+
+\subsection*{Limits and disclaimer}
+\begin{itemize}[nosep]
+  \item Small tier on fast motion: 18 \% slower than the whole-mesh draw at 2 degrees per frame, and 121 \% slower on a walk without momentum (\Cref{tab:w180-2}). On the walk, the mid and large tiers are 51 \% and 14 \% slower.
+  \item On a camera jump nothing can be gained: the jump cannot be predicted, and the run after it is winner 160's miss.
+  \item Frame spikes remain (\Cref{tab:w180-4}).
+  \item Wrongly hidden pixels: 0.02 \% in the screenshots (graduation record) against 0.36 to 0.63 \% in the timed stats pass (gate summary), both the same as V2. Reported, not judged.
+  \item The paths beside the gate, and the second arms, were timed on the first mesh of each tier only.
+  \item Nine meshes, one RTX 3080 laptop, Turbo power plan. The A/A control ran on the first seed only (owner setting).
+  \item The integrity check at graduation reported one review item: 108 views, below the 256 the check expects.
+  \item Not tested here: other scenes, other GPUs, fast-turn paths beyond the reported ones.
+\end{itemize}
+
+\subsection*{Cost}
+\begin{itemize}[nosep]
+  \item Full run: finished 2026-11-25, 122 minutes, in Turbo (graduation record). The run was projected at about 3.8 hours before the owner's settings (A/A on one seed, 10 timed rounds).
+  \item Training: none.
+  \item Quick run: a wiring check only; not a result.
+\end{itemize}
+
+\subsection*{Sources}
+\begin{itemize}[nosep]
+  \src{winning_ideas/180_two_layer_prefetch_onion/README.md}{abstract; layer 2 rule; rule simulation counts (winner 160's own path: 0.0976 to 0.0469 network runs per frame); the improvement of 2026-11-25; cost table of one run; the gate text}
+  \src{winning_ideas/180_two_layer_prefetch_onion/GRADUATION.md}{verdict PASS 3/3; 122 minutes in Turbo; per-tier percent faster; A/A within 0.07 \%; limits (small tier on fast motion; spikes; wrongly hidden pixels 0.02 \%); integrity review item}
+  \src{winning_ideas/_output/180_two_layer_prefetch_onion/full/verdict.json}{verdict PASS, 3 of 3 tiers}
+  \src{winning_ideas/_output/180_two_layer_prefetch_onion/full/13_summary/gate_summary.md}{gate table per tier; every path table (both gate paths and reported paths); where the time goes; spikes; layer 2 setting; A/A; wasted prefetches}
+  \src{.ignore/owner_decisions.md}{item 265 (idea 180 passed; Turbo; limits written into the record)}
+\end{itemize}

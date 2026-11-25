@@ -1,0 +1,150 @@
+\ideaheader{\detokenize{183_curved_occlusion_statues}}{Idea 183: Curved occlusion field on large statues, timed}{\verdictWin}{Culling}{inference}{GPU}{speed}{Idea \idearef{179}'s learned field skips hidden triangles of large statues. On five large meshes that hide much of themselves, it draws faster than the whole mesh.}
+
+\paragraph{Limits first.} This win holds only for large meshes that hide much of themselves. On meshes with little self-hiding it does not help: idea \idearef{179} skips 3.0 \% of the triangles of T500k\_1, which is below its break-even. Lucy and the Thai Statue were run as simplified copies of about 2.5 million triangles, not at full size. A plain stored mask, widened to about the field's wrong pixels, is faster than the field on all five meshes (\Cref{tab:w183-2,tab:w183-3}).
+
+\starsummary{Idea \idearef{179}'s field skips hidden triangles of a mesh that hides much of itself (dragon\_res1: 30.5 \% skipped). It rests on 12 meshes, and it was not known whether the same holds on other large meshes with complex, self-hiding features.}{Check, in real frame time, whether the field draws faster than the whole-mesh draw on four large statues and the dragon. Gate option A, chosen by the owner: at least 4 of 5 meshes.}{I trained idea \idearef{179}'s field on each mesh and timed it against the whole-mesh draw, in the same tool, with three seeds, 108 held-out views and an A/A control. The laptop was in Silent for the record. I also timed a stored mask and a widened stored mask beside the field.}{PASS 5 of 5. The field was 16.6 to 24.4 \% faster than the whole-mesh draw on each mesh. In Turbo (idea \idearef{190}, a re-time with the same settings) it was 13.6 to 21.8 \% faster.}
+
+\begin{winnercard}
+  \cardrow{Objective}{Frame time of idea \idearef{179}'s field, against the whole-mesh draw (one draw call, hardware back-face culling). Lower is better.}
+  \cardrow{Task}{Input: a camera view. Output: the picture of the mesh, with the triangles the field skips not drawn.}
+  \cardrow{Success criterion}{On at least 4 of 5 meshes: for the worst of 3 seeds, the median over the 108 held-out views of field / whole is below 1, and the 95 \% bootstrap upper end is below 1. The A/A control must be within 0.25 \% of 1, else INCOMPLETE.}
+  \cardrow{Intended use}{Single large meshes with complex, self-hiding features, seen from new directions, on one GPU (NVIDIA GeForce RTX 3080 Laptop GPU).}
+  \cardrow{Out of scope}{Meshes with little self-hiding; the full-size Lucy (not run); a scene of many objects.}
+  \cardrow{Baseline}{The whole-mesh draw, timed in the same tool, the same rounds and the same views, with every cost inside. The stored mask and the widened stored mask are timed and reported, not gated.}
+  \cardrow{Comparison protocol}{Five meshes; 2048 training views; 108 held-out views; seeds 1337, 2024 and 7; 5 warm-up and 20 timed rounds; statistic: median over the views, 95 \% bootstrap upper end. Hardware: AMD Ryzen 9 5900HS, NVIDIA GeForce RTX 3080 Laptop GPU, power plan Silent (verdict.json).}
+  \cardrow{Trained where}{The field is trained on the GPU (CUDA only), with idea \idearef{179}'s scripts. The training stage of the full run took 245 s (verdict.json).}
+  \cardrow{Inferred where}{The field's compute pass runs on the GPU inside the timed frame. Its cost is inside the timed number (profile stages, full run).}
+  \cardrow{Train--run mismatch}{\notrecorded{}}
+  \cardrow{Ablation evidence}{Stored mask and widened stored mask, timed beside the field (\Cref{tab:w183-2,tab:w183-3}). Both are faster than the field on all five meshes.}
+  \cardrow{Reproduce}{\texttt{playground\textbackslash 183\_curved\_occlusion\_statues\textbackslash run\_all.bat} (full run; the quick run is a wiring check only).}
+\end{winnercard}
+
+\subsection*{Mechanism}
+Idea \idearef{179} splits a mesh into units. For each view, a small learned field says which units are hidden, and the draw skips them. This idea tests that field on large statues. The whole-mesh draw is the baseline. Both run on the GPU, and the timed frame includes the field's own work.
+\Cref{fig:w183-1} shows the run-time steps.
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=5mm and 7mm]
+  \node[nosp/data, text width=2.2cm] (in) {camera view};
+  \node[nosp/model, text width=2.7cm, right=of in] (tab) {field file (1.9 MB) and its per-unit table};
+  \node[nosp/gpu, text width=2.7cm, right=of tab] (f) {field pass: which units to skip};
+  \node[nosp/gpu, text width=2.3cm, right=of f] (d) {draw the kept triangles};
+  \node[nosp/data, text width=2.2cm, right=of d] (out) {picture};
+  \draw[nosp/arrow] (in) -- (f); \draw[nosp/arrow] (tab) -- (f);
+  \draw[nosp/arrow] (f) -- (d); \draw[nosp/arrow] (d) -- (out);
+\end{tikzpicture}
+\caption{183 at run time: the field and the draw both run on the GPU, and the timed frame includes both.}\label{fig:w183-1}
+\end{figure}
+
+\subsection*{How it works}
+The field is trained for each mesh, from views of that mesh. At run time it reads the camera view and gives the units to skip. A stored mask, by contrast, keeps the units seen from the nearest stored view. The stored mask skips more triangles, but more of them are wrongly hidden. Widening the mask lowers its wrong pixels, and the widened mask is still faster than the field (\Cref{tab:w183-2,tab:w183-3}).
+
+\subsection*{Architecture}
+The field's compute pass and the draw both run on the GPU (profile stages, full run). The per-unit table grows with the mesh: from 5.5 MB for the armadillo to 39.7 MB for the Thai Statue at 2.5 million triangles (idea \idearef{183}'s step 1 table). The field file is 1.9 MB for every mesh.
+
+\subsection*{Visual}
+\Cref{fig:w183-2} shows one held-out view of the armadillo, drawn whole (left) and with the field (right). To the eye the two match at this view. Wrongly hidden pixels are reported, not judged.
+\begin{figure}[H]\centering
+\begin{minipage}[t]{.48\linewidth}\centering
+  \includegraphics[width=\linewidth]{winning_ideas/_output/183_curved_occlusion_statues/full/pictures/armadillo_seed1337_timed_whole_v0.png}\\
+  {\small whole-mesh draw}
+\end{minipage}\hfill
+\begin{minipage}[t]{.48\linewidth}\centering
+  \includegraphics[width=\linewidth]{winning_ideas/_output/183_curved_occlusion_statues/full/pictures/armadillo_seed1337_timed_field_v0.png}\\
+  {\small field (idea \idearef{183})}
+\end{minipage}
+\caption{Armadillo, one held-out view, seed 1337 (run picture). Left: whole-mesh draw. Right: the field.}\label{fig:w183-2}
+\end{figure}
+
+\subsection*{Model}
+The model is idea \idearef{179}'s field, a small learned model with a 1.9 MB file. Its architecture is \notrecorded{} in the files I read. It was trained on the GPU with 2048 training views and 1792 anchors (step 1 check, seed 1337). The full run trains the field again for each mesh (training stage, 245 s in verdict.json).
+
+\subsection*{Test gate}
+\Cref{fig:w183-3} shows the test gate.
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=5mm and 6mm]
+  \node[nosp/data, text width=3.0cm] (arms) {arms: the field, the whole-mesh draw (baseline), the stored mask and the widened mask (reported)};
+  \node[nosp/gpu, text width=3.0cm, right=of arms] (runs) {5 meshes, 108 held-out views, 3 seeds, timed rounds};
+  \node[nosp/gate, text width=3.0cm, right=of runs] (crit) {field / whole below 1 and CI upper below 1 on at least 4 of 5};
+  \node[nosp/pass, text width=1.8cm, above right=3mm and 6mm of crit] (pass) {PASS};
+  \node[nosp/fail, text width=1.8cm, below right=3mm and 6mm of crit] (fail) {FAIL};
+  \draw[nosp/arrow] (arms) -- (runs); \draw[nosp/arrow] (runs) -- (crit);
+  \draw[nosp/arrow] (crit) -- (pass); \draw[nosp/arrow] (crit) -- (fail);
+\end{tikzpicture}
+\caption{183 gate, option A. The A/A control (the whole-mesh draw twice) must be within 0.25 \% of 1.}\label{fig:w183-3}
+\end{figure}
+The gate, as recorded: field faster than the whole-mesh draw on at least 4 of the 5 large self-hiding meshes (option A, confirmed by the owner on 2026-11-25). A mesh passes when the worst of the 3 seeds has a median of field / whole below 1 and an upper end below 1. Holes (wrongly hidden parts) are reported only.
+
+\subsection*{Results against the baselines}
+\Cref{tab:w183-1} gives the result per mesh in both power modes. The record was taken in Silent. Idea \idearef{190} timed the same fields again in Turbo, with the same tool, meshes, views and seeds.
+\begin{table}[H]\centering\small
+\caption{183 per mesh, field against the whole-mesh draw. ``Faster by'' is 100 minus the median ratio of the worst seed. The upper end is the 95 \% bootstrap upper end of that ratio. All five meshes pass in both modes.}\label{tab:w183-1}
+\begin{tabularx}{\linewidth}{@{}Xrrrrr@{}}\toprule
+Mesh & Triangles & Silent: faster by & Silent: upper end & Turbo: faster by & Turbo: upper end \\\midrule
+Armadillo & 345,944 & 20.0 \% & 0.817 & 13.6 \% & 0.885 \\
+Happy Buddha & 1,087,474 & 24.4 \% & 0.777 & 21.8 \% & 0.804 \\
+Lucy (2.5 million copy) & 2,449,662 & 16.6 \% & 0.852 & 14.0 \% & 0.883 \\
+Thai Statue (2.5 million copy) & 2,479,962 & 19.3 \% & 0.822 & 16.8 \% & 0.849 \\
+Stanford dragon (dragon\_res1) & 871,414 & 20.1 \% & 0.819 & 17.8 \% & 0.846 \\
+\midrule
+A/A control (whole against whole) & & within 0.1 \% & & within 0.014 \% & \\
+\bottomrule\end{tabularx}
+\end{table}
+Sources of the table: the Silent column is from \texttt{winning\_ideas/\_output/183\_curved\_occlusion\_statues/full/gate\_summary.md} and the graduation record; the Turbo column is from the idea \idearef{190} graduation record and its gate summary.
+
+\Cref{tab:w183-2} sets the field beside the stored masks. The stored mask skips more triangles, but it hides more visible pixels. The widened mask skips about twice as much as the field, and its wrong pixels are of the same order.
+\begin{table}[H]\centering\small
+\caption{183, Silent, first seed: triangles not drawn (skipped) and wrongly hidden pixels, for the field and both stored masks. Wrong pixels are reported only.}\label{tab:w183-2}
+\begin{tabularx}{\linewidth}{@{}Xrrrrrrr@{}}\toprule
+Mesh & Field skipped & Field wrong px & Stored mask skipped & Stored mask wrong px & Widened $k$ & Widened skipped & Widened wrong px \\\midrule
+Armadillo & 31.3 \% & 0.090 \% & 55.8 \% & 0.595 \% & 2 & 52.4 \% & 0.330 \% \\
+Happy Buddha & 35.5 \% & 0.097 \% & 68.0 \% & 1.217 \% & 4 & 60.1 \% & 0.171 \% \\
+Lucy (2.5 million) & 26.5 \% & 0.091 \% & 74.4 \% & 5.110 \% & 12 & 56.9 \% & 0.065 \% \\
+Thai Statue (2.5 million) & 30.5 \% & 0.138 \% & 75.4 \% & 3.844 \% & 8 & 61.9 \% & 0.144 \% \\
+Dragon (dragon\_res1) & 31.1 \% & 0.087 \% & 65.7 \% & 0.966 \% & 3 & 59.8 \% & 0.237 \% \\
+\bottomrule\end{tabularx}
+\end{table}
+The widened stored mask draws a unit when any of the $k$ nearest stored views saw it. The value $k$ was chosen on the validation views, as the smallest whose wrong pixels are at or below the field's (step 1 rule). In the timed stats pass the widened mask's wrong pixels are 0.065 to 0.330 \%, against the field's 0.087 to 0.138 \%: higher on four of the five meshes. The timed comparison therefore uses a widened mask that is close to the field's error, not equal to it.
+
+\Cref{tab:w183-3} compares the frame time of the three arms, against the whole-mesh draw.
+\begin{table}[H]\centering\small
+\caption{183, Silent, worst seed: how much faster each arm draws than the whole-mesh draw. Computed as 100 minus the median ratio, as recorded. The widened mask beats the field on every mesh.}\label{tab:w183-3}
+\begin{tabularx}{\linewidth}{@{}Xrrr@{}}\toprule
+Mesh & Stored mask & Widened stored mask & Field (the learned model) \\\midrule
+Armadillo & 42.1 \% & 36.9 \% & 20.0 \% \\
+Happy Buddha & 54.3 \% & 46.6 \% & 24.4 \% \\
+Lucy (2.5 million) & 55.4 \% & 41.1 \% & 16.6 \% \\
+Thai Statue (2.5 million) & 57.5 \% & 43.9 \% & 19.3 \% \\
+Dragon (dragon\_res1) & 51.8 \% & 44.7 \% & 20.1 \% \\
+\bottomrule\end{tabularx}
+\end{table}
+The field's frame time is 31 to 45 \% longer than the widened mask's on these meshes. In Turbo, the widened mask is 38 to 47 \% faster than the whole-mesh draw (idea \idearef{190}). The field is not faster than the widened mask in either mode.
+
+\subsection*{Limits and disclaimer}
+\begin{itemize}[nosep]
+  \item It helps on large meshes that hide much of themselves. It does not help on meshes with little self-hiding: idea \idearef{179} skips 3.0 \% of T500k\_1, below break-even.
+  \item Lucy and the Thai Statue were run as simplified copies of about 2.5 million triangles, made by vertex clustering. The Thai Statue at its full 10 million triangles was measured in the step 1 check (skipped share 25.4 \%), but not timed. Lucy at full size (28 million triangles) was not run because of memory.
+  \item A plain stored mask, widened to about the field's wrong pixels, is faster than the field on all five meshes. The field is not better than a table of stored masks.
+  \item Wrongly hidden pixels are reported, not judged. The field's wrongly hidden pixels are 0.087 to 0.138 \% (first seed, Silent). Idea \idearef{190} reports 0.23 \% of covered pixels over 15 screenshots in Turbo.
+  \item Power mode matters. The record is in Silent. In Turbo the gain is smaller (13.6 to 21.8 \% against 16.6 to 24.4 \%), because the whole-mesh draw speeds up more than the field's fixed cost (idea \idearef{190}).
+  \item Idea \idearef{190} is a re-time of this winner, not a new method. The graduation record of idea \idearef{190} says that a reported arm (the widened stored mask) is faster than the gated field, which the workflow's own rule would not count as a clean pass. The owner graduated it on the owner's word.
+  \item Idea \idearef{179} is the parent. It is at rest on its own 12-mesh gate and is read here as it is; nothing in it was changed.
+\end{itemize}
+
+\subsection*{Cost}
+\begin{itemize}[nosep]
+  \item Full run, Silent: finished 2026-11-25. Stage times in verdict.json: timing 4,571 s; share and equal-quality check 1,195 s; training 245 s; check 103 s.
+  \item Written estimate of the full run: about 95 minutes, plus or minus a third (step 1 estimate, README).
+  \item Turbo re-time (idea \idearef{190}): 38 minutes.
+  \item Quick run: a wiring check only; not a result.
+\end{itemize}
+
+\subsection*{Sources}
+\begin{itemize}[nosep]
+  \src{winning_ideas/183_curved_occlusion_statues/README.md}{abstract; step 1 table (skipped shares, wrong pixels, stored masks, per-unit table sizes); the meshes and how Lucy and the Thai Statue were made; gate text; full-run estimate of about 95 minutes; idea 179 as parent}
+  \src{winning_ideas/183_curved_occlusion_statues/GRADUATION.md}{verdict PASS 5/5; limits (large self-hiding meshes only; simplified copies); widened mask faster than the field on all five; per-mesh percent faster in Silent; A/A within 0.1 \%; wrong pixels 0.09 to 0.14 \%}
+  \src{winning_ideas/_output/183_curved_occlusion_statues/full/verdict.json}{gate option A; worst-seed medians; hardware (Ryzen 9 5900HS, RTX 3080 Laptop GPU); power plan Silent; stage times}
+  \src{winning_ideas/_output/183_curved_occlusion_statues/full/gate_summary.md}{per-mesh ratios and upper ends; skipped shares and wrong pixels for field and masks; reported arms; profile stages}
+  \src{winning_ideas/190_curved_statues_turbo_confirm/GRADUATION.md}{Turbo per-mesh percent faster; A/A within 0.014 \%; widened mask 38 to 47 \% faster than the whole mesh in Turbo; 0.23 \% wrong pixels over 15 screenshots; not a clean pass by the workflow's rule}
+  \src{winning_ideas/_output/190_curved_statues_turbo_confirm/full/gate_summary.md}{Turbo worst-seed ratios and 95 \% upper ends; Silent figures beside them}
+  \src{.ignore/owner_decisions.md}{item 261 (183 graduated; gate option A; limits); item 266 and 267 (idea 190: scope and result)}
+\end{itemize}

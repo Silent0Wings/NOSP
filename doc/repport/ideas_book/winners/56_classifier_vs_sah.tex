@@ -265,8 +265,11 @@ In plain terms: the classifier beats SAH by a small margin, and the best fixed p
   \item No estimate against real time is recorded for the classifier in the runtime path.
 \end{itemize}
 
+On 2026-11-25 idea \idearef{182} timed this winner's classifier root plane on the GPU against the default SAH tree. The gain is gone: 0.1 \% faster on the GPU (range 0.9961 to 1.0017), against 0.6 \% in the counted cost. The range contains 1. The verdict stays as recorded.
+
 \subsection*{Sources}
 \begin{itemize}[nosep]
+  \src{playground/_output/182_gpu_tracer_remeasure/full/10_summary/gate_summary.md}{GPU ratio and range for winner 56 (idea 182)}
   \src{.ignore/owner_decisions.md}{lines 350 and 351 (gate of idea 58); line 370 (outcomes); line 396 (idea 58 FAIL 0 of 3); line 223 (known failure); line 225 (I keep 56; about 1.4 percent perfect-picker gain)}
   \src{doc/ideas/catalog.json}{entry 56: family, one-line text, abstract, gate note}
   \src{winning_ideas/56_classifier_vs_sah/GRADUATION.md}{verdict PASS 3 of 3, gate text, integrity REVIEW lines}

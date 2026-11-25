@@ -1,0 +1,64 @@
+\ideaheader{\detokenize{182_gpu_tracer_remeasure}}{Idea 182: GPU re-measure of the tree winners}{\verdictRest}{gradient}{measurement}{GPU}{speed (timed)}{The ray-tracing tree winners are timed again on a compute-shader tracer of our own. No winner is edited or judged.}
+
+\subsection*{Mechanism}
+Every ray-tracing tree winner (09, 14, 47, 56, 59, 61, 62, 75, 81) was measured on the CPU. Hardware ray tracing builds its own hidden tree, so our trees can only run on the GPU through our own traversal. I built that traversal as one compute dispatch per frame. Each winner's trees are rebuilt by the engine's builders and timed on the GPU at 1920 x 1080. The picture is checked against the CPU tracer first.
+\Cref{fig:o182-1} shows the run-time flow.
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=7mm and 8mm]
+  \node[nosp/data] (in) {winner's trees, rebuilt};
+  \node[nosp/gpu, right=of in] (pk) {pack, upload once};
+  \node[nosp/gpu, right=of pk] (t) {one dispatch per frame, timed};
+  \node[nosp/box, right=of t] (r) {GPU time ratio vs baseline};
+  \draw[nosp/arrow] (in) -- (pk); \draw[nosp/arrow] (pk) -- (t); \draw[nosp/arrow] (t) -- (r);
+\end{tikzpicture}
+\caption{Schematic: idea 182 at run time. The timed frame holds one dispatch, with no read-back or sync inside it.}\label{fig:o182-1}
+\end{figure}
+
+\subsection*{Visual}
+The repository has no picture for this idea. The schematic in Mechanism is the only figure.
+
+\subsection*{Model}
+No model is trained. The tracer is one fixed compute shader with three node layouts. The trees come from the engine's existing builders.
+
+\subsection*{Test gate}
+This is a measurement only. The owner confirmed on 2026-11-25 that no winner passes or fails here. A run is valid when the picture checks pass (0 rows differ from the CPU tracer), every timed tree reproduces its winner's recorded cost, and the A/A control is within 0.25 \% of 1 with a half-width of at most 0.5 \%. The word PASS means the measurement is valid. It never means a tree is faster.
+
+\subsection*{Results against the baselines}
+The run used an RTX 3080 laptop GPU. A ratio below 1 is faster than the baseline. The range is a 95 \% bootstrap range over whole directions.
+\begin{table}[H]\centering\small
+\caption{Idea 182: each winner's recorded gain against its GPU result at 1920 x 1080.}\label{tab:o182-1}
+\begin{tabularx}{\linewidth}{@{}p{3.8cm}p{3.2cm}p{2.2cm}p{2.6cm}X@{}}\toprule
+\textbf{Winner and comparison} & \textbf{Recorded (CPU)} & \textbf{GPU} & \textbf{Range} & \textbf{Result} \\\midrule
+75, picked root-split tree vs default SAH & 5.9 \% faster (counted cost) & 5.2 \% faster & 0.9128 to 0.9585 & holds (25 meshes hold, 1 shrinks) \\
+81, picked root-split tree vs default SAH & 4.7 \% faster (CPU time) & 5.2 \% faster & 0.9128 to 0.9585 & holds (26 meshes) \\
+14, cheapest binary entrant vs flatbvh-sah & 5.9 \% faster (counted cost) & 2.5 \% faster & 0.9678 to 0.9807 & shrinks \\
+56, classifier's root plane vs default SAH & 0.6 \% faster (counted cost) & 0.1 \% faster & 0.9961 to 1.0017 & gone \\
+62, classifier's root plane vs default SAH & 0.6 \% faster (re-jittered rays) & 0.1 \% faster & 0.9961 to 1.0017 & gone \\
+47, H1 vs heuristic & 1.6 \% faster (counted cost) & 0.3 \% faster & 0.9908 to 1.0029 & gone \\
+47, H1 vs H0 & 1.0 \% faster (counted cost) & 0.6 \% faster & 0.9866 to 1.0007 & gone \\
+61, H1 vs heuristic & 1.9 \% faster (counted cost) & 0.9 \% faster & 0.9873 to 0.9946 & shrinks \\
+61, H1 vs H0 & 1.0 \% faster (counted cost) & 0.4 \% faster & 0.9918 to 1.0002 & gone \\
+09 and 59 & \notrecorded & \notrecorded & \notrecorded & not feasible \\
+\bottomrule\end{tabularx}
+\end{table}
+Winners 75 and 81 are compared on their family table, where a mesh is counted as holding when its range's upper end is below 1. The winners' own verdicts stay as recorded.
+
+\subsection*{Limits and disclaimer}
+\textbf{Verdict word: AT REST.} No macro exists for a measurement that is neither a pass nor a fail, so I use the at-rest tag, as idea \idearef{77} does.
+\begin{itemize}[nosep]
+  \item Winners 09 and 59 are not feasible on this tracer. Their recorded cost is a ray count through boxes, not a traversal, so no traced tree reproduces it.
+  \item For winner 14 only the three binary entrants are timed. Its oracle entrant and its grid, R-tree and oriented-box entrants are not feasible here.
+  \item The picture checks found 0 rows that differ from the CPU tracer. The 4220 tie pixels (two triangles at the same distance) are listed, not counted as errors.
+  \item One GPU (RTX 3080 laptop) on AC power. Nothing else is measured.
+\end{itemize}
+
+\subsection*{Cost}
+Full run: about 32 minutes, from the stage times in the verdict file. Quick run: \notrecorded. Training: none.
+
+\subsection*{Sources}
+\begin{itemize}[nosep]
+  \src{doc/ideas/catalog.json}{entry 182: family, one-line text, abstract, gate note}
+  \src{playground/182_gpu_tracer_remeasure/README.md}{gate, the tracer, the per-winner table, the runs}
+  \src{playground/_output/182_gpu_tracer_remeasure/full/verdict.json}{verdict PASS 30 of 30, key ratios, stage times (13:07:54 to 13:40:13 UTC)}
+  \src{playground/_output/182_gpu_tracer_remeasure/full/10_summary/gate_summary.md}{verdict table, family table, picture checks (0 rows differ, 4220 tie pixels)}
+\end{itemize}

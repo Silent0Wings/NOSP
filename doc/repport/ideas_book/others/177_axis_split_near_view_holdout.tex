@@ -1,0 +1,65 @@
+\ideaheader{177\string_axis\string_split\string_near\string_view\string_holdout}{Idea 177: Axis-split Model 1 on views close to the trained ones}{\verdictFail}{hdc}{inference}{CPU+GPU}{none}{Idea 22's network, tested on views up to 6 degrees from a trained view. A plain table of the nearest trained view beats it.}
+
+\subsection*{Mechanism}
+Idea 22 lost on far views. Here I asked the nearer question: how far from a trained view does the model still work?
+For each mesh I made a dense set of view directions. The full run trained 822 directions and used 259 for validation, with six holes of 20 degrees left out.
+The split uses geometry only. Every other direction gets its angle to the nearest trained one.
+The model and the loss are idea 22's. Training runs on the GPU. Inference is timed on the CPU, one view per call.
+Costs are counted, as in idea 56, and no speed claim is made. Idea 22 is not changed.
+
+\subsection*{Test gate}
+The owner confirmed the gate on 2026-11-24, before the run. It applies to every seed (8 seeds). On the near views, meaning test directions closer than 6 degrees to a trained one, it needs three things:
+\begin{itemize}[nosep]
+  \item the quality measure eta at least 0.85;
+  \item the model cheaper than the best fixed plane, with the upper end of its 95 \% range below 1;
+  \item the model cheaper than SAH, with the upper end of its 95 \% range below 1.
+\end{itemize}
+
+\subsection*{Result}
+\verdictFail: 0 of 8 seeds pass. The near views are 1800 views over 300 directions, all in the 3 to 6 degree band. No test direction lies in the 0 to 3 degree band.
+
+Every seed fails the quality bar. Eta is 0.798 to 0.832, against the 0.85 bar.
+The model is 4.3 \% to 4.5 \% cheaper than SAH on every seed, which is a counted cost, not time.
+The nearest-view lookup is 5.2 \% cheaper than SAH, and it beats the network on every seed.
+
+\begin{table}[H]\centering\small
+\caption{\texttt{177\string_axis\string_split\string_near\string_view\string_holdout}: the network against the nearest-view lookup, near views, 8 seeds.}\label{tab:o177-1}
+\begin{tabularx}{\linewidth}{@{}lXXX@{}}
+\toprule
+Seed & Eta (bar 0.85) & Network cost against the lookup & Passes \\
+\midrule
+1337 & 0.808 & 0.9 \% more & no \\
+2024 & 0.798 & 1.0 \% more & no \\
+7 & 0.816 & 0.9 \% more & no \\
+11 & 0.832 & 0.8 \% more & no \\
+23 & 0.815 & 0.9 \% more & no \\
+42 & 0.817 & 0.9 \% more & no \\
+99 & 0.810 & 0.9 \% more & no \\
+314 & 0.831 & 0.8 \% more & no \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+The gate summary says the 95 \% ranges of the lookup and the network overlap on all 8 seeds, so a plain table of trained views is enough here. The lookup's own eta in the 3 to 6 degree band is 0.976, reported and not gated.
+
+\subsection*{Run mode}
+This run was recorded in the Silent power mode (owner decisions, item 264). Its gate is on quality and on counted cost, not on time, so the power mode does not change the result.
+
+\subsection*{Cost}
+Training on the GPU took about 2,481 seconds in total over the 8 seeds, which is about 41 minutes.
+Inference on the CPU has a median of 0.048 ms per view. It is reported and not gated.
+
+\subsection*{Limits and disclaimer}
+\begin{itemize}[nosep]
+  \item One mesh (high\_depth\_complexity) and one network design.
+  \item Only the 3 to 6 degree band has test views in the gated set. The bands beyond it are reported, not gated.
+  \item Idea 22 is unchanged. This result does not re-test its far views.
+\end{itemize}
+
+\subsection*{Sources}
+\begin{itemize}[nosep]
+  \src{playground/177_axis_split_near_view_holdout/README.md}{idea card, abstract, gate and cost note}
+  \src{playground/_output/177_axis_split_near_view_holdout/full/verdict.json}{verdict FAIL, 0 of 8 passed; eta and model against SAH per seed; training seconds; inference median}
+  \src{playground/_output/177_axis_split_near_view_holdout/full/08_summary/gate_summary.md}{per-seed table, near-view lookup against SAH, bands, the gate confirmed 2026-11-24}
+  \src{.ignore/owner_decisions.md}{item 264 (Silent mode on the run)}
+\end{itemize}
