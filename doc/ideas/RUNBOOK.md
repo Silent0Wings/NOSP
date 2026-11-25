@@ -217,6 +217,7 @@ Read each section's "Commands" as the exact sequence for that idea. The `--list`
 - [179_curved_occlusion_large_meshes](#179_curved_occlusion_large_meshes): Idea 27's curved occlusion field on large meshes: one weight set per anchor view fitted on the GPU, blended for the camera and scored in one GPU pass, timed as a whole frame against the whole-mesh draw.
 - [180_two_layer_prefetch_onion](#180_two_layer_prefetch_onion): Two-layer inference on a copy of the onion cache of winners 160 and 165: layer 1 answers now as the winners do, layer 2 runs the network ahead of time for the zone the camera is about to enter.
 - [183_curved_occlusion_statues](#183_curved_occlusion_statues): Idea 179's curved occlusion field tried on four large statues with complex, self-hiding features (Lucy, Happy Buddha, Armadillo, Thai Statue): does the dragon pattern hold?
+- [190_curved_statues_turbo_confirm](#190_curved_statues_turbo_confirm): Winner 183 timed again with the laptop in Turbo: the same tool, meshes, views, trained fields and commands; only the power mode changes.
 
 ## Ideas
 
@@ -9883,3 +9884,56 @@ tools\training\.venv\Scripts\python.exe -m pytest playground\183_curved_occlusio
 - other ideas named in its code (may be a comment): `179_curved_occlusion_large_meshes`
 
 **Outputs:** `playground\_output\183_curved_occlusion_statues\quick\` (smoke run) and `playground\_output\183_curved_occlusion_statues\full\` (the verdict); numbered stage folders: `01_prepare`, `02_source`, `03_tool`, `04_labels`, `05_headroom`, `06_train`, `07_check`, `08_share`, `09_equal`, `10_widen`, `11_timing`, `12_profile`, `13_screenshots`, `14_holes`, `15_gate`; each mode also has `verdict.json` and `state.json`
+
+## 190_curved_statues_turbo_confirm
+
+**Winner 183 timed again with the laptop in Turbo: the same tool, meshes, views, trained fields and commands; only the power mode changes.**
+
+- **Verdict:** not run (lineage.json, from the full run). Family: Occlusion and culling.
+- **Graduated:** no (not graduated)
+- **Folder:** `playground\190_curved_statues_turbo_confirm\`
+- **Last quick run:** not recorded
+- **Last full run:** not recorded
+- **Time (from run_all.bat's header):** not recorded
+
+**Commands, in order** (Windows, from the repo root):
+
+```bat
+rem setup, once per machine (from the repo root)
+rem the Python environment: tools\training\.venv (Python 3.9.13), pinned in tools\training\requirements.lock
+rem   py -3.9 -m venv tools\training\.venv
+rem   tools\training\.venv\Scripts\python.exe -m pip install -r tools\training\requirements.lock
+rem the Release build of the shared engine (build\bin, checked by playground\_shared\env.bat)
+cmake -B build -S . -DCMAKE_BUILD_TYPE=Release
+cmake --build build --config Release
+rem 1. the stages and their resume status (first runs the static integrity check)
+playground\190_curved_statues_turbo_confirm\run_all.bat --list
+rem 2. quick smoke run: wiring only, never a verdict
+playground\190_curved_statues_turbo_confirm\run_all.bat --quick
+rem 3. full run: the verdict (exit 0 PASS, 4 FAIL, 3 INCOMPLETE, 1 ERROR, 2 env missing)
+playground\190_curved_statues_turbo_confirm\run_all.bat
+rem timed idea: the measured wrapper (hardware preflight, CPU load record)
+playground\run_measured.bat playground\190_curved_statues_turbo_confirm --quick
+playground\run_measured.bat playground\190_curved_statues_turbo_confirm
+rem the gate as the flow declares it (JSON; no stage runs)
+tools\training\.venv\Scripts\python.exe playground\190_curved_statues_turbo_confirm\scripts\run_flow.py --describe-gate
+rem the tests of this idea
+tools\training\.venv\Scripts\python.exe -m pytest playground\190_curved_statues_turbo_confirm -q
+```
+
+**Stages, in flow order** (read from `scripts/run_flow.py`):
+
+1. `guard`: power plan reads Turbo (seconds)
+2. `inputs`: tool sha256 against 183's verdict; every input against the winner's manifest
+3. `timing`: the 15 timing commands of 183's full run, one at a time, Turbo (timed: use run_measured)
+4. `profile`: the 5 cost-breakdown commands (reported)
+5. `screenshots`: the 5 screenshot commands, 3 views per mesh
+6. `gate`: the gate, the A/A check, the summary beside 183's Silent numbers, the verdict
+
+**Gate, as declared:** ({?} = a value set in the code: `--describe-gate` prints it) idea 190: winner 183's gate option A in Turbo: field faster than the whole-mesh draw on at least {?} of {?} large self-hiding meshes
+
+**Inputs:**
+- configs: `playground\190_curved_statues_turbo_confirm\configs\commands_from_183.json`, `playground\190_curved_statues_turbo_confirm\configs\gate.yaml`, `playground\190_curved_statues_turbo_confirm\configs\retime.json`
+- other ideas named in its code (may be a comment): `179_curved_occlusion_large_meshes`, `183_curved_occlusion_statues`
+
+**Outputs:** `playground\_output\190_curved_statues_turbo_confirm\quick\` (smoke run) and `playground\_output\190_curved_statues_turbo_confirm\full\` (the verdict); numbered stage folders: `01_guard`, `02_inputs`, `03_timing`, `04_profile`, `05_screenshots`, `06_gate`; each mode also has `verdict.json` and `state.json`

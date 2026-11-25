@@ -8,9 +8,9 @@
   "summary": "the catalog's one-line description + the first sentence of the abstract"
  },
  "counts": {
-  "ideas": 178,
+  "ideas": 179,
   "roots": 51,
-  "variant_edges": 156,
+  "variant_edges": 157,
   "builds_on_edges": 117
  },
  "roots": [
@@ -4031,6 +4031,30 @@
     "idea-183-step1",
     "idea-183-step2"
    ],
+   "children": [
+    "190_curved_statues_turbo_confirm"
+   ]
+  },
+  {
+   "id": "190_curved_statues_turbo_confirm",
+   "number": 190,
+   "family": "culling",
+   "summary": "Winner 183 timed again with the laptop in Turbo: the same tool, meshes, views, trained fields and commands; only the power mode changes. Winner 183's full run was recorded with the laptop in Silent mode.",
+   "parent": "183_curved_occlusion_statues",
+   "parent_source": "one_line",
+   "parents": [
+    "183_curved_occlusion_statues"
+   ],
+   "builds_on": [],
+   "status": "not run",
+   "plans": [
+    "plan_190_curved_statues_turbo_confirm.md"
+   ],
+   "backlog": [
+    "idea-190-plan",
+    "idea-190-build",
+    "idea-190-run"
+   ],
    "children": []
   }
  ],
@@ -5398,6 +5422,11 @@
   {
    "from": "179_curved_occlusion_large_meshes",
    "to": "183_curved_occlusion_statues",
+   "kind": "variant"
+  },
+  {
+   "from": "183_curved_occlusion_statues",
+   "to": "190_curved_statues_turbo_confirm",
    "kind": "variant"
   }
  ],

@@ -189,6 +189,7 @@ package "culling" {
   rectangle "179 curved occlusion large meshes\n<size:9>not run</size>" as n179 #FFFFFF
   rectangle "180 two layer prefetch onion\n<size:9>PASS</size>" as n180 #2E7D32
   rectangle "183 curved occlusion statues\n<size:9>PASS</size>" as n183 #2E7D32
+  rectangle "190 curved statues turbo confirm\n<size:9>not run</size>" as n190 #FFFFFF
 }
 package "knn" {
   rectangle "28 knn warm start split search\n<size:9>FAIL</size>" as n28 #C62828
@@ -474,4 +475,5 @@ n81 --> n182
 n80 ..> n182
 n181 ..> n182
 n179 --> n183
+n183 --> n190
 @enduml
