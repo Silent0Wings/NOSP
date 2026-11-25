@@ -6,8 +6,39 @@
 Result: **STEP 1 COUNT DONE 2026-11-25 (valid; GPU training; 9 meshes x 3 fresh texture seeds x 2 paths). Coarse path (113's walk): the retrained network misses fewer needed bytes than previous-frame feedback, room 9.2 % (T100k), 11.3 % (T250k), 13.3 % (T500k) of the needed bytes, every interval above 5 %. BUT it uploads far more: its charged upload bytes are 4.8 to 5.3 times feedback's (worst mesh 6.3 to 10.8 times) against the gate's cap of 1.5; 95 to 97 % of its charged bytes are prefetch, so the network keeps swapping mips in and out. Fine path (1.7 degrees per view, reported): the network is WORSE than feedback, room -19 %, -21 %, -31 %; at small steps the previous frame is already a very good guess. Part that decides: prefetch churn, not inference. Decision cost per view (Turbo): network on the CPU 33 to 48 microseconds, on the GPU at one view per call 300 microseconds (6 to 9 times slower, transfer dominated), on the GPU batched 4 to 17 microseconds per view. Upload time is not measured (the tool is not built). By the owner's rule the coarse count reads 'room', yet the 1.5 cap is already broken more than three times over in bytes: brought to the owner before any tool is built. Not a win, not graduated.**
 
 Plan: [`plan_192_mip_residency_timed_retry.md`](../../.ignore/implementation/plan_192_mip_residency_timed_retry.md).
-Status: code written, nothing run. Owner's choice (gate A): the count runs first, and the timing tool is built only if the
-count shows room of 2 % or more on the coarse path in every tier.
+Status: step 1 count run (see Result above). Step 2 (timed) code is written; nothing is built or run yet.
+
+## Step 2: the timed retry (code written, not built, not run)
+
+The gate, in one sentence: on the coarse path, the learned residency decision plus its stall uploads must take less time than
+previous-frame feedback's in every tier, with the ratio and its 95 % CI upper end both below 1 (owner's gate A, 2026-11-25,
+without an upload cap).
+
+What is inside the timed number:
+- `decide_ns`: the decision in native code on the CPU. For the learned arm: the 16 features from the two previous poses, the
+  MLP forward from a flat float32 file, and the greedy plan step. For feedback: its own score, then the same plan step.
+- `stall_ns`: the uploads of mips the view needs and the plan did not make resident.
+- Ratio per mesh: 3 model seeds x 3 fresh texture seeds; the worst of the 9 is the mesh's value; the tier is the median of
+  its 3 meshes; the CI is a 95 % bootstrap over the 36 direction ids (10000 resamples, seed 20261109).
+- A/A first: the feedback arm timed against its twin must sit within 0.25 % of 1, with a half-width of at most 0.5 %.
+
+Reported only (not gated): upload totals (stall plus prefetch) against feedback's, and the whole fine path. Both were additions
+of the plan, not the owner's rules. The distance rule is not timed.
+
+Files and stages:
+- `cpp/` holds the tool (`nosp_x192_mip_residency_timed`, built to `build-variants/x192`). It is copied from idea 113's tool;
+  113's files are not edited.
+- Stages after the count: `tool`, `export`, `schedule`, `timing_coarse`, `timing_fine`, `score`, `summary`.
+- `python scripts/run_flow.py --quick` runs one mesh, one texture seed and 36 views, and writes the measured upload rate to
+  `playground/_output/192_mip_residency_timed_retry/quick_rate.json`. The full run needs that file. The quick summary ends
+  INCOMPLETE on purpose. `--count-only` runs step 1 alone, as before.
+- The schedule stage runs the tool with `--plans-only` and checks every plan against the flow's before any timing.
+- The gated number is the median, per view, of each round's decide + stall sum. Upload totals and the fine path are
+  reported; a fine-path failure is a note, not a verdict change.
+- The power plan must read Turbo before each timed stage and again after it; mains and the RTX 3080 are checked too.
+- Plan parity: the tool's plan must equal the flow's expected plan on every view, or the run is INCOMPLETE.
+
+Step 1's recorded result stays as written above.
 
 ## What step 1 does
 

@@ -1,9 +1,9 @@
 @echo off
 rem Exit codes (PLAYGROUND_RULES.md): 0 PASS, 4 FAIL, 3 INCOMPLETE/NOT_IMPLEMENTED, 1 ERROR, 2 environment missing.
-rem Idea 192, step 1 - untimed pre-check count for the timed retry of loser 113 (plan_192 stages 1, 3, 4, 5).
-rem The C++ tool, the schedule stage and every timing stage are NOT built here.
-rem   run_all.bat --quick          one mesh, one texture seed, 3 training steps: wiring only; ends INCOMPLETE (exit 3)
-rem   run_all.bat                  the full count (GPU required; no CUDA ends BLOCKED, exit 3)
+rem Idea 192 - timed retry of loser 113 (plan_192). Step 1 is the untimed count (--count-only); step 2 is the timed run.
+rem   run_all.bat --quick          one mesh, one texture seed, 36 views, coarse only: wiring and the upload rate; ends INCOMPLETE (exit 3)
+rem   run_all.bat                  the full timed run (needs the quick run first; GPU and RTX 3080 required)
+rem   run_all.bat --count-only     step 1 alone: the untimed count and its validity verdict (GPU required)
 rem   run_all.bat --describe-gate  declarations only, nothing runs
 setlocal
 

@@ -23,7 +23,8 @@ Plan: .ignore/implementation/plan_192_mip_residency_timed_retry.md, sections 2, 
 from __future__ import annotations
 
 import math
-from typing import Dict, List, Sequence, Tuple
+from pathlib import Path
+from typing import Any, Dict, List, Mapping, Optional, Sequence, Tuple
 
 import numpy as np
 
@@ -201,3 +202,156 @@ def tier_room(records: Sequence[Dict[str, object]], counts: np.ndarray, level: f
     lo, hi = np.nanpercentile(joint, [100.0 * alpha, 100.0 * (1.0 - alpha)])
     return {"median": float(np.median(point)), "ci_lower": float(lo), "ci_upper": float(hi),
             "per_mesh": point, "resamples": int(counts.shape[0])}
+
+
+# -- step 2: weights, uploads, parity, the timed ratio (no random draws; the draws come from split_direction_draws) ---------
+
+WEIGHT_HEAD_BYTES = 12  # three little-endian int32: inputs, hidden, outputs; then float32 arrays
+
+
+def write_weights(path: Path, state: Mapping[str, Any]) -> Dict[str, int]:
+    """One model in the flat layout the C++ tool reads: W0 (hidden x inputs), b0, W1 (outputs x hidden), b1, float32,
+    row-major, little-endian, after the three int32 sizes. Sizes are checked against the arrays."""
+    w0 = np.asarray(state["0.weight"], np.float32)
+    b0 = np.asarray(state["0.bias"], np.float32)
+    w1 = np.asarray(state["2.weight"], np.float32)
+    b1 = np.asarray(state["2.bias"], np.float32)
+    hid, inp = w0.shape
+    out = int(w1.shape[0])
+    if w1.shape[1] != hid or b0.shape != (hid,) or b1.shape != (out,):
+        raise ValueError("the model's layers do not fit one hidden layer")
+    with open(path, "wb") as f:
+        f.write(np.array([inp, hid, out], "<i4").tobytes())
+        for arr in (w0, b0, w1, b1):
+            f.write(np.ascontiguousarray(arr, dtype="<f4").tobytes())
+    return {"inputs": int(inp), "hidden": int(hid), "outputs": out}
+
+
+def read_weights(path: Path) -> Dict[str, np.ndarray]:
+    """The inverse of write_weights: float32 values in float64 arrays keyed like the torch state dict."""
+    raw = Path(path).read_bytes()
+    inp, hid, out = (int(v) for v in np.frombuffer(raw[:WEIGHT_HEAD_BYTES], "<i4"))
+    body = np.frombuffer(raw[WEIGHT_HEAD_BYTES:], "<f4").astype(np.float64)
+    n0 = hid * inp
+    if body.size != n0 + hid + out * hid + out:
+        raise ValueError(f"{Path(path).name}: the size does not match its header")
+    return {"0.weight": body[:n0].reshape(hid, inp), "0.bias": body[n0:n0 + hid],
+            "2.weight": body[n0 + hid:n0 + hid + out * hid].reshape(out, hid), "2.bias": body[-out:]}
+
+
+def hidden_forward(weights: Mapping[str, np.ndarray], feats: np.ndarray, dtype: Any = np.float32) -> np.ndarray:
+    """Sigmoid outputs (views, outputs) of the one-hidden-layer model in the tool's summation order: for each hidden unit the
+    bias, then the inputs in index order; for each output the bias, then the hidden units in order. Elementwise over the
+    views (no BLAS), in float32 by default, the tool's arithmetic. A float64 call is the reference for rounding sensitivity."""
+    dt = np.dtype(dtype)
+    x = np.asarray(feats, dt)
+    w0 = np.asarray(weights["0.weight"], dt)
+    b0 = np.asarray(weights["0.bias"], dt)
+    w1 = np.asarray(weights["2.weight"], dt)
+    b1 = np.asarray(weights["2.bias"], dt)
+    inp, hid = w0.shape[1], w0.shape[0]
+    s = np.broadcast_to(b0, (x.shape[0], hid)).astype(dt)
+    for i in range(inp):
+        s = s + x[:, i:i + 1] * w0[:, i][None, :]
+    h = np.maximum(s, dt.type(0))
+    z = np.broadcast_to(b1, (x.shape[0], w1.shape[0])).astype(dt)
+    for j in range(hid):
+        z = z + h[:, j:j + 1] * w1[:, j][None, :]
+    one = dt.type(1)
+    return one / (one + np.exp(-z))
+
+
+def upload_masks(plans: np.ndarray, need: np.ndarray, first: int) -> Tuple[np.ndarray, np.ndarray]:
+    """Per scored view (from `first` on): the stall mask (needed and not planned) and the prefetch mask (planned and not
+    present after the previous view). The same two parts as charged_parts, as masks."""
+    p = np.asarray(plans, bool)
+    n = np.asarray(need, bool)
+    stall = n[first:] & ~p[first:]
+    prefetch = p[first:] & ~(p[first - 1:-1] | n[first - 1:-1])
+    return stall, prefetch
+
+
+def upload_rows(plans: np.ndarray, need: np.ndarray, first: int, view_ids: Sequence[int],
+                sides: Sequence[int]) -> List[Tuple[int, int, int, int, str]]:
+    """The uploads CSV rows of one arm: (view, tex, mip, side, kind), stall first then prefetch within each view."""
+    stall, prefetch = upload_masks(plans, need, first)
+    rows: List[Tuple[int, int, int, int, str]] = []
+    for i, view in enumerate(view_ids):
+        for kind, mask in (("stall", stall[i]), ("prefetch", prefetch[i])):
+            for t, m in zip(*np.nonzero(mask)):
+                rows.append((int(view), int(t), int(m), int(sides[int(m)]), kind))
+    return rows
+
+
+def write_upload_csv(path: Path, rows: Sequence[Tuple[int, int, int, int, str]]) -> None:
+    with open(path, "w", encoding="utf-8", newline="") as f:
+        f.write("view,tex,mip,side,kind\n")
+        for r in rows:
+            f.write(f"{r[0]},{r[1]},{r[2]},{r[3]},{r[4]}\n")
+
+
+def plan_from_rows(rows: Sequence[Sequence[Any]], view_ids: Sequence[int], textures: int, mips: int) -> np.ndarray:
+    """(views, textures * mips) bool from one arm's plan rows (view, tex, mip); views in view_ids order."""
+    index = {int(v): i for i, v in enumerate(view_ids)}
+    out = np.zeros((len(view_ids), int(textures) * int(mips)), bool)
+    for row in rows:
+        out[index[int(row[0])], int(row[1]) * int(mips) + int(row[2])] = True
+    return out
+
+
+def dir_sums(values: Sequence[float], dirs: Sequence[int], n_ids: int) -> np.ndarray:
+    """Per direction id, the sum of the values of the views that carry that id."""
+    return np.bincount(np.asarray(dirs, np.int64), weights=np.asarray(values, np.float64),
+                       minlength=int(n_ids)).astype(np.float64)
+
+
+def pooled_ratio(num_dir: np.ndarray, den_dir: np.ndarray) -> float:
+    """Pooled time ratio: total of the numerator over total of the denominator (NaN when the denominator is zero)."""
+    den = float(np.sum(den_dir))
+    return float(np.sum(num_dir)) / den if den > 0.0 else float("nan")
+
+
+def ratio_draws(num_dir: np.ndarray, den_dir: np.ndarray, counts: np.ndarray) -> np.ndarray:
+    """The pooled ratio of each bootstrap draw (counts: resamples x direction ids)."""
+    num = counts @ np.asarray(num_dir, np.float64)
+    den = counts @ np.asarray(den_dir, np.float64)
+    with np.errstate(divide="ignore", invalid="ignore"):
+        return np.where(den > 0.0, num / den, np.nan)
+
+
+def ci_bounds(draws: np.ndarray, level: float = 0.95) -> Tuple[float, float]:
+    alpha = (1.0 - float(level)) / 2.0
+    lo, hi = np.nanpercentile(np.asarray(draws, np.float64), [100.0 * alpha, 100.0 * (1.0 - alpha)])
+    return float(lo), float(hi)
+
+
+def worst_draws(draw_list: Sequence[np.ndarray]) -> np.ndarray:
+    """Per draw, the worst (largest) ratio of several arms: the worst-of-arms rule of the gate."""
+    return np.nanmax(np.vstack([np.asarray(d, np.float64) for d in draw_list]), axis=0)
+
+
+def median_draws(draw_list: Sequence[np.ndarray]) -> np.ndarray:
+    """Per draw, the median over meshes (the tier statistic)."""
+    return np.nanmedian(np.vstack([np.asarray(d, np.float64) for d in draw_list]), axis=0)
+
+
+def aa_pass(median_ratio: float, half_width: float, ratio_limit: float = 0.0025, half_limit: float = 0.005) -> bool:
+    """The A/A control: the ratio within 0.25 % of 1 and the CI half-width at most 0.5 %."""
+    return bool(math.isfinite(median_ratio) and abs(median_ratio - 1.0) <= ratio_limit
+                and math.isfinite(half_width) and half_width <= half_limit)
+
+
+def timing_estimate_ns(replay_bytes: float, decide_ns: float, rounds: int, inner: int, rate_bytes_per_ns: float,
+                      decisions: int, decide_inner: int) -> float:
+    """Estimated timed nanoseconds of one run, for one arm: each view replays its upload bytes `inner` times per round at the
+    measured per-replay rate, and decides `decide_inner` times per round at the decision time of this combination (decide_ns,
+    already per decision)."""
+    if rate_bytes_per_ns <= 0.0:
+        return float("inf")
+    return float(rounds) * (float(replay_bytes) * float(inner) / float(rate_bytes_per_ns)
+                            + float(decisions) * float(decide_inner) * float(decide_ns))
+
+
+def part_shares(parts_us: Mapping[str, float]) -> Dict[str, float]:
+    """Each part of a per-view time as a share of the sum of the parts (0.0 for all when the sum is 0)."""
+    return shares(dict(parts_us))
