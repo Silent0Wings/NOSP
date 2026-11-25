@@ -1,0 +1,37 @@
+{
+  "schema": "x189-cells-v1",
+  "idea": 189,
+  "stage": 0,
+  "tool_binary": "build-variants/x189/bin/nosp_x189_cells.exe",
+  "scenes_json": "playground/37_per_instance_view_bucket/configs/scenes.json",
+  "bucket_template": "playground/_output/37_per_instance_view_bucket/full/01_bucket/{mesh}/bucket.json",
+  "bucket_report_template": "playground/_output/37_per_instance_view_bucket/full/01_bucket/{mesh}/build_report.json",
+  "meshes": ["bunny", "high_depth_complexity", "curved_torus"],
+  "quick_meshes": ["bunny"],
+  "seeds": {
+    "build_37": 0,
+    "build": 1,
+    "select": 2,
+    "score": [3, 4, 5, 6, 7, 8, 9, 10]
+  },
+  "grids_measure1": [32, 48],
+  "grid_measure2": 32,
+  "offsets_deg": [2, 5, 10, 20],
+  "azimuths": 6,
+  "parity_stride": 8,
+  "stop_rule": {
+    "measure2_min_pct": 5.0,
+    "half_gain_min_deg": 5.0,
+    "meshes_needed": 2,
+    "rule": "a mesh counts when its own measure-2 gain (pooled) is at least 5 % AND its own half-gain angle is at least 5 degrees; continue when at least 2 of 3 meshes count; the median half-gain angle is reported too",
+    "sampled_max_deg": 20
+  },
+  "stage_limits": {
+    "tool_compile": {"estimate_s": 300, "timeout_s": 300, "note": "cpp/build_tool.bat; run by the main session, not by this flow"},
+    "source": {"estimate_s": 5, "timeout_s": 120},
+    "selfcheck": {"estimate_s": 10, "timeout_s": 120},
+    "stage0": {"estimate_s": 120, "timeout_s": 900},
+    "score": {"estimate_s": 5, "timeout_s": 120},
+    "summary": {"estimate_s": 5, "timeout_s": 120}
+  }
+}
