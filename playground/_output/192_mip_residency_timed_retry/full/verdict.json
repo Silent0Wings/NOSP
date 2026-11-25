@@ -1,0 +1,157 @@
+{
+  "idea": "192_mip_residency_timed_retry",
+  "verdict": "PASS",
+  "exit_code": 0,
+  "gate": "idea 192, step 1: validity of the untimed pre-check count for the timed retry of loser 113 (plan_192 sections 3 to 5, stages 1, 3, 4 and 5): for every mesh of idea 113's stored output (9 meshes), the need masks recomputed from the stored poses and patches equal the stored ones; the 1 % byte budget binds on every fresh texture seed (20280100, 20280200, 20280300) and on both camera paths (113's stored walk and each of its steps split into 8); and the learned arm is not degenerate for any of its 3 model seeds. PASS means only that the count is VALID. The room of the learned arm against the previous-frame feedback, the charged upload ratio against the cap of 1.5, the decision cost and the build rule are reported in the detail and the key metrics, never in the verdict.",
+  "passed": 9,
+  "total": 9,
+  "key_metrics": {
+    "room_pct_median_coarse_T100k": 9.166032953105196,
+    "room_pct_ci_lower_coarse_T100k": 5.27078802459906,
+    "room_pct_ci_upper_coarse_T100k": 11.64624152865913,
+    "charge_ratio_max_coarse_T100k": 9.078962053571429,
+    "room_pct_median_coarse_T250k": 11.291166518737864,
+    "room_pct_ci_lower_coarse_T250k": 7.929907093153209,
+    "room_pct_ci_upper_coarse_T250k": 13.99821837025808,
+    "charge_ratio_max_coarse_T250k": 10.756228037148594,
+    "room_pct_median_coarse_T500k": 13.293697790831715,
+    "room_pct_ci_lower_coarse_T500k": 10.378841524709015,
+    "room_pct_ci_upper_coarse_T500k": 15.052469170408516,
+    "charge_ratio_max_coarse_T500k": 6.3348652399713465,
+    "room_pct_median_fine_T100k": -18.948703110064958,
+    "room_pct_ci_lower_fine_T100k": -28.630230942541335,
+    "room_pct_ci_upper_fine_T100k": -9.689497378500125,
+    "charge_ratio_max_fine_T100k": 10.872488839285714,
+    "room_pct_median_fine_T250k": -20.723620952352775,
+    "room_pct_ci_lower_fine_T250k": -25.245815989197478,
+    "room_pct_ci_upper_fine_T250k": -15.972237052920136,
+    "charge_ratio_max_fine_T250k": 10.946745149381869,
+    "room_pct_median_fine_T500k": -30.696252128348615,
+    "room_pct_ci_lower_fine_T500k": -32.53541239667416,
+    "room_pct_ci_upper_fine_T500k": -28.711714095380284,
+    "charge_ratio_max_fine_T500k": 13.044924988045905
+  },
+  "mode": "full",
+  "dataset": null,
+  "report": "playground/_output/192_mip_residency_timed_retry/full/05_summary/gate_summary.md",
+  "detail": "every mesh must satisfy labels_equal_113 == 1 and budget_binding == 1 and learned_not_degenerate == 1: 9/9 pass; COUNT ONLY, step 1 of plan 192. PASS means the count is VALID, never that 113 or any method wins. The build decision (room on the coarse path in every tier: build the tool; under 2 %: 192 rests; mixed: to the owner) is written in the detail. The fine path is reported only. Not built here: the C++ tool, the schedule and the timing stages. Count outcome: room on the coarse path in every tier: build the tool (the owner decides the next step)",
+  "finished_utc": "2026-11-25T22:25:46+00:00",
+  "provenance": {
+    "flow_sha256": "3a7fead55d55680e047047758cf135bc8b2877865d596cac39b4831d6ef0faa8",
+    "shared_sha256": "5cb29641ffbb8f7a33ec83e519149985ab54d2237680b70132604755e4b9b108",
+    "imported_sha256": {},
+    "shared_scoped_sha256": "e2e2c6c4d83ea42b175d524a5de9fe5af2ce5eafd012f114c9e115cb8b347474",
+    "shared_modules": [
+      "flow_common.py",
+      "gate_spec.py",
+      "gpu_train.py",
+      "import_scan.py",
+      "pipeline.py",
+      "power_guard.py",
+      "predict_onnx.py",
+      "stages.py",
+      "thermal.py"
+    ],
+    "git_commit": "ecad71dc1c66ac34a6650a58d01132a807610c2a",
+    "git_dirty": true,
+    "hardware": {
+      "machine_id": "amd-5900hs-laptop",
+      "cpu": "AMD Ryzen 9 5900HS with Radeon Graphics",
+      "cores": 8,
+      "threads": 16,
+      "ram_gb": 31.4,
+      "os": "Microsoft Windows 11 Pro 10.0.26200",
+      "gpus": [
+        {
+          "name": "Meta Virtual Monitor",
+          "driver": "11.1.45.729"
+        },
+        {
+          "name": "NVIDIA GeForce RTX 3080 Laptop GPU",
+          "driver": "32.0.16.1088"
+        },
+        {
+          "name": "AMD Radeon(TM) Graphics",
+          "driver": "31.0.21924.61"
+        }
+      ],
+      "power_plan": "Turbo",
+      "battery_status": 2
+    },
+    "binaries": [],
+    "stages": [
+      {
+        "name": "source",
+        "status": "ran",
+        "code_sha256": "dee1be1e3db2895ed9de59526e08fbd442858b21ab2c88d50c02fc2a8b3f3f30",
+        "resume_sha256": "fd80950d47f7bc4dff6eb929ed54f99519c808ccddd7a7ab8de53b89945affe0",
+        "finished_utc": "2026-11-25T22:19:38+00:00"
+      },
+      {
+        "name": "labels",
+        "status": "ran",
+        "code_sha256": "dee1be1e3db2895ed9de59526e08fbd442858b21ab2c88d50c02fc2a8b3f3f30",
+        "resume_sha256": "fd80950d47f7bc4dff6eb929ed54f99519c808ccddd7a7ab8de53b89945affe0",
+        "finished_utc": "2026-11-25T22:19:43+00:00"
+      },
+      {
+        "name": "train",
+        "status": "ran",
+        "code_sha256": "dee1be1e3db2895ed9de59526e08fbd442858b21ab2c88d50c02fc2a8b3f3f30",
+        "resume_sha256": "fd80950d47f7bc4dff6eb929ed54f99519c808ccddd7a7ab8de53b89945affe0",
+        "finished_utc": "2026-11-25T22:23:49+00:00"
+      },
+      {
+        "name": "count",
+        "status": "ran",
+        "code_sha256": "dee1be1e3db2895ed9de59526e08fbd442858b21ab2c88d50c02fc2a8b3f3f30",
+        "resume_sha256": "fd80950d47f7bc4dff6eb929ed54f99519c808ccddd7a7ab8de53b89945affe0",
+        "finished_utc": "2026-11-25T22:25:39+00:00"
+      },
+      {
+        "name": "summary",
+        "status": "ran",
+        "code_sha256": "dee1be1e3db2895ed9de59526e08fbd442858b21ab2c88d50c02fc2a8b3f3f30",
+        "resume_sha256": "fd80950d47f7bc4dff6eb929ed54f99519c808ccddd7a7ab8de53b89945affe0",
+        "finished_utc": "2026-11-25T22:25:39+00:00"
+      }
+    ],
+    "gate_spec": {
+      "quantifier": "every",
+      "unit": "mesh",
+      "criteria": [
+        {
+          "metric": "labels_equal_113",
+          "op": "==",
+          "threshold": 1
+        },
+        {
+          "metric": "budget_binding",
+          "op": "==",
+          "threshold": 1
+        },
+        {
+          "metric": "learned_not_degenerate",
+          "op": "==",
+          "threshold": 1
+        }
+      ],
+      "quantifier_phrase": "for every mesh",
+      "at_least": null,
+      "required_units": [],
+      "min_units": 9,
+      "baseline": "none: a validity count",
+      "baseline_nested": false,
+      "model_scored": false,
+      "min_views_full": 256,
+      "min_seeds_full": 3,
+      "notes": "one row per mesh: the labels reproduce 113's stored need masks, the 1 % budget binds on every texture seed and path, and the learned arm is not degenerate for any model seed, texture seed and path; the room and the charge ratio are reported, never gated",
+      "describe": "every mesh: labels_equal_113 == 1 and budget_binding == 1 and learned_not_degenerate == 1"
+    },
+    "units": {
+      "views": null,
+      "seeds": null
+    },
+    "predictions": []
+  }
+}

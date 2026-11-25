@@ -1,0 +1,86 @@
+{
+  "_comment": "Idea 193 settings (plan_193_splat_cutoff_tradeoff_curve.md, plus the owner's breakdown addition 2026-11-25). A measurement on idea 185's full output (its test views, read twice already); nothing is trained. The pins are empty strings: the main session fills them with sha256 values after checking the files. An empty pin ends the run INCOMPLETE (not set up); a changed pinned file ends it ERROR. Times are seconds; estimates are the plan's, timeouts are hard limits.",
+  "source_dirs": {
+    "full": "playground/_output/185_splat_cutoff_matched_quality/full",
+    "quick": "playground/_output/185_splat_cutoff_matched_quality/quick"
+  },
+  "source_files": {
+    "arrays": "02_features_split/arrays.npz",
+    "split": "02_features_split/split.json",
+    "calibrate": "05_calibrate_export/calibrate.json",
+    "raw_graph": "05_calibrate_export/calib_raw_graph.onnx",
+    "deployed_csv": "05_calibrate_export/pred_model.csv",
+    "deployed_onnx": "05_calibrate_export/splat_cutoff_185.onnx",
+    "base_const_csv": "03_baselines/pred_base_const.csv",
+    "base_table_csv": "03_baselines/pred_base_table.csv",
+    "record_eval": "07_eval/model/eval.csv"
+  },
+  "source_modules": {
+    "calibrate": "playground/185_splat_cutoff_matched_quality/scripts/calibrate.py",
+    "baselines": "playground/185_splat_cutoff_matched_quality/scripts/baselines.py",
+    "features": "playground/185_splat_cutoff_matched_quality/scripts/features.py"
+  },
+  "dataset": {
+    "full": "playground/_output/33_gaussian_splat_view_culling/full/01_dataset/splat_dataset.csv",
+    "quick": "playground/_output/33_gaussian_splat_view_culling/quick/01_dataset/splat_dataset.csv"
+  },
+  "pins": {
+    "full": {
+      "arrays": "",
+      "split": "",
+      "calibrate": "",
+      "raw_graph": "",
+      "deployed_csv": "",
+      "deployed_onnx": "",
+      "checkpoint": "",
+      "base_const_csv": "",
+      "base_table_csv": "",
+      "record_eval": "",
+      "module_calibrate": "",
+      "module_baselines": "",
+      "module_features": "",
+      "dataset": ""
+    },
+    "quick": {
+      "arrays": "",
+      "split": "",
+      "calibrate": "",
+      "raw_graph": "",
+      "deployed_csv": "",
+      "deployed_onnx": "",
+      "checkpoint": "",
+      "base_const_csv": "",
+      "base_table_csv": "",
+      "record_eval": "",
+      "module_calibrate": "",
+      "module_baselines": "",
+      "module_features": "",
+      "dataset": ""
+    }
+  },
+  "test_views": 309,
+  "splats": 50000,
+  "res": 256,
+  "calibration_level": 0.995,
+  "hidden": [64, 64],
+  "checkpoint_by_mode": {"full": "04_train/fit_t0.99_s3.pt", "quick": "04_train/fit_t0.60_s2.pt"},
+  "warmup": 50,
+  "timing_passes": 5,
+  "margins": [0.0, 0.01, 0.02, 0.03, 0.05, 0.07, 0.10],
+  "arms": ["network_scalar", "network_grid", "pose_table", "constant"],
+  "quick_margins": [0.0, 0.05],
+  "quick_arms": ["network_scalar", "pose_table"],
+  "quality_levels": [
+    {"name": "q40_99", "psnr_db": 40.0, "share": 0.99},
+    {"name": "q35_95", "psnr_db": 35.0, "share": 0.95},
+    {"name": "q30_90", "psnr_db": 30.0, "share": 0.90}
+  ],
+  "eval_run_timeout_s": 240,
+  "stages": {
+    "source": {"estimate_seconds": 5, "timeout_seconds": 60, "device": "CPU"},
+    "predictions": {"estimate_seconds": 10, "timeout_seconds": 120, "device": "CPU (ONNX Runtime, batch 1)"},
+    "eval": {"estimate_seconds": 1500, "timeout_seconds": 3000, "device": "CPU (nosp_splat_datagen --eval, 32 runs)"},
+    "breakdown": {"estimate_seconds": 120, "timeout_seconds": 600, "device": "CPU (feature build, ONNX Runtime batch 1, pose table); GPU inference only (ONNX Runtime CUDA or torch cuda)"},
+    "summary": {"estimate_seconds": 5, "timeout_seconds": 60, "device": "CPU"}
+  }
+}
