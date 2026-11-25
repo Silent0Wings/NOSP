@@ -1,0 +1,14 @@
+{
+ "minutes": 19.914785185185185,
+ "low": 15.93182814814815,
+ "high": 29.87217777777778,
+ "rate_ratio_turbo_to_record": 1.0044444444444445,
+ "quick_units": [
+  "high_depth_complexity",
+  "lowpoly_9750bf6006a340988972e718f2c262f7"
+ ],
+ "measured_quick_seconds": 11.3,
+ "predicted_quick_seconds": 11.25,
+ "basis": "81's frozen seconds per command, scaled by the Turbo rate of this quick run against the record (wall time taken as proportional to warm-up plus repeats)",
+ "tool_sha256": "c96c7bfa4484f4a66305f53b761a8ea686dc1e7ed3a298276a36b50f2b45f8f5"
+}

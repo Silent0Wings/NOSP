@@ -1,0 +1,129 @@
+{
+  "idea": "191_root_bvh_time_wider_turbo_confirm",
+  "verdict": "INCOMPLETE",
+  "exit_code": 3,
+  "gate": "for every mesh in the pre-listed set of 26 meshes (the meshes of ideas 75 and 78, other than idea 80's four, whose recorded counted pick / default SAH is below 0.98), on the held-out unseen directions (cap_holdout): pooled median traversal time of the per-view pick / pooled median traversal time of the default SAH tree < 1, and the upper end of its 95 % bootstrap CI over whole directions < 1. An A/A control of two separate copies of the default SAH tree must have a CI half-width of at most 0.5 % and a ratio within 0.25 % of 1 on every mesh; if it does not, the verdict is INCOMPLETE, recorded BLOCKED.",
+  "passed": null,
+  "total": null,
+  "key_metrics": {
+    "high_depth_complexity_ratio_vs_sah": 0.9577168224954001,
+    "lowpoly_9750bf6006a340988972e718f2c262f7_ratio_vs_sah": 0.9793726839941022
+  },
+  "mode": "quick",
+  "dataset": null,
+  "report": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\191_root_bvh_time_wider_turbo_confirm\\quick\\gate_summary.md",
+  "detail": "quick run: wiring and rates only, never a verdict",
+  "finished_utc": "2026-11-25T21:19:17+00:00",
+  "provenance": {
+    "flow_sha256": "f562c65bc92243e567dd3ca729581f279fa3fd67375986478c06060def084722",
+    "shared_sha256": "5cb29641ffbb8f7a33ec83e519149985ab54d2237680b70132604755e4b9b108",
+    "imported_sha256": {},
+    "shared_scoped_sha256": "5a1cdf4315d74f16e01ea8e66a2b41f7bdf8f3461722e134c1ea020a6c16de30",
+    "shared_modules": [
+      "flow_common.py",
+      "gate_spec.py",
+      "import_scan.py",
+      "pipeline.py",
+      "power_guard.py",
+      "predict_onnx.py",
+      "stages.py",
+      "thermal.py"
+    ],
+    "git_commit": "efeaa60d756696a05e3d448942e5c6a675807f4f",
+    "git_dirty": true,
+    "hardware": {
+      "machine_id": "amd-5900hs-laptop",
+      "cpu": "AMD Ryzen 9 5900HS with Radeon Graphics",
+      "cores": 8,
+      "threads": 16,
+      "ram_gb": 31.4,
+      "os": "Microsoft Windows 11 Pro 10.0.26200",
+      "gpus": [
+        {
+          "name": "Meta Virtual Monitor",
+          "driver": "11.1.45.729"
+        },
+        {
+          "name": "NVIDIA GeForce RTX 3080 Laptop GPU",
+          "driver": "32.0.16.1088"
+        },
+        {
+          "name": "AMD Radeon(TM) Graphics",
+          "driver": "31.0.21924.61"
+        }
+      ],
+      "power_plan": "Turbo",
+      "battery_status": 2
+    },
+    "binaries": [
+      {
+        "path": "build-variants/x80/bin/nosp_x80_timer.exe",
+        "sha256": "c96c7bfa4484f4a66305f53b761a8ea686dc1e7ed3a298276a36b50f2b45f8f5",
+        "stage": ""
+      }
+    ],
+    "stages": [
+      {
+        "name": "inputs",
+        "status": "ran",
+        "code_sha256": "9e8a7e8f7129aad7856fa6a95b9f278825e06eef289cc657a3023284cebbd85a",
+        "seconds": 0.112
+      },
+      {
+        "name": "timing",
+        "status": "ran",
+        "code_sha256": "9e8a7e8f7129aad7856fa6a95b9f278825e06eef289cc657a3023284cebbd85a",
+        "seconds": 11.338
+      },
+      {
+        "name": "parity",
+        "status": "ran",
+        "code_sha256": "9e8a7e8f7129aad7856fa6a95b9f278825e06eef289cc657a3023284cebbd85a",
+        "seconds": 0.021
+      },
+      {
+        "name": "gate",
+        "status": "ran",
+        "code_sha256": "9e8a7e8f7129aad7856fa6a95b9f278825e06eef289cc657a3023284cebbd85a",
+        "seconds": 0.039
+      }
+    ],
+    "gate_spec": {
+      "quantifier": "every",
+      "unit": "mesh",
+      "criteria": [
+        {
+          "metric": "ratio_vs_sah",
+          "op": "<",
+          "threshold": 1.0
+        },
+        {
+          "metric": "ci_upper_vs_sah",
+          "op": "<",
+          "threshold": 1.0
+        }
+      ],
+      "quantifier_phrase": "for every mesh in the pre-listed set of 26 meshes",
+      "at_least": null,
+      "required_units": [],
+      "min_units": 26,
+      "baseline": "default SAH tree, timed on the same cap views and rays in the same rounds",
+      "baseline_nested": false,
+      "model_scored": false,
+      "min_views_full": 256,
+      "min_seeds_full": 3,
+      "notes": "pooled median traversal time of the per-view pick over the default SAH; the A/A control is checked before the gate; pick against plain bvh-index, counted against time and memory are reported beside it, never gated",
+      "describe": "every mesh: ratio_vs_sah < 1 and ci_upper_vs_sah < 1"
+    },
+    "units": {
+      "views": 216,
+      "units": 26
+    },
+    "tool_sha256": "c96c7bfa4484f4a66305f53b761a8ea686dc1e7ed3a298276a36b50f2b45f8f5",
+    "power_plan": "Turbo",
+    "power_plan_required": "Turbo",
+    "power_plan_after_timing": "Turbo",
+    "record_power_plan": "Performance",
+    "plan": ".ignore/implementation/plan_191_root_bvh_time_wider_turbo_confirm.md"
+  }
+}
