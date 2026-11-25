@@ -1,0 +1,105 @@
+# Idea 179: the field, the training and the timing settings. Fixed before any run (2026-11-24).
+# The field maths are idea 27's (configs/field.yaml of playground/27_svm_curved_occlusion_split); the model is new:
+# an atlas of per-view weight sets, the 3 nearest anchors blended per camera.
+
+# -- units and the field ------------------------------------------------------------------------------------------
+cluster: 64                 # triangles per unit (idea 27's deploy unit, the engine's TriangleClusterSet)
+D: 256                      # random Fourier features of the gated model
+D_sweep: [64, 128]          # reported arms field_d64, field_d128 (first seed only); the smallest feeds early stop 3
+sigma_x: 0.15               # idea 27's bandwidths, unchanged
+sigma_omega: 0.35
+sigma_rho: 0.5
+rff_seed: 2026
+rho_weight: 0.25            # the weight of the log distance in the nearest-anchor rule
+objective: squared hinge + L2 (reg 1e-3), kappa 1.0, visible weight max(1, pixels / mean)   # idea 27's
+reg: 0.001
+kappa: 1.0
+
+# -- the hide budget (idea 27's, the operating point of the threshold; holes are reported, never judged) ----------
+budget_B: 0.0025            # median hidden-pixel share over the validation views
+p95_cap: 0.02
+p99_cap: 0.05
+
+# -- views --------------------------------------------------------------------------------------------------------
+train_views: 2048           # labelled views per mesh: a seeded sphere over 3 distance shells
+validation_views: 256       # of those: the threshold is chosen on them (blended, never on an anchor's own view)
+held_views: 108             # the tier meshes: idea 149's held-out rows of idea 95's poses; the others: 36 directions x 3 shells
+shells_units: [3.0, 6.0, 12.0]  # dragons and bunny: distances in bounding radii around the bounds centre (the whole mesh
+                                # stays in view at 45 degrees from 2.61 radii on, so the field is not paid for off-screen
+                                # units). The tier meshes use idea 101's recorded rig centre and its three distances
+                                # (the shells their held-out views lie on).
+# The field's frame (c, R) is the mesh bounds for every mesh (idea 27's frame). Winner 145's table keeps its own key
+# frame: idea 101's rig centre and unit radius (the tool's --table-rig and --table-unit).
+view_seed: 20261791
+held_view_seed: 20261792
+fovy: 45.0
+max_group: 64               # idea 79's groups of winner 145's table (the reported arm table145)
+
+# -- training (CUDA only; a CPU device is an error) ---------------------------------------------------------------
+per_view: {steps: 300, lr: 0.05}
+one_set: {steps: 300, lr: 0.02}
+hyper: {hidden: [64, 64], steps: 600, lr: 0.002}
+max_elements: 67108864      # views x units held on the GPU at once
+
+# -- the tool and the timing --------------------------------------------------------------------------------------
+tool: build-variants/x179/bin/nosp_x179_curved_field.exe
+width: 1024
+height: 1024
+# The scoring pass of the gated arm, fixed BEFORE the full run and never after it: compute = one compute dispatch (the
+# plan's design); vertex = the vertex stage of a point draw with the rasterizer off (one vertex per unit; the frame stays
+# in the graphics pipeline). Both run the same shader code on the GPU; the vertex one is the reported arm field_vs.
+score_pass: compute
+zone_deg: 2.0               # winner 160's zone
+shells_per_octave: 2.0
+frames: 64                  # idea 149's path, the one winner 160 was timed on: 4 degrees out and back
+path_amp_deg: 4.0
+warmup: 5
+repeats: 20                 # 5 warm-up and 20 timed rounds, arm order shuffled per round
+stats_stride: 16
+order_seed: 20261793
+check_views: 16             # GPU scores against the CPU reference on this many held-out views per model
+probe: {views: 12, warmup: 2, repeats: 5}
+
+# Arms. field is the gated arm. Every network evaluation of a timed path is on the GPU.
+arms:
+  whole: {kind: whole, real_method: true, note: "baseline: the whole mesh, one draw"}
+  whole_b: {kind: whole, real_method: false, note: "A/A twin of whole: not a method"}
+  whole_orig: {kind: whole_orig, real_method: false, note: "the whole mesh in the OBJ's own triangle order: a check of the baseline, not a method"}
+  field: {kind: field, model: atlas, real_method: true, note: "the gated arm: atlas of per-view fits, zone cache, GPU scoring"}
+  field_vs: {kind: field_vs, model: atlas, real_method: true, note: "the gated model with its scoring pass in the vertex stage of a point draw (no compute dispatch): the same shader code"}
+  field_nocache: {kind: field_nocache, model: atlas, real_method: false, note: "the gated model rescoring every frame: shows the uncached cost, not a method to ship"}
+  field_cpu: {kind: field_cpu, model: atlas, real_method: false, note: "the gated model scored on the CPU with AVX2 plus an upload: shows the cost of doing GPU work on the CPU"}
+  one_set: {kind: field, model: one_set, real_method: true, note: "idea 27's single weight set for every view"}
+  hyper: {kind: field, model: hyper, real_method: true, note: "a small network, camera to weights, run on the GPU"}
+  field_d64: {kind: field, model: atlas_d64, real_method: true, seeds: first, note: "the atlas at D = 64"}
+  field_d128: {kind: field, model: atlas_d128, real_method: true, seeds: first, note: "the atlas at D = 128"}
+  stored_mask: {kind: mask, model: mask, real_method: true, note: "the nearest-view stored mask: the plain lookup the field must beat"}
+  table145: {kind: table, model: table, real_method: true, winner: 145_table_vs_live_occlusion, meshes: tier, note: "winner 145's stored table (a sibling winner): reported, not gated"}
+
+# -- meshes (read only, pinned in configs/pins.json) ---------------------------------------------------------------
+meshes:
+  dragon_res3: {path: external/3d/dragon_res3.obj.txt, source: bounds}
+  dragon_res2: {path: external/3d/dragon_res2.obj.txt, source: bounds}
+  dragon_res1: {path: external/3d/dragon_res1.obj.txt, source: bounds}
+  dragon_res4: {path: external/3d/dragon_res4.obj.txt, source: bounds}
+  bunny: {path: external/3d/bunny.obj.txt, source: bounds}
+  T100k_1: {path: playground/_output/95_occlusion_mesh_size_tiers/full/04_merge/T100k_1.obj, source: idea101}
+  T100k_2: {path: playground/_output/95_occlusion_mesh_size_tiers/full/04_merge/T100k_2.obj, source: idea101}
+  T100k_3: {path: playground/_output/95_occlusion_mesh_size_tiers/full/04_merge/T100k_3.obj, source: idea101}
+  T250k_1: {path: playground/_output/95_occlusion_mesh_size_tiers/full/04_merge/T250k_1.obj, source: idea101}
+  T250k_2: {path: playground/_output/95_occlusion_mesh_size_tiers/full/04_merge/T250k_2.obj, source: idea101}
+  T250k_3: {path: playground/_output/95_occlusion_mesh_size_tiers/full/04_merge/T250k_3.obj, source: idea101}
+  T500k_1: {path: playground/_output/95_occlusion_mesh_size_tiers/full/04_merge/T500k_1.obj, source: idea101}
+  T500k_2: {path: playground/_output/95_occlusion_mesh_size_tiers/full/04_merge/T500k_2.obj, source: idea101}
+  T500k_3: {path: playground/_output/95_occlusion_mesh_size_tiers/full/04_merge/T500k_3.obj, source: idea101}
+idea101_state: playground/_output/101_occlusion_query_skip/full/state.json
+idea95_root: playground/_output/95_occlusion_mesh_size_tiers/full
+
+# -- the quick run (wiring and rates only; never a verdict) --------------------------------------------------------
+quick:
+  meshes: [dragon_res3, T100k_1]
+  seeds: [1337]
+  train_views: 256
+  validation_views: 32
+  held_views: 12
+  D_sweep: []

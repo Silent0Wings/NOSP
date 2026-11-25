@@ -1,0 +1,60 @@
+# Idea 179 gate -- STATUS: CONFIRMED by the owner 2026-11-24 (option A of the plan's four proposals).
+# Plan: .ignore/implementation/plan_179_curved_occlusion_large_meshes.md, section "Proposed gate".
+# Thresholds never move after a full result is seen (PLAYGROUND_RULES.md rule 4). The flow reads this file; the
+# GateSpec in scripts/run_flow.py is built from it and check_integrity.bat compares both.
+status: CONFIRMED
+confirmed_by: owner
+confirmed_on: 2026-11-24
+option: A
+option_name: Two thirds of the large meshes
+
+# The declared sentence (the quantifier phrase below is quoted from it word for word).
+gate: >-
+  PASS when arm field (the curved occlusion field: zone test, blend of the 3 nearest anchors, coefficients, 2 KB upload,
+  one GPU scoring pass and one indirect draw, every cost inside the timed frame, inference counted) is faster than the
+  whole-mesh draw on at least 8 of the 12 large-mesh units. One large-mesh unit is one large mesh (dragon_res3,
+  dragon_res2, dragon_res1 and the 9 tier meshes T100k, T250k, T500k x 1, 2, 3); it passes when, for the worst of the
+  seeds 1337, 2024, 7, the median over its held-out views of field / whole is below 1 and the 95 % bootstrap upper end is
+  below 1. The A/A twin (whole_b against whole) must hold within 0.25 % of 1 with half-width at most 0.5 %, else
+  INCOMPLETE. The renderer must be the RTX 3080, else INCOMPLETE. Winner 145's table is reported beside the field on the
+  9 tier meshes, not gated. bunny and dragon_res4 are reported only, as the stated limitation (small meshes with little
+  to hide). Wrongly hidden parts (holes) are reported only, never a criterion.
+quantifier_phrase: at least 8 of the 12 large-mesh units
+unit: large-mesh unit
+at_least: 8
+model_scored: false
+
+gated_arm: field
+baseline_arm: whole
+aa_arm: whole_b
+aa_ratio_max: 0.0025
+aa_half_width_max: 0.005
+renderer_required: RTX 3080
+seeds: [1337, 2024, 7]
+min_views_full: 108
+bootstrap_resamples: 2000
+bootstrap_seed: 20261790
+
+large_meshes: [dragon_res3, dragon_res2, dragon_res1, T100k_1, T100k_2, T100k_3, T250k_1, T250k_2, T250k_3, T500k_1,
+               T500k_2, T500k_3]
+tier_meshes: [T100k_1, T100k_2, T100k_3, T250k_1, T250k_2, T250k_3, T500k_1, T500k_2, T500k_3]
+small_meshes: [bunny, dragon_res4]   # reported only: the stated limitation
+
+# Reported, never gated.
+reported:
+  table_arm: table145          # winner 145's stored table, the 9 tier meshes
+  mask_arm: stored_mask        # nearest-view stored mask, the table stand-in (every mesh)
+  holes: "reported only (owner rule: wrongly hidden parts are never a criterion)"
+
+# The plan's early-stop checks ("What would make me stop early"). An early stop ends the run INCOMPLETE with the reason
+# and waits for the owner; it is never a verdict on the gate (the gate is field against whole, and that was not timed).
+early_stop:
+  headroom_delta_points: 10        # stop 1: per-view curved fit minus planar cut, median over held-out views
+  headroom_min_meshes: 8           # stop 1: needed on at least 8 of the 12 large meshes
+  mask_does_the_job: most          # stop 2: the stored mask skips as much as the curved fit, at equal holes, on most large meshes
+  probe_min_hit_rate: 0.5          # stop 3: uncached rescoring above the whole-mesh draw on most meshes at the smallest D AND hit rate under this
+  quick_slower_limit: 0.10         # stop 4: quick run, field slower than whole on every quick mesh by more than 10 %
+# Only the owner sets this to true (options after a stop: rest the idea, or go on as measurement only).
+owner_go_after_early_stop: false
+
+estimate_limit_minutes: 180        # a full run estimated above 3 hours is refused and waits for the owner
