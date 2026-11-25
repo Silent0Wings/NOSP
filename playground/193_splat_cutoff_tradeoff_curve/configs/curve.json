@@ -26,61 +26,118 @@
   },
   "pins": {
     "full": {
-      "arrays": "",
-      "split": "",
-      "calibrate": "",
-      "raw_graph": "",
-      "deployed_csv": "",
-      "deployed_onnx": "",
-      "checkpoint": "",
-      "base_const_csv": "",
-      "base_table_csv": "",
-      "record_eval": "",
-      "module_calibrate": "",
-      "module_baselines": "",
-      "module_features": "",
-      "dataset": ""
+      "arrays": "63a7ed273f55560db767c962b188cebed01b03f3086a768850c36d84047e90a0",
+      "split": "a9a3780064dca326aa9cf26aeb43d0fcfb07526a012270b7f50f493d80b5d6bf",
+      "calibrate": "0d089599b231893295095710151da317bd4f3ca1bb278b26ad386906f1f867f3",
+      "raw_graph": "44569a5d12a6d14fa07081f66a2246ee8dc9966d4074ad76fe15cf0ae8f5d89e",
+      "deployed_csv": "38fc7b00e3c724d44862f40f7e2bd71bddfea769f876f61e52231a7d1ba3cbe8",
+      "deployed_onnx": "8668559b69e668820f25e987cd19fdb1310d950ece4339222968bbffc201e5d0",
+      "checkpoint": "78745def16f280cb335fd9c9104cd76c1ee6ad79721244c7a90f288f3e645dad",
+      "base_const_csv": "59d311249f2303739b0acafd66b19ba8eeebb5a971e1dd571e04a5be4bda381f",
+      "base_table_csv": "41870a1c82e5545246136bb6bacbd8b7ee238aef703d641032e266c11ffe4592",
+      "record_eval": "88a1eb6675dc2020b0245b93452ae43c870f86a83b1ffe613b00a7f376aa0bcb",
+      "module_calibrate": "a2f99bacb4b774c76c56fc4428f9ea459b189af54e214bb5193a418cc0a5ed3b",
+      "module_baselines": "cde49e915b34d30401fe22836640a3721ccf96c5bb334482d54a64d659cd1af6",
+      "module_features": "09b557c0870007d3b5dd642a397effde761b04e76dfa2d6e281c658e2b9d8674",
+      "dataset": "90ac60c3d9e6fc62ede22e3afed189728f5656c381cba188d2a2d981884800f3"
     },
     "quick": {
-      "arrays": "",
-      "split": "",
-      "calibrate": "",
-      "raw_graph": "",
-      "deployed_csv": "",
-      "deployed_onnx": "",
-      "checkpoint": "",
-      "base_const_csv": "",
-      "base_table_csv": "",
-      "record_eval": "",
-      "module_calibrate": "",
-      "module_baselines": "",
-      "module_features": "",
-      "dataset": ""
+      "arrays": "ab1e4b8700f6f535d25a59a2a90db75163581cb042ad0f223690f3da1b88250c",
+      "split": "2cea66bfe2bf867c909643e814fac57f97667a573b492fd802ba5f433d2906c4",
+      "calibrate": "eebcf9b3c1ddc43266cc9d942517df0add0e5e0b660d7e79059ba70ca4db3014",
+      "raw_graph": "34e8a803cdda543eace7435e11e795245f52aeba8d596eff8ed689b6549c887b",
+      "deployed_csv": "6900b0ce2cc7a706a878bdfddcd162f74ba3ccc4914b6bf138f7ecf365c628b8",
+      "deployed_onnx": "41f3e373ad8e458729acc16ff85af785cd0cab41cfc28abf8bb25731f997caab",
+      "checkpoint": "64eee7b7775cfe1192e364e0e108271507572f7793b78c48da8aec7b8a896b3a",
+      "base_const_csv": "9444a43392e24bdaa0a3902dfb89cbd9ecbbb71b50b94a6cba82eaeb85a494a8",
+      "base_table_csv": "9444a43392e24bdaa0a3902dfb89cbd9ecbbb71b50b94a6cba82eaeb85a494a8",
+      "record_eval": "cfff94ce25ad3ac687a61e4d55710b094d666d06e347a234dc725f403dd04c9e",
+      "module_calibrate": "a2f99bacb4b774c76c56fc4428f9ea459b189af54e214bb5193a418cc0a5ed3b",
+      "module_baselines": "cde49e915b34d30401fe22836640a3721ccf96c5bb334482d54a64d659cd1af6",
+      "module_features": "09b557c0870007d3b5dd642a397effde761b04e76dfa2d6e281c658e2b9d8674",
+      "dataset": "b0993d8dc0c1de91219b826f73c27f204d70617a97524c86ae752412ba30b41a"
     }
   },
   "test_views": 309,
   "splats": 50000,
   "res": 256,
   "calibration_level": 0.995,
-  "hidden": [64, 64],
-  "checkpoint_by_mode": {"full": "04_train/fit_t0.99_s3.pt", "quick": "04_train/fit_t0.60_s2.pt"},
+  "hidden": [
+    64,
+    64
+  ],
+  "checkpoint_by_mode": {
+    "full": "04_train/fit_t0.99_s3.pt",
+    "quick": "04_train/fit_t0.60_s2.pt"
+  },
   "warmup": 50,
   "timing_passes": 5,
-  "margins": [0.0, 0.01, 0.02, 0.03, 0.05, 0.07, 0.10],
-  "arms": ["network_scalar", "network_grid", "pose_table", "constant"],
-  "quick_margins": [0.0, 0.05],
-  "quick_arms": ["network_scalar", "pose_table"],
+  "margins": [
+    0.0,
+    0.01,
+    0.02,
+    0.03,
+    0.05,
+    0.07,
+    0.1
+  ],
+  "arms": [
+    "network_scalar",
+    "network_grid",
+    "pose_table",
+    "constant"
+  ],
+  "quick_margins": [
+    0.0,
+    0.05
+  ],
+  "quick_arms": [
+    "network_scalar",
+    "pose_table"
+  ],
   "quality_levels": [
-    {"name": "q40_99", "psnr_db": 40.0, "share": 0.99},
-    {"name": "q35_95", "psnr_db": 35.0, "share": 0.95},
-    {"name": "q30_90", "psnr_db": 30.0, "share": 0.90}
+    {
+      "name": "q40_99",
+      "psnr_db": 40.0,
+      "share": 0.99
+    },
+    {
+      "name": "q35_95",
+      "psnr_db": 35.0,
+      "share": 0.95
+    },
+    {
+      "name": "q30_90",
+      "psnr_db": 30.0,
+      "share": 0.9
+    }
   ],
   "eval_run_timeout_s": 240,
   "stages": {
-    "source": {"estimate_seconds": 5, "timeout_seconds": 60, "device": "CPU"},
-    "predictions": {"estimate_seconds": 10, "timeout_seconds": 120, "device": "CPU (ONNX Runtime, batch 1)"},
-    "eval": {"estimate_seconds": 1500, "timeout_seconds": 3000, "device": "CPU (nosp_splat_datagen --eval, 32 runs)"},
-    "breakdown": {"estimate_seconds": 120, "timeout_seconds": 600, "device": "CPU (feature build, ONNX Runtime batch 1, pose table); GPU inference only (ONNX Runtime CUDA or torch cuda)"},
-    "summary": {"estimate_seconds": 5, "timeout_seconds": 60, "device": "CPU"}
+    "source": {
+      "estimate_seconds": 5,
+      "timeout_seconds": 60,
+      "device": "CPU"
+    },
+    "predictions": {
+      "estimate_seconds": 10,
+      "timeout_seconds": 120,
+      "device": "CPU (ONNX Runtime, batch 1)"
+    },
+    "eval": {
+      "estimate_seconds": 1500,
+      "timeout_seconds": 3000,
+      "device": "CPU (nosp_splat_datagen --eval, 32 runs)"
+    },
+    "breakdown": {
+      "estimate_seconds": 120,
+      "timeout_seconds": 600,
+      "device": "CPU (feature build, ONNX Runtime batch 1, pose table); GPU inference only (ONNX Runtime CUDA or torch cuda)"
+    },
+    "summary": {
+      "estimate_seconds": 5,
+      "timeout_seconds": 60,
+      "device": "CPU"
+    }
   }
 }
