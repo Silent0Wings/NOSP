@@ -104,7 +104,7 @@ def resolve_sizes(n_groups: int, requested: Optional[Dict[str, int]]) -> Dict[st
     return sizes
 
 
-def assign_groups(n_groups: int, sizes: Dict[str, int], seed: int) -> np.ndarray:
+def split_assign_groups(n_groups: int, sizes: Dict[str, int], seed: int) -> np.ndarray:
     """Split name per direction group: a seeded permutation, then test, calibration, selection, train."""
     rng = np.random.default_rng(int(seed))
     order = rng.permutation(n_groups)

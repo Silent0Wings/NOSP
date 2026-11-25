@@ -54,7 +54,7 @@ def test_every_direction_stays_in_one_split():
     _, _, vid = _twins()
     groups, n = SP.direction_groups(vid, 12)
     sizes = SP.resolve_sizes(n, {"test": 2, "calibration": 2, "selection": 2})
-    names = SP.assign_groups(n, sizes, seed=185)[groups]
+    names = SP.split_assign_groups(n, sizes, seed=185)[groups]
     for g in range(n):
         assert len(set(names[groups == g])) == 1
 
@@ -63,7 +63,7 @@ def test_splits_disjoint_and_cover_all_rows():
     _, _, vid = _twins()
     groups, n = SP.direction_groups(vid, 12)
     sizes = SP.resolve_sizes(n, None)
-    names = SP.assign_groups(n, sizes, seed=3)[groups]
+    names = SP.split_assign_groups(n, sizes, seed=3)[groups]
     counts = {k: int(np.sum(names == k)) for k in SP.SPLITS}
     assert sum(counts.values()) == vid.size
     assert all(v > 0 for v in counts.values())
@@ -82,8 +82,8 @@ def test_too_many_directions_refused():
 
 
 def test_assignment_is_deterministic():
-    a = SP.assign_groups(40, {"test": 5, "calibration": 5, "selection": 5}, seed=185)
-    b = SP.assign_groups(40, {"test": 5, "calibration": 5, "selection": 5}, seed=185)
+    a = SP.split_assign_groups(40, {"test": 5, "calibration": 5, "selection": 5}, seed=185)
+    b = SP.split_assign_groups(40, {"test": 5, "calibration": 5, "selection": 5}, seed=185)
     assert list(a) == list(b)
 
 

@@ -133,7 +133,7 @@ def stage_features_split(ctx: Context) -> Dict[str, Any]:
     except ValueError as exc:
         raise fc.StepFailed(f"direction twins: {exc}") from exc
     sizes = SP.resolve_sizes(n_groups, ctx.p["split_groups"])
-    name_of = SP.assign_groups(n_groups, sizes, int(ctx.p["split_seed"]))
+    name_of = SP.split_assign_groups(n_groups, sizes, int(ctx.p["split_seed"]))
     names = name_of[groups]
     dist = np.linalg.norm(pos - tgt, axis=1)
     idx: Dict[str, np.ndarray] = {}
@@ -329,7 +329,7 @@ def stage_summary(ctx: Context) -> Dict[str, Any]:
         reported.append(GM.arm_row(run, _psnr(tabs[run], "pred_scalar", ids), sum(arm), kb0,
                                    base_keys["base_const"], base_keys["base_teleport"], base_keys["base_table"],
                                    GM.eta_mean(b0, orc, arm)))
-    result = GM.decide(gated)
+    result = GM.evaluate_gate(gated)
     for row in gated + reported:
         ctx.metrics[f"{row['unit']}_frac_views_40db"] = float(row["frac_views_at_40db"])
         ctx.metrics[f"{row['unit']}_key_reduction_vs_b0"] = float(row["key_reduction_vs_b0"])

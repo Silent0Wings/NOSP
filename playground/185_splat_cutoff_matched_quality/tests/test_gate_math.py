@@ -37,19 +37,19 @@ def test_thirty_three_heads_fail_gate_a():
     teleport_beat = GM.beats(ORACLE_KEYS, RAW_TELEPORT_KEYS)
     rows = [_row("model_scalar", 0.9862, 37.71, 0.1718, teleport_beat),
             _row("model_grid", 0.9614, 34.97, 0.1538, teleport_beat)]
-    result = GM.decide(rows)
+    result = GM.evaluate_gate(rows)
     assert result.verdict == "FAIL"
     assert result.passed == 0
 
 
 def test_one_arm_that_meets_every_test_passes():
     rows = [_row("model_scalar", 0.995, 36.0, 0.2, 1, 1, 1), _row("model_grid", 0.5, 20.0, 0.0, 0)]
-    assert GM.decide(rows).verdict == "PASS"
+    assert GM.evaluate_gate(rows).verdict == "PASS"
 
 
 def test_quality_alone_is_not_enough():
     rows = [_row("model_scalar", 0.995, 36.0, 0.2, 0), _row("model_grid", 0.995, 36.0, 0.2, 0)]
-    assert GM.decide(rows).verdict == "FAIL"
+    assert GM.evaluate_gate(rows).verdict == "FAIL"
 
 
 def test_beats_needs_five_percent_fewer_keys():
