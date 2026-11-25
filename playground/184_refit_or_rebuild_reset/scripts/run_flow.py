@@ -288,6 +288,8 @@ def body_source(ctx: Context) -> Dict[str, Any]:
     state95 = f"{run['idea95_root']}/state.json"
     pins = {**CFG["pins"], **F96.CFG["pins"], **F95.CFG["pins"], state96: run["state_sha256"],
             state95: run["idea95_state_sha256"], **run["group_pins"]}
+    # files whose pinned hash in ideas 95 / 96 is out of date for a reviewed, value-free reason (config key reviewed_pin_changes)
+    pins.update({rel: v["sha256"] for rel, v in CFG["reviewed_pin_changes"].items() if rel in pins})
     _pin_check(pins)
     st96 = json.loads((fc.REPO / state96).read_text(encoding="utf-8"))["stages"]
     st95 = json.loads((fc.REPO / state95).read_text(encoding="utf-8"))["stages"]
@@ -370,7 +372,14 @@ def body_dump(ctx: Context) -> Dict[str, Any]:
 
 
 def _load_rows(ctx: Context, m: str) -> np.ndarray:
-    return np.genfromtxt(ctx.root / ctx.out["dumped"][m]["rows"], delimiter=",", comments="#", names=True, dtype=float)
+    path = ctx.root / ctx.out["dumped"][m]["rows"]
+    with open(path, encoding="utf-8") as fh:  # the tool writes "# key=value" lines first; names=True would read one as the header
+        skip = 0
+        for line in fh:
+            if not line.startswith("#"):
+                break
+            skip += 1
+    return np.genfromtxt(path, delimiter=",", skip_header=skip, names=True, dtype=float)
 
 
 def _feature_matrix(rows: np.ndarray) -> np.ndarray:
