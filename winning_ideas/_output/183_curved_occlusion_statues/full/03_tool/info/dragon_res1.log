@@ -1,0 +1,2 @@
+[x179] renderer=NVIDIA GeForce RTX 3080 Laptop GPU/PCIe/SSE2 gl=4.3 units=13616 triangles=871414
+{"mode": "info", "renderer": "NVIDIA GeForce RTX 3080 Laptop GPU/PCIe/SSE2", "gl_version": "4.3", "triangles": 871414, "units": 13616, "groups": 0, "centre": [-0.00587889925, 0.124951251, -0.00460340083], "radius": 0.110443339, "rig": [-0.00587889925, 0.124951251, -0.00460340083], "unit": 0.110443339}

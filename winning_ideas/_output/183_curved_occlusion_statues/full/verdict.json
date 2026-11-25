@@ -1,0 +1,162 @@
+{
+  "idea": "183_curved_occlusion_statues",
+  "verdict": "PASS",
+  "exit_code": 0,
+  "gate": "option A: field faster than the whole-mesh draw on at least 4 of 5 large self-hiding meshes",
+  "passed": 5,
+  "total": 5,
+  "key_metrics": {
+    "armadillo_worst_median": 0.7996767610129671,
+    "happy_buddha_worst_median": 0.7563981928966406,
+    "lucy_2m5_worst_median": 0.8339303896206024,
+    "thai_statue_2m5_worst_median": 0.8071351852123854,
+    "dragon_res1_worst_median": 0.7990615820380322
+  },
+  "mode": "full",
+  "dataset": null,
+  "report": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\183_curved_occlusion_statues\\full\\gate_summary.md",
+  "detail": "field faster than the whole mesh on 5 of 5 large meshes",
+  "finished_utc": "2026-11-25T11:20:59+00:00",
+  "provenance": {
+    "flow_sha256": "139cd4468bd30f96f81578606033f65c7997ccbaa15027323d81b6d66b9b62b9",
+    "shared_sha256": "cc4dd83c21917a37c7971fbb2a0235e0b747b4ed21be475b9bc2ca023f39b4fb",
+    "imported_sha256": {},
+    "shared_scoped_sha256": "63ee9d6f20ff153f33d54e8c2e82dcf12a704ed5d10f1b959a384f4f73f0eedb",
+    "shared_modules": [
+      "flow_common.py",
+      "gate_spec.py",
+      "import_scan.py",
+      "pipeline.py",
+      "predict_onnx.py",
+      "stages.py",
+      "thermal.py"
+    ],
+    "git_commit": "ff748916099332c79f02b3c0c0c4f3757a60d0e6",
+    "git_dirty": true,
+    "hardware": {
+      "machine_id": "amd-5900hs-laptop",
+      "cpu": "AMD Ryzen 9 5900HS with Radeon Graphics",
+      "cores": 8,
+      "threads": 16,
+      "ram_gb": 31.4,
+      "os": "Microsoft Windows 11 Pro 10.0.26200",
+      "gpus": [
+        {
+          "name": "Meta Virtual Monitor",
+          "driver": "11.1.45.729"
+        },
+        {
+          "name": "NVIDIA GeForce RTX 3080 Laptop GPU",
+          "driver": "32.0.16.1088"
+        },
+        {
+          "name": "AMD Radeon(TM) Graphics",
+          "driver": "31.0.21924.61"
+        }
+      ],
+      "power_plan": "Silent",
+      "battery_status": 2
+    },
+    "binaries": [
+      {
+        "path": "build-variants/x179/bin/nosp_x179_curved_field.exe",
+        "sha256": "62527c4e68cab9721b74f67a13c1e86dba00c8ac735d95eca2248c519b613ed0",
+        "stage": ""
+      }
+    ],
+    "stages": [
+      {
+        "name": "source",
+        "status": "ran",
+        "code_sha256": "f4cf1e2476c5ba64ae9ed81c51679acbebe830c213e65b846da0546cddb6f531",
+        "seconds": 0.322
+      },
+      {
+        "name": "tool",
+        "status": "ran",
+        "code_sha256": "f4cf1e2476c5ba64ae9ed81c51679acbebe830c213e65b846da0546cddb6f531",
+        "seconds": 50.466
+      },
+      {
+        "name": "labels",
+        "status": "ran",
+        "code_sha256": "f4cf1e2476c5ba64ae9ed81c51679acbebe830c213e65b846da0546cddb6f531",
+        "seconds": 106.536
+      },
+      {
+        "name": "headroom",
+        "status": "ran",
+        "code_sha256": "f4cf1e2476c5ba64ae9ed81c51679acbebe830c213e65b846da0546cddb6f531",
+        "seconds": 13.39
+      },
+      {
+        "name": "train",
+        "status": "ran",
+        "code_sha256": "f4cf1e2476c5ba64ae9ed81c51679acbebe830c213e65b846da0546cddb6f531",
+        "seconds": 244.86
+      },
+      {
+        "name": "check",
+        "status": "ran",
+        "code_sha256": "f4cf1e2476c5ba64ae9ed81c51679acbebe830c213e65b846da0546cddb6f531",
+        "seconds": 102.725
+      },
+      {
+        "name": "share_equal",
+        "status": "ran",
+        "code_sha256": "f4cf1e2476c5ba64ae9ed81c51679acbebe830c213e65b846da0546cddb6f531",
+        "seconds": 1194.825
+      },
+      {
+        "name": "timing",
+        "status": "ran",
+        "code_sha256": "f4cf1e2476c5ba64ae9ed81c51679acbebe830c213e65b846da0546cddb6f531",
+        "seconds": 4571.137
+      },
+      {
+        "name": "profile",
+        "status": "ran",
+        "code_sha256": "f4cf1e2476c5ba64ae9ed81c51679acbebe830c213e65b846da0546cddb6f531",
+        "seconds": 243.174
+      },
+      {
+        "name": "screenshots",
+        "status": "ran",
+        "code_sha256": "f4cf1e2476c5ba64ae9ed81c51679acbebe830c213e65b846da0546cddb6f531",
+        "seconds": 22.237
+      }
+    ],
+    "gate_spec": {
+      "quantifier": "at_least",
+      "unit": "large self-hiding mesh",
+      "criteria": [
+        {
+          "metric": "med_whole",
+          "op": "<",
+          "threshold": 1.0
+        },
+        {
+          "metric": "hi_whole",
+          "op": "<",
+          "threshold": 1.0
+        }
+      ],
+      "quantifier_phrase": "at least 4 of 5 large self-hiding meshes",
+      "at_least": 4,
+      "required_units": [],
+      "min_units": 5,
+      "baseline": "the whole-mesh draw (one draw call, hardware back-face culling), same tool, same rounds, every cost inside",
+      "baseline_nested": false,
+      "model_scored": false,
+      "min_views_full": 108,
+      "min_seeds_full": 3,
+      "notes": "option A: field faster than the whole-mesh draw on at least 4 of 5 large self-hiding meshes",
+      "describe": "at least 4 large self-hiding mesh: med_whole < 1 and hi_whole < 1"
+    },
+    "units": {
+      "views": 2048,
+      "seeds": 3
+    },
+    "tool_sha256": "62527c4e68cab9721b74f67a13c1e86dba00c8ac735d95eca2248c519b613ed0"
+  }
+}

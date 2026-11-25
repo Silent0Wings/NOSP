@@ -1,0 +1,2 @@
+[x179] renderer=NVIDIA GeForce RTX 3080 Laptop GPU/PCIe/SSE2 gl=4.3 units=38276 triangles=2449662
+FIELD_CHECK model=C:\Users\Gica\Github_Clones\NOSP-\playground\_output\183_curved_occlusion_statues\full\06_train\lucy_2m5\seed7\atlas.x179f.bin kind=0 D=256 K=1792 views=16 fallback_views=0 units=612416 max_abs_err=3.81e-06 differing_units=0 boundary_units=230 half_vs_exact_max=0.00174 avx2_max=8.58e-06 theta_max=0 vertex_pass=1 vertex_pass_differing=0 uniform_path=1 uniform_max_abs_err=9.54e-06 uniform_differing=0 teeth=1 ok=1

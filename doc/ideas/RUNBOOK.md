@@ -9826,11 +9826,11 @@ tools\training\.venv\Scripts\python.exe -m pytest playground\182_gpu_tracer_reme
 
 **Idea 179's curved occlusion field tried on four large statues with complex, self-hiding features (Lucy, Happy Buddha, Armadillo, Thai Statue): does the dragon pattern hold?**
 
-- **Verdict:** not run (lineage.json, from the full run). Family: Occlusion and culling.
-- **Graduated:** no (not graduated)
-- **Folder:** `playground\183_curved_occlusion_statues\`
+- **Verdict:** PASS (lineage.json, from the full run). Family: Occlusion and culling.
+- **Graduated:** `winning_ideas\183_curved_occlusion_statues\` (frozen copy)
+- **Folder:** `playground\183_curved_occlusion_statues\`; frozen copy `winning_ideas\183_curved_occlusion_statues\` (never run or built there)
 - **Last quick run:** INCOMPLETE (exit 3), finished 2026-11-25T08:36:21+00:00
-- **Last full run:** not recorded
+- **Last full run:** PASS (exit 0), finished 2026-11-25T11:20:59+00:00
 - **Time (from run_all.bat's header):** not recorded
 
 **Commands, in order** (Windows, from the repo root):

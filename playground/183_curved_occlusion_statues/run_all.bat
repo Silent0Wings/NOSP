@@ -24,13 +24,9 @@ if errorlevel 1 exit /b 1
 rem `exit /b %errorlevel%` must never sit inside a ( ) block: %errorlevel% would be
 rem expanded when the block is PARSED and return 0 on a FAIL. Hence the goto.
 rem The flow runs in the repository's training venv (tools\training\.venv), as the other CUDA flows do.
-set "FLOW_PY=%~dp0..\..\tools\training\.venv\Scripts\python.exe"
-if not exist "%FLOW_PY%" (
-  echo ERROR: %FLOW_PY% is missing ^(environment^)
-  exit /b 2
-)
+rem env.bat sets NOSP_PY to that interpreter and exits 2 when it is missing.
 if not exist "%~dp0scripts\run_flow.py" goto :stub
-"%FLOW_PY%" -B "%~dp0scripts\run_flow.py" %*
+"%NOSP_PY%" -B "%~dp0scripts\run_flow.py" %*
 exit /b %errorlevel%
 
 :stub

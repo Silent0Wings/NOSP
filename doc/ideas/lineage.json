@@ -4023,12 +4023,13 @@
     "179_curved_occlusion_large_meshes"
    ],
    "builds_on": [],
-   "status": "not run",
+   "status": "PASS",
    "plans": [
     "plan_183_curved_occlusion_statues.md"
    ],
    "backlog": [
-    "idea-183-step1"
+    "idea-183-step1",
+    "idea-183-step2"
    ],
    "children": []
   }

@@ -1,0 +1,10 @@
+[x179] renderer=NVIDIA GeForce RTX 3080 Laptop GPU/PCIe/SSE2 gl=4.3 units=13616 triangles=871414
+SHOT arm=whole view=66 pick=0 covered_px=54405 differing_px=0 triangles=871414 fallback=0 file=C:\Users\Gica\Github_Clones\NOSP-\playground\_output\183_curved_occlusion_statues\full\08_share\views\g022_whole_v0.png
+SHOT arm=field view=66 pick=0 covered_px=54405 differing_px=68 triangles=642752 fallback=0 file=C:\Users\Gica\Github_Clones\NOSP-\playground\_output\183_curved_occlusion_statues\full\08_share\views\g022_field_v0.png
+SHOT arm=stored_mask view=66 pick=0 covered_px=54405 differing_px=532 triangles=348544 fallback=0 file=C:\Users\Gica\Github_Clones\NOSP-\playground\_output\183_curved_occlusion_statues\full\08_share\views\g022_stored_mask_v0.png
+SHOT arm=whole view=67 pick=1 covered_px=59584 differing_px=0 triangles=871414 fallback=0 file=C:\Users\Gica\Github_Clones\NOSP-\playground\_output\183_curved_occlusion_statues\full\08_share\views\g022_whole_v1.png
+SHOT arm=field view=67 pick=1 covered_px=59584 differing_px=31 triangles=665846 fallback=0 file=C:\Users\Gica\Github_Clones\NOSP-\playground\_output\183_curved_occlusion_statues\full\08_share\views\g022_field_v1.png
+SHOT arm=stored_mask view=67 pick=1 covered_px=59584 differing_px=194 triangles=357632 fallback=0 file=C:\Users\Gica\Github_Clones\NOSP-\playground\_output\183_curved_occlusion_statues\full\08_share\views\g022_stored_mask_v1.png
+SHOT arm=whole view=68 pick=2 covered_px=46588 differing_px=0 triangles=871414 fallback=0 file=C:\Users\Gica\Github_Clones\NOSP-\playground\_output\183_curved_occlusion_statues\full\08_share\views\g022_whole_v2.png
+SHOT arm=field view=68 pick=2 covered_px=46588 differing_px=71 triangles=536768 fallback=0 file=C:\Users\Gica\Github_Clones\NOSP-\playground\_output\183_curved_occlusion_statues\full\08_share\views\g022_field_v2.png
+SHOT arm=stored_mask view=68 pick=2 covered_px=46588 differing_px=221 triangles=277760 fallback=0 file=C:\Users\Gica\Github_Clones\NOSP-\playground\_output\183_curved_occlusion_statues\full\08_share\views\g022_stored_mask_v2.png

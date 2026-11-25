@@ -176,7 +176,8 @@ def test_quantifier_phrase_is_in_the_gate_name_that_describe_gate_reports():
 
 
 def test_run_all_bat_uses_the_venv_and_forwards_quick():
-    assert "tools\\training\\.venv\\Scripts\\python.exe" in BAT
+    # NOSP_PY is the training venv interpreter (set by _shared/env.bat); a hard-coded path breaks the launcher check
+    assert '"%NOSP_PY%" -B' in BAT and "FLOW_PY" not in BAT
     assert "--quick" in BAT and "%*" in BAT
     assert "run_flow.py" in BAT
 

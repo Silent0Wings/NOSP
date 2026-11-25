@@ -1,0 +1,33 @@
+SELFCHECK renderer="NVIDIA GeForce RTX 3080 Laptop GPU/PCIe/SSE2" gl_version=4.3 avx2=1
+SELFCHECK name=half_round_trip ok=1 value=0.000242174
+SELFCHECK name=crc32 ok=1 value=0
+SELFCHECK name=units ok=1 value=74
+FIELD_CHECK model=atlas kind=0 D=32 K=12 views=24 fallback_views=0 units=1776 max_abs_err=4.17e-07 differing_units=0 boundary_units=2 half_vs_exact_max=0.00038 avx2_max=7.15e-07 theta_max=0 vertex_pass=1 vertex_pass_differing=0 uniform_path=1 uniform_max_abs_err=7.15e-07 uniform_differing=0 teeth=1 ok=1
+SELFCHECK name=gpu_vs_cpu_atlas ok=1 value=4.17233e-07
+SELFCHECK name=half_vs_exact_atlas ok=1 value=0.000379632
+SELFCHECK name=avx2_vs_scalar_atlas ok=1 value=7.15256e-07
+FIELD_CHECK model=one_set kind=1 D=32 K=1 views=24 fallback_views=0 units=1776 max_abs_err=4.77e-07 differing_units=0 boundary_units=2 half_vs_exact_max=0.000517 avx2_max=7.15e-07 theta_max=0 vertex_pass=1 vertex_pass_differing=0 uniform_path=1 uniform_max_abs_err=9.54e-07 uniform_differing=0 teeth=1 ok=1
+SELFCHECK name=gpu_vs_cpu_one_set ok=1 value=4.76837e-07
+SELFCHECK name=half_vs_exact_one_set ok=1 value=0.000516576
+SELFCHECK name=avx2_vs_scalar_one_set ok=1 value=7.15256e-07
+FIELD_CHECK model=hyper kind=2 D=32 K=0 views=24 fallback_views=0 units=1776 max_abs_err=2.38e-07 differing_units=0 boundary_units=0 half_vs_exact_max=0.000316 avx2_max=4.77e-07 theta_max=2.53e-07 vertex_pass=1 vertex_pass_differing=0 uniform_path=0 uniform_max_abs_err=0 uniform_differing=0 teeth=1 ok=1
+SELFCHECK name=gpu_vs_cpu_hyper ok=1 value=2.38419e-07
+SELFCHECK name=half_vs_exact_hyper ok=1 value=0.000316453
+SELFCHECK name=avx2_vs_scalar_hyper ok=1 value=4.76837e-07
+SELFCHECK name=blend_at_anchor ok=1 value=0
+SELFCHECK name=blend_shares_sum ok=1 value=1
+SELFCHECK name=zone_cache_rescorings ok=1 value=6
+SELFCHECK name=lru_cache_fewer_rescorings ok=1 value=4
+SELFCHECK name=wide_zone_fewer_rescorings ok=1 value=2
+SELFCHECK name=cached_nocache_cpu_compute_vertex_lists_equal ok=1 value=0
+SELFCHECK name=vertex_pass_available ok=1 value=1
+SELFCHECK name=whole_mdi_equals_whole ok=1 value=0
+SELFCHECK name=field_hides_some_units ok=1 value=371
+SELFCHECK name=whole_covers_pixels ok=1 value=37181
+SELFCHECK_NOTE field_wrong_px=13952 of covered_px=37181 (a synthetic model with random weights: shown, not judged)
+SELFCHECK name=fallback_outside_shells ok=1 value=0
+SELFCHECK name=fallback_no_model ok=1 value=0
+SELFCHECK name=mask_pass_equals_bits ok=1 value=0
+SELFCHECK name=table_all_rows_draw_all ok=1 value=288
+SELFCHECK name=table_key_rule ok=1 value=0
+SELFCHECK_RESULT failures=0
