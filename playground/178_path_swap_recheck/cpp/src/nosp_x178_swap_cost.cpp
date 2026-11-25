@@ -272,6 +272,8 @@ struct RayWork {
     std::uint32_t segments = 0;
     std::vector<std::uint32_t> segFrames;         ///< N
     std::vector<double> segCost;                  ///< (K+1) x N cost units
+    std::vector<std::uint64_t> segBoxTests;       ///< (K+1) x N box tests (the two counts the cost units are made of)
+    std::vector<std::uint64_t> segTriTests;       ///< (K+1) x N triangle tests
     std::vector<Stat> segMs;                      ///< (K+1) x N
     std::vector<std::vector<double>> repTotalMs;  ///< (K+1) x reps
 };
@@ -302,6 +304,8 @@ int MeasureRayWork(const sp::SwapBucketFile& bucket, const Nominal& nom, std::ui
     out.segFrames.resize(n);
     for (std::uint32_t s = 0; s < n; ++s) out.segFrames[s] = segs[s].frameCount;
     out.segCost.assign(treeCount * n, 0.0);
+    out.segBoxTests.assign(treeCount * n, 0);
+    out.segTriTests.assign(treeCount * n, 0);
     out.segMs.assign(treeCount * n, Stat{});
     out.repTotalMs.assign(treeCount, std::vector<double>{});
 
@@ -315,6 +319,7 @@ int MeasureRayWork(const sp::SwapBucketFile& bucket, const Nominal& nom, std::ui
             for (std::uint32_t s = 0; s < n; ++s) {
                 double cost = 0.0;
                 double ms = 0.0;
+                std::uint64_t boxTests = 0, triTests = 0;
                 const std::uint32_t last = segs[s].firstFrame + segs[s].frameCount;
                 for (std::uint32_t f = segs[s].firstFrame; f < last; ++f) {
                     const Clock::time_point t0 = Clock::now();
@@ -323,9 +328,13 @@ int MeasureRayWork(const sp::SwapBucketFile& bucket, const Nominal& nom, std::ui
                     frameMs[f] = MsBetween(t0, t1);
                     ms += frameMs[f];
                     cost += sp::CompositeTraversalCost(st, costCfg.ct, costCfg.ci);
+                    boxTests += st.boxTests;
+                    triTests += st.triTests;
                 }
                 if (rep == 0) {
                     out.segCost[j * n + s] = cost;
+                    out.segBoxTests[j * n + s] = boxTests;
+                    out.segTriTests[j * n + s] = triTests;
                 } else {
                     samples[j * n + s].push_back(ms);
                 }
@@ -587,7 +596,7 @@ int RunMeasure(Args& a) {
     if (rayWork == 1) {
         const std::size_t treeCount = std::size_t(k) + 1;
         std::ostringstream workCsv;
-        workCsv << "tree,role,segment,frames,cost_units,median_ms,p99_ms\n";
+        workCsv << "tree,role,segment,frames,cost_units,median_ms,p99_ms,box_tests,tri_tests\n";
         std::ostringstream repsCsv;
         repsCsv << "tree,rep,total_ms\n";
         nlohmann::json trees = nlohmann::json::array();
@@ -598,7 +607,8 @@ int RunMeasure(Args& a) {
                 const std::size_t i = t * work.segments + s;
                 workCsv << t << ',' << (t == k ? "whole_path" : "schedulable") << ',' << s << ',' << work.segFrames[s]
                         << ',' << Fmt17(work.segCost[i]) << ',' << Fmt6(work.segMs[i].median) << ','
-                        << Fmt6(work.segMs[i].p99) << '\n';
+                        << Fmt6(work.segMs[i].p99) << ',' << work.segBoxTests[i] << ',' << work.segTriTests[i]
+                        << '\n';
                 cost += work.segCost[i];
                 ms += work.segMs[i].median;
             }
@@ -623,6 +633,8 @@ int RunMeasure(Args& a) {
         j["frames"] = work.frames;
         j["rays_per_frame"] = work.raysPerFrame;
         j["ray_work_trees"] = trees;
+        j["cost_unit_weights"] = { { "box_test", sp::SegmentCostConfig{}.ct },
+                                   { "triangle_test", sp::SegmentCostConfig{}.ci } };
         j["cost_units_per_ms_all_trees"] = allMs > 0.0 ? allCost / allMs : 0.0;
     }
     if (!WriteTextFile(dir / "measure.json", j.dump(2) + "\n", err)) return Fail(kExitIo, err);

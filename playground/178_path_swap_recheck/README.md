@@ -76,7 +76,7 @@ Two cases never decide alone and end AT REST with the reason: the run fell back 
 `build/bin/nosp_x178_swap_cost.exe` (sources in `cpp/src/`, built by the repo's normal build):
 
 - `measure`: for one bucket of trees,
-  - **ray work in ms**: every tree traces the path's rays frame by frame with the same counted traversal the oracle's cost comes from. Per tree and segment: cost units and wall ms (median and 99th percentile over the repeats). One thread. The flow fits "ms per cost unit" per mesh and reports the fit error.
+  - **ray work in ms**: every tree traces the path's rays frame by frame with the same counted traversal the oracle's cost comes from. Per tree and segment: cost units, wall ms (median and 99th percentile over the repeats) and, since 2026-11-25, the two counts the cost units are made of (`box_tests`, `tri_tests`; weights in `measure.json`). One thread. The flow fits "ms per cost unit" per mesh and reports the fit error.
   - **a swap in ms**, per tree: warm load (the label tool's own read + rebuild, file cache warm); cold load (the same bytes read with the Windows file cache bypassed, then the same rebuild); GPU upload (the tree's two buffers into new GL buffers, then `glFinish`).
   - It writes the load times in the format `nosp_swap_scheduler label --load-ms` reads, so the oracle uses the measured loads.
 - `dump`: one CSV row per run of a schedule dataset: the tool's own cost numbers plus the oracle's swaps (count, target trees, load ms). It solves the same exact oracle again on the stored costs and refuses to write if the re-solved cost differs from the stored one.
@@ -136,13 +136,30 @@ bunny control about 5 minutes; five dragon builds 30 to 75 minutes; measurements
 
 Outputs: `playground/_output/178_path_swap_recheck/<quick|full>/`, one numbered folder per stage; the decision is in `11_decision/`.
 
+## Cost breakdown in the report (where the ms go)
+
+Reported only; no part of the rule. `11_decision/decision.md` ends with a cost section, and `decision.json` holds the same numbers under `cost_breakdown` (`recheck_math.cost_breakdown`, `background_projection`, `traced_breakdown`; `run_flow.cost_tables`, `cost_report`). Nothing new is measured for it: it is arithmetic on the per-run dumps, `swap_cost.csv`, `ray_work.csv` and the mesh's rate.
+
+- **Per cell (mesh, path, segment count), per path / per segment / per frame, in ms:** ray work of the whole-path tree, of the best single tree and of the oracle schedule (cost units converted at the mesh's rate); swaps per path; tree load warm and cold; GPU upload; ms per swap; the share of ray traversal, tree load and GPU upload in "ray work + warm load + upload"; and the most a free, perfectly predicted swap can save (the cheaper baseline against the free-swap oracle). One plain sentence under the table names the largest cost and the largest possible saving.
+- **Traced, per measured mesh:** the whole-path tree on the nominal path in traced ms (per path, segment, frame; the slowest segment), the box tests and triangle tests, the share of the cost units from box tests, and an estimate of the ms each kind takes (two-term fit over every tree and segment; "not recorded" for a measurement made before the tool wrote the counts).
+- **Projection, not a measurement: the next tree prepared in the background.** What the priced gain would be if the load ran on a background thread ahead of time and only the activation were paid on the frame: (a) load in the background, GPU upload on the frame (the schedules at hand re-priced with the upload alone, the better one taken: a low estimate); (b) everything prepared, activation free = the free-swap oracle, the upper limit. The activation itself was not timed (taken as 0 ms). A wrong prediction, a late load, the background thread's CPU time and the second tree's memory are not counted. The flow checks that the measured parts add up to the oracle's own priced cost and prints a warning if they do not.
+
+A run made before this section existed gets it without running or measuring anything:
+
+```
+tools\training\.venv\Scripts\python.exe playground\178_path_swap_recheck\scripts\regen_report.py --quick
+tools\training\.venv\Scripts\python.exe playground\178_path_swap_recheck\scripts\regen_report.py
+```
+
+It rewrites `decision.md` and the `cost_breakdown` key of `decision.json`; the decision, the rows, `verdict.json` and `state.json` stay as they are.
+
 ## Tests (small, seconds)
 
 ```
 tools\training\.venv\Scripts\python.exe -m pytest playground\178_path_swap_recheck\tests -q
 ```
 
-Conversion maths, the decision rule (and that `gate.yaml`, `recheck.json` and the flow hold the same numbers), the path files, record parsing, the timeout and stall check, and the tool against real scheduler files on a 320-triangle sphere (correctness only, no measurement).
+Conversion maths, the decision rule (and that `gate.yaml`, `recheck.json` and the flow hold the same numbers), the path files, record parsing, the timeout and stall check, the cost breakdown and the background-load projection (`test_cost_breakdown.py`; also against the recorded quick run when it is there, read only), and the tool against real scheduler files on a 320-triangle sphere (correctness only, no measurement). `test_tool_integration.py` and `test_flow_wiring.py` open a hidden OpenGL window for the upload timing: leave them out (`--deselect`) while another session times on the GPU.
 
 ## Deviations from the plan
 

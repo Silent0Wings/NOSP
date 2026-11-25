@@ -275,6 +275,182 @@ def cell_decision_row(ctx: Context, cell: Dict[str, Any], result: Dict[str, Any]
     return row
 
 
+# -- cost breakdown: where the ms go (reported only; recheck_math has the arithmetic) -----------------
+
+def swap_columns(swap_rows: List[Dict[str, str]]) -> Dict[str, List[float]]:
+    """swap_cost.csv as three lists in tree order (schedulable trees): warm load, cold load, GPU upload, in ms."""
+    by_tree = sorted((r for r in swap_rows if r["role"] == "schedulable"), key=lambda r: int(r["tree"]))
+    return {name: [rm.number(r[f"{name}_median_ms"]) for r in by_tree] for name in ("warm", "cold", "gpu_upload")}
+
+
+def cost_tables(out: Dict[str, Any], cells: List[Dict[str, Any]], results: Dict[str, Any]) -> Dict[str, Any]:
+    """Per cell: the cost breakdown and the background-load projection, from files the earlier stages wrote
+    (the per-run dumps, swap_cost.csv, the mesh's rate). Per measured mesh: the traced ms of the whole-path tree
+    (ray_work.csv). Nothing is measured here and nothing here decides. `out` is the flow's outputs (ctx.out, or
+    the same read back from state.json by scripts/regen_report.py)."""
+    per_cell: Dict[str, Any] = {}
+    projections: Dict[str, Any] = {}
+    for cell in cells:
+        cid, result = cell["id"], results[cell["id"]]
+        rate = float(out["rates"][cell["mesh"]["name"]]["cost_units_per_ms"])
+        free_runs = rm.held_out(rm.read_csv(Path(result["free_dump"])), Path(result["free_dataset"]).name)
+        priced_runs = None
+        if result.get("measured_dataset"):
+            priced_runs = rm.held_out(rm.read_csv(Path(result["measured_dump"])),
+                                      Path(result["measured_dataset"]).name)
+        swap = swap_columns(rm.read_csv(Path(out["measured"][cid]["swap_cost"])))
+        row = rm.cost_breakdown(free_runs=free_runs, measured_runs=priced_runs, cost_units_per_ms=rate,
+                                segments=int(cell["segments"]), warm_ms=swap["warm"], cold_ms=swap["cold"],
+                                gpu_ms=swap["gpu_upload"])
+        row.update(mesh=cell["mesh"]["name"], path=cell["path"])
+        per_cell[cid] = row
+        proj = rm.background_projection(free_runs=free_runs, measured_runs=priced_runs, cost_units_per_ms=rate,
+                                        warm_ms=swap["warm"], gpu_ms=swap["gpu_upload"])
+        if priced_runs is not None:   # the parts must add up to the oracle's own priced cost
+            proj["parts_add_up"] = all(
+                abs(proj[b]["load_on_frame_pct"] - rm.pooled_gain_pct(priced_runs, b)) <= 1e-3
+                for b in ("whole", "best_single"))
+        projections[cid] = proj
+    traced: Dict[str, Any] = {}
+    for cid, files in out["measured"].items():
+        if "ray_work" not in files:
+            continue
+        weights = read_json(files["json"]).get("cost_unit_weights", {})
+        traced[cid] = rm.traced_breakdown(rm.read_csv(Path(files["ray_work"])),
+                                          box_weight=float(weights.get("box_test", math.nan)),
+                                          tri_weight=float(weights.get("triangle_test", math.nan)))
+    fit = {name: float(r["fit_error_pct"]) for name, r in out["rates"].items()}
+    return {"cells": per_cell, "projection": projections, "traced": traced, "fit_error_pct": fit,
+            "sentence": rm.cost_sentence(per_cell)}
+
+
+def _ms(v: Any, digits: int = 2) -> str:
+    return f"{v:.{digits}f}" if isinstance(v, (int, float)) and math.isfinite(v) else "not measured"
+
+
+def _count(v: Any) -> str:
+    return f"{v:,.0f}" if isinstance(v, (int, float)) and math.isfinite(v) else "not recorded"
+
+
+def cost_report(costs: Dict[str, Any], *, quick: bool) -> List[str]:
+    """The cost section of decision.md: one table per question, one plain sentence, and the projection."""
+    cells, traced, proj = costs["cells"], costs["traced"], costs["projection"]
+    fit = ", ".join(f"{name} {err:.1f} %" for name, err in costs["fit_error_pct"].items())
+    lines = ["## Cost breakdown: where the ms go" + (" (quick run: wiring level, small mesh)" if quick else ""), "",
+             "Reported only; no part of the rule. Per path = the mean over the held-out runs. Ray ms are the oracle's "
+             f"cost units converted at the mesh's one rate (fit error: {fit}), not traced. Swap ms are the measured "
+             "median per tree times the schedule's swaps. Schedule: the oracle at the measured swap cost (priced) "
+             "where it was run, else at free swaps. Shares are of ray work + tree load (warm) + GPU upload, the "
+             "path with every swap paid on the frame. The last two columns are the upper limit: the cheaper of the "
+             "two baselines against the oracle with free swaps.", "",
+             "| cell | segments | frames | schedule | ray ms per path: whole-path tree | best single tree "
+             "| oracle schedule | ray ms per segment | ray ms per frame | swaps per path | tree load ms per path (warm) "
+             "| (cold) | GPU upload ms per path | ms per swap (warm + upload) | swap ms per segment "
+             "| share: ray traversal % | tree load % | GPU upload % | most a free, perfectly predicted swap saves: "
+             "ms per path | % of the baseline |",
+             "|---|---:|---:|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|"]
+    for cid, c in cells.items():
+        lines.append(
+            f"| {cid} | {c['segments']} | {_ms(c['frames_per_path'], 0)} | {c['schedule']} "
+            f"| {_ms(c['ray_ms_whole_path_tree'])} | {_ms(c['ray_ms_best_single_tree'])} | {_ms(c['ray_ms'])} "
+            f"| {_ms(c['ray_ms_per_segment'], 3)} | {_ms(c['ray_ms_per_frame'], 4)} | {_ms(c['swaps_per_path'])} "
+            f"| {_ms(c['load_warm_ms'])} | {_ms(c['load_cold_ms'])} | {_ms(c['gpu_upload_ms'])} "
+            f"| {_ms(c['ms_per_swap'], 3)} | {_ms(c['swap_ms_per_segment'], 3)} | {_ms(c['ray_share_pct'], 1)} "
+            f"| {_ms(c['load_share_pct'], 1)} | {_ms(c['gpu_upload_share_pct'], 1)} "
+            f"| {_ms(c['free_swap_saving_ms'])} | {_ms(c['free_swap_saving_pct'], 1)} |")
+    lines += ["", costs["sentence"], ""]
+
+    lines += ["Traced ms of the whole-path tree on the nominal path (`ray_work.csv`, one thread, the counted "
+              "traversal): a direct timing, no conversion. The split between box tests and triangle tests is an "
+              "estimate from a two-term fit over every tree and segment (ms = a x box tests + b x triangle tests); "
+              "\"not recorded\" = the measurement was made before the tool wrote the two counts.", "",
+              "| measured cell | traced ms per path | per segment | per frame | slowest segment (ms, % of the path) "
+              "| best tree of every segment, ms per path | box tests per path | triangle tests per path "
+              "| box tests: % of the cost units | est. % of the ms | est. ns per box test | per triangle test "
+              "| two-term fit error % |",
+              "|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|"]
+    for cid, t in traced.items():
+        recorded = "not recorded" if not t["counts_recorded"] else None
+        est = lambda key, digits=1: recorded or (_ms(t.get(key), digits) if math.isfinite(t.get(key, math.nan))  # noqa: E731
+                                                 else "no estimate")
+        lines.append(
+            f"| {cid} | {_ms(t['whole_path_tree_ms'])} | {_ms(t['ms_per_segment'], 3)} | {_ms(t['ms_per_frame'], 4)} "
+            f"| segment {t['slowest_segment']}: {_ms(t['slowest_segment_ms'], 3)}, "
+            f"{_ms(t['slowest_segment_share_pct'], 1)} % | {_ms(t['best_tree_per_segment_ms'])} "
+            f"| {_count(t.get('box_tests'))} | {_count(t.get('tri_tests'))} "
+            f"| {est('box_share_of_cost_units_pct')} | {est('box_share_of_ms_estimate_pct')} "
+            f"| {est('ns_per_box_test')} | {est('ns_per_tri_test')} | {est('two_term_fit_error_pct')} |")
+
+    lines += ["", "### Projection (not a measurement): the next tree prepared in the background", "",
+              "What the priced gain would be if the load ran on a background thread ahead of time, so only the "
+              "activation (a pointer swap, a GPU buffer bind) is paid on the frame. Computed from the measured parts "
+              "above; nothing here was run. Gains in % of the baseline's pooled cost (whole-path tree / best single "
+              "tree). \"Load on the frame\" is the measured case. \"Upload on the frame\" re-prices the schedules at "
+              "hand with the GPU upload alone and takes the better one (a low estimate: an oracle solved at that "
+              "price could only do as well or better). \"Activation free\" is the oracle with free swaps: the upper "
+              "limit of every case. Not counted: a wrong prediction, a load that is not ready in time, the background "
+              "thread's own CPU time (the load ms are moved, not removed), the memory of a second tree. The "
+              "activation itself was not timed and is taken as 0 ms.", "",
+              "| cell | measured: load on the frame, gain % (whole-path / best single) | on-frame swap ms per path "
+              "| load + GPU upload on the frame, gain % | on-frame ms | PROJECTED: load in the background, upload on "
+              "the frame, gain % | on-frame ms | PROJECTED: all prepared, activation free, gain % "
+              "| load ms per path moved to the background |",
+              "|---|---:|---:|---:|---:|---:|---:|---:|---:|"]
+
+    def pair(p: Dict[str, Any], key: str) -> str:
+        return f"{_pct(p['whole'][key])} / {_pct(p['best_single'][key])}"
+
+    for cid, p in proj.items():
+        on = p["on_frame_swap_ms"]
+        lines.append(
+            f"| {cid} | {pair(p, 'load_on_frame_pct')} | {_pct(on['load_on_frame'])} "
+            f"| {pair(p, 'load_and_upload_on_frame_pct')} | {_pct(on['load_and_upload_on_frame'])} "
+            f"| {pair(p, 'upload_on_frame_pct')} | {_pct(on['upload_on_frame'])} "
+            f"| {pair(p, 'activation_free_pct')} | {_ms(p['background_load_ms'])} |")
+    bad = [cid for cid, p in proj.items() if p.get("parts_add_up") is False]
+    if bad:
+        lines += ["", f"**WARNING: on {', '.join(bad)} the measured parts do not add up to the oracle's priced cost "
+                  f"(ray work + rate x warm load); do not read this projection for those cells.**"]
+    if proj:
+        cid, p = max(proj.items(), key=lambda kv: kv[1]["whole"]["activation_free_pct"])
+        won = p["whole"]["activation_free_pct"] - p["whole"]["load_on_frame_pct"]
+        lines += ["", f"Best cell for a background load: {cid}. Against the whole-path tree the projected gain is "
+                  f"{_pct(p['whole']['activation_free_pct'])} % at most (measured with the load on the frame: "
+                  f"{_pct(p['whole']['load_on_frame_pct'])} %), so a perfect background load is worth at most "
+                  f"{_pct(won)} points there."
+                  if math.isfinite(won) else
+                  f"Best cell for a background load: {cid}: at most {_pct(p['whole']['activation_free_pct'])} % "
+                  f"against the whole-path tree (the priced case was not run there: the free-swap gain is under the "
+                  f"close line)."]
+    return lines
+
+
+def regenerate_report(root: Path) -> Path:
+    """Write decision.md (and the cost_breakdown of decision.json) again from a finished run's records: state.json
+    and 11_decision/decision.json under `root`. No tool runs, nothing is measured, and the decision, the rows, the
+    verdict and state.json are left as they are. For a run made before the cost section existed."""
+    state = read_json(root / "state.json")
+    out: Dict[str, Any] = {}
+    for stage in PIPE.stages:
+        out.update(state["stages"].get(stage.name, {}).get("outputs", {}))   # a quick run has no decision record
+    folder = root / f"{len(PIPE.stages):02d}_decision"
+    doc = read_json(folder / "decision.json")
+    cells = list(out["path_cells"]) + list(out["sweep_cells"])
+    results = {**out["path_results"], **out["sweep_results"]}
+    if [r["unit"] for r in doc["rows"]] != [c["id"] for c in cells]:
+        raise fc.StepFailed("decision.json and state.json name different cells; run the flow's decision stage instead")
+    doc["cost_breakdown"] = cost_tables(out, cells, results)
+
+    class _Mode:
+        mode = doc["mode"]
+
+    (folder / "decision.json").write_text(json.dumps(doc, indent=2, default=str), encoding="utf-8")
+    report = folder / "decision.md"
+    report.write_text(report_text(_Mode, doc["rows"], doc["decision"], doc["rate"], doc["mesh"],
+                                  doc["cost_breakdown"]), encoding="utf-8")
+    return report
+
+
 # -- stages -----------------------------------------------------------------------
 
 def paths_stage() -> Stage:
@@ -456,13 +632,14 @@ def decision_stage() -> Stage:
             "max_measured_gain_vs_whole_pct": round(max(priced), 4) if priced else math.nan,
             "open_cells": float(decision["open_cells"])})
 
+        costs = cost_tables(ctx.out, cells, results)   # reported only: where the ms go; never part of the rule
         doc = {"idea": IDEA.name, "mode": ctx.mode, "decision": decision, "rule": RULE, "mesh": mesh,
                "fallback_used": ctx.out["fallback_used"], "rate": rate, "control": ctx.out.get("control_result"),
                "control_checked": ctx.out.get("control_checked"), "rows": rows,
-               "sweep_plan": ctx.out.get("sweep_plan")}
+               "sweep_plan": ctx.out.get("sweep_plan"), "cost_breakdown": costs}
         (ctx.stage_dir / "decision.json").write_text(json.dumps(doc, indent=2, default=str), encoding="utf-8")
         report = ctx.stage_dir / "decision.md"
-        report.write_text(report_text(ctx, rows, decision, rate, mesh), encoding="utf-8")
+        report.write_text(report_text(ctx, rows, decision, rate, mesh, costs), encoding="utf-8")
         print(report.read_text(encoding="utf-8"), flush=True)
 
         if ctx.mode != "full":
@@ -501,8 +678,8 @@ def fit_note(rate: Dict[str, Any]) -> List[str]:
     return [" ".join(lines), ""]
 
 
-def report_text(ctx: Context, rows: List[Dict[str, Any]], decision: Dict[str, Any], rate: Dict[str, Any],
-                mesh: str) -> str:
+def report_text(ctx: Any, rows: List[Dict[str, Any]], decision: Dict[str, Any], rate: Dict[str, Any],
+                mesh: str, costs: Optional[Dict[str, Any]] = None) -> str:
     lines = [f"# {IDEA.name} -- stage 1 decision ({ctx.mode} run)", "",
              f"**Rule (owner, 2026-11-24):** {GATE}", "",
              f"**Decision: {decision['decision']}** -- {decision['reason']}", "",
@@ -528,6 +705,8 @@ def report_text(ctx: Context, rows: List[Dict[str, Any]], decision: Dict[str, An
     lines += ["", "Limits: at most 5 trees per bucket (the tool's limit); the oracle is an upper limit on its own "
               "segment grid, so a close is safe and an open is not yet a win; ray work is timed on one thread with "
               "the counted traversal."]
+    if costs is not None:
+        lines += ["", *cost_report(costs, quick=ctx.mode != "full")]
     if ctx.mode != "full":
         lines += ["", "**Quick run: wiring only. Nothing here is a result.**"]
     return "\n".join(lines) + "\n"
