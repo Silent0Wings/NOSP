@@ -1,0 +1,169 @@
+{
+  "idea": "189_fine_cell_view_bucket",
+  "verdict": "PASS",
+  "exit_code": 0,
+  "gate": "idea 189 stage 0: the fresh-ray check (plan section 3). Validity: for every mesh of idea 37's three, the seed-0 rebuild equals idea 37's bucket.json (candidate ids and scores, static tree included), the build, select and score ray sets share no ray, and brute-force parity holds with hits counted. The stop rule (a mesh counts when its own measure 2 is at least 5 % and its own half-gain angle at least 5 degrees; continue when 2 of 3 count) is reported and never decides the verdict.",
+  "passed": 3,
+  "total": 3,
+  "key_metrics": {
+    "stop_rule_continue": 0.0,
+    "stop_rule_counted_meshes": 1.0,
+    "stop_rule_half_gain_median_deg": 11.422206474691686,
+    "measure2_gain_pct_bunny": 0.0,
+    "measure2_mean_normal_pct_bunny": 0.0,
+    "stored_37_in_sample_pct_bunny": 13.673913731791195,
+    "half_gain_deg_bunny": 0.0,
+    "cells_on_sah_bunny": 12.0,
+    "shared_rays_bunny": 0.0,
+    "measure1_mean_normal_pct_g32_bunny": -7.4899645173749745,
+    "measure1_mean_normal_pct_g48_bunny": -7.146550557224387,
+    "measure2_gain_pct_high_depth_complexity": 6.585482146504285,
+    "measure2_mean_normal_pct_high_depth_complexity": 6.597070799918339,
+    "stored_37_in_sample_pct_high_depth_complexity": 7.723037927265844,
+    "half_gain_deg_high_depth_complexity": 20.0,
+    "cells_on_sah_high_depth_complexity": 0.0,
+    "shared_rays_high_depth_complexity": 0.0,
+    "measure1_mean_normal_pct_g32_high_depth_complexity": 5.949165491715603,
+    "measure1_mean_normal_pct_g48_high_depth_complexity": 5.895529874767753,
+    "measure2_gain_pct_curved_torus": 3.074502370843446,
+    "measure2_mean_normal_pct_curved_torus": 3.7001378391673927,
+    "stored_37_in_sample_pct_curved_torus": 8.091468254392549,
+    "half_gain_deg_curved_torus": 11.422206474691686,
+    "cells_on_sah_curved_torus": 0.0,
+    "shared_rays_curved_torus": 0.0,
+    "measure1_mean_normal_pct_g32_curved_torus": 2.847667502338789,
+    "measure1_mean_normal_pct_g48_curved_torus": 2.8323472194659076
+  },
+  "mode": "full",
+  "dataset": null,
+  "report": "playground/_output/189_fine_cell_view_bucket/full/05_summary/stage0_summary.md",
+  "detail": "every mesh must satisfy fidelity_equal == 1 and sets_disjoint == 1 and parity_ok == 1: 3/3 pass; STAGE 0 IS A MEASUREMENT. PASS means only that the measurement is valid. It is never a win, and nothing is built on it yet. The stop rule outcome (continue or stop) is reported in the detail and the key metrics, never in the verdict word. STOP RULE: stop. 1 of 3 meshes count (each needs its own measure 2 at least 5 % and its own half-gain angle at least 5 degrees; continue needs 2). Median half-gain angle 11.42 degrees (reported). bunny: measure 2 0.00 %, half-gain 0.00 deg, does not count; curved_torus: measure 2 3.07 %, half-gain 11.42 deg, does not count; high_depth_complexity: measure 2 6.59 %, half-gain >= 20 (not reached) deg, counts.",
+  "finished_utc": "2026-11-25T22:18:27+00:00",
+  "provenance": {
+    "flow_sha256": "e35724c5cfdeecc723c65593e775c2b47d49ddbc4768d0c115393c84c66634df",
+    "shared_sha256": "5cb29641ffbb8f7a33ec83e519149985ab54d2237680b70132604755e4b9b108",
+    "imported_sha256": {},
+    "shared_scoped_sha256": "63ee9d6f20ff153f33d54e8c2e82dcf12a704ed5d10f1b959a384f4f73f0eedb",
+    "shared_modules": [
+      "flow_common.py",
+      "gate_spec.py",
+      "import_scan.py",
+      "pipeline.py",
+      "predict_onnx.py",
+      "stages.py",
+      "thermal.py"
+    ],
+    "git_commit": "2aec85ba0277a23a3c9ab2c55e3202c594b8eb89",
+    "git_dirty": true,
+    "hardware": {
+      "machine_id": "amd-5900hs-laptop",
+      "cpu": "AMD Ryzen 9 5900HS with Radeon Graphics",
+      "cores": 8,
+      "threads": 16,
+      "ram_gb": 31.4,
+      "os": "Microsoft Windows 11 Pro 10.0.26200",
+      "gpus": [
+        {
+          "name": "Meta Virtual Monitor",
+          "driver": "11.1.45.729"
+        },
+        {
+          "name": "NVIDIA GeForce RTX 3080 Laptop GPU",
+          "driver": "32.0.16.1088"
+        },
+        {
+          "name": "AMD Radeon(TM) Graphics",
+          "driver": "31.0.21924.61"
+        }
+      ],
+      "power_plan": "Turbo",
+      "battery_status": 2
+    },
+    "binaries": [
+      {
+        "path": "build-variants/x189/bin/nosp_x189_cells.exe",
+        "sha256": "a6a197e93bff578344c489b0db2a9e32a48edf00ab10dd2a9c55fb83639b199a",
+        "stage": "selfcheck"
+      },
+      {
+        "path": "build-variants/x189/bin/nosp_x189_cells.exe",
+        "sha256": "a6a197e93bff578344c489b0db2a9e32a48edf00ab10dd2a9c55fb83639b199a",
+        "stage": "stage0"
+      }
+    ],
+    "stages": [
+      {
+        "name": "source",
+        "status": "ran",
+        "code_sha256": "abda25311e2cc47f447d7029c44d869f8065a24ef379c8c22ad6a6f0b1328aec",
+        "resume_sha256": "0cf09c5f65919b07e99594eb5f026806c1c569e96432079f98550403a70cfde2",
+        "finished_utc": "2026-11-25T22:17:46+00:00"
+      },
+      {
+        "name": "selfcheck",
+        "status": "ran",
+        "code_sha256": "abda25311e2cc47f447d7029c44d869f8065a24ef379c8c22ad6a6f0b1328aec",
+        "resume_sha256": "0cf09c5f65919b07e99594eb5f026806c1c569e96432079f98550403a70cfde2",
+        "finished_utc": "2026-11-25T22:17:46+00:00"
+      },
+      {
+        "name": "stage0",
+        "status": "ran",
+        "code_sha256": "abda25311e2cc47f447d7029c44d869f8065a24ef379c8c22ad6a6f0b1328aec",
+        "resume_sha256": "0cf09c5f65919b07e99594eb5f026806c1c569e96432079f98550403a70cfde2",
+        "finished_utc": "2026-11-25T22:18:20+00:00"
+      },
+      {
+        "name": "score",
+        "status": "ran",
+        "code_sha256": "abda25311e2cc47f447d7029c44d869f8065a24ef379c8c22ad6a6f0b1328aec",
+        "resume_sha256": "0cf09c5f65919b07e99594eb5f026806c1c569e96432079f98550403a70cfde2",
+        "finished_utc": "2026-11-25T22:18:20+00:00"
+      },
+      {
+        "name": "summary",
+        "status": "ran",
+        "code_sha256": "abda25311e2cc47f447d7029c44d869f8065a24ef379c8c22ad6a6f0b1328aec",
+        "resume_sha256": "0cf09c5f65919b07e99594eb5f026806c1c569e96432079f98550403a70cfde2",
+        "finished_utc": "2026-11-25T22:18:20+00:00"
+      }
+    ],
+    "gate_spec": {
+      "quantifier": "every",
+      "unit": "mesh",
+      "criteria": [
+        {
+          "metric": "fidelity_equal",
+          "op": "==",
+          "threshold": 1
+        },
+        {
+          "metric": "sets_disjoint",
+          "op": "==",
+          "threshold": 1
+        },
+        {
+          "metric": "parity_ok",
+          "op": "==",
+          "threshold": 1
+        }
+      ],
+      "quantifier_phrase": "for every mesh",
+      "at_least": null,
+      "required_units": [],
+      "min_units": 3,
+      "baseline": "none: a measurement",
+      "baseline_nested": false,
+      "model_scored": false,
+      "min_views_full": 256,
+      "min_seeds_full": 3,
+      "notes": "validity of the measurement only; the stop rule is reported, never gated",
+      "describe": "every mesh: fidelity_equal == 1 and sets_disjoint == 1 and parity_ok == 1"
+    },
+    "units": {
+      "views": null,
+      "seeds": null
+    },
+    "predictions": []
+  }
+}

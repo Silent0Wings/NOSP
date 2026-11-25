@@ -1,0 +1,131 @@
+{
+  "_comment": "Idea 192, step 1 of plan .ignore/implementation/plan_192_mip_residency_timed_retry.md (stages 1, 3, 4, 5). Pins are empty until the main session fills them: an empty pin ends the run INCOMPLETE (not set up); a changed pinned file ends it ERROR. The verdict is validity of the untimed count only (GateSpec over one row per mesh). The build outcome, the 1.5 cap and the decision cost are reported in the detail and key metrics. Fresh texture seeds plus the mesh index must avoid the banned ranges (113's seed and idea 187's seeds).",
+  "core_113": "playground/113_mip_residency_prefetch/scripts/mip_residency_prefetch_core.py",
+  "config_113": "playground/113_mip_residency_prefetch/configs/mip_residency_prefetch.json",
+  "core_187": "playground/187_mip_residency_headroom/scripts/headroom_core.py",
+  "data_template": "playground/_output/113_mip_residency_prefetch/full/03_data/{mesh}/data.npz",
+  "quick_data": "playground/_output/113_mip_residency_prefetch/quick/03_data/quick_pair/data.npz",
+  "meshes": [
+    "T100k_1",
+    "T100k_2",
+    "T100k_3",
+    "T250k_1",
+    "T250k_2",
+    "T250k_3",
+    "T500k_1",
+    "T500k_2",
+    "T500k_3"
+  ],
+  "tiers": [
+    "T100k",
+    "T250k",
+    "T500k"
+  ],
+  "pins": {
+    "playground/_output/113_mip_residency_prefetch/full/03_data/T100k_1/data.npz": "c828b114cf52533df35992413d726984f27eb7f109f7d23d668e1d67078ecd8b",
+    "playground/_output/113_mip_residency_prefetch/full/03_data/T100k_2/data.npz": "56c4584217a29ec4ad322871d1949ce2d587da84c4701a3ac0ce93fb91c15a7d",
+    "playground/_output/113_mip_residency_prefetch/full/03_data/T100k_3/data.npz": "7cb2753d1821ee8afb2caf64a167dc292abb596a08c8cd6703575ce90d74b7de",
+    "playground/_output/113_mip_residency_prefetch/full/03_data/T250k_1/data.npz": "586dfe415978470d053a21b21b86659fd8ea11a77b788878bc89012b8451253c",
+    "playground/_output/113_mip_residency_prefetch/full/03_data/T250k_2/data.npz": "5970e70cfd96b2ae63d5f2c40e94c905e2d5bdadd0b18e2d5dced496a4e582fe",
+    "playground/_output/113_mip_residency_prefetch/full/03_data/T250k_3/data.npz": "9eae04eeb35577337a894d4895638dcf818edbf41c6dbdcb134a4d74872a5e68",
+    "playground/_output/113_mip_residency_prefetch/full/03_data/T500k_1/data.npz": "7002deb4457674708c22a94d9ec27e2515554ca817409eab956e4d70ff7f44d2",
+    "playground/_output/113_mip_residency_prefetch/full/03_data/T500k_2/data.npz": "e308621d66818e481778aeb4e64ca6f8581f3c25512379aad005072461045523",
+    "playground/_output/113_mip_residency_prefetch/full/03_data/T500k_3/data.npz": "2a2b30c2a2508b5077a60875ccf14c04ecc350a36135e2cd85f13e93e6351667",
+    "playground/113_mip_residency_prefetch/scripts/mip_residency_prefetch_core.py": "4c313a06c1cd1997d10712e23aa38e8b06d7aaedfa3881b30124aee5e812389c",
+    "playground/113_mip_residency_prefetch/configs/mip_residency_prefetch.json": "ffc006cd096c4d2d91182554b6dcc971a0265bbe0e95e7074c1432719f344e1f",
+    "playground/187_mip_residency_headroom/scripts/headroom_core.py": "1324912c84b05f8779d9d068d71e394d880cdd4459b2cca88eb00767bf9cea69"
+  },
+  "quick_pins": {
+    "playground/_output/113_mip_residency_prefetch/quick/03_data/quick_pair/data.npz": "9ee38c78d9b29cb4a5a6f117ec0ffe1786a6daf6286665a18191915b03c9a90f",
+    "playground/113_mip_residency_prefetch/scripts/mip_residency_prefetch_core.py": "4c313a06c1cd1997d10712e23aa38e8b06d7aaedfa3881b30124aee5e812389c",
+    "playground/113_mip_residency_prefetch/configs/mip_residency_prefetch.json": "ffc006cd096c4d2d91182554b6dcc971a0265bbe0e95e7074c1432719f344e1f",
+    "playground/187_mip_residency_headroom/scripts/headroom_core.py": "1324912c84b05f8779d9d068d71e394d880cdd4459b2cca88eb00767bf9cea69"
+  },
+  "base_side": 512,
+  "mips": 8,
+  "width": 1024,
+  "height": 1024,
+  "textures_per_triangle": 0.001,
+  "patch_size_range": [
+    0.02,
+    0.08
+  ],
+  "direction_ids": 36,
+  "first_scored_view": 2,
+  "budget_share": 0.01,
+  "waste_cap": 1.5,
+  "build_threshold_pct": 2.0,
+  "fresh_seeds": [
+    20280100,
+    20280200,
+    20280300
+  ],
+  "seed_ranges_banned": [
+    [
+      20261313,
+      20261321
+    ],
+    [
+      20270100,
+      20270508
+    ]
+  ],
+  "train_path_seed_base": 20280500,
+  "train_views": 2000,
+  "held_fraction": 0.2,
+  "fine": {
+    "sub_views": 8
+  },
+  "model_seeds": [
+    1337,
+    2024,
+    7
+  ],
+  "train": {
+    "hidden": 64,
+    "learning_rate": 0.01,
+    "max_steps": 3000,
+    "quick_max_steps": 3,
+    "patience": 200,
+    "sync_every": 50,
+    "precision": "fp32"
+  },
+  "bootstrap": {
+    "resamples": 10000,
+    "seed": 20261109,
+    "level": 0.95
+  },
+  "cost": {
+    "reps": 200,
+    "warmup": 20
+  },
+  "stage_limits": {
+    "source": {
+      "estimate_s": 5,
+      "timeout_s": 120
+    },
+    "labels": {
+      "estimate_s": 120,
+      "timeout_s": 600
+    },
+    "train": {
+      "estimate_s": 600,
+      "timeout_s": 1800
+    },
+    "count": {
+      "estimate_s": 180,
+      "timeout_s": 900
+    },
+    "summary": {
+      "estimate_s": 5,
+      "timeout_s": 120
+    }
+  },
+  "not_built_here": [
+    "cpp tool x192 (build-variants/x192)",
+    "schedule stage",
+    "timing stage (coarse)",
+    "timing stage (fine)",
+    "score stage (timed)"
+  ]
+}
