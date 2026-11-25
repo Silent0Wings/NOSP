@@ -1,0 +1,28 @@
+{
+  "tool": "nosp_x181_orient_trees",
+  "step": 1,
+  "what": "counted box and triangle tests on the CPU; nothing is timed on a GPU",
+  "mesh": "dragon_res1",
+  "triangles": 871414,
+  "vertices": 437645,
+  "radius": 0.133453,
+  "settings": {"k": 32, "seen_res": 1536, "held": 256, "held_res": 384, "fov": 50.00, "band_deg": 3.00, "threads": 6, "bins": 32, "ref_slack": 0.500, "seed_held": 9181, "dists": [1.500, 2.500, 4.000]},
+  "node_bytes": 32,
+  "id_bytes": 4,
+  "triangle_bytes_shared": 31370904,
+  "baselines": {
+    "b1_bins8": {"nodes": 971757, "ids": 876260, "cut_entries": 4846, "spatial_splits": 0, "depth": 27, "build_ms": 1387.456},
+    "b1_bins32": {"nodes": 960443, "ids": 873723, "cut_entries": 2309, "spatial_splits": 0, "depth": 26, "build_ms": 3515.814},
+    "b2": {"nodes": 1038297, "ids": 945041, "cut_entries": 73627, "spatial_splits": 5370, "depth": 26, "build_ms": 19773.247}
+  },
+  "per_n": [
+    {"n": 6, "regions": 6, "spacing_deg": 90.0000, "margin_deg": 25.5000, "seen_set_seconds": 43.615, "seen_set_rays": 1358954496, "tree_build_seconds_wall": 65.500},
+    {"n": 14, "regions": 14, "spacing_deg": 54.7356, "margin_deg": 16.6839, "seen_set_seconds": 101.517, "seen_set_rays": 3170893824, "tree_build_seconds_wall": 169.217},
+    {"n": 26, "regions": 26, "spacing_deg": 35.2644, "margin_deg": 11.8161, "seen_set_seconds": 186.844, "seen_set_rays": 5888802816, "tree_build_seconds_wall": 258.962},
+    {"n": 62, "regions": 62, "spacing_deg": 20.9052, "margin_deg": 8.2263, "seen_set_seconds": 454.965, "seen_set_rays": 14042529792, "tree_build_seconds_wall": 518.552}
+  ],
+  "limit_views": 64,
+  "held_out_seconds": 342.513,
+  "total_seconds": 2169.898,
+  "shots": ["playground/_output/181_orientation_trees/step1_ceiling_dragon_res1/dragon_res1_shot_worst_view195.ppm", "playground/_output/181_orientation_trees/step1_ceiling_dragon_res1/dragon_res1_shot_border_view182.ppm", "playground/_output/181_orientation_trees/step1_ceiling_dragon_res1/dragon_res1_shot_first_view0.ppm"]
+}

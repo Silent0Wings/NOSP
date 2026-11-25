@@ -1,0 +1,51 @@
+# Idea 181 gate -- STATUS: CONFIRMED by the owner 2026-11-25 (option A of the plan: "Faster on the GPU than one good tree").
+# NOT RUN: only step 1 of the plan (the CPU count-only ceiling check) exists. No GPU arm is built, nothing is timed,
+# no quick run, no full run, no verdict. Step 1's counted tests are NOT the gate's quantity (GPU frame time).
+# The gate is fixed before the first full run and does not move after a result is seen (PLAYGROUND_RULES.md rule 4).
+# Plan: .ignore/implementation/plan_181_orientation_trees.md (section "Proposed gate", option A).
+
+status: CONFIRMED
+confirmed_by: owner
+confirmed_on: 2026-11-25
+option: A
+
+gate: >-
+  for every mesh class (bunny + dragons; T100k; T250k; T500k): the median over the class's meshes of GPU frame time
+  (orientation trees / the better of B1 and B2) is below 1 and its upper end is below 1; CPU time and counted tests
+  are reported, not gated
+quantifier: every
+unit: mesh class
+min_units: 4
+criteria:
+  gpu_ratio_median: "< 1"      # GPU frame time of camera rays, orientation trees / the better of B1 and B2, median over the class's meshes
+  gpu_ratio_ci_upper: "< 1"    # the upper end of its 95 % bootstrap range over whole views
+baseline: >-
+  the better, per mesh, of B1 (tinybvh BuildHQ, one whole-mesh tree) and B2 (this idea's own builder with the plain
+  surface-area rule and triangle cutting, one whole-mesh tree), traced by the same shader in the same run
+model_scored: false
+
+frame_time: GPU frame time of camera rays at 1920 x 1080 on idea 182's tracer, chooser and tree switch inside the timed frame
+costs_counted:
+  - the chooser (nearest region, with hysteresis), every frame
+  - the tree switch
+common:
+  machine: RTX 3080, AC power
+  views: 256 held-out views per mesh (random directions, 3 distances, a seed never used for building)
+  bootstrap: 95 % range over whole views
+  settings: n and all settings frozen on the tuning views before held-out timing
+incomplete_when:
+  - the A/A control (two copies of the baseline tree) is not within 0.25 % of 1 with a half-width of at most 0.5 %
+  - the renderer is not the RTX 3080
+reported_only:
+  - CPU time (one thread, the uncounted kernel)
+  - counted box tests and triangle tests
+  - wrongly missing triangles and pixels (holes), for every arm; never a pass condition
+  - memory per mesh and n; offline build time
+  - the two ablations (seen set only with the plain rule; whole mesh with the direction-aware rule)
+  - winner 75's pick, idea 83's 8-tree library, winner 14's best structure, on the meshes they recorded
+
+early_stops:   # kept from the plan
+  step1_ceiling: stop when the counted ceiling (exact seen set, n = 26) is under 5 % on both bunny and dragon_res4; the owner then picks option D or rests the idea
+  step2_wrong_pixels: stop when wrong pixels are above 1 % on held-out views after the safety ring and K = 64
+  step3_builder: stop when B2 is more than 3 % slower than B1 (fix the builder, or build the region trees with tinybvh)
+  quick_run: stop when the region trees are slower than the baseline on both meshes at n = 26
