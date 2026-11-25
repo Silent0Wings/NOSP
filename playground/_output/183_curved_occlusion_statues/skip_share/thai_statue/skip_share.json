@@ -1,0 +1,174 @@
+{
+ "mesh": "thai_statue",
+ "seed": 1337,
+ "triangles": 10000000,
+ "units": 156250,
+ "train_views": 2048,
+ "anchors": 1792,
+ "held_views": 108,
+ "nearest_anchor_deg_median": 3.289806262736393,
+ "methods": {
+  "field": {
+   "source": "labels",
+   "tri_share": {
+    "median": 0.254192,
+    "min": 0.0332032,
+    "max": 0.6905408,
+    "p25": 0.18628319999999998,
+    "p75": 0.3194496,
+    "views": 108
+   },
+   "facing_share": {
+    "median": 0.18616250594478662,
+    "min": 0.018884460681205948,
+    "max": 0.7416336523480971,
+    "p25": 0.12022489526698305,
+    "p75": 0.2442735874887188,
+    "views": 108
+   },
+   "hidden_px": {
+    "median": 0.00046441494672193204,
+    "min": 0.0,
+    "max": 0.020246281784743324,
+    "p25": 6.362416761127818e-05,
+    "p75": 0.0013364121996149786,
+    "views": 108
+   }
+  },
+  "ceiling": {
+   "source": "labels",
+   "tri_share": {
+    "median": 0.36509440000000004,
+    "min": 0.1980032,
+    "max": 0.6524928,
+    "p25": 0.3162512,
+    "p75": 0.4224192,
+    "views": 108
+   },
+   "facing_share": {
+    "median": 0.2827672940783402,
+    "min": 0.11099988773715526,
+    "max": 0.7071177387046517,
+    "p25": 0.21910661065084103,
+    "p75": 0.3401079893796119,
+    "views": 108
+   },
+   "hidden_px": {
+    "median": 0.002472926194624187,
+    "min": 0.0010893246187363835,
+    "max": 0.002499342278347803,
+    "p25": 0.002426153910895411,
+    "p75": 0.0024883288571056123,
+    "views": 108
+   }
+  },
+  "exact": {
+   "source": "labels",
+   "tri_share": {
+    "median": 0.8728192,
+    "min": 0.6996224,
+    "max": 0.987552,
+    "p25": 0.7997696000000001,
+    "p75": 0.9549216,
+    "views": 108
+   },
+   "facing_share": {
+    "median": 0.8272989668401362,
+    "min": 0.5989129784561218,
+    "max": 0.9825590258162287,
+    "p25": 0.7098706638043993,
+    "p75": 0.9377164316089339,
+    "views": 108
+   },
+   "hidden_px": {
+    "median": 0.0,
+    "min": 0.0,
+    "max": 0.0,
+    "p25": 0.0,
+    "p75": 0.0,
+    "views": 108
+   }
+  },
+  "stored_mask": {
+   "source": "labels",
+   "tri_share": {
+    "median": 0.8709152,
+    "min": 0.7006208,
+    "max": 0.986976,
+    "p25": 0.8028208,
+    "p75": 0.9551968,
+    "views": 108
+   },
+   "facing_share": {
+    "median": 0.8237659332298853,
+    "min": 0.6002461180854064,
+    "max": 0.981780415961609,
+    "p25": 0.7158017361442304,
+    "p75": 0.9381533003887956,
+    "views": 108
+   },
+   "hidden_px": {
+    "median": 0.3187037939606406,
+    "min": 0.006126219331953887,
+    "max": 0.8303724928366762,
+    "p25": 0.06988107577153324,
+    "p75": 0.5133087682980412,
+    "views": 108
+   }
+  }
+ },
+ "loss": {
+  "anchor_views_start": 1.063221098399149,
+  "anchor_views_fitted": 0.38792560739038046,
+  "held_views_start": 1.0615139007798442,
+  "held_views_blended": 0.4015367768375966,
+  "held_views_own_fit": 0.3888664479163688
+ },
+ "atlas_metrics": {
+  "hidden_pixel_share_median": 0.00046441494672193204,
+  "hidden_pixel_share_p95": 0.004911323538698417,
+  "skipped_share_median": 0.18616250594478662,
+  "auc_median": 0.8259964600143427,
+  "tau": -1.4420770406723022,
+  "val_median_P": 0.0008859784100779362,
+  "val_p95_P": 0.013527046013078851,
+  "val_p99_P": 0.04950655715144252,
+  "bytes": 1879140
+ },
+ "atlas_fit_seconds": 136.64479280000003,
+ "label_seconds": {
+  "train": 84.907,
+  "held": 3.769
+ },
+ "train_device": "cuda",
+ "headroom_row": {
+  "mesh": "thai_statue",
+  "views": 108,
+  "curved_S": 0.2827672940783402,
+  "planar_S": 0.040601557863579246,
+  "mask_S": 0.8237659332298853,
+  "mask_P": 0.3187037939606406,
+  "curved_S_at_mask_P": 0.7218875130773577,
+  "delta_points": 20.691886555859533,
+  "has_headroom": true,
+  "mask_matches_curved": true,
+  "set": "large",
+  "fit_seconds": 8.57784749999999,
+  "device": "cuda"
+ },
+ "projection": {
+  "draw_us_per_ktri": 0.29,
+  "field_us_per_frame": 4.3,
+  "whole_us": 2900.0,
+  "break_even_share": 0.001482758620689655,
+  "saving_us": {
+   "median": 732.8567999999999,
+   "min": 91.98928,
+   "max": 1998.26832,
+   "p25": 535.92128,
+   "p75": 922.10384
+  },
+  "answer": "YES",
+  "basis": "quick run rates (README, Where the time goes): a projection, no frame was timed"
+ }
+}

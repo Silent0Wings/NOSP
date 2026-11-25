@@ -216,6 +216,7 @@ Read each section's "Commands" as the exact sequence for that idea. The `--list`
 - [176_ray_scene_shadow_count](#176_ray_scene_shadow_count): A count, without timing, of box tests for sun shadow rays through a two-level tree in the scene: the per-view root split of ideas 75 and 81 against the default tree, the plain tree and the best fixed tree per mesh.
 - [179_curved_occlusion_large_meshes](#179_curved_occlusion_large_meshes): Idea 27's curved occlusion field on large meshes: one weight set per anchor view fitted on the GPU, blended for the camera and scored in one GPU pass, timed as a whole frame against the whole-mesh draw.
 - [180_two_layer_prefetch_onion](#180_two_layer_prefetch_onion): Two-layer inference on a copy of the onion cache of winners 160 and 165: layer 1 answers now as the winners do, layer 2 runs the network ahead of time for the zone the camera is about to enter.
+- [183_curved_occlusion_statues](#183_curved_occlusion_statues): Idea 179's curved occlusion field tried on four large statues with complex, self-hiding features (Lucy, Happy Buddha, Armadillo, Thai Statue): does the dragon pattern hold?
 
 ## Ideas
 
@@ -9666,7 +9667,7 @@ tools\training\.venv\Scripts\python.exe -m pytest playground\179_curved_occlusio
 - **Verdict:** not run (lineage.json, from the full run). Family: Occlusion and culling.
 - **Graduated:** no (not graduated)
 - **Folder:** `playground\180_two_layer_prefetch_onion\`
-- **Last quick run:** INCOMPLETE (exit 3), finished 2026-11-25T07:19:39+00:00
+- **Last quick run:** INCOMPLETE (exit 3), finished 2026-11-25T07:41:03+00:00
 - **Last full run:** not recorded
 - **Time (from run_all.bat's header):** not recorded
 
@@ -9757,7 +9758,7 @@ tools\training\.venv\Scripts\python.exe -m pytest playground\181_orientation_tre
 **Stages:** not recorded (no run_flow.py).
 
 **Inputs:**
-- configs: `playground\181_orientation_trees\configs\gate.yaml`, `playground\181_orientation_trees\configs\orient.json`
+- configs: `playground\181_orientation_trees\configs\gate.yaml`, `playground\181_orientation_trees\configs\orient.json`, `playground\181_orientation_trees\configs\orient_dragon_res1.json`
 - other ideas named in its code (may be a comment): none
 
 **Outputs:** `playground\_output\181_orientation_trees\quick\` (smoke run) and `playground\_output\181_orientation_trees\full\` (the verdict)
@@ -9820,3 +9821,42 @@ tools\training\.venv\Scripts\python.exe -m pytest playground\182_gpu_tracer_reme
 - other ideas named in its code (may be a comment): `14_per_view_structure_selection`, `47_hybrid_global_local_split`, `61_hybrid_root_confirm`, `62_classifier_rejittered_rays`, `72_baseline_panel`, `78_root_bvh_wider_meshes`, `80_root_bvh_retime`, `81_root_bvh_time_wider`, `149_gpu_resident_visibility`
 
 **Outputs:** `playground\_output\182_gpu_tracer_remeasure\quick\` (smoke run) and `playground\_output\182_gpu_tracer_remeasure\full\` (the verdict); numbered stage folders: `01_source`, `02_tool`, `03_recipes`, `04_picture`, `05_parity`, `06_estimate`, `07_timing`, `08_shots`, `09_score`, `10_summary`; each mode also has `verdict.json` and `state.json`
+
+## 183_curved_occlusion_statues
+
+**Idea 179's curved occlusion field tried on four large statues with complex, self-hiding features (Lucy, Happy Buddha, Armadillo, Thai Statue): does the dragon pattern hold?**
+
+- **Verdict:** not run (lineage.json, from the full run). Family: Occlusion and culling.
+- **Graduated:** no (not graduated)
+- **Folder:** `playground\183_curved_occlusion_statues\`
+- **Last quick run:** not recorded
+- **Last full run:** not recorded
+- **Time (from run_all.bat's header):** not recorded
+
+**Commands, in order** (Windows, from the repo root):
+
+```bat
+rem setup, once per machine (from the repo root)
+rem the Python environment: tools\training\.venv (Python 3.9.13), pinned in tools\training\requirements.lock
+rem   py -3.9 -m venv tools\training\.venv
+rem   tools\training\.venv\Scripts\python.exe -m pip install -r tools\training\requirements.lock
+rem the Release build of the shared engine (build\bin, checked by playground\_shared\env.bat)
+cmake -B build -S . -DCMAKE_BUILD_TYPE=Release
+cmake --build build --config Release
+rem 1. the stages and their resume status (first runs the static integrity check)
+playground\183_curved_occlusion_statues\run_all.bat --list
+rem 2. quick smoke run: wiring only, never a verdict
+playground\183_curved_occlusion_statues\run_all.bat --quick
+rem 3. full run: the verdict (exit 0 PASS, 4 FAIL, 3 INCOMPLETE, 1 ERROR, 2 env missing)
+playground\183_curved_occlusion_statues\run_all.bat
+rem the tests of this idea
+tools\training\.venv\Scripts\python.exe -m pytest playground\183_curved_occlusion_statues -q
+```
+
+**Stages:** not recorded (no run_flow.py).
+
+**Inputs:**
+- configs: `playground\183_curved_occlusion_statues\configs\gate.yaml`, `playground\183_curved_occlusion_statues\configs\statues.yaml`
+- other ideas named in its code (may be a comment): `179_curved_occlusion_large_meshes`
+
+**Outputs:** `playground\_output\183_curved_occlusion_statues\quick\` (smoke run) and `playground\_output\183_curved_occlusion_statues\full\` (the verdict)

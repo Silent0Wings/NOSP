@@ -1,0 +1,34 @@
+{
+ "mesh": "thai_statue_2m5",
+ "statue": "Thai Statue",
+ "simplified": true,
+ "published_triangles": 10000000,
+ "file": "thai_statue_2m5.obj.txt",
+ "stage_seconds": {
+  "source": 0.27002930641174316,
+  "tool": 12.947129487991333,
+  "labels": 35.58624982833862,
+  "headroom": 9.152218580245972,
+  "train": 31.549097299575806,
+  "check": 12.428977966308594,
+  "share": 9.88563084602356,
+  "equal": 2.6229093074798584
+ },
+ "seconds": 119.33976674079895,
+ "waited_for_quiet_gpu_seconds": 1.9623160362243652,
+ "gpu": {
+  "before": {
+   "temperature_c": 60.0,
+   "memory_used_mib": 0.0,
+   "utilization_pct": 0.0
+  },
+  "after": {
+   "temperature_c": 61.0,
+   "memory_used_mib": 2840.0,
+   "utilization_pct": 78.0
+  }
+ },
+ "tool_views": false,
+ "idea179_tool_sha256": "62527c4e68cab9721b74f67a13c1e86dba00c8ac735d95eca2248c519b613ed0",
+ "arms_left_out": "one_set, hyper, field_d64, field_d128 (reported arms of idea 179, not needed here)"
+}

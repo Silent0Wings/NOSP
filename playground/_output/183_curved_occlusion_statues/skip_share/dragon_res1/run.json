@@ -1,0 +1,34 @@
+{
+ "mesh": "dragon_res1",
+ "statue": "Stanford Dragon",
+ "simplified": false,
+ "published_triangles": 871414,
+ "file": "dragon_res1.obj.txt",
+ "stage_seconds": {
+  "source": 0.3890526294708252,
+  "tool": 8.245073318481445,
+  "labels": 13.626542329788208,
+  "headroom": 8.313137531280518,
+  "train": 10.072165250778198,
+  "check": 7.438830137252808,
+  "share": 4.087116241455078,
+  "equal": 1.4115548133850098
+ },
+ "seconds": 57.29610323905945,
+ "waited_for_quiet_gpu_seconds": 1.834996223449707,
+ "gpu": {
+  "before": {
+   "temperature_c": 59.0,
+   "memory_used_mib": 48.0,
+   "utilization_pct": 6.0
+  },
+  "after": {
+   "temperature_c": 60.0,
+   "memory_used_mib": 1185.0,
+   "utilization_pct": 0.0
+  }
+ },
+ "tool_views": false,
+ "idea179_tool_sha256": "62527c4e68cab9721b74f67a13c1e86dba00c8ac735d95eca2248c519b613ed0",
+ "arms_left_out": "one_set, hyper, field_d64, field_d128 (reported arms of idea 179, not needed here)"
+}

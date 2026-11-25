@@ -1,0 +1,34 @@
+{
+ "mesh": "lucy_2m5",
+ "statue": "Lucy",
+ "simplified": true,
+ "published_triangles": 28055742,
+ "file": "lucy_2m5.obj.txt",
+ "stage_seconds": {
+  "source": 0.2848484516143799,
+  "tool": 8.816974878311157,
+  "labels": 29.42267894744873,
+  "headroom": 8.750593662261963,
+  "train": 28.173685550689697,
+  "check": 12.762717247009277,
+  "share": 8.883543252944946,
+  "equal": 2.559159994125366
+ },
+ "seconds": 364.88096046447754,
+ "waited_for_quiet_gpu_seconds": 263.7966229915619,
+ "gpu": {
+  "before": {
+   "temperature_c": 61.0,
+   "memory_used_mib": 65.0,
+   "utilization_pct": 88.0
+  },
+  "after": {
+   "temperature_c": 59.0,
+   "memory_used_mib": 2775.0,
+   "utilization_pct": 0.0
+  }
+ },
+ "tool_views": false,
+ "idea179_tool_sha256": "62527c4e68cab9721b74f67a13c1e86dba00c8ac735d95eca2248c519b613ed0",
+ "arms_left_out": "one_set, hyper, field_d64, field_d128 (reported arms of idea 179, not needed here)"
+}

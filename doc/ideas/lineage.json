@@ -8,9 +8,9 @@
   "summary": "the catalog's one-line description + the first sentence of the abstract"
  },
  "counts": {
-  "ideas": 177,
+  "ideas": 178,
   "roots": 51,
-  "variant_edges": 155,
+  "variant_edges": 156,
   "builds_on_edges": 117
  },
  "roots": [
@@ -3937,7 +3937,9 @@
     "idea-179-build",
     "idea-179-run"
    ],
-   "children": []
+   "children": [
+    "183_curved_occlusion_statues"
+   ]
   },
   {
    "id": "180_two_layer_prefetch_onion",
@@ -4007,6 +4009,26 @@
    "backlog": [
     "idea-182-build",
     "idea-182-run"
+   ],
+   "children": []
+  },
+  {
+   "id": "183_curved_occlusion_statues",
+   "number": 183,
+   "family": "culling",
+   "summary": "Idea 179's curved occlusion field tried on four large statues with complex, self-hiding features (Lucy, Happy Buddha, Armadillo, Thai Statue): does the dragon pattern hold? Idea 179 rests on its 12-mesh gate and is conditionally good: its field skips 30.5 % of the triangles on dragon_res1, a mesh that hides much of itself, and 3.0 % on T500k_1.",
+   "parent": "179_curved_occlusion_large_meshes",
+   "parent_source": "one_line",
+   "parents": [
+    "179_curved_occlusion_large_meshes"
+   ],
+   "builds_on": [],
+   "status": "not run",
+   "plans": [
+    "plan_183_curved_occlusion_statues.md"
+   ],
+   "backlog": [
+    "idea-183-step1"
    ],
    "children": []
   }
@@ -5371,6 +5393,11 @@
    "from": "181_orientation_trees",
    "to": "182_gpu_tracer_remeasure",
    "kind": "builds_on"
+  },
+  {
+   "from": "179_curved_occlusion_large_meshes",
+   "to": "183_curved_occlusion_statues",
+   "kind": "variant"
   }
  ],
  "fail_class_counts": {

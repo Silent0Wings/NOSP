@@ -38,7 +38,7 @@ its family, its full-run status and its parent, children and builds-on lists.
 - `doc/ideas/lineage.puml`: the same graph as PlantUML (render: `java -jar plantuml.jar -tsvg doc/ideas/lineage.puml`).
 - `tools/docs/build_idea_lineage.py`: rebuilds all three files from the catalog (`--check` reports stale files).
 
-Counts: 177 ideas, 51 roots, 155 variant edges, 117 builds-on edges.
+Counts: 178 ideas, 51 roots, 156 variant edges, 117 builds-on edges.
 
 Parent detection is a text rule (see the JSON's `rules`): it reads which earlier idea a description names first. A
 description that names a reused idea before its real parent gets the wrong parent; correct it in the catalog text.
@@ -231,6 +231,7 @@ graph LR
   n180["180 two layer prefetch onion"]:::notrun
   n181["181 orientation trees"]:::notrun
   n182["182 gpu tracer remeasure"]:::notrun
+  n183["183 curved occlusion statues"]:::notrun
   n1 --> n18
   n18 --> n19
   n18 --> n20
@@ -386,6 +387,7 @@ graph LR
   n165 --> n180
   n75 --> n181
   n81 --> n182
+  n179 --> n183
 ```
 
 ## Nodes
@@ -565,10 +567,11 @@ graph LR
 | 176 ray scene shadow count | culling | not run | 75, 81 | - | A count, without timing, of box tests for sun shadow rays through a two-level tree in the scene: the per-view root split of ideas 75 and 81 against the default tree, the plain tree and the best fixed tree per mesh. The tree winners 75 and 81 were never measured in the owner's scene, because a drawn scene uses no search tree. |
 | 177 axis split near view holdout | hdc | not run | 22 | - | Idea 22's axis-split Model 1 tested on unseen views close to the trained ones, sorted by their angle to the nearest trained view, with the early stop fixed and training on the GPU. Idea 22 failed 5/8 on a cap of directions 6 to 44 degrees away from any trained one, which is an extrapolation test, and two of its three failing seeds had stopped training at epoch 1 and epoch 11. |
 | 178 path swap recheck | path | not run | 26 | - | Idea 26's tree swaps along a camera path checked again: the real cost of a swap measured in ms, a large mesh and paths whose views really differ, the exact oracle only, no network. Idea 26 answered "no" from one bunny run, with a swap price that was chosen, not measured; idea 53 inherited that FAIL. |
-| 179 curved occlusion large meshes | culling | not run | 27 | - | Idea 27's curved occlusion field on large meshes: one weight set per anchor view fitted on the GPU, blended for the camera and scored in one GPU pass, timed as a whole frame against the whole-mesh draw. Idea 27 never reached a frame time: it was tested on two small meshes, its fits ran on the CPU one view at a time, and its one small formula for every view fitted badly. |
+| 179 curved occlusion large meshes | culling | not run | 27 | 183 | Idea 27's curved occlusion field on large meshes: one weight set per anchor view fitted on the GPU, blended for the camera and scored in one GPU pass, timed as a whole frame against the whole-mesh draw. Idea 27 never reached a frame time: it was tested on two small meshes, its fits ran on the CPU one view at a time, and its one small formula for every view fitted badly. |
 | 180 two layer prefetch onion | culling | not run | 160, 165 | - | Two-layer inference on a copy of the onion cache of winners 160 and 165: layer 1 answers now as the winners do, layer 2 runs the network ahead of time for the zone the camera is about to enter. The winners keep the list of visible parts computed for one camera position and reuse it while the camera stays inside a small zone; the frame that leaves the zone pays for a network run. |
 | 181 orientation trees | gradient | not run | 75 | - | One tree per camera-facing region of the same mesh: n regions of view directions, each tree holding only the triangles seen from its region, with direction-aware splits and real triangle cutting, picked by the nearest region. Winner 75 keeps many whole-mesh trees that differ only in the root plane and picks one per view. |
 | 182 gpu tracer remeasure | gradient | not run | 81 | - | Idea 81's timing of the root-split trees moved to the GPU: a compute-shader tracer for our own trees, checked against the CPU tracer, on which each ray-tracing tree winner's trees are timed again. Every ray-tracing tree winner (09, 14, 47, 56, 59, 61, 62, 75, 81) was measured on the CPU. |
+| 183 curved occlusion statues | culling | not run | 179 | - | Idea 179's curved occlusion field tried on four large statues with complex, self-hiding features (Lucy, Happy Buddha, Armadillo, Thai Statue): does the dragon pattern hold? Idea 179 rests on its 12-mesh gate and is conditionally good: its field skips 30.5 % of the triangles on dragon_res1, a mesh that hides much of itself, and 3.0 % on T500k_1. |
 
 ## Failures by class
 
