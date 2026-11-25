@@ -1,0 +1,90 @@
+{
+  "idea": "178_path_swap_recheck",
+  "stage": 1,
+  "tools": {
+    "swap_scheduler": "nosp_swap_scheduler.exe",
+    "swap_cost": "nosp_x178_swap_cost.exe"
+  },
+  "common": {
+    "frames": 720,
+    "k": 5,
+    "alpha": 0.75,
+    "tool_path_kinds": ["great_circle", "revisit", "helix"],
+    "made_path_kinds": ["skim", "two_sides"],
+    "anchor_path": "great_circle",
+    "swap_cost_column": "warm",
+    "stall_s": 300,
+    "heartbeat_s": 60,
+    "limits": {
+      "fit_error_max_pct": 10.0,
+      "repeat_spread_max_pct": 10.0,
+      "early_close_free_gain_below_pct": 1.0
+    },
+    "decision_rule": {
+      "close_free_gain_below_pct": 2.0,
+      "open_gain_at_least_pct": 5.0,
+      "open_low95_at_least_pct": 2.0,
+      "bootstrap_resamples": 10000,
+      "bootstrap_seed": 178
+    },
+    "record_26": {
+      "source": "playground/_output/26_path_segment_swap_scheduler/full/04_gate1_great_circle/great_circle/gate1.json",
+      "free_gain_vs_whole_pct_same_path": 1.7229,
+      "free_gain_vs_whole_pct_perturbed": 0.9038,
+      "tolerance_pp": 0.05
+    }
+  },
+  "full": {
+    "control_mesh": {"name": "bunny", "spec": "bunny", "obj": "external/3d/bunny.obj.txt"},
+    "main_mesh": {"name": "dragon_res1", "spec": "external/3d/dragon_res1.obj.txt", "obj": "external/3d/dragon_res1.obj.txt"},
+    "fallback_mesh": {"name": "dragon_res2", "spec": "external/3d/dragon_res2.obj.txt", "obj": "external/3d/dragon_res2.obj.txt"},
+    "paths": ["great_circle", "revisit", "helix", "skim", "two_sides"],
+    "segments": 64,
+    "rays": 64,
+    "heldout": 32,
+    "reps": 31,
+    "sweep_segments": [32, 128],
+    "sweep_alpha": [0.5, 1.0],
+    "check_control": true,
+    "measured_when_free_gain_at_least_pct": 2.0,
+    "first_build_max_s": 2700,
+    "run_timeout_s": 50400,
+    "timeouts_s": {"write_path": 120, "build": 3600, "label": 3600, "measure_ray_work": 3600, "measure_loads": 600, "gate1": 300, "dump": 300}
+  },
+  "quick": {
+    "control_mesh": {"name": "bunny", "spec": "bunny", "obj": "external/3d/bunny.obj.txt"},
+    "main_mesh": {"name": "dragon_res4", "spec": "external/3d/dragon_res4.obj.txt", "obj": "external/3d/dragon_res4.obj.txt"},
+    "fallback_mesh": null,
+    "paths": ["great_circle"],
+    "segments": 16,
+    "rays": 16,
+    "heldout": 4,
+    "reps": 3,
+    "sweep_segments": [],
+    "sweep_alpha": [],
+    "check_control": false,
+    "measured_when_free_gain_at_least_pct": -1000000.0,
+    "first_build_max_s": 120,
+    "run_timeout_s": 480,
+    "timeouts_s": {"write_path": 60, "build": 120, "label": 120, "measure_ray_work": 120, "measure_loads": 60, "gate1": 60, "dump": 60}
+  },
+  "made_paths": {
+    "skim": {
+      "near_distance_radii": 1.4,
+      "far_distance_radii": 8.0,
+      "elevation_deg": 15.0,
+      "near_azimuth_start_deg": 0.0,
+      "near_azimuth_end_deg": 200.0,
+      "far_azimuth_end_deg": 320.0,
+      "look_ahead_deg": 40.0,
+      "near_fraction": 0.55,
+      "climb_fraction": 0.15
+    },
+    "two_sides": {
+      "distance_radii": 3.0,
+      "elevation_deg": 10.0,
+      "swing_deg": 30.0,
+      "fractions": {"front": 0.35, "cross": 0.1, "back": 0.3, "return": 0.1}
+    }
+  }
+}

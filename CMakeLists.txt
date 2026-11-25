@@ -5081,6 +5081,32 @@ if(_nosp_swap_core_ready)
     endif()
 endif()
 
+# Idea 178 (path swap re-check, plan_178_path_swap_recheck.md): nosp_x178_swap_cost measures what idea 26 chose
+# instead of measuring (ray work in ms, a tree swap in ms: warm load, cold load, GPU upload) and reads the oracle's
+# per-run numbers back from a .nospsws dataset. Its sources live in the idea's folder; it reads the swap
+# scheduler's files through the same engine sources and changes none of them (the engine never depends on playground/).
+set(_nosp_x178_src "${CMAKE_CURRENT_SOURCE_DIR}/playground/178_path_swap_recheck/cpp/src")
+if(_nosp_swap_core_ready AND WIN32
+   AND EXISTS "${_nosp_x178_src}/nosp_x178_swap_cost.cpp"
+   AND EXISTS "${_nosp_x178_src}/x178_win.cpp"
+   AND EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/src/spatial/SwapBucket.cpp")
+    add_executable(nosp_x178_swap_cost
+        ${_nosp_x178_src}/nosp_x178_swap_cost.cpp
+        ${_nosp_x178_src}/x178_win.cpp
+        src/tools/PowerStatusWin.cpp
+        src/spatial/SwapBucket.cpp
+        ${_nosp_swap_core_sources}
+    )
+    target_include_directories(nosp_x178_swap_cost PRIVATE
+        ${CMAKE_CURRENT_SOURCE_DIR}/include ${CMAKE_CURRENT_SOURCE_DIR}/src/tools ${_nosp_x178_src})
+    target_include_directories(nosp_x178_swap_cost SYSTEM PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/external)
+    target_link_libraries(nosp_x178_swap_cost PRIVATE raylib opengl32)
+    set_target_properties(nosp_x178_swap_cost PROPERTIES
+        RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin"
+        RUNTIME_OUTPUT_DIRECTORY_DEBUG "${CMAKE_BINARY_DIR}/bin"
+        RUNTIME_OUTPUT_DIRECTORY_RELEASE "${CMAKE_BINARY_DIR}/bin")
+endif()
+
 # cached-partition-buckets: retention matrix (.nosprm), greedy bucket cover,
 # and the no-inference BucketPartitionCache (all in nosp_core via the glob).
 if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/src/tools/BucketSelectMain.cpp")
