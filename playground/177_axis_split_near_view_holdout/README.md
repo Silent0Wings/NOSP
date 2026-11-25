@@ -38,8 +38,12 @@ All ideas: [`doc/ideas/README.md`](../../doc/ideas/README.md)
 Variant of idea 22 (`22_axis_split_model1_hdc_4bands_8seeds`, FAIL 5/8). Plan:
 `.ignore/implementation/plan_177_axis_split_near_view_holdout.md`.
 
-**Status: BUILT 2026-11-24, NOT RUN.** No quick run, no full run, no data collected, nothing trained. The runs wait
-for the owner's OK (commands below).
+**Status: FULL RUN 2026-11-25, FAIL 0/8** (the card above is generated and may still say "Not run"). On the near
+views (3 to 6 degrees from a trained direction) eta is 0.798 to 0.832 for the 8 seeds; the gate needs 0.85. The two
+cost ratios pass for every seed (model / SAH 0.9555 to 0.9574, upper ends under 0.967). The nearest-trained-view
+lookup is better than the network there (eta 0.976; the network costs 0.8 to 1.0 % more). Report:
+`playground/_output/177_axis_split_near_view_holdout/full/08_summary/gate_summary.md`. The run took 44 minutes
+(collection 6, training 41.5 on the GPU, scoring 1.6). Bunny and dragon_res3 were not run.
 
 ## The question
 
@@ -118,8 +122,9 @@ first seed's 0.7 s, mostly start-up, by 3 short epochs and scaled that to the fu
 new formula gives at most 46 min (start-up still inside, no per-epoch times yet); a step of forward, loss and
 backward takes about 4 ms, which is about 10 min for the 123,200 steps of 8 seeds. The next quick run measures it.
 
-**2. Full run, gated mesh** (`high_depth_complexity`). About 2 hours (collection 30 min, training 15 min, scoring 60
-to 75 min); limit 4 hours; stall 15 minutes.
+**2. Full run, gated mesh** (`high_depth_complexity`). Measured 2026-11-25: 44 minutes (collection 6 min, training
+41.5 min, scoring 1.6 min); the plan said about 2 hours. Limit 4 hours; stall 15 minutes. Training takes 26 ms a
+step, so its stage limit is 108 min (it was 30 min, which stopped the first attempt).
 
 ```
 tools\training\.venv\Scripts\python.exe playground\177_axis_split_near_view_holdout\scripts\watched_run.py 14400 900 playground\_output\177_axis_split_near_view_holdout\full_run.log cmd /c playground\177_axis_split_near_view_holdout\run_all.bat

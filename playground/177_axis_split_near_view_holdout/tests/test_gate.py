@@ -129,8 +129,9 @@ def test_every_command_kind_has_a_limit_and_a_stall_check_in_every_mode():
             limit, stall = limits[mode][kind]
             assert limit > 0 and 0 < stall <= limit
         assert limits[mode]["score_stage"] >= limits[mode]["score_chunk"][0]
-    # about twice the plan's estimates for the gated full run: collection 30 min, training 15 min, scoring 75 min
-    assert limits["full"]["collect"][0] == 2 * 30 * 60 and limits["full"]["train"][0] == 2 * 15 * 60
+    # about twice the estimates for the gated full run: collection 30 min and scoring 75 min (the plan), training
+    # 54 min (measured 2026-11-25: 123,200 steps at 26 ms; the plan's 15 min stopped the first full run's training)
+    assert limits["full"]["collect"][0] == 2 * 30 * 60 and limits["full"]["train"][0] == 2 * 54 * 60
     assert limits["full"]["score_stage"] == 2 * 75 * 60
 
 

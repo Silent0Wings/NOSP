@@ -1,0 +1,208 @@
+{
+  "fingerprint": "ded405583e60f202",
+  "config_fingerprint": "62ca01103668877c",
+  "stages": {
+    "dataset": {
+      "outputs": {
+        "dataset": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_cache\\datasets\\hdc_v240_r16_seed1337_shells0.4-0.6-1-2-4-8.nospds",
+        "mesh": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\assets\\models\\high_depth_complexity.obj.txt",
+        "collect_seconds": 0.0
+      },
+      "seconds": 0.0,
+      "metrics": {},
+      "code_sha256": "fd8a719a25726a6212b0414a3e58019497daa57bb008e6f1bceeb987697f24aa",
+      "resume_sha256": "0a454e2dc72af9cb772df05efb542a9d7bc33ef3eb264f369af6e805da6b10ac",
+      "finished_utc": "2026-11-25T06:51:50+00:00",
+      "binaries": [
+        {
+          "kind": "dataset",
+          "path": "playground/_cache/datasets/hdc_v240_r16_seed1337_shells0.4-0.6-1-2-4-8.nospds",
+          "sha256": "0c0b08d9eff09b538f801d0581fdca8befafe8de4cd80deadaccd2c25be1ca96",
+          "generator": "build/bin/nosp_datagen.exe",
+          "generator_sha256": "d8b784e54deefed1439407ecfe19eece8aeb62335323583234af71aca36cb9e3",
+          "source": "cached",
+          "stage": "dataset"
+        }
+      ]
+    },
+    "split": {
+      "outputs": {
+        "split": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\177_axis_split_near_view_holdout\\quick\\02_split\\split.json",
+        "unit_directions": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\177_axis_split_near_view_holdout\\quick\\02_split\\directions.npy"
+      },
+      "seconds": 0.6,
+      "metrics": {
+        "train_directions": 45.0,
+        "val_directions": 15.0,
+        "train_spacing_deg": 23.444,
+        "test_directions_band_0-14": 99.0,
+        "test_directions_band_14-22": 36.0,
+        "test_directions_band_22-40": 40.0,
+        "test_directions_band_over 40": 5.0
+      },
+      "code_sha256": "fd8a719a25726a6212b0414a3e58019497daa57bb008e6f1bceeb987697f24aa",
+      "resume_sha256": "0a454e2dc72af9cb772df05efb542a9d7bc33ef3eb264f369af6e805da6b10ac",
+      "finished_utc": "2026-11-25T06:51:51+00:00",
+      "binaries": [
+        {
+          "path": "build/bin/nosp_datagen.exe",
+          "sha256": "d8b784e54deefed1439407ecfe19eece8aeb62335323583234af71aca36cb9e3",
+          "stage": "split"
+        }
+      ]
+    },
+    "headroom": {
+      "outputs": {
+        "constant_cell": 0,
+        "headroom": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\177_axis_split_near_view_holdout\\quick\\03_headroom\\headroom.json",
+        "audit_report": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\177_axis_split_near_view_holdout\\quick\\03_headroom\\headroom_audit.md",
+        "learnable": true
+      },
+      "seconds": 0.5,
+      "metrics": {
+        "near_oracle_gain_vs_fixed_plane_pct": 5.569,
+        "constant_cell": 0.0
+      },
+      "code_sha256": "fd8a719a25726a6212b0414a3e58019497daa57bb008e6f1bceeb987697f24aa",
+      "resume_sha256": "0a454e2dc72af9cb772df05efb542a9d7bc33ef3eb264f369af6e805da6b10ac",
+      "finished_utc": "2026-11-25T06:51:51+00:00",
+      "binaries": [
+        {
+          "path": "build/bin/nosp_headroom_audit.exe",
+          "sha256": "a1ea4ad0afda21d91dbf59489939cfee58fd3fefe8043ba09811c2887b3bbcde",
+          "stage": "headroom"
+        }
+      ]
+    },
+    "train": {
+      "outputs": {
+        "models": {
+          "early_seed1337": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\177_axis_split_near_view_holdout\\quick\\04_train\\runs\\seed1337\\model_early.onnx",
+          "fixed_seed1337": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\177_axis_split_near_view_holdout\\quick\\04_train\\runs\\seed1337\\model_fixed.onnx",
+          "early_seed2024": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\177_axis_split_near_view_holdout\\quick\\04_train\\runs\\seed2024\\model_early.onnx",
+          "fixed_seed2024": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\177_axis_split_near_view_holdout\\quick\\04_train\\runs\\seed2024\\model_fixed.onnx"
+        },
+        "train_summary": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\177_axis_split_near_view_holdout\\quick\\04_train\\runs\\train_summary.json",
+        "norm_stats": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\177_axis_split_near_view_holdout\\quick\\04_train\\runs\\norm_stats.json",
+        "train_device": "cuda",
+        "train_device_name": "NVIDIA GeForce RTX 3080 Laptop GPU"
+      },
+      "seconds": 11.8,
+      "metrics": {
+        "kept_epoch_seed1337": 3.0,
+        "train_seconds_seed1337": 0.9,
+        "parameters": 142729.0,
+        "kept_epoch_seed2024": 2.0,
+        "train_seconds_seed2024": 0.4,
+        "train_seconds_total": 1.3
+      },
+      "code_sha256": "fd8a719a25726a6212b0414a3e58019497daa57bb008e6f1bceeb987697f24aa",
+      "resume_sha256": "0a454e2dc72af9cb772df05efb542a9d7bc33ef3eb264f369af6e805da6b10ac",
+      "finished_utc": "2026-11-25T06:52:03+00:00",
+      "binaries": []
+    },
+    "predict": {
+      "outputs": {
+        "predictions": {
+          "early_seed1337": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\177_axis_split_near_view_holdout\\quick\\05_predict\\pred_early_seed1337.csv",
+          "fixed_seed1337": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\177_axis_split_near_view_holdout\\quick\\05_predict\\pred_fixed_seed1337.csv",
+          "early_seed2024": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\177_axis_split_near_view_holdout\\quick\\05_predict\\pred_early_seed2024.csv",
+          "fixed_seed2024": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\177_axis_split_near_view_holdout\\quick\\05_predict\\pred_fixed_seed2024.csv",
+          "constant": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\177_axis_split_near_view_holdout\\quick\\05_predict\\pred_constant.csv",
+          "lookup": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\177_axis_split_near_view_holdout\\quick\\05_predict\\pred_lookup.csv",
+          "oracle_check": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\177_axis_split_near_view_holdout\\quick\\05_predict\\pred_oracle_check.csv"
+        },
+        "prediction_provenance": [
+          {
+            "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\177_axis_split_near_view_holdout\\quick\\05_predict\\pred_early_seed1337.csv",
+            "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\177_axis_split_near_view_holdout\\quick\\04_train\\runs\\seed1337\\model_early.onnx",
+            "mode": "root",
+            "rows": 1080,
+            "model_sha256": "9a82a7a9c7141a6501b1ea3b26454fae1d294e3b6faa09fd6ac68bc2170b1702",
+            "train_dataset_sha256": "0c0b08d9eff09b538f801d0581fdca8befafe8de4cd80deadaccd2c25be1ca96",
+            "eval_dataset_sha256": "0c0b08d9eff09b538f801d0581fdca8befafe8de4cd80deadaccd2c25be1ca96"
+          },
+          {
+            "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\177_axis_split_near_view_holdout\\quick\\05_predict\\pred_fixed_seed1337.csv",
+            "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\177_axis_split_near_view_holdout\\quick\\04_train\\runs\\seed1337\\model_fixed.onnx",
+            "mode": "root",
+            "rows": 810,
+            "model_sha256": "b871bbd95a5300b37c93814621cbdcde11d80733b1ef2965b568aed0cc21ad49",
+            "train_dataset_sha256": "0c0b08d9eff09b538f801d0581fdca8befafe8de4cd80deadaccd2c25be1ca96",
+            "eval_dataset_sha256": "0c0b08d9eff09b538f801d0581fdca8befafe8de4cd80deadaccd2c25be1ca96"
+          },
+          {
+            "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\177_axis_split_near_view_holdout\\quick\\05_predict\\pred_early_seed2024.csv",
+            "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\177_axis_split_near_view_holdout\\quick\\04_train\\runs\\seed2024\\model_early.onnx",
+            "mode": "root",
+            "rows": 1080,
+            "model_sha256": "7fecb35df2eb1e4849231bd3667c9b392014db1ee1e5330de3d8fce30076cbb8",
+            "train_dataset_sha256": "0c0b08d9eff09b538f801d0581fdca8befafe8de4cd80deadaccd2c25be1ca96",
+            "eval_dataset_sha256": "0c0b08d9eff09b538f801d0581fdca8befafe8de4cd80deadaccd2c25be1ca96"
+          },
+          {
+            "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\177_axis_split_near_view_holdout\\quick\\05_predict\\pred_fixed_seed2024.csv",
+            "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\177_axis_split_near_view_holdout\\quick\\04_train\\runs\\seed2024\\model_fixed.onnx",
+            "mode": "root",
+            "rows": 810,
+            "model_sha256": "14b0ba1ad19e1fb8881de717d2cafad920ec6d3e0cc45012fa49d34c9b385644",
+            "train_dataset_sha256": "0c0b08d9eff09b538f801d0581fdca8befafe8de4cd80deadaccd2c25be1ca96",
+            "eval_dataset_sha256": "0c0b08d9eff09b538f801d0581fdca8befafe8de4cd80deadaccd2c25be1ca96"
+          }
+        ],
+        "scored_views": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\177_axis_split_near_view_holdout\\quick\\05_predict\\scored_views.json",
+        "near_poses": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\177_axis_split_near_view_holdout\\quick\\05_predict\\near_poses.npy"
+      },
+      "seconds": 0.5,
+      "metrics": {
+        "scored_views": 1080.0,
+        "scored_near_views": 810.0
+      },
+      "code_sha256": "fd8a719a25726a6212b0414a3e58019497daa57bb008e6f1bceeb987697f24aa",
+      "resume_sha256": "0a454e2dc72af9cb772df05efb542a9d7bc33ef3eb264f369af6e805da6b10ac",
+      "finished_utc": "2026-11-25T06:52:04+00:00",
+      "binaries": []
+    },
+    "score": {
+      "outputs": {
+        "arms": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\177_axis_split_near_view_holdout\\quick\\06_score\\arms.json",
+        "score_rate": {
+          "view_scores": 6060,
+          "seconds": 6.9,
+          "seconds_per_view": 0.0011320132013202281,
+          "rays": 16
+        }
+      },
+      "seconds": 6.9,
+      "metrics": {
+        "oracle_trace_vs_label_max_rel_error": 2.8072134259795164e-09,
+        "score_seconds": 6.9,
+        "score_view_scores": 6060.0
+      },
+      "code_sha256": "fd8a719a25726a6212b0414a3e58019497daa57bb008e6f1bceeb987697f24aa",
+      "resume_sha256": "0a454e2dc72af9cb772df05efb542a9d7bc33ef3eb264f369af6e805da6b10ac",
+      "finished_utc": "2026-11-25T06:52:10+00:00",
+      "binaries": [
+        {
+          "path": "build/bin/nosp_pred_eval.exe",
+          "sha256": "4acca9c7079ed7867cbb02cb78b379da198f840b7431ef04bb2c1280ca1ca159",
+          "stage": "score"
+        }
+      ]
+    },
+    "infer_time": {
+      "outputs": {
+        "inference": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\177_axis_split_near_view_holdout\\quick\\07_infer_time\\inference_timing.json"
+      },
+      "seconds": 2.1,
+      "metrics": {
+        "inference_cpu_median_ms": 0.0647,
+        "inference_cpu_p99_ms": 0.12985
+      },
+      "code_sha256": "fd8a719a25726a6212b0414a3e58019497daa57bb008e6f1bceeb987697f24aa",
+      "resume_sha256": "0a454e2dc72af9cb772df05efb542a9d7bc33ef3eb264f369af6e805da6b10ac",
+      "finished_utc": "2026-11-25T06:52:13+00:00",
+      "binaries": []
+    }
+  }
+}

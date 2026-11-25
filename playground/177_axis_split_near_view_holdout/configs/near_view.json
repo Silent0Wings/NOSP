@@ -80,7 +80,7 @@
       "dump_poses": [120, 120],
       "collect": [3600, 900],
       "audit": [600, 600],
-      "train": [1800, 300],
+      "train": [6480, 300],
       "score_chunk": [600, 600],
       "score_stage": 9000,
       "infer_time": [300, 300]

@@ -1,0 +1,13 @@
+{
+  "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\177_axis_split_near_view_holdout\\full\\04_train\\runs\\seed7\\model_early.onnx",
+  "device": "cpu",
+  "provider": "CPUExecutionProvider",
+  "threads": 1,
+  "calls": 10000,
+  "warmup": 500,
+  "distinct_poses": 1800,
+  "median_ms": 0.048599999999954235,
+  "p99_ms": 0.08089999999999486,
+  "mean_ms": 0.051087930000000045,
+  "max_ms": 0.5997000000000918
+}

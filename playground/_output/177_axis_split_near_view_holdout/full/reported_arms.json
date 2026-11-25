@@ -1,0 +1,68 @@
+{
+  "schema": 1,
+  "gated": "network, smoothed early stop",
+  "written_by": "flow",
+  "evidence": "08_summary/gate_summary.md",
+  "arms": [
+    {
+      "name": "best fixed plane",
+      "real_method": true,
+      "winner": null,
+      "ratio_vs_gated": {
+        "seed 1337": 1.045116207926716,
+        "seed 2024": 1.0445322638893182,
+        "seed 7": 1.0456007419786275,
+        "seed 11": 1.0465239358557104,
+        "seed 23": 1.0455688232058418,
+        "seed 42": 1.0456571452159122,
+        "seed 99": 1.0452659793592591,
+        "seed 314": 1.046496190363495
+      }
+    },
+    {
+      "name": "oracle (measured best cell per view)",
+      "real_method": false,
+      "winner": null,
+      "ratio_vs_gated": {
+        "seed 1337": 0.9892493761107541,
+        "seed 2024": 0.9886966468828481,
+        "seed 7": 0.9897080093277326,
+        "seed 11": 0.9905818537481011,
+        "seed 23": 0.9896777967773722,
+        "seed 42": 0.9897613975221472,
+        "seed 99": 0.9893911414906026,
+        "seed 314": 0.9905555913950195
+      }
+    },
+    {
+      "name": "nearest-trained-view lookup",
+      "real_method": true,
+      "winner": null,
+      "ratio_vs_gated": {
+        "seed 1337": 0.9905659545607207,
+        "seed 2024": 0.9900124897130532,
+        "seed 7": 0.991025198166368,
+        "seed 11": 0.9919002055743111,
+        "seed 23": 0.9909949454065382,
+        "seed 42": 0.9910786574143997,
+        "seed 99": 0.9907079086141721,
+        "seed 314": 0.9918739082690233
+      }
+    },
+    {
+      "name": "network, fixed epochs with no selection",
+      "real_method": true,
+      "winner": null,
+      "ratio_vs_gated": {
+        "seed 1337": 0.9986072188120496,
+        "seed 2024": 0.9995758685124586,
+        "seed 7": 1.0,
+        "seed 11": 1.0,
+        "seed 23": 0.9996998061115492,
+        "seed 42": 1.0002147413090425,
+        "seed 99": 1.0002011341010575,
+        "seed 314": 0.9983559481146641
+      }
+    }
+  ]
+}
