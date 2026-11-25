@@ -1,0 +1,196 @@
+{
+  "idea": "182_gpu_tracer_remeasure",
+  "verdict": "INCOMPLETE",
+  "exit_code": 3,
+  "gate": "CONFIRMED by the owner 2026-11-25 (option A of the plan, 'measurement only'): no pass or fail for any winner; the winners' verdicts stay as recorded. The run is VALID when, for every timed mesh, the A/A control (two separate copies of the default SAH tree, timed in the same shuffled rounds) is within 0.25 % of 1 with a half-width of at most 0.5 %, no picture check row differs from the CPU tracer, and the default SAH tree reproduced its winner's recorded cost; an arm whose tree does not reproduce its record is not timed and its row says why. Anything else is INCOMPLETE, as is another GPU than the RTX 3080 or battery power. The per-winner table (the recorded gain holds, shrinks, is gone or reverses on the GPU, or is not feasible) is the result and is never a criterion.",
+  "passed": null,
+  "total": null,
+  "key_metrics": {},
+  "mode": "quick",
+  "dataset": null,
+  "report": null,
+  "detail": "quick run: no decision (wiring, the picture checks and the full-run estimate; never a verdict)",
+  "finished_utc": "2026-11-25T12:14:23+00:00",
+  "provenance": {
+    "flow_sha256": "5c163e6d19f0af075eae97d655b78cd399a3ce87ce7c397bfb236e14c6c27402",
+    "shared_sha256": "cc4dd83c21917a37c7971fbb2a0235e0b747b4ed21be475b9bc2ca023f39b4fb",
+    "imported_sha256": {},
+    "shared_scoped_sha256": "63ee9d6f20ff153f33d54e8c2e82dcf12a704ed5d10f1b959a384f4f73f0eedb",
+    "shared_modules": [
+      "flow_common.py",
+      "gate_spec.py",
+      "import_scan.py",
+      "pipeline.py",
+      "predict_onnx.py",
+      "stages.py",
+      "thermal.py"
+    ],
+    "git_commit": "cb5583114d7c8546fc49056f79b184f0ad493d0a",
+    "git_dirty": true,
+    "hardware": {
+      "machine_id": "amd-5900hs-laptop",
+      "cpu": "AMD Ryzen 9 5900HS with Radeon Graphics",
+      "cores": 8,
+      "threads": 16,
+      "ram_gb": 31.4,
+      "os": "Microsoft Windows 11 Pro 10.0.26200",
+      "gpus": [
+        {
+          "name": "Meta Virtual Monitor",
+          "driver": "11.1.45.729"
+        },
+        {
+          "name": "NVIDIA GeForce RTX 3080 Laptop GPU",
+          "driver": "32.0.16.1088"
+        },
+        {
+          "name": "AMD Radeon(TM) Graphics",
+          "driver": "31.0.21924.61"
+        }
+      ],
+      "power_plan": "Silent",
+      "battery_status": 2
+    },
+    "binaries": [
+      {
+        "path": "build-variants/x182/bin/nosp_x182_gpu_trace.exe",
+        "sha256": "8de12c9c2e8dd322b3f95e99f59e546f83314e6649c097ee58cdb203131875e7",
+        "stage": "tool"
+      },
+      {
+        "path": "build-variants/x182/bin/nosp_x182_gpu_trace.exe",
+        "sha256": "8de12c9c2e8dd322b3f95e99f59e546f83314e6649c097ee58cdb203131875e7",
+        "stage": "picture"
+      },
+      {
+        "path": "build-variants/x182/bin/nosp_x182_gpu_trace.exe",
+        "sha256": "8de12c9c2e8dd322b3f95e99f59e546f83314e6649c097ee58cdb203131875e7",
+        "stage": "parity"
+      },
+      {
+        "path": "build-variants/x182/bin/nosp_x182_gpu_trace.exe",
+        "sha256": "8de12c9c2e8dd322b3f95e99f59e546f83314e6649c097ee58cdb203131875e7",
+        "stage": "timing"
+      },
+      {
+        "path": "build-variants/x182/bin/nosp_x182_gpu_trace.exe",
+        "sha256": "8de12c9c2e8dd322b3f95e99f59e546f83314e6649c097ee58cdb203131875e7",
+        "stage": "shots"
+      }
+    ],
+    "stages": [
+      {
+        "name": "source",
+        "status": "ran",
+        "code_sha256": "43da3e99144dad4bf2d220e7313327cc557f00fccb00edd0f4a94edc76051b1c",
+        "resume_sha256": "738800bd2b3be7ed8c05812b353f6a3736adfee139dc94815f49b75c926c9325",
+        "finished_utc": "2026-11-25T12:13:05+00:00"
+      },
+      {
+        "name": "tool",
+        "status": "ran",
+        "code_sha256": "43da3e99144dad4bf2d220e7313327cc557f00fccb00edd0f4a94edc76051b1c",
+        "resume_sha256": "738800bd2b3be7ed8c05812b353f6a3736adfee139dc94815f49b75c926c9325",
+        "finished_utc": "2026-11-25T12:13:10+00:00"
+      },
+      {
+        "name": "recipes",
+        "status": "ran",
+        "code_sha256": "43da3e99144dad4bf2d220e7313327cc557f00fccb00edd0f4a94edc76051b1c",
+        "resume_sha256": "738800bd2b3be7ed8c05812b353f6a3736adfee139dc94815f49b75c926c9325",
+        "finished_utc": "2026-11-25T12:13:10+00:00"
+      },
+      {
+        "name": "picture",
+        "status": "ran",
+        "code_sha256": "43da3e99144dad4bf2d220e7313327cc557f00fccb00edd0f4a94edc76051b1c",
+        "resume_sha256": "738800bd2b3be7ed8c05812b353f6a3736adfee139dc94815f49b75c926c9325",
+        "finished_utc": "2026-11-25T12:13:35+00:00"
+      },
+      {
+        "name": "parity",
+        "status": "ran",
+        "code_sha256": "43da3e99144dad4bf2d220e7313327cc557f00fccb00edd0f4a94edc76051b1c",
+        "resume_sha256": "738800bd2b3be7ed8c05812b353f6a3736adfee139dc94815f49b75c926c9325",
+        "finished_utc": "2026-11-25T12:13:41+00:00"
+      },
+      {
+        "name": "estimate",
+        "status": "ran",
+        "code_sha256": "43da3e99144dad4bf2d220e7313327cc557f00fccb00edd0f4a94edc76051b1c",
+        "resume_sha256": "738800bd2b3be7ed8c05812b353f6a3736adfee139dc94815f49b75c926c9325",
+        "finished_utc": "2026-11-25T12:13:41+00:00"
+      },
+      {
+        "name": "timing",
+        "status": "ran",
+        "code_sha256": "43da3e99144dad4bf2d220e7313327cc557f00fccb00edd0f4a94edc76051b1c",
+        "resume_sha256": "738800bd2b3be7ed8c05812b353f6a3736adfee139dc94815f49b75c926c9325",
+        "finished_utc": "2026-11-25T12:14:10+00:00"
+      },
+      {
+        "name": "shots",
+        "status": "ran",
+        "code_sha256": "43da3e99144dad4bf2d220e7313327cc557f00fccb00edd0f4a94edc76051b1c",
+        "resume_sha256": "738800bd2b3be7ed8c05812b353f6a3736adfee139dc94815f49b75c926c9325",
+        "finished_utc": "2026-11-25T12:14:14+00:00"
+      },
+      {
+        "name": "score",
+        "status": "ran",
+        "code_sha256": "43da3e99144dad4bf2d220e7313327cc557f00fccb00edd0f4a94edc76051b1c",
+        "resume_sha256": "738800bd2b3be7ed8c05812b353f6a3736adfee139dc94815f49b75c926c9325",
+        "finished_utc": "2026-11-25T12:14:14+00:00"
+      },
+      {
+        "name": "summary",
+        "status": "ran",
+        "code_sha256": "43da3e99144dad4bf2d220e7313327cc557f00fccb00edd0f4a94edc76051b1c",
+        "resume_sha256": "738800bd2b3be7ed8c05812b353f6a3736adfee139dc94815f49b75c926c9325",
+        "finished_utc": "2026-11-25T12:14:14+00:00"
+      }
+    ],
+    "gate_spec": {
+      "quantifier": "every",
+      "unit": "timed mesh",
+      "criteria": [
+        {
+          "metric": "aa_abs_error",
+          "op": "<=",
+          "threshold": 0.0025
+        },
+        {
+          "metric": "aa_half_width",
+          "op": "<=",
+          "threshold": 0.005
+        },
+        {
+          "metric": "picture_bad_rows",
+          "op": "==",
+          "threshold": 0
+        },
+        {
+          "metric": "baseline_parity_bad",
+          "op": "==",
+          "threshold": 0
+        }
+      ],
+      "quantifier_phrase": "for every timed mesh",
+      "at_least": null,
+      "required_units": [],
+      "min_units": 1,
+      "baseline": "none: a measurement. The A/A control (two separate copies of the default SAH tree in the same shuffled rounds) is the noise control; the winners' GPU ratios are reported, never gated",
+      "baseline_nested": false,
+      "model_scored": false,
+      "min_views_full": 216,
+      "min_seeds_full": 1,
+      "notes": "a FAIL can only mean the timing of a mesh is not usable; the flow raises INCOMPLETE for that before it decides. It never says a tree is slower or faster.",
+      "describe": "every timed mesh: aa_abs_error <= 0.0025 and aa_half_width <= 0.005 and picture_bad_rows == 0 and baseline_parity_bad == 0"
+    },
+    "units": {
+      "views": 36,
+      "seeds": null
+    },
+    "predictions": []
+  }
+}
