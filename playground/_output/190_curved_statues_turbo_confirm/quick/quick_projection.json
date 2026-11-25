@@ -1,0 +1,14 @@
+{
+ "minutes": 35.63491023579117,
+ "low": 28.507928188632935,
+ "high": 53.45236535368675,
+ "timing_minutes": 34.29627788065748,
+ "other_minutes": 1.3386323551336925,
+ "tool_sha256": "62527c4e68cab9721b74f67a13c1e86dba00c8ac735d95eca2248c519b613ed0",
+ "per_mesh_rate_ms": {
+  "armadillo": 4.951975308641975,
+  "dragon_res1": 9.607222222222223
+ },
+ "mean_rate_ms": 7.279598765432099,
+ "basis": "183's Silent rounds time per command, scaled by the Turbo/Silent rate measured in this quick run (warm-up rounds counted); profile and screenshot seconds scaled by mesh count"
+}

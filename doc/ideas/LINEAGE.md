@@ -232,7 +232,7 @@ graph LR
   n181["181 orientation trees"]:::notrun
   n182["182 gpu tracer remeasure"]:::pass
   n183["183 curved occlusion statues"]:::pass
-  n190["190 curved statues turbo confirm"]:::notrun
+  n190["190 curved statues turbo confirm"]:::pass
   n1 --> n18
   n18 --> n19
   n18 --> n20
@@ -574,7 +574,7 @@ graph LR
 | 181 orientation trees | gradient | not run | 75 | - | One tree per camera-facing region of the same mesh: n regions of view directions, each tree holding only the triangles seen from its region, with direction-aware splits and real triangle cutting, picked by the nearest region. Winner 75 keeps many whole-mesh trees that differ only in the root plane and picks one per view. |
 | 182 gpu tracer remeasure | gradient | PASS | 81 | - | Idea 81's timing of the root-split trees moved to the GPU: a compute-shader tracer for our own trees, checked against the CPU tracer, on which each ray-tracing tree winner's trees are timed again. Every ray-tracing tree winner (09, 14, 47, 56, 59, 61, 62, 75, 81) was measured on the CPU. |
 | 183 curved occlusion statues | culling | PASS | 179 | 190 | Idea 179's curved occlusion field tried on four large statues with complex, self-hiding features (Lucy, Happy Buddha, Armadillo, Thai Statue): does the dragon pattern hold? Idea 179 rests on its 12-mesh gate and is conditionally good: its field skips 30.5 % of the triangles on dragon_res1, a mesh that hides much of itself, and 3.0 % on T500k_1. |
-| 190 curved statues turbo confirm | culling | not run | 183 | - | Winner 183 timed again with the laptop in Turbo: the same tool, meshes, views, trained fields and commands; only the power mode changes. Winner 183's full run was recorded with the laptop in Silent mode. |
+| 190 curved statues turbo confirm | culling | PASS | 183 | - | Winner 183 timed again with the laptop in Turbo: the same tool, meshes, views, trained fields and commands; only the power mode changes. Winner 183's full run was recorded with the laptop in Silent mode. |
 
 ## Failures by class
 
