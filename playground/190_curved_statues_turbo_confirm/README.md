@@ -4,7 +4,7 @@
 
 **Abstract:** Winner 183's full run was recorded with the laptop in Silent mode. Its result is a ratio inside one run with a clean A/A control, but it was never seen in Turbo, the mode of the other winners' records. This idea re-times it: the trained fields, the stored masks and the held-out views are read from the winner's frozen output and checked against its manifest, the tool binary is the one in the winner's verdict, and the 15 timing commands are the ones the winner's full run issued. Nothing is labelled or trained. The flow refuses to start unless the power plan reads Turbo. The gate is 183's option A, unchanged.
 
-**Current status:** **Not run**: the flow exists, and it has no full or quick verdict.
+**Current status:** **PASS** (5/5 units, full run 2026-11-25).
 
 **Integrity check (2026-11-09):** not checked
 
@@ -23,7 +23,7 @@ Decided by `GateSpec`: **at least 4** `large self-hiding mesh`, minimum 5 unit(s
 
 Baseline: the whole-mesh draw (one draw call, hardware back-face culling), same tool, same rounds, every cost inside.
 
-Note: Gate CONFIRMED by the owner 2026-11-25: winner 183's option A, unchanged (field faster than the whole-mesh draw on at least 4 of the 5 large self-hiding meshes, worst of 3 seeds, CI upper end below 1; A/A within 0.25 %; RTX 3080; power plan Turbo). Scope by the owner's multiple choice: re-time only. PASS means 183 holds in Turbo; on a FAIL the owner decides. Built 2026-11-25, NOT RUN.
+Note: Gate CONFIRMED by the owner 2026-11-25: winner 183's option A, unchanged (field faster than the whole-mesh draw on at least 4 of the 5 large self-hiding meshes, worst of 3 seeds, CI upper end below 1; A/A within 0.25 %; RTX 3080; power plan Turbo). Scope by the owner's multiple choice: re-time only. PASS means 183 holds in Turbo; on a FAIL the owner decides. PASS 2026-11-25 (full re-time in Turbo, 38 minutes), 5/5: field faster than the whole-mesh draw by 13.6 % (armadillo), 21.8 % (happy_buddha), 14.0 % (lucy_2m5), 16.8 % (thai_statue_2m5), 17.8 % (dragon_res1), against 20.0, 24.4, 16.6, 19.3 and 20.1 % in 183's Silent record; A/A within 0.014 %. Winner 183 holds in Turbo with a smaller gain. A confirmation, not a new method: not graduated.
 
 - **Folder:** [`playground/190_curved_statues_turbo_confirm/`](./)
 - **Flow:** [`scripts/run_flow.py`](./scripts/run_flow.py)
@@ -34,7 +34,7 @@ All ideas: [`doc/ideas/README.md`](../../doc/ideas/README.md)
 
 <!-- idea-card:end -->
 
-Status: **BUILT (2026-11-25), NOT RUN.** No frame timed, no result, no verdict.
+Status: **RUN (2026-11-25, Turbo): PASS 5 of 5. Winner 183 holds in Turbo, with a smaller gain** (13.6 to 21.8 % faster than the whole-mesh draw, against 16.6 to 24.4 % in the Silent record; A/A within 0.014 %). The full re-time took 38 minutes. This is a confirmation of winner 183, not a new method.
 Plan: `.ignore/implementation/plan_190_curved_statues_turbo_confirm.md`. Parent: winner 183
 (`winning_ideas/183_curved_occlusion_statues/`), read and never edited; idea 179's tool, called unchanged.
 

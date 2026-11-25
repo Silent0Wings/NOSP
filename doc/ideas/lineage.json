@@ -4046,7 +4046,7 @@
     "183_curved_occlusion_statues"
    ],
    "builds_on": [],
-   "status": "not run",
+   "status": "PASS",
    "plans": [
     "plan_190_curved_statues_turbo_confirm.md"
    ],
