@@ -1,0 +1,50 @@
+{
+  "_about": "Idea 183 step 2 (timed flow) settings. The gate itself is read from configs/gate.yaml, never copied here. Values below are fixed before any timed run; the timeouts are about 2 times an estimate and are re-set after the quick run's measured rates.",
+  "train_views": 2048,
+  "train_views_larger": 4096,
+  "use_larger_train_views": false,
+  "_train_views_note": "2048 is the value step 1 used (idea 179's default). 179's density check flagged every statue; set use_larger_train_views to true for 4096 only by the owner's choice (it changes the training, so it is recorded in the verdict).",
+  "validation_views": 256,
+  "view_seed_offset": 7,
+  "_view_seed_offset_note": "Added to idea 179's view_seed in memory. 0 made the first full attempt stop in the tool stage (2026-11-25, before any labelling or timing): thai_statue_2m5 had a training view on a held-out view. 7 was chosen before any frame was timed; 179's check still guards every mesh.",
+  "limit_minutes": 180,
+  "stall_seconds": 900,
+  "timeouts_minutes": {
+    "tool_start": 15,
+    "labels": 15,
+    "train": 60,
+    "check": 30,
+    "share": 30,
+    "timing_per_mesh_seed": 45,
+    "profile": 20,
+    "shots": 15
+  },
+  "cooldown": {
+    "heavy_hours": 2.0,
+    "idle_minutes": 50,
+    "resume_below_c": 47
+  },
+  "statistics": {
+    "bootstrap_resamples": 2000,
+    "bootstrap_seed": 20261830,
+    "aa_max_error": 0.0025,
+    "aa_max_halfwidth": 0.005,
+    "_aa_note": "gate.yaml states the A/A limits in prose (within 0.25 % of 1, half-width at most 0.5 %); the numbers are written here once."
+  },
+  "profile": {
+    "views": 4,
+    "frames": 64,
+    "path_amp_deg": 4.0
+  },
+  "screenshot_views": 3,
+  "quick": {
+    "meshes": ["armadillo", "dragon_res1"],
+    "seeds": [1337],
+    "train_views": 256,
+    "validation_views": 32,
+    "held_views": 12,
+    "warmup": 2,
+    "repeats": 3,
+    "profile_views": 2
+  }
+}

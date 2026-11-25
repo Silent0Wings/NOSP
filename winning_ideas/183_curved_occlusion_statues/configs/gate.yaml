@@ -1,0 +1,73 @@
+# Idea 183 gate -- STATUS: CONFIRMED by the owner on 2026-11-25: option A (field faster than the whole-mesh draw on at
+# least 4 of the 5 large self-hiding meshes; stored masks timed and reported, not gated). Confirmed before any frame was timed.
+# Step 1 (the skip-share check) is a measurement aid and never a result: README.md, "Step 1".
+# Once the owner confirms, the chosen option is written as the gate, the status becomes CONFIRMED, and the thresholds
+# never move after a full result is seen (PLAYGROUND_RULES.md rule 4).
+# Plan: .ignore/implementation/plan_183_curved_occlusion_statues.md
+
+status: CONFIRMED
+confirmed_by: owner
+confirmed_on: 2026-11-25
+confirmed_option: A
+proposed_on: 2026-11-25
+recommended_option: A
+
+# What every option shares.
+gated_arm: field              # idea 179's curved occlusion field, unchanged: zone test, blend of the 3 nearest anchors,
+                              # coefficients, 2 KB upload, one GPU scoring pass, one indirect draw; inference counted
+baseline_arm: whole           # the whole-mesh draw (one draw call, hardware back-face culling), same tool, same rounds
+aa_arm: whole_b               # A/A twin: within 0.25 % of 1 with half-width at most 0.5 %, else INCOMPLETE
+renderer_required: RTX 3080   # else INCOMPLETE
+unit: large self-hiding mesh
+unit_passes_when: >-
+  for the worst of the seeds 1337, 2024, 7, the median over the mesh's 108 held-out views of field / whole is below 1
+  and the 95 % bootstrap upper end is below 1 (frame time, every cost inside the timed frame)
+holes: reported only, never a criterion (owner rule)
+limitation_disclaimer: >-
+  a graduation says in its first lines: (1) the method helps on large meshes that hide much of themselves and does not
+  help on meshes with little self-hiding (idea 179: 3.0 % of T500k_1 skipped, below break-even); (2) Lucy and the Thai
+  Statue were run as simplified copies (about 2.5 million triangles, vertex clustering), not at full size; (3) how the
+  stored mask at equal wrong pixels compared in the timed run
+
+options:
+  A:
+    name: Faster than the whole mesh on the large self-hiding meshes, stored mask reported
+    sentence: >-
+      PASS when arm field is faster than the whole-mesh draw on at least 4 of the 5 large self-hiding meshes
+      (armadillo, happy_buddha, lucy_2m5, thai_statue_2m5, dragon_res1). The nearest-view stored mask and the stored
+      mask widened to the field's wrong pixels are timed beside it and reported, not gated.
+    at_least: 4
+    of: 5
+    mask_at_equal_wrong_pixels: reported
+  B:
+    name: The same on every mesh
+    sentence: >-
+      PASS when arm field is faster than the whole-mesh draw on all 5 of the 5 large self-hiding meshes. Stored masks
+      reported, not gated.
+    at_least: 5
+    of: 5
+    mask_at_equal_wrong_pixels: reported
+  C:
+    name: Also at least as fast as the stored mask at equal wrong pixels
+    sentence: >-
+      PASS when, on at least 4 of the 5 large self-hiding meshes, arm field is faster than the whole-mesh draw AND not
+      slower than the stored mask widened to the field's wrong pixels (median of field / widened mask at or below 1,
+      worst of 3 seeds). Step 1 says the widened mask skips more triangles on every mesh checked, so this option is
+      expected to FAIL; it is the option to pick for the claim "better than a table".
+    at_least: 4
+    of: 5
+    mask_at_equal_wrong_pixels: gated
+
+# The timed full run the options share (step 2; built only after the owner's choice).
+full_run:
+  meshes: [armadillo, happy_buddha, lucy_2m5, thai_statue_2m5, dragon_res1]
+  seeds: [1337, 2024, 7]
+  train_views: 2048
+  held_views: 108
+  frames: 64
+  warmup: 5
+  repeats: 20
+  arms: [whole, whole_b, field, stored_mask, stored_mask_wide]
+  estimate: scripts/estimate.py (idea 179's rates and rule; plus or minus a third; cooldowns not included)
+  # About 95 minutes for these five meshes (2026-11-25). The Thai Statue at its full 10 million triangles ran in step 1
+  # and could replace thai_statue_2m5; by the same rates that adds about 2 hours of timing.

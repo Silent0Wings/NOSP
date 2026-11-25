@@ -1,0 +1,2 @@
+[x179] renderer=NVIDIA GeForce RTX 3080 Laptop GPU/PCIe/SSE2 gl=4.3 units=16992 triangles=1087474
+FIELD_CHECK model=C:\Users\Gica\Github_Clones\NOSP-\playground\_output\183_curved_occlusion_statues\full\06_train\happy_buddha\seed7\atlas.x179f.bin kind=0 D=256 K=1792 views=16 fallback_views=0 units=271872 max_abs_err=2.38e-06 differing_units=0 boundary_units=90 half_vs_exact_max=0.0015 avx2_max=6.68e-06 theta_max=0 vertex_pass=1 vertex_pass_differing=0 uniform_path=1 uniform_max_abs_err=7.15e-06 uniform_differing=0 teeth=1 ok=1

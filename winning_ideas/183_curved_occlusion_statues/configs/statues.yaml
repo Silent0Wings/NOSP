@@ -1,0 +1,69 @@
+# Idea 183: the meshes of the skip-share check (step 1) and how each was made. The mesh files are NOT in the repository
+# (external/ is git-ignored); scripts/mesh_prep.py re-creates them from the downloads named in DEPENDENCIES.md.
+# Source of all four: the Stanford 3D Scanning Repository, https://graphics.stanford.edu/data/3Dscanrep/
+# Terms (that page): research use, credit to the Stanford Computer Graphics Laboratory, no commercial use without
+# permission; the buddha, the Thai statue and Lucy have religious significance: no morphing, no Boolean operations, no
+# breaking or melting. Only still pictures of the unmodified shape are made here.
+
+idea179: playground/179_curved_occlusion_large_meshes     # called unchanged: its scripts, its tool, its settings
+seed: 1337                                                 # idea 179's first seed
+converted_dir: external/3d/stanford/converted
+tool_views_max_triangles: 1200000    # above this the tool's per-view pass is skipped (36 tool starts, each loads the
+                                     # mesh); the counts then come from the labels, which idea 179 showed equal
+stall_seconds: 900
+
+# file: under converted_dir. published: the count on the Stanford page. simplified: made by uniform vertex clustering.
+meshes:
+  armadillo:
+    statue: Armadillo
+    file: armadillo.obj.txt
+    source: https://graphics.stanford.edu/pub/3Dscanrep/armadillo/Armadillo.ply.gz
+    published_triangles: 345944
+    simplified: false
+  happy_buddha:
+    statue: Happy Buddha
+    file: happy_buddha.obj.txt
+    source: https://graphics.stanford.edu/pub/3Dscanrep/happy/happy_recon.tar.gz   # member happy_vrip.ply
+    published_triangles: 1087716
+    simplified: false
+  thai_statue:
+    statue: Thai Statue
+    file: thai_statue.obj.txt
+    source: https://graphics.stanford.edu/data/3Dscanrep/xyzrgb/xyzrgb_statuette.ply.gz
+    published_triangles: 10000000
+    simplified: false
+  thai_statue_2m5:
+    statue: Thai Statue
+    file: thai_statue_2m5.obj.txt
+    source: https://graphics.stanford.edu/data/3Dscanrep/xyzrgb/xyzrgb_statuette.ply.gz
+    published_triangles: 10000000
+    simplified: true
+  thai_statue_1m:
+    statue: Thai Statue
+    file: thai_statue_1m.obj.txt
+    source: https://graphics.stanford.edu/data/3Dscanrep/xyzrgb/xyzrgb_statuette.ply.gz
+    published_triangles: 10000000
+    simplified: true
+  lucy_2m5:
+    statue: Lucy
+    file: lucy_2m5.obj.txt
+    source: https://graphics.stanford.edu/data/3Dscanrep/lucy.tar.gz               # member lucy.ply
+    published_triangles: 28055742
+    simplified: true
+  lucy_1m:
+    statue: Lucy
+    file: lucy_1m.obj.txt
+    source: https://graphics.stanford.edu/data/3Dscanrep/lucy.tar.gz
+    published_triangles: 28055742
+    simplified: true
+  dragon_res1:      # idea 179's mesh, run again here on the same views only for the added `equal` stage; the
+    statue: Stanford Dragon   # table's dragon_res1 row is idea 179's own record (`reference` below)
+    path: external/3d/dragon_res1.obj.txt
+    file: dragon_res1.obj.txt
+    source: scripts/fetch_dragon.py (external/3d/DRAGON.md)
+    published_triangles: 871414
+    simplified: false
+
+# The comparison row, read from idea 179's own record.
+reference:
+  dragon_res1: playground/_output/179_curved_occlusion_large_meshes/skip_share/dragon_res1/skip_share.json
