@@ -16,7 +16,10 @@ and the ONNX export contract. What is new is the loop:
   * GPU only. The device comes from playground/_shared/gpu_train.py `resolve_device()`; anything but CUDA is
     refused here (`require_cuda`), and NOSP_ALLOW_CPU_TRAIN (the shared helper's CPU switch) is refused too.
     There is no CPU fallback: the process exits 7 and the flow ends ERROR.
-  * The whole dataset sits on the GPU as tensors (4,800 training views x 153 costs); batches are index gathers.
+  * The whole dataset sits on the GPU as tensors (4,800 training views x 153 costs). Each epoch gathers its
+    shuffled rows once; a batch is a slice of that (no per-step gather, nothing read from the host).
+  * Every epoch's seconds are recorded (the device is already waited for by the validation value), so a quick
+    run's full-run estimate can leave out the start-up of the first epoch (`steady_step_seconds`).
   * The idea's own training / validation views (split.json). Validation views come from the same near region as
     the test views, and are never tested.
   * Early stop (the fault found in idea 22: seed 7 kept epoch 1 of 31, seed 1337 kept epoch 11 of 41):
@@ -281,6 +284,35 @@ def load_arrays(dataset: Path, train_views: Sequence[int]) -> Dict[str, Any]:
 
 
 BATCH_KEYS = ("pose", "costs", "axis", "offset", "best_cost", "depth", "mode")
+LOSS_KEYS = ("pose", "costs", "offset", "best_cost", "depth", "mode")  # what batch_loss reads; "axis" is not used
+
+
+def steps_per_epoch(train_views: int, batch_size: int) -> int:
+    return max(1, math.ceil(int(train_views) / max(1, int(batch_size))))
+
+
+def steady_step_seconds(runs: Sequence[Mapping[str, Any]], batch_size: int) -> Dict[str, Any]:
+    """Seconds of one training step once the process is warm, from the trainer's records (result.json rows).
+
+    With per-epoch seconds: the median over every seed's epochs but its first (the first epoch of a seed holds
+    the start-up: lazy imports, CUDA kernels, the first allocations), each divided by its steps. A record without
+    per-epoch seconds, or with one epoch only, falls back to the fastest seed's whole time per step, which still
+    holds start-up: an upper figure, and marked so. An epoch's validation pass is counted into its steps' time."""
+    steady: List[float] = []
+    whole: List[float] = []
+    for run in runs:
+        steps = int(run.get("steps_per_epoch") or steps_per_epoch(run["train_views"], batch_size))
+        epochs = max(1, int(run["epochs_run"]))
+        whole.append(float(run["seconds"]) / (epochs * steps))
+        steady += [float(sec) / steps for sec in list(run.get("epoch_seconds") or [])[1:]]
+    if steady:
+        steady.sort()
+        mid = len(steady) // 2
+        value = steady[mid] if len(steady) % 2 else 0.5 * (steady[mid - 1] + steady[mid])
+        return {"step_seconds": value, "basis": "steady", "epochs_used": len(steady)}
+    if not whole:
+        raise ValueError("no training run to take a step time from")
+    return {"step_seconds": min(whole), "basis": "whole_run_upper", "epochs_used": 0}
 
 
 # -- training ------------------------------------------------------------------------------------------------
@@ -293,7 +325,7 @@ def train_one_seed(arrays: Mapping[str, Any], train_views: Sequence[int], val_vi
     import numpy as np
     import torch
     import gpu_train as GT  # type: ignore  # resolve_device is called by training_device(); `device` is its record
-    from nosp_train import losses as L  # type: ignore
+    from nosp_train import losses as L  # type: ignore  # imported before the clock starts
 
     rec = require_cuda(device)
     dev = torch.device(rec["device"])
@@ -308,7 +340,8 @@ def train_one_seed(arrays: Mapping[str, Any], train_views: Sequence[int], val_vi
         raise ValueError("a validation view is also a training view")
 
     with GT.numeric_mode(dev.type):
-        data = {k: torch.as_tensor(np.asarray(arrays[k]), device=dev) for k in BATCH_KEYS}
+        # np.array copies: the dataset's arrays are read-only views, which torch warns about.
+        data = {k: torch.as_tensor(np.array(arrays[k]), device=dev) for k in LOSS_KEYS}
         val = {k: v[val_rows] for k, v in data.items()}
 
         GT.train_seed_everything(int(seed))  # before the weights are drawn, as TrainingSession does
@@ -323,18 +356,19 @@ def train_one_seed(arrays: Mapping[str, Any], train_views: Sequence[int], val_vi
         history: List[Dict[str, Any]] = []
         n = int(len(train_rows))
         t0 = GT.synced_clock(dev.type)
+        epoch_t0 = t0
         for epoch in range(1, rule.max_epochs + 1):
             model.train()
             order = train_rows[torch.randperm(n, generator=order_gen, device=dev)]
+            shuffled = {k: v[order] for k, v in data.items()}  # one gather per epoch; batches are slices of it
             loss_sum = torch.zeros((), device=dev)
             for start in range(0, n, batch_size):
-                rows = order[start:start + batch_size]
-                batch = {k: v[rows] for k, v in data.items()}
+                batch = {k: v[start:start + batch_size] for k, v in shuffled.items()}
                 optimizer.zero_grad(set_to_none=True)
                 total = batch_loss(config, model.forward_with_mode(batch["pose"]), batch)
                 total.backward()
                 optimizer.step()
-                loss_sum += total.detach() * len(rows)
+                loss_sum += total.detach() * len(batch["pose"])
             lr = float(optimizer.param_groups[0]["lr"])
             scheduler.step()
 
@@ -349,8 +383,11 @@ def train_one_seed(arrays: Mapping[str, Any], train_views: Sequence[int], val_vi
             if stopper.update(val_value):
                 best_state = {k: v.detach().clone() for k, v in model.state_dict().items()}
             smooth = stopper.smoothed[epoch - 1] if not was_stopped else None
-            history.append({"epoch": epoch, "lr": lr, "train_loss": float(loss_sum) / n, "val_expected_cost_ratio": val_value,
-                            "val_smoothed": smooth, "kept_epoch": stopper.best_epoch})
+            train_loss = float(loss_sum) / n  # reads the device: its queued work of this epoch is done here
+            now = time.perf_counter()
+            history.append({"epoch": epoch, "lr": lr, "train_loss": train_loss, "val_expected_cost_ratio": val_value,
+                            "val_smoothed": smooth, "kept_epoch": stopper.best_epoch, "seconds": now - epoch_t0})
+            epoch_t0 = now
             say(f"[train] seed {seed} epoch {epoch}/{rule.max_epochs} loss {history[-1]['train_loss']:.5f} "
                 f"val {val_value:.5f} smoothed {'-' if smooth is None else format(smooth, '.5f')} "
                 f"kept {stopper.best_epoch}" + (" (early stop reached)" if stopper.stopped and not was_stopped else ""))
@@ -368,7 +405,9 @@ def train_one_seed(arrays: Mapping[str, Any], train_views: Sequence[int], val_vi
               "model": {"hidden_width": int(model.hidden_width), "depth": int(model.depth),
                         "fourier_bands": int(model.fourier_bands), "include_raw": bool(model.encoder.include_raw),
                         "offset_min": float(model.offset_min), "offset_max": float(model.offset_max)},
-              "train_views": n, "val_views": int(len(val_rows))}
+              "train_views": n, "val_views": int(len(val_rows)), "batch_size": batch_size,
+              "steps_per_epoch": steps_per_epoch(n, batch_size),
+              "epoch_seconds": [round(float(h["seconds"]), 6) for h in history]}
     return result
 
 
@@ -445,7 +484,8 @@ def train_all(dataset: Path, split_path: Path, config_path: Path, seeds: Sequenc
                              {"nosp.idea177_arm": arm, "nosp.idea177_seed": str(seed)})
             onnx[arm] = {"onnx": str(path), "sha256": sha}
         record = {k: got[k] for k in ("seed", "stop", "epochs_run", "seconds", "device", "device_name", "torch_build",
-                                      "parameters", "model", "train_views", "val_views")}
+                                      "parameters", "model", "train_views", "val_views", "batch_size",
+                                      "steps_per_epoch", "epoch_seconds")}
         record["onnx"] = onnx
         (seed_dir / "result.json").write_text(json.dumps(record, indent=2), encoding="utf-8")
         print(f"[train] seed {seed} done in {got['seconds']:.1f} s on {got['device']}: kept epoch "

@@ -110,6 +110,14 @@ tools\training\.venv\Scripts\python.exe playground\177_axis_split_near_view_hold
 240 directions x 6 distances, 16 x 16 rays, 2 seeds, 3 epochs. Its summary ends with a full-run estimate from its own
 measured rates. If that estimate is over 6 hours: stop and ask the owner.
 
+A quick run never decides: it prints the gate table marked "wiring only" and ends **INCOMPLETE (exit 3)**, with no
+`reported_arms.json` (changed 2026-11-25; the first quick run printed FAIL, exit 4, from 2 seeds and 3 epochs).
+The training part of the estimate is steps x the warm step time (each seed's first epoch is left out; the trainer
+writes every epoch's seconds). The first quick run's "training about 118 min" was the old formula: it divided the
+first seed's 0.7 s, mostly start-up, by 3 short epochs and scaled that to the full run. From that run's record the
+new formula gives at most 46 min (start-up still inside, no per-epoch times yet); a step of forward, loss and
+backward takes about 4 ms, which is about 10 min for the 123,200 steps of 8 seeds. The next quick run measures it.
+
 **2. Full run, gated mesh** (`high_depth_complexity`). About 2 hours (collection 30 min, training 15 min, scoring 60
 to 75 min); limit 4 hours; stall 15 minutes.
 

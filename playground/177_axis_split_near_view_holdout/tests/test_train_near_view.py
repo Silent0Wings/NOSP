@@ -239,6 +239,41 @@ def test_the_command_line_exits_7_when_the_cpu_switch_is_set(monkeypatch, tmp_pa
     assert not list(tmp_path.iterdir())  # nothing was written, nothing was trained
 
 
+# -- the step time behind the full-run estimate -----------------------------------------------------------------
+
+def test_steps_per_epoch_counts_the_last_short_batch():
+    assert T.steps_per_epoch(4920, 64) == 77 and T.steps_per_epoch(64, 64) == 1 and T.steps_per_epoch(65, 64) == 2
+    assert T.steps_per_epoch(270, 64) == 5 and T.steps_per_epoch(0, 64) == 1
+
+
+def test_the_steady_step_time_leaves_out_each_seeds_first_epoch():
+    runs = [{"epochs_run": 3, "seconds": 0.9, "train_views": 270, "steps_per_epoch": 5, "epoch_seconds": [0.8, 0.05, 0.05]},
+            {"epochs_run": 3, "seconds": 0.5, "train_views": 270, "steps_per_epoch": 5, "epoch_seconds": [0.4, 0.04, 0.06]}]
+    got = T.steady_step_seconds(runs, 64)
+    assert got["basis"] == "steady" and got["epochs_used"] == 4
+    assert got["step_seconds"] == pytest.approx(0.01)  # the median of 0.05, 0.05, 0.04, 0.06 over 5 steps
+
+
+def test_the_steady_step_time_falls_back_to_the_fastest_whole_seed_and_says_so():
+    runs = [{"epochs_run": 3, "seconds": 0.9, "train_views": 270}, {"epochs_run": 3, "seconds": 0.3, "train_views": 270}]
+    got = T.steady_step_seconds(runs, 64)
+    assert got["basis"] == "whole_run_upper" and got["step_seconds"] == pytest.approx(0.3 / 15)
+    one_epoch = [{"epochs_run": 1, "seconds": 0.5, "train_views": 64, "epoch_seconds": [0.5]}]
+    assert T.steady_step_seconds(one_epoch, 64)["basis"] == "whole_run_upper"
+    with pytest.raises(ValueError):
+        T.steady_step_seconds([], 64)
+
+
+def test_the_loop_keeps_the_data_on_the_device_and_slices_one_gather_per_epoch():
+    """Static: no per-step gather from the whole dataset, no data loader, nothing moved from the host in the loop."""
+    text = (IDEA / "scripts" / "train_near_view.py").read_text(encoding="utf-8")
+    loop = text[text.index("for epoch in range(1, rule.max_epochs + 1):"):text.index("seconds = GT.synced_clock(dev.type) - t0")]
+    assert "shuffled = {k: v[order] for k, v in data.items()}" in loop
+    assert "v[start:start + batch_size] for k, v in shuffled.items()" in loop
+    assert "DataLoader" not in text and ".cpu()" not in loop and "np." not in loop and "torch.as_tensor" not in loop
+    assert set(T.LOSS_KEYS) < set(T.BATCH_KEYS) and "axis" not in T.LOSS_KEYS
+
+
 # -- the GPU smoke ------------------------------------------------------------------------------------------
 
 def _tiny_arrays(count: int = 96):
@@ -268,6 +303,8 @@ def test_gpu_smoke_three_epochs_on_cuda():
     assert set(got["state_early"]) == set(got["state_fixed"])
     assert all(v.device.type == "cpu" for v in got["state_early"].values())  # handed back on the host for export
     assert got["parameters"] > 10000 and got["model"]["fourier_bands"] == 4
+    assert got["steps_per_epoch"] == 2 and got["batch_size"] == 64 and len(got["epoch_seconds"]) == 3
+    assert all(sec > 0 for sec in got["epoch_seconds"]) and sum(got["epoch_seconds"]) <= got["seconds"] + 0.05
 
 
 def test_gpu_smoke_exports_a_bound_graph(tmp_path):

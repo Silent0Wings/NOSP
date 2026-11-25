@@ -84,6 +84,94 @@ def fit_ms_per_cost_unit(ray_rows: Sequence[Mapping[str, str]]) -> Dict[str, flo
             "fit_error_pct": max(mean_abs, worst_tree), "rows": float(len(ray_rows))}
 
 
+def _fit_errors(ray_rows: Sequence[Mapping[str, str]], ms: Sequence[float], predicted: Sequence[float]
+                ) -> Tuple[float, float]:
+    """(summed absolute error over the summed ms, the worst tree's error on its whole-path total), in percent:
+    the two errors of fit_ms_per_cost_unit, for any prediction."""
+    mean_abs = 100.0 * sum(abs(m - p) for m, p in zip(ms, predicted)) / sum(ms)
+    per_tree: Dict[str, List[float]] = {}
+    for r, m, p in zip(ray_rows, ms, predicted):
+        t = per_tree.setdefault(r["tree"], [0.0, 0.0])
+        t[0] += m
+        t[1] += p
+    return mean_abs, max(100.0 * abs(m - p) / m for m, p in per_tree.values())
+
+
+def fit_diagnostics(ray_rows: Sequence[Mapping[str, str]]) -> Dict[str, float]:
+    """Reported beside the one-number fit, never used to convert and never part of the decision rule.
+
+    Why: the quick run of 2026-11-25 (dragon_res4) had a one-term fit error of 13.5 % with repeats 1.2 % apart,
+    so the error is the model's, not noise. These numbers say where it comes from.
+
+    1. A second fit with a constant per frame: ms = a * cost + b * frames (least squares). Its two errors are the
+       same two as the one-term fit's. On that run the error fell (13.5 -> 7.8 %) but b came out NEGATIVE: the
+       misfit is not a fixed cost per ray; expensive segments cost more ms per cost unit than cheap ones.
+    2. The whole-path tree against the schedulable trees: ms per cost unit of each, and the gap in percent. The
+       whole-path tree is the baseline of every gain, so a gap here biases every gain read in cost units.
+    3. The transfer check, on the nominal path: the free-swap schedule that cost units choose (the cheapest
+       schedulable tree of every segment), its gain over the whole-path tree in cost units and the gain of the SAME
+       schedule in traced ms. `cost_gain_overstates_ms_gain_pct` is how much larger the first is, in percent of
+       the second; `ms_saved_converted_over_traced` is the ms the one-term rate says that schedule saves over the
+       ms it saves. 1.0 means cost units stand for ms where it matters (differences between trees)."""
+    need_columns(ray_rows, ("tree", "role", "segment", "frames", "cost_units", "median_ms"), "ray_work.csv")
+    cost = [number(r["cost_units"]) for r in ray_rows]
+    ms = [number(r["median_ms"]) for r in ray_rows]
+    frames = [number(r["frames"]) for r in ray_rows]
+    out: Dict[str, float] = {}
+
+    # 1. cost + a constant per frame (2 x 2 normal equations; a flat cost column has no second term to find)
+    scc = sum(c * c for c in cost)
+    scf = sum(c * f for c, f in zip(cost, frames))
+    sff = sum(f * f for f in frames)
+    scm = sum(c * m for c, m in zip(cost, ms))
+    sfm = sum(f * m for f, m in zip(frames, ms))
+    det = scc * sff - scf * scf
+    if scc > 0.0 and sff > 0.0 and det > 1e-9 * scc * sff:
+        a = (scm * sff - sfm * scf) / det
+        b = (sfm * scc - scm * scf) / det
+        mean_abs, worst = _fit_errors(ray_rows, ms, [a * c + b * f for c, f in zip(cost, frames)])
+        out.update(affine_ms_per_cost_unit=a, affine_ms_per_frame=b,
+                   affine_constant_share_of_ms_pct=100.0 * b * sum(frames) / sum(ms),
+                   affine_fit_mean_abs_error_pct=mean_abs, affine_fit_worst_tree_error_pct=worst,
+                   affine_fit_error_pct=max(mean_abs, worst))
+    else:
+        out.update(affine_ms_per_cost_unit=math.nan, affine_ms_per_frame=math.nan,
+                   affine_constant_share_of_ms_pct=math.nan, affine_fit_mean_abs_error_pct=math.nan,
+                   affine_fit_worst_tree_error_pct=math.nan, affine_fit_error_pct=math.nan)
+
+    # 2. the whole-path tree against the schedulable trees
+    sums = {"whole_path": [0.0, 0.0], "schedulable": [0.0, 0.0]}
+    for r, c, m in zip(ray_rows, cost, ms):
+        s = sums["whole_path" if r["role"] == "whole_path" else "schedulable"]
+        s[0] += c
+        s[1] += m
+    (wc, wm), (sc, sm) = sums["whole_path"], sums["schedulable"]
+    if wc > 0.0 and sc > 0.0 and sm > 0.0:
+        out.update(whole_path_ms_per_cost_unit=wm / wc, schedulable_ms_per_cost_unit=sm / sc,
+                   whole_path_rate_gap_pct=100.0 * ((wm / wc) / (sm / sc) - 1.0))
+
+    # 3. does a gain in cost units stand for the same gain in ms?
+    whole: Dict[str, Tuple[float, float]] = {}
+    pick: Dict[str, Tuple[float, float]] = {}
+    for r, c, m in zip(ray_rows, cost, ms):
+        if r["role"] == "whole_path":
+            whole[r["segment"]] = (c, m)
+        elif r["segment"] not in pick or c < pick[r["segment"]][0]:
+            pick[r["segment"]] = (c, m)
+    if whole and set(whole) == set(pick):
+        whole_cost, whole_ms = (sum(v[i] for v in whole.values()) for i in (0, 1))
+        pick_cost, pick_ms = (sum(v[i] for v in pick.values()) for i in (0, 1))
+        cost_gain = 100.0 * (1.0 - pick_cost / whole_cost)
+        ms_gain = 100.0 * (1.0 - pick_ms / whole_ms)
+        one_term = scm / scc
+        saved_ms = whole_ms - pick_ms
+        out.update(nominal_free_gain_cost_units_pct=cost_gain, nominal_free_gain_traced_ms_pct=ms_gain,
+                   cost_gain_overstates_ms_gain_pct=(100.0 * (cost_gain / ms_gain - 1.0) if ms_gain > 0.0 else math.nan),
+                   ms_saved_converted_over_traced=(one_term * (whole_cost - pick_cost) / saved_ms
+                                                   if saved_ms > 0.0 else math.nan))
+    return out
+
+
 def repeat_spread_pct(rep_rows: Sequence[Mapping[str, str]]) -> float:
     """How much the repeats of the whole-path trace disagree: per tree, (90th - 10th percentile) / median of
     the path total, in percent; the worst tree counts. Over the limit the machine was not quiet."""

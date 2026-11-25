@@ -526,9 +526,31 @@ def stage_infer_time(ctx: Any) -> Dict[str, Any]:
 
 # -- 8. report -----------------------------------------------------------------------------------------------
 
+FULL_TRAIN_DIRECTIONS = 820  # about 1000 lattice picks minus the six holes (the split report gives the real count)
+
+
+def train_estimate(runs: Sequence[Mapping[str, Any]], *, batch_size: int, full_train_views: int, epochs: int,
+                   seeds: int) -> Dict[str, Any]:
+    """Seconds of the full run's training from a quick run's trainer records.
+
+    Training time is steps x seconds per step: full steps = ceil(views / batch) x epochs x seeds (both arms come
+    from one run of `epochs` epochs). The step time is the warm one (train_near_view.steady_step_seconds: every
+    epoch but each seed's first). The start-up the first seed paid is added once. The earlier formula divided the
+    first seed's whole time, start-up included, by its 3 short epochs and so scaled the start-up by the full
+    run's size (118 min for a 15 min job)."""
+    step = T.steady_step_seconds(runs, batch_size)
+    steps = T.steps_per_epoch(full_train_views, batch_size) * int(epochs) * int(seeds)
+    first = runs[0]
+    first_steps = int(first.get("steps_per_epoch") or T.steps_per_epoch(first["train_views"], batch_size)) * int(first["epochs_run"])
+    startup = max(0.0, float(first["seconds"]) - step["step_seconds"] * first_steps) if step["basis"] == "steady" else 0.0
+    return {"seconds": step["step_seconds"] * steps + startup, "step_ms": step["step_seconds"] * 1000.0, "steps": steps,
+            "startup_s": startup, "basis": step["basis"]}
+
+
 def full_run_estimate(ctx: Any) -> Optional[Dict[str, Any]]:
     """From a quick run only: what its measured rates say about the full run of the gated mesh (minutes). Rays
-    scale the collection and the scoring (rays x rays per view); epochs, views and seeds scale the training."""
+    scale the collection and the scoring (rays x rays per view); steps (views / batch x epochs x seeds) scale the
+    training, at the warm step time."""
     if ctx.mode != "quick":
         return None
     full, quick = CFG["split"]["full"], ctx.p
@@ -536,9 +558,11 @@ def full_run_estimate(ctx: Any) -> Optional[Dict[str, Any]]:
     ray_factor = (full_rays / float(quick["rays"])) ** 2
     collect = float(ctx.out.get("collect_seconds") or 0.0) * (full_views / float(quick["views"])) * ray_factor
     summary = json.loads(Path(ctx.out["train_summary"]).read_text(encoding="utf-8"))
-    run = summary["runs"][0]
-    per_view_epoch = float(run["seconds"]) / max(1, int(run["epochs_run"]) * int(run["train_views"]))
-    train = per_view_epoch * 200 * 820 * shells * 8
+    model_cfg = T.load_config(IDEA / CFG["train"]["config"])
+    trained = train_estimate(summary["runs"], batch_size=int(model_cfg["data"]["batch_size"]),
+                             full_train_views=FULL_TRAIN_DIRECTIONS * shells, epochs=int(model_cfg["optim"]["epochs"]),
+                             seeds=int(GATE_CFG["seeds_required"]))
+    train = trained["seconds"]
     rate = ctx.out["score_rate"]
     scored = 3 * int(full["max_scored_per_band"]) * shells  # an upper figure: three bands of 300 directions
     scores = scored * (8 + 2) + int(full["max_scored_per_band"]) * shells * 8
@@ -546,6 +570,8 @@ def full_run_estimate(ctx: Any) -> Optional[Dict[str, Any]]:
     total_min = (collect + train + score) / 60.0
     return {"collect_min": collect / 60.0, "train_min": train / 60.0, "score_min": score / 60.0, "total_min": total_min,
             "collect_known": bool(ctx.out.get("collect_seconds")),
+            "train_step_ms": trained["step_ms"], "train_steps": trained["steps"], "train_basis": trained["basis"],
+            "train_over_its_limit": train > float(CFG["limits_s"]["full"]["train"][0]),
             "over_limit": total_min > float(CFG["estimates_min"]["full_stop_and_ask_over_min"])}
 
 
@@ -659,9 +685,15 @@ def build_report(ctx: Any) -> Dict[str, Any]:
         lines += ["## Full-run estimate from this quick run (gated mesh)", "",
                   f"Collection about {estimate['collect_min']:.0f} min"
                   + ("" if estimate["collect_known"] else " (not measured: the dataset was reused)")
-                  + f", training about {estimate['train_min']:.0f} min, scoring about {estimate['score_min']:.0f} min: "
+                  + f", training about {estimate['train_min']:.0f} min"
+                  + (" (an upper figure: no per-epoch times, start-up is inside)" if estimate["train_basis"] != "steady" else "")
+                  + f", scoring about {estimate['score_min']:.0f} min: "
                   f"about {estimate['total_min']:.0f} min in all (plan: about {CFG['estimates_min']['full_high_depth_complexity']} min). "
-                  "Scaled by rays, views, epochs and seeds; a rough figure.",
+                  f"Training: {estimate['train_steps']} steps at {estimate['train_step_ms']:.1f} ms a step. "
+                  "Scaled by rays, views, steps and seeds; a rough figure.",
+                  ("**Training would pass its time limit "
+                   f"({CFG['limits_s']['full']['train'][0] / 60.0:.0f} min): check before the full run.**"
+                   if estimate["train_over_its_limit"] else ""),
                   ("**Over 6 hours: stop and ask the owner before the full run.**" if estimate["over_limit"] else ""), ""]
         (ctx.stage_dir / "full_run_estimate.json").write_text(json.dumps(estimate, indent=2), encoding="utf-8")
     lines += ["## What this does not show", "",

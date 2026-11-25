@@ -153,6 +153,15 @@ Conversion maths, the decision rule (and that `gate.yaml`, `recheck.json` and th
 - **"Cold" is an unbuffered read.** A user process cannot empty the Windows file cache, so the cold load reads the tree with the cache bypassed: every byte comes from the drive.
 - **Skim distance.** The plan says a close pass "at 0.4 radius". The camera flies 0.4 mesh radii above the bounding sphere (1.4 radii from the center), so it is never inside the mesh and the perturbed runs (up to 0.25 radii sideways) stay outside it too. Far pass: 8 radii.
 - **Fit error over 10 %.** The plan says to report gains in traced ms then. The tool gives traced ms on the nominal great circle only, so the flow reports that upper limit and sends the decision to the owner (AT REST) instead of deciding from cost units.
+- **What the fit error is made of (quick run 2026-11-25, dragon_res4: 13.5 %, repeats 1.2 % apart).** Not noise:
+  the model. The whole-path tree runs about 12 % fewer ms per cost unit than the schedulable trees, and expensive
+  segments cost more ms per cost unit than cheap ones. A constant per ray does not explain it (a fit with a
+  constant per frame lowers the error to 7.8 % but the constant comes out negative). What matters for the decision:
+  the same free-swap schedule gains 6.30 % in cost units and 5.42 % in traced ms, so cost units overstate the gain.
+  The flow now reports these numbers beside the one-term fit (`recheck_math.fit_diagnostics`, `rates.json`,
+  `decision.md`); they convert nothing and the rule is unchanged (one-term fit error over 10 % = AT REST). A fit
+  on box tests and triangle tests apart would need two new columns from the tool and could not price the oracle,
+  whose costs are idea 26's composite units.
 - **Repeats that disagree.** Measured as the spread between the 10th and 90th percentile of the whole-path trace, over its median, worst tree.
 - **95 % range and ms saved.** The low end is the lower of the two baselines' low ends; the ms saved are counted against the cheaper of the two baselines.
 - **Not done here (main session):** the catalog entry, the lineage graph and the README card.
