@@ -286,8 +286,11 @@ In plain terms: the model's trees are cheaper than the heuristic's on every seed
 \addplot[nosp neutral] coordinates {(131,Full run 240 views) (681,Confirmation 1024 views)};
 \end{nospchart}
 
+On 2026-11-25 idea \idearef{182} could not time this winner on the GPU tracer. Its recorded cost is a ray count through boxes with no closest-hit pruning, not a traversal, so no traced tree reproduces it. Its heuristic baseline, with SAH below it, is timed as winner 47's heuristic arm. The verdict stays as recorded.
+
 \subsection*{Sources}
 \begin{itemize}[nosep]
+  \src{playground/_output/182_gpu_tracer_remeasure/full/10_summary/gate_summary.md}{not-feasible rows for winners 09 and 59 (idea 182)}
   \src{.ignore/owner_decisions.md}{item 121 (latency budget is report only); lines 303 and 310 (idea 09 PASS 3/3, 0.9322 to 0.9367); line 1104 (11013 parameters)}
   \src{doc/ideas/catalog.json}{entry 09: family, one-line text, abstract}
   \src{winning_ideas/09_recursive_node_wise_predictor/GRADUATION.md}{verdict PASS 3/3, gate text, 240 views, confirmed by idea 59}

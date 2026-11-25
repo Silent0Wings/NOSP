@@ -1,0 +1,49 @@
+\ideaheader{181\string_orientation\string_trees}{Idea 181: n orientation trees, one tree per camera-facing region}{\verdictRest}{gradient}{build rule}{CPU}{none (counted only)}{One tree per region of view directions, with only the triangles seen from that region. Its counted gain is small, so the idea is at rest after step 1.}
+
+\subsection*{Mechanism}
+The sphere of view directions is cut into n regions (6, 14, 26 or 62). For each region one tree is built ahead of time, from the triangles a camera in that region can see.
+At run time the tree of the nearest region is picked, and camera rays are traced through it. Winner 75 is different: its trees differ only in the root plane and keep every triangle.
+
+\subsection*{What was done}
+Only step 1 was built. It counts box tests and triangle tests on the CPU, for 256 held-out views per mesh. Counted tests are not time.
+The GPU arm was not built. Nothing was timed and there is no verdict.
+The plan's early stop was set at a counted gain of 5 \%. It fired on both small meshes, and the owner then ran an extra check on the large dragon.
+
+\subsection*{Result}
+The gain is the drop in counted tests against the better whole-mesh tree, at 26 regions (+ means fewer tests).
+
+\begin{table}[H]\centering\small
+\caption{\texttt{181\string_orientation\string_trees}: counted gain at 26 regions, step 1.}\label{tab:o181-1}
+\begin{tabularx}{\linewidth}{@{}lXXX@{}}
+\toprule
+Mesh & Triangles & Counted gain at 26 regions & Limit with one tree per view \\
+\midrule
+bunny & 4,968 & +3.7 \% & +19.5 \% \\
+dragon\_res4 & 11,102 & +2.4 \% & +19.3 \% \\
+dragon\_res1 & 871,414 & +4.2 \% & +33.5 \% \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{itemize}[nosep]
+  \item Every mesh is under the 5 \% line at 26 regions, so the early stop holds. At 62 regions the gain reaches +4.1 \% to +5.6 \%, and it costs more memory.
+  \item The large dragon's trees take 672 MB at 26 regions, and 1,346 MB at 62.
+  \item The limit with one tree per view is out of reach for stored trees. At 26 regions they gain +2.4 \% to +4.2 \%, against a limit of +19 \% to +34 \%.
+\end{itemize}
+
+\subsection*{Status}
+The owner decision (item 262) puts idea 181 at rest, with a book page only and no site entry. The recommendation in its record is to rest it.
+
+\subsection*{Limits}
+\begin{itemize}[nosep]
+  \item Counted tests are not time. A GPU tracer pays for memory access and divergence, which counts do not show.
+  \item Three meshes only, all closed scanned shapes. Camera rays only.
+\end{itemize}
+
+\subsection*{Sources}
+\begin{itemize}[nosep]
+  \src{playground/181_orientation_trees/README.md}{idea card, step 1 results, extra check on dragon\_res1, limits}
+  \src{playground/_output/181_orientation_trees/step1_ceiling/step1_ceiling.md}{bunny and dragon\_res4 counted gains}
+  \src{playground/_output/181_orientation_trees/step1_ceiling_dragon_res1/step1_ceiling.md}{dragon\_res1 counted gain and limit}
+  \src{.ignore/owner_decisions.md}{item 262 (ideas at rest get a book page only)}
+\end{itemize}

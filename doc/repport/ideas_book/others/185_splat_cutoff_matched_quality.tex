@@ -1,0 +1,81 @@
+\ideaheader{185\string_splat\string_cutoff\string_matched\string_quality}{Idea 185: Splat cutoff retry at matched quality}{\verdictFail}{culling}{inference}{CPU+GPU}{none}{A retry of idea 33 with the same renders and a fair margin rule. A network cuts sort keys, but not enough, and a plain pose table cuts more.}
+
+\subsection*{Mechanism}
+Idea 33 lost on a test that even a perfect answer would fail: it counted sort keys without matching quality. This retry reuses idea 33's rendered dataset unchanged.
+A cutoff tells the renderer which splats to skip for each view. The count is of tile keys, the entries the renderer sorts. Fewer keys means less sorting.
+
+What changed from idea 33:
+\begin{itemize}[nosep]
+  \item The network reads 30 numbers per view: the direction, the distance ratio and five camera values.
+  \item The splits keep the three distance versions of one direction in the same split, so a test view never has its twin in training.
+  \item Selection, calibration and test are three separate sets. Test is read once.
+  \item Every arm gets the same margin rule. The arms are the network and three baselines: a constant per distance shell, a teleport to another view, and a pose table of the three nearest training directions.
+  \item Every arm is scored by real renders.
+\end{itemize}
+
+\subsection*{Test gate}
+The owner chose gate A on 2026-11-25. At least one network arm must do all of the following:
+\begin{itemize}[nosep]
+  \item keep at least 99 \% of the test views at 40 dB or more, with none below 35 dB;
+  \item remove at least 15 \% of the tile keys against no cutoff;
+  \item use at least 5 \% fewer tile keys than each of the constant, the teleport and the pose table.
+\end{itemize}
+
+\subsection*{Results}
+\verdictFail: 0 of 2 network arms pass, in two full runs. In run 1, training had stopped at its step cap. The owner allowed one declared re-run, with only the training cap raised. Run 2 is the one reported below. Every fit in run 2 converged before the new cap.
+
+\begin{table}[H]\centering\small
+\caption{\texttt{185\string_splat\string_cutoff\string_matched\string_quality} against its baselines, both runs.}\label{tab:o185-1}
+\begin{tabularx}{\linewidth}{@{}Q@{}}
+\toprule
+Arm & Run 1: keys removed & Run 2: keys removed & Worst view, run 2 & Result \\
+\midrule
+Network, scalar head & 5.4 \% & 11.8 \% & 42.5 dB & below the 15 \% bar; fewer keys than the pose table: no \\
+Network, grid head & 1.1 \% & 8.9 \% & 42.9 dB & below the 15 \% bar; fewer keys than the pose table: no \\
+Pose table, no training & 13.4 \% & 13.4 \% & 40.4 dB & removes more keys than the network \\
+Teleport to another view & 0.06 \% & 0.06 \% & 54.5 dB & \\
+Constant per shell & 0 \% & 0 \% & 200.0 dB & \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Run 1: 12 of 15 fits had stopped at the 300-step cap.
+Both networks kept all 309 test views at 40 dB or more in run 2, so quality was never the problem. The problem is the number of keys removed.
+
+\subsection*{Cause}
+About 1 \% of the views, in the nearest shell and in two direction pockets, have an oracle cutoff of exactly 1.0. That is a jump of 0.2 to 0.4 above their neighbours.
+The safety margin is set by the largest calibration residual, and one of those views is that residual. So one view sets the margin for every view.
+The network's plain error is smaller than the table's (0.04 to 0.055 against 0.064 to 0.076). It still loses on that tail.
+The table's own 13.4 \% rests on one lucky calibration view, so it is not a robust number either.
+
+\subsection*{Inference time}
+Measured on the CPU, one pose per call, 309 poses (mean values):
+\begin{itemize}[nosep]
+  \item network alone, ONNX: 18 microseconds per pose;
+  \item feature build for the network (\texttt{scripts/features.py}), then the network: about 1.2 ms per pose;
+  \item pose table: 21 microseconds per pose.
+\end{itemize}
+The network itself is fast. The feature build would dominate the cost. Times are reported only and are not gated.
+
+\subsection*{Cost}
+Each full run took about 5 minutes, with GPU training.
+
+\subsection*{Limits and disclaimer}
+\begin{itemize}[nosep]
+  \item One mesh (bunny-derived splats at 256 by 256 pixels). No claim about real captures.
+  \item Counted tile keys only. No time claim from the renders.
+  \item Run 2 is a second read of the same 309 test views, not a new test set.
+  \item The calibration views come in groups of three twins, so the margin guarantee is weaker than the view count suggests.
+  \item With 309 test views, 99 \% allows three failures. Quality results have sampling noise.
+  \item The owner has since asked for a new variant without the quality bar (idea 193). Idea 185 stays a loser.
+\end{itemize}
+
+\subsection*{Sources}
+\begin{itemize}[nosep]
+  \src{playground/185_splat_cutoff_matched_quality/README.md}{idea card, gate A, the two runs, the cause, limits}
+  \src{playground/_output/185_splat_cutoff_matched_quality/full/reports/summary.md}{run 2: network arms, baselines, margins}
+  \src{playground/_output/185_splat_cutoff_matched_quality/full_run1/reports/summary.md}{run 1: network arms, baselines}
+  \src{playground/_output/185_splat_cutoff_matched_quality/full/06_infer_cost/infer_cost.json}{per-pose CPU times (mean values used)}
+  \src{playground/185_splat_cutoff_matched_quality/scripts/features.py}{the feature build (\texttt{pose\_features})}
+  \src{.ignore/owner_decisions.md}{items 274 (loser result, one declared re-run), 276 (idea 193 variant)}
+\end{itemize}

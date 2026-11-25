@@ -307,8 +307,11 @@ In plain terms: the hybrid is slightly cheaper than the fully node-wise model an
   \item No estimate against real time is recorded.
 \end{itemize}
 
+On 2026-11-25 idea \idearef{182} timed this winner's H1 tree on the GPU against two baselines. The gain is gone in both. Against the heuristic: 0.3 \% faster on the GPU (range 0.9908 to 1.0029), against 1.6 \% in the counted cost. Against H0: 0.6 \% faster (range 0.9866 to 1.0007), against 1.0 \%. Both ranges contain 1. The verdict stays as recorded.
+
 \subsection*{Sources}
 \begin{itemize}[nosep]
+  \src{playground/_output/182_gpu_tracer_remeasure/full/10_summary/gate_summary.md}{GPU ratios and ranges for winner 47 (idea 182)}
   \src{.ignore/owner_decisions.md}{lines 412 to 414 (round 7 confirmation gates, items 1 to 3); line 241 (round 11: 1.08 to 1.38 \% worse than SAH, not adopted)}
   \src{doc/ideas/catalog.json}{entry 47: family, one-line text, abstract, gate note}
   \src{winning_ideas/47_hybrid_global_local_split/GRADUATION.md}{verdict PASS 3/3, gate text, H1 / SAH values, provisional note}

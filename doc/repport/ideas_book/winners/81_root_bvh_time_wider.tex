@@ -231,8 +231,15 @@ A/A control on every mesh: the ratio stays at 1 (chart below), half-width at mos
   \item Training (kNN fit) time: not recorded. Building the 153 trees per mesh: offline, not timed.
 \end{itemize}
 
+On 2026-11-25 idea \idearef{182} timed this winner's trees again on a GPU tracer of our own (RTX 3080 laptop, 1920 x 1080). The recorded gain holds on the GPU: the picked root-split tree is 5.2 \% faster than the default SAH tree, range 0.9128 to 0.9585. The summary counts all 26 meshes as holding. The verdict of this idea stays as recorded.
+
+The record on this page was taken in the Performance power mode. On 2026-11-25 idea \idearef{191} re-timed this winner with the laptop in Turbo. The gate passes on 26 of 26 meshes: the per-view pick is 1.4 to 87.4 \% faster than the default SAH tree, and each mesh is within 1 point of this record. The A/A control is within 0.23 \% of 1. The verdict stays PASS.
+
 \subsection*{Sources}
 \begin{itemize}[nosep]
+  \src{winning_ideas/191_root_bvh_time_wider_turbo_confirm/GRADUATION.md}{Turbo re-time: verdict 26 of 26, A/A within 0.23 \%, power mode of the record}
+  \src{winning_ideas/_output/191_root_bvh_time_wider_turbo_confirm/full/gate_summary.md}{per-mesh Turbo ratios and CI upper ends, A/A table}
+  \src{playground/_output/182_gpu_tracer_remeasure/full/10_summary/gate_summary.md}{GPU ratios and ranges, family table (idea 182)}
   \src{winning_ideas/81_root_bvh_time_wider/GRADUATION.md}{verdict PASS 26/26, graduated 2026-11-10; gate text; frozen record; confirms idea 75}
   \src{winning_ideas/81_root_bvh_time_wider/README.md}{outcome 2026-11-09: pick/SAH 0.133 to 0.986; scene-type medians; plain bvh-index comparison; A/A ratio 0.999 to 1.002, half-width at most 0.32 \%; run window 22:59 to 23:21}
   \src{winning_ideas/81_root_bvh_time_wider/configs/sweep.json}{26 meshes, 216 cap views, bucket 4, 16 bins, 50 repeats, 20 warm-up, A/A limits}

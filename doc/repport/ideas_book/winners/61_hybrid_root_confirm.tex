@@ -276,8 +276,11 @@ In plain terms: the fixed-root hybrid is slightly cheaper than the control and t
   \item No estimate against real time is recorded.
 \end{itemize}
 
+On 2026-11-25 idea \idearef{182} timed this winner's H1 tree on the GPU. Against the heuristic the gain shrinks: 0.9 \% faster (range 0.9873 to 0.9946), against 1.9 \% in the counted cost. Against H0 the gain is gone: 0.4 \% faster (range 0.9918 to 1.0002), against 1.0 \%. The verdict stays as recorded.
+
 \subsection*{Sources}
 \begin{itemize}[nosep]
+  \src{playground/_output/182_gpu_tracer_remeasure/full/10_summary/gate_summary.md}{GPU ratios and ranges for winner 61 (idea 182)}
   \src{.ignore/owner_decisions.md}{lines 412 to 414 (round 7 gates, items 1 to 3); line 241 (idea 47, earlier run)}
   \src{doc/ideas/catalog.json}{entry 61: family, one-line text, abstract, gate note}
   \src{winning_ideas/61_hybrid_root_confirm/GRADUATION.md}{verdict PASS 3 of 3, confirms idea 47, gate text}

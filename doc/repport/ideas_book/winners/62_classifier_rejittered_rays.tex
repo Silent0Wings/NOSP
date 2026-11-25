@@ -235,8 +235,11 @@ In plain terms: the margin on new rays matches the one idea \idearef{56} found o
   \item No estimate against real time is recorded.
 \end{itemize}
 
+On 2026-11-25 idea \idearef{182} timed this winner's classifier root plane on the GPU against the default SAH tree. The gain is gone: 0.1 \% faster on the GPU (range 0.9961 to 1.0017), against 0.6 \% in the counted cost on re-jittered rays. The range contains 1. The verdict stays as recorded.
+
 \subsection*{Sources}
 \begin{itemize}[nosep]
+  \src{playground/_output/182_gpu_tracer_remeasure/full/10_summary/gate_summary.md}{GPU ratio and range for winner 62 (idea 182)}
   \src{.ignore/owner_decisions.md}{lines 414 and 396 (round 7 gate, item 4; idea 58 FAIL 0 of 3)}
   \src{doc/ideas/catalog.json}{entry 62: family, one-line text, abstract, gate note}
   \src{winning_ideas/62_classifier_rejittered_rays/GRADUATION.md}{verdict PASS 3 of 3, confirms idea 56, gate text}

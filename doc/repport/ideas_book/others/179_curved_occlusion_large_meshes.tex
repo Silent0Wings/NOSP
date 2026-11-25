@@ -1,0 +1,37 @@
+\ideaheader{179\string_curved\string_occlusion\string_large\string_meshes}{Idea 179: Curved occlusion field on large meshes}{\verdictRest}{culling}{inference}{CPU+GPU}{none (not timed)}{Idea 27's curved field, one weight set per anchor view, tried on large meshes. At rest with no full run. Conditionally good.}
+
+\subsection*{Mechanism}
+A large mesh is cut into units of 64 triangles. For each camera position a curved surface says which units to draw and which to skip.
+The field keeps one weight set per anchor view, all fitted on the GPU. At run time the weights of the three nearest anchors are blended for the camera. No network is called.
+
+\subsection*{Status}
+The owner put idea 179 at rest on 2026-11-25 (decision items 260 and 262). There is no full run and no verdict. The two quick runs were wiring checks, and their numbers are never a result. Rest is not a fail: the gate was never timed.
+
+\subsection*{Conditionally good}
+The owner's point is that algorithms like SAH also fail on flat-featured models. That does not make them bad, only conditionally good. The same holds here.
+\begin{itemize}[nosep]
+  \item On dragon\_res1, the trained field skips 30.5 \% of the triangles at the median held-out view. The break-even is 1.7 \%. This is a projection from counts, not a timing.
+  \item On T500k\_1 it skips only 3.0 \%, against a break-even of 3.7 \%. Even the per-view ceiling is 13.1 \% there.
+  \item So the field helps on large self-hiding meshes and not on meshes with little self-hiding. The kind of mesh decides, not its size.
+\end{itemize}
+The 8-of-12 gate mixed both kinds of mesh, so it did not fit the method. A follow-up on large self-hiding meshes only is being considered. It is not opened.
+
+\subsection*{Cost}
+After rework, one rescoring of the units took 36 microseconds of GPU time, down from 73. That is a quick-run figure, not a timed result.
+
+\subsection*{Limits}
+\begin{itemize}[nosep]
+  \item No frame was timed, so there is no speed claim.
+  \item Wrongly hidden parts are reported only, never a criterion.
+\end{itemize}
+
+\subsection*{Parent of winner 183}
+Idea 179 is the parent of winner \idearef{183}. Winner 183 tries the same curved field on four large statues, with a limitation disclaimer.
+
+\subsection*{Sources}
+\begin{itemize}[nosep]
+  \src{playground/179_curved_occlusion_large_meshes/README.md}{idea card, at-rest status, skip-share figures, cost of rescoring, conditionally good}
+  \src{playground/_output/179_curved_occlusion_large_meshes/}{quick runs and skip-share folder (the figures are as the README records them)}
+  \src{doc/ideas/catalog.json}{idea 183 entry: winner, parent idea 179}
+  \src{.ignore/owner_decisions.md}{items 260 (at rest, conditionally good) and 262 (book page only)}
+\end{itemize}
