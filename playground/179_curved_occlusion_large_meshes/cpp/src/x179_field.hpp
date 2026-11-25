@@ -301,7 +301,12 @@ inline void WeightsFor(const FieldModel& m, const ViewTerms& t, float* w) {
     }
 }
 
-/// theta of a camera from its weight row, in closed form (D sin and D cos). No allocation.
+[[nodiscard]] inline bool CpuHasAvx2Fma();
+
+/// theta of a camera from its weight row, in closed form (D sin and D cos). No allocation. With AVX2 the sines and
+/// cosines are taken four at a time in double (the compiler's vector maths): the same values to the last few bits of a
+/// double, long before the float they are stored as. The scalar loop is the fallback and finishes a D that is not a
+/// multiple of four.
 inline void Coefficients(const FieldModel& m, const float* w, const ViewTerms& t, float* theta) {
     const std::size_t D = m.D;
     theta[0] = static_cast<float>(double(w[0]) * t.omega[0]);
@@ -309,7 +314,32 @@ inline void Coefficients(const FieldModel& m, const float* w, const ViewTerms& t
     theta[2] = static_cast<float>(double(w[0]) * t.omega[2]);
     theta[3] = w[1];
     const float* H = m.H.data();
-    for (std::size_t k = 0; k < D; ++k) {
+    std::size_t k = 0;
+    static const bool fast = CpuHasAvx2Fma();
+    if (fast) {
+        const __m256d o0 = _mm256_set1_pd(t.omega[0]), o1 = _mm256_set1_pd(t.omega[1]), o2 = _mm256_set1_pd(t.omega[2]);
+        const __m256d rho = _mm256_set1_pd(t.rho), zero = _mm256_setzero_pd();
+        const float* S = m.S.data();
+        const float* Phi = m.Phi.data();
+        for (; k + 4 <= D; k += 4) {
+            const float* h = H + 3 * k;
+            const __m256d hx = _mm256_cvtps_pd(_mm_set_ps(h[9], h[6], h[3], h[0]));
+            const __m256d hy = _mm256_cvtps_pd(_mm_set_ps(h[10], h[7], h[4], h[1]));
+            const __m256d hz = _mm256_cvtps_pd(_mm_set_ps(h[11], h[8], h[5], h[2]));
+            __m256d u = _mm256_add_pd(_mm256_mul_pd(hx, o0), _mm256_mul_pd(hy, o1));
+            u = _mm256_add_pd(u, _mm256_mul_pd(hz, o2));
+            u = _mm256_add_pd(u, _mm256_mul_pd(_mm256_cvtps_pd(_mm_loadu_ps(S + k)), rho));
+            u = _mm256_add_pd(u, _mm256_cvtps_pd(_mm_loadu_ps(Phi + k)));
+            __m256d c;
+            const __m256d sn = _mm256_sincos_pd(&c, u);
+            const __m256d wk = _mm256_cvtps_pd(_mm_loadu_ps(w + 2 + k));
+            const __m128 alpha = _mm256_cvtpd_ps(_mm256_mul_pd(wk, c));
+            const __m128 beta = _mm256_cvtpd_ps(_mm256_mul_pd(_mm256_sub_pd(zero, wk), sn));
+            _mm_storeu_ps(theta + 4 + 2 * k, _mm_unpacklo_ps(alpha, beta));
+            _mm_storeu_ps(theta + 8 + 2 * k, _mm_unpackhi_ps(alpha, beta));
+        }
+    }
+    for (; k < D; ++k) {
         const double u = double(H[3 * k]) * t.omega[0] + double(H[3 * k + 1]) * t.omega[1] + double(H[3 * k + 2]) * t.omega[2] +
                          double(m.S[k]) * t.rho + double(m.Phi[k]);
         const double wk = w[2 + k];

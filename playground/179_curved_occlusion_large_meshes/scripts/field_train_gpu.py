@@ -310,3 +310,39 @@ def cuda_smoke(device_info: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
     acc = float(((f >= 0.0) == front).mean())
     return {"first_loss": rec["first_loss_sum"], "last_loss": rec["last_loss_sum"], "accuracy": acc,
             "device": rec["device"], "seconds": rec["seconds"]}
+
+
+def fit_step_probe(device_info: Dict[str, Any], *, views: int, units: int, D: int, hidden: Sequence[int],
+                   steps: int = 8) -> Dict[str, Any]:
+    """A timing aid of the flow's full-run estimate, never a model: the seconds of ONE optimiser step of each trainer at
+    a full-run size, on the convex toy of cuda_smoke scaled up (no mesh, no labels file, nothing written, the weights
+    are thrown away). The quick run's real fits are too small to show how a step grows with views x units (their time
+    is the fixed cost of a step), so the estimate reads the slope here. Each trainer runs with `steps` and with
+    4 x `steps`, twice each, the faster kept; the difference is 3 x `steps` steps without the set-up."""
+    require_cuda(device_info)
+    rff = FC.train_sample_rff(int(D), 0.15, 0.35, 0.5, 2026)
+    xn = FC.fibonacci_dirs(int(units)) * 0.8
+    eyes = FC.fibonacci_dirs(int(views)) * 3.0
+    omega, rho = FC.view_terms(eyes, (0, 0, 0), 1.0)
+    pixels = np.where((xn @ omega.T).T > 0.1, 10, 0).astype(np.uint32)
+    flags = np.ones_like(pixels, dtype=np.uint8)
+    common = dict(reg=1e-3, kappa=1.0, device_info=device_info)
+
+    def seconds(kind: str, n: int) -> float:
+        if kind == "atlas":
+            return train_per_view(xn, rff, omega, rho, pixels, flags, steps=n, lr=0.05, **common)[1]["seconds"]
+        if kind == "one_set":
+            return train_one_set(xn, rff, omega, rho, pixels, flags, steps=n, lr=0.02, **common)[1]["seconds"]
+        return train_hyper(xn, rff, omega, rho, pixels, flags, hidden=hidden, steps=n, lr=0.002, seed=0, **common)[1]["seconds"]
+
+    out: Dict[str, Any] = {"views": int(views), "units": int(units), "D": int(D), "steps": int(steps),
+                           "device": device_info["device"], "step_seconds": {}}
+    for kind in ("atlas", "one_set", "hyper"):
+        seconds(kind, 2)  # warm the kernels of this trainer
+        short = min(seconds(kind, int(steps)) for _ in range(2))
+        long = min(seconds(kind, 4 * int(steps)) for _ in range(2))
+        if not long > short:
+            raise RuntimeError(f"fit_step_probe: {kind} took {long:.4f} s for {4 * int(steps)} steps and {short:.4f} s for "
+                               f"{int(steps)}: the machine is too busy to time a step")
+        out["step_seconds"][kind] = (long - short) / (3 * int(steps))
+    return out

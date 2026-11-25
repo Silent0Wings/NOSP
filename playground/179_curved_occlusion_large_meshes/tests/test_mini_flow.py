@@ -96,7 +96,7 @@ def test_the_stages_run_end_to_end_on_a_synthetic_sphere(tmp_path, monkeypatch):
     run(RF.tool_stage())
     m = ctx.out["meshes"]["sphere"]
     assert m["units"] == info["units"] and len(m["shell_distances"]) == 3 and m["nearest_train_deg_min"] > 0.05
-    assert (root / "pictures.json").is_file() and len(list((root / "pictures").glob("sphere_whole_*.png"))) == 9
+    assert (root / "pictures.json").is_file() and len(list((root / "pictures").glob("sphere_whole_*.png"))) == 12
 
     assert run(RF.estimate_stage())["estimate_minutes"] is None
     lab = run(RF.labels_stage())
@@ -115,22 +115,26 @@ def test_the_stages_run_end_to_end_on_a_synthetic_sphere(tmp_path, monkeypatch):
         assert rec["metrics"][name]["val_median_P"] <= RF.CFG["budget_B"] + 1e-12  # the threshold respects the budget
 
     checked = run(RF.check_stage())
-    assert checked["models_checked"] == 3 and checked["pictures"] == 3 * 11  # 11 arms (no D sweep), three views
+    assert checked["models_checked"] == 3 and checked["pictures"] == 3 * 14  # 14 arms (no D sweep), three views
 
     probe = run(RF.probe_stage())["probe_rows"]
     assert probe[0]["mesh"] == "sphere" and probe[0]["D"] == 256 and 0.0 <= probe[0]["hit_rate"] <= 1.0
 
     timed = run(RF.timing_stage())["runs"]["sphere_seed1337"]
-    assert timed["arms"] == ["whole", "whole_b", "whole_orig", "field", "field_vs", "field_nocache", "field_cpu", "one_set", "hyper",
-                             "stored_mask", "table145"]
+    assert timed["arms"] == ["whole", "whole_b", "whole_orig", "whole_mdi", "field", "field_compute", "field_lru", "field_wide",
+                             "field_nocache", "field_cpu", "one_set", "hyper", "stored_mask", "table145"]
     run(RF.score_stage())
     scores = json.loads((root / ctx.out["scores"]).read_text(encoding="utf-8"))
-    assert [r["unit"] for r in scores["gate_rows"]] == ["sphere"] and len(scores["table"]) == 11
+    assert [r["unit"] for r in scores["gate_rows"]] == ["sphere"] and len(scores["table"]) == 14
     by_arm = {t["arm"]: t for t in scores["table"]}
     assert by_arm["whole"]["triangles_drawn_share"] == 1.0 and by_arm["whole"]["wrong_pixel_share"] == 0.0
     assert by_arm["table145"]["triangles_drawn_share"] == 1.0   # the synthetic table keeps every group
     assert by_arm["field_nocache"]["rescorings_per_frame"] == 1.0 and 0.0 < by_arm["field"]["rescorings_per_frame"] < 1.0
     assert by_arm["field"]["fallback_frames"] == 0
+    assert by_arm["whole_mdi"]["triangles_drawn_share"] == 1.0 and by_arm["whole_mdi"]["wrong_pixel_share"] == 0.0
+    # Kept lists and a wider zone can only rescore less often than the one 2-degree zone.
+    assert 0.0 < by_arm["field_lru"]["rescorings_per_frame"] <= by_arm["field"]["rescorings_per_frame"]
+    assert 0.0 < by_arm["field_wide"]["rescorings_per_frame"] <= by_arm["field"]["rescorings_per_frame"]
 
     # The quick summary: the report, the rates for the full run's estimate, and INCOMPLETE (never a result).
     ctx.enter("summary")
@@ -139,8 +143,10 @@ def test_the_stages_run_end_to_end_on_a_synthetic_sphere(tmp_path, monkeypatch):
     text = (ctx.stage_dir / "gate_summary.md").read_text(encoding="utf-8")
     assert "QUICK RUN" in text and "| sphere | field |" in text and "## A/A control" in text
     rates = json.loads((tmp_path / "quick_rates.json").read_text(encoding="utf-8"))
-    assert set(rates["rates"]) == {"label_s_per_view_mtri", "fit_s_per_view_kunit", "frame_ns_per_mtri", "fixed_s_per_tool_run"}
-    assert all(v > 0 for v in rates["rates"].values()) and rates["projected_full_minutes"] > 0
+    assert set(rates["rates"]) == set(RF.F.RATE_KEYS)
+    assert all(v > 0 for k, v in rates["rates"].items() if k not in RF.F.RATE_MAY_BE_ZERO)
+    assert rates["projected_full_minutes"] > 0 and set(rates["projected_parts_minutes"]) == {
+        "labels", "training", "timing", "stats", "tool_runs"}
 
     # The full summary's branch on the same numbers: one unit of twelve can never pass (or the noisy A/A makes it unusable).
     ctx.mode = "full"

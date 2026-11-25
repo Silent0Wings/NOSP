@@ -146,29 +146,70 @@ def test_stop_4_fires_only_when_every_quick_mesh_is_more_than_ten_percent_slower
 
 # -- the estimate ---------------------------------------------------------------------------------------------
 
-RATES = {"label_s_per_view_mtri": 0.01, "fit_s_per_view_kunit": 0.001, "frame_ns_per_mtri": 100000.0,
+RATES = {"label_s_per_view_mtri": 0.01, "atlas_step_s_fixed": 0.003, "atlas_step_s_per_view_kunit": 1e-6,
+         "one_set_step_s_fixed": 0.006, "one_set_step_s_per_view_kunit": 2e-6, "hyper_step_s_fixed": 0.009,
+         "hyper_step_s_per_view_kunit": 3e-6, "core_frame_ns_fixed": 30000.0, "core_frame_ns_per_mtri": 100000.0,
+         "extra_frame_ns_fixed": 50000.0, "extra_frame_ns_per_mtri": 200000.0, "stats_s_per_view_arm": 0.01,
          "fixed_s_per_tool_run": 5.0}
-PLAN = {"meshes": {"a": {"triangles": 1_000_000, "units": 16_000}}, "seeds": 3, "train_views": 2000, "held_views": 100,
-        "frames": 64, "rounds": 25, "arms": 12, "extra_models": 2, "sweep_models": 2}
+PLAN = {"meshes": {"a": {"triangles": 1_000_000, "units": 16_000, "tier": True, "large": True},
+                   "b": {"triangles": 500_000, "units": 8_000, "tier": False, "large": False}},
+        "seeds": 3, "train_views": 2000, "held_views": 100, "frames": 64, "rounds": 25,
+        "arms": {"core": 4, "core_tier": 1, "extra": 9, "extra_tier": 0}, "fits": {"sweep": 2, "one_set": 1, "hyper": 1},
+        "steps": {"atlas": 300, "one_set": 300, "hyper": 600}}
 
 
-def test_the_estimate_adds_labels_training_and_timing_per_mesh():
+def _mesh_minutes(mtri, kunit, tier, large):
+    labels = 2100 * mtri * 0.01
+    train = 300 * (0.003 + 1e-6 * 2000 * kunit) * (3 + 2) + 300 * (0.006 + 2e-6 * 2000 * kunit) \
+        + 600 * (0.009 + 3e-6 * 2000 * kunit) + 300 * (0.003 + 1e-6 * 100 * kunit)
+    core = 4 + (1 if tier else 0)
+    timing = 100 * 25 * 64 * (3 * core * (30000.0 + 100000.0 * mtri) + 9 * (50000.0 + 200000.0 * mtri)) * 1e-9
+    stats = 100 * (3 * core + 9) * 0.01
+    tool = (4 + (1 if large else 0) + 3 + (3 + 2 + 1 + 1)) * 5.0
+    return (labels + train + timing + stats + tool) / 60.0
+
+
+def test_the_estimate_adds_labels_training_timing_stats_and_tool_runs_per_mesh():
     est = F.estimate_minutes(PLAN, RATES)
-    labels = 2100 * 1.0 * 0.01
-    one_fit = 2000 * 16.0 * 0.001
-    train = one_fit * (3 * 3 + 2) + 100 * 16.0 * 0.001
-    timing = 3 * (100 * 25 * 12 * 64 * 1.0 * 100000.0 * 1e-9 + 5.0)
-    assert est["minutes"] == pytest.approx((labels + train + timing + 20.0) / 60.0)
-    assert est["per_mesh"]["a"] == pytest.approx(est["minutes"])
+    assert est["per_mesh"]["a"] == pytest.approx(_mesh_minutes(1.0, 16.0, True, True))
+    assert est["per_mesh"]["b"] == pytest.approx(_mesh_minutes(0.5, 8.0, False, False))
+    assert est["minutes"] == pytest.approx(sum(est["per_mesh"].values())) == pytest.approx(sum(est["parts"].values()))
+    # An arm on every seed costs three times an arm on the first seed only: moving reported arms to the first seed is
+    # what keeps the run under its limit, and the gate's arms are never among them.
+    more = dict(PLAN, arms=dict(PLAN["arms"], core=5, extra=8))
+    assert F.estimate_minutes(more, RATES)["parts"]["timing"] > est["parts"]["timing"]
 
 
 def test_the_estimate_refuses_a_missing_rate_and_a_run_over_the_limit():
     with pytest.raises(ValueError):
-        F.estimate_minutes(PLAN, {k: v for k, v in RATES.items() if k != "frame_ns_per_mtri"})
+        F.estimate_minutes(PLAN, {k: v for k, v in RATES.items() if k != "core_frame_ns_per_mtri"})
     with pytest.raises(ValueError):
-        F.estimate_minutes(PLAN, dict(RATES, fit_s_per_view_kunit=0.0))
+        F.estimate_minutes(PLAN, dict(RATES, label_s_per_view_mtri=0.0))
+    with pytest.raises(ValueError):
+        F.estimate_minutes(PLAN, dict(RATES, hyper_step_s_fixed=0.0, hyper_step_s_per_view_kunit=0.0))
+    with pytest.raises(ValueError):
+        F.estimate_minutes(PLAN, dict(RATES, core_frame_ns_fixed=0.0, core_frame_ns_per_mtri=0.0))
+    F.estimate_minutes(PLAN, dict(RATES, core_frame_ns_fixed=0.0))   # a line through the origin is a line
     F.check_estimate(180.0, 180.0)
     with pytest.raises(ValueError):
         F.check_estimate(180.1, 180.0)
     with pytest.raises(ValueError):
         F.check_estimate(0.0, 180.0)
+
+
+def test_the_frame_line_is_fitted_and_never_negative():
+    a, b = F.fit_line([(0.05, 50.0), (0.10, 60.0)])
+    assert a == pytest.approx(40.0) and b == pytest.approx(200.0)
+    assert F.fit_line([(0.05, 50.0)]) == (0.0, pytest.approx(1000.0))            # one mesh: through the origin
+    assert F.fit_line([(0.05, 60.0), (0.10, 50.0)]) == (pytest.approx(55.0), 0.0)  # a falling line: the flat mean
+    a, b = F.fit_line([(0.05, 10.0), (0.10, 40.0)])                              # a negative intercept: through the origin
+    assert a == 0.0 and b == pytest.approx(50.0 / 0.15)
+    with pytest.raises(ValueError):
+        F.fit_line([])
+
+
+def test_a_runs_wall_time_is_shared_between_its_arms_by_their_known_cost():
+    wall = F.arm_wall_ns(rounds_ms=64.0, passes=10, frames=64, arm_cost_ns={"whole": 10_000.0, "field": 30_000.0})
+    assert wall["whole"] == pytest.approx(25_000.0) and wall["field"] == pytest.approx(75_000.0)
+    with pytest.raises(ValueError):
+        F.arm_wall_ns(1.0, 0, 64, {"whole": 1.0})

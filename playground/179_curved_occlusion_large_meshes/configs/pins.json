@@ -1,7 +1,7 @@
 {
  "_comment": "Idea 179 pins: every input read from another idea or from the repo, this idea's tool and the files it is built from. Filled with .ignore/context/tools/pin_config.py (a key that is a repo file gets its sha256; tool_sha256 is the binary built by cpp/build_tool.bat). The flow's source stage refuses a run when a pin does not hold.",
  "tool": "build-variants/x179/bin/nosp_x179_curved_field.exe",
- "tool_sha256": "f405f08655dcaae97b2d8cba59e9513da418d7cf3aaa3cf6342830ad89fac4e3",
+ "tool_sha256": "62527c4e68cab9721b74f67a13c1e86dba00c8ac735d95eca2248c519b613ed0",
  "tool_source": "playground/179_curved_occlusion_large_meshes/cpp/src/nosp_x179_curved_field.cpp",
  "pins": {
   "external/3d/dragon_res3.obj.txt": "125311bc4a43e5c7c0ff1693e692727283674d8d06af5a72c11d54507baf9eed",
@@ -116,20 +116,21 @@
   "playground/_shared/gpu_train.py": "1b53a6eec9dd4199471fbe444c004bac95f22fada64cf7aabf716d4e7efbc120",
   "playground/179_curved_occlusion_large_meshes/cpp/CMakeLists.txt": "91b04546427e03368f9e81dd4c89280fc18f551627fecd9b0ba5328166866d6a",
   "playground/179_curved_occlusion_large_meshes/cpp/build_tool.bat": "d66d69e959bf80c096758354e311c714e642429d377669dfdbc8de43ab5be222",
-  "playground/179_curved_occlusion_large_meshes/cpp/shaders/score.comp": "fd5423b0498cc4efc47224f14183995d36c28fa009dab85a3360b7a641cc8172",
+  "playground/179_curved_occlusion_large_meshes/cpp/shaders/score.comp": "372a267c9fc3ff5eaba2548dca8f3fcd426ba26911897e7e7ee57e5106670526",
   "playground/179_curved_occlusion_large_meshes/cpp/shaders/misc.glsl": "71dc7090d85bcc6c444dedb80ac99f5dc2f85b5b493d1153fadddd55007bf4fe",
-  "playground/179_curved_occlusion_large_meshes/cpp/src/nosp_x179_curved_field.cpp": "bf2878f3dfdf6955882ad184dd003a1313dc1644162014c7dc35613eb63e9978",
-  "playground/179_curved_occlusion_large_meshes/cpp/src/x179_field.hpp": "dbe7281c328a9c447537c832ef5fcf3c48d8041536bdd964f2a23131ee4aafc0",
+  "playground/179_curved_occlusion_large_meshes/cpp/src/nosp_x179_curved_field.cpp": "47493d4d86a1567d82d4784db3fce0f6576cc5bccbaeb33db4b1ec62a682778b",
+  "playground/179_curved_occlusion_large_meshes/cpp/src/x179_field.hpp": "62e27a9585f6ee091d658db972fae2707712bb635a6513350f1e95d7cd564b3a",
+  "playground/179_curved_occlusion_large_meshes/cpp/src/x179_glx.hpp": "7ec62513d1f2712a1b7298905a79b06fe9721aa035d3fd8658e2d2591bebee1b",
   "playground/179_curved_occlusion_large_meshes/cpp/src/x179_table.hpp": "cef91d7dd7342998025ecd4a0bacc331d7baf51bc1c554eb6500c746a88248f3",
   "playground/179_curved_occlusion_large_meshes/cpp/src/x149_gl.cpp": "c606508e4061b10e5d4508e235d0bd0d04ba1af9a52528456c452d65994fab41",
   "playground/179_curved_occlusion_large_meshes/cpp/src/x149_gl.hpp": "dbe696c4dec276977024792d2ccfadb93cc8933a45c0f6253996a295e363aef4",
   "playground/179_curved_occlusion_large_meshes/cpp/src/x149_math.hpp": "4b67a5f4bd4d0baba26708ab04d8e6b8736889bb7a49dac1d7f4ba9d356784ca",
   "playground/179_curved_occlusion_large_meshes/scripts/field_core.py": "0b9440d006368c0d142ca7cf87f96e0f8c7cc7be45ab11d7a7fb0d590aa59ae1",
-  "playground/179_curved_occlusion_large_meshes/scripts/field_train_gpu.py": "9bc93224b79c0134a5cb29a2fb0f6f40820275b81f5c30cc09e50565094f48f6",
+  "playground/179_curved_occlusion_large_meshes/scripts/field_train_gpu.py": "6db042aad59ecefafff98d39a3c9fdf8011e737cce2ccc9f0eda2ec0ab999e4e",
   "playground/179_curved_occlusion_large_meshes/scripts/table_export.py": "73400f88283f11e4f65bfaa91de6d599bcdf9a0c68fde97c6ce183aaa89233fc",
   "playground/179_curved_occlusion_large_meshes/scripts/stored_mask.py": "8585ebfa694ef6813d810850eab37c08bf7038f9c384d8dee09e335732c48adc",
   "playground/179_curved_occlusion_large_meshes/scripts/headroom.py": "f10064a2f2bbd1c516e25852ac72162e9d822936aa24cd1cd68a95376263b756",
   "playground/179_curved_occlusion_large_meshes/configs/gate.yaml": "5cfaa275a8d5a144fceb2341ce99f61facf3b842d956943ed87a1422f1bf1be4",
-  "playground/179_curved_occlusion_large_meshes/configs/field.yaml": "f54c2af37bbb2b2076315ab5bd51a253bad831357251c1553ce61dc749a70313"
+  "playground/179_curved_occlusion_large_meshes/configs/field.yaml": "8488219c536fc7311eca703d610b5513b5eeaeacfea814f79f4a3410472c1133"
  }
 }

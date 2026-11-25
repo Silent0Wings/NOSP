@@ -34,8 +34,10 @@ All ideas: [`doc/ideas/README.md`](../../doc/ideas/README.md)
 
 <!-- idea-card:end -->
 
-Status: **BUILT, NOT RUN** (2026-11-24). The tool, the trainers, the flow, the configs, the pins and the tests exist.
-No mesh was labelled, no model was trained, no flow was run, nothing was timed. There is no result and no speed claim.
+Status: **BUILT, QUICK RUN ONLY, NO FULL RUN** (2026-11-25). The tool, the trainers, the flow, the configs, the pins
+and the tests exist. The quick run (two meshes, one seed: wiring and rates, **never a result**) was run twice on
+2026-11-25, before and after the runtime path was reworked (section "Where the time goes"). It ends INCOMPLETE and
+early stop 4 fires both times. No full run was made. There is no result and no speed claim.
 Plan: `.ignore/implementation/plan_179_curved_occlusion_large_meshes.md`. Parent: idea 27
 (`playground/27_svm_curved_occlusion_split/`), read only; its FAIL verdict stays as it is.
 
@@ -59,14 +61,18 @@ Plan: `.ignore/implementation/plan_179_curved_occlusion_large_meshes.md`. Parent
 ## What one frame of the gated arm does (`field`)
 
 1. Host: zone test (2 degrees, winner 160's validity ball). Inside the zone the stored command list is drawn again.
-2. On leaving the zone: the host finds the 3 nearest anchors, blends their weights, computes the 516 coefficients
-   (256 sin and 256 cos) and uploads them (2 KB).
-3. GPU: one scoring pass over every unit. It reads the unit's row of the FP16 cos/sin table and writes one indirect
-   draw command per unit (count 0 when the unit is skipped). Nothing is read back.
+2. On leaving the zone: the host finds the 3 nearest anchors, blends their weights and computes the 516 coefficients
+   (256 sin and 256 cos, four at a time with AVX2). They go to the GPU as one uniform array (2 KB, one
+   `glUniform4fv`): no buffer is uploaded.
+3. GPU: one scoring pass over every unit, run as the vertex stage of a point draw with the rasterizer off (one vertex
+   per unit). It reads the unit's row of the FP16 cos/sin table, four features per load, and writes one indirect draw
+   command per unit (count 0 when the unit is skipped). One `glMemoryBarrier`. Nothing is read back.
 4. One `glMultiDrawElementsIndirect`.
 
-Frame time = max(GPU, submit) + decide (idea 145's rule, the same for every arm). The uploads and the scoring pass are
-inside the GPU timer query; the zone test, the nearest search, the blend and the coefficients are the decide time.
+Frame time = max(GPU, submit) + decide (idea 145's rule, the same for every arm). The coefficients, the scoring pass and
+the barrier are inside the GPU timer query; the zone test, the nearest search, the blend and the coefficients are the
+decide time. A model whose D is not a multiple of 4 or is above 256, and the hyper model (its coefficients are made on
+the GPU), take the older buffer path of the same pass.
 
 Fallbacks (the whole mesh is drawn and counted as it is): no model file, a model made for other units or another
 frame, a model that fails its load-time check on the GPU, a camera outside the trained distance shells. The flow's
@@ -79,7 +85,7 @@ timing guard refuses a run in which the gated arm fell back.
 | labels | GPU (unit-id picture, counted by a compute pass) | exact, and seconds per mesh |
 | per-view fits, `one_set`, `hyper` training | GPU, CUDA only | a CPU device is an error, also with `NOSP_ALLOW_CPU_TRAIN` |
 | nearest anchors, blend, coefficients | CPU (host) | tiny, and the host holds the camera; only on leaving a zone |
-| scoring | GPU pass, FP16 table | its answer is used by the GPU draw; no upload of a command list |
+| scoring | GPU pass (vertex stage), FP16 table | its answer is used by the GPU draw; no upload of a command list; a CPU scorer costs 24 to 50 microseconds per rescoring on the quick meshes and grows with the unit count |
 | `hyper` network at run time | GPU (three small passes) | no network runs on the CPU in a timed path |
 | `field_cpu` | CPU, AVX2, then an upload | reported only: the cost of doing GPU work on the CPU |
 
@@ -90,8 +96,11 @@ timing guard refuses a run in which the gated arm fell back.
 | `whole` | the whole mesh, one draw, unit order | the baseline |
 | `whole_b` | the same again | A/A twin, not a method |
 | `whole_orig` | the whole mesh in the OBJ's own triangle order | check of the baseline (the summary warns if it is more than 1 % faster) |
-| `field` | atlas, zone cache, GPU scoring | **the gated arm** |
-| `field_vs` | the same, scoring pass in the vertex stage of a point draw | reported |
+| `whole_mdi` | the whole mesh through the field's submission path (one indirect command per unit, nothing skipped) | check of fairness: does the path itself cost anything? (quick run: no, within 0.04 %) |
+| `field` | atlas, zone cache, GPU scoring (vertex-stage pass, uniform coefficients) | **the gated arm** |
+| `field_compute` | the same, scoring pass as a compute dispatch (the plan's first design) | reported |
+| `field_lru` | the same, keeping the command lists of the last 4 zones | reported: a camera that comes back finds its list; the timed path goes out and back, so it favours this arm |
+| `field_wide` | the same, with a 4-degree zone | reported: fewer rescorings, a staler list; read its wrong pixels beside its time |
 | `field_nocache` | the same, rescoring every frame | reported: the uncached cost, shown openly |
 | `field_cpu` | the same, scored on the CPU with AVX2 | reported |
 | `one_set` | idea 27's single weight set | reported |
@@ -99,6 +108,10 @@ timing guard refuses a run in which the gated arm fell back.
 | `field_d64`, `field_d128` | the atlas at D = 64 and 128 (first seed) | reported |
 | `stored_mask` | the mask of the nearest training view, no model | reported: the plain lookup the field must beat |
 | `table145` | winner 145's stored table (9 tier meshes) | reported, not gated |
+
+`whole`, `whole_b`, `field` (the gate's cells), `stored_mask` and `table145` are timed on every seed. Every other arm
+is reported only and is timed on the first seed; `one_set`, `hyper` and the D sweep are trained for the first seed
+only. With every arm on every seed the full run was projected above its 180 minute limit.
 
 ## Early stops (the plan's checks, kept)
 
@@ -118,19 +131,22 @@ because the gate (field against whole) was not timed. To go on as measurement on
 
     playground\179_curved_occlusion_large_meshes\cpp\build_tool.bat          build the tool (done; about 15 s)
     python -m pytest playground\179_curved_occlusion_large_meshes -q         the tests (about 35 s)
+    build-variants\x179\bin\nosp_x179_curved_field.exe --mode profile ...    stage costs of a rescoring (about 1 minute per mesh)
     playground\check_integrity.bat playground\179_curved_occlusion_large_meshes --static
     playground\179_curved_occlusion_large_meshes\run_all.bat --quick         QUICK run
     playground\179_curved_occlusion_large_meshes\run_all.bat                 FULL run (only after the quick run)
 
 - **Quick run**: dragon_res3 and T100k_1, 256 training views, 12 held-out views, seed 1337, D = 256, every arm,
-  pictures. Estimate 10 to 15 minutes. Timeout 30 minutes; stall watch: 5 minutes without a new log line.
-  It checks the wiring, measures the rates for the full run and reads early stop 4. It ends INCOMPLETE on purpose and
-  is never a result.
+  pictures. It takes about 100 seconds (measured three times on 2026-11-25). Timeout 30 minutes; stall watch: 5
+  minutes without a new log line. It checks the wiring, measures the rates for the full run and reads early stop 4.
+  It ends INCOMPLETE on purpose and is never a result.
 - **Full run**: 12 large meshes and the 2 small ones, 3 seeds, 2048 training views and 108 held-out views per mesh,
-  5 warm-up and 20 timed rounds, arm order shuffled per round. Rough estimate 2.5 to 3 hours (labels 15 minutes,
-  training about 70, timing about 60, checks 15). The flow computes its own estimate from the quick run's rates and
-  refuses a run above 180 minutes. Timeout: 2 times that estimate; stall watch 10 minutes. One 50 minute cooldown
-  after about 2 hours of heavy work unless the GPU is below 47 C.
+  5 warm-up and 20 timed rounds, arm order shuffled per round. The flow computes its own estimate from the quick run's
+  rates and refuses a run above 180 minutes. The quick run of 2026-11-25 projects **113 minutes** (timing 90, training
+  10, stats pass 8, tool starts 4, labels 1; cooldowns not included). The timing part is a line through two small
+  meshes (48 and 93 thousand triangles) drawn out to 871 thousand: read it as plus or minus a third. Timeout: 2 times
+  the estimate; stall watch 10 minutes. One 50 minute cooldown after about 2 hours of heavy work unless the GPU is
+  below 47 C. The full run refuses to start while early stop 4 stands (see "Early stops").
 - Both need a quiet machine (timing), AC power and the RTX 3080. Both wait for the owner's OK.
 - Pictures: every arm on every mesh at 3 fixed views, in `<run>/pictures/` with `pictures.json`. A result counts
   only after they are read and confirmed.
@@ -145,8 +161,9 @@ because the gate (field against whole) was not timed. To go on as measurement on
   `scripts/flow_math.py` (gate, early stops, estimate), `scripts/run_flow.py` (the 11 stages).
 - `cpp/src/nosp_x179_curved_field.cpp` (the tool), `cpp/src/x179_field.hpp` (the field on the CPU: model file,
   blend, coefficients, scalar and AVX2 scorers), `cpp/src/x179_table.hpp` (winner 145's table reader, copied),
-  `cpp/src/x149_*` (idea 149's GL helpers, copied unchanged), `cpp/shaders/score.comp`, `cpp/shaders/misc.glsl`.
-- `tests/` (74 tests): the field against idea 27's formulas, the blend, the thresholds, the files, the gate maths,
+  `cpp/src/x149_*` (idea 149's GL helpers, copied unchanged), `cpp/src/x179_glx.hpp` (three GL names the copied
+  helpers lack), `cpp/shaders/score.comp`, `cpp/shaders/misc.glsl`.
+- `tests/` (77 tests): the field against idea 27's formulas, the blend, the thresholds, the files, the gate maths,
   the early stops, the CUDA-only rule, the tool's self-check, a tiny end-to-end case, the pins, and the flow's stages
   wired end to end on a synthetic sphere (a wiring test, never a measurement).
 
@@ -158,8 +175,9 @@ files end in `.bin`, so the repo's ignore rule for heavy run data covers them.
 
 | mode | checks | must read |
 |---|---|---|
-| `selfcheck` | synthetic mesh and models, no file: half floats, crc32, GPU scores against the CPU reference for the three model kinds, drawn sets, the AVX2 scorer, the hyper network on the GPU, the blend, the zone cache, the cached / uncached / CPU / compute / vertex lists equal, the two fallbacks, the stored mask, the table rule | `SELFCHECK_RESULT failures=0` |
-| `check` | a real model on its mesh: GPU scores against the CPU reference (tolerance 1e-3), drawn sets equal away from the threshold, the vertex-stage pass equal to the compute pass, teeth (a wrong coefficient is detected) | `FIELD_CHECK ... differing_units=0 teeth=1 ok=1` (flow: ERROR otherwise) |
+| `selfcheck` | synthetic mesh and models, no file: half floats, crc32, GPU scores against the CPU reference for the three model kinds (buffer path and uniform path), drawn sets, the AVX2 scorer, the hyper network on the GPU, the blend, the zone cache, the cached / uncached / CPU / compute / vertex / 4-zone lists equal, fewer rescorings with 4 zones and with the wide zone, `whole_mdi` equal to `whole` pixel for pixel, the two fallbacks, the stored mask, the table rule | `SELFCHECK_RESULT failures=0` |
+| `check` | a real model on its mesh: GPU scores against the CPU reference (tolerance 1e-3) on the buffer path and on the uniform path the timed arm uses, drawn sets equal away from the threshold for the compute and the vertex-stage pass of both paths, teeth (a wrong coefficient is detected) | `FIELD_CHECK ... differing_units=0 uniform_differing=0 teeth=1 ok=1` (flow: ERROR otherwise) |
+| `profile` | where the time of a rescoring goes, by difference: each variant is a whole pass that adds one piece (upload, pass, barrier) to the same draw, rescoring on every frame | `PROFILE name=... gpu_us=... gpu_minus_draw_us=...` (a measurement aid: never a result) |
 | `shots` | pictures of every arm at 3 views; pixels that differ from the whole mesh | `SHOT ...` lines (reported; the whole-mesh arms must read 0) |
 
 ## What this must beat, and the honest risk
@@ -169,11 +187,54 @@ the whole mesh. The field cannot win on lookup cost. The summary reports the thr
 place: it skips more work than the table at the same or fewer holes; it needs less memory or build time; it works
 where no table exists (the dragons).
 
-Seen while building (a tiny synthetic sphere at 256 x 256, a wiring test, **not a result**): one rescoring cost
-about 50 to 90 microseconds of GPU time even for 15 units, with either scoring pass. That is a fixed cost of the
-upload, the pass and the barrier, not of the arithmetic. The whole-mesh draw of the tier meshes takes 11 to 62
-microseconds (idea 163). With one rescoring per 8 frames the field starts about 6 to 11 microseconds behind per
-frame. Early stop 3 and the quick run exist to measure this on real meshes before the full run is spent.
+## Where the time goes (2026-11-25; quick meshes, wiring level, **never a result**)
+
+The first quick run hit early stop 4: `field` was 32 % (T100k_1) and 60 % (dragon_res3) slower than the whole mesh.
+The runtime path was then profiled (`--mode profile`) and reworked, and the quick run repeated. The machine was in
+light use, so every number here is indicative only.
+
+**One rescoring, GPU time in microseconds** (T100k_1, 1446 units; dragon_res3 within 2 of each line):
+
+| piece | cost | what was done |
+|---|---:|---|
+| the indirect draw path itself (one command per unit) against one draw call | 0.0 | nothing: the comparison was fair (`whole_mdi`) |
+| coefficient upload into a buffer (`glBufferSubData`, 2 KB) | 21 | replaced by a uniform array: 0 |
+| a compute dispatch before it scores anything (leaving the graphics pipeline) | 21 | replaced by the vertex-stage pass: 0 |
+| the arithmetic, 256 features one load each, compute / vertex stage | 43 / 25 | four features per load, two running sums: 17 / about 1 |
+| `glMemoryBarrier` after a compute pass / after a vertex-stage pass | 6 / 35 | kept: the draw must not read the list before it is written |
+| **whole rescoring, before** (buffer upload, compute pass, barrier) | **73** | |
+| **whole rescoring, after** (uniform, vertex-stage pass, barrier) | **36** | compute dispatch with the same changes: 44 |
+| host: nearest anchors, blend, coefficients | 3.7 | AVX2 sines and cosines: 1.5 |
+
+Tried and rejected, with their numbers: transform feedback instead of a storage write (no barrier needed, 47 to 55);
+commands written as pixels and copied into the list on the GPU (no barrier needed, 66 to 70); a command barrier only
+(no change). Not needed: compacting the list or an indirect count (skipped units already cost nothing measurable);
+slicing the scoring over frames (the same total, and the barrier would be paid on every slice).
+What is left is the barrier: about 35 microseconds for the pipeline to drain before the draw may read the new list.
+Nothing found removes it while the list is written on the GPU.
+
+**Quick run, `field` against the whole mesh** (frame time, every cost inside):
+
+| mesh | whole | field before | field after | rescorings per frame | triangles the field draws |
+|---|---:|---:|---:|---:|---:|
+| dragon_res3 (47,794 triangles) | 11.7 us | 20.2 us (+60 %) | 16.0 us (+28 %) | 0.10 | 96.5 % |
+| T100k_1 (92,507 triangles) | 27.1 us | 35.5 us (+32 %) | 31.4 us (+16 %) | 0.10 | 100.0 % |
+
+Reported arms of the second quick run: `field_lru` +18 % and +10 % (rescorings 0.064 per frame), `field_wide` +11 %
+and +5 % (0.039 per frame, the same wrong pixels: 0.001 % and 0.000 %), `field_compute` +34 % and +19 %,
+`field_cpu` +31 % and +24 %, `stored_mask` +2 % and -53 % (it draws 57 % and 30 % of the triangles, with 0.8 % and
+0.6 % wrong pixels). Early stop 4 (more than 10 % slower on every quick mesh) still fires.
+
+**Why it still loses here, and where it could win.** A rescoring every 10 frames costs the gated arm about 4.3
+microseconds per frame (36 on the GPU and 2 on the host, times 0.10). That is paid whatever the mesh. The saving
+comes only from the triangles the field skips, and the quick models skip almost none (0 % and 3.5 % of the
+triangles; the exact per-view fits of the headroom stage skip 7 % and 33 % of the facing units). On T100k_1 the draw
+costs about 0.29 microseconds per thousand triangles, so the field must skip about 15 thousand triangles per frame
+to pay for itself: 16 % of T100k, about 6 % of T250k, about 3 % of T500k, under 2 % of dragon_res1 if the same rate
+holds there. On dragon_res3 most of the frame is not triangles (57 % of them drawn still costs 69 % of the frame):
+about half of the mesh would have to go. So the small large meshes (the three T100k, dragon_res3) cannot pass with
+what the models skip today, and the gate needs 8 of 12. The big meshes can pass only if the full-size atlas (1792
+anchors, not 224) skips several per cent of the triangles there; the quick run cannot say.
 
 ## Deviations from the plan
 
@@ -187,10 +248,24 @@ frame. Early stop 3 and the quick run exist to measure this on real meshes befor
    radii, so the whole mesh is in view and the field is not paid for off-screen units.
 4. **The table arm is rebuilt from idea 174's reader**, not winner 145's own draw code: one indirect multi-draw of
    the row's merged runs, the same key rule.
-5. **Added arms**: `whole_orig` (check of the baseline) and `field_vs` (the scoring pass in the vertex stage).
+5. **Added arms**: `whole_orig` (check of the baseline) and `field_vs` (the scoring pass in the vertex stage;
+   since 2026-11-25 that pass is the gated arm's own, see 10 and 13).
 6. **Early stops end INCOMPLETE, not FAIL**: the gate was not timed when they fire.
 7. **GPU-against-CPU tolerance**: the 1e-3 check compares the GPU with a CPU scorer on the same FP16 table. The cost
    of FP16 against the exact evaluation is reported beside it (`half_vs_exact_max`).
 8. **Held-out views are not a held-out region.** Anchors cover the whole sphere; the angle from each held-out view to
    its nearest anchor is reported, and the density check flags a loss that grows with it.
 9. **Model files end in `.bin`** (the repo's ignore rule), not `.nospfield`.
+10. **The gated arm's scoring pass is the vertex stage of a point draw, and its coefficients are a uniform array**
+    (2026-11-25, before any full run; `configs/field.yaml` `score_pass: vertex`). The plan's compute dispatch with a
+    buffer upload is the reported arm `field_compute` (with the uniform array too). The gate is not changed.
+11. **Reported arms run on the first seed only** (`seeds: first`), and `one_set`, `hyper` and the D sweep are trained
+    for the first seed only. The gate's cells (`whole`, `whole_b`, `field`), `stored_mask` and `table145` keep all
+    three seeds.
+12. **The full-run estimate** counts which arms each seed times; a timed frame and one optimiser step of a fit are
+    lines in the size (a fixed part and a slope), not proportions. The quick run adds one timing point per trainer at
+    a full-run size (1792 views x 4096 units, a synthetic toy, nothing kept), because its real fits are too small to
+    show the slope. Before: 258 minutes (every arm on every seed, a frame taken as proportional to the triangles, a
+    network fit taken as proportional from a fit that was all fixed cost). After: 113 minutes.
+13. **Added arms**: `whole_mdi`, `field_compute` (in place of `field_vs`, which is now what `field` does), `field_lru`,
+    `field_wide`. Added tool mode: `profile`.

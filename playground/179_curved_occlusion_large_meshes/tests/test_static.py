@@ -131,13 +131,18 @@ def test_the_flow_decides_only_through_the_gate_spec():
 # -- arms, devices --------------------------------------------------------------------------------------------
 
 def test_the_arms_are_the_plans():
-    assert list(CFG["arms"]) == ["whole", "whole_b", "whole_orig", "field", "field_vs", "field_nocache", "field_cpu", "one_set", "hyper",
-                                 "field_d64", "field_d128", "stored_mask", "table145"]
+    assert list(CFG["arms"]) == ["whole", "whole_b", "whole_orig", "whole_mdi", "field", "field_compute", "field_lru", "field_wide",
+                                 "field_nocache", "field_cpu", "one_set", "hyper", "field_d64", "field_d128", "stored_mask",
+                                 "table145"]
     arms = CFG["arms"]
     assert arms["field"]["kind"] == "field" and arms["field"]["model"] == "atlas"
     assert arms["table145"]["winner"] == "145_table_vs_live_occlusion" and arms["table145"]["meshes"] == "tier"
     assert (REPO / "winning_ideas" / arms["table145"]["winner"]).is_dir()
     assert arms["whole_b"]["real_method"] is False and arms["field_nocache"]["real_method"] is False
+    # The gate's arms and the two lookups are timed on every seed; every other arm is reported only, first seed.
+    every_seed = [n for n, a in arms.items() if a.get("seeds") != "first"]
+    assert every_seed == ["whole", "whole_b", "field", "stored_mask", "table145"]
+    assert {GATE["gated_arm"], GATE["baseline_arm"], GATE["aa_arm"]} <= set(every_seed)
     assert CFG["D"] == 256 and CFG["D_sweep"] == [64, 128] and CFG["cluster"] == 64
     assert CFG["zone_deg"] == 2.0 and CFG["warmup"] == 5 and CFG["repeats"] == 20 and CFG["frames"] == 64
 
@@ -183,13 +188,16 @@ def test_the_scoring_of_every_timed_arm_is_a_gpu_pass_and_the_table_is_fp16():
     src = TOOL_SRC.read_text(encoding="utf-8")
     shader = (IDEA / "cpp" / "shaders" / "score.comp").read_text(encoding="utf-8")
     assert "unpackHalf2x16" in shader and "cmds[o] = keep ? u.count : 0u;" in shader
-    assert "MultiDrawElementsIndirect" in src and "RunScore(sc, mg, arm.thetaBuf, arm.cmdBuf, false, VertexPass(arm))" in src
+    assert "MultiDrawElementsIndirect" in src
+    assert "RunScore(sc, mg, arm.thetaBuf, d.theta.data(), arm.cmdBuf[d.slot], false, VertexPass(arm))" in src
     assert "RunHyper(sc, mg, d.terms, arm.thetaBuf)" in src          # the hyper network runs on the GPU in a timed path
-    assert "InsideBall(eye, arm.storedEye, sc.s.rig, sc.s.zone)" in src  # the 2-degree zone cache
+    assert "InsideBall(eye, z.eye[z.current], sc.s.rig, zone)" in src  # the 2-degree zone cache
+    # The coefficients of the timed path are a uniform array (no buffer upload); the buffer path is the fallback.
+    assert "#ifdef THETA_UNIFORM" in shader and "gl.Uniform4fv(p.th" in src and "UniformTheta(mg.m)" in src
     assert src.count("d.fallback = true") >= 4                        # no model, unusable model, outside the shells, no mask
     assert "score_device=gpu_compute_shader" in src and "table_precision=fp16" in src
     # The gated arm's pass is fixed in the config; both passes are the same shader file.
-    assert CFG["score_pass"] == "compute" and CFG["arms"]["field_vs"]["kind"] == "field_vs"
+    assert CFG["score_pass"] == "vertex" and CFG["arms"]["field_compute"]["kind"] == "field_compute"
     assert "#ifdef VERTEX_PASS" in shader and "GL_RASTERIZER_DISCARD" in src
 
 

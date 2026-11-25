@@ -360,7 +360,7 @@ def tool_stage() -> Stage:
             prefix.parent.mkdir(parents=True, exist_ok=True)
             shot = fc.run([TOOL, "--mode", "shots", *_tool_mesh_args(info), *_views_args(ctx, info, "held"),
                            "--arm", "whole=whole", "--arm", "whole_b=whole", "--arm", "whole_orig=whole_orig",
-                           "--out", prefix], cwd=fc.REPO, log=ctx.stage_dir / "shots" / f"{m}.log")
+                           "--arm", "whole_mdi=whole_mdi", "--out", prefix], cwd=fc.REPO, log=ctx.stage_dir / "shots" / f"{m}.log")
             for ln in _lines_with(shot.stdout, "SHOT"):
                 kv = _kv(ln)
                 shot_lines.append(f"{m} {ln}")
@@ -377,11 +377,31 @@ def tool_stage() -> Stage:
     return Stage("tool", guarded(fn), "the tool at its pin; self-check; renderer; units; view files; whole-mesh pictures")
 
 
+def _first_seed_only(arm: Dict[str, Any]) -> bool:
+    return arm.get("seeds") == "first"
+
+
+def _models_needed(seed: int, first_seed: int) -> set:
+    """The models some arm of this seed's timing run uses. A model only first-seed arms use is trained once."""
+    return {a["model"] for a in CFG["arms"].values()
+            if a.get("model") and (int(seed) == int(first_seed) or not _first_seed_only(a))}
+
+
 def _full_plan(meshes: Dict[str, Any]) -> Dict[str, Any]:
-    return {"meshes": {m: {"triangles": i["triangles"], "units": i["units"]} for m, i in meshes.items()},
+    """The work of a full run, as the estimate counts it: which arms every seed times and which only the first seed
+    does (the D-sweep arms are left out of a seed by their missing model, the table arm outside the tier meshes)."""
+    arms = {"core": 0, "core_tier": 0, "extra": 0, "extra_tier": 0}
+    for a in CFG["arms"].values():
+        arms[("extra" if _first_seed_only(a) else "core") + ("_tier" if a.get("meshes") == "tier" else "")] += 1
+    per_model = {model: (len(SEEDS) if model in _models_needed(SEEDS[-1], SEEDS[0]) else 1)
+                 for model in ("one_set", "hyper") if model in _models_needed(SEEDS[0], SEEDS[0])}
+    return {"meshes": {m: {"triangles": i["triangles"], "units": i["units"], "tier": m in TIER, "large": m in LARGE}
+                       for m, i in meshes.items()},
             "seeds": len(SEEDS), "train_views": int(CFG["train_views"]), "held_views": int(CFG["held_views"]),
-            "frames": int(CFG["frames"]), "rounds": int(CFG["warmup"]) + int(CFG["repeats"]), "arms": len(CFG["arms"]),
-            "extra_models": 2, "sweep_models": len(CFG["D_sweep"])}
+            "frames": int(CFG["frames"]), "rounds": int(CFG["warmup"]) + int(CFG["repeats"]), "arms": arms,
+            "fits": {"sweep": len(CFG["D_sweep"]), "one_set": per_model.get("one_set", 0), "hyper": per_model.get("hyper", 0)},
+            "steps": {"atlas": int(CFG["per_view"]["steps"]), "one_set": int(CFG["one_set"]["steps"]),
+                      "hyper": int(CFG["hyper"]["steps"])}}
 
 
 def estimate_stage() -> Stage:
@@ -397,9 +417,12 @@ def estimate_stage() -> Stage:
         _stop(ctx, stored.get("early_stop"), "quick run, stop 4")
         est = F.estimate_minutes(_full_plan(ctx.out["meshes"]), stored["rates"])
         payload = {"minutes": round(est["minutes"], 1), "per_mesh_minutes": {k: round(v, 1) for k, v in est["per_mesh"].items()},
+                   "parts_minutes": {k: round(v, 1) for k, v in est["parts"].items()},
                    "limit_minutes": LIMIT_MIN, "rates": stored["rates"],
-                   "basis": "the quick run's measured rates (labels per view and triangle, fits per view and unit, the mean "
-                            "frame per triangle, the fixed cost per tool run); cooldowns are not in this number"}
+                   "basis": "the quick run's measured rates (labels per view and triangle; fits per view and unit for each "
+                            "model kind as a line per optimiser step; the wall time of a timed frame as a line in the mesh size, apart for the every-seed "
+                            "arms and the first-seed arms; the stats pass per view and arm; the fixed cost per tool run); "
+                            "cooldowns are not in this number"}
         (ctx.stage_dir / "estimate.json").write_text(json.dumps(payload, indent=1), encoding="utf-8")
         print(f"ESTIMATE_MIN {est['minutes']:.1f}")
         try:
@@ -504,6 +527,7 @@ def train_stage() -> Stage:
         cap = int(CFG["max_elements"])
         models: Dict[str, Dict[str, Any]] = {}
         fit_rates: List[float] = []
+        step_points: Dict[str, List[Tuple[float, float]]] = {k: [] for k in F.FIT_KINDS}   # (views x kunit, seconds per step)
         head = {r["mesh"]: r for r in ctx.out["headroom_rows"]}
         for m, info in ctx.out["meshes"].items():
             train, held = _load_labels(ctx, m, "train"), _load_labels(ctx, m, "held")
@@ -514,6 +538,8 @@ def train_stage() -> Stage:
             models[m] = {}
             for seed in ctx.p["seeds"]:
                 anchors, val = FC.split_anchor_validation(len(train.eyes), int(ctx.p["validation_views"]), int(seed))
+                need = _models_needed(seed, ctx.p["seeds"][0])
+                per_kunit = len(anchors) * info["units"] / 1.0e3
                 folder = ctx.stage_dir / m / f"seed{seed}"
                 rec: Dict[str, Any] = {"dir": _rel(ctx, folder), "files": {}, "metrics": {}, "seconds": {}}
                 a_eyes = train.eyes[anchors].astype(np.float32)
@@ -558,21 +584,26 @@ def train_stage() -> Stage:
                     rec["seconds"][name] = r["seconds"]
                     if name == "atlas":
                         fit_rates.append(r["seconds"] / (len(anchors) * info["units"] / 1.0e3))
-                W1, r1 = TG.train_one_set(xn, rff_main, a_omega, a_rho, train.pixels[anchors], train.flags[anchors],
-                                          reg=float(CFG["reg"]), kappa=float(CFG["kappa"]), steps=int(CFG["one_set"]["steps"]),
-                                          lr=float(CFG["one_set"]["lr"]), device_info=dev, max_elements=cap)
-                mdl = new_model(FC.KIND_ONE_SET, rff_main)
-                mdl.anchors, mdl.weights = a_eyes[:1], W1
-                finish("one_set", mdl, rff_main)
-                rec["seconds"]["one_set"] = r1["seconds"]
-                layers, r2 = TG.train_hyper(xn, rff_main, a_omega, a_rho, train.pixels[anchors], train.flags[anchors],
-                                            hidden=CFG["hyper"]["hidden"], reg=float(CFG["reg"]), kappa=float(CFG["kappa"]),
-                                            steps=int(CFG["hyper"]["steps"]), lr=float(CFG["hyper"]["lr"]), seed=int(seed),
-                                            device_info=dev, max_elements=cap)
-                mdl = new_model(FC.KIND_HYPER, rff_main)
-                mdl.layers = layers
-                finish("hyper", mdl, rff_main)
-                rec["seconds"]["hyper"] = r2["seconds"]
+                        step_points["atlas"].append((per_kunit, r["seconds"] / int(CFG["per_view"]["steps"])))
+                if "one_set" in need:
+                    W1, r1 = TG.train_one_set(xn, rff_main, a_omega, a_rho, train.pixels[anchors], train.flags[anchors],
+                                              reg=float(CFG["reg"]), kappa=float(CFG["kappa"]), steps=int(CFG["one_set"]["steps"]),
+                                              lr=float(CFG["one_set"]["lr"]), device_info=dev, max_elements=cap)
+                    mdl = new_model(FC.KIND_ONE_SET, rff_main)
+                    mdl.anchors, mdl.weights = a_eyes[:1], W1
+                    finish("one_set", mdl, rff_main)
+                    rec["seconds"]["one_set"] = r1["seconds"]
+                    step_points["one_set"].append((per_kunit, r1["seconds"] / int(CFG["one_set"]["steps"])))
+                if "hyper" in need:
+                    layers, r2 = TG.train_hyper(xn, rff_main, a_omega, a_rho, train.pixels[anchors], train.flags[anchors],
+                                                hidden=CFG["hyper"]["hidden"], reg=float(CFG["reg"]), kappa=float(CFG["kappa"]),
+                                                steps=int(CFG["hyper"]["steps"]), lr=float(CFG["hyper"]["lr"]), seed=int(seed),
+                                                device_info=dev, max_elements=cap)
+                    mdl = new_model(FC.KIND_HYPER, rff_main)
+                    mdl.layers = layers
+                    finish("hyper", mdl, rff_main)
+                    rec["seconds"]["hyper"] = r2["seconds"]
+                    step_points["hyper"].append((per_kunit, r2["seconds"] / int(CFG["hyper"]["steps"])))
                 # The stored mask of the same anchors (no model), and its held-out numbers.
                 sub = FC.Labels(train.units, train.pixels[anchors], train.flags[anchors], train.eyes[anchors])
                 mask_path = SM.write(folder / "mask.x179m.bin", sub, info["rig"], info["unit"], float(CFG["rho_weight"]))
@@ -601,7 +632,19 @@ def train_stage() -> Stage:
         if sparse:
             print("  DATA DENSITY: the held-out loss grows with the distance to the nearest anchor at " + ", ".join(sparse)
                   + ": raise train_views (4096 or 8192) before the full run")
-        return {"models": models, "fit_s_per_view_kunit": F.median(fit_rates), "train_device": dev["device"],
+        probe = None
+        if ctx.mode != "full":
+            # The quick run's fits are too small to show how a step grows with the size of a fit: one more point per
+            # trainer at a full-run size, on a synthetic toy (a timing aid of the estimate; nothing is kept).
+            probe = TG.fit_step_probe(dev, views=int(CFG["train_views"]) - int(CFG["validation_views"]),
+                                      units=int(CFG["fit_probe_units"]), D=int(CFG["D"]), hidden=CFG["hyper"]["hidden"])
+            for k, sec in probe["step_seconds"].items():
+                step_points[k].append((probe["views"] * probe["units"] / 1.0e3, sec))
+            print("  fit step probe (" + f"{probe['views']} views x {probe['units']} units, synthetic, timing only): "
+                  + ", ".join(f"{k} {1000 * v:.2f} ms per step" for k, v in probe["step_seconds"].items()))
+        lines = {k: list(F.fit_line(v)) for k, v in step_points.items() if v}
+        return {"models": models, "fit_s_per_view_kunit": F.median(fit_rates), "fit_step_lines": lines,
+                "fit_step_probe": probe, "train_device": dev["device"],
                 "train_device_name": dev.get("device_name", ""), "density_sparse": sparse}
     return Stage("train", guarded(fn), "per mesh and seed on CUDA: atlas, one_set, hyper, D sweep, stored mask; thresholds")
 
@@ -742,7 +785,8 @@ def timing_stage() -> Stage:
                               "the held-out views lie inside the trained shells")
                 outputs[key] = {"samples": _rel(ctx, Path(f"{prefix}_samples.csv")), "stats": _rel(ctx, Path(f"{prefix}_stats.csv")),
                                 "log": _rel(ctx, log), "mesh": m, "seed": seed, "arms": names, "views": n_views,
-                                "wall_s": round(wall, 3), "rounds_ms": float(_kv(ms[0])["rounds"])}
+                                "wall_s": round(wall, 3), "rounds_ms": float(_kv(ms[0])["rounds"]),
+                                "stats_ms": float(_kv(ms[0])["stats"])}
         guard.finish(ctx.stage_dir, fc.StepFailed, prefix="ERROR: ")
         return {"runs": outputs, "guard_report": _rel(ctx, ctx.stage_dir / "guard_report.json")}
     return Stage("timing", guarded(fn), "per mesh and seed: every arm in shuffled rounds, GPU timer queries")
@@ -891,6 +935,10 @@ def _summary_lines(ctx: Context, scores: Dict[str, Any], full: bool, result: Any
               "The baseline draws the triangles in unit order (the order every field arm uses). `whole_orig` draws the OBJ's own "
               "order. " + (f"WARNING: the OBJ order is more than 1 % faster on {', '.join(worse)}: read the gate against "
                            "`whole_orig` there too." if worse else "The OBJ order is not more than 1 % faster on any mesh."), "",
+              "`whole_mdi` draws the whole mesh through the field's submission path (one indirect command per unit, nothing "
+              "skipped): " + (", ".join(f"{m} {_fmt(_row(table, m, 'whole_mdi')['vs_whole'])}" for m in meshes
+                                        if _row(table, m, "whole_mdi")) or "not timed")
+              + " of `whole` (1 = the path itself costs nothing; the gate's baseline stays the one draw call).", "",
               "## Headroom (no timing; per-view curved fit, planar cut and stored mask at the same hide budget, held-out medians)", "",
               "| mesh | curved skipped | planar skipped | curved minus planar (points) | stored mask skipped | curved at the mask's holes |",
               "|---|---:|---:|---:|---:|---:|"]
@@ -916,8 +964,11 @@ def _summary_lines(ctx: Context, scores: Dict[str, Any], full: bool, result: Any
             lines.append(f"| {r['mesh']} | {r['D']} | {r['rescoring_ns'] / 1000:.1f} | {r['whole_ns'] / 1000:.1f} | {_pct(r['hit_rate'], 0)} |")
     lines += ["", "## Notes", "",
               f"- Training device: {ctx.out.get('train_device', '?')} ({ctx.out.get('train_device_name', '')}). No CPU training.",
-              "- Scoring device: a GPU compute pass (FP16 table); the hyper model's network also runs on the GPU. `field_cpu` is the "
-              "reported arm that shows the cost of scoring on the CPU.",
+              f"- Scoring device: a GPU pass (FP16 table; configs/field.yaml score_pass: {CFG['score_pass']}; the coefficients "
+              "travel as a uniform array); the hyper model's network also runs on the GPU. `field_compute` is the same pass as a "
+              "compute dispatch; `field_cpu` is the reported arm that shows the cost of scoring on the CPU.",
+              "- Arms marked first-seed in configs/field.yaml are reported only and timed on the first seed; the gate's arms "
+              "(whole, whole_b, field) and the two lookups (stored_mask, table145) are timed on every seed.",
               "- Wrong pixels: pixels whose depth differs from the whole mesh's picture, at sampled frames of the stats pass (untimed).",
               f"- Pictures: {PIC.PICS_DIR}/ (every arm, three fixed views per mesh). A result counts only after they are read and confirmed.",
               ""]
@@ -945,25 +996,48 @@ def summary_stage() -> Stage:
         print("\n".join(lines[:24]))
         if not full:
             # The quick run: the measured rates for the full run's estimate, and early stop 4. Never a result.
-            frame_rates = [t["frame_ns"] / (ctx.out["meshes"][t["mesh"]]["triangles"] / 1.0e6) for t in table]
-            fixed = [float(v["wall_s"]) - float(v["rounds_ms"]) / 1000.0 for v in ctx.out["runs"].values()]
+            rounds_all = int(CFG["warmup"]) + int(CFG["repeats"])
+            points: Dict[str, List[Tuple[float, float]]] = {"core": [], "extra": []}
+            fixed, stats_rate = [], []
+            for v in ctx.out["runs"].values():
+                run = _read_samples(ctx.root / v["samples"])
+                reps = float(run["meta"].get("host_decide_reps", 16)) + 1.0   # the timed repeats and the real decisions
+                cost: Dict[str, List[float]] = {}
+                for r in run["rows"]:
+                    cost.setdefault(r["arm"], []).append(max(float(r["gpu_ns"]), float(r["submit_ns"])) + reps * float(r["decide_ns"]))
+                wall = F.arm_wall_ns(float(v["rounds_ms"]), int(v["views"]) * rounds_all, int(CFG["frames"]),
+                                     {a: F.median(c) for a, c in cost.items()})
+                mtri = ctx.out["meshes"][v["mesh"]]["triangles"] / 1.0e6
+                for cls in ("core", "extra"):
+                    mine = [wall[a] for a in v["arms"] if _first_seed_only(CFG["arms"][a]) == (cls == "extra")]
+                    if mine:
+                        points[cls].append((mtri, sum(mine) / len(mine)))
+                fixed.append(float(v["wall_s"]) - (float(v["rounds_ms"]) + float(v["stats_ms"])) / 1000.0)
+                stats_rate.append(float(v["stats_ms"]) / 1000.0 / (int(v["views"]) * len(v["arms"])))
+            core_line, extra_line = F.fit_line(points["core"]), F.fit_line(points["extra"] or points["core"])
             rates = {"label_s_per_view_mtri": ctx.out["label_s_per_view_mtri"],
-                     "fit_s_per_view_kunit": ctx.out["fit_s_per_view_kunit"],
-                     "frame_ns_per_mtri": sum(frame_rates) / len(frame_rates), "fixed_s_per_tool_run": F.median(fixed)}
+                     **{f"{k}_step_s_{part}": ctx.out["fit_step_lines"].get(k, ctx.out["fit_step_lines"]["atlas"])[i]
+                        for k in F.FIT_KINDS for i, part in enumerate(("fixed", "per_view_kunit"))},
+                     "core_frame_ns_fixed": core_line[0], "core_frame_ns_per_mtri": core_line[1],
+                     "extra_frame_ns_fixed": extra_line[0], "extra_frame_ns_per_mtri": extra_line[1],
+                     "stats_s_per_view_arm": F.median(stats_rate), "fixed_s_per_tool_run": max(F.median(fixed), 0.1)}
             quick_ratio = {m: _row(table, m, GATED)["vs_whole"] for m in meshes if _row(table, m, GATED)}
             stop4 = F.stop_quick_slower(quick_ratio, float(STOP["quick_slower_limit"]))
-            projection = None
+            projection, parts = None, None
             try:
                 known = json.loads((IDEA / "configs" / "mesh_sizes.json").read_text(encoding="utf-8-sig"))
-                projection = F.estimate_minutes(_full_plan(known), rates)["minutes"]
+                est = F.estimate_minutes(_full_plan(known), rates)
+                projection, parts = est["minutes"], {k: round(x, 1) for k, x in est["parts"].items()}
             except (OSError, KeyError, ValueError) as exc:
                 print(f"  no full-run projection: {exc}")
             QUICK_RATES.parent.mkdir(parents=True, exist_ok=True)
             QUICK_RATES.write_text(json.dumps({"rates": rates, "tool_sha256": PINS["tool_sha256"], "early_stop": stop4,
                                                "field_vs_whole": quick_ratio, "projected_full_minutes": projection,
+                                               "projected_parts_minutes": parts,
                                                "note": "measured in the quick run; never a result"}, indent=1), encoding="utf-8")
             if projection is not None:
-                print(f"  full-run projection from this quick run: {projection:.0f} minutes (limit {LIMIT_MIN:.0f}); cooldowns not included")
+                print(f"  full-run projection from this quick run: {projection:.0f} minutes (limit {LIMIT_MIN:.0f}); cooldowns not "
+                      f"included; parts in minutes: {parts}")
             if stop4:
                 print("  EARLY STOP (stop 4): " + stop4)
             raise Incomplete("quick run: wiring and measured rates only; a quick run is never a result"
