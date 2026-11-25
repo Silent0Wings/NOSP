@@ -158,12 +158,13 @@ because the gate (field against whole) was not timed. To go on as measurement on
   (triangles and units of the 14 meshes, read with the tool's `info` mode).
 - `scripts/field_core.py` (field maths, blend, thresholds, file formats), `scripts/field_train_gpu.py` (CUDA
   trainers), `scripts/stored_mask.py`, `scripts/headroom.py`, `scripts/table_export.py` (copy of idea 174's),
-  `scripts/flow_math.py` (gate, early stops, estimate), `scripts/run_flow.py` (the 11 stages).
+  `scripts/flow_math.py` (gate, early stops, estimate), `scripts/run_flow.py` (the 11 stages),
+  `scripts/skip_share.py` (the skip-share check of one mesh: no frame timed, never a result).
 - `cpp/src/nosp_x179_curved_field.cpp` (the tool), `cpp/src/x179_field.hpp` (the field on the CPU: model file,
   blend, coefficients, scalar and AVX2 scorers), `cpp/src/x179_table.hpp` (winner 145's table reader, copied),
   `cpp/src/x149_*` (idea 149's GL helpers, copied unchanged), `cpp/src/x179_glx.hpp` (three GL names the copied
   helpers lack), `cpp/shaders/score.comp`, `cpp/shaders/misc.glsl`.
-- `tests/` (77 tests): the field against idea 27's formulas, the blend, the thresholds, the files, the gate maths,
+- `tests/` (86 tests): the field against idea 27's formulas, the blend, the thresholds, the files, the gate maths,
   the early stops, the CUDA-only rule, the tool's self-check, a tiny end-to-end case, the pins, and the flow's stages
   wired end to end on a synthetic sphere (a wiring test, never a measurement).
 
@@ -235,6 +236,41 @@ holds there. On dragon_res3 most of the frame is not triangles (57 % of them dra
 about half of the mesh would have to go. So the small large meshes (the three T100k, dragon_res3) cannot pass with
 what the models skip today, and the gate needs 8 of 12. The big meshes can pass only if the full-size atlas (1792
 anchors, not 224) skips several per cent of the triangles there; the quick run cannot say.
+
+## Skip-share check on two big meshes (2026-11-25; no frame timed, **never a result**)
+
+The owner's question before any full run: does the full-size atlas skip enough on a big mesh? `scripts/skip_share.py
+--mesh NAME` runs the flow's own stages (source, tool, labels, headroom, train, check) for one mesh with the full run's
+settings (2048 training views, 1792 anchors, 108 held-out views, seed 1337, CUDA), never the timed stages, then counts
+per held-out view the triangles each method does not draw. The tool drew every held-out view once per method; its
+counts equal the ones from the labels. About 3 minutes per mesh. Records:
+`playground/_output/179_curved_occlusion_large_meshes/skip_share/<mesh>/skip_share.md`.
+
+Triangles not drawn, share of the mesh, median over the held-out views (lowest to highest view); wrong pixels: median.
+
+| method | T500k_1 (403,068 triangles) | wrong pixels | dragon_res1 (871,414 triangles) | wrong pixels |
+|---|---:|---:|---:|---:|
+| trained field (the gated model) | 3.0 % (0.0 to 17.5) | 0.002 % | 30.5 % (11.0 to 53.5) | 0.081 % |
+| ceiling: per-view fit of the view itself | 13.1 % (0.4 to 28.8) | 0.197 % | 41.4 % (21.3 to 65.4) | 0.246 % |
+| nearest-view stored mask | 75.4 % (62.1 to 88.4) | 5.014 % | 64.9 % (54.4 to 78.4) | 1.237 % |
+| winner 145's table | 28.6 % (27.5 to 33.9) | 0.019 % | no table | |
+| exact (every unseen unit skipped) | 75.4 % | 0 | 65.0 % | 0 |
+
+- Fit: atlas 3.5 s and 7.1 s on the GPU. Loss per view (start, fitted on the anchors' own views, held-out views with
+  blended weights): T500k_1 1.06, 0.33, 0.50; dragon_res1 0.85, 0.30, 0.35. Held-out AUC 0.86 and 0.94.
+- Break-even (4.3 microseconds per frame against 0.29 per thousand triangles, the quick run's rates): 3.7 % of
+  T500k_1, 1.7 % of dragon_res1. Projected saving per frame at the median view: T500k_1 -0.8 microseconds (-4.3 to
+  +16.2; 47 % of the views above break-even): **NO, at best borderline**. dragon_res1 +72.8 microseconds (+23.6 to
+  +131.0; every view above break-even; still about +42 with dragon_res3's lower rate per skipped triangle):
+  **YES**. A projection, not a timing.
+- The lookups do more. On T500k_1 winner 145's table skips 28.6 % against the field's 3.0 %, with fewer wrong pixels
+  at the worst view (0.10 % against 0.71 %). The stored mask skips about as much as the exact answer on both meshes,
+  with many more wrong pixels (reported only). By the flow's own rule (stage `headroom`) the stored mask skips at
+  least as much as the per-view curved fit at equal wrong pixels on both meshes: early stop 2 ("a table already does
+  this") would fire on these two.
+- The data density check flags dragon_res1 (the wrong pixels grow with the distance to the nearest anchor).
+- Pictures (3 views per mesh, every arm) read: `field` equals the whole mesh to the eye on T500k_1 (0 to 1 differing
+  pixels); on dragon_res1 a few dark specks on the body at the near view (149 of 157,660 pixels).
 
 ## Deviations from the plan
 
