@@ -1,0 +1,35 @@
+{
+  "_about": "Idea 191 settings: winner 81's timing sweep, re-timed with the laptop in Turbo. The gate is read from playground/81 run_flow.py, never copied here. The 26 timing commands are in configs/commands_from_81.json, rebuilt by scripts/make_commands.py. The statistics and A/A limits are read from 81's sweep.json. The timeouts are limits; the quick run's projection is the time estimate.",
+  "stall_seconds": 300,
+  "limit_minutes": 45,
+  "timeout": {
+    "per_command_factor": 2,
+    "floor_seconds": 60
+  },
+  "stage_limit_seconds": {
+    "inputs": 60,
+    "parity": 30,
+    "gate": 60,
+    "timing": 2400
+  },
+  "estimate_minutes": {
+    "guard": 0.1,
+    "inputs": 0.5,
+    "timing": 20,
+    "parity": 0.1,
+    "gate": 0.2,
+    "full_run": 21
+  },
+  "quick": {
+    "units": ["high_depth_complexity", "lowpoly_9750bf6006a340988972e718f2c262f7"],
+    "repeats": 5,
+    "estimate_minutes": 1
+  },
+  "projection": {
+    "low": 0.8,
+    "high": 1.5
+  },
+  "record": {
+    "power_plan": "Performance"
+  }
+}

@@ -4,19 +4,19 @@
 
 NOSP tests each research question as one end-to-end experiment under [`playground/`](../../playground/). Each idea declares a pass condition, called its gate, before it has results. Its flow then measures the result and records a verdict.
 
-This index covers all 179 ideas. Project overview: [root README](../../README.md). Binding rules: [`PLAYGROUND_RULES.md`](../../playground/PLAYGROUND_RULES.md).
+This index covers all 182 ideas. Project overview: [root README](../../README.md). Binding rules: [`PLAYGROUND_RULES.md`](../../playground/PLAYGROUND_RULES.md).
 
 ## Current status
 
 | Status | Ideas |
 |---|---|
-| PASS | 58 |
+| PASS | 59 |
 | FAIL | 84 |
 | INCOMPLETE | 19 |
-| NOT RUN | 14 |
+| NOT RUN | 16 |
 | NOT IMPLEMENTED | 4 |
 
-**0 of the 161 recorded full verdicts do not currently count**: their integrity check is BROKEN, usually because the code or a binary changed after the run. Each idea's document gives the reason. They record what was measured then, and need a re-run to count again.
+**0 of the 162 recorded full verdicts do not currently count**: their integrity check is BROKEN, usually because the code or a binary changed after the run. Each idea's document gives the reason. They record what was measured then, and need a re-run to count again.
 
 - **Status** is the idea's full-run `verdict.json`. A quick smoke run proves wiring only and is never a verdict (rule 5).
 - **Verdicts are local run outputs**, read when this page was generated. A PASS or FAIL counts only with integrity OK (rule 10).
@@ -141,6 +141,7 @@ Which whole partitioning structure is cheapest per view or per cell, after the c
 | 14 | [_structure_kmeans_density](../../playground/144_structure_kmeans_density/README.md) | Idea 71's k-means structure table with clusters sized by density and an abstain rule. | **FAIL** (1/3 units) | not checked | [folder](../../playground/144_structure_kmeans_density/) | [plan](../../.ignore/implementation/plan_structure_kmeans_density.md) |
 | 18 | [_orientation_trees](../../playground/181_orientation_trees/README.md) | One tree per camera-facing region of the same mesh: n regions of view directions, each tree holding only the triangles seen from its region, with direction-aware splits and real triangle cutting, picked by the nearest region. | Not implemented | not checked | [folder](../../playground/181_orientation_trees/) | [plan](../../.ignore/implementation/plan_181_orientation_trees.md) |
 | 18 | [_gpu_tracer_remeasure](../../playground/182_gpu_tracer_remeasure/README.md) | Idea 81's timing of the root-split trees moved to the GPU: a compute-shader tracer for our own trees, checked against the CPU tracer, on which each ray-tracing tree winner's trees are timed again. | **PASS** (30/30 units) | not checked | [folder](../../playground/182_gpu_tracer_remeasure/) | [plan](../../.ignore/implementation/plan_182_gpu_tracer_remeasure.md) |
+| 19 | [_root_bvh_time_wider_turbo_confirm](../../playground/191_root_bvh_time_wider_turbo_confirm/README.md) | Idea 81 re-timed with the laptop in Turbo: the same tool, 26 meshes, picks and commands; only the power mode changes. | Not run | not checked | [folder](../../playground/191_root_bvh_time_wider_turbo_confirm/) | [plan](../../.ignore/implementation/plan_191_root_bvh_time_wider_turbo_confirm.md) |
 
 ## kNN and the early CPU onion
 
@@ -249,6 +250,8 @@ Skipping work behind visible content, with curved surfaces or a pose-to-depth-cu
 | 17 | [_ray_scene_shadow_count](../../playground/176_ray_scene_shadow_count/README.md) | A count, without timing, of box tests for sun shadow rays through a two-level tree in the scene: the per-view root split of ideas 75 and 81 against the default tree, the plain tree and the best fixed tree per mesh. | Not implemented | not checked | [folder](../../playground/176_ray_scene_shadow_count/) | [plan](../../.ignore/implementation/plan_ray_scene_tree_winners.md) |
 | 17 | [_curved_occlusion_large_meshes](../../playground/179_curved_occlusion_large_meshes/README.md) | Idea 27's curved occlusion field on large meshes: one weight set per anchor view fitted on the GPU, blended for the camera and scored in one GPU pass, timed as a whole frame against the whole-mesh draw. | Not run (smoke: INCOMPLETE) | not checked | [folder](../../playground/179_curved_occlusion_large_meshes/) | [plan](../../.ignore/implementation/plan_179_curved_occlusion_large_meshes.md) |
 | 18 | [_two_layer_prefetch_onion](../../playground/180_two_layer_prefetch_onion/README.md) | Two-layer inference on a copy of the onion cache of winners 160 and 165: layer 1 answers now as the winners do, layer 2 runs the network ahead of time for the zone the camera is about to enter. | **PASS** (3/3 units), [graduated](../../winning_ideas/180_two_layer_prefetch_onion/GRADUATION.md) | not checked | [folder](../../playground/180_two_layer_prefetch_onion/) | [plan](../../.ignore/implementation/plan_180_two_layer_prefetch_onion.md) |
+| 18 | [_splat_cutoff_matched_quality](../../playground/185_splat_cutoff_matched_quality/README.md) | Idea 33 rebuilt so the depth cutoff is learned with twin-safe splits and compared with a pose table, a constant and a teleport at the same quality. | Not run | not checked | [folder](../../playground/185_splat_cutoff_matched_quality/) | [plan](../../.ignore/implementation/plan_185_splat_cutoff_matched_quality.md) |
+| 18 | [_mip_residency_headroom](../../playground/187_mip_residency_headroom/README.md) | Idea 113 measured for room before any retry: an untimed count of the mip bytes a previous-frame plan misses against a plan that knows the view. | **PASS** (9/9 units) | not checked | [folder](../../playground/187_mip_residency_headroom/) | [plan](../../.ignore/implementation/plan_187_mip_residency_headroom.md) |
 | 19 | [_curved_statues_turbo_confirm](../../playground/190_curved_statues_turbo_confirm/README.md) | Winner 183 timed again with the laptop in Turbo: the same tool, meshes, views, trained fields and commands; only the power mode changes. | **PASS** (5/5 units), [graduated](../../winning_ideas/190_curved_statues_turbo_confirm/GRADUATION.md) | not checked | [folder](../../playground/190_curved_statues_turbo_confirm/) | [plan](../../.ignore/implementation/plan_190_curved_statues_turbo_confirm.md) |
 | 18 | [_curved_occlusion_statues](../../playground/183_curved_occlusion_statues/README.md) | Idea 179's curved occlusion field tried on four large statues with complex, self-hiding features (Lucy, Happy Buddha, Armadillo, Thai Statue): does the dragon pattern hold? | **PASS** (5/5 units), [graduated](../../winning_ideas/183_curved_occlusion_statues/GRADUATION.md) | not checked | [folder](../../playground/183_curved_occlusion_statues/) | [plan](../../.ignore/implementation/plan_183_curved_occlusion_statues.md) |
 | 15 | [_part_lod_table](../../playground/159_part_lod_table/README.md) | Idea 154's level of detail per part taken from a table by camera region, as idea 145 stores answers, with no network at run time. | **FAIL** | not checked | [folder](../../playground/159_part_lod_table/) | [plan](../../.ignore/implementation/plan_part_lod_table.md) |

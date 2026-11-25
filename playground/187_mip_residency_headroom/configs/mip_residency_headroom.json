@@ -1,0 +1,127 @@
+{
+  "_comment": "Idea 187, plan .ignore/implementation/plan_187_mip_residency_headroom.md. Untimed count on idea 113's stored output (CPU only). Pins are empty until the main session fills them: an empty pin ends the run INCOMPLETE (not set up), a changed pinned file ends it ERROR. The verdict is validity only: PASS means the count is valid; the room outcome is reported in detail and key_metrics. Setup values (base_side, mips, width, height) are checked against 113's config in the source stage.",
+  "core_113": "playground/113_mip_residency_prefetch/scripts/mip_residency_prefetch_core.py",
+  "config_113": "playground/113_mip_residency_prefetch/configs/mip_residency_prefetch.json",
+  "data_template": "playground/_output/113_mip_residency_prefetch/full/03_data/{mesh}/data.npz",
+  "quick_data": "playground/_output/113_mip_residency_prefetch/quick/03_data/quick_pair/data.npz",
+  "model_template": "playground/_output/113_mip_residency_prefetch/full/04_train/{mesh}/model_seed{seed}.npz",
+  "meshes": [
+    "T100k_1",
+    "T100k_2",
+    "T100k_3",
+    "T250k_1",
+    "T250k_2",
+    "T250k_3",
+    "T500k_1",
+    "T500k_2",
+    "T500k_3"
+  ],
+  "tiers": [
+    "T100k",
+    "T250k",
+    "T500k"
+  ],
+  "pins": {
+    "playground/_output/113_mip_residency_prefetch/full/03_data/T100k_1/data.npz": "c828b114cf52533df35992413d726984f27eb7f109f7d23d668e1d67078ecd8b",
+    "playground/_output/113_mip_residency_prefetch/full/03_data/T100k_2/data.npz": "56c4584217a29ec4ad322871d1949ce2d587da84c4701a3ac0ce93fb91c15a7d",
+    "playground/_output/113_mip_residency_prefetch/full/03_data/T100k_3/data.npz": "7cb2753d1821ee8afb2caf64a167dc292abb596a08c8cd6703575ce90d74b7de",
+    "playground/_output/113_mip_residency_prefetch/full/03_data/T250k_1/data.npz": "586dfe415978470d053a21b21b86659fd8ea11a77b788878bc89012b8451253c",
+    "playground/_output/113_mip_residency_prefetch/full/03_data/T250k_2/data.npz": "5970e70cfd96b2ae63d5f2c40e94c905e2d5bdadd0b18e2d5dced496a4e582fe",
+    "playground/_output/113_mip_residency_prefetch/full/03_data/T250k_3/data.npz": "9eae04eeb35577337a894d4895638dcf818edbf41c6dbdcb134a4d74872a5e68",
+    "playground/_output/113_mip_residency_prefetch/full/03_data/T500k_1/data.npz": "7002deb4457674708c22a94d9ec27e2515554ca817409eab956e4d70ff7f44d2",
+    "playground/_output/113_mip_residency_prefetch/full/03_data/T500k_2/data.npz": "e308621d66818e481778aeb4e64ca6f8581f3c25512379aad005072461045523",
+    "playground/_output/113_mip_residency_prefetch/full/03_data/T500k_3/data.npz": "2a2b30c2a2508b5077a60875ccf14c04ecc350a36135e2cd85f13e93e6351667",
+    "playground/_output/113_mip_residency_prefetch/full/04_train/T100k_1/model_seed1337.npz": "989580633a1619f0f0e5c7c4507d4ad1ae596701752b1f24c4edf245b7427f7e",
+    "playground/_output/113_mip_residency_prefetch/full/04_train/T100k_1/model_seed2024.npz": "feecc7f1d6e164d3a6431b47a7b1ff704945de5be19c51254d57688bce8a4d81",
+    "playground/_output/113_mip_residency_prefetch/full/04_train/T100k_1/model_seed7.npz": "1e57d3f33f540202965a5fb44bac25d40f76cbcf4482242746731929bbf49de9",
+    "playground/_output/113_mip_residency_prefetch/full/04_train/T100k_2/model_seed1337.npz": "34a3904562c4cdfda304dbce04c60274e2d6d43df751d8d7b5b910f2899b3f22",
+    "playground/_output/113_mip_residency_prefetch/full/04_train/T100k_2/model_seed2024.npz": "b816b609fb49792f132eafaed57819cdd8de67399857cefa59fd18a87bf9dd52",
+    "playground/_output/113_mip_residency_prefetch/full/04_train/T100k_2/model_seed7.npz": "3d590674f6ab00905102dbbbff4d11c3bf229c0b75c51cc55429fd37b7ddbb63",
+    "playground/_output/113_mip_residency_prefetch/full/04_train/T100k_3/model_seed1337.npz": "21b9b065eafa5a88f857131e128ff205ad4db6bb402e14cc2fbb384d1e9cd6c5",
+    "playground/_output/113_mip_residency_prefetch/full/04_train/T100k_3/model_seed2024.npz": "48ac84005b05d2326257ba2a955f15ff264073cb4a3bdba538b6830f77c7ed32",
+    "playground/_output/113_mip_residency_prefetch/full/04_train/T100k_3/model_seed7.npz": "349bd1c07ddc9405bdbda68f7642b3e87b6a56ba136a8532ed84de89848d7092",
+    "playground/_output/113_mip_residency_prefetch/full/04_train/T250k_1/model_seed1337.npz": "b35e0c06a94fbffaf504e8884b16ac1563f6404d53192c27fd8dfe037635d522",
+    "playground/_output/113_mip_residency_prefetch/full/04_train/T250k_1/model_seed2024.npz": "05bd809ac168b9462893e299b4d134e87ecb322d41a01676699f6d0b2abdd161",
+    "playground/_output/113_mip_residency_prefetch/full/04_train/T250k_1/model_seed7.npz": "33ff1f6d001b9b3d8751edc8416a825c209f9fc41e977b9b0d5fefe8fbbb98e1",
+    "playground/_output/113_mip_residency_prefetch/full/04_train/T250k_2/model_seed1337.npz": "b3752ebe98f8876f35c06242b7c397da101e7bf06513639bcdd57c2f51648e3b",
+    "playground/_output/113_mip_residency_prefetch/full/04_train/T250k_2/model_seed2024.npz": "5e9fccbe074b09ff148e82100bcd3833b20c7ba019513b925141c452c7284a23",
+    "playground/_output/113_mip_residency_prefetch/full/04_train/T250k_2/model_seed7.npz": "d80c61b9d82dd88a2276b555ec039671ba08e9dfbb84e5bb3d53bf969e4ac61e",
+    "playground/_output/113_mip_residency_prefetch/full/04_train/T250k_3/model_seed1337.npz": "47114811f0a40a264594b423166efefac248ea8d59da87ebb964298bb798bf63",
+    "playground/_output/113_mip_residency_prefetch/full/04_train/T250k_3/model_seed2024.npz": "9fa4d4020c90c6149ff6693b3b4545dd4b574d26e0e3544b04298a25b58ec35d",
+    "playground/_output/113_mip_residency_prefetch/full/04_train/T250k_3/model_seed7.npz": "6f8d4a45684ee7fd7de62786e8c4d64a8b98e8f70bd71fb1fd5e30a2bad1234f",
+    "playground/_output/113_mip_residency_prefetch/full/04_train/T500k_1/model_seed1337.npz": "ef4d0fe1a986b21503d4d25150e7bb22289676641b939cd547f78c0ce36cb335",
+    "playground/_output/113_mip_residency_prefetch/full/04_train/T500k_1/model_seed2024.npz": "4c781b2b0db25dd377071283df4c0930ae4aec803f06876aadf0a8dfaffe00af",
+    "playground/_output/113_mip_residency_prefetch/full/04_train/T500k_1/model_seed7.npz": "5bb2805d8e5e5f1c2130f7a59221adf90b53b93a96fc7c91d722ab9cce860454",
+    "playground/_output/113_mip_residency_prefetch/full/04_train/T500k_2/model_seed1337.npz": "1dc9695ac3fa370d4bcfc102eea5c2a617afc9482fc9c80e34e51c11d00373c5",
+    "playground/_output/113_mip_residency_prefetch/full/04_train/T500k_2/model_seed2024.npz": "68594fff37cdfd0b10ead1a323a1b0c64200cbe826324233d966308222fb9e63",
+    "playground/_output/113_mip_residency_prefetch/full/04_train/T500k_2/model_seed7.npz": "e38971109de5f56bb608799cf4ff759f7785a61412ac030f3d0fa16f60038f18",
+    "playground/_output/113_mip_residency_prefetch/full/04_train/T500k_3/model_seed1337.npz": "feeb315c7b91fd7e726b01cb21ceabfff7284d908cf5f627e51dc54953323194",
+    "playground/_output/113_mip_residency_prefetch/full/04_train/T500k_3/model_seed2024.npz": "ac5f2869270505c2d0c5693e71ed85eeedba2565a4ea471ceb02c6602b9092d7",
+    "playground/_output/113_mip_residency_prefetch/full/04_train/T500k_3/model_seed7.npz": "31c739a3977c67493d2f75a049383c9731272a9cde67b7ed0acd970e256156ee",
+    "playground/113_mip_residency_prefetch/scripts/mip_residency_prefetch_core.py": "4c313a06c1cd1997d10712e23aa38e8b06d7aaedfa3881b30124aee5e812389c",
+    "playground/113_mip_residency_prefetch/configs/mip_residency_prefetch.json": "ffc006cd096c4d2d91182554b6dcc971a0265bbe0e95e7074c1432719f344e1f"
+  },
+  "quick_pins": {
+    "playground/_output/113_mip_residency_prefetch/quick/03_data/quick_pair/data.npz": "9ee38c78d9b29cb4a5a6f117ec0ffe1786a6daf6286665a18191915b03c9a90f",
+    "playground/113_mip_residency_prefetch/scripts/mip_residency_prefetch_core.py": "4c313a06c1cd1997d10712e23aa38e8b06d7aaedfa3881b30124aee5e812389c",
+    "playground/113_mip_residency_prefetch/configs/mip_residency_prefetch.json": "ffc006cd096c4d2d91182554b6dcc971a0265bbe0e95e7074c1432719f344e1f"
+  },
+  "base_side": 512,
+  "mips": 8,
+  "width": 1024,
+  "height": 1024,
+  "direction_ids": 36,
+  "first_scored_view": 2,
+  "budget_share": 0.01,
+  "budget_share_113": 0.02,
+  "budget_sweep": [
+    0.005,
+    0.01,
+    0.015
+  ],
+  "room_threshold_pct": 2.0,
+  "bootstrap": {
+    "resamples": 10000,
+    "seed": 20261109,
+    "level": 0.95
+  },
+  "fresh_seeds": [
+    20270100,
+    20270200,
+    20270300,
+    20270400,
+    20270500
+  ],
+  "seeds_learned": [
+    1337,
+    2024,
+    7
+  ],
+  "total_timeout_s": 1200,
+  "stage_limits": {
+    "source": {
+      "estimate_s": 5,
+      "timeout_s": 120
+    },
+    "recheck": {
+      "estimate_s": 10,
+      "timeout_s": 120
+    },
+    "count": {
+      "estimate_s": 60,
+      "timeout_s": 600
+    },
+    "fresh": {
+      "estimate_s": 120,
+      "timeout_s": 600
+    },
+    "score": {
+      "estimate_s": 20,
+      "timeout_s": 300
+    },
+    "summary": {
+      "estimate_s": 5,
+      "timeout_s": 120
+    }
+  }
+}

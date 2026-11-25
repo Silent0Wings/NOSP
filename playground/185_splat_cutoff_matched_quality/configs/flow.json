@@ -1,0 +1,40 @@
+{
+  "_comment": "Idea 185 flow settings (plan_185_splat_cutoff_matched_quality.md). Written before the first run; they do not move after a result is seen (PLAYGROUND_RULES.md rule 4). Times are seconds; estimates are the plan's, timeouts are hard limits.",
+  "dataset": {
+    "full": "playground/_output/33_gaussian_splat_view_culling/full/01_dataset/splat_dataset.csv",
+    "quick": "playground/_output/33_gaussian_splat_view_culling/quick/01_dataset/splat_dataset.csv",
+    "full_pinned_sha256": "90ac60c3d9e6fc62ede22e3afed189728f5656c381cba188d2a2d981884800f3",
+    "full_rows": 1536
+  },
+  "splat_count": 50000,
+  "res": 256,
+  "cap_half_angle_deg": 25,
+  "split_seed": 185,
+  "full_split_groups": {"test": 103, "calibration": 103, "selection": 102},
+  "tau_list": [0.6, 0.75, 0.9, 0.95, 0.99],
+  "train_seeds": [1, 2, 3],
+  "hidden": [64, 64],
+  "learning_rate": 0.001,
+  "full_epochs": 300,
+  "quick_epochs": 3,
+  "patience": 25,
+  "selection_rule": "lowest mean over selection views of clip(pred + conformal margin on selection residuals at calibration_level); ties: lower tau, then lower seed. No calibration or test rows enter it.",
+  "calibration_level": 0.995,
+  "calibration_level_note": "Stricter than 33's 0.99, as the plan requires. Fixed before the run; not tuned on any result. With 309 calibration views this level makes the margin the largest calibration residual, so one outlier decides it.",
+  "infer": {"warmup": 50},
+  "cpu_network_work": [
+    {"stage": "train", "what": "selection-view scores of the 15 fits (torch, CPU); picks the fit only, not live"},
+    {"stage": "calibrate_export", "what": "calibration pass, ONNX parity and test predictions (ONNX Runtime, batch 1); the cutoff feeds the CPU culling"},
+    {"stage": "infer_cost", "what": "single-pose latency of the deployed ONNX, and with the feature build (ONNX Runtime, batch 1)"}
+  ],
+  "stages": {
+    "dataset_check":    {"estimate_seconds": 5,   "timeout_seconds": 60,   "device": "CPU"},
+    "features_split":   {"estimate_seconds": 5,   "timeout_seconds": 60,   "device": "CPU"},
+    "baselines":        {"estimate_seconds": 10,  "timeout_seconds": 120,  "device": "CPU"},
+    "train":            {"estimate_seconds": 180, "timeout_seconds": 600,  "device": "GPU (CUDA only); selection scoring on CPU"},
+    "calibrate_export": {"estimate_seconds": 20,  "timeout_seconds": 120,  "device": "CPU (ONNX Runtime, batch 1)"},
+    "infer_cost":       {"estimate_seconds": 40,  "timeout_seconds": 180,  "device": "CPU (ONNX Runtime batch 1; numpy table)"},
+    "eval":             {"estimate_seconds": 300, "timeout_seconds": 900,  "device": "CPU (nosp_splat_datagen --eval, 4 runs)"},
+    "summary":          {"estimate_seconds": 5,   "timeout_seconds": 60,   "device": "CPU"}
+  }
+}
