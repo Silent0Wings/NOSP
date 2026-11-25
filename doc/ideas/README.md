@@ -142,9 +142,9 @@ Which whole partitioning structure is cheapest per view or per cell, after the c
 | 18 | [_orientation_trees](../../playground/181_orientation_trees/README.md) | One tree per camera-facing region of the same mesh: n regions of view directions, each tree holding only the triangles seen from its region, with direction-aware splits and real triangle cutting, picked by the nearest region. | Not implemented | not checked | [folder](../../playground/181_orientation_trees/) | [plan](../../.ignore/implementation/plan_181_orientation_trees.md) |
 | 18 | [_gpu_tracer_remeasure](../../playground/182_gpu_tracer_remeasure/README.md) | Idea 81's timing of the root-split trees moved to the GPU: a compute-shader tracer for our own trees, checked against the CPU tracer, on which each ray-tracing tree winner's trees are timed again. | **PASS** (30/30 units) | not checked | [folder](../../playground/182_gpu_tracer_remeasure/) | [plan](../../.ignore/implementation/plan_182_gpu_tracer_remeasure.md) |
 
-## kNN and the onion
+## kNN and the early CPU onion
 
-Non-neural use of measured neighbours: as a planner, a validity signal, a labelling budget, a cross-mesh transfer, or a plane cache.
+Non-neural use of measured neighbours: as a planner, a validity signal, a labelling budget, a cross-mesh transfer, or a plane cache. These are the early onion attempts on the CPU, on the tree-building side; the onion cache itself wins on the GPU visibility side, in winners 125, 160, 165 and 171 (family Occlusion and culling).
 
 | # | Idea and document | What it tests | Status | Integrity | Folder | Plan |
 |---|---|---|---|---|---|---|

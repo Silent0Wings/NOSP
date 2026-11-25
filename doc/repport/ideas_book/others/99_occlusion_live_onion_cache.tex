@@ -1,5 +1,7 @@
 \ideaheader{\detokenize{99_occlusion_live_onion_cache}}{Idea 99: Live onion cache for a moving camera}{\verdictFail\ (final, on a valid record)}{culling}{caching}{CPU+GPU}{none}{Idea 79's network run live for a moving camera, with its answers kept in an onion cache, against the full mesh.}
 
+\noindent\emph{Where the onion did win.} The onion cache is a winner on the GPU visibility side, in ideas \idearef{125}, \idearef{160}, \idearef{165} and \idearef{171}. This page records the first live attempt, which lost; idea \idearef{125} is its rebuilt version.
+
 \subsection*{Mechanism}
 A moving camera looks up a cache of earlier network answers, keyed by the camera's ball. A hit draws the stored kept mesh; a miss runs the network live on the CPU. The frame's cost (cache work, miss work and GPU draw) is compared with the full mesh.
 \Cref{fig:o99-1} shows the parts, where each runs and what passes between them.

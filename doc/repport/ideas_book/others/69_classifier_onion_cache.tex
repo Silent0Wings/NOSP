@@ -1,5 +1,7 @@
 \ideaheader{\detokenize{69_classifier_onion_cache}}{Idea 69: Classifier onion cache}{\verdictFail}{splits}{caching}{CPU}{speed (not shown)}{A cache of stored classifier picks answers held-out views when nearby stored views agree; the classifier runs otherwise.}
 
+\noindent\emph{Where the onion did win.} The onion cache is a winner on the GPU visibility side, in ideas \idearef{125}, \idearef{160}, \idearef{165} and \idearef{171}. This page records an earlier attempt on the CPU whose pass my later review did not keep; the cache added nothing.
+
 \subsection*{Mechanism}
 Each view looks at its five nearest stored views. If they agree and are close, it reuses their answer. Otherwise a model answers. This reuse is called an onion: a stored answer reused while the camera stays inside a zone around where it was computed.
 Each held-out view finds its five nearest stored views. If all five picked the same plane and the farthest is close enough, the view reuses that plane (a hit). Otherwise idea \idearef{56}'s classifier picks a plane for it (a miss). The merged pick is then traced against SAH~\citep{goldsmith1987automatic,macdonald1990heuristics} on the same rays.

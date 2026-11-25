@@ -1,5 +1,7 @@
 \ideaheader{\detokenize{36_onion_kmedoids_prototype_solver}}{Idea 36: Onion k-medoids prototype solver}{\verdictFail}{knn}{caching}{CPU}{speed}{Variant of idea 32: prototypes from k-medoids on measured cost vectors.}
 
+\noindent\emph{Where the onion did win.} The onion cache is a winner on the GPU visibility side, in ideas \idearef{125}, \idearef{160}, \idearef{165} and \idearef{171}. This page records an earlier attempt on the CPU, on the tree-building side, that lost.
+
 \subsection*{Mechanism}
 Training anchors are grouped by k-medoids on their measured cost vectors, and each pose-connected region keeps one real anchor as its prototype. A query uses the nearest prototype with idea \idearef{32}'s hit rule. A hit reuses a stored answer and skips inference.
 \Cref{fig:o36-1} shows the parts, where each runs and what passes between them.

@@ -1,5 +1,7 @@
 \ideaheader{32\_onion\_knn\_prototype\_solver}{Idea 32: Onion kNN prototype solver}{\verdictFail}{knn}{caching}{CPU}{speed}{A lossless cache of prototype poses in front of the network, so many views skip the inference.}
 
+\noindent\emph{Where the onion did win.} The onion cache is a winner on the GPU visibility side, in ideas \idearef{125}, \idearef{160}, \idearef{165} and \idearef{171}. This page records an earlier attempt on the CPU, on the tree-building side, that lost.
+
 \subsection*{Mechanism}
 The labelled training poses are condensed into a small set of prototypes. A new pose that is close to a prototype takes its answer from the cache, and the network runs only on the other views. The condensed set is built so that every training pose is still served (the lossless invariant).
 \Cref{fig:o32-1} shows the idea at run time.

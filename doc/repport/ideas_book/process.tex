@@ -233,7 +233,7 @@ Root splits and split families & 13 & 2 & 9 & 2 \\
 View-conditioned predictors & 23 & 5 & 17 & 1 \\
 Model 1 on the high-depth-complexity mesh & 10 & 0 & 8 & 2 \\
 Partitioner gradient and structure selection & 39 & 3 & 22 & 14 \\
-kNN and the onion & 9 & 0 & 7 & 2 \\
+kNN and the early CPU onion & 9 & 0 & 7 & 2 \\
 Paths and scene-start buckets & 6 & 0 & 5 & 1 \\
 Occlusion and culling & 71 & 14 & 15 & 42 \\
 \midrule
@@ -267,7 +267,7 @@ or not run; see the verdict counts below).
   \fill[nospFail] (5.670,-2.80) rectangle (7.650,-2.30);
   \fill[nospRest] (7.650,-2.80) rectangle (8.910,-2.30);
   \node[anchor=west, font=\small] at (9.060,-2.55) {39 ideas: 3 win, 22 fail, 14 other};
-  \node[anchor=west, font=\small] at (0,-3.40) {kNN and the onion};
+  \node[anchor=west, font=\small] at (0,-3.40) {kNN and the early CPU onion};
   \fill[nospFail] (5.400,-3.65) rectangle (6.030,-3.15);
   \fill[nospRest] (6.030,-3.65) rectangle (6.210,-3.15);
   \node[anchor=west, font=\small] at (6.360,-3.40) {9 ideas: 0 win, 7 fail, 2 other};
@@ -291,14 +291,14 @@ Parent family & Child family & Links \\
 \midrule
 Partitioner gradient and structure selection & Occlusion and culling & 6 \\
 Partitioner gradient and structure selection & Root splits and split families & 2 \\
-kNN and the onion & Partitioner gradient and structure selection & 2 \\
+kNN and the early CPU onion & Partitioner gradient and structure selection & 2 \\
 Paths and scene-start buckets & Partitioner gradient and structure selection & 2 \\
 Occlusion and culling & Partitioner gradient and structure selection & 1 \\
 Partitioner gradient and structure selection & View-conditioned predictors & 1 \\
-kNN and the onion & Occlusion and culling & 1 \\
+kNN and the early CPU onion & Occlusion and culling & 1 \\
 Paths and scene-start buckets & Occlusion and culling & 1 \\
 View-conditioned predictors & Partitioner gradient and structure selection & 1 \\
-View-conditioned predictors & kNN and the onion & 1 \\
+View-conditioned predictors & kNN and the early CPU onion & 1 \\
 Root splits and split families & Partitioner gradient and structure selection & 1 \\
 Root splits and split families & Model 1 on the high-depth-complexity mesh & 1 \\
 \bottomrule
@@ -483,8 +483,8 @@ Win 3, fail 22, other 14. Generations shown: 4.
   \node[font=\scriptsize, anchor=west] at (-8.000,-4.650) {\textcolor{nospWin}{$\bullet$} win \quad \textcolor{nospFail}{$\bullet$} fail \quad \textcolor{nospRest}{$\bullet$} other};
 \end{tikzpicture}\end{center}
 
-\subsubsection{kNN and the onion (9 ideas)}
-Non-neural use of measured neighbours: as a planner, a validity signal, a labelling budget, a cross-mesh transfer, or a plane cache. The ``onion'' is a stored answer reused while the camera stays inside a zone around where it was computed.
+\subsubsection{kNN and the early CPU onion (9 ideas)}
+Non-neural use of measured neighbours: as a planner, a validity signal, a labelling budget, a cross-mesh transfer, or a plane cache. The ``onion'' is a stored answer reused while the camera stays inside a zone around where it was computed. These are the early onion attempts on the CPU, on the tree-building side. The onion cache itself wins on the GPU visibility side, in ideas \idearef{125}, \idearef{160}, \idearef{165} and \idearef{171} (family Occlusion and culling).
 
 Win 0, fail 7, other 2. Generations shown: 2.
 

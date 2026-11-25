@@ -1,5 +1,7 @@
 \ideaheader{\detokenize{68_model_tree_onion_cache}}{Idea 68: Model tree onion cache}{\verdictFail}{predictors}{caching}{CPU}{speed (not shown)}{A cache of stored trees answers a held-out view when its nearest training views agree; idea 09's model runs otherwise.}
 
+\noindent\emph{Where the onion did win.} The onion cache is a winner on the GPU visibility side, in ideas \idearef{125}, \idearef{160}, \idearef{165} and \idearef{171}. This page records an earlier attempt on the CPU, on the tree-building side, that lost.
+
 \subsection*{Mechanism}
 Each view looks at its five nearest stored views. If they agree and are close, it reuses their answer. Otherwise a model answers. This reuse is called an onion: a stored answer reused while the camera stays inside a zone around where it was computed.
 A held-out view is keyed by its direction and the log of its distance. If its five nearest stored views agree on the root axis and are close enough, the view reuses the nearest stored tree (a hit). Otherwise idea \idearef{09}'s model writes a tree for the view (a miss). Both trees are scored against the SAH tree \citep{goldsmith1987automatic,macdonald1990heuristics} on the same rays.

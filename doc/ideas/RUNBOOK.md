@@ -119,7 +119,7 @@ Read each section's "Commands" as the exact sequence for that idea. The `--list`
 - [181_orientation_trees](#181_orientation_trees): One tree per camera-facing region of the same mesh: n regions of view directions, each tree holding only the triangles seen from its region, with direction-aware splits and real triangle cutting, picked by the nearest region.
 - [182_gpu_tracer_remeasure](#182_gpu_tracer_remeasure): Idea 81's timing of the root-split trees moved to the GPU: a compute-shader tracer for our own trees, checked against the CPU tracer, on which each ray-tracing tree winner's trees are timed again.
 
-**kNN and the onion**
+**kNN and the early CPU onion**
 
 - [28_knn_warm_start_split_search](#28_knn_warm_start_split_search): kNN variant B: nearby labelled poses narrow the split search.
 - [29_knn_confidence_gate](#29_knn_confidence_gate): kNN variant C: neighbours decide whether a plane can be trusted.
@@ -1648,7 +1648,7 @@ tools\training\.venv\Scripts\python.exe -m pytest playground\27_svm_curved_occlu
 
 **kNN variant B: nearby labelled poses narrow the split search.**
 
-- **Verdict:** FAIL (lineage.json, from the full run). Family: kNN and the onion.
+- **Verdict:** FAIL (lineage.json, from the full run). Family: kNN and the early CPU onion.
 - **Graduated:** no (not graduated)
 - **Folder:** `playground\28_knn_warm_start_split_search\`
 - **Last quick run:** INCOMPLETE (exit 3), finished 2026-11-03T21:27:15+00:00
@@ -1699,7 +1699,7 @@ tools\training\.venv\Scripts\python.exe -m pytest playground\28_knn_warm_start_s
 
 **kNN variant C: neighbours decide whether a plane can be trusted.**
 
-- **Verdict:** FAIL (lineage.json, from the full run). Family: kNN and the onion.
+- **Verdict:** FAIL (lineage.json, from the full run). Family: kNN and the early CPU onion.
 - **Graduated:** no (not graduated)
 - **Folder:** `playground\29_knn_confidence_gate\`
 - **Last quick run:** FAIL (exit 4), finished 2026-11-03T22:19:22+00:00
@@ -1751,7 +1751,7 @@ tools\training\.venv\Scripts\python.exe -m pytest playground\29_knn_confidence_g
 
 **kNN variant D: spend labels only where neighbours disagree.**
 
-- **Verdict:** FAIL (lineage.json, from the full run). Family: kNN and the onion.
+- **Verdict:** FAIL (lineage.json, from the full run). Family: kNN and the early CPU onion.
 - **Graduated:** no (not graduated)
 - **Folder:** `playground\30_knn_active_labelling\`
 - **Last quick run:** INCOMPLETE (exit 3), finished 2026-11-03T22:43:45+00:00
@@ -1805,7 +1805,7 @@ tools\training\.venv\Scripts\python.exe -m pytest playground\30_knn_active_label
 
 **kNN variant E: borrow winning planes from similar meshes.**
 
-- **Verdict:** FAIL (lineage.json, from the full run). Family: kNN and the onion.
+- **Verdict:** FAIL (lineage.json, from the full run). Family: kNN and the early CPU onion.
 - **Graduated:** no (not graduated)
 - **Folder:** `playground\31_knn_cross_mesh_transfer\`
 - **Last quick run:** FAIL (exit 4), finished 2026-10-28T09:11:08+00:00
@@ -1856,7 +1856,7 @@ tools\training\.venv\Scripts\python.exe -m pytest playground\31_knn_cross_mesh_t
 
 **kNN variant A: a lossless prototype cache in front of ONNX.**
 
-- **Verdict:** FAIL (lineage.json, from the full run). Family: kNN and the onion.
+- **Verdict:** FAIL (lineage.json, from the full run). Family: kNN and the early CPU onion.
 - **Graduated:** no (not graduated)
 - **Folder:** `playground\32_onion_knn_prototype_solver\`
 - **Last quick run:** FAIL (exit 4), finished 2026-11-03T23:08:59+00:00
@@ -2061,7 +2061,7 @@ tools\training\.venv\Scripts\python.exe -m pytest playground\35_kmeans_bucket_ga
 
 **Variant of idea 32: prototypes from k-medoids on measured cost vectors.**
 
-- **Verdict:** FAIL (lineage.json, from the full run). Family: kNN and the onion.
+- **Verdict:** FAIL (lineage.json, from the full run). Family: kNN and the early CPU onion.
 - **Graduated:** no (not graduated)
 - **Folder:** `playground\36_onion_kmedoids_prototype_solver\`
 - **Last quick run:** FAIL (exit 4), finished 2026-11-04T14:49:09+00:00
@@ -3844,7 +3844,7 @@ tools\training\.venv\Scripts\python.exe -m pytest playground\69_classifier_onion
 
 **Reuse the nearest stored plane on confident views and a k-means cluster's plane otherwise, with no model.**
 
-- **Verdict:** FAIL (lineage.json, from the full run). Family: kNN and the onion.
+- **Verdict:** FAIL (lineage.json, from the full run). Family: kNN and the early CPU onion.
 - **Graduated:** no (not graduated)
 - **Folder:** `playground\70_onion_kmeans_fallback\`
 - **Last quick run:** FAIL (exit 4), finished 2026-11-08T19:20:41+00:00
@@ -7021,7 +7021,7 @@ tools\training\.venv\Scripts\python.exe -m pytest playground\126_free_view_predi
 
 **Idea 32's onion rebuilt as inference hysteresis: the last network answer is reused while the camera stays inside a validity envelope.**
 
-- **Verdict:** INCOMPLETE (lineage.json, from the full run). Family: kNN and the onion.
+- **Verdict:** INCOMPLETE (lineage.json, from the full run). Family: kNN and the early CPU onion.
 - **Graduated:** no (not graduated)
 - **Fail class:** idea
 - **Folder:** `playground\127_onion_inference_hysteresis\`
@@ -7239,7 +7239,7 @@ tools\training\.venv\Scripts\python.exe -m pytest playground\130_view_param_grid
 
 **Idea 32's onion as the report's anchored validity gate: 192 anchors on six shells serve stored answers inside measured envelopes.**
 
-- **Verdict:** not run (lineage.json, from the full run). Family: kNN and the onion.
+- **Verdict:** not run (lineage.json, from the full run). Family: kNN and the early CPU onion.
 - **Graduated:** no (not graduated)
 - **Folder:** `playground\131_onion_anchor_gating\`
 - **Last quick run:** INCOMPLETE (exit 3), finished 2026-11-18T17:58:55+00:00

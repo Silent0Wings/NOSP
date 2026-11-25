@@ -4,7 +4,7 @@
     {"id": "predictors", "title": "View-conditioned predictors", "intro": "Models that map a camera pose to partition parameters, from depth budgets to whole-tree recursion."},
     {"id": "hdc", "title": "Model 1 on the high-depth-complexity mesh", "intro": "Idea 01's model moved to the mesh with the most measured per-view root-split headroom, then varied one setting at a time."},
     {"id": "gradient", "title": "Partitioner gradient and structure selection", "intro": "Which whole partitioning structure is cheapest per view or per cell, after the cost of switching is charged?"},
-    {"id": "knn", "title": "kNN and the onion", "intro": "Non-neural use of measured neighbours: as a planner, a validity signal, a labelling budget, a cross-mesh transfer, or a plane cache."},
+    {"id": "knn", "title": "kNN and the early CPU onion", "intro": "Non-neural use of measured neighbours: as a planner, a validity signal, a labelling budget, a cross-mesh transfer, or a plane cache. These are the early onion attempts on the CPU, on the tree-building side; the onion cache itself wins on the GPU visibility side, in winners 125, 160, 165 and 171 (family Occlusion and culling)."},
     {"id": "path", "title": "Paths and scene-start buckets", "intro": "Cached sets of trees chosen along a known path or once at scene start, with little or no per-frame inference."},
     {"id": "culling", "title": "Occlusion and culling", "intro": "Skipping work behind visible content, with curved surfaces or a pose-to-depth-cutoff predictor."}
   ],

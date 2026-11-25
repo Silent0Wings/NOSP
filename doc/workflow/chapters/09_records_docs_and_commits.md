@@ -319,7 +319,7 @@ Counts at the time of the 2026-11-19 review: 161 entries; 161 playground folders
 | `predictors` | View-conditioned predictors | 23 |
 | `splits` | Root splits and split families | 13 |
 | `hdc` | Model 1 on the high-depth-complexity mesh | 10 |
-| `knn` | kNN and the onion | 9 |
+| `knn` | kNN and the early CPU onion | 9 |
 | `path` | Paths and scene-start buckets | 6 |
 
 Total 161 (counted from `doc/ideas/catalog.json` on 2026-11-19). Each family has an `intro` text; the index prints it above its table.
