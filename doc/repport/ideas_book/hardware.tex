@@ -112,6 +112,18 @@ Two rules decide the device (\path{playground/PLAYGROUND_RULES.md}, section 14; 
   recorded value.
 \end{itemize}
 
+\subsection{Where the ray-tracing tree winners were measured}
+\label{hw:tree-winners}
+
+Nine winners are about a better tree for ray tracing: ideas \idearef{09}, \idearef{14}, \idearef{47},
+\idearef{56}, \idearef{59}, \idearef{61}, \idearef{62}, \idearef{75} and \idearef{81}. All nine build
+their trees on the CPU and trace them on the CPU. Eight of them report counted cost: the box tests of
+the rays plus 1.2 times their triangle tests. Nothing is timed there. Idea \idearef{81} times the ray
+walk on the CPU. No gate includes the time to build the trees. So these winners show a better tree,
+measured on the CPU. I have not yet measured them through a GPU tracer. Hardware ray tracing builds
+its own tree, so using these trees on a GPU needs my own traversal in a compute shader. That
+measurement is planned (ideas 181 and 182).
+
 \section{Training flow}
 \label{hw:flow}
 
@@ -343,6 +355,7 @@ tools (Tracy, Google Benchmark, RenderDoc) are not part of the default build.
   \src{playground/_shared/thermal.py}{thermal guard defaults: pause at 78 C, resume at 47 C, poll 60 s.}
   \src{playground/_shared/gpu_train.py}{\texttt{resolve\_device()}: CUDA or an error; CPU only with \texttt{NOSP\_\allowbreak{}ALLOW\_\allowbreak{}CPU\_\allowbreak{}TRAIN=1}.}
   \src{tools/training/README.md and tools/training/requirements.lock}{the training environment, the venv path, the pinned packages (torch 2.8.0 without a CUDA tag).}
+  \src{winning_ideas/ (the README.md of ideas 09, 14, 47, 56, 59, 61, 62, 75 and 81)}{what each tree winner's gate measured: counted cost with traversal cost 1 and intersection cost 1.2 (eight ideas), timed ray walk on the CPU (idea 81); tree builds not charged.}
   \src{src/spatial/DatagenMain.cpp}{ground-truth data collection; its output files and provenance file.}
   \src{src/neural/OnnxRuntimeBridge.cpp and tools/training/export_model2_onnx.py}{the ONNX Runtime session and its CPU settings; the Model 2 ONNX export and its input contract.}
 \end{itemize}

@@ -9,6 +9,7 @@ from __future__ import annotations
 import csv
 import hashlib
 import math
+import struct
 from pathlib import Path
 from typing import Any, Dict, Iterable, List, Mapping, Optional, Sequence, Tuple
 
@@ -247,6 +248,72 @@ def held_out(dump_rows: Sequence[Mapping[str, str]], dataset: str) -> List[Dict[
     if len({r["seed"] for r in out}) != len(out):
         raise ValueError(f"dump: repeated held-out seeds in {dataset}")
     return out
+
+
+# -- fairness check: the whole-path tree as one more candidate (reported only) ---------------------
+#
+# The tool's bucket holds K schedulable trees and, as entry K, the whole-path tree, which is "never scheduled"
+# (include/nosp/spatial/SwapBucket.hpp). So the oracle picks among the K trees only and its schedule can cost MORE
+# than the whole-path tree. The label dataset keeps every tree's cost on every segment of every run, the whole-path
+# tree included (row K), so the limit with that tree allowed is plain arithmetic on the same numbers.
+
+REGIME_NAMES = ("R1NominalTrain", "R1HalfFrameTest", "R2Train", "R2Val", "R2Test")
+_PROVENANCE_BYTES = 144
+
+
+def read_segment_costs(path: Path) -> List[Dict[str, Any]]:
+    """Per run of a `.nospsws` label dataset (layout: include/nosp/spatial/SwapDataset.hpp, version 1): the regime,
+    the seed and the (K + 1) x N cost of every tree on every segment; the last row is the whole-path tree."""
+    blob = Path(path).read_bytes()
+    if blob[:8] != b"NOSPSWS\0":
+        raise ValueError(f"{path}: not a .nospsws dataset")
+    version, _layout, k, n, h, f_in, run_count, _ = struct.unpack_from("<8I", blob, 8)
+    if version != 1:
+        raise ValueError(f"{path}: dataset version {version}, this reader knows version 1")
+    at = 40 + 8 * (2 + k) + _PROVENANCE_BYTES
+    row_bytes = n * k * (4 * f_in + 4 + 4 * (h + 1) * k)
+    runs: List[Dict[str, Any]] = []
+    for _ in range(run_count):
+        regime, seed, frames, _ = struct.unpack_from("<4I", blob, at)
+        if regime >= len(REGIME_NAMES):
+            raise ValueError(f"{path}: unknown regime {regime}")
+        at += 16 + 5 * 8 + 4 * 4 + 4 * n
+        flat = struct.unpack_from(f"<{(k + 1) * n}d", blob, at)
+        at += 8 * (k + 1) * n + 8 * (k + 1) * frames + row_bytes
+        runs.append({"regime": REGIME_NAMES[regime], "seed": int(seed),
+                     "costs": [list(flat[j * n:(j + 1) * n]) for j in range(k + 1)]})
+    if at + 4 != len(blob):
+        raise ValueError(f"{path}: the runs end at byte {at}, the file has {len(blob)} (4 are the checksum)")
+    return runs
+
+
+def whole_as_candidate(runs: Sequence[Mapping[str, Any]], regime: str = HELD_OUT) -> Dict[str, float]:
+    """The most a free swap can gain against the whole-path tree, pooled over one regime's runs, (a) among the
+    schedulable trees alone and (b) with the whole-path tree allowed as one more candidate. Both take the cheapest
+    tree of every segment (no load frames, no staging slot), so each is an upper limit of the oracle's gain on its
+    own set of trees; (b) can never be negative. Also: the share of the segments on which the whole-path tree is
+    the cheapest of all (ties go to the whole-path tree: a swap that gains nothing is no swap)."""
+    picked = [r for r in runs if r["regime"] == regime]
+    whole = alone = with_whole = 0.0
+    segments = whole_wins = 0
+    for r in picked:
+        *trees, base = r["costs"]
+        if not trees or any(len(row) != len(base) for row in trees):
+            raise ValueError("segment costs: every tree needs one cost per segment, and one schedulable tree")
+        for s, w in enumerate(base):
+            best = min(row[s] for row in trees)
+            whole += w
+            alone += best
+            with_whole += min(best, w)
+            segments += 1
+            whole_wins += 1 if w <= best else 0
+    if not picked or not whole > 0.0:
+        return {"runs": float(len(picked)), "schedulable_only_limit_pct": math.nan,
+                "with_whole_path_limit_pct": math.nan, "whole_path_cheapest_segments_pct": math.nan}
+    return {"runs": float(len(picked)),
+            "schedulable_only_limit_pct": 100.0 * (1.0 - alone / whole),
+            "with_whole_path_limit_pct": 100.0 * (1.0 - with_whole / whole),
+            "whole_path_cheapest_segments_pct": 100.0 * whole_wins / segments}
 
 
 def pooled_gain_pct(runs: Sequence[Mapping[str, float]], baseline: str) -> float:
