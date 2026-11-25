@@ -4,7 +4,7 @@
 
 **Abstract:** Idea 22 failed 5/8 on a cap of directions 6 to 44 degrees away from any trained one, which is an extrapolation test, and two of its three failing seeds had stopped training at epoch 1 and epoch 11. This variant asks the nearer question: up to which angle from a trained view does the model still work? One dense lattice per mesh (4000 directions by 6 distances) is split by geometry only: about 1000 evenly spread directions minus six 20-degree holes are trained, and every other direction gets its angle to the nearest trained one and a band (0-3, 3-6, 6-15, over 15 degrees). The model and loss are idea 22's; the early stop needs at least 60 epochs and reads the mean of the last 5 validation values, and the weights after 200 epochs with no selection are reported beside it. Training runs on the GPU only; inference is timed on the processor, one view per call. Costs are counted, as in idea 56; no speed claim is made. Idea 22 is not changed.
 
-**Current status:** **Not run**: the flow exists, and it has no full or quick verdict.
+**Current status:** No full run. Quick smoke run only: INCOMPLETE (wiring check, never a verdict).
 
 **Integrity check (2026-11-09):** not checked
 

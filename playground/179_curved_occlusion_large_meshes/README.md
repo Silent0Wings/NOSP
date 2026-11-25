@@ -4,7 +4,7 @@
 
 **Abstract:** Idea 27 never reached a frame time: it was tested on two small meshes, its fits ran on the CPU one view at a time, and its one small formula for every view fitted badly. This variant cuts a mesh into units of 64 triangles and keeps an atlas: one weight set per anchor view, all fitted at once on the GPU. At run time the host blends the weights of the 3 nearest anchors for the camera, the coefficients follow in closed form, and one GPU pass scores every unit and writes the draw commands; no network is called. The answer is reused inside winner 160's 2-degree zone. The frame is timed with every cost counted, on 12 large meshes (three dragon sizes and the 9 tier meshes), against the whole-mesh draw. Winner 145's stored table, a nearest-view stored mask, idea 27's single weight set and a small network are reported beside it. Small meshes with little to hide are the stated limit. Idea 27 is not changed.
 
-**Current status:** **Not run**: the flow exists, and it has no full or quick verdict.
+**Current status:** No full run. Quick smoke run only: INCOMPLETE (wiring check, never a verdict).
 
 **Integrity check (2026-11-09):** not checked
 
@@ -23,7 +23,7 @@ Decided by `GateSpec`: **at least 8** `large-mesh unit`, minimum 12 unit(s).
 
 Baseline: the whole-mesh draw (one draw call, hardware back-face culling), same tool, same rounds, every cost inside.
 
-Note: Gate CONFIRMED by the owner 2026-11-24 (multiple choice, option A): the field arm faster than the whole-mesh draw on at least 8 of the 12 large meshes; one mesh passes when, for the worst of 3 seeds, the median over its 108 held-out views of field / whole is below 1 and the 95 % bootstrap upper end is below 1. The A/A twin must hold within 0.25 % of 1 and the renderer must be the RTX 3080, else INCOMPLETE. Winner 145's table is reported on the 9 tier meshes, not gated; bunny and dragon_res4 are reported only; wrongly hidden parts are reported only. The plan's four early stops are kept; an early stop ends INCOMPLETE and waits for the owner. BUILT 2026-11-24 (74 small tests, tool self-check), NOT RUN: no mesh labelled, no model trained, nothing timed; the runs wait for the owner's OK.
+Note: AT REST 2026-11-25 (owner) on its 12-mesh gate, no full run, and conditionally good; not a FAIL: the gate was never timed. Found by two quick runs and a skip-share check (no frame timed, never a result): the runtime cost was solved (one rescoring 73 to 36 microseconds, about 4.3 per frame at one rescoring per 10 frames; what is left is the wait before the draw can read the new list); the full-size model skips 30.5 % of the triangles on dragon_res1 (break-even 1.7 %, projected saving about +73 microseconds per frame, not timed) but 3.0 % on T500k_1 (break-even 3.7 %); winner 145's table skips 28.6 % on T500k_1 with fewer wrong pixels at the worst view, and a nearest-view stored mask skips more on both meshes (75.4 % and 64.9 %) with more wrong pixels (5.0 % and 1.2 % against 0.002 % and 0.081 %); 8 of 12 is not reachable (the three T100k meshes cannot pass; tables do the job where they exist; the idea's own early stop 'a table already does this' holds). CONDITIONALLY GOOD (owner: algorithms like SAH also fail on flat-featured models; that does not make them bad, it makes them conditionally good): the field works on large self-hiding meshes (dragon_res1: 30.5 % of the triangles skipped, break-even 1.7 %, very few wrong pixels; a projection, not timed) and does not help on meshes with little self-hiding (T500k_1: 3.0 %, where even the per-view ceiling is 13.1 %). The 8-of-12 gate mixed both kinds of mesh, so it did not fit the method. Mesh size is not the deciding factor; the kind of mesh is. A follow-up on large self-hiding meshes only is being considered (not opened yet). (owner_decisions item 260). Gate CONFIRMED by the owner 2026-11-24 (multiple choice, option A): the field arm faster than the whole-mesh draw on at least 8 of the 12 large meshes; one mesh passes when, for the worst of 3 seeds, the median over its 108 held-out views of field / whole is below 1 and the 95 % bootstrap upper end is below 1. The A/A twin must hold within 0.25 % of 1 and the renderer must be the RTX 3080, else INCOMPLETE. Winner 145's table is reported on the 9 tier meshes, not gated; bunny and dragon_res4 are reported only; wrongly hidden parts are reported only. The plan's four early stops are kept; an early stop ends INCOMPLETE and waits for the owner. BUILT 2026-11-24 (tool self-check; 86 small tests on 2026-11-25); no full run was made.
 
 - **Folder:** [`playground/179_curved_occlusion_large_meshes/`](./)
 - **Flow:** [`scripts/run_flow.py`](./scripts/run_flow.py)
@@ -34,12 +34,46 @@ All ideas: [`doc/ideas/README.md`](../../doc/ideas/README.md)
 
 <!-- idea-card:end -->
 
-Status: **BUILT, QUICK RUN ONLY, NO FULL RUN** (2026-11-25). The tool, the trainers, the flow, the configs, the pins
-and the tests exist. The quick run (two meshes, one seed: wiring and rates, **never a result**) was run twice on
-2026-11-25, before and after the runtime path was reworked (section "Where the time goes"). It ends INCOMPLETE and
-early stop 4 fires both times. No full run was made. There is no result and no speed claim.
+Status: **AT REST on its 12-mesh gate (owner, 2026-11-25), NO FULL RUN; CONDITIONALLY GOOD.** Built, two quick runs (wiring and rates, **never a result**) and
+one skip-share check on two big meshes (no frame timed). The gate was never timed, so there is no PASS and no FAIL,
+no result and no speed claim. See the next section.
 Plan: `.ignore/implementation/plan_179_curved_occlusion_large_meshes.md`. Parent: idea 27
 (`playground/27_svm_curved_occlusion_split/`), read only; its FAIL verdict stays as it is.
+
+## At rest on the 12-mesh gate, conditionally good (owner, 2026-11-25)
+
+The owner rested the idea on 2026-11-25, with no full run. "At rest" is not FAIL: the gate (field faster than the
+whole-mesh draw on 8 of 12 large meshes) was never timed. No `verdict.json` exists for a full run, and none is written.
+
+What was found (quick runs and the skip-share check; indicative numbers, never a result):
+
+- **The runtime cost was solved.** One rescoring went from 73 to 36 microseconds of GPU time. At one rescoring per
+  10 frames that is about 4.3 microseconds per frame. What is left is the wait before the draw may read the new list
+  (the barrier, about 35 microseconds per rescoring).
+- **The full-size model skips a lot on the dragon, little on the tier mesh.** dragon_res1: 30.5 % of the triangles
+  skipped at the median held-out view, break-even 1.7 %, projected saving about +73 microseconds per frame (a
+  projection, not timed). T500k_1: 3.0 % skipped, break-even 3.7 %: not enough.
+- **Tables do the job where they exist.** On T500k_1 winner 145's stored table skips 28.6 %, with fewer wrong pixels
+  at the worst view (0.10 % against 0.71 %). A nearest-view stored mask skips more than the field on both meshes
+  (75.4 % and 64.9 %), with more wrong pixels (5.0 % and 1.2 % against the field's 0.002 % and 0.081 %).
+- **The gate is not reachable.** The three T100k meshes cannot pass with what the models skip, T500k_1 is below
+  break-even, and the gate needs 8 of 12. The idea's own early stop 2 ("a table already does this") holds on both
+  checked meshes; early stop 4 fired on both quick runs.
+
+**Conditionally good.** The owner's point: algorithms like SAH also fail on flat-featured models; that does not make
+them bad, it makes them conditionally good. The same holds here.
+
+- The field works on large self-hiding meshes. dragon_res1: 30.5 % of the triangles skipped, break-even 1.7 %, very
+  few wrong pixels (0.081 %). A projection, not timed.
+- It does not help on meshes with little self-hiding. T500k_1: 3.0 % skipped, and even the per-view ceiling is only
+  13.1 % there.
+- The 8-of-12 gate mixed both kinds of mesh, so it did not fit the method.
+- Mesh size is not the deciding factor. The kind of mesh is.
+- A follow-up on large self-hiding meshes only is being considered. It is not opened yet.
+
+Wrongly hidden parts are reported only, never a criterion. Records: the two sections "Where the time goes" and
+"Skip-share check on two big meshes" below, `playground/_output/179_curved_occlusion_large_meshes/skip_share/<mesh>/skip_share.md`,
+`.ignore/owner_decisions.md` item 260, `doc/ideas/catalog.json` (AT REST note).
 
 ## Card
 
@@ -127,7 +161,7 @@ because the gate (field against whole) was not timed. To go on as measurement on
    than the whole-mesh draw on most large meshes, and the zone cache hit rate is under 50 %.
 4. **Quick run**: `field` is slower than `whole` on both quick meshes by more than 10 %. The full run then refuses.
 
-## Commands (owner-run; none of these was run)
+## Commands (kept for the record; the idea is at rest, the full run was never made)
 
     playground\179_curved_occlusion_large_meshes\cpp\build_tool.bat          build the tool (done; about 15 s)
     python -m pytest playground\179_curved_occlusion_large_meshes -q         the tests (about 35 s)

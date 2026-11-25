@@ -9494,7 +9494,7 @@ tools\training\.venv\Scripts\python.exe -m pytest playground\176_ray_scene_shado
 - **Verdict:** not run (lineage.json, from the full run). Family: Model 1 on the high-depth-complexity mesh.
 - **Graduated:** no (not graduated)
 - **Folder:** `playground\177_axis_split_near_view_holdout\`
-- **Last quick run:** not recorded
+- **Last quick run:** INCOMPLETE (exit 3), finished 2026-11-25T06:52:22+00:00
 - **Last full run:** not recorded
 - **Time (from run_all.bat's header):** not recorded
 
@@ -9529,7 +9529,7 @@ tools\training\.venv\Scripts\python.exe -m pytest playground\177_axis_split_near
 5. `predict`: the exported graphs' picks on the scored test views; fixed-plane and lookup picks
 6. `score`: nosp_pred_eval (rebuild and trace) in chunks, every arm on the same views and rays
 7. `infer_time`: single-view inference time on the processor, run alone (reported)
-8. `summary` [summary]: gate_summary.md (bands, near views, works-up-to sentence) + PASS/FAIL decision (GateSpec)
+8. `summary` [summary]: gate_summary.md (bands, near views, works-up-to sentence) + PASS/FAIL decision (GateSpec); a quick run ends INCOMPLETE (wiring only)
 
 **Gate, as declared:** ({?} = a value set in the code: `--describe-gate` prints it) for every seed: on the near views of {?} (test directions closer than 6 degrees to the nearest trained direction, never trained), pooled eta >= {?}, and the upper end of the 95 % bootstrap range, resampling whole directions, of pooled model cost / pooled best-fixed-plane cost < {?}, and the upper end of the same range of pooled model cost / pooled SAH cost < {?}
 
@@ -9546,7 +9546,7 @@ tools\training\.venv\Scripts\python.exe -m pytest playground\177_axis_split_near
 - **Verdict:** not run (lineage.json, from the full run). Family: Paths and scene-start buckets.
 - **Graduated:** no (not graduated)
 - **Folder:** `playground\178_path_swap_recheck\`
-- **Last quick run:** not recorded
+- **Last quick run:** INCOMPLETE (exit 3), finished 2026-11-25T05:39:19+00:00
 - **Last full run:** not recorded
 - **Time (from run_all.bat's header):** not recorded
 
@@ -9604,7 +9604,7 @@ tools\training\.venv\Scripts\python.exe -m pytest playground\178_path_swap_reche
 - **Verdict:** not run (lineage.json, from the full run). Family: Occlusion and culling.
 - **Graduated:** no (not graduated)
 - **Folder:** `playground\179_curved_occlusion_large_meshes\`
-- **Last quick run:** not recorded
+- **Last quick run:** INCOMPLETE (exit 3), finished 2026-11-25T06:24:15+00:00
 - **Last full run:** not recorded
 - **Time (from run_all.bat's header):** not recorded
 
@@ -9664,7 +9664,7 @@ tools\training\.venv\Scripts\python.exe -m pytest playground\179_curved_occlusio
 - **Verdict:** not run (lineage.json, from the full run). Family: Occlusion and culling.
 - **Graduated:** no (not graduated)
 - **Folder:** `playground\180_two_layer_prefetch_onion\`
-- **Last quick run:** not recorded
+- **Last quick run:** INCOMPLETE (exit 3), finished 2026-11-25T07:08:45+00:00
 - **Last full run:** not recorded
 - **Time (from run_all.bat's header):** not recorded
 
@@ -9702,13 +9702,14 @@ tools\training\.venv\Scripts\python.exe -m pytest playground\180_two_layer_prefe
 3. `tool` [tool_stage]: the self-check, the same-as-winner counts, the tool's counts against the rule
 4. `split` [split_stage]: held-out views of idea 149; tuning views drawn apart from them (seed 165)
 5. `paths` [paths_stage]: path files: idea 163's settings (its rules), the momentum and no-momentum walks
-6. `tune` [tune_stage]: layer 2's lead, split and share, chosen on the tuning views, frozen before timing (timed: use run_measured)
-7. `estimate` [estimate_stage]: full-run minutes scaled from the tuning rounds; far over 3 hours stops loudly
-8. `timing` [timing_stage]: held-out views: whole, live (A/A), V2, two160, pf158; the onion and two165 beside them (timed: use run_measured)
+6. `tune` [tune_stage]: layer 2's lead and share, chosen on the tuning views, frozen before timing (timed: use run_measured)
+7. `estimate` [estimate_stage]: full-run minutes from a probe on the first mesh of each tier; far over 3 hours stops loudly (timed: use run_measured)
+8. `timing` [timing_stage]: held-out views: whole, live (A/A), V2, two160; pf158, two160_v1, v2_opt, the onion and two165 beside them (timed: use run_measured)
 9. `profile` [profile_stage]: one GPU timer query per frame on the gate paths: p50, p95, p99 (reported only) (timed: use run_measured)
-10. `shots` [shots_stage]: screenshots of every arm on 3 views per tier, at a hit frame and at a zone change
-11. `score` [score_stage]: per tier: the gate's three ratios, bootstrap ranges, the A/A control, the reported tables
-12. `summary` [summary_stage]: gate_summary.md; the decision by GATE_SPEC per tier; quick never decides
+10. `breakdown` [breakdown_stage]: per-stage cost per frame and the cost of one network run (separate pass, reported only) (timed: use run_measured)
+11. `shots` [shots_stage]: screenshots of every arm on 3 views per tier, at a hit frame and at a zone change
+12. `score` [score_stage]: per tier: the gate's three ratios, bootstrap ranges, the A/A control, the reported tables
+13. `summary` [summary_stage]: gate_summary.md; the decision by GATE_SPEC per tier; quick never decides
 
 **Gate, as declared:** CONFIRMED by the owner 2026-11-24 (option A of the plan): for every size tier (T100k, T250k, T500k), on the 9 tier meshes and the held-out views of idea 149, each view walked as a camera path (cold pass then warm pass), taking each mesh's worst of 3 seeds: on winner 160's own path AND on idea 163's 0.5 degrees per frame path, the median over the tier's meshes of two160's average whole frame time (every cost counted, prefetch work included) is below V2 (winner 160's setting) timed in the same tool and the same run; on winner 160's own path it is also below the plain whole-mesh draw; and the upper end of the 95 % bootstrap range (10000 resamples of the held-out views, seed 20261109, the same view indices for every mesh of the tier) is below 1 for each of the three. A/A control (the live baseline twice, adjacent, alternating) must be within 0.25 % of 1 with a half-width of at most 0.5 % on both paths, else INCOMPLETE; the RTX 3080 renderer is required, else INCOMPLETE. Holes, spikes (p95, p99), two165 against winner 165, the 2 degrees per frame path, the jump settings and the walks are reported only.
 
@@ -9716,4 +9717,4 @@ tools\training\.venv\Scripts\python.exe -m pytest playground\180_two_layer_prefe
 - configs: `playground\180_two_layer_prefetch_onion\configs\gate.yaml`, `playground\180_two_layer_prefetch_onion\configs\two_layer.json`
 - other ideas named in its code (may be a comment): `95_occlusion_mesh_size_tiers`, `101_occlusion_query_skip`, `126_free_view_predictive_masks`, `149_gpu_resident_visibility`, `160_gpu_visibility_onion_cache`, `163_gpu_visibility_jumpy_camera`, `165_configurable_onion_cache`
 
-**Outputs:** `playground\_output\180_two_layer_prefetch_onion\quick\` (smoke run) and `playground\_output\180_two_layer_prefetch_onion\full\` (the verdict); numbered stage folders: `01_source`, `02_rule`, `03_tool`, `04_split`, `05_paths`, `06_tune`, `07_estimate`, `08_timing`, `09_profile`, `10_shots`, `11_score`, `12_summary`; each mode also has `verdict.json` and `state.json`
+**Outputs:** `playground\_output\180_two_layer_prefetch_onion\quick\` (smoke run) and `playground\_output\180_two_layer_prefetch_onion\full\` (the verdict); numbered stage folders: `01_source`, `02_rule`, `03_tool`, `04_split`, `05_paths`, `06_tune`, `07_estimate`, `08_timing`, `09_profile`, `10_breakdown`, `11_shots`, `12_score`, `13_summary`; each mode also has `verdict.json` and `state.json`
