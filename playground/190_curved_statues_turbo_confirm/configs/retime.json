@@ -1,0 +1,27 @@
+{
+  "_about": "Idea 190 settings: the Turbo re-time of winner 183's timed flow. The gate is read from configs/gate.yaml, never copied here. The statistics are the same numbers as idea 183's configs/timed.json. The timeouts are generous limits per command, not estimates; the quick run's projection is the time estimate.",
+  "limit_minutes": 150,
+  "stall_seconds": 900,
+  "timeouts_minutes": {
+    "time": 45,
+    "profile": 20,
+    "shots": 15
+  },
+  "statistics": {
+    "bootstrap_resamples": 2000,
+    "bootstrap_seed": 20261830,
+    "aa_max_error": 0.0025,
+    "aa_max_halfwidth": 0.005
+  },
+  "quick": {
+    "meshes": ["armadillo", "dragon_res1"],
+    "seeds": [1337],
+    "warmup": 2,
+    "repeats": 3
+  },
+  "cooldown": {
+    "heavy_hours": 2.0,
+    "idle_minutes": 50,
+    "resume_below_c": 47
+  }
+}
