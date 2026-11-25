@@ -138,8 +138,16 @@ def test_settings_load_into_the_rule():
     assert (on.K, on.zone_deg) == (4, 4.0)                              # winner 165's tuned setting
     for point in F.tuning_grid(False) + F.tuning_grid(True):
         l2 = F.layer2_setting(point)
-        assert l2["split"] <= l2["lead"]
-    assert len(F.tuning_grid(False)) == 10 and len(F.tuning_grid(True)) == 2
+        assert l2["split"] == 1 and (l2["lead"], l2["share"]) == (point["lead"], point["share"])
+    assert len(F.tuning_grid(False)) == 6 and len(F.tuning_grid(True)) == 2
+    # the improved rule (the arm two160) and the first rule (two160_v1) read the same lead, share and margin
+    new = F.rule_config(CFG["v2_setting"], F.layer2_setting(), "arc2")
+    old = F.rule_config(CFG["v2_setting"], F.layer2_setting(), "arc")
+    assert (new.mode, old.mode) == ("arc2", "arc") and (new.lead, new.share, new.margin) == (old.lead, old.share, old.margin)
+    assert new.miss_ahead and new.wide_steps == 1 and new.chain == 2 and new.same_frame and new.retire_miss
+    assert not old.miss_ahead and old.chain == 1 and old.wide_steps == 0
+    # winner 165's cache has a 4 degree zone: a widened zone's ceiling is never below it
+    assert F.rule_config(CFG["onion_setting"], F.layer2_setting(), "arc2").zone_max_deg >= 4.0
 
 
 def test_onion_setting_is_winner_165s_frozen_choice():
@@ -155,17 +163,23 @@ def test_tool_arguments_match_the_replay_arguments():
     import argparse
     ap = argparse.ArgumentParser()
     TR.add_setting_args(ap)
-    l2 = F.layer2_setting({"lead": 4, "split": 2, "share": 0.5})
-    a = ap.parse_args(["--mode", "arc"] + [x for x in F.cache_args(CFG["v2_setting"]) if x not in ("--search", "linear", "--protocol", "view")]
-                      + F.layer2_args(l2))
-    assert TR.config_from_args(a) == F.rule_config(CFG["v2_setting"], l2, "arc")
+    l2 = F.layer2_setting({"lead": 4, "share": 0.5})
+    for setting in (CFG["v2_setting"], CFG["onion_setting"]):
+        args = F.layer2_args(l2, setting)
+        at = args.index("--lean-impl")
+        assert args[at + 1] == CFG["lean_impl"] and CFG["lean_impl"] in ("compute", "vertex")
+        args = args[:at] + args[at + 2:]                       # the lean run's kind is the tool's alone
+        for mode in ("arc2", "arc", "pf158"):
+            a = ap.parse_args(["--mode", mode] + [x for x in F.cache_args(setting) if x not in ("--search", "linear", "--protocol", "view")] + args)
+            assert TR.config_from_args(a) == F.rule_config(setting, l2, mode)
     with pytest.raises(ValueError):
         F.cache_args({**CFG["v2_setting"], "search": "bucketed"})
 
 
 def test_arm_specs_and_paths():
     specs = F.arm_specs(F.ARMS_A, "net.x149net")
-    assert specs == ["whole=whole", "live=live", "live_b=live", "v2=v2:net.x149net", "two160=two:net.x149net", "pf158=pf158:net.x149net"]
+    assert specs == ["whole=whole", "live=live", "live_b=live", "v2=v2:net.x149net", "two160=two:net.x149net", "v2_opt=v2_opt:net.x149net",
+                     "pf158=pf158:net.x149net", "two160_v1=two_v1:net.x149net"]
     assert F.arm_specs(F.ARMS_B, "n") == ["onion=onion:n", "two165=two:n"]
     assert F.path_names(F._ALL_PATHS) == ["own", "s0.125_nNone", "s0.5_nNone", "s2_nNone", "s0.125_n16", "s0.5_n16", "s0.125_n4", "mom", "nomom"]
     assert F.GATE_PATHS == ("own", "s0.5_nNone")
@@ -174,14 +188,67 @@ def test_arm_specs_and_paths():
         F.path_names(["nope"])
 
 
+def test_probe_model_recovers_startup_view_and_round_costs():
+    cost = lambda views, rounds: 3.0 + views * (0.7 + rounds * 0.11)  # noqa: E731
+    m = F.probe_model(cost(6, 3), cost(2, 3), 0.11, 6, 2, 3)
+    assert m["startup"] == pytest.approx(3.0) and m["per_view"] == pytest.approx(0.7) and m["per_round"] == pytest.approx(0.11)
+    noisy = F.probe_model(5.0, 5.2, 0.11, 6, 2, 3)                   # a slower small run: nothing goes below zero
+    assert noisy["per_view"] == 0.0 and noisy["startup"] == pytest.approx(5.0 - 6 * 3 * 0.11)
+
+
+def test_round_seconds_come_from_the_tools_own_timers():
+    rec = lambda cold, warm, decide: {"cold_ns": str(cold), "warm_ns": str(warm), "host_decide_ns": str(decide)}  # noqa: E731
+    rows = {(1, "whole"): rec(30000, 30000, 50), (1, "v2"): rec(24000, 22000, 150),
+            (2, "whole"): rec(32000, 32000, 50), (2, "v2"): rec(26000, 24000, 150)}
+    w, f = int(CFG["warm_cycles"]), F.FRAMES
+    one = (f * 30000 + f * w * 30000 + 17 * f * (1 + w) * 50 + f * 24000 + f * w * 22000 + 17 * f * (1 + w) * 150) / 1e9
+    two = (f * 32000 + f * w * 32000 + 17 * f * (1 + w) * 50 + f * 26000 + f * w * 24000 + 17 * f * (1 + w) * 150) / 1e9
+    assert F.round_seconds(rows, [1, 2], ("whole", "v2")) == pytest.approx(0.5 * (one + two))
+    assert F.round_seconds(rows, [1], ("whole",)) < F.round_seconds(rows, [1], ("whole", "v2"))
+    src = open(os.path.join(IDEA, "cpp", "src", "nosp_x180_two_layer_onion.cpp"), encoding="utf-8").read()
+    assert f"constexpr int kDecideReps = {F.HOST_DECIDE_REPS};" in src
+
+
 def test_estimate_counts_every_arm_run():
-    per = 0.01
-    m = F.estimate_minutes(per, 109, 25, 9, 3, F._ALL_PATHS, 3, 1)
-    arm_runs = 2 * 9 * (6 + 2 * 5 + 2) + 7 * 3 * (1 * 4 + 2)   # gate paths: every mesh; reported paths: 3 meshes
-    assert m == pytest.approx(per * 109 * 25 * arm_runs / 60.0)
-    assert F.estimate_minutes(per, 109, 25, 9, 3, F._ALL_PATHS, 3, 3) > m
-    # with the rate idea 165 measured (0.0088 s per view, round and arm) the full run's timing is about 3 hours
-    assert 150.0 < F.estimate_minutes(0.0088, 109, 25, 9, 3, F._ALL_PATHS, 3, 1) < 270.0
+    models = {t: {"gate": {"startup": 4.0, "per_view": 0.5 * k, "per_round": 0.10 * k},
+                  "plain": {"startup": 2.0, "per_view": 0.05 * k, "per_round": 0.01 * k}}
+              for t, k in (("T100k", 1.0), ("T250k", 2.0), ("T500k", 4.0))}
+    per_tier = {"T100k": 3, "T250k": 3, "T500k": 3}
+    m = F.estimate_minutes(models, per_tier, 108, 25, F._ALL_PATHS, 3, 1, 36)
+    for tier, mod in models.items():
+        g, p = mod["gate"], mod["plain"]
+        gated = 3 * ((4.0 + 109 * (g["per_view"] + 25 * g["per_round"])) + 2 * (4.0 + 109 * 25 * g["per_round"]))  # per path
+        v2_opt = 3 * 109 * (p["per_view"] + 25 * p["per_round"])
+        first_mesh = 2 * 109 * (p["per_view"] + 25 * p["per_round"]) + (2.0 + 109 * 2 * (p["per_view"] + 25 * p["per_round"]))
+        reported = (2.0 + 37 * len(F.ARMS_REP) * (p["per_view"] + 25 * p["per_round"])) + (2.0 + 37 * 2 * (p["per_view"] + 25 * p["per_round"]))
+        assert m[tier] == pytest.approx((2 * (gated + v2_opt + first_mesh) + 7 * reported) / 60.0)
+    only = F.estimate_minutes(models, per_tier, 108, 25, list(F.GATE_PATHS), 3, 1, 36)
+    before = F.estimate_minutes(models, per_tier, 108, 25, F._ALL_PATHS, 3, 1, 108, trimmed=False)
+    assert sum(before.values()) > sum(m.values()) > sum(only.values())
+    # the trim never touches the gated arms' rounds: 9 meshes x 2 paths x 3 seeds x 109 views x 25 rounds stay
+    gated_rounds = sum(3 * 2 * 3 * 109 * 25 * models[t]["gate"]["per_round"] for t in models) / 60.0
+    assert sum(only.values()) > gated_rounds and sum(F.estimate_minutes(models, per_tier, 108, 25, list(F.GATE_PATHS), 3, 1, 108, trimmed=False).values()) > gated_rounds
+
+
+def test_hole_audit_runs_with_the_first_seed_only():
+    """Holes are reported only and read from the first seed's files: the other seeds' runs skip the audit (the tool's
+    audit stride 0). The timed rounds are the same either way."""
+    kw = dict(repeats=20, warmup=5, path_file=None)
+    with_audit = F._common("time", "T100k_1", [0.0, 0.0, 0.0], 1.0, "poses.csv", "rows.txt", "out", **kw)
+    without = F._common("time", "T100k_1", [0.0, 0.0, 0.0], 1.0, "poses.csv", "rows.txt", "out", audit=False, **kw)
+    at = with_audit.index("--audit-stride")
+    assert with_audit[at + 1] == "4" and without[at + 1] == "0"
+    assert with_audit[:at + 1] == without[:at + 1] and with_audit[at + 2:] == without[at + 2:]
+    src = open(os.path.join(IDEA, "scripts", "run_flow.py"), encoding="utf-8").read()
+    assert "audit=seed == seeds[0]" in src
+
+
+def test_reported_paths_time_fewer_views_and_gate_paths_every_view():
+    held = list(range(1000, 1108))
+    assert F.rows_for("own", held, 108) == held and F.rows_for("s0.5_nNone", held, 108) == held
+    assert F.rows_for("s2_nNone", held, 108) == held[:F.REPORTED_VIEWS] and F.REPORTED_VIEWS == 36
+    assert F.rows_for("mom", held, 12) == held[:12]                                   # a quick run has fewer views than the trim
+    assert CFG["full_views"] == 108 and CFG["seeds"] == [1337, 2024, 7] and len(CFG["meshes"]) == 9
 
 
 def test_gate_paths_run_every_mesh_and_reported_paths_the_first_of_each_tier():
@@ -190,6 +257,11 @@ def test_gate_paths_run_every_mesh_and_reported_paths_the_first_of_each_tier():
     assert F.meshes_for("own", order, tier_of) == order and F.meshes_for("s0.5_nNone", order, tier_of) == order
     assert F.meshes_for("s2_nNone", order, tier_of) == ["T100k_1", "T250k_1", "T500k_1"]
     assert F.arms_for("own", True) == F.ARMS_A and F.arms_for("own", False) == F.ARMS_GATE
+    # reported arms on a gate path: v2_opt on every mesh, pf158 and the first rule on the first mesh of each tier
+    assert F.arms_for("own", True, tier_first=False) == F.ARMS_GATE + ("v2_opt",)
+    assert F.arms_for("s0.5_nNone", False, tier_first=False) == F.ARMS_GATE
+    assert set(F.ARMS_A) - set(F.ARMS_GATE) == {"v2_opt", "pf158", "two160_v1"}
+    assert F.first_of_tiers(order, tier_of) == ["T100k_1", "T250k_1", "T500k_1"]
     assert F.arms_for("mom", True) == F.ARMS_REP and "live" not in F.ARMS_REP
     assert {"whole", "live", "live_b", "v2", "two160"} == set(F.ARMS_GATE)
 
@@ -218,27 +290,80 @@ def test_winner_folders_hold_the_copied_sources_unchanged():
         assert a == b, rel
 
 
-def test_shader_without_part_range_is_the_winners_shader():
-    """cull.comp differs from winner 165's only inside #ifdef PART_RANGE blocks (and one comment line)."""
-    win = open(os.path.join(REPO, "winning_ideas", "165_configurable_onion_cache", "cpp", "shaders", "cull.comp"), encoding="utf-8").read()
-    mine = open(os.path.join(IDEA, "cpp", "shaders", "cull.comp"), encoding="utf-8").read()
-    out, skip, in_else = [], False, False
-    for line in mine.splitlines():
-        if line.startswith("#ifdef PART_RANGE"):
-            skip, in_else = True, False
+IDEA_MACROS = ("PART_RANGE", "NET_MULTI", "VERT_STAGE")
+
+
+def without_idea_180(text):
+    """The shader's lines as the preprocessor keeps them with none of idea 180's macros defined (only the conditionals
+    on those macros are evaluated), less the comment lines that name idea 180."""
+    out, stack = [], []   # per open conditional: None (not idea 180's) or [this branch kept, a branch already kept]
+    for line in text.splitlines():
+        t = line.strip()
+        ours = any(m in t for m in IDEA_MACROS)
+        if t.startswith(("#ifdef", "#ifndef", "#if ")):
+            if ours:
+                kept = t.startswith("#ifndef")
+                stack.append([kept, kept])
+                continue
+            stack.append(None)
+        elif t.startswith("#elif") and stack and stack[-1] is not None:
+            assert ours, line
+            stack[-1][0] = False
             continue
-        if skip and line.startswith("#else"):
-            in_else = True
+        elif t.startswith("#else") and stack and stack[-1] is not None:
+            stack[-1][0] = not stack[-1][1]
+            stack[-1][1] = True
             continue
-        if skip and line.startswith("#endif"):
-            skip = in_else = False
+        elif t.startswith("#endif"):
+            if stack.pop() is not None:
+                continue
+        if not all(e is None or e[0] for e in stack):
             continue
-        if skip and not in_else:
-            continue
-        if "PART_RANGE" in line:
+        if t.startswith("//") and "idea 180" in t.lower():
             continue
         out.append(line)
-    assert out == win.splitlines()
+    assert not stack
+    return out
+
+
+def test_shader_without_idea_180s_variants_is_the_winners_shader():
+    """cull.comp differs from winner 165's only inside conditionals on PART_RANGE, NET_MULTI and VERT_STAGE (and in
+    comment lines that name idea 180): with none of them defined the source is the winners' source, line for line."""
+    win = open(os.path.join(REPO, "winning_ideas", "165_configurable_onion_cache", "cpp", "shaders", "cull.comp"), encoding="utf-8").read()
+    mine = open(os.path.join(IDEA, "cpp", "shaders", "cull.comp"), encoding="utf-8").read()
+    assert without_idea_180(mine) == win.splitlines()
+    assert without_idea_180(win) == win.splitlines()              # the winners' file has none of these conditionals
+    for macro in IDEA_MACROS:
+        assert macro in mine
+
+
+def test_copied_arms_still_run_the_copied_pass():
+    """The arms whole, live, v1..v4 and onion submit through RunCull (the copied pass); only the two-layer arms and
+    v2_opt use the lean pass. Read from the source: V2's and the onion's submit lines are winner 165's."""
+    win = open(os.path.join(REPO, "winning_ideas", "165_configurable_onion_cache", "cpp", "src", "nosp_x149_gpu_visibility.cpp"), encoding="utf-8").read()
+    mine = open(os.path.join(IDEA, "cpp", "src", "nosp_x180_two_layer_onion.cpp"), encoding="utf-8").read()
+    for block in ("""        case Kind::V2:
+            if (d.prog != nullptr) {
+                BindNet(a, *d.prog);
+                sc.RunCull(*d.prog, c, a.cmdBuf, 0, a.counterBuf, 0);
+            }
+            sc.DrawList(c, a.cmdBuf, 0, a.counterBuf, 0);
+            break;""",
+                  """        case Kind::V2:
+            // The zone test: the network runs only when the camera has left the stored answer's ball.
+            if (!a.haveLast || !InsideBall(c.cam.eye, a.lastEye, sc.s.rig, sc.s.zone)) {
+                d.prog = &sc.Cull("#define NET_ALL\\n" + NetDefines(NetOf(a)));
+                a.haveLast = true;
+                a.lastEye = c.cam.eye;
+                ++a.count.netRuns;
+            }
+            break;"""):
+        assert block in win and block in mine
+    # the copied pass itself: the same GL calls in the same order (the marks compile to nothing in the timed arms)
+    body = mine[mine.index("    void RunCullM("):mine.index("    /// Idea 180: the lean network run.")]
+    calls = [ln.strip() for ln in body.splitlines() if ln.strip().startswith("gl.")]
+    ref = win[win.index("    void RunCull("):win.index("    /// Exact visibility of one pose")]
+    assert calls == [ln.strip() for ln in ref.splitlines() if ln.strip().startswith("gl.")] and len(calls) == 17
 
 
 # ---- camera paths ---------------------------------------------------------------------------------------
@@ -369,7 +494,7 @@ def test_step1_record_says_continue():
 
 def test_flow_lists_its_stages_and_never_decides_outside_the_gate_spec():
     names = [s.name for s in F.STAGES]
-    assert names == ["source", "rule", "tool", "split", "paths", "tune", "estimate", "timing", "profile", "shots", "score", "summary"]
-    assert F.TIMED_STAGES == ["tune", "timing", "profile"]
+    assert names == ["source", "rule", "tool", "split", "paths", "tune", "estimate", "timing", "profile", "breakdown", "shots", "score", "summary"]
+    assert F.TIMED_STAGES == ["tune", "estimate", "timing", "profile", "breakdown"]
     src = open(os.path.join(IDEA, "scripts", "run_flow.py"), encoding="utf-8").read()
     assert "ctx.decide(" not in src and "Context.decide_gate(" in src

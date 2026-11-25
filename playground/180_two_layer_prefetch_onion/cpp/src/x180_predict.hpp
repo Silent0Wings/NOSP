@@ -160,6 +160,26 @@ inline bool AnchorAhead(const ExitState& ex, const Motion& m, D3 rig, double zon
     return true;
 }
 
+/// Mode arc2's anchor (python: predict_rule.anchor_centred). (d0, l0) is the first frame the new zone must serve; the
+/// camera then moves by w and vl per frame. The zone, less its margin, holds floor(T) whole steps; the anchor sits
+/// half of them ahead, so the served frames are centred in the zone. False when the camera does not move.
+inline bool AnchorCentred(D3 d0, double l0, D3 w, double vl, D3 rig, double zoneDeg, double shellsPerOctave, double margin,
+                          D3& out) {
+    const double theta2 = (1.0 - margin) * (zoneDeg * kRadPerDeg);
+    const double lim2 = (1.0 - margin) / shellsPerOctave;
+    const double wn = Norm(w);
+    const double avl = std::fabs(vl);
+    double T = std::numeric_limits<double>::infinity();
+    if (wn >= kMinSpeedRad) T = theta2 / wn;
+    if (avl >= kMinSpeedLog) T = std::min(T, lim2 / avl);
+    if (T == std::numeric_limits<double>::infinity()) return false;
+    const double t = 0.5 * std::floor(T);
+    const D3 dc = Rotate(d0, Scale(w, t));
+    const double r = std::pow(2.0, l0 + vl * t);
+    out = { rig.x + dc.x * r, rig.y + dc.y * r, rig.z + dc.z * r };
+    return true;
+}
+
 /// The eye at (unit direction, log2 distance) from the rig.
 inline D3 EyeAt(D3 d, double l, D3 rig) {
     const double r = std::pow(2.0, l);

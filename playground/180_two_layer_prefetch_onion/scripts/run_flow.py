@@ -5,8 +5,14 @@ runs the network for it ahead of time, into a spare list, so the frame that chan
 Judged on whole frame time, prefetch work counted. Nothing is trained: the networks are idea 149's, read only.
 
 The tool is this idea's build (cpp/, build-variants/x180, pinned): a copy of winner 165's tool plus the arms `two`,
-`pf158` and `two_off`. The winners' own binaries (build-variants/x149 for 160, x165) are run for the same-as-winner
-count check only.
+`two_v1`, `pf158`, `two_off` and `v2_opt`. The winners' own binaries (build-variants/x149 for 160, x165) are run for
+the same-as-winner count check only.
+
+Arms since 2026-11-25 (the gate is unchanged: two160 against V2 and the whole mesh):
+    two160      the improved rule (scripts/two_layer_rule.py mode arc2) with the lean network run
+    two160_v1   the first rule, kept as a reported arm
+    v2_opt      V2's own decisions with the lean network run: the best single-layer version, reported, so two160 is
+                also shown against a baseline that has every optimisation that applies to it
 
 Stages (the pipeline engine of playground/_shared):
 
@@ -20,13 +26,17 @@ Stages (the pipeline engine of playground/_shared):
                held-out direction (idea 165's draw, seed 165), written as extra poses
     paths      the camera paths as path files: idea 163's six settings (its own rules, loaded by path), the momentum
                walk and the no-momentum walk; winner 160's own path is the tool's built-in path
-    tune       TUNING views only: lead, split and confidence share of layer 2, by two160's whole frame time on both
+    tune       TUNING views only: lead and confidence share of layer 2, by two160's whole frame time on both
                gate paths; one setting, frozen (sha256) before any held-out timing
-    estimate   the full-run minutes scaled from the measured tuning rounds; stops a full run far over 3 hours, loudly
-    timing     held-out views, per mesh, path and seed: whole, live, live_b (A/A), V2, two160, pf158 in one run of the
-               tool; the onion (winner 165's setting) and two165 in a second run (reported). The two gate paths run
-               every mesh and every seed; the reported paths run the first mesh of each tier, without the A/A pair
+    estimate   the full-run minutes from a short probe on the first mesh of each tier (the cost of one more round, with
+               and without the A/A pair); stops a full run far over 3 hours, loudly
+    timing     held-out views, per mesh, path and seed: whole, live, live_b (A/A), V2, two160 in one run of the tool,
+               with pf158, two160_v1 and v2_opt beside them for the first seed; the onion (winner 165's setting) and
+               two165 in a second run (reported). The two gate paths run every mesh, every seed and every held-out
+               view; the reported paths run the first mesh of each tier, fewer views, without the A/A pair
     profile    one GPU timer query per frame (the tool's frames mode) on the gate paths: p50, p95, p99 (reported)
+    breakdown  where a frame's time goes (the tool's stages mode: per stage, per frame, host and GPU) and what one
+               network run costs against the draw (the tool's cost mode); a separate pass, reported, never gated
     shots      screenshots: every arm on 3 views per tier, at a hit frame and at the frame after a zone change
     score      per tier: the gate's three ratios with bootstrap ranges, the A/A control, and the reported tables
     summary    gate_summary.md; the decision by GATE_SPEC per tier; a quick run never decides
@@ -79,10 +89,17 @@ TUNE_SEP = float(CFG["tuning"]["draw"]["min_separation_deg"])
 ESTIMATE_LIMIT_MIN = float(CFG["estimate_limit_minutes"])
 ESTIMATE_STOP_FACTOR = float(CFG["estimate_stop_factor"])
 STEP1_RECORD = fc.REPO / "playground" / "_output" / IDEA.name / "step1_rule_sim" / "rule_sim.json"
-ARMS_A = ("whole", "live", "live_b", "v2", "two160", "pf158")   # one run of the tool: winner 160's cache setting
-ARMS_GATE = ("whole", "live", "live_b", "v2", "two160")         # the gate paths' second and third seed: the gated arms
-ARMS_REP = ("whole", "v2", "two160", "pf158")                   # the reported paths: no A/A pair
+ARMS_GATE = ("whole", "live", "live_b", "v2", "two160")         # the gate paths, every seed and mesh: the gated arms
+ARMS_EXTRA = ("v2_opt",)                                        # reported, first seed, every mesh, in the same run
+ARMS_EXTRA_FIRST = ("pf158", "two160_v1")                       # reported, first seed, the first mesh of each tier
+ARMS_A = ARMS_GATE + ARMS_EXTRA + ARMS_EXTRA_FIRST              # one run of the tool: winner 160's cache setting
+ARMS_REP = ("whole", "v2", "v2_opt", "two160", "two160_v1")     # the reported paths: no A/A pair, no pf158
 ARMS_B = ("onion", "two165")                                     # a second run: winner 165's cache setting
+ARMS_STAGES = ("whole", "live", "v2", "v2_opt", "two160", "two160_v1", "pf158")  # the breakdown, winner 160's cache setting
+ARMS_STAGES_B = ("onion", "two165")                                               # the breakdown, winner 165's cache setting
+ARC2_KEYS = ("miss_ahead", "wide_steps", "zone_max_deg", "chain", "chain_frames", "same_frame", "retire_miss")
+BOTH_KEYS = ("lead", "split", "share", "margin", "use_accel", "keep_retired", "window", "min_outcomes", "sleep_frames")
+REPORTED_VIEWS = int(CFG["reported_views"])
 
 GATE = (
     "CONFIRMED by the owner 2026-11-24 (option A of the plan): for every size tier (T100k, T250k, T500k), on the 9 tier "
@@ -191,60 +208,79 @@ def cache_args(setting: Dict[str, Any]) -> List[str]:
             "--zone-deg", f"{float(setting['zone_deg']):g}", "--shells-per-octave", f"{float(setting['shells_per_octave']):g}"]
 
 
-def layer2_args(l2: Dict[str, Any]) -> List[str]:
-    """Layer 2's settings as tool arguments (the same names as tool_replay.py)."""
+def zone_max_for(setting: Dict[str, Any], l2: Dict[str, Any]) -> float:
+    """A widened zone's ceiling for a cache setting: the config's, never below the setting's own zone."""
+    return max(float(l2["zone_max_deg"]), float(setting["zone_deg"]))
+
+
+def layer2_args(l2: Dict[str, Any], setting: Optional[Dict[str, Any]] = None) -> List[str]:
+    """Layer 2's settings as tool arguments (the same names as tool_replay.py), and the lean run's kind."""
+    setting = setting or CFG["v2_setting"]
     return ["--lead", str(int(l2["lead"])), "--split", str(int(l2["split"])), "--share", f"{float(l2['share']):g}",
             "--margin", f"{float(l2['margin']):g}", "--accel", "1" if l2["use_accel"] else "0",
             "--keep-retired", "1" if l2["keep_retired"] else "0", "--pf-ahead", str(int(CFG["pf158"]["ahead"])),
             "--sleep-window", str(int(l2["window"])), "--sleep-min", str(int(l2["min_outcomes"])),
-            "--sleep-frames", str(int(l2["sleep_frames"]))]
+            "--sleep-frames", str(int(l2["sleep_frames"])),
+            "--miss-ahead", "1" if l2["miss_ahead"] else "0", "--wide-steps", str(int(l2["wide_steps"])),
+            "--zone-max-deg", f"{zone_max_for(setting, l2):g}", "--chain", str(int(l2["chain"])),
+            "--chain-frames", str(int(l2["chain_frames"])), "--same-frame", "1" if l2["same_frame"] else "0",
+            "--retire-miss", "1" if l2["retire_miss"] else "0", "--lean-impl", str(CFG["lean_impl"])]
 
 
 def rule_config(setting: Dict[str, Any], l2: Dict[str, Any], mode: str) -> R.TwoLayerConfig:
-    """The Python rule's config for a cache setting and layer-2 settings (the tool's arm of the same settings)."""
+    """The Python rule's config for a cache setting and layer-2 settings (the tool's arm of the same settings): mode
+    arc2 is the arm kind `two` (the improved rule), arc is `two_v1`, pf158 and off are the arms of those names."""
+    arc2 = {}
+    if mode == "arc2":
+        arc2 = dict(miss_ahead=bool(l2["miss_ahead"]), wide_steps=int(l2["wide_steps"]), zone_max_deg=zone_max_for(setting, l2),
+                    chain=int(l2["chain"]), chain_frames=int(l2["chain_frames"]), same_frame=bool(l2["same_frame"]),
+                    retire_miss=bool(l2["retire_miss"]))
     return R.TwoLayerConfig(K=int(setting["K"]), zone_deg=float(setting["zone_deg"]),
                             shells_per_octave=float(setting["shells_per_octave"]), store=str(setting.get("store", "ring")),
                             mode=mode, lead=int(l2["lead"]), split=int(l2["split"]), share=float(l2["share"]),
                             margin=float(l2["margin"]), use_accel=bool(l2["use_accel"]), keep_retired=bool(l2["keep_retired"]),
                             ahead_158=int(CFG["pf158"]["ahead"]), window=int(l2["window"]),
-                            min_outcomes=int(l2["min_outcomes"]), sleep_frames=int(l2["sleep_frames"]))
+                            min_outcomes=int(l2["min_outcomes"]), sleep_frames=int(l2["sleep_frames"]), **arc2)
 
 
 def layer2_setting(point: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
-    """The config's layer-2 settings, with a tuning point's lead, split and share put in."""
+    """The config's layer-2 settings, with a tuning point's lead and share put in. A prefetch runs in one frame
+    (split 1): the improved rule has no other form."""
     l2 = {k: v for k, v in CFG["layer2"].items() if not k.startswith("_") and k != "second_candidate"}
     if point:
-        l2.update({"lead": int(point["lead"]), "split": int(point["split"]), "share": float(point["share"])})
-    R.TwoLayerConfig(mode="arc", **{k: l2[k] for k in ("lead", "split", "share", "margin", "use_accel", "keep_retired",
-                                                       "window", "min_outcomes", "sleep_frames")})  # validates
+        l2.update({"lead": int(point["lead"]), "share": float(point["share"])})
+    if int(l2["split"]) != 1:
+        raise ValueError("layer2.split must be 1")
+    rule_config(CFG["v2_setting"], l2, "arc2")  # validates
+    rule_config(CFG["v2_setting"], l2, "arc")
     return l2
 
 
 def tuning_grid(quick: bool) -> List[Dict[str, Any]]:
-    """The tuning points: lead x split x share, a split never above its lead."""
+    """The tuning points: lead x confidence share."""
     if quick:
         return [dict(p) for p in CFG["tuning"]["quick_grid"]]
     g = CFG["tuning"]["grid"]
-    return [{"lead": int(lead), "split": int(split), "share": float(share)}
-            for lead in g["lead"] for split in g["split"] if int(split) <= int(lead) for share in g["share"]]
+    return [{"lead": int(lead), "share": float(share)} for lead in g["lead"] for share in g["share"]]
 
 
 def arm_specs(names: Tuple[str, ...], net: str) -> List[str]:
     """The tool's --arm values for the named arms."""
     kinds = {"whole": "whole", "live": "live", "live_b": "live", "v2": f"v2:{net}", "two160": f"two:{net}",
+             "two160_v1": f"two_v1:{net}", "v2_opt": f"v2_opt:{net}",
              "pf158": f"pf158:{net}", "onion": f"onion:{net}", "two165": f"two:{net}", "two_off": f"two_off:{net}"}
     return [f"{n}={kinds[n]}" for n in names]
 
 
 def _common(mode: str, mesh: str, rig: List[float], unit: float, poses_csv: str, rows_file: str, out: str, *,
-            repeats: int, warmup: int, path_file: Optional[str]) -> List[str]:
+            repeats: int, warmup: int, path_file: Optional[str], audit: bool = True) -> List[str]:
     args = ["--mode", mode, "--mesh", _obj(mesh), "--max-group", "64",
             "--rig", ",".join(f"{v:.9g}" for v in rig), "--unit", f"{unit:.9g}", "--poses", poses_csv,
             "--rows", rows_file, "--out", out, "--width", "1024", "--height", "1024", "--hiz-base", "512",
             "--hiz-levels", "4", "--frames", str(FRAMES),
             "--warmup", str(warmup), "--repeats", str(repeats), "--order-seed", str(int(CFG["tuning"]["draw"]["seed"]) + 20261180),
             "--slots", "64", "--verify-every", "16", "--verify-mod", "8",
-            "--fallback-limit", "64", "--warm-cycles", str(int(CFG["warm_cycles"])), "--audit-stride", "4"]
+            "--fallback-limit", "64", "--warm-cycles", str(int(CFG["warm_cycles"])), "--audit-stride", "4" if audit else "0"]
     if path_file is None:
         args += ["--path-amp", str(CFG["path_amp_deg"])]
     else:
@@ -254,7 +290,7 @@ def _common(mode: str, mesh: str, rig: List[float], unit: float, poses_csv: str,
 
 def _run_tool(exe: str, mode: str, mesh: str, rows: List[int], poses_csv: str, arms: List[str], args: List[str],
               out_dir: Path, tag: str, *, rig: List[float], unit: float, repeats: int, warmup: int,
-              path_file: Optional[str] = None, prime: bool = True) -> Dict[str, Any]:
+              path_file: Optional[str] = None, prime: bool = True, audit: bool = True) -> Dict[str, Any]:
     """One tool process. Returns the output prefix and the seconds it took. `prime`: the first view is run twice (the
     first copy primes the process; the parsers keep the last copy of a view), as idea 165's flow does."""
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -262,7 +298,7 @@ def _run_tool(exe: str, mode: str, mesh: str, rows: List[int], poses_csv: str, a
     rows_file.write_text("".join(f"{v}\n" for v in ([rows[0]] if prime else []) + list(rows)), encoding="utf-8")
     prefix = out_dir / tag
     cmd = [exe] + _common(mode, mesh, rig, unit, poses_csv, str(rows_file), str(prefix), repeats=repeats, warmup=warmup,
-                          path_file=path_file)
+                          path_file=path_file, audit=audit)
     for spec in arms:
         cmd += ["--arm", spec]
     cmd += args
@@ -387,11 +423,13 @@ def write_paths(folder: Path, mesh: str, rig: List[float], poses: List[List[floa
     return out
 
 
-def arms_for(path: str, first_seed: bool) -> Tuple[str, ...]:
-    """Run A's arms: a gate path times every arm with its first seed and the gated arms with the other seeds; a
-    reported path has no A/A pair."""
+def arms_for(path: str, first_seed: bool, tier_first: bool = True) -> Tuple[str, ...]:
+    """Run A's arms. A gate path: the gated arms for every seed and mesh; with the first seed also v2_opt, and on the
+    first mesh of a tier pf158 and two160_v1 (reported arms; trimmed 2026-11-25). A reported path has no A/A pair."""
     if path in GATE_PATHS:
-        return ARMS_A if first_seed else ARMS_GATE
+        if not first_seed:
+            return ARMS_GATE
+        return ARMS_A if tier_first else ARMS_GATE + ARMS_EXTRA
     return ARMS_REP
 
 
@@ -405,17 +443,85 @@ def meshes_for(path: str, order: List[str], tier_of: Dict[str, str]) -> List[str
     return [m for m in order if first[tier_of[m]] == m]
 
 
-def estimate_minutes(sec_per_arm_view_round: float, views: int, rounds: int, meshes: int, tiers: int, paths: List[str],
-                     gate_seeds: int, reported_seeds: int) -> float:
-    """Minutes of the timing stage. A gate path: every mesh, run A with every arm once and with the gated arms for
-    each further seed, run B once. A reported path: the first mesh of each tier, run A (reported arms) per seed, run B once."""
-    total_arm_runs = 0
-    for p in paths:
-        if p in GATE_PATHS:
-            total_arm_runs += meshes * (len(ARMS_A) + (gate_seeds - 1) * len(ARMS_GATE) + len(ARMS_B))
-        else:
-            total_arm_runs += tiers * (reported_seeds * len(ARMS_REP) + len(ARMS_B))
-    return sec_per_arm_view_round * views * rounds * total_arm_runs / 60.0
+def rows_for(path: str, held: List[int], views: int) -> List[int]:
+    """The held-out views a path times: a gate path every one of the run's views; a reported path at most
+    REPORTED_VIEWS of them (the first ones)."""
+    n = views if path in GATE_PATHS else min(views, REPORTED_VIEWS)
+    return list(held[:n])
+
+
+HOST_DECIDE_REPS = 16   # the tool times a pass's decisions this many times before the real ones (its kDecideReps)
+
+
+def round_seconds(rows: Dict[Tuple[int, str], Dict[str, str]], views: List[int], arms: Tuple[str, ...]) -> float:
+    """Seconds one timed round of one view costs for an arm set, from the tool's own measurements of that view: every
+    arm's cold pass (FRAMES frames) and warm pass (FRAMES x warm cycles), GPU time, plus the host decisions (made
+    HOST_DECIDE_REPS + 1 times). Mean over the views. Wall-clock differences of short probe runs are noisier than
+    the round itself; these are the timer queries' numbers."""
+    w = int(CFG["warm_cycles"])
+    per_view = []
+    for v in views:
+        ns = 0.0
+        for arm in arms:
+            rec = rows[(v, arm)]
+            ns += FRAMES * float(rec["cold_ns"]) + FRAMES * w * float(rec["warm_ns"])
+            ns += (HOST_DECIDE_REPS + 1) * FRAMES * (1 + w) * float(rec["host_decide_ns"])
+        per_view.append(ns / 1e9)
+    return float(np.mean(per_view))
+
+
+def probe_model(t_big: float, t_small: float, per_round: float, v_big: int, v_small: int, rounds: int) -> Dict[str, float]:
+    """What one process of an arm set costs, from two probe runs of the tool with the same rounds: t_big seconds for
+    v_big views and t_small for v_small, and the cost of one round of one view (round_seconds). The model is
+        seconds = startup + views x (per_view + rounds x per_round)
+    (per_view: the view's path, its hole audit and its rows)."""
+    per_view = max((t_big - t_small) / float(v_big - v_small) - rounds * per_round, 0.0)
+    startup = max(t_big - v_big * (per_view + rounds * per_round), 0.0)
+    return {"startup": startup, "per_view": per_view, "per_round": per_round}
+
+
+def first_of_tiers(order: List[str], tier_of: Dict[str, str]) -> List[str]:
+    """The first mesh of each tier, in flow order."""
+    first: Dict[str, str] = {}
+    for m in order:
+        first.setdefault(tier_of[m], m)
+    return [m for m in order if first[tier_of[m]] == m]
+
+
+def estimate_minutes(models: Dict[str, Dict[str, Dict[str, float]]], meshes_per_tier: Dict[str, int], views: int, rounds: int,
+                     paths: List[str], gate_seeds: int, reported_seeds: int, reported_views: int, trimmed: bool = True) -> Dict[str, float]:
+    """Minutes of the timing stage, per tier. models[tier]["gate"]: probe_model of the gated arm set (whole, the A/A
+    pair, V2, two160); models[tier]["plain"]: the same for ONE arm without the A/A pair (per_view and per_round per
+    arm, startup per process), both measured on the tier's first mesh.
+    A gate path, per mesh: the gated set for every seed (never trimmed); beside it, with the first seed, v2_opt, and,
+    on the first mesh of the tier only when trimmed, pf158, two160_v1 and run B (the onion, two165). Trimmed: the
+    hole audit (reported only, read from the first seed) is not repeated for the other seeds.
+    A reported path: the tier's first mesh, the reported arms per seed and run B, `reported_views` views.
+    The priming copy of the first view is counted (views + 1)."""
+    out: Dict[str, float] = {}
+    for tier, n in meshes_per_tier.items():
+        g, p = models[tier]["gate"], models[tier]["plain"]
+        v1 = views + 1
+
+        def proc(startup: float, per_view: float, per_round: float, v: int) -> float:
+            return startup + v * (per_view + rounds * per_round)
+
+        seconds = 0.0
+        for path in paths:
+            if path in GATE_PATHS:
+                later_view = 0.0 if trimmed else g["per_view"]
+                seconds += n * (proc(g["startup"], g["per_view"], g["per_round"], v1) +
+                                (gate_seeds - 1) * proc(g["startup"], later_view, g["per_round"], v1))
+                seconds += n * len(ARMS_EXTRA) * v1 * (p["per_view"] + rounds * p["per_round"])
+                few = 1 if trimmed else n
+                seconds += few * len(ARMS_EXTRA_FIRST) * v1 * (p["per_view"] + rounds * p["per_round"])
+                seconds += few * proc(p["startup"], len(ARMS_B) * p["per_view"], len(ARMS_B) * p["per_round"], v1)
+            else:
+                vr = min(views, reported_views) + 1
+                seconds += reported_seeds * proc(p["startup"], len(ARMS_REP) * p["per_view"], len(ARMS_REP) * p["per_round"], vr)
+                seconds += proc(p["startup"], len(ARMS_B) * p["per_view"], len(ARMS_B) * p["per_round"], vr)
+        out[tier] = seconds / 60.0
+    return out
 
 
 # ---- stages ----------------------------------------------------------------------------------------------
@@ -464,9 +570,9 @@ def tool_stage() -> Stage:
 
         # winner 160: its own binary's V2 against this tool's V2 and this tool's two-layer code with layer 2 off
         ref = _run_time(str(REF_160), m, one, _poses_csv(m), arm_specs(("v2",), net), [], probe / "ref160", "ref160", **kw)
-        mine = _run_time(str(TOOL), m, one, _poses_csv(m), arm_specs(("v2", "two_off"), net), cache_args(v2),
+        mine = _run_time(str(TOOL), m, one, _poses_csv(m), arm_specs(("v2", "two_off", "v2_opt"), net), cache_args(v2),
                          probe / "mine160", "mine160", **kw)
-        for arm in ("v2", "two_off"):
+        for arm in ("v2", "two_off", "v2_opt"):
             pairs[f"160_{arm}"] = {"mine": counts(mine, arm), "winner": counts(ref, "v2")}
             if counts(mine, arm) != counts(ref, "v2"):
                 raise fc.StepFailed(f"same-as-winner-160 check failed for {arm}: {pairs[f'160_{arm}']}")
@@ -482,11 +588,11 @@ def tool_stage() -> Stage:
         # the plan's step-3 stop: the tool's two-layer counts against the rule on 3 held views
         l2 = layer2_setting()
         three = info["held"][:3]
-        res = _run_time(str(TOOL), m, three, _poses_csv(m), arm_specs(("two160", "pf158"), net), cache_args(v2) + layer2_args(l2),
-                        ctx.stage_dir / "rule_vs_tool", "rule", **kw)
+        res = _run_time(str(TOOL), m, three, _poses_csv(m), arm_specs(("two160", "two160_v1", "pf158"), net),
+                        cache_args(v2) + layer2_args(l2), ctx.stage_dir / "rule_vs_tool", "rule", **kw)
         rig, unit, views = PA.read_eyes(res["prefix"] + "_eyes.csv")
         rule_check: Dict[str, Any] = {}
-        for arm, mode in (("two160", "arc"), ("pf158", "pf158")):
+        for arm, mode in (("two160", "arc2"), ("two160_v1", "arc"), ("pf158", "pf158")):
             tool_rows = TR.read_tool_counts(res["prefix"] + "_two.csv", arm)
             cfg = rule_config(v2, l2, mode)
             same, diffs = TR.compare(tool_rows, TR.replay(rig, unit, views, cfg, int(CFG["warm_cycles"]), "float32"))
@@ -584,7 +690,7 @@ def tune_stage() -> Stage:
                 for path in CFG["tuning"]["paths"]:
                     res = _run_time(str(TOOL), m, rows, split["tuning_poses"], arm_specs(("two160",), _net(m, SEEDS[0])),
                                     cache_args(v2) + layer2_args(l2),
-                                    ctx.stage_dir / "tune" / f"L{l2['lead']}_C{l2['split']}_S{l2['share']:g}" / path, m,
+                                    ctx.stage_dir / "tune" / f"L{l2['lead']}_S{l2['share']:g}" / path, m,
                                     rig=info["rig"], unit=info["unit"], repeats=int(ctx.p["repeats"]), warmup=int(ctx.p["warmup"]),
                                     path_file=None if path == OWN else ctx.out["tune_path_files"][m][path])
                     total_seconds += res["seconds"]
@@ -598,33 +704,81 @@ def tune_stage() -> Stage:
                                                      "paths": list(CFG["tuning"]["paths"])})
         return {"chosen": chosen, "frozen_sha256": digest, "frozen_file": str(frozen), "tune_scores": scores,
                 "sec_per_arm_view_round": total_seconds / max(total_view_rounds, 1), "tune_seconds": total_seconds}
-    return Stage("tune", guarded(fn), "layer 2's lead, split and share, chosen on the tuning views, frozen before timing")
+    return Stage("tune", guarded(fn), "layer 2's lead and share, chosen on the tuning views, frozen before timing")
 
 
 def estimate_stage() -> Stage:
     def fn(ctx: Context):
         quick = ctx.mode == "quick"
-        per = float(ctx.out["sec_per_arm_view_round"])
+        pr = CFG["estimate_probe"]
+        l2 = ctx.out["chosen"]
+        tiers: Dict[str, List[str]] = {}
+        for m in CFG["meshes"]:
+            tiers.setdefault(_mesh(m)["tier"], []).append(m)
+        plain_arms = ("whole", "v2", "two160")
+        rounds_probe, big = int(pr["rounds"]), int(pr["views"])
+        models: Dict[str, Dict[str, Any]] = {}
+        probe_seconds = 0.0
+        for tier, tier_meshes in sorted(tiers.items()):
+            m = tier_meshes[0]
+            info = _mesh(m)
+            net = _net(m, SEEDS[0])
+
+            def run(arms: Tuple[str, ...], views: int, tag: str) -> Dict[str, Any]:
+                return _run_time(str(TOOL), m, info["held"][:views], _poses_csv(m), arm_specs(arms, net),
+                                 cache_args(CFG["v2_setting"]) + layer2_args(l2), ctx.stage_dir / "probe" / m, tag,
+                                 rig=info["rig"], unit=info["unit"], repeats=rounds_probe, warmup=0)
+
+            entry: Dict[str, Any] = {"mesh": m}
+            for name, arms in (("gate", ARMS_GATE), ("plain", plain_arms)):
+                run(arms, 1, f"{name}_warm")        # a first process of this arm set pays one-off costs (driver, files): not timed
+                r_big, r_small = run(arms, big, f"{name}_big"), run(arms, 1, f"{name}_small")
+                probe_seconds += float(r_big["seconds"]) + float(r_small["seconds"])
+                per_round = round_seconds(r_big["rows"], info["held"][:big], arms)
+                model = probe_model(float(r_big["seconds"]), float(r_small["seconds"]), per_round, big + 1, 2, rounds_probe)
+                if name == "plain":                                           # per arm
+                    model = {"startup": model["startup"], "per_view": model["per_view"] / len(arms), "per_round": model["per_round"] / len(arms)}
+                entry[name] = model
+            models[tier] = entry
         rounds = int(CFG["repeats"]["full"]) + int(CFG["warmup"]["full"])
         all_paths = path_names([OWN] + [s["name"] for s in CFG["settings_163"]] + ["mom", "nomom"])
-        tiers = len({m.rsplit("_", 1)[0] for m in CFG["meshes"]})
-        m3 = estimate_minutes(per, int(CFG["full_views"]) + 1, rounds, len(CFG["meshes"]), tiers, all_paths, len(SEEDS), len(SEEDS))
-        m1 = estimate_minutes(per, int(CFG["full_views"]) + 1, rounds, len(CFG["meshes"]), tiers, all_paths, len(SEEDS), 1)
-        reported_seeds = SEEDS if m3 <= ESTIMATE_LIMIT_MIN else [SEEDS[0]]
-        est = {"mode": ctx.mode, "sec_per_arm_view_round": per, "full_minutes_three_seeds_everywhere": m3,
-               "full_minutes_three_seeds_on_gate_paths_only": m1, "limit_minutes": ESTIMATE_LIMIT_MIN,
-               "reported_seeds": reported_seeds,
-               "note": "timing stage only; the tuning, profile and screenshot stages add a few minutes"}
+        per_tier = {t: len(v) for t, v in tiers.items()}
+        views = int(CFG["full_views"])
+        m1 = estimate_minutes(models, per_tier, views, rounds, all_paths, len(SEEDS), 1, REPORTED_VIEWS)
+        untrimmed = estimate_minutes(models, per_tier, views, rounds, all_paths, len(SEEDS), 1, views, trimmed=False)
+        gate_only = estimate_minutes(models, per_tier, views, rounds, list(GATE_PATHS), len(SEEDS), 1, REPORTED_VIEWS)
+        # what cannot be trimmed: the gated arm set on the two gate paths, every mesh, seed and view
+        core = sum(per_tier[t] * len(GATE_PATHS) * len(SEEDS) *
+                   (models[t]["gate"]["startup"] + (views + 1) * rounds * models[t]["gate"]["per_round"]) for t in tiers) / 60.0
+        # the tuning stage: every point, one mesh per tier, the tuning paths, the tuning views, one arm
+        tune_min = sum(len(tuning_grid(False)) * len(CFG["tuning"]["paths"]) *
+                       (models[t]["plain"]["startup"] + (TUNE_N + 1) * (models[t]["plain"]["per_view"] + rounds * models[t]["plain"]["per_round"]))
+                       for t in tiers) / 60.0
+        total = sum(m1.values()) + tune_min
+        reported_seeds = [SEEDS[0]]
+        stop_line = ESTIMATE_LIMIT_MIN * ESTIMATE_STOP_FACTOR
+        est = {"mode": ctx.mode, "probe_models": models, "probe_seconds": probe_seconds,
+               "timing_minutes_per_tier": m1, "timing_minutes": sum(m1.values()),
+               "timing_minutes_gate_paths_only": sum(gate_only.values()),
+               "timing_minutes_gated_arms_alone": core,
+               "timing_minutes_before_the_trim": sum(untrimmed.values()),
+               "tuning_minutes": tune_min, "full_minutes": total,
+               "limit_minutes": ESTIMATE_LIMIT_MIN, "stop_above_minutes": stop_line,
+               "reported_seeds": reported_seeds, "reported_views": REPORTED_VIEWS,
+               "note": "timing and tuning; the profile, breakdown and screenshot stages add a few minutes; a cooldown, when the "
+                       "GPU is hot, is not counted. timing_minutes_gated_arms_alone is the gate's own work (whole, the A/A pair, "
+                       "V2, two160 on the two gate paths, 9 meshes, 3 seeds, 108 views): no trim of reported work can go below it"}
+        (ctx.stage_dir / "estimate.json").write_text(json.dumps(est, indent=1, sort_keys=True), encoding="utf-8")
+        print(f"  ESTIMATE FOR THE FULL RUN: about {total:.0f} minutes (timing {sum(m1.values()):.0f}, tuning {tune_min:.0f}); before the "
+              f"trim of reported work {sum(untrimmed.values()) + tune_min:.0f}; the gated arms alone {core:.0f}; stop line {stop_line:.0f}")
         if not quick:
             if not glob.glob(str(fc.output_root(IDEA, "quick") / "*_estimate" / "estimate.json")):
                 raise Incomplete("the full run's estimate needs a completed quick run: none found; run the quick run first")
-            if m1 > ESTIMATE_LIMIT_MIN * ESTIMATE_STOP_FACTOR:
-                raise Incomplete(f"FULL RUN ESTIMATED {m1:.0f} MIN, over the {ESTIMATE_LIMIT_MIN:.0f} MIN limit: wait for the owner")
-        print(f"  ESTIMATE FOR THE FULL RUN: about {m1:.0f} minutes with three seeds on the gate paths and seed {SEEDS[0]} on the "
-              f"rest; {m3:.0f} minutes with three seeds everywhere")
-        (ctx.stage_dir / "estimate.json").write_text(json.dumps(est, indent=1, sort_keys=True), encoding="utf-8")
-        return {"estimate": est, "reported_seeds": [SEEDS[0]] if quick else reported_seeds}
-    return Stage("estimate", guarded(fn), "full-run minutes scaled from the tuning rounds; far over 3 hours stops loudly")
+            if total > stop_line:
+                raise Incomplete(f"FULL RUN ESTIMATED {total:.0f} MIN, over the {stop_line:.0f} MIN stop line (the gated arms alone "
+                                 f"need {core:.0f}): wait for the owner")
+        return {"estimate": est, "reported_seeds": reported_seeds}
+    return Stage("estimate", guarded(fn), "full-run minutes from a probe on the first mesh of each tier; far over 3 hours stops loudly")
 
 
 def timing_stage() -> Stage:
@@ -635,27 +789,30 @@ def timing_stage() -> Stage:
         v2, onion = CFG["v2_setting"], CFG["onion_setting"]
         seeds = [int(s) for s in ctx.p["seeds"]]
         tier_of = {m: ctx.out["meshes"][m]["tier"] for m in ctx.out["order"]}
+        firsts = first_of_tiers(ctx.out["order"], tier_of)
         out: Dict[str, Any] = {}
         for m in ctx.out["order"]:
             info = ctx.out["meshes"][m]
-            rows = info["held"][:int(ctx.p["views"])]
             kw = dict(rig=info["rig"], unit=info["unit"], repeats=int(ctx.p["repeats"]), warmup=int(ctx.p["warmup"]))
             for path in ctx.out["paths"]:
                 if m not in meshes_for(path, ctx.out["order"], tier_of):
                     continue
+                rows = rows_for(path, info["held"], int(ctx.p["views"]))
                 pf = None if path == OWN else ctx.out["path_files"][m][path]
                 for seed in seeds_for(path, seeds, ctx.out["reported_seeds"]):
                     d = ctx.stage_dir / m / path / f"s{seed}"
-                    a = _run_time(str(TOOL), m, rows, _poses_csv(m), arm_specs(arms_for(path, seed == seeds[0]), _net(m, seed)),
-                                  cache_args(v2) + layer2_args(l2), d, "a", path_file=pf, **kw)
+                    # the hole audit is reported only and read from the first seed: the other seeds do not repeat it
+                    a = _run_time(str(TOOL), m, rows, _poses_csv(m),
+                                  arm_specs(arms_for(path, seed == seeds[0], m in firsts), _net(m, seed)),
+                                  cache_args(v2) + layer2_args(l2, v2), d, "a", path_file=pf, audit=seed == seeds[0], **kw)
                     entry = {"rows": rows, "a": a["prefix"]}
-                    if seed == seeds[0]:
+                    if seed == seeds[0] and m in firsts:
                         b = _run_time(str(TOOL), m, rows, _poses_csv(m), arm_specs(ARMS_B, _net(m, seed)),
-                                      cache_args(onion) + layer2_args(l2), d, "b", path_file=pf, **kw)
+                                      cache_args(onion) + layer2_args(l2, onion), d, "b", path_file=pf, **kw)
                         entry["b"] = b["prefix"]
                     out[f"{m}|{path}|{seed}"] = entry
         return {"timing": out}
-    return Stage("timing", guarded(fn), "held-out views: whole, live (A/A), V2, two160, pf158; the onion and two165 beside them")
+    return Stage("timing", guarded(fn), "held-out views: whole, live (A/A), V2, two160; pf158, two160_v1, v2_opt, the onion and two165 beside them")
 
 
 def profile_stage() -> Stage:
@@ -668,13 +825,93 @@ def profile_stage() -> Stage:
             info = ctx.out["meshes"][m]
             rows = info["held"][:min(n_views, int(ctx.p["views"]))]
             for path in [p for p in pr["paths"] if p in ctx.out["paths"]]:
-                res = _run_tool(str(TOOL), "frames", m, rows, _poses_csv(m), arm_specs(("whole", "v2", "two160"), _net(m, SEEDS[0])),
+                res = _run_tool(str(TOOL), "frames", m, rows, _poses_csv(m), arm_specs(("whole", "v2", "two160", "two160_v1"), _net(m, SEEDS[0])),
                                 cache_args(CFG["v2_setting"]) + layer2_args(l2), ctx.stage_dir / m / path, "frames",
                                 rig=info["rig"], unit=info["unit"], repeats=int(pr["repeats"]), warmup=int(pr["warmup"]),
                                 path_file=None if path == OWN else ctx.out["path_files"][m][path])
                 out[f"{m}|{path}"] = {"rows": rows, "csv": res["prefix"] + "_frames.csv"}
         return {"profile": out}
     return Stage("profile", guarded(fn), "one GPU timer query per frame on the gate paths: p50, p95, p99 (reported only)")
+
+
+STAGE_NAMES = ("h_zone", "h_promote", "h_predict", "h_rest", "s_l1", "s_l2", "s_draw", "s_other", "g_l1_setup", "g_l1_pass",
+               "g_l1_barrier", "g_l2", "g_draw", "g_other", "h_decide", "s_submit", "g_frame")
+STAGE_LABELS = {
+    "h_zone": "host: zone tests", "h_promote": "host: list promotion and store", "h_predict": "host: prediction, cover test, anchors",
+    "h_rest": "host: the rest of the decision", "s_l1": "host: submit of layer 1's run", "s_l2": "host: submit of layer 2's runs",
+    "s_draw": "host: submit of the draw", "s_other": "host: submit of anything else",
+    "g_l1_setup": "GPU: layer-1 run, set-up (counter reset, bindings, uniforms)", "g_l1_pass": "GPU: layer-1 run, the network pass",
+    "g_l1_barrier": "GPU: layer-1 run, the barrier", "g_l2": "GPU: layer-2 prefetch runs", "g_draw": "GPU: the draw",
+    "g_other": "GPU: anything else (the live arm's pyramid)", "h_decide": "host: whole decision", "s_submit": "host: whole submit",
+    "g_frame": "GPU: whole frame (sum of the stages)"}
+
+
+def read_stages(path: Path) -> Dict[Tuple[int, str], Dict[str, float]]:
+    """The tool's PREFIX_stages.csv as {(view, arm): {column: number}}; the last copy of a view wins."""
+    return {key: {k: float(v) for k, v in rec.items() if k not in ("view", "arm")} for key, rec in parse_table(path).items()}
+
+
+def stage_table(recs: List[Dict[str, float]], frames: int) -> Dict[str, Any]:
+    """One arm's breakdown over its views (median over views): per stage the mean per frame, p50, p95, p99, the share of
+    frames that have the stage and the mean over those frames, in microseconds; and the counts per frame."""
+    med = lambda k: float(np.median([r[k] for r in recs]))  # noqa: E731
+    out: Dict[str, Any] = {"stages": {}, "views": len(recs)}
+    for name in STAGE_NAMES:
+        out["stages"][name] = {"mean_us": med(f"{name}_mean") / 1e3, "p50_us": med(f"{name}_p50") / 1e3, "p95_us": med(f"{name}_p95") / 1e3,
+                               "p99_us": med(f"{name}_p99") / 1e3, "frames_share": med(f"{name}_n") / frames,
+                               "when_us": med(f"{name}_when") / 1e3}
+    n = float(np.mean([r["frames"] for r in recs]))
+    mean = lambda k: float(np.mean([r[k] for r in recs]))  # noqa: E731
+    used = mean("spare_hits") - mean("retired_hits")
+    out["per_frame"] = {"misses": mean("misses") / n, "prefetches_issued": mean("prefetches") / n, "prefetches_used": used / n,
+                        "prefetches_wasted": mean("wasted") / n, "retired_list_hits": mean("retired_hits") / n}
+    return out
+
+
+def read_cost(path: Path) -> Dict[str, float]:
+    """The tool's PREFIX_cost.csv as {impl|runs: microseconds of GPU time per frame, median over views}."""
+    body = [ln for ln in Path(path).read_text(encoding="utf-8").splitlines() if ln.strip() and not ln.startswith("#")]
+    by: Dict[str, List[float]] = {}
+    seen: Dict[Tuple[str, str], float] = {}
+    for rec in csv.DictReader(body):
+        seen[(rec["view"], f"{rec['impl']}|{rec['runs']}")] = float(rec["gpu_ns"]) / 1e3   # the last copy of a view wins
+    for (_, key), v in seen.items():
+        by.setdefault(key, []).append(v)
+    return {k: float(np.median(v)) for k, v in by.items()}
+
+
+def breakdown_stage() -> Stage:
+    def fn(ctx: Context):
+        bd = CFG["breakdown"]
+        quick = ctx.mode == "quick"
+        n_views = int(bd["quick_views"] if quick else bd["views"])
+        l2 = ctx.out["chosen"]
+        first_of_tier: Dict[str, str] = {}
+        for m in ctx.out["order"]:
+            first_of_tier.setdefault(ctx.out["meshes"][m]["tier"], m)
+        out: Dict[str, Any] = {}
+        for tier, m in sorted(first_of_tier.items()):
+            info = ctx.out["meshes"][m]
+            rows = info["held"][:min(n_views, int(ctx.p["views"]))]
+            net = _net(m, SEEDS[0])
+            entry: Dict[str, Any] = {"mesh": m, "rows": rows, "stages": {}}
+            for path in [p for p in bd["paths"] if p in ctx.out["paths"]]:
+                files = []
+                for tag, arms, setting in (("stages_a", ARMS_STAGES, CFG["v2_setting"]), ("stages_b", ARMS_STAGES_B, CFG["onion_setting"])):
+                    res = _run_tool(str(TOOL), "stages", m, rows, _poses_csv(m), arm_specs(arms, net),
+                                    cache_args(setting) + layer2_args(l2, setting), ctx.stage_dir / m / path, tag,
+                                    rig=info["rig"], unit=info["unit"], repeats=int(bd["repeats"]), warmup=int(bd["warmup"]),
+                                    path_file=None if path == OWN else ctx.out["path_files"][m][path])
+                    files.append(res["prefix"] + "_stages.csv")
+                entry["stages"][path] = files
+            crow = info["held"][:min(int(bd["cost_views"]), int(ctx.p["views"]))]
+            res = _run_tool(str(TOOL), "cost", m, crow, _poses_csv(m), [f"net=v1:{net}"], cache_args(CFG["v2_setting"]),
+                            ctx.stage_dir / m / "cost", "cost", rig=info["rig"], unit=info["unit"],
+                            repeats=int(bd["cost_repeats"]), warmup=int(bd["cost_warmup"]))
+            entry["cost"] = res["prefix"] + "_cost.csv"
+            out[tier] = entry
+        return {"breakdown": out}
+    return Stage("breakdown", guarded(fn), "per-stage cost per frame and the cost of one network run (separate pass, reported only)")
 
 
 def shots_stage() -> Stage:
@@ -693,7 +930,7 @@ def shots_stage() -> Stage:
                 pf = None if path == OWN else ctx.out["path_files"][m][path]
                 for tag, arms, setting in (("a", ARMS_A, CFG["v2_setting"]), ("b", ARMS_B, CFG["onion_setting"])):
                     res = _run_tool(str(TOOL), "shots", m, rows, _poses_csv(m), arm_specs(arms, net),
-                                    cache_args(setting) + layer2_args(l2), ctx.stage_dir / m / path, tag,
+                                    cache_args(setting) + layer2_args(l2, setting), ctx.stage_dir / m / path, tag,
                                     rig=info["rig"], unit=info["unit"], repeats=1, warmup=0, path_file=pf, prime=False)
                     body = Path(res["prefix"] + "_shots.csv").read_text(encoding="utf-8").splitlines()
                     for rec in csv.DictReader(body):
@@ -737,6 +974,7 @@ def score_stage() -> Stage:
             return {a: np.asarray(v, np.float64) for a, v in data.items()}
 
         tier_of = {m: ctx.out["meshes"][m]["tier"] for m in ctx.out["order"]}
+        firsts = first_of_tiers(ctx.out["order"], tier_of)
         units: Dict[str, Any] = {}
         for tier, tier_meshes in sorted(tiers.items()):
             res: Dict[str, Any] = {"meshes": tier_meshes, "paths": {}}
@@ -747,8 +985,11 @@ def score_stage() -> Stage:
                 meshes = [m for m in tier_meshes if m in meshes_for(path, ctx.out["order"], tier_of)]
                 use = seeds_for(path, seeds, ctx.out["reported_seeds"])
                 a = arrays(meshes, path, use, ARMS_GATE if gated else ARMS_REP, "a")
-                b = arrays(meshes, path, [seeds[0]], ARMS_B, "b")
-                a0 = arrays(meshes, path, [seeds[0]], arms_for(path, True), "a")
+                # reported arms: v2_opt on every mesh of the path; pf158, two160_v1 and run B on the tier's first mesh
+                first = [m for m in meshes if m in firsts]
+                a0 = arrays(meshes, path, [seeds[0]], ("v2", "two160", "v2_opt"), "a")
+                a1 = arrays(first, path, [seeds[0]], ("v2", "two160", "two160_v1") + (("pf158",) if gated else ()), "a")
+                b = arrays(first, path, [seeds[0]], ARMS_B, "b")
                 vs_v2 = G.gate_tier(a["two160"], a["v2"])
                 vs_whole = G.gate_tier(a["two160"], a["whole"])
                 aa = G.aa_check(a["live"], a["live_b"]) if gated else None
@@ -758,32 +999,43 @@ def score_stage() -> Stage:
                 if path == FAST:
                     checks["fast_vs_v2"] = vs_v2
                     aa_all = aa_all and aa["ok"]
-                runs: Dict[str, float] = {}
-                holes: Dict[str, float] = {}
+                runs_all: Dict[str, List[float]] = {}
+                holes_all: Dict[str, List[float]] = {}
                 wasted_all: Dict[str, List[float]] = {}
                 for m in meshes:
                     t = timing[f"{m}|{path}|{seeds[0]}"]
-                    for run, arms in (("a", arms_for(path, True)), ("b", ARMS_B)):
+                    for run, arms in (("a", arms_for(path, True, m in firsts)), ("b", ARMS_B if m in firsts else ())):
+                        if not arms:
+                            continue
                         rows = parse_time(Path(t[run] + "_time.csv"))["rows"]
                         two = parse_table(Path(t[run] + "_two.csv"))
                         for arm in arms:
-                            runs[arm] = runs.get(arm, 0.0) + float(np.mean([_runs_per_frame(rows[(v, arm)]) for v in t["rows"]])) / len(meshes)
+                            runs_all.setdefault(arm, []).append(float(np.mean([_runs_per_frame(rows[(v, arm)]) for v in t["rows"]])))
                             if arm not in ("whole",):
-                                holes[arm] = holes.get(arm, 0.0) + float(np.mean([_holes(rows[(v, arm)]) for v in t["rows"]])) / len(meshes)
-                            if arm in ("two160", "pf158", "two165"):
+                                holes_all.setdefault(arm, []).append(float(np.mean([_holes(rows[(v, arm)]) for v in t["rows"]])))
+                            if arm in ("two160", "two160_v1", "pf158", "two165"):
                                 w = wasted_pct(two, t["rows"], arm)
                                 wasted_all.setdefault(arm, [])
                                 if w is not None:
                                     wasted_all[arm].append(w)
+                # each arm's mean over the meshes that time it (the first seed)
+                runs = {arm: float(np.mean(v)) for arm, v in runs_all.items()}
+                holes = {arm: float(np.mean(v)) for arm, v in holes_all.items()}
                 wasted: Dict[str, Optional[float]] = {arm: (max(v) if v else None) for arm, v in wasted_all.items()}
                 res["paths"][path] = {
                     "seeds": use, "meshes": meshes,
                     "two160_vs_v2": {"median": vs_v2["median"], "ci_upper": vs_v2["ci"]["hi"], "per_mesh": vs_v2["per_mesh"]},
                     "two160_vs_whole": {"median": vs_whole["median"], "ci_upper": vs_whole["ci"]["hi"]},
                     "v2_vs_whole": G.tier_ratio(a["v2"], a["whole"])["median"],
-                    "pf158_vs_v2": G.tier_ratio(a0["pf158"], a0["v2"])["median"],
+                    "pf158_vs_v2": G.tier_ratio(a1["pf158"], a1["v2"])["median"] if "pf158" in a1 else None,
+                    # reported, first seed: the improved rule against the best single-layer version, the first rule,
+                    # and what the lean run alone buys V2
+                    "two160_vs_v2opt": G.tier_ratio(a0["two160"], a0["v2_opt"])["median"],
+                    "two160_vs_v1": G.tier_ratio(a1["two160"], a1["two160_v1"])["median"],
+                    "v1_vs_v2": G.tier_ratio(a1["two160_v1"], a1["v2"])["median"],
+                    "v2opt_vs_v2": G.tier_ratio(a0["v2_opt"], a0["v2"])["median"],
                     "two165_vs_onion": G.tier_ratio(b["two165"], b["onion"])["median"],
-                    "onion_vs_v2": float(np.median(G.pooled_ratio(b["onion"][0], a0["v2"][0]))),
+                    "onion_vs_v2": float(np.median(G.pooled_ratio(b["onion"][0], a1["v2"][0]))),
                     "aa": aa, "runs_per_frame": runs, "holes_share": holes, "wasted_pct_worst_mesh": wasted,
                 }
             spikes: Dict[str, Any] = {}
@@ -793,12 +1045,24 @@ def score_stage() -> Stage:
                     pr = ctx.out["profile"][f"{m}|{path}"]
                     table = parse_table(Path(pr["csv"]))
                     for v in pr["rows"]:
-                        for arm in ("whole", "v2", "two160"):
+                        for arm in ("whole", "v2", "two160", "two160_v1"):
+                            if (v, arm) not in table:
+                                continue
                             rec = table[(v, arm)]
                             for k in ("p50_ns", "p95_ns", "p99_ns", "max_ns", "mean_ns"):
                                 per_arm.setdefault(arm, {}).setdefault(k, []).append(float(rec[k]))
                 spikes[path] = {arm: {k: float(np.median(v)) for k, v in d.items()} for arm, d in per_arm.items()}
             res["spikes_ns_median_over_views"] = spikes
+            bd = ctx.out.get("breakdown", {}).get(tier)
+            if bd:
+                tables: Dict[str, Any] = {}
+                for path, files in bd["stages"].items():
+                    recs: Dict[Tuple[int, str], Dict[str, float]] = {}
+                    for file in files:
+                        recs.update(read_stages(Path(file)))
+                    tables[path] = {arm: stage_table([recs[(v, arm)] for v in bd["rows"]], 2 * FRAMES)
+                                    for arm in ARMS_STAGES + ARMS_STAGES_B if (bd["rows"][0], arm) in recs}
+                res["breakdown"] = {"mesh": bd["mesh"], "views": len(bd["rows"]), "stages": tables, "cost_us": read_cost(Path(bd["cost"]))}
             res["checks"] = {k: {"median": v["median"], "ci_upper": v["ci"]["hi"], "passed": v["passed"]} for k, v in checks.items()}
             res["aa_ok"] = bool(aa_all)
             res["row"] = G.gate_row(tier, checks) if all(k in checks for k in G.GATE_CHECKS) else None
@@ -808,11 +1072,61 @@ def score_stage() -> Stage:
     return Stage("score", guarded(fn), "per tier: the gate's three ratios, bootstrap ranges, the A/A control, the reported tables")
 
 
+def breakdown_lines(units: Dict[str, Any]) -> List[str]:
+    """The cost breakdown as report lines: what one network run costs against the draw, then the per-stage table of
+    every arm. Microseconds. From the separate breakdown pass, never the gated timing."""
+    if not any(u.get("breakdown") for u in units.values()):
+        return []
+    L = ["", "## Where the time goes (separate pass with per-stage timers; reported only, never the gated time)", "",
+         "### What one network run costs against one frame's draw (GPU microseconds per frame, pooled passes)", "",
+         "| tier | mesh | whole-mesh draw | list draw (a hit frame) | + 1 run, copied pass | + 1 run, lean compute pass | + 1 run, vertex-stage pass | "
+         "+ 2 runs in one vertex-stage pass | + 4 runs in one vertex-stage pass | + 4 runs in one compute pass | one copied run / hit-frame draw |",
+         "|---|" + "---|" * 10]
+    for tier, u in sorted(units.items()):
+        b = u.get("breakdown")
+        if not b:
+            continue
+        c = b["cost_us"]
+        draw = c["draw|0"]
+        over = lambda k: f"{c[k] - draw:.1f}"  # noqa: E731
+        L.append(f"| {tier} | {b['mesh']} | {c['whole|0']:.1f} | {draw:.1f} | {over('copied|1')} | {over('lean|1')} | {over('vertex|1')} | "
+                 f"{over('vertex_one|2')} | {over('vertex_one|4')} | {over('lean_one|4')} | {(c['copied|1'] - draw) / draw:.1f} x |")
+    L += ["", "The '+' columns are the time added to the list draw. A pass has a fixed cost; a further run in the same pass "
+          "costs little. Leaving out the barrier or the counter reset changes the cost of a run by a few percent only "
+          "(the cost file's x_ rows)."]
+    for tier, u in sorted(units.items()):
+        b = u.get("breakdown")
+        if not b:
+            continue
+        for path, arms in b["stages"].items():
+            L += ["", f"### {tier} ({b['mesh']}, {b['views']} views), path {path}: per frame, microseconds", "",
+                  "Each cell: mean over all frames / p50 / p95 / p99; in brackets, the share of frames that have the stage and its "
+                  "mean over those frames.", "", "| stage | " + " | ".join(arms) + " |", "|---|" + "---|" * len(arms)]
+            for name in STAGE_NAMES:
+                cells = []
+                for arm in arms:
+                    st = arms[arm]["stages"][name]
+                    cell = f"{st['mean_us']:.2f} / {st['p50_us']:.2f} / {st['p95_us']:.2f} / {st['p99_us']:.2f}"
+                    if name not in ("h_zone", "h_promote", "h_predict", "h_rest", "h_decide", "s_submit", "g_frame"):
+                        cell += f" ({100.0 * st['frames_share']:.0f} %: {st['when_us']:.2f})"
+                    cells.append(cell)
+                L.append(f"| {STAGE_LABELS[name]} | " + " | ".join(cells) + " |")
+            for key, label in (("misses", "count per frame: misses (layer-1 runs)"), ("prefetches_issued", "count per frame: prefetches issued"),
+                               ("prefetches_used", "count per frame: prefetches used"), ("prefetches_wasted", "count per frame: prefetches wasted"),
+                               ("retired_list_hits", "count per frame: zone changes served by a kept list")):
+                L.append(f"| {label} | " + " | ".join(f"{arms[arm]['per_frame'][key]:.4f}" for arm in arms) + " |")
+    L += ["", "The per-stage timers add work to every frame, and a lean frame's layer 1 and layer 2 are submitted as two passes "
+          "there so each can be timed (the timed arms submit them as one), so these numbers place the cost; they are not the gated time."]
+    return L
+
+
 def summary_lines(mode: str, units: Dict[str, Any], chosen: Dict[str, Any], step1: Dict[str, Any], shots: Dict[str, Any]) -> List[str]:
     """gate_summary.md as lines. Ratios are arm / baseline: below 1 is faster."""
     L = [f"# gate summary (idea 180, two-layer inference on the onion cache)", "", f"mode: {mode}", "",
-         f"Layer 2 setting (frozen before timing): lead {chosen['lead']}, split {chosen['split']}, share {chosen['share']}, "
-         f"margin {chosen['margin']}.",
+         f"Layer 2 setting (frozen before timing): lead {chosen['lead']}, share {chosen['share']}, margin {chosen['margin']}; "
+         f"improved rule: ahead-centred miss {'on' if chosen['miss_ahead'] else 'off'}, zone widened to hold {chosen['wide_steps']} "
+         f"step(s) up to {chosen['zone_max_deg']} degrees, {chosen['chain']} spare list(s), layer 2 in a layer-1 frame "
+         f"{'on' if chosen['same_frame'] else 'off'}; lean run: {CFG['lean_impl']} pass.",
          f"Step 1 (rule simulation): two160 cut network runs by {step1['cut_own_pct']:.1f} % on winner 160's own path and by "
          f"{step1['cut_fast_pct']:.1f} % on the 0.5 degrees per frame path.", "",
          "## Gate (option A): two160 against V2 and the whole mesh", "",
@@ -823,15 +1137,22 @@ def summary_lines(mode: str, units: Dict[str, Any], chosen: Dict[str, Any], step
         cell = lambda k: (f"{c[k]['median']:.4f} ({G.pct(c[k]['median'])}) | {c[k]['ci_upper']:.4f}" if k in c else "n/a | n/a")  # noqa: E731
         L.append(f"| {tier} | {cell('own_vs_v2')} | {cell('own_vs_whole')} | {cell('fast_vs_v2')} | {'yes' if u['aa_ok'] else 'NO'} | {u['decision']} |")
     L += ["", "## Every path (reported; the gate reads the two gate paths only)", "",
-          "| tier | path | meshes | seeds | two160 vs V2 | two160 vs whole | V2 vs whole | pf158 vs V2 | two165 vs onion | runs/frame V2 | runs/frame two160 | "
-          "wasted prefetches two160 | holes V2 | holes two160 |", "|---|---|---|---|---|---|---|---|---|---|---|---|---|---|"]
+          "two160 = the improved rule; two160_v1 = the first rule; v2_opt = V2's decisions with the lean network run (the "
+          "best single-layer version). The columns after 'two160 vs whole' are from the first seed; pf158, two160_v1, the "
+          "onion and two165 are timed on the first mesh of each tier.", "",
+          "| tier | path | meshes | seeds | two160 vs V2 | two160 vs whole | two160 vs v2_opt | two160 vs two160_v1 | v2_opt vs V2 | V2 vs whole | pf158 vs V2 | "
+          "two165 vs onion | runs/frame V2 | runs/frame two160_v1 | runs/frame two160 | "
+          "wasted prefetches two160 | holes V2 | holes two160_v1 | holes two160 |", "|---|" + "---|" * 18]
+    num = lambda v: "n/a" if v is None else f"{v:.4f}"  # noqa: E731
     for tier, u in sorted(units.items()):
         for path, r in u["paths"].items():
             w = r["wasted_pct_worst_mesh"].get("two160")
             L.append(f"| {tier} | {path} | {len(r['meshes'])} | {len(r['seeds'])} | {r['two160_vs_v2']['median']:.4f} | {r['two160_vs_whole']['median']:.4f} | "
-                     f"{r['v2_vs_whole']:.4f} | {r['pf158_vs_v2']:.4f} | {r['two165_vs_onion']:.4f} | {r['runs_per_frame']['v2']:.4f} | "
-                     f"{r['runs_per_frame']['two160']:.4f} | {'n/a' if w is None else f'{w:.1f} %'} | "
-                     f"{100.0 * r['holes_share']['v2']:.3f} % | {100.0 * r['holes_share']['two160']:.3f} % |")
+                     f"{num(r['two160_vs_v2opt'])} | {num(r['two160_vs_v1'])} | {num(r['v2opt_vs_v2'])} | "
+                     f"{r['v2_vs_whole']:.4f} | {num(r['pf158_vs_v2'])} | {r['two165_vs_onion']:.4f} | {r['runs_per_frame']['v2']:.4f} | "
+                     f"{r['runs_per_frame']['two160_v1']:.4f} | {r['runs_per_frame']['two160']:.4f} | {'n/a' if w is None else f'{w:.1f} %'} | "
+                     f"{100.0 * r['holes_share']['v2']:.3f} % | {100.0 * r['holes_share']['two160_v1']:.3f} % | {100.0 * r['holes_share']['two160']:.3f} % |")
+    L += breakdown_lines(units)
     L += ["", "## Spikes (per-frame timer pass, microseconds, median over views; reported only)", "",
           "| tier | path | arm | p50 | p95 | p99 | max |", "|---|---|---|---|---|---|---|"]
     for tier, u in sorted(units.items()):
@@ -872,7 +1193,7 @@ def summary_stage() -> Stage:
 
 
 STAGES = [source_stage(), rule_stage(), tool_stage(), split_stage(), paths_stage(), tune_stage(), estimate_stage(),
-          timing_stage(), profile_stage(), shots_stage(), score_stage(), summary_stage()]
+          timing_stage(), profile_stage(), breakdown_stage(), shots_stage(), score_stage(), summary_stage()]
 
 _ALL_PATHS = [OWN] + [s["name"] for s in CFG["settings_163"]] + ["mom", "nomom"]
 
@@ -886,7 +1207,7 @@ PARAMS = Params(
                repeats=int(CFG["repeats"]["quick"]), warmup=int(CFG["warmup"]["quick"])),
 )
 
-TIMED_STAGES = ["tune", "timing", "profile"]
+TIMED_STAGES = ["tune", "estimate", "timing", "profile", "breakdown"]
 
 PIPE = Pipeline(IDEA, gate=GATE, params=PARAMS, stages=STAGES, gate_spec=GATE_SPEC, timed_stages=TIMED_STAGES)
 

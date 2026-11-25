@@ -12,7 +12,7 @@ import two_layer_rule as R
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.abspath(os.path.join(HERE, "..", "..", ".."))
-EXE = os.path.join(REPO, "build-variants", "x180", "bin", "nosp_x180_rule_check.exe")
+EXE = os.environ.get("X180_RULE_CHECK") or os.path.join(REPO, "build-variants", "x180", "bin", "nosp_x180_rule_check.exe")
 RIG = np.array([1.05, 0.5, 0.49], np.float32).astype(np.float64)
 UNIT = 3.79
 
@@ -48,6 +48,126 @@ def write_eyes(path, views):
         for k, e in enumerate(eyes):
             lines.append(f"{v},{k},{e[0]:.9g},{e[1]:.9g},{e[2]:.9g}")
     path.write_text("\n".join(lines) + "\n", encoding="utf-8")
+
+
+def tool_args(cfg):
+    """nosp_x180_rule_check's arguments for a rule config."""
+    return ["--mode", cfg.mode, "--anchors", str(cfg.K), "--zone-deg", str(cfg.zone_deg),
+            "--shells-per-octave", str(cfg.shells_per_octave), "--store", cfg.store, "--lead", str(cfg.lead),
+            "--split", str(cfg.split), "--share", str(cfg.share), "--margin", str(cfg.margin),
+            "--accel", "1" if cfg.use_accel else "0", "--keep-retired", "1" if cfg.keep_retired else "0",
+            "--pf-ahead", str(cfg.ahead_158), "--sleep-window", str(cfg.window), "--sleep-min", str(cfg.min_outcomes),
+            "--sleep-frames", str(cfg.sleep_frames), "--miss-ahead", "1" if cfg.miss_ahead else "0",
+            "--wide-steps", str(cfg.wide_steps), "--zone-max-deg", str(cfg.zone_max_deg), "--chain", str(cfg.chain),
+            "--chain-frames", str(cfg.chain_frames), "--same-frame", "1" if cfg.same_frame else "0",
+            "--retire-miss", "1" if cfg.retire_miss else "0"]
+
+
+def close(got, want):
+    got = np.asarray([float(v) for v in got])
+    return np.allclose(got, np.asarray(want, np.float64), rtol=0, atol=1e-9 * max(1.0, float(np.abs(got).max())))
+
+
+def assert_frame(t, r, cfg, where):
+    """One line of the tool against one step of the rule: every decision, the zone tests, the anchors."""
+    assert int(t[3]) == r["runs"], where
+    assert int(t[4]) == r["slot"], where
+    assert int(t[6]) == int(r["spare_hit"]) and int(t[7]) == int(r["retired_hit"]), where
+    assert int(t[8]) == int(r["prefetch_started"] > 0), where
+    assert int(t[9]) == int(r["prefetch_work"] > 0), where
+    assert int(t[12]) == r["comparisons"], where
+    assert int(t[16]) == r["prefetch_started"], where
+    lists = {int(t[5])}
+    for i, anchor in enumerate(r["anchors"]):
+        assert close(t[22 + 4 * i:25 + 4 * i], anchor), where
+        lists.add(int(t[21 + 4 * i]))
+    assert len(lists) == 1 + len(r["anchors"]), where          # layer 2 never writes the list the frame draws
+    assert all(0 <= v < cfg.K + cfg.chain for v in lists), where
+    if r["runs"]:
+        assert close(t[17:20], r["serving"]), where            # the anchor layer 1's run is computed for
+    assert float(t[20]) == pytest.approx(r["zone"], abs=1e-12), where
+
+
+ARC2 = dict(mode="arc2", miss_ahead=True, wide_steps=1)
+CASES2 = [
+    dict(mode="arc2"),
+    dict(ARC2),
+    dict(ARC2, K=4, zone_deg=4.0, zone_max_deg=6.0),
+    dict(ARC2, chain=2, same_frame=True),
+    dict(ARC2, chain=4, chain_frames=16, same_frame=True, retire_miss=True),
+    dict(ARC2, chain=3, same_frame=False, retire_miss=True, lead=4),
+    dict(ARC2, wide_steps=2, zone_max_deg=8.0, use_accel=False, keep_retired=False, chain=2),
+    dict(ARC2, K=3, zone_deg=1.0, store="lru", chain=2, same_frame=True, margin=0.2, share=0.5),
+    dict(ARC2, min_outcomes=2, window=4, sleep_frames=10, chain=2, same_frame=True),
+    dict(ARC2, lead=1, chain_frames=0, chain=2),
+]
+
+
+def fast_views():
+    """Views that turn fast (a step wider than the zone holds), with and without jumps, and a no-momentum walk."""
+    rng = np.random.default_rng(1802)
+    J = PA.jumpy()
+    views = []
+    for i, (speed, jump) in enumerate([(2.03, None), (1.07, None), (2.03, 16), (3.1, None), (0.51, 4), (0.93, None)]):
+        d = rng.normal(size=3)
+        e0 = RIG + d / np.linalg.norm(d) * rng.uniform(6.0, 20.0)
+        axis = J.camera_axis(e0, RIG, [0.0, 1.0, 0.0])
+        views.append((200 + i, np.asarray(J.sweep_path(e0, RIG, axis, speed, 64, jump, (2, i, 0)), np.float32).astype(np.float64)))
+    d = rng.normal(size=3)
+    e0 = RIG + d / np.linalg.norm(d) * 9.0
+    views.append((290, np.asarray(PA.split_no_momentum_walk(e0, RIG, 0.03, 64, (3, 0)), np.float32).astype(np.float64)))
+    return views
+
+
+@pytest.mark.parametrize("case", CASES2, ids=lambda c: "_".join(f"{k}{v}" for k, v in c.items() if k != "mode"))
+def test_tool_decisions_equal_the_improved_rule(case, tmp_path):
+    cfg = R.TwoLayerConfig(**case)
+    views = make_views() + fast_views()
+    eyes_file = tmp_path / "eyes.csv"
+    write_eyes(eyes_file, views)
+    out = subprocess.run([EXE, "--eyes", str(eyes_file), "--passes", "2"] + tool_args(cfg), capture_output=True, text=True, timeout=60)
+    assert out.returncode == 0, out.stderr
+    rows = [ln.split(",") for ln in out.stdout.strip().splitlines()[1:]]
+    assert len(rows) == len(views) * 2 * 64
+    at = started = ahead = wide = 0
+    for v, eyes in views:
+        cache = R.TwoLayerCache(cfg, RIG, UNIT, "float32")
+        for f in range(128):
+            e = eyes[f % 64]
+            r = cache.step(e, f)
+            t = rows[at]
+            at += 1
+            assert (int(t[0]), int(t[1]), int(t[2])) == (v, f // 64, f % 64)
+            assert_frame(t, r, cfg, f"view {v} decision {f}")
+            started += r["prefetch_started"]
+            ahead += int(r["runs"] == 1 and tuple(r["serving"]) != tuple(float(x) for x in e))
+            wide += int(r["zone"] > cfg.zone_deg)
+            assert r["prefetch_started"] <= cfg.chain and (cfg.same_frame or not (r["runs"] and r["prefetch_started"]))
+    assert started > 0
+    if cfg.miss_ahead:
+        assert ahead > 0
+    if cfg.wide_steps and cfg.zone_deg <= 2.0:   # the fastest view turns 3.1 degrees per frame
+        assert wide > 0
+
+
+@pytest.mark.parametrize("case", [dict(ARC2), dict(ARC2, chain=2, same_frame=True), dict(ARC2, K=4, zone_deg=4.0, zone_max_deg=6.0)],
+                         ids=["default", "chain2", "onion"])
+def test_zone_edge_frames_equal_the_tool_improved_rule(case):
+    cfg = R.TwoLayerConfig(**case)
+    rig, unit, views = PA.read_eyes(EDGE_EYES)
+    passes = 5
+    out = subprocess.run([EXE, "--eyes", EDGE_EYES, "--passes", str(passes)] + tool_args(cfg), capture_output=True, text=True, timeout=60)
+    assert out.returncode == 0, out.stderr
+    rows = [ln.split(",") for ln in out.stdout.strip().splitlines()[1:]]
+    rig32 = np.asarray(rig, np.float32).astype(np.float64)
+    at = 0
+    for v, eyes in views:
+        cache = R.TwoLayerCache(cfg, rig32, unit, "float32")
+        e32 = np.asarray(eyes, np.float32).astype(np.float64)
+        for f in range(passes * 64):
+            r = cache.step(e32[f % 64], f)
+            assert_frame(rows[at], r, cfg, f"view {v} decision {f}")
+            at += 1
 
 
 CASES = [
