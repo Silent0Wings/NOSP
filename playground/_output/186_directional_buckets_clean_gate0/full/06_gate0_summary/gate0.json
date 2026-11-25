@@ -1,0 +1,18 @@
+{
+  "definition": "1 - sum(direct-optimized P_E ray composite) / sum(static SAH P_E ray composite) over S01..S07 x 6 faces",
+  "mean_row_improvement": 0.03249531544700147,
+  "per_scene": {
+    "S01@E": 0.026161067224872547,
+    "S02@E": 0.03875312553964838,
+    "S03@E": 0.0318710535949448,
+    "S04@E": 0.023941975494132572,
+    "S05@E": 0.02617260019535317,
+    "S06@E": 0.04391154289649046,
+    "S07@E": 0.0369530411878225
+  },
+  "pooled_improvement": 0.03149386329164139,
+  "rows": 42,
+  "schema": "dsb-gate0-v1",
+  "threshold": 0.05,
+  "verdict": "NOTHING TO LEARN"
+}
