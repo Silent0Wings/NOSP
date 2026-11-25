@@ -1,0 +1,65 @@
+# Idea 182 gate -- STATUS: CONFIRMED by the owner 2026-11-25 (option A of the plan: "Measurement only").
+# The flow is BUILT, NOT RUN: no quick run, no full run, no verdict.
+# The values the flow enforces are GATE and GATE_SPEC at the top of scripts/run_flow.py and scripts/gate_math.py; this
+# file mirrors them for review. The gate is fixed before the first full run and does not move after a result is seen
+# (PLAYGROUND_RULES.md rule 4).
+# Plan: .ignore/implementation/plan_182_gpu_tracer_remeasure.md (section "Proposed gate", option A).
+
+status: CONFIRMED
+confirmed_by: owner
+confirmed_on: 2026-11-25
+option: A
+kind: measurement only
+
+gate: >-
+  no pass or fail for any winner; the winners' verdicts stay as recorded. The run is VALID when, for every timed mesh,
+  the A/A control (two separate copies of the default SAH tree, timed in the same shuffled rounds) is within 0.25 % of 1
+  with a half-width of at most 0.5 %, no picture check row differs from the CPU tracer, and the default SAH tree
+  reproduced its winner's recorded cost; an arm whose tree does not reproduce its record is not timed and its row says
+  why. Anything else is INCOMPLETE, as is another GPU than the RTX 3080 or battery power. The per-winner table (the
+  recorded gain holds, shrinks, is gone or reverses on the GPU, or is not feasible) is the result and is never a
+  criterion.
+quantifier: every
+quantifier_phrase: for every timed mesh
+unit: timed mesh
+min_units: 1
+criteria:
+  aa_abs_error: "<= 0.0025"        # |A/A ratio - 1|, n32 at 1920 x 1080
+  aa_half_width: "<= 0.005"        # half-width of its 95 % bootstrap range
+  picture_bad_rows: "== 0"         # GPU picture or test counts that differ from the CPU kernel (ties are listed, not counted)
+  baseline_parity_bad: "== 0"      # the default SAH tree did not reproduce its recorded cost
+verdict_meaning:
+  PASS: the measurement is VALID (never "a tree is faster")
+  INCOMPLETE: a picture check failed, a baseline was not reproduced, the A/A control is not clean, the GPU is not the RTX 3080, or the machine is on battery
+  FAIL: never raised by the flow for a winner; the usability checks end INCOMPLETE before the decision
+baseline: none (a measurement); the A/A control is the noise control
+model_scored: false
+
+result_table:
+  holds: the GPU ratio's upper end is below 1
+  shrinks: it holds, but the gain is under half the recorded one
+  gone: the range contains 1
+  reverses: the lower end is above 1
+  not_feasible: with the reason (winners 09 and 59; winner 14's non-binary entrants and its oracle)
+
+timing:
+  picture: 1920 x 1080 (the verdict table); 64 x 64 reported beside it, never used for the table
+  layout: n32 (the CPU kernel's walk); n64 and wide4 are reported arms
+  per_view: 5 warm-up rounds, 20 timed rounds, one dispatch per frame, shuffled order, no tree twice in a row
+  timer: one GL_TIME_ELAPSED query around the dispatch; glFinish before the query; no read-back, barrier or sync inside
+  statistic: median of the rounds per view and arm; sum over a mesh's views; 95 % bootstrap over whole directions
+  bootstrap: { resamples: 10000, seed: 20261125 }
+  order_seed: 20261125
+parity:
+  rule: every rebuilt tree is counted with the winners' CPU kernel on the winner's recorded views
+  tolerance: exact for recorded test counts; 1e-6 relative for a recorded cost
+reported_only:
+  - the 64 x 64 frame times
+  - the n64 and wide4 layouts
+  - the cost breakdown per arm (upload, dispatch, host submit, barrier, read-back, back-to-back dispatch, box and triangle tests)
+  - tie pixels (two triangles at the same distance)
+  - build time and tree sizes
+early_stops:   # kept from the plan
+  step1_picture: stop when the GPU picture differs from the CPU picture beyond listed ties (the flow's picture stage)
+  step2_aa: stop when the A/A control cannot get within 0.25 % at 1920 x 1080 on a quiet machine; raise the rounds once, then ask
+  step3_parity: stop when winner 75's rebuilt trees do not reproduce the recorded costs (the flow's parity stage)

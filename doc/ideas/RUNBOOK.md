@@ -116,6 +116,8 @@ Read each section's "Commands" as the exact sequence for that idea. The `--list`
 - [142_selection_regret_vs_single](#142_selection_regret_vs_single): Idea 46's regret-loss selector gated against the best single structure, with counted native inference, a table and a fallback.
 - [143_structure_table_more_meshes](#143_structure_table_more_meshes): Idea 65's structure bucket table on more meshes, with a table sized by density and a headroom-aware gate.
 - [144_structure_kmeans_density](#144_structure_kmeans_density): Idea 71's k-means structure table with clusters sized by density and an abstain rule.
+- [181_orientation_trees](#181_orientation_trees): One tree per camera-facing region of the same mesh: n regions of view directions, each tree holding only the triangles seen from its region, with direction-aware splits and real triangle cutting, picked by the nearest region.
+- [182_gpu_tracer_remeasure](#182_gpu_tracer_remeasure): Idea 81's timing of the root-split trees moved to the GPU: a compute-shader tracer for our own trees, checked against the CPU tracer, on which each ray-tracing tree winner's trees are timed again.
 
 **kNN and the onion**
 
@@ -9664,7 +9666,7 @@ tools\training\.venv\Scripts\python.exe -m pytest playground\179_curved_occlusio
 - **Verdict:** not run (lineage.json, from the full run). Family: Occlusion and culling.
 - **Graduated:** no (not graduated)
 - **Folder:** `playground\180_two_layer_prefetch_onion\`
-- **Last quick run:** INCOMPLETE (exit 3), finished 2026-11-25T07:08:45+00:00
+- **Last quick run:** INCOMPLETE (exit 3), finished 2026-11-25T07:19:39+00:00
 - **Last full run:** not recorded
 - **Time (from run_all.bat's header):** not recorded
 
@@ -9718,3 +9720,103 @@ tools\training\.venv\Scripts\python.exe -m pytest playground\180_two_layer_prefe
 - other ideas named in its code (may be a comment): `95_occlusion_mesh_size_tiers`, `101_occlusion_query_skip`, `126_free_view_predictive_masks`, `149_gpu_resident_visibility`, `160_gpu_visibility_onion_cache`, `163_gpu_visibility_jumpy_camera`, `165_configurable_onion_cache`
 
 **Outputs:** `playground\_output\180_two_layer_prefetch_onion\quick\` (smoke run) and `playground\_output\180_two_layer_prefetch_onion\full\` (the verdict); numbered stage folders: `01_source`, `02_rule`, `03_tool`, `04_split`, `05_paths`, `06_tune`, `07_estimate`, `08_timing`, `09_profile`, `10_breakdown`, `11_shots`, `12_score`, `13_summary`; each mode also has `verdict.json` and `state.json`
+
+## 181_orientation_trees
+
+**One tree per camera-facing region of the same mesh: n regions of view directions, each tree holding only the triangles seen from its region, with direction-aware splits and real triangle cutting, picked by the nearest region.**
+
+- **Verdict:** not run (lineage.json, from the full run). Family: Partitioner gradient and structure selection.
+- **Graduated:** no (not graduated)
+- **Folder:** `playground\181_orientation_trees\`
+- **Last quick run:** not recorded
+- **Last full run:** not recorded
+- **Time (from run_all.bat's header):** not recorded
+
+**Commands, in order** (Windows, from the repo root):
+
+```bat
+rem setup, once per machine (from the repo root)
+rem the Python environment: tools\training\.venv (Python 3.9.13), pinned in tools\training\requirements.lock
+rem   py -3.9 -m venv tools\training\.venv
+rem   tools\training\.venv\Scripts\python.exe -m pip install -r tools\training\requirements.lock
+rem the Release build of the shared engine (build\bin, checked by playground\_shared\env.bat)
+cmake -B build -S . -DCMAKE_BUILD_TYPE=Release
+cmake --build build --config Release
+rem this idea's own C++ tool (builds into build-variants, not into build\bin)
+playground\181_orientation_trees\cpp\build_tool.bat
+rem 1. the stages and their resume status (first runs the static integrity check)
+playground\181_orientation_trees\run_all.bat --list
+rem 2. quick smoke run: wiring only, never a verdict
+playground\181_orientation_trees\run_all.bat --quick
+rem 3. full run: the verdict (exit 0 PASS, 4 FAIL, 3 INCOMPLETE, 1 ERROR, 2 env missing)
+playground\181_orientation_trees\run_all.bat
+rem the tests of this idea
+tools\training\.venv\Scripts\python.exe -m pytest playground\181_orientation_trees -q
+```
+
+**Stages:** not recorded (no run_flow.py).
+
+**Inputs:**
+- configs: `playground\181_orientation_trees\configs\gate.yaml`, `playground\181_orientation_trees\configs\orient.json`
+- other ideas named in its code (may be a comment): none
+
+**Outputs:** `playground\_output\181_orientation_trees\quick\` (smoke run) and `playground\_output\181_orientation_trees\full\` (the verdict)
+
+## 182_gpu_tracer_remeasure
+
+**Idea 81's timing of the root-split trees moved to the GPU: a compute-shader tracer for our own trees, checked against the CPU tracer, on which each ray-tracing tree winner's trees are timed again.**
+
+- **Verdict:** not run (lineage.json, from the full run). Family: Partitioner gradient and structure selection.
+- **Graduated:** no (not graduated)
+- **Folder:** `playground\182_gpu_tracer_remeasure\`
+- **Last quick run:** not recorded
+- **Last full run:** not recorded
+- **Time (from run_all.bat's header):** not recorded
+
+**Commands, in order** (Windows, from the repo root):
+
+```bat
+rem setup, once per machine (from the repo root)
+rem the Python environment: tools\training\.venv (Python 3.9.13), pinned in tools\training\requirements.lock
+rem   py -3.9 -m venv tools\training\.venv
+rem   tools\training\.venv\Scripts\python.exe -m pip install -r tools\training\requirements.lock
+rem the Release build of the shared engine (build\bin, checked by playground\_shared\env.bat)
+cmake -B build -S . -DCMAKE_BUILD_TYPE=Release
+cmake --build build --config Release
+rem this idea's own C++ tool (builds into build-variants, not into build\bin)
+playground\182_gpu_tracer_remeasure\cpp\build_tool.bat
+rem 1. the stages and their resume status (first runs the static integrity check)
+playground\182_gpu_tracer_remeasure\run_all.bat --list
+rem 2. quick smoke run: wiring only, never a verdict
+playground\182_gpu_tracer_remeasure\run_all.bat --quick
+rem 3. full run: the verdict (exit 0 PASS, 4 FAIL, 3 INCOMPLETE, 1 ERROR, 2 env missing)
+playground\182_gpu_tracer_remeasure\run_all.bat
+rem timed idea: the measured wrapper (hardware preflight, CPU load record)
+playground\run_measured.bat playground\182_gpu_tracer_remeasure --quick
+playground\run_measured.bat playground\182_gpu_tracer_remeasure
+rem the gate as the flow declares it (JSON; no stage runs)
+tools\training\.venv\Scripts\python.exe playground\182_gpu_tracer_remeasure\scripts\run_flow.py --describe-gate
+rem the tests of this idea
+tools\training\.venv\Scripts\python.exe -m pytest playground\182_gpu_tracer_remeasure -q
+```
+
+**Stages, in flow order** (read from `scripts/run_flow.py`):
+
+1. `source` [source_stage]: the pins: the tool and every recorded input (read, never re-run)
+2. `tool` [tool_stage]: the tool's CPU self-check and its small GPU check, with screenshots
+3. `recipes` [recipes_stage]: per unit: the trees file, the arms file and the recorded targets
+4. `picture` [picture_stage]: checks 1 to 4 on bunny and dragon_res4: picture and counts equal the CPU kernel's
+5. `parity` [parity_stage]: every tree rebuilt and counted on the recorded views; a tree that fails is not timed
+6. `estimate` [estimate_stage]: full-run minutes from the quick run's rates; far over 3 hours stops loudly
+7. `timing` [timing_stage]: n32 at 1920 x 1080 and 64 x 64 with the A/A control; then n64 and wide4 on a few views (timed: use run_measured)
+8. `shots` [shots_stage]: every arm on 3 views per mesh class, shaded, with a difference image against the CPU
+9. `score` [score_stage]: ratios with ranges, the A/A control, the cost breakdown per arm, the verdict rows
+10. `summary` [summary_stage]: gate_summary.md and the usability decision (a measurement); quick never decides
+
+**Gate, as declared:** CONFIRMED by the owner 2026-11-25 (option A of the plan, 'measurement only'): no pass or fail for any winner; the winners' verdicts stay as recorded. The run is VALID when, for every timed mesh, the A/A control (two separate copies of the default SAH tree, timed in the same shuffled rounds) is within 0.25 % of 1 with a half-width of at most 0.5 %, no picture check row differs from the CPU tracer, and the default SAH tree reproduced its winner's recorded cost; an arm whose tree does not reproduce its record is not timed and its row says why. Anything else is INCOMPLETE, as is another GPU than the RTX 3080 or battery power. The per-winner table (the recorded gain holds, shrinks, is gone or reverses on the GPU, or is not feasible) is the result and is never a criterion.
+
+**Inputs:**
+- configs: `playground\182_gpu_tracer_remeasure\configs\gate.yaml`, `playground\182_gpu_tracer_remeasure\configs\pins.json`, `playground\182_gpu_tracer_remeasure\configs\remeasure.json`
+- other ideas named in its code (may be a comment): `14_per_view_structure_selection`, `47_hybrid_global_local_split`, `61_hybrid_root_confirm`, `62_classifier_rejittered_rays`, `72_baseline_panel`, `78_root_bvh_wider_meshes`, `80_root_bvh_retime`, `81_root_bvh_time_wider`, `149_gpu_resident_visibility`
+
+**Outputs:** `playground\_output\182_gpu_tracer_remeasure\quick\` (smoke run) and `playground\_output\182_gpu_tracer_remeasure\full\` (the verdict); numbered stage folders: `01_source`, `02_tool`, `03_recipes`, `04_picture`, `05_parity`, `06_estimate`, `07_timing`, `08_shots`, `09_score`, `10_summary`; each mode also has `verdict.json` and `state.json`

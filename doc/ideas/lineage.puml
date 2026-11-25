@@ -89,6 +89,8 @@ package "gradient" {
   rectangle "142 selection regret vs single\n<size:9>PASS</size>" as n142 #2E7D32
   rectangle "143 structure table more meshes\n<size:9>not run</size>" as n143 #FFFFFF
   rectangle "144 structure kmeans density\n<size:9>FAIL</size>" as n144 #C62828
+  rectangle "181 orientation trees\n<size:9>not run</size>" as n181 #FFFFFF
+  rectangle "182 gpu tracer remeasure\n<size:9>not run</size>" as n182 #FFFFFF
 }
 package "hdc" {
   rectangle "18 axis split model1 hdc\n<size:9>FAIL</size>" as n18 #C62828
@@ -466,4 +468,8 @@ n126 ..> n180
 n149 ..> n180
 n163 ..> n180
 n158 ..> n180
+n75 --> n181
+n81 --> n182
+n80 ..> n182
+n181 ..> n182
 @enduml
