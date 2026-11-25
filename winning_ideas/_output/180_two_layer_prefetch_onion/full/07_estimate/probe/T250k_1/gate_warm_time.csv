@@ -1,0 +1,65 @@
+# tool=nosp_x180_two_layer_onion
+# renderer=NVIDIA GeForce RTX 3080 Laptop GPU/PCIe/SSE2
+# gl_version=4.3
+# power=ac
+# net_precision=fp32
+# net_device=gpu_compute_shader
+# parts=3315
+# triangles=210815
+# width=1024
+# height=1024
+# frames=64
+# path_amp_deg=4
+# warmup=0
+# repeats=3
+# warm_cycles=4
+# order_seed=20261345
+# zone_deg=2
+# shells_per_octave=2
+# slots=64
+# verify_every=16
+# verify_mod=8
+# fallback_limit=64
+# hiz_base=512
+# hiz_levels=4
+# audit_stride=4
+# host_decide_reps=16
+# clock_tick_ns=100
+# views=2
+# anchors=1
+# store=ring
+# path_file=none
+# two_lead=1
+# two_split=1
+# two_share=0.5
+# two_margin=0.1
+# two_accel=1
+# two_keep_retired=1
+# two_pf_ahead=3
+# two_sleep_window=64
+# two_sleep_min=8
+# two_sleep_frames=64
+# two_miss_ahead=1
+# two_wide_steps=1
+# two_zone_max_deg=4
+# two_chain=2
+# two_chain_frames=8
+# two_same_frame=1
+# two_retire_miss=1
+# lean_impl=vertex
+# arm whole kind=whole
+# arm live kind=live
+# arm live_b kind=live
+# arm v2 kind=v2
+# arm two160 kind=two
+view,arm,cold_ns,warm_ns,cold_min_ns,warm_min_ns,host_submit_ns,host_decide_ns,net_runs_cold,net_runs_warm,pyr_builds_cold,pyr_builds_warm,audited_frames,kept_parts,visible_parts,visible_px,holes_cold,holes_warm,hole_px_cold,hole_px_warm,false_keeps,verify_model_false_culls,verify_checked,verify_stale_exact
+924,whole,41456,41228,28096,28020,103.906,22.0947,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+924,live,83216,80296,56144,56504,230.859,227.917,0,0,64,64,32,89736,37054,915978,0,0,0,0,52682,0,0,0
+924,live_b,83504,80796,55952,56352,236.523,209.644,0,0,64,64,32,89736,37054,915978,0,0,0,0,52682,0,0,0
+924,v2,32576,32336,22400,22236,205.859,99.6704,6,6,0,0,32,59574,37054,915978,114,114,121,121,22748,0,0,0
+924,two160,28896,26932,19840,18204,131.055,184.314,3,0,0,0,32,59568,37054,915978,117,117,124,124,22748,0,0,0
+924,whole,28128,28020,28080,28004,42.5781,22.4854,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+924,live,100240,90100,55040,56460,248.828,229.407,0,0,64,64,32,89736,37054,915978,0,0,0,0,52682,0,0,0
+924,live_b,113504,88112,55904,56060,231.055,186.084,0,0,64,64,32,89736,37054,915978,0,0,0,0,52682,0,0,0
+924,v2,30544,29336,22320,22212,93.3594,98.3032,6,6,0,0,32,59574,37054,915978,114,114,121,121,22748,0,0,0
+924,two160,31296,18196,19840,18160,112.305,183.533,3,0,0,0,32,59568,37054,915978,117,117,124,124,22748,0,0,0

@@ -1,0 +1,3 @@
+view,arm,frames,cold_runs,warm_runs,cold_prefetch,warm_prefetch,cold_prefetch_chunks,warm_prefetch_chunks,cold_spare_hits,warm_spare_hits,cold_retired_hits,warm_retired_hits,cold_wasted,warm_wasted,cold_sleeps,warm_sleeps,cold_comparisons,warm_comparisons
+924,two160,64,1,0,2,0,2,0,4,4,2,4,0,0,0,0,82,85
+924,two160,64,1,0,2,0,2,0,4,4,2,4,0,0,0,0,82,85

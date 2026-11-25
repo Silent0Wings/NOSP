@@ -4,7 +4,7 @@
 
 **Abstract:** The winners keep the list of visible parts computed for one camera position and reuse it while the camera stays inside a small zone; the frame that leaves the zone pays for a network run. Layer 2 watches the camera's motion: when the camera is about to leave its zone, it runs the network once, ahead of time, for a zone placed ahead of the edge, and keeps the result in one spare list. It predicts a zone, not an exact pose as idea 126 did. At most one prefetch runs per frame, none in a frame where layer 1 ran the network, and every prefetch is counted inside the frame that issues it, used or wasted. The networks and held-out views are idea 149's, the fast-turn paths are idea 163's, idea 158's prefetch rule is a reported arm, and idea 126's predictor is replayed for diagnosis only. The baseline is winner 160's setting timed in the same tool and the same run. No winner is changed.
 
-**Current status:** No full run. Quick smoke run only: INCOMPLETE (wiring check, never a verdict).
+**Current status:** **PASS** (3/3 units, full run 2026-11-25).
 
 **Integrity check (2026-11-09):** not checked
 
@@ -30,6 +30,7 @@ Baseline: winner 160's V2 setting and the plain whole-mesh draw, timed in the sa
 Note: Gate CONFIRMED by the owner 2026-11-24 (multiple choice, option A): for every size tier (T100k, T250k, T500k), worst of 3 seeds per mesh, the median over the tier's meshes of the two-layer arm's average whole frame time (every cost counted, prefetch work included) below winner 160's setting on winner 160's own path AND on idea 163's 0.5 degrees per frame path, and below the whole-mesh draw on winner 160's own path, each with the 95 % bootstrap upper end below 1. Reported only: wrongly hidden parts, spikes, the arm against winner 165's tuned onion, the other paths, idea 158's rule, hit rate and wasted prefetches. Step 1 (rule simulation: counts only, CPU, no timing) done 2026-11-24; its record is playground/_output/180_two_layer_prefetch_onion/step1_rule_sim/rule_sim.md. Step 2 BUILT 2026-11-24 (80 small tests, tool self-check), NOT RUN: no quick run, no full run, no verdict; the runs wait for the owner's OK.
 
 - **Folder:** [`playground/180_two_layer_prefetch_onion/`](./)
+- **Graduated:** [`winning_ideas/180_two_layer_prefetch_onion/`](../../winning_ideas/180_two_layer_prefetch_onion/GRADUATION.md), a frozen copy with its full-run data
 - **Flow:** [`scripts/run_flow.py`](./scripts/run_flow.py)
 - **Plan:** [`plan_180_two_layer_prefetch_onion.md`](../../.ignore/implementation/plan_180_two_layer_prefetch_onion.md)
 - **Backlog:** `idea-180-build`, `idea-180-run` in `.ignore/todo/todo.md`

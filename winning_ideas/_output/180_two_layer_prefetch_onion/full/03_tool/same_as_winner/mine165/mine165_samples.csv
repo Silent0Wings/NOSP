@@ -1,0 +1,5 @@
+view,arm,round,cold_ns,warm_ns,position,host_decide_ns,host_submit_ns
+924,onion,0,11760,10236,1,94.7876,813.672
+924,two_off,0,11760,10308,0,96.8872,746.484
+924,onion,0,19536,12760,0,86.8164,114.844
+924,two_off,0,22704,12420,1,91.8823,116.797

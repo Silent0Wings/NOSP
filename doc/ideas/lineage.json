@@ -3958,7 +3958,7 @@
     "163_gpu_visibility_jumpy_camera",
     "158_onion_low_latency_gpu"
    ],
-   "status": "not run",
+   "status": "PASS",
    "plans": [
     "plan_180_two_layer_prefetch_onion.md"
    ],

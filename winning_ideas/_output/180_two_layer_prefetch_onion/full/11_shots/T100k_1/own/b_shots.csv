@@ -1,0 +1,13 @@
+view,arm,what,frame,file,covered_px,kept_parts,visible_parts,holes,hole_px
+924,onion,hit,1,C:\Users\Gica\Github_Clones\NOSP-\playground\_output\180_two_layer_prefetch_onion\full\11_shots\T100k_1\own\b_v924_onion_hit_f1.png,32436,742,407,5,5
+924,onion,change,17,C:\Users\Gica\Github_Clones\NOSP-\playground\_output\180_two_layer_prefetch_onion\full\11_shots\T100k_1\own\b_v924_onion_change_f17.png,32501,735,404,5,5
+924,two165,hit,1,C:\Users\Gica\Github_Clones\NOSP-\playground\_output\180_two_layer_prefetch_onion\full\11_shots\T100k_1\own\b_v924_two165_hit_f1.png,32436,742,407,5,5
+924,two165,change,17,C:\Users\Gica\Github_Clones\NOSP-\playground\_output\180_two_layer_prefetch_onion\full\11_shots\T100k_1\own\b_v924_two165_change_f17.png,32501,729,404,5,5
+925,onion,hit,1,C:\Users\Gica\Github_Clones\NOSP-\playground\_output\180_two_layer_prefetch_onion\full\11_shots\T100k_1\own\b_v925_onion_hit_f1.png,31306,670,403,3,3
+925,onion,change,17,C:\Users\Gica\Github_Clones\NOSP-\playground\_output\180_two_layer_prefetch_onion\full\11_shots\T100k_1\own\b_v925_onion_change_f17.png,31317,674,404,1,1
+925,two165,hit,1,C:\Users\Gica\Github_Clones\NOSP-\playground\_output\180_two_layer_prefetch_onion\full\11_shots\T100k_1\own\b_v925_two165_hit_f1.png,31306,670,403,3,3
+925,two165,change,17,C:\Users\Gica\Github_Clones\NOSP-\playground\_output\180_two_layer_prefetch_onion\full\11_shots\T100k_1\own\b_v925_two165_change_f17.png,31317,684,404,1,1
+926,onion,hit,1,C:\Users\Gica\Github_Clones\NOSP-\playground\_output\180_two_layer_prefetch_onion\full\11_shots\T100k_1\own\b_v926_onion_hit_f1.png,31821,685,395,3,3
+926,onion,change,17,C:\Users\Gica\Github_Clones\NOSP-\playground\_output\180_two_layer_prefetch_onion\full\11_shots\T100k_1\own\b_v926_onion_change_f17.png,31696,679,386,2,2
+926,two165,hit,1,C:\Users\Gica\Github_Clones\NOSP-\playground\_output\180_two_layer_prefetch_onion\full\11_shots\T100k_1\own\b_v926_two165_hit_f1.png,31821,685,395,3,3
+926,two165,change,17,C:\Users\Gica\Github_Clones\NOSP-\playground\_output\180_two_layer_prefetch_onion\full\11_shots\T100k_1\own\b_v926_two165_change_f17.png,31696,677,386,2,2
