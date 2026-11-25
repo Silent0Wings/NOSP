@@ -1,0 +1,9 @@
+{
+ "sec_per_frame": 0.0024520867708333334,
+ "sec_per_tree_triangle": 2.7965308478897453e-05,
+ "full_frames": 1608000.0,
+ "full_tree_triangles": 15753316.0,
+ "full_minutes": 83.05836448342585,
+ "limit_minutes": 180,
+ "note": "frames at the quick run's seconds per timed frame (everything a timing command does), trees at its seconds per tree and triangle of CPU rebuilding; cooldowns are not in this number"
+}
