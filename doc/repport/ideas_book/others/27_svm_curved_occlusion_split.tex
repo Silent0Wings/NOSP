@@ -1,7 +1,7 @@
 \ideaheader{27\_svm\_curved\_occlusion\_split}{Idea 27: Curved occlusion split (kernel SVM)}{\verdictFail}{culling}{inference}{CPU+GPU}{speed}{A curved surface, instead of a flat near-and-far cut, decides which objects are drawn.}
 
 \subsection*{Mechanism}
-A flat cut cannot follow the concave visibility edge of a shape. A kernel SVM draws a curved cut instead (random Fourier features plus a linear depth term). For each camera position, objects scoring at or above a threshold are drawn, and the rest are skipped. With zero curvature the cut equals idea \idearef{19}'s flat cut.
+A flat cut cannot follow the concave visibility edge of a shape. A kernel SVM draws a curved cut instead. It is not a classic SVM with support vectors: it is 256 random Fourier features plus a linear depth term. For each camera position, objects scoring at or above a threshold are drawn, and the rest are skipped. With zero curvature the cut equals idea \idearef{19}'s flat cut.
 \Cref{fig:o27-1} shows what runs where, and what passes between the parts.
 \begin{figure}[H]\centering
 \begin{tikzpicture}[node distance=7mm and 11mm]
@@ -21,7 +21,7 @@ A flat cut cannot follow the concave visibility edge of a shape. A kernel SVM dr
     \node[draw=nospGpu, dashed, rounded corners, fit=(dr), inner sep=6pt, label={[font=\scriptsize, text=nospGpu]north east:GPU}] {};
   \end{scope}
 \end{tikzpicture}
-\caption{27 architecture, as designed. The audit stopped the flow before any training, so the offline part and the curved score were never built.}\label{fig:o27-1}
+\caption{27 architecture, as designed. The audit stopped the flow before the training stages, so the offline part and the deployable curved score were never built. By design the curved score would run on the CPU and the drawing on the GPU.}\label{fig:o27-1}
 \end{figure}
 
 \subsection*{Visual}
@@ -32,7 +32,7 @@ A flat cut cannot follow the concave visibility edge of a shape. A kernel SVM dr
 \end{figure}
 
 \subsection*{Model}
-Planned: the kernel-approximated surface, trained in stages 03 to 05. No model is trained in the full run: the audit stage stopped the flow before training.
+Planned: the kernel-approximated surface, trained in stages 03 to 05. No deployable model is trained in the full run: the audit stage stopped the flow before training. The audit itself fits one curve per view (2,048 views per mesh, 256 features); these fits ran on the CPU and are a pre-check, not a model that could be shipped.
 
 \subsection*{Test gate}
 G1c (audit, before training): on every mesh (bunny~\citep{turk1994zippered} and dragon), the curved fit must beat the planar depth oracle by at least 10 points of median share at a budget of 0.25 \% missed, with the miss tails within limits and a median share of at least 15 \%.
@@ -69,8 +69,8 @@ Gate, as recorded: G1c on every mesh; otherwise FAIL (nothing to learn over a pl
 \caption{27 against its baselines (full run, 2026-11-05).}\label{tab:o27-4}
 \begin{tabularx}{\linewidth}{@{}Q@{}}\toprule
 Arm & Meshes & Training & Inference & Result \\\midrule
-Curved fit vs planar oracle & bunny & none & none & 6.93 points (needs 10) \\
-Curved fit vs planar oracle & dragon (res 4) & none & none & 21.09 points (passes) \\
+Curved fit vs planar oracle & bunny (4,968 triangles) & one fit per view, CPU & none & 6.93 points (needs 10) \\
+Curved fit vs planar oracle & dragon (res 4; 11,102 triangles) & one fit per view, CPU & none & 21.09 points (passes) \\
 Quick run, same gate & bunny; dragon & none & none & 1.64 and 14.23 points (smoke only) \\\bottomrule
 \end{tabularx}
 \end{table}
@@ -83,7 +83,7 @@ Quick run, same gate & bunny; dragon & none & none & 1.64 and 14.23 points (smok
 \end{nospchart}
 
 \subsection*{Limits and disclaimer}
-The bunny falls short of the 10 points and the dragon passes, but the gate needs every mesh (chart above). I decided that the idea will not run again, and its verdict stays valid (round 7 decisions). The gate values were marked as proposed until the first smoke run; I later confirmed the FAIL.
+The FAIL is a pre-check: a headroom gate with one fitted curve per view. No deployable model was trained in the full run and no frame time was measured. The bunny (4,968 triangles) falls short of the 10 points and dragon\_res4 (11,102 triangles) passes, but the gate needs every mesh (chart above). Both meshes are small. The planned large mesh, dragon\_res1, was never labelled, so large meshes are untested. The fits ran on the CPU. A variant on large meshes is planned as idea 179. I decided that the idea will not run again, and its verdict stays valid (round 7 decisions). The gate values were marked as proposed until the first smoke run; I later confirmed the FAIL.
 
 \subsection*{Cost}
 Run time: \notrecorded. Training: none.
@@ -92,6 +92,9 @@ Run time: \notrecorded. Training: none.
 \begin{itemize}[nosep]
   \src{playground/_output/27_svm_curved_occlusion_split/full/verdict.json}{FAIL; G1c bunny 6.93 points, dragon 21.09 points}
   \src{playground/_output/27_svm_curved_occlusion_split/quick/verdict.json}{quick FAIL 0 of 4 (smoke only)}
+  \src{playground/_output/27_svm_curved_occlusion_split/full/02_audit/g1c_summary.md}{per-mesh audit table}
+  \src{playground/_output/27_svm_curved_occlusion_split/full/01_labels/bunny.log}{triangle counts (also dragon\_res4.log); no dragon\_res1 labels}
+  \src{include/nosp/spatial/ConditionalSurfaceField.hpp}{random Fourier features plus a linear depth term}
   \src{playground/27_svm_curved_occlusion_split/README.md}{the gate, stages and PROPOSED marks}
   \src{.ignore/owner_decisions.md}{lines 159 and 161 (will not run again; FAIL confirmed)}
 \end{itemize}

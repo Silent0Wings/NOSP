@@ -29,7 +29,7 @@ The network of idea \idearef{19}, trained on eight seeds, predicts one root axis
 \end{figure}
 
 \subsection*{Model}
-Residual MLP, width 128, depth 4, Fourier encoding with 3 bands, 100 epochs with patience 20. Eight seeds: 1337, 2024, 7, 11, 23, 42, 99, 314. Data as idea \idearef{18}. Device: \notrecorded.
+Residual MLP, width 128, depth 4, Fourier encoding with 3 bands, 100 epochs with patience 20 on the interleaved split, 200 epochs with patience 30 on the cap-holdout split. Eight seeds: 1337, 2024, 7, 11, 23, 42, 99, 314. Data as idea \idearef{18}. Device: the CPU (training log).
 \Cref{fig:o21-3} shows the training path.
 \begin{figure}[H]\centering
 \begin{tikzpicture}[node distance=6mm and 8mm]
