@@ -5,7 +5,7 @@ import re
 import conftest  # noqa: F401
 from conftest import IDEA, REPO
 
-SCRIPTS = ("run_flow.py", "recheck_math.py", "make_paths.py", "timed_run.py")
+SCRIPTS = ("run_flow.py", "recheck_math.py", "make_paths.py", "timed_run.py", "regen_report.py")
 
 
 def text(rel):
@@ -65,6 +65,19 @@ def test_the_tool_is_registered_in_the_root_build_and_writes_nothing_of_idea_26(
                  '"ray_work_reps.csv"', '"swap_cost.csv"', '"measure.json"'):
         assert name in tool, name
     assert "tree,role,bytes,reps,median_ms,p99_ms,store,ac_line_status" in tool   # the label tool's --load-ms format
+    # the cost breakdown's two counts, after the columns older readers know
+    assert "tree,role,segment,frames,cost_units,median_ms,p99_ms,box_tests,tri_tests" in tool
+    assert '"cost_unit_weights"' in tool
+
+
+def test_the_report_can_be_written_again_without_running_or_measuring_anything():
+    regen = text("scripts/regen_report.py")
+    for needle in ("timed_run", "run_tool", "subprocess", "os.system", "PIPE.main", "verdict"):
+        assert needle not in regen.split('"""', 2)[2], needle       # the code after the docstring
+    flow = text("scripts/run_flow.py")
+    body = flow[flow.index("def regenerate_report("):flow.index("# -- stages ---")]
+    for needle in ("run_tool(", "tool(", "write_verdict", "state.json\").write", "decide_gate"):
+        assert needle not in body, needle
 
 
 def test_the_flow_never_edits_idea_26_or_shared_code():
