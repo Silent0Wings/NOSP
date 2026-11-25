@@ -101,6 +101,7 @@ package "hdc" {
   rectangle "63 hdc 3bands fresh seeds\n<size:9>FAIL</size>" as n63 #C62828
   rectangle "64 hdc ensemble fresh seeds\n<size:9>FAIL</size>" as n64 #C62828
   rectangle "129 hdc offset nonparametric\n<size:9>FAIL</size>" as n129 #C62828
+  rectangle "177 axis split near view holdout\n<size:9>not run</size>" as n177 #FFFFFF
 }
 package "path" {
   rectangle "26 path segment swap scheduler\n<size:9>FAIL</size>" as n26 #C62828
@@ -109,6 +110,7 @@ package "path" {
   rectangle "37 per instance view bucket\n<size:9>FAIL</size>" as n37 #C62828
   rectangle "53 path segment swap with selector\n<size:9>FAIL</size>" as n53 #C62828
   rectangle "57 bucket table vs sah\n<size:9>FAIL</size>" as n57 #C62828
+  rectangle "178 path swap recheck\n<size:9>not run</size>" as n178 #FFFFFF
 }
 package "culling" {
   rectangle "27 svm curved occlusion split\n<size:9>FAIL</size>" as n27 #C62828
@@ -182,6 +184,8 @@ package "culling" {
   rectangle "174 scene table gpu bins pass\n<size:9>PASS</size>" as n174 #2E7D32
   rectangle "175 scene combined\n<size:9>PASS</size>" as n175 #2E7D32
   rectangle "176 ray scene shadow count\n<size:9>not run</size>" as n176 #FFFFFF
+  rectangle "179 curved occlusion large meshes\n<size:9>not run</size>" as n179 #FFFFFF
+  rectangle "180 two layer prefetch onion\n<size:9>not run</size>" as n180 #FFFFFF
 }
 package "knn" {
   rectangle "28 knn warm start split search\n<size:9>FAIL</size>" as n28 #C62828
@@ -449,4 +453,17 @@ n168 --> n175
 n75 --> n176
 n81 --> n176
 n169 ..> n176
+n22 --> n177
+n56 ..> n177
+n26 --> n178
+n53 ..> n178
+n27 --> n179
+n160 ..> n179
+n145 ..> n179
+n160 --> n180
+n165 --> n180
+n126 ..> n180
+n149 ..> n180
+n163 ..> n180
+n158 ..> n180
 @enduml

@@ -8,10 +8,10 @@
   "summary": "the catalog's one-line description + the first sentence of the abstract"
  },
  "counts": {
-  "ideas": 171,
+  "ideas": 175,
   "roots": 51,
-  "variant_edges": 148,
-  "builds_on_edges": 107
+  "variant_edges": 153,
+  "builds_on_edges": 115
  },
  "roots": [
   "01_axis_split_model1",
@@ -528,7 +528,9 @@
    "backlog": [
     "baseline-strength-sbvh"
    ],
-   "children": []
+   "children": [
+    "177_axis_split_near_view_holdout"
+   ]
   },
   {
    "id": "23_axis_split_model1_hdc_3bands_confirm",
@@ -612,7 +614,8 @@
     "path-segment-swap-scheduler"
    ],
    "children": [
-    "53_path_segment_swap_with_selector"
+    "53_path_segment_swap_with_selector",
+    "178_path_swap_recheck"
    ]
   },
   {
@@ -631,7 +634,9 @@
    "backlog": [
     "svm-curved-occlusion-split"
    ],
-   "children": []
+   "children": [
+    "179_curved_occlusion_large_meshes"
+   ]
   },
   {
    "id": "28_knn_warm_start_split_search",
@@ -3507,7 +3512,8 @@
    "children": [
     "165_configurable_onion_cache",
     "167_scene_visibility_caches",
-    "172_onscreen_checks"
+    "172_onscreen_checks",
+    "180_two_layer_prefetch_onion"
    ]
   },
   {
@@ -3614,7 +3620,8 @@
    ],
    "children": [
     "167_scene_visibility_caches",
-    "172_onscreen_checks"
+    "172_onscreen_checks",
+    "180_two_layer_prefetch_onion"
    ]
   },
   {
@@ -3857,6 +3864,103 @@
    ],
    "backlog": [
     "count-176-shadow-rays"
+   ],
+   "children": []
+  },
+  {
+   "id": "177_axis_split_near_view_holdout",
+   "number": 177,
+   "family": "hdc",
+   "summary": "Idea 22's axis-split Model 1 tested on unseen views close to the trained ones, sorted by their angle to the nearest trained view, with the early stop fixed and training on the GPU. Idea 22 failed 5/8 on a cap of directions 6 to 44 degrees away from any trained one, which is an extrapolation test, and two of its three failing seeds had stopped training at epoch 1 and epoch 11.",
+   "parent": "22_axis_split_model1_hdc_4bands_8seeds",
+   "parent_source": "one_line",
+   "parents": [
+    "22_axis_split_model1_hdc_4bands_8seeds"
+   ],
+   "builds_on": [
+    "56_classifier_vs_sah"
+   ],
+   "status": "not run",
+   "plans": [
+    "plan_177_axis_split_near_view_holdout.md"
+   ],
+   "backlog": [
+    "idea-177-build",
+    "idea-177-run"
+   ],
+   "children": []
+  },
+  {
+   "id": "178_path_swap_recheck",
+   "number": 178,
+   "family": "path",
+   "summary": "Idea 26's tree swaps along a camera path checked again: the real cost of a swap measured in ms, a large mesh and paths whose views really differ, the exact oracle only, no network. Idea 26 answered \"no\" from one bunny run, with a swap price that was chosen, not measured; idea 53 inherited that FAIL.",
+   "parent": "26_path_segment_swap_scheduler",
+   "parent_source": "one_line",
+   "parents": [
+    "26_path_segment_swap_scheduler"
+   ],
+   "builds_on": [
+    "53_path_segment_swap_with_selector"
+   ],
+   "status": "not run",
+   "plans": [
+    "plan_178_path_swap_recheck.md"
+   ],
+   "backlog": [
+    "idea-178-build",
+    "idea-178-run"
+   ],
+   "children": []
+  },
+  {
+   "id": "179_curved_occlusion_large_meshes",
+   "number": 179,
+   "family": "culling",
+   "summary": "Idea 27's curved occlusion field on large meshes: one weight set per anchor view fitted on the GPU, blended for the camera and scored in one GPU pass, timed as a whole frame against the whole-mesh draw. Idea 27 never reached a frame time: it was tested on two small meshes, its fits ran on the CPU one view at a time, and its one small formula for every view fitted badly.",
+   "parent": "27_svm_curved_occlusion_split",
+   "parent_source": "one_line",
+   "parents": [
+    "27_svm_curved_occlusion_split"
+   ],
+   "builds_on": [
+    "160_gpu_visibility_onion_cache",
+    "145_table_vs_live_occlusion"
+   ],
+   "status": "not run",
+   "plans": [
+    "plan_179_curved_occlusion_large_meshes.md"
+   ],
+   "backlog": [
+    "idea-179-build",
+    "idea-179-run"
+   ],
+   "children": []
+  },
+  {
+   "id": "180_two_layer_prefetch_onion",
+   "number": 180,
+   "family": "culling",
+   "summary": "Two-layer inference on a copy of the onion cache of winners 160 and 165: layer 1 answers now as the winners do, layer 2 runs the network ahead of time for the zone the camera is about to enter. The winners keep the list of visible parts computed for one camera position and reuse it while the camera stays inside a small zone; the frame that leaves the zone pays for a network run.",
+   "parent": "160_gpu_visibility_onion_cache",
+   "parent_source": "one_line",
+   "parents": [
+    "160_gpu_visibility_onion_cache",
+    "165_configurable_onion_cache"
+   ],
+   "builds_on": [
+    "126_free_view_predictive_masks",
+    "149_gpu_resident_visibility",
+    "163_gpu_visibility_jumpy_camera",
+    "158_onion_low_latency_gpu"
+   ],
+   "status": "not run",
+   "plans": [
+    "plan_180_two_layer_prefetch_onion.md"
+   ],
+   "backlog": [
+    "idea-180-build",
+    "idea-180-run"
    ],
    "children": []
   }
@@ -5135,6 +5239,71 @@
   {
    "from": "169_scene_shadow_tables",
    "to": "176_ray_scene_shadow_count",
+   "kind": "builds_on"
+  },
+  {
+   "from": "22_axis_split_model1_hdc_4bands_8seeds",
+   "to": "177_axis_split_near_view_holdout",
+   "kind": "variant"
+  },
+  {
+   "from": "56_classifier_vs_sah",
+   "to": "177_axis_split_near_view_holdout",
+   "kind": "builds_on"
+  },
+  {
+   "from": "26_path_segment_swap_scheduler",
+   "to": "178_path_swap_recheck",
+   "kind": "variant"
+  },
+  {
+   "from": "53_path_segment_swap_with_selector",
+   "to": "178_path_swap_recheck",
+   "kind": "builds_on"
+  },
+  {
+   "from": "27_svm_curved_occlusion_split",
+   "to": "179_curved_occlusion_large_meshes",
+   "kind": "variant"
+  },
+  {
+   "from": "160_gpu_visibility_onion_cache",
+   "to": "179_curved_occlusion_large_meshes",
+   "kind": "builds_on"
+  },
+  {
+   "from": "145_table_vs_live_occlusion",
+   "to": "179_curved_occlusion_large_meshes",
+   "kind": "builds_on"
+  },
+  {
+   "from": "160_gpu_visibility_onion_cache",
+   "to": "180_two_layer_prefetch_onion",
+   "kind": "variant"
+  },
+  {
+   "from": "165_configurable_onion_cache",
+   "to": "180_two_layer_prefetch_onion",
+   "kind": "variant"
+  },
+  {
+   "from": "126_free_view_predictive_masks",
+   "to": "180_two_layer_prefetch_onion",
+   "kind": "builds_on"
+  },
+  {
+   "from": "149_gpu_resident_visibility",
+   "to": "180_two_layer_prefetch_onion",
+   "kind": "builds_on"
+  },
+  {
+   "from": "163_gpu_visibility_jumpy_camera",
+   "to": "180_two_layer_prefetch_onion",
+   "kind": "builds_on"
+  },
+  {
+   "from": "158_onion_low_latency_gpu",
+   "to": "180_two_layer_prefetch_onion",
    "kind": "builds_on"
   }
  ],
