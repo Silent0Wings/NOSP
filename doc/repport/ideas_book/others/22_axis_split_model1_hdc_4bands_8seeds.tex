@@ -29,7 +29,7 @@ The same network as idea \idearef{20}, trained on eight random seeds. It predict
 \end{figure}
 
 \subsection*{Model}
-Residual MLP, width 128, depth 4, Fourier encoding with 4 bands, 100 epochs with patience 20. Eight seeds: 1337, 2024, 7, 11, 23, 42, 99, 314. Data as idea \idearef{18}. Device: \notrecorded.
+Residual MLP, width 128, depth 4, Fourier encoding with 4 bands, 100 epochs with patience 20 on the interleaved split, 200 epochs with patience 30 on the cap-holdout split. Eight seeds: 1337, 2024, 7, 11, 23, 42, 99, 314. Data as idea \idearef{18}. Device: the CPU (training log).
 \Cref{fig:o22-3} shows the training path.
 \begin{figure}[H]\centering
 \begin{tikzpicture}[node distance=6mm and 8mm]
@@ -90,7 +90,7 @@ Seeds & Meshes & Training & Inference & Result \\\midrule
 \end{nospchart}
 
 \subsection*{Limits and disclaimer}
-Three of eight seeds fail on the cap-holdout split. Four bands do not beat three bands here: idea \idearef{21} passed 7 of 8, this idea passed 5 of 8. The cap-holdout gate is the limit: its test views sit in a region the model rarely sees.
+Three of eight seeds fail on the cap-holdout split. On the interleaved split this idea passes 8 of 8: there every 10th view is held out, about 6 degrees from a trained view. The cap-holdout split is the limit. Its test views are every direction with y above 0.7 (150 of the 1000 directions, 900 views), and the model never sees that region: no training view lies inside it. The test views are 6 to 44 degrees from the nearest training direction (median about 16). It is a stress test of guessing outside the trained region, not a test of nearby views. Idea \idearef{21} passed 7 of 8 and this idea passed 5 of 8, but this does not prove that four bands are worse than three. Part of the gap is an early-stopping fault: two of the three failing seeds (1337 and 7) stopped early on a noisy validation signal, and seed 7 kept its weights from epoch 1. One fixed plane, picked on the cap test views themselves, scores a pooled eta of 0.94 there, higher than every model (best 0.656). I closed the cap question on 2026-10-18 as an interleaved-only result. A variant with a test on close views is planned as idea 177.
 
 \subsection*{Cost}
 Run time: \notrecorded. Training time: \notrecorded.
@@ -99,5 +99,9 @@ Run time: \notrecorded. Training time: \notrecorded.
 \begin{itemize}[nosep]
   \src{playground/_output/22_axis_split_model1_hdc_4bands_8seeds/full/verdict.json}{FAIL 5 of 8; per-seed values}
   \src{playground/22_axis_split_model1_hdc_4bands_8seeds/README.md}{seed list and gate}
+  \src{playground/22_axis_split_model1_hdc_4bands_8seeds/configs/model1_cost_aware.yaml}{cap-holdout: y above 0.7, 200 epochs, patience 30}
+  \src{playground/_output/22_axis_split_model1_hdc_4bands_8seeds/full/03_train/train_cap_holdout.log}{device cpu; epochs run and best epoch per seed}
+  \src{playground/_output/22_axis_split_model1_hdc_4bands_8seeds/full/06_eval/seed7_cap_holdout.md}{fixed plane 0.94 against the model}
+  \src{.ignore/todo/todo.md}{entry model1-hdc-cap-holdout-degenerate: closed as interleaved-only, 2026-10-18}
   \src{playground/_output/21_axis_split_model1_hdc_3bands_8seeds/full/verdict.json}{comparison with idea 21}
 \end{itemize}

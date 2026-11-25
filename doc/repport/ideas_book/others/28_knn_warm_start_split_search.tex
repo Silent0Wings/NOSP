@@ -39,10 +39,10 @@ The three nearest labelled poses give a small window of candidate planes (their 
   \node[font=\scriptsize, text width=4.6cm, align=center] at (0,-1.1) {only the windows are scored (magenta: skipped)};}%
   {Candidate planes on one axis, as an example. Illustration, not a measured view.\label{fig:o28-sbs}}
 \subsection*{Model}
-No model is trained. I fixed the window width W = 10 on the training data before reading any held-out result. It is the smallest value that reached 95 \% on every seed in leave-one-out tests. The freeze did not reach its own target (\texttt{reached: False}).
+No model is trained. I fixed the window width W = 10 on the training data before reading any held-out result. The rule was to take the smallest W that reached 95 \% on every seed in leave-one-out tests. No W reached 95 \%: the best was 87.1 \% at W = 10. So the rule fell back to the largest W in the grid (\texttt{reached: False}).
 
 \subsection*{Test gate}
-For every seed and split, four things must hold. The window keeps at most 15 \% of candidates on average. It keeps the rank correlation (rho) at least 0.97 on at least 95 \% of non-flat held-out poses. It beats the global top-m choice by at least 10 points. It runs at least 4 times faster than the full sweep.
+For every seed and split, four things must hold. The window keeps at most 15 \% of candidates on average. It keeps rho at least 0.97 on at least 95 \% of non-flat held-out poses; rho is the share of the possible gain over SAH that the chosen plane keeps (it is not a rank correlation). It beats the global top-m choice by at least 10 points. It runs at least 4 times faster than the full sweep.
 \Cref{fig:o28-3} shows the gate.
 \begin{figure}[H]\centering
 \begin{tikzpicture}[node distance=5mm and 7mm]
@@ -62,7 +62,7 @@ Gate, as recorded: every seed x split must pass all four criteria. Result: 0 of 
   \nospmsg{1}{2}{static check first}
   \nospguard{2}{no fake data, launcher, gate spec}{BROKEN: ERROR verdict}
   \nospmsg{1}{3}{full run: dataset, offline window sweep}
-  \nospguard{3}{freeze W: smallest W with 95 \% leave-one-out}{W = 10, target not reached}
+  \nospguard{3}{freeze W: smallest W with 95 \% leave-one-out}{W = 10 (largest), no W reached 95 \%}
   \nospmsg{3}{4}{masked\_cpp: window arm at the frozen W}
   \nospmsg{3}{4}{baselines: global top-m, stride}
   \nospreply{4}{3}{costs and rho}
@@ -82,7 +82,7 @@ Global top-m at the same budget & bunny & none & none & 82.6 \% (reference) \\\b
 \end{table}
 
 \subsection*{Limits and disclaimer}
-The window scores too many candidates to meet the 15 \% limit, and the frozen W did not reach its own target. The gate was proposed by the agent and my confirmation was pending when the run was made. Smoke runs prove the wiring only.
+The window scores too many candidates to meet the 15 \% limit, and no W reached the 95 \% target. The FAIL comes from a full run on 2026-11-05 (0 of 6 units), not from a smoke run. The 6 units are really 2: the three seed datasets hold the same poses, so each split gives the same numbers three times. The gate was a proposal when the run was made; I confirmed the FAIL with the thresholds as written on 2026-11-05 (recorded in the backlog). Limits of the design: the window has a fixed width, there is no coarse-then-fine search and no early exit, and the candidates are scored one after another.
 
 \subsection*{Cost}
 Run time: \notrecorded. Training: none.
@@ -91,5 +91,7 @@ Run time: \notrecorded. Training: none.
 \begin{itemize}[nosep]
   \src{playground/_output/28_knn_warm_start_split_search/full/verdict.json}{FAIL 0 of 6; frozen W 10}
   \src{playground/_output/28_knn_warm_start_split_search/full/06_gate/reports/warm_start_summary.md}{Pareto table (k = 3, W = 10: 23.1 \%, 90.8 \%); freeze not reached}
-  \src{playground/28_knn_warm_start_split_search/README.md}{gate, stages, pending my confirmation}
+  \src{playground/_output/28_knn_warm_start_split_search/full/03_freeze_w/freeze_w.json}{no W reached 95 \%; best 87.1 \% at W = 10; same value on every seed}
+  \src{playground/28_knn_warm_start_split_search/README.md}{gate, stages, gate marked as proposed}
+  \src{.ignore/todo/todo.md}{entry knn-warm-start-split-search: FAIL confirmed with thresholds as written, 2026-11-05}
 \end{itemize}

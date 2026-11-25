@@ -20,7 +20,7 @@ Five trees of one mesh are built along a user's camera path and kept on disk; on
       label={[font=\scriptsize, text=nospCpu, anchor=north east]south east:CPU, as designed}] {};
   \end{scope}
 \end{tikzpicture}
-\caption{26 architecture, as designed: five trees wait on disk, one is in memory, and a swap costs a measured load time.}\label{fig:o26-1}
+\caption{26 architecture, as designed: five trees wait on disk, one is in memory, and a swap costs a load time. The load time was measured (0.36 ms, median); the score did not charge it as milliseconds of a frame (see the limits).}\label{fig:o26-1}
 \end{figure}
 \begin{figure}[H]\centering
 \begin{tikzpicture}[node distance=22mm]
@@ -31,7 +31,7 @@ Five trees of one mesh are built along a user's camera path and kept on disk; on
   \draw[nosp/trans] (l) to node[above] {load time paid} (a);
   \draw[nosp/trans, bend left=40] (a) to node[below] {another tree swapped in} (d);
 \end{tikzpicture}
-\caption{26 states of a tree: only one tree is active at a time, and each swap pays a measured load time.}\label{fig:o26-st}
+\caption{26 states of a tree: only one tree is active at a time, and each swap pays a load time.}\label{fig:o26-st}
 \end{figure}
 
 \subsection*{Visual}
@@ -42,7 +42,7 @@ Five trees of one mesh are built along a user's camera path and kept on disk; on
 \end{figure}
 
 \subsection*{Model}
-Planned: a network (Model 5) that predicts the next swap event within a horizon of 8 segments. No model is trained: the flow stopped at Gate 1.
+Planned: a network (Model 5) that predicts the next swap event within a horizon of 8 segments. No model is trained: the flow stopped at Gate 1. There was one full run (2026-11-05, about 5 minutes), on the bunny only, on one path (great circle) cut into 64 segments.
 
 \subsection*{Test gate}
 Gate 1 (before any training): at the headline cost weight (lambda = 1), in at least one regime, the oracle schedule must beat both the best single tree and the whole-path tree by at least 1 \% pooled cost. Gate 2 (the model) was never reached.
@@ -94,7 +94,7 @@ Free-swap control, lambda 0 & bunny, great-circle path & none & none & 0.90 \% t
 \end{nospchart}
 
 \subsection*{Limits and disclaimer}
-With swap costs counted, the schedule does not beat one whole-path tree. The gain only appears when swaps are free, which is not the real case. The quick run (16 segments) also found nothing to learn. The network was never trained, so nothing is said about its runtime.
+With the swap price of the gate (lambda 1), the schedule does not beat one whole-path tree. That price is not a measured frame cost. A real load took 0.36 ms (median). The score charged lambda times the load, and lambda 1 prices one swap like a whole segment of ray work. I did not measure which lambda is the real one. With free swaps (lambda 0) the gain over one whole-path tree was 1.72 \% on the same path and 0.90 \% on perturbed paths, so even free swaps gain little here. The run is one full run (2026-11-05, about 5 minutes) on the bunny only, one path, 64 segments. The verdict is a bound on one small mesh and one path, not a proof. The network was never trained, so nothing is said about its runtime. A re-check on a large mesh, with the swap cost measured in milliseconds, is planned as idea 178.
 
 \subsection*{Cost}
 Run time: \notrecorded. Training: none.
@@ -102,6 +102,7 @@ Run time: \notrecorded. Training: none.
 \subsection*{Sources}
 \begin{itemize}[nosep]
   \src{playground/_output/26_path_segment_swap_scheduler/full/verdict.json}{FAIL, stopped at Gate 1; the gain values per regime and lambda}
-  \src{playground/_output/26_path_segment_swap_scheduler/quick/verdict.json}{quick: nothing to learn (smoke only)}
+  \src{playground/_output/26_path_segment_swap_scheduler/full/03_label_great_circle/great_circle/load_times.csv}{measured load time per tree}
+  \src{src/tools/SwapSchedulerMain.cpp}{lines 1134 to 1137: lambda unit = median segment cost over median load time}
   \src{playground/26_path_segment_swap_scheduler/README.md}{owner and default decisions, gates 1 and 2}
 \end{itemize}

@@ -1,7 +1,7 @@
 \ideaheader{30\_knn\_active\_labelling}{Idea 30: kNN active labelling}{\verdictFail}{knn}{mix}{CPU}{speed}{Spends the expensive labels only on poses where the neighbours disagree.}
 
 \subsection*{Mechanism}
-Labelling one pose costs a full sweep over 153 candidate planes. The idea scores each unlabelled pose by how much its labelled neighbours disagree (votes and outcomes), and labels the most uncertain poses first, in batches. Unlabelled poses are then served by their neighbours. No network is involved.
+Labelling one pose costs a full sweep over 153 candidate planes. The idea scores each unlabelled pose by how much its labelled neighbours disagree (votes and outcomes), and labels the most uncertain poses first, in batches. Unlabelled poses are then served by their neighbours. No network is in the gated part.
 
 \subsection*{Architecture}
 \Cref{fig:o30-arch} shows which part runs where: poses are scored and labelled on the CPU, one batch at a time.
@@ -18,7 +18,7 @@ Labelling one pose costs a full sweep over 153 candidate planes. The idea scores
     \node[draw=nospCpu, dashed, rounded corners, fit=(sc)(lab)(srv), inner sep=6pt, label={[font=\scriptsize, text=nospCpu]south east:CPU}] {};
   \end{scope}
 \end{tikzpicture}
-\caption{30 architecture: no network and no GPU; labels are spent batch by batch where the neighbours disagree.}\label{fig:o30-arch}
+\caption{30 architecture: no network and no GPU in the gated part; labels are spent batch by batch where the neighbours disagree.}\label{fig:o30-arch}
 \end{figure}
 
 \subsection*{Visual}
@@ -39,7 +39,7 @@ Labelling one pose costs a full sweep over 153 candidate planes. The idea scores
   {Illustration, not a measured view: the same number of labelled poses (dots on a line, a simplification) spread evenly or packed where the neighbours disagree.\label{fig:o30-sbs}}
 
 \subsection*{Model}
-No model is trained. Five pool subsets, each with three seeds for the random choice. The budget is 30 \% of the pool; the comparison arm is a fixed, evenly spaced (Fibonacci \citep{gonzalez2010measurement}) choice at the same budget.
+The gated part trains no model. The run used one pool of 20,010 bunny poses, cut into five separate subsets of 4,002 poses each, and a separate test set of 600 poses. Six report-only networks (Model 1) were also trained on the first subset: three seeds on the kNN choice and three on a random choice. They are not part of the gate. The budget is 30 \% of the subset; the comparison arm is a fixed, evenly spaced (Fibonacci \citep{gonzalez2010measurement}) choice at the same budget.
 
 \subsection*{Test gate}
 For at least 4 of 5 pool subsets: at a budget of 30 \%, the kNN choice keeps rho at least 0.97 on non-flat test views within 2 points of the full pool, and at least 5 points above the Fibonacci choice.
@@ -78,8 +78,8 @@ Gate, as recorded: at least 4 of 5 pool subsets must pass. Result: 0 of 5.
 \caption{30 against its baselines (full run, 2026-11-05).}\label{tab:o30-4}
 \begin{tabularx}{\linewidth}{@{}Q@{}}\toprule
 Arm & Meshes & Training & Inference & Result \\\midrule
-kNN choice at 30 \% (mean of subsets) & bunny \citep{turk1994zippered}, 1000 views & none & none & gap to full pool 13.66 points (limit 2); kept share 48 \% \\
-Fibonacci choice at 30 \% (reference) & bunny, 1000 views & none & none & kNN lead over it $-5.19$ points (needs $+5$) \\\bottomrule
+kNN choice at 30 \% (mean of subsets) & bunny \citep{turk1994zippered}, 5 subsets of 4,002 poses, 600 test poses & none in the gate & none & gap to full pool 13.66 points (limit 2) \\
+Fibonacci choice at 30 \% (reference) & bunny, same subsets and test poses & none in the gate & none & kNN lead over it $-5.19$ points (needs $+5$) \\\bottomrule
 \end{tabularx}
 \end{table}
 \Cref{fig:o30-c1} charts the table's numbers.
@@ -89,14 +89,16 @@ Fibonacci choice at 30 \% (reference) & bunny, 1000 views & none & none & kNN le
 \end{nospchart}
 
 \subsection*{Limits and disclaimer}
-The choice of labels is worse than an evenly spaced choice on average. With 30 \% of labels, the kNN set misses far more of the full pool's quality than the gate allows. The labelling cost was 43.7 ms per pose on average (measured in the run). The quick run was incomplete (smoke only).
+The choice of labels is worse than an evenly spaced choice in every subset. It also lost to a plain random choice in 4 of the 5 subsets. With 30 \% of labels, the kNN set misses far more of the full pool's quality than the gate allows. The full run was complete (2026-11-05). The gate was still marked as proposed in \path{configs/gate.yaml} when it ran. The 43.7 ms per pose is the ordinary cost of making one ground-truth label (a sweep over the candidate planes with ray casting on CPU threads). It is the same for every method and is not part of the gate. The kept share of 48 \% in the verdict file belongs to the separate condensing step, not to the kNN choice. The quick run was incomplete (smoke only) and is not a result.
 
 \subsection*{Cost}
-Labelling cost: 43.7 ms per pose on average (\texttt{mean\_ms\_per\_label}). Run time: \notrecorded. Training: none.
+Labelling cost: 43.7 ms per pose on average (\texttt{mean\_ms\_per\_label}); this is the ground-truth labelling cost, the same for every method. Run time: \notrecorded. Training: none in the gate; six report-only networks, training time \notrecorded.
 
 \subsection*{Sources}
 \begin{itemize}[nosep]
   \src{playground/_output/30_knn_active_labelling/full/verdict.json}{FAIL 0 of 5; mean gap, lead, kept share, ms per label}
+  \src{playground/_output/30_knn_active_labelling/full/09_gate/active_labelling_summary.md}{pool and test sizes; every arm per subset}
+  \src{playground/30_knn_active_labelling/configs/gate.yaml}{status: proposed; report-only Model 1}
   \src{playground/_output/30_knn_active_labelling/quick/verdict.json}{quick INCOMPLETE (smoke only)}
   \src{playground/30_knn_active_labelling/README.md}{idea, acquisition rule, gate text, result}
 \end{itemize}

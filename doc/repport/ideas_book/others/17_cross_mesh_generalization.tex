@@ -2,7 +2,7 @@
 
 \subsection*{Mechanism}
 The network takes the camera pose and eight invariant shape descriptors of the mesh, and predicts a split. It is tested by leave-one-mesh-out: each mesh in turn is held out and never seen in training.
-\Cref{fig:o17-1} shows the idea at run time.
+\Cref{fig:o17-1} shows the idea as designed. No build and no run-time path was ever run: the test only looked up the cost of the predicted split in the labelled sweep.
 \begin{figure}[H]\centering
 \begin{tikzpicture}[node distance=6mm and 9mm]
   \node[nosp/data] (in) {pose + 8 mesh descriptors};
@@ -11,11 +11,11 @@ The network takes the camera pose and eight invariant shape descriptors of the m
   \node[nosp/box, right=of sah] (out) {cost on the unseen mesh};
   \draw[nosp/arrow] (in) -- (net); \draw[nosp/arrow] (net) -- (sah); \draw[nosp/arrow] (sah) -- (out);
 \end{tikzpicture}
-\caption{17 at run time.}\label{fig:o17-1}
+\caption{17 as designed (the run-time path was never run or timed).}\label{fig:o17-1}
 \end{figure}
 
 \subsection*{Architecture}
-\Cref{fig:o17-arch} shows what is built offline and what runs at run time.
+\Cref{fig:o17-arch} shows what is built offline and what would run at run time. The lower row is the design, not a measurement.
 \begin{figure}[H]\centering
 \begin{tikzpicture}
   \node[nosp/data, text width=2.4cm] (d) at (0,3.2) {5 meshes, 80 views each};
@@ -30,11 +30,11 @@ The network takes the camera pose and eight invariant shape descriptors of the m
   \draw[nosp/arrow] (net) -- node[above, font=\scriptsize, fill=white, inner sep=1pt] {split} (split);
   \draw[nosp/arrow] (split) -- node[above, font=\scriptsize, fill=white, inner sep=1pt] {tree} (out);
   \begin{scope}[on background layer]
-    \node[draw=nospModel, dashed, rounded corners, fit=(d)(tr), inner sep=6pt, label={[font=\scriptsize, text=nospModel]above:offline, per fold (training device not recorded)}] {};
-    \node[draw=nospCpu, dashed, rounded corners, fit=(net)(split), inner sep=6pt, label={[font=\scriptsize, text=nospCpu]below:CPU, at run time}] {};
+    \node[draw=nospModel, dashed, rounded corners, fit=(d)(tr), inner sep=6pt, label={[font=\scriptsize, text=nospModel]above:offline, per fold (trained on the CPU)}] {};
+    \node[draw=nospCpu, dashed, rounded corners, fit=(net)(split), inner sep=6pt, label={[font=\scriptsize, text=nospCpu]below:design: CPU, at run time (never run)}] {};
   \end{scope}
 \end{tikzpicture}
-\caption{17 architecture: the network is trained offline, once per fold, on four meshes; at run time it reads the pose and the eight descriptors of the mesh and gives the split.}\label{fig:o17-arch}
+\caption{17 architecture: the network is trained offline, once per fold, on four meshes. By design it would read the pose and the eight descriptors of the mesh at run time and give the split; that part was never run.}\label{fig:o17-arch}
 \end{figure}
 
 \subsection*{Visual}
@@ -45,7 +45,7 @@ The network takes the camera pose and eight invariant shape descriptors of the m
 \end{figure}
 
 \subsection*{Model}
-One conditioned network over five meshes (bunny\citep{turk1994zippered}, elongated diagonal, high depth complexity, curved torus, ellipsoid cluster), 80 views per mesh. Training: four meshes per fold, the fifth held out. Device: \notrecorded.
+One conditioned network over five meshes (bunny\citep{turk1994zippered}, elongated diagonal, high depth complexity, curved torus, ellipsoid cluster), 80 views per mesh. Training: four meshes per fold, the fifth held out. That is 320 training rows per fold, one seed (1337) and 20 epochs. Device: the CPU (the training script never moves the model to the GPU).
 \Cref{fig:o17-3} shows the leave-one-mesh-out path.
 \begin{figure}[H]\centering
 \begin{tikzpicture}[node distance=6mm and 8mm]
@@ -73,7 +73,7 @@ One conditioned network over five meshes (bunny\citep{turk1994zippered}, elongat
 \caption{Schematic: the leave-one-mesh-out folds. Each row holds out one of the five meshes and trains on the other four.\label{fig:o17-lomo}}
 \end{figure}
 \subsection*{Test gate}
-Gate: mean leave-one-mesh-out eta at least 0.2 across the 5 held-out meshes.
+Gate: mean leave-one-mesh-out eta at least 0.2 across the 5 held-out meshes. The gate has no time term: this is a quality test only.
 \Cref{fig:o17-4} shows the gate.
 \begin{figure}[H]\centering
 \begin{tikzpicture}[node distance=5mm and 7mm]
@@ -119,14 +119,17 @@ Mean over 5 folds & 5 meshes & 4 meshes each & CPU & mean eta $-13.76$; pooled $
 \end{nospchart}
 
 \subsection*{Limits and disclaimer}
-The model is worse than SAH~\citep{goldsmith1987automatic,macdonald1990heuristics} on every held-out mesh (SAH ratio 1.16 on average). Five meshes is a small set. I closed the line: the FAIL stands, and tuning per fold was not reopened (2026-11-05). The quick run also failed (mean eta $-12.57$).
+This is a quality failure. No time was ever measured, and the run-time path in the figures is the design only. The model is worse than SAH~\citep{goldsmith1987automatic,macdonald1990heuristics} on every held-out mesh (SAH ratio 1.16 on average). The data is thin: five meshes, 80 views each, so 320 training rows per fold, with one seed and 20 epochs. The training ran on the CPU. On the bunny fold the model collapsed: it gave the same axis for all 80 views. The headline mean eta of $-13.76$ is unstable, because it averages per-view ratios over a very small headroom; the pooled value of $-4.08$ is the steadier figure. Three later ideas with the same goal (\idearef{31}, \idearef{49}, \idearef{50}) also failed on quality. I closed the line: the FAIL stands, and tuning per fold was not reopened (2026-11-05). The quick run also failed (mean eta $-12.57$).
 
 \subsection*{Cost}
-Run time: \notrecorded. Training time: \notrecorded.
+Run time: never measured (no run-time path was run). Training time: \notrecorded.
 
 \subsection*{Sources}
 \begin{itemize}[nosep]
   \src{playground/_output/17_cross_mesh_generalization/full/verdict.json}{FAIL 0 of 1; mean, pooled and cost values}
+  \src{playground/_output/17_cross_mesh_generalization/full/05_summary/lomo_summary.md}{per-fold table, views and epochs}
+  \src{playground/_output/17_cross_mesh_generalization/full/04_lomo_eval/fold0_bunny_predictions.csv}{bunny fold: one axis for all 80 views}
+  \src{scripts/cross_mesh_model.py}{training code: one seed, no GPU}
   \src{playground/17_cross_mesh_generalization/README.md}{results table per held-out mesh; architecture; LOMO}
   \src{.ignore/owner_decisions.md}{lines 62 and 155 (FAIL stands; no nested tuning)}
 \end{itemize}

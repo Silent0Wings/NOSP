@@ -17,3 +17,9 @@ The abbreviations below are used across the book.
 \nospcard{SIMD / SSE2}{single instruction, multiple data; SSE2 is the 128-bit CPU vector set}
 \nospcard{T100k, T250k, T500k}{the three mesh size tiers: about 100\,000, 250\,000 and 500\,000 triangles}
 \end{nospcards}
+
+% Level explained for the reader (owner, 2026-11-24): the idea pages show it in their header table.
+\noindent\textbf{The Level line of an idea page.} Each idea page starts with a small table. Its Level line says
+where the idea's run-time work happens: on the CPU, on the GPU, or CPU+GPU. CPU+GPU means one part runs on
+each. For idea \idearef{27} the curved score is on the CPU and the drawing is on the GPU. It does not mean that the same network
+runs on both. For an idea that never reached a timed run, Level describes the design, not a measurement.
