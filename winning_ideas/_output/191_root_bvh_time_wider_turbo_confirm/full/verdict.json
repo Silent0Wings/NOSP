@@ -1,0 +1,153 @@
+{
+  "idea": "191_root_bvh_time_wider_turbo_confirm",
+  "verdict": "PASS",
+  "exit_code": 0,
+  "gate": "for every mesh in the pre-listed set of 26 meshes (the meshes of ideas 75 and 78, other than idea 80's four, whose recorded counted pick / default SAH is below 0.98), on the held-out unseen directions (cap_holdout): pooled median traversal time of the per-view pick / pooled median traversal time of the default SAH tree < 1, and the upper end of its 95 % bootstrap CI over whole directions < 1. An A/A control of two separate copies of the default SAH tree must have a CI half-width of at most 0.5 % and a ratio within 0.25 % of 1 on every mesh; if it does not, the verdict is INCOMPLETE, recorded BLOCKED.",
+  "passed": 26,
+  "total": 26,
+  "key_metrics": {
+    "high_depth_complexity_ratio_vs_sah": 0.9552475572152856,
+    "lowpoly_9750bf6006a340988972e718f2c262f7_ratio_vs_sah": 0.9781713406939035,
+    "curved_torus_ratio_vs_sah": 0.9531042255262384,
+    "lowpoly_08f98aacb6dd4fe2944db7d93624d12b_ratio_vs_sah": 0.9856218955587481,
+    "suzane_lvl_1_ratio_vs_sah": 0.9641247322297463,
+    "thin_de99909c8ede482dbd0e081936c97247_ratio_vs_sah": 0.9271866135789939,
+    "lowpoly_c789ae2785584256873929f3fd2621a2_ratio_vs_sah": 0.9788331927409283,
+    "clutter_1060361948a049489e30ecfd98d0fcb0_ratio_vs_sah": 0.9119391393521756,
+    "uneven_detail_scene_ratio_vs_sah": 0.9451756181872255,
+    "thin_718f759b61924936997ef0dc0ba0d7a2_ratio_vs_sah": 0.970316852683841,
+    "architecture_d541383370f147bfbbd4930152b15c14_ratio_vs_sah": 0.772186048919696,
+    "interior_64566aa3646e4b5e87ec45e7e2775def_ratio_vs_sah": 0.9593359509951668,
+    "organic_ce566539ee7c4e2dabe5767154a1cbfc_ratio_vs_sah": 0.9519713627705805,
+    "interior_e6113364a9ce4495876a15af3e021606_ratio_vs_sah": 0.9497661011574865,
+    "clutter_cbc1a5745e7b4c2a959eae202d4e08a3_ratio_vs_sah": 0.9609079000577202,
+    "clutter_ddc4513b011945ca996952bd1ff3204a_ratio_vs_sah": 0.7341509993378798,
+    "organic_fa01dd548d3e4164bce483005d5c1f49_ratio_vs_sah": 0.9359984714293084,
+    "interior_8160094ef724462d80ad46660461f5d1_ratio_vs_sah": 0.824736198303875,
+    "architecture_c0fb4f8dfd284602971dce611ebf04ec_ratio_vs_sah": 0.9604376290310116,
+    "architecture_870f1367c3bd4f5fb2256513cd40402f_ratio_vs_sah": 0.9056605412310265,
+    "thin_5c833c5c09034a46b928f6fbef3f9999_ratio_vs_sah": 0.9707116086987658,
+    "interior_3791a3b9092f42de8fd2cd197fa8d34c_ratio_vs_sah": 0.9128280448940003,
+    "clutter_17364d5099134979b6e54df14195d851_ratio_vs_sah": 0.8057804959186132,
+    "thin_84d49dc0a9214b17ad48eda985f80dea_ratio_vs_sah": 0.9799632306487074,
+    "architecture_db92d31d66a24188a6ce2edf806f36a8_ratio_vs_sah": 0.12553143040628606,
+    "organic_cefd12d475764ecd9b21c6abdb77d7eb_ratio_vs_sah": 0.9598403102144837
+  },
+  "mode": "full",
+  "dataset": null,
+  "report": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\191_root_bvh_time_wider_turbo_confirm\\full\\gate_summary.md",
+  "detail": "every mesh must satisfy ratio_vs_sah < 1 and ci_upper_vs_sah < 1: 26/26 pass",
+  "finished_utc": "2026-11-25T21:39:28+00:00",
+  "provenance": {
+    "flow_sha256": "f562c65bc92243e567dd3ca729581f279fa3fd67375986478c06060def084722",
+    "shared_sha256": "5cb29641ffbb8f7a33ec83e519149985ab54d2237680b70132604755e4b9b108",
+    "imported_sha256": {},
+    "shared_scoped_sha256": "5a1cdf4315d74f16e01ea8e66a2b41f7bdf8f3461722e134c1ea020a6c16de30",
+    "shared_modules": [
+      "flow_common.py",
+      "gate_spec.py",
+      "import_scan.py",
+      "pipeline.py",
+      "power_guard.py",
+      "predict_onnx.py",
+      "stages.py",
+      "thermal.py"
+    ],
+    "git_commit": "efeaa60d756696a05e3d448942e5c6a675807f4f",
+    "git_dirty": true,
+    "hardware": {
+      "machine_id": "amd-5900hs-laptop",
+      "cpu": "AMD Ryzen 9 5900HS with Radeon Graphics",
+      "cores": 8,
+      "threads": 16,
+      "ram_gb": 31.4,
+      "os": "Microsoft Windows 11 Pro 10.0.26200",
+      "gpus": [
+        {
+          "name": "Meta Virtual Monitor",
+          "driver": "11.1.45.729"
+        },
+        {
+          "name": "NVIDIA GeForce RTX 3080 Laptop GPU",
+          "driver": "32.0.16.1088"
+        },
+        {
+          "name": "AMD Radeon(TM) Graphics",
+          "driver": "31.0.21924.61"
+        }
+      ],
+      "power_plan": "Turbo",
+      "battery_status": 2
+    },
+    "binaries": [
+      {
+        "path": "build-variants/x80/bin/nosp_x80_timer.exe",
+        "sha256": "c96c7bfa4484f4a66305f53b761a8ea686dc1e7ed3a298276a36b50f2b45f8f5",
+        "stage": ""
+      }
+    ],
+    "stages": [
+      {
+        "name": "inputs",
+        "status": "ran",
+        "code_sha256": "9e8a7e8f7129aad7856fa6a95b9f278825e06eef289cc657a3023284cebbd85a",
+        "seconds": 0.106
+      },
+      {
+        "name": "timing",
+        "status": "ran",
+        "code_sha256": "9e8a7e8f7129aad7856fa6a95b9f278825e06eef289cc657a3023284cebbd85a",
+        "seconds": 1196.121
+      },
+      {
+        "name": "parity",
+        "status": "ran",
+        "code_sha256": "9e8a7e8f7129aad7856fa6a95b9f278825e06eef289cc657a3023284cebbd85a",
+        "seconds": 0.224
+      },
+      {
+        "name": "gate",
+        "status": "ran",
+        "code_sha256": "9e8a7e8f7129aad7856fa6a95b9f278825e06eef289cc657a3023284cebbd85a",
+        "seconds": 0.275
+      }
+    ],
+    "gate_spec": {
+      "quantifier": "every",
+      "unit": "mesh",
+      "criteria": [
+        {
+          "metric": "ratio_vs_sah",
+          "op": "<",
+          "threshold": 1.0
+        },
+        {
+          "metric": "ci_upper_vs_sah",
+          "op": "<",
+          "threshold": 1.0
+        }
+      ],
+      "quantifier_phrase": "for every mesh in the pre-listed set of 26 meshes",
+      "at_least": null,
+      "required_units": [],
+      "min_units": 26,
+      "baseline": "default SAH tree, timed on the same cap views and rays in the same rounds",
+      "baseline_nested": false,
+      "model_scored": false,
+      "min_views_full": 256,
+      "min_seeds_full": 3,
+      "notes": "pooled median traversal time of the per-view pick over the default SAH; the A/A control is checked before the gate; pick against plain bvh-index, counted against time and memory are reported beside it, never gated",
+      "describe": "every mesh: ratio_vs_sah < 1 and ci_upper_vs_sah < 1"
+    },
+    "units": {
+      "views": 216,
+      "units": 26
+    },
+    "tool_sha256": "c96c7bfa4484f4a66305f53b761a8ea686dc1e7ed3a298276a36b50f2b45f8f5",
+    "power_plan": "Turbo",
+    "power_plan_required": "Turbo",
+    "power_plan_after_timing": "Turbo",
+    "record_power_plan": "Performance",
+    "plan": ".ignore/implementation/plan_191_root_bvh_time_wider_turbo_confirm.md"
+  }
+}

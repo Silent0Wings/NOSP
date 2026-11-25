@@ -1,0 +1,411 @@
+{
+ "mode": "full",
+ "plan": ".ignore/implementation/plan_191_root_bvh_time_wider_turbo_confirm.md",
+ "power_plan": "Turbo",
+ "power_plan_required": "Turbo",
+ "power_plan_after_timing": "Turbo",
+ "units": [
+  "high_depth_complexity",
+  "lowpoly_9750bf6006a340988972e718f2c262f7",
+  "curved_torus",
+  "lowpoly_08f98aacb6dd4fe2944db7d93624d12b",
+  "suzane_lvl_1",
+  "thin_de99909c8ede482dbd0e081936c97247",
+  "lowpoly_c789ae2785584256873929f3fd2621a2",
+  "clutter_1060361948a049489e30ecfd98d0fcb0",
+  "uneven_detail_scene",
+  "thin_718f759b61924936997ef0dc0ba0d7a2",
+  "architecture_d541383370f147bfbbd4930152b15c14",
+  "interior_64566aa3646e4b5e87ec45e7e2775def",
+  "organic_ce566539ee7c4e2dabe5767154a1cbfc",
+  "interior_e6113364a9ce4495876a15af3e021606",
+  "clutter_cbc1a5745e7b4c2a959eae202d4e08a3",
+  "clutter_ddc4513b011945ca996952bd1ff3204a",
+  "organic_fa01dd548d3e4164bce483005d5c1f49",
+  "interior_8160094ef724462d80ad46660461f5d1",
+  "architecture_c0fb4f8dfd284602971dce611ebf04ec",
+  "architecture_870f1367c3bd4f5fb2256513cd40402f",
+  "thin_5c833c5c09034a46b928f6fbef3f9999",
+  "interior_3791a3b9092f42de8fd2cd197fa8d34c",
+  "clutter_17364d5099134979b6e54df14195d851",
+  "thin_84d49dc0a9214b17ad48eda985f80dea",
+  "architecture_db92d31d66a24188a6ce2edf806f36a8",
+  "organic_cefd12d475764ecd9b21c6abdb77d7eb"
+ ],
+ "stage_seconds": {
+  "inputs": 0.10622644424438477,
+  "timing": 1196.1210370063782,
+  "parity": 0.2244424819946289,
+  "gate": 0.2745022773742676,
+  "total_work": 1196.516764640808
+ },
+ "measured": {
+  "high_depth_complexity": {
+   "dir": "03_time/high_depth_complexity",
+   "seconds": 17.7,
+   "repeats": 50,
+   "parity": {
+    "sah": 5.300905958627311e-08,
+    "sah_b": 5.300905958627311e-08,
+    "plain": 0.0,
+    "pick": 0.0
+   },
+   "views": 216,
+   "rays": 64,
+   "seed": 20261110
+  },
+  "lowpoly_9750bf6006a340988972e718f2c262f7": {
+   "dir": "03_time/lowpoly_9750bf6006a340988972e718f2c262f7",
+   "seconds": 13.1,
+   "repeats": 50,
+   "parity": {
+    "sah": 5.360697796774616e-08,
+    "sah_b": 5.360697796774616e-08,
+    "plain": 0.0,
+    "pick": 0.0
+   },
+   "views": 216,
+   "rays": 64,
+   "seed": 20261110
+  },
+  "curved_torus": {
+   "dir": "03_time/curved_torus",
+   "seconds": 25.3,
+   "repeats": 50,
+   "parity": {
+    "sah": 5.222955934414131e-08,
+    "sah_b": 5.222955934414131e-08,
+    "plain": 0.0,
+    "pick": 0.0
+   },
+   "views": 216,
+   "rays": 64,
+   "seed": 20261110
+  },
+  "lowpoly_08f98aacb6dd4fe2944db7d93624d12b": {
+   "dir": "03_time/lowpoly_08f98aacb6dd4fe2944db7d93624d12b",
+   "seconds": 14.7,
+   "repeats": 50,
+   "parity": {
+    "sah": 5.145065617995215e-08,
+    "sah_b": 5.145065617995215e-08,
+    "plain": 0.0,
+    "pick": 0.0
+   },
+   "views": 216,
+   "rays": 64,
+   "seed": 20261110
+  },
+  "suzane_lvl_1": {
+   "dir": "03_time/suzane_lvl_1",
+   "seconds": 28.1,
+   "repeats": 50,
+   "parity": {
+    "sah": 5.6017199545621565e-08,
+    "sah_b": 5.6017199545621565e-08,
+    "plain": 0.0,
+    "pick": 0.0
+   },
+   "views": 216,
+   "rays": 64,
+   "seed": 20261110
+  },
+  "thin_de99909c8ede482dbd0e081936c97247": {
+   "dir": "03_time/thin_de99909c8ede482dbd0e081936c97247",
+   "seconds": 13.2,
+   "repeats": 50,
+   "parity": {
+    "sah": 5.029626715113977e-08,
+    "sah_b": 5.029626715113977e-08,
+    "plain": 0.0,
+    "pick": 0.0
+   },
+   "views": 216,
+   "rays": 64,
+   "seed": 20261110
+  },
+  "lowpoly_c789ae2785584256873929f3fd2621a2": {
+   "dir": "03_time/lowpoly_c789ae2785584256873929f3fd2621a2",
+   "seconds": 24.8,
+   "repeats": 50,
+   "parity": {
+    "sah": 5.808524505823698e-08,
+    "sah_b": 5.808524505823698e-08,
+    "plain": 0.0,
+    "pick": 0.0
+   },
+   "views": 216,
+   "rays": 64,
+   "seed": 20261110
+  },
+  "clutter_1060361948a049489e30ecfd98d0fcb0": {
+   "dir": "03_time/clutter_1060361948a049489e30ecfd98d0fcb0",
+   "seconds": 16.6,
+   "repeats": 50,
+   "parity": {
+    "sah": 5.191931573556019e-08,
+    "sah_b": 5.191931573556019e-08,
+    "plain": 0.0,
+    "pick": 0.0
+   },
+   "views": 216,
+   "rays": 64,
+   "seed": 20261110
+  },
+  "uneven_detail_scene": {
+   "dir": "03_time/uneven_detail_scene",
+   "seconds": 26.1,
+   "repeats": 50,
+   "parity": {
+    "sah": 5.6888647126385194e-08,
+    "sah_b": 5.6888647126385194e-08,
+    "plain": 0.0,
+    "pick": 0.0
+   },
+   "views": 216,
+   "rays": 64,
+   "seed": 20261110
+  },
+  "thin_718f759b61924936997ef0dc0ba0d7a2": {
+   "dir": "03_time/thin_718f759b61924936997ef0dc0ba0d7a2",
+   "seconds": 31.6,
+   "repeats": 50,
+   "parity": {
+    "sah": 5.382333134740236e-08,
+    "sah_b": 5.382333134740236e-08,
+    "plain": 0.0,
+    "pick": 0.0
+   },
+   "views": 216,
+   "rays": 64,
+   "seed": 20261110
+  },
+  "architecture_d541383370f147bfbbd4930152b15c14": {
+   "dir": "03_time/architecture_d541383370f147bfbbd4930152b15c14",
+   "seconds": 66.3,
+   "repeats": 50,
+   "parity": {
+    "sah": 5.5775912666256033e-08,
+    "sah_b": 5.5775912666256033e-08,
+    "plain": 0.0,
+    "pick": 0.0
+   },
+   "views": 216,
+   "rays": 64,
+   "seed": 20261110
+  },
+  "interior_64566aa3646e4b5e87ec45e7e2775def": {
+   "dir": "03_time/interior_64566aa3646e4b5e87ec45e7e2775def",
+   "seconds": 25.4,
+   "repeats": 50,
+   "parity": {
+    "sah": 5.374269784752528e-08,
+    "sah_b": 5.374269784752528e-08,
+    "plain": 0.0,
+    "pick": 0.0
+   },
+   "views": 216,
+   "rays": 64,
+   "seed": 20261110
+  },
+  "organic_ce566539ee7c4e2dabe5767154a1cbfc": {
+   "dir": "03_time/organic_ce566539ee7c4e2dabe5767154a1cbfc",
+   "seconds": 28.8,
+   "repeats": 50,
+   "parity": {
+    "sah": 5.358415422485052e-08,
+    "sah_b": 5.358415422485052e-08,
+    "plain": 0.0,
+    "pick": 0.0
+   },
+   "views": 216,
+   "rays": 64,
+   "seed": 20261110
+  },
+  "interior_e6113364a9ce4495876a15af3e021606": {
+   "dir": "03_time/interior_e6113364a9ce4495876a15af3e021606",
+   "seconds": 43.3,
+   "repeats": 50,
+   "parity": {
+    "sah": 4.391283447979788e-08,
+    "sah_b": 4.391283447979788e-08,
+    "plain": 0.0,
+    "pick": 0.0
+   },
+   "views": 216,
+   "rays": 64,
+   "seed": 20261110
+  },
+  "clutter_cbc1a5745e7b4c2a959eae202d4e08a3": {
+   "dir": "03_time/clutter_cbc1a5745e7b4c2a959eae202d4e08a3",
+   "seconds": 42.0,
+   "repeats": 50,
+   "parity": {
+    "sah": 4.722254409728066e-08,
+    "sah_b": 4.722254409728066e-08,
+    "plain": 0.0,
+    "pick": 0.0
+   },
+   "views": 216,
+   "rays": 64,
+   "seed": 20261110
+  },
+  "clutter_ddc4513b011945ca996952bd1ff3204a": {
+   "dir": "03_time/clutter_ddc4513b011945ca996952bd1ff3204a",
+   "seconds": 89.9,
+   "repeats": 50,
+   "parity": {
+    "sah": 5.4837659635431635e-08,
+    "sah_b": 5.4837659635431635e-08,
+    "plain": 0.0,
+    "pick": 0.0
+   },
+   "views": 216,
+   "rays": 64,
+   "seed": 20261110
+  },
+  "organic_fa01dd548d3e4164bce483005d5c1f49": {
+   "dir": "03_time/organic_fa01dd548d3e4164bce483005d5c1f49",
+   "seconds": 29.1,
+   "repeats": 50,
+   "parity": {
+    "sah": 5.3818868250843366e-08,
+    "sah_b": 5.3818868250843366e-08,
+    "plain": 0.0,
+    "pick": 0.0
+   },
+   "views": 216,
+   "rays": 64,
+   "seed": 20261110
+  },
+  "interior_8160094ef724462d80ad46660461f5d1": {
+   "dir": "03_time/interior_8160094ef724462d80ad46660461f5d1",
+   "seconds": 27.6,
+   "repeats": 50,
+   "parity": {
+    "sah": 5.2668998717919635e-08,
+    "sah_b": 5.2668998717919635e-08,
+    "plain": 0.0,
+    "pick": 0.0
+   },
+   "views": 216,
+   "rays": 64,
+   "seed": 20261110
+  },
+  "architecture_c0fb4f8dfd284602971dce611ebf04ec": {
+   "dir": "03_time/architecture_c0fb4f8dfd284602971dce611ebf04ec",
+   "seconds": 35.0,
+   "repeats": 50,
+   "parity": {
+    "sah": 4.9658488876502815e-08,
+    "sah_b": 4.9658488876502815e-08,
+    "plain": 0.0,
+    "pick": 0.0
+   },
+   "views": 216,
+   "rays": 64,
+   "seed": 20261110
+  },
+  "architecture_870f1367c3bd4f5fb2256513cd40402f": {
+   "dir": "03_time/architecture_870f1367c3bd4f5fb2256513cd40402f",
+   "seconds": 44.8,
+   "repeats": 50,
+   "parity": {
+    "sah": 5.3429313418007496e-08,
+    "sah_b": 5.3429313418007496e-08,
+    "plain": 0.0,
+    "pick": 0.0
+   },
+   "views": 216,
+   "rays": 64,
+   "seed": 20261110
+  },
+  "thin_5c833c5c09034a46b928f6fbef3f9999": {
+   "dir": "03_time/thin_5c833c5c09034a46b928f6fbef3f9999",
+   "seconds": 35.0,
+   "repeats": 50,
+   "parity": {
+    "sah": 4.8272482677802486e-08,
+    "sah_b": 4.8272482677802486e-08,
+    "plain": 0.0,
+    "pick": 0.0
+   },
+   "views": 216,
+   "rays": 64,
+   "seed": 20261110
+  },
+  "interior_3791a3b9092f42de8fd2cd197fa8d34c": {
+   "dir": "03_time/interior_3791a3b9092f42de8fd2cd197fa8d34c",
+   "seconds": 34.8,
+   "repeats": 50,
+   "parity": {
+    "sah": 5.452126328187035e-08,
+    "sah_b": 5.452126328187035e-08,
+    "plain": 0.0,
+    "pick": 0.0
+   },
+   "views": 216,
+   "rays": 64,
+   "seed": 20261110
+  },
+  "clutter_17364d5099134979b6e54df14195d851": {
+   "dir": "03_time/clutter_17364d5099134979b6e54df14195d851",
+   "seconds": 65.3,
+   "repeats": 50,
+   "parity": {
+    "sah": 5.650856904626522e-08,
+    "sah_b": 5.650856904626522e-08,
+    "plain": 0.0,
+    "pick": 0.0
+   },
+   "views": 216,
+   "rays": 64,
+   "seed": 20261110
+  },
+  "thin_84d49dc0a9214b17ad48eda985f80dea": {
+   "dir": "03_time/thin_84d49dc0a9214b17ad48eda985f80dea",
+   "seconds": 40.2,
+   "repeats": 50,
+   "parity": {
+    "sah": 5.2454990129291446e-08,
+    "sah_b": 5.2454990129291446e-08,
+    "plain": 0.0,
+    "pick": 0.0
+   },
+   "views": 216,
+   "rays": 64,
+   "seed": 20261110
+  },
+  "architecture_db92d31d66a24188a6ce2edf806f36a8": {
+   "dir": "03_time/architecture_db92d31d66a24188a6ce2edf806f36a8",
+   "seconds": 321.4,
+   "repeats": 50,
+   "parity": {
+    "sah": 5.9179335321069004e-08,
+    "sah_b": 5.9179335321069004e-08,
+    "plain": 0.0,
+    "pick": 0.0
+   },
+   "views": 216,
+   "rays": 64,
+   "seed": 20261110
+  },
+  "organic_cefd12d475764ecd9b21c6abdb77d7eb": {
+   "dir": "03_time/organic_cefd12d475764ecd9b21c6abdb77d7eb",
+   "seconds": 55.8,
+   "repeats": 50,
+   "parity": {
+    "sah": 5.134464808875805e-08,
+    "sah_b": 5.134464808875805e-08,
+    "plain": 0.0,
+    "pick": 0.0
+   },
+   "views": 216,
+   "rays": 64,
+   "seed": 20261110
+  }
+ },
+ "verdict": "PASS",
+ "reason": "every mesh must satisfy ratio_vs_sah < 1 and ci_upper_vs_sah < 1: 26/26 pass",
+ "incomplete": []
+}

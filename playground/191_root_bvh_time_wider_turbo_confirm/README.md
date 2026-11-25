@@ -4,7 +4,7 @@
 
 **Abstract:** Winner 81's full run was recorded in the Performance power mode, not Turbo. Its result is a ratio inside one run with an A/A control, but it was never seen in Turbo, the mode of the later winners. This idea re-times it: the picks and the arms are read from the winner's frozen output and checked against its manifest, the tool binary is the one in the winner's verdict, and the 26 timing commands are rebuilt from the winner's code and checked against the frozen timing headers; the counted columns must equal the record exactly. Nothing is trained. The flow refuses to start unless the power plan reads Turbo. The gate is 81's, unchanged.
 
-**Current status:** **Not run**: the flow exists, and it has no full or quick verdict.
+**Current status:** **PASS** (26/26 units, full run 2026-11-25).
 
 **Integrity check (2026-11-09):** not checked
 
@@ -23,9 +23,10 @@ Decided by `GateSpec`: **every** `mesh`, minimum 26 unit(s).
 
 Baseline: default SAH tree, timed on the same cap views and rays in the same rounds.
 
-Note: Gate = winner 81's, unchanged (every one of the 26 meshes: pick faster than the default SAH tree on held-out directions, CI upper end below 1; A/A within 0.25 % with a half-width of at most 0.5 %); power plan Turbo required. Owner 2026-11-25 (multiple choice): re-time approved; the three checks on the poses files accepted; on a FAIL the owner decides; an A/A INCOMPLETE gets one re-run after a cooldown. Built 2026-11-25, NOT RUN.
+Note: Gate = winner 81's, unchanged (every one of the 26 meshes: pick faster than the default SAH tree on held-out directions, CI upper end below 1; A/A within 0.25 % with a half-width of at most 0.5 %); power plan Turbo required. Owner 2026-11-25 (multiple choice): re-time approved; the three checks on the poses files accepted; on a FAIL the owner decides; an A/A INCOMPLETE gets one re-run after a cooldown. PASS 2026-11-25 (full re-time in Turbo, about 20 minutes), 26/26: winner 81 holds in Turbo. Pick against the default SAH tree 1.4 to 87.4 % faster, each mesh within 1 point of 81's Performance record; worst CI upper end 0.9905; A/A within 0.23 %, half-width at most 0.28 %. Graduated as a confirmation of 81 (owner: anything that wins graduates).
 
 - **Folder:** [`playground/191_root_bvh_time_wider_turbo_confirm/`](./)
+- **Graduated:** [`winning_ideas/191_root_bvh_time_wider_turbo_confirm/`](../../winning_ideas/191_root_bvh_time_wider_turbo_confirm/GRADUATION.md), a frozen copy with its full-run data
 - **Flow:** [`scripts/run_flow.py`](./scripts/run_flow.py)
 - **Plan:** [`plan_191_root_bvh_time_wider_turbo_confirm.md`](../../.ignore/implementation/plan_191_root_bvh_time_wider_turbo_confirm.md)
 - **Backlog:** `idea-81-turbo-confirm`, `idea-191-build`, `idea-191-run` in `.ignore/todo/todo.md`
@@ -34,7 +35,7 @@ All ideas: [`doc/ideas/README.md`](../../doc/ideas/README.md)
 
 <!-- idea-card:end -->
 
-Status: **BUILT, NOT RUN.** The flow, the command generator and the tests are written. Nothing has been timed.
+Status: **RUN (2026-11-25, Turbo): PASS 26 of 26. Winner 81 holds in Turbo** (pick 1.4 to 87.4 % faster than the default SAH tree, each mesh within 1 point of the Performance record; A/A within 0.23 %). The full re-time took about 20 minutes. A confirmation of winner 81, not a new method. Graduated on the owner's word (anything that wins graduates).
 Plan: `.ignore/implementation/plan_191_root_bvh_time_wider_turbo_confirm.md`. Parent: winner 81
 (`winning_ideas/81_root_bvh_time_wider/`), read and never edited.
 

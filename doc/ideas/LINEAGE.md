@@ -38,7 +38,7 @@ its family, its full-run status and its parent, children and builds-on lists.
 - `doc/ideas/lineage.puml`: the same graph as PlantUML (render: `java -jar plantuml.jar -tsvg doc/ideas/lineage.puml`).
 - `tools/docs/build_idea_lineage.py`: rebuilds all three files from the catalog (`--check` reports stale files).
 
-Counts: 179 ideas, 51 roots, 157 variant edges, 117 builds-on edges.
+Counts: 182 ideas, 51 roots, 160 variant edges, 117 builds-on edges.
 
 Parent detection is a text rule (see the JSON's `rules`): it reads which earlier idea a description names first. A
 description that names a reused idea before its real parent gets the wrong parent; correct it in the catalog text.
@@ -232,7 +232,10 @@ graph LR
   n181["181 orientation trees"]:::notrun
   n182["182 gpu tracer remeasure"]:::pass
   n183["183 curved occlusion statues"]:::pass
+  n185["185 splat cutoff matched quality"]:::notrun
+  n187["187 mip residency headroom"]:::pass
   n190["190 curved statues turbo confirm"]:::pass
+  n191["191 root bvh time wider turbo confirm"]:::pass
   n1 --> n18
   n18 --> n19
   n18 --> n20
@@ -389,7 +392,10 @@ graph LR
   n75 --> n181
   n81 --> n182
   n179 --> n183
+  n33 --> n185
+  n113 --> n187
   n183 --> n190
+  n81 --> n191
 ```
 
 ## Nodes
@@ -428,7 +434,7 @@ graph LR
 | 30 knn active labelling | knn | FAIL | root | - | kNN variant D: spend labels only where neighbours disagree. Labelling one pose costs a full 153-candidate sweep, and uniform sampling spends most labels where the answer is already known. |
 | 31 knn cross mesh transfer | knn | FAIL | 17 | - | kNN variant E: borrow winning planes from similar meshes. Borrows labelled poses from geometrically similar meshes with no neural training. |
 | 32 onion knn prototype solver | knn | FAIL | root | 36, 127, 131 | kNN variant A: a lossless prototype cache in front of ONNX. A plane cache that sits in front of neural inference. |
-| 33 gaussian splat view culling | culling | FAIL | root | - | Predict a per-view depth cutoff that skips hidden Gaussian splats. A static splat scene is rendered front to back, and many splats behind solid content are processed and then never change the image. |
+| 33 gaussian splat view culling | culling | FAIL | root | 185 | Predict a per-view depth cutoff that skips hidden Gaussian splats. A static splat scene is rendered front to back, and many splats behind solid content are processed and then never change the image. |
 | 34 directional scene buckets | path | FAIL | root | 35 | Six face trees built once at scene start, with no per-frame inference. For each scene, six trees, one per camera face, are built once at scene start. |
 | 35 kmeans bucket gate | path | INCOMPLETE | 34 | - | k-means decides per bucket whether idea 34's Model D runs at all. Idea 34 runs Model D for all six face buckets at scene start. |
 | 36 onion kmedoids prototype solver | knn | FAIL | 32 | - | Variant of idea 32: prototypes from k-medoids on measured cost vectors. A variant of idea 32 that replaces lossless condensing with clustering. k-medoids groups training anchors by how much each loses using another's plane, based on measured cost vectors. |
@@ -476,7 +482,7 @@ graph LR
 | 78 root bvh wider meshes | gradient | FAIL | 75 | - | Idea 75's recipe re-tested on 24 Objaverse meshes and one uneven-detail scene, under the stricter win bar. Idea 75 passed on nine meshes. |
 | 79 view culled imposter buckets | culling | INCOMPLETE | root | 87, 89, 99, 100 | Prebuilt partitions that leave out what a ball of far camera positions cannot see, swapped as the camera moves, with a network choosing what to remove. A camera far from a mesh sees about one side of it. |
 | 80 root bvh retime | gradient | PASS | 75 | 82 | Idea 75's traversal time measured again, with every arm on its own tree copy and a clean A/A control. Idea 77 timed idea 75's per-view root split and passed, but its self-against-self control read about 1 % away from 1, more than one mesh's margin. |
-| 81 root bvh time wider | gradient | PASS | 75 | 176, 182 | Idea 75's traversal time on 26 more meshes where counted cost predicted a gain. Ideas 77 and 80 timed four meshes. |
+| 81 root bvh time wider | gradient | PASS | 75 | 176, 182, 191 | Idea 75's traversal time on 26 more meshes where counted cost predicted a gain. Ideas 77 and 80 timed four meshes. |
 | 82 root bvh time robust | gradient | FAIL | 80 | 84 | Idea 80's timing repeated under other arm-order seeds and ray densities. Idea 80 timed four meshes with one arm-order seed at 64 rays per side. |
 | 83 root bvh tree library | gradient | PASS | 75 | - | Idea 75's per-view pick from a library of 8 trees per mesh in place of 153, in time. Idea 75 picks one of 153 prebuilt trees per view, which costs 17-564 MB per mesh. |
 | 84 root bvh low ray twins | gradient | PASS | 75, 82 | - | Idea 75's pick at 32 rays per side with every tree timed as two copies, to explain idea 82's failures. Idea 82 lost idea 75's gain against the default SAH at 32 rays per side on three single-object meshes, although counted cost still shows it. |
@@ -508,7 +514,7 @@ graph LR
 | 110 learned node batching | culling | BLOCKED (before any run) | root | - | Learned batching of tree nodes per camera region. Each draw call costs CPU time in the driver and a state change on the GPU. |
 | 111 instance culling | culling | PASS (unearned) | 37 | 139 | Instance culling. When one mesh is drawn many times (trees, rocks, crowds), the engine either sends every instance to the GPU or runs a CPU bounding-sphere test on each instance against the view frustum every frame. |
 | 112 state sort order | culling | FAIL | root | - | A material and state sort learned together with the draw order. A renderer sorts its draws to cut state switches (shader and texture binds) and overdraw (a pixel shaded twice, once by a far group and once by a near one). |
-| 113 mip residency prefetch | culling | BLOCKED | root | - | Texture mip residency predicted from the camera path. A renderer keeps a texture's mip levels in video memory and streams the rest. |
+| 113 mip residency prefetch | culling | BLOCKED | root | 187 | Texture mip residency predicted from the camera path. A renderer keeps a texture's mip levels in video memory and streams the rest. |
 | 114 pick ray first node | culling | BLOCKED | root | - | Mouse picking that tests the likely-hit tree node first. A mouse pick casts one ray from the camera through the pixel under the cursor and finds the closest triangle it hits. |
 | 115 gameplay ray skip | culling | BLOCKED | 103 | - | Gameplay raycasts that reuse idea 103's subtree skip. Gameplay code asks many questions of the mesh each frame: line of sight from a camera or an actor to a target, a hitscan shot, a sound or AI visibility test. |
 | 116 broadphase pair pruning | culling | FAIL | root | - | A collision broad phase with learned pair pruning per region. A collision broad phase finds the pairs of bodies whose boxes overlap before the narrow phase tests the shapes. |
@@ -574,7 +580,10 @@ graph LR
 | 181 orientation trees | gradient | not run | 75 | - | One tree per camera-facing region of the same mesh: n regions of view directions, each tree holding only the triangles seen from its region, with direction-aware splits and real triangle cutting, picked by the nearest region. Winner 75 keeps many whole-mesh trees that differ only in the root plane and picks one per view. |
 | 182 gpu tracer remeasure | gradient | PASS | 81 | - | Idea 81's timing of the root-split trees moved to the GPU: a compute-shader tracer for our own trees, checked against the CPU tracer, on which each ray-tracing tree winner's trees are timed again. Every ray-tracing tree winner (09, 14, 47, 56, 59, 61, 62, 75, 81) was measured on the CPU. |
 | 183 curved occlusion statues | culling | PASS | 179 | 190 | Idea 179's curved occlusion field tried on four large statues with complex, self-hiding features (Lucy, Happy Buddha, Armadillo, Thai Statue): does the dragon pattern hold? Idea 179 rests on its 12-mesh gate and is conditionally good: its field skips 30.5 % of the triangles on dragon_res1, a mesh that hides much of itself, and 3.0 % on T500k_1. |
+| 185 splat cutoff matched quality | culling | not run | 33 | - | Idea 33 rebuilt so the depth cutoff is learned with twin-safe splits and compared with a pose table, a constant and a teleport at the same quality. Idea 33 lost on a test that even a perfect answer fails: its teleport comparison counted sort keys without matching quality. |
+| 187 mip residency headroom | culling | PASS | 113 | - | Idea 113 measured for room before any retry: an untimed count of the mip bytes a previous-frame plan misses against a plan that knows the view. Idea 113 never timed anything: its 2 % byte budget held every mip the scored views needed, so no plan could differ. |
 | 190 curved statues turbo confirm | culling | PASS | 183 | - | Winner 183 timed again with the laptop in Turbo: the same tool, meshes, views, trained fields and commands; only the power mode changes. Winner 183's full run was recorded with the laptop in Silent mode. |
+| 191 root bvh time wider turbo confirm | gradient | PASS | 81 | - | Idea 81 re-timed with the laptop in Turbo: the same tool, 26 meshes, picks and commands; only the power mode changes. Winner 81's full run was recorded in the Performance power mode, not Turbo. |
 
 ## Failures by class
 
