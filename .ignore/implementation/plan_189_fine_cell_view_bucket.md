@@ -1,6 +1,6 @@
 # Plan: idea 189, idea 37 with finer direction cells and SAH as a fallback
 
-Status: PLAN, 2026-11-25. Folder `playground/189_fine_cell_view_bucket/`. Gate and stop rule NOT decided: they wait for
+Status: PLAN, 2026-11-25. **OWNER'S CHOICE (multiple choice, 2026-11-25): stop rule (fresh-ray gain at least 5 % on 2 of 3 meshes, half-gain angle at least 5 degrees) then gate B: counted screen, verdict on CPU trace time with lookup and an A/A control.** (The line that follows was written before that choice.) Folder `playground/189_fine_cell_view_bucket/`. Gate and stop rule NOT decided: they wait for
 the owner's multiple choice. Nothing built, nothing run. The gain-against-angle figures are read-only arithmetic on 37's
 `view_table.csv` and `bucket.json`.
 

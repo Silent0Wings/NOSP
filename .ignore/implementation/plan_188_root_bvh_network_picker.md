@@ -1,6 +1,6 @@
 # Plan: idea 188, a network picker over winner 75's joined trees
 
-Status: PLAN, 2026-11-25. Gate NOT decided: the options below wait for the owner's multiple choice. Nothing built, nothing run.
+Status: PLAN, 2026-11-25. **OWNER'S CHOICE (multiple choice, 2026-11-25): gate A: one-mesh claim (high_depth_complexity) with the no-harm guard on the other eight; dense training views allowed with 188's own copy of 75's tool, the kNN refitted on the same views.** (The line that follows was written before that choice.) Gate NOT decided: the options below wait for the owner's multiple choice. Nothing built, nothing run.
 
 **Stated up front: the gain so far is seen on one small synthetic mesh** (`high_depth_complexity`, 192 triangles). On the
 other eight meshes 75's kNN is already within 0.02 to 1.5 points of the oracle.

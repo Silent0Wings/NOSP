@@ -1,6 +1,6 @@
 # Plan: idea 187, untimed headroom count for loser 113
 
-Status: PLAN, 2026-11-25. Folder `playground/187_mip_residency_headroom/`. The room rule below waits for the owner's
+Status: PLAN, 2026-11-25. **OWNER'S CHOICE (multiple choice, 2026-11-25): room rule: above 2 % in every tier = propose a timed retry; under 2 % in every tier = 113 rests; mixed = to the owner; denominator = needed bytes, 1 % budget.** (The line that follows was written before that choice.) Folder `playground/187_mip_residency_headroom/`. The room rule below waits for the owner's
 multiple choice. Nothing built, nothing run. While planning, 113's nine stored `data.npz` files were read for shapes and
 byte shares only; the baseline's missed bytes (the result itself) were not computed.
 

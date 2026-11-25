@@ -1,6 +1,6 @@
 # Plan: idea 191, winner 81 re-timed in Turbo
 
-Status: PLAN, 2026-11-25. Folder `playground/191_root_bvh_time_wider_turbo_confirm/`. The owner approved the re-time
+Status: PLAN, 2026-11-25. **OWNER'S CHOICE (multiple choice, 2026-11-25): the three checks on the poses files are accepted; on a FAIL the owner decides; an INCOMPLETE from the A/A control gets one re-run after a cooldown, then the owner decides.** Folder `playground/191_root_bvh_time_wider_turbo_confirm/`. The owner approved the re-time
 (multiple choice, 2026-11-25): new folder, winner 81 untouched, the same gate, re-time only. Nothing built, nothing run.
 
 ## Findings for winner 81

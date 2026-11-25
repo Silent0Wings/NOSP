@@ -1,6 +1,6 @@
 # Plan: idea 186, clean Gate 0 retry of idea 34
 
-Status: PLAN, 2026-11-25. Folder `playground/186_directional_buckets_clean_gate0/`. The gate is 34's Gate 0, unchanged.
+Status: PLAN, 2026-11-25. **OWNER'S CHOICE (multiple choice, 2026-11-25): 34's Gate 0 unchanged (5 %); kMin 64 is the gated arm, 16 and 1 reported.** (The line that follows was written before that choice.) Folder `playground/186_directional_buckets_clean_gate0/`. The gate is 34's Gate 0, unchanged.
 One point of the brief waits for the owner (section 2, point 1). Nothing built, nothing run. Every figure comes from
 idea 34's files and recorded outputs.
 

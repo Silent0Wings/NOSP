@@ -1,6 +1,6 @@
 # Plan: idea 185, splat cutoff retry at matched quality (retry of loser 33)
 
-Status: PLAN, 2026-11-25. Folder `playground/185_splat_cutoff_matched_quality/`. Gate NOT decided: the options in section
+Status: PLAN, 2026-11-25. **OWNER'S CHOICE (multiple choice, 2026-11-25): gate A: one network arm keeps 33's quality bar, removes at least 15 % of keys, and uses at least 5 % fewer keys than the constant, the matched-quality teleport and the pose table; test set = the new direction-grouped split.** (The line that follows was written before that choice.) Folder `playground/185_splat_cutoff_matched_quality/`. Gate NOT decided: the options in section
 8 wait for the owner's multiple choice. Nothing built, nothing trained. Figures marked "est." come from a read-only pass
 over 33's station table, not from renders.
 

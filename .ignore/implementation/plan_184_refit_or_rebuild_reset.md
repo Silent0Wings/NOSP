@@ -1,6 +1,6 @@
 # Plan: idea 184, refit or rebuild with features that reset (retry of loser 118)
 
-Status: PLAN, 2026-11-25. Folder `playground/184_refit_or_rebuild_reset/`. Gate NOT decided: the options in section 7
+Status: PLAN, 2026-11-25. **OWNER'S CHOICE (multiple choice, 2026-11-25): gate A, strict, two references: the network faster than the growth rule and than the engine rule (CI upper end below 1), SAH at most both.** (The line that follows was written before that choice.) Folder `playground/184_refit_or_rebuild_reset/`. Gate NOT decided: the options in section 7
 wait for the owner's multiple choice. Nothing built, nothing run.
 
 ## 1. What 118 did and why it lost
