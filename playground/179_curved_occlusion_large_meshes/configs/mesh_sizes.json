@@ -1,0 +1,58 @@
+{
+  "dragon_res3": {
+    "triangles": 47794,
+    "units": 747
+  },
+  "dragon_res2": {
+    "triangles": 202520,
+    "units": 3165
+  },
+  "dragon_res1": {
+    "triangles": 871414,
+    "units": 13616
+  },
+  "dragon_res4": {
+    "triangles": 11102,
+    "units": 174
+  },
+  "bunny": {
+    "triangles": 4968,
+    "units": 78
+  },
+  "T100k_1": {
+    "triangles": 92507,
+    "units": 1446
+  },
+  "T100k_2": {
+    "triangles": 120414,
+    "units": 1882
+  },
+  "T100k_3": {
+    "triangles": 86431,
+    "units": 1351
+  },
+  "T250k_1": {
+    "triangles": 210815,
+    "units": 3294
+  },
+  "T250k_2": {
+    "triangles": 208739,
+    "units": 3262
+  },
+  "T250k_3": {
+    "triangles": 202027,
+    "units": 3157
+  },
+  "T500k_1": {
+    "triangles": 403068,
+    "units": 6298
+  },
+  "T500k_2": {
+    "triangles": 439678,
+    "units": 6870
+  },
+  "T500k_3": {
+    "triangles": 402375,
+    "units": 6288
+  }
+}
