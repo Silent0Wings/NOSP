@@ -452,6 +452,9 @@ def _run(mode: str, RUN: Path) -> int:
     WATCH = SS._Watch(float(TIMED["stall_seconds"]))
     COOL = Cooldown(TIMED["cooldown"])
     RF = _load_179_flow()
+    # Idea 179 seeds the view lattices by mesh position; an offset (configs/timed.json, fixed before any frame is timed)
+    # moves both lattices when 179's own check finds a training view on a held-out view. Applied in memory only.
+    RF.CFG["view_seed"] = int(RF.CFG["view_seed"]) + int(TIMED.get("view_seed_offset", 0))
     PIC = importlib.import_module("pictures")  # idea 179's picture register (its module, path set by its flow)
     FC_.run = timed_run  # idea 179's stages now run their commands with timeouts (this process only)
     if not quick:
