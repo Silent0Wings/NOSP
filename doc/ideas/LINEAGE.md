@@ -38,7 +38,7 @@ its family, its full-run status and its parent, children and builds-on lists.
 - `doc/ideas/lineage.puml`: the same graph as PlantUML (render: `java -jar plantuml.jar -tsvg doc/ideas/lineage.puml`).
 - `tools/docs/build_idea_lineage.py`: rebuilds all three files from the catalog (`--check` reports stale files).
 
-Counts: 171 ideas, 51 roots, 148 variant edges, 107 builds-on edges.
+Counts: 175 ideas, 51 roots, 153 variant edges, 115 builds-on edges.
 
 Parent detection is a text rule (see the JSON's `rules`): it reads which earlier idea a description names first. A
 description that names a reused idea before its real parent gets the wrong parent; correct it in the catalog text.
@@ -225,6 +225,10 @@ graph LR
   n174["174 scene table gpu bins pass"]:::pass
   n175["175 scene combined"]:::pass
   n176["176 ray scene shadow count"]:::notrun
+  n177["177 axis split near view holdout"]:::notrun
+  n178["178 path swap recheck"]:::notrun
+  n179["179 curved occlusion large meshes"]:::notrun
+  n180["180 two layer prefetch onion"]:::notrun
   n1 --> n18
   n18 --> n19
   n18 --> n20
@@ -373,6 +377,11 @@ graph LR
   n168 --> n175
   n75 --> n176
   n81 --> n176
+  n22 --> n177
+  n26 --> n178
+  n27 --> n179
+  n160 --> n180
+  n165 --> n180
 ```
 
 ## Nodes
@@ -400,12 +409,12 @@ graph LR
 | 19 axis split model1 hdc lowfreq | hdc | FAIL | 18 | 20, 21 | Idea 18 with 3 Fourier bands instead of 6. Idea 18 with one change: the pose's Fourier encoding uses 3 bands instead of 6. |
 | 20 axis split model1 hdc 4bands | hdc | FAIL | 18, 19 | 22 | Idea 18 with 4 Fourier bands, between ideas 18 and 19. Idea 18 with one change: the pose's Fourier encoding uses 4 bands, between idea 18's 6 and idea 19's 3. |
 | 21 axis split model1 hdc 3bands 8seeds | hdc | FAIL | 19 | 23, 24, 129 | Idea 19's 3 bands re-run on 8 seeds. Idea 19's 3-band setting re-run with 8 seeds. |
-| 22 axis split model1 hdc 4bands 8seeds | hdc | FAIL | 20 | - | Idea 20's 4 bands re-run on 8 seeds. Idea 20's 4-band setting re-run with 8 seeds, for the same reason as idea 21: with 3 seeds the spread between seeds was as large as the effect of the band count. |
+| 22 axis split model1 hdc 4bands 8seeds | hdc | FAIL | 20 | 177 | Idea 20's 4 bands re-run on 8 seeds. Idea 20's 4-band setting re-run with 8 seeds, for the same reason as idea 21: with 3 seeds the spread between seeds was as large as the effect of the band count. |
 | 23 axis split model1 hdc 3bands confirm | hdc | PASS | 21 | 63 | Confirmation of idea 21 on 8 fresh seeds. A confirmation of idea 21 on 8 fresh seeds, declared before the run. |
 | 24 axis split model1 hdc 3bands ensemble | hdc | PASS | 21 | 64 | Seed ensembles of the 3-band model, to average out initialization variance. Four ensembles of 4 models each, trained on 16 fresh seeds with the 3-band configuration. |
 | 25 partitioner gradient frustum cells exact depth | gradient | FAIL | 12 | - | Idea 12 with depth slices fitted to the mesh's exact extent. Idea 12 with one change: depth slices span the mesh's exact vertex-depth extent along the view axis, not its bounding sphere's entry and exit. |
-| 26 path segment swap scheduler | path | FAIL | root | 53 | K = 5 cached trees along a path; a network predicts when to swap. The user supplies a camera path. |
-| 27 svm curved occlusion split | culling | FAIL | root | - | A curved visibility surface instead of a planar near/far cut. A plane cannot follow a concave visibility boundary, such as the bunny's ears and body interleaving in depth. |
+| 26 path segment swap scheduler | path | FAIL | root | 53, 178 | K = 5 cached trees along a path; a network predicts when to swap. The user supplies a camera path. |
+| 27 svm curved occlusion split | culling | FAIL | root | 179 | A curved visibility surface instead of a planar near/far cut. A plane cannot follow a concave visibility boundary, such as the bunny's ears and body interleaving in depth. |
 | 28 knn warm start split search | knn | FAIL | root | - | kNN variant B: nearby labelled poses narrow the split search. A labelled pose's winning plane is usually shared by its neighbours. |
 | 29 knn confidence gate | knn | FAIL | root | 40 | kNN variant C: neighbours decide whether a plane can be trusted. Uses kNN as a validity signal and not as the planner. |
 | 30 knn active labelling | knn | FAIL | root | - | kNN variant D: spend labels only where neighbours disagree. Labelling one pose costs a full 153-candidate sweep, and uniform sampling spends most labels where the answer is already known. |
@@ -534,12 +543,12 @@ graph LR
 | 157 grid classifier offset bins | predictors | PASS | 130 | - | Idea 130's grid classifier with the offset as 21 x 25 bin logits, decoded to a measured grid offset, features and network timed natively. Idea 130's offset head (a per-class sigmoid trained with SmoothL1, never snapped) cost 1.24 % against the best bin. |
 | 158 onion low latency gpu | culling | not run | 131, 125 | - | The onion as a low-latency inference layer on the GPU: idea 131's pre-measured anchors with winner idea 125's live-cache rule, the network, the cache and the draw all on the GPU. The owner asked for the onion as an advanced low-latency inference solution, and for a variant of idea 125 with idea 131's anchored onion; one build serves both. |
 | 159 part lod table | culling | FAIL | 154, 145 | - | Idea 154's level of detail per part taken from a table by camera region, as idea 145 stores answers, with no network at run time. Idea 154's live network was 7 times slower than the distance rule, while its best possible labels were 27 % faster. |
-| 160 gpu visibility onion cache | culling | PASS | 149 | 165, 167, 172 | Idea 149's V2 judged alone: the network with the onion cache on the GPU against the live GPU culls and the whole-mesh draw. The owner split idea 149 in two: 149 keeps its verdict on the best of its four variants, and this twin carries the verdict on V2 alone, where a stored visible list is reused while the camera stays inside its validity zone and the network runs only when the ca… |
+| 160 gpu visibility onion cache | culling | PASS | 149 | 165, 167, 172, 180 | Idea 149's V2 judged alone: the network with the onion cache on the GPU against the live GPU culls and the whole-mesh draw. The owner split idea 149 in two: 149 keeps its verdict on the best of its four variants, and this twin carries the verdict on V2 alone, where a stored visible list is reused while the camera stays inside its validity zone and the network runs only when the ca… |
 | 161 table normal bins gpu | culling | not run | 147 | - | Idea 147's table plus normal bins with the row lookup, the bin test and the draw commands all done on the GPU; the CPU only starts the frame. Idea 147 passed its full run against the whole mesh, but its per-frame normal-bin test runs on the CPU and was the limiting step on 67 % of its quick-run views; it passes when a frame counts as the longer of GPU and CPU time and would lose if the two were add… |
 | 162 shadow caster table tuned baseline | culling | PASS | 146 | - | Idea 146's light-pose table tested against a tuned flat light-frustum test (structure-of-arrays, AVX2) and the whole-mesh draw, on the same meshes and light poses. Winner 146 beat flat light-frustum culling by 49 % to 55 %. |
 | 163 gpu visibility jumpy camera | culling | PASS | 149 | - | Idea 149's caches under a jumpy camera: how the gain against the whole mesh shrinks with jump rate and turn speed (a measurement, no pass or fail). Idea 149's test walks smooth camera paths, which suits a cache: its network runs on under 7 % of frames. |
 | 164 tiled lights wide pose table | culling | PASS (unearned) | 148 | - | Idea 148's tile light lists with a wide pose table: the range cap lifted and the pole cells built, a per-tile light loop timed in every arm, no network. Idea 148's pose table answered only 33 % of the held-out views. |
-| 165 configurable onion cache | culling | PASS | 160 | 167, 172 | Idea 160's onion cache made configurable: K anchors, zone size, an outer layer, linear or bucketed search, per-view or tour protocol, tuned on views apart from the held-out ones. The owner's idea: the onion as a configurable, tuned solution with spatial buckets, so a camera in one layer and quadrant searches only that area. |
+| 165 configurable onion cache | culling | PASS | 160 | 167, 172, 180 | Idea 160's onion cache made configurable: K anchors, zone size, an outer layer, linear or bucketed search, per-view or tour protocol, tuned on views apart from the held-out ones. The owner's idea: the onion as a configurable, tuned solution with spatial buckets, so a camera in one layer and quadrant searches only that area. |
 | 166 real scene harness | culling | PASS | 95 | 167, 168, 169, 171 | A real scene for the winners: 10, 40 and 160 instanced objects (2.3, 9.2 and 38 million triangles), seeded walk-through camera paths, per-object frustum and depth-pyramid baselines, and a control. Every winner so far was measured on one object with mostly smooth cameras. |
 | 167 scene visibility caches | culling | PASS | 166, 149, 160, 165 | 171 | Idea 166's scene with idea 149's table (V3), idea 160's onion (V2) and idea 165's tuned onion (4 anchors, 4 degrees), one cache per object in its own frame; the network on a miss. The three visibility caches that won on one object are tested in the owner's real scene: 10, 40 and 160 instanced objects. |
 | 168 scene stored tables | culling | PASS | 145, 147, 166 | 175 | The stored tables of winners 145 and 147 used per object inside idea 166's scene: one table per mesh, looked up with the camera in the object's own frame; no network. Second group of the owner's real scene test. |
@@ -550,6 +559,10 @@ graph LR
 | 174 scene table gpu bins pass | culling | PASS | 147, 145 | - | Winner 147's normal-bin test done in one GPU compute pass per frame for all kept objects of the scene, on top of winner 145's stored table per object. In the scene, winner 147's bins lost because the bin test ran on the processor for every kept object. |
 | 175 scene combined | culling | PASS | 169, 171, 168 | - | The scene winners together in one shaded frame: the sun's shadow pass with winner 169's caster table, then the camera pass with winner 171's cache or winner 168's table, against the plain pipeline. Winners 171, 168 and 169 were each measured alone. |
 | 176 ray scene shadow count | culling | not run | 75, 81 | - | A count, without timing, of box tests for sun shadow rays through a two-level tree in the scene: the per-view root split of ideas 75 and 81 against the default tree, the plain tree and the best fixed tree per mesh. The tree winners 75 and 81 were never measured in the owner's scene, because a drawn scene uses no search tree. |
+| 177 axis split near view holdout | hdc | not run | 22 | - | Idea 22's axis-split Model 1 tested on unseen views close to the trained ones, sorted by their angle to the nearest trained view, with the early stop fixed and training on the GPU. Idea 22 failed 5/8 on a cap of directions 6 to 44 degrees away from any trained one, which is an extrapolation test, and two of its three failing seeds had stopped training at epoch 1 and epoch 11. |
+| 178 path swap recheck | path | not run | 26 | - | Idea 26's tree swaps along a camera path checked again: the real cost of a swap measured in ms, a large mesh and paths whose views really differ, the exact oracle only, no network. Idea 26 answered "no" from one bunny run, with a swap price that was chosen, not measured; idea 53 inherited that FAIL. |
+| 179 curved occlusion large meshes | culling | not run | 27 | - | Idea 27's curved occlusion field on large meshes: one weight set per anchor view fitted on the GPU, blended for the camera and scored in one GPU pass, timed as a whole frame against the whole-mesh draw. Idea 27 never reached a frame time: it was tested on two small meshes, its fits ran on the CPU one view at a time, and its one small formula for every view fitted badly. |
+| 180 two layer prefetch onion | culling | not run | 160, 165 | - | Two-layer inference on a copy of the onion cache of winners 160 and 165: layer 1 answers now as the winners do, layer 2 runs the network ahead of time for the zone the camera is about to enter. The winners keep the list of visible parts computed for one camera position and reuse it while the camera stays inside a small zone; the frame that leaves the zone pays for a network run. |
 
 ## Failures by class
 

@@ -73,6 +73,7 @@ Read each section's "Commands" as the exact sequence for that idea. The `--list`
 - [63_hdc_3bands_fresh_seeds](#63_hdc_3bands_fresh_seeds): Idea 23 re-run on 8 more fresh seeds, the same gate.
 - [64_hdc_ensemble_fresh_seeds](#64_hdc_ensemble_fresh_seeds): Idea 24's seed ensembles re-run as 8 fresh ensembles, the same gate.
 - [129_hdc_offset_nonparametric](#129_hdc_offset_nonparametric): Idea 21's Model 1 offset on hdc with a train-chosen constant, kNN and boosted-tree offset arms.
+- [177_axis_split_near_view_holdout](#177_axis_split_near_view_holdout): Idea 22's axis-split Model 1 tested on unseen views close to the trained ones, sorted by their angle to the nearest trained view, with the early stop fixed and training on the GPU.
 
 **Partitioner gradient and structure selection**
 
@@ -136,6 +137,7 @@ Read each section's "Commands" as the exact sequence for that idea. The `--list`
 - [37_per_instance_view_bucket](#37_per_instance_view_bucket): One shared bucket of 12 view-optimized trees; each instance picks by its own angle.
 - [53_path_segment_swap_with_selector](#53_path_segment_swap_with_selector): Idea 26's cached trees, with a per-view selector deciding when a swap pays off.
 - [57_bucket_table_vs_sah](#57_bucket_table_vs_sah): The bunny bucket-table lead, rerun untuned on three meshes it never saw and gated against SAH and the best single tree.
+- [178_path_swap_recheck](#178_path_swap_recheck): Idea 26's tree swaps along a camera path checked again: the real cost of a swap measured in ms, a large mesh and paths whose views really differ, the exact oracle only, no network.
 
 **Occlusion and culling**
 
@@ -210,6 +212,8 @@ Read each section's "Commands" as the exact sequence for that idea. The `--list`
 - [174_scene_table_gpu_bins_pass](#174_scene_table_gpu_bins_pass): Winner 147's normal-bin test done in one GPU compute pass per frame for all kept objects of the scene, on top of winner 145's stored table per object.
 - [175_scene_combined](#175_scene_combined): The scene winners together in one shaded frame: the sun's shadow pass with winner 169's caster table, then the camera pass with winner 171's cache or winner 168's table, against the plain pipeline.
 - [176_ray_scene_shadow_count](#176_ray_scene_shadow_count): A count, without timing, of box tests for sun shadow rays through a two-level tree in the scene: the per-view root split of ideas 75 and 81 against the default tree, the plain tree and the best fixed tree per mesh.
+- [179_curved_occlusion_large_meshes](#179_curved_occlusion_large_meshes): Idea 27's curved occlusion field on large meshes: one weight set per anchor view fitted on the GPU, blended for the camera and scored in one GPU pass, timed as a whole frame against the whole-mesh draw.
+- [180_two_layer_prefetch_onion](#180_two_layer_prefetch_onion): Two-layer inference on a copy of the onion cache of winners 160 and 165: layer 1 answers now as the winners do, layer 2 runs the network ahead of time for the zone the camera is about to enter.
 
 ## Ideas
 
@@ -9482,3 +9486,234 @@ tools\training\.venv\Scripts\python.exe -m pytest playground\176_ray_scene_shado
 **Inputs:**
 - configs: none
 - other ideas named in its code (may be a comment): `72_baseline_panel`, `75_root_split_bvh_index`, `76_fair_knn_lookup`, `166_real_scene_harness`
+
+## 177_axis_split_near_view_holdout
+
+**Idea 22's axis-split Model 1 tested on unseen views close to the trained ones, sorted by their angle to the nearest trained view, with the early stop fixed and training on the GPU.**
+
+- **Verdict:** not run (lineage.json, from the full run). Family: Model 1 on the high-depth-complexity mesh.
+- **Graduated:** no (not graduated)
+- **Folder:** `playground\177_axis_split_near_view_holdout\`
+- **Last quick run:** not recorded
+- **Last full run:** not recorded
+- **Time (from run_all.bat's header):** not recorded
+
+**Commands, in order** (Windows, from the repo root):
+
+```bat
+rem setup, once per machine (from the repo root)
+rem the Python environment: tools\training\.venv (Python 3.9.13), pinned in tools\training\requirements.lock
+rem   py -3.9 -m venv tools\training\.venv
+rem   tools\training\.venv\Scripts\python.exe -m pip install -r tools\training\requirements.lock
+rem the Release build of the shared engine (build\bin, checked by playground\_shared\env.bat)
+cmake -B build -S . -DCMAKE_BUILD_TYPE=Release
+cmake --build build --config Release
+rem 1. the stages and their resume status (first runs the static integrity check)
+playground\177_axis_split_near_view_holdout\run_all.bat --list
+rem 2. quick smoke run: wiring only, never a verdict
+playground\177_axis_split_near_view_holdout\run_all.bat --quick
+rem 3. full run: the verdict (exit 0 PASS, 4 FAIL, 3 INCOMPLETE, 1 ERROR, 2 env missing)
+playground\177_axis_split_near_view_holdout\run_all.bat
+rem the gate as the flow declares it (JSON; no stage runs)
+tools\training\.venv\Scripts\python.exe playground\177_axis_split_near_view_holdout\scripts\run_flow.py --describe-gate
+rem the tests of this idea
+tools\training\.venv\Scripts\python.exe -m pytest playground\177_axis_split_near_view_holdout -q
+```
+
+**Stages, in flow order** (read from `scripts/run_flow.py`):
+
+1. `dataset`: one dense lattice per mesh (nosp_datagen, shared cache, time limit + stall check)
+2. `split`: geometry only: training / validation / test directions, d and band; refuses leaks and thin gate data
+3. `headroom`: oracle against the best fixed plane per band; under 1 % near = FAIL before training
+4. `train`: Model 1 per seed on CUDA only (not CUDA = ERROR); smoothed early stop + fixed-epochs arm; ONNX
+5. `predict`: the exported graphs' picks on the scored test views; fixed-plane and lookup picks
+6. `score`: nosp_pred_eval (rebuild and trace) in chunks, every arm on the same views and rays
+7. `infer_time`: single-view inference time on the processor, run alone (reported)
+8. `summary` [summary]: gate_summary.md (bands, near views, works-up-to sentence) + PASS/FAIL decision (GateSpec)
+
+**Gate, as declared:** ({?} = a value set in the code: `--describe-gate` prints it) for every seed: on the near views of {?} (test directions closer than 6 degrees to the nearest trained direction, never trained), pooled eta >= {?}, and the upper end of the 95 % bootstrap range, resampling whole directions, of pooled model cost / pooled best-fixed-plane cost < {?}, and the upper end of the same range of pooled model cost / pooled SAH cost < {?}
+
+**Inputs:**
+- configs: `playground\177_axis_split_near_view_holdout\configs\gate.yaml`, `playground\177_axis_split_near_view_holdout\configs\model1_near_view.yaml`, `playground\177_axis_split_near_view_holdout\configs\near_view.json`
+- other ideas named in its code (may be a comment): none
+
+**Outputs:** `playground\_output\177_axis_split_near_view_holdout\quick\` (smoke run) and `playground\_output\177_axis_split_near_view_holdout\full\` (the verdict); numbered stage folders: `01_dataset`, `02_split`, `03_headroom`, `04_train`, `05_predict`, `06_score`, `07_infer_time`, `08_summary`; each mode also has `verdict.json` and `state.json`
+
+## 178_path_swap_recheck
+
+**Idea 26's tree swaps along a camera path checked again: the real cost of a swap measured in ms, a large mesh and paths whose views really differ, the exact oracle only, no network.**
+
+- **Verdict:** not run (lineage.json, from the full run). Family: Paths and scene-start buckets.
+- **Graduated:** no (not graduated)
+- **Folder:** `playground\178_path_swap_recheck\`
+- **Last quick run:** not recorded
+- **Last full run:** not recorded
+- **Time (from run_all.bat's header):** not recorded
+
+**Commands, in order** (Windows, from the repo root):
+
+```bat
+rem setup, once per machine (from the repo root)
+rem the Python environment: tools\training\.venv (Python 3.9.13), pinned in tools\training\requirements.lock
+rem   py -3.9 -m venv tools\training\.venv
+rem   tools\training\.venv\Scripts\python.exe -m pip install -r tools\training\requirements.lock
+rem the Release build of the shared engine (build\bin, checked by playground\_shared\env.bat)
+cmake -B build -S . -DCMAKE_BUILD_TYPE=Release
+cmake --build build --config Release
+rem 1. the stages and their resume status (first runs the static integrity check)
+playground\178_path_swap_recheck\run_all.bat --list
+rem 2. quick smoke run: wiring only, never a verdict
+playground\178_path_swap_recheck\run_all.bat --quick
+rem 3. full run: the verdict (exit 0 PASS, 4 FAIL, 3 INCOMPLETE, 1 ERROR, 2 env missing)
+playground\178_path_swap_recheck\run_all.bat
+rem timed idea: the measured wrapper (hardware preflight, CPU load record)
+playground\run_measured.bat playground\178_path_swap_recheck --quick
+playground\run_measured.bat playground\178_path_swap_recheck
+rem the gate as the flow declares it (JSON; no stage runs)
+tools\training\.venv\Scripts\python.exe playground\178_path_swap_recheck\scripts\run_flow.py --describe-gate
+rem the tests of this idea
+tools\training\.venv\Scripts\python.exe -m pytest playground\178_path_swap_recheck -q
+```
+
+**Stages, in flow order** (read from `scripts/run_flow.py`):
+
+1. `paths` [paths_stage]: pose files: the tool's paths and this idea's skim / two_sides
+2. `build_control` [build_control_stage]: nosp_swap_scheduler build: the bunny control cell
+3. `build_first` [build_first_stage]: the first main-mesh cell, with the 45-minute limit and the fallback mesh
+4. `build_paths` [build_paths_stage]: nosp_swap_scheduler build: the other paths' cells
+5. `measure` [measure_stage]: TIMED: ray work in ms and swap ms (warm, cold, GPU upload); needs a quiet machine (timed: use run_measured)
+6. `control` [control_stage]: bunny great circle against idea 26's record; a mismatch stops the run
+7. `oracle_paths` [oracle_stage]: per cell: the oracle at lambda 0 and at the measured swap cost
+8. `build_sweeps` [build_sweeps_stage]: the sweep cells (segments 32 / 128, alpha 0.5 / 1.0), chosen from the base cells
+9. `measure_sweeps` [measure_sweeps_stage]: TIMED: swap ms for the sweep cells' buckets; needs a quiet machine (timed: use run_measured)
+10. `oracle_sweeps` [oracle_stage]: the same for the sweep cells
+11. `decision` [decision_stage]: the owner's rule: CLOSE / OPEN stage 2 / AT REST, and the ONE deciding verdict
+
+**Gate, as declared:** Stage 1 decision rule (owner, 2026-11-24, option 1): CLOSE for good if the free-swap gain (lambda 0, the upper limit) is under 2 % on every dragon_res1 cell. OPEN stage 2 (PASS) only if, at the measured swap cost, some dragon_res1 cell gains at least 5 % over both the whole-path tree and the best single tree, with the low end of its 95 % range at least 2 %, and the ms saved above the total swap ms. Anything between is at rest and goes back to the owner (FAIL, with the reason). Gain = pooled cost of the oracle schedule against the baseline on the perturbed held-out runs; the bunny is a control only.
+
+**Inputs:**
+- configs: `playground\178_path_swap_recheck\configs\gate.yaml`, `playground\178_path_swap_recheck\configs\recheck.json`
+- other ideas named in its code (may be a comment): `26_path_segment_swap_scheduler`
+
+**Outputs:** `playground\_output\178_path_swap_recheck\quick\` (smoke run) and `playground\_output\178_path_swap_recheck\full\` (the verdict); numbered stage folders: `01_paths`, `02_build_control`, `03_build_first`, `04_build_paths`, `05_measure`, `06_control`, `07_oracle_paths`, `08_build_sweeps`, `09_measure_sweeps`, `10_oracle_sweeps`, `11_decision`; each mode also has `verdict.json` and `state.json`
+
+## 179_curved_occlusion_large_meshes
+
+**Idea 27's curved occlusion field on large meshes: one weight set per anchor view fitted on the GPU, blended for the camera and scored in one GPU pass, timed as a whole frame against the whole-mesh draw.**
+
+- **Verdict:** not run (lineage.json, from the full run). Family: Occlusion and culling.
+- **Graduated:** no (not graduated)
+- **Folder:** `playground\179_curved_occlusion_large_meshes\`
+- **Last quick run:** not recorded
+- **Last full run:** not recorded
+- **Time (from run_all.bat's header):** not recorded
+
+**Commands, in order** (Windows, from the repo root):
+
+```bat
+rem setup, once per machine (from the repo root)
+rem the Python environment: tools\training\.venv (Python 3.9.13), pinned in tools\training\requirements.lock
+rem   py -3.9 -m venv tools\training\.venv
+rem   tools\training\.venv\Scripts\python.exe -m pip install -r tools\training\requirements.lock
+rem the Release build of the shared engine (build\bin, checked by playground\_shared\env.bat)
+cmake -B build -S . -DCMAKE_BUILD_TYPE=Release
+cmake --build build --config Release
+rem this idea's own C++ tool (builds into build-variants, not into build\bin)
+playground\179_curved_occlusion_large_meshes\cpp\build_tool.bat
+rem 1. the stages and their resume status (first runs the static integrity check)
+playground\179_curved_occlusion_large_meshes\run_all.bat --list
+rem 2. quick smoke run: wiring only, never a verdict
+playground\179_curved_occlusion_large_meshes\run_all.bat --quick
+rem 3. full run: the verdict (exit 0 PASS, 4 FAIL, 3 INCOMPLETE, 1 ERROR, 2 env missing)
+playground\179_curved_occlusion_large_meshes\run_all.bat
+rem timed idea: the measured wrapper (hardware preflight, CPU load record)
+playground\run_measured.bat playground\179_curved_occlusion_large_meshes --quick
+playground\run_measured.bat playground\179_curved_occlusion_large_meshes
+rem the gate as the flow declares it (JSON; no stage runs)
+tools\training\.venv\Scripts\python.exe playground\179_curved_occlusion_large_meshes\scripts\run_flow.py --describe-gate
+rem the tests of this idea
+tools\training\.venv\Scripts\python.exe -m pytest playground\179_curved_occlusion_large_meshes -q
+```
+
+**Stages, in flow order** (read from `scripts/run_flow.py`):
+
+1. `source` [source_stage]: the pins; the meshes; idea 101's rig and held-out rows; winner 145's tables
+2. `tool` [tool_stage]: the tool at its pin; self-check; renderer; units; view files; whole-mesh pictures
+3. `estimate` [estimate_stage]: full: the minutes of the run from the quick run's measured rates (limit 180)
+4. `labels` [labels_stage]: exact labels on the GPU: training and held-out views of every mesh
+5. `headroom` [headroom_stage]: EARLY STOP 1 and 2: per-view curved fit against the planar cut and the stored mask
+6. `train` [train_stage]: per mesh and seed on CUDA: atlas, one_set, hyper, D sweep, stored mask; thresholds
+7. `check` [check_stage]: every model on the GPU against the CPU reference; pictures of every arm
+8. `probe` [probe_stage]: EARLY STOP 3 (timed, short): an uncached rescoring at the smallest D against whole (timed: use run_measured)
+9. `timing` [timing_stage]: per mesh and seed: every arm in shuffled rounds, GPU timer queries (timed: use run_measured)
+10. `score` [score_stage]: ratios per held-out view; the gate's cells; the A/A control; what is drawn; holes
+11. `summary` [summary_stage]: gate_summary.md, reported_arms.json, breakdown.json and the gate's decision
+
+**Gate, as declared:** ({?} = a value set in the code: `--describe-gate` prints it) {?}
+
+**Inputs:**
+- configs: `playground\179_curved_occlusion_large_meshes\configs\field.yaml`, `playground\179_curved_occlusion_large_meshes\configs\gate.yaml`, `playground\179_curved_occlusion_large_meshes\configs\mesh_sizes.json`, `playground\179_curved_occlusion_large_meshes\configs\pins.json`
+- other ideas named in its code (may be a comment): `27_svm_curved_occlusion_split`, `73_direction_distance_table`, `79_view_culled_imposter_buckets`, `95_occlusion_mesh_size_tiers`, `101_occlusion_query_skip`, `132_bucket_answer_table`, `145_table_vs_live_occlusion`, `174_scene_table_gpu_bins_pass`
+
+**Outputs:** `playground\_output\179_curved_occlusion_large_meshes\quick\` (smoke run) and `playground\_output\179_curved_occlusion_large_meshes\full\` (the verdict); numbered stage folders: `01_source`, `02_tool`, `03_estimate`, `04_labels`, `05_headroom`, `06_train`, `07_check`, `08_probe`, `09_timing`, `10_score`, `11_summary`; each mode also has `verdict.json` and `state.json`
+
+## 180_two_layer_prefetch_onion
+
+**Two-layer inference on a copy of the onion cache of winners 160 and 165: layer 1 answers now as the winners do, layer 2 runs the network ahead of time for the zone the camera is about to enter.**
+
+- **Verdict:** not run (lineage.json, from the full run). Family: Occlusion and culling.
+- **Graduated:** no (not graduated)
+- **Folder:** `playground\180_two_layer_prefetch_onion\`
+- **Last quick run:** not recorded
+- **Last full run:** not recorded
+- **Time (from run_all.bat's header):** not recorded
+
+**Commands, in order** (Windows, from the repo root):
+
+```bat
+rem setup, once per machine (from the repo root)
+rem the Python environment: tools\training\.venv (Python 3.9.13), pinned in tools\training\requirements.lock
+rem   py -3.9 -m venv tools\training\.venv
+rem   tools\training\.venv\Scripts\python.exe -m pip install -r tools\training\requirements.lock
+rem the Release build of the shared engine (build\bin, checked by playground\_shared\env.bat)
+cmake -B build -S . -DCMAKE_BUILD_TYPE=Release
+cmake --build build --config Release
+rem this idea's own C++ tool (builds into build-variants, not into build\bin)
+playground\180_two_layer_prefetch_onion\cpp\build_tool.bat
+rem 1. the stages and their resume status (first runs the static integrity check)
+playground\180_two_layer_prefetch_onion\run_all.bat --list
+rem 2. quick smoke run: wiring only, never a verdict
+playground\180_two_layer_prefetch_onion\run_all.bat --quick
+rem 3. full run: the verdict (exit 0 PASS, 4 FAIL, 3 INCOMPLETE, 1 ERROR, 2 env missing)
+playground\180_two_layer_prefetch_onion\run_all.bat
+rem timed idea: the measured wrapper (hardware preflight, CPU load record)
+playground\run_measured.bat playground\180_two_layer_prefetch_onion --quick
+playground\run_measured.bat playground\180_two_layer_prefetch_onion
+rem the gate as the flow declares it (JSON; no stage runs)
+tools\training\.venv\Scripts\python.exe playground\180_two_layer_prefetch_onion\scripts\run_flow.py --describe-gate
+rem the tests of this idea
+tools\training\.venv\Scripts\python.exe -m pytest playground\180_two_layer_prefetch_onion -q
+```
+
+**Stages, in flow order** (read from `scripts/run_flow.py`):
+
+1. `source` [source_stage]: the pins, then idea 101's recorded meshes and held-out rows, read, not re-run
+2. `rule` [rule_stage]: step 1's rule simulation record: the plan's early stops must not trigger
+3. `tool` [tool_stage]: the self-check, the same-as-winner counts, the tool's counts against the rule
+4. `split` [split_stage]: held-out views of idea 149; tuning views drawn apart from them (seed 165)
+5. `paths` [paths_stage]: path files: idea 163's settings (its rules), the momentum and no-momentum walks
+6. `tune` [tune_stage]: layer 2's lead, split and share, chosen on the tuning views, frozen before timing (timed: use run_measured)
+7. `estimate` [estimate_stage]: full-run minutes scaled from the tuning rounds; far over 3 hours stops loudly
+8. `timing` [timing_stage]: held-out views: whole, live (A/A), V2, two160, pf158; the onion and two165 beside them (timed: use run_measured)
+9. `profile` [profile_stage]: one GPU timer query per frame on the gate paths: p50, p95, p99 (reported only) (timed: use run_measured)
+10. `shots` [shots_stage]: screenshots of every arm on 3 views per tier, at a hit frame and at a zone change
+11. `score` [score_stage]: per tier: the gate's three ratios, bootstrap ranges, the A/A control, the reported tables
+12. `summary` [summary_stage]: gate_summary.md; the decision by GATE_SPEC per tier; quick never decides
+
+**Gate, as declared:** CONFIRMED by the owner 2026-11-24 (option A of the plan): for every size tier (T100k, T250k, T500k), on the 9 tier meshes and the held-out views of idea 149, each view walked as a camera path (cold pass then warm pass), taking each mesh's worst of 3 seeds: on winner 160's own path AND on idea 163's 0.5 degrees per frame path, the median over the tier's meshes of two160's average whole frame time (every cost counted, prefetch work included) is below V2 (winner 160's setting) timed in the same tool and the same run; on winner 160's own path it is also below the plain whole-mesh draw; and the upper end of the 95 % bootstrap range (10000 resamples of the held-out views, seed 20261109, the same view indices for every mesh of the tier) is below 1 for each of the three. A/A control (the live baseline twice, adjacent, alternating) must be within 0.25 % of 1 with a half-width of at most 0.5 % on both paths, else INCOMPLETE; the RTX 3080 renderer is required, else INCOMPLETE. Holes, spikes (p95, p99), two165 against winner 165, the 2 degrees per frame path, the jump settings and the walks are reported only.
+
+**Inputs:**
+- configs: `playground\180_two_layer_prefetch_onion\configs\gate.yaml`, `playground\180_two_layer_prefetch_onion\configs\two_layer.json`
+- other ideas named in its code (may be a comment): `95_occlusion_mesh_size_tiers`, `101_occlusion_query_skip`, `126_free_view_predictive_masks`, `149_gpu_resident_visibility`, `160_gpu_visibility_onion_cache`, `163_gpu_visibility_jumpy_camera`, `165_configurable_onion_cache`
+
+**Outputs:** `playground\_output\180_two_layer_prefetch_onion\quick\` (smoke run) and `playground\_output\180_two_layer_prefetch_onion\full\` (the verdict); numbered stage folders: `01_source`, `02_rule`, `03_tool`, `04_split`, `05_paths`, `06_tune`, `07_estimate`, `08_timing`, `09_profile`, `10_shots`, `11_score`, `12_summary`; each mode also has `verdict.json` and `state.json`

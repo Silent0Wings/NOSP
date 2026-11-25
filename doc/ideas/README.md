@@ -4,7 +4,7 @@
 
 NOSP tests each research question as one end-to-end experiment under [`playground/`](../../playground/). Each idea declares a pass condition, called its gate, before it has results. Its flow then measures the result and records a verdict.
 
-This index covers all 171 ideas. Project overview: [root README](../../README.md). Binding rules: [`PLAYGROUND_RULES.md`](../../playground/PLAYGROUND_RULES.md).
+This index covers all 175 ideas. Project overview: [root README](../../README.md). Binding rules: [`PLAYGROUND_RULES.md`](../../playground/PLAYGROUND_RULES.md).
 
 ## Current status
 
@@ -13,7 +13,7 @@ This index covers all 171 ideas. Project overview: [root README](../../README.md
 | PASS | 54 |
 | FAIL | 83 |
 | INCOMPLETE | 19 |
-| NOT RUN | 12 |
+| NOT RUN | 16 |
 | NOT IMPLEMENTED | 3 |
 
 **0 of the 156 recorded full verdicts do not currently count**: their integrity check is BROKEN, usually because the code or a binary changed after the run. Each idea's document gives the reason. They record what was measured then, and need a re-run to count again.
@@ -92,6 +92,7 @@ Idea 01's model moved to the mesh with the most measured per-view root-split hea
 | 63 | [hdc_3bands_fresh_seeds](../../playground/63_hdc_3bands_fresh_seeds/README.md) | Idea 23 re-run on 8 more fresh seeds, the same gate. | **FAIL** (6/8 units) | REVIEW | [folder](../../playground/63_hdc_3bands_fresh_seeds/) | [plan](../../.ignore/implementation/plan_passing_ideas_confirmations.md) |
 | 64 | [hdc_ensemble_fresh_seeds](../../playground/64_hdc_ensemble_fresh_seeds/README.md) | Idea 24's seed ensembles re-run as 8 fresh ensembles, the same gate. | **FAIL** (7/8 units) | REVIEW | [folder](../../playground/64_hdc_ensemble_fresh_seeds/) | [plan](../../.ignore/implementation/plan_passing_ideas_confirmations.md) |
 | 12 | [_hdc_offset_nonparametric](../../playground/129_hdc_offset_nonparametric/README.md) | Idea 21's Model 1 offset on hdc with a train-chosen constant, kNN and boosted-tree offset arms. | **FAIL** (0/2 units) | not checked | [folder](../../playground/129_hdc_offset_nonparametric/) | [plan](../../.ignore/implementation/plan_hdc_offset_nonparametric.md) |
+| 17 | [_axis_split_near_view_holdout](../../playground/177_axis_split_near_view_holdout/README.md) | Idea 22's axis-split Model 1 tested on unseen views close to the trained ones, sorted by their angle to the nearest trained view, with the early stop fixed and training on the GPU. | Not run | not checked | [folder](../../playground/177_axis_split_near_view_holdout/) | [plan](../../.ignore/implementation/plan_177_axis_split_near_view_holdout.md) |
 
 ## Partitioner gradient and structure selection
 
@@ -167,6 +168,7 @@ Cached sets of trees chosen along a known path or once at scene start, with litt
 | 37 | [per_instance_view_bucket](../../playground/37_per_instance_view_bucket/README.md) | One shared bucket of 12 view-optimized trees; each instance picks by its own angle. | **FAIL** (0/6 units) | REVIEW | [folder](../../playground/37_per_instance_view_bucket/) | [plan](../../.ignore/implementation/plan_per_instance_view_bucket.md) |
 | 53 | [path_segment_swap_with_selector](../../playground/53_path_segment_swap_with_selector/README.md) | Idea 26's cached trees, with a per-view selector deciding when a swap pays off. | **FAIL** | OK | [folder](../../playground/53_path_segment_swap_with_selector/) | [plan](../../.ignore/implementation/plan_path_segment_swap_with_selector.md) |
 | 57 | [bucket_table_vs_sah](../../playground/57_bucket_table_vs_sah/README.md) | The bunny bucket-table lead, rerun untuned on three meshes it never saw and gated against SAH and the best single tree. | **FAIL** (2/3 units) | OK | [folder](../../playground/57_bucket_table_vs_sah/) | [plan](../../.ignore/implementation/plan_bucket_table_vs_sah.md) |
+| 17 | [_path_swap_recheck](../../playground/178_path_swap_recheck/README.md) | Idea 26's tree swaps along a camera path checked again: the real cost of a swap measured in ms, a large mesh and paths whose views really differ, the exact oracle only, no network. | Not run | not checked | [folder](../../playground/178_path_swap_recheck/) | [plan](../../.ignore/implementation/plan_178_path_swap_recheck.md) |
 
 ## Occlusion and culling
 
@@ -243,6 +245,8 @@ Skipping work behind visible content, with curved surfaces or a pose-to-depth-cu
 | 17 | [_scene_table_gpu_bins_pass](../../playground/174_scene_table_gpu_bins_pass/README.md) | Winner 147's normal-bin test done in one GPU compute pass per frame for all kept objects of the scene, on top of winner 145's stored table per object. | **PASS** (3/3 units), [graduated](../../winning_ideas/174_scene_table_gpu_bins_pass/GRADUATION.md) | not checked | [folder](../../playground/174_scene_table_gpu_bins_pass/) | [plan](../../.ignore/implementation/plan_scene_table_gpu_bins_pass.md) |
 | 17 | [_scene_combined](../../playground/175_scene_combined/README.md) | The scene winners together in one shaded frame: the sun's shadow pass with winner 169's caster table, then the camera pass with winner 171's cache or winner 168's table, against the plain pipeline. | **PASS** (2/2 units), [graduated](../../winning_ideas/175_scene_combined/GRADUATION.md) | not checked | [folder](../../playground/175_scene_combined/) | [plan](../../.ignore/implementation/plan_scene_combined.md) |
 | 17 | [_ray_scene_shadow_count](../../playground/176_ray_scene_shadow_count/README.md) | A count, without timing, of box tests for sun shadow rays through a two-level tree in the scene: the per-view root split of ideas 75 and 81 against the default tree, the plain tree and the best fixed tree per mesh. | Not implemented | not checked | [folder](../../playground/176_ray_scene_shadow_count/) | [plan](../../.ignore/implementation/plan_ray_scene_tree_winners.md) |
+| 17 | [_curved_occlusion_large_meshes](../../playground/179_curved_occlusion_large_meshes/README.md) | Idea 27's curved occlusion field on large meshes: one weight set per anchor view fitted on the GPU, blended for the camera and scored in one GPU pass, timed as a whole frame against the whole-mesh draw. | Not run | not checked | [folder](../../playground/179_curved_occlusion_large_meshes/) | [plan](../../.ignore/implementation/plan_179_curved_occlusion_large_meshes.md) |
+| 18 | [_two_layer_prefetch_onion](../../playground/180_two_layer_prefetch_onion/README.md) | Two-layer inference on a copy of the onion cache of winners 160 and 165: layer 1 answers now as the winners do, layer 2 runs the network ahead of time for the zone the camera is about to enter. | Not run | not checked | [folder](../../playground/180_two_layer_prefetch_onion/) | [plan](../../.ignore/implementation/plan_180_two_layer_prefetch_onion.md) |
 | 15 | [_part_lod_table](../../playground/159_part_lod_table/README.md) | Idea 154's level of detail per part taken from a table by camera region, as idea 145 stores answers, with no network at run time. | **FAIL** | not checked | [folder](../../playground/159_part_lod_table/) | [plan](../../.ignore/implementation/plan_part_lod_table.md) |
 | 16 | [_table_normal_bins_gpu](../../playground/161_table_normal_bins_gpu/README.md) | Idea 147's table plus normal bins with the row lookup, the bin test and the draw commands all done on the GPU; the CPU only starts the frame. | Not implemented | not checked | [folder](../../playground/161_table_normal_bins_gpu/) | [plan](../../.ignore/implementation/plan_table_normal_bins_gpu.md) |
 
