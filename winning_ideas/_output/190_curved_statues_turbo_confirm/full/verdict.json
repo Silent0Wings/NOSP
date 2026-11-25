@@ -1,0 +1,142 @@
+{
+  "idea": "190_curved_statues_turbo_confirm",
+  "verdict": "PASS",
+  "exit_code": 0,
+  "gate": "idea 190: winner 183's gate option A in Turbo: field faster than the whole-mesh draw on at least 4 of 5 large self-hiding meshes",
+  "passed": 5,
+  "total": 5,
+  "key_metrics": {
+    "armadillo_worst_median": 0.8644639197566548,
+    "happy_buddha_worst_median": 0.7821474826620073,
+    "lucy_2m5_worst_median": 0.8599227980778538,
+    "thai_statue_2m5_worst_median": 0.8317938472773445,
+    "dragon_res1_worst_median": 0.8223271740130121
+  },
+  "mode": "full",
+  "dataset": null,
+  "report": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\190_curved_statues_turbo_confirm\\full\\gate_summary.md",
+  "detail": "field faster than the whole mesh on 5 of 5 large meshes",
+  "finished_utc": "2026-11-25T19:16:37+00:00",
+  "provenance": {
+    "flow_sha256": "3d190508cb4b5d8f61e0264765e8b8d9afdfdae96ec1b747e68a79917de00552",
+    "shared_sha256": "5cb29641ffbb8f7a33ec83e519149985ab54d2237680b70132604755e4b9b108",
+    "imported_sha256": {},
+    "shared_scoped_sha256": "5a1cdf4315d74f16e01ea8e66a2b41f7bdf8f3461722e134c1ea020a6c16de30",
+    "shared_modules": [
+      "flow_common.py",
+      "gate_spec.py",
+      "import_scan.py",
+      "pipeline.py",
+      "power_guard.py",
+      "predict_onnx.py",
+      "stages.py",
+      "thermal.py"
+    ],
+    "git_commit": "3c661f7e3b5c26c135d7589effe4fd06519c2c35",
+    "git_dirty": true,
+    "hardware": {
+      "machine_id": "amd-5900hs-laptop",
+      "cpu": "AMD Ryzen 9 5900HS with Radeon Graphics",
+      "cores": 8,
+      "threads": 16,
+      "ram_gb": 31.4,
+      "os": "Microsoft Windows 11 Pro 10.0.26200",
+      "gpus": [
+        {
+          "name": "Meta Virtual Monitor",
+          "driver": "11.1.45.729"
+        },
+        {
+          "name": "NVIDIA GeForce RTX 3080 Laptop GPU",
+          "driver": "32.0.16.1088"
+        },
+        {
+          "name": "AMD Radeon(TM) Graphics",
+          "driver": "31.0.21924.61"
+        }
+      ],
+      "power_plan": "Turbo",
+      "battery_status": 2
+    },
+    "binaries": [
+      {
+        "path": "build-variants/x179/bin/nosp_x179_curved_field.exe",
+        "sha256": "62527c4e68cab9721b74f67a13c1e86dba00c8ac735d95eca2248c519b613ed0",
+        "stage": ""
+      }
+    ],
+    "stages": [
+      {
+        "name": "guard",
+        "status": "ran",
+        "code_sha256": "1a294687ef2e2d3f54747b4409f52b17fd83ff02061714be991a1dee20b73e35",
+        "seconds": 0.001
+      },
+      {
+        "name": "inputs",
+        "status": "ran",
+        "code_sha256": "1a294687ef2e2d3f54747b4409f52b17fd83ff02061714be991a1dee20b73e35",
+        "seconds": 0.14
+      },
+      {
+        "name": "timing",
+        "status": "ran",
+        "code_sha256": "1a294687ef2e2d3f54747b4409f52b17fd83ff02061714be991a1dee20b73e35",
+        "seconds": 2120.738
+      },
+      {
+        "name": "profile",
+        "status": "ran",
+        "code_sha256": "1a294687ef2e2d3f54747b4409f52b17fd83ff02061714be991a1dee20b73e35",
+        "seconds": 136.533
+      },
+      {
+        "name": "screenshots",
+        "status": "ran",
+        "code_sha256": "1a294687ef2e2d3f54747b4409f52b17fd83ff02061714be991a1dee20b73e35",
+        "seconds": 24.132
+      },
+      {
+        "name": "gate",
+        "status": "ran",
+        "code_sha256": "1a294687ef2e2d3f54747b4409f52b17fd83ff02061714be991a1dee20b73e35",
+        "seconds": 8.238
+      }
+    ],
+    "gate_spec": {
+      "quantifier": "at_least",
+      "unit": "large self-hiding mesh",
+      "criteria": [
+        {
+          "metric": "med_whole",
+          "op": "<",
+          "threshold": 1.0
+        },
+        {
+          "metric": "hi_whole",
+          "op": "<",
+          "threshold": 1.0
+        }
+      ],
+      "quantifier_phrase": "at least 4 of 5 large self-hiding meshes",
+      "at_least": 4,
+      "required_units": [],
+      "min_units": 5,
+      "baseline": "the whole-mesh draw (one draw call, hardware back-face culling), same tool, same rounds, every cost inside",
+      "baseline_nested": false,
+      "model_scored": false,
+      "min_views_full": 108,
+      "min_seeds_full": 3,
+      "notes": "idea 190: winner 183's gate option A in Turbo: field faster than the whole-mesh draw on at least 4 of 5 large self-hiding meshes",
+      "describe": "at least 4 large self-hiding mesh: med_whole < 1 and hi_whole < 1"
+    },
+    "units": {
+      "views": 108,
+      "seeds": 3
+    },
+    "tool_sha256": "62527c4e68cab9721b74f67a13c1e86dba00c8ac735d95eca2248c519b613ed0",
+    "power_plan": "Turbo",
+    "power_plan_required": "Turbo",
+    "plan": ".ignore/implementation/plan_190_curved_statues_turbo_confirm.md"
+  }
+}

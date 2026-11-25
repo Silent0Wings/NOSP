@@ -1,0 +1,27 @@
+# Idea 190 gate -- STATUS: CONFIRMED by the owner on 2026-11-25: winner 183's gate option A, unchanged. The owner named it
+# again (multiple choice, 2026-11-25) for the Turbo re-time. PASS means 183's result holds in Turbo; FAIL means it did not
+# hold in Turbo, and the owner decides what follows. The statistics are read from idea 183's gate_math.py and idea 179's
+# flow_math.py, never copied. Plan: .ignore/implementation/plan_190_curved_statues_turbo_confirm.md
+# Source gate: playground/183_curved_occlusion_statues/configs/gate.yaml (option A).
+
+status: CONFIRMED
+confirmed_by: owner
+confirmed_on: 2026-11-25
+confirmed_option: A
+gated_arm: field
+baseline_arm: whole
+aa_arm: whole_b
+renderer_required: RTX 3080
+power_plan_required: Turbo
+unit: large self-hiding mesh
+at_least: 4
+of: 5
+required_meshes: [armadillo, happy_buddha, lucy_2m5, thai_statue_2m5, dragon_res1]
+seeds: [1337, 2024, 7]
+held_views: 108
+holes: reported only, never a criterion (owner rule)
+unit_passes_when: >-
+  for the worst of the seeds 1337, 2024, 7, the median over the mesh's 108 held-out views of field / whole is below 1
+  and the 95 % bootstrap upper end is below 1 (frame time, every cost inside the timed frame)
+aa_passes_when: >-
+  the A/A twin whole_b against whole is within 0.25 % of 1 with a half-width of at most 0.5 %, else INCOMPLETE
