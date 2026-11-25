@@ -338,17 +338,107 @@ def test_reported_arms_file_is_valid_for_the_run_queue(tmp_path):
     assert by_name["oracle (measured best cell per view)"]["real_method"] is False
 
 
-def test_the_summary_stage_writes_the_verdict_line_and_decides_through_the_gate_spec(tmp_path):
+def _decide(result, report=None, note=""):
+    return {"_decision": {"verdict": result.verdict, "passed": result.passed, "total": result.total, "report": report}}
+
+
+def test_the_full_summary_stage_writes_the_verdict_line_and_decides_through_the_gate_spec(tmp_path, monkeypatch):
     ctx, _ = _report_ctx(tmp_path, lambda seed, band: 91.0)
-    ctx.decide_gate = lambda result, report=None, note="": {"_decision": {"verdict": result.verdict, "passed": result.passed,
-                                                                         "total": result.total, "report": report}}
+    ctx.mode = "full"  # the fixture's split is the small one, so the full mode reads the same split settings
+    monkeypatch.setattr(V, "split_cfg", lambda _ctx: V.CFG["split"]["quick"])
+    ctx.decide_gate = _decide
     summary = next(s for s in F.PIPE.stages if s.name == "summary")
     out = summary.fn(ctx)
     assert out["_decision"]["verdict"] == "PASS" and out["_decision"]["passed"] == 2
     text = (ctx.stage_dir / "gate_summary.md").read_text(encoding="utf-8")
     assert "VERDICT_LINE" not in text and "**Verdict: PASS - 2/2 seeds pass**" in text
-    assert "confirmed by the owner on 2026-11-24" in text and "quick run: wiring only" in text
+    assert "confirmed by the owner on 2026-11-24" in text and "wiring only" not in text
+    assert "Full-run estimate" not in text
     assert (tmp_path / "reported_arms.json").is_file()
+
+
+@pytest.mark.parametrize("model_cost, would_pass", [(91.0, 2), (99.5, 0)])
+def test_a_quick_run_never_decides_it_prints_the_gate_table_and_ends_incomplete(tmp_path, model_cost, would_pass):
+    """Good rows or bad rows: a quick run is wiring only. No PASS, no FAIL, no decision, no reported_arms.json."""
+    ctx, _ = _report_ctx(tmp_path, lambda seed, band: model_cost)
+    decided = []
+    ctx.decide_gate = lambda *a, **k: decided.append(a) or _decide(*a, **k)
+    summary = next(s for s in F.PIPE.stages if s.name == "summary")
+    with pytest.raises(V.Incomplete, match="wiring only, never a result"):
+        summary.fn(ctx)
+    assert decided == [] and not (tmp_path / "reported_arms.json").exists()
+    text = (ctx.stage_dir / "gate_summary.md").read_text(encoding="utf-8")
+    assert "**Verdict: none - quick run: wiring only, never a result" in text
+    assert "Verdict: PASS" not in text and "Verdict: FAIL" not in text
+    assert f"{would_pass}/2 seeds would pass" in text
+    assert "## Gated: the near views" in text and "| seed | eta (>= 0.85)" in text  # the gate table is still there
+    assert "Full-run estimate" in text
+
+
+def test_incomplete_is_the_pipelines_exit_3_path_and_a_full_verdict_line_has_no_wiring_note():
+    import pipeline  # type: ignore
+
+    assert V.Incomplete is pipeline.Incomplete
+    result = F.GATE_SPEC.evaluate([{"unit": "seed 1", "eta": 0.9, "ratio_vs_constant_ci_upper": 0.9,
+                                    "ratio_vs_sah_ci_upper": 0.9}], expected=1)
+    assert "wiring" not in F.verdict_line("full", result) and "**Verdict: PASS - 1/1 seeds pass**" in F.verdict_line("full", result)
+    quick = F.verdict_line("quick", result)
+    assert "Verdict: none" in quick and "PASS" not in quick and "1/1 seeds would pass" in quick
+    text = (REPO / "playground" / "_shared" / "pipeline.py").read_text(encoding="utf-8")
+    assert "except Incomplete as exc:" in text and '"INCOMPLETE"' in text
+
+
+# -- the full-run estimate -------------------------------------------------------------------------------------
+
+def _quick_run(seconds, epoch_seconds=None, views=270):
+    run = {"seed": 1, "epochs_run": 3, "seconds": seconds, "train_views": views}
+    if epoch_seconds is not None:
+        run.update(epoch_seconds=epoch_seconds, steps_per_epoch=5, batch_size=64)
+    return run
+
+
+def test_the_training_estimate_uses_the_warm_step_time_and_not_the_start_up():
+    """The quick run of 2026-11-25: 0.73 s for the first seed's 3 epochs of 5 steps, most of it start-up. The old
+    formula (seconds per view and epoch of the first seed x 200 x 4920 x 8) gave 118 min."""
+    runs = [_quick_run(0.73, [0.67, 0.03, 0.03]), _quick_run(0.34, [0.28, 0.03, 0.03])]
+    got = V.train_estimate(runs, batch_size=64, full_train_views=4920, epochs=200, seeds=8)
+    assert got["basis"] == "steady" and got["steps"] == 77 * 200 * 8
+    assert got["step_ms"] == pytest.approx(6.0)
+    assert got["startup_s"] == pytest.approx(0.73 - 15 * 0.006)
+    assert got["seconds"] == pytest.approx(77 * 200 * 8 * 0.006 + 0.64)
+    assert got["seconds"] / 60.0 < 15  # the plan's figure; the old formula's was 118
+    old = 0.73 / (3 * 270) * 200 * 4920 * 8
+    assert old / 60.0 == pytest.approx(118.2, abs=0.1)
+
+
+def test_the_training_estimate_scales_with_steps_epochs_and_seeds():
+    runs = [_quick_run(0.2, [0.1, 0.05, 0.05])]
+    base = V.train_estimate(runs, batch_size=64, full_train_views=6400, epochs=100, seeds=1)
+    assert base["steps"] == 100 * 100 and base["step_ms"] == pytest.approx(10.0)
+    more = V.train_estimate(runs, batch_size=64, full_train_views=6400, epochs=200, seeds=4)
+    assert more["steps"] == 8 * base["steps"]
+    assert more["seconds"] - more["startup_s"] == pytest.approx(8 * (base["seconds"] - base["startup_s"]))
+    assert V.train_estimate(runs, batch_size=64, full_train_views=6401, epochs=1, seeds=1)["steps"] == 101  # a last short batch
+
+
+def test_a_record_without_epoch_times_gives_an_upper_figure_from_the_fastest_seed():
+    runs = [_quick_run(0.73), _quick_run(0.34)]
+    got = V.train_estimate(runs, batch_size=64, full_train_views=4920, epochs=200, seeds=8)
+    assert got["basis"] == "whole_run_upper" and got["startup_s"] == 0.0
+    assert got["step_ms"] == pytest.approx(0.34 / 15 * 1000)
+    assert got["seconds"] / 60.0 == pytest.approx(46.5, abs=0.1)
+
+
+def test_the_estimate_in_the_report_names_its_basis_and_flags_training_over_its_limit(tmp_path):
+    ctx, _ = _report_ctx(tmp_path, lambda seed, band: 91.0)
+    got = V.full_run_estimate(ctx)
+    assert got["train_basis"] == "whole_run_upper" and got["train_steps"] == 77 * 200 * 8
+    assert got["total_min"] == pytest.approx(got["collect_min"] + got["train_min"] + got["score_min"])
+    assert got["train_over_its_limit"] == (got["train_min"] * 60 > V.CFG["limits_s"]["full"]["train"][0])
+    text = "\n".join(V.build_report(ctx)["lines"])
+    assert "an upper figure" in text and "ms a step" in text
+    ctx.mode = "full"
+    assert V.full_run_estimate(ctx) is None
 
 
 def test_the_summary_stage_refuses_a_mesh_the_gate_is_not_declared_on(tmp_path):

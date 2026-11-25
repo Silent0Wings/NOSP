@@ -350,7 +350,8 @@ def measure_stage() -> Stage:
             if not with_rays:
                 continue
             rows = rm.read_csv(Path(m["ray_work"]))
-            rate = rm.fit_ms_per_cost_unit(rows)
+            rate = rm.fit_ms_per_cost_unit(rows)   # the one number that converts, and the rule's fit error
+            rate.update(rm.fit_diagnostics(rows))  # reported only: a second fit and the cost-to-ms transfer check
             rate["repeat_spread_pct"] = rm.repeat_spread_pct(rm.read_csv(Path(m["ray_work_reps"])))
             rate["traced_free_swap_bound_pct"] = rm.traced_free_swap_bound_pct(rows)
             rate["measured_on"] = cell["id"]
@@ -361,6 +362,9 @@ def measure_stage() -> Stage:
             ctx.metrics[f"cost_units_per_ms_{name}"] = round(rate["cost_units_per_ms"], 3)
             ctx.metrics[f"fit_error_pct_{name}"] = round(rate["fit_error_pct"], 3)
             ctx.metrics[f"repeat_spread_pct_{name}"] = round(rate["repeat_spread_pct"], 3)
+            for key in ("affine_fit_error_pct", "ms_saved_converted_over_traced"):  # reported only
+                if math.isfinite(rate.get(key, math.nan)):
+                    ctx.metrics[f"{key}_{name}"] = round(rate[key], 3)
             ctx.metrics[f"traced_free_swap_bound_pct_{name}"] = round(rate["traced_free_swap_bound_pct"], 3)
         (ctx.stage_dir / "rates.json").write_text(json.dumps(rates, indent=2), encoding="utf-8")
         limit = float(ctx.p["limits"]["repeat_spread_max_pct"])
@@ -477,6 +481,26 @@ def _pct(v: Any) -> str:
     return f"{v:.2f}" if isinstance(v, (int, float)) and math.isfinite(v) else "not run"
 
 
+def fit_note(rate: Dict[str, Any]) -> List[str]:
+    """Reported only (recheck_math.fit_diagnostics): the second fit's error beside the one-term fit's, and whether
+    a gain in cost units is the same gain in traced ms. Nothing here converts or decides."""
+    if "affine_fit_error_pct" not in rate:
+        return []
+    lines = [f"Fit check (reported, not part of the rule): one number through zero, error {rate['fit_error_pct']:.1f} %; "
+             f"with a constant per frame added, error {_pct(rate['affine_fit_error_pct'])} % (the constant is "
+             f"{_pct(rate['affine_constant_share_of_ms_pct'])} % of the ms; a negative constant means expensive "
+             f"segments cost more ms per cost unit, not a fixed cost per ray)."]
+    if "whole_path_rate_gap_pct" in rate:
+        lines.append(f"The whole-path tree runs {_pct(rate['whole_path_rate_gap_pct'])} % ms per cost unit against the "
+                     f"schedulable trees.")
+    if "nominal_free_gain_cost_units_pct" in rate:
+        lines.append(f"Same free-swap schedule on the great circle: {_pct(rate['nominal_free_gain_cost_units_pct'])} % "
+                     f"gain in cost units, {_pct(rate['nominal_free_gain_traced_ms_pct'])} % in traced ms; the "
+                     f"converted ms saved are {_pct(rate['ms_saved_converted_over_traced'])} x the traced ms saved "
+                     f"(1.00 = cost units stand for ms).")
+    return [" ".join(lines), ""]
+
+
 def report_text(ctx: Context, rows: List[Dict[str, Any]], decision: Dict[str, Any], rate: Dict[str, Any],
                 mesh: str) -> str:
     lines = [f"# {IDEA.name} -- stage 1 decision ({ctx.mode} run)", "",
@@ -485,6 +509,7 @@ def report_text(ctx: Context, rows: List[Dict[str, Any]], decision: Dict[str, An
              f"Mesh: `{mesh}`. One ms of ray work = {rate['cost_units_per_ms']:.0f} cost units "
              f"(fit error {rate['fit_error_pct']:.1f} %, repeats differ by {rate['repeat_spread_pct']:.1f} %). "
              f"Upper limit in traced ms on the great circle: {rate['traced_free_swap_bound_pct']:.2f} %.", "",
+             *fit_note(rate),
              "Gains are in % of the baseline's pooled cost on the held-out runs. \"priced\" = swaps charged at the "
              "measured warm load. \"not run\" = the free-swap gain is under the close line, so a priced gain can "
              "only be smaller.", "",

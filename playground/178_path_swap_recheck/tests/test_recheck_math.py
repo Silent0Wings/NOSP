@@ -139,3 +139,106 @@ def test_cell_row_refuses_different_run_sets():
 def test_swap_ms_with_another_cost_column():
     rs = runs([1.0, 1.0], [1.0, 1.0], [1.0, 1.0], swaps=3.0)   # every swap goes to tree 1
     assert rm.swap_ms_with(rs, [5.0, 7.0, 9.0]) == pytest.approx(2 * 3 * 7.0)
+
+
+# -- the fit diagnostics (reported only) -----------------------------------------------------------
+
+def affine_rows(a, b, whole_scale=1.0):
+    """ms = a x cost + b x frames; the whole-path tree's ms are scaled by whole_scale."""
+    rows = ray_rows({"0": 1.0, "1": 1.0, "2": 1.0})
+    for r in rows:
+        ms = a * float(r["cost_units"]) + b * float(r["frames"])
+        r["median_ms"] = repr(ms * (whole_scale if r["role"] == "whole_path" else 1.0))
+    return rows
+
+
+def test_the_second_fit_finds_a_constant_per_frame_that_the_one_number_fit_cannot():
+    rows = affine_rows(0.002, 0.01)
+    one = rm.fit_ms_per_cost_unit(rows)
+    two = rm.fit_diagnostics(rows)
+    assert one["fit_error_pct"] > 1.0  # one number through zero cannot follow a constant
+    assert two["affine_ms_per_cost_unit"] == pytest.approx(0.002)
+    assert two["affine_ms_per_frame"] == pytest.approx(0.01)
+    assert two["affine_fit_error_pct"] == pytest.approx(0.0, abs=1e-9)
+    total_ms = sum(float(r["median_ms"]) for r in rows)
+    assert two["affine_constant_share_of_ms_pct"] == pytest.approx(100.0 * 0.01 * 10 * 9 / total_ms)
+
+
+def test_a_negative_constant_is_reported_as_it_is():
+    two = rm.fit_diagnostics(affine_rows(0.002, -0.005))
+    assert two["affine_ms_per_frame"] == pytest.approx(-0.005) and two["affine_constant_share_of_ms_pct"] < 0.0
+
+
+def test_the_diagnostics_do_not_change_the_one_number_fit():
+    rows = affine_rows(0.002, 0.01, whole_scale=0.9)
+    before = rm.fit_ms_per_cost_unit(rows)
+    rm.fit_diagnostics(rows)
+    assert rm.fit_ms_per_cost_unit(rows) == before
+    assert not set(rm.fit_diagnostics(rows)) & set(before)  # no key of the rule's fit is overwritten
+
+
+def test_an_exact_rate_transfers_gains_one_to_one():
+    two = rm.fit_diagnostics(ray_rows({"0": 0.002, "1": 0.002, "2": 0.002}))
+    # cheapest schedulable tree per segment: 100, 100, 300 against the whole-path tree's 120, 180, 330
+    assert two["nominal_free_gain_cost_units_pct"] == pytest.approx(100.0 * (1.0 - 500.0 / 630.0))
+    assert two["nominal_free_gain_traced_ms_pct"] == pytest.approx(two["nominal_free_gain_cost_units_pct"])
+    assert two["cost_gain_overstates_ms_gain_pct"] == pytest.approx(0.0, abs=1e-9)
+    assert two["ms_saved_converted_over_traced"] == pytest.approx(1.0)
+    assert two["whole_path_rate_gap_pct"] == pytest.approx(0.0, abs=1e-9)
+    assert two["affine_fit_error_pct"] == pytest.approx(0.0, abs=1e-9)
+
+
+def test_a_cheaper_running_whole_path_tree_shows_as_an_overstated_gain():
+    """The quick run's pattern: the whole-path tree needs fewer ms per cost unit than the schedulable trees, so
+    a gain over it in cost units is larger than the same schedule's gain in ms."""
+    two = rm.fit_diagnostics(ray_rows({"0": 0.002, "1": 0.002, "2": 0.0018}))
+    assert two["whole_path_rate_gap_pct"] == pytest.approx(-10.0)
+    assert two["nominal_free_gain_traced_ms_pct"] < two["nominal_free_gain_cost_units_pct"]
+    assert two["nominal_free_gain_traced_ms_pct"] == pytest.approx(100.0 * (1.0 - 500.0 * 0.002 / (630.0 * 0.0018)))
+    assert two["cost_gain_overstates_ms_gain_pct"] > 0.0 and two["ms_saved_converted_over_traced"] > 1.0
+
+
+def test_a_schedule_that_saves_no_ms_has_no_ratio():
+    two = rm.fit_diagnostics(ray_rows({"0": 0.002, "1": 0.002, "2": 0.001}))
+    assert two["nominal_free_gain_traced_ms_pct"] < 0.0
+    assert math.isnan(two["cost_gain_overstates_ms_gain_pct"]) and math.isnan(two["ms_saved_converted_over_traced"])
+
+
+def test_a_flat_cost_column_has_no_second_fit():
+    rows = ray_rows({"0": 0.002, "1": 0.002, "2": 0.002})
+    for r in rows:
+        r["cost_units"] = "100.0"
+    assert math.isnan(rm.fit_diagnostics(rows)["affine_fit_error_pct"])
+
+
+def test_the_diagnostics_need_the_tools_columns():
+    rows = [{k: v for k, v in r.items() if k != "frames"} for r in ray_rows({"0": 1.0, "1": 1.0, "2": 1.0})]
+    with pytest.raises(ValueError, match="frames"):
+        rm.fit_diagnostics(rows)
+
+
+def test_the_report_states_both_fit_errors_and_the_transfer_check():
+    import run_flow
+
+    rows = ray_rows({"0": 0.002, "1": 0.002, "2": 0.0018})
+    rate = rm.fit_ms_per_cost_unit(rows)
+    assert run_flow.fit_note(rate) == []  # a record written before the diagnostics existed
+    rate.update(rm.fit_diagnostics(rows))
+    text = " ".join(run_flow.fit_note(rate))
+    assert f"error {rate['fit_error_pct']:.1f} %" in text and f"error {rate['affine_fit_error_pct']:.2f} %" in text
+    assert "not part of the rule" in text and "-10.00 % ms per cost unit" in text
+    assert f"{rate['nominal_free_gain_cost_units_pct']:.2f} % gain in cost units" in text
+    assert f"{rate['nominal_free_gain_traced_ms_pct']:.2f} % in traced ms" in text
+
+
+def test_the_rules_fit_error_still_comes_from_the_one_number_fit():
+    """The confirmed rule (configs/gate.yaml: fit error over 10 % = at rest) reads fit_error_pct; the second fit
+    never replaces it and never converts."""
+    import inspect
+
+    import run_flow
+
+    text = inspect.getsource(run_flow)
+    assert 'rate["fit_error_pct"] > float(ctx.p["limits"]["fit_error_max_pct"])' in text
+    assert "affine_ms_per_cost_unit" not in text  # reported through fit_note only, never a conversion
+    assert text.count('rate["cost_units_per_ms"]') >= 4

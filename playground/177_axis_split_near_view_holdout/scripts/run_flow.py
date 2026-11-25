@@ -66,6 +66,18 @@ GATE_SPEC = GateSpec(
           "stop; owner confirmed 2026-11-24 (option 1), before any run")
 
 CONFIRMED = "Gate confirmed by the owner on 2026-11-24 (option 1), before any run"
+QUICK_NOTE = "quick run: wiring only, never a result (the gate table is printed to check the wiring; nothing is decided)"
+
+
+def verdict_line(mode: str, result) -> str:
+    """The summary's verdict text. Only a full run has a verdict; a quick run shows what its rows would give, marked
+    as wiring only, and the flow then ends INCOMPLETE (exit 3)."""
+    head = f"gate: {GATE}  \n{CONFIRMED}.\n\n"
+    if mode != "full":
+        return (head + f"**Verdict: none - {QUICK_NOTE}.**  \n"
+                f"Wiring check of the gate rows: {result.passed}/{result.total} seeds would pass on this tiny run "
+                "(2 seeds, 3 epochs, 16 x 16 rays); this says nothing about the idea.")
+    return head + f"**Verdict: {result.verdict} - {result.passed}/{result.total} seeds pass**"
 
 
 def summary() -> Stage:
@@ -75,17 +87,19 @@ def summary() -> Stage:
         report = V.build_report(ctx)
         seeds = report["seeds"]
         result = GATE_SPEC.evaluate(report["rows"], expected=len(seeds))
-        text = "\n".join(report["lines"]).replace(
-            "VERDICT_LINE", f"gate: {GATE}  \n{CONFIRMED}.\n\n**Verdict: {result.verdict} - {result.passed}/{result.total} "
-                            f"seeds pass**" + ("  \n(quick run: wiring only, never a result)" if ctx.mode == "quick" else ""))
+        text = "\n".join(report["lines"]).replace("VERDICT_LINE", verdict_line(ctx.mode, result))
         path = ctx.stage_dir / "gate_summary.md"
         path.write_text(text, encoding="utf-8")
         print(text)
+        if ctx.mode != "full":
+            # Wiring only: no verdict, no reported_arms.json (the run queue reads that file as a result).
+            raise V.Incomplete(QUICK_NOTE)
         V.write_reported_arms(ctx, report, path.relative_to(ctx.root).as_posix())
         notes = "; ".join(f"{r['unit']} eta {r['eta']:.4f}" for r in report["rows"])
         return ctx.decide_gate(result, report=path.relative_to(ctx.root).as_posix(),
                                note=f"{notes}; {report['works']['sentence']}; {report['lookup']['line']} {CONFIRMED}")
-    return Stage("summary", fn, "gate_summary.md (bands, near views, works-up-to sentence) + PASS/FAIL decision (GateSpec)")
+    return Stage("summary", fn, "gate_summary.md (bands, near views, works-up-to sentence) + PASS/FAIL decision (GateSpec); "
+                                "a quick run ends INCOMPLETE (wiring only)")
 
 
 PIPE = Pipeline(
