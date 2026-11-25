@@ -1,0 +1,41 @@
+{
+  "_comment": "Idea 186, plan .ignore/implementation/plan_186_directional_buckets_clean_gate0.md. The owner's choice (2026-11-25): idea 34's Gate 0 unchanged (5 %); arm G (kMin 64, cold = leaf) is the gated arm; kMin 16 and the old setting are reported arms. Pose seeds and the P_S azimuth offset are fixed here and checked against the tool (nosp_x186_dsb_gate0 --self-check).",
+  "idea": 186,
+  "source_idea": "playground/34_directional_scene_buckets",
+  "scenes_file": "playground/34_directional_scene_buckets/configs/scenes.json",
+  "replay_file": "playground/_output/34_directional_scene_buckets/full/03_collect_benchmark/benchmark.nospdsb",
+  "replay_scene": "S01",
+  "dsb_collect_exe": "build/bin/dsb_collect.exe",
+  "tool_exe": "build-variants/x186/bin/nosp_x186_dsb_gate0.exe",
+  "build_tool": "cpp/build_tool.bat",
+  "gate_threshold": 0.05,
+  "gate_scenes": ["S01", "S02", "S03", "S04", "S05", "S06", "S07"],
+  "threads": 7,
+  "poses": {
+    "B": {"role": "build (P_B, 34's P_L, made by 34's BuildFaceWorkloads)", "seed": 1001, "directions": 256, "gridM": 32, "azimuth_offset_deg": 0},
+    "S": {"role": "select (P_S, new, made by x186_poses.hpp with a fixed azimuth offset)", "seed": 3003, "directions": 256, "gridM": 32, "azimuth_offset_deg": 17.5},
+    "E": {"role": "score (P_E, unchanged, made by 34's BuildFaceWorkloads)", "seed": 2002, "directions": 1024, "gridM": 64, "azimuth_offset_deg": 0}
+  },
+  "quick": {"directions": 64, "gridM": 16, "ids": ["S01", "S03"]},
+  "rules": {
+    "old": {"kMin": 1, "cold": "max(leaf,16)", "note": "idea 34 as recorded"},
+    "G": {"kMin": 64, "cold": "leaf"},
+    "R2": {"kMin": 16, "cold": "leaf"}
+  },
+  "arms": {
+    "G": {"gated": true, "rule": "G", "select": "P_S", "build": "P_B", "writes_gate_file": true},
+    "R1": {"gated": false, "rule": "old", "select": "P_S", "build": "P_B", "writes_gate_file": false},
+    "R2": {"gated": false, "rule": "R2", "select": "P_S", "build": "P_B", "writes_gate_file": false},
+    "C_LEAF": {"gated": false, "control": "one non-directional SAH tree per scene, leaf in {2,4,8}, chosen on the summed P_S cost of the six faces", "writes_gate_file": false},
+    "C_ALL": {"gated": false, "control": "one path-weighted tree per scene: the 15 Stage A candidates (SAH root, alpha x leaf) built on all six faces' P_B rays with the G rule; the lowest summed P_S cost wins, ties to the lowest id; the pick is recorded in winner", "stage_a_ids": 15, "writes_gate_file": false}
+  },
+  "reported_r0": {"source": "playground/_output/34_directional_scene_buckets/full/04_gate0/gate0.json", "note": "34's recorded pooled P_E improvement, read only"},
+  "stage_limits": {
+    "build": {"estimate_s": 300, "timeout_s": 900},
+    "build_check": {"estimate_s": 10, "timeout_s": 120},
+    "self_check": {"estimate_s": 900, "timeout_s": 2400},
+    "collect_gate_arm": {"estimate_s": 1020, "timeout_s": 1800},
+    "collect_reported_arms": {"estimate_s": 2400, "timeout_s": 3900},
+    "gate0_summary": {"estimate_s": 10, "timeout_s": 120}
+  }
+}
