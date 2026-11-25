@@ -1,5 +1,5 @@
 {
-  "_comment": "Idea 192, step 1 of plan .ignore/implementation/plan_192_mip_residency_timed_retry.md (stages 1, 3, 4, 5). Pins are empty until the main session fills them: an empty pin ends the run INCOMPLETE (not set up); a changed pinned file ends it ERROR. The verdict is validity of the untimed count only (GateSpec over one row per mesh). The build outcome, the 1.5 cap and the decision cost are reported in the detail and key metrics. Fresh texture seeds plus the mesh index must avoid the banned ranges (113's seed and idea 187's seeds).",
+  "_comment": "Idea 192, step 1 of plan .ignore/implementation/plan_192_mip_residency_timed_retry.md (stages 1, 3, 4, 5). Pins are empty until the main session fills them: an empty pin ends the run INCOMPLETE (not set up); a changed pinned file ends it ERROR. Step 1 (--count-only) verdict: validity of the untimed count only (GateSpec over one row per mesh). Step 2 (default run): gate A on the coarse path, see run_flow.py. The build outcome, the 1.5 cap and the decision cost are reported in the detail and key metrics. Fresh texture seeds plus the mesh index must avoid the banned ranges (113's seed and idea 187's seeds).",
   "core_113": "playground/113_mip_residency_prefetch/scripts/mip_residency_prefetch_core.py",
   "config_113": "playground/113_mip_residency_prefetch/configs/mip_residency_prefetch.json",
   "core_187": "playground/187_mip_residency_headroom/scripts/headroom_core.py",
@@ -117,15 +117,24 @@
       "timeout_s": 900
     },
     "summary": {
-      "estimate_s": 5,
+      "estimate_s": 10,
       "timeout_s": 120
-    }
+    },
+    "tool": {"estimate_s": 10, "timeout_s": 120},
+    "export": {"estimate_s": 30, "timeout_s": 300},
+    "schedule": {"estimate_s": 120, "timeout_s": 600},
+    "timing_coarse": {"estimate_s": 2700, "timeout_s": 4200},
+    "timing_fine": {"estimate_s": 3600, "timeout_s": 5400},
+    "score": {"estimate_s": 60, "timeout_s": 300}
   },
-  "not_built_here": [
-    "cpp tool x192 (build-variants/x192)",
-    "schedule stage",
-    "timing stage (coarse)",
-    "timing stage (fine)",
-    "score stage (timed)"
-  ]
+  "tool": "build-variants/x192/bin/nosp_x192_mip_residency_timed.exe",
+  "tool_sha256": "ece34f356f426453bcbde8830066edd4c47ea7d1940b78bb4da00e695e83d3be",
+  "renderer_required": "RTX 3080",
+  "allow_battery": false,
+  "order_seed": 20261109,
+  "frame_us": 16700.0,
+  "quick_views": 36,
+  "rate_default_bytes_per_ns": 1.0,
+  "decide_default_ns_per_entry": 6.0,
+  "timing": {"warmup": 5, "repeats": 20, "quick_repeats": 3, "inner": 64, "decide_inner": 8, "width": 1024, "height": 1024}
 }
