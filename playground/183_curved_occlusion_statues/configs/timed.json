@@ -5,6 +5,8 @@
   "use_larger_train_views": false,
   "_train_views_note": "2048 is the value step 1 used (idea 179's default). 179's density check flagged every statue; set use_larger_train_views to true for 4096 only by the owner's choice (it changes the training, so it is recorded in the verdict).",
   "validation_views": 256,
+  "view_seed_offset": 7,
+  "_view_seed_offset_note": "Added to idea 179's view_seed in memory. 0 made the first full attempt stop in the tool stage (2026-11-25, before any labelling or timing): thai_statue_2m5 had a training view on a held-out view. 7 was chosen before any frame was timed; 179's check still guards every mesh.",
   "limit_minutes": 180,
   "stall_seconds": 900,
   "timeouts_minutes": {
