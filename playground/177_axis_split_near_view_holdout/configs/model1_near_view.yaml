@@ -1,0 +1,48 @@
+# Idea 177: Model 1 on the near-view split. Model, loss, encoding, batch size, learning rate and weight decay are
+# copied from idea 22's configs/model1_cost_aware.yaml (the 4-band model) and are NOT changed here.
+# What differs from idea 22:
+#   * the split is the idea's own (scripts/near_view_split.py -> split.json); the `split` section below is unused
+#     and only kept valid for the shared config reader;
+#   * the early stop has a minimum epoch count and a smoothed signal (optim.min_epochs, optim.smooth_window);
+#   * training runs on the GPU only (scripts/train_near_view.py).
+name: model1_near_view
+seed: 1337   # replaced per seed by the flow (1337, 2024, 7, 11, 23, 42, 99, 314)
+
+model:
+  kind: resmlp
+  hidden_width: 128
+  depth: 4
+  fourier_L: 4
+
+loss:
+  kind: expected_cost   # E[C]/C_best over the 153-candidate grid
+  tau: 0.5
+  lambda_offset: 1.0
+
+encoding:
+  enabled: true
+  L: 4
+  ablation: false
+
+split:
+  strategy: interleaved   # unused: see the note above
+  cap_threshold: 0.7
+
+data:
+  dataset: ""             # given by the flow
+  batch_size: 64
+  distance_multiplier: 1.0
+  soft_label_tau: 0.5
+
+optim:
+  lr: 0.001
+  weight_decay: 0.0001
+  epochs: 200             # at most 200 epochs; also the fixed-epochs arm
+  patience: 30            # epochs without a better smoothed value
+  min_epochs: 60          # no epoch before this one can be kept or can stop the run
+  smooth_window: 5        # the signal is the mean of the last 5 validation values
+  monitor: val_expected_cost_ratio
+
+logging:
+  out_dir: runs           # unused: the flow gives the output folder
+  tensorboard: false
