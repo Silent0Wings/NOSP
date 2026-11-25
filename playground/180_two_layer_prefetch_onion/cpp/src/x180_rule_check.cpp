@@ -52,7 +52,8 @@ std::vector<View> ReadEyes(const std::string& path, V3& rig) {
         long view = 0, frame = 0;
         float x = 0, y = 0, z = 0;
         if (std::sscanf(line.c_str(), "%ld,%ld,%f,%f,%f", &view, &frame, &x, &y, &z) != 5) Fail("bad eyes line: " + line);
-        if (views.empty() || views.back().id != view) views.push_back(View{ view, {} });
+        // frame 0 starts a view: the flow lists its first view twice (a priming copy), as paths.read_eyes reads it
+        if (views.empty() || views.back().id != view || frame == 0) views.push_back(View{ view, {} });
         views.back().eyes.push_back(V3{ x, y, z });
     }
     if (!haveRig) Fail("no rig line in " + path);

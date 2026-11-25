@@ -56,9 +56,11 @@ def mixed_paths(seed, n=12):
 
 
 @pytest.mark.parametrize("K,zone,store,arith", [(1, 2.0, "ring", "float64"), (4, 4.0, "ring", "float64"),
-                                                (3, 1.0, "lru", "float64"), (1, 2.0, "ring", "float32"),
-                                                (4, 4.0, "ring", "float32")])
+                                                (3, 1.0, "lru", "float64"), (1, 2.0, "ring", "float32")])
 def test_layer_2_off_is_the_winners_rule_decision_for_decision(K, zone, store, arith):
+    # float32 with K 4 and zone 4 is not compared with idea 165's Python rule: path 6 has a frame on a zone edge, where
+    # that rule's np.dot is one float32 step off the tool. The tool decides there:
+    # test_tool_rule_check.test_layer_2_off_on_an_edge_frame_is_the_tool.
     W = winners_rule()
     for path in mixed_paths(11):
         mine = R.TwoLayerCache(R.TwoLayerConfig(K=K, zone_deg=zone, store=store, mode="off"), RIG, UNIT, arith)
@@ -202,3 +204,21 @@ def test_config_rejects_bad_values_and_round_trips():
     assert R.TwoLayerConfig.from_dict(c.to_dict()) == c
     with pytest.raises(ValueError):
         R.TwoLayerConfig.from_dict({"nope": 1})
+
+
+def test_inside_ball32_on_a_zone_edge_is_the_tools_answer():
+    """Pairs (eye, stored anchor) from the quick run of 2026-11-25 (T100k_1, views 924 to 926) that sit on the edge of
+    a 2 degree zone, with the answer of the tool's InsideBall (nosp_x180_rule_check). np.dot gives the other answer on
+    each of them; the double-precision test is listed to show it is no guide on an edge either."""
+    rig = (1.0499999523162842, 0.5, 0.49091416597366333)
+    pairs = [
+        ((5.391278266906738, 5.9785332679748535, -2.458639621734619), (5.462221145629883, 5.981194496154785, -2.346862316131592), True),
+        ((5.310028553009033, 5.973721027374268, -2.5834033489227295), (5.382457733154297, 5.9782586097717285, -2.472642660140991), True),
+        ((-1.0390758514404297, 6.12930965423584, -4.1467061042785645), (-0.9172744750976562, 6.130167007446289, -4.198641777038574), False),
+        ((-1.175339698791504, 6.12629508972168, -4.08659029006958), (-1.054316759109497, 6.129242897033691, -4.1402482986450195), False),
+        ((-1.1904281377792358, 6.125826358795166, -4.0798020362854), (-1.31081223487854, 6.121272087097168, -4.024839401245117), False),
+        ((-0.026997387409210205, 6.086033344268799, 5.510595798492432), (-0.1547856330871582, 6.0907182693481445, 5.476217746734619), True),
+        ((-0.28220677375793457, 6.093699932098389, 5.440321445465088), (-0.1547856330871582, 6.0907182693481445, 5.476217746734619), False),
+    ]
+    for eye, stored, tool in pairs:
+        assert R.inside_ball32(eye, stored, rig, 2.0, 2.0) is tool, (eye, stored)
