@@ -260,7 +260,7 @@ A wasted prefetch is paid in full.
 
 ## Full-run settings (owner, 2026-11-25)
 
-Two settings were chosen on 2026-11-25 to bring the full run to about 3.8 hours: the A/A control (the live baseline a
+Two settings were chosen on 2026-11-25 to shorten the full run (projected then at about 3.8 hours; measured estimate below): the A/A control (the live baseline a
 second time) runs on the first seed only (seed 1337), not on every seed, and the full run takes 10 timed rounds instead
 of 20 (`configs/two_layer.json`: `aa_control.seeds` = `first`, `repeats.full` = 10). The gate is unchanged: the same
 criteria, thresholds, arms and seeds, and the control still must pass within 0.25 % of 1 with a half-width of at most 0.5 %.
@@ -291,9 +291,10 @@ Both runs need a quiet machine on mains power and the RTX 3080. The full run wai
   stall watch 5 minutes. Wiring and the full-run estimate. Never a verdict (ends INCOMPLETE by design).
   Last run 2026-11-25: INCOMPLETE by design, no ERROR, every count equal to the rule, 120 screenshots.
 - Full: `playground\180_two_layer_prefetch_onion\run_all.bat`
-  Needs a completed quick run. ESTIMATE (quick run of 2026-11-25): about 529 minutes (8.8 hours): timing
-  520, tuning 9. The estimate stage stops the run above 270 minutes, so as it stands
-  the full run stops there and waits for the owner (see "The full-run estimate" below). Timeout 2 x the estimate;
+  Needs a completed quick run. ESTIMATE (quick run of 2026-11-25, 08:54, Turbo mode, with the owner's two settings):
+  about 137 minutes: timing 134, tuning 3; the gated arms alone 105; stop line 270, so the full run starts. The earlier
+  figure of 529 minutes was measured with 20 rounds, the control on every seed, and the laptop in Silent mode (see "The
+  full-run estimate" below, kept as the record of that check). Timeout 2 x the estimate;
   stall watch 10 minutes; a 50-minute cooldown after each 2 hours unless the GPU is below 47 C.
 - Screenshots: `playground\_output\180_two_layer_prefetch_onion\<mode>\11_shots\`, listed in `screenshots.json`.
   Read them before accepting a run.
@@ -307,7 +308,7 @@ Other commands:
 ## What the full run times
 
 - Gate paths (winner 160's own path, 0.5 degrees per frame): 9 meshes, 108 views, seeds 1337, 2024, 7. Arms: whole,
-  live, live_b (A/A), V2, two160. Never trimmed.
+  live, V2, two160 on every seed, and live_b (the A/A control) on seed 1337 only (owner 2026-11-25). Never trimmed further.
 - Beside them, with seed 1337 only (reported): v2_opt on every mesh; pf158, two160_v1, and the onion (winner 165's
   setting) with two165, on the first mesh of each tier.
 - Reported paths (0.125 and 2 degrees per frame, the three jump settings, the momentum walk, the no-momentum walk): the
@@ -319,6 +320,8 @@ Other commands:
   tier, on the two gate paths and the 2 degrees per frame path (reported only).
 
 ## The full-run estimate (re-checked 2026-11-25)
+
+SUPERSEDED the same day: the figures in this section (529 minutes, 431 for the gated arms) were measured before the owner's two settings and in Silent mode. Options (a) (the control on the first seed only) and (c) (10 timed rounds, with the warm-up kept at 5) were taken. The current estimate is 137 minutes (`playground/_output/180_two_layer_prefetch_onion/quick/07_estimate/`). The text below is kept as the record of the earlier check.
 
 The earlier figure, 352 minutes, was the time of one arm on T100k_1 multiplied by every arm of every mesh. It was not
 inflated by the other idea using the GPU; it was too LOW: the A/A pair costs about four times a cache arm, and the
