@@ -9767,11 +9767,11 @@ tools\training\.venv\Scripts\python.exe -m pytest playground\181_orientation_tre
 
 **Idea 81's timing of the root-split trees moved to the GPU: a compute-shader tracer for our own trees, checked against the CPU tracer, on which each ray-tracing tree winner's trees are timed again.**
 
-- **Verdict:** not run (lineage.json, from the full run). Family: Partitioner gradient and structure selection.
+- **Verdict:** PASS (lineage.json, from the full run). Family: Partitioner gradient and structure selection.
 - **Graduated:** no (not graduated)
 - **Folder:** `playground\182_gpu_tracer_remeasure\`
-- **Last quick run:** not recorded
-- **Last full run:** not recorded
+- **Last quick run:** INCOMPLETE (exit 3), finished 2026-11-25T12:14:23+00:00
+- **Last full run:** PASS (exit 0), finished 2026-11-25T13:40:13+00:00
 - **Time (from run_all.bat's header):** not recorded
 
 **Commands, in order** (Windows, from the repo root):

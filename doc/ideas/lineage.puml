@@ -90,7 +90,7 @@ package "gradient" {
   rectangle "143 structure table more meshes\n<size:9>not run</size>" as n143 #FFFFFF
   rectangle "144 structure kmeans density\n<size:9>FAIL</size>" as n144 #C62828
   rectangle "181 orientation trees\n<size:9>not run</size>" as n181 #FFFFFF
-  rectangle "182 gpu tracer remeasure\n<size:9>not run</size>" as n182 #FFFFFF
+  rectangle "182 gpu tracer remeasure\n<size:9>PASS</size>" as n182 #2E7D32
 }
 package "hdc" {
   rectangle "18 axis split model1 hdc\n<size:9>FAIL</size>" as n18 #C62828

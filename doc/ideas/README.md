@@ -10,13 +10,13 @@ This index covers all 178 ideas. Project overview: [root README](../../README.md
 
 | Status | Ideas |
 |---|---|
-| PASS | 55 |
+| PASS | 56 |
 | FAIL | 84 |
 | INCOMPLETE | 19 |
-| NOT RUN | 16 |
+| NOT RUN | 15 |
 | NOT IMPLEMENTED | 4 |
 
-**0 of the 158 recorded full verdicts do not currently count**: their integrity check is BROKEN, usually because the code or a binary changed after the run. Each idea's document gives the reason. They record what was measured then, and need a re-run to count again.
+**0 of the 159 recorded full verdicts do not currently count**: their integrity check is BROKEN, usually because the code or a binary changed after the run. Each idea's document gives the reason. They record what was measured then, and need a re-run to count again.
 
 - **Status** is the idea's full-run `verdict.json`. A quick smoke run proves wiring only and is never a verdict (rule 5).
 - **Verdicts are local run outputs**, read when this page was generated. A PASS or FAIL counts only with integrity OK (rule 10).
@@ -140,7 +140,7 @@ Which whole partitioning structure is cheapest per view or per cell, after the c
 | 14 | [_structure_table_more_meshes](../../playground/143_structure_table_more_meshes/README.md) | Idea 65's structure bucket table on more meshes, with a table sized by density and a headroom-aware gate. | Not run | not checked | [folder](../../playground/143_structure_table_more_meshes/) | [plan](../../.ignore/implementation/plan_structure_table_more_meshes.md) |
 | 14 | [_structure_kmeans_density](../../playground/144_structure_kmeans_density/README.md) | Idea 71's k-means structure table with clusters sized by density and an abstain rule. | **FAIL** (1/3 units) | not checked | [folder](../../playground/144_structure_kmeans_density/) | [plan](../../.ignore/implementation/plan_structure_kmeans_density.md) |
 | 18 | [_orientation_trees](../../playground/181_orientation_trees/README.md) | One tree per camera-facing region of the same mesh: n regions of view directions, each tree holding only the triangles seen from its region, with direction-aware splits and real triangle cutting, picked by the nearest region. | Not implemented | not checked | [folder](../../playground/181_orientation_trees/) | [plan](../../.ignore/implementation/plan_181_orientation_trees.md) |
-| 18 | [_gpu_tracer_remeasure](../../playground/182_gpu_tracer_remeasure/README.md) | Idea 81's timing of the root-split trees moved to the GPU: a compute-shader tracer for our own trees, checked against the CPU tracer, on which each ray-tracing tree winner's trees are timed again. | Not run | not checked | [folder](../../playground/182_gpu_tracer_remeasure/) | [plan](../../.ignore/implementation/plan_182_gpu_tracer_remeasure.md) |
+| 18 | [_gpu_tracer_remeasure](../../playground/182_gpu_tracer_remeasure/README.md) | Idea 81's timing of the root-split trees moved to the GPU: a compute-shader tracer for our own trees, checked against the CPU tracer, on which each ray-tracing tree winner's trees are timed again. | **PASS** (30/30 units) | not checked | [folder](../../playground/182_gpu_tracer_remeasure/) | [plan](../../.ignore/implementation/plan_182_gpu_tracer_remeasure.md) |
 
 ## kNN and the onion
 

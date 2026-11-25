@@ -4,7 +4,7 @@
 
 **Abstract:** Every ray-tracing tree winner (09, 14, 47, 56, 59, 61, 62, 75, 81) was measured on the CPU. Hardware ray tracing builds its own hidden tree, so our trees can only run on the GPU through our own traversal. This idea builds it: one compute dispatch per frame, a 32-byte node layout that walks exactly as the CPU kernel does, all trees of a batch resident in one buffer so a tree switch is one uniform, and no read-back or sync inside a timed frame. The picture, the distances and the box and triangle test counts are checked equal to the CPU tracer's. Each winner's trees are then rebuilt by calling the engine's builders, proved equal by the cost the winner recorded, and timed at 1920 x 1080 with idea 80's fair-timing rules (shuffled rounds, an A/A control). Two wider layouts are reported arms. The result is a table: per winner, the recorded gain holds, shrinks, is gone or reverses on the GPU. No winner is edited or re-judged. Idea 181 calls this tracer.
 
-**Current status:** **Not run**: the flow exists, and it has no full or quick verdict.
+**Current status:** **PASS** (30/30 units, full run 2026-11-25).
 
 **Integrity check (2026-11-09):** not checked
 

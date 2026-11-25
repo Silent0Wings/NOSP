@@ -1,16 +1,24 @@
 {
   "idea": "182_gpu_tracer_remeasure",
-  "verdict": "INCOMPLETE",
-  "exit_code": 3,
+  "verdict": "PASS",
+  "exit_code": 0,
   "gate": "CONFIRMED by the owner 2026-11-25 (option A of the plan, 'measurement only'): no pass or fail for any winner; the winners' verdicts stay as recorded. The run is VALID when, for every timed mesh, the A/A control (two separate copies of the default SAH tree, timed in the same shuffled rounds) is within 0.25 % of 1 with a half-width of at most 0.5 %, no picture check row differs from the CPU tracer, and the default SAH tree reproduced its winner's recorded cost; an arm whose tree does not reproduce its record is not timed and its row says why. Anything else is INCOMPLETE, as is another GPU than the RTX 3080 or battery power. The per-winner table (the recorded gain holds, shrinks, is gone or reverses on the GPU, or is not feasible) is the result and is never a criterion.",
-  "passed": null,
-  "total": null,
-  "key_metrics": {},
+  "passed": 30,
+  "total": 30,
+  "key_metrics": {
+    "gpu_ratio_75_picked": 0.94846,
+    "gpu_ratio_81_picked": 0.94846,
+    "gpu_ratio_56_classifier's": 0.99877,
+    "gpu_ratio_62_classifier's": 0.99877,
+    "gpu_ratio_47_H1": 0.99368,
+    "gpu_ratio_61_H1": 0.99599,
+    "gpu_ratio_14_cheapest": 0.97477
+  },
   "mode": "full",
   "dataset": null,
-  "report": null,
-  "detail": "the measurement is not VALID: root/high_depth_complexity: the A/A control is 1.00290 (limit 1 +- 0.0025) with a half-width of 0.237 % (limit 0.50 %)",
-  "finished_utc": "2026-11-25T13:06:30+00:00",
+  "report": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\182_gpu_tracer_remeasure\\full\\10_summary\\gate_summary.md",
+  "detail": "every timed mesh must satisfy aa_abs_error <= 0.0025 and aa_half_width <= 0.005 and picture_bad_rows == 0 and baseline_parity_bad == 0: 30/30 pass; MEASUREMENT ONLY, gate option A confirmed by the owner 2026-11-25 (configs/gate.yaml). PASS here means the measurement is VALID, never that a tree is faster.",
+  "finished_utc": "2026-11-25T13:40:13+00:00",
   "provenance": {
     "flow_sha256": "5c163e6d19f0af075eae97d655b78cd399a3ce87ce7c397bfb236e14c6c27402",
     "shared_sha256": "cc4dd83c21917a37c7971fbb2a0235e0b747b4ed21be475b9bc2ca023f39b4fb",
@@ -25,7 +33,7 @@
       "stages.py",
       "thermal.py"
     ],
-    "git_commit": "cb5583114d7c8546fc49056f79b184f0ad493d0a",
+    "git_commit": "5e226386ee388ab663e80fc82f03b8bc81fbedf9",
     "git_dirty": true,
     "hardware": {
       "machine_id": "amd-5900hs-laptop",
@@ -84,70 +92,70 @@
         "status": "ran",
         "code_sha256": "43da3e99144dad4bf2d220e7313327cc557f00fccb00edd0f4a94edc76051b1c",
         "resume_sha256": "738800bd2b3be7ed8c05812b353f6a3736adfee139dc94815f49b75c926c9325",
-        "finished_utc": "2026-11-25T12:34:12+00:00"
+        "finished_utc": "2026-11-25T13:07:54+00:00"
       },
       {
         "name": "tool",
         "status": "ran",
         "code_sha256": "43da3e99144dad4bf2d220e7313327cc557f00fccb00edd0f4a94edc76051b1c",
         "resume_sha256": "738800bd2b3be7ed8c05812b353f6a3736adfee139dc94815f49b75c926c9325",
-        "finished_utc": "2026-11-25T12:34:16+00:00"
+        "finished_utc": "2026-11-25T13:07:58+00:00"
       },
       {
         "name": "recipes",
         "status": "ran",
         "code_sha256": "43da3e99144dad4bf2d220e7313327cc557f00fccb00edd0f4a94edc76051b1c",
         "resume_sha256": "738800bd2b3be7ed8c05812b353f6a3736adfee139dc94815f49b75c926c9325",
-        "finished_utc": "2026-11-25T12:34:17+00:00"
+        "finished_utc": "2026-11-25T13:07:58+00:00"
       },
       {
         "name": "picture",
         "status": "ran",
         "code_sha256": "43da3e99144dad4bf2d220e7313327cc557f00fccb00edd0f4a94edc76051b1c",
         "resume_sha256": "738800bd2b3be7ed8c05812b353f6a3736adfee139dc94815f49b75c926c9325",
-        "finished_utc": "2026-11-25T12:34:39+00:00"
+        "finished_utc": "2026-11-25T13:08:20+00:00"
       },
       {
         "name": "parity",
         "status": "ran",
         "code_sha256": "43da3e99144dad4bf2d220e7313327cc557f00fccb00edd0f4a94edc76051b1c",
         "resume_sha256": "738800bd2b3be7ed8c05812b353f6a3736adfee139dc94815f49b75c926c9325",
-        "finished_utc": "2026-11-25T12:36:43+00:00"
+        "finished_utc": "2026-11-25T13:10:25+00:00"
       },
       {
         "name": "estimate",
         "status": "ran",
         "code_sha256": "43da3e99144dad4bf2d220e7313327cc557f00fccb00edd0f4a94edc76051b1c",
         "resume_sha256": "738800bd2b3be7ed8c05812b353f6a3736adfee139dc94815f49b75c926c9325",
-        "finished_utc": "2026-11-25T12:36:43+00:00"
+        "finished_utc": "2026-11-25T13:10:25+00:00"
       },
       {
         "name": "timing",
         "status": "ran",
         "code_sha256": "43da3e99144dad4bf2d220e7313327cc557f00fccb00edd0f4a94edc76051b1c",
         "resume_sha256": "738800bd2b3be7ed8c05812b353f6a3736adfee139dc94815f49b75c926c9325",
-        "finished_utc": "2026-11-25T13:05:23+00:00"
+        "finished_utc": "2026-11-25T13:39:07+00:00"
       },
       {
         "name": "shots",
         "status": "ran",
         "code_sha256": "43da3e99144dad4bf2d220e7313327cc557f00fccb00edd0f4a94edc76051b1c",
         "resume_sha256": "738800bd2b3be7ed8c05812b353f6a3736adfee139dc94815f49b75c926c9325",
-        "finished_utc": "2026-11-25T13:06:14+00:00"
+        "finished_utc": "2026-11-25T13:39:58+00:00"
       },
       {
         "name": "score",
         "status": "ran",
         "code_sha256": "43da3e99144dad4bf2d220e7313327cc557f00fccb00edd0f4a94edc76051b1c",
         "resume_sha256": "738800bd2b3be7ed8c05812b353f6a3736adfee139dc94815f49b75c926c9325",
-        "finished_utc": "2026-11-25T13:06:21+00:00"
+        "finished_utc": "2026-11-25T13:40:05+00:00"
       },
       {
         "name": "summary",
         "status": "ran",
         "code_sha256": "43da3e99144dad4bf2d220e7313327cc557f00fccb00edd0f4a94edc76051b1c",
         "resume_sha256": "738800bd2b3be7ed8c05812b353f6a3736adfee139dc94815f49b75c926c9325",
-        "finished_utc": "2026-11-25T13:06:21+00:00"
+        "finished_utc": "2026-11-25T13:40:05+00:00"
       }
     ],
     "gate_spec": {

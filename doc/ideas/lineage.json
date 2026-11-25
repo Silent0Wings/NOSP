@@ -4002,7 +4002,7 @@
     "80_root_bvh_retime",
     "181_orientation_trees"
    ],
-   "status": "not run",
+   "status": "PASS",
    "plans": [
     "plan_182_gpu_tracer_remeasure.md"
    ],
