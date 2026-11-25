@@ -188,6 +188,7 @@ package "culling" {
   rectangle "176 ray scene shadow count\n<size:9>not run</size>" as n176 #FFFFFF
   rectangle "179 curved occlusion large meshes\n<size:9>not run</size>" as n179 #FFFFFF
   rectangle "180 two layer prefetch onion\n<size:9>not run</size>" as n180 #FFFFFF
+  rectangle "183 curved occlusion statues\n<size:9>not run</size>" as n183 #FFFFFF
 }
 package "knn" {
   rectangle "28 knn warm start split search\n<size:9>FAIL</size>" as n28 #C62828
@@ -472,4 +473,5 @@ n75 --> n181
 n81 --> n182
 n80 ..> n182
 n181 ..> n182
+n179 --> n183
 @enduml

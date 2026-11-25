@@ -1,0 +1,18 @@
+{
+ "minutes": 94.7,
+ "per_mesh_minutes": {
+  "armadillo": 5.2,
+  "happy_buddha": 14.5,
+  "lucy_2m5": 31.5,
+  "thai_statue_2m5": 31.8,
+  "dragon_res1": 11.8
+ },
+ "parts_minutes": {
+  "labels": 3.1,
+  "training": 2.6,
+  "timing": 86.2,
+  "stats": 1.7,
+  "tool_runs": 1.1
+ },
+ "basis": "idea 179's quick-run rates and estimate rule; a line through two small meshes drawn out to these sizes: plus or minus a third; cooldowns not included"
+}

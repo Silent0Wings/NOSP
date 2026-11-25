@@ -1,0 +1,34 @@
+{
+ "mesh": "armadillo",
+ "statue": "Armadillo",
+ "simplified": false,
+ "published_triangles": 345944,
+ "file": "armadillo.obj.txt",
+ "stage_seconds": {
+  "source": 0.9418988227844238,
+  "tool": 68.20971989631653,
+  "labels": 6.898611068725586,
+  "headroom": 6.0331244468688965,
+  "train": 6.3829827308654785,
+  "check": 5.220606803894043,
+  "share": 98.68997049331665,
+  "equal": 1.0889225006103516
+ },
+ "seconds": 259.435649394989,
+ "waited_for_quiet_gpu_seconds": 32.33760738372803,
+ "gpu": {
+  "before": {
+   "temperature_c": 58.0,
+   "memory_used_mib": 0.0,
+   "utilization_pct": 0.0
+  },
+  "after": {
+   "temperature_c": 59.0,
+   "memory_used_mib": 932.0,
+   "utilization_pct": 24.0
+  }
+ },
+ "tool_views": true,
+ "idea179_tool_sha256": "62527c4e68cab9721b74f67a13c1e86dba00c8ac735d95eca2248c519b613ed0",
+ "arms_left_out": "one_set, hyper, field_d64, field_d128 (reported arms of idea 179, not needed here)"
+}
