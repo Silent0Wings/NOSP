@@ -68,7 +68,8 @@ def make_ctx(tmp_path, slow_fast_path):
                 d.mkdir(parents=True)
                 slow = slow_fast_path and path == "s0.5_nNone" and m == "T500k_1"
                 tier_first = m in F.first_of_tiers(MESHES, tier_of)
-                write_run(str(d / "a"), F.arms_for(path, seed == SEEDS[0], tier_first), 0.9, rng, slow)
+                # the A/A pair (live_b) only where the run's control applies: the first seed under "first" (owner 2026-11-25)
+                write_run(str(d / "a"), F.arms_for(path, seed == SEEDS[0], tier_first, F.aa_on_seed(seed, SEEDS)), 0.9, rng, slow)
                 entry = {"rows": VIEWS, "a": str(d / "a")}
                 if seed == SEEDS[0] and tier_first:
                     write_run(str(d / "b"), F.ARMS_B, 0.95, rng)
@@ -156,6 +157,9 @@ def test_score_reads_the_tool_files_and_gate_a_passes_a_faster_two160(tmp_path):
     assert u["paths"]["own"]["meshes"] == ["T100k_1", "T100k_2"] and u["paths"]["own"]["seeds"] == SEEDS
     assert u["paths"]["s2_nNone"]["meshes"] == ["T100k_1"] and u["paths"]["s2_nNone"]["seeds"] == [1337]
     assert u["paths"]["s2_nNone"]["aa"] is None                     # a reported path has no A/A pair
+    # the control comes from the first seed only (owner 2026-11-25) and covers both meshes of the tier on the gate path
+    assert u["paths"]["own"]["aa"]["seeds"] == [SEEDS[0]] and u["paths"]["own"]["aa"]["meshes"] == 2
+    assert u["paths"]["own"]["aa"]["views"] == len(VIEWS)
     assert u["checks"]["own_vs_v2"]["median"] == pytest.approx(0.9, abs=0.01)
     assert u["checks"]["own_vs_whole"]["median"] == pytest.approx(0.9 * 22000 / 30000, abs=0.01)
     assert u["paths"]["own"]["two165_vs_onion"] == pytest.approx(0.95, abs=0.01)
@@ -182,6 +186,7 @@ def test_score_reads_the_tool_files_and_gate_a_passes_a_faster_two160(tmp_path):
     text = (tmp_path / "gate_summary.md").read_text(encoding="utf-8")
     assert "| T100k | 0.9" in text and "10.0 % faster" in text and "Holes (wrongly hidden parts) are reported only" in text
     assert "| T100k | s2_nNone | 1 | 1 |" in text
+    assert "run on the FIRST seed only (seed 1337; owner 2026-11-25)" in text and "T100k on own: 2 meshes, 6 views" in text
 
 
 def test_gate_a_fails_when_the_fast_path_is_slower_in_one_tier(tmp_path):
@@ -210,3 +215,19 @@ def test_a_failed_aa_control_is_incomplete(tmp_path):
     ctx.out["units"] = units
     with pytest.raises(Incomplete):
         stage("summary")(ctx)
+
+
+def test_a_missing_control_on_the_first_seed_is_an_error(tmp_path):
+    ctx = make_ctx(tmp_path, slow_fast_path=False)
+    d = tmp_path / "T100k_1" / "own" / f"s{SEEDS[0]}"
+    write_run(str(d / "a"), tuple(a for a in F.arms_for("own", True, True) if a != "live_b"), 0.9, np.random.default_rng(7))
+    with pytest.raises(F.fc.StepFailed):
+        stage("score")(ctx)
+
+
+def test_a_seed_without_the_control_is_not_an_error(tmp_path):
+    ctx = make_ctx(tmp_path, slow_fast_path=False)
+    assert not F.aa_on_seed(SEEDS[1], SEEDS)
+    assert "live_b" not in (tmp_path / "T100k_1" / "own" / f"s{SEEDS[1]}" / "a_time.csv").read_text(encoding="utf-8")
+    units = stage("score")(ctx)["units"]
+    assert units["T100k"]["aa_ok"] and units["T100k"]["decision"] == "PASS"

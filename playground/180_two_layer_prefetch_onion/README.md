@@ -258,6 +258,13 @@ Only idea 149's networks, read as pinned files; nothing is trained here.
 
 A wasted prefetch is paid in full.
 
+## Full-run settings (owner, 2026-11-25)
+
+Two settings were chosen on 2026-11-25 to bring the full run to about 3.8 hours: the A/A control (the live baseline a
+second time) runs on the first seed only (seed 1337), not on every seed, and the full run takes 10 timed rounds instead
+of 20 (`configs/two_layer.json`: `aa_control.seeds` = `first`, `repeats.full` = 10). The gate is unchanged: the same
+criteria, thresholds, arms and seeds, and the control still must pass within 0.25 % of 1 with a half-width of at most 0.5 %.
+
 ## Gate (CONFIRMED by the owner 2026-11-24, option A; no verdict yet)
 
 Per tier (T100k, T250k, T500k), on the 9 tier meshes and idea 149's held-out views, worst of 3 seeds per mesh, median
