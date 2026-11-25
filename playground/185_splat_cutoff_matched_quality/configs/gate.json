@@ -1,0 +1,12 @@
+{
+  "_comment": "Idea 185 gate thresholds. Owner's choice 2026-11-25: gate A (multiple choice). Quality bar as in idea 33. Fixed before the run; they do not move after a result is seen (PLAYGROUND_RULES.md rule 4).",
+  "status": "owner choice 2026-11-25: gate A",
+  "gate": "A",
+  "quality_psnr_db": 40.0,
+  "quality_min_view_fraction": 0.99,
+  "quality_min_psnr_floor_db": 35.0,
+  "min_key_reduction_vs_b0": 0.15,
+  "min_fewer_keys_than_matched_baselines": 0.05,
+  "matched_baselines": ["base_const", "base_teleport", "base_table"],
+  "reported_only": ["mean_eta", "pose table and ONNX per-pose CPU time", "polar cap stratum"]
+}

@@ -1,0 +1,1213 @@
+{
+ "decision": "room",
+ "recheck_equal": {
+  "T100k_1": true,
+  "T100k_2": true,
+  "T100k_3": true,
+  "T250k_1": true,
+  "T250k_2": true,
+  "T250k_3": true,
+  "T500k_1": true,
+  "T500k_2": true,
+  "T500k_3": true
+ },
+ "meshes": {
+  "T100k_1": {
+   "name": "T100k_1",
+   "tier": "T100k",
+   "textures": 93,
+   "views_scored": 106,
+   "budget_bytes": 1300214.4000000001,
+   "need_bytes": 16567296.0,
+   "miss_feedback_bytes": 2605056.0,
+   "miss_oracle_bytes": 0.0,
+   "room_pct": 15.724086779158169,
+   "relative_room_pct": 100.0,
+   "arms": {
+    "feedback": {
+     "missed_bytes": 2605056.0,
+     "missed_share": 0.15724086779158167,
+     "room_reached_pct": 0.0,
+     "missed_by_mip": [
+      0,
+      5,
+      10,
+      39,
+      0,
+      0,
+      0,
+      0
+     ],
+     "prefetch_bytes_per_view": 47742.188679245286
+    },
+    "oracle": {
+     "missed_bytes": 0.0,
+     "missed_share": 0.0,
+     "room_reached_pct": 15.724086779158169,
+     "missed_by_mip": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "prefetch_bytes_per_view": 48360.45283018868
+    },
+    "constant": {
+     "missed_bytes": 10387456.0,
+     "missed_share": 0.6269855986154892,
+     "room_reached_pct": -46.97447308239075,
+     "missed_by_mip": [
+      0,
+      9,
+      67,
+      222,
+      0,
+      0,
+      0,
+      0
+     ],
+     "prefetch_bytes_per_view": 12192.0
+    },
+    "distance_rule": {
+     "missed_bytes": 4423680.0,
+     "missed_share": 0.26701279436306324,
+     "room_reached_pct": -10.977192657148155,
+     "missed_by_mip": [
+      0,
+      6,
+      24,
+      78,
+      0,
+      0,
+      0,
+      0
+     ],
+     "prefetch_bytes_per_view": 129314.41509433962
+    },
+    "learned_seed1337": {
+     "missed_bytes": 1392640.0,
+     "missed_share": 0.08405958341059398,
+     "room_reached_pct": 7.31812843809877,
+     "missed_by_mip": [
+      0,
+      5,
+      0,
+      5,
+      0,
+      0,
+      0,
+      0
+     ],
+     "prefetch_bytes_per_view": 98799.09433962264
+    },
+    "learned_seed2024": {
+     "missed_bytes": 1376256.0,
+     "missed_share": 0.08307064713517523,
+     "room_reached_pct": 7.417022065640645,
+     "missed_by_mip": [
+      0,
+      5,
+      0,
+      4,
+      0,
+      0,
+      0,
+      0
+     ],
+     "prefetch_bytes_per_view": 95552.60377358491
+    },
+    "learned_seed7": {
+     "missed_bytes": 1359872.0,
+     "missed_share": 0.08208171085975648,
+     "room_reached_pct": 7.515915693182521,
+     "missed_by_mip": [
+      0,
+      5,
+      0,
+      3,
+      0,
+      0,
+      0,
+      0
+     ],
+     "prefetch_bytes_per_view": 76867.01886792453
+    }
+   },
+   "missing_models": [],
+   "sweep": {
+    "0.005": 20.668768156251932,
+    "0.010": 15.724086779158169,
+    "0.015": 12.065022560108783
+   },
+   "budget_binding": true
+  },
+  "T100k_2": {
+   "name": "T100k_2",
+   "tier": "T100k",
+   "textures": 120,
+   "views_scored": 106,
+   "budget_bytes": 1677696.0,
+   "need_bytes": 34014208.0,
+   "miss_feedback_bytes": 6262784.0,
+   "miss_oracle_bytes": 0.0,
+   "room_pct": 18.412258783153206,
+   "relative_room_pct": 100.0,
+   "arms": {
+    "feedback": {
+     "missed_bytes": 6262784.0,
+     "missed_share": 0.18412258783153204,
+     "room_reached_pct": 0.0,
+     "missed_by_mip": [
+      1,
+      8,
+      23,
+      98,
+      1,
+      0,
+      0,
+      0
+     ],
+     "prefetch_bytes_per_view": 103148.67924528301
+    },
+    "oracle": {
+     "missed_bytes": 0.0,
+     "missed_share": 0.0,
+     "room_reached_pct": 18.412258783153206,
+     "missed_by_mip": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "prefetch_bytes_per_view": 103148.67924528301
+    },
+    "constant": {
+     "missed_bytes": 20676608.0,
+     "missed_share": 0.6078815064575368,
+     "room_reached_pct": -42.375891862600476,
+     "missed_by_mip": [
+      1,
+      15,
+      147,
+      370,
+      0,
+      0,
+      0,
+      0
+     ],
+     "prefetch_bytes_per_view": 15741.584905660377
+    },
+    "distance_rule": {
+     "missed_bytes": 9068544.0,
+     "missed_share": 0.2666104705421922,
+     "room_reached_pct": -8.24878827106602,
+     "missed_by_mip": [
+      1,
+      12,
+      40,
+      136,
+      6,
+      0,
+      0,
+      0
+     ],
+     "prefetch_bytes_per_view": 210803.9245283019
+    },
+    "learned_seed1337": {
+     "missed_bytes": 2380800.0,
+     "missed_share": 0.06999428003733028,
+     "room_reached_pct": 11.412830779420176,
+     "missed_by_mip": [
+      1,
+      4,
+      3,
+      5,
+      1,
+      1,
+      0,
+      0
+     ],
+     "prefetch_bytes_per_view": 74030.49056603774
+    },
+    "learned_seed2024": {
+     "missed_bytes": 2360320.0,
+     "missed_share": 0.06939217870367582,
+     "room_reached_pct": 11.473040912785622,
+     "missed_by_mip": [
+      1,
+      4,
+      3,
+      4,
+      0,
+      1,
+      0,
+      0
+     ],
+     "prefetch_bytes_per_view": 87757.28301886792
+    },
+    "learned_seed7": {
+     "missed_bytes": 2408448.0,
+     "missed_share": 0.07080711683776379,
+     "room_reached_pct": 11.331547099376825,
+     "missed_by_mip": [
+      1,
+      4,
+      3,
+      7,
+      0,
+      0,
+      0,
+      0
+     ],
+     "prefetch_bytes_per_view": 80283.16981132075
+    }
+   },
+   "missing_models": [],
+   "sweep": {
+    "0.005": 19.61646145046211,
+    "0.010": 18.412258783153206,
+    "0.015": 14.69127254116868
+   },
+   "budget_binding": true
+  },
+  "T100k_3": {
+   "name": "T100k_3",
+   "tier": "T100k",
+   "textures": 86,
+   "views_scored": 106,
+   "budget_bytes": 1202348.8,
+   "need_bytes": 20657152.0,
+   "miss_feedback_bytes": 3571712.0,
+   "miss_oracle_bytes": 0.0,
+   "room_pct": 17.290437713775837,
+   "relative_room_pct": 100.0,
+   "arms": {
+    "feedback": {
+     "missed_bytes": 3571712.0,
+     "missed_share": 0.17290437713775839,
+     "room_reached_pct": 0.0,
+     "missed_by_mip": [
+      0,
+      6,
+      17,
+      54,
+      0,
+      0,
+      0,
+      0
+     ],
+     "prefetch_bytes_per_view": 57120.6037735849
+    },
+    "oracle": {
+     "missed_bytes": 0.0,
+     "missed_share": 0.0,
+     "room_reached_pct": 17.290437713775837,
+     "missed_by_mip": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "prefetch_bytes_per_view": 59129.96226415094
+    },
+    "constant": {
+     "missed_bytes": 10502144.0,
+     "missed_share": 0.5084023199325831,
+     "room_reached_pct": -33.54979427948248,
+     "missed_by_mip": [
+      0,
+      8,
+      66,
+      249,
+      0,
+      0,
+      0,
+      0
+     ],
+     "prefetch_bytes_per_view": 11214.490566037735
+    },
+    "distance_rule": {
+     "missed_bytes": 4276224.0,
+     "missed_share": 0.2070093689585089,
+     "room_reached_pct": -3.4104991820750508,
+     "missed_by_mip": [
+      0,
+      6,
+      22,
+      77,
+      0,
+      0,
+      0,
+      0
+     ],
+     "prefetch_bytes_per_view": 113537.2075471698
+    },
+    "learned_seed1337": {
+     "missed_bytes": 1097728.0,
+     "missed_share": 0.0531403360927973,
+     "room_reached_pct": 11.976404104496108,
+     "missed_by_mip": [
+      0,
+      4,
+      0,
+      3,
+      0,
+      0,
+      0,
+      0
+     ],
+     "prefetch_bytes_per_view": 94491.16981132075
+    },
+    "learned_seed2024": {
+     "missed_bytes": 1073152.0,
+     "missed_share": 0.05195062707579438,
+     "room_reached_pct": 12.0953750061964,
+     "missed_by_mip": [
+      0,
+      4,
+      0,
+      1,
+      2,
+      0,
+      0,
+      0
+     ],
+     "prefetch_bytes_per_view": 72672.0
+    },
+    "learned_seed7": {
+     "missed_bytes": 1056768.0,
+     "missed_share": 0.051157487731125766,
+     "room_reached_pct": 12.174688940663263,
+     "missed_by_mip": [
+      0,
+      4,
+      0,
+      0,
+      2,
+      0,
+      0,
+      0
+     ],
+     "prefetch_bytes_per_view": 73924.83018867925
+    }
+   },
+   "missing_models": [],
+   "sweep": {
+    "0.005": 22.044316660883357,
+    "0.010": 17.290437713775837,
+    "0.015": 12.769543449164726
+   },
+   "budget_binding": true
+  },
+  "T250k_1": {
+   "name": "T250k_1",
+   "tier": "T250k",
+   "textures": 211,
+   "views_scored": 106,
+   "budget_bytes": 2949948.8,
+   "need_bytes": 50433792.0,
+   "miss_feedback_bytes": 5963776.0,
+   "miss_oracle_bytes": 0.0,
+   "room_pct": 11.824960534397254,
+   "relative_room_pct": 100.0,
+   "arms": {
+    "feedback": {
+     "missed_bytes": 5963776.0,
+     "missed_share": 0.11824960534397255,
+     "room_reached_pct": 0.0,
+     "missed_by_mip": [
+      0,
+      6,
+      39,
+      112,
+      0,
+      0,
+      0,
+      0
+     ],
+     "prefetch_bytes_per_view": 95530.8679245283
+    },
+    "oracle": {
+     "missed_bytes": 0.0,
+     "missed_share": 0.0,
+     "room_reached_pct": 11.824960534397254,
+     "missed_by_mip": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "prefetch_bytes_per_view": 97231.09433962264
+    },
+    "constant": {
+     "missed_bytes": 32178176.0,
+     "missed_share": 0.6380280903724234,
+     "room_reached_pct": -51.97784850284508,
+     "missed_by_mip": [
+      0,
+      44,
+      184,
+      524,
+      0,
+      0,
+      0,
+      0
+     ],
+     "prefetch_bytes_per_view": 27676.377358490565
+    },
+    "distance_rule": {
+     "missed_bytes": 8863744.0,
+     "missed_share": 0.17575010025024493,
+     "room_reached_pct": -5.750049490627236,
+     "missed_by_mip": [
+      0,
+      10,
+      49,
+      185,
+      0,
+      0,
+      0,
+      0
+     ],
+     "prefetch_bytes_per_view": 178996.5283018868
+    },
+    "learned_seed1337": {
+     "missed_bytes": 1949696.0,
+     "missed_share": 0.03865852482399103,
+     "room_reached_pct": 7.959108051998152,
+     "missed_by_mip": [
+      0,
+      5,
+      9,
+      2,
+      4,
+      0,
+      0,
+      0
+     ],
+     "prefetch_bytes_per_view": 175387.16981132075
+    },
+    "learned_seed2024": {
+     "missed_bytes": 2068480.0,
+     "missed_share": 0.041013771084276195,
+     "room_reached_pct": 7.723583425969635,
+     "missed_by_mip": [
+      0,
+      6,
+      7,
+      2,
+      1,
+      0,
+      0,
+      0
+     ],
+     "prefetch_bytes_per_view": 172802.4150943396
+    },
+    "learned_seed7": {
+     "missed_bytes": 1871872.0,
+     "missed_share": 0.03711543244656281,
+     "room_reached_pct": 8.113417289740974,
+     "missed_by_mip": [
+      0,
+      5,
+      8,
+      2,
+      1,
+      0,
+      0,
+      0
+     ],
+     "prefetch_bytes_per_view": 155841.81132075473
+    }
+   },
+   "missing_models": [],
+   "sweep": {
+    "0.005": 15.227885303567893,
+    "0.010": 11.824960534397254,
+    "0.015": 7.569274188226815
+   },
+   "budget_binding": true
+  },
+  "T250k_2": {
+   "name": "T250k_2",
+   "tier": "T250k",
+   "textures": 209,
+   "views_scored": 106,
+   "budget_bytes": 2921987.1999999997,
+   "need_bytes": 61253632.0,
+   "miss_feedback_bytes": 9781248.0,
+   "miss_oracle_bytes": 0.0,
+   "room_pct": 15.96843759403524,
+   "relative_room_pct": 100.0,
+   "arms": {
+    "feedback": {
+     "missed_bytes": 9781248.0,
+     "missed_share": 0.1596843759403524,
+     "room_reached_pct": 0.0,
+     "missed_by_mip": [
+      2,
+      6,
+      51,
+      169,
+      0,
+      0,
+      0,
+      0
+     ],
+     "prefetch_bytes_per_view": 151844.83018867925
+    },
+    "oracle": {
+     "missed_bytes": 0.0,
+     "missed_share": 0.0,
+     "room_reached_pct": 15.96843759403524,
+     "missed_by_mip": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "prefetch_bytes_per_view": 151690.2641509434
+    },
+    "constant": {
+     "missed_bytes": 37797888.0,
+     "missed_share": 0.6170717844127186,
+     "room_reached_pct": -45.73874084723662,
+     "missed_by_mip": [
+      2,
+      36,
+      195,
+      823,
+      0,
+      0,
+      0,
+      0
+     ],
+     "prefetch_bytes_per_view": 27419.169811320753
+    },
+    "distance_rule": {
+     "missed_bytes": 14434304.0,
+     "missed_share": 0.23564813266909626,
+     "room_reached_pct": -7.596375672874386,
+     "missed_by_mip": [
+      2,
+      11,
+      82,
+      249,
+      0,
+      0,
+      0,
+      0
+     ],
+     "prefetch_bytes_per_view": 258804.5283018868
+    },
+    "learned_seed1337": {
+     "missed_bytes": 4106240.0,
+     "missed_share": 0.0670366779230332,
+     "room_reached_pct": 9.26476980173192,
+     "missed_by_mip": [
+      2,
+      4,
+      13,
+      5,
+      5,
+      6,
+      0,
+      0
+     ],
+     "prefetch_bytes_per_view": 194509.88679245283
+    },
+    "learned_seed2024": {
+     "missed_bytes": 4173824.0,
+     "missed_share": 0.06814002474171654,
+     "room_reached_pct": 9.154435119863587,
+     "missed_by_mip": [
+      2,
+      4,
+      14,
+      5,
+      6,
+      4,
+      0,
+      0
+     ],
+     "prefetch_bytes_per_view": 199402.2641509434
+    },
+    "learned_seed7": {
+     "missed_bytes": 4173824.0,
+     "missed_share": 0.06814002474171654,
+     "room_reached_pct": 9.154435119863587,
+     "missed_by_mip": [
+      2,
+      4,
+      14,
+      5,
+      6,
+      4,
+      0,
+      0
+     ],
+     "prefetch_bytes_per_view": 177950.18867924527
+    }
+   },
+   "missing_models": [],
+   "sweep": {
+    "0.005": 17.058410511886056,
+    "0.010": 15.96843759403524,
+    "0.015": 11.902771740947541
+   },
+   "budget_binding": true
+  },
+  "T250k_3": {
+   "name": "T250k_3",
+   "tier": "T250k",
+   "textures": 202,
+   "views_scored": 106,
+   "budget_bytes": 2824121.6,
+   "need_bytes": 50049024.0,
+   "miss_feedback_bytes": 6602752.0,
+   "miss_oracle_bytes": 0.0,
+   "room_pct": 13.192568949995907,
+   "relative_room_pct": 100.0,
+   "arms": {
+    "feedback": {
+     "missed_bytes": 6602752.0,
+     "missed_share": 0.1319256894999591,
+     "room_reached_pct": 0.0,
+     "missed_by_mip": [
+      0,
+      5,
+      43,
+      151,
+      0,
+      0,
+      0,
+      0
+     ],
+     "prefetch_bytes_per_view": 103879.24528301887
+    },
+    "oracle": {
+     "missed_bytes": 0.0,
+     "missed_share": 0.0,
+     "room_reached_pct": 13.192568949995907,
+     "missed_by_mip": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "prefetch_bytes_per_view": 103879.24528301887
+    },
+    "constant": {
+     "missed_bytes": 27475968.0,
+     "missed_share": 0.5489810950159587,
+     "room_reached_pct": -41.70554055159997,
+     "missed_by_mip": [
+      0,
+      9,
+      239,
+      577,
+      0,
+      0,
+      0,
+      0
+     ],
+     "prefetch_bytes_per_view": 26596.22641509434
+    },
+    "distance_rule": {
+     "missed_bytes": 9469952.0,
+     "missed_share": 0.18921351992798102,
+     "room_reached_pct": -5.728783042802194,
+     "missed_by_mip": [
+      0,
+      5,
+      74,
+      202,
+      0,
+      0,
+      0,
+      0
+     ],
+     "prefetch_bytes_per_view": 230314.2641509434
+    },
+    "learned_seed1337": {
+     "missed_bytes": 1089536.0,
+     "missed_share": 0.021769375562648335,
+     "room_reached_pct": 11.015631393731075,
+     "missed_by_mip": [
+      0,
+      3,
+      4,
+      1,
+      6,
+      0,
+      0,
+      0
+     ],
+     "prefetch_bytes_per_view": 155292.98113207548
+    },
+    "learned_seed2024": {
+     "missed_bytes": 1089536.0,
+     "missed_share": 0.021769375562648335,
+     "room_reached_pct": 11.015631393731075,
+     "missed_by_mip": [
+      0,
+      3,
+      4,
+      1,
+      6,
+      0,
+      0,
+      0
+     ],
+     "prefetch_bytes_per_view": 163414.3396226415
+    },
+    "learned_seed7": {
+     "missed_bytes": 1089536.0,
+     "missed_share": 0.021769375562648335,
+     "room_reached_pct": 11.015631393731075,
+     "missed_by_mip": [
+      0,
+      3,
+      4,
+      1,
+      6,
+      0,
+      0,
+      0
+     ],
+     "prefetch_bytes_per_view": 151496.45283018867
+    }
+   },
+   "missing_models": [],
+   "sweep": {
+    "0.005": 19.1013994598576,
+    "0.010": 13.192568949995907,
+    "0.015": 8.02029625992307
+   },
+   "budget_binding": true
+  },
+  "T500k_1": {
+   "name": "T500k_1",
+   "tier": "T500k",
+   "textures": 403,
+   "views_scored": 106,
+   "budget_bytes": 5634262.4,
+   "need_bytes": 123057152.0,
+   "miss_feedback_bytes": 32555008.0,
+   "miss_oracle_bytes": 0.0,
+   "room_pct": 26.45519376232598,
+   "relative_room_pct": 100.0,
+   "arms": {
+    "feedback": {
+     "missed_bytes": 32555008.0,
+     "missed_share": 0.2645519376232598,
+     "room_reached_pct": 0.0,
+     "missed_by_mip": [
+      14,
+      19,
+      102,
+      379,
+      0,
+      0,
+      0,
+      0
+     ],
+     "prefetch_bytes_per_view": 462741.1320754717
+    },
+    "oracle": {
+     "missed_bytes": 0.0,
+     "missed_share": 0.0,
+     "room_reached_pct": 26.45519376232598,
+     "missed_by_mip": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "prefetch_bytes_per_view": 470933.1320754717
+    },
+    "constant": {
+     "missed_bytes": 78299136.0,
+     "missed_share": 0.6362826924517154,
+     "room_reached_pct": -37.17307548284556,
+     "missed_by_mip": [
+      14,
+      28,
+      448,
+      1643,
+      0,
+      0,
+      0,
+      0
+     ],
+     "prefetch_bytes_per_view": 53141.1320754717
+    },
+    "distance_rule": {
+     "missed_bytes": 38944768.0,
+     "missed_share": 0.31647707887795096,
+     "room_reached_pct": -5.192514125469115,
+     "missed_by_mip": [
+      14,
+      19,
+      159,
+      541,
+      0,
+      0,
+      0,
+      0
+     ],
+     "prefetch_bytes_per_view": 572019.320754717
+    },
+    "learned_seed1337": {
+     "missed_bytes": 18771968.0,
+     "missed_share": 0.15254674510913432,
+     "room_reached_pct": 11.200519251412548,
+     "missed_by_mip": [
+      14,
+      11,
+      13,
+      17,
+      19,
+      0,
+      0,
+      0
+     ],
+     "prefetch_bytes_per_view": 305738.8679245283
+    },
+    "learned_seed2024": {
+     "missed_bytes": 18468864.0,
+     "missed_share": 0.1500836294342323,
+     "room_reached_pct": 11.446830818902749,
+     "missed_by_mip": [
+      14,
+      11,
+      11,
+      9,
+      9,
+      0,
+      0,
+      0
+     ],
+     "prefetch_bytes_per_view": 332073.0566037736
+    },
+    "learned_seed7": {
+     "missed_bytes": 19124224.0,
+     "missed_share": 0.15540928494753398,
+     "room_reached_pct": 10.914265267572583,
+     "missed_by_mip": [
+      14,
+      12,
+      17,
+      9,
+      8,
+      4,
+      0,
+      0
+     ],
+     "prefetch_bytes_per_view": 326009.96226415096
+    }
+   },
+   "missing_models": [],
+   "sweep": {
+    "0.005": 29.3377048089005,
+    "0.010": 26.45519376232598,
+    "0.015": 22.59409351518228
+   },
+   "budget_binding": true
+  },
+  "T500k_2": {
+   "name": "T500k_2",
+   "tier": "T500k",
+   "textures": 440,
+   "views_scored": 106,
+   "budget_bytes": 6151552.000000001,
+   "need_bytes": 124276736.0,
+   "miss_feedback_bytes": 21528576.0,
+   "miss_oracle_bytes": 0.0,
+   "room_pct": 17.323094163013742,
+   "relative_room_pct": 100.0,
+   "arms": {
+    "feedback": {
+     "missed_bytes": 21528576.0,
+     "missed_share": 0.17323094163013744,
+     "room_reached_pct": 0.0,
+     "missed_by_mip": [
+      5,
+      13,
+      119,
+      310,
+      0,
+      0,
+      0,
+      0
+     ],
+     "prefetch_bytes_per_view": 312237.88679245283
+    },
+    "oracle": {
+     "missed_bytes": 0.0,
+     "missed_share": 0.0,
+     "room_reached_pct": 17.323094163013742,
+     "missed_by_mip": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "prefetch_bytes_per_view": 310383.09433962265
+    },
+    "constant": {
+     "missed_bytes": 82542592.0,
+     "missed_share": 0.6641837777265087,
+     "room_reached_pct": -49.09528360963712,
+     "missed_by_mip": [
+      13,
+      17,
+      623,
+      1442,
+      0,
+      0,
+      0,
+      0
+     ],
+     "prefetch_bytes_per_view": 57976.75471698113
+    },
+    "distance_rule": {
+     "missed_bytes": 30113792.0,
+     "missed_share": 0.24231238258462148,
+     "room_reached_pct": -6.908144095448403,
+     "missed_by_mip": [
+      9,
+      11,
+      160,
+      446,
+      0,
+      0,
+      0,
+      0
+     ],
+     "prefetch_bytes_per_view": 610550.3396226416
+    },
+    "learned_seed1337": {
+     "missed_bytes": 14001152.0,
+     "missed_share": 0.11266108565966844,
+     "room_reached_pct": 6.0569855970469,
+     "missed_by_mip": [
+      8,
+      14,
+      24,
+      17,
+      21,
+      5,
+      0,
+      0
+     ],
+     "prefetch_bytes_per_view": 428982.9433962264
+    },
+    "learned_seed2024": {
+     "missed_bytes": 13845504.0,
+     "missed_share": 0.11140865495534095,
+     "room_reached_pct": 6.182228667479648,
+     "missed_by_mip": [
+      8,
+      15,
+      20,
+      10,
+      11,
+      5,
+      0,
+      0
+     ],
+     "prefetch_bytes_per_view": 422613.1320754717
+    },
+    "learned_seed7": {
+     "missed_bytes": 8653824.0,
+     "missed_share": 0.06963349922547049,
+     "room_reached_pct": 10.359744240466695,
+     "missed_by_mip": [
+      3,
+      14,
+      22,
+      18,
+      24,
+      3,
+      0,
+      0
+     ],
+     "prefetch_bytes_per_view": 497791.3962264151
+    }
+   },
+   "missing_models": [],
+   "sweep": {
+    "0.005": 21.19986157344847,
+    "0.010": 17.323094163013742,
+    "0.015": 13.76355426650407
+   },
+   "budget_binding": true
+  },
+  "T500k_3": {
+   "name": "T500k_3",
+   "tier": "T500k",
+   "textures": 402,
+   "views_scored": 106,
+   "budget_bytes": 5620281.600000001,
+   "need_bytes": 130290688.0,
+   "miss_feedback_bytes": 26214400.0,
+   "miss_oracle_bytes": 0.0,
+   "room_pct": 20.11993366709369,
+   "relative_room_pct": 100.0,
+   "arms": {
+    "feedback": {
+     "missed_bytes": 26214400.0,
+     "missed_share": 0.20119933667093692,
+     "room_reached_pct": 0.0,
+     "missed_by_mip": [
+      5,
+      31,
+      115,
+      324,
+      0,
+      0,
+      0,
+      0
+     ],
+     "prefetch_bytes_per_view": 343828.5283018868
+    },
+    "oracle": {
+     "missed_bytes": 0.0,
+     "missed_share": 0.0,
+     "room_reached_pct": 20.11993366709369,
+     "missed_by_mip": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "prefetch_bytes_per_view": 353875.320754717
+    },
+    "constant": {
+     "missed_bytes": 92979200.0,
+     "missed_share": 0.7136288972547293,
+     "room_reached_pct": -51.24295605837924,
+     "missed_by_mip": [
+      5,
+      73,
+      657,
+      1559,
+      0,
+      0,
+      0,
+      0
+     ],
+     "prefetch_bytes_per_view": 52935.24528301887
+    },
+    "distance_rule": {
+     "missed_bytes": 33636352.0,
+     "missed_share": 0.2581638988658959,
+     "room_reached_pct": -5.696456219495901,
+     "missed_by_mip": [
+      5,
+      38,
+      176,
+      421,
+      0,
+      0,
+      0,
+      0
+     ],
+     "prefetch_bytes_per_view": 532244.5283018867
+    },
+    "learned_seed1337": {
+     "missed_bytes": 13453312.0,
+     "missed_share": 0.10325612832745192,
+     "room_reached_pct": 9.794320834348499,
+     "missed_by_mip": [
+      5,
+      23,
+      28,
+      17,
+      15,
+      6,
+      0,
+      0
+     ],
+     "prefetch_bytes_per_view": 381226.8679245283
+    },
+    "learned_seed2024": {
+     "missed_bytes": 13383680.0,
+     "missed_share": 0.10272169258941974,
+     "room_reached_pct": 9.847764408151717,
+     "missed_by_mip": [
+      5,
+      23,
+      24,
+      28,
+      19,
+      2,
+      0,
+      0
+     ],
+     "prefetch_bytes_per_view": 284469.7358490566
+    },
+    "learned_seed7": {
+     "missed_bytes": 14012416.0,
+     "missed_share": 0.10754733292988675,
+     "room_reached_pct": 9.365200374105017,
+     "missed_by_mip": [
+      5,
+      24,
+      27,
+      37,
+      24,
+      4,
+      0,
+      0
+     ],
+     "prefetch_bytes_per_view": 362569.6603773585
+    }
+   },
+   "missing_models": [],
+   "sweep": {
+    "0.005": 23.288037284752075,
+    "0.010": 20.11993366709369,
+    "0.015": 17.089368658487704
+   },
+   "budget_binding": true
+  }
+ }
+}
