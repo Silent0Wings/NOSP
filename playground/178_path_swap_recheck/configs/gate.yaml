@@ -1,0 +1,55 @@
+# Idea 178 (path swap re-check, stage 1) -- decision rule.
+# STATUS: CONFIRMED by the owner 2026-11-24 (option 1 of plan_178_path_swap_recheck.md). Flow written, NOT RUN.
+# The values the flow enforces are in configs/recheck.json ("decision_rule") and GATE / GATE_SPEC in
+# scripts/run_flow.py; this file states the rule for review and tests/test_gate_rule.py checks that the three agree.
+# The rule is fixed before the first full run and does not move after a result is seen (PLAYGROUND_RULES.md rule 4).
+
+status: CONFIRMED
+confirmed_by: owner
+confirmed_on: 2026-11-24
+option: 1
+
+gain: >-
+  pooled cost of the oracle schedule against the one whole-path tree, on the perturbed held-out runs
+  (32 runs per cell in the full run). The bunny is a control only and is never part of the decision.
+
+rule:
+  close: >-
+    CLOSE for good if the free-swap gain (lambda 0, the upper limit) is under 2 % on every dragon_res1 cell.
+    The idea rests, ideas 26 and 53 keep their FAIL, no network is built.
+  open: >-
+    OPEN stage 2 only if, at the measured swap cost, some dragon_res1 cell gains at least 5 % over both the
+    whole-path tree and the best single tree, with the low end of its 95 % range at least 2 %, and the ms saved
+    above the total swap ms.
+  at_rest: >-
+    Anything between is "at rest": reported, and it goes back to the owner.
+
+values:
+  close_free_gain_below_pct: 2.0
+  open_gain_at_least_pct: 5.0
+  open_low95_at_least_pct: 2.0
+  ms_saved_minus_swap_ms_above: 0.0
+
+how_it_is_computed:
+  free_swap_gain: gain_vs_whole_path of the R2Test cell at lambda 0 (nosp_swap_scheduler gate1.json), in percent
+  measured_swap_cost: >-
+    one ms of load is priced at the cost units the machine traces in one ms on that mesh (nosp_x178_swap_cost
+    measure, least-squares fit over every tree and segment); the load ms are the measured warm loads of the cell's
+    own bucket. Cold loads and the GPU upload are reported beside it, not gated.
+  range_95: >-
+    bootstrap over the held-out runs (10000 resamples, seed 178) of the pooled gain; the low end is the lower of
+    the two baselines' low ends
+  ms_saved: >-
+    (cost of the cheaper of the two baselines - the oracle's ray cost) / cost units per ms, per path;
+    total swap ms = the measured load ms of every swap the oracle issues, per path
+
+verdict_mapping:
+  PASS: OPEN stage 2 (a second OK from the owner is still needed before stage 2 is built)
+  FAIL: CLOSE for good, or AT REST (the verdict's detail and decision.json say which)
+  INCOMPLETE: a quick run, or measurement repeats that disagree by more than 10 % (re-measure on a quiet machine)
+  ERROR: a step crashed, or the bunny control does not reproduce idea 26's record
+
+cannot_decide_alone:
+  - measured on the fallback mesh dragon_res2 instead of dragon_res1 (first cell over 45 minutes)
+  - the ms per cost unit is not one number on the mesh (fit error over 10 %)
+  # in both cases the result is AT REST and the report says what the rule alone would have said
