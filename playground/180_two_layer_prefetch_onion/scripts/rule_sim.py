@@ -7,8 +7,15 @@ It replays, through the cache rule (two_layer_rule.py):
     nomom        idea 126's kind of walk, a new random heading every frame, from the same views (worst case)
 and, for the diagnosis, idea 126's own recorded paths through idea 126's predictor (`pred126`).
 
-Arms: V2 (winner 160), V2_k2 (the same with 2 lists and no prefetch: a control for the spare slot), onion (winner 165's
-tuned setting), onion_k5 (control), two160, two165 (this idea), pf158 (idea 158's prefetch rule on winner 160's cache).
+Arms: V2 (winner 160), V2_k2 and V2_k3 (the same with 2 and 3 lists and no prefetch: controls for the spare lists),
+onion (winner 165's tuned setting), onion_k5 (control), two160 and two165 (this idea, the improved rule of 2026-11-25),
+two160_v1 and two165_v1 (the first rule, kept), pf158 (idea 158's prefetch rule on winner 160's cache), and the
+improved rule's switches one by one (VARIANTS) so each one's effect can be read.
+
+Beside the network runs it counts the frames that run the network at all (several runs of one frame go in one pass;
+the tool's cost mode measured that a pass has a fixed cost and a further run in it costs little), and the quality side
+of a wider zone: the angle between the camera and the anchor that serves it, and the share of frames served by a
+widened zone (wrongly hidden parts need the GPU tool; they are reported there, never a criterion).
 
 Outputs (playground/_output/180_two_layer_prefetch_onion/step1_rule_sim/): rule_sim.json and rule_sim.md.
 The early-stop checks of the plan are evaluated at the end and written into both files.
@@ -45,26 +52,66 @@ GATE_PATHS = ("own", "s0.5_nNone")
 CONSTANT_TURNS = ("s0.125_nNone", "s0.5_nNone", "s2_nNone")
 
 
+ARC2_KEYS = ("miss_ahead", "wide_steps", "zone_max_deg", "chain", "chain_frames", "same_frame", "retire_miss")
+
+# The improved rule's switches, one by one and together, on winner 160's cache (name -> the arc2 fields it sets; every
+# other arc2 field is off). "all" is the config's setting, the arm two160.
+VARIANTS: Dict[str, Dict[str, Any]] = {
+    "centred": {},
+    "miss_ahead": {"miss_ahead": True},
+    "wide1": {"miss_ahead": True, "wide_steps": 1},
+    "wide2": {"miss_ahead": True, "wide_steps": 2},
+    "same_frame": {"miss_ahead": True, "wide_steps": 1, "same_frame": True},
+    "chain2": {"miss_ahead": True, "wide_steps": 1, "chain": 2},
+    "chain2_same": {"miss_ahead": True, "wide_steps": 1, "chain": 2, "same_frame": True},
+    "chain3_same": {"miss_ahead": True, "wide_steps": 1, "chain": 3, "same_frame": True},
+    "chain4_same16": {"miss_ahead": True, "wide_steps": 1, "chain": 4, "chain_frames": 16, "same_frame": True},
+}
+
+
+def layer2_fields(l2: Dict[str, Any]) -> Tuple[Dict[str, Any], Dict[str, Any]]:
+    """(the fields both rules read, the improved rule's own fields) from the config's layer-2 block."""
+    both = dict(lead=int(l2["lead"]), split=int(l2["split"]), share=float(l2["share"]), margin=float(l2["margin"]),
+                use_accel=bool(l2["use_accel"]), keep_retired=bool(l2["keep_retired"]), window=int(l2["window"]),
+                min_outcomes=int(l2["min_outcomes"]), sleep_frames=int(l2["sleep_frames"]))
+    arc2 = dict(miss_ahead=bool(l2["miss_ahead"]), wide_steps=int(l2["wide_steps"]), zone_max_deg=float(l2["zone_max_deg"]),
+                chain=int(l2["chain"]), chain_frames=int(l2["chain_frames"]), same_frame=bool(l2["same_frame"]),
+                retire_miss=bool(l2["retire_miss"]))
+    return both, arc2
+
+
 def arm_configs(cfg: Dict[str, Any]) -> Dict[str, R.TwoLayerConfig]:
-    """The arms of the simulation from the config: the two parents, their controls and the two-layer arms."""
+    """The arms of the simulation from the config: the two parents, their controls, the two-layer arms (the improved
+    rule and the first rule) and the improved rule's switches one by one."""
     v2, on, l2 = cfg["v2_setting"], cfg["onion_setting"], cfg["layer2"]
     base160 = dict(K=int(v2["K"]), zone_deg=float(v2["zone_deg"]), shells_per_octave=float(v2["shells_per_octave"]))
     base165 = dict(K=int(on["K"]), zone_deg=float(on["zone_deg"]), shells_per_octave=float(on["shells_per_octave"]),
                    store=on["store"])
-    layer2 = dict(lead=int(l2["lead"]), split=int(l2["split"]), share=float(l2["share"]), margin=float(l2["margin"]),
-                  use_accel=bool(l2["use_accel"]), keep_retired=bool(l2["keep_retired"]), window=int(l2["window"]), min_outcomes=int(l2["min_outcomes"]),
-                  sleep_frames=int(l2["sleep_frames"]))
-    return {
+    layer2, arc2 = layer2_fields(l2)
+    arc2_165 = {**arc2, "zone_max_deg": max(arc2["zone_max_deg"], base165["zone_deg"])}
+    arms = {
         "V2": R.TwoLayerConfig(**base160),
         "V2_k2": R.TwoLayerConfig(**{**base160, "K": base160["K"] + 1}),
+        "V2_k3": R.TwoLayerConfig(**{**base160, "K": base160["K"] + 2}),
         "onion": R.TwoLayerConfig(**base165),
         "onion_k5": R.TwoLayerConfig(**{**base165, "K": base165["K"] + 1}),
-        "two160": R.TwoLayerConfig(**base160, mode="arc", **layer2),
-        "two165": R.TwoLayerConfig(**base165, mode="arc", **layer2),
+        "two160_v1": R.TwoLayerConfig(**base160, mode="arc", **layer2),
+        "two160": R.TwoLayerConfig(**base160, mode="arc2", **layer2, **arc2),
+        "two165_v1": R.TwoLayerConfig(**base165, mode="arc", **layer2),
+        "two165": R.TwoLayerConfig(**base165, mode="arc2", **layer2, **arc2_165),
         "pf158": R.TwoLayerConfig(**base160, mode="pf158", ahead_158=int(cfg["pf158"]["ahead"]),
                                   window=layer2["window"], min_outcomes=layer2["min_outcomes"],
                                   sleep_frames=layer2["sleep_frames"]),
     }
+    for name, fields in VARIANTS.items():
+        arms[f"x_{name}"] = R.TwoLayerConfig(**base160, mode="arc2", **layer2, **fields)
+    return arms
+
+
+def _angle_deg(a, b, rig) -> float:
+    da, _ = P.dir_logdist(a, rig)
+    db, _ = P.dir_logdist(b, rig)
+    return math.degrees(math.acos(min(1.0, max(-1.0, P.dot(da, db)))))
 
 
 def replay_view(cfg: R.TwoLayerConfig, rig, unit: float, eyes: np.ndarray, passes: int = 2) -> Dict[str, float]:
@@ -75,7 +122,10 @@ def replay_view(cfg: R.TwoLayerConfig, rig, unit: float, eyes: np.ndarray, passe
     ev = [tuple(float(v) for v in e) for e in eyes]
     n = len(ev)
     runs = work = started = spare_hits = retired_hits = judged = correct = 0.0
+    reuse = reuse_max = wide = cap_broken = 0.0
     counter = 0
+    shells = cfg.shells_per_octave
+    cap = ((1 + cfg.chain) if cfg.same_frame else cfg.chain) if cfg.mode == "arc2" else 1   # network runs a frame may hold
     for _ in range(passes):
         for k in range(n):
             r = cache.step(ev[k], counter)
@@ -84,22 +134,40 @@ def replay_view(cfg: R.TwoLayerConfig, rig, unit: float, eyes: np.ndarray, passe
             work += r["prefetch_work"]
             spare_hits += int(r["spare_hit"])
             retired_hits += int(r["retired_hit"])
+            g = _angle_deg(ev[k], r["serving"], cache.rig)
+            reuse += g
+            reuse_max = max(reuse_max, g)
+            wide += int(r["zone"] > cfg.zone_deg)
+            if cfg.mode == "arc2":
+                cap_broken += int(r["runs"] + r["prefetch_started"] > cap or r["prefetch_started"] > cfg.chain
+                                  or (r["runs"] and r["prefetch_started"] and not cfg.same_frame))
+            else:
+                cap_broken += int(r["runs"] + (1 if r["prefetch_work"] > 0 else 0) > 1)
             if r["prefetch_started"]:
-                started += 1
-                serving, target = cache.eye[r["slot"]], cache.spare
+                # judged against the real path: at the first later frame of the pass outside the serving zone, is the
+                # camera inside the zone of the (first) prefetch of this frame?
+                started += r["prefetch_started"]
+                serving, zone, target = r["serving"], r["zone"], r["anchors"][0]
+                tzone = zone if cfg.mode != "arc2" else next((sp["zone"] for sp in cache.sp if sp is not None and sp["eye"] == target), zone)
                 for j in range(k + 1, n):
-                    if not cache._inside(ev[j], serving):
+                    if not R.inside_ball64(ev[j], serving, cache.rig, zone, shells):
                         judged += 1
-                        correct += int(cache._inside(ev[j], target))
+                        correct += int(R.inside_ball64(ev[j], target, cache.rig, tzone, shells))
                         break
     return dict(frames=float(passes * n), runs=runs, prefetch=started, work=work, spare_hits=spare_hits, retired_hits=retired_hits,
                 judged=judged, correct=correct, used=float(cache.used_pf), wasted=float(cache.wasted),
-                unresolved=float(cache.pending()), sleeps=float(cache.sleeps))
+                unresolved=float(cache.pending()), sleeps=float(cache.sleeps), work_frames=float(cache.work_frames),
+                reuse_deg=reuse, reuse_max_deg=reuse_max, wide_frames=wide, cap_broken=cap_broken)
+
+
+def _acc_max(total: Dict[str, float], part: Dict[str, float]) -> None:
+    """_acc for a part that holds a maximum (reuse_max_deg)."""
+    for k, v in part.items():
+        total[k] = max(total.get(k, 0.0), v) if k == "reuse_max_deg" else total.get(k, 0.0) + v
 
 
 def _acc(total: Dict[str, float], part: Dict[str, float]) -> None:
-    for k, v in part.items():
-        total[k] = total.get(k, 0.0) + v
+    _acc_max(total, part)
 
 
 def summarise(tot: Dict[str, float]) -> Dict[str, Any]:
@@ -110,6 +178,11 @@ def summarise(tot: Dict[str, float]) -> Dict[str, Any]:
            "unresolved": int(tot["unresolved"]), "sleeps": int(tot["sleeps"]), "judged": int(tot["judged"]),
            "correct": int(tot["correct"])}
     out["zone_prediction_hit_rate_pct"] = 100.0 * tot["correct"] / tot["judged"] if tot["judged"] else None
+    out["work_frames_per_frame"] = tot["work_frames"] / f
+    out["mean_reuse_deg"] = tot["reuse_deg"] / f
+    out["max_reuse_deg"] = tot["reuse_max_deg"]
+    out["wide_zone_share_pct"] = 100.0 * tot["wide_frames"] / f
+    out["cap_broken_frames"] = int(tot["cap_broken"])
     done = tot["used"] + tot["wasted"] + tot["unresolved"]
     out["wasted_pct"] = 100.0 * (tot["wasted"] + tot["unresolved"]) / done if done else None
     return out
@@ -228,7 +301,7 @@ def sensitivity(cfg: Dict[str, Any], arms: Dict[str, R.TwoLayerConfig]) -> List[
             axis = J.camera_axis(e[0], rig, [0.0, 1.0, 0.0])
             turn.append(J.sweep_path(e[0], rig, axis, 0.5, frames, None, (0, v, 0)))
         sets.append((rig, unit, {"own": own, "s0.5_nNone": turn}))
-    base = arms["two160"].to_dict()
+    base = arms["two160_v1"].to_dict()   # the first rule's grid, kept as recorded on 2026-11-24
     rows = []
     g = s1["sensitivity_grid"]
     for lead in g["lead"]:
@@ -265,13 +338,52 @@ def write_report(out_dir: Path, res: Dict[str, Any]) -> None:
     L.append("")
     L.append("## Network runs per frame (prefetch runs counted)")
     L.append("")
-    arms = res["arm_order"]
+    arms = [a for a in res["arm_order"] if not a.startswith("x_")]
     L.append("| path | " + " | ".join(arms) + " | two160 cut vs V2 | two165 cut vs onion | V2_k2 cut vs V2 |")
     L.append("|---|" + "---|" * (len(arms) + 3))
     for name in res["path_order"]:
         p = res["paths"][name]
         L.append(f"| {name} | " + " | ".join(f"{p['arms'][a]['runs_per_frame']:.4f}" for a in arms) +
                  f" | {p['cut_two160_vs_v2_pct']:.1f} % | {p['cut_two165_vs_onion_pct']:.1f} % | {p['cut_v2k2_vs_v2_pct']:.1f} % |")
+    L.append("")
+    L.append("## Fast turns: before and after (network runs per frame, prefetch runs counted)")
+    L.append("")
+    L.append("two160_v1 is the first rule (2026-11-24); two160 is the improved rule (2026-11-25). 'Frames that run the "
+             "network' counts a frame once however many runs it holds: the runs of one frame go in one pass.")
+    L.append("")
+    L.append("| path | V2 | two160_v1 | two160 | cut vs V2, before | cut vs V2, after | frames that run the network: V2 | two160_v1 | two160 | cut vs V2, after |")
+    L.append("|---|---|---|---|---|---|---|---|---|---|")
+    for name in res["path_order"]:
+        a = res["paths"][name]["arms"]
+        v2, old, new = a["V2"], a["two160_v1"], a["two160"]
+        L.append(f"| {name} | {v2['runs_per_frame']:.4f} | {old['runs_per_frame']:.4f} | {new['runs_per_frame']:.4f} | "
+                 f"{cut_pct(old, v2):.1f} % | {cut_pct(new, v2):.1f} % | {v2['work_frames_per_frame']:.4f} | "
+                 f"{old['work_frames_per_frame']:.4f} | {new['work_frames_per_frame']:.4f} | "
+                 f"{100.0 * (1.0 - new['work_frames_per_frame'] / v2['work_frames_per_frame']):.1f} % |")
+    L.append("")
+    L.append("## The improved rule's switches, one by one (winner 160's cache)")
+    L.append("")
+    L.append("centred: anchors centred on the frames they serve, no other switch. miss_ahead: + a confident miss computes the "
+             "ahead-centred anchor. wide1 / wide2: + a new anchor's zone widens to hold 1 / 2 steps (never above "
+             f"{res['layer2']['zone_max_deg']} degrees). same_frame: wide1 + layer 2 may run in a layer-1 frame. chain2: wide1 + "
+             "two spare lists. chain2_same, chain3_same, chain4_same16: + zones after the next one in a frame that already "
+             "runs the network (2, 3, 4 lists; 4 looks 16 frames further). two160 = chain2_same + a miss keeps the list it replaces.")
+    L.append("")
+    names = ["two160_v1"] + [f"x_{k}" for k in VARIANTS] + ["two160"]
+    for title, key, digits in (("Network runs per frame", "runs_per_frame", 4), ("Frames that run the network, per frame", "work_frames_per_frame", 4),
+                               ("Wasted share of prefetches, %", "wasted_pct", 1), ("Mean angle between the camera and its serving anchor, degrees", "mean_reuse_deg", 3),
+                               ("Largest such angle, degrees", "max_reuse_deg", 3), ("Share of frames served by a widened zone, %", "wide_zone_share_pct", 1)):
+        L.append(f"### {title}")
+        L.append("")
+        L.append("| path | V2 | " + " | ".join(n.replace("x_", "") for n in names) + " |")
+        L.append("|---|" + "---|" * (len(names) + 1))
+        for name in res["path_order"]:
+            a = res["paths"][name]["arms"]
+            L.append(f"| {name} | " + " | ".join(_fmt(a[n][key], digits) for n in ["V2"] + names) + " |")
+        L.append("")
+    L.append(f"Cap, checked on every frame of every arm and path: the first rule and the winners at most 1 network run per frame; "
+             f"the improved rule at most `chain` prefetches per frame, none in a frame where layer 1 ran unless same_frame is on "
+             f"(then at most 1 + chain runs). Frames over the cap: {res['cap_broken_frames']}.")
     L.append("")
     L.append("## Prefetches of two160")
     L.append("")
@@ -328,6 +440,8 @@ def write_report(out_dir: Path, res: Dict[str, Any]) -> None:
     L.append("- Zone-prediction hit rate on constant turns: " +
              ", ".join(f"{k} {_fmt(v)} %" for k, v in e["hit_rate_constant_turns_pct"].items()) +
              f". Stop when under {HIT_STOP_PCT:.0f} %: {'STOP' if e['stop_hit_rate'] else 'no stop'}.")
+    L.append(f"- The same cuts with the first rule (two160_v1): own path {e['cut_own_v1_pct']:.1f} %, 0.5 degrees per frame "
+             f"{e['cut_s0.5_v1_pct']:.1f} %.")
     L.append(f"- Result: {'STOP (early stop triggered)' if e['stop'] else 'CONTINUE to step 2'}.")
     L.append("")
     L.append(f"Wall time of this simulation: {res['seconds']:.0f} s on one CPU core.")
@@ -384,6 +498,7 @@ def main(argv=None) -> int:
                               "cut_v2k2_vs_v2_pct": cut_pct(s["V2_k2"], s["V2"]),
                               "cut_two160_vs_v2k2_pct": cut_pct(s["two160"], s["V2_k2"]),
                               "cut_pf158_vs_v2_pct": cut_pct(s["pf158"], s["V2"])}
+    res["cap_broken_frames"] = sum(s_["cap_broken_frames"] for p_ in res["paths"].values() for s_ in p_["arms"].values())
     res["diagnosis_126"] = {k: diagnosis_summary(v) for k, v in d126.items()}
     res["diagnosis_126"].update(horizon=int(p126["horizon"]), tol_pos=float(p126["tol_pos"]), tol_deg=float(p126["tol_deg"]))
     if not a.no_sensitivity:
@@ -394,6 +509,8 @@ def main(argv=None) -> int:
     stop_cut = cut_own < CUT_STOP_PCT and cut_05 < CUT_STOP_PCT
     stop_hit = any(v is not None and v < HIT_STOP_PCT for v in hit.values())
     res["early_stop"] = {"cut_own_pct": cut_own, "cut_s0.5_pct": cut_05, "hit_rate_constant_turns_pct": hit,
+                         "cut_own_v1_pct": cut_pct(res["paths"]["own"]["arms"]["two160_v1"], res["paths"]["own"]["arms"]["V2"]),
+                         "cut_s0.5_v1_pct": cut_pct(res["paths"]["s0.5_nNone"]["arms"]["two160_v1"], res["paths"]["s0.5_nNone"]["arms"]["V2"]),
                          "stop_cut": bool(stop_cut), "stop_hit_rate": bool(stop_hit), "stop": bool(stop_cut or stop_hit)}
     res["seconds"] = time.perf_counter() - t0
     out_dir = Path(a.out)

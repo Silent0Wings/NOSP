@@ -27,7 +27,10 @@ MESHES = ["T100k_1", "T100k_2", "T250k_1", "T500k_1"]
 VIEWS = [11, 12, 13, 14, 15, 16]
 SEEDS = [1337, 2024, 7]
 PATHS = ["own", "s0.5_nNone", "s2_nNone"]
-BASE_NS = {"whole": 30000.0, "live": 26000.0, "live_b": 26000.0, "v2": 22000.0, "pf158": 22500.0, "onion": 20000.0}
+BASE_NS = {"whole": 30000.0, "live": 26000.0, "live_b": 26000.0, "v2": 22000.0, "pf158": 22500.0, "onion": 20000.0,
+           "v2_opt": 21000.0, "two160_v1": 20900.0}
+STAGES_HEAD = "view,arm,frames,rounds,misses,prefetches,spare_hits,retired_hits,wasted," + ",".join(
+    f"{n}_{k}" for n in F.STAGE_NAMES for k in ("mean", "p50", "p95", "p99", "n", "when"))
 
 
 def write_run(prefix, arms, speed, rng, slow_two=False):
@@ -44,7 +47,7 @@ def write_run(prefix, arms, speed, rng, slow_two=False):
             if arm == "live":
                 ns = BASE_NS["live"]
             lines.append(f"{v},{arm},{ns},{ns},{ns},{ns},1500,90,7,6,0,0,32,400,380,50000,1,0,5,0,20,0,0,0")
-            if arm in ("two160", "pf158", "two165"):
+            if arm in ("two160", "two160_v1", "pf158", "two165"):
                 two.append(f"{v},{arm},64,1,0,3,2.5,3,2.5,3,2.5,1,1,0,0.25,0,0,70,66")
     with open(prefix + "_time.csv", "w", encoding="utf-8") as f:
         f.write("\n".join(lines) + "\n")
@@ -64,9 +67,10 @@ def make_ctx(tmp_path, slow_fast_path):
                 d = tmp_path / m / path / f"s{seed}"
                 d.mkdir(parents=True)
                 slow = slow_fast_path and path == "s0.5_nNone" and m == "T500k_1"
-                write_run(str(d / "a"), F.arms_for(path, seed == SEEDS[0]), 0.9, rng, slow)
+                tier_first = m in F.first_of_tiers(MESHES, tier_of)
+                write_run(str(d / "a"), F.arms_for(path, seed == SEEDS[0], tier_first), 0.9, rng, slow)
                 entry = {"rows": VIEWS, "a": str(d / "a")}
-                if seed == SEEDS[0]:
+                if seed == SEEDS[0] and tier_first:
                     write_run(str(d / "b"), F.ARMS_B, 0.95, rng)
                     entry["b"] = str(d / "b")
                 timing[f"{m}|{path}|{seed}"] = entry
@@ -92,6 +96,57 @@ def stage(name):
     return next(s for s in F.STAGES if s.name == name).fn
 
 
+def add_breakdown(ctx, tmp_path):
+    """Fixture files of the breakdown stage for the first mesh of each tier: a stages.csv and a cost.csv."""
+    out = {}
+    for m in ("T100k_1", "T250k_1", "T500k_1"):
+        rows = [STAGES_HEAD]
+        for v in [VIEWS[0]] + VIEWS[:2]:
+            for arm in F.ARMS_STAGES:
+                cells = []
+                for name in F.STAGE_NAMES:
+                    when = 70000.0 if name == "g_l1_pass" else (16000.0 if name == "g_draw" else 100.0)
+                    n = 8 if name.startswith("g_l1") or name == "s_l1" else 128
+                    cells += [when * n / 128, 0 if n < 64 else when, when, when, n, when]
+                rows.append(f"{v},{arm},128,5,8,4,5,1,1," + ",".join(str(c) for c in cells))
+        sfile = tmp_path / f"{m}_stages.csv"
+        sfile.write_text("\n".join(["# tool=nosp_x180_two_layer_onion"] + rows) + "\n", encoding="utf-8")
+        cost = ["view,impl,runs,gpu_ns,submit_ns", "11,whole,0,27000,100", "11,draw,0,16000,100"]
+        for impl, one in (("copied", 71000), ("lean", 72000), ("lean_one", 72000), ("vertex", 50000), ("vertex_one", 50000)):
+            for k in (1, 2, 4):
+                extra = one * k if impl in ("copied", "lean", "vertex") else one + 1000 * (k - 1)
+                cost.append(f"11,{impl},{k},{16000 + extra},300")
+        cfile = tmp_path / f"{m}_cost.csv"
+        cfile.write_text("\n".join(cost) + "\n", encoding="utf-8")
+        out[m.rsplit("_", 1)[0]] = {"mesh": m, "rows": VIEWS[:2], "stages": {"own": [str(sfile)]}, "cost": str(cfile)}
+    ctx.out["breakdown"] = out
+
+
+def test_breakdown_tables_reach_the_summary(tmp_path):
+    ctx = make_ctx(tmp_path, slow_fast_path=False)
+    add_breakdown(ctx, tmp_path)
+    units = stage("score")(ctx)["units"]
+    b = units["T100k"]["breakdown"]
+    assert b["mesh"] == "T100k_1" and b["views"] == 2 and set(b["stages"]["own"]) == set(F.ARMS_STAGES)
+    two = b["stages"]["own"]["two160"]
+    assert two["stages"]["g_l1_pass"]["when_us"] == pytest.approx(70.0)            # one network pass, when a frame has one
+    assert two["stages"]["g_l1_pass"]["mean_us"] == pytest.approx(70.0 * 8 / 128)  # ... and spread over every frame
+    assert two["stages"]["g_l1_pass"]["frames_share"] == pytest.approx(8 / 128)
+    assert two["stages"]["g_draw"]["p50_us"] == pytest.approx(16.0)
+    assert two["per_frame"] == {"misses": pytest.approx(8 / 128), "prefetches_issued": pytest.approx(4 / 128),
+                                "prefetches_used": pytest.approx(4 / 128), "prefetches_wasted": pytest.approx(1 / 128),
+                                "retired_list_hits": pytest.approx(1 / 128)}
+    assert b["cost_us"]["draw|0"] == pytest.approx(16.0) and b["cost_us"]["copied|1"] == pytest.approx(87.0)
+    ctx.out["units"] = units
+    stage("summary")(ctx)
+    text = (tmp_path / "gate_summary.md").read_text(encoding="utf-8")
+    assert "## Where the time goes" in text and "What one network run costs against one frame's draw" in text
+    assert "| T100k | T100k_1 | 27.0 | 16.0 | 71.0 | 72.0 | 50.0 | 51.0 | 53.0 | 75.0 | 4.4 x |" in text
+    assert "| GPU: layer-1 run, the network pass | " in text and "(6 %: 70.00)" in text
+    assert "| count per frame: prefetches wasted | 0.0078 |" in text
+    assert "| stage | whole | live | v2 | v2_opt | two160 | two160_v1 | pf158 |" in text
+
+
 def test_score_reads_the_tool_files_and_gate_a_passes_a_faster_two160(tmp_path):
     ctx = make_ctx(tmp_path, slow_fast_path=False)
     units = stage("score")(ctx)["units"]
@@ -104,6 +159,17 @@ def test_score_reads_the_tool_files_and_gate_a_passes_a_faster_two160(tmp_path):
     assert u["checks"]["own_vs_v2"]["median"] == pytest.approx(0.9, abs=0.01)
     assert u["checks"]["own_vs_whole"]["median"] == pytest.approx(0.9 * 22000 / 30000, abs=0.01)
     assert u["paths"]["own"]["two165_vs_onion"] == pytest.approx(0.95, abs=0.01)
+    # reported beside the gate: the improved rule against the best single-layer version and against the first rule
+    assert u["paths"]["own"]["two160_vs_v2opt"] == pytest.approx(0.9 * 22000 / 21000, abs=0.01)
+    assert u["paths"]["own"]["two160_vs_v1"] == pytest.approx(0.9 * 22000 / 20900, abs=0.01)
+    assert u["paths"]["own"]["v2opt_vs_v2"] == pytest.approx(21000 / 22000, abs=0.01)
+    assert u["paths"]["own"]["pf158_vs_v2"] == pytest.approx(22500 / 22000, abs=0.01)
+    assert u["paths"]["s2_nNone"]["pf158_vs_v2"] is None            # a reported path does not time pf158
+    assert u["paths"]["s2_nNone"]["two160_vs_v2opt"] == pytest.approx(0.9 * 22000 / 21000, abs=0.01)
+    assert "breakdown" not in u                                     # no breakdown files in this fixture
+    # T100k_2 is not its tier's first mesh: it times v2_opt but neither pf158, the first rule nor run B
+    assert "two165" in u["paths"]["own"]["runs_per_frame"] and "pf158" in u["paths"]["own"]["runs_per_frame"]
+    assert u["paths"]["own"]["runs_per_frame"]["v2_opt"] == pytest.approx(6.5 / 64)
     assert u["paths"]["own"]["onion_vs_v2"] == pytest.approx(20000 / 22000, abs=0.01)
     assert u["paths"]["own"]["runs_per_frame"]["v2"] == pytest.approx(6.5 / 64)
     assert u["paths"]["own"]["wasted_pct_worst_mesh"]["two160"] == pytest.approx(100 * 0.25 / 5.5)

@@ -8,8 +8,15 @@
 //   OUT_FLAGS    write the three test results per part (labels and self-check, never timed)
 //   OUT_LOGIT    write the network logit per part (weights round trip, never timed)
 //   NIN, H1, H2, EMB   network sizes (FP32 weights)
-//   PART_RANGE   (idea 180, the only change to idea 149's file) the dispatch covers a range of parts, not all of them
+//   PART_RANGE   (idea 180) the dispatch covers a range of parts, not all of them
+//   NET_MULTI    (idea 180, with NET_ALL) one pass runs the network for several cameras: run r = the dispatch's y
+//                index; each run has its own eye, view direction, list and counter (idea 180). Arithmetic: NET_ALL's.
+//   VERT_STAGE   (idea 180, with NET_MULTI) the same pass as a VERTEX shader: one point per part, one instance per
+//                run, drawn with rasterizer discard on; no compute pass is dispatched (idea 180).
+// Idea 180's three variants are the only changes to idea 149's file: with none defined the source is idea 149's.
+#ifndef VERT_STAGE
 layout(local_size_x = 64) in;
+#endif
 
 struct Part {
     vec4 sphere;  // centre, radius
@@ -39,12 +46,26 @@ layout(std430, binding = 8) writeonly buffer Logits { float logits[]; };
 #endif
 
 uniform uint partCount;
+#ifdef NET_MULTI
+#define MAX_RUNS 5
+uniform vec3 eyes[MAX_RUNS];
+uniform vec3 fwds[MAX_RUNS];
+uniform uint bases[MAX_RUNS];   // first command slot of each run's list
+uniform uint cslots[MAX_RUNS];  // each run's counter word
+vec3 eye;
+vec3 fwd;
+uint cmdBase;
+uint counterSlot;
+#else
 uniform uint cmdBase;      // first command slot of this list
 uniform uint counterSlot;  // which counter word
+#endif
 uniform mat4 view;
 uniform vec4 planes[6];    // inward unit planes of the frustum
+#ifndef NET_MULTI
 uniform vec3 eye;
 uniform vec3 fwd;          // unit view direction
+#endif
 uniform vec3 rig;          // rig centre of the mesh
 uniform float unit;        // unit radius of the mesh
 uniform vec4 proj;         // P00, P11, near, far
@@ -177,12 +198,27 @@ uint hashPart(uint i, uint f) {
 }
 
 void main() {
-#ifdef PART_RANGE
+#if defined(VERT_STAGE)
+    uint i = uint(gl_VertexID);
+    uint run = uint(gl_InstanceID);
+    gl_Position = vec4(2.0, 2.0, 2.0, 1.0);  // outside the clip volume: the point draws nothing
+    if (i >= partCount) return;
+#elif defined(NET_MULTI)
+    uint i = gl_GlobalInvocationID.x;
+    uint run = gl_GlobalInvocationID.y;
+    if (i >= partCount) return;
+#elif defined(PART_RANGE)
     uint i = gl_GlobalInvocationID.x + partFirst;
     if (i >= partLimit || i >= partCount) return;
 #else
     uint i = gl_GlobalInvocationID.x;
     if (i >= partCount) return;
+#endif
+#ifdef NET_MULTI
+    eye = eyes[run];
+    fwd = fwds[run];
+    cmdBase = bases[run];
+    counterSlot = cslots[run];
 #endif
     Part p = parts[i];
     bool keep = true;

@@ -35,7 +35,7 @@
   "protocol": "per_view"
  },
  "layer2": {
-  "_comment": "start values of the plan; lead, split and share are tuned on tuning views and frozen before held-out timing",
+  "_comment": "the improved rule (mode arc2, 2026-11-25), the arm two160; lead and share are tuned on tuning views and frozen before held-out timing; split is 1 (a prefetch runs in one frame). The first rule (mode arc, the arm two160_v1) reads lead, share, margin, use_accel, keep_retired and the switch-off numbers from here and nothing else.",
   "lead": 2,
   "split": 1,
   "share": 0.25,
@@ -45,6 +45,13 @@
   "window": 64,
   "min_outcomes": 8,
   "sleep_frames": 64,
+  "miss_ahead": true,
+  "wide_steps": 1,
+  "zone_max_deg": 4.0,
+  "chain": 2,
+  "chain_frames": 8,
+  "same_frame": true,
+  "retire_miss": true,
   "second_candidate": false
  },
  "pf158": {
@@ -111,12 +118,13 @@
     0.25,
     0.5
    ]
-  }
+  },
+  "variants_note": "rule_sim.py reports every switch of the improved rule on its own and together (see VARIANTS there)"
  },
  "tool": "build-variants/x180/bin/nosp_x180_two_layer_onion.exe",
- "tool_sha256": "4a06a7b6caa15d13d82fdd6248bc3391b112ce22f015ca5676f0764ecf53714b",
+ "tool_sha256": "2a33667277222370312c3178c98474de2af5f89c1ec149831a8623ee6ed8687d",
  "rule_check_tool": "build-variants/x180/bin/nosp_x180_rule_check.exe",
- "rule_check_tool_sha256": "1f86a0ac1da535168a7f3de696175f9a8b153a7f8d12af6af6d9fbbbdf3b6af0",
+ "rule_check_tool_sha256": "5a33d78899868b98d586891bdf052dcce925da6ba9a48301c59baacc7a0fc997",
  "reference_tool_160": "build-variants/x149/bin/nosp_x149_gpu_visibility.exe",
  "reference_tool_160_sha256": "97aff2287767b6e3cdeaeebb37418b5d21a40a45abb4bc8af21a62dae67c3c6c",
  "reference_tool_165": "build-variants/x165/bin/nosp_x165_configurable_onion.exe",
@@ -492,7 +500,8 @@
  "full_views": 108,
  "quick_paths": [
   "own",
-  "s0.5_nNone"
+  "s0.5_nNone",
+  "s2_nNone"
  ],
  "repeats": {
   "quick": 20,
@@ -517,10 +526,6 @@
     2,
     4
    ],
-   "split": [
-    1,
-    2
-   ],
    "share": [
     0.25,
     0.5
@@ -529,12 +534,10 @@
   "quick_grid": [
    {
     "lead": 2,
-    "split": 1,
     "share": 0.25
    },
    {
     "lead": 4,
-    "split": 2,
     "share": 0.25
    }
   ],
@@ -569,5 +572,29 @@
   "cut_min_pct": 10.0,
   "hit_rate_min_pct": 80.0,
   "quick_wasted_max_pct": 30.0
+ },
+ "lean_impl": "vertex",
+ "lean_impl_note": "the lean network run of the two-layer arms and v2_opt: the vertex-stage pass (measured by --mode cost 2026-11-25: one run 30 % cheaper than the compute pass at T100k, 26 % at T250k, 17 % at T500k)",
+ "breakdown": {
+  "views": 6,
+  "quick_views": 4,
+  "repeats": 7,
+  "warmup": 2,
+  "paths": [
+   "own",
+   "s0.5_nNone",
+   "s2_nNone"
+  ],
+  "cost_views": 6,
+  "cost_repeats": 20,
+  "cost_warmup": 5,
+  "note": "--mode stages (per-stage cost per frame) and --mode cost (one network run against the draw) on the first mesh of each tier; a separate pass, reported only, never the gated time"
+ },
+ "reported_views": 36,
+ "reported_views_note": "the reported paths (never a gate path) time this many held-out views of the first mesh of each tier, seed 1337: trimmed 2026-11-25 so the full run fits its limit; the two gate paths keep 9 meshes, 3 seeds and 108 views",
+ "estimate_probe": {
+  "views": 5,
+  "rounds": 3,
+  "note": "the estimate stage runs the gated arm set and three plain arms on the first mesh of each tier: a few views and one view, the same rounds. One round's cost comes from the tool's own timer queries; the per-view cost (the hole audit) and the process start-up from the two wall times. The full-run minutes are summed per tier"
  }
 }

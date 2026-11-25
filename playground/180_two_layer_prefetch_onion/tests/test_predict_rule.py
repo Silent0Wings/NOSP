@@ -159,3 +159,25 @@ def test_pred126_copy_matches_idea_126s_function():
 def test_pf158_point_matches_idea_158s_rule():
     prev, cur = (1.0, 2.0, 3.0), (1.5, 2.0, 2.0)
     assert P.prefetch_point_158(prev, cur, 3) == (3.0, 2.0, -1.0)
+
+
+# ---- the improved rule's anchor (2026-11-25) ----------------------------------------------------------------------
+
+def test_centred_anchor_puts_the_served_frames_in_the_middle_of_the_zone():
+    import math
+    rig = (0.0, 0.0, 0.0)
+    d0, l0 = (1.0, 0.0, 0.0), 2.0
+    for speed, steps in ((0.5, 3), (0.125, 14), (0.93, 1), (2.0, 0)):       # floor(0.9 x 2 / speed) whole steps fit
+        w = (0.0, math.radians(speed), 0.0)
+        a = P.anchor_centred(d0, l0, w, 0.0, rig, 2.0, 2.0, 0.1)
+        ad, al = P.dir_logdist(a, rig)
+        ahead = math.degrees(math.acos(min(1.0, P.dot(ad, d0))))
+        assert ahead == pytest.approx(0.5 * steps * speed, abs=1e-9) and al == pytest.approx(l0)
+        # every served frame is inside the zone, with the same room before the first and after the last
+        for k in range(steps + 1):
+            assert P.inside_zone(P.rotate(d0, P.scale(w, k)), l0, ad, al, 2.0, 2.0)
+        assert not P.inside_zone(P.rotate(d0, P.scale(w, steps + 1)), l0, ad, al, 2.0, 2.0) or speed < 0.2
+    assert P.anchor_centred(d0, l0, (0.0, 0.0, 0.0), 0.0, rig, 2.0, 2.0, 0.1) is None            # a still camera
+    # a camera that only moves in or out is centred on the distance shells
+    a = P.anchor_centred(d0, l0, (0.0, 0.0, 0.0), 0.05, rig, 2.0, 2.0, 0.1)
+    assert P.dir_logdist(a, rig)[1] == pytest.approx(l0 + 0.5 * 9 * 0.05)                        # floor(0.9 x 0.5 / 0.05) = 9 steps

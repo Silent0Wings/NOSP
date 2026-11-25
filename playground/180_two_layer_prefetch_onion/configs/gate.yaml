@@ -1,5 +1,8 @@
 # Idea 180 gate -- STATUS: CONFIRMED by the owner 2026-11-24 (option A of the plan: "faster on average than winner 160").
-# The flow is BUILT, NOT RUN: no quick run, no full run, no verdict.
+# The flow is BUILT; quick runs only (wiring, never a result); no full run, no verdict.
+# 2026-11-25: the idea was improved before its full run (better fast-turn rule, cheaper network run, cost breakdown).
+# The gate below did not change: the same six criteria, the same arms (two160 against V2 and the whole mesh), the
+# same paths, meshes, seeds and views. Everything added is in `reported_only`.
 # The values the flow enforces are GATE and GATE_SPEC at the top of scripts/run_flow.py and scripts/gate_math.py; this
 # file mirrors them for review. The gate is fixed before the first full run and does not move after a result is seen
 # (PLAYGROUND_RULES.md rule 4).
@@ -51,6 +54,9 @@ reported_only:
   - idea 163's 2 degrees per frame path and its jump settings; the momentum walk; the no-momentum walk
   - pf158 (idea 158's prefetch rule)
   - hit rate, network runs per frame, wasted prefetches
+  - two160_v1 (the first rule, kept), and two160 against it
+  - v2_opt (V2's decisions with the lean network run: the best single-layer version), and two160 against it
+  - the cost breakdown (per-stage time per frame; one network run against the draw), from a separate pass
 
 early_stops:   # kept from the plan
   step1_cut: stop when the rule simulation's cut of network runs is under 10 % on BOTH gate paths (measured 52 % and 26 %: no stop)
@@ -60,6 +66,6 @@ early_stops:   # kept from the plan
 
 tuning:
   views: 24 tuning views per tuning mesh, drawn at least 5 degrees from every held-out view (seed 165), never a held-out view
-  grid: lead (1, 2, 4) x split (1, 2; never above lead) x confidence share (0.25, 0.5)
+  grid: lead (1, 2, 4) x confidence share (0.25, 0.5); a prefetch runs in one frame (split 1) since 2026-11-25
   target: two160's mean whole frame time over both gate paths
   frozen: one setting, sha256 written before any held-out timing

@@ -4,7 +4,7 @@
 
 **Abstract:** The winners keep the list of visible parts computed for one camera position and reuse it while the camera stays inside a small zone; the frame that leaves the zone pays for a network run. Layer 2 watches the camera's motion: when the camera is about to leave its zone, it runs the network once, ahead of time, for a zone placed ahead of the edge, and keeps the result in one spare list. It predicts a zone, not an exact pose as idea 126 did. At most one prefetch runs per frame, none in a frame where layer 1 ran the network, and every prefetch is counted inside the frame that issues it, used or wasted. The networks and held-out views are idea 149's, the fast-turn paths are idea 163's, idea 158's prefetch rule is a reported arm, and idea 126's predictor is replayed for diagnosis only. The baseline is winner 160's setting timed in the same tool and the same run. No winner is changed.
 
-**Current status:** **Not run**: the flow exists, and it has no full or quick verdict.
+**Current status:** No full run. Quick smoke run only: INCOMPLETE (wiring check, never a verdict).
 
 **Integrity check (2026-11-09):** not checked
 
@@ -40,10 +40,112 @@ All ideas: [`doc/ideas/README.md`](../../doc/ideas/README.md)
 
 **Parents:** winners 160 (GPU visibility onion cache) and 165 (configurable onion cache). Both are untouched; this idea
 works on a copy of their logic.
-**Family:** culling. **Status:** BUILT, NOT RUN. Step 1 (rule simulation, CPU only) is done. No quick run, no full run,
-no verdict.
+**Family:** culling. **Status:** BUILT, improved 2026-11-25, quick runs only (wiring, never a result). No full run, no
+verdict.
 **Plan:** `.ignore/implementation/plan_180_two_layer_prefetch_onion.md`.
-**Gate:** `configs/gate.yaml`, option A, CONFIRMED by the owner 2026-11-24.
+**Gate:** `configs/gate.yaml`, option A, CONFIRMED by the owner 2026-11-24. Not changed by the improvement.
+
+## Improvement of 2026-11-25 (before the full run)
+
+The owner asked for three things: where the time goes, a better rule on fast turns, and a cheaper network run.
+Everything below is from short runs on a few views (wiring level). None of it is a result.
+
+### 1. Where the time goes
+
+Two new modes of the tool, both apart from the gated timing (the timed arms carry no measuring code: the marks are
+template types that compile to nothing):
+- `--mode stages`: per frame, the host decision in parts (zone tests, list promotion, prediction, the rest; read from
+  the time-stamp counter) and the submit with one GPU timer query per stage (layer-1 set-up, layer-1 pass, layer-1
+  barrier, layer-2 runs, the draw, the rest). Median, p95, p99, and the counts per frame. Output: `PREFIX_stages.csv`.
+- `--mode cost`: the draw alone, then 1, 2 and 4 network runs before it, in pooled passes with one query per pass.
+  Output: `PREFIX_cost.csv`.
+The flow's new `breakdown` stage runs both on the first mesh of each tier and writes the tables into
+`gate_summary.md` ("Where the time goes"), for every arm.
+
+What one network run costs against one frame's draw (GPU microseconds per frame, 6 views, clean GPU):
+
+| mesh | whole-mesh draw | list draw (a hit frame) | + 1 run, the winners' pass | + 1 run, vertex-stage pass | + 4 runs, one vertex-stage pass | + 4 runs, one compute pass |
+|---|---|---|---|---|---|---|
+| T100k_1 (1,464 parts) | 27.3 | 16.1 | 70.9 | 49.8 | 51.9 | 72.2 |
+| T250k_1 (3,315 parts) | 66.0 | 42.9 | 70.8 | 51.9 | 85.0 | 81.9 |
+| T500k_1 (6,318 parts) | 133.5 | 68.9 | 92.4 | 76.8 | 125.5 | 101.7 |
+
+- One network run costs about 4.4 times a hit frame's draw at T100k, 1.7 times at T250k and 1.3 times at T500k. The
+  plan's guess (27 microseconds) was 2.6 times too low.
+- Almost all of it is a fixed cost of the pass, not arithmetic: a second, third and fourth run in the same compute
+  pass add 0 to 4 microseconds each.
+- The host is small: V2's decision is about 0.17 microseconds per frame, the improved rule's 0.30, the first rule's
+  0.75 (the predictor's edge search). The submit is about 0.25 microseconds per frame for every arm.
+
+### 2. Fast turns
+
+The rule simulation (CPU only, 9 meshes, 108 views, record in `step1_rule_sim/rule_sim.md`) compares the first rule
+(`two160_v1`) with the improved rule (`two160`), switch by switch. Network runs per frame, prefetch runs counted; "passes"
+is frames that run the network at all (the runs of one frame share one pass):
+
+| path | V2 | first rule | improved rule | cut vs V2, before | cut vs V2, after | passes: cut vs V2, after |
+|---|---|---|---|---|---|---|
+| winner 160's own path | 0.0976 | 0.0469 | 0.0245 | 52 % | 75 % | 75 % |
+| constant turn, 0.125 degrees per frame | 0.1250 | 0.0781 | 0.0706 | 37.5 % | 43.5 % | 43.5 % |
+| constant turn, 0.5 degrees per frame | 0.3925 | 0.2892 | 0.2736 | 26 % | 30 % | 62 % |
+| constant turn, 2 degrees per frame | 1.0000 | 1.0000 | 0.5469 | 0 % | 45 % | 72 % |
+| 0.125 degrees per frame, jump every 16 frames | 0.1170 | 0.1182 | 0.1107 | 1 % more | 5 % | 5 % |
+| 0.5 degrees per frame, jump every 16 frames | 0.3520 | 0.2894 | 0.2972 | 18 % | 16 % | 47 % |
+| 0.125 degrees per frame, jump every 4 frames | 0.2500 | 0.2500 | 0.2422 | 0 % | 3 % | 3 % |
+| momentum walk, 0.125 degrees per frame | 0.1249 | 0.0810 | 0.0718 | 35 % | 43 % | 43 % |
+| momentum walk, 0.5 degrees per frame | 0.3438 | 0.2812 | 0.3009 | 18 % | 12.5 % | 54 % |
+| no-momentum walk (idea 126's kind) | 0.9999 | 0.9999 | 0.8679 | 0 % | 13 % | 15 % |
+
+What changed in the rule (mode `arc2` in `scripts/two_layer_rule.py`, mirrored by `TwoStep2` in the tool):
+- Centred anchors: a prefetch anchor is placed so the frames it will serve sit in the middle of its zone. No edge
+  search (the first rule's 24 halvings per prefetch are gone).
+- Ahead-centred miss: a miss with a confident motion computes that anchor instead of the camera's own, so the miss
+  already buys the next frames (0.5 degrees per frame: one run per 4 frames, not per 3 to 3.5).
+- A zone widened just enough at speed: when one step is wider than the zone holds, the NEW anchor's zone grows to
+  hold one step, never above 4 degrees (winner 165's zone). At 2 degrees per frame the zone is 2.22 degrees and each run
+  serves 2 frames; no frame is further than 1 degree from its anchor, which is the winners' own limit.
+- Two spare lists, and zones after the next one in a frame that already runs the network (at most `lead` + 8 frames
+  ahead): the extra run shares the pass, which is where the cost is.
+- Layer 2 may run in a frame where layer 1 ran. Cap, strict: at most 3 network runs per frame (1 + 2 spare lists).
+- A miss keeps the list it replaces when a spare list is free.
+- Kept: the confidence test, the self-switch-off, and the fallback (no confident motion, or layer 2 asleep: the miss
+  is the winners' miss, unchanged).
+Limits, said plainly:
+- On jumps almost nothing can be gained: a jump cannot be predicted, and the run after it is the winners' miss.
+- On the two paths at 0.5 degrees per frame with jumps or a walk, the improved rule runs the network a little MORE
+  often than the first rule (some zones prefetched ahead are never used: 11 to 13 % wasted); it wins there only because
+  those runs share a pass. With one spare list and no run ahead it runs less often than the first rule on every path
+  (the simulation's `wide1` column), at the price of more passes.
+- The widened zone's cost in wrongly hidden parts needs the GPU tool; the flow reports it per arm. Never a criterion.
+The tool's host decisions equal the Python rule frame by frame for both rules (`tests/test_tool_rule_check.py`: 21
+settings, up to 15 paths each, and the frames that sit on a zone edge).
+
+### 3. A cheaper network run
+
+Measured with `--mode cost` (T100k_1; the others agree):
+- Not sending what the network never reads (view matrix, frustum, pyramid texture, camera matrices on the host): no
+  measurable gain on the GPU. Leaving out the barrier or the counter reset: under 2 % each. These were not the waste.
+- Every run of a frame in ONE pass: the second to fourth run cost about 0 to 4 microseconds each in a compute pass,
+  against about 60 each in passes of their own. This is what makes layer 2 cheap; a single-layer cache has one run
+  per frame and gains nothing from it.
+- The network pass as a vertex stage (one point per part, rasterizer discard, same arithmetic, same lists): one run
+  costs 30 % less at T100k, 26 % less at T250k, 17 % less at T500k. This is the lean run the two-layer arms use.
+- The same vertex-stage pass applies to V2 just as well. So the flow now times `v2_opt` (V2's own decisions, the lean
+  run) beside V2 and reports two160 against it. The gate still reads two160 against V2, as confirmed.
+- V2 (the copied arm, the same-as-winner arm) is not changed: its decisions, its pass and its GL calls are the
+  winners' (`tests/test_gate_and_flow.py::test_copied_arms_still_run_the_copied_pass`).
+Would also speed up the winner's own arm (not applied to any winner): the vertex-stage pass (17 to 30 % per network
+run), and looking the network program up once instead of building its key string on every miss (about 0.6
+microseconds per miss on the host).
+
+### New arms and stages
+
+| arm | what it is | role |
+|---|---|---|
+| `two160` | the improved rule, lean run (vertex-stage pass) | gated, as before |
+| `two160_v1` | the first rule, same lean run | reported |
+| `v2_opt` | V2's decisions with the lean run | reported: the best single-layer version |
+| `V2` | winner 160's setting, the winners' pass | the gate's baseline, unchanged |
 
 ## The idea in plain words
 
@@ -61,10 +163,13 @@ Two gains are possible, and both are measured:
 - fewer network runs: a zone placed ahead serves almost its whole width (1.9 degrees of travel instead of 1);
 - no miss spike: the run moves to an earlier frame.
 
-## Step 1: rule simulation (done, CPU only, about 3 minutes, no GPU, no timing)
+## Step 1: rule simulation (done, CPU only, about 12 minutes, no GPU, no timing)
 
-Record: `playground/_output/180_two_layer_prefetch_onion/step1_rule_sim/rule_sim.md` (and `.json`).
+Record: `playground/_output/180_two_layer_prefetch_onion/step1_rule_sim/rule_sim.md` (and `.json`), re-run 2026-11-25
+with both rules and every switch of the improved rule on its own.
 9 meshes, 108 held-out views each, cold pass then warm pass, 64 frames per pass. Counts only.
+The table and the notes below are the FIRST rule's (the arm now called `two160_v1`), as recorded on 2026-11-24; the
+improved rule's numbers are in the section "Improvement of 2026-11-25" above.
 
 | path | network runs per frame, V2 (winner 160) | two160 | cut |
 |---|---|---|---|
@@ -99,18 +204,18 @@ Why idea 126's predictor missed, confirmed by replaying its recorded paths (16,8
 | Part | State |
 |---|---|
 | `scripts/predict_rule.py` | The zone predictor (pure Python floats). Idea 126's predictor and idea 158's rule are copied in for the diagnosis and the `pf158` arm. |
-| `scripts/two_layer_rule.py` | The two-layer cache rule. Layer 1 is copied from idea 165's `onion_rule.py`. |
-| `scripts/rule_sim.py` | Step 1. Run: `tools\training\.venv\Scripts\python.exe playground\180_two_layer_prefetch_onion\scripts\rule_sim.py` (CPU only, about 3 minutes). |
+| `scripts/two_layer_rule.py` | The two-layer cache rule: mode `arc` (the first rule) and mode `arc2` (the improved rule). Layer 1 is copied from idea 165's `onion_rule.py`. |
+| `scripts/rule_sim.py` | Step 1. Run: `tools\training\.venv\Scripts\python.exe playground\180_two_layer_prefetch_onion\scripts\rule_sim.py` (CPU only, about 12 minutes). |
 | `scripts/paths.py` | Camera paths: winner 160's own path, idea 163's settings (its `jumpy_core.py`, loaded by path), a momentum walk, idea 126's kind of walk. |
-| `cpp/` | The tool, built into `build-variants/x180` (`cpp\build_tool.bat`, 0 warnings). A copy of winner 165's tool source with the arms `two`, `pf158`, `two_off`, idea 163's `--path-file` reader, `--mode frames` and `--mode shots`. New files: `x180_predict.hpp`, `x180_two_layer.hpp`, `x180_shots.*`, `x180_rule_check.cpp`. |
+| `cpp/` | The tool, built into `build-variants/x180` (`cpp\build_tool.bat`, 0 warnings). A copy of winner 165's tool source with the arms `two` (improved rule), `two_v1` (first rule), `pf158`, `two_off`, `v2_opt`, idea 163's `--path-file` reader, and the modes `frames`, `shots`, `stages` and `cost`. New files: `x180_predict.hpp`, `x180_two_layer.hpp`, `x180_gl.hpp` (three more GL entry points; the copied GL layer is unchanged), `x180_shots.*`, `x180_rule_check.cpp`. |
 | `nosp_x180_rule_check.exe` | The tool's host decisions without a GPU. The tests compare it with the Python rule frame by frame. |
 | `scripts/tool_replay.py` | Replays the tool's recorded eyes through the rule and compares the counts. |
 | `scripts/gate_math.py` | Gate A's arithmetic (base: idea 165's). |
 | `scripts/tuning.py` | Tuning views and frozen settings (copied from idea 165). |
-| `scripts/run_flow.py`, `run_all.bat` | The flow: source, rule, tool, split, paths, tune, estimate, timing, profile, shots, score, summary. `--list` and `--describe-gate` work. NOT RUN. |
+| `scripts/run_flow.py`, `run_all.bat` | The flow: source, rule, tool, split, paths, tune, estimate, timing, profile, breakdown, shots, score, summary. `--list` and `--describe-gate` work. Quick runs only. |
 | `configs/two_layer.json` | Settings and pins (`pin_config.py --check`: 135 pins, 0 problems). |
 | `configs/gate.yaml` | The gate, CONFIRMED by the owner 2026-11-24. |
-| `tests/` | 89 tests pass (about 30 s). |
+| `tests/` | 116 tests pass (about 1 minute). |
 
 Checks done at build time (small, no timing):
 - The tool's self-check passes on the RTX 3080: every copied check, plus: layer 2 off gives the onion arm's counts; every
@@ -121,7 +226,10 @@ Checks done at build time (small, no timing):
 - The same-as-winner check and the rule-against-tool check on 3 held views are PREPARED in the flow's `tool` stage; they
   have not been run (they need the GPU tool on real meshes).
 
-## Layer 2's rules
+## Layer 2's rules (the first rule, the arm `two160_v1`)
+
+The improved rule (the arm `two160`) keeps the predictor's motion, the confidence test, the cover test, the promotion,
+the switch-off and the fallback, and changes the rest as listed in "Improvement of 2026-11-25".
 
 - Predictor: from the last 3 eyes, the direction on the sphere, the angular velocity, its change, and the log-distance
   velocity. It marches the arc ahead until it leaves the current zone.
@@ -144,8 +252,8 @@ Only idea 149's networks, read as pinned files; nothing is trained here.
 | piece | device | cost |
 |---|---|---|
 | predictor, zone tests, cover test | CPU (host); the host uses the answer | a few dozen operations per frame; inside the timed host decision |
-| layer 1 network (miss) | GPU compute shader, as the winners | about 27 microseconds per run (estimate from idea 126) |
-| layer 2 network (prefetch) | GPU compute shader, the same program | the same; submitted inside the timed frame that issues it |
+| layer 1 network (miss) | GPU: V2 and the onion arm run the winners' compute pass; the two-layer arms and `v2_opt` run the vertex-stage pass | measured 2026-11-25 on a few views: 71 to 92 microseconds per run in the winners' pass, 50 to 77 in the vertex-stage pass (the plan's 27 was a guess) |
+| layer 2 network (prefetch) | GPU, in the same pass as the frame's layer-1 run when there is one | 0 to 16 microseconds more in a pass that already runs; a pass of its own costs as a miss; submitted inside the timed frame that issues it |
 | read-back | none in a timed path | checks and screenshots only |
 
 A wasted prefetch is paid in full.
@@ -166,34 +274,72 @@ per frame path, the jump settings, the walks, pf158.
 Early stops kept from the plan: step 1 (done, no stop); the tool's counts against the rule (flow, `tool` stage); the
 quick run (two160 slower than V2 on both gate paths with wasted prefetches above 30 %).
 
-## Commands (owner-run; nothing below has been run)
+## Commands (owner-run)
 
-Both runs need a quiet machine on mains power and the RTX 3080. They wait for the owner's OK.
+Both runs need a quiet machine on mains power and the RTX 3080. The full run waits for the owner's OK.
 
 - Quick: `playground\180_two_layer_prefetch_onion\run_all.bat --quick`
-  T100k_1, 12 views, seed 1337, the two gate paths, all arms, screenshots. About 10 to 15 minutes; timeout 30 minutes;
+  T100k_1, 12 views, seed 1337, the two gate paths and the 2 degrees per frame path, all arms, the breakdown,
+  screenshots; the estimate stage also probes T250k_1 and T500k_1 for a minute. About 6 minutes; timeout 30 minutes;
   stall watch 5 minutes. Wiring and the full-run estimate. Never a verdict (ends INCOMPLETE by design).
+  Last run 2026-11-25: INCOMPLETE by design, no ERROR, every count equal to the rule, 120 screenshots.
 - Full: `playground\180_two_layer_prefetch_onion\run_all.bat`
-  Needs a completed quick run. About 3 to 3.5 hours (timing stage about 3 hours at the rate idea 165 measured; the
-  estimate stage prints the real number from the tuning rounds and stops above 4.5 hours). Timeout 2 x the estimate;
-  stall watch 10 minutes; one 50-minute cooldown after about 2 hours unless the GPU is below 47 C.
-- Screenshots: `playground\_output\180_two_layer_prefetch_onion\<mode>\10_shots\`, listed in `screenshots.json`.
+  Needs a completed quick run. ESTIMATE (quick run of 2026-11-25): about 529 minutes (8.8 hours): timing
+  520, tuning 9. The estimate stage stops the run above 270 minutes, so as it stands
+  the full run stops there and waits for the owner (see "The full-run estimate" below). Timeout 2 x the estimate;
+  stall watch 10 minutes; a 50-minute cooldown after each 2 hours unless the GPU is below 47 C.
+- Screenshots: `playground\_output\180_two_layer_prefetch_onion\<mode>\11_shots\`, listed in `screenshots.json`.
   Read them before accepting a run.
 
 Other commands:
 - Build: `playground\180_two_layer_prefetch_onion\cpp\build_tool.bat` (then re-pin: `python .ignore/context/tools/pin_config.py playground/180_two_layer_prefetch_onion/configs/two_layer.json`)
 - Tests: `tools/training/.venv/Scripts/python.exe -m pytest playground/180_two_layer_prefetch_onion/tests -q`
 - Static integrity: `tools/training/.venv/Scripts/python.exe playground/_shared/integrity.py --static 180_two_layer_prefetch_onion`
+- The breakdown alone (after a run): `run_all.bat --quick --from breakdown`
 
 ## What the full run times
 
 - Gate paths (winner 160's own path, 0.5 degrees per frame): 9 meshes, 108 views, seeds 1337, 2024, 7. Arms: whole,
-  live, live_b (A/A), V2, two160; pf158 with seed 1337; the onion (winner 165's setting) and two165 with seed 1337.
+  live, live_b (A/A), V2, two160. Never trimmed.
+- Beside them, with seed 1337 only (reported): v2_opt on every mesh; pf158, two160_v1, and the onion (winner 165's
+  setting) with two165, on the first mesh of each tier.
 - Reported paths (0.125 and 2 degrees per frame, the three jump settings, the momentum walk, the no-momentum walk): the
-  first mesh of each tier, 108 views, seed 1337. Arms: whole, V2, two160, pf158, onion, two165.
-- Tuning: 24 tuning views per tuning mesh (never a held-out view); lead (1, 2, 4) x split (1, 2) x share (0.25, 0.5);
-  frozen before any held-out timing.
+  first mesh of each tier, 36 views, seed 1337. Arms: whole, V2, v2_opt, two160, two160_v1, onion, two165.
+- Tuning: 24 tuning views per tuning mesh (never a held-out view); lead (1, 2, 4) x share (0.25, 0.5); frozen before
+  any held-out timing.
 - Profile: one GPU timer query per frame on the gate paths, 24 views per mesh (spikes; reported only).
+- Breakdown: the per-stage table of every arm and the cost of one network run, 6 views of the first mesh of each
+  tier, on the two gate paths and the 2 degrees per frame path (reported only).
+
+## The full-run estimate (re-checked 2026-11-25)
+
+The earlier figure, 352 minutes, was the time of one arm on T100k_1 multiplied by every arm of every mesh. It was not
+inflated by the other idea using the GPU; it was too LOW: the A/A pair costs about four times a cache arm, and the
+T250k and T500k meshes draw two to five times slower than T100k.
+The estimate stage now probes the first mesh of each tier (the gated arm set, and three plain arms) and takes one
+round's cost from the tool's own timer queries.
+
+| | minutes |
+|---|---|
+| timing, before the trim of reported work | 660 |
+| timing, after the trim | 520 (T100k 101, T250k 162, T500k 257) |
+| of which the two gate paths | 472 |
+| of which the gated arms alone (whole, the A/A pair, V2, two160; 9 meshes, 3 seeds, 108 views) | 431 |
+| tuning | 9 |
+| full run | 529 (8.8 hours); stop line 270 |
+
+Trimmed (reported work only; the gate paths keep 9 meshes, 3 seeds, 108 views and every gated arm):
+- reported paths time 36 views, not 108, and no longer time pf158;
+- on the gate paths, pf158, two160_v1 and run B (the onion, two165) run on the first mesh of each tier, not on all 9;
+- the hole audit (reported only, already read from the first seed alone) is not repeated for seeds 2024 and 7.
+It is still over the stop line, and no trim of reported work can change that: the gated arms alone need 431
+minutes. What would bring it down touches how the gate is measured, so it is the owner's choice, not applied here:
+- (a) time the A/A pair with the first seed only (it uses no network, so the three seeds repeat the same two arms):
+  about 43 % less of the gated arms' time;
+- (b) one warm cycle instead of four (a view-round is 128 frames, not 320): about 60 % less of the timed rounds,
+  noisier per view;
+- (c) 10 timed rounds and 3 warm-up rounds instead of 20 and 5: about 48 % less, wider ranges;
+- (d) keep everything and raise the limit: about 8.8 hours plus cooldowns, an overnight run.
 
 ## Differences from the plan
 
@@ -212,6 +358,12 @@ Other commands:
 - The second candidate (a side anchor) is not built; the plan has it off by default.
 - The tool is a standalone project built into `build-variants/x180`, as ideas 149, 163, 165 and 176 do. Nothing was
   added to the root `CMakeLists.txt`.
+- 2026-11-25, the improvement: the rule the full run gates (`two160`) is the improved rule, not the plan's; the plan's
+  rule is the reported arm `two160_v1`. The cap is "at most 1 + 2 network runs per frame" (the plan: one prefetch,
+  none in a layer-1 frame); the first rule keeps the plan's cap. A prefetch is no longer split over frames (`split`
+  is 1; a second run in a pass costs almost nothing, so there is nothing to spread).
+- 2026-11-25: the two-layer arms run the network through a lean pass (vertex stage, every run of a frame in one
+  pass). The copied arms (whole, live, V2, the onion) still run the winners' pass, unchanged.
 - Two-layer arms use linear search, one layer and the per-view reset only (winner 165's tuned setting is linear).
 - 2026-11-25: the first quick run stopped in the rule-against-tool check (pf158, views 924 and 926). Cause: the Python
   rule's float32 zone test summed its dot products with `np.dot`, not in the tool's order; on a frame that sits on a
@@ -224,6 +376,10 @@ Other commands:
 
 ## Not done
 
-- No quick run, no full run, no timing of any kind. Every time in this file is an estimate.
-- The same-as-winner counts and the rule-against-tool counts on real meshes (prepared in the flow, not run).
-- No entry in `doc/ideas/catalog.json` (shared file; left to the main session).
+- No full run. Every number in this file comes from the rule simulation (counts) or from short runs on a few views
+  (wiring level): none is a result.
+- The tuning (lead, share) has only run on its 2-point quick grid.
+- The number of spare lists (2) and the look-ahead (8 frames) are set from the rule simulation and the measured cost
+  of a pass, not tuned on timed frames.
+- Wrongly hidden parts of the widened zone: only the quick run's 12 views so far (reported only, never a criterion).
+- `doc/ideas/catalog.json` is a shared file; its entry is left to the main session.

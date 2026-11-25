@@ -7,7 +7,7 @@ settings: the cache reset per view, the cold pass, then the warm pass (the path 
 the warm counts per cycle). The counts must match; a difference at a zone edge is float32 rounding (numpy's arccos
 against the C runtime's), which idea 165 saw as well, and is reported, not hidden.
 
-usage: python tool_replay.py --eyes OUT_eyes.csv --two OUT_two.csv --arm NAME --mode arc|pf158|off [--anchors K]
+usage: python tool_replay.py --eyes OUT_eyes.csv --two OUT_two.csv --arm NAME --mode arc2|arc|pf158|off [--anchors K]
        [--zone-deg 2] [--shells-per-octave 2] [--store ring|lru] [--lead 2] [--split 1] [--share 0.25] [--margin 0.1]
        [--accel 1] [--keep-retired 1] [--pf-ahead 3] [--sleep-window 64] [--sleep-min 8] [--sleep-frames 64]
        [--warm-cycles 1]
@@ -73,7 +73,7 @@ def replay(rig, unit: float, views: List[Tuple[int, np.ndarray]], cfg: R.TwoLaye
                     counter += 1
                     tot["runs"] += r["runs"]
                     tot["prefetch"] += r["prefetch_started"]
-                    tot["prefetch_chunks"] += int(r["prefetch_work"] > 0)
+                    tot["prefetch_chunks"] += r["prefetch_started"] if cfg.mode == "arc2" else int(r["prefetch_work"] > 0)
                     tot["spare_hits"] += int(r["spare_hit"])
                     tot["retired_hits"] += int(r["retired_hit"])
                     tot["comparisons"] += r["comparisons"]
@@ -106,7 +106,10 @@ def config_from_args(a) -> R.TwoLayerConfig:
     return R.TwoLayerConfig(K=a.anchors, zone_deg=a.zone_deg, shells_per_octave=a.shells_per_octave, store=a.store,
                             mode=a.mode, lead=a.lead, split=a.split, share=a.share, margin=a.margin,
                             use_accel=bool(a.accel), keep_retired=bool(a.keep_retired), ahead_158=a.pf_ahead,
-                            window=a.sleep_window, min_outcomes=a.sleep_min, sleep_frames=a.sleep_frames)
+                            window=a.sleep_window, min_outcomes=a.sleep_min, sleep_frames=a.sleep_frames,
+                            **(dict(miss_ahead=bool(a.miss_ahead), wide_steps=a.wide_steps, zone_max_deg=a.zone_max_deg, chain=a.chain,
+                                    chain_frames=a.chain_frames, same_frame=bool(a.same_frame), retire_miss=bool(a.retire_miss))
+                               if a.mode == "arc2" else {}))
 
 
 def add_setting_args(ap: argparse.ArgumentParser) -> None:
@@ -125,6 +128,13 @@ def add_setting_args(ap: argparse.ArgumentParser) -> None:
     ap.add_argument("--sleep-window", type=int, default=64)
     ap.add_argument("--sleep-min", type=int, default=8)
     ap.add_argument("--sleep-frames", type=int, default=64)
+    ap.add_argument("--miss-ahead", type=int, default=0)       # mode arc2 only, as the tool's arguments
+    ap.add_argument("--wide-steps", type=int, default=0)
+    ap.add_argument("--zone-max-deg", type=float, default=4.0)
+    ap.add_argument("--chain", type=int, default=1)
+    ap.add_argument("--chain-frames", type=int, default=8)
+    ap.add_argument("--same-frame", type=int, default=0)
+    ap.add_argument("--retire-miss", type=int, default=0)
 
 
 def main(argv=None) -> int:

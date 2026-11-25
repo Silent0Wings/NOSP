@@ -173,6 +173,29 @@ def anchor_ahead(ex: ExitState, m: Motion, rig: Sequence[float], zone_deg: float
     return (rig[0] + d_c[0] * r, rig[1] + d_c[1] * r, rig[2] + d_c[2] * r)
 
 
+def anchor_centred(d0: Sequence[float], l0: float, w: Sequence[float], vl: float, rig: Sequence[float], zone_deg: float,
+                   shells_per_octave: float, margin: float) -> Optional[Vec]:
+    """Mode arc2's anchor (an eye position). (d0, l0) is the first frame the new zone must serve; the camera then moves
+    by w (rotation vector) and vl (log2 distance) per frame. The zone, less its margin, holds floor(T) whole steps;
+    the anchor sits half of them ahead, so the served frames are centred in the zone, with room on both sides. When a
+    step is wider than the zone the anchor is that first frame itself. None when the camera does not move."""
+    theta2 = (1.0 - margin) * math.radians(zone_deg)
+    lim2 = (1.0 - margin) / shells_per_octave
+    wn = norm(w)
+    avl = abs(vl)
+    T = math.inf
+    if wn >= MIN_SPEED_RAD:
+        T = theta2 / wn
+    if avl >= MIN_SPEED_LOG:
+        T = min(T, lim2 / avl)
+    if T == math.inf:
+        return None
+    t = 0.5 * math.floor(T)
+    d_c = rotate(d0, scale(w, t))
+    r = 2.0 ** (l0 + vl * t)
+    return (rig[0] + d_c[0] * r, rig[1] + d_c[1] * r, rig[2] + d_c[2] * r)
+
+
 # ---- idea 158's rule, copied (onion_lowlat_core.prefetch_point) -------------------------------------------------
 
 def prefetch_point_158(previous: Sequence[float], current: Sequence[float], ahead: int) -> Vec:
