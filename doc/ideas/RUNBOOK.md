@@ -118,6 +118,7 @@ Read each section's "Commands" as the exact sequence for that idea. The `--list`
 - [144_structure_kmeans_density](#144_structure_kmeans_density): Idea 71's k-means structure table with clusters sized by density and an abstain rule.
 - [181_orientation_trees](#181_orientation_trees): One tree per camera-facing region of the same mesh: n regions of view directions, each tree holding only the triangles seen from its region, with direction-aware splits and real triangle cutting, picked by the nearest region.
 - [182_gpu_tracer_remeasure](#182_gpu_tracer_remeasure): Idea 81's timing of the root-split trees moved to the GPU: a compute-shader tracer for our own trees, checked against the CPU tracer, on which each ray-tracing tree winner's trees are timed again.
+- [191_root_bvh_time_wider_turbo_confirm](#191_root_bvh_time_wider_turbo_confirm): Idea 81 re-timed with the laptop in Turbo: the same tool, 26 meshes, picks and commands; only the power mode changes.
 
 **kNN and the early CPU onion**
 
@@ -217,6 +218,8 @@ Read each section's "Commands" as the exact sequence for that idea. The `--list`
 - [179_curved_occlusion_large_meshes](#179_curved_occlusion_large_meshes): Idea 27's curved occlusion field on large meshes: one weight set per anchor view fitted on the GPU, blended for the camera and scored in one GPU pass, timed as a whole frame against the whole-mesh draw.
 - [180_two_layer_prefetch_onion](#180_two_layer_prefetch_onion): Two-layer inference on a copy of the onion cache of winners 160 and 165: layer 1 answers now as the winners do, layer 2 runs the network ahead of time for the zone the camera is about to enter.
 - [183_curved_occlusion_statues](#183_curved_occlusion_statues): Idea 179's curved occlusion field tried on four large statues with complex, self-hiding features (Lucy, Happy Buddha, Armadillo, Thai Statue): does the dragon pattern hold?
+- [185_splat_cutoff_matched_quality](#185_splat_cutoff_matched_quality): Idea 33 rebuilt so the depth cutoff is learned with twin-safe splits and compared with a pose table, a constant and a teleport at the same quality.
+- [187_mip_residency_headroom](#187_mip_residency_headroom): Idea 113 measured for room before any retry: an untimed count of the mip bytes a previous-frame plan misses against a plan that knows the view.
 - [190_curved_statues_turbo_confirm](#190_curved_statues_turbo_confirm): Winner 183 timed again with the laptop in Turbo: the same tool, meshes, views, trained fields and commands; only the power mode changes.
 
 ## Ideas
@@ -9885,6 +9888,108 @@ tools\training\.venv\Scripts\python.exe -m pytest playground\183_curved_occlusio
 
 **Outputs:** `playground\_output\183_curved_occlusion_statues\quick\` (smoke run) and `playground\_output\183_curved_occlusion_statues\full\` (the verdict); numbered stage folders: `01_prepare`, `02_source`, `03_tool`, `04_labels`, `05_headroom`, `06_train`, `07_check`, `08_share`, `09_equal`, `10_widen`, `11_timing`, `12_profile`, `13_screenshots`, `14_holes`, `15_gate`; each mode also has `verdict.json` and `state.json`
 
+## 185_splat_cutoff_matched_quality
+
+**Idea 33 rebuilt so the depth cutoff is learned with twin-safe splits and compared with a pose table, a constant and a teleport at the same quality.**
+
+- **Verdict:** not run (lineage.json, from the full run). Family: Occlusion and culling.
+- **Graduated:** no (not graduated)
+- **Folder:** `playground\185_splat_cutoff_matched_quality\`
+- **Last quick run:** not recorded
+- **Last full run:** not recorded
+- **Time (from run_all.bat's header):** not recorded
+
+**Commands, in order** (Windows, from the repo root):
+
+```bat
+rem setup, once per machine (from the repo root)
+rem the Python environment: tools\training\.venv (Python 3.9.13), pinned in tools\training\requirements.lock
+rem   py -3.9 -m venv tools\training\.venv
+rem   tools\training\.venv\Scripts\python.exe -m pip install -r tools\training\requirements.lock
+rem the Release build of the shared engine (build\bin, checked by playground\_shared\env.bat)
+cmake -B build -S . -DCMAKE_BUILD_TYPE=Release
+cmake --build build --config Release
+rem 1. the stages and their resume status (first runs the static integrity check)
+playground\185_splat_cutoff_matched_quality\run_all.bat --list
+rem 2. quick smoke run: wiring only, never a verdict
+playground\185_splat_cutoff_matched_quality\run_all.bat --quick
+rem 3. full run: the verdict (exit 0 PASS, 4 FAIL, 3 INCOMPLETE, 1 ERROR, 2 env missing)
+playground\185_splat_cutoff_matched_quality\run_all.bat
+rem the gate as the flow declares it (JSON; no stage runs)
+tools\training\.venv\Scripts\python.exe playground\185_splat_cutoff_matched_quality\scripts\run_flow.py --describe-gate
+rem the tests of this idea
+tools\training\.venv\Scripts\python.exe -m pytest playground\185_splat_cutoff_matched_quality -q
+```
+
+**Stages, in flow order** (read from `scripts/run_flow.py`):
+
+1. `dataset_check`: 33 splat dataset: sha256 against its sidecar and the pin; read only
+2. `features_split`: pole-safe features; direction-grouped train / selection / calibration / test
+3. `baselines`: base_const, base_teleport, base_table; margins on calibration; CSVs
+4. `train`: pinball fits on the GPU (CUDA only); selection on the CPU
+5. `calibrate_export`: margins, deployed ONNX, parity, test predictions (CPU, batch 1)
+6. `infer_cost`: single-pose CPU latency of the ONNX and the pose table; reported only
+7. `eval`: 4 evaluator runs (--eval) on the test views
+8. `summary`: gate A decision and reports/summary.md
+
+**Gate, as declared:** Gate A (owner's choice 2026-11-25). Quality: at least one network arm (pred_scalar or pred_grid) keeps at least 99% of the test views at 40 dB or more, with none below 35 dB, on rendered PSNR. It removes at least 15% of tile keys against no cutoff (b0_frustum). It uses at least 5% fewer tile keys than each of base_const, base_teleport and base_table, which get the same margin procedure. Eta is reported, not gated. The test set is the direction-grouped split. PASS when at least one network arm meets all of this.
+
+**Inputs:**
+- configs: `playground\185_splat_cutoff_matched_quality\configs\flow.json`, `playground\185_splat_cutoff_matched_quality\configs\gate.json`
+- other ideas named in its code (may be a comment): `33_gaussian_splat_view_culling`
+
+**Outputs:** `playground\_output\185_splat_cutoff_matched_quality\quick\` (smoke run) and `playground\_output\185_splat_cutoff_matched_quality\full\` (the verdict); numbered stage folders: `01_dataset_check`, `02_features_split`, `03_baselines`, `04_train`, `05_calibrate_export`, `06_infer_cost`, `07_eval`, `08_summary`; each mode also has `verdict.json` and `state.json`
+
+## 187_mip_residency_headroom
+
+**Idea 113 measured for room before any retry: an untimed count of the mip bytes a previous-frame plan misses against a plan that knows the view.**
+
+- **Verdict:** PASS (lineage.json, from the full run). Family: Occlusion and culling.
+- **Graduated:** no (not graduated)
+- **Folder:** `playground\187_mip_residency_headroom\`
+- **Last quick run:** INCOMPLETE (exit 3), finished 2026-11-25T21:13:25+00:00
+- **Last full run:** PASS (exit 0), finished 2026-11-25T21:13:55+00:00
+- **Time (from run_all.bat's header):** not recorded
+
+**Commands, in order** (Windows, from the repo root):
+
+```bat
+rem setup, once per machine (from the repo root)
+rem the Python environment: tools\training\.venv (Python 3.9.13), pinned in tools\training\requirements.lock
+rem   py -3.9 -m venv tools\training\.venv
+rem   tools\training\.venv\Scripts\python.exe -m pip install -r tools\training\requirements.lock
+rem the Release build of the shared engine (build\bin, checked by playground\_shared\env.bat)
+cmake -B build -S . -DCMAKE_BUILD_TYPE=Release
+cmake --build build --config Release
+rem 1. the stages and their resume status (first runs the static integrity check)
+playground\187_mip_residency_headroom\run_all.bat --list
+rem 2. quick smoke run: wiring only, never a verdict
+playground\187_mip_residency_headroom\run_all.bat --quick
+rem 3. full run: the verdict (exit 0 PASS, 4 FAIL, 3 INCOMPLETE, 1 ERROR, 2 env missing)
+playground\187_mip_residency_headroom\run_all.bat
+rem the gate as the flow declares it (JSON; no stage runs)
+tools\training\.venv\Scripts\python.exe playground\187_mip_residency_headroom\scripts\run_flow.py --describe-gate
+rem the tests of this idea
+tools\training\.venv\Scripts\python.exe -m pytest playground\187_mip_residency_headroom -q
+```
+
+**Stages, in flow order** (read from `scripts/run_flow.py`):
+
+1. `source` [_stage]: pins, idea 113's setup values, data shapes and direction ids
+2. `recheck` [_stage]: need masks recomputed from the stored poses and patches, compared exactly
+3. `count` [_stage]: feedback, oracle and reported arms per mesh; the budget binding flag
+4. `fresh` [_stage]: 5 fresh texture seeds on the stored poses; reported
+5. `score` [_stage]: tier medians with joint bootstrap intervals; the every-tier rule
+6. `summary` [_stage]: gate_summary.md and the validity decision (GateSpec, one row per mesh)
+
+**Gate, as declared:** idea 187: untimed headroom count for loser 113 (plan sections 4 and 5). Validity: for every mesh of idea 113's stored output (9 meshes), the need masks recomputed from the stored poses and patches equal the stored ones, and the 1 % byte budget binds on the scored views; the count is valid only then. The room (missed bytes of 113's feedback plan minus those of the oracle, in percent of the needed bytes; median over each tier's 3 meshes, with a 95 % bootstrap interval) is reported in the detail and the key metrics and never decides the verdict.
+
+**Inputs:**
+- configs: `playground\187_mip_residency_headroom\configs\mip_residency_headroom.json`
+- other ideas named in its code (may be a comment): `113_mip_residency_prefetch`
+
+**Outputs:** `playground\_output\187_mip_residency_headroom\quick\` (smoke run) and `playground\_output\187_mip_residency_headroom\full\` (the verdict); numbered stage folders: `01_source`, `02_recheck`, `03_count`, `04_fresh`, `05_score`, `06_summary`; each mode also has `verdict.json` and `state.json`
+
 ## 190_curved_statues_turbo_confirm
 
 **Winner 183 timed again with the laptop in Turbo: the same tool, meshes, views, trained fields and commands; only the power mode changes.**
@@ -9937,3 +10042,55 @@ tools\training\.venv\Scripts\python.exe -m pytest playground\190_curved_statues_
 - other ideas named in its code (may be a comment): `179_curved_occlusion_large_meshes`, `183_curved_occlusion_statues`
 
 **Outputs:** `playground\_output\190_curved_statues_turbo_confirm\quick\` (smoke run) and `playground\_output\190_curved_statues_turbo_confirm\full\` (the verdict); numbered stage folders: `01_guard`, `02_inputs`, `03_timing`, `04_profile`, `05_screenshots`, `06_gate`; each mode also has `verdict.json` and `state.json`
+
+## 191_root_bvh_time_wider_turbo_confirm
+
+**Idea 81 re-timed with the laptop in Turbo: the same tool, 26 meshes, picks and commands; only the power mode changes.**
+
+- **Verdict:** PASS (lineage.json, from the full run). Family: Partitioner gradient and structure selection.
+- **Graduated:** `winning_ideas\191_root_bvh_time_wider_turbo_confirm\` (frozen copy)
+- **Folder:** `playground\191_root_bvh_time_wider_turbo_confirm\`; frozen copy `winning_ideas\191_root_bvh_time_wider_turbo_confirm\` (never run or built there)
+- **Last quick run:** INCOMPLETE (exit 3), finished 2026-11-25T21:19:17+00:00
+- **Last full run:** PASS (exit 0), finished 2026-11-25T21:39:28+00:00
+- **Time (from run_all.bat's header):** not recorded
+
+**Commands, in order** (Windows, from the repo root):
+
+```bat
+rem setup, once per machine (from the repo root)
+rem the Python environment: tools\training\.venv (Python 3.9.13), pinned in tools\training\requirements.lock
+rem   py -3.9 -m venv tools\training\.venv
+rem   tools\training\.venv\Scripts\python.exe -m pip install -r tools\training\requirements.lock
+rem the Release build of the shared engine (build\bin, checked by playground\_shared\env.bat)
+cmake -B build -S . -DCMAKE_BUILD_TYPE=Release
+cmake --build build --config Release
+rem 1. the stages and their resume status (first runs the static integrity check)
+playground\191_root_bvh_time_wider_turbo_confirm\run_all.bat --list
+rem 2. quick smoke run: wiring only, never a verdict
+playground\191_root_bvh_time_wider_turbo_confirm\run_all.bat --quick
+rem 3. full run: the verdict (exit 0 PASS, 4 FAIL, 3 INCOMPLETE, 1 ERROR, 2 env missing)
+playground\191_root_bvh_time_wider_turbo_confirm\run_all.bat
+rem timed idea: the measured wrapper (hardware preflight, CPU load record)
+playground\run_measured.bat playground\191_root_bvh_time_wider_turbo_confirm --quick
+playground\run_measured.bat playground\191_root_bvh_time_wider_turbo_confirm
+rem the gate as the flow declares it (JSON; no stage runs)
+tools\training\.venv\Scripts\python.exe playground\191_root_bvh_time_wider_turbo_confirm\scripts\run_flow.py --describe-gate
+rem the tests of this idea
+tools\training\.venv\Scripts\python.exe -m pytest playground\191_root_bvh_time_wider_turbo_confirm -q
+```
+
+**Stages, in flow order** (read from `scripts/run_flow.py`):
+
+1. `guard`: power plan reads Turbo (seconds)
+2. `inputs`: frozen inputs hashed against the manifest; pins; the tool's self-check
+3. `timing`: the 26 timing commands of 81's full run, one at a time, in Turbo (timed: use run_measured)
+4. `parity`: counted parity against the record; composite and rejected exact
+5. `gate`: scores, the A/A control, 81's gate declared here, the verdict
+
+**Gate, as declared:** ({?} = a value set in the code: `--describe-gate` prints it) {?}
+
+**Inputs:**
+- configs: `playground\191_root_bvh_time_wider_turbo_confirm\configs\commands_from_81.json`, `playground\191_root_bvh_time_wider_turbo_confirm\configs\retime.json`
+- other ideas named in its code (may be a comment): `72_baseline_panel`, `78_root_bvh_wider_meshes`, `81_root_bvh_time_wider`
+
+**Outputs:** `playground\_output\191_root_bvh_time_wider_turbo_confirm\quick\` (smoke run) and `playground\_output\191_root_bvh_time_wider_turbo_confirm\full\` (the verdict); numbered stage folders: `01_guard`, `02_inputs`, `03_timing`, `04_parity`, `05_gate`; each mode also has `verdict.json` and `state.json`

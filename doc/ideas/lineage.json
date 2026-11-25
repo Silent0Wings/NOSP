@@ -8,9 +8,9 @@
   "summary": "the catalog's one-line description + the first sentence of the abstract"
  },
  "counts": {
-  "ideas": 179,
+  "ideas": 182,
   "roots": 51,
-  "variant_edges": 157,
+  "variant_edges": 160,
   "builds_on_edges": 117
  },
  "roots": [
@@ -752,7 +752,9 @@
    "backlog": [
     "gaussian-splat-view-culling"
    ],
-   "children": []
+   "children": [
+    "185_splat_cutoff_matched_quality"
+   ]
   },
   {
    "id": "34_directional_scene_buckets",
@@ -1799,7 +1801,8 @@
    ],
    "children": [
     "176_ray_scene_shadow_count",
-    "182_gpu_tracer_remeasure"
+    "182_gpu_tracer_remeasure",
+    "191_root_bvh_time_wider_turbo_confirm"
    ]
   },
   {
@@ -2514,7 +2517,9 @@
     "mip-residency-prefetch"
    ],
    "fail_class": "measurement",
-   "children": []
+   "children": [
+    "187_mip_residency_headroom"
+   ]
   },
   {
    "id": "114_pick_ray_first_node",
@@ -4036,6 +4041,48 @@
    ]
   },
   {
+   "id": "185_splat_cutoff_matched_quality",
+   "number": 185,
+   "family": "culling",
+   "summary": "Idea 33 rebuilt so the depth cutoff is learned with twin-safe splits and compared with a pose table, a constant and a teleport at the same quality. Idea 33 lost on a test that even a perfect answer fails: its teleport comparison counted sort keys without matching quality.",
+   "parent": "33_gaussian_splat_view_culling",
+   "parent_source": "one_line",
+   "parents": [
+    "33_gaussian_splat_view_culling"
+   ],
+   "builds_on": [],
+   "status": "not run",
+   "plans": [
+    "plan_185_splat_cutoff_matched_quality.md"
+   ],
+   "backlog": [
+    "idea-185-plan",
+    "idea-185-build-run"
+   ],
+   "children": []
+  },
+  {
+   "id": "187_mip_residency_headroom",
+   "number": 187,
+   "family": "culling",
+   "summary": "Idea 113 measured for room before any retry: an untimed count of the mip bytes a previous-frame plan misses against a plan that knows the view. Idea 113 never timed anything: its 2 % byte budget held every mip the scored views needed, so no plan could differ.",
+   "parent": "113_mip_residency_prefetch",
+   "parent_source": "one_line",
+   "parents": [
+    "113_mip_residency_prefetch"
+   ],
+   "builds_on": [],
+   "status": "PASS",
+   "plans": [
+    "plan_187_mip_residency_headroom.md"
+   ],
+   "backlog": [
+    "idea-187-plan",
+    "idea-187-build-run"
+   ],
+   "children": []
+  },
+  {
    "id": "190_curved_statues_turbo_confirm",
    "number": 190,
    "family": "culling",
@@ -4054,6 +4101,28 @@
     "idea-190-plan",
     "idea-190-build",
     "idea-190-run"
+   ],
+   "children": []
+  },
+  {
+   "id": "191_root_bvh_time_wider_turbo_confirm",
+   "number": 191,
+   "family": "gradient",
+   "summary": "Idea 81 re-timed with the laptop in Turbo: the same tool, 26 meshes, picks and commands; only the power mode changes. Winner 81's full run was recorded in the Performance power mode, not Turbo.",
+   "parent": "81_root_bvh_time_wider",
+   "parent_source": "one_line",
+   "parents": [
+    "81_root_bvh_time_wider"
+   ],
+   "builds_on": [],
+   "status": "PASS",
+   "plans": [
+    "plan_191_root_bvh_time_wider_turbo_confirm.md"
+   ],
+   "backlog": [
+    "idea-81-turbo-confirm",
+    "idea-191-build",
+    "idea-191-run"
    ],
    "children": []
   }
@@ -5425,8 +5494,23 @@
    "kind": "variant"
   },
   {
+   "from": "33_gaussian_splat_view_culling",
+   "to": "185_splat_cutoff_matched_quality",
+   "kind": "variant"
+  },
+  {
+   "from": "113_mip_residency_prefetch",
+   "to": "187_mip_residency_headroom",
+   "kind": "variant"
+  },
+  {
    "from": "183_curved_occlusion_statues",
    "to": "190_curved_statues_turbo_confirm",
+   "kind": "variant"
+  },
+  {
+   "from": "81_root_bvh_time_wider",
+   "to": "191_root_bvh_time_wider_turbo_confirm",
    "kind": "variant"
   }
  ],
