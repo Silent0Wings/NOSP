@@ -1,6 +1,6 @@
 # Plan: idea 192, timed retry of loser 113 at a 1 % budget
 
-Status: PLAN, 2026-11-25. Folder `playground/192_mip_residency_timed_retry/`. Gate NOT decided: the options in section 6
+Status: PLAN, 2026-11-25. **OWNER'S CHOICE (multiple choice, 2026-11-25): gate A (decision time plus stall beats feedback in every tier, CI upper end below 1, coarse path; charged upload time at most 1.5 times feedback's); the count on fresh texture seeds runs first and the tool is built only with room of 2 % or more; the fine path is timed and reported only.** (The next sentence was written before that choice.) Folder `playground/192_mip_residency_timed_retry/`. Gate NOT decided: the options in section 6
 and the questions in section 10 wait for the owner's multiple choice. Nothing built, nothing run.
 
 ## 1. What the code says (checked)
