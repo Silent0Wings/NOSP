@@ -1,0 +1,74 @@
+# Idea 180 gate -- STATUS: CONFIRMED by the owner 2026-11-24 (option A of the plan: "faster on average than winner 160").
+# The flow is BUILT; quick runs only (wiring, never a result); no full run, no verdict.
+# 2026-11-25: the idea was improved before its full run (better fast-turn rule, cheaper network run, cost breakdown).
+# 2026-11-25 (owner, answer "Also halve timed rounds"): the A/A control runs on the first seed only (owner 2026-11-25),
+# and the full run takes 10 timed rounds (owner 2026-11-25). The gate below is unchanged.
+# The gate below did not change: the same six criteria, the same arms (two160 against V2 and the whole mesh), the
+# same paths, meshes, seeds and views. Everything added is in `reported_only`.
+# The values the flow enforces are GATE and GATE_SPEC at the top of scripts/run_flow.py and scripts/gate_math.py; this
+# file mirrors them for review. The gate is fixed before the first full run and does not move after a result is seen
+# (PLAYGROUND_RULES.md rule 4).
+# Plan: .ignore/implementation/plan_180_two_layer_prefetch_onion.md (section "Proposed gate", option A).
+
+status: CONFIRMED
+confirmed_by: owner
+confirmed_on: 2026-11-24
+option: A
+
+gate: >-
+  for every size tier (T100k, T250k, T500k), on the 9 tier meshes and the held-out views of idea 149, each view walked
+  as a camera path (cold pass then warm pass), taking each mesh's worst of 3 seeds: on winner 160's own path AND on idea
+  163's 0.5 degrees per frame path, the median over the tier's meshes of two160's average whole frame time (every cost
+  counted, prefetch work included) is below V2 (winner 160's setting) timed in the same tool and the same run; on
+  winner 160's own path it is also below the plain whole-mesh draw; and the upper end of the 95 % bootstrap range is
+  below 1 for each of the three
+quantifier: every
+unit: tier
+min_units: 3
+criteria:
+  own_ratio_vs_v2: "< 1"          # winner 160's own path: two160 / V2, median over the tier's meshes, worst seed per mesh
+  own_ci_upper_vs_v2: "< 1"       # its 95 % bootstrap upper end
+  own_ratio_vs_whole: "< 1"       # winner 160's own path: two160 / whole-mesh draw
+  own_ci_upper_vs_whole: "< 1"
+  fast_ratio_vs_v2: "< 1"         # idea 163's 0.5 degrees per frame path (no jumps): two160 / V2
+  fast_ci_upper_vs_v2: "< 1"
+baseline: winner 160's V2 setting and the plain whole-mesh draw, timed in the same tool and the same run
+model_scored: false
+
+frame_time: max(GPU time, host submit time) + host decision time, per frame, the mean of the cold and the warm pass
+costs_counted:
+  - layer 1's network run on a miss (the winners' miss path)
+  - layer 2's prefetch run, in full, inside the timed frame that issues it, used or wasted
+  - the predictor, the zone tests and the cover test (host decision time)
+seeds: [1337, 2024, 7]
+bootstrap:
+  resamples: 10000
+  seed: 20261109
+  unit: held-out views, the same view indices for every mesh of the tier
+incomplete_when:
+  # the A/A control runs on the first seed only (first seed only, owner 2026-11-25), on 10 timed rounds (owner 2026-11-25)
+  - the A/A control (the live baseline twice, adjacent, alternating) is not within 0.25 % of 1 with a half-width of at most 0.5 %
+  - the renderer is not the RTX 3080
+  - a tier has fewer than 3 meshes, or a view has no row for an arm
+reported_only:
+  - holes (wrongly hidden parts), for every arm
+  - spikes (p50, p95, p99 frame time from the per-frame timer pass)
+  - two165 against winner 165's tuned onion
+  - idea 163's 2 degrees per frame path and its jump settings; the momentum walk; the no-momentum walk
+  - pf158 (idea 158's prefetch rule)
+  - hit rate, network runs per frame, wasted prefetches
+  - two160_v1 (the first rule, kept), and two160 against it
+  - v2_opt (V2's decisions with the lean network run: the best single-layer version), and two160 against it
+  - the cost breakdown (per-stage time per frame; one network run against the draw), from a separate pass
+
+early_stops:   # kept from the plan
+  step1_cut: stop when the rule simulation's cut of network runs is under 10 % on BOTH gate paths (measured 52 % and 26 %: no stop)
+  step1_hit_rate: stop when the zone-prediction hit rate is under 80 % on constant turns (measured 100 %: no stop)
+  step3_counts: stop when the tool's counts differ from the rule beyond zone-edge rounding (the flow's tool stage checks 3 views)
+  quick_run: stop when two160 is slower than V2 on both gate paths at T100k_1 with wasted prefetches above 30 %
+
+tuning:
+  views: 24 tuning views per tuning mesh, drawn at least 5 degrees from every held-out view (seed 165), never a held-out view
+  grid: lead (1, 2, 4) x confidence share (0.25, 0.5); a prefetch runs in one frame (split 1) since 2026-11-25
+  target: two160's mean whole frame time over both gate paths
+  frozen: one setting, sha256 written before any held-out timing

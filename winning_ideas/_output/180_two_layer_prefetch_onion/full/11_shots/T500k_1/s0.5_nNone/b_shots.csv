@@ -1,0 +1,13 @@
+view,arm,what,frame,file,covered_px,kept_parts,visible_parts,holes,hole_px
+924,onion,hit,1,C:\Users\Gica\Github_Clones\NOSP-\playground\_output\180_two_layer_prefetch_onion\full\11_shots\T500k_1\s0.5_nNone\b_v924_onion_hit_f1.png,29878,2761,1688,7,9
+924,onion,change,5,C:\Users\Gica\Github_Clones\NOSP-\playground\_output\180_two_layer_prefetch_onion\full\11_shots\T500k_1\s0.5_nNone\b_v924_onion_change_f5.png,30107,2752,1680,8,9
+924,two165,hit,1,C:\Users\Gica\Github_Clones\NOSP-\playground\_output\180_two_layer_prefetch_onion\full\11_shots\T500k_1\s0.5_nNone\b_v924_two165_hit_f1.png,29878,2761,1688,7,9
+924,two165,change,5,C:\Users\Gica\Github_Clones\NOSP-\playground\_output\180_two_layer_prefetch_onion\full\11_shots\T500k_1\s0.5_nNone\b_v924_two165_change_f5.png,30107,2734,1680,8,9
+925,onion,hit,1,C:\Users\Gica\Github_Clones\NOSP-\playground\_output\180_two_layer_prefetch_onion\full\11_shots\T500k_1\s0.5_nNone\b_v925_onion_hit_f1.png,30932,3042,1630,7,7
+925,onion,change,4,C:\Users\Gica\Github_Clones\NOSP-\playground\_output\180_two_layer_prefetch_onion\full\11_shots\T500k_1\s0.5_nNone\b_v925_onion_change_f4.png,30794,3032,1612,8,8
+925,two165,hit,1,C:\Users\Gica\Github_Clones\NOSP-\playground\_output\180_two_layer_prefetch_onion\full\11_shots\T500k_1\s0.5_nNone\b_v925_two165_hit_f1.png,30932,3042,1630,7,7
+925,two165,change,4,C:\Users\Gica\Github_Clones\NOSP-\playground\_output\180_two_layer_prefetch_onion\full\11_shots\T500k_1\s0.5_nNone\b_v925_two165_change_f4.png,30794,3025,1612,8,8
+926,onion,hit,1,C:\Users\Gica\Github_Clones\NOSP-\playground\_output\180_two_layer_prefetch_onion\full\11_shots\T500k_1\s0.5_nNone\b_v926_onion_hit_f1.png,30101,2945,1683,14,14
+926,onion,change,4,C:\Users\Gica\Github_Clones\NOSP-\playground\_output\180_two_layer_prefetch_onion\full\11_shots\T500k_1\s0.5_nNone\b_v926_onion_change_f4.png,30264,2969,1686,10,10
+926,two165,hit,1,C:\Users\Gica\Github_Clones\NOSP-\playground\_output\180_two_layer_prefetch_onion\full\11_shots\T500k_1\s0.5_nNone\b_v926_two165_hit_f1.png,30101,2945,1683,14,14
+926,two165,change,4,C:\Users\Gica\Github_Clones\NOSP-\playground\_output\180_two_layer_prefetch_onion\full\11_shots\T500k_1\s0.5_nNone\b_v926_two165_change_f4.png,30264,2986,1686,9,9

@@ -1,0 +1,9 @@
+# Graduated: 180_two_layer_prefetch_onion
+
+This idea graduated to the winning ideas on 2026-11-25 (commit `66d8bff10401133c0d726f26ff144131fc4b43cd`).
+
+- **Frozen copy:** [`winning_ideas/180_two_layer_prefetch_onion/`](../../winning_ideas/180_two_layer_prefetch_onion/GRADUATION.md), with its full-run data in `winning_ideas/_output/180_two_layer_prefetch_onion/full/`
+- **Verdict:** PASS 3/3; integrity REVIEW
+- **Evidence:** Full run 2026-11-25 PASS 3/3 under gate option A (owner, 2026-11-24), laptop in Turbo, 122 minutes (9 meshes, 108 held-out views per mesh, 3 seeds, worst seed, 10 timed rounds; A/A control on the first seed only by the owner's setting, within 0.07 % of 1 on every tier and both gate paths, half-width at most 0.05 %): two-layer inference on a copy of the onion cache (layer 2 runs the network ahead for the zone the camera is about to enter) is 29.8 % / 14.2 % / 11.5 % faster than winner 160's V2 setting on winner 160's own path, 52.3 % / 27.9 % / 25.3 % faster than V2 on the 0.5 degrees per frame path, and 40.5 % / 39.9 % / 52.0 % faster than the plain whole-mesh draw on the own path, at T100k / T250k / T500k; every CI upper end below 1 (worst 0.886). Prefetch work is inside the timed frame. Against the best single-layer version (v2_opt) it is 22 % / 10 % / 9 % faster on the own path. LIMITATIONS (reported, not gated): on fast camera motion the small tier loses to the plain whole-mesh draw (T100k: 18 % slower at 2 degrees per frame, 2.2 times slower on the no-momentum walk; T250k and T500k 1.5 and 1.14 times on that walk); frame-time spikes stay (p99 about 2.3 to 2.8 times the median frame); wrongly hidden pixels 0.02 % of covered pixels in the screenshots, the same as V2. Winners 160 and 165 are untouched; this is a new variant.
+
+This folder stays the runnable one: re-run the idea here. Nothing was removed.

@@ -1,0 +1,291 @@
+#version 430
+// Idea 149: the one per-part pass. One thread per part; it decides keep or hide and appends a draw command.
+// The tool compiles variants by #define (put after the #version line):
+//   DO_FRUSTUM, DO_BACKFACE, DO_HIZ   the exact live tests (the baseline uses all three)
+//   NET_ALL      a network answers all three culls (V1, and the fill of V2 and V3)
+//   V4           frustum and back-face exact, occlusion from the cache; a miss asks the network or the depth pyramid
+//   EMPTY_MODEL  the network returns "keep" with no arithmetic (fixed overhead of our path)
+//   OUT_FLAGS    write the three test results per part (labels and self-check, never timed)
+//   OUT_LOGIT    write the network logit per part (weights round trip, never timed)
+//   NIN, H1, H2, EMB   network sizes (FP32 weights)
+//   PART_RANGE   (idea 180) the dispatch covers a range of parts, not all of them
+//   NET_MULTI    (idea 180, with NET_ALL) one pass runs the network for several cameras: run r = the dispatch's y
+//                index; each run has its own eye, view direction, list and counter (idea 180). Arithmetic: NET_ALL's.
+//   VERT_STAGE   (idea 180, with NET_MULTI) the same pass as a VERTEX shader: one point per part, one instance per
+//                run, drawn with rasterizer discard on; no compute pass is dispatched (idea 180).
+// Idea 180's three variants are the only changes to idea 149's file: with none defined the source is idea 149's.
+#ifndef VERT_STAGE
+layout(local_size_x = 64) in;
+#endif
+
+struct Part {
+    vec4 sphere;  // centre, radius
+    vec4 cone;    // unit mean normal, cos(half angle); cos = -2: never back-face culled
+    uint first;   // first index
+    uint count;   // index count
+    float sinA;   // sin(half angle)
+    float perimPerArea;  // max perimeter / area over the triangles (1 / length); see backfaceCulled
+};
+
+layout(std430, binding = 0) readonly buffer Parts { Part parts[]; };
+layout(std430, binding = 1) writeonly buffer Commands { uint cmds[]; };  // 5 uint per command
+layout(std430, binding = 2) buffer Counter { uint kept[]; };
+#if defined(NET_ALL) || defined(V4) || defined(OUT_LOGIT)
+layout(std430, binding = 3) readonly buffer Weights { float w[]; };
+layout(std430, binding = 4) readonly buffer Emb { float emb[]; };
+#endif
+#ifdef V4
+layout(std430, binding = 5) buffer Cache { uint entry[]; };
+layout(std430, binding = 6) buffer Stats { uint stats[]; };  // 0 model false culls, 1 verified, 2 stale exact, 3 net runs
+#endif
+#ifdef OUT_FLAGS
+layout(std430, binding = 7) writeonly buffer Flags { uint flags[]; };
+#endif
+#ifdef OUT_LOGIT
+layout(std430, binding = 8) writeonly buffer Logits { float logits[]; };
+#endif
+
+uniform uint partCount;
+#ifdef NET_MULTI
+#define MAX_RUNS 5
+uniform vec3 eyes[MAX_RUNS];
+uniform vec3 fwds[MAX_RUNS];
+uniform uint bases[MAX_RUNS];   // first command slot of each run's list
+uniform uint cslots[MAX_RUNS];  // each run's counter word
+vec3 eye;
+vec3 fwd;
+uint cmdBase;
+uint counterSlot;
+#else
+uniform uint cmdBase;      // first command slot of this list
+uniform uint counterSlot;  // which counter word
+#endif
+uniform mat4 view;
+uniform vec4 planes[6];    // inward unit planes of the frustum
+#ifndef NET_MULTI
+uniform vec3 eye;
+uniform vec3 fwd;          // unit view direction
+#endif
+uniform vec3 rig;          // rig centre of the mesh
+uniform float unit;        // unit radius of the mesh
+uniform vec4 proj;         // P00, P11, near, far
+uniform sampler2D hiz;     // farthest depth per texel, level 0 = hizSize
+uniform vec2 hizSize;
+uniform int hizTop;        // last level
+uniform float zcut;        // hide when the logit is below this
+uniform float bfMargin;    // 1 / (256 f): the rasterizer's snapping margin, f the focal length in pixels
+uniform uint cacheBase;    // first cache entry of the zone slot
+uniform uint keyTag;       // 13-bit tag of the zone key, never 0
+uniform uint v4Flags;      // 1: a miss asks the network (else the pyramid), 2: verify frame
+uniform uint frameIdx;
+uniform uint verifyMod;    // verify parts with hash % verifyMod == 0
+uniform uint fallbackLimit;
+#ifdef PART_RANGE
+// Idea 180: this dispatch covers the parts partFirst .. partLimit - 1 only (a prefetch spread over several frames).
+uniform uint partFirst;
+uniform uint partLimit;
+#endif
+
+bool frustumPass(vec3 c, float r) {
+    for (int k = 0; k < 6; ++k) {
+        if (dot(planes[k].xyz, c) + planes[k].w < -r) return false;
+    }
+    return true;
+}
+
+// True when every triangle of the part faces away by more than the rasterizer's snapping error: all normals within
+// the cone, all points within the sphere, and n.(x - eye) > bfMargin * perimPerArea * |x - eye|^2 for every x.
+bool backfaceCulled(Part p) {
+    if (p.cone.w < -1.5) return false;
+    vec3 d = p.sphere.xyz - eye;
+    float len = length(d);
+    if (len <= p.sphere.w) return false;
+    float ct = dot(d, p.cone.xyz) / len;
+    if (ct <= p.sinA) return false;
+    float st = sqrt(max(1.0 - ct * ct, 0.0));
+    float least = len * (ct * p.cone.w - st * p.sinA) - p.sphere.w;
+    float far = len + p.sphere.w;
+    return least > bfMargin * p.perimPerArea * far * far;
+}
+
+// Sphere against the depth pyramid. True = may be visible (conservative).
+bool hizVisible(vec3 c, float r) {
+    vec3 cv = (view * vec4(c, 1.0)).xyz;
+    vec3 q = vec3(cv.x, cv.y, -cv.z);  // z forward
+    float zn = q.z - r;
+    if (zn <= proj.z) return true;
+    vec3 cr = q * r;
+    float czr2 = q.z * q.z - r * r;
+    float vx = sqrt(q.x * q.x + czr2);
+    float minx = (vx * q.x - cr.z) / (vx * q.z + cr.x);
+    float maxx = (vx * q.x + cr.z) / (vx * q.z - cr.x);
+    float vy = sqrt(q.y * q.y + czr2);
+    float miny = (vy * q.y - cr.z) / (vy * q.z + cr.y);
+    float maxy = (vy * q.y + cr.z) / (vy * q.z - cr.y);
+    vec2 lo = clamp(vec2(minx * proj.x, miny * proj.y) * 0.5 + 0.5, 0.0, 1.0) * hizSize;
+    vec2 hi = clamp(vec2(maxx * proj.x, maxy * proj.y) * 0.5 + 0.5, 0.0, 1.0) * hizSize;
+    float span = max(hi.x - lo.x, hi.y - lo.y);
+    int level = int(ceil(log2(max(span, 1.0))));
+    if (level > hizTop) return true;
+    ivec2 top = ivec2(hizSize) / (1 << level) - 1;
+    ivec2 a = clamp(ivec2(lo) >> level, ivec2(0), top);
+    ivec2 b = clamp(ivec2(hi) >> level, ivec2(0), top);
+    float far = max(max(texelFetch(hiz, a, level).r, texelFetch(hiz, ivec2(b.x, a.y), level).r),
+                    max(texelFetch(hiz, ivec2(a.x, b.y), level).r, texelFetch(hiz, b, level).r));
+    float n = proj.z;
+    float f = proj.w;
+    float depth = 0.5 * ((f + n) / (f - n) - 2.0 * f * n / ((f - n) * zn)) + 0.5;
+    return depth <= far;
+}
+
+#if defined(NET_ALL) || defined(V4) || defined(OUT_LOGIT)
+// The network: NIN inputs -> H1 -> H2 -> 1 logit of "visible". Weights: W1, b1, W2, b2, W3, b3 (row major).
+float netLogit(uint i, Part p) {
+#ifdef EMPTY_MODEL
+    return 1.0e9;
+#else
+    float x[NIN];
+    vec3 c = p.sphere.xyz;
+    vec3 v = c - eye;
+    float dist = max(length(v), 1.0e-12);
+    vec3 dir = v / dist;
+    vec3 ce = eye - rig;
+    float cd = max(length(ce), 1.0e-12);
+    vec3 cdir = ce / cd;
+    vec3 rel = (c - rig) / unit;
+    x[0] = cdir.x; x[1] = cdir.y; x[2] = cdir.z;
+    x[3] = log2(cd / unit) * (1.0 / 3.0);
+    x[4] = dot(dir, p.cone.xyz);
+    x[5] = max(p.cone.w, -1.0);
+    x[6] = min(p.sphere.w / dist * 16.0, 4.0);
+    x[7] = rel.x; x[8] = rel.y; x[9] = rel.z;
+    x[10] = p.cone.x; x[11] = p.cone.y; x[12] = p.cone.z;
+    x[13] = dot(dir, fwd);
+    x[14] = (dist - cd) / unit;
+    for (int k = 0; k < EMB; ++k) x[15 + k] = emb[i * uint(EMB) + uint(k)];
+    float h1[H1];
+    int o = 0;
+    for (int j = 0; j < H1; ++j) {
+        float s = w[NIN * H1 + j];
+        for (int k = 0; k < NIN; ++k) s += w[o + k] * x[k];
+        h1[j] = max(s, 0.0);
+        o += NIN;
+    }
+    int w2 = NIN * H1 + H1;
+    int b2 = w2 + H1 * H2;
+    float h2[H2];
+    o = w2;
+    for (int j = 0; j < H2; ++j) {
+        float s = w[b2 + j];
+        for (int k = 0; k < H1; ++k) s += w[o + k] * h1[k];
+        h2[j] = max(s, 0.0);
+        o += H1;
+    }
+    int w3 = b2 + H2;
+    float z = w[w3 + H2];
+    for (int k = 0; k < H2; ++k) z += w[w3 + k] * h2[k];
+    return z;
+#endif
+}
+#endif
+
+uint hashPart(uint i, uint f) {
+    uint h = i * 2654435761u ^ (f * 2246822519u);
+    h ^= h >> 15;
+    h *= 2246822519u;
+    h ^= h >> 13;
+    return h;
+}
+
+void main() {
+#if defined(VERT_STAGE)
+    uint i = uint(gl_VertexID);
+    uint run = uint(gl_InstanceID);
+    gl_Position = vec4(2.0, 2.0, 2.0, 1.0);  // outside the clip volume: the point draws nothing
+    if (i >= partCount) return;
+#elif defined(NET_MULTI)
+    uint i = gl_GlobalInvocationID.x;
+    uint run = gl_GlobalInvocationID.y;
+    if (i >= partCount) return;
+#elif defined(PART_RANGE)
+    uint i = gl_GlobalInvocationID.x + partFirst;
+    if (i >= partLimit || i >= partCount) return;
+#else
+    uint i = gl_GlobalInvocationID.x;
+    if (i >= partCount) return;
+#endif
+#ifdef NET_MULTI
+    eye = eyes[run];
+    fwd = fwds[run];
+    cmdBase = bases[run];
+    counterSlot = cslots[run];
+#endif
+    Part p = parts[i];
+    bool keep = true;
+
+#ifdef OUT_FLAGS
+    uint bits = 0u;
+    if (frustumPass(p.sphere.xyz, p.sphere.w)) bits |= 1u;
+    if (!backfaceCulled(p)) bits |= 2u;
+    if (hizVisible(p.sphere.xyz, p.sphere.w)) bits |= 4u;
+    flags[i] = bits;
+    keep = bits == 7u;
+#elif defined(OUT_LOGIT)
+    logits[i] = netLogit(i, p);
+#elif defined(NET_ALL)
+    keep = netLogit(i, p) >= zcut;
+#elif defined(V4)
+    bool geo = frustumPass(p.sphere.xyz, p.sphere.w) && !backfaceCulled(p);
+    uint e = entry[cacheBase + i];
+    uint verdict = e & 3u;       // 0 unknown, 1 hidden, 2 visible
+    bool exact = (e & 4u) != 0u; // the verdict came from the depth pyramid
+    bool write = false;
+    uint conf = (e >> 3u) & 255u;
+    if ((e >> 19u) != keyTag) {  // miss: another zone or never filled
+        write = true;
+        if (!geo) {
+            verdict = 0u; exact = false; conf = 0u;
+        } else if ((v4Flags & 1u) != 0u) {
+            float z = netLogit(i, p);
+            verdict = z < zcut ? 1u : 2u;
+            exact = false;
+            conf = uint(clamp(abs(z - zcut) * 32.0, 0.0, 254.0));
+        } else {
+            verdict = hizVisible(p.sphere.xyz, p.sphere.w) ? 2u : 1u;
+            exact = true; conf = 255u;
+        }
+    }
+    if ((v4Flags & 2u) != 0u && geo && hashPart(i, frameIdx) % verifyMod == 0u) {
+        bool vis = hizVisible(p.sphere.xyz, p.sphere.w);
+        if (verdict == 1u && vis) {
+            if (exact) atomicAdd(stats[2], 1u); else atomicAdd(stats[0], 1u);
+        }
+        atomicAdd(stats[1], 1u);
+        verdict = vis ? 2u : 1u;
+        exact = true; conf = 255u; write = true;
+    }
+    if (write) entry[cacheBase + i] = verdict | (exact ? 4u : 0u) | (conf << 3u) | ((frameIdx & 255u) << 11u) | (keyTag << 19u);
+    // Fallback: after too many model false culls, a hidden verdict of the model is not trusted.
+    if (verdict == 1u && !exact && stats[0] > fallbackLimit) verdict = 2u;
+    keep = geo && verdict != 1u;
+#else
+#ifdef DO_FRUSTUM
+    keep = frustumPass(p.sphere.xyz, p.sphere.w);
+#endif
+#ifdef DO_BACKFACE
+    keep = keep && !backfaceCulled(p);
+#endif
+#ifdef DO_HIZ
+    keep = keep && hizVisible(p.sphere.xyz, p.sphere.w);
+#endif
+#endif
+
+    if (keep) {
+        uint o = 5u * (cmdBase + atomicAdd(kept[counterSlot], 1u));
+        cmds[o] = p.count;
+        cmds[o + 1u] = 1u;
+        cmds[o + 2u] = p.first;
+        cmds[o + 3u] = 0u;
+        cmds[o + 4u] = i;  // base instance = part id (read by the hole audit only)
+    }
+}

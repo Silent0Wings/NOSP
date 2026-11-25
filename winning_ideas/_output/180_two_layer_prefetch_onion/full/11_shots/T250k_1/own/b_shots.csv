@@ -1,0 +1,13 @@
+view,arm,what,frame,file,covered_px,kept_parts,visible_parts,holes,hole_px
+924,onion,hit,1,C:\Users\Gica\Github_Clones\NOSP-\playground\_output\180_two_layer_prefetch_onion\full\11_shots\T250k_1\own\b_v924_onion_hit_f1.png,28477,1874,1153,9,9
+924,onion,change,17,C:\Users\Gica\Github_Clones\NOSP-\playground\_output\180_two_layer_prefetch_onion\full\11_shots\T250k_1\own\b_v924_onion_change_f17.png,28641,1857,1153,9,10
+924,two165,hit,1,C:\Users\Gica\Github_Clones\NOSP-\playground\_output\180_two_layer_prefetch_onion\full\11_shots\T250k_1\own\b_v924_two165_hit_f1.png,28477,1874,1153,9,9
+924,two165,change,17,C:\Users\Gica\Github_Clones\NOSP-\playground\_output\180_two_layer_prefetch_onion\full\11_shots\T250k_1\own\b_v924_two165_change_f17.png,28640,1855,1153,9,9
+925,onion,hit,1,C:\Users\Gica\Github_Clones\NOSP-\playground\_output\180_two_layer_prefetch_onion\full\11_shots\T250k_1\own\b_v925_onion_hit_f1.png,25383,1848,1243,2,2
+925,onion,change,17,C:\Users\Gica\Github_Clones\NOSP-\playground\_output\180_two_layer_prefetch_onion\full\11_shots\T250k_1\own\b_v925_onion_change_f17.png,25301,1849,1263,7,7
+925,two165,hit,1,C:\Users\Gica\Github_Clones\NOSP-\playground\_output\180_two_layer_prefetch_onion\full\11_shots\T250k_1\own\b_v925_two165_hit_f1.png,25383,1848,1243,2,2
+925,two165,change,17,C:\Users\Gica\Github_Clones\NOSP-\playground\_output\180_two_layer_prefetch_onion\full\11_shots\T250k_1\own\b_v925_two165_change_f17.png,25301,1852,1263,7,7
+926,onion,hit,1,C:\Users\Gica\Github_Clones\NOSP-\playground\_output\180_two_layer_prefetch_onion\full\11_shots\T250k_1\own\b_v926_onion_hit_f1.png,28698,1846,1323,8,8
+926,onion,change,17,C:\Users\Gica\Github_Clones\NOSP-\playground\_output\180_two_layer_prefetch_onion\full\11_shots\T250k_1\own\b_v926_onion_change_f17.png,28688,1845,1311,8,8
+926,two165,hit,1,C:\Users\Gica\Github_Clones\NOSP-\playground\_output\180_two_layer_prefetch_onion\full\11_shots\T250k_1\own\b_v926_two165_hit_f1.png,28698,1846,1323,8,8
+926,two165,change,17,C:\Users\Gica\Github_Clones\NOSP-\playground\_output\180_two_layer_prefetch_onion\full\11_shots\T250k_1\own\b_v926_two165_change_f17.png,28688,1842,1311,8,8

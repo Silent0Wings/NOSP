@@ -9664,11 +9664,11 @@ tools\training\.venv\Scripts\python.exe -m pytest playground\179_curved_occlusio
 
 **Two-layer inference on a copy of the onion cache of winners 160 and 165: layer 1 answers now as the winners do, layer 2 runs the network ahead of time for the zone the camera is about to enter.**
 
-- **Verdict:** not run (lineage.json, from the full run). Family: Occlusion and culling.
-- **Graduated:** no (not graduated)
-- **Folder:** `playground\180_two_layer_prefetch_onion\`
-- **Last quick run:** INCOMPLETE (exit 3), finished 2026-11-25T07:41:03+00:00
-- **Last full run:** not recorded
+- **Verdict:** PASS (lineage.json, from the full run). Family: Occlusion and culling.
+- **Graduated:** `winning_ideas\180_two_layer_prefetch_onion\` (frozen copy)
+- **Folder:** `playground\180_two_layer_prefetch_onion\`; frozen copy `winning_ideas\180_two_layer_prefetch_onion\` (never run or built there)
+- **Last quick run:** INCOMPLETE (exit 3), finished 2026-11-25T13:57:44+00:00
+- **Last full run:** PASS (exit 0), finished 2026-11-25T16:03:15+00:00
 - **Time (from run_all.bat's header):** not recorded
 
 **Commands, in order** (Windows, from the repo root):
