@@ -1,5 +1,7 @@
 \ideaheader{\detokenize{127_onion_inference_hysteresis}}{Idea 127: Onion inference hysteresis}{\textcolor{nospRest}{\textbf{INCOMPLETE}}}{knn}{caching}{\notrecorded}{speed}{The onion keeps the last network answer while the camera stays inside a validity envelope, and runs the network again only when the camera leaves it.}
 
+\noindent\emph{Where the onion did win.} The onion cache is a winner on the GPU visibility side, in ideas \idearef{125}, \idearef{160}, \idearef{165} and \idearef{171}. This page records an attempt that was not finished.
+
 \subsection*{Mechanism}
 The network's answer is kept while the camera stays inside a zone, set per direction from training paths. The network runs again only when the camera leaves it. (This kept answer is the "onion": a stored answer reused while the camera stays inside a zone around where it was computed.)
 \Cref{fig:o127-1} shows the run-time flow.
