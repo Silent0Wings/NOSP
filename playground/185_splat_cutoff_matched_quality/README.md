@@ -38,6 +38,8 @@ All ideas: [`doc/ideas/README.md`](../../doc/ideas/README.md)
 
 <!-- idea-card:end -->
 
+Status: **FAIL 2026-11-25, 0 of 2 network arms, two full runs (about 5 minutes each, GPU training, counted keys). Run 1 (kept as full_run1): scalar head 5.4 % of sort keys removed, grid head 1.1 %; 12 of 15 fits had stopped at the 300-step cap. Implementation check (read-only, no test data): the cap was a code shortfall; the main cause is the data. Run 2, the owner's one declared re-run, only the training cap raised (5000, every fit converged before it): scalar head 11.8 % removed, grid head 8.9 %, both 100 % of the 309 test views at 40 dB (worst 42.5 dB); the bar is 15 %. The pose table with no training removes 13.4 % (worst view 40.4 dB), so the network also loses to it; the matched-quality teleport removes 0.06 %, the constant 0. Cause: about 1 % of views (nearest shell, two direction pockets) have an oracle cutoff of exactly 1.0, a jump of 0.2 to 0.4 above their neighbours; the safety margin is set by the largest calibration residual, which is one of those views. The network's plain error is smaller than the table's (0.04 to 0.055 against 0.064 to 0.076); it loses on that tail. The table's own 13.4 % rests on one lucky calibration view and is not robust. Inference: ONNX 18 microseconds per pose on the CPU, but the feature build takes 1.2 ms (reported, not gated). Limits: one mesh, counted keys, no time claim; the second run is a second read of the same test views. LOSER.**
+
 Plan: `.ignore/implementation/plan_185_splat_cutoff_matched_quality.md`.
 This idea retries loser idea 33 (Gaussian splat view culling). It uses the same dataset and the same renders.
 The gate is gate A, chosen by the owner on 2026-11-25.
