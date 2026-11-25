@@ -225,7 +225,7 @@ graph LR
   n174["174 scene table gpu bins pass"]:::pass
   n175["175 scene combined"]:::pass
   n176["176 ray scene shadow count"]:::notrun
-  n177["177 axis split near view holdout"]:::notrun
+  n177["177 axis split near view holdout"]:::fail
   n178["178 path swap recheck"]:::notrun
   n179["179 curved occlusion large meshes"]:::notrun
   n180["180 two layer prefetch onion"]:::notrun
@@ -565,7 +565,7 @@ graph LR
 | 174 scene table gpu bins pass | culling | PASS | 147, 145 | - | Winner 147's normal-bin test done in one GPU compute pass per frame for all kept objects of the scene, on top of winner 145's stored table per object. In the scene, winner 147's bins lost because the bin test ran on the processor for every kept object. |
 | 175 scene combined | culling | PASS | 169, 171, 168 | - | The scene winners together in one shaded frame: the sun's shadow pass with winner 169's caster table, then the camera pass with winner 171's cache or winner 168's table, against the plain pipeline. Winners 171, 168 and 169 were each measured alone. |
 | 176 ray scene shadow count | culling | not run | 75, 81 | - | A count, without timing, of box tests for sun shadow rays through a two-level tree in the scene: the per-view root split of ideas 75 and 81 against the default tree, the plain tree and the best fixed tree per mesh. The tree winners 75 and 81 were never measured in the owner's scene, because a drawn scene uses no search tree. |
-| 177 axis split near view holdout | hdc | not run | 22 | - | Idea 22's axis-split Model 1 tested on unseen views close to the trained ones, sorted by their angle to the nearest trained view, with the early stop fixed and training on the GPU. Idea 22 failed 5/8 on a cap of directions 6 to 44 degrees away from any trained one, which is an extrapolation test, and two of its three failing seeds had stopped training at epoch 1 and epoch 11. |
+| 177 axis split near view holdout | hdc | FAIL | 22 | - | Idea 22's axis-split Model 1 tested on unseen views close to the trained ones, sorted by their angle to the nearest trained view, with the early stop fixed and training on the GPU. Idea 22 failed 5/8 on a cap of directions 6 to 44 degrees away from any trained one, which is an extrapolation test, and two of its three failing seeds had stopped training at epoch 1 and epoch 11. |
 | 178 path swap recheck | path | not run | 26 | - | Idea 26's tree swaps along a camera path checked again: the real cost of a swap measured in ms, a large mesh and paths whose views really differ, the exact oracle only, no network. Idea 26 answered "no" from one bunny run, with a swap price that was chosen, not measured; idea 53 inherited that FAIL. |
 | 179 curved occlusion large meshes | culling | not run | 27 | 183 | Idea 27's curved occlusion field on large meshes: one weight set per anchor view fitted on the GPU, blended for the camera and scored in one GPU pass, timed as a whole frame against the whole-mesh draw. Idea 27 never reached a frame time: it was tested on two small meshes, its fits ran on the CPU one view at a time, and its one small formula for every view fitted badly. |
 | 180 two layer prefetch onion | culling | not run | 160, 165 | - | Two-layer inference on a copy of the onion cache of winners 160 and 165: layer 1 answers now as the winners do, layer 2 runs the network ahead of time for the zone the camera is about to enter. The winners keep the list of visible parts computed for one camera position and reuse it while the camera stays inside a small zone; the frame that leaves the zone pays for a network run. |
@@ -583,6 +583,6 @@ graph LR
 | measurement | 3 |
 | gate_rule | 1 |
 | invalid | 0 |
-| unclassified | 76 |
+| unclassified | 77 |
 
-102 ideas are FAIL, INCOMPLETE or BLOCKED; the class is the catalog field `fail_class`.
+103 ideas are FAIL, INCOMPLETE or BLOCKED; the class is the catalog field `fail_class`.

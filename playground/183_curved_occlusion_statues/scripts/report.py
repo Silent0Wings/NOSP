@@ -195,5 +195,88 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     return 0
 
 
+def _ratio(v: Optional[float]) -> str:
+    return "n/a" if v is None else f"{v:.3f}"
+
+
+def gate_summary_lines(data: Dict[str, Any]) -> List[str]:
+    """The plain-language gate summary of a timed run (pure: tests/test_flow_static.py reads its shape)."""
+    lines = [f"# Idea 183 step 2: timed flow ({data['mode']} run)", "",
+             f"**Verdict: {data['verdict']}.** {data['reason']}", "",
+             f"Gate: {data['gate_name']}. Stored masks are timed and reported beside the field, never gated. Holes "
+             "(wrongly hidden pixels) are reported only.", ""]
+    gate = data.get("gate")
+    if gate:
+        lines += [f"Meshes passing: {gate['passed']} of {gate['total']} (needs {gate['at_least']}). Passed: "
+                  f"{', '.join(gate['passed_meshes']) or 'none'}. Not passed: {', '.join(gate['failed_meshes']) or 'none'}.", ""]
+    lines += ["## Per mesh: field against the whole-mesh draw", "",
+              "Ratio = median over the held-out views of field frame time / whole-mesh frame time, for the worst seed "
+              "(below 1 is faster); the 95 % bootstrap upper end must also be below 1. A/A twin = whole_b against whole.", "",
+              "| mesh | statue | triangles | ratio (worst seed) | upper end | mesh passes | A/A error / half-width | A/A ok | widened mask k |",
+              "|---|---|---:|---:|---:|---|---|---|---:|"]
+    for r in data["meshes"]:
+        c, aa = r["cell"], r["aa"]
+        tri = f"{r['triangles']:,}" + (" (simplified)" if r["simplified"] else "")
+        ok = "-" if data.get("mode") == "quick" else {True: "yes", False: "no", None: "-"}[r["pass"]]
+        lines.append(f"| {r['mesh']} | {r['statue']} | {tri} | {_ratio(c['worst_median'])} | {_ratio(c['worst_hi'])} | "
+                     f"{ok} | {aa['aa_abs_error']:.4f} / {aa['aa_halfwidth']:.4f} | {'yes' if aa['ok'] else 'no'} | "
+                     f"{'-' if r['k_wide'] is None else r['k_wide']} |")
+    lines += ["", "## Masks beside the field (timed, reported, not gated)", "",
+              "Triangles not drawn (skipped) and wrongly hidden pixels, from the timed runs' stats pass, first seed. The "
+              "last three columns are the widened stored mask that was actually timed. Holes are reported only.", "",
+              "| mesh | field skipped | field wrong px | stored mask skipped | stored mask wrong px | widened k | "
+              "widened mask skipped | widened mask wrong px |",
+              "|---|---:|---:|---:|---:|---:|---:|---:|"]
+    for r in data["meshes"]:
+        seed = next(iter(r["holes"]), None)
+        h = r["holes"].get(seed, {}) if seed else {}
+        g = lambda arm, key: pct(h.get(arm, {}).get(key), 3)  # noqa: E731
+        k = "-" if r["k_wide"] is None else r["k_wide"]
+        lines.append(f"| {r['mesh']} | {g('field', 'skipped_share')} | {g('field', 'wrong_px_share')} | "
+                     f"{g('stored_mask', 'skipped_share')} | {g('stored_mask', 'wrong_px_share')} | {k} | "
+                     f"{g('stored_mask_wide', 'skipped_share')} | {g('stored_mask_wide', 'wrong_px_share')} |")
+    lines += ["", "The widened stored mask is an APPROXIMATION of step 1's equal-quality rule: a unit is drawn when any of "
+              "the k nearest anchors of each anchor saw it (the union of each anchor's k nearest anchors), where step 1 "
+              "unions the camera's own k nearest stored views; the tool has no arm for the latter.", ""]
+    lines += ["## Reported arms (never gated)", "",
+              "Median over the held-out views of each ratio, worst seed (the largest). Below 1 means the first arm is faster.",
+              "", "| mesh | stored mask / whole | widened mask / whole | field / widened mask | field / stored mask |",
+              "|---|---:|---:|---:|---:|"]
+    for r in data["meshes"]:
+        rep = r["reported"]["median_ratio_per_seed"]
+
+        def worst(label: str) -> str:
+            vals = rep.get(label, {})
+            return _ratio(max(vals.values())) if vals else "-"
+
+        lines.append(f"| {r['mesh']} | {worst('stored_mask/whole')} | {worst('stored_mask_wide/whole')} | "
+                     f"{worst('field/stored_mask_wide')} | {worst('field/stored_mask')} |")
+    lines.append("")
+    lines += ["", "## Cost breakdown per mesh (idea 179's --mode profile; reported, a measurement aid)", ""]
+    for r in data["meshes"]:
+        if not r["cost"]:
+            continue
+        lines += [f"**{r['mesh']}**", "", "| stage | GPU us | GPU us minus draw |", "|---|---:|---:|"]
+        lines += [f"| {c['name']} | {c.get('gpu_us', float('nan')):.1f} | {c.get('gpu_minus_draw_us', float('nan')):.1f} |"
+                  for c in r["cost"]]
+        lines.append("")
+    lines += ["## Pictures (whole, field, stored masks; 3 views per mesh; read and confirmed before a result counts)", ""]
+    for r in data["meshes"]:
+        for p in r["pictures"]:
+            if p:
+                lines.append(f"- {p}")
+    lines += ["", "## Limitation", "", data["disclaimer"], ""]
+    if data.get("incomplete"):
+        lines += ["## Stops and notes", ""] + [f"- {x}" for x in data["incomplete"]] + [""]
+    return lines
+
+
+def write_gate_summary(run_dir: Path, data: Dict[str, Any]) -> Path:
+    out = Path(run_dir) / "gate_summary.md"
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text("\n".join(gate_summary_lines(data)) + "\n", encoding="utf-8")
+    return out
+
+
 if __name__ == "__main__":
     raise SystemExit(main())

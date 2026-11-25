@@ -11,12 +11,12 @@ This index covers all 178 ideas. Project overview: [root README](../../README.md
 | Status | Ideas |
 |---|---|
 | PASS | 54 |
-| FAIL | 83 |
+| FAIL | 84 |
 | INCOMPLETE | 19 |
 | NOT RUN | 17 |
-| NOT IMPLEMENTED | 5 |
+| NOT IMPLEMENTED | 4 |
 
-**0 of the 156 recorded full verdicts do not currently count**: their integrity check is BROKEN, usually because the code or a binary changed after the run. Each idea's document gives the reason. They record what was measured then, and need a re-run to count again.
+**0 of the 157 recorded full verdicts do not currently count**: their integrity check is BROKEN, usually because the code or a binary changed after the run. Each idea's document gives the reason. They record what was measured then, and need a re-run to count again.
 
 - **Status** is the idea's full-run `verdict.json`. A quick smoke run proves wiring only and is never a verdict (rule 5).
 - **Verdicts are local run outputs**, read when this page was generated. A PASS or FAIL counts only with integrity OK (rule 10).
@@ -92,7 +92,7 @@ Idea 01's model moved to the mesh with the most measured per-view root-split hea
 | 63 | [hdc_3bands_fresh_seeds](../../playground/63_hdc_3bands_fresh_seeds/README.md) | Idea 23 re-run on 8 more fresh seeds, the same gate. | **FAIL** (6/8 units) | REVIEW | [folder](../../playground/63_hdc_3bands_fresh_seeds/) | [plan](../../.ignore/implementation/plan_passing_ideas_confirmations.md) |
 | 64 | [hdc_ensemble_fresh_seeds](../../playground/64_hdc_ensemble_fresh_seeds/README.md) | Idea 24's seed ensembles re-run as 8 fresh ensembles, the same gate. | **FAIL** (7/8 units) | REVIEW | [folder](../../playground/64_hdc_ensemble_fresh_seeds/) | [plan](../../.ignore/implementation/plan_passing_ideas_confirmations.md) |
 | 12 | [_hdc_offset_nonparametric](../../playground/129_hdc_offset_nonparametric/README.md) | Idea 21's Model 1 offset on hdc with a train-chosen constant, kNN and boosted-tree offset arms. | **FAIL** (0/2 units) | not checked | [folder](../../playground/129_hdc_offset_nonparametric/) | [plan](../../.ignore/implementation/plan_hdc_offset_nonparametric.md) |
-| 17 | [_axis_split_near_view_holdout](../../playground/177_axis_split_near_view_holdout/README.md) | Idea 22's axis-split Model 1 tested on unseen views close to the trained ones, sorted by their angle to the nearest trained view, with the early stop fixed and training on the GPU. | Not run (smoke: INCOMPLETE) | not checked | [folder](../../playground/177_axis_split_near_view_holdout/) | [plan](../../.ignore/implementation/plan_177_axis_split_near_view_holdout.md) |
+| 17 | [_axis_split_near_view_holdout](../../playground/177_axis_split_near_view_holdout/README.md) | Idea 22's axis-split Model 1 tested on unseen views close to the trained ones, sorted by their angle to the nearest trained view, with the early stop fixed and training on the GPU. | **FAIL** (0/8 units) | not checked | [folder](../../playground/177_axis_split_near_view_holdout/) | [plan](../../.ignore/implementation/plan_177_axis_split_near_view_holdout.md) |
 
 ## Partitioner gradient and structure selection
 
@@ -249,7 +249,7 @@ Skipping work behind visible content, with curved surfaces or a pose-to-depth-cu
 | 17 | [_ray_scene_shadow_count](../../playground/176_ray_scene_shadow_count/README.md) | A count, without timing, of box tests for sun shadow rays through a two-level tree in the scene: the per-view root split of ideas 75 and 81 against the default tree, the plain tree and the best fixed tree per mesh. | Not implemented | not checked | [folder](../../playground/176_ray_scene_shadow_count/) | [plan](../../.ignore/implementation/plan_ray_scene_tree_winners.md) |
 | 17 | [_curved_occlusion_large_meshes](../../playground/179_curved_occlusion_large_meshes/README.md) | Idea 27's curved occlusion field on large meshes: one weight set per anchor view fitted on the GPU, blended for the camera and scored in one GPU pass, timed as a whole frame against the whole-mesh draw. | Not run (smoke: INCOMPLETE) | not checked | [folder](../../playground/179_curved_occlusion_large_meshes/) | [plan](../../.ignore/implementation/plan_179_curved_occlusion_large_meshes.md) |
 | 18 | [_two_layer_prefetch_onion](../../playground/180_two_layer_prefetch_onion/README.md) | Two-layer inference on a copy of the onion cache of winners 160 and 165: layer 1 answers now as the winners do, layer 2 runs the network ahead of time for the zone the camera is about to enter. | Not run (smoke: INCOMPLETE) | not checked | [folder](../../playground/180_two_layer_prefetch_onion/) | [plan](../../.ignore/implementation/plan_180_two_layer_prefetch_onion.md) |
-| 18 | [_curved_occlusion_statues](../../playground/183_curved_occlusion_statues/README.md) | Idea 179's curved occlusion field tried on four large statues with complex, self-hiding features (Lucy, Happy Buddha, Armadillo, Thai Statue): does the dragon pattern hold? | Not implemented | not checked | [folder](../../playground/183_curved_occlusion_statues/) | [plan](../../.ignore/implementation/plan_183_curved_occlusion_statues.md) |
+| 18 | [_curved_occlusion_statues](../../playground/183_curved_occlusion_statues/README.md) | Idea 179's curved occlusion field tried on four large statues with complex, self-hiding features (Lucy, Happy Buddha, Armadillo, Thai Statue): does the dragon pattern hold? | Not run (smoke: INCOMPLETE) | not checked | [folder](../../playground/183_curved_occlusion_statues/) | [plan](../../.ignore/implementation/plan_183_curved_occlusion_statues.md) |
 | 15 | [_part_lod_table](../../playground/159_part_lod_table/README.md) | Idea 154's level of detail per part taken from a table by camera region, as idea 145 stores answers, with no network at run time. | **FAIL** | not checked | [folder](../../playground/159_part_lod_table/) | [plan](../../.ignore/implementation/plan_part_lod_table.md) |
 | 16 | [_table_normal_bins_gpu](../../playground/161_table_normal_bins_gpu/README.md) | Idea 147's table plus normal bins with the row lookup, the bin test and the draw commands all done on the GPU; the CPU only starts the frame. | Not implemented | not checked | [folder](../../playground/161_table_normal_bins_gpu/) | [plan](../../.ignore/implementation/plan_table_normal_bins_gpu.md) |
 

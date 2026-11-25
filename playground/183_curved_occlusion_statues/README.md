@@ -4,7 +4,7 @@
 
 **Abstract:** Idea 179 rests on its 12-mesh gate and is conditionally good: its field skips 30.5 % of the triangles on dragon_res1, a mesh that hides much of itself, and 3.0 % on T500k_1. This idea asks whether the dragon pattern holds on other large meshes with complex, self-hiding features. The four statues come from the Stanford 3D Scanning Repository and are not in the repository; Lucy and the Thai Statue are also made into simplified copies of about 1 and 2.5 million triangles by uniform vertex clustering. Idea 179's scripts and tool are called unchanged. Step 1 is idea 179's skip-share check per mesh (full-size field trained on the GPU, held-out views, no frame timed), with one added comparison: the stored mask widened until its wrong pixels are at the field's level. A timed full run on the large self-hiding meshes, with a stated limitation, waits for the owner's choice of gate. Idea 179 is not changed.
 
-**Current status:** **Not implemented**: no flow exists yet.
+**Current status:** No full run. Quick smoke run only: INCOMPLETE (wiring check, never a verdict).
 
 **Integrity check (2026-11-09):** not checked
 
@@ -12,12 +12,21 @@ Status comes from `verdict.json`. Text below this card may be older; if they dis
 
 **Formal declaration**
 
-No gate is declared in code.
+> option A: field faster than the whole-mesh draw on at least 4 of 5 large self-hiding meshes
+
+Decided by `GateSpec`: **at least 4** `large self-hiding mesh`, minimum 5 unit(s).
+
+| Criterion | Must be |
+|---|---|
+| `med_whole` | `< 1` |
+| `hi_whole` | `< 1` |
+
+Baseline: the whole-mesh draw (one draw call, hardware back-face culling), same tool, same rounds, every cost inside.
 
 Note: Gate PROPOSED 2026-11-25, not confirmed (configs/gate.yaml; the owner picks): A (recommended) arm field faster than the whole-mesh draw on at least 4 of the 5 large self-hiding meshes (armadillo, happy_buddha, lucy_2m5, thai_statue_2m5, dragon_res1), worst of 3 seeds, median and 95 % upper end of field / whole below 1, inference counted, stored masks timed and reported; B the same on 5 of 5; C also not slower than the stored mask at equal wrong pixels (expected to FAIL). STEP 1 DONE 2026-11-25 (skip-share check; no frame timed, never a result): the dragon pattern holds on all four statues. Triangles the trained field skips at the median held-out view: armadillo 30.9 % (break-even 4.3 %), happy_buddha 35.1 % (1.4 %), Thai Statue 25.4 % at its full 10 million triangles (0.1 %) and 27.4 % as a 2.5 million copy (0.6 %), Lucy 25.7 % as a 2.5 million copy (0.6 %; not run at full size: memory); dragon_res1 30.5 % for comparison. Wrong pixels 0.04 to 0.08 % (reported only). Projected saving 25 to 34 % of the whole-mesh draw (a projection from idea 179's quick-run rates). A stored mask widened to the field's wrong pixels still skips about 50 to 58 %, more than the field on every mesh. Full-run estimate about 95 minutes, plus or minus a third. No flow, no timed run, no verdict.
 
 - **Folder:** [`playground/183_curved_occlusion_statues/`](./)
-- **Flow:** not written yet
+- **Flow:** [`scripts/run_flow.py`](./scripts/run_flow.py)
 - **Plan:** [`plan_183_curved_occlusion_statues.md`](../../.ignore/implementation/plan_183_curved_occlusion_statues.md)
 - **Backlog:** `idea-183-step1` in `.ignore/todo/todo.md`
 
@@ -26,7 +35,8 @@ All ideas: [`doc/ideas/README.md`](../../doc/ideas/README.md)
 <!-- idea-card:end -->
 
 Status: **STEP 1 DONE (2026-11-25): the skip-share check. NO FRAME TIMED, no result, no verdict, no speed claim.**
-The gate is only **PROPOSED** (`configs/gate.yaml`); the owner picks an option. The timed full run is not built.
+The gate is **CONFIRMED** (`configs/gate.yaml`, option A, owner, 2026-11-25). Step 2, the timed flow, is written (see
+"Step 2: timed run" below); it has not been run.
 Plan: `.ignore/implementation/plan_183_curved_occlusion_statues.md`. Parent: idea 179
 (`playground/179_curved_occlusion_large_meshes/`), called unchanged and never edited.
 
@@ -151,7 +161,7 @@ session's timing checks), then goes. Time: 1 to 10 minutes per mesh, most of it 
 
 ## Proposed gate for the timed full run (the owner picks; nothing is decided)
 
-`configs/gate.yaml`, status PROPOSED. Shared by every option: arm `field` (idea 179's, unchanged, inference counted)
+`configs/gate.yaml`, status CONFIRMED (option A, 2026-11-25; the options as written then are kept there). Shared by every option: arm `field` (idea 179's, unchanged, inference counted)
 against the whole-mesh draw; one unit per large self-hiding mesh (armadillo, happy_buddha, lucy_2m5, thai_statue_2m5,
 dragon_res1); a unit passes when, for the worst of 3 seeds, the median over its 108 held-out views of field / whole is
 below 1 and the 95 % bootstrap upper end is below 1; A/A twin and RTX 3080 else INCOMPLETE; wrongly hidden parts
@@ -170,10 +180,51 @@ training 3, the rest 3), plus or minus a third, cooldowns not included. Timeout 
 
 ## Files
 
-- `configs/gate.yaml` (PROPOSED), `configs/statues.yaml` (the meshes and how each was made).
+- `configs/gate.yaml` (CONFIRMED, option A), `configs/statues.yaml` (the meshes and how each was made).
 - `scripts/mesh_prep.py` (PLY to OBJ, vertex clustering), `scripts/statue_skip_share.py` (the check),
   `scripts/equal_quality.py` (the stored mask at the field's wrong pixels), `scripts/report.py` (the table and the
   picture sheets), `scripts/estimate.py` (minutes of the proposed full run).
 - `tests/` (21 small tests: the PLY reader, the clustering, the equal-quality rules, the table, the static facts).
 - Records: `playground/_output/183_curved_occlusion_statues/skip_share/` (`summary.md`, per mesh `skip_share.md`,
   `skip_share.json`, `equal_quality.json`, `run.json`; `pictures/<mesh>_whole_field_mask.png`).
+
+## Step 2: timed run (written 2026-11-25; not run; the orchestrator runs it)
+
+Gate: `configs/gate.yaml`, **CONFIRMED by the owner 2026-11-25: option A.** PASS when arm `field` is faster than the
+whole-mesh draw on at least 4 of the 5 large self-hiding meshes (armadillo, happy_buddha, lucy_2m5, thai_statue_2m5,
+dragon_res1). A mesh passes when, for the worst of seeds 1337, 2024 and 7, the median over its 108 held-out views of
+field / whole is below 1 and the 95 % bootstrap upper end is below 1. The A/A twin `whole_b` must be within 0.25 % of 1
+with half-width at most 0.5 %, else INCOMPLETE. The renderer must be an RTX 3080, else INCOMPLETE. The stored mask and the
+widened stored mask are timed and reported, not gated. Holes are reported only.
+
+Commands (run by the orchestrator, from the repository root):
+
+    playground\183_curved_occlusion_statues\run_all.bat --quick    wiring and rates: 2 meshes, 1 seed; ends INCOMPLETE (exit 3)
+    playground\183_curved_occlusion_statues\run_all.bat            the full run; refused without a quick projection made with this tool binary and above 180 min
+    tools\training\.venv\Scripts\python.exe -m pytest playground\183_curved_occlusion_statues\tests -q
+
+The full run stops with ERROR (exit 1) when CUDA is not the device, when a converted mesh is missing, or when a command
+times out or stalls. A rendering or control problem is INCOMPLETE (exit 3). Outputs: `playground/_output/183_curved_occlusion_statues/<quick|full>/`
+(`verdict.json`, `gate_summary.md`, `run.json`, `quick_projection.json` for the quick run, `pictures/`).
+
+What the flow does, in order: prepare (meshes, CUDA check, renderer) -> idea 179's `source`, `tool`, `labels`, `train`,
+`headroom`, `train`, `check` stages, called by import (training views from `configs/timed.json`, 2048 by default) -> share and equal-quality
+per mesh and seed (idea 179's share stage and step 1's `equal` stage) -> widened masks (k from the equal stage) ->
+timing (idea 179's tool, `--mode time`, five arms, shuffled rounds, 5 warm-up and 20 timed) -> `--mode profile` per
+mesh (cost breakdown, reported) -> `--mode shots` at 3 views (pictures) -> holes (reported) -> gate and summary.
+
+Limits and choices, stated here so the owner can read them:
+
+- Every external command goes through the flow's own runner: a timeout of about 2 times the estimate (`configs/timed.json`,
+  `timeouts_minutes`; re-set after the quick run) and a stall watch (no new output for 900 s). Idea 179's stages issue
+  their commands through the same runner for this process only (its files are not changed).
+- Training runs in process on CUDA; it has no command timeout of its own, only the stall watch of the flow.
+- The widened mask is built by the flow as the union of each anchor's k nearest anchors, and the tool's mask arm then
+  picks the nearest anchor (idea 179's tool has no arm for the camera's own k nearest views). Its k is the step 1 rule's.
+- The thermal rule: after 2 hours of heavy GPU work, idle 50 minutes unless the GPU reads below 47 C (nvidia-smi).
+- The quick projection is linear in views, rounds, arms and seeds, timing scaled by triangles; plus or minus a third;
+  cooldown idle, profile and pictures not counted. The full run is refused above 180 minutes (179's limit), and a
+projection made with another tool binary is refused. A refusal writes an INCOMPLETE verdict (exit 3).
+- The bootstrap resamples (2000) and seed, and the A/A limits, are in `configs/timed.json` because gate.yaml states the
+  A/A limits in prose. Everything else of the gate is read from gate.yaml.
+- Nothing here has been run. The unit tests (`tests/test_gate_math.py`, `tests/test_flow_static.py`) are pure or static.

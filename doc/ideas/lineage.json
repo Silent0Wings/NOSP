@@ -3882,7 +3882,7 @@
    "builds_on": [
     "56_classifier_vs_sah"
    ],
-   "status": "not run",
+   "status": "FAIL",
    "plans": [
     "plan_177_axis_split_near_view_holdout.md"
    ],
@@ -5401,7 +5401,7 @@
   }
  ],
  "fail_class_counts": {
-  "failed": 102,
+  "failed": 103,
   "by_class": {
    "idea": 14,
    "model": 5,
@@ -5410,6 +5410,6 @@
    "gate_rule": 1,
    "invalid": 0
   },
-  "unclassified": 76
+  "unclassified": 77
  }
 }
