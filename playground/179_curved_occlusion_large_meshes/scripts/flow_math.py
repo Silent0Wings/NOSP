@@ -228,33 +228,104 @@ def stop_quick_slower(ratios: Dict[str, float], limit: float) -> Optional[str]:
 
 # -- the full-run estimate --------------------------------------------------------------------------------------
 
+FIT_KINDS = ("atlas", "one_set", "hyper")
+LINES = tuple(f"{k}_step_s" for k in FIT_KINDS) + ("core_frame_ns", "extra_frame_ns")
+# Each line is two rates: <line>_fixed and <line>_per_view_kunit (a fit's optimiser step) or _per_mtri (a timed frame).
+LINE_SLOPE = {line: ("per_view_kunit" if line.endswith("_step_s") else "per_mtri") for line in LINES}
+RATE_KEYS = ("label_s_per_view_mtri", "stats_s_per_view_arm", "fixed_s_per_tool_run") \
+    + tuple(f"{line}_fixed" for line in LINES) + tuple(f"{line}_{LINE_SLOPE[line]}" for line in LINES)
+# A line's two rates may each be 0 (through the origin, or flat), not both; the other rates must be positive.
+RATE_MAY_BE_ZERO = RATE_KEYS[3:]
+
+
+def fit_line(points: Sequence[Tuple[float, float]]) -> Tuple[float, float]:
+    """y = a + b x through the measured points, least squares, with a >= 0 and b >= 0. One point, or points at one x,
+    give the line through the origin (b = sum y / sum x). A negative slope becomes the flat line at the mean; a
+    negative intercept becomes the line through the origin."""
+    pts = [(float(x), float(y)) for x, y in points]
+    if not pts or any(x <= 0 or y < 0 for x, y in pts):
+        raise ValueError("fit_line needs points with x > 0 and y >= 0")
+    n = len(pts)
+    mx, my = sum(x for x, _ in pts) / n, sum(y for _, y in pts) / n
+    sxx = sum((x - mx) ** 2 for x, _ in pts)
+    origin = (0.0, sum(y for _, y in pts) / sum(x for x, _ in pts))
+    if sxx <= 1.0e-18 * max(mx * mx, 1.0e-300):
+        return origin
+    slope = sum((x - mx) * (y - my) for x, y in pts) / sxx
+    if slope < 0.0:
+        return (my, 0.0)
+    intercept = my - slope * mx
+    if intercept < 0.0:
+        return origin
+    return (intercept, slope)
+
+
+def arm_wall_ns(rounds_ms: float, passes: int, frames: int, arm_cost_ns: Dict[str, float]) -> Dict[str, float]:
+    """The wall time of one timed frame of each arm of a timing run. The run's rounds took rounds_ms for `passes`
+    passes (views x rounds, warm-up included) of every arm over `frames` frames; that wall time is shared between the
+    arms in proportion to what each one is known to cost per frame (arm_cost_ns: its GPU or submit time plus every
+    timed repeat of its host decisions). What no arm accounts for (glFinish, the query read) is spread the same way."""
+    total = sum(float(v) for v in arm_cost_ns.values())
+    if passes <= 0 or frames <= 0 or not arm_cost_ns or not total > 0:
+        raise ValueError("arm_wall_ns needs passes, frames and positive arm costs")
+    per_frame_all = float(rounds_ms) * 1.0e6 / (int(passes) * int(frames))
+    return {a: per_frame_all * float(v) / total for a, v in arm_cost_ns.items()}
+
+
 def estimate_minutes(plan: Dict[str, Any], rates: Dict[str, float]) -> Dict[str, Any]:
     """Full-run minutes from the quick run's measured rates.
 
-    plan: {"meshes": {name: {"triangles", "units"}}, "seeds": n, "train_views", "held_views", "frames", "rounds",
-           "arms": n arms per timing run, "extra_models": models trained beside the atlas per seed (one_set, hyper),
-           "sweep_models": extra atlases of the D sweep (first seed only)}
-    rates: {"label_s_per_view_mtri": seconds per view and million triangles, "fit_s_per_view_kunit": seconds per fitted
-            view and thousand units (one atlas), "frame_ns_per_mtri": the mean frame of an arm per million triangles,
-            "fixed_s_per_tool_run": process start, mesh load, uploads, stats pass}
-    A missing or non-positive rate raises."""
-    for key in ("label_s_per_view_mtri", "fit_s_per_view_kunit", "frame_ns_per_mtri", "fixed_s_per_tool_run"):
-        if key not in rates or not float(rates[key]) > 0:
+    plan: {"meshes": {name: {"triangles", "units", "tier": bool, "large": bool}}, "seeds": n, "train_views",
+           "held_views", "frames", "rounds" (warm-up + timed),
+           "arms": {"core": arms timed on every seed, "core_tier": more of them on a tier mesh,
+                    "extra": arms timed on the first seed only, "extra_tier": more of them on a tier mesh},
+           "fits": {"sweep": extra atlases (the D sweep, first seed), "one_set": single-set fits per mesh,
+                    "hyper": network fits per mesh},        (one atlas per seed is always fitted)
+           "steps": {"atlas", "one_set", "hyper": optimiser steps of one fit}}
+    rates: RATE_KEYS. Two kinds of cost are lines, not proportions. One optimiser step of a fit costs
+           fixed + per_view_kunit x views x thousand units (a small fit is all fixed cost, a large one all slope).
+           The wall time of one timed frame of one arm costs fixed + per_mtri x million triangles, measured apart for
+           the every-seed arms (core) and the first-seed arms (extra): the fixed part is the clear, the passes and the
+           timed host repeats.
+    A missing rate, or a non-positive one where it must be positive, raises."""
+    for key in RATE_KEYS:
+        if key not in rates or float(rates[key]) < 0 or (key not in RATE_MAY_BE_ZERO and not float(rates[key]) > 0):
             raise ValueError(f"no measured rate {key}")
+    for line in LINES:
+        if not float(rates[f"{line}_fixed"]) + float(rates[f"{line}_{LINE_SLOPE[line]}"]) > 0:
+            raise ValueError(f"no measured rate {line}")
     seeds = int(plan["seeds"])
+    arms, fits, steps = plan["arms"], plan["fits"], plan["steps"]
+
+    def fit_seconds(kind: str, n_views: int, kunit: float) -> float:
+        return int(steps[kind]) * (float(rates[f"{kind}_step_s_fixed"])
+                                   + float(rates[f"{kind}_step_s_per_view_kunit"]) * n_views * kunit)
     per_mesh: Dict[str, float] = {}
+    parts = {"labels": 0.0, "training": 0.0, "timing": 0.0, "stats": 0.0, "tool_runs": 0.0}
     for name, m in plan["meshes"].items():
         mtri, kunit = float(m["triangles"]) / 1.0e6, float(m["units"]) / 1.0e3
+        tier = bool(m.get("tier", False))
         views = int(plan["train_views"]) + int(plan["held_views"])
         labels = views * mtri * float(rates["label_s_per_view_mtri"])
-        one_fit = int(plan["train_views"]) * kunit * float(rates["fit_s_per_view_kunit"])
-        train = one_fit * (seeds * (1 + int(plan["extra_models"])) + int(plan["sweep_models"])) \
-            + int(plan["held_views"]) * kunit * float(rates["fit_s_per_view_kunit"])
-        timing = seeds * (int(plan["held_views"]) * int(plan["rounds"]) * int(plan["arms"]) * int(plan["frames"])
-                          * mtri * float(rates["frame_ns_per_mtri"]) * 1.0e-9 + float(rates["fixed_s_per_tool_run"]))
-        fixed = 4.0 * float(rates["fixed_s_per_tool_run"])  # info, labels (twice), check and pictures
-        per_mesh[name] = (labels + train + timing + fixed) / 60.0
-    return {"minutes": sum(per_mesh.values()), "per_mesh": per_mesh}
+        tv = int(plan["train_views"])
+        train = fit_seconds("atlas", tv, kunit) * (seeds + int(fits["sweep"])) \
+            + fit_seconds("one_set", tv, kunit) * int(fits["one_set"]) + fit_seconds("hyper", tv, kunit) * int(fits["hyper"]) \
+            + fit_seconds("atlas", int(plan["held_views"]), kunit)   # the headroom stage's per-view fits
+        core = int(arms["core"]) + (int(arms["core_tier"]) if tier else 0)
+        extra = int(arms["extra"]) + (int(arms["extra_tier"]) if tier else 0)
+        frame_core = float(rates["core_frame_ns_fixed"]) + float(rates["core_frame_ns_per_mtri"]) * mtri
+        frame_extra = float(rates["extra_frame_ns_fixed"]) + float(rates["extra_frame_ns_per_mtri"]) * mtri
+        timed_frames = int(plan["held_views"]) * int(plan["rounds"]) * int(plan["frames"])
+        timing = timed_frames * (seeds * core * frame_core + extra * frame_extra) * 1.0e-9
+        stats = int(plan["held_views"]) * (seeds * core + extra) * float(rates["stats_s_per_view_arm"])
+        # Tool runs: info, labels (twice), pictures, the probe of a large mesh, one timing run per seed, one check per model.
+        runs = 4 + (1 if m.get("large", True) else 0) + seeds + (seeds + int(fits["sweep"]) + int(fits["one_set"])
+                                                               + int(fits["hyper"]))
+        tool = runs * float(rates["fixed_s_per_tool_run"])
+        for key, value in (("labels", labels), ("training", train), ("timing", timing), ("stats", stats), ("tool_runs", tool)):
+            parts[key] += value / 60.0
+        per_mesh[name] = (labels + train + timing + stats + tool) / 60.0
+    return {"minutes": sum(per_mesh.values()), "per_mesh": per_mesh, "parts": parts}
 
 
 def check_estimate(minutes: float, limit: float) -> None:

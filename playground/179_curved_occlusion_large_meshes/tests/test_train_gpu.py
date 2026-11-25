@@ -109,3 +109,12 @@ def test_cuda_scores_equal_the_numpy_scores_and_the_other_trainers_return_usable
     assert [w.shape for w, _ in layers] == [(8, 4), (8, 8), (18, 8)] and r2["loss"][-1] <= r2["loss"][0]
     out = FC.hyper_forward(layers, omega, rho)
     assert out.shape == (10, 18) and np.isfinite(out).all()
+
+
+@pytest.mark.skipif(not _has_cuda(), reason="CUDA is not available")
+def test_the_fit_step_probe_times_one_step_of_each_trainer_and_keeps_nothing():
+    """The estimate's timing aid: a positive time per optimiser step for the three trainers, on CUDA, at the asked size."""
+    info = TG.resolve_cuda()
+    rec = TG.fit_step_probe(info, views=24, units=96, D=16, hidden=[8, 8], steps=4)
+    assert rec["device"] == "cuda" and (rec["views"], rec["units"], rec["D"]) == (24, 96, 16)
+    assert set(rec["step_seconds"]) == {"atlas", "one_set", "hyper"} and all(v > 0 for v in rec["step_seconds"].values())

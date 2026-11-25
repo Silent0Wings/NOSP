@@ -5,9 +5,11 @@
 // camera position a curved field scores every unit; a unit below the threshold is skipped. The gated arm:
 //   1. host: zone test (2 degrees, winner 160's validity ball). Inside the zone the stored command list is drawn again.
 //   2. on leaving the zone: host blends the weights of the 3 nearest anchor views and computes the 4 + 2 D coefficients
-//      in closed form (no network call), one 2 KB upload.
-//   3. GPU: one compute dispatch scores every unit from the FP16 cos/sin table and writes one indirect command per unit
-//      (count 0 when skipped). One glMultiDrawElementsIndirect. Nothing is read back.
+//      in closed form (no network call); they travel to the GPU as one uniform array (2 KB, one glUniform4fv).
+//   3. GPU: one pass scores every unit from the FP16 cos/sin table and writes one indirect command per unit (count 0
+//      when skipped): the vertex stage of a point draw (--score-pass vertex, the flow's setting) or a compute dispatch.
+//      One glMultiDrawElementsIndirect. Nothing is read back.
+// What a rescoring costs and why the path is this one: --mode profile (README, "Where the time goes").
 // Fallbacks (the whole mesh is drawn, counted as it is): no model file, a model that fails its load-time self-check,
 // a model made for other units, a camera outside the trained distance shells.
 //
@@ -18,6 +20,8 @@
 //   --mode shots   --mesh OBJ --poses CSV [--rows FILE] --arm NAME=KIND[:FILE]... --out PREFIX
 //   --mode time    --mesh OBJ --poses CSV [--rows FILE] --arm NAME=KIND[:FILE]... --frames N --path-amp DEG
 //                  --warmup W --repeats R --order-seed S --out PREFIX [--stats-stride K] [--allow-battery]
+//   --mode profile --mesh OBJ --poses CSV [--rows FILE] --model FILE [--max-views 4] [--frames 64] [--path-amp 4]
+//                  [--warmup 3] [--repeats 15]     stage costs of a rescoring, by difference (a measurement aid)
 //   common: [--rig X,Y,Z --unit R] (the field's frame; default: the mesh bounds) [--cluster 64] [--max-group 64]
 //           [--table-rig X,Y,Z --table-unit R] (the frame winner 145's table is keyed on; default: the field's frame)
 //           [--width W --height H] [--zone-deg 2] [--shells-per-octave 2] [--score-pass compute|vertex]
@@ -25,18 +29,25 @@
 // Arm kinds:
 //   whole          the whole mesh, one draw, hardware back-face culling, unit order (the baseline; twice for the A/A pair)
 //   whole_orig     the whole mesh in the OBJ's own triangle order (reported: does the unit order change the baseline?)
-//   field          a model file (atlas, one_set or hyper: the file says which), zone cache on
-//   field_vs       the same field, the scoring pass run as the vertex stage of a point draw with the rasterizer off (one
-//                  vertex per unit) instead of a compute dispatch: the frame stays in the graphics pipeline (reported)
-//   field_compute  the same field, the scoring pass named as a compute dispatch (what `field` uses unless --score-pass
-//                  vertex is given)
+//   whole_mdi      the whole mesh through the field's submission path: one indirect command per unit, nothing skipped
+//                  (reported: does the path itself cost anything against the one draw call?)
+//   field          a model file (atlas, one_set or hyper: the file says which), zone cache on; the scoring pass is
+//                  --score-pass (compute unless given)
+//   field_vs       the same field, the scoring pass named as the vertex stage of a point draw with the rasterizer off
+//                  (one vertex per unit): the frame stays in the graphics pipeline
+//   field_compute  the same field, the scoring pass named as a compute dispatch
+//   field_lru      the same field keeping the command lists of the last 4 zones (least recently used replaced): a camera
+//                  that comes back to a zone finds its list again (reported)
+//   field_wide     the same field with a zone of twice --zone-deg: fewer rescorings, a staler list (reported; its wrong
+//                  pixels are in the stats beside its time)
 //   field_nocache  the same, rescoring every frame (shows the uncached cost openly)
-//   field_cpu      the same field scored on the CPU with AVX2, the command list uploaded on each rescoring (reported:
-//                  the cost of doing GPU work on the CPU)
+//   field_cpu      the same field scored on the CPU with AVX2, the command list sent as a new buffer store on each
+//                  rescoring (reported: the cost of doing GPU work on the CPU)
 //   mask           the nearest-view stored mask (a .x179m file), zone cache on
 //   table          winner 145's stored table (a .tbl file of scripts/table_export.py), idea 79's groups
 // The hyper model's network runs on the GPU (three small dispatches and one for the coefficients), never on the CPU in
-// a timed path. Every scoring is a GPU compute pass; the CPU scorers are the untimed reference and the field_cpu arm.
+// a timed path; its coefficients stay in a GPU buffer (the buffer path of the scoring pass). Every scoring is a GPU
+// pass; the CPU scorers are the untimed reference and the field_cpu arm.
 //
 // Outputs. labels: PREFIX_pixels.bin (u32 views x units), PREFIX_flags.bin (u8 views x units, bit 0 = a triangle of the
 // unit faces the camera), PREFIX_units.bin (32 bytes per unit), PREFIX_meta.json. time: PREFIX_samples.csv (every
@@ -53,6 +64,7 @@
 #include "x149_gl.hpp"
 #include "x149_math.hpp"
 #include "x179_field.hpp"
+#include "x179_glx.hpp"
 #include "x179_shaders.hpp"  // generated by CMake from shaders/
 #include "x179_table.hpp"
 
@@ -68,6 +80,7 @@
 #include <cstdlib>
 #include <cstring>
 #include <fstream>
+#include <functional>
 #include <map>
 #include <memory>
 #include <random>
@@ -329,7 +342,8 @@ struct Settings {
 struct ScoreProg {
     GLuint id = 0;
     bool vertex = false;  // the pass runs in the vertex stage of a point draw (no compute dispatch)
-    GLint unitCount = -1, featureCount = -1, tau = -1, rowBase = -1;
+    bool thetaUniform = false;  // theta is a uniform array (one glUniform4fv), not a buffer
+    GLint unitCount = -1, featureCount = -1, tau = -1, rowBase = -1, th = -1;
 };
 
 struct Scene {
@@ -345,6 +359,8 @@ struct Scene {
     GLint denseIn = -1, denseInN = -1, denseOut = -1, denseOutN = -1, denseW = -1, denseB = -1, denseRelu = -1;
     GLint coefW = -1, coefD = -1, coefOmega = -1, coefRho = -1;
     ScoreProg score, scoreOut, maskProg, scoreVs, maskVs;
+    ScoreProg scoreU, scoreUOut, scoreUVs;  // theta as a uniform array: compute, compute with scores out, vertex stage
+    GLuint cmdAllBuf = 0;                   // one command per unit, every unit drawn (the reported arm whole_mdi)
     GLuint emptyVao = 0;
     bool vertexPassOk = false;  // the driver lets a vertex shader write storage buffers (else: the compute pass)
     bool shade = false;  // screenshots: the lit program instead of flat white (never in a timed pass)
@@ -365,6 +381,7 @@ struct Scene {
         std::string err;
         ScoreProg p;
         p.vertex = vertex;
+        p.thetaUniform = defines.find("THETA_UNIFORM") != std::string::npos;
         if (vertex) {
             p.id = MakeProgram({ { kVertexShader, WithDefines(nosp::x179::kScoreShaderSource, defines + "#define VERTEX_PASS\n") },
                                  { kFragmentShader, WithDefines(nosp::x179::kMiscShaderSource, "#define DRAW_FRAG\n") } }, err);
@@ -376,6 +393,7 @@ struct Scene {
         p.featureCount = gl.GetUniformLocation(p.id, "featureCount");
         p.tau = gl.GetUniformLocation(p.id, "tau");
         p.rowBase = gl.GetUniformLocation(p.id, "rowBase");
+        p.th = gl.GetUniformLocation(p.id, "th");
         return p;
     }
 
@@ -453,12 +471,21 @@ struct Scene {
         if (vertexPassOk) {
             scoreVs = MakeScore("", true);
             maskVs = MakeScore("#define MASK_ROW\n", true);
+            scoreUVs = MakeScore("#define THETA_UNIFORM\n", true);
         }
-        for (const ScoreProg* p : { &score, &scoreOut, &maskProg, &scoreVs, &maskVs }) {
+        scoreU = MakeScore("#define THETA_UNIFORM\n");
+        scoreUOut = MakeScore("#define THETA_UNIFORM\n#define OUT_SCORES\n");
+        for (const ScoreProg* p : { &score, &scoreOut, &maskProg, &scoreVs, &maskVs, &scoreU, &scoreUOut, &scoreUVs }) {
             if (p->id == 0) continue;
             gl.UseProgram(p->id);
             gl.Uniform1ui(p->unitCount, unitCount);
         }
+        std::vector<std::uint32_t> all(5 * std::size_t{ unitCount });
+        for (std::uint32_t i = 0; i < unitCount; ++i) {
+            std::uint32_t* o = all.data() + 5 * std::size_t{ i };
+            o[0] = 3 * mesh.units[i].triCount; o[1] = 1u; o[2] = 3 * mesh.units[i].firstTri; o[3] = 0u; o[4] = 0u;
+        }
+        cmdAllBuf = MakeBuffer(kIndirectBuffer, all.size() * 4, all.data(), kStaticDraw);
 
         gl.Disable(0x0BE2);  // blend (raylib turns it on)
         gl.Enable(kDepthTest);
@@ -667,16 +694,34 @@ void RunUnits(const Scene& sc, const ScoreProg& p) {
     gl.MemoryBarrier(kStorageBarrier | kCommandBarrier);
 }
 
-void RunScore(const Scene& sc, const ModelGpu& mg, GLuint thetaBuf, GLuint cmdBuf, bool outScores, bool vertexPass = false) {
-    const ScoreProg& p = outScores ? sc.scoreOut : (vertexPass && sc.vertexPassOk ? sc.scoreVs : sc.score);
+/// True when a model's coefficients can travel as the uniform array of score.comp THETA_UNIFORM.
+bool UniformTheta(const x179::FieldModel& m) { return m.D % 4 == 0 && m.D <= 256; }
+
+/// The scoring pass of one camera into \p cmdBuf. \p theta: the host's coefficients, or null when \p thetaBuf already
+/// holds them (the hyper model's GPU pass). With host coefficients the path is one glUniform4fv and four features per
+/// table load: no buffer upload (that cost about 21 microseconds of GPU time per rescoring, see --mode profile). A model
+/// whose D does not fit the uniform array, or \p allowUniform false (the checks' reference), takes the buffer path.
+void RunScore(const Scene& sc, const ModelGpu& mg, GLuint thetaBuf, const float* theta, GLuint cmdBuf, bool outScores,
+              bool vertexPass = false, bool allowUniform = true) {
+    const bool uni = theta != nullptr && allowUniform && UniformTheta(mg.m);
+    const bool vs = vertexPass && sc.vertexPassOk;
+    const ScoreProg& p = uni ? (outScores ? sc.scoreUOut : (vs ? sc.scoreUVs : sc.scoreU))
+                             : (outScores ? sc.scoreOut : (vs ? sc.scoreVs : sc.score));
+    if (!uni) {
+        if (theta != nullptr) {
+            gl.BindBuffer(kStorageBuffer, thetaBuf);
+            gl.BufferSubData(kStorageBuffer, 0, static_cast<GLsizeiptr>(mg.m.ThetaSize() * 4), theta);
+        }
+        gl.BindBufferBase(kStorageBuffer, 3, thetaBuf);
+    }
     gl.BindBufferBase(kStorageBuffer, 0, sc.unitsBuf);
     gl.BindBufferBase(kStorageBuffer, 1, cmdBuf);
     gl.BindBufferBase(kStorageBuffer, 2, mg.tableBuf);
-    gl.BindBufferBase(kStorageBuffer, 3, thetaBuf);
     if (outScores) gl.BindBufferBase(kStorageBuffer, 4, sc.scoresBuf);
     gl.UseProgram(p.id);
     gl.Uniform1ui(p.featureCount, mg.m.D);
     gl.Uniform1f(p.tau, mg.m.tau);
+    if (uni) gl.Uniform4fv(p.th, static_cast<GLsizei>(1 + mg.m.D / 2), theta);
     RunUnits(sc, p);
 }
 
@@ -720,24 +765,37 @@ void BuildTableRows(const Scene& sc, TableGpu& tg) {
 
 // ---- the arms -------------------------------------------------------------------------------------------
 
-enum class Kind { Whole, WholeOrig, Field, Mask, Table };
+enum class Kind { Whole, WholeOrig, WholeMdi, Field, Mask, Table };
+
+constexpr int kMaxSlots = 4;  // command lists one arm can keep (the reported arm field_lru)
+
+/// The host state of an arm's zone cache: per slot, the camera its command list was scored for. One slot is winner
+/// 160's cache (the gated arm). With more slots the lists of the zones left behind are kept, so a camera that comes
+/// back finds its list again; the least recently used slot is the one replaced.
+struct ZoneState {
+    bool valid[kMaxSlots] = { false, false, false, false };
+    V3 eye[kMaxSlots];
+    std::uint64_t used[kMaxSlots] = { 0, 0, 0, 0 };
+    int current = 0;
+    std::uint64_t rescorings = 0, fallbacks = 0, frames = 0;
+};
 
 struct Arm {
     std::string name, kindText, file;
     Kind kind = Kind::Whole;
     bool cache = true, cpuScore = false;
     int pass = -1;  // the scoring pass: -1 the run's default (--score-pass), 0 compute dispatch, 1 vertex stage
+    int slots = 1;            // zone-cache slots: 1 (the gated arm) or kMaxSlots (field_lru)
+    float zoneScale = 1.0f;   // the zone's angle against --zone-deg (field_wide: 2)
     int model = -1, mask = -1, table = -1;
-    GLuint cmdBuf = 0, thetaBuf = 0;
-    // host state of the zone cache
-    bool valid = false;
-    V3 storedEye;
-    std::uint64_t rescorings = 0, fallbacks = 0, frames = 0;
+    GLuint cmdBuf[kMaxSlots] = { 0, 0, 0, 0 }, thetaBuf = 0;
+    ZoneState z;
 };
 
 /// What the host decided for one frame; the submit only reads it.
 struct Decision {
     bool rescoring = false, fallback = false;
+    int slot = 0;                       // the command list this frame draws (and, on a rescoring, writes)
     std::uint32_t row = 0, key = 0;
     x179::ViewTerms terms;
     std::vector<float> theta;           // host-computed coefficients (atlas and one_set models)
@@ -753,19 +811,16 @@ struct Runner {
     std::vector<std::uint32_t> cmdScratch;    // field_cpu: the command list uploaded on a rescoring
     bool avx2 = x179::CpuHasAvx2Fma();
 
-    struct Saved {
-        bool valid;
-        V3 storedEye;
-        std::uint64_t rescorings, fallbacks, frames;
-    };
-    static Saved Save(const Arm& a) { return { a.valid, a.storedEye, a.rescorings, a.fallbacks, a.frames }; }
-    static void Restore(Arm& a, const Saved& s) {
-        a.valid = s.valid; a.storedEye = s.storedEye; a.rescorings = s.rescorings; a.fallbacks = s.fallbacks; a.frames = s.frames;
-    }
+    using Saved = ZoneState;
+    static Saved Save(const Arm& a) { return a.z; }
+    static void Restore(Arm& a, const Saved& s) { a.z = s; }
 
     void Setup(Arm& arm) {
         if (arm.kind == Kind::Field || arm.kind == Kind::Mask) {
-            arm.cmdBuf = MakeBuffer(kStorageBuffer, std::size_t{ sc.unitCount } * 20, nullptr);
+            for (int s = 0; s < arm.slots; ++s) {
+                arm.cmdBuf[s] = MakeBuffer(kStorageBuffer, std::size_t{ sc.unitCount } * 20, nullptr,
+                                           arm.cpuScore ? x179::kStreamDraw : kDynamicCopy);
+            }
         }
         if (arm.kind == Kind::Field && arm.model >= 0) {
             const ModelGpu& mg = models[static_cast<std::size_t>(arm.model)];
@@ -784,19 +839,53 @@ struct Runner {
         if (arm.cpuScore) d.counts.resize(sc.unitCount);
     }
 
-    static void Init(Arm& arm) {
-        arm.valid = false;
-        arm.rescorings = arm.fallbacks = arm.frames = 0;
+    static void Init(Arm& arm) { arm.z = ZoneState{}; }
+
+    /// The slot whose stored list is valid for this camera, or -1. The slot in use is tried first: one test per frame
+    /// inside a zone, as with one slot.
+    [[nodiscard]] int FindSlot(const Arm& arm, V3 eye) const {
+        if (!arm.cache) return -1;
+        ZoneParams zone = sc.s.zone;
+        zone.zoneDeg *= arm.zoneScale;
+        const ZoneState& z = arm.z;
+        if (z.valid[z.current] && InsideBall(eye, z.eye[z.current], sc.s.rig, zone)) return z.current;
+        for (int s = 0; s < arm.slots; ++s)
+            if (s != z.current && z.valid[s] && InsideBall(eye, z.eye[s], sc.s.rig, zone)) return s;
+        return -1;
+    }
+
+    static void Hit(Arm& arm, Decision& d, int slot) {
+        arm.z.current = slot;
+        arm.z.used[slot] = arm.z.frames;
+        d.slot = slot;
+    }
+
+    /// A rescoring takes the only slot, a free one, else the least recently used.
+    static void Rescore(Arm& arm, Decision& d, V3 eye) {
+        ZoneState& z = arm.z;
+        int slot = 0;
+        for (int s = 0; s < arm.slots; ++s) {
+            if (!z.valid[s]) { slot = s; break; }
+            if (z.used[s] < z.used[slot]) slot = s;
+        }
+        z.valid[slot] = true;
+        z.eye[slot] = eye;
+        z.used[slot] = z.frames;
+        z.current = slot;
+        ++z.rescorings;
+        d.slot = slot;
+        d.rescoring = true;
     }
 
     /// The host work of one frame: the zone test and, on leaving the zone, the nearest anchors, the blend and the
     /// coefficients (the network of a hyper model is left to the GPU). No GL call.
     void Decide(Arm& arm, const CamState& c, Decision& d) {
-        ++arm.frames;
+        ++arm.z.frames;
         d.rescoring = false;
         d.fallback = false;
+        d.slot = arm.z.current;
         const V3 eye = c.cam.eye;
-        if (arm.kind == Kind::Whole || arm.kind == Kind::WholeOrig) return;
+        if (arm.kind == Kind::Whole || arm.kind == Kind::WholeOrig || arm.kind == Kind::WholeMdi) return;
         if (arm.kind == Kind::Table) {
             const V3 rel = eye - sc.s.tableRig;
             d.key = x179::TableKeyOfEye(rel.x, rel.y, rel.z, sc.s.tableUnit);
@@ -805,26 +894,23 @@ struct Runner {
         const float centre[3] = { sc.s.rig.x, sc.s.rig.y, sc.s.rig.z };
         if (arm.kind == Kind::Mask) {
             const MaskGpu& mk = masks[static_cast<std::size_t>(arm.mask)];
-            if (!mk.usable) { d.fallback = true; ++arm.fallbacks; return; }
-            if (arm.cache && arm.valid && InsideBall(eye, arm.storedEye, sc.s.rig, sc.s.zone)) return;
+            if (!mk.usable) { d.fallback = true; ++arm.z.fallbacks; return; }
+            if (const int hit = FindSlot(arm, eye); hit >= 0) { Hit(arm, d, hit); return; }
             d.terms = x179::TermsOf(centre, sc.s.unit, eye.x, eye.y, eye.z);
             d.row = x179::NearestMaskRow(mk.m, d.terms);
-            d.rescoring = true;
-            arm.valid = true;
-            arm.storedEye = eye;
-            ++arm.rescorings;
+            Rescore(arm, d, eye);
             return;
         }
-        if (arm.model < 0) { d.fallback = true; ++arm.fallbacks; return; }
+        if (arm.model < 0) { d.fallback = true; ++arm.z.fallbacks; return; }
         const ModelGpu& mg = models[static_cast<std::size_t>(arm.model)];
-        if (!mg.usable) { d.fallback = true; ++arm.fallbacks; return; }
-        if (arm.cache && arm.valid && InsideBall(eye, arm.storedEye, sc.s.rig, sc.s.zone)) return;
+        if (!mg.usable) { d.fallback = true; ++arm.z.fallbacks; return; }
+        if (const int hit = FindSlot(arm, eye); hit >= 0) { Hit(arm, d, hit); return; }
         d.terms = x179::TermsOf(centre, sc.s.unit, eye.x, eye.y, eye.z);
         if (!x179::InsideShells(mg.m, d.terms.rho)) {
             // Outside the trained distance shells: the whole mesh. The zone cache holds nothing for this camera.
             d.fallback = true;
-            arm.valid = false;
-            ++arm.fallbacks;
+            arm.z.valid[arm.z.current] = false;
+            ++arm.z.fallbacks;
             return;
         }
         if (mg.m.kind != x179::kKindHyper || arm.cpuScore) {
@@ -838,10 +924,7 @@ struct Runner {
                 d.counts[i] = scores[i] >= mg.m.tau ? 3 * sc.mesh.units[i].triCount : 0u;
             }
         }
-        d.rescoring = true;
-        arm.valid = true;
-        arm.storedEye = eye;
-        ++arm.rescorings;
+        Rescore(arm, d, eye);
     }
 
     [[nodiscard]] bool VertexPass(const Arm& arm) const { return (arm.pass < 0 ? sc.s.scorePass : arm.pass) == 1; }
@@ -851,6 +934,7 @@ struct Runner {
         switch (arm.kind) {
         case Kind::Whole: sc.DrawWhole(c, sc.vaoUnits); return;
         case Kind::WholeOrig: sc.DrawWhole(c, sc.vaoOrig); return;
+        case Kind::WholeMdi: sc.DrawCommands(c, sc.vaoUnits, sc.cmdAllBuf, 0, sc.unitCount); return;
         case Kind::Table: {
             const TableGpu& tg = tables[static_cast<std::size_t>(arm.table)];
             const std::uint32_t key = std::min<std::uint32_t>(d.key, tg.t.keys - 1);
@@ -859,8 +943,8 @@ struct Runner {
         }
         case Kind::Mask:
             if (d.fallback) { sc.DrawWhole(c, sc.vaoUnits); return; }
-            if (d.rescoring) RunMask(sc, masks[static_cast<std::size_t>(arm.mask)], d.row, arm.cmdBuf, VertexPass(arm));
-            sc.DrawCommands(c, sc.vaoUnits, arm.cmdBuf, 0, sc.unitCount);
+            if (d.rescoring) RunMask(sc, masks[static_cast<std::size_t>(arm.mask)], d.row, arm.cmdBuf[d.slot], VertexPass(arm));
+            sc.DrawCommands(c, sc.vaoUnits, arm.cmdBuf[d.slot], 0, sc.unitCount);
             return;
         case Kind::Field: {
             if (d.fallback) { sc.DrawWhole(c, sc.vaoUnits); return; }
@@ -871,19 +955,18 @@ struct Runner {
                         std::uint32_t* o = cmdScratch.data() + 5 * std::size_t{ i };
                         o[0] = d.counts[i]; o[1] = 1u; o[2] = 3 * sc.mesh.units[i].firstTri; o[3] = 0u; o[4] = 0u;
                     }
-                    gl.BindBuffer(kStorageBuffer, arm.cmdBuf);
-                    gl.BufferSubData(kStorageBuffer, 0, static_cast<GLsizeiptr>(cmdScratch.size() * 4), cmdScratch.data());
+                    // A new store each time (glBufferData), not an update in place: the driver need not wait for the
+                    // draws still reading the old list (--mode profile: about 11 against 25 microseconds).
+                    gl.BindBuffer(kIndirectBuffer, arm.cmdBuf[d.slot]);
+                    gl.BufferData(kIndirectBuffer, static_cast<GLsizeiptr>(cmdScratch.size() * 4), cmdScratch.data(), x179::kStreamDraw);
+                } else if (mg.m.kind == x179::kKindHyper) {
+                    RunHyper(sc, mg, d.terms, arm.thetaBuf);
+                    RunScore(sc, mg, arm.thetaBuf, nullptr, arm.cmdBuf[d.slot], false, VertexPass(arm));
                 } else {
-                    if (mg.m.kind == x179::kKindHyper) {
-                        RunHyper(sc, mg, d.terms, arm.thetaBuf);
-                    } else {
-                        gl.BindBuffer(kStorageBuffer, arm.thetaBuf);
-                        gl.BufferSubData(kStorageBuffer, 0, static_cast<GLsizeiptr>(d.theta.size() * 4), d.theta.data());
-                    }
-                    RunScore(sc, mg, arm.thetaBuf, arm.cmdBuf, false, VertexPass(arm));
+                    RunScore(sc, mg, arm.thetaBuf, d.theta.data(), arm.cmdBuf[d.slot], false, VertexPass(arm));
                 }
             }
-            sc.DrawCommands(c, sc.vaoUnits, arm.cmdBuf, 0, sc.unitCount);
+            sc.DrawCommands(c, sc.vaoUnits, arm.cmdBuf[d.slot], 0, sc.unitCount);
             return;
         }
         }
@@ -897,14 +980,14 @@ struct Runner {
 
     /// Triangles the last frame of an arm submitted (untimed, reads the command list back).
     std::uint64_t TrianglesDrawn(const Arm& arm, const Decision& d, std::vector<std::uint32_t>& scratch) const {
-        if (arm.kind == Kind::Whole || arm.kind == Kind::WholeOrig || d.fallback) return sc.triCount;
+        if (arm.kind == Kind::Whole || arm.kind == Kind::WholeOrig || arm.kind == Kind::WholeMdi || d.fallback) return sc.triCount;
         if (arm.kind == Kind::Table) {
             const TableGpu& tg = tables[static_cast<std::size_t>(arm.table)];
             return tg.rowTris[std::min<std::uint32_t>(d.key, tg.t.keys - 1)];
         }
         scratch.resize(5 * std::size_t{ sc.unitCount });
         gl.Finish();
-        gl.BindBuffer(kStorageBuffer, arm.cmdBuf);
+        gl.BindBuffer(kStorageBuffer, arm.cmdBuf[d.slot]);
         gl.GetBufferSubData(kStorageBuffer, 0, static_cast<GLsizeiptr>(scratch.size() * 4), scratch.data());
         std::uint64_t indices = 0;
         for (std::uint32_t i = 0; i < sc.unitCount; ++i) indices += scratch[5 * std::size_t{ i }];
@@ -986,11 +1069,14 @@ Arm ParseArm(const std::string& spec) {
     bool needsFile = true;
     if (k == "whole") { a.kind = Kind::Whole; needsFile = false; }
     else if (k == "whole_orig") { a.kind = Kind::WholeOrig; needsFile = false; }
+    else if (k == "whole_mdi") { a.kind = Kind::WholeMdi; needsFile = false; }
     else if (k == "field") a.kind = Kind::Field;
     else if (k == "field_nocache") { a.kind = Kind::Field; a.cache = false; }
     else if (k == "field_cpu") { a.kind = Kind::Field; a.cpuScore = true; }
     else if (k == "field_compute") { a.kind = Kind::Field; a.pass = 0; }
     else if (k == "field_vs") { a.kind = Kind::Field; a.pass = 1; }
+    else if (k == "field_lru") { a.kind = Kind::Field; a.slots = kMaxSlots; }
+    else if (k == "field_wide") { a.kind = Kind::Field; a.zoneScale = 2.0f; }
     else if (k == "mask") a.kind = Kind::Mask;
     else if (k == "table") a.kind = Kind::Table;
     else Fail("unknown arm kind " + k);
@@ -1079,8 +1165,14 @@ struct CheckResult {
     std::uint64_t differingUnits = 0, boundaryUnits = 0, units = 0;
     std::uint64_t vertexPassDiffering = 0;  // units the vertex-stage pass and the compute pass decide differently
     bool vertexPass = false;         // the vertex-stage pass was available and compared
+    bool uniformPath = false;        // the uniform-coefficient path (the timed one) was compared too
+    float uniformMaxErr = 0.0f;      // its GPU scores against the same CPU reference
+    std::uint64_t uniformDiffering = 0;  // units its passes (compute and vertex stage) decide differently from the CPU
     bool teeth = false;              // a wrong coefficient is detected by the same comparison
-    [[nodiscard]] bool Ok() const { return maxAbsErr <= kScoreTolerance && differingUnits == 0 && teeth && thetaMax <= kScoreTolerance; }
+    [[nodiscard]] bool Ok() const {
+        return maxAbsErr <= kScoreTolerance && uniformMaxErr <= kScoreTolerance && differingUnits == 0 && teeth &&
+               thetaMax <= kScoreTolerance;
+    }
 };
 
 /// Scores every unit on the GPU and on the CPU for each eye and compares. A unit within the tolerance of the
@@ -1092,8 +1184,11 @@ CheckResult CheckModel(const Scene& sc, const ModelGpu& mg, const std::vector<V3
     const GLuint thetaBuf = MakeBuffer(kStorageBuffer, m.ThetaSize() * 4, nullptr);
     const GLuint cmdBuf = MakeBuffer(kStorageBuffer, std::size_t{ U } * 20, nullptr);
     const GLuint cmdBufVs = MakeBuffer(kStorageBuffer, std::size_t{ U } * 20, nullptr);
-    std::vector<std::uint32_t> cmdsVs(5 * std::size_t{ U });
+    std::vector<std::uint32_t> cmdsVs(5 * std::size_t{ U }), cmdsU(5 * std::size_t{ U }), cmdsUVs(5 * std::size_t{ U });
+    std::vector<float> gpuU(U);
     r.vertexPass = sc.vertexPassOk;
+    // The timed path of a host-coefficient model (uniform array, four features per load): checked beside the buffer path.
+    r.uniformPath = m.kind != x179::kKindHyper && UniformTheta(m);
     std::vector<float> w(m.SetSize()), theta(m.ThetaSize()), thetaGpu(m.ThetaSize()), cpu(U), gpu(U), fast(U), bad(U);
     std::vector<std::uint32_t> cmds(5 * std::size_t{ U });
     const float centre[3] = { sc.s.rig.x, sc.s.rig.y, sc.s.rig.z };
@@ -1113,15 +1208,29 @@ CheckResult CheckModel(const Scene& sc, const ModelGpu& mg, const std::vector<V3
             gl.BindBuffer(kStorageBuffer, thetaBuf);
             gl.BufferSubData(kStorageBuffer, 0, static_cast<GLsizeiptr>(theta.size() * 4), theta.data());
         }
-        RunScore(sc, mg, thetaBuf, cmdBuf, true);
+        const auto readList = [&](GLuint buf, std::vector<std::uint32_t>& out) {
+            gl.BindBuffer(kStorageBuffer, buf);
+            gl.GetBufferSubData(kStorageBuffer, 0, static_cast<GLsizeiptr>(out.size() * 4), out.data());
+        };
+        RunScore(sc, mg, thetaBuf, nullptr, cmdBuf, true);
         gl.BindBuffer(kStorageBuffer, sc.scoresBuf);
         gl.GetBufferSubData(kStorageBuffer, 0, static_cast<GLsizeiptr>(U) * 4, gpu.data());
-        gl.BindBuffer(kStorageBuffer, cmdBuf);
-        gl.GetBufferSubData(kStorageBuffer, 0, static_cast<GLsizeiptr>(cmds.size() * 4), cmds.data());
+        readList(cmdBuf, cmds);
         if (sc.vertexPassOk) {
-            RunScore(sc, mg, thetaBuf, cmdBufVs, false, true);
-            gl.BindBuffer(kStorageBuffer, cmdBufVs);
-            gl.GetBufferSubData(kStorageBuffer, 0, static_cast<GLsizeiptr>(cmdsVs.size() * 4), cmdsVs.data());
+            RunScore(sc, mg, thetaBuf, nullptr, cmdBufVs, false, true);
+            readList(cmdBufVs, cmdsVs);
+        }
+        if (r.uniformPath) {
+            RunScore(sc, mg, thetaBuf, theta.data(), cmdBufVs, true);
+            gl.BindBuffer(kStorageBuffer, sc.scoresBuf);
+            gl.GetBufferSubData(kStorageBuffer, 0, static_cast<GLsizeiptr>(U) * 4, gpuU.data());
+            RunScore(sc, mg, thetaBuf, theta.data(), cmdBufVs, false, false);
+            readList(cmdBufVs, cmdsU);
+            cmdsUVs = cmdsU;
+            if (sc.vertexPassOk) {
+                RunScore(sc, mg, thetaBuf, theta.data(), cmdBufVs, false, true);
+                readList(cmdBufVs, cmdsUVs);
+            }
         }
         // For a hyper model the GPU pass scored with the GPU's own theta: mirror it with that theta.
         const float* th = m.kind == x179::kKindHyper ? thetaGpu.data() : theta.data();
@@ -1145,6 +1254,17 @@ CheckResult CheckModel(const Scene& sc, const ModelGpu& mg, const std::vector<V3
                 ++r.differingUnits;
             }
             if (cmds[5 * std::size_t{ i } + 2] != 3 * sc.mesh.units[i].firstTri) ++r.differingUnits;
+            if (r.uniformPath) {
+                r.uniformMaxErr = std::max(r.uniformMaxErr, std::fabs(gpuU[i] - cpu[i]));
+                const std::uint32_t want = drawnCpu ? 3 * sc.mesh.units[i].triCount : 0u;
+                const bool away = std::fabs(cpu[i] - m.tau) > kScoreTolerance;
+                for (const std::vector<std::uint32_t>* list : { &cmdsU, &cmdsUVs }) {
+                    const std::uint32_t* c5 = list->data() + 5 * std::size_t{ i };
+                    const bool wrongCmd = (away && c5[0] != want) || (c5[0] != 0 && c5[0] != 3 * sc.mesh.units[i].triCount) ||
+                                     c5[1] != 1u || c5[2] != 3 * sc.mesh.units[i].firstTri || c5[3] != 0u || c5[4] != 0u;
+                    if (wrongCmd) { ++r.uniformDiffering; ++r.differingUnits; }
+                }
+            }
         }
         if (!r.teeth) {
             // Teeth: one wrong coefficient on the CPU side must show up as a difference above the tolerance.
@@ -1165,12 +1285,14 @@ CheckResult CheckModel(const Scene& sc, const ModelGpu& mg, const std::vector<V3
 void PrintCheck(const char* label, const ModelGpu& mg, const CheckResult& r) {
     std::printf("FIELD_CHECK model=%s kind=%u D=%u K=%u views=%zu fallback_views=%zu units=%llu max_abs_err=%.3g "
                 "differing_units=%llu boundary_units=%llu half_vs_exact_max=%.3g avx2_max=%.3g theta_max=%.3g vertex_pass=%d "
-                "vertex_pass_differing=%llu teeth=%d ok=%d\n",
+                "vertex_pass_differing=%llu uniform_path=%d uniform_max_abs_err=%.3g uniform_differing=%llu teeth=%d ok=%d\n",
                 label, mg.m.kind, mg.m.D, mg.m.K, r.views, r.fallbackViews, static_cast<unsigned long long>(r.units),
                 static_cast<double>(r.maxAbsErr), static_cast<unsigned long long>(r.differingUnits),
                 static_cast<unsigned long long>(r.boundaryUnits), static_cast<double>(r.halfVsExact),
                 static_cast<double>(r.avx2Max), static_cast<double>(r.thetaMax), r.vertexPass ? 1 : 0,
-                static_cast<unsigned long long>(r.vertexPassDiffering), r.teeth ? 1 : 0, r.Ok() ? 1 : 0);
+                static_cast<unsigned long long>(r.vertexPassDiffering), r.uniformPath ? 1 : 0,
+                static_cast<double>(r.uniformMaxErr), static_cast<unsigned long long>(r.uniformDiffering), r.teeth ? 1 : 0,
+                r.Ok() ? 1 : 0);
 }
 
 /// Loads a model file for the scene. A missing or unusable file is not an error here: the arm then draws the whole
@@ -1566,7 +1688,8 @@ int RunTime(const Args& a, Scene& sc, const Window& win) {
             << "\n# order_seed=" << orderSeed << "\n# zone_deg=" << sc.s.zone.zoneDeg << "\n# shells_per_octave="
             << sc.s.zone.shellsPerOctave << "\n# host_decide_reps=" << kDecideReps << "\n# clock_tick_ns=" << ClockTickNs()
             << "\n# avx2=" << (run.avx2 ? 1 : 0) << "\n# score_pass=" << (sc.s.scorePass == 1 && sc.vertexPassOk ? "vertex" : "compute")
-            << "\n# vertex_pass_available=" << (sc.vertexPassOk ? 1 : 0) << "\n# views=" << views.size() << "\n";
+            << "\n# vertex_pass_available=" << (sc.vertexPassOk ? 1 : 0)
+            << "\n# theta_path=uniform_array_when_D_fits_else_buffer\n# views=" << views.size() << "\n";
     for (const Arm& arm : arms) samples << ArmMeta(set, arm);
     samples << "view,arm,round,position,gpu_ns,submit_ns,decide_ns,frame_ns\n";
     stats << "view,arm,frames,rescorings,fallback_frames,sampled_frames,triangles_drawn,covered_px,wrong_px\n";
@@ -1622,7 +1745,7 @@ int RunTime(const Args& a, Scene& sc, const Window& win) {
                 sc.ReadDepth(armDepth);
                 ComparePixels(wholeAt[static_cast<std::size_t>(k / stride)], armDepth, covered, wrong);
             }
-            stats << views[v].first << ',' << arm.name << ',' << arm.frames << ',' << arm.rescorings << ',' << arm.fallbacks
+            stats << views[v].first << ',' << arm.name << ',' << arm.z.frames << ',' << arm.z.rescorings << ',' << arm.z.fallbacks
                   << ',' << sampled << ',' << tris << ',' << covered << ',' << wrong << '\n';
         }
         statsMs += std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - ts).count();
@@ -1635,6 +1758,231 @@ int RunTime(const Args& a, Scene& sc, const Window& win) {
     std::printf("TIME_MS setup=%.1f rounds=%.1f stats=%.1f\n",
                 std::chrono::duration<double, std::milli>(tRounds - tStart).count(),
                 std::chrono::duration<double, std::milli>(tEnd - tRounds).count() - statsMs, statsMs);
+    return 0;
+}
+
+// ---- profile: where the time of a rescoring goes --------------------------------------------------------
+
+double MedianOf(std::vector<double> v) {
+    if (v.empty()) return 0.0;
+    std::sort(v.begin(), v.end());
+    const std::size_t n = v.size();
+    return n % 2 == 1 ? v[n / 2] : 0.5 * (v[n / 2 - 1] + v[n / 2]);
+}
+
+/// Stage costs of the field's frame, by difference. OpenGL allows one elapsed-time query at a time, so a stage cannot
+/// be timed inside a frame; instead every variant below is a whole pass over the same path that adds ONE piece to the
+/// same draw, with a rescoring on EVERY frame (so a rescoring's cost is read per frame, undiluted by the zone cache).
+/// The cost of a piece = its variant minus the variant without it. Three clocks per pass: the GPU's elapsed-time query,
+/// the host's time inside the GL calls (submit), and the wall time to glFinish (the driver's own thread included).
+/// A measurement aid: never a result, never the gate.
+int RunProfile(const Args& a, Scene& sc, const Window& win) {
+    auto views = ReadViews(a.Str("poses"), a.Opt("rows"));
+    const auto maxViews = static_cast<std::size_t>(a.Num("max-views", 4));
+    if (views.size() > maxViews && maxViews > 0) {
+        std::vector<std::pair<std::uint32_t, Cam>> pick;
+        for (std::size_t i = 0; i < maxViews; ++i) pick.push_back(views[i * (views.size() - 1) / std::max<std::size_t>(maxViews - 1, 1)]);
+        views.swap(pick);
+    }
+    const int frames = static_cast<int>(a.Num("frames", 64));
+    const float amp = static_cast<float>(a.Num("path-amp", 4.0));
+    const int warmup = static_cast<int>(a.Num("warmup", 3)), repeats = static_cast<int>(a.Num("repeats", 15));
+    if (frames < 1 || repeats < 1 || warmup < 0) Fail("bad --frames, --repeats or --warmup");
+    ModelGpu mg = LoadModel(sc, a.Str("model"), views[0].second.eye);
+    if (!mg.usable) Fail("the model is not usable: " + mg.whyNot);
+    const x179::FieldModel& m = mg.m;
+    if (m.kind == x179::kKindHyper) Fail("--mode profile needs an atlas or a one_set model");
+    const std::uint32_t U = sc.unitCount;
+    const bool uni = m.D % 4 == 0 && m.D <= 256;
+    const GLsizei thVec4 = static_cast<GLsizei>(1 + m.D / 2);
+
+    const GLuint thetaBuf = MakeBuffer(kStorageBuffer, m.ThetaSize() * 4, nullptr);
+    const GLuint cmdA = MakeBuffer(kStorageBuffer, std::size_t{ U } * 20, nullptr);
+    const GLuint cmdB = MakeBuffer(kStorageBuffer, std::size_t{ U } * 20, nullptr);
+    std::vector<std::uint32_t> all(5 * std::size_t{ U });
+    for (std::uint32_t i = 0; i < U; ++i) {
+        std::uint32_t* o = all.data() + 5 * std::size_t{ i };
+        o[0] = 3 * sc.mesh.units[i].triCount; o[1] = 1u; o[2] = 3 * sc.mesh.units[i].firstTri; o[3] = 0u; o[4] = 0u;
+    }
+    const std::uint32_t one[5] = { 3 * sc.triCount, 1u, 0u, 0u, 0u };
+    const GLuint cmdOne = MakeBuffer(kIndirectBuffer, sizeof one, one, kStaticDraw);
+
+    std::vector<std::vector<float>> theta(static_cast<std::size_t>(frames), std::vector<float>(m.ThetaSize()));
+    std::vector<float> w(m.SetSize());
+    const float centre[3] = { sc.s.rig.x, sc.s.rig.y, sc.s.rig.z };
+
+    const auto upload = [&](std::size_t k) {
+        gl.BindBuffer(kStorageBuffer, thetaBuf);
+        gl.BufferSubData(kStorageBuffer, 0, static_cast<GLsizeiptr>(theta[k].size() * 4), theta[k].data());
+    };
+    const auto bind = [&](const ScoreProg& p, GLuint cmd, std::size_t k) {
+        gl.BindBufferBase(kStorageBuffer, 0, sc.unitsBuf);
+        gl.BindBufferBase(kStorageBuffer, 1, cmd);
+        gl.BindBufferBase(kStorageBuffer, 2, mg.tableBuf);
+        if (!p.thetaUniform) gl.BindBufferBase(kStorageBuffer, 3, thetaBuf);
+        gl.UseProgram(p.id);
+        gl.Uniform1ui(p.featureCount, m.D);
+        gl.Uniform1f(p.tau, m.tau);
+        if (p.thetaUniform) gl.Uniform4fv(p.th, thVec4, theta[k].data());
+    };
+    const auto pass = [&](const ScoreProg& p) {
+        if (p.vertex) {
+            gl.Enable(x179::kRasterizerDiscard);
+            gl.BindVertexArray(sc.emptyVao);
+            gl.DrawArrays(x179::kPoints, 0, static_cast<GLsizei>(U));
+            gl.Disable(x179::kRasterizerDiscard);
+        } else {
+            gl.DispatchCompute((U + 63) / 64, 1, 1);
+        }
+    };
+    const GLbitfield both = kStorageBarrier | kCommandBarrier;
+    const auto draw = [&](const CamState& c, GLuint cmd) { sc.DrawCommands(c, sc.vaoUnits, cmd, 0, U); };
+
+    struct Variant {
+        std::string name, what;
+        std::function<void(std::size_t, const CamState&)> fn;
+    };
+    std::vector<Variant> vs;
+    // The draw alone, and the fairness of the submission path.
+    vs.push_back({ "whole", "the whole mesh, one glDrawElements (the gate's baseline)",
+                   [&](std::size_t, const CamState& c) { sc.DrawWhole(c, sc.vaoUnits); } });
+    vs.push_back({ "whole_mdi_one", "the whole mesh, one indirect command",
+                   [&](std::size_t, const CamState& c) { sc.DrawCommands(c, sc.vaoUnits, cmdOne, 0, 1); } });
+    vs.push_back({ "whole_mdi_units", "the whole mesh, one indirect command per unit (the field's submission path, nothing skipped)",
+                   [&](std::size_t, const CamState& c) { draw(c, sc.cmdAllBuf); } });
+    vs.push_back({ "draw_only", "the field's command list, drawn again (a zone-cache hit)",
+                   [&](std::size_t, const CamState& c) { draw(c, cmdA); } });
+    // The coefficient upload.
+    vs.push_back({ "upload_buffer", "draw_only + the 2 KB coefficient upload into a buffer (glBufferSubData)",
+                   [&](std::size_t k, const CamState& c) { upload(k); draw(c, cmdA); } });
+    if (uni) vs.push_back({ "upload_uniform", "draw_only + the coefficients as a uniform array (glUniform4fv)",
+                            [&](std::size_t k, const CamState& c) { bind(sc.scoreU, cmdB, k); draw(c, cmdA); } });
+    // The scoring pass alone (it writes ANOTHER buffer, so the draw does not wait for it), with D and with 2 features
+    // (scores are wrong then; only the time is read: the fixed cost of a pass against its arithmetic).
+    vs.push_back({ "compute_side", "draw_only + a compute pass into another buffer, no barrier",
+                   [&](std::size_t k, const CamState& c) { bind(sc.score, cmdB, k); pass(sc.score); draw(c, cmdA); } });
+    vs.push_back({ "compute_side_d2", "compute_side with 2 features: the fixed cost of a compute pass",
+                   [&](std::size_t k, const CamState& c) { bind(sc.score, cmdB, k); gl.Uniform1ui(sc.score.featureCount, 2u); pass(sc.score); draw(c, cmdA); } });
+    vs.push_back({ "compute_side_barrier", "compute_side + glMemoryBarrier: the barrier after a compute pass",
+                   [&](std::size_t k, const CamState& c) { bind(sc.score, cmdB, k); pass(sc.score); gl.MemoryBarrier(both); draw(c, cmdA); } });
+    if (uni) vs.push_back({ "uniform_compute_side", "uniform coefficients, four features per load + compute pass into another buffer, no barrier",
+                            [&](std::size_t k, const CamState& c) { bind(sc.scoreU, cmdB, k); pass(sc.scoreU); draw(c, cmdA); } });
+    if (sc.vertexPassOk) {
+        vs.push_back({ "vertex_side", "draw_only + a vertex-stage pass into another buffer, no barrier",
+                       [&](std::size_t k, const CamState& c) { bind(sc.scoreVs, cmdB, k); pass(sc.scoreVs); draw(c, cmdA); } });
+        vs.push_back({ "vertex_side_d2", "vertex_side with 2 features: the fixed cost of a vertex-stage pass",
+                       [&](std::size_t k, const CamState& c) { bind(sc.scoreVs, cmdB, k); gl.Uniform1ui(sc.scoreVs.featureCount, 2u); pass(sc.scoreVs); draw(c, cmdA); } });
+        vs.push_back({ "vertex_side_barrier", "vertex_side + glMemoryBarrier: the barrier after a vertex-stage pass",
+                       [&](std::size_t k, const CamState& c) { bind(sc.scoreVs, cmdB, k); pass(sc.scoreVs); gl.MemoryBarrier(both); draw(c, cmdA); } });
+        if (uni) vs.push_back({ "uniform_vertex_side", "uniform coefficients, four features per load + vertex-stage pass into another buffer, no barrier",
+                                [&](std::size_t k, const CamState& c) { bind(sc.scoreUVs, cmdB, k); pass(sc.scoreUVs); draw(c, cmdA); } });
+    }
+    // Whole rescorings: the pass writes the list the draw reads.
+    vs.push_back({ "old_compute", "the path before 2026-11-25: buffer upload + compute pass + barrier + draw",
+                   [&](std::size_t k, const CamState& c) { upload(k); bind(sc.score, cmdA, k); pass(sc.score); gl.MemoryBarrier(both); draw(c, cmdA); } });
+    if (sc.vertexPassOk) {
+        vs.push_back({ "old_vertex", "the old field_vs: buffer upload + vertex-stage pass + barrier + draw",
+                       [&](std::size_t k, const CamState& c) { upload(k); bind(sc.scoreVs, cmdA, k); pass(sc.scoreVs); gl.MemoryBarrier(both); draw(c, cmdA); } });
+    }
+    if (uni) {
+        vs.push_back({ "uniform_compute", "uniform coefficients + compute pass + barrier + draw (field_compute)",
+                       [&](std::size_t k, const CamState& c) { bind(sc.scoreU, cmdA, k); pass(sc.scoreU); gl.MemoryBarrier(both); draw(c, cmdA); } });
+        if (sc.vertexPassOk) {
+            vs.push_back({ "uniform_vertex", "uniform coefficients + vertex-stage pass + barrier + draw (the gated arm's rescoring since 2026-11-25)",
+                           [&](std::size_t k, const CamState& c) { bind(sc.scoreUVs, cmdA, k); pass(sc.scoreUVs); gl.MemoryBarrier(both); draw(c, cmdA); } });
+        }
+    }
+    // A command list sent from the host (the GPU side of field_cpu): updated in place, and as a new store.
+    const GLuint cmdHost = MakeBuffer(kIndirectBuffer, all.size() * 4, all.data(), x179::kStreamDraw);
+    vs.push_back({ "list_subdata", "a host command list sent with glBufferSubData, then drawn (field_cpu before 2026-11-25)",
+                   [&](std::size_t, const CamState& c) {
+                       gl.BindBuffer(kIndirectBuffer, cmdHost);
+                       gl.BufferSubData(kIndirectBuffer, 0, static_cast<GLsizeiptr>(all.size() * 4), all.data());
+                       draw(c, cmdHost);
+                   } });
+    vs.push_back({ "list_new_store", "a host command list sent with glBufferData (a new store each time: no wait for the draws in flight), then drawn",
+                   [&](std::size_t, const CamState& c) {
+                       gl.BindBuffer(kIndirectBuffer, cmdHost);
+                       gl.BufferData(kIndirectBuffer, static_cast<GLsizeiptr>(all.size() * 4), all.data(), x179::kStreamDraw);
+                       draw(c, cmdHost);
+                   } });
+
+    const std::size_t V = vs.size();
+    std::vector<GLuint> queries(V);
+    gl.GenQueries(static_cast<GLsizei>(V), queries.data());
+    std::vector<std::vector<double>> gpu(V), submit(V), wall(V);
+    std::vector<double> hostNs;
+    std::uint64_t keptIdx = 0, keptViews = 0;
+    std::vector<std::uint32_t> back(5 * std::size_t{ U });
+    std::mt19937 rng(20261794u);
+    for (std::size_t v = 0; v < views.size(); ++v) {
+        const std::vector<CamState> path = MakePath(sc, views[v].second, frames, amp);
+        // Host: the blend and the coefficients of every frame (what a rescoring decides), timed apart.
+        const auto h0 = std::chrono::steady_clock::now();
+        for (int rep = 0; rep < kDecideReps; ++rep) {
+            for (std::size_t k = 0; k < path.size(); ++k) {
+                const V3 eye = path[k].cam.eye;
+                const x179::ViewTerms t = x179::TermsOf(centre, sc.s.unit, eye.x, eye.y, eye.z);
+                x179::WeightsFor(m, t, w.data());
+                x179::Coefficients(m, w.data(), t, theta[k].data());
+            }
+        }
+        hostNs.push_back(std::chrono::duration<double, std::nano>(std::chrono::steady_clock::now() - h0).count() /
+                         (kDecideReps * static_cast<double>(path.size())));
+        // Prime: both lists hold the scoring of the path's first camera; every program has run once.
+        upload(0);
+        for (const GLuint cmd : { cmdA, cmdB }) { bind(sc.score, cmd, 0); pass(sc.score); gl.MemoryBarrier(both); }
+        for (const Variant& x : vs) x.fn(0, path[0]);
+        bind(sc.score, cmdA, 0); pass(sc.score); gl.MemoryBarrier(both);
+        gl.Finish();
+        gl.BindBuffer(kStorageBuffer, cmdA);
+        gl.GetBufferSubData(kStorageBuffer, 0, static_cast<GLsizeiptr>(back.size() * 4), back.data());
+        for (std::uint32_t i = 0; i < U; ++i) keptIdx += back[5 * std::size_t{ i }];
+        ++keptViews;
+        std::vector<std::size_t> order(V);
+        for (std::size_t i = 0; i < V; ++i) order[i] = i;
+        std::vector<double> sub(V), wal(V);
+        for (int round = 0; round < warmup + repeats; ++round) {
+            std::shuffle(order.begin(), order.end(), rng);
+            for (const std::size_t i : order) {
+                gl.Finish();
+                const auto t0 = std::chrono::steady_clock::now();
+                gl.BeginQuery(kTimeElapsed, queries[i]);
+                for (std::size_t k = 0; k < path.size(); ++k) vs[i].fn(k, path[k]);
+                gl.EndQuery(kTimeElapsed);
+                const auto t1 = std::chrono::steady_clock::now();
+                gl.Finish();
+                const auto t2 = std::chrono::steady_clock::now();
+                sub[i] = std::chrono::duration<double, std::nano>(t1 - t0).count();
+                wal[i] = std::chrono::duration<double, std::nano>(t2 - t0).count();
+            }
+            for (std::size_t i = 0; i < V; ++i) {
+                std::uint64_t ns = 0;
+                gl.GetQueryObjectui64v(queries[i], kQueryResult, &ns);
+                if (round < warmup) continue;
+                const double n = static_cast<double>(path.size());
+                gpu[i].push_back(static_cast<double>(ns) / n);
+                submit[i].push_back(sub[i] / n);
+                wall[i].push_back(wal[i] / n);
+            }
+        }
+        std::fprintf(stderr, "%s profile view %zu/%zu done\n", kTag, v + 1, views.size());
+    }
+    std::size_t base = 0;
+    for (std::size_t i = 0; i < V; ++i)
+        if (vs[i].name == "draw_only") base = i;
+    const double baseGpu = MedianOf(gpu[base]), baseWall = MedianOf(wall[base]);
+    std::printf("PROFILE_META renderer=\"%s\" units=%u triangles=%u D=%u K=%u views=%zu frames=%d repeats=%d width=%d height=%d "
+                "kept_triangle_share=%.4f host_blend_coefficients_us=%.3f table_mb=%.2f\n",
+                win.renderer.c_str(), U, sc.triCount, m.D, m.K, views.size(), frames, repeats, sc.s.width, sc.s.height,
+                static_cast<double>(keptIdx) / 3.0 / static_cast<double>(keptViews) / static_cast<double>(sc.triCount),
+                MedianOf(hostNs) / 1000.0, static_cast<double>(U) * m.D * 4.0 / 1048576.0);
+    for (std::size_t i = 0; i < V; ++i) {
+        const double g = MedianOf(gpu[i]), wl = MedianOf(wall[i]);
+        std::printf("PROFILE name=%s gpu_us=%.2f wall_us=%.2f submit_us=%.2f gpu_minus_draw_us=%.2f wall_minus_draw_us=%.2f what=\"%s\"\n",
+                    vs[i].name.c_str(), g / 1000.0, wl / 1000.0, MedianOf(submit[i]) / 1000.0, (g - baseGpu) / 1000.0,
+                    (wl - baseWall) / 1000.0, vs[i].what.c_str());
+    }
     return 0;
 }
 
@@ -1784,13 +2132,13 @@ int RunSelfCheck(const Args& a, const Window& win) {
         report("blend_shares_sum", std::fabs(lam[0] + lam[1] + lam[2] - 1.0) < 1.0e-12, lam[0] + lam[1] + lam[2]);
     }
 
-    constexpr int kArms = 5;
+    constexpr int kArms = 7;
     // 5. Arms on a 64-frame path: the zone cache rescoring less often than every frame and drawing the same list as the
     //    uncached arm on a rescoring frame; the CPU arm drawing the same list; the fallback outside the shells.
     {
         ArmSet set;
         set.models.push_back(std::move(atlas));
-        const char* names[kArms] = { "field", "field_nocache", "field_cpu", "field_compute", "field_vs" };
+        const char* names[kArms] = { "field", "field_nocache", "field_cpu", "field_compute", "field_vs", "field_lru", "field_wide" };
         for (int i = 0; i < kArms; ++i) {
             Arm arm;
             arm.name = names[i];
@@ -1799,6 +2147,8 @@ int RunSelfCheck(const Args& a, const Window& win) {
             arm.cache = i != 1;
             arm.cpuScore = i == 2;
             arm.pass = i == 3 ? 0 : (i == 4 ? 1 : -1);
+            arm.slots = i == 5 ? kMaxSlots : 1;
+            arm.zoneScale = i == 6 ? 2.0f : 1.0f;
             arm.model = 0;
             set.arms.push_back(arm);
         }
@@ -1820,7 +2170,7 @@ int RunSelfCheck(const Args& a, const Window& win) {
                 run.Frame(set.arms[static_cast<std::size_t>(i)], path[k], d[i]);
                 lists[i].resize(5 * std::size_t{ sc.unitCount });
                 gl.Finish();
-                gl.BindBuffer(kStorageBuffer, set.arms[static_cast<std::size_t>(i)].cmdBuf);
+                gl.BindBuffer(kStorageBuffer, set.arms[static_cast<std::size_t>(i)].cmdBuf[d[i].slot]);
                 gl.GetBufferSubData(kStorageBuffer, 0, static_cast<GLsizeiptr>(lists[i].size() * 4), lists[i].data());
             }
             if (d[0].rescoring) {  // the cached arm rescoring at this very camera: all three lists must agree
@@ -1830,14 +2180,22 @@ int RunSelfCheck(const Args& a, const Window& win) {
                 for (std::uint32_t u = 0; u < sc.unitCount; ++u) {
                     if (std::fabs(run.scores[u] - set.models[0].m.tau) <= kScoreTolerance) continue;  // a boundary unit
                     const std::uint32_t c0 = lists[0][5 * std::size_t{ u }];
-                    for (int i = 1; i < kArms; ++i)
+                    for (int i = 1; i < 5; ++i)
                         if (c0 != lists[i][5 * std::size_t{ u }]) ++differing;
+                    // The many-slot arm rescoring at this very camera too: the same list. (When it found a kept list
+                    // instead, that list is another camera's of the same zone; the wide arm has its own zones.)
+                    if (d[5].rescoring && c0 != lists[5][5 * std::size_t{ u }]) ++differing;
                     if (c0 == 0) ++hiddenUnits;
                 }
             }
         }
-        report("zone_cache_rescorings", set.arms[0].rescorings >= 1 && set.arms[0].rescorings < 64 && set.arms[1].rescorings == 64,
-               static_cast<double>(set.arms[0].rescorings));
+        report("zone_cache_rescorings", set.arms[0].z.rescorings >= 1 && set.arms[0].z.rescorings < 64 && set.arms[1].z.rescorings == 64,
+               static_cast<double>(set.arms[0].z.rescorings));
+        // The path goes out and comes back: kept lists are found again, so fewer rescorings; a wider zone, fewer too.
+        report("lru_cache_fewer_rescorings", set.arms[5].z.rescorings >= 1 && set.arms[5].z.rescorings < set.arms[0].z.rescorings,
+               static_cast<double>(set.arms[5].z.rescorings));
+        report("wide_zone_fewer_rescorings", set.arms[6].z.rescorings >= 1 && set.arms[6].z.rescorings < set.arms[0].z.rescorings,
+               static_cast<double>(set.arms[6].z.rescorings));
         {  // the picture of the field arm against the whole mesh: counted, shown, never judged here
             sc.DrawWhole(path[0], sc.vaoUnits);
             sc.ReadDepth(wholeDepth);
@@ -1857,6 +2215,19 @@ int RunSelfCheck(const Args& a, const Window& win) {
         }
         report("cached_nocache_cpu_compute_vertex_lists_equal", compared >= 1 && differing == 0, static_cast<double>(differing));
         report("vertex_pass_available", sc.vertexPassOk, sc.vertexPassOk ? 1.0 : 0.0);
+        {  // the reported arm whole_mdi (one command per unit, nothing skipped) draws the whole mesh, pixel for pixel
+            Arm mdi;
+            mdi.name = "whole_mdi";
+            mdi.kind = Kind::WholeMdi;
+            Decision dm;
+            std::uint64_t cov = 0, wrong = 0;
+            sc.DrawWhole(path[0], sc.vaoUnits);
+            sc.ReadDepth(wholeDepth);
+            run.Frame(mdi, path[0], dm);
+            sc.ReadDepth(armDepth);
+            ComparePixels(wholeDepth, armDepth, cov, wrong);
+            report("whole_mdi_equals_whole", wrong == 0 && cov > 1000, static_cast<double>(wrong));
+        }
         report("field_hides_some_units", hiddenUnits > 0, static_cast<double>(hiddenUnits));
         report("whole_covers_pixels", coveredPx > 1000, static_cast<double>(coveredPx));
         std::printf("SELFCHECK_NOTE field_wrong_px=%llu of covered_px=%llu (a synthetic model with random weights: shown, not judged)\n",
@@ -1873,7 +2244,7 @@ int RunSelfCheck(const Args& a, const Window& win) {
         sc.ReadDepth(armDepth);
         std::uint64_t cov = 0, wrong = 0;
         ComparePixels(wholeDepth, armDepth, cov, wrong);
-        report("fallback_outside_shells", d[0].fallback && set.arms[0].fallbacks == 1 && wrong == 0 && cov > 0, static_cast<double>(wrong));
+        report("fallback_outside_shells", d[0].fallback && set.arms[0].z.fallbacks == 1 && wrong == 0 && cov > 0, static_cast<double>(wrong));
 
         // The fallback of a missing or foreign model: the arm draws the whole mesh.
         ModelGpu missing = LoadModel(sc, "this_model_file_does_not_exist.x179f", pose.eye);
@@ -1966,7 +2337,7 @@ int main(int argc, char** argv) {
             return kExitBlocked;
         }
         if (selfcheck) return RunSelfCheck(a, win);
-        static const std::set<std::string> modes = { "info", "labels", "check", "shots", "time" };
+        static const std::set<std::string> modes = { "info", "labels", "check", "shots", "time", "profile" };
         if (modes.count(mode) == 0) Fail("unknown --mode " + mode);
         Scene sc;
         LoadScene(sc, a, s);
@@ -1976,6 +2347,7 @@ int main(int argc, char** argv) {
         if (mode == "labels") return RunLabels(a, sc, win);
         if (mode == "check") return RunCheck(a, sc);
         if (mode == "shots") return RunShots(a, sc);
+        if (mode == "profile") return RunProfile(a, sc, win);
         return RunTime(a, sc, win);
     } catch (const std::exception& e) {
         std::fprintf(stderr, "%s error: %s\n", kTag, e.what());

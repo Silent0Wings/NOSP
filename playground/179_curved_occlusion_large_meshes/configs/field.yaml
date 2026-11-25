@@ -40,6 +40,8 @@ per_view: {steps: 300, lr: 0.05}
 one_set: {steps: 300, lr: 0.02}
 hyper: {hidden: [64, 64], steps: 600, lr: 0.002}
 max_elements: 67108864      # views x units held on the GPU at once
+fit_probe_units: 4096       # quick run only: the size (with the full run's anchors) at which one optimiser step of each
+                            # trainer is timed on a synthetic toy, for the full-run estimate (never a model)
 
 # -- the tool and the timing --------------------------------------------------------------------------------------
 tool: build-variants/x179/bin/nosp_x179_curved_field.exe
@@ -47,8 +49,13 @@ width: 1024
 height: 1024
 # The scoring pass of the gated arm, fixed BEFORE the full run and never after it: compute = one compute dispatch (the
 # plan's design); vertex = the vertex stage of a point draw with the rasterizer off (one vertex per unit; the frame stays
-# in the graphics pipeline). Both run the same shader code on the GPU; the vertex one is the reported arm field_vs.
-score_pass: compute
+# in the graphics pipeline). Both run the same shader code on the GPU.
+# 2026-11-25, before any full run: vertex. Measured with the tool's --mode profile on the two quick meshes (wiring
+# level, never a result): a compute dispatch costs about 21 microseconds of GPU time before it scores anything (the
+# switch out of the graphics pipeline), the vertex-stage pass nothing; one rescoring is about 36 microseconds with the
+# vertex stage against 44 with the dispatch (and 73 before the coefficients became a uniform array). The dispatch stays
+# as the reported arm field_compute.
+score_pass: vertex
 zone_deg: 2.0               # winner 160's zone
 shells_per_octave: 2.0
 frames: 64                  # idea 149's path, the one winner 160 was timed on: 4 degrees out and back
@@ -61,16 +68,23 @@ check_views: 16             # GPU scores against the CPU reference on this many 
 probe: {views: 12, warmup: 2, repeats: 5}
 
 # Arms. field is the gated arm. Every network evaluation of a timed path is on the GPU.
+# The gate's cells need whole, whole_b and field on every seed; stored_mask and table145 (the two lookups the field is
+# read against) are kept on every seed too. Every other arm is reported only and runs on the FIRST seed
+# ("seeds: first"), and a model only those arms use (one_set, hyper, the D sweep) is trained for the first seed only:
+# with every arm on every seed the full run was projected above its 180 minute limit (2026-11-25).
 arms:
   whole: {kind: whole, real_method: true, note: "baseline: the whole mesh, one draw"}
   whole_b: {kind: whole, real_method: false, note: "A/A twin of whole: not a method"}
-  whole_orig: {kind: whole_orig, real_method: false, note: "the whole mesh in the OBJ's own triangle order: a check of the baseline, not a method"}
-  field: {kind: field, model: atlas, real_method: true, note: "the gated arm: atlas of per-view fits, zone cache, GPU scoring"}
-  field_vs: {kind: field_vs, model: atlas, real_method: true, note: "the gated model with its scoring pass in the vertex stage of a point draw (no compute dispatch): the same shader code"}
-  field_nocache: {kind: field_nocache, model: atlas, real_method: false, note: "the gated model rescoring every frame: shows the uncached cost, not a method to ship"}
-  field_cpu: {kind: field_cpu, model: atlas, real_method: false, note: "the gated model scored on the CPU with AVX2 plus an upload: shows the cost of doing GPU work on the CPU"}
-  one_set: {kind: field, model: one_set, real_method: true, note: "idea 27's single weight set for every view"}
-  hyper: {kind: field, model: hyper, real_method: true, note: "a small network, camera to weights, run on the GPU"}
+  whole_orig: {kind: whole_orig, real_method: false, seeds: first, note: "the whole mesh in the OBJ's own triangle order: a check of the baseline, not a method"}
+  whole_mdi: {kind: whole_mdi, real_method: false, seeds: first, note: "the whole mesh through the field's submission path (one indirect command per unit, nothing skipped): a check that the path itself costs nothing, not a method"}
+  field: {kind: field, model: atlas, real_method: true, note: "the gated arm: atlas of per-view fits, zone cache, GPU scoring (vertex-stage pass, coefficients as a uniform array)"}
+  field_compute: {kind: field_compute, model: atlas, real_method: true, seeds: first, note: "the gated model with its scoring pass as a compute dispatch (the plan's first design): the same arithmetic"}
+  field_lru: {kind: field_lru, model: atlas, real_method: true, seeds: first, note: "the gated model keeping the command lists of the last 4 zones: a camera that comes back finds its list again (the timed path goes out and back, so this path favours it)"}
+  field_wide: {kind: field_wide, model: atlas, real_method: true, seeds: first, note: "the gated model with a 4-degree zone (twice winner 160's): fewer rescorings, a staler list; read its wrong pixels beside its time"}
+  field_nocache: {kind: field_nocache, model: atlas, real_method: false, seeds: first, note: "the gated model rescoring every frame: shows the uncached cost, not a method to ship"}
+  field_cpu: {kind: field_cpu, model: atlas, real_method: false, seeds: first, note: "the gated model scored on the CPU with AVX2 plus an upload: shows the cost of doing GPU work on the CPU"}
+  one_set: {kind: field, model: one_set, real_method: true, seeds: first, note: "idea 27's single weight set for every view"}
+  hyper: {kind: field, model: hyper, real_method: true, seeds: first, note: "a small network, camera to weights, run on the GPU"}
   field_d64: {kind: field, model: atlas_d64, real_method: true, seeds: first, note: "the atlas at D = 64"}
   field_d128: {kind: field, model: atlas_d128, real_method: true, seeds: first, note: "the atlas at D = 128"}
   stored_mask: {kind: mask, model: mask, real_method: true, note: "the nearest-view stored mask: the plain lookup the field must beat"}
