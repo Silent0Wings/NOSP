@@ -1,0 +1,120 @@
+{
+  "_comment": "Idea 177, fixed before any run. Variant of idea 22: the same Model 1 (128 x 4 residual MLP, 4 Fourier bands, expected-cost loss), trained on about 800 directions of ONE dense lattice and tested on directions of the same lattice that were never trained, sorted by their angle to the nearest trained direction. The gate was confirmed by the owner on 2026-11-24 (option 1 of the plan); configs/gate.yaml mirrors the gate block below and a unit test keeps the two equal. Thresholds do not move after the first full run.",
+
+  "gate": {
+    "status": "CONFIRMED by the owner 2026-11-24 (option 1)",
+    "mesh": "high_depth_complexity",
+    "arm": "early",
+    "min_eta": 0.85,
+    "max_ratio_vs_fixed_plane_ci_upper": 1.0,
+    "max_ratio_vs_sah_ci_upper": 1.0,
+    "seeds_required": 8,
+    "ci_level": 0.95,
+    "bootstrap_seed": 20261124
+  },
+
+  "meshes": {
+    "high_depth_complexity": {"path": "assets/models/high_depth_complexity.obj.txt", "tag": "hdc", "gated": true},
+    "bunny": {"path": "assets/canonical/bunny.obj.txt", "tag": "bunny", "gated": false},
+    "dragon_res3": {"path": "external/3d/dragon_res3.obj.txt", "tag": "dragon_res3", "gated": false}
+  },
+
+  "collection": {"shells": "0.4,0.6,1,2,4,8", "datagen_seed": 1337},
+
+  "split": {
+    "full": {
+      "train_target": 1000,
+      "hole_count": 6,
+      "hole_radius_deg": 20.0,
+      "hole_min_separation_deg": 50.0,
+      "band_edges_deg": [3.0, 6.0, 15.0],
+      "near_band_count": 2,
+      "val_fraction": 0.10,
+      "val_max_deg": 6.0,
+      "min_near_directions": 300,
+      "min_band_directions": 300,
+      "required_bands": ["3-6", "6-15"],
+      "max_scored_per_band": 300,
+      "train_spacing_range_deg": [4.5, 7.0],
+      "seed": 177
+    },
+    "quick": {
+      "train_target": 60,
+      "hole_count": 2,
+      "hole_radius_deg": 40.0,
+      "hole_min_separation_deg": 100.0,
+      "band_edges_deg": [14.0, 22.0, 40.0],
+      "near_band_count": 2,
+      "val_fraction": 0.10,
+      "val_max_deg": 22.0,
+      "min_near_directions": 20,
+      "min_band_directions": 1,
+      "required_bands": [],
+      "max_scored_per_band": 300,
+      "train_spacing_range_deg": [10.0, 40.0],
+      "seed": 177
+    }
+  },
+
+  "headroom": {"min_near_gain_pct": 1.0},
+
+  "train": {
+    "config": "configs/model1_near_view.yaml",
+    "fixed_arm": true,
+    "quick_rule": {"min_epochs": 2, "window": 2, "patience": 2, "max_epochs": 3}
+  },
+
+  "score": {
+    "chunk_views": 600,
+    "fixed_arm_region": "near",
+    "parity_views": 120,
+    "label_parity_max_rel_error": 0.0001,
+    "old_cap_min_y": 0.7
+  },
+
+  "inference": {"calls": 10000, "warmup": 500, "quick_calls": 500, "quick_warmup": 50},
+
+  "limits_s": {
+    "_comment": "Per command: time limit (about twice the estimate) and the longest allowed silence (no output line and no change of the files the command writes). score_stage is the limit of the whole scoring stage; score_chunk is one nosp_pred_eval call, which prints nothing until it ends, so its limit is also its stall limit.",
+    "full": {
+      "dump_poses": [120, 120],
+      "collect": [3600, 900],
+      "audit": [600, 600],
+      "train": [1800, 300],
+      "score_chunk": [600, 600],
+      "score_stage": 9000,
+      "infer_time": [300, 300]
+    },
+    "quick": {
+      "dump_poses": [120, 120],
+      "collect": [240, 120],
+      "audit": [120, 120],
+      "train": [240, 120],
+      "score_chunk": [120, 120],
+      "score_stage": 300,
+      "infer_time": [120, 120]
+    },
+    "mesh_report": {
+      "dump_poses": [300, 300],
+      "collect": [21600, 900],
+      "audit": [3600, 3600],
+      "train": [1800, 300],
+      "score_chunk": [3600, 3600],
+      "score_stage": 28800,
+      "infer_time": [300, 300]
+    }
+  },
+
+  "estimates_min": {
+    "_comment": "From the plan (idea 22's record), to be checked against the quick run before the full run is queued.",
+    "quick": 4,
+    "full_high_depth_complexity": 120,
+    "full_stop_and_ask_over_min": 360,
+    "mesh_report_bunny_and_dragon_res3": [240, 360]
+  },
+
+  "cpu_network_work": [
+    {"where": "scripts/infer_time.py",
+     "why": "run-time inference of Model 1 (about 0.14 million weights) runs on the CPU with ONNX Runtime, one thread: its answer (one split plane) is used by the CPU tree builder (owner's rule 2026-11-18: inference runs where its answer is used). The picks for scoring use the same CPU path as the timing. Training is GPU only (scripts/train_near_view.py refuses anything but CUDA)."}
+  ]
+}

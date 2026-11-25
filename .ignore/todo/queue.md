@@ -14,6 +14,8 @@ todo.md entry is still to be written at the next pause.
 Last update: 2026-11-21 18:05 by the machine's clock (visual debug view done (item 244); nothing running.)
 
 ## 1. Running now
+- [x] idea 177: build from the plan (own folder, GPU training only, gate option 1 confirmed by the owner 2026-11-24), small tests only; NO flow runs (todo: idea-177-build) DONE 2026-11-24: playground/177_axis_split_near_view_holdout/ (Python and configs only; 106 small tests pass, GPU smoke of the trainer on cuda; integrity static not broken; gate in configs/gate.yaml CONFIRMED by the owner 2026-11-24); no flow run; band 0-3 degrees is empty by geometry (lattice 3.08 degrees apart), near views unchanged; catalog entry and lineage still to add (main session)
+- [ ] HIGH PRIORITY, waits for the owner's OK: idea 177 runs: quick run (about 4 min, limit 8 min) `scripts\watched_run.py 480 300 ... run_all.bat --quick`, audit, then the full run on high_depth_complexity (estimate 120 min: collection 30, GPU training 15, scoring 60 to 75; limit 4 h, stall 15 min) `scripts\watched_run.py 14400 900 ... run_all.bat` or a run-queue line `177_axis_split_near_view_holdout --estimate-min 120`; then, as a second line, bunny and dragon_res3 reported only (`scripts\run_mesh_report.py`, about 4 to 6 h); full commands in the todo entry and the idea's README (todo: idea-177-run)
 
 ### ORDER AFTER IDEA 155's RUN (owner's answers, multiple choice, 2026-11-19 12:34)
 

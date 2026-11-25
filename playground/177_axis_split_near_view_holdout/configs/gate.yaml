@@ -1,0 +1,33 @@
+# Idea 177 gate -- STATUS: CONFIRMED by the owner 2026-11-24 (option 1 of
+# .ignore/implementation/plan_177_axis_split_near_view_holdout.md). Not PROPOSED: the owner chose it before any run.
+# Thresholds never move after a full result is seen (PLAYGROUND_RULES.md rule 4).
+# The enforced values live in configs/near_view.json ("gate") and scripts/run_flow.py (GATE, GATE_SPEC); this file
+# mirrors them for review, and tests/test_gate.py fails when the two differ.
+status: confirmed
+confirmed_by: owner
+confirmed_on: 2026-11-24
+option: 1
+
+# The gate, in words:
+#   for every seed (all 8: 1337, 2024, 7, 11, 23, 42, 99, 314), on high_depth_complexity, on the near views:
+#     eta >= 0.85
+#     and the upper end of the 95 % range of model / best fixed plane < 1
+#     and the upper end of the 95 % range of model / SAH < 1
+mesh: high_depth_complexity
+seeds_required: 8
+arm: early                               # the smoothed early stop; the fixed-200-epochs arm is reported beside it
+min_eta: 0.85                            # pooled eta = (sum SAH - sum model) / (sum SAH - sum oracle)
+max_ratio_vs_fixed_plane_ci_upper: 1.0   # pooled model cost / pooled best-fixed-plane cost, upper end of the range
+max_ratio_vs_sah_ci_upper: 1.0           # pooled model cost / pooled SAH cost, upper end of the range
+ci_level: 0.95                           # percentile bootstrap over whole directions (idea 56's paired bootstrap)
+bootstrap_seed: 20261124
+
+# Near views: test views whose direction is closer than 6 degrees to the nearest trained direction
+# (the bands 0-3 and 3-6 degrees, pooled). These directions were never trained and never used for validation.
+near_bands: 0-3, 3-6
+near_max_deg: 6.0
+
+# Reported only, never gated: the far bands (6-15, over 15 degrees), the old cap (y > 0.7), the
+# nearest-trained-view lookup, the best fixed plane, the fixed-epochs arm, bunny and dragon_res3.
+# Wrongly hidden parts (holes) do not apply (nothing is culled); if a later step culls, they are reported only.
+reported_only: far bands, old cap, lookup, fixed plane, fixed-epochs arm, bunny, dragon_res3
