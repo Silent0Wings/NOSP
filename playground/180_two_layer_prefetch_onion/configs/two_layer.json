@@ -503,9 +503,13 @@
   "s0.5_nNone",
   "s2_nNone"
  ],
+ "aa_control": {
+  "seeds": "first",
+  "_comment": "owner 2026-11-25: the A/A control (arm live_b, the live baseline a second time) runs on the first seed only; 'all' runs it on every seed"
+ },
  "repeats": {
   "quick": 20,
-  "full": 20
+  "full": 10
  },
  "warmup": {
   "quick": 5,

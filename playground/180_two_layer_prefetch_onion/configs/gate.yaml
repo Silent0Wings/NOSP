@@ -1,6 +1,8 @@
 # Idea 180 gate -- STATUS: CONFIRMED by the owner 2026-11-24 (option A of the plan: "faster on average than winner 160").
 # The flow is BUILT; quick runs only (wiring, never a result); no full run, no verdict.
 # 2026-11-25: the idea was improved before its full run (better fast-turn rule, cheaper network run, cost breakdown).
+# 2026-11-25 (owner, answer "Also halve timed rounds"): the A/A control runs on the first seed only (owner 2026-11-25),
+# and the full run takes 10 timed rounds (owner 2026-11-25). The gate below is unchanged.
 # The gate below did not change: the same six criteria, the same arms (two160 against V2 and the whole mesh), the
 # same paths, meshes, seeds and views. Everything added is in `reported_only`.
 # The values the flow enforces are GATE and GATE_SPEC at the top of scripts/run_flow.py and scripts/gate_math.py; this
@@ -44,6 +46,7 @@ bootstrap:
   seed: 20261109
   unit: held-out views, the same view indices for every mesh of the tier
 incomplete_when:
+  # the A/A control runs on the first seed only (first seed only, owner 2026-11-25), on 10 timed rounds (owner 2026-11-25)
   - the A/A control (the live baseline twice, adjacent, alternating) is not within 0.25 % of 1 with a half-width of at most 0.5 %
   - the renderer is not the RTX 3080
   - a tier has fewer than 3 meshes, or a view has no row for an arm

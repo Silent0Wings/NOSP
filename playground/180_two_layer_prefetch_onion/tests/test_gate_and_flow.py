@@ -129,6 +129,9 @@ def test_gate_file_says_confirmed_option_a():
     for c in F.GATE_SPEC.criteria:
         assert f"{c.metric}:" in text
     assert "CONFIRMED by the owner 2026-11-24" in F.GATE
+    # owner 2026-11-25: the A/A control on the first seed only, 10 timed rounds; the gate's thresholds are unchanged
+    assert "(owner 2026-11-25)" in text and "first seed only" in text and "10 timed rounds" in text
+    assert "A/A control (the live baseline twice, adjacent, alternating) must be within 0.25 % of 1" in F.GATE
 
 
 def test_settings_load_into_the_rule():
@@ -210,14 +213,17 @@ def test_round_seconds_come_from_the_tools_own_timers():
 
 
 def test_estimate_counts_every_arm_run():
+    # gate_noaa: the gated set without the A/A pair (its own round cost, the seeds after the first under "first")
     models = {t: {"gate": {"startup": 4.0, "per_view": 0.5 * k, "per_round": 0.10 * k},
+                  "gate_noaa": {"startup": 4.0, "per_view": 0.5 * k, "per_round": 0.08 * k},
                   "plain": {"startup": 2.0, "per_view": 0.05 * k, "per_round": 0.01 * k}}
               for t, k in (("T100k", 1.0), ("T250k", 2.0), ("T500k", 4.0))}
     per_tier = {"T100k": 3, "T250k": 3, "T500k": 3}
     m = F.estimate_minutes(models, per_tier, 108, 25, F._ALL_PATHS, 3, 1, 36)
     for tier, mod in models.items():
-        g, p = mod["gate"], mod["plain"]
-        gated = 3 * ((4.0 + 109 * (g["per_view"] + 25 * g["per_round"])) + 2 * (4.0 + 109 * 25 * g["per_round"]))  # per path
+        g, p, n = mod["gate"], mod["plain"], mod["gate_noaa"]
+        # per gate path and mesh: the first seed with the A/A pair, then two seeds without it (no hole audit, 109 views)
+        gated = 3 * ((4.0 + 109 * (g["per_view"] + 25 * g["per_round"])) + 2 * (4.0 + 109 * 25 * n["per_round"]))
         v2_opt = 3 * 109 * (p["per_view"] + 25 * p["per_round"])
         first_mesh = 2 * 109 * (p["per_view"] + 25 * p["per_round"]) + (2.0 + 109 * 2 * (p["per_view"] + 25 * p["per_round"]))
         reported = (2.0 + 37 * len(F.ARMS_REP) * (p["per_view"] + 25 * p["per_round"])) + (2.0 + 37 * 2 * (p["per_view"] + 25 * p["per_round"]))
@@ -225,9 +231,24 @@ def test_estimate_counts_every_arm_run():
     only = F.estimate_minutes(models, per_tier, 108, 25, list(F.GATE_PATHS), 3, 1, 36)
     before = F.estimate_minutes(models, per_tier, 108, 25, F._ALL_PATHS, 3, 1, 108, trimmed=False)
     assert sum(before.values()) > sum(m.values()) > sum(only.values())
-    # the trim never touches the gated arms' rounds: 9 meshes x 2 paths x 3 seeds x 109 views x 25 rounds stay
-    gated_rounds = sum(3 * 2 * 3 * 109 * 25 * models[t]["gate"]["per_round"] for t in models) / 60.0
+    # the trim never touches the gated arms' rounds: 3 meshes x 2 paths x (the pair on seed 1 + 2 seeds without it) x 109 views x 25 rounds
+    gated_rounds = sum(3 * 2 * 109 * 25 * (models[t]["gate"]["per_round"] + 2 * models[t]["gate_noaa"]["per_round"]) for t in models) / 60.0
     assert sum(only.values()) > gated_rounds and sum(F.estimate_minutes(models, per_tier, 108, 25, list(F.GATE_PATHS), 3, 1, 108, trimmed=False).values()) > gated_rounds
+
+
+def test_the_control_runs_on_the_first_seed_only_and_the_arm_sets_per_seed():
+    assert CFG["aa_control"]["seeds"] == "first" and F.AA_SEEDS == "first"
+    assert CFG["repeats"] == {"quick": 20, "full": 10} and CFG["warmup"] == {"quick": 5, "full": 5}   # owner 2026-11-25: 10 timed rounds
+    assert F.ARMS_GATE_NO_AA == tuple(a for a in F.ARMS_GATE if a != "live_b")                      # the other arms keep their order
+    assert F.aa_on_seed(1337, F.SEEDS, "first") and not F.aa_on_seed(2024, F.SEEDS, "first") and not F.aa_on_seed(7, F.SEEDS, "first")
+    assert all(F.aa_on_seed(s, F.SEEDS, "all") for s in F.SEEDS) and F.aa_on_seed(7, [7], "first")   # a quick run: one seed
+    with pytest.raises(ValueError):
+        F.aa_on_seed(1, [1], "some")
+    assert F.arms_for("own", False, True, aa=False) == F.ARMS_GATE_NO_AA
+    assert F.arms_for("own", False, True, aa=True) == F.ARMS_GATE and F.arms_for("own", False) == F.ARMS_GATE
+    assert F.arms_for("own", True, True, aa=False) == F.ARMS_A                                      # the first seed keeps the pair
+    assert F.arms_for("s0.5_nNone", False, tier_first=False, aa=False) == F.ARMS_GATE_NO_AA
+    assert F.arms_for("mom", False, aa=False) == F.ARMS_REP
 
 
 def test_hole_audit_runs_with_the_first_seed_only():

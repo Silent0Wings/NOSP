@@ -89,7 +89,11 @@ TUNE_SEP = float(CFG["tuning"]["draw"]["min_separation_deg"])
 ESTIMATE_LIMIT_MIN = float(CFG["estimate_limit_minutes"])
 ESTIMATE_STOP_FACTOR = float(CFG["estimate_stop_factor"])
 STEP1_RECORD = fc.REPO / "playground" / "_output" / IDEA.name / "step1_rule_sim" / "rule_sim.json"
+AA_SEEDS = str(CFG.get("aa_control", {}).get("seeds", "all"))  # "first": the A/A control (live_b) on the first seed only (owner 2026-11-25)
+if AA_SEEDS not in ("all", "first"):
+    raise ValueError(f"configs/two_layer.json aa_control.seeds must be 'all' or 'first', not {AA_SEEDS!r}")
 ARMS_GATE = ("whole", "live", "live_b", "v2", "two160")         # the gate paths, every seed and mesh: the gated arms
+ARMS_GATE_NO_AA = ("whole", "live", "v2", "two160")             # the gated arms without the A/A pair (a seed with no control)
 ARMS_EXTRA = ("v2_opt",)                                        # reported, first seed, every mesh, in the same run
 ARMS_EXTRA_FIRST = ("pf158", "two160_v1")                       # reported, first seed, the first mesh of each tier
 ARMS_A = ARMS_GATE + ARMS_EXTRA + ARMS_EXTRA_FIRST              # one run of the tool: winner 160's cache setting
@@ -423,12 +427,23 @@ def write_paths(folder: Path, mesh: str, rig: List[float], poses: List[List[floa
     return out
 
 
-def arms_for(path: str, first_seed: bool, tier_first: bool = True) -> Tuple[str, ...]:
-    """Run A's arms. A gate path: the gated arms for every seed and mesh; with the first seed also v2_opt, and on the
-    first mesh of a tier pf158 and two160_v1 (reported arms; trimmed 2026-11-25). A reported path has no A/A pair."""
+def aa_on_seed(seed: int, seeds: List[int], mode: str = AA_SEEDS) -> bool:
+    """Whether the A/A control (live_b) runs on this seed: every seed under "all", the first seed of the run's list only
+    under "first" (owner 2026-11-25)."""
+    if mode == "all":
+        return True
+    if mode == "first":
+        return int(seed) == int(seeds[0])
+    raise ValueError(f"aa_control mode {mode!r} is not 'all' or 'first'")
+
+
+def arms_for(path: str, first_seed: bool, tier_first: bool = True, aa: bool = True) -> Tuple[str, ...]:
+    """Run A's arms. A gate path: the gated arms for every seed and mesh, without the A/A pair where aa is False (a seed
+    with no control); with the first seed also v2_opt, and on the first mesh of a tier pf158 and two160_v1 (reported
+    arms; trimmed 2026-11-25). A reported path has no A/A pair."""
     if path in GATE_PATHS:
         if not first_seed:
-            return ARMS_GATE
+            return ARMS_GATE if aa else ARMS_GATE_NO_AA
         return ARMS_A if tier_first else ARMS_GATE + ARMS_EXTRA
     return ARMS_REP
 
@@ -510,8 +525,9 @@ def estimate_minutes(models: Dict[str, Dict[str, Dict[str, float]]], meshes_per_
         for path in paths:
             if path in GATE_PATHS:
                 later_view = 0.0 if trimmed else g["per_view"]
+                later = g if AA_SEEDS == "all" else models[tier]["gate_noaa"]   # the seeds after the first: no A/A pair under "first"
                 seconds += n * (proc(g["startup"], g["per_view"], g["per_round"], v1) +
-                                (gate_seeds - 1) * proc(g["startup"], later_view, g["per_round"], v1))
+                                (gate_seeds - 1) * proc(later["startup"], later_view, later["per_round"], v1))
                 seconds += n * len(ARMS_EXTRA) * v1 * (p["per_view"] + rounds * p["per_round"])
                 few = 1 if trimmed else n
                 seconds += few * len(ARMS_EXTRA_FIRST) * v1 * (p["per_view"] + rounds * p["per_round"])
@@ -738,6 +754,8 @@ def estimate_stage() -> Stage:
                 model = probe_model(float(r_big["seconds"]), float(r_small["seconds"]), per_round, big + 1, 2, rounds_probe)
                 if name == "plain":                                           # per arm
                     model = {"startup": model["startup"], "per_view": model["per_view"] / len(arms), "per_round": model["per_round"] / len(arms)}
+                if name == "gate":   # the gated set without the A/A pair (the seeds after the first under "first"): same probe rows
+                    entry["gate_noaa"] = dict(model, per_round=round_seconds(r_big["rows"], info["held"][:big], ARMS_GATE_NO_AA))
                 entry[name] = model
             models[tier] = entry
         rounds = int(CFG["repeats"]["full"]) + int(CFG["warmup"]["full"])
@@ -748,8 +766,12 @@ def estimate_stage() -> Stage:
         untrimmed = estimate_minutes(models, per_tier, views, rounds, all_paths, len(SEEDS), 1, views, trimmed=False)
         gate_only = estimate_minutes(models, per_tier, views, rounds, list(GATE_PATHS), len(SEEDS), 1, REPORTED_VIEWS)
         # what cannot be trimmed: the gated arm set on the two gate paths, every mesh, seed and view
-        core = sum(per_tier[t] * len(GATE_PATHS) * len(SEEDS) *
-                   (models[t]["gate"]["startup"] + (views + 1) * rounds * models[t]["gate"]["per_round"]) for t in tiers) / 60.0
+        def gate_model(t: str, seed_index: int) -> Dict[str, float]:
+            """The gated set's cost model for one seed of a tier: the A/A pair only where aa_on_seed says so."""
+            return models[t]["gate"] if (seed_index == 0 or AA_SEEDS == "all") else models[t]["gate_noaa"]
+        core = sum(per_tier[t] * len(GATE_PATHS) *
+                   sum(gate_model(t, i)["startup"] + (views + 1) * rounds * gate_model(t, i)["per_round"] for i in range(len(SEEDS)))
+                   for t in tiers) / 60.0
         # the tuning stage: every point, one mesh per tier, the tuning paths, the tuning views, one arm
         tune_min = sum(len(tuning_grid(False)) * len(CFG["tuning"]["paths"]) *
                        (models[t]["plain"]["startup"] + (TUNE_N + 1) * (models[t]["plain"]["per_view"] + rounds * models[t]["plain"]["per_round"]))
@@ -766,8 +788,9 @@ def estimate_stage() -> Stage:
                "limit_minutes": ESTIMATE_LIMIT_MIN, "stop_above_minutes": stop_line,
                "reported_seeds": reported_seeds, "reported_views": REPORTED_VIEWS,
                "note": "timing and tuning; the profile, breakdown and screenshot stages add a few minutes; a cooldown, when the "
-                       "GPU is hot, is not counted. timing_minutes_gated_arms_alone is the gate's own work (whole, the A/A pair, "
-                       "V2, two160 on the two gate paths, 9 meshes, 3 seeds, 108 views): no trim of reported work can go below it"}
+                       "GPU is hot, is not counted. timing_minutes_gated_arms_alone is the gate's own work (whole, the A/A pair on the "
+                       "first seed only, V2, two160 on the two gate paths, 9 meshes, 3 seeds, 108 views, 10 timed rounds): no trim of "
+                       "reported work can go below it"}
         (ctx.stage_dir / "estimate.json").write_text(json.dumps(est, indent=1, sort_keys=True), encoding="utf-8")
         print(f"  ESTIMATE FOR THE FULL RUN: about {total:.0f} minutes (timing {sum(m1.values()):.0f}, tuning {tune_min:.0f}); before the "
               f"trim of reported work {sum(untrimmed.values()) + tune_min:.0f}; the gated arms alone {core:.0f}; stop line {stop_line:.0f}")
@@ -803,7 +826,7 @@ def timing_stage() -> Stage:
                     d = ctx.stage_dir / m / path / f"s{seed}"
                     # the hole audit is reported only and read from the first seed: the other seeds do not repeat it
                     a = _run_time(str(TOOL), m, rows, _poses_csv(m),
-                                  arm_specs(arms_for(path, seed == seeds[0], m in firsts), _net(m, seed)),
+                                  arm_specs(arms_for(path, seed == seeds[0], m in firsts, aa_on_seed(seed, seeds)), _net(m, seed)),
                                   cache_args(v2) + layer2_args(l2, v2), d, "a", path_file=pf, audit=seed == seeds[0], **kw)
                     entry = {"rows": rows, "a": a["prefix"]}
                     if seed == seeds[0] and m in firsts:
@@ -984,7 +1007,9 @@ def score_stage() -> Stage:
                 gated = path in GATE_PATHS
                 meshes = [m for m in tier_meshes if m in meshes_for(path, ctx.out["order"], tier_of)]
                 use = seeds_for(path, seeds, ctx.out["reported_seeds"])
-                a = arrays(meshes, path, use, ARMS_GATE if gated else ARMS_REP, "a")
+                a = arrays(meshes, path, use, ARMS_GATE_NO_AA if gated else ARMS_REP, "a")
+                # the A/A control: every seed under "all", the first seed of the run only under "first" (owner 2026-11-25)
+                aa_seeds = list(use) if AA_SEEDS == "all" else [seeds[0]]
                 # reported arms: v2_opt on every mesh of the path; pf158, two160_v1 and run B on the tier's first mesh
                 first = [m for m in meshes if m in firsts]
                 a0 = arrays(meshes, path, [seeds[0]], ("v2", "two160", "v2_opt"), "a")
@@ -992,7 +1017,14 @@ def score_stage() -> Stage:
                 b = arrays(first, path, [seeds[0]], ARMS_B, "b")
                 vs_v2 = G.gate_tier(a["two160"], a["v2"])
                 vs_whole = G.gate_tier(a["two160"], a["whole"])
-                aa = G.aa_check(a["live"], a["live_b"]) if gated else None
+                aa = None
+                if gated:
+                    try:
+                        aa_arr = arrays(meshes, path, aa_seeds, ("live", "live_b"), "a")
+                    except KeyError as e:
+                        raise fc.StepFailed(f"{tier} {path}: the A/A control (live_b) is missing from seed(s) {aa_seeds}: {e}")
+                    aa = dict(G.aa_check(aa_arr["live"], aa_arr["live_b"]), seeds=aa_seeds, meshes=len(meshes),
+                              views=int(aa_arr["live"].shape[2]))
                 if path == OWN:
                     checks["own_vs_v2"], checks["own_vs_whole"] = vs_v2, vs_whole
                     aa_all = aa_all and aa["ok"]
@@ -1120,6 +1152,23 @@ def breakdown_lines(units: Dict[str, Any]) -> List[str]:
     return L
 
 
+def aa_control_line(units: Dict[str, Any]) -> str:
+    """The A/A control's coverage as one plain sentence: the first seed only under "first" (owner 2026-11-25)."""
+    if AA_SEEDS == "all":
+        return "A/A control (live_b, the live baseline a second time): run on every seed."
+    parts, first = [], None
+    for tier, u in sorted(units.items()):
+        for path in (OWN, FAST):
+            aa = (u.get("paths") or {}).get(path, {}).get("aa")
+            if aa:
+                first = aa["seeds"][0] if first is None else first
+                parts.append(f"{tier} on {path}: {aa['meshes']} meshes, {aa['views']} views")
+    if first is None:
+        return "A/A control (live_b): no gate path in these units."
+    return (f"A/A control (live_b, the live baseline a second time): run on the FIRST seed only (seed {first}; owner 2026-11-25), "
+            f"not on every seed. It covers: {'; '.join(parts)}.")
+
+
 def summary_lines(mode: str, units: Dict[str, Any], chosen: Dict[str, Any], step1: Dict[str, Any], shots: Dict[str, Any]) -> List[str]:
     """gate_summary.md as lines. Ratios are arm / baseline: below 1 is faster."""
     L = [f"# gate summary (idea 180, two-layer inference on the onion cache)", "", f"mode: {mode}", "",
@@ -1129,7 +1178,7 @@ def summary_lines(mode: str, units: Dict[str, Any], chosen: Dict[str, Any], step
          f"{'on' if chosen['same_frame'] else 'off'}; lean run: {CFG['lean_impl']} pass.",
          f"Step 1 (rule simulation): two160 cut network runs by {step1['cut_own_pct']:.1f} % on winner 160's own path and by "
          f"{step1['cut_fast_pct']:.1f} % on the 0.5 degrees per frame path.", "",
-         "## Gate (option A): two160 against V2 and the whole mesh", "",
+         aa_control_line(units), "", "## Gate (option A): two160 against V2 and the whole mesh", "",
          "| tier | own path vs V2 | CI upper | own path vs whole | CI upper | 0.5 deg path vs V2 | CI upper | A/A ok | tier result |",
          "|---|---|---|---|---|---|---|---|---|"]
     for tier, u in sorted(units.items()):
