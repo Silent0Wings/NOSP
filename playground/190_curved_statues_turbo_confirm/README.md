@@ -23,9 +23,10 @@ Decided by `GateSpec`: **at least 4** `large self-hiding mesh`, minimum 5 unit(s
 
 Baseline: the whole-mesh draw (one draw call, hardware back-face culling), same tool, same rounds, every cost inside.
 
-Note: Gate CONFIRMED by the owner 2026-11-25: winner 183's option A, unchanged (field faster than the whole-mesh draw on at least 4 of the 5 large self-hiding meshes, worst of 3 seeds, CI upper end below 1; A/A within 0.25 %; RTX 3080; power plan Turbo). Scope by the owner's multiple choice: re-time only. PASS means 183 holds in Turbo; on a FAIL the owner decides. PASS 2026-11-25 (full re-time in Turbo, 38 minutes), 5/5: field faster than the whole-mesh draw by 13.6 % (armadillo), 21.8 % (happy_buddha), 14.0 % (lucy_2m5), 16.8 % (thai_statue_2m5), 17.8 % (dragon_res1), against 20.0, 24.4, 16.6, 19.3 and 20.1 % in 183's Silent record; A/A within 0.014 %. Winner 183 holds in Turbo with a smaller gain. A confirmation, not a new method: not graduated.
+Note: Gate CONFIRMED by the owner 2026-11-25: winner 183's option A, unchanged (field faster than the whole-mesh draw on at least 4 of the 5 large self-hiding meshes, worst of 3 seeds, CI upper end below 1; A/A within 0.25 %; RTX 3080; power plan Turbo). Scope by the owner's multiple choice: re-time only. PASS means 183 holds in Turbo; on a FAIL the owner decides. PASS 2026-11-25 (full re-time in Turbo, 38 minutes), 5/5: field faster than the whole-mesh draw by 13.6 % (armadillo), 21.8 % (happy_buddha), 14.0 % (lucy_2m5), 16.8 % (thai_statue_2m5), 17.8 % (dragon_res1), against 20.0, 24.4, 16.6, 19.3 and 20.1 % in 183's Silent record; A/A within 0.014 %. Winner 183 holds in Turbo with a smaller gain. A confirmation, not a new method; graduated on the owner's word (anything that wins graduates), with the faster stored-mask arm named in the record.
 
 - **Folder:** [`playground/190_curved_statues_turbo_confirm/`](./)
+- **Graduated:** [`winning_ideas/190_curved_statues_turbo_confirm/`](../../winning_ideas/190_curved_statues_turbo_confirm/GRADUATION.md), a frozen copy with its full-run data
 - **Flow:** [`scripts/run_flow.py`](./scripts/run_flow.py)
 - **Plan:** [`plan_190_curved_statues_turbo_confirm.md`](../../.ignore/implementation/plan_190_curved_statues_turbo_confirm.md)
 - **Backlog:** `idea-190-plan`, `idea-190-build`, `idea-190-run` in `.ignore/todo/todo.md`
@@ -34,7 +35,7 @@ All ideas: [`doc/ideas/README.md`](../../doc/ideas/README.md)
 
 <!-- idea-card:end -->
 
-Status: **RUN (2026-11-25, Turbo): PASS 5 of 5. Winner 183 holds in Turbo, with a smaller gain** (13.6 to 21.8 % faster than the whole-mesh draw, against 16.6 to 24.4 % in the Silent record; A/A within 0.014 %). The full re-time took 38 minutes. This is a confirmation of winner 183, not a new method.
+Status: **RUN (2026-11-25, Turbo): PASS 5 of 5. Winner 183 holds in Turbo, with a smaller gain** (13.6 to 21.8 % faster than the whole-mesh draw, against 16.6 to 24.4 % in the Silent record; A/A within 0.014 %). The full re-time took 38 minutes. This is a confirmation of winner 183, not a new method. Graduated on the owner's word (anything that wins graduates).
 Plan: `.ignore/implementation/plan_190_curved_statues_turbo_confirm.md`. Parent: winner 183
 (`winning_ideas/183_curved_occlusion_statues/`), read and never edited; idea 179's tool, called unchanged.
 

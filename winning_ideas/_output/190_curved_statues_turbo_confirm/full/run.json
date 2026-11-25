@@ -1,0 +1,363 @@
+{
+ "mode": "full",
+ "plan": ".ignore/implementation/plan_190_curved_statues_turbo_confirm.md",
+ "power_plan": "Turbo",
+ "power_plan_required": "Turbo",
+ "meshes": [
+  "armadillo",
+  "happy_buddha",
+  "lucy_2m5",
+  "thai_statue_2m5",
+  "dragon_res1"
+ ],
+ "seeds": [
+  1337,
+  2024,
+  7
+ ],
+ "held_views": 108,
+ "stage_seconds": {
+  "guard": 0.0009992122650146484,
+  "inputs": 0.13952326774597168,
+  "timing": 2120.73809671402,
+  "profile": 136.53338265419006,
+  "screenshots": 24.132248640060425,
+  "gate": 8.23794412612915,
+  "total_work": 2289.7947046756744
+ },
+ "timing": [
+  {
+   "key": "armadillo_seed1337",
+   "mesh": "armadillo",
+   "seed": 1337,
+   "arms": [
+    "whole",
+    "whole_b",
+    "field",
+    "stored_mask",
+    "stored_mask_wide"
+   ],
+   "views": 108,
+   "repeats": 20,
+   "warmup": 5,
+   "rounds_ms": 38069.8,
+   "triangles": 345944
+  },
+  {
+   "key": "armadillo_seed2024",
+   "mesh": "armadillo",
+   "seed": 2024,
+   "arms": [
+    "whole",
+    "whole_b",
+    "field",
+    "stored_mask",
+    "stored_mask_wide"
+   ],
+   "views": 108,
+   "repeats": 20,
+   "warmup": 5,
+   "rounds_ms": 38349.9,
+   "triangles": 345944
+  },
+  {
+   "key": "armadillo_seed7",
+   "mesh": "armadillo",
+   "seed": 7,
+   "arms": [
+    "whole",
+    "whole_b",
+    "field",
+    "stored_mask",
+    "stored_mask_wide"
+   ],
+   "views": 108,
+   "repeats": 20,
+   "warmup": 5,
+   "rounds_ms": 38350.6,
+   "triangles": 345944
+  },
+  {
+   "key": "happy_buddha_seed1337",
+   "mesh": "happy_buddha",
+   "seed": 1337,
+   "arms": [
+    "whole",
+    "whole_b",
+    "field",
+    "stored_mask",
+    "stored_mask_wide"
+   ],
+   "views": 108,
+   "repeats": 20,
+   "warmup": 5,
+   "rounds_ms": 92989.1,
+   "triangles": 1087474
+  },
+  {
+   "key": "happy_buddha_seed2024",
+   "mesh": "happy_buddha",
+   "seed": 2024,
+   "arms": [
+    "whole",
+    "whole_b",
+    "field",
+    "stored_mask",
+    "stored_mask_wide"
+   ],
+   "views": 108,
+   "repeats": 20,
+   "warmup": 5,
+   "rounds_ms": 92731.1,
+   "triangles": 1087474
+  },
+  {
+   "key": "happy_buddha_seed7",
+   "mesh": "happy_buddha",
+   "seed": 7,
+   "arms": [
+    "whole",
+    "whole_b",
+    "field",
+    "stored_mask",
+    "stored_mask_wide"
+   ],
+   "views": 108,
+   "repeats": 20,
+   "warmup": 5,
+   "rounds_ms": 93386.7,
+   "triangles": 1087474
+  },
+  {
+   "key": "lucy_2m5_seed1337",
+   "mesh": "lucy_2m5",
+   "seed": 1337,
+   "arms": [
+    "whole",
+    "whole_b",
+    "field",
+    "stored_mask",
+    "stored_mask_wide"
+   ],
+   "views": 108,
+   "repeats": 20,
+   "warmup": 5,
+   "rounds_ms": 219275.9,
+   "triangles": 2449662
+  },
+  {
+   "key": "lucy_2m5_seed2024",
+   "mesh": "lucy_2m5",
+   "seed": 2024,
+   "arms": [
+    "whole",
+    "whole_b",
+    "field",
+    "stored_mask",
+    "stored_mask_wide"
+   ],
+   "views": 108,
+   "repeats": 20,
+   "warmup": 5,
+   "rounds_ms": 217884.0,
+   "triangles": 2449662
+  },
+  {
+   "key": "lucy_2m5_seed7",
+   "mesh": "lucy_2m5",
+   "seed": 7,
+   "arms": [
+    "whole",
+    "whole_b",
+    "field",
+    "stored_mask",
+    "stored_mask_wide"
+   ],
+   "views": 108,
+   "repeats": 20,
+   "warmup": 5,
+   "rounds_ms": 218202.9,
+   "triangles": 2449662
+  },
+  {
+   "key": "thai_statue_2m5_seed1337",
+   "mesh": "thai_statue_2m5",
+   "seed": 1337,
+   "arms": [
+    "whole",
+    "whole_b",
+    "field",
+    "stored_mask",
+    "stored_mask_wide"
+   ],
+   "views": 108,
+   "repeats": 20,
+   "warmup": 5,
+   "rounds_ms": 212906.2,
+   "triangles": 2479962
+  },
+  {
+   "key": "thai_statue_2m5_seed2024",
+   "mesh": "thai_statue_2m5",
+   "seed": 2024,
+   "arms": [
+    "whole",
+    "whole_b",
+    "field",
+    "stored_mask",
+    "stored_mask_wide"
+   ],
+   "views": 108,
+   "repeats": 20,
+   "warmup": 5,
+   "rounds_ms": 212718.5,
+   "triangles": 2479962
+  },
+  {
+   "key": "thai_statue_2m5_seed7",
+   "mesh": "thai_statue_2m5",
+   "seed": 7,
+   "arms": [
+    "whole",
+    "whole_b",
+    "field",
+    "stored_mask",
+    "stored_mask_wide"
+   ],
+   "views": 108,
+   "repeats": 20,
+   "warmup": 5,
+   "rounds_ms": 213155.1,
+   "triangles": 2479962
+  },
+  {
+   "key": "dragon_res1_seed1337",
+   "mesh": "dragon_res1",
+   "seed": 1337,
+   "arms": [
+    "whole",
+    "whole_b",
+    "field",
+    "stored_mask",
+    "stored_mask_wide"
+   ],
+   "views": 108,
+   "repeats": 20,
+   "warmup": 5,
+   "rounds_ms": 75607.8,
+   "triangles": 871414
+  },
+  {
+   "key": "dragon_res1_seed2024",
+   "mesh": "dragon_res1",
+   "seed": 2024,
+   "arms": [
+    "whole",
+    "whole_b",
+    "field",
+    "stored_mask",
+    "stored_mask_wide"
+   ],
+   "views": 108,
+   "repeats": 20,
+   "warmup": 5,
+   "rounds_ms": 75423.8,
+   "triangles": 871414
+  },
+  {
+   "key": "dragon_res1_seed7",
+   "mesh": "dragon_res1",
+   "seed": 7,
+   "arms": [
+    "whole",
+    "whole_b",
+    "field",
+    "stored_mask",
+    "stored_mask_wide"
+   ],
+   "views": 108,
+   "repeats": 20,
+   "warmup": 5,
+   "rounds_ms": 75448.7,
+   "triangles": 871414
+  }
+ ],
+ "cooldown_waits": [],
+ "gpu": "NVIDIA GeForce RTX 3080 Laptop GPU",
+ "verdict": "PASS",
+ "reason": "field faster than the whole mesh on 5 of 5 large meshes",
+ "incomplete": [],
+ "pictures": {
+  "armadillo_seed1337": [
+   "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\190_curved_statues_turbo_confirm\\full\\pictures\\armadillo_seed1337_timed_whole_v0.png",
+   "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\190_curved_statues_turbo_confirm\\full\\pictures\\armadillo_seed1337_timed_field_v0.png",
+   "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\190_curved_statues_turbo_confirm\\full\\pictures\\armadillo_seed1337_timed_stored_mask_v0.png",
+   "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\190_curved_statues_turbo_confirm\\full\\pictures\\armadillo_seed1337_timed_stored_mask_wide_v0.png",
+   "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\190_curved_statues_turbo_confirm\\full\\pictures\\armadillo_seed1337_timed_whole_v1.png",
+   "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\190_curved_statues_turbo_confirm\\full\\pictures\\armadillo_seed1337_timed_field_v1.png",
+   "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\190_curved_statues_turbo_confirm\\full\\pictures\\armadillo_seed1337_timed_stored_mask_v1.png",
+   "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\190_curved_statues_turbo_confirm\\full\\pictures\\armadillo_seed1337_timed_stored_mask_wide_v1.png",
+   "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\190_curved_statues_turbo_confirm\\full\\pictures\\armadillo_seed1337_timed_whole_v2.png",
+   "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\190_curved_statues_turbo_confirm\\full\\pictures\\armadillo_seed1337_timed_field_v2.png",
+   "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\190_curved_statues_turbo_confirm\\full\\pictures\\armadillo_seed1337_timed_stored_mask_v2.png",
+   "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\190_curved_statues_turbo_confirm\\full\\pictures\\armadillo_seed1337_timed_stored_mask_wide_v2.png"
+  ],
+  "happy_buddha_seed1337": [
+   "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\190_curved_statues_turbo_confirm\\full\\pictures\\happy_buddha_seed1337_timed_whole_v0.png",
+   "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\190_curved_statues_turbo_confirm\\full\\pictures\\happy_buddha_seed1337_timed_field_v0.png",
+   "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\190_curved_statues_turbo_confirm\\full\\pictures\\happy_buddha_seed1337_timed_stored_mask_v0.png",
+   "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\190_curved_statues_turbo_confirm\\full\\pictures\\happy_buddha_seed1337_timed_stored_mask_wide_v0.png",
+   "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\190_curved_statues_turbo_confirm\\full\\pictures\\happy_buddha_seed1337_timed_whole_v1.png",
+   "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\190_curved_statues_turbo_confirm\\full\\pictures\\happy_buddha_seed1337_timed_field_v1.png",
+   "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\190_curved_statues_turbo_confirm\\full\\pictures\\happy_buddha_seed1337_timed_stored_mask_v1.png",
+   "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\190_curved_statues_turbo_confirm\\full\\pictures\\happy_buddha_seed1337_timed_stored_mask_wide_v1.png",
+   "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\190_curved_statues_turbo_confirm\\full\\pictures\\happy_buddha_seed1337_timed_whole_v2.png",
+   "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\190_curved_statues_turbo_confirm\\full\\pictures\\happy_buddha_seed1337_timed_field_v2.png",
+   "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\190_curved_statues_turbo_confirm\\full\\pictures\\happy_buddha_seed1337_timed_stored_mask_v2.png",
+   "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\190_curved_statues_turbo_confirm\\full\\pictures\\happy_buddha_seed1337_timed_stored_mask_wide_v2.png"
+  ],
+  "lucy_2m5_seed1337": [
+   "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\190_curved_statues_turbo_confirm\\full\\pictures\\lucy_2m5_seed1337_timed_whole_v0.png",
+   "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\190_curved_statues_turbo_confirm\\full\\pictures\\lucy_2m5_seed1337_timed_field_v0.png",
+   "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\190_curved_statues_turbo_confirm\\full\\pictures\\lucy_2m5_seed1337_timed_stored_mask_v0.png",
+   "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\190_curved_statues_turbo_confirm\\full\\pictures\\lucy_2m5_seed1337_timed_stored_mask_wide_v0.png",
+   "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\190_curved_statues_turbo_confirm\\full\\pictures\\lucy_2m5_seed1337_timed_whole_v1.png",
+   "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\190_curved_statues_turbo_confirm\\full\\pictures\\lucy_2m5_seed1337_timed_field_v1.png",
+   "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\190_curved_statues_turbo_confirm\\full\\pictures\\lucy_2m5_seed1337_timed_stored_mask_v1.png",
+   "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\190_curved_statues_turbo_confirm\\full\\pictures\\lucy_2m5_seed1337_timed_stored_mask_wide_v1.png",
+   "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\190_curved_statues_turbo_confirm\\full\\pictures\\lucy_2m5_seed1337_timed_whole_v2.png",
+   "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\190_curved_statues_turbo_confirm\\full\\pictures\\lucy_2m5_seed1337_timed_field_v2.png",
+   "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\190_curved_statues_turbo_confirm\\full\\pictures\\lucy_2m5_seed1337_timed_stored_mask_v2.png",
+   "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\190_curved_statues_turbo_confirm\\full\\pictures\\lucy_2m5_seed1337_timed_stored_mask_wide_v2.png"
+  ],
+  "thai_statue_2m5_seed1337": [
+   "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\190_curved_statues_turbo_confirm\\full\\pictures\\thai_statue_2m5_seed1337_timed_whole_v0.png",
+   "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\190_curved_statues_turbo_confirm\\full\\pictures\\thai_statue_2m5_seed1337_timed_field_v0.png",
+   "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\190_curved_statues_turbo_confirm\\full\\pictures\\thai_statue_2m5_seed1337_timed_stored_mask_v0.png",
+   "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\190_curved_statues_turbo_confirm\\full\\pictures\\thai_statue_2m5_seed1337_timed_stored_mask_wide_v0.png",
+   "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\190_curved_statues_turbo_confirm\\full\\pictures\\thai_statue_2m5_seed1337_timed_whole_v1.png",
+   "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\190_curved_statues_turbo_confirm\\full\\pictures\\thai_statue_2m5_seed1337_timed_field_v1.png",
+   "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\190_curved_statues_turbo_confirm\\full\\pictures\\thai_statue_2m5_seed1337_timed_stored_mask_v1.png",
+   "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\190_curved_statues_turbo_confirm\\full\\pictures\\thai_statue_2m5_seed1337_timed_stored_mask_wide_v1.png",
+   "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\190_curved_statues_turbo_confirm\\full\\pictures\\thai_statue_2m5_seed1337_timed_whole_v2.png",
+   "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\190_curved_statues_turbo_confirm\\full\\pictures\\thai_statue_2m5_seed1337_timed_field_v2.png",
+   "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\190_curved_statues_turbo_confirm\\full\\pictures\\thai_statue_2m5_seed1337_timed_stored_mask_v2.png",
+   "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\190_curved_statues_turbo_confirm\\full\\pictures\\thai_statue_2m5_seed1337_timed_stored_mask_wide_v2.png"
+  ],
+  "dragon_res1_seed1337": [
+   "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\190_curved_statues_turbo_confirm\\full\\pictures\\dragon_res1_seed1337_timed_whole_v0.png",
+   "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\190_curved_statues_turbo_confirm\\full\\pictures\\dragon_res1_seed1337_timed_field_v0.png",
+   "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\190_curved_statues_turbo_confirm\\full\\pictures\\dragon_res1_seed1337_timed_stored_mask_v0.png",
+   "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\190_curved_statues_turbo_confirm\\full\\pictures\\dragon_res1_seed1337_timed_stored_mask_wide_v0.png",
+   "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\190_curved_statues_turbo_confirm\\full\\pictures\\dragon_res1_seed1337_timed_whole_v1.png",
+   "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\190_curved_statues_turbo_confirm\\full\\pictures\\dragon_res1_seed1337_timed_field_v1.png",
+   "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\190_curved_statues_turbo_confirm\\full\\pictures\\dragon_res1_seed1337_timed_stored_mask_v1.png",
+   "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\190_curved_statues_turbo_confirm\\full\\pictures\\dragon_res1_seed1337_timed_stored_mask_wide_v1.png",
+   "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\190_curved_statues_turbo_confirm\\full\\pictures\\dragon_res1_seed1337_timed_whole_v2.png",
+   "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\190_curved_statues_turbo_confirm\\full\\pictures\\dragon_res1_seed1337_timed_field_v2.png",
+   "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\190_curved_statues_turbo_confirm\\full\\pictures\\dragon_res1_seed1337_timed_stored_mask_v2.png",
+   "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\190_curved_statues_turbo_confirm\\full\\pictures\\dragon_res1_seed1337_timed_stored_mask_wide_v2.png"
+  ]
+ },
+ "power_plan_after_timing": "Turbo"
+}

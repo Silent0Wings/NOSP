@@ -9890,8 +9890,8 @@ tools\training\.venv\Scripts\python.exe -m pytest playground\183_curved_occlusio
 **Winner 183 timed again with the laptop in Turbo: the same tool, meshes, views, trained fields and commands; only the power mode changes.**
 
 - **Verdict:** PASS (lineage.json, from the full run). Family: Occlusion and culling.
-- **Graduated:** no (not graduated)
-- **Folder:** `playground\190_curved_statues_turbo_confirm\`
+- **Graduated:** `winning_ideas\190_curved_statues_turbo_confirm\` (frozen copy)
+- **Folder:** `playground\190_curved_statues_turbo_confirm\`; frozen copy `winning_ideas\190_curved_statues_turbo_confirm\` (never run or built there)
 - **Last quick run:** INCOMPLETE (exit 3), finished 2026-11-25T18:38:03+00:00
 - **Last full run:** PASS (exit 0), finished 2026-11-25T19:16:37+00:00
 - **Time (from run_all.bat's header):** not recorded

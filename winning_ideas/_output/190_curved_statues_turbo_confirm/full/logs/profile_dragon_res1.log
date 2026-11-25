@@ -1,0 +1,26 @@
+[x179] renderer=NVIDIA GeForce RTX 3080 Laptop GPU/PCIe/SSE2 gl=4.3 units=13616 triangles=871414
+[x179] profile view 1/4 done
+[x179] profile view 2/4 done
+[x179] profile view 3/4 done
+[x179] profile view 4/4 done
+PROFILE_META renderer="NVIDIA GeForce RTX 3080 Laptop GPU/PCIe/SSE2" units=13616 triangles=871414 D=256 K=1792 views=4 frames=64 repeats=15 width=1024 height=1024 kept_triangle_share=0.6726 host_blend_coefficients_us=2.234 table_mb=13.30
+PROFILE name=whole gpu_us=106.38 wall_us=109.56 submit_us=0.05 gpu_minus_draw_us=28.42 wall_minus_draw_us=27.81 what="the whole mesh, one glDrawElements (the gate's baseline)"
+PROFILE name=whole_mdi_one gpu_us=106.46 wall_us=109.58 submit_us=0.06 gpu_minus_draw_us=28.50 wall_minus_draw_us=27.83 what="the whole mesh, one indirect command"
+PROFILE name=whole_mdi_units gpu_us=106.42 wall_us=109.79 submit_us=0.05 gpu_minus_draw_us=28.46 wall_minus_draw_us=28.04 what="the whole mesh, one indirect command per unit (the field's submission path, nothing skipped)"
+PROFILE name=draw_only gpu_us=77.96 wall_us=81.75 submit_us=0.05 gpu_minus_draw_us=0.00 wall_minus_draw_us=0.00 what="the field's command list, drawn again (a zone-cache hit)"
+PROFILE name=upload_buffer gpu_us=93.10 wall_us=97.35 submit_us=0.33 gpu_minus_draw_us=15.14 wall_minus_draw_us=15.60 what="draw_only + the 2 KB coefficient upload into a buffer (glBufferSubData)"
+PROFILE name=upload_uniform gpu_us=77.57 wall_us=83.49 submit_us=0.33 gpu_minus_draw_us=-0.39 wall_minus_draw_us=1.75 what="draw_only + the coefficients as a uniform array (glUniform4fv)"
+PROFILE name=compute_side gpu_us=170.77 wall_us=172.71 submit_us=0.11 gpu_minus_draw_us=92.81 wall_minus_draw_us=90.96 what="draw_only + a compute pass into another buffer, no barrier"
+PROFILE name=compute_side_d2 gpu_us=95.24 wall_us=97.22 submit_us=0.12 gpu_minus_draw_us=17.28 wall_minus_draw_us=15.47 what="compute_side with 2 features: the fixed cost of a compute pass"
+PROFILE name=compute_side_barrier gpu_us=174.20 wall_us=176.25 submit_us=0.12 gpu_minus_draw_us=96.24 wall_minus_draw_us=94.50 what="compute_side + glMemoryBarrier: the barrier after a compute pass"
+PROFILE name=uniform_compute_side gpu_us=152.55 wall_us=154.18 submit_us=0.34 gpu_minus_draw_us=74.59 wall_minus_draw_us=72.44 what="uniform coefficients, four features per load + compute pass into another buffer, no barrier"
+PROFILE name=vertex_side gpu_us=158.26 wall_us=164.56 submit_us=0.13 gpu_minus_draw_us=80.30 wall_minus_draw_us=82.82 what="draw_only + a vertex-stage pass into another buffer, no barrier"
+PROFILE name=vertex_side_d2 gpu_us=78.09 wall_us=84.66 submit_us=0.13 gpu_minus_draw_us=0.13 wall_minus_draw_us=2.92 what="vertex_side with 2 features: the fixed cost of a vertex-stage pass"
+PROFILE name=vertex_side_barrier gpu_us=177.68 wall_us=184.31 submit_us=0.14 gpu_minus_draw_us=99.72 wall_minus_draw_us=102.56 what="vertex_side + glMemoryBarrier: the barrier after a vertex-stage pass"
+PROFILE name=uniform_vertex_side gpu_us=117.98 wall_us=121.86 submit_us=0.35 gpu_minus_draw_us=40.02 wall_minus_draw_us=40.11 what="uniform coefficients, four features per load + vertex-stage pass into another buffer, no barrier"
+PROFILE name=old_compute gpu_us=177.43 wall_us=179.60 submit_us=0.34 gpu_minus_draw_us=99.47 wall_minus_draw_us=97.85 what="the path before 2026-11-25: buffer upload + compute pass + barrier + draw"
+PROFILE name=old_vertex gpu_us=183.63 wall_us=190.84 submit_us=0.42 gpu_minus_draw_us=105.67 wall_minus_draw_us=109.09 what="the old field_vs: buffer upload + vertex-stage pass + barrier + draw"
+PROFILE name=uniform_compute gpu_us=155.73 wall_us=157.73 submit_us=0.33 gpu_minus_draw_us=77.77 wall_minus_draw_us=75.99 what="uniform coefficients + compute pass + barrier + draw (field_compute)"
+PROFILE name=uniform_vertex gpu_us=140.46 wall_us=144.79 submit_us=0.34 gpu_minus_draw_us=62.50 wall_minus_draw_us=63.04 what="uniform coefficients + vertex-stage pass + barrier + draw (the gated arm's rescoring since 2026-11-25)"
+PROFILE name=list_subdata gpu_us=173.96 wall_us=184.62 submit_us=8.09 gpu_minus_draw_us=96.00 wall_minus_draw_us=102.87 what="a host command list sent with glBufferSubData, then drawn (field_cpu before 2026-11-25)"
+PROFILE name=list_new_store gpu_us=147.99 wall_us=160.98 submit_us=8.24 gpu_minus_draw_us=70.03 wall_minus_draw_us=79.24 what="a host command list sent with glBufferData (a new store each time: no wait for the draws in flight), then drawn"
