@@ -1,11 +1,14 @@
-# Idea 183 gate -- STATUS: PROPOSED (2026-11-25). NOT confirmed: the owner picks one option (multiple choice, the
-# recommended one first). Nothing below is decided, no flow reads this file yet, and no frame has been timed.
+# Idea 183 gate -- STATUS: CONFIRMED by the owner on 2026-11-25: option A (field faster than the whole-mesh draw on at
+# least 4 of the 5 large self-hiding meshes; stored masks timed and reported, not gated). Confirmed before any frame was timed.
 # Step 1 (the skip-share check) is a measurement aid and never a result: README.md, "Step 1".
 # Once the owner confirms, the chosen option is written as the gate, the status becomes CONFIRMED, and the thresholds
 # never move after a full result is seen (PLAYGROUND_RULES.md rule 4).
 # Plan: .ignore/implementation/plan_183_curved_occlusion_statues.md
 
-status: PROPOSED
+status: CONFIRMED
+confirmed_by: owner
+confirmed_on: 2026-11-25
+confirmed_option: A
 proposed_on: 2026-11-25
 recommended_option: A
 

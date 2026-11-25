@@ -54,9 +54,10 @@ def test_row_and_table():
     assert R.pct(None) == "n/a" and R.pct(0.305) == "30.5 %"
 
 
-def test_gate_is_only_proposed():
+def test_gate_is_confirmed_as_option_a_by_the_owner():
     gate = yaml.safe_load((IDEA / "configs" / "gate.yaml").read_text(encoding="utf-8"))
-    assert gate["status"] == "PROPOSED" and "confirmed_by" not in gate
+    assert gate["status"] == "CONFIRMED"
+    assert gate["confirmed_option"] == "A" and gate["confirmed_by"] == "owner"
     assert gate["recommended_option"] in gate["options"] and len(gate["options"]) >= 2
     for opt in gate["options"].values():
         assert opt["sentence"].strip()
@@ -76,7 +77,7 @@ def test_statues_config():
 
 def test_idea_179_is_called_not_copied_and_never_trained_on_cpu():
     names = {p.name for p in (IDEA / "scripts").glob("*.py")}
-    assert not names & {"field_core.py", "field_train_gpu.py", "run_flow.py", "skip_share.py", "stored_mask.py"}
+    assert not names & {"field_core.py", "field_train_gpu.py", "skip_share.py", "stored_mask.py"}
     text = (IDEA / "scripts" / "statue_skip_share.py").read_text(encoding="utf-8")
     assert "resolve_cuda()" in text and "NOSP_ALLOW_CPU_TRAIN" in text
     assert "write_text" not in text.split("def equal_stage")[0]     # nothing is written before this idea's own stages

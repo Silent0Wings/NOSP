@@ -103,7 +103,7 @@ package "hdc" {
   rectangle "63 hdc 3bands fresh seeds\n<size:9>FAIL</size>" as n63 #C62828
   rectangle "64 hdc ensemble fresh seeds\n<size:9>FAIL</size>" as n64 #C62828
   rectangle "129 hdc offset nonparametric\n<size:9>FAIL</size>" as n129 #C62828
-  rectangle "177 axis split near view holdout\n<size:9>not run</size>" as n177 #FFFFFF
+  rectangle "177 axis split near view holdout\n<size:9>FAIL</size>" as n177 #C62828
 }
 package "path" {
   rectangle "26 path segment swap scheduler\n<size:9>FAIL</size>" as n26 #C62828

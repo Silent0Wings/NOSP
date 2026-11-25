@@ -9494,11 +9494,11 @@ tools\training\.venv\Scripts\python.exe -m pytest playground\176_ray_scene_shado
 
 **Idea 22's axis-split Model 1 tested on unseen views close to the trained ones, sorted by their angle to the nearest trained view, with the early stop fixed and training on the GPU.**
 
-- **Verdict:** not run (lineage.json, from the full run). Family: Model 1 on the high-depth-complexity mesh.
+- **Verdict:** FAIL (lineage.json, from the full run). Family: Model 1 on the high-depth-complexity mesh.
 - **Graduated:** no (not graduated)
 - **Folder:** `playground\177_axis_split_near_view_holdout\`
 - **Last quick run:** INCOMPLETE (exit 3), finished 2026-11-25T06:52:22+00:00
-- **Last full run:** not recorded
+- **Last full run:** FAIL (exit 4), finished 2026-11-25T08:27:50+00:00
 - **Time (from run_all.bat's header):** not recorded
 
 **Commands, in order** (Windows, from the repo root):
@@ -9829,7 +9829,7 @@ tools\training\.venv\Scripts\python.exe -m pytest playground\182_gpu_tracer_reme
 - **Verdict:** not run (lineage.json, from the full run). Family: Occlusion and culling.
 - **Graduated:** no (not graduated)
 - **Folder:** `playground\183_curved_occlusion_statues\`
-- **Last quick run:** not recorded
+- **Last quick run:** INCOMPLETE (exit 3), finished 2026-11-25T08:36:21+00:00
 - **Last full run:** not recorded
 - **Time (from run_all.bat's header):** not recorded
 
@@ -9849,14 +9849,37 @@ rem 2. quick smoke run: wiring only, never a verdict
 playground\183_curved_occlusion_statues\run_all.bat --quick
 rem 3. full run: the verdict (exit 0 PASS, 4 FAIL, 3 INCOMPLETE, 1 ERROR, 2 env missing)
 playground\183_curved_occlusion_statues\run_all.bat
+rem timed idea: the measured wrapper (hardware preflight, CPU load record)
+playground\run_measured.bat playground\183_curved_occlusion_statues --quick
+playground\run_measured.bat playground\183_curved_occlusion_statues
+rem the gate as the flow declares it (JSON; no stage runs)
+tools\training\.venv\Scripts\python.exe playground\183_curved_occlusion_statues\scripts\run_flow.py --describe-gate
 rem the tests of this idea
 tools\training\.venv\Scripts\python.exe -m pytest playground\183_curved_occlusion_statues -q
 ```
 
-**Stages:** not recorded (no run_flow.py).
+**Stages, in flow order** (read from `scripts/run_flow.py`):
+
+1. `prepare`: meshes present, CUDA device, renderer RTX 3080
+2. `source`: idea 179's source stage: pins, meshes, units
+3. `tool`: idea 179's tool: self-check, units, view files, pictures of the whole arms
+4. `labels`: exact labels on the GPU (training and held-out views)
+5. `headroom`: idea 179's headroom stage (its train stage reads it; no early stop)
+6. `train`: per mesh and seed on CUDA: the atlas, the stored mask, the threshold
+7. `check`: every model on the GPU against the CPU reference; pictures
+8. `share`: idea 179's skip-share check per mesh and seed
+9. `equal`: the stored mask widened to the field's wrong pixels (step 1's rule)
+10. `widen`: the widened stored mask files the tool's mask arm reads
+11. `timing`: idea 179's tool, --mode time: whole, whole_b, field, stored masks (timed: use run_measured)
+12. `profile`: idea 179's --mode profile: the cost breakdown (reported)
+13. `screenshots`: --mode shots at 3 views (pictures)
+14. `holes`: wrongly hidden pixels and skipped shares (reported only)
+15. `gate`: the gate, the A/A check, the summary and the verdict
+
+**Gate, as declared:** ({?} = a value set in the code: `--describe-gate` prints it) option {?}: field faster than the whole-mesh draw on at least {?} of {?} {?}
 
 **Inputs:**
-- configs: `playground\183_curved_occlusion_statues\configs\gate.yaml`, `playground\183_curved_occlusion_statues\configs\statues.yaml`
+- configs: `playground\183_curved_occlusion_statues\configs\gate.yaml`, `playground\183_curved_occlusion_statues\configs\statues.yaml`, `playground\183_curved_occlusion_statues\configs\timed.json`
 - other ideas named in its code (may be a comment): `179_curved_occlusion_large_meshes`
 
-**Outputs:** `playground\_output\183_curved_occlusion_statues\quick\` (smoke run) and `playground\_output\183_curved_occlusion_statues\full\` (the verdict)
+**Outputs:** `playground\_output\183_curved_occlusion_statues\quick\` (smoke run) and `playground\_output\183_curved_occlusion_statues\full\` (the verdict); numbered stage folders: `01_prepare`, `02_source`, `03_tool`, `04_labels`, `05_headroom`, `06_train`, `07_check`, `08_share`, `09_equal`, `10_widen`, `11_timing`, `12_profile`, `13_screenshots`, `14_holes`, `15_gate`; each mode also has `verdict.json` and `state.json`

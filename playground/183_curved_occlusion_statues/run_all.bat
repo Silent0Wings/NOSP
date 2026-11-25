@@ -1,13 +1,12 @@
 @echo off
 rem Exit codes (PLAYGROUND_RULES.md): 0 PASS, 4 FAIL, 3 INCOMPLETE/NOT_IMPLEMENTED, 1 ERROR, 2 environment missing.
 rem Idea 183 - idea 179's curved occlusion field on large statues (Lucy, Happy Buddha, Armadillo, Thai Statue).
-rem Only step 1 exists: the skip-share check, which is NOT a flow and never a verdict (no frame is timed):
-rem   "%NOSP_PY%" -B playground\183_curved_occlusion_statues\scripts\statue_skip_share.py --mesh armadillo
-rem   "%NOSP_PY%" -B playground\183_curved_occlusion_statues\scripts\report.py --sheets
-rem (needs idea 179's tool, build-variants\x179\bin\nosp_x179_curved_field.exe, CUDA, and the meshes made by
-rem scripts\mesh_prep.py from the Stanford downloads; see README.md).
-rem The gate in configs\gate.yaml is only PROPOSED. There is no scripts\run_flow.py yet (the timed full run waits
-rem for the owner's choice of gate), so this launcher ends NOT_IMPLEMENTED (exit 3) through the shared stub.
+rem Step 2 (the timed flow, scripts\run_flow.py) is the default. Its gate is CONFIRMED (option A, configs\gate.yaml).
+rem   run_all.bat --quick    wiring and rates only: 2 meshes, 1 seed; ends INCOMPLETE (exit 3); writes the projection
+rem   run_all.bat            the full run: refused without the quick run's projection and above configs\timed.json's limit
+rem Step 1 (the skip-share check, scripts\statue_skip_share.py) is a measurement aid and never a verdict.
+rem Needs idea 179's tool (build-variants\x179\bin\nosp_x179_curved_field.exe), CUDA (RTX 3080), and the meshes made
+rem by scripts\mesh_prep.py from the Stanford downloads (README.md). Training is CUDA only.
 setlocal
 
 call "%~dp0..\_shared\env.bat"
@@ -24,8 +23,14 @@ if errorlevel 1 exit /b 1
 
 rem `exit /b %errorlevel%` must never sit inside a ( ) block: %errorlevel% would be
 rem expanded when the block is PARSED and return 0 on a FAIL. Hence the goto.
+rem The flow runs in the repository's training venv (tools\training\.venv), as the other CUDA flows do.
+set "FLOW_PY=%~dp0..\..\tools\training\.venv\Scripts\python.exe"
+if not exist "%FLOW_PY%" (
+  echo ERROR: %FLOW_PY% is missing ^(environment^)
+  exit /b 2
+)
 if not exist "%~dp0scripts\run_flow.py" goto :stub
-"%NOSP_PY%" "%~dp0scripts\run_flow.py" %*
+"%FLOW_PY%" -B "%~dp0scripts\run_flow.py" %*
 exit /b %errorlevel%
 
 :stub
