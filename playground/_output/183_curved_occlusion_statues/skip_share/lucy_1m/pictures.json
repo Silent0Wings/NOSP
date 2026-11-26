@@ -1,0 +1,416 @@
+{
+ "schema": 1,
+ "renders": true,
+ "renders_rule": "idea 179 flow: the tool's own pictures (--mode shots)",
+ "created_utc": "2026-11-25T07:23:52+00:00",
+ "reason": null,
+ "pictures": [
+  {
+   "path": "pictures/lucy_1m_whole_whole_v0.png",
+   "sha256": "16e023a5c11d9447e20add87e1e1161c87b9e5998668160dc5b71e723d0ea169",
+   "how": "tool's own",
+   "at": "tool stage: whole-mesh arms",
+   "width": 512,
+   "height": 512,
+   "bytes": 61831
+  },
+  {
+   "path": "pictures/lucy_1m_whole_whole_b_v0.png",
+   "sha256": "16e023a5c11d9447e20add87e1e1161c87b9e5998668160dc5b71e723d0ea169",
+   "how": "tool's own",
+   "at": "tool stage: whole-mesh arms",
+   "width": 512,
+   "height": 512,
+   "bytes": 61831
+  },
+  {
+   "path": "pictures/lucy_1m_whole_whole_orig_v0.png",
+   "sha256": "16e023a5c11d9447e20add87e1e1161c87b9e5998668160dc5b71e723d0ea169",
+   "how": "tool's own",
+   "at": "tool stage: whole-mesh arms",
+   "width": 512,
+   "height": 512,
+   "bytes": 61831
+  },
+  {
+   "path": "pictures/lucy_1m_whole_whole_mdi_v0.png",
+   "sha256": "16e023a5c11d9447e20add87e1e1161c87b9e5998668160dc5b71e723d0ea169",
+   "how": "tool's own",
+   "at": "tool stage: whole-mesh arms",
+   "width": 512,
+   "height": 512,
+   "bytes": 61831
+  },
+  {
+   "path": "pictures/lucy_1m_whole_whole_v1.png",
+   "sha256": "6c46e79e3f540d559f573fdae3c29b19a3e848d2169762525108d25e6b80b8b6",
+   "how": "tool's own",
+   "at": "tool stage: whole-mesh arms",
+   "width": 512,
+   "height": 512,
+   "bytes": 20901
+  },
+  {
+   "path": "pictures/lucy_1m_whole_whole_b_v1.png",
+   "sha256": "6c46e79e3f540d559f573fdae3c29b19a3e848d2169762525108d25e6b80b8b6",
+   "how": "tool's own",
+   "at": "tool stage: whole-mesh arms",
+   "width": 512,
+   "height": 512,
+   "bytes": 20901
+  },
+  {
+   "path": "pictures/lucy_1m_whole_whole_orig_v1.png",
+   "sha256": "6c46e79e3f540d559f573fdae3c29b19a3e848d2169762525108d25e6b80b8b6",
+   "how": "tool's own",
+   "at": "tool stage: whole-mesh arms",
+   "width": 512,
+   "height": 512,
+   "bytes": 20901
+  },
+  {
+   "path": "pictures/lucy_1m_whole_whole_mdi_v1.png",
+   "sha256": "6c46e79e3f540d559f573fdae3c29b19a3e848d2169762525108d25e6b80b8b6",
+   "how": "tool's own",
+   "at": "tool stage: whole-mesh arms",
+   "width": 512,
+   "height": 512,
+   "bytes": 20901
+  },
+  {
+   "path": "pictures/lucy_1m_whole_whole_v2.png",
+   "sha256": "92faa16a5d8221c397f378b032ce936c83c5c0ed669225da4565607384515bab",
+   "how": "tool's own",
+   "at": "tool stage: whole-mesh arms",
+   "width": 512,
+   "height": 512,
+   "bytes": 14996
+  },
+  {
+   "path": "pictures/lucy_1m_whole_whole_b_v2.png",
+   "sha256": "92faa16a5d8221c397f378b032ce936c83c5c0ed669225da4565607384515bab",
+   "how": "tool's own",
+   "at": "tool stage: whole-mesh arms",
+   "width": 512,
+   "height": 512,
+   "bytes": 14996
+  },
+  {
+   "path": "pictures/lucy_1m_whole_whole_orig_v2.png",
+   "sha256": "92faa16a5d8221c397f378b032ce936c83c5c0ed669225da4565607384515bab",
+   "how": "tool's own",
+   "at": "tool stage: whole-mesh arms",
+   "width": 512,
+   "height": 512,
+   "bytes": 14996
+  },
+  {
+   "path": "pictures/lucy_1m_whole_whole_mdi_v2.png",
+   "sha256": "92faa16a5d8221c397f378b032ce936c83c5c0ed669225da4565607384515bab",
+   "how": "tool's own",
+   "at": "tool stage: whole-mesh arms",
+   "width": 512,
+   "height": 512,
+   "bytes": 14996
+  },
+  {
+   "path": "pictures/lucy_1m_seed1337_whole_v0.png",
+   "sha256": "16e023a5c11d9447e20add87e1e1161c87b9e5998668160dc5b71e723d0ea169",
+   "how": "tool's own",
+   "at": "check stage: every arm, first seed",
+   "width": 512,
+   "height": 512,
+   "bytes": 61831
+  },
+  {
+   "path": "pictures/lucy_1m_seed1337_whole_b_v0.png",
+   "sha256": "16e023a5c11d9447e20add87e1e1161c87b9e5998668160dc5b71e723d0ea169",
+   "how": "tool's own",
+   "at": "check stage: every arm, first seed",
+   "width": 512,
+   "height": 512,
+   "bytes": 61831
+  },
+  {
+   "path": "pictures/lucy_1m_seed1337_whole_orig_v0.png",
+   "sha256": "16e023a5c11d9447e20add87e1e1161c87b9e5998668160dc5b71e723d0ea169",
+   "how": "tool's own",
+   "at": "check stage: every arm, first seed",
+   "width": 512,
+   "height": 512,
+   "bytes": 61831
+  },
+  {
+   "path": "pictures/lucy_1m_seed1337_whole_mdi_v0.png",
+   "sha256": "16e023a5c11d9447e20add87e1e1161c87b9e5998668160dc5b71e723d0ea169",
+   "how": "tool's own",
+   "at": "check stage: every arm, first seed",
+   "width": 512,
+   "height": 512,
+   "bytes": 61831
+  },
+  {
+   "path": "pictures/lucy_1m_seed1337_field_v0.png",
+   "sha256": "8a0ecfda8a2caf61a9fc3a3fa38b655af35eced024e4b6d02292af07c673c4e7",
+   "how": "tool's own",
+   "at": "check stage: every arm, first seed",
+   "width": 512,
+   "height": 512,
+   "bytes": 61887
+  },
+  {
+   "path": "pictures/lucy_1m_seed1337_field_compute_v0.png",
+   "sha256": "8a0ecfda8a2caf61a9fc3a3fa38b655af35eced024e4b6d02292af07c673c4e7",
+   "how": "tool's own",
+   "at": "check stage: every arm, first seed",
+   "width": 512,
+   "height": 512,
+   "bytes": 61887
+  },
+  {
+   "path": "pictures/lucy_1m_seed1337_field_lru_v0.png",
+   "sha256": "8a0ecfda8a2caf61a9fc3a3fa38b655af35eced024e4b6d02292af07c673c4e7",
+   "how": "tool's own",
+   "at": "check stage: every arm, first seed",
+   "width": 512,
+   "height": 512,
+   "bytes": 61887
+  },
+  {
+   "path": "pictures/lucy_1m_seed1337_field_wide_v0.png",
+   "sha256": "8a0ecfda8a2caf61a9fc3a3fa38b655af35eced024e4b6d02292af07c673c4e7",
+   "how": "tool's own",
+   "at": "check stage: every arm, first seed",
+   "width": 512,
+   "height": 512,
+   "bytes": 61887
+  },
+  {
+   "path": "pictures/lucy_1m_seed1337_field_nocache_v0.png",
+   "sha256": "8a0ecfda8a2caf61a9fc3a3fa38b655af35eced024e4b6d02292af07c673c4e7",
+   "how": "tool's own",
+   "at": "check stage: every arm, first seed",
+   "width": 512,
+   "height": 512,
+   "bytes": 61887
+  },
+  {
+   "path": "pictures/lucy_1m_seed1337_field_cpu_v0.png",
+   "sha256": "8a0ecfda8a2caf61a9fc3a3fa38b655af35eced024e4b6d02292af07c673c4e7",
+   "how": "tool's own",
+   "at": "check stage: every arm, first seed",
+   "width": 512,
+   "height": 512,
+   "bytes": 61887
+  },
+  {
+   "path": "pictures/lucy_1m_seed1337_stored_mask_v0.png",
+   "sha256": "9a6e0c93ee28aa2b3aa6a98864e637306603c24b7c17806ed2f577f0e719d111",
+   "how": "tool's own",
+   "at": "check stage: every arm, first seed",
+   "width": 512,
+   "height": 512,
+   "bytes": 61847
+  },
+  {
+   "path": "pictures/lucy_1m_seed1337_whole_v1.png",
+   "sha256": "6c46e79e3f540d559f573fdae3c29b19a3e848d2169762525108d25e6b80b8b6",
+   "how": "tool's own",
+   "at": "check stage: every arm, first seed",
+   "width": 512,
+   "height": 512,
+   "bytes": 20901
+  },
+  {
+   "path": "pictures/lucy_1m_seed1337_whole_b_v1.png",
+   "sha256": "6c46e79e3f540d559f573fdae3c29b19a3e848d2169762525108d25e6b80b8b6",
+   "how": "tool's own",
+   "at": "check stage: every arm, first seed",
+   "width": 512,
+   "height": 512,
+   "bytes": 20901
+  },
+  {
+   "path": "pictures/lucy_1m_seed1337_whole_orig_v1.png",
+   "sha256": "6c46e79e3f540d559f573fdae3c29b19a3e848d2169762525108d25e6b80b8b6",
+   "how": "tool's own",
+   "at": "check stage: every arm, first seed",
+   "width": 512,
+   "height": 512,
+   "bytes": 20901
+  },
+  {
+   "path": "pictures/lucy_1m_seed1337_whole_mdi_v1.png",
+   "sha256": "6c46e79e3f540d559f573fdae3c29b19a3e848d2169762525108d25e6b80b8b6",
+   "how": "tool's own",
+   "at": "check stage: every arm, first seed",
+   "width": 512,
+   "height": 512,
+   "bytes": 20901
+  },
+  {
+   "path": "pictures/lucy_1m_seed1337_field_v1.png",
+   "sha256": "4a5a5b81198d204743fe4a64702d02063f44b866a9f3ebde1e66682489c4b037",
+   "how": "tool's own",
+   "at": "check stage: every arm, first seed",
+   "width": 512,
+   "height": 512,
+   "bytes": 20953
+  },
+  {
+   "path": "pictures/lucy_1m_seed1337_field_compute_v1.png",
+   "sha256": "4a5a5b81198d204743fe4a64702d02063f44b866a9f3ebde1e66682489c4b037",
+   "how": "tool's own",
+   "at": "check stage: every arm, first seed",
+   "width": 512,
+   "height": 512,
+   "bytes": 20953
+  },
+  {
+   "path": "pictures/lucy_1m_seed1337_field_lru_v1.png",
+   "sha256": "4a5a5b81198d204743fe4a64702d02063f44b866a9f3ebde1e66682489c4b037",
+   "how": "tool's own",
+   "at": "check stage: every arm, first seed",
+   "width": 512,
+   "height": 512,
+   "bytes": 20953
+  },
+  {
+   "path": "pictures/lucy_1m_seed1337_field_wide_v1.png",
+   "sha256": "4a5a5b81198d204743fe4a64702d02063f44b866a9f3ebde1e66682489c4b037",
+   "how": "tool's own",
+   "at": "check stage: every arm, first seed",
+   "width": 512,
+   "height": 512,
+   "bytes": 20953
+  },
+  {
+   "path": "pictures/lucy_1m_seed1337_field_nocache_v1.png",
+   "sha256": "4a5a5b81198d204743fe4a64702d02063f44b866a9f3ebde1e66682489c4b037",
+   "how": "tool's own",
+   "at": "check stage: every arm, first seed",
+   "width": 512,
+   "height": 512,
+   "bytes": 20953
+  },
+  {
+   "path": "pictures/lucy_1m_seed1337_field_cpu_v1.png",
+   "sha256": "4a5a5b81198d204743fe4a64702d02063f44b866a9f3ebde1e66682489c4b037",
+   "how": "tool's own",
+   "at": "check stage: every arm, first seed",
+   "width": 512,
+   "height": 512,
+   "bytes": 20953
+  },
+  {
+   "path": "pictures/lucy_1m_seed1337_stored_mask_v1.png",
+   "sha256": "cbfa3eac2df8c776f1d4ffe1e915e2b74f59358515faf893003f1c477713fc7f",
+   "how": "tool's own",
+   "at": "check stage: every arm, first seed",
+   "width": 512,
+   "height": 512,
+   "bytes": 21086
+  },
+  {
+   "path": "pictures/lucy_1m_seed1337_whole_v2.png",
+   "sha256": "92faa16a5d8221c397f378b032ce936c83c5c0ed669225da4565607384515bab",
+   "how": "tool's own",
+   "at": "check stage: every arm, first seed",
+   "width": 512,
+   "height": 512,
+   "bytes": 14996
+  },
+  {
+   "path": "pictures/lucy_1m_seed1337_whole_b_v2.png",
+   "sha256": "92faa16a5d8221c397f378b032ce936c83c5c0ed669225da4565607384515bab",
+   "how": "tool's own",
+   "at": "check stage: every arm, first seed",
+   "width": 512,
+   "height": 512,
+   "bytes": 14996
+  },
+  {
+   "path": "pictures/lucy_1m_seed1337_whole_orig_v2.png",
+   "sha256": "92faa16a5d8221c397f378b032ce936c83c5c0ed669225da4565607384515bab",
+   "how": "tool's own",
+   "at": "check stage: every arm, first seed",
+   "width": 512,
+   "height": 512,
+   "bytes": 14996
+  },
+  {
+   "path": "pictures/lucy_1m_seed1337_whole_mdi_v2.png",
+   "sha256": "92faa16a5d8221c397f378b032ce936c83c5c0ed669225da4565607384515bab",
+   "how": "tool's own",
+   "at": "check stage: every arm, first seed",
+   "width": 512,
+   "height": 512,
+   "bytes": 14996
+  },
+  {
+   "path": "pictures/lucy_1m_seed1337_field_v2.png",
+   "sha256": "aabe3528f032f6333ffae291b829d29cd4e69a71a483d672a2c7fe5011be2e8d",
+   "how": "tool's own",
+   "at": "check stage: every arm, first seed",
+   "width": 512,
+   "height": 512,
+   "bytes": 14996
+  },
+  {
+   "path": "pictures/lucy_1m_seed1337_field_compute_v2.png",
+   "sha256": "aabe3528f032f6333ffae291b829d29cd4e69a71a483d672a2c7fe5011be2e8d",
+   "how": "tool's own",
+   "at": "check stage: every arm, first seed",
+   "width": 512,
+   "height": 512,
+   "bytes": 14996
+  },
+  {
+   "path": "pictures/lucy_1m_seed1337_field_lru_v2.png",
+   "sha256": "aabe3528f032f6333ffae291b829d29cd4e69a71a483d672a2c7fe5011be2e8d",
+   "how": "tool's own",
+   "at": "check stage: every arm, first seed",
+   "width": 512,
+   "height": 512,
+   "bytes": 14996
+  },
+  {
+   "path": "pictures/lucy_1m_seed1337_field_wide_v2.png",
+   "sha256": "aabe3528f032f6333ffae291b829d29cd4e69a71a483d672a2c7fe5011be2e8d",
+   "how": "tool's own",
+   "at": "check stage: every arm, first seed",
+   "width": 512,
+   "height": 512,
+   "bytes": 14996
+  },
+  {
+   "path": "pictures/lucy_1m_seed1337_field_nocache_v2.png",
+   "sha256": "aabe3528f032f6333ffae291b829d29cd4e69a71a483d672a2c7fe5011be2e8d",
+   "how": "tool's own",
+   "at": "check stage: every arm, first seed",
+   "width": 512,
+   "height": 512,
+   "bytes": 14996
+  },
+  {
+   "path": "pictures/lucy_1m_seed1337_field_cpu_v2.png",
+   "sha256": "aabe3528f032f6333ffae291b829d29cd4e69a71a483d672a2c7fe5011be2e8d",
+   "how": "tool's own",
+   "at": "check stage: every arm, first seed",
+   "width": 512,
+   "height": 512,
+   "bytes": 14996
+  },
+  {
+   "path": "pictures/lucy_1m_seed1337_stored_mask_v2.png",
+   "sha256": "5fecd6a97f33e1b64c632736c4c2c59dd14e461e3eb266b462a1fab7ff2fa9bb",
+   "how": "tool's own",
+   "at": "check stage: every arm, first seed",
+   "width": 512,
+   "height": 512,
+   "bytes": 15254
+  }
+ ],
+ "checked": null,
+ "override": null
+}

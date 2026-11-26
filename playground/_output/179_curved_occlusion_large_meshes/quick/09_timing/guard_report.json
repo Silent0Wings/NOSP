@@ -1,0 +1,90 @@
+{
+ "schema": "nosp.guard_report/1",
+ "units": 2,
+ "guards": 10,
+ "passed": 10,
+ "failed": 0,
+ "all_passed": true,
+ "rows": [
+  {
+   "unit": "dragon_res3_seed1337",
+   "guard": "renderer",
+   "value": "NVIDIA GeForce RTX 3080 Laptop GPU/PCIe/SSE2",
+   "limit": "RTX 3080",
+   "ok": true,
+   "note": "the RTX 3080 renders this run"
+  },
+  {
+   "unit": "dragon_res3_seed1337",
+   "guard": "mesh loaded",
+   "value": "747 units, 47794 triangles",
+   "limit": "747 units, 47794 triangles",
+   "ok": true,
+   "note": "the mesh of the labels"
+  },
+  {
+   "unit": "dragon_res3_seed1337",
+   "guard": "timed rows",
+   "value": "[240]",
+   "limit": 240.0,
+   "ok": true,
+   "note": "every arm has its timed rounds"
+  },
+  {
+   "unit": "dragon_res3_seed1337",
+   "guard": "models usable",
+   "value": "all",
+   "limit": "all",
+   "ok": true,
+   "note": "a model that fell back to the whole mesh is not the idea"
+  },
+  {
+   "unit": "dragon_res3_seed1337",
+   "guard": "gated arm fallback frames",
+   "value": 0.0,
+   "limit": 0.0,
+   "ok": true,
+   "note": "the held-out views lie inside the trained shells"
+  },
+  {
+   "unit": "T100k_1_seed1337",
+   "guard": "renderer",
+   "value": "NVIDIA GeForce RTX 3080 Laptop GPU/PCIe/SSE2",
+   "limit": "RTX 3080",
+   "ok": true,
+   "note": "the RTX 3080 renders this run"
+  },
+  {
+   "unit": "T100k_1_seed1337",
+   "guard": "mesh loaded",
+   "value": "1446 units, 92507 triangles",
+   "limit": "1446 units, 92507 triangles",
+   "ok": true,
+   "note": "the mesh of the labels"
+  },
+  {
+   "unit": "T100k_1_seed1337",
+   "guard": "timed rows",
+   "value": "[240]",
+   "limit": 240.0,
+   "ok": true,
+   "note": "every arm has its timed rounds"
+  },
+  {
+   "unit": "T100k_1_seed1337",
+   "guard": "models usable",
+   "value": "all",
+   "limit": "all",
+   "ok": true,
+   "note": "a model that fell back to the whole mesh is not the idea"
+  },
+  {
+   "unit": "T100k_1_seed1337",
+   "guard": "gated arm fallback frames",
+   "value": 0.0,
+   "limit": 0.0,
+   "ok": true,
+   "note": "the held-out views lie inside the trained shells"
+  }
+ ]
+}

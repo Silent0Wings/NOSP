@@ -1,0 +1,32 @@
+{
+  "best_lod": {
+    "d0": 2.0,
+    "p": 1.0,
+    "zmax": 16.0,
+    "z0": 2.0,
+    "L": 1.0,
+    "zone_at_nearest": 2.0,
+    "nearest_shell": 0,
+    "calls_per_frame": 0.12083333333333333,
+    "candidates": 12,
+    "label": "lod d0=2 p=1 zmax=16 L=1",
+    "rule": "fewest shared network calls per frame at S640_T100k1 among the settings whose zone at the nearest occupied shell is still z0; ties to the smaller zmax",
+    "scene_used": "S10_T100k1"
+  },
+  "budget_reconcile": {
+    "S10": {
+      "hits_mine": 3991,
+      "hits_first_count": 3991,
+      "calls_mine": 190,
+      "calls_first_count": 190,
+      "equal": true
+    },
+    "S10_T100k1": {
+      "hits_mine": 3295,
+      "hits_first_count": 3295,
+      "calls_mine": 178,
+      "calls_first_count": 178,
+      "equal": true
+    }
+  }
+}

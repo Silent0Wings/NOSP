@@ -1,0 +1,299 @@
+{
+  "fingerprint": "9c09ce9311f35c17",
+  "config_fingerprint": "a9753c7a4d0e043f",
+  "stages": {
+    "pins": {
+      "outputs": {
+        "pins": {
+          "pins": 57,
+          "tool_188_built": true,
+          "tool_201_built": true,
+          "dir": "playground/_output/201_rbf_tree_picker/quick/01_pins"
+        }
+      },
+      "seconds": 0.1,
+      "metrics": {},
+      "code_sha256": "843b174a45143534a5e8827ec76390e5cc2b4ba18d9ec6250c3881670a988cd3",
+      "resume_sha256": "103ace8a83482358b3d746e60a4a06af2702d3b4a3d823a23c1d38a2bf7faae7",
+      "finished_utc": "2026-11-26T15:31:26+00:00",
+      "binaries": []
+    },
+    "fresh_cap": {
+      "outputs": {
+        "fresh_cap": {
+          "dir": "playground/_output/201_rbf_tree_picker/quick/02_fresh_cap",
+          "fresh": {
+            "high_depth_complexity": "playground/_output/201_rbf_tree_picker/quick/02_fresh_cap/high_depth_complexity/fresh.npz",
+            "elongated_diagonal": "playground/_output/201_rbf_tree_picker/quick/02_fresh_cap/elongated_diagonal/fresh.npz",
+            "ellipsoid_cluster": "playground/_output/201_rbf_tree_picker/quick/02_fresh_cap/ellipsoid_cluster/fresh.npz"
+          },
+          "summary": {
+            "high_depth_complexity": {
+              "fresh_directions": 36,
+              "fresh_views": 216,
+              "guard_deg": 12.996766004584087,
+              "closest_known_deg": 13.03758841270747,
+              "closest_old_cap_deg": 2.153179309447424,
+              "closest_fresh_deg": 2.9094622010685742
+            },
+            "elongated_diagonal": {
+              "fresh_directions": 36,
+              "fresh_views": 216,
+              "guard_deg": 12.99676504479863,
+              "closest_known_deg": 13.037588492457578,
+              "closest_old_cap_deg": 2.1531788786043586,
+              "closest_fresh_deg": 2.9094622010685742
+            },
+            "ellipsoid_cluster": {
+              "fresh_directions": 36,
+              "fresh_views": 216,
+              "guard_deg": 12.996763226666207,
+              "closest_known_deg": 13.03758868153908,
+              "closest_old_cap_deg": 2.1531795502079825,
+              "closest_fresh_deg": 2.9094622010685742
+            }
+          }
+        }
+      },
+      "seconds": 4.2,
+      "metrics": {},
+      "code_sha256": "843b174a45143534a5e8827ec76390e5cc2b4ba18d9ec6250c3881670a988cd3",
+      "resume_sha256": "103ace8a83482358b3d746e60a4a06af2702d3b4a3d823a23c1d38a2bf7faae7",
+      "finished_utc": "2026-11-26T15:31:30+00:00",
+      "binaries": [
+        {
+          "path": "build-variants/x188/bin/nosp_x188_pick.exe",
+          "sha256": "06e9a5e19c504f1095ee1d3cbfe76709189d27c34d0d7c76ae5cfb1a3f3b6d05",
+          "stage": "fresh_cap"
+        }
+      ]
+    },
+    "train": {
+      "outputs": {
+        "train": {
+          "dir": "playground/_output/201_rbf_tree_picker/quick/03_train",
+          "selection": "playground/_output/201_rbf_tree_picker/quick/03_train/selection.json",
+          "chosen_K": 32,
+          "seeds": [
+            1337
+          ],
+          "device": {
+            "device": "cuda",
+            "device_name": "NVIDIA GeForce RTX 3080 Laptop GPU",
+            "torch_build": "torch 2.8.0+cu126 (cuda 12.6)"
+          },
+          "capped_fits": {
+            "high_depth_complexity": 0,
+            "elongated_diagonal": 0,
+            "ellipsoid_cluster": 0
+          }
+        },
+        "prediction_provenance": [
+          {
+            "mesh": "high_depth_complexity",
+            "K": 32,
+            "seed": 1337,
+            "model": "playground/_output/201_rbf_tree_picker/quick/03_train/high_depth_complexity/model_K32_s1337.npz",
+            "model_sha256": "e63de1c393597cf5b079a2d61e76da505cb28b62b4e2bfe7783419770a7ddcb3",
+            "train_sha256": "86e222c8f13d8477c833e3c4a5144b3b56081ea63379744aefd3aaf44ce96bf8",
+            "eval_sha256": "5e2aa43f3a493e34dfae89d43b8fb1ce33a71d3a22f1727a89d3985d7d881d9c"
+          },
+          {
+            "mesh": "elongated_diagonal",
+            "K": 32,
+            "seed": 1337,
+            "model": "playground/_output/201_rbf_tree_picker/quick/03_train/elongated_diagonal/model_K32_s1337.npz",
+            "model_sha256": "12a036087f75cda0a528f86624a53d82d3e038148c4c130fa3284aab23546d74",
+            "train_sha256": "86e222c8f13d8477c833e3c4a5144b3b56081ea63379744aefd3aaf44ce96bf8",
+            "eval_sha256": "5e2aa43f3a493e34dfae89d43b8fb1ce33a71d3a22f1727a89d3985d7d881d9c"
+          },
+          {
+            "mesh": "ellipsoid_cluster",
+            "K": 32,
+            "seed": 1337,
+            "model": "playground/_output/201_rbf_tree_picker/quick/03_train/ellipsoid_cluster/model_K32_s1337.npz",
+            "model_sha256": "ace01143632cac1cc400a87c8fd2823c9c1676e6d7f939868d1e9dae6175b922",
+            "train_sha256": "86e222c8f13d8477c833e3c4a5144b3b56081ea63379744aefd3aaf44ce96bf8",
+            "eval_sha256": "5e2aa43f3a493e34dfae89d43b8fb1ce33a71d3a22f1727a89d3985d7d881d9c"
+          }
+        ]
+      },
+      "seconds": 41.3,
+      "metrics": {},
+      "code_sha256": "843b174a45143534a5e8827ec76390e5cc2b4ba18d9ec6250c3881670a988cd3",
+      "resume_sha256": "103ace8a83482358b3d746e60a4a06af2702d3b4a3d823a23c1d38a2bf7faae7",
+      "finished_utc": "2026-11-26T15:32:11+00:00",
+      "binaries": []
+    },
+    "small": {
+      "outputs": {
+        "small": {
+          "dir": "playground/_output/201_rbf_tree_picker/quick/04_small",
+          "result": {
+            "high_depth_complexity": {
+              "knn75": {
+                "k": 1,
+                "beta": 0.5,
+                "lam": 0.0,
+                "inner_pooled": 1.0036133206631672,
+                "grid_size": 80
+              },
+              "knn_refit": {
+                "k": 1,
+                "beta": 0.5,
+                "lam": 0.0,
+                "inner_pooled": 0.990930701960881,
+                "grid_size": 80
+              },
+              "cap_ratio_75": 0.9443381313955698
+            },
+            "elongated_diagonal": {
+              "knn75": {
+                "k": 3,
+                "beta": 1.0,
+                "lam": 8.0,
+                "inner_pooled": 0.9812067586334493,
+                "grid_size": 80
+              },
+              "knn_refit": {
+                "k": 3,
+                "beta": 1.0,
+                "lam": 2.0,
+                "inner_pooled": 0.9789582699025577,
+                "grid_size": 80
+              },
+              "cap_ratio_75": 0.9852799986711192
+            },
+            "ellipsoid_cluster": {
+              "knn75": {
+                "k": 15,
+                "beta": 0.5,
+                "lam": 8.0,
+                "inner_pooled": 0.9765492667336962,
+                "grid_size": 80
+              },
+              "knn_refit": {
+                "k": 3,
+                "beta": 1.0,
+                "lam": 2.0,
+                "inner_pooled": 0.9702012323236839,
+                "grid_size": 80
+              },
+              "cap_ratio_75": 0.9810827356593987
+            }
+          },
+          "feature_kind": "dir_logr",
+          "mlp188_config": "A"
+        }
+      },
+      "seconds": 10.0,
+      "metrics": {},
+      "code_sha256": "843b174a45143534a5e8827ec76390e5cc2b4ba18d9ec6250c3881670a988cd3",
+      "resume_sha256": "103ace8a83482358b3d746e60a4a06af2702d3b4a3d823a23c1d38a2bf7faae7",
+      "finished_utc": "2026-11-26T15:32:21+00:00",
+      "binaries": []
+    },
+    "export": {
+      "outputs": {
+        "export": {
+          "dir": "playground/_output/201_rbf_tree_picker/quick/05_export",
+          "export": {
+            "high_depth_complexity": {
+              "dir": "playground/_output/201_rbf_tree_picker/quick/05_export/high_depth_complexity",
+              "rbf_bytes": 20444,
+              "knn_table_bytes": 1566732
+            },
+            "elongated_diagonal": {
+              "dir": "playground/_output/201_rbf_tree_picker/quick/05_export/elongated_diagonal",
+              "rbf_bytes": 18728,
+              "knn_table_bytes": 1566732
+            },
+            "ellipsoid_cluster": {
+              "dir": "playground/_output/201_rbf_tree_picker/quick/05_export/ellipsoid_cluster",
+              "rbf_bytes": 18596,
+              "knn_table_bytes": 1566732
+            }
+          },
+          "seed": 1337,
+          "K": 32
+        }
+      },
+      "seconds": 0.0,
+      "metrics": {},
+      "code_sha256": "843b174a45143534a5e8827ec76390e5cc2b4ba18d9ec6250c3881670a988cd3",
+      "resume_sha256": "103ace8a83482358b3d746e60a4a06af2702d3b4a3d823a23c1d38a2bf7faae7",
+      "finished_utc": "2026-11-26T15:32:21+00:00",
+      "binaries": []
+    },
+    "latency": {
+      "outputs": {
+        "latency": {
+          "dir": "playground/_output/201_rbf_tree_picker/quick/06_latency",
+          "latency": {
+            "high_depth_complexity": {
+              "file": "playground/_output/201_rbf_tree_picker/quick/06_latency/high_depth_complexity/latency.json",
+              "agreement_top8_vs_full": 1.0,
+              "knn_source": "measured here, by idea 188's native tool on these queries"
+            },
+            "elongated_diagonal": {
+              "file": "playground/_output/201_rbf_tree_picker/quick/06_latency/elongated_diagonal/latency.json",
+              "agreement_top8_vs_full": 1.0,
+              "knn_source": "measured here, by idea 188's native tool on these queries"
+            },
+            "ellipsoid_cluster": {
+              "file": "playground/_output/201_rbf_tree_picker/quick/06_latency/ellipsoid_cluster/latency.json",
+              "agreement_top8_vs_full": 0.9907407407407407,
+              "knn_source": "measured here, by idea 188's native tool on these queries"
+            }
+          }
+        }
+      },
+      "seconds": 4.6,
+      "metrics": {},
+      "code_sha256": "843b174a45143534a5e8827ec76390e5cc2b4ba18d9ec6250c3881670a988cd3",
+      "resume_sha256": "103ace8a83482358b3d746e60a4a06af2702d3b4a3d823a23c1d38a2bf7faae7",
+      "finished_utc": "2026-11-26T15:32:26+00:00",
+      "binaries": [
+        {
+          "path": "build-variants/x201/bin/nosp_x201_rbf_time.exe",
+          "sha256": "1fa8e7618436d60e893edc31971e0bc86985e772912513a1d7e6593adb226490",
+          "stage": "latency"
+        },
+        {
+          "path": "build-variants/x188/bin/nosp_x188_pick.exe",
+          "sha256": "06e9a5e19c504f1095ee1d3cbfe76709189d27c34d0d7c76ae5cfb1a3f3b6d05",
+          "stage": "latency"
+        }
+      ]
+    },
+    "gpu_infer": {
+      "outputs": {
+        "gpu_infer": {
+          "file": "playground/_output/201_rbf_tree_picker/quick/07_gpu_infer/gpu_infer.json",
+          "gpu_available": true,
+          "dir": "playground/_output/201_rbf_tree_picker/quick/07_gpu_infer"
+        }
+      },
+      "seconds": 0.4,
+      "metrics": {},
+      "code_sha256": "843b174a45143534a5e8827ec76390e5cc2b4ba18d9ec6250c3881670a988cd3",
+      "resume_sha256": "103ace8a83482358b3d746e60a4a06af2702d3b4a3d823a23c1d38a2bf7faae7",
+      "finished_utc": "2026-11-26T15:32:26+00:00",
+      "binaries": []
+    },
+    "score": {
+      "outputs": {
+        "score": {
+          "file": "playground/_output/201_rbf_tree_picker/quick/08_score/scores.json",
+          "dir": "playground/_output/201_rbf_tree_picker/quick/08_score"
+        }
+      },
+      "seconds": 0.0,
+      "metrics": {},
+      "code_sha256": "843b174a45143534a5e8827ec76390e5cc2b4ba18d9ec6250c3881670a988cd3",
+      "resume_sha256": "103ace8a83482358b3d746e60a4a06af2702d3b4a3d823a23c1d38a2bf7faae7",
+      "finished_utc": "2026-11-26T15:32:26+00:00",
+      "binaries": []
+    }
+  }
+}

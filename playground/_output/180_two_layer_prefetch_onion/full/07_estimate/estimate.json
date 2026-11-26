@@ -1,0 +1,78 @@
+{
+ "full_minutes": 134.39729728927486,
+ "limit_minutes": 180.0,
+ "mode": "full",
+ "note": "timing and tuning; the profile, breakdown and screenshot stages add a few minutes; a cooldown, when the GPU is hot, is not counted. timing_minutes_gated_arms_alone is the gate's own work (whole, the A/A pair on the first seed only, V2, two160 on the two gate paths, 9 meshes, 3 seeds, 108 views, 10 timed rounds): no trim of reported work can go below it",
+ "probe_models": {
+  "T100k": {
+   "gate": {
+    "per_round": 0.05811785225599999,
+    "per_view": 0.04220061823199889,
+    "startup": 0.825742450000007
+   },
+   "gate_noaa": {
+    "per_round": 0.035221612831999996,
+    "per_view": 0.04220061823199889,
+    "startup": 0.825742450000007
+   },
+   "mesh": "T100k_1",
+   "plain": {
+    "per_round": 0.005514972942933333,
+    "per_view": 0.005905772837867429,
+    "startup": 0.8839844499999856
+   }
+  },
+  "T250k": {
+   "gate": {
+    "per_round": 0.08721160127359999,
+    "per_view": 0.03269304617920199,
+    "startup": 1.0209342999999933
+   },
+   "gate_noaa": {
+    "per_round": 0.0565110602816,
+    "per_view": 0.03269304617920199,
+    "startup": 1.0209342999999933
+   },
+   "mesh": "T250k_1",
+   "plain": {
+    "per_round": 0.008780174564266666,
+    "per_view": 0.0,
+    "startup": 1.1502871735295894
+   }
+  },
+  "T500k": {
+   "gate": {
+    "per_round": 0.1295070019392,
+    "per_view": 0.05090706918240212,
+    "startup": 1.3806313500000016
+   },
+   "gate_noaa": {
+    "per_round": 0.0870868779072,
+    "per_view": 0.05090706918240212,
+    "startup": 1.3806313500000016
+   },
+   "mesh": "T500k_1",
+   "plain": {
+    "per_round": 0.014988505649066666,
+    "per_view": 0.0,
+    "startup": 1.499588294950417
+   }
+  }
+ },
+ "probe_seconds": 23.417013300000036,
+ "reported_seeds": [
+  1337
+ ],
+ "reported_views": 36,
+ "stop_above_minutes": 270.0,
+ "timing_minutes": 131.46472245466953,
+ "timing_minutes_before_the_trim": 173.5575445415555,
+ "timing_minutes_gate_paths_only": 117.18888657802883,
+ "timing_minutes_gated_arms_alone": 104.3779460829504,
+ "timing_minutes_per_tier": {
+  "T100k": 26.895454822856355,
+  "T250k": 41.03684197746624,
+  "T500k": 63.532425654346945
+ },
+ "tuning_minutes": 2.932574834605335
+}

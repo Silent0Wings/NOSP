@@ -1,0 +1,416 @@
+{
+ "schema": 1,
+ "renders": true,
+ "renders_rule": "idea 179 flow: the tool's own pictures (--mode shots)",
+ "created_utc": "2026-11-25T06:59:36+00:00",
+ "reason": null,
+ "pictures": [
+  {
+   "path": "pictures/armadillo_whole_whole_v0.png",
+   "sha256": "21998d2c4e15af087f85ec036fbc561a2799c67a0f781eeab624250f75af5b71",
+   "how": "tool's own",
+   "at": "tool stage: whole-mesh arms",
+   "width": 512,
+   "height": 512,
+   "bytes": 94143
+  },
+  {
+   "path": "pictures/armadillo_whole_whole_b_v0.png",
+   "sha256": "21998d2c4e15af087f85ec036fbc561a2799c67a0f781eeab624250f75af5b71",
+   "how": "tool's own",
+   "at": "tool stage: whole-mesh arms",
+   "width": 512,
+   "height": 512,
+   "bytes": 94143
+  },
+  {
+   "path": "pictures/armadillo_whole_whole_orig_v0.png",
+   "sha256": "21998d2c4e15af087f85ec036fbc561a2799c67a0f781eeab624250f75af5b71",
+   "how": "tool's own",
+   "at": "tool stage: whole-mesh arms",
+   "width": 512,
+   "height": 512,
+   "bytes": 94143
+  },
+  {
+   "path": "pictures/armadillo_whole_whole_mdi_v0.png",
+   "sha256": "21998d2c4e15af087f85ec036fbc561a2799c67a0f781eeab624250f75af5b71",
+   "how": "tool's own",
+   "at": "tool stage: whole-mesh arms",
+   "width": 512,
+   "height": 512,
+   "bytes": 94143
+  },
+  {
+   "path": "pictures/armadillo_whole_whole_v1.png",
+   "sha256": "d068ea13326a0c307181ae51cba23c164765d97d773005e9558b0e15643d7fc4",
+   "how": "tool's own",
+   "at": "tool stage: whole-mesh arms",
+   "width": 512,
+   "height": 512,
+   "bytes": 35435
+  },
+  {
+   "path": "pictures/armadillo_whole_whole_b_v1.png",
+   "sha256": "d068ea13326a0c307181ae51cba23c164765d97d773005e9558b0e15643d7fc4",
+   "how": "tool's own",
+   "at": "tool stage: whole-mesh arms",
+   "width": 512,
+   "height": 512,
+   "bytes": 35435
+  },
+  {
+   "path": "pictures/armadillo_whole_whole_orig_v1.png",
+   "sha256": "d068ea13326a0c307181ae51cba23c164765d97d773005e9558b0e15643d7fc4",
+   "how": "tool's own",
+   "at": "tool stage: whole-mesh arms",
+   "width": 512,
+   "height": 512,
+   "bytes": 35435
+  },
+  {
+   "path": "pictures/armadillo_whole_whole_mdi_v1.png",
+   "sha256": "d068ea13326a0c307181ae51cba23c164765d97d773005e9558b0e15643d7fc4",
+   "how": "tool's own",
+   "at": "tool stage: whole-mesh arms",
+   "width": 512,
+   "height": 512,
+   "bytes": 35435
+  },
+  {
+   "path": "pictures/armadillo_whole_whole_v2.png",
+   "sha256": "0b8d40a16c537466c7631689866a92de72e95de46da15ed73be8a3845e09acc5",
+   "how": "tool's own",
+   "at": "tool stage: whole-mesh arms",
+   "width": 512,
+   "height": 512,
+   "bytes": 19312
+  },
+  {
+   "path": "pictures/armadillo_whole_whole_b_v2.png",
+   "sha256": "0b8d40a16c537466c7631689866a92de72e95de46da15ed73be8a3845e09acc5",
+   "how": "tool's own",
+   "at": "tool stage: whole-mesh arms",
+   "width": 512,
+   "height": 512,
+   "bytes": 19312
+  },
+  {
+   "path": "pictures/armadillo_whole_whole_orig_v2.png",
+   "sha256": "0b8d40a16c537466c7631689866a92de72e95de46da15ed73be8a3845e09acc5",
+   "how": "tool's own",
+   "at": "tool stage: whole-mesh arms",
+   "width": 512,
+   "height": 512,
+   "bytes": 19312
+  },
+  {
+   "path": "pictures/armadillo_whole_whole_mdi_v2.png",
+   "sha256": "0b8d40a16c537466c7631689866a92de72e95de46da15ed73be8a3845e09acc5",
+   "how": "tool's own",
+   "at": "tool stage: whole-mesh arms",
+   "width": 512,
+   "height": 512,
+   "bytes": 19312
+  },
+  {
+   "path": "pictures/armadillo_seed1337_whole_v0.png",
+   "sha256": "21998d2c4e15af087f85ec036fbc561a2799c67a0f781eeab624250f75af5b71",
+   "how": "tool's own",
+   "at": "check stage: every arm, first seed",
+   "width": 512,
+   "height": 512,
+   "bytes": 94143
+  },
+  {
+   "path": "pictures/armadillo_seed1337_whole_b_v0.png",
+   "sha256": "21998d2c4e15af087f85ec036fbc561a2799c67a0f781eeab624250f75af5b71",
+   "how": "tool's own",
+   "at": "check stage: every arm, first seed",
+   "width": 512,
+   "height": 512,
+   "bytes": 94143
+  },
+  {
+   "path": "pictures/armadillo_seed1337_whole_orig_v0.png",
+   "sha256": "21998d2c4e15af087f85ec036fbc561a2799c67a0f781eeab624250f75af5b71",
+   "how": "tool's own",
+   "at": "check stage: every arm, first seed",
+   "width": 512,
+   "height": 512,
+   "bytes": 94143
+  },
+  {
+   "path": "pictures/armadillo_seed1337_whole_mdi_v0.png",
+   "sha256": "21998d2c4e15af087f85ec036fbc561a2799c67a0f781eeab624250f75af5b71",
+   "how": "tool's own",
+   "at": "check stage: every arm, first seed",
+   "width": 512,
+   "height": 512,
+   "bytes": 94143
+  },
+  {
+   "path": "pictures/armadillo_seed1337_field_v0.png",
+   "sha256": "da6a6b3f3f8e6bad47079c5e6000f1a087208e0170880dfa8d5d6118a6de06f5",
+   "how": "tool's own",
+   "at": "check stage: every arm, first seed",
+   "width": 512,
+   "height": 512,
+   "bytes": 94135
+  },
+  {
+   "path": "pictures/armadillo_seed1337_field_compute_v0.png",
+   "sha256": "da6a6b3f3f8e6bad47079c5e6000f1a087208e0170880dfa8d5d6118a6de06f5",
+   "how": "tool's own",
+   "at": "check stage: every arm, first seed",
+   "width": 512,
+   "height": 512,
+   "bytes": 94135
+  },
+  {
+   "path": "pictures/armadillo_seed1337_field_lru_v0.png",
+   "sha256": "da6a6b3f3f8e6bad47079c5e6000f1a087208e0170880dfa8d5d6118a6de06f5",
+   "how": "tool's own",
+   "at": "check stage: every arm, first seed",
+   "width": 512,
+   "height": 512,
+   "bytes": 94135
+  },
+  {
+   "path": "pictures/armadillo_seed1337_field_wide_v0.png",
+   "sha256": "da6a6b3f3f8e6bad47079c5e6000f1a087208e0170880dfa8d5d6118a6de06f5",
+   "how": "tool's own",
+   "at": "check stage: every arm, first seed",
+   "width": 512,
+   "height": 512,
+   "bytes": 94135
+  },
+  {
+   "path": "pictures/armadillo_seed1337_field_nocache_v0.png",
+   "sha256": "da6a6b3f3f8e6bad47079c5e6000f1a087208e0170880dfa8d5d6118a6de06f5",
+   "how": "tool's own",
+   "at": "check stage: every arm, first seed",
+   "width": 512,
+   "height": 512,
+   "bytes": 94135
+  },
+  {
+   "path": "pictures/armadillo_seed1337_field_cpu_v0.png",
+   "sha256": "da6a6b3f3f8e6bad47079c5e6000f1a087208e0170880dfa8d5d6118a6de06f5",
+   "how": "tool's own",
+   "at": "check stage: every arm, first seed",
+   "width": 512,
+   "height": 512,
+   "bytes": 94135
+  },
+  {
+   "path": "pictures/armadillo_seed1337_stored_mask_v0.png",
+   "sha256": "38a22a44f15411f3da909fa30276c030f294b9224cc7c8a0b6dced3b6f628610",
+   "how": "tool's own",
+   "at": "check stage: every arm, first seed",
+   "width": 512,
+   "height": 512,
+   "bytes": 94172
+  },
+  {
+   "path": "pictures/armadillo_seed1337_whole_v1.png",
+   "sha256": "d068ea13326a0c307181ae51cba23c164765d97d773005e9558b0e15643d7fc4",
+   "how": "tool's own",
+   "at": "check stage: every arm, first seed",
+   "width": 512,
+   "height": 512,
+   "bytes": 35435
+  },
+  {
+   "path": "pictures/armadillo_seed1337_whole_b_v1.png",
+   "sha256": "d068ea13326a0c307181ae51cba23c164765d97d773005e9558b0e15643d7fc4",
+   "how": "tool's own",
+   "at": "check stage: every arm, first seed",
+   "width": 512,
+   "height": 512,
+   "bytes": 35435
+  },
+  {
+   "path": "pictures/armadillo_seed1337_whole_orig_v1.png",
+   "sha256": "d068ea13326a0c307181ae51cba23c164765d97d773005e9558b0e15643d7fc4",
+   "how": "tool's own",
+   "at": "check stage: every arm, first seed",
+   "width": 512,
+   "height": 512,
+   "bytes": 35435
+  },
+  {
+   "path": "pictures/armadillo_seed1337_whole_mdi_v1.png",
+   "sha256": "d068ea13326a0c307181ae51cba23c164765d97d773005e9558b0e15643d7fc4",
+   "how": "tool's own",
+   "at": "check stage: every arm, first seed",
+   "width": 512,
+   "height": 512,
+   "bytes": 35435
+  },
+  {
+   "path": "pictures/armadillo_seed1337_field_v1.png",
+   "sha256": "16b35c2e1b16ec2d2bac8344f4c32e9faa460245d7542e0e9ee2151a1825c714",
+   "how": "tool's own",
+   "at": "check stage: every arm, first seed",
+   "width": 512,
+   "height": 512,
+   "bytes": 35435
+  },
+  {
+   "path": "pictures/armadillo_seed1337_field_compute_v1.png",
+   "sha256": "16b35c2e1b16ec2d2bac8344f4c32e9faa460245d7542e0e9ee2151a1825c714",
+   "how": "tool's own",
+   "at": "check stage: every arm, first seed",
+   "width": 512,
+   "height": 512,
+   "bytes": 35435
+  },
+  {
+   "path": "pictures/armadillo_seed1337_field_lru_v1.png",
+   "sha256": "16b35c2e1b16ec2d2bac8344f4c32e9faa460245d7542e0e9ee2151a1825c714",
+   "how": "tool's own",
+   "at": "check stage: every arm, first seed",
+   "width": 512,
+   "height": 512,
+   "bytes": 35435
+  },
+  {
+   "path": "pictures/armadillo_seed1337_field_wide_v1.png",
+   "sha256": "16b35c2e1b16ec2d2bac8344f4c32e9faa460245d7542e0e9ee2151a1825c714",
+   "how": "tool's own",
+   "at": "check stage: every arm, first seed",
+   "width": 512,
+   "height": 512,
+   "bytes": 35435
+  },
+  {
+   "path": "pictures/armadillo_seed1337_field_nocache_v1.png",
+   "sha256": "16b35c2e1b16ec2d2bac8344f4c32e9faa460245d7542e0e9ee2151a1825c714",
+   "how": "tool's own",
+   "at": "check stage: every arm, first seed",
+   "width": 512,
+   "height": 512,
+   "bytes": 35435
+  },
+  {
+   "path": "pictures/armadillo_seed1337_field_cpu_v1.png",
+   "sha256": "16b35c2e1b16ec2d2bac8344f4c32e9faa460245d7542e0e9ee2151a1825c714",
+   "how": "tool's own",
+   "at": "check stage: every arm, first seed",
+   "width": 512,
+   "height": 512,
+   "bytes": 35435
+  },
+  {
+   "path": "pictures/armadillo_seed1337_stored_mask_v1.png",
+   "sha256": "4ecbec0118190c0e0b8521d137dcd9aee7c116df9f6e6207c148c8e8cf0cbc69",
+   "how": "tool's own",
+   "at": "check stage: every arm, first seed",
+   "width": 512,
+   "height": 512,
+   "bytes": 35367
+  },
+  {
+   "path": "pictures/armadillo_seed1337_whole_v2.png",
+   "sha256": "0b8d40a16c537466c7631689866a92de72e95de46da15ed73be8a3845e09acc5",
+   "how": "tool's own",
+   "at": "check stage: every arm, first seed",
+   "width": 512,
+   "height": 512,
+   "bytes": 19312
+  },
+  {
+   "path": "pictures/armadillo_seed1337_whole_b_v2.png",
+   "sha256": "0b8d40a16c537466c7631689866a92de72e95de46da15ed73be8a3845e09acc5",
+   "how": "tool's own",
+   "at": "check stage: every arm, first seed",
+   "width": 512,
+   "height": 512,
+   "bytes": 19312
+  },
+  {
+   "path": "pictures/armadillo_seed1337_whole_orig_v2.png",
+   "sha256": "0b8d40a16c537466c7631689866a92de72e95de46da15ed73be8a3845e09acc5",
+   "how": "tool's own",
+   "at": "check stage: every arm, first seed",
+   "width": 512,
+   "height": 512,
+   "bytes": 19312
+  },
+  {
+   "path": "pictures/armadillo_seed1337_whole_mdi_v2.png",
+   "sha256": "0b8d40a16c537466c7631689866a92de72e95de46da15ed73be8a3845e09acc5",
+   "how": "tool's own",
+   "at": "check stage: every arm, first seed",
+   "width": 512,
+   "height": 512,
+   "bytes": 19312
+  },
+  {
+   "path": "pictures/armadillo_seed1337_field_v2.png",
+   "sha256": "afc081e5e8846edd83f8e2bbbc84fbb8bbd916fc6fffd74290425d60712738f2",
+   "how": "tool's own",
+   "at": "check stage: every arm, first seed",
+   "width": 512,
+   "height": 512,
+   "bytes": 19307
+  },
+  {
+   "path": "pictures/armadillo_seed1337_field_compute_v2.png",
+   "sha256": "afc081e5e8846edd83f8e2bbbc84fbb8bbd916fc6fffd74290425d60712738f2",
+   "how": "tool's own",
+   "at": "check stage: every arm, first seed",
+   "width": 512,
+   "height": 512,
+   "bytes": 19307
+  },
+  {
+   "path": "pictures/armadillo_seed1337_field_lru_v2.png",
+   "sha256": "afc081e5e8846edd83f8e2bbbc84fbb8bbd916fc6fffd74290425d60712738f2",
+   "how": "tool's own",
+   "at": "check stage: every arm, first seed",
+   "width": 512,
+   "height": 512,
+   "bytes": 19307
+  },
+  {
+   "path": "pictures/armadillo_seed1337_field_wide_v2.png",
+   "sha256": "afc081e5e8846edd83f8e2bbbc84fbb8bbd916fc6fffd74290425d60712738f2",
+   "how": "tool's own",
+   "at": "check stage: every arm, first seed",
+   "width": 512,
+   "height": 512,
+   "bytes": 19307
+  },
+  {
+   "path": "pictures/armadillo_seed1337_field_nocache_v2.png",
+   "sha256": "afc081e5e8846edd83f8e2bbbc84fbb8bbd916fc6fffd74290425d60712738f2",
+   "how": "tool's own",
+   "at": "check stage: every arm, first seed",
+   "width": 512,
+   "height": 512,
+   "bytes": 19307
+  },
+  {
+   "path": "pictures/armadillo_seed1337_field_cpu_v2.png",
+   "sha256": "afc081e5e8846edd83f8e2bbbc84fbb8bbd916fc6fffd74290425d60712738f2",
+   "how": "tool's own",
+   "at": "check stage: every arm, first seed",
+   "width": 512,
+   "height": 512,
+   "bytes": 19307
+  },
+  {
+   "path": "pictures/armadillo_seed1337_stored_mask_v2.png",
+   "sha256": "3dc06103f5fbdbe9d8d294da4a90255c284b2f8f2fc7b06f22008a388ddab4ac",
+   "how": "tool's own",
+   "at": "check stage: every arm, first seed",
+   "width": 512,
+   "height": 512,
+   "bytes": 19280
+  }
+ ],
+ "checked": null,
+ "override": null
+}

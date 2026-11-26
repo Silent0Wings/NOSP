@@ -1,0 +1,102 @@
+{
+ "per_mesh": {
+  "bunny": {
+   "measure1_pct_by_grid": {
+    "32": -7.531124427110214,
+    "48": -7.174768288699207
+   },
+   "measure1_mean_normal_pct_by_grid": {
+    "32": -7.4899645173749745,
+    "48": -7.146550557224387
+   },
+   "measure2_pct": 0.0,
+   "measure2_mean_normal_pct": 0.0,
+   "stored_37_in_sample_mean_gain_at_normal_pct": 13.673913731791195,
+   "cells_on_sah": 12,
+   "cells_total": 12,
+   "curve_deg_pct": [
+    [
+     0.0,
+     0.0
+    ],
+    [
+     2.0,
+     0.0
+    ],
+    [
+     5.0,
+     0.0
+    ],
+    [
+     10.0,
+     0.0
+    ],
+    [
+     20.0,
+     0.0
+    ]
+   ],
+   "half_gain_deg": 0.0,
+   "fidelity_ok": true,
+   "fidelity_mismatches": [],
+   "parity": {
+    "cull_checks": 72,
+    "cull_ok": 72,
+    "full": true,
+    "ray_checks": 9216,
+    "ray_hits": 309,
+    "ray_ok": 9216
+   },
+   "shared_rays": 0
+  }
+ },
+ "stop_rule": {
+  "outcome": "stop",
+  "counted_meshes": [],
+  "meshes_needed": 2,
+  "measure2_min_pct": 5.0,
+  "half_gain_min_deg": 5.0,
+  "per_mesh": {
+   "bunny": {
+    "measure2_pct": 0.0,
+    "half_gain_deg": 0.0,
+    "half_gain_beyond_sampled": false,
+    "counts": false
+   }
+  },
+  "half_gain_median_deg": 0.0
+ },
+ "validity": [
+  {
+   "unit": "bunny",
+   "fidelity_equal": 1.0,
+   "sets_disjoint": 1.0,
+   "parity_ok": 1.0
+  }
+ ],
+ "timing_s": {
+  "bunny": {
+   "counts": {
+    "builds": 1741,
+    "rays_scored": 24035328,
+    "score_calls": 7584
+   },
+   "fidelity_build": 7.410098299999986,
+   "fidelity_score": 0.7209329999999997,
+   "load": 0.0064659,
+   "measure1_score": 0.39789430000000003,
+   "measure2_build": 7.545466900000003,
+   "measure2_score_A": 0.7220941000000002,
+   "measure2_score_B": 0.7548103000000007,
+   "measure2_score_final": 0.18154759999999984,
+   "measure3_score": 4.275025899999996,
+   "parity": 0.4109677,
+   "ray_audit": 0.006943199999999999,
+   "static_build": 0.002076,
+   "total": 22.6451131,
+   "unaccounted": 0.019205400000018358,
+   "workloads": 0.18872149999999877,
+   "write": 0.002863
+  }
+ }
+}

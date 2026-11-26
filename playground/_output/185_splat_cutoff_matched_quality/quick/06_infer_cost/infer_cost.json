@@ -1,0 +1,27 @@
+{
+  "model_onnx_batch1": {
+    "poses": 4,
+    "p50_us": 20.85,
+    "p99_us": 22.166999999999998,
+    "mean_us": 20.825,
+    "backend": "onnxruntime CPUExecutionProvider, batch 1",
+    "network": true
+  },
+  "network_with_features_batch1": {
+    "poses": 4,
+    "p50_us": 1192.5500000000002,
+    "p99_us": 1201.028,
+    "mean_us": 1190.075,
+    "includes": "pose_features + ONNX run, batch 1, CPU",
+    "network": true
+  },
+  "pose_table_numpy": {
+    "poses": 4,
+    "p50_us": 11.95,
+    "p99_us": 12.594,
+    "mean_us": 11.975,
+    "backend": "numpy, one pose at a time, CPU",
+    "network": false
+  },
+  "note": "Per-pose CPU time only. Not converted into tile keys and not gated."
+}

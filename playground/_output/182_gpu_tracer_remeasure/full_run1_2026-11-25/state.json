@@ -1,0 +1,4134 @@
+{
+  "fingerprint": "6ded6de887dea3cd",
+  "config_fingerprint": "b1d902e5c2ad5535",
+  "stages": {
+    "source": {
+      "outputs": {
+        "units": [
+          {
+            "family": "root",
+            "mesh": "high_depth_complexity",
+            "name": "root/high_depth_complexity",
+            "mesh_path": "assets/models/high_depth_complexity.obj.txt",
+            "mesh_sha256": "8c44b1312f28ba8cc5e298357888559a45ed50a995ab4ee473097ca28d2cf2d8",
+            "poses": "playground/_output/72_baseline_panel/full/02_measure/high_depth_complexity/poses.csv",
+            "picks": "playground/_output/81_root_bvh_time_wider/full/02_picks/high_depth_complexity/picks.npz",
+            "timing": "playground/_output/81_root_bvh_time_wider/full/03_time/high_depth_complexity/timing.csv",
+            "category": "test-mesh",
+            "triangles": 192,
+            "recorded_from": "winner 81"
+          },
+          {
+            "family": "root",
+            "mesh": "curved_torus",
+            "name": "root/curved_torus",
+            "mesh_path": "assets/models/curved_torus.obj.txt",
+            "mesh_sha256": "14ceb731fbf2b9db10bb3e23b727657b27b58c60dac7782d63cba7721534ab3c",
+            "poses": "playground/_output/72_baseline_panel/full/02_measure/curved_torus/poses.csv",
+            "picks": "playground/_output/81_root_bvh_time_wider/full/02_picks/curved_torus/picks.npz",
+            "timing": "playground/_output/81_root_bvh_time_wider/full/03_time/curved_torus/timing.csv",
+            "category": "test-mesh",
+            "triangles": 768,
+            "recorded_from": "winner 81"
+          },
+          {
+            "family": "root",
+            "mesh": "suzane_lvl_1",
+            "name": "root/suzane_lvl_1",
+            "mesh_path": "assets/canonical/suzane_lvl_1.obj",
+            "mesh_sha256": "07449af5bf9dd0712e545fac4f7fa52f68b89a6f71b92a0b29d17dcfabb68d49",
+            "poses": "playground/_output/72_baseline_panel/full/02_measure/suzane_lvl_1/poses.csv",
+            "picks": "playground/_output/81_root_bvh_time_wider/full/02_picks/suzane_lvl_1/picks.npz",
+            "timing": "playground/_output/81_root_bvh_time_wider/full/03_time/suzane_lvl_1/timing.csv",
+            "category": "test-mesh",
+            "triangles": 1968,
+            "recorded_from": "winner 81"
+          },
+          {
+            "family": "root",
+            "mesh": "lowpoly_9750bf6006a340988972e718f2c262f7",
+            "name": "root/lowpoly_9750bf6006a340988972e718f2c262f7",
+            "mesh_path": "external/downloads/objaverse/meshes/lowpoly_9750bf6006a340988972e718f2c262f7.obj",
+            "mesh_sha256": "3ac083f9e134ea75ee0f15716d84805919c4188e1b4bf60bdb60e733565c385d",
+            "poses": "playground/_output/78_root_bvh_wider_meshes/full/03_measure/lowpoly_9750bf6006a340988972e718f2c262f7/poses.csv",
+            "picks": "playground/_output/81_root_bvh_time_wider/full/02_picks/lowpoly_9750bf6006a340988972e718f2c262f7/picks.npz",
+            "timing": "playground/_output/81_root_bvh_time_wider/full/03_time/lowpoly_9750bf6006a340988972e718f2c262f7/timing.csv",
+            "category": "lowpoly",
+            "triangles": 576,
+            "recorded_from": "winner 81"
+          },
+          {
+            "family": "root",
+            "mesh": "lowpoly_08f98aacb6dd4fe2944db7d93624d12b",
+            "name": "root/lowpoly_08f98aacb6dd4fe2944db7d93624d12b",
+            "mesh_path": "external/downloads/objaverse/meshes/lowpoly_08f98aacb6dd4fe2944db7d93624d12b.obj",
+            "mesh_sha256": "08bf65b742552d59f3c4e2e72ad96e8ad15efe8acb28e9712884705c6743066e",
+            "poses": "playground/_output/78_root_bvh_wider_meshes/full/03_measure/lowpoly_08f98aacb6dd4fe2944db7d93624d12b/poses.csv",
+            "picks": "playground/_output/81_root_bvh_time_wider/full/02_picks/lowpoly_08f98aacb6dd4fe2944db7d93624d12b/picks.npz",
+            "timing": "playground/_output/81_root_bvh_time_wider/full/03_time/lowpoly_08f98aacb6dd4fe2944db7d93624d12b/timing.csv",
+            "category": "lowpoly",
+            "triangles": 1864,
+            "recorded_from": "winner 81"
+          },
+          {
+            "family": "root",
+            "mesh": "thin_de99909c8ede482dbd0e081936c97247",
+            "name": "root/thin_de99909c8ede482dbd0e081936c97247",
+            "mesh_path": "external/downloads/objaverse/meshes/thin_de99909c8ede482dbd0e081936c97247.obj",
+            "mesh_sha256": "d0312b6a44859bd71f3b677460df3a5bee2789d41d238e7b89e45f8f7ee5638d",
+            "poses": "playground/_output/78_root_bvh_wider_meshes/full/03_measure/thin_de99909c8ede482dbd0e081936c97247/poses.csv",
+            "picks": "playground/_output/81_root_bvh_time_wider/full/02_picks/thin_de99909c8ede482dbd0e081936c97247/picks.npz",
+            "timing": "playground/_output/81_root_bvh_time_wider/full/03_time/thin_de99909c8ede482dbd0e081936c97247/timing.csv",
+            "category": "thin",
+            "triangles": 2000,
+            "recorded_from": "winner 81"
+          },
+          {
+            "family": "root",
+            "mesh": "lowpoly_c789ae2785584256873929f3fd2621a2",
+            "name": "root/lowpoly_c789ae2785584256873929f3fd2621a2",
+            "mesh_path": "external/downloads/objaverse/meshes/lowpoly_c789ae2785584256873929f3fd2621a2.obj",
+            "mesh_sha256": "9a0aa33d27526d0bf9225f0503c0dbc3621675e0187fbe0934d040e368e3ca84",
+            "poses": "playground/_output/78_root_bvh_wider_meshes/full/03_measure/lowpoly_c789ae2785584256873929f3fd2621a2/poses.csv",
+            "picks": "playground/_output/81_root_bvh_time_wider/full/02_picks/lowpoly_c789ae2785584256873929f3fd2621a2/picks.npz",
+            "timing": "playground/_output/81_root_bvh_time_wider/full/03_time/lowpoly_c789ae2785584256873929f3fd2621a2/timing.csv",
+            "category": "lowpoly",
+            "triangles": 2276,
+            "recorded_from": "winner 81"
+          },
+          {
+            "family": "root",
+            "mesh": "clutter_1060361948a049489e30ecfd98d0fcb0",
+            "name": "root/clutter_1060361948a049489e30ecfd98d0fcb0",
+            "mesh_path": "external/downloads/objaverse/meshes/clutter_1060361948a049489e30ecfd98d0fcb0.obj",
+            "mesh_sha256": "6c1277cb4afbfb506050140cac0d03aa07ffe70bb7e6fb38e00442d0b0eba453",
+            "poses": "playground/_output/78_root_bvh_wider_meshes/full/03_measure/clutter_1060361948a049489e30ecfd98d0fcb0/poses.csv",
+            "picks": "playground/_output/81_root_bvh_time_wider/full/02_picks/clutter_1060361948a049489e30ecfd98d0fcb0/picks.npz",
+            "timing": "playground/_output/81_root_bvh_time_wider/full/03_time/clutter_1060361948a049489e30ecfd98d0fcb0/timing.csv",
+            "category": "clutter",
+            "triangles": 3008,
+            "recorded_from": "winner 81"
+          },
+          {
+            "family": "root",
+            "mesh": "uneven_detail_scene",
+            "name": "root/uneven_detail_scene",
+            "mesh_path": "playground/_output/78_root_bvh_wider_meshes/full/02_prepare/uneven_detail_scene/uneven_detail_scene.obj",
+            "mesh_sha256": "0eda51c6af6ae097b8e03e5121b8031d73d5be9c3b250cda255fc0dab87269c3",
+            "poses": "playground/_output/78_root_bvh_wider_meshes/full/03_measure/uneven_detail_scene/poses.csv",
+            "picks": "playground/_output/81_root_bvh_time_wider/full/02_picks/uneven_detail_scene/picks.npz",
+            "timing": "playground/_output/81_root_bvh_time_wider/full/03_time/uneven_detail_scene/timing.csv",
+            "category": "generated",
+            "triangles": 5776,
+            "recorded_from": "winner 81"
+          },
+          {
+            "family": "root",
+            "mesh": "thin_718f759b61924936997ef0dc0ba0d7a2",
+            "name": "root/thin_718f759b61924936997ef0dc0ba0d7a2",
+            "mesh_path": "external/downloads/objaverse/meshes/thin_718f759b61924936997ef0dc0ba0d7a2.obj",
+            "mesh_sha256": "43d77575cf24caecd03dcae1e1f7c400f20c2b4dca7ff9b149c9165b1794aca2",
+            "poses": "playground/_output/78_root_bvh_wider_meshes/full/03_measure/thin_718f759b61924936997ef0dc0ba0d7a2/poses.csv",
+            "picks": "playground/_output/81_root_bvh_time_wider/full/02_picks/thin_718f759b61924936997ef0dc0ba0d7a2/picks.npz",
+            "timing": "playground/_output/81_root_bvh_time_wider/full/03_time/thin_718f759b61924936997ef0dc0ba0d7a2/timing.csv",
+            "category": "thin",
+            "triangles": 6208,
+            "recorded_from": "winner 81"
+          },
+          {
+            "family": "root",
+            "mesh": "architecture_d541383370f147bfbbd4930152b15c14",
+            "name": "root/architecture_d541383370f147bfbbd4930152b15c14",
+            "mesh_path": "external/downloads/objaverse/meshes/architecture_d541383370f147bfbbd4930152b15c14.obj",
+            "mesh_sha256": "7ffff643d300f226787792e2addd3527ee1bce1d1261371cefdd43f389ef4869",
+            "poses": "playground/_output/78_root_bvh_wider_meshes/full/03_measure/architecture_d541383370f147bfbbd4930152b15c14/poses.csv",
+            "picks": "playground/_output/81_root_bvh_time_wider/full/02_picks/architecture_d541383370f147bfbbd4930152b15c14/picks.npz",
+            "timing": "playground/_output/81_root_bvh_time_wider/full/03_time/architecture_d541383370f147bfbbd4930152b15c14/timing.csv",
+            "category": "architecture",
+            "triangles": 10816,
+            "recorded_from": "winner 81"
+          },
+          {
+            "family": "root",
+            "mesh": "interior_64566aa3646e4b5e87ec45e7e2775def",
+            "name": "root/interior_64566aa3646e4b5e87ec45e7e2775def",
+            "mesh_path": "external/downloads/objaverse/meshes/interior_64566aa3646e4b5e87ec45e7e2775def.obj",
+            "mesh_sha256": "53d3b168591bfe81d04433a6f2baed58dbffd502fa7fbde59189b518abf6cb65",
+            "poses": "playground/_output/78_root_bvh_wider_meshes/full/03_measure/interior_64566aa3646e4b5e87ec45e7e2775def/poses.csv",
+            "picks": "playground/_output/81_root_bvh_time_wider/full/02_picks/interior_64566aa3646e4b5e87ec45e7e2775def/picks.npz",
+            "timing": "playground/_output/81_root_bvh_time_wider/full/03_time/interior_64566aa3646e4b5e87ec45e7e2775def/timing.csv",
+            "category": "interior",
+            "triangles": 11757,
+            "recorded_from": "winner 81"
+          },
+          {
+            "family": "root",
+            "mesh": "organic_ce566539ee7c4e2dabe5767154a1cbfc",
+            "name": "root/organic_ce566539ee7c4e2dabe5767154a1cbfc",
+            "mesh_path": "external/downloads/objaverse/meshes/organic_ce566539ee7c4e2dabe5767154a1cbfc.obj",
+            "mesh_sha256": "98e27aeaa07ba68261d890439eb7352d991ca891953be6a334d4f1d1d4735f3d",
+            "poses": "playground/_output/78_root_bvh_wider_meshes/full/03_measure/organic_ce566539ee7c4e2dabe5767154a1cbfc/poses.csv",
+            "picks": "playground/_output/81_root_bvh_time_wider/full/02_picks/organic_ce566539ee7c4e2dabe5767154a1cbfc/picks.npz",
+            "timing": "playground/_output/81_root_bvh_time_wider/full/03_time/organic_ce566539ee7c4e2dabe5767154a1cbfc/timing.csv",
+            "category": "organic",
+            "triangles": 13332,
+            "recorded_from": "winner 81"
+          },
+          {
+            "family": "root",
+            "mesh": "interior_e6113364a9ce4495876a15af3e021606",
+            "name": "root/interior_e6113364a9ce4495876a15af3e021606",
+            "mesh_path": "external/downloads/objaverse/meshes/interior_e6113364a9ce4495876a15af3e021606.obj",
+            "mesh_sha256": "bc35dc963003fdca5d610322b6aa8e68da365ac205816bc6fb9d856b372bc825",
+            "poses": "playground/_output/78_root_bvh_wider_meshes/full/03_measure/interior_e6113364a9ce4495876a15af3e021606/poses.csv",
+            "picks": "playground/_output/81_root_bvh_time_wider/full/02_picks/interior_e6113364a9ce4495876a15af3e021606/picks.npz",
+            "timing": "playground/_output/81_root_bvh_time_wider/full/03_time/interior_e6113364a9ce4495876a15af3e021606/timing.csv",
+            "category": "interior",
+            "triangles": 13518,
+            "recorded_from": "winner 81"
+          },
+          {
+            "family": "root",
+            "mesh": "clutter_cbc1a5745e7b4c2a959eae202d4e08a3",
+            "name": "root/clutter_cbc1a5745e7b4c2a959eae202d4e08a3",
+            "mesh_path": "external/downloads/objaverse/meshes/clutter_cbc1a5745e7b4c2a959eae202d4e08a3.obj",
+            "mesh_sha256": "5301264f5d214d4e4395c753646c5930bfd360c0c201569e9958282a338f2c6f",
+            "poses": "playground/_output/78_root_bvh_wider_meshes/full/03_measure/clutter_cbc1a5745e7b4c2a959eae202d4e08a3/poses.csv",
+            "picks": "playground/_output/81_root_bvh_time_wider/full/02_picks/clutter_cbc1a5745e7b4c2a959eae202d4e08a3/picks.npz",
+            "timing": "playground/_output/81_root_bvh_time_wider/full/03_time/clutter_cbc1a5745e7b4c2a959eae202d4e08a3/timing.csv",
+            "category": "clutter",
+            "triangles": 16062,
+            "recorded_from": "winner 81"
+          },
+          {
+            "family": "root",
+            "mesh": "clutter_ddc4513b011945ca996952bd1ff3204a",
+            "name": "root/clutter_ddc4513b011945ca996952bd1ff3204a",
+            "mesh_path": "external/downloads/objaverse/meshes/clutter_ddc4513b011945ca996952bd1ff3204a.obj",
+            "mesh_sha256": "ee0d9138e50505529907e44de3e1a5f449262253c2449ba4fff2ca6e6f146b6b",
+            "poses": "playground/_output/78_root_bvh_wider_meshes/full/03_measure/clutter_ddc4513b011945ca996952bd1ff3204a/poses.csv",
+            "picks": "playground/_output/81_root_bvh_time_wider/full/02_picks/clutter_ddc4513b011945ca996952bd1ff3204a/picks.npz",
+            "timing": "playground/_output/81_root_bvh_time_wider/full/03_time/clutter_ddc4513b011945ca996952bd1ff3204a/timing.csv",
+            "category": "clutter",
+            "triangles": 20408,
+            "recorded_from": "winner 81"
+          },
+          {
+            "family": "root",
+            "mesh": "organic_fa01dd548d3e4164bce483005d5c1f49",
+            "name": "root/organic_fa01dd548d3e4164bce483005d5c1f49",
+            "mesh_path": "external/downloads/objaverse/meshes/organic_fa01dd548d3e4164bce483005d5c1f49.obj",
+            "mesh_sha256": "97f04573b22e5b67aaaba5821106958c528f36e25efde6903dccc71d5d13ce9d",
+            "poses": "playground/_output/78_root_bvh_wider_meshes/full/03_measure/organic_fa01dd548d3e4164bce483005d5c1f49/poses.csv",
+            "picks": "playground/_output/81_root_bvh_time_wider/full/02_picks/organic_fa01dd548d3e4164bce483005d5c1f49/picks.npz",
+            "timing": "playground/_output/81_root_bvh_time_wider/full/03_time/organic_fa01dd548d3e4164bce483005d5c1f49/timing.csv",
+            "category": "organic",
+            "triangles": 24148,
+            "recorded_from": "winner 81"
+          },
+          {
+            "family": "root",
+            "mesh": "interior_8160094ef724462d80ad46660461f5d1",
+            "name": "root/interior_8160094ef724462d80ad46660461f5d1",
+            "mesh_path": "external/downloads/objaverse/meshes/interior_8160094ef724462d80ad46660461f5d1.obj",
+            "mesh_sha256": "e82a74bd4e8b5ccd7bea798998d40d53140729b61a91840a8011ddd9ecc2122d",
+            "poses": "playground/_output/78_root_bvh_wider_meshes/full/03_measure/interior_8160094ef724462d80ad46660461f5d1/poses.csv",
+            "picks": "playground/_output/81_root_bvh_time_wider/full/02_picks/interior_8160094ef724462d80ad46660461f5d1/picks.npz",
+            "timing": "playground/_output/81_root_bvh_time_wider/full/03_time/interior_8160094ef724462d80ad46660461f5d1/timing.csv",
+            "category": "interior",
+            "triangles": 25292,
+            "recorded_from": "winner 81"
+          },
+          {
+            "family": "root",
+            "mesh": "architecture_c0fb4f8dfd284602971dce611ebf04ec",
+            "name": "root/architecture_c0fb4f8dfd284602971dce611ebf04ec",
+            "mesh_path": "external/downloads/objaverse/meshes/architecture_c0fb4f8dfd284602971dce611ebf04ec.obj",
+            "mesh_sha256": "5c4ccf597a036b05abaccfa2e21488fe82e08f67e3463bb4ef266aad470e1a0f",
+            "poses": "playground/_output/78_root_bvh_wider_meshes/full/03_measure/architecture_c0fb4f8dfd284602971dce611ebf04ec/poses.csv",
+            "picks": "playground/_output/81_root_bvh_time_wider/full/02_picks/architecture_c0fb4f8dfd284602971dce611ebf04ec/picks.npz",
+            "timing": "playground/_output/81_root_bvh_time_wider/full/03_time/architecture_c0fb4f8dfd284602971dce611ebf04ec/timing.csv",
+            "category": "architecture",
+            "triangles": 29561,
+            "recorded_from": "winner 81"
+          },
+          {
+            "family": "root",
+            "mesh": "architecture_870f1367c3bd4f5fb2256513cd40402f",
+            "name": "root/architecture_870f1367c3bd4f5fb2256513cd40402f",
+            "mesh_path": "external/downloads/objaverse/meshes/architecture_870f1367c3bd4f5fb2256513cd40402f.obj",
+            "mesh_sha256": "d2c18f7e5974c7e5d0046e286e3e213489aa00038c93870ba406ee6387f7a417",
+            "poses": "playground/_output/78_root_bvh_wider_meshes/full/03_measure/architecture_870f1367c3bd4f5fb2256513cd40402f/poses.csv",
+            "picks": "playground/_output/81_root_bvh_time_wider/full/02_picks/architecture_870f1367c3bd4f5fb2256513cd40402f/picks.npz",
+            "timing": "playground/_output/81_root_bvh_time_wider/full/03_time/architecture_870f1367c3bd4f5fb2256513cd40402f/timing.csv",
+            "category": "architecture",
+            "triangles": 32462,
+            "recorded_from": "winner 81"
+          },
+          {
+            "family": "root",
+            "mesh": "thin_5c833c5c09034a46b928f6fbef3f9999",
+            "name": "root/thin_5c833c5c09034a46b928f6fbef3f9999",
+            "mesh_path": "external/downloads/objaverse/meshes/thin_5c833c5c09034a46b928f6fbef3f9999.obj",
+            "mesh_sha256": "fa93e09a128a914864e7dc6395d285b55d109d22f7267b380702d3fb0d693742",
+            "poses": "playground/_output/78_root_bvh_wider_meshes/full/03_measure/thin_5c833c5c09034a46b928f6fbef3f9999/poses.csv",
+            "picks": "playground/_output/81_root_bvh_time_wider/full/02_picks/thin_5c833c5c09034a46b928f6fbef3f9999/picks.npz",
+            "timing": "playground/_output/81_root_bvh_time_wider/full/03_time/thin_5c833c5c09034a46b928f6fbef3f9999/timing.csv",
+            "category": "thin",
+            "triangles": 43420,
+            "recorded_from": "winner 81"
+          },
+          {
+            "family": "root",
+            "mesh": "interior_3791a3b9092f42de8fd2cd197fa8d34c",
+            "name": "root/interior_3791a3b9092f42de8fd2cd197fa8d34c",
+            "mesh_path": "external/downloads/objaverse/meshes/interior_3791a3b9092f42de8fd2cd197fa8d34c.obj",
+            "mesh_sha256": "aaae6aba2dc8affd31113af61e9d351be182f10ffc25c06ab7f92a9a45974c55",
+            "poses": "playground/_output/78_root_bvh_wider_meshes/full/03_measure/interior_3791a3b9092f42de8fd2cd197fa8d34c/poses.csv",
+            "picks": "playground/_output/81_root_bvh_time_wider/full/02_picks/interior_3791a3b9092f42de8fd2cd197fa8d34c/picks.npz",
+            "timing": "playground/_output/81_root_bvh_time_wider/full/03_time/interior_3791a3b9092f42de8fd2cd197fa8d34c/timing.csv",
+            "category": "interior",
+            "triangles": 45114,
+            "recorded_from": "winner 81"
+          },
+          {
+            "family": "root",
+            "mesh": "clutter_17364d5099134979b6e54df14195d851",
+            "name": "root/clutter_17364d5099134979b6e54df14195d851",
+            "mesh_path": "external/downloads/objaverse/meshes/clutter_17364d5099134979b6e54df14195d851.obj",
+            "mesh_sha256": "8a0352dbe6ee862b3fbbee10f129c22ee6327c16023685c0af1ce56b5596f3e8",
+            "poses": "playground/_output/78_root_bvh_wider_meshes/full/03_measure/clutter_17364d5099134979b6e54df14195d851/poses.csv",
+            "picks": "playground/_output/81_root_bvh_time_wider/full/02_picks/clutter_17364d5099134979b6e54df14195d851/picks.npz",
+            "timing": "playground/_output/81_root_bvh_time_wider/full/03_time/clutter_17364d5099134979b6e54df14195d851/timing.csv",
+            "category": "clutter",
+            "triangles": 51120,
+            "recorded_from": "winner 81"
+          },
+          {
+            "family": "root",
+            "mesh": "thin_84d49dc0a9214b17ad48eda985f80dea",
+            "name": "root/thin_84d49dc0a9214b17ad48eda985f80dea",
+            "mesh_path": "external/downloads/objaverse/meshes/thin_84d49dc0a9214b17ad48eda985f80dea.obj",
+            "mesh_sha256": "0792fd0d43db4ac42b56493ae1e84f91de4d29e79e11d68c4ee00d13ffc2489d",
+            "poses": "playground/_output/78_root_bvh_wider_meshes/full/03_measure/thin_84d49dc0a9214b17ad48eda985f80dea/poses.csv",
+            "picks": "playground/_output/81_root_bvh_time_wider/full/02_picks/thin_84d49dc0a9214b17ad48eda985f80dea/picks.npz",
+            "timing": "playground/_output/81_root_bvh_time_wider/full/03_time/thin_84d49dc0a9214b17ad48eda985f80dea/timing.csv",
+            "category": "thin",
+            "triangles": 73598,
+            "recorded_from": "winner 81"
+          },
+          {
+            "family": "root",
+            "mesh": "architecture_db92d31d66a24188a6ce2edf806f36a8",
+            "name": "root/architecture_db92d31d66a24188a6ce2edf806f36a8",
+            "mesh_path": "external/downloads/objaverse/meshes/architecture_db92d31d66a24188a6ce2edf806f36a8.obj",
+            "mesh_sha256": "f40c509e5d67e8adc9df929ab25bc70f31d72aee23ac6c8dfd690207d70739f8",
+            "poses": "playground/_output/78_root_bvh_wider_meshes/full/03_measure/architecture_db92d31d66a24188a6ce2edf806f36a8/poses.csv",
+            "picks": "playground/_output/81_root_bvh_time_wider/full/02_picks/architecture_db92d31d66a24188a6ce2edf806f36a8/picks.npz",
+            "timing": "playground/_output/81_root_bvh_time_wider/full/03_time/architecture_db92d31d66a24188a6ce2edf806f36a8/timing.csv",
+            "category": "architecture",
+            "triangles": 82574,
+            "recorded_from": "winner 81"
+          },
+          {
+            "family": "root",
+            "mesh": "organic_cefd12d475764ecd9b21c6abdb77d7eb",
+            "name": "root/organic_cefd12d475764ecd9b21c6abdb77d7eb",
+            "mesh_path": "external/downloads/objaverse/meshes/organic_cefd12d475764ecd9b21c6abdb77d7eb.obj",
+            "mesh_sha256": "89fc4a6eb01155758d5a7655975b6468bae47f15f809b611538f15ad69b9b699",
+            "poses": "playground/_output/78_root_bvh_wider_meshes/full/03_measure/organic_cefd12d475764ecd9b21c6abdb77d7eb/poses.csv",
+            "picks": "playground/_output/81_root_bvh_time_wider/full/02_picks/organic_cefd12d475764ecd9b21c6abdb77d7eb/picks.npz",
+            "timing": "playground/_output/81_root_bvh_time_wider/full/03_time/organic_cefd12d475764ecd9b21c6abdb77d7eb/timing.csv",
+            "category": "organic",
+            "triangles": 86328,
+            "recorded_from": "winner 81"
+          },
+          {
+            "family": "classifier",
+            "mesh": "bunny",
+            "name": "classifier/bunny",
+            "mesh_path": null,
+            "poses": null,
+            "provenance": "playground/_cache/datasets/bunny_v1080_r64_seed1337_shells0.4-0.6-1-2-4-8.nospds.provenance.json",
+            "category": "bunny"
+          },
+          {
+            "family": "hybrid61",
+            "mesh": "bunny",
+            "name": "hybrid61/bunny",
+            "mesh_path": null,
+            "poses": null,
+            "provenance": "playground/_cache/datasets/bunny_v1024_r64_seed1337_fixed.nospds.provenance.json",
+            "category": "bunny"
+          },
+          {
+            "family": "hybrid47",
+            "mesh": "bunny",
+            "name": "hybrid47/bunny",
+            "mesh_path": null,
+            "poses": null,
+            "provenance": "playground/_cache/datasets/bunny_v240_r64_seed1337_fixed.nospds.provenance.json",
+            "category": "bunny"
+          },
+          {
+            "family": "structure",
+            "mesh": "bunny",
+            "name": "structure/bunny",
+            "mesh_path": null,
+            "poses": "playground/_output/14_per_view_structure_selection/full/01_poses/poses.csv",
+            "provenance": null,
+            "category": "bunny"
+          }
+        ]
+      },
+      "seconds": 0.1,
+      "metrics": {},
+      "code_sha256": "43da3e99144dad4bf2d220e7313327cc557f00fccb00edd0f4a94edc76051b1c",
+      "resume_sha256": "738800bd2b3be7ed8c05812b353f6a3736adfee139dc94815f49b75c926c9325",
+      "finished_utc": "2026-11-25T12:34:12+00:00",
+      "binaries": []
+    },
+    "tool": {
+      "outputs": {
+        "renderer": "NVIDIA GeForce RTX 3080 Laptop GPU/PCIe/SSE2 (GL 4.3)",
+        "glcheck_pngs": [
+          "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\182_gpu_tracer_remeasure\\full\\02_tool\\glcheck_v0_j40_diff.png",
+          "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\182_gpu_tracer_remeasure\\full\\02_tool\\glcheck_v0_j40_n32.png",
+          "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\182_gpu_tracer_remeasure\\full\\02_tool\\glcheck_v0_j40_n64.png",
+          "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\182_gpu_tracer_remeasure\\full\\02_tool\\glcheck_v0_j40_wide4.png",
+          "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\182_gpu_tracer_remeasure\\full\\02_tool\\glcheck_v0_sah_diff.png",
+          "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\182_gpu_tracer_remeasure\\full\\02_tool\\glcheck_v0_sah_n32.png",
+          "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\182_gpu_tracer_remeasure\\full\\02_tool\\glcheck_v0_sah_n64.png",
+          "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\182_gpu_tracer_remeasure\\full\\02_tool\\glcheck_v0_sah_wide4.png",
+          "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\182_gpu_tracer_remeasure\\full\\02_tool\\glcheck_v1_j40_diff.png",
+          "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\182_gpu_tracer_remeasure\\full\\02_tool\\glcheck_v1_j40_n32.png",
+          "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\182_gpu_tracer_remeasure\\full\\02_tool\\glcheck_v1_j40_n64.png",
+          "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\182_gpu_tracer_remeasure\\full\\02_tool\\glcheck_v1_j40_wide4.png",
+          "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\182_gpu_tracer_remeasure\\full\\02_tool\\glcheck_v1_sah_diff.png",
+          "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\182_gpu_tracer_remeasure\\full\\02_tool\\glcheck_v1_sah_n32.png",
+          "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\182_gpu_tracer_remeasure\\full\\02_tool\\glcheck_v1_sah_n64.png",
+          "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\182_gpu_tracer_remeasure\\full\\02_tool\\glcheck_v1_sah_wide4.png",
+          "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\182_gpu_tracer_remeasure\\full\\02_tool\\glcheck_v2_j40_diff.png",
+          "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\182_gpu_tracer_remeasure\\full\\02_tool\\glcheck_v2_j40_n32.png",
+          "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\182_gpu_tracer_remeasure\\full\\02_tool\\glcheck_v2_j40_n64.png",
+          "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\182_gpu_tracer_remeasure\\full\\02_tool\\glcheck_v2_j40_wide4.png",
+          "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\182_gpu_tracer_remeasure\\full\\02_tool\\glcheck_v2_sah_diff.png",
+          "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\182_gpu_tracer_remeasure\\full\\02_tool\\glcheck_v2_sah_n32.png",
+          "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\182_gpu_tracer_remeasure\\full\\02_tool\\glcheck_v2_sah_n64.png",
+          "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\182_gpu_tracer_remeasure\\full\\02_tool\\glcheck_v2_sah_wide4.png"
+        ]
+      },
+      "seconds": 4.1,
+      "metrics": {},
+      "code_sha256": "43da3e99144dad4bf2d220e7313327cc557f00fccb00edd0f4a94edc76051b1c",
+      "resume_sha256": "738800bd2b3be7ed8c05812b353f6a3736adfee139dc94815f49b75c926c9325",
+      "finished_utc": "2026-11-25T12:34:16+00:00",
+      "binaries": [
+        {
+          "path": "build-variants/x182/bin/nosp_x182_gpu_trace.exe",
+          "sha256": "8de12c9c2e8dd322b3f95e99f59e546f83314e6649c097ee58cdb203131875e7",
+          "stage": "tool"
+        }
+      ]
+    },
+    "recipes": {
+      "outputs": {
+        "recipes": {
+          "root/high_depth_complexity": {
+            "dir": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\182_gpu_tracer_remeasure\\full\\03_recipes\\root\\high_depth_complexity",
+            "trees": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\182_gpu_tracer_remeasure\\full\\03_recipes\\root\\high_depth_complexity\\trees.csv",
+            "arms": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\182_gpu_tracer_remeasure\\full\\03_recipes\\root\\high_depth_complexity\\arms.csv",
+            "views": 216,
+            "tree_count": 7,
+            "arm_names": [
+              "pick",
+              "plain",
+              "sah",
+              "sah_b"
+            ]
+          },
+          "root/curved_torus": {
+            "dir": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\182_gpu_tracer_remeasure\\full\\03_recipes\\root\\curved_torus",
+            "trees": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\182_gpu_tracer_remeasure\\full\\03_recipes\\root\\curved_torus\\trees.csv",
+            "arms": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\182_gpu_tracer_remeasure\\full\\03_recipes\\root\\curved_torus\\arms.csv",
+            "views": 216,
+            "tree_count": 5,
+            "arm_names": [
+              "pick",
+              "plain",
+              "sah",
+              "sah_b"
+            ]
+          },
+          "root/suzane_lvl_1": {
+            "dir": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\182_gpu_tracer_remeasure\\full\\03_recipes\\root\\suzane_lvl_1",
+            "trees": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\182_gpu_tracer_remeasure\\full\\03_recipes\\root\\suzane_lvl_1\\trees.csv",
+            "arms": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\182_gpu_tracer_remeasure\\full\\03_recipes\\root\\suzane_lvl_1\\arms.csv",
+            "views": 216,
+            "tree_count": 15,
+            "arm_names": [
+              "pick",
+              "plain",
+              "sah",
+              "sah_b"
+            ]
+          },
+          "root/lowpoly_9750bf6006a340988972e718f2c262f7": {
+            "dir": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\182_gpu_tracer_remeasure\\full\\03_recipes\\root\\lowpoly_9750bf6006a340988972e718f2c262f7",
+            "trees": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\182_gpu_tracer_remeasure\\full\\03_recipes\\root\\lowpoly_9750bf6006a340988972e718f2c262f7\\trees.csv",
+            "arms": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\182_gpu_tracer_remeasure\\full\\03_recipes\\root\\lowpoly_9750bf6006a340988972e718f2c262f7\\arms.csv",
+            "views": 216,
+            "tree_count": 12,
+            "arm_names": [
+              "pick",
+              "plain",
+              "sah",
+              "sah_b"
+            ]
+          },
+          "root/lowpoly_08f98aacb6dd4fe2944db7d93624d12b": {
+            "dir": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\182_gpu_tracer_remeasure\\full\\03_recipes\\root\\lowpoly_08f98aacb6dd4fe2944db7d93624d12b",
+            "trees": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\182_gpu_tracer_remeasure\\full\\03_recipes\\root\\lowpoly_08f98aacb6dd4fe2944db7d93624d12b\\trees.csv",
+            "arms": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\182_gpu_tracer_remeasure\\full\\03_recipes\\root\\lowpoly_08f98aacb6dd4fe2944db7d93624d12b\\arms.csv",
+            "views": 216,
+            "tree_count": 9,
+            "arm_names": [
+              "pick",
+              "plain",
+              "sah",
+              "sah_b"
+            ]
+          },
+          "root/thin_de99909c8ede482dbd0e081936c97247": {
+            "dir": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\182_gpu_tracer_remeasure\\full\\03_recipes\\root\\thin_de99909c8ede482dbd0e081936c97247",
+            "trees": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\182_gpu_tracer_remeasure\\full\\03_recipes\\root\\thin_de99909c8ede482dbd0e081936c97247\\trees.csv",
+            "arms": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\182_gpu_tracer_remeasure\\full\\03_recipes\\root\\thin_de99909c8ede482dbd0e081936c97247\\arms.csv",
+            "views": 216,
+            "tree_count": 9,
+            "arm_names": [
+              "pick",
+              "plain",
+              "sah",
+              "sah_b"
+            ]
+          },
+          "root/lowpoly_c789ae2785584256873929f3fd2621a2": {
+            "dir": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\182_gpu_tracer_remeasure\\full\\03_recipes\\root\\lowpoly_c789ae2785584256873929f3fd2621a2",
+            "trees": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\182_gpu_tracer_remeasure\\full\\03_recipes\\root\\lowpoly_c789ae2785584256873929f3fd2621a2\\trees.csv",
+            "arms": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\182_gpu_tracer_remeasure\\full\\03_recipes\\root\\lowpoly_c789ae2785584256873929f3fd2621a2\\arms.csv",
+            "views": 216,
+            "tree_count": 16,
+            "arm_names": [
+              "pick",
+              "plain",
+              "sah",
+              "sah_b"
+            ]
+          },
+          "root/clutter_1060361948a049489e30ecfd98d0fcb0": {
+            "dir": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\182_gpu_tracer_remeasure\\full\\03_recipes\\root\\clutter_1060361948a049489e30ecfd98d0fcb0",
+            "trees": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\182_gpu_tracer_remeasure\\full\\03_recipes\\root\\clutter_1060361948a049489e30ecfd98d0fcb0\\trees.csv",
+            "arms": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\182_gpu_tracer_remeasure\\full\\03_recipes\\root\\clutter_1060361948a049489e30ecfd98d0fcb0\\arms.csv",
+            "views": 216,
+            "tree_count": 16,
+            "arm_names": [
+              "pick",
+              "plain",
+              "sah",
+              "sah_b"
+            ]
+          },
+          "root/uneven_detail_scene": {
+            "dir": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\182_gpu_tracer_remeasure\\full\\03_recipes\\root\\uneven_detail_scene",
+            "trees": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\182_gpu_tracer_remeasure\\full\\03_recipes\\root\\uneven_detail_scene\\trees.csv",
+            "arms": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\182_gpu_tracer_remeasure\\full\\03_recipes\\root\\uneven_detail_scene\\arms.csv",
+            "views": 216,
+            "tree_count": 4,
+            "arm_names": [
+              "pick",
+              "plain",
+              "sah",
+              "sah_b"
+            ]
+          },
+          "root/thin_718f759b61924936997ef0dc0ba0d7a2": {
+            "dir": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\182_gpu_tracer_remeasure\\full\\03_recipes\\root\\thin_718f759b61924936997ef0dc0ba0d7a2",
+            "trees": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\182_gpu_tracer_remeasure\\full\\03_recipes\\root\\thin_718f759b61924936997ef0dc0ba0d7a2\\trees.csv",
+            "arms": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\182_gpu_tracer_remeasure\\full\\03_recipes\\root\\thin_718f759b61924936997ef0dc0ba0d7a2\\arms.csv",
+            "views": 216,
+            "tree_count": 18,
+            "arm_names": [
+              "pick",
+              "plain",
+              "sah",
+              "sah_b"
+            ]
+          },
+          "root/architecture_d541383370f147bfbbd4930152b15c14": {
+            "dir": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\182_gpu_tracer_remeasure\\full\\03_recipes\\root\\architecture_d541383370f147bfbbd4930152b15c14",
+            "trees": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\182_gpu_tracer_remeasure\\full\\03_recipes\\root\\architecture_d541383370f147bfbbd4930152b15c14\\trees.csv",
+            "arms": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\182_gpu_tracer_remeasure\\full\\03_recipes\\root\\architecture_d541383370f147bfbbd4930152b15c14\\arms.csv",
+            "views": 216,
+            "tree_count": 8,
+            "arm_names": [
+              "pick",
+              "plain",
+              "sah",
+              "sah_b"
+            ]
+          },
+          "root/interior_64566aa3646e4b5e87ec45e7e2775def": {
+            "dir": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\182_gpu_tracer_remeasure\\full\\03_recipes\\root\\interior_64566aa3646e4b5e87ec45e7e2775def",
+            "trees": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\182_gpu_tracer_remeasure\\full\\03_recipes\\root\\interior_64566aa3646e4b5e87ec45e7e2775def\\trees.csv",
+            "arms": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\182_gpu_tracer_remeasure\\full\\03_recipes\\root\\interior_64566aa3646e4b5e87ec45e7e2775def\\arms.csv",
+            "views": 216,
+            "tree_count": 7,
+            "arm_names": [
+              "pick",
+              "plain",
+              "sah",
+              "sah_b"
+            ]
+          },
+          "root/organic_ce566539ee7c4e2dabe5767154a1cbfc": {
+            "dir": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\182_gpu_tracer_remeasure\\full\\03_recipes\\root\\organic_ce566539ee7c4e2dabe5767154a1cbfc",
+            "trees": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\182_gpu_tracer_remeasure\\full\\03_recipes\\root\\organic_ce566539ee7c4e2dabe5767154a1cbfc\\trees.csv",
+            "arms": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\182_gpu_tracer_remeasure\\full\\03_recipes\\root\\organic_ce566539ee7c4e2dabe5767154a1cbfc\\arms.csv",
+            "views": 216,
+            "tree_count": 16,
+            "arm_names": [
+              "pick",
+              "plain",
+              "sah",
+              "sah_b"
+            ]
+          },
+          "root/interior_e6113364a9ce4495876a15af3e021606": {
+            "dir": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\182_gpu_tracer_remeasure\\full\\03_recipes\\root\\interior_e6113364a9ce4495876a15af3e021606",
+            "trees": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\182_gpu_tracer_remeasure\\full\\03_recipes\\root\\interior_e6113364a9ce4495876a15af3e021606\\trees.csv",
+            "arms": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\182_gpu_tracer_remeasure\\full\\03_recipes\\root\\interior_e6113364a9ce4495876a15af3e021606\\arms.csv",
+            "views": 216,
+            "tree_count": 5,
+            "arm_names": [
+              "pick",
+              "plain",
+              "sah",
+              "sah_b"
+            ]
+          },
+          "root/clutter_cbc1a5745e7b4c2a959eae202d4e08a3": {
+            "dir": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\182_gpu_tracer_remeasure\\full\\03_recipes\\root\\clutter_cbc1a5745e7b4c2a959eae202d4e08a3",
+            "trees": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\182_gpu_tracer_remeasure\\full\\03_recipes\\root\\clutter_cbc1a5745e7b4c2a959eae202d4e08a3\\trees.csv",
+            "arms": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\182_gpu_tracer_remeasure\\full\\03_recipes\\root\\clutter_cbc1a5745e7b4c2a959eae202d4e08a3\\arms.csv",
+            "views": 216,
+            "tree_count": 9,
+            "arm_names": [
+              "pick",
+              "plain",
+              "sah",
+              "sah_b"
+            ]
+          },
+          "root/clutter_ddc4513b011945ca996952bd1ff3204a": {
+            "dir": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\182_gpu_tracer_remeasure\\full\\03_recipes\\root\\clutter_ddc4513b011945ca996952bd1ff3204a",
+            "trees": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\182_gpu_tracer_remeasure\\full\\03_recipes\\root\\clutter_ddc4513b011945ca996952bd1ff3204a\\trees.csv",
+            "arms": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\182_gpu_tracer_remeasure\\full\\03_recipes\\root\\clutter_ddc4513b011945ca996952bd1ff3204a\\arms.csv",
+            "views": 216,
+            "tree_count": 16,
+            "arm_names": [
+              "pick",
+              "plain",
+              "sah",
+              "sah_b"
+            ]
+          },
+          "root/organic_fa01dd548d3e4164bce483005d5c1f49": {
+            "dir": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\182_gpu_tracer_remeasure\\full\\03_recipes\\root\\organic_fa01dd548d3e4164bce483005d5c1f49",
+            "trees": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\182_gpu_tracer_remeasure\\full\\03_recipes\\root\\organic_fa01dd548d3e4164bce483005d5c1f49\\trees.csv",
+            "arms": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\182_gpu_tracer_remeasure\\full\\03_recipes\\root\\organic_fa01dd548d3e4164bce483005d5c1f49\\arms.csv",
+            "views": 216,
+            "tree_count": 23,
+            "arm_names": [
+              "pick",
+              "plain",
+              "sah",
+              "sah_b"
+            ]
+          },
+          "root/interior_8160094ef724462d80ad46660461f5d1": {
+            "dir": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\182_gpu_tracer_remeasure\\full\\03_recipes\\root\\interior_8160094ef724462d80ad46660461f5d1",
+            "trees": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\182_gpu_tracer_remeasure\\full\\03_recipes\\root\\interior_8160094ef724462d80ad46660461f5d1\\trees.csv",
+            "arms": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\182_gpu_tracer_remeasure\\full\\03_recipes\\root\\interior_8160094ef724462d80ad46660461f5d1\\arms.csv",
+            "views": 216,
+            "tree_count": 11,
+            "arm_names": [
+              "pick",
+              "plain",
+              "sah",
+              "sah_b"
+            ]
+          },
+          "root/architecture_c0fb4f8dfd284602971dce611ebf04ec": {
+            "dir": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\182_gpu_tracer_remeasure\\full\\03_recipes\\root\\architecture_c0fb4f8dfd284602971dce611ebf04ec",
+            "trees": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\182_gpu_tracer_remeasure\\full\\03_recipes\\root\\architecture_c0fb4f8dfd284602971dce611ebf04ec\\trees.csv",
+            "arms": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\182_gpu_tracer_remeasure\\full\\03_recipes\\root\\architecture_c0fb4f8dfd284602971dce611ebf04ec\\arms.csv",
+            "views": 216,
+            "tree_count": 19,
+            "arm_names": [
+              "pick",
+              "plain",
+              "sah",
+              "sah_b"
+            ]
+          },
+          "root/architecture_870f1367c3bd4f5fb2256513cd40402f": {
+            "dir": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\182_gpu_tracer_remeasure\\full\\03_recipes\\root\\architecture_870f1367c3bd4f5fb2256513cd40402f",
+            "trees": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\182_gpu_tracer_remeasure\\full\\03_recipes\\root\\architecture_870f1367c3bd4f5fb2256513cd40402f\\trees.csv",
+            "arms": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\182_gpu_tracer_remeasure\\full\\03_recipes\\root\\architecture_870f1367c3bd4f5fb2256513cd40402f\\arms.csv",
+            "views": 216,
+            "tree_count": 24,
+            "arm_names": [
+              "pick",
+              "plain",
+              "sah",
+              "sah_b"
+            ]
+          },
+          "root/thin_5c833c5c09034a46b928f6fbef3f9999": {
+            "dir": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\182_gpu_tracer_remeasure\\full\\03_recipes\\root\\thin_5c833c5c09034a46b928f6fbef3f9999",
+            "trees": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\182_gpu_tracer_remeasure\\full\\03_recipes\\root\\thin_5c833c5c09034a46b928f6fbef3f9999\\trees.csv",
+            "arms": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\182_gpu_tracer_remeasure\\full\\03_recipes\\root\\thin_5c833c5c09034a46b928f6fbef3f9999\\arms.csv",
+            "views": 216,
+            "tree_count": 32,
+            "arm_names": [
+              "pick",
+              "plain",
+              "sah",
+              "sah_b"
+            ]
+          },
+          "root/interior_3791a3b9092f42de8fd2cd197fa8d34c": {
+            "dir": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\182_gpu_tracer_remeasure\\full\\03_recipes\\root\\interior_3791a3b9092f42de8fd2cd197fa8d34c",
+            "trees": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\182_gpu_tracer_remeasure\\full\\03_recipes\\root\\interior_3791a3b9092f42de8fd2cd197fa8d34c\\trees.csv",
+            "arms": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\182_gpu_tracer_remeasure\\full\\03_recipes\\root\\interior_3791a3b9092f42de8fd2cd197fa8d34c\\arms.csv",
+            "views": 216,
+            "tree_count": 15,
+            "arm_names": [
+              "pick",
+              "plain",
+              "sah",
+              "sah_b"
+            ]
+          },
+          "root/clutter_17364d5099134979b6e54df14195d851": {
+            "dir": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\182_gpu_tracer_remeasure\\full\\03_recipes\\root\\clutter_17364d5099134979b6e54df14195d851",
+            "trees": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\182_gpu_tracer_remeasure\\full\\03_recipes\\root\\clutter_17364d5099134979b6e54df14195d851\\trees.csv",
+            "arms": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\182_gpu_tracer_remeasure\\full\\03_recipes\\root\\clutter_17364d5099134979b6e54df14195d851\\arms.csv",
+            "views": 216,
+            "tree_count": 6,
+            "arm_names": [
+              "pick",
+              "plain",
+              "sah",
+              "sah_b"
+            ]
+          },
+          "root/thin_84d49dc0a9214b17ad48eda985f80dea": {
+            "dir": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\182_gpu_tracer_remeasure\\full\\03_recipes\\root\\thin_84d49dc0a9214b17ad48eda985f80dea",
+            "trees": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\182_gpu_tracer_remeasure\\full\\03_recipes\\root\\thin_84d49dc0a9214b17ad48eda985f80dea\\trees.csv",
+            "arms": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\182_gpu_tracer_remeasure\\full\\03_recipes\\root\\thin_84d49dc0a9214b17ad48eda985f80dea\\arms.csv",
+            "views": 216,
+            "tree_count": 21,
+            "arm_names": [
+              "pick",
+              "plain",
+              "sah",
+              "sah_b"
+            ]
+          },
+          "root/architecture_db92d31d66a24188a6ce2edf806f36a8": {
+            "dir": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\182_gpu_tracer_remeasure\\full\\03_recipes\\root\\architecture_db92d31d66a24188a6ce2edf806f36a8",
+            "trees": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\182_gpu_tracer_remeasure\\full\\03_recipes\\root\\architecture_db92d31d66a24188a6ce2edf806f36a8\\trees.csv",
+            "arms": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\182_gpu_tracer_remeasure\\full\\03_recipes\\root\\architecture_db92d31d66a24188a6ce2edf806f36a8\\arms.csv",
+            "views": 216,
+            "tree_count": 9,
+            "arm_names": [
+              "pick",
+              "plain",
+              "sah",
+              "sah_b"
+            ]
+          },
+          "root/organic_cefd12d475764ecd9b21c6abdb77d7eb": {
+            "dir": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\182_gpu_tracer_remeasure\\full\\03_recipes\\root\\organic_cefd12d475764ecd9b21c6abdb77d7eb",
+            "trees": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\182_gpu_tracer_remeasure\\full\\03_recipes\\root\\organic_cefd12d475764ecd9b21c6abdb77d7eb\\trees.csv",
+            "arms": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\182_gpu_tracer_remeasure\\full\\03_recipes\\root\\organic_cefd12d475764ecd9b21c6abdb77d7eb\\arms.csv",
+            "views": 216,
+            "tree_count": 40,
+            "arm_names": [
+              "pick",
+              "plain",
+              "sah",
+              "sah_b"
+            ]
+          },
+          "classifier/bunny": {
+            "dir": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\182_gpu_tracer_remeasure\\full\\03_recipes\\classifier\\bunny",
+            "trees": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\182_gpu_tracer_remeasure\\full\\03_recipes\\classifier\\bunny\\trees.csv",
+            "arms": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\182_gpu_tracer_remeasure\\full\\03_recipes\\classifier\\bunny\\arms.csv",
+            "views": 216,
+            "tree_count": 19,
+            "arm_names": [
+              "classifier",
+              "constant",
+              "sah",
+              "sah_b"
+            ]
+          },
+          "hybrid61/bunny": {
+            "dir": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\182_gpu_tracer_remeasure\\full\\03_recipes\\hybrid61\\bunny",
+            "trees": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\182_gpu_tracer_remeasure\\full\\03_recipes\\hybrid61\\bunny\\trees.csv",
+            "arms": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\182_gpu_tracer_remeasure\\full\\03_recipes\\hybrid61\\bunny\\arms.csv",
+            "views": 216,
+            "tree_count": 650,
+            "arm_names": [
+              "h0",
+              "h1",
+              "heuristic",
+              "sah",
+              "sah_b"
+            ]
+          },
+          "hybrid47/bunny": {
+            "dir": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\182_gpu_tracer_remeasure\\full\\03_recipes\\hybrid47\\bunny",
+            "trees": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\182_gpu_tracer_remeasure\\full\\03_recipes\\hybrid47\\bunny\\trees.csv",
+            "arms": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\182_gpu_tracer_remeasure\\full\\03_recipes\\hybrid47\\bunny\\arms.csv",
+            "views": 60,
+            "tree_count": 182,
+            "arm_names": [
+              "h0",
+              "h1",
+              "heuristic",
+              "sah",
+              "sah_b"
+            ]
+          },
+          "structure/bunny": {
+            "dir": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\182_gpu_tracer_remeasure\\full\\03_recipes\\structure\\bunny",
+            "trees": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\182_gpu_tracer_remeasure\\full\\03_recipes\\structure\\bunny\\trees.csv",
+            "arms": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\182_gpu_tracer_remeasure\\full\\03_recipes\\structure\\bunny\\arms.csv",
+            "views": 216,
+            "tree_count": 4,
+            "arm_names": [
+              "bvh_index",
+              "sah",
+              "sah_b",
+              "tinybvh"
+            ]
+          }
+        }
+      },
+      "seconds": 0.3,
+      "metrics": {},
+      "code_sha256": "43da3e99144dad4bf2d220e7313327cc557f00fccb00edd0f4a94edc76051b1c",
+      "resume_sha256": "738800bd2b3be7ed8c05812b353f6a3736adfee139dc94815f49b75c926c9325",
+      "finished_utc": "2026-11-25T12:34:17+00:00",
+      "binaries": []
+    },
+    "picture": {
+      "outputs": {
+        "picture": {
+          "cases": {
+            "bunny": {
+              "views": [
+                0,
+                120,
+                240,
+                360,
+                480,
+                600,
+                720,
+                840,
+                960,
+                1080,
+                1200,
+                1320
+              ],
+              "count_rows": 108,
+              "verify_rows": 216,
+              "bad_rows": 0,
+              "count_csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\182_gpu_tracer_remeasure\\full\\04_picture\\bunny\\check_count.csv",
+              "verify_csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\182_gpu_tracer_remeasure\\full\\04_picture\\bunny\\check_verify.csv",
+              "ties_csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\182_gpu_tracer_remeasure\\full\\04_picture\\bunny\\check_verify_ties.csv"
+            },
+            "dragon_res4": {
+              "views": [
+                0,
+                120,
+                240,
+                360,
+                480,
+                600,
+                720,
+                840,
+                960,
+                1080,
+                1200,
+                1320
+              ],
+              "count_rows": 108,
+              "verify_rows": 216,
+              "bad_rows": 0,
+              "count_csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\182_gpu_tracer_remeasure\\full\\04_picture\\dragon_res4\\check_count.csv",
+              "verify_csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\182_gpu_tracer_remeasure\\full\\04_picture\\dragon_res4\\check_verify.csv",
+              "ties_csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\182_gpu_tracer_remeasure\\full\\04_picture\\dragon_res4\\check_verify_ties.csv"
+            }
+          },
+          "bad_rows": 0,
+          "tie_px": 4220
+        }
+      },
+      "seconds": 22.2,
+      "metrics": {},
+      "code_sha256": "43da3e99144dad4bf2d220e7313327cc557f00fccb00edd0f4a94edc76051b1c",
+      "resume_sha256": "738800bd2b3be7ed8c05812b353f6a3736adfee139dc94815f49b75c926c9325",
+      "finished_utc": "2026-11-25T12:34:39+00:00",
+      "binaries": [
+        {
+          "path": "build-variants/x182/bin/nosp_x182_gpu_trace.exe",
+          "sha256": "8de12c9c2e8dd322b3f95e99f59e546f83314e6649c097ee58cdb203131875e7",
+          "stage": "picture"
+        }
+      ]
+    },
+    "parity": {
+      "outputs": {
+        "parity": {
+          "root/high_depth_complexity": {
+            "dir": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\182_gpu_tracer_remeasure\\full\\05_parity\\root\\high_depth_complexity",
+            "count_csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\182_gpu_tracer_remeasure\\full\\05_parity\\root\\high_depth_complexity\\parity_count.csv",
+            "trees_csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\182_gpu_tracer_remeasure\\full\\05_parity\\root\\high_depth_complexity\\parity_trees.csv",
+            "saved_trees": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\182_gpu_tracer_remeasure\\full\\05_parity\\root\\high_depth_complexity\\trees",
+            "recipe_trees": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\182_gpu_tracer_remeasure\\full\\03_recipes\\root\\high_depth_complexity\\trees.csv",
+            "arms_timed": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\182_gpu_tracer_remeasure\\full\\05_parity\\root\\high_depth_complexity\\arms_timed.csv",
+            "trees_timed": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\182_gpu_tracer_remeasure\\full\\05_parity\\root\\high_depth_complexity\\trees_timed.csv",
+            "parity": {
+              "pick": {
+                "rows": 216,
+                "missing": 0,
+                "bad": 0,
+                "worst_rel": 0.0,
+                "ok": true,
+                "example": ""
+              },
+              "plain": {
+                "rows": 216,
+                "missing": 0,
+                "bad": 0,
+                "worst_rel": 0.0,
+                "ok": true,
+                "example": ""
+              },
+              "sah": {
+                "rows": 216,
+                "missing": 0,
+                "bad": 0,
+                "worst_rel": 0.0,
+                "ok": true,
+                "example": ""
+              },
+              "sah_b": {
+                "rows": 216,
+                "missing": 0,
+                "bad": 0,
+                "worst_rel": 0.0,
+                "ok": true,
+                "example": ""
+              }
+            },
+            "failed_arms": [],
+            "unjudged_arms": [],
+            "baseline_ok": true,
+            "gpu_bad_rows": 0,
+            "seconds": 3.026517600000002,
+            "timed_arm_names": [
+              "pick",
+              "plain",
+              "sah",
+              "sah_b"
+            ]
+          },
+          "root/curved_torus": {
+            "dir": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\182_gpu_tracer_remeasure\\full\\05_parity\\root\\curved_torus",
+            "count_csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\182_gpu_tracer_remeasure\\full\\05_parity\\root\\curved_torus\\parity_count.csv",
+            "trees_csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\182_gpu_tracer_remeasure\\full\\05_parity\\root\\curved_torus\\parity_trees.csv",
+            "saved_trees": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\182_gpu_tracer_remeasure\\full\\05_parity\\root\\curved_torus\\trees",
+            "recipe_trees": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\182_gpu_tracer_remeasure\\full\\03_recipes\\root\\curved_torus\\trees.csv",
+            "arms_timed": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\182_gpu_tracer_remeasure\\full\\05_parity\\root\\curved_torus\\arms_timed.csv",
+            "trees_timed": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\182_gpu_tracer_remeasure\\full\\05_parity\\root\\curved_torus\\trees_timed.csv",
+            "parity": {
+              "pick": {
+                "rows": 216,
+                "missing": 0,
+                "bad": 0,
+                "worst_rel": 0.0,
+                "ok": true,
+                "example": ""
+              },
+              "plain": {
+                "rows": 216,
+                "missing": 0,
+                "bad": 0,
+                "worst_rel": 0.0,
+                "ok": true,
+                "example": ""
+              },
+              "sah": {
+                "rows": 216,
+                "missing": 0,
+                "bad": 0,
+                "worst_rel": 0.0,
+                "ok": true,
+                "example": ""
+              },
+              "sah_b": {
+                "rows": 216,
+                "missing": 0,
+                "bad": 0,
+                "worst_rel": 0.0,
+                "ok": true,
+                "example": ""
+              }
+            },
+            "failed_arms": [],
+            "unjudged_arms": [],
+            "baseline_ok": true,
+            "gpu_bad_rows": 0,
+            "seconds": 3.0197703999999987,
+            "timed_arm_names": [
+              "pick",
+              "plain",
+              "sah",
+              "sah_b"
+            ]
+          },
+          "root/suzane_lvl_1": {
+            "dir": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\182_gpu_tracer_remeasure\\full\\05_parity\\root\\suzane_lvl_1",
+            "count_csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\182_gpu_tracer_remeasure\\full\\05_parity\\root\\suzane_lvl_1\\parity_count.csv",
+            "trees_csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\182_gpu_tracer_remeasure\\full\\05_parity\\root\\suzane_lvl_1\\parity_trees.csv",
+            "saved_trees": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\182_gpu_tracer_remeasure\\full\\05_parity\\root\\suzane_lvl_1\\trees",
+            "recipe_trees": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\182_gpu_tracer_remeasure\\full\\03_recipes\\root\\suzane_lvl_1\\trees.csv",
+            "arms_timed": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\182_gpu_tracer_remeasure\\full\\05_parity\\root\\suzane_lvl_1\\arms_timed.csv",
+            "trees_timed": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\182_gpu_tracer_remeasure\\full\\05_parity\\root\\suzane_lvl_1\\trees_timed.csv",
+            "parity": {
+              "pick": {
+                "rows": 216,
+                "missing": 0,
+                "bad": 0,
+                "worst_rel": 0.0,
+                "ok": true,
+                "example": ""
+              },
+              "plain": {
+                "rows": 216,
+                "missing": 0,
+                "bad": 0,
+                "worst_rel": 0.0,
+                "ok": true,
+                "example": ""
+              },
+              "sah": {
+                "rows": 216,
+                "missing": 0,
+                "bad": 0,
+                "worst_rel": 0.0,
+                "ok": true,
+                "example": ""
+              },
+              "sah_b": {
+                "rows": 216,
+                "missing": 0,
+                "bad": 0,
+                "worst_rel": 0.0,
+                "ok": true,
+                "example": ""
+              }
+            },
+            "failed_arms": [],
+            "unjudged_arms": [],
+            "baseline_ok": true,
+            "gpu_bad_rows": 0,
+            "seconds": 3.0306112000000027,
+            "timed_arm_names": [
+              "pick",
+              "plain",
+              "sah",
+              "sah_b"
+            ]
+          },
+          "root/lowpoly_9750bf6006a340988972e718f2c262f7": {
+            "dir": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\182_gpu_tracer_remeasure\\full\\05_parity\\root\\lowpoly_9750bf6006a340988972e718f2c262f7",
+            "count_csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\182_gpu_tracer_remeasure\\full\\05_parity\\root\\lowpoly_9750bf6006a340988972e718f2c262f7\\parity_count.csv",
+            "trees_csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\182_gpu_tracer_remeasure\\full\\05_parity\\root\\lowpoly_9750bf6006a340988972e718f2c262f7\\parity_trees.csv",
+            "saved_trees": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\182_gpu_tracer_remeasure\\full\\05_parity\\root\\lowpoly_9750bf6006a340988972e718f2c262f7\\trees",
+            "recipe_trees": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\182_gpu_tracer_remeasure\\full\\03_recipes\\root\\lowpoly_9750bf6006a340988972e718f2c262f7\\trees.csv",
+            "arms_timed": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\182_gpu_tracer_remeasure\\full\\05_parity\\root\\lowpoly_9750bf6006a340988972e718f2c262f7\\arms_timed.csv",
+            "trees_timed": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\182_gpu_tracer_remeasure\\full\\05_parity\\root\\lowpoly_9750bf6006a340988972e718f2c262f7\\trees_timed.csv",
+            "parity": {
+              "pick": {
+                "rows": 216,
+                "missing": 0,
+                "bad": 0,
+                "worst_rel": 0.0,
+                "ok": true,
+                "example": ""
+              },
+              "plain": {
+                "rows": 216,
+                "missing": 0,
+                "bad": 0,
+                "worst_rel": 0.0,
+                "ok": true,
+                "example": ""
+              },
+              "sah": {
+                "rows": 216,
+                "missing": 0,
+                "bad": 0,
+                "worst_rel": 0.0,
+                "ok": true,
+                "example": ""
+              },
+              "sah_b": {
+                "rows": 216,
+                "missing": 0,
+                "bad": 0,
+                "worst_rel": 0.0,
+                "ok": true,
+                "example": ""
+              }
+            },
+            "failed_arms": [],
+            "unjudged_arms": [],
+            "baseline_ok": true,
+            "gpu_bad_rows": 0,
+            "seconds": 2.0137294000000026,
+            "timed_arm_names": [
+              "pick",
+              "plain",
+              "sah",
+              "sah_b"
+            ]
+          },
+          "root/lowpoly_08f98aacb6dd4fe2944db7d93624d12b": {
+            "dir": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\182_gpu_tracer_remeasure\\full\\05_parity\\root\\lowpoly_08f98aacb6dd4fe2944db7d93624d12b",
+            "count_csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\182_gpu_tracer_remeasure\\full\\05_parity\\root\\lowpoly_08f98aacb6dd4fe2944db7d93624d12b\\parity_count.csv",
+            "trees_csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\182_gpu_tracer_remeasure\\full\\05_parity\\root\\lowpoly_08f98aacb6dd4fe2944db7d93624d12b\\parity_trees.csv",
+            "saved_trees": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\182_gpu_tracer_remeasure\\full\\05_parity\\root\\lowpoly_08f98aacb6dd4fe2944db7d93624d12b\\trees",
+            "recipe_trees": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\182_gpu_tracer_remeasure\\full\\03_recipes\\root\\lowpoly_08f98aacb6dd4fe2944db7d93624d12b\\trees.csv",
+            "arms_timed": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\182_gpu_tracer_remeasure\\full\\05_parity\\root\\lowpoly_08f98aacb6dd4fe2944db7d93624d12b\\arms_timed.csv",
+            "trees_timed": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\182_gpu_tracer_remeasure\\full\\05_parity\\root\\lowpoly_08f98aacb6dd4fe2944db7d93624d12b\\trees_timed.csv",
+            "parity": {
+              "pick": {
+                "rows": 216,
+                "missing": 0,
+                "bad": 0,
+                "worst_rel": 0.0,
+                "ok": true,
+                "example": ""
+              },
+              "plain": {
+                "rows": 216,
+                "missing": 0,
+                "bad": 0,
+                "worst_rel": 0.0,
+                "ok": true,
+                "example": ""
+              },
+              "sah": {
+                "rows": 216,
+                "missing": 0,
+                "bad": 0,
+                "worst_rel": 0.0,
+                "ok": true,
+                "example": ""
+              },
+              "sah_b": {
+                "rows": 216,
+                "missing": 0,
+                "bad": 0,
+                "worst_rel": 0.0,
+                "ok": true,
+                "example": ""
+              }
+            },
+            "failed_arms": [],
+            "unjudged_arms": [],
+            "baseline_ok": true,
+            "gpu_bad_rows": 0,
+            "seconds": 2.0110864000000035,
+            "timed_arm_names": [
+              "pick",
+              "plain",
+              "sah",
+              "sah_b"
+            ]
+          },
+          "root/thin_de99909c8ede482dbd0e081936c97247": {
+            "dir": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\182_gpu_tracer_remeasure\\full\\05_parity\\root\\thin_de99909c8ede482dbd0e081936c97247",
+            "count_csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\182_gpu_tracer_remeasure\\full\\05_parity\\root\\thin_de99909c8ede482dbd0e081936c97247\\parity_count.csv",
+            "trees_csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\182_gpu_tracer_remeasure\\full\\05_parity\\root\\thin_de99909c8ede482dbd0e081936c97247\\parity_trees.csv",
+            "saved_trees": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\182_gpu_tracer_remeasure\\full\\05_parity\\root\\thin_de99909c8ede482dbd0e081936c97247\\trees",
+            "recipe_trees": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\182_gpu_tracer_remeasure\\full\\03_recipes\\root\\thin_de99909c8ede482dbd0e081936c97247\\trees.csv",
+            "arms_timed": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\182_gpu_tracer_remeasure\\full\\05_parity\\root\\thin_de99909c8ede482dbd0e081936c97247\\arms_timed.csv",
+            "trees_timed": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\182_gpu_tracer_remeasure\\full\\05_parity\\root\\thin_de99909c8ede482dbd0e081936c97247\\trees_timed.csv",
+            "parity": {
+              "pick": {
+                "rows": 216,
+                "missing": 0,
+                "bad": 0,
+                "worst_rel": 0.0,
+                "ok": true,
+                "example": ""
+              },
+              "plain": {
+                "rows": 216,
+                "missing": 0,
+                "bad": 0,
+                "worst_rel": 0.0,
+                "ok": true,
+                "example": ""
+              },
+              "sah": {
+                "rows": 216,
+                "missing": 0,
+                "bad": 0,
+                "worst_rel": 0.0,
+                "ok": true,
+                "example": ""
+              },
+              "sah_b": {
+                "rows": 216,
+                "missing": 0,
+                "bad": 0,
+                "worst_rel": 0.0,
+                "ok": true,
+                "example": ""
+              }
+            },
+            "failed_arms": [],
+            "unjudged_arms": [],
+            "baseline_ok": true,
+            "gpu_bad_rows": 0,
+            "seconds": 3.0197225999999944,
+            "timed_arm_names": [
+              "pick",
+              "plain",
+              "sah",
+              "sah_b"
+            ]
+          },
+          "root/lowpoly_c789ae2785584256873929f3fd2621a2": {
+            "dir": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\182_gpu_tracer_remeasure\\full\\05_parity\\root\\lowpoly_c789ae2785584256873929f3fd2621a2",
+            "count_csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\182_gpu_tracer_remeasure\\full\\05_parity\\root\\lowpoly_c789ae2785584256873929f3fd2621a2\\parity_count.csv",
+            "trees_csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\182_gpu_tracer_remeasure\\full\\05_parity\\root\\lowpoly_c789ae2785584256873929f3fd2621a2\\parity_trees.csv",
+            "saved_trees": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\182_gpu_tracer_remeasure\\full\\05_parity\\root\\lowpoly_c789ae2785584256873929f3fd2621a2\\trees",
+            "recipe_trees": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\182_gpu_tracer_remeasure\\full\\03_recipes\\root\\lowpoly_c789ae2785584256873929f3fd2621a2\\trees.csv",
+            "arms_timed": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\182_gpu_tracer_remeasure\\full\\05_parity\\root\\lowpoly_c789ae2785584256873929f3fd2621a2\\arms_timed.csv",
+            "trees_timed": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\182_gpu_tracer_remeasure\\full\\05_parity\\root\\lowpoly_c789ae2785584256873929f3fd2621a2\\trees_timed.csv",
+            "parity": {
+              "pick": {
+                "rows": 216,
+                "missing": 0,
+                "bad": 0,
+                "worst_rel": 0.0,
+                "ok": true,
+                "example": ""
+              },
+              "plain": {
+                "rows": 216,
+                "missing": 0,
+                "bad": 0,
+                "worst_rel": 0.0,
+                "ok": true,
+                "example": ""
+              },
+              "sah": {
+                "rows": 216,
+                "missing": 0,
+                "bad": 0,
+                "worst_rel": 0.0,
+                "ok": true,
+                "example": ""
+              },
+              "sah_b": {
+                "rows": 216,
+                "missing": 0,
+                "bad": 0,
+                "worst_rel": 0.0,
+                "ok": true,
+                "example": ""
+              }
+            },
+            "failed_arms": [],
+            "unjudged_arms": [],
+            "baseline_ok": true,
+            "gpu_bad_rows": 0,
+            "seconds": 3.026209399999999,
+            "timed_arm_names": [
+              "pick",
+              "plain",
+              "sah",
+              "sah_b"
+            ]
+          },
+          "root/clutter_1060361948a049489e30ecfd98d0fcb0": {
+            "dir": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\182_gpu_tracer_remeasure\\full\\05_parity\\root\\clutter_1060361948a049489e30ecfd98d0fcb0",
+            "count_csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\182_gpu_tracer_remeasure\\full\\05_parity\\root\\clutter_1060361948a049489e30ecfd98d0fcb0\\parity_count.csv",
+            "trees_csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\182_gpu_tracer_remeasure\\full\\05_parity\\root\\clutter_1060361948a049489e30ecfd98d0fcb0\\parity_trees.csv",
+            "saved_trees": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\182_gpu_tracer_remeasure\\full\\05_parity\\root\\clutter_1060361948a049489e30ecfd98d0fcb0\\trees",
+            "recipe_trees": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\182_gpu_tracer_remeasure\\full\\03_recipes\\root\\clutter_1060361948a049489e30ecfd98d0fcb0\\trees.csv",
+            "arms_timed": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\182_gpu_tracer_remeasure\\full\\05_parity\\root\\clutter_1060361948a049489e30ecfd98d0fcb0\\arms_timed.csv",
+            "trees_timed": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\182_gpu_tracer_remeasure\\full\\05_parity\\root\\clutter_1060361948a049489e30ecfd98d0fcb0\\trees_timed.csv",
+            "parity": {
+              "pick": {
+                "rows": 216,
+                "missing": 0,
+                "bad": 0,
+                "worst_rel": 0.0,
+                "ok": true,
+                "example": ""
+              },
+              "plain": {
+                "rows": 216,
+                "missing": 0,
+                "bad": 0,
+                "worst_rel": 0.0,
+                "ok": true,
+                "example": ""
+              },
+              "sah": {
+                "rows": 216,
+                "missing": 0,
+                "bad": 0,
+                "worst_rel": 0.0,
+                "ok": true,
+                "example": ""
+              },
+              "sah_b": {
+                "rows": 216,
+                "missing": 0,
+                "bad": 0,
+                "worst_rel": 0.0,
+                "ok": true,
+                "example": ""
+              }
+            },
+            "failed_arms": [],
+            "unjudged_arms": [],
+            "baseline_ok": true,
+            "gpu_bad_rows": 0,
+            "seconds": 2.0193388,
+            "timed_arm_names": [
+              "pick",
+              "plain",
+              "sah",
+              "sah_b"
+            ]
+          },
+          "root/uneven_detail_scene": {
+            "dir": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\182_gpu_tracer_remeasure\\full\\05_parity\\root\\uneven_detail_scene",
+            "count_csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\182_gpu_tracer_remeasure\\full\\05_parity\\root\\uneven_detail_scene\\parity_count.csv",
+            "trees_csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\182_gpu_tracer_remeasure\\full\\05_parity\\root\\uneven_detail_scene\\parity_trees.csv",
+            "saved_trees": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\182_gpu_tracer_remeasure\\full\\05_parity\\root\\uneven_detail_scene\\trees",
+            "recipe_trees": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\182_gpu_tracer_remeasure\\full\\03_recipes\\root\\uneven_detail_scene\\trees.csv",
+            "arms_timed": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\182_gpu_tracer_remeasure\\full\\05_parity\\root\\uneven_detail_scene\\arms_timed.csv",
+            "trees_timed": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\182_gpu_tracer_remeasure\\full\\05_parity\\root\\uneven_detail_scene\\trees_timed.csv",
+            "parity": {
+              "pick": {
+                "rows": 216,
+                "missing": 0,
+                "bad": 0,
+                "worst_rel": 0.0,
+                "ok": true,
+                "example": ""
+              },
+              "plain": {
+                "rows": 216,
+                "missing": 0,
+                "bad": 0,
+                "worst_rel": 0.0,
+                "ok": true,
+                "example": ""
+              },
+              "sah": {
+                "rows": 216,
+                "missing": 0,
+                "bad": 0,
+                "worst_rel": 0.0,
+                "ok": true,
+                "example": ""
+              },
+              "sah_b": {
+                "rows": 216,
+                "missing": 0,
+                "bad": 0,
+                "worst_rel": 0.0,
+                "ok": true,
+                "example": ""
+              }
+            },
+            "failed_arms": [],
+            "unjudged_arms": [],
+            "baseline_ok": true,
+            "gpu_bad_rows": 0,
+            "seconds": 2.013793800000002,
+            "timed_arm_names": [
+              "pick",
+              "plain",
+              "sah",
+              "sah_b"
+            ]
+          },
+          "root/thin_718f759b61924936997ef0dc0ba0d7a2": {
+            "dir": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\182_gpu_tracer_remeasure\\full\\05_parity\\root\\thin_718f759b61924936997ef0dc0ba0d7a2",
+            "count_csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\182_gpu_tracer_remeasure\\full\\05_parity\\root\\thin_718f759b61924936997ef0dc0ba0d7a2\\parity_count.csv",
+            "trees_csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\182_gpu_tracer_remeasure\\full\\05_parity\\root\\thin_718f759b61924936997ef0dc0ba0d7a2\\parity_trees.csv",
+            "saved_trees": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\182_gpu_tracer_remeasure\\full\\05_parity\\root\\thin_718f759b61924936997ef0dc0ba0d7a2\\trees",
+            "recipe_trees": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\182_gpu_tracer_remeasure\\full\\03_recipes\\root\\thin_718f759b61924936997ef0dc0ba0d7a2\\trees.csv",
+            "arms_timed": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\182_gpu_tracer_remeasure\\full\\05_parity\\root\\thin_718f759b61924936997ef0dc0ba0d7a2\\arms_timed.csv",
+            "trees_timed": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\182_gpu_tracer_remeasure\\full\\05_parity\\root\\thin_718f759b61924936997ef0dc0ba0d7a2\\trees_timed.csv",
+            "parity": {
+              "pick": {
+                "rows": 216,
+                "missing": 0,
+                "bad": 0,
+                "worst_rel": 0.0,
+                "ok": true,
+                "example": ""
+              },
+              "plain": {
+                "rows": 216,
+                "missing": 0,
+                "bad": 0,
+                "worst_rel": 0.0,
+                "ok": true,
+                "example": ""
+              },
+              "sah": {
+                "rows": 216,
+                "missing": 0,
+                "bad": 0,
+                "worst_rel": 0.0,
+                "ok": true,
+                "example": ""
+              },
+              "sah_b": {
+                "rows": 216,
+                "missing": 0,
+                "bad": 0,
+                "worst_rel": 0.0,
+                "ok": true,
+                "example": ""
+              }
+            },
+            "failed_arms": [],
+            "unjudged_arms": [],
+            "baseline_ok": true,
+            "gpu_bad_rows": 0,
+            "seconds": 3.0235258999999957,
+            "timed_arm_names": [
+              "pick",
+              "plain",
+              "sah",
+              "sah_b"
+            ]
+          },
+          "root/architecture_d541383370f147bfbbd4930152b15c14": {
+            "dir": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\182_gpu_tracer_remeasure\\full\\05_parity\\root\\architecture_d541383370f147bfbbd4930152b15c14",
+            "count_csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\182_gpu_tracer_remeasure\\full\\05_parity\\root\\architecture_d541383370f147bfbbd4930152b15c14\\parity_count.csv",
+            "trees_csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\182_gpu_tracer_remeasure\\full\\05_parity\\root\\architecture_d541383370f147bfbbd4930152b15c14\\parity_trees.csv",
+            "saved_trees": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\182_gpu_tracer_remeasure\\full\\05_parity\\root\\architecture_d541383370f147bfbbd4930152b15c14\\trees",
+            "recipe_trees": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\182_gpu_tracer_remeasure\\full\\03_recipes\\root\\architecture_d541383370f147bfbbd4930152b15c14\\trees.csv",
+            "arms_timed": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\182_gpu_tracer_remeasure\\full\\05_parity\\root\\architecture_d541383370f147bfbbd4930152b15c14\\arms_timed.csv",
+            "trees_timed": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\182_gpu_tracer_remeasure\\full\\05_parity\\root\\architecture_d541383370f147bfbbd4930152b15c14\\trees_timed.csv",
+            "parity": {
+              "pick": {
+                "rows": 216,
+                "missing": 0,
+                "bad": 0,
+                "worst_rel": 0.0,
+                "ok": true,
+                "example": ""
+              },
+              "plain": {
+                "rows": 216,
+                "missing": 0,
+                "bad": 0,
+                "worst_rel": 0.0,
+                "ok": true,
+                "example": ""
+              },
+              "sah": {
+                "rows": 216,
+                "missing": 0,
+                "bad": 0,
+                "worst_rel": 0.0,
+                "ok": true,
+                "example": ""
+              },
+              "sah_b": {
+                "rows": 216,
+                "missing": 0,
+                "bad": 0,
+                "worst_rel": 0.0,
+                "ok": true,
+                "example": ""
+              }
+            },
+            "failed_arms": [],
+            "unjudged_arms": [],
+            "baseline_ok": true,
+            "gpu_bad_rows": 0,
+            "seconds": 4.036970799999999,
+            "timed_arm_names": [
+              "pick",
+              "plain",
+              "sah",
+              "sah_b"
+            ]
+          },
+          "root/interior_64566aa3646e4b5e87ec45e7e2775def": {
+            "dir": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\182_gpu_tracer_remeasure\\full\\05_parity\\root\\interior_64566aa3646e4b5e87ec45e7e2775def",
+            "count_csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\182_gpu_tracer_remeasure\\full\\05_parity\\root\\interior_64566aa3646e4b5e87ec45e7e2775def\\parity_count.csv",
+            "trees_csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\182_gpu_tracer_remeasure\\full\\05_parity\\root\\interior_64566aa3646e4b5e87ec45e7e2775def\\parity_trees.csv",
+            "saved_trees": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\182_gpu_tracer_remeasure\\full\\05_parity\\root\\interior_64566aa3646e4b5e87ec45e7e2775def\\trees",
+            "recipe_trees": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\182_gpu_tracer_remeasure\\full\\03_recipes\\root\\interior_64566aa3646e4b5e87ec45e7e2775def\\trees.csv",
+            "arms_timed": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\182_gpu_tracer_remeasure\\full\\05_parity\\root\\interior_64566aa3646e4b5e87ec45e7e2775def\\arms_timed.csv",
+            "trees_timed": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\182_gpu_tracer_remeasure\\full\\05_parity\\root\\interior_64566aa3646e4b5e87ec45e7e2775def\\trees_timed.csv",
+            "parity": {
+              "pick": {
+                "rows": 216,
+                "missing": 0,
+                "bad": 0,
+                "worst_rel": 0.0,
+                "ok": true,
+                "example": ""
+              },
+              "plain": {
+                "rows": 216,
+                "missing": 0,
+                "bad": 0,
+                "worst_rel": 0.0,
+                "ok": true,
+                "example": ""
+              },
+              "sah": {
+                "rows": 216,
+                "missing": 0,
+                "bad": 0,
+                "worst_rel": 0.0,
+                "ok": true,
+                "example": ""
+              },
+              "sah_b": {
+                "rows": 216,
+                "missing": 0,
+                "bad": 0,
+                "worst_rel": 0.0,
+                "ok": true,
+                "example": ""
+              }
+            },
+            "failed_arms": [],
+            "unjudged_arms": [],
+            "baseline_ok": true,
+            "gpu_bad_rows": 0,
+            "seconds": 3.025677800000004,
+            "timed_arm_names": [
+              "pick",
+              "plain",
+              "sah",
+              "sah_b"
+            ]
+          },
+          "root/organic_ce566539ee7c4e2dabe5767154a1cbfc": {
+            "dir": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\182_gpu_tracer_remeasure\\full\\05_parity\\root\\organic_ce566539ee7c4e2dabe5767154a1cbfc",
+            "count_csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\182_gpu_tracer_remeasure\\full\\05_parity\\root\\organic_ce566539ee7c4e2dabe5767154a1cbfc\\parity_count.csv",
+            "trees_csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\182_gpu_tracer_remeasure\\full\\05_parity\\root\\organic_ce566539ee7c4e2dabe5767154a1cbfc\\parity_trees.csv",
+            "saved_trees": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\182_gpu_tracer_remeasure\\full\\05_parity\\root\\organic_ce566539ee7c4e2dabe5767154a1cbfc\\trees",
+            "recipe_trees": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\182_gpu_tracer_remeasure\\full\\03_recipes\\root\\organic_ce566539ee7c4e2dabe5767154a1cbfc\\trees.csv",
+            "arms_timed": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\182_gpu_tracer_remeasure\\full\\05_parity\\root\\organic_ce566539ee7c4e2dabe5767154a1cbfc\\arms_timed.csv",
+            "trees_timed": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\182_gpu_tracer_remeasure\\full\\05_parity\\root\\organic_ce566539ee7c4e2dabe5767154a1cbfc\\trees_timed.csv",
+            "parity": {
+              "pick": {
+                "rows": 216,
+                "missing": 0,
+                "bad": 0,
+                "worst_rel": 0.0,
+                "ok": true,
+                "example": ""
+              },
+              "plain": {
+                "rows": 216,
+                "missing": 0,
+                "bad": 0,
+                "worst_rel": 0.0,
+                "ok": true,
+                "example": ""
+              },
+              "sah": {
+                "rows": 216,
+                "missing": 0,
+                "bad": 0,
+                "worst_rel": 0.0,
+                "ok": true,
+                "example": ""
+              },
+              "sah_b": {
+                "rows": 216,
+                "missing": 0,
+                "bad": 0,
+                "worst_rel": 0.0,
+                "ok": true,
+                "example": ""
+              }
+            },
+            "failed_arms": [],
+            "unjudged_arms": [],
+            "baseline_ok": true,
+            "gpu_bad_rows": 0,
+            "seconds": 3.029001700000002,
+            "timed_arm_names": [
+              "pick",
+              "plain",
+              "sah",
+              "sah_b"
+            ]
+          },
+          "root/interior_e6113364a9ce4495876a15af3e021606": {
+            "dir": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\182_gpu_tracer_remeasure\\full\\05_parity\\root\\interior_e6113364a9ce4495876a15af3e021606",
+            "count_csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\182_gpu_tracer_remeasure\\full\\05_parity\\root\\interior_e6113364a9ce4495876a15af3e021606\\parity_count.csv",
+            "trees_csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\182_gpu_tracer_remeasure\\full\\05_parity\\root\\interior_e6113364a9ce4495876a15af3e021606\\parity_trees.csv",
+            "saved_trees": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\182_gpu_tracer_remeasure\\full\\05_parity\\root\\interior_e6113364a9ce4495876a15af3e021606\\trees",
+            "recipe_trees": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\182_gpu_tracer_remeasure\\full\\03_recipes\\root\\interior_e6113364a9ce4495876a15af3e021606\\trees.csv",
+            "arms_timed": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\182_gpu_tracer_remeasure\\full\\05_parity\\root\\interior_e6113364a9ce4495876a15af3e021606\\arms_timed.csv",
+            "trees_timed": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\182_gpu_tracer_remeasure\\full\\05_parity\\root\\interior_e6113364a9ce4495876a15af3e021606\\trees_timed.csv",
+            "parity": {
+              "pick": {
+                "rows": 216,
+                "missing": 0,
+                "bad": 0,
+                "worst_rel": 0.0,
+                "ok": true,
+                "example": ""
+              },
+              "plain": {
+                "rows": 216,
+                "missing": 0,
+                "bad": 0,
+                "worst_rel": 0.0,
+                "ok": true,
+                "example": ""
+              },
+              "sah": {
+                "rows": 216,
+                "missing": 0,
+                "bad": 0,
+                "worst_rel": 0.0,
+                "ok": true,
+                "example": ""
+              },
+              "sah_b": {
+                "rows": 216,
+                "missing": 0,
+                "bad": 0,
+                "worst_rel": 0.0,
+                "ok": true,
+                "example": ""
+              }
+            },
+            "failed_arms": [],
+            "unjudged_arms": [],
+            "baseline_ok": true,
+            "gpu_bad_rows": 0,
+            "seconds": 4.047850499999996,
+            "timed_arm_names": [
+              "pick",
+              "plain",
+              "sah",
+              "sah_b"
+            ]
+          },
+          "root/clutter_cbc1a5745e7b4c2a959eae202d4e08a3": {
+            "dir": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\182_gpu_tracer_remeasure\\full\\05_parity\\root\\clutter_cbc1a5745e7b4c2a959eae202d4e08a3",
+            "count_csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\182_gpu_tracer_remeasure\\full\\05_parity\\root\\clutter_cbc1a5745e7b4c2a959eae202d4e08a3\\parity_count.csv",
+            "trees_csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\182_gpu_tracer_remeasure\\full\\05_parity\\root\\clutter_cbc1a5745e7b4c2a959eae202d4e08a3\\parity_trees.csv",
+            "saved_trees": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\182_gpu_tracer_remeasure\\full\\05_parity\\root\\clutter_cbc1a5745e7b4c2a959eae202d4e08a3\\trees",
+            "recipe_trees": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\182_gpu_tracer_remeasure\\full\\03_recipes\\root\\clutter_cbc1a5745e7b4c2a959eae202d4e08a3\\trees.csv",
+            "arms_timed": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\182_gpu_tracer_remeasure\\full\\05_parity\\root\\clutter_cbc1a5745e7b4c2a959eae202d4e08a3\\arms_timed.csv",
+            "trees_timed": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\182_gpu_tracer_remeasure\\full\\05_parity\\root\\clutter_cbc1a5745e7b4c2a959eae202d4e08a3\\trees_timed.csv",
+            "parity": {
+              "pick": {
+                "rows": 216,
+                "missing": 0,
+                "bad": 0,
+                "worst_rel": 0.0,
+                "ok": true,
+                "example": ""
+              },
+              "plain": {
+                "rows": 216,
+                "missing": 0,
+                "bad": 0,
+                "worst_rel": 0.0,
+                "ok": true,
+                "example": ""
+              },
+              "sah": {
+                "rows": 216,
+                "missing": 0,
+                "bad": 0,
+                "worst_rel": 0.0,
+                "ok": true,
+                "example": ""
+              },
+              "sah_b": {
+                "rows": 216,
+                "missing": 0,
+                "bad": 0,
+                "worst_rel": 0.0,
+                "ok": true,
+                "example": ""
+              }
+            },
+            "failed_arms": [],
+            "unjudged_arms": [],
+            "baseline_ok": true,
+            "gpu_bad_rows": 0,
+            "seconds": 4.035175900000013,
+            "timed_arm_names": [
+              "pick",
+              "plain",
+              "sah",
+              "sah_b"
+            ]
+          },
+          "root/clutter_ddc4513b011945ca996952bd1ff3204a": {
+            "dir": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\182_gpu_tracer_remeasure\\full\\05_parity\\root\\clutter_ddc4513b011945ca996952bd1ff3204a",
+            "count_csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\182_gpu_tracer_remeasure\\full\\05_parity\\root\\clutter_ddc4513b011945ca996952bd1ff3204a\\parity_count.csv",
+            "trees_csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\182_gpu_tracer_remeasure\\full\\05_parity\\root\\clutter_ddc4513b011945ca996952bd1ff3204a\\parity_trees.csv",
+            "saved_trees": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\182_gpu_tracer_remeasure\\full\\05_parity\\root\\clutter_ddc4513b011945ca996952bd1ff3204a\\trees",
+            "recipe_trees": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\182_gpu_tracer_remeasure\\full\\03_recipes\\root\\clutter_ddc4513b011945ca996952bd1ff3204a\\trees.csv",
+            "arms_timed": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\182_gpu_tracer_remeasure\\full\\05_parity\\root\\clutter_ddc4513b011945ca996952bd1ff3204a\\arms_timed.csv",
+            "trees_timed": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\182_gpu_tracer_remeasure\\full\\05_parity\\root\\clutter_ddc4513b011945ca996952bd1ff3204a\\trees_timed.csv",
+            "parity": {
+              "pick": {
+                "rows": 216,
+                "missing": 0,
+                "bad": 0,
+                "worst_rel": 0.0,
+                "ok": true,
+                "example": ""
+              },
+              "plain": {
+                "rows": 216,
+                "missing": 0,
+                "bad": 0,
+                "worst_rel": 0.0,
+                "ok": true,
+                "example": ""
+              },
+              "sah": {
+                "rows": 216,
+                "missing": 0,
+                "bad": 0,
+                "worst_rel": 0.0,
+                "ok": true,
+                "example": ""
+              },
+              "sah_b": {
+                "rows": 216,
+                "missing": 0,
+                "bad": 0,
+                "worst_rel": 0.0,
+                "ok": true,
+                "example": ""
+              }
+            },
+            "failed_arms": [],
+            "unjudged_arms": [],
+            "baseline_ok": true,
+            "gpu_bad_rows": 0,
+            "seconds": 5.0518517,
+            "timed_arm_names": [
+              "pick",
+              "plain",
+              "sah",
+              "sah_b"
+            ]
+          },
+          "root/organic_fa01dd548d3e4164bce483005d5c1f49": {
+            "dir": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\182_gpu_tracer_remeasure\\full\\05_parity\\root\\organic_fa01dd548d3e4164bce483005d5c1f49",
+            "count_csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\182_gpu_tracer_remeasure\\full\\05_parity\\root\\organic_fa01dd548d3e4164bce483005d5c1f49\\parity_count.csv",
+            "trees_csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\182_gpu_tracer_remeasure\\full\\05_parity\\root\\organic_fa01dd548d3e4164bce483005d5c1f49\\parity_trees.csv",
+            "saved_trees": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\182_gpu_tracer_remeasure\\full\\05_parity\\root\\organic_fa01dd548d3e4164bce483005d5c1f49\\trees",
+            "recipe_trees": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\182_gpu_tracer_remeasure\\full\\03_recipes\\root\\organic_fa01dd548d3e4164bce483005d5c1f49\\trees.csv",
+            "arms_timed": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\182_gpu_tracer_remeasure\\full\\05_parity\\root\\organic_fa01dd548d3e4164bce483005d5c1f49\\arms_timed.csv",
+            "trees_timed": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\182_gpu_tracer_remeasure\\full\\05_parity\\root\\organic_fa01dd548d3e4164bce483005d5c1f49\\trees_timed.csv",
+            "parity": {
+              "pick": {
+                "rows": 216,
+                "missing": 0,
+                "bad": 0,
+                "worst_rel": 0.0,
+                "ok": true,
+                "example": ""
+              },
+              "plain": {
+                "rows": 216,
+                "missing": 0,
+                "bad": 0,
+                "worst_rel": 0.0,
+                "ok": true,
+                "example": ""
+              },
+              "sah": {
+                "rows": 216,
+                "missing": 0,
+                "bad": 0,
+                "worst_rel": 0.0,
+                "ok": true,
+                "example": ""
+              },
+              "sah_b": {
+                "rows": 216,
+                "missing": 0,
+                "bad": 0,
+                "worst_rel": 0.0,
+                "ok": true,
+                "example": ""
+              }
+            },
+            "failed_arms": [],
+            "unjudged_arms": [],
+            "baseline_ok": true,
+            "gpu_bad_rows": 0,
+            "seconds": 3.0290564000000018,
+            "timed_arm_names": [
+              "pick",
+              "plain",
+              "sah",
+              "sah_b"
+            ]
+          },
+          "root/interior_8160094ef724462d80ad46660461f5d1": {
+            "dir": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\182_gpu_tracer_remeasure\\full\\05_parity\\root\\interior_8160094ef724462d80ad46660461f5d1",
+            "count_csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\182_gpu_tracer_remeasure\\full\\05_parity\\root\\interior_8160094ef724462d80ad46660461f5d1\\parity_count.csv",
+            "trees_csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\182_gpu_tracer_remeasure\\full\\05_parity\\root\\interior_8160094ef724462d80ad46660461f5d1\\parity_trees.csv",
+            "saved_trees": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\182_gpu_tracer_remeasure\\full\\05_parity\\root\\interior_8160094ef724462d80ad46660461f5d1\\trees",
+            "recipe_trees": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\182_gpu_tracer_remeasure\\full\\03_recipes\\root\\interior_8160094ef724462d80ad46660461f5d1\\trees.csv",
+            "arms_timed": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\182_gpu_tracer_remeasure\\full\\05_parity\\root\\interior_8160094ef724462d80ad46660461f5d1\\arms_timed.csv",
+            "trees_timed": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\182_gpu_tracer_remeasure\\full\\05_parity\\root\\interior_8160094ef724462d80ad46660461f5d1\\trees_timed.csv",
+            "parity": {
+              "pick": {
+                "rows": 216,
+                "missing": 0,
+                "bad": 0,
+                "worst_rel": 0.0,
+                "ok": true,
+                "example": ""
+              },
+              "plain": {
+                "rows": 216,
+                "missing": 0,
+                "bad": 0,
+                "worst_rel": 0.0,
+                "ok": true,
+                "example": ""
+              },
+              "sah": {
+                "rows": 216,
+                "missing": 0,
+                "bad": 0,
+                "worst_rel": 0.0,
+                "ok": true,
+                "example": ""
+              },
+              "sah_b": {
+                "rows": 216,
+                "missing": 0,
+                "bad": 0,
+                "worst_rel": 0.0,
+                "ok": true,
+                "example": ""
+              }
+            },
+            "failed_arms": [],
+            "unjudged_arms": [],
+            "baseline_ok": true,
+            "gpu_bad_rows": 0,
+            "seconds": 3.029776300000009,
+            "timed_arm_names": [
+              "pick",
+              "plain",
+              "sah",
+              "sah_b"
+            ]
+          },
+          "root/architecture_c0fb4f8dfd284602971dce611ebf04ec": {
+            "dir": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\182_gpu_tracer_remeasure\\full\\05_parity\\root\\architecture_c0fb4f8dfd284602971dce611ebf04ec",
+            "count_csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\182_gpu_tracer_remeasure\\full\\05_parity\\root\\architecture_c0fb4f8dfd284602971dce611ebf04ec\\parity_count.csv",
+            "trees_csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\182_gpu_tracer_remeasure\\full\\05_parity\\root\\architecture_c0fb4f8dfd284602971dce611ebf04ec\\parity_trees.csv",
+            "saved_trees": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\182_gpu_tracer_remeasure\\full\\05_parity\\root\\architecture_c0fb4f8dfd284602971dce611ebf04ec\\trees",
+            "recipe_trees": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\182_gpu_tracer_remeasure\\full\\03_recipes\\root\\architecture_c0fb4f8dfd284602971dce611ebf04ec\\trees.csv",
+            "arms_timed": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\182_gpu_tracer_remeasure\\full\\05_parity\\root\\architecture_c0fb4f8dfd284602971dce611ebf04ec\\arms_timed.csv",
+            "trees_timed": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\182_gpu_tracer_remeasure\\full\\05_parity\\root\\architecture_c0fb4f8dfd284602971dce611ebf04ec\\trees_timed.csv",
+            "parity": {
+              "pick": {
+                "rows": 216,
+                "missing": 0,
+                "bad": 0,
+                "worst_rel": 0.0,
+                "ok": true,
+                "example": ""
+              },
+              "plain": {
+                "rows": 216,
+                "missing": 0,
+                "bad": 0,
+                "worst_rel": 0.0,
+                "ok": true,
+                "example": ""
+              },
+              "sah": {
+                "rows": 216,
+                "missing": 0,
+                "bad": 0,
+                "worst_rel": 0.0,
+                "ok": true,
+                "example": ""
+              },
+              "sah_b": {
+                "rows": 216,
+                "missing": 0,
+                "bad": 0,
+                "worst_rel": 0.0,
+                "ok": true,
+                "example": ""
+              }
+            },
+            "failed_arms": [],
+            "unjudged_arms": [],
+            "baseline_ok": true,
+            "gpu_bad_rows": 0,
+            "seconds": 4.035357700000006,
+            "timed_arm_names": [
+              "pick",
+              "plain",
+              "sah",
+              "sah_b"
+            ]
+          },
+          "root/architecture_870f1367c3bd4f5fb2256513cd40402f": {
+            "dir": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\182_gpu_tracer_remeasure\\full\\05_parity\\root\\architecture_870f1367c3bd4f5fb2256513cd40402f",
+            "count_csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\182_gpu_tracer_remeasure\\full\\05_parity\\root\\architecture_870f1367c3bd4f5fb2256513cd40402f\\parity_count.csv",
+            "trees_csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\182_gpu_tracer_remeasure\\full\\05_parity\\root\\architecture_870f1367c3bd4f5fb2256513cd40402f\\parity_trees.csv",
+            "saved_trees": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\182_gpu_tracer_remeasure\\full\\05_parity\\root\\architecture_870f1367c3bd4f5fb2256513cd40402f\\trees",
+            "recipe_trees": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\182_gpu_tracer_remeasure\\full\\03_recipes\\root\\architecture_870f1367c3bd4f5fb2256513cd40402f\\trees.csv",
+            "arms_timed": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\182_gpu_tracer_remeasure\\full\\05_parity\\root\\architecture_870f1367c3bd4f5fb2256513cd40402f\\arms_timed.csv",
+            "trees_timed": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\182_gpu_tracer_remeasure\\full\\05_parity\\root\\architecture_870f1367c3bd4f5fb2256513cd40402f\\trees_timed.csv",
+            "parity": {
+              "pick": {
+                "rows": 216,
+                "missing": 0,
+                "bad": 0,
+                "worst_rel": 0.0,
+                "ok": true,
+                "example": ""
+              },
+              "plain": {
+                "rows": 216,
+                "missing": 0,
+                "bad": 0,
+                "worst_rel": 0.0,
+                "ok": true,
+                "example": ""
+              },
+              "sah": {
+                "rows": 216,
+                "missing": 0,
+                "bad": 0,
+                "worst_rel": 0.0,
+                "ok": true,
+                "example": ""
+              },
+              "sah_b": {
+                "rows": 216,
+                "missing": 0,
+                "bad": 0,
+                "worst_rel": 0.0,
+                "ok": true,
+                "example": ""
+              }
+            },
+            "failed_arms": [],
+            "unjudged_arms": [],
+            "baseline_ok": true,
+            "gpu_bad_rows": 0,
+            "seconds": 4.041781799999995,
+            "timed_arm_names": [
+              "pick",
+              "plain",
+              "sah",
+              "sah_b"
+            ]
+          },
+          "root/thin_5c833c5c09034a46b928f6fbef3f9999": {
+            "dir": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\182_gpu_tracer_remeasure\\full\\05_parity\\root\\thin_5c833c5c09034a46b928f6fbef3f9999",
+            "count_csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\182_gpu_tracer_remeasure\\full\\05_parity\\root\\thin_5c833c5c09034a46b928f6fbef3f9999\\parity_count.csv",
+            "trees_csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\182_gpu_tracer_remeasure\\full\\05_parity\\root\\thin_5c833c5c09034a46b928f6fbef3f9999\\parity_trees.csv",
+            "saved_trees": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\182_gpu_tracer_remeasure\\full\\05_parity\\root\\thin_5c833c5c09034a46b928f6fbef3f9999\\trees",
+            "recipe_trees": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\182_gpu_tracer_remeasure\\full\\03_recipes\\root\\thin_5c833c5c09034a46b928f6fbef3f9999\\trees.csv",
+            "arms_timed": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\182_gpu_tracer_remeasure\\full\\05_parity\\root\\thin_5c833c5c09034a46b928f6fbef3f9999\\arms_timed.csv",
+            "trees_timed": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\182_gpu_tracer_remeasure\\full\\05_parity\\root\\thin_5c833c5c09034a46b928f6fbef3f9999\\trees_timed.csv",
+            "parity": {
+              "pick": {
+                "rows": 216,
+                "missing": 0,
+                "bad": 0,
+                "worst_rel": 0.0,
+                "ok": true,
+                "example": ""
+              },
+              "plain": {
+                "rows": 216,
+                "missing": 0,
+                "bad": 0,
+                "worst_rel": 0.0,
+                "ok": true,
+                "example": ""
+              },
+              "sah": {
+                "rows": 216,
+                "missing": 0,
+                "bad": 0,
+                "worst_rel": 0.0,
+                "ok": true,
+                "example": ""
+              },
+              "sah_b": {
+                "rows": 216,
+                "missing": 0,
+                "bad": 0,
+                "worst_rel": 0.0,
+                "ok": true,
+                "example": ""
+              }
+            },
+            "failed_arms": [],
+            "unjudged_arms": [],
+            "baseline_ok": true,
+            "gpu_bad_rows": 0,
+            "seconds": 4.035880400000011,
+            "timed_arm_names": [
+              "pick",
+              "plain",
+              "sah",
+              "sah_b"
+            ]
+          },
+          "root/interior_3791a3b9092f42de8fd2cd197fa8d34c": {
+            "dir": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\182_gpu_tracer_remeasure\\full\\05_parity\\root\\interior_3791a3b9092f42de8fd2cd197fa8d34c",
+            "count_csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\182_gpu_tracer_remeasure\\full\\05_parity\\root\\interior_3791a3b9092f42de8fd2cd197fa8d34c\\parity_count.csv",
+            "trees_csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\182_gpu_tracer_remeasure\\full\\05_parity\\root\\interior_3791a3b9092f42de8fd2cd197fa8d34c\\parity_trees.csv",
+            "saved_trees": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\182_gpu_tracer_remeasure\\full\\05_parity\\root\\interior_3791a3b9092f42de8fd2cd197fa8d34c\\trees",
+            "recipe_trees": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\182_gpu_tracer_remeasure\\full\\03_recipes\\root\\interior_3791a3b9092f42de8fd2cd197fa8d34c\\trees.csv",
+            "arms_timed": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\182_gpu_tracer_remeasure\\full\\05_parity\\root\\interior_3791a3b9092f42de8fd2cd197fa8d34c\\arms_timed.csv",
+            "trees_timed": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\182_gpu_tracer_remeasure\\full\\05_parity\\root\\interior_3791a3b9092f42de8fd2cd197fa8d34c\\trees_timed.csv",
+            "parity": {
+              "pick": {
+                "rows": 216,
+                "missing": 0,
+                "bad": 0,
+                "worst_rel": 0.0,
+                "ok": true,
+                "example": ""
+              },
+              "plain": {
+                "rows": 216,
+                "missing": 0,
+                "bad": 0,
+                "worst_rel": 0.0,
+                "ok": true,
+                "example": ""
+              },
+              "sah": {
+                "rows": 216,
+                "missing": 0,
+                "bad": 0,
+                "worst_rel": 0.0,
+                "ok": true,
+                "example": ""
+              },
+              "sah_b": {
+                "rows": 216,
+                "missing": 0,
+                "bad": 0,
+                "worst_rel": 0.0,
+                "ok": true,
+                "example": ""
+              }
+            },
+            "failed_arms": [],
+            "unjudged_arms": [],
+            "baseline_ok": true,
+            "gpu_bad_rows": 0,
+            "seconds": 4.037391499999998,
+            "timed_arm_names": [
+              "pick",
+              "plain",
+              "sah",
+              "sah_b"
+            ]
+          },
+          "root/clutter_17364d5099134979b6e54df14195d851": {
+            "dir": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\182_gpu_tracer_remeasure\\full\\05_parity\\root\\clutter_17364d5099134979b6e54df14195d851",
+            "count_csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\182_gpu_tracer_remeasure\\full\\05_parity\\root\\clutter_17364d5099134979b6e54df14195d851\\parity_count.csv",
+            "trees_csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\182_gpu_tracer_remeasure\\full\\05_parity\\root\\clutter_17364d5099134979b6e54df14195d851\\parity_trees.csv",
+            "saved_trees": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\182_gpu_tracer_remeasure\\full\\05_parity\\root\\clutter_17364d5099134979b6e54df14195d851\\trees",
+            "recipe_trees": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\182_gpu_tracer_remeasure\\full\\03_recipes\\root\\clutter_17364d5099134979b6e54df14195d851\\trees.csv",
+            "arms_timed": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\182_gpu_tracer_remeasure\\full\\05_parity\\root\\clutter_17364d5099134979b6e54df14195d851\\arms_timed.csv",
+            "trees_timed": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\182_gpu_tracer_remeasure\\full\\05_parity\\root\\clutter_17364d5099134979b6e54df14195d851\\trees_timed.csv",
+            "parity": {
+              "pick": {
+                "rows": 216,
+                "missing": 0,
+                "bad": 0,
+                "worst_rel": 0.0,
+                "ok": true,
+                "example": ""
+              },
+              "plain": {
+                "rows": 216,
+                "missing": 0,
+                "bad": 0,
+                "worst_rel": 0.0,
+                "ok": true,
+                "example": ""
+              },
+              "sah": {
+                "rows": 216,
+                "missing": 0,
+                "bad": 0,
+                "worst_rel": 0.0,
+                "ok": true,
+                "example": ""
+              },
+              "sah_b": {
+                "rows": 216,
+                "missing": 0,
+                "bad": 0,
+                "worst_rel": 0.0,
+                "ok": true,
+                "example": ""
+              }
+            },
+            "failed_arms": [],
+            "unjudged_arms": [],
+            "baseline_ok": true,
+            "gpu_bad_rows": 0,
+            "seconds": 5.042406700000001,
+            "timed_arm_names": [
+              "pick",
+              "plain",
+              "sah",
+              "sah_b"
+            ]
+          },
+          "root/thin_84d49dc0a9214b17ad48eda985f80dea": {
+            "dir": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\182_gpu_tracer_remeasure\\full\\05_parity\\root\\thin_84d49dc0a9214b17ad48eda985f80dea",
+            "count_csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\182_gpu_tracer_remeasure\\full\\05_parity\\root\\thin_84d49dc0a9214b17ad48eda985f80dea\\parity_count.csv",
+            "trees_csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\182_gpu_tracer_remeasure\\full\\05_parity\\root\\thin_84d49dc0a9214b17ad48eda985f80dea\\parity_trees.csv",
+            "saved_trees": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\182_gpu_tracer_remeasure\\full\\05_parity\\root\\thin_84d49dc0a9214b17ad48eda985f80dea\\trees",
+            "recipe_trees": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\182_gpu_tracer_remeasure\\full\\03_recipes\\root\\thin_84d49dc0a9214b17ad48eda985f80dea\\trees.csv",
+            "arms_timed": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\182_gpu_tracer_remeasure\\full\\05_parity\\root\\thin_84d49dc0a9214b17ad48eda985f80dea\\arms_timed.csv",
+            "trees_timed": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\182_gpu_tracer_remeasure\\full\\05_parity\\root\\thin_84d49dc0a9214b17ad48eda985f80dea\\trees_timed.csv",
+            "parity": {
+              "pick": {
+                "rows": 216,
+                "missing": 0,
+                "bad": 0,
+                "worst_rel": 0.0,
+                "ok": true,
+                "example": ""
+              },
+              "plain": {
+                "rows": 216,
+                "missing": 0,
+                "bad": 0,
+                "worst_rel": 0.0,
+                "ok": true,
+                "example": ""
+              },
+              "sah": {
+                "rows": 216,
+                "missing": 0,
+                "bad": 0,
+                "worst_rel": 0.0,
+                "ok": true,
+                "example": ""
+              },
+              "sah_b": {
+                "rows": 216,
+                "missing": 0,
+                "bad": 0,
+                "worst_rel": 0.0,
+                "ok": true,
+                "example": ""
+              }
+            },
+            "failed_arms": [],
+            "unjudged_arms": [],
+            "baseline_ok": true,
+            "gpu_bad_rows": 0,
+            "seconds": 5.0436717999999985,
+            "timed_arm_names": [
+              "pick",
+              "plain",
+              "sah",
+              "sah_b"
+            ]
+          },
+          "root/architecture_db92d31d66a24188a6ce2edf806f36a8": {
+            "dir": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\182_gpu_tracer_remeasure\\full\\05_parity\\root\\architecture_db92d31d66a24188a6ce2edf806f36a8",
+            "count_csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\182_gpu_tracer_remeasure\\full\\05_parity\\root\\architecture_db92d31d66a24188a6ce2edf806f36a8\\parity_count.csv",
+            "trees_csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\182_gpu_tracer_remeasure\\full\\05_parity\\root\\architecture_db92d31d66a24188a6ce2edf806f36a8\\parity_trees.csv",
+            "saved_trees": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\182_gpu_tracer_remeasure\\full\\05_parity\\root\\architecture_db92d31d66a24188a6ce2edf806f36a8\\trees",
+            "recipe_trees": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\182_gpu_tracer_remeasure\\full\\03_recipes\\root\\architecture_db92d31d66a24188a6ce2edf806f36a8\\trees.csv",
+            "arms_timed": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\182_gpu_tracer_remeasure\\full\\05_parity\\root\\architecture_db92d31d66a24188a6ce2edf806f36a8\\arms_timed.csv",
+            "trees_timed": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\182_gpu_tracer_remeasure\\full\\05_parity\\root\\architecture_db92d31d66a24188a6ce2edf806f36a8\\trees_timed.csv",
+            "parity": {
+              "pick": {
+                "rows": 216,
+                "missing": 0,
+                "bad": 0,
+                "worst_rel": 0.0,
+                "ok": true,
+                "example": ""
+              },
+              "plain": {
+                "rows": 216,
+                "missing": 0,
+                "bad": 0,
+                "worst_rel": 0.0,
+                "ok": true,
+                "example": ""
+              },
+              "sah": {
+                "rows": 216,
+                "missing": 0,
+                "bad": 0,
+                "worst_rel": 0.0,
+                "ok": true,
+                "example": ""
+              },
+              "sah_b": {
+                "rows": 216,
+                "missing": 0,
+                "bad": 0,
+                "worst_rel": 0.0,
+                "ok": true,
+                "example": ""
+              }
+            },
+            "failed_arms": [],
+            "unjudged_arms": [],
+            "baseline_ok": true,
+            "gpu_bad_rows": 0,
+            "seconds": 14.139563299999992,
+            "timed_arm_names": [
+              "pick",
+              "plain",
+              "sah",
+              "sah_b"
+            ]
+          },
+          "root/organic_cefd12d475764ecd9b21c6abdb77d7eb": {
+            "dir": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\182_gpu_tracer_remeasure\\full\\05_parity\\root\\organic_cefd12d475764ecd9b21c6abdb77d7eb",
+            "count_csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\182_gpu_tracer_remeasure\\full\\05_parity\\root\\organic_cefd12d475764ecd9b21c6abdb77d7eb\\parity_count.csv",
+            "trees_csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\182_gpu_tracer_remeasure\\full\\05_parity\\root\\organic_cefd12d475764ecd9b21c6abdb77d7eb\\parity_trees.csv",
+            "saved_trees": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\182_gpu_tracer_remeasure\\full\\05_parity\\root\\organic_cefd12d475764ecd9b21c6abdb77d7eb\\trees",
+            "recipe_trees": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\182_gpu_tracer_remeasure\\full\\03_recipes\\root\\organic_cefd12d475764ecd9b21c6abdb77d7eb\\trees.csv",
+            "arms_timed": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\182_gpu_tracer_remeasure\\full\\05_parity\\root\\organic_cefd12d475764ecd9b21c6abdb77d7eb\\arms_timed.csv",
+            "trees_timed": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\182_gpu_tracer_remeasure\\full\\05_parity\\root\\organic_cefd12d475764ecd9b21c6abdb77d7eb\\trees_timed.csv",
+            "parity": {
+              "pick": {
+                "rows": 216,
+                "missing": 0,
+                "bad": 0,
+                "worst_rel": 0.0,
+                "ok": true,
+                "example": ""
+              },
+              "plain": {
+                "rows": 216,
+                "missing": 0,
+                "bad": 0,
+                "worst_rel": 0.0,
+                "ok": true,
+                "example": ""
+              },
+              "sah": {
+                "rows": 216,
+                "missing": 0,
+                "bad": 0,
+                "worst_rel": 0.0,
+                "ok": true,
+                "example": ""
+              },
+              "sah_b": {
+                "rows": 216,
+                "missing": 0,
+                "bad": 0,
+                "worst_rel": 0.0,
+                "ok": true,
+                "example": ""
+              }
+            },
+            "failed_arms": [],
+            "unjudged_arms": [],
+            "baseline_ok": true,
+            "gpu_bad_rows": 0,
+            "seconds": 7.06083559999999,
+            "timed_arm_names": [
+              "pick",
+              "plain",
+              "sah",
+              "sah_b"
+            ]
+          },
+          "classifier/bunny": {
+            "dir": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\182_gpu_tracer_remeasure\\full\\05_parity\\classifier\\bunny",
+            "count_csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\182_gpu_tracer_remeasure\\full\\05_parity\\classifier\\bunny\\parity_count.csv",
+            "trees_csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\182_gpu_tracer_remeasure\\full\\05_parity\\classifier\\bunny\\parity_trees.csv",
+            "saved_trees": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\182_gpu_tracer_remeasure\\full\\05_parity\\classifier\\bunny\\trees",
+            "recipe_trees": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\182_gpu_tracer_remeasure\\full\\03_recipes\\classifier\\bunny\\trees.csv",
+            "arms_timed": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\182_gpu_tracer_remeasure\\full\\05_parity\\classifier\\bunny\\arms_timed.csv",
+            "trees_timed": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\182_gpu_tracer_remeasure\\full\\05_parity\\classifier\\bunny\\trees_timed.csv",
+            "parity": {
+              "classifier": {
+                "rows": 1080,
+                "missing": 0,
+                "bad": 0,
+                "worst_rel": 0.0,
+                "ok": true,
+                "example": ""
+              },
+              "constant": {
+                "rows": 1080,
+                "missing": 0,
+                "bad": 0,
+                "worst_rel": 0.0,
+                "ok": true,
+                "example": ""
+              },
+              "sah": {
+                "rows": 1080,
+                "missing": 0,
+                "bad": 0,
+                "worst_rel": 0.0,
+                "ok": true,
+                "example": ""
+              },
+              "sah_b": {
+                "rows": 1080,
+                "missing": 0,
+                "bad": 0,
+                "worst_rel": 0.0,
+                "ok": true,
+                "example": ""
+              }
+            },
+            "failed_arms": [],
+            "unjudged_arms": [],
+            "baseline_ok": true,
+            "gpu_bad_rows": 0,
+            "seconds": 9.07183999999998,
+            "timed_arm_names": [
+              "classifier",
+              "constant",
+              "sah",
+              "sah_b"
+            ]
+          },
+          "hybrid61/bunny": {
+            "dir": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\182_gpu_tracer_remeasure\\full\\05_parity\\hybrid61\\bunny",
+            "count_csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\182_gpu_tracer_remeasure\\full\\05_parity\\hybrid61\\bunny\\parity_count.csv",
+            "trees_csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\182_gpu_tracer_remeasure\\full\\05_parity\\hybrid61\\bunny\\parity_trees.csv",
+            "saved_trees": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\182_gpu_tracer_remeasure\\full\\05_parity\\hybrid61\\bunny\\trees",
+            "recipe_trees": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\182_gpu_tracer_remeasure\\full\\03_recipes\\hybrid61\\bunny\\trees.csv",
+            "arms_timed": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\182_gpu_tracer_remeasure\\full\\05_parity\\hybrid61\\bunny\\arms_timed.csv",
+            "trees_timed": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\182_gpu_tracer_remeasure\\full\\05_parity\\hybrid61\\bunny\\trees_timed.csv",
+            "parity": {
+              "h0": {
+                "rows": 216,
+                "missing": 0,
+                "bad": 0,
+                "worst_rel": 5.313949213991975e-08,
+                "ok": true,
+                "example": ""
+              },
+              "h1": {
+                "rows": 216,
+                "missing": 0,
+                "bad": 0,
+                "worst_rel": 5.094021338081234e-08,
+                "ok": true,
+                "example": ""
+              },
+              "heuristic": {
+                "rows": 216,
+                "missing": 0,
+                "bad": 0,
+                "worst_rel": 5.3128912158584285e-08,
+                "ok": true,
+                "example": ""
+              },
+              "sah": {
+                "rows": 216,
+                "missing": 0,
+                "bad": 0,
+                "worst_rel": 5.463628305335533e-08,
+                "ok": true,
+                "example": ""
+              },
+              "sah_b": {
+                "rows": 216,
+                "missing": 0,
+                "bad": 0,
+                "worst_rel": 5.463628305335533e-08,
+                "ok": true,
+                "example": ""
+              }
+            },
+            "failed_arms": [],
+            "unjudged_arms": [],
+            "baseline_ok": true,
+            "gpu_bad_rows": 0,
+            "seconds": 6.039120299999979,
+            "timed_arm_names": [
+              "h0",
+              "h1",
+              "heuristic",
+              "sah",
+              "sah_b"
+            ]
+          },
+          "hybrid47/bunny": {
+            "dir": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\182_gpu_tracer_remeasure\\full\\05_parity\\hybrid47\\bunny",
+            "count_csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\182_gpu_tracer_remeasure\\full\\05_parity\\hybrid47\\bunny\\parity_count.csv",
+            "trees_csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\182_gpu_tracer_remeasure\\full\\05_parity\\hybrid47\\bunny\\parity_trees.csv",
+            "saved_trees": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\182_gpu_tracer_remeasure\\full\\05_parity\\hybrid47\\bunny\\trees",
+            "recipe_trees": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\182_gpu_tracer_remeasure\\full\\03_recipes\\hybrid47\\bunny\\trees.csv",
+            "arms_timed": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\182_gpu_tracer_remeasure\\full\\05_parity\\hybrid47\\bunny\\arms_timed.csv",
+            "trees_timed": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\182_gpu_tracer_remeasure\\full\\05_parity\\hybrid47\\bunny\\trees_timed.csv",
+            "parity": {
+              "h0": {
+                "rows": 60,
+                "missing": 0,
+                "bad": 0,
+                "worst_rel": 5.181619289196249e-08,
+                "ok": true,
+                "example": ""
+              },
+              "h1": {
+                "rows": 60,
+                "missing": 0,
+                "bad": 0,
+                "worst_rel": 5.433099881102521e-08,
+                "ok": true,
+                "example": ""
+              },
+              "heuristic": {
+                "rows": 60,
+                "missing": 0,
+                "bad": 0,
+                "worst_rel": 4.912166695625331e-08,
+                "ok": true,
+                "example": ""
+              },
+              "sah": {
+                "rows": 60,
+                "missing": 0,
+                "bad": 0,
+                "worst_rel": 5.13896090126309e-08,
+                "ok": true,
+                "example": ""
+              },
+              "sah_b": {
+                "rows": 60,
+                "missing": 0,
+                "bad": 0,
+                "worst_rel": 5.13896090126309e-08,
+                "ok": true,
+                "example": ""
+              }
+            },
+            "failed_arms": [],
+            "unjudged_arms": [],
+            "baseline_ok": true,
+            "gpu_bad_rows": 0,
+            "seconds": 3.028306200000003,
+            "timed_arm_names": [
+              "h0",
+              "h1",
+              "heuristic",
+              "sah",
+              "sah_b"
+            ]
+          },
+          "structure/bunny": {
+            "dir": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\182_gpu_tracer_remeasure\\full\\05_parity\\structure\\bunny",
+            "count_csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\182_gpu_tracer_remeasure\\full\\05_parity\\structure\\bunny\\parity_count.csv",
+            "trees_csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\182_gpu_tracer_remeasure\\full\\05_parity\\structure\\bunny\\parity_trees.csv",
+            "saved_trees": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\182_gpu_tracer_remeasure\\full\\05_parity\\structure\\bunny\\trees",
+            "recipe_trees": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\182_gpu_tracer_remeasure\\full\\03_recipes\\structure\\bunny\\trees.csv",
+            "arms_timed": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\182_gpu_tracer_remeasure\\full\\05_parity\\structure\\bunny\\arms_timed.csv",
+            "trees_timed": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\182_gpu_tracer_remeasure\\full\\05_parity\\structure\\bunny\\trees_timed.csv",
+            "parity": {
+              "bvh_index": {
+                "rows": 216,
+                "missing": 0,
+                "bad": 0,
+                "worst_rel": 0.0,
+                "ok": true,
+                "example": ""
+              },
+              "sah": {
+                "rows": 216,
+                "missing": 0,
+                "bad": 0,
+                "worst_rel": 0.0,
+                "ok": true,
+                "example": ""
+              },
+              "sah_b": {
+                "rows": 216,
+                "missing": 0,
+                "bad": 0,
+                "worst_rel": 0.0,
+                "ok": true,
+                "example": ""
+              },
+              "tinybvh": {
+                "rows": 216,
+                "missing": 0,
+                "bad": 0,
+                "worst_rel": 0.0,
+                "ok": true,
+                "example": ""
+              }
+            },
+            "failed_arms": [],
+            "unjudged_arms": [],
+            "baseline_ok": true,
+            "gpu_bad_rows": 0,
+            "seconds": 3.0357844000000114,
+            "timed_arm_names": [
+              "bvh_index",
+              "sah",
+              "sah_b",
+              "tinybvh"
+            ]
+          }
+        },
+        "parity_seconds": 124.10160629999999
+      },
+      "seconds": 124.5,
+      "metrics": {},
+      "code_sha256": "43da3e99144dad4bf2d220e7313327cc557f00fccb00edd0f4a94edc76051b1c",
+      "resume_sha256": "738800bd2b3be7ed8c05812b353f6a3736adfee139dc94815f49b75c926c9325",
+      "finished_utc": "2026-11-25T12:36:43+00:00",
+      "binaries": [
+        {
+          "path": "build-variants/x182/bin/nosp_x182_gpu_trace.exe",
+          "sha256": "8de12c9c2e8dd322b3f95e99f59e546f83314e6649c097ee58cdb203131875e7",
+          "stage": "parity"
+        }
+      ]
+    },
+    "estimate": {
+      "outputs": {
+        "projection": {
+          "root/high_depth_complexity": {
+            "time_s": 105.9301485,
+            "parity_s": 0.037585374595638175
+          },
+          "root/curved_torus": {
+            "time_s": 105.9301485,
+            "parity_s": 0.10738678455896622
+          },
+          "root/suzane_lvl_1": {
+            "time_s": 105.9301485,
+            "parity_s": 0.8255359062970528
+          },
+          "root/lowpoly_9750bf6006a340988972e718f2c262f7": {
+            "time_s": 105.9301485,
+            "parity_s": 0.19329621220613918
+          },
+          "root/lowpoly_08f98aacb6dd4fe2944db7d93624d12b": {
+            "time_s": 105.9301485,
+            "parity_s": 0.46914601504198367
+          },
+          "root/thin_de99909c8ede482dbd0e081936c97247": {
+            "time_s": 105.9301485,
+            "parity_s": 0.5033755526201541
+          },
+          "root/lowpoly_c789ae2785584256873929f3fd2621a2": {
+            "time_s": 105.9301485,
+            "parity_s": 1.0183846735675297
+          },
+          "root/clutter_1060361948a049489e30ecfd98d0fcb0": {
+            "time_s": 105.9301485,
+            "parity_s": 1.3459143664723765
+          },
+          "root/uneven_detail_scene": {
+            "time_s": 105.9301485,
+            "parity_s": 0.6461104870964467
+          },
+          "root/thin_718f759b61924936997ef0dc0ba0d7a2": {
+            "time_s": 105.9301485,
+            "parity_s": 3.124955430665917
+          },
+          "root/architecture_d541383370f147bfbbd4930152b15c14": {
+            "time_s": 105.9301485,
+            "parity_s": 2.4197822120620387
+          },
+          "root/interior_64566aa3646e4b5e87ec45e7e2775def": {
+            "time_s": 105.9301485,
+            "parity_s": 2.3015169225047813
+          },
+          "root/organic_ce566539ee7c4e2dabe5767154a1cbfc": {
+            "time_s": 105.9301485,
+            "parity_s": 5.9653358822505735
+          },
+          "root/interior_e6113364a9ce4495876a15af3e021606": {
+            "time_s": 105.9301485,
+            "parity_s": 1.890175200088679
+          },
+          "root/clutter_cbc1a5745e7b4c2a959eae202d4e08a3": {
+            "time_s": 105.9301485,
+            "parity_s": 4.042609063092458
+          },
+          "root/clutter_ddc4513b011945ca996952bd1ff3204a": {
+            "time_s": 105.9301485,
+            "parity_s": 9.131456246997427
+          },
+          "root/organic_fa01dd548d3e4164bce483005d5c1f49": {
+            "time_s": 105.9301485,
+            "parity_s": 15.532044190413561
+          },
+          "root/interior_8160094ef724462d80ad46660461f5d1": {
+            "time_s": 105.9301485,
+            "parity_s": 7.780284402531018
+          },
+          "root/architecture_c0fb4f8dfd284602971dce611ebf04ec": {
+            "time_s": 105.9301485,
+            "parity_s": 15.706967194949064
+          },
+          "root/architecture_870f1367c3bd4f5fb2256513cd40402f": {
+            "time_s": 105.9301485,
+            "parity_s": 21.787436252207257
+          },
+          "root/thin_5c833c5c09034a46b928f6fbef3f9999": {
+            "time_s": 105.9301485,
+            "parity_s": 38.85611821291928
+          },
+          "root/interior_3791a3b9092f42de8fd2cd197fa8d34c": {
+            "time_s": 105.9301485,
+            "parity_s": 18.924403900754694
+          },
+          "root/clutter_17364d5099134979b6e54df14195d851": {
+            "time_s": 105.9301485,
+            "parity_s": 8.577519416647426
+          },
+          "root/thin_84d49dc0a9214b17ad48eda985f80dea": {
+            "time_s": 105.9301485,
+            "parity_s": 43.22200624202779
+          },
+          "root/architecture_db92d31d66a24188a6ce2edf806f36a8": {
+            "time_s": 105.9301485,
+            "parity_s": 20.782866441028304
+          },
+          "root/organic_cefd12d475764ecd9b21c6abdb77d7eb": {
+            "time_s": 105.9301485,
+            "parity_s": 96.56756601465037
+          },
+          "classifier/bunny": {
+            "time_s": 105.9301485,
+            "parity_s": 2.6397013979400885
+          },
+          "hybrid61/bunny": {
+            "time_s": 132.412685625,
+            "parity_s": 90.30557414005565
+          },
+          "hybrid47/bunny": {
+            "time_s": 36.7813015625,
+            "parity_s": 25.285560759215585
+          },
+          "structure/bunny": {
+            "time_s": 105.9301485,
+            "parity_s": 0.5557266100926502
+          }
+        },
+        "estimate": {
+          "sec_per_frame": 0.0024520867708333334,
+          "sec_per_tree_triangle": 2.7965308478897453e-05,
+          "full_frames": 1608000.0,
+          "full_tree_triangles": 15753316.0,
+          "full_minutes": 83.05836448342585,
+          "limit_minutes": 180,
+          "note": "frames at the quick run's seconds per timed frame (everything a timing command does), trees at its seconds per tree and triangle of CPU rebuilding; cooldowns are not in this number"
+        }
+      },
+      "seconds": 0.0,
+      "metrics": {},
+      "code_sha256": "43da3e99144dad4bf2d220e7313327cc557f00fccb00edd0f4a94edc76051b1c",
+      "resume_sha256": "738800bd2b3be7ed8c05812b353f6a3736adfee139dc94815f49b75c926c9325",
+      "finished_utc": "2026-11-25T12:36:43+00:00",
+      "binaries": []
+    },
+    "timing": {
+      "outputs": {
+        "timing": {
+          "root/high_depth_complexity": {
+            "timed": true,
+            "dir": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\182_gpu_tracer_remeasure\\full\\07_timing\\root\\high_depth_complexity",
+            "seconds": 23.208680200000003,
+            "layout_seconds": 12.119073000000014,
+            "layout_views": [
+              204,
+              210,
+              216,
+              222,
+              228,
+              234,
+              444,
+              450,
+              456,
+              462,
+              468,
+              474,
+              684,
+              690,
+              696,
+              702,
+              708,
+              714,
+              924,
+              930,
+              936,
+              942,
+              948,
+              954,
+              1164,
+              1170,
+              1176,
+              1182,
+              1188,
+              1194,
+              1404,
+              1410,
+              1416,
+              1422,
+              1428,
+              1434
+            ],
+            "timed_frames": 34560,
+            "renderer": "NVIDIA GeForce RTX 3080 Laptop GPU/PCIe/SSE2"
+          },
+          "root/curved_torus": {
+            "timed": true,
+            "dir": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\182_gpu_tracer_remeasure\\full\\07_timing\\root\\curved_torus",
+            "seconds": 25.207296999999983,
+            "layout_seconds": 13.104890499999982,
+            "layout_views": [
+              204,
+              210,
+              216,
+              222,
+              228,
+              234,
+              444,
+              450,
+              456,
+              462,
+              468,
+              474,
+              684,
+              690,
+              696,
+              702,
+              708,
+              714,
+              924,
+              930,
+              936,
+              942,
+              948,
+              954,
+              1164,
+              1170,
+              1176,
+              1182,
+              1188,
+              1194,
+              1404,
+              1410,
+              1416,
+              1422,
+              1428,
+              1434
+            ],
+            "timed_frames": 34560,
+            "renderer": "NVIDIA GeForce RTX 3080 Laptop GPU/PCIe/SSE2"
+          },
+          "root/suzane_lvl_1": {
+            "timed": true,
+            "dir": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\182_gpu_tracer_remeasure\\full\\07_timing\\root\\suzane_lvl_1",
+            "seconds": 26.22888119999999,
+            "layout_seconds": 14.10018549999998,
+            "layout_views": [
+              204,
+              210,
+              216,
+              222,
+              228,
+              234,
+              444,
+              450,
+              456,
+              462,
+              468,
+              474,
+              684,
+              690,
+              696,
+              702,
+              708,
+              714,
+              924,
+              930,
+              936,
+              942,
+              948,
+              954,
+              1164,
+              1170,
+              1176,
+              1182,
+              1188,
+              1194,
+              1404,
+              1410,
+              1416,
+              1422,
+              1428,
+              1434
+            ],
+            "timed_frames": 34560,
+            "renderer": "NVIDIA GeForce RTX 3080 Laptop GPU/PCIe/SSE2"
+          },
+          "root/lowpoly_9750bf6006a340988972e718f2c262f7": {
+            "timed": true,
+            "dir": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\182_gpu_tracer_remeasure\\full\\07_timing\\root\\lowpoly_9750bf6006a340988972e718f2c262f7",
+            "seconds": 22.187741700000004,
+            "layout_seconds": 12.119744300000036,
+            "layout_views": [
+              204,
+              210,
+              216,
+              222,
+              228,
+              234,
+              444,
+              450,
+              456,
+              462,
+              468,
+              474,
+              684,
+              690,
+              696,
+              702,
+              708,
+              714,
+              924,
+              930,
+              936,
+              942,
+              948,
+              954,
+              1164,
+              1170,
+              1176,
+              1182,
+              1188,
+              1194,
+              1404,
+              1410,
+              1416,
+              1422,
+              1428,
+              1434
+            ],
+            "timed_frames": 34560,
+            "renderer": "NVIDIA GeForce RTX 3080 Laptop GPU/PCIe/SSE2"
+          },
+          "root/lowpoly_08f98aacb6dd4fe2944db7d93624d12b": {
+            "timed": true,
+            "dir": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\182_gpu_tracer_remeasure\\full\\07_timing\\root\\lowpoly_08f98aacb6dd4fe2944db7d93624d12b",
+            "seconds": 23.230491400000005,
+            "layout_seconds": 12.117557800000043,
+            "layout_views": [
+              204,
+              210,
+              216,
+              222,
+              228,
+              234,
+              444,
+              450,
+              456,
+              462,
+              468,
+              474,
+              684,
+              690,
+              696,
+              702,
+              708,
+              714,
+              924,
+              930,
+              936,
+              942,
+              948,
+              954,
+              1164,
+              1170,
+              1176,
+              1182,
+              1188,
+              1194,
+              1404,
+              1410,
+              1416,
+              1422,
+              1428,
+              1434
+            ],
+            "timed_frames": 34560,
+            "renderer": "NVIDIA GeForce RTX 3080 Laptop GPU/PCIe/SSE2"
+          },
+          "root/thin_de99909c8ede482dbd0e081936c97247": {
+            "timed": true,
+            "dir": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\182_gpu_tracer_remeasure\\full\\07_timing\\root\\thin_de99909c8ede482dbd0e081936c97247",
+            "seconds": 24.231728099999998,
+            "layout_seconds": 12.111671099999967,
+            "layout_views": [
+              204,
+              210,
+              216,
+              222,
+              228,
+              234,
+              444,
+              450,
+              456,
+              462,
+              468,
+              474,
+              684,
+              690,
+              696,
+              702,
+              708,
+              714,
+              924,
+              930,
+              936,
+              942,
+              948,
+              954,
+              1164,
+              1170,
+              1176,
+              1182,
+              1188,
+              1194,
+              1404,
+              1410,
+              1416,
+              1422,
+              1428,
+              1434
+            ],
+            "timed_frames": 34560,
+            "renderer": "NVIDIA GeForce RTX 3080 Laptop GPU/PCIe/SSE2"
+          },
+          "root/lowpoly_c789ae2785584256873929f3fd2621a2": {
+            "timed": true,
+            "dir": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\182_gpu_tracer_remeasure\\full\\07_timing\\root\\lowpoly_c789ae2785584256873929f3fd2621a2",
+            "seconds": 26.25395249999997,
+            "layout_seconds": 13.133064300000001,
+            "layout_views": [
+              204,
+              210,
+              216,
+              222,
+              228,
+              234,
+              444,
+              450,
+              456,
+              462,
+              468,
+              474,
+              684,
+              690,
+              696,
+              702,
+              708,
+              714,
+              924,
+              930,
+              936,
+              942,
+              948,
+              954,
+              1164,
+              1170,
+              1176,
+              1182,
+              1188,
+              1194,
+              1404,
+              1410,
+              1416,
+              1422,
+              1428,
+              1434
+            ],
+            "timed_frames": 34560,
+            "renderer": "NVIDIA GeForce RTX 3080 Laptop GPU/PCIe/SSE2"
+          },
+          "root/clutter_1060361948a049489e30ecfd98d0fcb0": {
+            "timed": true,
+            "dir": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\182_gpu_tracer_remeasure\\full\\07_timing\\root\\clutter_1060361948a049489e30ecfd98d0fcb0",
+            "seconds": 24.199123000000043,
+            "layout_seconds": 12.118851900000038,
+            "layout_views": [
+              204,
+              210,
+              216,
+              222,
+              228,
+              234,
+              444,
+              450,
+              456,
+              462,
+              468,
+              474,
+              684,
+              690,
+              696,
+              702,
+              708,
+              714,
+              924,
+              930,
+              936,
+              942,
+              948,
+              954,
+              1164,
+              1170,
+              1176,
+              1182,
+              1188,
+              1194,
+              1404,
+              1410,
+              1416,
+              1422,
+              1428,
+              1434
+            ],
+            "timed_frames": 34560,
+            "renderer": "NVIDIA GeForce RTX 3080 Laptop GPU/PCIe/SSE2"
+          },
+          "root/uneven_detail_scene": {
+            "timed": true,
+            "dir": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\182_gpu_tracer_remeasure\\full\\07_timing\\root\\uneven_detail_scene",
+            "seconds": 24.235319900000036,
+            "layout_seconds": 13.113110899999981,
+            "layout_views": [
+              204,
+              210,
+              216,
+              222,
+              228,
+              234,
+              444,
+              450,
+              456,
+              462,
+              468,
+              474,
+              684,
+              690,
+              696,
+              702,
+              708,
+              714,
+              924,
+              930,
+              936,
+              942,
+              948,
+              954,
+              1164,
+              1170,
+              1176,
+              1182,
+              1188,
+              1194,
+              1404,
+              1410,
+              1416,
+              1422,
+              1428,
+              1434
+            ],
+            "timed_frames": 34560,
+            "renderer": "NVIDIA GeForce RTX 3080 Laptop GPU/PCIe/SSE2"
+          },
+          "root/thin_718f759b61924936997ef0dc0ba0d7a2": {
+            "timed": true,
+            "dir": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\182_gpu_tracer_remeasure\\full\\07_timing\\root\\thin_718f759b61924936997ef0dc0ba0d7a2",
+            "seconds": 29.2873151,
+            "layout_seconds": 15.138387699999953,
+            "layout_views": [
+              204,
+              210,
+              216,
+              222,
+              228,
+              234,
+              444,
+              450,
+              456,
+              462,
+              468,
+              474,
+              684,
+              690,
+              696,
+              702,
+              708,
+              714,
+              924,
+              930,
+              936,
+              942,
+              948,
+              954,
+              1164,
+              1170,
+              1176,
+              1182,
+              1188,
+              1194,
+              1404,
+              1410,
+              1416,
+              1422,
+              1428,
+              1434
+            ],
+            "timed_frames": 34560,
+            "renderer": "NVIDIA GeForce RTX 3080 Laptop GPU/PCIe/SSE2"
+          },
+          "root/architecture_d541383370f147bfbbd4930152b15c14": {
+            "timed": true,
+            "dir": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\182_gpu_tracer_remeasure\\full\\07_timing\\root\\architecture_d541383370f147bfbbd4930152b15c14",
+            "seconds": 43.41698569999994,
+            "layout_seconds": 24.248229400000014,
+            "layout_views": [
+              204,
+              210,
+              216,
+              222,
+              228,
+              234,
+              444,
+              450,
+              456,
+              462,
+              468,
+              474,
+              684,
+              690,
+              696,
+              702,
+              708,
+              714,
+              924,
+              930,
+              936,
+              942,
+              948,
+              954,
+              1164,
+              1170,
+              1176,
+              1182,
+              1188,
+              1194,
+              1404,
+              1410,
+              1416,
+              1422,
+              1428,
+              1434
+            ],
+            "timed_frames": 34560,
+            "renderer": "NVIDIA GeForce RTX 3080 Laptop GPU/PCIe/SSE2"
+          },
+          "root/interior_64566aa3646e4b5e87ec45e7e2775def": {
+            "timed": true,
+            "dir": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\182_gpu_tracer_remeasure\\full\\07_timing\\root\\interior_64566aa3646e4b5e87ec45e7e2775def",
+            "seconds": 27.26059699999996,
+            "layout_seconds": 15.162544700000012,
+            "layout_views": [
+              204,
+              210,
+              216,
+              222,
+              228,
+              234,
+              444,
+              450,
+              456,
+              462,
+              468,
+              474,
+              684,
+              690,
+              696,
+              702,
+              708,
+              714,
+              924,
+              930,
+              936,
+              942,
+              948,
+              954,
+              1164,
+              1170,
+              1176,
+              1182,
+              1188,
+              1194,
+              1404,
+              1410,
+              1416,
+              1422,
+              1428,
+              1434
+            ],
+            "timed_frames": 34560,
+            "renderer": "NVIDIA GeForce RTX 3080 Laptop GPU/PCIe/SSE2"
+          },
+          "root/organic_ce566539ee7c4e2dabe5767154a1cbfc": {
+            "timed": true,
+            "dir": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\182_gpu_tracer_remeasure\\full\\07_timing\\root\\organic_ce566539ee7c4e2dabe5767154a1cbfc",
+            "seconds": 28.28321310000001,
+            "layout_seconds": 15.132112900000038,
+            "layout_views": [
+              204,
+              210,
+              216,
+              222,
+              228,
+              234,
+              444,
+              450,
+              456,
+              462,
+              468,
+              474,
+              684,
+              690,
+              696,
+              702,
+              708,
+              714,
+              924,
+              930,
+              936,
+              942,
+              948,
+              954,
+              1164,
+              1170,
+              1176,
+              1182,
+              1188,
+              1194,
+              1404,
+              1410,
+              1416,
+              1422,
+              1428,
+              1434
+            ],
+            "timed_frames": 34560,
+            "renderer": "NVIDIA GeForce RTX 3080 Laptop GPU/PCIe/SSE2"
+          },
+          "root/interior_e6113364a9ce4495876a15af3e021606": {
+            "timed": true,
+            "dir": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\182_gpu_tracer_remeasure\\full\\07_timing\\root\\interior_e6113364a9ce4495876a15af3e021606",
+            "seconds": 30.307678500000065,
+            "layout_seconds": 17.179517999999916,
+            "layout_views": [
+              204,
+              210,
+              216,
+              222,
+              228,
+              234,
+              444,
+              450,
+              456,
+              462,
+              468,
+              474,
+              684,
+              690,
+              696,
+              702,
+              708,
+              714,
+              924,
+              930,
+              936,
+              942,
+              948,
+              954,
+              1164,
+              1170,
+              1176,
+              1182,
+              1188,
+              1194,
+              1404,
+              1410,
+              1416,
+              1422,
+              1428,
+              1434
+            ],
+            "timed_frames": 34560,
+            "renderer": "NVIDIA GeForce RTX 3080 Laptop GPU/PCIe/SSE2"
+          },
+          "root/clutter_cbc1a5745e7b4c2a959eae202d4e08a3": {
+            "timed": true,
+            "dir": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\182_gpu_tracer_remeasure\\full\\07_timing\\root\\clutter_cbc1a5745e7b4c2a959eae202d4e08a3",
+            "seconds": 30.299050899999997,
+            "layout_seconds": 15.153771300000017,
+            "layout_views": [
+              204,
+              210,
+              216,
+              222,
+              228,
+              234,
+              444,
+              450,
+              456,
+              462,
+              468,
+              474,
+              684,
+              690,
+              696,
+              702,
+              708,
+              714,
+              924,
+              930,
+              936,
+              942,
+              948,
+              954,
+              1164,
+              1170,
+              1176,
+              1182,
+              1188,
+              1194,
+              1404,
+              1410,
+              1416,
+              1422,
+              1428,
+              1434
+            ],
+            "timed_frames": 34560,
+            "renderer": "NVIDIA GeForce RTX 3080 Laptop GPU/PCIe/SSE2"
+          },
+          "root/clutter_ddc4513b011945ca996952bd1ff3204a": {
+            "timed": true,
+            "dir": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\182_gpu_tracer_remeasure\\full\\07_timing\\root\\clutter_ddc4513b011945ca996952bd1ff3204a",
+            "seconds": 53.53327249999995,
+            "layout_seconds": 32.33083529999999,
+            "layout_views": [
+              204,
+              210,
+              216,
+              222,
+              228,
+              234,
+              444,
+              450,
+              456,
+              462,
+              468,
+              474,
+              684,
+              690,
+              696,
+              702,
+              708,
+              714,
+              924,
+              930,
+              936,
+              942,
+              948,
+              954,
+              1164,
+              1170,
+              1176,
+              1182,
+              1188,
+              1194,
+              1404,
+              1410,
+              1416,
+              1422,
+              1428,
+              1434
+            ],
+            "timed_frames": 34560,
+            "renderer": "NVIDIA GeForce RTX 3080 Laptop GPU/PCIe/SSE2"
+          },
+          "root/organic_fa01dd548d3e4164bce483005d5c1f49": {
+            "timed": true,
+            "dir": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\182_gpu_tracer_remeasure\\full\\07_timing\\root\\organic_fa01dd548d3e4164bce483005d5c1f49",
+            "seconds": 29.29427099999998,
+            "layout_seconds": 16.165372100000013,
+            "layout_views": [
+              204,
+              210,
+              216,
+              222,
+              228,
+              234,
+              444,
+              450,
+              456,
+              462,
+              468,
+              474,
+              684,
+              690,
+              696,
+              702,
+              708,
+              714,
+              924,
+              930,
+              936,
+              942,
+              948,
+              954,
+              1164,
+              1170,
+              1176,
+              1182,
+              1188,
+              1194,
+              1404,
+              1410,
+              1416,
+              1422,
+              1428,
+              1434
+            ],
+            "timed_frames": 34560,
+            "renderer": "NVIDIA GeForce RTX 3080 Laptop GPU/PCIe/SSE2"
+          },
+          "root/interior_8160094ef724462d80ad46660461f5d1": {
+            "timed": true,
+            "dir": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\182_gpu_tracer_remeasure\\full\\07_timing\\root\\interior_8160094ef724462d80ad46660461f5d1",
+            "seconds": 28.30398009999999,
+            "layout_seconds": 16.170990800000027,
+            "layout_views": [
+              204,
+              210,
+              216,
+              222,
+              228,
+              234,
+              444,
+              450,
+              456,
+              462,
+              468,
+              474,
+              684,
+              690,
+              696,
+              702,
+              708,
+              714,
+              924,
+              930,
+              936,
+              942,
+              948,
+              954,
+              1164,
+              1170,
+              1176,
+              1182,
+              1188,
+              1194,
+              1404,
+              1410,
+              1416,
+              1422,
+              1428,
+              1434
+            ],
+            "timed_frames": 34560,
+            "renderer": "NVIDIA GeForce RTX 3080 Laptop GPU/PCIe/SSE2"
+          },
+          "root/architecture_c0fb4f8dfd284602971dce611ebf04ec": {
+            "timed": true,
+            "dir": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\182_gpu_tracer_remeasure\\full\\07_timing\\root\\architecture_c0fb4f8dfd284602971dce611ebf04ec",
+            "seconds": 29.27890429999991,
+            "layout_seconds": 17.170757200000025,
+            "layout_views": [
+              204,
+              210,
+              216,
+              222,
+              228,
+              234,
+              444,
+              450,
+              456,
+              462,
+              468,
+              474,
+              684,
+              690,
+              696,
+              702,
+              708,
+              714,
+              924,
+              930,
+              936,
+              942,
+              948,
+              954,
+              1164,
+              1170,
+              1176,
+              1182,
+              1188,
+              1194,
+              1404,
+              1410,
+              1416,
+              1422,
+              1428,
+              1434
+            ],
+            "timed_frames": 34560,
+            "renderer": "NVIDIA GeForce RTX 3080 Laptop GPU/PCIe/SSE2"
+          },
+          "root/architecture_870f1367c3bd4f5fb2256513cd40402f": {
+            "timed": true,
+            "dir": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\182_gpu_tracer_remeasure\\full\\07_timing\\root\\architecture_870f1367c3bd4f5fb2256513cd40402f",
+            "seconds": 32.31706000000008,
+            "layout_seconds": 18.189997100000028,
+            "layout_views": [
+              204,
+              210,
+              216,
+              222,
+              228,
+              234,
+              444,
+              450,
+              456,
+              462,
+              468,
+              474,
+              684,
+              690,
+              696,
+              702,
+              708,
+              714,
+              924,
+              930,
+              936,
+              942,
+              948,
+              954,
+              1164,
+              1170,
+              1176,
+              1182,
+              1188,
+              1194,
+              1404,
+              1410,
+              1416,
+              1422,
+              1428,
+              1434
+            ],
+            "timed_frames": 34560,
+            "renderer": "NVIDIA GeForce RTX 3080 Laptop GPU/PCIe/SSE2"
+          },
+          "root/thin_5c833c5c09034a46b928f6fbef3f9999": {
+            "timed": true,
+            "dir": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\182_gpu_tracer_remeasure\\full\\07_timing\\root\\thin_5c833c5c09034a46b928f6fbef3f9999",
+            "seconds": 31.318175899999915,
+            "layout_seconds": 17.159669499999836,
+            "layout_views": [
+              204,
+              210,
+              216,
+              222,
+              228,
+              234,
+              444,
+              450,
+              456,
+              462,
+              468,
+              474,
+              684,
+              690,
+              696,
+              702,
+              708,
+              714,
+              924,
+              930,
+              936,
+              942,
+              948,
+              954,
+              1164,
+              1170,
+              1176,
+              1182,
+              1188,
+              1194,
+              1404,
+              1410,
+              1416,
+              1422,
+              1428,
+              1434
+            ],
+            "timed_frames": 34560,
+            "renderer": "NVIDIA GeForce RTX 3080 Laptop GPU/PCIe/SSE2"
+          },
+          "root/interior_3791a3b9092f42de8fd2cd197fa8d34c": {
+            "timed": true,
+            "dir": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\182_gpu_tracer_remeasure\\full\\07_timing\\root\\interior_3791a3b9092f42de8fd2cd197fa8d34c",
+            "seconds": 29.298498899999913,
+            "layout_seconds": 17.1810895000001,
+            "layout_views": [
+              204,
+              210,
+              216,
+              222,
+              228,
+              234,
+              444,
+              450,
+              456,
+              462,
+              468,
+              474,
+              684,
+              690,
+              696,
+              702,
+              708,
+              714,
+              924,
+              930,
+              936,
+              942,
+              948,
+              954,
+              1164,
+              1170,
+              1176,
+              1182,
+              1188,
+              1194,
+              1404,
+              1410,
+              1416,
+              1422,
+              1428,
+              1434
+            ],
+            "timed_frames": 34560,
+            "renderer": "NVIDIA GeForce RTX 3080 Laptop GPU/PCIe/SSE2"
+          },
+          "root/clutter_17364d5099134979b6e54df14195d851": {
+            "timed": true,
+            "dir": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\182_gpu_tracer_remeasure\\full\\07_timing\\root\\clutter_17364d5099134979b6e54df14195d851",
+            "seconds": 44.45139389999986,
+            "layout_seconds": 28.293970799999897,
+            "layout_views": [
+              204,
+              210,
+              216,
+              222,
+              228,
+              234,
+              444,
+              450,
+              456,
+              462,
+              468,
+              474,
+              684,
+              690,
+              696,
+              702,
+              708,
+              714,
+              924,
+              930,
+              936,
+              942,
+              948,
+              954,
+              1164,
+              1170,
+              1176,
+              1182,
+              1188,
+              1194,
+              1404,
+              1410,
+              1416,
+              1422,
+              1428,
+              1434
+            ],
+            "timed_frames": 34560,
+            "renderer": "NVIDIA GeForce RTX 3080 Laptop GPU/PCIe/SSE2"
+          },
+          "root/thin_84d49dc0a9214b17ad48eda985f80dea": {
+            "timed": true,
+            "dir": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\182_gpu_tracer_remeasure\\full\\07_timing\\root\\thin_84d49dc0a9214b17ad48eda985f80dea",
+            "seconds": 34.34978789999991,
+            "layout_seconds": 18.187269200000173,
+            "layout_views": [
+              204,
+              210,
+              216,
+              222,
+              228,
+              234,
+              444,
+              450,
+              456,
+              462,
+              468,
+              474,
+              684,
+              690,
+              696,
+              702,
+              708,
+              714,
+              924,
+              930,
+              936,
+              942,
+              948,
+              954,
+              1164,
+              1170,
+              1176,
+              1182,
+              1188,
+              1194,
+              1404,
+              1410,
+              1416,
+              1422,
+              1428,
+              1434
+            ],
+            "timed_frames": 34560,
+            "renderer": "NVIDIA GeForce RTX 3080 Laptop GPU/PCIe/SSE2"
+          },
+          "root/architecture_db92d31d66a24188a6ce2edf806f36a8": {
+            "timed": true,
+            "dir": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\182_gpu_tracer_remeasure\\full\\07_timing\\root\\architecture_db92d31d66a24188a6ce2edf806f36a8",
+            "seconds": 199.95308079999995,
+            "layout_seconds": 80.7391391000001,
+            "layout_views": [
+              204,
+              210,
+              216,
+              222,
+              228,
+              234,
+              444,
+              450,
+              456,
+              462,
+              468,
+              474,
+              684,
+              690,
+              696,
+              702,
+              708,
+              714,
+              924,
+              930,
+              936,
+              942,
+              948,
+              954,
+              1164,
+              1170,
+              1176,
+              1182,
+              1188,
+              1194,
+              1404,
+              1410,
+              1416,
+              1422,
+              1428,
+              1434
+            ],
+            "timed_frames": 34560,
+            "renderer": "NVIDIA GeForce RTX 3080 Laptop GPU/PCIe/SSE2"
+          },
+          "root/organic_cefd12d475764ecd9b21c6abdb77d7eb": {
+            "timed": true,
+            "dir": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\182_gpu_tracer_remeasure\\full\\07_timing\\root\\organic_cefd12d475764ecd9b21c6abdb77d7eb",
+            "seconds": 36.38403119999998,
+            "layout_seconds": 21.20662420000008,
+            "layout_views": [
+              204,
+              210,
+              216,
+              222,
+              228,
+              234,
+              444,
+              450,
+              456,
+              462,
+              468,
+              474,
+              684,
+              690,
+              696,
+              702,
+              708,
+              714,
+              924,
+              930,
+              936,
+              942,
+              948,
+              954,
+              1164,
+              1170,
+              1176,
+              1182,
+              1188,
+              1194,
+              1404,
+              1410,
+              1416,
+              1422,
+              1428,
+              1434
+            ],
+            "timed_frames": 34560,
+            "renderer": "NVIDIA GeForce RTX 3080 Laptop GPU/PCIe/SSE2"
+          },
+          "classifier/bunny": {
+            "timed": true,
+            "dir": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\182_gpu_tracer_remeasure\\full\\07_timing\\classifier\\bunny",
+            "seconds": 29.27521999999999,
+            "layout_seconds": 15.107990400000062,
+            "layout_views": [
+              917,
+              945,
+              972,
+              999,
+              1026,
+              1053,
+              1997,
+              2025,
+              2052,
+              2079,
+              2106,
+              2133,
+              3077,
+              3105,
+              3132,
+              3159,
+              3186,
+              3213,
+              4157,
+              4185,
+              4212,
+              4239,
+              4266,
+              4293,
+              5237,
+              5265,
+              5292,
+              5319,
+              5346,
+              5373,
+              6317,
+              6345,
+              6372,
+              6399,
+              6426,
+              6453
+            ],
+            "timed_frames": 34560,
+            "renderer": "NVIDIA GeForce RTX 3080 Laptop GPU/PCIe/SSE2"
+          },
+          "hybrid61/bunny": {
+            "timed": true,
+            "dir": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\182_gpu_tracer_remeasure\\full\\07_timing\\hybrid61\\bunny",
+            "seconds": 33.33568629999991,
+            "layout_seconds": 17.140802099999974,
+            "layout_views": [
+              1,
+              32,
+              63,
+              90,
+              127,
+              150,
+              177,
+              196,
+              224,
+              251,
+              276,
+              311,
+              348,
+              384,
+              411,
+              446,
+              473,
+              500,
+              539,
+              567,
+              591,
+              614,
+              651,
+              689,
+              709,
+              740,
+              771,
+              790,
+              808,
+              839,
+              864,
+              897,
+              923,
+              947,
+              969,
+              996
+            ],
+            "timed_frames": 43200,
+            "renderer": "NVIDIA GeForce RTX 3080 Laptop GPU/PCIe/SSE2"
+          },
+          "hybrid47/bunny": {
+            "timed": true,
+            "dir": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\182_gpu_tracer_remeasure\\full\\07_timing\\hybrid47\\bunny",
+            "seconds": 11.118742399999974,
+            "layout_seconds": 17.15520700000002,
+            "layout_views": [
+              0,
+              5,
+              13,
+              17,
+              19,
+              27,
+              33,
+              37,
+              46,
+              54,
+              58,
+              67,
+              69,
+              70,
+              74,
+              78,
+              91,
+              96,
+              106,
+              113,
+              126,
+              133,
+              134,
+              136,
+              148,
+              149,
+              168,
+              178,
+              180,
+              186,
+              193,
+              205,
+              207,
+              219,
+              225,
+              234
+            ],
+            "timed_frames": 12000,
+            "renderer": "NVIDIA GeForce RTX 3080 Laptop GPU/PCIe/SSE2"
+          },
+          "structure/bunny": {
+            "timed": true,
+            "dir": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\182_gpu_tracer_remeasure\\full\\07_timing\\structure\\bunny",
+            "seconds": 29.25669700000003,
+            "layout_seconds": 15.125406000000112,
+            "layout_views": [
+              0,
+              166,
+              333,
+              500,
+              666,
+              833,
+              1000,
+              1166,
+              1333,
+              1500,
+              1666,
+              1833,
+              2000,
+              2166,
+              2333,
+              2500,
+              2666,
+              2833,
+              3000,
+              3166,
+              3333,
+              3500,
+              3666,
+              3833,
+              4000,
+              4166,
+              4333,
+              4500,
+              4666,
+              4833,
+              5000,
+              5166,
+              5333,
+              5500,
+              5666,
+              5833
+            ],
+            "timed_frames": 34560,
+            "renderer": "NVIDIA GeForce RTX 3080 Laptop GPU/PCIe/SSE2"
+          }
+        },
+        "timing_seconds": 1622.6846910999998
+      },
+      "seconds": 1720.0,
+      "metrics": {},
+      "code_sha256": "43da3e99144dad4bf2d220e7313327cc557f00fccb00edd0f4a94edc76051b1c",
+      "resume_sha256": "738800bd2b3be7ed8c05812b353f6a3736adfee139dc94815f49b75c926c9325",
+      "finished_utc": "2026-11-25T13:05:23+00:00",
+      "binaries": [
+        {
+          "path": "build-variants/x182/bin/nosp_x182_gpu_trace.exe",
+          "sha256": "8de12c9c2e8dd322b3f95e99f59e546f83314e6649c097ee58cdb203131875e7",
+          "stage": "timing"
+        }
+      ]
+    },
+    "shots": {
+      "outputs": {
+        "screenshots": {
+          "count": 450,
+          "index": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\182_gpu_tracer_remeasure\\full\\08_shots\\screenshots.json",
+          "differ": 8
+        }
+      },
+      "seconds": 50.7,
+      "metrics": {},
+      "code_sha256": "43da3e99144dad4bf2d220e7313327cc557f00fccb00edd0f4a94edc76051b1c",
+      "resume_sha256": "738800bd2b3be7ed8c05812b353f6a3736adfee139dc94815f49b75c926c9325",
+      "finished_utc": "2026-11-25T13:06:14+00:00",
+      "binaries": [
+        {
+          "path": "build-variants/x182/bin/nosp_x182_gpu_trace.exe",
+          "sha256": "8de12c9c2e8dd322b3f95e99f59e546f83314e6649c097ee58cdb203131875e7",
+          "stage": "shots"
+        }
+      ]
+    },
+    "score": {
+      "outputs": {
+        "scores_file": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\182_gpu_tracer_remeasure\\full\\09_score\\scores.json"
+      },
+      "seconds": 7.0,
+      "metrics": {},
+      "code_sha256": "43da3e99144dad4bf2d220e7313327cc557f00fccb00edd0f4a94edc76051b1c",
+      "resume_sha256": "738800bd2b3be7ed8c05812b353f6a3736adfee139dc94815f49b75c926c9325",
+      "finished_utc": "2026-11-25T13:06:21+00:00",
+      "binaries": []
+    }
+  }
+}

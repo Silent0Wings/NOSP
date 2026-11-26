@@ -1,0 +1,76 @@
+{
+ "quick": {
+  "learned_seed": "1337",
+  "baseline": {
+   "per_frame_us": {
+    "refit": 0.19404633441795605,
+    "sah_terms": 0.06970665382827546,
+    "features": 0.0,
+    "inference": 0.0,
+    "roots": 0.0,
+    "rebuild": 0.048456487814595925,
+    "second_refit": 0.008823212032671493,
+    "rest": 0.023791005378843218
+   },
+   "total_per_frame_us": 0.34482369347234215,
+   "share": {
+    "refit": 0.5627407225528145,
+    "sah_terms": 0.20215157817705626,
+    "features": 0.0,
+    "inference": 0.0,
+    "roots": 0.0,
+    "rebuild": 0.14052540104377298,
+    "second_refit": 0.025587603751420263,
+    "rest": 0.06899469447493597
+   }
+  },
+  "growth": {
+   "per_frame_us": {
+    "refit": 0.17697909057706354,
+    "sah_terms": 0.07428033069924962,
+    "features": 0.0,
+    "inference": 0.0,
+    "roots": 0.04721740321402484,
+    "rebuild": 0.000811391858689156,
+    "second_refit": 0.0025215402749186534,
+    "rest": 0.02770913573278438
+   },
+   "total_per_frame_us": 0.3295188923567302,
+   "share": {
+    "refit": 0.5370832892502859,
+    "sah_terms": 0.2254205522724181,
+    "features": 0.0,
+    "inference": 0.0,
+    "roots": 0.14329194564938108,
+    "rebuild": 0.0024623530775005164,
+    "second_refit": 0.007652187274861579,
+    "rest": 0.0840896724755528
+   }
+  },
+  "learned": {
+   "per_frame_us": {
+    "refit": 0.17645012949067004,
+    "sah_terms": 0.14781297728932866,
+    "features": 0.8385070804834319,
+    "inference": 0.3780608772162826,
+    "roots": 0.04785012285012285,
+    "rebuild": 0.0,
+    "second_refit": 0.0,
+    "rest": 0.08882541171392523
+   },
+   "total_per_frame_us": 1.6775065990437612,
+   "share": {
+    "refit": 0.10518595252695453,
+    "sah_terms": 0.08811469199202396,
+    "features": 0.4998532232072356,
+    "inference": 0.22537072428316576,
+    "roots": 0.0285245511865045,
+    "rebuild": 0.0,
+    "second_refit": 0.0,
+    "rest": 0.05295085680411564
+   }
+  },
+  "sentence_vs_growth": "the learned arm is slower than the growth rule (1.68 against 0.33 us per frame). The largest per-frame difference is the feature build: 0.84 against 0.00 us, +254 % of the the growth rule frame.",
+  "sentence_vs_baseline": "the learned arm is slower than the engine rule (1.68 against 0.34 us per frame). The largest per-frame difference is the feature build: 0.84 against 0.00 us, +243 % of the the engine rule frame."
+ }
+}

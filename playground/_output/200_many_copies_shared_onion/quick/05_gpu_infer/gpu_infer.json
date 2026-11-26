@@ -1,0 +1,39 @@
+{
+  "torch": "2.8.0+cu126",
+  "device": "NVIDIA GeForce RTX 3080 Laptop GPU",
+  "net": "seed1337_all.x149net of T100k_1",
+  "results": [
+    {
+      "batch": 1,
+      "per_call_us_median": 396.3999999996304,
+      "per_item_us_median": 396.3999999996304,
+      "per_call_us_min": 366.5999999995506,
+      "reps": 30,
+      "includes": "host-to-device copy, forward on CUDA, device-to-host read-back"
+    },
+    {
+      "batch": 4,
+      "per_call_us_median": 448.44999999948953,
+      "per_item_us_median": 112.11249999987238,
+      "per_call_us_min": 433.29999999919266,
+      "reps": 30,
+      "includes": "host-to-device copy, forward on CUDA, device-to-host read-back"
+    },
+    {
+      "batch": 16,
+      "per_call_us_median": 737.8999999998471,
+      "per_item_us_median": 46.11874999999044,
+      "per_call_us_min": 711.1999999995788,
+      "reps": 30,
+      "includes": "host-to-device copy, forward on CUDA, device-to-host read-back"
+    },
+    {
+      "batch": 64,
+      "per_call_us_median": 1967.2499999989768,
+      "per_item_us_median": 30.738281249984013,
+      "per_call_us_min": 1944.6999999992443,
+      "reps": 30,
+      "includes": "host-to-device copy, forward on CUDA, device-to-host read-back"
+    }
+  ]
+}

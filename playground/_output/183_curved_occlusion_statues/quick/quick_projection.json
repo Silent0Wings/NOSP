@@ -1,0 +1,51 @@
+{
+ "minutes": 171.48366750108642,
+ "low": 114.32244500072427,
+ "high": 228.64489000144854,
+ "parts_minutes": {
+  "timing": 106.25461281167907,
+  "labels": 16.118934154510498,
+  "headroom": 4.686079025268555,
+  "train": 2.7634403705596924,
+  "check": 14.165329456329346,
+  "share_equal": 27.495271682739258
+ },
+ "tool_sha256": "62527c4e68cab9721b74f67a13c1e86dba00c8ac735d95eca2248c519b613ed0",
+ "quick_timing_rows": [
+  {
+   "key": "armadillo_seed1337",
+   "mesh": "armadillo",
+   "seed": 1337,
+   "arms": [
+    "whole",
+    "whole_b",
+    "field",
+    "stored_mask",
+    "stored_mask_wide"
+   ],
+   "views": 12,
+   "repeats": 3,
+   "rounds_ms": 1931.9,
+   "triangles": 345944,
+   "units": 5406
+  },
+  {
+   "key": "dragon_res1_seed1337",
+   "mesh": "dragon_res1",
+   "seed": 1337,
+   "arms": [
+    "whole",
+    "whole_b",
+    "field",
+    "stored_mask",
+    "stored_mask_wide"
+   ],
+   "views": 12,
+   "repeats": 3,
+   "rounds_ms": 4028.0,
+   "triangles": 871414,
+   "units": 13616
+  }
+ ],
+ "basis": "this quick run's measured work rates, linear in views, rounds, arms and seeds; timing scaled by triangles; plus or minus a third; cooldown idle, profile and pictures not counted"
+}

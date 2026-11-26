@@ -1,0 +1,37 @@
+{
+  "0-14": {
+    "directions": 99,
+    "views": 594,
+    "oracle_gain_vs_fixed_plane_pct": 5.399199660701037,
+    "oracle_gain_vs_sah_pct": 5.399199660701037,
+    "fixed_plane_vs_sah": 1.0
+  },
+  "14-22": {
+    "directions": 36,
+    "views": 216,
+    "oracle_gain_vs_fixed_plane_pct": 6.035613766537029,
+    "oracle_gain_vs_sah_pct": 6.035613766537029,
+    "fixed_plane_vs_sah": 1.0
+  },
+  "22-40": {
+    "directions": 40,
+    "views": 240,
+    "oracle_gain_vs_fixed_plane_pct": 6.755383968054762,
+    "oracle_gain_vs_sah_pct": 6.755383968054762,
+    "fixed_plane_vs_sah": 1.0
+  },
+  "over 40": {
+    "directions": 5,
+    "views": 30,
+    "oracle_gain_vs_fixed_plane_pct": 2.435351661377383,
+    "oracle_gain_vs_sah_pct": 2.435351661377383,
+    "fixed_plane_vs_sah": 1.0
+  },
+  "near": {
+    "directions": 135,
+    "views": 810,
+    "oracle_gain_vs_fixed_plane_pct": 5.569048422099665,
+    "oracle_gain_vs_sah_pct": 5.569048422099665,
+    "fixed_plane_vs_sah": 1.0
+  }
+}

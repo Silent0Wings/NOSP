@@ -1,0 +1,122 @@
+{
+ "index": {
+  "quick_pair|20280100|coarse": {
+   "uploads": {
+    "baseline": "playground/_output/192_mip_residency_timed_retry/quick/07_schedule/schedule/quick_pair_20280100_coarse/uploads_baseline.csv",
+    "baseline_b": "playground/_output/192_mip_residency_timed_retry/quick/07_schedule/schedule/quick_pair_20280100_coarse/uploads_baseline.csv",
+    "oracle": "playground/_output/192_mip_residency_timed_retry/quick/07_schedule/schedule/quick_pair_20280100_coarse/uploads_oracle.csv",
+    "learned_seed1337": "playground/_output/192_mip_residency_timed_retry/quick/07_schedule/schedule/quick_pair_20280100_coarse/uploads_learned_seed1337.csv",
+    "learned_seed2024": "playground/_output/192_mip_residency_timed_retry/quick/07_schedule/schedule/quick_pair_20280100_coarse/uploads_learned_seed2024.csv",
+    "learned_seed7": "playground/_output/192_mip_residency_timed_retry/quick/07_schedule/schedule/quick_pair_20280100_coarse/uploads_learned_seed7.csv"
+   },
+   "stats": {
+    "baseline": {
+     "stall_uploads": 0.0,
+     "prefetch_uploads": 71.0,
+     "stall_bytes": 0.0,
+     "prefetch_bytes": 201728.0
+    },
+    "baseline_b": {
+     "stall_uploads": 0.0,
+     "prefetch_uploads": 71.0,
+     "stall_bytes": 0.0,
+     "prefetch_bytes": 201728.0
+    },
+    "oracle": {
+     "stall_uploads": 0.0,
+     "prefetch_uploads": 71.0,
+     "stall_bytes": 0.0,
+     "prefetch_bytes": 201728.0
+    },
+    "learned_seed1337": {
+     "stall_uploads": 35.0,
+     "prefetch_uploads": 238.0,
+     "stall_bytes": 462848.0,
+     "prefetch_bytes": 2250496.0
+    },
+    "learned_seed2024": {
+     "stall_uploads": 31.0,
+     "prefetch_uploads": 235.0,
+     "stall_bytes": 372736.0,
+     "prefetch_bytes": 1144384.0
+    },
+    "learned_seed7": {
+     "stall_uploads": 22.0,
+     "prefetch_uploads": 217.0,
+     "stall_bytes": 286720.0,
+     "prefetch_bytes": 1099840.0
+    }
+   },
+   "views": 36,
+   "float_rounding_plan_entries": {
+    "1337": 0,
+    "2024": 0,
+    "7": 0
+   }
+  },
+  "quick_pair|20280100|fine": {
+   "uploads": {
+    "baseline": "playground/_output/192_mip_residency_timed_retry/quick/07_schedule/schedule/quick_pair_20280100_fine/uploads_baseline.csv",
+    "baseline_b": "playground/_output/192_mip_residency_timed_retry/quick/07_schedule/schedule/quick_pair_20280100_fine/uploads_baseline.csv",
+    "oracle": "playground/_output/192_mip_residency_timed_retry/quick/07_schedule/schedule/quick_pair_20280100_fine/uploads_oracle.csv",
+    "learned_seed1337": "playground/_output/192_mip_residency_timed_retry/quick/07_schedule/schedule/quick_pair_20280100_fine/uploads_learned_seed1337.csv",
+    "learned_seed2024": "playground/_output/192_mip_residency_timed_retry/quick/07_schedule/schedule/quick_pair_20280100_fine/uploads_learned_seed2024.csv",
+    "learned_seed7": "playground/_output/192_mip_residency_timed_retry/quick/07_schedule/schedule/quick_pair_20280100_fine/uploads_learned_seed7.csv"
+   },
+   "stats": {
+    "baseline": {
+     "stall_uploads": 0.0,
+     "prefetch_uploads": 71.0,
+     "stall_bytes": 0.0,
+     "prefetch_bytes": 201728.0
+    },
+    "baseline_b": {
+     "stall_uploads": 0.0,
+     "prefetch_uploads": 71.0,
+     "stall_bytes": 0.0,
+     "prefetch_bytes": 201728.0
+    },
+    "oracle": {
+     "stall_uploads": 0.0,
+     "prefetch_uploads": 71.0,
+     "stall_bytes": 0.0,
+     "prefetch_bytes": 201728.0
+    },
+    "learned_seed1337": {
+     "stall_uploads": 36.0,
+     "prefetch_uploads": 43.0,
+     "stall_bytes": 589824.0,
+     "prefetch_bytes": 616960.0
+    },
+    "learned_seed2024": {
+     "stall_uploads": 36.0,
+     "prefetch_uploads": 100.0,
+     "stall_bytes": 589824.0,
+     "prefetch_bytes": 404800.0
+    },
+    "learned_seed7": {
+     "stall_uploads": 36.0,
+     "prefetch_uploads": 32.0,
+     "stall_bytes": 589824.0,
+     "prefetch_bytes": 248384.0
+    }
+   },
+   "views": 36,
+   "float_rounding_plan_entries": {
+    "1337": 0,
+    "2024": 0,
+    "7": 0
+   }
+  }
+ },
+ "estimates_s": {
+  "coarse": 3.196387328,
+  "fine": 1.876754432
+ },
+ "rate": {
+  "bytes_per_ns": 1.0,
+  "decide_ns_per_entry": 6.0,
+  "source": "default values (quick run)"
+ },
+ "skip_fine": true
+}

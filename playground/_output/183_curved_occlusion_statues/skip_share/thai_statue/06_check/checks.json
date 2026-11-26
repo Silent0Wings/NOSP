@@ -1,0 +1,26 @@
+[
+ {
+  "mesh": "thai_statue",
+  "seed": 1337,
+  "model": "atlas",
+  "kind": "0",
+  "D": "256",
+  "K": "1792",
+  "views": "16",
+  "fallback_views": "0",
+  "units": "2500000",
+  "max_abs_err": "1.91e-06",
+  "differing_units": "0",
+  "boundary_units": "1174",
+  "half_vs_exact_max": "0.00137",
+  "avx2_max": "6.68e-06",
+  "theta_max": "0",
+  "vertex_pass": "1",
+  "vertex_pass_differing": "0",
+  "uniform_path": "1",
+  "uniform_max_abs_err": "6.68e-06",
+  "uniform_differing": "0",
+  "teeth": "1",
+  "ok": "1"
+ }
+]

@@ -1,0 +1,92 @@
+{
+  "K": 5,
+  "alpha": 0.75,
+  "builder": "PathWeightedBuilder",
+  "ci": 1.2,
+  "ct": 1.0,
+  "entries": [
+    {
+      "bytes": 53912,
+      "crc32": 1166029013,
+      "medoid_segment": 1,
+      "pooled_tree_kept": true,
+      "whole_path_reference": false
+    },
+    {
+      "bytes": 63704,
+      "crc32": 3428369685,
+      "medoid_segment": 3,
+      "pooled_tree_kept": true,
+      "whole_path_reference": false
+    },
+    {
+      "bytes": 70360,
+      "crc32": 3809664988,
+      "medoid_segment": 6,
+      "pooled_tree_kept": true,
+      "whole_path_reference": false
+    },
+    {
+      "bytes": 64600,
+      "crc32": 477145492,
+      "medoid_segment": 10,
+      "pooled_tree_kept": true,
+      "whole_path_reference": false
+    },
+    {
+      "bytes": 59032,
+      "crc32": 1913210702,
+      "medoid_segment": 14,
+      "pooled_tree_kept": true,
+      "whole_path_reference": false
+    },
+    {
+      "bytes": 97752,
+      "crc32": 31207943,
+      "medoid_segment": 4294967295,
+      "pooled_tree_kept": false,
+      "whole_path_reference": true
+    }
+  ],
+  "frames_N_path": 720,
+  "grid_resolution_M": 16,
+  "group_of_segment": [
+    0,
+    0,
+    1,
+    1,
+    1,
+    2,
+    2,
+    2,
+    2,
+    3,
+    3,
+    3,
+    3,
+    4,
+    4,
+    4
+  ],
+  "mesh": "bunny",
+  "mesh_path": "external/3d/bunny.obj.txt",
+  "mesh_sha256": "856d20b21999d576f71f8aaee2d926df22fb10c800d7b8f7cbda13f65c030a9f",
+  "pose_file": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\178_path_swap_recheck\\quick\\01_paths\\bunny\\great_circle.csv",
+  "pose_sha256": "6bb08c343b1d977ec4e8b782c374f2ab4d10d155806e845ffc3c83b7e27e42ca",
+  "power_ac_line_status": 1,
+  "ray_fp": "f10e52e72179f298e7d926eada8e4084e9407cc73693c12398177f1885591458",
+  "segmentation_fp": "d0e718d3a2bee08ff0f163b93632292119466372edd866e99f7e489e4be58a27",
+  "segments_N": 16,
+  "smoke": false,
+  "subcommand": "build",
+  "threads": 16,
+  "timings_s": {
+    "bucket": 1.8638135,
+    "cost_matrix": 0.1625038,
+    "rays": 0.0323472,
+    "save": 0.0027927,
+    "segmentation": 0.0002574,
+    "total": 2.0650338
+  },
+  "tool": "nosp_swap_scheduler"
+}

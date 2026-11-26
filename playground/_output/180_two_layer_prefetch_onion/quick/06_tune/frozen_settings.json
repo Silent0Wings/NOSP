@@ -1,0 +1,60 @@
+{
+ "settings": {
+  "chosen": {
+   "chain": 2,
+   "chain_frames": 8,
+   "keep_retired": true,
+   "lead": 2,
+   "margin": 0.1,
+   "min_outcomes": 8,
+   "miss_ahead": true,
+   "retire_miss": true,
+   "same_frame": true,
+   "share": 0.25,
+   "sleep_frames": 64,
+   "split": 1,
+   "use_accel": true,
+   "wide_steps": 1,
+   "window": 64,
+   "zone_max_deg": 4.0
+  },
+  "grid": {
+   "paths": [
+    "own",
+    "s0.5_nNone"
+   ],
+   "points": [
+    {
+     "lead": 2,
+     "share": 0.25
+    },
+    {
+     "lead": 4,
+     "share": 0.25
+    }
+   ],
+   "scores": [
+    {
+     "mean_frame_ns": 6650.171354166666,
+     "point": {
+      "lead": 2,
+      "share": 0.25
+     },
+     "views": 48
+    },
+    {
+     "mean_frame_ns": 6806.677729166667,
+     "point": {
+      "lead": 4,
+      "share": 0.25
+     },
+     "views": 48
+    }
+   ],
+   "tune_meshes": [
+    "T100k_1"
+   ]
+  }
+ },
+ "sha256": "556cff5d64bb63c7a02f2dbbb3a497eb1255abc5f97922db974edabc7221efdc"
+}

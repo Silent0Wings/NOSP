@@ -1,0 +1,97 @@
+{
+ "decision": "room",
+ "recheck_equal": {
+  "quick_pair": true
+ },
+ "meshes": {
+  "quick_pair": {
+   "name": "quick_pair",
+   "tier": "quick",
+   "textures": 16,
+   "views_scored": 106,
+   "budget_bytes": 223692.80000000002,
+   "need_bytes": 4029440.0,
+   "miss_feedback_bytes": 311296.0,
+   "miss_oracle_bytes": 0.0,
+   "room_pct": 7.72554002541296,
+   "relative_room_pct": 100.0,
+   "arms": {
+    "feedback": {
+     "missed_bytes": 311296.0,
+     "missed_share": 0.07725540025412961,
+     "room_reached_pct": 0.0,
+     "missed_by_mip": [
+      0,
+      0,
+      2,
+      11,
+      0,
+      0,
+      0,
+      0
+     ],
+     "prefetch_bytes_per_view": 5458.11320754717
+    },
+    "oracle": {
+     "missed_bytes": 0.0,
+     "missed_share": 0.0,
+     "room_reached_pct": 7.72554002541296,
+     "missed_by_mip": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "prefetch_bytes_per_view": 5458.11320754717
+    },
+    "constant": {
+     "missed_bytes": 2965504.0,
+     "missed_share": 0.7359593392630241,
+     "room_reached_pct": -65.87039390088945,
+     "missed_by_mip": [
+      0,
+      0,
+      33,
+      49,
+      0,
+      0,
+      0,
+      0
+     ],
+     "prefetch_bytes_per_view": 2057.6603773584907
+    },
+    "distance_rule": {
+     "missed_bytes": 868352.0,
+     "missed_share": 0.21550190597204574,
+     "room_reached_pct": -13.824650571791613,
+     "missed_by_mip": [
+      0,
+      0,
+      7,
+      25,
+      0,
+      0,
+      0,
+      0
+     ],
+     "prefetch_bytes_per_view": 19987.32075471698
+    }
+   },
+   "missing_models": [
+    1337,
+    2024,
+    7
+   ],
+   "sweep": {
+    "0.005": 12.02033036848793,
+    "0.010": 7.72554002541296,
+    "0.015": 2.4396442185514613
+   },
+   "budget_binding": false
+  }
+ }
+}

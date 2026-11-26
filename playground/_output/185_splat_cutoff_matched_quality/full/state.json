@@ -1,0 +1,269 @@
+{
+  "fingerprint": "19d917de61f1dfe6",
+  "config_fingerprint": "ca4f5300fa562f19",
+  "stages": {
+    "dataset_check": {
+      "outputs": {
+        "dataset": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\33_gaussian_splat_view_culling\\full\\01_dataset\\splat_dataset.csv",
+        "dataset_sha256": "90ac60c3d9e6fc62ede22e3afed189728f5656c381cba188d2a2d981884800f3",
+        "rows": 1536,
+        "datagen": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\build\\bin\\nosp_splat_datagen.exe"
+      },
+      "seconds": 0.0,
+      "metrics": {},
+      "code_sha256": "eb26474ccb747cafc37ba1fc353e7ce4408910ebea132f00bfaeb43c52f372fd",
+      "resume_sha256": "72ebf8803d7e430ac0acdaf5cf1603e8bdcb6c0344568476831a16c2ba72b1ab",
+      "finished_utc": "2026-11-25T21:53:11+00:00",
+      "binaries": []
+    },
+    "features_split": {
+      "outputs": {
+        "arrays": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\185_splat_cutoff_matched_quality\\full\\02_features_split\\arrays.npz",
+        "split_file": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\185_splat_cutoff_matched_quality\\full\\02_features_split\\split.json",
+        "median_distance": 0.9836933035063551,
+        "rows": {
+          "train": 612,
+          "selection": 306,
+          "calibration": 309,
+          "test": 309
+        },
+        "cap_rows": {
+          "train": 39,
+          "selection": 6,
+          "calibration": 18,
+          "test": 6
+        },
+        "groups": 512
+      },
+      "seconds": 0.1,
+      "metrics": {},
+      "code_sha256": "eb26474ccb747cafc37ba1fc353e7ce4408910ebea132f00bfaeb43c52f372fd",
+      "resume_sha256": "72ebf8803d7e430ac0acdaf5cf1603e8bdcb6c0344568476831a16c2ba72b1ab",
+      "finished_utc": "2026-11-25T21:53:11+00:00",
+      "binaries": []
+    },
+    "baselines": {
+      "outputs": {
+        "baseline_csv": {
+          "base_const": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\185_splat_cutoff_matched_quality\\full\\03_baselines\\pred_base_const.csv",
+          "base_teleport": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\185_splat_cutoff_matched_quality\\full\\03_baselines\\pred_base_teleport.csv",
+          "base_table": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\185_splat_cutoff_matched_quality\\full\\03_baselines\\pred_base_table.csv"
+        },
+        "baseline_margins": {
+          "base_const": 0.3667515815,
+          "base_teleport": 0.40773046,
+          "base_table": 0.06065016900000009
+        },
+        "test_rows": 309
+      },
+      "seconds": 0.0,
+      "metrics": {},
+      "code_sha256": "eb26474ccb747cafc37ba1fc353e7ce4408910ebea132f00bfaeb43c52f372fd",
+      "resume_sha256": "72ebf8803d7e430ac0acdaf5cf1603e8bdcb6c0344568476831a16c2ba72b1ab",
+      "finished_utc": "2026-11-25T21:53:11+00:00",
+      "binaries": []
+    },
+    "train": {
+      "outputs": {
+        "selection": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\185_splat_cutoff_matched_quality\\full\\04_train\\selection.json",
+        "chosen": {
+          "tau": 0.99,
+          "seed": 3,
+          "file": "fit_t0.99_s3.pt",
+          "best_epoch": 845,
+          "sel_val_loss": 0.003743696492165327,
+          "epochs_run": 1145,
+          "train_seconds": 4.83,
+          "sel_margin": 0.06865012645721436,
+          "sel_score": 0.7577663204249214,
+          "sel_raw_coverage": 0.8954248366013072
+        },
+        "chosen_ckpt": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\185_splat_cutoff_matched_quality\\full\\04_train\\fit_t0.99_s3.pt",
+        "rule": "lowest selection score: mean of clip(prediction + conformal margin at level 0.995, selection views only); ties: lower tau, then lower seed",
+        "train_device": {
+          "device": "cuda",
+          "device_name": "NVIDIA GeForce RTX 3080 Laptop GPU",
+          "torch_build": "torch 2.8.0+cu126 (cuda 12.6)",
+          "cpu_fallback": false
+        }
+      },
+      "seconds": 57.1,
+      "metrics": {},
+      "code_sha256": "eb26474ccb747cafc37ba1fc353e7ce4408910ebea132f00bfaeb43c52f372fd",
+      "resume_sha256": "72ebf8803d7e430ac0acdaf5cf1603e8bdcb6c0344568476831a16c2ba72b1ab",
+      "finished_utc": "2026-11-25T21:54:08+00:00",
+      "binaries": []
+    },
+    "calibrate_export": {
+      "outputs": {
+        "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\185_splat_cutoff_matched_quality\\full\\05_calibrate_export\\splat_cutoff_185.onnx",
+        "onnx_sha256": "8668559b69e668820f25e987cd19fdb1310d950ece4339222968bbffc201e5d0",
+        "margins": {
+          "model_scalar": 0.06543344209460444,
+          "model_grid": 0.0889202356338501
+        },
+        "parity_max_abs_err": 1.7881393432617188e-07,
+        "model_csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\185_splat_cutoff_matched_quality\\full\\05_calibrate_export\\pred_model.csv"
+      },
+      "seconds": 2.5,
+      "metrics": {
+        "onnx_parity_max_abs_err": 1.7881393432617188e-07,
+        "margin_model_scalar": 0.06543344209460444,
+        "margin_model_grid": 0.0889202356338501
+      },
+      "code_sha256": "eb26474ccb747cafc37ba1fc353e7ce4408910ebea132f00bfaeb43c52f372fd",
+      "resume_sha256": "72ebf8803d7e430ac0acdaf5cf1603e8bdcb6c0344568476831a16c2ba72b1ab",
+      "finished_utc": "2026-11-25T21:54:10+00:00",
+      "binaries": []
+    },
+    "infer_cost": {
+      "outputs": {
+        "model_onnx_batch1": {
+          "poses": 309,
+          "p50_us": 17.6,
+          "p99_us": 25.168000000000006,
+          "mean_us": 18.191262135922333,
+          "backend": "onnxruntime CPUExecutionProvider, batch 1",
+          "network": true
+        },
+        "network_with_features_batch1": {
+          "poses": 309,
+          "p50_us": 1228.7,
+          "p99_us": 1410.4240000000007,
+          "mean_us": 1232.9825242718446,
+          "includes": "pose_features + ONNX run, batch 1, CPU",
+          "network": true
+        },
+        "pose_table_numpy": {
+          "poses": 309,
+          "p50_us": 20.6,
+          "p99_us": 32.95200000000001,
+          "mean_us": 21.13171521035599,
+          "backend": "numpy, one pose at a time, CPU",
+          "network": false
+        },
+        "note": "Per-pose CPU time only. Not converted into tile keys and not gated."
+      },
+      "seconds": 0.5,
+      "metrics": {
+        "network_with_features_p50_us": 1228.7,
+        "onnx_p50_us": 17.6,
+        "onnx_p99_us": 25.168,
+        "table_p50_us": 20.6
+      },
+      "code_sha256": "eb26474ccb747cafc37ba1fc353e7ce4408910ebea132f00bfaeb43c52f372fd",
+      "resume_sha256": "72ebf8803d7e430ac0acdaf5cf1603e8bdcb6c0344568476831a16c2ba72b1ab",
+      "finished_utc": "2026-11-25T21:54:11+00:00",
+      "binaries": []
+    },
+    "eval": {
+      "outputs": {
+        "eval": {
+          "model": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\185_splat_cutoff_matched_quality\\full\\07_eval\\model\\eval.csv",
+          "base_const": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\185_splat_cutoff_matched_quality\\full\\07_eval\\base_const\\eval.csv",
+          "base_teleport": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\185_splat_cutoff_matched_quality\\full\\07_eval\\base_teleport\\eval.csv",
+          "base_table": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\185_splat_cutoff_matched_quality\\full\\07_eval\\base_table\\eval.csv"
+        }
+      },
+      "seconds": 192.3,
+      "metrics": {},
+      "code_sha256": "eb26474ccb747cafc37ba1fc353e7ce4408910ebea132f00bfaeb43c52f372fd",
+      "resume_sha256": "72ebf8803d7e430ac0acdaf5cf1603e8bdcb6c0344568476831a16c2ba72b1ab",
+      "finished_utc": "2026-11-25T21:57:23+00:00",
+      "binaries": [
+        {
+          "path": "build/bin/nosp_splat_datagen.exe",
+          "sha256": "b0ca22ceace2a939952b1ee284e8df15b8de8611b0af13127f634af660be6522",
+          "stage": "eval"
+        }
+      ]
+    },
+    "summary": {
+      "outputs": {
+        "_decision": {
+          "verdict": "FAIL",
+          "passed": 0,
+          "total": 2,
+          "report": "reports/summary.md",
+          "detail": "at least one network arm must satisfy frac_views_at_40db >= 0.99 and min_psnr_db >= 35 and key_reduction_vs_b0 >= 0.15 and beats_base_const >= 1 and beats_base_teleport >= 1 and beats_base_table >= 1: 0/2 pass; chosen fit_t0.99_s3.pt"
+        },
+        "gated_arms": [
+          {
+            "unit": "model_scalar",
+            "frac_views_at_40db": 1.0,
+            "min_psnr_db": 42.528503,
+            "key_reduction_vs_b0": 0.11782763698755905,
+            "beats_base_const": 1,
+            "beats_base_teleport": 1,
+            "beats_base_table": 0,
+            "tile_keys_sum": 25342461.0,
+            "mean_eta": 0.3410091911539309
+          },
+          {
+            "unit": "model_grid",
+            "frac_views_at_40db": 1.0,
+            "min_psnr_db": 42.8799519,
+            "key_reduction_vs_b0": 0.08863624140561599,
+            "beats_base_const": 1,
+            "beats_base_teleport": 1,
+            "beats_base_table": 0,
+            "tile_keys_sum": 26181052.0,
+            "mean_eta": 0.2506004407220343
+          }
+        ],
+        "reported_arms": [
+          {
+            "unit": "base_const",
+            "frac_views_at_40db": 1.0,
+            "min_psnr_db": 200.0,
+            "key_reduction_vs_b0": 0.0,
+            "beats_base_const": 0,
+            "beats_base_teleport": 0,
+            "beats_base_table": 0,
+            "tile_keys_sum": 28727335.0,
+            "mean_eta": 0.0
+          },
+          {
+            "unit": "base_teleport",
+            "frac_views_at_40db": 1.0,
+            "min_psnr_db": 54.4849171,
+            "key_reduction_vs_b0": 0.0006123784193695636,
+            "beats_base_const": 0,
+            "beats_base_teleport": 0,
+            "beats_base_table": 0,
+            "tile_keys_sum": 28709743.0,
+            "mean_eta": 0.0029430215996267555
+          },
+          {
+            "unit": "base_table",
+            "frac_views_at_40db": 1.0,
+            "min_psnr_db": 40.4057531,
+            "key_reduction_vs_b0": 0.13371463102999281,
+            "beats_base_const": 1,
+            "beats_base_teleport": 1,
+            "beats_base_table": 0,
+            "tile_keys_sum": 24886070.0,
+            "mean_eta": 0.4041658632291147
+          }
+        ]
+      },
+      "seconds": 0.0,
+      "metrics": {
+        "model_scalar_frac_views_40db": 1.0,
+        "model_scalar_key_reduction_vs_b0": 0.11782763698755905,
+        "model_grid_frac_views_40db": 1.0,
+        "model_grid_key_reduction_vs_b0": 0.08863624140561599,
+        "base_const_frac_views_40db": 1.0,
+        "base_const_key_reduction_vs_b0": 0.0,
+        "base_teleport_frac_views_40db": 1.0,
+        "base_teleport_key_reduction_vs_b0": 0.0006123784193695636,
+        "base_table_frac_views_40db": 1.0,
+        "base_table_key_reduction_vs_b0": 0.13371463102999281
+      },
+      "code_sha256": "eb26474ccb747cafc37ba1fc353e7ce4408910ebea132f00bfaeb43c52f372fd",
+      "resume_sha256": "72ebf8803d7e430ac0acdaf5cf1603e8bdcb6c0344568476831a16c2ba72b1ab",
+      "finished_utc": "2026-11-25T21:57:23+00:00",
+      "binaries": []
+    }
+  }
+}

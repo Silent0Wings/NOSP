@@ -1,0 +1,195 @@
+{
+  "idea": "185_splat_cutoff_matched_quality",
+  "verdict": "FAIL",
+  "exit_code": 4,
+  "gate": "Gate A (owner's choice 2026-11-25). Quality: at least one network arm (pred_scalar or pred_grid) keeps at least 99% of the test views at 40 dB or more, with none below 35 dB, on rendered PSNR. It removes at least 15% of tile keys against no cutoff (b0_frustum). It uses at least 5% fewer tile keys than each of base_const, base_teleport and base_table, which get the same margin procedure. Eta is reported, not gated. The test set is the direction-grouped split. PASS when at least one network arm meets all of this.",
+  "passed": 0,
+  "total": 2,
+  "key_metrics": {
+    "onnx_parity_max_abs_err": 5.960464477539063e-08,
+    "margin_model_scalar": 0.4583824872970581,
+    "margin_model_grid": 0.5375844240188599,
+    "network_with_features_p50_us": 1192.55,
+    "onnx_p50_us": 20.85,
+    "onnx_p99_us": 22.167,
+    "table_p50_us": 11.95,
+    "model_scalar_frac_views_40db": 1.0,
+    "model_scalar_key_reduction_vs_b0": 0.0,
+    "model_grid_frac_views_40db": 1.0,
+    "model_grid_key_reduction_vs_b0": 0.0,
+    "base_const_frac_views_40db": 1.0,
+    "base_const_key_reduction_vs_b0": 0.0,
+    "base_teleport_frac_views_40db": 1.0,
+    "base_teleport_key_reduction_vs_b0": 0.0,
+    "base_table_frac_views_40db": 1.0,
+    "base_table_key_reduction_vs_b0": 0.0
+  },
+  "mode": "quick",
+  "dataset": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\33_gaussian_splat_view_culling\\quick\\01_dataset\\splat_dataset.csv",
+  "report": "reports/summary.md",
+  "detail": "at least one network arm must satisfy frac_views_at_40db >= 0.99 and min_psnr_db >= 35 and key_reduction_vs_b0 >= 0.15 and beats_base_const >= 1 and beats_base_teleport >= 1 and beats_base_table >= 1: 0/2 pass; chosen fit_t0.60_s2.pt",
+  "finished_utc": "2026-11-25T21:43:36+00:00",
+  "provenance": {
+    "flow_sha256": "af8c226149fb701002f211c61e5f6ea50c5946c15d000e75097abc5fc7acc84f",
+    "shared_sha256": "5cb29641ffbb8f7a33ec83e519149985ab54d2237680b70132604755e4b9b108",
+    "imported_sha256": {
+      "tools/training/onnx_provenance.py": "11f699af2323b1e19f5441bb0b12eea45961380bf69e7267ae930e050cb8b56a"
+    },
+    "shared_scoped_sha256": "7f443fbdaf306e8af5db6e01f2ec6ac1c4eb51fe908269a9314521f46ddd36bb",
+    "shared_modules": [
+      "flow_common.py",
+      "gate_spec.py",
+      "gpu_train.py",
+      "import_scan.py",
+      "pipeline.py",
+      "predict_onnx.py",
+      "stages.py",
+      "thermal.py"
+    ],
+    "git_commit": "7ab81c451b6d29baf1057bff0f19169e81b6eaa5",
+    "git_dirty": true,
+    "hardware": {
+      "machine_id": "amd-5900hs-laptop",
+      "cpu": "AMD Ryzen 9 5900HS with Radeon Graphics",
+      "cores": 8,
+      "threads": 16,
+      "ram_gb": 31.4,
+      "os": "Microsoft Windows 11 Pro 10.0.26200",
+      "gpus": [
+        {
+          "name": "Meta Virtual Monitor",
+          "driver": "11.1.45.729"
+        },
+        {
+          "name": "NVIDIA GeForce RTX 3080 Laptop GPU",
+          "driver": "32.0.16.1088"
+        },
+        {
+          "name": "AMD Radeon(TM) Graphics",
+          "driver": "31.0.21924.61"
+        }
+      ],
+      "power_plan": "Turbo",
+      "battery_status": 2
+    },
+    "binaries": [
+      {
+        "path": "build/bin/nosp_splat_datagen.exe",
+        "sha256": "b0ca22ceace2a939952b1ee284e8df15b8de8611b0af13127f634af660be6522",
+        "stage": "eval"
+      }
+    ],
+    "stages": [
+      {
+        "name": "dataset_check",
+        "status": "ran",
+        "code_sha256": "eb26474ccb747cafc37ba1fc353e7ce4408910ebea132f00bfaeb43c52f372fd",
+        "resume_sha256": "72ebf8803d7e430ac0acdaf5cf1603e8bdcb6c0344568476831a16c2ba72b1ab",
+        "finished_utc": "2026-11-25T21:43:19+00:00"
+      },
+      {
+        "name": "features_split",
+        "status": "ran",
+        "code_sha256": "eb26474ccb747cafc37ba1fc353e7ce4408910ebea132f00bfaeb43c52f372fd",
+        "resume_sha256": "72ebf8803d7e430ac0acdaf5cf1603e8bdcb6c0344568476831a16c2ba72b1ab",
+        "finished_utc": "2026-11-25T21:43:19+00:00"
+      },
+      {
+        "name": "baselines",
+        "status": "ran",
+        "code_sha256": "eb26474ccb747cafc37ba1fc353e7ce4408910ebea132f00bfaeb43c52f372fd",
+        "resume_sha256": "72ebf8803d7e430ac0acdaf5cf1603e8bdcb6c0344568476831a16c2ba72b1ab",
+        "finished_utc": "2026-11-25T21:43:19+00:00"
+      },
+      {
+        "name": "train",
+        "status": "ran",
+        "code_sha256": "eb26474ccb747cafc37ba1fc353e7ce4408910ebea132f00bfaeb43c52f372fd",
+        "resume_sha256": "72ebf8803d7e430ac0acdaf5cf1603e8bdcb6c0344568476831a16c2ba72b1ab",
+        "finished_utc": "2026-11-25T21:43:25+00:00"
+      },
+      {
+        "name": "calibrate_export",
+        "status": "ran",
+        "code_sha256": "eb26474ccb747cafc37ba1fc353e7ce4408910ebea132f00bfaeb43c52f372fd",
+        "resume_sha256": "72ebf8803d7e430ac0acdaf5cf1603e8bdcb6c0344568476831a16c2ba72b1ab",
+        "finished_utc": "2026-11-25T21:43:27+00:00"
+      },
+      {
+        "name": "infer_cost",
+        "status": "ran",
+        "code_sha256": "eb26474ccb747cafc37ba1fc353e7ce4408910ebea132f00bfaeb43c52f372fd",
+        "resume_sha256": "72ebf8803d7e430ac0acdaf5cf1603e8bdcb6c0344568476831a16c2ba72b1ab",
+        "finished_utc": "2026-11-25T21:43:28+00:00"
+      },
+      {
+        "name": "eval",
+        "status": "ran",
+        "code_sha256": "eb26474ccb747cafc37ba1fc353e7ce4408910ebea132f00bfaeb43c52f372fd",
+        "resume_sha256": "72ebf8803d7e430ac0acdaf5cf1603e8bdcb6c0344568476831a16c2ba72b1ab",
+        "finished_utc": "2026-11-25T21:43:28+00:00"
+      },
+      {
+        "name": "summary",
+        "status": "ran",
+        "code_sha256": "eb26474ccb747cafc37ba1fc353e7ce4408910ebea132f00bfaeb43c52f372fd",
+        "resume_sha256": "72ebf8803d7e430ac0acdaf5cf1603e8bdcb6c0344568476831a16c2ba72b1ab",
+        "finished_utc": "2026-11-25T21:43:28+00:00"
+      }
+    ],
+    "gate_spec": {
+      "A": {
+        "quantifier": "any",
+        "unit": "network arm",
+        "criteria": [
+          {
+            "metric": "frac_views_at_40db",
+            "op": ">=",
+            "threshold": 0.99
+          },
+          {
+            "metric": "min_psnr_db",
+            "op": ">=",
+            "threshold": 35.0
+          },
+          {
+            "metric": "key_reduction_vs_b0",
+            "op": ">=",
+            "threshold": 0.15
+          },
+          {
+            "metric": "beats_base_const",
+            "op": ">=",
+            "threshold": 1
+          },
+          {
+            "metric": "beats_base_teleport",
+            "op": ">=",
+            "threshold": 1
+          },
+          {
+            "metric": "beats_base_table",
+            "op": ">=",
+            "threshold": 1
+          }
+        ],
+        "quantifier_phrase": "at least one network arm",
+        "at_least": null,
+        "required_units": [],
+        "min_units": 2,
+        "baseline": "b0_frustum (no cutoff) for the reduction; base_const, base_teleport and base_table (same margin procedure) for the matched comparison",
+        "baseline_nested": false,
+        "model_scored": true,
+        "min_views_full": 256,
+        "min_seeds_full": 3,
+        "notes": "",
+        "describe": "at least one network arm: frac_views_at_40db >= 0.99 and min_psnr_db >= 35 and key_reduction_vs_b0 >= 0.15 and beats_base_const >= 1 and beats_base_teleport >= 1 and beats_base_table >= 1"
+      }
+    },
+    "units": {
+      "views": null,
+      "seeds": 3
+    },
+    "predictions": []
+  }
+}

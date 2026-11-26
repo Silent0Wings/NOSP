@@ -1,0 +1,126 @@
+{
+ "armadillo": {
+  "1337": {
+   "dir": "06_train/armadillo/seed1337",
+   "files": {
+    "atlas": "06_train/armadillo/seed1337/atlas.x179f.bin",
+    "mask": "06_train/armadillo/seed1337/mask.x179m.bin"
+   },
+   "metrics": {
+    "atlas": {
+     "hidden_pixel_share_median": 0.0,
+     "hidden_pixel_share_p95": 0.00016602044567094336,
+     "skipped_share_median": 0.0016098568009749066,
+     "auc_median": 0.856118479927248,
+     "tau": -4.280183249956941,
+     "val_median_P": 0.0,
+     "val_p95_P": 0.01709855949667901,
+     "val_p99_P": 0.02168057752353538,
+     "bytes": 242148
+    },
+    "mask": {
+     "hidden_pixel_share_median": 0.023013854192179585,
+     "skipped_share_median": 0.34940037461724416,
+     "bytes": 154172
+    }
+   },
+   "seconds": {
+    "atlas": 0.8598995999999985
+   },
+   "blend_vs_exact": {
+    "atlas_skipped_share": 0.0016098568009749066,
+    "exact_per_view_skipped_share": 0.2443384585205059
+   },
+   "density": {
+    "groups": [
+     {
+      "group": "near",
+      "views": 4,
+      "angle_deg_mean": 5.480740695114723,
+      "hidden_pixel_share_mean": 3.541578127213486e-05,
+      "skipped_share_mean": 0.009574804031376907
+     },
+     {
+      "group": "middle",
+      "views": 4,
+      "angle_deg_mean": 10.084590308174109,
+      "hidden_pixel_share_mean": 0.0,
+      "skipped_share_mean": 0.007342980604422885
+     },
+     {
+      "group": "far",
+      "views": 4,
+      "angle_deg_mean": 12.027272550517228,
+      "hidden_pixel_share_mean": 4.894762604013705e-05,
+      "skipped_share_mean": 0.013089287435271284
+     }
+    ],
+    "grows_with_distance": false,
+    "angle_deg_median": 9.907772750358959
+   },
+   "device": "cuda"
+  }
+ },
+ "dragon_res1": {
+  "1337": {
+   "dir": "06_train/dragon_res1/seed1337",
+   "files": {
+    "atlas": "06_train/dragon_res1/seed1337/atlas.x179f.bin",
+    "mask": "06_train/dragon_res1/seed1337/mask.x179m.bin"
+   },
+   "metrics": {
+    "atlas": {
+     "hidden_pixel_share_median": 0.0,
+     "hidden_pixel_share_p95": 0.001293386800455462,
+     "skipped_share_median": 0.020631566877289544,
+     "auc_median": 0.8152351889756858,
+     "tau": -3.167941340728282,
+     "val_median_P": 0.002258817648955058,
+     "val_p95_P": 0.016457128212870015,
+     "val_p99_P": 0.03844421005134342,
+     "bytes": 242148
+    },
+    "mask": {
+     "hidden_pixel_share_median": 0.04924121814927881,
+     "skipped_share_median": 0.44676792662548465,
+     "bytes": 384444
+    }
+   },
+   "seconds": {
+    "atlas": 1.2303459999999973
+   },
+   "blend_vs_exact": {
+    "atlas_skipped_share": 0.020631566877289544,
+    "exact_per_view_skipped_share": 0.27562087792558504
+   },
+   "density": {
+    "groups": [
+     {
+      "group": "near",
+      "views": 4,
+      "angle_deg_mean": 5.847026306209039,
+      "hidden_pixel_share_mean": 0.00025263410685434716,
+      "skipped_share_mean": 0.04802682603365055
+     },
+     {
+      "group": "middle",
+      "views": 4,
+      "angle_deg_mean": 8.676341082313021,
+      "hidden_pixel_share_mean": 0.0005344672359306248,
+      "skipped_share_mean": 0.026951137138593713
+     },
+     {
+      "group": "far",
+      "views": 4,
+      "angle_deg_mean": 11.097232681758324,
+      "hidden_pixel_share_mean": 0.0,
+      "skipped_share_mean": 0.015398112375286105
+     }
+    ],
+    "grows_with_distance": false,
+    "angle_deg_median": 8.444104808942058
+   },
+   "device": "cuda"
+  }
+ }
+}

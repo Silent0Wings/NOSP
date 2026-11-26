@@ -1,0 +1,164 @@
+{
+  "fingerprint": "a5dd6563d4be235f",
+  "config_fingerprint": "96a2254411ea35f0",
+  "stages": {
+    "source": {
+      "outputs": {
+        "meshes": [
+          {
+            "name": "T100k_1",
+            "tier": "T100k",
+            "textures": 93,
+            "views": 108,
+            "data": "playground/_output/113_mip_residency_prefetch/full/03_data/T100k_1/data.npz"
+          },
+          {
+            "name": "T100k_2",
+            "tier": "T100k",
+            "textures": 120,
+            "views": 108,
+            "data": "playground/_output/113_mip_residency_prefetch/full/03_data/T100k_2/data.npz"
+          },
+          {
+            "name": "T100k_3",
+            "tier": "T100k",
+            "textures": 86,
+            "views": 108,
+            "data": "playground/_output/113_mip_residency_prefetch/full/03_data/T100k_3/data.npz"
+          },
+          {
+            "name": "T250k_1",
+            "tier": "T250k",
+            "textures": 211,
+            "views": 108,
+            "data": "playground/_output/113_mip_residency_prefetch/full/03_data/T250k_1/data.npz"
+          },
+          {
+            "name": "T250k_2",
+            "tier": "T250k",
+            "textures": 209,
+            "views": 108,
+            "data": "playground/_output/113_mip_residency_prefetch/full/03_data/T250k_2/data.npz"
+          },
+          {
+            "name": "T250k_3",
+            "tier": "T250k",
+            "textures": 202,
+            "views": 108,
+            "data": "playground/_output/113_mip_residency_prefetch/full/03_data/T250k_3/data.npz"
+          },
+          {
+            "name": "T500k_1",
+            "tier": "T500k",
+            "textures": 403,
+            "views": 108,
+            "data": "playground/_output/113_mip_residency_prefetch/full/03_data/T500k_1/data.npz"
+          },
+          {
+            "name": "T500k_2",
+            "tier": "T500k",
+            "textures": 440,
+            "views": 108,
+            "data": "playground/_output/113_mip_residency_prefetch/full/03_data/T500k_2/data.npz"
+          },
+          {
+            "name": "T500k_3",
+            "tier": "T500k",
+            "textures": 402,
+            "views": 108,
+            "data": "playground/_output/113_mip_residency_prefetch/full/03_data/T500k_3/data.npz"
+          }
+        ],
+        "direction_ids_in_data": 36
+      },
+      "seconds": 0.1,
+      "metrics": {},
+      "code_sha256": "8cc13bbed971d87ca6dcb1b9d6d2674401039adeb75c9cb74873bcb12c8c2be9",
+      "resume_sha256": "b2b097731831d698b470cb60a86fbf7e7cdd4463dd97ca014c5ee3114cfecae3",
+      "finished_utc": "2026-11-25T21:13:32+00:00",
+      "binaries": []
+    },
+    "recheck": {
+      "outputs": {
+        "recheck_equal": {
+          "T100k_1": true,
+          "T100k_2": true,
+          "T100k_3": true,
+          "T250k_1": true,
+          "T250k_2": true,
+          "T250k_3": true,
+          "T500k_1": true,
+          "T500k_2": true,
+          "T500k_3": true
+        }
+      },
+      "seconds": 0.1,
+      "metrics": {},
+      "code_sha256": "8cc13bbed971d87ca6dcb1b9d6d2674401039adeb75c9cb74873bcb12c8c2be9",
+      "resume_sha256": "b2b097731831d698b470cb60a86fbf7e7cdd4463dd97ca014c5ee3114cfecae3",
+      "finished_utc": "2026-11-25T21:13:32+00:00",
+      "binaries": []
+    },
+    "count": {
+      "outputs": {
+        "count_file": "playground/_output/187_mip_residency_headroom/full/03_count/results.json"
+      },
+      "seconds": 8.4,
+      "metrics": {},
+      "code_sha256": "8cc13bbed971d87ca6dcb1b9d6d2674401039adeb75c9cb74873bcb12c8c2be9",
+      "resume_sha256": "b2b097731831d698b470cb60a86fbf7e7cdd4463dd97ca014c5ee3114cfecae3",
+      "finished_utc": "2026-11-25T21:13:41+00:00",
+      "binaries": []
+    },
+    "fresh": {
+      "outputs": {
+        "fresh_file": "playground/_output/187_mip_residency_headroom/full/04_fresh/results.json"
+      },
+      "seconds": 7.2,
+      "metrics": {},
+      "code_sha256": "8cc13bbed971d87ca6dcb1b9d6d2674401039adeb75c9cb74873bcb12c8c2be9",
+      "resume_sha256": "b2b097731831d698b470cb60a86fbf7e7cdd4463dd97ca014c5ee3114cfecae3",
+      "finished_utc": "2026-11-25T21:13:48+00:00",
+      "binaries": []
+    },
+    "score": {
+      "outputs": {
+        "score_file": "playground/_output/187_mip_residency_headroom/full/05_score/scores.json",
+        "decision": "room"
+      },
+      "seconds": 0.0,
+      "metrics": {
+        "room_pct_median_T100k": 17.290437713775837,
+        "room_pct_ci_lower_T100k": 11.910401642657163,
+        "room_pct_ci_upper_T100k": 22.588310500382864,
+        "room_pct_median_T250k": 13.192568949995907,
+        "room_pct_ci_lower_T250k": 10.886136596915993,
+        "room_pct_ci_upper_T250k": 16.158265554441638,
+        "room_pct_median_T500k": 20.11993366709369,
+        "room_pct_ci_lower_T500k": 16.710526307087694,
+        "room_pct_ci_upper_T500k": 24.47497991081224
+      },
+      "code_sha256": "8cc13bbed971d87ca6dcb1b9d6d2674401039adeb75c9cb74873bcb12c8c2be9",
+      "resume_sha256": "b2b097731831d698b470cb60a86fbf7e7cdd4463dd97ca014c5ee3114cfecae3",
+      "finished_utc": "2026-11-25T21:13:48+00:00",
+      "binaries": []
+    },
+    "summary": {
+      "outputs": {
+        "_decision": {
+          "verdict": "PASS",
+          "passed": 9,
+          "total": 9,
+          "report": "playground/_output/187_mip_residency_headroom/full/06_summary/gate_summary.md",
+          "detail": "every mesh must satisfy need_recheck_equal == 1 and budget_binding == 1: 9/9 pass; COUNT ONLY. PASS means the count is VALID, never that 113 or any method wins; a room result only permits a proposal. Count outcome: room above 2 % in every tier: a timed retry may be proposed; the owner decides; a room result is not a win"
+        }
+      },
+      "seconds": 0.0,
+      "metrics": {},
+      "code_sha256": "8cc13bbed971d87ca6dcb1b9d6d2674401039adeb75c9cb74873bcb12c8c2be9",
+      "resume_sha256": "b2b097731831d698b470cb60a86fbf7e7cdd4463dd97ca014c5ee3114cfecae3",
+      "finished_utc": "2026-11-25T21:13:48+00:00",
+      "binaries": []
+    }
+  }
+}

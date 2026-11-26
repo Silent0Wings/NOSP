@@ -144,6 +144,10 @@ bench_out/
 /playground/_output/**/*.npy
 /playground/_output/**/*.pt
 /playground/_output/**/*.pth
+# Screenshots of runs (owner asked on 2026-11-26 how to deal with 5,133 uncommitted run outputs; no answer, so the
+# recommended option: commit the records, keep the screenshots on disk and out of git; a picture a page needs is added
+# with git add -f, as the 56 already tracked were)
+/playground/_output/**/*.png
 
 # Scratch of an older page build (owner, 2026-11-18: keep on disk, out of git)
 /.plan/

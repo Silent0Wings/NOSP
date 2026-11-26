@@ -1,0 +1,17 @@
+{
+ "refit": {
+  "k": 3,
+  "beta": 1.0,
+  "lam": 2.0,
+  "inner_pooled": 0.9618719780124261,
+  "grid_size": 80
+ },
+ "frozen75": {
+  "k": 9,
+  "beta": 2.0,
+  "lam": 2.0,
+  "inner_pooled": 0.9633369243938966,
+  "grid_size": 80
+ },
+ "cap_ratio_75": 0.9672231478596048
+}

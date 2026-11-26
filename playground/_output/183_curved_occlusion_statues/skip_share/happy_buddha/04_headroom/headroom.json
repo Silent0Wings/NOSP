@@ -1,0 +1,17 @@
+[
+ {
+  "mesh": "happy_buddha",
+  "views": 108,
+  "curved_S": 0.32015871791598915,
+  "planar_S": 0.05857160176591544,
+  "mask_S": 0.5434445731947577,
+  "mask_P": 0.015394767220511259,
+  "curved_S_at_mask_P": 0.42748971183240936,
+  "delta_points": 26.246377321669275,
+  "has_headroom": true,
+  "mask_matches_curved": true,
+  "set": "large",
+  "fit_seconds": 3.206731100000013,
+  "device": "cuda"
+ }
+]

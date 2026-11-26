@@ -1,0 +1,1632 @@
+{
+ "chosen": "A",
+ "rows": [
+  {
+   "mesh": "high_depth_complexity",
+   "config": "A",
+   "seed": 1337,
+   "inner_ratio": 0.9974351105045816,
+   "best_step": 5860,
+   "steps_run": 6860,
+   "reached_max_steps": false,
+   "seconds_per_network": 32.79568894704183
+  },
+  {
+   "mesh": "high_depth_complexity",
+   "config": "A",
+   "seed": 2024,
+   "inner_ratio": 1.0038267532664855,
+   "best_step": 2531,
+   "steps_run": 3531,
+   "reached_max_steps": false,
+   "seconds_per_network": 32.79568894704183
+  },
+  {
+   "mesh": "high_depth_complexity",
+   "config": "A",
+   "seed": 7,
+   "inner_ratio": 0.9922446575405816,
+   "best_step": 31724,
+   "steps_run": 32724,
+   "reached_max_steps": false,
+   "seconds_per_network": 32.79568894704183
+  },
+  {
+   "mesh": "high_depth_complexity",
+   "config": "B",
+   "seed": 1337,
+   "inner_ratio": 0.9956486549255974,
+   "best_step": 12266,
+   "steps_run": 13266,
+   "reached_max_steps": false,
+   "seconds_per_network": 20.63055149714152
+  },
+  {
+   "mesh": "high_depth_complexity",
+   "config": "B",
+   "seed": 2024,
+   "inner_ratio": 0.9952296598318302,
+   "best_step": 9658,
+   "steps_run": 10658,
+   "reached_max_steps": false,
+   "seconds_per_network": 20.63055149714152
+  },
+  {
+   "mesh": "high_depth_complexity",
+   "config": "B",
+   "seed": 7,
+   "inner_ratio": 0.9966551476442801,
+   "best_step": 20053,
+   "steps_run": 21053,
+   "reached_max_steps": false,
+   "seconds_per_network": 20.63055149714152
+  },
+  {
+   "mesh": "high_depth_complexity",
+   "config": "C",
+   "seed": 1337,
+   "inner_ratio": 0.9939648631836775,
+   "best_step": 9145,
+   "steps_run": 10145,
+   "reached_max_steps": false,
+   "seconds_per_network": 9.829311847686768
+  },
+  {
+   "mesh": "high_depth_complexity",
+   "config": "C",
+   "seed": 2024,
+   "inner_ratio": 0.9987374957529678,
+   "best_step": 6998,
+   "steps_run": 7998,
+   "reached_max_steps": false,
+   "seconds_per_network": 9.829311847686768
+  },
+  {
+   "mesh": "high_depth_complexity",
+   "config": "C",
+   "seed": 7,
+   "inner_ratio": 1.0028226685832047,
+   "best_step": 3030,
+   "steps_run": 4030,
+   "reached_max_steps": false,
+   "seconds_per_network": 9.829311847686768
+  },
+  {
+   "mesh": "high_depth_complexity",
+   "config": "D",
+   "seed": 1337,
+   "inner_ratio": 1.0027840815622977,
+   "best_step": 4717,
+   "steps_run": 5717,
+   "reached_max_steps": false,
+   "seconds_per_network": 10.143685261408487
+  },
+  {
+   "mesh": "high_depth_complexity",
+   "config": "D",
+   "seed": 2024,
+   "inner_ratio": 1.0022318819745772,
+   "best_step": 5322,
+   "steps_run": 6322,
+   "reached_max_steps": false,
+   "seconds_per_network": 10.143685261408487
+  },
+  {
+   "mesh": "high_depth_complexity",
+   "config": "D",
+   "seed": 7,
+   "inner_ratio": 0.9984544068449235,
+   "best_step": 9498,
+   "steps_run": 10498,
+   "reached_max_steps": false,
+   "seconds_per_network": 10.143685261408487
+  },
+  {
+   "mesh": "high_depth_complexity",
+   "config": "E",
+   "seed": 1337,
+   "inner_ratio": 1.0088457084459985,
+   "best_step": 4094,
+   "steps_run": 5094,
+   "reached_max_steps": false,
+   "seconds_per_network": 4.913291533788045
+  },
+  {
+   "mesh": "high_depth_complexity",
+   "config": "E",
+   "seed": 2024,
+   "inner_ratio": 1.0107711829856978,
+   "best_step": 1836,
+   "steps_run": 2836,
+   "reached_max_steps": false,
+   "seconds_per_network": 4.913291533788045
+  },
+  {
+   "mesh": "high_depth_complexity",
+   "config": "E",
+   "seed": 7,
+   "inner_ratio": 1.0055598213176575,
+   "best_step": 4013,
+   "steps_run": 5013,
+   "reached_max_steps": false,
+   "seconds_per_network": 4.913291533788045
+  },
+  {
+   "mesh": "high_depth_complexity",
+   "config": "F",
+   "seed": 1337,
+   "inner_ratio": 1.0114568220097873,
+   "best_step": 3151,
+   "steps_run": 4151,
+   "reached_max_steps": false,
+   "seconds_per_network": 5.392002582550049
+  },
+  {
+   "mesh": "high_depth_complexity",
+   "config": "F",
+   "seed": 2024,
+   "inner_ratio": 1.0068706639849982,
+   "best_step": 4512,
+   "steps_run": 5512,
+   "reached_max_steps": false,
+   "seconds_per_network": 5.392002582550049
+  },
+  {
+   "mesh": "high_depth_complexity",
+   "config": "F",
+   "seed": 7,
+   "inner_ratio": 1.0166329444012143,
+   "best_step": 2604,
+   "steps_run": 3604,
+   "reached_max_steps": false,
+   "seconds_per_network": 5.392002582550049
+  },
+  {
+   "mesh": "elongated_diagonal",
+   "config": "A",
+   "seed": 1337,
+   "inner_ratio": 0.9818803479814098,
+   "best_step": 12962,
+   "steps_run": 13962,
+   "reached_max_steps": false,
+   "seconds_per_network": 14.016319990158081
+  },
+  {
+   "mesh": "elongated_diagonal",
+   "config": "A",
+   "seed": 2024,
+   "inner_ratio": 0.9837642201243786,
+   "best_step": 4435,
+   "steps_run": 5435,
+   "reached_max_steps": false,
+   "seconds_per_network": 14.016319990158081
+  },
+  {
+   "mesh": "elongated_diagonal",
+   "config": "A",
+   "seed": 7,
+   "inner_ratio": 0.9831552494486326,
+   "best_step": 8031,
+   "steps_run": 9031,
+   "reached_max_steps": false,
+   "seconds_per_network": 14.016319990158081
+  },
+  {
+   "mesh": "elongated_diagonal",
+   "config": "B",
+   "seed": 1337,
+   "inner_ratio": 0.9822876846561127,
+   "best_step": 18846,
+   "steps_run": 19846,
+   "reached_max_steps": false,
+   "seconds_per_network": 20.010695298512776
+  },
+  {
+   "mesh": "elongated_diagonal",
+   "config": "B",
+   "seed": 2024,
+   "inner_ratio": 0.9826891577751089,
+   "best_step": 19439,
+   "steps_run": 20439,
+   "reached_max_steps": false,
+   "seconds_per_network": 20.010695298512776
+  },
+  {
+   "mesh": "elongated_diagonal",
+   "config": "B",
+   "seed": 7,
+   "inner_ratio": 0.9824415726858016,
+   "best_step": 15059,
+   "steps_run": 16059,
+   "reached_max_steps": false,
+   "seconds_per_network": 20.010695298512776
+  },
+  {
+   "mesh": "elongated_diagonal",
+   "config": "C",
+   "seed": 1337,
+   "inner_ratio": 0.9826598401580559,
+   "best_step": 14758,
+   "steps_run": 15758,
+   "reached_max_steps": false,
+   "seconds_per_network": 15.360920906066895
+  },
+  {
+   "mesh": "elongated_diagonal",
+   "config": "C",
+   "seed": 2024,
+   "inner_ratio": 0.982549629451569,
+   "best_step": 8960,
+   "steps_run": 9960,
+   "reached_max_steps": false,
+   "seconds_per_network": 15.360920906066895
+  },
+  {
+   "mesh": "elongated_diagonal",
+   "config": "C",
+   "seed": 7,
+   "inner_ratio": 0.9830980500711564,
+   "best_step": 9417,
+   "steps_run": 10417,
+   "reached_max_steps": false,
+   "seconds_per_network": 15.360920906066895
+  },
+  {
+   "mesh": "elongated_diagonal",
+   "config": "D",
+   "seed": 1337,
+   "inner_ratio": 0.9845017102103185,
+   "best_step": 15966,
+   "steps_run": 16966,
+   "reached_max_steps": false,
+   "seconds_per_network": 16.979788700739544
+  },
+  {
+   "mesh": "elongated_diagonal",
+   "config": "D",
+   "seed": 2024,
+   "inner_ratio": 0.9838634218257237,
+   "best_step": 14328,
+   "steps_run": 15328,
+   "reached_max_steps": false,
+   "seconds_per_network": 16.979788700739544
+  },
+  {
+   "mesh": "elongated_diagonal",
+   "config": "D",
+   "seed": 7,
+   "inner_ratio": 0.9835905875284329,
+   "best_step": 10389,
+   "steps_run": 11389,
+   "reached_max_steps": false,
+   "seconds_per_network": 16.979788700739544
+  },
+  {
+   "mesh": "elongated_diagonal",
+   "config": "E",
+   "seed": 1337,
+   "inner_ratio": 0.9893196269611443,
+   "best_step": 2378,
+   "steps_run": 3378,
+   "reached_max_steps": false,
+   "seconds_per_network": 8.437008937199911
+  },
+  {
+   "mesh": "elongated_diagonal",
+   "config": "E",
+   "seed": 2024,
+   "inner_ratio": 0.9845429943637228,
+   "best_step": 7581,
+   "steps_run": 8581,
+   "reached_max_steps": false,
+   "seconds_per_network": 8.437008937199911
+  },
+  {
+   "mesh": "elongated_diagonal",
+   "config": "E",
+   "seed": 7,
+   "inner_ratio": 0.9909864284227454,
+   "best_step": 2387,
+   "steps_run": 3387,
+   "reached_max_steps": false,
+   "seconds_per_network": 8.437008937199911
+  },
+  {
+   "mesh": "elongated_diagonal",
+   "config": "F",
+   "seed": 1337,
+   "inner_ratio": 0.9866622459638051,
+   "best_step": 8355,
+   "steps_run": 9355,
+   "reached_max_steps": false,
+   "seconds_per_network": 12.03104337056478
+  },
+  {
+   "mesh": "elongated_diagonal",
+   "config": "F",
+   "seed": 2024,
+   "inner_ratio": 0.9863636839493763,
+   "best_step": 11359,
+   "steps_run": 12359,
+   "reached_max_steps": false,
+   "seconds_per_network": 12.03104337056478
+  },
+  {
+   "mesh": "elongated_diagonal",
+   "config": "F",
+   "seed": 7,
+   "inner_ratio": 0.9913844313200236,
+   "best_step": 3016,
+   "steps_run": 4016,
+   "reached_max_steps": false,
+   "seconds_per_network": 12.03104337056478
+  },
+  {
+   "mesh": "ellipsoid_cluster",
+   "config": "A",
+   "seed": 1337,
+   "inner_ratio": 0.9696291431074758,
+   "best_step": 18597,
+   "steps_run": 19597,
+   "reached_max_steps": false,
+   "seconds_per_network": 18.985703945159912
+  },
+  {
+   "mesh": "ellipsoid_cluster",
+   "config": "A",
+   "seed": 2024,
+   "inner_ratio": 0.9704242360439382,
+   "best_step": 10828,
+   "steps_run": 11828,
+   "reached_max_steps": false,
+   "seconds_per_network": 18.985703945159912
+  },
+  {
+   "mesh": "ellipsoid_cluster",
+   "config": "A",
+   "seed": 7,
+   "inner_ratio": 0.9696918573561806,
+   "best_step": 10087,
+   "steps_run": 11087,
+   "reached_max_steps": false,
+   "seconds_per_network": 18.985703945159912
+  },
+  {
+   "mesh": "ellipsoid_cluster",
+   "config": "B",
+   "seed": 1337,
+   "inner_ratio": 0.9702621054974743,
+   "best_step": 39884,
+   "steps_run": 40000,
+   "reached_max_steps": true,
+   "seconds_per_network": 38.679696003595986
+  },
+  {
+   "mesh": "ellipsoid_cluster",
+   "config": "B",
+   "seed": 2024,
+   "inner_ratio": 0.9710987703828599,
+   "best_step": 11910,
+   "steps_run": 12910,
+   "reached_max_steps": false,
+   "seconds_per_network": 38.679696003595986
+  },
+  {
+   "mesh": "ellipsoid_cluster",
+   "config": "B",
+   "seed": 7,
+   "inner_ratio": 0.9700233638272516,
+   "best_step": 15669,
+   "steps_run": 16669,
+   "reached_max_steps": false,
+   "seconds_per_network": 38.679696003595986
+  },
+  {
+   "mesh": "ellipsoid_cluster",
+   "config": "C",
+   "seed": 1337,
+   "inner_ratio": 0.9702505247396371,
+   "best_step": 13462,
+   "steps_run": 14462,
+   "reached_max_steps": false,
+   "seconds_per_network": 14.025273640950521
+  },
+  {
+   "mesh": "ellipsoid_cluster",
+   "config": "C",
+   "seed": 2024,
+   "inner_ratio": 0.9702203553979443,
+   "best_step": 10089,
+   "steps_run": 11089,
+   "reached_max_steps": false,
+   "seconds_per_network": 14.025273640950521
+  },
+  {
+   "mesh": "ellipsoid_cluster",
+   "config": "C",
+   "seed": 7,
+   "inner_ratio": 0.9714746994413076,
+   "best_step": 12526,
+   "steps_run": 13526,
+   "reached_max_steps": false,
+   "seconds_per_network": 14.025273640950521
+  },
+  {
+   "mesh": "ellipsoid_cluster",
+   "config": "D",
+   "seed": 1337,
+   "inner_ratio": 0.9710063025305214,
+   "best_step": 13583,
+   "steps_run": 14583,
+   "reached_max_steps": false,
+   "seconds_per_network": 13.849868297576904
+  },
+  {
+   "mesh": "ellipsoid_cluster",
+   "config": "D",
+   "seed": 2024,
+   "inner_ratio": 0.9712511018118563,
+   "best_step": 13025,
+   "steps_run": 14025,
+   "reached_max_steps": false,
+   "seconds_per_network": 13.849868297576904
+  },
+  {
+   "mesh": "ellipsoid_cluster",
+   "config": "D",
+   "seed": 7,
+   "inner_ratio": 0.9710655128409956,
+   "best_step": 10407,
+   "steps_run": 11407,
+   "reached_max_steps": false,
+   "seconds_per_network": 13.849868297576904
+  },
+  {
+   "mesh": "ellipsoid_cluster",
+   "config": "E",
+   "seed": 1337,
+   "inner_ratio": 1.0034850294339928,
+   "best_step": 821,
+   "steps_run": 1821,
+   "reached_max_steps": false,
+   "seconds_per_network": 8.660373210906982
+  },
+  {
+   "mesh": "ellipsoid_cluster",
+   "config": "E",
+   "seed": 2024,
+   "inner_ratio": 0.9716309505453549,
+   "best_step": 8064,
+   "steps_run": 9064,
+   "reached_max_steps": false,
+   "seconds_per_network": 8.660373210906982
+  },
+  {
+   "mesh": "ellipsoid_cluster",
+   "config": "E",
+   "seed": 7,
+   "inner_ratio": 1.0024311809225617,
+   "best_step": 982,
+   "steps_run": 1982,
+   "reached_max_steps": false,
+   "seconds_per_network": 8.660373210906982
+  },
+  {
+   "mesh": "ellipsoid_cluster",
+   "config": "F",
+   "seed": 1337,
+   "inner_ratio": 0.9729246097598183,
+   "best_step": 8188,
+   "steps_run": 9188,
+   "reached_max_steps": false,
+   "seconds_per_network": 9.305634021759033
+  },
+  {
+   "mesh": "ellipsoid_cluster",
+   "config": "F",
+   "seed": 2024,
+   "inner_ratio": 0.9734373698918969,
+   "best_step": 8371,
+   "steps_run": 9371,
+   "reached_max_steps": false,
+   "seconds_per_network": 9.305634021759033
+  },
+  {
+   "mesh": "ellipsoid_cluster",
+   "config": "F",
+   "seed": 7,
+   "inner_ratio": 0.9783990989774207,
+   "best_step": 8812,
+   "steps_run": 9812,
+   "reached_max_steps": false,
+   "seconds_per_network": 9.305634021759033
+  },
+  {
+   "mesh": "curved_torus",
+   "config": "A",
+   "seed": 1337,
+   "inner_ratio": 0.9607767633523023,
+   "best_step": 24241,
+   "steps_run": 25241,
+   "reached_max_steps": false,
+   "seconds_per_network": 24.09511152903239
+  },
+  {
+   "mesh": "curved_torus",
+   "config": "A",
+   "seed": 2024,
+   "inner_ratio": 0.962238386753888,
+   "best_step": 19633,
+   "steps_run": 20633,
+   "reached_max_steps": false,
+   "seconds_per_network": 24.09511152903239
+  },
+  {
+   "mesh": "curved_torus",
+   "config": "A",
+   "seed": 7,
+   "inner_ratio": 0.9610978613392118,
+   "best_step": 8450,
+   "steps_run": 9450,
+   "reached_max_steps": false,
+   "seconds_per_network": 24.09511152903239
+  },
+  {
+   "mesh": "curved_torus",
+   "config": "B",
+   "seed": 1337,
+   "inner_ratio": 0.9631813250478788,
+   "best_step": 18068,
+   "steps_run": 19068,
+   "reached_max_steps": false,
+   "seconds_per_network": 26.620453278223675
+  },
+  {
+   "mesh": "curved_torus",
+   "config": "B",
+   "seed": 2024,
+   "inner_ratio": 0.9626290201598866,
+   "best_step": 18478,
+   "steps_run": 19478,
+   "reached_max_steps": false,
+   "seconds_per_network": 26.620453278223675
+  },
+  {
+   "mesh": "curved_torus",
+   "config": "B",
+   "seed": 7,
+   "inner_ratio": 0.9611368379058608,
+   "best_step": 26744,
+   "steps_run": 27744,
+   "reached_max_steps": false,
+   "seconds_per_network": 26.620453278223675
+  },
+  {
+   "mesh": "curved_torus",
+   "config": "C",
+   "seed": 1337,
+   "inner_ratio": 0.9608736947750437,
+   "best_step": 15106,
+   "steps_run": 16106,
+   "reached_max_steps": false,
+   "seconds_per_network": 18.81948669751485
+  },
+  {
+   "mesh": "curved_torus",
+   "config": "C",
+   "seed": 2024,
+   "inner_ratio": 0.9608107913760208,
+   "best_step": 17923,
+   "steps_run": 18923,
+   "reached_max_steps": false,
+   "seconds_per_network": 18.81948669751485
+  },
+  {
+   "mesh": "curved_torus",
+   "config": "C",
+   "seed": 7,
+   "inner_ratio": 0.9605033657926468,
+   "best_step": 15405,
+   "steps_run": 16405,
+   "reached_max_steps": false,
+   "seconds_per_network": 18.81948669751485
+  },
+  {
+   "mesh": "curved_torus",
+   "config": "D",
+   "seed": 1337,
+   "inner_ratio": 0.9623494496462891,
+   "best_step": 6682,
+   "steps_run": 7682,
+   "reached_max_steps": false,
+   "seconds_per_network": 14.754257758458456
+  },
+  {
+   "mesh": "curved_torus",
+   "config": "D",
+   "seed": 2024,
+   "inner_ratio": 0.9604681134052017,
+   "best_step": 9891,
+   "steps_run": 10891,
+   "reached_max_steps": false,
+   "seconds_per_network": 14.754257758458456
+  },
+  {
+   "mesh": "curved_torus",
+   "config": "D",
+   "seed": 7,
+   "inner_ratio": 0.9618249488663959,
+   "best_step": 14058,
+   "steps_run": 15058,
+   "reached_max_steps": false,
+   "seconds_per_network": 14.754257758458456
+  },
+  {
+   "mesh": "curved_torus",
+   "config": "E",
+   "seed": 1337,
+   "inner_ratio": 0.9639599902714131,
+   "best_step": 39973,
+   "steps_run": 40000,
+   "reached_max_steps": true,
+   "seconds_per_network": 40.822890281677246
+  },
+  {
+   "mesh": "curved_torus",
+   "config": "E",
+   "seed": 2024,
+   "inner_ratio": 0.9817299120853915,
+   "best_step": 809,
+   "steps_run": 1809,
+   "reached_max_steps": false,
+   "seconds_per_network": 40.822890281677246
+  },
+  {
+   "mesh": "curved_torus",
+   "config": "E",
+   "seed": 7,
+   "inner_ratio": 0.9789235442613533,
+   "best_step": 1054,
+   "steps_run": 2054,
+   "reached_max_steps": false,
+   "seconds_per_network": 40.822890281677246
+  },
+  {
+   "mesh": "curved_torus",
+   "config": "F",
+   "seed": 1337,
+   "inner_ratio": 0.9648569627572532,
+   "best_step": 12239,
+   "steps_run": 13239,
+   "reached_max_steps": false,
+   "seconds_per_network": 13.75272043546041
+  },
+  {
+   "mesh": "curved_torus",
+   "config": "F",
+   "seed": 2024,
+   "inner_ratio": 0.9630985252356481,
+   "best_step": 8427,
+   "steps_run": 9427,
+   "reached_max_steps": false,
+   "seconds_per_network": 13.75272043546041
+  },
+  {
+   "mesh": "curved_torus",
+   "config": "F",
+   "seed": 7,
+   "inner_ratio": 0.9735342099114975,
+   "best_step": 2553,
+   "steps_run": 3553,
+   "reached_max_steps": false,
+   "seconds_per_network": 13.75272043546041
+  },
+  {
+   "mesh": "suzane_lvl_1",
+   "config": "A",
+   "seed": 1337,
+   "inner_ratio": 0.9487582824846099,
+   "best_step": 20350,
+   "steps_run": 21350,
+   "reached_max_steps": false,
+   "seconds_per_network": 20.533137718836468
+  },
+  {
+   "mesh": "suzane_lvl_1",
+   "config": "A",
+   "seed": 2024,
+   "inner_ratio": 0.9523922828705436,
+   "best_step": 11322,
+   "steps_run": 12322,
+   "reached_max_steps": false,
+   "seconds_per_network": 20.533137718836468
+  },
+  {
+   "mesh": "suzane_lvl_1",
+   "config": "A",
+   "seed": 7,
+   "inner_ratio": 0.9493497822648517,
+   "best_step": 14013,
+   "steps_run": 15013,
+   "reached_max_steps": false,
+   "seconds_per_network": 20.533137718836468
+  },
+  {
+   "mesh": "suzane_lvl_1",
+   "config": "B",
+   "seed": 1337,
+   "inner_ratio": 0.9500764966691867,
+   "best_step": 33531,
+   "steps_run": 34531,
+   "reached_max_steps": false,
+   "seconds_per_network": 33.925983826319374
+  },
+  {
+   "mesh": "suzane_lvl_1",
+   "config": "B",
+   "seed": 2024,
+   "inner_ratio": 0.9519856535519206,
+   "best_step": 11392,
+   "steps_run": 12392,
+   "reached_max_steps": false,
+   "seconds_per_network": 33.925983826319374
+  },
+  {
+   "mesh": "suzane_lvl_1",
+   "config": "B",
+   "seed": 7,
+   "inner_ratio": 0.9491239104023418,
+   "best_step": 13332,
+   "steps_run": 14332,
+   "reached_max_steps": false,
+   "seconds_per_network": 33.925983826319374
+  },
+  {
+   "mesh": "suzane_lvl_1",
+   "config": "C",
+   "seed": 1337,
+   "inner_ratio": 0.9504824404643858,
+   "best_step": 9238,
+   "steps_run": 10238,
+   "reached_max_steps": false,
+   "seconds_per_network": 10.871649344762167
+  },
+  {
+   "mesh": "suzane_lvl_1",
+   "config": "C",
+   "seed": 2024,
+   "inner_ratio": 0.9510607443453523,
+   "best_step": 9875,
+   "steps_run": 10875,
+   "reached_max_steps": false,
+   "seconds_per_network": 10.871649344762167
+  },
+  {
+   "mesh": "suzane_lvl_1",
+   "config": "C",
+   "seed": 7,
+   "inner_ratio": 0.9496486168727244,
+   "best_step": 10036,
+   "steps_run": 11036,
+   "reached_max_steps": false,
+   "seconds_per_network": 10.871649344762167
+  },
+  {
+   "mesh": "suzane_lvl_1",
+   "config": "D",
+   "seed": 1337,
+   "inner_ratio": 0.9487249501315954,
+   "best_step": 12577,
+   "steps_run": 13577,
+   "reached_max_steps": false,
+   "seconds_per_network": 14.136704762776693
+  },
+  {
+   "mesh": "suzane_lvl_1",
+   "config": "D",
+   "seed": 2024,
+   "inner_ratio": 0.9492898867895246,
+   "best_step": 13630,
+   "steps_run": 14630,
+   "reached_max_steps": false,
+   "seconds_per_network": 14.136704762776693
+  },
+  {
+   "mesh": "suzane_lvl_1",
+   "config": "D",
+   "seed": 7,
+   "inner_ratio": 0.9501414048115212,
+   "best_step": 10727,
+   "steps_run": 11727,
+   "reached_max_steps": false,
+   "seconds_per_network": 14.136704762776693
+  },
+  {
+   "mesh": "suzane_lvl_1",
+   "config": "E",
+   "seed": 1337,
+   "inner_ratio": 0.9549886951283529,
+   "best_step": 8362,
+   "steps_run": 9362,
+   "reached_max_steps": false,
+   "seconds_per_network": 18.07952054341634
+  },
+  {
+   "mesh": "suzane_lvl_1",
+   "config": "E",
+   "seed": 2024,
+   "inner_ratio": 0.9702245908870049,
+   "best_step": 1752,
+   "steps_run": 2752,
+   "reached_max_steps": false,
+   "seconds_per_network": 18.07952054341634
+  },
+  {
+   "mesh": "suzane_lvl_1",
+   "config": "E",
+   "seed": 7,
+   "inner_ratio": 0.953343626635023,
+   "best_step": 17856,
+   "steps_run": 18856,
+   "reached_max_steps": false,
+   "seconds_per_network": 18.07952054341634
+  },
+  {
+   "mesh": "suzane_lvl_1",
+   "config": "F",
+   "seed": 1337,
+   "inner_ratio": 0.9544899947811161,
+   "best_step": 8643,
+   "steps_run": 9643,
+   "reached_max_steps": false,
+   "seconds_per_network": 9.206633885701498
+  },
+  {
+   "mesh": "suzane_lvl_1",
+   "config": "F",
+   "seed": 2024,
+   "inner_ratio": 0.9638530511455841,
+   "best_step": 3979,
+   "steps_run": 4979,
+   "reached_max_steps": false,
+   "seconds_per_network": 9.206633885701498
+  },
+  {
+   "mesh": "suzane_lvl_1",
+   "config": "F",
+   "seed": 7,
+   "inner_ratio": 0.9661316490161488,
+   "best_step": 4567,
+   "steps_run": 5567,
+   "reached_max_steps": false,
+   "seconds_per_network": 9.206633885701498
+  },
+  {
+   "mesh": "bunny",
+   "config": "A",
+   "seed": 1337,
+   "inner_ratio": 0.9773949452716912,
+   "best_step": 8155,
+   "steps_run": 9155,
+   "reached_max_steps": false,
+   "seconds_per_network": 12.135638952255249
+  },
+  {
+   "mesh": "bunny",
+   "config": "A",
+   "seed": 2024,
+   "inner_ratio": 0.976358940132611,
+   "best_step": 9389,
+   "steps_run": 10389,
+   "reached_max_steps": false,
+   "seconds_per_network": 12.135638952255249
+  },
+  {
+   "mesh": "bunny",
+   "config": "A",
+   "seed": 7,
+   "inner_ratio": 0.9754315174535518,
+   "best_step": 11517,
+   "steps_run": 12517,
+   "reached_max_steps": false,
+   "seconds_per_network": 12.135638952255249
+  },
+  {
+   "mesh": "bunny",
+   "config": "B",
+   "seed": 1337,
+   "inner_ratio": 0.9745704155987641,
+   "best_step": 29792,
+   "steps_run": 30792,
+   "reached_max_steps": false,
+   "seconds_per_network": 32.5416354338328
+  },
+  {
+   "mesh": "bunny",
+   "config": "B",
+   "seed": 2024,
+   "inner_ratio": 0.9766438108790569,
+   "best_step": 14410,
+   "steps_run": 15410,
+   "reached_max_steps": false,
+   "seconds_per_network": 32.5416354338328
+  },
+  {
+   "mesh": "bunny",
+   "config": "B",
+   "seed": 7,
+   "inner_ratio": 0.9773265272306211,
+   "best_step": 12288,
+   "steps_run": 13288,
+   "reached_max_steps": false,
+   "seconds_per_network": 32.5416354338328
+  },
+  {
+   "mesh": "bunny",
+   "config": "C",
+   "seed": 1337,
+   "inner_ratio": 0.9754611164946989,
+   "best_step": 14804,
+   "steps_run": 15804,
+   "reached_max_steps": false,
+   "seconds_per_network": 16.908427635828655
+  },
+  {
+   "mesh": "bunny",
+   "config": "C",
+   "seed": 2024,
+   "inner_ratio": 0.9756552116301234,
+   "best_step": 6556,
+   "steps_run": 7556,
+   "reached_max_steps": false,
+   "seconds_per_network": 16.908427635828655
+  },
+  {
+   "mesh": "bunny",
+   "config": "C",
+   "seed": 7,
+   "inner_ratio": 0.9767755027388773,
+   "best_step": 8552,
+   "steps_run": 9552,
+   "reached_max_steps": false,
+   "seconds_per_network": 16.908427635828655
+  },
+  {
+   "mesh": "bunny",
+   "config": "D",
+   "seed": 1337,
+   "inner_ratio": 0.9760349733674137,
+   "best_step": 11707,
+   "steps_run": 12707,
+   "reached_max_steps": false,
+   "seconds_per_network": 17.79228647549947
+  },
+  {
+   "mesh": "bunny",
+   "config": "D",
+   "seed": 2024,
+   "inner_ratio": 0.9746436612896098,
+   "best_step": 12927,
+   "steps_run": 13927,
+   "reached_max_steps": false,
+   "seconds_per_network": 17.79228647549947
+  },
+  {
+   "mesh": "bunny",
+   "config": "D",
+   "seed": 7,
+   "inner_ratio": 0.9763332190638667,
+   "best_step": 16873,
+   "steps_run": 17873,
+   "reached_max_steps": false,
+   "seconds_per_network": 17.79228647549947
+  },
+  {
+   "mesh": "bunny",
+   "config": "E",
+   "seed": 1337,
+   "inner_ratio": 0.9784396560017216,
+   "best_step": 7535,
+   "steps_run": 8535,
+   "reached_max_steps": false,
+   "seconds_per_network": 8.433438301086426
+  },
+  {
+   "mesh": "bunny",
+   "config": "E",
+   "seed": 2024,
+   "inner_ratio": 0.9841954775914887,
+   "best_step": 5015,
+   "steps_run": 6015,
+   "reached_max_steps": false,
+   "seconds_per_network": 8.433438301086426
+  },
+  {
+   "mesh": "bunny",
+   "config": "E",
+   "seed": 7,
+   "inner_ratio": 0.9883642695452666,
+   "best_step": 1677,
+   "steps_run": 2677,
+   "reached_max_steps": false,
+   "seconds_per_network": 8.433438301086426
+  },
+  {
+   "mesh": "bunny",
+   "config": "F",
+   "seed": 1337,
+   "inner_ratio": 0.9801612265977423,
+   "best_step": 10070,
+   "steps_run": 11070,
+   "reached_max_steps": false,
+   "seconds_per_network": 10.710614919662476
+  },
+  {
+   "mesh": "bunny",
+   "config": "F",
+   "seed": 2024,
+   "inner_ratio": 0.9791322255140881,
+   "best_step": 9057,
+   "steps_run": 10057,
+   "reached_max_steps": false,
+   "seconds_per_network": 10.710614919662476
+  },
+  {
+   "mesh": "bunny",
+   "config": "F",
+   "seed": 7,
+   "inner_ratio": 0.9956201835035899,
+   "best_step": 1418,
+   "steps_run": 2418,
+   "reached_max_steps": false,
+   "seconds_per_network": 10.710614919662476
+  },
+  {
+   "mesh": "dragon_res4",
+   "config": "A",
+   "seed": 1337,
+   "inner_ratio": 0.9641443611402227,
+   "best_step": 15822,
+   "steps_run": 16822,
+   "reached_max_steps": false,
+   "seconds_per_network": 16.450898090998333
+  },
+  {
+   "mesh": "dragon_res4",
+   "config": "A",
+   "seed": 2024,
+   "inner_ratio": 0.9640291727495929,
+   "best_step": 10760,
+   "steps_run": 11760,
+   "reached_max_steps": false,
+   "seconds_per_network": 16.450898090998333
+  },
+  {
+   "mesh": "dragon_res4",
+   "config": "A",
+   "seed": 7,
+   "inner_ratio": 0.9642364870257941,
+   "best_step": 13089,
+   "steps_run": 14089,
+   "reached_max_steps": false,
+   "seconds_per_network": 16.450898090998333
+  },
+  {
+   "mesh": "dragon_res4",
+   "config": "B",
+   "seed": 1337,
+   "inner_ratio": 0.9640432503986935,
+   "best_step": 18847,
+   "steps_run": 19847,
+   "reached_max_steps": false,
+   "seconds_per_network": 19.823651790618896
+  },
+  {
+   "mesh": "dragon_res4",
+   "config": "B",
+   "seed": 2024,
+   "inner_ratio": 0.9640542227010888,
+   "best_step": 12238,
+   "steps_run": 13238,
+   "reached_max_steps": false,
+   "seconds_per_network": 19.823651790618896
+  },
+  {
+   "mesh": "dragon_res4",
+   "config": "B",
+   "seed": 7,
+   "inner_ratio": 0.9650975431007697,
+   "best_step": 13688,
+   "steps_run": 14688,
+   "reached_max_steps": false,
+   "seconds_per_network": 19.823651790618896
+  },
+  {
+   "mesh": "dragon_res4",
+   "config": "C",
+   "seed": 1337,
+   "inner_ratio": 0.9644342781859765,
+   "best_step": 8687,
+   "steps_run": 9687,
+   "reached_max_steps": false,
+   "seconds_per_network": 16.216493606567383
+  },
+  {
+   "mesh": "dragon_res4",
+   "config": "C",
+   "seed": 2024,
+   "inner_ratio": 0.9644161428360782,
+   "best_step": 5899,
+   "steps_run": 6899,
+   "reached_max_steps": false,
+   "seconds_per_network": 16.216493606567383
+  },
+  {
+   "mesh": "dragon_res4",
+   "config": "C",
+   "seed": 7,
+   "inner_ratio": 0.9638895554567932,
+   "best_step": 14947,
+   "steps_run": 15947,
+   "reached_max_steps": false,
+   "seconds_per_network": 16.216493606567383
+  },
+  {
+   "mesh": "dragon_res4",
+   "config": "D",
+   "seed": 1337,
+   "inner_ratio": 0.9638798667123673,
+   "best_step": 12640,
+   "steps_run": 13640,
+   "reached_max_steps": false,
+   "seconds_per_network": 24.276376485824585
+  },
+  {
+   "mesh": "dragon_res4",
+   "config": "D",
+   "seed": 2024,
+   "inner_ratio": 0.963990417767891,
+   "best_step": 12563,
+   "steps_run": 13563,
+   "reached_max_steps": false,
+   "seconds_per_network": 24.276376485824585
+  },
+  {
+   "mesh": "dragon_res4",
+   "config": "D",
+   "seed": 7,
+   "inner_ratio": 0.963899534035291,
+   "best_step": 23712,
+   "steps_run": 24712,
+   "reached_max_steps": false,
+   "seconds_per_network": 24.276376485824585
+  },
+  {
+   "mesh": "dragon_res4",
+   "config": "E",
+   "seed": 1337,
+   "inner_ratio": 0.9717270869441723,
+   "best_step": 1240,
+   "steps_run": 2240,
+   "reached_max_steps": false,
+   "seconds_per_network": 3.4087165196736655
+  },
+  {
+   "mesh": "dragon_res4",
+   "config": "E",
+   "seed": 2024,
+   "inner_ratio": 0.9727107014899207,
+   "best_step": 2419,
+   "steps_run": 3419,
+   "reached_max_steps": false,
+   "seconds_per_network": 3.4087165196736655
+  },
+  {
+   "mesh": "dragon_res4",
+   "config": "E",
+   "seed": 7,
+   "inner_ratio": 0.9721171624002902,
+   "best_step": 2524,
+   "steps_run": 3524,
+   "reached_max_steps": false,
+   "seconds_per_network": 3.4087165196736655
+  },
+  {
+   "mesh": "dragon_res4",
+   "config": "F",
+   "seed": 1337,
+   "inner_ratio": 0.9691454506765507,
+   "best_step": 10283,
+   "steps_run": 11283,
+   "reached_max_steps": false,
+   "seconds_per_network": 10.84660800298055
+  },
+  {
+   "mesh": "dragon_res4",
+   "config": "F",
+   "seed": 2024,
+   "inner_ratio": 0.9791848941882015,
+   "best_step": 4100,
+   "steps_run": 5100,
+   "reached_max_steps": false,
+   "seconds_per_network": 10.84660800298055
+  },
+  {
+   "mesh": "dragon_res4",
+   "config": "F",
+   "seed": 7,
+   "inner_ratio": 0.9716609219280954,
+   "best_step": 4569,
+   "steps_run": 5569,
+   "reached_max_steps": false,
+   "seconds_per_network": 10.84660800298055
+  },
+  {
+   "mesh": "dragon_res3",
+   "config": "A",
+   "seed": 1337,
+   "inner_ratio": 0.9726359239842874,
+   "best_step": 9994,
+   "steps_run": 10994,
+   "reached_max_steps": false,
+   "seconds_per_network": 15.552071968714396
+  },
+  {
+   "mesh": "dragon_res3",
+   "config": "A",
+   "seed": 2024,
+   "inner_ratio": 0.9713519878339887,
+   "best_step": 15238,
+   "steps_run": 16238,
+   "reached_max_steps": false,
+   "seconds_per_network": 15.552071968714396
+  },
+  {
+   "mesh": "dragon_res3",
+   "config": "A",
+   "seed": 7,
+   "inner_ratio": 0.9711353391820432,
+   "best_step": 11111,
+   "steps_run": 12111,
+   "reached_max_steps": false,
+   "seconds_per_network": 15.552071968714396
+  },
+  {
+   "mesh": "dragon_res3",
+   "config": "B",
+   "seed": 1337,
+   "inner_ratio": 0.97290520059493,
+   "best_step": 21469,
+   "steps_run": 22469,
+   "reached_max_steps": false,
+   "seconds_per_network": 21.93266534805298
+  },
+  {
+   "mesh": "dragon_res3",
+   "config": "B",
+   "seed": 2024,
+   "inner_ratio": 0.9721173433575023,
+   "best_step": 18253,
+   "steps_run": 19253,
+   "reached_max_steps": false,
+   "seconds_per_network": 21.93266534805298
+  },
+  {
+   "mesh": "dragon_res3",
+   "config": "B",
+   "seed": 7,
+   "inner_ratio": 0.9718857431659977,
+   "best_step": 18402,
+   "steps_run": 19402,
+   "reached_max_steps": false,
+   "seconds_per_network": 21.93266534805298
+  },
+  {
+   "mesh": "dragon_res3",
+   "config": "C",
+   "seed": 1337,
+   "inner_ratio": 0.9716587548775362,
+   "best_step": 11180,
+   "steps_run": 12180,
+   "reached_max_steps": false,
+   "seconds_per_network": 11.815312623977661
+  },
+  {
+   "mesh": "dragon_res3",
+   "config": "C",
+   "seed": 2024,
+   "inner_ratio": 0.972318705723542,
+   "best_step": 7007,
+   "steps_run": 8007,
+   "reached_max_steps": false,
+   "seconds_per_network": 11.815312623977661
+  },
+  {
+   "mesh": "dragon_res3",
+   "config": "C",
+   "seed": 7,
+   "inner_ratio": 0.9720614796168425,
+   "best_step": 10348,
+   "steps_run": 11348,
+   "reached_max_steps": false,
+   "seconds_per_network": 11.815312623977661
+  },
+  {
+   "mesh": "dragon_res3",
+   "config": "D",
+   "seed": 1337,
+   "inner_ratio": 0.9724336689788879,
+   "best_step": 9822,
+   "steps_run": 10822,
+   "reached_max_steps": false,
+   "seconds_per_network": 11.855264902114868
+  },
+  {
+   "mesh": "dragon_res3",
+   "config": "D",
+   "seed": 2024,
+   "inner_ratio": 0.9718365369501577,
+   "best_step": 9537,
+   "steps_run": 10537,
+   "reached_max_steps": false,
+   "seconds_per_network": 11.855264902114868
+  },
+  {
+   "mesh": "dragon_res3",
+   "config": "D",
+   "seed": 7,
+   "inner_ratio": 0.9729197802116588,
+   "best_step": 11230,
+   "steps_run": 12230,
+   "reached_max_steps": false,
+   "seconds_per_network": 11.855264902114868
+  },
+  {
+   "mesh": "dragon_res3",
+   "config": "E",
+   "seed": 1337,
+   "inner_ratio": 0.9759790823309475,
+   "best_step": 7703,
+   "steps_run": 8703,
+   "reached_max_steps": false,
+   "seconds_per_network": 12.50401202837626
+  },
+  {
+   "mesh": "dragon_res3",
+   "config": "E",
+   "seed": 2024,
+   "inner_ratio": 0.9751879149224775,
+   "best_step": 10970,
+   "steps_run": 11970,
+   "reached_max_steps": false,
+   "seconds_per_network": 12.50401202837626
+  },
+  {
+   "mesh": "dragon_res3",
+   "config": "E",
+   "seed": 7,
+   "inner_ratio": 0.9771345541968114,
+   "best_step": 5106,
+   "steps_run": 6106,
+   "reached_max_steps": false,
+   "seconds_per_network": 12.50401202837626
+  },
+  {
+   "mesh": "dragon_res3",
+   "config": "F",
+   "seed": 1337,
+   "inner_ratio": 0.980695030669378,
+   "best_step": 4204,
+   "steps_run": 5204,
+   "reached_max_steps": false,
+   "seconds_per_network": 9.987574338912964
+  },
+  {
+   "mesh": "dragon_res3",
+   "config": "F",
+   "seed": 2024,
+   "inner_ratio": 0.9768640130289225,
+   "best_step": 8876,
+   "steps_run": 9876,
+   "reached_max_steps": false,
+   "seconds_per_network": 9.987574338912964
+  },
+  {
+   "mesh": "dragon_res3",
+   "config": "F",
+   "seed": 7,
+   "inner_ratio": 0.978616282212551,
+   "best_step": 5027,
+   "steps_run": 6027,
+   "reached_max_steps": false,
+   "seconds_per_network": 9.987574338912964
+  },
+  {
+   "mesh": "crytek_sponza",
+   "config": "A",
+   "seed": 1337,
+   "inner_ratio": 0.8838773920862389,
+   "best_step": 9808,
+   "steps_run": 10808,
+   "reached_max_steps": false,
+   "seconds_per_network": 11.340967416763306
+  },
+  {
+   "mesh": "crytek_sponza",
+   "config": "A",
+   "seed": 2024,
+   "inner_ratio": 0.8930237523905211,
+   "best_step": 3845,
+   "steps_run": 4845,
+   "reached_max_steps": false,
+   "seconds_per_network": 11.340967416763306
+  },
+  {
+   "mesh": "crytek_sponza",
+   "config": "A",
+   "seed": 7,
+   "inner_ratio": 0.8747819605269241,
+   "best_step": 10731,
+   "steps_run": 11731,
+   "reached_max_steps": false,
+   "seconds_per_network": 11.340967416763306
+  },
+  {
+   "mesh": "crytek_sponza",
+   "config": "B",
+   "seed": 1337,
+   "inner_ratio": 0.9015407830976913,
+   "best_step": 3238,
+   "steps_run": 4238,
+   "reached_max_steps": false,
+   "seconds_per_network": 8.453229904174805
+  },
+  {
+   "mesh": "crytek_sponza",
+   "config": "B",
+   "seed": 2024,
+   "inner_ratio": 0.9143617922015594,
+   "best_step": 3291,
+   "steps_run": 4291,
+   "reached_max_steps": false,
+   "seconds_per_network": 8.453229904174805
+  },
+  {
+   "mesh": "crytek_sponza",
+   "config": "B",
+   "seed": 7,
+   "inner_ratio": 0.8778965448794367,
+   "best_step": 7831,
+   "steps_run": 8831,
+   "reached_max_steps": false,
+   "seconds_per_network": 8.453229904174805
+  },
+  {
+   "mesh": "crytek_sponza",
+   "config": "C",
+   "seed": 1337,
+   "inner_ratio": 0.8740669186291622,
+   "best_step": 7446,
+   "steps_run": 8446,
+   "reached_max_steps": false,
+   "seconds_per_network": 8.197722593943277
+  },
+  {
+   "mesh": "crytek_sponza",
+   "config": "C",
+   "seed": 2024,
+   "inner_ratio": 0.8841678518844707,
+   "best_step": 2656,
+   "steps_run": 3656,
+   "reached_max_steps": false,
+   "seconds_per_network": 8.197722593943277
+  },
+  {
+   "mesh": "crytek_sponza",
+   "config": "C",
+   "seed": 7,
+   "inner_ratio": 0.9277018609852521,
+   "best_step": 1192,
+   "steps_run": 2192,
+   "reached_max_steps": false,
+   "seconds_per_network": 8.197722593943277
+  },
+  {
+   "mesh": "crytek_sponza",
+   "config": "D",
+   "seed": 1337,
+   "inner_ratio": 0.8848434001795512,
+   "best_step": 7314,
+   "steps_run": 8314,
+   "reached_max_steps": false,
+   "seconds_per_network": 15.824654658635458
+  },
+  {
+   "mesh": "crytek_sponza",
+   "config": "D",
+   "seed": 2024,
+   "inner_ratio": 0.9015961447155187,
+   "best_step": 2623,
+   "steps_run": 3623,
+   "reached_max_steps": false,
+   "seconds_per_network": 15.824654658635458
+  },
+  {
+   "mesh": "crytek_sponza",
+   "config": "D",
+   "seed": 7,
+   "inner_ratio": 0.8900954280095541,
+   "best_step": 15143,
+   "steps_run": 16143,
+   "reached_max_steps": false,
+   "seconds_per_network": 15.824654658635458
+  },
+  {
+   "mesh": "crytek_sponza",
+   "config": "E",
+   "seed": 1337,
+   "inner_ratio": 0.87592770503225,
+   "best_step": 10522,
+   "steps_run": 11522,
+   "reached_max_steps": false,
+   "seconds_per_network": 11.043759187062582
+  },
+  {
+   "mesh": "crytek_sponza",
+   "config": "E",
+   "seed": 2024,
+   "inner_ratio": 0.8973767956401587,
+   "best_step": 1499,
+   "steps_run": 2499,
+   "reached_max_steps": false,
+   "seconds_per_network": 11.043759187062582
+  },
+  {
+   "mesh": "crytek_sponza",
+   "config": "E",
+   "seed": 7,
+   "inner_ratio": 0.8991913633372313,
+   "best_step": 2585,
+   "steps_run": 3585,
+   "reached_max_steps": false,
+   "seconds_per_network": 11.043759187062582
+  },
+  {
+   "mesh": "crytek_sponza",
+   "config": "F",
+   "seed": 1337,
+   "inner_ratio": 0.8856935718093912,
+   "best_step": 6775,
+   "steps_run": 7775,
+   "reached_max_steps": false,
+   "seconds_per_network": 9.28102993965149
+  },
+  {
+   "mesh": "crytek_sponza",
+   "config": "F",
+   "seed": 2024,
+   "inner_ratio": 0.8845592875284197,
+   "best_step": 8790,
+   "steps_run": 9790,
+   "reached_max_steps": false,
+   "seconds_per_network": 9.28102993965149
+  },
+  {
+   "mesh": "crytek_sponza",
+   "config": "F",
+   "seed": 7,
+   "inner_ratio": 0.8773358506768832,
+   "best_step": 6237,
+   "steps_run": 7237,
+   "reached_max_steps": false,
+   "seconds_per_network": 9.28102993965149
+  }
+ ],
+ "device": {
+  "device": "cuda",
+  "device_name": "NVIDIA GeForce RTX 3080 Laptop GPU",
+  "torch_build": "torch 2.8.0+cu126 (cuda 12.6)"
+ },
+ "precision": "fp32",
+ "selection_rule": "lowest mean inner-cap pooled ratio over meshes and seeds; ties to the first config"
+}

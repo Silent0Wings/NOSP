@@ -1,0 +1,17 @@
+[
+ {
+  "mesh": "T500k_1",
+  "views": 108,
+  "curved_S": 0.13458520705517826,
+  "planar_S": 0.005122696886991526,
+  "mask_S": 0.7451867650956909,
+  "mask_P": 0.05014393981933847,
+  "curved_S_at_mask_P": 0.4682410813676004,
+  "delta_points": 13.040116143402273,
+  "has_headroom": true,
+  "mask_matches_curved": true,
+  "set": "large",
+  "fit_seconds": 2.6874722999999996,
+  "device": "cuda"
+ }
+]

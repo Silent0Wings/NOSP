@@ -1,0 +1,224 @@
+{
+ "T100k": {
+  "learned_seed": "1337",
+  "baseline": {
+   "per_frame_us": {
+    "refit": 10.188814006024097,
+    "sah_terms": 2.8743787650602406,
+    "features": 0.0,
+    "inference": 0.0,
+    "roots": 0.0,
+    "rebuild": 22.213256777108434,
+    "second_refit": 0.5617921686746988,
+    "rest": 0.02454442771084337
+   },
+   "total_per_frame_us": 35.862786144578315,
+   "share": {
+    "refit": 0.2841054781674967,
+    "sah_terms": 0.08014934348581798,
+    "features": 0.0,
+    "inference": 0.0,
+    "roots": 0.0,
+    "rebuild": 0.6193957348310096,
+    "second_refit": 0.015665045275898893,
+    "rest": 0.0006843982397768604
+   }
+  },
+  "growth": {
+   "per_frame_us": {
+    "refit": 9.32672063253012,
+    "sah_terms": 0.09119352409638555,
+    "features": 0.0,
+    "inference": 0.0,
+    "roots": 0.055515813253012046,
+    "rebuild": 8.201453313253012,
+    "second_refit": 2.273637048192771,
+    "rest": 0.029352409638554216
+   },
+   "total_per_frame_us": 19.977872740963857,
+   "share": {
+    "refit": 0.46685253998069776,
+    "sah_terms": 0.004564726449047638,
+    "features": 0.0,
+    "inference": 0.0,
+    "roots": 0.0027788650960409323,
+    "rebuild": 0.4105268573683648,
+    "second_refit": 0.11380776510457824,
+    "rest": 0.0014692460012706075
+   }
+  },
+  "learned": {
+   "per_frame_us": {
+    "refit": 9.4077296686747,
+    "sah_terms": 0.16519954819277108,
+    "features": 1.0100188253012048,
+    "inference": 0.5414231927710843,
+    "roots": 0.05861069277108434,
+    "rebuild": 7.768603162650603,
+    "second_refit": 2.428821536144578,
+    "rest": 0.09336219879518072
+   },
+   "total_per_frame_us": 21.473768825301207,
+   "share": {
+    "refit": 0.4381033318003385,
+    "sah_terms": 0.00769308590107046,
+    "features": 0.047035005057480296,
+    "inference": 0.025213235607396457,
+    "roots": 0.002729408761354784,
+    "rebuild": 0.36177176097273345,
+    "second_refit": 0.11310643957770697,
+    "rest": 0.004347732321919096
+   }
+  },
+  "sentence_vs_growth": "the learned arm is slower than the growth rule (21.47 against 19.98 us per frame). The largest per-frame difference is the feature build: 1.01 against 0.00 us, +5 % of the the growth rule frame.",
+  "sentence_vs_baseline": "the learned arm is faster than the engine rule (21.47 against 35.86 us per frame). The largest per-frame difference is the subtree rebuilds: 7.77 against 22.21 us, -40 % of the the engine rule frame."
+ },
+ "T250k": {
+  "learned_seed": "1337",
+  "baseline": {
+   "per_frame_us": {
+    "refit": 25.113334382871535,
+    "sah_terms": 6.218616183879093,
+    "features": 0.0,
+    "inference": 0.0,
+    "roots": 0.0,
+    "rebuild": 94.17403180100756,
+    "second_refit": 1.932045025188917,
+    "rest": 0.03299748110831234
+   },
+   "total_per_frame_us": 127.4710248740554,
+   "share": {
+    "refit": 0.19701210065333782,
+    "sah_terms": 0.04878454684131741,
+    "features": 0.0,
+    "inference": 0.0,
+    "roots": 0.0,
+    "rebuild": 0.7387877511305324,
+    "second_refit": 0.015156738773363014,
+    "rest": 0.0002588626014493465
+   }
+  },
+  "growth": {
+   "per_frame_us": {
+    "refit": 23.071386964735517,
+    "sah_terms": 0.12264641057934508,
+    "features": 0.0,
+    "inference": 0.0,
+    "roots": 0.08331234256926952,
+    "rebuild": 143.4181832493703,
+    "second_refit": 14.481462531486146,
+    "rest": 0.0419867758186398
+   },
+   "total_per_frame_us": 181.2189782745592,
+   "share": {
+    "refit": 0.1273122008765593,
+    "sah_terms": 0.0006767856862846195,
+    "features": 0.0,
+    "inference": 0.0,
+    "roots": 0.0004597329891301208,
+    "rebuild": 0.7914081881207932,
+    "second_refit": 0.07991140149540925,
+    "rest": 0.00023169083182351325
+   }
+  },
+  "learned": {
+   "per_frame_us": {
+    "refit": 23.966459382871538,
+    "sah_terms": 0.1770229848866499,
+    "features": 1.115829659949622,
+    "inference": 0.5763066750629723,
+    "roots": 0.07644836272040302,
+    "rebuild": 117.89482840050377,
+    "second_refit": 12.016034319899244,
+    "rest": 0.11635705289672543
+   },
+   "total_per_frame_us": 155.93928683879093,
+   "share": {
+    "refit": 0.15369096440493482,
+    "sah_terms": 0.0011352045303994185,
+    "features": 0.0071555390727364295,
+    "inference": 0.0036957118808601105,
+    "roots": 0.0004902444038969786,
+    "rebuild": 0.7560303166089423,
+    "second_refit": 0.07705585015481921,
+    "rest": 0.0007461689434107432
+   }
+  },
+  "sentence_vs_growth": "the learned arm is faster than the growth rule (155.94 against 181.22 us per frame). The largest per-frame difference is the subtree rebuilds: 117.89 against 143.42 us, -14 % of the the growth rule frame.",
+  "sentence_vs_baseline": "the learned arm is slower than the engine rule (155.94 against 127.47 us per frame). The largest per-frame difference is the subtree rebuilds: 117.89 against 94.17 us, +19 % of the the engine rule frame."
+ },
+ "T500k": {
+  "learned_seed": "2024",
+  "baseline": {
+   "per_frame_us": {
+    "refit": 56.235282258064515,
+    "sah_terms": 12.062113575268818,
+    "features": 0.0,
+    "inference": 0.0,
+    "roots": 0.0,
+    "rebuild": 263.7880208333333,
+    "second_refit": 4.667153897849463,
+    "rest": 0.048924731182795694
+   },
+   "total_per_frame_us": 336.80149529569894,
+   "share": {
+    "refit": 0.16696862408135116,
+    "sah_terms": 0.0358137174084656,
+    "features": 0.0,
+    "inference": 0.0,
+    "roots": 0.0,
+    "rebuild": 0.7832151119214523,
+    "second_refit": 0.013857283780025615,
+    "rest": 0.00014526280870529284
+   }
+  },
+  "growth": {
+   "per_frame_us": {
+    "refit": 47.63543346774193,
+    "sah_terms": 0.1453965053763441,
+    "features": 0.0,
+    "inference": 0.0,
+    "roots": 0.08849126344086021,
+    "rebuild": 370.0877688172043,
+    "second_refit": 29.310517473118278,
+    "rest": 0.05082325268817204
+   },
+   "total_per_frame_us": 447.3184307795699,
+   "share": {
+    "refit": 0.10649110385352259,
+    "sah_terms": 0.0003250402741576118,
+    "features": 0.0,
+    "inference": 0.0,
+    "roots": 0.00019782610630785085,
+    "rebuild": 0.8273474629074172,
+    "second_refit": 0.06552494924485226,
+    "rest": 0.00011361761374240532
+   }
+  },
+  "learned": {
+   "per_frame_us": {
+    "refit": 45.01421370967741,
+    "sah_terms": 0.18734879032258064,
+    "features": 1.143834005376344,
+    "inference": 0.689247311827957,
+    "roots": 0.08178763440860215,
+    "rebuild": 297.95488911290323,
+    "second_refit": 23.78168682795699,
+    "rest": 0.12594086021505377
+   },
+   "total_per_frame_us": 368.97894825268816,
+   "share": {
+    "refit": 0.12199669906059328,
+    "sah_terms": 0.0005077492664819415,
+    "features": 0.00309999801016564,
+    "inference": 0.0018679854639184975,
+    "roots": 0.00022165935155897147,
+    "rebuild": 0.8075118933583564,
+    "second_refit": 0.06445269287198076,
+    "rest": 0.00034132261694454604
+   }
+  },
+  "sentence_vs_growth": "the learned arm is faster than the growth rule (368.98 against 447.32 us per frame). The largest per-frame difference is the subtree rebuilds: 297.95 against 370.09 us, -16 % of the the growth rule frame.",
+  "sentence_vs_baseline": "the learned arm is slower than the engine rule (368.98 against 336.80 us per frame). The largest per-frame difference is the subtree rebuilds: 297.95 against 263.79 us, +10 % of the the engine rule frame."
+ }
+}

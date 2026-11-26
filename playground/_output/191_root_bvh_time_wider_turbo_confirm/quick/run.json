@@ -1,0 +1,51 @@
+{
+ "mode": "quick",
+ "plan": ".ignore/implementation/plan_191_root_bvh_time_wider_turbo_confirm.md",
+ "power_plan": "Turbo",
+ "power_plan_required": "Turbo",
+ "power_plan_after_timing": "Turbo",
+ "units": [
+  "high_depth_complexity",
+  "lowpoly_9750bf6006a340988972e718f2c262f7"
+ ],
+ "stage_seconds": {
+  "inputs": 0.11152815818786621,
+  "timing": 11.337821960449219,
+  "parity": 0.02083301544189453,
+  "gate": 0.038999080657958984,
+  "total_work": 11.501910924911499
+ },
+ "measured": {
+  "high_depth_complexity": {
+   "dir": "03_time/high_depth_complexity",
+   "seconds": 6.4,
+   "repeats": 5,
+   "parity": {
+    "sah": 5.300905958627311e-08,
+    "sah_b": 5.300905958627311e-08,
+    "plain": 0.0,
+    "pick": 0.0
+   },
+   "views": 216,
+   "rays": 64,
+   "seed": 20261110
+  },
+  "lowpoly_9750bf6006a340988972e718f2c262f7": {
+   "dir": "03_time/lowpoly_9750bf6006a340988972e718f2c262f7",
+   "seconds": 4.9,
+   "repeats": 5,
+   "parity": {
+    "sah": 5.360697796774616e-08,
+    "sah_b": 5.360697796774616e-08,
+    "plain": 0.0,
+    "pick": 0.0
+   },
+   "views": 216,
+   "rays": 64,
+   "seed": 20261110
+  }
+ },
+ "verdict": "INCOMPLETE",
+ "reason": "quick run: wiring and rates only, never a verdict",
+ "incomplete": []
+}

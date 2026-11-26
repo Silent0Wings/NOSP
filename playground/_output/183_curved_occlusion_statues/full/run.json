@@ -1,0 +1,360 @@
+{
+ "mode": "full",
+ "meshes": [
+  "armadillo",
+  "happy_buddha",
+  "lucy_2m5",
+  "thai_statue_2m5",
+  "dragon_res1"
+ ],
+ "seeds": [
+  1337,
+  2024,
+  7
+ ],
+ "train_views": 2048,
+ "held_views": 108,
+ "stage_seconds": {
+  "source": 0.32171010971069336,
+  "tool": 50.46634864807129,
+  "labels": 106.53606986999512,
+  "headroom": 13.390212774276733,
+  "train": 244.85958170890808,
+  "check": 102.72510385513306,
+  "share_equal": 1194.8248131275177,
+  "timing": 4571.13666677475,
+  "profile": 243.17380118370056,
+  "screenshots": 22.237152576446533,
+  "total_work": 6572.211012125015
+ },
+ "widen": {
+  "armadillo_seed1337": {
+   "k": 2,
+   "path": "06_train/armadillo/seed1337/mask_wide_k2.x183m.bin"
+  },
+  "armadillo_seed2024": {
+   "k": 3,
+   "path": "06_train/armadillo/seed2024/mask_wide_k3.x183m.bin"
+  },
+  "armadillo_seed7": {
+   "k": 2,
+   "path": "06_train/armadillo/seed7/mask_wide_k2.x183m.bin"
+  },
+  "happy_buddha_seed1337": {
+   "k": 4,
+   "path": "06_train/happy_buddha/seed1337/mask_wide_k4.x183m.bin"
+  },
+  "happy_buddha_seed2024": {
+   "k": 3,
+   "path": "06_train/happy_buddha/seed2024/mask_wide_k3.x183m.bin"
+  },
+  "happy_buddha_seed7": {
+   "k": 3,
+   "path": "06_train/happy_buddha/seed7/mask_wide_k3.x183m.bin"
+  },
+  "lucy_2m5_seed1337": {
+   "k": 12,
+   "path": "06_train/lucy_2m5/seed1337/mask_wide_k12.x183m.bin"
+  },
+  "lucy_2m5_seed2024": {
+   "k": 8,
+   "path": "06_train/lucy_2m5/seed2024/mask_wide_k8.x183m.bin"
+  },
+  "lucy_2m5_seed7": {
+   "k": 8,
+   "path": "06_train/lucy_2m5/seed7/mask_wide_k8.x183m.bin"
+  },
+  "thai_statue_2m5_seed1337": {
+   "k": 8,
+   "path": "06_train/thai_statue_2m5/seed1337/mask_wide_k8.x183m.bin"
+  },
+  "thai_statue_2m5_seed2024": {
+   "k": 8,
+   "path": "06_train/thai_statue_2m5/seed2024/mask_wide_k8.x183m.bin"
+  },
+  "thai_statue_2m5_seed7": {
+   "k": 8,
+   "path": "06_train/thai_statue_2m5/seed7/mask_wide_k8.x183m.bin"
+  },
+  "dragon_res1_seed1337": {
+   "k": 3,
+   "path": "06_train/dragon_res1/seed1337/mask_wide_k3.x183m.bin"
+  },
+  "dragon_res1_seed2024": {
+   "k": 3,
+   "path": "06_train/dragon_res1/seed2024/mask_wide_k3.x183m.bin"
+  },
+  "dragon_res1_seed7": {
+   "k": 3,
+   "path": "06_train/dragon_res1/seed7/mask_wide_k3.x183m.bin"
+  }
+ },
+ "timing": [
+  {
+   "key": "armadillo_seed1337",
+   "mesh": "armadillo",
+   "seed": 1337,
+   "arms": [
+    "whole",
+    "whole_b",
+    "field",
+    "stored_mask",
+    "stored_mask_wide"
+   ],
+   "views": 108,
+   "repeats": 20,
+   "rounds_ms": 78573.5,
+   "triangles": 345944,
+   "units": 5406
+  },
+  {
+   "key": "armadillo_seed2024",
+   "mesh": "armadillo",
+   "seed": 2024,
+   "arms": [
+    "whole",
+    "whole_b",
+    "field",
+    "stored_mask",
+    "stored_mask_wide"
+   ],
+   "views": 108,
+   "repeats": 20,
+   "rounds_ms": 78986.9,
+   "triangles": 345944,
+   "units": 5406
+  },
+  {
+   "key": "armadillo_seed7",
+   "mesh": "armadillo",
+   "seed": 7,
+   "arms": [
+    "whole",
+    "whole_b",
+    "field",
+    "stored_mask",
+    "stored_mask_wide"
+   ],
+   "views": 108,
+   "repeats": 20,
+   "rounds_ms": 78416.9,
+   "triangles": 345944,
+   "units": 5406
+  },
+  {
+   "key": "happy_buddha_seed1337",
+   "mesh": "happy_buddha",
+   "seed": 1337,
+   "arms": [
+    "whole",
+    "whole_b",
+    "field",
+    "stored_mask",
+    "stored_mask_wide"
+   ],
+   "views": 108,
+   "repeats": 20,
+   "rounds_ms": 205405.2,
+   "triangles": 1087474,
+   "units": 16992
+  },
+  {
+   "key": "happy_buddha_seed2024",
+   "mesh": "happy_buddha",
+   "seed": 2024,
+   "arms": [
+    "whole",
+    "whole_b",
+    "field",
+    "stored_mask",
+    "stored_mask_wide"
+   ],
+   "views": 108,
+   "repeats": 20,
+   "rounds_ms": 204051.9,
+   "triangles": 1087474,
+   "units": 16992
+  },
+  {
+   "key": "happy_buddha_seed7",
+   "mesh": "happy_buddha",
+   "seed": 7,
+   "arms": [
+    "whole",
+    "whole_b",
+    "field",
+    "stored_mask",
+    "stored_mask_wide"
+   ],
+   "views": 108,
+   "repeats": 20,
+   "rounds_ms": 204096.0,
+   "triangles": 1087474,
+   "units": 16992
+  },
+  {
+   "key": "lucy_2m5_seed1337",
+   "mesh": "lucy_2m5",
+   "seed": 1337,
+   "arms": [
+    "whole",
+    "whole_b",
+    "field",
+    "stored_mask",
+    "stored_mask_wide"
+   ],
+   "views": 108,
+   "repeats": 20,
+   "rounds_ms": 493770.3,
+   "triangles": 2449662,
+   "units": 38276
+  },
+  {
+   "key": "lucy_2m5_seed2024",
+   "mesh": "lucy_2m5",
+   "seed": 2024,
+   "arms": [
+    "whole",
+    "whole_b",
+    "field",
+    "stored_mask",
+    "stored_mask_wide"
+   ],
+   "views": 108,
+   "repeats": 20,
+   "rounds_ms": 490513.0,
+   "triangles": 2449662,
+   "units": 38276
+  },
+  {
+   "key": "lucy_2m5_seed7",
+   "mesh": "lucy_2m5",
+   "seed": 7,
+   "arms": [
+    "whole",
+    "whole_b",
+    "field",
+    "stored_mask",
+    "stored_mask_wide"
+   ],
+   "views": 108,
+   "repeats": 20,
+   "rounds_ms": 490093.4,
+   "triangles": 2449662,
+   "units": 38276
+  },
+  {
+   "key": "thai_statue_2m5_seed1337",
+   "mesh": "thai_statue_2m5",
+   "seed": 1337,
+   "arms": [
+    "whole",
+    "whole_b",
+    "field",
+    "stored_mask",
+    "stored_mask_wide"
+   ],
+   "views": 108,
+   "repeats": 20,
+   "rounds_ms": 479282.1,
+   "triangles": 2479962,
+   "units": 38750
+  },
+  {
+   "key": "thai_statue_2m5_seed2024",
+   "mesh": "thai_statue_2m5",
+   "seed": 2024,
+   "arms": [
+    "whole",
+    "whole_b",
+    "field",
+    "stored_mask",
+    "stored_mask_wide"
+   ],
+   "views": 108,
+   "repeats": 20,
+   "rounds_ms": 479720.4,
+   "triangles": 2479962,
+   "units": 38750
+  },
+  {
+   "key": "thai_statue_2m5_seed7",
+   "mesh": "thai_statue_2m5",
+   "seed": 7,
+   "arms": [
+    "whole",
+    "whole_b",
+    "field",
+    "stored_mask",
+    "stored_mask_wide"
+   ],
+   "views": 108,
+   "repeats": 20,
+   "rounds_ms": 479613.5,
+   "triangles": 2479962,
+   "units": 38750
+  },
+  {
+   "key": "dragon_res1_seed1337",
+   "mesh": "dragon_res1",
+   "seed": 1337,
+   "arms": [
+    "whole",
+    "whole_b",
+    "field",
+    "stored_mask",
+    "stored_mask_wide"
+   ],
+   "views": 108,
+   "repeats": 20,
+   "rounds_ms": 165500.7,
+   "triangles": 871414,
+   "units": 13616
+  },
+  {
+   "key": "dragon_res1_seed2024",
+   "mesh": "dragon_res1",
+   "seed": 2024,
+   "arms": [
+    "whole",
+    "whole_b",
+    "field",
+    "stored_mask",
+    "stored_mask_wide"
+   ],
+   "views": 108,
+   "repeats": 20,
+   "rounds_ms": 165324.2,
+   "triangles": 871414,
+   "units": 13616
+  },
+  {
+   "key": "dragon_res1_seed7",
+   "mesh": "dragon_res1",
+   "seed": 7,
+   "arms": [
+    "whole",
+    "whole_b",
+    "field",
+    "stored_mask",
+    "stored_mask_wide"
+   ],
+   "views": 108,
+   "repeats": 20,
+   "rounds_ms": 165554.1,
+   "triangles": 871414,
+   "units": 13616
+  }
+ ],
+ "cooldown_waits": [
+  {
+   "after_heavy_s": 7332.941551685333,
+   "waited_s": 3000.015138864517,
+   "gpu_c": 62.0,
+   "reason": "idle 50 minutes"
+  }
+ ],
+ "gpu": "NVIDIA GeForce RTX 3080 Laptop GPU",
+ "verdict": "PASS",
+ "reason": "field faster than the whole mesh on 5 of 5 large meshes"
+}

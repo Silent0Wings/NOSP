@@ -1,0 +1,8 @@
+{
+ "ok": true,
+ "plan": "Turbo",
+ "required": "Turbo",
+ "mode": "full",
+ "override": false,
+ "message": "The power plan reads 'Turbo', timed runs may start."
+}

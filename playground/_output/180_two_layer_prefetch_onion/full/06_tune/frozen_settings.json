@@ -1,0 +1,110 @@
+{
+ "settings": {
+  "chosen": {
+   "chain": 2,
+   "chain_frames": 8,
+   "keep_retired": true,
+   "lead": 1,
+   "margin": 0.1,
+   "min_outcomes": 8,
+   "miss_ahead": true,
+   "retire_miss": true,
+   "same_frame": true,
+   "share": 0.5,
+   "sleep_frames": 64,
+   "split": 1,
+   "use_accel": true,
+   "wide_steps": 1,
+   "window": 64,
+   "zone_max_deg": 4.0
+  },
+  "grid": {
+   "paths": [
+    "own",
+    "s0.5_nNone"
+   ],
+   "points": [
+    {
+     "lead": 1,
+     "share": 0.25
+    },
+    {
+     "lead": 1,
+     "share": 0.5
+    },
+    {
+     "lead": 2,
+     "share": 0.25
+    },
+    {
+     "lead": 2,
+     "share": 0.5
+    },
+    {
+     "lead": 4,
+     "share": 0.25
+    },
+    {
+     "lead": 4,
+     "share": 0.5
+    }
+   ],
+   "scores": [
+    {
+     "mean_frame_ns": 16101.464013888888,
+     "point": {
+      "lead": 1,
+      "share": 0.25
+     },
+     "views": 144
+    },
+    {
+     "mean_frame_ns": 15939.543895833332,
+     "point": {
+      "lead": 1,
+      "share": 0.5
+     },
+     "views": 144
+    },
+    {
+     "mean_frame_ns": 16072.840875000002,
+     "point": {
+      "lead": 2,
+      "share": 0.25
+     },
+     "views": 144
+    },
+    {
+     "mean_frame_ns": 16097.367465277777,
+     "point": {
+      "lead": 2,
+      "share": 0.5
+     },
+     "views": 144
+    },
+    {
+     "mean_frame_ns": 16240.255083333335,
+     "point": {
+      "lead": 4,
+      "share": 0.25
+     },
+     "views": 144
+    },
+    {
+     "mean_frame_ns": 16238.77127777778,
+     "point": {
+      "lead": 4,
+      "share": 0.5
+     },
+     "views": 144
+    }
+   ],
+   "tune_meshes": [
+    "T100k_1",
+    "T250k_1",
+    "T500k_1"
+   ]
+  }
+ },
+ "sha256": "a666367c99346a16ecb25419e100d2c7deb26aa7715fed29a1fdbb3b9a6278c3"
+}

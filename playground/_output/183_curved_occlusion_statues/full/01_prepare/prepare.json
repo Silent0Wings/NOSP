@@ -1,0 +1,17 @@
+{
+ "mode": "full",
+ "meshes": [
+  "armadillo",
+  "happy_buddha",
+  "lucy_2m5",
+  "thai_statue_2m5",
+  "dragon_res1"
+ ],
+ "seeds": [
+  1337,
+  2024,
+  7
+ ],
+ "train_views": 2048,
+ "gpu": "NVIDIA GeForce RTX 3080 Laptop GPU"
+}

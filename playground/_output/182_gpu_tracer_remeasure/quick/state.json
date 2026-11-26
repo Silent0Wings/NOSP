@@ -1,0 +1,411 @@
+{
+  "fingerprint": "f5f57883f734c342",
+  "config_fingerprint": "740e3e7cadbbf02c",
+  "stages": {
+    "source": {
+      "outputs": {
+        "units": [
+          {
+            "family": "root",
+            "mesh": "bunny",
+            "name": "root/bunny",
+            "mesh_path": null,
+            "poses": "playground/_output/72_baseline_panel/full/02_measure/bunny/poses.csv",
+            "picks": "playground/_output/80_root_bvh_retime/full/02_picks/bunny/picks.npz",
+            "timing": "playground/_output/80_root_bvh_retime/full/03_time/bunny/timing.csv",
+            "category": "quick",
+            "recorded_from": "idea 80"
+          },
+          {
+            "family": "root",
+            "mesh": "dragon_res4",
+            "name": "root/dragon_res4",
+            "mesh_path": "external/3d/dragon_res4.obj.txt",
+            "poses": "playground/_output/72_baseline_panel/full/02_measure/dragon_res4/poses.csv",
+            "picks": "playground/_output/80_root_bvh_retime/full/02_picks/dragon_res4/picks.npz",
+            "timing": "playground/_output/80_root_bvh_retime/full/03_time/dragon_res4/timing.csv",
+            "category": "quick",
+            "recorded_from": "idea 80"
+          }
+        ]
+      },
+      "seconds": 0.0,
+      "metrics": {},
+      "code_sha256": "43da3e99144dad4bf2d220e7313327cc557f00fccb00edd0f4a94edc76051b1c",
+      "resume_sha256": "738800bd2b3be7ed8c05812b353f6a3736adfee139dc94815f49b75c926c9325",
+      "finished_utc": "2026-11-25T12:13:05+00:00",
+      "binaries": []
+    },
+    "tool": {
+      "outputs": {
+        "renderer": "NVIDIA GeForce RTX 3080 Laptop GPU/PCIe/SSE2 (GL 4.3)",
+        "glcheck_pngs": [
+          "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\182_gpu_tracer_remeasure\\quick\\02_tool\\glcheck_v0_j40_diff.png",
+          "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\182_gpu_tracer_remeasure\\quick\\02_tool\\glcheck_v0_j40_n32.png",
+          "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\182_gpu_tracer_remeasure\\quick\\02_tool\\glcheck_v0_j40_n64.png",
+          "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\182_gpu_tracer_remeasure\\quick\\02_tool\\glcheck_v0_j40_wide4.png",
+          "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\182_gpu_tracer_remeasure\\quick\\02_tool\\glcheck_v0_sah_diff.png",
+          "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\182_gpu_tracer_remeasure\\quick\\02_tool\\glcheck_v0_sah_n32.png",
+          "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\182_gpu_tracer_remeasure\\quick\\02_tool\\glcheck_v0_sah_n64.png",
+          "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\182_gpu_tracer_remeasure\\quick\\02_tool\\glcheck_v0_sah_wide4.png",
+          "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\182_gpu_tracer_remeasure\\quick\\02_tool\\glcheck_v1_j40_diff.png",
+          "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\182_gpu_tracer_remeasure\\quick\\02_tool\\glcheck_v1_j40_n32.png",
+          "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\182_gpu_tracer_remeasure\\quick\\02_tool\\glcheck_v1_j40_n64.png",
+          "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\182_gpu_tracer_remeasure\\quick\\02_tool\\glcheck_v1_j40_wide4.png",
+          "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\182_gpu_tracer_remeasure\\quick\\02_tool\\glcheck_v1_sah_diff.png",
+          "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\182_gpu_tracer_remeasure\\quick\\02_tool\\glcheck_v1_sah_n32.png",
+          "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\182_gpu_tracer_remeasure\\quick\\02_tool\\glcheck_v1_sah_n64.png",
+          "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\182_gpu_tracer_remeasure\\quick\\02_tool\\glcheck_v1_sah_wide4.png",
+          "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\182_gpu_tracer_remeasure\\quick\\02_tool\\glcheck_v2_j40_diff.png",
+          "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\182_gpu_tracer_remeasure\\quick\\02_tool\\glcheck_v2_j40_n32.png",
+          "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\182_gpu_tracer_remeasure\\quick\\02_tool\\glcheck_v2_j40_n64.png",
+          "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\182_gpu_tracer_remeasure\\quick\\02_tool\\glcheck_v2_j40_wide4.png",
+          "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\182_gpu_tracer_remeasure\\quick\\02_tool\\glcheck_v2_sah_diff.png",
+          "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\182_gpu_tracer_remeasure\\quick\\02_tool\\glcheck_v2_sah_n32.png",
+          "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\182_gpu_tracer_remeasure\\quick\\02_tool\\glcheck_v2_sah_n64.png",
+          "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\182_gpu_tracer_remeasure\\quick\\02_tool\\glcheck_v2_sah_wide4.png"
+        ]
+      },
+      "seconds": 5.1,
+      "metrics": {},
+      "code_sha256": "43da3e99144dad4bf2d220e7313327cc557f00fccb00edd0f4a94edc76051b1c",
+      "resume_sha256": "738800bd2b3be7ed8c05812b353f6a3736adfee139dc94815f49b75c926c9325",
+      "finished_utc": "2026-11-25T12:13:10+00:00",
+      "binaries": [
+        {
+          "path": "build-variants/x182/bin/nosp_x182_gpu_trace.exe",
+          "sha256": "8de12c9c2e8dd322b3f95e99f59e546f83314e6649c097ee58cdb203131875e7",
+          "stage": "tool"
+        }
+      ]
+    },
+    "recipes": {
+      "outputs": {
+        "recipes": {
+          "root/bunny": {
+            "dir": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\182_gpu_tracer_remeasure\\quick\\03_recipes\\root\\bunny",
+            "trees": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\182_gpu_tracer_remeasure\\quick\\03_recipes\\root\\bunny\\trees.csv",
+            "arms": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\182_gpu_tracer_remeasure\\quick\\03_recipes\\root\\bunny\\arms.csv",
+            "views": 36,
+            "tree_count": 19,
+            "arm_names": [
+              "pick",
+              "plain",
+              "sah",
+              "sah_b"
+            ]
+          },
+          "root/dragon_res4": {
+            "dir": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\182_gpu_tracer_remeasure\\quick\\03_recipes\\root\\dragon_res4",
+            "trees": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\182_gpu_tracer_remeasure\\quick\\03_recipes\\root\\dragon_res4\\trees.csv",
+            "arms": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\182_gpu_tracer_remeasure\\quick\\03_recipes\\root\\dragon_res4\\arms.csv",
+            "views": 36,
+            "tree_count": 11,
+            "arm_names": [
+              "pick",
+              "plain",
+              "sah",
+              "sah_b"
+            ]
+          }
+        }
+      },
+      "seconds": 0.0,
+      "metrics": {},
+      "code_sha256": "43da3e99144dad4bf2d220e7313327cc557f00fccb00edd0f4a94edc76051b1c",
+      "resume_sha256": "738800bd2b3be7ed8c05812b353f6a3736adfee139dc94815f49b75c926c9325",
+      "finished_utc": "2026-11-25T12:13:10+00:00",
+      "binaries": []
+    },
+    "picture": {
+      "outputs": {
+        "picture": {
+          "cases": {
+            "bunny": {
+              "views": [
+                0,
+                120,
+                240,
+                360,
+                480,
+                600,
+                720,
+                840,
+                960,
+                1080,
+                1200,
+                1320
+              ],
+              "count_rows": 108,
+              "verify_rows": 216,
+              "bad_rows": 0,
+              "count_csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\182_gpu_tracer_remeasure\\quick\\04_picture\\bunny\\check_count.csv",
+              "verify_csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\182_gpu_tracer_remeasure\\quick\\04_picture\\bunny\\check_verify.csv",
+              "ties_csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\182_gpu_tracer_remeasure\\quick\\04_picture\\bunny\\check_verify_ties.csv"
+            },
+            "dragon_res4": {
+              "views": [
+                0,
+                120,
+                240,
+                360,
+                480,
+                600,
+                720,
+                840,
+                960,
+                1080,
+                1200,
+                1320
+              ],
+              "count_rows": 108,
+              "verify_rows": 216,
+              "bad_rows": 0,
+              "count_csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\182_gpu_tracer_remeasure\\quick\\04_picture\\dragon_res4\\check_count.csv",
+              "verify_csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\182_gpu_tracer_remeasure\\quick\\04_picture\\dragon_res4\\check_verify.csv",
+              "ties_csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\182_gpu_tracer_remeasure\\quick\\04_picture\\dragon_res4\\check_verify_ties.csv"
+            }
+          },
+          "bad_rows": 0,
+          "tie_px": 4220
+        }
+      },
+      "seconds": 25.2,
+      "metrics": {},
+      "code_sha256": "43da3e99144dad4bf2d220e7313327cc557f00fccb00edd0f4a94edc76051b1c",
+      "resume_sha256": "738800bd2b3be7ed8c05812b353f6a3736adfee139dc94815f49b75c926c9325",
+      "finished_utc": "2026-11-25T12:13:35+00:00",
+      "binaries": [
+        {
+          "path": "build-variants/x182/bin/nosp_x182_gpu_trace.exe",
+          "sha256": "8de12c9c2e8dd322b3f95e99f59e546f83314e6649c097ee58cdb203131875e7",
+          "stage": "picture"
+        }
+      ]
+    },
+    "parity": {
+      "outputs": {
+        "parity": {
+          "root/bunny": {
+            "dir": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\182_gpu_tracer_remeasure\\quick\\05_parity\\root\\bunny",
+            "count_csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\182_gpu_tracer_remeasure\\quick\\05_parity\\root\\bunny\\parity_count.csv",
+            "trees_csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\182_gpu_tracer_remeasure\\quick\\05_parity\\root\\bunny\\parity_trees.csv",
+            "saved_trees": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\182_gpu_tracer_remeasure\\quick\\05_parity\\root\\bunny\\trees",
+            "recipe_trees": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\182_gpu_tracer_remeasure\\quick\\03_recipes\\root\\bunny\\trees.csv",
+            "arms_timed": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\182_gpu_tracer_remeasure\\quick\\05_parity\\root\\bunny\\arms_timed.csv",
+            "trees_timed": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\182_gpu_tracer_remeasure\\quick\\05_parity\\root\\bunny\\trees_timed.csv",
+            "parity": {
+              "pick": {
+                "rows": 36,
+                "missing": 0,
+                "bad": 0,
+                "worst_rel": 0.0,
+                "ok": true,
+                "example": ""
+              },
+              "plain": {
+                "rows": 36,
+                "missing": 0,
+                "bad": 0,
+                "worst_rel": 0.0,
+                "ok": true,
+                "example": ""
+              },
+              "sah": {
+                "rows": 36,
+                "missing": 0,
+                "bad": 0,
+                "worst_rel": 0.0,
+                "ok": true,
+                "example": ""
+              },
+              "sah_b": {
+                "rows": 36,
+                "missing": 0,
+                "bad": 0,
+                "worst_rel": 0.0,
+                "ok": true,
+                "example": ""
+              }
+            },
+            "failed_arms": [],
+            "unjudged_arms": [],
+            "baseline_ok": true,
+            "gpu_bad_rows": 0,
+            "seconds": 3.0280476999999983,
+            "timed_arm_names": [
+              "pick",
+              "plain",
+              "sah",
+              "sah_b"
+            ]
+          },
+          "root/dragon_res4": {
+            "dir": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\182_gpu_tracer_remeasure\\quick\\05_parity\\root\\dragon_res4",
+            "count_csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\182_gpu_tracer_remeasure\\quick\\05_parity\\root\\dragon_res4\\parity_count.csv",
+            "trees_csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\182_gpu_tracer_remeasure\\quick\\05_parity\\root\\dragon_res4\\parity_trees.csv",
+            "saved_trees": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\182_gpu_tracer_remeasure\\quick\\05_parity\\root\\dragon_res4\\trees",
+            "recipe_trees": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\182_gpu_tracer_remeasure\\quick\\03_recipes\\root\\dragon_res4\\trees.csv",
+            "arms_timed": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\182_gpu_tracer_remeasure\\quick\\05_parity\\root\\dragon_res4\\arms_timed.csv",
+            "trees_timed": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\182_gpu_tracer_remeasure\\quick\\05_parity\\root\\dragon_res4\\trees_timed.csv",
+            "parity": {
+              "pick": {
+                "rows": 36,
+                "missing": 0,
+                "bad": 0,
+                "worst_rel": 0.0,
+                "ok": true,
+                "example": ""
+              },
+              "plain": {
+                "rows": 36,
+                "missing": 0,
+                "bad": 0,
+                "worst_rel": 0.0,
+                "ok": true,
+                "example": ""
+              },
+              "sah": {
+                "rows": 36,
+                "missing": 0,
+                "bad": 0,
+                "worst_rel": 0.0,
+                "ok": true,
+                "example": ""
+              },
+              "sah_b": {
+                "rows": 36,
+                "missing": 0,
+                "bad": 0,
+                "worst_rel": 0.0,
+                "ok": true,
+                "example": ""
+              }
+            },
+            "failed_arms": [],
+            "unjudged_arms": [],
+            "baseline_ok": true,
+            "gpu_bad_rows": 0,
+            "seconds": 3.0268331000000046,
+            "timed_arm_names": [
+              "pick",
+              "plain",
+              "sah",
+              "sah_b"
+            ]
+          }
+        },
+        "parity_seconds": 6.054880800000003
+      },
+      "seconds": 6.1,
+      "metrics": {},
+      "code_sha256": "43da3e99144dad4bf2d220e7313327cc557f00fccb00edd0f4a94edc76051b1c",
+      "resume_sha256": "738800bd2b3be7ed8c05812b353f6a3736adfee139dc94815f49b75c926c9325",
+      "finished_utc": "2026-11-25T12:13:41+00:00",
+      "binaries": [
+        {
+          "path": "build-variants/x182/bin/nosp_x182_gpu_trace.exe",
+          "sha256": "8de12c9c2e8dd322b3f95e99f59e546f83314e6649c097ee58cdb203131875e7",
+          "stage": "parity"
+        }
+      ]
+    },
+    "estimate": {
+      "outputs": {
+        "projection": {},
+        "estimate": {
+          "mode": "quick"
+        }
+      },
+      "seconds": 0.0,
+      "metrics": {},
+      "code_sha256": "43da3e99144dad4bf2d220e7313327cc557f00fccb00edd0f4a94edc76051b1c",
+      "resume_sha256": "738800bd2b3be7ed8c05812b353f6a3736adfee139dc94815f49b75c926c9325",
+      "finished_utc": "2026-11-25T12:13:41+00:00",
+      "binaries": []
+    },
+    "timing": {
+      "outputs": {
+        "timing": {
+          "root/bunny": {
+            "timed": true,
+            "dir": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\182_gpu_tracer_remeasure\\quick\\07_timing\\root\\bunny",
+            "seconds": 7.045674599999998,
+            "layout_seconds": 5.064270200000003,
+            "layout_views": [
+              204,
+              444,
+              684,
+              924,
+              1164,
+              1404
+            ],
+            "timed_frames": 1440,
+            "renderer": "NVIDIA GeForce RTX 3080 Laptop GPU/PCIe/SSE2"
+          },
+          "root/dragon_res4": {
+            "timed": true,
+            "dir": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\182_gpu_tracer_remeasure\\quick\\07_timing\\root\\dragon_res4",
+            "seconds": 7.078345200000001,
+            "layout_seconds": 5.026365599999998,
+            "layout_views": [
+              204,
+              444,
+              684,
+              924,
+              1164,
+              1404
+            ],
+            "timed_frames": 1440,
+            "renderer": "NVIDIA GeForce RTX 3080 Laptop GPU/PCIe/SSE2"
+          }
+        },
+        "timing_seconds": 24.2146556
+      },
+      "seconds": 28.3,
+      "metrics": {},
+      "code_sha256": "43da3e99144dad4bf2d220e7313327cc557f00fccb00edd0f4a94edc76051b1c",
+      "resume_sha256": "738800bd2b3be7ed8c05812b353f6a3736adfee139dc94815f49b75c926c9325",
+      "finished_utc": "2026-11-25T12:14:10+00:00",
+      "binaries": [
+        {
+          "path": "build-variants/x182/bin/nosp_x182_gpu_trace.exe",
+          "sha256": "8de12c9c2e8dd322b3f95e99f59e546f83314e6649c097ee58cdb203131875e7",
+          "stage": "timing"
+        }
+      ]
+    },
+    "shots": {
+      "outputs": {
+        "screenshots": {
+          "count": 36,
+          "index": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\182_gpu_tracer_remeasure\\quick\\08_shots\\screenshots.json",
+          "differ": 0
+        }
+      },
+      "seconds": 4.1,
+      "metrics": {},
+      "code_sha256": "43da3e99144dad4bf2d220e7313327cc557f00fccb00edd0f4a94edc76051b1c",
+      "resume_sha256": "738800bd2b3be7ed8c05812b353f6a3736adfee139dc94815f49b75c926c9325",
+      "finished_utc": "2026-11-25T12:14:14+00:00",
+      "binaries": [
+        {
+          "path": "build-variants/x182/bin/nosp_x182_gpu_trace.exe",
+          "sha256": "8de12c9c2e8dd322b3f95e99f59e546f83314e6649c097ee58cdb203131875e7",
+          "stage": "shots"
+        }
+      ]
+    },
+    "score": {
+      "outputs": {
+        "scores_file": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\182_gpu_tracer_remeasure\\quick\\09_score\\scores.json"
+      },
+      "seconds": 0.3,
+      "metrics": {},
+      "code_sha256": "43da3e99144dad4bf2d220e7313327cc557f00fccb00edd0f4a94edc76051b1c",
+      "resume_sha256": "738800bd2b3be7ed8c05812b353f6a3736adfee139dc94815f49b75c926c9325",
+      "finished_utc": "2026-11-25T12:14:14+00:00",
+      "binaries": []
+    }
+  }
+}

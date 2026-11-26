@@ -1,0 +1,193 @@
+{
+  "idea": "201_rbf_tree_picker",
+  "verdict": "INCOMPLETE",
+  "exit_code": 3,
+  "gate": "idea 201, gate A (idea 188's gate A, plan section 8; rule unchanged), on FRESH held-out cap views (new directions in the cap, not the views idea 188 read twice): on high_depth_complexity, the reference is the lowest cap ratio of three kNNs: idea 75's frozen kNN, the kNN refitted on the same views (train minus inner cap, plus dense), and the kNN fitted on all training rows plus dense, each with the same tuned k, beta and lam. Every one of the three seeds of the radial basis network must have pooled cost / pooled default SAH cost below that reference, the 95 % paired bootstrap upper end of (picker minus reference) over whole directions below 0, and at least 30 % of the reference-to-oracle gap closed. On each of the other eight meshes every seed must be no more than 0.2 points above that reference. This must hold for every mesh of the nine.",
+  "passed": null,
+  "total": null,
+  "key_metrics": {},
+  "mode": "quick",
+  "dataset": null,
+  "report": null,
+  "detail": "quick run: three meshes, wiring only, never a verdict",
+  "finished_utc": "2026-11-26T15:32:33+00:00",
+  "provenance": {
+    "flow_sha256": "21e532f6623c82127c548a01413c83035afba6b328e545bd25ed9fd1e5866725",
+    "shared_sha256": "5cb29641ffbb8f7a33ec83e519149985ab54d2237680b70132604755e4b9b108",
+    "imported_sha256": {},
+    "shared_scoped_sha256": "7f443fbdaf306e8af5db6e01f2ec6ac1c4eb51fe908269a9314521f46ddd36bb",
+    "shared_modules": [
+      "flow_common.py",
+      "gate_spec.py",
+      "gpu_train.py",
+      "import_scan.py",
+      "pipeline.py",
+      "predict_onnx.py",
+      "stages.py",
+      "thermal.py"
+    ],
+    "git_commit": "d7802b6c1273b8190132c7c2d0628d89c133202c",
+    "git_dirty": true,
+    "hardware": {
+      "machine_id": "amd-5900hs-laptop",
+      "cpu": "AMD Ryzen 9 5900HS with Radeon Graphics",
+      "cores": 8,
+      "threads": 16,
+      "ram_gb": 31.4,
+      "os": "Microsoft Windows 11 Pro 10.0.26200",
+      "gpus": [
+        {
+          "name": "Meta Virtual Monitor",
+          "driver": "11.1.45.729"
+        },
+        {
+          "name": "NVIDIA GeForce RTX 3080 Laptop GPU",
+          "driver": "32.0.16.1088"
+        },
+        {
+          "name": "AMD Radeon(TM) Graphics",
+          "driver": "31.0.21924.61"
+        }
+      ],
+      "power_plan": "Turbo",
+      "battery_status": 2
+    },
+    "binaries": [
+      {
+        "path": "build-variants/x188/bin/nosp_x188_pick.exe",
+        "sha256": "06e9a5e19c504f1095ee1d3cbfe76709189d27c34d0d7c76ae5cfb1a3f3b6d05",
+        "stage": "fresh_cap"
+      },
+      {
+        "path": "build-variants/x201/bin/nosp_x201_rbf_time.exe",
+        "sha256": "1fa8e7618436d60e893edc31971e0bc86985e772912513a1d7e6593adb226490",
+        "stage": "latency"
+      },
+      {
+        "path": "build-variants/x188/bin/nosp_x188_pick.exe",
+        "sha256": "06e9a5e19c504f1095ee1d3cbfe76709189d27c34d0d7c76ae5cfb1a3f3b6d05",
+        "stage": "latency"
+      }
+    ],
+    "stages": [
+      {
+        "name": "pins",
+        "status": "ran",
+        "code_sha256": "843b174a45143534a5e8827ec76390e5cc2b4ba18d9ec6250c3881670a988cd3",
+        "resume_sha256": "103ace8a83482358b3d746e60a4a06af2702d3b4a3d823a23c1d38a2bf7faae7",
+        "finished_utc": "2026-11-26T15:31:26+00:00"
+      },
+      {
+        "name": "fresh_cap",
+        "status": "ran",
+        "code_sha256": "843b174a45143534a5e8827ec76390e5cc2b4ba18d9ec6250c3881670a988cd3",
+        "resume_sha256": "103ace8a83482358b3d746e60a4a06af2702d3b4a3d823a23c1d38a2bf7faae7",
+        "finished_utc": "2026-11-26T15:31:30+00:00"
+      },
+      {
+        "name": "train",
+        "status": "ran",
+        "code_sha256": "843b174a45143534a5e8827ec76390e5cc2b4ba18d9ec6250c3881670a988cd3",
+        "resume_sha256": "103ace8a83482358b3d746e60a4a06af2702d3b4a3d823a23c1d38a2bf7faae7",
+        "finished_utc": "2026-11-26T15:32:11+00:00"
+      },
+      {
+        "name": "small",
+        "status": "ran",
+        "code_sha256": "843b174a45143534a5e8827ec76390e5cc2b4ba18d9ec6250c3881670a988cd3",
+        "resume_sha256": "103ace8a83482358b3d746e60a4a06af2702d3b4a3d823a23c1d38a2bf7faae7",
+        "finished_utc": "2026-11-26T15:32:21+00:00"
+      },
+      {
+        "name": "export",
+        "status": "ran",
+        "code_sha256": "843b174a45143534a5e8827ec76390e5cc2b4ba18d9ec6250c3881670a988cd3",
+        "resume_sha256": "103ace8a83482358b3d746e60a4a06af2702d3b4a3d823a23c1d38a2bf7faae7",
+        "finished_utc": "2026-11-26T15:32:21+00:00"
+      },
+      {
+        "name": "latency",
+        "status": "ran",
+        "code_sha256": "843b174a45143534a5e8827ec76390e5cc2b4ba18d9ec6250c3881670a988cd3",
+        "resume_sha256": "103ace8a83482358b3d746e60a4a06af2702d3b4a3d823a23c1d38a2bf7faae7",
+        "finished_utc": "2026-11-26T15:32:26+00:00"
+      },
+      {
+        "name": "gpu_infer",
+        "status": "ran",
+        "code_sha256": "843b174a45143534a5e8827ec76390e5cc2b4ba18d9ec6250c3881670a988cd3",
+        "resume_sha256": "103ace8a83482358b3d746e60a4a06af2702d3b4a3d823a23c1d38a2bf7faae7",
+        "finished_utc": "2026-11-26T15:32:26+00:00"
+      },
+      {
+        "name": "score",
+        "status": "ran",
+        "code_sha256": "843b174a45143534a5e8827ec76390e5cc2b4ba18d9ec6250c3881670a988cd3",
+        "resume_sha256": "103ace8a83482358b3d746e60a4a06af2702d3b4a3d823a23c1d38a2bf7faae7",
+        "finished_utc": "2026-11-26T15:32:26+00:00"
+      },
+      {
+        "name": "summary",
+        "status": "ran",
+        "code_sha256": "843b174a45143534a5e8827ec76390e5cc2b4ba18d9ec6250c3881670a988cd3",
+        "resume_sha256": "103ace8a83482358b3d746e60a4a06af2702d3b4a3d823a23c1d38a2bf7faae7",
+        "finished_utc": "2026-11-26T15:32:26+00:00"
+      }
+    ],
+    "gate_spec": {
+      "quantifier": "every",
+      "unit": "mesh",
+      "criteria": [
+        {
+          "metric": "unit_ok",
+          "op": "==",
+          "threshold": 1
+        }
+      ],
+      "quantifier_phrase": "for every mesh",
+      "at_least": null,
+      "required_units": [],
+      "min_units": 9,
+      "baseline": "per mesh, the lowest cap ratio of: idea 75's frozen kNN, the kNN refitted on the same views, and the kNN fitted on all training rows plus dense; the oracle is reported beside it",
+      "baseline_nested": false,
+      "model_scored": true,
+      "min_views_full": 256,
+      "min_seeds_full": 3,
+      "notes": "one-mesh claim with a no-harm guard; every seed must pass; pick time is reported, not gated",
+      "describe": "every mesh: unit_ok == 1"
+    },
+    "units": {
+      "views": null,
+      "seeds": null
+    },
+    "predictions": [
+      {
+        "mesh": "high_depth_complexity",
+        "K": 32,
+        "seed": 1337,
+        "model": "playground/_output/201_rbf_tree_picker/quick/03_train/high_depth_complexity/model_K32_s1337.npz",
+        "model_sha256": "e63de1c393597cf5b079a2d61e76da505cb28b62b4e2bfe7783419770a7ddcb3",
+        "train_sha256": "86e222c8f13d8477c833e3c4a5144b3b56081ea63379744aefd3aaf44ce96bf8",
+        "eval_sha256": "5e2aa43f3a493e34dfae89d43b8fb1ce33a71d3a22f1727a89d3985d7d881d9c"
+      },
+      {
+        "mesh": "elongated_diagonal",
+        "K": 32,
+        "seed": 1337,
+        "model": "playground/_output/201_rbf_tree_picker/quick/03_train/elongated_diagonal/model_K32_s1337.npz",
+        "model_sha256": "12a036087f75cda0a528f86624a53d82d3e038148c4c130fa3284aab23546d74",
+        "train_sha256": "86e222c8f13d8477c833e3c4a5144b3b56081ea63379744aefd3aaf44ce96bf8",
+        "eval_sha256": "5e2aa43f3a493e34dfae89d43b8fb1ce33a71d3a22f1727a89d3985d7d881d9c"
+      },
+      {
+        "mesh": "ellipsoid_cluster",
+        "K": 32,
+        "seed": 1337,
+        "model": "playground/_output/201_rbf_tree_picker/quick/03_train/ellipsoid_cluster/model_K32_s1337.npz",
+        "model_sha256": "ace01143632cac1cc400a87c8fd2823c9c1676e6d7f939868d1e9dae6175b922",
+        "train_sha256": "86e222c8f13d8477c833e3c4a5144b3b56081ea63379744aefd3aaf44ce96bf8",
+        "eval_sha256": "5e2aa43f3a493e34dfae89d43b8fb1ce33a71d3a22f1727a89d3985d7d881d9c"
+      }
+    ]
+  }
+}

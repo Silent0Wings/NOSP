@@ -1,0 +1,200 @@
+{
+  "fingerprint": "14e5b639e44b6ece",
+  "config_fingerprint": "b9a4aa5f1f4f2d28",
+  "stages": {
+    "source": {
+      "outputs": {
+        "keys": [
+          "T100k_1|20280100|coarse"
+        ],
+        "record_192": {
+          "T100k": {
+            "ratio_median": 0.8891714010367764,
+            "ci_upper": 0.9158757679660519
+          },
+          "T250k": {
+            "ratio_median": 0.8675887109757671,
+            "ci_upper": 0.8796514984949204
+          },
+          "T500k": {
+            "ratio_median": 0.8084063654885862,
+            "ci_upper": 0.8150526225985553
+          }
+        }
+      },
+      "seconds": 0.0,
+      "metrics": {},
+      "code_sha256": "7781196e98fe621503efdf7640a916203741d6cf4696e11f99f0cd7473a69a9f",
+      "resume_sha256": "90c930308249e54cb1ec10c0c405b1e6b751fd37f58e71cd7b0de2de54c45695",
+      "finished_utc": "2026-11-26T13:21:41+00:00",
+      "binaries": []
+    },
+    "tool": {
+      "outputs": {
+        "tool": "build-variants/x196/bin/nosp_x196_mip_fair.exe"
+      },
+      "seconds": 0.0,
+      "metrics": {},
+      "code_sha256": "7781196e98fe621503efdf7640a916203741d6cf4696e11f99f0cd7473a69a9f",
+      "resume_sha256": "90c930308249e54cb1ec10c0c405b1e6b751fd37f58e71cd7b0de2de54c45695",
+      "finished_utc": "2026-11-26T13:21:41+00:00",
+      "binaries": []
+    },
+    "self_check": {
+      "outputs": {
+        "self_check": "playground/_output/196_mip_residency_fair_baseline/quick/03_self_check/self_check.log"
+      },
+      "seconds": 0.1,
+      "metrics": {},
+      "code_sha256": "7781196e98fe621503efdf7640a916203741d6cf4696e11f99f0cd7473a69a9f",
+      "resume_sha256": "90c930308249e54cb1ec10c0c405b1e6b751fd37f58e71cd7b0de2de54c45695",
+      "finished_utc": "2026-11-26T13:21:41+00:00",
+      "binaries": [
+        {
+          "path": "build-variants/x196/bin/nosp_x196_mip_fair.exe",
+          "sha256": "ac697000a83fdcc07836236afa691c3e7e57fd7bfaf5c05736d2cd734bd7b956",
+          "stage": "self_check"
+        }
+      ]
+    },
+    "parity": {
+      "outputs": {
+        "parity": {
+          "T100k_1|20280100|coarse": "ok"
+        }
+      },
+      "seconds": 0.3,
+      "metrics": {},
+      "code_sha256": "7781196e98fe621503efdf7640a916203741d6cf4696e11f99f0cd7473a69a9f",
+      "resume_sha256": "90c930308249e54cb1ec10c0c405b1e6b751fd37f58e71cd7b0de2de54c45695",
+      "finished_utc": "2026-11-26T13:21:41+00:00",
+      "binaries": [
+        {
+          "path": "build-variants/x196/bin/nosp_x196_mip_fair.exe",
+          "sha256": "ac697000a83fdcc07836236afa691c3e7e57fd7bfaf5c05736d2cd734bd7b956",
+          "stage": "parity"
+        }
+      ]
+    },
+    "timing_coarse": {
+      "outputs": {
+        "timing_coarse": {
+          "T100k_1|20280100|coarse": {
+            "timing": "playground/_output/196_mip_residency_fair_baseline/quick/05_timing_coarse/timing/T100k_1_20280100_coarse/run_timing.csv",
+            "ids": [
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              12,
+              13,
+              14,
+              15,
+              16,
+              17,
+              18,
+              19,
+              20,
+              21,
+              22,
+              23,
+              24,
+              25,
+              26,
+              27,
+              28,
+              29,
+              30,
+              31,
+              32,
+              33,
+              34,
+              35,
+              36,
+              37
+            ],
+            "tier": "T100k"
+          }
+        },
+        "power": {
+          "before": {
+            "ok": true,
+            "override": false,
+            "message": "The power plan reads 'Turbo', timed runs may start.",
+            "plan": "Turbo"
+          },
+          "after": {
+            "ok": true,
+            "override": false,
+            "message": "The power plan reads 'Turbo', timed runs may start.",
+            "plan": "Turbo"
+          }
+        }
+      },
+      "seconds": 4.8,
+      "metrics": {},
+      "code_sha256": "7781196e98fe621503efdf7640a916203741d6cf4696e11f99f0cd7473a69a9f",
+      "resume_sha256": "90c930308249e54cb1ec10c0c405b1e6b751fd37f58e71cd7b0de2de54c45695",
+      "finished_utc": "2026-11-26T13:21:46+00:00",
+      "binaries": [
+        {
+          "path": "build-variants/x196/bin/nosp_x196_mip_fair.exe",
+          "sha256": "ac697000a83fdcc07836236afa691c3e7e57fd7bfaf5c05736d2cd734bd7b956",
+          "stage": "timing_coarse"
+        }
+      ]
+    },
+    "score": {
+      "outputs": {
+        "gate_rows": [
+          {
+            "unit": "T100k",
+            "ratio_median": 2.0994984937076695,
+            "ci_upper": 2.1975868574855624,
+            "ci_lower": 2.014097925831097,
+            "aa_median": 0.987766727531161,
+            "aa_half_width": 0.008880133985911087,
+            "aa_pass": true
+          }
+        ],
+        "breakdown_file": "playground/_output/196_mip_residency_fair_baseline/quick/06_score/breakdown.json",
+        "prediction_provenance": [
+          {
+            "unit": "T100k_1",
+            "texture_seeds": [
+              20280100,
+              20280200,
+              20280300
+            ],
+            "model_seeds": [
+              1337,
+              2024,
+              7
+            ],
+            "model_sha256": {
+              "20280100|model1337": "0f70cda91bcd1138a8a08ca113ce0373c33010cfc81a4c7429ab5c8530d283b9",
+              "20280100|model2024": "3ded6b6cdfda20b046fb79a28ec4df039a45497290a1a74717ca17c59ce3aafe",
+              "20280100|model7": "823eedcd9f08173fa8d53a234b78bdd455a73b6e196a5c5a26d4824d2d01d517"
+            }
+          }
+        ]
+      },
+      "seconds": 0.1,
+      "metrics": {
+        "ratio_median_T100k": 2.099498494,
+        "ci_upper_T100k": 2.197586857,
+        "feedback_over_fast_T100k": 2.409099617
+      },
+      "code_sha256": "7781196e98fe621503efdf7640a916203741d6cf4696e11f99f0cd7473a69a9f",
+      "resume_sha256": "90c930308249e54cb1ec10c0c405b1e6b751fd37f58e71cd7b0de2de54c45695",
+      "finished_utc": "2026-11-26T13:21:46+00:00",
+      "binaries": []
+    }
+  }
+}

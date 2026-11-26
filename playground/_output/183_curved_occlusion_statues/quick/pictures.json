@@ -1,0 +1,1037 @@
+{
+ "schema": 1,
+ "renders": true,
+ "renders_rule": "idea 179 flow: the tool's own pictures (--mode shots)",
+ "created_utc": "2026-11-25T08:34:00+00:00",
+ "reason": null,
+ "pictures": [
+  {
+   "path": "pictures/armadillo_whole_whole_v0.png",
+   "sha256": "f169b31afd71e52e8e7b53071c3ce5ad7379fa95fa250e1bf6fbeb369522df50",
+   "how": "tool's own",
+   "at": "tool stage: whole-mesh arms",
+   "width": 512,
+   "height": 512,
+   "bytes": 91586
+  },
+  {
+   "path": "pictures/armadillo_whole_whole_b_v0.png",
+   "sha256": "f169b31afd71e52e8e7b53071c3ce5ad7379fa95fa250e1bf6fbeb369522df50",
+   "how": "tool's own",
+   "at": "tool stage: whole-mesh arms",
+   "width": 512,
+   "height": 512,
+   "bytes": 91586
+  },
+  {
+   "path": "pictures/armadillo_whole_whole_orig_v0.png",
+   "sha256": "f169b31afd71e52e8e7b53071c3ce5ad7379fa95fa250e1bf6fbeb369522df50",
+   "how": "tool's own",
+   "at": "tool stage: whole-mesh arms",
+   "width": 512,
+   "height": 512,
+   "bytes": 91586
+  },
+  {
+   "path": "pictures/armadillo_whole_whole_mdi_v0.png",
+   "sha256": "f169b31afd71e52e8e7b53071c3ce5ad7379fa95fa250e1bf6fbeb369522df50",
+   "how": "tool's own",
+   "at": "tool stage: whole-mesh arms",
+   "width": 512,
+   "height": 512,
+   "bytes": 91586
+  },
+  {
+   "path": "pictures/armadillo_whole_whole_v1.png",
+   "sha256": "5586ed72c182d3b6135f9a0e990079954e66f99b18ce5bc74689001698046aff",
+   "how": "tool's own",
+   "at": "tool stage: whole-mesh arms",
+   "width": 512,
+   "height": 512,
+   "bytes": 38181
+  },
+  {
+   "path": "pictures/armadillo_whole_whole_b_v1.png",
+   "sha256": "5586ed72c182d3b6135f9a0e990079954e66f99b18ce5bc74689001698046aff",
+   "how": "tool's own",
+   "at": "tool stage: whole-mesh arms",
+   "width": 512,
+   "height": 512,
+   "bytes": 38181
+  },
+  {
+   "path": "pictures/armadillo_whole_whole_orig_v1.png",
+   "sha256": "5586ed72c182d3b6135f9a0e990079954e66f99b18ce5bc74689001698046aff",
+   "how": "tool's own",
+   "at": "tool stage: whole-mesh arms",
+   "width": 512,
+   "height": 512,
+   "bytes": 38181
+  },
+  {
+   "path": "pictures/armadillo_whole_whole_mdi_v1.png",
+   "sha256": "5586ed72c182d3b6135f9a0e990079954e66f99b18ce5bc74689001698046aff",
+   "how": "tool's own",
+   "at": "tool stage: whole-mesh arms",
+   "width": 512,
+   "height": 512,
+   "bytes": 38181
+  },
+  {
+   "path": "pictures/armadillo_whole_whole_v2.png",
+   "sha256": "70f06e28abf5868550e01c1ee192eae0539f0f0826f3c9ee1d4dc7b5ca9c9402",
+   "how": "tool's own",
+   "at": "tool stage: whole-mesh arms",
+   "width": 512,
+   "height": 512,
+   "bytes": 18111
+  },
+  {
+   "path": "pictures/armadillo_whole_whole_b_v2.png",
+   "sha256": "70f06e28abf5868550e01c1ee192eae0539f0f0826f3c9ee1d4dc7b5ca9c9402",
+   "how": "tool's own",
+   "at": "tool stage: whole-mesh arms",
+   "width": 512,
+   "height": 512,
+   "bytes": 18111
+  },
+  {
+   "path": "pictures/armadillo_whole_whole_orig_v2.png",
+   "sha256": "70f06e28abf5868550e01c1ee192eae0539f0f0826f3c9ee1d4dc7b5ca9c9402",
+   "how": "tool's own",
+   "at": "tool stage: whole-mesh arms",
+   "width": 512,
+   "height": 512,
+   "bytes": 18111
+  },
+  {
+   "path": "pictures/armadillo_whole_whole_mdi_v2.png",
+   "sha256": "70f06e28abf5868550e01c1ee192eae0539f0f0826f3c9ee1d4dc7b5ca9c9402",
+   "how": "tool's own",
+   "at": "tool stage: whole-mesh arms",
+   "width": 512,
+   "height": 512,
+   "bytes": 18111
+  },
+  {
+   "path": "pictures/dragon_res1_whole_whole_v0.png",
+   "sha256": "b3c51532e5a4491c8c941bdcd0526551f1495840a283f537b514afa433a83385",
+   "how": "tool's own",
+   "at": "tool stage: whole-mesh arms",
+   "width": 512,
+   "height": 512,
+   "bytes": 75325
+  },
+  {
+   "path": "pictures/dragon_res1_whole_whole_b_v0.png",
+   "sha256": "b3c51532e5a4491c8c941bdcd0526551f1495840a283f537b514afa433a83385",
+   "how": "tool's own",
+   "at": "tool stage: whole-mesh arms",
+   "width": 512,
+   "height": 512,
+   "bytes": 75325
+  },
+  {
+   "path": "pictures/dragon_res1_whole_whole_orig_v0.png",
+   "sha256": "b3c51532e5a4491c8c941bdcd0526551f1495840a283f537b514afa433a83385",
+   "how": "tool's own",
+   "at": "tool stage: whole-mesh arms",
+   "width": 512,
+   "height": 512,
+   "bytes": 75325
+  },
+  {
+   "path": "pictures/dragon_res1_whole_whole_mdi_v0.png",
+   "sha256": "b3c51532e5a4491c8c941bdcd0526551f1495840a283f537b514afa433a83385",
+   "how": "tool's own",
+   "at": "tool stage: whole-mesh arms",
+   "width": 512,
+   "height": 512,
+   "bytes": 75325
+  },
+  {
+   "path": "pictures/dragon_res1_whole_whole_v1.png",
+   "sha256": "448f32e777140694e2b69d84a0f738e3a3ceedaf5767b554f18c0f3b97bbf693",
+   "how": "tool's own",
+   "at": "tool stage: whole-mesh arms",
+   "width": 512,
+   "height": 512,
+   "bytes": 39374
+  },
+  {
+   "path": "pictures/dragon_res1_whole_whole_b_v1.png",
+   "sha256": "448f32e777140694e2b69d84a0f738e3a3ceedaf5767b554f18c0f3b97bbf693",
+   "how": "tool's own",
+   "at": "tool stage: whole-mesh arms",
+   "width": 512,
+   "height": 512,
+   "bytes": 39374
+  },
+  {
+   "path": "pictures/dragon_res1_whole_whole_orig_v1.png",
+   "sha256": "448f32e777140694e2b69d84a0f738e3a3ceedaf5767b554f18c0f3b97bbf693",
+   "how": "tool's own",
+   "at": "tool stage: whole-mesh arms",
+   "width": 512,
+   "height": 512,
+   "bytes": 39374
+  },
+  {
+   "path": "pictures/dragon_res1_whole_whole_mdi_v1.png",
+   "sha256": "448f32e777140694e2b69d84a0f738e3a3ceedaf5767b554f18c0f3b97bbf693",
+   "how": "tool's own",
+   "at": "tool stage: whole-mesh arms",
+   "width": 512,
+   "height": 512,
+   "bytes": 39374
+  },
+  {
+   "path": "pictures/dragon_res1_whole_whole_v2.png",
+   "sha256": "cefaf2e2eca23ac3a59459b0f1c3fcec99cd317dfbdfc0484a4a2a405eadf89d",
+   "how": "tool's own",
+   "at": "tool stage: whole-mesh arms",
+   "width": 512,
+   "height": 512,
+   "bytes": 20926
+  },
+  {
+   "path": "pictures/dragon_res1_whole_whole_b_v2.png",
+   "sha256": "cefaf2e2eca23ac3a59459b0f1c3fcec99cd317dfbdfc0484a4a2a405eadf89d",
+   "how": "tool's own",
+   "at": "tool stage: whole-mesh arms",
+   "width": 512,
+   "height": 512,
+   "bytes": 20926
+  },
+  {
+   "path": "pictures/dragon_res1_whole_whole_orig_v2.png",
+   "sha256": "cefaf2e2eca23ac3a59459b0f1c3fcec99cd317dfbdfc0484a4a2a405eadf89d",
+   "how": "tool's own",
+   "at": "tool stage: whole-mesh arms",
+   "width": 512,
+   "height": 512,
+   "bytes": 20926
+  },
+  {
+   "path": "pictures/dragon_res1_whole_whole_mdi_v2.png",
+   "sha256": "cefaf2e2eca23ac3a59459b0f1c3fcec99cd317dfbdfc0484a4a2a405eadf89d",
+   "how": "tool's own",
+   "at": "tool stage: whole-mesh arms",
+   "width": 512,
+   "height": 512,
+   "bytes": 20926
+  },
+  {
+   "path": "pictures/armadillo_seed1337_whole_v0.png",
+   "sha256": "f169b31afd71e52e8e7b53071c3ce5ad7379fa95fa250e1bf6fbeb369522df50",
+   "how": "tool's own",
+   "at": "check stage: every arm, first seed",
+   "width": 512,
+   "height": 512,
+   "bytes": 91586
+  },
+  {
+   "path": "pictures/armadillo_seed1337_whole_b_v0.png",
+   "sha256": "f169b31afd71e52e8e7b53071c3ce5ad7379fa95fa250e1bf6fbeb369522df50",
+   "how": "tool's own",
+   "at": "check stage: every arm, first seed",
+   "width": 512,
+   "height": 512,
+   "bytes": 91586
+  },
+  {
+   "path": "pictures/armadillo_seed1337_whole_orig_v0.png",
+   "sha256": "f169b31afd71e52e8e7b53071c3ce5ad7379fa95fa250e1bf6fbeb369522df50",
+   "how": "tool's own",
+   "at": "check stage: every arm, first seed",
+   "width": 512,
+   "height": 512,
+   "bytes": 91586
+  },
+  {
+   "path": "pictures/armadillo_seed1337_whole_mdi_v0.png",
+   "sha256": "f169b31afd71e52e8e7b53071c3ce5ad7379fa95fa250e1bf6fbeb369522df50",
+   "how": "tool's own",
+   "at": "check stage: every arm, first seed",
+   "width": 512,
+   "height": 512,
+   "bytes": 91586
+  },
+  {
+   "path": "pictures/armadillo_seed1337_field_v0.png",
+   "sha256": "f169b31afd71e52e8e7b53071c3ce5ad7379fa95fa250e1bf6fbeb369522df50",
+   "how": "tool's own",
+   "at": "check stage: every arm, first seed",
+   "width": 512,
+   "height": 512,
+   "bytes": 91586
+  },
+  {
+   "path": "pictures/armadillo_seed1337_field_compute_v0.png",
+   "sha256": "f169b31afd71e52e8e7b53071c3ce5ad7379fa95fa250e1bf6fbeb369522df50",
+   "how": "tool's own",
+   "at": "check stage: every arm, first seed",
+   "width": 512,
+   "height": 512,
+   "bytes": 91586
+  },
+  {
+   "path": "pictures/armadillo_seed1337_field_lru_v0.png",
+   "sha256": "f169b31afd71e52e8e7b53071c3ce5ad7379fa95fa250e1bf6fbeb369522df50",
+   "how": "tool's own",
+   "at": "check stage: every arm, first seed",
+   "width": 512,
+   "height": 512,
+   "bytes": 91586
+  },
+  {
+   "path": "pictures/armadillo_seed1337_field_wide_v0.png",
+   "sha256": "f169b31afd71e52e8e7b53071c3ce5ad7379fa95fa250e1bf6fbeb369522df50",
+   "how": "tool's own",
+   "at": "check stage: every arm, first seed",
+   "width": 512,
+   "height": 512,
+   "bytes": 91586
+  },
+  {
+   "path": "pictures/armadillo_seed1337_field_nocache_v0.png",
+   "sha256": "f169b31afd71e52e8e7b53071c3ce5ad7379fa95fa250e1bf6fbeb369522df50",
+   "how": "tool's own",
+   "at": "check stage: every arm, first seed",
+   "width": 512,
+   "height": 512,
+   "bytes": 91586
+  },
+  {
+   "path": "pictures/armadillo_seed1337_field_cpu_v0.png",
+   "sha256": "f169b31afd71e52e8e7b53071c3ce5ad7379fa95fa250e1bf6fbeb369522df50",
+   "how": "tool's own",
+   "at": "check stage: every arm, first seed",
+   "width": 512,
+   "height": 512,
+   "bytes": 91586
+  },
+  {
+   "path": "pictures/armadillo_seed1337_stored_mask_v0.png",
+   "sha256": "0f6816d848714403025e2c414e23eb0205a692a1a80c3cca00ac4e20a0934e60",
+   "how": "tool's own",
+   "at": "check stage: every arm, first seed",
+   "width": 512,
+   "height": 512,
+   "bytes": 91213
+  },
+  {
+   "path": "pictures/armadillo_seed1337_whole_v1.png",
+   "sha256": "5586ed72c182d3b6135f9a0e990079954e66f99b18ce5bc74689001698046aff",
+   "how": "tool's own",
+   "at": "check stage: every arm, first seed",
+   "width": 512,
+   "height": 512,
+   "bytes": 38181
+  },
+  {
+   "path": "pictures/armadillo_seed1337_whole_b_v1.png",
+   "sha256": "5586ed72c182d3b6135f9a0e990079954e66f99b18ce5bc74689001698046aff",
+   "how": "tool's own",
+   "at": "check stage: every arm, first seed",
+   "width": 512,
+   "height": 512,
+   "bytes": 38181
+  },
+  {
+   "path": "pictures/armadillo_seed1337_whole_orig_v1.png",
+   "sha256": "5586ed72c182d3b6135f9a0e990079954e66f99b18ce5bc74689001698046aff",
+   "how": "tool's own",
+   "at": "check stage: every arm, first seed",
+   "width": 512,
+   "height": 512,
+   "bytes": 38181
+  },
+  {
+   "path": "pictures/armadillo_seed1337_whole_mdi_v1.png",
+   "sha256": "5586ed72c182d3b6135f9a0e990079954e66f99b18ce5bc74689001698046aff",
+   "how": "tool's own",
+   "at": "check stage: every arm, first seed",
+   "width": 512,
+   "height": 512,
+   "bytes": 38181
+  },
+  {
+   "path": "pictures/armadillo_seed1337_field_v1.png",
+   "sha256": "5586ed72c182d3b6135f9a0e990079954e66f99b18ce5bc74689001698046aff",
+   "how": "tool's own",
+   "at": "check stage: every arm, first seed",
+   "width": 512,
+   "height": 512,
+   "bytes": 38181
+  },
+  {
+   "path": "pictures/armadillo_seed1337_field_compute_v1.png",
+   "sha256": "5586ed72c182d3b6135f9a0e990079954e66f99b18ce5bc74689001698046aff",
+   "how": "tool's own",
+   "at": "check stage: every arm, first seed",
+   "width": 512,
+   "height": 512,
+   "bytes": 38181
+  },
+  {
+   "path": "pictures/armadillo_seed1337_field_lru_v1.png",
+   "sha256": "5586ed72c182d3b6135f9a0e990079954e66f99b18ce5bc74689001698046aff",
+   "how": "tool's own",
+   "at": "check stage: every arm, first seed",
+   "width": 512,
+   "height": 512,
+   "bytes": 38181
+  },
+  {
+   "path": "pictures/armadillo_seed1337_field_wide_v1.png",
+   "sha256": "5586ed72c182d3b6135f9a0e990079954e66f99b18ce5bc74689001698046aff",
+   "how": "tool's own",
+   "at": "check stage: every arm, first seed",
+   "width": 512,
+   "height": 512,
+   "bytes": 38181
+  },
+  {
+   "path": "pictures/armadillo_seed1337_field_nocache_v1.png",
+   "sha256": "5586ed72c182d3b6135f9a0e990079954e66f99b18ce5bc74689001698046aff",
+   "how": "tool's own",
+   "at": "check stage: every arm, first seed",
+   "width": 512,
+   "height": 512,
+   "bytes": 38181
+  },
+  {
+   "path": "pictures/armadillo_seed1337_field_cpu_v1.png",
+   "sha256": "5586ed72c182d3b6135f9a0e990079954e66f99b18ce5bc74689001698046aff",
+   "how": "tool's own",
+   "at": "check stage: every arm, first seed",
+   "width": 512,
+   "height": 512,
+   "bytes": 38181
+  },
+  {
+   "path": "pictures/armadillo_seed1337_stored_mask_v1.png",
+   "sha256": "76558c666c5bd6d3bb8f9f13815169abdff77f2f2888e3fd97267bbb877dd146",
+   "how": "tool's own",
+   "at": "check stage: every arm, first seed",
+   "width": 512,
+   "height": 512,
+   "bytes": 37396
+  },
+  {
+   "path": "pictures/armadillo_seed1337_whole_v2.png",
+   "sha256": "70f06e28abf5868550e01c1ee192eae0539f0f0826f3c9ee1d4dc7b5ca9c9402",
+   "how": "tool's own",
+   "at": "check stage: every arm, first seed",
+   "width": 512,
+   "height": 512,
+   "bytes": 18111
+  },
+  {
+   "path": "pictures/armadillo_seed1337_whole_b_v2.png",
+   "sha256": "70f06e28abf5868550e01c1ee192eae0539f0f0826f3c9ee1d4dc7b5ca9c9402",
+   "how": "tool's own",
+   "at": "check stage: every arm, first seed",
+   "width": 512,
+   "height": 512,
+   "bytes": 18111
+  },
+  {
+   "path": "pictures/armadillo_seed1337_whole_orig_v2.png",
+   "sha256": "70f06e28abf5868550e01c1ee192eae0539f0f0826f3c9ee1d4dc7b5ca9c9402",
+   "how": "tool's own",
+   "at": "check stage: every arm, first seed",
+   "width": 512,
+   "height": 512,
+   "bytes": 18111
+  },
+  {
+   "path": "pictures/armadillo_seed1337_whole_mdi_v2.png",
+   "sha256": "70f06e28abf5868550e01c1ee192eae0539f0f0826f3c9ee1d4dc7b5ca9c9402",
+   "how": "tool's own",
+   "at": "check stage: every arm, first seed",
+   "width": 512,
+   "height": 512,
+   "bytes": 18111
+  },
+  {
+   "path": "pictures/armadillo_seed1337_field_v2.png",
+   "sha256": "70f06e28abf5868550e01c1ee192eae0539f0f0826f3c9ee1d4dc7b5ca9c9402",
+   "how": "tool's own",
+   "at": "check stage: every arm, first seed",
+   "width": 512,
+   "height": 512,
+   "bytes": 18111
+  },
+  {
+   "path": "pictures/armadillo_seed1337_field_compute_v2.png",
+   "sha256": "70f06e28abf5868550e01c1ee192eae0539f0f0826f3c9ee1d4dc7b5ca9c9402",
+   "how": "tool's own",
+   "at": "check stage: every arm, first seed",
+   "width": 512,
+   "height": 512,
+   "bytes": 18111
+  },
+  {
+   "path": "pictures/armadillo_seed1337_field_lru_v2.png",
+   "sha256": "70f06e28abf5868550e01c1ee192eae0539f0f0826f3c9ee1d4dc7b5ca9c9402",
+   "how": "tool's own",
+   "at": "check stage: every arm, first seed",
+   "width": 512,
+   "height": 512,
+   "bytes": 18111
+  },
+  {
+   "path": "pictures/armadillo_seed1337_field_wide_v2.png",
+   "sha256": "70f06e28abf5868550e01c1ee192eae0539f0f0826f3c9ee1d4dc7b5ca9c9402",
+   "how": "tool's own",
+   "at": "check stage: every arm, first seed",
+   "width": 512,
+   "height": 512,
+   "bytes": 18111
+  },
+  {
+   "path": "pictures/armadillo_seed1337_field_nocache_v2.png",
+   "sha256": "70f06e28abf5868550e01c1ee192eae0539f0f0826f3c9ee1d4dc7b5ca9c9402",
+   "how": "tool's own",
+   "at": "check stage: every arm, first seed",
+   "width": 512,
+   "height": 512,
+   "bytes": 18111
+  },
+  {
+   "path": "pictures/armadillo_seed1337_field_cpu_v2.png",
+   "sha256": "70f06e28abf5868550e01c1ee192eae0539f0f0826f3c9ee1d4dc7b5ca9c9402",
+   "how": "tool's own",
+   "at": "check stage: every arm, first seed",
+   "width": 512,
+   "height": 512,
+   "bytes": 18111
+  },
+  {
+   "path": "pictures/armadillo_seed1337_stored_mask_v2.png",
+   "sha256": "a2dfbb6d88f35782680a3c10682c46a717f183e6b15336798c30e5cfdda38f15",
+   "how": "tool's own",
+   "at": "check stage: every arm, first seed",
+   "width": 512,
+   "height": 512,
+   "bytes": 18106
+  },
+  {
+   "path": "pictures/dragon_res1_seed1337_whole_v0.png",
+   "sha256": "b3c51532e5a4491c8c941bdcd0526551f1495840a283f537b514afa433a83385",
+   "how": "tool's own",
+   "at": "check stage: every arm, first seed",
+   "width": 512,
+   "height": 512,
+   "bytes": 75325
+  },
+  {
+   "path": "pictures/dragon_res1_seed1337_whole_b_v0.png",
+   "sha256": "b3c51532e5a4491c8c941bdcd0526551f1495840a283f537b514afa433a83385",
+   "how": "tool's own",
+   "at": "check stage: every arm, first seed",
+   "width": 512,
+   "height": 512,
+   "bytes": 75325
+  },
+  {
+   "path": "pictures/dragon_res1_seed1337_whole_orig_v0.png",
+   "sha256": "b3c51532e5a4491c8c941bdcd0526551f1495840a283f537b514afa433a83385",
+   "how": "tool's own",
+   "at": "check stage: every arm, first seed",
+   "width": 512,
+   "height": 512,
+   "bytes": 75325
+  },
+  {
+   "path": "pictures/dragon_res1_seed1337_whole_mdi_v0.png",
+   "sha256": "b3c51532e5a4491c8c941bdcd0526551f1495840a283f537b514afa433a83385",
+   "how": "tool's own",
+   "at": "check stage: every arm, first seed",
+   "width": 512,
+   "height": 512,
+   "bytes": 75325
+  },
+  {
+   "path": "pictures/dragon_res1_seed1337_field_v0.png",
+   "sha256": "b4694f3c65b691f66ca81a73efa983dfc908dd527f3b83c328d2da6cfb377b7f",
+   "how": "tool's own",
+   "at": "check stage: every arm, first seed",
+   "width": 512,
+   "height": 512,
+   "bytes": 75327
+  },
+  {
+   "path": "pictures/dragon_res1_seed1337_field_compute_v0.png",
+   "sha256": "b4694f3c65b691f66ca81a73efa983dfc908dd527f3b83c328d2da6cfb377b7f",
+   "how": "tool's own",
+   "at": "check stage: every arm, first seed",
+   "width": 512,
+   "height": 512,
+   "bytes": 75327
+  },
+  {
+   "path": "pictures/dragon_res1_seed1337_field_lru_v0.png",
+   "sha256": "b4694f3c65b691f66ca81a73efa983dfc908dd527f3b83c328d2da6cfb377b7f",
+   "how": "tool's own",
+   "at": "check stage: every arm, first seed",
+   "width": 512,
+   "height": 512,
+   "bytes": 75327
+  },
+  {
+   "path": "pictures/dragon_res1_seed1337_field_wide_v0.png",
+   "sha256": "b4694f3c65b691f66ca81a73efa983dfc908dd527f3b83c328d2da6cfb377b7f",
+   "how": "tool's own",
+   "at": "check stage: every arm, first seed",
+   "width": 512,
+   "height": 512,
+   "bytes": 75327
+  },
+  {
+   "path": "pictures/dragon_res1_seed1337_field_nocache_v0.png",
+   "sha256": "b4694f3c65b691f66ca81a73efa983dfc908dd527f3b83c328d2da6cfb377b7f",
+   "how": "tool's own",
+   "at": "check stage: every arm, first seed",
+   "width": 512,
+   "height": 512,
+   "bytes": 75327
+  },
+  {
+   "path": "pictures/dragon_res1_seed1337_field_cpu_v0.png",
+   "sha256": "b4694f3c65b691f66ca81a73efa983dfc908dd527f3b83c328d2da6cfb377b7f",
+   "how": "tool's own",
+   "at": "check stage: every arm, first seed",
+   "width": 512,
+   "height": 512,
+   "bytes": 75327
+  },
+  {
+   "path": "pictures/dragon_res1_seed1337_stored_mask_v0.png",
+   "sha256": "e256ef2988042ceaa843b3ca8f892eb634c628f1bffbee031f8627e6846db0b2",
+   "how": "tool's own",
+   "at": "check stage: every arm, first seed",
+   "width": 512,
+   "height": 512,
+   "bytes": 73693
+  },
+  {
+   "path": "pictures/dragon_res1_seed1337_whole_v1.png",
+   "sha256": "448f32e777140694e2b69d84a0f738e3a3ceedaf5767b554f18c0f3b97bbf693",
+   "how": "tool's own",
+   "at": "check stage: every arm, first seed",
+   "width": 512,
+   "height": 512,
+   "bytes": 39374
+  },
+  {
+   "path": "pictures/dragon_res1_seed1337_whole_b_v1.png",
+   "sha256": "448f32e777140694e2b69d84a0f738e3a3ceedaf5767b554f18c0f3b97bbf693",
+   "how": "tool's own",
+   "at": "check stage: every arm, first seed",
+   "width": 512,
+   "height": 512,
+   "bytes": 39374
+  },
+  {
+   "path": "pictures/dragon_res1_seed1337_whole_orig_v1.png",
+   "sha256": "448f32e777140694e2b69d84a0f738e3a3ceedaf5767b554f18c0f3b97bbf693",
+   "how": "tool's own",
+   "at": "check stage: every arm, first seed",
+   "width": 512,
+   "height": 512,
+   "bytes": 39374
+  },
+  {
+   "path": "pictures/dragon_res1_seed1337_whole_mdi_v1.png",
+   "sha256": "448f32e777140694e2b69d84a0f738e3a3ceedaf5767b554f18c0f3b97bbf693",
+   "how": "tool's own",
+   "at": "check stage: every arm, first seed",
+   "width": 512,
+   "height": 512,
+   "bytes": 39374
+  },
+  {
+   "path": "pictures/dragon_res1_seed1337_field_v1.png",
+   "sha256": "448f32e777140694e2b69d84a0f738e3a3ceedaf5767b554f18c0f3b97bbf693",
+   "how": "tool's own",
+   "at": "check stage: every arm, first seed",
+   "width": 512,
+   "height": 512,
+   "bytes": 39374
+  },
+  {
+   "path": "pictures/dragon_res1_seed1337_field_compute_v1.png",
+   "sha256": "448f32e777140694e2b69d84a0f738e3a3ceedaf5767b554f18c0f3b97bbf693",
+   "how": "tool's own",
+   "at": "check stage: every arm, first seed",
+   "width": 512,
+   "height": 512,
+   "bytes": 39374
+  },
+  {
+   "path": "pictures/dragon_res1_seed1337_field_lru_v1.png",
+   "sha256": "448f32e777140694e2b69d84a0f738e3a3ceedaf5767b554f18c0f3b97bbf693",
+   "how": "tool's own",
+   "at": "check stage: every arm, first seed",
+   "width": 512,
+   "height": 512,
+   "bytes": 39374
+  },
+  {
+   "path": "pictures/dragon_res1_seed1337_field_wide_v1.png",
+   "sha256": "448f32e777140694e2b69d84a0f738e3a3ceedaf5767b554f18c0f3b97bbf693",
+   "how": "tool's own",
+   "at": "check stage: every arm, first seed",
+   "width": 512,
+   "height": 512,
+   "bytes": 39374
+  },
+  {
+   "path": "pictures/dragon_res1_seed1337_field_nocache_v1.png",
+   "sha256": "448f32e777140694e2b69d84a0f738e3a3ceedaf5767b554f18c0f3b97bbf693",
+   "how": "tool's own",
+   "at": "check stage: every arm, first seed",
+   "width": 512,
+   "height": 512,
+   "bytes": 39374
+  },
+  {
+   "path": "pictures/dragon_res1_seed1337_field_cpu_v1.png",
+   "sha256": "448f32e777140694e2b69d84a0f738e3a3ceedaf5767b554f18c0f3b97bbf693",
+   "how": "tool's own",
+   "at": "check stage: every arm, first seed",
+   "width": 512,
+   "height": 512,
+   "bytes": 39374
+  },
+  {
+   "path": "pictures/dragon_res1_seed1337_stored_mask_v1.png",
+   "sha256": "35e80657a8dfa268b368ff458e6d8d8747d76e2229e47c5cf2100e0e65f17b5b",
+   "how": "tool's own",
+   "at": "check stage: every arm, first seed",
+   "width": 512,
+   "height": 512,
+   "bytes": 39392
+  },
+  {
+   "path": "pictures/dragon_res1_seed1337_whole_v2.png",
+   "sha256": "cefaf2e2eca23ac3a59459b0f1c3fcec99cd317dfbdfc0484a4a2a405eadf89d",
+   "how": "tool's own",
+   "at": "check stage: every arm, first seed",
+   "width": 512,
+   "height": 512,
+   "bytes": 20926
+  },
+  {
+   "path": "pictures/dragon_res1_seed1337_whole_b_v2.png",
+   "sha256": "cefaf2e2eca23ac3a59459b0f1c3fcec99cd317dfbdfc0484a4a2a405eadf89d",
+   "how": "tool's own",
+   "at": "check stage: every arm, first seed",
+   "width": 512,
+   "height": 512,
+   "bytes": 20926
+  },
+  {
+   "path": "pictures/dragon_res1_seed1337_whole_orig_v2.png",
+   "sha256": "cefaf2e2eca23ac3a59459b0f1c3fcec99cd317dfbdfc0484a4a2a405eadf89d",
+   "how": "tool's own",
+   "at": "check stage: every arm, first seed",
+   "width": 512,
+   "height": 512,
+   "bytes": 20926
+  },
+  {
+   "path": "pictures/dragon_res1_seed1337_whole_mdi_v2.png",
+   "sha256": "cefaf2e2eca23ac3a59459b0f1c3fcec99cd317dfbdfc0484a4a2a405eadf89d",
+   "how": "tool's own",
+   "at": "check stage: every arm, first seed",
+   "width": 512,
+   "height": 512,
+   "bytes": 20926
+  },
+  {
+   "path": "pictures/dragon_res1_seed1337_field_v2.png",
+   "sha256": "6dbb21a5ffc867d5499b1b15c10b7a2af39bd06890704bec34e6d1713978ccfe",
+   "how": "tool's own",
+   "at": "check stage: every arm, first seed",
+   "width": 512,
+   "height": 512,
+   "bytes": 20931
+  },
+  {
+   "path": "pictures/dragon_res1_seed1337_field_compute_v2.png",
+   "sha256": "6dbb21a5ffc867d5499b1b15c10b7a2af39bd06890704bec34e6d1713978ccfe",
+   "how": "tool's own",
+   "at": "check stage: every arm, first seed",
+   "width": 512,
+   "height": 512,
+   "bytes": 20931
+  },
+  {
+   "path": "pictures/dragon_res1_seed1337_field_lru_v2.png",
+   "sha256": "6dbb21a5ffc867d5499b1b15c10b7a2af39bd06890704bec34e6d1713978ccfe",
+   "how": "tool's own",
+   "at": "check stage: every arm, first seed",
+   "width": 512,
+   "height": 512,
+   "bytes": 20931
+  },
+  {
+   "path": "pictures/dragon_res1_seed1337_field_wide_v2.png",
+   "sha256": "6dbb21a5ffc867d5499b1b15c10b7a2af39bd06890704bec34e6d1713978ccfe",
+   "how": "tool's own",
+   "at": "check stage: every arm, first seed",
+   "width": 512,
+   "height": 512,
+   "bytes": 20931
+  },
+  {
+   "path": "pictures/dragon_res1_seed1337_field_nocache_v2.png",
+   "sha256": "6dbb21a5ffc867d5499b1b15c10b7a2af39bd06890704bec34e6d1713978ccfe",
+   "how": "tool's own",
+   "at": "check stage: every arm, first seed",
+   "width": 512,
+   "height": 512,
+   "bytes": 20931
+  },
+  {
+   "path": "pictures/dragon_res1_seed1337_field_cpu_v2.png",
+   "sha256": "6dbb21a5ffc867d5499b1b15c10b7a2af39bd06890704bec34e6d1713978ccfe",
+   "how": "tool's own",
+   "at": "check stage: every arm, first seed",
+   "width": 512,
+   "height": 512,
+   "bytes": 20931
+  },
+  {
+   "path": "pictures/dragon_res1_seed1337_stored_mask_v2.png",
+   "sha256": "5e9e97310c8f5e97709e3afd55549135d5b1673cfe57bf7f6c4db9e39f73632c",
+   "how": "tool's own",
+   "at": "check stage: every arm, first seed",
+   "width": 512,
+   "height": 512,
+   "bytes": 21058
+  },
+  {
+   "path": "pictures/armadillo_seed1337_timed_whole_v0.png",
+   "sha256": "f169b31afd71e52e8e7b53071c3ce5ad7379fa95fa250e1bf6fbeb369522df50",
+   "how": "tool's own",
+   "at": "flow stage: whole, field, stored masks",
+   "width": 512,
+   "height": 512,
+   "bytes": 91586
+  },
+  {
+   "path": "pictures/armadillo_seed1337_timed_field_v0.png",
+   "sha256": "f169b31afd71e52e8e7b53071c3ce5ad7379fa95fa250e1bf6fbeb369522df50",
+   "how": "tool's own",
+   "at": "flow stage: whole, field, stored masks",
+   "width": 512,
+   "height": 512,
+   "bytes": 91586
+  },
+  {
+   "path": "pictures/armadillo_seed1337_timed_stored_mask_v0.png",
+   "sha256": "0f6816d848714403025e2c414e23eb0205a692a1a80c3cca00ac4e20a0934e60",
+   "how": "tool's own",
+   "at": "flow stage: whole, field, stored masks",
+   "width": 512,
+   "height": 512,
+   "bytes": 91213
+  },
+  {
+   "path": "pictures/armadillo_seed1337_timed_stored_mask_wide_v0.png",
+   "sha256": "5169ca8f43d79c8160089cb1e22cf6d1cc705190997a7e1060b50cffaa6a4701",
+   "how": "tool's own",
+   "at": "flow stage: whole, field, stored masks",
+   "width": 512,
+   "height": 512,
+   "bytes": 91588
+  },
+  {
+   "path": "pictures/armadillo_seed1337_timed_whole_v1.png",
+   "sha256": "5586ed72c182d3b6135f9a0e990079954e66f99b18ce5bc74689001698046aff",
+   "how": "tool's own",
+   "at": "flow stage: whole, field, stored masks",
+   "width": 512,
+   "height": 512,
+   "bytes": 38181
+  },
+  {
+   "path": "pictures/armadillo_seed1337_timed_field_v1.png",
+   "sha256": "5586ed72c182d3b6135f9a0e990079954e66f99b18ce5bc74689001698046aff",
+   "how": "tool's own",
+   "at": "flow stage: whole, field, stored masks",
+   "width": 512,
+   "height": 512,
+   "bytes": 38181
+  },
+  {
+   "path": "pictures/armadillo_seed1337_timed_stored_mask_v1.png",
+   "sha256": "76558c666c5bd6d3bb8f9f13815169abdff77f2f2888e3fd97267bbb877dd146",
+   "how": "tool's own",
+   "at": "flow stage: whole, field, stored masks",
+   "width": 512,
+   "height": 512,
+   "bytes": 37396
+  },
+  {
+   "path": "pictures/armadillo_seed1337_timed_stored_mask_wide_v1.png",
+   "sha256": "d84087af4a9036f12177f15109f52d2c781fb501b187b30be31b39fd79071de7",
+   "how": "tool's own",
+   "at": "flow stage: whole, field, stored masks",
+   "width": 512,
+   "height": 512,
+   "bytes": 38184
+  },
+  {
+   "path": "pictures/armadillo_seed1337_timed_whole_v2.png",
+   "sha256": "70f06e28abf5868550e01c1ee192eae0539f0f0826f3c9ee1d4dc7b5ca9c9402",
+   "how": "tool's own",
+   "at": "flow stage: whole, field, stored masks",
+   "width": 512,
+   "height": 512,
+   "bytes": 18111
+  },
+  {
+   "path": "pictures/armadillo_seed1337_timed_field_v2.png",
+   "sha256": "70f06e28abf5868550e01c1ee192eae0539f0f0826f3c9ee1d4dc7b5ca9c9402",
+   "how": "tool's own",
+   "at": "flow stage: whole, field, stored masks",
+   "width": 512,
+   "height": 512,
+   "bytes": 18111
+  },
+  {
+   "path": "pictures/armadillo_seed1337_timed_stored_mask_v2.png",
+   "sha256": "a2dfbb6d88f35782680a3c10682c46a717f183e6b15336798c30e5cfdda38f15",
+   "how": "tool's own",
+   "at": "flow stage: whole, field, stored masks",
+   "width": 512,
+   "height": 512,
+   "bytes": 18106
+  },
+  {
+   "path": "pictures/armadillo_seed1337_timed_stored_mask_wide_v2.png",
+   "sha256": "33e9a0facf3f300ac3784fa87835e138476af571b6c3396d3a780053309cf9ca",
+   "how": "tool's own",
+   "at": "flow stage: whole, field, stored masks",
+   "width": 512,
+   "height": 512,
+   "bytes": 18111
+  },
+  {
+   "path": "pictures/dragon_res1_seed1337_timed_whole_v0.png",
+   "sha256": "b3c51532e5a4491c8c941bdcd0526551f1495840a283f537b514afa433a83385",
+   "how": "tool's own",
+   "at": "flow stage: whole, field, stored masks",
+   "width": 512,
+   "height": 512,
+   "bytes": 75325
+  },
+  {
+   "path": "pictures/dragon_res1_seed1337_timed_field_v0.png",
+   "sha256": "b4694f3c65b691f66ca81a73efa983dfc908dd527f3b83c328d2da6cfb377b7f",
+   "how": "tool's own",
+   "at": "flow stage: whole, field, stored masks",
+   "width": 512,
+   "height": 512,
+   "bytes": 75327
+  },
+  {
+   "path": "pictures/dragon_res1_seed1337_timed_stored_mask_v0.png",
+   "sha256": "e256ef2988042ceaa843b3ca8f892eb634c628f1bffbee031f8627e6846db0b2",
+   "how": "tool's own",
+   "at": "flow stage: whole, field, stored masks",
+   "width": 512,
+   "height": 512,
+   "bytes": 73693
+  },
+  {
+   "path": "pictures/dragon_res1_seed1337_timed_stored_mask_wide_v0.png",
+   "sha256": "df3061da2716eff320c7cc5336befeac2e12e0caeb44277c6fa73e7b5942f7cb",
+   "how": "tool's own",
+   "at": "flow stage: whole, field, stored masks",
+   "width": 512,
+   "height": 512,
+   "bytes": 75231
+  },
+  {
+   "path": "pictures/dragon_res1_seed1337_timed_whole_v1.png",
+   "sha256": "448f32e777140694e2b69d84a0f738e3a3ceedaf5767b554f18c0f3b97bbf693",
+   "how": "tool's own",
+   "at": "flow stage: whole, field, stored masks",
+   "width": 512,
+   "height": 512,
+   "bytes": 39374
+  },
+  {
+   "path": "pictures/dragon_res1_seed1337_timed_field_v1.png",
+   "sha256": "448f32e777140694e2b69d84a0f738e3a3ceedaf5767b554f18c0f3b97bbf693",
+   "how": "tool's own",
+   "at": "flow stage: whole, field, stored masks",
+   "width": 512,
+   "height": 512,
+   "bytes": 39374
+  },
+  {
+   "path": "pictures/dragon_res1_seed1337_timed_stored_mask_v1.png",
+   "sha256": "35e80657a8dfa268b368ff458e6d8d8747d76e2229e47c5cf2100e0e65f17b5b",
+   "how": "tool's own",
+   "at": "flow stage: whole, field, stored masks",
+   "width": 512,
+   "height": 512,
+   "bytes": 39392
+  },
+  {
+   "path": "pictures/dragon_res1_seed1337_timed_stored_mask_wide_v1.png",
+   "sha256": "4e5aa5482eb472eb2d47202929a5bfdd5849267e0c513a3a003a525d3af0053d",
+   "how": "tool's own",
+   "at": "flow stage: whole, field, stored masks",
+   "width": 512,
+   "height": 512,
+   "bytes": 39350
+  },
+  {
+   "path": "pictures/dragon_res1_seed1337_timed_whole_v2.png",
+   "sha256": "cefaf2e2eca23ac3a59459b0f1c3fcec99cd317dfbdfc0484a4a2a405eadf89d",
+   "how": "tool's own",
+   "at": "flow stage: whole, field, stored masks",
+   "width": 512,
+   "height": 512,
+   "bytes": 20926
+  },
+  {
+   "path": "pictures/dragon_res1_seed1337_timed_field_v2.png",
+   "sha256": "6dbb21a5ffc867d5499b1b15c10b7a2af39bd06890704bec34e6d1713978ccfe",
+   "how": "tool's own",
+   "at": "flow stage: whole, field, stored masks",
+   "width": 512,
+   "height": 512,
+   "bytes": 20931
+  },
+  {
+   "path": "pictures/dragon_res1_seed1337_timed_stored_mask_v2.png",
+   "sha256": "5e9e97310c8f5e97709e3afd55549135d5b1673cfe57bf7f6c4db9e39f73632c",
+   "how": "tool's own",
+   "at": "flow stage: whole, field, stored masks",
+   "width": 512,
+   "height": 512,
+   "bytes": 21058
+  },
+  {
+   "path": "pictures/dragon_res1_seed1337_timed_stored_mask_wide_v2.png",
+   "sha256": "9b96a21c060e9b25b6697666526cdbe00abb6ce8f68aca6bb7c9f043e04c227a",
+   "how": "tool's own",
+   "at": "flow stage: whole, field, stored masks",
+   "width": 512,
+   "height": 512,
+   "bytes": 20912
+  }
+ ],
+ "checked": null,
+ "override": null
+}

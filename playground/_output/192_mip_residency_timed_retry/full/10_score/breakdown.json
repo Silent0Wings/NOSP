@@ -1,0 +1,220 @@
+{
+ "frame_us": 16700.0,
+ "stats": {
+  "coarse": {
+   "T100k": {
+    "ratio_median": 0.8891714010367764,
+    "ci_lower": 0.863224804111243,
+    "ci_upper": 0.9158757679660519,
+    "mesh_points": [
+     0.8891714010367764,
+     0.9049556565638031,
+     0.8586360378048749
+    ],
+    "aa_median": 1.0003179901149293,
+    "aa_half_width": 0.001606619237940532,
+    "aa_pass": true,
+    "oracle_median_ratio": 0.9313079405751195,
+    "feedback": {
+     "decide_ns": 31.451493710691825,
+     "feature_ns": 0.0,
+     "forward_ns": 0.0,
+     "score_ns": 1.3024895178197065,
+     "plan_ns": 25.343763102725365,
+     "stall_ns": 3.1121494905660376,
+     "prefetch_ns": 4.373114820754716,
+     "sum_ns": 34.62030268448637,
+     "stall_uploads": 0.958071278825996,
+     "prefetch_uploads": 6.587002096436058,
+     "stall_bytes": 54866.64989517819,
+     "prefetch_bytes": 34441.19077568134
+    },
+    "learned": {
+     "decide_ns": 27.858503668763106,
+     "feature_ns": 0.09570667365478686,
+     "forward_ns": 6.416754018169112,
+     "score_ns": 0.0,
+     "plan_ns": 15.27103424178896,
+     "stall_ns": 1.7151522040531095,
+     "prefetch_ns": 23.0504083780573,
+     "sum_ns": 29.59535289133473,
+     "stall_uploads": 0.26589797344514327,
+     "prefetch_uploads": 19.362334032145352,
+     "stall_bytes": 20643.063591893777,
+     "prefetch_bytes": 358462.4346610762
+    },
+    "oracle": {
+     "decide_ns": 31.452017819706498,
+     "feature_ns": 0.0,
+     "forward_ns": 0.0,
+     "score_ns": 1.3027384696016773,
+     "plan_ns": 25.371789832285117,
+     "stall_ns": 0.590811722222222,
+     "prefetch_ns": 7.076641118448638,
+     "sum_ns": 32.052736838574425,
+     "stall_uploads": 0.005241090146750524,
+     "prefetch_uploads": 7.662473794549267,
+     "stall_bytes": 5495.681341719078,
+     "prefetch_bytes": 84636.51153039833
+    },
+    "meshes": [
+     "T100k_1",
+     "T100k_2",
+     "T100k_3"
+    ],
+    "runs": 9
+   },
+   "T250k": {
+    "ratio_median": 0.8675887109757671,
+    "ci_lower": 0.8616425070640252,
+    "ci_upper": 0.8796514984949204,
+    "mesh_points": [
+     0.8576533530961091,
+     0.8675887109757671,
+     0.9354169982919062
+    ],
+    "aa_median": 0.9992285059242766,
+    "aa_half_width": 0.0010992442469556218,
+    "aa_pass": true,
+    "oracle_median_ratio": 0.9412057812129613,
+    "feedback": {
+     "decide_ns": 92.70129716981131,
+     "feature_ns": 0.0,
+     "forward_ns": 0.0,
+     "score_ns": 2.679716981132076,
+     "plan_ns": 69.23638626834382,
+     "stall_ns": 6.578252769392034,
+     "prefetch_ns": 7.71203812264151,
+     "sum_ns": 99.3831089486373,
+     "stall_uploads": 2.2253668763102725,
+     "prefetch_uploads": 10.942348008385745,
+     "stall_bytes": 111115.8071278826,
+     "prefetch_bytes": 62676.66247379455
+    },
+    "learned": {
+     "decide_ns": 83.27182477288609,
+     "feature_ns": 0.12808787561146054,
+     "forward_ns": 14.31099318658281,
+     "score_ns": 0.0,
+     "plan_ns": 61.79039133473095,
+     "stall_ns": 2.4077835646401122,
+     "prefetch_ns": 66.787021745283,
+     "sum_ns": 85.74391706219426,
+     "stall_uploads": 0.8637316561844863,
+     "prefetch_uploads": 28.089797344514327,
+     "stall_bytes": 29494.205450733756,
+     "prefetch_bytes": 803009.9231306778
+    },
+    "oracle": {
+     "decide_ns": 92.72873427672955,
+     "feature_ns": 0.0,
+     "forward_ns": 0.0,
+     "score_ns": 2.684342243186583,
+     "plan_ns": 69.30184748427672,
+     "stall_ns": 0.16543991928721172,
+     "prefetch_ns": 14.435917830188679,
+     "sum_ns": 92.9411818490566,
+     "stall_uploads": 0.0,
+     "prefetch_uploads": 13.175052410901465,
+     "stall_bytes": 0.0,
+     "prefetch_bytes": 173964.20964360586
+    },
+    "meshes": [
+     "T250k_1",
+     "T250k_2",
+     "T250k_3"
+    ],
+    "runs": 9
+   },
+   "T500k": {
+    "ratio_median": 0.8084063654885862,
+    "ci_lower": 0.8017288523042853,
+    "ci_upper": 0.8150526225985553,
+    "mesh_points": [
+     0.7972552994119831,
+     0.8084063654885862,
+     0.810382192337786
+    ],
+    "aa_median": 0.9998977644129904,
+    "aa_half_width": 0.0006402647527794514,
+    "aa_pass": true,
+    "oracle_median_ratio": 0.9413627711395978,
+    "feedback": {
+     "decide_ns": 234.07437106918238,
+     "feature_ns": 0.0,
+     "forward_ns": 0.0,
+     "score_ns": 5.343723794549266,
+     "plan_ns": 223.66928721174003,
+     "stall_ns": 16.235541148846963,
+     "prefetch_ns": 15.027320815513626,
+     "sum_ns": 250.99454925262054,
+     "stall_uploads": 4.349056603773585,
+     "prefetch_uploads": 20.932914046121592,
+     "stall_bytes": 238186.2641509434,
+     "prefetch_bytes": 109512.38574423481
+    },
+    "learned": {
+     "decide_ns": 194.662465059399,
+     "feature_ns": 0.14446628232005587,
+     "forward_ns": 30.15147187281621,
+     "score_ns": 0.0,
+     "plan_ns": 173.0023497554158,
+     "stall_ns": 4.57752610237596,
+     "prefetch_ns": 136.5029748651293,
+     "sum_ns": 199.31130110167715,
+     "stall_uploads": 2.042278127183787,
+     "prefetch_uploads": 43.76589797344514,
+     "stall_bytes": 54405.72466806429,
+     "prefetch_bytes": 1568458.107617051
+    },
+    "oracle": {
+     "decide_ns": 234.06745283018867,
+     "feature_ns": 0.0,
+     "forward_ns": 0.0,
+     "score_ns": 5.407232704402516,
+     "plan_ns": 227.36631289308173,
+     "stall_ns": 0.28970946016771487,
+     "prefetch_ns": 31.72297891928722,
+     "sum_ns": 234.8032740440252,
+     "stall_uploads": 0.0,
+     "prefetch_uploads": 25.331236897274632,
+     "stall_bytes": 0.0,
+     "prefetch_bytes": 348557.3501048218
+    },
+    "meshes": [
+     "T500k_1",
+     "T500k_2",
+     "T500k_3"
+    ],
+    "runs": 9
+   }
+  },
+  "fine": {}
+ },
+ "sentences": {
+  "coarse": {
+   "T100k": "In T100k (coarse path) the part that decides the timed number is the decision: learned minus feedback is -3.59 us in the decision and -1.40 us in the stall per view. Upload bytes are 4.24 times feedback's (reported, does not decide).",
+   "T250k": "In T250k (coarse path) the part that decides the timed number is the decision: learned minus feedback is -9.43 us in the decision and -4.17 us in the stall per view. Upload bytes are 4.79 times feedback's (reported, does not decide).",
+   "T500k": "In T500k (coarse path) the part that decides the timed number is the decision: learned minus feedback is -39.41 us in the decision and -11.66 us in the stall per view. Upload bytes are 4.67 times feedback's (reported, does not decide)."
+  }
+ },
+ "problems": [],
+ "fine_note": "fine path skipped: its estimate is above its limit (reported only)",
+ "power": {
+  "power_coarse": {
+   "before": {
+    "ok": true,
+    "override": false,
+    "message": "The power plan reads 'Turbo', timed runs may start.",
+    "plan": "Turbo"
+   },
+   "after": {
+    "ok": true,
+    "override": false,
+    "message": "The power plan reads 'Turbo', timed runs may start.",
+    "plan": "Turbo"
+   }
+  },
+  "power_fine": {}
+ }
+}

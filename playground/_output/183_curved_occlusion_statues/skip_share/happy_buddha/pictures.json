@@ -1,0 +1,416 @@
+{
+ "schema": 1,
+ "renders": true,
+ "renders_rule": "idea 179 flow: the tool's own pictures (--mode shots)",
+ "created_utc": "2026-11-25T07:08:48+00:00",
+ "reason": null,
+ "pictures": [
+  {
+   "path": "pictures/happy_buddha_whole_whole_v0.png",
+   "sha256": "9dfad086c313dff345d517280fff0b197b9318ff6826103fecba2185806bdc0a",
+   "how": "tool's own",
+   "at": "tool stage: whole-mesh arms",
+   "width": 512,
+   "height": 512,
+   "bytes": 85611
+  },
+  {
+   "path": "pictures/happy_buddha_whole_whole_b_v0.png",
+   "sha256": "9dfad086c313dff345d517280fff0b197b9318ff6826103fecba2185806bdc0a",
+   "how": "tool's own",
+   "at": "tool stage: whole-mesh arms",
+   "width": 512,
+   "height": 512,
+   "bytes": 85611
+  },
+  {
+   "path": "pictures/happy_buddha_whole_whole_orig_v0.png",
+   "sha256": "9dfad086c313dff345d517280fff0b197b9318ff6826103fecba2185806bdc0a",
+   "how": "tool's own",
+   "at": "tool stage: whole-mesh arms",
+   "width": 512,
+   "height": 512,
+   "bytes": 85611
+  },
+  {
+   "path": "pictures/happy_buddha_whole_whole_mdi_v0.png",
+   "sha256": "9dfad086c313dff345d517280fff0b197b9318ff6826103fecba2185806bdc0a",
+   "how": "tool's own",
+   "at": "tool stage: whole-mesh arms",
+   "width": 512,
+   "height": 512,
+   "bytes": 85611
+  },
+  {
+   "path": "pictures/happy_buddha_whole_whole_v1.png",
+   "sha256": "bedd6d7b49e2706b9dd31d84462ca0999446babb30261e78e28216b31413b680",
+   "how": "tool's own",
+   "at": "tool stage: whole-mesh arms",
+   "width": 512,
+   "height": 512,
+   "bytes": 36500
+  },
+  {
+   "path": "pictures/happy_buddha_whole_whole_b_v1.png",
+   "sha256": "bedd6d7b49e2706b9dd31d84462ca0999446babb30261e78e28216b31413b680",
+   "how": "tool's own",
+   "at": "tool stage: whole-mesh arms",
+   "width": 512,
+   "height": 512,
+   "bytes": 36500
+  },
+  {
+   "path": "pictures/happy_buddha_whole_whole_orig_v1.png",
+   "sha256": "bedd6d7b49e2706b9dd31d84462ca0999446babb30261e78e28216b31413b680",
+   "how": "tool's own",
+   "at": "tool stage: whole-mesh arms",
+   "width": 512,
+   "height": 512,
+   "bytes": 36500
+  },
+  {
+   "path": "pictures/happy_buddha_whole_whole_mdi_v1.png",
+   "sha256": "bedd6d7b49e2706b9dd31d84462ca0999446babb30261e78e28216b31413b680",
+   "how": "tool's own",
+   "at": "tool stage: whole-mesh arms",
+   "width": 512,
+   "height": 512,
+   "bytes": 36500
+  },
+  {
+   "path": "pictures/happy_buddha_whole_whole_v2.png",
+   "sha256": "32d23af58b9a2131e64c5e2f4caf5e8edd3b7549ef42022b8565b5d91fb2cc41",
+   "how": "tool's own",
+   "at": "tool stage: whole-mesh arms",
+   "width": 512,
+   "height": 512,
+   "bytes": 18458
+  },
+  {
+   "path": "pictures/happy_buddha_whole_whole_b_v2.png",
+   "sha256": "32d23af58b9a2131e64c5e2f4caf5e8edd3b7549ef42022b8565b5d91fb2cc41",
+   "how": "tool's own",
+   "at": "tool stage: whole-mesh arms",
+   "width": 512,
+   "height": 512,
+   "bytes": 18458
+  },
+  {
+   "path": "pictures/happy_buddha_whole_whole_orig_v2.png",
+   "sha256": "32d23af58b9a2131e64c5e2f4caf5e8edd3b7549ef42022b8565b5d91fb2cc41",
+   "how": "tool's own",
+   "at": "tool stage: whole-mesh arms",
+   "width": 512,
+   "height": 512,
+   "bytes": 18458
+  },
+  {
+   "path": "pictures/happy_buddha_whole_whole_mdi_v2.png",
+   "sha256": "32d23af58b9a2131e64c5e2f4caf5e8edd3b7549ef42022b8565b5d91fb2cc41",
+   "how": "tool's own",
+   "at": "tool stage: whole-mesh arms",
+   "width": 512,
+   "height": 512,
+   "bytes": 18458
+  },
+  {
+   "path": "pictures/happy_buddha_seed1337_whole_v0.png",
+   "sha256": "9dfad086c313dff345d517280fff0b197b9318ff6826103fecba2185806bdc0a",
+   "how": "tool's own",
+   "at": "check stage: every arm, first seed",
+   "width": 512,
+   "height": 512,
+   "bytes": 85611
+  },
+  {
+   "path": "pictures/happy_buddha_seed1337_whole_b_v0.png",
+   "sha256": "9dfad086c313dff345d517280fff0b197b9318ff6826103fecba2185806bdc0a",
+   "how": "tool's own",
+   "at": "check stage: every arm, first seed",
+   "width": 512,
+   "height": 512,
+   "bytes": 85611
+  },
+  {
+   "path": "pictures/happy_buddha_seed1337_whole_orig_v0.png",
+   "sha256": "9dfad086c313dff345d517280fff0b197b9318ff6826103fecba2185806bdc0a",
+   "how": "tool's own",
+   "at": "check stage: every arm, first seed",
+   "width": 512,
+   "height": 512,
+   "bytes": 85611
+  },
+  {
+   "path": "pictures/happy_buddha_seed1337_whole_mdi_v0.png",
+   "sha256": "9dfad086c313dff345d517280fff0b197b9318ff6826103fecba2185806bdc0a",
+   "how": "tool's own",
+   "at": "check stage: every arm, first seed",
+   "width": 512,
+   "height": 512,
+   "bytes": 85611
+  },
+  {
+   "path": "pictures/happy_buddha_seed1337_field_v0.png",
+   "sha256": "d7f9ffefd9d2b48c4b3e9bb8c46da01c999d6ce2693323d82066dae0b52ccf3f",
+   "how": "tool's own",
+   "at": "check stage: every arm, first seed",
+   "width": 512,
+   "height": 512,
+   "bytes": 85594
+  },
+  {
+   "path": "pictures/happy_buddha_seed1337_field_compute_v0.png",
+   "sha256": "d7f9ffefd9d2b48c4b3e9bb8c46da01c999d6ce2693323d82066dae0b52ccf3f",
+   "how": "tool's own",
+   "at": "check stage: every arm, first seed",
+   "width": 512,
+   "height": 512,
+   "bytes": 85594
+  },
+  {
+   "path": "pictures/happy_buddha_seed1337_field_lru_v0.png",
+   "sha256": "d7f9ffefd9d2b48c4b3e9bb8c46da01c999d6ce2693323d82066dae0b52ccf3f",
+   "how": "tool's own",
+   "at": "check stage: every arm, first seed",
+   "width": 512,
+   "height": 512,
+   "bytes": 85594
+  },
+  {
+   "path": "pictures/happy_buddha_seed1337_field_wide_v0.png",
+   "sha256": "d7f9ffefd9d2b48c4b3e9bb8c46da01c999d6ce2693323d82066dae0b52ccf3f",
+   "how": "tool's own",
+   "at": "check stage: every arm, first seed",
+   "width": 512,
+   "height": 512,
+   "bytes": 85594
+  },
+  {
+   "path": "pictures/happy_buddha_seed1337_field_nocache_v0.png",
+   "sha256": "d7f9ffefd9d2b48c4b3e9bb8c46da01c999d6ce2693323d82066dae0b52ccf3f",
+   "how": "tool's own",
+   "at": "check stage: every arm, first seed",
+   "width": 512,
+   "height": 512,
+   "bytes": 85594
+  },
+  {
+   "path": "pictures/happy_buddha_seed1337_field_cpu_v0.png",
+   "sha256": "d7f9ffefd9d2b48c4b3e9bb8c46da01c999d6ce2693323d82066dae0b52ccf3f",
+   "how": "tool's own",
+   "at": "check stage: every arm, first seed",
+   "width": 512,
+   "height": 512,
+   "bytes": 85594
+  },
+  {
+   "path": "pictures/happy_buddha_seed1337_stored_mask_v0.png",
+   "sha256": "9f38e98567d6479680979fd85154b36e8bbd94ee91ffc8c9a639af71c4b13be8",
+   "how": "tool's own",
+   "at": "check stage: every arm, first seed",
+   "width": 512,
+   "height": 512,
+   "bytes": 85758
+  },
+  {
+   "path": "pictures/happy_buddha_seed1337_whole_v1.png",
+   "sha256": "bedd6d7b49e2706b9dd31d84462ca0999446babb30261e78e28216b31413b680",
+   "how": "tool's own",
+   "at": "check stage: every arm, first seed",
+   "width": 512,
+   "height": 512,
+   "bytes": 36500
+  },
+  {
+   "path": "pictures/happy_buddha_seed1337_whole_b_v1.png",
+   "sha256": "bedd6d7b49e2706b9dd31d84462ca0999446babb30261e78e28216b31413b680",
+   "how": "tool's own",
+   "at": "check stage: every arm, first seed",
+   "width": 512,
+   "height": 512,
+   "bytes": 36500
+  },
+  {
+   "path": "pictures/happy_buddha_seed1337_whole_orig_v1.png",
+   "sha256": "bedd6d7b49e2706b9dd31d84462ca0999446babb30261e78e28216b31413b680",
+   "how": "tool's own",
+   "at": "check stage: every arm, first seed",
+   "width": 512,
+   "height": 512,
+   "bytes": 36500
+  },
+  {
+   "path": "pictures/happy_buddha_seed1337_whole_mdi_v1.png",
+   "sha256": "bedd6d7b49e2706b9dd31d84462ca0999446babb30261e78e28216b31413b680",
+   "how": "tool's own",
+   "at": "check stage: every arm, first seed",
+   "width": 512,
+   "height": 512,
+   "bytes": 36500
+  },
+  {
+   "path": "pictures/happy_buddha_seed1337_field_v1.png",
+   "sha256": "8d1558422a85f81a19c2cf76cfe90ec86bf7f560eeef508a3e2e7958d3367295",
+   "how": "tool's own",
+   "at": "check stage: every arm, first seed",
+   "width": 512,
+   "height": 512,
+   "bytes": 36541
+  },
+  {
+   "path": "pictures/happy_buddha_seed1337_field_compute_v1.png",
+   "sha256": "8d1558422a85f81a19c2cf76cfe90ec86bf7f560eeef508a3e2e7958d3367295",
+   "how": "tool's own",
+   "at": "check stage: every arm, first seed",
+   "width": 512,
+   "height": 512,
+   "bytes": 36541
+  },
+  {
+   "path": "pictures/happy_buddha_seed1337_field_lru_v1.png",
+   "sha256": "8d1558422a85f81a19c2cf76cfe90ec86bf7f560eeef508a3e2e7958d3367295",
+   "how": "tool's own",
+   "at": "check stage: every arm, first seed",
+   "width": 512,
+   "height": 512,
+   "bytes": 36541
+  },
+  {
+   "path": "pictures/happy_buddha_seed1337_field_wide_v1.png",
+   "sha256": "8d1558422a85f81a19c2cf76cfe90ec86bf7f560eeef508a3e2e7958d3367295",
+   "how": "tool's own",
+   "at": "check stage: every arm, first seed",
+   "width": 512,
+   "height": 512,
+   "bytes": 36541
+  },
+  {
+   "path": "pictures/happy_buddha_seed1337_field_nocache_v1.png",
+   "sha256": "8d1558422a85f81a19c2cf76cfe90ec86bf7f560eeef508a3e2e7958d3367295",
+   "how": "tool's own",
+   "at": "check stage: every arm, first seed",
+   "width": 512,
+   "height": 512,
+   "bytes": 36541
+  },
+  {
+   "path": "pictures/happy_buddha_seed1337_field_cpu_v1.png",
+   "sha256": "8d1558422a85f81a19c2cf76cfe90ec86bf7f560eeef508a3e2e7958d3367295",
+   "how": "tool's own",
+   "at": "check stage: every arm, first seed",
+   "width": 512,
+   "height": 512,
+   "bytes": 36541
+  },
+  {
+   "path": "pictures/happy_buddha_seed1337_stored_mask_v1.png",
+   "sha256": "e8dbfdbe98a5fdd658651f5fb633600fd30c155ec56aed5221c97ee85dd8bec0",
+   "how": "tool's own",
+   "at": "check stage: every arm, first seed",
+   "width": 512,
+   "height": 512,
+   "bytes": 36819
+  },
+  {
+   "path": "pictures/happy_buddha_seed1337_whole_v2.png",
+   "sha256": "32d23af58b9a2131e64c5e2f4caf5e8edd3b7549ef42022b8565b5d91fb2cc41",
+   "how": "tool's own",
+   "at": "check stage: every arm, first seed",
+   "width": 512,
+   "height": 512,
+   "bytes": 18458
+  },
+  {
+   "path": "pictures/happy_buddha_seed1337_whole_b_v2.png",
+   "sha256": "32d23af58b9a2131e64c5e2f4caf5e8edd3b7549ef42022b8565b5d91fb2cc41",
+   "how": "tool's own",
+   "at": "check stage: every arm, first seed",
+   "width": 512,
+   "height": 512,
+   "bytes": 18458
+  },
+  {
+   "path": "pictures/happy_buddha_seed1337_whole_orig_v2.png",
+   "sha256": "32d23af58b9a2131e64c5e2f4caf5e8edd3b7549ef42022b8565b5d91fb2cc41",
+   "how": "tool's own",
+   "at": "check stage: every arm, first seed",
+   "width": 512,
+   "height": 512,
+   "bytes": 18458
+  },
+  {
+   "path": "pictures/happy_buddha_seed1337_whole_mdi_v2.png",
+   "sha256": "32d23af58b9a2131e64c5e2f4caf5e8edd3b7549ef42022b8565b5d91fb2cc41",
+   "how": "tool's own",
+   "at": "check stage: every arm, first seed",
+   "width": 512,
+   "height": 512,
+   "bytes": 18458
+  },
+  {
+   "path": "pictures/happy_buddha_seed1337_field_v2.png",
+   "sha256": "0272eaaf35d38f57a14031d5badc29e2bf8609b69d0e7c417e1b7e2199d48ade",
+   "how": "tool's own",
+   "at": "check stage: every arm, first seed",
+   "width": 512,
+   "height": 512,
+   "bytes": 18448
+  },
+  {
+   "path": "pictures/happy_buddha_seed1337_field_compute_v2.png",
+   "sha256": "0272eaaf35d38f57a14031d5badc29e2bf8609b69d0e7c417e1b7e2199d48ade",
+   "how": "tool's own",
+   "at": "check stage: every arm, first seed",
+   "width": 512,
+   "height": 512,
+   "bytes": 18448
+  },
+  {
+   "path": "pictures/happy_buddha_seed1337_field_lru_v2.png",
+   "sha256": "0272eaaf35d38f57a14031d5badc29e2bf8609b69d0e7c417e1b7e2199d48ade",
+   "how": "tool's own",
+   "at": "check stage: every arm, first seed",
+   "width": 512,
+   "height": 512,
+   "bytes": 18448
+  },
+  {
+   "path": "pictures/happy_buddha_seed1337_field_wide_v2.png",
+   "sha256": "0272eaaf35d38f57a14031d5badc29e2bf8609b69d0e7c417e1b7e2199d48ade",
+   "how": "tool's own",
+   "at": "check stage: every arm, first seed",
+   "width": 512,
+   "height": 512,
+   "bytes": 18448
+  },
+  {
+   "path": "pictures/happy_buddha_seed1337_field_nocache_v2.png",
+   "sha256": "0272eaaf35d38f57a14031d5badc29e2bf8609b69d0e7c417e1b7e2199d48ade",
+   "how": "tool's own",
+   "at": "check stage: every arm, first seed",
+   "width": 512,
+   "height": 512,
+   "bytes": 18448
+  },
+  {
+   "path": "pictures/happy_buddha_seed1337_field_cpu_v2.png",
+   "sha256": "0272eaaf35d38f57a14031d5badc29e2bf8609b69d0e7c417e1b7e2199d48ade",
+   "how": "tool's own",
+   "at": "check stage: every arm, first seed",
+   "width": 512,
+   "height": 512,
+   "bytes": 18448
+  },
+  {
+   "path": "pictures/happy_buddha_seed1337_stored_mask_v2.png",
+   "sha256": "6366c10786acc35a3af756f8d7d6188a43ae681c5f6537f777bd8b9e685973f7",
+   "how": "tool's own",
+   "at": "check stage: every arm, first seed",
+   "width": 512,
+   "height": 512,
+   "bytes": 18794
+  }
+ ],
+ "checked": null,
+ "override": null
+}

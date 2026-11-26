@@ -1,0 +1,241 @@
+{
+  "idea": "178_path_swap_recheck",
+  "verdict": "INCOMPLETE",
+  "exit_code": 3,
+  "gate": "Stage 1 decision rule (owner, 2026-11-24, option 1): CLOSE for good if the free-swap gain (lambda 0, the upper limit) is under 2 % on every dragon_res1 cell. OPEN stage 2 (PASS) only if, at the measured swap cost, some dragon_res1 cell gains at least 5 % over both the whole-path tree and the best single tree, with the low end of its 95 % range at least 2 %, and the ms saved above the total swap ms. Anything between is at rest and goes back to the owner (FAIL, with the reason). Gain = pooled cost of the oracle schedule against the baseline on the perturbed held-out runs; the bunny is a control only.",
+  "passed": null,
+  "total": null,
+  "key_metrics": {
+    "cost_units_per_ms_bunny": 80128.75,
+    "fit_error_pct_bunny": 14.367,
+    "repeat_spread_pct_bunny": 0.705,
+    "traced_free_swap_bound_pct_bunny": 4.358,
+    "cost_units_per_ms_dragon_res4": 78805.692,
+    "fit_error_pct_dragon_res4": 13.535,
+    "repeat_spread_pct_dragon_res4": 1.191,
+    "traced_free_swap_bound_pct_dragon_res4": 5.417,
+    "control_free_gain_same_path_pct": -0.0827,
+    "control_free_gain_perturbed_pct": -10.9418,
+    "decision_code": 1.0,
+    "cells": 1.0,
+    "max_free_gain_vs_whole_pct": -16.9023,
+    "max_measured_gain_vs_whole_pct": -22.3247,
+    "open_cells": 0.0
+  },
+  "mode": "quick",
+  "dataset": null,
+  "report": null,
+  "detail": "quick run: wiring only, never a result (the numbers above are not a decision)",
+  "finished_utc": "2026-11-25T05:39:19+00:00",
+  "provenance": {
+    "flow_sha256": "229712337c9f30469b105b478638c85ea548127ded1145929fe25e342bbd2489",
+    "shared_sha256": "cc4dd83c21917a37c7971fbb2a0235e0b747b4ed21be475b9bc2ca023f39b4fb",
+    "imported_sha256": {
+      "tools/training/onnx_provenance.py": "11f699af2323b1e19f5441bb0b12eea45961380bf69e7267ae930e050cb8b56a"
+    },
+    "shared_scoped_sha256": "63ee9d6f20ff153f33d54e8c2e82dcf12a704ed5d10f1b959a384f4f73f0eedb",
+    "shared_modules": [
+      "flow_common.py",
+      "gate_spec.py",
+      "import_scan.py",
+      "pipeline.py",
+      "predict_onnx.py",
+      "stages.py",
+      "thermal.py"
+    ],
+    "git_commit": "2821681cbd998051acacfd26a0b9ac5a21b91fb8",
+    "git_dirty": true,
+    "hardware": {
+      "machine_id": "amd-5900hs-laptop",
+      "cpu": "AMD Ryzen 9 5900HS with Radeon Graphics",
+      "cores": 8,
+      "threads": 16,
+      "ram_gb": 31.4,
+      "os": "Microsoft Windows 11 Pro 10.0.26200",
+      "gpus": [
+        {
+          "name": "Meta Virtual Monitor",
+          "driver": "11.1.45.729"
+        },
+        {
+          "name": "NVIDIA GeForce RTX 3080 Laptop GPU",
+          "driver": "32.0.16.1088"
+        },
+        {
+          "name": "AMD Radeon(TM) Graphics",
+          "driver": "31.0.21924.61"
+        }
+      ],
+      "power_plan": "Silent",
+      "battery_status": 2
+    },
+    "binaries": [
+      {
+        "path": "build/bin/nosp_swap_scheduler.exe",
+        "sha256": "4c41df8ec5741c151d92e8f244e3c883942d2db63e15140a9976db5fc6753dc1",
+        "stage": "paths"
+      },
+      {
+        "path": "build/bin/nosp_swap_scheduler.exe",
+        "sha256": "4c41df8ec5741c151d92e8f244e3c883942d2db63e15140a9976db5fc6753dc1",
+        "stage": "build_control"
+      },
+      {
+        "path": "build/bin/nosp_swap_scheduler.exe",
+        "sha256": "4c41df8ec5741c151d92e8f244e3c883942d2db63e15140a9976db5fc6753dc1",
+        "stage": "build_first"
+      },
+      {
+        "path": "build/bin/nosp_x178_swap_cost.exe",
+        "sha256": "a6e99c1c5a47d0e646f5e04bb2de602a78267ada2bda0a101ccb9b9dac48a737",
+        "stage": "measure"
+      },
+      {
+        "path": "build/bin/nosp_swap_scheduler.exe",
+        "sha256": "4c41df8ec5741c151d92e8f244e3c883942d2db63e15140a9976db5fc6753dc1",
+        "stage": "control"
+      },
+      {
+        "path": "build/bin/nosp_x178_swap_cost.exe",
+        "sha256": "a6e99c1c5a47d0e646f5e04bb2de602a78267ada2bda0a101ccb9b9dac48a737",
+        "stage": "control"
+      },
+      {
+        "path": "build/bin/nosp_swap_scheduler.exe",
+        "sha256": "4c41df8ec5741c151d92e8f244e3c883942d2db63e15140a9976db5fc6753dc1",
+        "stage": "oracle_paths"
+      },
+      {
+        "path": "build/bin/nosp_x178_swap_cost.exe",
+        "sha256": "a6e99c1c5a47d0e646f5e04bb2de602a78267ada2bda0a101ccb9b9dac48a737",
+        "stage": "oracle_paths"
+      }
+    ],
+    "stages": [
+      {
+        "name": "paths",
+        "status": "ran",
+        "code_sha256": "264450c3634c13e56a37a45f8728a5d132161ebdaf7983c41636c10dab8719e5",
+        "resume_sha256": "975a5809c15dddabc9c0ca282f5673da0c7d1fe00399978026406bddf0d191f3",
+        "finished_utc": "2026-11-25T05:38:57+00:00"
+      },
+      {
+        "name": "build_control",
+        "status": "ran",
+        "code_sha256": "264450c3634c13e56a37a45f8728a5d132161ebdaf7983c41636c10dab8719e5",
+        "resume_sha256": "975a5809c15dddabc9c0ca282f5673da0c7d1fe00399978026406bddf0d191f3",
+        "finished_utc": "2026-11-25T05:38:59+00:00"
+      },
+      {
+        "name": "build_first",
+        "status": "ran",
+        "code_sha256": "264450c3634c13e56a37a45f8728a5d132161ebdaf7983c41636c10dab8719e5",
+        "resume_sha256": "975a5809c15dddabc9c0ca282f5673da0c7d1fe00399978026406bddf0d191f3",
+        "finished_utc": "2026-11-25T05:39:01+00:00"
+      },
+      {
+        "name": "build_paths",
+        "status": "ran",
+        "code_sha256": "264450c3634c13e56a37a45f8728a5d132161ebdaf7983c41636c10dab8719e5",
+        "resume_sha256": "975a5809c15dddabc9c0ca282f5673da0c7d1fe00399978026406bddf0d191f3",
+        "finished_utc": "2026-11-25T05:39:01+00:00"
+      },
+      {
+        "name": "measure",
+        "status": "ran",
+        "code_sha256": "264450c3634c13e56a37a45f8728a5d132161ebdaf7983c41636c10dab8719e5",
+        "resume_sha256": "975a5809c15dddabc9c0ca282f5673da0c7d1fe00399978026406bddf0d191f3",
+        "finished_utc": "2026-11-25T05:39:04+00:00"
+      },
+      {
+        "name": "control",
+        "status": "ran",
+        "code_sha256": "264450c3634c13e56a37a45f8728a5d132161ebdaf7983c41636c10dab8719e5",
+        "resume_sha256": "975a5809c15dddabc9c0ca282f5673da0c7d1fe00399978026406bddf0d191f3",
+        "finished_utc": "2026-11-25T05:39:07+00:00"
+      },
+      {
+        "name": "oracle_paths",
+        "status": "ran",
+        "code_sha256": "264450c3634c13e56a37a45f8728a5d132161ebdaf7983c41636c10dab8719e5",
+        "resume_sha256": "975a5809c15dddabc9c0ca282f5673da0c7d1fe00399978026406bddf0d191f3",
+        "finished_utc": "2026-11-25T05:39:10+00:00"
+      },
+      {
+        "name": "build_sweeps",
+        "status": "ran",
+        "code_sha256": "264450c3634c13e56a37a45f8728a5d132161ebdaf7983c41636c10dab8719e5",
+        "resume_sha256": "975a5809c15dddabc9c0ca282f5673da0c7d1fe00399978026406bddf0d191f3",
+        "finished_utc": "2026-11-25T05:39:10+00:00"
+      },
+      {
+        "name": "measure_sweeps",
+        "status": "ran",
+        "code_sha256": "264450c3634c13e56a37a45f8728a5d132161ebdaf7983c41636c10dab8719e5",
+        "resume_sha256": "975a5809c15dddabc9c0ca282f5673da0c7d1fe00399978026406bddf0d191f3",
+        "finished_utc": "2026-11-25T05:39:10+00:00"
+      },
+      {
+        "name": "oracle_sweeps",
+        "status": "ran",
+        "code_sha256": "264450c3634c13e56a37a45f8728a5d132161ebdaf7983c41636c10dab8719e5",
+        "resume_sha256": "975a5809c15dddabc9c0ca282f5673da0c7d1fe00399978026406bddf0d191f3",
+        "finished_utc": "2026-11-25T05:39:10+00:00"
+      },
+      {
+        "name": "decision",
+        "status": "ran",
+        "code_sha256": "264450c3634c13e56a37a45f8728a5d132161ebdaf7983c41636c10dab8719e5",
+        "resume_sha256": "975a5809c15dddabc9c0ca282f5673da0c7d1fe00399978026406bddf0d191f3",
+        "finished_utc": "2026-11-25T05:39:10+00:00"
+      }
+    ],
+    "gate_spec": {
+      "quantifier": "any",
+      "unit": "dragon_res1 cell",
+      "criteria": [
+        {
+          "metric": "measured_gain_vs_whole_pct",
+          "op": ">=",
+          "threshold": 5.0
+        },
+        {
+          "metric": "measured_gain_vs_best_single_pct",
+          "op": ">=",
+          "threshold": 5.0
+        },
+        {
+          "metric": "measured_gain_low95_pct",
+          "op": ">=",
+          "threshold": 2.0
+        },
+        {
+          "metric": "ms_saved_minus_swap_ms",
+          "op": ">",
+          "threshold": 0.0
+        },
+        {
+          "metric": "rule_applies",
+          "op": ">=",
+          "threshold": 1
+        }
+      ],
+      "quantifier_phrase": "some dragon_res1 cell",
+      "at_least": null,
+      "required_units": [],
+      "min_units": 5,
+      "baseline": "the one whole-path tree and the best single bucket tree, same held-out runs, same cost counter",
+      "baseline_nested": false,
+      "model_scored": false,
+      "min_views_full": 256,
+      "min_seeds_full": 1,
+      "notes": "No model in stage 1. PASS opens stage 2; FAIL is close-for-good or at-rest (see decision.json). rule_applies is 0 when the run used the fallback mesh or the cost units do not stand for ms.",
+      "describe": "at least one dragon_res1 cell: measured_gain_vs_whole_pct >= 5 and measured_gain_vs_best_single_pct >= 5 and measured_gain_low95_pct >= 2 and ms_saved_minus_swap_ms > 0 and rule_applies >= 1"
+    },
+    "units": {
+      "views": null,
+      "seeds": null
+    },
+    "predictions": []
+  }
+}

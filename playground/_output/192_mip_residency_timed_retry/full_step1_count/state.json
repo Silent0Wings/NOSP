@@ -1,0 +1,231 @@
+{
+  "fingerprint": "5b16ee58ee3848a9",
+  "config_fingerprint": "e3572a1d6205bd48",
+  "stages": {
+    "source": {
+      "outputs": {
+        "meshes": [
+          {
+            "name": "T100k_1",
+            "tier": "T100k",
+            "textures": 93,
+            "views": 108,
+            "data": "playground/_output/113_mip_residency_prefetch/full/03_data/T100k_1/data.npz"
+          },
+          {
+            "name": "T100k_2",
+            "tier": "T100k",
+            "textures": 120,
+            "views": 108,
+            "data": "playground/_output/113_mip_residency_prefetch/full/03_data/T100k_2/data.npz"
+          },
+          {
+            "name": "T100k_3",
+            "tier": "T100k",
+            "textures": 86,
+            "views": 108,
+            "data": "playground/_output/113_mip_residency_prefetch/full/03_data/T100k_3/data.npz"
+          },
+          {
+            "name": "T250k_1",
+            "tier": "T250k",
+            "textures": 211,
+            "views": 108,
+            "data": "playground/_output/113_mip_residency_prefetch/full/03_data/T250k_1/data.npz"
+          },
+          {
+            "name": "T250k_2",
+            "tier": "T250k",
+            "textures": 209,
+            "views": 108,
+            "data": "playground/_output/113_mip_residency_prefetch/full/03_data/T250k_2/data.npz"
+          },
+          {
+            "name": "T250k_3",
+            "tier": "T250k",
+            "textures": 202,
+            "views": 108,
+            "data": "playground/_output/113_mip_residency_prefetch/full/03_data/T250k_3/data.npz"
+          },
+          {
+            "name": "T500k_1",
+            "tier": "T500k",
+            "textures": 403,
+            "views": 108,
+            "data": "playground/_output/113_mip_residency_prefetch/full/03_data/T500k_1/data.npz"
+          },
+          {
+            "name": "T500k_2",
+            "tier": "T500k",
+            "textures": 440,
+            "views": 108,
+            "data": "playground/_output/113_mip_residency_prefetch/full/03_data/T500k_2/data.npz"
+          },
+          {
+            "name": "T500k_3",
+            "tier": "T500k",
+            "textures": 402,
+            "views": 108,
+            "data": "playground/_output/113_mip_residency_prefetch/full/03_data/T500k_3/data.npz"
+          }
+        ],
+        "direction_ids_in_data": 36,
+        "device_name": "NVIDIA GeForce RTX 3080 Laptop GPU"
+      },
+      "seconds": 2.4,
+      "metrics": {},
+      "code_sha256": "dee1be1e3db2895ed9de59526e08fbd442858b21ab2c88d50c02fc2a8b3f3f30",
+      "resume_sha256": "fd80950d47f7bc4dff6eb929ed54f99519c808ccddd7a7ab8de53b89945affe0",
+      "finished_utc": "2026-11-25T22:19:38+00:00",
+      "binaries": []
+    },
+    "labels": {
+      "outputs": {
+        "labels_equal": {
+          "T100k_1": true,
+          "T100k_2": true,
+          "T100k_3": true,
+          "T250k_1": true,
+          "T250k_2": true,
+          "T250k_3": true,
+          "T500k_1": true,
+          "T500k_2": true,
+          "T500k_3": true
+        },
+        "files": {
+          "T100k_1|20280100|coarse": "playground/_output/192_mip_residency_timed_retry/full/02_labels/labels/T100k_1_20280100_coarse.npz",
+          "T100k_1|20280100|fine": "playground/_output/192_mip_residency_timed_retry/full/02_labels/labels/T100k_1_20280100_fine.npz",
+          "T100k_1|20280200|coarse": "playground/_output/192_mip_residency_timed_retry/full/02_labels/labels/T100k_1_20280200_coarse.npz",
+          "T100k_1|20280200|fine": "playground/_output/192_mip_residency_timed_retry/full/02_labels/labels/T100k_1_20280200_fine.npz",
+          "T100k_1|20280300|coarse": "playground/_output/192_mip_residency_timed_retry/full/02_labels/labels/T100k_1_20280300_coarse.npz",
+          "T100k_1|20280300|fine": "playground/_output/192_mip_residency_timed_retry/full/02_labels/labels/T100k_1_20280300_fine.npz",
+          "T100k_2|20280100|coarse": "playground/_output/192_mip_residency_timed_retry/full/02_labels/labels/T100k_2_20280100_coarse.npz",
+          "T100k_2|20280100|fine": "playground/_output/192_mip_residency_timed_retry/full/02_labels/labels/T100k_2_20280100_fine.npz",
+          "T100k_2|20280200|coarse": "playground/_output/192_mip_residency_timed_retry/full/02_labels/labels/T100k_2_20280200_coarse.npz",
+          "T100k_2|20280200|fine": "playground/_output/192_mip_residency_timed_retry/full/02_labels/labels/T100k_2_20280200_fine.npz",
+          "T100k_2|20280300|coarse": "playground/_output/192_mip_residency_timed_retry/full/02_labels/labels/T100k_2_20280300_coarse.npz",
+          "T100k_2|20280300|fine": "playground/_output/192_mip_residency_timed_retry/full/02_labels/labels/T100k_2_20280300_fine.npz",
+          "T100k_3|20280100|coarse": "playground/_output/192_mip_residency_timed_retry/full/02_labels/labels/T100k_3_20280100_coarse.npz",
+          "T100k_3|20280100|fine": "playground/_output/192_mip_residency_timed_retry/full/02_labels/labels/T100k_3_20280100_fine.npz",
+          "T100k_3|20280200|coarse": "playground/_output/192_mip_residency_timed_retry/full/02_labels/labels/T100k_3_20280200_coarse.npz",
+          "T100k_3|20280200|fine": "playground/_output/192_mip_residency_timed_retry/full/02_labels/labels/T100k_3_20280200_fine.npz",
+          "T100k_3|20280300|coarse": "playground/_output/192_mip_residency_timed_retry/full/02_labels/labels/T100k_3_20280300_coarse.npz",
+          "T100k_3|20280300|fine": "playground/_output/192_mip_residency_timed_retry/full/02_labels/labels/T100k_3_20280300_fine.npz",
+          "T250k_1|20280100|coarse": "playground/_output/192_mip_residency_timed_retry/full/02_labels/labels/T250k_1_20280100_coarse.npz",
+          "T250k_1|20280100|fine": "playground/_output/192_mip_residency_timed_retry/full/02_labels/labels/T250k_1_20280100_fine.npz",
+          "T250k_1|20280200|coarse": "playground/_output/192_mip_residency_timed_retry/full/02_labels/labels/T250k_1_20280200_coarse.npz",
+          "T250k_1|20280200|fine": "playground/_output/192_mip_residency_timed_retry/full/02_labels/labels/T250k_1_20280200_fine.npz",
+          "T250k_1|20280300|coarse": "playground/_output/192_mip_residency_timed_retry/full/02_labels/labels/T250k_1_20280300_coarse.npz",
+          "T250k_1|20280300|fine": "playground/_output/192_mip_residency_timed_retry/full/02_labels/labels/T250k_1_20280300_fine.npz",
+          "T250k_2|20280100|coarse": "playground/_output/192_mip_residency_timed_retry/full/02_labels/labels/T250k_2_20280100_coarse.npz",
+          "T250k_2|20280100|fine": "playground/_output/192_mip_residency_timed_retry/full/02_labels/labels/T250k_2_20280100_fine.npz",
+          "T250k_2|20280200|coarse": "playground/_output/192_mip_residency_timed_retry/full/02_labels/labels/T250k_2_20280200_coarse.npz",
+          "T250k_2|20280200|fine": "playground/_output/192_mip_residency_timed_retry/full/02_labels/labels/T250k_2_20280200_fine.npz",
+          "T250k_2|20280300|coarse": "playground/_output/192_mip_residency_timed_retry/full/02_labels/labels/T250k_2_20280300_coarse.npz",
+          "T250k_2|20280300|fine": "playground/_output/192_mip_residency_timed_retry/full/02_labels/labels/T250k_2_20280300_fine.npz",
+          "T250k_3|20280100|coarse": "playground/_output/192_mip_residency_timed_retry/full/02_labels/labels/T250k_3_20280100_coarse.npz",
+          "T250k_3|20280100|fine": "playground/_output/192_mip_residency_timed_retry/full/02_labels/labels/T250k_3_20280100_fine.npz",
+          "T250k_3|20280200|coarse": "playground/_output/192_mip_residency_timed_retry/full/02_labels/labels/T250k_3_20280200_coarse.npz",
+          "T250k_3|20280200|fine": "playground/_output/192_mip_residency_timed_retry/full/02_labels/labels/T250k_3_20280200_fine.npz",
+          "T250k_3|20280300|coarse": "playground/_output/192_mip_residency_timed_retry/full/02_labels/labels/T250k_3_20280300_coarse.npz",
+          "T250k_3|20280300|fine": "playground/_output/192_mip_residency_timed_retry/full/02_labels/labels/T250k_3_20280300_fine.npz",
+          "T500k_1|20280100|coarse": "playground/_output/192_mip_residency_timed_retry/full/02_labels/labels/T500k_1_20280100_coarse.npz",
+          "T500k_1|20280100|fine": "playground/_output/192_mip_residency_timed_retry/full/02_labels/labels/T500k_1_20280100_fine.npz",
+          "T500k_1|20280200|coarse": "playground/_output/192_mip_residency_timed_retry/full/02_labels/labels/T500k_1_20280200_coarse.npz",
+          "T500k_1|20280200|fine": "playground/_output/192_mip_residency_timed_retry/full/02_labels/labels/T500k_1_20280200_fine.npz",
+          "T500k_1|20280300|coarse": "playground/_output/192_mip_residency_timed_retry/full/02_labels/labels/T500k_1_20280300_coarse.npz",
+          "T500k_1|20280300|fine": "playground/_output/192_mip_residency_timed_retry/full/02_labels/labels/T500k_1_20280300_fine.npz",
+          "T500k_2|20280100|coarse": "playground/_output/192_mip_residency_timed_retry/full/02_labels/labels/T500k_2_20280100_coarse.npz",
+          "T500k_2|20280100|fine": "playground/_output/192_mip_residency_timed_retry/full/02_labels/labels/T500k_2_20280100_fine.npz",
+          "T500k_2|20280200|coarse": "playground/_output/192_mip_residency_timed_retry/full/02_labels/labels/T500k_2_20280200_coarse.npz",
+          "T500k_2|20280200|fine": "playground/_output/192_mip_residency_timed_retry/full/02_labels/labels/T500k_2_20280200_fine.npz",
+          "T500k_2|20280300|coarse": "playground/_output/192_mip_residency_timed_retry/full/02_labels/labels/T500k_2_20280300_coarse.npz",
+          "T500k_2|20280300|fine": "playground/_output/192_mip_residency_timed_retry/full/02_labels/labels/T500k_2_20280300_fine.npz",
+          "T500k_3|20280100|coarse": "playground/_output/192_mip_residency_timed_retry/full/02_labels/labels/T500k_3_20280100_coarse.npz",
+          "T500k_3|20280100|fine": "playground/_output/192_mip_residency_timed_retry/full/02_labels/labels/T500k_3_20280100_fine.npz",
+          "T500k_3|20280200|coarse": "playground/_output/192_mip_residency_timed_retry/full/02_labels/labels/T500k_3_20280200_coarse.npz",
+          "T500k_3|20280200|fine": "playground/_output/192_mip_residency_timed_retry/full/02_labels/labels/T500k_3_20280200_fine.npz",
+          "T500k_3|20280300|coarse": "playground/_output/192_mip_residency_timed_retry/full/02_labels/labels/T500k_3_20280300_coarse.npz",
+          "T500k_3|20280300|fine": "playground/_output/192_mip_residency_timed_retry/full/02_labels/labels/T500k_3_20280300_fine.npz"
+        },
+        "seeds": [
+          20280100,
+          20280200,
+          20280300
+        ]
+      },
+      "seconds": 5.5,
+      "metrics": {},
+      "code_sha256": "dee1be1e3db2895ed9de59526e08fbd442858b21ab2c88d50c02fc2a8b3f3f30",
+      "resume_sha256": "fd80950d47f7bc4dff6eb929ed54f99519c808ccddd7a7ab8de53b89945affe0",
+      "finished_utc": "2026-11-25T22:19:43+00:00",
+      "binaries": []
+    },
+    "train": {
+      "outputs": {
+        "models": "playground/_output/192_mip_residency_timed_retry/full/03_train/models_index.json",
+        "device_name": "NVIDIA GeForce RTX 3080 Laptop GPU"
+      },
+      "seconds": 245.2,
+      "metrics": {},
+      "code_sha256": "dee1be1e3db2895ed9de59526e08fbd442858b21ab2c88d50c02fc2a8b3f3f30",
+      "resume_sha256": "fd80950d47f7bc4dff6eb929ed54f99519c808ccddd7a7ab8de53b89945affe0",
+      "finished_utc": "2026-11-25T22:23:49+00:00",
+      "binaries": []
+    },
+    "count": {
+      "outputs": {
+        "count_file": "playground/_output/192_mip_residency_timed_retry/full/04_count/results.json",
+        "costs_file": "playground/_output/192_mip_residency_timed_retry/full/04_count/costs.json"
+      },
+      "seconds": 110.5,
+      "metrics": {},
+      "code_sha256": "dee1be1e3db2895ed9de59526e08fbd442858b21ab2c88d50c02fc2a8b3f3f30",
+      "resume_sha256": "fd80950d47f7bc4dff6eb929ed54f99519c808ccddd7a7ab8de53b89945affe0",
+      "finished_utc": "2026-11-25T22:25:39+00:00",
+      "binaries": []
+    },
+    "summary": {
+      "outputs": {
+        "_decision": {
+          "verdict": "PASS",
+          "passed": 9,
+          "total": 9,
+          "report": "playground/_output/192_mip_residency_timed_retry/full/05_summary/gate_summary.md",
+          "detail": "every mesh must satisfy labels_equal_113 == 1 and budget_binding == 1 and learned_not_degenerate == 1: 9/9 pass; COUNT ONLY, step 1 of plan 192. PASS means the count is VALID, never that 113 or any method wins. The build decision (room on the coarse path in every tier: build the tool; under 2 %: 192 rests; mixed: to the owner) is written in the detail. The fine path is reported only. Not built here: the C++ tool, the schedule and the timing stages. Count outcome: room on the coarse path in every tier: build the tool (the owner decides the next step)"
+        }
+      },
+      "seconds": 0.0,
+      "metrics": {
+        "room_pct_median_coarse_T100k": 9.166032953105196,
+        "room_pct_ci_lower_coarse_T100k": 5.27078802459906,
+        "room_pct_ci_upper_coarse_T100k": 11.64624152865913,
+        "charge_ratio_max_coarse_T100k": 9.078962053571429,
+        "room_pct_median_coarse_T250k": 11.291166518737864,
+        "room_pct_ci_lower_coarse_T250k": 7.929907093153209,
+        "room_pct_ci_upper_coarse_T250k": 13.99821837025808,
+        "charge_ratio_max_coarse_T250k": 10.756228037148594,
+        "room_pct_median_coarse_T500k": 13.293697790831715,
+        "room_pct_ci_lower_coarse_T500k": 10.378841524709015,
+        "room_pct_ci_upper_coarse_T500k": 15.052469170408516,
+        "charge_ratio_max_coarse_T500k": 6.3348652399713465,
+        "room_pct_median_fine_T100k": -18.948703110064958,
+        "room_pct_ci_lower_fine_T100k": -28.630230942541335,
+        "room_pct_ci_upper_fine_T100k": -9.689497378500125,
+        "charge_ratio_max_fine_T100k": 10.872488839285714,
+        "room_pct_median_fine_T250k": -20.723620952352775,
+        "room_pct_ci_lower_fine_T250k": -25.245815989197478,
+        "room_pct_ci_upper_fine_T250k": -15.972237052920136,
+        "charge_ratio_max_fine_T250k": 10.946745149381869,
+        "room_pct_median_fine_T500k": -30.696252128348615,
+        "room_pct_ci_lower_fine_T500k": -32.53541239667416,
+        "room_pct_ci_upper_fine_T500k": -28.711714095380284,
+        "charge_ratio_max_fine_T500k": 13.044924988045905
+      },
+      "code_sha256": "dee1be1e3db2895ed9de59526e08fbd442858b21ab2c88d50c02fc2a8b3f3f30",
+      "resume_sha256": "fd80950d47f7bc4dff6eb929ed54f99519c808ccddd7a7ab8de53b89945affe0",
+      "finished_utc": "2026-11-25T22:25:39+00:00",
+      "binaries": []
+    }
+  }
+}

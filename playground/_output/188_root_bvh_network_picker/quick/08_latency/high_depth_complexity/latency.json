@@ -1,0 +1,74 @@
+{
+ "arms": {
+  "features": {
+   "queries": 216,
+   "samples": 648,
+   "p50_us": 0.0043,
+   "p95_us": 0.0043,
+   "mean_us": 0.0042
+  },
+  "features4": {
+   "queries": 216,
+   "samples": 648,
+   "p50_us": 0.0035,
+   "p95_us": 0.0035,
+   "mean_us": 0.0035
+  },
+  "knn": {
+   "queries": 216,
+   "samples": 648,
+   "p50_us": 6.7383,
+   "p95_us": 6.9805,
+   "mean_us": 6.6976
+  },
+  "mlp": {
+   "queries": 216,
+   "samples": 648,
+   "p50_us": 5.9008,
+   "p95_us": 6.0016,
+   "mean_us": 5.8926
+  },
+  "table": {
+   "queries": 216,
+   "samples": 648,
+   "p50_us": 0.0004,
+   "p95_us": 0.0008,
+   "mean_us": 0.0005
+  },
+  "linear": {
+   "queries": 216,
+   "samples": 648,
+   "p50_us": 0.293,
+   "p95_us": 0.2973,
+   "mean_us": 0.292
+  }
+ },
+ "agreement": {
+  "knn": 1.0,
+  "mlp": 1.0,
+  "table": 1.0,
+  "linear": 1.0
+ },
+ "scored": {
+  "knn": {
+   "native_ratio": 0.9587550199331397,
+   "python_ratio": 0.9587550199331397,
+   "diff": 0.0
+  },
+  "mlp": {
+   "native_ratio": 0.9849249224073163,
+   "python_ratio": 0.9849249224073163,
+   "diff": 0.0
+  },
+  "table": {
+   "native_ratio": 0.9849249224073163,
+   "python_ratio": 0.9849249224073163,
+   "diff": 0.0
+  },
+  "linear": {
+   "native_ratio": 1.0006674364850225,
+   "python_ratio": 1.0006674364850225,
+   "diff": 0.0
+  }
+ }
+}

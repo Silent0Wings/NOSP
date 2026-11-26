@@ -1,0 +1,1472 @@
+{
+  "fingerprint": "16c3e639e38d3b77",
+  "config_fingerprint": "4fbeb3d43bf10d0f",
+  "stages": {
+    "source": {
+      "outputs": {
+        "tool": "build-variants/x184/bin/nosp_x184_refit_reset.exe",
+        "tool_self_check": "01_source/self_check.log",
+        "members184": {
+          "T100k_1": [
+            "organic_6fb9ded6d2694346abd221051987707f",
+            "clutter_8019ed6efcaf4425a7d8db0c3b2be78e"
+          ],
+          "T100k_2": [
+            "interior_c2651a434cff49e0a2e41a3828d38a89",
+            "lowpoly_722cec53a18f40c89c574f92a7864cf2",
+            "organic_cefd12d475764ecd9b21c6abdb77d7eb"
+          ],
+          "T100k_3": [
+            "architecture_845816d6493147fab7a884d74c22c69b",
+            "clutter_6a7665623afa428a9cbed7e9187cb86d",
+            "architecture_845816d6493147fab7a884d74c22c69b"
+          ]
+        },
+        "members194": [
+          [
+            "interior_c2651a434cff49e0a2e41a3828d38a89",
+            "interior_660b7c0022424891b548547bdd530ac9"
+          ],
+          [
+            "lowpoly_1cdc1bd371d44f2ea1659bfdaf4a9593",
+            "lowpoly_1cdc1bd371d44f2ea1659bfdaf4a9593",
+            "lowpoly_100ca2e9ec8143f5aebaa95f4feee42b",
+            "lowpoly_100ca2e9ec8143f5aebaa95f4feee42b",
+            "thin_5c833c5c09034a46b928f6fbef3f9999",
+            "thin_84d49dc0a9214b17ad48eda985f80dea"
+          ],
+          [
+            "organic_1cbaa543782c4a23ba09c5535653065d",
+            "lowpoly_1cdc1bd371d44f2ea1659bfdaf4a9593",
+            "thin_718f759b61924936997ef0dc0ba0d7a2",
+            "thin_718f759b61924936997ef0dc0ba0d7a2",
+            "lowpoly_c789ae2785584256873929f3fd2621a2",
+            "organic_ca3ca69b0fdf496dac1f9a9cfb830c90"
+          ],
+          [
+            "clutter_1060361948a049489e30ecfd98d0fcb0",
+            "interior_c58a848ec15f4179a6258bac5a922ed1",
+            "interior_8160094ef724462d80ad46660461f5d1",
+            "organic_6fb9ded6d2694346abd221051987707f",
+            "thin_5c833c5c09034a46b928f6fbef3f9999"
+          ],
+          [
+            "organic_1cbaa543782c4a23ba09c5535653065d",
+            "organic_6fb9ded6d2694346abd221051987707f",
+            "interior_c2651a434cff49e0a2e41a3828d38a89"
+          ],
+          [
+            "architecture_870f1367c3bd4f5fb2256513cd40402f",
+            "lowpoly_722cec53a18f40c89c574f92a7864cf2",
+            "interior_660b7c0022424891b548547bdd530ac9"
+          ],
+          [
+            "architecture_845816d6493147fab7a884d74c22c69b",
+            "lowpoly_722cec53a18f40c89c574f92a7864cf2",
+            "thin_84d49dc0a9214b17ad48eda985f80dea"
+          ],
+          [
+            "interior_c58a848ec15f4179a6258bac5a922ed1",
+            "lowpoly_9668b2004b8847b28232eab6d1f22068",
+            "interior_c58a848ec15f4179a6258bac5a922ed1",
+            "interior_c2651a434cff49e0a2e41a3828d38a89",
+            "thin_5c833c5c09034a46b928f6fbef3f9999"
+          ]
+        ]
+      },
+      "seconds": 0.0,
+      "metrics": {},
+      "code_sha256": "e49e75fb6682db804abcac6f315bfca322c4fce80016f73b2998c646ead062a0",
+      "resume_sha256": "833a69d71b6067a8058e2a00475e56d805f12d45ee6ef4d2b5df54ce8557c52f",
+      "finished_utc": "2026-11-26T17:39:02+00:00",
+      "binaries": [
+        {
+          "path": "build-variants/x184/bin/nosp_x184_refit_reset.exe",
+          "sha256": "ba0ce49facff576122d7cd195a4547250e5a73c8bddc06b2ec081a33bc08eb93",
+          "stage": "source"
+        }
+      ]
+    },
+    "meshes": {
+      "outputs": {
+        "calibration_kept": [
+          "C1_T100k_1",
+          "C1_T100k_2",
+          "C1_T100k_3",
+          "C2_T100k_2",
+          "C2_T100k_3",
+          "C3_T100k_1",
+          "C3_T100k_2",
+          "C3_T100k_3"
+        ],
+        "kept": [
+          "F1_T100k_1",
+          "F1_T100k_2",
+          "F1_T100k_3",
+          "F2_T100k_1",
+          "F2_T100k_2",
+          "F2_T100k_3",
+          "F3_T100k_1",
+          "F3_T100k_2",
+          "F3_T100k_3",
+          "F4_T100k_1",
+          "F4_T100k_2",
+          "F4_T100k_3"
+        ],
+        "dropped": {
+          "C2_T100k_1": [
+            "137556 triangles, outside 80000 to 130000"
+          ]
+        },
+        "calibration_dropped": {
+          "C2_T100k_1": [
+            "137556 triangles, outside 80000 to 130000"
+          ]
+        },
+        "merged": {
+          "C1_T100k_1": {
+            "path": "playground/_output/205_growth_rule_five_percent/quick/02_meshes/C1_T100k_1.obj",
+            "sha256": "3b138c62447f37f2582bc0df0d03245a4e4ad4a58584569c1551aa34ac62c51d",
+            "tier": "T100k",
+            "triangles": 119511,
+            "vertices": 101236,
+            "members": [
+              "lowpoly_08f98aacb6dd4fe2944db7d93624d12b",
+              "organic_1cbaa543782c4a23ba09c5535653065d",
+              "interior_64566aa3646e4b5e87ec45e7e2775def",
+              "organic_ca3ca69b0fdf496dac1f9a9cfb830c90"
+            ],
+            "closed_triangles": 87174,
+            "closed_share": 0.729422396264779
+          },
+          "C1_T100k_2": {
+            "path": "playground/_output/205_growth_rule_five_percent/quick/02_meshes/C1_T100k_2.obj",
+            "sha256": "ac8352293b8be5bfb5782b34f66d9e6b0b51512062adf6cfcb92a5fa056a91bb",
+            "tier": "T100k",
+            "triangles": 121017,
+            "vertices": 100729,
+            "members": [
+              "organic_6fb9ded6d2694346abd221051987707f",
+              "organic_ca3ca69b0fdf496dac1f9a9cfb830c90",
+              "interior_f910a53a1f674b089d01d3b382efc6dc"
+            ],
+            "closed_triangles": 88288,
+            "closed_share": 0.7295503937463331
+          },
+          "C1_T100k_3": {
+            "path": "playground/_output/205_growth_rule_five_percent/quick/02_meshes/C1_T100k_3.obj",
+            "sha256": "60b25b6dd4fb9402dc02b25c5d9dc5bc8d33146e443ea212188890c314f5ad1d",
+            "tier": "T100k",
+            "triangles": 109577,
+            "vertices": 94355,
+            "members": [
+              "organic_ca3ca69b0fdf496dac1f9a9cfb830c90",
+              "interior_f910a53a1f674b089d01d3b382efc6dc"
+            ],
+            "closed_triangles": 82568,
+            "closed_share": 0.7535157925477062
+          },
+          "C2_T100k_2": {
+            "path": "playground/_output/205_growth_rule_five_percent/quick/02_meshes/C2_T100k_2.obj",
+            "sha256": "ccb36e58926bf06f61e7d8f15bc210b8d924a141a8bbac12cc131c5b17bc0d68",
+            "tier": "T100k",
+            "triangles": 102486,
+            "vertices": 58264,
+            "members": [
+              "interior_c2651a434cff49e0a2e41a3828d38a89",
+              "interior_e6113364a9ce4495876a15af3e021606",
+              "lowpoly_9668b2004b8847b28232eab6d1f22068",
+              "organic_1cbaa543782c4a23ba09c5535653065d"
+            ],
+            "closed_triangles": 63472,
+            "closed_share": 0.6193236149327713
+          },
+          "C2_T100k_3": {
+            "path": "playground/_output/205_growth_rule_five_percent/quick/02_meshes/C2_T100k_3.obj",
+            "sha256": "4f9b2ae396e1ff3d42bc25162dc482e448033a9c6a3684a05ac71665f53e8e5d",
+            "tier": "T100k",
+            "triangles": 88284,
+            "vertices": 92756,
+            "members": [
+              "clutter_1060361948a049489e30ecfd98d0fcb0",
+              "architecture_31ef4e67a388429398846816a0556d7e",
+              "interior_660b7c0022424891b548547bdd530ac9"
+            ],
+            "closed_triangles": 82736,
+            "closed_share": 0.9371573558062616
+          },
+          "C3_T100k_1": {
+            "path": "playground/_output/205_growth_rule_five_percent/quick/02_meshes/C3_T100k_1.obj",
+            "sha256": "2a04122f79ff8f6cbe1f7620c6ee98ec44ec3c5e88f71ad8ffb651840c353116",
+            "tier": "T100k",
+            "triangles": 87826,
+            "vertices": 76713,
+            "members": [
+              "organic_1cbaa543782c4a23ba09c5535653065d",
+              "thin_de99909c8ede482dbd0e081936c97247",
+              "architecture_31ef4e67a388429398846816a0556d7e",
+              "lowpoly_100ca2e9ec8143f5aebaa95f4feee42b",
+              "interior_8160094ef724462d80ad46660461f5d1"
+            ],
+            "closed_triangles": 58854,
+            "closed_share": 0.6701204654658074
+          },
+          "C3_T100k_2": {
+            "path": "playground/_output/205_growth_rule_five_percent/quick/02_meshes/C3_T100k_2.obj",
+            "sha256": "3fdbb50a069e0b330d004a0520774007e0bb89603b9126e9d6c4fe8d6d030eee",
+            "tier": "T100k",
+            "triangles": 110096,
+            "vertices": 97309,
+            "members": [
+              "interior_c58a848ec15f4179a6258bac5a922ed1",
+              "architecture_845816d6493147fab7a884d74c22c69b",
+              "lowpoly_c789ae2785584256873929f3fd2621a2",
+              "architecture_845816d6493147fab7a884d74c22c69b",
+              "architecture_870f1367c3bd4f5fb2256513cd40402f",
+              "interior_c2651a434cff49e0a2e41a3828d38a89"
+            ],
+            "closed_triangles": 80010,
+            "closed_share": 0.7267293997965412
+          },
+          "C3_T100k_3": {
+            "path": "playground/_output/205_growth_rule_five_percent/quick/02_meshes/C3_T100k_3.obj",
+            "sha256": "0c53399d6b8a96aa3ccbdf751605ec5803cc0ae71fef6b1f026e88d82ef01c98",
+            "tier": "T100k",
+            "triangles": 122688,
+            "vertices": 108432,
+            "members": [
+              "interior_c2651a434cff49e0a2e41a3828d38a89",
+              "lowpoly_9750bf6006a340988972e718f2c262f7",
+              "architecture_e5b1cdbc006f45928ed3b3d4b4043304",
+              "interior_660b7c0022424891b548547bdd530ac9"
+            ],
+            "closed_triangles": 103148,
+            "closed_share": 0.8407342201356286
+          },
+          "F1_T100k_1": {
+            "path": "playground/_output/205_growth_rule_five_percent/quick/02_meshes/F1_T100k_1.obj",
+            "sha256": "f94e57638e9538a867ab8c1ebb1b8bd296bb5c365c2a3fc8a50d21542c348cdf",
+            "tier": "T100k",
+            "triangles": 93534,
+            "vertices": 57637,
+            "members": [
+              "lowpoly_da4100e56b114cc6bacb5d4c4b85f188",
+              "lowpoly_da4100e56b114cc6bacb5d4c4b85f188",
+              "thin_718f759b61924936997ef0dc0ba0d7a2",
+              "lowpoly_1cdc1bd371d44f2ea1659bfdaf4a9593",
+              "lowpoly_100ca2e9ec8143f5aebaa95f4feee42b",
+              "thin_c4809405c7f54c85aa3ed910a8f8b33d",
+              "lowpoly_c789ae2785584256873929f3fd2621a2",
+              "lowpoly_c789ae2785584256873929f3fd2621a2",
+              "interior_e6113364a9ce4495876a15af3e021606",
+              "organic_1cbaa543782c4a23ba09c5535653065d"
+            ],
+            "closed_triangles": 62266,
+            "closed_share": 0.6657044497188188
+          },
+          "F1_T100k_2": {
+            "path": "playground/_output/205_growth_rule_five_percent/quick/02_meshes/F1_T100k_2.obj",
+            "sha256": "7b95cea062372a805e66175f2c65b77ee2856a2882bb86661830c041eec18d00",
+            "tier": "T100k",
+            "triangles": 102536,
+            "vertices": 127191,
+            "members": [
+              "interior_c58a848ec15f4179a6258bac5a922ed1",
+              "organic_6fb9ded6d2694346abd221051987707f",
+              "lowpoly_da4100e56b114cc6bacb5d4c4b85f188",
+              "thin_5c833c5c09034a46b928f6fbef3f9999",
+              "lowpoly_722cec53a18f40c89c574f92a7864cf2",
+              "interior_8160094ef724462d80ad46660461f5d1"
+            ],
+            "closed_triangles": 85640,
+            "closed_share": 0.8352188499648904
+          },
+          "F1_T100k_3": {
+            "path": "playground/_output/205_growth_rule_five_percent/quick/02_meshes/F1_T100k_3.obj",
+            "sha256": "fb2dcaa56ef6d20d8b97634aa6e384115d154ea30537cd9f6eab35a6fa43584c",
+            "tier": "T100k",
+            "triangles": 83343,
+            "vertices": 171330,
+            "members": [
+              "lowpoly_c789ae2785584256873929f3fd2621a2",
+              "clutter_8019ed6efcaf4425a7d8db0c3b2be78e"
+            ],
+            "closed_triangles": 63602,
+            "closed_share": 0.763135476284751
+          },
+          "F2_T100k_1": {
+            "path": "playground/_output/205_growth_rule_five_percent/quick/02_meshes/F2_T100k_1.obj",
+            "sha256": "6e0111358ef3938c9917c51119cb03206e495f28252264c62a91833ffd246334",
+            "tier": "T100k",
+            "triangles": 113526,
+            "vertices": 116308,
+            "members": [
+              "interior_8160094ef724462d80ad46660461f5d1",
+              "lowpoly_da4100e56b114cc6bacb5d4c4b85f188",
+              "lowpoly_722cec53a18f40c89c574f92a7864cf2",
+              "interior_8160094ef724462d80ad46660461f5d1",
+              "thin_de99909c8ede482dbd0e081936c97247",
+              "organic_1cbaa543782c4a23ba09c5535653065d"
+            ],
+            "closed_triangles": 81162,
+            "closed_share": 0.7149199302362454
+          },
+          "F2_T100k_2": {
+            "path": "playground/_output/205_growth_rule_five_percent/quick/02_meshes/F2_T100k_2.obj",
+            "sha256": "39f1a72c3b7694d1850a8e73329cf75f93d306f54f7f4e409889e54d9ab27de8",
+            "tier": "T100k",
+            "triangles": 86041,
+            "vertices": 69534,
+            "members": [
+              "architecture_e5b1cdbc006f45928ed3b3d4b4043304",
+              "interior_f910a53a1f674b089d01d3b382efc6dc",
+              "lowpoly_9668b2004b8847b28232eab6d1f22068",
+              "clutter_1060361948a049489e30ecfd98d0fcb0",
+              "lowpoly_c789ae2785584256873929f3fd2621a2",
+              "clutter_1060361948a049489e30ecfd98d0fcb0",
+              "architecture_e5b1cdbc006f45928ed3b3d4b4043304"
+            ],
+            "closed_triangles": 51402,
+            "closed_share": 0.5974128613103056
+          },
+          "F2_T100k_3": {
+            "path": "playground/_output/205_growth_rule_five_percent/quick/02_meshes/F2_T100k_3.obj",
+            "sha256": "ce6c3420a7fc038f0aa983623f04ec486d0cde7793eb977f8af33a4596b48d31",
+            "tier": "T100k",
+            "triangles": 80773,
+            "vertices": 59214,
+            "members": [
+              "interior_c58a848ec15f4179a6258bac5a922ed1",
+              "interior_f910a53a1f674b089d01d3b382efc6dc",
+              "lowpoly_100ca2e9ec8143f5aebaa95f4feee42b"
+            ],
+            "closed_triangles": 47156,
+            "closed_share": 0.5838089460587077
+          },
+          "F3_T100k_1": {
+            "path": "playground/_output/205_growth_rule_five_percent/quick/02_meshes/F3_T100k_1.obj",
+            "sha256": "ff241939d957ea38878f95ae3257e1dcb41e8ddc10699dd0b05441ee54add75a",
+            "tier": "T100k",
+            "triangles": 105875,
+            "vertices": 111961,
+            "members": [
+              "clutter_6a7665623afa428a9cbed7e9187cb86d",
+              "lowpoly_08f98aacb6dd4fe2944db7d93624d12b",
+              "thin_5c833c5c09034a46b928f6fbef3f9999"
+            ],
+            "closed_triangles": 90164,
+            "closed_share": 0.851608028335301
+          },
+          "F3_T100k_2": {
+            "path": "playground/_output/205_growth_rule_five_percent/quick/02_meshes/F3_T100k_2.obj",
+            "sha256": "c840dce86de24863221d412b1c28fbd1de55546b8593c51c89c91a1beef3f405",
+            "tier": "T100k",
+            "triangles": 85883,
+            "vertices": 85167,
+            "members": [
+              "interior_8160094ef724462d80ad46660461f5d1",
+              "clutter_6a7665623afa428a9cbed7e9187cb86d"
+            ],
+            "closed_triangles": 67656,
+            "closed_share": 0.7877694072167949
+          },
+          "F3_T100k_3": {
+            "path": "playground/_output/205_growth_rule_five_percent/quick/02_meshes/F3_T100k_3.obj",
+            "sha256": "a4c39c2fb8b2d00d8883cece620f63d33a81d64bfba10fb584fbcaaf3e8a90f1",
+            "tier": "T100k",
+            "triangles": 81207,
+            "vertices": 59860,
+            "members": [
+              "thin_de99909c8ede482dbd0e081936c97247",
+              "clutter_6a7665623afa428a9cbed7e9187cb86d",
+              "interior_c58a848ec15f4179a6258bac5a922ed1"
+            ],
+            "closed_triangles": 57912,
+            "closed_share": 0.7131404928146589
+          },
+          "F4_T100k_1": {
+            "path": "playground/_output/205_growth_rule_five_percent/quick/02_meshes/F4_T100k_1.obj",
+            "sha256": "4f9eeec4414807f891be1afb8d543ec09c1d0eb42e3ea54ddf7d7cb4592882f7",
+            "tier": "T100k",
+            "triangles": 113502,
+            "vertices": 96717,
+            "members": [
+              "interior_64566aa3646e4b5e87ec45e7e2775def",
+              "interior_c2651a434cff49e0a2e41a3828d38a89",
+              "architecture_62609419e7fc4ac78882bc1d1b5b78e9",
+              "lowpoly_9668b2004b8847b28232eab6d1f22068",
+              "lowpoly_c789ae2785584256873929f3fd2621a2",
+              "lowpoly_08f98aacb6dd4fe2944db7d93624d12b",
+              "interior_f910a53a1f674b089d01d3b382efc6dc"
+            ],
+            "closed_triangles": 67714,
+            "closed_share": 0.5965886063681697
+          },
+          "F4_T100k_2": {
+            "path": "playground/_output/205_growth_rule_five_percent/quick/02_meshes/F4_T100k_2.obj",
+            "sha256": "10e8d67c66e95793cd801cdda2a13833243909520d6593f662d30b0d4fa2aa3e",
+            "tier": "T100k",
+            "triangles": 89512,
+            "vertices": 61827,
+            "members": [
+              "lowpoly_722cec53a18f40c89c574f92a7864cf2",
+              "organic_cefd12d475764ecd9b21c6abdb77d7eb"
+            ],
+            "closed_triangles": 88468,
+            "closed_share": 0.9883367593171866
+          },
+          "F4_T100k_3": {
+            "path": "playground/_output/205_growth_rule_five_percent/quick/02_meshes/F4_T100k_3.obj",
+            "sha256": "f0071fe9ae0a5ef5a53fbc520a4a0f31674b61007663880e419509f2f9d27452",
+            "tier": "T100k",
+            "triangles": 83212,
+            "vertices": 83669,
+            "members": [
+              "interior_660b7c0022424891b548547bdd530ac9"
+            ],
+            "closed_triangles": 78916,
+            "closed_share": 0.9483728308417055
+          }
+        },
+        "fresh_members": {
+          "C1_T100k_1": [
+            "lowpoly_08f98aacb6dd4fe2944db7d93624d12b",
+            "organic_1cbaa543782c4a23ba09c5535653065d",
+            "interior_64566aa3646e4b5e87ec45e7e2775def",
+            "organic_ca3ca69b0fdf496dac1f9a9cfb830c90"
+          ],
+          "C1_T100k_2": [
+            "organic_6fb9ded6d2694346abd221051987707f",
+            "organic_ca3ca69b0fdf496dac1f9a9cfb830c90",
+            "interior_f910a53a1f674b089d01d3b382efc6dc"
+          ],
+          "C1_T100k_3": [
+            "organic_ca3ca69b0fdf496dac1f9a9cfb830c90",
+            "interior_f910a53a1f674b089d01d3b382efc6dc"
+          ],
+          "C2_T100k_1": [
+            "interior_f910a53a1f674b089d01d3b382efc6dc",
+            "lowpoly_722cec53a18f40c89c574f92a7864cf2",
+            "architecture_845816d6493147fab7a884d74c22c69b",
+            "clutter_6a7665623afa428a9cbed7e9187cb86d"
+          ],
+          "C2_T100k_2": [
+            "interior_c2651a434cff49e0a2e41a3828d38a89",
+            "interior_e6113364a9ce4495876a15af3e021606",
+            "lowpoly_9668b2004b8847b28232eab6d1f22068",
+            "organic_1cbaa543782c4a23ba09c5535653065d"
+          ],
+          "C2_T100k_3": [
+            "clutter_1060361948a049489e30ecfd98d0fcb0",
+            "architecture_31ef4e67a388429398846816a0556d7e",
+            "interior_660b7c0022424891b548547bdd530ac9"
+          ],
+          "C3_T100k_1": [
+            "organic_1cbaa543782c4a23ba09c5535653065d",
+            "thin_de99909c8ede482dbd0e081936c97247",
+            "architecture_31ef4e67a388429398846816a0556d7e",
+            "lowpoly_100ca2e9ec8143f5aebaa95f4feee42b",
+            "interior_8160094ef724462d80ad46660461f5d1"
+          ],
+          "C3_T100k_2": [
+            "interior_c58a848ec15f4179a6258bac5a922ed1",
+            "architecture_845816d6493147fab7a884d74c22c69b",
+            "lowpoly_c789ae2785584256873929f3fd2621a2",
+            "architecture_845816d6493147fab7a884d74c22c69b",
+            "architecture_870f1367c3bd4f5fb2256513cd40402f",
+            "interior_c2651a434cff49e0a2e41a3828d38a89"
+          ],
+          "C3_T100k_3": [
+            "interior_c2651a434cff49e0a2e41a3828d38a89",
+            "lowpoly_9750bf6006a340988972e718f2c262f7",
+            "architecture_e5b1cdbc006f45928ed3b3d4b4043304",
+            "interior_660b7c0022424891b548547bdd530ac9"
+          ],
+          "F1_T100k_1": [
+            "lowpoly_da4100e56b114cc6bacb5d4c4b85f188",
+            "lowpoly_da4100e56b114cc6bacb5d4c4b85f188",
+            "thin_718f759b61924936997ef0dc0ba0d7a2",
+            "lowpoly_1cdc1bd371d44f2ea1659bfdaf4a9593",
+            "lowpoly_100ca2e9ec8143f5aebaa95f4feee42b",
+            "thin_c4809405c7f54c85aa3ed910a8f8b33d",
+            "lowpoly_c789ae2785584256873929f3fd2621a2",
+            "lowpoly_c789ae2785584256873929f3fd2621a2",
+            "interior_e6113364a9ce4495876a15af3e021606",
+            "organic_1cbaa543782c4a23ba09c5535653065d"
+          ],
+          "F1_T100k_2": [
+            "interior_c58a848ec15f4179a6258bac5a922ed1",
+            "organic_6fb9ded6d2694346abd221051987707f",
+            "lowpoly_da4100e56b114cc6bacb5d4c4b85f188",
+            "thin_5c833c5c09034a46b928f6fbef3f9999",
+            "lowpoly_722cec53a18f40c89c574f92a7864cf2",
+            "interior_8160094ef724462d80ad46660461f5d1"
+          ],
+          "F1_T100k_3": [
+            "lowpoly_c789ae2785584256873929f3fd2621a2",
+            "clutter_8019ed6efcaf4425a7d8db0c3b2be78e"
+          ],
+          "F2_T100k_1": [
+            "interior_8160094ef724462d80ad46660461f5d1",
+            "lowpoly_da4100e56b114cc6bacb5d4c4b85f188",
+            "lowpoly_722cec53a18f40c89c574f92a7864cf2",
+            "interior_8160094ef724462d80ad46660461f5d1",
+            "thin_de99909c8ede482dbd0e081936c97247",
+            "organic_1cbaa543782c4a23ba09c5535653065d"
+          ],
+          "F2_T100k_2": [
+            "architecture_e5b1cdbc006f45928ed3b3d4b4043304",
+            "interior_f910a53a1f674b089d01d3b382efc6dc",
+            "lowpoly_9668b2004b8847b28232eab6d1f22068",
+            "clutter_1060361948a049489e30ecfd98d0fcb0",
+            "lowpoly_c789ae2785584256873929f3fd2621a2",
+            "clutter_1060361948a049489e30ecfd98d0fcb0",
+            "architecture_e5b1cdbc006f45928ed3b3d4b4043304"
+          ],
+          "F2_T100k_3": [
+            "interior_c58a848ec15f4179a6258bac5a922ed1",
+            "interior_f910a53a1f674b089d01d3b382efc6dc",
+            "lowpoly_100ca2e9ec8143f5aebaa95f4feee42b"
+          ],
+          "F3_T100k_1": [
+            "clutter_6a7665623afa428a9cbed7e9187cb86d",
+            "lowpoly_08f98aacb6dd4fe2944db7d93624d12b",
+            "thin_5c833c5c09034a46b928f6fbef3f9999"
+          ],
+          "F3_T100k_2": [
+            "interior_8160094ef724462d80ad46660461f5d1",
+            "clutter_6a7665623afa428a9cbed7e9187cb86d"
+          ],
+          "F3_T100k_3": [
+            "thin_de99909c8ede482dbd0e081936c97247",
+            "clutter_6a7665623afa428a9cbed7e9187cb86d",
+            "interior_c58a848ec15f4179a6258bac5a922ed1"
+          ],
+          "F4_T100k_1": [
+            "interior_64566aa3646e4b5e87ec45e7e2775def",
+            "interior_c2651a434cff49e0a2e41a3828d38a89",
+            "architecture_62609419e7fc4ac78882bc1d1b5b78e9",
+            "lowpoly_9668b2004b8847b28232eab6d1f22068",
+            "lowpoly_c789ae2785584256873929f3fd2621a2",
+            "lowpoly_08f98aacb6dd4fe2944db7d93624d12b",
+            "interior_f910a53a1f674b089d01d3b382efc6dc"
+          ],
+          "F4_T100k_2": [
+            "lowpoly_722cec53a18f40c89c574f92a7864cf2",
+            "organic_cefd12d475764ecd9b21c6abdb77d7eb"
+          ],
+          "F4_T100k_3": [
+            "interior_660b7c0022424891b548547bdd530ac9"
+          ]
+        }
+      },
+      "seconds": 51.1,
+      "metrics": {},
+      "code_sha256": "e49e75fb6682db804abcac6f315bfca322c4fce80016f73b2998c646ead062a0",
+      "resume_sha256": "833a69d71b6067a8058e2a00475e56d805f12d45ee6ef4d2b5df54ce8557c52f",
+      "finished_utc": "2026-11-26T17:39:53+00:00",
+      "binaries": []
+    },
+    "prepare": {
+      "outputs": {
+        "prepared": {
+          "C1_T100k_1": {
+            "dir": "03_prepare/C1_T100k_1",
+            "groups_sha256": "2fd0710756c37dccdf9d92eeaadec3eed95985145a4fc38ffb9a69b092e7a590"
+          },
+          "C1_T100k_2": {
+            "dir": "03_prepare/C1_T100k_2",
+            "groups_sha256": "89b534d93a23ab7b156635323992e7d328d345d515996a4579459178300018e3"
+          },
+          "C1_T100k_3": {
+            "dir": "03_prepare/C1_T100k_3",
+            "groups_sha256": "69b033590920d4fb254f69381d5906cffaf6e03982b3ab9ced8970ee4c1837f8"
+          },
+          "C2_T100k_2": {
+            "dir": "03_prepare/C2_T100k_2",
+            "groups_sha256": "d97d387d62a94cd273984b32e6e3c3f998317fc01d43e252fd589b28b7ffa923"
+          },
+          "C2_T100k_3": {
+            "dir": "03_prepare/C2_T100k_3",
+            "groups_sha256": "2d9eaa1bcc45ce103e78636d788c40192be56bb0fec36b3c4adc3cd13b6b64d6"
+          },
+          "C3_T100k_1": {
+            "dir": "03_prepare/C3_T100k_1",
+            "groups_sha256": "377e70327e264aee72a1eb0af6cc235c3312f223e94a040d9f67f6955f21366d"
+          },
+          "C3_T100k_2": {
+            "dir": "03_prepare/C3_T100k_2",
+            "groups_sha256": "81b36d05cbcec862e6f20d48d7d315e3497de90d6d7cb0b85bba58ea272fe548"
+          },
+          "C3_T100k_3": {
+            "dir": "03_prepare/C3_T100k_3",
+            "groups_sha256": "ee68163b534ca3bbb34e1b6e6570aab847a3adc9b93e01374c8abdeebe31f0c6"
+          },
+          "F1_T100k_1": {
+            "dir": "03_prepare/F1_T100k_1",
+            "groups_sha256": "0d3446e92fe0acf1a8e1f379b563e36782f9f8993e4c31d42c956d68302a8b7b"
+          },
+          "F1_T100k_2": {
+            "dir": "03_prepare/F1_T100k_2",
+            "groups_sha256": "f48c4b1cde4f8355afc0ff15908592d689aa2565e04402f2819249a3618926ab"
+          },
+          "F1_T100k_3": {
+            "dir": "03_prepare/F1_T100k_3",
+            "groups_sha256": "8c071a6b46c2c73b8e9f09cda88733c48ea6128040e451f979bd405de2711ff5"
+          },
+          "F2_T100k_1": {
+            "dir": "03_prepare/F2_T100k_1",
+            "groups_sha256": "4427b639621f7b487e92996166c155aedf3064bd2f3c56001eeaddfeed3ee8aa"
+          },
+          "F2_T100k_2": {
+            "dir": "03_prepare/F2_T100k_2",
+            "groups_sha256": "e10e55c413c195b5e0fe39ad520d9446c6e4997c2dc097ad65171aae23175629"
+          },
+          "F2_T100k_3": {
+            "dir": "03_prepare/F2_T100k_3",
+            "groups_sha256": "90e5b3630febf2272154b65ec404a25ce881c3ad9418437c137a71a653480458"
+          },
+          "F3_T100k_1": {
+            "dir": "03_prepare/F3_T100k_1",
+            "groups_sha256": "1221729a11acdf8a2a2a47305423bf21c743f85bbfd69d906605c0c4cc4ec376"
+          },
+          "F3_T100k_2": {
+            "dir": "03_prepare/F3_T100k_2",
+            "groups_sha256": "822b2bfcbe53c76c792c4019b76c1ae891f7bba53ce65077aa9421c688b5c1ef"
+          },
+          "F3_T100k_3": {
+            "dir": "03_prepare/F3_T100k_3",
+            "groups_sha256": "b0b65235b14eb0e679ead9f6f6fd6ed1c0f2b679414f156318562a0b5d9a3279"
+          },
+          "F4_T100k_1": {
+            "dir": "03_prepare/F4_T100k_1",
+            "groups_sha256": "389c078a87166e0ee35a595ca9228359464acb38809406b982738445fd81b49a"
+          },
+          "F4_T100k_2": {
+            "dir": "03_prepare/F4_T100k_2",
+            "groups_sha256": "0d4f21e478205ea21f4b5d542c9c70261719e90be17e30fdf3875e19db4d766e"
+          },
+          "F4_T100k_3": {
+            "dir": "03_prepare/F4_T100k_3",
+            "groups_sha256": "a56fd4c7cec7796466920c552354f1ec0b80fa7bc16ec125f830ec1e611e5f85"
+          }
+        },
+        "selfcheck_groups_sha256": "be60ed4351bd157bc70b180115f81b6adb453f5ae419876b8d04d1dbf760aa9f"
+      },
+      "seconds": 13.1,
+      "metrics": {},
+      "code_sha256": "e49e75fb6682db804abcac6f315bfca322c4fce80016f73b2998c646ead062a0",
+      "resume_sha256": "833a69d71b6067a8058e2a00475e56d805f12d45ee6ef4d2b5df54ce8557c52f",
+      "finished_utc": "2026-11-26T17:40:06+00:00",
+      "binaries": [
+        {
+          "path": "build-variants/x79/bin/nosp_x79_buckets.exe",
+          "sha256": "4c0fc59e0df3af4a202e76f1d6e24bcd0012a236908985a1c1b2b6014723768c",
+          "stage": "prepare"
+        }
+      ]
+    },
+    "tree": {
+      "outputs": {
+        "order": [
+          "C1_T100k_1",
+          "C1_T100k_2",
+          "C1_T100k_3",
+          "C2_T100k_2",
+          "C2_T100k_3",
+          "C3_T100k_1",
+          "C3_T100k_2",
+          "C3_T100k_3",
+          "F1_T100k_1",
+          "F1_T100k_2",
+          "F1_T100k_3",
+          "F2_T100k_1",
+          "F2_T100k_2",
+          "F2_T100k_3",
+          "F3_T100k_1",
+          "F3_T100k_2",
+          "F3_T100k_3",
+          "F4_T100k_1",
+          "F4_T100k_2",
+          "F4_T100k_3",
+          "T250k_1",
+          "T250k_2",
+          "T250k_3",
+          "T500k_1",
+          "T500k_2",
+          "T500k_3"
+        ],
+        "trees": {
+          "C1_T100k_1": {
+            "bin": "04_tree/C1_T100k_1/tree.bin",
+            "groups": 1889,
+            "nodes": 3777
+          },
+          "C1_T100k_2": {
+            "bin": "04_tree/C1_T100k_2/tree.bin",
+            "groups": 1910,
+            "nodes": 3819
+          },
+          "C1_T100k_3": {
+            "bin": "04_tree/C1_T100k_3/tree.bin",
+            "groups": 1731,
+            "nodes": 3461
+          },
+          "C2_T100k_2": {
+            "bin": "04_tree/C2_T100k_2/tree.bin",
+            "groups": 1623,
+            "nodes": 3245
+          },
+          "C2_T100k_3": {
+            "bin": "04_tree/C2_T100k_3/tree.bin",
+            "groups": 1397,
+            "nodes": 2793
+          },
+          "C3_T100k_1": {
+            "bin": "04_tree/C3_T100k_1/tree.bin",
+            "groups": 1394,
+            "nodes": 2787
+          },
+          "C3_T100k_2": {
+            "bin": "04_tree/C3_T100k_2/tree.bin",
+            "groups": 1741,
+            "nodes": 3481
+          },
+          "C3_T100k_3": {
+            "bin": "04_tree/C3_T100k_3/tree.bin",
+            "groups": 1936,
+            "nodes": 3871
+          },
+          "F1_T100k_1": {
+            "bin": "04_tree/F1_T100k_1/tree.bin",
+            "groups": 1482,
+            "nodes": 2963
+          },
+          "F1_T100k_2": {
+            "bin": "04_tree/F1_T100k_2/tree.bin",
+            "groups": 1622,
+            "nodes": 3243
+          },
+          "F1_T100k_3": {
+            "bin": "04_tree/F1_T100k_3/tree.bin",
+            "groups": 1320,
+            "nodes": 2639
+          },
+          "F2_T100k_1": {
+            "bin": "04_tree/F2_T100k_1/tree.bin",
+            "groups": 1790,
+            "nodes": 3579
+          },
+          "F2_T100k_2": {
+            "bin": "04_tree/F2_T100k_2/tree.bin",
+            "groups": 1364,
+            "nodes": 2727
+          },
+          "F2_T100k_3": {
+            "bin": "04_tree/F2_T100k_3/tree.bin",
+            "groups": 1282,
+            "nodes": 2563
+          },
+          "F3_T100k_1": {
+            "bin": "04_tree/F3_T100k_1/tree.bin",
+            "groups": 1675,
+            "nodes": 3349
+          },
+          "F3_T100k_2": {
+            "bin": "04_tree/F3_T100k_2/tree.bin",
+            "groups": 1361,
+            "nodes": 2721
+          },
+          "F3_T100k_3": {
+            "bin": "04_tree/F3_T100k_3/tree.bin",
+            "groups": 1288,
+            "nodes": 2575
+          },
+          "F4_T100k_1": {
+            "bin": "04_tree/F4_T100k_1/tree.bin",
+            "groups": 1794,
+            "nodes": 3587
+          },
+          "F4_T100k_2": {
+            "bin": "04_tree/F4_T100k_2/tree.bin",
+            "groups": 1420,
+            "nodes": 2839
+          },
+          "F4_T100k_3": {
+            "bin": "04_tree/F4_T100k_3/tree.bin",
+            "groups": 1322,
+            "nodes": 2643
+          },
+          "T250k_1": {
+            "bin": "04_tree/T250k_1/tree.bin",
+            "groups": 3315,
+            "nodes": 6629
+          },
+          "T250k_2": {
+            "bin": "04_tree/T250k_2/tree.bin",
+            "groups": 3284,
+            "nodes": 6567
+          },
+          "T250k_3": {
+            "bin": "04_tree/T250k_3/tree.bin",
+            "groups": 3177,
+            "nodes": 6353
+          },
+          "T500k_1": {
+            "bin": "04_tree/T500k_1/tree.bin",
+            "groups": 6318,
+            "nodes": 12635
+          },
+          "T500k_2": {
+            "bin": "04_tree/T500k_2/tree.bin",
+            "groups": 6889,
+            "nodes": 13777
+          },
+          "T500k_3": {
+            "bin": "04_tree/T500k_3/tree.bin",
+            "groups": 6308,
+            "nodes": 12615
+          }
+        },
+        "groups_of": {
+          "C1_T100k_1": "playground/_output/205_growth_rule_five_percent/quick/03_prepare/C1_T100k_1/groups.csv",
+          "C1_T100k_2": "playground/_output/205_growth_rule_five_percent/quick/03_prepare/C1_T100k_2/groups.csv",
+          "C1_T100k_3": "playground/_output/205_growth_rule_five_percent/quick/03_prepare/C1_T100k_3/groups.csv",
+          "C2_T100k_2": "playground/_output/205_growth_rule_five_percent/quick/03_prepare/C2_T100k_2/groups.csv",
+          "C2_T100k_3": "playground/_output/205_growth_rule_five_percent/quick/03_prepare/C2_T100k_3/groups.csv",
+          "C3_T100k_1": "playground/_output/205_growth_rule_five_percent/quick/03_prepare/C3_T100k_1/groups.csv",
+          "C3_T100k_2": "playground/_output/205_growth_rule_five_percent/quick/03_prepare/C3_T100k_2/groups.csv",
+          "C3_T100k_3": "playground/_output/205_growth_rule_five_percent/quick/03_prepare/C3_T100k_3/groups.csv",
+          "F1_T100k_1": "playground/_output/205_growth_rule_five_percent/quick/03_prepare/F1_T100k_1/groups.csv",
+          "F1_T100k_2": "playground/_output/205_growth_rule_five_percent/quick/03_prepare/F1_T100k_2/groups.csv",
+          "F1_T100k_3": "playground/_output/205_growth_rule_five_percent/quick/03_prepare/F1_T100k_3/groups.csv",
+          "F2_T100k_1": "playground/_output/205_growth_rule_five_percent/quick/03_prepare/F2_T100k_1/groups.csv",
+          "F2_T100k_2": "playground/_output/205_growth_rule_five_percent/quick/03_prepare/F2_T100k_2/groups.csv",
+          "F2_T100k_3": "playground/_output/205_growth_rule_five_percent/quick/03_prepare/F2_T100k_3/groups.csv",
+          "F3_T100k_1": "playground/_output/205_growth_rule_five_percent/quick/03_prepare/F3_T100k_1/groups.csv",
+          "F3_T100k_2": "playground/_output/205_growth_rule_five_percent/quick/03_prepare/F3_T100k_2/groups.csv",
+          "F3_T100k_3": "playground/_output/205_growth_rule_five_percent/quick/03_prepare/F3_T100k_3/groups.csv",
+          "F4_T100k_1": "playground/_output/205_growth_rule_five_percent/quick/03_prepare/F4_T100k_1/groups.csv",
+          "F4_T100k_2": "playground/_output/205_growth_rule_five_percent/quick/03_prepare/F4_T100k_2/groups.csv",
+          "F4_T100k_3": "playground/_output/205_growth_rule_five_percent/quick/03_prepare/F4_T100k_3/groups.csv",
+          "T250k_1": "playground/_output/95_occlusion_mesh_size_tiers/full/07_prepare/T250k_1/groups.csv",
+          "T250k_2": "playground/_output/95_occlusion_mesh_size_tiers/full/07_prepare/T250k_2/groups.csv",
+          "T250k_3": "playground/_output/95_occlusion_mesh_size_tiers/full/07_prepare/T250k_3/groups.csv",
+          "T500k_1": "playground/_output/95_occlusion_mesh_size_tiers/full/07_prepare/T500k_1/groups.csv",
+          "T500k_2": "playground/_output/95_occlusion_mesh_size_tiers/full/07_prepare/T500k_2/groups.csv",
+          "T500k_3": "playground/_output/95_occlusion_mesh_size_tiers/full/07_prepare/T500k_3/groups.csv"
+        }
+      },
+      "seconds": 2.2,
+      "metrics": {},
+      "code_sha256": "e49e75fb6682db804abcac6f315bfca322c4fce80016f73b2998c646ead062a0",
+      "resume_sha256": "833a69d71b6067a8058e2a00475e56d805f12d45ee6ef4d2b5df54ce8557c52f",
+      "finished_utc": "2026-11-26T17:40:09+00:00",
+      "binaries": []
+    },
+    "motion": {
+      "outputs": {
+        "motions": {
+          "C1_T100k_1": {
+            "file": "05_motion/C1_T100k_1/motion.bin",
+            "paths": 96,
+            "frames": 32
+          },
+          "C1_T100k_2": {
+            "file": "05_motion/C1_T100k_2/motion.bin",
+            "paths": 96,
+            "frames": 32
+          },
+          "C1_T100k_3": {
+            "file": "05_motion/C1_T100k_3/motion.bin",
+            "paths": 96,
+            "frames": 32
+          },
+          "C2_T100k_2": {
+            "file": "05_motion/C2_T100k_2/motion.bin",
+            "paths": 96,
+            "frames": 32
+          },
+          "C2_T100k_3": {
+            "file": "05_motion/C2_T100k_3/motion.bin",
+            "paths": 96,
+            "frames": 32
+          },
+          "C3_T100k_1": {
+            "file": "05_motion/C3_T100k_1/motion.bin",
+            "paths": 96,
+            "frames": 32
+          },
+          "C3_T100k_2": {
+            "file": "05_motion/C3_T100k_2/motion.bin",
+            "paths": 96,
+            "frames": 32
+          },
+          "C3_T100k_3": {
+            "file": "05_motion/C3_T100k_3/motion.bin",
+            "paths": 96,
+            "frames": 32
+          },
+          "F1_T100k_1": {
+            "file": "05_motion/F1_T100k_1/motion.bin",
+            "paths": 96,
+            "frames": 32
+          },
+          "F1_T100k_2": {
+            "file": "05_motion/F1_T100k_2/motion.bin",
+            "paths": 96,
+            "frames": 32
+          },
+          "F1_T100k_3": {
+            "file": "05_motion/F1_T100k_3/motion.bin",
+            "paths": 96,
+            "frames": 32
+          },
+          "F2_T100k_1": {
+            "file": "05_motion/F2_T100k_1/motion.bin",
+            "paths": 96,
+            "frames": 32
+          },
+          "F2_T100k_2": {
+            "file": "05_motion/F2_T100k_2/motion.bin",
+            "paths": 96,
+            "frames": 32
+          },
+          "F2_T100k_3": {
+            "file": "05_motion/F2_T100k_3/motion.bin",
+            "paths": 96,
+            "frames": 32
+          },
+          "F3_T100k_1": {
+            "file": "05_motion/F3_T100k_1/motion.bin",
+            "paths": 96,
+            "frames": 32
+          },
+          "F3_T100k_2": {
+            "file": "05_motion/F3_T100k_2/motion.bin",
+            "paths": 96,
+            "frames": 32
+          },
+          "F3_T100k_3": {
+            "file": "05_motion/F3_T100k_3/motion.bin",
+            "paths": 96,
+            "frames": 32
+          },
+          "F4_T100k_1": {
+            "file": "05_motion/F4_T100k_1/motion.bin",
+            "paths": 96,
+            "frames": 32
+          },
+          "F4_T100k_2": {
+            "file": "05_motion/F4_T100k_2/motion.bin",
+            "paths": 96,
+            "frames": 32
+          },
+          "F4_T100k_3": {
+            "file": "05_motion/F4_T100k_3/motion.bin",
+            "paths": 96,
+            "frames": 32
+          },
+          "T250k_1": {
+            "file": "05_motion/T250k_1/motion.bin",
+            "paths": 96,
+            "frames": 32
+          },
+          "T250k_2": {
+            "file": "05_motion/T250k_2/motion.bin",
+            "paths": 96,
+            "frames": 32
+          },
+          "T250k_3": {
+            "file": "05_motion/T250k_3/motion.bin",
+            "paths": 96,
+            "frames": 32
+          },
+          "T500k_1": {
+            "file": "05_motion/T500k_1/motion.bin",
+            "paths": 96,
+            "frames": 32
+          },
+          "T500k_2": {
+            "file": "05_motion/T500k_2/motion.bin",
+            "paths": 96,
+            "frames": 32
+          },
+          "T500k_3": {
+            "file": "05_motion/T500k_3/motion.bin",
+            "paths": 96,
+            "frames": 32
+          }
+        }
+      },
+      "seconds": 46.1,
+      "metrics": {},
+      "code_sha256": "e49e75fb6682db804abcac6f315bfca322c4fce80016f73b2998c646ead062a0",
+      "resume_sha256": "833a69d71b6067a8058e2a00475e56d805f12d45ee6ef4d2b5df54ce8557c52f",
+      "finished_utc": "2026-11-26T17:40:55+00:00",
+      "binaries": []
+    },
+    "calibrate": {
+      "outputs": {
+        "tau": 2.5,
+        "tau_table": [
+          {
+            "tau": 1.05,
+            "median_time_ratio": 3.107083515141713,
+            "median_sah_ratio": 0.9804838045239759,
+            "min_sah_ratio": 0.9779332994651838,
+            "max_sah_ratio": 0.9944882447493704,
+            "n_meshes": 8,
+            "per_mesh_time_ratio": {
+              "C1_T100k_1": 3.228776136063301,
+              "C1_T100k_2": 3.126539251093984,
+              "C1_T100k_3": 2.9855655823015477,
+              "C2_T100k_2": 3.0576670916806816,
+              "C2_T100k_3": 3.5890134415955686,
+              "C3_T100k_1": 3.3937052199543145,
+              "C3_T100k_2": 3.087627779189442,
+              "C3_T100k_3": 2.8779448480381697
+            },
+            "per_mesh_sah_ratio": {
+              "C1_T100k_1": 0.9864544549642873,
+              "C1_T100k_2": 0.9779332994651838,
+              "C1_T100k_3": 0.9783189525066223,
+              "C2_T100k_2": 0.9786050490301853,
+              "C2_T100k_3": 0.9823625600177665,
+              "C3_T100k_1": 0.9843903600098708,
+              "C3_T100k_2": 0.9785119901335393,
+              "C3_T100k_3": 0.9944882447493704
+            }
+          },
+          {
+            "tau": 1.1,
+            "median_time_ratio": 2.095770467018145,
+            "median_sah_ratio": 0.9870252126293348,
+            "min_sah_ratio": 0.9851390836626064,
+            "max_sah_ratio": 0.990680891294422,
+            "n_meshes": 8,
+            "per_mesh_time_ratio": {
+              "C1_T100k_1": 2.1131679544290116,
+              "C1_T100k_2": 2.0783729796072783,
+              "C1_T100k_3": 2.0058650161700413,
+              "C2_T100k_2": 2.153923043204777,
+              "C2_T100k_3": 2.525303518953131,
+              "C3_T100k_1": 2.3913307753025035,
+              "C3_T100k_2": 2.02584672385755,
+              "C3_T100k_3": 2.0211041657906783
+            },
+            "per_mesh_sah_ratio": {
+              "C1_T100k_1": 0.990680891294422,
+              "C1_T100k_2": 0.9869962793665836,
+              "C1_T100k_3": 0.9860771941117831,
+              "C2_T100k_2": 0.9860298995909264,
+              "C2_T100k_3": 0.9874570356263759,
+              "C3_T100k_1": 0.9891854082849941,
+              "C3_T100k_2": 0.9870541458920861,
+              "C3_T100k_3": 0.9851390836626064
+            }
+          },
+          {
+            "tau": 1.2,
+            "median_time_ratio": 1.3308237090763053,
+            "median_sah_ratio": 0.9957719005155856,
+            "min_sah_ratio": 0.9851244549518169,
+            "max_sah_ratio": 0.999636858450361,
+            "n_meshes": 8,
+            "per_mesh_time_ratio": {
+              "C1_T100k_1": 1.3602405529232673,
+              "C1_T100k_2": 1.310721382774053,
+              "C1_T100k_3": 1.3064580677341056,
+              "C2_T100k_2": 1.253179435227405,
+              "C2_T100k_3": 1.5916714704511488,
+              "C3_T100k_1": 1.5222155446317023,
+              "C3_T100k_2": 1.2769621650621983,
+              "C3_T100k_3": 1.350926035378558
+            },
+            "per_mesh_sah_ratio": {
+              "C1_T100k_1": 0.999636858450361,
+              "C1_T100k_2": 0.9948916534026032,
+              "C1_T100k_3": 0.9943729772879119,
+              "C2_T100k_2": 0.998858925418568,
+              "C2_T100k_3": 0.996427055810199,
+              "C3_T100k_1": 0.9968359374561021,
+              "C3_T100k_2": 0.9951167452209722,
+              "C3_T100k_3": 0.9851244549518169
+            }
+          },
+          {
+            "tau": 1.35,
+            "median_time_ratio": 0.8539286032661397,
+            "median_sah_ratio": 1.0065790195338224,
+            "min_sah_ratio": 0.9855552979411029,
+            "max_sah_ratio": 1.0150991974891896,
+            "n_meshes": 8,
+            "per_mesh_time_ratio": {
+              "C1_T100k_1": 0.8225767157409198,
+              "C1_T100k_2": 0.7473843615079786,
+              "C1_T100k_3": 0.8852804907913596,
+              "C2_T100k_2": 0.750680936190371,
+              "C2_T100k_3": 1.1794914993560386,
+              "C3_T100k_1": 0.9841372029875274,
+              "C3_T100k_2": 0.7438853526062702,
+              "C3_T100k_3": 0.9091034295637935
+            },
+            "per_mesh_sah_ratio": {
+              "C1_T100k_1": 1.0150991974891896,
+              "C1_T100k_2": 1.0090479154762995,
+              "C1_T100k_3": 1.002379929060961,
+              "C2_T100k_2": 1.0116416788397948,
+              "C2_T100k_3": 0.9973710710519609,
+              "C3_T100k_1": 1.0041101235913452,
+              "C3_T100k_2": 1.0091419464653388,
+              "C3_T100k_3": 0.9855552979411029
+            }
+          },
+          {
+            "tau": 1.5,
+            "median_time_ratio": 0.6209972912697017,
+            "median_sah_ratio": 1.0141532502188753,
+            "min_sah_ratio": 0.982125704681178,
+            "max_sah_ratio": 1.0201545438174604,
+            "n_meshes": 8,
+            "per_mesh_time_ratio": {
+              "C1_T100k_1": 0.5972305111823445,
+              "C1_T100k_2": 0.4626327958203488,
+              "C1_T100k_3": 0.644764071357059,
+              "C2_T100k_2": 0.5402484941080958,
+              "C2_T100k_3": 0.9043182989554557,
+              "C3_T100k_1": 0.7610010450143796,
+              "C3_T100k_2": 0.5162824706386766,
+              "C3_T100k_3": 0.669989313603299
+            },
+            "per_mesh_sah_ratio": {
+              "C1_T100k_1": 1.0162710247264837,
+              "C1_T100k_2": 1.0201545438174604,
+              "C1_T100k_3": 1.0131966580698015,
+              "C2_T100k_2": 1.0147262368420744,
+              "C2_T100k_3": 1.0013993546172058,
+              "C3_T100k_1": 1.014923542783151,
+              "C3_T100k_2": 1.013580263595676,
+              "C3_T100k_3": 0.982125704681178
+            }
+          },
+          {
+            "tau": 1.75,
+            "median_time_ratio": 0.4400362634376136,
+            "median_sah_ratio": 1.0213087593585979,
+            "min_sah_ratio": 0.9802165625308663,
+            "max_sah_ratio": 1.0254413213454974,
+            "n_meshes": 8,
+            "per_mesh_time_ratio": {
+              "C1_T100k_1": 0.4347632343235298,
+              "C1_T100k_2": 0.308527100456709,
+              "C1_T100k_3": 0.4453092925516973,
+              "C2_T100k_2": 0.38175706789484104,
+              "C2_T100k_3": 0.7243360504555866,
+              "C3_T100k_1": 0.5530292955979078,
+              "C3_T100k_2": 0.32567264626383446,
+              "C3_T100k_3": 0.5070654773852205
+            },
+            "per_mesh_sah_ratio": {
+              "C1_T100k_1": 1.0254413213454974,
+              "C1_T100k_2": 1.024105546373687,
+              "C1_T100k_3": 1.018333067172033,
+              "C2_T100k_2": 1.0246594330518664,
+              "C2_T100k_3": 0.999554186934878,
+              "C3_T100k_1": 1.02335185041395,
+              "C3_T100k_2": 1.0192656683032457,
+              "C3_T100k_3": 0.9802165625308663
+            }
+          },
+          {
+            "tau": 2.0,
+            "median_time_ratio": 0.3422433871541668,
+            "median_sah_ratio": 1.0271233972988725,
+            "min_sah_ratio": 0.9843503035572838,
+            "max_sah_ratio": 1.0398638929524577,
+            "n_meshes": 8,
+            "per_mesh_time_ratio": {
+              "C1_T100k_1": 0.34838344360398243,
+              "C1_T100k_2": 0.2689586351130633,
+              "C1_T100k_3": 0.33610333070435117,
+              "C2_T100k_2": 0.33250698221233976,
+              "C2_T100k_3": 0.652087034008446,
+              "C3_T100k_1": 0.47020719745330775,
+              "C3_T100k_2": 0.2600420419353818,
+              "C3_T100k_3": 0.43041457983103276
+            },
+            "per_mesh_sah_ratio": {
+              "C1_T100k_1": 1.0398638929524577,
+              "C1_T100k_2": 1.0248848523702019,
+              "C1_T100k_3": 1.026162387908795,
+              "C2_T100k_2": 1.0280844066889496,
+              "C2_T100k_3": 1.003625889563555,
+              "C3_T100k_1": 1.0288664702187156,
+              "C3_T100k_2": 1.0295094550431034,
+              "C3_T100k_3": 0.9843503035572838
+            }
+          },
+          {
+            "tau": 2.5,
+            "median_time_ratio": 0.280925640612583,
+            "median_sah_ratio": 1.0379948780210235,
+            "min_sah_ratio": 0.9898850724943711,
+            "max_sah_ratio": 1.0570600219068833,
+            "n_meshes": 8,
+            "per_mesh_time_ratio": {
+              "C1_T100k_1": 0.27243888358165763,
+              "C1_T100k_2": 0.2407083968020665,
+              "C1_T100k_3": 0.23670191933706433,
+              "C2_T100k_2": 0.2894123976435084,
+              "C2_T100k_3": 0.5718339929487096,
+              "C3_T100k_1": 0.4017731190644829,
+              "C3_T100k_2": 0.22815634643484095,
+              "C3_T100k_3": 0.37191913245816477
+            },
+            "per_mesh_sah_ratio": {
+              "C1_T100k_1": 1.0512907131020222,
+              "C1_T100k_2": 1.0313672433263383,
+              "C1_T100k_3": 1.0570600219068833,
+              "C2_T100k_2": 1.0382868748753113,
+              "C2_T100k_3": 1.0098137378057892,
+              "C3_T100k_1": 1.0377028811667357,
+              "C3_T100k_2": 1.0447185757829769,
+              "C3_T100k_3": 0.9898850724943711
+            }
+          },
+          {
+            "tau": 3.0,
+            "median_time_ratio": 0.2573701232215897,
+            "median_sah_ratio": 1.0436430293211467,
+            "min_sah_ratio": 0.9939016083064062,
+            "max_sah_ratio": 1.073045702542218,
+            "n_meshes": 8,
+            "per_mesh_time_ratio": {
+              "C1_T100k_1": 0.2498927315868195,
+              "C1_T100k_2": 0.23593858774464013,
+              "C1_T100k_3": 0.21196427735401946,
+              "C2_T100k_2": 0.26484751485635993,
+              "C2_T100k_3": 0.5419578777565015,
+              "C3_T100k_1": 0.3817123815274636,
+              "C3_T100k_2": 0.21814404737281967,
+              "C3_T100k_3": 0.3450382830046625
+            },
+            "per_mesh_sah_ratio": {
+              "C1_T100k_1": 1.0567873526874425,
+              "C1_T100k_2": 1.0327343795397623,
+              "C1_T100k_3": 1.073045702542218,
+              "C2_T100k_2": 1.0443104878177651,
+              "C2_T100k_3": 1.0107732389680286,
+              "C3_T100k_1": 1.042975570824528,
+              "C3_T100k_2": 1.0506431775842369,
+              "C3_T100k_3": 0.9939016083064062
+            }
+          },
+          {
+            "tau": 4.0,
+            "median_time_ratio": 0.244936107810502,
+            "median_sah_ratio": 1.0536752645716128,
+            "min_sah_ratio": 1.0007302374729978,
+            "max_sah_ratio": 1.0865610259675427,
+            "n_meshes": 8,
+            "per_mesh_time_ratio": {
+              "C1_T100k_1": 0.23036456495386645,
+              "C1_T100k_2": 0.23701971078861897,
+              "C1_T100k_3": 0.20244580875415055,
+              "C2_T100k_2": 0.252852504832385,
+              "C2_T100k_3": 0.5281467527786615,
+              "C3_T100k_1": 0.3404874869373202,
+              "C3_T100k_2": 0.21493555577246082,
+              "C3_T100k_3": 0.31598048681416063
+            },
+            "per_mesh_sah_ratio": {
+              "C1_T100k_1": 1.0646801329814701,
+              "C1_T100k_2": 1.0332502372144,
+              "C1_T100k_3": 1.0865610259675427,
+              "C2_T100k_2": 1.0572513695398253,
+              "C2_T100k_3": 1.0113334283413116,
+              "C3_T100k_1": 1.0550663054675313,
+              "C3_T100k_2": 1.052284223675694,
+              "C3_T100k_3": 1.0007302374729978
+            }
+          },
+          {
+            "tau": 6.0,
+            "median_time_ratio": 0.23468368216237817,
+            "median_sah_ratio": 1.0591603833483818,
+            "min_sah_ratio": 1.0021508084778321,
+            "max_sah_ratio": 1.0887304806536546,
+            "n_meshes": 8,
+            "per_mesh_time_ratio": {
+              "C1_T100k_1": 0.22464943973848064,
+              "C1_T100k_2": 0.23086131064335264,
+              "C1_T100k_3": 0.19750397498505443,
+              "C2_T100k_2": 0.2385060536814037,
+              "C2_T100k_3": 0.49909569490900596,
+              "C3_T100k_1": 0.29300525246714143,
+              "C3_T100k_2": 0.21540276256881752,
+              "C3_T100k_3": 0.2949429622501252
+            },
+            "per_mesh_sah_ratio": {
+              "C1_T100k_1": 1.0669392059979173,
+              "C1_T100k_2": 1.0332502372144,
+              "C1_T100k_3": 1.0887304806536546,
+              "C2_T100k_2": 1.0650495676770317,
+              "C2_T100k_3": 1.0118709120197766,
+              "C3_T100k_1": 1.0745329593627113,
+              "C3_T100k_2": 1.0532711990197319,
+              "C3_T100k_3": 1.0021508084778321
+            }
+          }
+        ],
+        "tau_edge": "interior",
+        "tau_cal_sah": 1.0379948780210235,
+        "tau_cal_cap": 1.04,
+        "calibration_per_mesh_sah_at_tau": {
+          "C1_T100k_1": 1.0512907131020222,
+          "C1_T100k_2": 1.0313672433263383,
+          "C1_T100k_3": 1.0570600219068833,
+          "C2_T100k_2": 1.0382868748753113,
+          "C2_T100k_3": 1.0098137378057892,
+          "C3_T100k_1": 1.0377028811667357,
+          "C3_T100k_2": 1.0447185757829769,
+          "C3_T100k_3": 0.9898850724943711
+        }
+      },
+      "seconds": 733.4,
+      "metrics": {},
+      "code_sha256": "e49e75fb6682db804abcac6f315bfca322c4fce80016f73b2998c646ead062a0",
+      "resume_sha256": "833a69d71b6067a8058e2a00475e56d805f12d45ee6ef4d2b5df54ce8557c52f",
+      "finished_utc": "2026-11-26T17:53:08+00:00",
+      "binaries": [
+        {
+          "path": "build-variants/x184/bin/nosp_x184_refit_reset.exe",
+          "sha256": "ba0ce49facff576122d7cd195a4547250e5a73c8bddc06b2ec081a33bc08eb93",
+          "stage": "calibrate"
+        }
+      ]
+    },
+    "timing": {
+      "outputs": {
+        "timed": {
+          "F1_T100k_1": {
+            "timing": "07_timing/F1_T100k_1/run_timing.csv",
+            "update": "07_timing/F1_T100k_1/run_update.csv",
+            "profile": "07_timing/F1_T100k_1/run_profile.csv"
+          },
+          "F1_T100k_2": {
+            "timing": "07_timing/F1_T100k_2/run_timing.csv",
+            "update": "07_timing/F1_T100k_2/run_update.csv",
+            "profile": "07_timing/F1_T100k_2/run_profile.csv"
+          },
+          "F1_T100k_3": {
+            "timing": "07_timing/F1_T100k_3/run_timing.csv",
+            "update": "07_timing/F1_T100k_3/run_update.csv",
+            "profile": "07_timing/F1_T100k_3/run_profile.csv"
+          },
+          "F2_T100k_1": {
+            "timing": "07_timing/F2_T100k_1/run_timing.csv",
+            "update": "07_timing/F2_T100k_1/run_update.csv",
+            "profile": "07_timing/F2_T100k_1/run_profile.csv"
+          },
+          "F2_T100k_2": {
+            "timing": "07_timing/F2_T100k_2/run_timing.csv",
+            "update": "07_timing/F2_T100k_2/run_update.csv",
+            "profile": "07_timing/F2_T100k_2/run_profile.csv"
+          },
+          "F2_T100k_3": {
+            "timing": "07_timing/F2_T100k_3/run_timing.csv",
+            "update": "07_timing/F2_T100k_3/run_update.csv",
+            "profile": "07_timing/F2_T100k_3/run_profile.csv"
+          },
+          "F3_T100k_1": {
+            "timing": "07_timing/F3_T100k_1/run_timing.csv",
+            "update": "07_timing/F3_T100k_1/run_update.csv",
+            "profile": "07_timing/F3_T100k_1/run_profile.csv"
+          },
+          "F3_T100k_2": {
+            "timing": "07_timing/F3_T100k_2/run_timing.csv",
+            "update": "07_timing/F3_T100k_2/run_update.csv",
+            "profile": "07_timing/F3_T100k_2/run_profile.csv"
+          },
+          "F3_T100k_3": {
+            "timing": "07_timing/F3_T100k_3/run_timing.csv",
+            "update": "07_timing/F3_T100k_3/run_update.csv",
+            "profile": "07_timing/F3_T100k_3/run_profile.csv"
+          },
+          "F4_T100k_1": {
+            "timing": "07_timing/F4_T100k_1/run_timing.csv",
+            "update": "07_timing/F4_T100k_1/run_update.csv",
+            "profile": "07_timing/F4_T100k_1/run_profile.csv"
+          },
+          "F4_T100k_2": {
+            "timing": "07_timing/F4_T100k_2/run_timing.csv",
+            "update": "07_timing/F4_T100k_2/run_update.csv",
+            "profile": "07_timing/F4_T100k_2/run_profile.csv"
+          },
+          "F4_T100k_3": {
+            "timing": "07_timing/F4_T100k_3/run_timing.csv",
+            "update": "07_timing/F4_T100k_3/run_update.csv",
+            "profile": "07_timing/F4_T100k_3/run_profile.csv"
+          },
+          "T250k_1": {
+            "timing": "07_timing/T250k_1/run_timing.csv",
+            "update": "07_timing/T250k_1/run_update.csv",
+            "profile": "07_timing/T250k_1/run_profile.csv"
+          },
+          "T250k_2": {
+            "timing": "07_timing/T250k_2/run_timing.csv",
+            "update": "07_timing/T250k_2/run_update.csv",
+            "profile": "07_timing/T250k_2/run_profile.csv"
+          },
+          "T250k_3": {
+            "timing": "07_timing/T250k_3/run_timing.csv",
+            "update": "07_timing/T250k_3/run_update.csv",
+            "profile": "07_timing/T250k_3/run_profile.csv"
+          },
+          "T500k_1": {
+            "timing": "07_timing/T500k_1/run_timing.csv",
+            "update": "07_timing/T500k_1/run_update.csv",
+            "profile": "07_timing/T500k_1/run_profile.csv"
+          },
+          "T500k_2": {
+            "timing": "07_timing/T500k_2/run_timing.csv",
+            "update": "07_timing/T500k_2/run_update.csv",
+            "profile": "07_timing/T500k_2/run_profile.csv"
+          },
+          "T500k_3": {
+            "timing": "07_timing/T500k_3/run_timing.csv",
+            "update": "07_timing/T500k_3/run_update.csv",
+            "profile": "07_timing/T500k_3/run_profile.csv"
+          }
+        },
+        "power": {
+          "before": {
+            "ok": true,
+            "override": false,
+            "message": "The power plan reads 'Turbo', timed runs may start.",
+            "plan": "Turbo"
+          },
+          "after": {
+            "ok": true,
+            "override": false,
+            "message": "The power plan reads 'Turbo', timed runs may start.",
+            "plan": "Turbo"
+          }
+        }
+      },
+      "seconds": 479.0,
+      "metrics": {},
+      "code_sha256": "e49e75fb6682db804abcac6f315bfca322c4fce80016f73b2998c646ead062a0",
+      "resume_sha256": "833a69d71b6067a8058e2a00475e56d805f12d45ee6ef4d2b5df54ce8557c52f",
+      "finished_utc": "2026-11-26T18:01:07+00:00",
+      "binaries": [
+        {
+          "path": "build-variants/x184/bin/nosp_x184_refit_reset.exe",
+          "sha256": "ba0ce49facff576122d7cd195a4547250e5a73c8bddc06b2ec081a33bc08eb93",
+          "stage": "timing"
+        }
+      ]
+    }
+  }
+}

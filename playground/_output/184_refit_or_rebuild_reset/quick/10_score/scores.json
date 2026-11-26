@@ -1,0 +1,145 @@
+{
+ "tiers": {
+  "quick": {
+   "meshes": [
+    "quick_pair"
+   ],
+   "gate": {
+    "median_ratio_vs_growth": 5.811217841243912,
+    "ci_upper_vs_growth": 5.86698948234407,
+    "ci_upper_vs_baseline": 5.546131398336589,
+    "median_quality_vs_growth": 0.9981378268382277,
+    "median_quality_vs_baseline": 0.9861475830219126
+   },
+   "worst_seed": 1337,
+   "per_seed": {
+    "1337": {
+     "vs_growth": {
+      "meshes": 1,
+      "median": 5.811217841243912,
+      "ci_lower": 5.753436806938962,
+      "ci_upper": 5.86698948234407,
+      "half_width": 0.05677633770255408,
+      "per_mesh": {
+       "quick_pair": 5.811217841243912
+      }
+     },
+     "vs_baseline": {
+      "meshes": 1,
+      "median": 5.265379477159571,
+      "ci_lower": 5.002517728997345,
+      "ci_upper": 5.546131398336589,
+      "half_width": 0.2718068346696221,
+      "per_mesh": {
+       "quick_pair": 5.265379477159571
+      }
+     }
+    }
+   },
+   "control_baseline": {
+    "meshes": 1,
+    "median": 0.9635846408267518,
+    "ci_lower": 0.9592624462710613,
+    "ci_upper": 0.9709965161159804,
+    "half_width": 0.005867034922459546,
+    "per_mesh": {
+     "quick_pair": 0.9635846408267518
+    },
+    "fails": true
+   },
+   "control_growth": {
+    "meshes": 1,
+    "median": 1.0037542736933722,
+    "ci_lower": 1.0009914889219402,
+    "ci_upper": 1.0062700203599997,
+    "half_width": 0.0026392657190297264,
+    "per_mesh": {
+     "quick_pair": 1.0037542736933722
+    },
+    "fails": true
+   },
+   "reported": {
+    "always_refit": {
+     "time_vs_baseline": 0.5685691039207147,
+     "ci_upper_vs_baseline": 0.6001216188881585,
+     "quality_vs_baseline": 0.9861475830219126
+    },
+    "interval_8": {
+     "time_vs_baseline": 1.2166670099695147,
+     "ci_upper_vs_baseline": 1.2805435529960916,
+     "quality_vs_baseline": 0.9931968815337573
+    },
+    "growth": {
+     "time_vs_baseline": 0.906071605127179,
+     "ci_upper_vs_baseline": 0.9508019636295063,
+     "quality_vs_baseline": 0.9879873866174412
+    }
+   },
+   "unearned": [
+    "always_refit"
+   ]
+  }
+ },
+ "per_mesh": {
+  "quick_pair": {
+   "tier": "quick",
+   "triangles": 1160,
+   "q_growth": {
+    "1337": 0.9981378268382277
+   },
+   "q_base": {
+    "1337": 0.9861475830219126
+   },
+   "sah_base": {
+    "baseline": 1.0,
+    "baseline_b": 1.0,
+    "growth": 0.9879873866174412,
+    "growth_b": 0.9879873866174412,
+    "learned_seed1337": 0.9861475830219126,
+    "always_refit": 0.9861475830219126,
+    "interval_8": 0.9931968815337573,
+    "always_rebuild": 0.991958086129314,
+    "oracle": 0.9836300432610391
+   },
+   "gpu": "NVIDIA GeForce RTX 3080 Laptop GPU"
+  }
+ },
+ "guard_reasons": [
+  "quick_pair seed 1337: the learned arm never rebuilds"
+ ],
+ "timer_problems": [
+  "quick_pair baseline: phases 154701800 ns against gated 135934400 ns over the held paths",
+  "quick_pair baseline_b: phases 148473600 ns against gated 130984300 ns over the held paths",
+  "quick_pair growth: phases 145438500 ns against gated 123166300 ns over the held paths",
+  "quick_pair growth_b: phases 145754800 ns against gated 123628700 ns over the held paths",
+  "quick_pair learned_seed1337: phases 765566400 ns against gated 715746200 ns over the held paths",
+  "quick_pair always_refit: phases 0 ns against gated 77288100 ns over the held paths",
+  "quick_pair interval_8: phases 0 ns against gated 165386900 ns over the held paths"
+ ],
+ "problems": [
+  "quick_pair always_refit path 16: the timed block lasts 3523900 ns, under 5000000 ns",
+  "quick_pair always_refit path 17: the timed block lasts 3564400 ns, under 5000000 ns",
+  "quick_pair always_refit path 18: the timed block lasts 3515400 ns, under 5000000 ns",
+  "quick_pair seed 1337: the fit reached max_steps (3000 steps)",
+  "quick: A/A control of the engine rule failed, median 0.9636, half-width 0.587 % (limits 0.25 % from 1, 0.50 %)",
+  "quick: A/A control of the growth rule failed, median 1.0038, half-width 0.264 % (limits 0.25 % from 1, 0.50 %)"
+ ],
+ "held": [
+  16,
+  17,
+  18,
+  19,
+  20,
+  21,
+  22,
+  23,
+  24,
+  25,
+  26,
+  27,
+  28,
+  29,
+  30,
+  31
+ ]
+}

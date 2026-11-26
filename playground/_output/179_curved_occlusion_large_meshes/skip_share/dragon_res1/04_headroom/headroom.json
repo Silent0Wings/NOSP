@@ -1,0 +1,17 @@
+[
+ {
+  "mesh": "dragon_res1",
+  "views": 108,
+  "curved_S": 0.2890356661018482,
+  "planar_S": 0.04744966504422145,
+  "mask_S": 0.4818940471353108,
+  "mask_P": 0.010751193982510681,
+  "curved_S_at_mask_P": 0.401064940936561,
+  "delta_points": 23.00363293192764,
+  "has_headroom": true,
+  "mask_matches_curved": true,
+  "set": "large",
+  "fit_seconds": 3.9332284999999985,
+  "device": "cuda"
+ }
+]

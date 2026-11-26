@@ -1,0 +1,32 @@
+[
+ {
+  "mesh": "armadillo",
+  "views": 12,
+  "curved_S": 0.2443384585205059,
+  "planar_S": 0.011358311660721689,
+  "mask_S": 0.36890681286779087,
+  "mask_P": 0.03145953899322852,
+  "curved_S_at_mask_P": 0.39036626152214704,
+  "delta_points": 21.250758364201367,
+  "has_headroom": true,
+  "mask_matches_curved": false,
+  "set": "large",
+  "fit_seconds": 3.472321600000001,
+  "device": "cuda"
+ },
+ {
+  "mesh": "dragon_res1",
+  "views": 12,
+  "curved_S": 0.27562087792558504,
+  "planar_S": 0.029852933059297572,
+  "mask_S": 0.44676792662548465,
+  "mask_P": 0.04924121814927881,
+  "curved_S_at_mask_P": 0.40608387981705274,
+  "delta_points": 23.719418550662525,
+  "has_headroom": true,
+  "mask_matches_curved": true,
+  "set": "large",
+  "fit_seconds": 0.9751288000000002,
+  "device": "cuda"
+ }
+]

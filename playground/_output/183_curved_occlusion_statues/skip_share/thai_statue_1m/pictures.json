@@ -1,0 +1,416 @@
+{
+ "schema": 1,
+ "renders": true,
+ "renders_rule": "idea 179 flow: the tool's own pictures (--mode shots)",
+ "created_utc": "2026-11-25T07:21:20+00:00",
+ "reason": null,
+ "pictures": [
+  {
+   "path": "pictures/thai_statue_1m_whole_whole_v0.png",
+   "sha256": "b99038fe5e6c067ac7e2f54b9793e7408b35f4b38b8c3a9162c5723008f5263e",
+   "how": "tool's own",
+   "at": "tool stage: whole-mesh arms",
+   "width": 512,
+   "height": 512,
+   "bytes": 82405
+  },
+  {
+   "path": "pictures/thai_statue_1m_whole_whole_b_v0.png",
+   "sha256": "b99038fe5e6c067ac7e2f54b9793e7408b35f4b38b8c3a9162c5723008f5263e",
+   "how": "tool's own",
+   "at": "tool stage: whole-mesh arms",
+   "width": 512,
+   "height": 512,
+   "bytes": 82405
+  },
+  {
+   "path": "pictures/thai_statue_1m_whole_whole_orig_v0.png",
+   "sha256": "b99038fe5e6c067ac7e2f54b9793e7408b35f4b38b8c3a9162c5723008f5263e",
+   "how": "tool's own",
+   "at": "tool stage: whole-mesh arms",
+   "width": 512,
+   "height": 512,
+   "bytes": 82405
+  },
+  {
+   "path": "pictures/thai_statue_1m_whole_whole_mdi_v0.png",
+   "sha256": "b99038fe5e6c067ac7e2f54b9793e7408b35f4b38b8c3a9162c5723008f5263e",
+   "how": "tool's own",
+   "at": "tool stage: whole-mesh arms",
+   "width": 512,
+   "height": 512,
+   "bytes": 82405
+  },
+  {
+   "path": "pictures/thai_statue_1m_whole_whole_v1.png",
+   "sha256": "83d11216bec67db53e58f2c5a60351a9b8928d026a7bc11e6ba2ad3a8d7c8648",
+   "how": "tool's own",
+   "at": "tool stage: whole-mesh arms",
+   "width": 512,
+   "height": 512,
+   "bytes": 29618
+  },
+  {
+   "path": "pictures/thai_statue_1m_whole_whole_b_v1.png",
+   "sha256": "83d11216bec67db53e58f2c5a60351a9b8928d026a7bc11e6ba2ad3a8d7c8648",
+   "how": "tool's own",
+   "at": "tool stage: whole-mesh arms",
+   "width": 512,
+   "height": 512,
+   "bytes": 29618
+  },
+  {
+   "path": "pictures/thai_statue_1m_whole_whole_orig_v1.png",
+   "sha256": "83d11216bec67db53e58f2c5a60351a9b8928d026a7bc11e6ba2ad3a8d7c8648",
+   "how": "tool's own",
+   "at": "tool stage: whole-mesh arms",
+   "width": 512,
+   "height": 512,
+   "bytes": 29618
+  },
+  {
+   "path": "pictures/thai_statue_1m_whole_whole_mdi_v1.png",
+   "sha256": "83d11216bec67db53e58f2c5a60351a9b8928d026a7bc11e6ba2ad3a8d7c8648",
+   "how": "tool's own",
+   "at": "tool stage: whole-mesh arms",
+   "width": 512,
+   "height": 512,
+   "bytes": 29618
+  },
+  {
+   "path": "pictures/thai_statue_1m_whole_whole_v2.png",
+   "sha256": "cc52b36574fc3edfa420927432147a81017c0ace8e2ddef7da489e765306c9e9",
+   "how": "tool's own",
+   "at": "tool stage: whole-mesh arms",
+   "width": 512,
+   "height": 512,
+   "bytes": 16863
+  },
+  {
+   "path": "pictures/thai_statue_1m_whole_whole_b_v2.png",
+   "sha256": "cc52b36574fc3edfa420927432147a81017c0ace8e2ddef7da489e765306c9e9",
+   "how": "tool's own",
+   "at": "tool stage: whole-mesh arms",
+   "width": 512,
+   "height": 512,
+   "bytes": 16863
+  },
+  {
+   "path": "pictures/thai_statue_1m_whole_whole_orig_v2.png",
+   "sha256": "c5af81dc20af241befb6746291ab4b66a868a2e7a2a3b9050b9a3ff4f2c0a4d0",
+   "how": "tool's own",
+   "at": "tool stage: whole-mesh arms",
+   "width": 512,
+   "height": 512,
+   "bytes": 16866
+  },
+  {
+   "path": "pictures/thai_statue_1m_whole_whole_mdi_v2.png",
+   "sha256": "cc52b36574fc3edfa420927432147a81017c0ace8e2ddef7da489e765306c9e9",
+   "how": "tool's own",
+   "at": "tool stage: whole-mesh arms",
+   "width": 512,
+   "height": 512,
+   "bytes": 16863
+  },
+  {
+   "path": "pictures/thai_statue_1m_seed1337_whole_v0.png",
+   "sha256": "b99038fe5e6c067ac7e2f54b9793e7408b35f4b38b8c3a9162c5723008f5263e",
+   "how": "tool's own",
+   "at": "check stage: every arm, first seed",
+   "width": 512,
+   "height": 512,
+   "bytes": 82405
+  },
+  {
+   "path": "pictures/thai_statue_1m_seed1337_whole_b_v0.png",
+   "sha256": "b99038fe5e6c067ac7e2f54b9793e7408b35f4b38b8c3a9162c5723008f5263e",
+   "how": "tool's own",
+   "at": "check stage: every arm, first seed",
+   "width": 512,
+   "height": 512,
+   "bytes": 82405
+  },
+  {
+   "path": "pictures/thai_statue_1m_seed1337_whole_orig_v0.png",
+   "sha256": "b99038fe5e6c067ac7e2f54b9793e7408b35f4b38b8c3a9162c5723008f5263e",
+   "how": "tool's own",
+   "at": "check stage: every arm, first seed",
+   "width": 512,
+   "height": 512,
+   "bytes": 82405
+  },
+  {
+   "path": "pictures/thai_statue_1m_seed1337_whole_mdi_v0.png",
+   "sha256": "b99038fe5e6c067ac7e2f54b9793e7408b35f4b38b8c3a9162c5723008f5263e",
+   "how": "tool's own",
+   "at": "check stage: every arm, first seed",
+   "width": 512,
+   "height": 512,
+   "bytes": 82405
+  },
+  {
+   "path": "pictures/thai_statue_1m_seed1337_field_v0.png",
+   "sha256": "d5792aecac21cb4d65d9cb4319f17308577f5fa0a919bc3418e446b9394bf47d",
+   "how": "tool's own",
+   "at": "check stage: every arm, first seed",
+   "width": 512,
+   "height": 512,
+   "bytes": 82447
+  },
+  {
+   "path": "pictures/thai_statue_1m_seed1337_field_compute_v0.png",
+   "sha256": "d5792aecac21cb4d65d9cb4319f17308577f5fa0a919bc3418e446b9394bf47d",
+   "how": "tool's own",
+   "at": "check stage: every arm, first seed",
+   "width": 512,
+   "height": 512,
+   "bytes": 82447
+  },
+  {
+   "path": "pictures/thai_statue_1m_seed1337_field_lru_v0.png",
+   "sha256": "d5792aecac21cb4d65d9cb4319f17308577f5fa0a919bc3418e446b9394bf47d",
+   "how": "tool's own",
+   "at": "check stage: every arm, first seed",
+   "width": 512,
+   "height": 512,
+   "bytes": 82447
+  },
+  {
+   "path": "pictures/thai_statue_1m_seed1337_field_wide_v0.png",
+   "sha256": "d5792aecac21cb4d65d9cb4319f17308577f5fa0a919bc3418e446b9394bf47d",
+   "how": "tool's own",
+   "at": "check stage: every arm, first seed",
+   "width": 512,
+   "height": 512,
+   "bytes": 82447
+  },
+  {
+   "path": "pictures/thai_statue_1m_seed1337_field_nocache_v0.png",
+   "sha256": "d5792aecac21cb4d65d9cb4319f17308577f5fa0a919bc3418e446b9394bf47d",
+   "how": "tool's own",
+   "at": "check stage: every arm, first seed",
+   "width": 512,
+   "height": 512,
+   "bytes": 82447
+  },
+  {
+   "path": "pictures/thai_statue_1m_seed1337_field_cpu_v0.png",
+   "sha256": "d5792aecac21cb4d65d9cb4319f17308577f5fa0a919bc3418e446b9394bf47d",
+   "how": "tool's own",
+   "at": "check stage: every arm, first seed",
+   "width": 512,
+   "height": 512,
+   "bytes": 82447
+  },
+  {
+   "path": "pictures/thai_statue_1m_seed1337_stored_mask_v0.png",
+   "sha256": "5b7679094b3cbf617604062d9d6e99c451c0cc1fb5e586e17ce5f67796664150",
+   "how": "tool's own",
+   "at": "check stage: every arm, first seed",
+   "width": 512,
+   "height": 512,
+   "bytes": 82440
+  },
+  {
+   "path": "pictures/thai_statue_1m_seed1337_whole_v1.png",
+   "sha256": "83d11216bec67db53e58f2c5a60351a9b8928d026a7bc11e6ba2ad3a8d7c8648",
+   "how": "tool's own",
+   "at": "check stage: every arm, first seed",
+   "width": 512,
+   "height": 512,
+   "bytes": 29618
+  },
+  {
+   "path": "pictures/thai_statue_1m_seed1337_whole_b_v1.png",
+   "sha256": "83d11216bec67db53e58f2c5a60351a9b8928d026a7bc11e6ba2ad3a8d7c8648",
+   "how": "tool's own",
+   "at": "check stage: every arm, first seed",
+   "width": 512,
+   "height": 512,
+   "bytes": 29618
+  },
+  {
+   "path": "pictures/thai_statue_1m_seed1337_whole_orig_v1.png",
+   "sha256": "83d11216bec67db53e58f2c5a60351a9b8928d026a7bc11e6ba2ad3a8d7c8648",
+   "how": "tool's own",
+   "at": "check stage: every arm, first seed",
+   "width": 512,
+   "height": 512,
+   "bytes": 29618
+  },
+  {
+   "path": "pictures/thai_statue_1m_seed1337_whole_mdi_v1.png",
+   "sha256": "83d11216bec67db53e58f2c5a60351a9b8928d026a7bc11e6ba2ad3a8d7c8648",
+   "how": "tool's own",
+   "at": "check stage: every arm, first seed",
+   "width": 512,
+   "height": 512,
+   "bytes": 29618
+  },
+  {
+   "path": "pictures/thai_statue_1m_seed1337_field_v1.png",
+   "sha256": "8601182167eb710617b39bae423180825dfe8f00174b255a053620196306581c",
+   "how": "tool's own",
+   "at": "check stage: every arm, first seed",
+   "width": 512,
+   "height": 512,
+   "bytes": 29546
+  },
+  {
+   "path": "pictures/thai_statue_1m_seed1337_field_compute_v1.png",
+   "sha256": "8601182167eb710617b39bae423180825dfe8f00174b255a053620196306581c",
+   "how": "tool's own",
+   "at": "check stage: every arm, first seed",
+   "width": 512,
+   "height": 512,
+   "bytes": 29546
+  },
+  {
+   "path": "pictures/thai_statue_1m_seed1337_field_lru_v1.png",
+   "sha256": "8601182167eb710617b39bae423180825dfe8f00174b255a053620196306581c",
+   "how": "tool's own",
+   "at": "check stage: every arm, first seed",
+   "width": 512,
+   "height": 512,
+   "bytes": 29546
+  },
+  {
+   "path": "pictures/thai_statue_1m_seed1337_field_wide_v1.png",
+   "sha256": "8601182167eb710617b39bae423180825dfe8f00174b255a053620196306581c",
+   "how": "tool's own",
+   "at": "check stage: every arm, first seed",
+   "width": 512,
+   "height": 512,
+   "bytes": 29546
+  },
+  {
+   "path": "pictures/thai_statue_1m_seed1337_field_nocache_v1.png",
+   "sha256": "8601182167eb710617b39bae423180825dfe8f00174b255a053620196306581c",
+   "how": "tool's own",
+   "at": "check stage: every arm, first seed",
+   "width": 512,
+   "height": 512,
+   "bytes": 29546
+  },
+  {
+   "path": "pictures/thai_statue_1m_seed1337_field_cpu_v1.png",
+   "sha256": "8601182167eb710617b39bae423180825dfe8f00174b255a053620196306581c",
+   "how": "tool's own",
+   "at": "check stage: every arm, first seed",
+   "width": 512,
+   "height": 512,
+   "bytes": 29546
+  },
+  {
+   "path": "pictures/thai_statue_1m_seed1337_stored_mask_v1.png",
+   "sha256": "5032aa377efe313b598194fec70549c425e70583dae7c8fdca776165115fd1a8",
+   "how": "tool's own",
+   "at": "check stage: every arm, first seed",
+   "width": 512,
+   "height": 512,
+   "bytes": 29698
+  },
+  {
+   "path": "pictures/thai_statue_1m_seed1337_whole_v2.png",
+   "sha256": "cc52b36574fc3edfa420927432147a81017c0ace8e2ddef7da489e765306c9e9",
+   "how": "tool's own",
+   "at": "check stage: every arm, first seed",
+   "width": 512,
+   "height": 512,
+   "bytes": 16863
+  },
+  {
+   "path": "pictures/thai_statue_1m_seed1337_whole_b_v2.png",
+   "sha256": "cc52b36574fc3edfa420927432147a81017c0ace8e2ddef7da489e765306c9e9",
+   "how": "tool's own",
+   "at": "check stage: every arm, first seed",
+   "width": 512,
+   "height": 512,
+   "bytes": 16863
+  },
+  {
+   "path": "pictures/thai_statue_1m_seed1337_whole_orig_v2.png",
+   "sha256": "c5af81dc20af241befb6746291ab4b66a868a2e7a2a3b9050b9a3ff4f2c0a4d0",
+   "how": "tool's own",
+   "at": "check stage: every arm, first seed",
+   "width": 512,
+   "height": 512,
+   "bytes": 16866
+  },
+  {
+   "path": "pictures/thai_statue_1m_seed1337_whole_mdi_v2.png",
+   "sha256": "cc52b36574fc3edfa420927432147a81017c0ace8e2ddef7da489e765306c9e9",
+   "how": "tool's own",
+   "at": "check stage: every arm, first seed",
+   "width": 512,
+   "height": 512,
+   "bytes": 16863
+  },
+  {
+   "path": "pictures/thai_statue_1m_seed1337_field_v2.png",
+   "sha256": "0d7d0b35840cb88c88bc90a5449927455014f5cd5ea6ef9231318d88e9f1edaf",
+   "how": "tool's own",
+   "at": "check stage: every arm, first seed",
+   "width": 512,
+   "height": 512,
+   "bytes": 16870
+  },
+  {
+   "path": "pictures/thai_statue_1m_seed1337_field_compute_v2.png",
+   "sha256": "0d7d0b35840cb88c88bc90a5449927455014f5cd5ea6ef9231318d88e9f1edaf",
+   "how": "tool's own",
+   "at": "check stage: every arm, first seed",
+   "width": 512,
+   "height": 512,
+   "bytes": 16870
+  },
+  {
+   "path": "pictures/thai_statue_1m_seed1337_field_lru_v2.png",
+   "sha256": "0d7d0b35840cb88c88bc90a5449927455014f5cd5ea6ef9231318d88e9f1edaf",
+   "how": "tool's own",
+   "at": "check stage: every arm, first seed",
+   "width": 512,
+   "height": 512,
+   "bytes": 16870
+  },
+  {
+   "path": "pictures/thai_statue_1m_seed1337_field_wide_v2.png",
+   "sha256": "0d7d0b35840cb88c88bc90a5449927455014f5cd5ea6ef9231318d88e9f1edaf",
+   "how": "tool's own",
+   "at": "check stage: every arm, first seed",
+   "width": 512,
+   "height": 512,
+   "bytes": 16870
+  },
+  {
+   "path": "pictures/thai_statue_1m_seed1337_field_nocache_v2.png",
+   "sha256": "0d7d0b35840cb88c88bc90a5449927455014f5cd5ea6ef9231318d88e9f1edaf",
+   "how": "tool's own",
+   "at": "check stage: every arm, first seed",
+   "width": 512,
+   "height": 512,
+   "bytes": 16870
+  },
+  {
+   "path": "pictures/thai_statue_1m_seed1337_field_cpu_v2.png",
+   "sha256": "0d7d0b35840cb88c88bc90a5449927455014f5cd5ea6ef9231318d88e9f1edaf",
+   "how": "tool's own",
+   "at": "check stage: every arm, first seed",
+   "width": 512,
+   "height": 512,
+   "bytes": 16870
+  },
+  {
+   "path": "pictures/thai_statue_1m_seed1337_stored_mask_v2.png",
+   "sha256": "eace07640f5646d80be47d08e314deeaefec81b79f7759029ce5472ed7f371d9",
+   "how": "tool's own",
+   "at": "check stage: every arm, first seed",
+   "width": 512,
+   "height": 512,
+   "bytes": 17115
+  }
+ ],
+ "checked": null,
+ "override": null
+}

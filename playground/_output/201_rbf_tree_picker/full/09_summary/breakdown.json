@@ -1,0 +1,242 @@
+{
+ "per_mesh": {
+  "high_depth_complexity": {
+   "arms": {
+    "rbf_full": {
+     "p50_us": 10.469922,
+     "p95_us": 10.684375,
+     "share_of_traversal_est": 0.03564838356125515,
+     "bytes": 159324
+    },
+    "rbf_top8": {
+     "p50_us": 4.743359,
+     "p95_us": 4.894141,
+     "share_of_traversal_est": 0.016150366831838067,
+     "bytes": 159324
+    },
+    "knn_refit (feature build + lookup; measured here, by idea 188's native tool on these queries)": {
+     "p50_us": 6.8504,
+     "p95_us": 7.1047,
+     "share_of_traversal_est": 0.02332449914603206,
+     "bytes": 1566732
+    }
+   },
+   "gap_points_picker_vs_reference": -6.2637628889362755,
+   "decides": "neither",
+   "agreement_top8_vs_full": 1.0
+  },
+  "elongated_diagonal": {
+   "arms": {
+    "rbf_full": {
+     "p50_us": 10.043359,
+     "p95_us": 10.351562,
+     "share_of_traversal_est": null,
+     "bytes": 145960
+    },
+    "rbf_top8": {
+     "p50_us": 4.750391,
+     "p95_us": 4.870703,
+     "share_of_traversal_est": null,
+     "bytes": 145960
+    },
+    "knn_refit (feature build + lookup; measured here, by idea 188's native tool on these queries)": {
+     "p50_us": 6.9715,
+     "p95_us": 7.6527,
+     "share_of_traversal_est": null,
+     "bytes": 1566732
+    }
+   },
+   "gap_points_picker_vs_reference": -1.7099360191855095,
+   "decides": "neither",
+   "agreement_top8_vs_full": 1.0
+  },
+  "ellipsoid_cluster": {
+   "arms": {
+    "rbf_full": {
+     "p50_us": 10.366016,
+     "p95_us": 10.721094,
+     "share_of_traversal_est": null,
+     "bytes": 144932
+    },
+    "rbf_top8": {
+     "p50_us": 4.532031,
+     "p95_us": 4.623828,
+     "share_of_traversal_est": null,
+     "bytes": 144932
+    },
+    "knn_refit (feature build + lookup; measured here, by idea 188's native tool on these queries)": {
+     "p50_us": 7.4441,
+     "p95_us": 8.2523,
+     "share_of_traversal_est": null,
+     "bytes": 1566732
+    }
+   },
+   "gap_points_picker_vs_reference": 0.5671431966831286,
+   "decides": "pick quality",
+   "agreement_top8_vs_full": 1.0
+  },
+  "curved_torus": {
+   "arms": {
+    "rbf_full": {
+     "p50_us": 10.377344,
+     "p95_us": 10.569531,
+     "share_of_traversal_est": 0.024219134239968108,
+     "bytes": 144932
+    },
+    "rbf_top8": {
+     "p50_us": 4.81875,
+     "p95_us": 4.929688,
+     "share_of_traversal_est": 0.011246225731636755,
+     "bytes": 144932
+    },
+    "knn_refit (feature build + lookup; measured here, by idea 188's native tool on these queries)": {
+     "p50_us": 7.0,
+     "p95_us": 7.6433,
+     "share_of_traversal_est": 0.016336929726891266,
+     "bytes": 1566732
+    }
+   },
+   "gap_points_picker_vs_reference": -5.1633458656471625,
+   "decides": "neither",
+   "agreement_top8_vs_full": 0.9675925925925926
+  },
+  "suzane_lvl_1": {
+   "arms": {
+    "rbf_full": {
+     "p50_us": 9.772266,
+     "p95_us": 10.105859,
+     "share_of_traversal_est": 0.020818231908028565,
+     "bytes": 125400
+    },
+    "rbf_top8": {
+     "p50_us": 4.472656,
+     "p95_us": 4.590625,
+     "share_of_traversal_est": 0.009528270091382634,
+     "bytes": 125400
+    },
+    "knn_refit (feature build + lookup; measured here, by idea 188's native tool on these queries)": {
+     "p50_us": 6.9921999999999995,
+     "p95_us": 7.367999999999999,
+     "share_of_traversal_est": 0.01489575101080111,
+     "bytes": 1566732
+    }
+   },
+   "gap_points_picker_vs_reference": -1.2318611051703399,
+   "decides": "neither",
+   "agreement_top8_vs_full": 1.0
+  },
+  "bunny": {
+   "arms": {
+    "rbf_full": {
+     "p50_us": 9.782813,
+     "p95_us": 9.938281,
+     "share_of_traversal_est": null,
+     "bytes": 130540
+    },
+    "rbf_top8": {
+     "p50_us": 4.509766,
+     "p95_us": 4.621094,
+     "share_of_traversal_est": null,
+     "bytes": 130540
+    },
+    "knn_refit (feature build + lookup; measured here, by idea 188's native tool on these queries)": {
+     "p50_us": 7.4144,
+     "p95_us": 8.215200000000001,
+     "share_of_traversal_est": null,
+     "bytes": 1566732
+    }
+   },
+   "gap_points_picker_vs_reference": -0.4266235445548827,
+   "decides": "neither",
+   "agreement_top8_vs_full": 0.9907407407407407
+  },
+  "dragon_res4": {
+   "arms": {
+    "rbf_full": {
+     "p50_us": 9.239844,
+     "p95_us": 9.675,
+     "share_of_traversal_est": null,
+     "bytes": 121288
+    },
+    "rbf_top8": {
+     "p50_us": 4.534375,
+     "p95_us": 4.697266,
+     "share_of_traversal_est": null,
+     "bytes": 121288
+    },
+    "knn_refit (feature build + lookup; measured here, by idea 188's native tool on these queries)": {
+     "p50_us": 6.9074,
+     "p95_us": 7.7749999999999995,
+     "share_of_traversal_est": null,
+     "bytes": 1566732
+    }
+   },
+   "gap_points_picker_vs_reference": -0.9853068094480721,
+   "decides": "neither",
+   "agreement_top8_vs_full": 0.9861111111111112
+  },
+  "dragon_res3": {
+   "arms": {
+    "rbf_full": {
+     "p50_us": 10.223437,
+     "p95_us": 10.5375,
+     "share_of_traversal_est": null,
+     "bytes": 120260
+    },
+    "rbf_top8": {
+     "p50_us": 4.492578,
+     "p95_us": 4.670703,
+     "share_of_traversal_est": null,
+     "bytes": 120260
+    },
+    "knn_refit (feature build + lookup; measured here, by idea 188's native tool on these queries)": {
+     "p50_us": 10.6828,
+     "p95_us": 14.5625,
+     "share_of_traversal_est": null,
+     "bytes": 1566732
+    }
+   },
+   "gap_points_picker_vs_reference": -0.3142474246168203,
+   "decides": "neither",
+   "agreement_top8_vs_full": 0.9907407407407407
+  },
+  "crytek_sponza": {
+   "arms": {
+    "rbf_full": {
+     "p50_us": 8.517578,
+     "p95_us": 8.920703,
+     "share_of_traversal_est": null,
+     "bytes": 88392
+    },
+    "rbf_top8": {
+     "p50_us": 4.594141,
+     "p95_us": 4.728125,
+     "share_of_traversal_est": null,
+     "bytes": 88392
+    },
+    "knn_refit (feature build + lookup; measured here, by idea 188's native tool on these queries)": {
+     "p50_us": 7.0027,
+     "p95_us": 7.3957,
+     "share_of_traversal_est": null,
+     "bytes": 1566732
+    }
+   },
+   "gap_points_picker_vs_reference": -0.5080327554743858,
+   "decides": "neither",
+   "agreement_top8_vs_full": 1.0
+  }
+ },
+ "capped_fits": {
+  "high_depth_complexity": 0,
+  "elongated_diagonal": 0,
+  "ellipsoid_cluster": 0,
+  "curved_torus": 0,
+  "suzane_lvl_1": 0,
+  "bunny": 0,
+  "dragon_res4": 0,
+  "dragon_res3": 0,
+  "crytek_sponza": 0
+ },
+ "chosen_K": 256,
+ "traversal_estimate": "idea 81's sah_ns_per_ray x 64 x 64 rays; only meshes in 81's record"
+}

@@ -1,0 +1,12 @@
+{
+ "mode": "quick",
+ "meshes": [
+  "armadillo",
+  "dragon_res1"
+ ],
+ "seeds": [
+  1337
+ ],
+ "train_views": 256,
+ "gpu": "NVIDIA GeForce RTX 3080 Laptop GPU"
+}

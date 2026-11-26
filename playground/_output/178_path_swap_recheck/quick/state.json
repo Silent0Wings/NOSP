@@ -1,0 +1,343 @@
+{
+  "fingerprint": "7a584bb6db41469d",
+  "config_fingerprint": "89ed8194067d7f88",
+  "stages": {
+    "paths": {
+      "outputs": {
+        "poses": {
+          "bunny": {
+            "great_circle": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\178_path_swap_recheck\\quick\\01_paths\\bunny\\great_circle.csv"
+          },
+          "dragon_res4": {
+            "great_circle": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\178_path_swap_recheck\\quick\\01_paths\\dragon_res4\\great_circle.csv"
+          }
+        }
+      },
+      "seconds": 0.1,
+      "metrics": {},
+      "code_sha256": "264450c3634c13e56a37a45f8728a5d132161ebdaf7983c41636c10dab8719e5",
+      "resume_sha256": "975a5809c15dddabc9c0ca282f5673da0c7d1fe00399978026406bddf0d191f3",
+      "finished_utc": "2026-11-25T05:38:57+00:00",
+      "binaries": [
+        {
+          "path": "build/bin/nosp_swap_scheduler.exe",
+          "sha256": "4c41df8ec5741c151d92e8f244e3c883942d2db63e15140a9976db5fc6753dc1",
+          "stage": "paths"
+        }
+      ]
+    },
+    "build_control": {
+      "outputs": {
+        "control_cell": {
+          "id": "bunny_great_circle_n16_a0.75",
+          "mesh": {
+            "name": "bunny",
+            "spec": "bunny",
+            "obj": "external/3d/bunny.obj.txt"
+          },
+          "path": "great_circle",
+          "segments": 16,
+          "alpha": 0.75,
+          "poses": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\178_path_swap_recheck\\quick\\01_paths\\bunny\\great_circle.csv",
+          "bucket": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\178_path_swap_recheck\\quick\\02_build_control\\bunny_great_circle_n16_a0.75\\bucket.nospswb",
+          "build_wall_s": 2.1,
+          "build_tool_s": 2.0650338,
+          "tree_bytes": [
+            53912,
+            63704,
+            70360,
+            64600,
+            59032,
+            97752
+          ]
+        }
+      },
+      "seconds": 2.1,
+      "metrics": {},
+      "code_sha256": "264450c3634c13e56a37a45f8728a5d132161ebdaf7983c41636c10dab8719e5",
+      "resume_sha256": "975a5809c15dddabc9c0ca282f5673da0c7d1fe00399978026406bddf0d191f3",
+      "finished_utc": "2026-11-25T05:38:59+00:00",
+      "binaries": [
+        {
+          "path": "build/bin/nosp_swap_scheduler.exe",
+          "sha256": "4c41df8ec5741c151d92e8f244e3c883942d2db63e15140a9976db5fc6753dc1",
+          "stage": "build_control"
+        }
+      ]
+    },
+    "build_first": {
+      "outputs": {
+        "mesh_in_use": {
+          "name": "dragon_res4",
+          "spec": "external/3d/dragon_res4.obj.txt",
+          "obj": "external/3d/dragon_res4.obj.txt"
+        },
+        "fallback_used": false,
+        "first_cell": {
+          "id": "dragon_res4_great_circle_n16_a0.75",
+          "mesh": {
+            "name": "dragon_res4",
+            "spec": "external/3d/dragon_res4.obj.txt",
+            "obj": "external/3d/dragon_res4.obj.txt"
+          },
+          "path": "great_circle",
+          "segments": 16,
+          "alpha": 0.75,
+          "poses": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\178_path_swap_recheck\\quick\\01_paths\\dragon_res4\\great_circle.csv",
+          "bucket": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\178_path_swap_recheck\\quick\\03_build_first\\dragon_res4_great_circle_n16_a0.75\\bucket.nospswb",
+          "build_wall_s": 2.3,
+          "build_tool_s": 2.2735848,
+          "tree_bytes": [
+            115504,
+            99568,
+            109104,
+            110384,
+            111280,
+            178992
+          ]
+        }
+      },
+      "seconds": 2.3,
+      "metrics": {},
+      "code_sha256": "264450c3634c13e56a37a45f8728a5d132161ebdaf7983c41636c10dab8719e5",
+      "resume_sha256": "975a5809c15dddabc9c0ca282f5673da0c7d1fe00399978026406bddf0d191f3",
+      "finished_utc": "2026-11-25T05:39:01+00:00",
+      "binaries": [
+        {
+          "path": "build/bin/nosp_swap_scheduler.exe",
+          "sha256": "4c41df8ec5741c151d92e8f244e3c883942d2db63e15140a9976db5fc6753dc1",
+          "stage": "build_first"
+        }
+      ]
+    },
+    "build_paths": {
+      "outputs": {
+        "path_cells": [
+          {
+            "id": "dragon_res4_great_circle_n16_a0.75",
+            "mesh": {
+              "name": "dragon_res4",
+              "spec": "external/3d/dragon_res4.obj.txt",
+              "obj": "external/3d/dragon_res4.obj.txt"
+            },
+            "path": "great_circle",
+            "segments": 16,
+            "alpha": 0.75,
+            "poses": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\178_path_swap_recheck\\quick\\01_paths\\dragon_res4\\great_circle.csv",
+            "bucket": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\178_path_swap_recheck\\quick\\03_build_first\\dragon_res4_great_circle_n16_a0.75\\bucket.nospswb",
+            "build_wall_s": 2.3,
+            "build_tool_s": 2.2735848,
+            "tree_bytes": [
+              115504,
+              99568,
+              109104,
+              110384,
+              111280,
+              178992
+            ]
+          }
+        ]
+      },
+      "seconds": 0.0,
+      "metrics": {},
+      "code_sha256": "264450c3634c13e56a37a45f8728a5d132161ebdaf7983c41636c10dab8719e5",
+      "resume_sha256": "975a5809c15dddabc9c0ca282f5673da0c7d1fe00399978026406bddf0d191f3",
+      "finished_utc": "2026-11-25T05:39:01+00:00",
+      "binaries": []
+    },
+    "measure": {
+      "outputs": {
+        "measured": {
+          "bunny_great_circle_n16_a0.75": {
+            "dir": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\178_path_swap_recheck\\quick\\05_measure\\bunny_great_circle_n16_a0.75",
+            "json": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\178_path_swap_recheck\\quick\\05_measure\\bunny_great_circle_n16_a0.75\\measure.json",
+            "swap_cost": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\178_path_swap_recheck\\quick\\05_measure\\bunny_great_circle_n16_a0.75\\swap_cost.csv",
+            "loads": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\178_path_swap_recheck\\quick\\05_measure\\bunny_great_circle_n16_a0.75\\load_times_warm.csv",
+            "ray_work": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\178_path_swap_recheck\\quick\\05_measure\\bunny_great_circle_n16_a0.75\\ray_work.csv",
+            "ray_work_reps": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\178_path_swap_recheck\\quick\\05_measure\\bunny_great_circle_n16_a0.75\\ray_work_reps.csv"
+          },
+          "dragon_res4_great_circle_n16_a0.75": {
+            "dir": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\178_path_swap_recheck\\quick\\05_measure\\dragon_res4_great_circle_n16_a0.75",
+            "json": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\178_path_swap_recheck\\quick\\05_measure\\dragon_res4_great_circle_n16_a0.75\\measure.json",
+            "swap_cost": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\178_path_swap_recheck\\quick\\05_measure\\dragon_res4_great_circle_n16_a0.75\\swap_cost.csv",
+            "loads": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\178_path_swap_recheck\\quick\\05_measure\\dragon_res4_great_circle_n16_a0.75\\load_times_warm.csv",
+            "ray_work": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\178_path_swap_recheck\\quick\\05_measure\\dragon_res4_great_circle_n16_a0.75\\ray_work.csv",
+            "ray_work_reps": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\178_path_swap_recheck\\quick\\05_measure\\dragon_res4_great_circle_n16_a0.75\\ray_work_reps.csv"
+          }
+        },
+        "rates": {
+          "bunny": {
+            "ms_per_cost_unit": 1.2479915119545206e-05,
+            "cost_units_per_ms": 80128.75010935508,
+            "fit_mean_abs_error_pct": 8.191315715539005,
+            "fit_worst_tree_error_pct": 14.366940639082362,
+            "fit_error_pct": 14.366940639082362,
+            "rows": 96.0,
+            "repeat_spread_pct": 0.7046146428431219,
+            "traced_free_swap_bound_pct": 4.3581621262859365,
+            "measured_on": "bunny_great_circle_n16_a0.75",
+            "gl_renderer": "AMD Radeon(TM) Graphics",
+            "power_ac_line_status": 1
+          },
+          "dragon_res4": {
+            "ms_per_cost_unit": 1.2689438769852569e-05,
+            "cost_units_per_ms": 78805.69173601193,
+            "fit_mean_abs_error_pct": 7.970008660434669,
+            "fit_worst_tree_error_pct": 13.534684088354865,
+            "fit_error_pct": 13.534684088354865,
+            "rows": 96.0,
+            "repeat_spread_pct": 1.1910773677886788,
+            "traced_free_swap_bound_pct": 5.4166482555754065,
+            "measured_on": "dragon_res4_great_circle_n16_a0.75",
+            "gl_renderer": "AMD Radeon(TM) Graphics",
+            "power_ac_line_status": 1
+          }
+        }
+      },
+      "seconds": 3.0,
+      "metrics": {
+        "cost_units_per_ms_bunny": 80128.75,
+        "fit_error_pct_bunny": 14.367,
+        "repeat_spread_pct_bunny": 0.705,
+        "traced_free_swap_bound_pct_bunny": 4.358,
+        "cost_units_per_ms_dragon_res4": 78805.692,
+        "fit_error_pct_dragon_res4": 13.535,
+        "repeat_spread_pct_dragon_res4": 1.191,
+        "traced_free_swap_bound_pct_dragon_res4": 5.417
+      },
+      "code_sha256": "264450c3634c13e56a37a45f8728a5d132161ebdaf7983c41636c10dab8719e5",
+      "resume_sha256": "975a5809c15dddabc9c0ca282f5673da0c7d1fe00399978026406bddf0d191f3",
+      "finished_utc": "2026-11-25T05:39:04+00:00",
+      "binaries": [
+        {
+          "path": "build/bin/nosp_x178_swap_cost.exe",
+          "sha256": "a6e99c1c5a47d0e646f5e04bb2de602a78267ada2bda0a101ccb9b9dac48a737",
+          "stage": "measure"
+        }
+      ]
+    },
+    "control": {
+      "outputs": {
+        "control_result": {
+          "id": "bunny_great_circle_n16_a0.75",
+          "free_dataset": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\178_path_swap_recheck\\quick\\06_control\\bunny_great_circle_n16_a0.75\\free\\schedule_lambda0.nospsws",
+          "free_dump": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\178_path_swap_recheck\\quick\\06_control\\bunny_great_circle_n16_a0.75\\free\\runs.csv",
+          "free_gain_vs_whole_pct": -10.941795497659768,
+          "measured_dataset": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\178_path_swap_recheck\\quick\\06_control\\bunny_great_circle_n16_a0.75\\measured\\schedule_lambda0.180544.nospsws",
+          "measured_dump": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\178_path_swap_recheck\\quick\\06_control\\bunny_great_circle_n16_a0.75\\measured\\runs.csv",
+          "lambda_unit_cost_per_ms": 443817.8461538462,
+          "lambda_multiplier": 0.18054422733055003,
+          "gate1": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\178_path_swap_recheck\\quick\\06_control\\bunny_great_circle_n16_a0.75\\gate1.json",
+          "gate1_exit": 4
+        },
+        "control_checked": false
+      },
+      "seconds": 2.9,
+      "metrics": {
+        "control_free_gain_same_path_pct": -0.0827,
+        "control_free_gain_perturbed_pct": -10.9418
+      },
+      "code_sha256": "264450c3634c13e56a37a45f8728a5d132161ebdaf7983c41636c10dab8719e5",
+      "resume_sha256": "975a5809c15dddabc9c0ca282f5673da0c7d1fe00399978026406bddf0d191f3",
+      "finished_utc": "2026-11-25T05:39:07+00:00",
+      "binaries": [
+        {
+          "path": "build/bin/nosp_swap_scheduler.exe",
+          "sha256": "4c41df8ec5741c151d92e8f244e3c883942d2db63e15140a9976db5fc6753dc1",
+          "stage": "control"
+        },
+        {
+          "path": "build/bin/nosp_x178_swap_cost.exe",
+          "sha256": "a6e99c1c5a47d0e646f5e04bb2de602a78267ada2bda0a101ccb9b9dac48a737",
+          "stage": "control"
+        }
+      ]
+    },
+    "oracle_paths": {
+      "outputs": {
+        "path_results": {
+          "dragon_res4_great_circle_n16_a0.75": {
+            "id": "dragon_res4_great_circle_n16_a0.75",
+            "free_dataset": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\178_path_swap_recheck\\quick\\07_oracle_paths\\dragon_res4_great_circle_n16_a0.75\\free\\schedule_lambda0.nospsws",
+            "free_dump": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\178_path_swap_recheck\\quick\\07_oracle_paths\\dragon_res4_great_circle_n16_a0.75\\free\\runs.csv",
+            "free_gain_vs_whole_pct": -16.902281247261854,
+            "measured_dataset": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\178_path_swap_recheck\\quick\\07_oracle_paths\\dragon_res4_great_circle_n16_a0.75\\measured\\schedule_lambda0.296752.nospsws",
+            "measured_dump": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\178_path_swap_recheck\\quick\\07_oracle_paths\\dragon_res4_great_circle_n16_a0.75\\measured\\runs.csv",
+            "lambda_unit_cost_per_ms": 265560.5461731944,
+            "lambda_multiplier": 0.2967522580881276,
+            "gate1": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\178_path_swap_recheck\\quick\\07_oracle_paths\\dragon_res4_great_circle_n16_a0.75\\gate1.json",
+            "gate1_exit": 0
+          }
+        }
+      },
+      "seconds": 3.0,
+      "metrics": {},
+      "code_sha256": "264450c3634c13e56a37a45f8728a5d132161ebdaf7983c41636c10dab8719e5",
+      "resume_sha256": "975a5809c15dddabc9c0ca282f5673da0c7d1fe00399978026406bddf0d191f3",
+      "finished_utc": "2026-11-25T05:39:10+00:00",
+      "binaries": [
+        {
+          "path": "build/bin/nosp_swap_scheduler.exe",
+          "sha256": "4c41df8ec5741c151d92e8f244e3c883942d2db63e15140a9976db5fc6753dc1",
+          "stage": "oracle_paths"
+        },
+        {
+          "path": "build/bin/nosp_x178_swap_cost.exe",
+          "sha256": "a6e99c1c5a47d0e646f5e04bb2de602a78267ada2bda0a101ccb9b9dac48a737",
+          "stage": "oracle_paths"
+        }
+      ]
+    },
+    "build_sweeps": {
+      "outputs": {
+        "sweep_cells": [],
+        "sweep_plan": []
+      },
+      "seconds": 0.0,
+      "metrics": {},
+      "code_sha256": "264450c3634c13e56a37a45f8728a5d132161ebdaf7983c41636c10dab8719e5",
+      "resume_sha256": "975a5809c15dddabc9c0ca282f5673da0c7d1fe00399978026406bddf0d191f3",
+      "finished_utc": "2026-11-25T05:39:10+00:00",
+      "binaries": []
+    },
+    "measure_sweeps": {
+      "outputs": {
+        "measured": {
+          "bunny_great_circle_n16_a0.75": {
+            "dir": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\178_path_swap_recheck\\quick\\05_measure\\bunny_great_circle_n16_a0.75",
+            "json": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\178_path_swap_recheck\\quick\\05_measure\\bunny_great_circle_n16_a0.75\\measure.json",
+            "swap_cost": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\178_path_swap_recheck\\quick\\05_measure\\bunny_great_circle_n16_a0.75\\swap_cost.csv",
+            "loads": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\178_path_swap_recheck\\quick\\05_measure\\bunny_great_circle_n16_a0.75\\load_times_warm.csv",
+            "ray_work": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\178_path_swap_recheck\\quick\\05_measure\\bunny_great_circle_n16_a0.75\\ray_work.csv",
+            "ray_work_reps": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\178_path_swap_recheck\\quick\\05_measure\\bunny_great_circle_n16_a0.75\\ray_work_reps.csv"
+          },
+          "dragon_res4_great_circle_n16_a0.75": {
+            "dir": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\178_path_swap_recheck\\quick\\05_measure\\dragon_res4_great_circle_n16_a0.75",
+            "json": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\178_path_swap_recheck\\quick\\05_measure\\dragon_res4_great_circle_n16_a0.75\\measure.json",
+            "swap_cost": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\178_path_swap_recheck\\quick\\05_measure\\dragon_res4_great_circle_n16_a0.75\\swap_cost.csv",
+            "loads": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\178_path_swap_recheck\\quick\\05_measure\\dragon_res4_great_circle_n16_a0.75\\load_times_warm.csv",
+            "ray_work": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\178_path_swap_recheck\\quick\\05_measure\\dragon_res4_great_circle_n16_a0.75\\ray_work.csv",
+            "ray_work_reps": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\178_path_swap_recheck\\quick\\05_measure\\dragon_res4_great_circle_n16_a0.75\\ray_work_reps.csv"
+          }
+        }
+      },
+      "seconds": 0.0,
+      "metrics": {},
+      "code_sha256": "264450c3634c13e56a37a45f8728a5d132161ebdaf7983c41636c10dab8719e5",
+      "resume_sha256": "975a5809c15dddabc9c0ca282f5673da0c7d1fe00399978026406bddf0d191f3",
+      "finished_utc": "2026-11-25T05:39:10+00:00",
+      "binaries": []
+    },
+    "oracle_sweeps": {
+      "outputs": {
+        "sweep_results": {}
+      },
+      "seconds": 0.0,
+      "metrics": {},
+      "code_sha256": "264450c3634c13e56a37a45f8728a5d132161ebdaf7983c41636c10dab8719e5",
+      "resume_sha256": "975a5809c15dddabc9c0ca282f5673da0c7d1fe00399978026406bddf0d191f3",
+      "finished_utc": "2026-11-25T05:39:10+00:00",
+      "binaries": []
+    }
+  }
+}

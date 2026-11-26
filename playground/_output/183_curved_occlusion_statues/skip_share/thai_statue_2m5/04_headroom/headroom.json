@@ -1,0 +1,17 @@
+[
+ {
+  "mesh": "thai_statue_2m5",
+  "views": 108,
+  "curved_S": 0.32919638775314575,
+  "planar_S": 0.04640719546307424,
+  "mask_S": 0.6892543224990761,
+  "mask_P": 0.06111953890709623,
+  "curved_S_at_mask_P": 0.5217894687866613,
+  "delta_points": 25.35791824581782,
+  "has_headroom": true,
+  "mask_matches_curved": true,
+  "set": "large",
+  "fit_seconds": 4.026665600000001,
+  "device": "cuda"
+ }
+]

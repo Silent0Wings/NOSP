@@ -1,0 +1,1 @@
+{"mode": "labels", "device": "gpu", "renderer": "NVIDIA GeForce RTX 3080 Laptop GPU/PCIe/SSE2", "views": 108, "units": 156250, "triangles": 10000000, "width": 1024, "height": 1024, "mean_covered_pixels": 52915.306, "centre": [-0.361362457, 7.54677582, 1.75828552], "radius": 240.438461, "rig": [-0.361362457, 7.54677582, 1.75828552], "unit": 240.438461, "seconds": 3.769}

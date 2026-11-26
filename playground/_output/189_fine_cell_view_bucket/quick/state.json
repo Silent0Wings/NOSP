@@ -1,0 +1,94 @@
+{
+  "fingerprint": "3e0d41b502a3fcbc",
+  "config_fingerprint": "8de37c5f701dc098",
+  "stages": {
+    "source": {
+      "outputs": {
+        "meshes": [
+          {
+            "name": "bunny",
+            "path": "external/3d/bunny.obj.txt",
+            "sha256": "e4bfe098950c61c42190fefe8f23ad7b469da8d5d488c8f8e28a0e0b00c4c88c",
+            "bucket": "playground/_output/37_per_instance_view_bucket/full/01_bucket/bunny/bucket.json",
+            "report": "playground/_output/37_per_instance_view_bucket/full/01_bucket/bunny/build_report.json"
+          }
+        ]
+      },
+      "seconds": 0.0,
+      "metrics": {},
+      "code_sha256": "abda25311e2cc47f447d7029c44d869f8065a24ef379c8c22ad6a6f0b1328aec",
+      "resume_sha256": "0cf09c5f65919b07e99594eb5f026806c1c569e96432079f98550403a70cfde2",
+      "finished_utc": "2026-11-25T22:17:08+00:00",
+      "binaries": []
+    },
+    "selfcheck": {
+      "outputs": {},
+      "seconds": 0.0,
+      "metrics": {},
+      "code_sha256": "abda25311e2cc47f447d7029c44d869f8065a24ef379c8c22ad6a6f0b1328aec",
+      "resume_sha256": "0cf09c5f65919b07e99594eb5f026806c1c569e96432079f98550403a70cfde2",
+      "finished_utc": "2026-11-25T22:17:08+00:00",
+      "binaries": [
+        {
+          "path": "build-variants/x189/bin/nosp_x189_cells.exe",
+          "sha256": "a6a197e93bff578344c489b0db2a9e32a48edf00ab10dd2a9c55fb83639b199a",
+          "stage": "selfcheck"
+        }
+      ]
+    },
+    "stage0": {
+      "outputs": {
+        "raw": {
+          "bunny": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\189_fine_cell_view_bucket\\quick\\03_stage0\\bunny\\stage0.json"
+        }
+      },
+      "seconds": 22.7,
+      "metrics": {},
+      "code_sha256": "abda25311e2cc47f447d7029c44d869f8065a24ef379c8c22ad6a6f0b1328aec",
+      "resume_sha256": "0cf09c5f65919b07e99594eb5f026806c1c569e96432079f98550403a70cfde2",
+      "finished_utc": "2026-11-25T22:17:31+00:00",
+      "binaries": [
+        {
+          "path": "build-variants/x189/bin/nosp_x189_cells.exe",
+          "sha256": "a6a197e93bff578344c489b0db2a9e32a48edf00ab10dd2a9c55fb83639b199a",
+          "stage": "stage0"
+        }
+      ]
+    },
+    "score": {
+      "outputs": {
+        "numbers_file": "playground/_output/189_fine_cell_view_bucket/quick/04_score/stage0_numbers.json",
+        "validity": [
+          {
+            "unit": "bunny",
+            "fidelity_equal": 1.0,
+            "sets_disjoint": 1.0,
+            "parity_ok": 1.0
+          }
+        ],
+        "stop": {
+          "outcome": "stop",
+          "counted_meshes": [],
+          "meshes_needed": 2,
+          "measure2_min_pct": 5.0,
+          "half_gain_min_deg": 5.0,
+          "per_mesh": {
+            "bunny": {
+              "measure2_pct": 0.0,
+              "half_gain_deg": 0.0,
+              "half_gain_beyond_sampled": false,
+              "counts": false
+            }
+          },
+          "half_gain_median_deg": 0.0
+        }
+      },
+      "seconds": 0.0,
+      "metrics": {},
+      "code_sha256": "abda25311e2cc47f447d7029c44d869f8065a24ef379c8c22ad6a6f0b1328aec",
+      "resume_sha256": "0cf09c5f65919b07e99594eb5f026806c1c569e96432079f98550403a70cfde2",
+      "finished_utc": "2026-11-25T22:17:31+00:00",
+      "binaries": []
+    }
+  }
+}

@@ -1,0 +1,387 @@
+{
+  "fingerprint": "b89623b03192f43a",
+  "config_fingerprint": "7505b8a7948b7914",
+  "stages": {
+    "source": {
+      "outputs": {
+        "pins_match": true,
+        "pins_n": 50,
+        "train_range_units": [
+          1.6,
+          9.5
+        ]
+      },
+      "seconds": 0.0,
+      "metrics": {},
+      "code_sha256": "621be88baaf2ea2dc735398269efc7e6ede623a45f01e14ccd1bfbd503a32810",
+      "resume_sha256": "6ad038d5d1805aa3b1560f8430f4cb0ca6cce12977c70af9d956b2dda8597d71",
+      "finished_utc": "2026-11-26T16:10:05+00:00",
+      "binaries": [],
+      "cosmetic_accepted": [
+        {
+          "code_sha256": "0f9c248e42096de679a1854794353ecba73b6b9239e5a717612225d8b63227ee",
+          "resume_sha256": "d8b8408b22db95d91519bccb88c8b7bd9958bfe73e96c115737019e11b3a8df8",
+          "reason": "summary stage only: four values read from a csv are converted to numbers before they are added; no counted number changes",
+          "utc": "2026-11-26T16:16:35+00:00"
+        }
+      ]
+    },
+    "scenes": {
+      "outputs": {
+        "scenes": [
+          "S10",
+          "S40",
+          "S160",
+          "S10_T100k1",
+          "S40_T100k1",
+          "S160_T100k1",
+          "S640_T100k1"
+        ],
+        "rebuild_max_abs_diff": {
+          "S10": 0.0,
+          "S40": 0.0,
+          "S160": 0.0
+        },
+        "rebuild_sha256": {
+          "S10": true,
+          "S40": true,
+          "S160": true
+        }
+      },
+      "seconds": 1.0,
+      "metrics": {},
+      "code_sha256": "621be88baaf2ea2dc735398269efc7e6ede623a45f01e14ccd1bfbd503a32810",
+      "resume_sha256": "6ad038d5d1805aa3b1560f8430f4cb0ca6cce12977c70af9d956b2dda8597d71",
+      "finished_utc": "2026-11-26T16:10:06+00:00",
+      "binaries": [],
+      "cosmetic_accepted": [
+        {
+          "code_sha256": "0f9c248e42096de679a1854794353ecba73b6b9239e5a717612225d8b63227ee",
+          "resume_sha256": "d8b8408b22db95d91519bccb88c8b7bd9958bfe73e96c115737019e11b3a8df8",
+          "reason": "summary stage only: four values read from a csv are converted to numbers before they are added; no counted number changes",
+          "utc": "2026-11-26T16:16:35+00:00"
+        }
+      ]
+    },
+    "count": {
+      "outputs": {
+        "count_rows": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\200_many_copies_shared_onion\\full\\03_count\\count_rows.csv",
+        "rows": 6048,
+        "hit_record_sets": 144
+      },
+      "seconds": 149.0,
+      "metrics": {},
+      "code_sha256": "621be88baaf2ea2dc735398269efc7e6ede623a45f01e14ccd1bfbd503a32810",
+      "resume_sha256": "6ad038d5d1805aa3b1560f8430f4cb0ca6cce12977c70af9d956b2dda8597d71",
+      "finished_utc": "2026-11-26T16:12:35+00:00",
+      "binaries": [],
+      "cosmetic_accepted": [
+        {
+          "code_sha256": "0f9c248e42096de679a1854794353ecba73b6b9239e5a717612225d8b63227ee",
+          "resume_sha256": "d8b8408b22db95d91519bccb88c8b7bd9958bfe73e96c115737019e11b3a8df8",
+          "reason": "summary stage only: four values read from a csv are converted to numbers before they are added; no counted number changes",
+          "utc": "2026-11-26T16:16:35+00:00"
+        }
+      ]
+    },
+    "holes": {
+      "outputs": {
+        "holes_csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\200_many_copies_shared_onion\\full\\04_holes\\holes_rows.csv",
+        "holes_pairs": 6400,
+        "truth_poses": 6306,
+        "net_seeds": [
+          "1337",
+          "2024",
+          "7"
+        ],
+        "holes_reuse": {
+          "from_count_stage": 16,
+          "replayed": 0
+        },
+        "truth_parts_check": {
+          "written": true,
+          "parts": 1464,
+          "pinned_parts": 1464,
+          "count_equal": true,
+          "bytes_equal": true
+        },
+        "train_range_units": [
+          1.6,
+          9.5
+        ]
+      },
+      "seconds": 11.5,
+      "metrics": {},
+      "code_sha256": "621be88baaf2ea2dc735398269efc7e6ede623a45f01e14ccd1bfbd503a32810",
+      "resume_sha256": "6ad038d5d1805aa3b1560f8430f4cb0ca6cce12977c70af9d956b2dda8597d71",
+      "finished_utc": "2026-11-26T16:12:46+00:00",
+      "binaries": [
+        {
+          "path": "build-variants/x149/bin/nosp_x149_gpu_visibility.exe",
+          "sha256": "97aff2287767b6e3cdeaeebb37418b5d21a40a45abb4bc8af21a62dae67c3c6c",
+          "stage": "holes"
+        }
+      ],
+      "cosmetic_accepted": [
+        {
+          "code_sha256": "0f9c248e42096de679a1854794353ecba73b6b9239e5a717612225d8b63227ee",
+          "resume_sha256": "d8b8408b22db95d91519bccb88c8b7bd9958bfe73e96c115737019e11b3a8df8",
+          "reason": "summary stage only: four values read from a csv are converted to numbers before they are added; no counted number changes",
+          "utc": "2026-11-26T16:16:35+00:00"
+        }
+      ]
+    },
+    "gpu_infer": {
+      "outputs": {
+        "gpu_json": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\200_many_copies_shared_onion\\full\\05_gpu_infer\\gpu_infer.json"
+      },
+      "seconds": 0.2,
+      "metrics": {},
+      "code_sha256": "621be88baaf2ea2dc735398269efc7e6ede623a45f01e14ccd1bfbd503a32810",
+      "resume_sha256": "6ad038d5d1805aa3b1560f8430f4cb0ca6cce12977c70af9d956b2dda8597d71",
+      "finished_utc": "2026-11-26T16:12:46+00:00",
+      "binaries": [],
+      "cosmetic_accepted": [
+        {
+          "code_sha256": "0f9c248e42096de679a1854794353ecba73b6b9239e5a717612225d8b63227ee",
+          "resume_sha256": "d8b8408b22db95d91519bccb88c8b7bd9958bfe73e96c115737019e11b3a8df8",
+          "reason": "summary stage only: four values read from a csv are converted to numbers before they are added; no counted number changes",
+          "utc": "2026-11-26T16:16:35+00:00"
+        }
+      ]
+    },
+    "count_lod": {
+      "outputs": {
+        "lod_rows": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\200_many_copies_shared_onion\\full\\06_count_lod\\lod_rows.csv",
+        "lod_shell_table": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\200_many_copies_shared_onion\\full\\06_count_lod\\lod_shell_table.csv",
+        "nearest_shell": {
+          "S10": -3,
+          "S40": -3,
+          "S160": -3,
+          "S10_T100k1": 0,
+          "S40_T100k1": 0,
+          "S160_T100k1": 0,
+          "S640_T100k1": 0
+        },
+        "lod_rows_n": 3024
+      },
+      "seconds": 144.8,
+      "metrics": {},
+      "code_sha256": "621be88baaf2ea2dc735398269efc7e6ede623a45f01e14ccd1bfbd503a32810",
+      "resume_sha256": "6ad038d5d1805aa3b1560f8430f4cb0ca6cce12977c70af9d956b2dda8597d71",
+      "finished_utc": "2026-11-26T16:15:11+00:00",
+      "binaries": [],
+      "cosmetic_accepted": [
+        {
+          "code_sha256": "0f9c248e42096de679a1854794353ecba73b6b9239e5a717612225d8b63227ee",
+          "resume_sha256": "d8b8408b22db95d91519bccb88c8b7bd9958bfe73e96c115737019e11b3a8df8",
+          "reason": "summary stage only: four values read from a csv are converted to numbers before they are added; no counted number changes",
+          "utc": "2026-11-26T16:16:35+00:00"
+        }
+      ]
+    },
+    "count_budget": {
+      "outputs": {
+        "budget_rows": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\200_many_copies_shared_onion\\full\\07_count_budget\\budget_rows.csv",
+        "budget_summary": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\200_many_copies_shared_onion\\full\\07_count_budget\\budget_summary.csv",
+        "budget_shell": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\200_many_copies_shared_onion\\full\\07_count_budget\\budget_shell.csv",
+        "best_lod": {
+          "d0": 2.0,
+          "p": 1.0,
+          "zmax": 32.0,
+          "z0": 2.0,
+          "L": 1.0,
+          "zone_at_nearest": 2.0,
+          "nearest_shell": 0,
+          "calls_per_frame": 1.6237037037037036,
+          "candidates": 12,
+          "label": "lod d0=2 p=1 zmax=32 L=1",
+          "rule": "fewest shared network calls per frame at S640_T100k1 among the settings whose zone at the nearest occupied shell is still z0; ties to the smaller zmax",
+          "scene_used": "S640_T100k1"
+        },
+        "budget_reconcile": {
+          "S10": {
+            "hits_mine": 23417,
+            "hits_first_count": 23417,
+            "calls_mine": 2030,
+            "calls_first_count": 2030,
+            "equal": true
+          },
+          "S40": {
+            "hits_mine": 86649,
+            "hits_first_count": 86649,
+            "calls_mine": 3784,
+            "calls_first_count": 3784,
+            "equal": true
+          },
+          "S160": {
+            "hits_mine": 246520,
+            "hits_first_count": 246520,
+            "calls_mine": 8380,
+            "calls_first_count": 8380,
+            "equal": true
+          },
+          "S10_T100k1": {
+            "hits_mine": 21346,
+            "hits_first_count": 21346,
+            "calls_mine": 1820,
+            "calls_first_count": 1820,
+            "equal": true
+          },
+          "S40_T100k1": {
+            "hits_mine": 83452,
+            "hits_first_count": 83452,
+            "calls_mine": 3466,
+            "calls_first_count": 3466,
+            "equal": true
+          },
+          "S160_T100k1": {
+            "hits_mine": 238435,
+            "hits_first_count": 238435,
+            "calls_mine": 6948,
+            "calls_first_count": 6948,
+            "equal": true
+          },
+          "S640_T100k1": {
+            "hits_mine": 910928,
+            "hits_first_count": 910928,
+            "calls_mine": 17119,
+            "calls_first_count": 17119,
+            "equal": true
+          }
+        },
+        "budget_rows_n": 504
+      },
+      "seconds": 52.7,
+      "metrics": {},
+      "code_sha256": "621be88baaf2ea2dc735398269efc7e6ede623a45f01e14ccd1bfbd503a32810",
+      "resume_sha256": "6ad038d5d1805aa3b1560f8430f4cb0ca6cce12977c70af9d956b2dda8597d71",
+      "finished_utc": "2026-11-26T16:16:04+00:00",
+      "binaries": [],
+      "cosmetic_accepted": [
+        {
+          "code_sha256": "0f9c248e42096de679a1854794353ecba73b6b9239e5a717612225d8b63227ee",
+          "resume_sha256": "d8b8408b22db95d91519bccb88c8b7bd9958bfe73e96c115737019e11b3a8df8",
+          "reason": "summary stage only: four values read from a csv are converted to numbers before they are added; no counted number changes",
+          "utc": "2026-11-26T16:16:35+00:00"
+        }
+      ]
+    },
+    "holes_lod": {
+      "outputs": {
+        "holes_lod_rows": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\200_many_copies_shared_onion\\full\\08_holes_lod\\holes_lod_rows.csv",
+        "holes_lod_pairs": 3200,
+        "holes_lod_poses": 1599,
+        "holes_lod_parts_check": {
+          "written": true,
+          "parts": 1464,
+          "pinned_parts": 1464,
+          "count_equal": true,
+          "bytes_equal": true
+        },
+        "holes_lod_metrics": {
+          "best_lod|S160_T100k1": 0.005055672105826762,
+          "best_lod_budget_4|S160_T100k1": 0.009611164295267685,
+          "fixed_zone_16|S160_T100k1": 0.0050835380150714765,
+          "fixed_zone_2|S160_T100k1": 0.004976055222270435,
+          "best_lod|S640_T100k1": 0.006620963626081079,
+          "best_lod_budget_4|S640_T100k1": 0.014041257342354395,
+          "fixed_zone_16|S640_T100k1": 0.006614066788970578,
+          "fixed_zone_2|S640_T100k1": 0.006365780652992537
+        }
+      },
+      "seconds": 13.0,
+      "metrics": {},
+      "code_sha256": "621be88baaf2ea2dc735398269efc7e6ede623a45f01e14ccd1bfbd503a32810",
+      "resume_sha256": "6ad038d5d1805aa3b1560f8430f4cb0ca6cce12977c70af9d956b2dda8597d71",
+      "finished_utc": "2026-11-26T16:16:17+00:00",
+      "binaries": [
+        {
+          "path": "build-variants/x149/bin/nosp_x149_gpu_visibility.exe",
+          "sha256": "97aff2287767b6e3cdeaeebb37418b5d21a40a45abb4bc8af21a62dae67c3c6c",
+          "stage": "holes_lod"
+        }
+      ],
+      "cosmetic_accepted": [
+        {
+          "code_sha256": "0f9c248e42096de679a1854794353ecba73b6b9239e5a717612225d8b63227ee",
+          "resume_sha256": "d8b8408b22db95d91519bccb88c8b7bd9958bfe73e96c115737019e11b3a8df8",
+          "reason": "summary stage only: four values read from a csv are converted to numbers before they are added; no counted number changes",
+          "utc": "2026-11-26T16:16:35+00:00"
+        }
+      ]
+    },
+    "summary": {
+      "outputs": {
+        "_decision": {
+          "verdict": "PASS",
+          "passed": 9576,
+          "total": 9576,
+          "report": "reports/summary.md",
+          "detail": "every run must satisfy pins_match == 1 and finished == 1 and lookups_equal_kept == 1 and hit_rate_in_unit == 1 and answered_within_budget == 1 and split_identity == 1: 9576/9576 pass; MEASUREMENT ONLY. PASS means the count is valid, never a win."
+        }
+      },
+      "seconds": 0.2,
+      "metrics": {
+        "hit_rate_shared_10": 0.9214365881032548,
+        "hit_rate_per_object_10": 0.9197099197099197,
+        "calls_per_frame_shared_10": 0.337037037037037,
+        "calls_per_frame_per_object_10": 0.34444444444444444,
+        "hit_rate_shared_40": 0.9600570613409415,
+        "hit_rate_per_object_40": 0.9583544245547835,
+        "calls_per_frame_shared_40": 0.6418518518518519,
+        "calls_per_frame_per_object_40": 0.6703703703703704,
+        "hit_rate_shared_160": 0.9713881804626453,
+        "hit_rate_per_object_160": 0.9665767666973576,
+        "calls_per_frame_shared_160": 1.2866666666666666,
+        "calls_per_frame_per_object_160": 1.5192592592592593,
+        "hit_rate_shared_640": 0.9806186028686706,
+        "hit_rate_per_object_640": 0.9721841857100412,
+        "calls_per_frame_shared_640": 3.170185185185185,
+        "calls_per_frame_per_object_640": 4.785,
+        "settings_with_go_pattern": 26.0,
+        "calls_per_frame_S640_fixed2": 3.170185185185185,
+        "calls_per_frame_S640_fixed16": 1.6237037037037036,
+        "calls_per_frame_S640_best": 1.6237037037037036,
+        "pooled_pixel_wrong_share_S640_fixed2": 0.006365780652992537,
+        "pooled_pixel_wrong_share_S640_fixed16": 0.006614066788970578,
+        "pooled_pixel_wrong_share_S640_best": 0.006620963626081079,
+        "stale_share_S640_best_B4": 0.09092269401850728,
+        "unculled_share_S640_best_B4": 0.06035640929583651
+      },
+      "code_sha256": "0f9c248e42096de679a1854794353ecba73b6b9239e5a717612225d8b63227ee",
+      "resume_sha256": "d8b8408b22db95d91519bccb88c8b7bd9958bfe73e96c115737019e11b3a8df8",
+      "finished_utc": "2026-11-26T16:16:35+00:00",
+      "binaries": []
+    }
+  },
+  "cosmetic_overrides": [
+    {
+      "reason": "summary stage only: four values read from a csv are converted to numbers before they are added; no counted number changes",
+      "utc": "2026-11-26T16:16:35+00:00",
+      "env": "NOSP_COSMETIC_CHANGE",
+      "code_sha256": "0f9c248e42096de679a1854794353ecba73b6b9239e5a717612225d8b63227ee",
+      "resume_sha256": "d8b8408b22db95d91519bccb88c8b7bd9958bfe73e96c115737019e11b3a8df8",
+      "stages": [
+        "source",
+        "scenes",
+        "count",
+        "holes",
+        "gpu_infer",
+        "count_lod",
+        "count_budget",
+        "holes_lod"
+      ],
+      "from_code_sha256": {
+        "source": "621be88baaf2ea2dc735398269efc7e6ede623a45f01e14ccd1bfbd503a32810",
+        "scenes": "621be88baaf2ea2dc735398269efc7e6ede623a45f01e14ccd1bfbd503a32810",
+        "count": "621be88baaf2ea2dc735398269efc7e6ede623a45f01e14ccd1bfbd503a32810",
+        "holes": "621be88baaf2ea2dc735398269efc7e6ede623a45f01e14ccd1bfbd503a32810",
+        "gpu_infer": "621be88baaf2ea2dc735398269efc7e6ede623a45f01e14ccd1bfbd503a32810",
+        "count_lod": "621be88baaf2ea2dc735398269efc7e6ede623a45f01e14ccd1bfbd503a32810",
+        "count_budget": "621be88baaf2ea2dc735398269efc7e6ede623a45f01e14ccd1bfbd503a32810",
+        "holes_lod": "621be88baaf2ea2dc735398269efc7e6ede623a45f01e14ccd1bfbd503a32810"
+      }
+    }
+  ]
+}

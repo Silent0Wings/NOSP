@@ -1,0 +1,32 @@
+[
+ {
+  "mesh": "dragon_res3",
+  "views": 12,
+  "curved_S": 0.3308002676934716,
+  "planar_S": 0.10222411915233605,
+  "mask_S": 0.37569809500843987,
+  "mask_P": 0.005383393291870152,
+  "curved_S_at_mask_P": 0.36642625704565857,
+  "delta_points": 26.045293618515377,
+  "has_headroom": true,
+  "mask_matches_curved": true,
+  "set": "large",
+  "fit_seconds": 2.629910800000001,
+  "device": "cuda"
+ },
+ {
+  "mesh": "T100k_1",
+  "views": 12,
+  "curved_S": 0.07362353707741273,
+  "planar_S": 0.028955163286752177,
+  "mask_S": 0.6867530941512954,
+  "mask_P": 0.0055426237421967745,
+  "curved_S_at_mask_P": 0.2772613939435447,
+  "delta_points": 4.565571510913967,
+  "has_headroom": false,
+  "mask_matches_curved": true,
+  "set": "large",
+  "fit_seconds": 0.9537404000000009,
+  "device": "cuda"
+ }
+]

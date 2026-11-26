@@ -1,0 +1,48 @@
+{
+ "chosen_K": 32,
+ "mean_inner_ratio_by_K": {
+  "32": 0.9889185894368245
+ },
+ "rows": [
+  {
+   "mesh": "high_depth_complexity",
+   "K": 32,
+   "seed": 1337,
+   "inner_ratio": 1.008363752488903,
+   "best_step": 2000,
+   "steps_run": 4000,
+   "reached_max_steps": false,
+   "val_mse": 0.003121120499404915,
+   "seconds": 13.62044882774353
+  },
+  {
+   "mesh": "elongated_diagonal",
+   "K": 32,
+   "seed": 1337,
+   "inner_ratio": 0.9873107056762036,
+   "best_step": 2000,
+   "steps_run": 4000,
+   "reached_max_steps": false,
+   "val_mse": 0.00030273719349667514,
+   "seconds": 12.042213678359985
+  },
+  {
+   "mesh": "ellipsoid_cluster",
+   "K": 32,
+   "seed": 1337,
+   "inner_ratio": 0.9710813101453669,
+   "best_step": 2000,
+   "steps_run": 4000,
+   "reached_max_steps": false,
+   "val_mse": 0.0001418098516551587,
+   "seconds": 12.275120735168457
+  }
+ ],
+ "device": {
+  "device": "cuda",
+  "device_name": "NVIDIA GeForce RTX 3080 Laptop GPU",
+  "torch_build": "torch 2.8.0+cu126 (cuda 12.6)"
+ },
+ "precision": "fp32",
+ "selection_rule": "lowest mean inner-cap pooled ratio over meshes and seeds; ties to the smaller K"
+}

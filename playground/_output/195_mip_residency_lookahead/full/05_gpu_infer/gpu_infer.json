@@ -1,0 +1,46 @@
+{
+ "cpu_numpy_float32": {
+  "1": {
+   "per_call_us": 224.69999998975254,
+   "per_view_us": 224.69999998975254
+  },
+  "2": {
+   "per_call_us": 300.450000011665,
+   "per_view_us": 150.2250000058325
+  },
+  "4": {
+   "per_call_us": 395.1999999998179,
+   "per_view_us": 98.79999999995448
+  },
+  "8": {
+   "per_call_us": 624.0499999989879,
+   "per_view_us": 78.00624999987349
+  }
+ },
+ "gpu_cuda": {
+  "status": "measured",
+  "device_name": "NVIDIA GeForce RTX 3080 Laptop GPU",
+  "torch": "2.8.0+cu126",
+  "batches": {
+   "1": {
+    "per_call_us": 305.75000000965247,
+    "per_view_us": 305.75000000965247
+   },
+   "2": {
+    "per_call_us": 300.5000000086966,
+    "per_view_us": 150.2500000043483
+   },
+   "4": {
+    "per_call_us": 316.5499999937538,
+    "per_view_us": 79.13749999843844
+   },
+   "8": {
+    "per_call_us": 323.5000000074706,
+    "per_view_us": 40.437500000933824
+   }
+  }
+ },
+ "power_plan": "Turbo",
+ "indicative": false,
+ "note": "inference only; one hidden layer; a batch is the K views of one look-ahead batch"
+}

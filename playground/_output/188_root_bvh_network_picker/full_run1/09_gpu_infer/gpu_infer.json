@@ -1,0 +1,80 @@
+{
+ "gpu_available": true,
+ "device_name": "NVIDIA GeForce RTX 3080 Laptop GPU",
+ "torch": "2.8.0+cu126",
+ "precision": "fp32",
+ "meshes": {
+  "high_depth_complexity": {
+   "batch1_p50_us": 392.4000000097294,
+   "batch1_p95_us": 422.2250000225358,
+   "batched_us_per_view": 2.0583333335050864,
+   "agreement_with_cpu": 1.0,
+   "batched_agreement_with_cpu": 1.0,
+   "views": 216
+  },
+  "elongated_diagonal": {
+   "batch1_p50_us": 383.45000001527296,
+   "batch1_p95_us": 417.7250000054755,
+   "batched_us_per_view": 1.8689814814470755,
+   "agreement_with_cpu": 1.0,
+   "batched_agreement_with_cpu": 1.0,
+   "views": 216
+  },
+  "ellipsoid_cluster": {
+   "batch1_p50_us": 385.7500000208347,
+   "batch1_p95_us": 432.6999999761938,
+   "batched_us_per_view": 2.056018518432952,
+   "agreement_with_cpu": 1.0,
+   "batched_agreement_with_cpu": 1.0,
+   "views": 216
+  },
+  "curved_torus": {
+   "batch1_p50_us": 388.8499999789019,
+   "batch1_p95_us": 420.80000000055406,
+   "batched_us_per_view": 1.9078703706588418,
+   "agreement_with_cpu": 1.0,
+   "batched_agreement_with_cpu": 1.0,
+   "views": 216
+  },
+  "suzane_lvl_1": {
+   "batch1_p50_us": 383.25000008399,
+   "batch1_p95_us": 409.04999994495483,
+   "batched_us_per_view": 1.89861111142296,
+   "agreement_with_cpu": 1.0,
+   "batched_agreement_with_cpu": 1.0,
+   "views": 216
+  },
+  "bunny": {
+   "batch1_p50_us": 384.40000002992747,
+   "batch1_p95_us": 421.625000029735,
+   "batched_us_per_view": 1.9685185184959697,
+   "agreement_with_cpu": 1.0,
+   "batched_agreement_with_cpu": 1.0,
+   "views": 216
+  },
+  "dragon_res4": {
+   "batch1_p50_us": 383.69999992937665,
+   "batch1_p95_us": 405.74999997033956,
+   "batched_us_per_view": 1.930555555418323,
+   "agreement_with_cpu": 1.0,
+   "batched_agreement_with_cpu": 1.0,
+   "views": 216
+  },
+  "dragon_res3": {
+   "batch1_p50_us": 387.25000001704757,
+   "batch1_p95_us": 434.3750000259661,
+   "batched_us_per_view": 1.7342592591965647,
+   "agreement_with_cpu": 1.0,
+   "batched_agreement_with_cpu": 1.0,
+   "views": 216
+  },
+  "crytek_sponza": {
+   "batch1_p50_us": 380.9999999475622,
+   "batch1_p95_us": 424.55000001950793,
+   "batched_us_per_view": 1.8189814817838448,
+   "agreement_with_cpu": 1.0,
+   "batched_agreement_with_cpu": 1.0,
+   "views": 216
+  }
+ }
+}

@@ -1,0 +1,33 @@
+{
+ "per_tier": {
+  "quick": {
+   "rows": 106,
+   "reps": 200,
+   "warmup": 20,
+   "gpu_batch1_us": {
+    "p50": 268.000000000157,
+    "p95": 310.81000000026114,
+    "n": 200
+   },
+   "cpu_batch1_us": {
+    "p50": 26.199999999754198,
+    "p95": 29.230000000746116,
+    "n": 200
+   },
+   "gpu_batched_per_view_us": {
+    "p50": 2.2773584905676345,
+    "p95": 2.330566037732482,
+    "n": 5
+   },
+   "feedback_plan_python_us": {
+    "p50": 63.74999999980702,
+    "p95": 71.99999999984996,
+    "n": 106
+   },
+   "textures": 16,
+   "combo": "quick_pair|20280100|coarse"
+  }
+ },
+ "power_plan": "Turbo",
+ "indicative": false
+}

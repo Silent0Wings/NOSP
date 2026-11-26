@@ -1,0 +1,330 @@
+{
+  "fingerprint": "00087c9da6ce92ef",
+  "config_fingerprint": "6d3f7f81d6439bf6",
+  "stages": {
+    "pins": {
+      "outputs": {
+        "pins": {
+          "pins": 34,
+          "tool_built": true,
+          "dir": "playground/_output/188_root_bvh_network_picker/quick/01_pins"
+        }
+      },
+      "seconds": 0.0,
+      "metrics": {},
+      "code_sha256": "f249574aa106bcb6f6b041111e8f57f960914e25af28c142b8088c10648d5918",
+      "resume_sha256": "8787628d5018b3765187d9de513be58e18d1061318519a5b335af680c60290bb",
+      "finished_utc": "2026-11-26T06:56:52+00:00",
+      "binaries": []
+    },
+    "parity": {
+      "outputs": {
+        "parity": {
+          "dir": "playground/_output/188_root_bvh_network_picker/quick/02_parity",
+          "parity": {
+            "high_depth_complexity": {
+              "knn75_ratio_vs_sah": 0.9443381313955698,
+              "oracle_ratio_vs_sah": 0.8464213870159355,
+              "k_beta_lam": [
+                1,
+                0.5,
+                0.0
+              ]
+            },
+            "elongated_diagonal": {
+              "knn75_ratio_vs_sah": 0.9852799986711192,
+              "oracle_ratio_vs_sah": 0.9794724055754157,
+              "k_beta_lam": [
+                3,
+                1.0,
+                8.0
+              ]
+            },
+            "ellipsoid_cluster": {
+              "knn75_ratio_vs_sah": 0.9810827356593987,
+              "oracle_ratio_vs_sah": 0.9659520223636018,
+              "k_beta_lam": [
+                15,
+                0.5,
+                8.0
+              ]
+            }
+          }
+        }
+      },
+      "seconds": 3.5,
+      "metrics": {},
+      "code_sha256": "f249574aa106bcb6f6b041111e8f57f960914e25af28c142b8088c10648d5918",
+      "resume_sha256": "8787628d5018b3765187d9de513be58e18d1061318519a5b335af680c60290bb",
+      "finished_utc": "2026-11-26T06:56:56+00:00",
+      "binaries": []
+    },
+    "precheck": {
+      "outputs": {
+        "precheck": {
+          "file": "playground/_output/188_root_bvh_network_picker/quick/03_precheck/precheck.json",
+          "queued": [
+            "high_depth_complexity"
+          ],
+          "dir": "playground/_output/188_root_bvh_network_picker/quick/03_precheck"
+        }
+      },
+      "seconds": 0.0,
+      "metrics": {},
+      "code_sha256": "f249574aa106bcb6f6b041111e8f57f960914e25af28c142b8088c10648d5918",
+      "resume_sha256": "8787628d5018b3765187d9de513be58e18d1061318519a5b335af680c60290bb",
+      "finished_utc": "2026-11-26T06:56:56+00:00",
+      "binaries": []
+    },
+    "dense": {
+      "outputs": {
+        "dense": {
+          "dir": "playground/_output/188_root_bvh_network_picker/quick/04_dense",
+          "dense": {
+            "high_depth_complexity": "playground/_output/188_root_bvh_network_picker/quick/04_dense/high_depth_complexity/dense.npz",
+            "elongated_diagonal": "playground/_output/188_root_bvh_network_picker/quick/04_dense/elongated_diagonal/dense.npz",
+            "ellipsoid_cluster": "playground/_output/188_root_bvh_network_picker/quick/04_dense/ellipsoid_cluster/dense.npz"
+          },
+          "summary": {
+            "high_depth_complexity": {
+              "dense_directions": 240,
+              "dense_views": 1440,
+              "min_train_to_cap_deg": 12.996766004584087,
+              "closest_dense_to_cap_deg": 13.639429677572933
+            },
+            "elongated_diagonal": {
+              "dense_directions": 240,
+              "dense_views": 1440,
+              "min_train_to_cap_deg": 12.99676504479863,
+              "closest_dense_to_cap_deg": 13.639430993458339
+            },
+            "ellipsoid_cluster": {
+              "dense_directions": 240,
+              "dense_views": 1440,
+              "min_train_to_cap_deg": 12.996763226666207,
+              "closest_dense_to_cap_deg": 13.639430074494104
+            }
+          }
+        }
+      },
+      "seconds": 51.8,
+      "metrics": {},
+      "code_sha256": "f249574aa106bcb6f6b041111e8f57f960914e25af28c142b8088c10648d5918",
+      "resume_sha256": "8787628d5018b3765187d9de513be58e18d1061318519a5b335af680c60290bb",
+      "finished_utc": "2026-11-26T06:57:47+00:00",
+      "binaries": [
+        {
+          "path": "build-variants/x188/bin/nosp_x188_pick.exe",
+          "sha256": "06e9a5e19c504f1095ee1d3cbfe76709189d27c34d0d7c76ae5cfb1a3f3b6d05",
+          "stage": "dense"
+        }
+      ]
+    },
+    "train": {
+      "outputs": {
+        "train": {
+          "dir": "playground/_output/188_root_bvh_network_picker/quick/05_train",
+          "selection": "playground/_output/188_root_bvh_network_picker/quick/05_train/selection.json",
+          "chosen": "A",
+          "seeds": [
+            1337
+          ],
+          "device": {
+            "device": "cuda",
+            "device_name": "NVIDIA GeForce RTX 3080 Laptop GPU",
+            "torch_build": "torch 2.8.0+cu126 (cuda 12.6)"
+          },
+          "capped_fits": {
+            "high_depth_complexity": 0,
+            "elongated_diagonal": 0,
+            "ellipsoid_cluster": 0
+          }
+        },
+        "prediction_provenance": [
+          {
+            "mesh": "high_depth_complexity",
+            "config": "A",
+            "seed": 1337,
+            "model_sha256": "059e50047ad281c2ce970bff0315741dfbfe9cba8fd1a7475c70a0158b915c5a",
+            "train_sha256": "86e222c8f13d8477c833e3c4a5144b3b56081ea63379744aefd3aaf44ce96bf8",
+            "eval_sha256": "5e2aa43f3a493e34dfae89d43b8fb1ce33a71d3a22f1727a89d3985d7d881d9c",
+            "model": "playground/_output/188_root_bvh_network_picker/quick/05_train/high_depth_complexity/model_A_1337.npz"
+          },
+          {
+            "mesh": "elongated_diagonal",
+            "config": "A",
+            "seed": 1337,
+            "model_sha256": "2bd34dca4f573182377e6fed5691a496909c8e24f6368692d4cad42f50b23423",
+            "train_sha256": "86e222c8f13d8477c833e3c4a5144b3b56081ea63379744aefd3aaf44ce96bf8",
+            "eval_sha256": "5e2aa43f3a493e34dfae89d43b8fb1ce33a71d3a22f1727a89d3985d7d881d9c",
+            "model": "playground/_output/188_root_bvh_network_picker/quick/05_train/elongated_diagonal/model_A_1337.npz"
+          },
+          {
+            "mesh": "ellipsoid_cluster",
+            "config": "A",
+            "seed": 1337,
+            "model_sha256": "6318648e215758113ad1e0cb3eb6766da3bb7c91968e9802191cfe5ba3b473f5",
+            "train_sha256": "86e222c8f13d8477c833e3c4a5144b3b56081ea63379744aefd3aaf44ce96bf8",
+            "eval_sha256": "5e2aa43f3a493e34dfae89d43b8fb1ce33a71d3a22f1727a89d3985d7d881d9c",
+            "model": "playground/_output/188_root_bvh_network_picker/quick/05_train/ellipsoid_cluster/model_A_1337.npz"
+          }
+        ]
+      },
+      "seconds": 131.4,
+      "metrics": {},
+      "code_sha256": "f249574aa106bcb6f6b041111e8f57f960914e25af28c142b8088c10648d5918",
+      "resume_sha256": "8787628d5018b3765187d9de513be58e18d1061318519a5b335af680c60290bb",
+      "finished_utc": "2026-11-26T06:59:59+00:00",
+      "binaries": []
+    },
+    "small": {
+      "outputs": {
+        "small": {
+          "dir": "playground/_output/188_root_bvh_network_picker/quick/06_small",
+          "result": {
+            "high_depth_complexity": {
+              "knn_refit": {
+                "k": 1,
+                "beta": 0.5,
+                "lam": 0.0,
+                "inner_pooled": 0.990930701960881,
+                "grid_size": 80
+              },
+              "boosted": false
+            },
+            "elongated_diagonal": {
+              "knn_refit": {
+                "k": 3,
+                "beta": 1.0,
+                "lam": 2.0,
+                "inner_pooled": 0.9789582699025577,
+                "grid_size": 80
+              },
+              "boosted": false
+            },
+            "ellipsoid_cluster": {
+              "knn_refit": {
+                "k": 3,
+                "beta": 1.0,
+                "lam": 2.0,
+                "inner_pooled": 0.9702012323236839,
+                "grid_size": 80
+              },
+              "boosted": false
+            }
+          },
+          "feature_kind": "dir_logr"
+        }
+      },
+      "seconds": 7.2,
+      "metrics": {},
+      "code_sha256": "f249574aa106bcb6f6b041111e8f57f960914e25af28c142b8088c10648d5918",
+      "resume_sha256": "8787628d5018b3765187d9de513be58e18d1061318519a5b335af680c60290bb",
+      "finished_utc": "2026-11-26T07:00:06+00:00",
+      "binaries": []
+    },
+    "export": {
+      "outputs": {
+        "export": {
+          "dir": "playground/_output/188_root_bvh_network_picker/quick/07_export",
+          "export": {
+            "high_depth_complexity": {
+              "dir": "playground/_output/188_root_bvh_network_picker/quick/07_export/high_depth_complexity"
+            },
+            "elongated_diagonal": {
+              "dir": "playground/_output/188_root_bvh_network_picker/quick/07_export/elongated_diagonal"
+            },
+            "ellipsoid_cluster": {
+              "dir": "playground/_output/188_root_bvh_network_picker/quick/07_export/ellipsoid_cluster"
+            }
+          },
+          "seed": 1337,
+          "config": "A"
+        }
+      },
+      "seconds": 0.0,
+      "metrics": {},
+      "code_sha256": "f249574aa106bcb6f6b041111e8f57f960914e25af28c142b8088c10648d5918",
+      "resume_sha256": "8787628d5018b3765187d9de513be58e18d1061318519a5b335af680c60290bb",
+      "finished_utc": "2026-11-26T07:00:06+00:00",
+      "binaries": []
+    },
+    "latency": {
+      "outputs": {
+        "latency": {
+          "dir": "playground/_output/188_root_bvh_network_picker/quick/08_latency",
+          "latency": {
+            "high_depth_complexity": {
+              "file": "playground/_output/188_root_bvh_network_picker/quick/08_latency/high_depth_complexity/latency.json",
+              "agreement": {
+                "knn": 1.0,
+                "mlp": 1.0,
+                "table": 1.0,
+                "linear": 1.0
+              }
+            },
+            "elongated_diagonal": {
+              "file": "playground/_output/188_root_bvh_network_picker/quick/08_latency/elongated_diagonal/latency.json",
+              "agreement": {
+                "knn": 1.0,
+                "mlp": 1.0,
+                "table": 1.0,
+                "linear": 1.0
+              }
+            },
+            "ellipsoid_cluster": {
+              "file": "playground/_output/188_root_bvh_network_picker/quick/08_latency/ellipsoid_cluster/latency.json",
+              "agreement": {
+                "knn": 1.0,
+                "mlp": 1.0,
+                "table": 1.0,
+                "linear": 1.0
+              }
+            }
+          }
+        }
+      },
+      "seconds": 6.6,
+      "metrics": {},
+      "code_sha256": "f249574aa106bcb6f6b041111e8f57f960914e25af28c142b8088c10648d5918",
+      "resume_sha256": "8787628d5018b3765187d9de513be58e18d1061318519a5b335af680c60290bb",
+      "finished_utc": "2026-11-26T07:00:13+00:00",
+      "binaries": [
+        {
+          "path": "build-variants/x188/bin/nosp_x188_pick.exe",
+          "sha256": "06e9a5e19c504f1095ee1d3cbfe76709189d27c34d0d7c76ae5cfb1a3f3b6d05",
+          "stage": "latency"
+        }
+      ]
+    },
+    "gpu_infer": {
+      "outputs": {
+        "gpu_infer": {
+          "file": "playground/_output/188_root_bvh_network_picker/quick/09_gpu_infer/gpu_infer.json",
+          "gpu_available": true,
+          "dir": "playground/_output/188_root_bvh_network_picker/quick/09_gpu_infer"
+        }
+      },
+      "seconds": 0.3,
+      "metrics": {},
+      "code_sha256": "f249574aa106bcb6f6b041111e8f57f960914e25af28c142b8088c10648d5918",
+      "resume_sha256": "8787628d5018b3765187d9de513be58e18d1061318519a5b335af680c60290bb",
+      "finished_utc": "2026-11-26T07:00:13+00:00",
+      "binaries": []
+    },
+    "score": {
+      "outputs": {
+        "score": {
+          "file": "playground/_output/188_root_bvh_network_picker/quick/10_score/scores.json",
+          "dir": "playground/_output/188_root_bvh_network_picker/quick/10_score"
+        }
+      },
+      "seconds": 0.0,
+      "metrics": {},
+      "code_sha256": "f249574aa106bcb6f6b041111e8f57f960914e25af28c142b8088c10648d5918",
+      "resume_sha256": "8787628d5018b3765187d9de513be58e18d1061318519a5b335af680c60290bb",
+      "finished_utc": "2026-11-26T07:00:13+00:00",
+      "binaries": []
+    }
+  }
+}

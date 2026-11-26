@@ -1,0 +1,86 @@
+{
+ "per_mesh": {
+  "high_depth_complexity": {
+   "arms": {
+    "rbf_full": {
+     "p50_us": 1.170313,
+     "p95_us": 1.188281,
+     "share_of_traversal_est": 0.003984725646544759,
+     "bytes": 20444
+    },
+    "rbf_top8": {
+     "p50_us": 0.888281,
+     "p95_us": 0.905469,
+     "share_of_traversal_est": 0.0030244525029102685,
+     "bytes": 20444
+    },
+    "knn_refit (feature build + lookup; measured here, by idea 188's native tool on these queries)": {
+     "p50_us": 6.7078,
+     "p95_us": 6.9605,
+     "share_of_traversal_est": 0.022838969311537113,
+     "bytes": 1566732
+    }
+   },
+   "gap_points_picker_vs_reference": -9.193775912474988,
+   "decides": "neither",
+   "agreement_top8_vs_full": 1.0
+  },
+  "elongated_diagonal": {
+   "arms": {
+    "rbf_full": {
+     "p50_us": 1.167969,
+     "p95_us": 1.189453,
+     "share_of_traversal_est": null,
+     "bytes": 18728
+    },
+    "rbf_top8": {
+     "p50_us": 0.798438,
+     "p95_us": 0.826562,
+     "share_of_traversal_est": null,
+     "bytes": 18728
+    },
+    "knn_refit (feature build + lookup; measured here, by idea 188's native tool on these queries)": {
+     "p50_us": 7.4383,
+     "p95_us": 8.208200000000001,
+     "share_of_traversal_est": null,
+     "bytes": 1566732
+    }
+   },
+   "gap_points_picker_vs_reference": -0.13519430539811195,
+   "decides": "neither",
+   "agreement_top8_vs_full": 1.0
+  },
+  "ellipsoid_cluster": {
+   "arms": {
+    "rbf_full": {
+     "p50_us": 1.110547,
+     "p95_us": 1.138672,
+     "share_of_traversal_est": null,
+     "bytes": 18596
+    },
+    "rbf_top8": {
+     "p50_us": 0.804297,
+     "p95_us": 0.833203,
+     "share_of_traversal_est": null,
+     "bytes": 18596
+    },
+    "knn_refit (feature build + lookup; measured here, by idea 188's native tool on these queries)": {
+     "p50_us": 7.0695,
+     "p95_us": 7.9418,
+     "share_of_traversal_est": null,
+     "bytes": 1566732
+    }
+   },
+   "gap_points_picker_vs_reference": 1.2060886455615205,
+   "decides": "pick quality",
+   "agreement_top8_vs_full": 0.9907407407407407
+  }
+ },
+ "capped_fits": {
+  "high_depth_complexity": 0,
+  "elongated_diagonal": 0,
+  "ellipsoid_cluster": 0
+ },
+ "chosen_K": 32,
+ "traversal_estimate": "idea 81's sah_ns_per_ray x 64 x 64 rays; only meshes in 81's record"
+}

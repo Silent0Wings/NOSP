@@ -1,0 +1,202 @@
+{
+  "fingerprint": "69df664d767c5b33",
+  "config_fingerprint": "c5e450b0a511f6a1",
+  "stages": {
+    "source": {
+      "outputs": {
+        "pins_match": true,
+        "pins_n": 50,
+        "train_range_units": [
+          1.6,
+          9.5
+        ]
+      },
+      "seconds": 0.0,
+      "metrics": {},
+      "code_sha256": "621be88baaf2ea2dc735398269efc7e6ede623a45f01e14ccd1bfbd503a32810",
+      "resume_sha256": "6ad038d5d1805aa3b1560f8430f4cb0ca6cce12977c70af9d956b2dda8597d71",
+      "finished_utc": "2026-11-26T16:09:21+00:00",
+      "binaries": []
+    },
+    "scenes": {
+      "outputs": {
+        "scenes": [
+          "S10",
+          "S10_T100k1"
+        ],
+        "rebuild_max_abs_diff": {
+          "S10": 0.0,
+          "S40": 0.0,
+          "S160": 0.0
+        },
+        "rebuild_sha256": {
+          "S10": true,
+          "S40": true,
+          "S160": true
+        }
+      },
+      "seconds": 1.0,
+      "metrics": {},
+      "code_sha256": "621be88baaf2ea2dc735398269efc7e6ede623a45f01e14ccd1bfbd503a32810",
+      "resume_sha256": "6ad038d5d1805aa3b1560f8430f4cb0ca6cce12977c70af9d956b2dda8597d71",
+      "finished_utc": "2026-11-26T16:09:22+00:00",
+      "binaries": []
+    },
+    "count": {
+      "outputs": {
+        "count_rows": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\200_many_copies_shared_onion\\quick\\03_count\\count_rows.csv",
+        "rows": 384,
+        "hit_record_sets": 8
+      },
+      "seconds": 7.6,
+      "metrics": {},
+      "code_sha256": "621be88baaf2ea2dc735398269efc7e6ede623a45f01e14ccd1bfbd503a32810",
+      "resume_sha256": "6ad038d5d1805aa3b1560f8430f4cb0ca6cce12977c70af9d956b2dda8597d71",
+      "finished_utc": "2026-11-26T16:09:29+00:00",
+      "binaries": []
+    },
+    "holes": {
+      "outputs": {
+        "holes_csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\200_many_copies_shared_onion\\quick\\04_holes\\holes_rows.csv",
+        "holes_pairs": 160,
+        "truth_poses": 149,
+        "net_seeds": [
+          "1337",
+          "2024",
+          "7"
+        ],
+        "holes_reuse": {
+          "from_count_stage": 4,
+          "replayed": 0
+        },
+        "truth_parts_check": {
+          "written": true,
+          "parts": 1464,
+          "pinned_parts": 1464,
+          "count_equal": true,
+          "bytes_equal": true
+        },
+        "train_range_units": [
+          1.6,
+          9.5
+        ]
+      },
+      "seconds": 5.2,
+      "metrics": {},
+      "code_sha256": "621be88baaf2ea2dc735398269efc7e6ede623a45f01e14ccd1bfbd503a32810",
+      "resume_sha256": "6ad038d5d1805aa3b1560f8430f4cb0ca6cce12977c70af9d956b2dda8597d71",
+      "finished_utc": "2026-11-26T16:09:35+00:00",
+      "binaries": [
+        {
+          "path": "build-variants/x149/bin/nosp_x149_gpu_visibility.exe",
+          "sha256": "97aff2287767b6e3cdeaeebb37418b5d21a40a45abb4bc8af21a62dae67c3c6c",
+          "stage": "holes"
+        }
+      ]
+    },
+    "gpu_infer": {
+      "outputs": {
+        "gpu_json": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\200_many_copies_shared_onion\\quick\\05_gpu_infer\\gpu_infer.json"
+      },
+      "seconds": 0.2,
+      "metrics": {},
+      "code_sha256": "621be88baaf2ea2dc735398269efc7e6ede623a45f01e14ccd1bfbd503a32810",
+      "resume_sha256": "6ad038d5d1805aa3b1560f8430f4cb0ca6cce12977c70af9d956b2dda8597d71",
+      "finished_utc": "2026-11-26T16:09:35+00:00",
+      "binaries": []
+    },
+    "count_lod": {
+      "outputs": {
+        "lod_rows": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\200_many_copies_shared_onion\\quick\\06_count_lod\\lod_rows.csv",
+        "lod_shell_table": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\200_many_copies_shared_onion\\quick\\06_count_lod\\lod_shell_table.csv",
+        "nearest_shell": {
+          "S10": -1,
+          "S10_T100k1": 0
+        },
+        "lod_rows_n": 192
+      },
+      "seconds": 7.3,
+      "metrics": {},
+      "code_sha256": "621be88baaf2ea2dc735398269efc7e6ede623a45f01e14ccd1bfbd503a32810",
+      "resume_sha256": "6ad038d5d1805aa3b1560f8430f4cb0ca6cce12977c70af9d956b2dda8597d71",
+      "finished_utc": "2026-11-26T16:09:42+00:00",
+      "binaries": []
+    },
+    "count_budget": {
+      "outputs": {
+        "budget_rows": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\200_many_copies_shared_onion\\quick\\07_count_budget\\budget_rows.csv",
+        "budget_summary": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\200_many_copies_shared_onion\\quick\\07_count_budget\\budget_summary.csv",
+        "budget_shell": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\200_many_copies_shared_onion\\quick\\07_count_budget\\budget_shell.csv",
+        "best_lod": {
+          "d0": 2.0,
+          "p": 1.0,
+          "zmax": 16.0,
+          "z0": 2.0,
+          "L": 1.0,
+          "zone_at_nearest": 2.0,
+          "nearest_shell": 0,
+          "calls_per_frame": 0.12083333333333333,
+          "candidates": 12,
+          "label": "lod d0=2 p=1 zmax=16 L=1",
+          "rule": "fewest shared network calls per frame at S640_T100k1 among the settings whose zone at the nearest occupied shell is still z0; ties to the smaller zmax",
+          "scene_used": "S10_T100k1"
+        },
+        "budget_reconcile": {
+          "S10": {
+            "hits_mine": 3991,
+            "hits_first_count": 3991,
+            "calls_mine": 190,
+            "calls_first_count": 190,
+            "equal": true
+          },
+          "S10_T100k1": {
+            "hits_mine": 3295,
+            "hits_first_count": 3295,
+            "calls_mine": 178,
+            "calls_first_count": 178,
+            "equal": true
+          }
+        },
+        "budget_rows_n": 32
+      },
+      "seconds": 2.3,
+      "metrics": {},
+      "code_sha256": "621be88baaf2ea2dc735398269efc7e6ede623a45f01e14ccd1bfbd503a32810",
+      "resume_sha256": "6ad038d5d1805aa3b1560f8430f4cb0ca6cce12977c70af9d956b2dda8597d71",
+      "finished_utc": "2026-11-26T16:09:44+00:00",
+      "binaries": []
+    },
+    "holes_lod": {
+      "outputs": {
+        "holes_lod_rows": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\200_many_copies_shared_onion\\quick\\08_holes_lod\\holes_lod_rows.csv",
+        "holes_lod_pairs": 160,
+        "holes_lod_poses": 62,
+        "holes_lod_parts_check": {
+          "written": true,
+          "parts": 1464,
+          "pinned_parts": 1464,
+          "count_equal": true,
+          "bytes_equal": true
+        },
+        "holes_lod_metrics": {
+          "best_lod|S10_T100k1": 0.0006707168642562294,
+          "best_lod_budget_4|S10_T100k1": 0.0008357970225960184,
+          "fixed_zone_16|S10_T100k1": 0.0007250993127094372,
+          "fixed_zone_2|S10_T100k1": 0.0006733065046587631
+        }
+      },
+      "seconds": 2.3,
+      "metrics": {},
+      "code_sha256": "621be88baaf2ea2dc735398269efc7e6ede623a45f01e14ccd1bfbd503a32810",
+      "resume_sha256": "6ad038d5d1805aa3b1560f8430f4cb0ca6cce12977c70af9d956b2dda8597d71",
+      "finished_utc": "2026-11-26T16:09:47+00:00",
+      "binaries": [
+        {
+          "path": "build-variants/x149/bin/nosp_x149_gpu_visibility.exe",
+          "sha256": "97aff2287767b6e3cdeaeebb37418b5d21a40a45abb4bc8af21a62dae67c3c6c",
+          "stage": "holes_lod"
+        }
+      ]
+    }
+  }
+}
