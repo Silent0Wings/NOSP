@@ -121,6 +121,16 @@ def test_features_keep_direction_and_log_radius_first():
         PC.features(d, r, "bogus")
 
 
+def test_features_dir_logr_ff_layout():
+    d = np.array([[0.0, 0.0, 2.0], [0.6, 0.0, 0.8]])
+    r = np.array([0.5, -0.2])
+    ff = PC.features(d, r, "dir_logr_ff")
+    assert ff.shape == (2, 28) and ff.dtype == np.float32
+    assert np.array_equal(ff[:, :4], PC.features(d, r, "dir_logr"))
+    x = PC.unit_rows(d)[:, 0]
+    assert np.allclose(ff[:, 4], np.sin(np.pi * x), atol=1e-6)
+
+
 # -- bootstrap over whole directions ---------------------------------------------------------------------------
 
 def test_draws_are_whole_directions_and_add_up():

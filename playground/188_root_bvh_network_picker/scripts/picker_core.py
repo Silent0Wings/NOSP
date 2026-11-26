@@ -15,7 +15,8 @@ from typing import Any, Dict, Iterable, List, Mapping, Sequence, Tuple
 
 import numpy as np
 
-FEATURE_KINDS = ("dir_logr", "dir_logr_sh2")
+FEATURE_KINDS = ("dir_logr", "dir_logr_sh2", "dir_logr_ff")
+FF_OCTAVES = 4             # dir_logr_ff: frequencies 2^k * pi for k = 0..3
 DIRS_PER_SHELL = 240
 SHELLS = 6
 UNIT_SHELL = 2             # the shell whose radius scale is 1.0 (as in idea 73)
@@ -37,7 +38,9 @@ def unit_rows(v: Iterable[Any]) -> np.ndarray:
 
 def features(key_direction: Any, key_log_radius: Any, kind: str = "dir_logr") -> np.ndarray:
     """(n, F) float32. The first four columns are always the unit direction and the log radius (the kNN key uses
-    them). 'dir_logr_sh2' appends the five real l = 2 harmonics of the unit direction."""
+    them). 'dir_logr_sh2' appends the five real l = 2 harmonics of the unit direction. 'dir_logr_ff' (28 columns)
+    appends, for k = 0..3 and for each of x, y, z in turn, sin(2^k pi v) and cos(2^k pi v): a Fourier lift of the
+    unit direction for sharp view-to-view changes. Computed in float64, cast to float32 at the end."""
     if kind not in FEATURE_KINDS:
         raise ValueError(f"feature kind must be one of {FEATURE_KINDS}, got {kind!r}")
     d = unit_rows(key_direction)
@@ -45,6 +48,11 @@ def features(key_direction: Any, key_log_radius: Any, kind: str = "dir_logr") ->
     cols = [x, y, z, np.asarray(key_log_radius, np.float64)]
     if kind == "dir_logr_sh2":
         cols += [x * y, y * z, 3.0 * z * z - 1.0, x * z, x * x - y * y]
+    if kind == "dir_logr_ff":
+        for k in range(FF_OCTAVES):
+            freq = (2.0 ** k) * math.pi
+            for v in (x, y, z):
+                cols += [np.sin(freq * v), np.cos(freq * v)]
     return np.stack(cols, axis=1).astype(np.float32)
 
 

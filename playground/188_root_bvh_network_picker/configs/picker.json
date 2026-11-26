@@ -66,11 +66,13 @@
       {"name": "A", "features": "dir_logr", "learning_rate": 0.003},
       {"name": "B", "features": "dir_logr", "learning_rate": 0.001},
       {"name": "C", "features": "dir_logr_sh2", "learning_rate": 0.003},
-      {"name": "D", "features": "dir_logr_sh2", "learning_rate": 0.001}
+      {"name": "D", "features": "dir_logr_sh2", "learning_rate": 0.001},
+      {"name": "E", "features": "dir_logr_ff", "learning_rate": 0.003},
+      {"name": "F", "features": "dir_logr_ff", "learning_rate": 0.001}
     ],
     "seeds": [1337, 2024, 7],
-    "max_steps": 4000,
-    "patience": 300,
+    "max_steps": 40000,
+    "patience": 1000,
     "quick_configs": ["A"],
     "quick_seeds": [1337]
   },
@@ -89,7 +91,7 @@
     "parity": {"estimate_s": 300, "timeout_s": 900},
     "precheck": {"estimate_s": 60, "timeout_s": 300},
     "dense": {"estimate_s": 900, "timeout_s": 2700},
-    "train": {"estimate_s": 600, "timeout_s": 1800},
+    "train": {"estimate_s": 3000, "timeout_s": 9000},
     "small": {"estimate_s": 180, "timeout_s": 600},
     "export": {"estimate_s": 120, "timeout_s": 600},
     "latency": {"estimate_s": 180, "timeout_s": 600},

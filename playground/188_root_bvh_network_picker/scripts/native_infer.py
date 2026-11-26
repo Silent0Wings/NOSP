@@ -27,8 +27,8 @@ def write_queries(path: Any, feat: np.ndarray, shell: Sequence[int], table_index
     """raw_dir (n, 3) and raw_logr (n) feed the native feature build; feat is the stored feature matrix it must match."""
     feat = np.asarray(feat, np.float32)
     n, f = feat.shape
-    if f not in (4, 9):
-        raise ValueError(f"the native feature build knows 4 or 9 features, got {f}")
+    if f not in (4, 9, 28):
+        raise ValueError(f"the native feature build knows 4, 9 or 28 features, got {f}")
     with open(path, "wb") as fh:
         _put(fh, np.array([n, f]), "<u4")
         _put(fh, feat, "<f4")
