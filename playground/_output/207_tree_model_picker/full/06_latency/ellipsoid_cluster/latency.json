@@ -1,0 +1,70 @@
+{
+ "arms": {
+  "rf_pick": {
+   "queries": 216,
+   "build_p50_us": 0.040625,
+   "build_p95_us": 0.044922,
+   "p50_us": 2.725,
+   "p95_us": 2.935547,
+   "mean_us": 2.766784,
+   "agreement_cost": 1.0,
+   "ratio_native": 0.9796853582474652,
+   "ratio_python": 0.9796853582474652,
+   "model_bytes": 3052624
+  },
+  "rf_cost": {
+   "queries": 216,
+   "build_p50_us": 0.041406,
+   "build_p95_us": 0.061719,
+   "p50_us": 3.559375,
+   "p95_us": 5.277734,
+   "mean_us": 3.806645,
+   "agreement_cost": 0.9953703703703703,
+   "ratio_native": 0.9953411814558326,
+   "ratio_python": 0.9953289994606386,
+   "model_bytes": 28477064
+  },
+  "gbt_pick": {
+   "queries": 216,
+   "build_p50_us": 0.041016,
+   "build_p95_us": 0.041016,
+   "p50_us": 2.637109,
+   "p95_us": 3.084766,
+   "mean_us": 2.719869,
+   "agreement_cost": 1.0,
+   "ratio_native": 0.9802789391916326,
+   "ratio_python": 0.9802789391916326,
+   "model_bytes": 131758
+  },
+  "gbt_rerank": {
+   "queries": 216,
+   "build_p50_us": 5.121875,
+   "build_p95_us": 7.432031,
+   "p50_us": 8.673438,
+   "p95_us": 11.411719,
+   "mean_us": 8.9544,
+   "agreement_cost": 1.0,
+   "ratio_native": 0.9919276275835592,
+   "ratio_python": 0.9919276275835592,
+   "model_bytes": 47436
+  }
+ },
+ "knn": {
+  "knn": {
+   "queries": 216,
+   "samples": 648,
+   "p50_us": 7.7605,
+   "p95_us": 11.1445,
+   "mean_us": 8.1443
+  },
+  "features4": {
+   "queries": 216,
+   "samples": 648,
+   "p50_us": 0.0043,
+   "p95_us": 0.0047,
+   "mean_us": 0.0043
+  }
+ },
+ "knn_source": "measured here, by idea 188's native tool on these queries",
+ "knn_table_bytes": 1566732
+}

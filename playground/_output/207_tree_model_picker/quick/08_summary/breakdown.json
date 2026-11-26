@@ -1,0 +1,166 @@
+{
+ "per_mesh": {
+  "high_depth_complexity": {
+   "arms": {
+    "rf_pick": {
+     "build_p50_us": 0.041016,
+     "pick_p50_us": 1.264063,
+     "pick_p95_us": 1.514453,
+     "model_p50_us": 1.223047,
+     "build_share": 0.03244774983525346,
+     "model_share": 0.9675522501647466,
+     "ratio_worst_seed": 0.945801162610051,
+     "model_bytes": 607124,
+     "share_of_traversal_est": 0.0043039291667684694
+    },
+    "rf_cost": {
+     "build_p50_us": 0.040625,
+     "pick_p50_us": 3.482031,
+     "pick_p95_us": 5.402344,
+     "model_p50_us": 3.441406,
+     "build_share": 0.011667041447936564,
+     "model_share": 0.9883329585520635,
+     "ratio_worst_seed": 1.0124074225229092,
+     "model_bytes": 31284680,
+     "share_of_traversal_est": 0.011855749895766257
+    },
+    "gbt_pick": {
+     "build_p50_us": 0.041016,
+     "pick_p50_us": 0.765625,
+     "pick_p95_us": 0.858594,
+     "model_p50_us": 0.7246090000000001,
+     "build_share": 0.053571918367346934,
+     "model_share": 0.9464280816326531,
+     "ratio_worst_seed": 0.945801162610051,
+     "model_bytes": 44576,
+     "share_of_traversal_est": 0.002606828748493635
+    },
+    "gbt_rerank": {
+     "build_p50_us": 5.032422,
+     "pick_p50_us": 7.478906,
+     "pick_p95_us": 9.828516,
+     "model_p50_us": 2.446484,
+     "build_share": 0.6728821033450615,
+     "model_share": 0.32711789665493857,
+     "ratio_worst_seed": 0.9488162457374583,
+     "model_bytes": 47436,
+     "share_of_traversal_est": 0.02546445997463711
+    }
+   },
+   "gap_points_picker_vs_reference": -1.6710763689063879,
+   "decides": "quality of the pick",
+   "reference": "knn75"
+  },
+  "elongated_diagonal": {
+   "arms": {
+    "rf_pick": {
+     "build_p50_us": 0.040234,
+     "pick_p50_us": 5.442578,
+     "pick_p95_us": 7.605078,
+     "model_p50_us": 5.402344,
+     "build_share": 0.0073924526207984525,
+     "model_share": 0.9926075473792015,
+     "ratio_worst_seed": 0.9964292144274073,
+     "model_bytes": 12923304,
+     "share_of_traversal_est": null
+    },
+    "rf_cost": {
+     "build_p50_us": 0.041016,
+     "pick_p50_us": 2.484766,
+     "pick_p95_us": 2.993359,
+     "model_p50_us": 2.44375,
+     "build_share": 0.01650698697583595,
+     "model_share": 0.983493013024164,
+     "ratio_worst_seed": 0.9910603850620905,
+     "model_bytes": 28243460,
+     "share_of_traversal_est": null
+    },
+    "gbt_pick": {
+     "build_p50_us": 0.041406,
+     "pick_p50_us": 45.434766,
+     "pick_p95_us": 52.064453,
+     "model_p50_us": 45.39336,
+     "build_share": 0.0009113285628014458,
+     "model_share": 0.9990886714371985,
+     "ratio_worst_seed": 0.9941798967060943,
+     "model_bytes": 842664,
+     "share_of_traversal_est": null
+    },
+    "gbt_rerank": {
+     "build_p50_us": 4.975391,
+     "pick_p50_us": 9.603906,
+     "pick_p95_us": 10.834766,
+     "model_p50_us": 4.628515,
+     "build_share": 0.5180591105327353,
+     "model_share": 0.48194088946726465,
+     "ratio_worst_seed": 0.9892280116890763,
+     "model_bytes": 47436,
+     "share_of_traversal_est": null
+    }
+   },
+   "gap_points_picker_vs_reference": -0.2691845094187739,
+   "decides": "pick time share",
+   "reference": "knn75"
+  },
+  "ellipsoid_cluster": {
+   "arms": {
+    "rf_pick": {
+     "build_p50_us": 0.041016,
+     "pick_p50_us": 2.735156,
+     "pick_p95_us": 3.128516,
+     "model_p50_us": 2.69414,
+     "build_share": 0.014995853984196878,
+     "model_share": 0.9850041460158031,
+     "ratio_worst_seed": 0.9812157875698874,
+     "model_bytes": 3052624,
+     "share_of_traversal_est": null
+    },
+    "rf_cost": {
+     "build_p50_us": 0.041406,
+     "pick_p50_us": 3.365625,
+     "pick_p95_us": 4.726562,
+     "model_p50_us": 3.3242190000000003,
+     "build_share": 0.012302618384401113,
+     "model_share": 0.987697381615599,
+     "ratio_worst_seed": 0.9960150576413753,
+     "model_bytes": 28477064,
+     "share_of_traversal_est": null
+    },
+    "gbt_pick": {
+     "build_p50_us": 0.041016,
+     "pick_p50_us": 2.602734,
+     "pick_p95_us": 3.801953,
+     "model_p50_us": 2.561718,
+     "build_share": 0.015758813616758377,
+     "model_share": 0.9842411863832417,
+     "ratio_worst_seed": 0.9802789391916326,
+     "model_bytes": 131758,
+     "share_of_traversal_est": null
+    },
+    "gbt_rerank": {
+     "build_p50_us": 4.984766,
+     "pick_p50_us": 8.428906,
+     "pick_p95_us": 9.717578,
+     "model_p50_us": 3.44414,
+     "build_share": 0.5913894401005302,
+     "model_share": 0.40861055989946976,
+     "ratio_worst_seed": 0.9919276275835592,
+     "model_bytes": 47436,
+     "share_of_traversal_est": null
+    }
+   },
+   "gap_points_picker_vs_reference": -1.180408826663859,
+   "decides": "quality of the pick",
+   "reference": "knn75"
+  }
+ },
+ "chosen_arm": "gbt_rerank",
+ "mean_inner_ratio_by_arm": {
+  "rf_pick": 0.9797936172853751,
+  "rf_cost": 0.9823074118904213,
+  "gbt_pick": 0.9800765249719551,
+  "gbt_rerank": 0.9795244283177977
+ },
+ "device": "CPU only: tree ensembles of this size are a CPU method; no GPU arm",
+ "traversal_estimate": "idea 81's sah_ns_per_ray x 64 x 64 rays; only meshes in 81's record"
+}

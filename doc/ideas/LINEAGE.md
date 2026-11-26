@@ -38,7 +38,7 @@ its family, its full-run status and its parent, children and builds-on lists.
 - `doc/ideas/lineage.puml`: the same graph as PlantUML (render: `java -jar plantuml.jar -tsvg doc/ideas/lineage.puml`).
 - `tools/docs/build_idea_lineage.py`: rebuilds all three files from the catalog (`--check` reports stale files).
 
-Counts: 194 ideas, 51 roots, 172 variant edges, 119 builds-on edges.
+Counts: 195 ideas, 51 roots, 173 variant edges, 122 builds-on edges.
 
 Parent detection is a text rule (see the JSON's `rules`): it reads which earlier idea a description names first. A
 description that names a reused idea before its real parent gets the wrong parent; correct it in the catalog text.
@@ -248,6 +248,7 @@ graph LR
   n200["200 many copies shared onion"]:::pass
   n201["201 rbf tree picker"]:::fail
   n205["205 growth rule five percent"]:::pass
+  n207["207 tree model picker"]:::fail
   n1 --> n18
   n18 --> n19
   n18 --> n20
@@ -420,6 +421,7 @@ graph LR
   n167 --> n200
   n188 --> n201
   n194 --> n205
+  n188 --> n207
 ```
 
 ## Nodes
@@ -608,7 +610,7 @@ graph LR
 | 185 splat cutoff matched quality | culling | FAIL | 33 | 193 | Idea 33 rebuilt so the depth cutoff is learned with twin-safe splits and compared with a pose table, a constant and a teleport at the same quality. Idea 33 lost on a test that even a perfect answer fails: its teleport comparison counted sort keys without matching quality. |
 | 186 directional buckets clean gate0 | path | FAIL | 34 | - | Idea 34's Gate 0 measured again with separate rays for building, choosing and scoring, and a builder that no longer leaves fat leaves where no build ray passed. Idea 34 chose each direction's tree on the same rays it was built with, and its builder left leaves of up to 16 triangles wherever the sparse build rays missed. |
 | 187 mip residency headroom | culling | PASS | 113 | - | Idea 113 measured for room before any retry: an untimed count of the mip bytes a previous-frame plan misses against a plan that knows the view. Idea 113 never timed anything: its 2 % byte budget held every mip the scored views needed, so no plan could differ. |
-| 188 root bvh network picker | gradient | FAIL | 75 | 201 | Winner 75's per-view tree picker replaced by a small network, tested where the nearest-view lookup leaves room: one small synthetic mesh. The gain so far is seen on one small synthetic mesh. |
+| 188 root bvh network picker | gradient | FAIL | 75 | 201, 207 | Winner 75's per-view tree picker replaced by a small network, tested where the nearest-view lookup leaves room: one small synthetic mesh. The gain so far is seen on one small synthetic mesh. |
 | 189 fine cell view bucket | path | PASS | 37 | - | Idea 37 measured again on fresh rays before any redesign: does a tree built for a direction still help on rays it never saw. Idea 37 built, chose and scored its twelve per-direction trees on the same rays, so its 8 to 14 % gain at a tree's own direction was never tested. |
 | 190 curved statues turbo confirm | culling | PASS | 183 | - | Winner 183 timed again with the laptop in Turbo: the same tool, meshes, views, trained fields and commands; only the power mode changes. Winner 183's full run was recorded with the laptop in Silent mode. |
 | 191 root bvh time wider turbo confirm | gradient | PASS | 81 | - | Idea 81 re-timed with the laptop in Turbo: the same tool, 26 meshes, picks and commands; only the power mode changes. Winner 81's full run was recorded in the Performance power mode, not Turbo. |
@@ -620,6 +622,7 @@ graph LR
 | 200 many copies shared onion | culling | PASS | 167 | - | Many copies of one mesh in a scene share one onion cache of per-part hide masks and one network; a count of the shared cache's hit rate and network calls against the number of copies. Ideas 167 and 171 gave every scene object its own cache. |
 | 201 rbf tree picker | gradient | FAIL | 188 | - | Idea 188's per-view tree picker with a radial basis network in place of the smooth network, on fresh held-out views. Idea 188's network lost to a nearest-view table on 7 of 9 meshes because the best plane changes sharply from view to view. |
 | 205 growth rule five percent | culling | PASS | 194 | - | Idea 194's no-network growth rule on small moving meshes with a 5 % tree-quality limit, its threshold calibrated on 32 paths, on freshly drawn meshes and new motion paths. Idea 194 was 68 % faster than the engine rule on small meshes but its tree was 4.9 % worse, against a 2 % limit; its threshold had been calibrated on only 4 motion paths. |
+| 207 tree model picker | gradient | FAIL | 188 | - | Random forest and boosted trees as the per-view tree picker, trained on the pick itself, against the stored-view table on fresh held-out views. Ideas 188 and 201 tried to replace the stored-view table of winners 75 and 81 with smooth networks trained to predict costs, and lost. |
 
 ## Failures by class
 
@@ -631,6 +634,6 @@ graph LR
 | measurement | 3 |
 | gate_rule | 1 |
 | invalid | 0 |
-| unclassified | 84 |
+| unclassified | 85 |
 
-110 ideas are FAIL, INCOMPLETE or BLOCKED; the class is the catalog field `fail_class`.
+111 ideas are FAIL, INCOMPLETE or BLOCKED; the class is the catalog field `fail_class`.

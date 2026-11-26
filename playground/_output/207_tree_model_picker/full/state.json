@@ -1,0 +1,840 @@
+{
+  "fingerprint": "d87df96431cbb6f2",
+  "config_fingerprint": "daf7f8422e7d5f58",
+  "stages": {
+    "pins": {
+      "outputs": {
+        "pins": {
+          "pins": 74,
+          "tool_188_built": true,
+          "tool_207_built": true,
+          "tabular_python_present": true,
+          "dir": "playground/_output/207_tree_model_picker/full/01_pins"
+        }
+      },
+      "seconds": 0.1,
+      "metrics": {},
+      "code_sha256": "321d3edcf16ca87366ca945ca9f7c7d0c2d6bad35f50e88f53cceed46cdbdeac",
+      "resume_sha256": "91859914d42601379293fb429cc88b0c547e67c8114ae1733c9126d9927aa48d",
+      "finished_utc": "2026-11-26T19:54:20+00:00",
+      "binaries": []
+    },
+    "fresh_cap": {
+      "outputs": {
+        "fresh_cap": {
+          "dir": "playground/_output/207_tree_model_picker/full/02_fresh_cap",
+          "fresh": {
+            "high_depth_complexity": "playground/_output/207_tree_model_picker/full/02_fresh_cap/high_depth_complexity/fresh.npz",
+            "elongated_diagonal": "playground/_output/207_tree_model_picker/full/02_fresh_cap/elongated_diagonal/fresh.npz",
+            "ellipsoid_cluster": "playground/_output/207_tree_model_picker/full/02_fresh_cap/ellipsoid_cluster/fresh.npz",
+            "curved_torus": "playground/_output/207_tree_model_picker/full/02_fresh_cap/curved_torus/fresh.npz",
+            "suzane_lvl_1": "playground/_output/207_tree_model_picker/full/02_fresh_cap/suzane_lvl_1/fresh.npz",
+            "bunny": "playground/_output/207_tree_model_picker/full/02_fresh_cap/bunny/fresh.npz",
+            "dragon_res4": "playground/_output/207_tree_model_picker/full/02_fresh_cap/dragon_res4/fresh.npz",
+            "dragon_res3": "playground/_output/207_tree_model_picker/full/02_fresh_cap/dragon_res3/fresh.npz",
+            "crytek_sponza": "playground/_output/207_tree_model_picker/full/02_fresh_cap/crytek_sponza/fresh.npz"
+          },
+          "summary": {
+            "high_depth_complexity": {
+              "fresh_directions": 36,
+              "fresh_views": 216,
+              "guard_deg": 12.996766004584087,
+              "old_201_directions": 36,
+              "closest_known_deg": 13.030772213939592,
+              "closest_old_cap_deg": 2.17095327493464,
+              "closest_fresh_deg": 2.02618406405084
+            },
+            "elongated_diagonal": {
+              "fresh_directions": 36,
+              "fresh_views": 216,
+              "guard_deg": 12.99676504479863,
+              "old_201_directions": 36,
+              "closest_known_deg": 13.030772186972527,
+              "closest_old_cap_deg": 2.1709531905577704,
+              "closest_fresh_deg": 2.02618406405084
+            },
+            "ellipsoid_cluster": {
+              "fresh_directions": 36,
+              "fresh_views": 216,
+              "guard_deg": 12.996763226666207,
+              "old_201_directions": 36,
+              "closest_known_deg": 13.030772846150235,
+              "closest_old_cap_deg": 2.1709530843425724,
+              "closest_fresh_deg": 2.02618406405084
+            },
+            "curved_torus": {
+              "fresh_directions": 36,
+              "fresh_views": 216,
+              "guard_deg": 12.9967641731679,
+              "old_201_directions": 36,
+              "closest_known_deg": 13.030771954012254,
+              "closest_old_cap_deg": 2.170952772656161,
+              "closest_fresh_deg": 2.02618406405084
+            },
+            "suzane_lvl_1": {
+              "fresh_directions": 36,
+              "fresh_views": 216,
+              "guard_deg": 12.996766522559513,
+              "old_201_directions": 36,
+              "closest_known_deg": 13.030772859929149,
+              "closest_old_cap_deg": 2.1709517833626877,
+              "closest_fresh_deg": 2.02618406405084
+            },
+            "bunny": {
+              "fresh_directions": 36,
+              "fresh_views": 216,
+              "guard_deg": 12.996762150430971,
+              "old_201_directions": 36,
+              "closest_known_deg": 13.03077198536701,
+              "closest_old_cap_deg": 2.170950608241285,
+              "closest_fresh_deg": 2.02618406405084
+            },
+            "dragon_res4": {
+              "fresh_directions": 36,
+              "fresh_views": 216,
+              "guard_deg": 12.996760447297872,
+              "old_201_directions": 36,
+              "closest_known_deg": 13.030772994361932,
+              "closest_old_cap_deg": 2.170950939261115,
+              "closest_fresh_deg": 2.02618406405084
+            },
+            "dragon_res3": {
+              "fresh_directions": 36,
+              "fresh_views": 216,
+              "guard_deg": 12.9967641163894,
+              "old_201_directions": 36,
+              "closest_known_deg": 13.030772720901059,
+              "closest_old_cap_deg": 2.170953283547218,
+              "closest_fresh_deg": 2.02618406405084
+            },
+            "crytek_sponza": {
+              "fresh_directions": 36,
+              "fresh_views": 216,
+              "guard_deg": 12.996765351884171,
+              "old_201_directions": 36,
+              "closest_known_deg": 13.030773623215522,
+              "closest_old_cap_deg": 2.1709516278188,
+              "closest_fresh_deg": 2.02618406405084
+            }
+          }
+        }
+      },
+      "seconds": 21.6,
+      "metrics": {},
+      "code_sha256": "321d3edcf16ca87366ca945ca9f7c7d0c2d6bad35f50e88f53cceed46cdbdeac",
+      "resume_sha256": "91859914d42601379293fb429cc88b0c547e67c8114ae1733c9126d9927aa48d",
+      "finished_utc": "2026-11-26T19:54:42+00:00",
+      "binaries": [
+        {
+          "path": "build-variants/x188/bin/nosp_x188_pick.exe",
+          "sha256": "06e9a5e19c504f1095ee1d3cbfe76709189d27c34d0d7c76ae5cfb1a3f3b6d05",
+          "stage": "fresh_cap"
+        }
+      ]
+    },
+    "small": {
+      "outputs": {
+        "small": {
+          "dir": "playground/_output/207_tree_model_picker/full/03_small",
+          "result": {
+            "high_depth_complexity": {
+              "knn75": {
+                "k": 1,
+                "beta": 0.5,
+                "lam": 0.0,
+                "inner_pooled": 1.0036133206631672,
+                "grid_size": 80
+              },
+              "knn_refit": {
+                "k": 1,
+                "beta": 0.5,
+                "lam": 0.0,
+                "inner_pooled": 0.990930701960881,
+                "grid_size": 80
+              },
+              "cap_ratio_75": 0.9443381313955698
+            },
+            "elongated_diagonal": {
+              "knn75": {
+                "k": 3,
+                "beta": 1.0,
+                "lam": 8.0,
+                "inner_pooled": 0.9812067586334493,
+                "grid_size": 80
+              },
+              "knn_refit": {
+                "k": 3,
+                "beta": 1.0,
+                "lam": 2.0,
+                "inner_pooled": 0.9789582699025577,
+                "grid_size": 80
+              },
+              "cap_ratio_75": 0.9852799986711192
+            },
+            "ellipsoid_cluster": {
+              "knn75": {
+                "k": 15,
+                "beta": 0.5,
+                "lam": 8.0,
+                "inner_pooled": 0.9765492667336962,
+                "grid_size": 80
+              },
+              "knn_refit": {
+                "k": 3,
+                "beta": 1.0,
+                "lam": 2.0,
+                "inner_pooled": 0.9702012323236839,
+                "grid_size": 80
+              },
+              "cap_ratio_75": 0.9810827356593987
+            },
+            "curved_torus": {
+              "knn75": {
+                "k": 3,
+                "beta": 0.5,
+                "lam": 8.0,
+                "inner_pooled": 0.9618651498241391,
+                "grid_size": 80
+              },
+              "knn_refit": {
+                "k": 3,
+                "beta": 0.5,
+                "lam": 0.5,
+                "inner_pooled": 0.959892953168122,
+                "grid_size": 80
+              },
+              "cap_ratio_75": 0.9530113017071494
+            },
+            "suzane_lvl_1": {
+              "knn75": {
+                "k": 5,
+                "beta": 0.5,
+                "lam": 0.0,
+                "inner_pooled": 0.9504987209849858,
+                "grid_size": 80
+              },
+              "knn_refit": {
+                "k": 3,
+                "beta": 0.5,
+                "lam": 2.0,
+                "inner_pooled": 0.9471384916928484,
+                "grid_size": 80
+              },
+              "cap_ratio_75": 0.9439417346022291
+            },
+            "bunny": {
+              "knn75": {
+                "k": 1,
+                "beta": 0.5,
+                "lam": 0.5,
+                "inner_pooled": 0.9755650691747108,
+                "grid_size": 80
+              },
+              "knn_refit": {
+                "k": 3,
+                "beta": 1.0,
+                "lam": 2.0,
+                "inner_pooled": 0.9725614416977336,
+                "grid_size": 80
+              },
+              "cap_ratio_75": 0.9743181239310671
+            },
+            "dragon_res4": {
+              "knn75": {
+                "k": 9,
+                "beta": 2.0,
+                "lam": 2.0,
+                "inner_pooled": 0.9633369243938966,
+                "grid_size": 80
+              },
+              "knn_refit": {
+                "k": 3,
+                "beta": 1.0,
+                "lam": 2.0,
+                "inner_pooled": 0.9618719780124261,
+                "grid_size": 80
+              },
+              "cap_ratio_75": 0.9672231478596048
+            },
+            "dragon_res3": {
+              "knn75": {
+                "k": 3,
+                "beta": 1.0,
+                "lam": 0.5,
+                "inner_pooled": 0.9709031067056749,
+                "grid_size": 80
+              },
+              "knn_refit": {
+                "k": 15,
+                "beta": 1.0,
+                "lam": 0.5,
+                "inner_pooled": 0.9696003881333882,
+                "grid_size": 80
+              },
+              "cap_ratio_75": 0.9760577743806381
+            },
+            "crytek_sponza": {
+              "knn75": {
+                "k": 1,
+                "beta": 0.5,
+                "lam": 0.5,
+                "inner_pooled": 0.8920021308365229,
+                "grid_size": 80
+              },
+              "knn_refit": {
+                "k": 3,
+                "beta": 0.5,
+                "lam": 0.0,
+                "inner_pooled": 0.8720622120959076,
+                "grid_size": 80
+              },
+              "cap_ratio_75": 0.8452228207848924
+            }
+          },
+          "feature_kind": "dir_logr",
+          "mlp188_config": "A"
+        }
+      },
+      "seconds": 34.2,
+      "metrics": {},
+      "code_sha256": "321d3edcf16ca87366ca945ca9f7c7d0c2d6bad35f50e88f53cceed46cdbdeac",
+      "resume_sha256": "91859914d42601379293fb429cc88b0c547e67c8114ae1733c9126d9927aa48d",
+      "finished_utc": "2026-11-26T19:55:16+00:00",
+      "binaries": []
+    },
+    "train": {
+      "outputs": {
+        "train": {
+          "dir": "playground/_output/207_tree_model_picker/full/04_train",
+          "selection": "playground/_output/207_tree_model_picker/full/04_train/selection.json",
+          "chosen_arm": "gbt_rerank",
+          "seeds": [
+            1337,
+            2024,
+            7
+          ],
+          "versions": {
+            "python": "3.9.13",
+            "numpy": "2.0.2",
+            "scikit-learn": "1.6.1",
+            "lightgbm": "4.6.0"
+          },
+          "mean_inner_ratio_by_arm": {
+            "rf_pick": 0.9584964973484748,
+            "rf_cost": 0.9592765391001331,
+            "gbt_pick": 0.9595743562558388,
+            "gbt_rerank": 0.9581252878202969
+          }
+        },
+        "prediction_provenance": [
+          {
+            "mesh": "high_depth_complexity",
+            "arm": "rf_pick",
+            "model": "playground/_output/207_tree_model_picker/full/04_train/high_depth_complexity/rf_pick_s1337.bin",
+            "model_sha256": "b1734dedb77db132dadb68a94aad85dd21cd6534b933ee1c6ce3445e9e829924",
+            "train_sha256": "86e222c8f13d8477c833e3c4a5144b3b56081ea63379744aefd3aaf44ce96bf8",
+            "eval_sha256": "5e2aa43f3a493e34dfae89d43b8fb1ce33a71d3a22f1727a89d3985d7d881d9c"
+          },
+          {
+            "mesh": "high_depth_complexity",
+            "arm": "rf_cost",
+            "model": "playground/_output/207_tree_model_picker/full/04_train/high_depth_complexity/rf_cost_s1337.bin",
+            "model_sha256": "123f8f1dae722c7a57f345c3718d41a624f52a566e26e68503cd6829f4e60c0f",
+            "train_sha256": "86e222c8f13d8477c833e3c4a5144b3b56081ea63379744aefd3aaf44ce96bf8",
+            "eval_sha256": "5e2aa43f3a493e34dfae89d43b8fb1ce33a71d3a22f1727a89d3985d7d881d9c"
+          },
+          {
+            "mesh": "high_depth_complexity",
+            "arm": "gbt_pick",
+            "model": "playground/_output/207_tree_model_picker/full/04_train/high_depth_complexity/gbt_pick_s1337.bin",
+            "model_sha256": "9495ecc146836b0cffa649be4b7c98c1a9c9a6e3854cbc5347d45a7bb95953f9",
+            "train_sha256": "86e222c8f13d8477c833e3c4a5144b3b56081ea63379744aefd3aaf44ce96bf8",
+            "eval_sha256": "5e2aa43f3a493e34dfae89d43b8fb1ce33a71d3a22f1727a89d3985d7d881d9c"
+          },
+          {
+            "mesh": "high_depth_complexity",
+            "arm": "gbt_rerank",
+            "model": "playground/_output/207_tree_model_picker/full/04_train/high_depth_complexity/gbt_rerank_s1337.bin",
+            "model_sha256": "7fa35ab5d35730aaf1e68d1b57b8c0d0386fa6abd094f603b7ae6bc760858a43",
+            "train_sha256": "86e222c8f13d8477c833e3c4a5144b3b56081ea63379744aefd3aaf44ce96bf8",
+            "eval_sha256": "5e2aa43f3a493e34dfae89d43b8fb1ce33a71d3a22f1727a89d3985d7d881d9c"
+          },
+          {
+            "mesh": "elongated_diagonal",
+            "arm": "rf_pick",
+            "model": "playground/_output/207_tree_model_picker/full/04_train/elongated_diagonal/rf_pick_s1337.bin",
+            "model_sha256": "88e7b3e7570d1860fe6096ddc52a31643f15914b1a265586837b66527df10e3c",
+            "train_sha256": "86e222c8f13d8477c833e3c4a5144b3b56081ea63379744aefd3aaf44ce96bf8",
+            "eval_sha256": "5e2aa43f3a493e34dfae89d43b8fb1ce33a71d3a22f1727a89d3985d7d881d9c"
+          },
+          {
+            "mesh": "elongated_diagonal",
+            "arm": "rf_cost",
+            "model": "playground/_output/207_tree_model_picker/full/04_train/elongated_diagonal/rf_cost_s1337.bin",
+            "model_sha256": "1b0c720f95618a922600aae77ff63d3652cf342c9dd8216f71e47413a2610a22",
+            "train_sha256": "86e222c8f13d8477c833e3c4a5144b3b56081ea63379744aefd3aaf44ce96bf8",
+            "eval_sha256": "5e2aa43f3a493e34dfae89d43b8fb1ce33a71d3a22f1727a89d3985d7d881d9c"
+          },
+          {
+            "mesh": "elongated_diagonal",
+            "arm": "gbt_pick",
+            "model": "playground/_output/207_tree_model_picker/full/04_train/elongated_diagonal/gbt_pick_s1337.bin",
+            "model_sha256": "cc4d4e8b6627888167f06aabaec33678b16c48b1389aa4ce0b931f63e3cfdca3",
+            "train_sha256": "86e222c8f13d8477c833e3c4a5144b3b56081ea63379744aefd3aaf44ce96bf8",
+            "eval_sha256": "5e2aa43f3a493e34dfae89d43b8fb1ce33a71d3a22f1727a89d3985d7d881d9c"
+          },
+          {
+            "mesh": "elongated_diagonal",
+            "arm": "gbt_rerank",
+            "model": "playground/_output/207_tree_model_picker/full/04_train/elongated_diagonal/gbt_rerank_s1337.bin",
+            "model_sha256": "09a30e7516f332b25479847af2ae84c08bf2de9cdced35cc4ed86d59b1e7119d",
+            "train_sha256": "86e222c8f13d8477c833e3c4a5144b3b56081ea63379744aefd3aaf44ce96bf8",
+            "eval_sha256": "5e2aa43f3a493e34dfae89d43b8fb1ce33a71d3a22f1727a89d3985d7d881d9c"
+          },
+          {
+            "mesh": "ellipsoid_cluster",
+            "arm": "rf_pick",
+            "model": "playground/_output/207_tree_model_picker/full/04_train/ellipsoid_cluster/rf_pick_s1337.bin",
+            "model_sha256": "5ebe35b0ae289c3df486f07cdbf4d948fda35fc8375e5a9966e46fb3eab5f98c",
+            "train_sha256": "86e222c8f13d8477c833e3c4a5144b3b56081ea63379744aefd3aaf44ce96bf8",
+            "eval_sha256": "5e2aa43f3a493e34dfae89d43b8fb1ce33a71d3a22f1727a89d3985d7d881d9c"
+          },
+          {
+            "mesh": "ellipsoid_cluster",
+            "arm": "rf_cost",
+            "model": "playground/_output/207_tree_model_picker/full/04_train/ellipsoid_cluster/rf_cost_s1337.bin",
+            "model_sha256": "ad29de39e216658961a5f1c857d1e25c9c5106bb858d88a787e8f4ba926b34ea",
+            "train_sha256": "86e222c8f13d8477c833e3c4a5144b3b56081ea63379744aefd3aaf44ce96bf8",
+            "eval_sha256": "5e2aa43f3a493e34dfae89d43b8fb1ce33a71d3a22f1727a89d3985d7d881d9c"
+          },
+          {
+            "mesh": "ellipsoid_cluster",
+            "arm": "gbt_pick",
+            "model": "playground/_output/207_tree_model_picker/full/04_train/ellipsoid_cluster/gbt_pick_s1337.bin",
+            "model_sha256": "91cf70b85b4a9ff4ce6a4e5f97b9cfdcefd902ff5ab39f474d587d04c59a5804",
+            "train_sha256": "86e222c8f13d8477c833e3c4a5144b3b56081ea63379744aefd3aaf44ce96bf8",
+            "eval_sha256": "5e2aa43f3a493e34dfae89d43b8fb1ce33a71d3a22f1727a89d3985d7d881d9c"
+          },
+          {
+            "mesh": "ellipsoid_cluster",
+            "arm": "gbt_rerank",
+            "model": "playground/_output/207_tree_model_picker/full/04_train/ellipsoid_cluster/gbt_rerank_s1337.bin",
+            "model_sha256": "559f070932ddbb6e7f21194c1a4b7df9433fd501ef19e2d688b03e3e8a46ac1a",
+            "train_sha256": "86e222c8f13d8477c833e3c4a5144b3b56081ea63379744aefd3aaf44ce96bf8",
+            "eval_sha256": "5e2aa43f3a493e34dfae89d43b8fb1ce33a71d3a22f1727a89d3985d7d881d9c"
+          },
+          {
+            "mesh": "curved_torus",
+            "arm": "rf_pick",
+            "model": "playground/_output/207_tree_model_picker/full/04_train/curved_torus/rf_pick_s1337.bin",
+            "model_sha256": "86604e9da13d73faa1f236cc42818f7fbee1f20ca751e0945035b2f9c980d9e7",
+            "train_sha256": "86e222c8f13d8477c833e3c4a5144b3b56081ea63379744aefd3aaf44ce96bf8",
+            "eval_sha256": "5e2aa43f3a493e34dfae89d43b8fb1ce33a71d3a22f1727a89d3985d7d881d9c"
+          },
+          {
+            "mesh": "curved_torus",
+            "arm": "rf_cost",
+            "model": "playground/_output/207_tree_model_picker/full/04_train/curved_torus/rf_cost_s1337.bin",
+            "model_sha256": "36a112b51ca1274891b5ca69d4c818e326937dea57975eadd82f481d743fac76",
+            "train_sha256": "86e222c8f13d8477c833e3c4a5144b3b56081ea63379744aefd3aaf44ce96bf8",
+            "eval_sha256": "5e2aa43f3a493e34dfae89d43b8fb1ce33a71d3a22f1727a89d3985d7d881d9c"
+          },
+          {
+            "mesh": "curved_torus",
+            "arm": "gbt_pick",
+            "model": "playground/_output/207_tree_model_picker/full/04_train/curved_torus/gbt_pick_s1337.bin",
+            "model_sha256": "2f294e2830c38219524958031dc8c8550fade262a0b23f24b6437effde3c7e25",
+            "train_sha256": "86e222c8f13d8477c833e3c4a5144b3b56081ea63379744aefd3aaf44ce96bf8",
+            "eval_sha256": "5e2aa43f3a493e34dfae89d43b8fb1ce33a71d3a22f1727a89d3985d7d881d9c"
+          },
+          {
+            "mesh": "curved_torus",
+            "arm": "gbt_rerank",
+            "model": "playground/_output/207_tree_model_picker/full/04_train/curved_torus/gbt_rerank_s1337.bin",
+            "model_sha256": "7ee7f11b4cc0274b781ea8c067b27875d59c8b0da008f68153cf3e0aaef17f4b",
+            "train_sha256": "86e222c8f13d8477c833e3c4a5144b3b56081ea63379744aefd3aaf44ce96bf8",
+            "eval_sha256": "5e2aa43f3a493e34dfae89d43b8fb1ce33a71d3a22f1727a89d3985d7d881d9c"
+          },
+          {
+            "mesh": "suzane_lvl_1",
+            "arm": "rf_pick",
+            "model": "playground/_output/207_tree_model_picker/full/04_train/suzane_lvl_1/rf_pick_s1337.bin",
+            "model_sha256": "7317f5bbbcd00b02e7678927be0bfb1d948c2a90a80167036736c1fa8f7f3556",
+            "train_sha256": "86e222c8f13d8477c833e3c4a5144b3b56081ea63379744aefd3aaf44ce96bf8",
+            "eval_sha256": "5e2aa43f3a493e34dfae89d43b8fb1ce33a71d3a22f1727a89d3985d7d881d9c"
+          },
+          {
+            "mesh": "suzane_lvl_1",
+            "arm": "rf_cost",
+            "model": "playground/_output/207_tree_model_picker/full/04_train/suzane_lvl_1/rf_cost_s1337.bin",
+            "model_sha256": "d7d86c2ee105df2bae8e846df5dd97101c4fe360788d5197142d4f2330987251",
+            "train_sha256": "86e222c8f13d8477c833e3c4a5144b3b56081ea63379744aefd3aaf44ce96bf8",
+            "eval_sha256": "5e2aa43f3a493e34dfae89d43b8fb1ce33a71d3a22f1727a89d3985d7d881d9c"
+          },
+          {
+            "mesh": "suzane_lvl_1",
+            "arm": "gbt_pick",
+            "model": "playground/_output/207_tree_model_picker/full/04_train/suzane_lvl_1/gbt_pick_s1337.bin",
+            "model_sha256": "2fa2ea375b445e98847a0eeab675956d4837ad0135fcfc696e1a1dd99d624878",
+            "train_sha256": "86e222c8f13d8477c833e3c4a5144b3b56081ea63379744aefd3aaf44ce96bf8",
+            "eval_sha256": "5e2aa43f3a493e34dfae89d43b8fb1ce33a71d3a22f1727a89d3985d7d881d9c"
+          },
+          {
+            "mesh": "suzane_lvl_1",
+            "arm": "gbt_rerank",
+            "model": "playground/_output/207_tree_model_picker/full/04_train/suzane_lvl_1/gbt_rerank_s1337.bin",
+            "model_sha256": "9749aa2ff735eaea3ad2cde196584b010bd4e5e26e7b3469895567100a8fa2a3",
+            "train_sha256": "86e222c8f13d8477c833e3c4a5144b3b56081ea63379744aefd3aaf44ce96bf8",
+            "eval_sha256": "5e2aa43f3a493e34dfae89d43b8fb1ce33a71d3a22f1727a89d3985d7d881d9c"
+          },
+          {
+            "mesh": "bunny",
+            "arm": "rf_pick",
+            "model": "playground/_output/207_tree_model_picker/full/04_train/bunny/rf_pick_s1337.bin",
+            "model_sha256": "ffa92756b7013ed75d725eb0d7a61bc28dc0b3f0c77b5f99cd85397e96f6aff0",
+            "train_sha256": "86e222c8f13d8477c833e3c4a5144b3b56081ea63379744aefd3aaf44ce96bf8",
+            "eval_sha256": "5e2aa43f3a493e34dfae89d43b8fb1ce33a71d3a22f1727a89d3985d7d881d9c"
+          },
+          {
+            "mesh": "bunny",
+            "arm": "rf_cost",
+            "model": "playground/_output/207_tree_model_picker/full/04_train/bunny/rf_cost_s1337.bin",
+            "model_sha256": "8c54bb7f146348fe354558ab32e8cb63e59f07ad4da1c0194dd1ec0812d5b98a",
+            "train_sha256": "86e222c8f13d8477c833e3c4a5144b3b56081ea63379744aefd3aaf44ce96bf8",
+            "eval_sha256": "5e2aa43f3a493e34dfae89d43b8fb1ce33a71d3a22f1727a89d3985d7d881d9c"
+          },
+          {
+            "mesh": "bunny",
+            "arm": "gbt_pick",
+            "model": "playground/_output/207_tree_model_picker/full/04_train/bunny/gbt_pick_s1337.bin",
+            "model_sha256": "546ce00272baff0b8509f7b049ef7310f5c0888c8df4129bee4e6d62a3900213",
+            "train_sha256": "86e222c8f13d8477c833e3c4a5144b3b56081ea63379744aefd3aaf44ce96bf8",
+            "eval_sha256": "5e2aa43f3a493e34dfae89d43b8fb1ce33a71d3a22f1727a89d3985d7d881d9c"
+          },
+          {
+            "mesh": "bunny",
+            "arm": "gbt_rerank",
+            "model": "playground/_output/207_tree_model_picker/full/04_train/bunny/gbt_rerank_s1337.bin",
+            "model_sha256": "61504d2cb06112ba35d2df55f72b4eb015bf9ad46505f89f954c772733c1c233",
+            "train_sha256": "86e222c8f13d8477c833e3c4a5144b3b56081ea63379744aefd3aaf44ce96bf8",
+            "eval_sha256": "5e2aa43f3a493e34dfae89d43b8fb1ce33a71d3a22f1727a89d3985d7d881d9c"
+          },
+          {
+            "mesh": "dragon_res4",
+            "arm": "rf_pick",
+            "model": "playground/_output/207_tree_model_picker/full/04_train/dragon_res4/rf_pick_s1337.bin",
+            "model_sha256": "e1d02d7c194140144b4c319282ebdd58cb615b374b5f02dbb7f8501afbf41df8",
+            "train_sha256": "86e222c8f13d8477c833e3c4a5144b3b56081ea63379744aefd3aaf44ce96bf8",
+            "eval_sha256": "5e2aa43f3a493e34dfae89d43b8fb1ce33a71d3a22f1727a89d3985d7d881d9c"
+          },
+          {
+            "mesh": "dragon_res4",
+            "arm": "rf_cost",
+            "model": "playground/_output/207_tree_model_picker/full/04_train/dragon_res4/rf_cost_s1337.bin",
+            "model_sha256": "86eb04888942f26e256d9ed000c5f3b2eed809faddfe2143d38cf72760fc0cf5",
+            "train_sha256": "86e222c8f13d8477c833e3c4a5144b3b56081ea63379744aefd3aaf44ce96bf8",
+            "eval_sha256": "5e2aa43f3a493e34dfae89d43b8fb1ce33a71d3a22f1727a89d3985d7d881d9c"
+          },
+          {
+            "mesh": "dragon_res4",
+            "arm": "gbt_pick",
+            "model": "playground/_output/207_tree_model_picker/full/04_train/dragon_res4/gbt_pick_s1337.bin",
+            "model_sha256": "1792bcc2e6be45a962f81b17b388b0eb67dc0ddfc3ed329e17806752ba2e7c18",
+            "train_sha256": "86e222c8f13d8477c833e3c4a5144b3b56081ea63379744aefd3aaf44ce96bf8",
+            "eval_sha256": "5e2aa43f3a493e34dfae89d43b8fb1ce33a71d3a22f1727a89d3985d7d881d9c"
+          },
+          {
+            "mesh": "dragon_res4",
+            "arm": "gbt_rerank",
+            "model": "playground/_output/207_tree_model_picker/full/04_train/dragon_res4/gbt_rerank_s1337.bin",
+            "model_sha256": "a00d6fb613190e20bff830c85ad2810c62d5c0b741c4c46c5815656727e19f2b",
+            "train_sha256": "86e222c8f13d8477c833e3c4a5144b3b56081ea63379744aefd3aaf44ce96bf8",
+            "eval_sha256": "5e2aa43f3a493e34dfae89d43b8fb1ce33a71d3a22f1727a89d3985d7d881d9c"
+          },
+          {
+            "mesh": "dragon_res3",
+            "arm": "rf_pick",
+            "model": "playground/_output/207_tree_model_picker/full/04_train/dragon_res3/rf_pick_s1337.bin",
+            "model_sha256": "0ac2862d61fa815d64f56ccdeba52d775dca86eb38e7dad45bf05528ea59bd89",
+            "train_sha256": "86e222c8f13d8477c833e3c4a5144b3b56081ea63379744aefd3aaf44ce96bf8",
+            "eval_sha256": "5e2aa43f3a493e34dfae89d43b8fb1ce33a71d3a22f1727a89d3985d7d881d9c"
+          },
+          {
+            "mesh": "dragon_res3",
+            "arm": "rf_cost",
+            "model": "playground/_output/207_tree_model_picker/full/04_train/dragon_res3/rf_cost_s1337.bin",
+            "model_sha256": "ef1fc3928bb861bacb2697f69c108ad1f9531b8cc9a6eeeb7fb62ccbdbb7a52b",
+            "train_sha256": "86e222c8f13d8477c833e3c4a5144b3b56081ea63379744aefd3aaf44ce96bf8",
+            "eval_sha256": "5e2aa43f3a493e34dfae89d43b8fb1ce33a71d3a22f1727a89d3985d7d881d9c"
+          },
+          {
+            "mesh": "dragon_res3",
+            "arm": "gbt_pick",
+            "model": "playground/_output/207_tree_model_picker/full/04_train/dragon_res3/gbt_pick_s1337.bin",
+            "model_sha256": "3820b6ca78972bc98cda3f44603835497908936cdee776d112a4734f6bd77f60",
+            "train_sha256": "86e222c8f13d8477c833e3c4a5144b3b56081ea63379744aefd3aaf44ce96bf8",
+            "eval_sha256": "5e2aa43f3a493e34dfae89d43b8fb1ce33a71d3a22f1727a89d3985d7d881d9c"
+          },
+          {
+            "mesh": "dragon_res3",
+            "arm": "gbt_rerank",
+            "model": "playground/_output/207_tree_model_picker/full/04_train/dragon_res3/gbt_rerank_s1337.bin",
+            "model_sha256": "11f46e0f508e74a731b3b2ecb1dfdadcffdf4e93249c8deb6844c21a746a3e8e",
+            "train_sha256": "86e222c8f13d8477c833e3c4a5144b3b56081ea63379744aefd3aaf44ce96bf8",
+            "eval_sha256": "5e2aa43f3a493e34dfae89d43b8fb1ce33a71d3a22f1727a89d3985d7d881d9c"
+          },
+          {
+            "mesh": "crytek_sponza",
+            "arm": "rf_pick",
+            "model": "playground/_output/207_tree_model_picker/full/04_train/crytek_sponza/rf_pick_s1337.bin",
+            "model_sha256": "ea8641e008f12b1e3b24e7d34acb1a84b1fa3b75083abaafae8d2c6d968b7f4e",
+            "train_sha256": "86e222c8f13d8477c833e3c4a5144b3b56081ea63379744aefd3aaf44ce96bf8",
+            "eval_sha256": "5e2aa43f3a493e34dfae89d43b8fb1ce33a71d3a22f1727a89d3985d7d881d9c"
+          },
+          {
+            "mesh": "crytek_sponza",
+            "arm": "rf_cost",
+            "model": "playground/_output/207_tree_model_picker/full/04_train/crytek_sponza/rf_cost_s1337.bin",
+            "model_sha256": "c3fc3ffb42cf6c318a0ccf59f0c28cd7f200b57ffd98bb9fed91d1e4cb587974",
+            "train_sha256": "86e222c8f13d8477c833e3c4a5144b3b56081ea63379744aefd3aaf44ce96bf8",
+            "eval_sha256": "5e2aa43f3a493e34dfae89d43b8fb1ce33a71d3a22f1727a89d3985d7d881d9c"
+          },
+          {
+            "mesh": "crytek_sponza",
+            "arm": "gbt_pick",
+            "model": "playground/_output/207_tree_model_picker/full/04_train/crytek_sponza/gbt_pick_s1337.bin",
+            "model_sha256": "6559e4a37d49a5c27b87b0a4b89047bd2e03f5bbdf7bb1450ea8de28648dd12a",
+            "train_sha256": "86e222c8f13d8477c833e3c4a5144b3b56081ea63379744aefd3aaf44ce96bf8",
+            "eval_sha256": "5e2aa43f3a493e34dfae89d43b8fb1ce33a71d3a22f1727a89d3985d7d881d9c"
+          },
+          {
+            "mesh": "crytek_sponza",
+            "arm": "gbt_rerank",
+            "model": "playground/_output/207_tree_model_picker/full/04_train/crytek_sponza/gbt_rerank_s1337.bin",
+            "model_sha256": "0ff79bed04a8d9f56f2c0828343ae3d26ed7edb4a79ec2a3c2061fac079bf1fd",
+            "train_sha256": "86e222c8f13d8477c833e3c4a5144b3b56081ea63379744aefd3aaf44ce96bf8",
+            "eval_sha256": "5e2aa43f3a493e34dfae89d43b8fb1ce33a71d3a22f1727a89d3985d7d881d9c"
+          }
+        ]
+      },
+      "seconds": 601.1,
+      "metrics": {},
+      "code_sha256": "321d3edcf16ca87366ca945ca9f7c7d0c2d6bad35f50e88f53cceed46cdbdeac",
+      "resume_sha256": "91859914d42601379293fb429cc88b0c547e67c8114ae1733c9126d9927aa48d",
+      "finished_utc": "2026-11-26T20:05:17+00:00",
+      "binaries": []
+    },
+    "export": {
+      "outputs": {
+        "export": {
+          "dir": "playground/_output/207_tree_model_picker/full/05_export",
+          "export": {
+            "high_depth_complexity": {
+              "dir": "playground/_output/207_tree_model_picker/full/05_export/high_depth_complexity",
+              "knn_table_bytes": 1566732,
+              "rerank_table_bytes": 50804,
+              "model_bytes": {
+                "rf_pick": 607124,
+                "rf_cost": 31284680,
+                "gbt_pick": 44576,
+                "gbt_rerank": 47436
+              }
+            },
+            "elongated_diagonal": {
+              "dir": "playground/_output/207_tree_model_picker/full/05_export/elongated_diagonal",
+              "knn_table_bytes": 1566732,
+              "rerank_table_bytes": 50804,
+              "model_bytes": {
+                "rf_pick": 12923304,
+                "rf_cost": 28243460,
+                "gbt_pick": 842664,
+                "gbt_rerank": 47436
+              }
+            },
+            "ellipsoid_cluster": {
+              "dir": "playground/_output/207_tree_model_picker/full/05_export/ellipsoid_cluster",
+              "knn_table_bytes": 1566732,
+              "rerank_table_bytes": 50804,
+              "model_bytes": {
+                "rf_pick": 3052624,
+                "rf_cost": 28477064,
+                "gbt_pick": 131758,
+                "gbt_rerank": 47436
+              }
+            },
+            "curved_torus": {
+              "dir": "playground/_output/207_tree_model_picker/full/05_export/curved_torus",
+              "knn_table_bytes": 1566732,
+              "rerank_table_bytes": 50804,
+              "model_bytes": {
+                "rf_pick": 8300660,
+                "rf_cost": 28477064,
+                "gbt_pick": 473962,
+                "gbt_rerank": 94836
+              }
+            },
+            "suzane_lvl_1": {
+              "dir": "playground/_output/207_tree_model_picker/full/05_export/suzane_lvl_1",
+              "knn_table_bytes": 1566732,
+              "rerank_table_bytes": 50804,
+              "model_bytes": {
+                "rf_pick": 13635344,
+                "rf_cost": 24666728,
+                "gbt_pick": 124172,
+                "gbt_rerank": 47436
+              }
+            },
+            "bunny": {
+              "dir": "playground/_output/207_tree_model_picker/full/05_export/bunny",
+              "knn_table_bytes": 1566732,
+              "rerank_table_bytes": 50804,
+              "model_bytes": {
+                "rf_pick": 4863112,
+                "rf_cost": 25669448,
+                "gbt_pick": 2624324,
+                "gbt_rerank": 47436
+              }
+            },
+            "dragon_res4": {
+              "dir": "playground/_output/207_tree_model_picker/full/05_export/dragon_res4",
+              "knn_table_bytes": 1566732,
+              "rerank_table_bytes": 50804,
+              "model_bytes": {
+                "rf_pick": 3804768,
+                "rf_cost": 4819792,
+                "gbt_pick": 179124,
+                "gbt_rerank": 47436
+              }
+            },
+            "dragon_res3": {
+              "dir": "playground/_output/207_tree_model_picker/full/05_export/dragon_res3",
+              "knn_table_bytes": 1566732,
+              "rerank_table_bytes": 50804,
+              "model_bytes": {
+                "rf_pick": 3968688,
+                "rf_cost": 23664008,
+                "gbt_pick": 740058,
+                "gbt_rerank": 47436
+              }
+            },
+            "crytek_sponza": {
+              "dir": "playground/_output/207_tree_model_picker/full/05_export/crytek_sponza",
+              "knn_table_bytes": 1566732,
+              "rerank_table_bytes": 50804,
+              "model_bytes": {
+                "rf_pick": 1096544,
+                "rf_cost": 1933652,
+                "gbt_pick": 369036,
+                "gbt_rerank": 47436
+              }
+            }
+          },
+          "seed": 1337
+        }
+      },
+      "seconds": 0.1,
+      "metrics": {},
+      "code_sha256": "321d3edcf16ca87366ca945ca9f7c7d0c2d6bad35f50e88f53cceed46cdbdeac",
+      "resume_sha256": "91859914d42601379293fb429cc88b0c547e67c8114ae1733c9126d9927aa48d",
+      "finished_utc": "2026-11-26T20:05:17+00:00",
+      "binaries": []
+    },
+    "latency": {
+      "outputs": {
+        "latency": {
+          "dir": "playground/_output/207_tree_model_picker/full/06_latency",
+          "latency": {
+            "high_depth_complexity": {
+              "file": "playground/_output/207_tree_model_picker/full/06_latency/high_depth_complexity/latency.json",
+              "knn_source": "measured here, by idea 188's native tool on these queries"
+            },
+            "elongated_diagonal": {
+              "file": "playground/_output/207_tree_model_picker/full/06_latency/elongated_diagonal/latency.json",
+              "knn_source": "measured here, by idea 188's native tool on these queries"
+            },
+            "ellipsoid_cluster": {
+              "file": "playground/_output/207_tree_model_picker/full/06_latency/ellipsoid_cluster/latency.json",
+              "knn_source": "measured here, by idea 188's native tool on these queries"
+            },
+            "curved_torus": {
+              "file": "playground/_output/207_tree_model_picker/full/06_latency/curved_torus/latency.json",
+              "knn_source": "measured here, by idea 188's native tool on these queries"
+            },
+            "suzane_lvl_1": {
+              "file": "playground/_output/207_tree_model_picker/full/06_latency/suzane_lvl_1/latency.json",
+              "knn_source": "measured here, by idea 188's native tool on these queries"
+            },
+            "bunny": {
+              "file": "playground/_output/207_tree_model_picker/full/06_latency/bunny/latency.json",
+              "knn_source": "measured here, by idea 188's native tool on these queries"
+            },
+            "dragon_res4": {
+              "file": "playground/_output/207_tree_model_picker/full/06_latency/dragon_res4/latency.json",
+              "knn_source": "measured here, by idea 188's native tool on these queries"
+            },
+            "dragon_res3": {
+              "file": "playground/_output/207_tree_model_picker/full/06_latency/dragon_res3/latency.json",
+              "knn_source": "measured here, by idea 188's native tool on these queries"
+            },
+            "crytek_sponza": {
+              "file": "playground/_output/207_tree_model_picker/full/06_latency/crytek_sponza/latency.json",
+              "knn_source": "measured here, by idea 188's native tool on these queries"
+            }
+          }
+        }
+      },
+      "seconds": 71.0,
+      "metrics": {},
+      "code_sha256": "321d3edcf16ca87366ca945ca9f7c7d0c2d6bad35f50e88f53cceed46cdbdeac",
+      "resume_sha256": "91859914d42601379293fb429cc88b0c547e67c8114ae1733c9126d9927aa48d",
+      "finished_utc": "2026-11-26T20:06:28+00:00",
+      "binaries": [
+        {
+          "path": "build-variants/x207/bin/nosp_x207_tree_time.exe",
+          "sha256": "ef3fe9b49ada5abfd71a725c4b0a411b268e950589576118fe6a2ed7b1f9d3a0",
+          "stage": "latency"
+        },
+        {
+          "path": "build-variants/x188/bin/nosp_x188_pick.exe",
+          "sha256": "06e9a5e19c504f1095ee1d3cbfe76709189d27c34d0d7c76ae5cfb1a3f3b6d05",
+          "stage": "latency"
+        }
+      ]
+    },
+    "score": {
+      "outputs": {
+        "score": {
+          "file": "playground/_output/207_tree_model_picker/full/07_score/scores.json",
+          "arm": "gbt_rerank",
+          "dir": "playground/_output/207_tree_model_picker/full/07_score"
+        }
+      },
+      "seconds": 0.1,
+      "metrics": {},
+      "code_sha256": "321d3edcf16ca87366ca945ca9f7c7d0c2d6bad35f50e88f53cceed46cdbdeac",
+      "resume_sha256": "91859914d42601379293fb429cc88b0c547e67c8114ae1733c9126d9927aa48d",
+      "finished_utc": "2026-11-26T20:06:28+00:00",
+      "binaries": []
+    },
+    "summary": {
+      "outputs": {
+        "summary": {
+          "dir": "playground/_output/207_tree_model_picker/full/08_summary"
+        },
+        "_decision": {
+          "verdict": "FAIL",
+          "passed": 4,
+          "total": 9,
+          "report": "playground/_output/207_tree_model_picker/full/08_summary/gate_summary.md",
+          "detail": "every mesh must satisfy unit_ok == 1: 4/9 pass; One-mesh claim on a 192-triangle synthetic mesh, with a no-harm guard on the other eight, on fresh cap views counted by idea 188's tool. Counted cost only for the gate; traversal is not timed. Pick time is measured in native code (CPU) and reported, not gated. Tree models: CPU, fitted in the tabular environment."
+        }
+      },
+      "seconds": 0.0,
+      "metrics": {},
+      "code_sha256": "321d3edcf16ca87366ca945ca9f7c7d0c2d6bad35f50e88f53cceed46cdbdeac",
+      "resume_sha256": "91859914d42601379293fb429cc88b0c547e67c8114ae1733c9126d9927aa48d",
+      "finished_utc": "2026-11-26T20:06:28+00:00",
+      "binaries": []
+    }
+  }
+}
