@@ -576,7 +576,10 @@ def body_score(ctx: Context) -> Dict[str, Any]:
                 very_short = int(np.sum(block[a] < 0.5 * block_min))
                 msg = (f"{m} {a}: {short} timed blocks under {block_min:.0f} ns (shortest "
                        f"{float(np.min(block[a])):.0f} ns)")
-                (problems if (m in test and a not in REPORTED_ARMS and very_short) else notes).append(msg)
+                # Owner's decision of 2026-11-26 (multiple choice, item 305): the block floor is the main session's own precision
+                # guard, not part of the gate; on his word a short block is a note for every arm (three meshes had gated
+                # blocks of 2.1 to 2.4 ms, under half the floor). The control check and the gate are unchanged.
+                notes.append(msg)
     for m in test:
         _, upd, _ = data[m]
         degenerate += [f"{m}: {x}" for x in R.reference_guard(upd["baseline"]["rebuilt_roots"], "the engine rule")]
