@@ -1,0 +1,219 @@
+{
+  "idea": "194_growth_rule_small_meshes",
+  "verdict": "FAIL",
+  "exit_code": 4,
+  "gate": "On small meshes only (about 80k to 130k triangles): on the test set (every unit of it), the median over the test meshes of the pooled (sum over the test paths) single-thread update time of the growth rule (refit every box, rebuild only the subtrees of the top five levels whose box area has grown past one tau times its area at their last rebuild, with tau chosen once on the calibration meshes and paths 12 to 15 as the largest speed-up whose pooled SAH ratio is at most 1.02) divided by the same pooled sum of the engine rule (refit every box, rebuild the whole tree when its SAH sum has grown past 1.2 times its value after the last rebuild) is below 1, and the upper end of its 95 % bootstrap CI over whole motion paths (10000 resamples, seed 20261109), resampled jointly across the test meshes, is below 1; and the median over the test meshes of the pooled SAH sum of the growth rule divided by the engine rule's is at most 1.02 (the quality limit: a stated loss of at most 2 %). The test paths are ids 32 to 63 of a 64-path generator with the construction of idea 184's (ids 0 to 31 are idea 184's). The fresh meshes are new groupings drawn from the same pool of members as idea 184's meshes (idea 89's closed meshes), not new source models. A member can be in a test mesh and in a calibration mesh, because the calibration meshes are idea 184's groupings and the test meshes are new ones from the same pool. Each test mesh is drawn with idea 95's member rule and new seeds, and kept only if its triangle count is 80000 to 130000 and its member list differs from idea 184's three T100k meshes. All timed by idea 184's tool (build-variants/x184) on the CPU, five arms and 60 timed rounds per mesh. Per test mesh, the A/A control (the engine rule timed twice) must have a ratio within 1.5 % of 1 and a CI half-width of at most 1.5 %; if not, if a test mesh is degenerate, if fewer than 4 test meshes are kept, if the power plan is not Turbo, or if a pin is empty, the verdict is INCOMPLETE. No network is used, so no inference is timed. Reported, never gated: the T250k and T500k meshes of idea 184 on the same paths, the always-refit and interval ablations, the per-mesh spread, the rebuilds per frame and the time by part.",
+  "passed": 0,
+  "total": 1,
+  "key_metrics": {},
+  "mode": "full",
+  "dataset": null,
+  "report": "09_summary/gate_summary.md",
+  "detail": "every test set must satisfy median_time_ratio < 1 and ci_upper_time_ratio < 1 and median_sah_ratio <= 1.02: 0/1 pass; GROWTH RULE ON SMALL MESHES (idea 194, plan_194 sections 2 to 4), speed gate with a 2 % quality limit (owner's choice, decision 285, 2026-11-25); no network, so no inference; the claim is for small meshes only.",
+  "finished_utc": "2026-11-26T17:13:42+00:00",
+  "provenance": {
+    "cosmetic_override": {
+      "reason": "score stage only: a timed block between half the 5 ms floor and the floor is a note, not a block (the floor is not in the gate text); no timed or gated number changes",
+      "utc": "2026-11-26T17:13:34+00:00",
+      "env": "NOSP_COSMETIC_CHANGE",
+      "code_sha256": "d26e6da61fa8cad74932044373b393f1436cea081db9fd1a337ee483e811d13d",
+      "resume_sha256": "35a9593368b290c7c97f7dcfd9efdfed20098e28f92bba8776ebbee1cc8ac888",
+      "stages": [
+        "source",
+        "meshes",
+        "prepare",
+        "tree",
+        "motion",
+        "calibrate",
+        "timing"
+      ],
+      "from_code_sha256": {
+        "source": "8cef44f762aca2ffad6b82f1b736db8e1e39dc8c4d30d2560449ee56810cb0fa",
+        "meshes": "8cef44f762aca2ffad6b82f1b736db8e1e39dc8c4d30d2560449ee56810cb0fa",
+        "prepare": "8cef44f762aca2ffad6b82f1b736db8e1e39dc8c4d30d2560449ee56810cb0fa",
+        "tree": "8cef44f762aca2ffad6b82f1b736db8e1e39dc8c4d30d2560449ee56810cb0fa",
+        "motion": "8cef44f762aca2ffad6b82f1b736db8e1e39dc8c4d30d2560449ee56810cb0fa",
+        "calibrate": "8cef44f762aca2ffad6b82f1b736db8e1e39dc8c4d30d2560449ee56810cb0fa",
+        "timing": "8cef44f762aca2ffad6b82f1b736db8e1e39dc8c4d30d2560449ee56810cb0fa"
+      }
+    },
+    "flow_sha256": "2133d7c0d93b6395856f2213608913e2210a409041643f3591d7d4054a11fb76",
+    "shared_sha256": "5cb29641ffbb8f7a33ec83e519149985ab54d2237680b70132604755e4b9b108",
+    "imported_sha256": {},
+    "shared_scoped_sha256": "5a1cdf4315d74f16e01ea8e66a2b41f7bdf8f3461722e134c1ea020a6c16de30",
+    "shared_modules": [
+      "flow_common.py",
+      "gate_spec.py",
+      "import_scan.py",
+      "pipeline.py",
+      "power_guard.py",
+      "predict_onnx.py",
+      "stages.py",
+      "thermal.py"
+    ],
+    "git_commit": "3dac10ef815a09e1da761bc0db1c546078e25e1a",
+    "git_dirty": true,
+    "hardware": {
+      "machine_id": "amd-5900hs-laptop",
+      "cpu": "AMD Ryzen 9 5900HS with Radeon Graphics",
+      "cores": 8,
+      "threads": 16,
+      "ram_gb": 31.4,
+      "os": "Microsoft Windows 11 Pro 10.0.26200",
+      "gpus": [
+        {
+          "name": "Meta Virtual Monitor",
+          "driver": "11.1.45.729"
+        },
+        {
+          "name": "NVIDIA GeForce RTX 3080 Laptop GPU",
+          "driver": "32.0.16.1088"
+        },
+        {
+          "name": "AMD Radeon(TM) Graphics",
+          "driver": "31.0.21924.61"
+        }
+      ],
+      "power_plan": "Turbo",
+      "battery_status": 2
+    },
+    "binaries": [
+      {
+        "path": "build-variants/x184/bin/nosp_x184_refit_reset.exe",
+        "sha256": "ba0ce49facff576122d7cd195a4547250e5a73c8bddc06b2ec081a33bc08eb93",
+        "stage": "source"
+      },
+      {
+        "path": "build-variants/x79/bin/nosp_x79_buckets.exe",
+        "sha256": "4c0fc59e0df3af4a202e76f1d6e24bcd0012a236908985a1c1b2b6014723768c",
+        "stage": "prepare"
+      },
+      {
+        "path": "build-variants/x184/bin/nosp_x184_refit_reset.exe",
+        "sha256": "ba0ce49facff576122d7cd195a4547250e5a73c8bddc06b2ec081a33bc08eb93",
+        "stage": "calibrate"
+      },
+      {
+        "path": "build-variants/x184/bin/nosp_x184_refit_reset.exe",
+        "sha256": "ba0ce49facff576122d7cd195a4547250e5a73c8bddc06b2ec081a33bc08eb93",
+        "stage": "timing"
+      }
+    ],
+    "stages": [
+      {
+        "name": "source",
+        "status": "resumed",
+        "code_sha256": "8cef44f762aca2ffad6b82f1b736db8e1e39dc8c4d30d2560449ee56810cb0fa",
+        "finished_utc": "2026-11-26T16:17:47+00:00",
+        "resume_basis": "cosmetic",
+        "resume_sha256": "679424b1ab9918d69e97631c1425d85263d620dcb59bbe0b7bc283abcaaa82a3",
+        "cosmetic_reason": "score stage only: a timed block between half the 5 ms floor and the floor is a note, not a block (the floor is not in the gate text); no timed or gated number changes"
+      },
+      {
+        "name": "meshes",
+        "status": "resumed",
+        "code_sha256": "8cef44f762aca2ffad6b82f1b736db8e1e39dc8c4d30d2560449ee56810cb0fa",
+        "finished_utc": "2026-11-26T16:18:09+00:00",
+        "resume_basis": "cosmetic",
+        "resume_sha256": "679424b1ab9918d69e97631c1425d85263d620dcb59bbe0b7bc283abcaaa82a3",
+        "cosmetic_reason": "score stage only: a timed block between half the 5 ms floor and the floor is a note, not a block (the floor is not in the gate text); no timed or gated number changes"
+      },
+      {
+        "name": "prepare",
+        "status": "resumed",
+        "code_sha256": "8cef44f762aca2ffad6b82f1b736db8e1e39dc8c4d30d2560449ee56810cb0fa",
+        "finished_utc": "2026-11-26T16:18:14+00:00",
+        "resume_basis": "cosmetic",
+        "resume_sha256": "679424b1ab9918d69e97631c1425d85263d620dcb59bbe0b7bc283abcaaa82a3",
+        "cosmetic_reason": "score stage only: a timed block between half the 5 ms floor and the floor is a note, not a block (the floor is not in the gate text); no timed or gated number changes"
+      },
+      {
+        "name": "tree",
+        "status": "resumed",
+        "code_sha256": "8cef44f762aca2ffad6b82f1b736db8e1e39dc8c4d30d2560449ee56810cb0fa",
+        "finished_utc": "2026-11-26T16:18:15+00:00",
+        "resume_basis": "cosmetic",
+        "resume_sha256": "679424b1ab9918d69e97631c1425d85263d620dcb59bbe0b7bc283abcaaa82a3",
+        "cosmetic_reason": "score stage only: a timed block between half the 5 ms floor and the floor is a note, not a block (the floor is not in the gate text); no timed or gated number changes"
+      },
+      {
+        "name": "motion",
+        "status": "resumed",
+        "code_sha256": "8cef44f762aca2ffad6b82f1b736db8e1e39dc8c4d30d2560449ee56810cb0fa",
+        "finished_utc": "2026-11-26T16:18:36+00:00",
+        "resume_basis": "cosmetic",
+        "resume_sha256": "679424b1ab9918d69e97631c1425d85263d620dcb59bbe0b7bc283abcaaa82a3",
+        "cosmetic_reason": "score stage only: a timed block between half the 5 ms floor and the floor is a note, not a block (the floor is not in the gate text); no timed or gated number changes"
+      },
+      {
+        "name": "calibrate",
+        "status": "resumed",
+        "code_sha256": "8cef44f762aca2ffad6b82f1b736db8e1e39dc8c4d30d2560449ee56810cb0fa",
+        "finished_utc": "2026-11-26T16:19:05+00:00",
+        "resume_basis": "cosmetic",
+        "resume_sha256": "679424b1ab9918d69e97631c1425d85263d620dcb59bbe0b7bc283abcaaa82a3",
+        "cosmetic_reason": "score stage only: a timed block between half the 5 ms floor and the floor is a note, not a block (the floor is not in the gate text); no timed or gated number changes"
+      },
+      {
+        "name": "timing",
+        "status": "resumed",
+        "code_sha256": "8cef44f762aca2ffad6b82f1b736db8e1e39dc8c4d30d2560449ee56810cb0fa",
+        "finished_utc": "2026-11-26T17:12:35+00:00",
+        "resume_basis": "cosmetic",
+        "resume_sha256": "679424b1ab9918d69e97631c1425d85263d620dcb59bbe0b7bc283abcaaa82a3",
+        "cosmetic_reason": "score stage only: a timed block between half the 5 ms floor and the floor is a note, not a block (the floor is not in the gate text); no timed or gated number changes"
+      },
+      {
+        "name": "score",
+        "status": "ran",
+        "code_sha256": "d26e6da61fa8cad74932044373b393f1436cea081db9fd1a337ee483e811d13d",
+        "resume_sha256": "35a9593368b290c7c97f7dcfd9efdfed20098e28f92bba8776ebbee1cc8ac888",
+        "finished_utc": "2026-11-26T17:13:34+00:00"
+      },
+      {
+        "name": "summary",
+        "status": "ran",
+        "code_sha256": "d26e6da61fa8cad74932044373b393f1436cea081db9fd1a337ee483e811d13d",
+        "resume_sha256": "35a9593368b290c7c97f7dcfd9efdfed20098e28f92bba8776ebbee1cc8ac888",
+        "finished_utc": "2026-11-26T17:13:34+00:00"
+      }
+    ],
+    "gate_spec": {
+      "quantifier": "every",
+      "unit": "test set",
+      "criteria": [
+        {
+          "metric": "median_time_ratio",
+          "op": "<",
+          "threshold": 1.0
+        },
+        {
+          "metric": "ci_upper_time_ratio",
+          "op": "<",
+          "threshold": 1.0
+        },
+        {
+          "metric": "median_sah_ratio",
+          "op": "<=",
+          "threshold": 1.02
+        }
+      ],
+      "quantifier_phrase": "on the test set (every unit of it)",
+      "at_least": null,
+      "required_units": [],
+      "min_units": 1,
+      "baseline": "the engine rule (refit each frame, rebuild the whole tree past 1.2 times the SAH sum), timed in the same rounds on the same motion paths",
+      "baseline_nested": false,
+      "model_scored": false,
+      "min_views_full": 256,
+      "min_seeds_full": 3,
+      "notes": "one row for the test set: the median over the test meshes of the pooled time ratio of the growth rule against the engine rule, its CI upper end, and the median over the test meshes of the pooled SAH-sum ratio; the controls and the guards are read before any verdict; the reported tiers and arms are never gated",
+      "describe": "every test set: median_time_ratio < 1 and ci_upper_time_ratio < 1 and median_sah_ratio <= 1.02"
+    },
+    "units": {
+      "views": null,
+      "seeds": null
+    },
+    "predictions": []
+  }
+}
