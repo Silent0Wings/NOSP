@@ -1,6 +1,6 @@
 {
   "_comment": "Idea 209 (many copies of one mesh, one shared cache of hide masks: the timed step of idea 200). Plan: .ignore/implementation/plan_209_many_copies_shared_cache_timed.md (section 8 is the owner's gate). Every pin is an empty string for the main session; the flow stops INCOMPLETE until the pins are set. Estimates and timeouts: see estimate_basis.",
-  "status": "PARTLY BUILT, NOT COMPILED, NOT RUN. Built in the tool: shared, per_copy, shared_fixed2, shared_old_net arms with the held-entry rule, a whole copy drawn with one DrawElements, priming (--prime-frames), plans-only and holes modes, shared self-check. Built, not compiled: tables_168 (winner 168's stored tables, ported; the mesh table's 11th token; a copy whose mesh has no table is drawn whole; holes not measured for it). Ported (not compiled, not run): obj_frustum_pyr (live_hiz, idea 166's GPU depth-pyramid arm). Not built: the true single-dispatch batch. Pins empty.",
+  "status": "PARTLY BUILT, NOT COMPILED, NOT RUN. Built in the tool: shared, per_copy, shared_fixed2, shared_old_net arms with the held-entry rule, a whole copy drawn with one DrawElements, priming (--prime-frames), plans-only and holes modes, shared self-check. Built, not compiled: tables_168 (winner 168's stored tables, ported; the mesh table's 11th token; a copy whose mesh has no table is drawn whole; holes not measured for it). Ported (not compiled, not run): obj_frustum_pyr (live_hiz, idea 166's GPU depth-pyramid arm). Not built: the true single-dispatch batch. Pins empty. Run 2: 27 test paths (9 kinds x 3 seed offsets 5090, 6090, 7090).",
   "gate": "DECLARED by the owner (plan 209 section 8, 2026-11-26): for every scene size (single-mesh S160 and S640 of T100k_1), the whole frame time of arm shared is below each gated baseline, separately: whole (every copy drawn whole, one DrawElements per copy) and live (the scene's live culling: the per-object frustum test, and the frustum test plus the depth pyramid; the faster of the two per scene size). The 95 % bootstrap upper end over whole camera paths below 1, worst of the 3 model seeds. METHOD (main session's addition): the cached arms are primed (the frames before each sample are replayed untimed, timing.prime_frames = 64: the steady state of a running application); the cold figure is reported. per_copy, shared_fixed2, shared_old_net and tables_168 are reported against shared. Holes are reported only.",
   "gate_quantifier_phrase": "for every scene size",
   "gated_arm": "shared",
@@ -71,10 +71,33 @@
   "walk_set": "walk_through",
   "sets": {
     "walk_through": [
-      "mix_1",
-      "mix_2",
-      "mix_3",
-      "mix_4"
+      "mix_1_o5090",
+      "mix_2_o5090",
+      "mix_3_o5090",
+      "mix_4_o5090",
+      "slow_5_o5090",
+      "slow_6_o5090",
+      "fast_7_o5090",
+      "fast_8_o5090",
+      "inplace_9_o5090",
+      "mix_1_o6090",
+      "mix_2_o6090",
+      "mix_3_o6090",
+      "mix_4_o6090",
+      "slow_5_o6090",
+      "slow_6_o6090",
+      "fast_7_o6090",
+      "fast_8_o6090",
+      "inplace_9_o6090",
+      "mix_1_o7090",
+      "mix_2_o7090",
+      "mix_3_o7090",
+      "mix_4_o7090",
+      "slow_5_o7090",
+      "slow_6_o7090",
+      "fast_7_o7090",
+      "fast_8_o7090",
+      "inplace_9_o7090"
     ]
   },
   "paths_source": "playground/166_real_scene_harness (build_paths with a seed offset; the offset is the value above added to idea 166's seed)",
@@ -89,8 +112,8 @@
     ],
     "sets": {
       "walk_through": [
-        "mix_1",
-        "mix_2"
+        "mix_1_o5090",
+        "mix_2_o5090"
       ]
     },
     "seeds": [
@@ -111,9 +134,9 @@
   "renderer_required": "RTX 3080",
   "allow_battery": false,
   "tool": "build-variants/x209/bin/nosp_x209_many_copies.exe",
-  "tool_sha256": "7b486ef879092080da88d2a2d919299e5fcbd3722f287fd449aeb731e73c6c1b",
+  "tool_sha256": "49c7fc2d19a239c7a0183c13a86f28de63f8918f58166f883daaabc7adfaa854",
   "tool_source": "playground/209_many_copies_shared_cache_timed/cpp/src/nosp_x209_many_copies.cpp",
-  "tool_source_sha256": "5fa31047b38e86796daffb76c1573c7b8509648351c80ee4ea3c7a60e9eed848",
+  "tool_source_sha256": "a10c8b4b9239a7dfdb2139709f84715cfe59d55fa2c5486837f5abd5e6075291",
   "tool_shader_pins": {
     "playground/209_many_copies_shared_cache_timed/cpp/shaders/cull.comp": "b86bfef1319b84b425ce466a0b0b037e3d5047c9198c4304ae86025973520c2e",
     "playground/209_many_copies_shared_cache_timed/cpp/shaders/misc.glsl": "0e0316f6d384ee14e3b5d9001a056171904e6e394921ae9f254b1dc5ab4f889f"
@@ -208,7 +231,6 @@
     "playground/_output/168_scene_stored_tables/full/01_source/tables/T500k_3_seed2024.tbl": "39ebba5ddc406d424a0dc0269dd03a75d6d104514b721e499f86b55327cbbe26",
     "playground/_output/168_scene_stored_tables/full/01_source/tables/T500k_3_seed7.tbl": "3037db4db9f6bb8927109950310c4647b0084e246afb731a68cb7b72baa77bca"
   },
-  "path_seed_offset_test": 2090,
   "path_seed_offset_train": 4090,
   "timed_sizes": [
     "S160",
@@ -247,8 +269,8 @@
       "timeout_seconds": 2400
     },
     "timing": {
-      "estimate_minutes": 40,
-      "timeout_seconds": 7200
+      "estimate_minutes": 60,
+      "timeout_seconds": 10800
     },
     "score": {
       "estimate_minutes": 2,
@@ -259,5 +281,22 @@
       "timeout_seconds": 120
     }
   },
-  "estimate_basis": "timing 40 min (120 min limit): idea 171's timing took 704 s for 6 arms, 4 paths, 3 seeds, 3 sizes; this run has 3 scenes x 4 paths x 3 seeds x 7 arms plus a cold pass and 64 priming frames per sample: guessed, not measured. parity 20 min (40 min limit): 36 runs of 171 took 704 s; this is 3 plans-only runs. Replace with the measured quick run."
+  "estimate_basis": "timing 60 min (180 min limit; run 1 timed 3 sizes x 4 paths x 3 seeds, warm and cold, in about 5 minutes, and 27 paths is about 7 times that): idea 171's timing took 704 s for 6 arms, 4 paths, 3 seeds, 3 sizes; this run has 3 scenes x 4 paths x 3 seeds x 7 arms plus a cold pass and 64 priming frames per sample: guessed, not measured. parity 20 min (40 min limit): 36 runs of 171 took 704 s; this is 3 plans-only runs. Replace with the measured quick run.",
+  "path_names_166": [
+    "mix_1",
+    "mix_2",
+    "mix_3",
+    "mix_4",
+    "slow_5",
+    "slow_6",
+    "fast_7",
+    "fast_8",
+    "inplace_9"
+  ],
+  "path_seed_offsets_test": [
+    5090,
+    6090,
+    7090
+  ],
+  "min_paths_per_size": 20
 }

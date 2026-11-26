@@ -3242,6 +3242,8 @@ int RunScene(const Args& a, const Window& win) {
         if (isShared(arm)) {
             SharedState& shs = shared[arm];
             SharedReset(shs);
+            // Warm as timed: the frames before the path's start, replayed untimed (--prime-frames; cold when 0).
+            SharedPrime(shs, rig, meshes, path, path.size(), primeFrames, width, height);
             SharedCounts tot;
             SharedTimes unused;
             for (int i = 0; i < frames; ++i) {
@@ -3398,6 +3400,7 @@ int RunScene(const Args& a, const Window& win) {
             if (!isShared(arm)) continue;
             SharedState& shs = shared[arm];
             SharedReset(shs);
+            SharedPrime(shs, rig, meshes, path, path.size(), primeFrames, width, height);  // warm as timed
             shs.keepLast = true;
             double copyFrames[3] = {0, 0, 0}, visParts[3] = {0, 0, 0}, hidParts[3] = {0, 0, 0}, visPx[3] = {0, 0, 0}, hidPx[3] = {0, 0, 0};
             std::vector<std::uint8_t> drawn;
