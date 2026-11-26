@@ -1,0 +1,456 @@
+{
+  "idea": "192_mip_residency_timed_retry",
+  "verdict": "PASS",
+  "exit_code": 0,
+  "gate": "idea 192, step 2: the timed retry of loser 113 (plan_192 gate A, the owner's rule of 2026-11-25 without the upload cap): on the coarse camera path (113's stored walk), the learned residency decision plus its stall uploads, timed per view by idea 192's tool on the RTX 3080 with the laptop on mains in the Turbo power plan, against previous-frame feedback at the same 1 % byte budget. Per round, the sum of decide and stall is taken; the median of that sum per view gives the pooled ratio, with 3 model seeds x 3 fresh texture seeds per mesh (the worst of the 9 per mesh, then the median over 3 meshes per tier) and a 95 % bootstrap over the 36 direction ids. PASS needs the ratio below 1 and the CI upper end below 1 for every tier. Upload totals and the fine path are timed and reported only, never gated. Plan parity, power, the renderer, a failed A/A control in any coarse run, a tier with no runs or a NaN ratio, or a degenerate arm give INCOMPLETE.",
+  "passed": 3,
+  "total": 3,
+  "key_metrics": {
+    "ratio_median_T100k": 0.889171401,
+    "ci_upper_T100k": 0.915875768,
+    "ratio_median_T250k": 0.867588711,
+    "ci_upper_T250k": 0.879651498,
+    "ratio_median_T500k": 0.808406365,
+    "ci_upper_T500k": 0.815052623
+  },
+  "mode": "full",
+  "dataset": null,
+  "report": "playground/_output/192_mip_residency_timed_retry/full/11_summary/gate_summary.md",
+  "detail": "every tier must satisfy ratio_median < 1 and ci_upper < 1: 3/3 pass; STEP 2, timed, gate A without the upload cap (owner, 2026-11-25). The untimed count of step 1 is re-run inside this flow (stages source to count), then the timed stages. Gated: decision plus stall of the learned arm over feedback, per tier, coarse path. Reported only: upload totals (stall plus prefetch), the fine path, the oracle. The distance rule is not timed.",
+  "finished_utc": "2026-11-26T06:52:13+00:00",
+  "provenance": {
+    "cosmetic_override": {
+      "reason": "owner 2026-11-26: the A/A control limits become 1.5 % (ratio and half-width); score stage only, no timed number changes",
+      "utc": "2026-11-26T06:52:04+00:00",
+      "env": "NOSP_COSMETIC_CHANGE",
+      "code_sha256": "bf419b8881cdb6374830a1012dfcaf2920b2ceeba58192fa375861ba7844cbc2",
+      "resume_sha256": "e1a53962f16564ac07b0947c2c33c4e3bf21582937fe9efe7ba7fa9c950fb45d",
+      "stages": [
+        "source",
+        "labels",
+        "train",
+        "count",
+        "tool",
+        "export",
+        "schedule",
+        "timing_coarse",
+        "timing_fine"
+      ],
+      "from_code_sha256": {
+        "source": "d5040946cc80b8228eb3fe4672f779569da1b7af4f3b8a82889920238f1006c0",
+        "labels": "d5040946cc80b8228eb3fe4672f779569da1b7af4f3b8a82889920238f1006c0",
+        "train": "d5040946cc80b8228eb3fe4672f779569da1b7af4f3b8a82889920238f1006c0",
+        "count": "d5040946cc80b8228eb3fe4672f779569da1b7af4f3b8a82889920238f1006c0",
+        "tool": "d5040946cc80b8228eb3fe4672f779569da1b7af4f3b8a82889920238f1006c0",
+        "export": "d5040946cc80b8228eb3fe4672f779569da1b7af4f3b8a82889920238f1006c0",
+        "schedule": "d5040946cc80b8228eb3fe4672f779569da1b7af4f3b8a82889920238f1006c0",
+        "timing_coarse": "d5040946cc80b8228eb3fe4672f779569da1b7af4f3b8a82889920238f1006c0",
+        "timing_fine": "d5040946cc80b8228eb3fe4672f779569da1b7af4f3b8a82889920238f1006c0"
+      }
+    },
+    "flow_sha256": "32b207afaf0433adce5a6f289a5c09f9ab5edd7eaeeb39db034f78b649dab9cf",
+    "shared_sha256": "5cb29641ffbb8f7a33ec83e519149985ab54d2237680b70132604755e4b9b108",
+    "imported_sha256": {},
+    "shared_scoped_sha256": "e2e2c6c4d83ea42b175d524a5de9fe5af2ce5eafd012f114c9e115cb8b347474",
+    "shared_modules": [
+      "flow_common.py",
+      "gate_spec.py",
+      "gpu_train.py",
+      "import_scan.py",
+      "pipeline.py",
+      "power_guard.py",
+      "predict_onnx.py",
+      "stages.py",
+      "thermal.py"
+    ],
+    "git_commit": "903473ff94b60070aa77a353f50113f4c235da41",
+    "git_dirty": true,
+    "hardware": {
+      "machine_id": "amd-5900hs-laptop",
+      "cpu": "AMD Ryzen 9 5900HS with Radeon Graphics",
+      "cores": 8,
+      "threads": 16,
+      "ram_gb": 31.4,
+      "os": "Microsoft Windows 11 Pro 10.0.26200",
+      "gpus": [
+        {
+          "name": "Meta Virtual Monitor",
+          "driver": "11.1.45.729"
+        },
+        {
+          "name": "NVIDIA GeForce RTX 3080 Laptop GPU",
+          "driver": "32.0.16.1088"
+        },
+        {
+          "name": "AMD Radeon(TM) Graphics",
+          "driver": "31.0.21924.61"
+        }
+      ],
+      "power_plan": "Turbo",
+      "battery_status": 2
+    },
+    "binaries": [
+      {
+        "path": "build-variants/x192/bin/nosp_x192_mip_residency_timed.exe",
+        "sha256": "ece34f356f426453bcbde8830066edd4c47ea7d1940b78bb4da00e695e83d3be",
+        "stage": "tool"
+      },
+      {
+        "path": "build-variants/x192/bin/nosp_x192_mip_residency_timed.exe",
+        "sha256": "ece34f356f426453bcbde8830066edd4c47ea7d1940b78bb4da00e695e83d3be",
+        "stage": "schedule"
+      },
+      {
+        "path": "build-variants/x192/bin/nosp_x192_mip_residency_timed.exe",
+        "sha256": "ece34f356f426453bcbde8830066edd4c47ea7d1940b78bb4da00e695e83d3be",
+        "stage": "timing_coarse"
+      }
+    ],
+    "stages": [
+      {
+        "name": "source",
+        "status": "resumed",
+        "code_sha256": "d5040946cc80b8228eb3fe4672f779569da1b7af4f3b8a82889920238f1006c0",
+        "finished_utc": "2026-11-26T05:08:12+00:00",
+        "resume_basis": "cosmetic",
+        "resume_sha256": "be5d4f1b8af86f1fd9915be63d68adf177013294b9e35c93768ec67f68baa18f",
+        "cosmetic_reason": "owner 2026-11-26: the A/A control limits become 1.5 % (ratio and half-width); score stage only, no timed number changes"
+      },
+      {
+        "name": "labels",
+        "status": "resumed",
+        "code_sha256": "d5040946cc80b8228eb3fe4672f779569da1b7af4f3b8a82889920238f1006c0",
+        "finished_utc": "2026-11-26T05:08:17+00:00",
+        "resume_basis": "cosmetic",
+        "resume_sha256": "be5d4f1b8af86f1fd9915be63d68adf177013294b9e35c93768ec67f68baa18f",
+        "cosmetic_reason": "owner 2026-11-26: the A/A control limits become 1.5 % (ratio and half-width); score stage only, no timed number changes"
+      },
+      {
+        "name": "train",
+        "status": "resumed",
+        "code_sha256": "d5040946cc80b8228eb3fe4672f779569da1b7af4f3b8a82889920238f1006c0",
+        "finished_utc": "2026-11-26T05:12:15+00:00",
+        "resume_basis": "cosmetic",
+        "resume_sha256": "be5d4f1b8af86f1fd9915be63d68adf177013294b9e35c93768ec67f68baa18f",
+        "cosmetic_reason": "owner 2026-11-26: the A/A control limits become 1.5 % (ratio and half-width); score stage only, no timed number changes"
+      },
+      {
+        "name": "count",
+        "status": "resumed",
+        "code_sha256": "d5040946cc80b8228eb3fe4672f779569da1b7af4f3b8a82889920238f1006c0",
+        "finished_utc": "2026-11-26T05:14:06+00:00",
+        "resume_basis": "cosmetic",
+        "resume_sha256": "be5d4f1b8af86f1fd9915be63d68adf177013294b9e35c93768ec67f68baa18f",
+        "cosmetic_reason": "owner 2026-11-26: the A/A control limits become 1.5 % (ratio and half-width); score stage only, no timed number changes"
+      },
+      {
+        "name": "tool",
+        "status": "resumed",
+        "code_sha256": "d5040946cc80b8228eb3fe4672f779569da1b7af4f3b8a82889920238f1006c0",
+        "finished_utc": "2026-11-26T05:14:06+00:00",
+        "resume_basis": "cosmetic",
+        "resume_sha256": "be5d4f1b8af86f1fd9915be63d68adf177013294b9e35c93768ec67f68baa18f",
+        "cosmetic_reason": "owner 2026-11-26: the A/A control limits become 1.5 % (ratio and half-width); score stage only, no timed number changes"
+      },
+      {
+        "name": "export",
+        "status": "resumed",
+        "code_sha256": "d5040946cc80b8228eb3fe4672f779569da1b7af4f3b8a82889920238f1006c0",
+        "finished_utc": "2026-11-26T05:15:48+00:00",
+        "resume_basis": "cosmetic",
+        "resume_sha256": "be5d4f1b8af86f1fd9915be63d68adf177013294b9e35c93768ec67f68baa18f",
+        "cosmetic_reason": "owner 2026-11-26: the A/A control limits become 1.5 % (ratio and half-width); score stage only, no timed number changes"
+      },
+      {
+        "name": "schedule",
+        "status": "resumed",
+        "code_sha256": "d5040946cc80b8228eb3fe4672f779569da1b7af4f3b8a82889920238f1006c0",
+        "finished_utc": "2026-11-26T05:20:28+00:00",
+        "resume_basis": "cosmetic",
+        "resume_sha256": "be5d4f1b8af86f1fd9915be63d68adf177013294b9e35c93768ec67f68baa18f",
+        "cosmetic_reason": "owner 2026-11-26: the A/A control limits become 1.5 % (ratio and half-width); score stage only, no timed number changes"
+      },
+      {
+        "name": "timing_coarse",
+        "status": "resumed",
+        "code_sha256": "d5040946cc80b8228eb3fe4672f779569da1b7af4f3b8a82889920238f1006c0",
+        "finished_utc": "2026-11-26T06:51:29+00:00",
+        "resume_basis": "cosmetic",
+        "resume_sha256": "be5d4f1b8af86f1fd9915be63d68adf177013294b9e35c93768ec67f68baa18f",
+        "cosmetic_reason": "owner 2026-11-26: the A/A control limits become 1.5 % (ratio and half-width); score stage only, no timed number changes"
+      },
+      {
+        "name": "timing_fine",
+        "status": "resumed",
+        "code_sha256": "d5040946cc80b8228eb3fe4672f779569da1b7af4f3b8a82889920238f1006c0",
+        "finished_utc": "2026-11-26T06:51:30+00:00",
+        "resume_basis": "cosmetic",
+        "resume_sha256": "be5d4f1b8af86f1fd9915be63d68adf177013294b9e35c93768ec67f68baa18f",
+        "cosmetic_reason": "owner 2026-11-26: the A/A control limits become 1.5 % (ratio and half-width); score stage only, no timed number changes"
+      },
+      {
+        "name": "score",
+        "status": "ran",
+        "code_sha256": "bf419b8881cdb6374830a1012dfcaf2920b2ceeba58192fa375861ba7844cbc2",
+        "resume_sha256": "e1a53962f16564ac07b0947c2c33c4e3bf21582937fe9efe7ba7fa9c950fb45d",
+        "finished_utc": "2026-11-26T06:52:04+00:00"
+      },
+      {
+        "name": "summary",
+        "status": "ran",
+        "code_sha256": "bf419b8881cdb6374830a1012dfcaf2920b2ceeba58192fa375861ba7844cbc2",
+        "resume_sha256": "e1a53962f16564ac07b0947c2c33c4e3bf21582937fe9efe7ba7fa9c950fb45d",
+        "finished_utc": "2026-11-26T06:52:04+00:00"
+      }
+    ],
+    "gate_spec": {
+      "quantifier": "every",
+      "unit": "tier",
+      "criteria": [
+        {
+          "metric": "ratio_median",
+          "op": "<",
+          "threshold": 1.0
+        },
+        {
+          "metric": "ci_upper",
+          "op": "<",
+          "threshold": 1.0
+        }
+      ],
+      "quantifier_phrase": "for every tier",
+      "at_least": null,
+      "required_units": [],
+      "min_units": 3,
+      "baseline": "previous-frame feedback residency at the same 1 % byte budget, timed twice as the A/A control",
+      "baseline_nested": false,
+      "model_scored": true,
+      "min_views_full": 256,
+      "min_seeds_full": 3,
+      "notes": "one row per tier, coarse path: the median over the tier's 3 meshes of each mesh's worst-of-9 pooled ratio of the per-round sum (decide + stall) of the learned arms over feedback, with its 95 % bootstrap CI over the 36 direction ids",
+      "describe": "every tier: ratio_median < 1 and ci_upper < 1"
+    },
+    "units": {
+      "views": null,
+      "seeds": null
+    },
+    "predictions": [
+      {
+        "unit": "T100k_1",
+        "texture_seeds": [
+          20280100,
+          20280200,
+          20280300
+        ],
+        "model_seeds": [
+          1337,
+          2024,
+          7
+        ],
+        "model_sha256": {
+          "20280100|model1337": "0f70cda91bcd1138a8a08ca113ce0373c33010cfc81a4c7429ab5c8530d283b9",
+          "20280100|model2024": "3ded6b6cdfda20b046fb79a28ec4df039a45497290a1a74717ca17c59ce3aafe",
+          "20280100|model7": "823eedcd9f08173fa8d53a234b78bdd455a73b6e196a5c5a26d4824d2d01d517",
+          "20280200|model1337": "1a97db671fb4611869dbf8195eb41c347763db3b4f894e31aaf39914593a864a",
+          "20280200|model2024": "ae3c1ffcc86d2e538a68f757fe17cb83307238447fc6ba88bfb773b008c86f90",
+          "20280200|model7": "50fc7788a02a8be87ad6c06efb43d0741364fa1a31ada9a45c886c77ad07c3b2",
+          "20280300|model1337": "fcde1e041c5418e1338140c49b841c14795457af1c1cbc639a9c260fc83901e2",
+          "20280300|model2024": "8f7bc86d04b6c8fb4337ef55e4caf6269c200024285eedbdae72c8d2ebdc8f21",
+          "20280300|model7": "0a3cbb78540bc1a1d7acf6b7f701e5fb385fc34503b1f2363d5cd7eb55fcfdeb"
+        }
+      },
+      {
+        "unit": "T100k_2",
+        "texture_seeds": [
+          20280100,
+          20280200,
+          20280300
+        ],
+        "model_seeds": [
+          1337,
+          2024,
+          7
+        ],
+        "model_sha256": {
+          "20280100|model1337": "64b0348c4cf39eec98cef2cd2dc843750606e9cbc5b0c85bdccb37ad8552e91d",
+          "20280100|model2024": "eb58b0b6af542898df973890fbf22db2c2c588e9f303a10e8249ba680bbddf79",
+          "20280100|model7": "86a598da58d253ab3f6764a433f2720445bb6e4e1dce66f47921fcddeb5580f0",
+          "20280200|model1337": "421d4ac2adf816df2f6fa48ff1bade8960dcf806abfab8583fcbfa7988c3713c",
+          "20280200|model2024": "21a4a4e0efa1d164a11d4d192dc5adaf638d47ee2f1c331552264b21f9dfc016",
+          "20280200|model7": "5a8666bde55b322e77c0067485f09448b57a4e385542161c22234df69bcd5ede",
+          "20280300|model1337": "0950dd9c8ef3a4df072d3a8f75e7462b211438bcb5138a690b5a6fabf5a4b19d",
+          "20280300|model2024": "06b0db59c5339b3bab7de3793ab8da589d99c815f9d8a580203f0acc62100a2b",
+          "20280300|model7": "267617abc423f2802fac4d6400b860c3307f73f3b5643a7f2a189bb9adf509da"
+        }
+      },
+      {
+        "unit": "T100k_3",
+        "texture_seeds": [
+          20280100,
+          20280200,
+          20280300
+        ],
+        "model_seeds": [
+          1337,
+          2024,
+          7
+        ],
+        "model_sha256": {
+          "20280100|model1337": "2a8408291eebedbfbacdf69abe3f0f43c649de9a7e830b087e896be071c4a819",
+          "20280100|model2024": "a5a432c26eb0801689ed76862b9705bba8ea930a96239becf42d37a0d28ade6c",
+          "20280100|model7": "cd0113eec10282423f5ab5f3943c8a1874e5076e253bb63a916564fa67662ad1",
+          "20280200|model1337": "8a08665c561c9a8a7f4395d8da20a68e848afea4aa00178b1233f43284f432d6",
+          "20280200|model2024": "9c931fbdf144277991eb0903bca0444e70784e3a8d1164180a09caf5f5dc3b27",
+          "20280200|model7": "6a49baf9d99f360def97f93ca3264a12a0aec7086bacabb9ace4fe63234ac580",
+          "20280300|model1337": "a05d28dcd27fa18ef347cd55aef20ad53eda025f44cead5edd6bbbe8e3078a83",
+          "20280300|model2024": "5a15edbf9859b889c9b9021bee8a5b35fff8b2a9a25bc92a9efcba533078ab32",
+          "20280300|model7": "593a9f18c1b0ae10bdfbe157f32418204a15a4bd18b5a364e04725718ed88664"
+        }
+      },
+      {
+        "unit": "T250k_1",
+        "texture_seeds": [
+          20280100,
+          20280200,
+          20280300
+        ],
+        "model_seeds": [
+          1337,
+          2024,
+          7
+        ],
+        "model_sha256": {
+          "20280100|model1337": "0e05cb4e8feb808abfe55e6f41734c6691b585d8c7df9eecdff0d26f427e1413",
+          "20280100|model2024": "3d20294e15a384a267e594d5bff7061013b9de27619065ed487ebc0b4262f6bd",
+          "20280100|model7": "c29b4cd3fb799ecaac99a3b5de94cab902f8b16d1fd68b9e34b064b0716ba4e1",
+          "20280200|model1337": "b395d1923bafba7330c098095ba3ddf8d4c6ff8595bd6a366291a03b19edd7a2",
+          "20280200|model2024": "c9428d6fecd830d3c88cab5ff7063c647c38ed534cbb37360c2827d9d04e0c2e",
+          "20280200|model7": "ce44bc91ce138a8dea84702208abf8fa8d1974401b6b0a7e5708282c8c6aecc7",
+          "20280300|model1337": "c749e29a4dd024607abc7560c4baf713963ef7cbfaaba1d21caa2e67f60dd244",
+          "20280300|model2024": "d85ea306f0bf8716390cc4901e0964e3b4b6006d3df32cffa3ccfb40909bcfd0",
+          "20280300|model7": "93d8521deff6396469f61a35f536d4f829240bebf7ec65b401c6b79c8e9c926c"
+        }
+      },
+      {
+        "unit": "T250k_2",
+        "texture_seeds": [
+          20280100,
+          20280200,
+          20280300
+        ],
+        "model_seeds": [
+          1337,
+          2024,
+          7
+        ],
+        "model_sha256": {
+          "20280100|model1337": "9d9170d3608bb041cf744c49394f51836ea81d458fd65647f3b4995994ca6bc8",
+          "20280100|model2024": "a8256b56c4a5306d1b7d6d19ea16fe32d571884d9eda0f364102303d2ea51262",
+          "20280100|model7": "8bcbcfc292a99ff1b9624290d679a18d901c92d31697944f29404e5c2b4aac05",
+          "20280200|model1337": "52fcf64a9293955c0e098cb3ee648a64354e27add2f2b2596ffec63387d08d5a",
+          "20280200|model2024": "c856486bf609ca6f436a4713f2b6aeec5335059d8fa07aa8cf2c6f10a0278b0c",
+          "20280200|model7": "f825fd422bda37eb9c042e905906b585feeec33293642feeed9ead8605d4fbb4",
+          "20280300|model1337": "2038ee8385472fad5390b27380b678549f5adf3962e73ab446c908d8223fcb2b",
+          "20280300|model2024": "301b2ed9d47f0b2e79027a1dd825509086a0bd6b7fe706dbc65b5c69bdfc5ee8",
+          "20280300|model7": "d4cc591ec41e70772f04912e3ebbeb102b60f631c91f3fa41c6246625d48b805"
+        }
+      },
+      {
+        "unit": "T250k_3",
+        "texture_seeds": [
+          20280100,
+          20280200,
+          20280300
+        ],
+        "model_seeds": [
+          1337,
+          2024,
+          7
+        ],
+        "model_sha256": {
+          "20280100|model1337": "4d0cf116a3eda516566cef0f0e4b24aeb3a48373f1a6541b75648f65b51c755f",
+          "20280100|model2024": "e11e7297f2f4fea7fdd7f10159fdc61ac5e47a8005dcd5406a73240613eb084a",
+          "20280100|model7": "552091760dd93f03a1481eaf4d34d16ad52f4ff7c23a16fb2ff3ab9094a960e8",
+          "20280200|model1337": "e53825e0e201c5a2eb870461cb8507d684f416959516ced3a57ad8efc2241fc0",
+          "20280200|model2024": "385ba656da42c18ff716a3551d4b8f9ee1c7625d1fdaecc191b410288cacded1",
+          "20280200|model7": "d56b480938bb9362894482175997daa2eb121d9417230ac9bd2630bdc75b27f1",
+          "20280300|model1337": "a0489adf19fa2ad484fe19429c2f9a37f000b09f38a670b54ac0aec892a5828f",
+          "20280300|model2024": "a8402ea67e5e28690668e553d72a3f4122a42ba0808057331bf8200a5027d063",
+          "20280300|model7": "37bca8b1cfce5b8908df31f2605cf350ea1ad318a63498d2ce11ed92bba6e8d5"
+        }
+      },
+      {
+        "unit": "T500k_1",
+        "texture_seeds": [
+          20280100,
+          20280200,
+          20280300
+        ],
+        "model_seeds": [
+          1337,
+          2024,
+          7
+        ],
+        "model_sha256": {
+          "20280100|model1337": "192dddb6a1a665c8ca4432a022aa64724c790b6fff6e2178ec1ca79bd0fa9657",
+          "20280100|model2024": "e4ae6e25aa6c772989b5ba914b4b1e81d8d2934c5aec4bbb5854742c62027505",
+          "20280100|model7": "362dff59ae72484acd0918fbf6575b22f350c1cd5b4c374787e30b80ee772be7",
+          "20280200|model1337": "6ed1cbbe7418f2393f31bd201ebf35b61bfd5784305ed98d8b37320a00439e62",
+          "20280200|model2024": "defbe40f57b974182a172976988838cd07acf0e0ba67c261fba7da60635bcbd6",
+          "20280200|model7": "8cfd0b319628464caf6007456f6f8da48c13f49daf956b17c2c95f7d24fc5514",
+          "20280300|model1337": "dccaa93d22504b5310d0bc7e4ed42aa2ab886e8f839393adea44f5bd5b33c129",
+          "20280300|model2024": "86145ec10870cd7d580da03d68ea3594b0da7ebc4d3aca7287b99d3389a37a74",
+          "20280300|model7": "e1b3db6736c8db9284488671ae8e52cc198bc3164e1766183beb4e216b665f49"
+        }
+      },
+      {
+        "unit": "T500k_2",
+        "texture_seeds": [
+          20280100,
+          20280200,
+          20280300
+        ],
+        "model_seeds": [
+          1337,
+          2024,
+          7
+        ],
+        "model_sha256": {
+          "20280100|model1337": "9584b859cfd6dd8d4b47c2fb63fd753ae718fdfe3b6b80723696e7c882115fd7",
+          "20280100|model2024": "3293c5389145ddecbbe76f027a15e6891a1f9e5357fa6c5cd1211a8b64039432",
+          "20280100|model7": "7793fc2895bd60a34dff0b2960f0aa82a634e8f2b89a5e4473d07abc8f494bfa",
+          "20280200|model1337": "e7b37e443ba2f14d58989433183f6da24a382a13786a9b1aed341aedc4a16d25",
+          "20280200|model2024": "7e6f4951f4b0b8118d948ff348422969f50648951c69876d23c80961fdb7a02b",
+          "20280200|model7": "dfa5c11eac4b0115e58dfc31d042d5c5862c6c8fb26b54ba2f7a5988860146fe",
+          "20280300|model1337": "3382ecc6ed51531a54513ea0a97e7fe0519a245e5c211a757e97ebac47aed304",
+          "20280300|model2024": "33688f28c99c04a4e60d367f68883802042ae2247b7ecefa1c72ab934348155a",
+          "20280300|model7": "c5cf4c518b1b034b21418868085ddbab768d9823550f0c703716508ee3caa418"
+        }
+      },
+      {
+        "unit": "T500k_3",
+        "texture_seeds": [
+          20280100,
+          20280200,
+          20280300
+        ],
+        "model_seeds": [
+          1337,
+          2024,
+          7
+        ],
+        "model_sha256": {
+          "20280100|model1337": "ef8c7ab20c2bce24d178ac45730493d576a6deca87aad71a314c2e905530742a",
+          "20280100|model2024": "dde084417e6669d6441f50d2fdac047b849917d7474e564f4face79c4ae098fb",
+          "20280100|model7": "2cc263b0b749f5b169a97078e249c7afc9be475d5a886a546f4565a1a409f671",
+          "20280200|model1337": "d1f52367f147fa0056ace050c0557421fcad7c84c190c1d37c931222208614a3",
+          "20280200|model2024": "4a80ee640f4571388d9c4a307a252a0837d4b58f12db3f12eb1b89dc0f9442a8",
+          "20280200|model7": "ed26599c9b3d9d458f9fd0741eb91d8d73056c4b29fb3fb7bf1c934326912e1b",
+          "20280300|model1337": "27ba9ab9f60f3c892bae4d256a4e3394f00c7e563a5a580b0a02ec5123c9947f",
+          "20280300|model2024": "f4fa044826862b7e04a2123a200cb1e222ae1cf3512f12698661eaf34ff06395",
+          "20280300|model7": "549a7b11df4eefa88e146eddbee30930cc15e588872120492278a9d1238c4d22"
+        }
+      }
+    ]
+  }
+}

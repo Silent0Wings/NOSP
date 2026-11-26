@@ -91,6 +91,7 @@ package "gradient" {
   rectangle "144 structure kmeans density\n<size:9>FAIL</size>" as n144 #C62828
   rectangle "181 orientation trees\n<size:9>not run</size>" as n181 #FFFFFF
   rectangle "182 gpu tracer remeasure\n<size:9>PASS</size>" as n182 #2E7D32
+  rectangle "188 root bvh network picker\n<size:9>FAIL</size>" as n188 #C62828
   rectangle "191 root bvh time wider turbo confirm\n<size:9>PASS</size>" as n191 #2E7D32
 }
 package "hdc" {
@@ -114,6 +115,8 @@ package "path" {
   rectangle "53 path segment swap with selector\n<size:9>FAIL</size>" as n53 #C62828
   rectangle "57 bucket table vs sah\n<size:9>FAIL</size>" as n57 #C62828
   rectangle "178 path swap recheck\n<size:9>not run</size>" as n178 #FFFFFF
+  rectangle "186 directional buckets clean gate0\n<size:9>FAIL</size>" as n186 #C62828
+  rectangle "189 fine cell view bucket\n<size:9>PASS</size>" as n189 #2E7D32
 }
 package "culling" {
   rectangle "27 svm curved occlusion split\n<size:9>FAIL</size>" as n27 #C62828
@@ -190,9 +193,12 @@ package "culling" {
   rectangle "179 curved occlusion large meshes\n<size:9>not run</size>" as n179 #FFFFFF
   rectangle "180 two layer prefetch onion\n<size:9>PASS</size>" as n180 #2E7D32
   rectangle "183 curved occlusion statues\n<size:9>PASS</size>" as n183 #2E7D32
-  rectangle "185 splat cutoff matched quality\n<size:9>not run</size>" as n185 #FFFFFF
+  rectangle "184 refit or rebuild reset\n<size:9>FAIL</size>" as n184 #C62828
+  rectangle "185 splat cutoff matched quality\n<size:9>FAIL</size>" as n185 #C62828
   rectangle "187 mip residency headroom\n<size:9>PASS</size>" as n187 #2E7D32
   rectangle "190 curved statues turbo confirm\n<size:9>PASS</size>" as n190 #2E7D32
+  rectangle "192 mip residency timed retry\n<size:9>PASS</size>" as n192 #2E7D32
+  rectangle "193 splat cutoff tradeoff curve\n<size:9>PASS</size>" as n193 #2E7D32
 }
 package "knn" {
   rectangle "28 knn warm start split search\n<size:9>FAIL</size>" as n28 #C62828
@@ -478,8 +484,15 @@ n81 --> n182
 n80 ..> n182
 n181 ..> n182
 n179 --> n183
+n118 --> n184
 n33 --> n185
+n34 --> n186
 n113 --> n187
+n75 --> n188
+n37 --> n189
 n183 --> n190
 n81 --> n191
+n113 --> n192
+n187 ..> n192
+n185 --> n193
 @enduml
