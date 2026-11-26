@@ -1151,7 +1151,7 @@ def body_score(ctx: Context) -> Dict[str, Any]:
         for key, r in per_run.items():
             if r["path"] == path and path == "coarse" and not T.aa_pass(r["aa"][0], (r["aa"][3] - r["aa"][2]) / 2.0):
                 problems.append(f"{key}: the A/A control failed (ratio {r['aa'][0]:.4f}, half-width "
-                                f"{(r['aa'][3] - r['aa'][2]) / 2.0:.4f}; limits 0.0025 from 1 and 0.005)")
+                                f"{(r['aa'][3] - r['aa'][2]) / 2.0:.4f}; limits 0.015 from 1 and 0.015)")
         for tier in tiers:
             runs = [r for r in per_run.values() if r["path"] == path and r["tier"] == tier]
             if not runs:

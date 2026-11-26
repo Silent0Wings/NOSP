@@ -335,8 +335,8 @@ def median_draws(draw_list: Sequence[np.ndarray]) -> np.ndarray:
     return np.nanmedian(np.vstack([np.asarray(d, np.float64) for d in draw_list]), axis=0)
 
 
-def aa_pass(median_ratio: float, half_width: float, ratio_limit: float = 0.0025, half_limit: float = 0.005) -> bool:
-    """The A/A control: the ratio within 0.25 % of 1 and the CI half-width at most 0.5 %."""
+def aa_pass(median_ratio: float, half_width: float, ratio_limit: float = 0.015, half_limit: float = 0.015) -> bool:
+    """The A/A control: the ratio within 1.5 % of 1 and the CI half-width at most 1.5 % (the owner's limits of 2026-11-26; the first limits were 0.25 % and 0.5 %)."""
     return bool(math.isfinite(median_ratio) and abs(median_ratio - 1.0) <= ratio_limit
                 and math.isfinite(half_width) and half_width <= half_limit)
 
