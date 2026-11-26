@@ -44,7 +44,7 @@
     1.5
   ],
   "calib_warmup": 2,
-  "calib_repeats": 20,
+  "calib_repeats": 10,
   "tau_quantiles": [
     0.5,
     0.6,
@@ -63,8 +63,8 @@
       8
     ],
     "learning_rate": 0.01,
-    "max_steps": 3000,
-    "patience": 200,
+    "max_steps": 20000,
+    "patience": 300,
     "sync_every": 50,
     "loss": "mse",
     "precision": "fp32"
@@ -112,16 +112,16 @@
       "timeout_s": 600
     },
     "train": {
-      "estimate_min": 2,
-      "timeout_s": 600
+      "estimate_min": 10,
+      "timeout_s": 1800
     },
     "headroom": {
       "estimate_min": 2,
       "timeout_s": 360
     },
     "calibrate": {
-      "estimate_min": 4,
-      "timeout_s": 720
+      "estimate_min": 20,
+      "timeout_s": 3000
     },
     "timing": {
       "estimate_min": 18,
