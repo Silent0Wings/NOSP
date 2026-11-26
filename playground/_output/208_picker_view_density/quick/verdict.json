@@ -1,0 +1,145 @@
+{
+  "idea": "208_picker_view_density",
+  "verdict": "INCOMPLETE",
+  "exit_code": 3,
+  "gate": "idea 208, a measurement of view density: the stored-view table and a random forest at four extra-view levels (gaps 9, 6.5, 4 and 2 degrees from the held-out test views) against the baseline level 13 (no extra views), on fresh held-out cap views, for every mesh of the nine. PASS means the measurement is valid, never a win.",
+  "passed": null,
+  "total": null,
+  "key_metrics": {},
+  "mode": "quick",
+  "dataset": null,
+  "report": null,
+  "detail": "quick run: three meshes, wiring only, never a verdict",
+  "finished_utc": "2026-11-26T21:27:10+00:00",
+  "provenance": {
+    "flow_sha256": "760f8b59ff898819fc5a10989fab2b7da1f7b0438a8c81f79478b4463ea87735",
+    "shared_sha256": "5cb29641ffbb8f7a33ec83e519149985ab54d2237680b70132604755e4b9b108",
+    "imported_sha256": {},
+    "shared_scoped_sha256": "63ee9d6f20ff153f33d54e8c2e82dcf12a704ed5d10f1b959a384f4f73f0eedb",
+    "shared_modules": [
+      "flow_common.py",
+      "gate_spec.py",
+      "import_scan.py",
+      "pipeline.py",
+      "predict_onnx.py",
+      "stages.py",
+      "thermal.py"
+    ],
+    "git_commit": "e8aa1b7e3e92f08a602ce03bce156d10d93a1e3d",
+    "git_dirty": true,
+    "hardware": {
+      "machine_id": "amd-5900hs-laptop",
+      "cpu": "AMD Ryzen 9 5900HS with Radeon Graphics",
+      "cores": 8,
+      "threads": 16,
+      "ram_gb": 31.4,
+      "os": "Microsoft Windows 11 Pro 10.0.26200",
+      "gpus": [
+        {
+          "name": "Meta Virtual Monitor",
+          "driver": "11.1.45.729"
+        },
+        {
+          "name": "NVIDIA GeForce RTX 3080 Laptop GPU",
+          "driver": "32.0.16.1088"
+        },
+        {
+          "name": "AMD Radeon(TM) Graphics",
+          "driver": "31.0.21924.61"
+        }
+      ],
+      "power_plan": "Turbo",
+      "battery_status": 2
+    },
+    "binaries": [
+      {
+        "path": "build-variants/x188/bin/nosp_x188_pick.exe",
+        "sha256": "06e9a5e19c504f1095ee1d3cbfe76709189d27c34d0d7c76ae5cfb1a3f3b6d05",
+        "stage": "fresh_cap"
+      },
+      {
+        "path": "build-variants/x188/bin/nosp_x188_pick.exe",
+        "sha256": "06e9a5e19c504f1095ee1d3cbfe76709189d27c34d0d7c76ae5cfb1a3f3b6d05",
+        "stage": "extra"
+      }
+    ],
+    "stages": [
+      {
+        "name": "pins",
+        "status": "ran",
+        "code_sha256": "3fb3a29a8208a53d4ed88d6ed5828c9342ba8ed528da20b042a13ad4b0cd03fa",
+        "resume_sha256": "eab32226907058155755f0ad7c2dd6314013158e67bd53c9027b7c19a7c72ccb",
+        "finished_utc": "2026-11-26T21:17:09+00:00"
+      },
+      {
+        "name": "fresh_cap",
+        "status": "ran",
+        "code_sha256": "3fb3a29a8208a53d4ed88d6ed5828c9342ba8ed528da20b042a13ad4b0cd03fa",
+        "resume_sha256": "eab32226907058155755f0ad7c2dd6314013158e67bd53c9027b7c19a7c72ccb",
+        "finished_utc": "2026-11-26T21:17:13+00:00"
+      },
+      {
+        "name": "extra",
+        "status": "ran",
+        "code_sha256": "3fb3a29a8208a53d4ed88d6ed5828c9342ba8ed528da20b042a13ad4b0cd03fa",
+        "resume_sha256": "eab32226907058155755f0ad7c2dd6314013158e67bd53c9027b7c19a7c72ccb",
+        "finished_utc": "2026-11-26T21:18:07+00:00"
+      },
+      {
+        "name": "small",
+        "status": "ran",
+        "code_sha256": "3fb3a29a8208a53d4ed88d6ed5828c9342ba8ed528da20b042a13ad4b0cd03fa",
+        "resume_sha256": "eab32226907058155755f0ad7c2dd6314013158e67bd53c9027b7c19a7c72ccb",
+        "finished_utc": "2026-11-26T21:19:16+00:00"
+      },
+      {
+        "name": "train",
+        "status": "ran",
+        "code_sha256": "3fb3a29a8208a53d4ed88d6ed5828c9342ba8ed528da20b042a13ad4b0cd03fa",
+        "resume_sha256": "eab32226907058155755f0ad7c2dd6314013158e67bd53c9027b7c19a7c72ccb",
+        "finished_utc": "2026-11-26T21:27:00+00:00"
+      },
+      {
+        "name": "score",
+        "status": "ran",
+        "code_sha256": "3fb3a29a8208a53d4ed88d6ed5828c9342ba8ed528da20b042a13ad4b0cd03fa",
+        "resume_sha256": "eab32226907058155755f0ad7c2dd6314013158e67bd53c9027b7c19a7c72ccb",
+        "finished_utc": "2026-11-26T21:27:00+00:00"
+      },
+      {
+        "name": "summary",
+        "status": "ran",
+        "code_sha256": "3fb3a29a8208a53d4ed88d6ed5828c9342ba8ed528da20b042a13ad4b0cd03fa",
+        "resume_sha256": "eab32226907058155755f0ad7c2dd6314013158e67bd53c9027b7c19a7c72ccb",
+        "finished_utc": "2026-11-26T21:27:00+00:00"
+      }
+    ],
+    "gate_spec": {
+      "quantifier": "every",
+      "unit": "mesh",
+      "criteria": [
+        {
+          "metric": "unit_ok",
+          "op": "==",
+          "threshold": 1
+        }
+      ],
+      "quantifier_phrase": "for every mesh",
+      "at_least": null,
+      "required_units": [],
+      "min_units": 9,
+      "baseline": "none: a measurement; the level-13 baseline is reported, not gated",
+      "baseline_nested": false,
+      "model_scored": false,
+      "min_views_full": 256,
+      "min_seeds_full": 3,
+      "notes": "PASS means the measurement is valid, never a win",
+      "describe": "every mesh: unit_ok == 1"
+    },
+    "units": {
+      "views": null,
+      "seeds": null
+    },
+    "predictions": []
+  }
+}

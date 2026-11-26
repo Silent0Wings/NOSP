@@ -1,0 +1,203 @@
+{
+ "high_depth_complexity": {
+  "13": {
+   "chosen_setting": {
+    "n_estimators": 64,
+    "max_depth": 8,
+    "min_samples_leaf": 4,
+    "max_features": null
+   },
+   "fit_rows": 2478,
+   "inner_rows": 186,
+   "cpu_s": 12.703125,
+   "inner_mean": 0.9875928368775874,
+   "nodes_mean": 12048.666666666666
+  },
+  "9": {
+   "chosen_setting": {
+    "n_estimators": 64,
+    "max_depth": 8,
+    "min_samples_leaf": 2,
+    "max_features": null
+   },
+   "fit_rows": 3198,
+   "inner_rows": 186,
+   "cpu_s": 15.59375,
+   "inner_mean": 0.9886560844181288,
+   "nodes_mean": 13115.333333333334
+  },
+  "6.5": {
+   "chosen_setting": {
+    "n_estimators": 64,
+    "max_depth": 8,
+    "min_samples_leaf": 2,
+    "max_features": null
+   },
+   "fit_rows": 3918,
+   "inner_rows": 186,
+   "cpu_s": 17.890625,
+   "inner_mean": 0.9883953137084988,
+   "nodes_mean": 13544.0
+  },
+  "4": {
+   "chosen_setting": {
+    "n_estimators": 64,
+    "max_depth": 8,
+    "min_samples_leaf": 2,
+    "max_features": null
+   },
+   "fit_rows": 4638,
+   "inner_rows": 186,
+   "cpu_s": 21.203125,
+   "inner_mean": 0.9884048087380911,
+   "nodes_mean": 13671.333333333334
+  },
+  "2": {
+   "chosen_setting": {
+    "n_estimators": 64,
+    "max_depth": 8,
+    "min_samples_leaf": 2,
+    "max_features": null
+   },
+   "fit_rows": 5358,
+   "inner_rows": 186,
+   "cpu_s": 24.515625,
+   "inner_mean": 0.988472154927365,
+   "nodes_mean": 13773.333333333334
+  }
+ },
+ "elongated_diagonal": {
+  "13": {
+   "chosen_setting": {
+    "n_estimators": 64,
+    "max_depth": null,
+    "min_samples_leaf": 2,
+    "max_features": null
+   },
+   "fit_rows": 2478,
+   "inner_rows": 186,
+   "cpu_s": 23.0625,
+   "inner_mean": 0.9797858271023093,
+   "nodes_mean": 73284.0
+  },
+  "9": {
+   "chosen_setting": {
+    "n_estimators": 64,
+    "max_depth": 8,
+    "min_samples_leaf": 4,
+    "max_features": null
+   },
+   "fit_rows": 3198,
+   "inner_rows": 186,
+   "cpu_s": 28.796875,
+   "inner_mean": 0.9801929642716488,
+   "nodes_mean": 15122.0
+  },
+  "6.5": {
+   "chosen_setting": {
+    "n_estimators": 64,
+    "max_depth": null,
+    "min_samples_leaf": 4,
+    "max_features": null
+   },
+   "fit_rows": 3918,
+   "inner_rows": 186,
+   "cpu_s": 36.921875,
+   "inner_mean": 0.9792551565800703,
+   "nodes_mean": 58862.0
+  },
+  "4": {
+   "chosen_setting": {
+    "n_estimators": 64,
+    "max_depth": null,
+    "min_samples_leaf": 4,
+    "max_features": null
+   },
+   "fit_rows": 4638,
+   "inner_rows": 186,
+   "cpu_s": 45.96875,
+   "inner_mean": 0.9791277142923612,
+   "nodes_mean": 68894.66666666667
+  },
+  "2": {
+   "chosen_setting": {
+    "n_estimators": 64,
+    "max_depth": 8,
+    "min_samples_leaf": 4,
+    "max_features": null
+   },
+   "fit_rows": 5358,
+   "inner_rows": 186,
+   "cpu_s": 52.296875,
+   "inner_mean": 0.9795313014746556,
+   "nodes_mean": 19310.666666666668
+  }
+ },
+ "ellipsoid_cluster": {
+  "13": {
+   "chosen_setting": {
+    "n_estimators": 64,
+    "max_depth": 8,
+    "min_samples_leaf": 2,
+    "max_features": "sqrt"
+   },
+   "fit_rows": 2478,
+   "inner_rows": 186,
+   "cpu_s": 20.4375,
+   "inner_mean": 0.9720021878762282,
+   "nodes_mean": 17721.333333333332
+  },
+  "9": {
+   "chosen_setting": {
+    "n_estimators": 64,
+    "max_depth": 8,
+    "min_samples_leaf": 4,
+    "max_features": null
+   },
+   "fit_rows": 3198,
+   "inner_rows": 186,
+   "cpu_s": 29.84375,
+   "inner_mean": 0.969423639157101,
+   "nodes_mean": 16509.333333333332
+  },
+  "6.5": {
+   "chosen_setting": {
+    "n_estimators": 64,
+    "max_depth": 8,
+    "min_samples_leaf": 4,
+    "max_features": "sqrt"
+   },
+   "fit_rows": 3918,
+   "inner_rows": 186,
+   "cpu_s": 33.84375,
+   "inner_mean": 0.9704452595412975,
+   "nodes_mean": 16489.333333333332
+  },
+  "4": {
+   "chosen_setting": {
+    "n_estimators": 64,
+    "max_depth": 8,
+    "min_samples_leaf": 4,
+    "max_features": null
+   },
+   "fit_rows": 4638,
+   "inner_rows": 186,
+   "cpu_s": 43.40625,
+   "inner_mean": 0.9695078718117552,
+   "nodes_mean": 19904.666666666668
+  },
+  "2": {
+   "chosen_setting": {
+    "n_estimators": 64,
+    "max_depth": 8,
+    "min_samples_leaf": 4,
+    "max_features": null
+   },
+   "fit_rows": 5358,
+   "inner_rows": 186,
+   "cpu_s": 51.671875,
+   "inner_mean": 0.969458143860765,
+   "nodes_mean": 20557.333333333332
+  }
+ }
+}
